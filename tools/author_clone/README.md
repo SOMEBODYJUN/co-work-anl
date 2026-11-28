@@ -66,3 +66,41 @@ PYTHONPATH=.runtime/author-clone python tools/author_clone/native_genagents.py r
 6. 只有真正完成的范围才更新完成状态。遇到不可执行的上游必经步骤，保存精确断点与具体原因；不要删掉步骤、伪造运行，或在提示词里宣称已经克隆。
 
 本目录给出可继续执行的原生调用入口，不提供“Pro 一定不犯错”的保证。
+
+## 把已保存的人物状态变成可载入产品
+
+`persona_product.py` 已提供成品导出与新问题接入，不需要执行者另行设计人格格式。它直接输出已有原生反思，保留原文和状态，不再调用模型重写人格。
+
+```sh
+python tools/author_clone/persona_product.py export-personality \
+  --state /已完成批次/private/native_state \
+  --archive /原始附件/articles.zip --output /新的空目录/personality-product
+```
+
+产物为：
+
+- `PERSONALITY.md`：可全文放进新对话的首条消息或项目指令的人物认识上下文；
+- `NOTEBOOK.md` 与 `sources/`：按编号可回查的完整原文；
+- `PERSONALITY.json`：机器可读的人物认识、来源和真实覆盖范围；
+- `native_state/`：直接供原版人物回答链载入；
+- `START_HERE.md`：上传本包后实际如何使用。
+
+只有文件上传而未读取，不算已经注入。对话内完整读入人格后，后续问题按该认识组织；相关原文作为笔记本取回。新对话要重新提供人物文件和使用要求，导出不会自动改变模型参数或其他对话。
+
+以下两条命令使用同一份保存状态、同一问题。`render-injection` 直接捕获原版 `utterance` 在生成边界的真实输入，没有生成假回答；`ask` 则通过原版取回记忆并真实回答，不重做学习：
+
+```sh
+PYTHONPATH=.runtime/author-clone python tools/author_clone/persona_product.py render-injection \
+  --state /产品目录/native_state --output /产品目录/injection_demo \
+  --model gpt-6-sol --bge-model-dir /当前工作目录/bge-small-zh \
+  --question '要实际分析的新问题'
+
+PYTHONPATH=.runtime/author-clone python tools/author_clone/persona_product.py ask \
+  --state /产品目录/native_state --output /产品目录/usage_demo \
+  --model gpt-6-sol --bge-model-dir /当前工作目录/bge-small-zh \
+  --question '要实际分析的新问题'
+```
+
+`ask` 的真实请求队列仍由用户指定模型的新代理承接，响应格式与 `run-batch` 相同。`MODEL_MESSAGES.json` 是实际模型消息内容，`NATIVE_MODEL_INPUT.md` 是原版展开后的输入。可以比对捕获输入与实际回答请求的哈希，确认保存人格确实进入回答。
+
+本轮已导出的是 11 篇文章产生的试用人格，含 15 条原生认识；完整 1508 篇人格仍未完成。导出程序不会因附件里有 1508 篇，就把试用覆盖数写成 1508。

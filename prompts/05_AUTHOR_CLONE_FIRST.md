@@ -10,6 +10,8 @@
 
 当前没有任何“作者已克隆完成”的有效结论。旧小样、代码能跑、入库、计划、测试数量，都不自动变成人物复刻完成。
 
+现已补齐可载入成品的导出和接入：`tools/author_clone/persona_product.py`。现有试用人格由已保存的 11 篇原生状态直接导出；用 `export-personality` 产生 `PERSONALITY.md`、`NOTEBOOK.md`、`native_state/` 和 `START_HERE.md`。新问题由 `ask` 载入已保存状态、取回原文并调用原版 `utterance`，无需重新学习或自行设计注入流程。`render-injection` 给出实际模型输入，可与真实回答请求比对。后续正式批次完成后沿同一入口导出更新版本，不把 11 篇试用档案称作完整作者人格。
+
 ## 立即接续
 
 1. 按 `tools/author_clone/README.md` 初始化固定源码子模块和依赖，把当前路径下的 `articles.zip` 重新准备为完整输入。禁止把旧机器绝对路径直接当作已恢复数据。逐项核对原文范围和已有真实产物。
