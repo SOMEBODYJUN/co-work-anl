@@ -1,106 +1,54 @@
-# 运行原版人物模拟链
+# 用现成 LLM 学习《窥市寻真》
 
-先读仓库的 `docs/AUTHOR_CLONE_REQUIREMENTS.md` 和 `docs/AUTHOR_CLONE_SOURCE_AUDIT.md`。本目录不是已经完成的人物复刻成果；运行记录在 `research/author_clone/`。
+Work 主控按批调用现成模型。genagents 提供记忆、重要性评分、反思、检索、答复模板和原生存取。文章适配保留全部 Markdown，按可回查的段落送入原生函数，另外记录精确的段落指针和发表时间。模型权重保持原样。ThinkPersona 和 Second Me 留作方法对照。TwinBench 用于按观点、推理和语气比较回答。
 
-源码为四个固定提交的完整子模块。不要把其中几个提示词抽出来后改写成另一套学习流程：
+学习吸收作者怎样看问题、怎样解释人的行动、怎样推到判断、怎样取舍和表述。作者自己的验证方法随论证保存。模型的工作是忠实重建作者，无需对原文观点另行查证。文字不足以说明图表时，依据已有文字记录其覆盖范围。
+
+## 从一个入口推进
+
+在仓库根目录准备固定源码和本地编码器。BGE 是已训练好的编码器，仅执行向量推理。用它时，运行人物流程的 Python 进程限制联网。
 
 ```sh
-git submodule update --init --recursive tools/author_clone/upstream
+git submodule update --init tools/author_clone/upstream/genagents tools/author_clone/upstream/TwinBench
 python -m pip install --target .runtime/author-clone -r tools/author_clone/requirements.txt
+python tools/author_clone/download_bge.py .runtime/bge-small-zh
+python work.py author --run private/author-formal init --archive /path/articles.zip --mode formal
+python work.py author --run private/author-formal next
 ```
 
-`native_genagents.py` 只适配输入、生成接口和存储。实际记忆、重要性、检索、反思、人物回答、解析与状态存取来自 genagents。原版提示词未改写；忠实重建要求作为用户约束随每次调用传入。唯一的原生包装错误修复及向量接口更换已逐项披露。
+Work 主代理重复读取 `next`，直到得到 `answer_or_evaluate`。命令会给出实际工作目录、文章编号、模型配置、工作者命令和将要交付的文件。
 
-## 输入与运行
+| `next` 返回 | Work 主代理执行 |
+|---|---|
+| `spawn_worker` | 按返回的模型配置创建新的工作者。保存工具返回的真实 JSON，再调用 `bind <job> --agent-id <真实身份> --model <实际模型> --reasoning-effort <实际级别> --host-result <刚保存的JSON>`。把 `bind` 返回的命令和工作者说明交给该代理。 |
+| `resume_worker` | 同一工作者仍可接续时，让它继续。该工作者已停止时再创建新的，重复绑定命令并加 `--replace`。已接受的真实请求和快照保留，接续者只处理未完成的部分。 |
+| `seal` | 运行 `seal <job>`。程序重新核对全部原文片段、两项反思、指定模型身份、快照及响应记录。 |
+| `deliver` | 将返回的 ZIP 持久交付，再运行 `accept <job> --received <持久副本绝对路径>`，或提交服务的实际回执 `--provider-receipt <回执JSON>`。后者从同一次真实上传取 `library_file_id`，附上传的 ZIP 的 `package_sha256`，有真实文件名时也写入 `filename`。主代理写回执，工作者不替代上传服务。 |
+| `recover_delivered_package` | 取得这批已交付的精确版本。运行 `recover <job> --package <收到的ZIP> --received <持久副本>` 或使用原服务回执。从原始 `run.json` 重建目录时，`init --restore-plan <保存的run.json>` 需要同一原文 ZIP 和原批次配置。 |
+| `answer_or_evaluate` | 已获得累计人物状态。使用下面的恢复和回答入口。 |
 
-原文属于用户附件，保存在数据包中，不随公开代码重复发布。将数据包解压到工作目录。用当前路径重新准备输入，不使用旧机器的绝对路径：
+各子命令共用前缀 `python work.py author --run private/author-formal`。第一次派工前持久保存 `run.json`。保留每个实际交付引用，便于换工作目录恢复。原始文章包是共同输入，无需逐批重复交付。人物状态、模型回复和原文都放在私有目录。
+
+正式工作者使用 `gpt-6-astra` / `max`，流程检查使用独立运行目录和 `gpt-6-sol`。无需另外训练模型。字符预算是本地执行配置，`next` 会把该配置传入展开后的实际请求检查。超限时原文与有效快照保留，主控按错误确认预算后接续。
+
+## 批内学习与跨批综合
+
+批内沿用上游重要性和反思生成。工作者先从完整文章学习判断，再从同一材料学习表达。每条认识指向实际支持它的片段。判断任务合计覆盖每篇被分派的文章，文本材料很少的文章也可据实归并记录。两个步骤有各自的可恢复状态。
+
+中间快照用于断点恢复。只有两项任务齐全且全部原文可逐字节还原的版本才可封存。合并从每批交付的 ZIP 读取，验收完整计划、模式和编码器。原有反思与原文全部保留。综合把逐批认识按时间组合，每层用有限数量的输入调用原生反思，把重复方法和不同条件放在一起，再生成会进入每次回答的累计认识。已接受的模型响应可重放，累计原生状态只在合并和综合完成时写入。
+
+## 换目录后回答
 
 ```sh
-PYTHONPATH=.runtime/author-clone python tools/author_clone/native_genagents.py prepare \
-  --archive /当前数据包/articles.zip --output /当前工作目录/author-inputs \
-  --batch-chars 120000
-```
-
-`120000` 只是输入路由的字符预算示例，不是模型上下文容量声明，也不是固定篇数。正式派工前应计入原文、原版请求展开及响应余量；完整超长文章可独立分批。该命令只路由原文，`learned_article_count` 仍为零。不得把准备完成当作学习完成。
-
-原生生成请求另有显式 `--prompt-char-budget` 执行预算（默认 150000 字符，同样不是模型容量声明）。展开超过预算时直接报告实际长度并停止，不删文字。全库合入时，原生检索默认取 120 个记忆，取回整篇长文可能超预算；必须实际解决输入粒度/检索容量后继续，不能仅凭两批运行宣布全库规模已验证。
-
-可保留原版 OpenAI 向量接口（需已有有效 API 密钥）；本轮无密钥运行采用以下明确适配：
-
-```sh
-python tools/author_clone/download_bge.py /当前工作目录/bge-small-zh
-```
-
-模型文件下载完成后，BGE 运行路径会在进程级禁止联网，并关闭 ONNX Runtime 遥测；需要 Linux `libseccomp`。隔离无法生效时不启动该运行。生成仍通过本地文件请求由真实 Work 子代理承接，不在这个原生子进程中发网络请求。
-
-每批由一个新子代理完整执行（本例仅说明参数，具体编号取实际批次）：
-
-```sh
-PYTHONPATH=.runtime/author-clone python tools/author_clone/native_genagents.py run-batch \
-  --manifest /当前工作目录/author-inputs/manifest.json --ids 0036,0145,0202 \
-  --output /当前工作目录/batches/batch-001 --model gpt-6-astra --mode formal \
-  --bge-model-dir /当前工作目录/bge-small-zh \
-  --anchor '这批原文中作者形成认识与判断的方式' \
-  --question '依据本批材料，回答一个需要实际运用这些认识的新问题'
-```
-
-程序产生 `requests/*.request.json` 后等待模型。该批真实子代理读取完整原版 `native_prompt` 及用户忠实重建要求，按请求原版格式生成回答，把原版回答作为 JSON 字符串写入同名 `.response.json`：
-
-```json
-{"request_id":"请求中的真实ID","model":"gpt-6-astra","agent_id":"实际批次子代理ID","text":"原版要求的JSON回答字符串"}
-```
-
-循环承接新请求，直到进程成功退出并产生 `DONE`。不得用规则、虚构结果或预先写好的分数替代真实模型。记录中的模型字段本身不能证明平台实际用了该模型；主代理必须同时保存真实 `spawn_agent` 的模型配置和代理身份。
-
-正式子代理模型为 `gpt-6-astra`、`reasoning_effort=max`；测试为 `gpt-6-sol`。每批换新代理。原文不删，原生 reflection 仍通过来源节点回到原文。批次的整个原生状态位于 `private/native_state/`，公开回执可与该状态核对。
-
-`join-and-answer --states <多个原生状态目录> --output ... --model ... --mode ... --anchor ... --question ...` 只合入已有节点并继续原生反思和回答。其生成请求也由新的子代理承接。它不会把所有笔记扩写后塞进一份巨长文本。
-
-## 交给 Pro 的任务
-
-1. 恢复精确版本源码及原文；读取逐项要求、原始方法和真实进度。
-2. 先核清采用项目怎样覆盖目标，保留其必经阶段。不要把本目录的 genagents 试运行称作已经复现 ThinkPersona 或 Second Me。
-3. 按实际输入和上下文安排完整文章批次；正式学习每批新建 Astra Max 子代理，实际走完原版链并保存状态。当前的 Sol 测试不抵作正式全库学习。
-4. 合入真实状态，实际用于新的分析和回答；回查来源。按用户要求比对学习是否忠实，不外查作者观点真假。
-5. 对照全部要求继续补齐；全量作者学习、可反复使用的作者上下文、观点随时间变化、原文笔记本和实际回答效果均须有内容。某个目标尚未由所采用项目覆盖就明确保留为未完成，不能自行设计替代方法再沿用上游名称。
-6. 只有真正完成的范围才更新完成状态。遇到不可执行的上游必经步骤，保存精确断点与具体原因；不要删掉步骤、伪造运行，或在提示词里宣称已经克隆。
-
-本目录给出可继续执行的原生调用入口，不提供“Pro 一定不犯错”的保证。
-
-## 把已保存的人物状态变成可载入产品
-
-`persona_product.py` 已提供成品导出与新问题接入，不需要执行者另行设计人格格式。它直接输出已有原生反思，保留原文和状态，不再调用模型重写人格。
-
-```sh
-python tools/author_clone/persona_product.py export-personality \
-  --state /已完成批次/private/native_state \
-  --archive /原始附件/articles.zip --output /新的空目录/personality-product
-```
-
-产物为：
-
-- `PERSONALITY.md`：可全文放进新对话的首条消息或项目指令的人物认识上下文；
-- `NOTEBOOK.md` 与 `sources/`：按编号可回查的完整原文；
-- `PERSONALITY.json`：机器可读的人物认识、来源和真实覆盖范围；
-- `native_state/`：直接供原版人物回答链载入；
-- `START_HERE.md`：上传本包后实际如何使用。
-
-只有文件上传而未读取，不算已经注入。对话内完整读入人格后，后续问题按该认识组织；相关原文作为笔记本取回。新对话要重新提供人物文件和使用要求，导出不会自动改变模型参数或其他对话。
-
-以下两条命令使用同一份保存状态、同一问题。`render-injection` 直接捕获原版 `utterance` 在生成边界的真实输入，没有生成假回答；`ask` 则通过原版取回记忆并真实回答，不重做学习：
-
-```sh
-PYTHONPATH=.runtime/author-clone python tools/author_clone/persona_product.py render-injection \
-  --state /产品目录/native_state --output /产品目录/injection_demo \
-  --model gpt-6-sol --bge-model-dir /当前工作目录/bge-small-zh \
-  --question '要实际分析的新问题'
+python work.py author --run private/author-formal restore-profile --package /path/profile.zip --output private/restored-author
 
 PYTHONPATH=.runtime/author-clone python tools/author_clone/persona_product.py ask \
-  --state /产品目录/native_state --output /产品目录/usage_demo \
-  --model gpt-6-sol --bge-model-dir /当前工作目录/bge-small-zh \
-  --question '要实际分析的新问题'
+  --profile private/restored-author --output private/new-answer \
+  --model gpt-6-astra --agent-receipt /path/answer-worker.json \
+  --bge-model-dir .runtime/bge-small-zh \
+  --question '给定一个新的市场情景，作者会先看什么，再怎样作判断？'
 ```
 
-`ask` 的真实请求队列仍由用户指定模型的新代理承接，响应格式与 `run-batch` 相同。`MODEL_MESSAGES.json` 是实际模型消息内容，`NATIVE_MODEL_INPUT.md` 是原版展开后的输入。可以比对捕获输入与实际回答请求的哈希，确认保存人格确实进入回答。
+`ask` 把累计认识与本题原文送入上游答复模板，由实际 Work 代理生成答复。指定 `--as-of YYYY-MM-DD` 时，程序在检索前排除较晚发表的材料，以及使用过这些材料的反思。回答附带本次引用的段落编号和精确字节位置，用 `source --profile <恢复目录> --answer <answer.json> --id <段落编号>` 可直接展开对应原文。要查看组装给 GPT 的消息，将 `ask` 改为 `render-injection`。原来的 `--state` 和 `export-personality` 仍能读取早期整篇记忆的小样。
 
-本轮已导出的是 11 篇文章产生的试用人格，含 15 条原生认识；完整 1508 篇人格仍未完成。导出程序不会因附件里有 1508 篇，就把试用覆盖数写成 1508。
+新答复应选择不同于学习批次的情况，先准备相关作者原文段落作为评价依据。给同一型号的两个独立工作者同一个问题，一个用人物档案，另一个通过 `author_evaluation.py baseline` 直接回答。用第三位工作者处理 `author_evaluation.py judge` 发出的匿名对照请求。输入的案例 JSON 包含 `question` 与 `references`，每条引用含恢复目录中的相对 `file`、`article_sha256`、`byte_start`、`byte_end`。评测使用固定版本的 TwinBench 评分准则，比较作者的立场、推理和语言。答复留存与评测得分是独立记录。

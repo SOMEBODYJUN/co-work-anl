@@ -7,13 +7,20 @@ utterance path, including upstream memory retrieval and prompt construction.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from datetime import date
 import json
 from pathlib import Path
 import re
 import shutil
+from tempfile import TemporaryDirectory
 import zipfile
 
-from native_genagents import FIDELITY, HERE, QueueTransport, digest, load_native, write_json
+from native_genagents import (FIDELITY, HERE, QueueTransport, digest, encoder_fingerprint,
+                              load_native, worker_receipts, write_json)
+from author_delivery import open_bundle, portable_snapshot, read, within
+from author_study import insight_text, lineage, observation, task_tag
+from state_store import snapshot_sha
 
 
 USE_CONTEXT = "依据我已形成的认识分析当前问题，保留我的判断方式和语调。"
@@ -145,6 +152,145 @@ def export_personality(args):
     print(json.dumps(json.loads((out / "PRODUCT.json").read_text()), ensure_ascii=False))
 
 
+def restore_profile(package, output):
+    out = Path(output).resolve()
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("Choose a fresh profile directory")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out.parent) as temp:
+        staging = Path(temp) / "profile"
+        artifact, state = open_bundle(package, staging)
+        if artifact["kind"] != "profile":
+            raise ValueError("This ZIP is a batch, not the cumulative profile")
+        identity, nodes, _, parts = portable_snapshot(state, artifact["articles"])
+        if not any(task_tag(n["content"]) == "profile" for n in nodes):
+            raise ValueError("Missing native cumulative reflections")
+        for row in artifact["articles"]:
+            target = within(staging / "sources", row["filename"])
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"".join(u["text"].encode("utf-8") for u in parts[row["id"]]))
+        if out.exists():
+            out.rmdir()
+        staging.rename(out)
+    return {"profile": str(out), "snapshot_sha256": artifact["snapshot_sha256"],
+            "articles": len(artifact["articles"]), "mode": identity["mode"]}
+
+
+def retrieved(stream, candidates, question, limit):
+    if not candidates:
+        return []
+    view = type(stream)([n.package() for n in candidates],
+                        {n.content: stream.embeddings[n.content] for n in candidates})
+    return view.retrieve([question], 0, n_count=limit)[question]
+
+
+def answer_context(agent, question, articles, as_of=None):
+    """Require learned context and original source text in the native answer prompt."""
+    stream = agent.memory_stream
+    nodes = stream.seq_nodes
+    leaves = lineage(nodes)
+    rows = {r["id"]: r for r in articles}
+    units = {n.node_id: observation(n.content) for n in nodes if n.node_type == "observation"}
+    max_date = {n.node_id: max((units[i]["date"] for i in leaves[n.node_id]), default="")
+                for n in nodes}
+    active = [n for n in nodes if max_date[n.node_id] and (as_of is None or max_date[n.node_id] <= as_of)]
+    if not active:
+        raise ValueError("The selected date has no author material")
+    reflections = [n for n in active if n.node_type == "reflection"]
+    profile = [n for n in reflections if task_tag(n.content) == "profile"]
+    previous = [n for n in reflections if task_tag(n.content) != "profile"]
+    profile += retrieved(stream, previous, question, 6)
+    originals = [n for n in active if n.node_type == "observation"]
+    direct = retrieved(stream, originals, question, 12)
+    supporting = set().union(*(leaves[n.node_id] for n in profile))
+    associated = retrieved(stream, [n for n in originals if n.node_id in supporting], question, 8)
+    chosen = {n.node_id: n for n in direct + associated}
+    by_part = {(units[n.node_id]["article_id"], units[n.node_id]["unit_index"]): n for n in originals}
+    for n in direct[:4]:
+        unit = units[n.node_id]
+        for step in (-1, 1):
+            neighbor = by_part.get((unit["article_id"], unit["unit_index"] + step))
+            if neighbor:
+                chosen[neighbor.node_id] = neighbor
+    snippets, sources = [], {}
+    for n in sorted(chosen.values(), key=lambda node: node.created):
+        unit = units[n.node_id]
+        article = rows[unit["article_id"]]
+        tag = f'A{unit["article_id"]}-{unit["unit_index"]}'
+        source = {key: value for key, value in unit.items() if key != "text"}
+        source["file"] = f'sources/{article["filename"]}'
+        sources[tag] = source
+        snippets.append(f'[{tag}] {source["date"]} {article["filename"]}\n{unit["text"]}')
+    background = (
+        f"作者：{agent.get_fullname()}\n"
+        + ("材料截至：" + as_of + "\n" if as_of else "")
+        + "作者已形成的认识：\n"
+        + "\n".join(f"[{max_date[n.node_id]}] {insight_text(n.content)}" for n in profile)
+        + "\n\n可回查原文：\n" + "\n".join(snippets)
+    )
+    return background, sources, [n.node_id for n in profile]
+
+
+def ask_profile(args, transport, Native, out):
+    from genagents.modules.interaction import run_gpt_generate_utterance
+    root = Path(args.profile).resolve()
+    artifact = read(root / "artifact.json")
+    if artifact.get("kind") != "profile":
+        raise ValueError("Restore a cumulative profile before asking")
+    state = root / "native_state"
+    if snapshot_sha(state) != artifact["snapshot_sha256"]:
+        raise ValueError("Profile bytes do not match the delivered artifact")
+    identity, _, _, _ = portable_snapshot(state, artifact["articles"])
+    if identity["embedding_fingerprint"] != encoder_fingerprint(args.bge_model_dir):
+        raise ValueError("Use the profile's original query encoder")
+    for row in artifact["articles"]:
+        path = within(root / "sources", row["filename"])
+        if path.is_file() and digest(path.read_bytes()) != row["sha256"]:
+            raise ValueError(f'Original source was changed: {row["id"]}')
+        if not path.is_file():
+            raise ValueError("Restore the profile and original notebook together")
+    as_of = date.fromisoformat(args.as_of).isoformat() if args.as_of else None
+    agent = Native(str(state))
+    background, sources, reflection_ids = answer_context(agent, args.question, artifact["articles"], as_of)
+    write_json(out / "AVAILABLE_SOURCES.json", sources)
+    context = (
+        USE_CONTEXT + " 对给定新情况，沿材料中的分析顺序形成判断。区分作者直接说过的话与对新情况的推演。"
+        "有不同时间或适用条件时分别交代。仅引用已经显示的原文编号。"
+        ' utterance 字段返回 {"answer":"回答正文","sources":["A编号-段号"]}。'
+    )
+
+    def validate(data):
+        result = data.get("utterance")
+        if not isinstance(result, dict) or set(result) != {"answer", "sources"}:
+            raise ValueError("Answer must include text and source IDs")
+        text, refs = result["answer"], result["sources"]
+        if not isinstance(text, str) or not text.strip() or not isinstance(refs, list) or not refs:
+            raise ValueError("Answer or original sources are missing")
+        if any(not isinstance(ref, str) or ref not in sources for ref in refs):
+            raise ValueError("Answer cites a passage outside the supplied sources")
+        return data
+
+    with transport.contract(context, validate):
+        answer = run_gpt_generate_utterance(
+            background, f"[提问者]: {args.question}\n[{agent.get_fullname()}]: [Fill in]",
+            context, gpt_version=args.model)[0]
+    validate({"utterance": answer})
+    (out / "answer.md").write_text(answer["answer"], encoding="utf-8")
+    write_json(out / "answer.json", {
+        "answer": answer["answer"], "sources": {key: sources[key] for key in dict.fromkeys(answer["sources"])},
+        "snapshot_sha256": artifact["snapshot_sha256"], "as_of": as_of, "reflection_ids": reflection_ids,
+        "question": args.question, "model": args.model,
+    })
+
+
+def source_passage(root, source):
+    file = within(root, source["file"])
+    raw = file.read_bytes()
+    if digest(raw) != source["article_sha256"]:
+        raise ValueError("Source file differs from the saved original")
+    return raw[source["byte_start"]:source["byte_end"]].decode("utf-8")
+
+
 class PromptCaptured(Exception):
     def __init__(self, prompt):
         self.prompt = prompt
@@ -153,6 +299,12 @@ class PromptCaptured(Exception):
 class CaptureTransport:
     def __init__(self, model):
         self.model = model
+        self.instruction = ""
+
+    @contextmanager
+    def contract(self, instruction, validate):
+        self.instruction = instruction
+        yield
 
     def request(self, prompt, model=None, max_tokens=1500):
         # No fake model answer: stop at the actual native generation boundary.
@@ -168,19 +320,31 @@ def use_personality(args):
     if args.command == "render-injection":
         transport = CaptureTransport(args.model)
     else:
-        transport = QueueTransport(out / "requests", args.model, prompt_char_budget=args.prompt_char_budget)
+        workers = []
+        if args.profile:
+            if not args.agent_receipt:
+                raise ValueError("Supply the actual fresh Work agent's receipt for a profile answer")
+            mode = "formal" if args.model == "gpt-6-astra" else "test"
+            workers = worker_receipts(args.agent_receipt, args.model, mode)
+        transport = QueueTransport(out / "requests", args.model, prompt_char_budget=args.prompt_char_budget,
+                                   binding={"worker": workers[0]} if workers else None,
+                                   workers=[r["agent_id"] for r in workers])
     Native = load_native(transport, args.bge_model_dir)
-    agent = Native(args.state)
-    before = [n.package() for n in agent.memory_stream.seq_nodes]
+    agent = None if args.profile else Native(args.state)
+    before = [n.package() for n in agent.memory_stream.seq_nodes] if agent else []
     try:
+        if args.profile:
+            ask_profile(args, transport, Native, out)
+            return
         answer = agent.utterance([("提问者", args.question)], context=USE_CONTEXT)
     except PromptCaptured as captured:
         if args.command != "render-injection":
             raise
-        if len(captured.prompt) > args.prompt_char_budget:
+        instructions = FIDELITY + "\n" + transport.instruction
+        if len(captured.prompt) + len(instructions) > args.prompt_char_budget:
             raise ValueError("Native prompt exceeds explicit execution budget; nothing truncated")
         write_json(out / "MODEL_MESSAGES.json", [
-            {"role": "system", "content": FIDELITY},
+            {"role": "system", "content": instructions},
             {"role": "user", "content": captured.prompt},
         ])
         (out / "NATIVE_MODEL_INPUT.md").write_text(captured.prompt, encoding="utf-8")
@@ -201,7 +365,7 @@ def use_personality(args):
             "question": args.question,
         })
         (out / "DONE").write_text("Saved persona used for a new answer\n")
-    if before != [n.package() for n in agent.memory_stream.seq_nodes]:
+    if agent is not None and before != [n.package() for n in agent.memory_stream.seq_nodes]:
         raise RuntimeError("Question answering unexpectedly changed the saved persona")
 
 
@@ -214,14 +378,29 @@ def main():
     a.add_argument("--output", required=True)
     for command in ["render-injection", "ask"]:
         a = sub.add_parser(command)
-        a.add_argument("--state", required=True)
+        inp = a.add_mutually_exclusive_group(required=True)
+        inp.add_argument("--state")
+        inp.add_argument("--profile")
+        a.add_argument("--as-of")
+        a.add_argument("--agent-receipt")
         a.add_argument("--output", required=True)
         a.add_argument("--question", required=True)
         a.add_argument("--model", choices=["gpt-6-sol", "gpt-6-astra"], required=True)
         a.add_argument("--bge-model-dir")
         a.add_argument("--prompt-char-budget", type=int, default=150000)
+    a = sub.add_parser("restore")
+    a.add_argument("--package", required=True)
+    a.add_argument("--output", required=True)
+    a = sub.add_parser("source")
+    a.add_argument("--profile", required=True)
+    a.add_argument("--answer", required=True)
+    a.add_argument("--id", required=True)
     args = p.parse_args()
-    if args.command == "export-personality":
+    if args.command == "restore":
+        print(json.dumps(restore_profile(args.package, args.output), ensure_ascii=False))
+    elif args.command == "source":
+        print(source_passage(args.profile, read(args.answer)["sources"][args.id]))
+    elif args.command == "export-personality":
         export_personality(args)
     else:
         use_personality(args)

@@ -1,5 +1,7 @@
 # 人物复刻项目：原始执行链与本轮采用范围
 
+本页保留早期原生链试用的审查和运行边界。当前执行路线见 [工作入口](../tools/author_clone/README.md)。现在以现成 LLM 和 genagents 完成作者学习与回答，使用 TwinBench 评价输出。ThinkPersona 和 Second Me 的训练不属于当前任务。
+
 核对对象是完整源码，不以项目名称或介绍代替实现。精确版本及文件指纹见 `tools/author_clone/upstream.lock.json`；四个项目以固定提交的 Git 子模块保留，初始化后得到完整仓库。此处没有把四套方法拼成新的克隆算法。
 
 ## 原始方法
