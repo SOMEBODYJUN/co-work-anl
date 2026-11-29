@@ -531,3 +531,50 @@ Main fully read the two sealed manuscripts (35243 and 9981 bytes), the complete 
 ## Fresh informed-A R014 and B014 exact supplement
 
 Actually spawned /root/boss2_ideas_r014 with gpt-6.2-astra/max/fork none. Its immutable 9760-byte dispatch is 4d73b19291020b7363ca36d3cc1ec572a1a02ac7dbba15d7520e9a53ea9ae847 and guards the 31294-byte prefix at b44505988664c05fc8486fdb5220edcfdf0f795bc354f49763ef240d2ae3f6b5. It audits I013 and B013, two full proofs each, and pursues actual additional absolute models beyond the two-twist obstruction. B014 receives the exact frozen A013 two-proof audit supplement without changing its initial dispatch. All I014/A014/B014 are genuinely fresh concurrent workers; I014 remains isolated. Counts remain 13/13/13 and universal A/B/C OPEN.
+
+## R013 completed remote checkpoint verified
+
+After a finished build and then a separate finished structural check, the checkpoint selected 136 exact paths totalling 1209877 bytes. It excluded all active R014 drafts and line journals and all 11 preserved historical orphan paths. Created commit 1b88151721ec8dc9b1a6eb2f504bac22039e864e; checked HEAD, local HEAD, reported remote tip, pushed HEAD and fresh ls-remote all equal fb005b6b5523ebbaba997f7ba53353cabee086d3. Every selected path was reread from that exact Git object and matched its preselected bytes and SHA-256. Structure reported 3903 objects, 2721 edges, 7 historical unregistered materials and zero pending; this is not a mathematical verdict. Counts 13/13/13, 39 completed returns; all three R014 researchers remain active and original universal A/B/C OPEN.
+
+## Independent R014 completed and frozen
+
+Main read both entire new manuscripts (15214 and 9417 bytes), the complete 10446-byte checker, 6119-byte receipt and 2118-byte guarded append. All six announced pins matched, the 26786-byte prefix is unchanged and snapshot main/independent_r014.md is 28904 bytes at 33dfc0ee1531c8c13c8039c5bd4ae19f71dc7056dd1a56e7179987e1706e0ce7. Root replay matched all 923 output bytes at 6c3655a3693d1c35a3f4d0656c6e2f0656afe70d45a48966be1bce35a0f4b7a8. The projective pairing and integral colour divisibility prove b_triangle=0 for the specified whole nodal family and constrain b_star to 0 or 48; the mixed integral candidate and local surface isomorphisms remain separate from actual threefold realization. Additional exceptional fibres are necessary, with a conditional count of nine ordinary fibres. Both candidates frozen under the actual I014 author. Counts 14/13/13, 40 completed returns; original general A/B/C OPEN.
+
+## Fresh independent R015 started with original-only inputs
+
+Actually spawned /root/boss2_independent_r015 with gpt-6.2-astra/max/fork none. Its immutable 4184-byte dispatch is ec3c2c2be1a7b8d27215d77742f123ac517fc278db1dc7ae68f442b38b805d79, guarding the 28904-byte prefix at 33dfc0ee1531c8c13c8039c5bd4ae19f71dc7056dd1a56e7179987e1706e0ce7. The assignment contains only original scope and this line's own completed R014 conclusions and gaps, with no Main/informed mathematical lead. A014/B014 continue concurrently. Counts remain 14/13/13, 40 actual returns; full A/B/C OPEN.
+
+
+## Main R017 relative finite pseudo-groups frozen
+
+Main completed and self-checked the 41115-byte relative regularization, intrinsic finite-lift and small-regularized-quotient manuscript at 9a263e8f3aec53e423768c3b1aa3730092ca46db0fcdc60db859fd21f7a15e59. The proof retains the original projective base and its Stein action, permits non-Q-factorial regular models, proves the trace inclusion on that model, and keeps the pointed and affine source packages explicit. All 30 ordered frozen content references matched their bytes. Freeze V1 is 70448fad4f68387eeacb7cc6174c6f2fa85de714e978cb210d2391a4bcdf98fa, raw 31921aeec9acc053687c555e0594df8c64a75e8d8f285c2da37490d9f2ae8841. A genuinely fresh nonauthor mathematical review is pending; no original universal A/B/C obligation is closed. Counts remain 14/13/13, 40 completed worker returns, with I015/A014/B014 active. Main work and administrative operations add zero rounds.
+
+
+## Informed-A R014 completed and frozen
+
+Main read the complete 33616-byte same-base two-twist and 15577-byte disjoint-base multi-twist manuscripts, the 12010-byte receipt, full checker and guarded 2485-byte journal append. The 993-byte replay matches exactly. Both new family-specific candidates are frozen under the actual A014 author; fresh nonauthor reviews remain required. Four earlier-proof nonauthor approvals have been received and will be read and bound separately; that audit administration adds no rounds. Journal snapshot is 33779 bytes at 046bb31d3c7c669d5011722bd187881cc0116ee9d6e13071c9728dfe39b0f9f0. Counts now 14/14/13, 41 completed substantive worker returns; unrestricted original A/B/C OPEN.
+
+
+## Fresh informed-A R015 started
+
+Actually spawned /root/boss2_ideas_r015 at gpt-6.2-astra/max/fork none. The immutable 7909-byte dispatch is 5e0a28c0cffd57e15023c3d9fb83b2fa0121ea0c90335aca96bce1f58d33e583 and guards the full 33779-byte prefix at 046bb31d3c7c669d5011722bd187881cc0116ee9d6e13071c9728dfe39b0f9f0. Assigned the two exact I014 candidates and Main R017 for full nonauthor review, then three shared-base twists or another new actual global geometric coverage mechanism. Main keeps the boundary-cover route separate. No original-only-line information was contaminated. Counts remain 14/14/13, 41 completed returns; universal A/B/C OPEN.
+
+
+## Informed-B R014 completed and frozen
+
+Main read both entire 24078-byte geometric and 23713-byte high-rank slope/target proofs, the 11981-byte receipt and the 2594-byte guarded journal append. Frozen under actual B014 authorship. The source condition tests all contracted curves and requires each vertical prime to be numerically zero; it remains explicit. The rank-seven and quotient rank-three examples, finite full holonomy, bounded nef slices, smallness of all weak markings and all connected targets remain candidate conclusions pending fresh nonauthor review. Four exact earlier-proof approvals have been received; Main full reading and binding is separate pending administration. Snapshot 37663 bytes at 079d6e73667b8900ba12f4d0c3de275b8e5a9ac316e9cd4381929e8f4c10a6c3. Counts 14/14/14, 42 substantive returns; unrestricted A/B/C OPEN.
+
+
+## Fresh informed-B R015 started
+
+Actually spawned /root/boss2_execution_r015 with gpt-6.2-astra/max/fork none. Immutable dispatch: 10246 bytes at e4b7aa973e5c37d3945bb821ae9ebb25d69601467b297e6c1aa5c15b8bda0229; guarded journal: 37663 bytes at 079d6e73667b8900ba12f4d0c3de275b8e5a9ac316e9cd4381929e8f4c10a6c3. Four full exact A014/B014 audits precede genuinely new generic-rank-two source geometry. The two-height fibre-product suggestions are explicitly unproved, and the previously completed generic-rank-one theorem is not to be recounted as new work. All three I015/A015/B015 are now actually concurrent, isolated I015 unchanged. Counts stay 14/14/14, 42 completed returns; universal A/B/C OPEN.
+
+
+## A014 four exact reviews read and bound
+
+Main read every byte of all four substantive nonauthor reports on I013 central trace/changed pencils and B013 affine effective domains/marked quotient towers. The eight announced report/declaration pins, actual author separation, original scope pins, canonical artifact/freeze identities and all 61 ordered content occurrences matched. Bound each approve declaration in its exact limited scope. No universal obligation changed. The two A014 new family candidates remain awaiting B015 review. Counts unchanged at 14/14/14, 42 completed returns; all three R015 workers active.
+
+
+## B014 four exact reviews read and bound
+
+Main read all four complete substantive nonauthor reports on Main R015/R016 and A013 one-/two-twist proofs. All eight announced report/declaration pins, author separation, original scope pins, canonical artifact/freeze identities and the full 62 ordered content occurrences matched. Bound all four approve declarations at those exact scopes. The previous root replay already paid the finite 587-byte A013 check; no repeated computation or audit is counted as a research round. New B014 candidates await the distinct actual author B015 review. Counts remain 14/14/14, 42 completed returns, all three R015 agents active; original universal A/B/C OPEN.
