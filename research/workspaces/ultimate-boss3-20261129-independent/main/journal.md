@@ -138,3 +138,19 @@ B6 is frozen at a82b84658176039e8c5afc61b01b9fa9332017123da975b38b4361bdafa2fdd8
 ## A8 full mathematical and exact publication review completed
 
 A8 main report d0947bc68e00efe4cfa3897ffc061052c60bd9d86258b794f4614bebe2992b0a approves corrected R6 in its exact scope; original ancillary changes-required is separately preserved. Supplement 863e927524b18d3382044873b366bc5c4404fb0ce4f0faae7d2abbeb9217fa04 approves all fifteen refs of the one-object publication freeze and its explicit conditional rational quantifier. The registered target is only the real classwise generic-effectivity equivalence with Stein reduction, not universal nonvanishing or any full orbit cover. Actual completed counts are independent6, informed-a8, informed-b6, total20. The supplement adds no round.
+
+## Reviewed generic-effectivity publication pushed; I7 returned and I8 active
+
+The exact reviewed canonical generic-effectivity object passed register/check/build and checkpoint: local commit 5a9b8199fe1d1d89438b42b3e1bc3f95c4f03a62, confirmed pushed_head=remote_tip 5ce3ed0850c5701f79d423468db07299a01a8d8d. This is the narrow classwise result only. I7 returned 85f1c3112b363ea31a9894a939c053993758a26d5f487b6d3a8962802a574c10, with a candidate rigid-null-subvariety obstruction and full multiplier-scheme intersection countertest; it is not yet nonauthor reviewed. I8 was actually spawned obstacle-only during the checkpoint and now attacks the minimal-metric intersection contribution, checking the exact Demailly input. A9 reviews B6 and B7 pursues actual movable ends. Completed true counts: independent7, informed-a8, informed-b6, total21.
+
+## B7 receipt, freeze and B8 routing
+
+B7 returned exact manuscript a65cf24a5994f6d930c35222df6096dd89a4512593683970d855df704effefcc. Candidate local absolute sector and extremal vertical-face quotient criterion; global fixed-fibration failure is not a counterexample to full MKC. Frozen before line ownership changes. B8 tasked with geometric quotient realization and actual stabilizers moving the original pencil. Actual completed counts are independent7 / informed-a8 / informed-b7; A9 publication supplement remains active.
+
+## A9 exact review and publication supplement completed
+
+Main report 598ceb94a0ac05e47946cbeb5da44d8374c05a9857f448b30e0304fc3d6206e5 and supplement ba0785342f6bc38750a091aa629a9a8bb154272776cf8ac5f6a0bb52d6dcb7a1 approve the corrected B6 recorded scope and the two narrow proved canonical objects. All15 publication refs checked by the nonauthor reviewer. Registration/check/build/push remain sequential publication work. A9 counts as one completed actual round, total counts7/9/7. Next informed-a task audits a claimed all-dimensional numerical-semiampleness source without adopting its unverified companion assertions.
+
+## B6 publication structural gate
+
+The two approved local objects registered, structure check and build passed (3890 objects,2721 edges; seven unrelated unregistered materials, no pending materials). This gate has no mathematical verdict. Exact reviewed checkpoint now pending; active round008/round010 manuscripts are excluded from this snapshot until their own receipts.
