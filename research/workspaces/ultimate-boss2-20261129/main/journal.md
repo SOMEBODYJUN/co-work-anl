@@ -405,3 +405,47 @@ The platform launched actual /root/boss2_ideas_r011 with gpt-6.2-astra, max reas
 ## R010 checkpoint preflight
 
 All eight R010 candidate freezes were independently rehashed against their 108 ordered references, canonical object revisions and unchanged original spec/full/obstacle pins. These exact-byte checks add no mathematical verdict. Research check and build both returned structure-valid-not-a-mathematical-verdict (3,895 objects, 2,721 edges, seven previously unregistered materials, zero pending materials). The checkpoint selects completed R010 bodies, receipts, immutable journal snapshots, eight scoped review bindings, exact replay evidence and the three actual R011 dispatches. Active worker journals and unannounced R011 drafts are excluded, as are the eleven preserved obsolete R004 paths. No canonical promotion is included.
+
+## R010 checkpoint verified and five B011 audits bound
+
+The supplied checkpoint created own commit d331bf0cda07dbce8d455a9fe869d70cb241917a and reconciled concurrent remote work to final 32173ed8bfb4512db93c0d79b5edef07b89e4f8a. Local, checked, pushed and fresh remote heads agreed. All 124 selected paths, totalling 917663 bytes, were read back from the final commit and matched their precheckpoint hashes and sizes. The index was empty.
+
+Main has now read the entire five B011 reports for the preferred lc numerical-one V2, real lc/threshold/fourfold companion and the three independent R010 geometric candidates. The 73 ordered content occurrences, report bytes, canonical freezes and nonauthor identities were verified before binding. Exact binding receipts are recorded under records/review_*_r011-binding.json. The local obligations ledger marks only these scoped statements internally reviewed; original absolute and relative A/B/C stay OPEN. All three fresh R011 researchers remain active. Counts stay 10/10/10; Main verification and administration add zero rounds.
+
+## Independent R011 completed
+
+Main read the full 8374-byte receipt and the 2023-byte journal append, verified all five announced artifact hashes and the unchanged first 20027 journal bytes, and saved the immutable 22050-byte independent_r011.md snapshot at 8aaa9f831a459c9cce06acfd01bdbfbf594e1216e76d8e11b5a12bddf446a615. Counts are independent/informed-A/informed-B = 11/10/10, thirty-one actual completed worker returns. New geometric proofs still require full nonauthor review. Full original A/B/C stay OPEN.
+
+## Fresh independent R012 launched
+
+The actual new platform researcher /root/boss2_independent_r012 started with gpt-6.2-astra, max and fork_turns=none, and its dispatch was registered through the supplied studio program. Its original-only instructions derive solely from its own completed R011 mathematical gaps, and its immutable journal prefix is 22050 bytes. Together with A011 and B011 there are three active researchers. Counts stay 11/10/10; launches add no completed rounds.
+
+## B011 declaration scopes corrected without changing reviews
+
+The author found that three declaration scope summaries exceeded the accurate linked reports. Main read the new V2 summaries, verified that only the ID and scope changed, rechecked all ordered references and bound the three preferred corrected declarations. Original declarations and reports remain immutable. The exact correction record is records/b011_scope_metadata_corrections.json. This is still five mathematical audits and zero additional worker rounds.
+
+## Informed-B R011 completed and frozen
+
+Main read both full mathematical bodies (21535 and 16947 bytes), the complete 10327-byte receipt and the single 2693-byte journal append. The immutable 30486-byte snapshot informed-b_r011.md has SHA-256 7491f1e80e2170c896d05aff4115bdeea2617943c6633e1326a58a0a5bf47827; its old 27793-byte prefix is unchanged. Both new candidates were frozen under the actual B011 authorship before the fresh successor is registered. Completed counts are 11/10/11, thirty-two actual returns. All original A/B/C remain OPEN.
+
+## Fresh informed-B R012 launched
+
+The actual platform researcher /root/boss2_execution_r012 started with gpt-6.2-astra, max and no inherited turns and was registered with the exact two frozen review targets and a new model-transfer obligation. A011 and I012 are also active. Counts stay 11/10/11. Launch and Main work add zero completed rounds.
+
+## Three I011 bodies read, replayed and frozen under their actual author
+
+Main read all three complete I011 manuscripts and the exact rational program, then reproduced its 1146-byte output byte-for-byte. Since I012 had already been launched and registered, Main recorded a retrospective candidate event using the genuinely completed I011 receipt and true author, froze the three I011 bodies, and immediately restored the actual I012 working event. Both administrative event receipts are retained; neither is a new platform dispatch or completed round. No author was invented or added to satisfy the program, and the running original-only researcher received no informed mathematics. Full nonauthor proof reviews are still required.
+
+## R011 new descent candidates and the preserved adverse V1 review
+
+Main froze the joint 26591-byte finite_quotient_cone_descent_r011.md at 86884832cbdff9dfee965f03e9b58d378e627ce94ac608012d62cf92aed0bc87, and the fully read joint 17689-byte actual_galois_orbit_domains_r011.md at 8918a041852fd643839481d4f29486af5c3d6a48124fb96153308494ed078d3f. Both have complete B012 nonauthor audits assigned; no theorem promotion is made. The upstairs global-cover hypotheses remain explicit.
+
+The complete A011 subsystem and Main dense-cover reports were read, checked against their exact ordered references, and bound as scoped approvals. The pencil V1 adverse report was read and all eleven refs checked; its initial declaration had an invalid verdict enum. Main prepared the credited 20896-byte V2 correction at f4bfbe9778ccb9a5493919ab9e7e36bfc73fe6cf96f4c155b433aba93814a2b7 and froze it before the corrected historical declaration returned. The program only binds the current artifact revision, so the corrected V1 declaration is retained as unbound historical evidence in records/a011_pencil_adverse_historical_status.json, never claimed to approve V2. B012 will review V2 in full. No program guard was changed.
+
+## Informed-A R011 completed and frozen
+
+Main read both complete new proofs, the full 10812-byte receipt and the single 3332-byte journal append. The original 23681-byte prefix remains unchanged. The immutable 27013-byte snapshot informed-a_r011.md has SHA-256 15c40af79c0b60992bae64ad609f33d3c7e8a425596a9f6dcbd1286942f69987. The wall-model companion was frozen before registering its successor. Completed counts are 11/11/11, thirty-three actual worker returns. All original universal A/B/C remain OPEN; the concrete product-family conclusions depend on the stated earlier research results and need new nonauthor audit.
+
+## Fresh informed-A R012 launched
+
+The genuinely fresh platform researcher /root/boss2_ideas_r012 is running with gpt-6.2-astra, max and fork_turns=none. The supplied studio program records the five exact nonauthor audit targets and the new global geometric cover obligation in dispatch012.md. The initial administrative line call supplied prose instead of a note path and was structurally rejected; the corrected call points to the actual line dispatch and no guard was changed. I012 and B012 remain active. Completed counts stay 11/11/11; launch and Main administration add zero rounds.
