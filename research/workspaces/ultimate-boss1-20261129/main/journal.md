@@ -57,3 +57,9 @@ informed-b/abelian_klt_v2.md 固定 SHA f82c8c6d75132167175b59de5d8f7fb3a46bc8aa
 independent/round003.md 固定为620e31a1ada6744002937b5e955ae53c5294e826c262038b9797fa3ab4d8acdb。作者在正规射影X,S、Q-阶乘klt总空间的范围，给实际线性部分L、全群在V/L忠实以及实际weak域可细分ordinary域的完整推导；fixed X上的中间底失败例说明为何必须用SQM。已向同一独立代理真实派第4轮，转向一般正不规则度的实际弱覆盖与REAL边界。该定理待非作者报告绑定最终字节，原A+B+C未升级。当前累计7个完成派工，活动为independent4、informed-a fresh审核4、informed-b2。
 
 绝对round003的artifact索引尝试被程序的当前line作者/路径一致性检查拒绝，未建立artifact或freeze。没有把fresh审核者列为旧稿作者，也没有改动原数学文件。保留其精确SHA，另行做普通非作者数学审读；成熟合成再按真实作者准备正式索引。阿贝尔v2正式freeze则已保全于远端9fbd02d641a258bf1f3bc4e82c2fa67ef63413e7，push已确认。
+
+## Execution return and fresh geometric dispatch
+
+Confirmed pushed checkpoint `ecfa12d2dec71d408e85c9d721830f6b23d6c5ce`. Informed-b round 2 returned its completed mathematical report (`8e92452cf27bce3c772eee1c8aad96c33a1a523fcd311a503a44575596a64f4d`) and a separate one-parameter-MMP vertical-kernel proof (`95ab890a887e4124ae48857a050929f6edbf5adac10fc95c6413ec1e97e650c9`). Eight actual dispatched rounds have returned. The frozen abelian v2 was not changed.
+
+Dispatched fresh informed-b round 3 to `/root/mkc_geometric_r3`, gpt-6.2-astra/max, fork none. It will independently audit informed-a round 3 exact bytes, then test the smooth-CY3 realizability of its numerical model by a small flop and volume continuity. The proposed contradiction is an unproved research suggestion until checked; it would exclude that exact chosen effective cone, not solve the complete cone conjecture. Independent round 4 and the fresh abelian-v2 reviewer remain running. Full parent status OPEN.
