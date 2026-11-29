@@ -305,3 +305,55 @@ Registered the actual new B009 gpt-6.2-astra/max/no-history worker on five froze
 ## Main R009 nonauthor audits of both A008 algebraic candidates
 
 Read the complete two manuscripts and exact three predecessor proofs, checked proper Du Bois comparison, finite-etale thickening, slc log-big vanishing, nef-abundant semiampleness and the actual elliptic/Kummer constructions against primary sources. Recomputed the character weights, nilpotent Picard argument, order-four tangent action and inertia. Bound two full scoped approvals after exact preflight of 22 ordered references and all raw/canonical identities. Main is not an author of either frozen candidate. This adds zero worker rounds and makes no parent promotion.
+
+## R008 completion checkpoint verified; R009 remains active
+
+The supplied checkpoint program created own commit `96202bf725ca4b20dc7c92b2fdd36466c88dac2f` and pushed final head `45dab1248ad2eb8fc04a69480635b8c41a0a2491`. Its checked head, recorded remote tip and pushed head equal local HEAD and the independently queried live remote branch. Re-read all 56 selected paths (438982 bytes) from that final commit: every byte count and SHA-256 matches the pre-checkpoint manifest. This records 8/8/8 completed substantive worker rounds, the five exact-version nonauthor reviews and two new frozen B008 candidates, and three genuine R009 workers. No canonical promotion, original A/B/C closure, or mathematical correctness claim follows from program validation. Active journals and unannounced R009 files were excluded.
+
+## R009: ten full exact-version nonauthor reviews bound
+
+Main read all five A009 reports and all five B009 reports in full, then independently verified 127 ordered input references, raw report/declaration/freeze hashes, canonical artifact/freeze/spec/packet pins and distinct authorship. The supplied program bound each declaration with its structure-only status. A009 reviewed three B007 proofs and two B008 composites; B009 reviewed the two I007 and three I008 proofs. The normal-source vanishing citation in the analytic reconstruction is corrected by its immutable review to Fujino, Fundamental theorems, 3.2 (Nadel), while 3.1 is the smooth SNC statement. The unique-place reciprocal-weight diagnostic remains under its explicit Delta=0 introduction. All ten approvals retain their actual geometric, all-real, full-group and very-general scope restrictions. No canonical promotion and no original A/B/C closure occur. Counts remain 8/8/8 while all three R009 workers continue substantive new research.
+
+## Main R009 relative numerical-one candidate frozen
+
+Main wrote and froze the relative numerical-one contraction extension using the audited absolute N1 result, Gongyo numerical-zero, Fujino relative nef-and-abundant semiampleness, and the relative Shokurov-Birkar polytope. The generic-field step is paid via one complex closed fibre matching all section dimensions, followed by the actual relative theorem. The proof preserves the specified real divisor, descends rational Cartier combinations from a small Q-factorialization, permits higher-dimensional special fibres and returns to the original finite-Stein base. Finite contraction targets are proved only for each fixed finite support. A product over the blowup of the affine plane tests generic dimension one with a special target fibre of dimension two. Main is the author, so a fresh nonauthor review is still required. No worker round is counted and original A/B/C remain OPEN.
+
+## Independent R009 completed and frozen
+
+Main read the complete 7669-byte return and all three full mathematical notes. Independently replayed both exact pure-Python programs, matching all 2940 and 626 output bytes. Froze the shallow classification/local repairs, the two geometric triangle certificates and the finite chord-ray stabilizer with sole independent-R009 authorship. Verified the entire prior 15357-byte journal prefix and preserved the exact 17589-byte journal as main/independent_r009.md. Counts are now independent/A/B = 9/8/8; every administrative action and replay adds zero rounds. The independent line received no other line mathematics. The three candidates still need full nonauthor reviews and do not close any original A/B/C obligation.
+
+## Fresh independent R010 launched
+
+Spawned the actual new platform worker /root/boss2_independent_r010 with gpt-6.2-astra, reasoning max and fork_turns=none, then registered its dispatch through the supplied studio program. Its concrete obligations derive solely from the independent line's own R009 remaining gaps. Its journal prefix is the exact 17589-byte R009 snapshot. A009 and B009 remain active, keeping three actual researchers concurrent. Completed counts are 9/8/8; the R010 launch itself adds no completed round.
+
+## B009 three new candidates read and frozen
+
+Main read all three complete B009 manuscripts and froze their announced exact bytes with sole B009 authorship: actual flat chord fibration and very-general full S3 stabilizer, relative rank-nineteen domains with actual absolute cone germs, and full-dimensional old-test movable failures with finite local repair. The first two retain the distinction between all nodal pencils and the extra very-general monodromy/group hypotheses. The third retains eventual divisible m rather than asserting movability at m=5, and never substitutes old-frame normalization for a full-word minimum. These remain candidates awaiting nonauthor review; B009 has not yet submitted its single completed receipt.
+
+## A009 immutable candidates fixed
+
+Read the complete three manuscripts before registration. The threshold big-centre section-growth paper records A009/Main joint authorship; the real threshold-face and actual-example papers record A009 sole authorship. All three exact bytes are frozen for different-author mathematical review. The scoped centre and gluing premises remain explicit; original A/B/C remain OPEN.
+
+## Informed-B ninth return completed
+
+Read the full round009 receipt, verified its immutable 7,630 bytes, the 25,369-byte journal and its entire preserved 20,833-byte prefix, and saved the exact Main snapshot. This adds one actual completed informed-B dispatch. Counts are independent 9, informed-A 8, informed-B 9; all parent obligations remain OPEN. Prepared a fresh B010 dispatch for four complete different-author audits followed by new threshold or actual global coverage mathematics.
+
+## Fresh B010 launched
+
+The actual platform researcher /root/boss2_execution_r010 started with gpt-6.2-astra, max reasoning and no inherited turns, on the concrete dispatch010. Studio event b8cb25e35ebe4daf832ea9df9e1179db records this continuation. Administration adds no completed round.
+
+## Informed-A ninth return completed
+
+Read its complete 13,461-byte receipt and verified the 19,467-byte journal, the entire established 15,930-byte prefix, and the 3,537-byte append. Saved the exact Main snapshot. Actual completed counts are now 9/9/9, 27 substantive worker returns in total. Prepared A010 for four exact full audits and new geometric work. Parent A/B/C remain OPEN.
+
+## Fresh A010 launched
+
+Actual platform researcher /root/boss2_ideas_r010 started with gpt-6.2-astra, max and no inherited turns; studio event f7067b46345c4f04931a3f60b2266ac3. Together with I010 and B010 this restores three active fresh researchers. Launches and Main work add no completed rounds.
+
+## Two exact A009 nonauthor reviews bound by Main
+
+Main read both solo-authored manuscripts and checked the actual non-Q-factorial relative polytope source, all-place preservation, simultaneous numerical restrictions, literal real divisor descent, every projective threshold/conductor example and both explicit singular metrics. Both scoped verdicts are approve/internal-independent. All 22 ordered inputs and canonical pins match. Main did not review its own joint rational threshold lemma; that separate obligation belongs to B010. The two reviews and their administrative bindings add zero worker rounds and no original A/B/C closure.
+
+## R009 checkpoint prepared
+
+The supplied research check and build both report structure-valid-not-a-mathematical-verdict, 3,895 objects, 2,721 edges, seven unregistered materials and no pending materials. The exact selected checkpoint contains all three completed R009 receipts and journal snapshots, ten new frozen candidates, twelve exact nonauthor review bindings, both reproduced finite evidence outputs, and the three fresh R010 dispatches. Active worker journals and unannounced R010 mathematics, plus the eleven recorded historical unpublished paths, remain excluded. No canonical promotion is requested.
