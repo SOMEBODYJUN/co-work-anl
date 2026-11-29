@@ -41,3 +41,13 @@ independent/round002.md 已固定为 c14135467f014ee69f3d51b0c5b89a18a049d902241
 informed-a/round002.md 固定 SHA 为 9cf2efd488ffa2ddc86106e35022de49e30aaae6b9a30977783798091620fe41。Main 已读全稿；其任意不规则度的有理点覆盖与弱域、模型/目标有限性均明确依赖实际 k-泛纤维覆盖和相应维数 good models，正文的几何 Q-阶乘化切割及平移立方体仍待进一步非作者挑战。没有将候选推论登记成无条件一般结论。已向 /root/mkc_ideas 真正派第3轮，回到绝对 rank-two 体积多项式、Hodge 条件、非大边界和真实 Aut 实现。当前已完成5个实际派工，活动轮次是 independent 3、informed-a 3、informed-b 2。
 
 检索命中 Oguiso 2022 的反例标题后，Main 直接核查 arXiv 当前 v3 元数据，确认作者已撤稿并说明射线/点收敛论证无效；该题名不作为反例证据。相关范围记入 source_scope_20261129.md。
+
+### 全维数绝对整帧判据与阿贝尔稿fresh审核
+
+informed-a第3轮固定于round003.md，SHA eb7a5aee31c0fa1af48805cc32a36846a0eb148d3d0345095ba5bfef781b0d45。作者报告任意维有限整帧数值实现判据、rank2二次型幂的nef子类定理和精确Pell数值障碍。尚无一般体积界、几何反例或全猜想结论。
+
+informed-b/abelian_klt_v2.md 固定 SHA f82c8c6d75132167175b59de5d8f7fb3a46bc8aa3f1632ceb0b6a3ea7bf88272；已建候选artifact与freeze MKC-KLT-ABELIAN-V2-REV1，revision 360ba774ed6a5e60921b2d4eaffeef4d021815b0e734acf5b7c66b9679762d95，尚未审核或正式回流。已真实启动fresh /root/mkc_review_r4，gpt-6.2-astra/max/fork none，接informed-a第4轮非作者逐接口挑战。independent原输入隔离保持不变；execution第2轮还在完成一般垂直核的独立一参数证明。当前累计6个实际完成派工。
+
+最近确认远端检查点为d90b5a30369efc180c6f8f39cfa142b0e899475a。新稿与冻结记录尚待下一次checkpoint；freeze不是数学批准。
+
+拟保存阿贝尔v2时，checkpoint的git whitespace检查发现冻结正文及其不可变快照原有的末尾空行。为保留已派非作者审核的精确SHA，沿仓库已有逐文件证据属性惯例，仅对这两条精确路径保留blank-at-eof，其余空白检查继续生效；未更改正文、冻结revision或数学声明。重新核对两者SHA均仍为f82c8c6d75132167175b59de5d8f7fb3a46bc8aa3f1632ceb0b6a3ea7bf88272，git diff --cached --check已通过。此处只处理不可变证据的保存，不是跳过数学审核。
