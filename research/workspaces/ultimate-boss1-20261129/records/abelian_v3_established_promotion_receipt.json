@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-KLT-ABELIAN-V3-ESTABLISHED-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-KLT-ABELIAN-V3-ESTABLISHED-BACKFLOW/75475cd91c0357e8e74d459f470e268be77fc1ea01d520288378812ce1400ef7.json",
+  "sha256": "270a3d104cf3d4b21d84db2b8da5646de8be29d8b29806357ce2328dc6f488d1",
+  "revision_pin": "75475cd91c0357e8e74d459f470e268be77fc1ea01d520288378812ce1400ef7",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-KLT-ABELIAN-V3-ESTABLISHED-BACKFLOW/proposed.json",
+    "sha256": "4fb3f56c5fbb4fa7a9a443663cd22b51ebd1c4abf6814c835c2184f08485fdc7"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-KLT-ABELIAN-V3-ESTABLISHED-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/abelian_generic_contribution.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-KLT-ABELIAN-V3-ESTABLISHED-BACKFLOW/75475cd91c0357e8e74d459f470e268be77fc1ea01d520288378812ce1400ef7.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
