@@ -1,0 +1,60 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-NONVANISHING-QUARTIC-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-NONVANISHING-QUARTIC-PUBLICATION-V1-BACKFLOW/d0af04ec85ab648e8614287be0848d596ca0f848bc816de451e414184988edf5.json",
+  "sha256": "2babbeadcd55d6d2f1756970ec5d3d158e86d0224ee89d57e760e8c2ab5eb30c",
+  "revision_pin": "d0af04ec85ab648e8614287be0848d596ca0f848bc816de451e414184988edf5",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-NONVANISHING-QUARTIC-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "edd70ee8bb4d9d582c0995df333715639d70f5b4a0eb0954a19c74b310e8840b"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-NONVANISHING-QUARTIC-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/threefold_irregular_or_index_nonvanishing_contribution.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/nu1_chern_null_rank_two_geometry_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/quartic_k3_chern_null_discriminant_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-NONVANISHING-QUARTIC-PUBLICATION-V1-BACKFLOW/d0af04ec85ab648e8614287be0848d596ca0f848bc816de451e414184988edf5.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

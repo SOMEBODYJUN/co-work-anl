@@ -1,0 +1,23 @@
+# Unproved next test: symplectic factors in the absolute anticanonical route
+
+This is a Main routing proposal, not a theorem, source approval, or payment of an obligation. It is for informed researchers only. It must not be sent to the independent line. The full arbitrary-dimensional absolute and relative MKC-ULTIMATE remains OPEN.
+
+## Concrete proposed target
+
+Test whether the actual semiample-anticanonical absolute argument can handle a geometric generic fibre admitting a finite quasi-etale cover by an abelian variety times smooth projective irreducible holomorphic symplectic varieties of the known deformation types. Start with a precisely specified type if needed. Keep the total source complex projective Q-factorial klt, the original effective real boundary, numerical log triviality and the actual anticanonical contraction. The candidate conclusion would be ordinary actual A+B+C for this strictly larger fibre class. Neither the fibre hypothesis nor its required abundance inputs are asserted for an arbitrary Calabi–Yau variety.
+
+The presently reviewed Q-abelian theorem is a legitimate antecedent only in its exact stated scope. The round-14 abelian-times-K3 manuscript is not an antecedent until a different author has audited and approved its full frozen version. A researcher can instead prove the required general lemmas separately and identify exactly which earlier arguments are being reused.
+
+## Primary source lead checked by Main
+
+Main read the introduction, Theorem A, Corollary B and its proof, and the quotient/generic-fibre steps in Section 6 of Aurélien Faucher, *The relative movable cone conjecture for K-trivial fibrations in varieties with well-clipped movable cones*, [arXiv:2603.22457v1](https://arxiv.org/html/2603.22457v1). This paper supplies relevant product good-model and quotient tools. Its stated total-space theorem assumes a Q-factorial terminal pair and is weak relative movable without the additional nondegeneracy condition. Its symplectic-factor hypotheses explicitly include effective movable rational classes and termination with good models for effective klt perturbations. Its proof of Corollary B identifies primary termination and SYZ inputs for known types. Read those inputs with their actual hypotheses; the paper's conclusion is not the proposed absolute actual A+B+C statement.
+
+## Separate obligations to pay
+
+1. Supply a numerical cover in the correct open cone for the factor and for the geometric quotient. Distinguish the nef cone from the movable cone and the entire effective cone. The K3 negative-curve contraction argument does not by itself extend to higher-dimensional flopping chambers. If a result on effective cones is used, read its complete assumptions and show the actual finite-sum condition and every boundary face needed here.
+2. Treat actual pseudo-automorphisms and regular automorphisms at the appropriate stage. Prove any finite-index realization after deck and arithmetic descent separately from a numerical centralizer statement. In particular a birational map of a symplectic factor need not be a regular automorphism on its original model. Supply a valid finitely generated kernel and a finite defining field before applying arithmetic cohomology.
+3. Prove the actual real Picard-fibre covering needed for the absolute argument, including exceptional supports and translations on the abelian direction. A numerical quotient-cone theorem does not give that statement. Preserve the zero and all degenerate faces and distinguish a specified effective divisor from a nef representative with no sections.
+4. Pay the good-model input on every relevant very general geometric fibre. Identify precisely which known deformation types satisfy the needed abundance and termination results; include finite quotient descent and real boundaries. Do not replace an unproved general SYZ or good-model assertion by a broad phrase about symplectic varieties.
+5. Only after those inputs, reconstruct the absolute good-model, signed vertical-divisor and strong-geography argument on the given complex total space. Preserve the original real coefficient labels, ordinary domains for faithful actual groups, rational-hull comparisons and all unmarked weak targets including non-Q-factorial ones. Keep relative lineality and the general relative problem separate.
+
+A failed bridge with a concrete obstruction is a valid research return. A theorem conditional on a clearly identified unpaid hypothesis remains conditional. Do not count a mere source lookup, publication closeout or restatement of the proposed target as another mathematical round.
