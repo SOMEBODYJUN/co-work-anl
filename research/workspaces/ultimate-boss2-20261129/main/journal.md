@@ -43,3 +43,21 @@ Independent001 returned in full and the platform delivered its final answer. Mai
 ## Two actual fresh continuations
 
 After their predecessors fully returned, /root/boss2_ideas_r002 and /root/boss2_independent_r002 were actually spawned with gpt-6.2-astra/max and fork none. The informed worker receives the two exact independent candidate freezes for a full nonauthor audit and a subsequent actual-cone construction test. The new independent worker receives only the original obstacle packet and its own completed history, and tackles the corrected non-Q-factorial numerical representation and descent. Both prior source journals are preserved as exact verified completed prefixes in main/completed_journals, while the live journals remain free for their append-only continuations. The execution line is still in its first actual dispatch. Parent OPEN.
+
+## Verified merged checkpoint and application-scope checks
+
+The 52-path completed-work checkpoint returned pushed. Its own commit is 6d693a28c596c04bfd4b5b1e875578694dfff900; the actual checked and pushed merge head and remote tip are 6cde240f85bd1116c0661388e4480308d8adedfa. The merge incorporates three concurrent Boss3 commits, preserves both sources of work and changes none of the current original-definition or candidate-freeze input bytes; Main rehashed all content refs after the merge. Both exact arithmetic scripts were inspected and replayed. The toric output matches byte-for-byte; the Segre Hilbert checks return the claimed four finite values. These computations do not verify the geometric theorems.
+
+Main read only the new Boss3 short progress notes and opening statements relevant to route comparison. They remain unreviewed candidates. The bounded-fibre-degree/equidimensional-face source was mentioned to informed-b for possible later comparison, not supplied as a paid premise. Independent002 received no peer mathematics.
+
+Informed-b identified a limited preselected-marking issue in a November proof passage, without a counterexample to the existential theorem. Main directly read the passage and proposed retaining the dominating closure of compatible graph points as a larger parameter space until the isotypic locus is established, rather than selecting an early arbitrary section. The execution worker reports that this repairs the specific density step but does not certify the downstream descent/rigidity proofs. Any resulting graph-closure lemma is a separately scoped candidate with this Main contribution disclosed; it is not evidence that the whole preprint or the parent conjecture has been verified.
+
+## Actual informed-b first return
+
+Agent `/root/boss2_execution_r001` returned one completed dispatch; the current-session completed counts are independent 1, informed-a 1, informed-b 1. The exact receipt is `informed-b/round001.md`, SHA-256 `56eb8166bb8390484b3128b37d14b6a16a59befd8b806902201030e1cbe615ab`. Eight source hashes and terminal newlines were verified. The completed journal was copied byte-for-byte to `main/completed_journals/informed-b_r001.md`.
+
+The old Boss1 generic-class argument is approved only as an implication from its stated primary literature premises; the complete 2026 proofs remain external. Four new manuscripts isolate the unconditional equidimensional nef estimate and its counterexample, canonical marking augmentation, conditional bounded-contraction/movable applications, and a narrow graph-parameter/ordered-frame repair. Main contributed the graph-parameter repair and is a coauthor of that artifact, not an independent reviewer. None closes the parent task.
+
+## Actual second informed-b launch
+
+The four completed informed-b candidates were recorded and frozen before changing its line author. Fresh platform agent `/root/boss2_execution_r002` launched with requested `gpt-6.2-astra` / `max` / no history fork. Its exact assignment is `informed-b/dispatch002.md`: two nonauthor audits and a new vertical-recession geometric task. All three second-round workers are now real and active; completed counts remain 1/1/1. Administrative freezing and dispatching add zero rounds.
