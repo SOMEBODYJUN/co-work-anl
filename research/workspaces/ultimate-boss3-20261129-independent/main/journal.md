@@ -29,3 +29,11 @@ Primary texts opened by Main: Faucher arXiv:2603.22457v1, introduction and Theor
 ## Independent round 1 returned; actual round 2 launched
 
 The two round-1 files and hashes were verified. The universal-biquadric claim is frozen as BOSS3-UNIVERSAL-BIQUADRICS-R1 for nonauthor review, without promotion or PASS. It claims an ordinary effective domain and a failure only of the stronger ordinary rational-hull formulation, not a counterexample to the effective mission. Its extra model/target counts need review too. A fresh Astra/max worker /root/boss3_independent_r002 is testing the base-blow-up boundary direction, preserving independent input. Completed counts now 1/0/0; dispatched 2/1/1.
+
+## All three first-round returns
+
+Completed counts: 1/1/1. Independent round 2 is already running. Informed-a produced bounded fibre-degree/equidimensional face claims and an exact counterexample to the non-equidimensional extension. Informed-b produced conditional quotient/field descent and a scoped rank-one strict-CY product application, explicitly distinguishing prior Gachet methods and unpaid general cover/effectivity. Both manuscripts were hash-verified and frozen as candidates. They are not adopted as full-scope proofs. Next: one fresh nonauthor challenge of the descent, and a separate mathematical continuation of effective movable-face descent.
+
+## Frozen-byte publication handling
+
+The first publication attempt of informed-b round 1 was rejected by Git diff --check solely for a final blank line in both the manuscript and its exact immutable snapshot. The author had already frozen SHA-256 2c4be40207bf971c5d1753cf3fb364c1cc8ee5694480498c9644aa46388b2ca8 and a different author was reviewing it. To preserve those exact reviewed bytes, two per-file attributes inside this RUN exempt only blank-at-EOF on those two files; all other whitespace checks remain enabled. No source, proof, frozen hash or global repository configuration was changed. The failed checkpoint did not report pushed.
