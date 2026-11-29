@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-KLT-RANK-TWO-NEF-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-KLT-RANK-TWO-NEF-PUBLICATION-V1-BACKFLOW/4b28705a6a5cd5c99d288acfd5ed17c444fa546c835cd5ca0cfe86a1b67fcf43.json",
+  "sha256": "aff65c5b9e252691b928c2ae15550d1652462f6ab0aedd6473b44ca59659fc74",
+  "revision_pin": "4b28705a6a5cd5c99d288acfd5ed17c444fa546c835cd5ca0cfe86a1b67fcf43",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-KLT-RANK-TWO-NEF-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "00404b1a8e47c9ce93d0f57456d28c990e1de4d690fef6ff4581a9a2fc61455e"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-KLT-RANK-TWO-NEF-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/klt_rank_two_nef_rationality_contribution.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-KLT-RANK-TWO-NEF-PUBLICATION-V1-BACKFLOW/4b28705a6a5cd5c99d288acfd5ed17c444fa546c835cd5ca0cfe86a1b67fcf43.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
