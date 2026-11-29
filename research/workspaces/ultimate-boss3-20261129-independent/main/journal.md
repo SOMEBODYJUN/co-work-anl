@@ -226,3 +226,19 @@ Reviewed checkpoint646fc93724fba279699f49be7421ec41615e0125 merged and pushed as
 ## I10 receipt and I11 moving-puncture routing
 
 I10 report72522f2571feacc3865e9a608790e5513b9574059f295016ca29612b8ba30f00 is frozen candidate before line ownership changes. Scoped smooth Hilbert motion, full-Artin tests, fourth-center obstruction and strict-CY4 necessity do not remove the nonreduced nonunit or intrinsic higher-Picard cases. I11 targets the actual surviving embedded tangent directions and their next obstruction with the normal zero scheme allowed to move. No informed proofs are supplied. Completed counts10/12/9=31.
+
+## I10 candidate checkpoint confirmed
+
+Checkpointca485ff8526006592c09900dc67027f92ab60b51 was pushed with identical confirmed remote tip. It preserves the I10 candidate/freeze, its exact predecessor evidence and actual I11 dispatch, plus the earlier nu1 publication receipt. No I10 candidate was promoted. Actual workers are I11/A13/B10, completed10/12/9=31.
+
+## More precise sufficient target for the banana line
+
+Main read GLSW Theorem6.1(2-prime) and its threefold good-model application: an actual effective polyhedral cone covering only Mov interior under the actual PsAut already suffices. B10's reported raw-envelope non-pseudoeffective ray invalidates that raw cone, but not every possible finite refinement by inequalities valid on movable classes. This sharper target is recorded in main/banana-interior-cover-route.md and sent only to the informed-b line. New A13 and I11 progress remains candidate; completed-round counts are unchanged.
+
+## A13 receipt before exact adversarial review
+
+A13 report c81a6806ba1375969c345fbc85dc2ba7603eb86c18994279c5a5fbf2d96b46a9 is complete and normalized. It proposes the full threefold numerical-semiampleness synthesis, with lower-nef-dimension, terminal and klt descent and explicit downstream limits. The new all-nu and MMP/pencil bridges have not inherited A12 approval. Freeze before ownership change; A14 will reconstruct all new dependencies and test the older source mechanism in the enlarged scope. Completed actual counts10/13/9=32. Full MKC remains OPEN.
+
+## B10 receipt and sharper interior-cover obligation
+
+B10 report c177ba68f492db46ed36bb1455a8f875af0295f09e25ea941684e6aa5ee6a3bb is complete and normalized. Actual real termination and finite detection do not make the raw envelope effective; an explicit non-pseudoeffective rational point defeats that inference. The candidate exact plane-secant census gives960 old-group orbits with two reproducible E8 computations. The next substantive round will attack an effective finite cone covering only the movable interior, using the exact GLSW sufficient criterion while retaining all unproved generator obligations. Freeze precedes ownership change. Completed actual counts10/13/10=33; no B10 promotion; full MKC OPEN.
