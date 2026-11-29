@@ -162,3 +162,15 @@ Checkpoint701d7bf4df3e856141254249990de0c4d6c3e3ac merged and pushed as3d978567b
 ## I8 receipt and I9 routing
 
 I8 exact manuscript 454ba26e0a51d9ac03a2807f62c264106d5e521e6c3aad1f8dbf3951bd4c3904 frozen as candidate before next line ownership. Localized threshold, actual primary/proximity cycle bounds, finite-cluster conditional nonvanishing, and explicit special-family tests do not pay general formal torsion or all-level finiteness. Completed counts8/9/7 (24 actual rounds). Next independent task attacks genuine isolated-null-K3 geometry and formal obstruction, with no informed/Boss proof supplied.
+
+## I8 candidate checkpoint confirmed
+
+fbde7e5ed78f336490b1f6fefb727db6b773a5b6 is both the pushed checkpoint and confirmed remote tip. It preserves the exact I8 candidate and freeze, predecessor evidence, actual round counts and independent I9 dispatch. No candidate was promoted by this checkpoint. Three actual workers continue as I9/B8/A10.
+
+## A10 source audit receipt and A11 routing
+
+Exact report 3b6c211e25bc7a82cf737ebdbacca246b05040e18804128208191224baf3011d froze the scoped finite-data audit and candidate new deductions. Global companion inputs remain unverified. A11 is a fresh nonauthor check of the full nu1 signed-axis route and precise curve/surface inputs for a possible threefold consequence. Completed actual counts8/10/7 (25); no full target upgrade.
+
+## A10 exact-byte transport note
+
+The initial checkpoint stopped on the single trailing EOL space at line168 of the already-frozen A10 report and identical snapshot. Following the existing exact-evidence per-file attribute convention, only those two explicit paths retain blank-at-eol. Both hashes remain 3b6c211e25bc7a82cf737ebdbacca246b05040e18804128208191224baf3011d. No proof, review scope, frozen revision, source dependency, mathematical gate, tool or approval file was altered; all other whitespace checks remain. The ongoing A11 review therefore keeps its original exact input.
