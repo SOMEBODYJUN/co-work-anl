@@ -81,3 +81,34 @@ A new source lead advertises all-dimensional numerical semiampleness. Web PDF ex
 Actual completed counts are 3/3/3. Informed-b round 3 is frozen at SHA 5f04b969cee24105b1019d7d2d78bf1d6986e020350231030302a419dc86fd2a, with a separate corrected original manuscript at 140232052f02f073bcb90bf8107f6d77fe51b0c558a2b10ebcf708eb1c30805c. The old frozen file remains unchanged. Its two ancillary source comparisons and EOF whitespace were the only declared modifications. The new regular-group/finite-type-kernel proof and product applications require their own nonauthor review; no old review is silently extended. The next informed-b turn targets an actual missing orbit or boundary-rationality mechanism.
 
 Three fresh fourth-round workers are now actually running at gpt-6.2-astra/max. The informed-b task attacks the missing orbit or irrational nonbig boundary mechanism, including a rank-two strict CY3 test, and may not treat advertised numerical semiampleness as a polyhedral-cover proof. Source and pending review statuses remain explicit.
+
+## Verified remote save and scoped fourth-round review
+
+Checkpoint returned pushed: commit 76e8de734d646be418fa75c5f7d8fa9b1b14b100, pushed_head=remote_tip 7bd8664b26e96ef4600aa5781fbd91f1cdb4aed9. The next changes are recorded after that successful save.
+
+Informed-a round 4 at SHA e853ca745cea15b82dced2be16ca78904bdee46546689b60b020781e1664d12e approves independent R2 sections 3-4 and the specified informed-b R2 claims. The independent R2 projective calculations in sections 1-2 were not re-reviewed; the corresponding studio review is explicitly partial and must not authorize publication of the whole composite artifact. The new reviewer-authored field-stabilization criterion and Cremona sharpness example remain candidates pending different-author review. Fresh informed-a round 5 now challenges the stronger independent R3 trace. Actual completed counts: independent 3, informed-a 4, informed-b 3; three workers active.
+
+## Corrected an already-covered route before a new claim
+
+The fresh informed-b worker proposed the exterior Riemann–Roch bound for an irrational rank-two nef edge. A targeted Main check found the same bound and a stronger internally reviewed rationality argument already in Boss1 canonical files, present at the initial commit. Their exact theorem/status was sent to the worker, with a redirect to higher rank or another unpaid all-dimensional step. The preceding informed-b round-3 next-task locator was therefore stale relative to the repository; its frozen regular-group descent proof is unaffected. We do not claim this old rank-two result or its Diophantine estimate as Boss3 novelty, and no repeated calculation is counted as a new dispatch.
+
+- archives/morrison-kawamata-cone/state/rank_two_threefold_nef_rationality.md, SHA-256 fc7f251977057b0395d01c668cb52abcdfe60240a2148479ce474e7e450a9b48.
+- archives/morrison-kawamata-cone/state/rank_two_klt_threefold_nef_rationality.md, SHA-256 ceb2a9db59041b6b0da201e8b6dffd1e2839bca37f58a2a22b94597e0afad91b.
+
+## Independent round 4 and exact publication correction
+
+Independent R4 returned at SHA e6c530fc7f09da1b7100cb12919d59df2b858211eeeab1da528b4aaf29fdd0c0. It gives candidate generic-effectivity/vertical-kernel criteria and an explicit Kummer-product family in unbounded dimension with both ordinary cones and both finiteness statements. These are pending review, not full-scope conclusions. Fresh independent R5 targets coupled higher-codimension degeneration and globally extendable Picard twists at a positive nonbig generic nef face. Completed counts are now 4/4/3.
+
+The lineality publication draft has two strictly local objects and no edges. Main copied the mathematical source unchanged and prepared provenance/metadata only. Nonauthor A5 identified a wrong Birkar paper title and ambiguous N1 notation in publication metadata V1. Main checked the primary PDF, preserved all V1 bytes, and prepared V2 with only those metadata corrections; its exact freeze is 8100712680036079add334191c8f4d2e3da7ed3719c94fa0c1fc11e3a6d97756. The canonical mathematical body remains b763a3a0f4a9cf34a7dbd5e822dd852334da6a85deb6f75a836fcb13d363a7a3. No registry publication has occurred yet.
+
+## A5 mathematical approval and publication-state correction
+
+A5 final report at SHA 13513280a6ec35ab354035f132b3e8c128e5209774d638ee4939ae9cc9ae3406 approves exact R3 mathematics and V2 local registration bytes. Its V1 metadata changes-required verdict is separately preserved. All three review declarations are bound. The first promote attempt was rejected because the publication artifact still had candidate status; no guarded candidate registry or formal registration was produced. A new publication-ready V3 artifact records conditional status and the actual A5 report, while preserving the approved canonical body and V2 registration batch byte for byte. A new short nonauthor scope/state check is required; this is not an automatic approval. Fresh A6 continues its distinct B3 proof review. Completed actual counts are 4/5/3.
+
+## Publication state compatibility correction
+
+The V3 promote command was rejected before registry mutation: the combined batch has one proved object and one conditional object, while the unchanged program maps established to proved/definition and conditional to conditional only (tools/research_studio.py 658–684). The prior candidate/V3 bytes remain preserved. V4 splits the exact approved V2 object records into two status-homogeneous batches and freezes; the canonical proof body and both object statements are unchanged. This is publication metadata, not an additional research round or a new mathematical claim. Exact nonauthor delta review is pending before any registration.
+
+## B4 returned; B5 actually dispatched
+
+B4 returned the frozen manuscript d62a6789b82dac4e3ab98da5faf28731d8d234f923e91426955475e77229c3cb. Its threefold irrational-section fibration and actual-group theorem is a candidate, not independently established. The global finite-big-wall hypothesis and effectivity remain unpaid. Fresh actual B5 now attacks that global obstruction. Completed line counts are independent 4, informed-a 5, informed-b 4; 13 total. A6 supplementary publication deltas are not separate rounds. The two exact V4 local registrations were accepted locally after their bound reviews; check/build and reviewed push are next, so no remote publication is yet claimed.
