@@ -51,3 +51,33 @@ The full projective transverse-plane blow-up test, exact shear, vertical theorem
 Completed counts: 2/2/2. Three fresh gpt-6.2-astra/max workers are actually running round 3. The effective movable-face identity and liftable-base stabilizer have been saved/frozen; a different-author review is still required. They independently overlap with part of the isolated vertical argument, without implying a global cover. Informed-b now proves a separate nef descent and qualifies the ancillary source fallback.
 
 Git checkpoints d25cf4b01828, ec0aebce92144 and b0dc7a5fdad5 were retained locally after concurrent remote advancement / dirty-work or scope checks. These failures are not reported as successful pushes. The next checkpoint includes all current Boss3 RUN paths, preserving other Boss work and avoiding force-pushes.
+
+## Confirmed remote checkpoint and third-round directions
+
+The full own-RUN checkpoint subsequently returned pushed with pushed_head and remote_tip d0af770d39eee52bc6acc4d358b41f7a21b273d0. Six actual mathematical turns are complete, with three third-round workers running. No 300-round completion is claimed.
+
+The independent line has a nonproduct example with coupled Jordan-index-three shear and is testing a separate general pure-kernel exclusion by an intersection trace on a resolved graph. Main requested the actual refined-intersection argument for nonflat morphisms and the exact numerical-Cartier kernel identification; these remain candidates, not adopted facts.
+
+The regular-group descent line is separating complex finite-type algebraic-kernel rigidity from arithmetic descent over C(S). Main directly checked Brion, arXiv:2101.12460v3, whose abstract states representability/smoothness and open conjugacy orbits for a linearly reductive source and smooth target. Main also directly checked Engel–Mauri, arXiv:2610.12277v1 (2026-10-08), Theorem 1.1: a nef line bundle on a compact irreducible hyperkähler manifold is semiample. Any application will identify this recent preprint and its precise smooth-IHS scope; it does not supply abundance or orbit covering for arbitrary strict Calabi–Yau varieties. These external inputs are not claimed as our proofs or as an audit of their entire arguments.
+
+Once the two exact round-3 reviews return, the next informed-a task is a fresh targeted nonauthor challenge of the round-2 vertical negativity and movable-face descent, with no change to independent-line input isolation. At least two slots continue substantive mathematical construction throughout.
+
+## Informed-a round 3 returned; round 4 active
+
+The exact review at SHA 91eebf6352d398aa3df15331e49a261515673b2e1659dcd095d29e5642fa7cf2 confirms the source-level numerical-centralizer counterexample and the frozen universal-biquadric theorem, including the optional unmarked 4/3 bounds. The latter review is registered against the actual freeze after the reviewer explicitly read and hash-checked all eight content refs. This is an internal scoped review, not a full conjecture PASS. A fresh Astra/max informed-a round 4 now reviews the distinct vertical and movable-face candidates. Actual completed counts are independent 2, informed-a 3, informed-b 2; three workers remain active.
+
+## Independent round 3 returned; effective existence targeted next
+
+The new candidate at SHA a3830ed65b29afe1769f454549e2f86565618f075ed542ee40ef9588da4104a1 claims an intersection-trace proof excluding pure shear into actual effective lineality, including excess-dimensional resolved fibres, and removes the base Q-factoriality condition from weak-to-ordinary refinement. It is frozen with the round-2 mathematical dependency, pending directed nonauthor review. Two full projective group calculations illustrate its limits. Fresh independent round 4 now attacks actual effective-cover existence through an omitted-boundary accumulation test, preserving input isolation. Completed counts: independent 3, informed-a 3, informed-b 2.
+
+Checkpoint 6b5b6114c9edfed7160caf0cc7027506ecde9e9f was retained locally because remote advancement coincided with tracked worker writes; it is not reported as pushed. The last verified remote save remains d0af770d39eee52bc6acc4d358b41f7a21b273d0.
+
+## Newly accessible primary preprint lead
+
+A new source lead advertises all-dimensional numerical semiampleness. Web PDF extraction failed, but public Git access succeeded, and the source plus two declared companion manuscripts are now locally available at openai/math commit 3344da59991ed94f9ba711217b29c1d760badfa6. Main read only the exact theorem statements and declared log-abundance/MMP inputs, not their proofs. primary-source-leads.json records exact file hashes and scope. These are unaudited preprints, not adopted premises or a new proof of the full mission. The next substantive informed-b task remains actual orbit/rational-boundary geometry, which is not supplied even by granting these statements.
+
+## All third rounds returned
+
+Actual completed counts are 3/3/3. Informed-b round 3 is frozen at SHA 5f04b969cee24105b1019d7d2d78bf1d6986e020350231030302a419dc86fd2a, with a separate corrected original manuscript at 140232052f02f073bcb90bf8107f6d77fe51b0c558a2b10ebcf708eb1c30805c. The old frozen file remains unchanged. Its two ancillary source comparisons and EOF whitespace were the only declared modifications. The new regular-group/finite-type-kernel proof and product applications require their own nonauthor review; no old review is silently extended. The next informed-b turn targets an actual missing orbit or boundary-rationality mechanism.
+
+Three fresh fourth-round workers are now actually running at gpt-6.2-astra/max. The informed-b task attacks the missing orbit or irrational nonbig boundary mechanism, including a rank-two strict CY3 test, and may not treat advertised numerical semiampleness as a polyhedral-cover proof. Source and pending review statuses remain explicit.
