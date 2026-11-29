@@ -194,3 +194,27 @@ A11 exact report 98fdc4139a27173e389c9b663a8de7edceec1a4665ba1f13bd941b17bd96162
 ## I9 receipt and I10 ambient-obstruction routing
 
 I9 exact manuscript bbcb6f430209bcd1e8bb271dd078ff2e2048eb74b5eca75e2def222aa7e794bd frozen candidate before ownership change. Actual formal-jet/metric bounds, low-tangent motion and puncture tests do not pay general ambient b or higher lifting. I10 assigned exact b mod I_P and global residue/dlog compatibility using only own-line materials. Completed9/11/8=28 actual rounds; full target OPEN.
+
+## A11/I9 candidate checkpoint confirmed
+
+Local checkpoint81b89b50b2f49ec2f4186bec05f9b178960f7846 merged and pushed as6a39d3d8222593401f8827bcac7cf0f1d49d4aaa, confirmed remote tip equal. Preserved A11 and I9 candidates, exact freezes and A10 scoped review with A12/I10 actual dispatches. No canonical theorem was promoted. Three actual workers continue I10/A12/B9; completed9/11/8=28.
+
+## Active-round routing notes
+
+A12 is reconstructing the full threefold source chain; Main requested an explicit distinction between restricted independent verification and priority, since the pinned public raw manuscript advertises a stronger theorem. No mathematical verdict has yet been received. B9 has supplied actual new-fibration lattice actions and finite positive-definite one-stage descent tests; finite global terminal polyhedrality and real repeated termination remain unpaid. I10 has supplied conditional ambient dlog and CY4 isotropy jet tests; the unit, separation and reducedness hypotheses are not known universally. These progress messages do not increment completed counts or promote claims.
+
+## A12 mathematical verdict and publication-copy review
+
+A12 exact report673bd7ec47db2ae6576542f262735260f47c31d2806013e8a983e58e42c214eb approves the combined smooth threefold nu1/maximal-nef-dimension exclusion, preserving source credit and all scope limits. Its ten-ref review is bound. A one-object exact publication copy preserves all53575 A11 bytes after a2481-byte header; canonicalSHA d42710130784e7a7ca23f0207e4889734197e7754ae186df1d5878b325621f85. The separate same-round exact-copy supplement is pending. No canonical registration or full-target upgrade has occurred.
+
+## B9 receipt and B10 target
+
+B9 exact reportd84d3f15a96ff195286d5871c94272fa67fe012f7bd64c39cbebf581bc949d43 supplies actual base-changing actions, finite one-stage tests, rational height termination and the exact h=0 movable quadrant, with eight residual vertical directions in each K3 ray quotient. It remains candidate; global actual real cover and both unmarked counts are not paid. Completed counts9/11/9=29 while A12 finishes its same-round publication supplement. Next B10 attacks those actual boundary/vertical-cost gaps.
+
+## A12 exact publication review completed
+
+Supplementb94c61ee36e8f45c2c69a7a96dd20359727d9be011f567fa5678f1b34d3d6b81 approves all15 refs and six materials for the one-object publication without edits. Same-round supplement adds no round. Completed counts9/12/9=30. A13 now has a concrete new research task: lower nef dimensions and a separately unproved ordinary-threefold treatment of the zero-Iitaka axis branch; no enlargement of the existing registration is presumed.
+
+## Threefold nu1 publication structural gate
+
+The one reviewed local object registered; structural check passed3895 objects/2721 edges, seven unrelated unregistered materials and zero pending. These checks do not verify mathematics. The exact reviewed checkpoint will include B9 candidate/freeze and actual A13/B10 dispatches, while excluding active I10/A13/B10 manuscripts. Full target stays OPEN.
