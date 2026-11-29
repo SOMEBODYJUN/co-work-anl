@@ -174,3 +174,11 @@ Exact report 3b6c211e25bc7a82cf737ebdbacca246b05040e18804128208191224baf3011d fr
 ## A10 exact-byte transport note
 
 The initial checkpoint stopped on the single trailing EOL space at line168 of the already-frozen A10 report and identical snapshot. Following the existing exact-evidence per-file attribute convention, only those two explicit paths retain blank-at-eol. Both hashes remain 3b6c211e25bc7a82cf737ebdbacca246b05040e18804128208191224baf3011d. No proof, review scope, frozen revision, source dependency, mathematical gate, tool or approval file was altered; all other whitespace checks remain. The ongoing A11 review therefore keeps its original exact input.
+
+## A10 exact audit checkpoint confirmed
+
+Local checkpoint0c6a446e727013b423bba268c95414e4a7786f18 merged and pushed ascfcaebcc80e4d438adad612fb970a6cffc92e034; remote tip matched. Exact source/report bytes, candidate-only status and A11 dispatch preserved. The scoped evidence whitespace attribute changes no mathematical input or gate. No universal preprint claim was registered.
+
+## B8 receipt and B9 routing
+
+B8 exact manuscript 30f858dee36c9436ad1ca9d1c1f15697100dce23673f026ddbdcd82efdbd6189 frozen candidate before ownership change. New actual Picard quotient, full rank-one/diagonal sectors and mixed secant local germ do not prove global uniform exhaustion. B9 tasked with actual vertical cost/section algebra and finite mixed transport. Completed counts8/10/8, 26 real rounds.
