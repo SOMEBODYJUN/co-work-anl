@@ -55,3 +55,7 @@ Birkar–Cascini–Hacon–McKernan, [arXiv:math/0610203v2](https://arxiv.org/pd
 P. M. H. Wilson, [Flops, Type III contractions and Gromov–Witten invariants on Calabi–Yau threefolds, alg-geom/9707008v4](https://arxiv.org/pdf/alg-geom/9707008v4), Proposition 2.1 and equations (2.1.1)–(2.1.2). Main checked the cubic and second-Chern changes and the nonnegative integer local curve counts in the primary paper. These concern smooth threefold flops, not arbitrary-dimensional modifications.
 
 Wilson, [Boundedness questions for Calabi–Yau threefolds, arXiv:1706.01268v8](https://arxiv.org/pdf/1706.01268v8), second proof of Theorem 0.1, p. 21, and the flop formula preceding it. The stated comparison vol(D) >= D^3 on the movable cone and continuity of volume give a concrete next geometric test of informed-a round 003's symmetric effective cone. No outcome of that test is declared in this source log.
+
+### Hacon–Xu scaling endpoint, additionally checked
+
+Primary text: https://arxiv.org/pdf/1105.1169, Existence of log canonical closures, Theorem 1.1, Lemma 2.7 and Corollary 2.9. The klt case has no non-klt strata to check in Theorem 1.1. Given a good model, Corollary 2.9 supplies termination with ample scaling; the proof of Lemma 2.7 explicitly gives one good marked model for all sufficiently small nonnegative parameters. This supports the single-ray argument in vertical_kernel_scaling_v1.md. It is not a theorem of simultaneous finite geography for arbitrary many-parameter vertical polytopes.
