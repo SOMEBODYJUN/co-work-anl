@@ -159,3 +159,15 @@ The partial Weil-review checkpoint failed the existing Git EOF whitespace gate; 
 ## Recovery checkpoint scope retry
 
 The recovery checkpoint did not create a commit: it detected the already-staged primary-source scope note outside the explicit selection. The note was inspected, contains only the recorded primary-source scope checks, and is now explicitly included. No review, proof, round count, program rule or approval gate was changed.
+
+## Informed-b fourth completed return and Wehler freeze
+
+The stable return 6607b98d384c62481f50b3b27d58316baf00dd3ee1aaa00ac7abbced583d1186 was received and its cumulative journal snapshotted. Actual completed counts are 4 / 3 / 4. The 41,619-byte Wehler candidate and finite checker were rehashed and frozen before changing the line identity. Main reproduced the finite stdout exactly; this does not verify the geometric proof. New independent proof review is required. The recovery checkpoint successfully pushed checked HEAD 5f713fe13ea19aaf2176d29b82afecb1c338d939, including local commit bc921e5092239daec5b612286eb5d64f601bccc2 and its reconciled checked successor. A subsequent log parser encountered appended non-JSON output after successful freeze; no mathematical or program mutation was retried. Original A/B/C remain OPEN.
+
+## All three fourth returns completed
+
+Informed-a returned stable receipt 76dd834a868857a83217d576575d6117984a11908719360e34c0bec28c1d960f; its exact cumulative journal was snapshotted before any next author writes. The two new mathematical/audit bodies were already frozen on their original author line. Actual completed counts are now 4 / 4 / 4, twelve genuine completed returns. Formatting retries, metadata reviews and finite checks add zero. Informed-b R005 has the new exact freeze pins for fresh full review. Original A/B/C remain OPEN.
+
+## Reviewed rank-one vertical release registered locally
+
+The original B003 full theorem retains projective source and base and generic numerical image rank one. Its byte-identical canonical body, one-object established batch and prior complete B004 proof audit passed the fresh R005 release-only scope/byte check. The program bound that declaration, promoted the exact homogeneous batch, registered it and ran structural check/build successfully. No full original obligation changed; MKC-ULTIMATE remains open. The new Wehler family also has a fresh exact full nonauthor review, separately bound. Both fifth-round reviewers remain working, so completed counts stay 4 / 4 / 4. This registration is not yet claimed pushed.
