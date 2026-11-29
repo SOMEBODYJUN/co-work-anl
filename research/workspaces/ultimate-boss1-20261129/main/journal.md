@@ -51,3 +51,9 @@ informed-b/abelian_klt_v2.md 固定 SHA f82c8c6d75132167175b59de5d8f7fb3a46bc8aa
 最近确认远端检查点为d90b5a30369efc180c6f8f39cfa142b0e899475a。新稿与冻结记录尚待下一次checkpoint；freeze不是数学批准。
 
 拟保存阿贝尔v2时，checkpoint的git whitespace检查发现冻结正文及其不可变快照原有的末尾空行。为保留已派非作者审核的精确SHA，沿仓库已有逐文件证据属性惯例，仅对这两条精确路径保留blank-at-eof，其余空白检查继续生效；未更改正文、冻结revision或数学声明。重新核对两者SHA均仍为f82c8c6d75132167175b59de5d8f7fb3a46bc8aa3f1632ceb0b6a3ea7bf88272，git diff --cached --check已通过。此处只处理不可变证据的保存，不是跳过数学审核。
+
+### 独立线第3轮的线性部分归约
+
+independent/round003.md 固定为620e31a1ada6744002937b5e955ae53c5294e826c262038b9797fa3ab4d8acdb。作者在正规射影X,S、Q-阶乘klt总空间的范围，给实际线性部分L、全群在V/L忠实以及实际weak域可细分ordinary域的完整推导；fixed X上的中间底失败例说明为何必须用SQM。已向同一独立代理真实派第4轮，转向一般正不规则度的实际弱覆盖与REAL边界。该定理待非作者报告绑定最终字节，原A+B+C未升级。当前累计7个完成派工，活动为independent4、informed-a fresh审核4、informed-b2。
+
+绝对round003的artifact索引尝试被程序的当前line作者/路径一致性检查拒绝，未建立artifact或freeze。没有把fresh审核者列为旧稿作者，也没有改动原数学文件。保留其精确SHA，另行做普通非作者数学审读；成熟合成再按真实作者准备正式索引。阿贝尔v2正式freeze则已保全于远端9fbd02d641a258bf1f3bc4e82c2fa67ef63413e7，push已确认。

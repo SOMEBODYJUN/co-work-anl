@@ -33,3 +33,25 @@ Keiji Oguiso, [arXiv:2211.07061, current v3 metadata](https://arxiv.org/abs/2211
 ## Birkar's very-exceptional negativity
 
 Caucher Birkar, [Existence of log canonical flips and a special LMMP](https://www.numdam.org/article/PMIHES_2012__115__325_0.pdf), Publ. Math. IHES 115 (2012), Definition 3.1, Lemma 3.3, and Theorem 3.4, pp. 334–336. Main checked the exact negative-part and very-general-curves hypotheses used in independent round 002. This source supports the negativity input; the new normalization argument and explicit fourfold remain separately attributed internal derivations.
+
+## Fixed-volume polarizations and nef clipping
+
+Daniil Serebrennikov, [Constructibility aspects of the cone conjecture, arXiv:2604.27303v2](https://arxiv.org/html/2604.27303v2), Theorem 5.6, checked directly. It gives finite actual coefficient-preserving Aut-orbits of integral ample numerical classes at each fixed positive volume for a projective klt rational 0-pair. It does not supply a uniform upper bound for the extreme lattice-point volumes. Theorem 5.7 concerns big **very movable** classes; Remark 5.8 expressly distinguishes the broader big movable question.
+
+Zhan Li and Hang Zhao, [On the relative Morrison–Kawamata cone conjecture, arXiv:2206.13701v8](https://arxiv.org/html/2206.13701v8), Theorems 2.4, 2.7, 2.8, Lemma 5.1. The real-boundary explanation for the relative good-model lifting theorem was checked. Movable geography still has its effective-good-model assumption; the nef clipping theorem does not. These are different inputs.
+
+## Small modifications of the base
+
+Stefano Filipazzi, [On the boundedness of n-folds with kappa(X)=n-1](https://api.algebraicgeometry.nl/Article/20459/2024-3-011.pdf), Algebraic Geometry 11 (2024), 318–345, Proposition 2.9, pp. 325–326, checked directly. Although the paper's main applications concern elliptic fibrations, this proposition is stated for a klt contraction with relatively Q-linearly trivial adjoint and a small base morphism, without a fibre-dimension restriction. It produces a crepant Q-factorial total space isomorphic in codimension one and mapping to the modified base.
+
+Florin Ambro, [The moduli b-divisor of an lc-trivial fibration](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/92677ACC8810011C6B8FDB35D1E05E06/S0010437X04001071a.pdf/the-moduli-b-divisor-of-an-lc-trivial-fibration.pdf), Compositio Math. 141 (2005), Theorem 0.2 / 4.1. Main checked the projective source, proper normal base, effective klt boundary and Q-Cartier pullback hypotheses, and the proof's explicit effectivity of the resulting base boundary. This is an input for the base klt-type reduction, not a proof of the cone conjecture.
+
+Fujino–Gongyo, [Log pluricanonical representations and the abundance conjecture](https://www.math.kyoto-u.ac.jp/~fujino/fg-comp-final.pdf), Theorem 4.9 and Remark 4.10. Main checked relative semiampleness in the numerically trivial projective setting. This statement is not general positive-dimensional abundance.
+
+Birkar–Cascini–Hacon–McKernan, [arXiv:math/0610203v2](https://arxiv.org/pdf/math/0610203v2), Corollary 1.4.3 and its empty-exceptional-set discussion on pp. 10–11. The source explicitly gives a small Q-factorialization of a klt pair. The adjacent big-boundary MMP theorem is not imported without its hypotheses.
+
+## Threefold flop test for the numerical model
+
+P. M. H. Wilson, [Flops, Type III contractions and Gromov–Witten invariants on Calabi–Yau threefolds, alg-geom/9707008v4](https://arxiv.org/pdf/alg-geom/9707008v4), Proposition 2.1 and equations (2.1.1)–(2.1.2). Main checked the cubic and second-Chern changes and the nonnegative integer local curve counts in the primary paper. These concern smooth threefold flops, not arbitrary-dimensional modifications.
+
+Wilson, [Boundedness questions for Calabi–Yau threefolds, arXiv:1706.01268v8](https://arxiv.org/pdf/1706.01268v8), second proof of Theorem 0.1, p. 21, and the flop formula preceding it. The stated comparison vol(D) >= D^3 on the movable cone and continuity of volume give a concrete next geometric test of informed-a round 003's symmetric effective cone. No outcome of that test is declared in this source log.
