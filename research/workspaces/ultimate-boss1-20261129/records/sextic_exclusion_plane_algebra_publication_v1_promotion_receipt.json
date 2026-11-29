@@ -1,0 +1,60 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-SEXTIC-EXCLUSION-PLANE-ALGEBRA-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-SEXTIC-EXCLUSION-PLANE-ALGEBRA-PUBLICATION-V1-BACKFLOW/71e746ecc954746b009dec03c767a8b0fcf06ff3fa1eaf971bb7d503a3705d70.json",
+  "sha256": "8807113fee710cbab894d4d8c0a40b4da81f05b5d33fa392b617820ad7052c39",
+  "revision_pin": "71e746ecc954746b009dec03c767a8b0fcf06ff3fa1eaf971bb7d503a3705d70",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-SEXTIC-EXCLUSION-PLANE-ALGEBRA-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "b8469578f00373bf318cd36c6bb6054f0258e57094690f3b8f213dfdcd4acb58"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-SEXTIC-EXCLUSION-PLANE-ALGEBRA-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/sextic_k3_pencil_exclusion_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/sextic_k3_polarization_slope_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/plane_sextic_section_algebra_projection_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-SEXTIC-EXCLUSION-PLANE-ALGEBRA-PUBLICATION-V1-BACKFLOW/71e746ecc954746b009dec03c767a8b0fcf06ff3fa1eaf971bb7d503a3705d70.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

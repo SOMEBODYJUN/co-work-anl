@@ -1,0 +1,33 @@
+# Informed-a round 017: exact geometric and formulation audits
+
+This is a Main routing brief, not a mathematical theorem. The full arbitrary-dimensional absolute and relative A+B+C mission remains OPEN. The user requests gpt-6.2-astra with max reasoning, three actual parallel research workers, and at most 300 genuinely returned mathematical rounds per line. This task is one actual mathematical round, regardless of the number of subsidiary audits or lemmas.
+
+Work in `/workspace/scratch/8cfa587ce776/co-work-anl-ultimate-boss1`. Read `AGENTS.md`, the original mission, definitions and formulation precision, the current specification and the full mission packet. You are an informed worker and may read existing mathematical sources as needed. Do not contact, send material to, or inspect unfinished files of the isolated independent worker. Do not read credentials, mutate the registry, commit, push, or alter frozen files. Main handles those actions. Use only primary public mathematical sources when checking literature, with exact theorem hypotheses and source URLs. Do not claim that a structural script proves mathematics.
+
+## First exact nonauthor audit
+
+Read the complete frozen new source `research/workspaces/ultimate-boss1-20261129/informed-a/plane_sextic_triple_cover_and_conductor_r16.md`, 18,003 bytes, SHA-256 `2971e2f0d965786a492594044ed8997f5e39630a19c90ac288cfa073829a5e76`. Its author is `/root/mkc_sextic_geometry_review_r16`, not you. The exact freeze is:
+
+`research/runs/ultimate-boss1-20261129/studio/freezes/MKC-PLANE-SEXTIC-TRIPLE-COVER-CONDUCTOR-V1-REV1/11d017528b93348cf6d205431bf3040ef370c6833bb205215ba41bfc8352b58e.json`
+
+The raw freeze SHA is `06d340ca8f11938bc6917c79cbba21a2deb64dfff26d8ac9ab353097873fab03`; it contains eleven ordered refs. Read all of them and enough complete predecessor arguments to check every dependency. Audit the ramified target's klt boundary, canonical-section pullback, Euler characteristic, LMPTX numerical nonvanishing hypotheses and rank-one conclusion; norm-line descent on a possibly singular normal closure; the coefficient m/3, nef fibre intersections and the very-general-point argument; generic slicing and actual divisorial ramification of the triple projection; the finite normalization and nonnormal-locus argument; exact restriction of the normalization quotient to complete intersection slices, arithmetic Castelnuovo bound, complete half-canonical system and divisorial lattice bounds. Keep the general branched-cover implication's assumptions distinct from its period-six plane application. A prior approval of the plane section algebra does not approve this subsequent argument.
+
+Write a complete verdict with every substantive step checked in `informed-a/review_plane_sextic_triple_cover_conductor_r17.md` under the workspace, and a separate declaration in `records/review_plane_sextic_triple_cover_conductor_r17.json`. Use review ID `MKC-PLANE-SEXTIC-TRIPLE-COVER-CONDUCTOR-V1-R17-NONAUTHOR`, the exact freeze ID and revision above, your actual agent ID, `independent: true`, the exact ordered `reviewed_content_refs`, a raw-SHA report ref, and evidence level `internal-independent`. Approval is permitted only if the complete stated scope is justified. If a gap survives, report it with a replacement theorem if possible; do not weaken a frozen claim silently.
+
+## Second separately scoped historical audit
+
+Read the exact historical formulation candidate freeze:
+
+`research/runs/ultimate-boss1-20261129/studio/freezes/MKC-FORMULATION-GEOMETRIC-OBSTRUCTIONS-V1-REV1/6a1917c80000808b2fabd7e479e1a1a8f4f31cf054611a54200f13b7542c9011.json`
+
+Raw SHA `20e9483bcf6330432d650d44f9f6346e903da7ca4c27302ee71d96d1cd6767c4`, ten ordered refs. Its actual mathematical source is the original independent worker's complete `independent/round001.md`, SHA `15970714bbcd3b600be622719e669d0af6195e0554d767b3392e1cfdcf442080`. The Main inventory is only historical routing, not a new proof. The original author is `/root/mkc_independent`. The old review listed as evidence did not separately certify both constructions in its declared theorem verdicts.
+
+Give a fresh full audit of (a) the actual non-Q-factorial klt log-Calabi-Yau sixfold whose pseudo-automorphism fails to preserve the Cartier space and (b) the smooth (3,2,2) relative threefold, its full actual numerical group, actual finite-sum effective/movable cone versus closed rational hull, and the absence of an ordinary domain on the latter while the actual cone admits one. Check actual models, boundaries, smoothness, connectedness, automorphism realization, Picard ranks, every group element, all edge cases, and the precise distinction between refuting an overstrong formulation and refuting the intended effective Q-factorial conjecture. Explicitly identify the strongest valid representation or formulation correction supported by the constructions; do not mark the parent solved.
+
+Write `informed-a/review_formulation_geometric_obstructions_r17.md` and `records/review_formulation_geometric_obstructions_r17.json`, review ID `MKC-FORMULATION-GEOMETRIC-OBSTRUCTIONS-V1-R17-NONAUTHOR`, with the same exact-review fields and the historical freeze's ten ordered refs. This is a distinct mathematical audit within the same actual round.
+
+## New mathematical work
+
+After these audits, pursue a concrete remaining obligation with the best evidence. Main's suggestions are expressly unproved: test whether the remaining degree-eighteen nonnormal image is ruled out by its actual finite normalization, complete half-canonical slices, relative section algebra and conductor; or determine a valid invariant numerical space and ordinary-domain formulation beyond Q-factorial sources. A numerical model, abstract cone, generic torsor or formal resolution alone does not settle actual geometric existence. Preserve all original hypotheses and separate partial theorems from unpaid implications.
+
+Write any new proof in a separately named new source under `informed-a/`, not inside the audit verdicts. Do not let approval of predecessor mathematics approve your own subsequent work. Keep a compact but complete `informed-a/round017.md` receipt listing exact source/report hashes, established versus conditional versus failed results, and the next minimal obligation. Append only to `informed-a/journal.md`, preserving its entire previous byte prefix. Normalize newly authored files to one terminal newline before declaring them stable. Return the actual complete mathematical result and stable file hashes; messages about interim lemmas or publication comparison are not extra rounds.
