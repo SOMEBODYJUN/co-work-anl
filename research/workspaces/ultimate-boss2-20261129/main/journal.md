@@ -449,3 +449,45 @@ Main read both complete new proofs, the full 10812-byte receipt and the single 3
 ## Fresh informed-A R012 launched
 
 The genuinely fresh platform researcher /root/boss2_ideas_r012 is running with gpt-6.2-astra, max and fork_turns=none. The supplied studio program records the five exact nonauthor audit targets and the new global geometric cover obligation in dispatch012.md. The initial administrative line call supplied prose instead of a note path and was structurally rejected; the corrected call points to the actual line dispatch and no guard was changed. I012 and B012 remain active. Completed counts stay 11/11/11; launch and Main administration add zero rounds.
+
+## Independent R012 completed and frozen
+
+Main read both complete proofs (18505 and 14116 bytes), all exact arithmetic code, the full 8791-byte receipt and the single 2389-byte journal append. The replay reproduced all 681 output bytes. Both candidates were frozen under the actual I012 author before its successor is registered. The immutable 24439-byte snapshot independent_r012.md has SHA-256 7db243fae70505e2b72720538d95fe75e9440728c9722016b7683e787a7435ab; the old 22050-byte prefix is unchanged. Completed counts are 12/11/11, thirty-four actual returns. Necessary all-frame slabs and trace descent still do not give global inner coverage. Original A/B/C remain OPEN.
+
+## Fresh independent R013 launched
+
+The actual new platform researcher /root/boss2_independent_r013 runs with gpt-6.2-astra, max and fork_turns=none and its original-only dispatch is registered. Its instruction uses only the original scope and its own completed mathematics. A012 and B012 remain active. Counts stay 12/11/11; Main work and launches add zero rounds.
+
+## B012 full audits bound and Main R012 extension frozen
+
+Main read all four complete B012 reports and verified all 47 ordered content occurrences, raw and canonical freeze hashes, exact report bytes and nonauthor identities before binding the scoped approvals. They concern the R011 complex quotient, A011 arithmetic domains and wall models, and the corrected pencil V2. The adverse V1 record remains unchanged. A finite-index coefficient-group source clarification is being retained separately.
+
+The new 27351-byte Main R012 manuscript normal_projective_finite_descent_r012.md has SHA-256 a0fb204f7c770e6b1c7cbeb39e1a8b138b00b57fce84a57359ef36be49f59677. It replaces the absolute abelian-kernel argument with Brion finite-group rigidity, extends nef descent to normal nonfactorial sources and counts bounded-order regular actions under a given nef cover. Its fixed-cone lemma is explicitly credited to joint Main–A011 R011. A norm-one torus calculation rules out using the same shortcut for arbitrary rational-point cohomology. The full body is frozen and needs nonauthor review. Original A/B/C and counts 12/11/11 are unchanged.
+
+## Main R013 intrinsic quotient and Albanese reduction frozen
+
+The 35892-byte joint Main/B012 manuscript weil_quotients_and_albanese_reduction_r013.md is frozen at e276cf12e1fe0a3012d9f3db5b411ea4f6512beea6c62f7f1700b8679820f9da. Its new proof uses the exact I002 denominator to prove the intrinsic numerical kernel regular, and B012's dominant-power-map lemma to make that kernel algebraic. Finite push/pull and field norms identify the entire actual effective movable fixed slice without any equivariant factorialization. The product class/cone splitting and Xu homogeneous covers then reduce absolute A/corrected B to Q-factorial zero-irregularity pairs. The concrete high-irregularity class q>=dim-2 uses the known surface and abelian inputs, and includes fixed-source normal projective contraction targets only. No general q=0 cover, relative assertion or all-weak-model theorem has been supplied.
+
+I002's full body and preferred R004 review were reread, and the relevant primary Xu, Brion, Picard-product, abelian and surface statements were checked. The program froze seven ordered evidence refs with the original scope sources. A fresh nonauthor audit must check the whole R013 proof and Main R012; B012 is a coauthor, not an eligible reviewer of R013. Main work adds zero completed rounds; actual worker counts remain 12/11/11.
+
+## Main R014 simultaneous rational-boundary reduction frozen
+
+The 16115-byte sole-Main proof rational_boundary_all_targets_r014.md is frozen at 1dc2bcb76144d5c0a1df1834ca09add9265972af8b09190c34483ffec9fe5fd4. A point in the minimal rational affine envelope retains every rational affine target-Cartier condition satisfied by the original real boundary, simultaneously. Numerical-zero plus nonextraction and two-sided negativity then gives crepancy on each target. An exact equality partition of positive coefficients preserves actual groups and makes the map on unmarked boundary targets injective. Connected contraction targets from all original weak models are included over the unchanged base. This is a universal reduction to the unresolved rational problem, not an orbit-cover proof. Li v1's precise weak-model convention and Fujino Lemma 4.16 were checked. Fresh nonauthor review is required. Counts remain 12/11/11; Main work adds zero rounds.
+
+## Informed-A R012 completed, frozen and audited handover
+
+Main read both complete new proofs (5550 and 31057 bytes), the complete 8344-byte receipt and the single 1987-byte append. The original 27013-byte journal prefix is unchanged. The immutable 29000-byte snapshot informed-a_r012.md has SHA-256 54833ed76a204c21a5648af9fa679662a80e7b7e01d6ed021748264f37b5a8fd. Both new candidates were frozen under the actual A012 author before the fresh A013 worker was registered. Counts are 12/12/11, thirty-five actual returns.
+
+Main then read all five full mathematical reports, checked all 74 ordered content occurrences, exact canonical/raw pins and nonauthor identity, and replayed the complete independent finite-check script. The replay output is 738 bytes at 19eb7dd1ff07dd583e6ec71dc216d28668d37e7382aa4c13f8540600e850f9ef. All five exact declarations are bound as internal scoped approvals. The central-fibre body has 27 levels, each incident with 18 others; the prior dispatch shorthand said 18 levels and is preserved as a historical instruction, not a proof correction. Neither finite computation nor binding certifies a universal theorem.
+
+## Fresh informed-A R013 launched
+
+The genuine new platform researcher /root/boss2_ideas_r013 runs with gpt-6.2-astra, max and fork_turns=none. Its immutable 7301-byte dispatch is pinned at 9a663e7808303bc56b71f36c715d92bea152d6a7eb12a286c46b79d21f3d0c2a, with event 737e9d249a154bcabc47b2e042043753 following e1891f0feb984d3aa29e98c9b1355352. It audits all of Main R012/R013 and seeks a new source-cover mechanism for genuinely coupled equations or the general q=0 problem. I013 and B012 remain active. Main work and launch add zero completed rounds.
+
+## B012 completion: actual finite quotients, all targets and towers
+
+Read in full all four newly sealed manuscripts, the Gachet group clarification, the 10186-byte final receipt and the sole 2279-byte guarded journal append. All announced pins and the unchanged 30486-byte prefix verified; snapshot main/informed-b_r012.md is 32765 bytes, SHA-256 4bd6b4597ea76f47c929b3a419baed71f0893dc0005f760f305486bbc40bde01. Four new proof candidates are frozen under the actual B012 authorship before its next registration. The original-base relative centralizer uses full constant-trace inclusion; all-target descent uses existing target polarizations and nonequivariant prescribed extraction; finite marked faces induce actual target automorphisms, effective nef domains and tower propagation. The quadric example prevents an equivariant small factorialization. All hypotheses of global source coverage and relative pointedness remain visible. The four preceding R011 reviews were already fully read and bound. Different-author reviews of the four new bodies remain pending. Counts are independent/A/B = 12/12/12, 36 substantive returns. Main administration counts zero. Universal A/B/C OPEN.
+
+## Fresh B013 and exact A013 supplement
+
+Actually spawned /root/boss2_execution_r013 with gpt-6.2-astra/max/fork none after completing all four B012 freezes. Its immutable 9598-byte dispatch has SHA-256 1c446aeb5c6f17c79626c6bd7e02406325caec350cd16f017df38ef4a3cd3f3d; journal prefix is 32765 bytes at 4bd6b4597ea76f47c929b3a419baed71f0893dc0005f760f305486bbc40bde01. Assigned five exact I012/A012/Main R014 full audits plus original-base movable lineality research. A013 receives the four new exact B012 freezes through a separate immutable 5125-byte supplement, SHA-256 80e1cf6a9b80603aed5e5fc1db0fb31f6d8cc329f425ce67983cae29432b7561. Independent isolation preserved. Counts remain 12/12/12; no review, lemma, administration or partial message adds a round. All three fresh R013 workers active, universal A/B/C OPEN.
