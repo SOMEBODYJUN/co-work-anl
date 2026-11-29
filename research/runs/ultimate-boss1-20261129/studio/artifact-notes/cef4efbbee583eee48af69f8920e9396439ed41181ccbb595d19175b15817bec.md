@@ -1,0 +1,9 @@
+# Inventory before an exact formulation review
+
+This is Main routing and provenance, not a mathematical result or a research round. Do not send it to the isolated independent line. The full arbitrary-dimensional absolute and relative mission remains OPEN.
+
+Main checked the historical review declarations and searched the completed nonauthor reports. The exact independent round001 source, 19072 bytes and SHA 15970714bbcd3b600be622719e669d0af6195e0554d767b3392e1cfdcf442080, was supplied among the frozen provenance inputs to the general conditional theorem reviews in round5 and the absolute arithmetic review in round7. The round5 report acknowledges the first proposition's Cartier-action obstruction, but its two declared verdicts concern the conditional generic-cover/good-model implications. The round7 declaration explicitly gives no new certification to the earlier relative provenance. Inclusion among read content refs is not a standalone approval of both original geometric propositions. No separately scoped, exact frozen full review of both round001 constructions was located.
+
+A fresh different-author review should therefore decide the complete two-proposition source directly, retaining the actual geometric varieties, original coefficients, full numerical group and ordinary versus weak domain conventions. It may use the older report for provenance, but must not infer approval from it. A corrected non-Q-factorial invariant-space theorem is a separate new task, not established by either original construction. Passing to a Q-factorialization is not yet such a theorem.
+
+The original source author is /root/mkc_independent, confirmed by the actual round-one ledger entry. The historical source is immutable, including its original unreviewed status sentence; the new candidate freeze changes no mathematical bytes. This review packet is prepared for a future informed worker and does not interrupt the three active mathematical tasks.
