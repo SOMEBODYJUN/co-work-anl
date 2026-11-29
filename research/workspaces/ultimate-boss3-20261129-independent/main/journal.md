@@ -182,3 +182,15 @@ Local checkpoint0c6a446e727013b423bba268c95414e4a7786f18 merged and pushed ascfc
 ## B8 receipt and B9 routing
 
 B8 exact manuscript 30f858dee36c9436ad1ca9d1c1f15697100dce23673f026ddbdcd82efdbd6189 frozen candidate before ownership change. New actual Picard quotient, full rank-one/diagonal sectors and mixed secant local germ do not prove global uniform exhaustion. B9 tasked with actual vertical cost/section algebra and finite mixed transport. Completed counts8/10/8, 26 real rounds.
+
+## B8 candidate checkpoint confirmed
+
+Checkpoint51ec11fafb86b340052f49f50f0e4545f8ea3627 was pushed and remote tip matched exactly. Preserved B8 candidate/freeze and actual B9 dispatch only; no canonical theorem promotion. Current actual active workers remain I9/A11/B9; completed8/10/8.
+
+## A11 receipt and A12 critical review routing
+
+A11 exact report 98fdc4139a27173e389c9b663a8de7edceec1a4665ba1f13bd941b17bd96162b approved only scoped A10 implications and supplied a new smooth K-trivial threefold nu1/maximal-nef-dimension exclusion. This combined conclusion is frozen candidate, not self-approved. A12 is a fresh adversarial reconstruction of the whole source/low-dimensional/abundance chain. Counts8/11/8=27 actual completed rounds; full target OPEN.
+
+## I9 receipt and I10 ambient-obstruction routing
+
+I9 exact manuscript bbcb6f430209bcd1e8bb271dd078ff2e2048eb74b5eca75e2def222aa7e794bd frozen candidate before ownership change. Actual formal-jet/metric bounds, low-tangent motion and puncture tests do not pay general ambient b or higher lifting. I10 assigned exact b mod I_P and global residue/dlog compatibility using only own-line materials. Completed9/11/8=28 actual rounds; full target OPEN.
