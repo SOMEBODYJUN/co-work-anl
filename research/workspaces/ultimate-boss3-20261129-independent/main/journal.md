@@ -402,3 +402,11 @@ Verified60,150-byte manuscriptcd1da5edd59b198796329a30fda748ed427234f9ca486184d1
 ## 2026-11-29T22:07:28.742966+00:00 — B16 fresh nonauthor reconstruction launched
 
 Launched /root/boss3_relative_r016 with gpt-6.2-astra/max/fork none after B15 freeze. Its exact B14+B15 task preserves54,845 own journal bytes and asks for full geometric, primary-source and numerical-space reconstruction, not only certificate matching. I17 and A19 remain substantive, so there is only one pure reviewer among the three workers. Counts16/18/15=49; full MKC OPEN.
+
+## 2026-11-29T22:08:39.746417+00:00 — B15 candidate checkpoint confirmed
+
+Checkpoint pushedd3757b00bc91b1806417b907467f768311b4e2f0 with identical remote tip. Twenty-three selected paths preserve B15, its exact25-ref freeze and fresh B16 audit launch, plus prior I16 receipt and routing notes. Active I17/A19/B16 manuscripts were excluded; no new mathematical promotion. Actual counts16/18/15=49; full MKC OPEN.
+
+## A19 exact author completion
+
+The 69,353-byte A19 manuscript SHA d4b788db9c662c841e35f5131d79df8aeb97d757ca08f327487a77574603aed7 and 4,493-byte kernel checker SHA 7c15667d63b936fe03a259bda1ccd3c6b95eb610e3adefaf896dca44b12496c4 match the final receipt. All 864 rational matrix cases replay. The informed-a journal is 48,042 bytes SHA bd284a373d99f783d419d9f9b80cb74fba76432b7fe54363d3516e003b62c70f; its entire prior 45,551-byte prefix is unchanged. The supported nu2 abundance and resulting standard-boundary fourfold numerical-semiampleness conclusion are new author candidates; sections4-6 must receive a fresh nonauthor mathematical reconstruction. No automatic promotion follows from the checker. The independent exact graph multiplicity formula has its own scope. A20 continues substantive work beyond positive support while B16 remains the sole pure reviewer. Complete arbitrary-dimensional MKC remains OPEN.
