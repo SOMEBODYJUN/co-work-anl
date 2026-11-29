@@ -1,0 +1,39 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-B2-R001-CONDITIONAL-RELEASE-BACKFLOW-V1",
+  "path": "research/runs/ultimate-boss2-20261129/studio/backflow-plans/MKC-B2-R001-CONDITIONAL-RELEASE-BACKFLOW-V1/81a504f3f30e845c0b00049648e51fa831bfe80c098dc52b4f2bc00d3686a953.json",
+  "sha256": "7da2f3547c21da4191c5861cec00f6dee72fe00b31e85dfdefeac4d2a71973a5",
+  "revision_pin": "81a504f3f30e845c0b00049648e51fa831bfe80c098dc52b4f2bc00d3686a953",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss2-20261129/backflow/MKC-B2-R001-CONDITIONAL-RELEASE-BACKFLOW-V1/proposed.json",
+    "sha256": "17d90f73690c7fd564563da3de2437119a1c6cc0e5f881af5cba53f3d59be5f1"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss2-20261129/backflow/MKC-B2-R001-CONDITIONAL-RELEASE-BACKFLOW-V1/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss2-20261129/studio/backflow-plans/MKC-B2-R001-CONDITIONAL-RELEASE-BACKFLOW-V1/81a504f3f30e845c0b00049648e51fa831bfe80c098dc52b4f2bc00d3686a953.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

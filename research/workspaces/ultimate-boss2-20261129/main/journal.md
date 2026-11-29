@@ -61,3 +61,63 @@ The old Boss1 generic-class argument is approved only as an implication from its
 ## Actual second informed-b launch
 
 The four completed informed-b candidates were recorded and frozen before changing its line author. Fresh platform agent `/root/boss2_execution_r002` launched with requested `gpt-6.2-astra` / `max` / no history fork. Its exact assignment is `informed-b/dispatch002.md`: two nonauthor audits and a new vertical-recession geometric task. All three second-round workers are now real and active; completed counts remain 1/1/1. Administrative freezing and dispatching add zero rounds.
+
+## Verified first-round execution checkpoint
+
+The 35-path checkpoint returned `pushed`; checked head, remote tip and pushed head all equal `6f179791b68ebb87cc94014105b1529a87bcc952`. All 108 frozen content-reference checks after synchronization matched. This preserves the first execution return and actual third second-round launch; it is not formal publication of a proved canonical theorem and adds no research round.
+
+## Two real nonauthor reviews recorded
+
+Actual reviewer `/root/boss2_ideas_r002` read and rehashed the exact toric and vertical-shear freezes and returned separately scoped approve reports. Main verified all four report/declaration hashes and recorded `MKC-B2-TORIC-R002-REVIEW` and `MKC-B2-SHEAR-R002-REVIEW`. The toric example establishes a non-Q-factorial representation obstruction; the vertical result refines a supplied actual-cone weak domain but supplies no universal domain. These are internally reviewed local results, not full-task completion or external/formal proof certificates. The reviewer continues new mathematics in the same dispatch, so completed counts remain 1/1/1.
+
+## Preparing exact local-result publication
+
+The two reviewed R001 proofs have byte-identical candidate canonical copies at `archives/morrison-kawamata-cone/state/boss2_toric_cartier_obstruction.md` and `boss2_vertical_shears_and_domain_refinement.md`. The active independent worker was asked to prepare mathematical registry scopes using only its own history, without exposure to the reviews or other lines. Final metadata, copies and review bindings still require a new publication freeze and nonauthor verification; no canonical registry update or formal publication has occurred yet.
+
+## Actual independent second return and publication preparation
+
+Agent `/root/boss2_independent_r002` completed one dispatch; counts are now 2/1/1. Seven receipt/source hashes were verified and the completed cumulative journal was snapshotted. Its two new manuscripts remain unreviewed candidates. Its exact face-boundary argument uses the full upstairs cover at each actual point before applying the orbit-cover theorem, not a divergent limit of group translates.
+
+The same worker prepared an own-history-only draft for three R001 local registry objects. Main attached the two actual nonauthor reports and bound declarations and retained byte-identical canonical bodies. The publication artifact lists original proof authorship, R002 editorial work and Main record assembly distinctly. A new review of final metadata remains necessary before canonical registration. The editorial task adds no research round.
+
+## Actual third independent launch
+
+After both R002 candidates and the editorial publication bundle were frozen under their real authors, `/root/boss2_independent_r003` was launched as a fresh requested Astra/max worker. The isolated next task is the exact Stein/finite-overgroup reduction on actual effective cones, including degenerate real boundary. Its inputs remain only original obstacle and own history. Counts remain 2/1/1; the other two second-round agents are working.
+
+## Publication lifecycle correction, not a mathematical revision
+
+The final-byte review was actually bound, but promote rejected the publication artifact state `candidate` before any registry mutation. This was a program lifecycle validation error, not an approval rejection. A new Main release artifact uses state `conditional` for the bundle containing two proved local objects and the conditional domain implication; the final three-object batch and all mathematical bytes remain unchanged. A new binding review was requested rather than claiming the failed promote succeeded or altering the existing frozen object.
+
+## Equidimensional and canonical-marking nonauthor reviews
+
+Actual fresh reviewer `/root/boss2_execution_r002` approved the exact equidimensional estimate/criterion/counterexample and exact canonical augmentation at their stated scopes, with the bounded-volume applications expressly conditional on the supplied literature theorems. All four report/declaration hashes matched and both declarations were bound. Their 16-content-reference manifests are exact; the reports explain the limits of external-proof verification. The worker continues new vertical geometry in the same dispatch, so counts remain 2/1/1.
+
+## Homogeneous release batches prepared
+
+The actual reviewer caught a second lifecycle mismatch before promote: a conditional artifact admits only conditional registry objects, whereas the proposed batch contained proved/proved/conditional. Main read the unchanged program contract, split the same objects into established and conditional batches and filtered only material object assignments. All mathematical fields and proof/evidence bytes stayed identical; each split batch passed the existing pure batch validator. No registry mutation has occurred. The old unusable release is preserved for a changes-required declaration, and both new exact freezes go to the same actual reviewer for binding checks.
+
+The heterogeneous release now has its actual `changes-required` declaration bound. Its defect is publication state compatibility, not a retraction of either scoped mathematical approve report. Two new homogeneous freezes preserve the same objects and evidence and are under final binding review. The existing program remains unchanged.
+
+## Local canonical registration completed, push still pending
+
+Both homogeneous final-byte releases received actual approve declarations. Main promoted and registered the established two-object increment, then generated the conditional one-object plan against that new registry baseline and registered it. The existing research check and build completed. Canonical object statuses are exactly proved/proved/conditional; parent remains OPEN. The next checkpoint must include both immutable review plans before any push can be called successful.
+
+## Actual informed-a second return
+
+Agent `/root/boss2_ideas_r002` completed its single second dispatch. Counts are now 2/2/1. Main verified the receipt hash, all 15 listed file hashes and the intact 1,309-byte prior journal prefix, then snapshotted the cumulative completed journal. Two new projective generic-rank-one/vertical-vanishing manuscripts remain candidates for a different author. Their arbitrary-dimensional examples do not remove those structural assumptions. Six reviews and release binding tasks are included in this one dispatch, with no extra round counted.
+
+## Actual third informed-a launch
+
+The fresh actual `/root/boss2_ideas_r003` launched with requested Astra/max/no-history settings. It returns the idea slot to the absolute non-big obstruction: two earlier candidate audits followed by a genuine attempt to derive or geometrically refute the missing Iitaka-fibre condition. The rank-one R002 manuscripts were preserved under their actual author. Completed counts remain 2/2/1.
+
+## All second rounds actually returned
+
+The actual `/root/boss2_execution_r002` returned its one full second dispatch. Main verified the receipt, all seven listed hashes and the preserved R001 journal prefix, and snapshotted the completed cumulative journal. Counts are now 2/2/2, six genuine current-session returns total. Its real vertical chamber/polyhedrality theorem and effective-only equidimensional corollary are new candidates, distinct from its two completed nonauthor audits. No bare ineffective nef-kernel or all-horizontal conclusion is claimed.
+
+## All three third-round agents actually active
+
+Fresh `/root/boss2_execution_r003` launched after the R002 vertical candidate was frozen under its real author. It audits the two relative routes and attempts the explicit mixed positive/vertical rank-one extension. Main supplied only an unproved quotient-cell plus finite-support-geography combination seed, fully marked as such. The independent line remains isolated on its own Stein/finite-overgroup problem; informed-a attacks the absolute non-big Iitaka condition. All three are actual requested Astra/max workers. Completed counts are exactly 2/2/2.
+
+## Checkpoint format failure and exact receipt preservation
+
+The first reviewed-publication checkpoint did not push: Git rejected trailing spaces on one blank line of `independent/round002.md`. Main confirmed that no frozen content_ref binds this dispatch receipt, preserved its exact author-return UTF-8 bytes in `independent/round002_original_bytes.json`, and normalized only line-end whitespace in the readable receipt. Its new SHA-256 is `0c2fb4f126b7c1541a96157f5f595fb2e945b1642f06d5516d3670f9c3a7e7de`; the original author hash `7e6a190c3ac9dc79a74ccc0756eab58571fe3aa66be6be1d9e934851c162e857` remains verifiable from the snapshot. The ledger distinguishes both identities. No mathematical proof, freeze, review, permission or program rule was changed, and no research round was added.
