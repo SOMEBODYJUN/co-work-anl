@@ -25,3 +25,11 @@ Yujiro Kawamata, [On the cone of divisors of Calabi–Yau fiber spaces](https://
 ## Reading limits
 
 Search results for the Lazić–Stenger–Xie surface series were not sufficient for a theorem-level import. The attempted HTML and abstract retrievals for arXiv:2610.10115 were unavailable. No theorem from that inaccessible text is used here. Broad search results from aggregators were disregarded in favour of the primary sources above.
+
+## Withdrawn claimed counterexample
+
+Keiji Oguiso, [arXiv:2211.07061, current v3 metadata](https://arxiv.org/abs/2211.07061), checked directly. The author withdrew this paper on 18 November 2022 and explicitly reported an invalid argument involving convergence of rays versus points. Its unchanged search-result title is not evidence of a counterexample. No claim or proof from that withdrawn item is used in the present research.
+
+## Birkar's very-exceptional negativity
+
+Caucher Birkar, [Existence of log canonical flips and a special LMMP](https://www.numdam.org/article/PMIHES_2012__115__325_0.pdf), Publ. Math. IHES 115 (2012), Definition 3.1, Lemma 3.3, and Theorem 3.4, pp. 334–336. Main checked the exact negative-part and very-general-curves hypotheses used in independent round 002. This source supports the negativity input; the new normalization argument and explicit fourfold remain separately attributed internal derivations.
