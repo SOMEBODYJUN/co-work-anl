@@ -302,3 +302,11 @@ Checkpoint31412fd96f3902e32ae5321383fa2cdfb3c25002 pushed successfully with the 
 ## A16 exact dimension-four candidate receipt
 
 A16 report0c901197082a56899c338508db16ba16500ac43da08cc9219eb9f8f38e4d4383 is stable and normalized. It proposes the paid P3 bridge, fourfold nu1 numerical semiampleness including the exact standard-coefficient log-index extension, and calibrated higher-nu effective axes with kappa0 and numerical dimension2 or3. These new claims are not inherited from A14 approval and await a fresh review. The remaining calibrated ordinary-adjoint obstruction is a substantive next target. Freeze before A17 ownership. Completed actual counts13/16/12=41; full target OPEN.
+
+## A16 candidate checkpoint confirmed
+
+Local checkpoint97b6e115ccae18dec511ea44e8d211dca2f4f3e0 merged safely and pushed asbdc0422509dae7afa05a52d896d50afb0d24da65, with identical confirmed remote tip. The15 selected candidate/dispatch/receipt paths preserve A16 and its exact freeze plus actual A17 dispatch. No canonical mathematical promotion occurred; active I14/A17/B13 drafts were excluded. Completed counts13/16/12=41; full target OPEN.
+
+## Independent round014 receipt and next routing
+
+Verified the exact 53,890-byte manuscript and 5,302-byte companion, and the complete 38,904-byte prior journal prefix. The author reports actual free order14, order15 under the stated length145/charge-dependent condition, unconditional-position all-curvilinear length36 actual motion, and a precise remaining order15 primitive-curve configuration. These are candidates awaiting nonauthor review. The original arbitrary-dimensional absolute and relative MKC A+B+C is OPEN. Next substantive independent round should attack the full functional/curve compatibility and seek a uniform mechanism or the separate higher-order noncurvilinear charge, retaining all actual coefficients. No informed results are sent to that line.
