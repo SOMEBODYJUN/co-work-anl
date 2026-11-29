@@ -1,0 +1,53 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-MRC-MOVING-RAY-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-MRC-MOVING-RAY-PUBLICATION-V1-BACKFLOW/bab617b541843bed6d15377b74cb10928bcf66247408440b5a3cce8d6fc4304e.json",
+  "sha256": "32c44ff25d2cbdafc79635b07021d456a172e998f23c3abb168ec9088fa38892",
+  "revision_pin": "bab617b541843bed6d15377b74cb10928bcf66247408440b5a3cce8d6fc4304e",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-MRC-MOVING-RAY-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "5166048ea64d1f6a4d083418a06d34941e9e2cdf53f67ceb09ca760f8902f8f5"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-MRC-MOVING-RAY-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/nonzero_boundary_mrc_rank_two_contribution.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/anticanonical_extremal_moving_ray_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-MRC-MOVING-RAY-PUBLICATION-V1-BACKFLOW/bab617b541843bed6d15377b74cb10928bcf66247408440b5a3cce8d6fc4304e.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
