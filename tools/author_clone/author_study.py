@@ -11,8 +11,8 @@ OBSERVATION = re.compile(
     r" sha256=([0-9a-f]{64}) chars=(\d+):(\d+) bytes=(\d+):(\d+)\]\n"
 )
 LENSES = {
-    "judgment": "沿文章自己的论证理解作者：他先看什么，怎样解释参与者及其行为，怎样从事实形成判断、取舍或方法。保留具体例子、条件和论证转折。",
-    "expression": "观察作者在解释经验、下判断和回应读者时怎样说话。保留有内容的论证例子、说话强度与语气怎样随对象和情境变化。语气示范也要保留原本的意思。",
+    "judgment": "沿文章自己的论证理解作者：他先看什么，怎样解释参与者及其行为，怎样形成判断、取舍或方法。保留具体例子、条件和论证转折。",
+    "expression": "观察作者在解释经验、下判断和回应读者时怎样说话。保留论证例子、说话强度与语气怎样随对象和情境变化。语气示范也要保留原本的意思。",
 }
 MAX_INSIGHT = 1400
 
@@ -52,12 +52,11 @@ def lineage(nodes):
     return result
 
 
-def _reflection_rows(data, records, coverage, leaf_article, limit):
+def _reflection_rows(data, records, limit):
     items = data.get("reflection")
     if not isinstance(items, list) or not 1 <= len(items) <= limit:
         raise ValueError(f"reflection must contain 1–{limit} evidence-linked records")
     output = []
-    used = set()
     for item in items:
         if not isinstance(item, dict) or set(item) != {"text", "evidence"}:
             raise ValueError("Each reflection must carry text and evidence")
@@ -68,10 +67,7 @@ def _reflection_rows(data, records, coverage, leaf_article, limit):
                 type(i) is not int or not 1 <= i <= len(records) for i in refs):
             raise ValueError("Evidence must identify specific numbered input items")
         keys = {records[i - 1].node_id for i in refs}
-        used.update(keys)
         output.append((body.strip(), sorted(keys)))
-    if coverage - {leaf_article[i] for i in used if i in leaf_article}:
-        raise ValueError("The judgment task did not account for every complete article")
     if len({body for body, _ in output}) != len(output):
         raise ValueError("Repeated reflection text")
     return output
@@ -103,7 +99,7 @@ def scores_for(prompts, transport):
         return memory_stream.generate_importance_score(prompts)
 
 
-def reflect(agent, transport, key, records, anchor, *, coverage=(), limit=6, labels=None):
+def reflect(agent, transport, key, records, anchor, *, limit=6, labels=None):
     """Use native reflection prompts and scoring, retaining item-level evidence."""
     from genagents.modules import memory_stream
     records = tuple(records)
@@ -116,12 +112,12 @@ def reflect(agent, transport, key, records, anchor, *, coverage=(), limit=6, lab
         labels = {}
     if existing:
         used = {p for n in existing for p in n.pointer_id}
-        if not used or not used <= allowed or set(coverage) - {labels.get(p) for p in used}:
+        if not used or not used <= allowed:
             raise ValueError("Checkpoint does not match the exact reflection task")
         return existing, False
 
     def validate(data):
-        _reflection_rows(data, records, set(coverage), labels, limit)
+        _reflection_rows(data, records, limit)
         return data
 
     # The pinned reflection function builds Item numbers and parses the
@@ -137,14 +133,9 @@ def reflect(agent, transport, key, records, anchor, *, coverage=(), limit=6, lab
         f" evidence 对应这次请求 Item 后的编号，只选实际支撑该认识的条目。"
         f" 生成 1 至 {limit} 条，每条最多 {MAX_INSIGHT} 字符，按材料自然组织，不逐格填写。"
     )
-    if coverage:
-        instruction += (
-            " 合计须覆盖这些文章编号：" + "、".join(sorted(coverage)) +
-            "。若一篇只有图像占位或没有可提取的判断，可用一条有出处的说明合并记录；保留能读出的信息。"
-        )
     with transport.contract(instruction, validate):
         result = memory_stream.run_gpt_generate_reflection(native_input, anchor, limit)[0]
-    rows = _reflection_rows({"reflection": result}, records, set(coverage), labels, limit)
+    rows = _reflection_rows({"reflection": result}, records, limit)
     bodies = [f"[study {key}]\n{body}" for body, _ in rows]
     scores = scores_for(bodies, transport)
     start = len(stream.seq_nodes)

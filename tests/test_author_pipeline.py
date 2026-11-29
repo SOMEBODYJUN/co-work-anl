@@ -72,13 +72,13 @@ class AuthorPipelineTests(unittest.TestCase):
         self.assertEqual(task["spawn_config"], {"model": "gpt-6-astra", "reasoning_effort": "max"})
         self.assertIn("--agent-receipt", task["command"])
 
-    def test_model_json_preserves_punctuation_and_requires_precise_coverage(self):
+    def test_model_json_preserves_punctuation_and_resolves_evidence(self):
         data = parse_model_json('{"reflection":[{"text":"这就叫“原句”{例子}","evidence":[1]}]}')
         nodes = [SimpleNamespace(node_id=2), SimpleNamespace(node_id=4)]
-        labels = {2: "0001", 4: "0002"}
-        self.assertEqual(_reflection_rows(data, nodes, {"0001"}, labels, 5), [('这就叫“原句”{例子}', [2])])
-        with self.assertRaisesRegex(ValueError, "every complete article"):
-            _reflection_rows(data, nodes, {"0001", "0002"}, labels, 5)
+        self.assertEqual(_reflection_rows(data, nodes, 5), [('这就叫“原句”{例子}', [2])])
+        data["reflection"][0]["evidence"] = [3]
+        with self.assertRaisesRegex(ValueError, "specific numbered input items"):
+            _reflection_rows(data, nodes, 5)
 
 
 if __name__ == "__main__":

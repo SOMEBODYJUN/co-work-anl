@@ -57,7 +57,7 @@ def main():
         command += ["--no-index", "--find-links", str(args.wheelhouse.resolve())]
     subprocess.run(command, cwd=root, check=True)
     subprocess.run([str(executable), "crisis.py", "methods", "doctor"], cwd=root, check=True)
-    print("下一步：读取 prompts/04_LAUNCH.md，执行首轮20阶段。")
+    print("作者学习入口为 prompts/05_AUTHOR_CLONE_FIRST.md。经济研究入口为 prompts/04_LAUNCH.md。")
 
 
 if __name__ == "__main__":

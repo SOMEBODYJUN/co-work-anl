@@ -1,6 +1,10 @@
-# 经济研究分支
+# 作者学习与经济研究
 
-本分支只服务中国经济危机研究，与同仓数学分支独立。入口 `python work.py --help`。
+当前委托为《窥市寻真》作者学习。按 `prompts/05_AUTHOR_CLONE_FIRST.md` 执行，学习材料以用户提供的文章为准。
+
+## 后续经济研究
+
+本分支的中国经济危机研究与同仓数学分支独立。入口 `python work.py --help`。
 
 当前报告优先工作按`docs/RESEARCH_OPERATIONS.md`和`docs/THINKING_EXTRACTION.md`。
 显式`session start --profile report-first`移除计算器/离线UI的报告门槛；旧默认周期保留原验收语义。

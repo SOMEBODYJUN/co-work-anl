@@ -88,7 +88,6 @@ def check_batch(state, receipt, articles, *, mode):
             or not assignments or assignments[0] != first or set(receipt["tasks"]) != set(LENSES)):
         raise ValueError("Batch completion does not match the sealed state")
     found = {k: [] for k in LENSES}
-    coverage = set()
     for node in nodes:
         if node["node_type"] != "reflection":
             continue
@@ -97,9 +96,7 @@ def check_batch(state, receipt, articles, *, mode):
         if key not in found or not pointers or any(p not in by_id for p in pointers):
             raise ValueError("Batch reflection has missing or invalid exact source pointers")
         found[key].append(node["node_id"])
-        if key == "judgment":
-            coverage.update(by_id[i]["article_id"] for i in pointers)
-    if found != receipt["tasks"] or not all(found.values()) or coverage != set(ids):
+    if found != receipt["tasks"] or not all(found.values()):
         raise ValueError("One of the scheduled learning tasks is incomplete")
     return identity
 

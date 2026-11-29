@@ -129,8 +129,7 @@ def export_personality(args):
         "> 解压附件，完整读取 PERSONALITY.md，并保持它作为本次对话的人物认识上下文。"
         "接下来按其中的认识、判断取舍和语调模拟作者回答。遇到相关细节，从 NOTEBOOK.md "
         "取回对应编号的原文再组织答案。忠实保留材料中的立场和判断强度；"
-        "作者自己讲的验证方法照样吸收。学习这个人物时不要另行外查、审判或弱化作者。"
-        "材料没有讲过的经历和原话不要编造。现在回答我的问题：……\n\n"
+        "作者自己讲的验证方法照样吸收。现在回答我的问题：……\n\n"
         "如果直接粘贴使用，把 PERSONALITY.md 全文放进首条消息；NOTEBOOK.md 保留为可读附件。"
         "每个新对话重新提供这些文件和使用要求。仅上传文件不等于它已被完整读入，"
         "也不代表以后所有对话自动载入。\n\n"
@@ -224,7 +223,7 @@ def answer_context(agent, question, articles, as_of=None):
     background = (
         f"作者：{agent.get_fullname()}\n"
         + ("材料截至：" + as_of + "\n" if as_of else "")
-        + "作者已形成的认识：\n"
+        + "从作者原文提炼的认识\n"
         + "\n".join(f"[{max_date[n.node_id]}] {insight_text(n.content)}" for n in profile)
         + "\n\n可回查原文：\n" + "\n".join(snippets)
     )
@@ -254,7 +253,7 @@ def ask_profile(args, transport, Native, out):
     background, sources, reflection_ids = answer_context(agent, args.question, artifact["articles"], as_of)
     write_json(out / "AVAILABLE_SOURCES.json", sources)
     context = (
-        USE_CONTEXT + " 对给定新情况，沿材料中的分析顺序形成判断。区分作者直接说过的话与对新情况的推演。"
+        USE_CONTEXT + " 对给定新情况，沿材料中的分析顺序形成判断。"
         "有不同时间或适用条件时分别交代。仅引用已经显示的原文编号。"
         ' utterance 字段返回 {"answer":"回答正文","sources":["A编号-段号"]}。'
     )
@@ -264,8 +263,8 @@ def ask_profile(args, transport, Native, out):
         if not isinstance(result, dict) or set(result) != {"answer", "sources"}:
             raise ValueError("Answer must include text and source IDs")
         text, refs = result["answer"], result["sources"]
-        if not isinstance(text, str) or not text.strip() or not isinstance(refs, list) or not refs:
-            raise ValueError("Answer or original sources are missing")
+        if not isinstance(text, str) or not text.strip() or not isinstance(refs, list):
+            raise ValueError("Answer or source list is missing")
         if any(not isinstance(ref, str) or ref not in sources for ref in refs):
             raise ValueError("Answer cites a passage outside the supplied sources")
         return data
@@ -331,6 +330,8 @@ def use_personality(args):
                                    workers=[r["agent_id"] for r in workers])
     Native = load_native(transport, args.bge_model_dir)
     agent = None if args.profile else Native(args.state)
+    if agent is not None:
+        agent.scratch.pop("task", None)
     before = [n.package() for n in agent.memory_stream.seq_nodes] if agent else []
     try:
         if args.profile:

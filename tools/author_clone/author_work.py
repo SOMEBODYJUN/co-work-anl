@@ -85,7 +85,7 @@ def task(run, plan, name, encoder, budget):
         "和 user_fidelity_instruction。由你实际生成响应，按请求格式返回，不能用规则编造。"
         "写入同名 .response.json，字段为 request_id、model、agent_id、text，"
         "text 是你生成的 JSON 对象序列化后的字符串。原子替换响应文件，遇到重试按错误修正。"
-        "当前批次的两项反思均完成才结束，向主代理报告完成或实际阻塞。"
+        "向主代理报告命令完成或实际阻塞。"
     )
     next_step = {
         "spawn_worker": f"Use Work spawn_agent with spawn_config, then author bind {name} with the actual agent identity.",
@@ -105,7 +105,7 @@ def next_task(run, plan, encoder, budget):
         step = task(run, plan, name, encoder, budget)
         if step is not None:
             return step
-    return {"next": "answer_or_evaluate", "profile": str(run / "profile/profile.zip"),
+    return {"next": "ready_to_answer", "profile": str(run / "profile/profile.zip"),
             "delivery": read(run / "profile/delivery.json")}
 
 

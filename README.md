@@ -30,7 +30,7 @@ python bootstrap.py --research
 .venv-methods/bin/python work.py --help
 ```
 
-发送[当前启动词](prompts/04_LAUNCH.md)。`bootstrap.py`从精确版本的PyPI包安装计算依赖；正文HTML提取使用环境内的lxml，PDF提取需pdftotext或实际阅读器桥接。选定上游方法的具体取用见思维提炼合同。
+作者学习使用[作者学习启动词](prompts/05_AUTHOR_CLONE_FIRST.md)。经济研究使用[报告启动词](prompts/04_LAUNCH.md)。`bootstrap.py`从精确版本的PyPI包安装计算依赖；正文HTML提取使用环境内的lxml，PDF提取需pdftotext或实际阅读器桥接。选定上游方法的具体取用见思维提炼合同。
 
 核心账本、来源采集、检索复用、超边和版本管理使用Python标准库。可先不安装计算环境，直接 `python work.py --workspace work/cn-v0 init`。完整模型计算再用 `.venv-methods/bin/python` 运行。Windows对应 `.venv-methods/Scripts/python.exe`。
 
