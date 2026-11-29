@@ -37,3 +37,7 @@ Completed counts: 1/1/1. Independent round 2 is already running. Informed-a prod
 ## Frozen-byte publication handling
 
 The first publication attempt of informed-b round 1 was rejected by Git diff --check solely for a final blank line in both the manuscript and its exact immutable snapshot. The author had already frozen SHA-256 2c4be40207bf971c5d1753cf3fb364c1cc8ee5694480498c9644aa46388b2ca8 and a different author was reviewing it. To preserve those exact reviewed bytes, two per-file attributes inside this RUN exempt only blank-at-EOF on those two files; all other whitespace checks remain enabled. No source, proof, frozen hash or global repository configuration was changed. The failed checkpoint did not report pushed.
+
+## Informed-a round 2 returned; round 3 launched
+
+A different-author review supports the NEW finite-index quotient/field-descent proof and the rank-one product interfaces. The previously reviewed canonical relative theorem is an inherited input; its full operator/kernel argument was not re-audited. The ancillary Gachet alternative-proof citation needs qualification. A separate 2-torsion abelian-surface test is under a second fresh check; no claim that Gachet's theorem is false is made. Fresh /root/boss3_absolute_r003 reviews that exact criticism and the universal-biquadric example. Completed counts: 1/2/1.
