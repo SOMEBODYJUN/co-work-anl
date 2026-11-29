@@ -1,0 +1,67 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-FACES-MARKED-POLARIZATIONS-PUBLICATION-V2-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FACES-MARKED-POLARIZATIONS-PUBLICATION-V2-BACKFLOW/f81ac03c0aa69eb6ef239419067f6536818f7c844fe7796b8d513b72934abb7f.json",
+  "sha256": "c4cef937b793b0d4b0720d3e3d712a03de97df40a6a12b76a4187b8a40dbc98c",
+  "revision_pin": "f81ac03c0aa69eb6ef239419067f6536818f7c844fe7796b8d513b72934abb7f",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FACES-MARKED-POLARIZATIONS-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "d0ada3484f8e52333ab52ff2ec2dc7fb9540e256a43e014bfb0df279b0876a32"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FACES-MARKED-POLARIZATIONS-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/big_movable_faces_marked_targets_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/rank_two_nonqfactorial_wall_targets_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/marked_generic_bounded_polarizations_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/crepant_refinement_finite_index_lifts_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FACES-MARKED-POLARIZATIONS-PUBLICATION-V2-BACKFLOW/f81ac03c0aa69eb6ef239419067f6536818f7c844fe7796b8d513b72934abb7f.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

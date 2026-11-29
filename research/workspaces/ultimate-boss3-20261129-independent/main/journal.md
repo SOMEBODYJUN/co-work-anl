@@ -37,3 +37,17 @@ Completed counts: 1/1/1. Independent round 2 is already running. Informed-a prod
 ## Frozen-byte publication handling
 
 The first publication attempt of informed-b round 1 was rejected by Git diff --check solely for a final blank line in both the manuscript and its exact immutable snapshot. The author had already frozen SHA-256 2c4be40207bf971c5d1753cf3fb364c1cc8ee5694480498c9644aa46388b2ca8 and a different author was reviewing it. To preserve those exact reviewed bytes, two per-file attributes inside this RUN exempt only blank-at-EOF on those two files; all other whitespace checks remain enabled. No source, proof, frozen hash or global repository configuration was changed. The failed checkpoint did not report pushed.
+
+## Informed-a round 2 returned; round 3 launched
+
+A different-author review supports the NEW finite-index quotient/field-descent proof and the rank-one product interfaces. The previously reviewed canonical relative theorem is an inherited input; its full operator/kernel argument was not re-audited. The ancillary Gachet alternative-proof citation needs qualification. A separate 2-torsion abelian-surface test is under a second fresh check; no claim that Gachet's theorem is false is made. Fresh /root/boss3_absolute_r003 reviews that exact criticism and the universal-biquadric example. Completed counts: 1/2/1.
+
+## Independent round 2 and fresh round 3
+
+The full projective transverse-plane blow-up test, exact shear, vertical theorem and conditional effective weak-to-ordinary refinement are saved and frozen at SHA 532c3e6167f35a6e2711c3737d1173f33fe8a290f8f622be32858bdb804e894d. They remain candidates pending independent review. The alleged shear counterexample fails because neither sign of its direction is effective. The next fresh independent worker tests genuinely non-Q-factorial bases and actual effective lineality. The remaining existence of a weak effective domain is not assumed proved.
+
+## All second rounds returned; three third rounds active
+
+Completed counts: 2/2/2. Three fresh gpt-6.2-astra/max workers are actually running round 3. The effective movable-face identity and liftable-base stabilizer have been saved/frozen; a different-author review is still required. They independently overlap with part of the isolated vertical argument, without implying a global cover. Informed-b now proves a separate nef descent and qualifies the ancillary source fallback.
+
+Git checkpoints d25cf4b01828, ec0aebce92144 and b0dc7a5fdad5 were retained locally after concurrent remote advancement / dirty-work or scope checks. These failures are not reported as successful pushes. The next checkpoint includes all current Boss3 RUN paths, preserving other Boss work and avoiding force-pushes.
