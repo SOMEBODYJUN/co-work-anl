@@ -410,3 +410,27 @@ Checkpoint pushedd3757b00bc91b1806417b907467f768311b4e2f0 with identical remote 
 ## A19 exact author completion
 
 The 69,353-byte A19 manuscript SHA d4b788db9c662c841e35f5131d79df8aeb97d757ca08f327487a77574603aed7 and 4,493-byte kernel checker SHA 7c15667d63b936fe03a259bda1ccd3c6b95eb610e3adefaf896dca44b12496c4 match the final receipt. All 864 rational matrix cases replay. The informed-a journal is 48,042 bytes SHA bd284a373d99f783d419d9f9b80cb74fba76432b7fe54363d3516e003b62c70f; its entire prior 45,551-byte prefix is unchanged. The supported nu2 abundance and resulting standard-boundary fourfold numerical-semiampleness conclusion are new author candidates; sections4-6 must receive a fresh nonauthor mathematical reconstruction. No automatic promotion follows from the checker. The independent exact graph multiplicity formula has its own scope. A20 continues substantive work beyond positive support while B16 remains the sole pure reviewer. Complete arbitrary-dimensional MKC remains OPEN.
+
+## A19 candidate checkpoint
+
+Checkpoint retained local commit324e6bc9ce56a640734e26dee218d883ea701a44 and safely merged to pushed head a12181cdcd081a26959efca584109d60a1a6e180, with matching remote tip. Eighteen selected paths include the exact A19 candidate and its17-reference freeze, completed-round receipt and substantive A20 dispatch; active I17 and B16 manuscripts and checkers were excluded. No new fourfold theorem was promoted.
+
+## B16 mathematical review completion
+
+The exact76,129-byte nonauthor report SHA8b5fc29c81d98ccf729619e6520942d08667d0879cd3cd712840c297a4255309 approves the three B14 and four B15 scopes with no source repair. All21 and25 freeze refs verify. The source full-group minima, real closed-limit/input qualifications and full numerical spaces remain mandatory; the fifth plane minimum remains5 or6. The22,414-byte independent checker and42,916-byte certificate are supplemental review evidence, not an extra self-approved theorem. The58,790-byte journal SHA9a6df56266a0d11b480fc39cc8c14ee955d4c03c138705d6d80d24c681947120 preserves the entire54,845-byte prior prefix. Main is preparing a scope-explicit unchanged-source publication for same-round exact-copy review. Full MKC remains OPEN.
+
+## I17 exact author completion
+
+The53,394-byte independent manuscript SHAfc20cc09e1005309c5f6f96afb2226472f844d4351ee575ea0be0d297353d5db and all three exact checker receipts match. The56,662-byte own journal SHA4c55c0a0ab9f5671eb77cab6945c06bbb9d82e1e618ade3e410d56b8468578b8 preserves its entire51,208-byte prefix. The strongest candidates now include arbitrary-lci actual free orders through9, every colength<=6 local quadratic exclusion plus(z2,w4), all-curvilinear length95 Hilbert motion, and the separately qualified mixed-type actual closure/rank-two contradiction. Mixed Hilbert smoothness is not asserted. Fresh isolated I18 should address the first regular cubic failure on(z2,w2) with arbitrary curved lower jets or a uniform remaining quadratic/global bridge. No other-line solution material will be supplied. Full MKC remains OPEN.
+
+## B16 copy clarification and distinct V2
+
+The exact V1 copy report requests changes: retain the single finite cone family across all fixed transports and explicitly nonnegative effective combinations. Its original source approvals remain intact. The V1 mathematical bytes, Main copy, manifest, batch and artifact-note are preserved. The historical changes-required declaration was bound against the exact V1 canonical bytes, then the canonical destination was returned to the distinct V2 bytes; all34 current V2 content refs verify. V2 also explicitly retains the full B14(7) actual-C inequality. No V1 promotion or mathematical source edit occurred, and V2 still awaits the same-round nonauthor delta ruling.
+
+## Exact V2 approval and fresh A21/B17 continuation
+
+B16 completed its same-round V2 copy audit:13567-byte report SHA5d7d87ce857a88f319f9f73db126518f1b50e95bf443919ac69fded3a4f48691; final63305-byte journal SHA814f9faa4d53c48d9f2d5f7cc4386cc90399ba607ffffb3420c394b85cd86354 preserves the entire60879-byte prefix. Main verified all34 current V2 freeze refs, bound exact approval without a cross-freeze resolution key, and prepared the four-object local-result backflow. V1 changes-required remains historical. One common family for all fixed transports, nonnegative effectivity and the full B14(7) actual-C inequality are retained. Register/check/build pass structure only; no external or machine proof is claimed.
+
+A20 author-closed77905-byte candidate SHA15349850f2a5712115deb4a46436a13b67c852cad1eff8c3f888f56c262c052e; full50921-byte journal SHAd220d7de31d54b8bfdf6c8dd3567932de525be04d0d36b12ced05744b318708b preserves48042 bytes. Main replayed6480 exact fraction identities,2094 nonzero cancellations, and froze18 verified refs under BOSS3-FOURFOLD-ARBITRARY-BOUNDARY-NUMERICAL-SEMIAMPLENESS-R20 revision621f9791b61bec012f61a95f3944512e822006369954536a947449db8cf1d028. New supported P2 lifting remains candidate; independent branches and real-boundary approximation have separate review scopes.
+
+Completed counts are independent17, informed-a20, informed-b16, total53. Fresh substantive B17 and fresh sole reviewer A21 were actually launched with gpt-6.2-astra/max/none after immutable receipts, alongside isolated substantive I18. Neither supplements nor dispatches count as completed rounds. Full arbitrary-dimensional absolute and relative MKC A+B+C, actual effective orbit coverage, ordinary faithful domains and original unmarked finiteness remain OPEN.

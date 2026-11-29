@@ -1,0 +1,7 @@
+# Published pseudo-effective fourfold termination input
+
+Joaquín Moraga, Termination of pseudo-effective 4-fold flips, Mathematische Zeitschrift310(2025), article73, published28May2025, DOI10.1007/s00209-025-03766-y. Primary full published HTML: https://link.springer.com/article/10.1007/s00209-025-03766-y . Main independently opened and checked the exact statements after A20 located this input.
+
+Theorem1 gives termination of every ordinary adjoint flip sequence for a projective lc fourfold in characteristic zero whose adjoint is pseudoeffective. Theorem2 states the resulting minimal-model endpoint with Q-factoriality. Theorem4.4 gives relative termination for a four-dimensional NQC pseudoeffective generalized lc pair. Its four-dimensional input is the total space, not a theorem for arbitrary total spaces with relative dimension four.
+
+These published statements pay the corresponding termination hypotheses, including an actual ordinary perturbation whose adjoint is linearly equivalent to a positive multiple of the effective boundary. They do not assert abundance or nonvanishing. The particular scaling preserving a second nef sum still needs the cited polarized-MMP argument and its hypotheses. Main has checked the primary statement, not independently re-proved the article or approved A20's new application. Earlier route notes cautioning against ungranted fourfold termination should be read with this newly verified exact pseudo-effective scope available.
