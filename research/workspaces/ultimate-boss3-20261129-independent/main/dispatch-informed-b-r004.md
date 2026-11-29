@@ -24,6 +24,10 @@ Subsequent access update: public Git succeeded. The exact source and both declar
 
 You may reject both starts and choose a materially different construction if you give the exact mathematical reason. In an early message, give the preferred precise statement and a genuinely different alternative, together with the quickest discriminating test. Then actually perform the chosen test or proof. The goal is substantive mathematics, not a new list of open conjectures or a renamed restatement of orbit covering.
 
+## Active-turn correction: do not repeat Boss1's rank-two result
+
+Main's precise duplicate check found that `archives/morrison-kawamata-cone/state/rank_two_threefold_nef_rationality.md` already contains the exterior Riemann–Roch/Diophantine bound in Theorem 10.5 and a stronger internally reviewed moving-section contradiction proving the stated rank-two closed-nef rationality. `rank_two_klt_threefold_nef_rationality.md` contains its internally reviewed singular extension with explicit hypotheses. These files were already present at the initial commit; their provenance credits Boss1. Their full-scope conclusion is not the complete conjecture, and their actual effective boundary retains additional conditions, but the rank-two irrational-wall problem cannot be labeled unpaid inside this repository without identifying a genuine defect in the existing proof. Read the exact scope/status, credit it, and redirect to a higher-rank/all-dimensional step that is not already established there. One concrete missing bridge is control of prime components outside a chosen rational two-plane; the rank-two component-record argument does not supply that control automatically. This correction was sent promptly to the active worker before its new result was frozen.
+
 ## Deliverables
 
 - A self-contained proof of the strongest precise implication you can establish, or a full-hypothesis geometric counterexample to the proposed intermediate assertion.
