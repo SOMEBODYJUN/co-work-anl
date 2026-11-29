@@ -246,3 +246,27 @@ B10 report c177ba68f492db46ed36bb1455a8f875af0295f09e25ea941684e6aa5ee6a3bb is c
 ## Candidate checkpoint retained and I11 receipt
 
 A13/B10 checkpoint retained local snapshot9e0f6ac6933d36958ba4f2df560502ef3d9166e4, but declined remote merge because the newly completed I11 journal was still dirty. Nothing was reset or overwritten; push is not yet confirmed. I11 then supplied stable report a6ae0b6d205a717e5dd9f593083f970bd1cccf5cb27f616fdb092531fb8672ae and journal cb4303f244c51fe40d8310216d2e08aca35a3d7b5c7181dcbaf5c3d34cbe10d6. Its scoped embedded-obstruction and all-order motion candidates do not close the surviving fourth-embedded or general Picard branch. Freeze before I12 ownership; combine the new completed candidate with the existing snapshot and retry the ordinary safe merge. Completed actual counts11/13/10=34; full target OPEN.
+
+## A13/B10/I11 candidate synchronization confirmed
+
+The two retained snapshots9e0f6ac6933d36958ba4f2df560502ef3d9166e4 and84e8af4892ea9824c100bdf86666c1a2dce2a6b7 were safely merged with the remote and pushed as003f40bf172e1b96a89fc01b26a5715bc9f1d957; confirmed remote tip matched. Retry explicitly included all35 outgoing candidate/dispatch paths. No force, reset, frozen edit or canonical promotion occurred. A13/B10/I11 and exact freezes are remotely preserved; new actual workersI12/A14/B11 continue, with11/13/10=34 completed rounds. Full target OPEN.
+
+## A14 mathematical approval and exact editorial copy
+
+A14 report d6bf09eb08875174e4bf3d0345a200cfb403297db36eee379fe997021df8ea46 approves the exact threefold synthesis and specified consequences after reconstructing all new bridges and checking15 frozen refs plus46 source files. It requires GLSWv2 citation-number/link corrections and clarification that zero Chern pairing is an allowed case. Main prepared a four-line editorial copy e636a0663acc7d6ce75d16f92764191e7e91a350361a7ab836b36939b43cd48f without changing mathematical hypotheses or proof. A14 remains in its same actual round for exact publication-copy review; completed-round count stays34 until that supplement. No canonical registration has occurred.
+
+## I12 all-order candidate receipt
+
+I12 report9b78278903864cc6228a4758161495dd8433ff980fe2a15ec62490d0983791b2 is complete and normalized. It proposes projective all-order residual constraints excluding charged doubles and giving an actual smooth Hilbert germ under the exact Picard-generator hypotheses. The cubic/free and embedded distinctions, complete curved series and simultaneous interpolation require a fresh nonauthor mathematical audit. I13 will continue the remaining length-three/higher Artin branch from own material only. Freeze precedes ownership change. Completed counts12/13/10=35 while A14 finishes its same-round publication supplement; full MKC OPEN.
+
+## A14 exact publication-copy approval completed
+
+A14 supplement5c1daed9fe349848bec615a7b6f0cff7ca44f7454c8d12dbacf6567719f4fb05 approves the exact62399-byte publication4e58228d40089ef05217cbfe17b490c3c94cb744b3277c829d12cf5355963a38 and one-object batcheb51e13812c1b10c77cf5c53bcb7bff014ce5588de6460ac265cbfef4dc7130c. All18 refs, four editorial lines, two pinned links and nine materials verified, including preservation of old associations. The same-round supplement adds no round. Completed actual counts12/14/10=36. Main will perform serial registration and structural gates; the next fresh nonauthor review targets I12 while the other two lines remain substantive. Full target OPEN.
+
+## B11 exact geometric and computational receipt
+
+B11 report9529dba165f93f3a1b23bc023b0e9a2add6ddcb6c01cd9a6550263000931338c and its exact verifier, certificate and manifest are complete and normalized. It supplies necessary compatible ruling types, actual marked local covers, a stronger obstruction to all odd types and a concrete index-two torsor Jacobian repair. Neither a finite calculation nor the local covers establish the global effective interior cover. Freeze before B12 ownership; next substantive work attacks the remaining even types and genuine conic/mixed neighbourhoods. Completed actual counts12/14/11=37. Full target OPEN.
+
+## Full threefold numerical-semiampleness structural gate
+
+The exact reviewed one-object publication registered locally. Check and build passed3896 objects/2721 edges, seven unrelated unregistered materials and zero pending. These are structural checks, not independent mathematical verification. The new object keeps the absolute klt threefold/rational-nef/same-original-model numerical scope and source attribution. Main will checkpoint its canonical file, exact review plan, I12 and B11 candidates and current dispatches; active manuscripts are excluded. Full arbitrary-dimensional MKC remains OPEN; completed counts12/14/11=37.
