@@ -390,3 +390,15 @@ Verified51,021-byte own-line manuscript9362e9adadb08a45fd5be8e8cbbe78268e00c3fb7
 ## 2026-11-29T21:57:08.439031+00:00 — I17 actual isolated continuation
 
 Launched /root/boss3_independent_r017 with gpt-6.2-astra/max/fork none after the exact I16 freeze. Its own-line-only task binds all final source/checker receipts and the51,208-byte journal prefix. No informed proof or publication was supplied. Three substantive agents I17/A19/B15 run; completed counts16/18/14=48. Full MKC OPEN.
+
+## 2026-11-29T21:59:00.822898+00:00 — I16 candidate checkpoint confirmed
+
+Checkpoint pushed6c90fbd94edcb020178f69648ed5fce03334923f with matching remote tip. Eighteen selected paths preserve the exact I16 candidate/checkers,22-ref freeze and isolated I17 continuation plus the prior reviewed-fourfold push receipt. Active manuscripts were excluded. No new mathematical promotion; counts16/18/14=48 and full MKC OPEN.
+
+## 2026-11-29T22:07:14.606368+00:00 — B15 candidate frozen for fresh nonauthor audit
+
+Verified60,150-byte manuscriptcd1da5edd59b198796329a30fda748ed427234f9ca486184d1fe2fc076907ce8, three exact companions and54,845-byte journal with51,559-byte prefix unchanged. Froze actual flat del Pezzo-base/elliptic Jacobian and whole real-face cover candidate before owner change. Main verified manifest bindings; mathematical audit is pending. Prepared fresh B16 task for both B14/B15 full geometric chain. Completed actual counts16/18/15=49; full MKC OPEN.
+
+## 2026-11-29T22:07:28.742966+00:00 — B16 fresh nonauthor reconstruction launched
+
+Launched /root/boss3_relative_r016 with gpt-6.2-astra/max/fork none after B15 freeze. Its exact B14+B15 task preserves54,845 own journal bytes and asks for full geometric, primary-source and numerical-space reconstruction, not only certificate matching. I17 and A19 remain substantive, so there is only one pure reviewer among the three workers. Counts16/18/15=49; full MKC OPEN.
