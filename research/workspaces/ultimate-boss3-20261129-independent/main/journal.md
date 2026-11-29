@@ -126,3 +126,15 @@ I6: ba096615e772a2de9bd9fab70ce4250030f3660d9e0b52145dafeb03db11073c, a proposed
 ## A7 exact review returned; A8 launched
 
 A7 report 14893aff7acc64450f97fff4ded1a83901a38a8f6ac0791dde180572b6798e81 approves corrected R5 (81f60d4f111ab1ecea8f6005bad51887b4c234f5fd0ce3a43facf19c18ac7c0b) in its full recorded scope. The original one-sentence objection is preserved and separately bound. Main only supplied that scope qualification. The stronger I6 real-cone equality now has a fresh independent review in A8; I7 and B6 continue substantive higher-dimensional work. Completed genuine counts: independent6, informed-a7, informed-b5, total18. No review supplement, metadata repair, checkpoint or stored note is counted as another round.
+
+## Corrected R6 frozen; latest checkpoint receipt
+
+The prior checkpoint was confirmed pushed with pushed_head=remote_tip cf8bdf24dadb0ebe05b6f59544a58cebb3ddaa1b (local snapshot 725260730c3430a4ebb14cb2ff8e3f1221eba702). A8 has read all eleven refs of corrected R6 freeze c290152c15bceffa1c9fbb8561403285dc0b2818e65fdae94ee12a335075dad9 and reports scoped approval. Corrected note SHA 07e34271176a98d12743c58c705913d710d925262c7762b6d3542898e61808f1 changes only physical lines 84, 139 and 145: Xu locator, smooth-total-space/Q-factorial-model qualifiers in the ancillary example, and the matrix source locator. Main original proof bytes are untouched. Its full report and exact publication delta are pending; nothing new is registered yet. Counts remain 6/7/5, with I7/A8/B6 live.
+
+## B6 returned; absolute movable ends targeted next
+
+B6 is frozen at a82b84658176039e8c5afc61b01b9fa9332017123da975b38b4361bdafa2fdd8. Its all-dimensional real-class/Todd criterion, absolute-germ theorem, genus-zero relative consequences and rank-restricted prism remain candidates pending fresh review. The next substantive informed-b task attacks the actual absolute movable chamber and vertical-lift gap over one genus-one fibration; no projected boundedness is treated as full coverage. Completed true counts are independent6, informed-a7, informed-b6, total19.
+
+## A8 full mathematical and exact publication review completed
+
+A8 main report d0947bc68e00efe4cfa3897ffc061052c60bd9d86258b794f4614bebe2992b0a approves corrected R6 in its exact scope; original ancillary changes-required is separately preserved. Supplement 863e927524b18d3382044873b366bc5c4404fb0ce4f0faae7d2abbeb9217fa04 approves all fifteen refs of the one-object publication freeze and its explicit conditional rational quantifier. The registered target is only the real classwise generic-effectivity equivalence with Stein reduction, not universal nonvanishing or any full orbit cover. Actual completed counts are independent6, informed-a8, informed-b6, total20. The supplement adds no round.
