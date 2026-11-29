@@ -59,3 +59,7 @@ Wilson, [Boundedness questions for Calabi–Yau threefolds, arXiv:1706.01268v8](
 ### Hacon–Xu scaling endpoint, additionally checked
 
 Primary text: https://arxiv.org/pdf/1105.1169, Existence of log canonical closures, Theorem 1.1, Lemma 2.7 and Corollary 2.9. The klt case has no non-klt strata to check in Theorem 1.1. Given a good model, Corollary 2.9 supplies termination with ample scaling; the proof of Lemma 2.7 explicitly gives one good marked model for all sufficiently small nonnegative parameters. This supports the single-ray argument in vertical_kernel_scaling_v1.md. It is not a theorem of simultaneous finite geography for arbitrary many-parameter vertical polytopes.
+
+### Rank-two source precision
+
+Root checked Kühnel, Calabi–Yau threefolds with Picard number 2 and their Kähler cone II, https://msp.org/pjm/2004/217-1/pjm-v217-n1-p08-s.pdf. Its introduction explicitly labels positivity of c2 implying a rational polyhedral Kähler cone as Wilson's conjecture; the paper proves special projective-bundle cases. A search snippet must not be promoted to an unconditional theorem. Root also opened https://arxiv.org/abs/1601.01273, Lazić–Oguiso–Peternell v3 (2018): its stated semiampleness theorem assumes Picard number two, nonzero c3 and c1(L)^2 nonzero. The exact Calabi–Yau conventions and proof hypotheses must be read before using it.
