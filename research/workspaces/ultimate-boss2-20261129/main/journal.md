@@ -357,3 +357,51 @@ Main read both solo-authored manuscripts and checked the actual non-Q-factorial 
 ## R009 checkpoint prepared
 
 The supplied research check and build both report structure-valid-not-a-mathematical-verdict, 3,895 objects, 2,721 edges, seven unregistered materials and no pending materials. The exact selected checkpoint contains all three completed R009 receipts and journal snapshots, ten new frozen candidates, twelve exact nonauthor review bindings, both reproduced finite evidence outputs, and the three fresh R010 dispatches. Active worker journals and unannounced R010 mathematics, plus the eleven recorded historical unpublished paths, remain excluded. No canonical promotion is requested.
+
+## R009 checkpoint pushed and verified
+
+The supplied checkpoint created own commit adce52054366c51dceb1a6ea05716befcc82ace6 and reconciled to final adce52054366c51dceb1a6ea05716befcc82ace6. Checked head, local head, pushed head, receipt remote tip and an actual fresh ls-remote all agree. All 153 selected paths (908785 bytes) were read back from that final Git commit and match the precheckpoint hashes and sizes. Counts remain 9/9/9, the three R010 researchers continue, and no canonical promotion or parent closure occurred.
+
+## Eight R010 nonauthor reviews bound
+
+Main read all eight complete stable reports, covering the three I009 candidates, the joint A009 threshold-growth candidate, the three B009 candidates and Main relative numerical-one. The preflight verified all 104 ordered reference occurrences, report/declaration bytes, canonical artifact/freeze/spec/packet pins and different authorship. All scoped verdicts are internal-independent approval; structural bindings are not mathematical verification. No canonical promotion or completed worker round follows from these administrative actions.
+
+## Main absolute dense-cover implication frozen
+
+Main wrote and froze the 16,326-byte dense_interior_actual_real_cover_r010.md at b0e2aa6e2ca3e72e70e315b4ba481a3d9933d992f796888d8bbe8931af7defb2. It uses the Siegel property to upgrade dense interior coverage, an ample cycle degree to attain full-group minima for fixed finite real coefficients, and the polyhedral-type dual core to cover the actual boundary and obtain ordinary domains. The Q-factorial integral Weil lattice is justified through numerical pushforward. A relative blowup example identifies the failure of the required positive height on vertical effective signs. No dense global cover is supplied. This sole-Main candidate requires a full nonauthor audit and counts as zero worker rounds.
+
+## Independent R010 complete and frozen
+
+Main read all three full manuscripts, both complete exact programs and the 8,254-byte return. Both replays matched all 654 and 1,342 output bytes. Registered and froze the second projective small-model bounds, very-general quadric thresholds and mixed-edge geometric certificates. Verified the entire 17,589-byte prior journal prefix and saved the exact 20,027-byte journal snapshot. Actual completed counts are now 10/9/9, 28 substantive returns; these Main reads and operations count zero. The central global gap, full-word coverage and original A/B/C remain OPEN. No other-line mathematics entered the independent worker.
+
+## Fresh independent R011 launched
+
+The new actual platform worker /root/boss2_independent_r011 started with gpt-6.2-astra, max and fork_turns=none. Its dispatch uses only original scope and its own R010 unpaid geometric obligations. Its append-only journal prefix is the exact 20,027-byte completed R010 snapshot. With A010 and B010 there are again three actual workers. Completed counts remain 10/9/9; a launch adds zero returns.
+
+## New B010 and A010 proofs read and frozen
+
+Main read both entire B010 manuscripts before freezing their announced exact bytes. The resolved-system numerical identity is unconditional, but the effective fiber-adjoint and block coefficient criterion are hypotheses for its semiampleness consequence; the connected conflicting-interval example is a proof-route obstruction on a semiample divisor. Main also read the entire A010 lc numerical-one argument and checked the exact two-paragraph normal-source vanishing clarification in its immutable v2. The preferred V2 candidate records A010/Main joint authorship because Main supplied its positive-floor lowering observation, so a different author must review it. The original announced v1 is preserved and its citation correction recorded separately. None of these Main actions counts as a worker return or solves original A/B/C.
+
+## Informed-B R010 completed
+
+Read the full 9,204-byte receipt and verified the 27,793-byte journal, its complete 25,369-byte prior prefix and the exact 2,424-byte append. Saved the exact Main snapshot. Actual completed counts are independent/A/B = 10/9/10. Prepared fresh B011 for full nonauthor audits of the joint lc numerical-one proof, three I010 candidates and the forthcoming A010 companion, followed by new unpaid global or threshold geometry. No parent closure or administrative round is counted.
+
+## Fresh B011 launched
+
+Actual new researcher /root/boss2_execution_r011 is running gpt-6.2-astra at max with fork_turns=none, on dispatch011. Studio event 2256374924a84e2abe9174b602296aa4 records the launch. I011 and A010 remain active, so three actual workers continue. The launch adds zero completed rounds; counts are 10/9/10.
+
+## R010 companion frozen; sources and exact remaining scope
+
+Main read the full 33,612-byte sole-author A010 real/lc/threshold companion (SHA-256 ffa29442deb7637769ba938db0ec9ad057a79820459cc422899c27642e6ea2a9) and froze it as MKC-B2-REAL-LC-NUMERICAL-ONE-THRESHOLD-STRATA-R010-V1, canonical revision 44cd06b429d9c8f69fb882892ad655ea60dd85e069023017746afb671608a9bb. The 17 ordered content references include the preferred joint rational V2, both analytic proof and its independent review, threshold inputs, and the reviewed relative propagation. B011 received the exact fifth full nonauthor audit. Main separately read published Gongyo–Matsumura Corollary 5.3 and Birkar 2009 Theorem 1.2/Corollary 1.3: the first needs the stated metric and actual nonvanishing, the second supplies a chosen terminating fourfold run. The candidate explicitly pays these using its previous contemporary analytic input and numerical effectivity, rather than claiming general fourfold nonvanishing. No canonical theorem promotion and no full-conjecture closure. Registration, source checks and freezing add zero worker rounds.
+
+## A010 substantive return completed
+
+Main read the complete A010 receipt and its single journal append, verified the 12,458-byte receipt SHA-256 d6d7b44768747b131189d4d19e696a4e0fa5e060c47f79ce43f32c89675c27ad, the full 23,681-byte journal and unchanged first 19,467 bytes, and saved the immutable informed-a_r010.md snapshot. Counts are now independent/informed-A/informed-B = 10/10/10, thirty actual completed worker returns. A010 finished and its fresh successor will audit the B010 papers and Main absolute dense-cover candidate. Main administrative and analytic activity adds zero rounds. Original A/B/C remain OPEN.
+
+## Fresh informed-A R011 launched
+
+The platform launched actual /root/boss2_ideas_r011 with gpt-6.2-astra, max reasoning and no inherited transcript. Its dispatch has SHA-256 6e7c7e3f16a365e8d761e4d312f6b3b0a6ef4d33c0aa37e7e74760fca800cb74 and requests three complete nonauthor audits followed by new global geometric work. Both other R011 workers remain active; the independent line receives none of the informed mathematics. Completed counts remain 10/10/10.
+
+## R010 checkpoint preflight
+
+All eight R010 candidate freezes were independently rehashed against their 108 ordered references, canonical object revisions and unchanged original spec/full/obstacle pins. These exact-byte checks add no mathematical verdict. Research check and build both returned structure-valid-not-a-mathematical-verdict (3,895 objects, 2,721 edges, seven previously unregistered materials, zero pending materials). The checkpoint selects completed R010 bodies, receipts, immutable journal snapshots, eight scoped review bindings, exact replay evidence and the three actual R011 dispatches. Active worker journals and unannounced R011 drafts are excluded, as are the eleven preserved obsolete R004 paths. No canonical promotion is included.
