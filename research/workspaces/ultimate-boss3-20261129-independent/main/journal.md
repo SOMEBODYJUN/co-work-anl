@@ -218,3 +218,11 @@ Supplementb94c61ee36e8f45c2c69a7a96dd20359727d9be011f567fa5678f1b34d3d6b81 appro
 ## Threefold nu1 publication structural gate
 
 The one reviewed local object registered; structural check passed3895 objects/2721 edges, seven unrelated unregistered materials and zero pending. These checks do not verify mathematics. The exact reviewed checkpoint will include B9 candidate/freeze and actual A13/B10 dispatches, while excluding active I10/A13/B10 manuscripts. Full target stays OPEN.
+
+## Confirmed threefold nu1 publication push
+
+Reviewed checkpoint646fc93724fba279699f49be7421ec41615e0125 merged and pushed as72ffd66fe05f28ca8f375261bb72f7f107b36c2a; confirmed remote tip matched. The narrow one-object review plan was applied, with B9 candidate/freeze and actual A13/B10 dispatches included. Active I10/A13/B10 manuscripts were excluded. Full MKC stays OPEN; completed actual counts9/12/9=30.
+
+## I10 receipt and I11 moving-puncture routing
+
+I10 report72522f2571feacc3865e9a608790e5513b9574059f295016ca29612b8ba30f00 is frozen candidate before line ownership changes. Scoped smooth Hilbert motion, full-Artin tests, fourth-center obstruction and strict-CY4 necessity do not remove the nonreduced nonunit or intrinsic higher-Picard cases. I11 targets the actual surviving embedded tangent directions and their next obstruction with the normal zero scheme allowed to move. No informed proofs are supplied. Completed counts10/12/9=31.
