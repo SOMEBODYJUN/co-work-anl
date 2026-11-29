@@ -121,3 +121,15 @@ Fresh `/root/boss2_execution_r003` launched after the R002 vertical candidate wa
 ## Checkpoint format failure and exact receipt preservation
 
 The first reviewed-publication checkpoint did not push: Git rejected trailing spaces on one blank line of `independent/round002.md`. Main confirmed that no frozen content_ref binds this dispatch receipt, preserved its exact author-return UTF-8 bytes in `independent/round002_original_bytes.json`, and normalized only line-end whitespace in the readable receipt. Its new SHA-256 is `0c2fb4f126b7c1541a96157f5f595fb2e945b1642f06d5516d3670f9c3a7e7de`; the original author hash `7e6a190c3ac9dc79a74ccc0756eab58571fe3aa66be6be1d9e934851c162e857` remains verifiable from the snapshot. The ledger distinguishes both identities. No mathematical proof, freeze, review, permission or program rule was changed, and no research round was added.
+
+## Reviewed publication actually pushed
+
+The corrected 118-path checkpoint returned `pushed`. Own commit `effa0cc5dd764ec29460429219e8030dce1e8d4e` was synchronized with peer work; checked head, remote tip and pushed head all equal `c18657c069653935eb6317fa20b8c51e3c478044`. Both exact established and conditional backflow review plans were verified. The three local canonical objects are now published with statuses proved/proved/conditional. All 248 frozen content-reference checks after synchronization matched. Six genuine current-session returns and all three active third-round launches are preserved. Parent full conjecture remains OPEN.
+
+## Independent actual return 003 and incoming nonauthor audits
+
+Independent R003 returned exact receipt 7d61f4d9c1ca7a895afbcebfd1aa7037d79551ae682418eeeca3e7561dfbbece. Actual completed counts are independent 3, informed-a 2, informed-b 2. Its conditional Stein-domain transfer for ineffective defect at most one and projective defect-two example remain unreviewed candidates. The unrestricted higher-rank extension and universal connected-base domain premise remain open. Root independently reproduced the exact finite calculation; this is not a geometric proof certificate. The cumulative line journal is preserved in independent_r003.md. Four R003 nonauthor audits are being bound to their exact frozen ordered references; bindings are structural only, and these partial audit returns add no rounds.
+
+Independent R003 candidates were frozen before the line identity advanced. Fresh independent R004 was actually launched with the requested model/effort; current completed counts remain 3/2/2. Three active workers are independent R004, informed-a R003, informed-b R003.
+
+Informed-b R003 completed the exact nonauthor audit of the R002 real vertical chamber candidate: approve within its published-input core and explicitly separate JJZ-v1 slice consequence. All 11 ordered frozen refs and report bytes matched before structural binding. The R003 research dispatch remains active, so the completed count is unchanged.

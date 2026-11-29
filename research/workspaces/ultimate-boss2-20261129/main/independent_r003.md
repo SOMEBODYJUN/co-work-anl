@@ -1,0 +1,27 @@
+# independent
+
+## Current mathematical obligation
+
+## Derivation and evidence
+
+## Unpaid obligations and next action
+
+## 2026-11-29, independent dispatch 001
+
+Completed one round on the non-Q-factorial Cartier action and geometric shears of the actual relative effective cone. The complete audit receipt is `round001.md` at SHA-256 `4a52c960330aa2bac6b6e56b843f93e910a3c5270abae0b56155091cf401e289`. The two self-contained derivations are `toric_cartier_001.md` and `vertical_shear_001.md`. Source versions, input isolation, and exact evidence hashes are in the receipt. The exact toric calculation reran byte-for-byte.
+
+The projective klt absolute toric example has pseudo-automorphism group of order eight and trivial automorphism group. Reflection fails all three unresolved Cartier circuits and moves the pulled-back Cartier numerical subspace. In the standard Q-factorial relative setting the full vertical span has finite group action and its quotient has finite kernel in the faithful numerical image. The argument constructs one nef chamber for the entire tail in each effective vertical movable direction. Any weak domain contained in the actual effective movable cone therefore has a finite stabilizer and refines to ordinary.
+
+The smallest unresolved input for that deduction is a weak rational polyhedral domain on the actual effective movable cone. No general rational-hull/effective identification, unconditional existence, or unmarked finiteness follows from this round. Both manuscripts await separate-author review on the exact hashes. Parent requested the next task after freezing this handoff.
+
+## 2026-11-29, independent dispatch 002
+
+Completed the projective small-model representation and descent task over the original base. The receipt is \(\texttt{round002.md}\), SHA-256 \(\texttt{7e6a190c3ac9dc79a74ccc0756eab58571fe3aa66be6be1d9e934851c162e857}\). It identifies all mathematical and administrative files by exact hash. The new manuscripts are \(\texttt{weil_descent_002.md}\) and \(\texttt{weil_toric_002.md}\). The corrected full-group movable target is canonically equivalent to the identical target on one small \(\mathbb Q\)-factorialization. An actual nef orbit cover on one such model suffices for the full original regular group downstairs, including all real effective boundary points. Weak-model classes agree after forgetting markings and contraction targets inject as a set of isomorphism classes. The two-model toric calculation gives sixteen absolute movable rays and a disconnected relative example with full four-dimensional lineality. Both exact toric runs reproduced their saved outputs.
+
+The new proofs await separate-author review. The full \(\mathbb Q\)-factorial effective-domain and finiteness inputs remain outstanding. A proposed three-object publication batch for the two **previous** manuscripts is included as administrative work in this dispatch. The proof authorship, editorial role and pending review attachments are recorded separately.
+
+## 2026-11-29, independent dispatch 003
+
+Completed one fresh dispatch on descent through the finite map from the connected Stein base. The exact receipt is `round003.md`, raw SHA-256 `7d61f4d9c1ca7a895afbcebfd1aa7037d79551ae682418eeeca3e7561dfbbece`. The new manuscripts are `stein_domains_003.md` and `stein_schoen_003.md`. An old ordinary domain on the exact effective movable cone descends between the full faithful groups when the dimension of the closed movable lineality modulo the actual effective lineality is zero or one. Countability and convexity give unique lifts on every zero-period fiber. The proof covers irrational boundaries and includes both boundary conventions. Nef domains and the precise unmarked model/contraction finiteness transfer across Stein factorization without that bound. Only the explicitly corrected Weil version receives the nonfactorial movable conclusion.
+
+At higher dimension the actual kernel has finite linear action and a translation lattice of exactly the defect rank. Its linear evaluation pencil is invertible on the entire pointed interior. A positive rational symmetric pencil with compatible boundary centers suffices by finite cocycle minimization. The open step is obtaining a rational boundary-compatible ordinary choice for every coupled kernel. The projective product of two explicitly resolved elliptic self-products realizes defect two, a strict finite deck extension and an infinite stabilizer of a nonzero boundary point. Its six-ray domain and exact rational tests reproduced as documented in the receipt. The next geometric test is the fourfold fiber product of the same elliptic surface and its rank-one symmetric divisor forms. No complete parent PASS or universal higher-rank descent is claimed.
