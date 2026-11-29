@@ -310,3 +310,23 @@ Local checkpoint97b6e115ccae18dec511ea44e8d211dca2f4f3e0 merged safely and pushe
 ## Independent round014 receipt and next routing
 
 Verified the exact 53,890-byte manuscript and 5,302-byte companion, and the complete 38,904-byte prior journal prefix. The author reports actual free order14, order15 under the stated length145/charge-dependent condition, unconditional-position all-curvilinear length36 actual motion, and a precise remaining order15 primitive-curve configuration. These are candidates awaiting nonauthor review. The original arbitrary-dimensional absolute and relative MKC A+B+C is OPEN. Next substantive independent round should attack the full functional/curve compatibility and seek a uniform mechanism or the separate higher-order noncurvilinear charge, retaining all actual coefficients. No informed results are sent to that line.
+
+### I14 candidate push confirmed
+
+Checkpoint returned pushed at33173d30d1224b40fd92e343d4d5e5923b6d43b1, with remote_tip equal to pushed_head. Seventeen selected paths preserve the I14 candidate/freeze and launch I15. No active A17/B13 manuscript was selected and no new mathematical object was promoted.
+
+### Exact section-spanning clarification before B12 publication
+
+B13 identified a misleading pure-product shorthand in the historical B12 journal and Main review-dispatch paragraph. The frozen B12 mathematical body states the tensor-space isomorphism in equation14 and uses only that sections are spanned by products; it does not assert that every individual section is decomposable. The fresh review reconstructs the valid spanning argument. Historical files are preserved, with the clarification appended in the review and journals; future summaries must use the tensor-space or spanning formulation.
+
+## Fresh B13 mathematical ruling and pending exact-copy supplement
+
+The85,863-byte B13 nonauthor report SHA1479a1ef4322fc1652c6540b3a86985248bce9bf92c69e637e4a81ad6eabc57d approves four precise special-family scopes and the compact-residual facts/conditional implication, with no mathematical repair. It independently reconstructs the actual field/geometric actions and replays the finite certificates. Main prepared the83,104-byte canonical copy SHA55849c75d43f7d2056303ded396447b1886b6efbb2c16e589600d59711fd90e1 with17 same-target link relocations. The first exact-copy pass requested explicit divisor notation in the four registration model strings; V1 was preserved and V2 frozen with only that metadata correction. Even/odd refers to the intersection parity of the pair, as defined in the original body and to be reiterated by the supplement. Four established objects are proposed; no global-cover object is registered. Promotion and registration await the actual V2 supplement receipt. The next B14 substantive draft targets the residual mixed boundary; A18 is drafted for a fresh audit of the A16/A17 chain once it is frozen.
+
+### B13 final supplement and completed round
+
+Verified the20,151-byte V2 supplement SHA6cfdfa0e9eaf609a100e014e406640ff93a6131cf37adb88f9cc6697a99233da, all29 frozen refs and both exact journal prefixes. The four registration scopes are approved; the same-round supplement adds no extra round. B13 is completed and the fresh B14 substantive compact-boundary task is ready.
+
+### Banana publication gates
+
+The exact V2 plan16b0ff6ecd8a01a3aee68ca131a98e7ae38282b90f1713af694cdf8d1f83e55b was generated after the positive B13 copy review. Register, check and build all returned success with3903 objects and2721 edges. These are structure checks, not additional mathematical review. B14 is genuinely running on the residual compact mixed-boundary cover while Main publishes the four reviewed local objects.
