@@ -242,3 +242,7 @@ A13 report c81a6806ba1375969c345fbc85dc2ba7603eb86c18994279c5a5fbf2d96b46a9 is c
 ## B10 receipt and sharper interior-cover obligation
 
 B10 report c177ba68f492db46ed36bb1455a8f875af0295f09e25ea941684e6aa5ee6a3bb is complete and normalized. Actual real termination and finite detection do not make the raw envelope effective; an explicit non-pseudoeffective rational point defeats that inference. The candidate exact plane-secant census gives960 old-group orbits with two reproducible E8 computations. The next substantive round will attack an effective finite cone covering only the movable interior, using the exact GLSW sufficient criterion while retaining all unproved generator obligations. Freeze precedes ownership change. Completed actual counts10/13/10=33; no B10 promotion; full MKC OPEN.
+
+## Candidate checkpoint retained and I11 receipt
+
+A13/B10 checkpoint retained local snapshot9e0f6ac6933d36958ba4f2df560502ef3d9166e4, but declined remote merge because the newly completed I11 journal was still dirty. Nothing was reset or overwritten; push is not yet confirmed. I11 then supplied stable report a6ae0b6d205a717e5dd9f593083f970bd1cccf5cb27f616fdb092531fb8672ae and journal cb4303f244c51fe40d8310216d2e08aca35a3d7b5c7181dcbaf5c3d34cbe10d6. Its scoped embedded-obstruction and all-order motion candidates do not close the surviving fourth-embedded or general Picard branch. Freeze before I12 ownership; combine the new completed candidate with the existing snapshot and retry the ordinary safe merge. Completed actual counts11/13/10=34; full target OPEN.
