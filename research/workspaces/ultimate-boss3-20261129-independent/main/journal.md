@@ -330,3 +330,11 @@ Verified the20,151-byte V2 supplement SHA6cfdfa0e9eaf609a100e014e406640ff93a6131
 ### Banana publication gates
 
 The exact V2 plan16b0ff6ecd8a01a3aee68ca131a98e7ae38282b90f1713af694cdf8d1f83e55b was generated after the positive B13 copy review. Register, check and build all returned success with3903 objects and2721 edges. These are structure checks, not additional mathematical review. B14 is genuinely running on the residual compact mixed-boundary cover while Main publishes the four reviewed local objects.
+
+### Reviewed banana publication push confirmed
+
+Checkpoint returned pushed at980f5fdf6438ead26fdf2e910a55e0ab07977ef3 with the same remote_tip, safely merging local checkpoint75873e7038864ab7554bb16b035f3f0911d17ec9. Thirty-nine selected paths publish the four exact local statements and their nonauthor/source/copy evidence plus B14 continuation. Active A17 and I15 manuscripts were excluded. Full MKC and the residual effective neighbourhood cover remain OPEN.
+
+## A17 completed candidate and fresh chain review
+
+Verified the55,767-byte A17 source SHA2aa66befba6cfe31cefebf10e528a0f0786455fa940f41722d9c5190aa45094b and the43,640-byte journal with its complete40,395-byte prior prefix. The six closing scopes distinguish canonical nu3 and positive augmented irregularity, exact standard-boundary descent, intrinsic finite null-prime rigidity, the A16-dependent effective nu2 reset, and the complete-jet fixed-graph/multi-floor extension barrier. All are candidates pending fresh nonauthor A18 review; published smooth q0 predecessors are credited. The actual completed count is now independent14/informed-a17/informed-b13, total44.
