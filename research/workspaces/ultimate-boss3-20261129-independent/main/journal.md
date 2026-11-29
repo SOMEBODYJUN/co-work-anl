@@ -338,3 +338,15 @@ Checkpoint returned pushed at980f5fdf6438ead26fdf2e910a55e0ab07977ef3 with the s
 ## A17 completed candidate and fresh chain review
 
 Verified the55,767-byte A17 source SHA2aa66befba6cfe31cefebf10e528a0f0786455fa940f41722d9c5190aa45094b and the43,640-byte journal with its complete40,395-byte prior prefix. The six closing scopes distinguish canonical nu3 and positive augmented irregularity, exact standard-boundary descent, intrinsic finite null-prime rigidity, the A16-dependent effective nu2 reset, and the complete-jet fixed-graph/multi-floor extension barrier. All are candidates pending fresh nonauthor A18 review; published smooth q0 predecessors are credited. The actual completed count is now independent14/informed-a17/informed-b13, total44.
+
+### A17 candidate push confirmed
+
+Checkpoint returned pushed at3d064426a76351a44f6f0217a4cfc6bc2c1c1214 with matching remote_tip. Fifteen selected paths preserve A17 and its freeze, A18 dispatch and the prior reviewed banana push receipt. No new mathematical object was promoted. Active I15 and B14 drafts were excluded.
+
+## I15 completed and isolated I16 prepared
+
+Verified the51,794-byte source SHAe7231d2e27d85289f573ef166cbf5741a956d6612e6c5bdf0d1d6e0f8028fd99,5,633-byte companion and the46,908-byte journal with complete prior42,822-byte prefix. The candidate pays free orders through17 and length42 motion, identifies the exact remaining q17 primitive-curve conditions, and gives an actual algebraic closure/normalization theorem with a distinct extra rank-two null-line exclusion. The reported computational checks are author checks; Main verified the exact bytes, not a second mathematical verdict. I16 will continue from the uniform recurrence and non-Cartier lifted K3 geometry under strict own-line isolation. Actual completed counts are15/17/13,total45; full MKC OPEN.
+
+## 2026-11-29T21:38:36.456351+00:00 — I16 actual runtime continuation
+
+I15 was frozen before replacing the independent-line runtime owner. The fresh I16 agent /root/boss3_independent_r016 is running with gpt-6.2-astra, max reasoning and no history fork; the spawn response was truncated, and liveness was independently checked before recording this single dispatch. Its task is bound to the final own-line I15 manuscript/checker and 46,908-byte journal prefix. No informed proofs are supplied. Completed actual rounds are independent15 / informed-a17 / informed-b13; all three next rounds run, and the complete arbitrary-dimensional MKC remains OPEN.
