@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-CHERN-NULL-GEOMETRY-PUBLICATION-V2-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-CHERN-NULL-GEOMETRY-PUBLICATION-V2-BACKFLOW/adeaa6a2e2f48caa185ab052b247ebbd0a25cf0f8ee85ac27e8fef4691c19f47.json",
+  "sha256": "871d6a9bc47471303ca283ff88dd8a25840ace75201d4dea2fddd5819e1f3e7b",
+  "revision_pin": "adeaa6a2e2f48caa185ab052b247ebbd0a25cf0f8ee85ac27e8fef4691c19f47",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-CHERN-NULL-GEOMETRY-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "7f65d9f356633b3cecc2519bcc6144578b6bd38c47503d7fb0354c68e41a79fc"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-CHERN-NULL-GEOMETRY-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/chern_null_rank_two_geometry_obstacle_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-CHERN-NULL-GEOMETRY-PUBLICATION-V2-BACKFLOW/adeaa6a2e2f48caa185ab052b247ebbd0a25cf0f8ee85ac27e8fef4691c19f47.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
