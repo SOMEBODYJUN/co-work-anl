@@ -1,0 +1,37 @@
+# Nonauthor audit of intersecting maximal-weight blocks
+
+**Approve** the exact scope of MKC-B2-INTERSECTING-WEIGHT-PEAKS-R008-V1, revision 9c414846391f646094400b4d5a4ce2d504250bc0625bb629eb091d0565f10126, raw freeze SHA-256 9f50d90fcaecb1b9385fe701ca542093670ae6acfff52c3f6478002547ee0ac2. The manuscript SHA-256 is f5ed478ed2942a3bfea9034e2e264b2f7dc6d85419086b81f2f473bbfb95b93e. Author /root/boss2_ideas_r008 and reviewer /root are distinct. Evidence is internal-independent.
+
+The positive conclusion retains a smooth projective \(K\)-trivial ambient variety with \(q=0\), an effective integral nef divisor of numerical dimension one with SNC support, the connected equal-weight block, a common lower adjacent weight with integral ratio, and the stated normal-line and thickening hypotheses. The example refutes replacing uniqueness of an actual lc place by one orbit of visible components. It is not a counterexample to Morrison–Kawamata.
+
+## The weighted block and its actual section maps
+
+I read the manuscript and its three A005/B006 predecessor proofs. Let \(S\) have weight \(M\), its neighbours weight \(c\), and \(k=M/c\). The divisor \(W-c(kS+U)\) is supported away from \(S\), so its restriction is actually trivial. Also \(kS+U\le W\) since \(c\ge1\). Both assertions concern actual divisors, irrespective of the weights farther away in the graph.
+
+Expanding \(W^2H^{n-2}=0\) along positive components gives zero for each nonnegative nef first degree. The ample-degree test on each smooth component makes the restriction numerically zero, including the curve case. Every curve of \(S\) lies in a component, so \(N_S\) is numerically trivial on the whole union. Linear triviality still requires the next hypotheses.
+
+For \(jS\subset(j+1)S\) the ideal is \(\mathcal O_S(-jS)\), square-zero for \(j\ge1\). Its \(H^1\) vanishing makes Picard restriction injective. Starting at the assumed trivial \(N_S\), the range \(1\le j\le k-2\) is precisely what trivializes the line on \((k-1)S\). For \(k=2\) the residual is already \(S\), so no thickening vanishing is used.
+
+The nonempty residual includes every crossing and nilpotent. The reduction \(S+U\) is connected SNC and hence proper Du Bois. Its topological comparison factors through the weighted divisor. On Gorenstein Cartier schemes, duality of the top injection is ordinary restriction of the adjunction line to the full residual. In \(\mathcal O_X/(hg)\), evaluation at \(h\) with its change-of-equation unit checks this map. The residual unit lifts to the weighted divisor; ambient \(H^1=0\) lifts it to \(X\). It is nonzero on \(S\), unlike the canonical section. Multiplication by the section of the effective difference \(W-V\) injects these two sections into the first system of \(W\). Thus \(\kappa(W)=\nu(W)=1\). A small rational boundary \(\epsilon W\) is klt, and its nef adjoint is abundant. Since there are no lc centres, Fujino–Gongyo Theorem 4.2 applies without assuming general abundance. [Theorem 4.2 and Definition 4.1](https://www.ms.u-tokyo.ac.jp/~gongyo/papers/fg-abundance14.pdf)
+
+Under the sufficient condition, \(S\) is projective Gorenstein slc with \(K_S=S|_S\). For \(D=-jK_S\), including \(j=0\), and for \(D=N_S\), the difference \(D-K_S\) is nef and log big on every required stratum. Fujino's Theorem 1.10 gives the needed higher-cohomology vanishings; nefness alone is not substituted. [Fujino, Theorems 1.7 and 1.10](https://arxiv.org/pdf/1202.5365)
+
+The alternating SNC restriction resolution computes Euler characteristics over the smooth closed strata, separately on disconnected intersections. Numerical triviality makes the rational Chern character one on these strata, so their Riemann–Roch terms agree. Consequently \(h^0(S,N_S)=h^0(S,\mathcal O_S)=1\). On a component where the section is nonzero its effective zero divisor has ample degree zero and is empty. Agreement at intersections and connectedness make it nonzero on every component. This establishes actual triviality, not just numerical equivalence.
+
+## The elliptic K3 and its order-four translation
+
+I recomputed the Weierstrass invariants from \(a_1=1,a_2=b,a_3=b,a_4=a_6=0\): \(b_2=1+4b,b_4=b,b_6=b^2,b_8=b^3\), \(c_4=1-16b+16b^2\), and \(\Delta=b^4(1-16b)\). At infinity the minimal orders are \(2,7\); at each other discriminant zero \(c_4\) is a unit. The fibres are exactly \(I_1^*, I_4, I_1\). The classical table confirms the calculation rather than replacing it. [Miranda–Persson, Table 5.2](https://www.math.colostate.edu/~miranda/preprints/Miranda-Persson1986_Article_OnExtremalRationalEllipticSurf.pdf)
+
+The tangent \(y=0\) at \((0,0)\) gives \(2P=(-b,0)\), a nonzero 2-torsion point. Thus \(P\) has exact order four, also after the specified extension. The degree-two base cover branched at \(1,2\) is connected and genus zero, and avoids all bad fibres. The new minimal Jacobian surface has fundamental line of degree two; the canonical formula and Leray give \(K=0,q=0\). This is a projective K3 with two copies of each old bad fibre. [Schütt–Shioda, Theorem 6.8](https://arxiv.org/pdf/0907.0298)
+
+At an additive fibre characteristic-zero torsion injects into the component group, also stated in Lemma 7.8 of that source. The four outer components are therefore one orbit. Their adjacency forces exchange of the two central components and fixes their unique intersection. The birational translation extends on the minimal smooth K3 and preserves its two-form, as can be checked on the smooth-fibre open using the invariant relative differential. The finite symplectic quotient is quasi-étale, projective klt with trivial canonical class. Its actual fibre line comes from the unchanged base, so \(q^*W_Y=W\).
+
+## Divisorial places beyond the visible component
+
+The SNC threshold upstairs is \(1/2\), and finite crepant discrepancy comparison gives the same value downstairs. The two central components have one visible image prime. At their intersection the derivative interchanges the tangent axes and has determinant one. Its square is minus the identity; the projective action on the exceptional line of the first blow-up has order two. Generic inertia has order two and acts by minus one in the normal direction. The exceptional log discrepancy upstairs is zero and equals twice the descended discrepancy. Hence an additional exceptional lc place survives downstairs.
+
+Repeated blow-ups at intersections of coefficient-one components produce infinitely many distinct zero-discrepancy divisorial valuations. Any valuation has only finitely many extensions in a finite function-field extension, so infinitely many distinct places remain downstairs. A finite orbit of divisors on a single model cannot stand in for all places over it.
+
+Products with the specified \(d\ge2\) hypersurfaces retain \(K=0,q=0\), local discrepancies and inertia. They supply every dimension at least four, as stated. No threefold product with an elliptic factor and incorrectly vanishing irregularity is asserted. For these products \(k=2\), the normal line comes from the fibre, and no nilpotent cohomology condition is left. These are actual fibred examples, not rigid full-nef-dimension rays.
+
+All eleven ordered freeze references have been read or checked at their exact identities. The predecessors' full-covered-residual assumptions are kept separate from this geometric test. No contemporary analytic metric candidate is a premise of this algebraic theorem. Original ordinary domains and unmarked finiteness remain OPEN. This Main audit adds no worker round.

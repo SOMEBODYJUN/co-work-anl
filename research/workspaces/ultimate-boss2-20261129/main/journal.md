@@ -277,3 +277,31 @@ Main read the complete receipt cc56cc2e3df4e4b82dd8a377ef7e029875a272f5d5287f265
 ## Two further A008 original candidates and I009 launch
 
 Main read the complete characterwise residual lifting and intersecting-weight-peak proofs and froze them under A008 alone, at revisions f16eabde35c6d5faac8b12033a136a8a1fd04d1ffad84e7d04d72977be8ad32c and 9c414846391f646094400b4d5a4ce2d504250bc0625bb629eb091d0565f10126. Both retain their exact additional hypotheses and await different-author mathematical audit. The fresh isolated I009 launch is registered at c9ee1499cf274023b5fa3d299e094ac9 after the actual I008 return and snapshot; no peer mathematics or public-source lead was provided. Three workers remain active, and completed counts are 8/7/7.
+
+## Verified R008 first checkpoint
+
+The supplied checkpoint completed and reconciled remote tip 8d12a93d14e444a2f94cbb4aa8324f07e6d35c03. All 119 exact selected paths were rehashed from that final commit and match the preflight manifest; checked, pushed and actual remote heads agree. The ordinary whitespace gate was retained with seven exact-path EOF/EOL preservation entries for immutable proof/review and official source bytes, consistent with existing repository attributes. No original or frozen source byte was normalized. Eleven historical exclusions and all active line journals remain unselected. Completed counts at that checkpoint were independent/A/B = 8/7/7; original A/B/C remain OPEN and no canonical promotion was made.
+
+## A008 completed and fresh A009 launched
+
+Verified the 13,089-byte immutable return and the unchanged 13,150-byte journal prefix, then preserved the full 15,930-byte journal in a Main snapshot. Four exact nonauthor reviews and three frozen new candidates constitute one substantive A round. Completed counts are now 8/8/7. Fresh gpt-6.2-astra/max/no-history A009 is assigned the three B007 audits and the actual higher-numerical-dimension threshold gap. No parent closure or automatic promotion.
+
+## B008 exact nonauthor audits bound
+
+Read all three complete reports for A007 diagonal torsor quotients, Main R008 finite birational quotients and A008/Main jet-metric application. Recomputed raw and canonical freeze/artifact/spec/packet identities and all 43 ordered content refs; all match and each reviewer is a nonauthor. Bound three internal-independent approvals with no parent promotion. The analytic approval identifies the exact official PDF/TeX and checks singular weight limits, exceptional division, angular jet matching and both Holder exponents; it does not endorse general nonvanishing or full abundance.
+
+## B008 reconstruction and actual-real bridge frozen
+
+Read the complete independent analytic reconstruction, exact primary-source provenance and actual-real numerical-one proof. Froze both proof manuscripts with exact dependencies. The rational Lorentz-kernel ray/decomposition argument is B008 work; Main supplied the fixed-twist application and neutral-real-boundary/common-Stein combination seeds, so both composite artifacts retain joint authorship and Main cannot supply their nonauthor approvals. Every candidate remains scoped and the full parent is OPEN.
+
+## B008 complete: twenty-four actual returns
+
+Verified the immutable 8,204-byte B008 receipt and all 20,833 journal bytes, including its entire 16,686-byte previous prefix. Saved the Main snapshot and marked one actual B008 return. Completed independent/A/B counts are 8/8/8; reading, reviews, source downloads, freezing and Main administration add zero separate rounds. Both new B008 composite artifacts await nonauthor review. Full A/B/C remain OPEN.
+
+## Three fresh R009 workers active
+
+Registered the actual new B009 gpt-6.2-astra/max/no-history worker on five frozen I007/I008 candidates and actual full-group coverage. A009 received a separate recorded supplement to audit both B008/Main composites; these extra reports add no rounds. Independent R009 remains isolated from all peer mathematics. The three completed counts remain 8/8/8.
+
+## Main R009 nonauthor audits of both A008 algebraic candidates
+
+Read the complete two manuscripts and exact three predecessor proofs, checked proper Du Bois comparison, finite-etale thickening, slc log-big vanishing, nef-abundant semiampleness and the actual elliptic/Kummer constructions against primary sources. Recomputed the character weights, nilpotent Picard argument, order-four tangent action and inertia. Bound two full scoped approvals after exact preflight of 22 ordered references and all raw/canonical identities. Main is not an author of either frozen candidate. This adds zero worker rounds and makes no parent promotion.
