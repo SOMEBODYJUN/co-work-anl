@@ -133,3 +133,15 @@ Independent R003 returned exact receipt 7d61f4d9c1ca7a895afbcebfd1aa7037d79551ae
 Independent R003 candidates were frozen before the line identity advanced. Fresh independent R004 was actually launched with the requested model/effort; current completed counts remain 3/2/2. Three active workers are independent R004, informed-a R003, informed-b R003.
 
 Informed-b R003 completed the exact nonauthor audit of the R002 real vertical chamber candidate: approve within its published-input core and explicitly separate JJZ-v1 slice consequence. All 11 ordered frozen refs and report bytes matched before structural binding. The R003 research dispatch remains active, so the completed count is unchanged.
+
+The 48-path R003 partial checkpoint completed: checked HEAD = remote tip = pushed HEAD `0df1b277d830274627c525373004d43c008d01b4`. No new canonical theorem promotion was performed. It preserves two unreviewed Stein candidates and five exact nonauthor audit declarations, with all original conjecture obligations open. Active line journals were excluded in favor of immutable completed snapshots.
+
+## Informed-a actual return 003
+
+Exact receipt `9f08aab2cff12bf64396e23b090395a90de15e72d43ba503377e06bc53f36f86` and all five asset hashes matched. The cumulative journal is preserved in informed-a_r003.md. Actual completed counts are 3/3/2. The normalized-leaf sufficient growth criterion, matrix-good-model equivalence and explicit vertex-line family remain a new candidate pending nonauthor audit. In particular the criterion does not eliminate the general positive-Iitaka or Kodaira-zero good-model gap. Earlier R001 audits were already bound and pushed; they add no rounds. Original A/B/C remain OPEN.
+
+Fresh informed-a R004 actually launched after the R003 candidate freeze, with exact requested model/effort and no history fork. Counts remain 3/3/2. The prior A002 full mathematical reviewer also approved the final 17-reference rank-one publication assembly; this is metadata reuse, not a second proof audit or another round. Exact canonical copies and both object scopes were checked. Original A/B/C remain OPEN.
+
+## Informed-b actual return 003 and fresh fourth-round team
+
+Receipt `4f966a03ab099a8c958770f3e5cb109f0011c06803003729b34adbbe264e3012`, all nine delivered proof/review asset hashes, and the completed cumulative journal `ed50aa95d04639ab99b7ccfac0732a398b63abcb09c45cd8299bd05565c803fd` matched. Counts are exactly 3/3/3. The new arbitrary-vertical generic-rank-one theorem is a candidate, coauthored with Main's explicitly credited combination seed; Main is not its independent reviewer. It was frozen before recording the new informed-b agent. Fresh independent, informed-a and informed-b R004 workers are all actually running. The R002 rank-one publication registration/check/build succeeded locally (3884 objects); it still needs the reviewed checkpoint push. The structural checker is not a mathematical verdict. Original A/B/C remain OPEN.
