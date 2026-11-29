@@ -1,0 +1,9 @@
+# Scoped R004 universal Wehler release, corrected note
+
+This homogeneous established batch proposes one internally reviewed explicit-family theorem. The canonical manuscript contains 41,619 bytes and is byte-identical to the original R004 proof. The separate complete R005 nonauthor audit reviews that manuscript and is attached through its immutable bound declaration. The audit report and the manuscript are different documents.
+
+The proposed theorem concerns the universal triquadratic incidence product over the entire projective base of independently labelled parameter blocks, with zero boundary. Its canonical class is a nonzero base pullback. It retains the exact real effective cones, full actual relative groups, intermediate targets and marked and unmarked counts from the audited proof. Original unrestricted A/B/C remain OPEN.
+
+The first unpublished registration omitted positive height from its rational null-vector clause. The second registration adds sum xi>0 and resolves that error; those corrected registration bytes are reused unchanged here. The second release note incorrectly asserted byte identity with the separate audit report. This third note distinguishes the original proof, its identical canonical copy and its separate review. All earlier freezes and changes-required reports are preserved as evidence. Neither rejected release was registered as a canonical theorem.
+
+Original proof: /root/boss2_execution_r004, with the test-family suggestion and publication metadata by /root. The requested check reuses /root/boss2_execution_r005's completed full nonauthor proof audit. It covers the publication wording, exact canonical identity, prior review bindings and all ordered frozen references. This administrative check adds neither another proof audit nor a research round.
