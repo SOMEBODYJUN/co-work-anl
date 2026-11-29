@@ -41,3 +41,7 @@ The first publication attempt of informed-b round 1 was rejected by Git diff --c
 ## Informed-a round 2 returned; round 3 launched
 
 A different-author review supports the NEW finite-index quotient/field-descent proof and the rank-one product interfaces. The previously reviewed canonical relative theorem is an inherited input; its full operator/kernel argument was not re-audited. The ancillary Gachet alternative-proof citation needs qualification. A separate 2-torsion abelian-surface test is under a second fresh check; no claim that Gachet's theorem is false is made. Fresh /root/boss3_absolute_r003 reviews that exact criticism and the universal-biquadric example. Completed counts: 1/2/1.
+
+## Independent round 2 and fresh round 3
+
+The full projective transverse-plane blow-up test, exact shear, vertical theorem and conditional effective weak-to-ordinary refinement are saved and frozen at SHA 532c3e6167f35a6e2711c3737d1173f33fe8a290f8f622be32858bdb804e894d. They remain candidates pending independent review. The alleged shear counterexample fails because neither sign of its direction is effective. The next fresh independent worker tests genuinely non-Q-factorial bases and actual effective lineality. The remaining existence of a weak effective domain is not assumed proved.
