@@ -154,3 +154,11 @@ Main report 598ceb94a0ac05e47946cbeb5da44d8374c05a9857f448b30e0304fc3d6206e5 and
 ## B6 publication structural gate
 
 The two approved local objects registered, structure check and build passed (3890 objects,2721 edges; seven unrelated unregistered materials, no pending materials). This gate has no mathematical verdict. Exact reviewed checkpoint now pending; active round008/round010 manuscripts are excluded from this snapshot until their own receipts.
+
+## Confirmed B6 publication push
+
+Checkpoint701d7bf4df3e856141254249990de0c4d6c3e3ac merged and pushed as3d978567b3fcfc41218ca7c228d1632e791c392a, with remote tip equal. The exact two-object review plan was applied. First attempt stopped only for trailing whitespace in the mutable reviewer journal; whitespace was removed without changing frozen proofs/reviews and the retry succeeded. Active research manuscripts were excluded. Full target remains OPEN; actual three workers are I8/B8/A10.
+
+## I8 receipt and I9 routing
+
+I8 exact manuscript 454ba26e0a51d9ac03a2807f62c264106d5e521e6c3aad1f8dbf3951bd4c3904 frozen as candidate before next line ownership. Localized threshold, actual primary/proximity cycle bounds, finite-cluster conditional nonvanishing, and explicit special-family tests do not pay general formal torsion or all-level finiteness. Completed counts8/9/7 (24 actual rounds). Next independent task attacks genuine isolated-null-K3 geometry and formal obstruction, with no informed/Boss proof supplied.
