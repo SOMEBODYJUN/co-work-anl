@@ -17,8 +17,8 @@ from tempfile import TemporaryDirectory
 import zipfile
 
 from native_genagents import (FIDELITY, HERE, QueueTransport, digest, encoder_fingerprint,
-                              load_native, worker_receipts, write_json)
-from author_delivery import open_bundle, portable_snapshot, read, within
+                              load_native, run_lock, worker_receipts, write_json)
+from author_delivery import file_sha, open_bundle, portable_snapshot, read, within
 from author_study import insight_text, lineage, observation, task_tag
 from state_store import snapshot_sha
 
@@ -171,7 +171,8 @@ def restore_profile(package, output):
         if out.exists():
             out.rmdir()
         staging.rename(out)
-    return {"profile": str(out), "snapshot_sha256": artifact["snapshot_sha256"],
+    return {"profile": str(out), "context": str(out / "AUTHOR_CONTEXT.md") if (out / "AUTHOR_CONTEXT.md").is_file() else None,
+            "snapshot_sha256": artifact["snapshot_sha256"],
             "articles": len(artifact["articles"]), "mode": identity["mode"]}
 
 
@@ -183,7 +184,7 @@ def retrieved(stream, candidates, question, limit):
     return view.retrieve([question], 0, n_count=limit)[question]
 
 
-def answer_context(agent, question, articles, as_of=None):
+def answer_context(agent, question, articles, as_of=None, prior=None):
     """Require learned context and original source text in the native answer prompt."""
     stream = agent.memory_stream
     nodes = stream.seq_nodes
@@ -192,25 +193,40 @@ def answer_context(agent, question, articles, as_of=None):
     units = {n.node_id: observation(n.content) for n in nodes if n.node_type == "observation"}
     max_date = {n.node_id: max((units[i]["date"] for i in leaves[n.node_id]), default="")
                 for n in nodes}
-    active = [n for n in nodes if max_date[n.node_id] and (as_of is None or max_date[n.node_id] <= as_of)]
+    # Batch lenses see all preceding observations in their batch. The synthesis
+    # requests run after the full merge, so use a conservative bound there.
+    latest_seen = ""
+    exposure = {}
+    for node in nodes:
+        if node.node_id in units:
+            latest_seen = max(latest_seen, units[node.node_id]["date"])
+            exposure[node.node_id] = units[node.node_id]["date"]
+        else:
+            exposure[node.node_id] = max(latest_seen, max_date[node.node_id])
+    active = [n for n in nodes if exposure[n.node_id] and (as_of is None or exposure[n.node_id] <= as_of)]
     if not active:
         raise ValueError("The selected date has no author material")
     reflections = [n for n in active if n.node_type == "reflection"]
     profile = [n for n in reflections if task_tag(n.content) == "profile"]
     previous = [n for n in reflections if task_tag(n.content) != "profile"]
-    profile += retrieved(stream, previous, question, 6)
+    profile += retrieved(stream, previous, question, 18)
     originals = [n for n in active if n.node_type == "observation"]
     direct = retrieved(stream, originals, question, 12)
     supporting = set().union(*(leaves[n.node_id] for n in profile))
     associated = retrieved(stream, [n for n in originals if n.node_id in supporting], question, 8)
     chosen = {n.node_id: n for n in direct + associated}
     by_part = {(units[n.node_id]["article_id"], units[n.node_id]["unit_index"]): n for n in originals}
-    for n in direct[:4]:
+    for n in direct:
         unit = units[n.node_id]
         for step in (-1, 1):
             neighbor = by_part.get((unit["article_id"], unit["unit_index"] + step))
             if neighbor:
                 chosen[neighbor.node_id] = neighbor
+    if prior:
+        for source in prior["sources"].values():
+            node = by_part.get((source["article_id"], source["unit_index"]))
+            if node:
+                chosen[node.node_id] = node
     snippets, sources = [], {}
     for n in sorted(chosen.values(), key=lambda node: node.created):
         unit = units[n.node_id]
@@ -250,7 +266,12 @@ def ask_profile(args, transport, Native, out):
             raise ValueError("Restore the profile and original notebook together")
     as_of = date.fromisoformat(args.as_of).isoformat() if args.as_of else None
     agent = Native(str(state))
-    background, sources, reflection_ids = answer_context(agent, args.question, artifact["articles"], as_of)
+    prior = read(args.prior_answer) if args.prior_answer else None
+    if prior and (prior["snapshot_sha256"] != artifact["snapshot_sha256"]
+                  or as_of and (not prior["as_of"] or prior["as_of"] > as_of)):
+        raise ValueError("The previous answer must use the same profile and a compatible historical cutoff")
+    query = args.question if not prior else prior["question"] + "\n" + args.question
+    background, sources, reflection_ids = answer_context(agent, query, artifact["articles"], as_of, prior)
     write_json(out / "AVAILABLE_SOURCES.json", sources)
     context = (
         USE_CONTEXT + " 对给定新情况，沿材料中的分析顺序形成判断。"
@@ -269,9 +290,13 @@ def ask_profile(args, transport, Native, out):
             raise ValueError("Answer cites a passage outside the supplied sources")
         return data
 
+    dialogue = f"[提问者]: {args.question}\n[{agent.get_fullname()}]: [Fill in]"
+    if prior:
+        dialogue = (f'[提问者]: {prior["question"]}\n[{agent.get_fullname()}]: {prior["answer"]}\n'
+                    f'前一轮原文段落：{"、".join(prior["sources"])}\n' + dialogue)
     with transport.contract(context, validate):
         answer = run_gpt_generate_utterance(
-            background, f"[提问者]: {args.question}\n[{agent.get_fullname()}]: [Fill in]",
+            background, dialogue,
             context, gpt_version=args.model)[0]
     validate({"utterance": answer})
     (out / "answer.md").write_text(answer["answer"], encoding="utf-8")
@@ -310,6 +335,35 @@ class CaptureTransport:
         raise PromptCaptured(prompt)
 
 
+def answer_binding(args):
+    artifact = read(Path(args.profile) / "artifact.json")
+    if artifact.get("kind") != "profile":
+        raise ValueError("Restore a cumulative profile before binding an answer")
+    request = {"snapshot_sha256": artifact["snapshot_sha256"], "run_id": artifact["run_id"],
+               "question": args.question, "model": args.model,
+               "as_of": date.fromisoformat(args.as_of).isoformat() if args.as_of else None,
+               "prior_answer_sha256": file_sha(args.prior_answer) if args.prior_answer else None}
+    key = digest(json.dumps(request, sort_keys=True, ensure_ascii=False).encode())
+    return request, f'{artifact["run_id"]}/answer/{key}'
+
+
+def bind_answer(args):
+    from author_work import MODELS, WORKER_INSTRUCTION, bind_worker
+    out = Path(args.output).resolve()
+    request, run_id = answer_binding(args)
+    mode = "formal" if args.model == MODELS["formal"]["model"] else "test"
+    with run_lock(out):
+        bound = out / "answer_task.json"
+        if bound.exists() and read(bound) != request:
+            raise ValueError("Use a separate output directory for each question")
+        if (out / "answer.json").exists():
+            raise ValueError("This question has already been answered")
+        write_json(bound, request)
+        worker = out / "worker.json"
+        bind_worker(worker, args, MODELS[mode], run_id)
+    print(json.dumps({"worker_receipt": str(worker), "worker_instruction": WORKER_INSTRUCTION}, ensure_ascii=False))
+
+
 def use_personality(args):
     if args.bge_model_dir:
         from offline_runtime import deny_network
@@ -320,14 +374,18 @@ def use_personality(args):
         transport = CaptureTransport(args.model)
     else:
         workers = []
+        binding = None
         if args.profile:
-            if not args.agent_receipt:
-                raise ValueError("Supply the actual fresh Work agent's receipt for a profile answer")
+            binding, run_id = answer_binding(args)
+            task = out / "answer_task.json"
+            if not task.is_file() or read(task) != binding:
+                raise ValueError("Bind the actual answer worker using bind-answer for this question")
             mode = "formal" if args.model == "gpt-6-astra" else "test"
-            workers = worker_receipts(args.agent_receipt, args.model, mode)
+            workers = worker_receipts(out / "worker.json", args.model, mode)
+            if workers[0]["run_id"] != run_id:
+                raise ValueError("The worker does not belong to this question")
         transport = QueueTransport(out / "requests", args.model, prompt_char_budget=args.prompt_char_budget,
-                                   binding={"worker": workers[0]} if workers else None,
-                                   workers=[r["agent_id"] for r in workers])
+                                   binding=binding, workers=[r["agent_id"] for r in workers])
     Native = load_native(transport, args.bge_model_dir)
     agent = None if args.profile else Native(args.state)
     if agent is not None:
@@ -370,6 +428,15 @@ def use_personality(args):
         raise RuntimeError("Question answering unexpectedly changed the saved persona")
 
 
+def question_arguments(parser, *, model=True):
+    parser.add_argument("--as-of")
+    parser.add_argument("--prior-answer")
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--question", required=True)
+    if model:
+        parser.add_argument("--model", choices=["gpt-6-sol", "gpt-6-astra"], required=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -382,29 +449,35 @@ def main():
         inp = a.add_mutually_exclusive_group(required=True)
         inp.add_argument("--state")
         inp.add_argument("--profile")
-        a.add_argument("--as-of")
-        a.add_argument("--agent-receipt")
-        a.add_argument("--output", required=True)
-        a.add_argument("--question", required=True)
-        a.add_argument("--model", choices=["gpt-6-sol", "gpt-6-astra"], required=True)
-        a.add_argument("--bge-model-dir")
+        question_arguments(a)
+        from author_work import available_encoder
+        a.add_argument("--bge-model-dir", default=available_encoder())
         a.add_argument("--prompt-char-budget", type=int, default=150000)
+    a = sub.add_parser("bind-answer")
+    a.add_argument("--profile", required=True)
+    question_arguments(a, model=False)
+    from author_work import assignment_arguments
+    assignment_arguments(a)
     a = sub.add_parser("restore")
     a.add_argument("--package", required=True)
     a.add_argument("--output", required=True)
     a = sub.add_parser("source")
     a.add_argument("--profile", required=True)
-    a.add_argument("--answer", required=True)
+    a.add_argument("--answer")
     a.add_argument("--id", required=True)
     args = p.parse_args()
     if args.command == "restore":
         print(json.dumps(restore_profile(args.package, args.output), ensure_ascii=False))
     elif args.command == "source":
-        print(source_passage(args.profile, read(args.answer)["sources"][args.id]))
+        index = args.answer or Path(args.profile) / "AUTHOR_CONTEXT.json"
+        print(source_passage(args.profile, read(index)["sources"][args.id]), end="")
+    elif args.command == "bind-answer":
+        bind_answer(args)
     elif args.command == "export-personality":
         export_personality(args)
     else:
-        use_personality(args)
+        with run_lock(args.output):
+            use_personality(args)
 
 
 if __name__ == "__main__":

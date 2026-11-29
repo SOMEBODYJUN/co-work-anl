@@ -269,7 +269,7 @@ def _fingerprint(node, pointer_fingerprints):
     return _sha(_canonical(body))
 
 
-def merge_states(paths, Native, target_root, identity, *, time_offsets=None):
+def merge_states(paths, Native, target_root, identity, *, time_offsets=None, compatible_author_batches=False):
     """Merge committed snapshots, preserving global time and exact state.
 
     `time_offsets` are explicit per-input offsets when batches used local time;
@@ -299,7 +299,17 @@ def merge_states(paths, Native, target_root, identity, *, time_offsets=None):
         provenance = _read_json(source / MANIFEST)["identity"]
         if provenance["mode"] != identity["mode"]:
             raise ValueError("Test and formal states cannot be relabeled or merged")
-        if provenance["model"] != identity["model"] or provenance["source_versions"] != identity["source_versions"] or provenance["embedding_fingerprint"] != identity["embedding_fingerprint"]:
+        source_versions = provenance["source_versions"]
+        target_versions = identity["source_versions"]
+        compatible = source_versions == target_versions
+        if compatible_author_batches:
+            compatible = (
+                time_basis == "archive_article_order"
+                and source_versions.get("genagents") is not None
+                and source_versions["genagents"] == target_versions.get("genagents")
+            )
+        if (not compatible or provenance["model"] != identity["model"]
+                or provenance["embedding_fingerprint"] != identity["embedding_fingerprint"]):
             raise ValueError("Incompatible model, source, or embedding version")
         source_time_basis = provenance["agent_config"].get("time_basis")
         if source_time_basis != time_basis:

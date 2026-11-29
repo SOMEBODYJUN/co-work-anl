@@ -39,8 +39,19 @@ def write_json(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    tmp.replace(path)
+    try:
+        with tmp.open("w", encoding="utf-8") as stream:
+            json.dump(data, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        tmp.replace(path)
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def prepare(archive, output, batch_chars=60000, unit_chars=800):
@@ -325,16 +336,21 @@ def encoder_fingerprint(model_dir):
     return "openai:text-embedding-3-small"
 
 
-def execution_identity(args, rows, input_sha):
-    from state_store import build_identity
-    receipts = worker_receipts(args.agent_receipt, args.model, args.mode)
-    config = dict(receipts[0])
-    config.update(time_basis="archive_article_order", article_hashes={r["id"]: r["sha256"] for r in rows})
+def runtime_source_versions():
     lock = json.loads((HERE / "upstream.lock.json").read_text())["projects"]
     sources = {"genagents": lock["genagents"]["commit"]}
     for name in ("native_genagents.py", "article_units.py", "state_store.py", "author_study.py",
                  "download_bge.py", "offline_runtime.py"):
         sources[name] = digest((HERE / name).read_bytes())
+    return sources
+
+
+def execution_identity(args, rows, input_sha):
+    from state_store import build_identity
+    receipts = worker_receipts(args.agent_receipt, args.model, args.mode)
+    config = dict(receipts[0])
+    config.update(time_basis="archive_article_order", article_hashes={r["id"]: r["sha256"] for r in rows})
+    sources = runtime_source_versions()
     identity = build_identity(run_id=receipts[0]["run_id"], mode=args.mode, model=args.model,
                               agent_config=config, input_sha256=input_sha, source_versions=sources,
                               embedding_fingerprint=encoder_fingerprint(args.bge_model_dir))
@@ -422,7 +438,9 @@ def join_and_answer(args):
     from state_store import commit_state, load_current, merge_states, current_path
 
     out = Path(args.output)
-    paths, rows, packages = delivered_batches(args.run, args.mode)
+    from author_context import reference_encoding
+    reference_encoding()
+    paths, rows, packages, versions = delivered_batches(args.run, args.mode)
     if out.resolve() != (Path(args.run) / "profile").resolve():
         raise ValueError("Use the profile directory selected by the Work coordinator")
     manifest = json.loads((Path(args.run) / "run.json").read_text())
@@ -433,7 +451,7 @@ def join_and_answer(args):
     store = out / "private/state_store"
     agent = load_current(store, Native, expected_identity=identity)
     if agent is None:
-        state, _ = merge_states(paths, Native, store, identity)
+        state, _ = merge_states(paths, Native, store, identity, compatible_author_batches=True)
         agent = Native(str(state))
     # Accepted model responses serve as the checkpoint. Replaying
     # them rebuilds just the synthesis nodes without writing the corpus each time.
@@ -441,7 +459,7 @@ def join_and_answer(args):
                for n in agent.memory_stream.seq_nodes):
         synthesize(agent, transport)
         commit_state(agent, Native, store, identity)
-    seal_profile(out, current_path(store), manifest, packages, receipts)
+    seal_profile(out, current_path(store), manifest, packages, receipts, versions)
     print(json.dumps({"stage": "profile_sealed", "output": str(out / "profile.zip")}, ensure_ascii=False))
 
 
