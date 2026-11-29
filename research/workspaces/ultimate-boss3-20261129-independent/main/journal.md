@@ -270,3 +270,27 @@ B11 report9529dba165f93f3a1b23bc023b0e9a2add6ddcb6c01cd9a6550263000931338c and i
 ## Full threefold numerical-semiampleness structural gate
 
 The exact reviewed one-object publication registered locally. Check and build passed3896 objects/2721 edges, seven unrelated unregistered materials and zero pending. These are structural checks, not independent mathematical verification. The new object keeps the absolute klt threefold/rational-nef/same-original-model numerical scope and source attribution. Main will checkpoint its canonical file, exact review plan, I12 and B11 candidates and current dispatches; active manuscripts are excluded. Full arbitrary-dimensional MKC remains OPEN; completed counts12/14/11=37.
+
+## Full threefold numerical-semiampleness checkpoint confirmed
+
+Reviewed local commit4010b635622fe5f5b3a922b9783a73b8b14b5169 was safely merged and pushed as005e9de15121b9cf0eac497498be37f6994c4a05; confirmed remote tip matched. All54 selected canonical, registry, exact publication-review, completed candidate and dispatch paths are saved. I12 and B11 remain candidates; active I13/A15/B12 manuscripts were excluded. No reset or force was used. Actual completed counts12/14/11=37; full target OPEN.
+
+## A15 mathematical review of actual K3 motion
+
+A15 report9e9b3ed9fd5e919ff0198d399f3a1fee8d350fe698f52f90c8eacc48ee6d62e1 approves the three precise I12 statements after reconstructing their bearing antecedents and checking all13 frozen refs. It requests no mathematical repair. Optional metric estimates, longer-factor/general normal-Picard claims and full MKC remain unapproved. Main will bind this review and prepare an unchanged-body three-object publication copy for a same-round supplement. A15 is not yet counted complete until that supplement; counts remain12/14/11=37.
+
+## A15 exact K3 publication-copy approval completed
+
+Supplementb814b78bfd25d920666c5a17e981dade2a14580e3b61ed4b432d84685cbba314 approves all18 publication refs, unchanged49472-byte I12 body,4454-byte header and exact53926-byte copy8900f09c4da6ef388786d7e0993184deb10ecaa548f53cf59920229e56e8278e. All three scoped objects and nine new materials/27 owner-reference pairs match the mathematical review, with prior registry records unchanged. Same-round supplement adds no round. Completed counts12/15/11=38. Main will serially promote/register; A16 is a fresh substantive dimension-four task. Full target OPEN.
+
+## K3 three-object publication structural gate
+
+The exact three-object A15-reviewed publication registered locally; check and build passed3899 objects/2721 edges, seven unrelated unregistered materials and zero pending. The program validates structure and bytes, not mathematics. Remote checkpoint is still pending.
+
+## I13 exact curved-moment receipt and fresh continuation
+
+I13 reporta8ae2e4fb3358beb230609a4793eb799830858b97075bf6cf24cbfbe17c9faed and exact companiond264738263460709c6effd0df0d0063a865fed4d284367335f9be8948644fce5 are complete and normalized. The candidate extends actual motion to all-curvilinear lengths at most6 and stated unbounded clusters, with all-order free lifting for k>=3 arbitrary lci P but only integral closure there. General quadratic length-seven and higher-order noncurvilinear cases remain unpaid. Preserve the exact fifth/sixth moment data and the genuine intrinsic interpolation counterexample; no CY4 counterexample is asserted. Freeze before I14 ownership. Completed actual counts13/15/11=39; full target OPEN.
+
+## B12 exact even-ruling and absolute-boundary receipt
+
+B12 report72af7fc83ad357c071da0f64b459ac44999aa20ff73aaa34630d223ecc51adb2 and four exact computational artifacts are stable; Main verified all manifest input hashes and preserved journal prefix. The author replayed its189000 integral columns and9450 catalog rows; these do not establish the geometric claims by themselves. New actual translations, full relative endpoint lifts, real diagonal limits and secant assertions require a fresh nonauthor audit of all bearing B7–B11 steps. Freeze before B13 ownership. Completed counts13/15/12=40. The precise residual compact boundary cover, and the full original arbitrary-dimensional target, remain OPEN.

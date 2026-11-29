@@ -19,3 +19,7 @@ Main read Jihao Liu–Zheng Xu, *Non-vanishing implies numerical dimension one a
 If the threefold positivity input above is actually obtained, test the A10 all-dimensional numerical-dimension-one signed-axis construction in dimension4. It may produce an actual effective numerical representative for a maximal-nef-dimension nef Cartier L on a smooth or exactly justified terminal K-linearly-trivial fourfold. Then a small effective ordinary boundary with numerical dimension1 could meet Liu–Xu Theorem5.1. Lower nef dimensions at most3 may be treated by Chaudhuri's precise Theorem2 after the new dimension-three numerical-semiampleness input and all its other hypotheses are paid. None of these junctions is currently approved.
 
 Do not extend to arbitrary-dimensional abundance, to all numerical dimensions, or to general klt numerical-CY fourfold pairs via LP7.2 without paying its dimension-four hypotheses. The sought result is a genuine next component of the original all-dimensional goal. It would still not produce an actual cone orbit cover, ordinary fundamental domains or the two original unmarked finiteness assertions.
+
+## Subsequent routing status
+
+A14 has now approved the exact threefold mathematics and exact publication copy; the one-object canonical publication is pinned at SHA4e58228d40089ef05217cbfe17b490c3c94cb744b3277c829d12cf5355963a38 and confirmed remote commit005e9de15121b9cf0eac497498be37f6994c4a05. This changes the status of that precise input only. Every proposed dimension-four deduction above still requires new proof and review.
