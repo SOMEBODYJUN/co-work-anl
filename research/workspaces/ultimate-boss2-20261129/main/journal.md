@@ -203,3 +203,19 @@ The V2 registration resolved the null-vector condition, but its new introductory
 ## Informed-b R005 completed; all lines at five returns
 
 The actual B005 receipt has SHA256 12c598cda8afbfb37cd6225c42ebd77ca365ea584481cd5e31c7db931473d0d3. Its append-only journal snapshot is main/informed-b_r005.md (8acd975f662f45f754645d967ca5e0f39c24209556e573cac4563c1eef9d70b3), with the R004 prefix verified. Three new proof bodies were already frozen. The Wehler V3 release was approved after two documented corrections, promoted, registered locally and structurally checked/built; this is scoped publication and adds no research round. Parent A/B/C remain OPEN. A fresh B006 dispatch audits the A005 absolute-axis and normal-order proofs and attacks weighted support beyond the reduced slc case.
+
+## Verified fifth-round and Wehler V3 checkpoint
+
+Checkpoint b32ae38b11df07c1631e3f9692e8f9ed6c40e5ca is the checked, review-checked, pushed and fetched remote HEAD. Ninety-eight explicit stable paths preserve both remaining R005 returns, three active R006 identities, five new unreviewed proof bodies and complete V1/V2/V3 release correction history. The scoped canonical Wehler object is proved within its reviewed explicit-family scope; registry has 3889 objects and MKC-ULTIMATE remains open. All three real completed counts are 5. The eleven historical unpublished paths and active journals/new R006 drafts stayed local.
+
+## A006 exact nonauthor audits bound before its new research return
+
+Main read the complete three review reports, verified all 37 ordered frozen content references and report hashes, and bound MKC-B2-GENERIC-REALIZATION-RANK-R006-REVIEW, MKC-B2-GENERIC-EFFECTIVE-COVER-R006-REVIEW, MKC-B2-CONTRACTED-SCHOEN-R006-REVIEW. Each verdict approves the precise I005 scope; the general cover transfer retains both of its premises, with an unconditional relative-dimension-at-most-two specialization. Generic rank and actual finite-index realization are distinct from global coverage. These reviews form part of the still-active A006 research dispatch and add no completed round. The isolated independent line received no peer input.
+
+## Scoped I005 publication prepared and locally registered
+
+The exact A006 publication-only review approves the 21-reference release freeze. Main verified its bytes and scope, bound the review, promoted the homogeneous three-object established batch and ran the supplied register/check/build commands successfully. The unconditional domain object is confined to relative dimension at most two; the general conditional transfer keeps its two premises. The generic realization/rank object and the explicit relative Schoen object retain their exact setups. Original A/B/C remain OPEN; publication awaits the next checked checkpoint and adds no research round.
+
+## Independent sixth return frozen; B006 proof audits bound
+
+Main read both complete B006 reviews and verified all twenty ordered frozen refs before binding the exact declarations. These approve the A005 scope and add no rounds. The independent R006 immutable receipt and append-only journal prefix were verified; both new proof bodies were frozen under the original independent author identity before dispatch advance. One genuine return raises counts to 6 / 5 / 5. The old-pencil stabilizer obstruction is expressly not a full pseudo-group counterexample, and the actual new maps identify its extremal rays. Original A/B/C remain OPEN.
