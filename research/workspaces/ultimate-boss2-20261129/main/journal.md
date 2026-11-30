@@ -598,3 +598,29 @@ Main fully read and froze both B015 paired-net manuscripts, the exact receipt an
 ## Independent R016 exact pencil and fresh R017
 
 Main read both complete geometric proofs and both programs, verified all announced file identities and the guarded journal append, replayed the 537-byte and 392-byte calculations exactly and reconstructed the integer certificate. The single specified complex member has an author-candidate proof of h0(4L-F)=2 and a movable pencil with integral general member. The generic surface and global marked threefold isomorphism are still unproved. Both immutable candidates are frozen for a fresh nonauthor audit. Completed counts are independent 16, informed-a 15, informed-b 15, total 46. Fresh isolated I017 is actually launched and now registered; it receives only original scope and own completed history. Universal A/B/C remain OPEN.
+
+## Main R019 relative nef/weak quotient criterion and arithmetic rank-one extension
+
+Main completed and froze two new candidates. The first propagates finite weak pairs plus full A on each through finite small regularized pseudo-quotients without a movable-cone shape premise, and proves A and finite connected targets plus bounded-order actual pseudo-group conjugacy. It leaves general B unpaid. The second rebuilds the full original-S affine cell for the old connected arithmetic rank-one theorem, proves the nonfactorial original Cartier and intrinsic comparisons and all target nef statements, and shows actual generic rank-one rigidity and preservation through finite pseudo-quotient towers. Both are sent to fresh A017 for full nonauthor review. These Main proofs add zero worker rounds. Universal A/B/C remain OPEN.
+
+## A016 received and A017 registered after the correct-author freeze
+
+Main read the complete 49,243-byte unequal-weight chamber proof, complete 7,387-byte checker, all four full reports and declarations, the complete receipt and the guarded 3,149-byte journal addition. The default finite replay reproduced all 699 author bytes. All 69 ordered frozen review occurrences, raw bytes and canonical freeze and artifact revisions match. The four exact I015/Main R018 reviews are bound as internal-independent evidence; binding itself remains structural rather than a mathematical verdict. The new unequal-weight geometric candidate is frozen at a77a7ef795237439f4206eb8c3e53c1fe047af02c84ab95bbbcc880ea3d85304, with raw freeze c93f8aa7bc353cc7b7da454d2d811931b85a272114187e3853b08cb8ec11725e and 18 ordered content refs. It requires a different-author audit.
+
+Only after this genuine A016 author freeze is the already-running actual fresh A017 actor registered. Completed substantive returns are I/A/B=16/16/15, total 47. Audits, replays, Main papers and bookkeeping add no separate rounds. Three fresh requested gpt-6.2-astra max actors continue; universal original A/B/C remain OPEN.
+
+## B016 received; all three lines continue in fresh R017 actors
+
+Main read all 77,544 bytes of the three new B016 proofs, all three complete nonauthor reports and their 52 ordered frozen references, the entire new checker and receipt, and the protected 3,617-byte append. The finite replay matched all 215 bytes. The A015 and two B015 exact reviews are bound; their scope restrictions remain unchanged. The unbounded-rank relative product, finite-abelian-cover generic quotient, and absolute fivefold nef/flop candidates are frozen respectively at dfd8322a13f0dd11637cdbf0a0c5186cf4638ba02cf4f59027b4bc1d60f04ec3, 4726153438284e7fe659f64a0cd33dd520f5725e2202302afdb9565eb5aa5ba8 and 239a4618dfe532da7b1fcf85595b069c762cbd1bb80a98a5fe6e34ba041f294d. All three exact freezes have been sent to the actual fresh B017 actor for full mathematical review.
+
+B016 is counted once, after complete receipt. Completed I/A/B=16/16/16, total 48. The fresh B017 platform actor was spawned before registration; its registration follows all B016 author freezes. All three requested concurrent fresh gpt-6.2-astra max workers are now on R017. The fivefold absolute nef cone and its 512 marked horizontal flops do not settle its absolute movable cone or the universal problem. All original unrestricted A/B/C remain OPEN.
+
+## Independent R017 received and frozen; isolated R018 registered
+
+Read both complete new geometric manuscripts, both full programs, the exact receipt and the guarded 1979-byte appendix. Reproduced 859 and 459 output bytes. The scoped section-algebra and reflected abelian-surface candidates are frozen for fresh A018 nonauthor review. Counts are I/A/B = 17/16/16, total 49 substantive returns. The fresh original-only I018 was spawned before this registration; no peer mathematics was supplied. Full arbitrary-dimensional absolute/relative A/B/C remain OPEN. Administrative freezing and review add zero rounds.
+
+## Informed-A R017 completed; R018 registered; Main R020 frozen
+
+Fully read the 41496-byte family proof, 22241-byte wall proof, 6630-byte checker, four entire reports, immutable receipt and guarded 3623-byte appendix. The exact checker reproduced 367 bytes. Bound four genuine nonauthor reviews with 84 ordered occurrences, approving I016 two and Main R019 two only within their stated scopes. Froze both new higher-rank candidates before registering the already spawned fresh A018. Counts are I/A/B = 17/17/16, total 50 substantive returns.
+
+Main R020 adds a complete conditional relative small-model-to-all-weak A/C proof and a standard-boundary equivalence to the canonical actual-Stein-pullback core. It does not claim general B, remove nonstandard coefficients or prove the universal core. Its 26724-byte manuscript and 20-reference freeze are with fresh A018 for nonauthor audit. Main work and the four review bindings add zero rounds. The full arbitrary-dimensional absolute/relative A/B/C remains OPEN.
