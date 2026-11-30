@@ -15,7 +15,7 @@
 | [原题 spec 模板](spec-template.json) | 平面 JSON，填真实引用并去模板标志后直接传给 `studio init --spec` |
 | [来源及实际复制清单](SOURCES.md) | 原样文件、许可、字节和 SHA；思想借鉴、实际运行依赖分别说明 |
 | [Plane 式解题蜂群评估](PLANE_SWARM_ASSESSMENT.md) | 对照现有研究工作室，提出义务认领与回执的有界原型；尚未实现 |
-| [十 Boss 同题蜂群协议](TEN_BOSS_SWARM_PROTOCOL.md) | 跨组短回执、超边合成、复核与同预算验收的讨论稿；尚未实现 |
+| [十 Boss 同题蜂群协议](TEN_BOSS_SWARM_PROTOCOL.md) | 各组充分独立探索，重要工具与数学成果按需共享；尚未实现 |
 
 ## 平时怎样工作
 
