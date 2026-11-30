@@ -1,0 +1,701 @@
+[
+  {
+    "local_id": "S01",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "本篇学习顺序与颜色说明。",
+    "text": "# 交换代数第 7 讲　整元素与有限代数\n\n正文保留原稿内容和证明路线。蓝色说明给出记号整理、订正和补充证明，红色标示原稿明确提出的待完成位置。\n\n## 目录\n\n1. [整元素和尖点](#1-整元素和尖点)\n2. [有限生成与两条正向证明](#2-有限生成与两条正向证明)\n3. [行列式法](#3-行列式法)\n4. [忠实模判据](#4-忠实模判据)\n5. [线性算子的多项式作用](#5-线性算子的多项式作用)\n6. [整生成元、有限型与有限模](#6-整生成元有限型与有限模)"
+  },
+  {
+    "local_id": "S02",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 1. 整元素和尖点"
+  },
+  {
+    "local_id": "S03",
+    "origin": "source",
+    "status": "resolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "首行代数数、有限扩张与 f(x)",
+      "下一行 f(a)=0"
+    ],
+    "source_ids": [],
+    "explanation": "原稿的两条相邻叙述。",
+    "text": "**代数数。** 取有限扩张 $k/\\mathbb Q$。对 $a\\in k$，有 $f(x)\\in\\mathbb Q[x]$，使 $f(a)=0$。"
+  },
+  {
+    "local_id": "S04",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "首行代数数、有限扩张与 f(x)",
+      "下一行 f(a)=0"
+    ],
+    "source_ids": [],
+    "explanation": "补上非零条件及两方向。",
+    "text": "> [!info] 补证｜有限扩张中的元素\n>\n> 令 $d=[k:\\mathbb Q]$。$1,a,\\ldots,a^d$ 的线性相关式给出非零 $f\\in\\mathbb Q[x]$。反之，代数数 $a$ 的首一最小多项式次数为 $n$，故 $\\mathbb Q[a]\\cong\\mathbb Q[x]/(m_a)$ 是至多由 $1,a,\\ldots,a^{n-1}$ 生成的有限维 $\\mathbb Q$ 向量空间。最小多项式不可约，因此这个商是域，等于 $\\mathbb Q(a)$。"
+  },
+  {
+    "local_id": "S05",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "O_k 集合行",
+      "并集与代数整数",
+      "下一行整数与有理数对应"
+    ],
+    "source_ids": [],
+    "explanation": "集合右半字形有歧义，学习用法放在后接蓝注。",
+    "text": "原稿用 $\\mathcal O_k$ 记 $k$ 中的代数整数集合，写到整数系数多项式。随后将 $\\bigcup_k\\mathcal O_k$ 称为全体代数整数，并写普通整数与有理数的对应。"
+  },
+  {
+    "local_id": "S06",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "O_k 集合行",
+      "并集与代数整数",
+      "下一行整数与有理数对应"
+    ],
+    "source_ids": [],
+    "explanation": "给出完整的整性条件及有理数检验。",
+    "text": "> [!info] 整理｜代数整数的首一条件\n>\n> 在同一个固定的 $\\overline{\\mathbb Q}$ 中取有限子扩张 $k/\\mathbb Q$。写成\n>\n> $$\n> \\mathcal O_k=\\{a\\in k\\mid \\exists\\, f\\in\\mathbb Z[x]\\ \\text{首一且 }\\deg f\\ge 1,\\ f(a)=0\\}.\n> $$\n>\n> 于是 $\\bigcup_k\\mathcal O_k$ 是全体代数整数，$\\mathcal O_{\\mathbb Q}=\\mathbb Z$。若既约分数 $u/v$ 满足 $x^n+c_1x^{n-1}+\\cdots+c_n=0$，乘以 $v^n$ 得 $v\\mid u^n$，由 $\\gcd(u,v)=1$ 得 $|v|=1$。整数 $u$ 则满足 $x-u=0$。首一条件可用 $2x-1$ 检查其必要性。"
+  },
+  {
+    "local_id": "S07",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "整元素题头",
+      "A⊆B 和 b∈B",
+      "首一关系与整元末句"
+    ],
+    "source_ids": [],
+    "explanation": "将原定义移到尖点应用之前，末字字形另记。",
+    "text": "**整元素。** 给定 $A\\subseteq B$ 与 $b\\in B$，若存在 $n\\ge1$ 和 $a_1,\\ldots,a_n\\in A$ 满足\n$$\nb^n+a_1b^{n-1}+\\cdots+a_n=0,\n$$\n则称 $b$ 是 $A$ 上的整元素。"
+  },
+  {
+    "local_id": "S08",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "A⊆B 和 b∈B",
+      "首一关系与整元末句"
+    ],
+    "source_ids": [],
+    "explanation": "说明此后使用的代数假定与量词。",
+    "text": "> [!info] 约定｜环、模与整性\n>\n> 文中环为有单位的交换环，子环含相同单位。有限 $A$ 模指有限生成 $A$ 模。一个 $A$ 代数在 $A$ 上整，意指它的每个元素都在 $A$ 上整。对于包含 $A$ 的子环 $A[b]$，其元素正是把 $A[X]$ 的多项式在 $b$ 处求值得到的元素。"
+  },
+  {
+    "local_id": "S09",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "尖点 X=V(y²−x³) 与两支草图",
+      "尖点商环式及 k(t)",
+      "尖点下面根式与末尾字形"
+    ],
+    "source_ids": [],
+    "explanation": "保留曲线示意、商环分母和末行残句的位置；精确字形尚须回图。",
+    "text": "**尖点例。** 原稿写 $X=V(y^2-x^3)$，并在右侧画两支向右张开、在左端相接的尖点。下一行写坐标商环及 $k[t^2,t^3]\\subseteq k(t)$，再记一条 $t^2$ 起首的关系。"
+  },
+  {
+    "local_id": "S10",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0001"
+    ],
+    "source_labels": [
+      "尖点 X=V(y²−x³) 与两支草图",
+      "尖点商环式及 k(t)",
+      "尖点下面根式与末尾字形"
+    ],
+    "source_ids": [],
+    "explanation": "从上行曲线方程及参数化订正商式，完整证明 t 整。",
+    "text": "> [!info] 订正与补证｜尖点坐标环\n>\n> 令 $\\psi:k[x,y]\\to k[t]$ 由 $x\\mapsto t^2,\\ y\\mapsto t^3$ 给出。像为 $A=k[t^2,t^3]$。因为 $\\psi(y^2-x^3)=0$，对 $y$ 用首一二次式 $y^2-x^3$ 降次，任一多项式模该关系都可写成 $u(x)+yv(x)$。它的像 $u(t^2)+t^3v(t^2)$ 的两部分分别只有偶次和奇次幂，若像为零则 $u=v=0$。因此\n>\n> $$\n> k[x,y]/(y^2-x^3)\\cong k[t^2,t^3]\\subseteq k(t).\n> $$\n>\n> $t=t^3/t^2$，所以右侧的 $k(t)$ 是 $A$ 的分式域。$A$ 的单项式次数在 $\\{0,2,3,4,\\ldots\\}$ 内，因而 $t\\notin A$。取新变量 $T$，首一式 $T^2-t^2\\in A[T]$ 在 $T=t$ 时为零，故 $t$ 在 $A$ 上整。"
+  },
+  {
+    "local_id": "S11",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 2. 有限生成与两条正向证明"
+  },
+  {
+    "local_id": "S12",
+    "origin": "source",
+    "status": "resolved",
+    "page_ids": [
+      "p0002"
+    ],
+    "source_labels": [
+      "页首 f(b)=0 与 n=deg f(x)",
+      "上方第一次数和到 n",
+      "有限 A 模 iff 整"
+    ],
+    "source_ids": [],
+    "explanation": "保留第一次数和的上界 n。",
+    "text": "原稿先记 $f(b)=0,\\ n=\\deg f$，并写 $A[b]=\\sum_{i=0}^{n}Ab^i$，即作为 $A$ 模有限。要证的等价是 $A[b]$ 有限生成，当且仅当 $b$ 在 $A$ 上整。"
+  },
+  {
+    "local_id": "S13",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0002"
+    ],
+    "source_labels": [
+      "左向箭头、n 与系数、展开式",
+      "f(b)=0 与 bⁿ 求和下标",
+      "∀m≥n 与生成元"
+    ],
+    "source_ids": [],
+    "explanation": "原稿第一条正向路线，混写的 i/k 由蓝注说明。",
+    "text": "**路线 A　首一关系降幂。** 原稿从 $b$ 整出发，取 $n$ 和系数，写出 $f(x)=x^n+a_{n-1}x^{n-1}+\\cdots+a_1x+a_0$ 和 $f(b)=0$。孤立出 $b^n$ 后，笔记在 $\\forall m\\ge n$ 的行旁列出 $1,\\ldots,b^{n-1}$ 这组生成元。"
+  },
+  {
+    "local_id": "S14",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0002"
+    ],
+    "source_labels": [
+      "上方第一次数和到 n",
+      "左向箭头、n 与系数、展开式",
+      "f(b)=0 与 bⁿ 求和下标",
+      "∀m≥n 与生成元"
+    ],
+    "source_ids": [],
+    "explanation": "统一求和指标并明写归纳。",
+    "text": "> [!info] 补证｜降次的归纳\n>\n> 在 $f(b)=0$ 中移项，统一记为 $b^n=-\\sum_{k=0}^{n-1}a_kb^k$。若 $m\\ge n$，乘以 $b^{m-n}$ 后，右侧每项幂次 $k+m-n$ 都小于 $m$。从 $m<n$ 的各项开始归纳，每个 $b^m$ 都是前 $n$ 个幂的 $A$ 线性组合。因此\n>\n> $$\n> A[b]=\\sum_{k=0}^{n-1}Ab^k.\n> $$\n>\n> 上方还保留了求和到 $n$ 的写法。它多列一个可被前 $n$ 项生成的 $b^n$。"
+  },
+  {
+    "local_id": "S15",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0002"
+    ],
+    "source_labels": [
+      "也可以用与 g(b)∈A[b]",
+      "带余除法及 deg r<deg f",
+      "第二次 A[b] 求和"
+    ],
+    "source_ids": [],
+    "explanation": "原稿第二条正向证明，商的原字形另见恢复提议。",
+    "text": "**路线 B　带余除法。** 另从 $g(b)\\in A[b]$ 入手，取 $g(x)\\in A[x]$，把式子除以 $f(x)$，余式 $r$ 满足 $\\deg r<\\deg f$。原稿在这一路线末尾另写\n$$\nA[b]=\\sum_{k=0}^{n-1}Ab^k.\n$$"
+  },
+  {
+    "local_id": "S16",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0002"
+    ],
+    "source_labels": [
+      "也可以用与 g(b)∈A[b]",
+      "带余除法及 deg r<deg f",
+      "第二次 A[b] 求和"
+    ],
+    "source_ids": [],
+    "explanation": "列明商记号、首一可除及求值。",
+    "text": "> [!info] 补证｜首一除式与求值\n>\n> 把商记为 $q(x)$。若当前多项式的次数 $m\\ge n$、首项为 $cx^m$，减掉 $cx^{m-n}f(x)$ 就会降次。逐次做同样的减法得到 $g=qf+r$，其中 $r=0$ 或 $\\deg r<n$，各系数始终在 $A$。在 $b$ 处求值得 $g(b)=r(b)$。"
+  },
+  {
+    "local_id": "S17",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 3. 行列式法"
+  },
+  {
+    "local_id": "S18",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0002",
+      "p0003"
+    ],
+    "source_labels": [
+      "正向箭头、有限 A 模的生成元",
+      "页末找 f(x)∈A[x]",
+      "乘 b 的 A[b] 自映射、元素箭头",
+      "φ_b 的数乘相容式",
+      "短提示、展开系数及 D",
+      "bu 系统与括线",
+      "伴随矩阵分式"
+    ],
+    "source_ids": [],
+    "explanation": "保留找首一式的原始路线及草式，待填位置在下一块。",
+    "text": "反方向设 $A[b]=Au_1+\\cdots+Au_r$，目标是找出 $f(x)\\in A[x]$。引入自映射 $\\varphi_b=\\times b:A[b]\\to A[b]$，把元素送到 $b$ 乘该元素，并写数乘相容关系。笔记尝试把每个生成元的像写成生成元的组合，列出 $D=(d_{ij})$ 及带括线的 $bu_1,\\ldots$ 关系，还写有伴随矩阵分式 $C^*C/\\det(C)=I$。"
+  },
+  {
+    "local_id": "S19",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0003"
+    ],
+    "source_labels": [
+      "原红色括注找一个简…的方法"
+    ],
+    "source_ids": [],
+    "explanation": "红括注与相连空处是一个待完成位置。",
+    "text": "<span style=\"color:#b91c1c\">原稿待补　（找一个简单的方法。）</span>"
+  },
+  {
+    "local_id": "S20",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0002",
+      "p0003"
+    ],
+    "source_labels": [
+      "正向箭头、有限 A 模的生成元",
+      "页末找 f(x)∈A[x]",
+      "乘 b 的 A[b] 自映射、元素箭头",
+      "φ_b 的数乘相容式",
+      "短提示、展开系数及 D",
+      "bu 系统与括线",
+      "伴随矩阵分式",
+      "原红色括注找一个简…的方法"
+    ],
+    "source_ids": [],
+    "explanation": "用余子式恒等式补证，不要求矩阵可逆或模自由，并给出可在忠实模中使用的一般形式。",
+    "text": "> [!info] 补证｜行列式消去法\n>\n> 对交换环 $S$ 上的方阵 $C$，定义 $\\operatorname{adj}(C)_{ij}=(-1)^{i+j}\\det C_{\\widehat j,\\widehat i}$。$\\operatorname{adj}(C)C$ 的 $(i,j)$ 项是以第 $j$ 列替换第 $i$ 列之后按第 $i$ 列展开所得的行列式。当 $i=j$ 得 $\\det C$，否则因两列相同得零。故\n>\n> $$\n> \\operatorname{adj}(C)C=\\det(C)I.\n> $$\n>\n> 原稿分式只有在 $\\det(C)$ 可逆时可以在同一环中解释。以下使用乘积恒等式。\n>\n> 一般地，设 $A\\subseteq S$，$M=\\sum_{i=1}^{r}Au_i$ 是 $S$ 模且 $r\\ge1$。乘 $b\\in S$ 的作用满足 $b(m+m')=bm+bm'$ 与 $b(am)=a(bm)$，其中 $a\\in A$，故它是 $A$ 线性的。给每个 $i$ 选一组系数 $d_{ij}\\in A$ 使 $bu_i=\\sum_{j=1}^{r}d_{ij}u_j$。这里 $u_i$ 只是有限生成元。若按列记录系数，可改用转置矩阵，特征多项式相同。\n>\n> 把 $u=(u_1,\\ldots,u_r)^{\\mathsf T}$ 写成生成元列，得 $(bI-D)u=0$。令 $p(X)=\\det(XI-D)\\in A[X]$。对 $C=bI-D$ 用上述恒等式，得到 $p(b)u_i=0$ 对每个 $i$ 成立，因此 $p(b)M=0$。在行列式展开中只有恒等排列取各对角线的 $X$ 项才产生 $X^r$，故 $p$ 是首一多项式。\n>\n> 对原问题取 $S=M=A[b]$。由于 $1\\in A[b]$，$p(b)1=0$ 给出 $p(b)=0$，所以 $b$ 在 $A$ 上整。"
+  },
+  {
+    "local_id": "S21",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0004"
+    ],
+    "source_labels": [
+      "w²=1+w 和 Z[w]",
+      "wu₁=u₂ 与 wu₂=u₁+u₂",
+      "2×2 的 D",
+      "右栏 det(TI−D)=T²−T−1"
+    ],
+    "source_ids": [],
+    "explanation": "例题、系数矩阵与旁列特征多项式。",
+    "text": "**例题。** 设 $w^2=1+w$，考察 $\\mathbb Z[w]$。取 $u_1=1,\\ u_2=w$，原稿给出 $wu_1=u_2,\\ wu_2=u_1+u_2$，并列\n$$\nD=\\begin{pmatrix}0&1\\\\1&1\\end{pmatrix},\n\\qquad\n\\det(TI-D)=T^2-T-1.\n$$"
+  },
+  {
+    "local_id": "S22",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0004"
+    ],
+    "source_labels": [
+      "w²=1+w 和 Z[w]",
+      "wu₁=u₂ 与 wu₂=u₁+u₂",
+      "2×2 的 D",
+      "右栏 det(TI−D)=T²−T−1"
+    ],
+    "source_ids": [],
+    "explanation": "补算行列式和例题结论。",
+    "text": "> [!info] 解答｜乘 $w$ 的矩阵\n>\n> $\\{1,w\\}$ 生成 $\\mathbb Z[w]$，因为用 $w^2=1+w$ 可逐次把每个高次幂降到一次。两条乘法关系给出上方矩阵。故 $\\det(TI-D)=T(T-1)-(-1)(-1)=T^2-T-1$。将 $T=w$ 代入正好回到题设，也得出 $w$ 是整元素。"
+  },
+  {
+    "local_id": "S23",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 4. 忠实模判据"
+  },
+  {
+    "local_id": "S24",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0004"
+    ],
+    "source_labels": [
+      "R 环、M 为 R 模和零化子集合",
+      "当 Ann=(0) 称 M 忠实 R 模"
+    ],
+    "source_ids": [],
+    "explanation": "原稿的零化子记号与忠实定义。",
+    "text": "**忠实模。** 对环 $R$ 和 $R$ 模 $M$，原稿先写零化子集合，然后把零化子为 $(0)$ 的 $M$ 称为忠实 $R$ 模。"
+  },
+  {
+    "local_id": "S25",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0004"
+    ],
+    "source_labels": [
+      "R 环、M 为 R 模和零化子集合",
+      "当 Ann=(0) 称 M 忠实 R 模"
+    ],
+    "source_ids": [],
+    "explanation": "补足全称及理想证明。",
+    "text": "> [!info] 订正｜零化整个模\n>\n> 零化子记为 $\\operatorname{Ann}_R(M)=\\{r\\in R\\mid rm=0\\text{ 对每个 }m\\in M\\}$。它是理想，因为若 $r,r'$ 消去 $M$，则 $(r-r')m=0$，且 $(sr)m=s(rm)=0$ 对任意 $s\\in R$ 成立。忠实表示作用同态 $R\\to\\operatorname{End}_{\\mathbb Z}(M)$ 的核为零。"
+  },
+  {
+    "local_id": "S26",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0006"
+    ],
+    "source_labels": [
+      "第一遍 M 是 R 模",
+      "第一遍 R̄ 零化商式"
+    ],
+    "source_ids": [],
+    "explanation": "保留第一次公式。",
+    "text": "原稿第一次写“$M$ 是 $R$ 模”并取商环 $\\bar R=R/\\operatorname{Ann}(R)(M)$，这里最后两对括号保留第一次书写。"
+  },
+  {
+    "local_id": "S27",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0006"
+    ],
+    "source_labels": [
+      "第二遍 M 是 R 模",
+      "第二遍 R̄ 零化商式",
+      "Step 1 商模结构",
+      "Step 2 商模忠实"
+    ],
+    "source_ids": [],
+    "explanation": "原稿有重复，保留第二次公式和两步提示。",
+    "text": "随后又写“$M$ 是 $R$ 模”，重记 $\\bar R=R/\\operatorname{Ann}_R(M)$。Step 1 给 $M$ 一个 $\\bar R$ 模结构。Step 2 考察 $M$ 对 $\\bar R$ 的忠实性。"
+  },
+  {
+    "local_id": "S28",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0006"
+    ],
+    "source_labels": [
+      "第一遍 R̄ 零化商式",
+      "第二遍 R̄ 零化商式",
+      "Step 1 商模结构",
+      "Step 2 商模忠实"
+    ],
+    "source_ids": [],
+    "explanation": "逐条补上原稿两步的完整论证。",
+    "text": "> [!info] 补证｜零化子商上的忠实作用\n>\n> 令 $J=\\operatorname{Ann}_R(M)$。Step 1 定义 $(r+J)m=rm$。若 $r-r'\\in J$，则 $(r-r')m=0$，作用与代表元无关。分配律、结合律和单位作用由原 $R$ 模结构逐条继承，所以是 $\\bar R$ 模。\n>\n> Step 2 若 $r+J$ 消去全部 $m\\in M$，则 $rm=0$ 对所有 $m$ 成立，亦即 $r\\in J$。所以 $\\bar R$ 中的零化子为零。"
+  },
+  {
+    "local_id": "S29",
+    "origin": "source",
+    "status": "resolved",
+    "page_ids": [
+      "p0004"
+    ],
+    "source_labels": [
+      "Thm 四项 (1) 整元素",
+      "Thm (2) 有限 A[b]",
+      "Thm (3) 有限中间 C",
+      "Thm (4) 有限且忠实的 M"
+    ],
+    "source_ids": [],
+    "explanation": "保留四条条件，索引整理为统一数字。",
+    "text": "**定理。** 对 $b\\in B$，下列四个条件等价。\n\n1. $b$ 在 $A$ 上整。\n2. $A[b]$ 是有限生成 $A$ 模。\n3. 存在中间子环 $A[b]\\subseteq C\\subseteq B$，$C$ 是有限生成 $A$ 模。\n4. 存在有限生成 $A$ 模 $M$，它也是忠实 $A[b]$ 模，其 $A$ 模结构由此作用限制得到。"
+  },
+  {
+    "local_id": "S30",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0004",
+      "p0005"
+    ],
+    "source_labels": [
+      "底部编号箭头链",
+      "C=A[b]、M=C",
+      "单写 (3)⇒(4) 及 am 的参与项",
+      "页首 am 在 C 中做乘法",
+      "若 a∈A[b] 且 aM=0 至 a·1=0 的弧箭头",
+      "M 为忠实 A[b] 模且有限生成 A 模"
+    ],
+    "source_ids": [],
+    "explanation": "保留原箭头、两次出现的 (3)⇒(4) 及跨页计算。",
+    "text": "原稿的箭头链旁写 $C=A[b]$ 和 $M=C$，之后另起一行 $(3)\\Rightarrow(4)$。置 $M=C$ 时，$m\\in M$、$a\\in A[b]$ 的 $am$ 在 $C$ 中作乘法。若 $a\\in A[b]$ 且 $aM=0$，弧形箭头指向 $a\\cdot1=0$。于是 $M$ 是忠实 $A[b]$ 模，也是有限生成 $A$ 模。"
+  },
+  {
+    "local_id": "S31",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0005"
+    ],
+    "source_labels": [
+      "弧箭头下红笔 1 哪来的"
+    ],
+    "source_ids": [],
+    "explanation": "保留指向 1 的原红笔问题，精确措辞待定向回图。",
+    "text": "<span style=\"color:#b91c1c\">原稿追问　1 哪来的。</span>"
+  },
+  {
+    "local_id": "S32",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0002",
+      "p0003",
+      "p0004",
+      "p0005"
+    ],
+    "source_labels": [
+      "有限 A 模 iff 整",
+      "乘 b 的 A[b] 自映射、元素箭头",
+      "Thm 四项 (1) 整元素",
+      "Thm (2) 有限 A[b]",
+      "Thm (3) 有限中间 C",
+      "Thm (4) 有限且忠实的 M",
+      "底部编号箭头链",
+      "C=A[b]、M=C",
+      "若 a∈A[b] 且 aM=0 至 a·1=0 的弧箭头",
+      "弧箭头下红笔 1 哪来的"
+    ],
+    "source_ids": [],
+    "explanation": "说明箭头略写与 1 的来源，给出四条件完整闭环。",
+    "text": "> [!info] 补证｜四条条件的闭环\n>\n> $(1)\\Rightarrow(2)$ 用前述两条有限生成证明的任一条。$(2)\\Rightarrow(3)$ 取 $C=A[b]$，所以原稿简写的 $(1)\\Rightarrow(3)$ 可经由 (2)。\n>\n> $(3)\\Rightarrow(4)$ 取 $M=C$，由环乘法定义 $A[b]$ 的作用。$1_B\\in A[b]\\subseteq C=M$，这就是红笔追问中的 $1$。消去 $M$ 的 $a\\in A[b]$ 满足 $a=a\\cdot1_B=0$，所以作用忠实。\n>\n> $(4)\\Rightarrow(1)$ 对有限 $A$ 生成的 $M$ 中乘 $b$ 的自映射用行列式法，得首一 $p$ 且 $p(b)M=0$。因 $p(b)\\in A[b]$，忠实性给出 $p(b)=0$。这一段对一般的 $M$ 只使用忠实性。"
+  },
+  {
+    "local_id": "S33",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 5. 线性算子的多项式作用"
+  },
+  {
+    "local_id": "S34",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0005"
+    ],
+    "source_labels": [
+      "有限维 V 和 b∈Endₖ(V)",
+      "k[b] 的多项式集合",
+      "f(b)·v 与 f(b)(v)",
+      "V 是 k 向量空间与 k[b] 模",
+      "V 是忠实 k[b] 模"
+    ],
+    "source_ids": [],
+    "explanation": "保留算子、求值像和两层模陈述。",
+    "text": "**例题。** 设 $V$ 是有限维 $k$ 向量空间，$b\\in\\operatorname{End}_k(V)$。原稿先把 $k[b]$ 写成多项式求值的集合，再写 $f(b)\\cdot v=f(b)(v)$。$V$ 本来是 $k$ 向量空间，这又给出忠实 $k[b]$ 模。"
+  },
+  {
+    "local_id": "S35",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0005"
+    ],
+    "source_labels": [
+      "k[t] 多项式",
+      "在 V 上有 k[t] 模结构",
+      "v∈V 与 T·v=b(v)"
+    ],
+    "source_ids": [],
+    "explanation": "保留从算子作用到多项式环作用的两句与生成元例。",
+    "text": "原稿接着取多项式环 $k[T]$，在 $V$ 上定义 $k[T]$ 模结构。对 $v\\in V$，有 $T\\cdot v=b(v)$。"
+  },
+  {
+    "local_id": "S36",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0006"
+    ],
+    "source_labels": [
+      "m_b 多项式集合条件与理想符号",
+      "k[b]≅k[T]/Ann"
+    ],
+    "source_ids": [],
+    "explanation": "原稿把 m_b 写成理想集合，求零处原写 f(x)，留下一块订正。",
+    "text": "纸面继而写 $m_b$ 的多项式集合、与 $k[T]$ 的理想关系，并记 $k[b]\\cong k[T]/\\operatorname{Ann}$。这里纸面集合条件写了 $f(x)=0$。"
+  },
+  {
+    "local_id": "S37",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0004",
+      "p0005",
+      "p0006"
+    ],
+    "source_labels": [
+      "Thm (4) 有限且忠实的 M",
+      "有限维 V 和 b∈Endₖ(V)",
+      "k[b] 的多项式集合",
+      "f(b)·v 与 f(b)(v)",
+      "V 是忠实 k[b] 模",
+      "k[t] 多项式",
+      "在 V 上有 k[t] 模结构",
+      "v∈V 与 T·v=b(v)",
+      "m_b 多项式集合条件与理想符号",
+      "k[b]≅k[T]/Ann"
+    ],
+    "source_ids": [],
+    "explanation": "完整给出作用、核、商同构和最小多项式的关联。",
+    "text": "> [!info] 订正与解答｜多项式的求值核\n>\n> 本例起初的底环是 $k$，故多项式取自 $k[T]$，纸面集合中另写的 $A$ 在此应取 $A=k$。令\n>\n> $$\n> \\operatorname{ev}_b:k[T]\\longrightarrow\\operatorname{End}_k(V),\\qquad\n> \\sum_j c_jT^j\\longmapsto\\sum_jc_jb^j.\n> $$\n>\n> 标量算子和各 $b^j$ 两两可交换，故求值保持乘法和加法。其像是交换代数 $k[b]$，以算子作用于 $V$ 时是忠实的。把 $k[T]$ 的作用定义为 $f(T)\\cdot v=f(b)(v)$。它的零化子为\n>\n> $$\n> J=\\ker(\\operatorname{ev}_b)=\\operatorname{Ann}_{k[T]}(V)\n>   =\\{f(T)\\in k[T]\\mid f(b)=0\\}.\n> $$\n>\n> 这里的零是零算子。$f+J\\mapsto f(b)$ 与代表元无关，满射到 $k[b]$，其核为零，给出 $k[T]/J\\cong k[b]$。商环中的 $\\bar T$ 仍作用为 $b$。\n>\n> 若 $V\\ne0$，有限维保证 $V$ 是有限生成 $k$ 模。用忠实模判据（也可直接对 $b$ 的矩阵用行列式法），得到一个次数不超过 $\\dim_k V$ 的首一多项式消去 $b$。从非零理想 $J$ 中取最低次数的首一元 $\\mu_b$。对任意 $f\\in J$ 以 $\\mu_b$ 除得余式也在 $J$，由最低次数只能为零，故 $J=(\\mu_b)$。这个首一生成元就是最小多项式，原稿的 $m_b$ 集合写法则表示理想本身。若 $V=0$，求值像为零环、$J=k[T]$，商同构仍成立。"
+  },
+  {
+    "local_id": "S38",
+    "origin": "editorial",
+    "status": "resolved",
+    "page_ids": [],
+    "source_labels": [],
+    "source_ids": [],
+    "explanation": "小节标题。",
+    "text": "## 6. 整生成元、有限型与有限模"
+  },
+  {
+    "local_id": "S39",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0006"
+    ],
+    "source_labels": [
+      "有限个整元题头和 A",
+      "A[b₁,…,bₛ] 单项式和"
+    ],
+    "source_ids": [],
+    "explanation": "保留原稿先写单项式展开的路线，末指数与求和范围另注。",
+    "text": "原稿先记有限个整元 $b_1,\\ldots,b_s$ 并写 $A[b_1,\\ldots,b_s]$ 是由乘积单项式张成的和。"
+  },
+  {
+    "local_id": "S40",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0006",
+      "p0007"
+    ],
+    "source_labels": [
+      "A[b₁,…,bₛ] 单项式和",
+      "末行整生成元 ⇒ 有限 A 模"
+    ],
+    "source_ids": [],
+    "explanation": "写完整降幂归纳和界，保留原稿跨页同一正向路线。",
+    "text": "> [!info] 补证｜有界幂乘积\n>\n> 各 $b_i$ 都满足一个次数 $n_i\\ge1$ 的首一 $A$ 系数方程。对 $b_i$ 用降次路线把任意 $b_i^{e_i}$ 化为 $1,b_i,\\ldots,b_i^{n_i-1}$ 的 $A$ 线性组合。把这一变换分别用于乘积里的每个 $i$，再用交换律与分配律展开，可得\n>\n> $$\n> A[b_1,\\ldots,b_s]=\n> \\sum_{0\\le e_i<n_i\\ (1\\le i\\le s)}\n> A\\,b_1^{e_1}\\cdots b_s^{e_s}.\n> $$\n>\n> 共有至多 $\\prod_{i=1}^{s}n_i$ 个生成元。原稿单项式式子末端的指数短笔另有记录，完整指标与范围由本段的降幂论证给出。"
+  },
+  {
+    "local_id": "S41",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0007"
+    ],
+    "source_labels": [
+      "有限型、整与模有限题头",
+      "A 环，B 是 A 代数",
+      "有限型与带 φ 的满同态",
+      "B≅多项式环/kerφ"
+    ],
+    "source_ids": [],
+    "explanation": "保留有限型满同态箭头说明与另一物理行上的商式。",
+    "text": "**有限型。** 设 $A$ 为环，$B$ 是 $A$ 代数。原稿写有限型的满同态\n$$\nA[x_1,\\ldots,x_s]\\xrightarrow{\\varphi}B\n$$\n并写 $B\\cong A[x_1,\\ldots,x_s]/\\ker\\varphi$。"
+  },
+  {
+    "local_id": "S42",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0007"
+    ],
+    "source_labels": [
+      "A 环，B 是 A 代数",
+      "有限型与带 φ 的满同态",
+      "B≅多项式环/kerφ"
+    ],
+    "source_ids": [],
+    "explanation": "补足满射与有限代数生成的等价。",
+    "text": "> [!info] 补证｜有限型的等价说法\n>\n> 若 $\\varphi$ 满射，则 $b_i=\\varphi(x_i)$ 生成 $B$ 作为 $A$ 代数，因为任一 $b\\in B$ 是某个多项式的像。反之，给定有限的代数生成元 $b_i$，代入 $x_i\\mapsto b_i$ 就给出该满射。商同构由 $f+\\ker\\varphi\\mapsto\\varphi(f)$ 给出，映射良定义，且满射、核为零。此处 $A$ 也可通过指定的结构同态作用于 $B$。"
+  },
+  {
+    "local_id": "S43",
+    "origin": "source",
+    "status": "unresolved",
+    "page_ids": [
+      "p0007"
+    ],
+    "source_labels": [
+      "有限型加整等价于模有限",
+      "末行整生成元 ⇒ 有限 A 模"
+    ],
+    "source_ids": [],
+    "explanation": "保留原稿总结和末行已有的正向推理。",
+    "text": "**复习结论。** “有限型 + 整”与“模有限”等价。原稿末行写，若 $A[b_1,\\ldots,b_s]$ 的生成元 $b_1,\\ldots,b_s$ 都是整元，则这个代数作为 $A$ 模有限。"
+  },
+  {
+    "local_id": "S44",
+    "origin": "supplement",
+    "status": "resolved",
+    "page_ids": [
+      "p0003",
+      "p0004",
+      "p0006",
+      "p0007"
+    ],
+    "source_labels": [
+      "乘 b 的 A[b] 自映射、元素箭头",
+      "Thm (3) 有限中间 C",
+      "Thm (4) 有限且忠实的 M",
+      "A[b₁,…,bₛ] 单项式和",
+      "有限型与带 φ 的满同态",
+      "有限型加整等价于模有限",
+      "末行整生成元 ⇒ 有限 A 模"
+    ],
+    "source_ids": [],
+    "explanation": "正向接有界单项式，原稿未展开的逆向完整补证。",
+    "text": "> [!info] 补证｜有限型且整与有限模\n>\n> 若 $B=A[b_1,\\ldots,b_s]$ 有限型且在 $A$ 上整，则每个生成元 $b_i$ 整。上一节的单项式生成组给出 $B$ 的有限 $A$ 模生成组。\n>\n> 反过来，若 $B=\\sum_{i=1}^r Au_i$，这些 $u_i$ 也生成 $B$ 作为 $A$ 代数，因为含它们的 $A$ 子代数含全部 $A$ 线性组合。对任意 $b\\in B$，在 $B$ 上考虑乘 $b$ 的作用。行列式法给一个首一 $p(T)\\in A[T]$ 使 $p(b)B=0$，作用于 $1_B$ 即得 $p(b)=0$。对包含式 $A\\subseteq B$，也可直接在四条件中取 $C=B$ 或取忠实模 $M=B$。因此 $B$ 在 $A$ 上整。"
+  }
+]
