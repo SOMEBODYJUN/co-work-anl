@@ -471,3 +471,24 @@ The actual completed inherited manuscript receipts match I20, A22 and B18; inher
 All three live agents were actually spawned as gpt-6.2-astra/max/fork none. I21 preserves own-line obstacle isolation; A23 is a substantive all-dimensional idea/frontier worker; B19 continues the exact real-boundary actual-group obligation. No old saved working ID was treated as live. The two stale historical V1 freezes are preserved as historical revisions and are not adopted as current proofs.
 
 Personal context service was disabled; restoration used the uploaded launcher and fetched repository. Token remains outside the repository. Main serializes RUN updates and Git publication.
+
+
+### Opening checkpoint and graph structure
+
+The continuation records were pushed at ae2bee41e722c9a3e4e0ea66c3cf53fc21d83f72, with the same observed remote tip. The restored graph check reports structure-valid-not-a-mathematical-verdict: 3915 objects, 2760 edges, seven unregistered materials and zero pending materials. No theorem was promoted and no research round completed by these operations. Active I21/A23/B19 continue actual mathematics.
+
+
+## 2026-11-30T16:37:39.806593+00:00 — I21/B19 author-closed; actual same-agent continuations
+
+independent round 21: Candidate unrestricted cubic exclusion at actual order 21 for (xy,x^2-y^3), lower example through 10; weighted higher-order results retain explicit lower-jet hypotheses; complete MKC remains open. Exact file receipts are in session-20261130.json; incoming journal prefixes match the restored HEAD byte-for-byte.
+
+informed-b round 19: Candidate complete real second-Mordell-Weil marked P5 boundary with integral first vector, explicit tetrahedron and actual fixed-transport effective germ menus. B17/B18 geometric inputs remain unreviewed; both arbitrary real vectors and varying P remain open. Exact file receipts are in session-20261130.json; incoming journal prefixes match the restored HEAD byte-for-byte.
+
+Fresh I22 creation was aborted before dispatch twice, with no reason returned and no new agent ID. Actual followup_task resumed the already live-capable I21 and B19 workers for I22 and B20 work. These are same-agent continuations with retained history, not fresh independent reviewers. A23 remains substantive and active. New completed counts are independent1/informed-a0/informed-b1; total inherited-plus-new21/22/19=62. The requested500 ceiling has not been reached. No mathematical promotion.
+
+
+## 2026-11-30T16:40:18.575642+00:00 — A23 fixed; fresh A24 actually launched
+
+A23 author manuscript40409 bytes SHA92d5069c08f9fd799764122f7881b7e88f4c074c3d3aa87077bbb6b0fc97d148 and artifact refs verify; the full60788-byte incoming journal prefix is unchanged. Its exact candidate was frozen at8558736103f031ad568343162de393b679eeef7362691b3ed994993bb9605b0a. Fresh /root/boss3_review_r024 actually launched at6.2-astra/max/none, demonstrating that new-spawn availability recovered after the two aborted I22 attempts. A24 is the sole pure reviewer; actual I22 and B20 same-agent continuations remain substantive.
+
+The first candidate checkpoint stopped at its whitespace gate before creating a commit. Main removed three excess I21 EOF newlines and two B19 end-of-line spaces, preserving original hashes and exact reversible changes in session-20261130-whitespace-normalization.json. The normalized proof texts have the same mathematics; no frozen A23 bytes were changed. Both executable replays match their certificates byte-for-byte. Completed actual totals21/23/19=63, of which1/1/1 are this session. Full arbitrary-dimensional MKC remains OPEN.
