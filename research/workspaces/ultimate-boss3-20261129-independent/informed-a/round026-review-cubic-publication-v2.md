@@ -1,0 +1,31 @@
+# A26 publication supplement. V2 correction to the Galois covering statement
+
+**APPROVE exact publication V2** 289f0021bef1eea7091efa21faa5f2b3b436426a0957d009c79de1c3431cf6bf for all four separately scoped local results. The second object and the aggregate artifact both now give a finite surjective Galois morphism \(A\to X\) from an abelian variety \(A\), étale in codimension \(r-1\) and over \(X_{\mathrm{reg}}\). This identifies which variety is abelian and makes no assertion of commutativity about the deck group. It resolves the sole V1 publication objection. The original A25 mathematical approval and the V1 changes-required decision remain bound to their own exact versions. This review is part of the same actual round 026.
+
+## Exact delta
+
+| Checked item | Bytes | SHA-256 of file |
+| --- | ---: | --- |
+| V2 freeze declaration | 4,739 | 92b160611335528bde9a4e1a621fea455b9275eb4d33c388f83fc428dd575bc2 |
+| V2 artifact, semantic revision b4b1183db990efd256abd0c64b107f6f9db6ce690ce5d84327fd1f269d005520 | 6,698 | a56a4af39c397b2e949825ad87d9dca676703d46185ec19f43b1628f62a90055 |
+| V2 artifact note | 1,389 | 1b949148cbbfe4eb544ec347a10b50686ac240ccf6079d0761d804fab110c540 |
+| V2 four-object registration | 19,915 | 87b82c532e9ead20a70e27ab61362c766e4bebc068a5458482cbd6f46cab75e6 |
+| V1 four-object registration | 19,888 | 62c97a216c98298c3466272a11657b1a7dffec1d646f39ba9606b0fb41c1829c |
+| V1 publication review included in V2 | 9,805 | a12de16d64f5a2371c39e8ebe7e5e5333c5ad9f62f6848adf41b0eac06cf42f7 |
+| Common canonical publication | 72,482 | 90332a09a527493923b05e3a1e87187dc64ae45ea3b43e86ad2a277791495582 |
+| Common source-copy manifest | 1,752 | 7cdbd219496503f5c5705a17eb6424280b49a4536f89371cb4b1d2fb5d7b0254 |
+
+I hashed all 18 V2 references, all 17 V1 references, and recomputed the two semantic freeze and artifact revision pins from canonicalized JSON. Fourteen complete path/hash/section triples are common. V2 has a new publication note, batch and declaration, and adds the V1 review. Comparing the raw prospective batch files, performing the one covering-clause substitution in V1 gives the complete V2 file byte for byte. Thus objects 1, 3 and 4 are unchanged, as are every other field and every other sentence of object 2, all four material rows, and the empty edge list. The full V2 aggregate statement is the corrected batch statements in order followed by its parent-open sentence. Its only mathematical change is that identical covering-clause substitution. The artifact's supporting metadata updates its ID, note and batch references and appends the V1 review to the evidence. The V2 note expressly distinguishes the abelian source from the deck group.
+
+I also reversed the canonical body again. All six local destination occurrences match the manifest in order and resolve to the same source files. All 26 external destinations and the non-destination bytes agree. Within the common canonical the 70,983-byte relocated body has digest 96d6515812451645644d5c3d259bc2faa638456bde4e91da2f625c0e01952526. Undoing the relocations reconstructs all 70,933 bytes of A25 with digest 9f1b7aeb852e353f884d09d272f54d43fe37d3a399e3a6994cc69e04595b21ec. The 52,351-byte substantive [A26 reconstruction](round026-review-cubic-dichotomy.md) retains digest 586f76b94daa4a29b07a21e6fb2d2fd89490e3ba1de6b0a7ac229279f746b08f. The [V1 review](round026-review-cubic-publication.md) records the exact terminology issue and the first copy audit.
+
+## Scope approved for registration
+
+1. **MKC-CUBIC-FIELD-NORM-FULL-ABSOLUTE-DICHOTOMY.** The complete absolute cubic-field-norm threefold class has the ordinary domains for its two finite-sum effective cones and both unmarked finiteness conclusions. The original source is complex projective, connected, normal and \(\mathbb Q\)-factorial, with effective real klt boundary and numerically trivial adjoint. The two boundary-group conventions use faithful numerical images of actual maps. The model count includes normal non-\(\mathbb Q\)-factorial nonextracting weak targets. Fixed-source connected-fibre contractions are counted separately.
+2. **MKC-NORM-POWER-ACTUAL-UNIT-CYCLES-AND-ABELIAN-QUOTIENT.** In the specified \(n=rm,\ r\ge3\) absolute norm-power class, an infinite actual **regular** numerical image characterizes the quasi-abelian branch. Invariant effective cycles yield the singular codimension bound before ordinary numerical \(c_2\) is used. The corrected Galois morphism from an abelian source is exactly the conclusion supported by GKP and the codimension argument. The Lu–Taji orbifold alternative retains its own codimension-one conclusion. [Greb–Kebekus–Peternell, Theorem 9.3](https://arxiv.org/pdf/1307.5718)
+3. **MKC-NORM-POWER-ELEMENTARY-CONTRACTION-OBSTRUCTION.** The directional derivative assertion holds in every nonzero rational direction in degree \(r\ge3\). Actual descent on an original-source birational contraction to a normal projective target justifies its pullback kernel and the rank-one smallness conclusion. The arbitrary-rank no-prime-to-point clause is cubic. The positive-dimensional smaller target exclusion concerns contractions from the original norm-power source.
+4. **MKC-BOUNDARY-ASSISTED-LOCAL-RATIONAL-NEF-WALLS.** In the genuine relative Cartier space, the boundary is effective real Cartier and klt, the adjoint is relatively numerically trivial, and \(x\) is relatively nef. The exhibited relative numerical decomposition \(x+[\Delta]=A+E\) with \(A\) relatively ample and \(E\) effective is essential. The output is local rational curve walls and relative semiampleness for rational nef classes in the given neighborhood.
+
+The production batch validator accepts four objects and four materials. The fully verified in-memory prospective registry retains all previous objects and material owners and contains 3,924 objects, 5,464 materials and 2,760 edge paths. The observed baseline digest was 56e5563ac23383ffc450cc9bdf2854903880052a62f3d0ae2031d5595e14610e throughout this test.
+
+No V2 mathematical or metadata blocker remains within these four scopes. Their “proved” status is the proof of each implication under its own hypotheses. The unrestricted absolute and relative Morrison–Kawamata goal remains **OPEN**.
