@@ -1,0 +1,3 @@
+# Actual fresh A24 nonauthor review
+
+Agent /root/boss3_review_r024 was actually spawned with gpt-6.2-astra/max/fork none. It independently reconstructs A23 at freeze BOSS3-FIXED-DEGREE-FIELD-NORM-R23-V1, revision8558736103f031ad568343162de393b679eeef7362691b3ed994993bb9605b0a. Main and A23 are the authors; this reviewer is not an author. All exact local and primary-source hypotheses, projection and rational-wall arguments, ordinary separation, actual cone/model statements and separate generic scope must be checked. No conclusion is accepted in advance. Two other workers continue substantive mathematics.

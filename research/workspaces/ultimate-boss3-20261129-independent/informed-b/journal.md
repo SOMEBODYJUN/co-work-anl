@@ -256,3 +256,22 @@ Exact new manuscript, executable and reproduced stdout:
 - round018_certificate.json — 54201 bytes, SHA-256 86e6b6668d0429175b9daa48ef3a06d1adddbf3f9019540d52926ceb445fdf84.
 
 Input lineage, all fifteen witnesses, the weight and Hilbert tables, and both journal slices are identified in round018_manifest.json and the two companions. No publication action was performed on this line.
+
+
+## Actual round 019 — the continuous marked trace-five boundary
+
+Fresh substantive worker /root/boss3_execution_r019. The [candidate manuscript](round019.md) classifies all nonbig closed-movable inputs of the fixed very general complex banana at the old binary matrix (2,1;1,3), allowing any integral first old Mordell–Weil vector, arbitrary real second vector, and arbitrary real fibre height. At the original fixed plane this includes the entire nine-dimensional real slice and its positive scaling. The full all-dimensional absolute and relative Morrison–Kawamata A+B+C mission remains OPEN.
+
+After a genuine integral centering, all old translates of the first section-surface conic test have an exact parity-weighted nearest-lattice formula. The three resulting folded conic planes have 34 distinct cell vertices. The lower convex envelope of fifteen actual effective endpoint types has 31 dual chamber vertices. A rational polyhedral comparison proves the effective envelope is below the necessary conic lower bound on the entire real alcove. The verifier gives 127 positive rational coefficients on 71 explicit actual effective divisors for the 34 vertices, with all full Cartier coordinates, re-marked geometric prototypes, actual old translations, and 256 parity witnesses.
+
+The equality locus has a tetrahedron and two isolated points. Actual moving curves of degree −2 and −1 in the two conic K3 constructions exclude the latter. The four tetrahedron vertices are simultaneously images of (0,0,0), (1,0,0), (1/2,1/2,0), (1/2,1/2,1/2) in one marked del Pezzo base-nef cube. The 37-reflection word is factored into a genuine geometric re-marking and an actual old translation; the whole tetrahedron is nonbig and actually effective. The base square is at least one throughout. The eight cube-corner full trace estimates give exact full minimum five at this scale without relying on the fifth del Pezzo plane. The explicit primitive divisors n(U+V−W1)+(2W1−V) have full minimum 5n for every n≥2 and belong to the paid sector. This proves unbounded primitive height even within those known effective germs.
+
+The reviewed ambient base-face theorem supplies one common finite family of rational effective cones for all fixed actual transports of this boundary, with the ambient neighbourhood and input-dependent final words as specified in the manuscript. No uniform radius for varying actual words is asserted. The next real gate is a simultaneous sixteen-dimensional test at arbitrary real first and second Mordell–Weil parameters, followed by control of varying reduced matrices. The first-vector coset up to sign obstructs genuine centering by the old stabilizer whenever that first vector is nonintegral. A complementary residual point has not been exhibited.
+
+B17 §5 and the B18 geometric endpoint and negative-curve constructions retain author-candidate status pending nonauthor review. Exact scopes and source hashes are listed in the manuscript. Both original B18 and new B19 executable outputs replayed byte-for-byte. The B19 files are:
+
+- [round019.md](round019.md), 33,751 bytes, SHA-256 62b545ec0502046d1f557fd919dfe760dfad9492f5f52c13a3e0994e7b8b23c8.
+- [round019_verify.py](round019_verify.py), 18,201 bytes, SHA-256 cd4d3d188c66b5b30e398759ab011eb0f9f2291c71e010f10a49c3e57f50f328.
+- [round019_certificate.json](round019_certificate.json), 336,958 bytes, SHA-256 2dd4b56d7844dece6b3158d4ddd8b1cd82df6fd8f755c2408aef4f4d5e0616ce.
+
+This is one append to the exact 70,925-byte B18 journal prefix, SHA-256 f7995d34ecadfdd5d2688fd1a2ab12ee442dd91daae9d61195453b3f511b7471. Main owns the freeze, nonauthor review and publication.
