@@ -431,3 +431,20 @@ round029.md, 26,289 bytes, SHA-256 194e7a8d69716ff4bca32448ce71415d344ddb92e7e06
 round029_verify.py, 7,584 bytes, SHA-256 7f597d78357f6a4643391c68dc693e904769f7a535e57d06a2bd89fbb39d8679.
 round029_certificate.json, 1,927 bytes, SHA-256 b6cc0569484e111089338a787332085718073a305246fbc5b3d256e2d6abd499.
 The checker reproduced the certificate byte for byte. Incoming journal prefix 108,600 bytes, SHA-256 ed1e0d828dac843fa599e649a1a6e6f520fce92126671ba5ef3c631bd31cd8d9.
+
+## Actual round 030 — nonauthor reviews of the twelfth free lift and the normal-bundle threshold
+
+Fresh informed nonauthor /root/boss3_review_r030b completed one B30 round with two separate source verdicts. Complete arbitrary-dimensional absolute and relative Morrison–Kawamata A+B+C remains OPEN.
+
+I29 APPROVE. Freeze BOSS3-K3-FREE-TWELFTH-AND-NEF-PENCIL-INTERPOLATION-R29-V1, revision 16bb529f704255e0eb545c8a2d34a4899ce443f78d4ca44b9005e2b063b8ea56. The confluence bound uses a fixed finite Cartier algebra and all s+1 cyclic images of the prescribed functional, including nilpotents and finite gluing. Its own Serre extension gives the whole carrier. The primitive and double-class bounds 215n/18 and 65n/3 contradict the required 12n and 22n. The specified punctured eleventh extends through twelve and every representative satisfies b^11 in I^10. The curvilinear-only-charge case, the conditional interpolation of ordinary powers in degrees d>=r+2, the square-colength and primitive Cartier subclasses, the sharp complete intersection, the actual local charts and the two necessary contacts at free13 are verified at their stated scopes.
+
+I30 APPROVE. Freeze BOSS3-K3-NORMAL-THRESHOLD-AND-FULL-CHART-OBSTRUCTION-R30-V1, revision 340375ab584c8b1bd4ae3fbf70dcde13336e6eaa32439df2dff8c685101dae0e. Saturating the actual normal sequence and testing finite curve covers and all exceptional curves identifies its real threshold sigma in [1,2], attained on an integral curve if greater than one. The least ordinary-power separation degree satisfies s_r<=floor(r sigma)+2 for every r>=1 and s_r/r tends to sigma by the singular-curve trace lower bound. The primitive-section, ambient-conormal and primitive-curve free13 consequences retain their separate hypotheses. The quartic sigma=5/4 has distinct nonproper K-trivial and projective non-K-trivial realizations. In the square monomial ideal all powers of b=x^(m-1)y pass, yet the specified local charts first fail at m+2 with exact annihilator (x,y^(m^2-m-1)) modulo every permitted embedded-image correction. General free13, regularity over P, projective Hilbert motion, semiampleness and the parent cone assertions remain open in these sources.
+
+Reports and finite evidence under informed-b:
+
+- round030-review-free12-and-nef-pencil.md, 33,495 bytes, SHA-256 c97b36ab78e286bf31c0f8c25bd37573b27ea67d642e73d19b0c33e1c13d8a0f.
+- round030-review-normal-threshold-and-local-charts.md, 31,093 bytes, SHA-256 3234329496d4c04cf42bc8f8c554899afb97d8bfaefdc8e1ef9917d38eaf4a1f.
+- round030-review-exact.py, 5,494 bytes, SHA-256 51d33d2552b1b65e5f2f8fdff0ac2caf1027dd4aeb1fb4d165ea9aa32f2e0c38.
+- round030-review-exact.txt, 305 bytes, SHA-256 2e23824e735800695f343b31f64d5d616ee3f3f80d614fe8caf973eaf79169eb.
+
+All 18 I29 and 14 I30 content references and both authors' stored outputs matched. The separate reviewer program measures 144 full cyclic Cartier module cuts, 120 ordinary-power traces on two glued branches, and 583 residues under last-order chart corrections. The reports supply the unbounded arguments. Incoming journal prefix 111,149 bytes, SHA-256 b387d9feb08101f27785d6d5fac4fdeb1593886c236f5fbdbc135647e3a3095b.
