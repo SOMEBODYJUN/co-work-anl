@@ -14,6 +14,7 @@
 | [完整超边与回流流程](HYPEREDGE_WORKFLOW.md) | 真实命令、record-file、ALL/OR、条件欠账、局部结论、版本复核和入库 |
 | [原题 spec 模板](spec-template.json) | 平面 JSON，填真实引用并去模板标志后直接传给 `studio init --spec` |
 | [来源及实际复制清单](SOURCES.md) | 原样文件、许可、字节和 SHA；思想借鉴、实际运行依赖分别说明 |
+| [Plane 式解题蜂群评估](PLANE_SWARM_ASSESSMENT.md) | 对照现有研究工作室，提出义务认领与回执的有界原型；尚未实现 |
 
 ## 平时怎样工作
 
