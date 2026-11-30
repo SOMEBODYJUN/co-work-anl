@@ -492,3 +492,15 @@ Fresh I22 creation was aborted before dispatch twice, with no reason returned an
 A23 author manuscript40409 bytes SHA92d5069c08f9fd799764122f7881b7e88f4c074c3d3aa87077bbb6b0fc97d148 and artifact refs verify; the full60788-byte incoming journal prefix is unchanged. Its exact candidate was frozen at8558736103f031ad568343162de393b679eeef7362691b3ed994993bb9605b0a. Fresh /root/boss3_review_r024 actually launched at6.2-astra/max/none, demonstrating that new-spawn availability recovered after the two aborted I22 attempts. A24 is the sole pure reviewer; actual I22 and B20 same-agent continuations remain substantive.
 
 The first candidate checkpoint stopped at its whitespace gate before creating a commit. Main removed three excess I21 EOF newlines and two B19 end-of-line spaces, preserving original hashes and exact reversible changes in session-20261130-whitespace-normalization.json. The normalized proof texts have the same mathematics; no frozen A23 bytes were changed. Both executable replays match their certificates byte-for-byte. Completed actual totals21/23/19=63, of which1/1/1 are this session. Full arbitrary-dimensional MKC remains OPEN.
+
+
+## 2026-11-30 — Three-candidate checkpoint verified
+
+The completed I21/A23/B19 candidates and exact receipts were pushed successfully. The checkpoint first created2090b641f306accf091df03fd79bba89d9dd2daf, then safely merged and pushed6099d59c96c33d8d1756e92b31e33578bcc5337d; the observed remote tip was identical. The concurrent remote changes affected only the agent-design README and PLANE_SWARM_ASSESSMENT, with no mathematical-source change. All15 frozen A23 content references were reverified. The receipt was saved as session-20261130-candidates2-checkpoint.json after the push. Active I22/B20/A24 drafts were excluded from that checkpoint. No new completed round or theorem promotion is created by this journal entry.
+
+
+## 2026-11-30T16:51:26.496673+00:00 — B20 closed and fresh B21 actually launched
+
+B20 fixed manuscript31077 bytes SHA024327b8b6dcd6700651de0a5dab866091f0058eba69dbe337ffdafdb346f5ee; journal78277 bytes preserves all74590 B19 bytes. Main replayed the embedded exact arithmetic, with no nonauthor theorem approval inferred. The all-old-conic envelope is strictly too large; the dimension-free parabolic lemma is realized on one specified transverse plane and gives distinct psef/movable quadratic thresholds, plus a finite sufficient presentation on its full-minimum reduced sector. General residual rays and varying markings remain open.
+
+Fresh substantive /root/boss3_execution_r021 was actually spawned with gpt-6.2-astra/max/none for transformed actual elliptic-degree constraints and general paired-real residual coverage at P5. Actual completed totals21/23/20=64; session1/1/2. Active I22 and A24 are not yet counted. Full MKC remains OPEN.
