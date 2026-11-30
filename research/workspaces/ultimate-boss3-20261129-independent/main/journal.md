@@ -513,3 +513,26 @@ I22 manuscript23824 bytes SHAd71757f9a5850c3fa60b9470d2b2a4523e969fa27787834b818
 A24 closed42436-byte nonauthor report SHA02d807ccd3ff0262a8ce1ba6eada53aeb771775463b0eae1244146d55b70f6d6, retaining63039 journal bytes. V1 changes-required was formally bound: its Q-factorial results and scoped arithmetic statement are approved separately, but non-Q-factorial local wall usage needs proof. Main supplied a new42929-byte V2 SHA22008883f9fb8fdbe18fe8dae6a171e1503c454dd4f2ca21069d89ebe8cd1260, preserving V1, adding the full Cartier-slice lemma and bibliographic distinction. The first V2 artifact attempt rejected its informed-a ownership because the current line agent is the reviewer; before any artifact was saved Main corrected ownership to Main, never adding the reviewer as author. New freeze491eb53fcf4da64863fdbe82bbdec4b69c2679a6f87b3c90c8e3b20f61f96bdf is under actual same-round A24 delta review. No theorem is promoted.
 
 B20 checkpoint retained local74c1ba176f0c7313910f6a985a7dd7d97fa8e6ef when the remote diverged while newly closed I22/A24 journals were dirty. Retry includes their completed bytes; no reset, force or lost manuscript. Actual completed totals22/24/20=66; session2/2/2. Active fresh I23/B21 and same-round A24 delta. Full arbitrary-dimensional absolute/relative MKC OPEN.
+
+
+## 2026-11-30T17:09:03.629762+00:00 — Exact source repair approved; publication metadata under review
+
+After preserving all outgoing checkpoint paths, the merged push succeeded at36635b1e5eab4436ae6887991bd73465b790b674 with matching remote tip. Remote changes were only agent-design documentation, including the unimplemented ten-Boss discussion; no source mathematical delta. All17 A23 V2 frozen refs remained valid. A24 approved the exact V2 Cartier-slice source; its14650-byte delta report SHA159c302b1382393612b4d659f6c405ca18804221631b531def2ba4a1f1935fc6 is bound.
+
+Main prepared a complete44430-byte canonical copy and metadata. A24 rejected publication V1 because the summary replaced norm tending to infinity with mere unboundedness, and because one candidate-state batch mixed proved and conditional objects. These are retained findings; the original V2 mathematical approval is unchanged. Separate established/two-proved and conditional/one-conditional V2 declarations now preserve the right quantifier and all common evidence. Both exact new freezes are under actual same-round A24 review; no register or promote yet. No copy supplement increments rounds.
+
+Main also wrote a separate, unreviewed norm-derivative/contraction question and actual-unit/Chern-invariant candidate. These are not part of the frozen publication and not counted as another subagent round. Fresh I23 and B21 continue genuine mathematics. Full MKC remains OPEN.
+
+
+## 2026-11-30T17:15:54.699053+00:00 — Split field-norm scopes approved and registered; fresh A25/B22
+
+A24 approved both exact publication V2 freezes. Its18813-byte final report SHAee9681d2113a8c365a9324c4670e06d7974eafd18f8b6fd18e6151d96398598b and full70832-byte journal preserve all prior report/journal bytes. Main bound both reviews, promoted and registered the two-proved increment followed by the conditional increment. Actual registry raw hashes match A24's independent projections exactly:9bf18a10232e0f756bba9028e7c461a73c06f2d0d4ba6c2a632ca772ac55dc96, theneb5304b6fae55ea3c5a9d24a380762ffc925d5f01c43bc08623959fcf3372e4e. All3915 prior objects,5446 prior material rows and2760 edges survive; six new material rows have all three owners. Structure check/build pass, not a mathematical certification. Publication still awaits the two-plan push.
+
+B21 closed39075-byte candidate SHAdeeb75b8acfee13a037cf9cb02e80b4967f08451ca5bf0e8d7e3fb243576b03c, with exact finite replay and complete78277-byte journal prefix. The substantive actual next tasks were freshly spawned: B22 on the compact positive-degree residual and A25 on boundary-assisted local walls/Chern recognition/finite-image tangency. Isolated I23 is still active and uncounted. Actual completed totals22/24/21=67; session2/2/3. Copy reviews and Main notes add no rounds. The complete arbitrary-dimensional absolute/relative target remains OPEN.
+
+
+## 2026-11-30T17:20:28.082180+00:00 — I23 all-k candidate closed; fresh I24 switches to the global unpaid gate
+
+I23 manuscript48342 bytes SHAabce1762b8509c2ed9834bb9e936ee637d793cc1c85b3d073795a6fe20d487c2, two scripts and1388-byte certificate verified. Main ran the exact moment checker, finite self-tests and k3 capped at order6; the combined stdout equals the certificate. No unrestricted M5 was computed or claimed. Entire79220-byte journal prefix is preserved. The all-k node/finite-certificate argument remains an author candidate with explicit I21 balance and I13/I17/I20 global dependencies.
+
+Fresh isolated I24 was actually spawned at6.2-astra/max/none, prioritizing the global arbitrary-lci quadratic degree-eleven/free-extension bridge rather than another isolated local k. Active substantive agents are I24/A25/B22. Actual completed counts23/24/21=68; this session3/2/3. The requested500-per-line ceiling has not been reached. Full MKC OPEN.

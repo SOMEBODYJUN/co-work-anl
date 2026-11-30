@@ -1,0 +1,3 @@
+# Actual fresh substantive B22
+
+Actually spawned gpt-6.2-astra/max/fork none after B21 author closure. Current own journal prefix82582 bytes SHA679ae9c0cef4429d513b04e7f9df9916ad777d063ff05c72f9aa00784d52f795 must be preserved. Read exact B21 and challenge bearing steps; its degree floor is for the named actual OLD family, not all full-group transports. Seek a real geometric cover, exclusion or unclassified actual effective movable point in the remaining compact positive-degree set. Retain all candidate and geometry dependencies. No dispatch counts as a completed round; Main owns Git/RUN/registry.
