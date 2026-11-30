@@ -418,3 +418,16 @@ round028-review-unrestricted-free-eleventh.md, 39,594 bytes, SHA-256 67a28b09a2c
 round028-review-check.py, 7,682 bytes, SHA-256 d27207432eb1d185078669f9ad98878a3e9c15578f8a636efa4bec15a810f297.
 round028-review-certificate.txt, 344 bytes, SHA-256 5b3782c39b8d2c0ef4caf8bbc5ef3fe52941a2098a84e4f8e5bbd504da90d144.
 Incoming journal prefix 105,542 bytes, SHA-256 2750b9de2f245086b02891750cefa0e7d507d928b75431b42e5c76d6643bfb0f.
+
+## Actual round 029 — a uniform gap for all positive transported elliptic degrees
+
+Boss3 informed-b execution /root/boss3_execution_r029. Author candidate for independent review. On the fixed very general complex diagonal banana threefold, the full rank-five field block followed by arbitrary old maps is minimized by one ordinary nearest point of the integer five-lattice before the binary reduction. In all twenty coordinates the sum of the first four component rows equals p−2b. For odd exponents an actual old binary involution removes that term from the polarization. In an old-trace-minimal marking the full field-then-old test at h>0 is exactly 0≤n_i≤h for every i.
+
+For every real nonbig closed-movable original full-group minimum in the B22 box, each actual B15 fibre degree in every absolute marking is zero or at least ε_X=7/(8L_X)>0. Equations (6)–(8) use all nine split prime pairs to put a nonbig degree-h input within a fixed rational polytope times h of one of the five K3 pencils, after an actual field translation. Returning the effective K3 lift to the original marking forces a cost of at least 7/8 in the box. This uses the every-word conic and triple trace minima 2 and 4 and their equality matrices. Adding a positive multiple of the old fibre preserves the original minimum and polarization and gives a big actual-effective approximation for arbitrary closed inputs. The fixed finite geometric constants in (13) are defined but not numerically enumerated.
+
+If the least old-family degree is positive, B26/B27 rules out every zero alternative, so the entire full-family infimum is at least ε_X, independently of the size of the marking. A displayed original minimum with any degree strictly between zero and ε_X is big. This supplies no upper bound on word length or attainment of the positive infimum. Existence or an actual-effective neighbourhood cover on the remaining positive locus, and the unrestricted absolute and relative Morrison–Kawamata A+B+C mission, are open. No B17–B21 census or positive gap is used.
+
+round029.md, 26,289 bytes, SHA-256 194e7a8d69716ff4bca32448ce71415d344ddb92e7e0654905c8ead826474cfd.
+round029_verify.py, 7,584 bytes, SHA-256 7f597d78357f6a4643391c68dc693e904769f7a535e57d06a2bd89fbb39d8679.
+round029_certificate.json, 1,927 bytes, SHA-256 b6cc0569484e111089338a787332085718073a305246fbc5b3d256e2d6abd499.
+The checker reproduced the certificate byte for byte. Incoming journal prefix 108,600 bytes, SHA-256 ed1e0d828dac843fa599e649a1a6e6f520fce92126671ba5ef3c631bd31cd8d9.
