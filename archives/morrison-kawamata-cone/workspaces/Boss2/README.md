@@ -4,7 +4,7 @@
 
 ## 当前研究与恢复
 
-写下正在做什么、文件位置、当前卡点与下一步，恢复时从这里接续。
+接续完整锥猜想时，先读 [11 月 29 日开始的研究日志](../../../../research/workspaces/ultimate-boss2-20261129/main/journal.md)，从末尾的实际进展和待办继续。它沿用 Boss2 和原题。11 月 23 日的[开题日志和辅助结果](../../../../research/workspaces/ultimate-boss2-20261123/main/journal.md)供查阅早期论证。
 
 ## 个人材料与备份
 

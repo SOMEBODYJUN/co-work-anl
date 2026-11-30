@@ -1,10 +1,14 @@
 # 仓库工作规则
 
-本树只服务当前数学研究。旧 2.5.3、第三阶段批次、公屏、清点台账、阶段身份和派生验收已删除；不得重新创建这些路由，也不得把它们当作研究前置条件。
+按用户给的目标和授权开始工作。用 `work.py open` 读根规则，按需取文件。续接研究时，先从原 Boss 的工作区找最近的日志和断点。普通仓库任务可以直接做；研究身份和存档绑定留给需要写研究工作室的任务。
+
+有实质进展就保存并提交。任务未完成也记录已经验证的结果、文件位置和下一步，按授权推送。及时报告影响任务的发现、卡点和实际提交结果。
+
+写提示词或交接稿时，读 [提示词和交接稿](prompts/writing.md)。其他任务按需要查阅下面的仓库规则。
 
 ## 研究入口
 
-- `work.py start` 绑定明确的 Boss 身份和研究存档。
+- 需要研究写入身份时，用 `work.py start --resume` 绑定原有 Boss 和研究存档；续接已有记录时沿用实际 RUN。
 - `research studio` 保存 Main、独立障碍线、idea 和执行线的 RUN、journal、反馈、冻结和回流记录。
 - `research search/show/context/frontier` 读取现有对象、完整超边、替代路线和未付义务。
 - `research check/build` 做当前 registry、证据和超边的结构核对与投影构建。
@@ -22,4 +26,4 @@ Main 看超边和简短回执，负责路线选择、派工和发布。idea 子�
 
 正式数学在 `archives/`；必要复现输入、程序和证书在 `tools/evidence/` 或 `tools/evidence/canonical/`；唯一当前登记是 `research/registry.json`；正式超边在 `map/edges/`。阶段证据迁移后只能引用新的 canonical 路径，不能保留旧阶段路径或悬空 SHA。
 
-个人未完成研究可以保存到 `archives/<问题>/workspaces/<Boss>/`，连续 RUN 状态在 `research/runs/`。失败和开放问题照实保存，不为填表制造节点、边或公屏消息。
+个人未完成研究可以保存到 `archives/<问题>/workspaces/<Boss>/`，连续 RUN 状态在 `research/runs/`。旧阶段流程已退役。失败和开放问题照实保存。

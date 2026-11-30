@@ -152,6 +152,66 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('已保留', result.stderr)
         self.assertEqual(draft.read_text(), 'A useful local change after interruption.\n')
 
+    def open_checkout(self, *options):
+        result = subprocess.run([sys.executable, str(self.bootstrap), '--repo', str(self.clone),
+                                 'open', '--remote', str(self.remote), *options],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_open_only_hydrates_requested_paths_and_retains_local_work(self):
+        filename = 'archives/customer-attraction/a [draft]*.md'
+        (self.source / filename).write_text('Original notes.\n')
+        self.git(self.source, 'add', '--', filename)
+        self.git(self.source, 'commit', '-qm', 'Add a path with literal glob characters')
+        self.git(self.source, 'push', '-q', str(self.remote), 'research-test')
+
+        first = self.open_checkout('--branch', 'research-test')
+        self.assertTrue(first['sparse'])
+        self.assertIn('README.md', first['entries'])
+        self.assertEqual(self.git(self.clone, 'config', '--get-regexp', r'^wcg\.'),
+                         'wcg.branch research-test')
+        self.assertFalse((self.clone / 'archives').exists())
+        local = self.clone / 'README.md'
+        local.write_text('Draft kept in unfinished work.\n')
+
+        hydrated = self.open_checkout('--path', filename)
+        self.assertTrue(hydrated['sparse'])
+        self.assertEqual((self.clone / filename).read_text(), 'Original notes.\n')
+        archive = self.clone / 'archives/customer-attraction/README.md'
+        self.assertFalse(archive.exists())
+        complete = self.open_checkout('--full')
+        self.assertFalse(complete['sparse'])
+        self.assertTrue(archive.is_file())
+        self.assertEqual(local.read_text(), 'Draft kept in unfinished work.\n')
+
+    def test_open_syncs_and_checkpoints_explicit_paths_without_a_boss(self):
+        shutil.copy2(self.bootstrap.parent / 'tools/checkpoint.py', self.source / 'tools/checkpoint.py')
+        self.git(self.source, 'add', 'tools/checkpoint.py')
+        self.git(self.source, 'commit', '-qm', 'Use the real checkpoint tool')
+        self.git(self.source, 'push', '-q', str(self.remote), 'research-test')
+        first = self.open_checkout('--branch', 'research-test')
+        self.assertTrue((self.clone / 'tools/checkpoint.py').is_file())
+
+        (self.source / 'AGENTS.md').write_text('Keep one set of root rules.\n')
+        self.git(self.source, 'add', 'AGENTS.md')
+        self.git(self.source, 'commit', '-qm', 'Update rules')
+        self.git(self.source, 'push', '-q', str(self.remote), 'research-test')
+        self.assertEqual(self.open_checkout()['head'], first['head'])
+        updated = self.open_checkout('--sync')
+        self.assertIn('AGENTS.md', updated['entries'])
+        self.assertNotEqual(updated['head'], first['head'])
+
+        draft = self.clone / 'README.md'
+        draft.write_text('Save a reusable draft.\n')
+        result = subprocess.run([sys.executable, str(self.bootstrap), '--repo', str(self.clone),
+                                 'checkpoint', 'README.md', '--local-only', '-m', 'Save progress'],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        self.assertEqual(snapshot['files'], ['README.md'])
+        self.assertEqual(snapshot['status'], 'local-only')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore one research conversation, collaborate, and checkpoint its own archive."""
+"""Open the repository, run its tools, and save scoped changes."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import signal
@@ -22,6 +22,7 @@ REMOTE = "https://github.com/SOMEBODYJUN/co-work-anl.git"
 TOOLS = "tools"
 DEFAULT_SAVE = "customer-attraction"
 DEFAULT_BRANCH = "rebuild/research-v2"
+OPEN_PATTERNS = ("/*", "!/*/", "/prompts/", "/tools/*.py")
 START_COMMAND = "__wcg_start_v1__"
 START_RECEIPT = "WCG_START_HANDOFF_V1"
 # Stable launcher inputs, independent of the public CLI and its defaults.
@@ -140,7 +141,7 @@ def default_repo():
 def checked_repo(path):
     repo = Path(path).resolve()
     if not repo.is_dir() or not (repo / ".git").exists():
-        raise Stop("先执行 start 恢复这个工作目录。")
+        raise Stop("先执行 open 打开仓库。")
     actual = Path(value(repo, "rev-parse", "--show-toplevel")).resolve()
     if actual != repo:
         raise Stop("--repo 应指向仓库根目录。")
@@ -221,18 +222,18 @@ def sync(repo, env, allow_legacy=False, target=None):
             return finish_sync(repo,{"status": "synced", "branch": target, "remote_tip": tip,
                     **({"main": tip} if target == "main" else {}), "preserved_work": True})
         stash = None
-        if run(repo, "status", "--porcelain", timeout=TRANSFER_TIMEOUT).stdout:
+        if run(repo, "status", "--porcelain", env=env, timeout=TRANSFER_TIMEOUT).stdout:
             run(repo, "stash", "push", "--quiet", "--include-untracked", "-m", "work sync " + uuid.uuid4().hex,
-                timeout=TRANSFER_TIMEOUT)
+                env=env, timeout=TRANSFER_TIMEOUT)
             stash = value(repo, "rev-parse", "refs/stash")
         merged = run(repo, "-c", "user.name=WCG Researcher", "-c",
                      "user.email=wcg@users.noreply.github.com", "merge", "--no-edit", tip,
-                     check=False, timeout=TRANSFER_TIMEOUT)
+                     env=env, check=False, timeout=TRANSFER_TIMEOUT)
         if merged.returncode:
             run(repo, "merge", "--abort", check=False, timeout=TRANSFER_TIMEOUT)
         restored = None
         if stash:
-            restored = run(repo, "stash", "apply", "--index", stash, check=False, timeout=TRANSFER_TIMEOUT)
+            restored = run(repo, "stash", "apply", "--index", stash, env=env, check=False, timeout=TRANSFER_TIMEOUT)
             if restored.returncode == 0:
                 # Remove only our own saved copy after every byte was reapplied.
                 if value(repo, "rev-parse", "refs/stash") == stash:
@@ -404,7 +405,7 @@ def visit(repo, env, save, who, path="README.md", branch=None):
             "commit": tip, "path": target, "text": content}
 
 
-def clone_for_start(repo, remote, target, env):
+def clone_for_start(repo, remote, target, env, *, sparse_paths=None):
     repo.parent.mkdir(parents=True, exist_ok=True)
     # Publish a complete checkout atomically. A killed transfer can only leave a
     # disposable staging directory, never a half-initialized research clone.
@@ -416,8 +417,12 @@ def clone_for_start(repo, remote, target, env):
             raise Stop("目标目录有其他文件；请为仓库指定空目录。")
         with tempfile.TemporaryDirectory(prefix=f".{repo.name}.download-", dir=repo.parent) as stage:
             checkout = Path(stage) / "checkout"
-            run(repo.parent, "clone", "--quiet", "--depth=1", "--single-branch",
+            clone_options = ["--filter=blob:none", "--sparse"] if sparse_paths is not None else []
+            run(repo.parent, "clone", "--quiet", "--depth=1", "--single-branch", *clone_options,
                 "--branch", target, "--", remote, str(checkout), env=env, timeout=TRANSFER_TIMEOUT)
+            if sparse_paths is not None:
+                run(checkout, "sparse-checkout", "set", "--no-cone", "--",
+                    *OPEN_PATTERNS, *sparse_paths, env=env, timeout=TRANSFER_TIMEOUT)
             checkout.rename(repo)
         return True
 
@@ -439,6 +444,82 @@ def finish_legacy_checkout(repo, head):
         if run(repo, "diff", "--quiet", "HEAD", check=False).returncode:
             raise Stop("首次检出中的本地改动已保留；保全草稿后重试。")
         run(repo, "config", "--local", "--unset", "wcg.bootstrapCheckout")
+
+
+def checkout_pattern(raw):
+    name = raw.rstrip("/")
+    path = PurePosixPath(name)
+    if (not name or path.is_absolute() or path.as_posix() != name or name == "."
+            or any(part in {"..", ".git"} for part in path.parts)
+            or any(char in name for char in "\\\x00\r\n")):
+        raise Stop("--path 须为仓库内的相对文件或目录。")
+    return "/" + re.sub(r"([*?\[\] ])", r"\\\1", name)
+
+
+def open_repo(args):
+    repo = Path(args.repo).expanduser().resolve()
+    patterns = [checkout_pattern(name) for name in args.path]
+    if args.token_file:
+        args.token_file = str(Path(args.token_file).expanduser().resolve())
+        if Path(args.token_file).is_relative_to(repo):
+            raise Stop("凭据文件请放在仓库外。")
+    existing = (repo / ".git").exists()
+    mode = args.auth or (local_config(repo, "wcg.auth") if existing else "") or "token"
+    remote = repository_url(args.remote, mode)
+    created = False
+    if not existing:
+        target = checked_branch(Path.cwd(), args.branch or DEFAULT_BRANCH)
+        created = clone_for_start(repo, remote, target, environment(args.token_file, mode=mode),
+                                  sparse_paths=None if args.full else patterns)
+    repo = checked_repo(repo)
+    check_origin(repo, remote)
+    branch = value(repo, "branch", "--show-current")
+    target = checked_branch(repo, args.branch or branch)
+    if branch != target or local_config(repo, "wcg.branch") not in {"", target}:
+        raise Stop("当前检出绑定其他分支；请为目标分支指定自己的 --repo。")
+    head = value(repo, "rev-parse", "HEAD")
+    finish_legacy_checkout(repo, head)
+    env = auth(repo, args, bind=False) if args.sync and not created else None
+    synced = sync(repo, env, target=target) if env is not None else None
+    with write_lock(repo):
+        sparse = run(repo, "config", "--bool", "--get", "core.sparseCheckout", check=False).stdout.strip() == b"true"
+        if sparse and args.full:
+            run(repo, "sparse-checkout", "disable", env=env or auth(repo, args, bind=False), timeout=TRANSFER_TIMEOUT)
+            sparse = False
+        elif sparse and patterns and not created:
+            env = env or auth(repo, args, bind=False)
+            cone = run(repo, "config", "--bool", "--get", "core.sparseCheckoutCone", check=False)
+            paths = patterns
+            if cone.stdout.strip() == b"true":
+                paths = []
+                for raw in args.path:
+                    name = raw.rstrip("/")
+                    kind = run(repo, "cat-file", "-t", "HEAD:" + name, env=env, check=False)
+                    paths.append(str(PurePosixPath(name).parent) if kind.stdout.strip() == b"blob" else name)
+            run(repo, "sparse-checkout", "add", "--", *paths, env=env, timeout=TRANSFER_TIMEOUT)
+        run(repo, "config", "--local", "wcg.branch", target)
+        bind_auth(repo, args, mode)
+    head = value(repo, "rev-parse", "HEAD")
+    entries = [name for name in ("AGENTS.md", "START-HERE.md", "README.md", "prompts/README.md")
+               if (repo / name).is_file()]
+    print(json.dumps({"status": "ready", "repo": str(repo), "branch": branch, "head": head,
+                      "remote_tip": head if created else synced["remote_tip"] if synced else None,
+                      "sparse": sparse, "entries": entries}, ensure_ascii=False))
+    return 0
+
+
+def repository_url(remote, mode):
+    if mode == "ssh" and remote == REMOTE:
+        remote = "git@github.com:SOMEBODYJUN/co-work-anl.git"
+    if not remote or remote.startswith("-") or SECRET.search(remote.encode()) or re.search(r"https?://[^/]*@", remote):
+        raise Stop("仓库地址请使用普通 Git URL。")
+    return remote
+
+
+def check_origin(repo, expected):
+    origin = value(repo, "remote", "get-url", "--all", "origin")
+    if origin != expected or value(repo, "remote", "get-url", "--push", "--all", "origin") != origin:
+        raise Stop("目标目录的 origin 与指定仓库不一致；请使用这个仓库自己的目录。")
 
 
 def verified_receipt(receipt, repo, target, head, program_sha):
@@ -487,12 +568,8 @@ def start(args, *, receipt=None, require_receipt=False):
         if Path(args.token_file).is_relative_to(repo):
             raise Stop("凭据文件请放在仓库外。")
 
-    remote = args.remote
     auth_mode = args.auth or (local_config(repo, "wcg.auth") if (repo / ".git").exists() else "") or "token"
-    if auth_mode == "ssh" and remote == "https://github.com/SOMEBODYJUN/co-work-anl.git":
-        remote = "git@github.com:SOMEBODYJUN/co-work-anl.git"
-    if not remote or remote.startswith("-") or SECRET.search(remote.encode()) or re.search(r"https?://[^/]*@", remote):
-        raise Stop("仓库地址请使用普通 Git URL。")
+    remote = repository_url(args.remote, auth_mode)
 
     created = False
     if not (repo / ".git").exists():
@@ -505,9 +582,7 @@ def start(args, *, receipt=None, require_receipt=False):
         clone_env = environment(args.token_file, mode=auth_mode)
         created = clone_for_start(repo, remote, target, clone_env)
     repo = checked_repo(repo)
-    origin = value(repo, "remote", "get-url", "--all", "origin")
-    if origin != remote or value(repo, "remote", "get-url", "--push", "--all", "origin") != origin:
-        raise Stop("目标目录的 origin 与本研究仓库不一致；请使用本研究的独立目录。")
+    check_origin(repo, remote)
     if local_config(repo, "wcg.curationRun") or local_config(repo, "wcg.workflowRun"):
         raise Stop("当前目录绑定旧阶段；请为研究使用独立目录。")
     target = branch_id(repo, args.branch)
@@ -620,6 +695,14 @@ def main():
     p.add_argument("--auth", choices=("token", "ssh"))
     p.add_argument("--save", help="研究存档 ID；首次启动显式指定")
     sub = p.add_subparsers(dest="command", required=True)
+    open_parser = sub.add_parser("open", help="打开仓库，读根规则，再按任务取需要的文件")
+    open_parser.add_argument("--remote", default=REMOTE)
+    open_parser.add_argument("--branch")
+    open_parser.add_argument("--path", action="append", default=[], help="补齐指定文件或目录，可重复")
+    open_parser.add_argument("--full", action="store_true", help="检出整棵树，用于需要全库文件的任务")
+    open_parser.add_argument("--sync", action="store_true", help="同步已有检出并保留本地工作")
+    open_parser.add_argument("--auth", choices=("token", "ssh"), default=argparse.SUPPRESS)
+    open_parser.add_argument("--token-file", default=argparse.SUPPRESS)
     start_parser = sub.add_parser("start", help="恢复研究仓库并绑定数学研究身份")
     start_parser.add_argument("--actor", help="显式 Boss 编号；首次启动必须提供")
     start_parser.add_argument("--adopt-legacy", action="store_true")
@@ -660,6 +743,8 @@ def main():
     checkpoint.add_argument("--publish-only", action="store_true")
     checkpoint.add_argument("--review-plan", action="append", default=[])
     a = p.parse_args()
+    if a.command == "open":
+        return open_repo(a)
     if a.command == "start":
         return start(a)
     repo = checked_repo(a.repo)
@@ -671,15 +756,12 @@ def main():
     env = environment() if a.command == "checkpoint" and a.local_only else auth(repo, a)
     if a.command == "github":
         return subprocess.call([sys.executable, str(repo / TOOLS / "github_resources.py"), "--repo", str(repo), *a.args], env=env)
-    who = actor(repo)
-    save = save_id(repo, a.save)
     if a.command == "sync":
         print(json.dumps(sync(repo, env), ensure_ascii=False)); return 0
-    if a.command == "workspace":
-        print(json.dumps(workspace_init(repo, save, who, a.resume), ensure_ascii=False)); return 0
-    if a.command == "visit":
-        print(json.dumps(visit(repo, env, save, a.actor, a.path, a.branch), ensure_ascii=False, indent=2)); return 0
     if a.command == "checkpoint":
+        if not a.paths or a.save is not None:
+            actor(repo)
+            save_id(repo, a.save)
         command = [sys.executable, str(repo / TOOLS / "checkpoint.py"), "--repo", str(repo), *a.paths]
         if a.message: command += ["-m", a.message]
         if a.create_branch: command.append("--create-branch")
@@ -687,6 +769,12 @@ def main():
         if a.publish_only: command.append("--publish-only")
         for plan in a.review_plan: command.extend(["--review-plan", plan])
         return subprocess.call(command, env=env)
+    who = actor(repo)
+    save = save_id(repo, a.save)
+    if a.command == "workspace":
+        print(json.dumps(workspace_init(repo, save, who, a.resume), ensure_ascii=False)); return 0
+    if a.command == "visit":
+        print(json.dumps(visit(repo, env, save, a.actor, a.path, a.branch), ensure_ascii=False, indent=2)); return 0
     raise Stop("未知研究命令")
 
 
