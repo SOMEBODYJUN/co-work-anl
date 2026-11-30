@@ -1,0 +1,12 @@
+# A22 same-round extension: exact frozen I20 all-order candidate
+
+Extend the ongoing actual A22 review to this now-closed direct continuation of the I13-I19 chain before final closure. This is part of A22, not another round. Preserve all seven original artifact verdicts separately and add an exact I20 verdict. Main's later dispatch does not rewrite the historical I19 conditional scope.
+
+I20 source independent/round020.md:45462 bytes SHA fbdedcf76629587eea8b75e9f166ca31d85a46c0ba79eb72bc9eb8f67f666332. Its exact new checker5261/SHA08f3335ef667f47e520372dc895afd8ab564d2bca14434f5e488470fc9d15462 replays to certificate689/SHA6767b8fd34968c7e25a70a9d69d771f373375a2c125861f7243d41a1d581f1b1; Main independently reproduced those bytes.
+Freeze BOSS3-K3-ALL-ORDER-SQUARE-SQUARE-JET-EXCLUSION-AND-PROJECTIVE-MOTION-R20 revisiond5e84b73ffc085c398b13a8de9d68eb97fdbe2ff7cde625c88c49a174a293b4a wrapperSHAeca85d62b6446ea30b457d0df485b78f552655001935bab55651a0a498c66489. All26 content refs are in records/independent-r20-review-input.json and verified by Main.
+
+New claims require new proof scrutiny. Reconstruct the secondary first-defect filtration, all eligible lower coefficients, sheared moment distributions, seven exact equations and full signed quadratic inverse contribution. Show why the extreme residues receive no omitted terms. Recentring over the primary parameter must preserve the specified actual jet and original Artin truncation; division by T cannot silently introduce negative powers. Verify the 6k/10k moment budgets, all earlier slopes and both orientations. The even/odd balanced conclusions retain their exact I18/I19 dependencies; sextic least bound is only21..46. Distinguish uniform finite existence from the explicit odd formula.
+
+The global consequence additionally uses a regular quadratic start. Check I20's appeal to I17's ACTUAL mixed tenth with4tau<n after squares are uncharged and tau<=n/8, rather than treating unrestricted arbitrary-lci free10 as paid. Audit the H1(A)=0 graph corrections, compatible embedded flat Hilbert arcs for every normal tangent, and minimal-completed-local-ring argument. Separate arbitrary lci companions at higher failures from the all-square/curvilinear global Hilbert claim and the unconditional length<=8 starting subclass. Any repair invented by you remains a candidate for fresh review. Full MKC remains OPEN.
+
+Use the existing A22 output and journal prefix; no proof/registry/Git mutations. Return separate precise verdicts and receipts for all eight exact inputs.
