@@ -467,3 +467,20 @@ Fixed B31 files under informed-b:
 - round031-certificate.json, 1,362 bytes, SHA-256 df5282c0b9959609562c642a9ab8ddc7101455ac2ddfafc55b5f5f693d5dd48f.
 
 Incoming journal prefix 114,324 bytes, SHA-256 8c03da2213f798c3ad2a2797744d54863f94a07714ed1fc214b2796555983433.
+
+## Actual round 032 — separate nonauthor reviews of the two prescribed K3 branch regularizations
+
+Boss3 informed-b /root/boss3_review_b032. This is one completed substantive review round of two frozen sources. The two reports give mathematical review of the existing arguments. There is no new author repair.
+
+**I31 APPROVE.** Source 0f4b096d0eb11678b9c5c548265be2f4bd8db293f058cd71f916a09c9f2367f8, 36,493 bytes, author /root/boss3_independent_r031. Freeze BOSS3-K3-CANONICAL-TORIC-REGULARIZATION-HILBERT-R31-V1, revision e09a5fea53165efe8cac500c5fba537920fd85b4aace053dedd7f48a00db7f5a, raw d24f9f633504fb7dcb694d1bd169ebdb7bd878d8e9ee483d4ee735ad6ba86356. At the selected normalization germs, local Q-Gorensteinness or the specified toric-pair condition regularizes the actual compatible all-order punctured branch. This gives a smooth Hilbert germ of dimension 2+n/2 and projective motion. The index-three volume flow, nonreduced length-sixteen ideal, toric nontorsion model, compact degree-eight fourfold and primitive embedding exclusions at n=4,6 pass. The compact nodes are Gorenstein, with nontorsion central surface class. The d≥2 toric normalization is the distinct non-Q-Gorenstein example.
+
+**I32 APPROVE.** Source 532ea17039228d4d1ce5b45b657785d0306e08772c59151e279e581609cecaac, 43,956 bytes, authors /root and /root/boss3_independent_r032. Freeze BOSS3-K3-ALL-ORDER-REGULARIZATION-QUADRATIC-HILBERT-R32-V1, revision fae84895f6416990de5ee6eb46d788fc770b55e94a262268142752c5cd04f79b, raw acf0f1afe470948799d6f46b28b15255134a0a91ec9b7b60835845489365f68d. A relative scaled klt MMP gives a plt model over the same finite normalization. Surface adjunction and negativity identify its central K3, and the full minimal-index cyclic cover, purity and principal-divisor connectedness force Cartier index one. The smooth projective model keeps the actual lower maps and complete conductor image. Its basepoint-free P^(2+n/2) gives all Hilbert tangents, a rational component and the same hypersurface sweep. In the compact example h0(X,mY)=1 for every m>0.
+
+Reversion of the actual curved overlap, including all higher coefficients, integration and shearing annihilate the successive supported functional by I_P^(floor((m−1)/(k−1))−1). Full ideal-power interpolation for k≥3 proves that any regular quadratic extends. Regular quadratic existence, compatible all-order punctured existence and compatible all-order regular existence are equivalent. Sigma=1 is sufficient. The unqualified final word “quadratic” in I32's list of open problems means the always available punctured quadratic. Automatic regular-quadratic existence remains open. Failure would require sigma>1, a nonzero regular quadratic residue and a first actual punctured obstruction at order at least thirteen. The full absolute and relative ordinary MKC A+B+C remains OPEN.
+
+Final B32 files under informed-b:
+
+- round032-review-canonical-toric-regularization.md, 23,914 bytes, SHA-256 5f1950dc570e620d04bf4617638e3f9bf76b98a22e6bcdcf4c1ef77d13c1875c.
+- round032-review-prescribed-mmp-quadratic.md, 39,382 bytes, SHA-256 a0eacffde89a543242b05c68c8bedca32a17c1c2b89fb35720516e03c2ea86c6.
+
+All 17 I31 and 16 I32 frozen referents and both stored certificates matched exactly. The respective stdout digests are 225a4091a11eda3157c7653954379e1e0a933ba982b9054291392ab767c0a332 and 06bf158976740a54411b88b17f719959f67cac62a277d4b5fa359c0aec63d9bd. An additional exact rational test matched all 165 direct and Lagrange coefficients through eleven across fifteen curved trials. The reports give the unbounded proofs and scopes. Incoming journal prefix 117,854 bytes, SHA-256 3dd405815142ca0aa3db0a955d6ba8a6f07aca84f0de4f025e3f659259e7b346.
