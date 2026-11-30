@@ -536,3 +536,15 @@ B21 closed39075-byte candidate SHAdeeb75b8acfee13a037cf9cb02e80b4967f08451ca5bf0
 I23 manuscript48342 bytes SHAabce1762b8509c2ed9834bb9e936ee637d793cc1c85b3d073795a6fe20d487c2, two scripts and1388-byte certificate verified. Main ran the exact moment checker, finite self-tests and k3 capped at order6; the combined stdout equals the certificate. No unrestricted M5 was computed or claimed. Entire79220-byte journal prefix is preserved. The all-k node/finite-certificate argument remains an author candidate with explicit I21 balance and I13/I17/I20 global dependencies.
 
 Fresh isolated I24 was actually spawned at6.2-astra/max/none, prioritizing the global arbitrary-lci quadratic degree-eleven/free-extension bridge rather than another isolated local k. Active substantive agents are I24/A25/B22. Actual completed counts23/24/21=68; this session3/2/3. The requested500-per-line ceiling has not been reached. Full MKC OPEN.
+
+## 2026-11-30 — reviewed field-norm publication push confirmed
+
+The checkpoint receipt reports return code 0, pushed head and remote tip `67aad46260dae000c36ec08fa71d313e57ce7884`. Both immutable publication review plans were checked. Two proper absolute-scope proved objects and one conditional arithmetic-fibre object are registered and pushed; this is not a proof of the full MKC target. Completed research counts remain independent 23 / informed-a 24 / informed-b 21 (68 total); I24/A25/B22 are active, uncounted.
+
+## 2026-11-30 — B22 exact candidate closure and actual fresh B23
+
+B22 manuscript 38224 bytes SHA8ee88837c772a102699e5fb73036e4a24c5917baed91911bc9bf55f996d16bf8 and its1668-byte arithmetic certificate were checked; stdout matched byte-for-byte. Its86991-byte journal preserves the82582-byte B21 prefix exactly. The joint-jet volume and two sufficient ambient actual-effective cover candidates were frozen at ce32cd109adc1275ae45806f01d9361bd5f451f6ba6c89ce938c728a506b09e7. Fresh /root/boss3_execution_r023 was actually spawned at gpt-6.2-astra/max/fork none for nonauthor mathematical reconstruction. No registration or proof promotion. Counts23/24/22=69; active I24/A25/B23. The lower-height positive-degree remainder and full arbitrary-dimensional MKC remain OPEN.
+
+## 2026-11-30 — I24 arbitrary-lci candidate frozen; actual fresh I25
+
+I24 author manuscript32254 bytes SHAaa49b3017a04507b0e2fecc0f49765b8f4be09b02642c7715fd7518e12f1b1b7 and622-byte certificate verified byte-exactly, with full84016-byte incoming journal prefix preserved. It proves, as an unreviewed candidate, actual punctured quadratic free order ten and b^9 in I^8 under the fixed K3/CY4 hypotheses, not existence of a regular quadratic. Freeze825a03c4e91f18d6fad7eff1fb7378d166ca5fb5def8d0c722b0420c826dcdfd retains the exact scope and nine bearing references. Fresh /root/boss3_independent_r025 was actually launched at gpt-6.2-astra/max/fork none for the next degree-twelve gate, strictly own-line only. Completed counts24/24/22=70. Active I25/A25/B23; full MKC OPEN.
