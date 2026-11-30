@@ -504,3 +504,12 @@ The completed I21/A23/B19 candidates and exact receipts were pushed successfully
 B20 fixed manuscript31077 bytes SHA024327b8b6dcd6700651de0a5dab866091f0058eba69dbe337ffdafdb346f5ee; journal78277 bytes preserves all74590 B19 bytes. Main replayed the embedded exact arithmetic, with no nonauthor theorem approval inferred. The all-old-conic envelope is strictly too large; the dimension-free parabolic lemma is realized on one specified transverse plane and gives distinct psef/movable quadratic thresholds, plus a finite sufficient presentation on its full-minimum reduced sector. General residual rays and varying markings remain open.
 
 Fresh substantive /root/boss3_execution_r021 was actually spawned with gpt-6.2-astra/max/none for transformed actual elliptic-degree constraints and general paired-real residual coverage at P5. Actual completed totals21/23/20=64; session1/1/2. Active I22 and A24 are not yet counted. Full MKC remains OPEN.
+
+
+## 2026-11-30T16:55:10.761359+00:00 — I22/A24 closed; exact A23 V2 repair and fresh I23
+
+I22 manuscript23824 bytes SHAd71757f9a5850c3fa60b9470d2b2a4523e969fa27787834b818f73db991d6670, checker and certificate reproduce exactly, entire75285-byte incoming journal preserved. Fresh isolated I23 was actually launched at6.2-astra/max/none for the unrestricted next gate and an arbitrary-k family approach.
+
+A24 closed42436-byte nonauthor report SHA02d807ccd3ff0262a8ce1ba6eada53aeb771775463b0eae1244146d55b70f6d6, retaining63039 journal bytes. V1 changes-required was formally bound: its Q-factorial results and scoped arithmetic statement are approved separately, but non-Q-factorial local wall usage needs proof. Main supplied a new42929-byte V2 SHA22008883f9fb8fdbe18fe8dae6a171e1503c454dd4f2ca21069d89ebe8cd1260, preserving V1, adding the full Cartier-slice lemma and bibliographic distinction. The first V2 artifact attempt rejected its informed-a ownership because the current line agent is the reviewer; before any artifact was saved Main corrected ownership to Main, never adding the reviewer as author. New freeze491eb53fcf4da64863fdbe82bbdec4b69c2679a6f87b3c90c8e3b20f61f96bdf is under actual same-round A24 delta review. No theorem is promoted.
+
+B20 checkpoint retained local74c1ba176f0c7313910f6a985a7dd7d97fa8e6ef when the remote diverged while newly closed I22/A24 journals were dirty. Retry includes their completed bytes; no reset, force or lost manuscript. Actual completed totals22/24/20=66; session2/2/2. Active fresh I23/B21 and same-round A24 delta. Full arbitrary-dimensional absolute/relative MKC OPEN.

@@ -1,0 +1,3 @@
+# Actual same-round A24 V2 review
+
+The same actual nonauthor /root/boss3_review_r024 resumed by followup_task, with retained review history. V1 changes-required remains historical. Review exact Main-authored V2 freeze491eb53fcf4da64863fdbe82bbdec4b69c2679a6f87b3c90c8e3b20f61f96bdf, independently checking projective small Q-factorialization, rational original Cartier subspace and local wall restriction. New manuscript main/session-20261130-field-norm-v2.md SHA22008883f9fb8fdbe18fe8dae6a171e1503c454dd4f2ca21069d89ebe8cd1260. This delta supplement creates no additional round. The original report and all completed journal bytes are preserved.
