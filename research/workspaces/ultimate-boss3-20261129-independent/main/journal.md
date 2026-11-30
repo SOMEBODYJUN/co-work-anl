@@ -460,3 +460,14 @@ Actual completed counts are18/21/17, total56; current tasks are I19 substantive,
 A21 internally approved the exact A19/A20 mathematical sources, then rejected publication V1 wording and the remaining V2 artifact shorthand. V3 preserves both complete proofs and the corrected canonical/batch/manifest; all33 refs and its final57663-byte journal were verified. The formal sources are flat/projective over parameter Artin bases and finite over ambient thickenings. Only three scoped objects were promoted: effective nu2 fourfold specified-line semiampleness, original klt real-boundary fourfold numerical semiampleness/actual rational-hull equality, and complete two-slot graph multiplicity in any dimension. Ordinary MKC domains and original unmarked finiteness are not conclusions.
 
 Registration preserves every prior object/retirement/edge and every old material field, extending six owner lists only;3915 objects,5446 materials,2721 edges. The structure check is not a mathematical certificate. I19 exact quartic/quintic candidate and B17 real-height candidate are frozen, not promoted. Fresh I20(max,none) pursues unrestricted earlier moving conics; fresh A22(max,none) reconstructs the independent I13-I19 chain; B18(max,none) studies actual real trace-five twist lines. Actual completed counts19/21/17; no copy supplement adds a round. The full arbitrary-dimensional absolute/relative A+B+C goal remains OPEN.
+
+
+## 2026-11-30T16:19:02.062789+00:00 — Actual Boss3 continuation after remote restoration
+
+Repository and original Boss3 studio restored from remote HEAD 3cb02201a75a300d08f3d4feabc58e647cd58a32. No Boss1 RUN was adopted. Complete mission remains OPEN.
+
+The actual completed inherited manuscript receipts match I20, A22 and B18; inherited counts are 20/22/18 (60 total), beyond the older Main journal's 19/21/17 checkpoint. This session has completed zero new rounds so far. User now requests a ceiling of 500 completed rounds per line. The original pinned spec is retained; this session override records the new instruction.
+
+All three live agents were actually spawned as gpt-6.2-astra/max/fork none. I21 preserves own-line obstacle isolation; A23 is a substantive all-dimensional idea/frontier worker; B19 continues the exact real-boundary actual-group obligation. No old saved working ID was treated as live. The two stale historical V1 freezes are preserved as historical revisions and are not adopted as current proofs.
+
+Personal context service was disabled; restoration used the uploaded launcher and fetched repository. Token remains outside the repository. Main serializes RUN updates and Git publication.
