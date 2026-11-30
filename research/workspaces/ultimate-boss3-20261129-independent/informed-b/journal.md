@@ -401,3 +401,20 @@ round027-review-all-word-faces.md, 35,421 bytes, SHA-256 0575e2b4390229a7d122b31
 round027-review-check.py, 13,498 bytes, SHA-256 9bf2332d7e4cc1dacbb62902deb58bee9d21d825dbb1fb138b4569d1d7331eb8.
 round027-review-certificate.json, 1,163 bytes, SHA-256 d2d1c202d23b47d791312125fcfc9c04f95ec2a2ef1eb47cdd701fe6e6b1047e.
 Incoming journal prefix 102,528 bytes, SHA-256 b5cf3c5d2899f14088fea93b795f238b21040b91d4f311ce72b05ecb74549999.
+
+## Actual round 028 — nonauthor review of the unrestricted punctured free eleventh
+
+Fresh informed reviewer /root/boss3_review_r028b. APPROVE the universal reached-order local inequality, the actual projective K3 free eleventh implication and the sharp local charts of BOSS3-K3-UNRESTRICTED-FREE-ELEVENTH-R28-V1, freeze revision e8b84d62eddb82f9174bfe0ad8d622a308cbe847f9b41469f31270dc14f17ab5. The immutable I28 and the author source are byte-identical. All seventeen content references and the freeze, artifact, spec and packet revision pins were verified.
+
+Direct reversal of the two moving-base graphs gives the actual cubic term and the all-quadratic term after multiplication by g^(q-3), including the separate low rows 2b and gC3+2b²/f. The two exact lattice indices are both N−tau. Consecutive integral rows and the final integral companion give (q−2) length(R g^(q−3) Psi_(q+1)) <= 2(N−tau) for every ordered planar lci pencil pair at a reached q>=4. The pencil can be nonreduced and b can be a zero divisor there.
+
+For the actual degree-twelve tuple I reconstructed I25's fixed-functional Serre bundle, reduced and doubled degree-two exclusions including n=8, later local departures and a participating initially charged noncurvilinear point. The I27 branch conductor and all finite gluing tests give a unique rational section on the same integral primitive curve. Its signed pole degree requires the sum of the participating seventh ranks minus half their lengths to be nonnegative. The local inequality makes it strictly negative. Thus the specified tenth extends uniquely as an embedded image through eleven over S minus the support of P, and b^10 belongs to I^9 at each puncture.
+
+The local examples give the full Catalan class, the exact seventh rank and equality in every increment at s=d. The zero-eighth/nonzero-seventh examples survive all lower-row checks locally. The separate program reconstructed 198 decorated graph cases at q=4 through 14, 528 sharp increments, 12 zero-eighth controls and 160 signed conductor-lattice comparisons. Both author and reviewer programs reproduced their respective certificates byte for byte. Unrelated I25/I26 examples and I27's separate nodal subclasses were outside this approval.
+
+At the newly reached q=11 the local bound gives 9 length(R g^8 Psi_12) <= 2(N−tau). Its global carrier and degree exclusion, regular extension across P, Hilbert motion and semiampleness in this general case remain open. The complete arbitrary-dimensional absolute and relative Morrison–Kawamata A+B+C mission remains OPEN.
+
+round028-review-unrestricted-free-eleventh.md, 39,594 bytes, SHA-256 67a28b09a2cd9b28efc8c1fa78d053f4feb74431a074511b982bcbbb0343b4d3.
+round028-review-check.py, 7,682 bytes, SHA-256 d27207432eb1d185078669f9ad98878a3e9c15578f8a636efa4bec15a810f297.
+round028-review-certificate.txt, 344 bytes, SHA-256 5b3782c39b8d2c0ef4caf8bbc5ef3fe52941a2098a84e4f8e5bbd504da90d144.
+Incoming journal prefix 105,542 bytes, SHA-256 2750b9de2f245086b02891750cefa0e7d507d928b75431b42e5c76d6643bfb0f.
