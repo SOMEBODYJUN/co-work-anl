@@ -1,0 +1,43 @@
+{
+  "note_id": "CA07",
+  "run": "notes-f86b97e0dd5e406a",
+  "owner": "BossNotes-2ff3215d6446",
+  "starting_remote_commit": "9d74eb5a05174a623f8e8894e671747005ad61f0",
+  "source_sha256": "e0fac422cbee2ac1d7076d4b68961656de0b5b3ecb876b057a43121e6afb1df2",
+  "manifest_sha256": "71f3708f90674ac982e53c8d51c58e52370d175a732d3bfd931b1a1bc8866ed9",
+  "verified_image_counts": {
+    "pages": 8,
+    "regions": 48
+  },
+  "previous_restart_roster": [
+    "/root/ca07_restart_visual",
+    "/root/ca07_restart_math",
+    "/root/ca07_restart_adversarial"
+  ],
+  "previous_restart_stage": "Source and participant inventory are committed. No independent first-pass files from that roster were present in its remote project; its threads are absent from the current task tree.",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "max",
+  "subagents": [
+    {
+      "id": "/root/ca07_relay_visual",
+      "role": "high_resolution_reading_and_source_transcription",
+      "context_inheritance": "none",
+      "proposal_path": "proposals/ca07_relay_visual"
+    },
+    {
+      "id": "/root/ca07_relay_math",
+      "role": "mathematical_context_and_study_notes",
+      "context_inheritance": "none",
+      "proposal_path": "proposals/ca07_relay_math"
+    },
+    {
+      "id": "/root/ca07_relay_adversarial",
+      "role": "nonauthor_second_pass_and_adversarial_review",
+      "context_inheritance": "none",
+      "proposal_path": "proposals/ca07_relay_adversarial"
+    }
+  ],
+  "review_protocol": "user_requested_fixed_trio",
+  "source_scope": "Original eight-page PDF only; the user did not supply an old Markdown for comparison. Historical project drafts and review evidence remain accessible at their original paths.",
+  "first_pass_instruction": "Save the source reading and observations after each physical page, before opening any draft. Record actual open paths. The coordinator saves completed page records."
+}
