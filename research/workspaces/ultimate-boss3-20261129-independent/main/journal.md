@@ -548,3 +548,15 @@ B22 manuscript 38224 bytes SHA8ee88837c772a102699e5fb73036e4a24c5917baed91911bc9
 ## 2026-11-30 — I24 arbitrary-lci candidate frozen; actual fresh I25
 
 I24 author manuscript32254 bytes SHAaa49b3017a04507b0e2fecc0f49765b8f4be09b02642c7715fd7518e12f1b1b7 and622-byte certificate verified byte-exactly, with full84016-byte incoming journal prefix preserved. It proves, as an unreviewed candidate, actual punctured quadratic free order ten and b^9 in I^8 under the fixed K3/CY4 hypotheses, not existence of a regular quadratic. Freeze825a03c4e91f18d6fad7eff1fb7378d166ca5fb5def8d0c722b0420c826dcdfd retains the exact scope and nine bearing references. Fresh /root/boss3_independent_r025 was actually launched at gpt-6.2-astra/max/fork none for the next degree-twelve gate, strictly own-line only. Completed counts24/24/22=70. Active I25/A25/B23; full MKC OPEN.
+
+
+### 2026-11-30 — confirmed I24/B22 checkpoint
+
+Checkpoint e39579c31199d5c114083b87e3e966d11e6b37fa was pushed and the remote tip matched. It contains completed I24 and B22 author candidates, exact immutable freezes and the actual I25/B23 continuation launches. The checkpoint is preservation, not a proof verdict. Actual completed totals are I24/A24/B22 (70 rounds); I25/A25/B23 remain active and uncounted. The full arbitrary-dimensional absolute/relative mission is OPEN.
+
+
+### 2026-11-30 — exact B22 publication review, A25 candidate and fresh review lines
+
+B23 independently approved the frozen B22 mathematics and, as a same-round follow-up, the reversible full canonical publication, root explicit finite negative-pair cutoff, and two separately scoped objects. The special banana ambient effective covers and the all-dimensional curve-base simultaneous-jet inequality retain their explicit geometric assumptions. B21's independent degree floor and all residual classifications remain open. The exact reviewed batch registered two proved local objects; check/build validate structure only.
+
+A25 author-closed the complete cubic-field-norm absolute candidate and its separate higher-dimensional actual-unit invariant-cycle consequences. Root is coauthor. Exact candidate freeze precedes actual fresh nonauthor A26, who is reconstructing the proof. Fresh B24 is reconstructing exact I24; I25 continues its own-line work without informed-line input. Actual completed totals are I24/A25/B23 (72); no active round is counted. The full arbitrary-dimensional absolute/relative target remains OPEN.
