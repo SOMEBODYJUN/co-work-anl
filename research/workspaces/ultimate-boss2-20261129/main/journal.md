@@ -717,3 +717,24 @@ Read both full A023 reports, its exact return and checker; root checked30 linked
 Read full B022 proof, both full different-author reports, checker and return;7 file rows,57,147-byte guarded journal and610-byte exact replay verified. Bound B021/A022 approvals. New B022 121-facet/385-ray chamber, seven plane walls and fixed-target2187/128 model counts frozen at258c805ca023793c2c6c0d36a021449d7cfc42186bb2f518f6c96c1f08bfc9dc. Fresh B023 was spawned and registered after freezing, to audit then cross a recovered plane and seek actual chamber orbit identifications.
 
 Completed I23/A23/B22=68, resumed-session15 new rounds. Main notes and reviews count zero. Original-only I024 continues full-word congruence obstructions without peer inputs. Main now tries to extend signed-fibre finite generation to reducible rational elliptic fibres. Universal A/B/C remains OPEN.
+
+
+## I024 complete; Main R029 frozen — 69 genuine rounds
+
+Last67-path checkpoint was pushed: local work commit7052c115ce2b7f9d861be7f3c2db1d16c7127fca; synchronization produced checked_head=remote_tip=pushed_head=183a9d0274fcfdee4e23129416ca5b623d613064, independently matching gitHEAD.
+
+Read full16085-byte I024 proof,11423-byte I023 own-line check, all four programs and7433-byte receipt. All24 file rows and51,643-byte journal guard match. Root parallel exact replays reproduce597/877/312/1704 bytes. Own-line I023 review is substantive and unbound; it explicitly excludes the automatic peer full-packet reference. I024 frozen under its true author at30b6101182535984ade5c388e20e7419c11b3012aac313fe6b2d4c0aacd4c118 before fresh original-only I025 was spawned and registered. Actual full-word obstruction now gives return exponents in6Z and index at least6; both mod12 and additive integral relaxations admit exactly6Z. IntegerT6 remains open. Count I24/A23/B22=69, resumed-session16 new rounds.
+
+MainR029 frozen at9b128256ac3ecd4839d09942eb30383ca736e1379a28e6077c8857b181b19bf1. It proposes the signed-fibre algebra theorem for arbitrary reducible rational elliptic fibres using a finite vertical obstacle projection, uniformly bounded negative section tests and weak del Pezzo blowdowns, then the full absolute Fermat weak-model package via R028. Exact400-instance vertical check includes fractional fixed parts and zero degree. R029 awaits fresh nonauthor review; Main notes add no research rounds. A024 reports full positive checks of A023/R028 and finishes its I2 relative family. B023 continues recovered-plane chambers. Universal A/B/C remains OPEN.
+
+
+## A024 acceptance — exact original-base component classification
+
+Root read the new manuscript, both nonauthor reports, program and receipt; 34 receipt rows, the 60035-byte guarded journal and exact 572-byte replay passed. A023 and Main R028 approvals are bound at canonical revisions 145def135b63d8c81732082d49f8f895ed539dc952969a83f250902623397db4 and c8f646f5363788283d34e3ff9756511cad32d025257e1bc376f8668789cd9870. A024 V1 froze at 416abdbf3bdd16744d3209f248023c66a91b2024ffc31d1a11c719357a186fbe; it remains a candidate until fresh A025 review. Count I24/A24/B22=70; reviews and Main notes add no rounds. Next A025 computes the actual simultaneous component image for the explicit four-I2 rational elliptic surface. Full universal MKC-ULTIMATE remains OPEN.
+
+
+## B023 acceptance and Main R030 freeze
+
+Root read all48668 bytes of B023, its report, checker and receipt, verified all7 receipt pins and the59383-byte guarded journal, and reproduced1142 output bytes exactly. B022 nonauthor review bound at a5363cb1747a212d5a744c357321e7b4818d0a26588b14a9a58d7a3809c5d59d. B023 V1 froze at53c6ec03abb31c353acd7506780071b2ca7578a5dddab43f5af4d353383c5c4b. Its128 chamber formulas, actual horizontal return and fixed-rho finite geography remain a candidate pending fresh B024. Count I24/A24/B23=71; reviews/Main add zero. B024 crosses t and compares different rho targets using actual arithmetic maps over the nonfactorial pair-coordinate base.
+
+Main R030 Halphen draft14389 bytes SHA da92e783e95d9a9e1d9901b7c022a475904c9500d6357084cee6f6d1369b6163 froze at0363370c3c693f60f644461b5fbe325110b6eec9bf7870ae2927a96c557c4185. It allows no section and signed L rather than F; independent review pending. Main next proves an abstract invariant-ray signed-support lemma via Looijenga3.8 and4.1 duality, then tests all rational klt CY surface bases. All universal claims remain OPEN.
