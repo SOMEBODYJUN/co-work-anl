@@ -14,11 +14,13 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（73 次实际返回）
+## 当前最新断点（79 次实际返回）
 
-独立25轮、informed-a24轮、informed-b24轮已实际完成；完整主定理 A、B、C 仍 **OPEN**。准确恢复入口是[最新 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round024_reviewed_publications_round025_026_active_checkpoint.md)及执行账。三位新 `gpt-6.2-astra/max/fork-none` 代理正在做 independent26 非约化双直线耦合长度、informed-a25 约化 K3 全证明核验与四维素除子、informed-b25 五维槽／四维公共双轴核验与普通四重点。独立线仍只接触自己的历史和原题。
+独立27轮、informed-a26轮、informed-b26轮已实际完成，完整主定理 A、B、C 仍 **OPEN**。准确恢复入口是[最新 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round027_five_publications_and_79_completed_checkpoint.md)与执行账。新 `gpt-6.2-astra/max/fork-none` 代理正在做 independent28 原奇异超平面与完整耦合格、informed-a27 实际 conductor 二重覆盖和 B26 全文承重复核、informed-b27 原 (2,3,6) 简单椭圆中心与 I27 全文承重复核。独立线只沿自身历史和原题研究。
 
-[九维固定项 Frobenius 行列式](../../state/ninefold_frobenius_determinant_fixed_fourfold_term.md)及[A2／一般 klt 基中心 V2](../../state/anticanonical_pencil_a2_and_klt_scheme_centres_v2.md)已完成不同作者的源证明核验和完整出版比对，且通过正常入库检查。A2 V1 的退回报告和原字节保留。新候选五维槽／公共四维双轴、单椭圆中心及约化 K3 剩余点旗全排除均按实际状态保留为待核验材料。I23、I24 与周期六的完整出版包已冻结，尚待准确出版比对。下面较早段落保留其当时历史，不覆盖此最新断点。
+[原 K3 竞争素因子](../../state/k3_competing_fibre_valuations_and_reduced_point_centres.md)、[约化点旗七至九及深度界](../../state/k3_reduced_point_flags_seven_to_nine_and_depth_bound.md)、[单椭圆中心](../../state/anticanonical_pencil_simple_elliptic_centre.md)、[五维槽／公共四维双轴 V2](../../state/fivefold_slot_multiplicity_and_fourfold_signed_axes_v2.md)、[周期六一般切片矩阵](../../state/period_six_universal_cubic_matrix_general_slice_residual_fibres.md)五包均已通过不同作者源核验、准确出版比对和四项正常入库检查，本地登记完成，正在准备授权推送。五维旧退回、逐字节修订及材料归属修复均保留完整精确历史；数学正文的所有条件和限域不变。
+
+I25 约化首曲线、I26 双直线耦合、B25 普通高重点、A25 四维阈值延拓、A26 双 conductor Hodge／指标条件五份新源已承重复核通过，正式出版尚待准备。I27 双重尖点和 B26 孤立超曲面基点仍是冻结候选，由当前异作者核验。不能把新候选、局部条件结论或一次提交作为主定理完成。下面保留较早断点的历史文字。
 
 ## 本次接续已完成的承重复核
 
@@ -46,3 +48,5 @@
 ## 交流与状态
 
 通过研究 RUN 留下反馈；其他人可访问已推送材料。本地草稿只有完成 checkpoint 并确认 pushed 后才对其他 clone 可见。
+
+最新两个已核验出版包随实质 `0fe64ba69cb02576c4f1f98f2ed8aacc787f9879` 成功推送；最后单独核实的 local／remote／checked／review-checked／pushed 头均为 `fcd9bae8d344d0ed69a191826d2e833bbbec2b06`，295 条准确路径均匹配。研究继续，完整 A、B、C 仍 OPEN。

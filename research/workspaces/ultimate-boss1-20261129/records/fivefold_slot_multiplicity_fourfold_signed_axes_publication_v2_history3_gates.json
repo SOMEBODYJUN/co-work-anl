@@ -1,0 +1,56 @@
+{
+  "plan_ref": {
+    "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/fbb02ec7d34ba186888938a88da6b63b03a49f0fdba03f2fd792d9e97b77bd92.json",
+    "sha256": "e527b6b14ed63a4a878990c4bf692af8b53631ee981d18de3f14134c0b323973",
+    "revision_pin": "fbb02ec7d34ba186888938a88da6b63b03a49f0fdba03f2fd792d9e97b77bd92"
+  },
+  "gates": [
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "register",
+        "--record-file",
+        "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/proposed.json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"registered-local-not-pushed\",\n  \"objects\": 3957,\n  \"registry\": \"research/registry.json\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "edge-check",
+        "map/edges/mkc-ultimate-boss1-20261129/fivefold_slot_multiplicity_fourfold_signed_axes_context_v2.json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"edge-structure-valid-not-a-mathematical-verdict\",\n  \"edge_file\": \"map/edges/mkc-ultimate-boss1-20261129/fivefold_slot_multiplicity_fourfold_signed_axes_context_v2.json\",\n  \"edge_id\": \"mkc-fivefold-slot-multiplicity-fourfold-signed-axes-context-v2\",\n  \"edge_status\": \"accepted\",\n  \"registry\": \"research/registry.json\",\n  \"proof_scope\": \"context\",\n  \"objects\": [\n    \"MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES\",\n    \"MKC-ULTIMATE\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "check"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"structure-valid-not-a-mathematical-verdict\",\n  \"objects\": 3957,\n  \"edges\": 2779,\n  \"unregistered_materials\": 11,\n  \"pending_materials\": 0,\n  \"all_materials_registered\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "build"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"structure-valid-not-a-mathematical-verdict\",\n  \"objects\": 3957,\n  \"edges\": 2779,\n  \"unregistered_materials\": 11,\n  \"pending_materials\": 0,\n  \"all_materials_registered\": false,\n  \"projections\": [\n    \"map/graph-v2.json\",\n    \"archives/bottleneck-knapsack/map/graph-v2.json\",\n    \"archives/budget-games/map/graph-v2.json\",\n    \"archives/configuration-assignment/map/graph-v2.json\",\n    \"archives/contention-resolution/map/graph-v2.json\",\n    \"archives/customer-attraction/map/graph-v2.json\",\n    \"archives/customer-attraction/subarchives/six-providers/map/graph-v2.json\",\n    \"archives/facility-games/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/common-many/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/common-two/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/heterogeneous/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/nonlinear-costs/map/graph-v2.json\",\n    \"archives/fair-allocation/map/graph-v2.json\",\n    \"archives/local-potential-games/map/graph-v2.json\",\n    \"archives/matching-faces/map/graph-v2.json\",\n    \"archives/matroid-structures/map/graph-v2.json\",\n    \"archives/morrison-kawamata-cone/map/graph-v2.json\",\n    \"archives/positive-kernels/map/graph-v2.json\",\n    \"archives/relative-mk-cone/map/graph-v2.json\",\n    \"archives/resource-activation/map/graph-v2.json\",\n    \"archives/robust-optimization/map/graph-v2.json\",\n    \"archives/unrelated-machines/map/graph-v2.json\",\n    \"archives/weighted-congestion/map/graph-v2.json\"\n  ],\n  \"publication\": \"local-not-pushed\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}

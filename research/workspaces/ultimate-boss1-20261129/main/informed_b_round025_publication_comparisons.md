@@ -1,0 +1,29 @@
+# Exact publication comparisons within informed-b round25
+
+This is zero-round editorial completion after the full mathematical reading already required for your current task. Finish your concrete ordinary-quartic attempt and return one normal round25 receipt/journal append. Compare these exact full packages before that final return if feasible; if any scope issue occurs, give changes-required rather than repairing Root files yourself. Root is a packaging author on both, so the different worker comparison is required. You are not a source author of either.
+
+Read each entire current canonical body, its original mathematical source, the full bound bearing report, copy manifest, proposed batch, context edge, Main note and exact immutable artifact/freeze. Verify every ordered ref and reconstruct the complete retained suffix by reversing all local-link relocations. Compare every standalone model, statement, quantifier, assumption and remaining obligation against the source. Do not approve solely from hashes or a checker. Write separate full reports and separate review declarations in your own informed-b/records files, do not bind or register them, and do not touch Git/studio/registry. No other worker receives your findings until Main records them; never send to the isolated lane.
+
+## fivefold_slot_multiplicity_fourfold_signed_axes
+
+Freeze ID `MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V1-REV1`, logical revision `08a552d99eff66704cecaa5c8e212356a641b248a6ad61894895d76b1add5a73`, raw SHA256 `c32292646a5dadb10f04400beecaaf35c359183157398a4f9ae6c5476119eb76`. Exact file `research/runs/ultimate-boss1-20261129/studio/freezes/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V1-REV1/08a552d99eff66704cecaa5c8e212356a641b248a6ad61894895d76b1add5a73.json`.
+
+Canonical `archives/morrison-kawamata-cone/state/fivefold_slot_multiplicity_and_fourfold_signed_axes.md`, SHA256 `4687ac7e16d195ab9378e18637bc765eacb74c1d7860335887da7ecf7c35ced8`. Source `research/workspaces/ultimate-boss1-20261129/informed-a/fivefold_slot_multiplicity_and_fourfold_signed_axes_r24.md`, SHA256 `f3439bbfbd80d8e55a14ac2980315038649090c4f6ae8cfb5aa11fed2e2581a1`. Full bound bearing review `research/runs/ultimate-boss1-20261129/studio/reviews/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-V1-R25-NONAUTHOR/9f9fab84bac8bb5def8c4f45c40237a8a0aea79b909c7c1693625809ee03f3c5.json`. Copy manifest `research/workspaces/ultimate-boss1-20261129/records/fivefold_slot_multiplicity_fourfold_signed_axes_publication_v1_copy_manifest.json`.
+
+Proposed batch `research/workspaces/ultimate-boss1-20261129/records/fivefold_slot_multiplicity_fourfold_signed_axes_publication_v1_registration.json`; context edge `map/edges/mkc-ultimate-boss1-20261129/fivefold_slot_multiplicity_fourfold_signed_axes_context.json`; artifact input `research/workspaces/ultimate-boss1-20261129/records/artifact_fivefold_slot_multiplicity_fourfold_signed_axes_publication_v1.json`. These are unregistered pending packages.
+
+## anticanonical_pencil_simple_elliptic_centre
+
+Freeze ID `MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-REV1`, logical revision `71bb15a2e195f3eeaf3289a083dfafba48a51fcbeeb52c8a38b0691f77a73fca`, raw SHA256 `bfbfa660973beca37240b942d78c8c5c59c31392393da9db5f281004da9299d7`. Exact file `research/runs/ultimate-boss1-20261129/studio/freezes/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-REV1/71bb15a2e195f3eeaf3289a083dfafba48a51fcbeeb52c8a38b0691f77a73fca.json`.
+
+Canonical `archives/morrison-kawamata-cone/state/anticanonical_pencil_simple_elliptic_centre.md`, SHA256 `660cc6aa593456a64691680bf481ae287bf04cd531c23bdaf90358bc5fa42463`. Source `research/workspaces/ultimate-boss1-20261129/informed-b/anticanonical_pencil_simple_elliptic_centre_r24.md`, SHA256 `89b2b311b6f0c004a9e7d6c6c53e1c4aa9cce59f72b34f18970779db533f254e`. Full bound bearing review `research/runs/ultimate-boss1-20261129/studio/reviews/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-V1-R24-MAIN-NONAUTHOR/eae82c39416df6f5e2cafe67a667f63868e7084a9293c03b829227490ef5fc59.json`. Copy manifest `research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_simple_elliptic_centre_publication_v1_copy_manifest.json`.
+
+Proposed batch `research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_simple_elliptic_centre_publication_v1_registration.json`; context edge `map/edges/mkc-ultimate-boss1-20261129/anticanonical_pencil_simple_elliptic_centre_context.json`; artifact input `research/workspaces/ultimate-boss1-20261129/records/artifact_anticanonical_pencil_simple_elliptic_centre_publication_v1.json`. These are unregistered pending packages.
+
+## Specific scope tests
+
+For the fivefold source retain the lower threefold common-axis premise, exact epsilon and small-volume units, q fixed before the late term, same F and same X for both signs, covers allowed to vary with term, and numerical-only effectivity in Picard number two. The full report discloses its Hanamura primary access limit and gives an alternative exact group argument. No candidate fourfold section lifting or general fourfold abundance may enter the published result.
+
+For the simple-elliptic source keep the entire original real-labelled rank-two absolute pair, actual smooth marked fourfold and complete Iitaka-one pencil. The wider smooth-threefold lemma has its own explicit effective Cartier and full-system assumptions. Endpoint is proved before the first generic-point-affecting flip. Distinguish empty restricted series on the original nonbig model from cap zero on the separate ample comparison, and preserve the actual negative exceptional pushdown. Root's full bearing report includes the Matsuki abundance correction and Fujino good-model correction. Do not import your current ordinary quartic result.
+
+Your final round25 receipt may include these comparison files. They add zero actual mathematical rounds.

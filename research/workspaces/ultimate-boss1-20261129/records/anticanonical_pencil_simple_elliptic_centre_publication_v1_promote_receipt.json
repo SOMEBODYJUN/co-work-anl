@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-BACKFLOW/27e34e359a81b72cbbe8f5ffed5204e20f06f0aba82d724cd579955b1bd57146.json",
+  "sha256": "24bc248c8d988d33bed8aa18c6e34366d669c5a142803e9eaa35c41bb5efd303",
+  "revision_pin": "27e34e359a81b72cbbe8f5ffed5204e20f06f0aba82d724cd579955b1bd57146",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "21f8c0ff43c51c90c3ccd1f3ed0047def3c27e7bc30490261c07f6ab539146a0"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/anticanonical_pencil_simple_elliptic_centre_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-SIMPLE-ELLIPTIC-CENTRE-PUBLICATION-V1-BACKFLOW/27e34e359a81b72cbbe8f5ffed5204e20f06f0aba82d724cd579955b1bd57146.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

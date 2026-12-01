@@ -1,0 +1,56 @@
+{
+  "plan_ref": {
+    "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-PERIOD-SIX-GENERAL-SLICE-CUBIC-MATRIX-PUBLICATION-V1-REV2-BACKFLOW/a52fabfed75951ec987f0e2caed847f16d5a45ebd9ed5e874cdb7a87a227a16f.json",
+    "sha256": "e04f7e80bed0679af90ec31f974891805c329451ef21f5f945b589ada6eeec50",
+    "revision_pin": "a52fabfed75951ec987f0e2caed847f16d5a45ebd9ed5e874cdb7a87a227a16f"
+  },
+  "gates": [
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "register",
+        "--record-file",
+        "research/workspaces/ultimate-boss1-20261129/backflow/MKC-PERIOD-SIX-GENERAL-SLICE-CUBIC-MATRIX-PUBLICATION-V1-REV2-BACKFLOW/proposed.json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"registered-local-not-pushed\",\n  \"objects\": 3958,\n  \"registry\": \"research/registry.json\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "edge-check",
+        "map/edges/mkc-ultimate-boss1-20261129/period_six_general_slice_cubic_matrix_context.json"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"edge-structure-valid-not-a-mathematical-verdict\",\n  \"edge_file\": \"map/edges/mkc-ultimate-boss1-20261129/period_six_general_slice_cubic_matrix_context.json\",\n  \"edge_id\": \"mkc-period-six-general-slice-cubic-matrix-context\",\n  \"edge_status\": \"accepted\",\n  \"registry\": \"research/registry.json\",\n  \"proof_scope\": \"context\",\n  \"objects\": [\n    \"MKC-PERIOD-SIX-GENERAL-SLICE-CUBIC-MATRIX-RESIDUAL-FIBRES\",\n    \"MKC-ULTIMATE\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "check"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"structure-valid-not-a-mathematical-verdict\",\n  \"objects\": 3958,\n  \"edges\": 2780,\n  \"unregistered_materials\": 10,\n  \"pending_materials\": 0,\n  \"all_materials_registered\": false\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "build"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"structure-valid-not-a-mathematical-verdict\",\n  \"objects\": 3958,\n  \"edges\": 2780,\n  \"unregistered_materials\": 10,\n  \"pending_materials\": 0,\n  \"all_materials_registered\": false,\n  \"projections\": [\n    \"map/graph-v2.json\",\n    \"archives/bottleneck-knapsack/map/graph-v2.json\",\n    \"archives/budget-games/map/graph-v2.json\",\n    \"archives/configuration-assignment/map/graph-v2.json\",\n    \"archives/contention-resolution/map/graph-v2.json\",\n    \"archives/customer-attraction/map/graph-v2.json\",\n    \"archives/customer-attraction/subarchives/six-providers/map/graph-v2.json\",\n    \"archives/facility-games/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/common-many/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/common-two/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/heterogeneous/map/graph-v2.json\",\n    \"archives/facility-games/subarchives/nonlinear-costs/map/graph-v2.json\",\n    \"archives/fair-allocation/map/graph-v2.json\",\n    \"archives/local-potential-games/map/graph-v2.json\",\n    \"archives/matching-faces/map/graph-v2.json\",\n    \"archives/matroid-structures/map/graph-v2.json\",\n    \"archives/morrison-kawamata-cone/map/graph-v2.json\",\n    \"archives/positive-kernels/map/graph-v2.json\",\n    \"archives/relative-mk-cone/map/graph-v2.json\",\n    \"archives/resource-activation/map/graph-v2.json\",\n    \"archives/robust-optimization/map/graph-v2.json\",\n    \"archives/unrelated-machines/map/graph-v2.json\",\n    \"archives/weighted-congestion/map/graph-v2.json\"\n  ],\n  \"publication\": \"local-not-pushed\"\n}\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-K3-COMPETING-FIBRE-VALUATIONS-REDUCED-POINTS-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-COMPETING-FIBRE-VALUATIONS-REDUCED-POINTS-PUBLICATION-V1-BACKFLOW/f30ded190712a1ff8050e81ebc58ce766c2295734abcd28c8c0e5ba934528ccc.json",
+  "sha256": "2197b34186628a1958da461afbba0d19ecf7b92c524459479866a5e2e48c13c9",
+  "revision_pin": "f30ded190712a1ff8050e81ebc58ce766c2295734abcd28c8c0e5ba934528ccc",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-COMPETING-FIBRE-VALUATIONS-REDUCED-POINTS-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "ec97dd9b69ae08225af1be1bb27db89114f279fef4356d2c9fb170567a131bdc"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-COMPETING-FIBRE-VALUATIONS-REDUCED-POINTS-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_competing_fibre_valuations_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-COMPETING-FIBRE-VALUATIONS-REDUCED-POINTS-PUBLICATION-V1-BACKFLOW/f30ded190712a1ff8050e81ebc58ce766c2295734abcd28c8c0e5ba934528ccc.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

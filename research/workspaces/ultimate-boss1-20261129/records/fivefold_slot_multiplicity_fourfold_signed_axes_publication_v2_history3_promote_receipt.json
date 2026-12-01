@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/fbb02ec7d34ba186888938a88da6b63b03a49f0fdba03f2fd792d9e97b77bd92.json",
+  "sha256": "e527b6b14ed63a4a878990c4bf692af8b53631ee981d18de3f14134c0b323973",
+  "revision_pin": "fbb02ec7d34ba186888938a88da6b63b03a49f0fdba03f2fd792d9e97b77bd92",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/proposed.json",
+    "sha256": "48170d59827c640071c19f85fd12b988879961ce0ed44d20640b55b673a3e361"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/fivefold_slot_multiplicity_fourfold_signed_axes_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FIVEFOLD-SLOT-MULTIPLICITY-FOURFOLD-SIGNED-AXES-PUBLICATION-V2-HISTORY3-BACKFLOW/fbb02ec7d34ba186888938a88da6b63b03a49f0fdba03f2fd792d9e97b77bd92.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
