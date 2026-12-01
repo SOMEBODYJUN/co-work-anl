@@ -33,3 +33,11 @@ The period-six cubic-matrix source remains approved by Main on its good-general-
 ## External checkpoint
 
 The last verified pushed/checked/review-checked/remote head before this checkpoint is188b0e5c2ff1af406bcbf7f8901bbc836ef5a226, containing substantive773d86eff1189a6dd4c2b3f88c9a9d1bfe59a273. This next checkpoint will commit the three newly approved scoped publications, preserved correction history, completed r23 sources and exact reviews, and the three actual successor dispatches. Unfinished r24 proof/checker files stay outside its exact manifest. Research continues through the checkpoint.
+
+## Push verification and subsequent completed work
+
+The authorized checkpoint succeeded with substantive079f86ebbcc74d78439c4dc60a3c7379089c6ef7 and final head3bc5024adddfd20b896d7d88ed18db347b05b04b. Main separately checked local/remote/checked/review-checked/pushed equality, substantive ancestry and all238 exact manifest paths. The automatic synchronization introduced no mathematical result adopted from a merge title.
+
+After this push, independent24 completed its single journal append. Counts are70 (independent24, informed-a23, informed-b23); fresh isolated independent25 is actually running on its own two discrepancy10 flags. Main completed a different-author mathematical reconstruction of independent24 and direct independent arithmetic, bound1f47f5257a86d9c84d2c720ad5636b9bd877681a55663dbe3784ee9714773d6d. Its reduced-branch exclusions d7/8/9 and same-original-Jacobian bound k<=18,d<=52 do not settle deeper flags or the full model. Main prepared the envelope, and future independent editorial comparison remains owed.
+
+The ninefold source is now fully differently authored reviewed and bound286ce96710f3c2bc3658bf8b2ee077b9b11ad6c8274f7630e091a80c358f5478. Its incompatible minor orders arise only under the hypothetical Seshadri>10 point; that antecedent must be explicit in a standalone publication. The A2/general-klt source is now fully reviewed and bound5bbc125f51418dccd4b50b94fa4a8232f493d6d709f1f38e9d4971cec00a6eed. Both fresh informed24 workers continue their new slot-fibre and simple-elliptic/direct-adjoint attempts. The I23, I24, ninefold and A2 results need exact canonical publication comparisons. Full unrestricted A+B+C remains OPEN.

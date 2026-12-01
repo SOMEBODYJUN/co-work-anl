@@ -1,0 +1,13 @@
+# Exact publication package — Actual anticanonical pencils with A2 and normal klt scheme centres
+
+Original normal projective Q-factorial complex klt real pair (X,Delta), with Delta effective and nonzero, Cartier Picard number two and K_X+Delta numerically zero. The anticanonical class is nonzero, nonbig and in the closed movable cone. Fix an actual smooth projective small marked model U of dimension at least four, D=-K_U of Iitaka dimension one and two independent actual sections of L=mD, integer m>=1, with no fixed prime and nonempty integral normal codimension-two scheme base Z. Assume Z is klt and a very general actual pencil member P is smooth along all of Z. The detailed A2 surface case has dimension U=4 and Z smooth apart from finitely many xy=z^3 points.
+
+The full binary section identity h0(U,kL)=k+1 and intrinsic h0(P,kZ)=1 hold. If K_Z is not pseudoeffective or some positive pluricanonical section exists, the specified restriction D|P has numerical dimension zero and the original real-labelled rank-two pair reaches a small generated anticanonical model, with the stated actual-group ordinary absolute domains and unmarked finiteness. The first negative small modification through Z forces Z uniruled, excluding all positive plurigenera for this Gorenstein klt centre. In dimension four surface nonvanishing exhausts the alternatives and K_Z is not pseudoeffective. The A2 resolution and separated-boundary DHP extension include the exact weak restricted inequality, even for a canonical unit. The explicit nonbig scroll example and the separate big positive comparison retain their distinct models.
+
+Every actual marked pair and actual two-section scheme centre satisfying the full hypotheses. The general klt-centre extension requires smoothness of the very general actual member along every point of Z. Surface exhaustion is only in dimension U=4; the positive-plurigenus exclusion extends to klt centre dimensions at least two.
+
+Higher-dimensional pseudoeffective klt centres with no known positive pluricanonical section, simple elliptic and other non-klt centres, nonreduced scheme bases and the unrestricted arbitrary-dimensional absolute/relative ordinary A+B+C remain open. Informed-b24 is not imported.
+
+
+
+Canonical `archives/morrison-kawamata-cone/state/anticanonical_pencil_a2_and_klt_scheme_centres.md` retains the complete source. Exact source/body/review/code pins, reverse-copy manifest, proposed registration and context edge are frozen with this note. The different-author source bearing review is distinct from the required exact publication comparison. No copying, comparison, registration or checkpoint creates a new mathematical research round.

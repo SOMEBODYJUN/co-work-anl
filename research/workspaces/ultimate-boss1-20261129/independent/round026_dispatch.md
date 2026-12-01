@@ -1,0 +1,5 @@
+# Independent round026 dispatch
+
+Fresh isolated continuation of the original MKC-ULTIMATE mission using only original inputs, completed independent history through round025 and public primary literature. Model gpt-6.2-astra, maximum reasoning, no inherited conversation. The exact next case is the author's round025 section8: C=2E+R, R|E=3p+p′, smallest all-triple d=5 chart with weights(1,1,3), and the simultaneous required original lengths(21,151) against the split diagnostic(24,152). Compute the actual coefficient-coupled global maps, then excess discriminant contact if the lengths survive. No informed-line or review result is supplied.
+
+Incoming round025 source:53,389 bytes, SHA256 596284f325754130f6fee804196320d5a97f715e4ed4acb23b977cb5e9a5f3a8. Incoming journal:66,075 bytes, SHA256 b12810490608062ce2a294a53537466b8e2ce0c75941f6a0a42498599ee06115. Preserve that whole prefix and append one final Round026 block. Main owns Git, studio and registry. The unrestricted target remains open; this is the next actual dispatch in the same RUN.
