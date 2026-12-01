@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-K3-DOUBLED-CUSP-COUPLED-LENGTHS-AND-TACNODE-EXCLUSION-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-DOUBLED-CUSP-COUPLED-LENGTHS-AND-TACNODE-EXCLUSION-PUBLICATION-V1-BACKFLOW/f8905cc6692f20450109292ee30f753f549b6a9b9a4e535ac95fe909cf50908d.json",
+  "sha256": "db119e32ccd8a6990dbc04d9521c82243a217ce76de2ac1b74020419dab56421",
+  "revision_pin": "f8905cc6692f20450109292ee30f753f549b6a9b9a4e535ac95fe909cf50908d",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-DOUBLED-CUSP-COUPLED-LENGTHS-AND-TACNODE-EXCLUSION-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "0a135c1ba5d765607ade81a64e63ace59fdc44a9ef4b6b32922a45c24bb4294b"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-DOUBLED-CUSP-COUPLED-LENGTHS-AND-TACNODE-EXCLUSION-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_doubled_cusp_and_tacnode_exclusion_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-DOUBLED-CUSP-COUPLED-LENGTHS-AND-TACNODE-EXCLUSION-PUBLICATION-V1-BACKFLOW/f8905cc6692f20450109292ee30f753f549b6a9b9a4e535ac95fe909cf50908d.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

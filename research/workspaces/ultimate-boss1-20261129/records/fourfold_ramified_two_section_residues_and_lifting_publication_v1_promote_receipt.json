@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R32-A29-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R32-A29-COMPLETE-PUBLICATION-BACKFLOW/6cb7a6a1b110f9455688b6203fcc257ae77d7030c592f0461c0407919d8b14fb.json",
+  "sha256": "2c759df51049f4e5663ed21961d21e9dbd59ca02bbc369ad9369bae58e3d31a4",
+  "revision_pin": "6cb7a6a1b110f9455688b6203fcc257ae77d7030c592f0461c0407919d8b14fb",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R32-A29-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "d635907458b3417fe4e8cd3a803b0c477f45a08cd119288041eede6580738f15"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R32-A29-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/fourfold_ramified_two_section_residues_and_lifting_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R32-A29-COMPLETE-PUBLICATION-BACKFLOW/6cb7a6a1b110f9455688b6203fcc257ae77d7030c592f0461c0407919d8b14fb.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-I28-ARCHIVE-PUBLICATION-V2-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-I28-ARCHIVE-PUBLICATION-V2-BACKFLOW/c99e70d0f3642135fc64c1775c4e1b4d478a05b250659434ada50abe3acdd457.json",
+  "sha256": "48b1a9556d2843b67829d6790adcf7dce45f073cbbacf469e5c63977b3a0ad5d",
+  "revision_pin": "c99e70d0f3642135fc64c1775c4e1b4d478a05b250659434ada50abe3acdd457",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-I28-ARCHIVE-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "f6c3f90abf48ffe5a8e2c6852f7c72184ae545fb522d1bfa549648b02e3b470b"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-I28-ARCHIVE-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_singular_hyperplane_coupled_lattices_context_archive_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-I28-ARCHIVE-PUBLICATION-V2-BACKFLOW/c99e70d0f3642135fc64c1775c4e1b4d478a05b250659434ada50abe3acdd457.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R32-A28-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R32-A28-COMPLETE-PUBLICATION-BACKFLOW/90eec53721febfec8aa58ed7afb24e9eb90697c89da7408aec6be9c7395a6a34.json",
+  "sha256": "9a064b32eb5d955a0d9328c06f27fabff0842babc1ea6d441b59ae6e921b6197",
+  "revision_pin": "90eec53721febfec8aa58ed7afb24e9eb90697c89da7408aec6be9c7395a6a34",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R32-A28-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "1ceba1006522b1ac5d580903b7f023a62fd190df52da4c1186df0bcc5140630a"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R32-A28-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/fourfold_irregular_product_conductor_quartic_lifting_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R32-A28-COMPLETE-PUBLICATION-BACKFLOW/90eec53721febfec8aa58ed7afb24e9eb90697c89da7408aec6be9c7395a6a34.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

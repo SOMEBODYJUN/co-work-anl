@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-FOURFOLD-CONDUCTOR-QUADRATIC-COVER-CONTACT-AND-SECTIONS-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FOURFOLD-CONDUCTOR-QUADRATIC-COVER-CONTACT-AND-SECTIONS-PUBLICATION-V1-BACKFLOW/80bbf231dc3ebae1da746cfe4d21cf29d147fb840b05b1c42151c7e52f6d07f1.json",
+  "sha256": "d6ab433027f887cb6105ee35848bad4fd392a765b3ffa472e40f72930121592d",
+  "revision_pin": "80bbf231dc3ebae1da746cfe4d21cf29d147fb840b05b1c42151c7e52f6d07f1",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FOURFOLD-CONDUCTOR-QUADRATIC-COVER-CONTACT-AND-SECTIONS-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "ca6e3ebd8d4426d51a64d2ddf36370b178fe2de8c6207dc154fb90062a7b52ab"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-FOURFOLD-CONDUCTOR-QUADRATIC-COVER-CONTACT-AND-SECTIONS-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/fourfold_conductor_quadratic_cover_contact_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-FOURFOLD-CONDUCTOR-QUADRATIC-COVER-CONTACT-AND-SECTIONS-PUBLICATION-V1-BACKFLOW/80bbf231dc3ebae1da746cfe4d21cf29d147fb840b05b1c42151c7e52f6d07f1.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

@@ -233,3 +233,39 @@ The [new period-six threefold manuscript](plane_sextic_cubic_matrix_and_secants_
 B27 [完整不同作者报告](review_original_elliptic_scrolls_r28.md) 批准准确 23 件、383,423 字节冻结；[声明](review_original_elliptic_scrolls_r28.json) 语义针 70a8b336b75fc2c03bb3a62aecccabe3b55adcf56c2c6f3746bf9db623508d34。两个不同权重原四维实例、同一成员全部高阶映射、两种迹、一般成员二次留数和、负除子收缩均按各自范围核对。B28 的全局分类不在此审查内。A27 [REV2 小型修订比较](review_conductor_quadratic_scope_revision2_r28.md) 批准 42 件、458,671 字节；[声明](review_conductor_quadratic_scope_revision2_r28.json) 语义针 aea2e68a4aeb02d8f5b151da2fcaeb6d98359331f9368205daa2f6f2ece81d25。旧 REV1 的 adverse 结论、完整承重报告和源稿保留。新 A28 源仍须不同作者承重审查。
 
 下一项是原连通排序但 Stein 曲线 B′→B 真正分歧的二次情形。第一项取两个射影直线间分歧两点、归一化和导子在相应点沿边界光滑；一般面上有两条不交一次截面，一阶 log 线已平凡。应计算那一条留数子空间过分歧点的延拓及原排序反不变量、再取原 Cartier 边界。完整任意维/秩绝对和相对 ordinary effective A/B、实际群与未标记 C 继续 OPEN。
+
+## 第029轮：分歧 Stein 二覆盖的两条截面；原四维 Cartier 提升；B28 两项承重复核
+
+Boss1，RUN ultimate-boss1-20261129，实际代理 /root/mkc_ramified_two_section_and_chamber_audit_r29，启动 b38ea69a0c864ab7bdea09e77a459788，接续 A28 完成事件 3864e71141594b6b83deb9472d360df7。Main 的备份暂缓仅针对本段追加，已明确解除。本次实际返回计一轮，两个不同作者审查及数学检查不另计轮。
+
+[新数学](fourfold_ramified_two_section_residues_and_lifting_r29.md) 42,874 字节，SHA-256 a3978952ac9948e4584da2dfffd1efd156bee9960da8c437ebf1c796d69390d7。固定原终端 K 平凡四维、实际 nef Cartier 素除子、连通光滑普通双曲面及其 étale 排序、半丰归一化 log 线和一般椭圆 ruled 曲面上的两条一次截面。两条截面对应给出 D 上的典范对合 θ；每个 k 次实际归一化留数恰为 (hu)_*ω_D^k 的 θ=(-1)^k 直接因子。在光滑分歧点以 b=t² 写出整个整格。该因子与原排序 ι=(-1)^k 的交恰是 T 的真实截面。一个光滑分歧纤维 G 上 df 平凡化原法线；纤维平移排序的下方平滑椭圆上，法线范数应等于非平凡 sign，故矛盾。(2,2,3,3) 不再是该分支的原例候选；平移单值还独立排除它的光滑分歧两截面归一化。
+
+两个有理基、两处分歧且原 f 沿 D 在那里光滑、u 也光滑时，全体这一精确情形的 T 半丰，像为曲面，n_X(P)=2。χ_D>0 时在 q(X)=0 的原一次幂已产生第二截面。χ_D=0 时 Serrano 定理给出平移商；实际两个基对合在标记重纤维上生成有限二面体群，原二次截面无法产生时用旋转商的三次或四次有理微分。原一阶上同调的限制、投影和杯积给真实 Cartier 边界消失。q(X)=0 时一个 k≤4 的 kT 有第二截面。一般曲线基若所有分歧都满足相同光滑条件，h⁰(T,ω_T)≥(r_h+r_β)/4，仅当 χ_D=0 且下方 Hodge 线平凡时右边减一。这解决全部正的 χ_D。正增广不规则度另由实际有效 nef 线的 A28 乘积结论支付。不得将半丰性替换成任意数值等价线束的半丰性。
+
+相邻非纤维排序给出实际 (m,m,m,m)（下方 m,m,2,2）的归一化、精确范数、射影粘合和法线环境；原 q(X)=0 若实现则 h⁰(X,2T)=2。另一个从带二挠截面的椭圆 K3 起步，χ_D=4，同样纠正原范数；若原实现则 h⁰(X,T)=3（q(X)=0）。两者的紧致原四维仍未构造。更高 genus 剩余条件为 χ_D=0、下方 Hodge 线平凡且分歧数 (2,2) 或 (4,0)。一个 genus 二的 bielliptic 乘积中线性共同反空间为零，而明确 genus 二微分的二次对称积和原限制映射给 h⁰(X,2T)=3（若原实现、q(X)=0）。一般剩余排序、特殊纤维和 Cartier 映射仍待定。
+
+[B28 全局报告](review_elliptic_scroll_global_chambers_r29.md)及[声明](review_elliptic_scroll_global_chambers_r29.json)批准准确 REV1：31 件、460,618 字节，冻结语义 4993157d366726af32736210d47d2fe4eb7703d7e5a5ec7d5de57b6e1d9a2a6f，声明语义 baa61ba26201e94bd899751f72a35dd5039191169b139acddc40f75ec428b0fb。[商报告](review_elliptic_scroll_diagonal_quotient_r29.md)及[声明](review_elliptic_scroll_diagonal_quotient_r29.json)仅批准所给六维商 ordinary 锥、所实现同余子群、两个实际不同构椭圆靶和指定混合基的数值像：33 件、480,956 字节，冻结语义 3d5eaddc9ff6047c9bccd318232b0c054f637249d9da981803e3d501a36e8f32，声明语义 eddea9c5b3938282979f11d3d975e4d2aac3f8aff821dbd97662fac2c06159a9。不裁决后续 B29 的商靶穷尽或全群。独立加权截面环与原图交数计算不同；n=7 的 2ξ+3D 有 48,854 或 96,314 个截面。两项不同作者声明逐项保持冻结次序。任意维/秩的绝对、相对 ordinary effective A/B 和未标记 C 全部仍 OPEN。
+
+## 030 轮　正 genus 两个剩余分歧数，原 Cartier 提升和 B29 六维完整复核
+
+Boss1，RUN ultimate-boss1-20261129。实际研究员 /root/mkc_positive_genus_two_section_and_sixfold_audit_r30，启动事件 67b7e44ca9d34c0d84bb304757ca265b，接续完成事件 ed6cff45011840ac997fc5d29681c0fd。完成这一次数学派工计一轮。不同作者审查、程序和归档各增加零轮。
+
+[新证明](fourfold_positive_genus_two_section_cartier_lifts_r30.md)保留原终端 Q-因子化射影四维、K_X 线性平凡、Cartier 秩二、nef 数值维数二的实际 Cartier 素除子 T、光滑普通双导子、连通 étale 排序、椭圆 ruled 一般纤维的两个一次截面和分歧 Stein 二次。χ(O_D)=0、下方 Hodge 线平凡、不同基对合、上基正 genus 的 (2,2) 与 (4,0) 两类，T 均半丰，像和 n_X(P) 均为二。只须一处 h 分歧同时满足 u 光滑且 f 沿该导子纤维光滑。在 q(X)=0 时令 a=g(B′/〈σ,β〉)，N 为该商上全部群分歧值与重纤维值的并集基数。恰有 h⁰(X,T)=1+a。a=0 时 H²(T,O_T)=H¹(X,T)=0 并且 h⁰(X,2T)=N−2≥2。两反射类型合计正好两个商分歧值，循环覆盖 Riemann–Hurwitz 强迫至少两个旋转分歧值。原归一化的 H² 通过有序 ruled 基变换上的第一截面检测，结构序列的一次映射已由基曲线的上同调满射。无需两个对合交换或排序延拓至 V。
+
+原法线等式 Nm(M)=K_Z⊗ε 保留了实际二挠。β 不动的上方重数 m 的约化椭圆 F，其下方约化曲线的法线 Q₀ 阶为 2m，Q₀^m=ε|F₀，Nm(M|F)=Q₀^(m−1)。两个谱构造均给出射影粘合和准确法线。非交换 S₃ 的 genus 二 (2,2) 例若原实现且 q(X)=0 恰有 h⁰(X,2T)=2；genus 三 (4,0) 例恰有四个截面。两个例均未声称构造紧致的原四维。
+
+进一步拿掉所有分歧光滑假设，θ 对椭圆微分的标量 d 为正时前述证明仍适用。d 为负时实际二次障碍满足 h¹(X,T)≤a+(r_h−r_β)/4（一次原限制为空、q(X)=0）。这完成所有 (2,2)，并把 (4,0) 缩到 (a,N)=(0,4) 或 (1,2)。在前者给出四个重数二的实际平移曲面，线性共同空间为零，二次为一维，四个光滑导子分歧上的原 f 整个纤维均须为偶重数。下一步是在准确的原 Cartier 归一化上排除这四个偶重纤维，或证明唯一可能的原二次连接标量为零。
+
+[不同作者报告](review_sixfold_all_bases_domains_targets_r30.md)和[可绑定声明](review_sixfold_all_bases_domains_targets_r30.json)批准 B29 的 MKC-SIXFOLD-DIAGONAL-QUOTIENT-ALL-BASES-ORDINARY-DOMAINS-AND-TARGETS-V1-REV1，冻结语义针 9ef1ee917dcdd47b9a57273a7e4da705a4dc7e8cb18c34405293644501880715，整份 10,290 字节 SHA-256 d254fe349b8efdac75731669eba7f76cbb79153689d8593c8350388d37cac745，42 件有序输入共 569,512 字节；声明语义针 aafbd9e4946b916926c616a494391f9cc76f17b584628aa39ae465259b0d2791。复核逐一重建高度一赋值、被收缩的源素除子、覆盖函数域的整闭包、真实 Picard 扭线、有限不忠实或分歧靶，保持任意原实系数；由实际 Albanese 仿射提升得到全群和有两个有理尖点的普通二元域。六维有三个弱模型和十六个不同构的连通正则靶；每个给定相对基和最后有限态射另算。独立计算在四次双覆叠锥纤维行的 m=3,d=2 分别给 240 和 144 个截面，并以三个反射与两种 Euclid 剪切核对 588 个同余矩阵。任意维/秩、实际实标记群的绝对及相对普通 A/B、两个未标记 C 和表述桥接仍全部 OPEN。
+
+## 031 轮　原四维的 Cartier 半纤维、局部 Hodge 符号和 B30 完整复核
+
+Boss1，RUN ultimate-boss1-20261129，实际研究员 /root/mkc_four_even_fibres_and_quadratic_obstruction_r31，启动 8688968749fb4bd9a50370b70fedbbd4，接续 A30 完成事件 dbfff1361b8f406f9bc4144a6d8522e2。这次实际数学返回增加一轮，复核和五项程序回放均增加零轮。
+
+[新证明](fourfold_cartier_half_fibres_and_hodge_signs_r31.md) 34,911 字节，SHA256 b2e1141f32a5786cf971f2fc3a255cb3bcd8e3a6b27d80272809dd2d5226b79c。保留原终端 Q-因子化射影四维、线性平凡 K_X、Cartier 秩二、数值维数二的 nef P 与数值正比的实际 Cartier 素除子 T、普通双导子及连通 étale 排序和实际法线范数 Nm(M)=K_Z⊗ε。排序后的椭圆 ruled 一般曲面有两个一次截面，原 Cartier 线 L=K_V+D 给出曲线映射。若 h 分歧点处 Hodge 符号为负，写 u*p=mF，则有符号的原残数在 D 上阶为 (2m−1)F，而 (hu)*z=2mF。实际截面的 Cartier 除子遂给 f*z/(2m) 在整个 V 上该纤维附近为 Cartier。因半纤维 Cartier，把二次基变换方程的平方因子除去后只需取一个单位的平方根，其正规化在所有点均 étale。
+
+在 A30 的两个等号行，所有分歧均有同一负符号，得到全局 étale 二覆盖。其有理奇点与排序后的 D×P¹ 双有理 ruling 给 χ(O_W)=0，但原 V 上各次不变维数恰为 1,g(B),g(C)−g(B),0，故 2χ(O_V)=r_s=4，和 étale 倍乘矛盾。(a,N)=(0,4),(1,2) 的所有原负号归一化均被排除。四重数二的显式曲面本身存在，原四维的假定二次连接标量没有实现。局部比较还去掉了常数符号和光滑重纤维假设。在排序 ruling 图的等变光滑模型 Y 上有 Rρ_*O_Y=O_D，原方案纤维亦然。负号点的 Y_p 有自由 deck，因二挠 Euler 多项式其交错迹为零，而 D_p 的结构同调迹为二。故每个分歧点 Hodge 符号均为正，包括导子方案纤维可约、非约化、奇异的情况。非平凡基排序时恢复无特殊纤维光滑要求的一次下界。正 genus 的 (2,2),(4,0) 原 T 半丰且 n_X(P)=2，q(X)=0 时 h⁰(X,T)=1+a，a=0 时 h⁰(X,2T)=N−2。超出这些量词的丰沛仍待证明。
+
+相邻有理基本征对合 z↦1/z，排序基对合 z↦−1/z，取 y³=(z²−1)/(z²+1) 的 genus 二曲线与平移椭圆的自由商。两类反射轨道的四个标记都为三重纤维。旋转商的唯一二次与三次微分在剩余反射下均取负号；因此原 T 的一、二次截面空间为空，三次为一维。原 q(X)=0 还给 h¹(T,2K_T)=1、h¹(X,2T)≤1。自然谱归一化实际存在；它的法线范数减去 K_Z+ε 是 −F₀+2A+4B₁+4B₂，在重数 3,6,6 规范化后推下 O(−1)，无有效代表。沿严格导子吹起光滑曲线无法纠正这项。下一步是排除也允许改变该谱法线的其他原归一化，或在原紧邻域计算 H⁰(T,3K_T)→H¹(X,2T) 及较高提升。
+
+[B30 完整承重报告](review_ternary_all_power_domains_targets_r31.md)和[声明](review_ternary_all_power_domains_targets_r31.json)批准 MKC-ELLIPTIC-CUBE-TERNARY-ORDINARY-DOMAINS-AND-ALL-POWER-TARGETS-V1-REV1，冻结语义 d4699485a5a4a75a5db87defc2d08639a3515ec95b31ec8e14fa15ec7895ab05，原始 SHA256 07d9eb497c507501f524f70a45e5b15b6ad47506f5fdd9acd9985ab19bf0c878，53 项有序输入共 693,373 字节。声明语义 89cefddee17ee7430c699fefd5e71e96c483e5d759a2f7dd8c643738007cce4c。独立用格四面体两种着色、阈值递归及定边生成森林得到 336 个最小费用和 824 个不可行补集盒，含 42 个秩一和 49 个秩二受界森林。七份完整费用表 SHA256 全部一致。原截面代数的三挠核控制在第三幂给 2,160 和 1,296 个不变截面。复核覆盖原实边界、全仿射提升、全部有理根核上的实正定形式、三个弱靶、24 个连通正则靶、每个给定基的有限尾及相对群、同一椭圆任意次幂的实际 Albanese 和核。任意维、任意秩、实际实标记的绝对与相对 ordinary A/B、两个未标记 C 以及表述桥仍 OPEN。
