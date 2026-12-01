@@ -1155,3 +1155,11 @@ python research/workspaces/ultimate-boss1-20261129/main/materialize_round028_exa
 ~~~
 
 It verifies the archive and every named member, writes only a missing expected file and refuses to overwrite a differing existing file. It neither extracts arbitrary archive paths nor rewrites any old record. The restored three files are deliberately raw local replay inputs; retain the compressed exact archive as their tracked representation. The checkpoint manifest and independent push verification distinguish ordinary tracked blobs from these three archive members. All proofs, failed attempts, old events and source hashes retain their original meaning.
+
+# Eighty-three-return checkpoint pushed and independently verified
+
+The authorized normal checkpoint committed and pushed `47d757b978a84221b76411d13589654b5a0b885c`. An independent `git ls-remote` query confirms that local HEAD, the branch tip, checked head and pushed head are exactly equal. The previous verified head `096e1806c7339208b33ecb52368fb8c57c1c1cb2` is an ancestor. All 158 selected tracked paths, including the manifest, match the committed blobs. The three frozen I28 text copies are separately verified as exact members of the committed lossless archive; their replay paths remain untouched locally and can be restored on a fresh clone with the documented helper.
+
+The [complete checkpoint receipt](../records/round028_83_completed_checkpoint_receipt.json) and [independent verification](../records/round028_83_completed_push_verification.json) record the actual result. This checkpoint contains candidate sources, completed reviews and the continuation state, with no canonical promotion or registry change. Therefore it has zero publication review plans and no separate review-checked head; none is invented. The [83-return note](round028_sources_reviews_and_83_completed_checkpoint.md) records the mathematical scopes and outstanding reviews.
+
+All three journal-only holds were released immediately after the successful checkpoint. Fresh independent30, informed-a28 and informed-b28 continue their mathematical tasks with model gpt-6.2-astra, maximum reasoning and no inherited conversation. No additional completed round is counted here. The original unrestricted absolute and relative ordinary A/B with the actual real-labelled groups and unmarked C remains OPEN.

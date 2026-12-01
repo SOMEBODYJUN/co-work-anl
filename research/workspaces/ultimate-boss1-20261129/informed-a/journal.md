@@ -219,3 +219,17 @@ The [new period-six threefold manuscript](plane_sextic_cubic_matrix_and_secants_
 [孤立超曲面完整承重报告](review_isolated_hypersurface_log_canonicity_r27.md) 重建了自然迹的对偶、含正亏格 centre 的例外并消失、Albanese 商的 \(H^1\) 下降、Bochner 及三类真实解消。原 REV1 摘要漏奇异 \(Z\) 及光滑环境三维，准确 changes-required 绑定 e684630d8276d91300589420bd5c27288c0b6e48d00d363469d813d3113edc76。[REV2 补比较](review_isolated_hypersurface_log_canonicity_revision2_r27.md) 核对 51 件、736,230 字节并批准纠正的准确包，绑定 45bd52104ae60b613c4ba17cc347dd0decbd4f8d0b7993e4dfc6a4135e34aea7。[五维共同轴格式比较](review_fivefold_common_axes_publication_format2_r27.md)及[历史材料所有权补比较](review_fivefold_common_axes_publication_history3_r27.md) 的批准分别绑定 925008c578b3c7d1ce19b02520588f929e4ec78d161bc1d1c0ea00136e3a6851 和 99610f4a3e31e48614d9f5e0d04fb15c961223d45e677fadaf23b20d625829df。
 
 下一项固定 \(\mathbb P^1\) 上四个光滑重纤维 \(2,2,3,3\) 的实际 isotrivial \(D\to Z\)：取六循环基覆盖与椭圆平移，再取独立的自由二挠平移。此处唯一二次截面未必能提升到 \(q(X)>0\) 的原四维；在被 \(\iota\) 固定的偶重纤维，原法线在一般导子曲线上必须非平凡，且每个原 Cartier 线对 ruling 取偶数度。检验这种非平凡法线能否出现在真正归一化，或计算该唯一二次截面的原连接像。未限制的绝对、相对 ordinary effective A/B、实际群及未标记 C 保持 OPEN。
+
+## Round 028 · 原四维连通椭圆二截面的二次或四次提升
+
+实际研究员 /root/mkc_irregular_conductor_and_elliptic_scroll_audit_r28，Boss1，RUN ultimate-boss1-20261129，启动 5143c5ebde7948858b945708aa0ae5f4 续接 4481203746e34f92adeb0e61ee0d3672。本次返回计一轮；同轮 B27 承重复核和 A27 REV2 界面修订比较各增加零轮。[完整回执和日志字节校验](round028.md)。
+
+[原四维新稿](fourfold_irregular_product_and_conductor_quartic_lifting_r28.md) 37,579 字节，SHA-256 51fa7c61152a59b2b83535c8ff113d67e26f66fe1be1da994cd67c856a4e6f4f。Main 提出并共同署名原四维的有限准 étale 乘积分解；实际 Cartier 线连同可能的挠因子完整外积分解，两个截面均存在。阿贝尔因子上两个相反平移使二次幂生成，剩余至多三维因子使用普通有效边界丰沛，有限非平坦正规映射用函数域范数下降。因此对任意复射影 klt、K 数值平凡、维数减增广不规则度至多三的簇，有实际有效正次幂的指定 nef Cartier 线本身半丰。原 (2,2,3,3) 的纤维平移排序在 q(X)>0 时由此解决。
+
+对 A27 的原模型，Fujino 扭无关直像定理用在 (V,D) 的奇次 kL 以及 (V,0) 的偶次 kL-D。所有 lc 层都支配同一曲线，一般 ruled 曲面上出现非平凡二挠椭圆线的全部上同调消失。原粘合在偶次给 H^i(T,kK_T)=H^i(Z,kK_Z)，奇次的规范边界给 H^i(T,kK_T)=H^{i-1}(Z,kK_Z)。线束 Euler 多项式和曲面 Riemann–Roch 强制 χ(O_Z)=0。q(X)=0 时，genus 至少二、genus 一及有至少四个重纤维的有理基一般由二次提升。三个值的有理基是 Serrano 忠实平移商。原 T 的第一邻域在所有偶次给次数 −1 的 Leibniz 导子。穿孔正典锥上唯一非平凡惯性是基偶阶子群的反射搭配次幂负号，奇次像强迫 d(u²) 被 u 整除；提升的负权向量场在 genus 至少二的覆盖曲线上为零。实际 H¹(X,2T)=0 把这项消失提升成真实的四次 Cartier 边界为零。故原 A27 的连通 Stein 度一、一般椭圆 ruled 面上单一连通椭圆二截面范围给出 T 半丰、n_X(P)=2。只排除另要求 n_X(P)=4 的分支，不宣告几何模型本身不存在。
+
+同一上方 (2,2,3,3) 另有在基上两个三重纤维处分歧的排序，下方 (2,6,6) 的 P1=P2=P3=0,P4=1。光滑平移商、谱二截面以及指定纤维的连续吹起实现原范数 K_Z⊗ε、上方法线乘积、共同 ample 下降和射影普通双三维。更广族的阶数是 (u,u,2,2) 对 (2u,2u,2)，奇数 u≥3。不声称已构造全局原四维。[独立有理乘法矩阵](conductor_triangle_derivations_r28.py) 对 (3,4,12) 得 59 个方程、50 个未知数、核维四但全部四次值为零。
+
+B27 [完整不同作者报告](review_original_elliptic_scrolls_r28.md) 批准准确 23 件、383,423 字节冻结；[声明](review_original_elliptic_scrolls_r28.json) 语义针 70a8b336b75fc2c03bb3a62aecccabe3b55adcf56c2c6f3746bf9db623508d34。两个不同权重原四维实例、同一成员全部高阶映射、两种迹、一般成员二次留数和、负除子收缩均按各自范围核对。B28 的全局分类不在此审查内。A27 [REV2 小型修订比较](review_conductor_quadratic_scope_revision2_r28.md) 批准 42 件、458,671 字节；[声明](review_conductor_quadratic_scope_revision2_r28.json) 语义针 aea2e68a4aeb02d8f5b151da2fcaeb6d98359331f9368205daa2f6f2ece81d25。旧 REV1 的 adverse 结论、完整承重报告和源稿保留。新 A28 源仍须不同作者承重审查。
+
+下一项是原连通排序但 Stein 曲线 B′→B 真正分歧的二次情形。第一项取两个射影直线间分歧两点、归一化和导子在相应点沿边界光滑；一般面上有两条不交一次截面，一阶 log 线已平凡。应计算那一条留数子空间过分歧点的延拓及原排序反不变量、再取原 Cartier 边界。完整任意维/秩绝对和相对 ordinary effective A/B、实际群与未标记 C 继续 OPEN。
