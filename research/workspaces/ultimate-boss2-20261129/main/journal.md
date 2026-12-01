@@ -682,3 +682,22 @@ Read the entire new22482-byte geometric proof,8692-byte own-line check,13058-byt
 Read the full32045-byte B020 proof,22219-byte A020 review,6096-byte receipt,2735-byte checker and1885-byte protected append. All15 ordered frozen refs and original identities match;563 checker bytes replayed exactly. Bound the scoped A020 approve declaration. The new split arithmetic Oguiso-product theorem includes actual flops, both singular generic wall contractions, all-real perturbations and the prescribed weak/target package; its exact candidate is frozen under B020. Completed I/A/B=21/21/20,total62,new-session9.
 
 Fresh actual B021 was spawned before registration, with both B020 and the pending B019 proof assigned for serious nonauthor audit, then the smooth opposite fivefold nef cone. A022 works on relative Fermat face lineality; I022 independently recovers the actual marked operator. No universal A/B/C obligation is discharged.
+
+
+## Four scoped reviews bound; Main R026 frozen; I022 completed
+
+Read all four full nonauthor reports and verified all53 ordered reference occurrences plus raw freeze and artifact pins. Bound A022 approvals of MainR025 and A021, and B021 approvals of B019 and B020. Their general-core and other explicit remaining hypotheses are unchanged. MainR026 freezes the high-degree Fermat class-group calculation, exact effective/nef cones and full Cox presentation, with Mori dream equivalence and the specified all-weak/normal-target package. It is a new candidate pending a fresh different author; Main work adds zero rounds.
+
+Read the entire22691-byte I022 proof,8709-byte own-line check, both programs,10129-byte receipt and protected journal append. All29 report entries and guard hashes match. Root exact replay reproduced4425 bytes including both20-dimensional integer matrices and all1540 cubic coefficients plus20 c2 tests. The actual operator and cyclic finite-real reduction/obstruction candidate is frozen under its true I022 author. The already spawned fresh original-only I023 is registered after that freeze and continues the larger actual group. Completed I/A/B=22/21/20,total63,new-session10. Universal A/B/C remains OPEN.
+
+
+## A022 complete and Main R027 frozen — 64 genuine rounds
+
+A022 full proof and receipt read; all40 receipt pins, guarded54,914-byte journal and exact727-byte checker replay verified. Freeze MKC-B2-RELATIVE-FERMAT-FACES-AND-UNITS-A022-V1 at 845f26e0d7829c9a03c213f76d0618db578b7969fa85691ea83534c943b78473. New contribution pays relative movable face lineality under the still-unpaid source cover and finite-index unit lifting. Its two earlier reviews are already bound. New proof awaits fresh nonauthor B022. Count I22/A22/B20=64; reviews and Main notes add zero.
+
+Main R027 new candidate frozen at aef6ab4995f1c614d9f44238cd07fcb09935c62c5ca2ae150df57b592de7d7af. It computes entire closed movable thresholds and proves a specified rational-elliptic Fermat family source absolute A/B plus all weak/nonbig-target C via partial section-ring finite generation, without global Cox finiteness. Fresh A023 is assigned serious full R026/R027 checks and the original elliptic-base relative calculation. Universal full A/B/C stays OPEN; latest pushed HEAD before this batch is ab42edcf77447a48a903883a3de3f5f18db13262.
+
+
+## B021 complete — 65 genuine rounds
+
+Full B021 proof, checker, receipt and guarded journal read and verified. Exact482-byte replay matches a1fb2e6a81a8a97eb3773a5142ff5b7f70a16a91622b3d40f87f0856e29839f7. Freeze MKC-B2-SMOOTH-GRAPH-NEF-CHORD-SIMULTANEOUS-WALLS-B021-V1 at bf14923477dc4c155cdd551375b02784dae65c69f1d570e6a93b7c423dc068ce. The new complete chamber and fixed-target classification are candidates for fresh B022 verification, which also checks A022 then computes the full absolute chamber after a single u flop. Count I22/A22/B21=65, resumed-session12 new rounds. Universal full A/B/C remains OPEN.
