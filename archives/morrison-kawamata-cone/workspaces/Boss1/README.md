@@ -14,7 +14,15 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（99 次实际返回）
+## 当前最新断点（102 次实际返回）
+
+独立36轮、informed-a33轮、informed-b33轮实际返回；完整 MKC-ULTIMATE 仍 **OPEN**。B33 两周期商、A33 混合导子判别式与交叉射影粘合、I36 全38系数驻点四次式排除均已按原作者冻结，新的承重复核尚待完成。B32 与 A32 的不同作者全文批准现已读完、重放并绑定。八份此前成熟的完整证明已通过准确副本比对与正常登记，A30 的原退回和获准的 REV2 范围修正均完整保留。见[准确接续和本次提交范围](../../../../research/workspaces/ultimate-boss1-20261129/main/round034_102_completed_eight_publications_checkpoint.md)。
+
+三位新的 gpt-6.2-astra/max/fork-none 工作者正做 I37 移动尖点原域障碍、A34 交叉粘合的 Cartier 邻域及 B33 全文承重、B34 联合 theta 下降及全部靶。独立线仅接收原题与自身历史。Main 正完成 I35 全文核验，尚未给出批准。本批待实际检查点回执；最后核实推送头仍为 cd3113c626b8b7282ce8a5ccfa42e18e37cf8645。以下保留较早断点。
+
+## 历史断点（99 次实际返回）
+
+本批已成功推送并独立核实至 `cd3113c626b8b7282ce8a5ccfa42e18e37cf8645`，实质提交 `9cb5f077a278ecab0416aeb6920a1da124f9249f`；142条准确路径和3份无损原件均匹配，本地／远端／checked／pushed一致，见[实际推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round033_99_completed_push_verified.md)。本批没有新的正式出版计划，故没有单独的 review-checked 头。以下保留提交前断点。
 
 独立35轮、informed-a32轮、informed-b32轮已实际返回，完整 MKC-ULTIMATE 仍 **OPEN**。本批三项候选分别是 I35 改变中心超平面后的全部38系数排除、A32 原三次连接映射与精确法线范数、B32 双生成元商的普通锥和全部靶；均已核对回执和计算并在原作者下冻结。I33、I34、A31、B31 的完整承重复核现均已读完并绑定。准确范围、版本和剩余条件见[当前接续记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round033_99_completed_three_candidates_and_four_bearings.md)。
 

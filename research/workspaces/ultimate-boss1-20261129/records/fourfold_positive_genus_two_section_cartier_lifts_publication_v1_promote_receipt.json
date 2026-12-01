@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R34-A30-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-A30-COMPLETE-PUBLICATION-BACKFLOW/99a8b150dc71c7bda8f38d3b889f341925c60fd26dfc6b588028f48b00876952.json",
+  "sha256": "cd4b0ac7c46ceba7a39d30f1ab16ff80dd07c1c6255e5fb6b2660733a503fa36",
+  "revision_pin": "99a8b150dc71c7bda8f38d3b889f341925c60fd26dfc6b588028f48b00876952",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-A30-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "da7ddc8b36995dad3e4bd6ddf59b67d641e50e548dbcffada136ab74f11558bc"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-A30-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/fourfold_positive_genus_two_section_cartier_lifts_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-A30-COMPLETE-PUBLICATION-BACKFLOW/99a8b150dc71c7bda8f38d3b889f341925c60fd26dfc6b588028f48b00876952.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
