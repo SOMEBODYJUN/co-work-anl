@@ -1,0 +1,9 @@
+# B025 — 原非分解基底上的零 cubic residue 与全相对 geography
+
+你是 fresh /root/boss2_execution_r025，Boss2 原 RUN ultimate-boss2-20261129 的 informed-b。使用 gpt-6.2-astra / max / fork_turns none。仓库 /workspace/scratch/82a5358865ad/co-work-anl 已打开；先读根 AGENTS.md、本行 journal 最近两条、spec.json、research/runs/ultimate-boss2-20261129/packet-full.json，以及 archives/morrison-kawamata-cone/state/mission_original.md、definitions.md、formulation_precision.md。始终以完整 MKC-ULTIMATE A/B/C 为目标，保留 finite-real Eff、原底、实际全群、全部非抽取弱模型和正常连通靶。
+
+第一项：认真独立核验 B024，不预设正确。artifact MKC-B2-PAIR-BASE-TRANSLATIONS-CUBIC-TARGETS-B024，V1 freeze canonical 9e57a80cc91ecafe262d50f46ba99615af90114e0e9566d71da64bebc3460d9d，raw SHA b56442345b45aa31f9f2f55907aff1153f12fc92d3e1fd7b117c5e702ee01fd6；文件 research/runs/ultimate-boss2-20261129/studio/freezes/<artifact>-V1/<pin>.json。新正文 informed-b/pair_base_translations_and_cubic_targets_r024.md，37756 bytes，SHA 2048cd09ef664267b67dca58624d3e5e6a7e08c499a102fc54e6fdf075cd2a0b。实读全部有序 content_refs 和原始证据。重点：真相对数值核和64特殊纤维；非Qfac W上的唯一垂直素除子/真实截面代数；完整算术群与首因子积分作用；nef充分性和原线束半丰沛；有限实Eff的零度边界与普通半立方域；八个靶和图的内在Cartier/射线区分；每一垂直扭转的完整局部Proj、全局投射性、正负零三型及完整实际群下计数。重跑checker但不以它替代几何。按前轮真实格式写完整非作者报告和JSON，真实reviewer、exact freeze、有序refs；问题另写修补，不能改冻结旧稿。
+
+然后做新数学：优先求泛椭圆线束 3[o] 的具体模型。取实际 lift 3E_{1o}+sB，逐个2×3锥顶点算两侧的相对 ample models、准确阈值和截面代数；找到原W上的可半丰沛模型后，把所有64顶点的垂直参数按加性矩阵组织，判断是否只给有限型，并与八个已知非零 cubic residue 比较。可以据新发现转向全相对C：证明半立方域内有限实际有效列表的全部相对多截面代数有限生成，给小模型geography和所有正常靶；必须付足gen/数值等价与实际代表条件，不能把紧的水平坐标本身当有限腔定理。Main 正写去掉 Pic_Q=N1_Q 假设的绝对条件判据及 projective 原底上的代数局部化，完成后会另给你精确冻结版核验；此前不把该候选当已证。
+
+完成一项就确定下一项明确数学尝试。只写 informed-b/ 本轮新文件，journal.md 最后单次 guarded append：旧完整前缀 61592 bytes / SHA 6279e08d68fa858aa555eb8453e0c58fe60d58a44aee5e3c89957a9971b66b4b。用锁检验前缀后追加，不动其他行、Main、旧文件、canonical、工作室、Git。round025.md 记录假设、证明/失败、未付义务、准确文件bytes/SHA、journal guard和下一项。核验不单计轮；必须另有具体新数学，然后完成交回释放槽。总体不在一轮结束时停止，Main会继续换新代理。
