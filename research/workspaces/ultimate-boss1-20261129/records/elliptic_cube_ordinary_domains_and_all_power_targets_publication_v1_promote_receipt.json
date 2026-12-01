@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R34-B30-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-B30-COMPLETE-PUBLICATION-BACKFLOW/07b6d0198911e8f3619fed79ed4a613f5793dc6e9b97d64067b80a3d4631be5a.json",
+  "sha256": "a6be2bc4e5104aa0e374ff13f154aeec1b5d9fdc5791b5a9db9740fd1efc5f79",
+  "revision_pin": "07b6d0198911e8f3619fed79ed4a613f5793dc6e9b97d64067b80a3d4631be5a",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-B30-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "d730ea2ed14e30c8481e080ee381a01300ea7a7342117d8122473122108aaf4c"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-B30-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/elliptic_cube_ordinary_domains_and_all_power_targets_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-B30-COMPLETE-PUBLICATION-BACKFLOW/07b6d0198911e8f3619fed79ed4a613f5793dc6e9b97d64067b80a3d4631be5a.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

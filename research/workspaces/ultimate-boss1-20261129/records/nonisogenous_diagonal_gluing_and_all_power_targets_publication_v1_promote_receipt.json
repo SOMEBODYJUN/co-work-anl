@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R34-B31-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-B31-COMPLETE-PUBLICATION-BACKFLOW/e7bb4f7239efb2487715987f67e6eb4d45844112e58b72215386bb7d42e7a642.json",
+  "sha256": "e51e5353895c058ea04454089f565faf74ebb463cbb3030342c5ea8b0137f0b6",
+  "revision_pin": "e7bb4f7239efb2487715987f67e6eb4d45844112e58b72215386bb7d42e7a642",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-B31-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "9bab80324f865ed7c40ef1bc3c5419a2346e1763d46db74c67d97ce87d969fd8"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R34-B31-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/nonisogenous_diagonal_gluing_and_all_power_targets_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R34-B31-COMPLETE-PUBLICATION-BACKFLOW/e7bb4f7239efb2487715987f67e6eb4d45844112e58b72215386bb7d42e7a642.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
