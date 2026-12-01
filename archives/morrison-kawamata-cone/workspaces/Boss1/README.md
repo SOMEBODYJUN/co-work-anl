@@ -20,7 +20,9 @@
 - [等平凡 K3 惯性群和三阶上同调约束](../../state/isotrivial_k3_inertia_third_cohomology_and_character.md)：单独的条件定理，没有剩余群数据可实现性的断言。
 - [行列式翻转、所有弱模型及最小 Cartier 度](../../state/determinantal_anticanonical_flip_and_model_minimum_degrees_v2.md)：规定构造族的完整局部结果；发布摘要的模型顺序错误已在 V2 中逐项标名修正，旧冻结与复核意见保留。
 
-第 19 轮三条线均已实际完成，累计 57 轮（每线 19 轮），三位新的 Astra 6.2 max 工作者已进入第 20 轮。独立线研究次数十方程模型在一个迹零点处的局部恢复；informed-a 核查承重的有界 signed-axis 机制；informed-b 核验新的素除子／纤维端点判据并尝试伴随限制。第 19 轮[素除子／Iitaka 纤维端点充分判据](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)已通过完整源稿及精确出版复核并登记，条件并非已证明自动满足；独立线与矩阵新候选仍待各自新复核。最近实质提交 `90833f41a` 已推送，同步后的已核远端头为 `174330f95`。所有局部定理及提交均不终止原题研究。
+第 20 轮三条线均已实际完成，累计 60 轮（每线 20 轮），三位新的 Astra 6.2 max 工作者已进入第 21 轮。独立线继续次数十、基底次数三的正规方程模型在一个迹零点处的三次弧检验；informed-a 分别复核第 19、20 轮 K3 候选，并测试四维双轴推广所需的三维伴随大性；informed-b 复核规范化素除子的截面增长与伴随判据，并研究实际 Iitaka 维数一反典范铅笔。独立线保持原始输入及自己完成史的隔离边界。
+
+第 19 轮[素除子／Iitaka 纤维端点充分判据](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)已通过完整源稿及精确发布复核并登记；条件尚未证明自动满足。第 20 轮[三维有界双轴聚焦复核](../../../../research/workspaces/ultimate-boss1-20261129/informed-a/review_threefold_bounded_signed_axes_r20.md)通过，范围只到指定终端三维模型，以及已给有理 nef 射线的秩二推下；一般 movable 端点仍开放。新 K3、规范化素除子及第 19 轮矩阵候选保留待审状态。最近确认的实质提交与远端头均为 `200d504aaf9d2364c6cc3a50d81ff841409b680e`。所有局部定理及提交均不终止原题研究。
 
 ## 个人材料与备份
 
