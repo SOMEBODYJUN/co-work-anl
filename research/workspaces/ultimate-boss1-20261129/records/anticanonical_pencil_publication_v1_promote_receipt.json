@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-ANTICANONICAL-PENCIL-BASE-NONVANISHING-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-BASE-NONVANISHING-PUBLICATION-V1-BACKFLOW/78facf3a4dffbd9bc0b696dd8b0c93be380ef40503646d5ea5e32ec0938130e9.json",
+  "sha256": "9e48af68178c5f51bb37e5bb80b5cf828b5eb8ea7b3e558ec211ce8a003c8c7a",
+  "revision_pin": "78facf3a4dffbd9bc0b696dd8b0c93be380ef40503646d5ea5e32ec0938130e9",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-BASE-NONVANISHING-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "44b3809da4ce3818fd7b8c4d07a287067b10d525b0331fb9183c4f14b1722b00"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-BASE-NONVANISHING-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/anticanonical_pencil_base_nonvanishing_endpoints_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-BASE-NONVANISHING-PUBLICATION-V1-BACKFLOW/78facf3a4dffbd9bc0b696dd8b0c93be380ef40503646d5ea5e32ec0938130e9.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
