@@ -1,0 +1,7 @@
+# Authorized 86-return source and review checkpoint verified
+
+The normal checkpoint committed and pushed `e9c9e3199e838c85121d2ed02e6eb514f05c5a1c` on `rebuild/research-v2`. An independent remote query confirms local HEAD = remote branch tip = checked head = pushed head. The previously verified `47d757b978a84221b76411d13589654b5a0b885c` is an ancestor. All 111 exact selected paths, including the manifest, match their committed blobs. The three frozen I28 raw sources were additionally verified as exact members of the already committed lossless archive, without changing their bytes or bypassing any ordinary check.
+
+See the [normal receipt](../records/round029_86_completed_checkpoint_receipt.json), [exact path manifest](../records/round029_86_completed_checkpoint_paths.json) and [independent verification](../records/round029_86_completed_push_verification.json). This is a returned-source and completed-review checkpoint with zero canonical publication plans and no separate review-checked head; no such head is invented. The [86-return Main note](round029_86_completed_sources_and_reviews_checkpoint.md) gives the exact mathematical scopes and outstanding work.
+
+All three brief journal-only holds were released immediately after checkpoint success. Fresh I31, A29 and B29 continue at the requested model and effort. This operational action adds zero completed mathematical rounds. The full original absolute and relative ordinary A/B and unmarked C remains OPEN, and research continues.

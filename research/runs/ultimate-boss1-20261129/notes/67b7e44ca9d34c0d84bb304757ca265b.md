@@ -1,0 +1,3 @@
+# Informed-a round030 dispatch
+
+Fresh /root/mkc_positive_genus_two_section_and_sixfold_audit_r30, gpt-6.2-astra, max, fork_turns none. RUN ultimate-boss1-20261129, session boss1-resume-20261130-current. Read AGENTS.md and main/informed_a_round030_task.md. Continue the exact zero-Euler, trivial-Hodge positive-genus conductor cases (2,2)/(4,0), with actual signed residues, normal lines and Cartier lifting. Separately perform the full different-author exact B29 sixfold all-base proof review. Preserve the 72,539-byte incoming own journal, SHA256 2c64e7360b4b5782c9adab9e971c1072127ce68b7f90d26cac88535f9a6d79b1. One mathematical dispatch; reviews add zero rounds. Parent remains OPEN. No hold active.

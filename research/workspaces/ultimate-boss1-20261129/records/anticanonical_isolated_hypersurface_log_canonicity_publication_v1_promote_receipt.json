@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-ANTICANONICAL-PENCIL-ISOLATED-HYPERSURFACE-LOG-CANONICITY-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-ISOLATED-HYPERSURFACE-LOG-CANONICITY-PUBLICATION-V1-BACKFLOW/ef2c3d669659bfebf8619b9f7b7aeb534a850fb598def8f8d6ad6f87dc7bf960.json",
+  "sha256": "c2d6370e57b0fbc02920a41e7d3a5f6a08e00f37fc4a2ae6767f95b62bf26305",
+  "revision_pin": "ef2c3d669659bfebf8619b9f7b7aeb534a850fb598def8f8d6ad6f87dc7bf960",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-ISOLATED-HYPERSURFACE-LOG-CANONICITY-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "3f14c7b6e68011e63d2378d23e76ed44c7f892fd9a2841eff4da0cc05ce9c86b"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-ISOLATED-HYPERSURFACE-LOG-CANONICITY-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/anticanonical_isolated_hypersurface_log_canonicity_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-ISOLATED-HYPERSURFACE-LOG-CANONICITY-PUBLICATION-V1-BACKFLOW/ef2c3d669659bfebf8619b9f7b7aeb534a850fb598def8f8d6ad6f87dc7bf960.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

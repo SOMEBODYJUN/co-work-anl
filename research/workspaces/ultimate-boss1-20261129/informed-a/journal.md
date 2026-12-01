@@ -233,3 +233,15 @@ The [new period-six threefold manuscript](plane_sextic_cubic_matrix_and_secants_
 B27 [完整不同作者报告](review_original_elliptic_scrolls_r28.md) 批准准确 23 件、383,423 字节冻结；[声明](review_original_elliptic_scrolls_r28.json) 语义针 70a8b336b75fc2c03bb3a62aecccabe3b55adcf56c2c6f3746bf9db623508d34。两个不同权重原四维实例、同一成员全部高阶映射、两种迹、一般成员二次留数和、负除子收缩均按各自范围核对。B28 的全局分类不在此审查内。A27 [REV2 小型修订比较](review_conductor_quadratic_scope_revision2_r28.md) 批准 42 件、458,671 字节；[声明](review_conductor_quadratic_scope_revision2_r28.json) 语义针 aea2e68a4aeb02d8f5b151da2fcaeb6d98359331f9368205daa2f6f2ece81d25。旧 REV1 的 adverse 结论、完整承重报告和源稿保留。新 A28 源仍须不同作者承重审查。
 
 下一项是原连通排序但 Stein 曲线 B′→B 真正分歧的二次情形。第一项取两个射影直线间分歧两点、归一化和导子在相应点沿边界光滑；一般面上有两条不交一次截面，一阶 log 线已平凡。应计算那一条留数子空间过分歧点的延拓及原排序反不变量、再取原 Cartier 边界。完整任意维/秩绝对和相对 ordinary effective A/B、实际群与未标记 C 继续 OPEN。
+
+## 第029轮：分歧 Stein 二覆盖的两条截面；原四维 Cartier 提升；B28 两项承重复核
+
+Boss1，RUN ultimate-boss1-20261129，实际代理 /root/mkc_ramified_two_section_and_chamber_audit_r29，启动 b38ea69a0c864ab7bdea09e77a459788，接续 A28 完成事件 3864e71141594b6b83deb9472d360df7。Main 的备份暂缓仅针对本段追加，已明确解除。本次实际返回计一轮，两个不同作者审查及数学检查不另计轮。
+
+[新数学](fourfold_ramified_two_section_residues_and_lifting_r29.md) 42,874 字节，SHA-256 a3978952ac9948e4584da2dfffd1efd156bee9960da8c437ebf1c796d69390d7。固定原终端 K 平凡四维、实际 nef Cartier 素除子、连通光滑普通双曲面及其 étale 排序、半丰归一化 log 线和一般椭圆 ruled 曲面上的两条一次截面。两条截面对应给出 D 上的典范对合 θ；每个 k 次实际归一化留数恰为 (hu)_*ω_D^k 的 θ=(-1)^k 直接因子。在光滑分歧点以 b=t² 写出整个整格。该因子与原排序 ι=(-1)^k 的交恰是 T 的真实截面。一个光滑分歧纤维 G 上 df 平凡化原法线；纤维平移排序的下方平滑椭圆上，法线范数应等于非平凡 sign，故矛盾。(2,2,3,3) 不再是该分支的原例候选；平移单值还独立排除它的光滑分歧两截面归一化。
+
+两个有理基、两处分歧且原 f 沿 D 在那里光滑、u 也光滑时，全体这一精确情形的 T 半丰，像为曲面，n_X(P)=2。χ_D>0 时在 q(X)=0 的原一次幂已产生第二截面。χ_D=0 时 Serrano 定理给出平移商；实际两个基对合在标记重纤维上生成有限二面体群，原二次截面无法产生时用旋转商的三次或四次有理微分。原一阶上同调的限制、投影和杯积给真实 Cartier 边界消失。q(X)=0 时一个 k≤4 的 kT 有第二截面。一般曲线基若所有分歧都满足相同光滑条件，h⁰(T,ω_T)≥(r_h+r_β)/4，仅当 χ_D=0 且下方 Hodge 线平凡时右边减一。这解决全部正的 χ_D。正增广不规则度另由实际有效 nef 线的 A28 乘积结论支付。不得将半丰性替换成任意数值等价线束的半丰性。
+
+相邻非纤维排序给出实际 (m,m,m,m)（下方 m,m,2,2）的归一化、精确范数、射影粘合和法线环境；原 q(X)=0 若实现则 h⁰(X,2T)=2。另一个从带二挠截面的椭圆 K3 起步，χ_D=4，同样纠正原范数；若原实现则 h⁰(X,T)=3（q(X)=0）。两者的紧致原四维仍未构造。更高 genus 剩余条件为 χ_D=0、下方 Hodge 线平凡且分歧数 (2,2) 或 (4,0)。一个 genus 二的 bielliptic 乘积中线性共同反空间为零，而明确 genus 二微分的二次对称积和原限制映射给 h⁰(X,2T)=3（若原实现、q(X)=0）。一般剩余排序、特殊纤维和 Cartier 映射仍待定。
+
+[B28 全局报告](review_elliptic_scroll_global_chambers_r29.md)及[声明](review_elliptic_scroll_global_chambers_r29.json)批准准确 REV1：31 件、460,618 字节，冻结语义 4993157d366726af32736210d47d2fe4eb7703d7e5a5ec7d5de57b6e1d9a2a6f，声明语义 baa61ba26201e94bd899751f72a35dd5039191169b139acddc40f75ec428b0fb。[商报告](review_elliptic_scroll_diagonal_quotient_r29.md)及[声明](review_elliptic_scroll_diagonal_quotient_r29.json)仅批准所给六维商 ordinary 锥、所实现同余子群、两个实际不同构椭圆靶和指定混合基的数值像：33 件、480,956 字节，冻结语义 3d5eaddc9ff6047c9bccd318232b0c054f637249d9da981803e3d501a36e8f32，声明语义 eddea9c5b3938282979f11d3d975e4d2aac3f8aff821dbd97662fac2c06159a9。不裁决后续 B29 的商靶穷尽或全群。独立加权截面环与原图交数计算不同；n=7 的 2ξ+3D 有 48,854 或 96,314 个截面。两项不同作者声明逐项保持冻结次序。任意维/秩的绝对、相对 ordinary effective A/B 和未标记 C 全部仍 OPEN。

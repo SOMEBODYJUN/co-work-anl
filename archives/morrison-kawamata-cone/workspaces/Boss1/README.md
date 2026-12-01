@@ -14,11 +14,19 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（86 次实际返回）
+## 当前最新断点（89 次实际返回）
+
+独立31轮、informed-a29轮、informed-b29轮已实际返回，完整 MKC-ULTIMATE A、B、C 仍 **OPEN**。[当前 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round030_89_completed_eleven_publications_checkpoint.md)列明准确范围、十一份完整正式证明、源复核与候选。十一份出版包已由不同代理逐份比对，并通过正常 promote/register/edge-check/check/build；本次推送须以随后实际回执为准，最后已核实远端仍为 e9c9e3199e838c85121d2ed02e6eb514f05c5a1c。
+
+I30 全部混合法向与所有原中心已完成 Main 非作者承重复核；B28 全局四维和指定六维商分别通过 A29 全文审查。A28 也已获不同作者通过。这四项的正式包装尚待准备。I31 非线性全系数、A29 分歧双截面和 B29 六维全目标新源均保持候选，不提前升级。
+
+新的 gpt-6.2-astra/max/fork-none 代理正在做 independent32 自身移动节点及外部直线、informed-a30 正属双截面两个剩余分歧型和 B29 全文复核、informed-b30 三元普通锥与实际目标。独立线只读自身史和原题；局部证明、复核、入库和提交都不终止研究。
+
+## 历史断点（86 次实际返回）
 
 独立30轮、informed-a28轮、informed-b28轮已实际完成，完整主定理 A、B、C 仍 **OPEN**。准确恢复入口是[最新 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round029_86_completed_sources_and_reviews_checkpoint.md)和执行账。新的 `gpt-6.2-astra/max/fork-none` 代理正在做 independent31 自身非线性法向全系数、informed-a29 分歧 Stein 二覆盖与原留数提升及两份 B28 全文复核、informed-b29 原六维商的完整实际目标与群／普通基本域及 A28 全文复核。独立线严格只沿自身历史和原题。
 
-此前83次返回的候选与复核已正常推送到 `47d757b978a84221b76411d13589654b5a0b885c`，本地／远端／checked／pushed 头一致，158条提交路径及3份无损归档原件逐一核实，见[实际推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round028_83_completed_push_verified.md)。86次返回的新检查点尚待成功回执和独立远端确认，不提前声称推送。
+此前83次返回的候选与复核已正常推送到 `47d757b978a84221b76411d13589654b5a0b885c`，本地／远端／checked／pushed 头一致，158条提交路径及3份无损归档原件逐一核实，见[实际推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round028_83_completed_push_verified.md)。86次返回的新检查点已成功推送到 `e9c9e3199e838c85121d2ed02e6eb514f05c5a1c`，111条路径及原归档3份原件均核对，本地／远端／checked／pushed一致，见[新推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round029_86_completed_push_verified.md)。
 
 I28 指定中心与 I29 整套 swapped-normal 呈现均已由 Main 完整异作者复核；三组实际截面格长度分别为25/159、17/107、6/37，全部条件保留。B27 两个原卷轴例子全文复核通过。A27 旧摘要退回意见不覆盖，REV2 精确比较已通过，结论为 T 半丰及 n(P)=2，仅在附加 n(P)=4 时排除。A28 原二次／四次提升、B28 全局锥和商空间、I30 全部混合法向仍是待完成承重复核的候选。
 
