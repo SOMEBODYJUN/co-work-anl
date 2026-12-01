@@ -17,3 +17,7 @@ Two complete candidates are frozen in `archives/morrison-kawamata-cone/workspace
 Current different-author substantive review: main's r002 klt rational-movable nef-model proof and absolute's 001 terminal proof. The relative agent did not participate in either derivation. Exact questions: fixed crepant small-class denominator from Kollár 6.11.5; normalized-graph surfaces and strict cubic sign; volume bound for closed movable classes; extracting another D-negative flop when D itself has no section. Save a real proof-order challenge report and any confirmed gaps; do not infer approval from lack of a numerical counterexample.
 
 Next after review: coordinate the candidate descent theorem with the now more precise absolute endpoint obligation. Full relative MKC-ULTIMATE remains OPEN.
+
+## 2026-12-01 continuation
+
+Actual author `/root/relative_bridge`, model gpt-6.2-astra, effort max. Relative001 actual hyperbolic-power arithmetic descent and002 product closedMov=Nef lemma have independent approval in absolute005/006. Authored independent reviews003 rational attainment,004 volume returns,005 main004 persistent webs,006 absolute007/007a product domains. Current tasks: challenge root general descent; write the separate complex finite-type-group cocycle/Brion rigidity extension to actual finite quotients of real-boundary pairs; then combine reviewed geometric arbitrary-rank positive-augmented-irregularity threefold B with arithmetic descent and the distinct good-model premise of the relative transfer.
