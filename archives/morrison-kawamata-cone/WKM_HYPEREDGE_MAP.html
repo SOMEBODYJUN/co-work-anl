@@ -284,6 +284,10 @@ card('r1','Arithmetic generic rank one','Already registered · arbitrary fibre d
   'Boss2 定理的连通、ℚ 因子化源及正规射影基类别，函数域泛纤维 Cartier Picard 数一。',
   '泛纤维实际群实现与竖直剪切排除合起来，得到相对 A+B+C。可有较多竖直方向。',
   '核对数学入口是算术秩，而非几何秩。几何秩二且 Galois 交换两条 nef 射线时，不变数值空间为一维，可测试直接复用这条边。',refs(statePath('boss2_generic_rank_one_arbitrary_vertical_domains'),statePath('boss2_generic_realization_and_genuine_rank')),['mkc-hyperedge-relative-generic-lift-and-shear-to-rank-one','mkc-hyperedge-relative-rank-one-to-relative-main']);
+card('galois-rank1','Geometric rank two · Galois swap','Arithmetic rank one gives a second route','draft',
+  '几何泛纤维 Picard 数二、nef 锥为满维尖锥；算术泛纤维的数值限制像按原定理检验。',
+  '本轮观察：有限 Galois 数值像保持有序的两条 nef 外射线；若非平凡，只能交换它们。不变数值空间于是为一维，水平闭包和范数给相应算术秩一。满足 Boss2 定理其余模型、基底条件时，可接已登记的任意维相对 A+B+C。',
+  '该接线尚未登记。要核对算术数值像与 Galois 不变空间的精确同一，以及源和射影基底条件。若 Galois 像平凡，仍需单独处理算术秩二。',refs(statePath('boss2_generic_rank_one_arbitrary_vertical_domains'),norm),['mkc-hyperedge-relative-rank-one-to-relative-main']);
 card('gen-lift','Actual generic realization','Finite index on the prescribed model','ok',
   '原基底相对模型，函数域泛纤维和所指的实际群。',
   '用实际泛纤维映射，并识别上楼实现及保持竖直锥所需的有限指数信息。',
@@ -444,6 +448,9 @@ card('shared-relative','Relative payoff · zero boundary','Same two endpoint inp
   '相对维数三，沿用相对桥的连通、正规拟射影基、ℚ 因子化源条件。几何泛纤维 ℚ 因子化、秩二、边界限制为零，而且实际几何 PsAut 的忠实数值像有限。',
   '若证明两条几何闭 movable 外射线有理且有实际有效代表，整块几何实际锥就是有理多面锥。范数把它变成函数域覆盖，再接三维好模型，支付这一支的原基底相对 A+B+C。无需把几何群元降到函数域。',
   '这是本次识别的新条件连接，尚无登记边。需要真实端点证据。即使支付该支，仍有其他零边界泛纤维、任意秩与任意维的主猜想。',refs(rankTwo,norm,relTransfer),['mkc-general-klt-conditional-contribution']);
+routes.galois = {label:'Galois 秩一入口', intro:'从几何秩二发现一个已有秩一定理能覆盖的相对分支。',
+  steps:[['Geometric rank two + nontrivial Galois image',['galois-rank1']],['Registered arithmetic rank-one theorem',['r1']]],
+  note:'这是新增的、尚未登记的连接。若 Galois 数值作用平凡，算术秩二不会因这个观察变成秩一。'};
 routes.shared = {label:'共用缺口 · 双重收益', intro:'最值得一起攻的连接。一个端点定理可支付一个绝对子类，并为另一个相对子类支付泛纤维覆盖。',
   steps:[['Endpoint theorem · both rays needed',['finite-endpoints']],['Two consequences in their own scopes',['finite-payoff','shared-relative']]],
   note:'可任选一种满足同一量词的证明办法：直接做有理性＋效性，构造每个外端的 nef SQM，或用标记室有限性反推端点。两个输出各自保留源、基底与群的条件。'};
