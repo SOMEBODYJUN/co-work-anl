@@ -663,3 +663,22 @@ A020 sealed an exact support-locus and all-real singular-range effective-cover p
 ## I020 and B019 completed, exact candidates frozen
 
 The whole I020 proof and receipt were read and its600-byte checker exactly replayed. It supplies actual free-product global orbits and irrational closed boundary limits on its specified member, not full effective coverage. Its I019 substantive own-line approve report has all18 hashes verified but studio refuses an original-only actor review; the declaration remains unbound, without a role reassignment workaround. Fresh isolated I021 continues its own residue/discriminant route. B019 supplies the complete ruled-wall target and smooth opposite and its384-byte checker replayed exactly; new proof awaits different-author check. Counts I/A/B=20/20/19,total59,new-session6. Original A/B/C OPEN.
+
+
+## A021 completed; Main R025 and fresh A022
+
+Read the whole28491-byte A021 relative proof,18929-byte nonauthor report,11777-byte receipt and2557-byte protected append. All announced bytes, eight ordered reviewed refs and canonical/raw freeze identities match. The exact R024 approve declaration is bound. A021 adds a rational original-base twist repair, one coefficient-deletion rule valid on all weak models, and a common relative volume form; its fixed zero-boundary source premises remain unpaid. Its author candidate is frozen before successor registration. Counts I/A/B=20/21/19,total60,new-session7.
+
+Main R025 freezes exact effective faces, finite-small-model actual regular lifts, and an all-real norm proof of closed-movable descent over singular Q-factorial bases. It conditionally transfers relative A and absolute B; general relative B lineality remains open. Main work adds zero rounds. Actual fresh A022 was spawned with the requested model and assigned full nonauthor audits of both new freezes, then a concrete relative B/finite-unit lifting attempt. Original full A/B/C OPEN.
+
+
+## Independent I021 completed and isolated I022 continuing
+
+Read the entire new22482-byte geometric proof,8692-byte own-line check,13058-byte checker and9197-byte receipt. All23 receipt entries and protected journal halves match; one exact replay reproduced1110 bytes. The true level divisors and residue-plane computation exclude every one of the twelve stabilizer matrices, on this specified member only. No full cone cover is claimed. Its exact candidate was frozen under I021 before registering the already-spawned fresh original-only I022. Counts I/A/B=21/21/19,total61,new-session8; all universal A/B/C remain OPEN.
+
+
+## B020 received; three fresh workers continue
+
+Read the full32045-byte B020 proof,22219-byte A020 review,6096-byte receipt,2735-byte checker and1885-byte protected append. All15 ordered frozen refs and original identities match;563 checker bytes replayed exactly. Bound the scoped A020 approve declaration. The new split arithmetic Oguiso-product theorem includes actual flops, both singular generic wall contractions, all-real perturbations and the prescribed weak/target package; its exact candidate is frozen under B020. Completed I/A/B=21/21/20,total62,new-session9.
+
+Fresh actual B021 was spawned before registration, with both B020 and the pending B019 proof assigned for serious nonauthor audit, then the smooth opposite fivefold nef cone. A022 works on relative Fermat face lineality; I022 independently recovers the actual marked operator. No universal A/B/C obligation is discharged.
