@@ -757,3 +757,30 @@ Root read the entire 37756-byte new proof, full B023 report, checker and receipt
 ## Main R032 frozen; original-base execution continues
 
 R032 removes the Picard-numerical equality premise from the reviewed absolute criterion by universal gen and actual effective divisor cones. The independent projective-base localization preserves complete relative algebras and every specified base. Note31006 bytes SHA2d22fe5aa2e446db3b2277e8a62b33c796528b29639619a4c58eaedd1182c365, V1 b0211363715a17209e5621982f21d63c858e93e0a1dce2355634235a972eb612. It adds zero rounds and remains candidate assigned to fresh actual B025 for full nonauthor review. B024 V1=9e57a80cc91ecafe262d50f46ba99615af90114e0e9566d71da64bebc3460d9d was frozen under B024 before B025 registration536818c78d0246798542ab9264ec7c43. B025 also audits that proof and computes the zero cubic residue over the same nonfactorial W. A026 and isolated I026 continue; universalA/B/COPEN.
+
+
+## Checkpoint and two early B025 reviews
+
+The79-path checkpoint pushed successfully: localHEAD=checked_head=remote_tip=pushed_head=a6d9182eb78d120d95729f447855489fe3d2d13f. Root read both complete B025 early review reports and checked all25 ordered content occurrences, actual author separation, raw/canonical artifacts/freezes and report hashes. B024 and MainR032 scoped approve declarations are bound. B025 continues new geometry without a journal append yet; these reviews add zero rounds and count remains74. Main is proving the actual-divisor quotient-by-base-direction relative geography interface, retaining the source absoluteF premise and original relative actualcover.
+
+
+## I026 accepted — 75 substantive rounds
+
+Root read complete17269-byte new proof,11924-byte own-line review and12319-byte receipt; all48 table rows and57858-byte protected journal match. Four outputs635/318/390/1149 bytes are under parent replay; completion and byte matches remain pending. Original-only I025 scoped approval staysunbound and explicitly excludes its automatic full-packet ref. New I026 gives arbitrary coprime5-primary product, actualmod720word, infinite arithmetic index for the full actual group and exact length7 integral stabilizers; it remains candidate for freshI027. Count I26/A25/B24=75,new-session22. The next priority is an unbounded integer stabilizer argument, informed by radius4 but not replaced by another congruence relaxation. UniversalA/B/COPEN.
+
+
+I026 parent replays completed successfully after the initial acceptance:635/318/390/1149 bytes match exactly; main/five_coprime_thinness_r026_root_check.json records the four hashes. I026 V1 frozen atc3082aedfa69ce5c9b727f3be2092e105f3f0f4874d62cbe668709a75bc2373a before freshI027 registration.
+
+
+## A026 accepted — 76 genuine rounds
+
+Root read both full reports, full return, and sections1–3 of the45612-byte new proof. All33 receipt rows,65653-byte guardedjournal and726-byte replay pass. New Halphen original-base classification, nonminimal signed algebras and actual nodal-blowup wall remain candidates assigned to freshA027 full review; no parent claim of full new-proof reading. A025/R031 scoped nonauthor approvals are being bound. Count I26/A26/B24=76,new-session23. MainR033 relative finite-geography proof is in preparation; it will retain absoluteF and actual relativecover as explicit premises. UniversalA/B/COPEN.
+
+
+## Main R033 frozen — original projective-base geography (worker count remains 76)
+
+Completed a new conditional theorem from reviewed R032 absolute finite effective algebras: relatively big movable specified divisors have absolute moving base twists; one finite KKL geography retains strata whose closures contain the actual base pullback; the quotient by that single actual divisor direction covers every real relative movable boundary. Common-resolution exceptional linear equations give finite original-nef cuts and actual relative semiampleness. Adding an actual full-real over-base movable polyhedral orbit cover yields all weak/target A, both C and ordinary B with the explicit intrinsic Weil qualification. No universal F or orbit cover is paid, and no nonprojective-base claim is made.
+
+Note `main/original_projective_base_geography_from_effective_algebras_r033.md`, 28154 bytes, SHA-256 `341640c7f203d8866b2a2ad6967ff44563ca33e22ef3a10dba1364b9e1272dfb`. Artifact `MKC-B2-ORIGINAL-PROJECTIVE-BASE-GEOGRAPHY-FROM-EFFECTIVE-ALGEBRAS-MAIN-R033`, canonical `0177d98fc43b5dbd711656b7c1ce21753014e192c5c52012f391fd9bafd2565a`, raw `552d9da310d818f07aa792d7fec8bf3ceb3049d437dffb2796e99d0757110599`; V1 freeze canonical `72efcc6daff1eb954291ebb03a9035193a0d05b1a78f2360909b14705b715dea`, raw `801a0019692215ec8f02411fff4d728bf2330b51804ad88a99b6f9fb559deee8`. Fresh A027 has received these pins and the precise new proof obligations for a complete different-author review after its ongoing A026 review and concrete nonminimal chamber calculation. No approval claimed.
+
+I027 reports a candidate finite exhaustive reduction for unbounded height peaks, with exact rational certificates still under construction; A027 has explicit first nonminimal nef chamber and a second disjoint local flop under study. B025 remains active on zero-cubic models and all-relative geography. These unsealed reports add no accepted worker round. Universal MKC-ULTIMATE A/B/C remains OPEN; continue.
