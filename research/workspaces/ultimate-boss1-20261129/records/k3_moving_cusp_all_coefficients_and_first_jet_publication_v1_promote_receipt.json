@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-R36-I37-COMPLETE-PUBLICATION-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R36-I37-COMPLETE-PUBLICATION-BACKFLOW/fc6287785e5935f764953a67ff17731ca0d239c4bd58e5464caa96b444c8d4f8.json",
+  "sha256": "ce483317f167be374f07c0f69d203840992f942dff23d7501a82e20ea407eec9",
+  "revision_pin": "fc6287785e5935f764953a67ff17731ca0d239c4bd58e5464caa96b444c8d4f8",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R36-I37-COMPLETE-PUBLICATION-BACKFLOW/proposed.json",
+    "sha256": "4b84d2197af0a22ae3df1fa96f954004200799f32242c198b3cdc43d0f322ad5"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-R36-I37-COMPLETE-PUBLICATION-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_moving_cusp_all_coefficients_and_first_jet_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-R36-I37-COMPLETE-PUBLICATION-BACKFLOW/fc6287785e5935f764953a67ff17731ca0d239c4bd58e5464caa96b444c8d4f8.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

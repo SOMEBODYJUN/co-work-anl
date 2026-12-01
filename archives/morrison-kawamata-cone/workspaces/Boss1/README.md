@@ -14,7 +14,21 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（105 次实际返回）
+## 当前最新断点（109 次实际返回）
+
+独立38轮、informed-a35轮、informed-b36轮实际返回，完整 MKC-ULTIMATE 仍 **OPEN**。I37／I38／A34／B34 四份完整出版稿已经准确异作者比对并正常登记，477项有序引用、173358字节完整源和32项新归属全部保留；check/build=3995对象、2817边、零pending。B36新互补核98靶与同椭圆E^4后继已按原作者冻结，待完整承重。见[本批准确范围与提交断点](../../../../research/workspaces/ultimate-boss1-20261129/main/round036_109_completed_four_publications_checkpoint.md)。
+
+新的I39／A36／B37以gpt-6.2-astra/max/fork-none继续原始数学；A36全文复核B35，B37全文复核A35。独立线只接自身史和原题。最后已核实推送仍为 `fe15f1fca617b323a5acb44fda67faae16838d57`，本批实际推送待回执。以下保留前次断点。
+
+## 历史断点（108 次实际返回）
+
+独立38轮、informed-a35轮、informed-b35轮已实际返回；完整 MKC-ULTIMATE 仍 **OPEN**。I38 全部原系数、三重点及全深度接触估计已获 Main 完整异作者复核，A34 原交叉 Cartier 邻域与紧致覆盖排除已获 B36 完整异作者复核。A35 的实际三阶障碍及条件阿贝尔曲面收缩、B35 的双重剪切与任意椭圆幂限制族仍待完整承重。I37／I38／A34／B34 四份保留全文的出版包已冻结，正在独立准确比对，尚未正式登记。见[当前准确接续记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round036_108_completed_and_four_packages.md)。
+
+三名新的 gpt-6.2-astra/max/fork-none 工作者正做 I39 特殊参数轴的更深原始切割、A36 相反分歧喷射的第四 Cartier 障碍及 B35 全文承重、B36 互补投影核的全部原靶与有限尾。独立线只接原题和自身史，无日志暂停。最后成功推送并核实头为 `fe15f1fca617b323a5acb44fda67faae16838d57`；108次返回后的新内容尚待下一实际提交回执。以下保留历史断点。
+
+## 历史断点（105 次实际返回）
+
+本批已成功推送并独立核实至 `fe15f1fca617b323a5acb44fda67faae16838d57`，实质提交 `8ead95c1b59998d64ec8236c1a3451be860311dd`。321条准确路径、5份复核计划及3份无损原件全部匹配；并发登记合并完整保留双方新增与所有旧行，见[实际推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round035_105_completed_push_verified.md)。以下保留提交前范围。
 
 独立37轮、informed-a34轮、informed-b34轮已实际返回；完整 MKC-ULTIMATE 仍 **OPEN**。I37 全32系数移动尖点族排除、B34 联合 theta 下降与77个靶均已获完整不同作者承重复核，A34 原交叉粘合的前两层 Cartier 邻域仍为待承重的候选。I35、I36、B33、A33 的完整复核也已读完、重放和绑定。五份保留全文的 I35／I36／A32／A33／B33 出版包已经不同编辑逐字比对及正常登记，见[准确接续与本次提交范围](../../../../research/workspaces/ultimate-boss1-20261129/main/round035_105_completed_five_publications_checkpoint.md)。
 
