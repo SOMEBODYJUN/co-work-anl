@@ -738,3 +738,22 @@ Root read the new manuscript, both nonauthor reports, program and receipt; 34 re
 Root read all48668 bytes of B023, its report, checker and receipt, verified all7 receipt pins and the59383-byte guarded journal, and reproduced1142 output bytes exactly. B022 nonauthor review bound at a5363cb1747a212d5a744c357321e7b4818d0a26588b14a9a58d7a3809c5d59d. B023 V1 froze at53c6ec03abb31c353acd7506780071b2ca7578a5dddab43f5af4d353383c5c4b. Its128 chamber formulas, actual horizontal return and fixed-rho finite geography remain a candidate pending fresh B024. Count I24/A24/B23=71; reviews/Main add zero. B024 crosses t and compares different rho targets using actual arithmetic maps over the nonfactorial pair-coordinate base.
 
 Main R030 Halphen draft14389 bytes SHA da92e783e95d9a9e1d9901b7c022a475904c9500d6357084cee6f6d1369b6163 froze at0363370c3c693f60f644461b5fbe325110b6eec9bf7870ae2927a96c557c4185. It allows no section and signed L rather than F; independent review pending. Main next proves an abstract invariant-ray signed-support lemma via Looijenga3.8 and4.1 duality, then tests all rational klt CY surface bases. All universal claims remain OPEN.
+
+
+## I025/A025 accepted; Main R031 frozen; fresh26 continuation
+
+I025 root read both mathematical manuscripts, the full review and receipt; all43 receipt rows,54845-byte guard and four new outputs850/931/334/267 bytes replayed exactly. I024 own-line approval remains unbound with restricted full-packet exclusion explicit. I025 V1=0fe3db6b411cc347c36389b82769f1d421c7b59b9d29ebac8ca1d8518be81a0d. Fresh I026 moves beyond the exhausted2/3 congruences and checks invariant-cone compatibility of arithmeticity.
+
+A025 root read both nonauthor reports and full handback, verified36 receipt rows,62816-byte guard and766-byte replay. The new35KB mathematics remains author-candidate for A026 full reading and review. A024 approval bound ated8541ff50aeea93d067a69605db4c88bded2d50cc0ec9872de1f2ae450a8abc, MainR029 atd30e9614885d8e95c038bc2afc359a284677dcb095a93b95e31f8393aec32bcc. A025 V1=34527a624a49f1dd3e5faf7b1f2e7fbdd03ba081f3236f7034b6fc8ad0594082. Count I25/A25/B23=73, resumed-session new20; Main and reviews arezero rounds.
+
+MainR03128035 bytes SHA7dbaafb9b04212f8151599cdecb4f40162be15f515f2289c6b6e8d56b5cbd7b8 froze atd109dc9a6d5640ffc83b4cfb3bf166f4f791e1ff245981c3e8e0c62d3f45af06. The fixed-ray Siegel lemma gives signed support for all rational klt CY surface bases; finite-support Zariski algebras and the reviewed construction/criterion give the scoped absolute package. A025 supplied only a short pressure test, not approval; freshA026 reviews exactV1, then handles no-section Halphen geometry on originalP1. All universal MKC-ULTIMATE remainsOPEN. Last pushedHEAD before this acceptance isfe52255e1a1b4947478c3eacedb58f9a7aff69d2 (round71).
+
+
+## B024 accepted — 74 genuine rounds
+
+Root read the entire 37756-byte new proof, full B023 report, checker and receipt; seven table hashes, guarded61592-byte journal and exact714-byte replay pass. B023 approval bound at2ec74dd0d50a0cfd1a3c8c0140bd0e26c9e6531d5b40231b2042e47d04c4ae15. New B024 true rank23 original-base A/B, actual elliptic action and cubic target classification remain candidate pending freshB025. Count I25/A25/B24=74,new-session21. Full relative all-weakC, absolute fivefoldB/C and unrestrictedA/B/C remainOPEN.
+
+
+## Main R032 frozen; original-base execution continues
+
+R032 removes the Picard-numerical equality premise from the reviewed absolute criterion by universal gen and actual effective divisor cones. The independent projective-base localization preserves complete relative algebras and every specified base. Note31006 bytes SHA2d22fe5aa2e446db3b2277e8a62b33c796528b29639619a4c58eaedd1182c365, V1 b0211363715a17209e5621982f21d63c858e93e0a1dce2355634235a972eb612. It adds zero rounds and remains candidate assigned to fresh actual B025 for full nonauthor review. B024 V1=9e57a80cc91ecafe262d50f46ba99615af90114e0e9566d71da64bebc3460d9d was frozen under B024 before B025 registration536818c78d0246798542ab9264ec7c43. B025 also audits that proof and computes the zero cubic residue over the same nonfactorial W. A026 and isolated I026 continue; universalA/B/COPEN.
