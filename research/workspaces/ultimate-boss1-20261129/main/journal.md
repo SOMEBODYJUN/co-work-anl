@@ -1211,3 +1211,11 @@ The last independently verified local/remote/checked/review-checked/pushed head 
 ## 96 actual returns; seven complete sources registered
 
 See [the exact continuation and checkpoint scope](round032_96_completed_seven_publications_checkpoint.md). I34/A31 returned and fresh I35/A32/B32 continue. All seven complete publications passed their normal gates; I32 full bearing and B30 full different-author approval are bound. A30 retains its full adverse REV1 and approved exact REV2 correction. B31 full approval has just returned and awaits Main reading/routing. The original full parent remains OPEN; operational work adds zero rounds. Last verified push e027e4c8eee96267662f6acb259b2642b10c71f4. This checkpoint awaits its actual receipt. Only final worker journal appends are temporarily held; math continues.
+
+## 96-return checkpoint independently verified
+
+[The actual push verification](round032_96_completed_push_verified.md) records head `0fc1b3d194b1c9841556622c7fdcbad1f48a3591`,453 exact committed paths,7 review plans and3 archived raw sources. All final heads agree. Both blocked attempts remain. Journal-only holds are released, research continues, and parent OPEN. B31 full approval is now bound separately after complete read and replay; this later binding awaits the next checkpoint.
+
+## 99 actual returns: three new candidates and four complete bearings
+
+B32,A32,I35 actual returns were checked and frozen under their true authors before fresh B33,A33,I36 launches. Counts independent35/informed-a32/informed-b32,total99. B31,I33,I34,A31 full different-author bearings are now read, replayed and bound; I32,B30,A30 REV2 remain ready. Seven mature sources await complete canonical copying and exact editorial comparison. All three current workers continue; only their final journal appends are briefly held for the normal completed-work checkpoint. Last verified push0fc1b3d194b1c9841556622c7fdcbad1f48a3591. Full scope, exact pins, failures, candidate limits and next actions are in [current Main note](round033_99_completed_three_candidates_and_four_bearings.md). MKC-ULTIMATE remains OPEN; no stop condition is reached.
