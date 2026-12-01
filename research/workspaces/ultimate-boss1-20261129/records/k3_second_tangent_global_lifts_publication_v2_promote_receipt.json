@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-K3-SECOND-TANGENT-GLOBAL-LIFTS-PUBLICATION-V2-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-SECOND-TANGENT-GLOBAL-LIFTS-PUBLICATION-V2-BACKFLOW/eb86bee17db01643bd8ee2ab931cbccd2440dba186b7511e0ccf606ca8b6df8c.json",
+  "sha256": "44158b732c4ac9f81ce193aefb2a771d5e7892a84e76ef180ee79487fd644340",
+  "revision_pin": "eb86bee17db01643bd8ee2ab931cbccd2440dba186b7511e0ccf606ca8b6df8c",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-SECOND-TANGENT-GLOBAL-LIFTS-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "3a09f61389de92e29bf167ab118d719a8c62380e9a4dd882589023dd375e76ac"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-K3-SECOND-TANGENT-GLOBAL-LIFTS-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_second_tangent_global_lifts_and_point_capacities_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-K3-SECOND-TANGENT-GLOBAL-LIFTS-PUBLICATION-V2-BACKFLOW/eb86bee17db01643bd8ee2ab931cbccd2440dba186b7511e0ccf606ca8b6df8c.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}
