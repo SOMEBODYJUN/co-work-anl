@@ -3,6 +3,7 @@
 主问题 **MKC-ULTIMATE**：任意维数复射影 klt Calabi–Yau 对的绝对与相对 nef、movable 锥猜想，以及相应模型和收缩的有限性。当前状态：**OPEN；未达到 PASS**。
 
 - [固定原始任务](state/mission_original.md)与[精确定义及版本差别](state/definitions.md)。
+- [WKM 超边研究地图](WKM_HYPEREDGE_MAP.html)：可交互查看已有超边、适用范围和未付前提，也可试算哪些证明能接通子类或全范围路线。页面基于所注明的仓库快照，可下载后用浏览器打开。
 - [本轮结论与证明障碍](state/research_status.md)、[文献与方法地图](state/literature_and_strategy.md)。
 - [WKM 研究断点与三位 Pro 的起点](FRONTIER_REVIEW.md)：核对三组最新成果的范围，记录三维 A 的待复核合成，以及相对提升和高维非大端点的具体任务。
 - [三维秩二合成证明与接续点](state/rank_two_threefold_cone_synthesis.md)：把绝对 A 的效性输入缩到有界轴，证明固定源收缩分类，并区分无限数值群的完成分支与有限群的两个未付端点。
