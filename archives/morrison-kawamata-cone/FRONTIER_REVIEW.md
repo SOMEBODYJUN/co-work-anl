@@ -1,5 +1,7 @@
 # WKM 研究断点与三位 Pro 的起点
 
+后续研究已把三维 A 的效性补合写成短证明，并给出 B/C 闭合的准确条件。接续三维线先读[三维秩二合成证明与接续点](state/rank_two_threefold_cone_synthesis.md) §§3–6，再按对应输入复核和推进。
+
 审查快照为 `rebuild/research-v2` 的 `950c03a709121aa5e149935fe78e3475c9694109`。审查日期为 2026-11-30。原题 `MKC-ULTIMATE` 包含任意维数的绝对及相对情形，要求实际有效 nef 锥的普通基本域 A、实际有效 movable 锥的普通基本域 B，以及模型和收缩目标有限性 C。全范围仍为 **OPEN**。旧 `RMKC-STRONG-REL2` 有两份本仓复核的 V3 稿件，范围是 terminal、相对维数至多二的 movable 子题。[原题](state/mission_original.md) · [精确定义](state/definitions.md) · [旧子题](subarchives/relative-movable-rel2/README.md)
 
 ## 已推进到哪里
