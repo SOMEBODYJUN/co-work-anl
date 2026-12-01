@@ -682,3 +682,10 @@ Read the entire new22482-byte geometric proof,8692-byte own-line check,13058-byt
 Read the full32045-byte B020 proof,22219-byte A020 review,6096-byte receipt,2735-byte checker and1885-byte protected append. All15 ordered frozen refs and original identities match;563 checker bytes replayed exactly. Bound the scoped A020 approve declaration. The new split arithmetic Oguiso-product theorem includes actual flops, both singular generic wall contractions, all-real perturbations and the prescribed weak/target package; its exact candidate is frozen under B020. Completed I/A/B=21/21/20,total62,new-session9.
 
 Fresh actual B021 was spawned before registration, with both B020 and the pending B019 proof assigned for serious nonauthor audit, then the smooth opposite fivefold nef cone. A022 works on relative Fermat face lineality; I022 independently recovers the actual marked operator. No universal A/B/C obligation is discharged.
+
+
+## Four scoped reviews bound; Main R026 frozen; I022 completed
+
+Read all four full nonauthor reports and verified all53 ordered reference occurrences plus raw freeze and artifact pins. Bound A022 approvals of MainR025 and A021, and B021 approvals of B019 and B020. Their general-core and other explicit remaining hypotheses are unchanged. MainR026 freezes the high-degree Fermat class-group calculation, exact effective/nef cones and full Cox presentation, with Mori dream equivalence and the specified all-weak/normal-target package. It is a new candidate pending a fresh different author; Main work adds zero rounds.
+
+Read the entire22691-byte I022 proof,8709-byte own-line check, both programs,10129-byte receipt and protected journal append. All29 report entries and guard hashes match. Root exact replay reproduced4425 bytes including both20-dimensional integer matrices and all1540 cubic coefficients plus20 c2 tests. The actual operator and cyclic finite-real reduction/obstruction candidate is frozen under its true I022 author. The already spawned fresh original-only I023 is registered after that freeze and continues the larger actual group. Completed I/A/B=22/21/20,total63,new-session10. Universal A/B/C remains OPEN.
