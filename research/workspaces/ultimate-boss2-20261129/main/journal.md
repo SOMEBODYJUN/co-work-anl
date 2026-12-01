@@ -653,3 +653,13 @@ Main R023 proves a conditional finite-geography implication for rational polyhed
 ## B019 exact A019 reviews bound
 
 The fresh actual B019 author completed two separate approve reviews: the full weighted-opposite nef chamber at freeze c8c7d4649f21a6338595b9c8e8bd3ad372f3332c2132170e0590c80ed458a0bb, and the signed-bigness sectional-genus estimate/counterexample at freeze40bc44cf70bef5020d831cf8fe3cec6a17f1eb676d78e75a3b1f6dfc37a0955f. Their exact ordered content refs and report hashes are declared and both reviews are bound. This pays these scoped candidates' fresh nonauthor check, without implying a universal bound or movable cover. B019 remains active on its new facet contraction, so it is not yet a completed round. Counts remain19/19/18=56; A/B/C OPEN.
+
+
+## A020 completed; new A021 and Main R024
+
+A020 sealed an exact support-locus and all-real singular-range effective-cover proof with a new mixed arithmetic generic product application. Its 30927-byte proof is16748b5e9c6ecf5c23d8effe569fe1e8a2c345782f718b66d6d96552a4110fca. All three separate audit declarations and38 ordered references verified; scoped approvals pay B018, MainR022 and MainR023 with explicit direct Li/Li–Zhao source repair. The49461-byte guarded journal snapshot is preserved. Completed I/A/B=19/20/18,total57,new-session4. MainR024 constructs a candidate zero-boundary Fermat fibration and conditional all-model finiteness transfer; it adds zero rounds. Fresh actual A021 has been spawned to audit it and pursue an actual cone descent or relative-twist extension. Original A/B/C OPEN.
+
+
+## I020 and B019 completed, exact candidates frozen
+
+The whole I020 proof and receipt were read and its600-byte checker exactly replayed. It supplies actual free-product global orbits and irrational closed boundary limits on its specified member, not full effective coverage. Its I019 substantive own-line approve report has all18 hashes verified but studio refuses an original-only actor review; the declaration remains unbound, without a role reassignment workaround. Fresh isolated I021 continues its own residue/discriminant route. B019 supplies the complete ruled-wall target and smooth opposite and its384-byte checker replayed exactly; new proof awaits different-author check. Counts I/A/B=20/20/19,total59,new-session6. Original A/B/C OPEN.
