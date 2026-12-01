@@ -1167,3 +1167,7 @@ All three journal-only holds were released immediately after the successful chec
 ## 89 actual returns: eleven complete publications and continuing research
 
 See [the precise checkpoint](round030_89_completed_eleven_publications_checkpoint.md). All eleven exact publication gates passed; I30 and both B28 source reviews are complete. I31/A29/B29 remain candidates with their exact freezes. Fresh I32/A30/B30 continue. Parent OPEN, no round limit reached. New commit/push is pending its actual receipt; previous verified head e9c9e3199e838c85121d2ed02e6eb514f05c5a1c. This operational entry adds zero rounds.
+
+## 92 actual returns and archive-publication retry
+
+See [the exact continuation and publication-repair record](round031_92_completed_archive_revision_checkpoint.md). I32/A30/B30 are returned candidates; full B29 nonauthor approval is bound; fresh I33/A31/B31 continue with original concrete obligations. Eleven publications remain local after commit298769306fa9dbc9f82405dc824bfae5a6d6dd08 was blocked before push by exact raw-source transport. Two independently reviewed archive-v2 evidence editions now pass normal registration and structural gates, preserving every proof byte and original owner. The retry is pending its actual receipt. Parent OPEN; review, replay and publication work add zero rounds.

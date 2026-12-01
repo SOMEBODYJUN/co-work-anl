@@ -245,3 +245,15 @@ Boss1，RUN ultimate-boss1-20261129，实际代理 /root/mkc_ramified_two_sectio
 相邻非纤维排序给出实际 (m,m,m,m)（下方 m,m,2,2）的归一化、精确范数、射影粘合和法线环境；原 q(X)=0 若实现则 h⁰(X,2T)=2。另一个从带二挠截面的椭圆 K3 起步，χ_D=4，同样纠正原范数；若原实现则 h⁰(X,T)=3（q(X)=0）。两者的紧致原四维仍未构造。更高 genus 剩余条件为 χ_D=0、下方 Hodge 线平凡且分歧数 (2,2) 或 (4,0)。一个 genus 二的 bielliptic 乘积中线性共同反空间为零，而明确 genus 二微分的二次对称积和原限制映射给 h⁰(X,2T)=3（若原实现、q(X)=0）。一般剩余排序、特殊纤维和 Cartier 映射仍待定。
 
 [B28 全局报告](review_elliptic_scroll_global_chambers_r29.md)及[声明](review_elliptic_scroll_global_chambers_r29.json)批准准确 REV1：31 件、460,618 字节，冻结语义 4993157d366726af32736210d47d2fe4eb7703d7e5a5ec7d5de57b6e1d9a2a6f，声明语义 baa61ba26201e94bd899751f72a35dd5039191169b139acddc40f75ec428b0fb。[商报告](review_elliptic_scroll_diagonal_quotient_r29.md)及[声明](review_elliptic_scroll_diagonal_quotient_r29.json)仅批准所给六维商 ordinary 锥、所实现同余子群、两个实际不同构椭圆靶和指定混合基的数值像：33 件、480,956 字节，冻结语义 3d5eaddc9ff6047c9bccd318232b0c054f637249d9da981803e3d501a36e8f32，声明语义 eddea9c5b3938282979f11d3d975e4d2aac3f8aff821dbd97662fac2c06159a9。不裁决后续 B29 的商靶穷尽或全群。独立加权截面环与原图交数计算不同；n=7 的 2ξ+3D 有 48,854 或 96,314 个截面。两项不同作者声明逐项保持冻结次序。任意维/秩的绝对、相对 ordinary effective A/B 和未标记 C 全部仍 OPEN。
+
+## 030 轮　正 genus 两个剩余分歧数，原 Cartier 提升和 B29 六维完整复核
+
+Boss1，RUN ultimate-boss1-20261129。实际研究员 /root/mkc_positive_genus_two_section_and_sixfold_audit_r30，启动事件 67b7e44ca9d34c0d84bb304757ca265b，接续完成事件 ed6cff45011840ac997fc5d29681c0fd。完成这一次数学派工计一轮。不同作者审查、程序和归档各增加零轮。
+
+[新证明](fourfold_positive_genus_two_section_cartier_lifts_r30.md)保留原终端 Q-因子化射影四维、K_X 线性平凡、Cartier 秩二、nef 数值维数二的实际 Cartier 素除子 T、光滑普通双导子、连通 étale 排序、椭圆 ruled 一般纤维的两个一次截面和分歧 Stein 二次。χ(O_D)=0、下方 Hodge 线平凡、不同基对合、上基正 genus 的 (2,2) 与 (4,0) 两类，T 均半丰，像和 n_X(P) 均为二。只须一处 h 分歧同时满足 u 光滑且 f 沿该导子纤维光滑。在 q(X)=0 时令 a=g(B′/〈σ,β〉)，N 为该商上全部群分歧值与重纤维值的并集基数。恰有 h⁰(X,T)=1+a。a=0 时 H²(T,O_T)=H¹(X,T)=0 并且 h⁰(X,2T)=N−2≥2。两反射类型合计正好两个商分歧值，循环覆盖 Riemann–Hurwitz 强迫至少两个旋转分歧值。原归一化的 H² 通过有序 ruled 基变换上的第一截面检测，结构序列的一次映射已由基曲线的上同调满射。无需两个对合交换或排序延拓至 V。
+
+原法线等式 Nm(M)=K_Z⊗ε 保留了实际二挠。β 不动的上方重数 m 的约化椭圆 F，其下方约化曲线的法线 Q₀ 阶为 2m，Q₀^m=ε|F₀，Nm(M|F)=Q₀^(m−1)。两个谱构造均给出射影粘合和准确法线。非交换 S₃ 的 genus 二 (2,2) 例若原实现且 q(X)=0 恰有 h⁰(X,2T)=2；genus 三 (4,0) 例恰有四个截面。两个例均未声称构造紧致的原四维。
+
+进一步拿掉所有分歧光滑假设，θ 对椭圆微分的标量 d 为正时前述证明仍适用。d 为负时实际二次障碍满足 h¹(X,T)≤a+(r_h−r_β)/4（一次原限制为空、q(X)=0）。这完成所有 (2,2)，并把 (4,0) 缩到 (a,N)=(0,4) 或 (1,2)。在前者给出四个重数二的实际平移曲面，线性共同空间为零，二次为一维，四个光滑导子分歧上的原 f 整个纤维均须为偶重数。下一步是在准确的原 Cartier 归一化上排除这四个偶重纤维，或证明唯一可能的原二次连接标量为零。
+
+[不同作者报告](review_sixfold_all_bases_domains_targets_r30.md)和[可绑定声明](review_sixfold_all_bases_domains_targets_r30.json)批准 B29 的 MKC-SIXFOLD-DIAGONAL-QUOTIENT-ALL-BASES-ORDINARY-DOMAINS-AND-TARGETS-V1-REV1，冻结语义针 9ef1ee917dcdd47b9a57273a7e4da705a4dc7e8cb18c34405293644501880715，整份 10,290 字节 SHA-256 d254fe349b8efdac75731669eba7f76cbb79153689d8593c8350388d37cac745，42 件有序输入共 569,512 字节；声明语义针 aafbd9e4946b916926c616a494391f9cc76f17b584628aa39ae465259b0d2791。复核逐一重建高度一赋值、被收缩的源素除子、覆盖函数域的整闭包、真实 Picard 扭线、有限不忠实或分歧靶，保持任意原实系数；由实际 Albanese 仿射提升得到全群和有两个有理尖点的普通二元域。六维有三个弱模型和十六个不同构的连通正则靶；每个给定相对基和最后有限态射另算。独立计算在四次双覆叠锥纤维行的 m=3,d=2 分别给 240 和 144 个截面，并以三个反射与两种 Euclid 剪切核对 588 个同余矩阵。任意维/秩、实际实标记群的绝对及相对普通 A/B、两个未标记 C 和表述桥接仍全部 OPEN。

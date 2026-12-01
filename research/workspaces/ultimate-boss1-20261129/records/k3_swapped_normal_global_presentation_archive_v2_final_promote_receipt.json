@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-I29-ARCHIVE-PUBLICATION-V2-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-I29-ARCHIVE-PUBLICATION-V2-BACKFLOW/30ac2ce0ba18cbb5d3460ea5ff98e72c768ac7d0756453a8380d244852ba39cc.json",
+  "sha256": "638191a6f87b69ec05280e33a2ccbd6e450ad54222fa60db2fe55692d46300fb",
+  "revision_pin": "30ac2ce0ba18cbb5d3460ea5ff98e72c768ac7d0756453a8380d244852ba39cc",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-I29-ARCHIVE-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "f6c3f90abf48ffe5a8e2c6852f7c72184ae545fb522d1bfa549648b02e3b470b"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-I29-ARCHIVE-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/k3_swapped_normal_global_presentation_context_archive_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-I29-ARCHIVE-PUBLICATION-V2-BACKFLOW/30ac2ce0ba18cbb5d3460ea5ff98e72c768ac7d0756453a8380d244852ba39cc.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

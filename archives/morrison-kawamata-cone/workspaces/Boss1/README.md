@@ -14,7 +14,15 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（89 次实际返回）
+## 当前最新断点（92 次实际返回）
+
+独立32轮、informed-a30轮、informed-b30轮已实际返回，完整 MKC-ULTIMATE A、B、C 仍 **OPEN**。[准确接续与发布修正](../../../../research/workspaces/ultimate-boss1-20261129/main/round031_92_completed_archive_revision_checkpoint.md)保留新候选的范围、完整 B29 非作者通过意见、所有核验和下一步。新的 gpt-6.2-astra/max/fork-none 代理正在做 independent33 原方程倒数与分式线性根、informed-a31 四个整条偶重纤维及原二次连接映射、informed-b31 非同源椭圆因子的实际对角粘合。A31 同时全文复核 B30，B31 全文复核 A29；独立线保持隔离。
+
+十一份完整出版物已保存于本地提交298769306fa9dbc9f82405dc824bfae5a6d6dd08，但首次推送因两份直接原件引用没有以 Git 文本保存而被正常关卡拦下。已完成并获独立审核的两份归档引用修订保留正文全部字节，并通过正常回流与结构检查；重试尚待实际回执。最后已核实的本人推送是e9c9e3199e838c85121d2ed02e6eb514f05c5a1c；失败尝试中观察到的远端头是6b4773e7db2ae47369ff96d028326983091cb759。不提前宣称本次推送成功。
+
+I31 的完整源和作者检查已读，Main 独立原列计算已完成，正式承重报告和声明仍待完成。I30、A28、两份 B28 和 B29 的完整准确源已获各自承重复核，正式副本尚待准备。所有局部证明、复核与提交均不终止主定理研究。
+
+## 历史断点（89 次实际返回）
 
 独立31轮、informed-a29轮、informed-b29轮已实际返回，完整 MKC-ULTIMATE A、B、C 仍 **OPEN**。[当前 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round030_89_completed_eleven_publications_checkpoint.md)列明准确范围、十一份完整正式证明、源复核与候选。十一份出版包已由不同代理逐份比对，并通过正常 promote/register/edge-check/check/build；本次推送须以随后实际回执为准，最后已核实远端仍为 e9c9e3199e838c85121d2ed02e6eb514f05c5a1c。
 
