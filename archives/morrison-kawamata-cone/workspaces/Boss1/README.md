@@ -14,13 +14,15 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（79 次实际返回）
+## 当前最新断点（83 次实际返回）
 
-独立27轮、informed-a26轮、informed-b26轮已实际完成，完整主定理 A、B、C 仍 **OPEN**。准确恢复入口是[最新 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round027_five_publications_and_79_completed_checkpoint.md)与执行账。新 `gpt-6.2-astra/max/fork-none` 代理正在做 independent28 原奇异超平面与完整耦合格、informed-a27 实际 conductor 二重覆盖和 B26 全文承重复核、informed-b27 原 (2,3,6) 简单椭圆中心与 I27 全文承重复核。独立线只沿自身历史和原题研究。
+独立29轮、informed-a27轮、informed-b27轮已实际完成，完整主定理 A、B、C 仍 **OPEN**。准确恢复入口是[最新 Main 记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round028_sources_reviews_and_83_completed_checkpoint.md)和执行账。新的 `gpt-6.2-astra/max/fork-none` 代理正在做 independent30 自身混合法向的全系数与平移、informed-a28 实际正增广不规则度下降及高次截面和 B27 全文复核、informed-b28 原椭圆卷轴全局锥／相对模型及下一个有限商。独立线严格只沿自身历史和原题。
 
-[原 K3 竞争素因子](../../state/k3_competing_fibre_valuations_and_reduced_point_centres.md)、[约化点旗七至九及深度界](../../state/k3_reduced_point_flags_seven_to_nine_and_depth_bound.md)、[单椭圆中心](../../state/anticanonical_pencil_simple_elliptic_centre.md)、[五维槽／公共四维双轴 V2](../../state/fivefold_slot_multiplicity_and_fourfold_signed_axes_v2.md)、[周期六一般切片矩阵](../../state/period_six_universal_cubic_matrix_general_slice_residual_fibres.md)五包均已通过不同作者源核验、准确出版比对和四项正常入库检查，本地登记完成，正在准备授权推送。五维旧退回、逐字节修订及材料归属修复均保留完整精确历史；数学正文的所有条件和限域不变。
+前次五个准确出版包已随实质提交 `e1b9f3fe1a7bf9cd8d338fa2de8c2d441b6f89d7` 推送；最后核实 local／remote／checked／review-checked／pushed 头均为 `096e1806c7339208b33ecb52368fb8c57c1c1cb2`。本次83次返回的候选与复核正准备提交，尚未把准备动作写作推送成功。
 
-I25 约化首曲线、I26 双直线耦合、B25 普通高重点、A25 四维阈值延拓、A26 双 conductor Hodge／指标条件五份新源已承重复核通过，正式出版尚待准备。I27 双重尖点和 B26 孤立超曲面基点仍是冻结候选，由当前异作者核验。不能把新候选、局部条件结论或一次提交作为主定理完成。下面保留较早断点的历史文字。
+A27 完整二重覆盖、接触交数与截面提升正文已由 Main 作异作者承重复核，正文条件下的证明得到支持；Main 自己写的旧摘要把半丰结论误写成无条件排除，REV1 退回意见完整保留。修正为 T 半丰、n_X(P)=2，并仅排除额外的 n_X(P)=4 分支后，REV2 正由另一位编辑逐字节比对。B27 原次数一／二简单椭圆卷轴例子已冻结，全文异作者复核正在进行。I28、I29 两个全系数计算候选已冻结，不能记作承重复核通过。
+
+I25、I26、B25、A25、A26 五份源已承重复核通过；新 I27 全文审批和修正 B26 REV2 精确审批也已绑定，七项正式出版尚待准备。所有修订保留旧完整正文、冻结和退回记录。局部结论、一次提交或复核均不终止主定理研究。下面保留较早断点的历史文字。
 
 ## 本次接续已完成的承重复核
 
@@ -50,3 +52,9 @@ I25 约化首曲线、I26 双直线耦合、B25 普通高重点、A25 四维阈�
 通过研究 RUN 留下反馈；其他人可访问已推送材料。本地草稿只有完成 checkpoint 并确认 pushed 后才对其他 clone 可见。
 
 最新两个已核验出版包随实质 `0fe64ba69cb02576c4f1f98f2ed8aacc787f9879` 成功推送；最后单独核实的 local／remote／checked／review-checked／pushed 头均为 `fcd9bae8d344d0ed69a191826d2e833bbbec2b06`，295 条准确路径均匹配。研究继续，完整 A、B、C 仍 OPEN。
+
+最新五包推送的独立核验见[推送记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round027_five_publications_push_verified.md)。三条线继续，完整主定理仍 OPEN。
+
+独立28的指定奇异超平面中心排除候选已冻结，新的 independent29 按其自身准确断点继续，完整承重复核尚待进行。
+
+本次 I28 的三份已冻结原文保留末尾空行，按[无损原件传输说明](../../../../research/workspaces/ultimate-boss1-20261129/main/round028_frozen_raw_transport.md)压缩保存；新 clone 在核验历史引用前先运行其中的精确恢复脚本。普通提交检查和所有原 SHA 均不修改。
