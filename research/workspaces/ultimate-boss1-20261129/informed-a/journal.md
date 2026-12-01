@@ -137,3 +137,21 @@ The [new period-six threefold manuscript](plane_sextic_cubic_matrix_and_secants_
 有界双轴聚焦复核通过。逐读十四项冻结材料、七份原始手稿及相应公开定理，以固定项的 Frobenius 行列式、先微分后切片、固定分支补集和来自实际测量成员的图族，推出同一个整多截面。其两个轴推前为有效整 Weil 除子，差为 ±eL，每侧在同一指定极化平方上的度均统一有界。原测量成员转到阿贝尔模型后保留所需的整 nef 类、满 nef 维数和两个交界。详细 [报告](review_threefold_bounded_signed_axes_r20.md) SHA-256 bd37adfcd87b695a89fcb71b29842fc854bc5aeb662ad3fad6665578195b22b7，[声明](../records/review_threefold_bounded_signed_axes_r20.json) SHA-256 349c3457a28f2b5afc40656a5dcd17fbcf13de7581ad99f4ae936212d914ea5a，已按精确范围绑定在 12201b39d9b4cf94734c853d409f88a75f2b8237a7f9ea521033f18431fe0762。
 
 [三维重建短稿](threefold_bounded_signed_axes_reconstruction_r20.md) SHA-256 745b9715a9fb32a77bbf407c28773b019947e7cc9271def9271d1074fa9cf55c。[秩二推下短稿](rank_two_pushdown_from_both_axes_r20.md) SHA-256 84432195d792b9e312590485be7b60a16938494575fa63860d8f2d28ac96b4c9。秩二结论只针对原绝对零边界 klt 三维簇上的已给有理 nef 射线，至少一个轴推下存活，继而普通三维丰沛给半丰数值代表。下一轮检验四维推广中的三维测量成员：若光滑非单有理 Y 上整 nef N 满 nef 维数，能否证 K_Y+N 大，并经三维普通 MMP 追踪 b-nef 的 N 及原模型测量。round019 矩阵候选独立排队。完整任意维绝对及相对 MKC-ULTIMATE A+B+C 继续 OPEN。
+
+## Round 021 · 原三维测量成员上的伴随大性
+
+实际研究员 /root/mkc_k3_reviews_threefold_adjoint_r21，本轮总计一个研究轮次。入场 journal 的 38,452 字节完整前缀 SHA-256 为 e7fdf4f0b6410045f160b60be13cfa90b34a282f2c5ef4093432677e38d5fe7d。[完整回执](round021.md) 7,403 字节，SHA-256 b65db08ca16dd4b2cfa96d99250de74f1132df936b2dd023b2940ff9bb55a4b7。
+
+[Independent 019 源稿复核](review_k3_finite_degrees_lattice_mukai_hull_r21.md) 和 [Independent 020 源稿复核](review_k3_degree_ten_one_zero_normality_discriminant_r21.md) 各自通过十项冻结材料。前者给非显式的有限原始次数、格对合障碍和十次分裂泛点 Mukai 包络的基次数下界。后者在选定基次数三时排除非正规总空间，给出判别式次数 84、切向次数 47 和所需局部接触阶 \(204+\mu_X(x)\)。剩余正规分支及更高基次数继续开放。[两对象出版校对](review_k3_degree_lattice_one_zero_publication_v1_r21.md) 核对二十项冻结输入和两条上下文边，绑定修订 cc6e371a9286c265ff777954c42f0110006720dda2e95772c949bdfab820c01b。该校对增加零轮次。
+
+[新三维证明](threefold_adjoint_bigness_from_bounded_axes_r21.md) 26,089 字节，SHA-256 eab413240d01cce089adc948969f0ac2ac9e53bdff3869b096d819f4d9530ab0。从上轮已审终端三维双轴出发，两有效侧消去公共素分量后，\(\nu(P)=2\) 时的负 MMP 只有 \(P\)-平凡小修改，且 \(P^2D_\pm=PD_+^2=PD_+D_-=PD_-^2=0\) 保持。半丰终点上对曲线或曲面纤维的次数检验排除满 nef 维数而非大的 \(P\)，没有 Picard 数限制。普通三维 \(K\)-MMP 上的阈值极化和两种符号的例外项把大性拉回原光滑非单有理三维成员 \(Y\)。对整 nef Cartier、\(n(N)=3\) 的 \(N\)，候选结论为 \(K_Y+N\) 大，并在原测量 \(T\) 上给 \(r\le[m_3(c+1)]^2B\)（\(r\ge1\)）。新证明需要非作者审查。下一项为四维归一化极化在非常一般点的单点截面阶上界，再处理九维双槽行列式、对应和四维双轴。round019 矩阵候选保持单独待审。原任意维绝对及相对普通 A+B+C、实际群和未标记有限性仍 OPEN。
+
+## Round 022 · 原 K3 截面格与终端四维簇上的单点消失阶
+
+实际研究员 /root/mkc_k3_cubic_audit_fourfold_jet_r22。本次为一个实际研究轮次。[轮次回执](round022.md)为 10,790 字节，SHA-256 d1795bc5ff277e99facae773a14e3661076a62b40c664b185baf714b51f4199c。入场前缀 40,642 字节的 SHA-256 为 720f6c7a61fce7dd9f2d5d1bc8222d7bc3ecc1ef1d2ade8b32a81ae6bafc5ada。
+
+[Independent 021 完整数学复核](review_k3_cubic_arc_section_lattices_excess_contact_r22.md)通过并绑定 e202cbcf1d3b32e6aa497bc2e58dc62e98e6557b85c464646111b215d2935c93。原 rank-two Chern-null K3 模型中同一提升给长度 \(7(n-1),44n-25\)。首项剩余非平方性及代数双分支构造限于所验的一次普通点或曲线、二次有限横截曲线吹起。第二次直线有理切向的上界 \(82\) 仍容许 \(63\)。约化初支的接触是 \(47+\sum(\mu(C,p)+\mu(b_p))\)，容许特殊极方向与非约化极曲线。原模型需 \(204+\mu_X(x)\)，五圆锥全局三次例只有 \(63\)。[V1 出版校对](review_k3_cubic_arc_publication_v1_r22.md)要求收紧赋值量词，绑定 3c6d2cdbac867677ec94e1c5cdcd0aa1915b2e4212f1a4177389e58af216bd7d。[V2](review_k3_cubic_arc_publication_v2_r22.md)补足实际原模型和已检验吹起范围，20 项有序输入均经核对，通过并绑定 d39fc2f10ceca2e40c2a5bf0dc49627a01cede4427d45639f625221825404b00。两个出版比较共增加零轮次。
+
+[四维原创推导](fourfold_one_point_multiplicity_from_bounded_axes_r22.md)为 29,102 字节，SHA-256 d399efef1b2cc2bff596a0580c0a309642e2fe741c67cdd152ecc7948351f72d，已冻结于 263485e8b432bb70096cce4b7988a685908bd7ac0f3481529b4462f8a48edb74，待非作者审查。固定 \(E^4,J\) 上的各向异性大极化否定依赖维数与体积窗的全项界。在实际所需的 \(P^4=0,n(P)=4,t\downarrow0\) 尾项，令 \(Q=a(P+tJ),\rho=(Q^4)^{1/4}\)。由已审三维双轴及原三维成员伴随大性，当 \(a/\rho>\max(27,63m_2,48m_3^2)\)，同一非常一般点上所有实际整 Cartier 倍数和非零截面满足 \(\operatorname{ord}_x(s)\le4k\rho\)。细分 jet 门槛给归一化最大消失阶上确界沿尾项趋于 \(1\)。实际解消成员在维数 \(1,2,3\) 的归一化体积界为 \(27,9,3\)，典范混合次数比界为 \(9,6,3\)。显式除子束吹起例保留每条纤维上的例外限制。已审三维伴随大性的绑定修订是 b629ec4ce3f0028f99ded5aad95f0e4a9931a7d2bf8919537649cbbc6d6bcea9。
+
+下一项是在固定项的九维双槽丛上检验 Frobenius 评估矩阵满秩 \(p^8\) 和对角秩 \(<p^8/4\)，以同一项的分离曲线控制两槽消失阶。四维对应、同时四维双轴及后续归纳待证。次数六矩阵候选另行排队。任意维绝对及相对普通 MKC-ULTIMATE A+B+C、实际群和未标记有限性继续 OPEN。

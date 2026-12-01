@@ -20,11 +20,13 @@
 - [等平凡 K3 惯性群和三阶上同调约束](../../state/isotrivial_k3_inertia_third_cohomology_and_character.md)：单独的条件定理，没有剩余群数据可实现性的断言。
 - [行列式翻转、所有弱模型及最小 Cartier 度](../../state/determinantal_anticanonical_flip_and_model_minimum_degrees_v2.md)：规定构造族的完整局部结果；发布摘要的模型顺序错误已在 V2 中逐项标名修正，旧冻结与复核意见保留。
 
-第 21 轮独立线已实际返回，累计62轮（独立线与informed-b各21轮，informed-a20轮）。新的 Astra6.2 max 独立工作者已进入第22轮，继续次数十的三次弧中沿直线第二次吹起、第一次切向在函数域上有理的最小未决情形，计算实际全局截面提升。informed-b第21轮已返回完整笔束非消失候选并冻结；新的第22轮代理正做完整复核及普通双点基底推广。informed-a第21轮仍在完成三维伴随大性尝试。独立线始终保持原始输入及自己完成史的隔离边界。
+累计66轮已实际返回（三条线各22轮）。新informed-b23工作者 /root/mkc_fourfold_nodal_audit_a2_centre_r23 已开始两个承重源的完整非作者审核，并继续实际A₂曲面基中心的延拓尝试；型号为Astra6.2 max，无继承历史。informed-a22已完成最终回执；全新informed-a23 /root/mkc_second_tangent_audit_ninefold_r23 正复核独立22并检验固定项九维双槽行列式；独立23继续自己的第三次中心／竞争赋值计算，保持原始输入与自身完成史隔离。
 
-第19轮[素除子／Iitaka纤维端点充分判据](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)已登记并推送；条件尚未证明自动满足。第20轮[三维有界双轴聚焦复核](../../../../research/workspaces/ultimate-boss1-20261129/informed-a/review_threefold_bounded_signed_axes_r20.md)通过，范围只到指定终端三维模型及已给有理nef射线的秩二推下。新第21轮截面格与剩余Milnor接触候选已冻结待独立复核。
+本次已完成正常登记与结构检查的三个局部结果为：[光滑基中心反典范铅笔充分判据](../../state/anticanonical_pencil_base_nonvanishing_and_endpoints.md)、[保留双轴前提的三维伴随大性](../../state/threefold_adjoint_bigness_from_bounded_axes.md)、[原K3三次弧截面格与剩余接触V2](../../state/k3_cubic_arc_section_lattices_and_excess_contact_v2.md)。源稿和准确出版件都经过实际不同作者复核；三次弧V1的赋值量词遗漏已纠正，旧冻结与退回报告保留。它们的推送在下次checkpoint核实，不能由本地登记推定。
 
-第20轮[规范化素除子增长与伴随充分判据V2](../../state/normalized_anticanonical_prime_growth_and_adjunction_v2.md)已通过完整源稿及修订后的精确发布复核，完成本地登记与结构检查，等待此次checkpoint推送；V1摘要遗漏环境光滑性的退回记录完整保留。第19、20轮K3结果的完整源稿及精确发布分别通过复核，已作为[有限次数／格／Mukai外壳](../../state/k3_primitive_degrees_lattice_obstruction_and_mukai_hull.md)与[单迹零点正规性／判别式](../../state/k3_degree_ten_one_zero_normality_and_discriminant.md)两个局部对象完成本地登记，等待此次推送。第19轮矩阵候选仍待审。三项新局部定理已形成实质本地提交d207ec61629d5959bbacecab75ba2b747aecf3b7，正常同步正在处理并行远端进展；最近完整确认推送的头仍为4f9cfc832377cd5972e87f11c3b2e0090821baed。所有局部结果与提交都不终止原题研究。
+独立22全局第二切向提升候选、informed-a22四维高正规化单点估计候选、informed-b22节点基中心候选均按准确字节冻结。四维与节点新证明交给全新informed-b23；独立22等待下一位非作者。周期六矩阵正文已由Main完整核验，但旧封装把良好一般切片的长度界扩写成全部纤维界，实际裁决为changes-required，待缩限封装复核。
+
+此前的[素除子／Iitaka纤维端点](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)、[规范化素除子增长与伴随判据V2](../../state/normalized_anticanonical_prime_growth_and_adjunction_v2.md)、[K3有限次数／格／Mukai外壳](../../state/k3_primitive_degrees_lattice_obstruction_and_mukai_hull.md)及[单迹零点正规性／判别式](../../state/k3_degree_ten_one_zero_normality_and_discriminant.md)均按精确范围保留。当前最后核实的检查头、推送头及远端头为e3721b77f311cad7982ecf1744b3f733239f8a8d。完整主定理仍OPEN，局部结果与提交均不终止研究。
 
 ## 个人材料与备份
 
