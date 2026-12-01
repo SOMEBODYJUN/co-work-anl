@@ -701,3 +701,19 @@ Main R027 new candidate frozen at aef6ab4995f1c614d9f44238cd07fcb09935c62c5ca2ae
 ## B021 complete — 65 genuine rounds
 
 Full B021 proof, checker, receipt and guarded journal read and verified. Exact482-byte replay matches a1fb2e6a81a8a97eb3773a5142ff5b7f70a16a91622b3d40f87f0856e29839f7. Freeze MKC-B2-SMOOTH-GRAPH-NEF-CHORD-SIMULTANEOUS-WALLS-B021-V1 at bf14923477dc4c155cdd551375b02784dae65c69f1d570e6a93b7c423dc068ce. The new complete chamber and fixed-target classification are candidates for fresh B022 verification, which also checks A022 then computes the full absolute chamber after a single u flop. Count I22/A22/B21=65, resumed-session12 new rounds. Universal full A/B/C remains OPEN.
+
+
+## I023 complete — 66 genuine rounds and next exact return problem
+
+Full own-line proof, serious I022 nonauthor report, both programs and receipt read. All41 table pins plus guarded48,821-byte journal verified; exact450/807-byte replays passed. I022 own-line approval is substantive but remains unbound because studio forbids original-only reviewer binding. I023 frozen at1321a2542fe5a54969d53bc5b4b9b56933723d16783ed9a9bfee4133dfc7d40f. Count I23/A22/B21=66, resumed-session13 new rounds. Fresh I024 stays original-only and tests the transverse cyclic subgroup intersection with G, first u cubed / F3. No peer mathematics dispatched.
+
+The preceding37-path checkpoint pushed successfully at feb2e4987a81385d313c470bd878bd62ff5fe6af; checked HEAD, remote tip and pushed HEAD agree. New Main/worker candidates are not promoted by that push. Universal A/B/C remains OPEN.
+
+
+## A023 and B022 complete; Main R028 frozen — 68 genuine rounds
+
+Read both full A023 reports, its exact return and checker; root checked30 linked receipt rows,57,303-byte guarded journal and801-byte exact replay. Bound A023 nonauthor approvals of MainR026/R027 at their exact V1 revisions. A023 new original-P1 full relative classification frozen at734a6eeda5880838c38ba18f10bda238213bf3633ff07ae7127c479e0c10429e. MainR028 signed-fibre all-effective algebra and all-weak cone criterion frozen atdcbe84ee6677ee029f482a937f92fab60440816e6c0251ba8d36c7d6a784b930. Fresh A024 was spawned and registered after freezing, to audit both and compute the one-I2 original-base family.
+
+Read full B022 proof, both full different-author reports, checker and return;7 file rows,57,147-byte guarded journal and610-byte exact replay verified. Bound B021/A022 approvals. New B022 121-facet/385-ray chamber, seven plane walls and fixed-target2187/128 model counts frozen at258c805ca023793c2c6c0d36a021449d7cfc42186bb2f518f6c96c1f08bfc9dc. Fresh B023 was spawned and registered after freezing, to audit then cross a recovered plane and seek actual chamber orbit identifications.
+
+Completed I23/A23/B22=68, resumed-session15 new rounds. Main notes and reviews count zero. Original-only I024 continues full-word congruence obstructions without peer inputs. Main now tries to extend signed-fibre finite generation to reducible rational elliptic fibres. Universal A/B/C remains OPEN.
