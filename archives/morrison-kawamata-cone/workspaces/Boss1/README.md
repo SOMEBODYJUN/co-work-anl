@@ -20,7 +20,7 @@
 - [等平凡 K3 惯性群和三阶上同调约束](../../state/isotrivial_k3_inertia_third_cohomology_and_character.md)：单独的条件定理，没有剩余群数据可实现性的断言。
 - [行列式翻转、所有弱模型及最小 Cartier 度](../../state/determinantal_anticanonical_flip_and_model_minimum_degrees_v2.md)：规定构造族的完整局部结果；发布摘要的模型顺序错误已在 V2 中逐项标名修正，旧冻结与复核意见保留。
 
-第 19 轮三条线均已实际完成，累计 57 轮（每线 19 轮），三位新的 Astra 6.2 max 工作者已进入第 20 轮。独立线研究次数十方程模型在一个迹零点处的局部恢复；informed-a 核查承重的有界 signed-axis 机制；informed-b 核验新的素除子／纤维端点判据并尝试伴随限制。第 19 轮新候选均未冒作已核验定理。所有局部定理及提交均不终止原题研究。
+第 19 轮三条线均已实际完成，累计 57 轮（每线 19 轮），三位新的 Astra 6.2 max 工作者已进入第 20 轮。独立线研究次数十方程模型在一个迹零点处的局部恢复；informed-a 核查承重的有界 signed-axis 机制；informed-b 核验新的素除子／纤维端点判据并尝试伴随限制。第 19 轮[素除子／Iitaka 纤维端点充分判据](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)已通过完整源稿及精确出版复核并登记，条件并非已证明自动满足；独立线与矩阵新候选仍待各自新复核。最近实质提交 `90833f41a` 已推送，同步后的已核远端头为 `174330f95`。所有局部定理及提交均不终止原题研究。
 
 ## 个人材料与备份
 
