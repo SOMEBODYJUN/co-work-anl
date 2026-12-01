@@ -1,0 +1,46 @@
+{
+  "status": "backflow-plan-ready-local-not-published",
+  "plan_id": "MKC-NINEFOLD-FROBENIUS-DETERMINANT-FIXED-FOURFOLD-TERM-PUBLICATION-V1-BACKFLOW",
+  "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-NINEFOLD-FROBENIUS-DETERMINANT-FIXED-FOURFOLD-TERM-PUBLICATION-V1-BACKFLOW/1325b22a5f9d4893049971ff542563f4f0988080d4129e6a21a8b0b14a6c3b28.json",
+  "sha256": "040a344b2d2e0d93b961f6061f979b7f0014f881893656dc20f526f1c17157e9",
+  "revision_pin": "1325b22a5f9d4893049971ff542563f4f0988080d4129e6a21a8b0b14a6c3b28",
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-NINEFOLD-FROBENIUS-DETERMINANT-FIXED-FOURFOLD-TERM-PUBLICATION-V1-BACKFLOW/proposed.json",
+    "sha256": "63e7edab17a04e92f31c35161a89598e22ef998f2d5b426c44f56a901930340f"
+  },
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-NINEFOLD-FROBENIUS-DETERMINANT-FIXED-FOURFOLD-TERM-PUBLICATION-V1-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/ninefold_frobenius_determinant_context.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "canonical_registry_modified": false,
+  "checkpoint_review_args": [
+    "--review-plan",
+    "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-NINEFOLD-FROBENIUS-DETERMINANT-FIXED-FOURFOLD-TERM-PUBLICATION-V1-BACKFLOW/1325b22a5f9d4893049971ff542563f4f0988080d4129e6a21a8b0b14a6c3b28.json"
+  ],
+  "publication_instruction": "After register/check/build, checkpoint the reviewed source, evidence, canonical registry, edges and RUN records. Keep the proposed registry and rebuilt projections local."
+}

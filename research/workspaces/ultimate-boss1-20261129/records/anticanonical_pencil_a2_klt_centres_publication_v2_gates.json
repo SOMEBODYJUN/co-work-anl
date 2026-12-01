@@ -1,0 +1,51 @@
+{
+  "plan_ref": {
+    "path": "research/runs/ultimate-boss1-20261129/studio/backflow-plans/MKC-ANTICANONICAL-PENCIL-A2-AND-KLT-CENTRES-PUBLICATION-V2-BACKFLOW/d6b8886372378be408de4f697d83dba88b56f4a27897a9aabf933a9c1aea8afa.json",
+    "sha256": "e0ecd81d65ef578e9e51e35dfe87a830c680bd758b156bbcbd8c5f6d7cbb13c2"
+  },
+  "gates": [
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "register",
+        "--record-file",
+        "research/workspaces/ultimate-boss1-20261129/backflow/MKC-ANTICANONICAL-PENCIL-A2-AND-KLT-CENTRES-PUBLICATION-V2-BACKFLOW/proposed.json"
+      ],
+      "receipt": "research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_a2_klt_centres_publication_v2_gate_1.json",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "edge-check",
+        "map/edges/mkc-ultimate-boss1-20261129/anticanonical_pencil_a2_klt_centres_context_v2.json"
+      ],
+      "receipt": "research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_a2_klt_centres_publication_v2_gate_2.json",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "check"
+      ],
+      "receipt": "research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_a2_klt_centres_publication_v2_gate_3.json",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python",
+        "work.py",
+        "research",
+        "build"
+      ],
+      "receipt": "research/workspaces/ultimate-boss1-20261129/records/anticanonical_pencil_a2_klt_centres_publication_v2_gate_4.json",
+      "exit_code": 0
+    }
+  ]
+}
