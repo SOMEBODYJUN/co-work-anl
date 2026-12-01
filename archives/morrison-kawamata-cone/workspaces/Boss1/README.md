@@ -20,13 +20,14 @@
 - [等平凡 K3 惯性群和三阶上同调约束](../../state/isotrivial_k3_inertia_third_cohomology_and_character.md)：单独的条件定理，没有剩余群数据可实现性的断言。
 - [行列式翻转、所有弱模型及最小 Cartier 度](../../state/determinantal_anticanonical_flip_and_model_minimum_degrees_v2.md)：规定构造族的完整局部结果；发布摘要的模型顺序错误已在 V2 中逐项标名修正，旧冻结与复核意见保留。
 
-累计66轮已实际返回（三条线各22轮）。新informed-b23工作者 /root/mkc_fourfold_nodal_audit_a2_centre_r23 已开始两个承重源的完整非作者审核，并继续实际A₂曲面基中心的延拓尝试；型号为Astra6.2 max，无继承历史。informed-a22已完成最终回执；全新informed-a23 /root/mkc_second_tangent_audit_ninefold_r23 正复核独立22并检验固定项九维双槽行列式；独立23继续自己的第三次中心／竞争赋值计算，保持原始输入与自身完成史隔离。
+累计69轮已实际返回，三条线各23轮；新 independent24、informed-a24、informed-b24均已实际派给新的gpt-6.2-astra/max、无继承历史代理。准确断点见[本轮Main记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round023_reviewed_publications_round024_active_checkpoint.md)。独立线严格仅沿自身史计算更深点估值；informed-a24复核A2／一般klt中心并实做五维槽；informed-b24复核九维行列式并实做单椭圆三重点。
 
-本次已完成正常登记与结构检查的三个局部结果为：[光滑基中心反典范铅笔充分判据](../../state/anticanonical_pencil_base_nonvanishing_and_endpoints.md)、[保留双轴前提的三维伴随大性](../../state/threefold_adjoint_bigness_from_bounded_axes.md)、[原K3三次弧截面格与剩余接触V2](../../state/k3_cubic_arc_section_lattices_and_excess_contact_v2.md)。源稿和准确出版件都经过实际不同作者复核；三次弧V1的赋值量词遗漏已纠正，旧冻结与退回报告保留。它们的推送在下次checkpoint核实，不能由本地登记推定。
+新增三个准确出版包已通过完整不同作者源复核、V2出版比对及正常register/edge-check/check/build：[原K3全局第二切向与点容量](../../state/k3_second_tangent_global_lifts_and_point_capacities.md)、[条件四维单点重数V2](../../state/fourfold_one_point_multiplicity_from_bounded_axes_v2.md)、[节点基中心延拓](../../state/anticanonical_pencil_nodal_centre_extension.md)。V1遗漏原模型的摘要和四维40epsilon的小体积单位条件已逐处修复；旧冻结与退回报告完整保留。新三件待本次授权推送，不把源复核、登记和推送混为一项。
 
-独立22全局第二切向提升候选、informed-a22四维高正规化单点估计候选、informed-b22节点基中心候选均按准确字节冻结。四维与节点新证明交给全新informed-b23；独立22等待下一位非作者。周期六矩阵正文已由Main完整核验，但旧封装把良好一般切片的长度界扩写成全部纤维界，实际裁决为changes-required，待缩限封装复核。
+独立23的原函数域竞争素因子、全部曲线中心及约化首支差异5/6点排除已完整非作者approve，绑定1453b01e76acfb4a90ce03c23e67ac8b99ac90509807d0cf3b6c10f1dbb9d53e；Main实读全文并复算，正式出版尚待准备。九维固定项行列式与A2／一般klt中心两份新源均已按准确字节冻结，等待当前新作者承重复核。周期六矩阵正文已由Main全篇核验，旧封装扩大良好切片的纤维长度界而收到changes-required，缩限后的封装复核尚未完成。
 
-此前的[素除子／Iitaka纤维端点](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)、[规范化素除子增长与伴随判据V2](../../state/normalized_anticanonical_prime_growth_and_adjunction_v2.md)、[K3有限次数／格／Mukai外壳](../../state/k3_primitive_degrees_lattice_obstruction_and_mukai_hull.md)及[单迹零点正规性／判别式](../../state/k3_degree_ten_one_zero_normality_and_discriminant.md)均按精确范围保留。当前最后核实的检查头、推送头及远端头为e3721b77f311cad7982ecf1744b3f733239f8a8d。完整主定理仍OPEN，局部结果与提交均不终止研究。
+前次三个局部结果：[光滑中心铅笔判据](../../state/anticanonical_pencil_base_nonvanishing_and_endpoints.md)、[保留双轴前提的三维伴随大性](../../state/threefold_adjoint_bigness_from_bounded_axes.md)、[原K3三次弧截面格V2](../../state/k3_cubic_arc_section_lattices_and_excess_contact_v2.md)，已随实质773d86eff1189a6dd4c2b3f88c9a9d1bfe59a273推送；同步后核验头188b0e5c2ff1af406bcbf7f8901bbc836ef5a226，229条路径准确匹配。
+此前的[素除子／Iitaka纤维端点](../../state/anticanonical_prime_restriction_and_iitaka_fibre_endpoints.md)、[规范化素除子增长与伴随判据V2](../../state/normalized_anticanonical_prime_growth_and_adjunction_v2.md)、[K3有限次数／格／Mukai外壳](../../state/k3_primitive_degrees_lattice_obstruction_and_mukai_hull.md)及[单迹零点正规性／判别式](../../state/k3_degree_ten_one_zero_normality_and_discriminant.md)均按精确范围保留。当前最后核实的检查头、推送头及远端头为188b0e5c2ff1af406bcbf7f8901bbc836ef5a226。完整主定理仍OPEN，局部结果与提交均不终止研究。
 
 ## 个人材料与备份
 
