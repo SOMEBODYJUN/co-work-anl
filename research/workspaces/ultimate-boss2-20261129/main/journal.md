@@ -624,3 +624,21 @@ Read both complete new geometric manuscripts, both full programs, the exact rece
 Fully read the 41496-byte family proof, 22241-byte wall proof, 6630-byte checker, four entire reports, immutable receipt and guarded 3623-byte appendix. The exact checker reproduced 367 bytes. Bound four genuine nonauthor reviews with 84 ordered occurrences, approving I016 two and Main R019 two only within their stated scopes. Froze both new higher-rank candidates before registering the already spawned fresh A018. Counts are I/A/B = 17/17/16, total 50 substantive returns.
 
 Main R020 adds a complete conditional relative small-model-to-all-weak A/C proof and a standard-boundary equivalence to the canonical actual-Stein-pullback core. It does not claim general B, remove nonstandard coefficients or prove the universal core. Its 26724-byte manuscript and 20-reference freeze are with fresh A018 for nonauthor audit. Main work and the four review bindings add zero rounds. The full arbitrary-dimensional absolute/relative A/B/C remains OPEN.
+
+
+## Resumed exact I019/A019/B018 breakpoint
+
+See resumption_20261130.md for current repository, actual agent identities, preserved original scope and exact unfinished tasks. Completed receipt counts are 18/18/17; new session has zero completed rounds at launch. A/B/C remain OPEN.
+
+
+## Main R022: positive adjoint metric scope
+
+A binary symmetric-matrix unipotent family disproves the literal full-cone-group invariant positive metric assertion in Gachet v4 Lemma 2.8. The exact manuscript positive_metric_scope_r022.md also proves the valid replacement: every finite rational module of a positive trace-involution algebra has a rational positive adjoint metric, by taking the invariant orthogonal complement of a regular-module kernel. The distinction was sent to the active B018 author, who is proving the actual abelian numerical-kernel and full-boundary domain construction. This narrowly scoped check does not refute Gachet's abelian theorem or the cone conjecture. It is frozen at MKC-B2-POSITIVE-ADJOINT-METRIC-SCOPE-MAIN-R022-V1 for nonauthor review. Main work adds zero completed worker rounds.
+
+Missing mutable worker journals were restored byte-for-byte from their own already committed I018/A018/B017 immutable snapshots after confirming the exact saved guards. No active worker draft was overwritten and no peer mathematics was supplied to the independent line.
+
+## A019 and B018 completed; fresh A020 and B019 continuing
+
+Two substantive resumed rounds are complete, giving I/A/B counts 18/19/18, total55; new session completed2. Their exact receipts and journal snapshots are sealed. Three new candidates were frozen under their true authors before registering successors. A019 supplies a complete weighted-opposite fivefold nef chamber and a sectional-genus bound plus fixed-source counterexample to a same-witness estimate. B018 supplies the ordinary actual effective cone construction for arbitrary abelian torsors with klt real boundaries, original finite Stein action, all weak models and connected targets, under its stated Q-factorial Stein-base hypothesis. Fresh nonauthors check these load-bearing candidates; no approval is presumed.
+
+A019's full independent review approves Main R021 only as its stated projective rational base-rigidification theorem and conditional bounded-polarization criterion. The universal bound is not proved. The review was bound before successor registration. Full A/B/C remain OPEN. Root now examines whether the base-factoriality restriction can be removed by a precise geography argument, rather than silently widening cited source scopes.
