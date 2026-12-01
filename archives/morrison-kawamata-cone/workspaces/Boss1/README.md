@@ -14,7 +14,21 @@
 
 接续时先读 Main 日志末尾和 RUN 最新事件，再检查实际代理状态。历史 `working` 或 `launched` 不证明代理仍在线；复核通过与推送成功也不等于全猜想完成。
 
-## 当前最新断点（92 次实际返回）
+## 当前最新断点（96 次实际返回）
+
+独立34轮、informed-a31轮、informed-b31轮已返回，完整 MKC-ULTIMATE 仍 **OPEN**。[准确接续与本次提交范围](../../../../research/workspaces/ultimate-boss1-20261129/main/round032_96_completed_seven_publications_checkpoint.md)记录七份完整正文已通过不同作者比对和正式登记，I32 全文承重通过、B30 全文复核已绑定，以及保留旧退回记录的 A30 REV2 获准确批准。I33、I34、A31 的新证明仍待完成全文承重；B31 全文复核刚返回，Main 尚待读完并绑定。
+
+三个新的 gpt-6.2-astra/max/fork-none 工作者正做 I35 改变中心超平面后的原系数与估值、A32 双反射标记三重纤维的原三次提升、B32 双生成元商的实际群和所有靶。三条线的当前数学返回尚不计数。独立线严格只收原题和自身历史。最后已核实推送头仍为 e027e4c8eee96267662f6acb259b2642b10c71f4；本次提交须以下一份实际回执为准。
+
+## 历史断点（94 次实际返回）
+
+独立33轮、informed-a30轮、informed-b31轮已返回；完整 MKC-ULTIMATE 仍 **OPEN**。[准确接续记录](../../../../research/workspaces/ultimate-boss1-20261129/main/round032_94_completed_candidates_and_seven_publications.md)区分已核验、待核验和待发布内容。I31 全文承重通过；A29 的直接像声明已在保留旧退回记录的 REV2 中缩准并获精确批准。七份完整 canonical 副本已冻结，正在独立比对，尚未登记。I33 与 B31 新数学仍为候选。
+
+新的 gpt-6.2-astra/max/fork-none 工作者正在做 I34 自身 X5 原系数和格、A31 原 Cartier/Hodge 剩余情形及 B30 全文复核、B32 二生成元对角粘合及 A30 全文复核。Main 已读 I32 全文，正在独立核查全部参数和实际截面格。独立线保持隔离。最后已核实推送头仍为 e027e4c8eee96267662f6acb259b2642b10c71f4；本批新内容尚待正常提交推送。下面完整保留历史状态。
+
+## 历史断点（92 次实际返回）
+
+本批已正常推送并独立核实：最终本地／远端／checked／review-checked／pushed 头均为 `e027e4c8eee96267662f6acb259b2642b10c71f4`，610 条准确路径、11 份复核计划与3份归档原件全部匹配，见[实际推送核验](../../../../research/workspaces/ultimate-boss1-20261129/main/round031_92_completed_push_verified.md)。以下保留推送前状态和失败修正的时间顺序。
 
 独立32轮、informed-a30轮、informed-b30轮已实际返回，完整 MKC-ULTIMATE A、B、C 仍 **OPEN**。[准确接续与发布修正](../../../../research/workspaces/ultimate-boss1-20261129/main/round031_92_completed_archive_revision_checkpoint.md)保留新候选的范围、完整 B29 非作者通过意见、所有核验和下一步。新的 gpt-6.2-astra/max/fork-none 代理正在做 independent33 原方程倒数与分式线性根、informed-a31 四个整条偶重纤维及原二次连接映射、informed-b31 非同源椭圆因子的实际对角粘合。A31 同时全文复核 B30，B31 全文复核 A29；独立线保持隔离。
 
