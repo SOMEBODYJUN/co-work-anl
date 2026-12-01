@@ -757,3 +757,49 @@ Root read the entire 37756-byte new proof, full B023 report, checker and receipt
 ## Main R032 frozen; original-base execution continues
 
 R032 removes the Picard-numerical equality premise from the reviewed absolute criterion by universal gen and actual effective divisor cones. The independent projective-base localization preserves complete relative algebras and every specified base. Note31006 bytes SHA2d22fe5aa2e446db3b2277e8a62b33c796528b29639619a4c58eaedd1182c365, V1 b0211363715a17209e5621982f21d63c858e93e0a1dce2355634235a972eb612. It adds zero rounds and remains candidate assigned to fresh actual B025 for full nonauthor review. B024 V1=9e57a80cc91ecafe262d50f46ba99615af90114e0e9566d71da64bebc3460d9d was frozen under B024 before B025 registration536818c78d0246798542ab9264ec7c43. B025 also audits that proof and computes the zero cubic residue over the same nonfactorial W. A026 and isolated I026 continue; universalA/B/COPEN.
+
+
+## Checkpoint and two early B025 reviews
+
+The79-path checkpoint pushed successfully: localHEAD=checked_head=remote_tip=pushed_head=a6d9182eb78d120d95729f447855489fe3d2d13f. Root read both complete B025 early review reports and checked all25 ordered content occurrences, actual author separation, raw/canonical artifacts/freezes and report hashes. B024 and MainR032 scoped approve declarations are bound. B025 continues new geometry without a journal append yet; these reviews add zero rounds and count remains74. Main is proving the actual-divisor quotient-by-base-direction relative geography interface, retaining the source absoluteF premise and original relative actualcover.
+
+
+## I026 accepted — 75 substantive rounds
+
+Root read complete17269-byte new proof,11924-byte own-line review and12319-byte receipt; all48 table rows and57858-byte protected journal match. Four outputs635/318/390/1149 bytes are under parent replay; completion and byte matches remain pending. Original-only I025 scoped approval staysunbound and explicitly excludes its automatic full-packet ref. New I026 gives arbitrary coprime5-primary product, actualmod720word, infinite arithmetic index for the full actual group and exact length7 integral stabilizers; it remains candidate for freshI027. Count I26/A25/B24=75,new-session22. The next priority is an unbounded integer stabilizer argument, informed by radius4 but not replaced by another congruence relaxation. UniversalA/B/COPEN.
+
+
+I026 parent replays completed successfully after the initial acceptance:635/318/390/1149 bytes match exactly; main/five_coprime_thinness_r026_root_check.json records the four hashes. I026 V1 frozen atc3082aedfa69ce5c9b727f3be2092e105f3f0f4874d62cbe668709a75bc2373a before freshI027 registration.
+
+
+## A026 accepted — 76 genuine rounds
+
+Root read both full reports, full return, and sections1–3 of the45612-byte new proof. All33 receipt rows,65653-byte guardedjournal and726-byte replay pass. New Halphen original-base classification, nonminimal signed algebras and actual nodal-blowup wall remain candidates assigned to freshA027 full review; no parent claim of full new-proof reading. A025/R031 scoped nonauthor approvals are being bound. Count I26/A26/B24=76,new-session23. MainR033 relative finite-geography proof is in preparation; it will retain absoluteF and actual relativecover as explicit premises. UniversalA/B/COPEN.
+
+
+## Main R033 frozen — original projective-base geography (worker count remains 76)
+
+Completed a new conditional theorem from reviewed R032 absolute finite effective algebras: relatively big movable specified divisors have absolute moving base twists; one finite KKL geography retains strata whose closures contain the actual base pullback; the quotient by that single actual divisor direction covers every real relative movable boundary. Common-resolution exceptional linear equations give finite original-nef cuts and actual relative semiampleness. Adding an actual full-real over-base movable polyhedral orbit cover yields all weak/target A, both C and ordinary B with the explicit intrinsic Weil qualification. No universal F or orbit cover is paid, and no nonprojective-base claim is made.
+
+Note `main/original_projective_base_geography_from_effective_algebras_r033.md`, 28154 bytes, SHA-256 `341640c7f203d8866b2a2ad6967ff44563ca33e22ef3a10dba1364b9e1272dfb`. Artifact `MKC-B2-ORIGINAL-PROJECTIVE-BASE-GEOGRAPHY-FROM-EFFECTIVE-ALGEBRAS-MAIN-R033`, canonical `0177d98fc43b5dbd711656b7c1ce21753014e192c5c52012f391fd9bafd2565a`, raw `552d9da310d818f07aa792d7fec8bf3ceb3049d437dffb2796e99d0757110599`; V1 freeze canonical `72efcc6daff1eb954291ebb03a9035193a0d05b1a78f2360909b14705b715dea`, raw `801a0019692215ec8f02411fff4d728bf2330b51804ad88a99b6f9fb559deee8`. Fresh A027 has received these pins and the precise new proof obligations for a complete different-author review after its ongoing A026 review and concrete nonminimal chamber calculation. No approval claimed.
+
+I027 reports a candidate finite exhaustive reduction for unbounded height peaks, with exact rational certificates still under construction; A027 has explicit first nonminimal nef chamber and a second disjoint local flop under study. B025 remains active on zero-cubic models and all-relative geography. These unsealed reports add no accepted worker round. Universal MKC-ULTIMATE A/B/C remains OPEN; continue.
+
+
+## Accepted B025 — worker round 77; next fresh B026
+
+B025 receipt7351B SHA97a035a551218cbeba0794797b8244c75584de2cc2435f23c5c2b03e1a9d73fd verified. Nine receipt file rows and the full guarded journal61592->64033B (finalSHAfe37da5c508469664d5210f1a717fce1129ebd758f09d498b52f47fa9764990a, append2441B SHAcafc42cc8c572740d8f027316e6b6c4d433af2f03214659920d252450460352f) checked. Parent replay reproduced all616bytes SHA598a875c8cfdc2634a51608ee528c9b20e30274f89055af396851f3b8f72e6dc. Parent read the full receipt and full geography proof, and the core of the zero-cubic proof; fresh B026 must read every proof/evidence. These receipts and replay do not claim new mathematical approval.
+
+Two new artifacts frozen under the actual B025 author: zero cubic Weierstrass five-wall-model theorem V1canonicalf54674e6a0aa234301ae76ad558dd16f491034baef132df24b6a9471e418fd80, rawbc01cbc80ac4c5028be168d63332548f9df9de09133dc145c29311c61ec394a2; full relative geography theorem V1canonicalc56d1c60db6a0e2a24dba82722bef0b5003ad814632f23dd89b197694897750e, raw8c1d02fab1d42362fc9db588ebb19842e39c6c4a28e6bb770214966892957387. Both require different-author review. New concrete results include actual two-graded algebra, degree-one integral Cartier descent at mixed walls, an exact integer feasibility test, all finite effective relative algebras, and all-original-base weak/target package with exactly253477135842387four-dimensional targets. Absolute fivefold B/C and unrestricted MKC-ULTIMATE remain OPEN.
+
+Count I026/A026/B025=77 genuine worker rounds (24 this resumed session); reviews and Main manuscripts add zero. B025 prior approvals of B024 and MainR032 were already bound and are not counted again. Dispatch026 directs the new author to review both exact freezes and then compute the two-pole cubic2[o]+[p_i] and all lower walls.
+
+The preceding sealed round76 batch successfully pushed; checked_head=remote_tip=pushed_head=57b6fc9c60133e04579017c09fd78ddd1e297b56. This B025 acceptance is newer and not yet pushed.
+
+## Accepted I027 / A027 — total 79, fresh I028 / A028 dispatched
+
+Root read the full I027 proof, its exact I026 own-line audit and receipt; all 15 file rows and the full 57,858-byte journal prefix/suffix guard passed. Independently replayed all 576 stored prime identities and the alternate integer-box enumeration (530/440 byte exact outputs). Frozen I027 V1 71b82c8b4ba7dde91a6d06ae6f6e0d9c536050df0740cdd79521f6bf9d2e30e6 establishes a candidate unbounded height tree, G=H*Z, G∩<T>=1, infinite index and failure of finite inner-cone coverage by old G on this Schoen threefold. It does not refute the full actual group conjecture. Fresh original-only I028 now audits the full proof and studies <H,U,T>; event 9a41272315874464bfc012472028e728, journal guard 61,128 bytes SHA 5c8f1cbe5a2a940161b2ba363af96a5309da76631c5cc8a80c739ec39a71a0e0.
+
+Root read the full A027 receipt and both nonauthor reports, with portions of the new model/ring/count proof only. All 39 receipt rows, both ordered thirteen-reference review declarations and the full 65,653-byte journal guard passed. Replayed the 666-byte checker exactly. A026 approval bound at 17d120b32e88847aeb7b195e913245538797e08b3e99ae58f704654a7d57ef6a; R033 approval bound at 9c76f7de74ee7addb9082b490512886b15ec59fb773aa44cf81179ab5ea11856. The latter declaration required a root metadata copy with only its overlong review ID shortened; its scope, report, author separation and ordered evidence are unchanged. Frozen A027 V1 7a7cbbdbc90a6748f8bee1d3d8bc293d0be78fe3e6db981f990f738c42cdbaff is the candidate four-nef-room, eleven-weak-model, eighteen-normal-target classification of the nodal index-two Halphen Fermat family, including example-specific nonfactorial Cartier B. Fresh A028 audits it and tackles the cusp graph; event 60e1fd3655784426991f4ac9e6fbc3b2, guard 68,149 bytes SHA e6a10308d9e5147866afcd0512bd3e5ed1ea13f9bda91f0285cf129a86dd0e86.
+
+Substantive counts I27/A27/B25=79 (26 new this resumed session, 53 inherited). Reviews, freezes, Main synthesis and replay checks add zero rounds. All three fresh worker slots remain active. B026 continues the two-pole cubic calculation and exact B025 audits; its geography V1 citation-type correction is being preserved separately, not counted as new mathematics. The unrestricted absolute and relative original A/B/C remains OPEN.
