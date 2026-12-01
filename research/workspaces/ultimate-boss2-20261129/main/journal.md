@@ -642,3 +642,14 @@ Missing mutable worker journals were restored byte-for-byte from their own alrea
 Two substantive resumed rounds are complete, giving I/A/B counts 18/19/18, total55; new session completed2. Their exact receipts and journal snapshots are sealed. Three new candidates were frozen under their true authors before registering successors. A019 supplies a complete weighted-opposite fivefold nef chamber and a sectional-genus bound plus fixed-source counterexample to a same-witness estimate. B018 supplies the ordinary actual effective cone construction for arbitrary abelian torsors with klt real boundaries, original finite Stein action, all weak models and connected targets, under its stated Q-factorial Stein-base hypothesis. Fresh nonauthors check these load-bearing candidates; no approval is presumed.
 
 A019's full independent review approves Main R021 only as its stated projective rational base-rigidification theorem and conditional bounded-polarization criterion. The universal bound is not proved. The review was bound before successor registration. Full A/B/C remain OPEN. Root now examines whether the base-factoriality restriction can be removed by a precise geography argument, rather than silently widening cited source scopes.
+
+## I019 completed; I020 launched; Main R023 interface
+
+I019 returns three sealed geometric manuscripts and an exact rank replay. The joint candidate asserts the complete relative weak-model/target fan and a finite flat degree-nine Hilbert algebra throughout the stated marked nodal family; reduced support counts remain1–9 until its trace determinant is evaluated. The frozen joint artifact has a new original-only different author checking its operative proofs. Counts I/A/B=19/19/18, total56, new session3. No audit is counted as a research round.
+
+Main R023 proves a conditional finite-geography implication for rational polyhedral nef and closed-movable cuts, explicitly generating particular effective rational boundary witnesses. It avoids relying on an irregularity-zero surrounding source set-up. It is a candidate, not a certificate that arbitrary-normal-base geography holds. The direct general-base Li–Zhao nef-cut and Li good-model statements are being checked as alternate source interfaces. Full A/B/C remain OPEN.
+
+
+## B019 exact A019 reviews bound
+
+The fresh actual B019 author completed two separate approve reviews: the full weighted-opposite nef chamber at freeze c8c7d4649f21a6338595b9c8e8bd3ad372f3332c2132170e0590c80ed458a0bb, and the signed-bigness sectional-genus estimate/counterexample at freeze40bc44cf70bef5020d831cf8fe3cec6a17f1eb676d78e75a3b1f6dfc37a0955f. Their exact ordered content refs and report hashes are declared and both reviews are bound. This pays these scoped candidates' fresh nonauthor check, without implying a universal bound or movable cover. B019 remains active on its new facet contraction, so it is not yet a completed round. Counts remain19/19/18=56; A/B/C OPEN.
