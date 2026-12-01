@@ -1,0 +1,3 @@
+# Informed-a round035 dispatch
+
+Fresh original mathematical dispatch after A34 completion e932303b14564eb6a058e8de04798791. Read ../main/informed_a_round035_task.md:13590 bytes SHA25646d33a7bedf9f9e0aa70273a253fde259965d39f37f01b4299d56ab6e9e0b860. Agent /root/mkc_third_cartier_overlap_and_joint_theta_audit_r35, model gpt-6.2-astra, reasoning max, fork_turns none. Actual studio launch is supplied by Main after spawn. Incoming journal90349 bytes SHA2565176a5633a8209507f19a3bf9572204decef7cad3e8fb26fdd2b56d55a636d74. One new original mathematical dispatch; separate complete B34 bearing and replays count zero. Main alone mutates Git, studio, registry and canonical records.
