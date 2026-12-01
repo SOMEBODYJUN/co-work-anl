@@ -1,0 +1,91 @@
+{
+  "plan_id": "MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-BACKFLOW",
+  "freeze_id": "MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-REV1",
+  "review_id": "MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-R19-CLOSEOUT",
+  "claim_scope": "local-result",
+  "scope_argument": "The separately approved full source and corrected exact-publication audit establish only the specified determinantal family, all three weak targets and their explicitly labelled minimum degrees and the named absolute/relative cones. The unregistered V1 metadata transposition is corrected and retained as excluded history. The unrestricted small nef endpoint, general uniform bound and full A+B+C remain open.",
+  "registration_batch_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/records/determinantal_anticanonical_publication_v2_registration.json",
+    "sha256": "cfdeb7e8dc08f77cfc278923900e034e70349429e56ac8d4a47e1e05f64e0f3f"
+  },
+  "object_ids": [
+    "MKC-DETERMINANTAL-ANTICANONICAL-FLIP-MINIMUM-DEGREES"
+  ],
+  "edge_refs": [
+    {
+      "path": "map/edges/mkc-ultimate-boss1-20261129/determinantal_anticanonical_minimum_degrees_context_v2.json",
+      "sha256": "0e720079f308f110f02ec6f9f75946af3558e597703475d54683b618a94db9c8"
+    }
+  ],
+  "candidate_registry_path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-BACKFLOW/proposed.json",
+  "freeze_ref": {
+    "path": "research/runs/ultimate-boss1-20261129/studio/freezes/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-REV1/f5dca2108da0f7664645b78bacfc4fdea138fceda596208dbfe3da832b4fd808.json",
+    "sha256": "a0f06f1e54ccbc2e66c9109d8589ec3e831973e58018984d57e3258d98df476b",
+    "revision_pin": "f5dca2108da0f7664645b78bacfc4fdea138fceda596208dbfe3da832b4fd808"
+  },
+  "review_ref": {
+    "path": "research/runs/ultimate-boss1-20261129/studio/reviews/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-R19-CLOSEOUT/ed8d3adf6ae33bd61cbddb99c9c7d238af82fff9aa5a1b4962aed458b8030e58.json",
+    "sha256": "415e0d3d34a34137e71178178d296ff9d5eb271101a70795c09d7c593fef846c",
+    "revision_pin": "ed8d3adf6ae33bd61cbddb99c9c7d238af82fff9aa5a1b4962aed458b8030e58"
+  },
+  "candidate_registry_ref": {
+    "path": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-BACKFLOW/proposed.json",
+    "sha256": "d74234490672aae61ee4c9e59ba3070392a69cf89e91d652b7b36d77398d8209"
+  },
+  "registry_path": "research/registry.json",
+  "validation": {
+    "objects": 1,
+    "materials": 5,
+    "reused_existing_owners": [],
+    "reused_published_group_owners": []
+  },
+  "edge_checks": [
+    {
+      "status": "edge-structure-valid-not-a-mathematical-verdict",
+      "edge_file": "map/edges/mkc-ultimate-boss1-20261129/determinantal_anticanonical_minimum_degrees_context_v2.json",
+      "edge_id": "mkc-determinantal-anticanonical-minimum-degrees-context-v2",
+      "edge_status": "accepted",
+      "registry": "research/workspaces/ultimate-boss1-20261129/backflow/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-BACKFLOW/proposed.json",
+      "proof_scope": "context",
+      "objects": [
+        "MKC-DETERMINANTAL-ANTICANONICAL-FLIP-MINIMUM-DEGREES",
+        "MKC-ULTIMATE"
+      ]
+    }
+  ],
+  "base_registry_ref": {
+    "path": "research/registry.json",
+    "sha256": "0df3dec4566f3b7680b604756f9e928ae095258b50cd3df2254f8366d63623ca"
+  },
+  "status": "backflow-plan-ready-local-not-published",
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/ultimate-boss1-20261129/backflow/MKC-DETERMINANTAL-ANTICANONICAL-PUBLICATION-V2-BACKFLOW/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/mkc-ultimate-boss1-20261129/determinantal_anticanonical_minimum_degrees_context_v2.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "instruction": "Main reviews and serially registers/checkpoints these exact bytes using existing tools. This receipt did not change canonical registration, prove mathematics or confirm a push."
+}

@@ -1,0 +1,5 @@
+# Exact publication of the determinantal flip and minimum degrees
+
+Main retains the entire 21478-byte source by /root/mkc_faces_marked_review_r18 byte for byte after a scope/provenance preface. Its actual different-author review by /root/mkc_informed_b_r19_resumed approves all eight frozen inputs and is bound at revision bc1e28eb45897d679d0187654aef0fc39feae448da48de936674395b98df80ab. Main read the full 24429-byte report and rehashed every source reference.
+
+One object, four complete materials and one context-only edge record the exact smooth-Fano parameter family, real labels, all three marked weak targets, actual polarization minima, and the separately specified absolute and relative conclusions. The original all-dimensional ordinary A+B+C remains OPEN. The distinct reviewer-authored anticanonical fixed-part criterion is excluded and requires its own fresh audit. This editorial copy/scope closeout adds zero research rounds. Registration and checkpoint publication wait for the exact publication freeze approval.
