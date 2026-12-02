@@ -26,6 +26,12 @@
 
 该方向值得保留为研究工作室，但目标需要从“寻找所有结构”改为“选择一个结构与约束类，做精确刻画或构造严格边界”。当前没有足够证据宣称已经有原创定理，也没有证据表明这个宽泛问题整体未被解决。
 
+## 仓库层次定位
+
+本题工作在 Git 分支 `rebuild/research-v2` 上。`research/` 是研究运行、唯一登记和流程工具的目录，`archives/quantifier-unification/` 是本题的正式数学存档，`research/workspaces/quantifier-unification-boss1-20261202/` 保存本次 RUN 的 Main、idea、执行和独立线断点，`map/edges/` 只保存已经核验的数学关系。当前本题尚未有正式 registry 对象或超边，原因是仍处于开题评估阶段。
+
+这里的 `Main` 是研究工作室中的路线和发布角色，不是超边，也不是另一个 Git 分支。成熟结果才会从存档正文经过登记、复核和边绑定进入 `research/registry.json` 与 `map/edges/`。
+
 ## 入口文件
 
 - [原题与出发定理](problem.md)
