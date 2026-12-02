@@ -6,6 +6,7 @@
 - [WKM 超边研究地图](WKM_HYPEREDGE_MAP.html)：可交互查看已有超边、适用范围和未付前提，也可试算哪些证明能接通子类或全范围路线。页面基于所注明的仓库快照，可下载后用浏览器打开。
 - [路线 DAG 与有限验收](ROUTE_DAG_ANALYSIS.md)：把直接入主命题的边按全范围条件桥、已闭合子类和局部有限检查路线分层，列出每个假设成立后的下一跳与失败判定。
 - [Boss4 超边合成研究提示词](prompts/boss4-hyperedge-focus.md)：从图上的共同前提选择数学接口，继续攻主命题。
+- [Boss4 路线冲刺提示词](prompts/boss4-route-sprint.md)：按路线 DAG 优先攻三维外端、高维端点和全范围条件输入，同时保留自由改道和持续运行。
 - [本轮结论与证明障碍](state/research_status.md)、[文献与方法地图](state/literature_and_strategy.md)。
 - [WKM 研究断点与三位 Pro 的起点](FRONTIER_REVIEW.md)：核对三组最新成果的范围，记录三维 A 的待复核合成，以及相对提升和高维非大端点的具体任务。
 - [三维秩二合成证明与接续点](state/rank_two_threefold_cone_synthesis.md)：把绝对 A 的效性输入缩到有界轴，证明固定源收缩分类，并区分无限数值群的完成分支与有限群的两个未付端点。
