@@ -1,0 +1,45 @@
+name: Codex sandbox Windows installer
+
+on:
+  push:
+    branches:
+      - codex-sandbox
+    paths:
+      - .github/workflows/codex-sandbox-windows.yml
+      - super-cage/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-sandbox-windows
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Windows x64 unsigned installer
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: super-cage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./super-cage/.github/actions/windows-toolchain
+        with:
+          source-directory: super-cage
+          corresponding-sources: true
+      - name: Build the installer from the checked-out commit
+        env:
+          CAGE_BUILD_REF: ${{ github.sha }}
+        run: ./scripts/ci-windows-build.ps1 -ReleaseAssets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-sandbox-windows-x64-${{ github.run_number }}
+          path: super-cage/_output/release-windows/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
