@@ -1,4 +1,4 @@
-> 当前研究系统暂停从头设计。以下仅说明既有数学输入与恢复格式，不启动新协作公屏；peers的活动及legacy公屏入口均为空。
+> 当前研究系统按 archive/subarchive scope 组织交流。以下说明数学输入与恢复格式。旧的全局公屏入口已退役，新的存档公屏由 `python work.py research board RUN --init --show` 按保存的 `collaboration_scope` 定位。
 
 # 研究输入
 
@@ -26,6 +26,6 @@ obstacle packet 给原题、定义、障碍与自由研究任务。full packet �
 
 Main用真实平台创建/接续研究者。长线线路保历史并followup；临时Reader/独立挑战以当前精确请求为目标，交清发起者与回送对象。保存真实profile、agent_id、笔记、反馈和下一步；恢复保原packet及版本差异，不改写旧packet。packet不代表已启动模型或结论成立。
 
-普通open的init/resume及research peers仍能定位已保存RUN和数学断点，返回status=retired及空公屏入口，不创建、迁移或重建合作页。旧packet不改；研究Agent的下一版输入和协作方式待超边收尾后设计。
+普通open的init/resume及research peers仍能定位已保存RUN和数学断点。`research board RUN` 返回本存档或子存档的公屏路径。不同 scope 不共享公屏。旧packet不改，Main 按 board README 写低频数学报告，完整推导仍在 RUN journal。
 
 open的worker默认gpt-6.1-sol / ultra / fork_turns=none，用户另指定照办。save记录真实配置，长线用稳定线路ID、临时请求用独立请求ID。给取证者精确接口和回送对象；完整材料留文件。

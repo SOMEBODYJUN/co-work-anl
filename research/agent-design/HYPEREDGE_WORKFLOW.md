@@ -12,6 +12,7 @@
 | graph-v2 及各档投影 | 从当前登记与边重建导航 | 投影不是另一套真值或永久编辑入口 |
 | 本 RUN 四人工作室、notes/events | 保全研究中的每项有用进展、失败、反馈和接续 | 保存不等于正式准入，旧 working 不等于在线 |
 | studio.json 与 studio/ 记录 | 索引承重成果、真实采用、冻结复核和回流计划 | 不另建数学真值、调度队列或模型服务 |
+| `<collaboration_scope>/board/` | 同一 archive 或 subarchive 内 Main 的低频数学研究报告 | 不跨存档共享，不替代 journal、registry 或 map |
 
 先按[完整启动词](../../prompts/research-runtime.md)恢复 clone。Main 从现有 RUN 定位原题、超边、短回执和待办。实读 spec、packet、正文和必要证据由相应子代理完成。
 
@@ -32,6 +33,7 @@ research/workspaces/<RUN>/<slot>/... 实际证明、代码、输入、输出
 research/workspaces/<RUN>/records/... 本次命令的 JSON 输入
 research/runs/<RUN>/run.json、packet-full.json、packet-obstacle.json
 research/runs/<RUN>/notes/、events/、studio.json、studio/
+archives/<archive>/board/README.md、reports/（按 collaboration_scope 定位）
 ```
 
 直接复制 [开题合同](spec-template.json) 到本 RUN 的 spec.json，填实际 problem_id、problem、definitions、obstacles、seed_ids 与目标约束，将 collaboration_scope 填为 start 返回的 archive_scope。原题在 archives 下时按其最深存档核对。移除 template_only 后传 --spec。所有 path 都相对当前 clone，引用是实际文件完整字节的 SHA256，可带原文精确且唯一的 section 标题。init 核 clone 绑定，记录 branch、remote、HEAD 和 archive_scope。不同存档可提供证明证据或迁移桥，按目标 RUN 的 state 路径登记新正式正文。
@@ -40,6 +42,7 @@ research/runs/<RUN>/notes/、events/、studio.json、studio/
 
 ```sh
 python work.py research studio init RUN --spec research/workspaces/RUN/spec.json --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git
+python work.py research board RUN --init --show
 ```
 
 init 复用现有 packet/init_run，保存 full 与 obstacle 两种不可变输入和四个目录。Main 通过 Work 派出实际可用的子代理。默认 gpt-6.1-sol / ultra，新会话 fork_turns:none，遵守用户的模型与并发配置。

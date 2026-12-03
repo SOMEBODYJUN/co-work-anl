@@ -4,6 +4,7 @@
 
 - [固定原始任务](state/mission_original.md)与[精确定义及版本差别](state/definitions.md)。
 - [WKM 超边研究地图](WKM_HYPEREDGE_MAP.html)：可交互查看已有超边、适用范围和未付前提，也可试算哪些证明能接通子类或全范围路线。页面基于所注明的仓库快照，可下载后用浏览器打开。
+- [WKM 研究公屏](board/README.md)：只属于这个存档，记录 Main 的数学家式研究报告和 Boss 之间的路线交流。其他存档使用自己的 `board/`。
 - [路线 DAG 与有限验收](ROUTE_DAG_ANALYSIS.md)：把直接入主命题的边按全范围条件桥、已闭合子类和局部有限检查路线分层，列出每个假设成立后的下一跳与失败判定。
 - [Boss4 超边合成研究提示词](prompts/boss4-hyperedge-focus.md)：从图上的共同前提选择数学接口，继续攻主命题。
 - [Boss4 路线冲刺提示词](prompts/boss4-route-sprint.md)：按路线 DAG 优先攻三维外端、高维端点和全范围条件输入，同时保留自由改道和持续运行。

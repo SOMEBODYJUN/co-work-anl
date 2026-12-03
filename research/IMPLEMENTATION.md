@@ -38,6 +38,7 @@ python work.py research show OBJECT-C --body
 python work.py research context OBJECT-C --hops 0
 python work.py research init RUN --spec research/problem-spec.json --mode open
 python work.py research peers RUN
+python work.py research board RUN --init --show
 python work.py research save RUN --solver next-lemma --profile full --note research/workspaces/RUN/next-lemma.md --next '继续具体未付不等式' --agent-id 实际平台ID --model gpt-6.1-sol --reasoning-effort ultra --fork-turns none
 python work.py research save RUN --solver next-lemma --profile full --note research/workspaces/RUN/next-lemma.md --next '回应具体推导缺口' --state needs-feedback --feedback '具体疑点及已成立部分'
 python work.py research save RUN --solver next-lemma --profile full --note research/workspaces/RUN/next-lemma.md --next '接续答复后的推导' --state working --ack-feedback

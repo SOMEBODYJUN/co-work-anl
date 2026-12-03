@@ -42,3 +42,5 @@ Main 要亲自形成自己的数学理解。每个研究循环先重述当前问
 报告中的 candidate、conditional、proved、refuted 和 open 必须明确区分。完整证明、失败尝试和路线争论继续写在私有 journal。公屏只在开题选路、形成实质新想法、路线改变、出现关键障碍或反例、接通可复用数学、以及上下文交接时发布。连续数个有实质回执后可以合并成一篇报告，没有新数学时保持安静。
 
 Main 的报告必须引用当前 RUN、原题版本、选定的对象或超边和证据路径，保证故事可以回到具体数学。公屏摘要不改变 registry 或 map 的状态。independent 线保持原始输入，不提前接收 Main 的候选故事，避免所有路线过早收敛到同一个想法。
+
+公屏位置由 RUN 的 `collaboration_scope` 决定。Main 先运行 `python work.py research board RUN --init --show`，只在返回的 `board_path/reports/` 中写报告。一个 archive 或 subarchive 对应一个公屏，其他题目使用自己的 scope。新 Boss 不猜路径，也不把报告写到仓库根目录、共享任务板或别的存档。

@@ -9,4 +9,4 @@
 - [研究设计](agent-design/README.md)、[来源与许可](agent-design/SOURCES.md)。
 - [云端计算](GITHUB_RESOURCES.md)、[一手研究的适配](UPSTREAM_ADAPTATION.md)。
 
-研究断点在 `runs/` 与 `workspaces/`。旧阶段队列、公屏、清点台账及整阶段验收已退役；日常研究直接使用当前入口。
+研究断点在 `runs/` 与 `workspaces/`。旧全局公屏、阶段队列、清点台账及整阶段验收已退役。按 RUN 的 `collaboration_scope` 使用对应 archive 或 subarchive 下的 `board/` 交流空间。

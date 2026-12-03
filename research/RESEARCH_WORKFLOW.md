@@ -1,6 +1,6 @@
 # 从原题持续研究，再把成果接回仓库
 
-当前研究入口是[完整 Main 启动词](../prompts/research-runtime.md)。实际命令、JSON 字段、超边采用和回流合同集中在[完整执行流程](agent-design/HYPEREDGE_WORKFLOW.md)；这里说明日常分工和保存边界。原研究公屏已退役，不按旧词恢复公屏或创建替代页。
+当前研究入口是[完整 Main 启动词](../prompts/research-runtime.md)。实际命令、JSON 字段、超边采用和回流合同集中在[完整执行流程](agent-design/HYPEREDGE_WORKFLOW.md)；这里说明日常分工和保存边界。旧的全局公屏分支已退役。当前交流空间按 RUN 的 `collaboration_scope` 放在对应 archive 或 subarchive 的 `board/`，由 Main 以数学报告形式维护。
 
 ## 开题与四人的工作室
 

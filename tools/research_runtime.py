@@ -732,10 +732,46 @@ def _collaboration_scope(root, problem_path, declared=None):
 def _collaboration_route(root, inputs, declared_scope):
     fingerprint = pin(inputs)
     scope = _collaboration_scope(root, inputs['problem']['path'], declared_scope)
-    return {'status': 'retired',
+    board_dir = scope + '/board' if scope else None
+    board_entry = board_dir + '/README.md' if board_dir else None
+    return {'status': 'scoped-board' if scope else 'unavailable',
             'input_fingerprint': fingerprint, 'collaboration_scope': scope,
-            'shared_workspace': None, 'shared_entry': None, 'shared_entry_exists': False,
+            'shared_workspace': board_dir, 'shared_entry': board_entry,
+            'shared_entry_exists': bool(board_entry and _safe_path(root, board_entry).is_file()),
             'legacy_shared_workspace': None, 'legacy_shared_entry': None}
+
+
+def board(root, run_id, *, show=False, init=False):
+    """Locate the archive-scoped research board for one saved RUN."""
+    run = json.loads(run_path(root, run_id).read_text())
+    inputs, declared_scope = _saved_research_inputs(root, run)
+    route = _collaboration_route(root, inputs, declared_scope)
+    if not route['collaboration_scope']:
+        return {**route, 'run_id': run_id,
+                'instruction': 'This RUN has no archive collaboration scope. Add an exact archive or subarchive scope to its saved spec before using a public board.'}
+    directory = _safe_path(root, route['shared_workspace'])
+    readme = _safe_path(root, route['shared_entry'])
+    created = False
+    if init and not readme.exists():
+        directory.mkdir(parents=True, exist_ok=True)
+        template = _safe_path(root, 'research/templates/research-board.md')
+        if template.is_file():
+            text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
+        else:
+            text = ('# Archive research board\n\nScope: `' + route['collaboration_scope'] + '`\n\n'
+                    'Write low-frequency mathematical reports in `board/reports/`.\n')
+        readme.write_text(text, encoding='utf-8')
+        created = True
+    reports_dir = directory / 'reports'
+    reports = []
+    if reports_dir.is_dir():
+        reports = [p.relative_to(root).as_posix() for p in sorted(reports_dir.glob('*.md')) if p.is_file()]
+    result = {**route, 'run_id': run_id, 'board_path': route['shared_workspace'],
+              'readme_path': route['shared_entry'], 'reports': reports, 'created': created,
+              'instruction': 'Read the board README before publishing. Write one narrative report per substantive mathematical turn, then checkpoint the report with the current RUN and archive scope.'}
+    if show and readme.is_file():
+        result['readme_text'] = readme.read_text(encoding='utf-8')
+    return result
 
 
 def peers(root, run_id):
@@ -788,7 +824,7 @@ def peers(root, run_id):
             'same_target_revisions': revisions,
             'scope_conflicts': scope_conflicts,
             'discovery_warnings': warnings,
-            'instruction': 'Research boards and collaboration pages have been retired and deleted. Inspect peer RUNs, saved mathematical workspaces and exact inputs only; do not create or recreate a shared board. Use the current research-runtime prompt and studio commands. Exact-source matching is not proof of mathematical equivalence; revisions and scope conflicts need source comparison. Saved states do not establish live agents. This command neither contacts peers nor claims work.'}
+            'instruction': 'This peer discovery is a local snapshot. Use the archive-scoped board at shared_entry for the public mathematical narrative, and use peer RUNs and saved workspaces for exact inputs and full proofs. The board is shared only inside collaboration_scope, does not merge different archives, and is not the registry or a proof verdict. Exact-source matching is not proof of mathematical equivalence. Saved states do not establish live agents. This command neither contacts peers nor claims work.'}
 
 
 def init_run(root, run_id, spec_file, registry=REGISTRY, *, mode='comparison'):
@@ -1085,6 +1121,10 @@ def main(argv=None):
     q = sub.add_parser('resume'); q.add_argument('run_id')
     q = sub.add_parser('peers', help='Find same-input runs and their shared research workspace in this snapshot')
     q.add_argument('run_id')
+    q = sub.add_parser('board', help='Locate the archive-scoped public research board for a RUN')
+    q.add_argument('run_id')
+    q.add_argument('--show', action='store_true')
+    q.add_argument('--init', action='store_true')
     q = sub.add_parser('compute', help='Run one registered experiment and checkpoint its receipt immediately')
     q.add_argument('experiment'); q.add_argument('--out', required=True)
     q.add_argument('--manifest', default='research/experiments.json'); q.add_argument('--resume-from')
@@ -1128,6 +1168,7 @@ def main(argv=None):
     elif a.command == 'init': result = init_run(root, a.run_id, a.spec, a.registry, mode=a.mode)
     elif a.command == 'resume': result = resume(root, a.run_id)
     elif a.command == 'peers': result = peers(root, a.run_id)
+    elif a.command == 'board': result = board(root, a.run_id, show=a.show, init=a.init)
     elif a.command == 'compute':
         import codespace_math
         result = codespace_math.run(root, a.experiment, a.out, a.message, a.local_only, a.manifest, a.resume_from)

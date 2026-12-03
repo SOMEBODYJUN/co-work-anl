@@ -40,7 +40,7 @@ class ResearchPeerTests(unittest.TestCase):
         self.write('two.json', {'problem': 'changed'})
         self.assertEqual(result['input_fingerprint'], runtime.peers(self.root, 'two')['input_fingerprint'])
 
-    def test_archive_and_nested_subarchive_boards_stay_retired_at_init_peers_and_resume(self):
+    def test_archive_and_nested_subarchive_boards_are_scoped_at_init_peers_and_resume(self):
         scopes = ['archives/game', 'archives/game/subarchives/child',
                   'archives/game/subarchives/child/subarchives/grandchild']
         for index, scope in enumerate(scopes):
@@ -49,8 +49,8 @@ class ResearchPeerTests(unittest.TestCase):
                 initialized = self.init('run-' + str(index), 'target')['collaboration']
                 discovered = runtime.peers(self.root, 'run-' + str(index))
                 restored = runtime.resume(self.root, 'run-' + str(index))['collaboration']
-                expected = None
-                self.assertEqual(discovered['status'], 'retired')
+                expected = scope + '/board/README.md'
+                self.assertEqual(discovered['status'], 'scoped-board')
                 self.assertEqual(discovered['collaboration_scope'], scope)
                 self.assertEqual(initialized['shared_entry'], expected)
                 self.assertEqual(discovered['shared_entry'], expected)
@@ -80,7 +80,7 @@ class ResearchPeerTests(unittest.TestCase):
                 self.init('wrong-' + str(index), 'target', scope=scope)
         result = self.init('canonical', 'target', scope=canonical)['collaboration']
         self.assertEqual(result['collaboration_scope'], canonical)
-        self.assertEqual(result['status'], 'retired')
+        self.assertEqual(result['status'], 'scoped-board')
         self.assertEqual(result['scope_conflicts'], [])
         self.problem = self.write('archives/game/problem.md', '# Parent target\n')
         with self.assertRaisesRegex(ValueError, 'conflicts with the problem archive'):
@@ -96,17 +96,17 @@ class ResearchPeerTests(unittest.TestCase):
         first = runtime.peers(self.root, 'one')
         second = runtime.resume(self.root, 'two')['collaboration']
         self.assertEqual(first['input_fingerprint'], second['input_fingerprint'])
-        self.assertEqual(first['status'], 'retired')
-        self.assertEqual(second['status'], 'retired')
-        self.assertIsNone(first['shared_entry'])
-        self.assertIsNone(second['shared_entry'])
+        self.assertEqual(first['status'], 'scoped-board')
+        self.assertEqual(second['status'], 'scoped-board')
+        self.assertEqual(first['shared_entry'], 'archives/game/board/README.md')
+        self.assertEqual(second['shared_entry'], 'archives/game/subarchives/child/board/README.md')
         self.assertEqual({row['run_id'] for row in first['scope_conflicts']}, {'one', 'two'})
         self.assertEqual({row['shared_entry'] for row in first['scope_conflicts']},
                          {first['shared_entry'], second['shared_entry']})
-        self.assertIn('do not create or recreate', first['instruction'])
+        self.assertIn('archive-scoped board', first['instruction'])
         self.assertEqual(first['legacy_shared_entry'], second['legacy_shared_entry'])
         unknown = runtime.peers(self.root, 'unknown')
-        self.assertEqual(unknown['status'], 'retired')
+        self.assertEqual(unknown['status'], 'unavailable')
         self.assertIsNone(unknown['shared_entry'])
         self.assertEqual(unknown['scope_conflicts'], first['scope_conflicts'])
         self.assertEqual([path.read_bytes() for path in packets], original)
@@ -115,13 +115,13 @@ class ResearchPeerTests(unittest.TestCase):
         self.problem = self.write('research/workspaces/one/problem.md', '# Target\nEvery finite instance.\n')
         self.definition = self.write('archives/other/subarchives/unrelated/definition.md', '# Model\n')
         result = self.init('one', 'target')['collaboration']
-        self.assertEqual(result['status'], 'retired')
+        self.assertEqual(result['status'], 'unavailable')
         self.assertIsNone(result['collaboration_scope'])
         self.assertIsNone(result['shared_entry'])
         self.assertIsNone(result['shared_workspace'])
         self.assertFalse(result['shared_entry_exists'])
         self.assertIsNone(result['legacy_shared_entry'])
-        self.assertEqual(runtime.resume(self.root, 'one')['collaboration']['status'], 'retired')
+        self.assertEqual(runtime.resume(self.root, 'one')['collaboration']['status'], 'unavailable')
 
     def test_legacy_packet_scope_comes_from_saved_problem_not_live_spec(self):
         scope = 'archives/game/subarchives/child'
@@ -156,7 +156,7 @@ class ResearchPeerTests(unittest.TestCase):
         self.assertEqual(rows['old']['shared_entry'], old['shared_entry'])
         self.assertEqual(rows['old']['legacy_shared_entry'], old['legacy_shared_entry'])
         self.assertNotEqual(rows['old']['input_fingerprint'], revised['input_fingerprint'])
-        self.assertIsNone(rows['old']['shared_entry'])
+        self.assertEqual(rows['old']['shared_entry'], old['shared_entry'])
         self.assertIn('check their mathematical relationship', rows['old']['instruction'])
         old_now = runtime.peers(self.root, 'old')
         self.assertEqual(old_now['input_fingerprint'], old['input_fingerprint'])
@@ -167,6 +167,34 @@ class ResearchPeerTests(unittest.TestCase):
                                        '../archives/game', '/archives/game']):
             with self.subTest(scope=scope), self.assertRaises(ValueError):
                 self.init('invalid-' + str(index), 'target', scope=scope)
+
+    def test_board_command_initializes_scope_readme_and_lists_reports(self):
+        scope = 'archives/game/subarchives/child'
+        self.problem = self.write(scope + '/problem.md', '# Target\nEvery finite instance.\n')
+        self.init('one', 'target')
+        initialized = runtime.board(self.root, 'one', init=True, show=True)
+        self.assertTrue(initialized['created'])
+        self.assertTrue(initialized['readme_text'])
+        report = self.root / scope / 'board' / 'reports' / '2026-12-03-main.md'
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text('# Report\n', encoding='utf-8')
+        result = runtime.board(self.root, 'one', show=True)
+        self.assertFalse(result['created'])
+        self.assertEqual(result['reports'], [scope + '/board/reports/2026-12-03-main.md'])
+
+    def test_board_command_locates_scope_readme_and_reports(self):
+        scope = 'archives/game/subarchives/child'
+        self.problem = self.write(scope + '/problem.md', '# Target\nEvery finite instance.\n')
+        self.init('one', 'target')
+        board = self.root / scope / 'board'
+        (board / 'reports').mkdir(parents=True)
+        (board / 'README.md').write_text('# Scoped board\n', encoding='utf-8')
+        (board / 'reports' / '2026-12-03-main.md').write_text('# Report\n', encoding='utf-8')
+        result = runtime.board(self.root, 'one', show=True)
+        self.assertEqual(result['status'], 'scoped-board')
+        self.assertEqual(result['board_path'], scope + '/board')
+        self.assertEqual(result['reports'], [scope + '/board/reports/2026-12-03-main.md'])
+        self.assertEqual(result['readme_text'], '# Scoped board\n')
 
     def test_definition_order_ignored_but_section_and_definition_changes_are_separate(self):
         another = self.write('another.md', '# Other\nA definition.\n')

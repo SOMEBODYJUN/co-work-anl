@@ -10,6 +10,8 @@
 - `archives/morrison-kawamata-cone/state/bounded_polarization_marked_models_and_rank_two_endpoint.md`
 - `archives/morrison-kawamata-cone/state/general_klt_relative_conditional_domains.md`
 
+再执行 `python work.py research board RUN --init --show`，读取本存档的研究公屏。你要把自己的研究写成数学家报告，先讲路线为什么出现，再讲关键想法、真正的困难和下一段研究。报告写入返回的 `board_path/reports/`，与自己的 RUN journal 一起 checkpoint。公屏属于 `morrison-kawamata-cone` 存档，其他题目的报告不进入这里。
+
 把路线图当作优先级和验收标准。它允许改道，不要求机械执行固定工单。每次选定一个数学任务时，都写清楚假设成立后要接到哪一个节点，以及它支付 A、B、C 中的哪一项。
 
 ## 优先顺序
