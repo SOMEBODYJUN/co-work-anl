@@ -52,6 +52,24 @@ class BackflowGuardTests(unittest.TestCase):
             runtime.register(self.root, 'candidate.json')
 
 
+class ResearchNoteValidationTests(unittest.TestCase):
+    def test_blank_note_cannot_create_a_research_event(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as temporary:
+            root = Path(temporary)
+            run_id = 'blank-note-fixture'
+            run_path = root / 'research' / 'runs' / run_id / 'run.json'
+            runtime._write_json(run_path, {
+                'run_id': run_id,
+                'packet_pins': {},
+                'solvers': {'main': {'profile': 'full'}},
+            })
+            note = root / 'blank.md'
+            note.write_text(' \n\t\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'non-empty continuation'):
+                runtime.update_run(root, run_id, 'main', 'full', 'blank.md',
+                                   'Continue the saved obligation', 'working')
+
+
 class DraftEndpointTests(unittest.TestCase):
     def test_new_edge_can_be_bound_and_checked_before_review_without_registering_objects(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as temporary:

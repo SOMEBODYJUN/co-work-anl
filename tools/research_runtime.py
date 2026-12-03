@@ -873,6 +873,8 @@ def update_run(root, run_id, solver_id, profile, note, next_action, state, feedb
     source = _safe_path(root, note)
     note_bytes = source.read_bytes()
     note_bytes.decode('utf-8')
+    if not note_bytes.strip():
+        raise ValueError('Research note must contain a non-empty continuation')
     note_hash = digest(note_bytes)
     previous_hash = (old.get('note') or {}).get('sha256')
     if note_hash == previous_hash:
