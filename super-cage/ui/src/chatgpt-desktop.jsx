@@ -12,10 +12,24 @@ import { DesktopToolbar, useDesktopZoom } from "./claude-desktop";
 import { displayKey, displaySessions } from "./remote-session.js";
 import "./claude-desktop.css";
 
+// Keep the last status for this workbench connection so a return to the pane
+// can reuse the existing display stream while the next status read completes.
 const chatgptStatus = new Map();
 const statusKey = () => getClientContext().connection_id || "";
 
-export function ChatGPTDesktop({ uploads = [], status, onProjectOpened, visible, remoteRef, onStatus, onFallback, onConfirm, onDetails, onExpand, sidebarCollapsed }) {
+export function ChatGPTDesktop({
+  uploads = [],
+  status,
+  onProjectOpened,
+  visible,
+  remoteRef,
+  onStatus,
+  onFallback,
+  onConfirm,
+  onDetails,
+  onExpand,
+  sidebarCollapsed,
+}) {
   const [closedChooser, setClosedChooser] = useState("");
   const directoryRequest = uploads.find((item) => item.directory && item.id !== closedChooser);
   const available = guestCapability(status, "desktop") && !status.guest_system?.startsWith("windows");
@@ -23,46 +37,181 @@ export function ChatGPTDesktop({ uploads = [], status, onProjectOpened, visible,
   const windowVisible = useWindowVisibility();
   const screenVisible = visible && windowVisible;
   const [desktop, setDesktopState] = useState(() => chatgptStatus.get(statusKey()) ?? null);
-  const setDesktop = (value) => { chatgptStatus.set(statusKey(), value); if (value && !value.running) displaySessions.release(displayKey(true, "/chatgpt-desktop")); setDesktopState(value); };
   const [error, setError] = useState("");
   const [statusError, setStatusError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [jobID, setJobID] = useState("");
   const opened = useRef(false);
   const jobRef = useRef("");
-  jobRef.current = jobID;
   const statusRequest = useRef(null);
   const statusRevision = useRef(0);
+  jobRef.current = jobID;
+
+  const setDesktop = (value) => {
+    chatgptStatus.set(statusKey(), value);
+    if (value && !value.running) displaySessions.release(displayKey(true, "/chatgpt-desktop"));
+    setDesktopState(value);
+  };
+
   const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-");
   const busy = submitting || Boolean(status.job?.running) || Boolean(jobID);
+
   const refresh = async (valid = () => true) => {
     if (!available) return null;
     const revision = statusRevision.current;
     const request = statusRequest.current ??= api("/chatgpt-desktop");
-    try { const value = await request; if (!valid() || revision !== statusRevision.current) return null; setDesktop(value); setStatusError(""); return value; }
-    catch (e) { if (valid() && revision === statusRevision.current) setStatusError(e.message); return null; }
-    finally { if (statusRequest.current === request) statusRequest.current = null; }
+    try {
+      const value = await request;
+      if (!valid() || revision !== statusRevision.current) return null;
+      setDesktop(value);
+      setStatusError("");
+      return value;
+    } catch (failure) {
+      if (valid() && revision === statusRevision.current) setStatusError(failure.message);
+      return null;
+    } finally {
+      if (statusRequest.current === request) statusRequest.current = null;
+    }
   };
+
   const run = async (action) => {
     if (!available) return;
-    statusRevision.current++; statusRequest.current = null; setSubmitting(true); setError("");
-    try { const job = await api(`/chatgpt-desktop/${action}`, {}); setJobID(job.id); } catch (e) { setError(e.message); } finally { setSubmitting(false); }
+    statusRevision.current++;
+    statusRequest.current = null;
+    setSubmitting(true);
+    setError("");
+    try {
+      const job = await api(`/chatgpt-desktop/${action}`, {});
+      setJobID(job.id);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
+
   useEffect(() => {
     if (!available || !screenVisible || !status.vm_running || status.job?.running) return;
-    let disposed = false; let timer;
-    const poll = async () => { const value = await refresh(() => !disposed); if (disposed) return; if (value && !opened.current) { opened.current = true; if (value.installed && !value.running && !value.failed && !jobRef.current) await run("start"); } if (!disposed) timer = setTimeout(poll, 5000); };
-    poll(); return () => { disposed = true; clearTimeout(timer); };
+    let disposed = false;
+    let timer;
+    const poll = async () => {
+      const value = await refresh(() => !disposed);
+      if (disposed) return;
+      if (value && !opened.current) {
+        opened.current = true;
+        if (value.installed && !value.running && !value.failed && !jobRef.current) await run("start");
+      }
+      if (!disposed) timer = setTimeout(poll, 5000);
+    };
+    poll();
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+    };
   }, [available, screenVisible, status.vm_running, status.job?.running]);
-  useEffect(() => { if (!jobID || status.job?.id !== jobID || status.job.running) return; setJobID(""); if (status.job.error) { setError(status.job.error); return; } if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(status.job.kind)) run("start"); else refresh(); }, [status.job]);
-  return <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
-    {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
-    {directoryRequest && <ProjectDialog key={directoryRequest.id} status={status} activate={false} onClose={() => { setClosedChooser(directoryRequest.id); void api("/input/files/cancel", { target: "desktop", id: directoryRequest.id }).catch((e) => onStatus(e.message)); }} onOpened={async (workspace) => { await api("/input/files/directory", { target: "desktop", id: directoryRequest.id, workspace }); setClosedChooser(directoryRequest.id); await onProjectOpened(workspace); }} />}
-    <DesktopToolbar title="ChatGPT / Codex" desktop={desktop} platform="Linux" zoom={zoom} setZoom={setZoom} onConfirm={onConfirm} onStop={() => run("stop")} busy={busy || !available} refresh={() => refresh()} sidebarCollapsed={sidebarCollapsed} onExpand={onExpand} showDeviceCheck={false}>
-      {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={async () => { if (!desktop.running || await onConfirm({ title: "更新 ChatGPT？", body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。", confirm: "更新应用" })) run("update"); }}>更新应用</button>}
-    </DesktopToolbar>
-    {(error || statusError || desktop?.failed) && <div className="connection-banner" role="alert"><SafetyMessage message={error || statusError || "ChatGPT 未能启动，可重试打开或修复安装。"} /><button onClick={onDetails}>操作详情</button></div>}
-    {busy && ownJob && <div className="desktop-progress" role="status"><RefreshCw size={16} className="spin" />{status.job.message}<button className="text-button" onClick={onDetails}>查看进度</button></div>}
-    <div className="desktop-screen">{!available ? <div className="desktop-empty"><Monitor size={36} /><h2>ChatGPT / Codex Linux 应用</h2><p>当前环境需要 Linux 客机。Windows 客机暂未接通官方 Linux 应用。</p></div> : desktop?.running && status.vm_running ? <RemoteView ref={remoteRef} desktop desktopPath="/chatgpt-desktop" zoom={zoom} visible={visible} keyboard={status.keyboard} guestPlatform={status.guest_system} onStatus={onStatus} onFallback={onFallback} /> : <div className="desktop-empty"><Monitor size={36} /><h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Super Cage 中使用 ChatGPT / Codex"}</h2><p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>{!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Super Cage 中。</p>}<div className="desktop-actions">{desktop && <button className="primary" disabled={busy || !status.vm_running} onClick={() => run(desktop.installed ? "start" : "install")}>{desktop.installed ? <Monitor size={16} /> : <Download size={16} />}{desktop.installed ? "打开 ChatGPT / Codex" : "下载并安装"}</button>}{desktop?.installed && <button className="quiet-button" disabled={busy} onClick={() => run("install")}>更新 / 修复安装</button>}{!desktop && <button className="quiet-button" disabled={busy} onClick={refresh}>重新读取状态</button>}</div>{desktop?.installed && <p>Linux 版通过 OpenAI 官方软件源更新。可点击上方“更新应用”，或在 Super Cage 终端运行 sudo apt update && sudo apt install --only-upgrade chatgpt。</p>}<p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Super Cage 环境中。</p></div>}</div>
-  </section>;
+
+  useEffect(() => {
+    if (!jobID || status.job?.id !== jobID || status.job.running) return;
+    setJobID("");
+    if (status.job.error) {
+      setError(status.job.error);
+      return;
+    }
+    if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(status.job.kind)) run("start");
+    else refresh();
+  }, [status.job]);
+
+  return (
+    <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
+      {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
+      {directoryRequest && <ProjectDialog
+        key={directoryRequest.id}
+        status={status}
+        activate={false}
+        onClose={() => {
+          setClosedChooser(directoryRequest.id);
+          void api("/input/files/cancel", { target: "desktop", id: directoryRequest.id }).catch((failure) => onStatus(failure.message));
+        }}
+        onOpened={async (workspace) => {
+          await api("/input/files/directory", { target: "desktop", id: directoryRequest.id, workspace });
+          setClosedChooser(directoryRequest.id);
+          await onProjectOpened(workspace);
+        }}
+      />}
+      <DesktopToolbar
+        title="ChatGPT / Codex"
+        desktop={desktop}
+        platform="Linux"
+        zoom={zoom}
+        setZoom={setZoom}
+        onConfirm={onConfirm}
+        onStop={() => run("stop")}
+        busy={busy || !available}
+        refresh={() => refresh()}
+        sidebarCollapsed={sidebarCollapsed}
+        onExpand={onExpand}
+        showDeviceCheck={false}
+      >
+        {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={async () => {
+          if (!desktop.running || await onConfirm({
+            title: "更新 ChatGPT？",
+            body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。",
+            confirm: "更新应用",
+          })) run("update");
+        }}>更新应用</button>}
+      </DesktopToolbar>
+      {(error || statusError || desktop?.failed) && <div className="connection-banner" role="alert">
+        <SafetyMessage message={error || statusError || (desktop?.failure_reason === "oom-kill"
+          ? "环境内存不足，ChatGPT 已被系统关闭。请在设置中检查计算资源后重新打开。"
+          : "ChatGPT 未能启动，可重试打开或修复安装。")} />
+        <button onClick={onDetails}>操作详情</button>
+      </div>}
+      {desktop?.running && desktop.managed === false && !desktop.native_user_session && <div className="connection-banner" role="status">
+        当前应用尚未接入 Super Cage 账户解锁。请先保存并关闭应用，再重新打开。
+      </div>}
+      {busy && ownJob && <div className="desktop-progress" role="status">
+        <RefreshCw size={16} className="spin" />
+        {status.job.message}
+        <button className="text-button" onClick={onDetails}>查看进度</button>
+      </div>}
+      <div className="desktop-screen">
+        {!available ? (
+          <div className="desktop-empty">
+            <Monitor size={36} />
+            <h2>ChatGPT / Codex Linux 应用</h2>
+            <p>当前环境需要 Linux 客机。Windows 客机暂未接通官方 Linux 应用。</p>
+          </div>
+        ) : desktop?.running && status.vm_running ? (
+          <RemoteView
+            ref={remoteRef}
+            desktop
+            desktopPath="/chatgpt-desktop"
+            zoom={zoom}
+            visible={visible}
+            keyboard={status.keyboard}
+            guestPlatform={status.guest_system}
+            onStatus={onStatus}
+            onFallback={onFallback}
+          />
+        ) : (
+          <div className="desktop-empty">
+            <Monitor size={36} />
+            <h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Super Cage 中使用 ChatGPT / Codex"}</h2>
+            <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
+            {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Super Cage 中。</p>}
+            <div className="desktop-actions">
+              {desktop && <button className="primary" disabled={busy || !status.vm_running} onClick={() => run(desktop.installed ? "start" : "install")}>
+                {desktop.installed ? <Monitor size={16} /> : <Download size={16} />}
+                {desktop.installed ? "打开 ChatGPT / Codex" : "下载并安装"}
+              </button>}
+              {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={() => run("install")}>更新 / 修复安装</button>}
+              {!desktop && <button className="quiet-button" disabled={busy} onClick={refresh}>重新读取状态</button>}
+            </div>
+            {desktop?.installed && <p>Linux 版通过 OpenAI 官方软件源更新。可点击上方“更新应用”，或在 Super Cage 终端运行 sudo apt update && sudo apt install --only-upgrade chatgpt。</p>}
+            <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Super Cage 环境中。</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
