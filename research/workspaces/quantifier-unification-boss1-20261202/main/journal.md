@@ -17,3 +17,11 @@
 - 需要逐条打开近邻论文原文，比较定义、量词和结论，不把搜索摘要当正式证据。
 - 下一步优先研究 `P(ω)/Fin` 中共同伪交临界基数与稠密开集交临界基数的精确映射，或选择一个非平凡 Borel/analytic ideal 做新刻画。
 - 当前状态：方向值得入库，原始宽泛命题不作为新成果登记。
+
+## Batch 1 update
+
+- 资料线核对了 `𝔭`、`𝔱`、`𝔥`、`P(ω)/Fin` 的 κ-分配性和用户 A/B/C 的标准对应。
+- idea 线确认固定一阶结构中的 κ-饱和性是“有限相容到固定域共同见证”的已知充要接口，并给出 `M=(ℕ,0,S)` 的扩张边界反例。
+- 审计线核对三种模型、两座桥和四类见证，确认本批没有原创 registry 对象或超边资格。
+- 本批正式 state 文本为 `archives/quantifier-unification/state/batch1-fixed-domain-interfaces.md`，三份工作区报告分别为 `batch1-literature.md`、`batch1-idea-validation.md` 和 `batch1-audit.md`。
+- 下一义务是选择一个具体理想 `𝓘`，核对 `p(𝓘)`、`h(𝓘)`、κ-分配性和固定域饱和性的精确关系。

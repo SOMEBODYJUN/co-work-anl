@@ -37,5 +37,6 @@
 - [原题与出发定理](problem.md)
 - [定义、已知理论和区分项](definitions.md)
 - [首轮研究评估](state/preliminary-assessment.md)
+- [Batch 1 固定域共同见证接口](state/batch1-fixed-domain-interfaces.md)
 - [Boss1 研究工作室启动词](prompts/Boss1-main.md)
 - [Boss1 工作区](workspaces/Boss1/README.md)
