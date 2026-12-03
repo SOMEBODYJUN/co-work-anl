@@ -222,7 +222,9 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 	if input.Scale != 0 {
 		scale = strconv.FormatFloat(input.Scale, 'f', -1, 64)
 	}
-	output, err := s.guestQuick(r.Context(), desktopResizeScript(input.Width, input.Height, scale))
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	output, err := s.guestQuick(ctx, desktopResizeScript(input.Width, input.Height, scale))
 	if err != nil {
 		http.Error(w, "ChatGPT 画面尺寸未能调整", 502)
 		return

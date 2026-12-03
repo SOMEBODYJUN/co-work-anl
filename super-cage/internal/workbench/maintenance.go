@@ -29,6 +29,7 @@ var maintenanceOrigins = map[string]bool{
 	"archive.ubuntu.com": true, "security.ubuntu.com": true, "ports.ubuntu.com": true,
 	"github.com": true, "objects.githubusercontent.com": true, "release-assets.githubusercontent.com": true,
 	"registry.npmjs.org": true, "downloads.claude.ai": true, "deb.nodesource.com": true,
+	"persistent.oaistatic.com": true,
 }
 
 type maintenanceProxy struct {
