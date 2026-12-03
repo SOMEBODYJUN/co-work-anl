@@ -301,7 +301,7 @@ export function WorkspaceSidebar({
             </div>
           )}
           <button className={`sidebar-link ${desktopOpen && desktopApp === "claude" ? "selected" : ""}`} onClick={onClaudeDesktop} disabled={!running || busy} title="安装或打开 Claude Desktop"><Monitor size={17} />Claude Desktop</button>
-          <button className={`sidebar-link ${desktopOpen && desktopApp === "chatgpt" ? "selected" : ""}`} onClick={onChatGPTDesktop} disabled={!running || busy} title="安装或打开 ChatGPT / Codex Linux 应用"><Monitor size={17} />ChatGPT / Codex</button>
+          {guestSystem === "debian-13" && <button className={`sidebar-link ${desktopOpen && desktopApp === "chatgpt" ? "selected" : ""}`} onClick={onChatGPTDesktop} disabled={!running || busy} title="安装或打开 ChatGPT / Codex Linux 应用"><Monitor size={17} />ChatGPT / Codex</button>}
           <button className={`sidebar-link ${claudeScienceOpen ? "selected" : ""}`} aria-current={claudeScienceOpen ? "page" : undefined} onClick={onClaudeScience} disabled={!running} title="安装或打开 Claude Science"><FlaskConical size={17} />Claude Science</button>
         </div>
         <div className="sidebar-nav-group">

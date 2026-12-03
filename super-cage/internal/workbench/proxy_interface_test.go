@@ -115,3 +115,26 @@ func TestMissingPhysicalInterfaceClosesGateWithoutUnboundFallback(t *testing.T) 
 		t.Fatal("missing uplink removed the existing binding")
 	}
 }
+
+func TestInterfaceRebindFailureKeepsRecoveryPending(t *testing.T) {
+	s := testServer(t)
+	s.proxyNetworkLost = true
+	cfg, err := loadConfig(s.configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := managedproxy.Load(s.profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Fail re-applying the old proxy before any new core can be created.
+	p.Revision = cfg.ProxyRevision + "-changed"
+	if err := p.Save(s.profile); err != nil {
+		t.Fatal(err)
+	}
+	previous := time.Now()
+	err = s.rebindProxyInterface()
+	if err == nil || !s.proxyNetworkLost || !s.proxyInterfaceRetryAt.After(previous) || s.safety.monitorError != err.Error() {
+		t.Fatalf("failed recovery lost its retry state: %v", err)
+	}
+}

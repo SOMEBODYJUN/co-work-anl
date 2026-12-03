@@ -793,9 +793,9 @@ function publicState() {
     })),
   };
 }
-function broadcastState(focus = false, desktopFocus = false) {
+function broadcastState(focus = false, desktopFocus = false, desktopApp) {
   const payload =
-    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus }) + "\n\n";
+    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp }) + "\n\n";
   for (const stream of events) stream.write(payload);
 }
 setInterval(() => {
@@ -1024,7 +1024,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.url === "/desktop-focus") {
-      broadcastState(false, true);
+      broadcastState(false, true, input.desktop_app === "chatgpt" ? "chatgpt" : "claude");
       res.end('{"ok":true}');
       return;
     }

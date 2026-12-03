@@ -6,7 +6,6 @@ import { api, nativeAvailable } from "./api";
 import { SafetyMessage } from "./safety-message";
 import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
-import { guestCapability } from "./guest-capabilities.mjs";
 import { getClientContext } from "./client-context.mjs";
 import { DesktopToolbar, useDesktopZoom } from "./claude-desktop";
 import { displayKey, displaySessions } from "./remote-session.js";
@@ -32,7 +31,7 @@ export function ChatGPTDesktop({
 }) {
   const [closedChooser, setClosedChooser] = useState("");
   const directoryRequest = uploads.find((item) => item.directory && item.id !== closedChooser);
-  const available = guestCapability(status, "desktop") && !status.guest_system?.startsWith("windows");
+  const available = !status.guest_system_error && (status.guest_system || "debian-13") === "debian-13";
   const [zoom, setZoom] = useDesktopZoom(false);
   const windowVisible = useWindowVisibility();
   const screenVisible = visible && windowVisible;
@@ -159,6 +158,13 @@ export function ChatGPTDesktop({
             confirm: "更新应用",
           })) run("update");
         }}>更新应用</button>}
+        {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={async () => {
+          if (await onConfirm({
+            title: "卸载 ChatGPT？",
+            body: "卸载会关闭应用并移除应用包。客机里的项目和应用数据将保留。",
+            confirm: "卸载应用",
+          })) run("remove");
+        }}>卸载应用</button>}
       </DesktopToolbar>
       {(error || statusError || desktop?.failed) && <div className="connection-banner" role="alert">
         <SafetyMessage message={error || statusError || (desktop?.failure_reason === "oom-kill"
@@ -179,7 +185,7 @@ export function ChatGPTDesktop({
           <div className="desktop-empty">
             <Monitor size={36} />
             <h2>ChatGPT / Codex Linux 应用</h2>
-            <p>当前环境需要 Linux 客机。Windows 客机暂未接通官方 Linux 应用。</p>
+            <p>当前版本的 Super Cage 桌面集成需要 Debian 13 客机。</p>
           </div>
         ) : desktop?.running && status.vm_running ? (
           <RemoteView
@@ -204,10 +210,9 @@ export function ChatGPTDesktop({
                 {desktop.installed ? <Monitor size={16} /> : <Download size={16} />}
                 {desktop.installed ? "打开 ChatGPT / Codex" : "下载并安装"}
               </button>}
-              {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={() => run("install")}>更新 / 修复安装</button>}
+              {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={() => run("install")}>修复安装</button>}
               {!desktop && <button className="quiet-button" disabled={busy} onClick={refresh}>重新读取状态</button>}
             </div>
-            {desktop?.installed && <p>Linux 版通过 OpenAI 官方软件源更新。可点击上方“更新应用”，或在 Super Cage 终端运行 sudo apt update && sudo apt install --only-upgrade chatgpt。</p>}
             <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Super Cage 环境中。</p>
           </div>
         )}

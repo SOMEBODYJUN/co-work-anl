@@ -152,6 +152,7 @@ type Server struct {
 	safetyOp                                         sync.Mutex
 	networkPaused                                    bool
 	proxyNetworkLost                                 bool
+	proxyInterfaceRetryAt                            time.Time
 	proxyRefreshAttempted                            map[string]time.Time
 	runtimeRestore                                   workbenchRuntimeRestore
 	checkCancel                                      context.CancelFunc

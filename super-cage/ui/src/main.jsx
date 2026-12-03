@@ -1551,6 +1551,7 @@ function App() {
       const b = JSON.parse(event.data);
       setBrowserError("");
       if (b.desktopFocus === true) {
+        if (b.desktopApp === "chatgpt" || b.desktopApp === "claude") setDesktopApp(b.desktopApp);
         setDesktopOpen(true);
         setHome(false);
         setSettingsOpen(false);

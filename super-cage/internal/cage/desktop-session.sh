@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+case "${1:-}" in
+  claude) app=claude-desktop; password_file=desktop-password ;;
+  chatgpt) app=chatgpt; password_file=chatgpt-password ;;
+  *) exit 2 ;;
+esac
 # Keep dbus-daemon and other children from announcing readiness for the app.
 if [ "${CAGE_DESKTOP_SESSION:-}" != 1 ]; then
   export CAGE_DESKTOP_SESSION=1 CAGE_NOTIFY_SOCKET="$NOTIFY_SOCKET"
   unset NOTIFY_SOCKET
-  exec dbus-run-session -- "$0"
+  exec dbus-run-session -- "$0" "$1"
 fi
 export DISPLAY=:78 XAUTHORITY=/run/cage-desktop/Xauthority
 export XDG_RUNTIME_DIR=/run/cage-desktop XDG_CURRENT_DESKTOP=Openbox
@@ -14,7 +19,7 @@ umask 077
 touch "$XAUTHORITY"
 xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 printf '%s' "$DBUS_SESSION_BUS_ADDRESS" > "$XDG_RUNTIME_DIR/bus-address"
-password="$HOME/.config/claude-cage/desktop-password"
+password="$HOME/.config/claude-cage/$password_file"
 if [ ! -s "$password" ]; then
   mkdir -p "$(dirname "$password")"
   od -An -N4 -tx1 /dev/urandom | tr -d ' \n' > "$password"
@@ -95,7 +100,7 @@ test -S "$XDG_RUNTIME_DIR/files.sock"
 export GTK_USE_PORTAL=1
 # Openbox is not auto-detected as a libsecret desktop by Electron. Select the
 # unlocked keyring explicitly so OAuth tokens survive application restarts.
-/usr/local/bin/cage-input-session /usr/bin/python3 -I /usr/local/bin/client_runtime.py claude-desktop "${scale_args[@]}" --password-store=gnome-libsecret --xdg-portal-required-version=3 &
+/usr/local/bin/cage-input-session /usr/bin/python3 -I /usr/local/bin/client_runtime.py "/usr/bin/$app" "${scale_args[@]}" --password-store=gnome-libsecret --xdg-portal-required-version=3 &
 app_pid=$!
 # The service becomes ready only after the application has opened a window.
 for i in $(seq 1 200); do

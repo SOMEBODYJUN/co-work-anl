@@ -193,6 +193,8 @@ func (s *Server) publishGate(state cage.GateStatus) {
 		if old == nil || old.RunID != state.RunID || old.Epoch != state.Epoch {
 			s.safety.Error = ""
 			s.safety.monitorError = ""
+			s.proxyNetworkLost = false
+			s.proxyInterfaceRetryAt = time.Time{}
 			s.exitProbeError = ""
 			s.safety.deferral = monitorDeferral{}
 			if !s.networkPaused && s.runtimeRestoreAllowedLocked() {

@@ -13,6 +13,7 @@ import (
 
 	"github.com/sylvinus/agent-vm/internal/cage"
 	"github.com/sylvinus/agent-vm/internal/diagnostics"
+	"github.com/sylvinus/agent-vm/internal/guestos"
 	"github.com/sylvinus/agent-vm/internal/usererror"
 )
 
@@ -36,11 +37,22 @@ package=run('dpkg-query','-W','-f=${Status}\n${Version}','chatgpt').splitlines()
 installed=bool(package and package[0]=='install ok installed')
 state=run('systemctl','is-active','cage-chatgpt-desktop.service')
 result=run('systemctl','show','--property=Result','--value','cage-chatgpt-desktop.service') if state=='failed' else ''
-print(json.dumps({'installed':installed,'version':package[1] if installed else '', 'running':state=='active','failed':state=='failed','managed':Path('/run/cage-desktop/keyring-ready').exists(),'failure_reason':'oom-kill' if result=='oom-kill' else ''}))
+print(json.dumps({'installed':installed,'version':package[1] if installed else '', 'running':state=='active','failed':state=='failed','managed':state=='active' and Path('/run/cage-desktop/keyring-ready').exists(),'failure_reason':'oom-kill' if result=='oom-kill' else ''}))
 CAGE_DESKTOP_STATE`
 
+func (s *Server) chatgptDesktopSupported(w http.ResponseWriter) bool {
+	if s.windowsGuest == nil && s.macosGuest == nil {
+		system, err := s.installedLinuxSystem()
+		if err == nil && system == guestos.Debian13 {
+			return true
+		}
+	}
+	http.Error(w, "ChatGPT / Codex 桌面集成需要 Debian 13 客机", http.StatusNotImplemented)
+	return false
+}
+
 func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
-	if s.remoteWindowsDesktopUnavailable(w) {
+	if !s.chatgptDesktopSupported(w) {
 		return
 	}
 	if !s.vmRunning() {
@@ -52,9 +64,6 @@ func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 	b, err := s.chatgptDesktopCache.read(ctx, s.lifetimeContext(), func(ctx context.Context) ([]byte, error) {
 		ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 		defer cancel()
-		if s.windowsGuest != nil {
-			return nil, errors.New("ChatGPT Linux 仅支持 Linux 客机")
-		}
 		return s.guestQuick(ctx, chatgptDesktopSnapshot)
 	})
 	var state chatgptDesktopState
@@ -72,7 +81,7 @@ func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	action := r.PathValue("action")
-	if action != "install" && action != "update" && action != "start" && action != "stop" {
+	if action != "install" && action != "update" && action != "start" && action != "stop" && action != "remove" {
 		http.NotFound(w, r)
 		return
 	}
@@ -80,7 +89,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &input) {
 		return
 	}
-	if s.remoteWindowsDesktopUnavailable(w) {
+	if !s.chatgptDesktopSupported(w) {
 		return
 	}
 	if !s.vmRunning() {
@@ -90,9 +99,6 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	s.launch(w, "chatgpt-desktop-"+action, func() error {
 		s.chatgptDesktopCache.invalidate()
 		defer s.chatgptDesktopCache.invalidate()
-		if s.windowsGuest != nil {
-			return errors.New("ChatGPT Linux 仅支持 Linux 客机")
-		}
 		switch action {
 		case "install", "update":
 			s.mu.Lock()
@@ -128,11 +134,18 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			s.setMessage("正在下载并安装 ChatGPT，可在操作详情查看进度…")
 			script := cage.ChatGPTDesktopInstallScript()
 			if action == "update" {
-				script = "set -e\nsudo systemctl stop cage-chatgpt-desktop.service\n" + script
+				script = cage.ChatGPTDesktopUpdateScript()
 			}
 			return RunMaintenanceScript(s.operationContext(), s.configPath, script, s.jobs.execution(), s.jobs.execution())
 		case "start":
 			return s.startChatGPTDesktop()
+		case "remove":
+			s.setMessage("正在卸载 ChatGPT，保留客机内的项目和登录资料…")
+			return s.runDesktopScript(`set -eu
+sudo systemctl stop cage-chatgpt-desktop.service
+sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=30 remove -y --no-download chatgpt </dev/null
+sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop
+`, 90*time.Second)
 		default:
 			s.setMessage("正在关闭 ChatGPT…")
 			return s.runDesktopScript("sudo systemctl stop cage-chatgpt-desktop.service", 30*time.Second)
@@ -157,7 +170,7 @@ func (s *Server) startChatGPTDesktop() error {
 	}
 	ctx, cancel := context.WithTimeout(s.operationContext(), 55*time.Second)
 	defer cancel()
-	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "/usr/local/bin/cage-chatgpt-start")
+	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "/usr/local/bin/cage-desktop-start chatgpt")
 	cmd.Stdin = bytes.NewReader(key)
 	cmd.Stdout, cmd.Stderr = s.jobs.execution(), s.jobs.execution()
 	if err = cmd.Run(); err != nil {
@@ -167,8 +180,7 @@ func (s *Server) startChatGPTDesktop() error {
 }
 
 func (s *Server) chatgptDesktopCredentials(w http.ResponseWriter, r *http.Request) {
-	if s.windowsGuest != nil {
-		http.Error(w, "ChatGPT Linux 仅支持 Linux 客机", http.StatusNotImplemented)
+	if !s.chatgptDesktopSupported(w) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
@@ -194,12 +206,8 @@ if test -f /run/cage-desktop/xsettings.pid; then echo dynamic; fi`)
 	jsonReply(w, map[string]any{"password": password, "display_scale": density, "dynamic_scale": dynamic == "dynamic"})
 }
 
-func validChatGPTDisplayDensity(scale float64) bool {
-	return scale == 0 || scale >= 0.75 && scale <= 4
-}
-
 func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
-	if s.remoteWindowsDesktopUnavailable(w) {
+	if !s.chatgptDesktopSupported(w) {
 		return
 	}
 	var input struct {
@@ -210,12 +218,8 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &input) {
 		return
 	}
-	if input.Width < 320 || input.Height < 240 || input.Width > 8192 || input.Height > 8192 || !validChatGPTDisplayDensity(input.Scale) {
+	if input.Width < 320 || input.Height < 240 || input.Width > 8192 || input.Height > 8192 || !validDisplayDensity(input.Scale) {
 		http.Error(w, "画面尺寸无效", 400)
-		return
-	}
-	if s.windowsGuest != nil {
-		http.Error(w, "ChatGPT Linux 仅支持 Linux 客机", http.StatusNotImplemented)
 		return
 	}
 	scale := ""
@@ -224,7 +228,8 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
-	output, err := s.guestQuick(ctx, desktopResizeScript(input.Width, input.Height, scale))
+	script := "systemctl is-active --quiet cage-chatgpt-desktop.service || exit 1\n" + desktopResizeScript(input.Width, input.Height, scale)
+	output, err := s.guestQuick(ctx, script)
 	if err != nil {
 		http.Error(w, "ChatGPT 画面尺寸未能调整", 502)
 		return
@@ -237,36 +242,8 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) chatgptDesktopVNC(w http.ResponseWriter, r *http.Request) {
-	if s.windowsGuest != nil {
-		http.Error(w, "ChatGPT Linux 仅支持 Linux 客机", http.StatusNotImplemented)
+	if !s.chatgptDesktopSupported(w) {
 		return
 	}
-	if !s.vmRunning() {
-		http.Error(w, "环境尚未启动", 409)
-		return
-	}
-	viewer := s.joinDesktopView()
-	defer viewer.close()
-	ctx, cancel := context.WithCancel(r.Context())
-	defer cancel()
-	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock")
-	reader, err := cmd.StdoutPipe()
-	if err != nil {
-		http.Error(w, "无法连接应用画面", 502)
-		return
-	}
-	writer, err := cmd.StdinPipe()
-	if err != nil {
-		_ = reader.Close()
-		http.Error(w, "无法连接应用画面", 502)
-		return
-	}
-	if err = cmd.Start(); err != nil {
-		_ = reader.Close()
-		_ = writer.Close()
-		http.Error(w, "无法连接应用画面", 502)
-		return
-	}
-	defer func() { cancel(); writer.Close(); reader.Close(); _ = cmd.Wait() }()
-	s.streamDisplay(w, r, reader, writer, func() { cancel(); _ = writer.Close(); _ = reader.Close() }, viewer)
+	s.linuxDesktopVNC(w, r, "cage-chatgpt-desktop.service")
 }

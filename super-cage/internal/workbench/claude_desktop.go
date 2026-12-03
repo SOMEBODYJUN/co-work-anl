@@ -167,7 +167,7 @@ func (s *Server) startClaudeDesktop() error {
 	}
 	ctx, cancel := context.WithTimeout(s.operationContext(), 55*time.Second)
 	defer cancel()
-	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "/usr/local/bin/cage-claude-start")
+	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "/usr/local/bin/cage-desktop-start claude")
 	cmd.Stdin = bytes.NewReader(key)
 	cmd.Stdout, cmd.Stderr = s.jobs.execution(), s.jobs.execution()
 	if err = cmd.Run(); err != nil {
@@ -270,7 +270,7 @@ func (s *Server) claudeDesktopResize(w http.ResponseWriter, r *http.Request) {
 	if input.Scale != 0 {
 		scale = strconv.FormatFloat(input.Scale, 'f', -1, 64)
 	}
-	script := desktopResizeScript(input.Width, input.Height, scale)
+	script := "systemctl is-active --quiet cage-claude-desktop.service || exit 1\n" + desktopResizeScript(input.Width, input.Height, scale)
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
 	output, err := s.guestQuick(ctx, script)
@@ -353,6 +353,10 @@ func (s *Server) claudeDesktopVNC(w http.ResponseWriter, r *http.Request) {
 		s.windowsDesktopVNC(w, r)
 		return
 	}
+	s.linuxDesktopVNC(w, r, "cage-claude-desktop.service")
+}
+
+func (s *Server) linuxDesktopVNC(w http.ResponseWriter, r *http.Request, unit string) {
 	if !s.vmRunning() {
 		http.Error(w, "环境尚未启动", 409)
 		return
@@ -365,7 +369,7 @@ func (s *Server) claudeDesktopVNC(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	// No extra localhost port or public VNC listener on the host. SSH is bound
 	// to this profile's single guest and carries the authenticated RFB session.
-	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock")
+	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "systemctl is-active --quiet "+unit+" && exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock")
 	reader, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "无法连接应用画面", 502)

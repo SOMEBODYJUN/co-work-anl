@@ -846,6 +846,8 @@ func (s *Server) stopEnvironment() (returned error) {
 	s.macComponentsChecked = false
 	s.guestUpdateError = ""
 	s.safety.Error = ""
+	s.proxyNetworkLost = false
+	s.proxyInterfaceRetryAt = time.Time{}
 	s.mu.Unlock()
 	if browser != nil {
 		browser.close()

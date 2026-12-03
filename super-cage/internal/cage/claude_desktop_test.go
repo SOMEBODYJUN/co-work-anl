@@ -23,6 +23,8 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 		}{
 			{"callback", "claude://login?code=private-test-value", "/desktop-focus", "", false, false},
 			{"failed-callback", "claude://login?code=private-test-value", "", "", true, false},
+			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false},
+			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false},
 			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false},
 			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false},
@@ -31,15 +33,16 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 		} {
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
 				dir := t.TempDir()
-				type request struct{ Path, Auth, URL, Login string }
+				type request struct{ Path, Auth, URL, Login, DesktopApp string }
 				requests := make(chan request, 2)
 				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					var body struct {
-						URL   string `json:"url"`
-						Login string `json:"login"`
+						URL        string `json:"url"`
+						Login      string `json:"login"`
+						DesktopApp string `json:"desktop_app"`
 					}
 					_ = json.NewDecoder(r.Body).Decode(&body)
-					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login}
+					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login, body.DesktopApp}
 					w.Write([]byte(`{"ok":true}`))
 				}))
 				defer server.Close()
@@ -49,7 +52,23 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				}
 				// Preserve the production shell flow; sudo only substitutes the two
 				// guest identities and the app. Node performs the real HTTP request.
-				sudo := "#!/bin/sh\nshift\nuser=$1\nshift\nif [ \"$user\" = cage ]; then exit \"$CALLBACK_EXIT\"; fi\nif [ \"$TEST_IDENTITY\" = cage-browser ]; then echo 'sudo denied' >&2; exit 1; fi\nshift\nexec \"$TEST_NODE\" \"$@\"\n"
+				open := "#!/bin/sh\nset -eu\n[ \"$#\" -eq 0 ]\nIFS= read -r url\n[ \"$url\" = \"$CALLBACK_URL\" ]\nexit \"$CALLBACK_EXIT\"\n"
+				if err := os.WriteFile(filepath.Join(dir, "cage-chatgpt-open"), []byte(open), 0755); err != nil {
+					t.Fatal(err)
+				}
+				sudo := `#!/bin/sh
+if [ "$1" = -n ]; then
+  shift 3
+  exec "$@"
+fi
+shift
+user=$1
+shift
+if [ "$user" = cage ]; then exit "$CALLBACK_EXIT"; fi
+if [ "$TEST_IDENTITY" = cage-browser ]; then echo 'sudo denied' >&2; exit 1; fi
+shift
+exec "$TEST_NODE" "$@"
+`
 				if err := os.WriteFile(filepath.Join(dir, "sudo"), []byte(sudo), 0755); err != nil {
 					t.Fatal(err)
 				}
@@ -59,6 +78,7 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				script := strings.ReplaceAll(guestOpen, "/etc/claude-cage/browser-control.json", config)
 				script = strings.ReplaceAll(script, "http://127.0.0.1:18500", server.URL)
 				script = strings.ReplaceAll(script, "/usr/bin/node", "\"$TEST_NODE\"")
+				script = strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-open", filepath.Join(dir, "cage-chatgpt-open"))
 				code := "0"
 				if tc.fail {
 					code = "1"
@@ -71,7 +91,7 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
-				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CAGE_CLAUDE_LOGIN="+login)
+				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login)
 				out, err := cmd.CombinedOutput()
 				if tc.fail {
 					if err == nil {
@@ -93,7 +113,11 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 					if tc.path == "/new" || tc.path == "/login-open" {
 						wantURL = tc.url
 					}
-					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login {
+					wantApp := ""
+					if strings.HasPrefix(tc.url, "codex://") {
+						wantApp = "chatgpt"
+					}
+					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp {
 						t.Fatalf("unexpected request: %+v", r)
 					}
 				default:
@@ -156,7 +180,11 @@ func TestClaudeDesktopInstallerRejectsUntrustedKey(t *testing.T) {
 }
 
 func TestClaudeDesktopScriptsParse(t *testing.T) {
-	for name, script := range map[string]string{"install": ClaudeDesktopInstallScript(), "provision": ClaudeDesktopProvisionScript(), "session": claudeDesktopSession, "start": claudeDesktopStart, "open": claudeDesktopOpen, "browser-open": guestOpen} {
+	for name, script := range map[string]string{
+		"claude-install": ClaudeDesktopInstallScript(), "claude-provision": ClaudeDesktopProvisionScript(), "claude-open": claudeDesktopOpen,
+		"chatgpt-install": ChatGPTDesktopInstallScript(), "chatgpt-update": ChatGPTDesktopUpdateScript(), "chatgpt-provision": ChatGPTDesktopProvisionScript(), "chatgpt-open": chatgptDesktopOpen,
+		"session": desktopSession, "start": desktopStart, "browser-open": guestOpen,
+	} {
 		t.Run(name, func(t *testing.T) {
 			cmd := exec.Command("bash", "-n")
 			cmd.Stdin = strings.NewReader(script)
@@ -164,5 +192,34 @@ func TestClaudeDesktopScriptsParse(t *testing.T) {
 				t.Fatalf("%v: %s", err, out)
 			}
 		})
+	}
+}
+
+func TestDesktopStartLeavesOtherApplicationRunning(t *testing.T) {
+	dir := t.TempDir()
+	systemctl := `#!/bin/sh
+test "$*" = "is-active $OTHER_UNIT" || exit 99
+printf '%s\n' "$OTHER_STATE"
+`
+	if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte(systemctl), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "sudo"), []byte("#!/bin/sh\necho unexpected-sudo >&2\nexit 99\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, apps := range []struct{ app, otherUnit, otherName string }{
+		{"claude", "cage-chatgpt-desktop.service", "ChatGPT"},
+		{"chatgpt", "cage-claude-desktop.service", "Claude Desktop"},
+	} {
+		for _, state := range []string{"active", "activating", "deactivating"} {
+			t.Run(apps.app+"/"+state, func(t *testing.T) {
+				cmd := exec.Command("bash", "-c", desktopStart, "desktop-start", apps.app)
+				cmd.Env = append(os.Environ(), "HOME="+dir, "PATH="+dir+":"+os.Getenv("PATH"), "OTHER_UNIT="+apps.otherUnit, "OTHER_STATE="+state)
+				out, err := cmd.CombinedOutput()
+				if err == nil || !strings.Contains(string(out), "请先关闭 "+apps.otherName) || strings.Contains(string(out), "unexpected-sudo") {
+					t.Fatalf("start allowed while the other application owns the display: %v %s", err, out)
+				}
+			})
+		}
 	}
 }

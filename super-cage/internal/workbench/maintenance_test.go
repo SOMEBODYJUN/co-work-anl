@@ -34,7 +34,7 @@ func TestMaintenanceRequiresAuthenticationAndSoftwareSource(t *testing.T) {
 	defer upstream.Close()
 	destination, _ := url.Parse(upstream.URL)
 	dial := func(ctx context.Context, network, address string) (net.Conn, error) {
-		if address != "deb.debian.org:80" && address != "deb.nodesource.com:80" && address != "archive.ubuntu.com:80" && address != "security.ubuntu.com:80" && address != "ports.ubuntu.com:80" && address != "persistent.oaistatic.com:80" {
+		if address != "deb.debian.org:80" && address != "deb.nodesource.com:80" && address != "archive.ubuntu.com:80" && address != "security.ubuntu.com:80" && address != "ports.ubuntu.com:80" {
 			return nil, errors.New("unexpected destination")
 		}
 		return (&net.Dialer{}).DialContext(ctx, network, destination.Host)
@@ -62,7 +62,7 @@ func TestMaintenanceRequiresAuthenticationAndSoftwareSource(t *testing.T) {
 		{"http://archive.ubuntu.com/ubuntu/dists/jammy/InRelease", "GET", true, 200},
 		{"http://security.ubuntu.com/ubuntu/dists/jammy-security/InRelease", "GET", true, 200},
 		{"http://ports.ubuntu.com/ubuntu-ports/dists/jammy/InRelease", "GET", true, 200},
-		{"http://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb", "GET", true, 200},
+		{"http://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb", "GET", true, 403},
 	} {
 		proxyURL, _ := url.Parse(server.URL)
 		if test.auth {
@@ -85,7 +85,7 @@ func TestMaintenanceRequiresAuthenticationAndSoftwareSource(t *testing.T) {
 			t.Fatal("download bytes changed")
 		}
 	}
-	if calls.Load() != 6 {
+	if calls.Load() != 5 {
 		t.Fatal("rejected request reached origin")
 	}
 	if gate.Status().Mode != cage.GateClosed {
@@ -126,7 +126,7 @@ func TestMaintenanceClosesTLSConnectionsAndRefusesBusinessHosts(t *testing.T) {
 	if _, err = reader.ReadByte(); err == nil {
 		t.Fatal("maintenance left a live tunnel")
 	}
-	for _, address := range []string{"claude.ai:443", "api.anthropic.com:443", "deb.debian.org:22", "127.0.0.1:443", "github.com.evil.test:443"} {
+	for _, address := range []string{"claude.ai:443", "api.anthropic.com:443", "chatgpt.com:443", "auth.openai.com:443", "deb.debian.org:22", "127.0.0.1:443", "github.com.evil.test:443"} {
 		if maintenanceDestination(address, true) {
 			t.Fatal("business or non-HTTPS destination accepted", address)
 		}
