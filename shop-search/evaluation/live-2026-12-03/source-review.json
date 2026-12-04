@@ -1,0 +1,123 @@
+{
+  "reviewer": "Codex / root/review_live_sources",
+  "consumer_date": "2026-12-03",
+  "consumer_timezone": "America/Los_Angeles",
+  "tool_date_utc": "2026-12-04",
+  "scope": {
+    "inputs": ["co-work-anl/AGENTS.md", "co-work-anl/shop-search/plugins/shop-search/skills/shop-search/SKILL.md", "live-mouse-research.json", "live-mouse-report.md", "live-cleaner-research.json", "live-cleaner-report.md"],
+    "original_mouse_need": "中国大陆有线USB办公鼠标，每天用，不玩游戏，中等偏大手，无电池，100元以内，希望左右对称，国内发货。",
+    "original_cleaner_need": "不锈钢饮水杯粉红菌膜，怀疑黏质沙雷氏菌；平价成品清洁泡腾片、淘宝国内发货、安全优先、无氯、不自行混配、不买昂贵进口品，要能处理菌膜并继续饮水。",
+    "method": "按原始需求核对硬条件和外推边界；独立原页阅读并反向搜索，不按模型票数评价。仅创建审查文件，未修改研究者原稿或仓库。"
+  },
+  "overall": {
+    "judgment": "已实际读到的材料支持报告的大部分事实与谨慎边界；没有找到足以把任何候选升级为硬条件全部闭合的购买推荐的证据。未读、打不开或仅搜索命中的来源不予背书。",
+    "blocking_false_claim_found_in_read_sources": false,
+    "material_revisions": ["建议把监管页的强碱/强氧化清洁剂与金属器具相容性警示明确放进清洁片消费者报告，而不仅保留于后台来源局限。", "雷柏来源链接本次出现英文暂无数据重定向，宜记录访问波动并保留原读取记录；本复核不能独立确认其完整原页参数。"],
+    "purchase_constraints": {
+      "mouse": "报告已说明无任何候选同时核实准确SKU、当前含运费总价及国内现货；有条件型号选择的定位合理，不可作为已经完成商家核验的下单清单。",
+      "cleaner": "无氯、完整用法/相容性、淘宝准确SKU国内发货、当前价和成品菌膜效力均未闭合；保留普通清洁核对线索、暂不保证目标菌膜处理的定位合理。"
+    }
+  },
+  "source_checks": [
+    {
+      "id": "review.source.m110",
+      "url": "https://www.logitech.com/zh-cn/shop/p/m110-silent-corded-mouse",
+      "tool": "mcp__codex_apps__search_service_web_run.open",
+      "tool_reference": "turn837643067view1",
+      "access": "original_page_read",
+      "location": "L45、L53–66、L72–76",
+      "short_quote": "三年有限硬件质保",
+      "supports": ["有线USB插线使用", "官方称全尺寸双手设计", "官方称超过90%操作噪声降低", "官方列三年有限硬件保修"],
+      "does_not_support": ["对个人中大手一定舒服", "当前中国具体卖家价格和发货地", "比N1600安静或耐用的独立比较"],
+      "severity": "none",
+      "suggested_revision": "保持厂商声明和独立实测的区分；当前报告已经这样处理。"
+    },
+    {
+      "id": "review.source.xcx_catalog",
+      "url": "https://www.yunzhan365.com/basic/52250548.html",
+      "tool": "mcp__codex_apps__search_service_web_run.open/find",
+      "tool_references": ["turn837643067view3", "turn169592080view0", "turn666853228view1"],
+      "access": "original_page_read",
+      "location": "L593–611、L653–666",
+      "short_quote": "产品条码: 6973763374005",
+      "supports": ["水杯清洁片5g×10颗、条码6973763374005、画册零售价9.9元", "另有水垢片6973763374579，是另一版本", "画册声称水杯片用于茶/咖啡/奶渍并适用不锈钢"],
+      "does_not_support": ["完整无氯配方", "菌膜成品效力", "实测零腐蚀", "淘宝实时售价、库存和发货地", "仅凭条码前缀认定制造国"],
+      "severity": "low",
+      "suggested_revision": "消费者表格的‘画册列不锈钢适用’准确。若使用‘国产’作已核事实，应补制造商/产地标签；目前宜称国内市场候选线索。"
+    },
+    {
+      "id": "review.source.lineback2018",
+      "url": "https://link.springer.com/article/10.1186/s13756-018-0447-5",
+      "tool": "mcp__codex_apps__search_service_web_run.open/find",
+      "tool_references": ["turn837643067view4", "turn169592080view2", "turn169592080view3", "turn666853228view2"],
+      "access": "original_page_read",
+      "location": "方法L93–98；局限L153–157；资助和利益关系L302–339（工具不同抓取的行号可能变动）",
+      "short_quote": "Disinfectants were tested at label contact times and concentrations.",
+      "supports": ["研究测试八种注册消毒剂和两种实验菌膜", "载体为硼硅玻璃片，按标签接触时间和浓度", "作者明确限制材料、环境和干膜外推", "有Diversey资助和公司作者关联"],
+      "does_not_support": ["黏质沙雷氏菌结论", "候选国产过碳酸钠泡腾片效果", "不锈钢饮水杯残留或材料安全", "杀灭菌体等同移除全部膜基质"],
+      "severity": "none",
+      "suggested_revision": "现有报告没有扩大这些证据的范围；保持这一边界。"
+    },
+    {
+      "id": "review.source.samr",
+      "url": "https://www.samr.gov.cn/zljds/xfzn/art/2023/art_a07d4830f9b14af7bff1835eaa5c02a6.html",
+      "tool": "mcp__codex_apps__search_service_web_run.open",
+      "tool_reference": "turn837643067view5",
+      "access": "original_page_read",
+      "location": "发布时间2022-07-28；L29、L52、L56",
+      "short_quote": "不宜用水煮消毒",
+      "supports": ["保温杯软布清洁、充分干燥、不宜水煮的报告摘要", "金属餐具章节另警示强碱或强氧化清洁剂的材料风险", "密闭容器产气和压力风险需留意"],
+      "does_not_support": ["所有过碳酸钠配方都禁用", "任何候选泡腾片已通过材料相容性测试", "2026年现行标准全文核验"],
+      "severity": "medium",
+      "suggested_revision": "消费者报告引用此页时，应补一句：官方也提示金属器具对强碱/强氧化清洁剂的相容性风险，需同时核对杯具及清洁片标签；画册‘0腐蚀’不能闭合此项。避免把该科普扩成所有活氧片的禁令。"
+    },
+    {
+      "id": "review.source.rapoo",
+      "url": "https://www.rapoo.cn/product/64",
+      "alternate_url": "https://rapoo.cn/product/64",
+      "tool": "mcp__codex_apps__search_service_web_run.open/system1_search_query",
+      "tool_references": ["turn837643067view0", "turn169592080search0", "turn666853228view0", "turn647235341view0"],
+      "access": "unstable_original_page_partial_read_search_snapshot_has_specs",
+      "observed": "www原页跳/en/product/64只返回暂无数据；非www版本一度返回235行但首段仅导航，后续定位参数又跳英文暂无数据。搜索结果快照含39元、118×63×40、有线USB供电和左右对称。",
+      "supports": ["存在与记录参数一致的官方搜索快照线索"],
+      "does_not_support": ["本复核已经实读完整参数原段", "当前可成交价或国内库存", "中大手舒适度实测"],
+      "severity": "low",
+      "suggested_revision": "更新链接或标注来源访问波动；保留原研究者已读记录，不把本次工具失败当作旧记录造假或参数反证。"
+    },
+    {
+      "id": "review.source.dell",
+      "url": "https://www.delltechnologies.com/asset/zh-cn/products/electronics-and-accessories/technical-support/dell-optical-mouse-ms116-data-sheet.pdf.external",
+      "tool": "mcp__codex_apps__search_service_web_run.open",
+      "tool_reference": "turn837643067view2",
+      "access": "failed_internal_error",
+      "supports": [],
+      "does_not_support": ["本复核独立确认尺寸、重量、线长或保修"],
+      "severity": "execution_limit",
+      "suggested_revision": "保留原研究者记录；本次不替未读PDF背书，也不据访问失败反驳规格。"
+    }
+  ],
+  "counter_searches": [
+    {"q": "雷柏 N1600 滚轮 双击 失灵 大手 缺点", "engine": "system1", "recency_days": 365, "result": "未获得可锁定N1600版本且实际读过的故障原页；部分结果为1620或泛雷柏故障，不能套用。未搜到不能推为可靠性通过。"},
+    {"q": "site:rapoo.cn/product/64 N1600 118 63 40 39", "engine": "system1", "result": "官方搜索快照返回参数；原页读取波动另记。"},
+    {"q": "\"6973763374005\" 成分 无氯 国产", "engine": "system1", "result": "仅新增商品线索，无已核完整背标；本复核未打开新增商品页。"},
+    {"q": "\"Effect of disinfectant formulation and organic soil\" biofilms hydrogen peroxide", "engine": "system1", "result": "首批合并返回中未见可明确归属的有效命中。"},
+    {"q": "\"Effect of disinfectant formulation and organic soil\" \"hydrogen peroxide\"", "engine": "system1", "result": "搜索结果指向原始研究，摘要称干表面金葡菌膜条件下所测H2O2产品作用弱；同一结果还说明某产品试验5分钟短于标签10分钟。只能作为条件敏感性的反例线索，未打开原页，不能外推为活氧片全面无效。", "references": ["turn666853228search0", "turn666853228search1", "turn666853228search7"], "original_page_read": false},
+    {"q": "site:samr.gov.cn 食品用洗涤剂 GB 14930.1 2022 标签 成分", "engine": "system1", "result": "合并结果中未见可用于现行标准判断的命中；未取得标准全文，不声称法规核验完成。"}
+  ],
+  "execution": {
+    "actual_tools": ["exec_command", "mcp__codex_apps__search_service_web_run", "apply_patch"],
+    "web_calls": 4,
+    "new_queries": 6,
+    "underlying_original_page_targets": 6,
+    "original_open_operations": 10,
+    "find_operations": 4,
+    "useful_original_sources_read": 4,
+    "partially_read_unstable_sources": 1,
+    "failed_sources": 1,
+    "count_note": "10次open包含同一画册、论文、雷柏页面的重复定位，雷柏www/非www按同一原始产品页计；未扩读第7个原始来源。",
+    "accounts_used": false,
+    "repository_modified": false,
+    "researcher_drafts_modified": false,
+    "limitations": ["新查询6条预算已耗尽；不等于调查充分", "未独立打开M100r、京东混售/目录/详情、ZOL用户点评、联盟页、涤初和Gwinnett页面，不替其具体内容确认", "戴尔PDF打不开，雷柏参数原段未稳定实读", "新增菌膜反例仅搜索结果，未读原页", "未完成中国现行食品用清洁剂标准全文核验", "未使用个人账号或核验电商结算、地址库存、卖家物流", "无成品实验与个人试握，不能判定产品实际效力、残留安全或舒适度"]
+  }
+}
