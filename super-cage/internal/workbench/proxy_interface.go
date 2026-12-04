@@ -90,7 +90,6 @@ func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context, stopDownl
 		}
 	}
 	if reason == "" {
-		s.monitorSafety()
 		return
 	}
 	s.noteProxyInterfaceLost(reason)

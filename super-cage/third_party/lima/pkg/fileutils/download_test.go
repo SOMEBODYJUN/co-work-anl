@@ -1,6 +1,8 @@
 package fileutils
 
 import (
+	"bytes"
+	"compress/gzip"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +14,41 @@ import (
 	"github.com/lima-vm/lima/v2/pkg/limatype"
 	"github.com/opencontainers/go-digest"
 )
+
+func TestLinuxBootImageCanRetryAfterIncompleteExtraction(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "image")
+	source := filepath.Join(dir, "source.gz")
+	var compressed bytes.Buffer
+	writer := gzip.NewWriter(&compressed)
+	const content = "boot image contents"
+	if _, err := writer.Write([]byte(content)); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// The first source contains the payload but lacks the gzip trailer.
+	if err := os.WriteFile(source, compressed.Bytes()[:compressed.Len()-8], 0o600); err != nil {
+		t.Fatal(err)
+	}
+	image := limatype.File{Location: source, Arch: limatype.X8664}
+	if _, err := DownloadLinuxImage(t.Context(), dest, image, image.Arch, nil); err == nil {
+		t.Fatal("incomplete image was accepted")
+	}
+	if _, err := os.Stat(dest); !os.IsNotExist(err) {
+		t.Fatalf("failed extraction left a boot image at its final path: %v", err)
+	}
+	if err := os.WriteFile(source, compressed.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DownloadLinuxImage(t.Context(), dest, image, image.Arch, nil); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(dest); err != nil || string(data) != content {
+		t.Fatalf("retry produced %q, %v", data, err)
+	}
+}
 
 func TestPinnedLinuxImagesShareCache(t *testing.T) {
 	shared, fallback := t.TempDir(), t.TempDir()

@@ -28,7 +28,9 @@ try {
   }, { tabs: state.tabs, active: state.active, ...event });
   const openLogin = async (id, desktopLink) => {
     state.active = id;
-    state.tabs.push({ id, kind: "web", title: "OpenAI sign in", url: "https://auth.openai.com/" });
+    state.tabs.push(desktopLink
+      ? { id, kind: "web", login: true, title: "账号授权", url: "https://auth.openai.com" }
+      : { id, kind: "web", title: "Example", url: "https://example.com/" });
     await sendState({ focus: true, desktopLink });
   };
 

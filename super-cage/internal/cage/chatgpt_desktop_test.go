@@ -33,6 +33,8 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"service-state-unavailable", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit", true},
 		{"up-to-date", "update", "amd64", "26.2", "index uri", false},
 		{"newer-install", "install", "amd64", "26.3", "index uri", false},
+		{"interrupted-update", "update", "amd64", "26.2", "configure index uri", false},
+		{"configuration-failed", "install", "amd64", "26.1", "configure", true},
 		{"update", "update", "arm64", "26.1", "index uri download refresh prefetch stop install", false},
 		{"install", "install", "amd64", "", "index uri download refresh deps prefetch install", false},
 		{"repair", "install", "amd64", "26.2", "index uri download refresh deps prefetch-reinstall install-reinstall", false},
@@ -124,6 +126,10 @@ case "${0##*/}" in
     ;;
   dpkg-query)
     test -f "$HOME/installed" || exit 1
+    if [ "$TEST_CASE" = interrupted-update ] && [ ! -f "$HOME/configured" ]; then
+      printf 'install ok unpacked\t%s' "$(cat "$HOME/installed")"
+      exit 0
+    fi
     printf 'install ok installed\t%s' "$(cat "$HOME/installed")"
     ;;
   dpkg-deb)
@@ -163,6 +169,12 @@ case "${0##*/}" in
     ;;
   sudo)
     case " $* " in
+      *' dpkg --configure -a ')
+        case "$TEST_CASE" in
+          interrupted-update) record configure; touch "$HOME/configured" ;;
+          configuration-failed) record configure; exit 1 ;;
+        esac
+        ;;
       *' systemctl stop cage-chatgpt-desktop.service ')
         record stop
         case "$TEST_CASE" in missing-service|stop-failed|service-state-unavailable) exit 1 ;; esac

@@ -12,6 +12,12 @@ cage_install_chatgpt() (
   fi
   architecture=$(dpkg --print-architecture)
   case "$architecture" in amd64|arm64) ;; *) echo '不支持当前客机架构。' >&2; exit 1;; esac
+  # A stopped maintenance job can leave packages unpacked. Configure those
+  # packages before reading the installed version or asking APT to install.
+  if ! sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null; then
+    echo '未能完成上次中断的软件包配置，请查看操作详情后重试。' >&2
+    exit 1
+  fi
   installed="$(dpkg-query -W -f='${Status}\t${Version}' chatgpt 2>/dev/null || true)"
   current=''
   if [[ "$installed" == 'install ok installed'$'\t'* ]]; then current="${installed#*$'\t'}"; fi

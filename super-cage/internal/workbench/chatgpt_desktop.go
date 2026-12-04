@@ -79,6 +79,10 @@ func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, state)
 }
 
+func isChatGPTDesktopMaintenance(kind string) bool {
+	return kind == "chatgpt-desktop-install" || kind == "chatgpt-desktop-update"
+}
+
 func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	action := r.PathValue("action")
 	if action != "install" && action != "update" && action != "start" && action != "stop" && action != "remove" {
@@ -115,6 +119,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			defer stopDownloads(nil)
 			stopDownloadsWithReason := func(reason string) { stopDownloads(errors.New(reason)) }
 			monitorContext, stopMonitor := context.WithCancel(jobContext)
+			s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
 			done := make(chan struct{})
 			go func() {
 				defer close(done)
@@ -131,11 +136,6 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			}()
 			defer func() {
 				stopMonitor()
-				s.mu.Lock()
-				if s.monitorCancel != nil {
-					s.monitorCancel()
-				}
-				s.mu.Unlock()
 				<-done
 			}()
 			s.setMessage("正在下载并安装 ChatGPT，可在操作详情查看进度…")

@@ -169,9 +169,10 @@ func (s *Server) startMonitors() {
 				}
 				continue
 			}
-			// Long-running maintenance jobs own their own monitor and stop it
-			// before changing guest components. Other jobs cancel observation.
-			if !s.busy() {
+			// ChatGPT maintenance watches the uplink separately so a slow
+			// safety round cannot delay revocation of its download channel.
+			job := s.jobs.snapshot()
+			if !job.Running || isChatGPTDesktopMaintenance(job.Kind) {
 				s.monitorSafety()
 				ranOnce = true
 			}

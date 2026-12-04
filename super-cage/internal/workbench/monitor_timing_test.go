@@ -76,7 +76,17 @@ func TestNetworkMonitorRecordsRepeatedLockSkips(t *testing.T) {
 }
 
 func TestSafetyMonitorRunsWhileOperationLockIsHeld(t *testing.T) {
+	testSafetyMonitorRunsWhileOperationLockIsHeld(t, Job{})
+}
+
+func TestDesktopMaintenanceUsesBackgroundSafetyMonitor(t *testing.T) {
+	testSafetyMonitorRunsWhileOperationLockIsHeld(t, Job{ID: "install", Kind: "chatgpt-desktop-install", Running: true})
+}
+
+func testSafetyMonitorRunsWhileOperationLockIsHeld(t *testing.T, job Job) {
+	t.Helper()
 	s := testServer(t)
+	s.setJobForTest(job)
 	s.ready = true
 	s.safety.VerifiedAt = time.Now()
 	// The environment health probe runs without the lock; keep it off the guest.

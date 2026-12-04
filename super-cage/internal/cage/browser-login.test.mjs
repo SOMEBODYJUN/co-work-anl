@@ -94,6 +94,32 @@ test("login redirects and popups stay private, closing one login leaves the othe
   assert.deepEqual(closed, ["1", "2"]);
 });
 
+test("ChatGPT desktop authorization uses an isolated context and preserves the complete request", async () => {
+  const address = "https://auth.openai.com/oauth/authorize?state=fixture";
+  const navigations = [];
+  const browser = new LoginBrowser(async (method, params) => {
+    switch (method) {
+      case "Target.createBrowserContext": return { browserContextId: "desktop-context" };
+      case "Target.createTarget": return { targetId: "desktop-tab" };
+      case "Page.navigate": navigations.push(params.url); return {};
+      default: throw new Error("Unexpected CDP method " + method);
+    }
+  });
+  const activate = async (tab) => {
+    assert.equal(browser.tab(tab).login, true);
+    assert.equal(browser.tab(tab).url, "https://auth.openai.com");
+    return "session";
+  };
+  for (const link of ["https://chatgpt.com/", "https://auth.openai.com.example.org/", "http://auth.openai.com/", "https://auth.openai.com:8443/"]) {
+    assert.equal(await browser.openChatGPTDesktop(link, activate), null);
+  }
+  assert.deepEqual(await browser.openChatGPTDesktop(address, activate), { id: "desktop-tab" });
+  assert.deepEqual(navigations, [address]);
+  const popup = browser.tab({ browserContextId: "desktop-context", url: "https://accounts.google.com/?code=fixture" });
+  assert.equal(popup.url, "https://accounts.google.com");
+  assert.equal(popup.title, "账号授权");
+});
+
 test("mainstream and explicitly authorized custom agent login hosts open while untrusted hosts fail", async () => {
   let contexts = 0;
   const browser = new LoginBrowser(async (method) => {

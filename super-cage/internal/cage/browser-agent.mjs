@@ -592,6 +592,11 @@ async function activate(id, focus = false, desktopLink = false) {
   rememberSelection();
   broadcastState(focus, false, undefined, desktopLink);
 }
+async function activateLogin(tab, desktopLink = false) {
+  if (!targets.has(tab.targetId)) targets.set(tab.targetId, loginBrowser.tab(tab));
+  await activate(tab.targetId, true, desktopLink);
+  return session(tab.targetId);
+}
 function checkedURL(value) {
   if (value === "about:blank") return value;
   if (/^https?:\/\//i.test(value)) {
@@ -1077,11 +1082,7 @@ const server = http.createServer(async (req, res) => {
         catch (error) { return { vaultError: error.message }; }
       }
       if (req.url === "/login-open") {
-        return loginBrowser.open(input.login, input.url, async tab => {
-          if (!targets.has(tab.targetId)) targets.set(tab.targetId, loginBrowser.tab(tab));
-          await activate(tab.targetId, true);
-          return session(tab.targetId);
-        }, input.allowed_hosts, activeId);
+        return loginBrowser.open(input.login, input.url, activateLogin, input.allowed_hosts, activeId);
       }
       if (req.url === "/login-finish") {
         await loginBrowser.finish(input.login);
@@ -1134,7 +1135,14 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.url === "/resize")
         return resizeDisplay(input.width, input.height, input.scale);
-      if (req.url === "/new") return newTab(input.url || undefined, input.incognito === true, input.desktop_app === "chatgpt");
+      if (req.url === "/new") {
+        const desktopLink = input.desktop_app === "chatgpt";
+        if (desktopLink) {
+          const login = await loginBrowser.openChatGPTDesktop(input.url, tab => activateLogin(tab, true), activeId);
+          if (login) return login;
+        }
+        return newTab(input.url || undefined, input.incognito === true, desktopLink);
+      }
       if (req.url === "/editor") return editor(input.workspace || config.workspace);
       if (req.url === "/editor-restart") return restartEditor(input.workspace);
       if (req.url === "/science") return openScience(input);

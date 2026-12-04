@@ -57,6 +57,8 @@ jobs:
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 "$CAGE_UI_URL" -o /dev/null
           node scripts/chatgpt-login-smoke.mjs
+      - name: Verify isolation of desktop authorization tabs
+        run: node --test internal/cage/browser-login.test.mjs
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard
@@ -64,6 +66,8 @@ jobs:
           go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Maintenance.*)$'
       - name: Verify interrupted package downloads resume and validate the checksum
         run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
+      - name: Verify Linux boot image recovery
+        run: go test github.com/lima-vm/lima/v2/pkg/fileutils
   package:
     name: Windows x64 unsigned installer
     runs-on: windows-2025
@@ -85,6 +89,8 @@ jobs:
         run: dotnet run --project desktop/windows.tests/Cage.Windows.Tests.csproj
       - name: Verify Windows guest firmware and WHPX configuration
         run: go test github.com/lima-vm/lima/v2/pkg/driver/qemu -run '^Test(WindowsFirmwareArgument|WindowsPackagedFirmwareBeatsOldUserCopy|WHPXMachineCompatibility|WHPXQEMU64Features|WindowsCPUResolution|QemuExecutionErrorWindows)$'
+      - name: Verify Linux boot image recovery on Windows
+        run: go test github.com/lima-vm/lima/v2/pkg/fileutils
       - name: Build the installer from the checked-out commit
         env:
           CAGE_BUILD_REF: ${{ github.sha }}

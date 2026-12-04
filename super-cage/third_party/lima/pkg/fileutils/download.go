@@ -15,6 +15,7 @@ import (
 
 	"github.com/lima-vm/lima/v2/pkg/downloader"
 	"github.com/lima-vm/lima/v2/pkg/limatype"
+	"github.com/lima-vm/lima/v2/pkg/lockutil"
 )
 
 // ErrSkipped is returned when the downloader did not attempt to download the specified file.
@@ -37,7 +38,36 @@ func DownloadLinuxImage(ctx context.Context, dest string, f limatype.File, expec
 		// version at a stable URL cannot replace another VM's chosen image.
 		cache = filepath.Join(cache, f.Digest.Algorithm().String(), f.Digest.Encoded())
 	}
-	return downloadFile(ctx, dest, f, true, "the image", expectedArch, supportedImageFormats, cache)
+	if dest == "" || f.Arch != expectedArch {
+		return downloadFile(ctx, dest, f, true, "the image", expectedArch, supportedImageFormats, cache)
+	}
+	dir := filepath.Dir(dest)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	var cached string
+	err := lockutil.WithDirLock(dir, func() error {
+		if _, err := os.Stat(dest); !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		// Lima skips a download when the boot image already exists. Keep a
+		// failed copy or extraction at a separate path so a retry can proceed.
+		staged := dest + ".cage-partial"
+		if err := os.Remove(staged); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		defer os.Remove(staged)
+		var err error
+		cached, err = downloadFile(ctx, staged, f, true, "the image", expectedArch, supportedImageFormats, cache)
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		return os.Rename(staged, dest)
+	})
+	return cached, err
 }
 
 func downloadFile(ctx context.Context, dest string, f limatype.File, decompress bool, description string, expectedArch limatype.Arch, supportedImageFormats []string, cache string) (string, error) {

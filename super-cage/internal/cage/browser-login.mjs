@@ -19,6 +19,7 @@ export const BUILTIN_LOGIN_HOSTS = new Set([
 
 const VALID_HOST = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const IPV4_HOST = /^\d+(?:\.\d+){3}$/;
+const chatGPTDesktopLogin = Symbol("ChatGPT Desktop");
 
 export function isAllowedLoginHost(hostname, extraHosts) {
   const host = String(hostname || "").toLowerCase().trim();
@@ -63,6 +64,15 @@ export class LoginBrowser {
 
   async open(login, address, activate, extraHosts, activeId) {
     if (typeof login !== "string" || !/^[a-f0-9-]{16,64}$/.test(login)) throw new Error("登录任务无效");
+    return this.#open(login, address, activate, extraHosts, activeId);
+  }
+
+  async openChatGPTDesktop(address, activate, activeId) {
+    if (typeof address !== "string" || !/^https:\/\/auth\.openai\.com(?:[/?#]|$)/i.test(address)) return null;
+    return this.#open(chatGPTDesktopLogin, address, activate, [], activeId);
+  }
+
+  async #open(login, address, activate, extraHosts, activeId) {
     if (typeof address !== "string" || address !== address.trim() || /[\x00-\x20\x7f\\]/.test(address) || !/^https:\/\//i.test(address))
       throw new Error("仅可打开官方登录地址");
     const rawAuthority = address.slice("https://".length).split(/[/?#]/, 1)[0];
