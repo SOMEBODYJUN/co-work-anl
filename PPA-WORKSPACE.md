@@ -53,3 +53,5 @@ python research/validate_assets.py
 第一项核对本次接收快照、文件模式、规则原文与旧分支增量；它固定的是本次接收版本，后续正常研究改动会产生预期差异。第二项执行 PPA 原有来源、图、Claim 和链接完整性检查。核验结果见 [本次检查记录](.co-work/verification.json)。
 
 继续数学研究时先读 `AGENTS.md`、`RESEARCH_STATE.md`、`RESEARCH_PROTOCOL.md` 和相应正文。DD2 清单仍有未完成事项；本次不启动或勾选这些任务。需要比较旧分支度量扩展时，从上述保全原文与主线 `mother_fitzpatrick_bridge.md` 接续。
+
+原 DD2 清单检查器的本地只读检查也已通过：84/280，首个未完成项为 `S07.04`。其 `--staged` 关闭新项及 `--final` 最终交付模式仍保留来源代码里的 `origin/main` 和逐项提交历史要求；本次没有宣称这两种模式已适配。后续真正执行 DD2 单项交付前，须先明确新分支的检查目标，并按需取原 PPA 验收历史以核实继承的签收记录，不能让快照搬运冒充 84 项新验收，也不能直接对 Co-Worker 的 `main` 运行最终检查。
