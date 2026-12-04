@@ -759,7 +759,9 @@ def board(root, run_id, *, show=False, init=False):
             text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
         else:
             text = ('# Archive research board\n\nScope: `' + route['collaboration_scope'] + '`\n\n'
-                    'Write low-frequency mathematical reports in `board/reports/`.\n')
+                    'On first joining, explain your whole research programme in `board/reports/`; '
+                    'later reports develop that account. Read others in relation to your own problem '
+                    'and pursue relevant mechanisms through their proofs.\n')
         readme.write_text(text, encoding='utf-8')
         created = True
     reports_dir = directory / 'reports'
@@ -768,7 +770,7 @@ def board(root, run_id, *, show=False, init=False):
         reports = [p.relative_to(root).as_posix() for p in sorted(reports_dir.glob('*.md')) if p.is_file()]
     result = {**route, 'run_id': run_id, 'board_path': route['shared_workspace'],
               'readme_path': route['shared_entry'], 'reports': reports, 'created': created,
-              'instruction': 'Read the board README before publishing. Write one narrative report per substantive mathematical turn, then checkpoint the report with the current RUN and archive scope.'}
+              'instruction': 'Read the board README. On first joining, recover your whole research programme and write an opening talk explaining its motivation, branches, contributions, mechanisms, useful failures and current bottlenecks. If you already have an opening talk, continue it when substantial mathematics changes the story. Read others in relation to your own problem; if a mechanism looks useful, follow its proof and try a concrete deduction, example or counterexample. Otherwise continue your own research without a required reply. Checkpoint reports with the current RUN and archive scope.'}
     if show and readme.is_file():
         result['readme_text'] = readme.read_text(encoding='utf-8')
     return result

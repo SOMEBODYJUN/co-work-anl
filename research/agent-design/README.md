@@ -1,6 +1,6 @@
 # Work + GitHub 数学研究：程序、提示词与回流
 
-本仓围绕公开难题长期研究。Main 看超边与短回执，负责路线和发布。默认三个 Work 子代理分别独立研究、提出 idea 和执行数学。GitHub 保存可接续的数学与版本。
+本仓围绕公开难题长期研究。Main 理解自己的完整研究脉络，亲读关键证明与接口，结合超边和子代理结果选择路线并发布。默认三个 Work 子代理分别独立研究、提出 idea 和执行数学。GitHub 保存可接续的数学与版本。
 
 ## 唯一用户入口
 
@@ -22,7 +22,7 @@
 
 `research studio init` 复用原来的 `init`，固定两份输入 packet，并建立四人的目录：
 
-- `research/workspaces/<RUN>/main/`：Main 的选择、派工及短回执。
+- `research/workspaces/<RUN>/main/`：Main 对整条路线的理解、关键推导、取舍、派工及短回执。
 - `independent/`：同一原题、定义和允许障碍下的独立研究。
 - `informed-a/`、`informed-b/`：分别负责 idea 和执行。需要更多实读时分段，按原笔记和精确引用换 fresh 子代理。
 

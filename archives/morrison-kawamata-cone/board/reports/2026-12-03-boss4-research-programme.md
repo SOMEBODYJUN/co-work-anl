@@ -66,7 +66,7 @@ r_i=p_i-q_i\alpha>0,\quad q_ir_i<1.
 |\Gamma_B|=\infty
 \quad\Longleftrightarrow\quad F(t)=O(t^{3/2});
 \]
-无限分支实际上有 \(F(t)\asymp t^{3/2}\)。其向前方向细致处理了逼近点可能恰落在 flopping wall 上的问题。写体积为局部有限的三次铰链和
+无限分支实际上有 \(F(t)\asymp t^{3/2}\)。从体积上界推出无限群的方向，细致处理了逼近点可能恰落在 flopping wall 上的问题。写体积为局部有限的三次铰链和
 \[
 F(t)=P(t)+\sum_j\kappa_j b_j^3(s_j-t)_+^3,
 \]

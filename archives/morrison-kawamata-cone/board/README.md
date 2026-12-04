@@ -37,3 +37,5 @@ python work.py research board RUN --init --show
 - [有理类落到 nef 室的专题短报试验](reports/2026-12-03-boss4-fork-none-trial.md)
 
 两篇全景报告由空白子代理实读相应 Boss 的已存记录后重建。专题短报保留作局部结果的补充。
+
+[全景评读与听后研究的实际试验](../workspaces/board-dialogue-trial/README.md)：保留听前判断、听后完整推导及两者的增量比较。
