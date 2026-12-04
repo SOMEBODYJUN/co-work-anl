@@ -106,6 +106,12 @@ BOSS 根据公屏冲突选择一项最有信息量的复核。优先顺序是定
 
 PPA 分支可以提出比 DD2 清单更宽的探索问题。探索 RUN 不自动勾选 DD2 验收项，也不把工业收益、概率推广或代数极限写成已证事实。每个跨域候选都必须回到同一对象、残差和量词，或者明确标为迁移假设。
 
+### 超边接合
+
+PPA 的 `research/graph.json` 继续作为唯一数学关系来源。它可以沿用超边的联合输入阅读方式，并直接运行 `research/build_graph.py` 和 `research/validate_assets.py` 生成、检查 `HYPERGRAPH.md` 与离线视图。
+
+通用 Co-Worker runtime 的 registry、对象 pin、证据 SHA、联合 closing proof、未付义务和 review 状态属于另一层协议。只读适配时必须保留 PPA 的 `scope`、`relation`、`status` 和正文锚点，输出只能标记为 `navigation-only`。适配器位于当前 RUN 的 `artifacts/ppa_hyperedge_adapter.py`，它不会自动生成 Claim、替换图边或支付未闭条件。
+
 ## BOSS 的最小启动顺序
 
 1. 读取 `AGENTS.md`、本文件、`RESEARCH_STATE.md`、`RESEARCH_PROTOCOL.md` 和问题涉及的规范定义。

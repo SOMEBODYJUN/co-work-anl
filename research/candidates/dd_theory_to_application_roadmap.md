@@ -84,3 +84,9 @@
 - `Truth`、`Value`、`Novelty`、`Engineering gain` 分开写，不能以内部复算代替外部先行性。
 
 当前优先级是 `A → B → C`。A 已有真实代码接入但收益只在部分实例出现。B 有严格的随机数学合同但尚无生产通信收益。C 有清晰的有理重构桥但尚未完成端到端实现。代数极限函数和 p-adic 迁移留作理论边界，不能包装成已解决工业问题。
+
+## BOSS-1 的广义扩展
+
+本轮 `RUN-20261204-ppa-integration-applications` 进一步把可接入对象扩展到多根/分支混合动力学，以及机器可读的超边证书和研究复核。两类都保持 `candidate`。前者利用 `scope`、覆盖和尾部预算认证分支语义，后者利用合取输入、关系和正文锚点检查遗漏前提。它们说明“应用”可以是算法接口、证明复核和可计算对象的认证层，仍需各自完成对象映射和可复现实验。
+
+本轮还实现了一个只读 PPA 超边适配原型，位于 `research/runs/RUN-20261204-ppa-integration-applications/artifacts/`。它把 `inputs` 映射为 `ALL` 前提，把目标、关系、scope、status 和正文锚点完整带出，同时阻止把导航记录升级为通用 runtime 的正式 Claim。
