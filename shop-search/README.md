@@ -1,60 +1,81 @@
 # Shop Search
 
-Shop Search（Consumer Research Engine）把购物需求、商品版本、证据来源和推荐理由保存在同一份可审查的记录里。可独立安装，也可供 Agent 通过 CLI 或 MCP 调用。默认市场是中国，默认使用本地证据。
+Shop Search 是一套由 AI 执行的采购研究流程：理解需求、研究品类、展开市场、搜索并读原文、核对型号和证据、主动反查、比较、复核，然后给出有依据的购买建议。所有需要理解和判断的工作由 AI 做。
 
-## 开始使用
+## 直接使用流程
 
-在本目录用 Python 3.11 或更新版本安装。
+把 [购物研究流程](plugins/shop-search/skills/shop-search/SKILL.md) 的正文交给有联网搜索和网页阅读能力的 AI，再给它购物需求。AI 用所在平台的工具直接开展调查，不需要先安装 Python、配置专用模型或调用本项目的程序。有已有调查记录时一起交给 AI，它应从断点继续。
+
+这份文件也可作为支持 Skill 的 Agent 的入口。它不会给模型增加联网能力；没有搜索或网页读取权限的平台需使用可用材料，并说明限制。Claude、DeepSeek、Work 的实际客户端适配没有在本次环境中验证，不能据此声称所有平台已实测可用。
+
+## 可选：保存和恢复记录
+
+CLI 和 MCP 只是 AI 的记录和搜索工具。它们不会理解“不要电池”等自然语言，不判断证据是否独立、安全或充分，也不会自动生成推荐。`search` 的返回表示已经建档，AI 必须继续执行研究。
+
+在 Python 3.11 或更新版本中安装：
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate
 python -m pip install .
 shop-search doctor
-shop-search search '国内发货的无氯饮水杯清洁泡腾片' --offline
-shop-search search --offline --request src/shop_search/data/fixtures/bottle-biofilm.json --format markdown
-shop-search eval --suite regression
+shop-search search '办公室有线USB鼠标，不装电池，预算100元以内'
+shop-search schema entry
 ```
 
-第一条调查从自然语言建立发现任务和待澄清项。要评估商品，由研究人员或外部 Agent 将可测的硬性约束、候选型号和实际证据填入结构化请求。样例里的品牌、商品、报告和链接均为虚构。CLI 可用 `shop-search schema request` 和 `shop-search schema report` 查看接口。
+AI 用宿主的搜索和网页工具调查，然后把实际过程写成条目列表。例如 `round.json`：
 
-## 接入商品发现
-
-配置自己有权使用、已开启 JSON 搜索格式的 SearXNG 实例，然后运行以下命令。
-
-```sh
-export SHOP_SEARCH_SEARXNG_URL=https://your-search.example.com
-shop-search search '能放进行李舱的国内折叠收纳箱' --depth standard
+```json
+[
+  {
+    "id": "plan-1",
+    "kind": "plan",
+    "author": "research-agent",
+    "content": {
+      "need": "办公室有线USB鼠标，不装电池，预算100元以内",
+      "next_action": "查对称办公鼠标的尺寸、官方目录和国内渠道"
+    },
+    "references": []
+  }
+]
 ```
 
-中国市场查询使用简体中文搜索区域。搜索任务覆盖行业标准、销售渠道、独立横评、品牌目录、长期反馈和专业替代品。有型号时补充反向调查，为缺少硬约束证据的型号安排核验查询。搜索结果可以追溯至查询，但当前版本需要研究人员或外部 Agent 读原文、填写精确型号、出处、利益关系和核验值。价格、发货、库存和功效按各自的证据审核。
-
 ```sh
-shop-search resume RUN_ID --add-candidates candidates.json --add-evidence evidence.json --extra-queries 8
-shop-search report RUN_ID
+shop-search resume RUN_ID --entries round.json
+shop-search report RUN_ID --format markdown
 shop-search audit RUN_ID
 ```
 
-`--update-request` 支持补充结构化要求。请求里的 `constraints` 表示仍需转成可核验条件的自然语言约束。运行记录写入 `.shop-search/`，可用全局参数 `--state-dir` 修改。预算按逻辑查询计数，`max_seconds` 在开始下一条查询前检查。在途 HTTP 请求和有限重试有各自的超时。CLI 退出码 0 表示成功生成报告（包括暂缓推荐），2 表示输入、文件或使用错误，1 表示回归未通过。
+`source` 保存读过的原文及其局限；`candidate` 保存由 AI 识别的商品版本；`evidence`、`review` 保存 AI 对证据范围和推荐的审查；`assessment` 保存 AI 的最终建议；`checkpoint` 保存断点。内容由 AI 根据品类组织，不要求把语义硬塞进布尔值、固定比较运算或打分表。条目有作者和引用 ID；程序只检查格式和引用存在性。`audit` 也只是记录结构核对。
 
-## 证据和决策
+assessment 的 content 必须包含 `status`（recommended/options/insufficient/no_match）、`summary` 与 `recommended`（candidate 条目 ID 列表）。结论标注作者。程序不鉴定这个判断是否正确。后续新材料或查询会使旧结论退出当前展示，保留原记录，等待 AI 复查并提交新 assessment。
 
-- `offer` 可用明确绑定型号或 SKU 的渠道证据。报价以观测日期为准，显式过期报价不参与判断。同一候选的价格和渠道必须由调查者核对到同一 SKU 和销售条件。
-- `specification` 可用型号对应的官方规格。`performance` 和标为 `independent` 的要求必须有符合规则的独立证据。企业范围的负面信息作为背景保留，具体型号的风险冲突会阻止确认推荐。
-- 硬性要求优先，随后用可核验的偏好做 Pareto 比较。偏好不足或标准风险商品缺少具体型号反查时，可以输出有条件选项。高风险商品缺少型号专项审查时保留待核实状态。
-- 出处和利益关系是调查者提供的字段。请从原始材料核对。报告保留旧证据和冲突，重复转载不会增加独立支持数。
+### 可选搜索适配器
 
-在有能力访问现场数据的环境中，外部 Agent 可以补充公开电商可买性、独立测试和监管原件。此版本无登录态电商、实时评论采集、自动网页证据提取或指定 LLM；现场还未配置真实搜索实例。固定数据结果用于回归验证。
+AI 可直接用宿主的搜索，不必另接服务。若已有有权使用且启用 JSON 的 SearXNG，可传入 **AI 自己写的** 查询列表：
 
-## 开发和集成
+```sh
+export SHOP_SEARCH_SEARXNG_URL=https://your-search.example.com
+shop-search resume RUN_ID --queries queries.json
+```
+
+`queries.json` 是字符串数组。程序执行查询、保存线索、处理错误和统计额度；不会为 AI 编排查询。外部网页仍需 AI 打开阅读。记录预算仅计算经本工具发出的搜索，宿主的调用和费用由 AI 在记录中另列，不能混算为零。
+
+运行文件默认保存在 `.shop-search/`，可用全局 `--state-dir` 指定。请求和条目接口分别用 `schema request`、`schema entry` 查看。CLI 退出码 0 表示命令执行成功，不代表推荐正确或研究已经完成。
+
+## 从 0.1 升级
+
+0.2 移除了 0.1 的风险关键词、固定查询生成、证据资格判定、型号语义合并、Pareto 推荐裁决及对应规则评分。旧版程序产生的结论不自动继承；读取旧记录会提示迁移，保留原文件。新建一份运行，把旧材料作为待重新核实的历史来源交给 AI。旧代码和虚构夹具仍可在 Git 历史的 `7cd433341` 查看。
+
+## 开发与实际验收
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -v
+python scripts/build_release.py dist
 ```
 
-安装 `pyproject.toml` 固定的构建依赖后，运行 `python scripts/build_release.py dist` 从当前 Git 提交生成源码包、插件开发包和核心 wheel。
+自动化测试检查存储、预算、工具、接口和安装。采购效果要单独检查 AI 的搜索记录、原文、候选发现和结论合理性；程序不能用自己写的规则证明自己推荐正确。
 
-- [架构说明](docs/architecture.md)
-- [开源调研与实测](docs/open-source-review.md)
-- [回归评测](docs/evaluation.md)
-- [MCP、Codex 和 ChatGPT Work](docs/platform.md)
+- [架构和判断归属](docs/architecture.md)
+- [真实任务、复核与验证范围](docs/evaluation.md)
+- [平台接入及限制](docs/platform.md)
+- [开发断点和推送记录](docs/progress.md)
+- [开源调查历史](docs/open-source-review.md)

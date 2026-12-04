@@ -1,11 +1,14 @@
-"""Build release ZIPs from the committed Shop Search tree and a core wheel."""
+"""Build source, workflow, local plugin, and wheel from one committed tree."""
 
 import argparse
+import hashlib
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
@@ -19,28 +22,52 @@ def main():
     repository = subprocess.check_output(
         ["git", "rev-parse", "--show-toplevel"], cwd=project, text=True,
     ).strip()
+    dirty = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--", "shop-search"],
+        cwd=repository, text=True,
+    )
+    if dirty:
+        parser.error("Commit all Shop Search changes before building; releases use HEAD, not local drafts.")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repository, text=True).strip()
     archive = subprocess.check_output(
         ["git", "archive", "--format=zip", "--prefix=shop-search/", "HEAD:shop-search"],
         cwd=repository,
     )
-    source_zip = output / "shop-search-0.1.0-source.zip"
-    source_zip.write_bytes(archive)
-    plugin_zip = output / "shop-search-0.1.0-plugin.zip"
-    prefix = "shop-search/plugins/shop-search/"
-    with ZipFile(io.BytesIO(archive)) as source, ZipFile(plugin_zip, "w", ZIP_DEFLATED) as plugin:
-        for name in source.namelist():
-            if name.startswith(prefix) and not name.endswith("/"):
-                plugin.writestr(name.removeprefix(prefix), source.read(name))
-    with TemporaryDirectory(prefix="shop-search-build-", dir=output) as directory:
-        with ZipFile(source_zip) as source:
+    with ZipFile(io.BytesIO(archive)) as source:
+        version = tomllib.loads(source.read("shop-search/pyproject.toml").decode())["project"]["version"]
+        stem = f"shop-search-{version}"
+        source_zip = output / f"{stem}-source.zip"
+        source_zip.write_bytes(archive)
+        plugin_zip = output / f"{stem}-plugin.zip"
+        prefix = "shop-search/plugins/shop-search/"
+        with ZipFile(plugin_zip, "w", ZIP_DEFLATED) as plugin:
+            for name in source.namelist():
+                if name.startswith(prefix) and not name.endswith("/"):
+                    plugin.writestr(name.removeprefix(prefix), source.read(name))
+        workflow = output / "SHOP_SEARCH_WORKFLOW.md"
+        workflow.write_bytes(source.read(prefix + "skills/shop-search/SKILL.md"))
+        with TemporaryDirectory(prefix="shop-search-build-", dir=output) as directory:
             source.extractall(directory)
-        subprocess.run(
-            [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir",
-             str(output), str(Path(directory) / "shop-search")],
-            check=True,
-        )
-    print(source_zip)
-    print(plugin_zip)
+            subprocess.run(
+                [sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--wheel-dir",
+                 str(output), str(Path(directory) / "shop-search")], check=True,
+            )
+    wheel = output / f"shop_search-{version}-py3-none-any.whl"
+    artifacts = [source_zip, plugin_zip, workflow, wheel]
+    manifest = output / f"{stem}-manifest.json"
+    manifest.write_text(json.dumps({
+        "version": version, "git_commit": commit,
+        "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts},
+        "limitations": ["AI owns semantic judgments; successful tools do not verify conclusions.",
+                        "Local plugin source is not a verified marketplace installation.",
+                        "No Claude, DeepSeek or Work cloud account acceptance test performed."],
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    bundle = output / f"{stem}.zip"
+    with ZipFile(bundle, "w", ZIP_DEFLATED) as packed:
+        for path in [*artifacts, manifest]:
+            packed.write(path, path.name)
+    for path in [*artifacts, manifest, bundle]:
+        print(path)
 
 
 if __name__ == "__main__":

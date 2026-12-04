@@ -1,4 +1,4 @@
-"""Command line for Shop Search."""
+"""Optional journal and search tools for an AI-led purchase investigation."""
 
 import argparse
 from importlib.metadata import PackageNotFoundError, version
@@ -72,7 +72,7 @@ def _output(report, output_format):
 def _network_options(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--searxng-url", metavar="URL", help="configured SearXNG instance")
-    group.add_argument("--offline", action="store_true", help="use locally supplied evidence")
+    group.add_argument("--offline", action="store_true", help="do not use a search provider")
 
 
 def _output_options(parser, default="json"):
@@ -80,10 +80,10 @@ def _output_options(parser, default="json"):
 
 
 def _parser():
-    parser = argparse.ArgumentParser(prog="shop-search", description="Auditable consumer product research")
+    parser = argparse.ArgumentParser(prog="shop-search", description="Tools for AI-led consumer research; the calling AI makes all research judgments")
     parser.add_argument("--state-dir", type=Path, default=Path(os.getenv("SHOP_SEARCH_STATE_DIR", ".shop-search")))
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("search", "compare"):
+    for name in ("search",):
         command = commands.add_parser(name)
         command.add_argument("need", nargs="?")
         command.add_argument("--request", metavar="FILE", help="structured JSON file, or - for stdin")
@@ -95,9 +95,8 @@ def _parser():
     command = commands.add_parser("resume")
     command.add_argument("run_id")
     command.add_argument("--extra-queries", type=int, default=0)
-    command.add_argument("--add-evidence", metavar="FILE")
-    command.add_argument("--add-candidates", metavar="FILE")
-    command.add_argument("--update-request", metavar="FILE", help="refine structured requirements and research assumptions")
+    command.add_argument("--entries", metavar="FILE", help="JSON array of AI-authored journal entries, or - for stdin")
+    command.add_argument("--queries", metavar="FILE", help="JSON array of explicit queries chosen by the AI")
     _network_options(command)
     _output_options(command)
     command = commands.add_parser("report")
@@ -105,10 +104,8 @@ def _parser():
     _output_options(command, default="markdown")
     command = commands.add_parser("audit")
     command.add_argument("run_id", nargs="?", default="latest")
-    command = commands.add_parser("eval")
-    command.add_argument("--suite", choices=("regression",), default="regression")
     command = commands.add_parser("schema")
-    command.add_argument("kind", choices=("request", "report"))
+    command.add_argument("kind", choices=("request", "report", "entry"))
     commands.add_parser("doctor")
     return parser
 
@@ -121,6 +118,9 @@ def _status():
     return {
         "python": sys.version.split()[0],
         "core": "ready",
+        "research_driver": "calling AI: reads sources, evaluates evidence, and writes assessments",
+        "automatic_semantic_judgment": False,
+        "search_on_start": False,
         "searxng": "configured" if os.getenv("SHOP_SEARCH_SEARXNG_URL") else "unconfigured",
         "mcp_sdk": sdk,
     }
@@ -130,28 +130,22 @@ def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
     try:
-        if args.command in {"search", "compare"}:
+        if args.command == "search":
             request = _request(args)
-            candidates = request.get("candidates")
-            if args.command == "compare" and (not isinstance(candidates, list) or len(candidates) < 2):
-                raise ValueError("compare requires at least two structured candidates")
             _output(search(request, state_dir=args.state_dir, provider=_provider(args)), args.format)
         elif args.command == "resume":
             _output(resume(
                 args.run_id, state_dir=args.state_dir, provider=_provider(args),
                 extra_queries=args.extra_queries,
-                added_evidence=_read_json(args.add_evidence) if args.add_evidence else None,
-                added_candidates=_read_json(args.add_candidates) if args.add_candidates else None,
-                request_updates=_read_json(args.update_request) if args.update_request else None,
+                entries=_read_json(args.entries) if args.entries else None,
+                queries=_read_json(args.queries) if args.queries else None,
             ), args.format)
-        elif args.command in {"report", "audit"}:
-            _output(load(args.run_id, state_dir=args.state_dir), getattr(args, "format", "json"))
-        elif args.command == "eval":
-            from .evaluation import evaluate
+        elif args.command == "report":
+            _output(load(args.run_id, state_dir=args.state_dir), args.format)
+        elif args.command == "audit":
+            from .service import audit
 
-            result = evaluate()
-            _dump(result)
-            return 0 if result["all_passed"] else 1
+            _dump(audit(args.run_id, state_dir=args.state_dir))
         elif args.command == "schema":
             schema = files("shop_search").joinpath("data", "schemas", f"{args.kind}.json")
             print(schema.read_text(encoding="utf-8").rstrip())
