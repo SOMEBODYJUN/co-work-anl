@@ -1,5 +1,9 @@
 # 历史代码到规范命题的登记
 
+## DD 应用调查的有限复算
+
+[复算程序](code/dd_application_probe/verify.py)核对 Siconos 单接触的两个正则化方程、两个公开仿真快照的谱，以及 C455 和 I13 在同一合成模型上的求值量。固定文件版本、数值环境、参数、输出和证据范围见[应用调查](candidates/dd_application_assessment.md)。
+
 ## DD2 稿件结构与公式核对
 
 [verify_outline.py](code/dd2/verify_outline.py) 核 [DD2 任务书](manuscripts/dd2/DD2_outline_and_pro_handoff.md) 的六节次序、C400–C406 的可追踪性及七个精确有理式检查。运行命令和实际输出见任务书。
