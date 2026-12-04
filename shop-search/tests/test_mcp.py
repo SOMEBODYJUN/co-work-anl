@@ -113,8 +113,12 @@ class MCPTests(unittest.TestCase):
                 tools = await client.list_tools()
                 self.assertEqual(
                     {tool.name for tool in tools.tools},
-                    {"get_research_workflow", "get_research_schema", "research_product", "get_research_report", "resume_research"},
+                    {"get_research_workflow", "get_research_schema", "get_search_status", "research_product",
+                     "get_research_report", "resume_research"},
                 )
+                status = await client.call_tool("get_search_status")
+                self.assertEqual(status.structuredContent, {"provider": "test-only", "configured": True})
+                self.assertEqual(provider.requests_made, 0)
                 workflow = await client.call_tool("get_research_workflow")
                 self.assertFalse(workflow.isError, workflow.content)
                 self.assertIn("搜索与阅读循环", workflow.structuredContent["workflow"])
@@ -166,7 +170,9 @@ class MCPTests(unittest.TestCase):
         async def exercise(state_dir):
             async with create_connected_server_and_client_session(build_server(state_dir, local=False)) as client:
                 tools = await client.list_tools()
-                self.assertEqual([tool.name for tool in tools.tools], ["get_research_workflow", "get_research_schema", "research_product"])
+                self.assertEqual([tool.name for tool in tools.tools], [
+                    "get_research_workflow", "get_research_schema", "get_search_status", "research_product"
+                ])
                 workflow = await client.call_tool("get_research_workflow")
                 self.assertFalse(workflow.isError, workflow.content)
                 self.assertIn("记录与交付", workflow.structuredContent["workflow"])

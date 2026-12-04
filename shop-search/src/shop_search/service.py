@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from .input import normalize_entries, normalize_queries, normalize_request
 from .planning import NEXT_ACTION
-from .providers import OfflineProvider, ProviderError, SearchProvider
+from .providers import OfflineProvider, ProviderError, ProviderUnavailable, SearchProvider
 
 
 RUN_ID = re.compile(r"[0-9a-f]{32}\Z")
@@ -70,14 +70,20 @@ def _refresh(report):
         {**last["content"], "author": last["author"], "entry_id": last["id"]} if current else None
     )
     events = report["queries"]
+    tavily_events = [event for event in events if event["provider"] == "tavily"]
     report["budget_used"] = {
         "queries": len(events),
         "elapsed_seconds": round(sum(event.get("seconds", 0) for event in events), 3),
         "http_requests": sum(event["http_requests"] for event in events)
         if all("http_requests" in event for event in events) else None,
         "provider_cost": None if events else 0,
-        "scope": "Optional provider calls only; external AI tool usage is not measured here.",
+        "scope": "Shop Search provider calls only; external AI tool usage is not measured here.",
     }
+    if tavily_events:
+        report["budget_used"]["tavily_credits"] = (
+            sum(event["provider_credits"] for event in tavily_events)
+            if all(type(event.get("provider_credits")) is int for event in tavily_events) else None
+        )
     report["next_action"] = NEXT_ACTION
     report["updated_at"] = _utc_now()
 
@@ -125,11 +131,18 @@ def _execute_pending(report, state_dir, provider):
         except ProviderError as exc:
             event.update(status="error", error=str(exc))
             errors = True
+            if isinstance(exc, ProviderUnavailable):
+                report["stop_reason"] = "provider_unavailable"
+                break
         finally:
             event["seconds"] = round(time.monotonic() - started, 3)
             after = getattr(provider, "requests_made", None)
             if type(before) is int and type(after) is int:
                 event["http_requests"] = after - before
+            if provider.name == "tavily":
+                event["provider_credits"] = getattr(provider, "last_credits", None)
+            if unavailable := getattr(provider, "last_unresponsive_engines", []):
+                event["unresponsive_engines"] = list(unavailable)
             _checkpoint(report, state_dir)
     else:
         report["stop_reason"] = "provider_errors" if errors else "awaiting_agent"

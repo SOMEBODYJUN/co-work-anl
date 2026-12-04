@@ -49,16 +49,21 @@ shop-search audit RUN_ID
 
 assessment 的 content 必须包含 `status`（recommended/options/insufficient/no_match）、`summary` 与 `recommended`（candidate 条目 ID 列表）。结论标注作者。程序不鉴定这个判断是否正确。后续新材料或查询会使旧结论退出当前展示，保留原记录，等待 AI 复查并提交新 assessment。
 
-### 可选搜索适配器
+### 运行独立搜索 API
 
-AI 可直接用宿主的搜索，不必另接服务。若已有有权使用且启用 JSON 的 SearXNG，可传入 **AI 自己写的** 查询列表：
+CLI 和本地 stdio MCP 共用搜索供应商配置。使用自托管或已有授权且启用 JSON 的 SearXNG：
 
 ```sh
+export SHOP_SEARCH_PROVIDER=searxng
 export SHOP_SEARCH_SEARXNG_URL=https://your-search.example.com
-shop-search resume RUN_ID --queries queries.json
+shop-search doctor
+printf '%s\n' '["不锈钢杯 茶垢 清洁泡腾片 使用说明","水杯 茶垢 泡腾片 site:jd.com"]' \
+  | shop-search resume RUN_ID --queries -
 ```
 
-`queries.json` 是字符串数组。程序执行查询、保存线索、处理错误和统计额度；不会为 AI 编排查询。外部网页仍需 AI 打开阅读。记录预算仅计算经本工具发出的搜索，宿主的调用和费用由 AI 在记录中另列，不能混算为零。
+有 Tavily 密钥时把 `TAVILY_API_KEY` 放入进程环境并设置 `SHOP_SEARCH_PROVIDER=tavily`。CLI 可用 `resume RUN_ID --provider tavily --queries queries.json` 显式切换同一调查的搜索服务。旧的 `--searxng-url` 仍可直接选择 SearXNG。MCP 先调用 `get_search_status`，再把字符串列表传给 `resume_research(run_id, queries=[...])`。
+
+每条执行记录显示供应商、结果状态、实际 HTTP 请求数。SearXNG 有返回时记录上游引擎及部分失败，Tavily 记录接口回报的积分。选择的搜索源缺少配置时保留待执行队列，访问或限流错误时保留尚未执行的查询。缓存命中不产生新请求，缓存存在单进程内。AI 打开原文、判断覆盖、修正方案并继续查。宿主搜索单独记录。
 
 运行文件默认保存在 `.shop-search/`，可用全局 `--state-dir` 指定。请求和条目接口分别用 `schema request`、`schema entry` 查看。CLI 退出码 0 表示命令执行成功，不代表推荐正确或研究已经完成。
 

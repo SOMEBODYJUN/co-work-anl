@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from shop_search.providers import OfflineProvider, ProviderError
+from shop_search.providers import OfflineProvider, ProviderError, ProviderUnavailable
 from shop_search.service import audit, load, resume, search
 
 
@@ -94,6 +94,24 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(pending["pending_queries"], ["agent query"])
         self.assertEqual(pending["queries"], [])
         self.assertEqual(pending["budget_used"]["queries"], 0)
+
+    def test_provider_unavailable_keeps_remaining_queries_and_unknown_credit_cost(self):
+        class UnavailableTavily(FixtureProvider):
+            name = "tavily"
+
+            def search(self, query, **kwargs):
+                self.requests_made += 1
+                raise ProviderUnavailable("HTTP 401")
+
+        initial = self.start()
+        provider = UnavailableTavily()
+        report = resume(initial["run_id"], state_dir=self.directory, provider=provider,
+                        queries=["first", "second"])
+        self.assertEqual(report["stop_reason"], "provider_unavailable")
+        self.assertEqual(report["pending_queries"], ["second"])
+        self.assertEqual(report["queries"][0]["status"], "error")
+        self.assertEqual(report["budget_used"]["http_requests"], 1)
+        self.assertIsNone(report["budget_used"]["tavily_credits"])
 
     def test_elapsed_budget_stops_before_next_call(self):
         initial = self.start(budget={"max_seconds": 1})

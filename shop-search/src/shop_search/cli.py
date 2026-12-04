@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-from .providers import OfflineProvider, SearxngProvider
+from .providers import configured_provider, provider_status
 from .reporting import render
 from .service import load, resume, search
 
@@ -35,10 +35,11 @@ def _dump(payload):
 
 
 def _provider(args):
-    endpoint = args.searxng_url or os.getenv("SHOP_SEARCH_SEARXNG_URL")
-    if args.offline or not endpoint:
-        return OfflineProvider()
-    return SearxngProvider(endpoint)
+    if args.offline:
+        return configured_provider("offline")
+    if args.searxng_url:
+        return configured_provider("searxng", searxng_url=args.searxng_url)
+    return configured_provider(args.provider)
 
 
 def _request(args):
@@ -71,6 +72,8 @@ def _output(report, output_format):
 
 def _network_options(parser):
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--provider", choices=("searxng", "tavily", "offline"),
+                       help="use exactly this provider; credentials are read from the environment")
     group.add_argument("--searxng-url", metavar="URL", help="configured SearXNG instance")
     group.add_argument("--offline", action="store_true", help="do not use a search provider")
 
@@ -107,11 +110,11 @@ def _parser():
     command = commands.add_parser("schema")
     command.add_argument("kind", choices=("request", "report", "entry"))
     commands.add_parser("workflow", help="read the complete AI research workflow before starting or resuming")
-    commands.add_parser("doctor")
+    _network_options(commands.add_parser("doctor"))
     return parser
 
 
-def _status():
+def _status(provider):
     try:
         sdk = version("mcp")
     except PackageNotFoundError:
@@ -123,6 +126,7 @@ def _status():
         "automatic_semantic_judgment": False,
         "search_on_start": False,
         "searxng": "configured" if os.getenv("SHOP_SEARCH_SEARXNG_URL") else "unconfigured",
+        "search": provider_status(provider),
         "mcp_sdk": sdk,
     }
 
@@ -153,7 +157,7 @@ def main(argv=None):
         elif args.command == "workflow":
             print(files("shop_search").joinpath("data", "workflow.md").read_text(encoding="utf-8").rstrip())
         else:
-            _dump(_status())
+            _dump(_status(_provider(args)))
     except FileNotFoundError:
         print("shop-search: requested file or research run was not found", file=sys.stderr)
         return 2

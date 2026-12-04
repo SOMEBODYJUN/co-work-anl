@@ -5,9 +5,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from threading import Thread
 import unittest
+from unittest.mock import patch
 from urllib.parse import parse_qs
+from urllib.request import ProxyHandler, build_opener
 
-from shop_search.providers import OfflineProvider, ProviderError, SearxngProvider
+from shop_search.providers import (
+    OfflineProvider, ProviderError, SearxngProvider, TavilyProvider, configured_provider, provider_status,
+)
 
 
 @contextmanager
@@ -18,7 +22,10 @@ def searxng_server(*responses):
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             form = self.rfile.read(int(self.headers["Content-Length"]))
-            requests.append((self.path, parse_qs(form.decode("ascii"))))
+            if self.headers.get("Content-Type") == "application/json":
+                requests.append((self.path, json.loads(form), self.headers.get("Authorization")))
+            else:
+                requests.append((self.path, parse_qs(form.decode("ascii"))))
             status, headers, body = next(pending, (500, {}, b"Unexpected request"))
             self.send_response(status)
             for name, value in headers.items():
@@ -122,6 +129,34 @@ class ProviderTests(unittest.TestCase):
             SearxngProvider("https://example.test", timeout=float("nan"))
         with self.assertRaisesRegex(ProviderError, "retries"):
             SearxngProvider("https://example.test", retries=10)
+
+    def test_tavily_sends_chinese_query_and_accounts_for_cache_hits(self):
+        key = "test-key"
+        lead = {"url": "https://example.test/item", "title": "清洁泡腾片", "content": "摘要"}
+        payload = {"results": [lead, lead], "usage": {"credits": 1}}
+        with searxng_server((200, {}, json.dumps(payload).encode())) as (url, requests):
+            with patch.object(TavilyProvider, "_endpoint", url):
+                provider = TavilyProvider(key)
+                provider._opener = build_opener(ProxyHandler({}))
+                expected = [{"url": lead["url"], "title": lead["title"], "snippet": "摘要"}]
+                self.assertEqual(provider.search("茶垢 泡腾片", market="cn", limit=3), expected)
+                self.assertEqual(provider.last_credits, 1)
+                self.assertEqual(provider.search("茶垢 泡腾片", market="cn", limit=2), expected)
+                self.assertEqual(provider.last_credits, 0)
+                self.assertEqual(provider.requests_made, 1)
+        self.assertEqual(len(requests), 1)
+        _, body, authorization = requests[0]
+        self.assertEqual((body["query"], body["country"], body["search_depth"]), ("茶垢 泡腾片", "china", "basic"))
+        self.assertTrue(body["include_usage"])
+        self.assertFalse(body["auto_parameters"])
+        self.assertEqual(authorization, "Bearer " + key)
+        self.assertNotIn(key, str(body))
+
+    def test_explicit_provider_missing_key_does_not_fall_back(self):
+        with patch.dict("os.environ", {"SHOP_SEARCH_SEARXNG_URL": "https://example.test"}, clear=True):
+            self.assertEqual(provider_status(configured_provider()), {"provider": "searxng", "configured": True})
+            self.assertEqual(provider_status(configured_provider("tavily")),
+                             {"provider": "tavily", "configured": False})
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ Claude、DeepSeek、ChatGPT Work 等名称不构成已经接入或验收的证�
 
 在项目目录安装 `python -m pip install .`，执行 `shop-search doctor` 后让 AI 使用 CLI。创建运行只建档，后续查询和语义工作由 AI 主动推进。查看 README 的调用示例及 `shop-search schema entry`。
 
-CLI 用全局 `--state-dir` 配置目录。宿主搜索无需配置 SearXNG，把实际搜索、页面读取和判断保存为条目即可。可选适配器仅执行 AI 传入的具体查询。
+CLI 用全局 `--state-dir` 配置目录。需要走独立搜索 API 时，先设置 `SHOP_SEARCH_PROVIDER=searxng` 与 `SHOP_SEARCH_SEARXNG_URL`，或设置 `SHOP_SEARCH_PROVIDER=tavily` 与 `TAVILY_API_KEY`。随后用 `doctor` 查看配置，用 `resume --queries` 执行 AI 选择的具体查询。配置就绪仅表示参数存在，实际调用和结果写入运行日志。宿主搜索和网页读取可以作为另行记账的工具。
 
 ## 本地 MCP
 
@@ -25,6 +25,7 @@ shop-search-mcp --state-dir /absolute/path/to/runs
 | --- | --- |
 | get_research_workflow | 读取随安装包提供的完整研究流程 |
 | get_research_schema | 查询 request/entry/report 的 JSON Schema |
+| get_search_status | 查看本 MCP 进程选中的搜索服务是否已配置 |
 | research_product | 创建空研究记录，返回 AI 下一步说明 |
 | get_research_report | 读取本地已保存的记录 |
 | resume_research | 追加 AI 条目，执行明确传入的查询，继续原运行 |
@@ -33,6 +34,6 @@ shop-search-mcp --state-dir /absolute/path/to/runs
 
 ## HTTP 和插件源目录
 
-`shop-search-mcp --transport streamable-http` 仅绑定本机回环地址，提供 schema 与新建工具；不开放已有记录读取或续写，避免凭运行编号访问其他人的研究。它不是可直接用于多用户的完整远程部署。云端完整研究续接还需认证、用户隔离、配额和相应协议设计，当前不声称已完成。
+`shop-search-mcp --transport streamable-http` 仅绑定本机回环地址，提供 schema、搜索源状态和新建工具。完整研究通过本地 stdio 流程访问。云端完整研究续接还需认证、用户隔离、配额和相应协议设计。
 
 `plugins/shop-search/` 保留本地插件开发源目录：plugin.json、mcp.json 和流程 Skill。需要预先安装 Python MCP 工具。打包通过不代表任何客户端已经安装，manifest 的现行客户端兼容性还需在目标平台验证。想直接使用研究流程，无需安装这个开发插件。

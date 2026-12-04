@@ -87,5 +87,19 @@ def render(report):
             title = link or _text(entry["content"].get("title", entry["id"]))
             lines.append(f"- {_text(entry['id'])} · {title} · 提交者 {_text(entry['author'])}")
         lines.append("")
-    lines.append(f"运行编号 `{report['run_id']}` · {len(report.get('queries', []))} 次工具查询 · {len(entries)} 条研究记录")
+    queries = report.get("queries", [])
+    if queries:
+        lines.extend(["## 搜索 API 调用", ""])
+        for event in queries:
+            count = event.get("http_requests")
+            attempts = str(count) if count is not None else "未知"
+            line = (f"- {_text(event['provider'])} · {_text(event['status'])} · "
+                    f"HTTP 请求 {attempts} · {_text(event['results'])} 条线索 · {_text(event['query'])}")
+            if error := event.get("error"):
+                line += f" · {_text(error)}"
+            if engines := event.get("unresponsive_engines"):
+                line += " · 未响应引擎 " + "、".join(_text(engine) for engine in engines)
+            lines.append(line)
+        lines.append("")
+    lines.append(f"运行编号 `{report['run_id']}` · {len(queries)} 次工具查询 · {len(entries)} 条研究记录")
     return "\n".join(lines)
