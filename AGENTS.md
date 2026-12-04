@@ -1,5 +1,9 @@
 > Co-Worker 分支约定：当前仓库为 `SOMEBODYJUN/co-work-anl`，本研究线为 `research/ppa`。下文 `origin/main` 是原 PPA 仓库的发布目标；在本仓库中执行发布时使用 `origin/research/ppa`。搬运和仓库维护任务按用户当前目标执行，不自动启动数学验收。来源、保全增量和按需拉取见 [PPA 分支说明](PPA-WORKSPACE.md)。
 
+## 探索性 BOSS 研究工作室
+
+本分支同时支持 DD/PPA 的探索性数学研究。BOSS 与三个子代理的角色、RUN 公屏、`HYP-*` 条件假设和正式入库边界见 [PPA 探索性数学研究工作室](research/ppa-studio/README.md)，启动提示词见 [prompts/research-runtime.md](prompts/research-runtime.md)。当前分支没有通用 `work.py` 运行器，先按 RUN 目录手动运行。探索 RUN 不自动启动或勾选 DD2 验收清单；通过研究协议核验后，才回流 `CLAIMS.md`、`RESEARCH_STATE.md`、`FAILED_ROUTES.md` 和 `research/graph.json`。
+
 # Repository research and writing
 
 The active DD1–DD2 task is to finish every item in the [acceptance checklist](research/audit/DD2_ACCEPTANCE_CHECKLIST.md) under the author's [original protocol](research/topics/dd2/DD2_FINAL_ACCEPTANCE_PROTOCOL.md). At the start of a new review session, read the [DD2 explanation and self-check](research/audit/DD2_PRO_START_HERE.md). Then work on the first unchecked item. Record its answer, evidence and independent verification in the checklist, then check, commit and push that item before taking the next one. Open and partial work remains unchecked. Use the [audit entry](research/audit/DD2_FINAL_ACCEPTANCE.md) for prior evidence. Deliver the completed checklist from origin/main only after the final checker passes.

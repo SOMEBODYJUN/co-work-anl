@@ -64,6 +64,14 @@ RUN: 唯一编号
 
 公屏是 RUN 的可追踪状态表，不是自由聊天记录。每一行绑定一个报告或代码产物，并记录发布者、版本、状态、证据链接和下一动作。BOSS 只能追加新行或明确更正旧行，不能静默改写历史。
 
+`BOARD.md` 的每条记录使用同一组字段，便于公屏只展示短信息而保留完整报告。
+
+```text
+时间 | 发布者 | 对象/报告 | 版本 | 状态 | 证据 | 未闭义务 | 下一动作
+```
+
+公屏先发布三个独立报告的摘要，再发布 BOSS 的冲突表和复核决定。子代理不能通过互相读取草稿来形成“多数票”；第二轮只读取已经发布的摘要和 BOSS 指定的复核任务。
+
 建议的 RUN 目录如下。
 
 ```text
@@ -107,3 +115,20 @@ PPA 分支可以提出比 DD2 清单更宽的探索问题。探索 RUN 不自动
 5. 在 `DECISION.md` 中写明提升、保留、否定或暂缓，以及对应文件路径。
 
 当前分支缺少通用运行器时，以上目录和文件仍可手动使用。运行器接入后，应让运行器只负责创建 RUN、收集报告和发布公屏，不替 BOSS 判断数学真值。
+
+## 当前分支的实际启动方式
+
+当前 PPA 分支没有通用 `work.py` 或 `tools/research_runtime.py`。首次运行时，在仓库根目录执行：
+
+```sh
+run_id=RUN-YYYYMMDD-topic
+mkdir -p "research/runs/$run_id/reports" "research/runs/$run_id/artifacts"
+touch "research/runs/$run_id/SPEC.md" \
+      "research/runs/$run_id/BOARD.md" \
+      "research/runs/$run_id/DECISION.md" \
+      "research/runs/$run_id/reports/constructor.md" \
+      "research/runs/$run_id/reports/adversary.md" \
+      "research/runs/$run_id/reports/translator.md"
+```
+
+BOSS 先填写 `SPEC.md`，再把同一份规格和定义版本分别交给三个子代理。每一轮公屏和报告都提交到 `research/ppa`，完成后按上面的收束表决定是否回流规范层。未来若接入运行器，运行器应生成相同目录和字段，不能另建一套状态账本。
