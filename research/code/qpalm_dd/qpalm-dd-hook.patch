@@ -1,0 +1,8 @@
+--- a/QPALM/src/qpalm.c
++++ b/QPALM/src/qpalm.c
+@@ -494,0 +495,2 @@
++extern c_int qpalm_try_dd(QPALMWorkspace *work);
++
+@@ -555 +557 @@
+-        else if (check_subproblem_termination(work) || (no_change_in_active_constraints == 3))
++        else if (check_subproblem_termination(work) || (no_change_in_active_constraints == 3) || qpalm_try_dd(work))

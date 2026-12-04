@@ -8,6 +8,8 @@
 
 [跨领域复算](code/dd_application_probe/transfer_checks.py)核验随机真图误差规则、Hölder 旋转的相对余量、有理无穷乘积的截断及精确恢复位数。证明与范围见[跨领域推广](candidates/dd_cross_domain_transfer.md)。
 
+[QPALM 原生 C 对照](code/qpalm_dd)包含固定上游补丁和构建脚本，复算三个 QPLIB 原始问题、15 个公开 MPC 样例状态及 162 个盒约束平滑问题。原图映射、独立 KKT 检查、实际结果和适用范围见[原生求解器报告](candidates/dd_qpalm_native.md)。
+
 ## DD2 稿件结构与公式核对
 
 [verify_outline.py](code/dd2/verify_outline.py) 核 [DD2 任务书](manuscripts/dd2/DD2_outline_and_pro_handoff.md) 的六节次序、C400–C406 的可追踪性及七个精确有理式检查。运行命令和实际输出见任务书。

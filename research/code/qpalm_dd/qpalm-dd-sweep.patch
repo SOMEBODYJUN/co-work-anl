@@ -1,0 +1,45 @@
+--- a/QPALM/src/qpalm.c
++++ b/QPALM/src/qpalm.c
+@@ -494,0 +495,28 @@
++extern int dd_probe, dd_newton_steps, dd_guard_fallbacks, dd_admits_early;
++extern double dd_beta;
++
++static int dd_check(const QPALMWorkspace *work, int baseline) {
++    if (!dd_probe) return baseline;
++    c_float vmax = 1 + 4 * dd_beta;
++    c_float dinv = 1 / work->gamma;
++    c_float sinv = work->sigma_inv[0];
++    c_float d12 = sqrt(dinv * sinv) * (1 + vmax);
++    c_float d22 = sinv * vmax * (1 + vmax);
++    c_float ell = sqrt(dinv * dinv + 2 * d12 * d12 + d22 * d22);
++    c_float contraction = 0.9;
++    c_float delta = sqrt(1 + ell * ell) - ell / contraction;
++    if (delta <= 0) return baseline;
++    c_float residual = 0, shift = 0;
++    for(size_t j = 0; j < work->data->n; ++j) {
++        c_float r = work->dphi[j];
++        c_float w = r - (work->x[j] - work->x0[j]) * dinv;
++        residual += work->gamma * r * r;
++        shift += work->gamma * w * w;
++    }
++    for(size_t j = 0; j < work->data->m; ++j)
++        shift += work->sigma[j] * work->pri_res[j] * work->pri_res[j];
++    int accepted = isfinite(residual) && isfinite(shift) && residual <= delta * delta * shift;
++    if (accepted && !baseline) ++dd_admits_early;
++    return accepted;
++}
++
+@@ -503,0 +532 @@
++    work->gamma_maxed = TRUE;
+@@ -555,2 +584,3 @@
+-        else if (check_subproblem_termination(work) || (no_change_in_active_constraints == 3))
+-        {
++        else if (dd_check(work, check_subproblem_termination(work)))
++        {
++            /* This controlled sweep disables the active-set shortcut in both variants. */
+@@ -581 +611,2 @@
+-        {
++        {
++            ++dd_guard_fallbacks;
+@@ -604,0 +636 @@
++            ++dd_newton_steps;
