@@ -145,7 +145,7 @@ func (s *Server) claudeDesktopAction(w http.ResponseWriter, r *http.Request) {
 			return s.startClaudeDesktop()
 		default:
 			s.setMessage("正在关闭 Claude Desktop…")
-			return s.runDesktopScript("sudo systemctl stop cage-claude-desktop.service", 30*time.Second)
+			return s.runDesktopScript("关闭 Claude Desktop", "sudo systemctl stop cage-claude-desktop.service", 30*time.Second)
 		}
 	})
 }
@@ -162,7 +162,7 @@ func (s *Server) startClaudeDesktop() error {
 	defer clear(key)
 	script := `test "$(dpkg-query -W -f='${Status}' claude-desktop 2>/dev/null)" = 'install ok installed' || { echo '请先安装 Claude Desktop。'; exit 1; }
 ` + cage.ClaudeDesktopProvisionScript()
-	if err = s.runDesktopScript(script, 20*time.Second); err != nil {
+	if err = s.runDesktopScript("准备 Claude Desktop 会话", script, 20*time.Second); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(s.operationContext(), 55*time.Second)
@@ -176,7 +176,7 @@ func (s *Server) startClaudeDesktop() error {
 	return nil
 }
 
-func (s *Server) runDesktopScript(script string, timeout time.Duration) error {
+func (s *Server) runDesktopScript(operation, script string, timeout time.Duration) error {
 	ctx, cancel := context.WithTimeout(s.operationContext(), timeout)
 	defer cancel()
 	// A guest cgroup owns apt and all descendants, including across SSH loss.
@@ -201,7 +201,7 @@ func (s *Server) runDesktopScript(script string, timeout time.Duration) error {
 			_, _ = s.guest(cleanup, "sudo systemctl stop cage-desktop-operation.service")
 			return ctx.Err()
 		}
-		return executionFailure("准备或关闭 Claude Desktop", err, s.jobs.snapshot().Log)
+		return executionFailure(operation, err, s.jobs.snapshot().Log)
 	}
 	return nil
 }

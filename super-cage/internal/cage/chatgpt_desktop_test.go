@@ -28,6 +28,9 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"failed-download", "update", "amd64", "26.1", "index uri download", true},
 		{"failed-refresh", "update", "amd64", "26.1", "index uri download refresh", true},
 		{"failed-dependencies", "update", "amd64", "26.1", "index uri download refresh prefetch", true},
+		{"missing-service", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit install", false},
+		{"stop-failed", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit", true},
+		{"service-state-unavailable", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit", true},
 		{"up-to-date", "update", "amd64", "26.2", "index uri", false},
 		{"newer-install", "install", "amd64", "26.3", "index uri", false},
 		{"update", "update", "arm64", "26.1", "index uri download refresh prefetch stop install", false},
@@ -95,7 +98,21 @@ set -eu
 record() { printf '%s\n' "$1" >> "$TEST_LOG"; }
 case "${0##*/}" in
   flock) exit 0 ;;
-  systemctl) exit 3 ;;
+  systemctl)
+    case "$1" in
+      is-active) exit 3 ;;
+      show)
+        record check-unit
+        case "$TEST_CASE" in
+          missing-service) printf 'LoadState=not-found\nActiveState=inactive\n'; exit 4 ;;
+          stop-failed) printf 'LoadState=loaded\nActiveState=active\n' ;;
+          service-state-unavailable) exit 1 ;;
+          *) exit 99 ;;
+        esac
+        ;;
+      *) exit 99 ;;
+    esac
+    ;;
   dpkg)
     case "$1" in
       --print-architecture) printf '%s' "$TEST_ARCH" ;;
@@ -146,7 +163,10 @@ case "${0##*/}" in
     ;;
   sudo)
     case " $* " in
-      *' systemctl stop cage-chatgpt-desktop.service ') record stop ;;
+      *' systemctl stop cage-chatgpt-desktop.service ')
+        record stop
+        case "$TEST_CASE" in missing-service|stop-failed|service-state-unavailable) exit 1 ;; esac
+        ;;
       *' --download-only '*)
         case " $* " in *' --reinstall '*) record prefetch-reinstall ;; *) record prefetch ;; esac
         test "$TEST_CASE" != failed-dependencies

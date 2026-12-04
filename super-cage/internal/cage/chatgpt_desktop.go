@@ -27,8 +27,28 @@ func ChatGPTDesktopUpdateScript() string {
 	return chatgptDesktopPackageScript("update")
 }
 
+// A package can be installed even if the workbench was interrupted before it
+// registered the systemd unit. Skip only a unit confirmed missing and inactive.
+const chatgptDesktopStopFunction = `
+cage_stop_chatgpt_desktop() {
+  local unit=cage-chatgpt-desktop.service message states status=0
+  message=$(sudo systemctl stop "$unit" </dev/null 2>&1) || status=$?
+  if [ "$status" -eq 0 ]; then return 0; fi
+  states=$(systemctl show --property=LoadState --property=ActiveState "$unit" 2>/dev/null) || true
+  if grep -qx 'LoadState=not-found' <<<"$states" && grep -qx 'ActiveState=inactive' <<<"$states"; then
+    return 0
+  fi
+  printf '%s\n' "$message" >&2
+  return "$status"
+}
+`
+
+func ChatGPTDesktopStopScript() string {
+	return chatgptDesktopStopFunction + "cage_stop_chatgpt_desktop\n"
+}
+
 func chatgptDesktopPackageScript(action string) string {
-	return "set -euo pipefail\n" + ToolInstallPrelude() + chatgptDesktopInstall +
+	return "set -euo pipefail\n" + ToolInstallPrelude() + chatgptDesktopStopFunction + chatgptDesktopInstall +
 		"\ncage_install_chatgpt " + action + " <<'CAGE_CHATGPT_REPOSITORY_KEY'\n" +
 		chatgptRepositoryKey + "CAGE_CHATGPT_REPOSITORY_KEY\n" + ChatGPTDesktopProvisionScript()
 }

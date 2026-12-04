@@ -43,11 +43,27 @@ jobs:
           make cage-ui
           npm --prefix ui run lint
           npm --prefix ui test
+      - name: Simulate the ChatGPT browser sign-in and return
+        working-directory: super-cage/ui
+        run: |
+          playwright_dir="$RUNNER_TEMP/cage-playwright"
+          npm install --prefix "$playwright_dir" --no-package-lock --no-audit --no-fund playwright@1.65.0
+          chrome=$(command -v google-chrome)
+          export CAGE_PLAYWRIGHT_MODULE="$playwright_dir/node_modules/playwright"
+          export CAGE_TEST_BROWSER_PATH="$chrome"
+          export CAGE_UI_URL=http://127.0.0.1:5198
+          node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5198 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 "$CAGE_UI_URL" -o /dev/null
+          node scripts/chatgpt-login-smoke.mjs
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard
           go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktopPackageMaintenance|DesktopStartLeavesOtherApplicationRunning|GuestRevision.*|Gate.*)$'
           go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Maintenance.*)$'
+      - name: Verify interrupted package downloads resume and validate the checksum
+        run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
   package:
     name: Windows x64 unsigned installer
     runs-on: windows-2025
@@ -67,6 +83,8 @@ jobs:
           corresponding-sources: true
       - name: Verify the Windows updater channel and native shell
         run: dotnet run --project desktop/windows.tests/Cage.Windows.Tests.csproj
+      - name: Verify Windows guest firmware and WHPX configuration
+        run: go test github.com/lima-vm/lima/v2/pkg/driver/qemu -run '^Test(WindowsFirmwareArgument|WindowsPackagedFirmwareBeatsOldUserCopy|WHPXMachineCompatibility|WHPXQEMU64Features|WindowsCPUResolution|QemuExecutionErrorWindows)$'
       - name: Build the installer from the checked-out commit
         env:
           CAGE_BUILD_REF: ${{ github.sha }}

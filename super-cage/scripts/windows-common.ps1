@@ -328,7 +328,10 @@ function Assert-WindowsQemuRuntime {
         if ($version -notmatch 'version \d+\.\d+\.\d+') { throw "Invalid QEMU version output from $binary." }
     }
     if ($Firmware) {
-        $directories = (Invoke-WindowsQemuProbe (Join-Path $Directory 'qemu-system-x86_64.exe') @('-L', 'help')) -split '\r?\n'
+        $systemQemu = Join-Path $Directory 'qemu-system-x86_64.exe'
+        $accelerators = Invoke-WindowsQemuProbe $systemQemu @('-M', 'none', '-accel', 'help')
+        if ($accelerators -notmatch '(?m)^[ \t]*whpx[ \t]*\r?$') { throw 'The packaged QEMU runtime lacks WHPX support.' }
+        $directories = (Invoke-WindowsQemuProbe $systemQemu @('-L', 'help')) -split '\r?\n'
         $bundled = [IO.Path]::GetFullPath((Join-Path $Directory 'share')).TrimEnd('\', '/')
         $found = $directories | Where-Object { $_ -and [IO.Path]::GetFullPath($_).TrimEnd('\', '/') -eq $bundled }
         if (-not $found) { throw 'QEMU cannot locate its bundled firmware after relocation.' }

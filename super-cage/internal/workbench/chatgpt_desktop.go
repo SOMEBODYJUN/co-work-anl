@@ -152,14 +152,13 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			return s.startChatGPTDesktop()
 		case "remove":
 			s.setMessage("正在卸载 ChatGPT，保留客机内的项目和登录资料…")
-			return s.runDesktopScript(`set -eu
-sudo systemctl stop cage-chatgpt-desktop.service
+			return s.runDesktopScript("卸载 ChatGPT", cage.ChatGPTDesktopStopScript()+`
 sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=30 remove -y --no-download chatgpt </dev/null
 sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop
 `, 90*time.Second)
 		default:
 			s.setMessage("正在关闭 ChatGPT…")
-			return s.runDesktopScript("sudo systemctl stop cage-chatgpt-desktop.service", 30*time.Second)
+			return s.runDesktopScript("关闭 ChatGPT", cage.ChatGPTDesktopStopScript(), 30*time.Second)
 		}
 	})
 }
@@ -176,7 +175,7 @@ func (s *Server) startChatGPTDesktop() error {
 	defer clear(key)
 	script := `test "$(dpkg-query -W -f='${Status}' chatgpt 2>/dev/null)" = 'install ok installed' || { echo '请先安装 ChatGPT。'; exit 1; }
 ` + cage.ChatGPTDesktopProvisionScript()
-	if err = s.runDesktopScript(script, 20*time.Second); err != nil {
+	if err = s.runDesktopScript("准备 ChatGPT 桌面会话", script, 20*time.Second); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(s.operationContext(), 55*time.Second)

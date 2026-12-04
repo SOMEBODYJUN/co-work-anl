@@ -90,7 +90,7 @@ cage_install_chatgpt() (
   # Fetch dependencies while the app is available. APT still needs to resolve
   # the local file at install time, so the final command uses the same proxy.
   cage_chatgpt_apt install "${install_options[@]}" --download-only "$archive"
-  if [ "$action" = update ]; then sudo systemctl stop cage-chatgpt-desktop.service </dev/null; fi
+  if [ "$action" = update ]; then cage_stop_chatgpt_desktop; fi
   cage_chatgpt_apt install "${install_options[@]}" "$archive"
   test "$(dpkg-query -W -f='${Status}\t${Version}' chatgpt)" = "install ok installed"$'\t'"$version"
   rm -f -- "$archive"

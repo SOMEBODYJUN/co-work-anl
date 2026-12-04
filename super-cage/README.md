@@ -259,7 +259,7 @@ Windows 版从 `0.1.35` 起支持应用内更新，更早的版本需要先手�
 
 ## Codex Sandbox 分支
 
-`codex-sandbox` 接入 OpenAI 官方 ChatGPT Linux 桌面应用。Codex 位于官方应用内，Debian 客机复用现有 Cage 图形会话、文件门户、密钥环、网络出口和故障关闭路径。当前首先支持 Linux 客机，Windows x64 安装包与 Windows 客机内的官方 ChatGPT 应用仍待适配。
+`codex-sandbox` 将 OpenAI 官方 ChatGPT Linux 桌面应用接入 Debian 13 客机。Codex 位于官方应用内，复用 Cage 的图形会话、文件门户、密钥环和网络保护。Windows x64 宿主机可下载未签名的预览安装包，安装、重装和卸载已通过 CI。Windows 11 家庭版启动 Debian 客机、真实登录和网络切换仍待实机验收。[中文使用说明](docs/guide/chatgpt-codex.md) · [Windows 安装包构建记录](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/codex-sandbox-windows.yml?query=branch%3Acodex-sandbox)
 
 ## 从源码构建
 
