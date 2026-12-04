@@ -2,7 +2,9 @@
 
 ## DD 应用调查的有限复算
 
-[复算程序](code/dd_application_probe/verify.py)核对 Siconos 单接触的两个正则化方程、两个公开仿真快照的谱，以及 C455 和 I13 在同一合成模型上的求值量。固定文件版本、数值环境、参数、输出和证据范围见[应用调查](candidates/dd_application_assessment.md)。
+[复算程序](code/dd_application_probe/verify.py)核对 Siconos 单接触的两个正则化方程、两个公开仿真快照的谱与负割线，以及 C455 和 I13 在同一合成模型上的求值量。固定文件版本、数值环境、参数、输出和证据范围见[应用调查](candidates/dd_application_assessment.md)和[负割线诊断](candidates/dd_application_classes.md#planar-contact)。
+
+[有限感知网络复算](code/dd_application_probe/finite_range_alignment.py)在路径、环和两个网格上核同一隐式方程的分离根与连通候选，记录原方程残差、连通性、实际位移和线性求解次数。参数、运行命令和整类证明见[分支认证](candidates/dd_application_classes.md)。
 
 ## DD2 稿件结构与公式核对
 

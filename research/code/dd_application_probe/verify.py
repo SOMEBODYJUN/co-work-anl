@@ -90,6 +90,62 @@ def report_contact_step(source):
               f"original_PPA_natural_residual={original_residual:.8g}")
 
 
+def report_nonmonotonicity(source):
+    cases = (
+        ("BoxesStack1-i100000-32.hdf5.dat", -190.6, -190.5),
+        ("Capsules-i100-889.dat", -0.676, -0.675),
+    )
+    for name, lower, upper in cases:
+        matrix, q, friction = load_local(source / name)
+        trial = np.zeros_like(q)
+        trial[::3] = 1
+        slip = (matrix @ trial + q).reshape(-1, 3)[:, 1:]
+        slip_norm = np.linalg.norm(slip, axis=1)
+        assert np.all(slip_norm > 0)
+        jacobian = matrix.copy()
+        tangent_rows = matrix.reshape(-1, 3, len(q))[:, 1:, :]
+        jacobian[::3] += friction[:, None] * np.einsum(
+            "ik,ikj->ij", slip / slip_norm[:, None], tangent_rows, optimize=True
+        )
+        _, directions = np.linalg.eigh((jacobian + jacobian.T) / 2)
+        perturbed = trial + 1e-8 * directions[:, 0]
+        for point in (trial, perturbed):
+            blocks = point.reshape(-1, 3)
+            assert np.all(np.linalg.norm(blocks[:, 1:], axis=1) < friction * blocks[:, 0])
+
+        def contact_field(point):
+            velocity = (matrix @ point + q).reshape(-1, 3)
+            velocity[:, 0] += friction * np.linalg.norm(velocity[:, 1:], axis=1)
+            return velocity.ravel()
+
+        step = perturbed - trial
+        secant = np.dot(contact_field(perturbed) - contact_field(trial), step) / np.dot(step, step)
+        assert lower < secant < upper
+        print(f"{name}: interior_contact_secant={secant:.8g}, min_slip={min(slip_norm):.8g}")
+
+
+def report_redundant_sticking():
+    contact_jacobian = np.array([[0, 1, 0], [1, 0, 0], [0, 1, 1], [1, 0, -1]])
+    matrix = contact_jacobian @ contact_jacobian.T
+    spectrum = np.linalg.eigvalsh(matrix)
+    self_stress = np.array([1, 1, -1, -1])
+    transverse = np.array([-1, 1, 1, -1]) / 2
+    assert np.all(matrix @ self_stress == 0)
+    assert np.array_equal(matrix @ transverse, [0, 0, 1, -1])
+    friction = 0.1
+    correction = np.array([0, 0, friction, 0])
+    assert np.dot(correction, self_stress) < 0
+    gamma = friction * spectrum[-1]
+    modulus = spectrum[1] - gamma
+    h, kappa = 2.0, 0.95
+    assert h * gamma**2 < modulus
+    scale = 1 / (h * modulus)
+    delta = np.sqrt(1 + scale**2) - scale / kappa
+    assert 0.1236 < delta < 0.1237
+    print(f"redundant_sticking: modulus={modulus:.8g}, h_max={modulus/gamma**2:.8g}, "
+          f"accepted_relative_error={delta:.8g}")
+
+
 def report_dd1_work():
     with localcontext() as context:
         context.prec = 80
@@ -129,4 +185,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report_spectra(args.siconos_data)
     report_contact_step(args.siconos_data)
+    report_nonmonotonicity(args.siconos_data)
+    report_redundant_sticking()
     report_dd1_work()
