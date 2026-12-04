@@ -12,7 +12,7 @@
 | *-installed-replay.json | 在独立安装wheel的核心venv里再次保存和恢复最终条目 |
 | installation-validation.json | 离线核心安装、继承SDK依赖的MCP安装及实际stdio过程 |
 | [cup-tablets-user-test.md](cup-tablets-user-test.md) | 用户现场新题。保留首轮原生查询与扩展调查、候选变动、来源核验和购买缺口 |
-| [cup-tablets-api-test.md](cup-tablets-api-test.md)、[cup-tablets-api-runs.json](cup-tablets-api-runs.json) | 同一原题用独立搜索 API 实跑。保留 16 次请求、上游失败、原文核验和下一轮补查 |
+| [cup-tablets-api-test.md](cup-tablets-api-test.md)、[cup-tablets-api-runs.json](cup-tablets-api-runs.json) | 同一原题用独立搜索 API 实跑。保留研究的 16 次请求及同预算对照的 8 次请求 |
 
 研究日期使用America/Los_Angeles的2026-12-03，来源记录保留实际UTC读取时间（12-04）。记录中的查询和有用原页统计以各自execution范围为准；复核后补充单列，不能合并冒称在原预算内。
 
