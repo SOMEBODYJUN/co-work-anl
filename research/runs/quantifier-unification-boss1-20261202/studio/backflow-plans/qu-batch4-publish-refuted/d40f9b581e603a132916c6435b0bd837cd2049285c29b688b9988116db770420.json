@@ -1,0 +1,92 @@
+{
+  "plan_id": "qu-batch4-publish-refuted",
+  "freeze_id": "qu-batch4-refuted-r1",
+  "review_id": "qu-batch4-review-refuted-r1",
+  "claim_scope": "local-result",
+  "scope_argument": "只发布准确版本的局部证明、反驳或开放义务登记，保持各truth_status；一般调和阈值、原创性与论文目标未付，贡献边保留完整remaining。",
+  "registration_batch_ref": {
+    "path": "research/workspaces/quantifier-unification-boss1-20261202/records/batch4-registration-refuted.json",
+    "sha256": "0c8d733c5e8032c614a9daa4fc3d8ee1a2c240c209e51fc017fb38a6978de9a9"
+  },
+  "object_ids": [
+    "QU-BLOCK-UNIVERSAL-FAILURE-PRESERVATION-v1"
+  ],
+  "edge_refs": [
+    {
+      "path": "map/edges/quantifier-unification-batch4/qu-batch4-block-obstruction-refutes-universal-preservation.json",
+      "sha256": "26c6d161dc098451903c10ad626f82ac1880bc25bfb62dd6a3557d1cceae9ebf"
+    }
+  ],
+  "candidate_registry_path": "research/workspaces/quantifier-unification-boss1-20261202/backflow/qu-batch4-publish-refuted/proposed.json",
+  "freeze_ref": {
+    "path": "research/runs/quantifier-unification-boss1-20261202/studio/freezes/qu-batch4-refuted-r1/7e43492913bcd7377498086dd9f3e33ec2cdcdf10c782da771ee7a7ad376fef1.json",
+    "sha256": "55b0e07b68ec5c3aa415765c159f956b381d32a46fff9fb0f0d94e33165fab4b",
+    "revision_pin": "7e43492913bcd7377498086dd9f3e33ec2cdcdf10c782da771ee7a7ad376fef1"
+  },
+  "review_ref": {
+    "path": "research/runs/quantifier-unification-boss1-20261202/studio/reviews/qu-batch4-review-refuted-r1/e76ef814b12d8e741861ddac6016a93fc6fab16b39a3b50d384ca12fcf284288.json",
+    "sha256": "9450fa0e694c14ce9333cf8eb4ad187eb6747a73edead90a5766833573701f31",
+    "revision_pin": "e76ef814b12d8e741861ddac6016a93fc6fab16b39a3b50d384ca12fcf284288"
+  },
+  "candidate_registry_ref": {
+    "path": "research/workspaces/quantifier-unification-boss1-20261202/backflow/qu-batch4-publish-refuted/proposed.json",
+    "sha256": "dea88486391bb77797a7a38d61cb184447b9fd701dd17eace0595a8130ce2eef"
+  },
+  "registry_path": "research/registry.json",
+  "validation": {
+    "objects": 1,
+    "materials": 1,
+    "reused_existing_owners": [],
+    "reused_published_group_owners": []
+  },
+  "edge_checks": [
+    {
+      "status": "edge-structure-valid-not-a-mathematical-verdict",
+      "edge_file": "map/edges/quantifier-unification-batch4/qu-batch4-block-obstruction-refutes-universal-preservation.json",
+      "edge_id": "qu-batch4-block-obstruction-refutes-universal-preservation",
+      "edge_status": "accepted",
+      "registry": "research/workspaces/quantifier-unification-boss1-20261202/backflow/qu-batch4-publish-refuted/proposed.json",
+      "proof_scope": "whole",
+      "objects": [
+        "QU-BLOCK-INFINITE-MASS-CRITERION-v1",
+        "QU-BLOCK-UNIVERSAL-FAILURE-PRESERVATION-v1",
+        "QU-BLOCK-UNIVERSAL-OBSTRUCTION-v1"
+      ]
+    }
+  ],
+  "base_registry_ref": {
+    "path": "research/registry.json",
+    "sha256": "80c9f173c86d73ed7e59f7db401fcacf3f50dc3e3ac05b2d2abf959c2a0761ab"
+  },
+  "status": "backflow-plan-ready-local-not-published",
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/quantifier-unification-boss1-20261202/backflow/qu-batch4-publish-refuted/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "map/edges/quantifier-unification-batch4/qu-batch4-block-obstruction-refutes-universal-preservation.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "instruction": "Main reviews and serially registers/checkpoints these exact bytes using existing tools. This receipt did not change canonical registration, prove mathematics or confirm a push."
+}

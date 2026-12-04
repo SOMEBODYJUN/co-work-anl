@@ -2,6 +2,14 @@
 
 Boss1，接着研究 `quantifier-unification`。你是本 RUN 的 Main，负责路线选择、派工、结果合成、研究存档和发布。当前 Git 分支是 `rebuild/research-v2`，研究存档是 `archives/quantifier-unification`，RUN 是 `quantifier-unification-boss1-20261202`。
 
+## 从最新断点接着做
+
+先读 [Boss1 工作区](../workspaces/Boss1/README.md)、本 RUN 的 Main journal 和 [原创论文验收](../acceptance.md)。原题仍保留全部范围；当前主攻固定为调和理想的正 mod-`I_h` 伪交阈值。已支付 `𝔭≤p(I_h)≤𝔟`，不要重复把上界列为欠项。
+
+[Batch4 正文](../state/batch4-block-obstruction.md)排除了对任意 SFIP 失败族使用固定有限块的普遍回收桥，并给出实权重实现、趋零稀化与普遍回收的精确边界。先用最新 registry/context 确认实际发布版本。下一步是专门设计一个 `𝔭` 大小失败族及适应编码，支付对所有正见证的回收；或用实质不同的 `<𝔟` 下界/明确分离模型路线推进。不要再把“总权重发散”“输入是经典塔”或“增加向下遗传约束就能强迫重块”当成未证明的桥。
+
+最近先例和快速证伪试验见 [Batch4 资料与路线](../workspaces/Boss1/batch4-idea-sources.md)。一般精确值和全球新颖性仍待核，不能根据旧问题或搜索缺失宣布今天仍公开。已知定理和局部结果应准确入图；论文目标另按验收文件执行，未通过就保持未完成，继续研究并保存真实断点。
+
 ## 第一步
 
 1. 用仓库附带的 `work.py` 执行 `open --token-file`，把 Token 文件路径传给它。

@@ -55,3 +55,35 @@ Batch2九对象与三边由非作者`/root/reviewer`在`qu-batch2-ideal-bridges-
 新增边已实际派给`/root/mathematics`消费：`QU-SUMMABLE-P-BOUNDS-v1`与`qu-batch3-two-bounds-to-harmonic-interval`，要求按完整context核同一见证和剩余，并保存`batch3-consumption-receipt.md`。不是把图投影当证明，也不靠保存的working字段声称离线运行。
 
 下一精确义务已经变化：上界完整证明已支付，不再重复追回。需核历史等号问题的后续，并在`𝔭<𝔟`时检验经典𝔭大小失败族到调和正有限交族的转换，支付“mod-I_h正伪交→原族无限mod-Fin伪交”的回收桥。工作区`batch3-threshold-frontier.md`§5提供朴素块提升失败的待审构造；它不是当前正式对象，不据此否定所有精细转换。当前代理工作与回执全部存盘，未来恢复须查实际平台；本RUN状态表示未闭合研究，不表示后台持续在线。
+
+## Batch 4 恢复：先完成上轮未发布增量
+
+本次会话 `boss1-batch4-resume-20261204` 从用户明确要求的断点恢复。实际远端 HEAD 为 `43b81a8d58ba6870b8d60ced83fa24f7d82ab5e4`，全仓校验修复已推送；本题仍只有 Batch2/3 的12对象与5边。上轮公屏提到的 Batch4 五对象、两边及复核字节不在当前远端或本工作区，不能用历史文字冒充已找回的批准。保留原批次记录，重建本批正文和准确版本，重新真实非作者复核后发布。
+
+已按仓库规则真实派出 `/root/idea_sources`（informed-a，资料与可证伪路线）和 `/root/block_mathematics`（informed-b，证明与登记准备），均为 `gpt-6.1-sol / ultra / fork_turns:none`。Main 为 `/root`。原 obstacle 槽仍未派遣，不把知情挑战者登记为原独立输入代理。子代理辅助派工按实际报告保留，不能据旧 agent ID 宣称仍在线。
+
+路线：先从 Batch3 §5 的一个块编码例子强化为任意固定有限块的普遍失败判据；用发散块质量与逐约束可和误差的精确接口检验回收障碍，再保留专门 p 大小失败族的回收桥为下一义务。资料线同时核最近先例，并准备原创论文验收标准。所有局部定理、反例及已知接口可登记，顶刊目标、全球原创性和一般精确阈值另行验收。
+
+### Batch4 已固定的数学与审查输入
+
+执行线写成 `state/batch4-block-obstruction.md`，完整字节 SHA256 为 `8535879e4e5c39377d9d384482bf59dd768e96a83d1edebb244054beb0503bd2`。Main 逐节亲读：M 给保无限正性⇔块质量liminf>0；T 对任意实际正见证给实际子集稀化且块质量趋零；O 对每个总块质量∞的序列构造𝔠大小SFIP无Fin伪交族，但其提升有正mod-I_h伪交。W1 通过块前段的平方调和和得到可和余块网格，支付实权重的实际集合实现；一般单点块另有反例。R 给发散权重普遍回收⇔权重不趋零。这个后半句的量词是“所有相容族”，不能误说每个趋零族都失败。
+
+正文如实列五名实际证明参与者：Main、`/root/block_mathematics`、`/root/idea_sources` 及两名辅助证明者 `/root/idea_sources/block_audit`、`/root/block_mathematics/check_weight_interface`。两名辅助者虽曾独立推导局部引理，已成为作者，不能再作本批非作者批准。真正挑战者另派 `/root/release_review`，`gpt-6.1-sol / ultra / fork_turns:none`，初始仅读原题和已知背景，未参与候选生成；不占原 obstacle 身份。
+
+五对象按真实状态拆为 proved×3、refuted×1、open×1。工具 `promote` 只允许一份artifact对应同类truth，故采用三份分batch与三个准确冻结，而不是改真值凑工具：`qu-batch4-proved-r1` pin `7136873530ca1a222c6a2ce0df184d28e376e6e6ccd024cbe4815805fb5c79b9`；`qu-batch4-refuted-r1` pin `7e43492913bcd7377498086dd9f3e33ec2cdcdf10c782da771ee7a7ad376fef1`；`qu-batch4-open-r1` pin `1f9684a83bc87a85e26fcaf7fc5a389ec886957cdd6d83928f52b0a14028dff8`。每份覆盖完整正文、最终元数据、两边、来源笔记、正式验收及相关旧依赖。批准、登记、全仓检查与pushed结果未执行前不作已发布声明。
+
+正式验收在 `archives/quantifier-unification/acceptance.md`；JSL只是资料线的一种工作候选，不擅自替用户锁定唯一期刊。已知底座、局部登记、原创论文候选、外部审查分开。来源线又重开十组一手来源并保留关键最终版未取得的限制，当前不确认全球新颖性或今天仍公开。下一候选将检验W1归一化后，任意两组保无限正性有限块对同一F是否有完全相同的伪交存在性；这是新边的下一项具体消费试验，不提前当正式结果。
+
+### Batch4 准确批准、实际回流及下一断点
+
+非作者 `/root/release_review` 完整读过三份freeze并集23个去重文件，对M/T/O/W0/W1/反例/R、五对象元数据、两边ALL及剩余、CH工作笔记的限定范围分别给approve。共享报告 `records/batch4-review-r1.md` SHA `c0c4354809e057396b0015c3182cfb101f00d01f3dd397e8acf26b01478a7575`。三份报告以 `qu-batch4-review-{proved,refuted,open}-r1` 实际记入studio，非程序数学认证，不是全球原创性/外审背书。
+
+Main按 proved→refuted→open 串行promote/register，三个immutable backflow计划为 `qu-batch4-publish-{proved,refuted,open}`。当前本题17对象、7边；全仓4012对象、2824边。两条新增边正式edge-check、全仓check和build均通过，unregistered/pending都是0；完整JSON差分另核旧4007对象、所有旧材料和旧边清单未改变，仅加入本批5对象、1正式材料和2边。具体记录为 `records/batch4-registry-delta-check.json` 与 `records/batch4-verification-summary.json`。
+
+新增边已真实followup给原执行者，并在canonical安装后实际运行两条context。`batch4-consumption-receipt.md`记录准确declaration/registration pins与全部五份ALL正文和证据；E的support_options为空，贡献边仅列research_leads，refutes仅反驳U。原remaining全文保留，没有把open E升级。
+
+消费后的归一化试验已经做完：`batch4-next-route-trial.md`给 `∀F∀正块H,K Pos(H,F)⇔Norm(F)⇔Pos(K,F)` 的完整候选证明；Main亲读通过，尚未作新一轮非作者复核或第六对象登记。它是W1的直接推论，不主张原创，说明同一F上继续微调这种Boolean并块设计无效。
+
+下一精确义务名为 `NORM-P-SFIP-EXCLUSION`：明确构造一个大小𝔭、SFIP且无Fin伪交的F，并证明对每个 `v∈[0,1]^ω`、`v→0`、`Σv=∞`，存在 `A∈F` 使 `Σ_{n∉A}v_n=∞`；若反而找到兼容v，就换F或退出该编码类。nonvanishing情形已由R排除，不能再重复作为欠项。当前没有这样的F或分离模型，精确阈值及论文目标保持未完成。先例工作仍须补关键最终全文与最近结果；不由搜索缺失声称当前公开开放。
+
+本日志在带三份review-plan的checkpoint之前保存；实际远端成功以checkpoint receipt的pushed及远端提交核对为准。后继从这里继续，不重复本批发布或伪称旧代理离线在线。
