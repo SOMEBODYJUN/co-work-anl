@@ -89,7 +89,7 @@ def build_server(
                     extra_queries=extra_queries, added_evidence=added_evidence, added_candidates=added_candidates,
                 )
             except (OSError, ValueError) as error:
-                raise ToolError("Shop Search could not resume this run with the supplied budget.") from error
+                raise ToolError("Could not resume this research run. Check the run ID and new inputs.") from error
 
     return server
 

@@ -41,7 +41,7 @@ codex mcp get shop-search
 
 ## 安装本地插件
 
-`plugins/shop-search/` 是 Agent Plugins 目录，包含 `plugin.json`、`mcp.json` 和购物调查 Skill。安装 MCP 依赖后，确保启动 Codex 的进程能从 `PATH` 找到 `shop-search-mcp`。直接配置 MCP 与通过插件加载 MCP 是两个可独立使用的入口。[OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins)
+`plugins/shop-search/` 是 Agent Plugins 目录，包含 `plugin.json`、`mcp.json` 和购物调查 Skill。安装 MCP 依赖后，确保启动 Codex 的进程能从 `PATH` 找到 `shop-search-mcp`。插件把报告保存到宿主分配的 `${PLUGIN_DATA}/runs`。直接配置 MCP 可以选择与 CLI 共享状态目录。[OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins) · [Agent Plugins 规范](https://agent-plugins.org/specification)
 
 ```sh
 export PATH="$PWD/.venv/bin:$PATH"
@@ -61,4 +61,4 @@ codex plugin add shop-search@shop-search-local
 
 如需从 Work 云端调用，先在单独的服务环境配置 HTTPS、客户端认证、调用配额及隔离的状态目录，再将已认证请求转发给 MCP 进程。使用受信任的单操作者部署。共享服务还需要按用户隔离状态和调用额度。将真正可从 Work 访问的 MCP URL 和认证参数填入 Plugins 的 **Add custom MCP server**，注册后在新会话检查工具列表，调用一次离线任务并验收引用和未验证状态。工作区可能要求管理员开启自定义 MCP 权限。[OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins) · [ChatGPT 工作区插件权限](https://learn.chatgpt.com/docs/enterprise/apps-and-connectors)
 
-这个仓库提供本地插件和远程接入所需的 MCP 入口。Work 云端安装还需要一套实际部署和已注册连接，跨平台安装和远程调用的验收应记录实际运行结果。[ChatGPT 与 Codex 插件支持范围](https://learn.chatgpt.com/docs/plugins)
+本项目已验证 SDK 客户端能通过 `stdio` 和本机 Streamable HTTP 调用研究工具，也验证了 Codex CLI 能解析入口配置以及归档解包后插件目录可解析。Work 云端验收还有待部署和注册真实 MCP 服务。桌面插件安装和 Codex 会话内调用有待在相应客户端验证。[ChatGPT 与 Codex 插件支持范围](https://learn.chatgpt.com/docs/plugins)

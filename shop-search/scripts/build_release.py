@@ -16,9 +16,12 @@ def main():
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     project = Path(__file__).resolve().parents[1]
+    repository = subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], cwd=project, text=True,
+    ).strip()
     archive = subprocess.check_output(
         ["git", "archive", "--format=zip", "--prefix=shop-search/", "HEAD:shop-search"],
-        cwd=project,
+        cwd=repository,
     )
     source_zip = output / "shop-search-0.1.0-source.zip"
     source_zip.write_bytes(archive)
