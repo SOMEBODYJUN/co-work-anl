@@ -157,6 +157,9 @@ func TestMissingPhysicalInterfaceClosesGateWithoutUnboundFallback(t *testing.T) 
 }
 
 func TestDesktopMaintenanceRevokesGateWhenProxyInterfaceCannotBeConfirmed(t *testing.T) {
+	previousCore := proxyCoreRunning
+	proxyCoreRunning = func(context.Context, string, managedproxy.Store) bool { return true }
+	t.Cleanup(func() { proxyCoreRunning = previousCore })
 	previous := physicalProxyInterface
 	t.Cleanup(func() { physicalProxyInterface = previous })
 	for _, tc := range []struct {
@@ -195,6 +198,25 @@ func TestDesktopMaintenanceRevokesGateWhenProxyInterfaceCannotBeConfirmed(t *tes
 				t.Fatalf("network monitor changed the running maintenance job: %+v", job)
 			}
 		})
+	}
+}
+
+func TestDesktopMaintenanceStopsDownloadsWhenManagedProxyIsNotRunning(t *testing.T) {
+	s, gate := interfaceMonitorServer(t)
+	grantTestGate(t, gate)
+	s.publishGate(gate.Status())
+	s.setJobForTest(Job{ID: "update", Kind: "chatgpt-desktop-update", Running: true})
+	previousInterface, previousCore := physicalProxyInterface, proxyCoreRunning
+	t.Cleanup(func() {
+		physicalProxyInterface = previousInterface
+		proxyCoreRunning = previousCore
+	})
+	physicalProxyInterface = onEn0
+	proxyCoreRunning = func(context.Context, string, managedproxy.Store) bool { return false }
+	stopped := false
+	s.monitorDesktopMaintenanceNetwork(t.Context(), func(string) { stopped = true })
+	if gate.Status().Mode != cage.GateClosed || !s.proxyNetworkLost || !stopped {
+		t.Fatalf("proxy core failure did not fail closed: gate=%s lost=%v stopped=%v", gate.Status().Mode, s.proxyNetworkLost, stopped)
 	}
 }
 

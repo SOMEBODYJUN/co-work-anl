@@ -88,6 +88,12 @@ func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context, stopDownl
 		case name != bound:
 			reason = "物理网卡已变化，外网等待重新绑定代理并检查出口"
 		}
+		if reason == "" {
+			proxy, loadErr := managedproxy.Load(s.profile)
+			if loadErr != nil || !proxyCoreRunning(ctx, s.profile, proxy) {
+				reason = "内置代理未就绪，外网等待重新检查"
+			}
+		}
 	}
 	if reason == "" {
 		return
