@@ -116,6 +116,74 @@ func TestMissingPhysicalInterfaceClosesGateWithoutUnboundFallback(t *testing.T) 
 	}
 }
 
+func TestDesktopMaintenanceRevokesGateWhenProxyInterfaceCannotBeConfirmed(t *testing.T) {
+	previous := physicalProxyInterface
+	t.Cleanup(func() { physicalProxyInterface = previous })
+	for _, tc := range []struct {
+		name, physical string
+		probeErr       error
+		missingBinding bool
+		wantClosed     bool
+	}{
+		{"same uplink", "en0", nil, false, false},
+		{"changed uplink", "en7", nil, false, true},
+		{"missing uplink", "", errors.New("physical network unavailable"), false, true},
+		{"missing binding", "en0", nil, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, gate := interfaceMonitorServer(t)
+			grantTestGate(t, gate)
+			s.publishGate(gate.Status())
+			s.setJobForTest(Job{ID: "update", Kind: "chatgpt-desktop-update", Running: true})
+			if tc.missingBinding {
+				if err := os.Remove(filepath.Join(managedproxy.Dir(s.profile), "config.yaml")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			physicalProxyInterface = func(context.Context) (string, error) { return tc.physical, tc.probeErr }
+			s.op.Lock()
+			s.monitorDesktopMaintenanceNetwork(t.Context())
+			s.op.Unlock()
+			closed := gate.Status().Mode == cage.GateClosed
+			if closed != tc.wantClosed || s.proxyNetworkLost != tc.wantClosed || s.networkPaused {
+				t.Fatalf("closed=%v pending=%v paused=%v, wanted closed=%v", closed, s.proxyNetworkLost, s.networkPaused, tc.wantClosed)
+			}
+			if job := s.jobs.snapshot(); job.ID != "update" || !job.Running {
+				t.Fatalf("network monitor changed the running maintenance job: %+v", job)
+			}
+		})
+	}
+}
+
+func TestDesktopMaintenanceRetriesGateRevocationAfterControlInterruption(t *testing.T) {
+	s, gate := interfaceMonitorServer(t)
+	grantTestGate(t, gate)
+	s.publishGate(gate.Status())
+	s.setJobForTest(Job{ID: "update", Kind: "chatgpt-desktop-update", Running: true})
+	previous := physicalProxyInterface
+	t.Cleanup(func() { physicalProxyInterface = previous })
+	physicalProxyInterface = func(context.Context) (string, error) { return "en7", nil }
+	record := filepath.Join(s.instanceDir(), "cage-gate.json")
+	if err := os.Rename(record, record+".temporarily-unavailable"); err != nil {
+		t.Fatal(err)
+	}
+	s.monitorDesktopMaintenanceNetwork(t.Context())
+	s.mu.Lock()
+	blocked := s.networkMonitorBlockedLocked()
+	s.mu.Unlock()
+	if gate.Status().Mode != cage.GateOpen || !s.proxyNetworkLost || !blocked {
+		t.Fatal("outstanding revocation did not prevent gate renewal")
+	}
+	if err := os.Rename(record+".temporarily-unavailable", record); err != nil {
+		t.Fatal(err)
+	}
+	physicalProxyInterface = onEn0
+	s.monitorDesktopMaintenanceNetwork(t.Context())
+	if gate.Status().Mode != cage.GateClosed || !s.proxyNetworkLost {
+		t.Fatal("restored control connection did not revoke the old gate grant")
+	}
+}
+
 func TestInterfaceRebindFailureKeepsRecoveryPending(t *testing.T) {
 	s := testServer(t)
 	s.proxyNetworkLost = true

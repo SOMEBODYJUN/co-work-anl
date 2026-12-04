@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/sylvinus/agent-vm/internal/cage"
 	"github.com/sylvinus/agent-vm/internal/managedproxy"
 )
 
@@ -26,11 +27,7 @@ func (s *Server) monitorProxyInterface() {
 	name, err := physicalProxyInterface(s.lifetimeContext())
 	if err != nil {
 		_ = s.closeProxyGate(err.Error())
-		s.mu.Lock()
-		s.safety.monitorError = err.Error()
-		s.proxyNetworkLost = true
-		s.proxyInterfaceRetryAt = time.Time{}
-		s.mu.Unlock()
+		s.noteProxyInterfaceLost(err.Error())
 		return
 	}
 	s.mu.Lock()
@@ -49,6 +46,55 @@ func (s *Server) monitorProxyInterface() {
 	s.proxyInterfaceRetryAt = time.Now().Add(proxyInterfaceRetryDelay)
 	s.mu.Unlock()
 	_, _ = s.submitJob("proxy-network", s.rebindProxyInterface)
+}
+
+// Desktop maintenance holds the operation lock, so the ordinary monitor
+// cannot check or rebind the interface until the job finishes.
+func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context) {
+	s.mu.Lock()
+	blocked, lost := s.networkPaused || s.closing, s.proxyNetworkLost
+	closed := s.safety.Gate != nil && s.safety.Gate.Mode == cage.GateClosed
+	s.mu.Unlock()
+	if blocked {
+		return
+	}
+	if lost {
+		if !closed {
+			_ = s.closeProxyGate("代理网卡等待重新检查")
+		}
+		return
+	}
+	name, err := physicalProxyInterface(ctx)
+	if ctx.Err() != nil {
+		return
+	}
+	var reason string
+	if err != nil {
+		reason = err.Error()
+	} else {
+		bound, err := managedproxy.BoundInterface(filepath.Join(managedproxy.Dir(s.profile), "config.yaml"))
+		switch {
+		case err != nil || bound == "":
+			reason = "无法确认代理绑定的物理网卡，外网等待重新检查"
+		case name != bound:
+			reason = "物理网卡已变化，外网等待重新绑定代理并检查出口"
+		}
+	}
+	if reason == "" {
+		s.monitorSafety()
+		return
+	}
+	s.noteProxyInterfaceLost(reason)
+	_ = s.closeProxyGate(reason)
+}
+
+func (s *Server) noteProxyInterfaceLost(reason string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.safety.monitorError = reason
+	s.proxyNetworkLost = true
+	s.proxyInterfaceRetryAt = time.Time{}
+	s.refreshNetworkExplanationLocked(time.Now())
 }
 
 func (s *Server) rebindProxyInterface() (returned error) {

@@ -2,6 +2,7 @@ package cage
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -192,6 +193,33 @@ func TestClaudeDesktopScriptsParse(t *testing.T) {
 				t.Fatalf("%v: %s", err, out)
 			}
 		})
+	}
+}
+
+func TestChatGPTUpdateKeepsRunningAppWhenAPTRefreshFails(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "commands")
+	const sudo = `#!/bin/sh
+printf '%s\n' "$*" >> "$COMMAND_LOG"
+case "$*" in *'APT::Update::Error-Mode=any update') exit 100 ;; esac
+exit 0
+`
+	if err := os.WriteFile(filepath.Join(dir, "sudo"), []byte(sudo), 0755); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("bash", "-s")
+	cmd.Stdin = strings.NewReader(ChatGPTDesktopUpdateScript())
+	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "COMMAND_LOG="+log, "CAGE_APT_CONFIG=/dev/null")
+	var exitErr *exec.ExitError
+	if out, err := cmd.CombinedOutput(); !errors.As(err, &exitErr) || exitErr.ExitCode() != 100 {
+		t.Fatalf("APT refresh failure did not stop the update: %v %s", err, out)
+	}
+	commands, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(commands), "\n") != 1 || !strings.Contains(string(commands), "APT::Update::Error-Mode=any update") {
+		t.Fatalf("update executed other commands after the failed refresh: %s", commands)
 	}
 }
 

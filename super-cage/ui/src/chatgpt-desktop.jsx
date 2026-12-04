@@ -38,13 +38,18 @@ export function ChatGPTDesktop({
   const [desktop, setDesktopState] = useState(() => chatgptStatus.get(statusKey()) ?? null);
   const [error, setError] = useState("");
   const [statusError, setStatusError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [jobID, setJobID] = useState("");
+  const [pendingJob, setPendingJob] = useState(null);
   const opened = useRef(false);
-  const jobRef = useRef("");
+  const jobRef = useRef(null);
+  const workbenchJobID = useRef("");
   const statusRequest = useRef(null);
   const statusRevision = useRef(0);
-  jobRef.current = jobID;
+  workbenchJobID.current = status.job?.id;
+
+  const setPending = (job) => {
+    jobRef.current = job;
+    setPendingJob(job);
+  };
 
   const setDesktop = (value) => {
     chatgptStatus.set(statusKey(), value);
@@ -53,7 +58,7 @@ export function ChatGPTDesktop({
   };
 
   const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-");
-  const busy = submitting || Boolean(status.job?.running) || Boolean(jobID);
+  const busy = !status.vm_running || Boolean(pendingJob || status.job?.running);
 
   const refresh = async (valid = () => true) => {
     if (!available) return null;
@@ -74,18 +79,22 @@ export function ChatGPTDesktop({
   };
 
   const run = async (action) => {
-    if (!available) return;
+    if (!available || !status.vm_running || jobRef.current) return;
+    const submitting = { previousID: workbenchJobID.current };
+    opened.current = true;
     statusRevision.current++;
     statusRequest.current = null;
-    setSubmitting(true);
+    setPending(submitting);
     setError("");
     try {
       const job = await api(`/chatgpt-desktop/${action}`, {});
-      setJobID(job.id);
+      if (jobRef.current !== submitting) return;
+      if (!job?.id) throw new Error("操作未返回任务编号，请核对状态后重试。");
+      setPending({ ...submitting, id: job.id });
     } catch (failure) {
+      if (jobRef.current !== submitting) return;
+      setPending(null);
       setError(failure.message);
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -110,15 +119,44 @@ export function ChatGPTDesktop({
   }, [available, screenVisible, status.vm_running, status.job?.running]);
 
   useEffect(() => {
-    if (!jobID || status.job?.id !== jobID || status.job.running) return;
-    setJobID("");
-    if (status.job.error) {
-      setError(status.job.error);
+    if (!pendingJob) return;
+    if (!status.vm_running) {
+      setPending(null);
       return;
     }
-    if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(status.job.kind)) run("start");
-    else refresh();
-  }, [status.job]);
+    if (!pendingJob.id) return;
+
+    const finish = (job) => {
+      if (jobRef.current !== pendingJob) return;
+      const matching = job?.id === pendingJob.id;
+      if (matching && job.running) return;
+      setPending(null);
+      if (!matching || job.canceled) {
+        setError("操作已中断，请核对 ChatGPT 状态后重试。");
+      } else if (job.error) {
+        setError(job.error);
+      } else if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(job.kind)) {
+        void run("start");
+        return;
+      }
+      void refresh();
+    };
+
+    if (status.job?.id === pendingJob.id) {
+      finish(status.job);
+      return;
+    }
+    if (status.job?.id === pendingJob.previousID) return;
+
+    // The workbench only exposes the most recent job. Verify a replacement
+    // with a fresh read because a status poll may have started before submit.
+    let active = true;
+    void api("/status").then(
+      (current) => { if (active) finish(current?.job); },
+      () => { if (active) finish(null); },
+    );
+    return () => { active = false; };
+  }, [pendingJob, status.job, status.vm_running]);
 
   return (
     <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
@@ -206,12 +244,12 @@ export function ChatGPTDesktop({
             <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
             {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Super Cage 中。</p>}
             <div className="desktop-actions">
-              {desktop && <button className="primary" disabled={busy || !status.vm_running} onClick={() => run(desktop.installed ? "start" : "install")}>
+              {desktop && <button className="primary" disabled={busy} onClick={() => run(desktop.installed ? "start" : "install")}>
                 {desktop.installed ? <Monitor size={16} /> : <Download size={16} />}
                 {desktop.installed ? "打开 ChatGPT / Codex" : "下载并安装"}
               </button>}
               {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={() => run("install")}>修复安装</button>}
-              {!desktop && <button className="quiet-button" disabled={busy} onClick={refresh}>重新读取状态</button>}
+              {!desktop && <button className="quiet-button" disabled={busy} onClick={() => refresh()}>重新读取状态</button>}
             </div>
             <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Super Cage 环境中。</p>
           </div>

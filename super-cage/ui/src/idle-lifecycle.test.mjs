@@ -208,6 +208,15 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     LaunchAccountPolicy: ComponentStub,
     launchModeLabel: mode => mode,
     SafetyMessage: ComponentStub,
+    BrowserUploads: ComponentStub,
+    ProjectDialog: ComponentStub,
+    DesktopToolbar: ComponentStub,
+    RemoteView: ComponentStub,
+    useDesktopZoom: () => React.useState(1),
+    getClientContext: () => ({ connection_id: "test-connection" }),
+    nativeAvailable: () => false,
+    displayKey: () => "test-display",
+    displaySessions: { release() {} },
     ProxyYAMLInput: ComponentStub,
     NetworkExplanation: ComponentStub,
     EmptyState: ComponentStub,
@@ -570,4 +579,79 @@ test("AgentAccountsPanel asks for no model list until a picker is opened", async
   await settle();
   assert.deepEqual(calls.filter((url) => url.includes("/models")), [], "no model list is fetched before a picker opens");
   assert.ok(calls.every((url) => url.startsWith("/agent-clis/pi/accounts")), calls.join(", "));
+});
+
+test("ChatGPT Desktop can retry a failed status read by clicking the retry button", async (t) => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  let reads = 0;
+  const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    api: async (url) => {
+      assert.equal(url, "/chatgpt-desktop");
+      if (++reads === 1) throw new Error("status unavailable");
+      return { installed: false, running: false };
+    },
+  });
+  harness.mount(ChatGPTDesktop, { visible: true, status: { vm_running: true } });
+  await settle();
+
+  const retry = findNodes(harness.tree(), (node) => node.type === "button" && nodeText(node) === "重新读取状态")[0];
+  await retry.props.onClick({ type: "click" });
+  const install = findNodes(harness.tree(), (node) => node.type === "button" && nodeText(node) === "下载并安装")[0];
+  assert.equal(install.props.disabled, false);
+  assert.equal(reads, 2);
+});
+
+test("ChatGPT Desktop resolves completed and interrupted installation jobs", async (t) => {
+  for (const [scenario, result] of [
+    ["completion arrives before the submission reply", { id: "install", kind: "chatgpt-desktop-install", running: false }],
+    ["installation is canceled", { id: "install", kind: "chatgpt-desktop-install", running: false, canceled: true }],
+    ["another job replaces installation before it is observed", { id: "stop", kind: "stop", running: false }],
+  ]) {
+    await t.test(scenario, async (t) => {
+      const harness = createHooksHarness();
+      t.after(() => harness.unmount());
+      const acceptance = deferred();
+      let startRequests = 0;
+      let installed = false;
+      let job = { id: "previous", running: false };
+      const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+        React: harness.React,
+        useWindowVisibility: harness.useWindowVisibility,
+        api: async (url) => {
+          if (url === "/chatgpt-desktop") return { installed, running: false };
+          if (url === "/chatgpt-desktop/install") return acceptance.promise;
+          if (url === "/chatgpt-desktop/start") {
+            startRequests++;
+            return { id: "start" };
+          }
+          if (url === "/status") return { job };
+          assert.fail(`unexpected API call ${url}`);
+        },
+      });
+      const props = () => ({ visible: true, status: { vm_running: true, job } });
+      const button = (label) => findNodes(harness.tree(), (node) => node.type === "button" && nodeText(node) === label)[0];
+      harness.mount(ChatGPTDesktop, props());
+      await settle();
+      button("下载并安装").props.onClick();
+      assert.equal(button("下载并安装").props.disabled, true);
+
+      const completed = result.id === "install" && !result.canceled;
+      if (!completed) {
+        acceptance.resolve({ id: "install" });
+        await settle();
+        assert.equal(button("下载并安装").props.disabled, true, "the previous snapshot is not a replacement");
+      }
+      installed = true;
+      job = result;
+      harness.update(props());
+      if (completed) acceptance.resolve({ id: "install" });
+      await settle();
+
+      assert.equal(startRequests, completed ? 1 : 0);
+      if (!completed) assert.equal(button("打开 ChatGPT / Codex").props.disabled, false);
+    });
+  }
 });

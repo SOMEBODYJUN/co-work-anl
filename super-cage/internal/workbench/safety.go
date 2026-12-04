@@ -1184,7 +1184,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 // which talks only to the browser controller) let the lease renew meanwhile.
 func (s *Server) networkMonitorBlockedLocked() bool {
 	job := s.jobs.snapshot()
-	return s.closing || s.networkPaused || (job.Running && job.Kind != "environment-tools" && job.Kind != "claude-desktop-install" && job.Kind != "chatgpt-desktop-install" && job.Kind != "chatgpt-desktop-update" &&
+	return s.closing || s.networkPaused || s.proxyNetworkLost || (job.Running && job.Kind != "environment-tools" && job.Kind != "claude-desktop-install" && job.Kind != "chatgpt-desktop-install" && job.Kind != "chatgpt-desktop-update" &&
 		job.Kind != "claude-science-install" && job.Kind != "claude-science-update" && job.Kind != "browser-clear" && !agentJobRenewsLease(job.Kind))
 }
 
@@ -1201,7 +1201,7 @@ func (s *Server) monitorSafetyWithProbe(probe func(context.Context, cage.Config)
 	defer s.recordMonitorTiming("safety", timing)
 	s.mu.Lock()
 	ready, busy, last := s.ready, s.networkMonitorBlockedLocked(), s.safety.VerifiedAt
-	paused, closing, retry := s.networkPaused, s.closing, s.safety.deferral.RetryAt
+	paused, closing, lost, retry := s.networkPaused, s.closing, s.proxyNetworkLost, s.safety.deferral.RetryAt
 	s.mu.Unlock()
 	switch {
 	case closing:
@@ -1209,6 +1209,9 @@ func (s *Server) monitorSafetyWithProbe(probe func(context.Context, cage.Config)
 		return
 	case paused:
 		timing.result = "network_paused"
+		return
+	case lost:
+		timing.result = "proxy_interface_lost"
 		return
 	case busy:
 		timing.result = "job_running"

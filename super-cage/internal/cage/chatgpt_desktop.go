@@ -18,8 +18,8 @@ func ChatGPTDesktopInstallScript() string {
 
 func ChatGPTDesktopUpdateScript() string {
 	return `set -eu
+sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 -o APT::Update::Error-Mode=any update </dev/null
 sudo systemctl stop cage-chatgpt-desktop.service
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 update </dev/null
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --only-upgrade chatgpt </dev/null
 ` + ChatGPTDesktopProvisionScript()
 }

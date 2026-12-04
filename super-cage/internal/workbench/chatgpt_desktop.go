@@ -118,7 +118,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 					case <-monitorContext.Done():
 						return
 					case <-ticker.C:
-						s.monitorSafety()
+						s.monitorDesktopMaintenanceNetwork(monitorContext)
 					}
 				}
 			}()

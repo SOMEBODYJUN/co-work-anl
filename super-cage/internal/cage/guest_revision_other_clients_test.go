@@ -15,15 +15,14 @@ import (
 // and, through them, every script the start script embeds (guest.go).
 
 // guestRevisionAtOtherClientsBase is guestRevision() at the last intentional
-// guest component update (local npm pack files pinned per Agent CLI and the
-// CLIs' own provider sign-ins such as pi's Google AI Ultra plan, after API key
-// accounts' model lists, authorization navigation feedback, hidden-target
-// favicons and launch-scoped Magpie routing; shipped via 更新环境组件).
+// guest component update. On codex-sandbox this includes the shared Linux
+// desktop session and guest browser changes that support ChatGPT/Codex.
+// Existing environments receive these changes through 更新环境组件.
 // If this fails you changed a hashed input: either undo it, or, if the change
 // is a product decision that is meant to ship with 更新环境组件, set the new
 // value here in the same commit and say so in the message. Work on 其他客户端
 // never does.
-const guestRevisionAtOtherClientsBase = "a33ef084263349475ac729c3c394268187bcd36e7a7eb3e0f31a683bcd3c55f8"
+const guestRevisionAtOtherClientsBase = "b5b9ee1c7adbc9bc26849e571bd48aac939d36d0ececcf0beb03d720920d61c3"
 
 func TestGuestRevisionIsPinnedForOtherClients(t *testing.T) {
 	if got := guestRevision(); got != guestRevisionAtOtherClientsBase {
