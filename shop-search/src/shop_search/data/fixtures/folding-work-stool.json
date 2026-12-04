@@ -1,0 +1,185 @@
+{
+  "need": "买一张可折叠工作凳。台面至少 40 cm 宽，同等可用时重视价格和整凳重量。",
+  "category": "折叠工作凳",
+  "market": "cn",
+  "risk": "standard",
+  "depth": "quick",
+  "as_of": "2026-01-15T08:00:00+00:00",
+  "requirements": [
+    {
+      "id": "width-cm",
+      "label": "台面宽至少 40 cm",
+      "kind": "hard",
+      "rule": "gte",
+      "target": 40,
+      "basis": "specification",
+      "independent": false
+    },
+    {
+      "id": "price-cny",
+      "label": "倾向更低价格",
+      "kind": "preference",
+      "rule": "lte",
+      "target": 200,
+      "basis": "offer",
+      "independent": false
+    },
+    {
+      "id": "weight-kg",
+      "label": "倾向更轻",
+      "kind": "preference",
+      "rule": "lte",
+      "target": 4.5,
+      "basis": "specification",
+      "independent": false
+    }
+  ],
+  "candidates": [
+    {
+      "id": "cheaper",
+      "brand": "虚构飞梭",
+      "model": "F-1",
+      "variant": "灰"
+    },
+    {
+      "id": "lighter",
+      "brand": "虚构林径",
+      "model": "F-2",
+      "variant": "原木"
+    },
+    {
+      "id": "dominated",
+      "brand": "虚构织云",
+      "model": "F-3",
+      "variant": "棕"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "cheaper-width-cm",
+      "candidate_id": "cheaper",
+      "claim": "width-cm",
+      "value": 41,
+      "source_type": "official_spec",
+      "url": "https://cheaper-maker.test/cheaper-width-cm",
+      "publisher": "cheaper-maker",
+      "origin": "https://cheaper-maker.test/cheaper-width-cm",
+      "quote": "台面宽 41 cm。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "lighter-width-cm",
+      "candidate_id": "lighter",
+      "claim": "width-cm",
+      "value": 42,
+      "source_type": "official_spec",
+      "url": "https://lighter-maker.test/lighter-width-cm",
+      "publisher": "lighter-maker",
+      "origin": "https://lighter-maker.test/lighter-width-cm",
+      "quote": "台面宽 42 cm。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "dominated-width-cm",
+      "candidate_id": "dominated",
+      "claim": "width-cm",
+      "value": 44,
+      "source_type": "official_spec",
+      "url": "https://dominated-maker.test/dominated-width-cm",
+      "publisher": "dominated-maker",
+      "origin": "https://dominated-maker.test/dominated-width-cm",
+      "quote": "台面宽 44 cm。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "cheaper-price-cny",
+      "candidate_id": "cheaper",
+      "claim": "price-cny",
+      "value": 110,
+      "source_type": "seller",
+      "url": "https://domestic-offers.test/cheaper-price-cny",
+      "publisher": "domestic-offers",
+      "origin": "https://domestic-offers.test/cheaper-price-cny",
+      "quote": "到手价 110 元。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": true
+    },
+    {
+      "id": "lighter-price-cny",
+      "candidate_id": "lighter",
+      "claim": "price-cny",
+      "value": 170,
+      "source_type": "seller",
+      "url": "https://domestic-offers.test/lighter-price-cny",
+      "publisher": "domestic-offers",
+      "origin": "https://domestic-offers.test/lighter-price-cny",
+      "quote": "到手价 170 元。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": true
+    },
+    {
+      "id": "dominated-price-cny",
+      "candidate_id": "dominated",
+      "claim": "price-cny",
+      "value": 190,
+      "source_type": "seller",
+      "url": "https://domestic-offers.test/dominated-price-cny",
+      "publisher": "domestic-offers",
+      "origin": "https://domestic-offers.test/dominated-price-cny",
+      "quote": "到手价 190 元。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": true
+    },
+    {
+      "id": "cheaper-weight-kg",
+      "candidate_id": "cheaper",
+      "claim": "weight-kg",
+      "value": 4.2,
+      "source_type": "official_spec",
+      "url": "https://cheaper-maker.test/cheaper-weight-kg",
+      "publisher": "cheaper-maker",
+      "origin": "https://cheaper-maker.test/cheaper-weight-kg",
+      "quote": "整凳重量 4.2 kg。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "lighter-weight-kg",
+      "candidate_id": "lighter",
+      "claim": "weight-kg",
+      "value": 2.5,
+      "source_type": "official_spec",
+      "url": "https://lighter-maker.test/lighter-weight-kg",
+      "publisher": "lighter-maker",
+      "origin": "https://lighter-maker.test/lighter-weight-kg",
+      "quote": "整凳重量 2.5 kg。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "dominated-weight-kg",
+      "candidate_id": "dominated",
+      "claim": "weight-kg",
+      "value": 5.4,
+      "source_type": "official_spec",
+      "url": "https://dominated-maker.test/dominated-weight-kg",
+      "publisher": "dominated-maker",
+      "origin": "https://dominated-maker.test/dominated-weight-kg",
+      "quote": "整凳重量 5.4 kg。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    }
+  ]
+}

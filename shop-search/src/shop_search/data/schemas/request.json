@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shop Search request v1",
+  "type": "object",
+  "properties": {
+    "need": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "market": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2,
+      "pattern": "^[a-z]{2}$",
+      "default": "cn"
+    },
+    "depth": {
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ],
+      "default": "standard"
+    },
+    "risk": {
+      "enum": [
+        "standard",
+        "high"
+      ],
+      "default": "standard"
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "format": "date-time"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_queries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "result_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "max_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 900
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "terminology": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 20
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "hard",
+              "preference"
+            ]
+          },
+          "rule": {
+            "enum": [
+              "eq",
+              "lte",
+              "gte"
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              }
+            ]
+          },
+          "independent": {
+            "type": "boolean"
+          },
+          "basis": {
+            "enum": [
+              "offer",
+              "specification",
+              "performance"
+            ],
+            "default": "specification"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "rule",
+          "target",
+          "independent"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 35
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "model",
+          "variant"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 60
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number",
+                "minimum": -1000000000000000,
+                "maximum": 1000000000000000
+              }
+            ]
+          },
+          "source_type": {
+            "enum": [
+              "regulator",
+              "independent_test",
+              "official_spec",
+              "seller",
+              "user_report"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1600,
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2500
+          },
+          "observed_at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "format": "date-time"
+          },
+          "scope": {
+            "enum": [
+              "exact",
+              "brand"
+            ]
+          },
+          "commercial": {
+            "type": "boolean"
+          },
+          "valid_until": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "candidate_id",
+          "claim",
+          "value",
+          "source_type",
+          "url",
+          "publisher",
+          "origin",
+          "quote",
+          "observed_at",
+          "scope",
+          "commercial"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "need"
+  ],
+  "additionalProperties": false
+}

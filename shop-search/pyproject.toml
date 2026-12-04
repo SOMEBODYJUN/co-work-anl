@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shop-search"
+version = "0.1.0"
+description = "Auditable consumer product research and decision support"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp==1.29.0"]
+
+[project.scripts]
+shop-search = "shop_search.cli:main"
+shop-search-mcp = "shop_search.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+shop_search = ["data/fixtures/*.json", "data/schemas/*.json"]

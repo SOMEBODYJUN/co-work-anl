@@ -1,0 +1,91 @@
+{
+  "need": "在国内买一只至少 65 W 的 USB-C 电源适配器，排除有相关安全召回的型号。",
+  "category": "USB-C 电源适配器",
+  "market": "cn",
+  "risk": "high",
+  "depth": "quick",
+  "as_of": "2026-01-15T08:00:00+00:00",
+  "requirements": [
+    {
+      "id": "usb-pd-watts",
+      "label": "实测 USB PD 功率不低于 65 W",
+      "kind": "hard",
+      "rule": "gte",
+      "target": 65,
+      "basis": "performance",
+      "independent": true
+    }
+  ],
+  "candidates": [
+    {
+      "id": "recalled",
+      "brand": "虚构秋屿",
+      "model": "W-65",
+      "variant": "大陆版"
+    },
+    {
+      "id": "lower-watt",
+      "brand": "虚构澄山",
+      "model": "K-45",
+      "variant": "大陆版"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "recalled-usb-pd-watts",
+      "candidate_id": "recalled",
+      "claim": "usb-pd-watts",
+      "value": 67,
+      "source_type": "independent_test",
+      "url": "https://independent-lab.test/recalled-usb-pd-watts",
+      "publisher": "independent-lab",
+      "origin": "https://independent-lab.test/recalled-usb-pd-watts",
+      "quote": "模拟实测持续 67 W。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "recalled-risk_review",
+      "candidate_id": "recalled",
+      "claim": "risk_review",
+      "value": false,
+      "source_type": "regulator",
+      "url": "https://mock-regulator.test/recalled-risk_review",
+      "publisher": "mock-regulator",
+      "origin": "https://mock-regulator.test/recalled-risk_review",
+      "quote": "模拟召回通知明确列出这款适配器的大陆版。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "lower-watt-usb-pd-watts",
+      "candidate_id": "lower-watt",
+      "claim": "usb-pd-watts",
+      "value": 45,
+      "source_type": "independent_test",
+      "url": "https://independent-lab.test/lower-watt-usb-pd-watts",
+      "publisher": "independent-lab",
+      "origin": "https://independent-lab.test/lower-watt-usb-pd-watts",
+      "quote": "模拟实测持续 45 W。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "lower-watt-risk_review",
+      "candidate_id": "lower-watt",
+      "claim": "risk_review",
+      "value": true,
+      "source_type": "regulator",
+      "url": "https://mock-regulator.test/lower-watt-risk_review",
+      "publisher": "mock-regulator",
+      "origin": "https://mock-regulator.test/lower-watt-risk_review",
+      "quote": "模拟适用风险审查覆盖这款 45 W 型号。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    }
+  ]
+}

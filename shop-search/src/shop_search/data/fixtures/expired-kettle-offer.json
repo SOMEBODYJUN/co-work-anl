@@ -1,0 +1,81 @@
+{
+  "need": "买一只实际容量至少 1 L、到手价最高 150 元的电热水壶，之前的促销已经结束。",
+  "category": "电热水壶",
+  "market": "cn",
+  "risk": "high",
+  "depth": "quick",
+  "as_of": "2026-01-15T08:00:00+00:00",
+  "requirements": [
+    {
+      "id": "capacity-l",
+      "label": "实测容量至少 1 L",
+      "kind": "hard",
+      "rule": "gte",
+      "target": 1,
+      "basis": "performance",
+      "independent": true
+    },
+    {
+      "id": "price-cny",
+      "label": "到手价不超过 150 元",
+      "kind": "hard",
+      "rule": "lte",
+      "target": 150,
+      "basis": "offer",
+      "independent": false
+    }
+  ],
+  "candidates": [
+    {
+      "id": "kettle",
+      "brand": "虚构山塘",
+      "model": "K-7",
+      "variant": "大陆版"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "kettle-capacity-l",
+      "candidate_id": "kettle",
+      "claim": "capacity-l",
+      "value": 1.2,
+      "source_type": "independent_test",
+      "url": "https://independent-lab.test/kettle-capacity-l",
+      "publisher": "independent-lab",
+      "origin": "https://independent-lab.test/kettle-capacity-l",
+      "quote": "模拟实测容量 1.2 L。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "kettle-risk_review",
+      "candidate_id": "kettle",
+      "claim": "risk_review",
+      "value": true,
+      "source_type": "regulator",
+      "url": "https://mock-regulator.test/kettle-risk_review",
+      "publisher": "mock-regulator",
+      "origin": "https://mock-regulator.test/kettle-risk_review",
+      "quote": "模拟型号专项安全审查。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "kettle-price-cny",
+      "candidate_id": "kettle",
+      "claim": "price-cny",
+      "value": 119,
+      "source_type": "seller",
+      "url": "https://domestic-offers.test/kettle-price-cny",
+      "publisher": "domestic-offers",
+      "origin": "https://domestic-offers.test/kettle-price-cny",
+      "quote": "模拟活动价 119 元，有明确截止时间。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": true,
+      "valid_until": "2026-01-15T07:00:00+00:00"
+    }
+  ]
+}

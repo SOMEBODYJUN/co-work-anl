@@ -1,0 +1,57 @@
+{
+  "need": "为高速移动硬盘买一个转接头。要求实际传输速度至少 750 MB/s。",
+  "category": "存储转接头",
+  "market": "cn",
+  "risk": "standard",
+  "depth": "quick",
+  "as_of": "2026-01-15T08:00:00+00:00",
+  "requirements": [
+    {
+      "id": "transfer-mbps",
+      "label": "实测传输至少 750 MB/s",
+      "kind": "hard",
+      "rule": "gte",
+      "target": 750,
+      "basis": "performance",
+      "independent": true
+    }
+  ],
+  "candidates": [
+    {
+      "id": "speed-disputed",
+      "brand": "虚构星台",
+      "model": "A-10",
+      "variant": "修订版 1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "speed-disputed-transfer-mbps",
+      "candidate_id": "speed-disputed",
+      "claim": "transfer-mbps",
+      "value": 880,
+      "source_type": "independent_test",
+      "url": "https://independent-lab.test/speed-disputed-transfer-mbps",
+      "publisher": "independent-lab",
+      "origin": "https://independent-lab.test/speed-disputed-transfer-mbps",
+      "quote": "同一销售版本测试之一，模拟结果 880 MB/s。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    },
+    {
+      "id": "speed-disputed-transfer-mbps-contradiction",
+      "candidate_id": "speed-disputed",
+      "claim": "transfer-mbps",
+      "value": 610,
+      "source_type": "independent_test",
+      "url": "https://another-lab.test/speed-disputed-transfer-mbps-contradiction",
+      "publisher": "another-lab",
+      "origin": "https://another-lab.test/speed-disputed-transfer-mbps-contradiction",
+      "quote": "独立复核同一版本和测试条件，模拟结果 610 MB/s。",
+      "observed_at": "2026-01-15T06:00:00+00:00",
+      "scope": "exact",
+      "commercial": false
+    }
+  ]
+}
