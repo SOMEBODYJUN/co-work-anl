@@ -41,3 +41,17 @@
 发布步骤：先准备对象/边最终字节并edge-bind/check，随后artifact→freeze→真实非作者review→promote→register→正式edge-check/check/build→带review-plan的checkpoint。未执行完前不报告已发布。
 
 本批剩余是调和理想不可数阈值：完整吸收 `<𝔭` 强先例，追回 `p(I_h)≤𝔟` 的证明，核历史等号问题的当前进展，再选可证伪归约或失败族构造。原题普遍分类及原创目标仍开放。
+
+## Batch 3：支付调和上界并进入真实知识图
+
+本轮继续义务已经实际派给同一资料与数学代理。数学线以发散调和行、尾行要求和有限矩形给出 `p(I_h)≤𝔟` 的自足构造：任何共同正mod-I_h下界都会提供输入无界函数族的共同最终上界。上界不调用经典 `𝔭≤𝔟`，也不把mod-I_h误差偷偷加强成有限集。资料线核2011作者幻灯，确认该界已有报告，不冒称原创证明或当前开放性。结合已核Fσ小于𝔭的强正伪交定理，正式正文证明 `𝔭≤p(I_h)≤𝔟`，仅在 `𝔭=𝔟` 假设下给等号。
+
+Batch2九对象与三边由非作者`/root/reviewer`在`qu-batch2-ideal-bridges-r1`上批准并register。Batch3初审`qu-batch3-review-r1`为changes-required：一般Fσ对象的assumptions误套具体I_h及可和误差，虽然数学证明已核通，元数据会污染适用域。反馈已实际写入studio，原r1字节和报告保留在本地检查点`0f41432de5e91b5649b2586b31028f6d8e465380`，不回写或伪造旧批准。
+
+作者分开修正三个对象的假设，保留原r1batch，新增`records/batch3-registration-r2.json`并重绑两条边。新freeze `qu-batch3-harmonic-bounds-r2` pin为`62bb9a1d907ddf24736ddc6ea273bac338e454f3c666780dfe594e8eadc24cb5`。非作者定向比较三处假设与端点pin，核全部14项冻结引用，给`qu-batch3-review-r2` approve。r1历史拒绝保留；跨freeze不使用接口限定同一版本的resolves_review_ids。旧freeze被新artifact/端点取代的提示属于可追查历史，当前发布采用r2。
+
+两份回流计划分别为`qu-batch2-publish`和`qu-batch3-publish`，三对象第二批已串行register，现有本题正式登记合计12对象、5边。所有对象仅标准确的局部proved/反例存在，不认定原创，不关闭原题。五条正式边已逐条通过edge-check，继续执行check/build与带两份review-plan的checkpoint，只有返回pushed才报告远端发布。
+
+新增边已实际派给`/root/mathematics`消费：`QU-SUMMABLE-P-BOUNDS-v1`与`qu-batch3-two-bounds-to-harmonic-interval`，要求按完整context核同一见证和剩余，并保存`batch3-consumption-receipt.md`。不是把图投影当证明，也不靠保存的working字段声称离线运行。
+
+下一精确义务已经变化：上界完整证明已支付，不再重复追回。需核历史等号问题的后续，并在`𝔭<𝔟`时检验经典𝔭大小失败族到调和正有限交族的转换，支付“mod-I_h正伪交→原族无限mod-Fin伪交”的回收桥。工作区`batch3-threshold-frontier.md`§5提供朴素块提升失败的待审构造；它不是当前正式对象，不据此否定所有精细转换。当前代理工作与回执全部存盘，未来恢复须查实际平台；本RUN状态表示未闭合研究，不表示后台持续在线。
