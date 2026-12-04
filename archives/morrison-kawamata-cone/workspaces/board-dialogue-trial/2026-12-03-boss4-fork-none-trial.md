@@ -1,6 +1,6 @@
 # 三维可动锥中的有理类如何落到 nef 室
 
-> 早期专题短报试验。它只展示一个局部结果的讲述与复述，没有检验首次全景报告，也没有检验听者结合自身问题的实际研究吸收。完整路线见 [Boss4 全景报告](2026-12-03-boss4-research-programme.md)。
+> 早期试验记录，展示一个局部结果的讲述与复述。完整路线见 [Boss4 全景报告](../../board/reports/2026-12-03-boss4-research-programme.md)。
 
 - 日期：2026-12-03
 - 作者：Boss4 Main fork-turns=none 试验

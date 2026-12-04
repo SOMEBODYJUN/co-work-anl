@@ -10,7 +10,7 @@
 - `archives/morrison-kawamata-cone/state/bounded_polarization_marked_models_and_rank_two_endpoint.md`
 - `archives/morrison-kawamata-cone/state/general_klt_relative_conditional_domains.md`
 
-按[持续研究入口](pro-loop.md)恢复各线并派工。何时从 Boss4 已有全景续讲、何时读别人的报告，由 Main 按[本存档公屏](../board/README.md)说明自己把握。
+按[持续研究入口](pro-loop.md)恢复各线并派工。
 
 把路线图当作优先级和验收标准。它允许改道，不要求机械执行固定工单。每次选定一个数学任务时，都写清楚假设成立后要接到哪一个节点，以及它支付 A、B、C 中的哪一项。
 

@@ -174,6 +174,7 @@ class ResearchPeerTests(unittest.TestCase):
         self.init('one', 'target')
         initialized = runtime.board(self.root, 'one', init=True, show=True)
         self.assertTrue(initialized['created'])
+        self.assertTrue(initialized['shared_entry_exists'])
         self.assertTrue(initialized['readme_text'])
         report = self.root / scope / 'board' / 'reports' / '2026-12-03-main.md'
         report.parent.mkdir(parents=True, exist_ok=True)

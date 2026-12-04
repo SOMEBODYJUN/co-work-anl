@@ -748,7 +748,7 @@ def board(root, run_id, *, show=False, init=False):
     route = _collaboration_route(root, inputs, declared_scope)
     if not route['collaboration_scope']:
         return {**route, 'run_id': run_id,
-                'instruction': 'This RUN has no archive collaboration scope. Add an exact archive or subarchive scope to its saved spec before using a public board.'}
+                'instruction': 'The saved inputs for this RUN have no archive or subarchive scope.'}
     directory = _safe_path(root, route['shared_workspace'])
     readme = _safe_path(root, route['shared_entry'])
     created = False
@@ -758,24 +758,18 @@ def board(root, run_id, *, show=False, init=False):
         if template.is_file():
             text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
         else:
-            text = ('# Archive research board\n\nScope: `' + route['collaboration_scope'] + '`\n\n'
-                    'On first joining, explain your whole research programme in `board/reports/`. '
-                    'Later, speak when you have a mathematical idea worth sharing. '
-                    'Read at your discretion and pursue ideas that help with your own work.\n')
+            text = ('# Archive research board\n\nScope `' + route['collaboration_scope'] + '`\n\n'
+                    'Reports are in `reports/`. See the board section of `prompts/research-main-design.md`.\n')
         readme.write_text(text, encoding='utf-8')
         created = True
+        route['shared_entry_exists'] = True
     reports_dir = directory / 'reports'
     reports = []
     if reports_dir.is_dir():
         reports = [p.relative_to(root).as_posix() for p in sorted(reports_dir.glob('*.md')) if p.is_file()]
     result = {**route, 'run_id': run_id, 'board_path': route['shared_workspace'],
               'readme_path': route['shared_entry'], 'reports': reports, 'created': created,
-              'instruction': ('The README explains the board for this archive. Use your existing opening talk or prepare one '
-                              'once you can explain your research programme as a whole. After that, decide for yourself '
-                              'when an idea is worth sharing. Explain the mechanism, its scope and its open part, and '
-                              'link to the source. Read or discuss ideas at your discretion. If an idea interests you, '
-                              'explore it in your own research. Formal review belongs to the registration workflow. '
-                              'Checkpoint reports you choose to publish with the relevant RUN records.')}
+              'instruction': 'See the board README and the board section of prompts/research-main-design.md.'}
     if show and readme.is_file():
         result['readme_text'] = readme.read_text(encoding='utf-8')
     return result
@@ -831,7 +825,7 @@ def peers(root, run_id):
             'same_target_revisions': revisions,
             'scope_conflicts': scope_conflicts,
             'discovery_warnings': warnings,
-            'instruction': 'This peer discovery is a local snapshot. Use the archive-scoped board at shared_entry for the public mathematical narrative, and use peer RUNs and saved workspaces for exact inputs and full proofs. The board is shared only inside collaboration_scope, does not merge different archives, and is not the registry or a proof verdict. Exact-source matching is not proof of mathematical equivalence. Saved states do not establish live agents. This command neither contacts peers nor claims work.'}
+            'instruction': 'Saved RUNs in this clone. shared_entry locates the archive-scoped board for this RUN. Agent activity is unverified.'}
 
 
 def init_run(root, run_id, spec_file, registry=REGISTRY, *, mode='comparison'):

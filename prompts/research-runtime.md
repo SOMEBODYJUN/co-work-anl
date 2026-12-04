@@ -8,7 +8,6 @@
 2. 读 AGENTS.md 和 [Main 内部细则](research-main-design.md)。新 Boss 复用同一个原题时，也给自己的 RUN 独立建 spec。六人题直接用[六人开题入口](../archives/customer-attraction/subarchives/six-providers/README.md)的已绑定 spec。其他题在 `research/workspaces/<RUN>/spec.json` 填 [spec 模板](../research/agent-design/spec-template.json)，删去 `template_only`。把 `collaboration_scope` 填成 start 返回的 `archive_scope`，保准确原题、定义和 SHA-256。原题已在正式存档下时按最深存档绑定。工作者可按实际数学用途跨存档读证据并核迁移，新正式正文写入本 RUN 存档的 `state/`。
 3. 执行 `python work.py research studio init <RUN> --spec research/workspaces/<RUN>/spec.json --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git`。核对返回的两份 packet、RUN 和四个工作目录。同一 Boss 接续已有 RUN 时直接用 `research studio status <RUN> --session-tag <本次会话标签>`；旧 RUN 无 studio 时用 `research resume <RUN>`。大份 JSON 留在本地，工作者按引用读。
 4. 用 Work 真实派工，优先恢复各线的数学断点。independent 从原题独立做障碍或反例。informed-a 查图、提出路线并挑战 Main 的优先级。informed-b 实读所选超边、完整前提和证据，做证明、构造、代码和计算。并发和模型按用户指定，否则沿用仓库默认。
-5. 三条线开始研究后，Main 可以用 `python work.py research board <RUN> --show` 找到本存档公屏。入口缺失时才加 `--init`。已有全景就沿用；有研究积累但尚无全景时，Main 在各线研究期间择机介绍。决定发表的报告和相关 journal 可以随正常 checkpoint 发布。
 
 ## 选路线与接续
 
@@ -16,4 +15,4 @@
 - 临近上下文上限时，子代理先把完整推导写进自己的 journal 或单独文件，回传精确断点、边和原文位置、剩余义务。Main 保存后在该槽真开 fresh 子代理，使用 `fork_turns:none`，只传当前任务和文件引用。新代理按引用重读必要段落。用新代理接续未读分段或合成联合前提。
 - Main 用自己的 journal 保存路线选择、短回执和下一步。工作者落盘，再由 Main 串行安排 `research save` 或 `research studio line`，用 `checkpoint` 发布并核 `pushed`。重复快照按恢复报告。承重结果派非作者子代理读取冻结版本，执行者准备登记文件和真实超边，Main 串行发布。
 - 发布或同步出现相关新边后，只把新增边 ID 和准确剩余发给对应子代理。继续研究到原题闭合、用户暂停或真实运行边界。保留条件、反例的精确范围和缺口。
-- Main 自己决定什么时候发言、什么时候读。想法积累到值得同行理解时再讲；听到能用于自己研究的机制时，才考虑给知情线一项具体尝试。详见 [Main 内部细则](research-main-design.md#main-的研究报告与公屏)。
+- 同题交流见 [Main 公屏细则](research-main-design.md#main-的研究报告与公屏)。

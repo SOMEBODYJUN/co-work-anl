@@ -562,7 +562,7 @@ def start(args, *, receipt=None, require_receipt=False):
     if (args.save == "repository-cleanup" or getattr(args, "curation_run", None)
             or getattr(args, "workflow_run", None) or getattr(args, "board_branch", None)
             or getattr(args, "board_limit", 0)):
-        raise Stop("旧阶段及公屏已退役；请选择数学存档并使用研究 RUN。")
+        raise Stop("旧阶段和全局公屏已退役。存档公屏用 research board RUN --show。")
     if args.token_file:
         args.token_file = str(Path(args.token_file).expanduser().resolve())
         if Path(args.token_file).is_relative_to(repo):

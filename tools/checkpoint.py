@@ -317,7 +317,7 @@ def locked_save(repo, common, cache, args):
     branch = branch_result.stdout.decode().strip()
     board = git(repo, "config", "--local", "--get", "wcg.boardBranch", check=False).stdout.decode().strip() or "wcg/board"
     if branch == board or branch == "wcg/board" or branch.startswith("wcg/board-"):
-        raise Stop("Board messages must use board.py.")
+        raise Stop("The legacy board branch has been retired. Publish archive reports from the research branch.")
     bound = git(repo, "config", "--local", "--get", "wcg.branch", check=False).stdout.decode().strip() or "main"
     if branch != bound:
         raise Stop("Current branch differs from the bound branch " + bound + "; work is retained.")

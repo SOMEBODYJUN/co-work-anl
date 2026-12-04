@@ -42,7 +42,6 @@ archives/<archive>/board/README.md、reports/（按 collaboration_scope 定位�
 
 ```sh
 python work.py research studio init RUN --spec research/workspaces/RUN/spec.json --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git
-python work.py research board RUN --init --show
 ```
 
 init 复用现有 packet/init_run，保存 full 与 obstacle 两种不可变输入和四个目录。Main 通过 Work 派出实际可用的子代理。默认 gpt-6.1-sol / ultra，新会话 fork_turns:none，遵守用户的模型与并发配置。
