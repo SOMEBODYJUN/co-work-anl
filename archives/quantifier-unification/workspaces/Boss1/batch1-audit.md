@@ -1,5 +1,7 @@
 # Batch 1 正式审计报告
 
+> 勘误：本报告是上一批的历史判断，不再作为当前准入规则。下文以“已有先例/没有原创增量”统一排除 registry/edge 的理由已经撤回；饱和性的反向刻画也需要修正。准确问题与反例见 [Batch 2 独立审计](batch2-prior-audit.md)，修正版见 [Batch 1 state](../../state/batch1-fixed-domain-interfaces.md)。下文保留以追查判断来源。
+
 审计对象：`problem.md`、`definitions.md`、`state/preliminary-assessment.md`，以及
 `batch1-idea-validation.md` 与 `batch1-literature.md`。审计目的为判断哪些内容可
 作为正式数学对象（state/registry/edge）的候选，哪些只能保留为文献地图或开放义务。

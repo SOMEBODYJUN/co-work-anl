@@ -25,3 +25,19 @@
 - 审计线核对三种模型、两座桥和四类见证，确认本批没有原创 registry 对象或超边资格。
 - 本批正式 state 文本为 `archives/quantifier-unification/state/batch1-fixed-domain-interfaces.md`，三份工作区报告分别为 `batch1-literature.md`、`batch1-idea-validation.md` 和 `batch1-audit.md`。
 - 下一义务是选择一个具体理想 `𝓘`，核对 `p(𝓘)`、`h(𝓘)`、κ-分配性和固定域饱和性的精确关系。
+
+## Batch 2：更正准入判断并实际回流
+
+用户指出原任务已经要求资料、研究验证、独立核对、入库与超边；不能以“没有原创成果”替代这些交付。复读根规则与回流合同后确认：上一批统一拒绝已知结果的标准错误。已知定理和精确边界可以带来源登记，原创性另行判断。
+
+本次真实派出的代理是 `/root/literature`（资料、先例）、`/root/mathematics`（证明、反例与验证）和 `/root/reviewer`（先审计上一批、随后非作者挑战准确freeze）。Main 为 `/root`。三次派工均 `fork_turns=none`，模型与推理配置继承平台，平台未报告确切值，故不猜填。资料与数学分别保存到原 `informed-a`、`informed-b` 槽；本轮非作者挑战者不是原始输入隔离的 `independent` 槽，原槽保持未派遣，不伪称原 obstacle 代理读了知情材料。实际派工记录见本会话；RUN只保可恢复的声明，不能据此证明在线。
+
+本轮固定 `I_h={A:Σ1/(n+1)<∞}` 为具体正面对象，`Z₀` 和 `Fin⊗Fin` 为失败/严格分离对象。完整正文为 `archives/quantifier-unification/state/batch2-ideal-bridges.md`，包含 Q1–Q9 九条精确结果及证明。准备三条联合支持边：Fσ正对角选取+一般商接口→商闭性；Fσ两结论→调和实例；调和闭性+可数闭稠密交定理→调和共同条件。密度零的FIP失败与稠密开空交分别证明，不错误反推。
+
+资料线打开 Hrušák–Verner Observation 2.2、Filipów–Kowitz–Kwela Proposition 2.6、§2.7定义及Theorem 2.9，并找到更强先例 `𝔭≤p(I)`。可数结果只是可复用基线，未认定原创。2011作者幻灯明确问调和 `p(I_h)=𝔭?`，但最新状态和上界完整证明仍待核，不称当前公开问题已经确认。2020 thesis的同名等号有定义/证明待澄清，不能直接消费。
+
+独立前审计文件为 `archives/quantifier-unification/workspaces/Boss1/batch2-prior-audit.md`。它确认准入标准错误，并指出饱和性型大小与参数大小不能混同。Batch1 state已删除不当的 `|p|<κ` 反向限制，并保留旧判断的勘误入口；旧审计加明确历史失效提示。
+
+发布步骤：先准备对象/边最终字节并edge-bind/check，随后artifact→freeze→真实非作者review→promote→register→正式edge-check/check/build→带review-plan的checkpoint。未执行完前不报告已发布。
+
+本批剩余是调和理想不可数阈值：完整吸收 `<𝔭` 强先例，追回 `p(I_h)≤𝔟` 的证明，核历史等号问题的当前进展，再选可证伪归约或失败族构造。原题普遍分类及原创目标仍开放。
