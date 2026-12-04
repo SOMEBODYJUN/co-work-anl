@@ -4,13 +4,13 @@
 
 用户已授权使用所附仓库外 `githubtoken.txt` 为 `SOMEBODYJUN/co-work-anl` 认证、读取、修改研究、提交并推送 `rebuild/research-v2`；按当前会话实际授权执行。Token 只经 `--token-file` 使用，不输出、不写入仓库。
 
-新对话用当前 `work.py` 和附件实际路径启动自己的独立 clone：
+按项目入口用附件 `work.py open --token-file` 打开仓库并先读根 `AGENTS.md`。新对话继续已有 Boss 时，用同一个 Boss 编号和其独立 clone，或者新建只供该 Boss 使用的 clone：
 
 ```sh
-python <work.py> --repo <独立clone> start --actor <Boss编号> --role boss --save morrison-kawamata-cone --branch rebuild/research-v2 --token-file <仓库外githubtoken.txt>
+python <work.py> --repo <独立clone> start --resume --actor <Boss编号> --role boss --save morrison-kawamata-cone --branch rebuild/research-v2 --token-file <仓库外githubtoken.txt>
 ```
 
-进入返回目录后只用根 `work.py`。读 `AGENTS.md` 与 `prompts/research-runtime.md`。新 Boss 取唯一 RUN，把本档 `research-spec.json` 复制到 `research/workspaces/<RUN>/spec.json`，执行 `research studio init <RUN> --spec ... --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git`。恢复同一 Boss/RUN 用 `start --resume` 和 `studio status`，不覆盖别人工作室。
+进入返回目录后只用根 `work.py`。按 [Main 启动词](../../../prompts/research-runtime.md)用 `research studio status <原RUN> --session-tag <本次会话标签>` 恢复，读最近的 journal、回执与未完任务。首次建立工作室才去掉 `--resume` 并按[新 RUN 启动示例](pro-start.md)选唯一 RUN 和初始化 spec。
 
 Main 理解整条研究脉络、亲读关键接口，结合超边和回执选路线；最多三个子代理槽按用户实际设置使用。idea 线提出能检验的全维数路线及替代；执行线实读原文、沿完整 ALL 前提做证明与计算；障碍线构造满足全部假设的反例或排除具体错误桥。尚有缺口时至少两条线做实质推导、反例或替代构造，最多一条定点文献/证明核对。派工写清要证或反驳的精确命题、可用前提和数学交付；不反复派“再审全文”。
 
@@ -24,4 +24,4 @@ Main 理解整条研究脉络、亲读关键接口，结合超边和回执选路
 
 不得因“完成了一个阶段”“资料已齐”“成果已推送”或“已做几轮”宣布主问题完成。用户叫停或平台真实阻断时，保存实际已证最强结论、精确未证步骤及可执行接续点；不得编造已达到资源上限。不能解出时诚实报告 PARTIAL/OPEN，不得虚构证明或原创性。
 
-首次进入本存档公屏时，按 `prompts/research-main-design.md` 消化自己各线的研究后，写一篇覆盖整个研究计划的报告。已有自己的全景报告时续讲新进展。听其他 Boss 报告时，把对方的机制放到自己的具体瓶颈里思考，有希望就追读证明并实际尝试。用自己的 RUN 执行 `python work.py research board RUN --init --show` 定位。
+原来的研究线先从断点继续。Main 按 [本存档公屏](../board/README.md)处理已有全景和后续报告。遇到对当前义务有用的想法，再按 [Main 公屏细则](../../../prompts/research-main-design.md#听报告后的研究)接进现有知情线。

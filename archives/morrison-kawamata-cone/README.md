@@ -13,7 +13,7 @@
 - [三维秩二合成证明与接续点](state/rank_two_threefold_cone_synthesis.md)：把绝对 A 的效性输入缩到有界轴，证明固定源收缩分类，并区分无限数值群的完成分支与有限群的两个未付端点。
 - [已完成的抽象引理及反例检验](state/cone_obstructions_and_lifting.md)；这些是辅助结果，不是主猜想的证明。
 - [2026 年构造性结果与有界极化路线](state/constructibility_addendum.md)：有限系数格和伴随公式给出精确的绝对条件有限性，统一极化次数界仍未证明。
-- [新对话 GPT Pro 启动提示词](prompts/pro-start.md)、[持续研究入口](prompts/pro-loop.md)与[新 RUN spec](research-spec.json)。
+- [已有 Boss 的恢复与持续研究入口](prompts/pro-loop.md)。首次开工作室用 [新 RUN 启动示例](prompts/pro-start.md)和[新 RUN spec](research-spec.json)。
 
 ## 子题与既有稿件
 

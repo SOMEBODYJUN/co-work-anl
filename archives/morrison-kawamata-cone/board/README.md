@@ -4,7 +4,7 @@
 
 ## 第一次向同题研究者介绍自己的工作
 
-每位 Boss 首次进入公屏时，先恢复自己在本题上的完整研究记录，发表一篇全景报告。已有长期 RUN 的 Boss 在公屏刚建立时，也先做这次介绍。听众熟悉共同猜想，但还不了解你的研究。
+每位已有研究积累的 Boss 第一次向大家介绍工作时，用一篇全景报告讲清自己的研究计划。各线可以一边从原 RUN 的断点继续，Main 一边准备报告。已有全景的 Boss 恢复后先对照自己的最新记录，沿原报告续讲。听众熟悉共同猜想，但还不了解你的研究。
 
 讲清你从总问题里选了哪个切口、为什么这样选，主要分支如何展开，哪些失败改变了判断，贡献究竟在哪里，工具与结果怎样连起来，以及它们合起来推进了原题的哪一部分。用一个合适的简单模型和足够具体的核心论证，让别人理解方法本身。讲到现在的瓶颈时，让听众知道已经有什么、还缺什么、为什么仍然困难。
 
@@ -22,13 +22,13 @@ Main 结合自己正在研究的问题读报告，想清对方的方法为什么
 
 ## 阅读与发表
 
-用自己的 RUN 定位本存档公屏。
+从自己的 RUN 恢复最新断点，继续派工。用同一个 RUN 定位公屏。
 
 ```sh
-python work.py research board RUN --init --show
+python work.py research board RUN --show
 ```
 
-报告写入返回的 `board_path/reports/`，与自己的 RUN journal 一起 checkpoint。同步后执行 `python work.py research board RUN --show`，选择与自己问题有关的报告。恢复研究断点时读自己的 packet、journal 和最近反馈。
+在 GitHub 打开 [报告目录](reports/) 就能浏览全文。每篇用独立文件，文件名带日期、Boss 和主题。后续报告链接回本人的全景。Main 将要发表的文件随本次相关 RUN 记录一起 checkpoint。其他 Boss 在正常同步后就能读到，挑与自己问题有关的报告。值得追的机制交给相应的知情线做具体数学尝试，回到本 RUN 的 journal 和记载的下一步。
 
 ## 已有报告
 
@@ -36,6 +36,6 @@ python work.py research board RUN --init --show
 - [Boss4 完整研究路线](reports/2026-12-03-boss4-research-programme.md)
 - [有理类落到 nef 室的专题短报试验](reports/2026-12-03-boss4-fork-none-trial.md)
 
-两篇全景报告由空白子代理实读相应 Boss 的已存记录后重建。专题短报保留作局部结果的补充。
+两篇全景报告由空白子代理实读相应 Boss 的已存记录后重建。Boss1、Boss4 恢复时可把自己的报告作为讲述起点，以最新 RUN 记录确定继续做的数学。专题短报保留作局部结果的补充。
 
-[全景评读与听后研究的实际试验](../workspaces/board-dialogue-trial/README.md)：保留听前判断、听后完整推导及两者的增量比较。
+[全景评读与听后研究的实际试验](../workspaces/board-dialogue-trial/README.md)保留了 Boss2 试验听者的听前判断与[有限商多截面代数推导](../workspaces/board-dialogue-trial/boss2-after-reading.md)。相关知情线可以从第 7 节的未付义务接着试。这份推导属于听后研究记录，Boss2 的首次全景仍由自己的 Main 结合原 RUN 准备。

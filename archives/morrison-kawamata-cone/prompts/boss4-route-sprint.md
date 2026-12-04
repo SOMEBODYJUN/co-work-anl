@@ -10,7 +10,7 @@
 - `archives/morrison-kawamata-cone/state/bounded_polarization_marked_models_and_rank_two_endpoint.md`
 - `archives/morrison-kawamata-cone/state/general_klt_relative_conditional_domains.md`
 
-再执行 `python work.py research board RUN --init --show`，读取本存档公屏。首次加入时，先消化自己的各线 journal、关键证明与失败，讲清整个研究计划的起点、主要分支、转向、贡献之间的联系和当前瓶颈。已有自己的全景报告时沿它续讲新进展。读其他 Boss 的报告时，结合自己卡住的一步思考对方机制的用途，有希望就追读证明并实际尝试。按 `prompts/research-main-design.md` 写入返回的 `board_path/reports/`，与自己的 RUN journal 一起 checkpoint。
+按[持续研究入口](pro-loop.md)恢复各线并派工。Main 从[本存档公屏](../board/README.md)已有的 Boss4 全景续讲。按需要从其他 Boss 的报告追读数学，把有潜力的机制用于当前知情线的一项具体义务。
 
 把路线图当作优先级和验收标准。它允许改道，不要求机械执行固定工单。每次选定一个数学任务时，都写清楚假设成立后要接到哪一个节点，以及它支付 A、B、C 中的哪一项。
 
