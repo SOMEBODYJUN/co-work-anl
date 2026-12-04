@@ -1,0 +1,85 @@
+{
+  "schema": "ppa-implicit-probe/1",
+  "status": "candidate-observation",
+  "single_valued": {
+    "lambda": 1.0,
+    "full_precision": {
+      "input": [
+        1.0,
+        -1.0
+      ],
+      "output": [
+        0.3333333333333333,
+        -0.3333333333333333
+      ],
+      "true_graph_value": [
+        0.6666666666666666,
+        -0.6666666666666666
+      ],
+      "E": 1.5700924586837752e-16,
+      "s": 0.9428090415820634,
+      "scope": "complete two-node Laplacian graph",
+      "payload_units": 2
+    },
+    "antithetic_input_noise": {
+      "samples": [
+        {
+          "noise": 0.25,
+          "input": [
+            1.25,
+            -1.25
+          ],
+          "output": [
+            0.4166666666666667,
+            -0.4166666666666667
+          ],
+          "E": 1.5700924586837752e-16,
+          "s": 1.1785113019775793,
+          "payload_units": 1
+        },
+        {
+          "noise": -0.25,
+          "input": [
+            0.75,
+            -0.75
+          ],
+          "output": [
+            0.25,
+            -0.25
+          ],
+          "E": 0.0,
+          "s": 0.7071067811865476,
+          "payload_units": 1
+        }
+      ],
+      "mean_noise": 0.0,
+      "mean_E": 7.850462293418876e-17,
+      "mean_s": 0.9428090415820634,
+      "note": "The perturbation is applied before solving the same graph. This is an observation, not a stochastic convergence proof."
+    }
+  },
+  "multi_root": {
+    "input": 0.0,
+    "lambda": 1.0,
+    "relation": "F(y)={y-1,y+1}",
+    "roots": [
+      {
+        "branch_zero": -1.0,
+        "output": -0.5,
+        "true_graph_value": 0.5,
+        "E": 0.0,
+        "scope": "branch zero at -1"
+      },
+      {
+        "branch_zero": 1.0,
+        "output": 0.5,
+        "true_graph_value": -0.5,
+        "E": 0.0,
+        "scope": "branch zero at +1"
+      }
+    ],
+    "same_residual": true,
+    "output_separation": 1.0,
+    "note": "A zero residual does not select a branch. Scope and branch identity must travel with the certificate."
+  }
+}
