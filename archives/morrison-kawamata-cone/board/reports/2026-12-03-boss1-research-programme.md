@@ -71,6 +71,8 @@ klt 使左侧对正负所有整数都为正，故斜率只能为零。再固定�
 
 这给出的全维相对结论是一个**联合条件定理**：必须同时有相应纤维维数的有效 klt 好模型，以及实际 \(k\)-泛纤维 movable 锥的多面覆盖，才能推出实际相对 A、B 和 Li 范畴内两种未标记有限性。nef 部分由有限个标记 ample 室得到；目标有限性则把一个实际半丰除子的截面代数带到固定模型，再按有理 nef 室的有限个面分类。两个数值等价的不同线丛没有被直接认作同一截面环。以点为底时，第二项本来就是绝对轨道输入，所以这个定理没有暗中证明一般绝对猜想。[2]
 
+这里两类有限性分别问：允许不抽取除子的双有理标记后，有多少种弱模型；从这些弱模型出发，又有多少种正规连通收缩目标。两者都忘掉标记，按相应的同构类计数。固定一个源的收缩有限，尚未回答所有弱模型的目标是否有限。
+
 ## 四、已经落地的高维子类，和绝对问题的另一道门
 
 阿贝尔 torsor 泛纤维使上述两项条件可用既有定理核实，得到没有纤维维数、不规则度或相对 movable 线性部分限制的 klt 子类定理。其增量在实际 \(k\)-群、实有效边界、有限指数平移格和 Li 的弱模型目标接口；阿贝尔算术锥定理与好模型结果属于借用的输入。
@@ -88,6 +90,8 @@ klt 使左侧对正负所有整数都为正，故斜率只能为零。再固定�
 零边界三维的一个重要贡献是：在绝对射影 \(\mathbb Q\)-阶乘 klt、\(K_X\equiv0\)、\(\rho=2\) 下，闭 nef 两边有理。证明的困难在假想无理非大射线：选单侧最佳逼近的 Cartier 记录，Riemann–Roch 把三次体积和 Chern 线性项放在同一尺度；jet 不分离产生有界次数覆盖曲线，两种数值不同的曲线族再在同一个记录除子中迫出过多素曲面。奇异推广使用固定源 Weil 格的统一分母及指数一覆盖，但始终在原秩二平面计数，并未假设覆盖保 Picard 数二。这一步本身不赋予有理零体积边界有效代表。
 
 非零有效边界在任意维提供额外方向 \(d=[-K_X]=[\Delta]\)。减小边界跑非伪有效 MMP，在第一次数值仍为二的非小收缩处，扫过除子或全空间的曲线给 movable 锥一个支撑泛函。这识别的是原标记上的**相反** movable 端点。由此得到这整个绝对子类的实际 A、B；固定源收缩最多四类。模型有限性的唯一剩余型是非大 movable 反典范端点是否在某个 SQM 上 nef。通过维数五及 \(\kappa(-K_X)\ge\dim X-3\) 的具名存在定理可付掉；一般高维仍是一个有效 klt 扰动对的模型存在问题。[5]
+
+后来 MRC 路线又排除了一大片残余情形。令 \(b\) 为所有连通有限准 étale 覆盖的光滑双有理模型之最大有理连通商的基底维数的最大值。若 \(b>0\)，实际乘积覆盖和秩二限制迫使反典范方向本身半丰，得到任意维的 A+B+C，且每个非抽取弱模型都与原源同构。这不仅包含正增广不规则度。合并前面的维数和 Iitaka 范围，尚未解决的这一支可以限制为 \(b=0\)、\(n\ge6\)、\(0\le\kappa(-K_X)\le n-4\)，以及仍未找到 nef 小修改的非大 movable 反典范端点；每个连通有限准 étale 覆盖的光滑模型都须有理连通。这个转向改变了继续研究的对象，并非又计算了一个例子。[5]
 
 为什么又转向有界极化？在固定 \(X\) 的闭 movable 锥有理多面时，若某标记 SQM 有 ample 整 Cartier \(A\) 且 \(A^n\le V\)，其变换 \(D\) 属于原源固定离散 Weil 格。各有理 facet 上，内部格点距壁至少一，所以有固定 \(\epsilon>0\) 使 \(D-\epsilon H\) 仍可动。可动体积不等式
 \[
@@ -133,10 +137,10 @@ klt 使左侧对正负所有整数都为正，故斜率只能为零。再固定�
 \]
 两轴必须来自同一成员，不能把两个独立的数值估计拼起来。Picard 数二时它给数值效性；尚不等于原指定线丛有截面，更不等于一般四维丰沛。[10]
 
-于是取实际素 Cartier \(T\equiv\lambda P\)，研究正规化 \(V\) 与导子 \(D\)。伴随线是 \(K_V+D\)，在双曲面中心还保留真实法线范数
+继续向半丰推进时，我们研究一个额外的几何入口：若已有实际 nef Cartier 素除子 \(T\equiv\lambda P\)，就研究其正规化 \(V\) 与导子 \(D\)。这不是由数值效性自动得到的条件；一个有效代表的素分量也不自动是 Cartier。伴随线是 \(K_V+D\)，在双曲面中心还保留真实法线范数
 \(\operatorname{Nm}(N_{D/V})=K_Z\otimes\varepsilon\)，其中 \(\varepsilon\) 是排序二覆盖的符号线。丢掉这个二挠会制造假的嵌入。分裂水平双支在原四维曲面切片上被 Hodge 指标定理排除；连通排序需要检查重纤维的 Cartier 半纤维以及方案纤维的等变 Euler 迹，负 Hodge 符号也被排除。正属情形和若干标记循环情形可用实际低次连接映射证明半丰。混合导子即使解出 Picard 范数，也可能被其真实二次曲线判别除子挡住。
 
-留下的交叉三次夹合来自 \(w^3=(z^2-1)/z\)。已复核 A34 构造了实际射影中央夹合，计算法线乘积由 \(dz/z\) 实现并保留换支负号，证明单位 Cartier 首微分为零，且同一首邻域可延到二阶。它还排除任何满足原秩二终端四维条件的紧致实现具有正增广不规则度、K3×K3 或不可约辛覆盖，只留下严格 Calabi–Yau 四维类型。
+其中选定的交叉三次夹合来自 \(w^3=(z^2-1)/z\)。这里转入一个另有假设的几何子问题：A34/A35 的紧致命题固定 \(\nu(T)=2\)，并不继承上文尾项的 nef 维数 \(n(P)=4\)。数值维数 \(\nu\) 与 nef 维数 \(n\) 必须区分。已复核 A34 构造了实际射影中央夹合，计算法线乘积由 \(dz/z\) 实现并保留换支负号，证明单位 Cartier 首微分为零，且同一首邻域可延到二阶。对于另行假定存在的射影终端、\(\mathbb Q\)-阶乘、秩二四维紧致环境，且 \(K_X\sim0\)、给定实际 nef Cartier 素除子 \(T\)、\(\nu(T)=2\) 和原光滑横截双中心，它排除正增广不规则度、K3×K3 或不可约辛覆盖，只留下严格 Calabi–Yau 四维类型。
 
 最新 A35 **仍是待完整承重的作者稿**。它给二元四次代数环境
 \[
@@ -144,13 +148,13 @@ klt 使左侧对正负所有整数都为正，故斜率只能为零。再固定�
 \]
 沿实际奇异曲线解消后，中间光滑图为 \(x=hr,y=hl,\tau'=rl\)。稿件据此构造兼容全阶参考邻域，计算固定首阶后的二阶选择六维、能延到三阶者恰为一个五维仿射超平面；某个标准分歧喷射给实际非零障碍值 \(27\)，所以不能用障碍群维数代替实际类计算。
 
-该稿另证明一个条件性紧致结论：任何满足原全部条件的紧致实现，其三次和四次截面可提升；同次比有非恒定剩余 \(X^3\)，另一个函数沿 \(T\) 正赋值，两者代数独立，遂有 \(\kappa(T)=\nu(T)=2\)，从而半丰并有一般阿贝尔曲面的曲面收缩。它不构造紧致实现。非参考邻域的四阶括号误差、代数化和严格 Calabi–Yau 紧致存在仍是各自问题；不能再把“若存在则半丰”说成必须先证明存在才有意义。[11]
+该稿另证明一个条件性紧致结论：在上一段紧致假设、特别是 \(\nu(T)=2\) 下，三次和四次截面可提升；同次比有非恒定剩余 \(X^3\)，另一个函数沿 \(T\) 正赋值，两者代数独立，遂有 \(\kappa(X,T)=\nu(T)=2\)，从而半丰并有一般阿贝尔曲面的曲面收缩。这会排除额外满足 \(n(T)=4\) 的同一候选，却不排除 \(n(T)=2\) 的紧致实现，也不构造这种实现。非参考邻域的四阶括号误差、代数化和后一种严格 Calabi–Yau 紧致存在仍是各自问题。此处得到的是对指定几何的条件性约束，不是一般四维尾项的统一解答。[11]
 
 ## 八、完整商模型让“真实群与目标”成为能逐项算清的对象
 
 简单椭圆中心的 scroll 并没有止于局部奇点。它们给实际光滑四维 \(U\)、两条真实素边界 \(P_b,P_c\)、\(-K_U=\xi-H\) 及完整二元环 \(\mathbb C[b,c]\)。指定反典范 flip 后的另一模型与非 \(\mathbb Q\)-阶乘壁目标都能由完整截面环识别。把它与椭圆幂相乘，再按有限平移和四维对合自由商，便得到可完全检验的高维绝对与任意固定底相对例子。
 
-困难在这里换了形式：极化的平移不变性不等于真正下降。B34 的两个非同源非 CM 椭圆平方上，两个二挠生成元分别有非交换 theta 提升，但其外积的总交换子可以相消。真实下降格不是分别要求两块下降，而是
+困难在这里换了形式：极化的平移不变性不等于真正下降。把第 \(i\) 个椭圆平方上的整极化写成对称矩阵 \(\left(\begin{smallmatrix}a_i&b_i\\b_i&c_i\end{smallmatrix}\right)\)。B34 的两个非同源非 CM 椭圆平方上，两个二挠生成元分别有非交换 theta 提升，但其外积的总交换子可以相消。真实下降格不是分别要求两块下降，而是
 \[
  a_1,b_1,a_2,b_2,c_2\equiv0\pmod2,\qquad a_1+a_2\equiv0\pmod4,
 \]
@@ -178,7 +182,7 @@ klt 使左侧对正负所有整数都为正，故斜率只能为零。再固定�
 2. [阿贝尔泛纤维 klt 定理](../../state/abelian_generic_klt_cone_domains.md) §§2–8；[一般条件 operator 定理](../../state/general_klt_relative_conditional_domains.md) §§1–8。关键超边 `mkc-general-klt-conditional-contribution` 保留两项共同前提。
 3. [反典范阿贝尔绝对化](../../state/anticanonical_abelian_absolute_domains.md) §1–3；[阿贝尔–K3 乘积覆盖](../../state/anticanonical_abelian_k3_quotient_absolute_domains.md)；[指定 IHS 扩展](../../state/anticanonical_abelian_ihs_quotient_absolute_domains.md)。
 4. [绝对整帧与 Pell 原稿 A3](../../../../research/workspaces/ultimate-boss1-20261129/informed-a/round003.md)；[独立算术与三维记录 I6–I11](../../../../research/workspaces/ultimate-boss1-20261129/independent/journal.md)；[奇异秩二 nef 有理性](../../state/rank_two_klt_threefold_nef_rationality.md)。
-5. [非零边界秩二定理](../../state/nonzero_boundary_rank_two_domains.md) §§4–7；[三维非消没与数值维数一](../../state/threefold_nonvanishing_and_nu1_geometry.md)。
+5. [非零边界秩二定理](../../state/nonzero_boundary_rank_two_domains.md) §§4–7；[MRC 与移动射线](../../state/nonzero_boundary_mrc_and_moving_rays.md) 定理 1、§7；[三维非消没与数值维数一](../../state/threefold_nonvanishing_and_nu1_geometry.md)。
 6. [有界极化与端点等价](../../state/bounded_polarization_marked_models_and_rank_two_endpoint.md)；[行列式 flip](../../state/determinantal_anticanonical_flip_and_model_minimum_degrees_v2.md)；[实际标记泛纤维极化](../../state/marked_generic_polarizations_and_crepant_refinements.md)。
 7. [反典范铅笔基中心](../../state/anticanonical_pencil_base_nonvanishing_and_endpoints.md)；[孤立 hypersurface trace](../../state/anticanonical_isolated_hypersurface_log_canonicity.md)；[度一、二椭圆 scroll](../../state/anticanonical_degree_one_two_elliptic_scrolls.md)。
 8. [Chern-null 条件障碍](../../state/chern_null_rank_two_geometry.md) §§1–4；[原 K3 纤维正规性与变动](../../state/k3_fibre_normality_period_variation_and_degree_eight.md) §§1–3；[三次弧与截面格](../../state/k3_cubic_arc_section_lattices_and_excess_contact_v2.md)；[最新 I38](../../state/k3_first_jet_triple_offsets_and_exceptional_axis.md)。
