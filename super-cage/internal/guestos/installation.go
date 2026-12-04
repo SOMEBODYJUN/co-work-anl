@@ -56,7 +56,7 @@ func (i Installation) Validate() error {
 	if i.Version != 1 || i.ID == uuid.Nil || (i.System != MacOS && i.System != Windows11 && !hostimage.IsLinux(i.System)) {
 		return errors.New("客户机安装记录无效")
 	}
-	if i.SourceKind != "" && (i.SourceKind != LinuxImageSource || i.System != Ubuntu2204 || i.Source.Host.System != i.System) {
+	if i.SourceKind != "" && (i.SourceKind != LinuxImageSource || i.System != Ubuntu2204 && i.System != Debian13 || i.Source.Host.System != i.System) {
 		return errors.New("客户机镜像选择方式无效")
 	}
 	if i.Media != "" && (!filepath.IsAbs(i.Media) || strings.ContainsAny(i.Media, "\r\n\x00") || filepath.Clean(i.Media) != i.Media) {
