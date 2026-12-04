@@ -759,9 +759,9 @@ def board(root, run_id, *, show=False, init=False):
             text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
         else:
             text = ('# Archive research board\n\nScope: `' + route['collaboration_scope'] + '`\n\n'
-                    'On first joining, explain your whole research programme in `board/reports/`; '
-                    'later reports develop that account. Read others in relation to your own problem '
-                    'and pursue relevant mechanisms through their proofs.\n')
+                    'On first joining, explain your whole research programme in `board/reports/`. '
+                    'Later, speak when you have a mathematical idea worth sharing. '
+                    'Read at your discretion and pursue ideas that help with your own work.\n')
         readme.write_text(text, encoding='utf-8')
         created = True
     reports_dir = directory / 'reports'
@@ -770,7 +770,12 @@ def board(root, run_id, *, show=False, init=False):
         reports = [p.relative_to(root).as_posix() for p in sorted(reports_dir.glob('*.md')) if p.is_file()]
     result = {**route, 'run_id': run_id, 'board_path': route['shared_workspace'],
               'readme_path': route['shared_entry'], 'reports': reports, 'created': created,
-              'instruction': 'Read the board README. On first joining, recover your whole research programme and write an opening talk explaining its motivation, branches, contributions, mechanisms, useful failures and current bottlenecks. If you already have an opening talk, continue it when substantial mathematics changes the story. Read others in relation to your own problem; if a mechanism looks useful, follow its proof and try a concrete deduction, example or counterexample. Otherwise continue your own research without a required reply. Checkpoint reports with the current RUN and archive scope.'}
+              'instruction': ('The README explains the board for this archive. Use your existing opening talk or prepare one '
+                              'once you can explain your research programme as a whole. After that, decide for yourself '
+                              'when an idea is worth sharing. Explain the mechanism, its scope and its open part, and '
+                              'link to the source. Read or discuss ideas at your discretion. If an idea interests you, '
+                              'explore it in your own research. Formal review belongs to the registration workflow. '
+                              'Checkpoint reports you choose to publish with the relevant RUN records.')}
     if show and readme.is_file():
         result['readme_text'] = readme.read_text(encoding='utf-8')
     return result
