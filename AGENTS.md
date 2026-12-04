@@ -1,29 +1,13 @@
-# 仓库工作规则
+> Co-Worker 分支约定：当前仓库为 `SOMEBODYJUN/co-work-anl`，本研究线为 `research/ppa`。下文 `origin/main` 是原 PPA 仓库的发布目标；在本仓库中执行发布时使用 `origin/research/ppa`。搬运和仓库维护任务按用户当前目标执行，不自动启动数学验收。来源、保全增量和按需拉取见 [PPA 分支说明](PPA-WORKSPACE.md)。
 
-按用户给的目标和授权开始工作。用 `work.py open` 读根规则，按需取文件。续接研究时，先从原 Boss 的工作区找最近的日志和断点。普通仓库任务可以直接做；研究身份和存档绑定留给需要写研究工作室的任务。
+# Repository research and writing
 
-有实质进展就保存并提交。任务未完成也记录已经验证的结果、文件位置和下一步，按授权推送。及时报告影响任务的发现、卡点和实际提交结果。
+The active DD1–DD2 task is to finish every item in the [acceptance checklist](research/audit/DD2_ACCEPTANCE_CHECKLIST.md) under the author's [original protocol](research/topics/dd2/DD2_FINAL_ACCEPTANCE_PROTOCOL.md). At the start of a new review session, read the [DD2 explanation and self-check](research/audit/DD2_PRO_START_HERE.md). Then work on the first unchecked item. Record its answer, evidence and independent verification in the checklist, then check, commit and push that item before taking the next one. Open and partial work remains unchecked. Use the [audit entry](research/audit/DD2_FINAL_ACCEPTANCE.md) for prior evidence. Deliver the completed checklist from origin/main only after the final checker passes.
 
-写提示词或交接稿时，读 [提示词和交接稿](prompts/writing.md)。其他任务按需要查阅下面的仓库规则。
+Read RESEARCH_PROTOCOL.md and relevant canonical definitions before mathematical changes. Keep exact claim versions, true residuals, graph-block versus complete-fiber scope, coverage and localization explicit. History is provenance, not a proof. Update canonical records when a substantive new checked claim is registered.
 
-## 研究入口
+For author-directed mathematical paper outlines, use `$paper-skeleton-and-logical-architecture` at `.agents/skills/paper-skeleton-and-logical-architecture`, downloaded from VeryMath/AI4Math-Writing. Present the actual definitions, lemmas, assumptions, theorems and corollaries in the author's order. Apply new instructions cumulatively: preserve previously requested definitions and results unless the author explicitly removes them. Validate the final outline against each author instruction, not only against correct formulas. Maintain one current outline and one runnable verifier with its current output; do not create duplicate chapter drafts, review ledgers or revision reports for routine outline edits. Delete superseded process files rather than archiving additional copies.
 
-- 需要研究写入身份时，用 `work.py start --resume` 绑定原有 Boss 和研究存档；续接已有记录时沿用实际 RUN。
-- `research studio` 保存 Main、独立障碍线、idea 和执行线的 RUN、journal、反馈、冻结和回流记录。
-- `research search/show/context/frontier` 读取现有对象、完整超边、替代路线和未付义务。
-- `research check/build` 做当前 registry、证据和超边的结构核对与投影构建。
-- `checkpoint` 保存指定研究资产；任何成熟结果都要在准确版本上复核后再回流。
+Use `$academic-writing-skills` at `.agents/skills/academic-writing-skills` for Chinese/English mathematical exposition, LaTeX, proofs or referee review when its corresponding mode is needed. No mandatory multi-skill pipeline. Keep editorial/process reports under `发表成果整理` and reader-facing exposition in the manuscript. The active source for the author-directed DD paper is `发表成果整理/DD`, following `research/manuscripts/dd2/DD2_outline_and_pro_handoff.md`. The earlier `发表成果整理/RLEB` paper remains independent; `原始投稿包` is immutable input.
 
-研究结果必须说明模型、定义域、量词、假设、证据、实际得到的结论和剩余义务。联合超边的全部前提必须共同满足；独立证明保留为替代分支；开放等价、局部贡献和有限计算不能自动升级为一般定理。
-
-Main 负责理解自己的整体研究脉络，亲读关键证明与接口，结合超边和子代理结果选择路线、派工和发布。idea 子代理提方案。执行与复核子代理实读正文和证据、完成证明与计算。接近上下文上限时，先保存精确断点，再派 fresh 子代理按原引用接续。
-
-## 论文评价（用户要求时执行）
-
-先运行 `python work.py research evaluate --paper <稿件路径>`，按生成的 TASK 做完证据审查，再用 `--run <ID> --report <完成的评审JSON>` 出报告。需要时传 `--include` 和 `--target-file`。详细用法见 [论文评价](tools/PAPER_EVALUATION.md)。评审草稿留在本地；评价不改变研究 RUN 或数学登记。
-
-## 文件边界
-
-正式数学在 `archives/`；必要复现输入、程序和证书在 `tools/evidence/` 或 `tools/evidence/canonical/`；唯一当前登记是 `research/registry.json`；正式超边在 `map/edges/`。阶段证据迁移后只能引用新的 canonical 路径，不能保留旧阶段路径或悬空 SHA。
-
-个人未完成研究可以保存到 `archives/<问题>/workspaces/<Boss>/`，连续 RUN 状态在 `research/runs/`。旧阶段流程已退役。失败和开放问题照实保存。
+For prose editing, use `$humanizer` at `.agents/skills/humanizer` (MIT, https://github.com/blader/humanizer) alongside mathematical writing when requested. Apply its style checks only to prose; preserve scientific scope, notation and necessary qualifications. Do not promise an AI-detector score. For full-manuscript work requested with subagents, require independent mathematical and language reading of the exact final source before committing. Reuse current records instead of adding review-report copies.

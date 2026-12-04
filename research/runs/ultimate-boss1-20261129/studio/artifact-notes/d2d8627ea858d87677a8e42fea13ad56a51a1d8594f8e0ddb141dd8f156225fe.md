@@ -1,7 +1,0 @@
-# Exact canonical publication of the reviewed Q-abelian absolute theorem
-
-The complete 51053-byte source by /root/mkc_mrc_review_r13 is copied into the canonical body with only a publication preface, the historical status label and six relative links changed. The complete actual nonauthor report by /root/mkc_qabelian_review_r14 and its exact eleven-reference declaration have been read and checked by Main. The original source is immutable. Main is responsible for publication and precise scope mapping, not authorship of the finite-group or geometric proof.
-
-One object and four material associations state the full all-dimensional arbitrary-rank absolute conclusion under actual anticanonical semiampleness and Q-abelian geometric generic fibre. The logical edge is a proper step contribution. The statement retains actual effectivity, faithful coefficient- and support-preserving groups, ordinary closed-translate separation, original real boundaries and non-Q-factorial weak targets. The finite numerical cone lemma is not misrepresented as a general quotient-cone theorem. The later product-with-K3 candidate is excluded.
-
-Before promotion the actual source nonauthor must check this complete canonical copy, its exact diff and metadata in a zero-round publication closeout. Administrative closeout is not another mathematical research return. Internal review and structural checks are not external or formal certification. General absolute and relative MKC-ULTIMATE remains OPEN.

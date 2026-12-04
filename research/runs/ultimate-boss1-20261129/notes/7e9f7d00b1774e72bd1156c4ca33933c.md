@@ -1,3 +1,0 @@
-# Fresh isolated independent round029
-
-Continue the completed own-line event da03f0eaf5ff4669ba950be365d4e88e. Read only the [isolated task](../main/independent_round029_task.md), SHA256 4ccfa98df09e5654bb96a84805a5639945ff5c123ec42299046a56c4959f3e54, original mission/definitions/specification/obstacle packet, completed own history and public primaries. The next mathematical target is precisely round028 section6, swapped normal X2+tX0 with the full38 parameter kernels. Incoming journal74399 bytes SHA256 4d84f6319f4e7dd91822a9ca56238507a3ba82327d997b2ad4250eb8493e456a. No informed/Main mathematics or review feedback; no hold. Full parent remains OPEN.

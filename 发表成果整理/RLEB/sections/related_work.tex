@@ -1,0 +1,500 @@
+\section{与相关次单调条件的定量关系}
+\label{sec:comparison}
+
+本节比较几种图上的内积条件如何给出第二章所需的近端估计。
+固定 $X=\R^n$、非空图块 $\Gamma\subset\gph F$ 及步长 $\lambda>0$，
+对任意 $(u,u^*),(v,v^*)\in\Gamma$，记
+\[
+ a=u-v,\qquad b=u^*-v^*,\qquad c=a+\lambda b.
+\]
+其中 $a$ 是输出差，$b$ 是原关系 $F$ 的值差，$c$ 是近端输入差。
+以下图条件均对 $\Gamma$ 的全部点对成立。用于局部收敛时，
+实际输出图点与最近零点锚须位于同一图块，
+所比较的输入差还须满足相应尺度限制。
+特别地，对 $F$ 与对 $\lambda F$ 提出的条件具有不同参数，缩放时应同时变换值差。
+
+\subsection{Hypomonotonicity 与 inverse hypomonotonicity}
+\label{subsec:hypomonotonicity}
+
+\begin{definition}[原图与逆图的二次缺陷]
+\label{def:hypomonotonicity}
+设 $h,\rho\ge0$。
+若对 $\Gamma$ 中的全部点对有
+\begin{equation}
+ \langle a,b\rangle\ge-h\|a\|^2,
+ \label{eq:hypomonotonicity}
+\end{equation}
+则称 $F$ 在 $\Gamma$ 上为 $h$-hypomonotone。
+若对同一点对族有
+\begin{equation}
+ \langle a,b\rangle\ge-\rho\|b\|^2,
+ \label{eq:inverse-hypomonotonicity}
+\end{equation}
+则称 $F$ 在 $\Gamma$ 上为 $\rho$-cohypo\allowbreak monotone；
+等价地，$F^{-1}$ 在交换坐标后的图块上为 $\rho$-hypo\allowbreak monotone。
+\end{definition}
+
+这两种条件分别把负内积控制在状态差和图值差的平方量级上
+\cite[Definition~3]{LukeTam2025GeneralizedMonotonicity}。
+交换图坐标时，状态域与值域也必须交换。
+Combettes--Pennanen 的局部极大性采用进一步的延拓要求：
+局部化图须与某个完整关系在指定图域内一致，且该完整关系经相应移位后极大单调
+\cite[Definitions~2.1--2.2]{CombettesPennanen2004Cohypomonotone}。
+因此，局部点对不等式本身不包含这一极大延拓假设。
+
+\begin{proposition}[原图和逆图缺陷给出的线性 RL 常数]
+\label{prop:hypo-to-rl}
+在同一图块 $\Gamma$ 上有以下结论。
+\begin{enumerate}
+ \item 若式~\eqref{eq:hypomonotonicity} 成立且 $\lambda h<1$，则
+ \begin{equation}
+  \lambda\langle a,b\rangle
+  \ge-\frac{\lambda h}{(1-\lambda h)^2}\|c\|^2,
+  \qquad L_H=\frac{1+\lambda h}{1-\lambda h}
+  \label{eq:hypo-rl}
+ \end{equation}
+ 给出常数为 $L_H$ 的线性 RL 条件。
+ \item 若式~\eqref{eq:inverse-hypomonotonicity} 成立且 $\lambda>\rho$，则
+ \begin{equation}
+  \lambda\langle a,b\rangle
+  \ge-\frac{\lambda\rho}{(\lambda-\rho)^2}\|c\|^2,
+  \qquad L_{IH}=\frac{\lambda+\rho}{\lambda-\rho}
+  \label{eq:inverse-hypo-rl}
+ \end{equation}
+ 给出常数为 $L_{IH}$ 的线性 RL 条件。
+\end{enumerate}
+两个常数都是相应参数类别上的最优统一常数。
+\end{proposition}
+
+\begin{proof}
+由式~\eqref{eq:hypomonotonicity}，
+\[
+ \langle a,c\rangle
+ =\|a\|^2+\lambda\langle a,b\rangle
+ \ge(1-\lambda h)\|a\|^2.
+\]
+Cauchy--Schwarz 不等式给出
+$\|a\|\le\|c\|/(1-\lambda h)$，代回原内积条件即得
+式~\eqref{eq:hypo-rl}。
+同理，式~\eqref{eq:inverse-hypomonotonicity} 给出
+\[
+ \langle c,b\rangle
+ =\langle a,b\rangle+\lambda\|b\|^2
+ \ge(\lambda-\rho)\|b\|^2,
+\]
+故 $\|b\|\le\|c\|/(\lambda-\rho)$，得到
+式~\eqref{eq:inverse-hypo-rl}。
+两式与线性 RL 的内积形式一致，因为
+\[
+ \frac{1-L_H^2}{4}=-\frac{\lambda h}{(1-\lambda h)^2},
+ \qquad
+ \frac{1-L_{IH}^2}{4}=-\frac{\lambda\rho}{(\lambda-\rho)^2}.
+\]
+取完整关系 $F=-h\Id$ 可在第一式取等；当 $\rho>0$ 时，
+取 $F=-\Id/\rho$ 可在第二式取等。
+零参数的取等例为 $F=0$，从而所给统一常数不能减小。
+\end{proof}
+
+\begin{remark}[步长范围、常数与覆盖]
+\label{rem:hypo-coverage}
+Luke--Tam 的 Proposition~6(a) 对单位步长的缺陷
+$0\le\sigma<1/2$ 给出 submonotonicity 常数
+$\sigma/(1-2\sigma)$
+\cite{LukeTam2025GeneralizedMonotonicity}。
+上述计算在 $0\le\sigma<1$ 内给出最优常数
+$\sigma/(1-\sigma)^2$，原图和逆图分别取
+$\sigma=\lambda h$ 与 $\sigma=\rho/\lambda$。
+在共同范围 $0<\sigma<1/2$ 内，后一个常数严格较小。
+这是同一图条件之间的定量改进；收敛还需要输出误差界与留域条件。
+
+两个严格步长条件也分别排除了该类别内同一输入对应多个输出的情形。
+事实上，$c=0$ 时上面的证明强制 $a=b=0$。
+若 $\lambda h\ge1$，或 $\lambda\le\rho$，则完整关系
+$F=-\Id/\lambda$ 满足相应缺陷条件，却有
+$J_{\lambda F}(0)=X$，且其自然输入域仅为 $\{0\}$。
+因此，这两个严格条件是整个参数类别统一保证单值性的界限，
+并非每个具体算子具有单值近端的必要条件。
+
+完整输入覆盖可以由极大单调性另行取得。
+若 $F+h\Id$ 极大单调且 $\lambda h<1$，则
+\[
+ x\in(1-\lambda h)y+\lambda(F+h\Id)(y)
+\]
+通过 Minty 定理对每个 $x$ 有解。
+若 $F^{-1}+\rho\Id$ 极大单调且 $\lambda>\rho$，则对每个 $x$，
+\[
+ x\in(F^{-1}+\rho\Id)(w)+(\lambda-\rho)w
+\]
+同样有解，且 $y=x-\lambda w$ 是完整近端输出。
+这两个论证使用完整移位关系。局部图块仍须单独验证输入覆盖，
+其单值性也不排除原关系在图块之外的其他近端输出。
+\end{remark}
+
+逆图条件还保留了步长方向上的耗散。
+如果先把它压缩为 $L_{IH}$，这一信息便不再显现在标量 RL 常数中。
+直接使用原内积不等式，可以得到下面的收敛因子。
+
+\begin{corollary}[逆图条件下的能量收缩]
+\label{cor:inverse-hypo-energy}
+沿用第二章的非空闭目标 $S\subset\zer F$、开集 $U$、
+输入域 $U_R$ 与允许关系 $\mathcal J$，并假设每个 $x\in U_R$ 有
+$\varnothing\ne\mathcal J(x)\subset J_{\lambda F}(x)$。
+对每个 $y\in\mathcal J(x)$，设存在 $p\in P_S(x)$，使
+$(y,(x-y)/\lambda)$ 与 $(p,0)$ 同属认证图，且满足
+式~\eqref{eq:inverse-hypomonotonicity}。
+若 $\lambda>2\rho$、$K>0$，且
+$R/(\lambda-\rho)\le\bar t$，并且全部实际输出在
+$r_F(y)\le\bar t$ 时满足 $d(y,S)\le K r_F(y)$，
+则对每个允许的一步都有
+\begin{align}
+ d(y,S)^2+\left(1-\frac{2\rho}{\lambda}\right)\|x-y\|^2
+ &\le d(x,S)^2,\label{eq:inverse-hypo-energy}\\
+ d(y,S)&\le q_{IH}d(x,S),\qquad
+ q_{IH}=\frac{K}{\sqrt{K^2+\lambda(\lambda-2\rho)}}<1.
+ \label{eq:inverse-hypo-rate}
+\end{align}
+若 $x^0\in U_R$，$d_0=d(x^0,S)$，且
+\begin{equation}
+ \frac{\lambda d_0}{(\lambda-\rho)(1-q_{IH})}
+ <d(x^0,X\setminus U),
+ \label{eq:inverse-hypo-budget}
+\end{equation}
+则每条允许轨道均可无限延拓，留在 $U_R$，具有有限长度，
+并收敛到某个 $x^\infty\in S\cap U$。此外，
+\[
+ d(x^k,S)\le q_{IH}^k d_0,\qquad
+ \|x^\infty-x^k\|
+ \le\frac{\lambda d(x^k,S)}{(\lambda-\rho)(1-q_{IH})}.
+\]
+\end{corollary}
+
+\begin{proof}
+令 $w=(x-y)/\lambda\in F(y)$。
+原内积条件为 $\langle y-p,w\rangle\ge-\rho\|w\|^2$，
+展开 $x-p=(y-p)+\lambda w$ 即得
+\[
+ \|y-p\|^2+\lambda(\lambda-2\rho)\|w\|^2
+ \le\|x-p\|^2=d(x,S)^2,
+\]
+从而得到式~\eqref{eq:inverse-hypo-energy}。
+另一方面，
+$\langle x-p,w\rangle\ge(\lambda-\rho)\|w\|^2$，故
+\[
+ \|x-y\|\le\frac{\lambda}{\lambda-\rho}d(x,S),
+ \qquad r_F(y)\le\|w\|
+ \le\frac{d(x,S)}{\lambda-\rho}\le\bar t.
+\]
+真残差误差界因而可用于该输出，并给出
+$\|x-y\|\ge(\lambda/K)d(y,S)$。
+将其代入式~\eqref{eq:inverse-hypo-energy}，便得
+式~\eqref{eq:inverse-hypo-rate}。
+对任意已构造的有限前缀，位移之和不超过
+$\lambda d_0/((\lambda-\rho)(1-q_{IH}))$。
+严格预算~\eqref{eq:inverse-hypo-budget} 保证下一步仍在 $U$，
+距离收缩又保证其属于 $U_R$，故输入覆盖可继续调用。
+对这一无限轨道应用定理~\ref{thm:distance-length}，即得有限长度、点收敛与尾界。
+\end{proof}
+
+\begin{remark}[逆图耗散所需的参数余量]
+在上述推论中，$\lambda>\rho$ 使步长估计中的分母为正，
+$\lambda>2\rho$ 则使式~\eqref{eq:inverse-hypo-energy} 的步长系数为正。
+两者解决不同问题，不能互换。
+当 $\rho=0$ 时，式~\eqref{eq:inverse-hypo-rate} 回到单调情形的
+$K/\sqrt{K^2+\lambda^2}$；当 $\rho>0$ 时，
+它直接利用逆图方向信息，并不要求先满足将 $L_{IH}$ 代入一般线性能量推论所得的条件。
+上述推论的对象仍是同一允许关系的全部输出，真残差只通过
+$r_F(y)\le\|w\|$ 与算法步联系。
+\end{remark}
+
+\subsection{Semimonotonicity 的二参数配方}
+\label{subsec:semimonotonicity}
+
+\begin{definition}[二参数半单调性]
+\label{def:semimonotonicity}
+给定 $\mu,\nu\in\R$，若对 $\Gamma$ 中的全部点对有
+\begin{equation}
+ \langle a,b\rangle\ge\mu\|a\|^2+\nu\|b\|^2,
+ \label{eq:semimonotonicity}
+\end{equation}
+则称 $F$ 在 $\Gamma$ 上为 $(\mu,\nu)$-semimonotone。
+若仅固定其中一个图点并与其余图点比较，则称为该图点处的锚定条件。
+\end{definition}
+
+该定义采用 Evens--Pas--Latafat--Patrinos 的二参数形式
+\cite[Definition~4.1]{EvensEtAl2024SemimonotoneV2}。
+其原文第二参数记为 $\rho$，本文改记为 $\nu$，
+以区别于上节非负的逆图缺陷系数。
+$(\mu,0)$ 与 $(0,\nu)$ 分别控制原图和逆图；
+当两个参数都出现时，负的平方项不能删去，因而一般条件应保留两项共同计算。
+
+\begin{proposition}[二参数条件下的近端差与平方能量]
+\label{prop:semimonotone-square}
+令
+\[
+ m=\lambda\mu,\qquad s=\nu/\lambda,\qquad
+ A=1+m+s,\qquad\Delta=1-4\mu\nu.
+\]
+若 $A>0$、$\Delta\ge0$，则式~\eqref{eq:semimonotonicity} 等价于
+\begin{equation}
+ A\|a\|^2-(1+2s)\langle a,c\rangle+s\|c\|^2\le0,
+ \label{eq:semimonotone-quadratic}
+\end{equation}
+亦等价于
+\begin{equation}
+ \left\|a-\frac{1+2s}{2A}c\right\|^2
+ \le\frac{\Delta}{4A^2}\|c\|^2.
+ \label{eq:semimonotone-square}
+\end{equation}
+因此，图块近端在自然输入域
+$D_\Gamma=\{u+\lambda u^*:(u,u^*)\in\Gamma\}$ 上单值，且
+\begin{align}
+ \|a\|&\le L_J\|c\|,
+ & L_J&=\frac{|1+2s|+\sqrt\Delta}{2A},
+ \label{eq:semimonotone-j-bound}\\
+ \|a\|^2+\lambda^2\|b\|^2
+ &\le\frac{1+L_S^2}{2}\|c\|^2,
+ & L_S&=\frac{|m-s|+\sqrt\Delta}{A}.
+ \label{eq:semimonotone-energy}
+\end{align}
+式~\eqref{eq:semimonotone-energy} 等价于相同点对上的线性 RL 条件，
+其常数为 $L_S$。对固定参数，这两个上界在该参数类别中分别可以达到。
+\end{proposition}
+
+\begin{proof}
+将 $\lambda b=c-a$ 代入式~\eqref{eq:semimonotonicity} 并移项，
+得到式~\eqref{eq:semimonotone-quadratic}。
+由于
+$(1+2s)^2-4As=1-4ms=\Delta$，配方即得
+式~\eqref{eq:semimonotone-square}。
+当 $c=0$ 时，该式强制 $a=0$，继而 $b=0$，故图块近端单值。
+三角不等式给出式~\eqref{eq:semimonotone-j-bound}。
+
+为计算平方能量，先设 $c\ne0$，并置
+\[
+ t=\frac{\langle a,c\rangle}{\|c\|^2},\qquad
+ \xi=\frac{\|a\|^2}{\|c\|^2},\qquad
+ \theta_\pm=\frac{1+2s\pm\sqrt\Delta}{2A}.
+\]
+Cauchy--Schwarz 不等式与式~\eqref{eq:semimonotone-quadratic} 给出
+\[
+ t^2\le\xi\le\frac{(1+2s)t-s}{A},
+ \qquad t\in[\theta_-,\theta_+].
+\]
+因此
+\[
+ \frac{\|a\|^2+\lambda^2\|b\|^2}{\|c\|^2}
+ =2\xi-2t+1
+ \le 1-\frac{2s}{A}+\frac{2(s-m)}{A}t.
+\]
+右端在上述闭区间的某一端点取得最大值，化简为
+\[
+ \frac{A+(m-s)^2+|m-s|\sqrt\Delta}{A^2}
+ =\frac{1+L_S^2}{2}.
+\]
+这里使用了 $A^2+\Delta=2A+(m-s)^2$。
+当 $c=0$ 时，$a=b=0$，同一估计仍成立。
+再由
+$\|c\|^2=\|a\|^2+\lambda^2\|b\|^2+2\lambda\langle a,b\rangle$，
+式~\eqref{eq:semimonotone-energy} 恰等价于
+$\lambda\langle a,b\rangle\ge(1-L_S^2)\|c\|^2/4$。
+
+最后取线性关系
+\[
+ \Gamma_\pm=
+ \left\{\left(\theta_\pm x,\frac{1-\theta_\pm}{\lambda}x\right):x\in X\right\}.
+\]
+它们的自然输入域均为 $X$，且式~\eqref{eq:semimonotone-square} 取等。
+在两个端点中分别选择使 $|\theta_\pm|$ 与
+$\theta_\pm^2+(1-\theta_\pm)^2$ 较大的一个，
+便分别达到式~\eqref{eq:semimonotone-j-bound} 与
+式~\eqref{eq:semimonotone-energy} 的常数。
+当 $\theta_\pm=0$ 时，所得完整竖直关系也是允许的取等例。
+\end{proof}
+
+\begin{remark}[参数边界与完整输入域]
+\label{rem:semimonotone-boundary}
+条件 $A>0$ 对统一近端估计是实质性的。
+当 $A\le0$ 时，$F=-\Id/\lambda$ 满足
+式~\eqref{eq:semimonotonicity}，因为该式在此等价于 $m+s\le-1$；
+然而 $J_{\lambda F}(0)=X$。
+若 $\Delta>0$，则 $A>0$ 也可写成步长区间
+\[
+ \frac{2[-\nu]_+}{1+\sqrt\Delta}<\lambda<
+ \frac{1+\sqrt\Delta}{2[-\mu]_+},
+\]
+其中 $[r]_+=\max\{r,0\}$，右端分母为零时取 $+\infty$。
+这包含 $\lambda h<1$ 与 $\lambda>\rho$ 两种轴上的情形。
+
+$\Delta=0$ 与 $\Delta<0$ 的情形也须区分。
+若 $\mu,\nu>0$ 且 $\mu\nu=1/4$，Cauchy--Schwarz 与加权均值不等式的取等条件
+强制 $b=2\mu a$，故非空图包含于某个仿射图 $u^*=2\mu u+v_0$；
+此时 $A>0$，命题仍成立。
+若 $\mu,\nu>0$ 且 $\Delta<0$，同一比较强制 $a=b=0$，
+故满足条件的非空图至多含一个图点。
+若 $\mu,\nu<0$ 且 $\Delta\le0$，令 $\alpha=-\mu$、$\beta=-\nu$，则
+\[
+ \langle a,b\rangle+\alpha\|a\|^2+\beta\|b\|^2
+ \ge(2\sqrt{\alpha\beta}-1)\|a\|\|b\|\ge0.
+\]
+这时每张图都满足二参数不等式，而所有正步长均有 $A\le0$。
+因此，仅称一个关系为 semimonotone，并不保证近端良定；
+也不能由某个非线性 RL 例排除其所有退化半单调参数。
+
+在 $A>0$、$\Delta\ge0$ 的范围内，完整关系在所有满足同一
+$(\mu,\nu)$ 条件的关系中按图包含极大，
+当且仅当其近端在 $X$ 上处处有定义
+\cite[Proposition~4.12]{EvensEtAl2024SemimonotoneV2}。
+该结论也包含 $\mu,\nu>0$、$\Delta=0$ 的情形。
+命题中的配方本身只证明自然域上的单值性；
+局部图块的覆盖仍须按第二章的条件验证。
+\end{remark}
+
+\begin{remark}[两个参数保留的信息]
+\label{rem:semimonotone-information}
+式~\eqref{eq:hypomonotonicity} 对应 $(\mu,\nu)=(-h,0)$，
+式~\eqref{eq:inverse-hypomonotonicity} 对应 $(0,-\rho)$。
+一般二参数条件还记录式~\eqref{eq:semimonotone-square} 的中心，
+单独的能量常数 $L_S$ 无法恢复它。
+例如取 $\lambda=1$，完整关系 $F_1=3\Id$ 与 $F_2=\Id/3$
+都以 $L=1/2$ 达到线性 RL 的等号：二者分别有 $b=3a$ 与 $b=a/3$，
+直接代入内积形式即可验证。
+但指定参数 $(\mu,\nu)=(1,0)$ 时，只有 $F_1$ 满足
+式~\eqref{eq:semimonotonicity}。
+该例说明，RL 常数不能确定原关系所满足的半单调参数；
+转化为单个 RL 常数时，会丢失二参数条件所记录的部分方向信息。
+\end{remark}
+
+\subsection{Luke--Tam submonotonicity 与 RL 的参数对应}
+\label{subsec:lt-submonotonicity}
+
+\begin{definition}[缩放关系的 submonotonicity]
+\label{def:lt-submonotonicity}
+给定 $\tau\ge0$，若对同一图块 $\Gamma$ 的全部点对有
+\begin{equation}
+ \lambda\langle a,b\rangle\ge-\tau\|a+\lambda b\|^2,
+ \label{eq:scaled-submonotonicity}
+\end{equation}
+则称缩放关系 $\lambda F$ 在相应图块上满足参数为 $\tau$ 的
+Luke--Tam submonotonicity 条件。
+\end{definition}
+
+此定义与 Luke--Tam 的 Definition~2 对应
+\cite{LukeTam2025GeneralizedMonotonicity}。
+具体地，其矩形截断图取状态窗 $U_{LT}$、值窗 $W_{LT}$，
+在原关系的坐标中为
+$\{(u,u^*)\in\gph F:u\in U_{LT},\ \lambda u^*\in W_{LT}\}$。
+这里 $\tau$ 是针对 $\lambda F$ 的参数，不能直接当作未缩放 $F$ 的参数。
+
+\begin{proposition}[submonotonicity 的精确二参数切片]
+\label{prop:linear-identification}
+对同一图块、步长与点对族，式~\eqref{eq:scaled-submonotonicity}
+精确等价于式~\eqref{eq:semimonotonicity} 中的参数选择
+\begin{equation}
+ \mu=-\frac{\tau}{\lambda(1+2\tau)},\qquad
+ \nu=-\frac{\lambda\tau}{1+2\tau}=\lambda^2\mu.
+ \label{eq:lt-semimonotone-slice}
+\end{equation}
+它也精确等价于线性 RL 条件，其中
+\begin{equation}
+ L^2=1+4\tau.
+ \label{eq:lt-rl-parameter}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+展开式~\eqref{eq:scaled-submonotonicity} 的右端并移项，得到
+\[
+ (1+2\tau)\lambda\langle a,b\rangle
+ \ge-\tau(\|a\|^2+\lambda^2\|b\|^2).
+\]
+除以正数 $(1+2\tau)\lambda$ 即得
+式~\eqref{eq:lt-semimonotone-slice}，且各步可逆。
+此时
+\[
+ m=s=-\frac{\tau}{1+2\tau},\qquad
+ A=\frac1{1+2\tau}>0,\qquad
+ \Delta=\frac{1+4\tau}{(1+2\tau)^2}.
+\]
+命题~\ref{prop:semimonotone-square} 给出 $L_S=\sqrt{1+4\tau}$。
+也可直接由式~\eqref{eq:scaled-submonotonicity} 得到
+\[
+ \|a\|^2+\lambda^2\|b\|^2\le(1+2\tau)\|c\|^2,
+\]
+这正是参数~\eqref{eq:lt-rl-parameter} 对应的平方能量式。
+\end{proof}
+
+\begin{remark}[代数对应与定义范围]
+原图和逆图的 hypomonotonicity 位于二参数平面的两个负半轴，
+Luke--Tam 条件位于式~\eqref{eq:lt-semimonotone-slice} 的负参数耦合曲线上。
+这些位置说明了它们的关系，却不构成任意步长下的无条件包含链。
+在同一缩放坐标中，G\'arciga Otero--Iusem 的
+$\eta$-semimonotonicity 使用右端
+$-\eta(\|a\|^2+\|\lambda b\|^2)/2$
+\cite[Definition~2]{OteroIusemSemimonotonicity}；
+取 $\eta=2\tau/(1+2\tau)$，$\tau>0$，即为同一二次条件。
+这一重参数化只比较同一图上的不等式，局部化和收敛假设仍各有其作用。
+
+当 $L\ge1$ 时，线性 RL 通过 $\tau=(L^2-1)/4$ 与
+式~\eqref{eq:scaled-submonotonicity} 精确对应；
+当 $L<1$ 时，其内积下界具有正的二次系数，并不属于允许 $\tau\ge0$ 的参数对应，
+尽管放宽到 $\tau=0$ 后仍满足单调性。
+上述代数对所有 $\tau\ge0$ 成立。
+Luke--Tam 的 Proposition~4 在把条件表述为 almost-firm 性质时另要求
+$\tau<1/2$，对应其 violation $2\tau<1$
+\cite{LukeTam2025GeneralizedMonotonicity}；这一范围不限制这里的代数恒等式。
+\end{remark}
+
+\begin{remark}[局部收敛结论中的对象对应]
+\label{rem:LT-coverage-map}
+Luke--Tam 的局部收敛定理把相对度量次正则性、近端自映射、
+局部极大 submonotonicity 和截断图的输入覆盖合在一起使用
+\cite[Assumption~2, Theorem~2]{LukeTam2025GeneralizedMonotonicity}。
+将其中的条件用于第二章时，可作如下逐项对应。
+设 $0\in W_{LT}$，置
+\[
+ \bar F(u)=F(u)\cap(W_{LT}/\lambda),\qquad
+ \mathcal J(x)=J_{\lambda\bar F}(x)\cap U_{LT}.
+\]
+若
+\begin{equation}
+ U_R\subset U'_{LT}\subset(\Id+\lambda\bar F)(U_{LT}),
+ \label{eq:lt-local-coverage}
+\end{equation}
+则每个 $x\in U_R$ 的允许输出非空。
+这正是截断覆盖所提供的存在性，不能由点对不等式替代。
+
+取同一非空闭目标 $S\subset\zer F$。
+对每个合法输入与每个允许输出，须有一个输入最近零点
+$p\in P_S(x)\cap U_{LT}$。
+于是输出图点与 $(p,0)$ 同属上述截断图，
+式~\eqref{eq:scaled-submonotonicity} 给出第二章的零锚条件，
+常数为 $L=\sqrt{1+4\tau}$。
+再设 $K>0$，原关系的真残差误差界 $d(y,S)\le K r_F(y)$
+在这些实际输出上成立，并有
+\[
+ \frac{(1+L)R}{2\lambda}\le\bar t.
+\]
+此输出评价窗保证误差界可用于每一步；所选图值的范数只给真残差的上界。
+若采用相对状态集 $D$，则应取闭目标 $S=\zer F\cap D$，
+将输入域限制为 $U_R\cap D$，并令允许关系保持 $D$。
+若使用文献中在邻域 $N$ 上成立的相对次正则界，
+还须验证全部实际输出落在 $N\cap D$。
+输入最近点也须针对这个 $S$ 选取，不能换成与它不同的零集。
+
+取 $x^0\in U_R$（相对版本中取 $x^0\in U_R\cap D$），
+记 $d_0=d(x^0,S)$。在上述相同对象上，
+第二章线性能量推论的条件为
+\begin{equation}
+ \rho_E=\left(\frac{1+2\tau}{1+(\lambda/K)^2}\right)^{1/2}<1,
+ \qquad
+ \frac{(1+L)d_0}{2(1-\rho_E)}<d(x^0,X\setminus U).
+ \label{eq:lt-energy-local-budget}
+\end{equation}
+它们连同式~\eqref{eq:lt-local-coverage} 给出全部允许轨道的有限长度与点收敛。
+其中 $\rho_E<1$ 等价于 $2\tau(K/\lambda)^2<1$，
+比 Luke--Tam Assumption~2(d)(ii) 中显示的
+$2\tau(1+K/\lambda)^2<1$ 宽。
+改进来自在同一步能量中直接使用输出误差界。
+这一参数比较保留了上述图截断、覆盖、相对目标、零锚、评价窗和严格初值预算；
+它不把图块轨道的结论扩大为完整近端纤维的全部选择，也不据此声称取代该文的整个局部理论。
+\end{remark}

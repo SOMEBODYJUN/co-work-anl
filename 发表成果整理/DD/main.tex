@@ -1,0 +1,61 @@
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[margin=25mm]{geometry}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\definecolor{paperlink}{RGB}{0,0,114}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=paperlink,citecolor=paperlink,
+  urlcolor=paperlink,pdfstartview=Fit,pdftitle={DD 中文讨论稿}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small DD}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.4em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{assumption}[theorem]{假设}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\renewcommand{\proofname}{证明}
+\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\zer}{zer}
+\DeclareMathOperator{\gph}{gph}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\dom}{dom}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+% The author will choose the final title and supply the author metadata.
+\title{DD\\[2pt]\large 中文讨论稿}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\input{sections/frontmatter}
+\input{sections/introduction}
+\input{sections/dd1}
+\input{sections/dd2}
+\input{sections/dd3}
+\input{sections/parameters}
+\input{sections/conclusion}
+\bibliographystyle{plainnat}
+\begingroup
+\small
+\setlength{\bibsep}{4pt}
+\bibliography{references}
+\endgroup
+\end{document}

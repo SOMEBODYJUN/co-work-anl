@@ -1,0 +1,99 @@
+\section{引言}\label{sec:intro}
+
+近端点算法通过逐步求解隐式包含寻找集合值算子的零点。
+Martinet~\cite{Martinet1970} 对变分不等式的正则化与
+Rockafellar~\cite{Rockafellar1976} 对极大单调算子的分析奠定了经典理论。
+其中，单调性提供距离下降，极大性保证近端步存在。削弱单调性之后，这两个问题需要分别处理。
+
+Luke、Tam~\cite{LukeTam2025} 在局部图上引入次单调性，
+将其与度量次正则性、局部预解式覆盖及定位条件结合，证明了所选近端序列的局部 $R$ 线性收敛。
+其定理~1 还将截断算子值及逆像表示为弱凸函数的受限下水平集，
+其中零值的逆像给出局部零点集。在一般函数尺度上，
+Lauster、Luke~\cite[定理~16、引理~17、推论~19]{LausterLuke2021}
+利用正则性函数与可和比较序列分析不动点迭代；
+Li、Mordukhovich~\cite[定理~7.3]{LiMordukhovich2012}
+则在单调近端框架中由 H\"older 度量次正则性推导收敛速率。
+
+Alcantara~\cite[命题~3.4、注~3.5]{Alcantara2026} 研究退化预条件近端方法，
+其普通近端特例给出与本文 DD1 部分重合的步长界与收缩估计。
+本文比较限于该特例中的明确充分条件。
+Brito、Lara、Yuan~\cite[定理~3.1、推论~3.12]{BritoLaraYuan2026}
+从零点处的星单调性或二次径向条件出发，利用同伦先验有界性与不动点定理证明预解式满射。
+对于整体结构便于检验的算子，这类全局存在条件可用于补充局部收敛分析。
+
+本文关心同一次近端迭代中，次单调性缺陷与残差正则性究竟能互相补偿多少。
+以下均在欧氏空间 $H=\R^n$ 中讨论，$F:H\rightrightarrows H$，
+$S\subseteq\zer F$ 非空闭，其中
+\[
+ \zer F=\{x:0\in F(x)\},\qquad d(x)=\dist(x,S),\qquad
+ P_S(x)=\{p\in S:\norm{x-p}=d(x)\}.
+\]
+记完整算子值的残差与预解式为
+\begin{equation}\label{eq:intro-notation}
+ r_F(y)=\inf_{v\in F(y)}\norm v,\qquad
+ J_\lambda=(I+\lambda F)^{-1},\qquad
+ y\in J_\lambda(x)\ \Longleftrightarrow\ x-y\in\lambda F(y).
+\end{equation}
+空集的下确界取 $+\infty$。允许从预解式中选定子关系
+$\mathcal J(x)\subseteq J_\lambda(x)$；所有结论针对每个允许输出，
+残差始终由完整的 $F(y)$ 计算。
+
+为说明双向补偿，先设每个允许近端对满足
+\begin{equation}\label{eq:intro-two-assumptions}
+ d(y)\le\ell r_F(y),\qquad
+ \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(d(x)).
+\end{equation}
+在 $0<t\le R$ 上记
+\begin{equation}\label{eq:intro-indices}
+ L=\frac{\ell}{\lambda},\qquad
+ \sigma(t)=\frac{[-\Phi(t)]_+}{t^2},\qquad
+ \sigma_R=\sup_{0<t\le R}\sigma(t),\qquad [v]_+=\max\{v,0\}.
+\end{equation}
+称 $L$ 为正则指数，$\sigma(t)$ 为尺度 $t$ 处的次单调指数。
+二者越小，相应约束越强；具有相同指标的算子适用同一补偿判定。
+这里的次单调性针对最近输入零点，不要求任意图点对满足同一不等式。
+这两个名称仅用于解释计算，不另行引入算子假设。
+
+设 $\sigma_R<\infty$。给定正则性，DD1 用分段函数 $T$ 确定允许的缺陷；
+给定缺陷，则用 $\Lambda$ 反算正则性：
+\begin{equation}\label{eq:intro-threshold}
+ \sigma_R<T(L),\qquad
+ T(L)=
+ \begin{cases}
+ (1-L)/L^2,&0<L\le1/2,\\
+ 1/(2L^2),&L\ge1/2,
+ \end{cases}
+ \quad\Longleftrightarrow\quad L<\Lambda(\sigma_R),
+\end{equation}
+其中
+\begin{equation}\label{eq:intro-inverse}
+ \Lambda(\sigma)=
+ \begin{cases}
+ +\infty,&\sigma=0,\\
+ (2\sigma)^{-1/2},&0<\sigma\le2,\\
+ 2/(1+\sqrt{1+4\sigma}),&\sigma\ge2.
+ \end{cases}
+\end{equation}
+各公共端点处的公式一致。DD1 在近端步存在、零输入驻定及留域条件下得到有限长度与点收敛。
+DD2 将线性残差界推广为 $d(y)\le\psi(r_F(y))$，
+以三段补偿函数计算一般下降目标，并进一步讨论实际长度。
+DD3 证明下面的存在引理，再与两项收敛结论结合。
+最后一章从原算子信息反求 $\lambda$，并处理逐步变化的 $\lambda_k$。
+
+\begin{lemma}[近端存在引理]\label{lem:existence}
+设 $F:\R^n\rightrightarrows\R^n$ 处处非空，$S\subseteq\zer F$ 非空闭，$c>0$。
+对每个 $\mu\in(0,c]$，给定 $\Phi_\mu:[0,\infty)\to\R$。
+假设任意 $y\in\R^n$、$u\in F(y)$ 及 $\mu\in(0,c]$，
+令 $z=y+\mu u$、$t=d(z)$，均存在 $p_z\in P_S(z)$ 使
+\begin{equation}\label{eq:global-anchor}
+ \ip{z-y}{y-p_z}\ge\Phi_\mu(t).
+\end{equation}
+又设对每个有限 $R\ge0$，
+\begin{equation}\label{eq:global-defect}
+ D_c(R)=\sup_{\substack{0<\mu\le c\\0\le t\le R}}[-\Phi_\mu(t)]_+<\infty.
+\end{equation}
+若 $F$ 下半连续且取非空闭凸值，或 $F$ 上半连续且取非空紧凸值，则
+$\ran(I+cF)=\R^n$。
+\end{lemma}
+引理的证明置于第~\ref{sec:dd3}~节。条件~\eqref{eq:global-defect}
+要求整个参数区间上的一致有界性，正则性函数 $\psi$ 不参与存在性证明。

@@ -1,3 +1,0 @@
-# Informed-b round035 dispatch
-
-Fresh original mathematical dispatch after B34 completion df9fce62c5cc420882dec87988c173da. Read ../main/informed_b_round035_task.md: 12582 bytes SHA256495cf0e1a849dcba5e4b66d1abed358564e09229329a13ab150cb2fc34f4a73b. Agent /root/mkc_doubly_sheared_targets_and_mixed_conductor_audit_r35, model gpt-6.2-astra, reasoning max, fork_turns none. Actual studio launch follows Main after spawn; this note does not invent an event. Incoming journal101794 bytes SHA256c8244856bc2c5782e7543a9183499e7f83b17812e71e9d0bee16c3254ef30d02. One new mathematical dispatch; separate complete A33 bearing and all replays add zero rounds. Main alone mutates Git, studio, registry and canonical records.
