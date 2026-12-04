@@ -9,7 +9,7 @@
 3. 执行 `python work.py research studio init <RUN> --spec research/workspaces/<RUN>/spec.json --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git`。核对返回的两份 packet、RUN 和四个工作目录。同一 Boss 接续已有 RUN 时直接用 `research studio status <RUN> --session-tag <本次会话标签>`；旧 RUN 无 studio 时用 `research resume <RUN>`。大份 JSON 留在本地，工作者按引用读。
 4. 用 Work 真实派工。默认用现有三个子代理槽。independent 从原题独立做障碍或反例。informed-a 是专门的 idea 子代理，查图提出路线并挑战 Main 的优先级。informed-b 实读所选超边、完整前提和证据，做证明、构造、代码和计算。并发和模型按用户指定，否则沿用仓库默认。
 
-5. 运行 `python work.py research board <RUN> --init --show`，按返回的 `collaboration_scope` 找到本存档或子存档自己的 `board/README.md`。公屏按存档隔离。不同 archive 或 subarchive 不共用同一个公屏。报告写入该 board 的 `reports/`，通过 `checkpoint` 和 RUN journal 一起推送。
+5. 运行 `python work.py research board <RUN> --init --show`，按返回的 `collaboration_scope` 找到本存档或子存档自己的 `board/README.md`。报告写入该 board 的 `reports/`，通过 `checkpoint` 和 RUN journal 一起推送。正常同步仓库后，用自己的 RUN 执行 `python work.py research board <RUN> --show`，按需打开同存档的报告。
 
 ## 选路线与接续
 

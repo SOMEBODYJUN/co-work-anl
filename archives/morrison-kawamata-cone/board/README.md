@@ -1,6 +1,8 @@
 # Morrison–Kawamata Cone 研究公屏
 
-这个公屏属于 `archives/morrison-kawamata-cone` 存档。只有使用这个存档或其明确子存档作为 `collaboration_scope` 的研究线进入这里。其他数学任务使用各自存档的 `board/`，不会混入本页。
+这个公屏供 `collaboration_scope` 为 `archives/morrison-kawamata-cone` 的研究线使用。子存档和其他题目各有自己的 `board/`。
+
+[Boss4 试验报告：三维可动锥中的有理类如何落到 nef 室](reports/2026-12-03-boss4-fork-none-trial.md)
 
 ## 公屏的用途
 
@@ -35,7 +37,7 @@
 python work.py research board RUN --init --show
 ```
 
-然后将报告写入本目录，和对应 RUN 的 journal 一起通过 `checkpoint` 推送。`research board RUN` 会根据 RUN 保存的 `collaboration_scope` 定位正确公屏，避免把不同存档的任务放在一个交流空间。
+然后将报告写入本目录，和对应 RUN 的 journal 一起通过 `checkpoint` 推送。其他 Main 可以在正常同步仓库后运行 `python work.py research board RUN --show`，按需打开返回的 `reports`。这里的 `RUN` 用读者自己的 RUN ID。要接续自己的研究断点，仍从该 RUN 的 packet 和 journal 开始。
 
 ## 报告模板
 

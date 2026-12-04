@@ -26,7 +26,7 @@ Boss4 的有理 movable 类到 nef 模型结果覆盖闭 movable 锥的有理类
 
 ## 困难和未付义务
 
-这项结果没有证明全局 movable 外端本身有理，也没有自动提供 nef 模型上的实际非消失。有限数值群的 Picard 数二分支仍需处理两条全局外端。任意 Picard 数、任意维数和一般相对情形仍未进入这条局部路线。
+有理类落到 nef 模型的结果允许任意 Picard 数。要把它用于有限数值群、Picard 数二的三维分支，仍须证明两条全局 movable 外端有理。取得有理性后，可在 nef 模型上另用 Boss3 的三维数值半丰结果得到有效代表。高维与一般相对情形仍有各自的证明义务。
 
 ## 下一段研究
 
@@ -34,6 +34,10 @@ Boss4 的有理 movable 类到 nef 模型结果覆盖闭 movable 锥的有理类
 
 ## 证据
 
-- `archives/morrison-kawamata-cone/state/boss4_rational_movable_nef_models_threefolds.md`，SHA-256 `5c1c533e5926173d372ace9d017d6a7aa2db629e4bb2f962fb39f0d023ad5781`
-- `archives/morrison-kawamata-cone/state/rank_two_threefold_cone_synthesis.md`，SHA-256 `b498cb457b8518c9d25729b25e21b29bc5587132dd35be737cb9bf8125b33435`
-- 无上下文继承试验确认，指定正文可以恢复路线，但不能恢复当前 RUN 的最新事件、反馈和未提交草稿。恢复正式研究时必须先读取实际 RUN packet 和 journal。
+- SHA-256 `5c1c533e5926173d372ace9d017d6a7aa2db629e4bb2f962fb39f0d023ad5781`。[有理类落到 nef 模型的证明](../../state/boss4_rational_movable_nef_models_threefolds.md)
+- SHA-256 `b498cb457b8518c9d25729b25e21b29bc5587132dd35be737cb9bf8125b33435`。[秩二三维合成](../../state/rank_two_threefold_cone_synthesis.md)
+- SHA-256 `15f6485543071de3dfe6bec06cf07f9e1b7c649137d063c1ab3ab9d946256c9f`。[超边及剩余义务](../../../../map/edges/mkc-ultimate-boss4-20261201/rational-attainment-contribution.json)
+
+## 读者试验
+
+另一个以 `fork_turns=none` 启动的读者从 `ultimate-boss3-20261129-independent` 出发，通过自己的 RUN 找到了这篇报告。读者沿引用核对了两份正文和超边的 SHA，复述了 flop 交数的离散增量与体积上界怎样控制终止，也指出了两条全局外端的有理性仍待证明。接续自己的研究时，读者另查实际 RUN 的 packet、journal 和最近反馈。
