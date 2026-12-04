@@ -61,4 +61,4 @@ codex plugin add shop-search@shop-search-local
 
 如需从 Work 云端调用，先在单独的服务环境配置 HTTPS、客户端认证、调用配额及隔离的状态目录，再将已认证请求转发给 MCP 进程。使用受信任的单操作者部署。共享服务还需要按用户隔离状态和调用额度。将真正可从 Work 访问的 MCP URL 和认证参数填入 Plugins 的 **Add custom MCP server**，注册后在新会话检查工具列表，调用一次离线任务并验收引用和未验证状态。工作区可能要求管理员开启自定义 MCP 权限。[OpenAI 插件打包指南](https://developers.openai.com/plugins/build/plugins) · [ChatGPT 工作区插件权限](https://learn.chatgpt.com/docs/enterprise/apps-and-connectors)
 
-本项目已验证 SDK 客户端能通过 `stdio` 和本机 Streamable HTTP 调用研究工具，也验证了 Codex CLI 能解析入口配置以及归档解包后插件目录可解析。Work 云端验收还有待部署和注册真实 MCP 服务。桌面插件安装和 Codex 会话内调用有待在相应客户端验证。[ChatGPT 与 Codex 插件支持范围](https://learn.chatgpt.com/docs/plugins)
+本项目已验证 SDK 客户端能通过 `stdio` 和本机 Streamable HTTP 调用研究工具。在 Linux 的 Python 3.12 环境，把项目安装到使用本机已安装 MCP SDK 的虚拟环境后，`shop-search-mcp` 可正常载入打包后的 JSON Schema 并返回调查报告。Codex CLI 能解析入口配置，归档解包后插件目录可通过 marketplace 路径解析。Work 云端验收还有待部署和注册真实 MCP 服务。桌面插件安装和 Codex 会话内调用有待在相应客户端验证。[ChatGPT 与 Codex 插件支持范围](https://learn.chatgpt.com/docs/plugins)
