@@ -8,6 +8,7 @@
 2. 读 AGENTS.md 和 [Main 内部细则](research-main-design.md)。新 Boss 复用同一个原题时，也给自己的 RUN 独立建 spec。六人题直接用[六人开题入口](../archives/customer-attraction/subarchives/six-providers/README.md)的已绑定 spec。其他题在 `research/workspaces/<RUN>/spec.json` 填 [spec 模板](../research/agent-design/spec-template.json)，删去 `template_only`。把 `collaboration_scope` 填成 start 返回的 `archive_scope`，保准确原题、定义和 SHA-256。原题已在正式存档下时按最深存档绑定。工作者可按实际数学用途跨存档读证据并核迁移，新正式正文写入本 RUN 存档的 `state/`。
 3. 执行 `python work.py research studio init <RUN> --spec research/workspaces/<RUN>/spec.json --expect-branch rebuild/research-v2 --expect-remote https://github.com/SOMEBODYJUN/co-work-anl.git`。核对返回的两份 packet、RUN 和四个工作目录。同一 Boss 接续已有 RUN 时直接用 `research studio status <RUN> --session-tag <本次会话标签>`；旧 RUN 无 studio 时用 `research resume <RUN>`。大份 JSON 留在本地，工作者按引用读。
 4. 用 Work 真实派工，优先恢复各线的数学断点。independent 从原题独立做障碍或反例。informed-a 查图、提出路线并挑战 Main 的优先级。informed-b 实读所选超边、完整前提和证据，做证明、构造、代码和计算。并发和模型按用户指定，否则沿用仓库默认。
+5. 研究开始后运行 `python work.py research board <RUN> --show`。若返回 `shared_entry_exists=false`，再运行同一命令加 `--init`。入口已存在时直接读取它。报告和相关 RUN 记录随研究分支 checkpoint，之后所有 Boss 按同一公屏继续。
 
 ## 选路线与接续
 

@@ -172,12 +172,15 @@ class ResearchPeerTests(unittest.TestCase):
         scope = 'archives/game/subarchives/child'
         self.problem = self.write(scope + '/problem.md', '# Target\nEvery finite instance.\n')
         self.init('one', 'target')
+        before = runtime.board(self.root, 'one', show=True)
+        self.assertFalse(before['shared_entry_exists'])
+        self.assertIn('research board RUN --init --show once', before['instruction'])
         initialized = runtime.board(self.root, 'one', init=True, show=True)
         self.assertTrue(initialized['created'])
         self.assertTrue(initialized['shared_entry_exists'])
         self.assertTrue(initialized['readme_text'])
         report = self.root / scope / 'board' / 'reports' / '2026-12-03-main.md'
-        report.parent.mkdir(parents=True, exist_ok=True)
+        self.assertTrue(report.parent.is_dir())
         report.write_text('# Report\n', encoding='utf-8')
         result = runtime.board(self.root, 'one', show=True)
         self.assertFalse(result['created'])

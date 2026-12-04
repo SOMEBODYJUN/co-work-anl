@@ -751,25 +751,30 @@ def board(root, run_id, *, show=False, init=False):
                 'instruction': 'The saved inputs for this RUN have no archive or subarchive scope.'}
     directory = _safe_path(root, route['shared_workspace'])
     readme = _safe_path(root, route['shared_entry'])
-    created = False
-    if init and not readme.exists():
-        directory.mkdir(parents=True, exist_ok=True)
-        template = _safe_path(root, 'research/templates/research-board.md')
-        if template.is_file():
-            text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
-        else:
-            text = ('# Archive research board\n\nScope `' + route['collaboration_scope'] + '`\n\n'
-                    'Reports are in `reports/`. See the board section of `prompts/research-main-design.md`.\n')
-        readme.write_text(text, encoding='utf-8')
-        created = True
-        route['shared_entry_exists'] = True
     reports_dir = directory / 'reports'
+    created = False
+    if init:
+        directory.mkdir(parents=True, exist_ok=True)
+        reports_dir.mkdir(parents=True, exist_ok=True)
+        if not readme.exists():
+            template = _safe_path(root, 'research/templates/research-board.md')
+            if template.is_file():
+                text = template.read_text(encoding='utf-8').replace('{{COLLABORATION_SCOPE}}', route['collaboration_scope'])
+            else:
+                text = ('# Archive research board\n\nScope `' + route['collaboration_scope'] + '`\n\n'
+                        'Reports are in `reports/`. See the board section of `prompts/research-main-design.md`.\n')
+            readme.write_text(text, encoding='utf-8')
+            created = True
+            route['shared_entry_exists'] = True
     reports = []
     if reports_dir.is_dir():
         reports = [p.relative_to(root).as_posix() for p in sorted(reports_dir.glob('*.md')) if p.is_file()]
+    instruction = ('See the board README and the board section of prompts/research-main-design.md.'
+                   if readme.is_file() else
+                   'No board is initialized for this scope. Run research board RUN --init --show once.')
     result = {**route, 'run_id': run_id, 'board_path': route['shared_workspace'],
               'readme_path': route['shared_entry'], 'reports': reports, 'created': created,
-              'instruction': 'See the board README and the board section of prompts/research-main-design.md.'}
+              'instruction': instruction}
     if show and readme.is_file():
         result['readme_text'] = readme.read_text(encoding='utf-8')
     return result

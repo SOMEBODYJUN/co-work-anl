@@ -68,7 +68,7 @@ python work.py github download <真实artifactID> --out <新下载路径>.zip
 
 ## 留痕与停止
 
-推导、失败、证据位置和下一步持续写各自 journal，用 `research save` / `studio line` 保存。Main 串行 `checkpoint <准确路径> -m "<实际进展>"`，返回 `pushed` 才算远端已存；推送故障先 `--local-only` 保全，继续可做的研究。承重成果按现有冻结、非作者复核、登记和真实超边回流；这些动作嵌入研究，不单独设成完成目标。保留恢复所需状态。交流公屏由保存的 `collaboration_scope` 定位到对应 archive 或 subarchive 的 `board/`，先运行 `python work.py research board RUN --init --show`，读取 README 和已有报告。报告写成连续的数学研究叙事，讲清问题、动机、关键想法、困难和下一步，和 RUN journal 一起 checkpoint。旧全局公屏分支已经退役。
+推导、失败、证据位置和下一步持续写各自 journal，用 `research save` / `studio line` 保存。Main 串行 `checkpoint <准确路径> -m "<实际进展>"`，返回 `pushed` 才算远端已存；推送故障先 `--local-only` 保全，继续可做的研究。承重成果按现有冻结、非作者复核、登记和真实超边回流；这些动作嵌入研究，不单独设成完成目标。保留恢复所需状态。交流公屏由保存的 `collaboration_scope` 定位到对应 archive 或 subarchive 的 `board/`。先运行 `python work.py research board RUN --show`。若返回 `shared_entry_exists=false`，再加 `--init` 初始化一次。之后读取 README 和已有报告。报告和 RUN journal 一起 checkpoint，后续按同一公屏继续。
 
 完整证明须覆盖固定题面的全部对象，并严格证明全覆盖和强分离。若查到已有完整证明，逐项核清其范围后说明主问题已被文献解决，不伪称原创；若主命题为假，必须给满足全部原假设的严格几何反例，不靠补假设或局部修正版结束。只有这些完整数学结论才算主问题解决。
 
