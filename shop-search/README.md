@@ -17,6 +17,7 @@ CLI 和 MCP 只是 AI 的记录和搜索工具。它们不会理解“不要电�
 ```sh
 python -m pip install .
 shop-search doctor
+shop-search workflow
 shop-search search '办公室有线USB鼠标，不装电池，预算100元以内'
 shop-search schema entry
 ```

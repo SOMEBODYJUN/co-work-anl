@@ -34,6 +34,9 @@ def main():
         cwd=repository,
     )
     with ZipFile(io.BytesIO(archive)) as source:
+        canonical = source.read("shop-search/plugins/shop-search/skills/shop-search/SKILL.md").decode().split("---", 2)[2].lstrip()
+        if source.read("shop-search/src/shop_search/data/workflow.md").decode() != canonical:
+            parser.error("Packaged workflow differs from the canonical Skill body; sync and commit both.")
         version = tomllib.loads(source.read("shop-search/pyproject.toml").decode())["project"]["version"]
         stem = f"shop-search-{version}"
         source_zip = output / f"{stem}-source.zip"

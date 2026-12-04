@@ -23,6 +23,7 @@ shop-search-mcp --state-dir /absolute/path/to/runs
 
 | 工具 | 用途 |
 | --- | --- |
+| get_research_workflow | 读取随安装包提供的完整研究流程 |
 | get_research_schema | 查询 request/entry/report 的 JSON Schema |
 | research_product | 创建空研究记录，返回 AI 下一步说明 |
 | get_research_report | 读取本地已保存的记录 |

@@ -1,0 +1,862 @@
+{
+  "request": {
+    "need": "中国大陆买一只有线 USB 鼠标，办公室每天用，不玩游戏，手中等偏大，不装电池，预算100元以内，希望左右对称，国内发货。请选值得买的型号，说明还要核实什么。",
+    "market": "cn",
+    "depth": "standard",
+    "budget": {
+      "max_queries": 12
+    }
+  },
+  "entries": [
+    {
+      "id": "plan.task",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "original_request": "中国大陆买一只有线 USB 鼠标，办公室每天用，不玩游戏，手中等偏大，不装电池，预算100元以内，希望左右对称，国内发货。请选值得买的型号，说明还要核实什么。",
+        "depth": "Standard",
+        "purpose": "日常办公，稳定舒适、无需电池",
+        "hard_constraints": [
+          "有线USB",
+          "不装电池",
+          "人民币100元以内",
+          "国内发货"
+        ],
+        "preference": [
+          "左右对称",
+          "适合中等偏大手"
+        ],
+        "assumptions": [
+          "按单只全新鼠标比较；不将键鼠套装当同价型号",
+          "未指定地址，不能确认某邮编库存或运费",
+          "未指定静音；将轻音作为办公室加分项，不代替合手"
+        ],
+        "decision_changing_unknowns": [
+          "手长、握法与当前舒服鼠标的尺寸",
+          "电脑接口是USB-A还是仅USB-C",
+          "所在地区、运费、现货与卖家",
+          "对点击和滚轮声音的容忍"
+        ],
+        "budget": {
+          "queries_max": 12,
+          "useful_original_pages_max": 8
+        },
+        "criteria": [
+          "真实型号与版本",
+          "外形与尺寸",
+          "供电与接口",
+          "声音性质",
+          "国内渠道、实际总价、发货地",
+          "售后与故障证据"
+        ],
+        "consumer_report_date": "2026-12-03",
+        "consumer_report_timezone": "America/Los_Angeles",
+        "reading_date_utc": "2026-12-04"
+      },
+      "references": []
+    },
+    {
+      "id": "query.01",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "罗技 B100 M90 M100r 有线 鼠标 尺寸 对称 京东 价格",
+        "engine": "system2",
+        "batch": 1,
+        "result": "发现国内罗技型号混列与京东目录；不能把外形相同当同型号"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.02",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "雷柏 N1200 N1600 联想 M120 Pro 有线 鼠标 尺寸 静音",
+        "engine": "system2",
+        "batch": 1,
+        "result": "发现雷柏N1600官网和京东N1600/N1200混合商品页；联想存在同名无线线索，未据此建立有线版本结论"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.03",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "办公 有线 鼠标 中大手 对称 100元 微软 戴尔 MS116",
+        "engine": "system2",
+        "batch": 1,
+        "result": "发现戴尔MS116官方规格PDF；ZOL优惠文章只作线索"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.04",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site.logitech.com zh-cn M100r 有线 鼠标 尺寸 M110",
+        "engine": "system1",
+        "batch": 2,
+        "result": "发现罗技中国官网M100r/M110，以及ZOL参数对比摘要；查询中实际输入site.logitech.com（非标准site:），照实保留"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.05",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site.rapoo.cn N1600 N1200 鼠标",
+        "engine": "system1",
+        "batch": 2,
+        "result": "雷柏官网返回N1600；不把混售N1200证据套用"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.06",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site.dell.com zh-cn MS116 光电 鼠标 尺寸 价格",
+        "engine": "system1",
+        "batch": 2,
+        "result": "戴尔中国商品搜索摘要标26.91元，但打开跳转首页，未认定当前可成交价"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.07",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "罗技 M100r M110 滚轮 失灵 双击 缺点 使用",
+        "engine": "system2",
+        "batch": 3,
+        "result": "找到ZOL旧用户点评与罗技通用支持页；后者不证明这两款特定故障率"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.08",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "雷柏 N1600 双击 滚轮 失灵 差评",
+        "engine": "system2",
+        "batch": 3,
+        "result": "未取得可核验N1600特定原始故障样本；不等于可靠性通过"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.09",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "戴尔 MS116 双击 滚轮 失灵 缺点",
+        "engine": "system2",
+        "batch": 3,
+        "result": "找到V2EX与MS116t维修线索，未打开，不作为当前MS116批次定论"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.10",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site:item.jd.com 罗技 M110 有线鼠标 京东 自营",
+        "engine": "system1",
+        "batch": 4,
+        "result": "找到京东目录，打开后可见M110条目标自营；点击详情只返回浏览器提示"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.11",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site:cherry.cn GENTIX 有线 鼠标 对称 尺寸 价格",
+        "engine": "system1",
+        "batch": 4,
+        "result": "只获得键鼠套装及授权经销列表，无本任务可核对的单只有线型号价格与规格"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "query.12",
+      "kind": "plan",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "type": "executed_query",
+        "date": "2026-12-04",
+        "q": "site:a4tech.cn OP-550NU N-500F 有线 鼠标 对称 尺寸",
+        "engine": "system1",
+        "batch": 4,
+        "result": "未得到可用来源；不宣称已覆盖双飞燕全部目录"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.rapoo",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://www.rapoo.cn/product/64",
+        "title": "N1600 - 有线光学鼠标 - 雷柏科技",
+        "read_date": "2026-12-03",
+        "web_reference": "turn986142556view0",
+        "access": "original_page_read",
+        "short_excerpt": "左右手对称设计",
+        "paraphrased_facts": [
+          "型号N1600；三键；有线；USB供电；1000DPI",
+          "尺寸长118、宽63、高40毫米；页面标重84.46克",
+          "官网产品页显示人民币39元；黑白两色",
+          "页面将按键称为静音，功能数据声明来自品牌实验室"
+        ],
+        "limitations": [
+          "品牌规格/宣传，不是独立舒适度、寿命或噪声实测",
+          "39元为官网产品页标价，没有结算、优惠、库存、国内仓或运费核验"
+        ],
+        "line_ranges": [
+          "109-187"
+        ],
+        "publisher_interest": "生产商",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.dell.pdf",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://www.delltechnologies.com/asset/zh-cn/products/electronics-and-accessories/technical-support/dell-optical-mouse-ms116-data-sheet.pdf.external",
+        "title": "戴尔有线鼠标 MODEL：MS116（v.4，2025年2月）",
+        "read_date": "2026-12-03",
+        "web_reference": "turn986142556view1",
+        "access": "original_page_read",
+        "short_excerpt": "有线 USB",
+        "paraphrased_facts": [
+          "三键，1000DPI，机械滚动",
+          "尺寸按长×宽×高重排为113.6×61.1×36毫米；重量87克；线长1.8米；保修1年",
+          "文件支持多种系统，颜色与地区供应可能变化"
+        ],
+        "limitations": [
+          "规格表没有明确写左右对称，不能仅据此确认",
+          "2025年资料；最终以实际SKU为准；没有当前价格和库存"
+        ],
+        "line_ranges": [
+          "3-19"
+        ],
+        "publisher_interest": "生产商",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.logi.m100",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://www.logitech.com/zh-cn/shop/p/m100r-corded-mouse",
+        "title": "罗技 M100r 有线鼠标",
+        "read_date": "2026-12-03",
+        "web_reference": "turn888810656view0",
+        "access": "original_page_read",
+        "short_excerpt": "全尺寸双手设计",
+        "paraphrased_facts": [
+          "官方将M100r标为全尺寸、左右手均可用、USB插线即用",
+          "列出Windows/macOS/Linux兼容性",
+          "页面链接罗技官方商城"
+        ],
+        "limitations": [
+          "本次可读页面没有展开尺寸、线长和价格",
+          "可靠耐用属于品牌主张；销量脚注不是耐用测试",
+          "不能把M90/B100/M91P/M100r视为完全相同SKU"
+        ],
+        "line_ranges": [
+          "22-84"
+        ],
+        "publisher_interest": "生产商",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.logi.m110",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://www.logitech.com/zh-cn/shop/p/m110-silent-corded-mouse",
+        "title": "罗技 M110 轻音有线鼠标",
+        "read_date": "2026-12-03",
+        "web_reference": "turn888810656view1",
+        "access": "original_page_read",
+        "short_excerpt": "三年有限硬件质保",
+        "paraphrased_facts": [
+          "官方说明USB插线即用，双手通用全尺寸外形",
+          "官方声明降低操作噪声超过90%，并提供三年有限硬件质保"
+        ],
+        "limitations": [
+          "噪声比例是生产商声明，本次未取得独立测试方法和绝对声压",
+          "本次可读页面没有展开尺寸、线长、当前价",
+          "保修兑现仍须核对大陆渠道、凭证与具体条款"
+        ],
+        "line_ranges": [
+          "22-76"
+        ],
+        "publisher_interest": "生产商",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.jd.mixed",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://item.jd.com/product/4uHLF__63r8cx02Aa6J7yA.html",
+        "title": "雷柏N1600/N1200有线静音鼠标…深邃黑…官方标配 - 京东",
+        "read_date": "2026-12-03",
+        "web_reference": "turn888810656view3",
+        "access": "original_page_read",
+        "short_excerpt": "商家发的N1200白色",
+        "paraphrased_facts": [
+          "商品标题混列N1600/N1200",
+          "可读买家评论中有人明确收到N1200白色，说明评论可能不属于拟买N1600黑色"
+        ],
+        "limitations": [
+          "原页正文未取得当前数字价、卖家身份、库存与发货地",
+          "搜索摘要曾显示18.90元和登录看价，但不是已核对的N1600到手价",
+          "买家称发货快不等于本次从国内发货"
+        ],
+        "line_ranges": [
+          "16-83"
+        ],
+        "publisher_interest": "零售平台及卖家；评论真实性和版本未独立验证",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.zol.review",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://detail.zol.com.cn/367/366087/review.shtml",
+        "title": "罗技M100R二代鼠标点评 - ZOL中关村在线",
+        "read_date": "2026-12-03",
+        "web_reference": "turn519881030view1",
+        "access": "original_page_read",
+        "short_excerpt": "滚轮各种响",
+        "paraphrased_facts": [
+          "可读旧点评包括2014-2017年购买/发表记录，提到双击、滚轮声、飘针和不合手",
+          "同页也有正面评价",
+          "2025年部分评价文字明确提M90或无线鼠标，显示可能混型号",
+          "页面参考报价45元、导购数字37元，不是本次具体店铺可成交价"
+        ],
+        "limitations": [
+          "个案、自选样本、无受控测试与总故障率分母",
+          "旧批次不能直接代表2026年所售SKU；混评不能套用M110",
+          "页面有商业导购链接；用户关联关系与真伪未证实"
+        ],
+        "line_ranges": [
+          "205-424",
+          "427-435"
+        ],
+        "publisher_interest": "商业媒体平台与用户点评，非独立实验室",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.jd.logi.list",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "url": "https://www.jd.com/brand/6704f546ae19bcfc3ad.html",
+        "title": "罗技办公有线鼠标品牌及商品 - 京东",
+        "read_date": "2026-12-03",
+        "web_reference": "turn519881030view0",
+        "access": "original_page_read",
+        "short_excerpt": "自营",
+        "paraphrased_facts": [
+          "原页目录出现M100r黑色/白色与M110黑色，并有自营标签",
+          "M110黑色条目连接到https://item.jd.com/8963957.html"
+        ],
+        "limitations": [
+          "目录标签不等于详情中的卖家、库存、价格或仓库确认",
+          "评论数量不是销量；不同来源缓存版本与数量不一致，不用于排名",
+          "目录混有其他型号及套装"
+        ],
+        "line_ranges": [
+          "228-289"
+        ],
+        "publisher_interest": "电商平台",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "plan.task"
+      ]
+    },
+    {
+      "id": "src.failed",
+      "kind": "source",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "read_date": "2026-12-03",
+        "access": "attempted_not_product_content",
+        "attempts": [
+          {
+            "url": "https://www.dell.com/zh-cn/shop/%E6%88%B4%E5%B0%94%E5%85%89%E7%94%B5%E9%BC%A0%E6%A0%87-ms116/apd/570-aajk/%E7%94%B5%E8%84%91%E5%A4%96%E8%AE%BE%E4%BA%A7%E5%93%81",
+            "title_in_search": "戴尔光电鼠标 - MS116 | Dell 中国大陆",
+            "ref": "turn888810656view2",
+            "outcome": "跳转到戴尔中国首页，未读到商品详情；搜索摘要价26.91元不作为当前实价"
+          },
+          {
+            "url": "https://item.jd.com/8963957.html",
+            "title_in_catalog": "罗技M110黑色",
+            "ref": "turn988408289view0",
+            "outcome": "点击详情只有浏览器版本提示，无商品详情、当前价、卖家与发货地"
+          },
+          {
+            "url": "https://detail.zol.com.cn/ProductComp_param_366087-1229081.html",
+            "title_in_search": "罗技M100R二代鼠标和罗技M110有线静音鼠标有什么区别",
+            "ref": "turn466004074view0",
+            "outcome": "工具报告不可访问；摘要中M100r 118×60×36、M110 113×62×38等只作未确认线索，没有当已读规格"
+          }
+        ],
+        "restriction_handling": "不登录个人账号，不绕过验证码或访问限制，不用搜索摘要冒充原文",
+        "read_date_utc": "2026-12-04",
+        "read_timezone": "America/Los_Angeles"
+      },
+      "references": [
+        "src.jd.logi.list"
+      ]
+    },
+    {
+      "id": "cand.n1600",
+      "kind": "candidate",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "brand": "雷柏",
+        "model": "N1600",
+        "version": "单只，有线USB，黑色或白色；须锁定实际N1600",
+        "role": "优先试握的条件选择",
+        "specs": {
+          "dimensions_mm_LWH": [
+            118,
+            63,
+            40
+          ],
+          "power": "USB供电，无需电池",
+          "symmetry": "官网明确左右对称"
+        },
+        "price_observations": [
+          {
+            "currency": "CNY",
+            "amount": 39,
+            "context": "品牌产品页标价",
+            "date": "2026-12-04",
+            "seller": "未进入结算；不是核验过的成交卖家",
+            "coupon": "未见条件，未核实",
+            "shipping": "未核实",
+            "stock": "未核实"
+          }
+        ],
+        "must_verify": [
+          "单只N1600而非N1200",
+          "含运费≤100元",
+          "国内现货发货地、所选地址库存与售后",
+          "合手与静音效果"
+        ]
+      },
+      "references": [
+        "src.rapoo",
+        "src.jd.mixed"
+      ]
+    },
+    {
+      "id": "cand.m110",
+      "kind": "candidate",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "brand": "罗技",
+        "model": "M110",
+        "version": "单只黑色有线轻音版；不替换为M111或M100r",
+        "role": "想要轻音及较长标称保修时的备选",
+        "specs": {
+          "power": "有线USB，无需电池",
+          "symmetry": "官网明确双手设计",
+          "dimensions": "本次未取得原页展开尺寸"
+        },
+        "price_observations": [],
+        "price_status": "本次没有核对到具体卖家的当前成交价；只有二级参数摘要线索，未采用为实价",
+        "must_verify": [
+          "具体SKU与大陆正品保修凭证",
+          "含运费≤100元",
+          "国内发货、现货与卖家",
+          "尺寸与试握"
+        ]
+      },
+      "references": [
+        "src.logi.m110",
+        "src.jd.logi.list",
+        "src.failed"
+      ]
+    },
+    {
+      "id": "cand.m100",
+      "kind": "candidate",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "brand": "罗技",
+        "model": "M100r",
+        "version": "单只有线版；与B100/M90/M91P分别核对",
+        "role": "可接受正常点击声时的简单办公备选",
+        "specs": {
+          "power": "有线USB，无需电池",
+          "symmetry": "官方双手通用",
+          "dimensions": "原页未展开；不采用未读对比页摘要作确认"
+        },
+        "price_observations": [
+          {
+            "currency": "CNY",
+            "amount": 45,
+            "context": "ZOL旧点评页面参考报价，不是商店成交价",
+            "date": "2026-12-04",
+            "seller": "无当前具体卖家",
+            "coupon": "不适用",
+            "shipping": "未核实",
+            "stock": "未核实"
+          }
+        ],
+        "must_verify": [
+          "单只准确SKU、当前总价与国内发货",
+          "声音及合手",
+          "保修、双击和滚轮异常的退换处理"
+        ]
+      },
+      "references": [
+        "src.logi.m100",
+        "src.zol.review",
+        "src.jd.logi.list"
+      ]
+    },
+    {
+      "id": "cand.ms116",
+      "kind": "candidate",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "brand": "戴尔",
+        "model": "MS116",
+        "version": "官网资料为MS116；不要自动混同MS116t或新命名版本",
+        "role": "预算优先的保留候选，未排到首选",
+        "specs": {
+          "dimensions_mm_LWH": [
+            113.6,
+            61.1,
+            36
+          ],
+          "power": "有线USB",
+          "symmetry": "本次已读规格未明确文字确认"
+        },
+        "price_observations": [],
+        "must_verify": [
+          "准确料号、当前价格、是否对称、国内发货",
+          "试握是否偏小",
+          "重量差异：PDF87克而商品搜索摘要90克，未确认版本原因"
+        ]
+      },
+      "references": [
+        "src.dell.pdf",
+        "src.failed"
+      ]
+    },
+    {
+      "id": "evidence.fit",
+      "kind": "evidence",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "claim": "N1600是本次最有依据先试握的型号；不宣称适合全部中大手",
+        "support": [
+          "官方明确118×63×40毫米、左右对称、USB供电",
+          "相较已读MS116规格，N1600更长、宽和高"
+        ],
+        "reasoning": "中等偏大手可能更愿意试较有支撑的壳体，这是由尺寸推断，不能替代握法与实际试用",
+        "counterpoints": [
+          "尺寸大不自动舒适",
+          "M100r/M110官方称全尺寸，但本次未确认其具体展开尺寸"
+        ]
+      },
+      "references": [
+        "cand.n1600",
+        "cand.ms116",
+        "cand.m110",
+        "cand.m100"
+      ]
+    },
+    {
+      "id": "evidence.noise",
+      "kind": "evidence",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "claim": "办公室对声音敏感时优先看N1600或M110；无法定量比较静音效果",
+        "support": [
+          "N1600官网静音按键说明",
+          "M110官网轻音说明与三年有限硬件质保"
+        ],
+        "limits": [
+          "两者均为品牌主张",
+          "未取得同条件声压和长期静音可靠性测试",
+          "滚轮及中键不一定与左右键一样安静"
+        ]
+      },
+      "references": [
+        "cand.n1600",
+        "cand.m110",
+        "src.zol.review"
+      ]
+    },
+    {
+      "id": "evidence.purchase",
+      "kind": "evidence",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "claim": "可列值得核价的型号，不能声称已找到满足国内发货和≤100元的可直接下单SKU",
+        "support": [
+          "N1600官网标39元，但不是已结算国内卖家报价",
+          "京东有型号目录，详情读取受限或混SKU"
+        ],
+        "limits": [
+          "用户未给配送地址",
+          "当前含运费价、卖家、库存、发货地三者均未同时取得",
+          "国内平台商品存在不等于国内仓发货"
+        ]
+      },
+      "references": [
+        "cand.n1600",
+        "cand.m110",
+        "src.jd.mixed",
+        "src.jd.logi.list",
+        "src.failed"
+      ]
+    },
+    {
+      "id": "review.self",
+      "kind": "review",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "reviewer": "同一调查AI的独立视角自查；没有第二名复核者",
+        "checks": [
+          {
+            "item": "原始条件",
+            "result": "有线、不用电池、对称有明确支持；国内发货与总价保持未核实，不用品牌或热度抵消"
+          },
+          {
+            "item": "摘要与原文",
+            "result": "戴尔26.91元、京东18.90元、ZOL对比尺寸未升级为原文已证实成交条件"
+          },
+          {
+            "item": "版本",
+            "result": "京东N1600/N1200以及ZOLM100r/M90/无线混评已标注，未跨SKU套用"
+          },
+          {
+            "item": "耐用与缺陷",
+            "result": "旧M100r个案不能算故障率；其他罗技鼠标投诉未嫁接给M110；N1600没找到有用反例不等于无故障"
+          },
+          {
+            "item": "去宣传复核",
+            "result": "移除品牌舒适、耐用、噪声比例和电商热度后，N1600仍保留官方尺寸/供电/对称、39元页面标价，足以作为先试握核价对象；M110只保留供电、外形与保修，仍是有条件备选，无法宣称性能或耐用胜出"
+          },
+          {
+            "item": "市场覆盖",
+            "result": "实际发现罗技、雷柏、戴尔、联想、惠普线索，并另查Cherry、双飞燕；后两者未取得合适证据，不能宣称穷尽市场"
+          }
+        ],
+        "conflicts": [
+          "官网称全尺寸/舒适，与旧M100r有用户嫌小并不矛盾；合手因人和批次而异",
+          "戴尔PDF与商品摘要重量不一致；摘要未读，不据此判断造假",
+          "京东搜索摘要和打开目录评论量不一致；未用于选择"
+        ]
+      },
+      "references": [
+        "evidence.fit",
+        "evidence.noise",
+        "evidence.purchase",
+        "src.zol.review",
+        "src.failed"
+      ]
+    },
+    {
+      "id": "checkpoint.end",
+      "kind": "checkpoint",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "completed_at_utc": "2026-12-04T04:50:52Z",
+        "state": "本轮完成，未购买、未登录个人账号、未修改仓库",
+        "sources_read": [
+          "src.rapoo",
+          "src.dell.pdf",
+          "src.logi.m100",
+          "src.logi.m110",
+          "src.jd.mixed",
+          "src.zol.review",
+          "src.jd.logi.list"
+        ],
+        "open_obligations": [
+          "国内发货",
+          "准确零售SKU与卖家",
+          "当前到手价",
+          "用户合手与接口",
+          "长期可靠性缺少同版本独立数据"
+        ],
+        "resume_from": "review.self; final assessment follows as assessment.current",
+        "next_query_intent": "不重复泛搜推荐；在预算另获允许后，针对具体地区和单只N1600/M110的国内店铺原页核验购买条件"
+      },
+      "references": [
+        "review.self"
+      ]
+    },
+    {
+      "id": "assessment.current",
+      "kind": "assessment",
+      "author": "Codex / live_mouse_research",
+      "content": {
+        "status": "options",
+        "summary": "优先核价并试握雷柏N1600；希望轻音及三年标称有限硬件保修可备选罗技M110。可接受正常点击声时保留M100r。没有任何型号在本轮同时核实当前总价、准确SKU与国内现货发货，因此是型号层面的有条件选择，不是购买条件已验证的下单推荐。",
+        "recommended": [
+          "cand.n1600",
+          "cand.m110"
+        ],
+        "alternatives": [
+          "cand.m100"
+        ],
+        "not_prioritized": [
+          "cand.ms116"
+        ],
+        "selection_reasons": [
+          "N1600的中等偏大壳体、对称与USB供电有直接原页依据，官方标价留有预算余量",
+          "M110有明确双手设计与保修说明，但价格和具体尺寸缺口更大",
+          "MS116已读外形尺寸更紧凑，且对称条件未取得明确文本支持，不因低价摘要抬高排名"
+        ],
+        "buy_if": [
+          "N1600准确SKU、含运费≤100元、明确国内现货并可退换，且试握合适",
+          "若N1600不合手或更重视所述保修，再核验M110上述相同购买条件"
+        ],
+        "stop_reason": "12条查询预算已用满；有用原页7个，另3个读取失败。停止是实际预算边界，不表示市场穷尽或国内发货已证实。进一步查询可能改变卖家与现货选择，无法声称不会改变推荐。",
+        "next_actions": [
+          "锁定用户所在地区的单只N1600国内卖家，核验到手总价、发货地与退换",
+          "若未能锁定，再核M110精确尺寸、价与大陆保修",
+          "在退换期试握，并测左右键单击、拖动、滚轮连续滚动和中键"
+        ]
+      },
+      "references": [
+        "review.self",
+        "cand.n1600",
+        "cand.m110",
+        "cand.m100",
+        "cand.ms116"
+      ]
+    }
+  ],
+  "execution": {
+    "actual_web_tool": "mcp__codex_apps__search_service_web_run",
+    "web_tool_calls": 7,
+    "query_count": 12,
+    "query_budget": 12,
+    "query_engines": {
+      "system1": 6,
+      "system2": 6
+    },
+    "original_read_operations": 11,
+    "distinct_original_pages_attempted": 10,
+    "useful_distinct_original_pages": 7,
+    "useful_original_page_budget": 8,
+    "failed_distinct_original_pages": 3,
+    "repeated_read_operations": 1,
+    "reading_operations_breakdown": "2 open + 4 open + 1 open + 2 open（其中ZOL重复定位）+ 1 click + 1 open",
+    "date": "2026-12-04",
+    "external_account_login": false,
+    "bypassed_access_restrictions": false,
+    "purchase_or_message_sent": false,
+    "repository_modified": false,
+    "limitations": [
+      "工具网页快照可能使用已爬取缓存；读取日不是实时库存担保",
+      "实际查询已用满，未用完有用原页额度",
+      "未查得同版本独立长期故障率",
+      "未指定国内配送地址"
+    ],
+    "stop": "查询预算12/12；7个有用原页，3个原页尝试失败"
+  }
+}

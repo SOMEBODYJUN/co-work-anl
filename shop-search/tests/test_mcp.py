@@ -9,6 +9,19 @@ import unittest
 
 
 class InterfaceTests(unittest.TestCase):
+    def test_cli_workflow_exposes_the_complete_packaged_instructions(self):
+        from importlib.resources import files
+        from shop_search.cli import main
+
+        packaged = files("shop_search").joinpath("data", "workflow.md").read_text("utf-8")
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(main(["workflow"]), 0)
+        self.assertEqual(output.getvalue().rstrip(), packaged.rstrip())
+        self.assertIn("搜索与阅读循环", packaged)
+        self.assertIn("记录与交付", packaged)
+        self.assertIn("工具适配", packaged)
+
     def test_cli_journal_round_trip_displays_ai_assessment(self):
         from shop_search.cli import main
 
@@ -100,8 +113,12 @@ class MCPTests(unittest.TestCase):
                 tools = await client.list_tools()
                 self.assertEqual(
                     {tool.name for tool in tools.tools},
-                    {"get_research_schema", "research_product", "get_research_report", "resume_research"},
+                    {"get_research_workflow", "get_research_schema", "research_product", "get_research_report", "resume_research"},
                 )
+                workflow = await client.call_tool("get_research_workflow")
+                self.assertFalse(workflow.isError, workflow.content)
+                self.assertIn("搜索与阅读循环", workflow.structuredContent["workflow"])
+                self.assertIn("工具适配", workflow.structuredContent["workflow"])
                 entry_schema = await client.call_tool("get_research_schema", {"kind": "entry"})
                 self.assertFalse(entry_schema.isError, entry_schema.content)
                 self.assertIn("author", entry_schema.structuredContent["properties"])
@@ -149,10 +166,54 @@ class MCPTests(unittest.TestCase):
         async def exercise(state_dir):
             async with create_connected_server_and_client_session(build_server(state_dir, local=False)) as client:
                 tools = await client.list_tools()
-                self.assertEqual([tool.name for tool in tools.tools], ["get_research_schema", "research_product"])
+                self.assertEqual([tool.name for tool in tools.tools], ["get_research_workflow", "get_research_schema", "research_product"])
+                workflow = await client.call_tool("get_research_workflow")
+                self.assertFalse(workflow.isError, workflow.content)
+                self.assertIn("记录与交付", workflow.structuredContent["workflow"])
                 schema = await client.call_tool("get_research_schema")
                 self.assertFalse(schema.isError, schema.content)
                 self.assertIn("need", schema.structuredContent["properties"])
+
+        with TemporaryDirectory() as workspace:
+            asyncio.run(exercise(Path(workspace)))
+
+    def test_stdio_process_returns_complete_workflow_and_saves_ai_assessment(self):
+        from importlib.resources import files
+        import os
+        import sys
+        from mcp import ClientSession, StdioServerParameters
+        from mcp.client.stdio import stdio_client
+
+        expected_workflow = files("shop_search").joinpath("data", "workflow.md").read_text("utf-8")
+
+        async def exercise(state_dir):
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+            server = StdioServerParameters(
+                command=sys.executable,
+                args=["-m", "shop_search.mcp_server", "--state-dir", str(state_dir)],
+                env=environment,
+            )
+            async with stdio_client(server) as (read, write):
+                async with ClientSession(read, write) as client:
+                    initialized = await client.initialize()
+                    self.assertIn("get_research_workflow", initialized.instructions)
+                    workflow = await client.call_tool("get_research_workflow")
+                    self.assertFalse(workflow.isError, workflow.content)
+                    self.assertEqual(workflow.structuredContent["workflow"], expected_workflow)
+                    started = await client.call_tool("research_product", {"request": {"need": "stdio transport test only"}})
+                    self.assertFalse(started.isError, started.content)
+                    self.assertIsNone(started.structuredContent["decision"])
+                    self.assertEqual(started.structuredContent["queries"], [])
+                    run_id = started.structuredContent["run_id"]
+                    assessed = await client.call_tool("resume_research", {
+                        "run_id": run_id,
+                        "entries": [{"id": "a", "kind": "assessment", "author": "transport-test-ai", "content": {"status": "insufficient", "summary": "Transport test only; no product research performed.", "recommended": []}}],
+                    })
+                    self.assertFalse(assessed.isError, assessed.content)
+                    reopened = await client.call_tool("get_research_report", {"run_id": run_id})
+                    self.assertFalse(reopened.isError, reopened.content)
+                    self.assertEqual(reopened.structuredContent, assessed.structuredContent)
 
         with TemporaryDirectory() as workspace:
             asyncio.run(exercise(Path(workspace)))

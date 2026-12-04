@@ -106,6 +106,7 @@ def _parser():
     command.add_argument("run_id", nargs="?", default="latest")
     command = commands.add_parser("schema")
     command.add_argument("kind", choices=("request", "report", "entry"))
+    commands.add_parser("workflow", help="read the complete AI research workflow before starting or resuming")
     commands.add_parser("doctor")
     return parser
 
@@ -149,6 +150,8 @@ def main(argv=None):
         elif args.command == "schema":
             schema = files("shop_search").joinpath("data", "schemas", f"{args.kind}.json")
             print(schema.read_text(encoding="utf-8").rstrip())
+        elif args.command == "workflow":
+            print(files("shop_search").joinpath("data", "workflow.md").read_text(encoding="utf-8").rstrip())
         else:
             _dump(_status())
     except FileNotFoundError:
