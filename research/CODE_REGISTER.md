@@ -6,6 +6,8 @@
 
 [有限感知网络复算](code/dd_application_probe/finite_range_alignment.py)在路径、环和两个网格上核同一隐式方程的分离根与连通候选，记录原方程残差、连通性、实际位移和线性求解次数。参数、运行命令和整类证明见[分支认证](candidates/dd_application_classes.md)。
 
+[跨领域复算](code/dd_application_probe/transfer_checks.py)核验随机真图误差规则、Hölder 旋转的相对余量、有理无穷乘积的截断及精确恢复位数。证明与范围见[跨领域推广](candidates/dd_cross_domain_transfer.md)。
+
 ## DD2 稿件结构与公式核对
 
 [verify_outline.py](code/dd2/verify_outline.py) 核 [DD2 任务书](manuscripts/dd2/DD2_outline_and_pro_handoff.md) 的六节次序、C400–C406 的可追踪性及七个精确有理式检查。运行命令和实际输出见任务书。
