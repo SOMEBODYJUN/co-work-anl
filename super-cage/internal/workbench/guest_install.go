@@ -268,7 +268,7 @@ func (s *Server) beginGuestInstallMode(w http.ResponseWriter, r *http.Request, i
 		install.Source = plan
 	} else if catalog {
 		if in.Media != "" || in.SHA256 != "" || in.EditorTerms {
-			requestError(w, errors.New("Ubuntu 使用 Super Cage 校验过的官方镜像，无需另选安装介质"))
+			requestError(w, errors.New("Linux 客机使用 Super Cage 校验过的官方镜像，无需另选安装介质"))
 			return
 		}
 		plan, err := linuxGuestImagePlan(r.Context(), s.profile, in.System, runtime.GOARCH)

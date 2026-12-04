@@ -41,6 +41,7 @@ jobs:
       - name: Build and test the workbench
         run: |
           make cage-ui
+          make assets
           npm --prefix ui run lint
           npm --prefix ui test
       - name: Simulate the ChatGPT browser sign-in and return

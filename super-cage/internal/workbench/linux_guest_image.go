@@ -14,13 +14,13 @@ import (
 
 func linuxGuestSystems(platform, arch string) []string {
 	if platform == "darwin" && (arch == "arm64" || arch == "amd64") || (platform == "windows" || platform == "linux") && arch == "amd64" {
-		return []string{guestos.Ubuntu2204}
+		return []string{guestos.Debian13, guestos.Ubuntu2204}
 	}
 	return nil
 }
 
 func linuxGuestImagePlan(ctx context.Context, profile, system, arch string) (hostimage.Plan, error) {
-	if system != guestos.Ubuntu2204 || arch != "amd64" && arch != "arm64" {
+	if system != guestos.Debian13 && system != guestos.Ubuntu2204 || arch != "amd64" && arch != "arm64" {
 		return hostimage.Plan{}, errors.New("此主机暂不支持所选 Linux 客机镜像")
 	}
 	template, err := limaembed.ReadImageTemplate(system)
@@ -31,7 +31,11 @@ func linuxGuestImagePlan(ctx context.Context, profile, system, arch string) (hos
 	if err != nil {
 		return hostimage.Plan{}, err
 	}
-	identity := hostimage.Identity{System: system, Version: "22.04", Arch: arch}
+	version := "22.04"
+	if system == guestos.Debian13 {
+		version = "13"
+	}
+	identity := hostimage.Identity{System: system, Version: version, Arch: arch}
 	// Resolution of a pinned Linux image is local. Downloads use the existing
 	// installer transport only after the user submits the installation.
 	return hostimage.Resolve(ctx, identity, filepath.Join(profile, "state", "guest-media", system), filepath.Join(home, "Downloads"), template, nil)

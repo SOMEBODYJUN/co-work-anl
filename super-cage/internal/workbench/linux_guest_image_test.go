@@ -2,6 +2,7 @@ package workbench
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,7 +16,7 @@ import (
 	"github.com/sylvinus/agent-vm/internal/hostimage"
 )
 
-func TestUbuntuGuestChoicesMatchSupportedHostArchitectures(t *testing.T) {
+func TestLinuxGuestChoicesMatchSupportedHostArchitectures(t *testing.T) {
 	for _, host := range []struct {
 		platform, arch string
 		available      bool
@@ -23,8 +24,19 @@ func TestUbuntuGuestChoicesMatchSupportedHostArchitectures(t *testing.T) {
 		{"darwin", "arm64", true}, {"windows", "amd64", true}, {"linux", "amd64", true},
 		{"darwin", "amd64", true}, {"windows", "arm64", false}, {"linux", "arm64", false},
 	} {
-		if got := linuxGuestSystems(host.platform, host.arch); (len(got) == 1 && got[0] == guestos.Ubuntu2204) != host.available {
+		got := linuxGuestSystems(host.platform, host.arch)
+		available := len(got) == 2 && got[0] == guestos.Debian13 && got[1] == guestos.Ubuntu2204
+		if available != host.available {
 			t.Fatalf("%s/%s: %v", host.platform, host.arch, got)
+		}
+	}
+}
+
+func TestDebian13CatalogPlanPreservesArchitecture(t *testing.T) {
+	for _, arch := range []string{"amd64", "arm64"} {
+		plan, err := linuxGuestImagePlan(t.Context(), t.TempDir(), guestos.Debian13, arch)
+		if err != nil || plan.Host.System != guestos.Debian13 || plan.Host.Version != "13" || plan.Host.Arch != arch || !strings.Contains(plan.URL, "debian-13-") || plan.Bytes <= 0 {
+			t.Fatalf("%s: %+v %v", arch, plan, err)
 		}
 	}
 }
@@ -61,32 +73,35 @@ func TestUbuntuCatalogPlanPreservesArchitectureAndResumeChoice(t *testing.T) {
 	}
 }
 
-func TestUbuntuSelectionUsesInstallerAndRequiresTrustedDesktop(t *testing.T) {
+func TestLinuxSelectionUsesInstallerAndRequiresTrustedDesktop(t *testing.T) {
 	if len(linuxGuestSystems(runtime.GOOS, runtime.GOARCH)) == 0 {
 		t.Skip("Linux guest installation is unsupported on this host")
 	}
-	for _, trusted := range []bool{false, true} {
-		s := testServer(t)
-		// Keep accepted work from touching a real VM or network in this admission test.
-		s.op.Lock()
-		r := httptest.NewRequest(http.MethodPost, "/api/start", strings.NewReader(`{"guest_system":"ubuntu-22.04"}`))
-		r.Header.Set("Content-Type", "application/json")
-		if trusted {
-			r.AddCookie(&http.Cookie{Name: s.cookieName() + "-desktop", Value: trustedViewProof(s.token)})
-		}
-		w := httptest.NewRecorder()
-		s.start(w, r)
-		job := s.jobs.snapshot()
-		s.jobs.cancelRunning()
-		s.op.Unlock()
-		s.jobs.workers.Wait()
-		if trusted {
-			var response Job
-			if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &response) != nil || response.Kind != "guest-install" || job.Kind != "guest-install" {
-				t.Fatalf("Ubuntu went through generic Debian startup: %d %s", w.Code, w.Body.String())
+	for _, system := range []string{guestos.Debian13, guestos.Ubuntu2204} {
+		for _, trusted := range []bool{false, true} {
+			s := testServer(t)
+			// Keep accepted work from touching a real VM or network in this admission test.
+			s.op.Lock()
+			body := fmt.Sprintf(`{"guest_system":%q}`, system)
+			r := httptest.NewRequest(http.MethodPost, "/api/start", strings.NewReader(body))
+			r.Header.Set("Content-Type", "application/json")
+			if trusted {
+				r.AddCookie(&http.Cookie{Name: s.cookieName() + "-desktop", Value: trustedViewProof(s.token)})
 			}
-		} else if w.Code == http.StatusOK {
-			t.Fatal("untrusted page started installation")
+			w := httptest.NewRecorder()
+			s.start(w, r)
+			job := s.jobs.snapshot()
+			s.jobs.cancelRunning()
+			s.op.Unlock()
+			s.jobs.workers.Wait()
+			if trusted {
+				var response Job
+				if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &response) != nil || response.Kind != "guest-install" || job.Kind != "guest-install" {
+					t.Fatalf("%s went through generic startup: %d %s", system, w.Code, w.Body.String())
+				}
+			} else if w.Code == http.StatusOK {
+				t.Fatalf("untrusted page started %s installation", system)
+			}
 		}
 	}
 }
