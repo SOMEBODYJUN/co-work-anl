@@ -30,9 +30,9 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"failed-dependencies", "update", "amd64", "26.1", "index uri download refresh prefetch", true},
 		{"up-to-date", "update", "amd64", "26.2", "index uri", false},
 		{"newer-install", "install", "amd64", "26.3", "index uri", false},
-		{"update", "update", "arm64", "26.1", "index uri download refresh prefetch stop offline", false},
-		{"install", "install", "amd64", "", "index uri download refresh deps prefetch offline", false},
-		{"repair", "install", "amd64", "26.2", "index uri download refresh deps prefetch-reinstall offline-reinstall", false},
+		{"update", "update", "arm64", "26.1", "index uri download refresh prefetch stop install", false},
+		{"install", "install", "amd64", "", "index uri download refresh deps prefetch install", false},
+		{"repair", "install", "amd64", "26.2", "index uri download refresh deps prefetch-reinstall install-reinstall", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -151,11 +151,12 @@ case "${0##*/}" in
         case " $* " in *' --reinstall '*) record prefetch-reinstall ;; *) record prefetch ;; esac
         test "$TEST_CASE" != failed-dependencies
         ;;
-      *' --no-download '*)
-        case " $* " in *' --reinstall '*) record offline-reinstall ;; *) record offline ;; esac
+      *' --no-download '*) echo 'APT cannot resolve the local package with --no-download' >&2; exit 100 ;;
+      *'/chatgpt.deb ')
+        case " $* " in *' --reinstall '*) record install-reinstall ;; *) record install ;; esac
         printf '26.2' > "$HOME/installed"
         ;;
-      *' APT::Update::Error-Mode=any '*' update '*) record refresh; test "$TEST_CASE" != failed-refresh ;;
+      *' APT::Update::Error-Mode=any update '*) record refresh; test "$TEST_CASE" != failed-refresh ;;
       *' install '*) record deps ;;
       *) exit 99 ;;
     esac

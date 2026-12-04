@@ -29,7 +29,7 @@ cage_install_chatgpt() (
   # Use only fresh indexes from this source. Keep the one-job proxy settings.
   cat "${CAGE_APT_CONFIG:-/dev/null}" >"$temporary/apt.conf"
   : >"$temporary/empty.conf"
-  printf 'Dir::Etc::parts "%s";\nDir::Etc::main "%s";\nAcquire::CompressionTypes::Order { "uncompressed"; };\n' \
+  printf 'Dir::Etc::parts "%s";\nDir::Etc::main "%s";\nAcquire::IndexTargets::deb::Packages::CompressionTypes "uncompressed";\n' \
     "$temporary/apt.conf.d" "$temporary/empty.conf" >>"$temporary/apt.conf"
   apt_options=(
     -o Dir::Etc::sourcelist="$temporary/openai.list" -o Dir::Etc::sourceparts=-
@@ -81,16 +81,17 @@ cage_install_chatgpt() (
     sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 "$@" </dev/null
   }
   printf '正在准备安装依赖…\n'
-  cage_chatgpt_apt -o APT::Update::Error-Mode=any -o Acquire::CompressionTypes::Order::=uncompressed update
+  cage_chatgpt_apt -o APT::Update::Error-Mode=any update
   if [ "$action" = install ]; then
     cage_chatgpt_apt install -y --no-install-recommends ca-certificates curl dbus-x11 xauth x11-utils x11-xserver-utils tigervnc-standalone-server tigervnc-tools openbox gnome-keyring gcr bubblewrap socat openssh-client libglib2.0-bin ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib xsettingsd
   fi
   install_options=(-y --no-install-recommends)
   if [ "$action" = install ] && [ "$current" = "$version" ]; then install_options+=(--reinstall); fi
-  # Fetch dependencies while the app is available. The package transaction below is offline.
+  # Fetch dependencies while the app is available. APT still needs to resolve
+  # the local file at install time, so the final command uses the same proxy.
   cage_chatgpt_apt install "${install_options[@]}" --download-only "$archive"
   if [ "$action" = update ]; then sudo systemctl stop cage-chatgpt-desktop.service </dev/null; fi
-  cage_chatgpt_apt install "${install_options[@]}" --no-download "$archive"
+  cage_chatgpt_apt install "${install_options[@]}" "$archive"
   test "$(dpkg-query -W -f='${Status}\t${Version}' chatgpt)" = "install ok installed"$'\t'"$version"
   rm -f -- "$archive"
   printf 'ChatGPT %s 已安装。\n' "$version"
