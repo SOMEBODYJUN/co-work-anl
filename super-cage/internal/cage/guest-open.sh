@@ -36,6 +36,9 @@ case "${1:-}" in
   http://*|https://*|about:blank)
     if [ -n "$login" ]; then
       set -- /login-open "$1" "$login"
+    elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] &&
+      systemctl is-active --quiet cage-chatgpt-desktop.service; then
+      set -- /new "$1" "" chatgpt
     else
       set -- /new "$1"
     fi
@@ -64,7 +67,7 @@ printf '%s' "${2:-}" | browser_request --input-type=module -e '
 import {readFileSync} from "node:fs";
 const {token}=JSON.parse(readFileSync("/etc/claude-cage/browser-control.json","utf8"));
 const payload={url:readFileSync(0,"utf8"),login:process.argv[2]};
-if(process.argv[1]==="/desktop-focus"&&process.argv[4]==="chatgpt")payload.desktop_app="chatgpt";
+if(["/desktop-focus","/new"].includes(process.argv[1])&&process.argv[4]==="chatgpt")payload.desktop_app="chatgpt";
 if(process.argv[1]==="/login-open"&&process.argv[3]){
   const extra=process.argv[3].split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
   if(extra.length)payload.allowed_hosts=extra;

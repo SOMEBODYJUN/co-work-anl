@@ -1575,7 +1575,7 @@ function App() {
         ];
       });
       const focusLogin = b.focus && b.tabs.some(tab => tab.native_window && tab.login);
-      if (focusLogin) browserDismissed.current = false;
+      if (focusLogin || (b.focus && b.desktopLink === true)) browserDismissed.current = false;
       if (!browserDismissed.current && b.active && b.focus) {
         setDesktopOpen(false);
         setHome(false);

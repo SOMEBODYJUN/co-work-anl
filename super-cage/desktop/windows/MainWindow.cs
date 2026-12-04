@@ -68,7 +68,10 @@ internal sealed class MainWindow : Form
         };
         var trayMenu = new TrayMenu();
         trayMenu.Items.Add("打开 Super Cage", null, (_, _) => RestoreWindow());
-        trayMenu.Items.Add("检查应用更新…", null, (_, _) => updater!.Handle("check"));
+        if (Backend.CodexSandboxPreview)
+            trayMenu.Items.Add("下载 Codex 沙盒预览版…", null, (_, _) => OpenReference(AppUpdater.ReleasesPage));
+        else
+            trayMenu.Items.Add("检查应用更新…", null, (_, _) => updater!.Handle("check"));
         trayMenu.Items.Add("关于 Super Cage", null, (_, _) => MessageBox.Show(this, $"Super Cage {AppUpdater.Version}\n本机隔离编码工作区", "关于 Super Cage"));
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add("退出 Super Cage…", null, (_, _) => RequestQuit());
@@ -101,6 +104,9 @@ internal sealed class MainWindow : Form
         Bounds = WindowLayout.Bounds(work, DeviceDpi, saved);
         if (saved?.Maximized == true) WindowState = FormWindowState.Maximized;
     }
+
+    private static void OpenReference(string address) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true });
 
     private void SaveWindowPlacement()
     {
@@ -740,12 +746,12 @@ internal sealed class MainWindow : Form
                     break;
                 case "appReference":
                     var appReference = request.Text("kind") switch {
-                        "source" => "https://github.com/sweetcornna/Super-Cage/commits/main",
-                        "releases" => "https://github.com/sweetcornna/Super-Cage/releases",
+                        "source" => AppUpdater.SourcePage,
+                        "releases" => AppUpdater.ReleasesPage,
                         "claude-science-host-render" => "https://github.com/sweetcornna/Super-Cage/blob/main/docs/guide/claude-science.md#本机渲染实验性",
                         _ => throw new InvalidDataException("未知的项目页面")
                     };
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(appReference) { UseShellExecute = true });
+                    OpenReference(appReference);
                     result = true; break;
                 case "guestInstallReference":
                     var reference = request.Text("kind") switch {

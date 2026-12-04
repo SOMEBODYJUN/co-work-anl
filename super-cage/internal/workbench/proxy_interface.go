@@ -26,23 +26,30 @@ func (s *Server) monitorProxyInterface() {
 	}
 	name, err := physicalProxyInterface(s.lifetimeContext())
 	if err != nil {
-		_ = s.closeProxyGate(err.Error())
 		s.noteProxyInterfaceLost(err.Error())
+		_ = s.closeProxyGate(err.Error())
 		return
 	}
 	s.mu.Lock()
 	lost, retryAt := s.proxyNetworkLost, s.proxyInterfaceRetryAt
 	s.mu.Unlock()
 	bound, err := managedproxy.BoundInterface(filepath.Join(managedproxy.Dir(s.profile), "config.yaml"))
-	if err != nil || (bound == name && !lost) || time.Now().Before(retryAt) {
+	if (err == nil && bound != "" && bound == name && !lost) || time.Now().Before(retryAt) {
 		return
 	}
-	// Revoke the previous report before the asynchronous recovery can start.
-	if err := s.closeProxyGate("物理网卡已变化，正在重新绑定代理并检查出口"); err != nil {
+	reason := "物理网卡已变化，正在重新绑定代理并检查出口"
+	if err != nil || bound == "" {
+		reason = "无法确认代理绑定的物理网卡，正在重新绑定代理并检查出口"
+	} else if bound == name {
+		reason = "代理网卡等待重新检查"
+	}
+	// Stop lease renewal before sending the revoke, so a temporary failure of
+	// the control channel cannot leave the old grant eligible for renewal.
+	s.noteProxyInterfaceLost(reason)
+	if err := s.closeProxyGate(reason); err != nil {
 		return
 	}
 	s.mu.Lock()
-	s.proxyNetworkLost = true
 	s.proxyInterfaceRetryAt = time.Now().Add(proxyInterfaceRetryDelay)
 	s.mu.Unlock()
 	_, _ = s.submitJob("proxy-network", s.rebindProxyInterface)
@@ -50,17 +57,19 @@ func (s *Server) monitorProxyInterface() {
 
 // Desktop maintenance holds the operation lock, so the ordinary monitor
 // cannot check or rebind the interface until the job finishes.
-func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context) {
+func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context, stopDownloads func(string)) {
 	s.mu.Lock()
-	blocked, lost := s.networkPaused || s.closing, s.proxyNetworkLost
+	closing, lost := s.closing, s.proxyNetworkLost
 	closed := s.safety.Gate != nil && s.safety.Gate.Mode == cage.GateClosed
 	s.mu.Unlock()
-	if blocked {
+	if closing {
 		return
 	}
 	if lost {
+		reason := "代理网卡等待重新检查"
+		stopDownloads(reason)
 		if !closed {
-			_ = s.closeProxyGate("代理网卡等待重新检查")
+			_ = s.closeProxyGate(reason)
 		}
 		return
 	}
@@ -85,6 +94,7 @@ func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context) {
 		return
 	}
 	s.noteProxyInterfaceLost(reason)
+	stopDownloads(reason)
 	_ = s.closeProxyGate(reason)
 }
 

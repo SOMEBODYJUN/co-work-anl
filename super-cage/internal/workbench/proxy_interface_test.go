@@ -65,15 +65,21 @@ func TestInterfaceRecoveryRevokesGateAndPreservesManualPause(t *testing.T) {
 	previous := physicalProxyInterface
 	t.Cleanup(func() { physicalProxyInterface = previous })
 	for _, tc := range []struct {
-		name, next   string
-		paused, lost bool
+		name, next                   string
+		paused, lost, missingBinding bool
 	}{
-		{"Wi-Fi to Ethernet", "en7", false, false},
-		{"Ethernet while paused", "en7", true, false},
-		{"same interface after outage", "en0", false, true},
+		{name: "Wi-Fi to Ethernet", next: "en7"},
+		{name: "Ethernet while paused", next: "en7", paused: true},
+		{name: "same interface after outage", next: "en0", lost: true},
+		{name: "missing binding", next: "en0", missingBinding: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, gate := interfaceMonitorServer(t)
+			if tc.missingBinding {
+				if err := os.Remove(filepath.Join(managedproxy.Dir(s.profile), "config.yaml")); err != nil {
+					t.Fatal(err)
+				}
+			}
 			s.networkPaused, s.proxyNetworkLost = tc.paused, tc.lost
 			physicalProxyInterface = func(context.Context) (string, error) { return tc.next, nil }
 			// Keep the recovery queued: assert the synchronous revocation before
@@ -98,6 +104,40 @@ func TestInterfaceRecoveryRevokesGateAndPreservesManualPause(t *testing.T) {
 				t.Fatalf("queued=%v closed=%v paused=%v; wanted pause=%v", queued, closed, paused, tc.paused)
 			}
 		})
+	}
+}
+
+func TestInterfaceRecoveryBlocksRenewalUntilControlReturns(t *testing.T) {
+	s, gate := interfaceMonitorServer(t)
+	grantTestGate(t, gate)
+	s.publishGate(gate.Status())
+	previous := physicalProxyInterface
+	t.Cleanup(func() { physicalProxyInterface = previous })
+	physicalProxyInterface = func(context.Context) (string, error) { return "en7", nil }
+
+	record := filepath.Join(s.instanceDir(), "cage-gate.json")
+	if err := os.Rename(record, record+".unavailable"); err != nil {
+		t.Fatal(err)
+	}
+	s.op.Lock()
+	defer s.jobs.workers.Wait()
+	defer s.op.Unlock()
+	defer s.jobs.cancelRunning()
+	s.monitorProxyInterface()
+	s.mu.Lock()
+	blocked := s.networkMonitorBlockedLocked()
+	s.mu.Unlock()
+	if !blocked || gate.Status().Mode != cage.GateOpen || s.jobs.snapshot().Running {
+		t.Fatal("failed revoke must block renewal and wait for gate control before rebind")
+	}
+	if err := os.Rename(record+".unavailable", record); err != nil {
+		t.Fatal(err)
+	}
+	physicalProxyInterface = onEn0
+	s.monitorProxyInterface()
+	job := s.jobs.snapshot()
+	if gate.Status().Mode != cage.GateClosed || !job.Running || job.Kind != "proxy-network" {
+		t.Fatal("recovering the previous interface must still revoke the old grant before rebind")
 	}
 }
 
@@ -141,12 +181,15 @@ func TestDesktopMaintenanceRevokesGateWhenProxyInterfaceCannotBeConfirmed(t *tes
 				}
 			}
 			physicalProxyInterface = func(context.Context) (string, error) { return tc.physical, tc.probeErr }
+			downloadCtx, stopDownloads := context.WithCancelCause(t.Context())
+			defer stopDownloads(nil)
 			s.op.Lock()
-			s.monitorDesktopMaintenanceNetwork(t.Context())
+			s.monitorDesktopMaintenanceNetwork(t.Context(), func(reason string) { stopDownloads(errors.New(reason)) })
 			s.op.Unlock()
 			closed := gate.Status().Mode == cage.GateClosed
-			if closed != tc.wantClosed || s.proxyNetworkLost != tc.wantClosed || s.networkPaused {
-				t.Fatalf("closed=%v pending=%v paused=%v, wanted closed=%v", closed, s.proxyNetworkLost, s.networkPaused, tc.wantClosed)
+			downloadsStopped := context.Cause(downloadCtx) != nil
+			if closed != tc.wantClosed || s.proxyNetworkLost != tc.wantClosed || downloadsStopped != tc.wantClosed || s.networkPaused {
+				t.Fatalf("closed=%v pending=%v downloads stopped=%v paused=%v, wanted closed=%v", closed, s.proxyNetworkLost, downloadsStopped, s.networkPaused, tc.wantClosed)
 			}
 			if job := s.jobs.snapshot(); job.ID != "update" || !job.Running {
 				t.Fatalf("network monitor changed the running maintenance job: %+v", job)
@@ -167,18 +210,20 @@ func TestDesktopMaintenanceRetriesGateRevocationAfterControlInterruption(t *test
 	if err := os.Rename(record, record+".temporarily-unavailable"); err != nil {
 		t.Fatal(err)
 	}
-	s.monitorDesktopMaintenanceNetwork(t.Context())
+	downloadsStopped := false
+	stopDownloads := func(string) { downloadsStopped = true }
+	s.monitorDesktopMaintenanceNetwork(t.Context(), stopDownloads)
 	s.mu.Lock()
 	blocked := s.networkMonitorBlockedLocked()
 	s.mu.Unlock()
-	if gate.Status().Mode != cage.GateOpen || !s.proxyNetworkLost || !blocked {
+	if gate.Status().Mode != cage.GateOpen || !s.proxyNetworkLost || !blocked || !downloadsStopped {
 		t.Fatal("outstanding revocation did not prevent gate renewal")
 	}
 	if err := os.Rename(record+".temporarily-unavailable", record); err != nil {
 		t.Fatal(err)
 	}
 	physicalProxyInterface = onEn0
-	s.monitorDesktopMaintenanceNetwork(t.Context())
+	s.monitorDesktopMaintenanceNetwork(t.Context(), stopDownloads)
 	if gate.Status().Mode != cage.GateClosed || !s.proxyNetworkLost {
 		t.Fatal("restored control connection did not revoke the old gate grant")
 	}

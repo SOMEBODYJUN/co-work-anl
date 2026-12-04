@@ -1,25 +1,97 @@
 #!/usr/bin/env bash
-set -euo pipefail
-mkdir -p "$HOME/.config/claude-cage"
-exec 9>"$HOME/.config/claude-cage/chatgpt-install.lock"
-flock -n 9 || { echo 'ChatGPT installation is already running.' >&2; exit 1; }
-if systemctl is-active --quiet cage-chatgpt-desktop.service; then
-  echo '请先保存工作并关闭 ChatGPT，再更新或修复安装。' >&2
-  exit 1
-fi
-case "$(dpkg --print-architecture)" in amd64|arm64) ;; *) echo '不支持当前客机架构。' >&2; exit 1;; esac
-printf '正在准备安装依赖…\n'
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 update </dev/null
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends ca-certificates curl dbus-x11 xauth x11-utils x11-xserver-utils tigervnc-standalone-server tigervnc-tools openbox gnome-keyring gcr bubblewrap socat openssh-client libglib2.0-bin ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib xsettingsd </dev/null
-temporary=$(mktemp -d)
-trap 'rm -rf "$temporary"' EXIT
-architecture=$(dpkg --print-architecture)
-package_url="https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_${architecture}.deb"
-printf '正在从 OpenAI 官方源下载 ChatGPT Linux…\n'
-cage_curl_download "$temporary/chatgpt.deb" --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location --connect-timeout 15 "$package_url" -o "$temporary/chatgpt.deb"
-test "$(dpkg-deb -f "$temporary/chatgpt.deb" Package)" = chatgpt
-test "$(dpkg-deb -f "$temporary/chatgpt.deb" Architecture)" = "$architecture"
-test "$(dpkg-deb -f "$temporary/chatgpt.deb" Maintainer)" = 'OpenAI <support@openai.com>'
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends "$temporary/chatgpt.deb" </dev/null
-test "$(dpkg-query -W -f='${Status}' chatgpt)" = 'install ok installed'
-printf 'ChatGPT Linux 已安装。\n'
+# Runs after ToolInstallPrelude, with the reviewed OpenAI repository key on stdin.
+cage_install_chatgpt() (
+  set -euo pipefail
+  action="$1"
+  mkdir -p "$HOME/.config/claude-cage"
+  exec 9>"$HOME/.config/claude-cage/chatgpt-install.lock"
+  flock -n 9 || { echo 'ChatGPT 正在安装或更新，请等待当前操作完成。' >&2; exit 1; }
+  if [ "$action" = install ] && systemctl is-active --quiet cage-chatgpt-desktop.service; then
+    echo '请先保存工作并关闭 ChatGPT，再修复安装。' >&2
+    exit 1
+  fi
+  architecture=$(dpkg --print-architecture)
+  case "$architecture" in amd64|arm64) ;; *) echo '不支持当前客机架构。' >&2; exit 1;; esac
+  installed="$(dpkg-query -W -f='${Status}\t${Version}' chatgpt 2>/dev/null || true)"
+  current=''
+  if [[ "$installed" == 'install ok installed'$'\t'* ]]; then current="${installed#*$'\t'}"; fi
+  if [ "$action" = update ] && [ -z "$current" ]; then
+    echo '请先安装 ChatGPT，再更新应用。' >&2
+    exit 1
+  fi
+
+  temporary=$(mktemp -d)
+  trap 'rm -rf -- "$temporary"' EXIT
+  repository=https://persistent.oaistatic.com/codex-app-prod/linux/deb
+  mkdir "$temporary/lists" "$temporary/apt.conf.d"
+  cat >"$temporary/openai.asc"
+  printf 'deb [arch=%s signed-by=%s] %s stable main\n' "$architecture" "$temporary/openai.asc" "$repository" >"$temporary/openai.list"
+  # Use only fresh indexes from this source. Keep the one-job proxy settings.
+  cat "${CAGE_APT_CONFIG:-/dev/null}" >"$temporary/apt.conf"
+  : >"$temporary/empty.conf"
+  printf 'Dir::Etc::parts "%s";\nDir::Etc::main "%s";\nAcquire::CompressionTypes::Order { "uncompressed"; };\n' \
+    "$temporary/apt.conf.d" "$temporary/empty.conf" >>"$temporary/apt.conf"
+  apt_options=(
+    -o Dir::Etc::sourcelist="$temporary/openai.list" -o Dir::Etc::sourceparts=-
+    -o Dir::State::lists="$temporary/lists" -o Dir::State::status=/dev/null
+    -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -o Acquire::Languages=none
+    -o Acquire::AllowInsecureRepositories=false -o Acquire::AllowDowngradeToInsecureRepositories=false
+  )
+  cage_chatgpt_source() {
+    TMPDIR="$temporary" APT_CONFIG="$temporary/apt.conf" apt-get "${apt_options[@]}" "$@" </dev/null
+  }
+  printf '正在验证 OpenAI 软件源签名…\n'
+  cage_chatgpt_source -o APT::Update::Error-Mode=any update
+  candidate="$(cage_chatgpt_source --print-uris download "chatgpt:$architecture")"
+  read -r url filename size digest extra <<<"$candidate"
+  if ! [[ "$candidate" != *$'\n'* && -z "$extra" && "$size" =~ ^[1-9][0-9]*$ &&
+    "$digest" =~ ^SHA256:[[:xdigit:]]{64}$ &&
+    "$filename" =~ ^chatgpt_([0-9][0-9A-Za-z.+~:-]*)_"$architecture"\.deb$ ]]; then
+    echo 'OpenAI 软件源没有提供当前架构的有效 ChatGPT 包及其 SHA-256，已停止安装。' >&2
+    exit 1
+  fi
+  version="${BASH_REMATCH[1]}"
+  if [ "$url" != "'$repository/pool/main/c/chatgpt/$filename'" ]; then
+    echo 'ChatGPT 软件包地址不在预期的 OpenAI 官方目录，已停止安装。' >&2
+    exit 1
+  fi
+  version_comparison=gt
+  if [ "$action" = update ]; then version_comparison=ge; fi
+  if [ -n "$current" ] && dpkg --compare-versions "$current" "$version_comparison" "$version"; then
+    printf '已安装 ChatGPT %s，无需更新。\n' "$current"
+    exit 0
+  fi
+
+  checksum="${digest#SHA256:}"
+  cache="$HOME/.cache/cage/downloads/$checksum"
+  mkdir -p "$cache"
+  exec 8>"$cache/lock"
+  flock -w 60 8
+  archive="$cache/chatgpt.deb"
+  printf '正在下载 ChatGPT %s（%s MiB）…\n' "$version" "$(( (size + 1048575) / 1048576 ))"
+  cage_download_tool "$repository/pool/main/c/chatgpt/$filename" "$checksum" "$archive"
+  if [ "$(dpkg-deb -f "$archive" Package)" != chatgpt ] ||
+    [ "$(dpkg-deb -f "$archive" Architecture)" != "$architecture" ] ||
+    [ "$(dpkg-deb -f "$archive" Version)" != "$version" ]; then
+    echo 'ChatGPT 软件包与签名索引不一致，已停止安装。' >&2
+    exit 1
+  fi
+
+  cage_chatgpt_apt() {
+    sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 "$@" </dev/null
+  }
+  printf '正在准备安装依赖…\n'
+  cage_chatgpt_apt -o APT::Update::Error-Mode=any -o Acquire::CompressionTypes::Order::=uncompressed update
+  if [ "$action" = install ]; then
+    cage_chatgpt_apt install -y --no-install-recommends ca-certificates curl dbus-x11 xauth x11-utils x11-xserver-utils tigervnc-standalone-server tigervnc-tools openbox gnome-keyring gcr bubblewrap socat openssh-client libglib2.0-bin ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib xsettingsd
+  fi
+  install_options=(-y --no-install-recommends)
+  if [ "$action" = install ] && [ "$current" = "$version" ]; then install_options+=(--reinstall); fi
+  # Fetch dependencies while the app is available. The package transaction below is offline.
+  cage_chatgpt_apt install "${install_options[@]}" --download-only "$archive"
+  if [ "$action" = update ]; then sudo systemctl stop cage-chatgpt-desktop.service </dev/null; fi
+  cage_chatgpt_apt install "${install_options[@]}" --no-download "$archive"
+  test "$(dpkg-query -W -f='${Status}\t${Version}' chatgpt)" = "install ok installed"$'\t'"$version"
+  rm -f -- "$archive"
+  printf 'ChatGPT %s 已安装。\n' "$version"
+)

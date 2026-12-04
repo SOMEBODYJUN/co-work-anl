@@ -102,12 +102,19 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 		switch action {
 		case "install", "update":
 			s.mu.Lock()
-			allowed := s.toolsNetworkAllowedLocked()
+			allowed, networkLost := s.toolsNetworkAllowedLocked(), s.proxyNetworkLost
 			s.mu.Unlock()
 			if !allowed {
 				return errors.New("工作台正在退出，请稍后重试安装")
 			}
-			monitorContext, stopMonitor := context.WithCancel(s.operationContext())
+			if networkLost {
+				return errors.New("代理网卡等待重新检查，外网恢复后可重试下载 ChatGPT")
+			}
+			jobContext := s.operationContext()
+			networkContext, stopDownloads := context.WithCancelCause(jobContext)
+			defer stopDownloads(nil)
+			stopDownloadsWithReason := func(reason string) { stopDownloads(errors.New(reason)) }
+			monitorContext, stopMonitor := context.WithCancel(jobContext)
 			done := make(chan struct{})
 			go func() {
 				defer close(done)
@@ -118,7 +125,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 					case <-monitorContext.Done():
 						return
 					case <-ticker.C:
-						s.monitorDesktopMaintenanceNetwork(monitorContext)
+						s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
 					}
 				}
 			}()
@@ -136,7 +143,11 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			if action == "update" {
 				script = cage.ChatGPTDesktopUpdateScript()
 			}
-			return RunMaintenanceScript(s.operationContext(), s.configPath, script, s.jobs.execution(), s.jobs.execution())
+			err := runMaintenanceScriptWithNetwork(jobContext, networkContext, s.configPath, script, s.jobs.execution(), s.jobs.execution())
+			if reason := context.Cause(networkContext); err != nil && jobContext.Err() == nil && reason != nil && !errors.Is(err, reason) {
+				return fmt.Errorf("ChatGPT 软件源连接已关闭：%s。外网重新检查通过后可重试下载：%w", reason, err)
+			}
+			return err
 		case "start":
 			return s.startChatGPTDesktop()
 		case "remove":

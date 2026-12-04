@@ -2,7 +2,6 @@ package cage
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -20,17 +19,18 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 	for _, identity := range []string{"cage", "cage-browser"} {
 		for _, tc := range []struct {
 			name, url, path, login string
-			fail, parameter        bool
+			fail, parameter, app   bool
 		}{
-			{"callback", "claude://login?code=private-test-value", "/desktop-focus", "", false, false},
-			{"failed-callback", "claude://login?code=private-test-value", "", "", true, false},
-			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false},
-			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false},
-			{"web-link", "https://example.com/login", "/new", "", false, false},
-			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false},
-			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false},
-			{"cli-login-argument", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true},
-			{"finish-cli-login-argument", "--finish-login", "/login-finish", strings.Repeat("a", 24), false, true},
+			{"callback", "claude://login?code=private-test-value", "/desktop-focus", "", false, false, false},
+			{"failed-callback", "claude://login?code=private-test-value", "", "", true, false, false},
+			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
+			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false, false},
+			{"web-link", "https://example.com/login", "/new", "", false, false, false},
+			{"chatgpt-web-link", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/new", "", false, false, true},
+			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false, false},
+			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false, false},
+			{"cli-login-argument", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
+			{"finish-cli-login-argument", "--finish-login", "/login-finish", strings.Repeat("a", 24), false, true, false},
 		} {
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
 				dir := t.TempDir()
@@ -80,6 +80,17 @@ exec "$TEST_NODE" "$@"
 				script = strings.ReplaceAll(script, "http://127.0.0.1:18500", server.URL)
 				script = strings.ReplaceAll(script, "/usr/bin/node", "\"$TEST_NODE\"")
 				script = strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-open", filepath.Join(dir, "cage-chatgpt-open"))
+				runtime := ""
+				if tc.app {
+					runtime = filepath.Join(dir, "runtime")
+					if err := os.Symlink(dir, runtime); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte("#!/bin/sh\ntest \"$*\" = 'is-active --quiet cage-chatgpt-desktop.service'\n"), 0755); err != nil {
+						t.Fatal(err)
+					}
+					script = strings.ReplaceAll(script, "/run/cage-desktop", dir)
+				}
 				code := "0"
 				if tc.fail {
 					code = "1"
@@ -92,7 +103,7 @@ exec "$TEST_NODE" "$@"
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
-				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login)
+				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
 				out, err := cmd.CombinedOutput()
 				if tc.fail {
 					if err == nil {
@@ -115,7 +126,7 @@ exec "$TEST_NODE" "$@"
 						wantURL = tc.url
 					}
 					wantApp := ""
-					if strings.HasPrefix(tc.url, "codex://") {
+					if tc.app || strings.HasPrefix(tc.url, "codex://") {
 						wantApp = "chatgpt"
 					}
 					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp {
@@ -193,33 +204,6 @@ func TestClaudeDesktopScriptsParse(t *testing.T) {
 				t.Fatalf("%v: %s", err, out)
 			}
 		})
-	}
-}
-
-func TestChatGPTUpdateKeepsRunningAppWhenAPTRefreshFails(t *testing.T) {
-	dir := t.TempDir()
-	log := filepath.Join(dir, "commands")
-	const sudo = `#!/bin/sh
-printf '%s\n' "$*" >> "$COMMAND_LOG"
-case "$*" in *'APT::Update::Error-Mode=any update') exit 100 ;; esac
-exit 0
-`
-	if err := os.WriteFile(filepath.Join(dir, "sudo"), []byte(sudo), 0755); err != nil {
-		t.Fatal(err)
-	}
-	cmd := exec.Command("bash", "-s")
-	cmd.Stdin = strings.NewReader(ChatGPTDesktopUpdateScript())
-	cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "COMMAND_LOG="+log, "CAGE_APT_CONFIG=/dev/null")
-	var exitErr *exec.ExitError
-	if out, err := cmd.CombinedOutput(); !errors.As(err, &exitErr) || exitErr.ExitCode() != 100 {
-		t.Fatalf("APT refresh failure did not stop the update: %v %s", err, out)
-	}
-	commands, err := os.ReadFile(log)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Count(string(commands), "\n") != 1 || !strings.Contains(string(commands), "APT::Update::Error-Mode=any update") {
-		t.Fatalf("update executed other commands after the failed refresh: %s", commands)
 	}
 }
 

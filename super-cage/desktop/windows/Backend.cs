@@ -7,6 +7,7 @@ namespace Cage.Windows;
 internal static class Backend
 {
     public static bool ClientOnly => File.Exists(Path.Combine(AppContext.BaseDirectory, "resources", "client-only"));
+    public static bool CodexSandboxPreview => File.Exists(Path.Combine(AppContext.BaseDirectory, "resources", "codex-sandbox-preview"));
     private static string ConfigPath => Path.GetFullPath(
         Environment.GetEnvironmentVariable("CLAUDE_CAGE_CONFIG") is { Length: > 0 } configured
             ? configured : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude-cage", ClientOnly ? "client" : "", "config.json"));

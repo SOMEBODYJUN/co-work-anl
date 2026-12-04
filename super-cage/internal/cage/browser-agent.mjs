@@ -581,7 +581,7 @@ async function setSplit({ left, right, id }) {
   return { split: splitView };
 }
 
-async function activate(id, focus = false) {
+async function activate(id, focus = false, desktopLink = false) {
   if (!targets.has(id)) throw new Error("Tab no longer exists");
   // Restored background tabs may have no live renderer until activated.
   // Page.enable must not block the command that wakes that renderer.
@@ -590,7 +590,7 @@ async function activate(id, focus = false) {
   activeId = id;
   void refreshNavigation();
   rememberSelection();
-  broadcastState(focus);
+  broadcastState(focus, false, undefined, desktopLink);
 }
 function checkedURL(value) {
   if (value === "about:blank") return value;
@@ -604,7 +604,7 @@ function checkedURL(value) {
   if (value === settingsURL || value.startsWith(settingsURL + "#")) return value;
   throw new Error("Only HTTP(S) URLs and supported browser pages are accepted");
 }
-async function newTab(url = homeURL, incognito = false) {
+async function newTab(url = homeURL, incognito = false, desktopLink = false) {
   const address = checkedURL(url);
   if (incognito) {
     const result = await privateBrowser.open("about:blank", async tab => {
@@ -621,7 +621,7 @@ async function newTab(url = homeURL, incognito = false) {
   // The response and discovery event may arrive in either order.
   if (!targets.has(targetId))
     targets.set(targetId, { targetId, type: "page", url: "about:blank", title: "" });
-  await activate(targetId, true);
+  await activate(targetId, true, desktopLink);
   await cdp("Page.navigate", { url: address }, await session(targetId));
   return { id: targetId };
 }
@@ -793,9 +793,9 @@ function publicState() {
     })),
   };
 }
-function broadcastState(focus = false, desktopFocus = false, desktopApp) {
+function broadcastState(focus = false, desktopFocus = false, desktopApp, desktopLink = false) {
   const payload =
-    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp }) + "\n\n";
+    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp, desktopLink }) + "\n\n";
   for (const stream of events) stream.write(payload);
 }
 setInterval(() => {
@@ -1134,7 +1134,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (req.url === "/resize")
         return resizeDisplay(input.width, input.height, input.scale);
-      if (req.url === "/new") return newTab(input.url || undefined, input.incognito === true);
+      if (req.url === "/new") return newTab(input.url || undefined, input.incognito === true, input.desktop_app === "chatgpt");
       if (req.url === "/editor") return editor(input.workspace || config.workspace);
       if (req.url === "/editor-restart") return restartEditor(input.workspace);
       if (req.url === "/science") return openScience(input);

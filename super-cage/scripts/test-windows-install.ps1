@@ -1,7 +1,7 @@
 #requires -Version 7.0
 # Runs only on a disposable Windows test user. Does not start a VM.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Installer, [switch]$RequireSignedQemu)
+param([Parameter(Mandatory)][string]$Installer, [switch]$RequireSignedQemu, [switch]$RequireCodexSandboxPreview)
 . (Join-Path $PSScriptRoot 'windows-common.ps1')
 if (-not $IsWindows) { throw 'Installation smoke tests must run on Windows.' }
 $target = Join-Path $env:LOCALAPPDATA ('Programs/Cage-test-' + [guid]::NewGuid().ToString('N'))
@@ -55,6 +55,9 @@ Run-Installer
 Assert-PersonalData
 Assert-Shortcuts $true $true
 if (-not (Test-Path -LiteralPath (Join-Path $target 'Cage.exe'))) { throw 'Installer did not create Cage.exe.' }
+if ($RequireCodexSandboxPreview -and -not (Test-Path -LiteralPath (Join-Path $target 'resources/codex-sandbox-preview') -PathType Leaf)) {
+    throw 'Installed app is missing the Codex sandbox update channel marker.'
+}
 foreach ($file in @('new-windows-guest.ps1', 'windows-guest-media.ps1', 'install-guest-powershell.cmd', 'publish-windows-component-manifest.ps1')) {
     if (!(Test-Path -LiteralPath (Join-Path $target "resources/guest-os/$file") -PathType Leaf)) {
         throw "Installed app is missing a Windows guest setup file: $file"

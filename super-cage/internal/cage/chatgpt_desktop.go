@@ -12,16 +12,25 @@ var chatgptDesktopInstall string
 //go:embed chatgpt-desktop-open.sh
 var chatgptDesktopOpen string
 
+// OpenAI's Debian repository key, shipped in the official package's postinst.
+// Fingerprint: 3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4.
+// A signing-key rotation requires shipping the reviewed replacement here.
+//
+//go:embed chatgpt-repository-key.asc
+var chatgptRepositoryKey string
+
 func ChatGPTDesktopInstallScript() string {
-	return ToolInstallPrelude() + chatgptDesktopInstall + "\n" + ChatGPTDesktopProvisionScript()
+	return chatgptDesktopPackageScript("install")
 }
 
 func ChatGPTDesktopUpdateScript() string {
-	return `set -eu
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 -o APT::Update::Error-Mode=any update </dev/null
-sudo systemctl stop cage-chatgpt-desktop.service
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --only-upgrade chatgpt </dev/null
-` + ChatGPTDesktopProvisionScript()
+	return chatgptDesktopPackageScript("update")
+}
+
+func chatgptDesktopPackageScript(action string) string {
+	return "set -euo pipefail\n" + ToolInstallPrelude() + chatgptDesktopInstall +
+		"\ncage_install_chatgpt " + action + " <<'CAGE_CHATGPT_REPOSITORY_KEY'\n" +
+		chatgptRepositoryKey + "CAGE_CHATGPT_REPOSITORY_KEY\n" + ChatGPTDesktopProvisionScript()
 }
 
 func ChatGPTDesktopProvisionScript() string {

@@ -93,6 +93,15 @@ func (p *maintenanceProxy) close() {
 	}
 	p.transport.CloseIdleConnections()
 }
+
+func (p *maintenanceProxy) serve(listener net.Listener) func() {
+	server := &http.Server{Handler: p, ReadHeaderTimeout: 10 * time.Second}
+	go func() { _ = server.Serve(listener) }()
+	closeProxy := func() { _ = server.Close(); p.close() }
+	stop := context.AfterFunc(p.ctx, closeProxy)
+	return func() { stop(); closeProxy() }
+}
+
 func (p *maintenanceProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	expected := "Basic " + base64.StdEncoding.EncodeToString([]byte("cage-install:"+p.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(expected)) != 1 {
@@ -218,15 +227,19 @@ func StartGuestServices(ctx context.Context, configPath string, stdout, stderr i
 	if err != nil {
 		return err
 	}
-	return runMaintenanceScript(ctx, configPath, cfg, "export CAGE_DISPLAY_SCALE="+scale+"\n"+cfg.StartScript(), stdout, stderr)
+	return runMaintenanceScriptHosts(ctx, ctx, configPath, cfg, "export CAGE_DISPLAY_SCALE="+scale+"\n"+cfg.StartScript(), nil, stdout, stderr)
 }
 
 func RunMaintenanceScript(ctx context.Context, configPath, script string, stdout, stderr io.Writer) error {
+	return runMaintenanceScriptWithNetwork(ctx, ctx, configPath, script, stdout, stderr)
+}
+
+func runMaintenanceScriptWithNetwork(ctx, networkCtx context.Context, configPath, script string, stdout, stderr io.Writer) error {
 	cfg, err := cage.Load(configPath)
 	if err != nil {
 		return err
 	}
-	return runMaintenanceScript(ctx, configPath, cfg, cfg.GuestProfile.Linux(script), stdout, stderr)
+	return runMaintenanceScriptHosts(ctx, networkCtx, configPath, cfg, cfg.GuestProfile.Linux(script), nil, stdout, stderr)
 }
 
 // RunMaintenanceScriptWithHosts is RunMaintenanceScript whose channel also
@@ -236,14 +249,10 @@ func RunMaintenanceScriptWithHosts(ctx context.Context, configPath, script strin
 	if err != nil {
 		return err
 	}
-	return runMaintenanceScriptHosts(ctx, configPath, cfg, cfg.GuestProfile.Linux(script), hosts, stdout, stderr)
+	return runMaintenanceScriptHosts(ctx, ctx, configPath, cfg, cfg.GuestProfile.Linux(script), hosts, stdout, stderr)
 }
 
-func runMaintenanceScript(ctx context.Context, configPath string, cfg cage.Config, script string, stdout, stderr io.Writer) error {
-	return runMaintenanceScriptHosts(ctx, configPath, cfg, script, nil, stdout, stderr)
-}
-
-func runMaintenanceScriptHosts(ctx context.Context, configPath string, cfg cage.Config, script string, hosts []string, stdout, stderr io.Writer) error {
+func runMaintenanceScriptHosts(ctx, networkCtx context.Context, configPath string, cfg cage.Config, script string, hosts []string, stdout, stderr io.Writer) error {
 	profile := filepath.Dir(configPath)
 	if err := cfg.RequireManagedProxy(profile); err != nil {
 		return err
@@ -254,19 +263,18 @@ func runMaintenanceScriptHosts(ctx context.Context, configPath string, cfg cage.
 	}
 	// Each download detects inactivity; cancellation still closes forwarding
 	// and stops the guest operation without imposing a total install duration.
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+	if err := context.Cause(networkCtx); err != nil {
+		return err
+	}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
 	}
-	proxy := &maintenanceProxy{token: randomToken(), ctx: ctx, dial: egress.DialContext, connections: make(map[net.Conn]bool), hosts: hosts}
+	proxy := &maintenanceProxy{token: randomToken(), ctx: networkCtx, dial: egress.DialContext, connections: make(map[net.Conn]bool), hosts: hosts}
 	proxy.transport = &http.Transport{Proxy: nil, DialContext: egress.DialContext, DisableKeepAlives: true}
-	server := &http.Server{Handler: proxy, ReadHeaderTimeout: 10 * time.Second}
-	go func() { _ = server.Serve(listener) }()
-	defer server.Close()
-	defer proxy.close()
-	stop := context.AfterFunc(ctx, func() { _ = server.Close(); proxy.close() })
+	// Losing the uplink revokes the download channel without interrupting dpkg
+	// when all package files are already local.
+	stop := proxy.serve(listener)
 	defer stop()
 	s := &Server{profile: profile}
 	forward := fmt.Sprintf("127.0.0.1:%d:%s", maintenancePort, listener.Addr().String())

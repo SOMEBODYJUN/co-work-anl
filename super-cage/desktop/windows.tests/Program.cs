@@ -633,6 +633,16 @@ try
         await Task.Delay(100);
         Check(File.ReadAllText(Path.Combine(Backend.Root, "retry-invocations")) == "x", "native check/install bypassed server cooldown");
         Console.WriteLine("Windows updater protocol: real subprocess preserved deadline; early check/install blocked.");
+
+        Check(new Uri(AppUpdater.ReleasesPage).AbsolutePath == "/sweetcornna/Super-Cage/releases", "regular builds no longer link to upstream releases");
+        File.WriteAllText(Path.Combine(nativeResources, "codex-sandbox-preview"), "");
+        using var previewUpdater = new AppUpdater(_ => { }, () => throw new Exception("unexpected preview installation"), () => { });
+        foreach (var operation in new[] { "status", "check", "install" })
+            Check(previewUpdater.Handle(operation).GetValueOrDefault("phase") as string == "manual", "preview reached the upstream updater");
+        var builds = new Uri(AppUpdater.ReleasesPage);
+        Check(builds.Host == "github.com" && builds.AbsolutePath == "/SOMEBODYJUN/co-work-anl/actions/workflows/codex-sandbox-windows.yml", "preview links to another distribution");
+        Check(new Uri(AppUpdater.SourcePage).AbsolutePath == "/SOMEBODYJUN/co-work-anl/commits/codex-sandbox", "preview source links to another distribution");
+        Console.WriteLine("Windows updater preview: manual branch builds and source links verified.");
     }
     finally
     {

@@ -46,7 +46,7 @@ jobs:
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard
-          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTUpdateKeepsRunningAppWhenAPTRefreshFails|DesktopStartLeavesOtherApplicationRunning|GuestRevision.*|Gate.*)$'
+          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktopPackageMaintenance|DesktopStartLeavesOtherApplicationRunning|GuestRevision.*|Gate.*)$'
           go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Maintenance.*)$'
   package:
     name: Windows x64 unsigned installer
@@ -65,19 +65,34 @@ jobs:
         with:
           source-directory: super-cage
           corresponding-sources: true
+      - name: Verify the Windows updater channel and native shell
+        run: dotnet run --project desktop/windows.tests/Cage.Windows.Tests.csproj
       - name: Build the installer from the checked-out commit
         env:
           CAGE_BUILD_REF: ${{ github.sha }}
+          CAGE_CODEX_SANDBOX_PREVIEW: '1'
         run: ./scripts/ci-windows-build.ps1 -ReleaseAssets
       - name: Verify install, reinstall and uninstall
         run: |
           $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
           $installer = (Resolve-Path -LiteralPath "_output/release-windows/Super-Cage-$version-windows-amd64-setup-unsigned.exe").Path
-          ./scripts/test-windows-install.ps1 -Installer $installer
+          ./scripts/test-windows-install.ps1 -Installer $installer -RequireCodexSandboxPreview
+          $sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha256  $([IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath '_output/release-windows/SHA256SUMS' -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-sandbox-windows-sources-${{ github.run_number }}
+          path: super-cage/_output/release-windows/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: codex-sandbox-windows-x64-${{ github.run_number }}
-          path: super-cage/_output/release-windows/
+          path: |
+            super-cage/_output/release-windows/*-setup-unsigned.exe
+            super-cage/_output/release-windows/SHA256SUMS
+            super-cage/_output/release-windows/windows-desktop-build-metadata.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

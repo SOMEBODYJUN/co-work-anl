@@ -94,17 +94,21 @@ func TestMaintenanceRequiresAuthenticationAndSoftwareSource(t *testing.T) {
 }
 
 func TestMaintenanceClosesTLSConnectionsAndRefusesBusinessHosts(t *testing.T) {
-	proxy := &maintenanceProxy{token: "fixture", ctx: context.Background(), connections: map[net.Conn]bool{}, transport: &http.Transport{}}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	proxy := &maintenanceProxy{token: "fixture", ctx: ctx, connections: map[net.Conn]bool{}, transport: &http.Transport{}}
 	proxy.dial = func(context.Context, string, string) (net.Conn, error) {
 		a, b := net.Pipe()
 		go func() { defer b.Close(); _, _ = io.Copy(b, b) }()
 		return a, nil
 	}
-	server := httptest.NewServer(proxy)
-	defer server.Close()
-	defer proxy.close()
-	address, _ := url.Parse(server.URL)
-	connection, err := net.Dial("tcp", address.Host)
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := proxy.serve(listener)
+	defer stop()
+	connection, err := net.Dial("tcp", listener.Addr().String())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,9 +126,9 @@ func TestMaintenanceClosesTLSConnectionsAndRefusesBusinessHosts(t *testing.T) {
 	if _, err = io.ReadFull(reader, bytes); err != nil || string(bytes) != "abc" {
 		t.Fatal("tunnel failed", err)
 	}
-	proxy.close()
-	if _, err = reader.ReadByte(); err == nil {
-		t.Fatal("maintenance left a live tunnel")
+	cancel()
+	if _, err = reader.ReadByte(); !errors.Is(err, io.EOF) {
+		t.Fatal("maintenance did not close its tunnel after cancellation", err)
 	}
 	for _, address := range []string{"claude.ai:443", "api.anthropic.com:443", "chatgpt.com:443", "auth.openai.com:443", "deb.debian.org:22", "127.0.0.1:443", "github.com.evil.test:443"} {
 		if maintenanceDestination(address, true) {

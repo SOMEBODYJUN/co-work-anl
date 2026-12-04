@@ -84,6 +84,9 @@ try {
     $app = Join-Path $stage 'app'
     $resources = Join-Path $app 'resources'
     New-Item -ItemType Directory -Path $resources -Force | Out-Null
+    if ($env:CAGE_CODEX_SANDBOX_PREVIEW -eq '1') {
+        [IO.File]::WriteAllText((Join-Path $resources 'codex-sandbox-preview'), '')
+    }
     New-Item -ItemType Directory -Path (Join-Path $resources 'runtime') -Force | Out-Null
     $guestSetup = New-Item -ItemType Directory -Path (Join-Path $resources 'guest-os')
     Copy-Item -LiteralPath 'scripts/guest-os/new-windows-test-vm.ps1' -Destination (Join-Path $guestSetup.FullName 'new-windows-guest.ps1')

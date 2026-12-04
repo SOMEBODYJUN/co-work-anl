@@ -10,6 +10,12 @@ internal sealed class AppUpdater : IDisposable
 {
     public static string Version => typeof(AppUpdater).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "development";
     public static string Root => Path.Combine(Backend.Root, "updates");
+    public static string SourcePage => Backend.CodexSandboxPreview
+        ? "https://github.com/SOMEBODYJUN/co-work-anl/commits/codex-sandbox"
+        : "https://github.com/sweetcornna/Super-Cage/commits/main";
+    public static string ReleasesPage => Backend.CodexSandboxPreview
+        ? "https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/codex-sandbox-windows.yml?query=branch%3Acodex-sandbox"
+        : "https://github.com/sweetcornna/Super-Cage/releases";
     private readonly Action<Dictionary<string, object?>> changed;
     private readonly Action quit, reconnect;
     private readonly Dictionary<string, object?> state = new() { ["phase"] = "idle", ["currentVersion"] = Version, ["message"] = "" };
@@ -35,6 +41,12 @@ internal sealed class AppUpdater : IDisposable
 
     public Dictionary<string, object?> Handle(string operation)
     {
+        if (Backend.CodexSandboxPreview)
+        {
+            if (state["phase"] as string != "manual")
+                Change("manual", "请从 codex-sandbox 的构建记录下载新版安装包并手动安装。");
+            return new(state);
+        }
         if (Backend.ClientOnly)
         {
             if (state["phase"] as string != "manual" || operation != "status")
