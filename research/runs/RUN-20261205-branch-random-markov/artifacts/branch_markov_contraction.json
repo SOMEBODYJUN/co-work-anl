@@ -1,0 +1,51 @@
+{
+  "schema": "ppa-branch-markov-probe/1",
+  "status": "candidate-observation",
+  "branches": [
+    {
+      "name": "contracting",
+      "probability": "9/10",
+      "V_factor": "1/4"
+    },
+    {
+      "name": "expanding",
+      "probability": "1/10",
+      "V_factor": "4"
+    }
+  ],
+  "weighted_factor": "5/8",
+  "worst_branch_factor": "4",
+  "initial_V": "1",
+  "expected_V_bounds": [
+    {
+      "k": 0,
+      "expected_V_bound": "1"
+    },
+    {
+      "k": 1,
+      "expected_V_bound": "5/8"
+    },
+    {
+      "k": 2,
+      "expected_V_bound": "25/64"
+    },
+    {
+      "k": 3,
+      "expected_V_bound": "125/512"
+    },
+    {
+      "k": 4,
+      "expected_V_bound": "625/4096"
+    },
+    {
+      "k": 5,
+      "expected_V_bound": "3125/32768"
+    }
+  ],
+  "interpretation": {
+    "class_contract": "If sup_x sum_i p_i(x) a_i(x)=rho<1 and V(T_i(x))<=a_i(x)V(x), then E[V(X_k)]<=rho^k V(X_0).",
+    "tail_bound": "P(sup_{j>=k} d(X_j,S)>=epsilon) <= rho^k V(X_0)/((1-rho) epsilon^2), under the same-domain and measurability conditions.",
+    "advantage": "The weighted factor 5/8 is contractive while the worst branch factor 4 is expansive.",
+    "boundary": "This is a finite exact probe. A theorem needs a measurable kernel, common zero set, integrability, domain invariance and a true DD residual budget."
+  }
+}
