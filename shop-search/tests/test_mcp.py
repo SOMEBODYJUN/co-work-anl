@@ -114,7 +114,7 @@ class MCPTests(unittest.TestCase):
                 self.assertEqual(
                     {tool.name for tool in tools.tools},
                     {"get_research_workflow", "get_research_schema", "get_search_status", "research_product",
-                     "get_research_report", "resume_research"},
+                     "get_research_report", "resume_research", "read_research_source"},
                 )
                 status = await client.call_tool("get_search_status")
                 self.assertEqual(status.structuredContent, {"provider": "test-only", "configured": True})

@@ -55,7 +55,8 @@ def items(value, field, limit):
 
 
 def budget(value, depth):
-    value = object_fields(value, "budget", {"max_queries", "result_limit", "max_seconds"})
+    value = object_fields(value, "budget", {"max_queries", "result_limit", "max_seconds",
+                                            "max_reads", "max_http_requests"})
     limits = {"max_queries": (0, 1000), "result_limit": (1, 20), "max_seconds": (1, 86400)}
     result = {}
     for (key, (lower, upper)), default in zip(limits.items(), DEPTHS[depth]):
@@ -63,6 +64,12 @@ def budget(value, depth):
         if type(number) is not int or not lower <= number <= upper:
             raise ValueError(f"budget.{key} must be an integer between {lower} and {upper}")
         result[key] = number
+    for key, maximum in (("max_reads", 200), ("max_http_requests", 4000)):
+        if key in value:
+            number = value[key]
+            if type(number) is not int or not 0 <= number <= maximum:
+                raise ValueError(f"budget.{key} must be an integer between 0 and {maximum}")
+            result[key] = number
     return result
 
 
@@ -78,7 +85,18 @@ def normalize_request(value, *, now=None):
 
 
 def normalize_queries(value):
-    return [string(query, "query", 1500) for query in items(value, "queries", 100)]
+    normalized = []
+    for query in items(value, "queries", 100):
+        if isinstance(query, str):
+            normalized.append(string(query, "query", 1500))
+            continue
+        item = object_fields(query, "query", {"query", "axis", "purpose"})
+        record = {"query": string(item.get("query"), "query", 1500)}
+        for key, limit in (("axis", 120), ("purpose", 1000)):
+            if key in item:
+                record[key] = string(item[key], f"query.{key}", limit)
+        normalized.append(record)
+    return normalized
 
 
 def normalize_entries(value, existing_entries, query_ids=()):

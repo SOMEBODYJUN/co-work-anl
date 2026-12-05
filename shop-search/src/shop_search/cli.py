@@ -8,9 +8,9 @@ import os
 from pathlib import Path
 import sys
 
-from .providers import configured_provider, provider_status
+from .providers import PROVIDER_NAMES, configured_provider, provider_status
 from .reporting import render
-from .service import load, resume, search
+from .service import load, read_for_run, resume, search
 
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -36,10 +36,10 @@ def _dump(payload):
 
 def _provider(args):
     if args.offline:
-        return configured_provider("offline")
+        return configured_provider("offline", state_dir=args.state_dir)
     if args.searxng_url:
-        return configured_provider("searxng", searxng_url=args.searxng_url)
-    return configured_provider(args.provider)
+        return configured_provider("searxng", searxng_url=args.searxng_url, state_dir=args.state_dir)
+    return configured_provider(args.provider, state_dir=args.state_dir)
 
 
 def _request(args):
@@ -72,8 +72,8 @@ def _output(report, output_format):
 
 def _network_options(parser):
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--provider", choices=("searxng", "tavily", "offline"),
-                       help="use exactly this provider; credentials are read from the environment")
+    group.add_argument("--provider", choices=PROVIDER_NAMES,
+                       help="select one provider or auto to run the configured route")
     group.add_argument("--searxng-url", metavar="URL", help="configured SearXNG instance")
     group.add_argument("--offline", action="store_true", help="do not use a search provider")
 
@@ -99,7 +99,7 @@ def _parser():
     command.add_argument("run_id")
     command.add_argument("--extra-queries", type=int, default=0)
     command.add_argument("--entries", metavar="FILE", help="JSON array of AI-authored journal entries, or - for stdin")
-    command.add_argument("--queries", metavar="FILE", help="JSON array of explicit queries chosen by the AI")
+    command.add_argument("--queries", metavar="FILE", help="JSON array of explicit queries or query records from the AI")
     _network_options(command)
     _output_options(command)
     command = commands.add_parser("report")
@@ -107,6 +107,13 @@ def _parser():
     _output_options(command, default="markdown")
     command = commands.add_parser("audit")
     command.add_argument("run_id", nargs="?", default="latest")
+    command = commands.add_parser("read", help="read a public source and save its receipt in the run")
+    command.add_argument("run_id")
+    command.add_argument("url")
+    command = commands.add_parser("serve", help="serve the local JSON API for external model clients")
+    command.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
+    command.add_argument("--port", type=int, default=8787)
+    _network_options(command)
     command = commands.add_parser("schema")
     command.add_argument("kind", choices=("request", "report", "entry"))
     commands.add_parser("workflow", help="read the complete AI research workflow before starting or resuming")
@@ -122,7 +129,7 @@ def _status(provider):
     return {
         "python": sys.version.split()[0],
         "core": "ready",
-        "research_driver": "calling AI: reads sources, evaluates evidence, and writes assessments",
+        "research_driver": "calling AI: selects queries, evaluates sources, and writes assessments",
         "automatic_semantic_judgment": False,
         "search_on_start": False,
         "searxng": "configured" if os.getenv("SHOP_SEARCH_SEARXNG_URL") else "unconfigured",
@@ -147,6 +154,20 @@ def main(argv=None):
             ), args.format)
         elif args.command == "report":
             _output(load(args.run_id, state_dir=args.state_dir), args.format)
+        elif args.command == "read":
+            _dump(read_for_run(args.run_id, args.url, state_dir=args.state_dir))
+        elif args.command == "serve":
+            from .http_api import build_http_server
+
+            if not 1 <= args.port <= 65535:
+                raise ValueError("--port must be between 1 and 65535")
+            with build_http_server(host=args.host, port=args.port, state_dir=args.state_dir,
+                                   provider=_provider(args), token=os.getenv("SHOP_SEARCH_API_TOKEN")) as server:
+                print(f"Shop Search API listening at http://127.0.0.1:{server.server_port}", file=sys.stderr, flush=True)
+                try:
+                    server.serve_forever()
+                except KeyboardInterrupt:
+                    pass
         elif args.command == "audit":
             from .service import audit
 

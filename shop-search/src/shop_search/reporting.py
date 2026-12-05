@@ -100,6 +100,9 @@ def render(report):
             if engines := event.get("unresponsive_engines"):
                 line += " · 未响应引擎 " + "、".join(_text(engine) for engine in engines)
             lines.append(line)
+            for attempt in event.get("attempts", []):
+                lines.append(f"  - {_text(attempt['provider'])} · {_text(attempt['status'])} · "
+                             f"{_text(attempt['http_requests'])} 次请求")
         lines.append("")
     lines.append(f"运行编号 `{report['run_id']}` · {len(queries)} 次工具查询 · {len(entries)} 条研究记录")
     return "\n".join(lines)

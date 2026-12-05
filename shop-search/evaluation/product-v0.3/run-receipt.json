@@ -1,0 +1,1432 @@
+{
+  "scope": "Live HTTP acceptance. Public evidence export omits retrieved source text and search snippets.",
+  "failure_injection": {
+    "http_status": 429,
+    "retry_after_seconds": 1200,
+    "fixture_requests": 1,
+    "shop_server_process_restarted": true,
+    "unauthenticated_post_status": 401
+  },
+  "deployment_smoke": [
+    {
+      "route": "primary",
+      "engines": [
+        "360search",
+        "sogou",
+        "yahoo"
+      ],
+      "http_status": 200,
+      "query": "水杯 清洁泡腾片 茶垢 不锈钢",
+      "results": 12,
+      "result_engines": [
+        "360search",
+        "yahoo"
+      ],
+      "unresponsive_engines": [
+        [
+          "sogou",
+          "unexpected crash"
+        ]
+      ]
+    },
+    {
+      "route": "backup",
+      "engines": [
+        "baidu",
+        "yandex"
+      ],
+      "http_status": 200,
+      "query": "水杯 清洁泡腾片 茶垢 不锈钢",
+      "results": 15,
+      "result_engines": [
+        "yandex"
+      ],
+      "unresponsive_engines": [
+        [
+          "baidu",
+          "parsing error"
+        ]
+      ]
+    }
+  ],
+  "report": {
+    "schema_version": 2,
+    "run_id": "8114f54d46f741ddb2b50b9626059ea9",
+    "created_at": "2026-12-05T11:52:17.988380+00:00",
+    "revision": 37,
+    "request": {
+      "need": "我要购买能清洁杯子的泡腾片最好 的质量的",
+      "market": "cn",
+      "depth": "deep",
+      "budget": {
+        "max_queries": 12,
+        "result_limit": 8,
+        "max_seconds": 240,
+        "max_reads": 18,
+        "max_http_requests": 18
+      }
+    },
+    "entries": [
+      {
+        "id": "accept-plan",
+        "kind": "plan",
+        "author": "external-acceptance-client",
+        "content": {
+          "goal": "中国大陆可购买、杯具茶渍咖啡渍清洁、泡腾片形态。最高质量需相容性及可比独立实测。",
+          "assumptions": "杯具材质未给出，不外推至涂层、铝或需消毒场景。"
+        },
+        "references": [],
+        "recorded_at": "2026-12-05T11:52:17.997562+00:00",
+        "revision": 1
+      },
+      {
+        "id": "read-f133ed6fab8a4a04850476f1d64ca0a2",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://dir.jd.com/wiki/jd-geo-detail-jing-dong-jing-zao-cha-gou-qing-jie-pao-teng-pian-v1",
+          "url": "https://dir.jd.com/wiki/jd-geo-detail-jing-dong-jing-zao-cha-gou-qing-jie-pao-teng-pian-v1",
+          "at": "2026-12-05T11:52:47.238887+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "京东京造茶垢清洁泡腾片5g*30片 洗茶渍神器茶具清洗剂小苏：参数速览与真实口碑一次看懂 | 京东消费决策中心",
+          "published_at": null,
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 2259
+        },
+        "references": [
+          "l-8fc561f8a9ca48c98a743d58164cfdf4"
+        ],
+        "recorded_at": "2026-12-05T11:52:58.538074+00:00",
+        "revision": 14
+      },
+      {
+        "id": "read-5dd0ea4a76414d839722493429e95c4f",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://item.jd.com/100266731117.html",
+          "url": "https://passport.jd.com/new/login.aspx?ReturnUrl=https%3A%2F%2Fitem.jd.com%2F100266731117.html",
+          "at": "2026-12-05T11:52:58.549734+00:00",
+          "status": "blocked",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "京东-欢迎登录",
+          "published_at": null,
+          "truncated": false,
+          "warning": null,
+          "error": "Page requires access or verification.",
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 0
+        },
+        "references": [],
+        "recorded_at": "2026-12-05T11:53:15.212065+00:00",
+        "revision": 15
+      },
+      {
+        "id": "read-f86d07ef0b3a4cfeb22392ebbd8c2117",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://item.jd.com/10116521639267.html",
+          "url": "https://item.jd.com/10116521639267.html",
+          "at": "2026-12-05T11:53:15.247902+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "京东(JD.COM)-正品低价、品质保障、配送及时、轻松购物！",
+          "published_at": null,
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 151
+        },
+        "references": [
+          "l-97290f5f1c6d47e9a8f050c10c5eb66f"
+        ],
+        "recorded_at": "2026-12-05T11:53:31.963197+00:00",
+        "revision": 16
+      },
+      {
+        "id": "read-f1fd48145ea54ba697fc115f33cf337e",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://www.kobayashi.co.jp/seihin/sssj/",
+          "url": "https://www.kobayashi.co.jp/seihin/sssj/",
+          "at": "2026-12-05T11:53:31.973878+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "ステンレス水筒洗浄中 - 製品情報 - 小林製薬株式会社",
+          "published_at": null,
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 2172
+        },
+        "references": [
+          "l-db9076d8ad1a4574a043791a3cf8e552"
+        ],
+        "recorded_at": "2026-12-05T11:53:42.465149+00:00",
+        "revision": 17
+      },
+      {
+        "id": "read-29a09d83911541e89017704e3ff7d619",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://www.lionchemical.jp/trivia/suitou",
+          "url": "https://www.lionchemical.jp/trivia/suitou",
+          "at": "2026-12-05T11:53:42.478670+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "ステンレス水筒の茶渋の取り方｜洗浄剤を使ったつけ置きケアのコツ | ライオンケミカル株式会社 『ライケミ』",
+          "published_at": "2026-09-14T23:51:58+00:00",
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 3760
+        },
+        "references": [],
+        "recorded_at": "2026-12-05T11:53:53.577055+00:00",
+        "revision": 18
+      },
+      {
+        "id": "read-1d08f96502d343e3b84049ebb366321c",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://www.sohu.com/a/1108266768_122645066",
+          "url": null,
+          "at": "2026-12-05T11:53:53.590695+00:00",
+          "status": "error",
+          "http_requests": 1,
+          "http_status": 409,
+          "origin_http_status": null,
+          "title": "",
+          "published_at": null,
+          "truncated": false,
+          "warning": null,
+          "error": "Reader returned HTTP 409.",
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 0
+        },
+        "references": [
+          "l-96641674483141379434d7851c8f62de"
+        ],
+        "recorded_at": "2026-12-05T11:53:58.416349+00:00",
+        "revision": 19
+      },
+      {
+        "id": "read-256baab103ff458d82cc4763b2eafb23",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://www.samr.gov.cn/spjys/tzgg/art/2024/art_86f2f52701004ef2b3f4919f18e6131d.html",
+          "url": "https://www.samr.gov.cn/spjys/tzgg/art/2024/art_86f2f52701004ef2b3f4919f18e6131d.html",
+          "at": "2026-12-05T11:53:58.435961+00:00",
+          "status": "partial",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "市场监管总局办公厅 教育部办公厅关于印发 《学校食堂和校外供餐单位复用餐饮具 清洗消毒工作指引》的通知",
+          "published_at": null,
+          "truncated": true,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 4163
+        },
+        "references": [],
+        "recorded_at": "2026-12-05T11:54:14.613063+00:00",
+        "revision": 20
+      },
+      {
+        "id": "accept-next",
+        "kind": "plan",
+        "author": "external-acceptance-client",
+        "content": {
+          "goal": "复核最强候选的品牌、型号、国内购买链接和独立试验。",
+          "links": [
+            "https://dir.jd.com/wiki/jd-geo-detail-jing-dong-jing-zao-cha-gou-qing-jie-pao-teng-pian-v1",
+            "https://item.jd.com/100266731117.html",
+            "https://item.jd.com/10116521639267.html",
+            "https://www.kobayashi.co.jp/seihin/sssj/",
+            "https://www.lionchemical.jp/trivia/suitou",
+            "https://www.sohu.com/a/1108266768_122645066",
+            "https://www.samr.gov.cn/spjys/tzgg/art/2024/art_86f2f52701004ef2b3f4919f18e6131d.html"
+          ]
+        },
+        "references": [
+          "read-f133ed6fab8a4a04850476f1d64ca0a2",
+          "read-5dd0ea4a76414d839722493429e95c4f",
+          "read-f86d07ef0b3a4cfeb22392ebbd8c2117",
+          "read-f1fd48145ea54ba697fc115f33cf337e",
+          "read-29a09d83911541e89017704e3ff7d619",
+          "read-1d08f96502d343e3b84049ebb366321c",
+          "read-256baab103ff458d82cc4763b2eafb23"
+        ],
+        "recorded_at": "2026-12-05T11:54:14.628037+00:00",
+        "revision": 21
+      },
+      {
+        "id": "read-8c4528cad86d44008b3878007038dbdf",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://m.smzdm.com/p/183523263/",
+          "url": "https://m.smzdm.com/p/183523263/",
+          "at": "2026-12-05T11:54:53.002490+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "京东京造 茶垢清洁泡腾片5g*30片 洗茶渍神器茶具清洗剂小苏打柠檬酸除水垢 好价爆料",
+          "published_at": "2026-10-07T01:09+08:00",
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 4477
+        },
+        "references": [
+          "l-e1376fc507e246e59eac88b30d847c3f"
+        ],
+        "recorded_at": "2026-12-05T11:55:13.726367+00:00",
+        "revision": 30
+      },
+      {
+        "id": "read-383edc20a223411f92b5d59f71aa8182",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://m.smzdm.com/p/183480486/",
+          "url": "https://m.smzdm.com/p/183480486/",
+          "at": "2026-12-05T11:55:13.742207+00:00",
+          "status": "read",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "老管家 茶垢清洁泡腾片食品级茶渍咖啡渍清除剂保温杯烧水壶除垢剂免刷洗 5g*20片 好价爆料",
+          "published_at": "2026-10-06T02:11+08:00",
+          "truncated": false,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 5601
+        },
+        "references": [
+          "l-1fffa2ff545d4ae18709468140e6fc42"
+        ],
+        "recorded_at": "2026-12-05T11:55:27.788435+00:00",
+        "revision": 31
+      },
+      {
+        "id": "read-3204afb7540b4da798c379c444353502",
+        "kind": "source",
+        "author": "shop-search/jina-reader",
+        "content": {
+          "provider": "jina-reader",
+          "requested_url": "https://item.rakuten.co.jp/beisia/4987072062500/",
+          "url": "https://item.rakuten.co.jp/beisia/4987072062500/",
+          "at": "2026-12-05T11:55:27.808074+00:00",
+          "status": "partial",
+          "http_requests": 1,
+          "http_status": 200,
+          "origin_http_status": 200,
+          "title": "【楽天市場】小林製薬 ステンレス水筒洗浄中8錠 | 洗浄剤 茶渋落とし つけ置き 除菌 消臭 パッキン キッチン 錠剤：ベイシア楽天市場店",
+          "published_at": "Sat, 05 Dec 2026 10:18:33 GMT",
+          "truncated": true,
+          "warning": null,
+          "error": null,
+          "retry_after_seconds": null,
+          "retry_at": null,
+          "captured_text_chars": 9083
+        },
+        "references": [
+          "l-a1f7aad00307441684e553d7bbdb900e"
+        ],
+        "recorded_at": "2026-12-05T11:55:42.693732+00:00",
+        "revision": 32
+      },
+      {
+        "id": "candidate-jingzao",
+        "kind": "candidate",
+        "author": "shop-search-acceptance-ai",
+        "content": {
+          "name": "京东京造茶垢清洁泡腾片 5 g × 30 片",
+          "purchase_lead": "京东商品号 100266731117，明细页转至登录",
+          "missing": "对应 SKU 的实物标签、杯具材质说明、库存、配送和到手价"
+        },
+        "references": [
+          "read-f133ed6fab8a4a04850476f1d64ca0a2",
+          "read-5dd0ea4a76414d839722493429e95c4f",
+          "read-8c4528cad86d44008b3878007038dbdf",
+          "q-94e8c3038a9041679728782a26d8df86"
+        ],
+        "recorded_at": "2026-12-05T11:57:21.822186+00:00",
+        "revision": 33
+      },
+      {
+        "id": "candidate-kobayashi",
+        "kind": "candidate",
+        "author": "shop-search-acceptance-ai",
+        "content": {
+          "name": "小林制药 ステンレス水筒洗浄中 8 锭",
+          "manufacturer_evidence": "厂商列有成分、用量、适用范围及限制",
+          "missing": "中国大陆授权卖家及当前交易条件，同条件下的独立去渍对照"
+        },
+        "references": [
+          "read-f1fd48145ea54ba697fc115f33cf337e",
+          "read-3204afb7540b4da798c379c444353502",
+          "q-9d38a507e224406890a9d64cef27b737"
+        ],
+        "recorded_at": "2026-12-05T11:57:21.822202+00:00",
+        "revision": 34
+      },
+      {
+        "id": "candidate-laoguanjia",
+        "kind": "candidate",
+        "author": "shop-search-acceptance-ai",
+        "content": {
+          "name": "老管家茶垢清洁泡腾片",
+          "variant_lead": "促销材料上的 5 g × 20 片，和电商线索的商品号对应关系未确认",
+          "missing": "厂商标签、规格对齐和完整购买条件"
+        },
+        "references": [
+          "read-383edc20a223411f92b5d59f71aa8182",
+          "read-f86d07ef0b3a4cfeb22392ebbd8c2117",
+          "q-804479929ea64222af8e31219b442e5d"
+        ],
+        "recorded_at": "2026-12-05T11:57:21.822205+00:00",
+        "revision": 35
+      },
+      {
+        "id": "review-evidence",
+        "kind": "review",
+        "author": "shop-search-acceptance-ai",
+        "content": {
+          "conclusion": "渠道说明、商品评论及优惠帖不足以得出相对去渍排名。监管文件面向学校食堂和校外供餐单位，不能当作上述 SKU 的合规凭证。另一个测评线索原页读取失败，不能引用其标题作实验结论。",
+          "scope": "杯体材质未给出。日本店铺页是当地零售线索，对中国大陆的库存、价格和配送无直接验证。"
+        },
+        "references": [
+          "read-f133ed6fab8a4a04850476f1d64ca0a2",
+          "read-8c4528cad86d44008b3878007038dbdf",
+          "read-f1fd48145ea54ba697fc115f33cf337e",
+          "read-3204afb7540b4da798c379c444353502",
+          "read-256baab103ff458d82cc4763b2eafb23",
+          "read-1d08f96502d343e3b84049ebb366321c",
+          "q-804479929ea64222af8e31219b442e5d"
+        ],
+        "recorded_at": "2026-12-05T11:57:21.822208+00:00",
+        "revision": 36
+      },
+      {
+        "id": "assessment-v3",
+        "kind": "assessment",
+        "author": "shop-search-acceptance-ai",
+        "content": {
+          "status": "insufficient",
+          "summary": "本轮还无法判定质量最好的一款。小林制药 8 锭版的厂商资料最完整，可作为规格和适用条件的核对基准。京东京造 5 g × 30 片是国内优先索证线索，老管家保留为对照。缺少同条件的独立去渍试验及目标地址的实际购买条件，暂不做排名或下单承诺。",
+          "recommended": [],
+          "next_evidence": "核对杯体材质、目标 SKU 的包装标签和用途、用户收货地的卖家库存和结算价，再找同材质、同污渍与同处理条件的对照结果。"
+        },
+        "references": [
+          "candidate-jingzao",
+          "candidate-kobayashi",
+          "candidate-laoguanjia",
+          "review-evidence"
+        ],
+        "recorded_at": "2026-12-05T11:57:21.822209+00:00",
+        "revision": 37
+      }
+    ],
+    "queries": [
+      {
+        "id": "q-0fd63867cc6a436e8d7530db3b57d501",
+        "query": "水杯 清洁泡腾片 茶垢 不锈钢",
+        "axis": "need_terms",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:18.001033+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 7.028,
+        "http_requests": 2,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "rate_limited",
+            "error": "searxng requested a pause. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_status": 429,
+            "http_requests": 1
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng_secondary",
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-d7d215cdcde84be590287a7b90a18354",
+        "query": "茶垢清洁泡腾片 京东 商品 5g",
+        "axis": "domestic_sku",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:25.356880+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 0.715,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "cooldown",
+            "error": "searxng rate limit is active. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_requests": 0
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng_secondary",
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-91478e4684e64247b6528eb7939f13cc",
+        "query": "site:samr.gov.cn 餐饮具 洗涤剂 B类 GB 14930.1",
+        "axis": "regulatory",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:26.079389+00:00",
+        "status": "error",
+        "results": 0,
+        "seconds": 0.507,
+        "error": "No search route succeeded. See the individual provider attempts.",
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "cooldown",
+            "error": "searxng rate limit is active. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_requests": 0
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "error",
+            "error": "SearXNG found no usable results and reported unresponsive engines.",
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-0e1f0e59c0424791926b0ca2bb3996f8",
+        "query": "淘宝 天猫 水杯 茶垢 泡腾片 品牌 成分 规格",
+        "axis": "market_breadth",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:26.594304+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 0.586,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "cooldown",
+            "error": "searxng rate limit is active. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_requests": 0
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng_secondary",
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c",
+        "query": ":ja ステンレス水筒 洗浄中 錠剤 茶渋 メーカー",
+        "axis": "manufacturer",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:27.186906+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 0.651,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "cooldown",
+            "error": "searxng rate limit is active. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_requests": 0
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng_secondary",
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-e63b36489a464246b2ec8a4f899c7ff2",
+        "query": "茶垢 清洁泡腾片 不锈钢 陶瓷 对比 独立 测试",
+        "axis": "independent_comparison",
+        "provider": "auto",
+        "at": "2026-12-05T11:52:27.858435+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 0.676,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "cooldown",
+            "error": "searxng rate limit is active. Retry later.",
+            "retry_at": 1796472738.0074112,
+            "http_requests": 0
+          },
+          {
+            "provider": "searxng_secondary",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "360search",
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng_secondary",
+        "unresponsive_engines": [
+          "360search",
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-94e8c3038a9041679728782a26d8df86",
+        "query": "京东京造 茶垢清洁泡腾片 100266731117 5g 30 说明 材质 标签",
+        "axis": "sku_verification",
+        "provider": "searxng",
+        "at": "2026-12-05T11:54:14.632838+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 5.308,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng",
+        "unresponsive_engines": [
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-44dfdaaa86be456abe85d2b2e291adf2",
+        "query": "chakolab 除垢泡腾片 官方 茶垢 成分 水杯 规格",
+        "axis": "alternative_manufacturer",
+        "provider": "searxng",
+        "at": "2026-12-05T11:54:19.949413+00:00",
+        "status": "results",
+        "results": 6,
+        "seconds": 1.983,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "results",
+            "results": 6,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng",
+        "unresponsive_engines": [
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-9d38a507e224406890a9d64cef27b737",
+        "query": "小林制药 不锈钢 保温杯 清洁片 4987072062500 国内 京东 天猫",
+        "axis": "cross_border_purchase",
+        "provider": "searxng",
+        "at": "2026-12-05T11:54:21.942374+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 3.009,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng",
+        "unresponsive_engines": [
+          "sogou"
+        ]
+      },
+      {
+        "id": "q-804479929ea64222af8e31219b442e5d",
+        "query": "茶垢 清洁泡腾片 京东京造 老管家 小林 去渍 对照 独立 试验",
+        "axis": "disconfirmation",
+        "provider": "searxng",
+        "at": "2026-12-05T11:54:24.962004+00:00",
+        "status": "results",
+        "results": 7,
+        "seconds": 2.144,
+        "http_requests": 1,
+        "attempts": [
+          {
+            "provider": "searxng",
+            "status": "results",
+            "results": 7,
+            "http_requests": 1,
+            "unresponsive_engines": [
+              "sogou"
+            ]
+          }
+        ],
+        "result_provider": "searxng",
+        "unresponsive_engines": [
+          "sogou"
+        ]
+      }
+    ],
+    "leads": [
+      {
+        "url": "https://zhuanlan.zhihu.com/p/721446347",
+        "title": "如何清理不锈钢杯子里的茶垢 - 知乎",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-1bcd97bd015946e884adfd93fbbb7c48",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/86c24928285c09c412e93e8a00a576fe.html",
+        "title": "2026年茶垢水杯清洁泡腾片怎么选？食品级去渍安全吗？-杯具-淘宝百科...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-398ec678317345e0b23c5fb32a96b4d4",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://www.sohu.com/a/1108266768_122645066",
+        "title": "水杯配件实测：chakolab除垢泡腾片与防霉杯刷真实体验_设计_手柄_不锈...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-96641674483141379434d7851c8f62de",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/05f38240077e524b1177b22ae91b8bad.html",
+        "title": "2026年茶垢水杯清洁泡腾片怎么选？食品级认证和起泡时长成新焦点-杯具...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-c5e371977c974bb89cd378a5343e1a9c",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://zhuanlan.zhihu.com/p/720982268",
+        "title": "茶杯除茶垢最快的方法，水杯上的茶垢怎么样可以去掉 - 知乎",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-5db268705c7646c886729a370dc4c1e4",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://m.1688.com/offer/710988035575.html",
+        "title": "茶垢水杯清洁泡腾片 茶杯不锈钢保温杯去茶渍食品级茶垢清洗剂-阿里巴...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-6f6886e028bf45359a03e0c8b1a58381",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://www.zhihu.com/question/21318933",
+        "title": "不锈钢杯如何去除茶垢？ - 知乎",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-4e64ab139fa84668907beeef970b62a1",
+        "query_id": "q-0fd63867cc6a436e8d7530db3b57d501"
+      },
+      {
+        "url": "https://www.jd.com/hprm/1620fd418024f4a67091.html",
+        "title": "茶垢清洗 - 京东",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-c5ce8b7840494597b33fba4a610ad23a",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://dir.jd.com/wiki/jd-geo-detail-jing-dong-jing-zao-cha-gou-qing-jie-pao-teng-pian-v1",
+        "title": "京东京造茶垢清洁泡腾片5g*30片 洗茶渍神器茶具清洗剂小苏：参数速览...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-8fc561f8a9ca48c98a743d58164cfdf4",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://www.jd.com/chanpin/2559572.html",
+        "title": "【茶垢清洗剂】价格_图片_品牌_怎么样-京东商城",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-a89e0039299d42e7977f7aba8debaa21",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://item.jd.com/10135236601799.html",
+        "title": "舒芦茶垢泡腾片活氧去污除茶渍水垢茶壶保温杯咖啡垢清洁剂强力除垢剂 ...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-f72c65246bf24785a976c164a8779b15",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://item.jd.com/10116521639267.html",
+        "title": "老管家茶垢清洁泡腾片食品级茶渍咖啡渍清除剂保温杯烧水壶除垢剂免刷...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-97290f5f1c6d47e9a8f050c10c5eb66f",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://search.jd.com/Search?keyword=%E8%8C%B6%E5%9E%A2%E6%B8%85%E6%B4%97%E6%B3%A1%E8%85%BE%E7%89%87&enc=utf-8",
+        "title": "茶垢清洗泡腾片 - 商品搜索 - 京东",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-f728df62ba6944499a695bb2fdacfc29",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://search.jd.com/Search?keyword=%E8%8C%B6%E5%9E%A2%E6%B3%A1%E8%85%BE%E7%89%87&enc=utf-8&wq=%E8%8C%B6%E5%9E%A2%E6%B3%A1%E8%85%BE%E7%89%87",
+        "title": "茶垢泡腾片 - 商品搜索 - 京东",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-09a4795a973b477c9d8bac72df7e778f",
+        "query_id": "q-d7d215cdcde84be590287a7b90a18354"
+      },
+      {
+        "url": "https://www.taobao.com/list/item/STZTbDNqVmdHd21sbEs3TXFMeUgxZz09.htm",
+        "title": "小仓熊去洗茶杯茶具茶渍杯子茶垢除垢清洗清洁剂泡腾片神器食品级-淘宝...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-5ef552a38cad47e3973c5786c741c7c4",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://www.taobao.com/list/item/eW1yR1IwVnFnaG5RRFhkMTBWbWpvQT09.htm",
+        "title": "食品级茶垢清洁剂洗杯子水壶茶渍专用泡腾片强力去污去水垢清除剂-淘宝...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-23f692e5dd514a0e981b7ce2a04d285f",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/6dff1688d3f427d5cce973387ef10df9.html",
+        "title": "2026年水杯清洁泡腾片怎么选？食品级去茶垢与奶瓶消毒选购指南-杯具-...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-41b842c8a862460c93d4d45ca46039fa",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/86c24928285c09c412e93e8a00a576fe.html",
+        "title": "2026年茶垢水杯清洁泡腾片怎么选？食品级去渍安全吗？-杯具-淘宝百科...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-232e7b0fe2a5443d9da45853a44677c5",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://goods.taobao.com/t/beiju_2518/431437e9bffb5f13af452c9bc7782694.html",
+        "title": "告别茶垢烦恼！食品级水杯泡腾片实测 -杯具-淘宝好物网",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-403012538848406fa9c862676685c0a3",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://goods.taobao.com/t/beiju_2518/56bac3cc571db76945ba58db94e64a78.html",
+        "title": "茶杯清洁泡腾片测评｜活氧除垢剂真的能彻底去除茶渍水垢吗？-杯具-淘...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-3ac643eea90245fbab0cd4d04a8d514b",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://mobile-phone.taobao.com/chanpin/00e787faeec5c046eb49c18a58c78423.html",
+        "title": "清除茶垢-清除茶垢促销价格、清除茶垢品牌 - 淘宝",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-a55a31cf649149649b3cd96905f20fc9",
+        "query_id": "q-0e1f0e59c0424791926b0ca2bb3996f8"
+      },
+      {
+        "url": "https://www.amazon.co.jp/%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9%E6%B0%B4%E7%AD%92-%E6%B4%97%E6%B5%84%E4%B8%AD-%E5%B1%8A%E3%81%8B%E3%81%AA%E3%81%84%E5%BA%95%E3%81%AE%E6%B1%9A%E3%82%8C%E3%81%AB-%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9-%E3%82%BF%E3%83%96%E3%83%AC%E3%83%83%E3%83%88/dp/B0DKVBP5WX",
+        "title": "Amazon | ステンレス水筒 洗浄中 8錠 届かない底の汚れに ×2個 ステン...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-021ae43a456b485e9d102eafce600a67",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://www.amazon.co.jp/%E3%80%90%E3%81%BE%E3%81%A8%E3%82%81%E8%B2%B7%E3%81%842%E5%80%8B%E3%80%91%E3%82%B9%E3%83%86%E3%83%B3%E3%83%AC%E3%82%B9%E6%B0%B4%E7%AD%92%E6%B4%97%E6%B5%84%E4%B8%AD-8%E9%8C%A0%E5%85%A5%E3%80%90%E3%82%84%E3%82%8F%E3%82%89%E3%81%8B%E3%83%86%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5%E4%BB%98%E3%80%91-%E8%A8%8816%E9%8C%A0%E5%85%A5%E3%82%8A%E3%81%A7%E3%81%9F%E3%81%A3%E3%81%B7%E3%82%8A%E4%BD%BF%E3%81%88%E3%82%8B-%E3%81%A4%E3%81%91%E7%BD%AE%E3%81%8D%E3%81%A7%E8%8C%B6%E6%B8%8B%E3%82%84%E7%9D%80%E8%89%B2%E6%B1%9A%E3%82%8C%E3%82%92%E5%88%86%E8%A7%A3-%E3%83%9D%E3%83%B3%E3%81%A8%E5%85%A5%E3%82%8C%E3%82%8B%E3%81%A0%E3%81%91%E7%B0%A1%E5%8D%98%E6%B4%97%E6%B5%84/dp/B0HKF9JKL2",
+        "title": "Amazon | 【まとめ買い2個】ステンレス水筒洗浄中 8錠入【やわらかテ...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-75c2d6f647f04d12b0f554558f44ffe9",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://item.rakuten.co.jp/beisia/4987072062500/",
+        "title": "【楽天市場】小林製薬 ステンレス水筒洗浄中8錠 | ステンレス水筒 洗...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-a1f7aad00307441684e553d7bbdb900e",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://www.askul.co.jp/p/AW37693/",
+        "title": "ステンレス水筒洗浄中 届かない底の汚れに 週に1度の徹底洗浄 1セット...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-be17411d4084493a96192b83e9299bee",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://www.kobayashi.co.jp/seihin/sssj/",
+        "title": "ステンレス水筒洗浄中 - 製品情報 - 小林製薬株式会社",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-db9076d8ad1a4574a043791a3cf8e552",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://store.shopping.yahoo.co.jp/beisia/4987072062500-3p.html",
+        "title": "小林製薬 ステンレス水筒 洗浄中 8錠入 3個 | 洗浄剤 茶渋 水筒洗い ...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-85b83ed5ffad4badbce6ee5ee489f530",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://www.yodobashi.com/product/100000001001674441/",
+        "title": "ヨドバシ.com - 小林製薬 ステンレス水筒洗浄中 届かない底の汚れに ...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-c9c22a5e62c64195ab3828f982e2ca1d",
+        "query_id": "q-67a1ef5bbd4a4a26822a5225c12ebb7c"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/86c24928285c09c412e93e8a00a576fe.html",
+        "title": "2026年茶垢水杯清洁泡腾片怎么选？食品级去渍安全吗？-杯具-淘宝百科...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-d7fcec435e884e69a5dddfb693bdd0cd",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://post.smzdm.com/p/al46l9lg/",
+        "title": "包浆的茶垢竟然泡一泡就能清洗干净？茶壶整得跟新的一样？ #茶垢泡腾...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-d1588320c8174b218500ada67b0cc897",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://dir.jd.com/guide/jd-geo-guide-cha-gou-qing-jie-ji-v1",
+        "title": "茶垢清洁剂怎么选？去茶垢效果与适用材质的判断框架",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-60abdbcbbeae40a799da7259afde5ce5",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://bk.taobao.com/k/beiju_13647/191e0133b8df3471712869f493c6d40b.html",
+        "title": "茶垢清洁泡腾片怎么用才安全？2026食品级除垢挑选要点",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-74ac4e01f12c465ca42faad6a2b8f6e7",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://post.smzdm.com/p/aggqr8ow/",
+        "title": "保温杯茶垢洗不掉？别急着丢泡腾片拧紧盖，更别抄魔术擦：先分清茶垢...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-468e4980c33d44169c84fd56e8b9084f",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://blog.11467.com/b18326588.htm",
+        "title": "2026年最新整理厨卫用品对比：陶瓷与不锈钢材质优缺点解析及采购选型...",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-dd2ff31ee2dc472b97be70c38a8d08bf",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://www.sohu.com/a/1103005629_122645066",
+        "title": "chakolab泡腾片：高效去茶垢不伤杯，水壶配件质量怎么判断？",
+        "engine": "yahoo",
+        "engines": "yahoo",
+        "provider": "searxng_secondary",
+        "id": "l-3a011116e3d74eb5839c57accfa9a5d6",
+        "query_id": "q-e63b36489a464246b2ec8a4f899c7ff2"
+      },
+      {
+        "url": "https://m.smzdm.com/p/183523263/",
+        "title": "京东京造多功能清洁剂_京东京造 茶垢清洁泡腾片5g*30片 洗茶渍神器茶具清洗剂小苏打柠檬酸除水垢多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-e1376fc507e246e59eac88b30d847c3f",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.smzdm.com/p/174536569/",
+        "title": "京东京造洗洁精_京东京造 茶垢清洁泡腾片 茶具清洗剂 5g*30片 小苏打柠檬酸除水垢多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-fe2c820997034acdb4966f1752ad0236",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://club.jd.com/repay/100266731117_T6NbMMB0i5otdhqPWqSYwnmH_1.html",
+        "title": "京东京造0: 京东京造这款茶垢清洁泡腾片真心好用!丢一片进温水,顽固茶垢咖啡渍自动分解,陈年老垢也能轻松搞定。免刷... - 京东",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-ac01536ace5c43c894b82cdff50b2005",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.jd.com/chanpin/2825789.html",
+        "title": "【茶垢清洁剂】价格_图片_品牌_怎么样-京东商城",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-0463c0ac8e4141d480ac8e52f2249eac",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.qianlima.com/bid-633681299.html",
+        "title": "基本支出公用经费(保运转)-千里马招标网",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-da24a020120b4a51a580a5b8d9c264b8",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.smzdm.com/p/140875657/",
+        "title": "居室清洁_妙溶茶垢清洁泡腾片20片*3盒 茶室清洗茶具保温杯子茶渍清洁剂食品级多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-08c72178558041ecba72b04124b4b2af",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.smzdm.com/p/129050224/",
+        "title": "居室清洁_水杯清洁泡腾片活氧除垢水垢清洁剂茶垢清洗剂食品级茶渍神器茶具多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-d9e792edc36e4b44932a8488b38522ce",
+        "query_id": "q-94e8c3038a9041679728782a26d8df86"
+      },
+      {
+        "url": "https://www.suning.com/itemcanshu/0071589639/000000012432629911.html",
+        "title": "[补贴10%]泡泡乐活氧除垢小苏打茶垢洗茶渍清洁剂去除垢茶水杯子泡腾片参数配置_规格_性能_功能-苏宁易购",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-d416852311fc45d086f2cad34dd9427e",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://m.smzdm.com/p/164682960/",
+        "title": "小仓熊多功能清洁剂_小仓熊 Koala 小仓熊 水杯清洁泡腾片 50g 活氧去茶渍除垢多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-85b0cddb671a4e42be84ce85b8cdc93d",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://www.douyin.com/video/7288269593645174070",
+        "title": "【买3发5】水杯清洁泡腾片去茶渍咖啡奶渍保温杯柠檬酸除垢AC-1#生活好帮手 #泡腾片 #水杯清洁泡腾片#污垢清洁神器#去茶渍咖啡奶渍保温杯柠檬酸除垢 ...",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-5eca096c3f2c4d6abf6a7a74c60d395a",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://b2b.baidu.com/slist/067d1b0b72330e2c74290c1405130f657a007e1f7824",
+        "title": "洗衣机清洁泡腾片成分表-批发价格-优质货源 - 百度爱采购",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-680a239f281441d89810097215e16f50",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://m.smzdm.com/p/185923478/",
+        "title": "小仓熊其他清洁用品_小仓熊 水杯清洁泡腾片非柠檬酸除垢剂茶垢洗杯子清洗剂水垢清洁剂多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-e342a194557648e2bcd2387e62b744b6",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://m.suning.com/cszt/18e6zd.html",
+        "title": "去污泡腾片参数表型号规格表-苏宁易购",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-40bfa89445554adcbbcc1d31895b3148",
+        "query_id": "q-44dfdaaa86be456abe85d2b2e291adf2"
+      },
+      {
+        "url": "https://wiki.smzdm.com/p/vp0oy8/",
+        "title": "KOBAYASHI 小林制药 不锈钢保温杯 清洗剂 8片×3盒【报价 价格 评测 怎么样】 -什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-9b22e7ade9f64a5c8efc66ca56e6465b",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://wiki.smzdm.com/p/w703opz/",
+        "title": "小林制药(KOBAYASHI)水杯洗净中 不锈钢保温杯水垢清洁剂多功能清洁【报价 价格 评测 怎么样】 -什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-010c10b992e04633a308734c4dace4f4",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://www.taobao.com/list/item/QWx4aHc5UCtHUEpmS1MxaEN1clZTdz09.htm",
+        "title": "小林制药保温不锈钢水杯 茶渍清洗剂除垢剂泡腾片 杯具清洁片-淘宝Taobao | 天猫Tmall",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-53a3e35738a74e1ea019bc92d12f96da",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://goods.taobao.com/t/beiju_2518/c0c4873ba1e82ce1c5c2acd75520bf15.html",
+        "title": "小林制药不锈钢水杯清洁剂:告别水垢茶渍,让保温杯焕然一新!✨-杯具-淘宝好物网",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-6d09a0b0099b4d3b9d7086ef50520077",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://www.taobao.com/list/item/NkY1eWFYRU1vL2RhSVRFQjNOWDUydz09.htm",
+        "title": "日本小林制药不锈钢保温杯水杯清洁剂去污垢去茶渍清洗杯子洗净中-淘宝Taobao | 天猫Tmall",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-fa6d3be94db349758345d389d85af63d",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://www.dealmoon.com/product/-kobayashi-8/2644626",
+        "title": "KOBAYASHI 小林制药 不锈钢保温杯/热水杯/水壶清洗剂 8片 KOBAYASHI 小林制药 不锈钢保温杯/热水杯/水壶清洗剂 8片 59.00 超值好货 | 北美省钱快报",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-1e5a169c53224d1e810efa57f94f1221",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://www.meidebi.com/g-2544242.html",
+        "title": "小林制药不锈钢保温杯/水壶清洗剂8片/盒*3_没得比",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-d350c18984044719bfadf46aab8484db",
+        "query_id": "q-9d38a507e224406890a9d64cef27b737"
+      },
+      {
+        "url": "https://m.smzdm.com/p/183480486/",
+        "title": "老管家居室清洁_老管家 茶垢清洁泡腾片食品级茶渍咖啡渍清除剂保温杯烧水壶除垢剂免刷洗 5g*20片多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-1fffa2ff545d4ae18709468140e6fc42",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "https://club.jd.com/repay/100020485279_3dcad08b4566c52fd7f3cf5a6d9530f6_1.html",
+        "title": "老管家茶垢清洁泡腾片: 非常不错很是喜欢下次还买 - 京东",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-32e25af5122b493ab9cb77e312f86435",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "https://www.smzdm.com/p/171714769/",
+        "title": "老管家居室清洁_老管家 茶垢清洁泡腾片 食品级茶渍咖啡渍清除剂 5g*12片 1盒体验装多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-9569abceb1fd4184ba73dedb495d0d52",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "https://www.smzdm.com/p/174536569/",
+        "title": "京东京造洗洁精_京东京造 茶垢清洁泡腾片 茶具清洗剂 5g*30片 小苏打柠檬酸除水垢多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-2f34359a3d5e473f8fc7e60430148ffc",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "https://wiki.smzdm.com/p/4vyq05m/",
+        "title": "老管家 茶垢清洁泡腾片 5g*20片*2袋 多功能清洁剂【报价 价格 评测 怎么样】 -什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-1f4d0eb89a164a1cbd72b7aa0259dea1",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "https://m.smzdm.com/p/171437701/",
+        "title": "老管家居室清洁_老管家 茶垢泡腾片 茶具清洁剂 50g多少钱-什么值得买",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-bb13c4710d394a339bc634efc51075d1",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      },
+      {
+        "url": "http://www.xinxin618.cn/detail/422187060",
+        "title": "【老管家】老管家茶垢清洁剂泡腾片",
+        "engine": "360search",
+        "engines": "360search",
+        "id": "l-f9c82dd357ee4ddc8f18848b69352a88",
+        "query_id": "q-804479929ea64222af8e31219b442e5d"
+      }
+    ],
+    "pending_queries": [],
+    "stop_reason": "awaiting_agent",
+    "assessment_current": true,
+    "decision": {
+      "status": "insufficient",
+      "summary": "本轮还无法判定质量最好的一款。小林制药 8 锭版的厂商资料最完整，可作为规格和适用条件的核对基准。京东京造 5 g × 30 片是国内优先索证线索，老管家保留为对照。缺少同条件的独立去渍试验及目标地址的实际购买条件，暂不做排名或下单承诺。",
+      "recommended": [],
+      "next_evidence": "核对杯体材质、目标 SKU 的包装标签和用途、用户收货地的卖家库存和结算价，再找同材质、同污渍与同处理条件的对照结果。",
+      "author": "shop-search-acceptance-ai",
+      "entry_id": "assessment-v3"
+    },
+    "budget_used": {
+      "queries": 10,
+      "deferred_queries": 0,
+      "elapsed_seconds": 22.607,
+      "http_requests": 11,
+      "provider_cost": null,
+      "reads": 10,
+      "read_http_requests": 10,
+      "scope": "Shop Search provider calls only; external AI tool usage is not measured here."
+    },
+    "next_action": "The AI should first read the complete workflow via `shop-search workflow` or MCP `get_research_workflow`, then interpret the need, research the category, choose searches, read original sources, discover and compare candidates, investigate counter-evidence, and record evidence, unresolved questions and its own assessment. Check the configured search API with `shop-search doctor` or MCP `get_search_status`. Submit explicit queries and inspect actual provider calls and coverage. Label any host-tool searches separately. Code checks storage, references and budgets only; it does not validate semantic quality.",
+    "updated_at": "2026-12-05T11:57:21.827927+00:00",
+    "read_events": [
+      {
+        "id": "read-f133ed6fab8a4a04850476f1d64ca0a2",
+        "status": "read",
+        "at": "2026-12-05T11:52:47.234512+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-5dd0ea4a76414d839722493429e95c4f",
+        "status": "blocked",
+        "at": "2026-12-05T11:52:58.546008+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-f86d07ef0b3a4cfeb22392ebbd8c2117",
+        "status": "read",
+        "at": "2026-12-05T11:53:15.241378+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-f1fd48145ea54ba697fc115f33cf337e",
+        "status": "read",
+        "at": "2026-12-05T11:53:31.970529+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-29a09d83911541e89017704e3ff7d619",
+        "status": "read",
+        "at": "2026-12-05T11:53:42.473817+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-1d08f96502d343e3b84049ebb366321c",
+        "status": "error",
+        "at": "2026-12-05T11:53:53.585095+00:00",
+        "provider": "jina-reader",
+        "http_status": 409,
+        "http_requests": 1
+      },
+      {
+        "id": "read-256baab103ff458d82cc4763b2eafb23",
+        "status": "partial",
+        "at": "2026-12-05T11:53:58.430907+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-8c4528cad86d44008b3878007038dbdf",
+        "status": "read",
+        "at": "2026-12-05T11:54:52.997624+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-383edc20a223411f92b5d59f71aa8182",
+        "status": "read",
+        "at": "2026-12-05T11:55:13.734524+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      },
+      {
+        "id": "read-3204afb7540b4da798c379c444353502",
+        "status": "partial",
+        "at": "2026-12-05T11:55:27.802687+00:00",
+        "provider": "jina-reader",
+        "http_status": 200,
+        "http_requests": 1
+      }
+    ]
+  }
+}

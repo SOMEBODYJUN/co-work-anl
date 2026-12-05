@@ -1,16 +1,8 @@
-# 平台使用方式和验证边界
+# Shop Search 接入方式
 
-## 只有联网对话工具时
+## 本地模型客户端
 
-把项目的 `plugins/shop-search/skills/shop-search/SKILL.md` 正文交给 AI，再给出采购需求。有宿主搜索和网页阅读能力时，AI 直接按流程研究，并保存 Markdown 或 JSON 断点。没有本项目运行时仍可使用；流程文件不会给没有联网能力的模型增加联网能力。
-
-Claude、DeepSeek、ChatGPT Work 等名称不构成已经接入或验收的证据。本次只在当前执行环境完成流程实跑和本地接口测试；没有调用这些平台的实际账户 API。跨平台实际验收需在相应平台使用其真实工具完成一项任务，并核对来源与结论。
-
-## 可执行 Python 的 Agent
-
-在项目目录安装 `python -m pip install .`，执行 `shop-search doctor` 后让 AI 使用 CLI。创建运行只建档，后续查询和语义工作由 AI 主动推进。查看 README 的调用示例及 `shop-search schema entry`。
-
-CLI 用全局 `--state-dir` 配置目录。需要走独立搜索 API 时，先设置 `SHOP_SEARCH_PROVIDER=searxng` 与 `SHOP_SEARCH_SEARXNG_URL`，或设置 `SHOP_SEARCH_PROVIDER=tavily` 与 `TAVILY_API_KEY`。随后用 `doctor` 查看配置，用 `resume --queries` 执行 AI 选择的具体查询。配置就绪仅表示参数存在，实际调用和结果写入运行日志。宿主搜索和网页读取可以作为另行记账的工具。
+用 `shop-search serve --host 127.0.0.1 --port 8787` 启动本地工具服务。用 `shop-search-agent` 调用支持函数工具的模型 API。客户端把模型提交的查询与读取请求发给本地 Shop Search。外部模型可以从同一个运行 ID 继续，搜索与网页读取经过 Shop Search 的供应商。模型接口配置和恢复示例见[模型客户端](model-client.md)。
 
 ## 本地 MCP
 
@@ -19,21 +11,28 @@ python -m pip install '.[mcp]'
 shop-search-mcp --state-dir /absolute/path/to/runs
 ```
 
-把上述命令配置到支持 stdio MCP 的宿主。具体客户端配置遵循该客户端的官方说明；本项目没有实际验证客户端的安装市场、会话加载或上架。
+配置宿主从本地虚拟环境启动该命令，并传入部署使用的搜索环境变量。接入示例见[外部接入](external-api.md)。
 
 | 工具 | 用途 |
 | --- | --- |
-| get_research_workflow | 读取随安装包提供的完整研究流程 |
-| get_research_schema | 查询 request/entry/report 的 JSON Schema |
-| get_search_status | 查看本 MCP 进程选中的搜索服务是否已配置 |
-| research_product | 创建空研究记录，返回 AI 下一步说明 |
-| get_research_report | 读取本地已保存的记录 |
-| resume_research | 追加 AI 条目，执行明确传入的查询，继续原运行 |
+| `get_research_workflow` | 读取随包的完整调查流程 |
+| `get_research_schema` | 查询 request、entry 和 report 的 JSON Schema |
+| `get_search_status` | 查看本进程配置的搜索路由 |
+| `research_product` | 以用户原话创建运行 |
+| `get_research_report` | 读取指定运行的查询、来源和已有证据 |
+| `resume_research` | 提交查询，或保存 AI 对证据的判断与新结论 |
+| `read_research_source` | 读取公开 URL，在同一运行中保存原文和读取状态 |
 
-内容通过 structuredContent 传回。所有结论由条目作者给出，服务不代替 AI 做语义判断。本地状态由单一操作者管理，进程应使用该操作者独有的目录。
+完整 MCP 工具集通过本地 stdio 使用。旧 transport `shop-search-mcp --transport streamable-http` 保留配置、结构和建档能力。需要通过 HTTP 完成续接、读取和证据提交时，使用下面的 JSON 接口。
 
-## HTTP 和插件源目录
+## HTTP JSON
 
-`shop-search-mcp --transport streamable-http` 仅绑定本机回环地址，提供 schema、搜索源状态和新建工具。完整研究通过本地 stdio 流程访问。云端完整研究续接还需认证、用户隔离、配额和相应协议设计。
+通过 `shop-search serve` 运行版本化的 JSON API。支持从 `/v1/workflow` 获取流程，用 `/v1/runs` 创建运行，再按同一个运行 ID 提交查询、读取原文和追加结论。调用字段和最小客户端见[外部接入](external-api.md)。
 
-`plugins/shop-search/` 保留本地插件开发源目录：plugin.json、mcp.json 和流程 Skill。需要预先安装 Python MCP 工具。打包通过不代表任何客户端已经安装，manifest 的现行客户端兼容性还需在目标平台验证。想直接使用研究流程，无需安装这个开发插件。
+模型的工具宿主和 Shop Search 在同一台机器时可用回环地址。管理员向另一台可信主机提供接口时，应使用 HTTPS 反向代理、Bearer 令牌和访问控制，后端保留在回环地址。状态目录供单一操作者使用。
+
+## CLI 和插件包
+
+支持执行命令的 AI 可用 `shop-search doctor`、`search`、`resume`、`read` 和 `report` 走完同一套流程。通过 `SHOP_SEARCH_STATE_DIR` 或 `--state-dir` 指定保存位置。遇到限流，通过回执确认真实尝试和恢复时间，继续用原运行 ID。
+
+发行包提供本地插件开发文件和流程，可由支持本地 MCP 的宿主加载。不同模型供应商是否支持函数工具、客户端是否允许注册 MCP 与安装方式以相应宿主为准。当前验证的接口和产品试跑见[0.3 实跑记录](../evaluation/product-v0.3/README.md)。

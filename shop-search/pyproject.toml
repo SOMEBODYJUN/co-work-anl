@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shop-search"
-version = "0.2.1"
-description = "AI-driven consumer research workflow with optional research journal"
+version = "0.3.0"
+description = "Independent search and evidence collection for AI-led purchase research"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -16,6 +16,7 @@ mcp = ["mcp==1.29.0"]
 [project.scripts]
 shop-search = "shop_search.cli:main"
 shop-search-mcp = "shop_search.mcp_server:main"
+shop-search-agent = "shop_search.model_client:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

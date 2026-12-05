@@ -12,7 +12,22 @@
     "entries": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "author", "content", "references", "recorded_at", "revision"]}},
     "queries": {"type": "array", "items": {"type": "object"}},
     "leads": {"type": "array", "items": {"type": "object"}},
-    "pending_queries": {"type": "array", "items": {"type": "string"}},
+    "pending_queries": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {"type": "string"},
+          {
+            "type": "object",
+            "properties": {"query": {"type": "string"}, "axis": {"type": "string"}, "purpose": {"type": "string"}},
+            "required": ["query"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "read_events": {"type": "array", "items": {"type": "object"}},
+    "retry_at": {"type": "number", "description": "UTC Unix timestamp for retrying a paused search route."},
     "budget_used": {"type": "object"},
     "stop_reason": {"type": "string"},
     "next_action": {"type": "string"},

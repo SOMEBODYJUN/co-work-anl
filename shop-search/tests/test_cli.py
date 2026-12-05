@@ -6,10 +6,64 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Thread
 import unittest
+from urllib.parse import urljoin
+from urllib.request import ProxyHandler, Request, build_opener
+
+from shop_search.http_api import build_http_server
 
 
 class CLITests(unittest.TestCase):
+    def test_http_example_drains_one_batch_without_resubmitting_queries(self):
+        class SearchFixture:
+            name = "fixture"
+
+            def __init__(self):
+                self.queries = []
+
+            def search(self, query, *, market, limit):
+                self.queries.append(query)
+                return []
+
+        script = Path(__file__).resolve().parents[1] / "deployment" / "http_client.py"
+        queries = [f"query {index}" for index in range(5)]
+        query_args = [arg for query in queries for arg in ("--query", query)]
+        provider = SearchFixture()
+        with TemporaryDirectory() as temporary, build_http_server(
+            host="127.0.0.1", port=0, state_dir=Path(temporary), provider=provider, token="test-token",
+        ) as server:
+            thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+            thread.start()
+            try:
+                endpoint = f"http://127.0.0.1:{server.server_port}"
+                schema_url = endpoint + "/v1/schemas/report"
+                opener = build_opener(ProxyHandler({}))
+
+                def get_schema(url):
+                    request = Request(url, headers={"Authorization": "Bearer test-token"})
+                    with opener.open(request, timeout=5) as response:
+                        return json.load(response)
+
+                request_ref = get_schema(schema_url)["properties"]["request"]["$ref"]
+                self.assertEqual(get_schema(urljoin(schema_url, request_ref)),
+                                 get_schema(endpoint + "/v1/schemas/request"))
+                result = subprocess.run(
+                    [sys.executable, str(script), "--endpoint", endpoint,
+                     "cup cleaning tablets", *query_args],
+                    env={**os.environ, "SHOP_SEARCH_API_TOKEN": "test-token"},
+                    capture_output=True, text=True, timeout=10,
+                )
+            finally:
+                server.shutdown()
+                thread.join()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(provider.queries, queries)
+        self.assertEqual([event["query"] for event in report["queries"]], queries)
+        self.assertEqual(report["pending_queries"], [])
+        self.assertEqual(report["stop_reason"], "awaiting_agent")
+
     def test_create_record_assessment_reopen_and_invalidate(self):
         project = Path(__file__).resolve().parents[1]
         env = {**os.environ, "PYTHONPATH": str(project / "src")}

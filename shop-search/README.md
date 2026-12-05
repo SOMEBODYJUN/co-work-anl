@@ -1,87 +1,70 @@
-# Shop Search
+# Shop Search 0.3
 
-Shop Search 是一套由 AI 执行的采购研究流程：理解需求、研究品类、展开市场、搜索并读原文、核对型号和证据、主动反查、比较、复核，然后给出有依据的购买建议。所有需要理解和判断的工作由 AI 做。
+Shop Search 提供独立的采购搜索、网页读取和可续接的研究记录。支持自定义 MCP 或 HTTP 工具的 AI 宿主可以接入。AI 理解需求、设计查询、核对证据并写购买结论。Shop Search 执行查询、管理搜索源和限流、读取公开原文并记录过程。整个调查可以在宿主原生搜索关闭时运行。
 
-## 直接使用流程
+## 本地启动
 
-把 [购物研究流程](plugins/shop-search/skills/shop-search/SKILL.md) 的正文交给有联网搜索和网页阅读能力的 AI，再给它购物需求。AI 用所在平台的工具直接开展调查，不需要先安装 Python、配置专用模型或调用本项目的程序。有已有调查记录时一起交给 AI，它应从断点继续。
-
-这份文件也可作为支持 Skill 的 Agent 的入口。它不会给模型增加联网能力；没有搜索或网页读取权限的平台需使用可用材料，并说明限制。Claude、DeepSeek、Work 的实际客户端适配没有在本次环境中验证，不能据此声称所有平台已实测可用。
-
-## 可选：保存和恢复记录
-
-CLI 和 MCP 只是 AI 的记录和搜索工具。它们不会理解“不要电池”等自然语言，不判断证据是否独立、安全或充分，也不会自动生成推荐。`search` 的返回表示已经建档，AI 必须继续执行研究。
-
-在 Python 3.11 或更新版本中安装：
+需要 Python 3.11 或更新版本。以下命令使用 Linux 或 macOS 的 shell。解压发行包中的源码 ZIP，进入包含 `pyproject.toml` 的项目目录。安装 Shop Search 后，在第一个终端启动随包提供的 SearXNG 部署脚本。SearXNG 使用公开上游引擎时无需搜索 API 密钥。
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install .
-shop-search doctor
-shop-search workflow
-shop-search search '办公室有线USB鼠标，不装电池，预算100元以内'
-shop-search schema entry
+python deployment/searxng.py serve --install
 ```
 
-AI 用宿主的搜索和网页工具调查，然后把实际过程写成条目列表。例如 `round.json`：
-
-```json
-[
-  {
-    "id": "plan-1",
-    "kind": "plan",
-    "author": "research-agent",
-    "content": {
-      "need": "办公室有线USB鼠标，不装电池，预算100元以内",
-      "next_action": "查对称办公鼠标的尺寸、官方目录和国内渠道"
-    },
-    "references": []
-  }
-]
-```
+在项目目录打开第二个终端，启用搜索路由并检查配置。
 
 ```sh
-shop-search resume RUN_ID --entries round.json
-shop-search report RUN_ID --format markdown
-shop-search audit RUN_ID
+. .venv/bin/activate
+export SHOP_SEARCH_PROVIDER=auto
+export SHOP_SEARCH_SEARXNG_URL=http://127.0.0.1:8080
+shop-search doctor
 ```
 
-`source` 保存读过的原文及其局限；`candidate` 保存由 AI 识别的商品版本；`evidence`、`review` 保存 AI 对证据范围和推荐的审查；`assessment` 保存 AI 的最终建议；`checkpoint` 保存断点。内容由 AI 根据品类组织，不要求把语义硬塞进布尔值、固定比较运算或打分表。条目有作者和引用 ID；程序只检查格式和引用存在性。`audit` 也只是记录结构核对。
-
-assessment 的 content 必须包含 `status`（recommended/options/insufficient/no_match）、`summary` 与 `recommended`（candidate 条目 ID 列表）。结论标注作者。程序不鉴定这个判断是否正确。后续新材料或查询会使旧结论退出当前展示，保留原记录，等待 AI 复查并提交新 assessment。
-
-### 运行独立搜索 API
-
-CLI 和本地 stdio MCP 共用搜索供应商配置。使用自托管或已有授权且启用 JSON 的 SearXNG：
+`doctor` 检查本进程的配置。要确认能实际检索，可以运行以下小例子。取第一次的 `run_id` 和第二次结果中的线索 URL，打开一条与题目相关的原文。
 
 ```sh
-export SHOP_SEARCH_PROVIDER=searxng
-export SHOP_SEARCH_SEARXNG_URL=https://your-search.example.com
-shop-search doctor
-printf '%s\n' '["不锈钢杯 茶垢 清洁泡腾片 使用说明","水杯 茶垢 泡腾片 site:jd.com"]' \
+shop-search search '办公室用有线 USB 鼠标，不装电池，100 元以内' --market cn
+printf '%s\n' '[{"query":"有线 USB 鼠标 办公 官方 规格 国内 100元","axis":"market","purpose":"发现可查型号和购买渠道"}]' \
   | shop-search resume RUN_ID --queries -
+shop-search read RUN_ID '从搜索回执复制的原文 URL'
+shop-search report RUN_ID --format markdown
 ```
 
-有 Tavily 密钥时把 `TAVILY_API_KEY` 放入进程环境并设置 `SHOP_SEARCH_PROVIDER=tavily`。CLI 可用 `resume RUN_ID --provider tavily --queries queries.json` 显式切换同一调查的搜索服务。旧的 `--searxng-url` 仍可直接选择 SearXNG。MCP 先调用 `get_search_status`，再把字符串列表传给 `resume_research(run_id, queries=[...])`。
+有授权的第二台独立 SearXNG 时，设置 `SHOP_SEARCH_SEARXNG_SECONDARY_URL`。有 Tavily 凭据时，将 `TAVILY_API_KEY` 传入服务进程。默认自动路由按主 SearXNG、次 SearXNG、Tavily 的顺序使用已配置的来源。限流时遵照提供商的等待时间，切换到仍可用的授权来源。若暂时无可用路由，保留待执行查询和恢复信息。只配置一个来源也能运行。该来源处于冷却时，从已保存的记录继续调查。部署方式、上游引擎设置和故障排查见[搜索服务部署](docs/deployment.md)。
 
-每条执行记录显示供应商、结果状态、实际 HTTP 请求数。SearXNG 有返回时记录上游引擎及部分失败，Tavily 记录接口回报的积分。选择的搜索源缺少配置时保留待执行队列，访问或限流错误时保留尚未执行的查询。缓存命中不产生新请求，缓存存在单进程内。AI 打开原文、判断覆盖、修正方案并继续查。宿主搜索单独记录。
+网页读取使用 Jina Reader。可以读取公开网页，并记录返回的访问状态与截断情况。可选的 `JINA_API_KEY` 由服务进程读取。地区库存、配送和结算价需要用户所在区域可访问的销售页面或授权接口。
 
-运行文件默认保存在 `.shop-search/`，可用全局 `--state-dir` 指定。请求和条目接口分别用 `schema request`、`schema entry` 查看。CLI 退出码 0 表示命令执行成功，不代表推荐正确或研究已经完成。
+## 接入 AI
 
-## 从 0.1 升级
+先给 AI [随包的研究流程](plugins/shop-search/skills/shop-search/SKILL.md) 和购物需求。AI 自己在同一次运行中完成建档、首轮搜索、读取原文、追查证据缺口和提交推荐。
 
-0.2 移除了 0.1 的风险关键词、固定查询生成、证据资格判定、型号语义合并、Pareto 推荐裁决及对应规则评分。旧版程序产生的结论不自动继承；读取旧记录会提示迁移，保留原文件。新建一份运行，把旧材料作为待重新核实的历史来源交给 AI。旧代码和虚构夹具仍可在 Git 历史的 `7cd433341` 查看。
+| 现有环境 | 接法 |
+| --- | --- |
+| 支持本地 stdio MCP 的 AI 客户端 | 安装 `python -m pip install '.[mcp]'`，配置命令为虚拟环境中的 `shop-search-mcp`，传入与 CLI 相同的搜索环境变量。让客户端先调用 `get_research_workflow` 与 `get_search_status`。 |
+| 可以做 HTTP 工具调用的 AI 宿主 | 启动 `shop-search serve --host 127.0.0.1 --port 8787`。用 `GET /v1/workflow` 取流程，`GET /v1/search/status` 看配置，随后调用运行和读取接口。远程访问通过具备 TLS 的代理和 `SHOP_SEARCH_API_TOKEN`，每个服务实例供单一操作者使用。 |
+| 只有可调用的模型 API | 先启动 Shop Search HTTP 服务。设置模型厂商的基础 URL、模型 ID、API 密钥，再用 `shop-search-agent start '购物需求'` 运行自带客户端。具体环境变量、恢复方式及兼容范围见[模型客户端](docs/model-client.md)。 |
 
-## 开发与实际验收
+HTTP 的请求体、返回结构和工具映射见[外部接入](docs/external-api.md)。有自定义逻辑时，可以在一个宿主建档，在另一个宿主用同一服务的运行 ID 续接。插件源码与独立开发包也随发行包提供。
+
+## 调查记录
+
+用 `shop-search workflow` 查看完整流程，用 `shop-search schema request` 和 `shop-search schema entry` 查看入参。运行文件默认保存在 `.shop-search/`，使用 `SHOP_SEARCH_STATE_DIR` 或全局 `--state-dir` 指向固定目录。
+
+一轮调查通常包含 `plan`、搜索回执、原文读取、`candidate`、`evidence` 和 `review`。需要暂停时提交 `checkpoint`。每条 AI 条目带有作者、内容和引用 ID。提交 `assessment` 时写明 `status`（recommended、options、insufficient、no_match）、`summary` 和 `recommended`（候选 ID 列表，可为空）。新增来源或搜索后，AI 按当前证据提交更新。用 `report` 查看报告，用 `audit` 检查 ID 引用和存储结构。购物判断以原文及其适用条件为依据。
+
+0.2 的 AI 调查记录可继续读取。0.1 的旧记录可保留为历史材料，由 AI 在新运行中重新核实和判断。部署或迁移前，保留原有状态目录。
+
+## 开发与验收
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -v
 python scripts/build_release.py dist
 ```
 
-自动化测试检查存储、预算、工具、接口和安装。采购效果要单独检查 AI 的搜索记录、原文、候选发现和结论合理性；程序不能用自己写的规则证明自己推荐正确。
-
-- [架构和判断归属](docs/architecture.md)
-- [真实任务、复核与验证范围](docs/evaluation.md)
-- [平台接入及限制](docs/platform.md)
-- [开发断点和推送记录](docs/progress.md)
-- [开源调查历史](docs/open-source-review.md)
+- [0.3 的泡腾片实跑与故障恢复](evaluation/product-v0.3/README.md)
+- [0.2 的独立搜索 API 实跑和同预算对照](evaluation/live-2026-12-03/cup-tablets-api-test.md)
+- [评测方法和历次验证范围](docs/evaluation.md)
+- [设计与记录结构](docs/architecture.md)
+- [开源技术调查](docs/open-source-review.md)

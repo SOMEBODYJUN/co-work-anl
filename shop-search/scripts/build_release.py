@@ -1,4 +1,4 @@
-"""Build source, workflow, local plugin, and wheel from one committed tree."""
+"""Build source, workflow, local plugin, wheel, and deployment bundle from one commit."""
 
 import argparse
 import hashlib
@@ -49,6 +49,14 @@ def main():
                     plugin.writestr(name.removeprefix(prefix), source.read(name))
         workflow = output / "SHOP_SEARCH_WORKFLOW.md"
         workflow.write_bytes(source.read(prefix + "skills/shop-search/SKILL.md"))
+        deployment = {
+            "START.md": source.read("shop-search/deployment/START.md"),
+            **{
+                name: source.read(f"shop-search/{name}")
+                for name in ("deployment/searxng.py", "deployment/http_client.py", "docs/deployment.md",
+                             "docs/external-api.md", "docs/model-client.md")
+            },
+        }
         with TemporaryDirectory(prefix="shop-search-build-", dir=output) as directory:
             source.extractall(directory)
             subprocess.run(
@@ -60,7 +68,10 @@ def main():
     manifest = output / f"{stem}-manifest.json"
     manifest.write_text(json.dumps({
         "version": version, "git_commit": commit,
-        "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts},
+        "artifacts": {
+            **{p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts},
+            **{name: hashlib.sha256(content).hexdigest() for name, content in deployment.items()},
+        },
         "limitations": ["AI owns semantic judgments; successful tools do not verify conclusions.",
                         "Local plugin source is not a verified marketplace installation.",
                         "No Claude, DeepSeek or Work cloud account acceptance test performed."],
@@ -69,6 +80,8 @@ def main():
     with ZipFile(bundle, "w", ZIP_DEFLATED) as packed:
         for path in [*artifacts, manifest]:
             packed.write(path, path.name)
+        for name, content in deployment.items():
+            packed.writestr(name, content)
     for path in [*artifacts, manifest, bundle]:
         print(path)
 
