@@ -3,6 +3,10 @@ set -euo pipefail
 mkdir -p "$HOME/.config/claude-cage"
 exec 9>"$HOME/.config/claude-cage/desktop-install.lock"
 flock -n 9 || { echo 'Claude Desktop installation is already running.' >&2; exit 1; }
+if systemctl is-active --quiet cage-chatgpt-desktop.service; then
+  echo '请先保存工作并关闭 ChatGPT，再安装或更新 Claude Desktop。' >&2
+  exit 1
+fi
 if systemctl is-active --quiet cage-claude-desktop.service; then
   echo '请先保存工作并关闭 Claude Desktop，再更新或修复安装。' >&2
   exit 1

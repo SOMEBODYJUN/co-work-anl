@@ -24,20 +24,21 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"unsigned-index", "install", "amd64", "", "index", true},
 		{"wrong-origin", "install", "amd64", "", "index uri", true},
 		{"missing-digest", "install", "amd64", "", "index uri", true},
-		{"changed-payload", "update", "amd64", "26.1", "index uri download", true},
-		{"failed-download", "update", "amd64", "26.1", "index uri download", true},
-		{"failed-refresh", "update", "amd64", "26.1", "index uri download refresh", true},
-		{"failed-dependencies", "update", "amd64", "26.1", "index uri download refresh prefetch", true},
-		{"missing-service", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit install", false},
-		{"stop-failed", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit", true},
-		{"service-state-unavailable", "update", "amd64", "26.1", "index uri download refresh prefetch stop check-unit", true},
-		{"up-to-date", "update", "amd64", "26.2", "index uri", false},
-		{"newer-install", "install", "amd64", "26.3", "index uri", false},
-		{"interrupted-update", "update", "amd64", "26.2", "configure index uri", false},
+		{"changed-payload", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
+		{"failed-download", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
+		{"failed-refresh", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh", true},
+		{"other-service-running", "install", "amd64", "", "other", true},
+		{"failed-dependencies", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch", true},
+		{"missing-service", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit install", false},
+		{"stop-failed", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
+		{"service-state-unavailable", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
+		{"up-to-date", "update", "amd64", "26.2", "index uri source-dir source-key source-list", false},
+		{"newer-install", "install", "amd64", "26.3", "index uri source-dir source-key source-list", false},
+		{"interrupted-update", "update", "amd64", "26.2", "configure index uri source-dir source-key source-list", false},
 		{"configuration-failed", "install", "amd64", "26.1", "configure", true},
-		{"update", "update", "arm64", "26.1", "index uri download refresh prefetch stop install", false},
-		{"install", "install", "amd64", "", "index uri download refresh deps prefetch install", false},
-		{"repair", "install", "amd64", "26.2", "index uri download refresh deps prefetch-reinstall install-reinstall", false},
+		{"update", "update", "arm64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop install", false},
+		{"install", "install", "amd64", "", "index uri source-dir source-key source-list download refresh deps prefetch install", false},
+		{"repair", "install", "amd64", "26.2", "index uri source-dir source-key source-list", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -102,7 +103,14 @@ case "${0##*/}" in
   flock) exit 0 ;;
   systemctl)
     case "$1" in
-      is-active) exit 3 ;;
+      is-active)
+        case " $* " in
+          *' cage-claude-desktop.service '*)
+            if [ "$TEST_CASE" = other-service-running ]; then record other; exit 0; fi
+            ;;
+        esac
+        exit 3
+        ;;
       show)
         record check-unit
         case "$TEST_CASE" in
@@ -169,6 +177,13 @@ case "${0##*/}" in
     ;;
   sudo)
     case " $* " in
+      *' install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d '*) record source-dir ;;
+      *' /usr/share/keyrings/cage-chatgpt-archive-keyring.asc '*) record source-key ;;
+      *' /etc/apt/sources.list.d/cage-chatgpt.list '*)
+        record source-list
+        cat >"$TMPDIR/persisted.list"
+        grep -F 'deb [arch='"$TEST_ARCH"' signed-by=/usr/share/keyrings/cage-chatgpt-archive-keyring.asc] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main' "$TMPDIR/persisted.list"
+        ;;
       *' dpkg --configure -a ')
         case "$TEST_CASE" in
           interrupted-update) record configure; touch "$HOME/configured" ;;

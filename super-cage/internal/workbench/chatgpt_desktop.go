@@ -154,7 +154,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			s.setMessage("正在卸载 ChatGPT，保留客机内的项目和登录资料…")
 			return s.runDesktopScript("卸载 ChatGPT", cage.ChatGPTDesktopStopScript()+`
 sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=30 remove -y --no-download chatgpt </dev/null
-sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop
+sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop /etc/apt/sources.list.d/cage-chatgpt.list /usr/share/keyrings/cage-chatgpt-archive-keyring.asc
 `, 90*time.Second)
 		default:
 			s.setMessage("正在关闭 ChatGPT…")

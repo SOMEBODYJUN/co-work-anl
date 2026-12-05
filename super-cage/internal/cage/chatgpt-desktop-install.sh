@@ -6,6 +6,10 @@ cage_install_chatgpt() (
   mkdir -p "$HOME/.config/claude-cage"
   exec 9>"$HOME/.config/claude-cage/chatgpt-install.lock"
   flock -n 9 || { echo 'ChatGPT 正在安装或更新，请等待当前操作完成。' >&2; exit 1; }
+  if systemctl is-active --quiet cage-claude-desktop.service; then
+    echo '请先保存工作并关闭 Claude Desktop，再安装或更新 ChatGPT。' >&2
+    exit 1
+  fi
   if [ "$action" = install ] && systemctl is-active --quiet cage-chatgpt-desktop.service; then
     echo '请先保存工作并关闭 ChatGPT，再修复安装。' >&2
     exit 1
@@ -29,6 +33,8 @@ cage_install_chatgpt() (
   temporary=$(mktemp -d)
   trap 'rm -rf -- "$temporary"' EXIT
   repository=https://persistent.oaistatic.com/codex-app-prod/linux/deb
+  repository_keyring=/usr/share/keyrings/cage-chatgpt-archive-keyring.asc
+  repository_list=/etc/apt/sources.list.d/cage-chatgpt.list
   mkdir "$temporary/lists" "$temporary/apt.conf.d"
   cat >"$temporary/openai.asc"
   printf 'deb [arch=%s signed-by=%s] %s stable main\n' "$architecture" "$temporary/openai.asc" "$repository" >"$temporary/openai.list"
@@ -61,6 +67,13 @@ cage_install_chatgpt() (
     echo 'ChatGPT 软件包地址不在预期的 OpenAI 官方目录，已停止安装。' >&2
     exit 1
   fi
+  # Keep the signed source for later repairs and updates. The maintenance
+  # channel remains the only path used by Cage to reach it, and the key is
+  # replaced only after the signed index and package path have been checked.
+  sudo install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d
+  sudo install -m 0644 "$temporary/openai.asc" "$repository_keyring"
+  printf 'deb [arch=%s signed-by=%s] %s stable main\n' "$architecture" "$repository_keyring" "$repository" |
+    sudo tee "$repository_list" >/dev/null
   version_comparison=gt
   if [ "$action" = update ]; then version_comparison=ge; fi
   if [ -n "$current" ] && dpkg --compare-versions "$current" "$version_comparison" "$version"; then
