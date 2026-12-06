@@ -1,0 +1,73 @@
+{
+  "schema_version": "college-analyses.integrations/v1",
+  "branch": "college-analyses",
+  "generated_from": "user-supplied engineering brief and math-grad-research bundle",
+  "upstreams": [
+    {
+      "name": "docetl",
+      "remote": "https://github.com/ucbepic/docetl.git",
+      "path": "integrations/upstream/docetl",
+      "commit": "358c33aa8ffa04f041635846224e5a434b107187",
+      "license": "MIT",
+      "native_entrypoint": "docetl run",
+      "status": "cloned-and-pinned"
+    },
+    {
+      "name": "langextract",
+      "remote": "https://github.com/google/langextract.git",
+      "path": "integrations/upstream/langextract",
+      "commit": "e086340b154a7f377946f6ca1679b518a588b15a",
+      "license": "Apache-2.0",
+      "native_entrypoint": "langextract.extract",
+      "status": "cloned-and-pinned"
+    },
+    {
+      "name": "content-analysis-plugin",
+      "remote": "https://github.com/PeterMalmkjaer/content-analysis-plugin.git",
+      "path": "integrations/upstream/content-analysis-plugin",
+      "commit": "8fff8875e311022da83de4e1f36e40d4bf121c85",
+      "license": "dual-license (academic/non-commercial free; commercial license required)",
+      "native_entrypoint": "content-analysis skill + validator",
+      "status": "cloned-and-pinned"
+    },
+    {
+      "name": "aicoe",
+      "remote": "https://github.com/retkowski/aicoe.git",
+      "path": "integrations/upstream/aicoe",
+      "commit": "7079f5c79c5bebca81bbb04adf320271c749aad6",
+      "license": "AGPL-3.0",
+      "native_entrypoint": "python cli.py",
+      "status": "cloned-and-pinned"
+    },
+    {
+      "name": "LLMCode",
+      "remote": "https://github.com/PerttuHamalainen/LLMCode.git",
+      "path": "integrations/upstream/LLMCode",
+      "commit": "1fbea4b190cb6742a86ad58b3be0a1f418469330",
+      "license": "MIT",
+      "native_entrypoint": "llmcode.coding.code_texts",
+      "status": "cloned-and-pinned"
+    },
+    {
+      "name": "socialscikit",
+      "remote": "https://github.com/Baron-Sun/socialscikit.git",
+      "path": "integrations/upstream/socialscikit",
+      "commit": "66521bbc98f92f0728eaf45a2fd44311b938f1bd",
+      "license": "MIT",
+      "native_entrypoint": "socialscikit quantikit/qualikit",
+      "status": "cloned-and-pinned"
+    }
+  ],
+  "policy": {
+    "source_code": "use upstream code through submodules; do not rewrite algorithms as lookalikes",
+    "model_calls": "disabled unless runner receives --allow-llm",
+    "evidence": "every result must carry document/segment/evidence IDs and upstream commit",
+    "data": "canonical JSONL is derived only after normalization report passes"
+  },
+  "known_gates": [
+    "Content Analysis Plugin has a dual academic/non-commercial license.",
+    "AICoE is AGPL-3.0; review deployment boundary before distribution.",
+    "LLMCode requirements_notebooks pins old matplotlib; install in an isolated environment.",
+    "SocialSciKit and DocETL have heavy optional dependencies."
+  ]
+}

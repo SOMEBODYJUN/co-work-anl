@@ -424,6 +424,12 @@ def clone_for_start(repo, remote, target, env, *, sparse_paths=None):
                 run(checkout, "sparse-checkout", "set", "--no-cone", "--",
                     *OPEN_PATTERNS, *sparse_paths, env=env, timeout=TRANSFER_TIMEOUT)
             checkout.rename(repo)
+            # The college-analyses branch pins real upstream projects as
+            # submodules. A fresh clone must initialize those gitlinks before
+            # the caller can inspect or run the six native tools.
+            if (repo / ".gitmodules").is_file():
+                run(repo, "submodule", "update", "--init", "--recursive", "--depth=1",
+                    env=env, timeout=TRANSFER_TIMEOUT)
         return True
 
 
@@ -497,6 +503,9 @@ def open_repo(args):
                     kind = run(repo, "cat-file", "-t", "HEAD:" + name, env=env, check=False)
                     paths.append(str(PurePosixPath(name).parent) if kind.stdout.strip() == b"blob" else name)
             run(repo, "sparse-checkout", "add", "--", *paths, env=env, timeout=TRANSFER_TIMEOUT)
+        if (repo / ".gitmodules").is_file():
+            run(repo, "submodule", "update", "--init", "--recursive", "--depth=1",
+                env=env or auth(repo, args, bind=False), timeout=TRANSFER_TIMEOUT)
         run(repo, "config", "--local", "wcg.branch", target)
         bind_auth(repo, args, mode)
     head = value(repo, "rev-parse", "HEAD")

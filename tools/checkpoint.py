@@ -187,6 +187,16 @@ def audit_outgoing(repo, head, remote_tip, paths):
             if not entry:  # A deletion still participates in the scope check.
                 continue
             mode, kind, object_id = entry.split(b"\t", 1)[0].split()
+            if mode == b"160000" and kind == b"commit":
+                # A pinned upstream repository is an intentional gitlink. Only
+                # allow it when the parent checkout declares the path in its
+                # .gitmodules; other non-regular entries remain rejected.
+                declared = git(repo, "config", "--file", ".gitmodules", "--get-regexp", "path", check=False)
+                paths_declared = {line.split(None, 1)[1].decode() for line in declared.stdout.splitlines()
+                                  if b" " in line}
+                if name not in paths_declared:
+                    raise Stop("Outgoing gitlink is not declared in .gitmodules: " + name)
+                continue
             if mode not in (b"100644", b"100755") or kind != b"blob":
                 raise Stop("Outgoing nonregular file needs explicit handling: " + name + " at " + commit)
             if object_id not in checked_blobs:

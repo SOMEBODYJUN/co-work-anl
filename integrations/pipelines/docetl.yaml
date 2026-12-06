@@ -1,0 +1,35 @@
+# Native DocETL pipeline. It is intentionally a small, reviewable first pass;
+# the bridge records every source span before later stages add codes or themes.
+datasets:
+  documents:
+    path: integrations/normalized/corpus.jsonl
+    type: file
+
+default_model: gpt-4o-mini
+
+system_prompt:
+  dataset_description: Canonical Chinese postgraduate-research documents with stable source IDs and exact paragraph spans.
+  persona: A cautious research assistant. Extract only claims supported by the document and keep evidence text verbatim.
+
+operations:
+  - name: extract_research_signals
+    type: map
+    prompt: |
+      Read the document below. Return only structured signals that are explicitly supported by the text.
+      Keep a short verbatim quote for every signal. Do not infer admissions probabilities or repair missing facts.
+      Document ID: {{ input.document_id }}
+      Text: {{ input.text }}
+    output:
+      schema:
+        signals: list[dict]
+
+pipeline:
+  steps:
+    - name: extract
+      input: documents
+      operations:
+        - extract_research_signals
+  output:
+    type: file
+    path: integrations/runs/college-analyses/docetl/results.jsonl
+    intermediate_dir: integrations/runs/college-analyses/docetl/intermediate

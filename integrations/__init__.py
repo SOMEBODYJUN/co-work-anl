@@ -1,0 +1,1 @@
+"""College-analyses integration bridge."""

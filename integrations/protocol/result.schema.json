@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "college-analyses.result/v1",
+  "type": "object",
+  "required": ["schema_version", "run_id", "tool", "document_id", "status", "provenance"],
+  "properties": {
+    "schema_version": {"const": "college-analyses.result/v1"},
+    "run_id": {"type": "string"},
+    "tool": {"enum": ["docetl", "langextract", "content-analysis-plugin", "aicoe", "LLMCode", "socialscikit"]},
+    "document_id": {"type": "string"},
+    "segment_id": {"type": ["string", "null"]},
+    "entity_id": {"type": ["string", "null"]},
+    "event_id": {"type": ["string", "null"]},
+    "evidence_id": {"type": ["string", "null"]},
+    "label": {"type": ["string", "null"]},
+    "value": {},
+    "evidence_span": {"type": ["string", "null"]},
+    "char_start": {"type": ["integer", "null"]},
+    "char_end": {"type": ["integer", "null"]},
+    "status": {"enum": ["ok", "review", "error", "incomplete"]},
+    "error": {"type": ["object", "null"]},
+    "provenance": {"type": "object", "required": ["source_document_id", "upstream_commit"]}
+  }
+}
