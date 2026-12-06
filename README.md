@@ -6,6 +6,8 @@
 
 **当前论文大纲。** [作者口述版](research/manuscripts/dd2/DD2_outline_and_pro_handoff.md#dd-paper-author-outline)以历史叙事串起摘要与引言，随后为 DD1、DD2、DD3、近端参数选择与结论。引言给指数解释及存在引理陈述，DD3 承接其证明；DD2 以长度边界引出比较级数及耦合长度势。各章链接到已备的证明和例子。
 
+**DD 对象空间。** [C485–C488](research/topics/dd2/dd_object_space.md) 用归一化近端步的紧集打包完整原图，得到比例、路长与非齐次尺度三个相连的空间。两指数成为可压缩的坐标，收敛和实际长度在对象空间有各自的拓扑分层。
+
 **DD 指数与商距离。** [C482–C484](research/topics/dd2/index_quotient.md) 给联合净余量的商距离及其物理计步、尾长控制，证明 DD1 同边配对可强于两个独立的最优指数，并定位普通芽商和径向商丢失实际长度的情形。
 
 **DD 的步长反演。** [C479–C481](research/topics/dd2/parameter_selection.md)给指定下降目标的两支 \(\lambda\) 阈值、原算子角度与线性误差界下的共同可解和变步长有限长度，以及任意小步长扩张的完整例。DD2 的缩窗极限按固定参数另核。

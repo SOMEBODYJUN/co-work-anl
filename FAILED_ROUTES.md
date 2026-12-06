@@ -1215,3 +1215,8 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F168 · 用单一指数等价类判定 DD 实际尾长
 
 完整原近端可在同一初值与同一径向历史下有三种不同的点行为；不同数据也能有完全相同的锐降距包络，却一边有实际无限尾、一边有共同有限尾。固定通常的一致范数后，连严格 DD2 证书的芽商也只有平凡拓扑。见 [C484](research/topics/dd2/index_quotient.md#dd-index-quotient-obstructions)。DD1 的同一锐比例类不能统一长度系数，[C483](research/topics/dd2/index_quotient.md#dd1-paired-index) 给在原自由完整类的准确系数。临界 DD2 若只取原模、缺陷主项的相对等价，[WR9–WR10](research/canonical/dd2_power_defect_finite_length.md#dd2-power-condition-weakening) 的对数例已经分离长度。可回收的路线是保留联合净余量及实际步支付，证书的商和物理原算子扰动各按自己的度量建立桥。
+
+<a id="f169"></a>
+## F169 · 将比例包的精确乘法转授任意原图复合
+
+[完整角依赖模型](research/topics/dd2/dd_object_space.md#dd-object-phases)的两支在每两步使半径乘 \(1/4\)，而同一比例包的齐次代表可每步乘 \(2\)。两个原图的两步比例包也不同。闭比例包忘掉了下一步所处方向，只能在齐次饱和代表上把复合精确变成集合乘法；保半径的连续包仍需独立的径向可选择性。希望获得一般原图的精确复合，需要保留可拼接状态或同一宏步标签。

@@ -1450,6 +1450,30 @@
 | --- | --- | --- | --- |
 | E795 | [DD2-GENERAL-MONOTONE-EXACT-TAIL · C472 单调缺陷与可逆原模的准确混支全尾](topics/dd2/functional_power_recovery.md#general-monotone-defect-exact-tail) | conditional → [DD-INDEX-QUOTIENT-OBSTRUCTIONS · C484 严格芽商及径向包络障碍](topics/dd2/index_quotient.md#dd-index-quotient-obstructions) | C484-v1 中的同包络例：固定共同 μ=(a→a+a^(5/2))⁻¹，两份严格可逆模和非减缺陷数据有严格原认证、共同最坏径向迭代；一份由完整图实现无限实际尾，另一份在自由闭目标全类给有限尾。该边只载同包络例，另两个障碍有直接证明。；**derived-checked** |
 
+## 平面完整 DD 图的对象商
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E796 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD-OBJECT-SPACE · C485 DD 原图商、真指数和预算拓扑](topics/dd2/dd_object_space.md#dd-object-space) | C485-v1：固定 λ、单点目标、全域闭图完整近端、零驻定及比例有界，按归一化共轭紧比例包取商。Hausdorff 商拓扑、完整原图截面和全域真指数；有限预算域的洞在明确曲线上出现。；**derived-checked** |
+
+## DD 比例包的全体空间分层
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E797 | [DD-OBJECT-SPACE · C485 DD 原图商、真指数和预算拓扑](topics/dd2/dd_object_space.md#dd-object-space) | conditional → [DD-OBJECT-PHASES · C486 比例包拓扑锥与收敛和长度层](topics/dd2/dd_object_space.md#dd-object-phases) | C486-v1：测地锥、准确临界距离、同指数纤维中的 Hilbert 立方与跨相路径、凸化及实际长度。齐次代表精确复合；任意原图等包不能保证同轨道。；**derived-checked** |
+
+## 实际路长的末端度量商
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E798 | [DD-OBJECT-SPACE · C485 DD 原图商、真指数和预算拓扑](topics/dd2/dd_object_space.md#dd-object-space) | conditional → [DD-COST-SPACE · C487 累计路长包的开度量商](topics/dd2/dd_object_space.md#dd-cost-space) | C487-v1：复乘子及归一累计原长度，按同标签实现全部宏步紧包。投影保乘法且把同半径球送到同半径球，独立重选标签可能扩大实际包。；**derived-checked** |
+
+## 非齐次 DD 的尺度结构
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E799 | [DD-COST-SPACE · C487 累计路长包的开度量商](topics/dd2/dd_object_space.md#dd-cost-space) | conditional → [DD-SCALE-SPACE · C488 非齐次尺度包与临界纤维](topics/dd2/dd_object_space.md#dd-scale-space) | C488-v1：有界尺度窗一致 Hausdorff，按实际更新半径组合为连续乘法。缩放到零尺度是同态强变形收缩。固定恒等切包的单位盘子空间，趋零性质余稠同时失败稠密。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
