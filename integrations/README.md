@@ -52,13 +52,26 @@ python3 -m integrations.bridge.runner --execute langextract --allow-llm \
 - `segments`：稳定的 `segment_id`、精确 `char_start`/`char_end` 和原文片段；
 - `comments`、`evidence`、`labels`：后续阶段追加的结构化槽位；
 - `provenance`：原始文件 SHA、物理行号、解析方式和字符数；
-- `status`：`ready`、`review` 或 `quarantined`。
+- `status`：规范化阶段使用 `ready`、`ready-with-quarantine` 或 `quarantined`。这表示输入解析和来源保全状态，不表示已经完成抽取、编码或证据审查。
 
 每个上游结果必须通过 [`result.schema.json`](protocol/result.schema.json) 回写 `run_id`、工具名、源文档/段落 ID、证据 ID、原文区间、上游 commit 和状态。没有精确原文支撑的模型输出只能标为 `review` 或 `incomplete`。
 
+规范化输入是后续阶段的起点。当前 `normalized/corpus.jsonl` 的 2,234 行均为 `ready`，其中 `comments`、`evidence` 和 `labels` 为空是预期状态，表示尚未运行六个分析阶段；它们不能被当作已经产生研究结论。下游阶段必须以追加的 result JSONL 保存抽取、编码和复核结果，并在提交报告前逐行校验 `result.schema.json`。`bridge.validate` 目前只检查规范化 JSONL 的基本字段、重复 ID 和段落坐标，不替代完整 JSON Schema 校验，也不证明结果已经具备证据。
+
 ## 已识别的资料问题
 
-原始资料中 `corpus_v3.jsonl` 有 2,234 个文档 ID，但 13 个物理行属于两条记录的未转义换行。规范化器已实测修复 `XH-319B724CE5` 和 `ZH-29BBE68815`，输出 2,234 条唯一记录、无隔离项，详见 `normalized/normalization_report.json`。旧的 v2、CSV、site 统计和 Windows 硬编码脚本均保留在 `source/` 作为历史输入，不能与 v3 主表混算；正式分析前应以规范化报告和 `source_registry.csv` 的版本为准。
+原始资料中 `corpus_v3.jsonl` 有 2,234 个文档 ID，但 13 个物理行属于两条记录的未转义换行。规范化器已实测修复 `XH-319B724CE5` 和 `ZH-29BBE68815`，输出 2,234 条唯一记录、无隔离项，详见 `normalized/normalization_report.json`。旧的 `corpus_v2.jsonl`/`corpus_v2_index.csv`、`cases_*.csv`、申请者/去向等派生表、`site/index.html` 和 Windows 硬编码脚本均保留在 `source/` 作为历史输入或审计对照，不能作为 canonical 输入，也不能与 v3 主表混算。正式分析以规范化文件、其 SHA256 和 `normalization_report.json` 为准。年份筛选（2024–2026 主样本）属于分析阶段，不能通过把旧年份或未知年份静默删除来改变规范化记录数。
+
+## 测试入口与状态边界
+
+桥接测试依赖 `integrations` 包的导入路径。请在仓库目录 `co-work-anl/` 内运行，或显式设置 `PYTHONPATH`；从其上层工作目录直接执行会得到 `ModuleNotFoundError: No module named 'integrations'`。
+
+```bash
+cd co-work-anl
+python3 -m unittest discover -s integrations/tests -v
+```
+
+测试通过只证明规范化快照、六个 pinned upstream 和运行计划满足当前静态合同。它不代表任何外部模型已经调用，也不代表六个项目已经完成中文语料端到端运行。
 
 ## 当前边界
 
