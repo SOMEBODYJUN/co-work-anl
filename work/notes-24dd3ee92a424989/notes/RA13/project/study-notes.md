@@ -196,7 +196,7 @@ $x\mapsto f(x)=1$。
 
 $f(x)=1$，$f(x)=0$ a.e. 于 $N$。
 
-在零测集上可以说任意。
+在零测集上可以谈任意。
 
 > [!info] 【例题解答】
 > 在完备测度空间中，若 $f$ 可测且 $f=g$ 在一个可测零测集之外成立，则 $g^{-1}((a,\infty])$ 与 $f^{-1}((a,\infty])$ 的对称差是该零测集的子集，因完备性而可测。反之，测度完备性可由此性质推出：对可测零测集 $N$ 的任意子集 $A$，$\chi_A=0$ a.e.；若 a.e. 修改总保持可测性，则 $A=\{\chi_A>1/2\}$ 可测。反例可取$[0,1]$ 上的 Borel σ-代数与 Lebesgue 概率测度的 Borel 限制，从 Cantor 零测集中选非 Borel 子集 $A$。 在可测零测集 $N$ 上，常值 1 与常值 0 逐点不同仍然 a.e. 相等，例外集是 $N$ 本身。 例中的 $N$ 若指可测零测集，常值 1 与 0 的 a.e. 比较成立；若指自然数集并配计数测度，则不成立。单凭原写法不能把该例解释为计数测度。
@@ -286,10 +286,10 @@ $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
 lemma. $\{a_n\}\subset[0,+\infty]$。
 
-$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to a$。
+$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 
 > [!info] 【补证】
-> 扩展非负数列 $a_n\to a$ 当且仅当每个子列都有趋于 $a$ 的再子列。必要性直接；若不收敛，取 $a$ 的一个邻域，能选一条每项均在其外的子列，矛盾。可用 $x\mapsto x/(1+x)$ 把 $\infty$ 映到 1 来理解端点邻域。
+> 扩展非负数列 $a_n\to a$ 当且仅当每个子列都有趋于 $a$ 的再子列。必要性直接；若不收敛，取 $a$ 的一个邻域，能选一条每项均在其外的子列，矛盾。可用 $x\mapsto x/(1+x)$ 把 $\infty$ 映到 1 来理解端点邻域。 这一步的目标极限记号始终是 $a$；原稿右端手写的 $g$ 在此没有定义，统一作 $a$。
 
 任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
 
@@ -301,7 +301,7 @@ $\forall x\in E_i\setminus N,\ f(x)\ge c_i$。
 
 若 $c_i>0$，则 $f(x)>\alpha c_i\quad\forall\alpha\in(0,1)$。
 
-由 (△) 可知，$\exists j(x)$ s.t. $f_{n_{k_j}}(x)>\alpha c_i\quad\forall j\ge j(x)$。
+由 (△) 可知，$\exists j(x)$ s.t. $f_{n_k}(x)>\alpha c_i\quad\forall j\ge j(x)$。
 
 $\Rightarrow f_{n_{k_j}}(x)\ge\alpha c_i\quad\forall j\ge j(x)$。
 
@@ -325,12 +325,12 @@ $N$ 是零测集。
 
 $\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
 
-且 $G_{i,j}\subset E_{n_{k_j},i}\subset E_i$。
+且 $G_{i,j}\subset E_{n_{k_j}}\subset E_i$。
 
 $m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。
 
 > [!info] 【订正】
-> 原稿这行在三个测度值之间画了类似 $\subset$ 的符号。集合层面是 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$；取测度后应为 $m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。
+> 原稿这行在三个测度值之间画了类似 $\subset$ 的符号。集合层面是 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$；取测度后应为 $m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。 原稿严格阈值行未给函数下标写足 $j$，另有一行中间集合未写层下标。计算中都沿选出的再子列 $f_{n_{k_j}}$，并把相应阈值集写作 $E_{n_{k_j},i}$。
 
 令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
 
@@ -376,7 +376,7 @@ Pf. $f,g$ 有 $\{\varphi_n\},\{\psi_n\}\subset S^+(E)$。
 
 $\varphi_n\to f,\quad\psi_n\to g$。
 
-$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi_n(x)=g$。
+$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi(x)=g$。
 
 $\varphi_n\uparrow,\quad\psi_n\uparrow$。
 

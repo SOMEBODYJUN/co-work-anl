@@ -148,7 +148,7 @@ $x\mapsto f(x)=1$。
 
 $f(x)=1$，$f(x)=0$ a.e. 于 $N$。
 
-在零测集上可以说任意。
+在零测集上可以谈任意。
 
 ## 原稿第 6 页
 
@@ -234,7 +234,7 @@ $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
 lemma. $\{a_n\}\subset[0,+\infty]$。
 
-$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to a$。
+$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 
 任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
 
@@ -248,7 +248,7 @@ $\forall x\in E_i\setminus N,\ f(x)\ge c_i$。
 
 若 $c_i>0$，则 $f(x)>\alpha c_i\quad\forall\alpha\in(0,1)$。
 
-由 (△) 可知，$\exists j(x)$ s.t. $f_{n_{k_j}}(x)>\alpha c_i\quad\forall j\ge j(x)$。
+由 (△) 可知，$\exists j(x)$ s.t. $f_{n_k}(x)>\alpha c_i\quad\forall j\ge j(x)$。
 
 $\Rightarrow f_{n_{k_j}}(x)\ge\alpha c_i\quad\forall j\ge j(x)$。
 
@@ -272,7 +272,7 @@ $N$ 是零测集。
 
 $\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
 
-且 $G_{i,j}\subset E_{n_{k_j},i}\subset E_i$。
+且 $G_{i,j}\subset E_{n_{k_j}}\subset E_i$。
 
 $m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。
 
@@ -314,7 +314,7 @@ Pf. $f,g$ 有 $\{\varphi_n\},\{\psi_n\}\subset S^+(E)$。
 
 $\varphi_n\to f,\quad\psi_n\to g$。
 
-$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi_n(x)=g$。
+$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi(x)=g$。
 
 $\varphi_n\uparrow,\quad\psi_n\uparrow$。
 

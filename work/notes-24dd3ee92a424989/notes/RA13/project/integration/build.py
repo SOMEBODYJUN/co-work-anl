@@ -90,7 +90,7 @@ def main():
             status = "unresolved" if unit["status"] == "unresolved" else "resolved"
             item = {
                 "id": source_id, "page_id": page, "region_ids": regions, "bbox_px": bbox,
-                "label": f'{unit["kind"]}｜{unit["label"]}', "status": status,
+                "label": f'{unit["kind"]}｜{unit.get("label_override", unit["label"])}', "status": status,
                 "transcription_target_ids": [f"T-{source_id}"], "study_target_ids": [f"S-{source_id}"],
                 "evidence_ids": [f"image:{value}" for value in [page] + regions],
             }

@@ -103,7 +103,7 @@ recovered(
     "将 a.e. 收敛推出依测度收敛的方向与上文互换，有限测度足以控制误差尾并集。",
     "无限测度上递增的区间示性函数可逐点趋于 1 而不依测度趋于 1，证实原旁注是在限制反向。",
 )
-update("p0008", "可测性与加权测度旁注",
+update("p0008", "可测性与加权测度旁注", label_override="可测性与抽象测度旁注",
        text=r"且易验证 $E_{n,i}$ 可测，（这个定理对抽象测度也成立）。")
 update("p0009", "第二次测度夹逼", text=r"$m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。")
 recovered(
@@ -124,6 +124,17 @@ update("p0010", "用阈值集估计积分",
        text=r"$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。")
 update("p0010", "单调非负序列",
        text=r"$f_n$ 对 $n$ 递增，非负可测，就有积分极限。")
+
+update("p0005", "零测集旁注", text="在零测集上可以谈任意。")
+update("p0011", "再次写逐点等式",
+       text=r"$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi(x)=g$。")
+
+update("p0008", "数列收敛的子列刻画",
+       text=r"$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。")
+update("p0009", "点态收敛导出最终的严格下界",
+       text=r"由 (△) 可知，$\exists j(x)$ s.t. $f_{n_k}(x)>\alpha c_i\quad\forall j\ge j(x)$。")
+update("p0009", "再夹住单个阈值集",
+       text=r"且 $G_{i,j}\subset E_{n_{k_j}}\subset E_i$。")
 
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)

@@ -1,0 +1,180 @@
+{
+  "page_id": "p0011",
+  "layout": "黑笔。页顶返回良定义，中段补非负积分线性性质，页尾写逐项积分与部分和提示。",
+  "regions": {
+    "p0011-r1c1": "上部良定义解释左段及次行「良定义」，接「证明：非负可测的线性性质」和等号第一段；底缘露 Pf。",
+    "p0011-r1c2": "上部续「一般积分的」；中下续 $b\\int_Eg$，底部露证明括号，其余白。",
+    "p0011-r2c1": "从线性证明的简单函数列到两条点态极限、两列的上箭头，再到简单函数线性式左半。",
+    "p0011-r2c2": "左侧依序接 $S^+(E)$、$g$、$b\\int_E\\psi_n$；右部白。",
+    "p0011-r3c1": "顶部重叠线性式，见左式下方箭头与目标；接逐项可积的条件、逐项积分式左半及“用部分和即可”。",
+    "p0011-r3c2": "上缘接线性式右端，底部接求和右边的 $f_n dx$，其余白。"
+  },
+  "units": [
+    {
+      "bbox": [
+        154,
+        322,
+        2192,
+        585
+      ],
+      "kind": "解释",
+      "text": "这个结果说明用简单函数积分定义一般积分的良定义。",
+      "label": "由收敛定理解释良定义",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        159,
+        689,
+        1166,
+        850
+      ],
+      "kind": "证明标题",
+      "text": "证明：非负可测的线性性质。",
+      "label": "线性性质的证明",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        326,
+        910,
+        1420,
+        1143
+      ],
+      "kind": "性质",
+      "text": "$\\displaystyle\\int_E(af+bg)=a\\int_E f+b\\int_Eg$。",
+      "label": "积分的非负线性",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        258,
+        1194,
+        1464,
+        1394
+      ],
+      "kind": "证明步骤",
+      "text": "Pf. $f,g$ 有 $\\{\\varphi_n\\},\\{\\psi_n\\}\\subset S^+(E)$。",
+      "label": "选两列简单函数",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        364,
+        1433,
+        1176,
+        1620
+      ],
+      "kind": "证明步骤",
+      "text": "$\\varphi_n\\to f,\\quad\\psi_n\\to g$。",
+      "label": "逼近 f 与 g",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        124,
+        1692,
+        1223,
+        1894
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\lim_{n\\to\\infty}\\varphi_n(x)=f(x)$，且 $\\lim\\psi(x)=g$。",
+      "label": "再次写逐点等式",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        184,
+        1929,
+        616,
+        2133
+      ],
+      "kind": "证明步骤",
+      "text": "$\\varphi_n\\uparrow,\\quad\\psi_n\\uparrow$。",
+      "label": "两列都递增",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        197,
+        2162,
+        1461,
+        2397
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\int_E(a\\varphi_n+b\\psi_n)=a\\int_E\\varphi_n+b\\int_E\\psi_n$。",
+      "label": "在简单函数上用线性",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        307,
+        2377,
+        710,
+        2760
+      ],
+      "kind": "箭头及目标式",
+      "text": "左积分下方画向下箭头，指向 $\\displaystyle\\int_E(af+bg)$。",
+      "label": "从简单函数积分取极限",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        128,
+        2816,
+        1114,
+        2974
+      ],
+      "kind": "定理条件",
+      "text": "Th. 逐项可积，设 $f_n\\in M^+$。",
+      "label": "非负级数逐项积分",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        352,
+        3041,
+        1381,
+        3236
+      ],
+      "kind": "定理结论",
+      "text": "$\\displaystyle\\int\\sum f_n(x)\\,dx=\\sum\\int_E f_n\\,dx$。",
+      "label": "交换非负求和与积分",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        175,
+        3221,
+        702,
+        3367
+      ],
+      "kind": "证明提示",
+      "text": "用部分和即可。",
+      "label": "递增部分和",
+      "status": "readable"
+    }
+  ],
+  "issues": [
+    {
+      "label": "非负线性的系数范围",
+      "bbox": [
+        326,
+        910,
+        1420,
+        1143
+      ],
+      "note": "原文未显写 a,b 的范围；标题和证明使用 a,b≥0（约定 0·∞=0），或在已知 f,g 可积时做实系数线性扩展。右端分别用 MCT。"
+    },
+    {
+      "label": "逐项积分的证明",
+      "bbox": [
+        175,
+        3221,
+        702,
+        3367
+      ],
+      "note": "设 S_N=∑_{n=1}^Nf_n，S_N↑∑f_n；用有限非负线性得 ∫S_N=∑_{n=1}^N∫f_n；最后用 MCT。允许两边为 +∞。"
+    }
+  ]
+}
