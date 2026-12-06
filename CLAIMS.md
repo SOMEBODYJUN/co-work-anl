@@ -4353,3 +4353,25 @@
 - **Status**：`derived-checked`。直接完整求根，文献对照只核已指定的条件。
 - **Exact Statement / Evidence**：[参数例](research/topics/dd2/parameter_selection.md#dd-parameter-small-step-examples) 的三个模型，均以真实原算子和完整原关系计算。平面 \(F=-I+2Q\) 每个正步长满域唯一，严格下降恰为 \(\lambda>2/5\)，锚缺陷比趋零仍可实际扩张。\(F=Q,\lambda_k=(k+1)^{-1/2}\) 每步收缩、点趋零且无限长。实线 \(F(y)=(2+\sin(1/|y|))y\)（\(F(0)=0\)）每个正步长完整覆盖且所有输出距比至多 \(1/(1+\lambda)\)，却因任意小同输入异根，对每个固定正步长都否定 Luke–Tam Definition 2 的局部全对条件。
 - **Scope / Related Files**：第一例也可反解 Luke–Tam 的显式门，其证明 (29) 结合真残差恢复相同的实际能量因子。第三例只分离指定图前件。不同缺口和可回收结果见 [F166](FAILED_ROUTES.md#f166)。
+
+<a id="c482"></a>
+## C482-v1 · DD2 临界联合余量的商距离和物理渐近
+
+- **Status**：`derived-checked`
+- **Exact Statement / Objects**：有限维原近端及某最近输入锚，完整真残差模为严格增全域同胚 \(\psi\)，原 \(\Phi=-D\)，\(D\) 连续非减且 \(D(0)=0\)。置 \(g=\lambda\psi^{-1}\)、\(\epsilon=g^2/2-D\)。固定 \(1<m<2,\nu>2m,\beta\in\mathbb R\)；\(g/t^m\) 和 \(\epsilon/[t^\nu\log(e/t)^\beta]\) 在小窗均有正常数两侧界。
+- **Conclusion / Evidence**：[IQ1–IQ8、IQ7a](research/topics/dd2/index_quotient.md#dd2-compensation-quotient) 给两份数据的对数余量商。最坏计步 \(N(u;t_0)\sim\int_u^{t_0}t/\epsilon(t)\,dt\)，有限侧准确实际尾 \(W(t)\sim\int_0^t u g(u)/\epsilon(u)\,du\)。两代表的计步与有限尾比值分别受 \(e^{\pm d_\epsilon}\)、\(e^{\pm(d_g+d_\epsilon)}\) 约束。常乘扰动给锐端点。允许有符号余量的 \(w=t^\nu\log(e/t)^\beta\) 加性商中，从 \(\epsilon=Aw\) 到坏保证的准确距离为 \(A\)。有限侧即使限制坏证书仍严格下降，该半径也精确。
+- **Dependencies / Scope**：C472 的准确包络和同图实现，能量坐标精确差及总变差壳层求和。C424/WR9–WR10 已覆盖固定幂模的长度门；本项增加联合非光滑扰动和首项。反向只属自由闭目标完整图类，局部正向须覆盖及位置预算。仅核本页对象，未声称公开首创。
+
+<a id="c483"></a>
+## C483-v1 · DD1 同边指数配对与真实扰动球的锐分离
+
+- **Status**：`derived-checked`
+- **Exact Statement / Evidence**：[IQ9–IQ14](research/topics/dd2/index_quotient.md#dd1-paired-index) 给常数 \(L,\sigma\) 的锐距离比例 \(\kappa\) 与准确长度系数 \(\kappa/[L(1-\kappa)]\)，以及独立对数指数误差下到临界曲线的距离 \(r_*\)。同 \(\kappa\) 的系数可无界。平面 \(M=-I+2Q\)，单位步，连续单值全图扰动 \(F(y)=My+e(y)\) 帽为 \(\sup_{y\ne0}\|e(y)\|/\|y\|\)。全部选择点收敛的锐半径为 \(1\)；\(\varepsilon<1\) 时，最坏距离比 \(1/(2-\varepsilon)\)，实际尾系数 \(B_\varepsilon=\max_{|z-2i|\le\varepsilon}|z-1|/(|z|-1)\)。在半径 \(19/20\) 内有一个完整真实图，其两个独立最优指数不通过原 DD1 严格门，同边配对给锐 \(20/21\)。达到最慢距离的常数乘子未达到最长尾。
+- **Dependencies / Scope**：C400、C472，和具体原图上的完整根估计与 Brouwer 覆盖。直接范数基线已有此原图收敛半径，配对改进的是矩形证书。证书的对数距离与原算子相对扰动是两种对象。仅在 \(t,a>0\) 且 \(\rho>0\) 的受检边使用比值，零输出、零驻定与留域按原合同。
+
+<a id="c484"></a>
+## C484-v1 · 可行芽商及径向历史丢失实际长度
+
+- **Status**：`derived-checked`
+- **Exact Statement / Evidence**：[三个反例](research/topics/dd2/index_quotient.md#dd-index-quotient-obstructions)。连续非减的严格正预算类中，普通一致拓扑按小窗相等取芽商，所有等价类稠密，所得商多点且仅有平凡拓扑。平面多值多项式 \(F(v,z)=\{(v^3,bv^2):b\in\{-1,0,1\}\}\) 在同一完整图、真实 \(\psi(\rho)=\rho^{1/3}\)、零缺陷、同一初值下共享整条径向历史，却有有限长收敛、无界漂移及有界不点收敛的选择。另用同一 \(\mu=(a\mapsto a+a^{5/2})^{-1}\) 和两套可逆原模、非减负缺陷预算给完全相同的准确包络，但最坏实际尾分别无限、有限。
+- **Dependencies / Scope**：C177 的拓扑对照，C472 的完整图锐尾及显式三分支原图。否定按相同径向历史、准确包络或普通一致芽商判定原物理尾的推断。较弱幂模反例不影响原完整 DD1 的线性步长与尾长结论。

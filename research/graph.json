@@ -5752,6 +5752,24 @@
       "label": "C481 小步障碍与缩放图分离",
       "file": "topics/dd2/parameter_selection.md#dd-parameter-small-step-examples",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-COMPENSATION-QUOTIENT",
+      "label": "C482 DD2 联合余量商与物理计步、尾长",
+      "file": "topics/dd2/index_quotient.md#dd2-compensation-quotient",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-PAIRED-INDEX",
+      "label": "C483 DD1 同边指数与原算子扰动球",
+      "file": "topics/dd2/index_quotient.md#dd1-paired-index",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-INDEX-QUOTIENT-OBSTRUCTIONS",
+      "label": "C484 严格芽商及径向包络障碍",
+      "file": "topics/dd2/index_quotient.md#dd-index-quotient-obstructions",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -14867,6 +14885,40 @@
       "output": "DD-PARAMETER-RAW-ANGLE",
       "relation": "conditional",
       "scope": "C480-v1：连续单值有限维，指定零点闭球上原图角度 μ<1 对所有相关锚成立且真线性误差界有效。球面同伦给所有正λ的球内根，两种支付给指定目标比例的共同可行半直线。严格位置预算下全部允许变步轨道有限长并趋S。范围为局部允许根。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E793",
+      "topic": "DD2 临界补偿与准确物理尾",
+      "inputs": [
+        "DD2-GENERAL-MONOTONE-EXACT-TAIL"
+      ],
+      "output": "DD2-COMPENSATION-QUOTIENT",
+      "relation": "conditional",
+      "scope": "C482-v1：原最近输入锚、完整真残差、D非负连续非减、原严格可逆ψ。固定1<m<2、ν>2m，g与正余量ε分别可比t^m、t^ν log(e/t)^β。能量坐标与壳总变差给真计步、有限实际最坏尾首项和任意两证书之间的锐乘法界。允许有符号余量的加性商给临界半径A。反向属自由闭目标完整图；局部正向另核覆盖和位置。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E794",
+      "topic": "DD1 同边指数的真实扰动分离",
+      "inputs": [
+        "RSL-FACTOR",
+        "DD2-GENERAL-MONOTONE-EXACT-TAIL"
+      ],
+      "output": "DD1-PAIRED-INDEX",
+      "relation": "conditional",
+      "scope": "C483-v1：常数DD1严格侧同准确距离比例的共同最坏长度系数可无界。连续平面单位步扰动球 F=(-I+2Q)y+e(y) 的实际锐半径1；一个完整图的独立最佳指数不能认证，严格配对可认证。原相对算子距离不等同证书对数距离。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E795",
+      "topic": "准确径向包络丢失长度支付",
+      "inputs": [
+        "DD2-GENERAL-MONOTONE-EXACT-TAIL"
+      ],
+      "output": "DD-INDEX-QUOTIENT-OBSTRUCTIONS",
+      "relation": "conditional",
+      "scope": "C484-v1 中的同包络例：固定共同 μ=(a→a+a^(5/2))⁻¹，两份严格可逆模和非减缺陷数据有严格原认证、共同最坏径向迭代；一份由完整图实现无限实际尾，另一份在自由闭目标全类给有限尾。该边只载同包络例，另两个障碍有直接证明。",
       "status": "derived-checked"
     }
   ]

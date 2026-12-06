@@ -1432,6 +1432,24 @@
 | --- | --- | --- | --- |
 | E792 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [PPA-TWO-ANCHOR-ANGLE · C381 双最近零锚的角度与误差界锐门](topics/common_structure/two_anchor_angle_inverse.md#two-anchor-angle) ∧ [DD-PARAMETER-INVERSE · C479 DD 补偿的步长反演](topics/dd2/parameter_selection.md#dd-parameter-inversion) | conditional → [DD-PARAMETER-RAW-ANGLE · C480 原算子角度与变步长有限长](topics/dd2/parameter_selection.md#dd-parameter-raw-angle) | C480-v1：连续单值有限维，指定零点闭球上原图角度 μ<1 对所有相关锚成立且真线性误差界有效。球面同伦给所有正λ的球内根，两种支付给指定目标比例的共同可行半直线。严格位置预算下全部允许变步轨道有限长并趋S。范围为局部允许根。；**derived-checked** |
 
+## DD2 临界补偿与准确物理尾
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E793 | [DD2-GENERAL-MONOTONE-EXACT-TAIL · C472 单调缺陷与可逆原模的准确混支全尾](topics/dd2/functional_power_recovery.md#general-monotone-defect-exact-tail) | conditional → [DD2-COMPENSATION-QUOTIENT · C482 DD2 联合余量商与物理计步、尾长](topics/dd2/index_quotient.md#dd2-compensation-quotient) | C482-v1：原最近输入锚、完整真残差、D非负连续非减、原严格可逆ψ。固定1<m<2、ν>2m，g与正余量ε分别可比t^m、t^ν log(e/t)^β。能量坐标与壳总变差给真计步、有限实际最坏尾首项和任意两证书之间的锐乘法界。允许有符号余量的加性商给临界半径A。反向属自由闭目标完整图；局部正向另核覆盖和位置。；**derived-checked** |
+
+## DD1 同边指数的真实扰动分离
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E794 | [RSL-FACTOR · C285 非空参数与精确统一一步因子](canonical/rleb_sharp_linear_frontier.md#rsl-factor) ∧ [DD2-GENERAL-MONOTONE-EXACT-TAIL · C472 单调缺陷与可逆原模的准确混支全尾](topics/dd2/functional_power_recovery.md#general-monotone-defect-exact-tail) | conditional → [DD1-PAIRED-INDEX · C483 DD1 同边指数与原算子扰动球](topics/dd2/index_quotient.md#dd1-paired-index) | C483-v1：常数DD1严格侧同准确距离比例的共同最坏长度系数可无界。连续平面单位步扰动球 F=(-I+2Q)y+e(y) 的实际锐半径1；一个完整图的独立最佳指数不能认证，严格配对可认证。原相对算子距离不等同证书对数距离。；**derived-checked** |
+
+## 准确径向包络丢失长度支付
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E795 | [DD2-GENERAL-MONOTONE-EXACT-TAIL · C472 单调缺陷与可逆原模的准确混支全尾](topics/dd2/functional_power_recovery.md#general-monotone-defect-exact-tail) | conditional → [DD-INDEX-QUOTIENT-OBSTRUCTIONS · C484 严格芽商及径向包络障碍](topics/dd2/index_quotient.md#dd-index-quotient-obstructions) | C484-v1 中的同包络例：固定共同 μ=(a→a+a^(5/2))⁻¹，两份严格可逆模和非减缺陷数据有严格原认证、共同最坏径向迭代；一份由完整图实现无限实际尾，另一份在自由闭目标全类给有限尾。该边只载同包络例，另两个障碍有直接证明。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
