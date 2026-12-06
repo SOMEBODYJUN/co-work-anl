@@ -80,6 +80,8 @@ def main():
         page_number = layout["number"]
         scan[page] = []
         for index, unit in enumerate(actual["units"], 1):
+            if unit["label"] in {"空白物理页", "题后无解答"}:
+                continue
             source_id = f"RA13-P{page_number:03d}-U{index:03d}"
             bbox = unit["bbox"]
             if not (0 <= bbox[0] < bbox[2] <= layout["width_px"] and 0 <= bbox[1] < bbox[3] <= layout["height_px"]):
@@ -137,13 +139,6 @@ def main():
                     "observation": visual["regions"][region],
                 })
 
-    for page, (_, first, actual) in read_pages.items():
-        for issue in actual.get("issues", []):
-            if not isinstance(issue, dict):
-                continue
-            if issue.get("recovered_id"):
-                recoveries.append(issue["recovered_id"])
-
     editorial = project / "editorial-scope.md"
     editorial.write_text(
         "# RA13 编排与核验范围\n\n"
@@ -183,6 +178,8 @@ def main():
             if unit["label"] == "层饼原理待证":
                 original += ' <span style="color:red">【原稿待填证明】</span>'
             source.add(f'T-{ref["id"]}', original, origin="source", source=ref)
+        if page == "p0012":
+            source.add("T-p0012-layout", "［旁注下方及页尾留空。］")
 
     next_supplement = 0
 
@@ -233,6 +230,8 @@ def main():
                         layer_units, units = units[:index], units[index:]
                         break
             write_study_set(page, units, page)
+            if page == "p0012":
+                study.add("S-p0012-layout", "［原稿旁注下方留空。］")
 
     source.save()
     study.save()
@@ -242,7 +241,7 @@ def main():
         {"id": "study", "path": study.path.name, "kind": "study", "format": "text", "sha256": sha_file(study.path)},
         {"id": "editorial", "path": editorial.name, "kind": "evidence", "format": "text", "sha256": sha_file(editorial)},
     ]
-    for name in ("terminology.md", "recoveries.md"):
+    for name in ("terminology.md", "recoveries.md", "math-checks.md"):
         path = project / name
         if path.exists():
             artifacts.append({"id": path.stem, "path": path.name, "kind": "evidence", "format": "text", "sha256": sha_file(path)})

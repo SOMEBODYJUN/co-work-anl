@@ -1,0 +1,194 @@
+{
+  "page_id": "p0008",
+  "layout": "黑笔。承接 p0007 定理。先由点态上界控上极限，再取简单函数与缩放；中下插子列判别引理，末行选点接次页。",
+  "regions": {
+    "p0008-r1c1": "从 Pf. (1) 的积分上界到 limsup，再到待证 liminf 的左部；上方白。",
+    "p0008-r1c2": "接 $\\forall n$、limsup 右积分及待证下界右积分；右侧空白。",
+    "p0008-r2c1": "顶部重叠 liminf；接 $\\varphi$ 的有限层、$\\alpha$、阈值集定义及断言，底部露出数列 lemma。",
+    "p0008-r2c2": "接有限层的求和末、阈值集第二写法及「加权测度也成立」，底部接断言索引；右缘白。",
+    "p0008-r3c1": "从数列 lemma 左部及双向箭头到选函数子列、删零测集和选 x。",
+    "p0008-r3c2": "左部接数列子列极限，a.e. 于 E，及 $E\\setminus N$ 的有限并；下部与右缘空白。"
+  },
+  "units": [
+    {
+      "bbox": [
+        165,
+        311,
+        1522,
+        517
+      ],
+      "kind": "证明步骤",
+      "text": "Pf. (1) $\\displaystyle\\int_Ef_n\\,dx\\le\\int_E f\\,dx\\quad\\forall n\\in\\mathbb N^+$。",
+      "label": "逐项上界",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        132,
+        601,
+        1442,
+        902
+      ],
+      "kind": "证明步骤",
+      "text": "从而 $\\displaystyle\\limsup_{n\\to\\infty}\\int f_n\\,dx\\le\\int_E f\\,dx$。",
+      "label": "上极限上界",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        252,
+        937,
+        1415,
+        1158
+      ],
+      "kind": "待证不等式",
+      "text": "下证 $\\displaystyle\\int_E f\\,dx\\le\\liminf_{n\\to\\infty}\\int_E f\\,dx$。",
+      "label": "目标下极限",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        244,
+        1194,
+        1474,
+        1388
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\forall\\varphi\\in S_f^+(E)$，则 $\\displaystyle\\varphi=\\sum_{i=1}^{\\ell}c_i\\chi_{E_i}$。",
+      "label": "固定简单下逼近",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        187,
+        1463,
+        1035,
+        1587
+      ],
+      "kind": "证明步骤",
+      "text": "$\\forall\\alpha\\in(0,1)$，考虑下述集合。",
+      "label": "固定缩放因子",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        254,
+        1690,
+        1732,
+        1851
+      ],
+      "kind": "证明步骤",
+      "text": "$E_{n,i}=E[f_n\\ge\\alpha\\varphi]\\cap E_i=E[f_n\\ge\\alpha c_i]\\cap E_i$。",
+      "label": "阈值集合等价式",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        249,
+        1825,
+        1961,
+        1972
+      ],
+      "kind": "证明旁注",
+      "text": "且易验证 $E_{n,i}$ 可测，（这个定理对抽象测度也成立）。",
+      "label": "可测性与加权测度旁注",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        209,
+        2080,
+        1412,
+        2244
+      ],
+      "kind": "证明断言",
+      "text": "断言 $\\displaystyle\\lim_{n\\to\\infty}m(E_{n,i})=m(E_i)\\quad\\forall i\\le\\ell$。",
+      "label": "各层的阈值集合测度收敛",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        102,
+        2314,
+        931,
+        2475
+      ],
+      "kind": "引理条件",
+      "text": "lemma. $\\{a_n\\}\\subset[0,+\\infty]$。",
+      "label": "扩展非负数列的子列判别",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        352,
+        2454,
+        1774,
+        2595
+      ],
+      "kind": "引理结论",
+      "text": "$a_n\\to a\\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\\to a$。",
+      "label": "数列收敛的子列刻画",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        161,
+        2662,
+        1804,
+        2887
+      ],
+      "kind": "证明步骤",
+      "text": "任取 $f_n$ 的子列 $f_{n_k}$，$\\exists f_{n_{k_j}}\\to f$ a.e. 于 $E$。",
+      "label": "取任意子列及其 a.e. 子子列",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        294,
+        2892,
+        2210,
+        3140
+      ],
+      "kind": "证明步骤",
+      "text": "$\\exists$ 零测集 $N$ s.t. $\\displaystyle f_{n_{k_j}}\\to f\\quad\\forall x\\in E\\setminus N=\\bigcup_{i=1}^{\\ell}(E_i\\setminus N)$。",
+      "label": "除去不收敛的零测集",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        200,
+        3222,
+        678,
+        3340
+      ],
+      "kind": "证明步骤",
+      "text": "任取 $x\\in E_i\\setminus N$。",
+      "label": "选点，下一页展开",
+      "status": "readable"
+    }
+  ],
+  "issues": [
+    {
+      "label": "待证下极限的积分",
+      "bbox": [
+        252,
+        937,
+        1415,
+        1158
+      ],
+      "path": "proposals/author/visual/p0008-liminf-750.png",
+      "note": "750 dpi 下右侧 ∫_E 后形近没有横画的 f，之后无 n；p0010 明确重写 liminf∫_E f_n，学习稿据此补 n。"
+    },
+    {
+      "label": "加权测度旁注",
+      "bbox": [
+        249,
+        1825,
+        1961,
+        1972
+      ],
+      "path": "proposals/author/visual/p0008-weight-750.png",
+      "note": "750 dpi 支持「这个定理对加权测度也成立」，连接字也似「对/做」草写，后面「加权测度」清楚。结论与一般正测度兼容。"
+    }
+  ]
+}

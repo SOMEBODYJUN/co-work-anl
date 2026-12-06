@@ -1,0 +1,501 @@
+{
+  "artifacts": [
+    {
+      "id": "p0001-suffix",
+      "kind": "evidence",
+      "format": "image",
+      "path": "recovery-crops/p0001-suffix-source.png",
+      "sha256": "ef778301b611504cd372ab28f48d08c5f41fead661445d23c92ae7cf7c0d8b42",
+      "source_crop": {
+        "page_id": "p0001",
+        "bbox_px": [
+          1190,
+          2520,
+          1400,
+          2720
+        ]
+      }
+    },
+    {
+      "id": "p0003-lebegue",
+      "kind": "evidence",
+      "format": "image",
+      "path": "recovery-crops/p0003-lebegue-source.png",
+      "sha256": "9ecaf45b6cb1df92f40318dd47329f7d9f02c721ff5392cad02277af7e700655",
+      "source_crop": {
+        "page_id": "p0003",
+        "bbox_px": [
+          90,
+          1650,
+          1510,
+          1905
+        ]
+      }
+    },
+    {
+      "id": "p0006-measure",
+      "kind": "evidence",
+      "format": "image",
+      "path": "recovery-crops/p0006-measure-source.png",
+      "sha256": "24622a395e713163c67ee80a0db2dc9a798fcc1ab446234b84f7b5fe3abdcc5c",
+      "source_crop": {
+        "page_id": "p0006",
+        "bbox_px": [
+          907,
+          340,
+          1672,
+          478
+        ]
+      }
+    },
+    {
+      "id": "p0007-reverse",
+      "kind": "evidence",
+      "format": "image",
+      "path": "recovery-crops/p0007-reverse-source.png",
+      "sha256": "96623e814c3bd1213f8570eba893eed09c76d05e182f10bfac2b084aa45937eb",
+      "source_crop": {
+        "page_id": "p0007",
+        "bbox_px": [
+          260,
+          1180,
+          1000,
+          1365
+        ]
+      }
+    },
+    {
+      "id": "p0012-margin",
+      "kind": "evidence",
+      "format": "image",
+      "path": "recovery-crops/p0012-margin-source.png",
+      "sha256": "f8c8560e4bb25ad15f412c542d91d2b8700530becc0f39d292fba90b8e22be1d",
+      "source_crop": {
+        "page_id": "p0012",
+        "bbox_px": [
+          115,
+          300,
+          1685,
+          565
+        ]
+      }
+    }
+  ],
+  "recoveries": [
+    {
+      "id": "read-p0001-suffix",
+      "source_ids": [
+        "RA13-P001-U011"
+      ],
+      "problem": "非负简单函数上的泛函局部笔迹有竞争读法",
+      "candidates": [
+        {
+          "id": "1",
+          "text": "满足",
+          "evidence_ids": [
+            "image:p0001",
+            "image:p0001-r3c1",
+            "image:p0001-r3c2",
+            "artifact:p0001-suffix"
+          ]
+        },
+        {
+          "id": "2",
+          "text": "诱导",
+          "evidence_ids": [
+            "image:p0001",
+            "image:p0001-r3c1",
+            "image:p0001-r3c2",
+            "artifact:p0001-suffix"
+          ]
+        }
+      ],
+      "selected_candidate_id": "1",
+      "status": "resolved",
+      "evidence_ids": [
+        "image:p0001",
+        "image:p0001-r3c1",
+        "image:p0001-r3c2",
+        "artifact:p0001-suffix"
+      ],
+      "forward_validation": {
+        "method": "将候选放回原文与后续论证核对正向可读性",
+        "inputs": "p0001 的「非负简单函数上的泛函」及相邻行",
+        "result": "「满足」之后可直接承接非负线性与正规化两项条件；「诱导」缺少后续宾语。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0001",
+          "image:p0001-r3c1",
+          "image:p0001-r3c2",
+          "artifact:p0001-suffix"
+        ]
+      },
+      "backward_validation": {
+        "method": "从后续公式或已明意义反推原行所需的用语",
+        "inputs": "p0001 的后文或跨页接续",
+        "result": "后文是由两条条件推导唯一表示式的结构，需要引出的是条件列表；与裁图笔画匹配。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0001",
+          "image:p0001-r3c1",
+          "image:p0001-r3c2",
+          "artifact:p0001-suffix"
+        ]
+      },
+      "return_to_image": {
+        "region_ids": [
+          "p0001-r3c1",
+          "p0001-r3c2"
+        ],
+        "page_ids": [
+          "p0001"
+        ],
+        "evidence_ids": [
+          "image:p0001",
+          "image:p0001-r3c1",
+          "image:p0001-r3c2",
+          "artifact:p0001-suffix"
+        ],
+        "observation": "800 dpi 上首字水旁后见上横撇与回环，次字作足的草书形；回全页两条编号条件紧随其下。"
+      },
+      "reviewer_id": "/root/ra13_recovery",
+      "session_id": "/root/ra13_recovery"
+    },
+    {
+      "id": "read-p0003-lebegue",
+      "source_ids": [
+        "RA13-P003-U006"
+      ],
+      "problem": "Lebegue 行局部笔迹有竞争读法",
+      "candidates": [
+        {
+          "id": "1",
+          "text": "时",
+          "evidence_ids": [
+            "image:p0003",
+            "image:p0003-r2c1",
+            "image:p0003-r2c2",
+            "artifact:p0003-lebegue"
+          ]
+        },
+        {
+          "id": "2",
+          "text": "的",
+          "evidence_ids": [
+            "image:p0003",
+            "image:p0003-r2c1",
+            "image:p0003-r2c2",
+            "artifact:p0003-lebegue"
+          ]
+        }
+      ],
+      "selected_candidate_id": "1",
+      "status": "resolved",
+      "evidence_ids": [
+        "image:p0003",
+        "image:p0003-r2c1",
+        "image:p0003-r2c2",
+        "artifact:p0003-lebegue"
+      ],
+      "forward_validation": {
+        "method": "将候选放回原文与后续论证核对正向可读性",
+        "inputs": "p0003 的「Lebegue 行」及相邻行",
+        "result": "「有界时」给出等价的适用条件；「有界的 3 种等价」须另补名词才能接续。两种候选有相同数学上下文，语法相容度不同。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0003",
+          "image:p0003-r2c1",
+          "image:p0003-r2c2",
+          "artifact:p0003-lebegue"
+        ]
+      },
+      "backward_validation": {
+        "method": "从后续公式或已明意义反推原行所需的用语",
+        "inputs": "p0003 的后文或跨页接续",
+        "result": "由上一行讨论两种定义、此行另记有界条件，往回读作时间／条件连词较顺；本页没有足够信息推断指哪三种。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0003",
+          "image:p0003-r2c1",
+          "image:p0003-r2c2",
+          "artifact:p0003-lebegue"
+        ]
+      },
+      "return_to_image": {
+        "region_ids": [
+          "p0003-r2c1",
+          "p0003-r2c2"
+        ],
+        "page_ids": [
+          "p0003"
+        ],
+        "evidence_ids": [
+          "image:p0003",
+          "image:p0003-r2c1",
+          "image:p0003-r2c2",
+          "artifact:p0003-lebegue"
+        ],
+        "observation": "800 dpi 可见左边轮廓近连写的日，右边笔画有下钩。1200 dpi 复读仍有草书连带，采用证据更强的「时」。数字 3 和「种等价」清楚。"
+      },
+      "reviewer_id": "/root/ra13_recovery",
+      "session_id": "/root/ra13_recovery"
+    },
+    {
+      "id": "read-p0006-measure",
+      "source_ids": [
+        "RA13-P006-U002"
+      ],
+      "problem": "非负半轴的 Lebesgue 测度局部笔迹有竞争读法",
+      "candidates": [
+        {
+          "id": "1",
+          "text": "b 形测度缩记，语境所指为 Lebesgue 测度",
+          "evidence_ids": [
+            "image:p0006",
+            "image:p0006-r1c1",
+            "image:p0006-r1c2",
+            "artifact:p0006-measure"
+          ]
+        },
+        {
+          "id": "2",
+          "text": "数字 6",
+          "evidence_ids": [
+            "image:p0006",
+            "image:p0006-r1c1",
+            "image:p0006-r1c2",
+            "artifact:p0006-measure"
+          ]
+        }
+      ],
+      "selected_candidate_id": "1",
+      "status": "resolved",
+      "evidence_ids": [
+        "image:p0006",
+        "image:p0006-r1c1",
+        "image:p0006-r1c2",
+        "artifact:p0006-measure"
+      ],
+      "forward_validation": {
+        "method": "将候选放回原文与后续论证核对正向可读性",
+        "inputs": "p0006 的「非负半轴的 Lebesgue 测度」及相邻行",
+        "result": "取非负常值 c，阈值曲线积分是 c·m(E)，非负半轴上长度测度给出相同面积。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0006",
+          "image:p0006-r1c1",
+          "image:p0006-r1c2",
+          "artifact:p0006-measure"
+        ]
+      },
+      "backward_validation": {
+        "method": "从后续公式或已明意义反推原行所需的用语",
+        "inputs": "p0006 的后文或跨页接续",
+        "result": "取 0<m(E)<∞ 的常值例，从面积公式推出 λ((0,c))=c；为通常 Lebesgue 测度的长度规范，排除把 b 形当数值 6。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0006",
+          "image:p0006-r1c1",
+          "image:p0006-r1c2",
+          "artifact:p0006-measure"
+        ]
+      },
+      "return_to_image": {
+        "region_ids": [
+          "p0006-r1c1",
+          "p0006-r1c2"
+        ],
+        "page_ids": [
+          "p0006"
+        ],
+        "evidence_ids": [
+          "image:p0006",
+          "image:p0006-r1c1",
+          "image:p0006-r1c2",
+          "artifact:p0006-measure"
+        ],
+        "observation": "750 与 1200 dpi 裁图显示一个长上伸、下部连成环的单一字形，忠实录 b 形而不补写未见的其他字母。紧随「测度记为 λ」。"
+      },
+      "reviewer_id": "/root/ra13_recovery",
+      "session_id": "/root/ra13_recovery"
+    },
+    {
+      "id": "read-p0007-reverse",
+      "source_ids": [
+        "RA13-P007-U006"
+      ],
+      "problem": "有限测度旁注局部笔迹有竞争读法",
+      "candidates": [
+        {
+          "id": "1",
+          "text": "倒过来",
+          "evidence_ids": [
+            "image:p0007",
+            "image:p0007-r1c1",
+            "image:p0007-r2c1",
+            "artifact:p0007-reverse"
+          ]
+        },
+        {
+          "id": "2",
+          "text": "仍过来",
+          "evidence_ids": [
+            "image:p0007",
+            "image:p0007-r1c1",
+            "image:p0007-r2c1",
+            "artifact:p0007-reverse"
+          ]
+        }
+      ],
+      "selected_candidate_id": "1",
+      "status": "resolved",
+      "evidence_ids": [
+        "image:p0007",
+        "image:p0007-r1c1",
+        "image:p0007-r2c1",
+        "artifact:p0007-reverse"
+      ],
+      "forward_validation": {
+        "method": "将候选放回原文与后续论证核对正向可读性",
+        "inputs": "p0007 的「有限测度旁注」及相邻行",
+        "result": "将 a.e. 收敛推出依测度收敛的方向与上文互换，有限测度足以控制误差尾并集。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0007",
+          "image:p0007-r1c1",
+          "image:p0007-r2c1",
+          "artifact:p0007-reverse"
+        ]
+      },
+      "backward_validation": {
+        "method": "从后续公式或已明意义反推原行所需的用语",
+        "inputs": "p0007 的后文或跨页接续",
+        "result": "无限测度上递增的区间示性函数可逐点趋于 1 而不依测度趋于 1，证实原旁注是在限制反向。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0007",
+          "image:p0007-r1c1",
+          "image:p0007-r2c1",
+          "artifact:p0007-reverse"
+        ]
+      },
+      "return_to_image": {
+        "region_ids": [
+          "p0007-r1c1",
+          "p0007-r2c1"
+        ],
+        "page_ids": [
+          "p0007"
+        ],
+        "evidence_ids": [
+          "image:p0007",
+          "image:p0007-r1c1",
+          "image:p0007-r2c1",
+          "artifact:p0007-reverse"
+        ],
+        "observation": "800 dpi 三字和其后「测度有限才对」连续可见；回全页，上方是单调且依测度收敛的 Cor.，下方另起 Riesz 旁注。"
+      },
+      "reviewer_id": "/root/ra13_recovery",
+      "session_id": "/root/ra13_recovery"
+    },
+    {
+      "id": "read-p0012-margin",
+      "source_ids": [
+        "RA13-P012-U001"
+      ],
+      "problem": "未设有界或有限收敛的原因局部笔迹有竞争读法",
+      "candidates": [
+        {
+          "id": "1",
+          "text": "看",
+          "evidence_ids": [
+            "image:p0012",
+            "image:p0012-r1c1",
+            "image:p0012-r1c2",
+            "artifact:p0012-margin"
+          ]
+        },
+        {
+          "id": "2",
+          "text": "系",
+          "evidence_ids": [
+            "image:p0012",
+            "image:p0012-r1c1",
+            "image:p0012-r1c2",
+            "artifact:p0012-margin"
+          ]
+        },
+        {
+          "id": "3",
+          "text": "这",
+          "evidence_ids": [
+            "image:p0012",
+            "image:p0012-r1c1",
+            "image:p0012-r1c2",
+            "artifact:p0012-margin"
+          ]
+        },
+        {
+          "id": "4",
+          "text": "总",
+          "evidence_ids": [
+            "image:p0012",
+            "image:p0012-r1c1",
+            "image:p0012-r1c2",
+            "artifact:p0012-margin"
+          ]
+        }
+      ],
+      "selected_candidate_id": "1",
+      "status": "resolved",
+      "evidence_ids": [
+        "image:p0012",
+        "image:p0012-r1c1",
+        "image:p0012-r1c2",
+        "artifact:p0012-margin"
+      ],
+      "forward_validation": {
+        "method": "将候选放回原文与后续论证核对正向可读性",
+        "inputs": "p0012 的「未设有界或有限收敛的原因」及相邻行",
+        "result": "「我看都没有」是可承接老师前页定理的课堂口语。「我系都没有」将主语改成院系，附近没有相关语境；「我这都没有」在笔形上缺辶长捺。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0012",
+          "image:p0012-r1c1",
+          "image:p0012-r1c2",
+          "artifact:p0012-margin"
+        ]
+      },
+      "backward_validation": {
+        "method": "从后续公式或已明意义反推原行所需的用语",
+        "inputs": "p0012 的后文或跨页接续",
+        "result": "前页的非负级数确实没有另列统一有界或收敛到有限值的条件；反读能确定疑问全义与问号边界，不能单靠数学排除所有口语候选。",
+        "status": "pass",
+        "evidence_ids": [
+          "image:p0012",
+          "image:p0012-r1c1",
+          "image:p0012-r1c2",
+          "artifact:p0012-margin"
+        ]
+      },
+      "return_to_image": {
+        "region_ids": [
+          "p0012-r1c1",
+          "p0012-r1c2"
+        ],
+        "page_ids": [
+          "p0012"
+        ],
+        "evidence_ids": [
+          "image:p0012",
+          "image:p0012-r1c1",
+          "image:p0012-r1c2",
+          "artifact:p0012-margin"
+        ],
+        "observation": "800/1200 dpi 局部同时留有上部连写折笔与下部带内笔的轮廓，容许「看」的手目连写。未将缺少清晰横画的低置信近读说成唯一字形。"
+      },
+      "reviewer_id": "/root/ra13_second",
+      "session_id": "/root/ra13_second"
+    }
+  ]
+}

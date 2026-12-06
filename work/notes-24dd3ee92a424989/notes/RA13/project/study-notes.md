@@ -20,9 +20,9 @@
 
 $f\in S^+(E)$。
 
-定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm(E_j)$。
+定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_j)$。
 
-$\operatorname{Hypo}(f)=\{(x,t);\,t<f(x)\}$。
+$\operatorname{Hypo}(f)=\{(x,t);\,t\le f(x)\}$。
 
 设 $A\subset E$（$\subset$ 上写「可测」）。
 
@@ -33,7 +33,7 @@ $\operatorname{Hypo}(f)=\{(x,t);\,t<f(x)\}$。
 $\displaystyle\int_A f\,dx=\sum_{j=1}^{\ell}c_jm(A_j\cap E)$。
 
 > [!info] 【订正】
-> 在限制积分的求和中，第 $j$ 块是 $A\cap E_j$，因此 $\int_A f\,dm=\sum_{j=1}^{\ell}c_jm(A\cap E_j)$。简单函数可先写成可测分划上的取值函数，且 $0\cdot\infty=0$。若采用两种有限分划，用两者的交集作共同加细，每个原块的测度等于其子块测度之和，因此两种求和结果相同。
+> 在限制积分的求和中，第 $j$ 块是 $A\cap E_j$，因此 $\int_A f\,dm=\sum_{j=1}^{\ell}c_jm(A\cap E_j)$。简单函数可先写成可测分划上的取值函数，且 $0\cdot\infty=0$。若采用两种有限分划，用两者的交集作共同加细，每个原块的测度等于其子块测度之和，因此两种求和结果相同。 第一次定义里 $m$ 后有近似下标的笔迹，后文使用的是同一个底层测度 $m$，指标统一为 $j$；无需为各块另设测度。
 
 eg $\displaystyle\int_{[0,1]}D=0$。
 
@@ -42,13 +42,13 @@ eg $\displaystyle\int_{[0,1]}D=0$。
 
 $f\in S^+(E)$，积分关于线性运算也成立。
 
-Prop. $I:S^+(E)\to\mathbb R$（后有两字，见疑点）。 〔RA13-P001-U011〕
+Prop. $Z:S^+(E)\to\mathbb R$，满足。
 
 (1) 非负线性。
 
-(2) $I(\chi_E)=m(E)$。
+(2) $J(\chi_E)=m(E)$。
 
-则 $\displaystyle I(f)=\sum_{i=0}^{k}c_i m(E_i)$，唯一的表达式。
+则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的表达式。
 
 > [!info] 【订正与补证】
 > 正常化条件应对每个可测 $A\subset E$ 要求 $I(\chi_A)=m(A)$。非负线性立即给出 $I(f)=I(\sum_jc_j\chi_{E_j})=\sum_jc_j m(E_j)$。只规定 $I(\chi_E)$ 一般不能保证唯一，例如在两点计数空间中，$f\mapsto f(1)+f(2)$ 和 $f\mapsto2f(1)$ 都把常数 1 映为 2。允许无限测度时值域用 $[0,\infty]$。
@@ -109,7 +109,7 @@ $\displaystyle\int_E f\,dx:\ \sup_{\varphi\in S_f(E)}\int_E\varphi\,dx$。
 > [!info] 【构造】
 > 定义中 $S_f(E)$ 表示满足 $0\le\varphi\le f$ 的可测简单函数。可以取 $\varphi_n(x)=2^{-n}\lfloor 2^n\min(f(x),n)\rfloor$。每项只有有限多个值并且可测，截断高度逐步升高、二进网格逐步变细，故 $0\le\varphi_n\uparrow f$，在 $f(x)=\infty$ 处也成立。单调收敛定理保证从下逼近的积分极限与上确界定义一致。任意逐点近似一般不够，例如 $f_n=\mathbf1_{[n,n+1]}\to0$ 而积分恒为 1。
 
-Lebegue：$f$ 有界，……三种等价。 〔RA13-P003-U006〕
+Lebegue：$f$ 有界时，3 种等价。〔「时」据笔迹和语境恢复〕
 
 > [!info] 【说明】
 > 原页提到有界时三种等价，本处没有逐一定义三个对象。基于可定位的原稿，前两种是从下单调逼近的极限与简单下逼近的上确界，详见后文的 Levi 定理。
@@ -122,7 +122,7 @@ $\displaystyle\int_A f\,dx=\int_E f\chi_A\,dx$。
 
 Pf: $S_{f|_A}(A)=\{\varphi\in S^+(A),\ \varphi\le f|_A\}$。
 
-$S_{f\chi_A}(A)=\{\varphi\in S^+(E):\ \varphi\le f\chi_A\}$。
+$S_{f\chi_A}(A)=\{\varphi\in S^+(E):\psi\le f\chi_A$（原行无右大括号）。
 
 <a id="properties"></a>
 
@@ -141,7 +141,7 @@ $\varphi\le f|_A\ (\forall x\in A)\iff\widetilde\varphi\le f\chi_A\ (\forall x\i
 Cor. 给定 $A\subset E$，则 $\displaystyle\int_E f\,dx\ge\int_A f\,dx$，$\forall f\in M^+(E)$。
 
 > [!info] 【补证】
-> 从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\int_Af=\int_Ef\chi_A$。域单调性从 $0\le f\chi_A\le f$ 得出。 原页把延拓后的集合左侧写成 $S_{f\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$。
+> 从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\int_Af=\int_Ef\chi_A$。域单调性从 $0\le f\chi_A\le f$ 得出。 原页把延拓后的集合左侧写成 $S_{f\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$。 比较函数与零延拓时可明确以 $[0,\infty)$ 为简单函数的值域，包含零。
 
 性质。
 
@@ -199,7 +199,7 @@ $f(x)=1$，$f(x)=0$ a.e. 于 $N$。
 在零测集上可以说任意。
 
 > [!info] 【例题解答】
-> 在完备测度空间中，若 $f$ 可测且 $f=g$ 在一个可测零测集之外成立，则 $g^{-1}((a,\infty])$ 与 $f^{-1}((a,\infty])$ 的对称差是该零测集的子集，因完备性而可测。反之，测度完备性可由此性质推出：对可测零测集 $N$ 的任意子集 $A$，$\chi_A=0$ a.e.；若 a.e. 修改总保持可测性，则 $A=\{\chi_A>1/2\}$ 可测。反例可取$[0,1]$ 上的 Borel σ-代数与 Lebesgue 概率测度的 Borel 限制，从 Cantor 零测集中选非 Borel 子集 $A$。 在可测零测集 $N$ 上，常值 1 与常值 0 逐点不同仍然 a.e. 相等，例外集是 $N$ 本身。
+> 在完备测度空间中，若 $f$ 可测且 $f=g$ 在一个可测零测集之外成立，则 $g^{-1}((a,\infty])$ 与 $f^{-1}((a,\infty])$ 的对称差是该零测集的子集，因完备性而可测。反之，测度完备性可由此性质推出：对可测零测集 $N$ 的任意子集 $A$，$\chi_A=0$ a.e.；若 a.e. 修改总保持可测性，则 $A=\{\chi_A>1/2\}$ 可测。反例可取$[0,1]$ 上的 Borel σ-代数与 Lebesgue 概率测度的 Borel 限制，从 Cantor 零测集中选非 Borel 子集 $A$。 在可测零测集 $N$ 上，常值 1 与常值 0 逐点不同仍然 a.e. 相等，例外集是 $N$ 本身。 例中的 $N$ 若指可测零测集，常值 1 与 0 的 a.e. 比较成立；若指自然数集并配计数测度，则不成立。单凭原写法不能把该例解释为计数测度。
 
 <a id="convergence"></a>
 
@@ -238,12 +238,12 @@ Prop. 若 $f_n$ 对 $n$ 递增，下述相当。
 
 Cor. 若 $f_n\uparrow$ 且 $f_n\xrightarrow{m}f$，则 $f_n\to f$ a.e. 于 $E$。
 
-〔首字组待核〕测度有限才对。 〔RA13-P007-U006〕
+倒过来测度有限才对。
 
-Riesz 定理加强版。
+Riere 定理加强版。
 
 > [!info] 【补证】
-> 若 $f_n$ 逐点非减，就有点态极限 $g=\sup_n f_n$，任一无限子列也收敛于同一个 $g$。因此存在 a.e. 收敛至 $f$ 的再子列便已足以推出 $f=g$ a.e.。若 $f_n\to f$ 依测度，从每个子列中抽出再子列 $f_{n_k}$ 使 $m(\{|f_{n_k}-f|>2^{-k}\})\le2^{-k}$，用尾并集的测度趋零即可排除 a.e. 意义下的无限次超过。这也说明原推论的方向在无限测度空间中成立。
+> 若 $f_n$ 逐点非减，就有点态极限 $g=\sup_n f_n$，任一无限子列也收敛于同一个 $g$。因此存在 a.e. 收敛至 $f$ 的再子列便已足以推出 $f=g$ a.e.。若 $f_n\to f$ 依测度，从每个子列中抽出再子列 $f_{n_k}$ 使 $m(\{d(f_{n_k},f)>2^{-k}\})\le2^{-k}$。实值时可用 $d(s,t)=|s-t|$；允许非负扩展值并采用扩展值依测度定义时，可用 $d(s,t)=|q(s)-q(t)|$，其中 $q(t)=t/(1+t)$ 且 $q(\infty)=1$，用尾并集的测度趋零即可排除 a.e. 意义下的无限次超过。这也说明原推论的方向在无限测度空间中成立。
 
 $\displaystyle\sup_{n\in\mathbb N^+}\{1-\tfrac1n\}=1\quad\Rightarrow\quad(1-\varepsilon)$ 放缩思想。
 
@@ -277,10 +277,10 @@ $\forall\alpha\in(0,1)$，考虑下述集合。
 
 $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
-且易验证 $E_{n,i}$ 可测，（这个定理被加权测度也成立）。
+且易验证 $E_{n,i}$ 可测，（这个定理对抽象测度也成立）。
 
 > [!info] 【说明】
-> $E_{n,i}$ 可测，因为 $f_n$ 可测，且 $E_i$ 可测。旁注中所提加权测度可写成 $\nu(A)=\int_A w\,dm$，其中 $w\ge0$ 可测。得到正测度 $\nu$ 后，证明只用一般正测度的连续性与非负积分定义，因而也适用于 $\nu$。
+> $E_{n,i}$ 可测，因为 $f_n$ 可测，且 $E_i$ 可测。原稿说定理对抽象测度也成立。证明仅用一般正测度的从下连续性及非负简单函数积分的定义，所以可在一般测度空间上重复。
 
 断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
 
@@ -327,13 +327,16 @@ $\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
 
 且 $G_{i,j}\subset E_{n_{k_j},i}\subset E_i$。
 
-$m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。
+$m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。
+
+> [!info] 【订正】
+> 原稿这行在三个测度值之间画了类似 $\subset$ 的符号。集合层面是 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$；取测度后应为 $m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。
 
 令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
 
-令 $\displaystyle E_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
+令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
-$\displaystyle\int_E f_n\,dx\ge\int_{E_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
+$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
 
 $\displaystyle=\alpha\sum_{i=1}^{\ell}c_i m(E_{n,i})$。
 
@@ -350,14 +353,14 @@ $\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。
 
 由该结果可得 Levi 收敛定理。
 
-$f_n$ 对 $n$ 递增，非负可测，就有积分交换。
+$f_n$ 对 $n$ 递增，非负可测，就有积分极限。
 
 $f_n\xrightarrow m f$ 也可以得到 $\displaystyle\lim_{n\to\infty}\int_E f_n\,dx=\int_Ef\,dx$。
 
 因为 $f_n$ 单调 $+$ $f_n\xrightarrow m f\iff f_n\xrightarrow{\mathrm{a.e.}}f$。
 
 > [!info] 【订正】
-> 单调收敛定理用 $0\le f_n\uparrow f$ a.e. 即可，先删除零测异常集。原稿末行的双向箭头应按适用范围使用：依测度收敛加单调性推出 a.e. 收敛；如果已知 a.e. 收敛，则在有限测度域上还能推出依测度收敛。
+> 单调收敛定理用 $0\le f_n\uparrow f$ a.e. 即可，先删除零测异常集。原稿末行的双向箭头应按适用范围使用：依测度收敛加单调性推出 a.e. 收敛；如果已知 a.e. 收敛，则在有限测度域上还能推出依测度收敛。「依测度收敛也可以得到积分极限」沿用本段的非负和单调条件。一般依测度收敛不够，例如在 $E=(0,1)$，$f_n=n\chi_{(0,1/n)}$ 依测度趋于 0，而积分恒为 1。
 
 <a id="linearity"></a>
 
@@ -393,14 +396,14 @@ $\displaystyle\int\sum f_n(x)\,dx=\sum\int_E f_n\,dx$。
 > [!info] 【补证】
 > 令 $s_N=\sum_{n=1}^Nf_n$。由非负性 $s_N\uparrow\sum_{n=1}^\infty f_n$，有限项可加性给出 $\int_Es_N=\sum_{n=1}^N\int_Ef_n$，再用单调收敛定理即得逐项积分公式，允许两边均为 $+\infty$。若一般有符号函数替代非负函数，需要额外条件，例如 $\sum_n\int_E|f_n|<\infty$；原稿本处只讨论 $f_n\in M^+$。
 
-但为什么我们都没有有界和收敛呢？
+但为什么我看〔据语境恢复，原字见裁图〕都没有有界和收敛呢？
+
+> [!info] 【答旁注】
+> 原问题紧接非负逐项积分。设 $s_N=\sum_{n=1}^N f_n$，非负性已保证 $s_N$ 递增并在 $[0,\infty]$ 中逐点有极限。单调收敛定理允许极限和积分为 $+\infty$，所以不必另设统一有界或事先收敛到有限值。例如 $f_n=\chi_{[0,1]}$ 时，$[0,1]$ 上的和为 $+\infty$，积分级数也为 $+\infty$，仍有逐项积分等式。 若要求和函数 a.e. 有限，可加 $\sup_N\int_E s_N<\infty$。若另外关心有界收敛定理，在 $m(E)<\infty$、$|f_n|\le M$ 且 $f_n\to f$ a.e. 时，$|f|\le M$ a.e.，对任意 $\varepsilon>0$ 有 $\int_E|f_n-f|\le\varepsilon m(E)+2M m(\{|f_n-f|>\varepsilon\})$；右端第二项趋零，再令 $\varepsilon\downarrow0$ 即可。
 
 问号右侧有黑笔圈叉状标记。
 
-〈题后留白〉
-
-> [!info] 【答旁注】
-> 原页留了一句疑问。这里的单调收敛定理允许极限为 $+\infty$，也允许积分发散到 $+\infty$，因此不必加统一有界或可积上界的条件。若问题关心有限积分的结论，可以加 $\sup_N\int_E s_N<\infty$；此时 $\int_E\sum_nf_n$ 有限，按前面的性质可知和函数 a.e. 有限。若要求有支配函数来处理非单调序列，属于不同的收敛定理。
+［原稿旁注下方留空。］
 
 <a id="layer"></a>
 
@@ -408,16 +411,16 @@ $\displaystyle\int\sum f_n(x)\,dx=\sum\int_E f_n\,dx$。
 
 Prop. 设 $f\in M^+(E)$。
 
-$(0,\infty)$ 上 $\lambda$ 为 Leb 测度。
+$(0,\infty)$ 上 b〔原稿缩记形似 b，按公式指 Lebesgue 测度〕测度记为 $\lambda$。
 
-$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f\ge t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
+$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f>t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
 
 层饼原理。
 
 Pf: <span style="color:red">【原稿待填证明】</span>
 
 > [!info] 【订正与补证】
-> 面积公式的下图集取 $H_f=\{(x,t):x\in E,\ 0\le t<f(x)\}$。如果允许所有负 $t$，集合会包含 $E\times(-\infty,0)$。先对非负简单函数 $\varphi=\sum_jc_j\chi_{E_j}$ 用不交矩形 $E_j\times[0,c_j)$ 计算：乘积测度、$\int_E\varphi$ 与 $\int_0^\infty m(\{\varphi>t\})\,dt$ 都等于同一个简单函数求和。取 $\varphi_n\uparrow f$ 后，$H_{\varphi_n}\uparrow H_f$，且对每个 $t\ge0$ 有 $\{\varphi_n>t\}\uparrow\{f>t\}$。对集合用从下连续性，对积分用单调收敛定理，得到三者相等。乘积测度按 Lebesgue 测度的通常乘积取法。原页的层饼公式与 Markov 可互相联系：固定 $c$ 时，区间 $0<t<c$ 内 $\{f\ge c\}\subseteq\{f>t\}$，把这段面积估计代回即得 Markov。
+> 订正后的等式为 $\int_E f\,dm=\int_0^\infty m(E[f>t])\,dt=(m\times\lambda)(H_f)$。面积公式的下图集取 $H_f=\{(x,t):x\in E,\ 0\le t<f(x)\}$。如果允许所有负 $t$，集合会包含 $E\times(-\infty,0)$。先对非负简单函数 $\varphi=\sum_jc_j\chi_{E_j}$ 用不交矩形 $E_j\times[0,c_j)$ 计算：乘积测度、$\int_E\varphi$ 与 $\int_0^\infty m(\{\varphi>t\})\,dt$ 都等于同一个简单函数求和。取 $\varphi_n\uparrow f$ 后，$H_{\varphi_n}\uparrow H_f$，且对每个 $t\ge0$ 有 $\{\varphi_n>t\}\uparrow\{f>t\}$。对集合用从下连续性，对积分用单调收敛定理，得到三者相等。乘积测度按 Lebesgue 测度的通常乘积取法。原页的层饼公式与 Markov 可互相联系：固定 $c$ 时，区间 $0<t<c$ 内 $\{f\ge c\}\subseteq\{f>t\}$，把这段面积估计代回即得 Markov。
 
 由这个 Prop. 可以推 Markov 不等式。
 
@@ -425,4 +428,4 @@ Pf: <span style="color:red">【原稿待填证明】</span>
 
 ## 原稿第 13 页
 
-〈原稿整页空白〉
+［本页空白。］

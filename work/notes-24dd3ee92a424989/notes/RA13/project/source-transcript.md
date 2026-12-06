@@ -8,9 +8,9 @@
 
 $f\in S^+(E)$。
 
-定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm(E_j)$。
+定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_j)$。
 
-$\operatorname{Hypo}(f)=\{(x,t);\,t<f(x)\}$。
+$\operatorname{Hypo}(f)=\{(x,t);\,t\le f(x)\}$。
 
 设 $A\subset E$（$\subset$ 上写「可测」）。
 
@@ -24,13 +24,13 @@ eg $\displaystyle\int_{[0,1]}D=0$。
 
 $f\in S^+(E)$，积分关于线性运算也成立。
 
-Prop. $I:S^+(E)\to\mathbb R$（后有两字，见疑点）。 〔RA13-P001-U011〕
+Prop. $Z:S^+(E)\to\mathbb R$，满足。
 
 (1) 非负线性。
 
-(2) $I(\chi_E)=m(E)$。
+(2) $J(\chi_E)=m(E)$。
 
-则 $\displaystyle I(f)=\sum_{i=0}^{k}c_i m(E_i)$，唯一的表达式。
+则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的表达式。
 
 ## 原稿第 2 页
 
@@ -76,7 +76,7 @@ $\displaystyle\int_E f\,dx:\ \sup_{\varphi\in S_f(E)}\int_E\varphi\,dx$。
 
 且这两种定义是等价的。
 
-Lebegue：$f$ 有界，……三种等价。 〔RA13-P003-U006〕
+Lebegue：$f$ 有界时，3 种等价。〔「时」据笔迹和语境恢复〕
 
 $A\subset E$ 可测，$\displaystyle\int_A f\,dx=\int_A f|_A\,dx$。
 
@@ -86,7 +86,7 @@ $\displaystyle\int_A f\,dx=\int_E f\chi_A\,dx$。
 
 Pf: $S_{f|_A}(A)=\{\varphi\in S^+(A),\ \varphi\le f|_A\}$。
 
-$S_{f\chi_A}(A)=\{\varphi\in S^+(E):\ \varphi\le f\chi_A\}$。
+$S_{f\chi_A}(A)=\{\varphi\in S^+(E):\psi\le f\chi_A$（原行无右大括号）。
 
 ## 原稿第 4 页
 
@@ -154,9 +154,9 @@ $f(x)=1$，$f(x)=0$ a.e. 于 $N$。
 
 Prop. 设 $f\in M^+(E)$。
 
-$(0,\infty)$ 上 $\lambda$ 为 Leb 测度。
+$(0,\infty)$ 上 b〔原稿缩记形似 b，按公式指 Lebesgue 测度〕测度记为 $\lambda$。
 
-$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f\ge t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
+$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f>t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
 
 层饼原理。
 
@@ -196,9 +196,9 @@ Prop. 若 $f_n$ 对 $n$ 递增，下述相当。
 
 Cor. 若 $f_n\uparrow$ 且 $f_n\xrightarrow{m}f$，则 $f_n\to f$ a.e. 于 $E$。
 
-〔首字组待核〕测度有限才对。 〔RA13-P007-U006〕
+倒过来测度有限才对。
 
-Riesz 定理加强版。
+Riere 定理加强版。
 
 $\displaystyle\sup_{n\in\mathbb N^+}\{1-\tfrac1n\}=1\quad\Rightarrow\quad(1-\varepsilon)$ 放缩思想。
 
@@ -228,7 +228,7 @@ $\forall\alpha\in(0,1)$，考虑下述集合。
 
 $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
-且易验证 $E_{n,i}$ 可测，（这个定理被加权测度也成立）。
+且易验证 $E_{n,i}$ 可测，（这个定理对抽象测度也成立）。
 
 断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
 
@@ -274,15 +274,15 @@ $\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
 
 且 $G_{i,j}\subset E_{n_{k_j},i}\subset E_i$。
 
-$m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。
+$m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。
 
 ## 原稿第 10 页
 
 令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
 
-令 $\displaystyle E_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
+令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
-$\displaystyle\int_E f_n\,dx\ge\int_{E_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
+$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
 
 $\displaystyle=\alpha\sum_{i=1}^{\ell}c_i m(E_{n,i})$。
 
@@ -296,7 +296,7 @@ $\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。
 
 由该结果可得 Levi 收敛定理。
 
-$f_n$ 对 $n$ 递增，非负可测，就有积分交换。
+$f_n$ 对 $n$ 递增，非负可测，就有积分极限。
 
 $f_n\xrightarrow m f$ 也可以得到 $\displaystyle\lim_{n\to\infty}\int_E f_n\,dx=\int_Ef\,dx$。
 
@@ -330,12 +330,12 @@ $\displaystyle\int\sum f_n(x)\,dx=\sum\int_E f_n\,dx$。
 
 ## 原稿第 12 页
 
-但为什么我们都没有有界和收敛呢？
+但为什么我看〔据语境恢复，原字见裁图〕都没有有界和收敛呢？
 
 问号右侧有黑笔圈叉状标记。
 
-〈题后留白〉
+［旁注下方及页尾留空。］
 
 ## 原稿第 13 页
 
-〈原稿整页空白〉
+［本页空白。］

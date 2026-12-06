@@ -1,0 +1,190 @@
+{
+  "page_id": "p0010",
+  "layout": "黑笔。顶部完成夹逼并用有限层把积分作下界；中下收尾取上确界，末区推出 Levi 及依测度版本。",
+  "regions": {
+    "p0010-r1c1": "从 j→∞ 的测度结论、有限并到积分链左部；右端与上右图连读。",
+    "p0010-r1c2": "上中无新增，底部接积分链的有限和、阈值常数及求和下标。",
+    "p0010-r2c1": "从 α∫φ 的极限继续下极限、不等式取缩放和上确界；末下露出课名。",
+    "p0010-r2c2": "顶端接上区末求和，右上见 $\\alpha\\sum c_im(E_{n,i})$，左中仅下极限式的 dx 尾，余白。",
+    "p0010-r3c1": "从「由该结果可得 Levi 收敛定理」到单调可测说明、依测度的积分结论和最后一行左边。",
+    "p0010-r3c2": "接「就有积分交换」、积分收敛右式和最后的双向箭头/几乎处处式。"
+  },
+  "units": [
+    {
+      "bbox": [
+        136,
+        329,
+        858,
+        636
+      ],
+      "kind": "证明步骤",
+      "text": "令 $j\\to\\infty$，由而 $\\displaystyle\\lim_{j\\to\\infty}m(E_{n_{k_j},i})=m(E_i)$。",
+      "label": "夹逼的极限",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        111,
+        642,
+        1124,
+        906
+      ],
+      "kind": "证明步骤",
+      "text": "令 $\\displaystyle F_n=\\bigcup_{i=1}^{\\ell}E_{n,i}\\subset\\bigcup_{i=1}^{\\ell}E_i=E$。",
+      "label": "组合有限个水平层",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        286,
+        943,
+        2269,
+        1159
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\int_E f_n\\,dx\\ge\\int_{F_n}f_n\\,dx=\\sum_i\\int_{E_{n,i}}f\\,dx\\ge\\sum_{i=1}^{\\ell}\\int_{E_{n,i}}\\alpha c_i\\,dx$。",
+      "label": "用阈值集估计积分",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        1795,
+        1161,
+        2230,
+        1396
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle=\\alpha\\sum_{i=1}^{\\ell}c_i m(E_{n,i})$。",
+      "label": "把常数积分换成测度",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        244,
+        1328,
+        891,
+        1540
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\xrightarrow[n\\to\\infty]{}\\alpha\\int_E\\varphi\\,dx$。",
+      "label": "用逐层测度极限作有限求和",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        275,
+        1591,
+        1232,
+        1789
+      ],
+      "kind": "证明步骤",
+      "text": "$\\displaystyle\\liminf_{n\\to\\infty}\\int_E f_n\\,dx\\ge\\alpha\\int_E\\varphi\\,dx$。",
+      "label": "得到关于缩放的下界",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        136,
+        1796,
+        1228,
+        1978
+      ],
+      "kind": "证明步骤",
+      "text": "得 $\\displaystyle\\liminf\\int_E f_n\\,dx\\ge\\int_E\\varphi\\,dx$。",
+      "label": "去掉缩放",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        221,
+        2062,
+        884,
+        2220
+      ],
+      "kind": "证明步骤",
+      "text": "对 $\\varphi$ 取上确界即可。",
+      "label": "以积分上确界定义收尾",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        131,
+        2331,
+        1222,
+        2461
+      ],
+      "kind": "推论",
+      "text": "由该结果可得 Levi 收敛定理。",
+      "label": "推出 Levi 单调收敛",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        200,
+        2536,
+        1544,
+        2725
+      ],
+      "kind": "推论条件",
+      "text": "$f_n$ 对 $n$ 递增，非负可测，就有积分极限。",
+      "label": "单调非负序列",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        176,
+        2782,
+        1965,
+        3029
+      ],
+      "kind": "推论",
+      "text": "$f_n\\xrightarrow m f$ 也可以得到 $\\displaystyle\\lim_{n\\to\\infty}\\int_E f_n\\,dx=\\int_Ef\\,dx$。",
+      "label": "单调列依测度收敛时的积分极限",
+      "status": "readable"
+    },
+    {
+      "bbox": [
+        183,
+        3046,
+        1782,
+        3265
+      ],
+      "kind": "理由",
+      "text": "因为 $f_n$ 单调 $+$ $f_n\\xrightarrow m f\\iff f_n\\xrightarrow{\\mathrm{a.e.}}f$。",
+      "label": "单调情况下的收敛类型",
+      "status": "readable"
+    }
+  ],
+  "issues": [
+    {
+      "label": "积分链中间被积函数",
+      "bbox": [
+        286,
+        943,
+        2269,
+        1159
+      ],
+      "note": "∫_{E_{n,i}} 后原图写 f，无可见 n。该步来自 E_n 的不交分解，须保真留 f，学习稿订正为 f_n。"
+    },
+    {
+      "label": "测度收敛推进整列",
+      "bbox": [
+        136,
+        329,
+        858,
+        636
+      ],
+      "note": "这里先处理任意子列的进一步子子列。依据 p0008 lemma 得到整列 m(E_{n,i})→m(E_i)，然后才能在有限和中令 n→∞。"
+    },
+    {
+      "label": "依测度等价的范围",
+      "bbox": [
+        183,
+        3046,
+        1782,
+        3265
+      ],
+      "note": "p0007 已附逆向有限测度提醒。由全球依测度收敛可取 a.e. 子列；配合单调性可推整列 a.e. 且在公共零测集外 f_n≤f。a.e. 转依测度通常需 m(E)<∞。"
+    }
+  ]
+}
