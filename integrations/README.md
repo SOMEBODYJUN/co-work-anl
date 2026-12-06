@@ -4,6 +4,8 @@
 
 语义判断由当前 Work GPT 和三个并行 subagent 完成；程序执行六个固定版本项目的原生代码、证据定位、校验、统计和导出。原生模型接口遇到新任务时写出完整请求并返回待答状态；当前 Work 作答后，工具继续原流程。不存在自动伪造模型输出的后备实现，不依赖外部付费模型服务，也没有另行部署 Agent 或虚拟机。
 
+先查看 [真实案例与证据浏览页](reports/research-pilot.html) 或 [完整中文报告](reports/research-pilot.md)。两者展示原文、可读清洗、多标签判断、人物过程和四组跨文综合。新工作环境的实际接手步骤见 [交接说明](method/next_stage_handoff.md)。开发试点之外，另有3篇文章、10条评论的独立验收，不能与开发编码混称新盲测。
+
 ## 已经实际运行的能力
 
 开发试点包括13篇文章和61条独立评论；四平台均有材料。所有74个单元都已全文语义阅读。各工具按研究用途选取不同范围，不能把每列数量相加成独立文章数。
@@ -14,14 +16,14 @@
 | LangExtract | `extract`、`UnicodeTokenizer`、原生 resolver | 7篇文章、13条评论，59条逐字匹配的抽取及字符坐标 |
 | Content Analysis Plugin | 实读完整内容分析 skill；原生 `validate_coding.py` | 冻结9类多标签码本；12单元各由两位 Work 编码者独立判读；原生校验器均 PASS |
 | AICoE | 原生 `pipeline.run` 五阶段、原生研究导出 | 6个单元的开放编码、整合、应用、模式和主题综合；精确摘录另存；QDPX保持原生单元级高亮 |
-| LLMCode | 原生 `coding.code_texts` 和 `extracts` | 13条评论、17条带精确摘录的开放代码；使用真实开发例句，未用验收材料教模型 |
+| LLMCode | 原生 `coding.code_texts` 和 `string_to_codes` | 13条评论、17条带精确摘录的开放代码；使用真实开发例句，未用验收材料教模型 |
 | SocialSciKit | `ICRCalculator`、`ConsensusCoder`、`Exporter`、`project_io` | 消费两份独立编码；多标签一致性、分歧保留、严格双票共识、共现表、研究备忘与可回读工程 |
 
 原生源码仍在 `upstream/` 六个 submodule 中，提交由 `manifest.json` 固定。适配代码位于 `native/` 和 `qualitative/`，源码补丁在 `patches/`。运行收据记录真实入口、加载源码摘要、输入文本摘要、精确 Work 请求和输出摘要。禁用或替换的只是模型传输、计费分词下载和不适合本环境的界面边界；未运行的训练、图形界面和额外聚类能力不算完成。
 
 ## 在新的工作环境恢复
 
-先按根 `AGENTS.md` 使用用户提供的 `work.py open --branch college-analyses --token-file <仓库外Token文件> --full` 恢复完整工作区，再初始化固定子模块。`--full` 不可省略：默认的稀疏检出可能不包含本研究系统。
+先按根 `AGENTS.md` 使用用户提供的 `work.py open --branch college-analyses --token-file <仓库外Token文件> --full` 恢复完整工作区，再初始化固定子模块。本例保留 `--full`，以免默认稀疏检出遗漏研究代码与材料；若使用显式路径检出，须包含完整 `integrations` 和根协作文件。
 
 ```bash
 git submodule update --init --recursive

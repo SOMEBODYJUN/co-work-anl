@@ -32,7 +32,7 @@ replay_dir=$(mktemp -d)
 .venv/bin/python -m integrations.workbench.runner verify --run-dir "$replay_dir"
 ```
 
-这一步重算原生流程，语义作者与答复日期沿用原记录。相同请求在多个工具或多次重跑中出现，语义判断次数和独立来源数均按原记录计算。
+这一步重算原生流程，语义作者、请求 ID 和答复内容沿用原记录。相同请求在多个工具或多次重跑中出现，语义判断次数和独立来源数均按原记录计算。
 
 ## 2. 新材料先落到可验的源记录
 
@@ -58,7 +58,9 @@ replay_dir=$(mktemp -d)
 
 从 [study.json](../workbench/study.json) 另存新 study。把 `study_id`、`units`、`native_selection`、`qualitative_selection` 指到这一批，路径按仓库根目录解析。沿用 `sampling` 说明抽样口径，只保留新批实际存在的 `case_units` 和每个研究问题的 `question_id`、`question`、母文 `parents`。历史的 `semantic_revisions` 是对特定文章的复核要求，须按实际来源选用。六项目各自的选样可参照 [原生选择](../experiments/pilot-v3/native-scope.json) 与 [定性选择](../qualitative/pilot_selection.json)。
 
-DocETL 设为 `"all"`，读入本批全部文章和评论，其他方法按问题选源。Plugin 和 SocialSciKit 使用同一有序单元列表，后者消费前者两份判断。AICoE 和 Plugin 的现有入口需要非空原文；真正的空文、空评留在 DocETL 的材料处置中。案例表取有本单元逐字证据的单元。综合只接收选定母文组内已经定位的证据。
+DocETL 设为 `"all"`，读入本批全部文章和评论，其他方法按问题选源。Plugin 和 SocialSciKit 使用同一有序单元列表，后者消费前者两份判断。AICoE 读取各单元的非空正文，未把评论母文作为其研究访谈文本。Plugin 的现有编码校验需要从本单元摘出非空原句。真正的空文、空评留在 DocETL 的材料处置中。案例表取有本单元逐字证据的单元。综合只接收选定母文组内已经定位的证据。
+
+统一入口按六个工具、案例和综合共八个阶段验收。遇到只包含空材料等无法满足这套验收条件的小批，可沿用 [单阶段入口](../native/README.md) 执行适用步骤，在覆盖表记录实际处理范围。留出集就是按单阶段运行的实证例子。扩大到全部材料时按母文组分批，逐批记录待读、已读、材料缺失及重叠来源；跨批结果另用运行 ID、原文 ID 与证据 ID 联合核对。仓库当前只验过小批，尚无整体语义完成或跨批一致性的实测结果。
 
 ```bash
 study=integrations/experiments/next-batch/study.json

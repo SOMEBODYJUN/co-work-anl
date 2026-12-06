@@ -1,0 +1,166 @@
+{
+  "status": "passed",
+  "review_date": "2026-12-06",
+  "page": "integrations/reports/research-pilot.html",
+  "independent_reference": "直接读取冻结来源和实验文件，无需导入生成器。按 LF 读取 JSONL，逐字检查 Python Unicode 字符偏移；另在 Chromium 的 file:// 页面离线触发本页监听器。",
+  "projection": {
+    "sha256_html": "59037e0d54a8f3a1df913cb03b48275dfd66f0e9bf37c1f7479bd1f6f4a05176",
+    "sha256_report_generator": "908012146c62610a5db619553a85177f630db946e6f6f5112771ef6d29a3429e",
+    "embedded_projection_exact": [
+      "units",
+      "heldout_units",
+      "evidence",
+      "heldout_evidence",
+      "views",
+      "people",
+      "attributes",
+      "events",
+      "findings",
+      "native",
+      "coverage",
+      "inventory",
+      "ci",
+      "verification"
+    ],
+    "pilot_units": 74,
+    "heldout_units": 13,
+    "pilot_evidence": 390,
+    "heldout_evidence": 62,
+    "comments_with_exact_parent": 71,
+    "empty_body_units": 3,
+    "exact_grounded_rows": 437,
+    "grounded_rows_needing_codepoint_aware_offsets": 68,
+    "synthesis_claims": 69,
+    "synthesis_citation_occurrences": 420,
+    "synthesis_distinct_citations": 237,
+    "people": 5,
+    "attributes": 26,
+    "events": 34
+  },
+  "browser": {
+    "browser": "158.0.8127.0",
+    "playwright": "1.62.1",
+    "count": {
+      "source_selection": 87,
+      "source_empty": 3,
+      "source_parents": 71,
+      "source_urls": 87,
+      "corpus_type_selections": 6,
+      "evidence_cards": 452,
+      "dispositions": 15,
+      "synthesis_claims": 69,
+      "synthesis_citation_to_full_source": 420,
+      "people": 5,
+      "attributes": 26,
+      "events": 34,
+      "attribute_event_citations": 73,
+      "featured_case_jumps": 6,
+      "non_bmp_before_or_in_span": 68
+    },
+    "verificationLinks": [
+      "integrations/experiments/verification/round2.md",
+      "integrations/experiments/verification/round3.md"
+    ],
+    "CIlink": {
+      "text": "GitHub新主机：实际通过",
+      "href": "https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/47671422632"
+    },
+    "viewports": [
+      {
+        "width": 1440,
+        "scroll": 1440
+      },
+      {
+        "width": 768,
+        "scroll": 768
+      },
+      {
+        "width": 360,
+        "scroll": 360
+      }
+    ],
+    "real_pointer_dialog_and_esc": true,
+    "runtime_errors": [],
+    "attempted_network_resource_loads": [],
+    "initial_screenshot_px": [
+      1440,
+      960
+    ]
+  },
+  "unicode_examples": [
+    {
+      "document_id": "XH-319B724CE5",
+      "evidence_id": "XH-319B724CE5:docetl:0006",
+      "char_start": 744,
+      "char_end": 773,
+      "evidence_span": "考虑科研助理岗位：加入教授课题组，积累经验同时准备次年申请"
+    },
+    {
+      "document_id": "WE-A4683E8400",
+      "evidence_id": "WE-A4683E8400:docetl:0001",
+      "char_start": 20,
+      "char_end": 36,
+      "evidence_span": "安徽师范大学数学与应用数学的学长"
+    }
+  ],
+  "negative_checks_python_optimized": [
+    {
+      "corpus": "pilot",
+      "corruption": "out_of_range",
+      "error_class": "ValueError"
+    },
+    {
+      "corpus": "pilot",
+      "corruption": "bool_offset",
+      "error_class": "ValueError"
+    },
+    {
+      "corpus": "heldout",
+      "corruption": "out_of_range",
+      "error_class": "ValueError"
+    },
+    {
+      "corpus": "heldout",
+      "corruption": "bool_offset",
+      "error_class": "ValueError"
+    },
+    {
+      "corruption": "state_pending",
+      "error_class": "ValueError"
+    },
+    {
+      "corruption": "stage_pending",
+      "error_class": "ValueError"
+    },
+    {
+      "corruption": "missing_stage",
+      "error_class": "ValueError"
+    },
+    {
+      "corruption": "empty_stages",
+      "error_class": "ValueError"
+    },
+    {
+      "corruption": "question_changed",
+      "error_class": "ValueError"
+    }
+  ],
+  "preview": {
+    "path": "integrations/reports/research-pilot-preview.png",
+    "sha256": "82eb0fc812e31a806f83180a0f5ed678029d853cdc3addeabd2b04db2dd5d2d2"
+  },
+  "issues_retested": [
+    {
+      "issue": "启用两份独立复核记录时，链接初始化曾因 Element.append 返回 undefined 抛出异常，材料、人物与综合面板未初始化。",
+      "retest": "两个相对链接均指向现存文件，各面板完成初始化。"
+    },
+    {
+      "issue": "长证据按钮的 64 字符摘要使 360 px 视口出现整页横向溢出。",
+      "retest": "按钮展示短 ID，全长 ID 保存在 title，全部引用位置均打开正确证据。360、768、1440 px 均未发生页面级横向溢出。"
+    }
+  ],
+  "boundaries": [
+    "此检查核对材料、坐标、关联和真正的浏览器交互。未核验外部原帖与录取、就业叙述的事实真实性，未使用辅助阅读器或其他浏览器引擎。",
+    "同一证据可以出现在多条判断或同一来源的不同工具结果中，引用位置与独立证据分别计数。"
+  ]
+}

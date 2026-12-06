@@ -43,7 +43,7 @@ jobs:
           .venv/bin/python -m integrations.bridge.validate integrations/normalized/corpus.jsonl
           .venv/bin/python -m integrations.workbench.runner verify --run-dir integrations/experiments/pilot-v3
           .venv/bin/python -m pytest integrations/tests -q
-      - name: Replay all six native projects with network disabled
+      - name: Replay all six projects with Python analysis networking disabled
         env:
           LITELLM_LOCAL_MODEL_COST_MAP: 'True'
         run: |
@@ -54,5 +54,16 @@ jobs:
             --run-dir "$RUNNER_TEMP/college-native-replay"
       - name: Verify no credential-like source content
         run: |
-          ! rg -n --hidden --glob '!integrations/upstream/**' \
-            '(github_pat_|gh[pousr]_)[A-Za-z0-9_]{12,}' .
+          set +e
+          git grep -I -l -E '(github_pat_|gh[pousr]_)[A-Za-z0-9_]{12,}' \
+            -- . ':!integrations/upstream' > "$RUNNER_TEMP/credential-paths.txt"
+          credential_scan_status=$?
+          set -e
+          if [ "$credential_scan_status" -eq 0 ]; then
+            echo 'Credential-like content found in these tracked files:'
+            cat "$RUNNER_TEMP/credential-paths.txt"
+            exit 1
+          elif [ "$credential_scan_status" -ne 1 ]; then
+            echo 'Credential scan failed to execute.'
+            exit "$credential_scan_status"
+          fi
