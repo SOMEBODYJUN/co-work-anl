@@ -28,6 +28,21 @@ class ResultContractTests(unittest.TestCase):
             report = validate_results(results, canonical)
             self.assertEqual(report["status"], "ok", report)
 
+    def test_python_slicing_cannot_clip_or_coerce_evidence_offsets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            canonical = root / "canonical.jsonl"
+            canonical.write_text(json.dumps({"document_id":"X","text":"abcde"})+"\n")
+            for begin,end,quote in ((0,100000,"abcde"),(False,5,"abcde"),(0,True,"a")):
+                row = {"schema_version":"college-analyses.result/v1","tool":"aicoe",
+                       "run_id":"test","document_id":"X","status":"review",
+                       "char_start":begin,"char_end":end,"evidence_span":quote,
+                       "provenance":{"source_document_id":"X","upstream_commit":"0123456789"}}
+                results = root / "results.jsonl"
+                results.write_text(json.dumps(row)+"\n")
+                with self.subTest(begin=begin,end=end):
+                    self.assertEqual(validate_results(results,canonical)["status"],"error")
+
     def test_placeholder_commit_and_empty_file_fail_closed(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as directory:
             root = Path(directory)

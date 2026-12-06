@@ -1,0 +1,117 @@
+{
+  "schema_version": "college-analyses.native-receipt/v1",
+  "run_id": "pilot-v3",
+  "stage": "content-analysis-plugin",
+  "tool": "content-analysis-plugin",
+  "upstream_commit": "8fff8875e311022da83de4e1f36e40d4bf121c85",
+  "mode": "current-work-response-replay",
+  "native_entrypoint": "content-analysis SKILL Steps 1–8; scripts/validate_coding.py:main for each independent coder",
+  "native_modules": {
+    "integrations/upstream/content-analysis-plugin/skills/content-analysis/SKILL.md": "18a63590da3ead9c45f9d097f86bef850ba1c312248430adb96727d9e20d8999",
+    "integrations/upstream/content-analysis-plugin/scripts/validate_coding.py": "bbab10e219f99ae981a92fd770cb76d1b41b8d013092123565a8a9bbe2795b6b"
+  },
+  "units": 12,
+  "input_units": [
+    {
+      "document_id": "ZH-E4517E1649",
+      "record_type": "article",
+      "text_sha256": "c47c5624c39e54e6a780232be28ebb76d510e79e0dcd59a5860ceda4b27ee6b7"
+    },
+    {
+      "document_id": "XH-9552E700E0",
+      "record_type": "article",
+      "text_sha256": "a4e4c7e5cdbd4c31d51956ba3726fc8ba2d8310fe475c8d8c937cd2217f83f35"
+    },
+    {
+      "document_id": "XH-9552E700E0:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "d2e12ce0635a790cdf38e7f45f591940973d7a930d2cf15dc348b696a1667781"
+    },
+    {
+      "document_id": "XH-632CB69155",
+      "record_type": "article",
+      "text_sha256": "d4c58636a523e70bcb9d166c0571d7a05978579746306061b3a768fd75269c49"
+    },
+    {
+      "document_id": "XH-632CB69155:comment-0002",
+      "record_type": "comment",
+      "text_sha256": "8b8058aceb868357f5a4fc3e391bbb9578045c94ffca5e57239abe2f88d99ac5"
+    },
+    {
+      "document_id": "XH-319B724CE5",
+      "record_type": "article",
+      "text_sha256": "9e03a1dba74d63b0e04164982c3a4fb3fd17962adc31675f171eedaa908b1998"
+    },
+    {
+      "document_id": "XH-319B724CE5:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "cd8856d6334098d5ce7c5a5f6ad3ef7fc14a165d0839b3433a80d7b7e6a4b8f2"
+    },
+    {
+      "document_id": "XH-F0FF6C9D7E",
+      "record_type": "article",
+      "text_sha256": "1648b89c1bdfce883b2395e3735be4e56cd95f389c7e6bcdcad504dff74c57f5"
+    },
+    {
+      "document_id": "XH-F0FF6C9D7E:comment-0002",
+      "record_type": "comment",
+      "text_sha256": "12803785d56b91c6ed3866967bc046f2ca1e3e5c273ff419b77d76527f3ea16e"
+    },
+    {
+      "document_id": "XH-2999859817",
+      "record_type": "article",
+      "text_sha256": "20d6301e7cc85f0dff297436c1d37932dada3a1926523bc3c362fa3d47c11364"
+    },
+    {
+      "document_id": "XH-2999859817:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "848777733eac44120f22e42a093dd4c11b314ba066c2dadcdde637aaf1460469"
+    },
+    {
+      "document_id": "WE-BDCBE43DAA",
+      "record_type": "article",
+      "text_sha256": "cfb8aa2028461acc79f136cf694b4d6eed5ac4407071d0979d3761c06ff47512"
+    }
+  ],
+  "loaded_native_modules": {},
+  "request_ids": [
+    "1e6b061f412d93319f8c3ca788496f0c3ce9df6a9d752d09870e9328cdb21308",
+    "5b1c5c0de8c8e309f4fd8c944944bfb6a4ebfdbded0d39e383344ff3861ca104"
+  ],
+  "active_requests": [
+    {
+      "task_type": "blind-B",
+      "id": "1e6b061f412d93319f8c3ca788496f0c3ce9df6a9d752d09870e9328cdb21308"
+    },
+    {
+      "task_type": "blind-A",
+      "id": "5b1c5c0de8c8e309f4fd8c944944bfb6a4ebfdbded0d39e383344ff3861ca104"
+    }
+  ],
+  "request_namespace": "content-analysis-plugin",
+  "transport_boundary": "Two actual Work coders apply the uncalibrated codebook to the same units. The upstream validator reads both exports, original texts and stratified frequencies.",
+  "external_model_calls": 0,
+  "output_sha256": {
+    "blind-A/coded.csv": "971b8383302fecc5b42343d6b2ff495e6dceedd070d0f9b120cd9dcfb5b42aef",
+    "blind-A/frequencies.csv": "19b81e5e7d64b8cc9075d35f9fe285c699ed4cc67e553362bb011e77c372b39f",
+    "blind-A/validator.txt": "8681a536605f70d59599c26074134dd17793258eb7e73b20c1446bb5928c30f7",
+    "blind-B/coded.csv": "d983c1d2b4b02b279747a9eea6f22bb3952d64a14430bd813e4852eaa3c9c16b",
+    "blind-B/frequencies.csv": "19b81e5e7d64b8cc9075d35f9fe285c699ed4cc67e553362bb011e77c372b39f",
+    "blind-B/validator.txt": "fff086fa9c3e276efd7964c4f50fe03862ec628e2e231a827585361d1a7f98aa",
+    "codebook.csv": "218205b5d04035218d600b0f94a7d5146c268481578686b59e44eb625a763aec",
+    "manifest.csv": "f36d3e041a1e42f9ca55283b79ed181b1f17c98f083f680f22519abf1ead0295",
+    "results.jsonl": "d1504228e59e2eb8b48907f896607bacd29b28bda6a10242d60ec1d91ad6c997",
+    "sources/unit-001.txt": "c47c5624c39e54e6a780232be28ebb76d510e79e0dcd59a5860ceda4b27ee6b7",
+    "sources/unit-002.txt": "a4e4c7e5cdbd4c31d51956ba3726fc8ba2d8310fe475c8d8c937cd2217f83f35",
+    "sources/unit-003.txt": "d2e12ce0635a790cdf38e7f45f591940973d7a930d2cf15dc348b696a1667781",
+    "sources/unit-004.txt": "d4c58636a523e70bcb9d166c0571d7a05978579746306061b3a768fd75269c49",
+    "sources/unit-005.txt": "8b8058aceb868357f5a4fc3e391bbb9578045c94ffca5e57239abe2f88d99ac5",
+    "sources/unit-006.txt": "9e03a1dba74d63b0e04164982c3a4fb3fd17962adc31675f171eedaa908b1998",
+    "sources/unit-007.txt": "cd8856d6334098d5ce7c5a5f6ad3ef7fc14a165d0839b3433a80d7b7e6a4b8f2",
+    "sources/unit-008.txt": "1648b89c1bdfce883b2395e3735be4e56cd95f389c7e6bcdcad504dff74c57f5",
+    "sources/unit-009.txt": "12803785d56b91c6ed3866967bc046f2ca1e3e5c273ff419b77d76527f3ea16e",
+    "sources/unit-010.txt": "20d6301e7cc85f0dff297436c1d37932dada3a1926523bc3c362fa3d47c11364",
+    "sources/unit-011.txt": "848777733eac44120f22e42a093dd4c11b314ba066c2dadcdde637aaf1460469",
+    "sources/unit-012.txt": "cfb8aa2028461acc79f136cf694b4d6eed5ac4407071d0979d3761c06ff47512"
+  }
+}

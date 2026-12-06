@@ -1,0 +1,46 @@
+{
+  "schema_version": "college-analyses.project/v2",
+  "project": "数学保研语料研究工程",
+  "phase": "2-build-debug-and-validate",
+  "scope": {
+    "current": "真实语料小批试运行、六个原生项目协同、研究方法改进、独立重跑验收",
+    "next": "方法通过验收后的全量文章和评论语义分析",
+    "full_corpus_execution_enabled": false,
+    "reason": "用户明确区分第二阶段研究系统建设与下一阶段全量处理；本轮以真实试运行证明能力。"
+  },
+  "applicant_self_report": {
+    "university": "云南大学",
+    "major": "应用数学",
+    "rank": "专业第一",
+    "awards": ["全国大学生数学建模竞赛国家二等奖", "CMC省三等奖"],
+    "research": "SCI第三作者",
+    "cet6": 518,
+    "source": "当前用户消息",
+    "verification": "user-reported-not-independently-verified"
+  },
+  "questions": [
+    "相近背景的申请者如何经历资格筛选、入营、考核、候补与最终录取？",
+    "成功和失败的解释是当事人自述、旁人判断还是可交叉支持的证据？",
+    "不同院系、专业与年份的英语、排名、竞赛、科研要求能否分开比较？",
+    "真实考核题目、知识缺口、准备方式与发挥有何关系？",
+    "导师培养、研究方向、学校平台与企业就业价值有哪些可核对的信息？",
+    "文章和评论中的共识、反例、冲突与信息缺失分别是什么？"
+  ],
+  "evidence_rules": [
+    "源文中存在的陈述不等于外部世界已核实的事实；保留自述、转述、意见、推广、未知等状态。",
+    "拆分申请者、申请事件、录取阶段与最终去向；不能把同一人多次申请算成多个人。",
+    "跨专业成功案例不能直接作为数学专业录取率或本用户个人概率。",
+    "评论问题不是事实答案；点赞量不是代表性权重，重复采集不是独立支持。",
+    "保持完整原文，清洗生成可逆视图，证据字符坐标永远指向原文。",
+    "缺图、缺公式、缺年份、缺回复目标明确留空，禁止补写。",
+    "样本用于检查系统能力，不以目的性选样估计全语料或总体频率。",
+    "旧profile.md的方向推荐、学校门槛、评分权重和时间推算仅为待审旧观点，不能当用户确认事实。"
+  ],
+  "model_execution": {
+    "backend": "current-work-exchange",
+    "semantic_worker": "当前Work GPT及三个持续并行subagent",
+    "external_api": false,
+    "nested_agent_runtime": false,
+    "replay_definition": "新checkout运行原生代码并使用本轮真实Work响应；缓存重放不等于再次调用GPT。"
+  }
+}

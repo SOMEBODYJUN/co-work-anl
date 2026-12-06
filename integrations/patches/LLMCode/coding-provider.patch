@@ -1,0 +1,58 @@
+--- a/llmcode/coding.py
++++ b/llmcode/coding.py
+@@ -9,7 +9,8 @@
+ from .embeddings import *
+ 
+ #Construct a coding prompt for a single text (unit of analysis)
+-def construct_prompt(coding_instruction,few_shot_texts,few_shot_codes,codes_so_far,text):
++def construct_prompt(coding_instruction,few_shot_texts,few_shot_codes,codes_so_far,text,shuffle=None):
++    shuffle = random.shuffle if shuffle is None else shuffle
+     # The prompt always starts with the user-defined coding instruction
+     prompt = coding_instruction + "\n\n"
+ 
+@@ -20,7 +21,7 @@
+             prompt += "Examples of codes to use. Please add new codes when needed:\n"
+             # Shuffle codes to mitigate LLM recency bias
+             codes_so_far=codes_so_far.copy()
+-            random.shuffle(codes_so_far)
++            shuffle(codes_so_far)
+             # Add each code as a new line
+             for code in codes_so_far:
+                 prompt+=code+"\n"
+@@ -28,7 +29,7 @@
+     # Next, we add the few-shot examples separated by ###
+     # We first shuffle the examples to mitigate LLM recency bias
+     l = list(zip(few_shot_texts, few_shot_codes))
+-    random.shuffle(l)
++    shuffle(l)
+     few_shot_texts, few_shot_codes = zip(*l)
+     for i in range(len(few_shot_texts)):
+         prompt+="\n\n###\n\nText: "+few_shot_texts[i]+"\n\n"+"Codes: "+few_shot_codes[i]
+@@ -70,7 +71,11 @@
+                texts,
+                use_cache=True,
+                verbose=False,
+-               max_tokens=None):
++               max_tokens=None,
++               query_fn=None,
++               shuffle=None):
++    if query_fn is None:
++        query_fn = query_LLM
+     if max_tokens is None:
+         max_tokens=64 #we assume the codes are short. TODO: measure the token length of few-shot examples, adjust this accordingly (e.g., 2x)
+ 
+@@ -82,12 +87,12 @@
+                             few_shot_texts=few_shot_texts,
+                             few_shot_codes=few_shot_codes,
+                             codes_so_far=None,
+-                            text=text))
++                            text=text, shuffle=shuffle))
+     if verbose:
+         print(f"Constructed {len(prompts)} prompts, example: {prompts[-1]}")
+ 
+     #Query the LLM
+-    continuations=query_LLM(model=gpt_model,
++    continuations=query_fn(model=gpt_model,
+                             prompts=prompts,
+                             max_tokens=max_tokens,
+                             use_cache=use_cache)

@@ -1,0 +1,37 @@
+{
+  "schema_version": "college-analyses.study/v1",
+  "study_id": "pilot-v3",
+  "units": "integrations/corpus/pilot/units.jsonl",
+  "native_selection": "integrations/experiments/pilot-v3/native-scope.json",
+  "qualitative_selection": "integrations/qualitative/pilot_selection.json",
+  "case_units": ["ZH-2515DC369B", "XH-9552E700E0", "XH-9552E700E0:comment-0001", "XH-319B724CE5", "XH-2999859817"],
+  "semantic_revisions": {
+    "ZH-2515DC369B": {
+      "id": "full-text-tail-r3",
+      "note": "独立全文复核发现末段又称“复旦和中山是主包预推免比较早就拿到的一个offer”，还把武大列在“其他拿到的”当中。首轮只摘录中大高位候补和预测、武大offer效力不明，遗漏后段的offer自述。请重读全篇，保留每一种叙述、缺失的转正时点与凭据，不能断言最终只有候补或根本没有offer。并核对作者明确保留的竞赛实际作用未知、个人主观权重和学位偏好变化，避免被摘要遗漏。"
+    }
+  },
+  "sampling": "目的性选样用于系统能力检查，不用于估计总体频率。全部入选文章与评论都进入DocETL语义阅读，之后按研究问题关联工具结果。",
+  "questions": [
+    {
+      "question_id": "english_and_stages",
+      "question": "样本里的英语条件、面试语言和录取结果分别是什么？正文与评论是否冲突？对六级518的用户能提出哪些可核查问题，哪些结论仍不能下？把比较范围、项目属性和申请阶段限定于原文明示内容，不从提问对象推断材料所属项目。",
+      "parents": ["XH-9552E700E0", "XH-632CB69155", "XH-F0FF6C9D7E"]
+    },
+    {
+      "question_id": "eligibility_events_and_profile",
+      "question": "标题与实际经历有何差别？校内资格、入营、口头offer、候补、主动放弃和最终去向应如何分开？同时保留同一长文前后不同结果口径，不以早段覆盖后段，也不把后段口语offer当官方转正证明。这些案例与云南大学应用数学第一的背景是否可比？",
+      "parents": ["XH-9552E700E0", "XH-319B724CE5", "XH-2999859817", "ZH-2515DC369B"]
+    },
+    {
+      "question_id": "exams_skills_and_career",
+      "question": "长文具体考核经历、跨专业路径与数学就业观点能形成哪些可检验的研究线索？哪些是具体事件，哪些是立场或机制假说？保留考核步骤的先决条件、薪资主张的城市/岗位/学历范围与同篇前后结果口径。缺失公式、重复文章和宣传怎样限制判断？",
+      "parents": ["ZH-960C1AA1E9", "ZH-2515DC369B", "ZH-3C460C3F0F", "ZH-E4517E1649", "ZH-24EC3C0976", "ZH-C52BED3986"]
+    },
+    {
+      "question_id": "conflicting_community_evidence",
+      "question": "贴吧关于浙大去向的冲突、院系改名线索和微博缺图争议说明哪些证据边界？怎样安排后续核查，避免把未经核实的断言变成录取门槛或真实事件？明确区分入营建议与没有给出申请阶段的去向意见，不把前3%等泛化说法升级为入营规则。",
+      "parents": ["TI-34EFA33DF2", "WE-BDCBE43DAA"]
+    }
+  ]
+}

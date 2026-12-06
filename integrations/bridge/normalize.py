@@ -58,7 +58,7 @@ def _parse_chunk(lines: list[str]) -> tuple[dict[str, Any] | None, str]:
             return value, "json"
     except json.JSONDecodeError:
         pass
-    # v3 has literal newlines inside a JSON string. Escaping only the physical
+    # For malformed inputs with physical newlines inside a JSON string, escaping the
     # line joins repairs that serialization defect without rewriting content.
     try:
         value = json.loads("\\n".join(lines))
@@ -126,12 +126,16 @@ def normalize(input_path: Path, output_path: Path, markdown_root: Path | None,
     records: list[dict[str, Any]] = []
     repairs: list[dict[str, Any]] = []
     quarantined: list[dict[str, Any]] = []
-    lines = input_path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    # JSON Lines uses physical LF delimiters. U+2028, U+0085, and U+2029
+    # inside a JSON string are source characters, not a record boundary.
+    lines = input_path.read_bytes().decode("utf-8-sig").split("\n")
     index = 0
     while index < len(lines):
         first = index
         chunk = [lines[index]]
         index += 1
+        if not chunk[0].strip():
+            continue
         value, mode = _parse_chunk(chunk)
         if value is None:
             while index < len(lines) and not lines[index].lstrip().startswith("{"):

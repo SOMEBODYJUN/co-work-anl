@@ -17,7 +17,7 @@ class BridgeContractTests(unittest.TestCase):
         self.assertEqual(report["status"], "ok", report)
         self.assertEqual(report["records"], 2234)
         normalization = json.loads((path.parent / "normalization_report.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(normalization["repairs"]), 2)
+        self.assertFalse(normalization["repairs"])
         self.assertFalse(normalization["quarantined"])
 
     def test_all_upstreams_are_pinned_and_complete(self):

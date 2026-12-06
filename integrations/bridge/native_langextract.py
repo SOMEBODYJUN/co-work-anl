@@ -35,39 +35,40 @@ def main() -> int:
     run_id = args.run_id or f"langextract-{commit[:12]}-{hashlib.sha256(args.input.read_bytes()).hexdigest()[:12]}"
     rows = []
     failures = 0
-    for line in args.input.read_text(encoding="utf-8").splitlines():
-        document = json.loads(line)
-        try:
-            result = lx.extract(text_or_documents=document["text"], prompt_description=args.prompt,
-                                model_id=args.model)
-            extractions = list(getattr(result, "extractions", None) or [])
-            if not extractions:
+    with args.input.open(encoding="utf-8", newline="\n") as stream:
+        for line in stream:
+            document = json.loads(line)
+            try:
+                result = lx.extract(text_or_documents=document["text"], prompt_description=args.prompt,
+                                    model_id=args.model)
+                extractions = list(getattr(result, "extractions", None) or [])
+                if not extractions:
+                    rows.append({"schema_version": "college-analyses.result/v1", "run_id": run_id,
+                                 "tool": "langextract", "document_id": document["document_id"],
+                                 "status": "incomplete", "error": {"type": "NoExtractions", "message": "native tool returned no grounded extractions"},
+                                 "provenance": {"source_document_id": document["document_id"],
+                                                "upstream_commit": commit}})
+                for ordinal, extraction in enumerate(extractions, 1):
+                    interval = getattr(extraction, "char_interval", None)
+                    start = getattr(interval, "start_pos", None) if interval else None
+                    end = getattr(interval, "end_pos", None) if interval else None
+                    span = document["text"][start:end] if isinstance(start, int) and isinstance(end, int) else None
+                    rows.append({"schema_version": "college-analyses.result/v1", "run_id": run_id,
+                                 "tool": "langextract", "document_id": document["document_id"],
+                                 "segment_id": segment_for(document, start, end), "entity_id": f"{document['document_id']}:entity-{ordinal:04d}",
+                                 "event_id": None, "evidence_id": f"{document['document_id']}:evidence-{ordinal:04d}",
+                                 "label": getattr(extraction, "extraction_class", None),
+                                 "value": getattr(extraction, "attributes", None), "evidence_span": span,
+                                 "char_start": start, "char_end": end, "status": "ok" if span is not None else "review",
+                                 "provenance": {"source_document_id": document["document_id"],
+                                                "upstream_commit": commit, "grounded": span is not None}})
+            except Exception as exc:  # preserve a resumable row rather than dropping a document
+                failures += 1
                 rows.append({"schema_version": "college-analyses.result/v1", "run_id": run_id,
-                             "tool": "langextract", "document_id": document["document_id"],
-                             "status": "incomplete", "error": {"type": "NoExtractions", "message": "native tool returned no grounded extractions"},
+                             "tool": "langextract", "document_id": document["document_id"], "status": "error",
+                             "error": {"type": type(exc).__name__, "message": str(exc)},
                              "provenance": {"source_document_id": document["document_id"],
                                             "upstream_commit": commit}})
-            for ordinal, extraction in enumerate(extractions, 1):
-                interval = getattr(extraction, "char_interval", None)
-                start = getattr(interval, "start_pos", None) if interval else None
-                end = getattr(interval, "end_pos", None) if interval else None
-                span = document["text"][start:end] if isinstance(start, int) and isinstance(end, int) else None
-                rows.append({"schema_version": "college-analyses.result/v1", "run_id": run_id,
-                             "tool": "langextract", "document_id": document["document_id"],
-                             "segment_id": segment_for(document, start, end), "entity_id": f"{document['document_id']}:entity-{ordinal:04d}",
-                             "event_id": None, "evidence_id": f"{document['document_id']}:evidence-{ordinal:04d}",
-                             "label": getattr(extraction, "extraction_class", None),
-                             "value": getattr(extraction, "attributes", None), "evidence_span": span,
-                             "char_start": start, "char_end": end, "status": "ok" if span is not None else "review",
-                             "provenance": {"source_document_id": document["document_id"],
-                                            "upstream_commit": commit, "grounded": span is not None}})
-        except Exception as exc:  # preserve a resumable row rather than dropping a document
-            failures += 1
-            rows.append({"schema_version": "college-analyses.result/v1", "run_id": run_id,
-                         "tool": "langextract", "document_id": document["document_id"], "status": "error",
-                         "error": {"type": type(exc).__name__, "message": str(exc)},
-                         "provenance": {"source_document_id": document["document_id"],
-                                        "upstream_commit": commit}})
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + ("\n" if rows else ""), encoding="utf-8")
     return 2 if failures and not args.allow_partial else 0

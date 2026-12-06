@@ -9,6 +9,6 @@ This directory is a byte-preserving extraction of the user-supplied research bun
 
 ## Source status
 
-The raw corpus is retained for audit. It is not safe to feed directly to an analyzer: the supplied `corpus_v3.jsonl` contains malformed physical lines and several derived tables disagree with the README counts. Run `python -m integrations.bridge.normalize --input integrations/source/corpus_v3.jsonl --output integrations/normalized/corpus.jsonl` to create the canonical, repair-logged JSONL used by the adapters. The normalizer never invents missing facts; it either parses a record, repairs a line break from the matching Markdown source, or records the document as quarantined.
+The raw corpus is retained for audit. The v3 file has 2,234 valid physical LF-delimited JSON records. Two bodies contain a total of 11 literal Unicode U+2028 separators, which must be preserved. The older normalizer treated these as physical record breaks. Reproduction and input hashes are documented in `../corpus/README.md` and `../method/source_integrity_correction.md`.
 
 `corpus_v2.jsonl` and the existing generated CSVs remain historical/reference inputs. Version and provenance fields in the canonical output make that distinction explicit.

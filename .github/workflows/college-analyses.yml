@@ -1,4 +1,4 @@
-name: College analyses bridge
+name: College analyses native research pilot
 
 on:
   push:
@@ -22,9 +22,9 @@ permissions:
   contents: read
 
 jobs:
-  bridge-contract:
+  native-pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,12 +34,24 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Verify pinned native handoffs and canonical corpus
+          cache: pip
+          cache-dependency-path: integrations/native/requirements.lock
+      - name: Install the isolated pinned runtime
+        run: python -m integrations.native.bootstrap --venv .venv
+      - name: Verify the actual archived sources and evidence
         run: |
-          python -m integrations.bridge.runner --doctor
-          python -m integrations.bridge.runner --plan
-          python -m integrations.bridge.validate integrations/normalized/corpus.jsonl
-          python -m unittest discover -s integrations/tests -v
+          .venv/bin/python -m integrations.bridge.validate integrations/normalized/corpus.jsonl
+          .venv/bin/python -m integrations.workbench.runner verify --run-dir integrations/experiments/pilot-v3
+          .venv/bin/python -m pytest integrations/tests -q
+      - name: Replay all six native projects with network disabled
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+        run: |
+          .venv/bin/python -m integrations.workbench.offline run \
+            --run-dir "$RUNNER_TEMP/college-native-replay" \
+            --answers-from integrations/experiments/pilot-v3/exchange
+          .venv/bin/python -m integrations.workbench.offline verify \
+            --run-dir "$RUNNER_TEMP/college-native-replay"
       - name: Verify no credential-like source content
         run: |
           ! rg -n --hidden --glob '!integrations/upstream/**' \

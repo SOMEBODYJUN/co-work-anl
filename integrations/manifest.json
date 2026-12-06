@@ -10,7 +10,9 @@
       "commit": "358c33aa8ffa04f041635846224e5a434b107187",
       "license": "MIT",
       "native_entrypoint": "docetl run",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/native"
     },
     {
       "name": "langextract",
@@ -19,7 +21,9 @@
       "commit": "e086340b154a7f377946f6ca1679b518a588b15a",
       "license": "Apache-2.0",
       "native_entrypoint": "langextract.extract",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/native"
     },
     {
       "name": "content-analysis-plugin",
@@ -28,7 +32,9 @@
       "commit": "8fff8875e311022da83de4e1f36e40d4bf121c85",
       "license": "dual-license (academic/non-commercial free; commercial license required)",
       "native_entrypoint": "content-analysis skill + validator",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/qualitative"
     },
     {
       "name": "aicoe",
@@ -37,7 +43,9 @@
       "commit": "7079f5c79c5bebca81bbb04adf320271c749aad6",
       "license": "AGPL-3.0",
       "native_entrypoint": "python cli.py",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/qualitative"
     },
     {
       "name": "LLMCode",
@@ -46,7 +54,9 @@
       "commit": "1fbea4b190cb6742a86ad58b3be0a1f418469330",
       "license": "MIT",
       "native_entrypoint": "llmcode.coding.code_texts",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/native"
     },
     {
       "name": "socialscikit",
@@ -55,13 +65,15 @@
       "commit": "66521bbc98f92f0728eaf45a2fd44311b938f1bd",
       "license": "MIT",
       "native_entrypoint": "socialscikit quantikit/qualikit",
-      "status": "cloned-and-pinned"
+      "status": "executed-in-current-work-pilot",
+      "verified_run": "integrations/experiments/pilot-v3",
+      "current_work_adapter": "integrations/qualitative"
     }
   ],
   "policy": {
     "source_code": "use upstream code through submodules; do not rewrite algorithms as lookalikes",
-    "model_calls": "disabled unless runner receives --allow-llm",
-    "evidence": "every result must carry document/segment/evidence IDs and upstream commit",
+    "model_calls": "Current Work GPT answers exact native requests through immutable WorkExchange; no external model API; missing answers stay pending.",
+    "evidence": "Real native execution receipts, exact source spans, immutable model requests, source and output hashes, and independent semantic review.",
     "data": "canonical JSONL is derived only after normalization report passes"
   },
   "known_gates": [

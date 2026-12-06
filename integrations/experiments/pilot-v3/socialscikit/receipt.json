@@ -1,0 +1,114 @@
+{
+  "schema_version": "college-analyses.native-receipt/v1",
+  "run_id": "pilot-v3",
+  "stage": "socialscikit",
+  "tool": "socialscikit",
+  "upstream_commit": "66521bbc98f92f0728eaf45a2fd44311b938f1bd",
+  "mode": "current-work-response-replay",
+  "native_entrypoint": "ICRCalculator.compute_all_multilabel; ConsensusCoder._majority_vote; Exporter.export; save_project/load_project",
+  "native_modules": {
+    "integrations/upstream/socialscikit/socialscikit/core/icr.py": "7e609cca3ac1ac4b3c07957726eef3ae3de002ec96c78dcfb28b4a52eccefdf9",
+    "integrations/upstream/socialscikit/socialscikit/core/llm_client.py": "8e0c98d63c94a01f55622db98cbdf79233b9b509e462cf77dea1a22845d2ff9c",
+    "integrations/upstream/socialscikit/socialscikit/qualikit/consensus.py": "ea6aa01b9b9673f2d19caf8e94b3584012e0a8904f1bacd938d188aea3bc04d7",
+    "integrations/upstream/socialscikit/socialscikit/qualikit/exporter.py": "f7c249c13b63d9cbfe0fed9c0c4fcbd0dea849580e5f2e44c9aa2a1069d393b0",
+    "integrations/upstream/socialscikit/socialscikit/core/project_io.py": "a58648a9698de2e66d3dbb884aaf9d286c1da306c7bda1ad2a21cc914d19e15b"
+  },
+  "units": 12,
+  "input_units": [
+    {
+      "document_id": "ZH-E4517E1649",
+      "record_type": "article",
+      "text_sha256": "c47c5624c39e54e6a780232be28ebb76d510e79e0dcd59a5860ceda4b27ee6b7"
+    },
+    {
+      "document_id": "XH-9552E700E0",
+      "record_type": "article",
+      "text_sha256": "a4e4c7e5cdbd4c31d51956ba3726fc8ba2d8310fe475c8d8c937cd2217f83f35"
+    },
+    {
+      "document_id": "XH-9552E700E0:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "d2e12ce0635a790cdf38e7f45f591940973d7a930d2cf15dc348b696a1667781"
+    },
+    {
+      "document_id": "XH-632CB69155",
+      "record_type": "article",
+      "text_sha256": "d4c58636a523e70bcb9d166c0571d7a05978579746306061b3a768fd75269c49"
+    },
+    {
+      "document_id": "XH-632CB69155:comment-0002",
+      "record_type": "comment",
+      "text_sha256": "8b8058aceb868357f5a4fc3e391bbb9578045c94ffca5e57239abe2f88d99ac5"
+    },
+    {
+      "document_id": "XH-319B724CE5",
+      "record_type": "article",
+      "text_sha256": "9e03a1dba74d63b0e04164982c3a4fb3fd17962adc31675f171eedaa908b1998"
+    },
+    {
+      "document_id": "XH-319B724CE5:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "cd8856d6334098d5ce7c5a5f6ad3ef7fc14a165d0839b3433a80d7b7e6a4b8f2"
+    },
+    {
+      "document_id": "XH-F0FF6C9D7E",
+      "record_type": "article",
+      "text_sha256": "1648b89c1bdfce883b2395e3735be4e56cd95f389c7e6bcdcad504dff74c57f5"
+    },
+    {
+      "document_id": "XH-F0FF6C9D7E:comment-0002",
+      "record_type": "comment",
+      "text_sha256": "12803785d56b91c6ed3866967bc046f2ca1e3e5c273ff419b77d76527f3ea16e"
+    },
+    {
+      "document_id": "XH-2999859817",
+      "record_type": "article",
+      "text_sha256": "20d6301e7cc85f0dff297436c1d37932dada3a1926523bc3c362fa3d47c11364"
+    },
+    {
+      "document_id": "XH-2999859817:comment-0001",
+      "record_type": "comment",
+      "text_sha256": "848777733eac44120f22e42a093dd4c11b314ba066c2dadcdde637aaf1460469"
+    },
+    {
+      "document_id": "WE-BDCBE43DAA",
+      "record_type": "article",
+      "text_sha256": "cfb8aa2028461acc79f136cf694b4d6eed5ac4407071d0979d3761c06ff47512"
+    }
+  ],
+  "loaded_native_modules": {
+    "socialscikit.core.icr": "integrations/upstream/socialscikit/socialscikit/core/icr.py",
+    "socialscikit.core.llm_client": "integrations/upstream/socialscikit/socialscikit/core/llm_client.py",
+    "socialscikit.qualikit.consensus": "integrations/upstream/socialscikit/socialscikit/qualikit/consensus.py",
+    "socialscikit.qualikit.exporter": "integrations/upstream/socialscikit/socialscikit/qualikit/exporter.py",
+    "socialscikit.core.project_io": "integrations/upstream/socialscikit/socialscikit/core/project_io.py"
+  },
+  "request_ids": [
+    "1e6b061f412d93319f8c3ca788496f0c3ce9df6a9d752d09870e9328cdb21308",
+    "5b1c5c0de8c8e309f4fd8c944944bfb6a4ebfdbded0d39e383344ff3861ca104"
+  ],
+  "active_requests": [
+    {
+      "task_type": "blind-B",
+      "id": "1e6b061f412d93319f8c3ca788496f0c3ce9df6a9d752d09870e9328cdb21308"
+    },
+    {
+      "task_type": "blind-A",
+      "id": "5b1c5c0de8c8e309f4fd8c944944bfb6a4ebfdbded0d39e383344ff3861ca104"
+    }
+  ],
+  "request_namespace": "content-analysis-plugin",
+  "transport_boundary": "Consumes the original two independently authored Work coding tables. SocialSciKit performs deterministic ICR, vote counting and export, without creating a model client. Unused tiktoken import uses the upstream optional-dependency fallback.",
+  "external_model_calls": 0,
+  "output_sha256": {
+    "cooccurrence.csv": "ef2b20cda79cf7d3c9f2b03637ea2fb7388826aded7f1d0fe9e1b1881cef65bf",
+    "differences.json": "b6fe127c7bb94606b9510eda287057cb91319913a53524c1cd53d95330c66da0",
+    "excerpts.csv": "a7c1cec638f464d8434ab66c1220fb8bc55adda97c316bdd23be0299c910e358",
+    "icr.json": "e856c8802d04feaef4a949e4bea42fce1c84fa3b104df03e0735baf5608c8aba",
+    "icr.txt": "0addfef603621310f2bf2343aafdc270820887ba08a08fb01247f015f99b7c7d",
+    "memo.md": "ee6cf62c4341aee98e6ef8a23331139f8856b8892192784594952f262ab1111e",
+    "project.json": "24c10806d3e72aeb56680d73bdf4370e6c653122284cb5b3806bfd714d9ac60d",
+    "results.jsonl": "efc563df460715087cfac076ea922cc8dec77057f7be3f8ffcb5c8dcde468c30",
+    "votes.json": "ea6b8a4e3ee0bf70323a42cd6a6f223eab65daef98d5e377502ff79da94e3eff"
+  }
+}

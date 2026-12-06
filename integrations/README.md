@@ -1,82 +1,80 @@
-# College analyses：六仓库接通层
+# 数学保研语料研究工作流
 
-本目录把用户指定的六个开源项目以 Git submodule 固定到可复核的提交，并把它们接到同一份规范化语料。桥接层只负责输入/输出转换、原文证据坐标、运行记录和错误恢复；分析算法仍由上游项目自己的代码、CLI、skill 或 API 执行。
+本分支当前执行第二阶段：建设研究系统、用真实材料试运行并验证。主入口是 `integrations.workbench.runner`。`bridge.runner --plan` 是上一轮的静态准备工具，不是本轮分析入口，也不代表完成研究。
 
-## 六条原生流程
+语义判断由当前 Work GPT 和三个并行 subagent 完成；程序执行六个固定版本项目的原生代码、证据定位、校验、统计和导出。原生模型接口遇到新任务时写出完整请求并返回待答状态；当前 Work 作答后，工具继续原流程。不存在自动伪造模型输出的后备实现，不依赖外部付费模型服务，也没有另行部署 Agent 或虚拟机。
 
-| 阶段 | 上游项目 | 原生能力 | 规范化交接 |
-|---|---|---|---|
-| 1 | DocETL | YAML/Python map、reduce、resolve、split、gather、extract | `integrations/normalized/corpus.jsonl` → `runs/<run>/docetl/` |
-| 2 | LangExtract | `langextract.extract` 的结构化抽取和精确字符区间 grounding | → `runs/<run>/langextract/results.jsonl` |
-| 3 | Content Analysis Plugin | Codex/ChatGPT skill 的八步 codebook/ICR 流程及官方 validator | → `runs/<run>/content-analysis/` |
-| 4 | AICoE | CLI 五阶段：open coding、consolidation、application、patterns、synthesis | → `runs/<run>/aicoe/` |
-| 5 | LLMCode | 原生 `llmcode.coding.code_texts`、主题分组和缓存 | → `runs/<run>/llmcode/` |
-| 6 | SocialSciKit | QuantiKit、QualiKit、Toolbox、ICR 和可视化 UI | → `runs/<run>/socialscikit/` |
+## 已经实际运行的能力
 
-各仓库的远端、许可证、提交 SHA 和入口都在 [`manifest.json`](manifest.json)。首次在新 clone 中取出本分支后运行 `git submodule update --init --recursive`。
+开发试点包括13篇文章和61条独立评论；四平台均有材料。所有74个单元都已全文语义阅读。各工具按研究用途选取不同范围，不能把每列数量相加成独立文章数。
 
-## 运行顺序
+| 项目 | 本轮实际调用 | 真实产物 |
+| --- | --- | --- |
+| DocETL | `DSLRunner` → `MapOperation`，再用 `ReduceOperation` 汇合六项目的证据 | 全部74单元的主题、处置与独立陈述；按四个研究问题综合发现、冲突、局限和核查任务 |
+| LangExtract | `extract`、`UnicodeTokenizer`、原生 resolver | 7篇文章、13条评论，59条逐字匹配的抽取及字符坐标 |
+| Content Analysis Plugin | 实读完整内容分析 skill；原生 `validate_coding.py` | 冻结9类多标签码本；12单元各由两位 Work 编码者独立判读；原生校验器均 PASS |
+| AICoE | 原生 `pipeline.run` 五阶段、原生研究导出 | 6个单元的开放编码、整合、应用、模式和主题综合；精确摘录另存；QDPX保持原生单元级高亮 |
+| LLMCode | 原生 `coding.code_texts` 和 `extracts` | 13条评论、17条带精确摘录的开放代码；使用真实开发例句，未用验收材料教模型 |
+| SocialSciKit | `ICRCalculator`、`ConsensusCoder`、`Exporter`、`project_io` | 消费两份独立编码；多标签一致性、分歧保留、严格双票共识、共现表、研究备忘与可回读工程 |
 
-```bash
-# 1. 先验证六个 submodule 和许可证/入口
-python3 -m integrations.bridge.runner --doctor
+原生源码仍在 `upstream/` 六个 submodule 中，提交由 `manifest.json` 固定。适配代码位于 `native/` 和 `qualitative/`，源码补丁在 `patches/`。运行收据记录真实入口、加载源码摘要、输入文本摘要、精确 Work 请求和输出摘要。禁用或替换的只是模型传输、计费分词下载和不适合本环境的界面边界；未运行的训练、图形界面和额外聚类能力不算完成。
 
-# 2. 先看完整交接计划；默认不触发模型调用
-python3 -m integrations.bridge.runner --plan
+## 在新的工作环境恢复
 
-# 3. 原始 v3 JSONL 有两处物理换行破坏 JSON；生成可追溯规范化视图
-python3 -m integrations.bridge.normalize \
-  --input integrations/source/corpus_v3.jsonl \
-  --manifest integrations/source/corpus_v3_manifest.csv \
-  --markdown-root integrations/source/corpus_md \
-  --output integrations/normalized/corpus.jsonl
-python3 -m integrations.bridge.validate integrations/normalized/corpus.jsonl
-# 对已完成的 native 运行再验证 result JSONL；没有 grounded/review 行会失败
-python3 -m integrations.bridge.result_validate \
-  integrations/runs/<run>/langextract/results.jsonl \
-  --canonical integrations/normalized/corpus.jsonl
-```
-
-真正运行某个需要模型的上游工具时，必须先检查它自己的 provider、额度和许可，再显式传 `--allow-llm`。例如 LangExtract 的 native API 入口是：
+先按根 `AGENTS.md` 使用用户提供的 `work.py open --branch college-analyses --token-file <仓库外Token文件> --full` 恢复完整工作区，再初始化固定子模块。`--full` 不可省略：默认的稀疏检出可能不包含本研究系统。
 
 ```bash
-python3 -m integrations.bridge.runner --execute langextract --allow-llm \
-  --model gpt-4o-mini --run-dir integrations/runs/college-analyses
+git submodule update --init --recursive
+python3 -m integrations.native.bootstrap --venv .venv
 ```
 
-没有 `--allow-llm` 时 runner 只输出计划，不会把任何模型返回伪装成研究结果。LangExtract 和 DocETL 运行后必须写出可验证的 result JSONL；缺少真实 upstream commit、精确来源坐标、结果文件或有效行时会 fail closed。AICoE 和 SocialSciKit 的原生流程分别是交互式五阶段 CLI 和 UI/Toolbox，runner 不会假装把它们的原生目录当作 canonical 结论；要先按上游入口完成运行，再补充适配 receipt。Content Analysis Plugin 不是 Python 包；它的 skill 按自己的八步流程运行，完成后用其仓库内的 `scripts/validate_coding.py` 校验来源、excerpt、覆盖率和频数。
+当前依赖锁针对 Linux x86_64、Python 3.12。bootstrap 创建不继承系统包的虚拟环境，按锁安装依赖，并把**当前 checkout**的 DocETL 注册为可编辑包，防止不知不觉导入旧工作区。
 
-## 规范化资料格式
-
-规范化 JSONL 的每行都保留完整原文，并至少包含：
-
-- `document_id`：沿用原始 `doc_id`，永不重新编号；
-- `source`：平台、原生 ID、标题、URL、作者和年份；
-- `text`：不截断的正文；
-- `segments`：稳定的 `segment_id`、精确 `char_start`/`char_end` 和原文片段；
-- `comments`、`evidence`、`labels`：后续阶段追加的结构化槽位；
-- `provenance`：原始文件 SHA、物理行号、解析方式和字符数；
-- `status`：规范化阶段使用 `ready`、`ready-with-quarantine` 或 `quarantined`。这表示输入解析和来源保全状态，不表示已经完成抽取、编码或证据审查。
-
-每个上游结果必须通过 [`result.schema.json`](protocol/result.schema.json) 回写 `run_id`、工具名、源文档/段落 ID、证据 ID、原文区间、上游 commit 和状态。没有精确原文支撑的模型输出只能标为 `review` 或 `incomplete`。
-
-规范化输入是后续阶段的起点。当前 `normalized/corpus.jsonl` 的 2,234 行均为 `ready`，其中 `comments`、`evidence` 和 `labels` 为空是预期状态，表示尚未运行六个分析阶段；它们不能被当作已经产生研究结论。下游阶段必须以追加的 result JSONL 保存抽取、编码和复核结果，并在提交报告前逐行校验 `result.schema.json`。`bridge.validate` 目前只检查规范化 JSONL 的基本字段、重复 ID 和段落坐标，不替代完整 JSON Schema 校验，也不证明结果已经具备证据。
-
-## 已识别的资料问题
-
-原始资料中 `corpus_v3.jsonl` 有 2,234 个文档 ID，但 13 个物理行属于两条记录的未转义换行。规范化器已实测修复 `XH-319B724CE5` 和 `ZH-29BBE68815`，输出 2,234 条唯一记录、无隔离项，详见 `normalized/normalization_report.json`。旧的 `corpus_v2.jsonl`/`corpus_v2_index.csv`、`cases_*.csv`、申请者/去向等派生表、`site/index.html` 和 Windows 硬编码脚本均保留在 `source/` 作为历史输入或审计对照，不能作为 canonical 输入，也不能与 v3 主表混算。正式分析以规范化文件、其 SHA256 和 `normalization_report.json` 为准。年份筛选（2024–2026 主样本）属于分析阶段，不能通过把旧年份或未知年份静默删除来改变规范化记录数。
-
-## 测试入口与状态边界
-
-桥接测试依赖 `integrations` 包的导入路径。请在仓库目录 `co-work-anl/` 内运行，或显式设置 `PYTHONPATH`；从其上层工作目录直接执行会得到 `ModuleNotFoundError: No module named 'integrations'`。
+重放本轮真实答复并再次执行六项目原生流程：
 
 ```bash
-cd co-work-anl
-python3 -m unittest discover -s integrations/tests -v
+LITELLM_LOCAL_MODEL_COST_MAP=True .venv/bin/python -m integrations.workbench.runner run \
+  --run-dir integrations/experiments/replay-local \
+  --answers-from integrations/experiments/pilot-v3/exchange
+
+.venv/bin/python -m integrations.workbench.runner verify \
+  --run-dir integrations/experiments/replay-local
+
+.venv/bin/python -m pytest integrations/tests -q
 ```
 
-测试通过只证明规范化快照、六个 pinned upstream 和运行计划满足当前静态合同。它不代表任何外部模型已经调用，也不代表六个项目已经完成中文语料端到端运行。
+重放是用本轮已经真实完成的 Work 答案重新执行原生代码，**不是再次调用GPT，也不是独立语义验证**。新源文、母文、提示词或码本发生变化会产生新请求；不能拿旧响应覆盖，也不能用重放记录冒充新分析。
 
-## 当前边界
+如果退出码为75，读取本次 `exchange/requests/` 中待答任务，由当前 Work GPT或独立subagent完整阅读并作答，调用 `integrations.workbench.exchange.submit` 绑定原请求，然后重跑同一命令。`WorkPending` 会中止原生模型重试，不会填入假答案。首次独立编码必须在互相看不到对方结果时完成；重绑修正后的来源不再叫新盲编。
 
-这一分支已经完成：六个真实仓库的克隆和提交固定、submodule 接线、规范化输入、统一 ID/证据合同、原生入口适配器、运行计划和静态 doctor。它还没有在没有用户模型授权的情况下运行外部 LLM，也没有把任何未经审核的分析结论登记进数学研究 registry。下一步是为每个项目创建隔离环境，按上游 README 跑其原生 smoke/test，再用小样本中文数据做端到端联调。
+## 真实材料及数据格式
+
+原始文章共2,234篇，评论CSV共6,834行。按平台原生评论ID核对后是6,254条独立评论，其中6,234条有文字、20条为空；580行是同一评论的重复采集。406篇文章有已采集评论，1,828篇没有已采集评论。这些是本批次覆盖情况，不能解释成其余文章在原平台没有评论。
+
+`corpus/build.py`把独立评论接回母文，并保留每次CSV出现位置。四个平台均有文章父ID，但没有足够的回复评论ID；不能重建不存在的多层对话链。`published_comment_ids.json`冻结已发布ID，后续插入或重新排序不会给旧评论改号。
+
+原文、可读视图和语义结果分开保存：
+
+- `normalized/corpus.jsonl`：文章原文、原始来源和原文坐标；不截断正文。
+- `corpus/comments.jsonl`：独立评论及全部采集来源；空文本明确保留。
+- `corpus/pilot/units.jsonl`：开发试点，评论携带完整母文上下文及哈希。
+- `corpus/heldout/units.jsonl`：未用于开发示例的验收材料。
+- 每个原生阶段的 `results.jsonl`：源单元、上游提交、语义判断、逐字证据及坐标；`ok`只表示约定的证据/处理状态，**不等于外部事实已被证实**。
+- `readable-views.jsonl`：HTML实体等传输字符的可读视图和逐段映射，所有证据坐标仍指向不可改写的原文。
+- `evidence.jsonl` → `synthesis-input.jsonl` → `synthesis/findings.jsonl`：六工具结果到四组真实 DocETL reduce 的证据链；每条综合结论只能引用本组存在的证据ID。
+
+清洗不按关键词、字数或点赞数筛掉尚未语义阅读的材料。广告、提问、传闻、缺图、含糊指代及攻击性话语由GPT逐条判读并留处置说明；没有证据的内容不被补成事实。
+
+## 本轮发现并改正的旧问题
+
+原始 `corpus_v3.jsonl` 其实是2,234条合法JSON记录。上一版使用`str.splitlines()`，把字符串里的U+2028误当成记录换行，随后错误“修复”了两篇文章，并造成后续原始行号错误。本轮改用物理LF读取，2,234篇正文已逐条与原始JSON完全相同；所有JSONL读取端也同步修正。详见 `method/source_integrity_correction.md`。
+
+`experiments/pilot-v2/`保留修复前输入和真实判断；`pilot-v3/`使用正确原文。受影响的文章、评论母文、抽取和整批编码请求重新生成并复核；未变化的请求只能在内容哈希完全相同时复用。v3的编码复核不是又一次独立盲编。
+
+旧 `source/profile.md` 中混合了用户自报背景和以前模型的学校判断、方向建议、权重等。当前 `workbench/project.json` 分开记录，后者不作为已确认事实。旧v2语料、旧派生统计和模板结果也不作为本轮实证结论。
+
+## 验收边界
+
+试点标签一致，仍有摘录边界和复核标志分歧；模型之间一致不能证明准确。没有独立核验的招生公告或人类金标准，就不声称校方规则已证实、编码已校准或准确率达到某个数字。文章、评论、多工具行、重复文本与申请事件有不同计数口径。
+
+本轮保存工程、真实案例和复现证据，后续才按已验证的方法扩展到全量语料。进度、已完成检查、真实提交和下一步见 `workbench/PROGRESS.md`；材料研究方法见 `method/research_scope.md`；各工具边界见 `native/README.md` 与 `qualitative/README.md`。
