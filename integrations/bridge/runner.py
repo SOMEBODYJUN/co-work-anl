@@ -136,13 +136,21 @@ def execute(tool: str, run_dir: Path, model: str) -> int:
             return code or 1
         return 0
     if tool == "aicoe":
-        adapter = AICoEAdapter(); return subprocess.call(adapter.command(run_dir / "aicoe/input", model), cwd=adapter.path, env=adapter.env())
+        adapter = AICoEAdapter()
+        input_dir = run_dir / "aicoe" / "input"
+        if not input_dir.is_dir():
+            raise SystemExit(f"AICoE input directory is missing: {input_dir}")
+        code = subprocess.call(adapter.command(input_dir, model), cwd=adapter.path, env=adapter.env())
+        produced = any(path.is_file() for path in input_dir.rglob("*"))
+        if code == 0 and not produced:
+            raise SystemExit("AICoE exited without writing a run artifact")
+        return code or (0 if produced else 1)
     if tool == "LLMCode":
         raise SystemExit("prepare integrations/runs/<id>/llmcode/input.csv and a coding instruction before executing LLMCode")
     if tool == "content-analysis-plugin":
         raise SystemExit("Content Analysis is an assistant skill; provide its native coded_data/codebook/manifest/summary files before validation")
     if tool == "socialscikit":
-        adapter = SocialSciKitAdapter(); return subprocess.call(adapter.command(), cwd=adapter.path, env=adapter.env())
+        raise SystemExit("SocialSciKit is interactive; provide an explicit project adapter before launching its UI")
     raise SystemExit(f"unknown tool: {tool}")
 
 
