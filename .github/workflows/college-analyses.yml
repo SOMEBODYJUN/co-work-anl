@@ -1,0 +1,46 @@
+name: College analyses bridge
+
+on:
+  push:
+    branches: [college-analyses]
+    paths:
+      - '.gitmodules'
+      - 'integrations/**'
+      - 'work.py'
+      - 'tools/checkpoint.py'
+      - '.github/workflows/college-analyses.yml'
+  pull_request:
+    paths:
+      - '.gitmodules'
+      - 'integrations/**'
+      - 'work.py'
+      - 'tools/checkpoint.py'
+      - '.github/workflows/college-analyses.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bridge-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify pinned native handoffs and canonical corpus
+        run: |
+          python -m integrations.bridge.runner --doctor
+          python -m integrations.bridge.runner --plan
+          python -m integrations.bridge.validate integrations/normalized/corpus.jsonl
+          python -m unittest discover -s integrations/tests -v
+      - name: Verify no credential-like source content
+        run: |
+          ! rg -n --hidden --glob '!integrations/upstream/**' \
+            '(github_pat_|gh[pousr]_)[A-Za-z0-9_]{12,}' .

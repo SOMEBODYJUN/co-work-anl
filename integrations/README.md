@@ -31,6 +31,10 @@ python3 -m integrations.bridge.normalize \
   --markdown-root integrations/source/corpus_md \
   --output integrations/normalized/corpus.jsonl
 python3 -m integrations.bridge.validate integrations/normalized/corpus.jsonl
+# 对已完成的 native 运行再验证 result JSONL；没有 grounded/review 行会失败
+python3 -m integrations.bridge.result_validate \
+  integrations/runs/<run>/langextract/results.jsonl \
+  --canonical integrations/normalized/corpus.jsonl
 ```
 
 真正运行某个需要模型的上游工具时，必须先检查它自己的 provider、额度和许可，再显式传 `--allow-llm`。例如 LangExtract 的 native API 入口是：
@@ -40,7 +44,7 @@ python3 -m integrations.bridge.runner --execute langextract --allow-llm \
   --model gpt-4o-mini --run-dir integrations/runs/college-analyses
 ```
 
-没有 `--allow-llm` 时 runner 只输出计划，不会把任何模型返回伪装成研究结果。Content Analysis Plugin 不是 Python 包；它的 skill 按自己的八步流程运行，完成后用其仓库内的 `scripts/validate_coding.py` 校验来源、excerpt、覆盖率和频数。
+没有 `--allow-llm` 时 runner 只输出计划，不会把任何模型返回伪装成研究结果。LangExtract 和 DocETL 运行后必须写出可验证的 result JSONL；缺少真实 upstream commit、精确来源坐标、结果文件或有效行时会 fail closed。AICoE 和 SocialSciKit 的原生流程分别是交互式五阶段 CLI 和 UI/Toolbox，runner 不会假装把它们的原生目录当作 canonical 结论；要先按上游入口完成运行，再补充适配 receipt。Content Analysis Plugin 不是 Python 包；它的 skill 按自己的八步流程运行，完成后用其仓库内的 `scripts/validate_coding.py` 校验来源、excerpt、覆盖率和频数。
 
 ## 规范化资料格式
 
