@@ -1,0 +1,341 @@
+# 实分析第 13 讲 · 保真转写
+
+按 13 页 PDF 的物理页序保留原稿，页码由编辑补入。〔识读编号〕指向来源记录。
+
+## 原稿第 1 页
+
+勒贝格积分。
+
+$f\in S^+(E)$。
+
+定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm(E_j)$。
+
+$\operatorname{Hypo}(f)=\{(x,t);\,t<f(x)\}$。
+
+设 $A\subset E$（$\subset$ 上写「可测」）。
+
+定义 $f$ 在 $A$ 上积分。$\displaystyle\int_A f\,dx=\int_A f|_A\,dx$。
+
+注意 $A=A\cap E=\bigcup^{\ell}(A\cap E_j)$。
+
+$\displaystyle\int_A f\,dx=\sum_{j=1}^{\ell}c_jm(A_j\cap E)$。
+
+eg $\displaystyle\int_{[0,1]}D=0$。
+
+$f\in S^+(E)$，积分关于线性运算也成立。
+
+Prop. $I:S^+(E)\to\mathbb R$（后有两字，见疑点）。 〔RA13-P001-U011〕
+
+(1) 非负线性。
+
+(2) $I(\chi_E)=m(E)$。
+
+则 $\displaystyle I(f)=\sum_{i=0}^{k}c_i m(E_i)$，唯一的表达式。
+
+## 原稿第 2 页
+
+Prop. 设 $E=A\mathbin{\dot\cup}B$。
+
+$\displaystyle\int_E f\,dx=\int_A f+\int_B f$。
+
+对 $E_i=(A\cap E_i)\mathbin{\dot\cup}(B\cap E_i)$。
+
+Prop. $\forall f,g\in S^+(E)$，且 $f\le g$，则 $\displaystyle\int_E f\le\int_E g$。
+
+① 细分化单调性。
+
+② $\displaystyle\int_E g-\int_E f=\int_E(g-f)+f-\int_E f$。
+
+需讨论积分无穷情况。
+
+Prop. 设 $E_n$ 是递增系列。
+
+$\lim E_n$。
+
+$\displaystyle\int_E f\,dx=\lim_{n\to\infty}\int_{E_n}f\,dx=$ <span style="color:red">【原稿待填】</span>
+
+但黎曼积分并没有这样的性质。
+
+$\forall f\in M^+(E)\quad\exists\{\varphi_n\}\subset S^+(E)\ \text{s.t.}$
+
+$\lim\varphi_n(x)=f(x)\quad\forall x\in E$。
+
+定义为。
+
+$\displaystyle\int_E f(x)\,dx=\lim_{n\to\infty}\int_E\varphi_n(x)\,dx$。
+
+## 原稿第 3 页
+
+需验证该定义是良定义。
+
+本质上是 Levi-MCT。
+
+给定 $f\in M^+(E)$，定义 $S_f(E)=\{\varphi\in S^+(E),\,\varphi\le f\}$。
+
+$\displaystyle\int_E f\,dx:\ \sup_{\varphi\in S_f(E)}\int_E\varphi\,dx$。
+
+且这两种定义是等价的。
+
+Lebegue：$f$ 有界，……三种等价。 〔RA13-P003-U006〕
+
+$A\subset E$ 可测，$\displaystyle\int_A f\,dx=\int_A f|_A\,dx$。
+
+Prop. $A\subset E$（可测）。
+
+$\displaystyle\int_A f\,dx=\int_E f\chi_A\,dx$。
+
+Pf: $S_{f|_A}(A)=\{\varphi\in S^+(A),\ \varphi\le f|_A\}$。
+
+$S_{f\chi_A}(A)=\{\varphi\in S^+(E):\ \varphi\le f\chi_A\}$。
+
+## 原稿第 4 页
+
+给定 $\varphi\in S^+(A)$。
+
+定义 $\bar g:E\to\mathbb R^+$。
+
+$\displaystyle\widetilde\varphi(x)=\begin{cases}\varphi(x),&x\in A,\\0,&x\in E\setminus A.\end{cases}$
+
+$\widetilde\varphi\in S^+(E)$，且
+
+$\varphi\le f|_A\ (\forall x\in A)\iff\widetilde\varphi\le f\chi_A\ (\forall x\in E)$。
+
+Cor. 给定 $A\subset E$，则 $\displaystyle\int_E f\,dx\ge\int_A f\,dx$，$\forall f\in M^+(E)$。
+
+性质。
+
+$f\in M^+(E)$。
+
+(1) 若 $m(E)=0$，则 $\displaystyle\int_E f=0$。
+
+(2) 若 $f\le g$，则 $\displaystyle\int_E f\le\int_E g$。
+
+(3) 若 $E=A\mathbin{\dot\cup}B$，则 $\displaystyle\int_{A\cup B}f=\int_A f+\int_B f$。
+
+(4) 若 $f\le g$ a.e. 于 $E$，则 $\displaystyle\int_E f\le\int_E g$。
+
+(or: $f=g$ a.e. 于 $E$，则 $\displaystyle\int_E f=\int_E g$。)
+
+(5) Markav。
+
+$\forall f\in M^+(E)$，且 $c>0$，则
+
+$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_E f\,dx$。
+
+## 原稿第 5 页
+
+$f\ge c\chi_{E(f\ge c)}$，由单调性。
+
+(6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e.，有限。
+
+$\displaystyle E(f=+\infty)=\bigcap_{n=1}^{\infty}E(f\ge n)$。
+
+(7) $\displaystyle\int_Ef\,dx=0\iff f=0$ a.e. 于 $E$。
+
+$\displaystyle\Rightarrow E[f\ne0]=\bigcup_{n=1}^{\infty}E(f\ge 1/n)$ 即可。
+
+Ex $(X,\mathcal M,m)$，下述等价。
+
+(1) $X$ 完备。
+
+(2) 若 $f=g$ a.e. 于 $X$，且若 $f$ 可测，则 $g$ 可测。
+
+Ex 在常见的定义下的概率测度不是完备的。
+
+eg 定义 $f:N\to\mathbb R^1$ 如下。
+
+$x\mapsto f(x)=1$。
+
+$f(x)=1$，$f(x)=0$ a.e. 于 $N$。
+
+在零测集上可以说任意。
+
+## 原稿第 6 页
+
+Prop. 设 $f\in M^+(E)$。
+
+$(0,\infty)$ 上 $\lambda$ 为 Leb 测度。
+
+$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f\ge t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
+
+层饼原理。
+
+Pf: <span style="color:red">【原稿待填证明】</span>
+
+由这个 Prop. 可以推 Markov 不等式。
+
+MCT (Levi)。
+
+设 $f_n\uparrow$，关于 $n$ 逐点收敛，$\Rightarrow$ 积分极限交换顺序。
+
+考虑 $f_n,f$。
+
+(1) $f_n$ 存在子列收敛。
+
+(2) $f_n$ 任意子列均有子子列收敛。
+
+(3) $f_n$ 任意子列均有子子列收敛于 $f$。
+
+Prop. 设 $f_n$ 与 $f$ 属于 $M^+(E)$，且满足
+
+(1) $f_n\le f\quad\forall n\in\mathbb N^+$。
+
+(2) $f_n$ 的任意子列均有子子列 a.e. 于 $f$。
+
+则 $\displaystyle\lim_{n\to\infty}\int_E f_n\,dx=\int_E f\,dx$。
+
+## 原稿第 7 页
+
+Prop. 若 $f_n$ 对 $n$ 递增，下述相当。
+
+(1) $f_n\to f$ a.e.。
+
+(2) $f_n\to f$，任意子列有子列 $\to f$ a.e.。
+
+(3) $g:=\sup_n f_n\to f$ a.e.。
+
+Cor. 若 $f_n\uparrow$ 且 $f_n\xrightarrow{m}f$，则 $f_n\to f$ a.e. 于 $E$。
+
+〔首字组待核〕测度有限才对。 〔RA13-P007-U006〕
+
+Riesz 定理加强版。
+
+$\displaystyle\sup_{n\in\mathbb N^+}\{1-\tfrac1n\}=1\quad\Rightarrow\quad(1-\varepsilon)$ 放缩思想。
+
+$1-\frac1n$ 下画线并标 $a_n$。
+
+lemma $a,b\in[0,\infty]$，$a\ge\lambda b$，$\forall\lambda\in(0,1)$，则 $a\ge b$。
+
+Th. $f_n,f\in M^+(E)$。
+
+当 (1) $f_n\le f$，逐点。
+
+(2) $f_n$ 子列均有子子列 a.e. 收敛于 $f$。（没有说 $f_n\to f$。）
+
+则 $\displaystyle\int_E f\,dx=\lim_{n\to\infty}\int f_n\,dx$。
+
+## 原稿第 8 页
+
+Pf. (1) $\displaystyle\int_Ef_n\,dx\le\int_E f\,dx\quad\forall n\in\mathbb N^+$。
+
+从而 $\displaystyle\limsup_{n\to\infty}\int f_n\,dx\le\int_E f\,dx$。
+
+下证 $\displaystyle\int_E f\,dx\le\liminf_{n\to\infty}\int_E f\,dx$。
+
+$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{i=1}^{\ell}c_i\chi_{E_i}$。
+
+$\forall\alpha\in(0,1)$，考虑下述集合。
+
+$E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
+
+且易验证 $E_{n,i}$ 可测，（这个定理被加权测度也成立）。
+
+断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
+
+lemma. $\{a_n\}\subset[0,+\infty]$。
+
+$a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to a$。
+
+任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
+
+$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{i=1}^{\ell}(E_i\setminus N)$。
+
+任取 $x\in E_i\setminus N$。
+
+## 原稿第 9 页
+
+$\forall x\in E_i\setminus N,\ f(x)\ge c_i$。
+
+若 $c_i>0$，则 $f(x)>\alpha c_i\quad\forall\alpha\in(0,1)$。
+
+由 (△) 可知，$\exists j(x)$ s.t. $f_{n_{k_j}}(x)>\alpha c_i\quad\forall j\ge j(x)$。
+
+$\Rightarrow f_{n_{k_j}}(x)\ge\alpha c_i\quad\forall j\ge j(x)$。
+
+若 $c_i=0$，也成立。
+
+$\displaystyle x\in\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。
+
+则 $\displaystyle E_i\setminus N\subset\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。
+
+右上写 $G_j$，两道短斜线指向黑色矩形框圈出的尾交 $\displaystyle\bigcap_{r\ge j}E_{n_{k_r},i}$。
+
+因为 $E_{n_{k_r},i}\subset E_i$。
+
+则 $G_j\subset E_i$。
+
+则 $\displaystyle E_i\setminus N\subset\bigcup_{j=1}^{\infty}G_j\subset E_i$。
+
+$\displaystyle m(E_i\setminus N)\le m\left(\bigcup_{j=1}^{\infty}G_j\right)\le m(E_i)$。
+
+$N$ 是零测集。
+
+$\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
+
+且 $G_{i,j}\subset E_{n_{k_j},i}\subset E_i$。
+
+$m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。
+
+## 原稿第 10 页
+
+令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
+
+令 $\displaystyle E_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
+
+$\displaystyle\int_E f_n\,dx\ge\int_{E_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
+
+$\displaystyle=\alpha\sum_{i=1}^{\ell}c_i m(E_{n,i})$。
+
+$\displaystyle\xrightarrow[n\to\infty]{}\alpha\int_E\varphi\,dx$。
+
+$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。
+
+得 $\displaystyle\liminf\int_E f_n\,dx\ge\int_E\varphi\,dx$。
+
+对 $\varphi$ 取上确界即可。
+
+由该结果可得 Levi 收敛定理。
+
+$f_n$ 对 $n$ 递增，非负可测，就有积分交换。
+
+$f_n\xrightarrow m f$ 也可以得到 $\displaystyle\lim_{n\to\infty}\int_E f_n\,dx=\int_Ef\,dx$。
+
+因为 $f_n$ 单调 $+$ $f_n\xrightarrow m f\iff f_n\xrightarrow{\mathrm{a.e.}}f$。
+
+## 原稿第 11 页
+
+这个结果说明用简单函数积分定义一般积分的良定义。
+
+证明：非负可测的线性性质。
+
+$\displaystyle\int_E(af+bg)=a\int_E f+b\int_Eg$。
+
+Pf. $f,g$ 有 $\{\varphi_n\},\{\psi_n\}\subset S^+(E)$。
+
+$\varphi_n\to f,\quad\psi_n\to g$。
+
+$\displaystyle\lim_{n\to\infty}\varphi_n(x)=f(x)$，且 $\lim\psi_n(x)=g$。
+
+$\varphi_n\uparrow,\quad\psi_n\uparrow$。
+
+$\displaystyle\int_E(a\varphi_n+b\psi_n)=a\int_E\varphi_n+b\int_E\psi_n$。
+
+左积分下方画向下箭头，指向 $\displaystyle\int_E(af+bg)$。
+
+Th. 逐项可积，设 $f_n\in M^+$。
+
+$\displaystyle\int\sum f_n(x)\,dx=\sum\int_E f_n\,dx$。
+
+用部分和即可。
+
+## 原稿第 12 页
+
+但为什么我们都没有有界和收敛呢？
+
+问号右侧有黑笔圈叉状标记。
+
+〈题后留白〉
+
+## 原稿第 13 页
+
+〈原稿整页空白〉
