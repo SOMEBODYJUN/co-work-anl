@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { createWorkbench } from "./workbench-fixture.mjs";
+
+const { browser, page, state, errors } = await createWorkbench({
+  beforeNavigate: async (page, state) => {
+    Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+    await page.addInitScript(() => {
+      window.EventSource = class extends EventTarget {
+        constructor() { super(); window.desktopBrowserEvents = this; }
+        close() {}
+      };
+    });
+    await page.route("**/api/chatgpt-desktop**", (route) => {
+      if (route.request().url().endsWith("/vnc-credentials"))
+        return route.fulfill({ json: { password: "fixture-only" } });
+      return route.fulfill({ json: { installed: true, running: true, managed: true } });
+    });
+  },
+});
+
+try {
+  const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
+  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await desktop.waitFor();
+
+  const sendState = (event) => page.evaluate((snapshot) => {
+    window.desktopBrowserEvents.onmessage({ data: JSON.stringify(snapshot) });
+  }, { tabs: state.tabs, active: state.active, ...event });
+  const openLogin = async (id, desktopLink) => {
+    state.active = id;
+    state.tabs.push(desktopLink
+      ? { id, kind: "web", login: true, title: "账号授权", url: "https://auth.openai.com" }
+      : { id, kind: "web", title: "Example", url: "https://example.com/" });
+    await sendState({ focus: true, desktopLink });
+  };
+
+  await openLogin("login-first", true);
+  const closeBrowser = page.getByRole("button", { name: "关闭浏览器", exact: true });
+  await closeBrowser.click();
+  await desktop.waitFor();
+
+  await openLogin("background-tab", false);
+  await desktop.waitFor();
+  await openLogin("login-retry", true);
+  await closeBrowser.waitFor();
+  await desktop.waitFor({ state: "hidden" });
+
+  await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+  await desktop.waitFor();
+  assert.deepEqual(errors, []);
+  console.log("PASS: a ChatGPT login retry reopens the guest browser and its callback returns to the desktop");
+} finally {
+  await browser.close();
+}

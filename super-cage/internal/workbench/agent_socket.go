@@ -1,0 +1,159 @@
+package workbench
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/sylvinus/agent-vm/internal/controlclient"
+)
+
+// agentDialSocket opens a workload WebSocket on an authenticated controller
+// connection, exactly as the UI does, without exporting its cookies.
+func agentDialSocket(ctx context.Context, c *controllerClient, target AgentTarget, path string) (*websocket.Conn, error) {
+	if err := controlclient.CheckSocket(target, path); err != nil {
+		return nil, err
+	}
+	req, _ := http.NewRequest("GET", c.origin, nil)
+	// agentRequestHeader marks the agent transport, which the SSH entry's
+	// routes refuse.
+	headers := http.Header{"Origin": []string{c.origin}, connectionHeader: []string{agentConnection(target)}, agentRequestHeader: []string{"1"}}
+	for _, cookie := range c.client.Jar.Cookies(req.URL) {
+		headers.Add("Cookie", cookie.String())
+	}
+	dialer := websocket.Dialer{Proxy: nil, HandshakeTimeout: 15 * time.Second, NetDialContext: c.dial}
+	ws, response, err := dialer.DialContext(ctx, "ws"+strings.TrimPrefix(c.origin, "http")+path, headers)
+	if err != nil {
+		if response != nil {
+			return nil, agentHTTPError(response.StatusCode)
+		}
+		return nil, &AgentError{Code: "connection_failed", Message: "WebSocket connection failed", NextAction: "status"}
+	}
+	return ws, nil
+}
+
+// agentConnection is the connection generation a request names: the
+// selected one, or the local workload.
+func agentConnection(target AgentTarget) string { return controlclient.Connection(target) }
+
+// AgentSocket carries the same WebSocket messages as the UI without exporting
+// session cookies. One NDJSON line in/out is {type:"text"|"binary",data:...};
+// binary data uses JSON's []byte base64 encoding.
+func AgentSocket(ctx context.Context, configPath string, target AgentTarget, path string, input io.ReadCloser, output io.Writer) (returned error) {
+	if refusal := agentSocketRefusal(path); refusal != nil {
+		return refusal
+	}
+	c, err := agentConnectTarget(ctx, configPath, target)
+	if err != nil {
+		return err
+	}
+	defer c.close()
+	ws, err := agentDialSocket(ctx, c, target, path)
+	if err != nil {
+		return err
+	}
+	defer ws.Close()
+	ws.SetReadLimit(32 << 20)
+	stop := context.AfterFunc(ctx, func() { ws.Close() })
+	defer stop()
+	type frame struct {
+		Type string          `json:"type"`
+		Data json.RawMessage `json:"data"`
+	}
+	var mutex sync.Mutex
+	emit := func(value any) error {
+		mutex.Lock()
+		defer mutex.Unlock()
+		return json.NewEncoder(output).Encode(value)
+	}
+	if err := emit(map[string]any{"protocol": AgentProtocol, "status": "connected"}); err != nil {
+		return err
+	}
+	inputDone := make(chan error, 1)
+	var closing, inputFailed atomic.Bool
+	defer func() {
+		closing.Store(true)
+		input.Close()
+		<-inputDone
+		if inputFailed.Load() {
+			returned = &AgentError{Code: "invalid_input", Message: "Invalid NDJSON WebSocket input; the failed input was not executed", NextAction: "capabilities"}
+		}
+	}()
+	go func() {
+		decoder := json.NewDecoder(input)
+		for {
+			var value frame
+			if err := decoder.Decode(&value); err != nil {
+				if !errors.Is(err, io.EOF) && !closing.Load() {
+					inputFailed.Store(true)
+					ws.Close()
+				}
+				inputDone <- err
+				return
+			}
+			var body []byte
+			kind := websocket.TextMessage
+			switch value.Type {
+			case "text":
+				var text string
+				if json.Unmarshal(value.Data, &text) != nil {
+					inputFailed.Store(true)
+					inputDone <- io.ErrUnexpectedEOF
+					ws.Close()
+					return
+				}
+				body = []byte(text)
+			case "binary":
+				kind = websocket.BinaryMessage
+				if json.Unmarshal(value.Data, &body) != nil {
+					inputFailed.Store(true)
+					inputDone <- io.ErrUnexpectedEOF
+					ws.Close()
+					return
+				}
+			default:
+				inputFailed.Store(true)
+				inputDone <- io.ErrUnexpectedEOF
+				ws.Close()
+				return
+			}
+			ws.SetWriteDeadline(time.Now().Add(30 * time.Second))
+			if err := ws.WriteMessage(kind, body); err != nil {
+				inputDone <- err
+				ws.Close()
+				return
+			}
+		}
+	}()
+	for {
+		kind, body, err := ws.ReadMessage()
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
+			if websocket.IsCloseError(err, websocket.CloseNormalClosure, websocket.CloseGoingAway) {
+				return nil
+			}
+			return &AgentError{Code: "connection_closed", Message: "WebSocket closed; inspect the original session before reconnecting", NextAction: "status"}
+		}
+		var value any
+		switch kind {
+		case websocket.TextMessage:
+			value = map[string]any{"type": "text", "data": string(body)}
+		case websocket.BinaryMessage:
+			value = map[string]any{"type": "binary", "data": body}
+		default:
+			continue
+		}
+		if err := emit(value); err != nil {
+			return err
+		}
+	}
+}

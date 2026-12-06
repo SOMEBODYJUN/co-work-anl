@@ -1,0 +1,212 @@
+package cage
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
+	const packageBody = "ChatGPT package fixture"
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(packageBody)))
+	for _, tc := range []struct {
+		name      string
+		action    string
+		arch      string
+		installed string
+		wantLog   string
+		wantError bool
+	}{
+		{"unsigned-index", "install", "amd64", "", "index", true},
+		{"wrong-origin", "install", "amd64", "", "index uri", true},
+		{"missing-digest", "install", "amd64", "", "index uri", true},
+		{"changed-payload", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
+		{"failed-download", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
+		{"failed-refresh", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh", true},
+		{"other-service-running", "install", "amd64", "", "other", true},
+		{"failed-dependencies", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch", true},
+		{"missing-service", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit install", false},
+		{"stop-failed", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
+		{"service-state-unavailable", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
+		{"up-to-date", "update", "amd64", "26.2", "index uri source-dir source-key source-list", false},
+		{"newer-install", "install", "amd64", "26.3", "index uri source-dir source-key source-list", false},
+		{"interrupted-update", "update", "amd64", "26.2", "configure index uri source-dir source-key source-list", false},
+		{"configuration-failed", "install", "amd64", "26.1", "configure", true},
+		{"update", "update", "arm64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop install", false},
+		{"install", "install", "amd64", "", "index uri source-dir source-key source-list download refresh deps prefetch install", false},
+		{"repair", "install", "amd64", "26.2", "index uri source-dir source-key source-list download refresh deps prefetch-reinstall install-reinstall", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			log := filepath.Join(dir, "log")
+			for _, name := range []string{"apt-get", "sudo", "systemctl", "flock", "dpkg", "dpkg-query", "dpkg-deb"} {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte(chatgptMaintenanceCommand), 0755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.installed != "" {
+				if err := os.WriteFile(filepath.Join(dir, "installed"), []byte(tc.installed), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			keyPath := filepath.Join(dir, "expected.asc")
+			if err := os.WriteFile(keyPath, []byte(chatgptRepositoryKey), 0600); err != nil {
+				t.Fatal(err)
+			}
+			script := ChatGPTDesktopInstallScript()
+			if tc.action == "update" {
+				script = ChatGPTDesktopUpdateScript()
+			}
+			// Retain the production checksum/retry logic and emulate its curl subprocess.
+			stub := `
+cage_curl_download() {
+  printf 'download\n' >> "$TEST_LOG"
+  test "${*: -3:1}" = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.2_$TEST_ARCH.deb"
+  case "$TEST_CASE" in
+    failed-download) printf '403'; return 22 ;;
+    changed-payload) printf '%s' 'different bytes' > "$1" ;;
+    *) printf '%s' "$TEST_PAYLOAD" > "$1" ;;
+  esac
+  printf '200'
+}
+`
+			script = strings.TrimSuffix(script, ChatGPTDesktopProvisionScript())
+			script = strings.Replace(script, chatgptDesktopInstall, stub+chatgptDesktopInstall, 1)
+			cmd := exec.CommandContext(t.Context(), "bash", "-s")
+			cmd.Stdin = strings.NewReader(script)
+			cmd.Env = append(os.Environ(), "HOME="+dir, "TMPDIR="+dir, "PATH="+dir+":"+os.Getenv("PATH"),
+				"CAGE_APT_CONFIG=/dev/null", "TEST_KEY="+keyPath, "TEST_LOG="+log, "TEST_CASE="+tc.name, "TEST_ARCH="+tc.arch,
+				"TEST_PAYLOAD="+packageBody, "TEST_DIGEST="+digest)
+			out, err := cmd.CombinedOutput()
+			if (err != nil) != tc.wantError {
+				t.Fatalf("unexpected result: %v\n%s", err, out)
+			}
+			commands, err := os.ReadFile(log)
+			if err != nil {
+				t.Fatalf("missing log: %v\n%s", err, out)
+			}
+			if got := strings.Join(strings.Fields(string(commands)), " "); got != tc.wantLog {
+				t.Fatalf("commands = %q, want %q\n%s", got, tc.wantLog, out)
+			}
+		})
+	}
+}
+
+const chatgptMaintenanceCommand = `#!/bin/sh
+set -eu
+record() { printf '%s\n' "$1" >> "$TEST_LOG"; }
+case "${0##*/}" in
+  flock) exit 0 ;;
+  systemctl)
+    case "$1" in
+      is-active)
+        case " $* " in
+          *' cage-claude-desktop.service '*)
+            if [ "$TEST_CASE" = other-service-running ]; then record other; exit 0; fi
+            ;;
+        esac
+        exit 3
+        ;;
+      show)
+        record check-unit
+        case "$TEST_CASE" in
+          missing-service) printf 'LoadState=not-found\nActiveState=inactive\n'; exit 4 ;;
+          stop-failed) printf 'LoadState=loaded\nActiveState=active\n' ;;
+          service-state-unavailable) exit 1 ;;
+          *) exit 99 ;;
+        esac
+        ;;
+      *) exit 99 ;;
+    esac
+    ;;
+  dpkg)
+    case "$1" in
+      --print-architecture) printf '%s' "$TEST_ARCH" ;;
+      --compare-versions)
+        case "$3" in gt) test "${2#*.}" -gt "${4#*.}" ;; ge) test "${2#*.}" -ge "${4#*.}" ;; *) exit 99 ;; esac
+        ;;
+      *) exit 99 ;;
+    esac
+    ;;
+  dpkg-query)
+    test -f "$HOME/installed" || exit 1
+    if [ "$TEST_CASE" = interrupted-update ] && [ ! -f "$HOME/configured" ]; then
+      printf 'install ok unpacked\t%s' "$(cat "$HOME/installed")"
+      exit 0
+    fi
+    printf 'install ok installed\t%s' "$(cat "$HOME/installed")"
+    ;;
+  dpkg-deb)
+    test "$(cat "$2")" = "$TEST_PAYLOAD"
+    case "$3" in
+      Architecture) printf '%s' "$TEST_ARCH" ;;
+      Package) printf 'chatgpt' ;;
+      Version) printf '26.2' ;;
+      *) exit 99 ;;
+    esac
+    ;;
+  apt-get)
+    case " $* " in
+      *' -o Acquire::AllowInsecureRepositories=false '*'-o Acquire::AllowDowngradeToInsecureRepositories=false '*) ;;
+      *) exit 98 ;;
+    esac
+    case " $* " in
+      *' APT::Update::Error-Mode=any update '*)
+        record index
+        cmp "$TMPDIR/openai.asc" "$TEST_KEY"
+        grep -F "deb [arch=$TEST_ARCH signed-by=$TMPDIR/openai.asc] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main" "$TMPDIR/openai.list"
+        test "$TEST_CASE" != unsigned-index
+        ;;
+      *" --print-uris download chatgpt:$TEST_ARCH ")
+        record uri
+        origin=https://persistent.oaistatic.com/codex-app-prod/linux/deb
+        digest="SHA256:$TEST_DIGEST"
+        case "$TEST_CASE" in
+          wrong-origin) origin=https://example.invalid ;;
+          missing-digest) digest=MD5Sum:abc ;;
+        esac
+        file="chatgpt_26.2_$TEST_ARCH.deb"
+        printf "'%s/pool/main/c/chatgpt/%s' %s 23 %s\n" "$origin" "$file" "$file" "$digest"
+        ;;
+      *) exit 99 ;;
+    esac
+    ;;
+  sudo)
+    case " $* " in
+      *' install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d '*) record source-dir ;;
+      *' /usr/share/keyrings/cage-chatgpt-archive-keyring.asc '*) record source-key ;;
+      *' /etc/apt/sources.list.d/cage-chatgpt.list '*)
+        record source-list
+        cat >"$TMPDIR/persisted.list"
+        grep -F 'deb [arch='"$TEST_ARCH"' signed-by=/usr/share/keyrings/cage-chatgpt-archive-keyring.asc] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main' "$TMPDIR/persisted.list"
+        ;;
+      *' dpkg --configure -a ')
+        case "$TEST_CASE" in
+          interrupted-update) record configure; touch "$HOME/configured" ;;
+          configuration-failed) record configure; exit 1 ;;
+        esac
+        ;;
+      *' systemctl stop cage-chatgpt-desktop.service ')
+        record stop
+        case "$TEST_CASE" in missing-service|stop-failed|service-state-unavailable) exit 1 ;; esac
+        ;;
+      *' --download-only '*)
+        case " $* " in *' --reinstall '*) record prefetch-reinstall ;; *) record prefetch ;; esac
+        test "$TEST_CASE" != failed-dependencies
+        ;;
+      *' --no-download '*) echo 'APT cannot resolve the local package with --no-download' >&2; exit 100 ;;
+      *'/chatgpt.deb ')
+        case " $* " in *' --reinstall '*) record install-reinstall ;; *) record install ;; esac
+        printf '26.2' > "$HOME/installed"
+        ;;
+      *' APT::Update::Error-Mode=any update '*) record refresh; test "$TEST_CASE" != failed-refresh ;;
+      *' install '*) record deps ;;
+      *) exit 99 ;;
+    esac
+    ;;
+esac
+`

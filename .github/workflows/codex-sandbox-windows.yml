@@ -1,0 +1,123 @@
+name: Codex sandbox Windows installer
+
+on:
+  push:
+    branches:
+      - codex-sandbox
+    paths:
+      - .github/workflows/codex-sandbox-windows.yml
+      - super-cage/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex-sandbox-windows
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Desktop integration and network gate tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: super-cage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: super-cage
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: super-cage/ui/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: super-cage/go.mod
+          cache-dependency-path: super-cage/go.sum
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: Build and test the workbench
+        run: |
+          make cage-ui
+          make assets
+          npm --prefix ui run lint
+          npm --prefix ui test
+      - name: Simulate the ChatGPT browser sign-in and return
+        working-directory: super-cage/ui
+        run: |
+          playwright_dir="$RUNNER_TEMP/cage-playwright"
+          npm install --prefix "$playwright_dir" --no-package-lock --no-audit --no-fund playwright@1.65.0
+          chrome=$(command -v google-chrome)
+          export CAGE_PLAYWRIGHT_MODULE="$playwright_dir/node_modules/playwright"
+          export CAGE_TEST_BROWSER_PATH="$chrome"
+          export CAGE_UI_URL=http://127.0.0.1:5198
+          node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5198 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 "$CAGE_UI_URL" -o /dev/null
+          node scripts/chatgpt-login-smoke.mjs
+      - name: Verify isolation of desktop authorization tabs
+        run: node --test internal/cage/browser-login.test.mjs
+      - name: Verify desktop callback and fail-closed network behavior
+        run: |
+          go test ./internal/netguard
+          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktopPackageMaintenance|DesktopStartLeavesOtherApplicationRunning|GuestRevision.*|Gate.*)$'
+          go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Maintenance.*)$'
+      - name: Verify interrupted package downloads resume and validate the checksum
+        run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
+      - name: Verify Linux boot image recovery
+        run: go test github.com/lima-vm/lima/v2/pkg/fileutils
+  package:
+    name: Windows x64 unsigned installer
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: super-cage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: super-cage
+      - uses: ./super-cage/.github/actions/windows-toolchain
+        with:
+          source-directory: super-cage
+          corresponding-sources: true
+      - name: Verify the Windows updater channel and native shell
+        run: dotnet run --project desktop/windows.tests/Cage.Windows.Tests.csproj
+      - name: Verify Windows guest firmware and WHPX configuration
+        run: go test github.com/lima-vm/lima/v2/pkg/driver/qemu -run '^Test(WindowsFirmwareArgument|WindowsPackagedFirmwareBeatsOldUserCopy|WHPXMachineCompatibility|WHPXQEMU64Features|WindowsCPUResolution|QemuExecutionErrorWindows)$'
+      - name: Verify Linux boot image recovery on Windows
+        run: go test github.com/lima-vm/lima/v2/pkg/fileutils
+      - name: Build the installer from the checked-out commit
+        env:
+          CAGE_BUILD_REF: ${{ github.sha }}
+          CAGE_CODEX_SANDBOX_PREVIEW: '1'
+        run: ./scripts/ci-windows-build.ps1 -ReleaseAssets
+      - name: Verify install, reinstall and uninstall
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          $installer = (Resolve-Path -LiteralPath "_output/release-windows/Super-Cage-$version-windows-amd64-setup-unsigned.exe").Path
+          ./scripts/test-windows-install.ps1 -Installer $installer -RequireCodexSandboxPreview
+          $sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha256  $([IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath '_output/release-windows/SHA256SUMS' -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-sandbox-windows-sources-${{ github.run_number }}
+          path: super-cage/_output/release-windows/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-sandbox-windows-x64-${{ github.run_number }}
+          path: |
+            super-cage/_output/release-windows/*-setup-unsigned.exe
+            super-cage/_output/release-windows/SHA256SUMS
+            super-cage/_output/release-windows/windows-desktop-build-metadata.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

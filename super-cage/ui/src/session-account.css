@@ -1,0 +1,136 @@
+.session-account { min-width: 0; font-size: .85rem; }
+.session-account-options { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.session-account-options p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.session-account-options > label:not(.check-line) { display: grid; gap: 5px; }
+.session-account-options .check-line { display: flex; align-items: start; gap: 7px; }
+.session-account-options input[type=checkbox] { flex: none; }
+.session-account--compact { padding: 6px 12px; flex: none; max-height: 65%; overflow-y: auto; }
+.session-account > button { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: inherit; font: inherit; cursor: pointer; }
+
+/* Desktop terminal (brand/design-language.md §6): the binding is a quiet chip
+   above the terminal, and its options float over the terminal as a popover so
+   opening them never reflows the terminal. The phone keeps the rules above. */
+.terminal-view > .session-account {
+  position: relative;
+  z-index: 4;
+  max-height: none;
+  overflow: visible;
+  padding: 0 0 8px;
+  font-size: var(--fs-caption);
+}
+.terminal-view > .session-account > button {
+  gap: 6px;
+  min-height: var(--h-compact);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.terminal-view > .session-account > button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.terminal-view > .session-account > button:hover,
+.terminal-view > .session-account > button[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+.terminal-view > .session-account > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.terminal-view > .session-account:has(.session-account-options [role="status"]) > button::before { background: var(--amber); }
+.terminal-view .session-account-options {
+  position: absolute;
+  top: calc(var(--h-compact) + 6px);
+  left: 0;
+  width: min(28rem, calc(100vw - 48px));
+  max-height: min(34rem, 70vh);
+  overflow-y: auto;
+  gap: 12px;
+  padding: 16px;
+  border-color: var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-secondary);
+}
+.terminal-view .session-account-options p { font-size: var(--fs-caption); line-height: 1.6; }
+.terminal-view .session-account-options > p:first-child { color: var(--ink); font-size: var(--fs-secondary); }
+.terminal-view .session-account-options > p[role="status"] {
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+  color: var(--amber);
+}
+.terminal-view .session-account-options > p[role="alert"] { color: var(--error); }
+.terminal-view .session-account-options > label:not(.check-line) { gap: 6px; color: var(--ink); font-weight: 500; }
+.terminal-view .session-account-options .check-line { align-items: center; gap: 8px; margin: 0; color: var(--ink); }
+.terminal-view .session-account-options .check-line input { margin: 0; accent-color: var(--ink); }
+.terminal-view .session-account-options > button {
+  justify-self: end;
+  min-height: var(--h-control);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--button);
+  color: var(--button-ink);
+  font: inherit;
+  font-weight: 500;
+}
+.terminal-view .session-account-options > button:disabled { background: var(--soft); color: var(--faint); }
+
+/* A quota limit and a handoff: one quiet card or line in the session, never a
+   modal. The same rules serve the phone and the desktop terminal. */
+.session-account-card, .session-account-line {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 9px);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-secondary, .85rem);
+  line-height: 1.55;
+}
+.session-account-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; color: var(--muted); font-size: var(--fs-caption, .8rem); }
+.session-account-card p { margin: 0; overflow-wrap: anywhere; }
+.session-account-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.session-account-choices > button, .session-account-line > button {
+  min-height: var(--h-compact, 30px);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 7px);
+  background: var(--surface, var(--paper));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.session-account-choices > .session-account-primary { border-color: transparent; background: var(--button, var(--ink)); color: var(--button-ink, var(--paper)); font-weight: 500; }
+.session-account-choices > .text-button, .session-account-line > .text-button { min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.session-account-choices > button:disabled, .session-account-line > button:disabled { opacity: .55; cursor: default; }
+.session-account-targets { display: grid; gap: 6px; }
+.session-account-targets > span { color: var(--ink); font-weight: 500; }
+.session-account-target {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--h-control, 36px);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 7px);
+  background: var(--surface, var(--paper));
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.session-account-target small { color: var(--muted); font-size: var(--fs-caption, .78rem); text-align: right; }
+.session-account-target:hover:not(:disabled) { background: var(--soft); }
+.session-account-target:disabled { color: var(--faint, var(--muted)); cursor: default; }
+.session-account-confirm { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--r-md, 7px); background: color-mix(in srgb, var(--amber) 10%, var(--surface, var(--paper))); }
+.session-account-confirm p { color: var(--ink) !important; }
+.terminal-view > .session-account > .session-account-card,
+.terminal-view > .session-account > .session-account-line { max-width: 44rem; }
