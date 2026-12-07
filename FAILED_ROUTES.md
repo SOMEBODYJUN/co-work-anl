@@ -1240,3 +1240,13 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F173 · 把光滑目标的临界校正距离直接推广到高维超曲面
 
 [C497](research/topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge) 的逐边光滑法向势依赖曲率对切向方向没有散布。在非脐点，活跃异侧边的最坏二阶漂移至少为正的倍数乘主曲率差，阻断该势类的一般推广。带真实方向接续的多步判据仍开放。
+
+<a id="f174"></a>
+## F174 · 用全部参数的精确标量 DD 数据推断归一动力
+
+[C498](research/topics/dd2/global_dynamical_expressivity.md#dd-global-scalar-profile-indistinguishability) 在有限维固定环境、共同强单调、固定设计步长精确距比与全部参数的准确联合标量数据下，保留任意紧流。原空间几何有限长度真实成立。单点收敛定理无法判断归一后的方向复现。解析/有限光滑的差异需明确选择所观察对象；[C499](research/topics/dd2/global_dynamical_expressivity.md#dd-gradient-radial-rigidity) 给凸梯度的全输入精确径向刚性。
+
+<a id="f175"></a>
+## F175 · 已知全空间 DD1 线性率即可判定会否越过一条边界
+
+[C500](research/topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable) 在固定可计算 \(C^\infty\) 全局强凸问题上，仅改变有理初值，固定开半空间的原精确到达即停机问题。其边界过极限点，信号可以任意小。已知几何尾严格排得掉离零点有正余量的迟到事件。

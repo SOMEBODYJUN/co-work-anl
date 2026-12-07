@@ -953,3 +953,10 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - **先行对偶。** [Tobasco–Goluskin–Doering, arXiv:1705.07096, 式 (17b–d), (21)–(25)](https://arxiv.org/pdf/1705.07096) 以连续流的弱平衡测度及辅助函数给长期平均强对偶。[Nakamura–Yamashita–Nishitani, 2003](https://doi.org/10.9746/sicetr1965.39.365) 研究齐次微分包含的光滑齐次 Lyapunov 函数。两种工具先于本研究。对偶本身不作为新增点。
 - **承重一手输入。** [Ambrosio–Trevisan, Lecture notes, Theorem 7.4](https://cvgmt.sns.it/media/doc/paper/2703/Toulouse_notes.pdf#page=18) 的欧氏叠加要求 Borel 向量场、窄连续概率解与有限一阶速度积分。[C494](topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius) 中方向边缘是常值，嵌入场切向且有界，故满足假设。回采样到同一完整原算子的真残差用到 Hausdorff 内侧靠近及纤维凸性。
 - **既有近端误差基线。** [Iusem–Pennanen–Svaiter 2003](https://doi.org/10.1137/S1052623401399587) 给常数相对误差下的混合近端方法及局部收敛。此处比较的量是固定原近端关系、全部接受边和实际失败上侧的准确误差预算，以及 [C495](topics/dd2/critical_angular_compensation.md#dd-critical-transport) 的离散 Hessian 补偿。尚未完成系统性的外部优先权检索。
+
+<a id="lit-dd-dynamical-universality"></a>
+## 紧动力的实现、收缩线性化与可计算到达
+
+- **已知实现背景。** [Cardona–Miranda–Peralta-Salas, arXiv:2104.04356, Theorem 1.3 及 §6](https://arxiv.org/pdf/2104.04356) 已有球面上的解析通用动力，证明直接从多项式向量场和可检到达窗出发。 [Cardona–Miranda–Peralta-Salas–Presas, arXiv:1911.01963, Proposition 4.4 及其后](https://arxiv.org/pdf/1911.01963) 通过紧悬挂把通用离散模型接入连续流。这些都不作为 DD 路线自身的先行权。 [C498](topics/dd2/global_dynamical_expressivity.md#dd-global-dynamics) 另证全局强单调、精确近端几何率和完整标量联合像下的归一表达。
+- **线性化基线。** [JDE 2024, DOI 10.1016/j.jde.2024.08.063](https://doi.org/10.1016/j.jde.2024.08.063) 的摘要报告平面收缩的模可积条件和临界反例。本库给标量导数 Dini 子类的自足证明，外部一般谱条件不由本文复述。
+- **可达性基线。** [Blondel–Bournez–Koiran–Tsitsiklis 2001](https://doi.org/10.1006/jcss.2000.1737) 已证明饱和线性及连续分段仿射系统中若干全局属性不可判定。 [C500](topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable) 固定一个光滑强凸近端目标及半空间，并已知每条轨道的几何尾；它改变的是所问的轨道事件。外部优先权仍未全面核查。

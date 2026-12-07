@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**DD 与全局表达、可判定性。** [C498–C499](research/topics/dd2/global_dynamical_expressivity.md) 给全部参数的完整精确标量联合像下的任意紧归一动力、Dini 门与凸梯度径向刚性。[C500](research/topics/dd2/convex_proximal_reachability.md) 给固定可计算强凸近端、有理初值、真实几何尾下的精确边界到达不可判定。解析/多项式表示及正裕量可达性另有自己的量词。
+
 **原图方向余量与目标几何。** [C494](research/topics/dd2/sharp_residual_radius.md) 已核有限维完整紧凸归一纤维的精确真误差半径及原轨道逃逸逆向。[C495](research/topics/dd2/critical_angular_compensation.md) 给一阶零层的二阶校正和原长度半阶门；最优势不达到及高阶再退化开放。[C496–C497](research/topics/dd2/smooth_target_geometry.md) 给固定目标芽的余维阈值、临界曲率距离、原范数的固定步数边界和无限长可达。高维非脐的逐边法向势失败，方向拼接补偿仍开放。见 [独立裁决](research/runs/RUN-20261206-dd-structural-theory/DECISION.md)。
 
 **从原图拆解 DD 的三项信息。** [C492–C493](research/topics/dd2/degree_and_coverage.md) 已核相同最优 DD1 数据下的全部拓扑次数、稳健覆盖的充分必要侧及 DD3 的零尺度边界同伦。一般闭图何时可从局部模型识别相对定向类，以及非零缺陷下如何证明有限远根范围，仍开放。

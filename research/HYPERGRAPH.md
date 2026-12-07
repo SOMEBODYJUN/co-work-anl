@@ -1534,6 +1534,30 @@
 | --- | --- | --- | --- |
 | E809 | [DD-SMOOTH-TANGENT-THRESHOLD · C496 光滑目标切向余维与尖锐 DD1 门](topics/dd2/smooth_target_geometry.md#dd-smooth-tangent-threshold) | conditional → [DD-CRITICAL-CURVATURE-GAUGE · C497 临界曲率距离的最优性及真实轨道](topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge) | C497-v1：紧 C³ 平面曲线、L<1/2、DD1 切向临界等号。新法向距离三阶系数最优且给到集幂率。达到的真实轨道可无限长且不点收敛。；**derived-checked** |
 
+## 强单调全域覆盖与方向表达
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E810 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-GLOBAL-NORMALIZED-DYNAMICS · C498 全局强单调近端的归一动力表达](topics/dd2/global_dynamical_expressivity.md#dd-global-dynamics) | C498-v1：紧流嵌入球面，原完整强单调 C¹ 真图和精确 q 径向几何尾；任意非 Dini 模允许原方向复现，Dini 标量导数阻止。；**derived-checked** |
+
+## 全部参数的稳定标量数据不能辨别归一动力
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E811 | [DD-GLOBAL-NORMALIZED-DYNAMICS · C498 全局强单调近端的归一动力表达](topics/dd2/global_dynamical_expressivity.md#dd-global-dynamics) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD-EXACT-SCALAR-INDISTINGUISHABILITY · C498 全部参数精确标量数据的表达障碍](topics/dd2/global_dynamical_expressivity.md#dd-global-scalar-profile-indistinguishability) | C498-v1：两互离球帽分别承载固定校准和任意紧流。保持联合真残差、步长、带符号锚及径向尺度像，量词覆盖所有正参数。；**derived-checked** |
+
+## 凸梯度与全域精确径向律
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E812 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-GRADIENT-RADIAL-RIGIDITY · C499 真正凸近端的精确径向刚性](topics/dd2/global_dynamical_expressivity.md#dd-gradient-radial-rigidity) | C499-v1：J 是局部 Lipschitz 凸梯度，J(0)=0，正输入半径有连续正像范数。沿连续梯度流与径向积分双向取等，得到逐射线刚性。；**derived-checked** |
+
+## 几何真尾无法判定精确边界到达
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E813 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [DD2-REVERSE-A · C400 指定一般 A 的反向缺陷与几何尖锐性](topics/dd2/core.md#dd2-reverse) | limits → [DD-CONVEX-REACHABILITY-UNDECIDABLE · C500 固定强凸近端的不可判定到达](topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable) | C500-v1：固定三维有效 C∞ 强凸目标，精确 DD1 和全覆盖。仅有理初值变化，半空间穿越恰为停机；边界经过唯一极限。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

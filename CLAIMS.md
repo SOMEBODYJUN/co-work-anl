@@ -4466,3 +4466,24 @@
 - **Status**：`derived-checked`。独立复核异侧四阶展开、真实边的可达性和三阶最优势。
 - **Exact Statement / Evidence**：[G4–G10](research/topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge)。紧嵌入 \(C^3\) 平面曲线，\(L<1/2,\sigma=L^{-2}-2\)，用带符号曲率修正法向距离。等号活跃支的统一三阶漂移准确，校正距离允许的曲率导数门严格大于原真距离两步门，容许量是三倍，且在正线性主项的光滑法向势类达到最优。严格新门给全部受认证轨道的 \(O(k^{-1/2})\) 目标距离。高维非脐点给逐边光滑法向势的二阶阻碍。
 - **Scope**：可逐边选择的完整关系类中的最坏系数及有覆盖的同一图正向动力。每条满足严格新门的连通曲线均容许一个完整覆盖图达到该率、无有限长及点收敛。若原距离两步门严格失败，同一个完整图击穿任意固定步数的原距离下降。更高维多步势须另证。
+
+<a id="c498"></a>
+## C498-v1 · 几何收敛中的全局归一动力表达与 Dini 正反门
+
+- **Status**：`derived-checked`。独立核完整反解、强单调、真残差、Dini 和共同时标。
+- **Exact Statement / Evidence**：[GE1–GE5](research/topics/dd2/global_dynamical_expressivity.md#dd-global-dynamics)。任意紧无边界光滑流形流可由全局 \(C^1\) Lipschitz 强单调近端的归一方向按无界细采样复现。一致精确 \(q\) 距比、共同几何真尾，及标量导数 \(DJ(0)=qI\) 同时成立。任何非 Dini 导数模都允许这种表达，且通过悬挂和同一半径的时标能精确返回任意光滑微分同胚的全部迭代。Dini 侧给 \(C^1\) 线性化与方向极限。
+- **Further Conclusion / Scope**：[US1–US5](research/topics/dd2/global_dynamical_expressivity.md#dd-global-scalar-profile-indistinguishability) 在给定紧流维数下，令所有参数的完整关键信息 \((t,a,s,r_F,\langle x-y,y\rangle)\) 的精确联合像一致，同时承载任意流。方向复现不转授原映射的熵或非收敛。
+
+<a id="c499"></a>
+## C499-v1 · 精确径向律对凸函数近端的刚性
+
+- **Status**：`derived-checked`。归一后的梯度能量积分正反两向独立复核。
+- **Exact Statement / Evidence**：[GE6](research/topics/dd2/global_dynamical_expressivity.md#dd-gradient-radial-rigidity)。凸 \(C^1\) 势的局部 Lipschitz 梯度 \(J\) 固定零点，若范数只依赖输入半径，且正半径的像范数为正，则 \(J\) 必沿原射线。真正凸近端全空间精确距比 \(q\) 因而只可能是 \(qI\)。
+- **Scope**：全输入精确径向律。只在选定不变编码族上取固定距比，不自动触发此刚性。
+
+<a id="c500"></a>
+## C500-v1 · 固定强凸可计算近端的半空间到达不可判定
+
+- **Status**：`derived-checked`。独立核显式光滑级数、Hessian 余量、逆计算和停机归约。
+- **Exact Statement / Evidence**：[CU1–CU2](research/topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable)。存在固定三维 \(C^\infty\) 可计算 \(f\)，\(7I/9\preceq\nabla^2 f\preceq9I/7\)，与固定有理开半空间。单位精确近端全域单值，满足标准 DD1 及可计算的几何真尾。仅改变有理初值，该完整轨道是否进入半空间为 \(\Sigma_1^0\) 完备，且在最小点的全阶 Taylor 数据与标量二次函数一致。
+- **Scope**：精确边界命中、仅初值变化。终点仍有效已知。正距离目标及有限容差可达性的判定不由此反驳。
