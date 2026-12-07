@@ -84,7 +84,7 @@ Prop. $A\subset E$（可测）。
 
 $\displaystyle\int_A f\,dx=\int_E f\chi_A\,dx$。
 
-Pf: $S_{f|_A}(A)=\{\varphi\in S^+(A),\ \varphi\le f|_A\}$。
+Pf: $S_{f|_A}(A)=\mathopen{\{}\varphi\in S^+(A),\ \varphi\le f|_A\mathclose{)}$。〔集合末尾为一右弧〕
 
 $S_{f\chi_A}(A)=\{\varphi\in S^+(E):\psi\le f\chi_A$（原行无右大括号）。
 
@@ -230,7 +230,7 @@ $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
 且易验证 $E_{n,i}$ 可测，（这个定理对抽象测度也成立）。
 
-断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
+断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall j\in\bar\ell$。〔末行量词后的下标近 $j$，$\ell$ 上有横线〕
 
 lemma. $\{a_n\}\subset[0,+\infty)$。〔原行右端近圆括号〕
 

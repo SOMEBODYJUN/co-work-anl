@@ -408,6 +408,46 @@ issues.extend([
     }
 ])
 
+update("p0003", "限制上的简单函数",
+       text=r"Pf: $S_{f|_A}(A)=\mathopen{\{}\varphi\in S^+(A),\ \varphi\le f|_A\mathclose{)}$。〔集合末尾为一右弧〕")
+update("p0008", "各层的阈值集合测度收敛",
+       text=r"断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall j\in\bar\ell$。〔末行量词后的下标近 $j$，$\ell$ 上有横线〕")
+
+issues.extend([
+    {
+        "id": "RA13-F09-01",
+        "status": "resolved",
+        "description": "第 3 页第一个下逼近类以一右弧结束，旧转写采用标准花括号。",
+        "related_ids": [
+            "RA13-P003-U010",
+            "RA13-P003-U011"
+        ],
+        "evidence_ids": [
+            "image:p0003",
+            "image:p0003-r3c1",
+            "image:p0003-r3c2"
+        ],
+        "resolution": "两稿的原文段保留可见右弧；学习稿蓝色补证给出标准集合记号，证明不受原括号笔法影响。"
+    },
+    {
+        "id": "RA13-F09-02",
+        "status": "resolved",
+        "description": "第 8 页逐层断言的量词后原笔为包含于带顶横的层编号，旧稿写为数值不等号。",
+        "related_ids": [
+            "RA13-P008-U008",
+            "RA13-P008-U004",
+            "RA13-P010-U001"
+        ],
+        "evidence_ids": [
+            "image:p0008",
+            "image:p0008-r2c1",
+            "image:p0008-r2c2",
+            "image:p0010"
+        ],
+        "resolution": "转写保留近 j 的指标、成员符号及顶横；蓝色说明以 i 表示固定层，编号范围为从 1 到 ℓ。"
+    }
+])
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})
