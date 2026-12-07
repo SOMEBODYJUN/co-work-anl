@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**原图方向余量与目标几何。** [C494](research/topics/dd2/sharp_residual_radius.md) 已核有限维完整紧凸归一纤维的精确真误差半径及原轨道逃逸逆向。[C495](research/topics/dd2/critical_angular_compensation.md) 给一阶零层的二阶校正和原长度半阶门；最优势不达到及高阶再退化开放。[C496–C497](research/topics/dd2/smooth_target_geometry.md) 给固定目标芽的余维阈值、临界曲率距离、原范数的固定步数边界和无限长可达。高维非脐的逐边法向势失败，方向拼接补偿仍开放。见 [独立裁决](research/runs/RUN-20261206-dd-structural-theory/DECISION.md)。
+
 **从原图拆解 DD 的三项信息。** [C492–C493](research/topics/dd2/degree_and_coverage.md) 已核相同最优 DD1 数据下的全部拓扑次数、稳健覆盖的充分必要侧及 DD3 的零尺度边界同伦。一般闭图何时可从局部模型识别相对定向类，以及非零缺陷下如何证明有限远根范围，仍开放。
 
 **当前作者修订：恢复 DD2 的分段主陈述。** [核心正文](research/topics/dd2/core.md#dd2-main-theorem)已按“指定 \(\varphi\) → 一般 \(\psi\) 的分段补偿 \(\Sigma(r,z)\) → A+B → 附条件的完整轨道结论”重写。原 \(\Sigma_L\) 两支、DD1 临界门与一般有符号 \(\Phi\) 均在开头直接可见；G/R/L、原残差联合域和各长度版本移至文末技术补充。C430 的数学身份保持，新增的是[与原三门逐式等价的分段证明](research/topics/dd2/reverse_compensation.md#dd2-compensation-piecewise)，不是新贡献登记。原 F1–F3 及其协议进度不变。选题工作继续服从下述作者边界。

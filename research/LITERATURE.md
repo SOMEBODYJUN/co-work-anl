@@ -946,3 +946,10 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 
 - **标准拓扑输入。** [Freire, Notes on Manifolds, §15](https://web.math.utk.edu/~afreire/teaching/m562s26/notes_on_manifolds.pdf#page=74) 给球面次数分类与零次数延拓。[Begle 1950, §3](https://www.maths.ed.ac.uk/~v1ranick/papers/begle1.pdf) 给闭满射紧无环纤维的上同调映射；本库对应的系数、紧性和相对长正合列见 [C493](topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage)。
 - **数学比较。** [Evens–Pas–Latafat–Patrinos, arXiv:2305.03605v2](https://arxiv.org/abs/2305.03605) 研究 oblique weak Minty 下的 relaxed PPPA。平方耗散和通常的次数工具均已有。这里独立核的是同一最优 DD1 数据兼容全部原图次数、稳健覆盖的严格分类，以及含相对定向类的近端见证图零尺度同伦。[C478(a)](topics/dd2/global_proximal_solvability.md#dd3-fixed-step-obstruction) 的原反例未通过严格 DD 下降门，[C492](topics/dd2/degree_and_coverage.md#dd-degree-coverage) 通过。未完成一切先例的系统检索。
+
+<a id="lit-dd-direction-dual-radius"></a>
+## 方向闭测度、连续叠加与原近端误差半径
+
+- **先行对偶。** [Tobasco–Goluskin–Doering, arXiv:1705.07096, 式 (17b–d), (21)–(25)](https://arxiv.org/pdf/1705.07096) 以连续流的弱平衡测度及辅助函数给长期平均强对偶。[Nakamura–Yamashita–Nishitani, 2003](https://doi.org/10.9746/sicetr1965.39.365) 研究齐次微分包含的光滑齐次 Lyapunov 函数。两种工具先于本研究。对偶本身不作为新增点。
+- **承重一手输入。** [Ambrosio–Trevisan, Lecture notes, Theorem 7.4](https://cvgmt.sns.it/media/doc/paper/2703/Toulouse_notes.pdf#page=18) 的欧氏叠加要求 Borel 向量场、窄连续概率解与有限一阶速度积分。[C494](topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius) 中方向边缘是常值，嵌入场切向且有界，故满足假设。回采样到同一完整原算子的真残差用到 Hausdorff 内侧靠近及纤维凸性。
+- **既有近端误差基线。** [Iusem–Pennanen–Svaiter 2003](https://doi.org/10.1137/S1052623401399587) 给常数相对误差下的混合近端方法及局部收敛。此处比较的量是固定原近端关系、全部接受边和实际失败上侧的准确误差预算，以及 [C495](topics/dd2/critical_angular_compensation.md#dd-critical-transport) 的离散 Hessian 补偿。尚未完成系统性的外部优先权检索。

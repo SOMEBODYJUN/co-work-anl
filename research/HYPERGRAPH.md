@@ -1504,6 +1504,36 @@
 | --- | --- | --- | --- |
 | E804 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-ZERO-SLICE-RELATIVE-COVERAGE · C493 相对次数及 DD 零尺度可解判据](topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage) | C493-v1：紧见证原图的边界与目标相对定向类拉回非零；全中间参数边界避开目标，最终边界避开输入窗。目标可为任意紧零集子集；仅输出球或管中原根存在。；**derived-checked** |
 
+## 完整原纤维的方向余量与准确真误差半径
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E805 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD-SHARP-RESIDUAL-RADIUS · C494 真残差的准确稳健半径及方向对偶](topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius) | C494-v1：m>1，有限维单点，归一化完整紧凸输出纤维一致 Hausdorff 收敛。闭测度与同一原图固定步采样给误差半径严格两侧，半径内所有局部分支有限长。全域齐次版本另认证 DD3 完整覆盖。；**derived-checked** |
+
+## 一阶方向零层的真实二阶补偿
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E806 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [DD-ZERO-SLICE-RELATIVE-COVERAGE · C493 相对次数及 DD 零尺度可解判据](topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage) | conditional → [DD-CRITICAL-TRANSPORT · C495 临界二阶方向补偿及原路径半阶门](topics/dd2/critical_angular_compensation.md#dd-critical-transport) | C495-v1：一致两阶标签，已有一阶非负势，闭零层测度的下一阶与离散 Hessian 代价严格正。饱和及实际步长下界时得到物理长度准确分界 q<1。；**derived-checked** |
+
+## 最优真误差预算等号的二阶驱动
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E807 | [DD-SHARP-RESIDUAL-RADIUS · C494 真残差的准确稳健半径及方向对偶](topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius) ∧ [DD-CRITICAL-TRANSPORT · C495 临界二阶方向补偿及原路径半阶门](topics/dd2/critical_angular_compensation.md#dd-critical-transport) | conditional → [DD-CRITICAL-RESIDUAL-ENDPOINT · C495 最优真误差半径的临界等号](topics/dd2/critical_angular_compensation.md#dd-residual-endpoint) | C495-v1 端点特化：局部完全齐次且最优 C² 方向势达到，临界切向 Hessian 正且无图值消去给等号下真实收敛，图值完全消去给非零驻定。；**derived-checked** |
+
+## 原 DD1 的切向化与维数依赖
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E808 | [DD2-AFFINE-EXACT-GEOMETRY · C427 自由仿射准确几何与完整线性锐例](topics/dd2/target_geometry.md#dd2-affine-exact-geometry) ∧ [DD2-REVERSE-A · C400 指定一般 A 的反向缺陷与几何尖锐性](topics/dd2/core.md#dd2-reverse) | conditional → [DD-SMOOTH-TANGENT-THRESHOLD · C496 光滑目标切向余维与尖锐 DD1 门](topics/dd2/smooth_target_geometry.md#dd-smooth-tangent-threshold) | C496-v1：正维无边界嵌入 C¹ 目标芽，比较完整真线性误差界与锚缺陷。余维决定严格阈值，超过门在每个固定目标芽有完整坏轨道。；**derived-checked** |
+
+## 余维一临界曲率补偿及路径限制
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E809 | [DD-SMOOTH-TANGENT-THRESHOLD · C496 光滑目标切向余维与尖锐 DD1 门](topics/dd2/smooth_target_geometry.md#dd-smooth-tangent-threshold) | conditional → [DD-CRITICAL-CURVATURE-GAUGE · C497 临界曲率距离的最优性及真实轨道](topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge) | C497-v1：紧 C³ 平面曲线、L<1/2、DD1 切向临界等号。新法向距离三阶系数最优且给到集幂率。达到的真实轨道可无限长且不点收敛。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

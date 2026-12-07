@@ -5824,6 +5824,36 @@
       "label": "C493 相对次数及 DD 零尺度可解判据",
       "file": "topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-SHARP-RESIDUAL-RADIUS",
+      "label": "C494 真残差的准确稳健半径及方向对偶",
+      "file": "topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-CRITICAL-TRANSPORT",
+      "label": "C495 临界二阶方向补偿及原路径半阶门",
+      "file": "topics/dd2/critical_angular_compensation.md#dd-critical-transport",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-SMOOTH-TANGENT-THRESHOLD",
+      "label": "C496 光滑目标切向余维与尖锐 DD1 门",
+      "file": "topics/dd2/smooth_target_geometry.md#dd-smooth-tangent-threshold",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-CRITICAL-CURVATURE-GAUGE",
+      "label": "C497 临界曲率距离的最优性及真实轨道",
+      "file": "topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-CRITICAL-RESIDUAL-ENDPOINT",
+      "label": "C495 最优真误差半径的临界等号",
+      "file": "topics/dd2/critical_angular_compensation.md#dd-residual-endpoint",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15075,6 +15105,65 @@
       "output": "DD-ZERO-SLICE-RELATIVE-COVERAGE",
       "relation": "conditional",
       "scope": "C493-v1：紧见证原图的边界与目标相对定向类拉回非零；全中间参数边界避开目标，最终边界避开输入窗。目标可为任意紧零集子集；仅输出球或管中原根存在。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E805",
+      "topic": "完整原纤维的方向余量与准确真误差半径",
+      "inputs": [
+        "D01",
+        "D04"
+      ],
+      "output": "DD-SHARP-RESIDUAL-RADIUS",
+      "relation": "conditional",
+      "scope": "C494-v1：m>1，有限维单点，归一化完整紧凸输出纤维一致 Hausdorff 收敛。闭测度与同一原图固定步采样给误差半径严格两侧，半径内所有局部分支有限长。全域齐次版本另认证 DD3 完整覆盖。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E806",
+      "topic": "一阶方向零层的真实二阶补偿",
+      "inputs": [
+        "D01",
+        "DD-ZERO-SLICE-RELATIVE-COVERAGE"
+      ],
+      "output": "DD-CRITICAL-TRANSPORT",
+      "relation": "conditional",
+      "scope": "C495-v1：一致两阶标签，已有一阶非负势，闭零层测度的下一阶与离散 Hessian 代价严格正。饱和及实际步长下界时得到物理长度准确分界 q<1。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E807",
+      "topic": "最优真误差预算等号的二阶驱动",
+      "inputs": [
+        "DD-SHARP-RESIDUAL-RADIUS",
+        "DD-CRITICAL-TRANSPORT"
+      ],
+      "output": "DD-CRITICAL-RESIDUAL-ENDPOINT",
+      "relation": "conditional",
+      "scope": "C495-v1 端点特化：局部完全齐次且最优 C² 方向势达到，临界切向 Hessian 正且无图值消去给等号下真实收敛，图值完全消去给非零驻定。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E808",
+      "topic": "原 DD1 的切向化与维数依赖",
+      "inputs": [
+        "DD2-AFFINE-EXACT-GEOMETRY",
+        "DD2-REVERSE-A"
+      ],
+      "output": "DD-SMOOTH-TANGENT-THRESHOLD",
+      "relation": "conditional",
+      "scope": "C496-v1：正维无边界嵌入 C¹ 目标芽，比较完整真线性误差界与锚缺陷。余维决定严格阈值，超过门在每个固定目标芽有完整坏轨道。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E809",
+      "topic": "余维一临界曲率补偿及路径限制",
+      "inputs": [
+        "DD-SMOOTH-TANGENT-THRESHOLD"
+      ],
+      "output": "DD-CRITICAL-CURVATURE-GAUGE",
+      "relation": "conditional",
+      "scope": "C497-v1：紧 C³ 平面曲线、L<1/2、DD1 切向临界等号。新法向距离三阶系数最优且给到集幂率。达到的真实轨道可无限长且不点收敛。",
       "status": "derived-checked"
     }
   ]

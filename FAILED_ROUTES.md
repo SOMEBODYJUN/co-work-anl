@@ -1230,3 +1230,13 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F171 · 固定参数的严格 DD1 收缩即蕴含近端覆盖
 
 [C492](research/topics/dd2/degree_and_coverage.md#dd-degree-coverage) 在同一准确最优 \(L,\sigma\) 和任意强实际收缩下实现了所有次数。零次数类可缺像，也有满射者，且后者在保持共同 DD1 数据的紧开小扰动下会失去近端覆盖。[C493](research/topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage) 用原图相对定向类及同伦零尺度防穿越恢复覆盖，弱 Minty 的 \(\eta C=1\) 处也会失败。
+
+<a id="f172"></a>
+## F172 · 从旧分段门或单一固定范数读取全部稳健半径
+
+[C494](research/topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius) 给严格开类：原始欧氏距离有真正扩张边，保方向的闭测度仍能认证一整类原图的全部小窗轨道及准确误差半径。失去严格余量时，不能只从首项判断临界门的动力。[C495](research/topics/dd2/critical_angular_compensation.md#dd-critical-transport) 给二阶耗散与向量抵消的不同后果。
+
+<a id="f173"></a>
+## F173 · 把光滑目标的临界校正距离直接推广到高维超曲面
+
+[C497](research/topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge) 的逐边光滑法向势依赖曲率对切向方向没有散布。在非脐点，活跃异侧边的最坏二阶漂移至少为正的倍数乘主曲率差，阻断该势类的一般推广。带真实方向接续的多步判据仍开放。

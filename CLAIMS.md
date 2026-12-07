@@ -4438,3 +4438,31 @@
 - **Status**：`derived-checked`。逐项核空间对、同伦及完整原根的恢复。
 - **Exact Statement / Evidence**：[证明](research/topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage)。紧的原图子关系 \(X\) 在闭球或紧目标的闭距离管上，其投影拉回相对定向类非零；所有中间参数的边界原图像避开零目标，最终边界像避开认证输入域。则该域内存在见证子图中的完整原根。允许任意多分支，只需相对类；紧无环纤维是一个充分入口。连续单值弱 Minty 与真误差界的特化在 \(\eta C<1\) 的边界帽下获得所有 \(\lambda>2\eta\) 的局部覆盖和有限长，等号不能保证覆盖。
 - **Dependencies / Scope**：C477 的参数证书作为比较，拓扑使用相对长正合列与 Vietoris–Begle 导入。局部存在与远根排除分开，轨道动力须同窗核 DD 前件。一般图的次数用已指定系数域，光滑定向带边界流形的根数结论另要求正则值。
+
+<a id="c494"></a>
+## C494-v1 · 完整真残差的准确一阶稳健半径
+
+- **Status**：`derived-checked`。对偶、真纤维回归与欧氏叠加原理的逐项映射已复核。
+- **Exact Statement / Evidence**：[R1–R8](research/topics/dd2/sharp_residual_radius.md#dd-exact-robustness-radius)。单点有限维零目标，\(m>1\)，完整紧凸纤维在归一化后统一 Hausdorff 趋向连续紧凸 \(W\)。闭方向测度给严格一阶门。其归一化最优值 \(\eta_*(W)\) 同时是到失去严格证书的准确 Hausdorff 距离，以及误差 \(E_\lambda\le\eta\lambda\|y\|^m\) 的严格两侧分界。下侧局部所有分支有限长，步长总和发散时给两侧点率，上侧对固定步长重建同一原图的真实离窗前缀。逐 \(\lambda\) 的双 Lipschitz 共轭保真残差并恢复原 DD2 正锚。全域齐次版本给 DD3 完整覆盖。
+- **Scope**：临界预算本身由高阶项决定；一般局部图需另排远根。上侧使用 Ambrosio–Trevisan Theorem 7.4 与凸纤维平均。\(m=1\) 只转授充分侧并限制小参数。
+
+<a id="c495"></a>
+## C495-v1 · 近端临界二阶方向补偿及物理长度分界
+
+- **Status**：`derived-checked`。独立核对归一化二阶展开、零端实际标签量词、覆盖及积分尾。
+- **Exact Statement / Evidence**：[CA1–CA5](research/topics/dd2/critical_angular_compensation.md#dd-critical-transport)。完整小输出纤维有一致齐次两阶展开，\(m>1,0<q\le m-1\)，\(h\in C^2\) 的一阶方向耗散非负。以其零层的封闭测度对下一阶场与离散 Hessian 的合代价取最小，严格正则可取共同二阶方向校正。原真误差 \(E=O(\lambda r^{m+q})\) 的小系数可吸收，有局部覆盖、距离率和 \(q<1\) 时的物理尾。饱和全临界且步幅有下界时，真实路径有限长当且仅当 \(q<1\)，恢复半阶条件。特定齐次子类可判定 C494 在最优误差预算处的动力。
+- **Scope**：必要侧对实际实现且一阶项 \(o(r^q)\) 的临界标签。变步长点收敛要求参数和发散。整体零平均继续退化及非凸远根保持开放。
+
+<a id="c496"></a>
+## C496-v1 · 正维光滑零集的尖锐局部 DD1 阈值
+
+- **Status**：`derived-checked`。独立核切向极限、余维分支及同一目标芽上的真实完整图坏轨道。
+- **Exact Statement / Evidence**：[G1–G3](research/topics/dd2/smooth_target_geometry.md#dd-smooth-tangent-threshold)。有限维闭目标的正维无边界 \(C^1\) 芽，固定 \(L,\sigma\) 的完整真 DD1 数据，降距与有限尾的严格统一缺陷门由切空间和余维决定。\(L<1/2\) 的准确门为 \(L^{-2}-2\)。\(L\ge1/2\) 时，高余维为 \((2L^2)^{-1}\)，余维一为先取 \(2\) 后取 \(L^{-2}\)。超严格门后的任意预算，在每个固定目标芽均实现完整坏轨道；仿射目标在等号达坏侧。
+- **Scope**：阈值针对数据统一类。曲率可决定固定曲目标的等号情形，见 C497；全轨道正向保覆盖及留域。
+
+<a id="c497"></a>
+## C497-v1 · 临界平面曲线的曲率校正距离与最优三阶门
+
+- **Status**：`derived-checked`。独立复核异侧四阶展开、真实边的可达性和三阶最优势。
+- **Exact Statement / Evidence**：[G4–G10](research/topics/dd2/smooth_target_geometry.md#dd-critical-curvature-gauge)。紧嵌入 \(C^3\) 平面曲线，\(L<1/2,\sigma=L^{-2}-2\)，用带符号曲率修正法向距离。等号活跃支的统一三阶漂移准确，校正距离允许的曲率导数门严格大于原真距离两步门，容许量是三倍，且在正线性主项的光滑法向势类达到最优。严格新门给全部受认证轨道的 \(O(k^{-1/2})\) 目标距离。高维非脐点给逐边光滑法向势的二阶阻碍。
+- **Scope**：可逐边选择的完整关系类中的最坏系数及有覆盖的同一图正向动力。每条满足严格新门的连通曲线均容许一个完整覆盖图达到该率、无有限长及点收敛。若原距离两步门严格失败，同一个完整图击穿任意固定步数的原距离下降。更高维多步势须另证。
