@@ -1,5 +1,0 @@
-# Corrected exact publication of the determinantal flip and minimum degrees
-
-The nonauthor V1 closeout found a real metadata order error: the smooth models were mentioned before the wall, but the following list of minimum degrees started with the wall's degree and used “respectively”. The complete source itself was correct. V1 bytes are preserved. V2 explicitly writes mu(T), mu(X_-), and mu(X_+) in the canonical preface, object statement and edge explanation. The complete 21478-byte source is still a byte-exact suffix. This is a scope and transcription repair, not a new theorem or a research round.
-
-One theorem object, its complete author source, the full bound source review, a new canonical body and one context-only edge retain all original restrictions. The unregistered V1 body is explicitly superseded/excluded in the batch. The distinct r19 fixed-part endpoint criterion is absent. Full MKC-ULTIMATE A+B+C remains OPEN. Await the actual V2 exact-copy and scope approval before registration and publication.

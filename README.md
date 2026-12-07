@@ -1,65 +1,15 @@
-# 数学研究仓库
+# College Analyses · 数学保研语料分析
 
-## 打开仓库
+本分支包含保研文章与评论语料、六个上游项目的分析集成，以及已经完成的试点实验和报告。
 
-新 Project 使用同一份 [work.py](https://raw.githubusercontent.com/SOMEBODYJUN/co-work-anl/rebuild/research-v2/work.py) 和仓库外的 Token 文件。也可以直接复制 [Project 提示词](prompts/project.md)。
+- [项目说明与运行步骤](integrations/README.md)
+- [完整中文报告](integrations/reports/research-pilot.md)
+- [接手说明和验收入口](integrations/method/next_stage_handoff.md)
 
-```sh
-python work.py open --token-file /path/to/token.txt
-```
-
-默认进入 `rebuild/research-v2`，先检出根规则、提示词和入口脚本。输出列出本地目录、分支、提交和规则文件。代理读 `AGENTS.md` 后，直接按任务工作。找到需要的文件时，在同一个 `open` 命令后加 `--path <仓库内文件或目录>`，可重复指定。可以用 `git ls-tree` 查找暂未检出的文件。已有目录直接复用，加 `--sync` 才从远端更新。需要核查全库时用 `open --full`。
-
-普通任务可以用 `python work.py checkpoint <实际改动的路径> -m '说明本次进展'` 保存和推送，不需要绑定 Boss。写提示词和交接稿时读 [提示词和交接稿](prompts/writing.md)。
-
-笔记任务用同一个启动文件打开 `work/notes`，随后读返回目录的 `AGENTS.md` 和 `START-HERE.md`。
+用对话附带的 `work.py` 打开本分支。为不同项目指定各自的本地目录，Token 放在仓库外。
 
 ```sh
-python work.py --repo ./co-work-notes open --branch work/notes --token-file /path/to/token.txt
+python3 /path/to/work.py --repo ./college-analyses open --branch college-analyses --path integrations --token-file /path/to/token.txt
 ```
 
-## 研究写入与接续
-
-先读原 Boss 工作区的 README、日志和对应的 RUN。需要写研究工作室时，使用已有 Boss 和存档绑定。例如接续锥猜想时先补齐所需存档，再运行研究启动命令。
-
-```sh
-python work.py open --path archives/morrison-kawamata-cone/README.md --path archives/morrison-kawamata-cone/workspaces/Boss2
-python work.py start --actor Boss2 --save morrison-kawamata-cone --resume
-```
-
-在检出目录内可直接使用该目录里的 `work.py`。用户明确要求新开研究时，可以选择新存档和独立 RUN；新存档用 `start --create-archive`。Boss 编号沿用仓库里的身份，题目和日期保存在研究记录中。
-
-start 返回 `archive_scope`。个人工作区在该存档的 `workspaces/BossN/`，RUN 草稿在 `research/workspaces/<RUN>/`。在[原题 spec 模板](research/agent-design/spec-template.json)把 `collaboration_scope` 填为实际 `archive_scope`，再创建工作室。原题已经位于 `archives/` 时，还须匹配原文所在的最深存档。本 RUN 经复核登记的正式正文放在该存档的 `state/`。
-
-```sh
-python work.py research studio init <RUN> --spec research/workspaces/<RUN>/spec.json --expect-branch rebuild/research-v2
-```
-
-接续旧研究时，继续原 RUN。新 Boss 可以沿同一原题研究，使用自己的 RUN。
-
-例如 [Boss3 从空目录开同一个六人题](archives/customer-attraction/subarchives/six-providers/README.md)。
-
-超边可以跨存档引用。工作者须核对定义、模型、参数和迁移证明，按当前 RUN 的存档回写新结论。
-
-```sh
-python work.py --repo <clone> research studio status <RUN> --session-tag <本次会话标签>
-```
-
-RUN ID 和原始题目可从仓库的 [research/runs/](research/runs/) 查到。首次下载中断时，重跑同一条 `start` 即可。
-
-Main 用 Work 派工，查看超边和短回执，负责选路线和发布。idea 子代理提出可检验路线，执行子代理用 `research search/show/context/frontier` 按需读依赖、正文和证据。工作者从研究笔记和精确引用恢复，接近上下文上限时换 fresh 子代理。推导、失败、反馈和断点先保存，成熟数学再更新对象、证据和超边。
-
-数学核心保留在 `archives/`、`tools/evidence/`、`research/registry.json` 和 `map/edges/`。迁移后仍有数学作用的阶段证据统一放在 `tools/evidence/canonical/`，并由绑定清单和 SHA-256 固定；它们是现行证据，不是历史下载包。
-
-常用入口：
-
-- `work.py`：同步、启动、工作区、研究、计算、GitHub 资源和 checkpoint。
-- `prompts/research-runtime.md`：Main、独立障碍线、idea 和执行线的运行词。
-- `research/registry.json`：唯一当前对象、材料和正式超边登记。
-- `map/edges/`：可复用的完整联合前提、替代证明、条件和未付义务。
-
-研究目标由用户指定。
-
-## 论文评价
-
-按需运行 `python work.py research evaluate --paper <稿件路径>`，再按任务包审查并生成报告。用法见 [数学论文评价](tools/PAPER_EVALUATION.md)。
+打开后先读 [AGENTS.md](AGENTS.md)。需要执行六个上游工具时，再从仓库根目录初始化子模块和安装锁定依赖。

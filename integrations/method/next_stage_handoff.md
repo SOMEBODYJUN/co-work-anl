@@ -4,10 +4,10 @@
 
 ## 1. 打开分支，先验原档
 
-在附件所在目录运行下面的命令，把引号内路径换成这次对话所附 Token 文件的真实路径。打开后进入输出 JSON 的 `repo` 目录，先读根 `AGENTS.md`。初次打开要取到研究数据、代码和固定子模块。
+使用对话附带的 `work.py`，把示例路径换成附件的实际路径。进入输出 JSON 的 `repo` 目录，先读根 `AGENTS.md`。
 
 ```bash
-python3 work.py open --branch college-analyses --full --token-file '/实际路径/Token文件'
+python3 /path/to/work.py --repo ./college-analyses open --branch college-analyses --path integrations --token-file /path/to/token.txt
 ```
 
 以下命令均在返回的仓库根目录执行。环境锁适用于 Linux x86_64 和 CPython 3.12。记录 `git rev-parse HEAD`，使验收结果能找回本次提交。

@@ -1,7 +1,0 @@
-# Scoped R004 universal Wehler release, corrected representation
-
-This homogeneous established batch proposes one internally reviewed explicit-family theorem. The canonical 41,619-byte manuscript remains byte-identical to the original R004 proof and its complete R005 nonauthor audit. All scopes, groups, real effective cones, intermediate targets and counts are the same as in that proof. The model is the full compact universal triquadratic incidence product over independent labelled parameter blocks, with zero boundary and canonical class a nonzero base pullback. Original unrestricted A/B/C remain OPEN.
-
-The first unpublished release registration omitted the positive-height condition in its separately listed rational null vectors. The exact release-only review requested revision, using the negative null vector (-1,0,0) to exhibit the overstatement. That registration, its freeze and its revision report are preserved unchanged. This V2 registration changes only that clause to require sum xi>0 on the nonzero rational null vector before taking all nonnegative real multiples. The original mathematical proof and full audit are unchanged.
-
-Original proof: /root/boss2_execution_r004, with the test-family suggestion and publication metadata by /root. The requested review is metadata-only reuse of /root/boss2_execution_r005's already completed full nonauthor proof audit. It must verify the exact correction, unchanged canonical bytes, earlier binding and every ordered publication reference. It adds zero mathematical rounds.

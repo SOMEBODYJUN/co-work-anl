@@ -1,3 +1,0 @@
-# Independent round037 dispatch
-
-Fresh strictly isolated dispatch after I36 completionc1112179de534eeeb98f7a7ebf3b9c90. Read ../main/independent_round037_task.md: 13060 bytes SHA25601db7de55618741ce61ba35ef72bc7fa9acb6a96c6e1ac687ed5b84f61ea3649. Agent /root/mkc_independent_moving_cusp_r37, model gpt-6.2-astra, reasoning max, fork_turns none. Actual studio launch follows Main after spawn. Incoming own journal97767 bytes SHA256401b94cb39f4da7401dce79e802f98bc06cba1b5e14a130d3502b86dc1561a1f. One new original mathematical dispatch; all replays count zero. Main alone mutates Git, studio, registry and canonical records. Read only original materials, this isolated commission and own completed history through036.

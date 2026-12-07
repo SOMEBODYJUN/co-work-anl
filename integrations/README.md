@@ -23,7 +23,7 @@
 
 ## 在新的工作环境恢复
 
-先按根 `AGENTS.md` 使用用户提供的 `work.py open --branch college-analyses --token-file <仓库外Token文件> --full` 恢复完整工作区，再初始化固定子模块。本例保留 `--full`，以免默认稀疏检出遗漏研究代码与材料；若使用显式路径检出，须包含完整 `integrations` 和根协作文件。
+按[分支首页的打开命令](../README.md)使用对话附带的 `work.py`，指定 `college-analyses` 分支与 `--path integrations`。进入返回的仓库根目录，读 `AGENTS.md`，再初始化固定子模块。
 
 ```bash
 git submodule update --init --recursive
