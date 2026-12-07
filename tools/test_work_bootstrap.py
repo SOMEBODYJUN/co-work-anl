@@ -183,6 +183,57 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(self.git(self.clone, 'branch', '--show-current'), 'research-test')
         self.assertEqual(draft.read_text(), 'Keep this draft.\n')
 
+    def prepare_branch_base(self):
+        self.git(self.source, 'push', '-q', str(self.remote), 'HEAD:refs/heads/main')
+        shutil.copy2(self.bootstrap.parent / 'tools/checkpoint.py', self.source / 'tools/checkpoint.py')
+        (self.source / 'inherited.md').write_text('Present on the selected base only.\n')
+        self.git(self.source, 'add', 'inherited.md', 'tools/checkpoint.py')
+        self.git(self.source, 'commit', '-qm', 'Prepare the selected branch base')
+        self.git(self.source, 'push', '-q', str(self.remote), 'research-test')
+        return self.git(self.source, 'rev-parse', 'HEAD')
+
+    def publish_new_branch(self):
+        return subprocess.run([sys.executable, str(self.bootstrap), '--repo', str(self.clone),
+                               'checkpoint', '--create-branch', 'README.md', '-m', 'First task note'],
+                              capture_output=True, text=True, timeout=30)
+
+    def test_new_branch_can_be_reopened_and_published_from_its_selected_base(self):
+        base = self.prepare_branch_base()
+        opened = self.open_checkout('--branch', 'new-project', '--from', 'research-test')
+        self.assertEqual(opened['branch'], 'new-project')
+        self.assertEqual(opened['head'], base)
+        self.assertIsNone(opened['remote_tip'])
+        self.assertEqual(self.git(self.clone, 'ls-remote', 'origin', 'refs/heads/new-project'), '')
+        draft = self.clone / 'README.md'
+        draft.write_text('Work in progress.\n')
+        self.assertEqual(self.open_checkout()['branch'], 'new-project')
+        self.assertEqual(draft.read_text(), 'Work in progress.\n')
+        self.git(self.source, 'commit', '--allow-empty', '-qm', 'Advance the source branch')
+        self.git(self.source, 'push', '-q', str(self.remote), 'research-test')
+
+        result = self.publish_new_branch()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        published = json.loads(result.stdout)
+        self.assertEqual(published['status'], 'pushed')
+        self.assertEqual(published['outgoing_files'], ['README.md'])
+        self.assertEqual(self.open_checkout('--sync')['remote_tip'], published['remote_tip'])
+
+    def test_new_branch_never_takes_over_an_existing_remote_name(self):
+        base = self.prepare_branch_base()
+        duplicate = self.run_open('--branch', 'research-test', '--from', 'main')
+        self.assertEqual(duplicate.returncode, 2, duplicate.stderr)
+        self.assertIn('目标分支已在远端', duplicate.stderr)
+        self.assertFalse(self.clone.exists())
+
+        self.open_checkout('--branch', 'new-project', '--from', 'research-test')
+        (self.clone / 'README.md').write_text('Keep this local commit.\n')
+        self.git(self.source, 'push', '-q', str(self.remote), 'HEAD:refs/heads/new-project')
+        refused = self.publish_new_branch()
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn('already exists remotely', refused.stderr)
+        self.assertEqual(self.git(self.clone, 'show', 'HEAD:README.md'), 'Keep this local commit.')
+        self.assertEqual(self.git(self.remote, 'rev-parse', 'refs/heads/new-project'), base)
+
     def test_open_only_hydrates_requested_paths_and_retains_local_work(self):
         filename = 'archives/customer-attraction/a [draft]*.md'
         (self.source / filename).write_text('Original notes.\n')

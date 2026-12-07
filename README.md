@@ -21,6 +21,24 @@ python work.py --repo ./co-work-codex open --branch codex-sandbox --token-file /
 python work.py --repo ./co-work-notes open --branch work/notes --token-file /path/to/token.txt
 ```
 
+## 续作和新分支
+
+| 当前任务 | 入口 |
+| --- | --- |
+| 继续本地已有任务 | 用原目录执行 `open`，沿用该目录的分支和本地草稿。 |
+| 在新目录继续远端任务 | 用 `open --branch <已有分支>` 打开该任务的分支。 |
+| 从现有分支开新任务 | 用 `open --branch <新分支> --from <来源分支>`，并给 `--repo` 一个新目录。 |
+
+以下命令从当前数学工作分支开一个独立任务。
+
+```sh
+python work.py --repo ./new-task open --branch work/new-task --from rebuild/research-v2 --token-file /path/to/token.txt
+```
+
+`--from` 只创建本地分支。以后在原目录用 `open` 继续即可。准备发布时，先按 [项目分支规则](AGENTS.md#项目分支)核对目录，再用 `checkpoint --create-branch <改动路径>` 做首次发布。此用法需要分支内有当前版本的 checkpoint 工具。发布后，`open --sync` 同步该任务的远端分支。
+
+通用启动脚本从 `rebuild/research-v2` 下载。数学日常工作也从该分支开始，`main` 保留研究基线。PPA 的进行中工作在 `research/ppa`，`import/ppa-preflight` 是保留的早期导入点。
+
 ## 研究写入与接续
 
 先读原 Boss 工作区的 README、日志和对应的 RUN。需要写研究工作室时，使用已有 Boss 和存档绑定。例如接续锥猜想时，在已打开的数学研究目录中先补齐所需存档，再运行研究启动命令。

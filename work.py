@@ -405,7 +405,7 @@ def visit(repo, env, save, who, path="README.md", branch=None):
             "commit": tip, "path": target, "text": content}
 
 
-def clone_for_start(repo, remote, target, env, *, sparse_paths=None):
+def clone_for_start(repo, remote, target, env, *, sparse_paths=None, base_branch=None):
     repo.parent.mkdir(parents=True, exist_ok=True)
     # Publish a complete checkout atomically. A killed transfer can only leave a
     # disposable staging directory, never a half-initialized research clone.
@@ -415,14 +415,24 @@ def clone_for_start(repo, remote, target, env, *, sparse_paths=None):
             return False
         if repo.exists() and (not repo.is_dir() or any(repo.iterdir())):
             raise Stop("目标目录有其他文件；请为仓库指定空目录。")
+        if base_branch is not None:
+            existing = run(repo.parent, "ls-remote", "--exit-code", "--heads", "--", remote,
+                           "refs/heads/" + target, env=env, check=False, timeout=TRANSFER_TIMEOUT)
+            if existing.returncode == 0:
+                raise Stop("目标分支已在远端。续作用 open --branch " + target + "，省略 --from。")
+            if existing.returncode != 2:
+                raise Stop("无法确认目标分支是否已存在。请核对远端和凭据后重试。")
         with tempfile.TemporaryDirectory(prefix=f".{repo.name}.download-", dir=repo.parent) as stage:
             checkout = Path(stage) / "checkout"
             clone_options = ["--filter=blob:none", "--sparse"] if sparse_paths is not None else []
             run(repo.parent, "clone", "--quiet", "--depth=1", "--single-branch", *clone_options,
-                "--branch", target, "--", remote, str(checkout), env=env, timeout=TRANSFER_TIMEOUT)
+                "--branch", base_branch or target, "--", remote, str(checkout), env=env, timeout=TRANSFER_TIMEOUT)
             if sparse_paths is not None:
                 run(checkout, "sparse-checkout", "set", "--no-cone", "--",
                     *OPEN_PATTERNS, *sparse_paths, env=env, timeout=TRANSFER_TIMEOUT)
+            if base_branch is not None:
+                run(checkout, "switch", "--no-track", "-c", target, env=env)
+                run(checkout, "update-ref", "refs/wcg/branch-base", "HEAD", env=env)
             checkout.rename(repo)
         return True
 
@@ -462,6 +472,8 @@ def open_repo(args):
     if not existing and not args.branch:
         raise Stop("首次打开新目录须指定 --branch。示例：python work.py --repo ./co-work-codex "
                    "open --branch codex-sandbox --token-file /path/to/token.txt")
+    if args.base_branch is not None and (existing or args.sync):
+        raise Stop("--from 用于在新目录创建本地分支。已有目录直接 open，发布后再用 --sync。")
     patterns = [checkout_pattern(name) for name in args.path]
     if args.token_file:
         args.token_file = str(Path(args.token_file).expanduser().resolve())
@@ -472,8 +484,9 @@ def open_repo(args):
     created = False
     if not existing:
         target = checked_branch(Path.cwd(), args.branch)
+        base_branch = checked_branch(Path.cwd(), args.base_branch) if args.base_branch is not None else None
         created = clone_for_start(repo, remote, target, environment(args.token_file, mode=mode),
-                                  sparse_paths=None if args.full else patterns)
+                                  sparse_paths=None if args.full else patterns, base_branch=base_branch)
     repo = checked_repo(repo)
     check_origin(repo, remote)
     branch = value(repo, "branch", "--show-current")
@@ -505,8 +518,11 @@ def open_repo(args):
     head = value(repo, "rev-parse", "HEAD")
     entries = [name for name in ("AGENTS.md", "START-HERE.md", "README.md", "prompts/README.md")
                if (repo / name).is_file()]
+    remote_tip = synced["remote_tip"] if synced else None
+    if created and args.base_branch is None:
+        remote_tip = head
     print(json.dumps({"status": "ready", "repo": str(repo), "branch": branch, "head": head,
-                      "remote_tip": head if created else synced["remote_tip"] if synced else None,
+                      "remote_tip": remote_tip,
                       "sparse": sparse, "entries": entries}, ensure_ascii=False))
     return 0
 
@@ -701,6 +717,7 @@ def main():
     open_parser = sub.add_parser("open", help="打开仓库，读根规则，再按任务取需要的文件")
     open_parser.add_argument("--remote", default=REMOTE)
     open_parser.add_argument("--branch", help="新目录必填，已有检出默认沿用当前分支")
+    open_parser.add_argument("--from", dest="base_branch", help="从此远端分支创建新的本地分支")
     open_parser.add_argument("--path", action="append", default=[], help="补齐指定文件或目录，可重复")
     open_parser.add_argument("--full", action="store_true", help="检出整棵树，用于需要全库文件的任务")
     open_parser.add_argument("--sync", action="store_true", help="同步已有检出并保留本地工作")

@@ -8,7 +8,7 @@
 
 ## 项目分支
 
-- 在新目录用 `work.py open --branch <分支>` 打开已确认的目标分支。用 `--repo` 给各项目分配独立目录。
+- 继续已有任务时沿用原目录和分支。换到新目录时用 `work.py open --branch <已有分支>`，开新任务分支时用 `open --branch <新分支> --from <来源分支>`。用 `--repo` 给各项目分配独立目录。
 - 创建项目分支时，先核对基准提交的目录树。在项目首笔提交里清理无关的继承文件和工作流，并提供项目自己的根 `README.md` 和 `AGENTS.md`。
 - 首次推送前运行 `git ls-tree --name-only HEAD`，核对每个顶层目录属于当前项目，并打开根 `README.md` 和 `AGENTS.md` 确认入口正确。
 

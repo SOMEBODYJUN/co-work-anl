@@ -78,6 +78,8 @@ def audit_review_plans(repo, head, plans):
     Read Git objects, never the mutable checkout. A merge retry calls this
     again on its new HEAD; ordinary journal checkpoints need no plan.
     """
+    if not plans:
+        return []
     from research_runtime import REGISTRY, edge_digest, pin
 
     def read(name):
@@ -435,6 +437,8 @@ def locked_save(repo, common, cache, args):
     head = snapshot
     ref = "refs/heads/" + branch
     private = "refs/wcg/checkpoint/" + namespace
+    create_branch = getattr(args, "create_branch", False) and branch != "main"
+    branch_base = git(repo, "rev-parse", "--verify", "refs/wcg/branch-base", check=False).stdout.decode().strip()
     detail = ""
     for attempt in range(20):
         if value(repo, "rev-parse", "HEAD") != head:
@@ -443,22 +447,27 @@ def locked_save(repo, common, cache, args):
         # range from a stale tracking ref or upload unexamined local history.
         before = git(repo, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
                      "origin", "+" + ref + ":" + private, check=False)
+        creating = False
         if before.returncode:
             exists = git(repo, "ls-remote", "--exit-code", "origin", ref, check=False)
-            if exists.returncode == 2 and getattr(args, "create_branch", False) and branch != "main":
-                # First publication audits every outgoing commit against main.
-                # Push remains a normal fast-forward operation if a peer wins
-                # the creation race; the next iteration fetches that peer tip.
-                git(repo, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
-                    "origin", "+refs/heads/main:" + private)
-                if git(repo, "merge-base", "--is-ancestor", private, head, check=False).returncode:
-                    raise Stop("New branch must descend from its verified remote-main source anchor; local snapshot retained.")
+            if exists.returncode == 2 and create_branch:
+                creating = True
+                if not branch_base:
+                    # Older checkouts use the original remote-main baseline.
+                    git(repo, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
+                        "origin", "+refs/heads/main:" + private)
+                baseline = branch_base or value(repo, "rev-parse", private)
+                if git(repo, "merge-base", "--is-ancestor", baseline, head, check=False).returncode:
+                    raise Stop("New branch must descend from its source commit; local snapshot retained.")
             else:
                 detail = SECRET.sub(b"[REDACTED]", before.stderr).decode(errors="replace").strip()[:500]
                 if exists.returncode == 2:
                     detail = "Remote branch does not exist; first publication requires --create-branch."
                 break
-        baseline = value(repo, "rev-parse", private)
+        else:
+            baseline = value(repo, "rev-parse", private)
+            if branch_base and create_branch and git(repo, "merge-base", "--is-ancestor", head, baseline, check=False).returncode:
+                raise Stop("A branch with this name already exists remotely; local snapshot retained.")
         commits, outgoing = audit_outgoing(repo, head, baseline, paths)
         plans = list(getattr(args, 'review_plan', []) or [])
         audit_studio_owners(repo, [*outgoing, *plans], baseline, head)
@@ -471,17 +480,24 @@ def locked_save(repo, common, cache, args):
         result['reviewed_plans'] = audit_review_plans(repo, head, plans)
         if plans:
             result['review_checked_head'] = head
-        pushed = git(repo, "push", "--quiet", "origin", head + ":" + ref, check=False)
+        # Require the remote ref to still be absent at first publication.
+        lease = ["--force-with-lease=" + ref + ":"] if creating else []
+        pushed = git(repo, "push", "--quiet", *lease, "origin", head + ":" + ref, check=False)
         fetched = git(repo, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
                       "origin", "+" + ref + ":" + private, check=False)
         if fetched.returncode:
-            detail = SECRET.sub(b"[REDACTED]", fetched.stderr).decode(errors="replace").strip()[:500]
+            failure = pushed if pushed.returncode else fetched
+            detail = SECRET.sub(b"[REDACTED]", failure.stderr).decode(errors="replace").strip()[:500]
+            if creating and pushed.returncode:
+                break
             continue
         tip = value(repo, "rev-parse", private)
         if not git(repo, "merge-base", "--is-ancestor", head, tip, check=False).returncode:
             result.update(status="pushed", remote_tip=tip, pushed_head=head)
             receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
             return result
+        if creating and branch_base:
+            raise Stop("A branch with this name already exists remotely; local snapshot retained.")
         if not git(repo, "merge-base", "--is-ancestor", tip, head, check=False).returncode:
             if pushed.returncode:  # Authentication/policy failure, not divergent history.
                 detail = SECRET.sub(b"[REDACTED]", pushed.stderr).decode(errors="replace").strip()[:500]
@@ -518,7 +534,7 @@ def main():
     parser.add_argument("-m", "--message")
     parser.add_argument("--token-file", help="Optional external token file; remembers only its path locally")
     parser.add_argument("--create-branch", action="store_true",
-                        help="Allow first publication of the bound branch, audited against remote main")
+                        help="Allow first publication of the bound branch, audited against its recorded source")
     parser.add_argument('--local-only',action='store_true')
     parser.add_argument('--publish-only', action='store_true', help='Publish existing commits without staging or committing workspace changes')
     parser.add_argument('--review-plan', action='append', default=[], help='Existing studio promote receipt checked against the final commit before every push')
