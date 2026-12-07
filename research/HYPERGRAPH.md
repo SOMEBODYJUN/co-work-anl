@@ -1492,6 +1492,18 @@
 | --- | --- | --- | --- |
 | E802 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD-FIXED-DATA-LENGTH-PHASE · C491 同完整 DD 数据的长度典型性及相位](topics/dd2/topology_payoff.md#dd-length-phase-classification) | C491-v1：平面多值完整原图，同径向t=a+a^m、完整真残差a^m/λ、最佳有符号锚零；m≥3 的图空间中真实无限长的全初距存在性余稠，全部有限长稠密第一纲。任意Gδ的相位可精确兑现，统一固定径向的长度门m<3。；**derived-checked** |
 
+## 固定最优收敛数据与近端覆盖分离
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E803 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [DD2-REVERSE-A · C400 指定一般 A 的反向缺陷与几何尖锐性](topics/dd2/core.md#dd2-reverse) | limits → [DD-DEGREE-ROBUST-COVERAGE · C492 同最优 DD1 数据的次数分类与稳健满射](topics/dd2/degree_and_coverage.md#dd-degree-coverage) | C492-v1：单点连续原输入图，统一范数扩大 m≥3。两准确最优 DD1 常数和实际同一距比兼容全部整数次数；紧开稳健满射恰为非零次。；**derived-checked** |
+
+## 原图相对类和零尺度防穿越推出覆盖
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E804 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-ZERO-SLICE-RELATIVE-COVERAGE · C493 相对次数及 DD 零尺度可解判据](topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage) | C493-v1：紧见证原图的边界与目标相对定向类拉回非零；全中间参数边界避开目标，最终边界避开输入窗。目标可为任意紧零集子集；仅输出球或管中原根存在。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

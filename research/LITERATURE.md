@@ -940,3 +940,9 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 [Luke–Tam 刊本](https://pubsonline.informs.org/doi/pdf/10.1287/moor.2025.0863) 的 Assumption 2、Theorem 2 固定 \(\lambda>0\)，在缩放图 \(\lambda F\) 上使用最大次单调性、局部覆盖和显式兼容门。Definition 2 量化局部图块的所有点对。(29) 在同一图窗给最近零锚的平方和估计。固定缩放的表述允许在已知 \(\tau_\lambda\) 后反推参数，不能据此说原方法做不到选参。
 
 [本库比较](topics/dd2/parameter_selection.md#dd-parameter-small-step-examples) 在同一线性旋转图上核算了原显式门及 (29) 的能量信息，另给任意 \(\lambda\) 下局部全对条件失败而原步仍可解并收敛的连续标量例。结论限指定图条件与证书；无公开先行性裁决。
+
+<a id="lit-dd-degree-scope"></a>
+## DD 的相对次数与可解性分离
+
+- **标准拓扑输入。** [Freire, Notes on Manifolds, §15](https://web.math.utk.edu/~afreire/teaching/m562s26/notes_on_manifolds.pdf#page=74) 给球面次数分类与零次数延拓。[Begle 1950, §3](https://www.maths.ed.ac.uk/~v1ranick/papers/begle1.pdf) 给闭满射紧无环纤维的上同调映射；本库对应的系数、紧性和相对长正合列见 [C493](topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage)。
+- **数学比较。** [Evens–Pas–Latafat–Patrinos, arXiv:2305.03605v2](https://arxiv.org/abs/2305.03605) 研究 oblique weak Minty 下的 relaxed PPPA。平方耗散和通常的次数工具均已有。这里独立核的是同一最优 DD1 数据兼容全部原图次数、稳健覆盖的严格分类，以及含相对定向类的近端见证图零尺度同伦。[C478(a)](topics/dd2/global_proximal_solvability.md#dd3-fixed-step-obstruction) 的原反例未通过严格 DD 下降门，[C492](topics/dd2/degree_and_coverage.md#dd-degree-coverage) 通过。未完成一切先例的系统检索。

@@ -1225,3 +1225,8 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F170 · 用固定有限步的原范数下降或共同径向历史穷尽 DD 轨道
 
 [C490](research/topics/dd2/topology_payoff.md#dd-angular-drift) 给一个固定完整连续单值算子，对任意固定范数、任意正整数步数和任意零邻域均有真实块扩张，然而方向积分认证共同有限长和原幂率。[C491](research/topics/dd2/topology_payoff.md#dd-length-phase-classification) 在共同真实残差、最佳有符号锚及径向律下，通过同一完整多值图实现稠密相反的长度相位。前者可恢复方向漂移势，后者须保留角步支付。这些例各按自己的完整原图和工作窗。
+
+<a id="f171"></a>
+## F171 · 固定参数的严格 DD1 收缩即蕴含近端覆盖
+
+[C492](research/topics/dd2/degree_and_coverage.md#dd-degree-coverage) 在同一准确最优 \(L,\sigma\) 和任意强实际收缩下实现了所有次数。零次数类可缺像，也有满射者，且后者在保持共同 DD1 数据的紧开小扰动下会失去近端覆盖。[C493](research/topics/dd2/degree_and_coverage.md#dd-zero-slice-coverage) 用原图相对定向类及同伦零尺度防穿越恢复覆盖，弱 Minty 的 \(\eta C=1\) 处也会失败。

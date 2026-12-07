@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**从原图拆解 DD 的三项信息。** [C492–C493](research/topics/dd2/degree_and_coverage.md) 已核相同最优 DD1 数据下的全部拓扑次数、稳健覆盖的充分必要侧及 DD3 的零尺度边界同伦。一般闭图何时可从局部模型识别相对定向类，以及非零缺陷下如何证明有限远根范围，仍开放。
+
 **当前作者修订：恢复 DD2 的分段主陈述。** [核心正文](research/topics/dd2/core.md#dd2-main-theorem)已按“指定 \(\varphi\) → 一般 \(\psi\) 的分段补偿 \(\Sigma(r,z)\) → A+B → 附条件的完整轨道结论”重写。原 \(\Sigma_L\) 两支、DD1 临界门与一般有符号 \(\Phi\) 均在开头直接可见；G/R/L、原残差联合域和各长度版本移至文末技术补充。C430 的数学身份保持，新增的是[与原三门逐式等价的分段证明](research/topics/dd2/reverse_compensation.md#dd2-compensation-piecewise)，不是新贡献登记。原 F1–F3 及其协议进度不变。选题工作继续服从下述作者边界。
 
 **拓扑能否推出旧判据之外的结论。** [C489–C491](research/topics/dd2/topology_payoff.md) 已核方向图的真实最坏对数率及有限格证书，临界角漂移的积分支付及任意固定范数块扩张的同图见证，固定原真数据的 Baire 分类与任意 \(G_\delta\) 坏相位实现。下一义务是零均值和角速度变号的真实接续，须继续保全图覆盖及完整纤维。[工作室审查](research/runs/RUN-20261207-dd-topology-payoff/DECISION.md) 列最强旧基线与先行对照。
