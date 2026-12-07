@@ -509,6 +509,41 @@ issues.extend([
     }
 ])
 
+update("p0004", "性质", text="假〔原稿单写一字，引出下行的函数假设〕。")
+update("p0005", "零测集旁注", text="在零测度上可以谈任意。")
+
+issues.extend([
+    {
+        "id": "RA13-F13-01",
+        "status": "resolved",
+        "description": "第 5 页页尾手写零测度，旧稿作为零测集转写。",
+        "related_ids": [
+            "RA13-P005-U009",
+            "RA13-P005-U013"
+        ],
+        "evidence_ids": [
+            "image:p0005",
+            "image:p0005-r3c1"
+        ],
+        "resolution": "两稿恢复零测度，保留例题解答，对照同页概率测度的末字，明确数学上指零测集及其上的修改。"
+    },
+    {
+        "id": "RA13-P004-HEADER",
+        "status": "resolved",
+        "description": "第 4 页函数假设前原有一个假字，旧版将该小标题整理为性质。",
+        "related_ids": [
+            "RA13-P004-U007",
+            "RA13-P004-U008"
+        ],
+        "evidence_ids": [
+            "image:p0004",
+            "image:p0004-r1c1",
+            "image:p0004-r2c1"
+        ],
+        "resolution": "两稿记录单写的假及它引出下行的关系；学习稿第三节仍用独立编排的标题介绍积分性质。"
+    }
+])
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})

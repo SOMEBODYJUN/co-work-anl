@@ -102,7 +102,7 @@ $\varphi\le f|_A\ (\forall x\in A)\iff\widehat g\le f\chi_A\ (\forall x\in E)$�
 
 Cor. 给定 $A\subset E$，则 $\displaystyle\int_E f\,dx\ge\int_A f\,dx$，$\forall f\in M^+(E)$。
 
-性质。
+假〔原稿单写一字，引出下行的函数假设〕。
 
 $f\in M^+(E)$。
 
@@ -148,7 +148,7 @@ $x\mapsto f(x)=1$。
 
 $f(x)=1$，$f(x)=0$ a.e. 于 $N$。
 
-在零测集上可以谈任意。
+在零测度上可以谈任意。
 
 ## 原稿第 6 页
 
