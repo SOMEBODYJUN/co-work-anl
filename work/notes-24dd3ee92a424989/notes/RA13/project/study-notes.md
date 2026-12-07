@@ -85,7 +85,7 @@ $\displaystyle\int_E f\,dx=\lim_{n\to\infty}\int_{E_n}f\,dx=$ <span style="color
 > [!info] 【补证】
 > 递增的可测集合 $E_n\uparrow E$ 上，若 $f=\sum_jc_j\chi_{A_j}$ 是非负简单函数，则 $A_j\cap E_n\uparrow A_j$，由测度从下连续性可将原稿末尾等号补为 $\sum_j c_j\lim_n m(A_j\cap E_n)=\sum_j c_jm(A_j)$，各零系数项按零处理。故 $\int_{E_n}f\to\int_Ef$。对一般非负可测 $f$，可在单调收敛定理后对 $f\chi_{E_n}\uparrow f$ 使用同一结论。若仅假设集合递减，还需首项积分有限等条件。
 
-但黎曼积分并没有这样的性质。
+但黎曼积分并没有这样做。
 
 > [!info] 【例解】
 > 枚举 $[0,1]\cap\mathbb Q$ 为 $q_1,q_2,\ldots$，令 $E_n=\{q_1,\ldots,q_n\}$。每个 $\chi_{E_n}$ 在 $[0,1]$ 上黎曼可积且积分为 0；极限函数 $\chi_{\mathbb Q\cap[0,1]}$ 在任意非退化子区间都取 0 和 1，上下 Darboux 和分别为 1 和 0，所以黎曼不可积。
@@ -293,12 +293,12 @@ $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
 断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
 
-lemma. $\{a_n\}\subset[0,+\infty]$。
+lemma. $\{a_n\}\subset[0,+\infty)$。〔原行右端近圆括号〕
 
 $a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 
 > [!info] 【补证】
-> 扩展非负数列 $a_n\to a$ 当且仅当每个子列都有趋于 $a$ 的再子列。必要性直接；若不收敛，取 $a$ 的一个邻域，能选一条每项均在其外的子列，矛盾。可用 $x\mapsto x/(1+x)$ 把 $\infty$ 映到 1 来理解端点邻域。 这一步的目标极限记号始终是 $a$；原稿右端手写的 $g$ 在此没有定义，统一作 $a$。
+> 原稿引理起首的右端近圆括号，按 $[0,+\infty)$ 转写。应用于各阈值集的测度时应将数列及其目标极限允许在 $[0,+\infty]$ 中取值，因为集合测度可以是 $+\infty$。扩展非负数列 $a_n\to a$ 当且仅当每个子列都有趋于 $a$ 的再子列。必要性直接；若不收敛，取 $a$ 的一个邻域，能选一条每项均在其外的子列，矛盾。可用 $x\mapsto x/(1+x)$ 把 $\infty$ 映到 1 来理解端点邻域。 这一步的目标极限记号始终是 $a$；原稿右端手写的 $g$ 在此没有定义，统一作 $a$。
 
 任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
 

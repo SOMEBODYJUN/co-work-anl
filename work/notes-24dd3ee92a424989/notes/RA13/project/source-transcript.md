@@ -54,7 +54,7 @@ $\lim E_n$。
 
 $\displaystyle\int_E f\,dx=\lim_{n\to\infty}\int_{E_n}f\,dx=$ <span style="color:red">【原稿待填】</span>
 
-但黎曼积分并没有这样的性质。
+但黎曼积分并没有这样做。
 
 $\forall f\in M^+(E)\quad\exists\{\varphi_n\}\subset S^+(E)\ \text{s.t.}$
 
@@ -232,7 +232,7 @@ $E_{n,i}=E[f_n\ge\alpha\varphi]\cap E_i=E[f_n\ge\alpha c_i]\cap E_i$。
 
 断言 $\displaystyle\lim_{n\to\infty}m(E_{n,i})=m(E_i)\quad\forall i\le\ell$。
 
-lemma. $\{a_n\}\subset[0,+\infty]$。
+lemma. $\{a_n\}\subset[0,+\infty)$。〔原行右端近圆括号〕
 
 $a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 

@@ -370,6 +370,44 @@ issues.append({
     "resolution": "恢复极限下标 i 形和上行改笔并标注原读；学习稿明确数学上固定阈值层 i，只令子子列下标 j 趋于无穷。"
 })
 
+update("p0002", "黎曼积分旁注", text="但黎曼积分并没有这样做。")
+update("p0008", "扩展非负数列的子列判别",
+       text=r"lemma. $\{a_n\}\subset[0,+\infty)$。〔原行右端近圆括号〕")
+
+issues.extend([
+    {
+        "id": "RA13-F07-01",
+        "status": "resolved",
+        "description": "第 2 页黎曼积分旁注末尾写「这样做」，旧稿改为「这样的性质」。",
+        "related_ids": [
+            "RA13-P002-U011"
+        ],
+        "evidence_ids": [
+            "image:p0002",
+            "image:p0002-r3c1",
+            "image:p0002-r3c2"
+        ],
+        "resolution": "两稿恢复「这样做」字样，学习稿原位置仍给完整的有限集示性函数反例。"
+    },
+    {
+        "id": "RA13-F07-02",
+        "status": "resolved",
+        "description": "第 8 页子列引理的区间右端笔迹近圆括号，旧稿直接作闭方括号。",
+        "related_ids": [
+            "RA13-P008-U009",
+            "RA13-P008-U010",
+            "RA13-P007-U010"
+        ],
+        "evidence_ids": [
+            "image:p0008",
+            "image:p0008-r3c1",
+            "image:p0007",
+            "image:p0007-r2c1"
+        ],
+        "resolution": "两稿记录题头右端的圆弧，学习稿说明应用于测度收敛须包含无穷端点，并保留扩展非负数列引理的证明。"
+    }
+])
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})
