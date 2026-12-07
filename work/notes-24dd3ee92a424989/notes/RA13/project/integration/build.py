@@ -32,12 +32,22 @@ class Manuscript:
         self.targets = targets
         self.lines = []
 
-    def add(self, identifier, text, *, origin="editorial", sources=(), kind=""):
+    def add(self, identifier, text, *, origin="editorial", sources=(), kind="", layout=None):
         lines = text.strip().splitlines()
         if not lines:
             raise ValueError(f"Empty text for {identifier}")
         start = len(self.lines) + 1
         self.lines.extend(lines)
+        references = list(dict.fromkeys(evidence for source in sources for evidence in source["evidence_ids"]))
+        evidence_ids = references or ["artifact:editorial"]
+        explanation = ""
+        if layout:
+            evidence_ids = layout["evidence_ids"]
+            explanation = layout["explanation"]
+        elif origin == "editorial":
+            explanation = "编排标题、范围或物理页定位。"
+        elif origin == "supplement":
+            explanation = f"编者新增{kind}，与当前原稿内容并列以便复习。"
         self.targets.append({
             "id": identifier, "artifact_id": self.artifact_id,
             "start_line": start, "end_line": len(self.lines),
@@ -45,10 +55,8 @@ class Manuscript:
             "source_ids": [source["id"] for source in sources],
             "status": "unresolved" if any(source["status"] == "unresolved" for source in sources) else "resolved",
             "origin": origin, "old_ids": [],
-            "evidence_ids": (list(dict.fromkeys(evidence for source in sources for evidence in source["evidence_ids"]))
-                             if sources else ["artifact:editorial"]),
-            "explanation": (f"编者新增{kind}，与当前原稿内容并列以便复习。" if origin == "supplement"
-                            else "编排标题、范围或物理页定位。" if origin == "editorial" else ""),
+            "evidence_ids": evidence_ids,
+            "explanation": explanation,
         })
         self.lines.append("")
 
@@ -145,9 +153,24 @@ def main():
         "# RA13 编排与核验范围\n\n"
         "本次提供的原稿；未提供对应旧稿。保真转写使用物理页序。"
         "复习稿保留原稿片段，另用蓝色提示标明补证、解答和订正。"
-        "标题、目录与页码定位均为编辑编排。第 13 页普通空白作来源记录。\n",
+        "标题、目录与页码定位均为编辑编排。第 13 页普通空白作来源记录。\n\n"
+        "第 12 页问题下方留白对应正文目标 `T-p0012-layout`、`S-p0012-layout`，关联本页两遍全页记录与中下四区的空白观察。\n"
+        "第 13 页物理空白对应正文目标 `T-p0013-layout`、`S-p0013-layout`，关联本页两遍全页及六区的空白观察。\n",
         encoding="utf-8",
     )
+    def blank_layout(page_id, region_ids):
+        page_records = [check["id"] for check in checks if check["page_id"] == page_id]
+        region_records = [check["id"] for check in region_checks
+                          if check["region_id"] in region_ids and check["assessment"] == "blank"]
+        return {
+            "explanation": "留白的来源记录：" + "、".join(page_records + region_records) + "。",
+            "evidence_ids": ["image:" + identifier for identifier in [page_id, *region_ids]],
+        }
+
+    empty_layouts = {
+        "p0012": blank_layout("p0012", [f"p0012-r{row}c{col}" for row in (2, 3) for col in (1, 2)]),
+        "p0013": blank_layout("p0013", [f"p0013-r{row}c{col}" for row in (1, 2, 3) for col in (1, 2)]),
+    }
     source = Manuscript("transcription", project / "source-transcript.md", targets)
     study = Manuscript("study", project / "study-notes.md", targets)
     source.add("T-title", "# 实分析第 13 讲 · 保真转写\n\n"
@@ -157,7 +180,7 @@ def main():
               "红色标示原稿有明确预留的待填内容。")
     headings = [
         ("simple", "一、非负简单函数的积分", ["p0001", "p0002"]),
-        ("definition", "二、非负可测函数积分的上确界定义", ["p0003"]),
+        ("definition", "二、非负可测函数积分的上确界定义", ["p0003", "p0004"]),
         ("properties", "三、积分性质、Markov 不等式和完备测度", ["p0004", "p0005"]),
         ("convergence", "四、子列条件与单调收敛定理", ["p0006", "p0007", "p0008", "p0009", "p0010"]),
         ("linearity", "五、非负线性与逐项积分", ["p0011", "p0012"]),
@@ -168,8 +191,9 @@ def main():
     study.add("S-toc", "## 目录\n\n" + "\n".join(f"- [{title}](#{key})" for key, title, _ in present))
 
     for page, units in scan.items():
-        appendix = "\n\n［本页空白。］" if not units else ""
-        source.add(f"T-heading-{page}", f"## 原稿第 {int(page[1:])} 页{appendix}")
+        source.add(f"T-heading-{page}", f"## 原稿第 {int(page[1:])} 页")
+        if not units and page in empty_layouts:
+            source.add(f"T-{page}-layout", "［本页空白。］", layout=empty_layouts[page])
         for unit, ref in units:
             original = unit["text"]
             if ref["status"] == "unresolved":
@@ -180,7 +204,7 @@ def main():
                 original += ' <span style="color:red">【原稿待填证明】</span>'
             source.add(f'T-{ref["id"]}', original, origin="source", sources=[ref])
         if page == "p0012":
-            source.add("T-p0012-layout", "［旁注下方及页尾留空。］")
+            source.add("T-p0012-layout", "［旁注下方及页尾留空。］", layout=empty_layouts[page])
 
     source_by_id = {item["id"]: item for item in sources}
     next_supplement = 0
@@ -228,16 +252,23 @@ def main():
                 continue
             units = scan[page]
             if not units:
-                study.add(f"S-heading-{page}", "［本页空白。］")
+                study.add(f"S-{page}-layout", "［本页空白。］", layout=empty_layouts.get(page))
                 continue
+            supplement_key = page
+            if page == "p0004":
+                boundary = next(index for index, (unit, _) in enumerate(units) if unit["label"] == "性质")
+                if key == "definition":
+                    units, supplement_key = units[:boundary], "p0004-definition"
+                else:
+                    units = units[boundary:]
             if page == "p0006":
                 for index, (unit, _) in enumerate(units):
                     if "MCT" in unit["text"] and ("Levi" in unit["text"] or "单调" in unit["text"]):
                         layer_units, units = units[:index], units[index:]
                         break
-            write_study_set(page, units, page)
+            write_study_set(page, units, supplement_key)
             if page == "p0012":
-                study.add("S-p0012-layout", "［原稿旁注下方留空。］")
+                study.add("S-p0012-layout", "［原稿旁注下方留空。］", layout=empty_layouts[page])
 
     source.save()
     study.save()

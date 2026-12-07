@@ -99,24 +99,6 @@
   ],
   "p0004": [
     {
-      "kind": "补证",
-      "text": "从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\\int_Af=\\int_Ef\\chi_A$。域单调性从 $0\\le f\\chi_A\\le f$ 得出。 原页把延拓后的集合左侧写成 $S_{f\\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$，右侧用同一变量 $\\varphi$，即 $S_{f\\chi_A}(E)=\\{\\varphi\\in S^+(E):\\varphi\\le f\\chi_A\\}$。 比较函数与零延拓时可明确以 $[0,\\infty)$ 为简单函数的值域，包含零。",
-      "after": "积分对集合单调",
-      "also_sources": [
-        "RA13-P003-U007",
-        "RA13-P003-U008",
-        "RA13-P003-U009",
-        "RA13-P003-U010",
-        "RA13-P003-U011",
-        "RA13-P004-U001",
-        "RA13-P004-U002",
-        "RA13-P004-U003",
-        "RA13-P004-U004",
-        "RA13-P004-U005",
-        "RA13-P004-U010"
-      ]
-    },
-    {
       "kind": "订正与补证",
       "text": "零测集上的每个简单积分都为零。点态单调性来自 $S_f(E)\\subset S_g(E)$。若 $E=A\\sqcup B$，则每个 $\\varphi\\in S_f(E)$ 的积分是其两部分简单积分的和，得 $\\int_Ef\\le\\int_Af+\\int_Bf$。反向独立选取 $A,B$ 上的下方简单函数并拼接，再对两者各取上确界。若两集合有交集，原式需要求交集零测或改用不交分割。若 $f\\le g$ a.e.，先删除可测零测异常集，利用上述可加性和零测性质回到 $E$，得到积分不等式。若 $f=g$ a.e. 于 $E$，交换二者再用一次不等式，得 $\\int_E f=\\int_E g$。原稿等式的右积分写成 $\\int_A g$，但等式两边应在同一域 $E$ 上。",
       "after": "几乎处处相等",
@@ -258,7 +240,7 @@
   "p0010": [
     {
       "kind": "补证与订正",
-      "text": "为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\\to f$ a.e.，其异常集为 $N$。固定 $0<\\alpha<1$ 和简单函数 $\\varphi=\\sum_i c_i\\chi_{E_i}\\le f$，令 $E_{n,i}=E_i\\cap\\{f_n\\ge\\alpha c_i\\}$ 以及 $G_{i,j}=\\bigcap_{r\\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\\setminus N$ 上有 $f\\ge c_i>\\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\\setminus N\\subseteq\\bigcup_jG_{i,j}\\subseteq E_i$，而 $G_{i,j}\\uparrow$ 且 $G_{i,j}\\subseteq E_{n_{k_j},i}\\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\\int_E f_n\\ge\\sum_i\\int_{E_{n,i}} f_n\\ge\\alpha\\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\\alpha\\int_E\\varphi$；系数为零的项始终按零贡献计。先取 $\\alpha\\uparrow1$，再对 $\\varphi$ 取上确界，与积分上界合并即得结论。",
+      "text": "为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\\to f$ a.e.，其异常集为 $N$。固定 $0<\\alpha<1$ 和简单函数 $\\varphi=\\sum_i c_i\\chi_{E_i}\\le f$，令 $E_{n,i}=E_i\\cap\\{f_n\\ge\\alpha c_i\\}$ 以及 $G_{i,j}=\\bigcap_{r\\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\\setminus N$ 上有 $f\\ge c_i>\\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\\setminus N\\subseteq\\bigcup_jG_{i,j}\\subseteq E_i$，而 $G_{i,j}\\uparrow$ 且 $G_{i,j}\\subseteq E_{n_{k_j},i}\\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\\int_E f_n\\ge\\sum_i\\int_{E_{n,i}} f_n\\ge\\alpha\\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\\alpha\\int_E\\varphi$；系数为零的项始终按零贡献计。先取 $\\alpha\\uparrow1$，再对 $\\varphi$ 取上确界，与积分上界合并即得结论。 原稿第 8 页和本页的和式有 $j/i$ 混写，计算中统一用 $i$ 遍历简单函数的各层。第 8、10 页下极限旁的额外 $f$ 形笔迹不参加运算，按上面写出的 $\\liminf_n\\int_Ef_n$ 理解。",
       "after": "以积分上确界定义收尾",
       "also_sources": [
         "RA13-P007-U011",
@@ -366,6 +348,25 @@
         "RA13-P009-U012",
         "RA13-P009-U014",
         "RA13-P009-U015"
+      ]
+    }
+  ],
+  "p0004-definition": [
+    {
+      "kind": "补证",
+      "text": "从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\\int_Af=\\int_Ef\\chi_A$。由 $0\\le f\\chi_A\\le f$ 有 $S_{f\\chi_A}(E)\\subseteq S_f(E)$，直接比较上确界即得域单调性。 原页把延拓后的集合左侧写成 $S_{f\\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$，右侧用同一变量 $\\varphi$，即 $S_{f\\chi_A}(E)=\\{\\varphi\\in S^+(E):\\varphi\\le f\\chi_A\\}$。 比较函数与零延拓时可明确以 $[0,\\infty)$ 为简单函数的值域，包含零。 原页的 $\\bar g$ 是随后用分段式定义的零延拓，证明统一记为 $\\widetilde\\varphi$。",
+      "after": "积分对集合单调",
+      "also_sources": [
+        "RA13-P003-U007",
+        "RA13-P003-U008",
+        "RA13-P003-U009",
+        "RA13-P003-U010",
+        "RA13-P003-U011",
+        "RA13-P004-U001",
+        "RA13-P004-U002",
+        "RA13-P004-U003",
+        "RA13-P004-U004",
+        "RA13-P004-U005"
       ]
     }
   ]

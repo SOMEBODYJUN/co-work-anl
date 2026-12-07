@@ -8,7 +8,7 @@
 
 $f\in S^+(E)$。
 
-定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_j)$。
+定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_i)$。〔末个集合的下标为短点笔迹〕
 
 $\operatorname{Hypo}(f)=\{(x,t);\,t\le f(x)\}$。
 
@@ -222,7 +222,7 @@ Pf. (1) $\displaystyle\int_Ef_n\,dx\le\int_E f\,dx\quad\forall n\in\mathbb N^+$�
 
 下证 $\displaystyle\int_E f\,dx\le\liminf_{n\to\infty}\int_E f\,dx$。〔右端极限与积分之间另有一笔形似 $f$，末项无 $n$〕
 
-$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{i=1}^{\ell}c_i\chi_{E_i}$。
+$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{j=1}^{\ell}c_i\chi_{E_i}$。〔和式下限近 $j=1$〕
 
 $\forall\alpha\in(0,1)$，考虑下述集合。
 
@@ -238,7 +238,7 @@ $a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 
 任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
 
-$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{i=1}^{\ell}(E_i\setminus N)$。
+$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{j=1}^{\ell}(E_i\setminus N)$。〔并号下限近 $j=1$〕
 
 任取 $x\in E_i\setminus N$。
 
@@ -282,13 +282,13 @@ $m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。
 
 令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
-$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
+$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum\int_{E_{n,i}}f\,dx\ge\sum_{j=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。〔首个和号无下限；末个和号下限近 $j=1$〕
 
-$\displaystyle=\alpha\sum_{i=1}^{\ell}c_i m(E_{n,i})$。
+$\displaystyle=\alpha\sum_{j=1}^{\ell}c_i m(E_{n,i})$。〔和式下限近 $j=1$〕
 
 $\displaystyle\xrightarrow[n\to\infty]{}\alpha\int_E\varphi\,dx$。
 
-$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。
+$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。〔原稿下极限与右随积分之间另写有 $f$ 形笔迹〕
 
 得 $\displaystyle\liminf\int_E f_n\,dx\ge\int_E\varphi\,dx$。
 

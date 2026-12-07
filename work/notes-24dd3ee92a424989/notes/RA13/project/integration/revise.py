@@ -161,6 +161,19 @@ update("p0009", "每个阈值集合都留在本层",
 update("p0009", "第二次测度夹逼",
        text=r"$m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。")
 
+update("p0001", "简单函数积分",
+       text=r"定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_i)$。〔末个集合的下标为短点笔迹〕")
+update("p0008", "固定简单下逼近",
+       text=r"$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{j=1}^{\ell}c_i\chi_{E_i}$。〔和式下限近 $j=1$〕")
+update("p0008", "除去不收敛的零测集",
+       text=r"$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{j=1}^{\ell}(E_i\setminus N)$。〔并号下限近 $j=1$〕")
+update("p0010", "用阈值集估计积分",
+       text=r"$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum\int_{E_{n,i}}f\,dx\ge\sum_{j=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。〔首个和号无下限；末个和号下限近 $j=1$〕")
+update("p0010", "把常数积分换成测度",
+       text=r"$\displaystyle=\alpha\sum_{j=1}^{\ell}c_i m(E_{n,i})$。〔和式下限近 $j=1$〕")
+update("p0010", "得到关于缩放的下界",
+       text=r"$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。〔原稿下极限与右随积分之间另写有 $f$ 形笔迹〕")
+
 issues = [
     {
         "id": "RA13-F02-01", "status": "resolved",
@@ -193,6 +206,78 @@ issues = [
         "resolution": "逐条核对蓝色补注关联原件。补注可引用其锚点之外的相关原稿单元，逐项同时生成正文指向与反向索引；线性证明放回本段，级数证明接在部分和之后。",
     },
 ]
+
+issues.extend([
+    {
+        "id": "RA13-F03-01",
+        "status": "resolved",
+        "description": "第 8、10 页和式的 j 与 i 混用在旧两稿中被统一。",
+        "related_ids": [
+            "RA13-P008-U004",
+            "RA13-P008-U012",
+            "RA13-P010-U003",
+            "RA13-P010-U004"
+        ],
+        "evidence_ids": [
+            "image:p0008",
+            "image:p0008-r2c1",
+            "image:p0010",
+            "image:p0010-r1c2",
+            "image:p0010-r2c2"
+        ],
+        "resolution": "原文保留可辨的 j 与 i 混写并说明近读。学习稿说明统一使用 i 遍历每个简单层。"
+    },
+    {
+        "id": "RA13-F03-02",
+        "status": "resolved",
+        "description": "第 10 页第一条下极限公式极限号之后有额外的 f 形笔迹。",
+        "related_ids": [
+            "RA13-P010-U006"
+        ],
+        "evidence_ids": [
+            "image:p0010",
+            "image:p0010-r2c1"
+        ],
+        "resolution": "两稿在原行旁记原稿 f 形笔迹；学习稿蓝色证明明确标准下极限只有后接的被积函数 f_n。"
+    },
+    {
+        "id": "RA13-F03-03",
+        "status": "resolved",
+        "description": "学习稿将零延拓证明分割到两节，域单调性依赖后文的点态单调性。",
+        "related_ids": [
+            "RA13-P003-U009",
+            "RA13-P003-U011",
+            "RA13-P004-U002",
+            "RA13-P004-U003",
+            "RA13-P004-U006"
+        ],
+        "evidence_ids": [
+            "image:p0003",
+            "image:p0004",
+            "image:p0004-r1c1",
+            "image:p0004-r1c2"
+        ],
+        "resolution": "将零延拓的命题、构造和推论连在同一节，并以两组下逼近类的包含直接比较上确界。"
+    },
+    {
+        "id": "RA13-F03-04",
+        "status": "resolved",
+        "description": "正文两处布局说明缺少与已核对的全页及空白区的直接证据引用。",
+        "related_ids": [
+            "T-p0012-layout",
+            "S-p0012-layout",
+            "T-p0013-layout",
+            "S-p0013-layout"
+        ],
+        "evidence_ids": [
+            "image:p0012",
+            "image:p0012-r2c1",
+            "image:p0012-r3c2",
+            "image:p0013"
+        ],
+        "resolution": "为第 13 页空白说明加入独立目标 ID，两稿空白说明都绑定整页及空白分区的检查 ID 和图像；保留原有空白观察记录。"
+    }
+])
 
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)

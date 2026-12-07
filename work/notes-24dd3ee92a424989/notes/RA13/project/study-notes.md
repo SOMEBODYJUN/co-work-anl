@@ -20,7 +20,7 @@
 
 $f\in S^+(E)$。
 
-定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_j)$。
+定义 $\displaystyle\int_E f\,dx=\sum_{j=1}^{\ell}c_jm_i(E_i)$。〔末个集合的下标为短点笔迹〕
 
 $\operatorname{Hypo}(f)=\{(x,t);\,t\le f(x)\}$。
 
@@ -130,10 +130,6 @@ Pf: $S_{f|_A}(A)=\{\varphi\in S^+(A),\ \varphi\le f|_A\}$。
 
 $S_{f\chi_A}(A)=\{\varphi\in S^+(E):\psi\le f\chi_A$（原行无右大括号）。
 
-<a id="properties"></a>
-
-## 三、积分性质、Markov 不等式和完备测度
-
 给定 $\varphi\in S^+(A)$。
 
 定义 $\bar g:E\to\mathbb R^+$。
@@ -147,7 +143,11 @@ $\varphi\le f|_A\ (\forall x\in A)\iff\widetilde\varphi\le f\chi_A\ (\forall x\i
 Cor. 给定 $A\subset E$，则 $\displaystyle\int_E f\,dx\ge\int_A f\,dx$，$\forall f\in M^+(E)$。
 
 > [!info] 【补证】
-> 从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\int_Af=\int_Ef\chi_A$。域单调性从 $0\le f\chi_A\le f$ 得出。 原页把延拓后的集合左侧写成 $S_{f\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$，右侧用同一变量 $\varphi$，即 $S_{f\chi_A}(E)=\{\varphi\in S^+(E):\varphi\le f\chi_A\}$。 比较函数与零延拓时可明确以 $[0,\infty)$ 为简单函数的值域，包含零。
+> 从 $A$ 到 $E$ 将非负简单函数零延拓，和从 $E$ 到 $A$ 将受 $f\chi_A$ 控制的简单函数限制，为两边简单积分提供相同的取值，故取上确界得 $\int_Af=\int_Ef\chi_A$。由 $0\le f\chi_A\le f$ 有 $S_{f\chi_A}(E)\subseteq S_f(E)$，直接比较上确界即得域单调性。 原页把延拓后的集合左侧写成 $S_{f\chi_A}(A)$，按该集合的右侧条件和下一页的零延拓构造，参数应为 $E$，右侧用同一变量 $\varphi$，即 $S_{f\chi_A}(E)=\{\varphi\in S^+(E):\varphi\le f\chi_A\}$。 比较函数与零延拓时可明确以 $[0,\infty)$ 为简单函数的值域，包含零。 原页的 $\bar g$ 是随后用分段式定义的零延拓，证明统一记为 $\widetilde\varphi$。
+
+<a id="properties"></a>
+
+## 三、积分性质、Markov 不等式和完备测度
 
 性质。
 
@@ -277,7 +277,7 @@ Pf. (1) $\displaystyle\int_Ef_n\,dx\le\int_E f\,dx\quad\forall n\in\mathbb N^+$�
 > [!info] 【订正】
 > 待证不等式的右边被积函数应为 $f_n$，即 $\int_Ef\le\liminf_n\int_Ef_n$。上极限不等式已经由逐点控制 $f_n\le f$ 得到。
 
-$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{i=1}^{\ell}c_i\chi_{E_i}$。
+$\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{j=1}^{\ell}c_i\chi_{E_i}$。〔和式下限近 $j=1$〕
 
 $\forall\alpha\in(0,1)$，考虑下述集合。
 
@@ -299,7 +299,7 @@ $a_n\to a\iff a_n$ 的任意子列 $a_{n_k}$ 有 $a_{n_{k_j}}\to g$。
 
 任取 $f_n$ 的子列 $f_{n_k}$，$\exists f_{n_{k_j}}\to f$ a.e. 于 $E$。
 
-$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{i=1}^{\ell}(E_i\setminus N)$。
+$\exists$ 零测集 $N$ s.t. $\displaystyle f_{n_{k_j}}\to f\quad\forall x\in E\setminus N=\bigcup_{j=1}^{\ell}(E_i\setminus N)$。〔并号下限近 $j=1$〕
 
 任取 $x\in E_i\setminus N$。
 
@@ -342,20 +342,20 @@ $m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。
 
 令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
-$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum_i\int_{E_{n,i}}f\,dx\ge\sum_{i=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。
+$\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum\int_{E_{n,i}}f\,dx\ge\sum_{j=1}^{\ell}\int_{E_{n,i}}\alpha c_i\,dx$。〔首个和号无下限；末个和号下限近 $j=1$〕
 
-$\displaystyle=\alpha\sum_{i=1}^{\ell}c_i m(E_{n,i})$。
+$\displaystyle=\alpha\sum_{j=1}^{\ell}c_i m(E_{n,i})$。〔和式下限近 $j=1$〕
 
 $\displaystyle\xrightarrow[n\to\infty]{}\alpha\int_E\varphi\,dx$。
 
-$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。
+$\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。〔原稿下极限与右随积分之间另写有 $f$ 形笔迹〕
 
 得 $\displaystyle\liminf\int_E f_n\,dx\ge\int_E\varphi\,dx$。
 
 对 $\varphi$ 取上确界即可。
 
 > [!info] 【补证与订正】
-> 为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\to f$ a.e.，其异常集为 $N$。固定 $0<\alpha<1$ 和简单函数 $\varphi=\sum_i c_i\chi_{E_i}\le f$，令 $E_{n,i}=E_i\cap\{f_n\ge\alpha c_i\}$ 以及 $G_{i,j}=\bigcap_{r\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\setminus N$ 上有 $f\ge c_i>\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\setminus N\subseteq\bigcup_jG_{i,j}\subseteq E_i$，而 $G_{i,j}\uparrow$ 且 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\int_E f_n\ge\sum_i\int_{E_{n,i}} f_n\ge\alpha\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\alpha\int_E\varphi$；系数为零的项始终按零贡献计。先取 $\alpha\uparrow1$，再对 $\varphi$ 取上确界，与积分上界合并即得结论。
+> 为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\to f$ a.e.，其异常集为 $N$。固定 $0<\alpha<1$ 和简单函数 $\varphi=\sum_i c_i\chi_{E_i}\le f$，令 $E_{n,i}=E_i\cap\{f_n\ge\alpha c_i\}$ 以及 $G_{i,j}=\bigcap_{r\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\setminus N$ 上有 $f\ge c_i>\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\setminus N\subseteq\bigcup_jG_{i,j}\subseteq E_i$，而 $G_{i,j}\uparrow$ 且 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\int_E f_n\ge\sum_i\int_{E_{n,i}} f_n\ge\alpha\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\alpha\int_E\varphi$；系数为零的项始终按零贡献计。先取 $\alpha\uparrow1$，再对 $\varphi$ 取上确界，与积分上界合并即得结论。 原稿第 8 页和本页的和式有 $j/i$ 混写，计算中统一用 $i$ 遍历简单函数的各层。第 8、10 页下极限旁的额外 $f$ 形笔迹不参加运算，按上面写出的 $\liminf_n\int_Ef_n$ 理解。
 
 由该结果可得 Levi 收敛定理。
 
