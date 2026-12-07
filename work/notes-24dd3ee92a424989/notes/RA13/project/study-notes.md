@@ -341,7 +341,7 @@ $m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。
 > [!info] 【订正】
 > 原稿这行在三个测度值之间画了类似 $\subset$ 的符号。集合层面是 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$；取测度后应为 $m(G_{i,j})\le m(E_{n_{k_j},i})\le m(E_i)$。 原稿严格阈值行未给函数下标写足 $j$，尾交中的阈值集有一行写了额外的 $f$，下一行框内下标连写，几处包含式和测度夹逼也没有写出完整的层下标。计算中都沿选出的再子列 $f_{n_{k_j}}$，并把相应阈值集写作 $E_{n_{k_j},i}$。
 
-令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
+令 $j\to\infty$，由而〔后一个字有改笔〕 $\displaystyle\lim_{i\to\infty}m(E_{n_{k_j},i})=m(E_i)$。〔极限下标近 $i$，与上行有回弯的 $j$ 不同〕
 
 令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
@@ -358,7 +358,7 @@ $\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。�
 对 $\varphi$ 取上确界即可。
 
 > [!info] 【补证与订正】
-> 为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\to f$ a.e.，其异常集为 $N$。固定 $0<\alpha<1$ 和简单函数 $\varphi=\sum_i c_i\chi_{E_i}\le f$，令 $E_{n,i}=E_i\cap\{f_n\ge\alpha c_i\}$ 以及 $G_{i,j}=\bigcap_{r\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\setminus N$ 上有 $f\ge c_i>\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\setminus N\subseteq\bigcup_jG_{i,j}\subseteq E_i$，而 $G_{i,j}\uparrow$ 且 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\int_E f_n\ge\sum_i\int_{E_{n,i}} f_n\ge\alpha\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\alpha\int_E\varphi$；系数为零的项始终按零贡献计。先取 $\alpha\uparrow1$，再对 $\varphi$ 取上确界，与积分上界合并即得结论。 原稿第 8 页和本页的和式有 $j/i$ 混写，计算中统一用 $i$ 遍历简单函数的各层。第 8、10 页下极限旁的额外 $f$ 形笔迹不参加运算，按上面写出的 $\liminf_n\int_Ef_n$ 理解。
+> 为避免原稿交替使用的下标，固定任意子列后取 $f_{n_{k_j}}\to f$ a.e.，其异常集为 $N$。固定 $0<\alpha<1$ 和简单函数 $\varphi=\sum_i c_i\chi_{E_i}\le f$，令 $E_{n,i}=E_i\cap\{f_n\ge\alpha c_i\}$ 以及 $G_{i,j}=\bigcap_{r\ge j}E_{n_{k_r},i}$。若 $c_i>0$，在 $E_i\setminus N$ 上有 $f\ge c_i>\alpha c_i$，所以每点终会进入所有后续集合；若 $c_i=0$ 则由非负性直接成立。故 $E_i\setminus N\subseteq\bigcup_jG_{i,j}\subseteq E_i$，而 $G_{i,j}\uparrow$ 且 $G_{i,j}\subseteq E_{n_{k_j},i}\subseteq E_i$。从下连续性和夹逼给出沿再子列的测度极限 $m(E_i)$。每个子列都有这样的再子列，故整列 $m(E_{n,i})\to m(E_i)$。写积分估计时，各块被积函数应为 $f_n$：$\int_E f_n\ge\sum_i\int_{E_{n,i}} f_n\ge\alpha\sum_i c_i m(E_{n,i})$。最后一和依 $n$ 取极限为 $\alpha\int_E\varphi$；系数为零的项始终按零贡献计。先取 $\alpha\uparrow1$，再对 $\varphi$ 取上确界，与积分上界合并即得结论。 原稿第 8 页和本页的和式有 $j/i$ 混写，计算中统一用 $i$ 遍历简单函数的各层。第 8、10 页下极限旁的额外 $f$ 形笔迹不参加运算，按上面写出的 $\liminf_n\int_Ef_n$ 理解。 本页第一条极限原稿下标近 $i$，但分层指标 $i$ 固定，趋于无穷的是再子列指标 $j$，因此应读作 $\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
 
 由该结果可得 Levi 收敛定理。
 

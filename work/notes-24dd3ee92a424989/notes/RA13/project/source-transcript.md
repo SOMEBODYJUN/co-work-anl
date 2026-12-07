@@ -278,7 +278,7 @@ $m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。
 
 ## 原稿第 10 页
 
-令 $j\to\infty$，由而 $\displaystyle\lim_{j\to\infty}m(E_{n_{k_j},i})=m(E_i)$。
+令 $j\to\infty$，由而〔后一个字有改笔〕 $\displaystyle\lim_{i\to\infty}m(E_{n_{k_j},i})=m(E_i)$。〔极限下标近 $i$，与上行有回弯的 $j$ 不同〕
 
 令 $\displaystyle F_n=\bigcup_{i=1}^{\ell}E_{n,i}\subset\bigcup_{i=1}^{\ell}E_i=E$。
 
