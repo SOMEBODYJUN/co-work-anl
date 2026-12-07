@@ -37,7 +37,7 @@ python work.py --repo ./new-task open --branch work/new-task --from rebuild/rese
 
 `--from` 只创建本地分支。以后在原目录用 `open` 继续即可。准备发布时，先按 [项目分支规则](AGENTS.md#项目分支)核对目录，再用 `checkpoint --create-branch <改动路径>` 做首次发布。此用法需要分支内有当前版本的 checkpoint 工具。发布后，`open --sync` 同步该任务的远端分支。
 
-通用启动脚本从 `rebuild/research-v2` 下载。数学日常工作也从该分支开始，`main` 保留研究基线。PPA 的进行中工作在 `research/ppa`，`import/ppa-preflight` 是保留的早期导入点。
+通用启动脚本从 `rebuild/research-v2` 下载。数学日常工作也从该分支开始，`main` 保留研究基线。PPA 续作使用 `research/ppa`，早期导入记录可从该分支历史中的 [1a00471a4](https://github.com/SOMEBODYJUN/co-work-anl/commit/1a00471a40d394f19b523e28f55c1f43b970aea6) 查看。
 
 ## 研究写入与接续
 
