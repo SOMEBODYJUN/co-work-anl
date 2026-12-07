@@ -446,8 +446,7 @@ def start(args):
         result = sync(repo, env, allow_legacy=legacy)
     if (Path(__file__).resolve() != current_program.resolve()
             or current_program.read_bytes() != running_source):
-        forwarded = ["--repo", str(repo), "start", "--remote", args.remote,
-                     "--board-limit", "0"]
+        forwarded = ["--repo", str(repo), "start", "--remote", args.remote]
         for name in ("actor", "role", "token_file", "save", "branch", "board_branch", "subarchive",'auth'):
             supplied = getattr(args, name, None)
             if supplied is not None:
