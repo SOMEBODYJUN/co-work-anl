@@ -458,17 +458,20 @@ def checkout_pattern(raw):
 
 def open_repo(args):
     repo = Path(args.repo).expanduser().resolve()
+    existing = (repo / ".git").exists()
+    if not existing and not args.branch:
+        raise Stop("首次打开新目录须指定 --branch。示例：python work.py --repo ./co-work-codex "
+                   "open --branch codex-sandbox --token-file /path/to/token.txt")
     patterns = [checkout_pattern(name) for name in args.path]
     if args.token_file:
         args.token_file = str(Path(args.token_file).expanduser().resolve())
         if Path(args.token_file).is_relative_to(repo):
             raise Stop("凭据文件请放在仓库外。")
-    existing = (repo / ".git").exists()
     mode = args.auth or (local_config(repo, "wcg.auth") if existing else "") or "token"
     remote = repository_url(args.remote, mode)
     created = False
     if not existing:
-        target = checked_branch(Path.cwd(), args.branch or DEFAULT_BRANCH)
+        target = checked_branch(Path.cwd(), args.branch)
         created = clone_for_start(repo, remote, target, environment(args.token_file, mode=mode),
                                   sparse_paths=None if args.full else patterns)
     repo = checked_repo(repo)
@@ -697,7 +700,7 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     open_parser = sub.add_parser("open", help="打开仓库，读根规则，再按任务取需要的文件")
     open_parser.add_argument("--remote", default=REMOTE)
-    open_parser.add_argument("--branch")
+    open_parser.add_argument("--branch", help="新目录必填，已有检出默认沿用当前分支")
     open_parser.add_argument("--path", action="append", default=[], help="补齐指定文件或目录，可重复")
     open_parser.add_argument("--full", action="store_true", help="检出整棵树，用于需要全库文件的任务")
     open_parser.add_argument("--sync", action="store_true", help="同步已有检出并保留本地工作")

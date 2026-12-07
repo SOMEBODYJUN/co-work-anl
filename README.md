@@ -4,11 +4,14 @@
 
 新 Project 使用同一份 [work.py](https://raw.githubusercontent.com/SOMEBODYJUN/co-work-anl/rebuild/research-v2/work.py) 和仓库外的 Token 文件。也可以直接复制 [Project 提示词](prompts/project.md)。
 
+新目录必须明确指定 `--branch`。以下两条命令分别打开数学研究和 Codex Sandbox。
+
 ```sh
-python work.py open --token-file /path/to/token.txt
+python work.py --repo ./co-work-anl open --branch rebuild/research-v2 --token-file /path/to/token.txt
+python work.py --repo ./co-work-codex open --branch codex-sandbox --token-file /path/to/token.txt
 ```
 
-默认进入 `rebuild/research-v2`，先检出根规则、提示词和入口脚本。输出列出本地目录、分支、提交和规则文件。代理读 `AGENTS.md` 后，直接按任务工作。找到需要的文件时，在同一个 `open` 命令后加 `--path <仓库内文件或目录>`，可重复指定。可以用 `git ls-tree` 查找暂未检出的文件。已有目录直接复用，加 `--sync` 才从远端更新。需要核查全库时用 `open --full`。
+`open` 先检出根规则、提示词和入口脚本，输出本地目录、分支、提交和规则文件。读过 `AGENTS.md` 后，可以用 `git ls-tree` 查找暂未检出的文件，用 `--path <仓库内文件或目录>` 按需取文件，可重复指定。已有检出省略 `--branch` 时沿用当前分支，加 `--sync` 从远端更新。需要完整检出当前分支时用 `--full`。
 
 普通任务可以用 `python work.py checkpoint <实际改动的路径> -m '说明本次进展'` 保存和推送，不需要绑定 Boss。写提示词和交接稿时读 [提示词和交接稿](prompts/writing.md)。
 
@@ -20,7 +23,7 @@ python work.py --repo ./co-work-notes open --branch work/notes --token-file /pat
 
 ## 研究写入与接续
 
-先读原 Boss 工作区的 README、日志和对应的 RUN。需要写研究工作室时，使用已有 Boss 和存档绑定。例如接续锥猜想时先补齐所需存档，再运行研究启动命令。
+先读原 Boss 工作区的 README、日志和对应的 RUN。需要写研究工作室时，使用已有 Boss 和存档绑定。例如接续锥猜想时，在已打开的数学研究目录中先补齐所需存档，再运行研究启动命令。
 
 ```sh
 python work.py open --path archives/morrison-kawamata-cone/README.md --path archives/morrison-kawamata-cone/workspaces/Boss2

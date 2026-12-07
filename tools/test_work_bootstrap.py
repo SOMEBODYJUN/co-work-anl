@@ -152,12 +152,36 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('已保留', result.stderr)
         self.assertEqual(draft.read_text(), 'A useful local change after interruption.\n')
 
+    def run_open(self, *options):
+        return subprocess.run([sys.executable, str(self.bootstrap), '--repo', str(self.clone),
+                               'open', '--remote', str(self.remote), *options],
+                              capture_output=True, text=True, timeout=30)
+
     def open_checkout(self, *options):
-        result = subprocess.run([sys.executable, str(self.bootstrap), '--repo', str(self.clone),
-                                 'open', '--remote', str(self.remote), *options],
-                                capture_output=True, text=True)
+        result = self.run_open(*options)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
+
+    def test_open_requires_a_branch_before_creating_a_checkout(self):
+        self.git(self.source, 'push', '-q', str(self.remote), 'HEAD:refs/heads/rebuild/research-v2')
+        result = self.run_open()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn('--branch', result.stderr)
+        self.assertFalse(self.clone.exists())
+
+    def test_open_reuses_the_current_branch_of_an_existing_checkout(self):
+        self.git(self.root, 'clone', '-q', str(self.remote), str(self.clone))
+        opened = self.open_checkout()
+        self.assertEqual(opened['branch'], 'research-test')
+        self.assertEqual(self.git(self.clone, 'config', 'wcg.branch'), 'research-test')
+
+        draft = self.clone / 'README.md'
+        draft.write_text('Keep this draft.\n')
+        other = self.run_open('--branch', 'another-project')
+        self.assertEqual(other.returncode, 2, other.stderr)
+        self.assertIn('自己的 --repo', other.stderr)
+        self.assertEqual(self.git(self.clone, 'branch', '--show-current'), 'research-test')
+        self.assertEqual(draft.read_text(), 'Keep this draft.\n')
 
     def test_open_only_hydrates_requested_paths_and_retains_local_work(self):
         filename = 'archives/customer-attraction/a [draft]*.md'

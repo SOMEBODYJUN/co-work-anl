@@ -6,6 +6,12 @@
 
 写提示词或交接稿时，读 [提示词和交接稿](prompts/writing.md)。其他任务按需要查阅下面的仓库规则。
 
+## 项目分支
+
+- 在新目录用 `work.py open --branch <分支>` 打开已确认的目标分支。用 `--repo` 给各项目分配独立目录。
+- 创建项目分支时，先核对基准提交的目录树。在项目首笔提交里清理无关的继承文件和工作流，并提供项目自己的根 `README.md` 和 `AGENTS.md`。
+- 首次推送前运行 `git ls-tree --name-only HEAD`，核对每个顶层目录属于当前项目，并打开根 `README.md` 和 `AGENTS.md` 确认入口正确。
+
 ## 研究入口
 
 - 需要研究写入身份时，用 `work.py start --resume` 绑定原有 Boss 和研究存档；续接已有记录时沿用实际 RUN。
