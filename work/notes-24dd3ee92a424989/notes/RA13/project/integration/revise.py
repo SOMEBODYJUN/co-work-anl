@@ -471,6 +471,44 @@ issues.append({
     "resolution": "第二节明确以上确界定义积分，先证明该定义延续简单积分，再仅用简单积分和测度从下连续性证明等价性。一般函数域连续性的应用移到 Levi 定理之后。"
 })
 
+update("p0004", "可比条件的等价",
+       text=r"$\varphi\le f|_A\ (\forall x\in A)\iff\widehat g\le f\chi_A\ (\forall x\in E)$。〔等价式右侧的延拓字母近带帽 $g$〕")
+update("p0010", "用逐层测度极限作有限求和",
+       text=r"$\displaystyle\overset{n\to\infty}{=}\alpha\int_E\varphi\,dx$。")
+
+issues.extend([
+    {
+        "id": "RA13-F11-01",
+        "status": "resolved",
+        "description": "第 10 页原笔将 n 趋于无穷写在等号之上，旧稿画成箭头。",
+        "related_ids": [
+            "RA13-P010-U004",
+            "RA13-P010-U005"
+        ],
+        "evidence_ids": [
+            "image:p0010",
+            "image:p0010-r2c1"
+        ],
+        "resolution": "两稿恢复上标等号的画法，蓝色补证以限号和有限层求和写出严谨等式。"
+    },
+    {
+        "id": "RA13-F11-02",
+        "status": "resolved",
+        "description": "第 4 页零延拓比较式的右端写了近带帽 g 的笔迹，旧稿统一为带波浪的 φ。",
+        "related_ids": [
+            "RA13-P004-U002",
+            "RA13-P004-U003",
+            "RA13-P004-U005"
+        ],
+        "evidence_ids": [
+            "image:p0004",
+            "image:p0004-r1c1",
+            "image:p0004-r1c2"
+        ],
+        "resolution": "原稿层标明 g 形近读，蓝色证明统一延拓记号，并说明分段定义、两个 g 形标记与同一零延拓的关系。"
+    }
+])
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})

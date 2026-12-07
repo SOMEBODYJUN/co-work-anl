@@ -98,7 +98,7 @@ $\displaystyle\widetilde\varphi(x)=\begin{cases}\varphi(x),&x\in A,\\0,&x\in E\s
 
 $\widetilde\varphi\in S^+(E)$，且
 
-$\varphi\le f|_A\ (\forall x\in A)\iff\widetilde\varphi\le f\chi_A\ (\forall x\in E)$。
+$\varphi\le f|_A\ (\forall x\in A)\iff\widehat g\le f\chi_A\ (\forall x\in E)$。〔等价式右侧的延拓字母近带帽 $g$〕
 
 Cor. 给定 $A\subset E$，则 $\displaystyle\int_E f\,dx\ge\int_A f\,dx$，$\forall f\in M^+(E)$。
 
@@ -286,7 +286,7 @@ $\displaystyle\int_E f_n\,dx\ge\int_{F_n}f_n\,dx=\sum\int_{E_{n,i}}f\,dx\ge\sum_
 
 $\displaystyle=\alpha\sum_{j=1}^{\ell}c_i m(E_{n,i})$。〔和式下限近 $j=1$〕
 
-$\displaystyle\xrightarrow[n\to\infty]{}\alpha\int_E\varphi\,dx$。
+$\displaystyle\overset{n\to\infty}{=}\alpha\int_E\varphi\,dx$。
 
 $\displaystyle\liminf_{n\to\infty}\int_E f_n\,dx\ge\alpha\int_E\varphi\,dx$。〔原稿下极限与右随积分之间另写有 $f$ 形笔迹〕
 
