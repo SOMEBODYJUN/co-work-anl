@@ -5794,6 +5794,24 @@
       "label": "C488 非齐次尺度包与临界纤维",
       "file": "topics/dd2/dd_object_space.md#dd-scale-space",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-DIRECTION-CYCLE-RATE",
+      "label": "C489 真方向图的精确长程率及有限证书",
+      "file": "topics/dd2/topology_payoff.md#dd-compact-direction",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-CRITICAL-ANGULAR-DRIFT",
+      "label": "C490 临界方向积分、原尾与多项式率",
+      "file": "topics/dd2/topology_payoff.md#dd-angular-drift",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-FIXED-DATA-LENGTH-PHASE",
+      "label": "C491 同完整 DD 数据的长度典型性及相位",
+      "file": "topics/dd2/topology_payoff.md#dd-length-phase-classification",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -14988,6 +15006,40 @@
       "output": "DD-SCALE-SPACE",
       "relation": "conditional",
       "scope": "C488-v1：有界尺度窗一致 Hausdorff，按实际更新半径组合为连续乘法。缩放到零尺度是同态强变形收缩。固定恒等切包的单位盘子空间，趋零性质余稠同时失败稠密。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E800",
+      "topic": "方向状态恢复完整近端边的接续",
+      "inputs": [
+        "D01"
+      ],
+      "output": "DD-DIRECTION-CYCLE-RATE",
+      "relation": "conditional",
+      "scope": "C489-v1：球面方向图紧且前向全覆盖，正倍率有共同界。实际路径的准确指数等于平衡边测度及连续方向势的最优值，保守有限格上界趋于真值。非负值给实际全前缀见证，负值给全原轨道点零及有限长。非齐次只转充分侧并核小窗覆盖。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E801",
+      "topic": "第一非零阶角漂移的真实长度支付",
+      "inputs": [
+        "D01"
+      ],
+      "output": "DD-CRITICAL-ANGULAR-DRIFT",
+      "relation": "conditional",
+      "scope": "C490-v1：实际允许边的对数径向及转角按t^p归一到闭漂移图，转角速度上下有共同正界；漂移速度比的圆周平均严格负给同一C1方向势、真原长度和阶1/p。一个完整单值图击穿任意固定步数和任意固定范数的严格下降认证。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E802",
+      "topic": "固定完整 DD2 数据的拓扑相位实现",
+      "inputs": [
+        "D01",
+        "D04"
+      ],
+      "output": "DD-FIXED-DATA-LENGTH-PHASE",
+      "relation": "conditional",
+      "scope": "C491-v1：平面多值完整原图，同径向t=a+a^m、完整真残差a^m/λ、最佳有符号锚零；m≥3 的图空间中真实无限长的全初距存在性余稠，全部有限长稠密第一纲。任意Gδ的相位可精确兑现，统一固定径向的长度门m<3。",
       "status": "derived-checked"
     }
   ]

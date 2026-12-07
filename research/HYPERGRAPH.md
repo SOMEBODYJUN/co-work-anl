@@ -1474,6 +1474,24 @@
 | --- | --- | --- | --- |
 | E799 | [DD-COST-SPACE · C487 累计路长包的开度量商](topics/dd2/dd_object_space.md#dd-cost-space) | conditional → [DD-SCALE-SPACE · C488 非齐次尺度包与临界纤维](topics/dd2/dd_object_space.md#dd-scale-space) | C488-v1：有界尺度窗一致 Hausdorff，按实际更新半径组合为连续乘法。缩放到零尺度是同态强变形收缩。固定恒等切包的单位盘子空间，趋零性质余稠同时失败稠密。；**derived-checked** |
 
+## 方向状态恢复完整近端边的接续
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E800 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-DIRECTION-CYCLE-RATE · C489 真方向图的精确长程率及有限证书](topics/dd2/topology_payoff.md#dd-compact-direction) | C489-v1：球面方向图紧且前向全覆盖，正倍率有共同界。实际路径的准确指数等于平衡边测度及连续方向势的最优值，保守有限格上界趋于真值。非负值给实际全前缀见证，负值给全原轨道点零及有限长。非齐次只转充分侧并核小窗覆盖。；**derived-checked** |
+
+## 第一非零阶角漂移的真实长度支付
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E801 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [DD-CRITICAL-ANGULAR-DRIFT · C490 临界方向积分、原尾与多项式率](topics/dd2/topology_payoff.md#dd-angular-drift) | C490-v1：实际允许边的对数径向及转角按t^p归一到闭漂移图，转角速度上下有共同正界；漂移速度比的圆周平均严格负给同一C1方向势、真原长度和阶1/p。一个完整单值图击穿任意固定步数和任意固定范数的严格下降认证。；**derived-checked** |
+
+## 固定完整 DD2 数据的拓扑相位实现
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E802 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD-FIXED-DATA-LENGTH-PHASE · C491 同完整 DD 数据的长度典型性及相位](topics/dd2/topology_payoff.md#dd-length-phase-classification) | C491-v1：平面多值完整原图，同径向t=a+a^m、完整真残差a^m/λ、最佳有符号锚零；m≥3 的图空间中真实无限长的全初距存在性余稠，全部有限长稠密第一纲。任意Gδ的相位可精确兑现，统一固定径向的长度门m<3。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
