@@ -140,12 +140,12 @@ update("p0001", "泛函唯一性",
        text=r"则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的形式。")
 update("p0002", "逐层分割",
        text=r"找到 $E_i=(A\cap E_i)\mathbin{\dot\cup}(B\cap E_i)$。")
-update("p0002", "路线一：公共细分", text="① 细分化简明性。〔末三字按草书笔迹近读〕")
-update("p0003", "检验定义", text="请验证是良定义。")
+update("p0002", "路线一：公共细分", text="① 细分化单调性。〔末三字按草书近读，另有「简明性」异读〕")
+update("p0003", "检验定义", text="请验证定义是良定义。〔前半连笔近读，原行两次写「定义」〕")
 update("p0004", "几乎处处相等",
        text=r"(or: $f=g$ a.e. 于 $E$，则 $\displaystyle\int_E f=\int_A g$。)")
 update("p0004", "Markov 不等式",
-       text=r"$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_c f\,dx$。")
+       text=r"$\displaystyle m\bigl(E\mathopen{[}f\ge c\mathclose{)}\bigr)\le\frac1c\int_c f\,dx$。〔阈值条件右括号原形近弧〕")
 update("p0005", "有限积分意味着几乎处处有限",
        text=r"(6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e. 于 $E$，有限。")
 update("p0006", "阈值分布与下图集的乘积测度",
@@ -276,6 +276,57 @@ issues.extend([
             "image:p0013"
         ],
         "resolution": "为第 13 页空白说明加入独立目标 ID，两稿空白说明都绑定整页及空白分区的检查 ID 和图像；保留原有空白观察记录。"
+    }
+])
+
+update("p0005", "Markov 的示性函数下界",
+       text=r"$f\ge\bigl(\chi_{E(f\ge c)}\bigr)$，由单调性。〔首个弧形也可近读作 $c$；若读作 $c$，原行末尾有额外闭弧〕")
+
+issues.extend([
+    {
+        "id": "RA13-F04-01",
+        "status": "resolved",
+        "description": "第 5 页 C 形起笔有左括号与系数 c 两读，原稿末有两道闭弧。",
+        "related_ids": [
+            "RA13-P005-U001",
+            "RA13-P004-U016"
+        ],
+        "evidence_ids": [
+            "image:p0005",
+            "image:p0005-r1c1",
+            "image:p0004"
+        ],
+        "resolution": "按笔形较强的外括号方案录两道闭弧，同时在原行标明 c 的候选；学习稿就地给出带 c 系数的下界、反例和积分说明。"
+    },
+    {
+        "id": "RA13-F04-02",
+        "status": "resolved",
+        "description": "第 2 页第一条路线草书「单调性」在旧版采用了较弱的「简明性」读法。",
+        "related_ids": [
+            "RA13-P002-U005",
+            "RA13-P002-U004"
+        ],
+        "evidence_ids": [
+            "image:p0002",
+            "image:p0002-r2c1"
+        ],
+        "resolution": "按高清裁图中的单字点横长竖和调字偏旁采用「单调性」，原稿行注及恢复记录保留异读。"
+    },
+    {
+        "id": "RA13-F04-03",
+        "status": "resolved",
+        "description": "第 3 页页首在「是良定义」前重复的「定义」一词在两稿漏记。",
+        "related_ids": [
+            "RA13-P003-U001",
+            "RA13-P002-U015"
+        ],
+        "evidence_ids": [
+            "image:p0003",
+            "image:p0003-r1c1",
+            "image:p0002",
+            "image:p0002-r3c1"
+        ],
+        "resolution": "原句保留页首两次写到的「定义」，连笔标为近读，学习稿原位说明为何单调的简单函数逼近给出良定义。"
     }
 ])
 

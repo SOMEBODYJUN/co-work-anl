@@ -67,7 +67,7 @@ $\displaystyle\int_E f\,dx=\int_A f+\int_B f$。
 
 Prop. $\forall f,g\in S^+(E)$，且 $f\le g$，则 $\displaystyle\int_E f\le\int_E g$。
 
-① 细分化简明性。〔末三字按草书笔迹近读〕
+① 细分化单调性。〔末三字按草书近读，另有「简明性」异读〕
 
 ② $\displaystyle\int_E g-\int_E f=\int_E(g-f)+f-\int_E f$。
 
@@ -102,7 +102,7 @@ $\displaystyle\int_E f(x)\,dx=\lim_{n\to\infty}\int_E\varphi_n(x)\,dx$。
 
 ## 二、非负可测函数积分的上确界定义
 
-请验证是良定义。
+请验证定义是良定义。〔前半连笔近读，原行两次写「定义」〕
 
 本质上是 Levi-MCT。
 
@@ -170,12 +170,15 @@ $f\in M^+(E)$。
 
 $\forall f\in M^+(E)$，且 $c>0$，则
 
-$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_c f\,dx$。
+$\displaystyle m\bigl(E\mathopen{[}f\ge c\mathclose{)}\bigr)\le\frac1c\int_c f\,dx$。〔阈值条件右括号原形近弧〕
 
 > [!info] 【订正与补证】
 > 原稿右端积分下标形近 $c$。由在 $E$ 上的比较，右侧应为 $c^{-1}\int_E f$。设 $c>0$，$B_c=\{x\in E:f(x)\ge c\}$。由 $f\ge c\chi_{B_c}$ 与点态单调性，$\int_E f\ge c\,m(B_c)$。因此 $m(B_c)\le c^{-1}\int_E f$。若采用严格超水平集 $\{f>c\}$，它是 $B_c$ 的子集，同式仍成立。
 
-$f\ge c\chi_{E(f\ge c)}$，由单调性。
+$f\ge\bigl(\chi_{E(f\ge c)}\bigr)$，由单调性。〔首个弧形也可近读作 $c$；若读作 $c$，原行末尾有额外闭弧〕
+
+> [!info] 【订正与补证】
+> 此行首个弧形近左括号或 $c$。对 $c>0$，用于证明的是 $f\ge c\chi_{E(f\ge c)}$：阈值集上 $f\ge c$，其余点右端为零。若把左弧读成括号，原式缺少 $c$，例如在单点上取 $f=c=1/2$，下界将错误地要求 $1/2\ge1$。对正确不等式积分，便得到前页的 Markov 估计。
 
 (6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e. 于 $E$，有限。
 

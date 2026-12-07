@@ -42,7 +42,7 @@ $\displaystyle\int_E f\,dx=\int_A f+\int_B f$。
 
 Prop. $\forall f,g\in S^+(E)$，且 $f\le g$，则 $\displaystyle\int_E f\le\int_E g$。
 
-① 细分化简明性。〔末三字按草书笔迹近读〕
+① 细分化单调性。〔末三字按草书近读，另有「简明性」异读〕
 
 ② $\displaystyle\int_E g-\int_E f=\int_E(g-f)+f-\int_E f$。
 
@@ -66,7 +66,7 @@ $\displaystyle\int_E f(x)\,dx=\lim_{n\to\infty}\int_E\varphi_n(x)\,dx$。
 
 ## 原稿第 3 页
 
-请验证是良定义。
+请验证定义是良定义。〔前半连笔近读，原行两次写「定义」〕
 
 本质上是 Levi-MCT。
 
@@ -120,11 +120,11 @@ $f\in M^+(E)$。
 
 $\forall f\in M^+(E)$，且 $c>0$，则
 
-$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_c f\,dx$。
+$\displaystyle m\bigl(E\mathopen{[}f\ge c\mathclose{)}\bigr)\le\frac1c\int_c f\,dx$。〔阈值条件右括号原形近弧〕
 
 ## 原稿第 5 页
 
-$f\ge c\chi_{E(f\ge c)}$，由单调性。
+$f\ge\bigl(\chi_{E(f\ge c)}\bigr)$，由单调性。〔首个弧形也可近读作 $c$；若读作 $c$，原行末尾有额外闭弧〕
 
 (6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e. 于 $E$，有限。
 
