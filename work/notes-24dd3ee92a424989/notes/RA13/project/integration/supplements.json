@@ -50,7 +50,7 @@
     },
     {
       "kind": "补证",
-      "text": "递增的可测集合 $E_n\\uparrow E$ 上，若 $f=\\sum_jc_j\\chi_{A_j}$ 是非负简单函数，则 $A_j\\cap E_n\\uparrow A_j$，由测度从下连续性可将原稿末尾等号补为 $\\sum_j c_j\\lim_n m(A_j\\cap E_n)=\\sum_j c_jm(A_j)$，各零系数项按零处理。故 $\\int_{E_n}f\\to\\int_Ef$。对一般非负可测 $f$，可在单调收敛定理后对 $f\\chi_{E_n}\\uparrow f$ 使用同一结论。若仅假设集合递减，还需首项积分有限等条件。",
+      "text": "递增的可测集合 $E_n\\uparrow E$ 上，若 $f=\\sum_jc_j\\chi_{A_j}$ 是非负简单函数，则 $A_j\\cap E_n\\uparrow A_j$，由测度从下连续性可将原稿末尾等号补为 $\\sum_j c_j\\lim_n m(A_j\\cap E_n)=\\sum_j c_jm(A_j)$，各零系数项按零处理。故 $\\int_{E_n}f\\to\\int_Ef$。一般非负可测函数的域连续性在单调收敛定理之后证明。若仅假设集合递减，还需首项积分有限等条件。",
       "after": "集合连续性等式停在等号",
       "also_sources": [
         "RA13-P002-U008",
@@ -75,7 +75,7 @@
   "p0003": [
     {
       "kind": "构造",
-      "text": "定义中 $S_f(E)$ 表示满足 $0\\le\\varphi\\le f$ 的可测简单函数。可以取 $\\varphi_n(x)=2^{-n}\\lfloor 2^n\\min(f(x),n)\\rfloor$。每项只有有限多个值并且可测，截断高度逐步升高、二进网格逐步变细，故 $0\\le\\varphi_n\\uparrow f$，在 $f(x)=\\infty$ 处也成立。单调收敛定理保证从下逼近的积分极限与上确界定义一致。任意逐点近似一般不够，例如 $f_n=\\mathbf1_{[n,n+1]}\\to0$ 而积分恒为 1。",
+      "text": "定义中 $S_f(E)$ 表示满足 $0\\le\\varphi\\le f$ 的可测简单函数。可以取 $\\varphi_n(x)=2^{-n}\\lfloor 2^n\\min(f(x),n)\\rfloor$。每项只有有限多个值并且可测，截断高度逐步升高、二进网格逐步变细，故 $0\\le\\varphi_n\\uparrow f$，在 $f(x)=\\infty$ 处也成立。采用上确界作为一般非负积分的定义。若 $s$ 已是非负简单函数，则 $s$ 属于 $S_s(E)$，且其中任何 $u\\le s$ 的简单积分至多为 $s$ 的简单积分，所以新定义延续旧定义。\n\n对任一列满足 $0\\le\\varphi_n\\uparrow f$ 的可测简单函数，$\\int_E\\varphi_n\\le\\int_E f$。反向固定 $s=\\sum_i c_i\\chi_{E_i}\\le f$，取 $0<\\alpha<1$，令 $B_{n,i}=E_i\\cap\\{\\varphi_n\\ge\\alpha c_i\\}$。若 $c_i>0$，在 $E_i$ 上有 $f\\ge c_i>\\alpha c_i$，故 $B_{n,i}\\uparrow E_i$；若 $c_i=0$，由非负性每个 $B_{n,i}$ 已等于 $E_i$。简单积分比较给出 $\\int_E\\varphi_n\\ge\\alpha\\sum_i c_im(B_{n,i})$。由测度从下连续性，令 $n\\to\\infty$ 得下界 $\\alpha\\int_Es$，零系数项始终为零；再令 $\\alpha\\uparrow1$ 并对 $s$ 取上确界，得到 $\\lim_n\\int_E\\varphi_n=\\int_E f$。所以极限与逼近列的选择无关。任意逐点近似一般不够，例如 $f_n=\\mathbf1_{[n,n+1]}\\to0$ 而积分恒为 1。",
       "after": "两种定义等价",
       "also_sources": [
         "RA13-P002-U012",
@@ -327,6 +327,26 @@
       "also_sources": [
         "RA13-P011-U010",
         "RA13-P011-U011"
+      ]
+    },
+    {
+      "after": "由收敛定理解释良定义",
+      "kind": "补证",
+      "text": "对任意非负简单函数列 $\\varphi_n\\uparrow f$，刚证明的 Levi 定理直接给出 $\\lim_n\\int_E\\varphi_n=\\int_Ef$，与第二节的从下逼近证明一致。\n\n同一结论也补足原稿第 2 页的域连续性。对可测集 $E_n\\uparrow E$ 和一般非负可测 $f$，有 $f\\chi_{E_n}\\uparrow f$。先用零延拓的积分等式，再应用 Levi 定理，得到 $\\lim_n\\int_{E_n}f=\\lim_n\\int_E f\\chi_{E_n}=\\int_E f$。",
+      "also_sources": [
+        "RA13-P002-U008",
+        "RA13-P002-U009",
+        "RA13-P002-U010",
+        "RA13-P002-U012",
+        "RA13-P002-U013",
+        "RA13-P002-U015",
+        "RA13-P003-U001",
+        "RA13-P003-U003",
+        "RA13-P003-U004",
+        "RA13-P003-U005",
+        "RA13-P003-U009",
+        "RA13-P010-U009",
+        "RA13-P010-U010"
       ]
     }
   ],

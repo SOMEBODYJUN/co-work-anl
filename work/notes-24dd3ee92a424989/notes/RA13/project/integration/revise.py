@@ -448,6 +448,29 @@ issues.extend([
     }
 ])
 
+issues.append({
+    "id": "RA13-F10-01",
+    "status": "resolved",
+    "description": "积分两种定义的等价性在学习稿前半直接引用后文才证明的单调收敛定理，且未明确一般积分先采用上确界。",
+    "related_ids": [
+        "RA13-P002-U010",
+        "RA13-P002-U015",
+        "RA13-P003-U001",
+        "RA13-P003-U003",
+        "RA13-P003-U004",
+        "RA13-P003-U005",
+        "RA13-P010-U009",
+        "RA13-P011-U001"
+    ],
+    "evidence_ids": [
+        "image:p0002",
+        "image:p0003",
+        "image:p0010",
+        "image:p0011"
+    ],
+    "resolution": "第二节明确以上确界定义积分，先证明该定义延续简单积分，再仅用简单积分和测度从下连续性证明等价性。一般函数域连续性的应用移到 Levi 定理之后。"
+})
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})
