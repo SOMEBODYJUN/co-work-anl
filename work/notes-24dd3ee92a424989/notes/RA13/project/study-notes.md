@@ -199,7 +199,7 @@ Ex $(X,\mathcal M,m)$，下述等价。
 
 Ex 在常见的定义下的概率测度不是完备的。
 
-eg 定义 $f:N\to\mathbb R^1$ 如下。
+eg 定义 $f:N\to\mathbb R^+$ 如下。〔$\mathbb R$ 的上标有短横，近 $+$；旧读为 $1$〕
 
 $x\mapsto f(x)=1$。
 

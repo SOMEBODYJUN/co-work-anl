@@ -330,6 +330,26 @@ issues.extend([
     }
 ])
 
+update("p0005", "零测集上的函数",
+       text=r"eg 定义 $f:N\to\mathbb R^+$ 如下。〔$\mathbb R$ 的上标有短横，近 $+$；旧读为 $1$〕")
+
+issues.append({
+    "id": "RA13-F05-01",
+    "status": "resolved",
+    "description": "第 5 页零测集例的值域上标有短横，旧版未标注异读而录为 1。",
+    "related_ids": [
+        "RA13-P005-U010",
+        "RA13-P004-U002"
+    ],
+    "evidence_ids": [
+        "image:p0005",
+        "image:p0005-r3c1",
+        "image:p0004",
+        "image:p0004-r1c1"
+    ],
+    "resolution": "对照第 4 页 R 的上标与第 5 页下一行明确的 1，原式采用近 + 的读法并注明旧候选，示例的零测集条件和常值解释保持对应。"
+})
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
 write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})
