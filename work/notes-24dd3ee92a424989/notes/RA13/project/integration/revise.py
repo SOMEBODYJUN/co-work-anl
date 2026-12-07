@@ -136,6 +136,64 @@ update("p0009", "点态收敛导出最终的严格下界",
 update("p0009", "再夹住单个阈值集",
        text=r"且 $G_{i,j}\subset E_{n_{k_j}}\subset E_i$。")
 
+update("p0001", "泛函唯一性",
+       text=r"则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的形式。")
+update("p0002", "逐层分割",
+       text=r"找到 $E_i=(A\cap E_i)\mathbin{\dot\cup}(B\cap E_i)$。")
+update("p0002", "路线一：公共细分", text="① 细分化简明性。〔末三字按草书笔迹近读〕")
+update("p0003", "检验定义", text="请验证是良定义。")
+update("p0004", "几乎处处相等",
+       text=r"(or: $f=g$ a.e. 于 $E$，则 $\displaystyle\int_E f=\int_A g$。)")
+update("p0004", "Markov 不等式",
+       text=r"$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_c f\,dx$。")
+update("p0005", "有限积分意味着几乎处处有限",
+       text=r"(6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e. 于 $E$，有限。")
+update("p0006", "阈值分布与下图集的乘积测度",
+       text=r"$\displaystyle\int_Ef\,dm=\int_0^\infty m\bigl(E\mathopen{[}f>t\mathclose{)}\,dt\bigr)=m\times\lambda\,(\operatorname{Hypo}(f))$。〔原稿阈值条件右括号为弧形，$dt$ 在 $m$ 的外括号内〕")
+update("p0008", "目标下极限",
+       text=r"下证 $\displaystyle\int_E f\,dx\le\liminf_{n\to\infty}\int_E f\,dx$。〔右端极限与积分之间另有一笔形似 $f$，末项无 $n$〕")
+update("p0009", "点属于阈值集合的下极限",
+       text=r"$\displaystyle x\in\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{f_{n_{k_r}},i}$。〔原行阈值集下标写有 $f$〕")
+update("p0009", "从逐点结论得到包含",
+       text=r"则 $\displaystyle E_i\setminus N\subset\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。〔框内取尾交，所用下标连写〕")
+update("p0009", "每个阈值集合都留在本层",
+       text=r"因为 $E_{knk}\subset E_i$。〔左侧三连笔近似 $knk$，此处未另写 $i$〕")
+update("p0009", "第二次测度夹逼",
+       text=r"$m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。")
+
+issues = [
+    {
+        "id": "RA13-F02-01", "status": "resolved",
+        "description": "原稿第 4 页 a.e. 相等条右侧积分下标 A 曾被正文统一为 E。",
+        "related_ids": ["RA13-P004-U013"],
+        "evidence_ids": ["image:p0004", "image:p0004-r3c1", "image:p0004-r3c2"],
+        "resolution": "两稿的原文行恢复右域 A，学习稿紧随蓝色订正，并以双向应用 a.e. 单调性证明右域应为 E。",
+    },
+    {
+        "id": "RA13-F02-02", "status": "resolved",
+        "description": "原稿第 4 页 Markov 估计右端积分下标近 c，正文曾静默统一为 E。",
+        "related_ids": ["RA13-P004-U016", "RA13-P005-U001"],
+        "evidence_ids": ["image:p0004", "image:p0004-r3c1", "image:p0005", "image:p0005-r1c1"],
+        "resolution": "两稿的原文行保留 c 形下标，学习稿由后页示性函数下界推导并订正为全域 E 的积分。",
+    },
+    {
+        "id": "RA13-F02-03", "status": "resolved",
+        "description": "层饼证明中的乘积集合含零高度，但章节中 λ 定义在正半轴。",
+        "related_ids": ["RA13-P006-U002", "RA13-P006-U003", "RA13-P006-U005"],
+        "evidence_ids": ["image:p0006", "image:p0006-r1c1", "image:p0006-r1c2"],
+        "resolution": "学习稿将下图的高度统一为 0<t<f(x)，简单函数分解统一为正高度矩形；另给严格和非严格上边界的零测比较。",
+    },
+    {
+        "id": "RA13-F02-04", "status": "resolved",
+        "description": "限制积分、零延拓与非负线性等补证的来源映射曾只记录其排版位置。",
+        "related_ids": ["RA13-P001-U003", "RA13-P001-U008", "RA13-P003-U009", "RA13-P003-U011",
+                        "RA13-P004-U004", "RA13-P004-U005", "RA13-P011-U003", "RA13-P011-U007",
+                        "RA13-P011-U008", "RA13-P011-U009", "RA13-P011-U012"],
+        "evidence_ids": ["image:p0001", "image:p0003", "image:p0004", "image:p0011"],
+        "resolution": "逐条核对蓝色补注关联原件。补注可引用其锚点之外的相关原稿单元，逐项同时生成正文指向与反向索引；线性证明放回本段，级数证明接在部分和之后。",
+    },
+]
+
 for page_id, page in increments.items():
     write(revised / f"{page_id}.json", page)
-write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries})
+write(integration / "audit-evidence.json", {"artifacts": artifacts, "recoveries": recoveries, "issues": issues})

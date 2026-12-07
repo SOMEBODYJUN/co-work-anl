@@ -32,7 +32,7 @@ class Manuscript:
         self.targets = targets
         self.lines = []
 
-    def add(self, identifier, text, *, origin="editorial", source=None, kind=""):
+    def add(self, identifier, text, *, origin="editorial", sources=(), kind=""):
         lines = text.strip().splitlines()
         if not lines:
             raise ValueError(f"Empty text for {identifier}")
@@ -42,10 +42,11 @@ class Manuscript:
             "id": identifier, "artifact_id": self.artifact_id,
             "start_line": start, "end_line": len(self.lines),
             "text_sha256": sha("\n".join(lines).encode()),
-            "source_ids": [source["id"]] if source else [],
-            "status": source["status"] if source else "resolved",
+            "source_ids": [source["id"] for source in sources],
+            "status": "unresolved" if any(source["status"] == "unresolved" for source in sources) else "resolved",
             "origin": origin, "old_ids": [],
-            "evidence_ids": source["evidence_ids"] if source else ["artifact:editorial"],
+            "evidence_ids": (list(dict.fromkeys(evidence for source in sources for evidence in source["evidence_ids"]))
+                             if sources else ["artifact:editorial"]),
             "explanation": (f"编者新增{kind}，与当前原稿内容并列以便复习。" if origin == "supplement"
                             else "编排标题、范围或物理页定位。" if origin == "editorial" else ""),
         })
@@ -177,10 +178,11 @@ def main():
                 original += ' <span style="color:red">【原稿待填】</span>'
             if unit["label"] == "层饼原理待证":
                 original += ' <span style="color:red">【原稿待填证明】</span>'
-            source.add(f'T-{ref["id"]}', original, origin="source", source=ref)
+            source.add(f'T-{ref["id"]}', original, origin="source", sources=[ref])
         if page == "p0012":
             source.add("T-p0012-layout", "［旁注下方及页尾留空。］")
 
+    source_by_id = {item["id"]: item for item in sources}
     next_supplement = 0
 
     def add_study_supplement(supplement, ref):
@@ -189,8 +191,12 @@ def main():
         kind, text = supplement["kind"], supplement["text"]
         callout = "\n".join("> " + line if line else ">" for line in text.splitlines())
         identifier = f'S-supp-{next_supplement:03d}'
-        study.add(identifier, f"> [!info] 【{kind}】\n{callout}", origin="supplement", source=ref, kind=kind)
-        ref["study_target_ids"].append(identifier)
+        related = [ref] + [source_by_id[item] for item in supplement.get("also_sources", [])]
+        if len({item["id"] for item in related}) != len(related):
+            raise ValueError(f"Duplicate source for {identifier}")
+        study.add(identifier, f"> [!info] 【{kind}】\n{callout}", origin="supplement", sources=related, kind=kind)
+        for item in related:
+            item["study_target_ids"].append(identifier)
 
     def write_study_set(page, units, supplement_key):
         if not units:
@@ -204,7 +210,7 @@ def main():
                 content += ' <span style="color:red">【原稿待填】</span>'
             if unit["label"] == "层饼原理待证":
                 content += ' <span style="color:red">【原稿待填证明】</span>'
-            study.add(f'S-{ref["id"]}', content, origin="source", source=ref)
+            study.add(f'S-{ref["id"]}', content, origin="source", sources=[ref])
             for supplement in pending[:]:
                 if supplement.get("after") == unit["label"]:
                     add_study_supplement(supplement, ref)

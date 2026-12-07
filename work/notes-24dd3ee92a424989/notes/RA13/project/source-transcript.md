@@ -30,7 +30,7 @@ Prop. $Z:S^+(E)\to\mathbb R$，满足。
 
 (2) $J(\chi_E)=m(E)$。
 
-则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的表达式。
+则 $\displaystyle Z(f)=\sum_{j=0}^{k}c_i m(E_i)$，唯一的形式。
 
 ## 原稿第 2 页
 
@@ -38,11 +38,11 @@ Prop. 设 $E=A\mathbin{\dot\cup}B$。
 
 $\displaystyle\int_E f\,dx=\int_A f+\int_B f$。
 
-对 $E_i=(A\cap E_i)\mathbin{\dot\cup}(B\cap E_i)$。
+找到 $E_i=(A\cap E_i)\mathbin{\dot\cup}(B\cap E_i)$。
 
 Prop. $\forall f,g\in S^+(E)$，且 $f\le g$，则 $\displaystyle\int_E f\le\int_E g$。
 
-① 细分化单调性。
+① 细分化简明性。〔末三字按草书笔迹近读〕
 
 ② $\displaystyle\int_E g-\int_E f=\int_E(g-f)+f-\int_E f$。
 
@@ -66,7 +66,7 @@ $\displaystyle\int_E f(x)\,dx=\lim_{n\to\infty}\int_E\varphi_n(x)\,dx$。
 
 ## 原稿第 3 页
 
-需验证该定义是良定义。
+请验证是良定义。
 
 本质上是 Levi-MCT。
 
@@ -114,19 +114,19 @@ $f\in M^+(E)$。
 
 (4) 若 $f\le g$ a.e. 于 $E$，则 $\displaystyle\int_E f\le\int_E g$。
 
-(or: $f=g$ a.e. 于 $E$，则 $\displaystyle\int_E f=\int_E g$。)
+(or: $f=g$ a.e. 于 $E$，则 $\displaystyle\int_E f=\int_A g$。)
 
 (5) Markav。
 
 $\forall f\in M^+(E)$，且 $c>0$，则
 
-$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_E f\,dx$。
+$\displaystyle m(E\cap\{f\ge c\})\le\frac1c\int_c f\,dx$。
 
 ## 原稿第 5 页
 
 $f\ge c\chi_{E(f\ge c)}$，由单调性。
 
-(6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e.，有限。
+(6) 若 $\displaystyle\int_E f\,dx<+\infty$，则 $f<+\infty$ a.e. 于 $E$，有限。
 
 $\displaystyle E(f=+\infty)=\bigcap_{n=1}^{\infty}E(f\ge n)$。
 
@@ -156,7 +156,7 @@ Prop. 设 $f\in M^+(E)$。
 
 $(0,\infty)$ 上 b〔原稿缩记形似 b，按公式指 Lebesgue 测度〕测度记为 $\lambda$。
 
-$\displaystyle\int_Ef\,dm=\int_0^\infty m(E[f>t]\,dt)=m\times\lambda\,(\operatorname{Hypo}(f))$。
+$\displaystyle\int_Ef\,dm=\int_0^\infty m\bigl(E\mathopen{[}f>t\mathclose{)}\,dt\bigr)=m\times\lambda\,(\operatorname{Hypo}(f))$。〔原稿阈值条件右括号为弧形，$dt$ 在 $m$ 的外括号内〕
 
 层饼原理。
 
@@ -220,7 +220,7 @@ Pf. (1) $\displaystyle\int_Ef_n\,dx\le\int_E f\,dx\quad\forall n\in\mathbb N^+$�
 
 从而 $\displaystyle\limsup_{n\to\infty}\int f_n\,dx\le\int_E f\,dx$。
 
-下证 $\displaystyle\int_E f\,dx\le\liminf_{n\to\infty}\int_E f\,dx$。
+下证 $\displaystyle\int_E f\,dx\le\liminf_{n\to\infty}\int_E f\,dx$。〔右端极限与积分之间另有一笔形似 $f$，末项无 $n$〕
 
 $\displaystyle\forall\varphi\in S_f^+(E)$，则 $\displaystyle\varphi=\sum_{i=1}^{\ell}c_i\chi_{E_i}$。
 
@@ -254,13 +254,13 @@ $\Rightarrow f_{n_{k_j}}(x)\ge\alpha c_i\quad\forall j\ge j(x)$。
 
 若 $c_i=0$，也成立。
 
-$\displaystyle x\in\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。
+$\displaystyle x\in\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{f_{n_{k_r}},i}$。〔原行阈值集下标写有 $f$〕
 
-则 $\displaystyle E_i\setminus N\subset\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。
+则 $\displaystyle E_i\setminus N\subset\bigcup_{j=1}^{\infty}\bigcap_{r\ge j}E_{n_{k_r},i}$。〔框内取尾交，所用下标连写〕
 
 右上写 $G_j$，两道短斜线指向黑色矩形框圈出的尾交 $\displaystyle\bigcap_{r\ge j}E_{n_{k_r},i}$。
 
-因为 $E_{n_{k_r},i}\subset E_i$。
+因为 $E_{knk}\subset E_i$。〔左侧三连笔近似 $knk$，此处未另写 $i$〕
 
 则 $G_j\subset E_i$。
 
@@ -274,7 +274,7 @@ $\displaystyle\lim_{j\to\infty}m(G_{i,j})=m(E_i)$。
 
 且 $G_{i,j}\subset E_{n_{k_j}}\subset E_i$。
 
-$m(G_{i,j})\subset m(E_{n_{k_j},i})\subset m(E_i)$。
+$m(G_{i,j})\subset m(E_{n_{k_j}})\subset m(E_i)$。
 
 ## 原稿第 10 页
 
