@@ -365,11 +365,15 @@ func (s *Server) linuxDesktopVNC(w http.ResponseWriter, r *http.Request, unit st
 	// with the connection to the display below.
 	viewer := s.joinDesktopView()
 	defer viewer.close()
+	s.sshDisplay(w, r, "systemctl is-active --quiet "+unit+" && exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock", viewer)
+}
+
+func (s *Server) sshDisplay(w http.ResponseWriter, r *http.Request, command string, viewer *displayViewer) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 	// No extra localhost port or public VNC listener on the host. SSH is bound
 	// to this profile's single guest and carries the authenticated RFB session.
-	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "systemctl is-active --quiet "+unit+" && exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock")
+	cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", command)
 	reader, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "无法连接应用画面", 502)

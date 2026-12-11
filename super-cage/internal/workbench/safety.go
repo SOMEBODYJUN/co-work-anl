@@ -1184,7 +1184,7 @@ func (s *Server) runSafetyCheck() (returned error) {
 // which talks only to the browser controller) let the lease renew meanwhile.
 func (s *Server) networkMonitorBlockedLocked() bool {
 	job := s.jobs.snapshot()
-	return s.closing || s.networkPaused || s.proxyNetworkLost || (job.Running && job.Kind != "environment-tools" && job.Kind != "claude-desktop-install" && !isChatGPTDesktopMaintenance(job.Kind) &&
+	return s.closing || s.networkPaused || s.proxyNetworkLost || (job.Running && job.Kind != "environment-tools" && job.Kind != "claude-desktop-install" && !isDesktopPackageMaintenance(job.Kind) &&
 		job.Kind != "claude-science-install" && job.Kind != "claude-science-update" && job.Kind != "browser-clear" && !agentJobRenewsLease(job.Kind))
 }
 

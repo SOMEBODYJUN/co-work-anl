@@ -26,7 +26,9 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
 			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
-			{"chatgpt-web-link", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/new", "", false, false, true},
+			{"chatgpt-web-link", "https://chatgpt.com/help", "/new", "", false, false, true},
+			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false, false},
 			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false, false},
 			{"cli-login-argument", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
@@ -34,16 +36,20 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 		} {
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
 				dir := t.TempDir()
-				type request struct{ Path, Auth, URL, Login, DesktopApp string }
+				type request struct {
+					Path, Auth, URL, Login, DesktopApp string
+					RetryLogin                         bool
+				}
 				requests := make(chan request, 2)
 				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					var body struct {
 						URL        string `json:"url"`
 						Login      string `json:"login"`
 						DesktopApp string `json:"desktop_app"`
+						RetryLogin bool   `json:"retry_login"`
 					}
 					_ = json.NewDecoder(r.Body).Decode(&body)
-					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login, body.DesktopApp}
+					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login, body.DesktopApp, body.RetryLogin}
 					w.Write([]byte(`{"ok":true}`))
 				}))
 				defer server.Close()
@@ -59,6 +65,15 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				}
 				sudo := `#!/bin/sh
 if [ "$1" = -n ]; then
+  if [ "$2" = systemctl ]; then shift; exec "$@"; fi
+  if [ "$3" = cage-firefox ]; then
+    test "$*" = '-n -u cage-firefox /usr/local/bin/cage-firefox-control open' || exit 1
+    IFS= read -r url
+    [ "$url" = "$CALLBACK_URL" ] || exit 1
+    [ "$FIREFOX_UNAVAILABLE" = false ] || exit 1
+    printf 'ok\n'
+    exit 0
+  fi
   shift 3
   exec "$@"
 fi
@@ -86,7 +101,7 @@ exec "$TEST_NODE" "$@"
 					if err := os.Symlink(dir, runtime); err != nil {
 						t.Fatal(err)
 					}
-					if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte("#!/bin/sh\ntest \"$*\" = 'is-active --quiet cage-chatgpt-desktop.service'\n"), 0755); err != nil {
+					if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte("#!/bin/sh\ncase \"$*\" in 'is-active --quiet cage-chatgpt-desktop.service'|'start cage-firefox.service') exit 0;; esac\nexit 1\n"), 0755); err != nil {
 						t.Fatal(err)
 					}
 					script = strings.ReplaceAll(script, "/run/cage-desktop", dir)
@@ -104,6 +119,8 @@ exec "$TEST_NODE" "$@"
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
 				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
+				unavailable := tc.name == "chatgpt-firefox-unavailable"
+				cmd.Env = append(cmd.Env, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
 				out, err := cmd.CombinedOutput()
 				if tc.fail {
 					if err == nil {
@@ -129,7 +146,10 @@ exec "$TEST_NODE" "$@"
 					if tc.app || strings.HasPrefix(tc.url, "codex://") {
 						wantApp = "chatgpt"
 					}
-					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp {
+					if strings.HasPrefix(tc.name, "chatgpt-firefox-") {
+						wantApp = "firefox"
+					}
+					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != unavailable {
 						t.Fatalf("unexpected request: %+v", r)
 					}
 				default:

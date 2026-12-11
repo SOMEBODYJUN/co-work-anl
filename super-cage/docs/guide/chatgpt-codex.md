@@ -9,12 +9,20 @@ title: ChatGPT 与 Codex Linux 应用
 1. 在安装包构建记录中打开所需提交对应的成功运行，下载 `codex-sandbox-windows-x64-*`。新构建将未签名的 `Super-Cage-<版本>-windows-amd64-setup-unsigned.exe`、校验文件 `SHA256SUMS` 和提交信息 `windows-desktop-build-metadata.json` 放在同一个压缩包里。解压后，用 `Get-FileHash -Algorithm SHA256 -LiteralPath '<安装器路径>'` 核对校验值。对应源码单独下载，产物保留 7 天。预览版的更新入口也打开此分支的构建记录。预览包沿用 Super Cage 的安装标识，已有安装时会沿用登记的安装位置。[安装包构建记录](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/codex-sandbox-windows.yml?query=branch%3Acodex-sandbox)
 2. Windows 11 家庭版选 **Debian 13 x64** 客机。此路线需要 BIOS/UEFI 虚拟化和 Windows 虚拟机监控程序平台（WHPX）。先确认本机已有所需功能，详见 [Windows 安装前准备](../windows.md#安装前准备)。
 3. 启动环境。首装的 Debian 镜像写入成功后才进入启动路径，复制或解压中断后可重新尝试。如果工作台提示组件版本不匹配，先点击 **更新环境组件**，再完成网络自检。配置好代理后，在侧栏选择 **ChatGPT / Codex**，点击 **下载并安装**。安装程序通过 Cage 的临时软件通道验证 OpenAI 签名的软件索引，按索引下载并核对软件包的 SHA-256。如果传输中断，可重试同一操作继续下载。重试会先尝试完成上次中断的 Debian 软件包配置。
-4. 在桌面应用中发起登录。`auth.openai.com` 的授权页在客机浏览器的临时会话内打开，工作台标签只显示站点来源。关闭浏览器以后也可以从应用再次发起登录。客机收到 `codex://` 回调后将它交回运行中的官方应用，随后工作台切回应用。
+4. 在本机工作台侧栏打开 **独立 Firefox**，首次点击 **下载并安装 Firefox**。可以用它手动访问 Google 登录页或其他网站。返回 **ChatGPT / Codex** 并发起登录时，应用给出的 OpenAI 或 Google 官方授权地址会在同一客机的 Firefox 中打开。按页面提示完成验证和登录，如果 Firefox 询问是否打开 `codex://`，核对后选择返回 ChatGPT。应用收到回调后，工作台会切回 ChatGPT。
 5. 在工作台打开需要共享的项目文件夹。项目共享会影响该目录下的真实文件。应用关闭后，登录资料和应用数据留在客机磁盘。Claude Desktop 与 ChatGPT 共用图形会话，切换前请保存并关闭当前应用。
 6. 在应用工具栏点击 **更新应用** 或 **卸载应用**。更新通过安装包配置的签名 APT 源。卸载移除应用包，保留客机项目和应用数据。
 7. 结束使用时从工作台或托盘选择 **停止环境**。单独关闭图形窗口时，Super Cage 可以继续在后台保留客机和终端。
 
 OpenAI 将 Debian 13 桌面系统列为 Linux 预览版支持平台。Linux 预览版暂未提供 Computer Use。Cage 的 ChatGPT 桌面入口目前仅支持 Debian 13 客机。[OpenAI 安装指南](https://learn.chatgpt.com/docs/linux/linux-app)
+
+## 登录兼容性测试版
+
+- **升级**。先保存工作、停止环境并退出 Super Cage。运行 `codex-sandbox` 的 Windows x64 测试安装器进行覆盖安装，沿用原环境和存储位置。打开原 Debian 客机，在 **设置 → 环境与恢复** 中按提示更新环境组件，待网络自检通过后安装 Firefox。Firefox 可以通过关闭后的 **检查 Firefox 更新** 按钮从 Debian 更新。
+- **浏览器**。Firefox 使用独立客机账户、独立图形会话与自己的持久资料。画面和键鼠通过 SSH 转发的 VNC 传递。授权 URL 直接传给 Firefox，工作台只接收切换页面通知。Firefox 使用自身的 JavaScript、Cookie、站点存储和证书验证。应用仍通过自身的 OAuth 回调完成授权。客机管理员依然拥有系统级权限。[Google 支持的浏览器](https://support.google.com/accounts/answer/7675428) · [OAuth 原生应用规范](https://www.rfc-editor.org/rfc/rfc8252)
+- **Windows 图形**。Windows 预览安装器使用不打开宿主显示窗口的 QEMU，桌面由 Debian 内的 TigerVNC 提供。此配置没有 VirGL DRM 渲染节点，安装 Firefox 时补齐 Mesa 的 EGL、GLX 和 DRI 用户态组件供浏览器自行选择软件渲染。可在 Firefox 的 `about:support` 中查看「图形」。WebGL、WebGPU 的可用性仍由软件渲染能力和浏览器决定。[QEMU VirtIO GPU 文档](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)
+- **验收**。在 Firefox 标准窗口中手动登录 Google，再从 ChatGPT 发起一次新授权，完成服务端验证并确认返回应用。如果 Cloudflare 仍重复挑战，记录时间、Ray ID、Firefox 版本和发生问题的步骤，用于与服务方排查。保留授权标签的原始会话，避免复制含 OAuth 参数的 URL 到日志或反馈。[Cloudflare 挑战循环排查](https://developers.cloudflare.com/cloudflare-challenges/troubleshooting/challenge-solve-issues/)
+- **回滚**。停止环境并退出后，用此前保存的 `codex-sandbox` 预览安装器覆盖安装。打开同一客机，按旧版工作台提示同步环境组件。Firefox 资料会留在客机的 `/var/lib/cage-firefox`。保留环境目录、虚拟磁盘和共享项目目录。
 
 ## 隔离和故障恢复
 

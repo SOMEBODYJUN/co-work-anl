@@ -596,9 +596,9 @@ async function activate(id, focus = false, desktopLink = false) {
   rememberSelection();
   broadcastState(focus, false, undefined, desktopLink);
 }
-async function activateLogin(tab, desktopLink = false) {
+async function activateLogin(tab) {
   if (!targets.has(tab.targetId)) targets.set(tab.targetId, loginBrowser.tab(tab));
-  await activate(tab.targetId, true, desktopLink);
+  await activate(tab.targetId, true);
   return session(tab.targetId);
 }
 function checkedURL(value) {
@@ -802,9 +802,9 @@ function publicState() {
     })),
   };
 }
-function broadcastState(focus = false, desktopFocus = false, desktopApp, desktopLink = false) {
+function broadcastState(focus = false, desktopFocus = false, desktopApp, desktopLink = false, retryLogin = false) {
   const payload =
-    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp, desktopLink }) + "\n\n";
+    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp, desktopLink, retryLogin }) + "\n\n";
   for (const stream of events) stream.write(payload);
 }
 setInterval(() => {
@@ -1033,8 +1033,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.url === "/desktop-focus") {
-      if (input.desktop_app === "chatgpt") await loginBrowser.finishChatGPTDesktop();
-      broadcastState(false, true, input.desktop_app === "chatgpt" ? "chatgpt" : "claude");
+      const app = ["chatgpt", "firefox"].includes(input.desktop_app) ? input.desktop_app : "claude";
+      broadcastState(false, true, app, false, app === "firefox" && input.retry_login === true);
       res.end('{"ok":true}');
       return;
     }
@@ -1141,12 +1141,7 @@ const server = http.createServer(async (req, res) => {
       if (req.url === "/resize")
         return resizeDisplay(input.width, input.height, input.scale);
       if (req.url === "/new") {
-        const desktopLink = input.desktop_app === "chatgpt";
-        if (desktopLink) {
-          const login = await loginBrowser.openChatGPTDesktop(input.url, tab => activateLogin(tab, true), activeId);
-          if (login) return login;
-        }
-        return newTab(input.url || undefined, input.incognito === true, desktopLink);
+        return newTab(input.url || undefined, input.incognito === true, input.desktop_app === "chatgpt");
       }
       if (req.url === "/editor") return editor(input.workspace || config.workspace);
       if (req.url === "/editor-restart") return restartEditor(input.workspace);

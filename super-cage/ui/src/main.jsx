@@ -93,6 +93,7 @@ const TailscalePanel = lazyNamed(loader(() => import("./tailscale")), "Tailscale
 const MacOSAppWindow = lazyNamed(loader(() => import("./macos-claude-window")), "MacOSAppWindow");
 const ClaudeDesktop = lazyNamed(loader(() => import("./claude-desktop")), "ClaudeDesktop");
 const ChatGPTDesktop = lazyNamed(loader(() => import("./chatgpt-desktop")), "ChatGPTDesktop");
+const Firefox = lazyNamed(loader(() => import("./firefox")), "Firefox");
 const BrowserSettingsPage = lazyNamed(loader(() => import("./browser-settings")), "BrowserSettingsPage");
 const ProjectDialog = lazyNamed(loader(() => import("./project-dialog")), "ProjectDialog");
 const SafetyPanel = lazyNamed(loader(() => import("./safety")), "SafetyPanel");
@@ -132,6 +133,7 @@ function App() {
   const [tailnetLogin, setTailnetLogin] = useState(null);
   const [desktopOpen, setDesktopOpen] = useState(false);
   const [desktopApp, setDesktopApp] = useState("claude");
+  const [retryFirefoxLogin, setRetryFirefoxLogin] = useState(false);
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
   const [terminalChoice, setTerminalChoice] = useState(null);
   const [openingSession, setOpeningSession] = useState("");
@@ -534,7 +536,7 @@ function App() {
   useEffect(() => {
     clipboardRef.current?.setVisible?.(windowVisible);
   }, [windowVisible]);
-  const desktopFiles = useDesktopFiles(Boolean(status?.ready && desktopAvailable), notify, desktopOpen && !settingsOpen && !managementPage && !storageRecovery && windowVisible, windowVisible);
+  const desktopFiles = useDesktopFiles(Boolean(status?.ready && desktopAvailable), notify, desktopOpen && desktopApp !== "firefox" && !settingsOpen && !managementPage && !storageRecovery && windowVisible, windowVisible);
   const downloads = [...(browser.downloads || []), ...desktopFiles.downloads];
   useDownloadNotifications(downloads, notify, Boolean(browser.uploads?.length || desktopFiles.uploads.length));
   const refreshSettings = async () => {
@@ -1550,8 +1552,12 @@ function App() {
     stream.onmessage = (event) => {
       const b = JSON.parse(event.data);
       setBrowserError("");
-      if (b.desktopFocus === true) {
-        if (b.desktopApp === "chatgpt" || b.desktopApp === "claude") setDesktopApp(b.desktopApp);
+      if (b.desktopFocus === true && (b.desktopApp !== "firefox" || !isCloudWorkbench())) {
+        if (["chatgpt", "claude", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
+        if (b.desktopApp === "firefox") {
+          setManagementPage("");
+          setRetryFirefoxLogin(b.retryLogin === true);
+        }
         setDesktopOpen(true);
         setHome(false);
         setSettingsOpen(false);
@@ -1698,7 +1704,8 @@ function App() {
         }
         return;
       }
-      // The guest owns Chrome's address bar, tabs and browser shortcuts.
+      // The guest owns a standalone browser's address bar, tabs and shortcuts.
+      if (desktopOpen && desktopApp === "firefox" && event.target.closest?.(".remote-view")) return;
       if (macGuest && !showHome && !desktopOpen && !terminal && event.target.closest?.(".mac-claude-frame")) return;
       let handle;
       if (k === "o") {
@@ -1890,6 +1897,7 @@ function App() {
     selectedProject,
     macGuest,
     desktopOpen,
+    desktopApp,
     terminalChoice,
   ]);
   const project = projectName(contentWorkspace, groups);
@@ -2320,6 +2328,7 @@ function App() {
             onClaudeWeb={() => openBrowserPage("https://claude.ai/")}
             onClaudeDesktop={() => { setManagementPage(""); setHome(false); setDesktopApp("claude"); setDesktopOpen(true); }}
             onChatGPTDesktop={() => { setManagementPage(""); setHome(false); setDesktopApp("chatgpt"); setDesktopOpen(true); }}
+            onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => { setManagementPage(""); setHome(false); setDesktopApp("firefox"); setDesktopOpen(true); setRetryFirefoxLogin(false); } : undefined}
             onClaudeScience={() => setManagementPage("claude-science")}
             claudeScienceOpen={managementPage === "claude-science"}
             onEditor={openEditor}
@@ -2437,6 +2446,10 @@ function App() {
               sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)}
             />}
+            {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
+              status={status} visible={!settingsOpen && !managementPage} onStatus={notify} retryLogin={retryFirefoxLogin}
+              onReturn={() => setDesktopApp("chatgpt")} sidebarCollapsed={sidebarCollapsed}
+              onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
             </Suspense>
             {status.environment_update_required && !busy && (
               <div className="environment-update-banner" role="status">

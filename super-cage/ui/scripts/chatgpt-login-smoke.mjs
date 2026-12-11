@@ -15,6 +15,7 @@ const { browser, page, state, errors } = await createWorkbench({
         return route.fulfill({ json: { password: "fixture-only" } });
       return route.fulfill({ json: { installed: true, running: true, managed: true } });
     });
+    await page.route("**/api/firefox", route => route.fulfill({ json: { installed: false, running: false } }));
   },
 });
 
@@ -41,14 +42,20 @@ try {
 
   await openLogin("background-tab", false);
   await desktop.waitFor();
-  await openLogin("login-retry", true);
-  await closeBrowser.waitFor();
+  const firefox = page.getByRole("region", { name: "独立 Firefox" });
+  await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
+  await firefox.getByRole("button", { name: "下载并安装 Firefox" }).waitFor();
+  await firefox.getByText("准备好 Firefox 后，返回 ChatGPT / Codex 重新发起登录。").waitFor();
+  await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).click();
+  await desktop.waitFor();
+  await sendState({ desktopFocus: true, desktopApp: "firefox" });
+  await firefox.waitFor();
   await desktop.waitFor({ state: "hidden" });
 
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await desktop.waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS: a ChatGPT login retry reopens the guest browser and its callback returns to the desktop");
+  console.log("PASS: ChatGPT authorization selects independent Firefox and its callback returns to the desktop");
 } finally {
   await browser.close();
 }

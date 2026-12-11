@@ -169,10 +169,10 @@ func (s *Server) startMonitors() {
 				}
 				continue
 			}
-			// ChatGPT maintenance watches the uplink separately so a slow
+			// Desktop package maintenance watches the uplink separately so a slow
 			// safety round cannot delay revocation of its download channel.
 			job := s.jobs.snapshot()
-			if !job.Running || isChatGPTDesktopMaintenance(job.Kind) {
+			if !job.Running || isDesktopPackageMaintenance(job.Kind) {
 				s.monitorSafety()
 				ranOnce = true
 			}

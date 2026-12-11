@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -232,6 +233,42 @@ func StartGuestServices(ctx context.Context, configPath string, stdout, stderr i
 
 func RunMaintenanceScript(ctx context.Context, configPath, script string, stdout, stderr io.Writer) error {
 	return runMaintenanceScriptWithNetwork(ctx, ctx, configPath, script, stdout, stderr)
+}
+
+func isDesktopPackageMaintenance(kind string) bool {
+	return kind == "chatgpt-desktop-install" || kind == "chatgpt-desktop-update" || kind == "firefox-install"
+}
+
+func (s *Server) runDesktopPackageMaintenance(script string) error {
+	jobContext := s.operationContext()
+	networkContext, stopDownloads := context.WithCancelCause(jobContext)
+	defer stopDownloads(nil)
+	stopDownloadsWithReason := func(reason string) { stopDownloads(errors.New(reason)) }
+	monitorContext, stopMonitor := context.WithCancel(jobContext)
+	s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(10 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-monitorContext.Done():
+				return
+			case <-ticker.C:
+				s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
+			}
+		}
+	}()
+	defer func() {
+		stopMonitor()
+		<-done
+	}()
+	err := runMaintenanceScriptWithNetwork(jobContext, networkContext, s.configPath, script, s.jobs.execution(), s.jobs.execution())
+	if reason := context.Cause(networkContext); err != nil && jobContext.Err() == nil && reason != nil && !errors.Is(err, reason) {
+		return fmt.Errorf("软件源连接已关闭：%s。外网重新检查通过后可重试下载：%w", reason, err)
+	}
+	return err
 }
 
 func runMaintenanceScriptWithNetwork(ctx, networkCtx context.Context, configPath, script string, stdout, stderr io.Writer) error {

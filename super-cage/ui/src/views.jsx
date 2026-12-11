@@ -42,7 +42,7 @@ import "./terminal-pending.css";
 const terminalAccountRequest = (path, options) => api("/cli" + path, options.body);
 
 export const RemoteView = forwardRef(function RemoteView(
-  { visible, focused = true, keyboard, guestPlatform = "linux", systemClipboard = true, tabId, copyScope = tabId, onStatus, onFallback, desktop = false, desktopPath = "/claude-desktop", zoom = 1 },
+  { visible, focused = true, keyboard, guestPlatform = "linux", systemClipboard = true, tabId, copyScope = tabId, onStatus, onFallback, desktop = false, desktopPath = "/claude-desktop", standalone = false, zoom = 1 },
   ref,
 ) {
   const windowVisible = useWindowVisibility();
@@ -123,7 +123,7 @@ export const RemoteView = forwardRef(function RemoteView(
           };
           session.fitRatio = displayRatio(rect, options) ?? session.fitRatio;
           session.refit();
-          session.sizeSync.update(displayGeometry(rect, options));
+          if (!standalone) session.sizeSync.update(displayGeometry(rect, options));
         };
         view.refresh = resize;
         // One size request queue per stream, so a short visit does not ask
@@ -144,6 +144,9 @@ export const RemoteView = forwardRef(function RemoteView(
         resizeObserver.observe(container);
         unwatchDensity = watchPixelRatio(resize);
         resize();
+        // An independent desktop takes native RFB input. It has no workbench
+        // clipboard, IME, file portal, or managed-browser page bridge.
+        if (standalone) return;
         // Back after a long hide: the guest has lowered its refresh rate, and
         // a request for the unchanged size restores it.
         if (resumed && hiddenFor >= displayRestoreAfterMs) session.sizeSync.retry();
@@ -264,7 +267,7 @@ export const RemoteView = forwardRef(function RemoteView(
       release();
       detach();
     };
-  }, [attempt, screenVisible, desktop, desktopPath]);
+  }, [attempt, screenVisible, desktop, desktopPath, standalone]);
   useEffect(() => {
     if (focused && screenVisible && connection === "connected") {
       const t = setTimeout(() => { if (!document.activeElement?.closest(".chrome")) rfb.current?.focus(); }, 80);

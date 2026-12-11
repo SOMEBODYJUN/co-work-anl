@@ -108,6 +108,7 @@ export function WorkspaceSidebar({
   onClaudeWeb,
   onClaudeDesktop,
   onChatGPTDesktop,
+  onFirefox,
   desktopOpen,
   desktopApp = "claude",
   onClaudeScience,
@@ -302,6 +303,7 @@ export function WorkspaceSidebar({
           )}
           <button className={`sidebar-link ${desktopOpen && desktopApp === "claude" ? "selected" : ""}`} onClick={onClaudeDesktop} disabled={!running || busy} title="安装或打开 Claude Desktop"><Monitor size={17} />Claude Desktop</button>
           {guestSystem === "debian-13" && <button className={`sidebar-link ${desktopOpen && desktopApp === "chatgpt" ? "selected" : ""}`} onClick={onChatGPTDesktop} disabled={!running || busy} title="安装或打开 ChatGPT / Codex Linux 应用"><Monitor size={17} />ChatGPT / Codex</button>}
+          {guestSystem === "debian-13" && onFirefox && <button className={`sidebar-link ${desktopOpen && desktopApp === "firefox" ? "selected" : ""}`} onClick={onFirefox} disabled={!ready || busy}><Globe2 size={17} />独立 Firefox</button>}
           <button className={`sidebar-link ${claudeScienceOpen ? "selected" : ""}`} aria-current={claudeScienceOpen ? "page" : undefined} onClick={onClaudeScience} disabled={!running} title="安装或打开 Claude Science"><FlaskConical size={17} />Claude Science</button>
         </div>
         <div className="sidebar-nav-group">

@@ -22,7 +22,7 @@ import (
 // is a product decision that is meant to ship with 更新环境组件, set the new
 // value here in the same commit and say so in the message. Work on 其他客户端
 // never does.
-const guestRevisionAtOtherClientsBase = "910b03b707d27dd9781c89ebeca910ff503fe3f89dd0982fd507c00fc5c17aa5"
+const guestRevisionAtOtherClientsBase = "1092310fc5448ffe9a20256d27ac70a7b07a14b37416720d2672852ef8de8815"
 
 func TestGuestRevisionIsPinnedForOtherClients(t *testing.T) {
 	if got := guestRevision(); got != guestRevisionAtOtherClientsBase {

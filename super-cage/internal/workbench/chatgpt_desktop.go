@@ -79,10 +79,6 @@ func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, state)
 }
 
-func isChatGPTDesktopMaintenance(kind string) bool {
-	return kind == "chatgpt-desktop-install" || kind == "chatgpt-desktop-update"
-}
-
 func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	action := r.PathValue("action")
 	if action != "install" && action != "update" && action != "start" && action != "stop" && action != "remove" {
@@ -114,40 +110,12 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			if networkLost {
 				return errors.New("代理网卡等待重新检查，外网恢复后可重试下载 ChatGPT")
 			}
-			jobContext := s.operationContext()
-			networkContext, stopDownloads := context.WithCancelCause(jobContext)
-			defer stopDownloads(nil)
-			stopDownloadsWithReason := func(reason string) { stopDownloads(errors.New(reason)) }
-			monitorContext, stopMonitor := context.WithCancel(jobContext)
-			s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
-			done := make(chan struct{})
-			go func() {
-				defer close(done)
-				ticker := time.NewTicker(10 * time.Second)
-				defer ticker.Stop()
-				for {
-					select {
-					case <-monitorContext.Done():
-						return
-					case <-ticker.C:
-						s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
-					}
-				}
-			}()
-			defer func() {
-				stopMonitor()
-				<-done
-			}()
 			s.setMessage("正在下载并安装 ChatGPT，可在操作详情查看进度…")
 			script := cage.ChatGPTDesktopInstallScript()
 			if action == "update" {
 				script = cage.ChatGPTDesktopUpdateScript()
 			}
-			err := runMaintenanceScriptWithNetwork(jobContext, networkContext, s.configPath, script, s.jobs.execution(), s.jobs.execution())
-			if reason := context.Cause(networkContext); err != nil && jobContext.Err() == nil && reason != nil && !errors.Is(err, reason) {
-				return fmt.Errorf("ChatGPT 软件源连接已关闭：%s。外网重新检查通过后可重试下载：%w", reason, err)
-			}
-			return err
+			return s.runDesktopPackageMaintenance(script)
 		case "start":
 			return s.startChatGPTDesktop()
 		case "remove":
