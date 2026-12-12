@@ -1,0 +1,63 @@
+{
+  "source_id": "ZH-CA86622CE8",
+  "reader": {
+    "agent": "/root/a_m1_remaining_current",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "attempt": "current-resumption",
+  "mode": "m1",
+  "read_sources": [
+    "ZH-CA86622CE8"
+  ],
+  "input_sha256": "a26204917f75ecdd3caceacda03d11e2403050e1f944532314a23b3399afd225",
+  "source_sha": "fdb7bebe992c37744d9bdf82931a2447396480bdc38605e14fe8c0b32732a434",
+  "primary_first": {
+    "path": "research/A/20261212_language_study/outputs/primary/ZH-CA86622CE8.first.json",
+    "sha256": "092dd92eda773640451ad4a384f29856015827063843c7ae743b8b01f2100f41",
+    "attempt": 2,
+    "reader": {
+      "agent": "/root/a_dev1_primary_retry2",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh"
+    }
+  },
+  "cost": {
+    "article_chars": 3575,
+    "comment_chars": 0,
+    "comments": 0,
+    "first_reread_chars": 22101,
+    "input_file_chars": 3946,
+    "started_utc": "2026-12-12T16:07:55.101337+00:00",
+    "completed_utc": "2026-12-12T16:08:50.052968+00:00",
+    "wall_seconds": 54.951631,
+    "read_calls": [
+      {
+        "cmd": "cd research/A/20261212_language_study && date -u +%FT%T.%NZ && cat outputs/primary/ZH-CA86622CE8.first.json",
+        "start": "2026-12-12T16:07:55.101337820Z",
+        "seconds": 0.098379735
+      },
+      {
+        "cmd": "cd research/A/20261212_language_study && date -u +%FT%T.%NZ && cat inputs/ZH-CA86622CE8.json",
+        "start": "2026-12-12T16:07:58.011940622Z",
+        "seconds": 4.0053e-05
+      }
+    ],
+    "write_command": "python3 - (stdin, verify evidence, write mode x, SHA ledger)",
+    "time_note": "按篇从cat初稿至准备落盘的实测墙钟，含思考与编写，不含共享背景、提交及其后开销。输入字符按原JSON全文，正文与评论另计净长度。",
+    "tokens": null,
+    "amount": null,
+    "extra_command": "python3 - <<'PY'\nfor n,p in zip([223,359,450,452,148],[13.42,21.66,27.14,27.26,8.97]):\n print(n,round(n*100/1663,2),[k for k in range(n,1664) if round(n*100/k,2)==p])\nprint([k for k in range(1664) if round(k*100/1663,2)==11.13])\nprint([round(k*100/1663,2) for k in [185,186]])\nPY"
+  },
+  "output_path": "research/A/20261212_language_study/outputs/m1/ZH-CA86622CE8.json",
+  "output_chars": 29771,
+  "output_sha256": "9f55256ca7c7c0833f731b7c6cfdbfba6943ae17f67686117a8e5e8b10657375",
+  "articles_read": 1,
+  "comments_read": 0,
+  "evidence_checks": 127,
+  "queries_executed": 0,
+  "preflight": {
+    "previous_output_sha256": "bddab3673125e36e49dac5a6559f344b061b64107917fbf1defba9cdddb666a1",
+    "change": "提交前分列纯正文article_text_sha256和清单完整对象article_sha256，原始source_sha和研究内容不变。"
+  }
+}
