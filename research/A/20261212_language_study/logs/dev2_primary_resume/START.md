@@ -1,0 +1,4 @@
+# dev2 主读新执行者
+/root/dev2_primary_resume，按派工 gpt-6.3-astra / xhigh。新上下文只处理 dev2 14–23（含两端）尚未开始的首次研究及同上下文两轮回读，不代补 12、13。研究路径均相对于 research/A/20261212_language_study。背景读完后首次记录 date -u 为 2026-12-12 17:01:57 UTC，早先启动和背景阅读的精确钟点未单独取得，篇内计时起于各篇 reads。
+
+前置命令按序为仓库根 cat AGENTS.md，研究目录 cat protocol/READER_ENTRY.md，cat protocol/CONTEXT.md，wc -mc 检查后续文档，cat ../../knowledge_transfer/01_研究认知传承.md，cat ../../../verification/READING_REVIEW.md ../round01/OPERATIONS_ACTUALLY_USED.md protocol/{READING_CONTRACT,EXPERIMENT,RESUMPTION_AND_PUBLICATION,DEV2_OPERATIONS}.md，cat logs/dev2_primary/record.py，date -u 及 python3 读取 protocol/materials.json 中 dev2 [14:24] 的元数据。按 Main 指派不读其他通道、其他首稿或跨篇结果，不运行 git 或 checkpoint。改编前一执行者的记录程序，只定位、校验、记录与保存本文研究，保留为 logs/dev2_primary_resume/record.py。reads 记录依次完整展示原件、上版实质稿及引用文本的字符（不含工具信封）；writes 是逐次写入尝试，输入为本人的实际判断和修改；成功以 locks 的 SHA 为准。成本不包含设置、通报、发布，token 和金额未取得。首次和两轮同上下文结果各自锁定后不覆盖。
