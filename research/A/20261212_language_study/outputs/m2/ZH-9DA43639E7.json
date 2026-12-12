@@ -1,0 +1,924 @@
+{
+  "source_id": "ZH-9DA43639E7",
+  "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d",
+  "arm": "m2",
+  "reader": {
+    "agent": "/root/dev2_fusion_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "read_sources": [
+    "ZH-9DA43639E7"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-9DA43639E7.first.json",
+      "sha256": "3e711aecdf4568f62f6b4dfcd683a3b6a7a4d6341875d88838dec3530b1d47a2",
+      "file_chars": 11854
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-9DA43639E7.first.json",
+      "sha256": "943c3e8eee3b5742f8bcb38e28249cd6058504e9eb3b19413cf1fd52d7afb8a0",
+      "file_chars": 31065
+    }
+  },
+  "process": "这份标年2020的备考讲义以窗口函数引出拼多多名下七组业务题、猿辅导名下成绩与练习两组题，最后用搜索点击示范Hive。订单、留存和GMV语境下“数分”很可能指数据分析。拼多多段明确杂有笔试与他人口述，甚至用近似题转述二面考点。需分别恢复可能的原问、编者整理的题面、示范算法和自编示例数据，文中没有可重建的个人求职结果。",
+  "claims": [
+    {
+      "id": "F1",
+      "subject_stage": "编者与题源",
+      "type": "原文说明与推断",
+      "statement": "开篇请人指正。拼多多注释的来源范围不能外推到猿辅导或Hive，也不能把样例年当面试年或题数当作者场次。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "title",
+          "quote": "数分面试-SQL篇",
+          "start": 0,
+          "end": 9,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "部分SQL，可能考虑不全面",
+          "start": 4,
+          "end": 17,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "用户留存分析",
+          "start": 101,
+          "end": 107,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "部分来源于笔试",
+          "start": 5270,
+          "end": 5277,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "面试部分因为都是基于其他人面经口述记录",
+          "start": 5278,
+          "end": 5297,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "subject_stage": "窗口函数讲解",
+      "type": "文本与复算",
+      "statement": "聚合可缩行，窗口在过滤、分组后逐行算，筛其结果可嵌套。空OVER、命名、分区、排序、框指定范围。顺排与并列跳号、不跳号有别。示例一同一学生5行中两个98同排4，百分秩(4−1)/4=.75。例二98的累计占比全体6/8、本课2/4，分母和定义都换了。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "窗口函数是每条记录都会执行",
+          "start": 266,
+          "end": 279,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "在子查询外面进行",
+          "start": 484,
+          "end": 492,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "frame是当前分区的一个子集",
+          "start": 952,
+          "end": 967,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "跳过重复序号——1、1、3",
+          "start": 1076,
+          "end": 1089,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "不跳过重复序号——1、1、2",
+          "start": 1107,
+          "end": 1121,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "每行按照公式(rank-1) / (rows-1)",
+          "start": 1169,
+          "end": 1194,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "rows = 5",
+          "start": 1295,
+          "end": 1303,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "总行数为8",
+          "start": 2018,
+          "end": 2023,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "行数各为4",
+          "start": 2047,
+          "end": 2052,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "subject_stage": "排序与同日并列",
+      "type": "示例核读",
+      "statement": "LAG、LEAD取排序前后行，升序示例中98的上一行84并非更高分。首尾值按课内日期看到当前，同日84和99都示末值99，不能推出日期相同的稳定先后。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "LAG(score,1) OVER w AS pre_score",
+          "start": 3142,
+          "end": 3174,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "PARTITION BY lesson_id ORDER BY score",
+          "start": 2176,
+          "end": 2213,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "截止到当前成绩",
+          "start": 4049,
+          "end": 4056,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "PARTITION BY lesson_id ORDER BY create_time",
+          "start": 4342,
+          "end": 4385,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "2018-08-09",
+          "start": 4790,
+          "end": 4800,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "subject_stage": "拼多多订单",
+      "type": "题面与条件核算",
+      "statement": "近7天按一级内二级成交总额取前三，若含当日且均非未来，示例日差≤7可跨8个日期。另题按日汇总用户金额降序，2019年8月1至10日每日取101至195，行号至多95个，边界并列未定次序。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "最近7天内每一个一级类目下成交总额排名前3的二级类目",
+          "start": 5494,
+          "end": 5520,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "datediff(now(),order_time) &lt;= 7",
+          "start": 5923,
+          "end": 5957,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190801",
+          "start": 6461,
+          "end": 6469,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190810",
+          "start": 6484,
+          "end": 6492,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "rank between 101 and 195",
+          "start": 6560,
+          "end": 6584,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "subject_stage": "拼多多活动",
+      "type": "题面与条件推断",
+      "statement": "按活动计个人报名后金额与单量，日均分母从最早报名至考试日按日期差算，首日可为0。按用户连表可使同一单归多活动，不能据此算增量。第一解左连后再限制订单时间，无符合订单的活动可整组消失，且未体现零单。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "报名后产生的总订单金额，总订单数",
+          "start": 6766,
+          "end": 6782,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "from act_apply left join orders on orders.user_id=act_apply.user_id",
+          "start": 6874,
+          "end": 6941,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "where order_time &gt;= act_time",
+          "start": 6943,
+          "end": 6974,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "活动开始时间定义为最早有用户报名的时间",
+          "start": 7021,
+          "end": 7040,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "count(*)/datediff(now(),act_start)",
+          "start": 7180,
+          "end": 7214,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "subject_stage": "拼多多路径",
+      "type": "题面与条件反例",
+      "statement": "逐日相邻AB按人日取下一步并去重。另一题按人查ABD，AB间任意，BD间禁C。若只须存在一条合格路径，示例全局排除含A…B…C…D者会漏掉ABDCD的前段和ABCDABD的后段。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "AB操作必须相邻",
+          "start": 7549,
+          "end": 7557,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "lead(opr_id,1)over(partition by user_id,convert(log_time,date)",
+          "start": 7759,
+          "end": 7821,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "B-D之间除了C记录可以有任何其他浏览记录",
+          "start": 7980,
+          "end": 8001,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "%A%B%D%",
+          "start": 8199,
+          "end": 8206,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "user_behavior_path not like",
+          "start": 8225,
+          "end": 8252,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "%A%B%C%D%",
+          "start": 8258,
+          "end": 8267,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "subject_stage": "拼多多留存",
+      "type": "题面与文本校勘",
+      "statement": "两解以首次登录为第1天，条件聚合或窗口加回连，按人去重，次日及第30天用日差1与29。第二解第3天标签更像笔误，但新增分组用first_date，展示日期却取log_date，若取到回访日还会错连。观察期不足不能判未返。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "第2天、30天的留存率",
+          "start": 8360,
+          "end": 8371,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "datediff(log_date,first_date) = 1",
+          "start": 8529,
+          "end": 8562,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "c.30_back / a.new",
+          "start": 9154,
+          "end": 9171,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "第3天回访率",
+          "start": 9180,
+          "end": 9186,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "datediff(cc.log_date,cc.first_date) = 29",
+          "start": 10121,
+          "end": 10161,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "convert(aa.log_date,date)",
+          "start": 9209,
+          "end": 9234,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "group by aa.first_date",
+          "start": 9463,
+          "end": 9485,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "subject_stage": "拼多多活跃与间隔",
+      "type": "文本核对",
+      "statement": "近90、30、7天去重人数和近月每人平均登录间隔另问。后者示意下次减本次，子查询未传log_time给外层，差值是否按天也待核。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "近90天,30天,7天的登录人数",
+          "start": 10211,
+          "end": 10227,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "求用户近一个月平均登录时间间隔（按天）",
+          "start": 10560,
+          "end": 10579,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "lead(log_time,1)over(partition user_id order by log_time) - log_time as diff",
+          "start": 10627,
+          "end": 10703,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "where datediff(now(),t.log_time)",
+          "start": 10722,
+          "end": 10754,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "subject_stage": "拼多多店内统计",
+      "type": "题面与核算",
+      "statement": "销量中位数可据奇偶或距中心小于1取中项平均，4项取2、3，5项取3。第三法自连比较频数与两侧个数差却重复店铺键，未按候选销量分组。众数按商品订购次数取最大，可并列。分类经商品连店铺信用，问前100及前25%，只示后者按行号截取，3店时阈值.75无入选。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "求每个店铺商品销量排名的中位数",
+          "start": 10850,
+          "end": 10865,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "abs(rn - (cnt+1)/2) &lt; 1",
+          "start": 11454,
+          "end": 11480,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "sum(sign(t1.sale - t2.sale))",
+          "start": 12302,
+          "end": 12330,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "group by t1.shop_id,t1.shop_id",
+          "start": 12477,
+          "end": 12507,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "order_num = max_order_num",
+          "start": 12920,
+          "end": 12945,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "店铺的信用分前100和求top25%",
+          "start": 13042,
+          "end": 13060,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "score_rn &lt;= mall_total*0.25",
+          "start": 13498,
+          "end": 13528,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "subject_stage": "拼多多618比较",
+      "type": "题面与解法对照",
+      "statement": "所谓周同比按类别移7行，比2019年6月11–17与18–24日，后周含618。日差额和比率分别平均依赖连续且每天每类一行，计算比率还需非零基期，另按店数及GMV分组可能拆散类别。第二问按前周GMV五等分商铺，示范却按类别总额排，10%一步到50%另列余部，筛选意图仅前半并按类别分。给定字段只见店数无店号，不能还原店级分档。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "GMV周同比统计",
+          "start": 138,
+          "end": 146,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "店铺类别(cate_id),店铺数量(mall_num),gmv",
+          "start": 13562,
+          "end": 13594,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "只适用于数据连续情况",
+          "start": 13631,
+          "end": 13641,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "lead(gmv,7)",
+          "start": 13670,
+          "end": 13681,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190611",
+          "start": 13994,
+          "end": 14002,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190617",
+          "start": 14086,
+          "end": 14094,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190624",
+          "start": 14017,
+          "end": 14025,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "group by cate_id,mall_num,gmv",
+          "start": 14100,
+          "end": 14129,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "top20%，20-40%等这5类商铺",
+          "start": 14142,
+          "end": 14161,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "sum(gmv) as total_gmv",
+          "start": 15214,
+          "end": 15235,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "10%-20%",
+          "start": 14683,
+          "end": 14690,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "50%以上",
+          "start": 15006,
+          "end": 15011,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "and t2.gmv_quantile in",
+          "start": 15443,
+          "end": 15465,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "subject_stage": "拼多多二面转述",
+      "type": "显式替题",
+      "statement": "文中只回忆出找会话起止。删号日志是代题，用上一编号与段标签变量按连续性分组取极值，样例得1–3、7–8、10–10，遍历和输出排序未显式保证。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "找到一个session的开始和结束位置",
+          "start": 15596,
+          "end": 15615,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "具体题目条件记不清楚了，这里放个类似的题目",
+          "start": 15618,
+          "end": 15639,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "将查询表按照 start_id 排序",
+          "start": 15890,
+          "end": 15908,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "[[1],[2],[3],[7],[8],[10]]",
+          "start": 16758,
+          "end": 16784,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "一个@num用来储存连续状态",
+          "start": 16469,
+          "end": 16483,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "用num字段分组",
+          "start": 17034,
+          "end": 17042,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "subject_stage": "猿辅导成绩题",
+      "type": "题面与推断",
+      "statement": "每生最高分同分取最小课程号、按学生号升序，示两层排名或匹配最高再取最小号。每科最高最低学生按极值回连合并，全同分时UNION ALL可重复。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "若科目成绩并列，取 course_id 最小的一门",
+          "start": 17631,
+          "end": 17656,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "查询结果需按 student_id 增序进行排序",
+          "start": 17657,
+          "end": 17681,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "解法二: in解法",
+          "start": 18121,
+          "end": 18130,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "查询每一科目成绩最高和最低分数的学生",
+          "start": 18351,
+          "end": 18369,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "union all包括重复行",
+          "start": 18522,
+          "end": 18536,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "subject_stage": "猿辅导做题",
+      "type": "题面与推断",
+      "statement": "“每天”可读逐日人数，示范按人题取首次再按人筛10个不同首次值、输出一个总数，倾向十日全勤。若先限十天再取首次，此前做过也可能算新。题面称日期，若实际含时分秒，十个时刻未必十日。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "做题日期(time)",
+          "start": 19416,
+          "end": 19426,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "统计10.1-10.10每天做新题的人的数量",
+          "start": 19453,
+          "end": 19475,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "count(distinct a.first_time)",
+          "start": 19534,
+          "end": 19562,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "min(time)over(partition by stu_id,exer_id)",
+          "start": 19620,
+          "end": 19662,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "where convert(time,da between",
+          "start": 19700,
+          "end": 19729,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "having cnt = 10",
+          "start": 19822,
+          "end": 19837,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "subject_stage": "Hive示范",
+      "type": "作者评价与文本核对",
+      "statement": "编者称高频且工作常用，按行数分UDF一对一、UDAF多对一、UDTF一对多。虽称行转列，实际展开数组并用lateral view带回搜索字段，按日期分区、知乎和A类计点击。随写例4月11日一次搜索三项仅一项A，不能当5月22日查询结果。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "Hive面试高频知识点-行转列",
+          "start": 197,
+          "end": 212,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "UDTF：返回拆分值，一对多",
+          "start": 20235,
+          "end": 20249,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "这个是面试高频知识点，也是工作中经常遇到的",
+          "start": 20273,
+          "end": 20294,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "数据是随便写的",
+          "start": 20721,
+          "end": 20728,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "20190411",
+          "start": 20452,
+          "end": 20460,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "由一行转化成多行",
+          "start": 20949,
+          "end": 20957,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "lateral view 用于和UDTF相结合使用",
+          "start": 21499,
+          "end": 21524,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "partition_stat_date = 20190522",
+          "start": 21717,
+          "end": 21747,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "and query = &#39;知乎&#39;",
+          "start": 21795,
+          "end": 21819,
+          "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "二面真实条件和后配解法如何分？",
+      "change_evidence": "有日期轮次的一手记录若给出会话超时阈值可区别于编号连续，相同代题转载无此效力。",
+      "query": "拼多多 二面 session 开始 结束 时间间隔 SQL 面经"
+    },
+    {
+      "question": "做新题按日出数还是全勤？",
+      "change_evidence": "原始输入跨9月及输出行数能区分首次范围和题意，十行分日统计会反驳示范与原问一致。",
+      "query": "猿辅导 10.1 10.10 每天 做新题 first_time"
+    },
+    {
+      "question": "GMV题面和示例是否异版？",
+      "change_evidence": "含店铺号的原表、原题是否指定前半样本及等分方式能区分整理遗漏和解法偏题。",
+      "query": "618 GMV 前后一周 日均提升 top20% 店铺类别"
+    }
+  ],
+  "uncertainties": [
+    "未见完整的逐题轮次表、数据全表、引擎版本和执行记录。本文只核对可见文本与例算，转义和残缺也可能来自复制，不能归错于考生。"
+  ],
+  "research_value": "保留题源强度和分组、时间、资格的改变，能据此研究备考讲义如何改写考点。无法估计实际频率或录用标准。",
+  "fusion_decisions": [
+    "P-a、h和I01、13、17均分清代题与题源，F1、11保留，I的简称消歧进过程。P-b和I02、03的两个分布复算一致，F2–3补入I的升序、同日语境。",
+    "P-c至g与I04–12按题目对齐进F4–10。两份路径反例各说明一端，均保留。I的日期边界、分组、间隔与观察窗口补足P，I08原引定位到开篇同句，F8改引间隔题本段。",
+    "P-i、j与I14–16合入F12–14，保留I的并列重复、时间粒度及异日示例。前两问两稿已有，第三问来自I。",
+    "全文回读在F5、7新增零单活动消失、首登与回访日错连风险，F10用字段反查商铺粒度。保留为条件判断，未运行SQL。"
+  ],
+  "cost": {
+    "started_utc": "2026-12-12T17:03:18.880138+00:00",
+    "completed_utc": "2026-12-12T17:04:41.683487+00:00",
+    "article_chars": 21819,
+    "comments": 0,
+    "comment_chars": 0,
+    "primary_display_chars": 3444,
+    "independent_display_chars": 6348,
+    "original_display_chars": 21853,
+    "review_display_chars": 4280,
+    "displayed_chars": 35925,
+    "commands": [
+      "python3 logs/dev2_fusion_resume/study.py read 1 P I",
+      "python3 logs/dev2_fusion_resume/study.py read 1 S",
+      "python3 logs/dev2_fusion_resume/study.py preview 1",
+      "python3 logs/dev2_fusion_resume/study.py lock 1"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "篇内从展示到锁定，含交错等待，未含协议、预检及脚本准备。P/I展示完整实质字段，证据压缩为来源序号/字段与起止引文，省略两稿成本，文件原长另见refs。S含标题、正文及现存评论，review为末读稿。锁定SHA与输出字符见logs/dev2_fusion_resume/ZH-9DA43639E7.jsonl"
+  }
+}
