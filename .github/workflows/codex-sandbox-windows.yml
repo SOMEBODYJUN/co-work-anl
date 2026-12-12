@@ -80,6 +80,7 @@ jobs:
         run: go test github.com/lima-vm/lima/v2/pkg/fileutils
   package:
     name: Windows x64 unsigned installer
+    needs: verify
     runs-on: windows-2025
     timeout-minutes: 90
     defaults:

@@ -3,7 +3,6 @@
 import array
 import ctypes
 import http.server
-import json
 import os
 from pathlib import Path
 import pwd
@@ -48,7 +47,8 @@ def main():
         path.chmod(0o755 if name == 'opener' else 0o644)
 
     env = {key: value for key, value in os.environ.items() if not key.lower().endswith('_proxy')}
-    env.update(HOME=str(browser_home), XDG_RUNTIME_DIR=str(runtime), DISPLAY=':79',
+    env.update(HOME=str(browser_home), XDG_CONFIG_HOME=str(browser_home / '.config'),
+               XDG_RUNTIME_DIR=str(runtime), DISPLAY=':79',
                XAUTHORITY=str(runtime / 'Xauthority'), NOTIFY_SOCKET=str(runtime / 'notify'))
 
     def user_command(*args, **options):
@@ -57,13 +57,29 @@ def main():
 
     def user_prefix():
         return ['runuser', '-u', account.pw_name, '--', '/usr/bin/env',
-                *[f'{key}={env[key]}' for key in ('HOME', 'XDG_RUNTIME_DIR', 'DISPLAY', 'XAUTHORITY', 'NOTIFY_SOCKET')]]
+                *[f'{key}={env[key]}' for key in ('HOME', 'XDG_CONFIG_HOME', 'XDG_RUNTIME_DIR',
+                                                 'DISPLAY', 'XAUTHORITY', 'NOTIFY_SOCKET')]]
 
     reports = queue.Queue()
     documents = queue.Queue()
     callbacks = queue.Queue()
     threads_done = threading.Event()
     notifications = queue.Queue()
+    handshakes = []
+
+    class FixtureServer(http.server.ThreadingHTTPServer):
+        def finish_request(self, request, client_address):
+            # Perform TLS in the worker. A speculative connection must not
+            # stall the accept loop, or hide a certificate rejection.
+            request.settimeout(10)
+            try:
+                with context.wrap_socket(request, server_side=True) as connection:
+                    handshakes.append('accepted')
+                    super().finish_request(connection, client_address)
+            except ssl.SSLError as error:
+                handshakes.append(error.reason)
+            except (TimeoutError, ConnectionError) as error:
+                handshakes.append(type(error).__name__)
 
     class Website(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
@@ -115,23 +131,27 @@ if (!sessionStorage.getItem('refreshed')) {
             'basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:auth.openai.com\n')
         openssl('x509', '-req', '-in', 'server.csr', '-CA', 'ca.crt', '-CAkey', 'ca.key',
                 '-CAcreateserial', '-days', '1', '-extfile', 'server.extensions', '-out', 'server.crt')
-        user_command('/usr/bin/firefox-esr', '--headless', '-CreateProfile', f'fixture {browser_home}/.mozilla/firefox/fixture',
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        profile = browser_home / '.mozilla/firefox/fixture'
+        # -CreateProfile registers a name but need not select it as this
+        # installation's default. Let Firefox choose the profile first.
+        user_command('/usr/bin/firefox-esr', '--headless', '--screenshot', runtime / 'blank.png', 'about:blank',
+                     stdout=subprocess.DEVNULL)
+        profiles = [path.parent for path in browser_home.rglob('compatibility.ini')]
+        assert len(profiles) == 1, f'Expected one initialized Firefox profile, found {len(profiles)}'
+        profile = profiles[0]
         certdb = 'sql:' + str(profile)
-        user_command('certutil', '-N', '--empty-password', '-d', certdb)
+        if not (profile / 'cert9.db').exists():
+            user_command('certutil', '-N', '--empty-password', '-d', certdb)
         # Read the certificate from stdin so the browser user needs no access
         # to the root-only fixture directory and its private key.
-        user_command('certutil', '-A', '-d', certdb, '-n', 'Cage local fixture CA', '-t', 'C,,',
+        user_command('certutil', '-A', '-a', '-d', certdb, '-n', 'Cage local fixture CA', '-t', 'C,,',
                      input=(fixture / 'ca.crt').read_bytes())
         persistent = profile / 'storage'
 
-        with http.server.ThreadingHTTPServer(('127.0.0.1', 443), Website) as server, \
+        with FixtureServer(('127.0.0.1', 443), Website) as server, \
                 socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as notify, \
                 socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as callback:
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             context.load_cert_chain(fixture / 'server.crt', fixture / 'server.key')
-            server.socket = context.wrap_socket(server.socket, server_side=True)
             notify.bind(env['NOTIFY_SOCKET'])
             os.chown(env['NOTIFY_SOCKET'], account.pw_uid, account.pw_gid)
             callback.bind('/run/cage-firefox-return.sock')
@@ -187,7 +207,14 @@ if (!sessionStorage.getItem('refreshed')) {
                     opened = user_command('/usr/local/bin/cage-firefox-control', 'open',
                                           input=(url + '\n').encode(), capture_output=True)
                     assert opened.stdout.strip() == b'ok', opened.stdout
-                    path, cookies = reports.get(timeout=25)
+                    try:
+                        path, cookies = reports.get(timeout=25)
+                    except queue.Empty:
+                        profile_count = len(list(browser_home.rglob('compatibility.ini')))
+                        raise AssertionError(
+                            f'No JavaScript proof on {state} request. Initialized profiles={profile_count}, '
+                            f'TLS outcomes={handshakes}, pending documents={documents.qsize()}, '
+                            f'session exit code={session.poll()}') from None
                     initial = 'fresh' if state == 'first' else 'persisted'
                     assert path == f'/proof?secure=true&local=persisted&session=yes&state={state}&initial={initial}', path
                     assert 'fixture=kept' in cookies, cookies
