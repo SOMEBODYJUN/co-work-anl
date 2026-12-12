@@ -1,0 +1,153 @@
+{
+  "source_id": "ZH-16F568F9C7",
+  "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+  "reader": {
+    "agent": "/root/dev2_fusion_finish_v3",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m2",
+  "read_sources": [
+    "ZH-16F568F9C7"
+  ],
+  "input_first_refs": [
+    {
+      "arm": "primary",
+      "path": "outputs/primary/ZH-16F568F9C7.first.json",
+      "sha256": "ff2b5ec1d70140144daf2344cee1012c7765415cadf4c5a336d9445c0127f74f"
+    },
+    {
+      "arm": "independent",
+      "path": "outputs/independent/ZH-16F568F9C7.first.json",
+      "sha256": "7b05f03af35e04e8725077dea0b64ff271299ccae28ef693825d8a7f5176665f"
+    }
+  ],
+  "process": "题目问北师大版一年级上册数学期末考试，回复列西师版小学一至六年级上册数学，又泛称语数英各版本都有。年级、科目和册别部分吻合，明示版本不同，文字更像展示资料覆盖范围。现存回复没有试题或具体备考内容。",
+  "claims": [
+    {
+      "id": "F01",
+      "subject_stage": "题名，所问考试",
+      "type": "问题",
+      "origin": "P.a，I01",
+      "statement": "北师大版、一年级、数学上册和期末是明确限定，想要试卷、范围、解析或备考建议尚不清楚，也没说要购买。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "subject_stage": "回复，具体列项及泛称",
+      "type": "文本声称与归并",
+      "origin": "P.b、c，I02",
+      "statement": "‘2026秋’修饰回复中的资料列项。西师版小学上册数学的阿拉伯数字和中文数词重复表达六个年级。随后泛称语文、数学、英语各版本都有，不宜把两个表述相乘，补成每年级每科每版本均有期末卷。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "text",
+          "quote": "语数英各版本都有哦！！~",
+          "start": 29,
+          "end": 41
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "subject_stage": "回复者，问答匹配及用途",
+      "type": "研究推断",
+      "origin": "P.d、e，I03",
+      "statement": "多科多版本招呼式罗列倾向于资料推广或引流，也可能是分享索引。泛称或涵盖北师大版，却只明列西师版，目标期末材料可得性未定。‘北师大版’指向教材版本，无高校院系经历证据。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "text",
+          "quote": "西师版小学",
+          "start": 5,
+          "end": 10
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+          "field": "text",
+          "quote": "各版本都有哦！！",
+          "start": 32,
+          "end": 40
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "北师大版 一年级 上册 数学 期末试卷 2026秋 西师版",
+      "discriminator": "只有具体目录、样页或后续答复明确所求版本及期末材料，才能判定推广覆盖了题目需求。",
+      "first_origin": "primary.questions[0]"
+    },
+    {
+      "query": "小学123456一二三四五六年级 语数英各版本都有哦",
+      "discriminator": "若同一文案重复投向不同教材或年级问题，支持通用推广模板；若另附与目标逐项匹配的内容，需重新判断答复适配程度。",
+      "first_origin": "primary.questions[1]"
+    },
+    {
+      "question": "这是定向分享还是可复用广告？",
+      "change_evidence": "若同串出现在多版问题下且附获取或付费说明，会强化推广判断。若有对应北师大版试题正文，会支持实质回应。",
+      "query": "2026秋 西师版 语数英各版本 北师大版 期末试卷",
+      "executed": false,
+      "first_origin": "independent.questions[0]"
+    }
+  ],
+  "question_scope": "P与I原问题按来源保留，重叠意图不重复计增量。本阶段未执行跨篇检索。",
+  "uncertainties": [
+    "资料标记不能确定所问开考日期或教材启用时间。未见价格、交易、下载、交付或答者身份。"
+  ],
+  "research_value": "适合作为按高校名或‘数学期末’检索时的误连反例，也能检验是否把资料范围宣称误当成明确版本的真题。",
+  "fusion_decisions": [
+    "P、I已识别版本差异、数字重复与推广可能。I补分享索引的解释和解析需求，保留F01及F03。双方关于定向回应、通用模板和付费证据的问题都保留。",
+    "融合将年级和跨科泛称的适用范围分开，防止从两段合成未逐项展示的具体资料。未发现实际交易或考试过程。"
+  ],
+  "cost": {
+    "started_utc": "2026-12-12T17:25:04.644644+00:00",
+    "completed_utc": "2026-12-12T17:25:21.791664+00:00",
+    "seconds": 17.14702,
+    "article_chars": 41,
+    "title_chars": 16,
+    "comments": 0,
+    "comment_chars": 0,
+    "primary_display_chars": 3867,
+    "independent_display_chars": 3650,
+    "draft_display_chars": 7517,
+    "original_display_chars": 403,
+    "displayed_chars": 7920,
+    "output_chars": 4874,
+    "commands": [
+      "python3 - [print(Path(file).read_text()) for file in ordered_files]",
+      "python3 logs/dev2_fusion_finish_v3/lock.py 10 (agent adjudication via stdin)"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "按两份first与输入完整JSON展示字符计，含元数据，不计打印分隔符。起止为展示前至序列化前，含篇内比较、回读和期间其他操作，首篇含保存程序准备。不含共同背景、提交和另行验收。"
+  }
+}

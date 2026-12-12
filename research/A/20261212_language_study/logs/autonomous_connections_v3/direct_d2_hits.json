@@ -1,0 +1,200 @@
+{
+  "D8": {
+    "meta": {
+      "start": "2026-12-12T17:27:06.002199+00:00",
+      "seconds_process": 0.1569498389999353,
+      "seconds_cli": 0.120859,
+      "command": "\"$P\" tools/corpus.py --db $S/delta.sqlite search --channel union --distinct-threads --seed ZH-F3F2400F79 --mask future --limit 6 --origin reader --parent D1",
+      "stdout_chars": 2489
+    },
+    "result": {
+      "seed_thread": "ZH-F3F2400F79",
+      "method": "union",
+      "author_key": "eligible",
+      "basis": "Article keys only. No identity inference or quoted text span.",
+      "config": {
+        "window": 5,
+        "chunk": 256,
+        "overlap": 32,
+        "features": 2097152,
+        "max_key": 20,
+        "version": 1
+      },
+      "mask": "future",
+      "terms": [],
+      "seed": "ZH-F3F2400F79",
+      "origin": "reader",
+      "parent_query": "D1",
+      "total_sources": 6,
+      "total_threads": 6,
+      "distinct_threads": true,
+      "limit": 6,
+      "offset": 0,
+      "hits": [
+        {
+          "source_id": "ZH-A66497926D",
+          "thread_id": "ZH-A66497926D",
+          "kind": "article",
+          "sha": "8857386867a6eeceeacfc5f797b4a216e6c8c18fcc51369d129ff5afec33f59b",
+          "year": 2026,
+          "channels": [
+            "author_block",
+            "title_block",
+            "sorted_title"
+          ],
+          "evidence": []
+        },
+        {
+          "source_id": "ZH-0497D76186",
+          "thread_id": "ZH-0497D76186",
+          "kind": "article",
+          "sha": "e9547c60459571573eba7195358f437c03a146255443cf0dc96ee762be08ad9d",
+          "year": 2015,
+          "channels": [
+            "sorted_title"
+          ],
+          "evidence": []
+        },
+        {
+          "source_id": "ZH-1119E668E1",
+          "thread_id": "ZH-1119E668E1",
+          "kind": "article",
+          "sha": "4daba6fcc7f40a217807e4aabdb0778e7d3053219623db414147fbbd9324513a",
+          "year": 2026,
+          "channels": [
+            "sorted_title"
+          ],
+          "evidence": []
+        },
+        {
+          "source_id": "ZH-22CB623428",
+          "thread_id": "ZH-22CB623428",
+          "kind": "article",
+          "sha": "8376008b110cf9814b70d582267ddf9550d662717d635883c3e0fa6f97825b9e",
+          "year": 2026,
+          "channels": [
+            "sorted_title"
+          ],
+          "evidence": []
+        },
+        {
+          "source_id": "ZH-2CE752B3A8",
+          "thread_id": "ZH-2CE752B3A8",
+          "kind": "article",
+          "sha": "8927e26492a052579241430fffcdf37727608ffb13ddfc2a003c747416a2b443",
+          "year": 2026,
+          "channels": [
+            "sorted_title"
+          ],
+          "evidence": []
+        },
+        {
+          "source_id": "ZH-C569C53D45",
+          "thread_id": "ZH-C569C53D45",
+          "kind": "article",
+          "sha": "fcc1d688b5562d56459db40b65e425742b77ef1f2f675724bca490ad35805dab",
+          "year": 2025,
+          "channels": [
+            "sorted_title"
+          ],
+          "evidence": []
+        }
+      ]
+    }
+  },
+  "D9": {
+    "meta": {
+      "start": "2026-12-12T17:27:06.159276+00:00",
+      "seconds_process": 0.14004665499987823,
+      "seconds_cli": 0.105517,
+      "command": "\"$P\" tools/corpus.py --db $S/delta.sqlite search --channel literal --distinct-threads '营业部' '转正' '业绩' --mask future --limit 6 --origin reader --parent D4",
+      "stdout_chars": 2381
+    },
+    "result": {
+      "engine": "fts5_trigram+verify",
+      "scope": "both",
+      "kind": "both",
+      "operator": "all",
+      "mask": "future",
+      "terms": [
+        "营业部",
+        "转正",
+        "业绩"
+      ],
+      "seed": null,
+      "origin": "reader",
+      "parent_query": "D4",
+      "total_sources": 2,
+      "total_threads": 2,
+      "distinct_threads": true,
+      "limit": 6,
+      "offset": 0,
+      "hits": [
+        {
+          "source_id": "ZH-A9B42CBC70",
+          "thread_id": "ZH-A9B42CBC70",
+          "kind": "article",
+          "sha": "9f9747697854c4175551ec9a137fd0645a9526a3d554523ec5f6c23a48bfd554",
+          "year": 2026,
+          "channels": [
+            "literal"
+          ],
+          "evidence": [
+            {
+              "field": "text",
+              "start": 84,
+              "end": 87,
+              "match": "营业部"
+            },
+            {
+              "field": "text",
+              "start": 142,
+              "end": 144,
+              "match": "转正"
+            },
+            {
+              "field": "text",
+              "start": 974,
+              "end": 976,
+              "match": "业绩"
+            }
+          ],
+          "matched_terms": 3,
+          "bm25": -3.583006389818178
+        },
+        {
+          "source_id": "ZH-2F4AC4A9DB",
+          "thread_id": "ZH-2F4AC4A9DB",
+          "kind": "article",
+          "sha": "cec13d2770cc186abcb1f47d6b75cff4242ca63d780045a5488027c23579af3d",
+          "year": 2018,
+          "channels": [
+            "literal"
+          ],
+          "evidence": [
+            {
+              "field": "text",
+              "start": 1230,
+              "end": 1233,
+              "match": "营业部"
+            },
+            {
+              "field": "text",
+              "start": 1287,
+              "end": 1289,
+              "match": "转正"
+            },
+            {
+              "field": "text",
+              "start": 797,
+              "end": 799,
+              "match": "业绩"
+            }
+          ],
+          "matched_terms": 3,
+          "bm25": -2.332161249314128
+        }
+      ]
+    }
+  }
+}

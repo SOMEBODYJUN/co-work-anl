@@ -33,7 +33,11 @@ def clean(obj):
 mode, sid, *arms = sys.argv[1:]
 if mode == 'original':
     path = BASE / 'inputs' / (sid+'.json')
-    show(path, json.loads(path.read_text()), mode)
+    data = json.loads(path.read_text())
+    value = {'article': {k: v for k, v in data['article'].items() if k not in {'meta', 'sha', 'thread_id', 'kind'}},
+             'comments': [{k: v for k, v in r.items() if k in {'source_id', 'text', 'year'}} for r in data['comments']],
+             'metadata_note': 'Full text and every comment; repeated hash/metadata omitted in this display. Input file fingerprint logged.'}
+    show(path, value, mode)
 elif mode == 'drafts':
     ref = BASE / 'analysis/dev2_eval_v4' / ('reference_'+sid+'.json')
     old_ref = BASE / 'analysis/dev2_eval_main' / ('reference_'+sid+'.json')
