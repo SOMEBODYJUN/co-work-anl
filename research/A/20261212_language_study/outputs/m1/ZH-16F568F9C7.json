@@ -1,0 +1,173 @@
+{
+  "source_id": "ZH-16F568F9C7",
+  "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+  "input_sha256": "cc3eaf085282514d52416a6fde1d2df37ce5e521f890cfdfbfb64c62796d955e",
+  "primary_sha256": "ff2b5ec1d70140144daf2344cee1012c7765415cadf4c5a336d9445c0127f74f",
+  "reader": {
+    "agent": "/root/dev2_informed_v3",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m1",
+  "read_sources": [
+    "ZH-16F568F9C7"
+  ],
+  "process": "题名以简短问句提出北师大版一年级数学上册期末考试。答文将2026秋、西师版、小学六个年级、上册数学连列，又招呼读者语数英各版本都有。文字像通用资料推广，与所问的年级、学科及册别部分相合，但未见明确对应的版本和期末材料。",
+  "claims": [
+    {
+      "id": "a",
+      "subject_stage": "题名·所问对象",
+      "type": "提问",
+      "statement": "目标是北师大版、一年级、数学上册、期末考试。问句高度简略，可能想找试卷、范围或备考材料，没明说要购买。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "subject_stage": "答文·具体列项",
+      "type": "原文宣称",
+      "statement": "以“2026秋”标记西师版小学数学上册。阿拉伯数字串和紧接的中文数词对应小学一至六年级，宜读作同一组年级的两种写法，不能重复计为十二项。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学",
+          "start": 0,
+          "end": 28
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "subject_stage": "答文·泛化范围",
+      "type": "推广性声称",
+      "statement": "另称“语数英各版本都有”。可理解为宣称覆盖语文、数学、英语多版本，未逐项出示版本、材料类型或实际可得性。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "语数英各版本都有哦！！~",
+          "start": 29,
+          "end": 41
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "subject_stage": "题名与答文·匹配",
+      "type": "研究推断",
+      "statement": "具体版本为西师版，题名要求北师大版。泛称各版本或许意在覆盖目标，却未明确北师大版一年级期末卷。不能据此确认提供了所求材料，也不能断言完全没有。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "西师版小学123456一二三四五六年级上册数学",
+          "start": 5,
+          "end": 28
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "语数英各版本都有哦！！",
+          "start": 29,
+          "end": 40
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "subject_stage": "答者·话语用途",
+      "type": "研究推断",
+      "statement": "罗列学段、版本、科目并用“都有哦！！”招呼，像向寻找资料者推广资源，未见试题、价格、交易、下载或购买记录。不能将“北师大版”解释成大学院系教学经历。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学~语数英各版本都有哦！！~",
+          "start": 0,
+          "end": 41
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "subject_stage": "答者·两段列项范围",
+      "type": "范围辨析",
+      "statement": "波浪号前有学期、版本和年级，后面泛说三科各版本。可读成在同批资料内追加学科，也可能是另称手头还有其他资源。缺逐项对照，不能把所有年级、版本、学期和科目交叉展开成确定库存。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "start": 0,
+          "end": 41,
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学~语数英各版本都有哦！！~"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "北师大版 一年级 上册 数学 期末试卷 2026秋 西师版",
+      "discriminator": "只有具体目录、样页或后续答复明确所求版本及期末材料，才能判定推广覆盖了题目需求。"
+    },
+    {
+      "query": "小学123456一二三四五六年级 语数英各版本都有哦",
+      "discriminator": "若同一文案重复投向不同教材或年级问题，支持通用推广模板；若另附与目标逐项匹配的内容，需重新判断答复适配程度。"
+    },
+    {
+      "query": "西师版 语数英 各版本 2026秋 目录 一年级",
+      "discriminator": "看后续目录是否把年份、册别和年级也用于语文、英语，还是只标注首项数学材料。"
+    }
+  ],
+  "uncertainties": [
+    "“2026秋”在正文列项中，未明确题主所问考试时间、已举行考试或新教材启用日期。答者身份和资源是否收费未知。"
+  ],
+  "research_value": "短推广文既可与题目共享若干关键词，又未满足特定版本与考试材料条件。可用于核验检索时是否把并列宣传误读为完整目录。",
+  "revision_delta": {
+    "corrections": [],
+    "clarifications": [
+      "f补看波浪号两边修饰范围，P已恢复年级同义双写和题答版本不对齐。"
+    ],
+    "additions": []
+  },
+  "cost": {
+    "started_utc": "2026-12-12T17:28:05.374334+00:00",
+    "completed_utc": "2026-12-12T17:28:19.780716+00:00",
+    "article_chars": 41,
+    "comments": 0,
+    "comment_chars": 0,
+    "original_display_chars": 80,
+    "draft_display_chars": 1223,
+    "displayed_chars": 1303,
+    "commands": [
+      "python3 logs/dev2_informed_v3/record.py p 23",
+      "python3 logs/dev2_informed_v3/record.py r 23",
+      "python3 logs/dev2_informed_v3/record.py w 23"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "从看P至写入，含同一时间内的操作。P展示全部语义及短引，原文展示标题正文及现存评论。首篇另含预览和脚本准备。输出字符见配对日志。"
+  },
+  "provenance": "同篇先看primary first后读原文。沿用经逐条回核的P主张、引文和问题，改写项及新增项在delta中区分。未做跨篇检索。"
+}
