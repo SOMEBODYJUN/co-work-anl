@@ -21,7 +21,7 @@ def dump(p,d):
 def run(cmd):
     with (log/'argv.jsonl').open('a') as f:
         print(json.dumps(dict(utc=at(), argv=cmd),ensure_ascii=False),file=f)
-run([Path(__file__).name,'$W',*sys.argv[2:]])
+run([Path(sys.argv[0]).name,'$W',*sys.argv[2:]])
 sys.path.insert(0,str(study/'tools'))
 stamp = at()
 # Execute the old file in a fresh module with its original path for ROOT and manifest.

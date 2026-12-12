@@ -1,0 +1,125 @@
+{
+  "start_utc": "2026-12-12T16:26:36.422951+00:00",
+  "phase": "follow1",
+  "key": "prior",
+  "queries": [
+    {
+      "engine": "fts5_trigram+verify",
+      "scope": "both",
+      "kind": "both",
+      "operator": "all",
+      "mask": "future",
+      "terms": [
+        "软微",
+        "一战",
+        "383"
+      ],
+      "seed": null,
+      "origin": "follow-up",
+      "parent_query": "prior.plus.literal",
+      "total_sources": 2,
+      "total_threads": 2,
+      "distinct_threads": true,
+      "limit": 6,
+      "offset": 0,
+      "hits": [
+        {
+          "source_id": "ZH-CED4072777",
+          "thread_id": "ZH-CED4072777",
+          "kind": "article",
+          "sha": "e495fac221065e0e0a82a631c5ffd1bee24b628c1270d14e45eb290763c89d7c",
+          "year": 2019,
+          "channels": [
+            "literal"
+          ],
+          "evidence": [
+            {
+              "field": "text",
+              "start": 2088,
+              "end": 2090,
+              "match": "软微"
+            },
+            {
+              "field": "text",
+              "start": 37,
+              "end": 39,
+              "match": "一战"
+            },
+            {
+              "field": "text",
+              "start": 3489,
+              "end": 3492,
+              "match": "383"
+            }
+          ],
+          "matched_terms": 3,
+          "bm25": -2.5416652062523215
+        },
+        {
+          "source_id": "ZH-D2B186436B",
+          "thread_id": "ZH-D2B186436B",
+          "kind": "article",
+          "sha": "59c08523b60b49b5d3b811d0cbc1fca49a9191c27a9907b4f89f6b9a4f9a2a97",
+          "year": 2025,
+          "channels": [
+            "literal"
+          ],
+          "evidence": [
+            {
+              "field": "text",
+              "start": 6575,
+              "end": 6577,
+              "match": "软微"
+            },
+            {
+              "field": "text",
+              "start": 6922,
+              "end": 6924,
+              "match": "一战"
+            },
+            {
+              "field": "text",
+              "start": 6934,
+              "end": 6937,
+              "match": "383"
+            }
+          ],
+          "matched_terms": 3,
+          "bm25": -0.8405444156884063
+        }
+      ],
+      "seconds": 0.087834,
+      "query_id": "prior.follow1.literal"
+    }
+  ],
+  "threads": [
+    {
+      "thread_id": "ZH-CED4072777",
+      "reused": false,
+      "cli_seconds": 0.071269,
+      "ids_and_sha": {
+        "ZH-CED4072777": "e495fac221065e0e0a82a631c5ffd1bee24b628c1270d14e45eb290763c89d7c"
+      },
+      "title_chars": 14,
+      "body_chars": 4017,
+      "comments": 0,
+      "comment_chars": 0
+    },
+    {
+      "thread_id": "ZH-D2B186436B",
+      "reused": true,
+      "cli_seconds": 0,
+      "ids_and_sha": {
+        "ZH-D2B186436B": "59c08523b60b49b5d3b811d0cbc1fca49a9191c27a9907b4f89f6b9a4f9a2a97"
+      },
+      "title_chars": 18,
+      "body_chars": 6941,
+      "comments": 0,
+      "comment_chars": 0
+    }
+  ],
+  "completed_utc": "2026-12-12T16:26:36.585439+00:00",
+  "unique_threads": 2,
+  "first_fetches": 1,
+  "plan_sha256": "02d105f6a4e271bfc358fbec677591ee158176a92f31c5ee56c184c2af8c6e80"
+}
