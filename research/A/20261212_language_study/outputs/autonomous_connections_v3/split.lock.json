@@ -1,0 +1,11 @@
+{
+  "questions_sha256": "442e1730be806b814acfafefb983255f69c6b788247f6aa4961aad2053086c4f",
+  "rule": "new iff article thread_id not in seeds and int(sha256(thread_id.encode()).hexdigest(),16)%3 == 0; article and all comments together. Old is complement.",
+  "seeds": [
+    "ZH-B84C9CCF97",
+    "ZH-B000AA039A",
+    "ZH-700D9B3FB6"
+  ],
+  "comparison": "锁定问题先在旧批执行并回读，再增补新批重放。全建对照同查询的可见ID、定位、分数。问旧判断是否发生实质变更，未改变也保留。仅模拟到达顺序，跨批可有同键。",
+  "locked_utc": "2026-12-12T17:19:14.738543+00:00"
+}
