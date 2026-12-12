@@ -1,0 +1,47 @@
+{
+  "source_id": "ZH-6A5AF0115B",
+  "source_sha": "b5ce87d730f43eace815403c4bdf3f20b0124937acf819219d093d82fd3d1443",
+  "reader": {
+    "agent": "/root/a_dev1_independent_retry2",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "channel": "independent"
+  },
+  "attempt": "attempt2",
+  "first_sha256": "c1d2afe3f62be241fb0cc79f4a0da9aa770d542c512add074c9271093837f6b7",
+  "utc": "2026-12-12T11:41:07.708202+00:00",
+  "scope": "独立首读锁定后的个人订正，首读比较仍取first。",
+  "revision_delta": [
+    {
+      "field": "research_value",
+      "before": "同篇同时保存可核算的试卷结构与学习行为，能将无准备的失分上界条件和未检验的学习建议分开。",
+      "after": "试卷结构和答题回忆支持有条件的得分上界，训练建议的效果另待检验。",
+      "reason": "总分100，假定16分的线代全部留白且空白记0，则得分至多84分，失分至少16分。原I03按得分计算正确，文末写失分上界颠倒了方向。",
+      "evidence": [
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "source_sha": "b5ce87d730f43eace815403c4bdf3f20b0124937acf819219d093d82fd3d1443",
+          "field": "text",
+          "start": 153,
+          "end": 162,
+          "quote": "考了线性代数16分"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "source_sha": "b5ce87d730f43eace815403c4bdf3f20b0124937acf819219d093d82fd3d1443",
+          "field": "text",
+          "start": 167,
+          "end": 179,
+          "quote": "完全没准备所以一个字没写"
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "command": "python3 - (print(a['text'],c['research_value'],c['claims'][2]))",
+    "reread_article_chars": 709,
+    "comments": 0,
+    "tokens": null,
+    "amount": null
+  }
+}

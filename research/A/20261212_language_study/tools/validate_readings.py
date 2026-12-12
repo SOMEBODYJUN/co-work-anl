@@ -29,7 +29,7 @@ def main(lock=False):
                         if e.get('source_sha') and e['source_sha']!=source['sha']:errors.append([rel,c.get('id'),'evidence hash mismatch'])
                 complete=set(r.get('read_sources',[]))==set(source_rows)
                 if not complete:errors.append([rel,'reported read_sources differs from assigned thread'])
-                if arm in ('primary','independent'):
+                if arm in ('primary','independent') and p.name.endswith('.first.json'):
                     if rel in locks and locks[rel]!=digest:errors.append([rel,'FIRST FILE MODIFIED'])
                     elif rel not in locks:new.append({'path':rel,'source_id':sid,'sha256':digest})
                 rows.append({'path':rel,'source_id':sid,'phase':phases[sid],'arm':arm,'claims':len(r.get('claims',[])),'evidence_refs':cited,'read_source_ids_match':complete,'sha256':digest})
