@@ -1,3 +1,7 @@
+# 当前接续：及时提交与M2/独立调用
+
+从远端76c4f4b恢复，实际primary22、independent24、M0 16、M1 16、M2 0。固定材料继续使用，不重抽样。接续安排及每路即时提交见protocol/RESUMPTION_AND_PUBLICATION.md。下面为上次执行历史，精确完成数随study_status核对。
+
 # Work A 当前恢复断点
 
 正式研究持续，attempt=2。从远端 b583f2b 恢复原48开发+24留出及协议；不重新抽样、不改历史A/B。
