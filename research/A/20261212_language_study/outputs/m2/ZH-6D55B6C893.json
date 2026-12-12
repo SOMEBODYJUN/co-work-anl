@@ -1,0 +1,196 @@
+{
+  "source_id": "ZH-6D55B6C893",
+  "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+  "input_file_sha256": "90cc5d63cf320d0d4e57cbe9443f9c2a79043159b0d50e0a31fdcabf17edad6e",
+  "arm": "m2",
+  "reader": {
+    "agent": "/root/a_fusion_finish",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "role": "informed fusion"
+  },
+  "read_sources": [
+    "ZH-6D55B6C893"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-6D55B6C893.first.json",
+      "sha256": "9c0272aa95a6d9f7522e963be0ae0108e85042f28749cfa94bdf391b3fa00219",
+      "chars": 3804,
+      "reader": {
+        "task": "/root/a_remaining_and_tool_user",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh"
+      }
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-6D55B6C893.first.json",
+      "sha256": "3441dbd2c3eae738596cb90ff65c395be75fd4722fd99f87ea4fcb0a0f265263",
+      "chars": 4010,
+      "reader": {
+        "agent": "/root/a_dev1_independent_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh",
+        "channel": "independent"
+      }
+    }
+  },
+  "process": "答主回应考研选学硕还是专硕的问题，先按学习表现建议分流，再引入预想卷别及难度，最后补充收费差异。较易考和较低收费分属两个选项，读者若同时在意二者还需要权衡。没有个人报考事件。",
+  "claims": [
+    {
+      "id": "F01",
+      "subject_object": "答主给潜在考生",
+      "stage": "报考前",
+      "support": "建议",
+      "statement": "答主建议学习好者考学硕，成绩一般者考专硕。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "title",
+          "start": 0,
+          "end": 14,
+          "quote": "考研，请问专硕好还是学硕好？"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 0,
+          "end": 18,
+          "quote": "你学习好就考学硕，成绩一般建议考专硕"
+        }
+      ],
+      "boundary": "没有给出分界值，也没有对提问者成绩作判断。",
+      "origin": "P Z1 + I I01"
+    },
+    {
+      "id": "F02",
+      "subject_object": "答主比较两类考试",
+      "stage": "初试预期",
+      "support": "作者概括",
+      "statement": "称学硕考英语一数学一、较难，专硕一般考英语二数学二、相对容易。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 19,
+          "end": 34,
+          "quote": "学硕考英语一数学一，难度比较高"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 35,
+          "end": 53,
+          "quote": "专硕一般考英语二数学二，难度相对较低"
+        }
+      ],
+      "boundary": "“一般”直接修饰专硕卷别。两边均无具体学校专业例证，考试难度无法替代竞争和录取难度。",
+      "origin": "P Z2 + I I02"
+    },
+    {
+      "id": "F03",
+      "subject_object": "答主比较费用",
+      "stage": "选报时的成本预期",
+      "support": "作者概括",
+      "statement": "认为学硕收费明显较低。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 54,
+          "end": 65,
+          "quote": "学硕收费比专硕低一大截"
+        }
+      ],
+      "boundary": "仅保留方向和主观幅度。未说明年度或全程、奖助及金额。",
+      "origin": "P Z3 + I I02"
+    },
+    {
+      "id": "F04",
+      "subject_object": "同时担心卷别难度与成本的考生",
+      "stage": "选报前",
+      "support": "条件推断",
+      "statement": "若实际可双选且认可两项比较，成绩一般者即便更倾向较易应对的专硕，也可能因费用顾虑重新考虑学硕。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 9,
+          "end": 18,
+          "quote": "成绩一般建议考专硕"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 47,
+          "end": 65,
+          "quote": "难度相对较低，学硕收费比专硕低一大截"
+        }
+      ],
+      "boundary": "同卷会削弱按卷别分流的理由，奖助后成本逆转也可能消解该冲突。文中未观察到谁这样改选。",
+      "origin": "P Z4 + I I03"
+    }
+  ],
+  "questions": [
+    {
+      "question": "同年同校相近方向是否也有同卷？",
+      "query": "专硕 学硕 同卷 英一 数一 统考名额",
+      "would_change": "并查科目表和名额。英语数学卷别相同可排除这两项卷别差，仍需比较专业课和竞争。"
+    },
+    {
+      "question": "费用是否改变选择？",
+      "query": "专硕 学硕 学制 学费 奖助 放弃 改报",
+      "would_change": "查同人原意与最终选择，核对两者可报性、收费和奖助。"
+    }
+  ],
+  "uncertainties": [
+    "2026为材料年份，未指所谈招生年度、院校、专业和个人经历。"
+  ],
+  "research_value": "考试科目、考试难度、竞争和成本各需不同证据。这条建议适合研究提交申请以前的选择。",
+  "fusion_decisions": [
+    {
+      "issue": "难度与费用",
+      "decision": "P拆分、I合记。F02和F03分别保留卷别与收费判断，二者可以各自被项目材料推翻。"
+    },
+    {
+      "issue": "谁会面临冲突",
+      "decision": "I说基础较弱，P用成绩一般，按原文取后者。两稿均注意同卷可能，F04保留条件推断。"
+    }
+  ],
+  "fusion_new": [
+    "两处“一般”作用不同，前者描述学习表现，后者修饰某种卷别的常见程度。即使两项卷别一致也未必专业课同卷。"
+  ],
+  "cost": {
+    "start_utc": "2026-12-12T16:24:49.000334Z",
+    "recorded_utc": "2026-12-12T16:25:19.690582+00:00",
+    "wall_s": 30.69,
+    "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+    "read_commands": [
+      [
+        "2026-12-12T16:24:49.000334Z",
+        "cat outputs/primary/ZH-6D55B6C893.first.json outputs/independent/ZH-6D55B6C893.first.json inputs/ZH-6D55B6C893.json"
+      ]
+    ],
+    "read_calls": 1,
+    "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+    "title_chars": 14,
+    "article_chars": 65,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "input_json_chars": 425,
+    "first_chars": {
+      "primary": 3804,
+      "independent": 4010
+    },
+    "tokens": null,
+    "amount": null,
+    "output_chars": 5722
+  }
+}
