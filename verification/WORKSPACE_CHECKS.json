@@ -1,0 +1,100 @@
+{
+  "scope": "Workspace/runtime infrastructure only; not College research experiments or semantic/model quality validation",
+  "base_commit": "d4317167e2a8e1228e0b76be7ca1ef7037c4d2f6",
+  "tests": [
+    {
+      "command": "python3 -m unittest discover -s tools -p test_work_bootstrap.py -q",
+      "observed_tests": 17,
+      "exit_code": 0,
+      "result": "OK",
+      "evidence_kind": "recorded from actual tool output in this session, not a retained raw process log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_research_studio.py -q",
+      "observed_tests": 27,
+      "exit_code": 0,
+      "result": "OK",
+      "evidence_kind": "recorded from actual tool output in this session, not a retained raw process log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_checkpoint_review.py -q",
+      "observed_tests": 8,
+      "exit_code": 0,
+      "result": "OK",
+      "evidence_kind": "recorded from actual tool output in this session, not a retained raw process log"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_college_workspaces.py -q",
+      "observed_tests": 4,
+      "exit_code": 0,
+      "result": "OK",
+      "evidence_kind": "recorded from actual tool output in this session, not a retained raw process log"
+    }
+  ],
+  "total_observed_tests": 56,
+  "two_boss_end_to_end": [
+    "Prepared Boss1 and Boss2 resumed in separate clones with distinct instances",
+    "Existing prepared identity requires --resume; bound clone cannot silently change Boss",
+    "Two stale clones checkpoint disjoint journals to a temporary bare origin; peer changes survive normal merge",
+    "visit Boss1 --path journal.md reads the remote pushed content",
+    "Unassigned template rejected before RUN write; old source model override removed"
+  ],
+  "formal_research_runs_created": 0,
+  "model_agents_started_by_runtime": 0,
+  "production_bosses": {
+    "Boss1": {
+      "actor": "Boss1",
+      "save": "college-analysis",
+      "path": "archives/college-analysis/workspaces/Boss1",
+      "task_state": "awaiting-assignment",
+      "has_task_and_journal": true
+    },
+    "Boss2": {
+      "actor": "Boss2",
+      "save": "college-analysis",
+      "path": "archives/college-analysis/workspaces/Boss2",
+      "task_state": "awaiting-assignment",
+      "has_task_and_journal": true
+    }
+  },
+  "fixed_defects": [
+    "Reference bootstrap tests required the newer reference launcher rather than old uploaded entry; startup handoff retained",
+    "visit ArgumentParser shadowed visit function; renamed parser variable",
+    "Git askpass checkpoint helper retained executable bit"
+  ],
+  "registry_structure": {
+    "exit_code": 0,
+    "result": {
+      "status": "structure-valid-not-a-research-verdict",
+      "objects": 0,
+      "edges": 0,
+      "unregistered_materials": 0,
+      "pending_materials": 0,
+      "all_materials_registered": true
+    }
+  },
+  "studio_help": {
+    "exit_code": 0
+  },
+  "line_help": {
+    "exit_code": 0
+  },
+  "retrieval_capability_inspection": {
+    "sqlite_version": "3.53.1",
+    "fts5_trigram_synthetic_smoke": "passed; no real corpus indexed",
+    "torch_installed": false,
+    "FlagEmbedding_installed": false,
+    "semantic_weights_access": "not verified",
+    "formal_retrieval_experiment": "not started"
+  },
+  "uploaded_launcher_startup": {
+    "launcher": "uploaded work.py",
+    "launcher_sha256": "287d1985ffffb089598734ce0f7f1d4b65c197024b7b140382cb4b3879cd8d39",
+    "exit_code": 0,
+    "actor": "Boss1",
+    "branch": "college-analyses",
+    "status": "runtime-ready-problem-not-started",
+    "repository_entry_handoff_verified": true,
+    "evidence_kind": "actual local bare-origin startup smoke; no research experiment"
+  }
+}

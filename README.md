@@ -2,6 +2,8 @@
 
 用真实升学材料研究申请者、招生者、项目条件与选择过程，发展能够深读、推断、跨篇连接、测量和检验数学关系的方法，并服务实际升学判断。
 
+工作区已补齐 Boss1/Boss2、启动、接续和带远端确认的 checkpoint。先看 [Boss 工作入口](START-HERE.md)；编号与 A/B/C 不固定对应，当前均待分配正式任务。技术优先级见 [窄问题提案](research/TECHNICAL_PRIORITY.md)，未启动正式实验。
+
 ## 先读，再继续
 
 1. 全文读 [研究认知传承](research/knowledge_transfer/01_研究认知传承.md)，理解实际问题、成功操作和失败原因。
@@ -32,6 +34,6 @@ python3 scripts/verify_package.py
 python3 scripts/inspect_source.py ZH-6EE06AADEA --thread
 ```
 
-两份交接包的原始语料、数据库、历史对话、代码和实验资产均已恢复到本树。根说明、当前决策与清单按现状更新，原版本逐字节保存在 `verification/handoff_original/`。逐文件版本和 SHA 见 [FILE_MANIFEST.csv](FILE_MANIFEST.csv)。
+两份交接包的原始语料、数据库、历史对话、代码和实验资产均已恢复到本树。根说明、当前决策与清单按现状更新，原版本逐字节保存在 `verification/handoff_original/`。交接原件及平台快照的逐文件版本和 SHA 见 [FILE_MANIFEST.csv](FILE_MANIFEST.csv)。持续变化的个人 TASK/journal、RUN、登记和计算清单由 Git 与 RUN 的精确版本记录，不写入冻结资产清单。
 
 用户已明确授权这两个包的全部内容公开发布，见 [发布记录](verification/PUBLICATION.md)。分支保留上一轮建立的新根，本次沿现有提交追加。读完材料、导入文件和程序校验各有记录；这些不代表新研究者的阅读能力或新方法已通过迁移验证。完成实质阶段及时提交，继续研究从实际问题选择操作与验证方式。

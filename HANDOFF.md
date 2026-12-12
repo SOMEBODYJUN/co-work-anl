@@ -1,5 +1,7 @@
 # 当前断点
 
+最新：用户要求配置可工作的 Boss 身份并讨论技术优先级，正式实验仍未启动。START-HERE.md 是实际启动/保存入口；Boss1/Boss2 待分配任务，编号不固定对应研究线。research/TECHNICAL_PRIORITY.md 是Main经挑战后的窄问题提案。平台核验见 verification/WORKSPACE_CHECKS.json，历史两包接手情况如下。
+
 本轮先接手认知，再恢复完整资产与发布。四路完整分读了认知包的历史选录和101项教训，主会话全文读主文、修正脉络与当前入口，并回读具体原文和数据；另开指定配置会话挑战理解。阅读范围及会改变操作的修正见 [READING_REVIEW](verification/READING_REVIEW.md)。没有开展新的 A/B/M 实验。
 
 ## 要继续研究什么
