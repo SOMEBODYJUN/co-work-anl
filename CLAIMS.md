@@ -4487,3 +4487,24 @@
 - **Status**：`derived-checked`。独立核显式光滑级数、Hessian 余量、逆计算和停机归约。
 - **Exact Statement / Evidence**：[CU1–CU2](research/topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable)。存在固定三维 \(C^\infty\) 可计算 \(f\)，\(7I/9\preceq\nabla^2 f\preceq9I/7\)，与固定有理开半空间。单位精确近端全域单值，满足标准 DD1 及可计算的几何真尾。仅改变有理初值，该完整轨道是否进入半空间为 \(\Sigma_1^0\) 完备，且在最小点的全阶 Taylor 数据与标量二次函数一致。
 - **Scope**：精确边界命中、仅初值变化。终点仍有效已知。正距离目标及有限容差可达性的判定不由此反驳。
+
+<a id="c501"></a>
+## C501-v1 · 有限近端观测的共同最近根插值
+
+- **Status**：`derived-checked`。交叉复核各中心的平方距离、同中心多锚、非单调真残差与完整图重建。
+- **Exact Statement / Evidence**：[定理 1](research/topics/dd2/directional_observations.md#dd-observation-conic)。固定有限维、单一 \(\lambda>0\)、非负缺陷 \(D\) 及有限输出模上包络。观测给出有限个真实图值和指定候选。若中心仿射秩低于环境维数，则有限根的凸二次提升约束与全部相容闭图的平方距向量等价；线性目标的上确界精确判定全类收缩。二次 \(D\) 时可用二阶锥，非单调真模保留未达上确界的严格右端。
+- **Scope**：可用一条共同正交补重建见证根及辅助入边。满秩时二阶锥仍给上界，有额外等式且全域非减模时恢复精确。固定平滑算子或不同步长合同的锐性另论。
+
+<a id="c502"></a>
+## C502-v1 · 单图向量误差的精确降距判据
+
+- **Status**：`derived-checked`。交叉复核球面外推、闭球帽等号、原真残差和维数。
+- **Exact Statement / Evidence**：[定理 2](research/topics/dd2/directional_observations.md#dd-vector-distance-gate)。在维数至少二、固定步长、非负连续非减 \(D\) 下，保留实际图误差向量及真实残差模的有限上包络。任意相容闭多根集的一步比例界等价于一个球帽支持值或一个标量权重的联合范数门。失败用至多三个根及额外入边给全域覆盖的完整图。一条连续单值非单调图上同范数异方向一过一败。
+- **Scope**：\(O(n)\) 向量工作外加常数次标量运算或求逆。比较尺度固定。零缺陷且短尺度另有可用证书时，应与优化后的缩步范数规则比较。[严格分离](research/topics/dd2/directional_observations.md#dd-vector-strict-example)。
+
+<a id="c503"></a>
+## C503-v1 · 多图观测的重心判据与物理位移预算
+
+- **Status**：`derived-checked`。交叉复核同一任意根上的方差恒等式、目标半径的同一步转移、长度守卫及参数族。
+- **Exact Statement / Evidence**：[定理 3](research/topics/dd2/directional_observations.md#dd-observation-barycentric)。同一闭集合上已核证若干真图对。非负连续非减 \(D\) 时以给定非负重心权重计算目标降距和观测式的输入距离下界；再控实际位移，则有覆盖及同窗的接受轨道线性降距且有限长度。两条不同输出的记录可在非孤立零集、无全根弱 Minty 界的完整全图族上认证 \(q=7/8\)，每条单独使用均不能认证任何 \(q<1\)。
+- **Scope**：精确性只在单记录时由 C502 给出，多记录重心式是廉价充分证书。已有图值的复用和强求解器的总成本另比较。[可变参数族](research/topics/dd2/directional_observations.md#dd-observation-two-records)。

@@ -215,3 +215,7 @@ C271另用同目录rail_verify.py，seed271、Fraction与Decimal80；1035真实�
 ## C462：完整 DD1 的二维低稳定性解选择
 
 [dd1_limit_selection/README.md](code/dd1_limit_selection/README.md)给标准库 Decimal120/Fraction、固定 B=R=1/4,r0=1/8、无随机参数及56个完整逆/真残差/锚界点的复算。六个 ε=exp(−z) 的首次饱和及根对数诊断保存在 [results.json](code/dd1_limit_selection/results.json)；截断使用解析尾上界，Decimal舍入不是严格区间认证。普遍同胚、完整 DD1、实际 Q-二次和无任何正阶 Hölder 由规范正文 LS1–LS9 证明。
+
+## C501–C503 方向与共同闭目标的有限核验
+
+运行 `python3 research/code/dd_directional_observations/verify_finite_records.py`。用标准库 Fraction 检查闭球帽与标量权重的精确等价、边界等号、非单调真残差辅助入边、37 个参数的两观测鞍点族与交叉距离提升。种子为 20261212，3600 组有理实例覆盖平行、零误差和非共线分支。[程序](code/dd_directional_observations/verify_finite_records.py) · [结果](code/dd_directional_observations/results.txt) · [证明](topics/dd2/directional_observations.md)。

@@ -960,3 +960,11 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - **已知实现背景。** [Cardona–Miranda–Peralta-Salas, arXiv:2104.04356, Theorem 1.3 及 §6](https://arxiv.org/pdf/2104.04356) 已有球面上的解析通用动力，证明直接从多项式向量场和可检到达窗出发。 [Cardona–Miranda–Peralta-Salas–Presas, arXiv:1911.01963, Proposition 4.4 及其后](https://arxiv.org/pdf/1911.01963) 通过紧悬挂把通用离散模型接入连续流。这些都不作为 DD 路线自身的先行权。 [C498](topics/dd2/global_dynamical_expressivity.md#dd-global-dynamics) 另证全局强单调、精确近端几何率和完整标量联合像下的归一表达。
 - **线性化基线。** [JDE 2024, DOI 10.1016/j.jde.2024.08.063](https://doi.org/10.1016/j.jde.2024.08.063) 的摘要报告平面收缩的模可积条件和临界反例。本库给标量导数 Dini 子类的自足证明，外部一般谱条件不由本文复述。
 - **可达性基线。** [Blondel–Bournez–Koiran–Tsitsiklis 2001](https://doi.org/10.1006/jcss.2000.1737) 已证明饱和线性及连续分段仿射系统中若干全局属性不可判定。 [C500](topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable) 固定一个光滑强凸近端目标及半空间，并已知每条轨道的几何尾；它改变的是所问的轨道事件。外部优先权仍未全面核查。
+
+<a id="lit-dd-finite-observations"></a>
+## 有限图观测下的精确 DD 误差判据
+
+- [Solodov–Svaiter 1999，§2–3](https://pages.cs.wisc.edu/~solodov/solsva99Teps.pdf) 的 HPE 用极大单调图或放大图，检查相对误差并以实际方向作半空间修正。可沿用保留误差方向这一算法思想。C501–C503 的最近输入锚度量数据不产生 HPE 的全根半空间，认证对象是指定更新和物理距离。
+- [Taylor–Hendrickx–Glineur 2017，§2–3](https://www.di.ens.fr/~ataylor/share/16m108104x.pdf) 在复合凸优化中使用函数类的有限插值和性能估计，有限约束精确化的思路已有先例。C501 处理的是未知任意闭集的距离观测以及图值见证。额外一维提升保证同一闭集同时实现相应平方距离。
+- [Luke–Tam，Assumption 2 和 Theorem 2](https://pubsonline.informs.org/doi/pdf/10.1287/moor.2025.0863) 在固定缩放图上要求次单调性、误差界与局部覆盖。[Evens–Latafat–Patrinos，Prop. A.1](https://link.springer.com/article/10.1007/s10589-026-00812-1) 给部分逆和矩阵半单调/余单调的结构转移。当前结果未用这些全图条件提供 \(R,D\) 或近端存在性。
+- Alcantara 的退化预条件近端研究使用交接附件中的 arXiv:2611.20523v1 阅读副本。其近端映射及松弛条件应作为变度量应用的基线。当前证书针对固定物理度量和已知真图观测，外推到任意退化度量仍需单独证明。未检索到与 C501–C503 完全同合同的先例，优先权仍待系统核对。

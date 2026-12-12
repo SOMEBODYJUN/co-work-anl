@@ -1558,6 +1558,14 @@
 | --- | --- | --- | --- |
 | E813 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [DD2-REVERSE-A · C400 指定一般 A 的反向缺陷与几何尖锐性](topics/dd2/core.md#dd2-reverse) | limits → [DD-CONVEX-REACHABILITY-UNDECIDABLE · C500 固定强凸近端的不可判定到达](topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable) | C500-v1：固定三维有效 C∞ 强凸目标，精确 DD1 和全覆盖。仅有理初值变化，半空间穿越恰为停机；边界经过唯一极限。；**derived-checked** |
 
+## DD 的方向误差及共同最近根
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E814 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | equivalence → [DD-OBSERVATION-CONE · C501 共同最近根插值](topics/dd2/directional_observations.md#dd-observation-conic) | C501-v1：给定有限真图对、同一 λ 及最近输入锚。仿射秩小于维数时精确插值平方距离；二次 D 可用 SOCP；非单调真模保留严格右端。；**derived-checked** |
+| E815 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | equivalence → [DD-VECTOR-ERROR-GATE · C502 单记录方向误差的精确门](topics/dd2/directional_observations.md#dd-vector-distance-gate) | C502-v1：一条记录、候选为原输出、维数至少二，D 连续非负非减及有限半径。球帽、标量权重和全类降距等价。；**derived-checked** |
+| E816 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | sufficient → [DD-OBSERVATION-BARYCENTER · C503 重心下降及原位移预算](topics/dd2/directional_observations.md#dd-observation-barycentric) | C503-v1：同一闭集及连续非负非减 D；额外给重心权重和目标比例条件。持续覆盖、同窗及物理位移守卫下给线性点收敛及有限长。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

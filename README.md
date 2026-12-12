@@ -1,5 +1,7 @@
 # PPA 研究地图：数学节点与真实超边
 
+**DD 方向误差与共同目标插值。** [C501–C503](research/topics/dd2/directional_observations.md) 由真实图观测分别给单步精确球帽、多图对的精确有限闭集插值和可用内积计算的重心证书。两条记录可认证单条任意缩步均认证不了的降距。
+
 **DD 全局动力与计算边界。** [C498–C499](research/topics/dd2/global_dynamical_expressivity.md) 在同一全局强单调和精确径向几何收敛下实现任意紧流与可逆离散动力，并给原凸近端精确径向刚性。[C500](research/topics/dd2/convex_proximal_reachability.md) 在固定可计算强凸近端上证明精确半空间到达不可判定。
 
 **DD 的准确容错与临界几何。** [C494](research/topics/dd2/sharp_residual_radius.md) 把真近端误差的精确稳健阈值实现为归一原图的 Hausdorff 距离。[C495](research/topics/dd2/critical_angular_compensation.md) 在一阶饱和时找出二阶方向与离散曲率的长度门。[C496–C497](research/topics/dd2/smooth_target_geometry.md) 从固定目标的切向结构得到尖锐 DD1 门，并在临界曲线上构造最优法向校正距离。

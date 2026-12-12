@@ -5878,6 +5878,30 @@
       "label": "C500 固定强凸近端的不可判定到达",
       "file": "topics/dd2/convex_proximal_reachability.md#dd-native-convex-undecidable",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-FINITE-TRUE-OBSERVATIONS",
+      "label": "固定尺度真实图观测与共同闭零集",
+      "file": "topics/dd2/directional_observations.md#dd-observation-conic",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-CONE",
+      "label": "C501 共同最近根插值",
+      "file": "topics/dd2/directional_observations.md#dd-observation-conic",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-VECTOR-ERROR-GATE",
+      "label": "C502 单记录方向误差的精确门",
+      "file": "topics/dd2/directional_observations.md#dd-vector-distance-gate",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-BARYCENTER",
+      "label": "C503 重心下降及原位移预算",
+      "file": "topics/dd2/directional_observations.md#dd-observation-barycentric",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15234,6 +15258,39 @@
       "output": "DD-CONVEX-REACHABILITY-UNDECIDABLE",
       "relation": "limits",
       "scope": "C500-v1：固定三维有效 C∞ 强凸目标，精确 DD1 和全覆盖。仅有理初值变化，半空间穿越恰为停机；边界经过唯一极限。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E814",
+      "topic": "DD 的方向误差及共同最近根",
+      "inputs": [
+        "DD-FINITE-TRUE-OBSERVATIONS"
+      ],
+      "output": "DD-OBSERVATION-CONE",
+      "relation": "equivalence",
+      "scope": "C501-v1：给定有限真图对、同一 λ 及最近输入锚。仿射秩小于维数时精确插值平方距离；二次 D 可用 SOCP；非单调真模保留严格右端。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E815",
+      "topic": "DD 的方向误差及共同最近根",
+      "inputs": [
+        "DD-FINITE-TRUE-OBSERVATIONS"
+      ],
+      "output": "DD-VECTOR-ERROR-GATE",
+      "relation": "equivalence",
+      "scope": "C502-v1：一条记录、候选为原输出、维数至少二，D 连续非负非减及有限半径。球帽、标量权重和全类降距等价。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E816",
+      "topic": "DD 的方向误差及共同最近根",
+      "inputs": [
+        "DD-FINITE-TRUE-OBSERVATIONS"
+      ],
+      "output": "DD-OBSERVATION-BARYCENTER",
+      "relation": "sufficient",
+      "scope": "C503-v1：同一闭集及连续非负非减 D；额外给重心权重和目标比例条件。持续覆盖、同窗及物理位移守卫下给线性点收敛及有限长。",
       "status": "derived-checked"
     }
   ]
