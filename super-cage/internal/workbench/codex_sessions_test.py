@@ -507,17 +507,22 @@ class CodexSessionTests(unittest.TestCase):
             self.send(str(uuid.uuid4()), thread)
         # The process holding it binds it.
         proc = self.home / "proc"
-        (proc / str(process.pid) / "fd").mkdir(parents=True)
-        (proc / str(process.pid) / "cmdline").write_bytes(b"node\0/usr/lib/codex.js\0")
-        os.symlink(path, proc / str(process.pid) / "fd" / "7")
+        entry = proc / str(process.pid)
+        (entry / "fd").mkdir(parents=True)
+        # Keep the lease's process fingerprint when the rollout scan uses the fake proc tree.
+        proc_stat = sessions.PROC / str(process.pid) / "stat"
+        if proc_stat.exists():
+            shutil.copyfile(proc_stat, entry / "stat")
+        (entry / "cmdline").write_bytes(b"node\0/usr/lib/codex.js\0")
+        os.symlink(path, entry / "fd" / "7")
         with patch.object(sessions, "PROC", proc):
             listed = sessions.discover({"accounts": ["default"], "workspaces": [str(self.project)]})
         self.assertEqual(sorted((item["thread_id"], item["connection"], item["owner"]) for item in listed), sorted([(older, "", ""), (thread, connection, "desktop")]))
         self.assertEqual((self.state(connection)["thread_id"], self.state(connection)["lease"]["thread"]), (thread, thread))
         # A thread the TUI opens later never re-binds the session.
         later, later_path = self.rollout(self.turn_rows("switched", "ok"))
-        os.unlink(proc / str(process.pid) / "fd" / "7")
-        os.symlink(later_path, proc / str(process.pid) / "fd" / "7")
+        os.unlink(entry / "fd" / "7")
+        os.symlink(later_path, entry / "fd" / "7")
         with patch.object(sessions, "PROC", proc):
             result = sessions.view({"connection": connection, "account": "default"})
         self.assertEqual((result["thread_id"], result["owner"]), (thread, "desktop"))
@@ -566,9 +571,13 @@ class CodexSessionTests(unittest.TestCase):
         connection = str(uuid.uuid4())
         process = self.launch(connection, thread=thread)
         proc = self.home / "proc"
-        (proc / str(process.pid) / "fd").mkdir(parents=True)
-        (proc / str(process.pid) / "cmdline").write_bytes(b"codex\0")
-        os.symlink(other_path, proc / str(process.pid) / "fd" / "9")
+        entry = proc / str(process.pid)
+        (entry / "fd").mkdir(parents=True)
+        proc_stat = sessions.PROC / str(process.pid) / "stat"
+        if proc_stat.exists():
+            shutil.copyfile(proc_stat, entry / "stat")
+        (entry / "cmdline").write_bytes(b"codex\0")
+        os.symlink(other_path, entry / "fd" / "9")
         with patch.object(sessions, "PROC", proc):
             listed = sessions.discover({"accounts": ["default"], "workspaces": [str(self.project)]})
             viewed = sessions.view({"thread": other, "account": "default"})
