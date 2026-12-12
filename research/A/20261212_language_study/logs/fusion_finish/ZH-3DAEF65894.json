@@ -1,0 +1,60 @@
+{
+  "path": "outputs/m2/ZH-3DAEF65894.json",
+  "sha256": "60a5c4e2ce9568861d33c4cbbd9014352547d1c24a60efcb72932e6dec94a2f8",
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-3DAEF65894.first.json",
+      "sha256": "fe7142149fbe6ca64169d95a3e6c5b310dcd3c168cbcbc92f11a798fc148e69d",
+      "chars": 4366,
+      "reader": {
+        "agent": "/root/a_dev1_primary_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh"
+      }
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-3DAEF65894.first.json",
+      "sha256": "40be9304a338a32f8be77791a4ccee23187c809f0e2a064beaa7b26250ef9f05",
+      "chars": 5092,
+      "reader": {
+        "agent": "/root/a_dev1_independent_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh",
+        "channel": "independent"
+      }
+    }
+  },
+  "read_sources": [
+    "ZH-3DAEF65894"
+  ],
+  "cost": {
+    "start_utc": "2026-12-12T16:23:47.469956Z",
+    "recorded_utc": "2026-12-12T16:24:18.434429+00:00",
+    "wall_s": 30.964,
+    "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+    "read_commands": [
+      [
+        "2026-12-12T16:23:47.469956Z",
+        "cat outputs/primary/ZH-3DAEF65894.first.json outputs/independent/ZH-3DAEF65894.first.json inputs/ZH-3DAEF65894.json"
+      ]
+    ],
+    "read_calls": 1,
+    "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+    "title_chars": 14,
+    "article_chars": 130,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "input_json_chars": 490,
+    "first_chars": {
+      "primary": 4366,
+      "independent": 5092
+    },
+    "tokens": null,
+    "amount": null,
+    "output_chars": 7566
+  },
+  "claims": 5,
+  "anchors": 13,
+  "verified_utc": "2026-12-12T16:24:18.435660+00:00",
+  "verification": "json roundtrip, exact quotes by source and Unicode offsets, primary and independent source linkage"
+}
