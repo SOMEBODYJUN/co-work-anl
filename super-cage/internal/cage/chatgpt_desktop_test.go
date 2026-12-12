@@ -102,12 +102,21 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"failed-download", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
 		{"failed-refresh", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh", true},
 		{"other-service-running", "install", "amd64", "", "other", true},
+		{"app-starting", "install", "amd64", "26.2", "starting", true},
+		{"app-state-unavailable", "install", "amd64", "26.2", "unavailable", true},
+		{"firefox-busy", "install", "amd64", "", "firefox-state", true},
+		{"firefox-missing", "update", "amd64", "26.2", "firefox-state refresh firefox-install firefox-reinstall index uri source-dir source-key source-list", false},
+		{"firefox-broken", "install", "amd64", "", "firefox-state refresh firefox-install firefox-reinstall", true},
 		{"failed-dependencies", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch", true},
 		{"missing-service", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit install", false},
 		{"stop-failed", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
 		{"service-state-unavailable", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop check-unit", true},
 		{"up-to-date", "update", "amd64", "26.2", "index uri source-dir source-key source-list", false},
 		{"newer-install", "install", "amd64", "26.3", "index uri source-dir source-key source-list", false},
+		{"newer-broken", "update", "amd64", "26.3", "index uri source-dir source-key source-list", true},
+		{"missing-executable", "update", "amd64", "26.2", "index uri source-dir source-key source-list download refresh prefetch-reinstall stop install-reinstall", false},
+		{"not-executable", "update", "amd64", "26.2", "index uri source-dir source-key source-list download refresh prefetch-reinstall stop install-reinstall", false},
+		{"still-missing", "install", "amd64", "", "index uri source-dir source-key source-list download refresh deps prefetch install", true},
 		{"interrupted-update", "update", "amd64", "26.2", "configure index uri source-dir source-key source-list", false},
 		{"configuration-failed", "install", "amd64", "26.1", "configure", true},
 		{"update", "update", "arm64", "26.1", "index uri source-dir source-key source-list download refresh prefetch stop install", false},
@@ -124,6 +133,20 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 			}
 			if tc.installed != "" {
 				if err := os.WriteFile(filepath.Join(dir, "installed"), []byte(tc.installed), 0600); err != nil {
+					t.Fatal(err)
+				}
+				mode := os.FileMode(0700)
+				if tc.name == "not-executable" {
+					mode = 0600
+				}
+				if tc.name != "newer-broken" && tc.name != "missing-executable" {
+					if err := os.WriteFile(filepath.Join(dir, "chatgpt"), nil, mode); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if !strings.HasPrefix(tc.name, "firefox-") {
+				if err := os.WriteFile(filepath.Join(dir, "firefox-esr"), nil, 0700); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -150,6 +173,8 @@ cage_curl_download() {
 `
 			script = strings.TrimSuffix(script, ChatGPTDesktopProvisionScript())
 			script = strings.Replace(script, chatgptDesktopInstall, stub+chatgptDesktopInstall, 1)
+			script = strings.NewReplacer("/usr/bin/chatgpt", `"$HOME/chatgpt"`, "/usr/bin/firefox-esr", `"$HOME/firefox-esr"`,
+				"/etc/claude-cage/environment", "/dev/null").Replace(script)
 			cmd := exec.CommandContext(t.Context(), "bash", "-s")
 			cmd.Stdin = strings.NewReader(script)
 			cmd.Env = append(os.Environ(), "HOME="+dir, "TMPDIR="+dir, "PATH="+dir+":"+os.Getenv("PATH"),
@@ -180,12 +205,22 @@ case "${0##*/}" in
       is-active)
         case " $* " in
           *' cage-claude-desktop.service '*)
-            if [ "$TEST_CASE" = other-service-running ]; then record other; exit 0; fi
+            if [ "$TEST_CASE" = other-service-running ]; then record other; echo active; exit 0; fi
+            ;;
+          *' cage-chatgpt-desktop.service '*)
+            if [ "$TEST_CASE" = app-starting ]; then record starting; echo activating; exit 3; fi
+            if [ "$TEST_CASE" = app-state-unavailable ]; then record unavailable; exit 1; fi
             ;;
         esac
+        echo inactive
         exit 3
         ;;
       show)
+        if [ "$*" = "show -p ActiveState --value cage-firefox.service" ]; then
+          record firefox-state
+          if [ "$TEST_CASE" = firefox-busy ]; then echo active; else echo inactive; fi
+          exit 0
+        fi
         record check-unit
         case "$TEST_CASE" in
           missing-service) printf 'LoadState=not-found\nActiveState=inactive\n'; exit 4 ;;
@@ -207,6 +242,11 @@ case "${0##*/}" in
     esac
     ;;
   dpkg-query)
+    if [ "$3" = firefox-esr ]; then
+      shift 2
+      for package in "$@"; do echo installed; done
+      exit 0
+    fi
     test -f "$HOME/installed" || exit 1
     if [ "$TEST_CASE" = interrupted-update ] && [ ! -f "$HOME/configured" ]; then
       printf 'install ok unpacked\t%s' "$(cat "$HOME/installed")"
@@ -251,6 +291,9 @@ case "${0##*/}" in
     ;;
   sudo)
     case " $* " in
+      *' apt-get '*' install '*) case " $* " in *' --no-remove '*) ;; *) exit 97 ;; esac ;;
+    esac
+    case " $* " in
       *' install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d '*) record source-dir ;;
       *' /usr/share/keyrings/cage-chatgpt-archive-keyring.asc '*) record source-key ;;
       *' /etc/apt/sources.list.d/cage-chatgpt.list '*)
@@ -268,6 +311,11 @@ case "${0##*/}" in
         record stop
         case "$TEST_CASE" in missing-service|stop-failed|service-state-unavailable) exit 1 ;; esac
         ;;
+      *' --reinstall firefox-esr ')
+        record firefox-reinstall
+        if [ "$TEST_CASE" != firefox-broken ]; then touch "$HOME/firefox-esr"; chmod 755 "$HOME/firefox-esr"; fi
+        ;;
+      *' firefox-esr dbus-x11 '*) record firefox-install ;;
       *' --download-only '*)
         case " $* " in *' --reinstall '*) record prefetch-reinstall ;; *) record prefetch ;; esac
         test "$TEST_CASE" != failed-dependencies
@@ -276,6 +324,7 @@ case "${0##*/}" in
       *'/chatgpt.deb ')
         case " $* " in *' --reinstall '*) record install-reinstall ;; *) record install ;; esac
         printf '26.2' > "$HOME/installed"
+        if [ "$TEST_CASE" != still-missing ]; then touch "$HOME/chatgpt"; chmod 755 "$HOME/chatgpt"; fi
         ;;
       *' APT::Update::Error-Mode=any update '*) record refresh; test "$TEST_CASE" != failed-refresh ;;
       *' install '*) record deps ;;

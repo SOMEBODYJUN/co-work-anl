@@ -91,51 +91,81 @@ fi
 const firefoxPackages = "firefox-esr dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat " +
 	"tigervnc-standalone-server tigervnc-tools openbox wmctrl libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0"
 
-const FirefoxStatusScript = `
+// A package can be unpacked but unconfigured, or still registered as
+// installed after its executable disappeared. Require both checks everywhere.
+const firefoxPackageCheck = `
+cage_firefox_executable() {
+  test -f /usr/bin/firefox-esr && test -x /usr/bin/firefox-esr
+}
+cage_firefox_ready() {
+  local states state
+  cage_firefox_executable || return 1
+  states=$(dpkg-query -W -f='${db:Status-Status}\n' ` + firefoxPackages + ` 2>/dev/null) || return 1
+  while IFS= read -r state; do
+    [[ "$state" == installed ]] || return 1
+  done <<<"$states"
+}
+`
+
+const FirefoxStatusScript = firefoxPackageCheck + `
 for helper in /usr/local/bin/cage-firefox-{session,control,return}; do
   test -x "$helper" || exit 1
 done
-if test -x /usr/bin/firefox-esr; then
-  # An interrupted apt job can leave the executable unpacked but unusable.
-  if states=$(dpkg-query -W -f='${db:Status-Status}\n' ` + firefoxPackages + ` 2>/dev/null) &&
-     ! grep -vxq installed <<<"$states"; then
-    echo installed
-  else
-    echo repair
-  fi
+if cage_firefox_ready; then
+  echo installed
+elif cage_firefox_executable; then
+  echo repair
 else
-  echo missing
+  state=$(dpkg-query -W -f='${db:Status-Status}\n' firefox-esr 2>/dev/null) || state=
+  case "$state" in
+    ''|not-installed|config-files) echo missing ;;
+    *) echo repair ;;
+  esac
 fi
 systemctl show -p ActiveState --value cage-firefox.service
 `
 
-const FirefoxInstallScript = `
-# Keep the Debian package manager and its signature verification in charge.
-# Install only the guest's selected translation. Firefox owns its profile.
-firefox_state=$(systemctl show -p ActiveState --value cage-firefox.service) || exit 1
-case "$firefox_state" in
-  inactive|failed) ;;
-  *) printf '%s\n' '请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。' >&2; exit 1 ;;
-esac
-firefox_translation=()
-case "$(sed -n 's/^LANG=//p' /etc/claude-cage/environment)" in
-  zh_CN.UTF-8) firefox_translation=(firefox-esr-l10n-zh-cn) ;;
-  zh_TW.UTF-8) firefox_translation=(firefox-esr-l10n-zh-tw) ;;
-  ja_JP.UTF-8) firefox_translation=(firefox-esr-l10n-ja) ;;
-  de_DE.UTF-8) firefox_translation=(firefox-esr-l10n-de) ;;
-  fr_FR.UTF-8) firefox_translation=(firefox-esr-l10n-fr) ;;
-esac
-sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o APT::Update::Error-Mode=any update </dev/null
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove \
-  ` + firefoxPackages + ` "${firefox_translation[@]}" </dev/null
+// Both entry points recover interrupted package configuration under the
+// same lock. ChatGPT can leave a healthy, running Firefox session alone.
+const prepareDesktopPackages = firefoxPackageCheck + `
+cage_prepare_desktop_packages() (
+  install_firefox=no
+  if [[ "$1" == firefox ]] || ! cage_firefox_ready; then
+    firefox_state=$(systemctl show -p ActiveState --value cage-firefox.service) || exit 1
+    case "$firefox_state" in
+      inactive|failed) install_firefox=yes ;;
+      *) printf '%s\n' '请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。' >&2; exit 1 ;;
+    esac
+  fi
+  if ! sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null; then
+    echo '未能完成上次中断的软件包配置，请查看操作详情后重试。' >&2
+    exit 1
+  fi
+  if [[ "$install_firefox" == no ]]; then exit 0; fi
+  printf '%s\n' '正在准备登录所需的 Firefox ESR…'
+  firefox_translation=()
+  case "$(sed -n 's/^LANG=//p' /etc/claude-cage/environment)" in
+    zh_CN.UTF-8) firefox_translation=(firefox-esr-l10n-zh-cn) ;;
+    zh_TW.UTF-8) firefox_translation=(firefox-esr-l10n-zh-tw) ;;
+    ja_JP.UTF-8) firefox_translation=(firefox-esr-l10n-ja) ;;
+    de_DE.UTF-8) firefox_translation=(firefox-esr-l10n-de) ;;
+    fr_FR.UTF-8) firefox_translation=(firefox-esr-l10n-fr) ;;
+  esac
+  cage_firefox_install() {
+    sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove "$@" </dev/null
+  }
+  sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o APT::Update::Error-Mode=any update </dev/null
+  cage_firefox_install ` + firefoxPackages + ` "${firefox_translation[@]}"
+  # APT can report success without unpacking an already current package.
+  # Reinstall only Firefox, never the entire desktop dependency set.
+  if ! cage_firefox_executable; then
+    cage_firefox_install --reinstall firefox-esr
+  fi
+  if ! cage_firefox_ready; then
+    echo 'Firefox ESR 或登录所需的组件仍不完整，请重试修复。' >&2
+    exit 1
+  fi
+)
 `
 
-// New or repaired ChatGPT installs also prepare the browser used by its
-// authorization handoff. Leave an already installed Firefox session alone.
-const EnsureFirefoxPackagesScript = `if ! states=$(dpkg-query -W -f='${db:Status-Status}\n' ` + firefoxPackages + ` 2>/dev/null) ||
-   grep -vxq installed <<<"$states"; then
-  printf '%s\n' '正在准备登录所需的 Firefox ESR…'
-` + FirefoxInstallScript + `
-fi
-`
+const FirefoxInstallScript = desktopPackageLock + prepareDesktopPackages + "cage_prepare_desktop_packages firefox\n"

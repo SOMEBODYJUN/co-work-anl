@@ -47,8 +47,23 @@ func ChatGPTDesktopStopScript() string {
 	return chatgptDesktopStopFunction + "cage_stop_chatgpt_desktop\n"
 }
 
+// A maintenance job can outlive its SSH connection. Keep the existing guest
+// lock through Firefox preparation, ChatGPT installation and provisioning.
+const desktopPackageLock = `set -euo pipefail
+mkdir -p "$HOME/.config/claude-cage"
+exec 9>"$HOME/.config/claude-cage/chatgpt-install.lock"
+flock -n 9 || { echo 'ChatGPT 或 Firefox 正在维护，请等待当前操作完成。' >&2; exit 1; }
+`
+
+func ChatGPTDesktopRemoveScript() string {
+	return desktopPackageLock + ChatGPTDesktopStopScript() + `
+sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=30 remove -y --no-download chatgpt </dev/null
+sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop /etc/apt/sources.list.d/cage-chatgpt.list /usr/share/keyrings/cage-chatgpt-archive-keyring.asc
+`
+}
+
 func chatgptDesktopPackageScript(action string) string {
-	return "set -euo pipefail\n" + ToolInstallPrelude() + chatgptDesktopStopFunction + chatgptDesktopInstall +
+	return desktopPackageLock + ToolInstallPrelude() + prepareDesktopPackages + chatgptDesktopStopFunction + chatgptDesktopInstall +
 		"\ncage_install_chatgpt " + action + " <<'CAGE_CHATGPT_REPOSITORY_KEY'\n" +
 		chatgptRepositoryKey + "CAGE_CHATGPT_REPOSITORY_KEY\n" + ChatGPTDesktopProvisionScript()
 }

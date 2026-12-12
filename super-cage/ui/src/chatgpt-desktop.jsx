@@ -62,6 +62,7 @@ export function ChatGPTDesktop({
   const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || status.job?.kind === "firefox-install";
   const busy = !status.vm_running || Boolean(pendingJob || status.job?.running);
   const needsComponents = Boolean(status.environment_update_required);
+  const canStart = desktop?.installed && !desktop.repair_required;
   const canPrepareFirefox = available && status.ready && !needsComponents && desktop?.running && nativeAvailable() && !isCloudWorkbench();
 
   // Check before the first login so the browser can be installed without
@@ -125,7 +126,7 @@ export function ChatGPTDesktop({
       if (disposed) return;
       if (value && !opened.current && !needsComponents) {
         opened.current = true;
-        if (value.installed && !value.running && !value.failed && !jobRef.current) await run("start");
+        if (value.installed && !value.repair_required && !value.running && !value.failed && !jobRef.current) await run("start");
       }
       if (!disposed) timer = setTimeout(poll, 5000);
     };
@@ -209,7 +210,7 @@ export function ChatGPTDesktop({
         onExpand={onExpand}
         showDeviceCheck={false}
       >
-        {desktop?.installed && <button className="quiet-button" disabled={busy || needsComponents} onClick={async () => {
+        {canStart && <button className="quiet-button" disabled={busy || needsComponents} onClick={async () => {
           if (!desktop.running || await onConfirm({
             title: "更新 ChatGPT？",
             body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。",
@@ -271,12 +272,13 @@ export function ChatGPTDesktop({
             <h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Codex Cage 中使用 ChatGPT / Codex"}</h2>
             <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
             {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。</p>}
+            {desktop?.repair_required && <p>ChatGPT 的启动文件缺失或无法执行，请先修复安装。</p>}
             <div className="desktop-actions">
-              {desktop && <button className="primary" disabled={busy || needsComponents} onClick={() => run(desktop.installed ? "start" : "install")}>
-                {desktop.installed ? <Monitor size={16} /> : <Download size={16} />}
-                {desktop.installed ? "打开 ChatGPT / Codex" : "下载并安装"}
+              {desktop && <button className="primary" disabled={busy || needsComponents} onClick={() => run(canStart ? "start" : "install")}>
+                {canStart ? <Monitor size={16} /> : <Download size={16} />}
+                {canStart ? "打开 ChatGPT / Codex" : desktop.repair_required ? "修复安装" : "下载并安装"}
               </button>}
-              {desktop?.installed && <button className="quiet-button" disabled={busy || needsComponents} onClick={() => run("install")}>修复安装</button>}
+              {canStart && <button className="quiet-button" disabled={busy || needsComponents} onClick={() => run("install")}>修复安装</button>}
               {!desktop && <button className="quiet-button" disabled={busy} onClick={() => refresh()}>重新读取状态</button>}
             </div>
             <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Codex Cage 环境中。</p>

@@ -82,3 +82,32 @@ try {
 } finally {
   await browser.close();
 }
+
+const repairs = [];
+const brokenDesktop = await createWorkbench({
+  beforeNavigate: async (page, state) => {
+    Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+    await page.route("**/api/chatgpt-desktop", route => route.fulfill({
+      json: { installed: true, repair_required: true, running: false },
+    }));
+    await page.route("**/api/chatgpt-desktop/*", route => {
+      const action = new URL(route.request().url()).pathname.split("/").at(-1);
+      repairs.push(action);
+      return route.fulfill({ json: { id: "repair-job" } });
+    });
+  },
+});
+try {
+  const page = brokenDesktop.page;
+  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await page.getByText("ChatGPT 的启动文件缺失或无法执行，请先修复安装。").waitFor();
+  await Promise.all([
+    page.waitForResponse("**/api/chatgpt-desktop/install"),
+    page.getByRole("button", { name: "修复安装", exact: true }).click(),
+  ]);
+  assert.deepEqual(repairs, ["install"]);
+  assert.deepEqual(brokenDesktop.errors, []);
+  console.log("PASS: A missing ChatGPT launcher prompts for repair and does not automatically start");
+} finally {
+  await brokenDesktop.browser.close();
+}

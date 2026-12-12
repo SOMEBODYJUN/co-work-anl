@@ -3,25 +3,25 @@
 cage_install_chatgpt() (
   set -euo pipefail
   action="$1"
-  mkdir -p "$HOME/.config/claude-cage"
-  exec 9>"$HOME/.config/claude-cage/chatgpt-install.lock"
-  flock -n 9 || { echo 'ChatGPT 正在安装或更新，请等待当前操作完成。' >&2; exit 1; }
-  if systemctl is-active --quiet cage-claude-desktop.service; then
+  cage_desktop_idle() {
+    local state
+    state=$(systemctl is-active "$1" 2>/dev/null) || true
+    case "$state" in inactive|failed|unknown) return 0 ;; *) return 1 ;; esac
+  }
+  cage_chatgpt_executable() {
+    test -f /usr/bin/chatgpt && test -x /usr/bin/chatgpt
+  }
+  if ! cage_desktop_idle cage-claude-desktop.service; then
     echo '请先保存工作并关闭 Claude Desktop，再安装或更新 ChatGPT。' >&2
     exit 1
   fi
-  if [ "$action" = install ] && systemctl is-active --quiet cage-chatgpt-desktop.service; then
+  if [ "$action" = install ] && ! cage_desktop_idle cage-chatgpt-desktop.service; then
     echo '请先保存工作并关闭 ChatGPT，再修复安装。' >&2
     exit 1
   fi
   architecture=$(dpkg --print-architecture)
   case "$architecture" in amd64|arm64) ;; *) echo '不支持当前客机架构。' >&2; exit 1;; esac
-  # A stopped maintenance job can leave packages unpacked. Configure those
-  # packages before reading the installed version or asking APT to install.
-  if ! sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null; then
-    echo '未能完成上次中断的软件包配置，请查看操作详情后重试。' >&2
-    exit 1
-  fi
+  cage_prepare_desktop_packages chatgpt
   installed="$(dpkg-query -W -f='${Status}\t${Version}' chatgpt 2>/dev/null || true)"
   current=''
   if [[ "$installed" == 'install ok installed'$'\t'* ]]; then current="${installed#*$'\t'}"; fi
@@ -77,8 +77,14 @@ cage_install_chatgpt() (
   version_comparison=gt
   if [ "$action" = update ]; then version_comparison=ge; fi
   if [ -n "$current" ] && dpkg --compare-versions "$current" "$version_comparison" "$version"; then
-    printf '已安装 ChatGPT %s，无需更新。\n' "$current"
-    exit 0
+    if cage_chatgpt_executable; then
+      printf '已安装 ChatGPT %s，无需更新。\n' "$current"
+      exit 0
+    fi
+    if [ "$current" != "$version" ]; then
+      echo 'ChatGPT 启动程序缺失，软件源版本较旧，无法修复。请稍后重试。' >&2
+      exit 1
+    fi
   fi
 
   checksum="${digest#SHA256:}"
@@ -102,16 +108,17 @@ cage_install_chatgpt() (
   printf '正在准备安装依赖…\n'
   cage_chatgpt_apt -o APT::Update::Error-Mode=any update
   if [ "$action" = install ]; then
-    cage_chatgpt_apt install -y --no-install-recommends ca-certificates curl dbus-x11 xauth x11-utils x11-xserver-utils tigervnc-standalone-server tigervnc-tools openbox gnome-keyring gcr bubblewrap socat openssh-client libglib2.0-bin ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib xsettingsd
+    cage_chatgpt_apt install -y --no-install-recommends --no-remove ca-certificates curl dbus-x11 xauth x11-utils x11-xserver-utils tigervnc-standalone-server tigervnc-tools openbox gnome-keyring gcr bubblewrap socat openssh-client libglib2.0-bin ibus ibus-gtk3 gir1.2-ibus-1.0 gir1.2-gtk-3.0 python3-gi python3-pil python3-xlib xsettingsd
   fi
-  install_options=(-y --no-install-recommends)
-  if [ "$action" = install ] && [ "$current" = "$version" ]; then install_options+=(--reinstall); fi
+  install_options=(-y --no-install-recommends --no-remove)
+  if [ "$current" = "$version" ]; then install_options+=(--reinstall); fi
   # Fetch dependencies while the app is available. APT still needs to resolve
   # the local file at install time, so the final command uses the same proxy.
   cage_chatgpt_apt install "${install_options[@]}" --download-only "$archive"
   if [ "$action" = update ]; then cage_stop_chatgpt_desktop; fi
   cage_chatgpt_apt install "${install_options[@]}" "$archive"
   test "$(dpkg-query -W -f='${Status}\t${Version}' chatgpt)" = "install ok installed"$'\t'"$version"
+  cage_chatgpt_executable || { echo 'ChatGPT 启动程序仍不可用，请重试修复。' >&2; exit 1; }
   rm -f -- "$archive"
   printf 'ChatGPT %s 已安装。\n' "$version"
 )

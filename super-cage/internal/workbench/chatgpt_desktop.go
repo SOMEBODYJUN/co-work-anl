@@ -19,6 +19,7 @@ import (
 
 type chatgptDesktopState struct {
 	Installed         bool    `json:"installed"`
+	RepairRequired    bool    `json:"repair_required,omitempty"`
 	Version           string  `json:"version"`
 	Running           bool    `json:"running"`
 	Failed            bool    `json:"failed"`
@@ -29,15 +30,17 @@ type chatgptDesktopState struct {
 }
 
 const chatgptDesktopSnapshot = `python3 - <<'CAGE_DESKTOP_STATE'
-import json, subprocess
+import json, os, subprocess
 from pathlib import Path
 def run(*args):
     return subprocess.run(args, capture_output=True, text=True).stdout.strip()
 package=run('dpkg-query','-W','-f=${Status}\n${Version}','chatgpt').splitlines()
-installed=bool(package and package[0]=='install ok installed')
+installed=len(package)>1 and package[0]=='install ok installed'
+launcher=Path('/usr/bin/chatgpt')
+repair_required=installed and not (launcher.is_file() and os.access(launcher, os.X_OK))
 state=run('systemctl','is-active','cage-chatgpt-desktop.service')
 result=run('systemctl','show','--property=Result','--value','cage-chatgpt-desktop.service') if state=='failed' else ''
-print(json.dumps({'installed':installed,'version':package[1] if installed else '', 'running':state=='active','failed':state=='failed','managed':state=='active' and Path('/run/cage-desktop/keyring-ready').exists(),'failure_reason':'oom-kill' if result=='oom-kill' else ''}))
+print(json.dumps({'installed':installed,'repair_required':repair_required,'version':package[1] if installed else '', 'running':state=='active','failed':state=='failed','managed':state=='active' and Path('/run/cage-desktop/keyring-ready').exists(),'failure_reason':'oom-kill' if result=='oom-kill' else ''}))
 CAGE_DESKTOP_STATE`
 
 func (s *Server) chatgptDesktopSupported(w http.ResponseWriter) bool {
@@ -119,15 +122,12 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			if action == "update" {
 				script = cage.ChatGPTDesktopUpdateScript()
 			}
-			return s.runDesktopPackageMaintenance("set -euo pipefail\n" + cage.EnsureFirefoxPackagesScript + script)
+			return s.runDesktopPackageMaintenance(script)
 		case "start":
 			return s.startChatGPTDesktop()
 		case "remove":
 			s.setMessage("正在卸载 ChatGPT，保留客机内的项目和登录资料…")
-			return s.runDesktopScript("卸载 ChatGPT", cage.ChatGPTDesktopStopScript()+`
-sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=30 remove -y --no-download chatgpt </dev/null
-sudo rm -f /etc/sudoers.d/cage-chatgpt-desktop /usr/local/share/applications/cage-codex-login.desktop /etc/apt/sources.list.d/cage-chatgpt.list /usr/share/keyrings/cage-chatgpt-archive-keyring.asc
-`, 90*time.Second)
+			return s.runDesktopScript("卸载 ChatGPT", cage.ChatGPTDesktopRemoveScript(), 90*time.Second)
 		default:
 			s.setMessage("正在关闭 ChatGPT…")
 			return s.runDesktopScript("关闭 ChatGPT", cage.ChatGPTDesktopStopScript(), 30*time.Second)
