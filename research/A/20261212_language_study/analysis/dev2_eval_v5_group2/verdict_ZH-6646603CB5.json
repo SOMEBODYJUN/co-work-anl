@@ -1,0 +1,160 @@
+{
+  "source_id": "ZH-6646603CB5",
+  "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-6646603CB5.json",
+    "sha256": "4393d247b98ae9e968db60876a626d1f8c0153afbb506b2e2fb3b96c4807a2a0",
+    "chars": 454
+  },
+  "reference_sha256": "3a2f15b6386b9b28ce5d604bde04e1183be6ac12b04210f242907e3b43ba9c7c",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-6646603CB5.json",
+    "sha256": "3a2f15b6386b9b28ce5d604bde04e1183be6ac12b04210f242907e3b43ba9c7c",
+    "chars": 883
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-6646603CB5.json",
+    "sha256": "2867c25888afba7890dca5ab7cf140ae2eaa5c27b2c1e51bdfe36fda14339234",
+    "chars": 1301
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-6646603CB5.first.json",
+      "sha256": "06400eac8a1828e09a350314a1299dd45432c6fab7ce312c1b63325231483a24",
+      "chars": 3579
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-6646603CB5.first.json",
+      "sha256": "3a7acd7bc370735193a12e9bfbab199f71debdaaa4a1a769ebb4ded783e1c662",
+      "chars": 3511
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-6646603CB5.json",
+      "sha256": "364c4f4c89cec28f3df4167c8ffc0a2cc6fd8c5ba033e921f0b5f691cc4a0d7d",
+      "chars": 4191
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-6646603CB5.json",
+      "sha256": "46b62cad76c5b7bff019ce0ad26c72ce44970d45add0d02ec25f3040f939038c",
+      "chars": 4743
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-6646603CB5.json",
+      "sha256": "f83e250649b42994cde1875a91ab79b8ad619155fd3943dad9e9ceca2a7a5039",
+      "chars": 4594
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-6646603CB5.json",
+      "sha256": "910ee14843e03faf8b21e791c40c51747cba041f68b8efd260e49ce1fb19e2c7",
+      "chars": 5733
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    }
+  },
+  "initial_review": "认可原覆盖与M0、extra的增量。把“更集中”“相隔各一学期”按范围或语义歧义另列，未判错误计数。",
+  "findings": [
+    {
+      "kind": "verified_repetition",
+      "arm": "primary; independent; m0,m0_extra,m1,m2",
+      "anchor": "P.f / I04 / F05",
+      "judgment": "本裁决另用functions.exec在已展示原文按/大[一二三][上下]：/拆段，去“以上”后按中文逗号拆项，Set去重。各段2、4、5、4、6、3，数分重复两次、高代一次，24条21名。两首稿都有，F05复核未发现新门数。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "primary -> m0,m1,m2",
+      "anchor": "P.process / M0.process / M1.process / F02–04",
+      "judgment": "“大三更集中的分析、统计、算法与机器学习”可读为几类课程同现，但按列项量大二与大三各9条，分析类大二下已有实变、复变、数值分析。无分类标准、学分和课时，不宜推出强度变化。各后稿去掉含混的比较。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m0; m0_extra; m1; m2",
+      "anchor": "P.questions[1] / M0.h / extra.h / M1.process / F06",
+      "judgment": "P已经问概率课序。M0把概率论、数理统计、随机过程落在第四至第六期，指出随机过程与机器学习同为大三下，不能按书写顺序定先修。extra将“相隔各一学期”改连续，消除歧义。M1过程也见连续，F06另有同学期限制。"
+    },
+    {
+      "kind": "conditional_calculation",
+      "arm": "m0_extra; m1",
+      "anchor": "extra.i / M1.h,questions[2]",
+      "judgment": "前四期15条12名，之后9个新名；前五期21条18名，之后微分几何、随机过程、机器学习3个新名。M1和extra分别核了不同截止点，M1再问提前或缓修。均可研究接触机会，未给个人补成绩。"
+    },
+    {
+      "kind": "retained_and_clarified",
+      "arm": "m2",
+      "anchor": "I04,questions / F06,questions[2],research_value",
+      "judgment": "I的“连续计算训练机会”可作跨年读，未说逐学期必写程序。F06保留跨年线索，指出大二下数值分析不保证编程，保留I以方向选修反查是否全系必修的问题。此为分解，不计纠错。"
+    }
+  ],
+  "common_check": "逐期核24条均进入六稿。“以上内容应该都是必修”只管所列，I03虽放大三，过程已对全表注明保留。未发现以未列作无、认定学校或私人修读的共同缺口。",
+  "cost": {
+    "started_utc": "2026-12-12T17:39:27.475467Z",
+    "article_chars": 155,
+    "title_chars": 14,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 26351,
+    "displayed_chars": 28989,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-6646603CB5.json && cat inputs/ZH-6646603CB5.json",
+        "utc": "2026-12-12T17:39:27.475467Z",
+        "raw_chars": 515
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-6646603CB5.json analysis/dev2_eval_v4/initial_ZH-6646603CB5.json outputs/primary/ZH-6646603CB5.first.json outputs/independent/ZH-6646603CB5.first.json outputs/m0/ZH-6646603CB5.json outputs/m0_extra/ZH-6646603CB5.json && cat analysis/dev2_eval_v4/reference_ZH-6646603CB5.json analysis/dev2_eval_v4/initial_ZH-6646603CB5.json outputs/primary/ZH-6646603CB5.first.json outputs/independent/ZH-6646603CB5.first.json outputs/m0/ZH-6646603CB5.json outputs/m0_extra/ZH-6646603CB5.json",
+        "utc": "2026-12-12T17:39:31.458071Z",
+        "raw_chars": 26324
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/ZH-6646603CB5.json outputs/m2/ZH-6646603CB5.json && cat outputs/m1/ZH-6646603CB5.json outputs/m2/ZH-6646603CB5.json",
+        "utc": "2026-12-12T17:39:33.912034Z",
+        "raw_chars": 14437
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:39:56.061030+00:00",
+    "seconds": 28.585563,
+    "output_chars": 5950
+  },
+  "utc": "2026-12-12T17:39:56.061030+00:00"
+}
