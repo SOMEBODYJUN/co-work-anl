@@ -1,3 +1,7 @@
+# 本轮最新授权：Work A 已正式启动
+
+用户已明确启动语言、推断、N+M及全库连接研究，指定子代理gpt-6.3-astra/xhigh、三研究席位滚动，及时提交推送。当前按 research/A/20261212_language_study/RESUME.md 接续；下文未启动/待分配描述为历史状态。本轮不启动B、不改历史冻结资产、不训练深度学习模型或擅自引入其他模型体系。
+
 # AGENTS.md｜当前项目规则
 
 先全文读 `research/knowledge_transfer/01_研究认知传承.md`，再读 `verification/READING_REVIEW.md`、`HANDOFF.md`、`README.md`、`prompts/CURRENT_DECISIONS.md`。认知要结合历轮修正、具体成功/失败例和实际产物使用；旧主文也可能残留已修正的叙述。不能从旧批评直接推出当前待修事项。

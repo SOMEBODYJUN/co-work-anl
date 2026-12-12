@@ -1,3 +1,7 @@
+# 当前工作：Boss1 执行 Work A
+
+Boss1已正式接受用户Work A语言研究与全库连接任务，恢复入口 research/A/20261212_language_study/RESUME.md。Boss2仍未被本轮分配。下面的启动/保存命令继续有效，待分配说明保留为配置时历史。
+
 # College Analysis｜Boss 工作入口
 
 这里已准备 Boss1、Boss2 的个人工作区、独立 clone 启动、RUN 保存和 checkpoint。两个编号当前均待用户分配任务，没有正式研究 RUN 或运行中的代理。

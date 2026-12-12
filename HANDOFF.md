@@ -1,3 +1,7 @@
+# 当前正式 Work A
+
+已按用户新授权启动语言及大规模语义连接研究。当前断点见 research/A/20261212_language_study/RESUME.md，实际输入/首次结果/工具/日志均在该目录。48开发与24留出已冻结，三席指定配置滚动执行。下面内容保留为此前接手历史，不再代表未启动状态。
+
 # 当前断点
 
 最新：用户要求配置可工作的 Boss 身份并讨论技术优先级，正式实验仍未启动。START-HERE.md 是实际启动/保存入口；Boss1/Boss2 待分配任务，编号不固定对应研究线。research/TECHNICAL_PRIORITY.md 是Main经挑战后的窄问题提案。平台核验见 verification/WORKSPACE_CHECKS.json，历史两包接手情况如下。
