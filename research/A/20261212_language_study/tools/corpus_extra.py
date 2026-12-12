@@ -1,4 +1,4 @@
-"""Country-specific terms are supplied by readers. Compute only retrieval candidates."""
+"""Compute structural and approximate retrieval candidates from original sources."""
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 import hashlib

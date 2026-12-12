@@ -1,0 +1,393 @@
+{
+  "start": "2026-12-12T11:39:00.000353+00:00",
+  "control": {
+    "thread_sources_verified": 8488,
+    "author_status_by_article": {
+      "missing_key": 89,
+      "singleton": 1296,
+      "eligible": 747,
+      "high_frequency_suppressed": 102
+    },
+    "author_sql_equals_installed_block": true,
+    "author_full_pairs": 6265,
+    "author_retained_pairs": 1114,
+    "author_suppressed_pairs": 5151,
+    "masked_sources": {
+      "holdout": {
+        "article": 34,
+        "comment": 103
+      },
+      "future": {
+        "article": 78,
+        "comment": 220
+      }
+    },
+    "literal_vs_direct_scan": [
+      {
+        "engine": "scan",
+        "scope": "both",
+        "kind": "both",
+        "operator": "all",
+        "terms": [
+          "哈"
+        ],
+        "matches": 363
+      },
+      {
+        "engine": "scan",
+        "scope": "text",
+        "kind": "comment",
+        "operator": "all",
+        "terms": [
+          "入营"
+        ],
+        "matches": 30
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "title",
+        "kind": "both",
+        "operator": "all",
+        "terms": [
+          "数学专业夏令营经历"
+        ],
+        "matches": 2
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "article",
+        "operator": "all",
+        "terms": [
+          "夏令营",
+          "211"
+        ],
+        "matches": 98
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "text",
+        "kind": "both",
+        "operator": "all",
+        "terms": [
+          "哈工威",
+          "拒"
+        ],
+        "matches": 0
+      },
+      {
+        "engine": "scan",
+        "scope": "both",
+        "kind": "both",
+        "operator": "any",
+        "terms": [
+          "哈工威",
+          "威海"
+        ],
+        "matches": 11
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "both",
+        "operator": "any",
+        "terms": [
+          "211",
+          "985"
+        ],
+        "matches": 618
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "both",
+        "operator": "any",
+        "terms": [
+          "a\"b",
+          " OR "
+        ],
+        "matches": 0
+      },
+      {
+        "engine": "scan",
+        "scope": "text",
+        "kind": "both",
+        "operator": "all",
+        "terms": [
+          " "
+        ],
+        "matches": 2
+      },
+      {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "both",
+        "operator": "all",
+        "terms": [
+          "不存在的工程负控#34ED7"
+        ],
+        "matches": 0
+      }
+    ],
+    "full_signature": "e80000482cd49df2fbf307d4d78dda5708b1e9e4e4e5f22ccd2fed293a7a43d1"
+  },
+  "teaching_titles": {
+    "seed": "ZH-52B17682D8",
+    "text_query": "数学专业夏令营经历",
+    "scope": "article title",
+    "mask": "none",
+    "records": [
+      {
+        "channel": "author",
+        "n_excluding_seed": 3,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": 3,
+          "ZH-746B4ED9A9": 2
+        },
+        "seconds": 0.00013889900003505318
+      },
+      {
+        "channel": "blocking",
+        "n_excluding_seed": 3,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": 3,
+          "ZH-746B4ED9A9": 2
+        },
+        "seconds": 0.012361612999939098
+      },
+      {
+        "channel": "sorted",
+        "n_excluding_seed": 4,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": 4,
+          "ZH-746B4ED9A9": null
+        },
+        "seconds": 0.014501658999961364
+      },
+      {
+        "channel": "union",
+        "n_excluding_seed": 5,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": 2,
+          "ZH-746B4ED9A9": 3
+        },
+        "seconds": 0.01644395899995743
+      },
+      {
+        "channel": "literal",
+        "n_excluding_seed": 1,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": null,
+          "ZH-746B4ED9A9": null
+        },
+        "seconds": 0.0006941169999663543
+      },
+      {
+        "channel": "near",
+        "n_excluding_seed": 989,
+        "ranks": {
+          "ZH-2C413BFE30": 1,
+          "ZH-E74C77DB19": 2,
+          "ZH-746B4ED9A9": 159
+        },
+        "seconds": 1.3214041379999344
+      }
+    ]
+  },
+  "incremental": {
+    "split": "sha256('arrival-1:'+article_id) startswith 0, plus disclosed teaching overrides",
+    "old_counts": {
+      "article": {
+        "sources": 2082,
+        "text_chars": 2609847,
+        "empty_texts": 8,
+        "keys_present": 1999
+      },
+      "comment": {
+        "sources": 5575,
+        "text_chars": 209186,
+        "empty_texts": 18,
+        "keys_present": 0
+      }
+    },
+    "arriving_counts": {
+      "article": 152,
+      "comment": 679
+    },
+    "old_seconds": 4.149500309000018,
+    "delta_seconds": {
+      "sqlite_append": 0.12743039299994052,
+      "structure": 0.12133146500002567,
+      "sparse_and_publish": 0.12647295900001154,
+      "total": 0.37523481699997774
+    },
+    "old": {
+      "config": {
+        "window": 5,
+        "chunk": 256,
+        "overlap": 32,
+        "features": 2097152,
+        "max_key": 20,
+        "version": 1
+      },
+      "signature": "1439498ee3e09215a22eeadc7fd1d34a09cbecc2dfdd38cfa3ccfdf27ce83f63",
+      "shards": [
+        {
+          "file": "0.npz",
+          "chunks": 20194,
+          "nnz": 5642085,
+          "matrix_bytes": 45218717
+        }
+      ],
+      "counts": {
+        "author_block": 931,
+        "title_block": 128,
+        "text_block": 6,
+        "sorted_title": 4454,
+        "blocking": 1060,
+        "sorted_only": 4276,
+        "blocking_only": 882,
+        "in_both": 178,
+        "union": 5336,
+        "sources_with_candidates": 2075,
+        "max_candidates": 22
+      }
+    },
+    "updated": {
+      "config": {
+        "window": 5,
+        "chunk": 256,
+        "overlap": 32,
+        "features": 2097152,
+        "max_key": 20,
+        "version": 1
+      },
+      "signature": "14df015446b9b5b234b956224661659ac1638b801a8aba9a7d5199f8f46b4006",
+      "shards": [
+        {
+          "file": "0.npz",
+          "chunks": 20194,
+          "nnz": 5642085,
+          "matrix_bytes": 45218717
+        },
+        {
+          "file": "7657.npz",
+          "chunks": 1647,
+          "nnz": 383047,
+          "matrix_bytes": 3072225
+        }
+      ],
+      "counts": {
+        "author_block": 1114,
+        "title_block": 142,
+        "text_block": 7,
+        "sorted_title": 4786,
+        "blocking": 1257,
+        "sorted_only": 4585,
+        "blocking_only": 1056,
+        "in_both": 201,
+        "union": 5842,
+        "sources_with_candidates": 2227,
+        "max_candidates": 23
+      }
+    },
+    "new_pairs": {
+      "author_block": 183,
+      "title_block": 14,
+      "text_block": 1,
+      "sorted_title": 633
+    },
+    "retired_pairs": {
+      "author_block": 0,
+      "title_block": 0,
+      "text_block": 0,
+      "sorted_title": 301
+    },
+    "old_matrix_unchanged": true,
+    "verified_equal_all_4_pair_sets": true,
+    "fts_integrity": "ok",
+    "verified_queries": [
+      {
+        "query": "数学专业夏令营经历",
+        "method": "literal",
+        "verified_sources": 2
+      },
+      {
+        "query": "数学专业夏令营经历",
+        "method": "near",
+        "verified_sources": 2791
+      },
+      {
+        "query": "哈工威",
+        "method": "literal",
+        "verified_sources": 2
+      },
+      {
+        "query": "哈工威",
+        "method": "near",
+        "verified_sources": 99
+      },
+      {
+        "query": "导师名额",
+        "method": "literal",
+        "verified_sources": 5
+      },
+      {
+        "query": "导师名额",
+        "method": "near",
+        "verified_sources": 1068
+      },
+      {
+        "query": "入营",
+        "method": "literal",
+        "verified_sources": 215
+      },
+      {
+        "query": "入营",
+        "method": "near",
+        "verified_sources": 215
+      }
+    ],
+    "teaching_probe": {
+      "seed": "ZH-52B17682D8",
+      "query": "数学专业夏令营资料分享",
+      "forced_arrival": "ZH-E74C77DB19",
+      "before": {
+        "literal": {
+          "candidates": 0,
+          "target_rank": null
+        },
+        "near": {
+          "candidates": 944,
+          "target_rank": null
+        },
+        "union": {
+          "candidates": 5,
+          "target_rank": null
+        }
+      },
+      "after": {
+        "literal": {
+          "candidates": 1,
+          "target_rank": 1
+        },
+        "near": {
+          "candidates": 1010,
+          "target_rank": 1
+        },
+        "union": {
+          "candidates": 5,
+          "target_rank": 2
+        }
+      }
+    }
+  },
+  "end": "2026-12-12T11:39:08.465978+00:00",
+  "seconds": 8.465646904999971,
+  "linux_peak_rss_kib": 256900
+}
