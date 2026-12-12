@@ -68,7 +68,9 @@ jobs:
       - name: Verify the independent Firefox graphical session on Debian 13
         run: |
           docker build --tag cage-firefox-session-test --file scripts/firefox-session-test.Dockerfile .
-          docker run --rm --network none --shm-size=512m --add-host auth.openai.com:127.0.0.1 cage-firefox-session-test
+          docker run --rm --network none --shm-size=512m \
+            --add-host auth.openai.com:127.0.0.1 --add-host identity.test:127.0.0.1 \
+            cage-firefox-session-test
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard

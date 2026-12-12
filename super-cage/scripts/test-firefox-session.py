@@ -17,6 +17,56 @@ import tempfile
 import threading
 
 
+def serve_flow(request):
+    """Both sites are loopback-only. The browser must perform every navigation."""
+    path, _, query = request.path.partition('?')
+    route = request.headers.get('Host'), path
+    content_type = 'text/html; charset=utf-8'
+    cookie = None
+    if route == ('auth.openai.com', '/flow/start'):
+        cookie = 'original=first'
+        body = b'''<!doctype html><script defer src="https://identity.test/flow/start.js"></script>'''
+    elif route == ('identity.test', '/flow/start.js'):
+        content_type = 'text/javascript; charset=utf-8'
+        body = b'''
+sessionStorage.setItem('roundtrip', location.search);
+location.replace('https://identity.test/flow/visit' + location.search);
+'''
+    elif route == ('identity.test', '/flow/visit'):
+        cookie = 'provider=second'
+        body = b'''<!doctype html><script>
+const isolated = !sessionStorage.getItem('roundtrip') && !localStorage.getItem('fixture');
+location.replace((isolated ? '/flow/confirm' : '/flow/not-isolated') + location.search);
+</script>'''
+    elif route == ('identity.test', '/flow/confirm') and query == 'state=roundtrip':
+        request.send_response(302)
+        request.send_header('Location', 'https://auth.openai.com/flow/return?' + query)
+        request.send_header('Cache-Control', 'no-store')
+        request.end_headers()
+        return
+    elif route == ('auth.openai.com', '/flow/return'):
+        body = b'''<!doctype html><script>
+const sameTab = sessionStorage.getItem('roundtrip') === location.search;
+const hidden = !document.cookie.includes('original=');
+fetch('/flow/done' + location.search + '&sameTab=' + sameTab + '&httpOnly=' + hidden);
+</script>'''
+    elif route == ('auth.openai.com', '/flow/done'):
+        request.send_response(204)
+        request.end_headers()
+        return
+    else:
+        request.send_error(404)
+        return
+    request.send_response(200)
+    request.send_header('Content-Type', content_type)
+    request.send_header('X-Content-Type-Options', 'nosniff')
+    request.send_header('Cache-Control', 'no-store')
+    if cookie:
+        request.send_header('Set-Cookie', cookie + '; Path=/flow/; Secure; HttpOnly; SameSite=Lax')
+    request.end_headers()
+    request.wfile.write(body)
+
+
 def main():
     if os.getuid() != 0 or not Path('/.dockerenv').exists():
         raise SystemExit('Run as root in the disposable Debian 13 test container.')
@@ -62,6 +112,7 @@ def main():
 
     reports = queue.Queue()
     documents = queue.Queue()
+    flow = queue.Queue()
     callbacks = queue.Queue()
     threads_done = threading.Event()
     notifications = queue.Queue()
@@ -83,6 +134,13 @@ def main():
 
     class Website(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path.startswith('/flow/'):
+                cookies = {part.strip() for part in self.headers.get('Cookie', '').split(';') if part.strip()}
+                flow.put((self.headers.get('Host'), self.path, cookies))
+                return serve_flow(self)
+            if self.headers.get('Host') != 'auth.openai.com':
+                self.send_error(404)
+                return
             if self.path.startswith('/proof?'):
                 reports.put((self.path, self.headers.get('Cookie', '')))
                 self.send_response(204)
@@ -135,7 +193,8 @@ if (!sessionStorage.getItem('refreshed')) {
         openssl('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=auth.openai.com',
                 '-keyout', 'server.key', '-out', 'server.csr')
         (fixture / 'server.extensions').write_text(
-            'basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:auth.openai.com\n')
+            'basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n'
+            'subjectAltName=DNS:auth.openai.com,DNS:identity.test\n')
         openssl('x509', '-req', '-in', 'server.csr', '-CA', 'ca.crt', '-CAkey', 'ca.key',
                 '-CAcreateserial', '-days', '1', '-extfile', 'server.extensions', '-out', 'server.crt')
         # -CreateProfile registers a name but need not select it as this
@@ -240,13 +299,35 @@ if (!sessionStorage.getItem('refreshed')) {
                     assert documents.get(timeout=1)[0] == request, 'Reload changed the OAuth request'
                 assert persistent.exists(), 'Firefox website storage was not persisted to its profile'
 
-                # Follow the default GIO scheme handler as a real native browser
-                # does, with the same HOME/config that the first launch created.
-                callback_url = 'codex://login?code=synthetic-fixture&state=retained'
+                # One open, one tab. The return must carry the original site's
+                # Lax cookie even though its HttpOnly value is hidden from JS.
+                opened = user_command('/usr/local/bin/cage-firefox-control', 'open',
+                                      input=b'https://auth.openai.com/flow/start?state=roundtrip\n',
+                                      capture_output=True)
+                assert opened.stdout.strip() == b'ok', opened.stdout
+                original = {'fixture=kept', 'original=first'}
+                for expected in (
+                    ('auth.openai.com', '/flow/start?state=roundtrip', {'fixture=kept'}),
+                    ('identity.test', '/flow/start.js', set()),
+                    ('identity.test', '/flow/visit?state=roundtrip', set()),
+                    ('identity.test', '/flow/confirm?state=roundtrip', {'provider=second'}),
+                    ('auth.openai.com', '/flow/return?state=roundtrip', original),
+                    ('auth.openai.com', '/flow/done?state=roundtrip&sameTab=true&httpOnly=true', original),
+                ):
+                    try:
+                        observed = flow.get(timeout=15)
+                    except queue.Empty:
+                        raise AssertionError(f'Missing request for {expected[:2]}, TLS outcomes={handshakes}') from None
+                    assert observed == expected, (observed, expected)
+
+                # Test the native handler separately from Firefox's user
+                # confirmation prompt, with the same synthetic state.
+                callback_url = 'codex://login?code=synthetic-fixture&state=roundtrip'
                 user_command('gio', 'open', callback_url, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                 assert callbacks.get(timeout=10) == (callback_url + '\n').encode(), 'OAuth callback changed in transit'
                 user_command('/usr/local/bin/cage-firefox-control', 'stop', stdout=subprocess.DEVNULL)
                 assert session.wait(timeout=12) == 0, 'The browser session did not close cleanly'
+                assert flow.empty(), 'Unexpected repeat navigation after the cross-site return'
                 with sqlite3.connect(f'file:{profile}/cookies.sqlite?mode=ro', uri=True) as database:
                     cookie = database.execute(
                         'select value, isSecure from moz_cookies where host=? and name=?',
@@ -257,7 +338,8 @@ if (!sessionStorage.getItem('refreshed')) {
                 path, cookies = reports.get(timeout=5)
                 assert path == '/proof?reopened=persisted', 'Firefox did not reload localStorage after restart'
                 assert 'fixture=kept' in cookies, 'Firefox did not send the saved cookie after restart'
-                print('PASS: Firefox graphical readiness, exact OAuth handoff, HTTPS, JavaScript, '
+                print('PASS: Firefox graphical readiness, exact OAuth handoff, HTTPS, external JavaScript, '
+                      'single-tab cross-site return and cookie isolation, '
                       'Secure Cookie, storage across reload/new tab/restart, and native scheme return', flush=True)
             finally:
                 try:
