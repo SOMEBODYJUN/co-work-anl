@@ -1,0 +1,38 @@
+{
+  "locked_utc": "2026-12-12T17:08:24.619177+00:00",
+  "origin": "guided_from_locked_dev2_M0_extra_question; not Main autonomous-first discovery",
+  "question": "校内企业项目的实践资源与校外实习的时间资源是否可能相互冲突，何种信息能区分？",
+  "source_question": {
+    "path": "outputs/m0_extra/ZH-337392BA6B.json",
+    "sha256": "67aac1262240f684d5f8b72d188136343bf8542a09c0b025f74577c6100300a2",
+    "claim_id": "f"
+  },
+  "queries": [
+    {
+      "id": "q1",
+      "channel": "literal",
+      "terms": [
+        "横向",
+        "实习"
+      ]
+    },
+    {
+      "id": "q2",
+      "channel": "near",
+      "terms": [
+        "导师 企业项目 实习 时间 不允许"
+      ]
+    },
+    {
+      "id": "q3",
+      "channel": "literal",
+      "terms": [
+        "放养",
+        "实习"
+      ]
+    }
+  ],
+  "mask": "future",
+  "budget": "前三路各前4命中，去重后最多6串全文回读；若种子或续篇属于未来族拒绝，不用看答案",
+  "criteria": "区分亲历与建议、校内企业项目与外部实习、明确允许/禁止/耗时与仅无报告。不从主题同现推因果。成功=得到能更新原问题的有证据关系；无区分证据则负结果。"
+}
