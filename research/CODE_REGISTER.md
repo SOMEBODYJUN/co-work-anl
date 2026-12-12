@@ -232,3 +232,8 @@ C271另用同目录rail_verify.py，seed271、Fraction与Decimal80；1035真实�
 ## C516–C517：闭目标上的确定记忆与近端查询复杂度
 
 [dd_memory/README.md](code/dd_memory/README.md)记录复算命令、环境和范围；[results.json](code/dd_memory/results.json)含脚本 SHA256、seed20261212 与 30,096 项有限检查。幂模、平台及急阶梯、三维完整图锚等号和逆、全实数松弛、单位圆非凸目标、37 维有限预算的固定图重建均有检查。反驳席在临时目录独立运行，输出逐字节相同。Python binary64 数值二分与积分不能替代全称证明、闭图及真实纤维的解析核验。所有计算取 λ=1，输出 final_residual 即 s=λr_F(y)。
+
+
+## C518–C519：原 PPA 的无限长度点收敛
+
+[dd_checkable_convergence/README.md](code/dd_checkable_convergence/README.md)给标准库复现命令。206,846 项有限核验包含 Fraction 原图平方恒等式、两种最近点的两步跳变、零缺陷真残差与六个矩阵的实秩；100,000 步 binary64 诊断另记法向半径、切模、相位与累计长度。实际环境和脚本哈希见 results.json。普遍全输出、留域与无限时间结论由规范解析证明承担。

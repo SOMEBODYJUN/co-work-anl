@@ -1288,3 +1288,9 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F182 · 从无历史单步势界推出确定算法整体失败
 
 [C515](research/topics/dd2/optimal_random_relaxation.md)的零系数只限制同一查询上、不带历史的固定 G 势下降。[F181](#f181)也只反驳固定欠松弛比例。二者都不排除以可观察历史存量支付当前步。[C516](research/topics/dd2/deterministic_memory.md)给无需额外查询或未知模数值的确定反证，使用的是 E=d²+U²/2；首步 G 可能完全没有下降。不能把该结果包装成残差保护更新的形式首创，SuperMann 已有直接算法先例。反向的量词也不能混用：C517 的任意位置确定查询固定图可依赖确定规则，先固定随机种子后建图并不产生随机算法的同一模型最坏期望下界。
+
+
+<a id="f183"></a>
+## F183 · 逐尺度严格和多项式性单独保证无限长 PPA 点收敛
+
+[C518](research/topics/dd2/polyhedral_point_convergence.md#dd1-polyhedral-vanishing-margin) 的 α=2 完整图给逐尺度 σ(t)<T、原线性真残差和严格 DD2 曲线，仍可有界不点收敛；≤T 更有一维二周期。[C519](research/topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence) 的 m=3、A=R 是多项式、零缺陷、仿射零面、全域唯一完整近端和不变柱窗，残差幂指数 1/3，仍持续绕圈。故只删长度门、只把统一严格改为逐尺度严格，或只加多项式/半代数性，都不是一般答案。有限多面体目标加幂余量 α<2、指定族的有限矩阵秩条件分别是已证的结构答案；不能把它们的范围省略。上述反例不反驳原严格 DD1。

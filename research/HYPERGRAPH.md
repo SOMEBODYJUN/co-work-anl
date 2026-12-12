@@ -1605,6 +1605,13 @@
 | --- | --- | --- | --- |
 | E830 | [DD2-MEMORY-CLOSED-TARGET-CONTRACT · 一般闭目标的临界最近锚与完整真残差合同](topics/dd2/deterministic_memory.md#dd-memory-contract) ∧ [DD2-DETERMINISTIC-MEMORY · C516 一个标量记忆确定支付临界 DD](topics/dd2/deterministic_memory.md#dd-deterministic-memory) | conditional → [DD2-GAUGE-ORACLE-COMPLEXITY · C517 一般模的匹配近端证书复杂度](topics/dd2/oracle_complexity.md#dd-memory-complexity) | C517-v1：固定精度、初距和步长，以首次可观察位移≤σ计费，最坏调用量Θ(1+Iσ+log正部)。三维完整连续单值图逐路径限制随机直线更新；任意位置确定查询取随预算增长维数及完整闭图。不授任意位置随机或内层耗时下界。；**derived-checked** |
 
+## 原 PPA 的结构点收敛
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E831 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [LOC · 留域预算与闭零集](rleb_ppa.md#loc) | conditional → [DD1-POLYHEDRAL-POINT · C518 多面体并集的逐尺度余量与无限长点收敛](topics/dd2/polyhedral_point_convergence.md#dd1-polyhedral-vanishing-margin) | C518-v1：有限维、固定 λ/ℓ，有限个闭凸多面体的并集 S；原线性真EB、每边存在输入最近锚、零输入驻定、逐点允许覆盖，D(t)/t²≤T(L)−ct^α，c>0、0≤α<2。显式位置预算给局部续接与留域；不声称任意闭目标或实际有限长。；**derived-checked** |
+| E832 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD2-MATRIX-POINT · C519 零缺陷幂模的有限矩阵秩与无限长点收敛](topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence) | C519-v1：仅限正文原算子族，λ=1,m≥2,M>0,A+Aᵀ半正定,c≥M²\|\|A\|\|²，\|\|u\|\|<M、\|\|v\|\|≤1。完整唯一近端和留域由原模型证明，原DD2 Φ0及幂真模成立；全初值点收敛等价谱/秩判据，每条正法距轨道实际无限长。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

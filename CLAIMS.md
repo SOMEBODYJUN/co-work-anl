@@ -4607,3 +4607,18 @@
 - **Status**：`derived-checked`。独立核计数、平台模、容差修正、三维同胚与真残差、实数松弛几何、有限预算任意点记录的维数和固定图重放；规范全文经构造者、反驳者和 BOSS 复核。
 - **Exact Statement / Evidence**：[完整陈述与证明](research/topics/dd2/oracle_complexity.md#dd-memory-complexity)。C516 同一数据类、固定 σ>0 与初距 t₀，首次观测 ||x−y||≤σ 的最坏调用量为 Θ(1+Iσ(t₀)+log⁺(b(t₀)/σ))，Iσ=∫₀ᵗ⁰ r/max{σ²,b(r)²}dr。上界由无需 b 的确定记忆规则取得。三维全域连续单值 F、唯一完整预解式上的单个固定模型逐路径限制所有带历史、可随机、任意实数标量松弛。允许任意查询点的确定规则也有同阶下界，维数随预算增长，完整闭图允许多值及部分空原纤维。
 - **Scope**：只计固定 λ 的外层近端调用，以返回已查询输出的残差证书为任务。最坏下界可随 σ 选图；随机直线下界图独立抽样与历史。任意位置随机查询的最坏期望下界、固定维任意位置的完整分类、任意点确定下界在全域连续单值 F 子类的强化均未提升。上下界不是内层计时结论。[三维下界](research/topics/dd2/oracle_complexity.md#dd-oracle-line-lower) · [任意位置确定下界](research/topics/dd2/oracle_complexity.md#dd-oracle-arbitrary-lower)。
+
+
+<a id="c518"></a>
+## C518-v1 · 多面体并集上的逐尺度 DD1 与无限长度点收敛
+
+- **Status**：`derived-checked`。构造席提出完整证明，BOSS 与反驳席分别核有限标签归纳、低高 L 两支、真残差及有限前缀留域；完整交叉平面反例逐输出核验。
+- **Exact Statement / Objects / Domain / Quantifiers**：[完整命题与证明](research/topics/dd2/polyhedral_point_convergence.md#dd1-polyhedral-vanishing-margin)。有限维、固定 λ,ℓ,R>0、L=ℓ/λ，非空 S⊆zer F 是有限个闭凸多面体的并。开窗输入上的允许原近端关系逐点非空、零输入驻定；所有允许输出都满足原线性真误差界与存在一个输入最近锚的下界 Φ。正尺度 D(t)/t²≤T(L)−ct^α，c>0、0≤α<2，其中 T 为原 DD1 两支临界函数。所有无限合法轨道点收敛至 S，误差 O(d(x_k,S)^(1−α/2))；显式 H(t₀)<dist(x₀,Uᶜ) 给逐步续接、留域与极限属于 U。
+- **Evidence / Counterevidence / Scope**：有限超平面轴向位移引理不要求投影唯一或轨道预先有界。λ=1、L=1/2、两个交叉平面的完整闭图在 1≤α<2 给所有轨道点收敛，而有轨道原长度及每个最近点选择的长度均无限；α=2 有同几何、同真残差、全覆盖且有界不收敛选择。仅把严格门改成 ≤T 也可一维二周期。凸类相应门有 C513 先例，本卡不声称全部任意闭目标 DD1 的联合前件被包含，也不认证公开首创。一般函数存在型证书与低支多步候选留 RUN，不是本卡前提或结论。
+
+<a id="c519"></a>
+## C519-v1 · 零缺陷 DD2 的有限矩阵判定与无限长轨道
+
+- **Status**：`derived-checked`。BOSS 与反驳席独立重构完整唯一根、真残差、同管留域、DD2 中支、核值域分解、变系数交换乘积、纯虚平面及实矩阵秩等式。
+- **Exact Statement / Objects / Domain / Quantifiers**：[原模型与证明](research/topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence)。λ=1、d≥1、m≥2、M>0，实矩阵 A+Aᵀ⪰0，c≥M²‖A‖²。令 a=‖v‖，F(u,v)=(a^(2m−2)Au,a^(m−1)Rv+c a^(2m−2)v)，R 为平面九十度旋转，S=ℝᵈ×{0}。全域完整预解唯一，‖u‖<M、‖v‖≤1 的输入窗全输出不变，Φ=0、ψ(ρ)=ρ^(1/m)，原 DD2 三段门成立。全部窗内初值点收敛 ⇔ spec(A)∩iℝ⊆{0} ⇔ rank stack(D_A,D_AA,…,D_AA^(d−1))=rank A，D_A=A+Aᵀ。正法距初值的极限在成立时为 (P_kerA u₀,0)；零法距初值驻定。每个正法距轨道的实际长度均无限。
+- **Evidence / Counterevidence / Scope**：m=3 为多项式；d=2,M=c=1 的 A=I 与 A=R 有同 Φ,ψ,Q、同法向递推及同点真残差公式，前者全部点收敛，后者存在有界旋转失败。ψ 的最高统一幂指数确为 1/m≤1/2。矩阵谱与秩等价有线性系统先例，已逐项对应 [LIT-DD-MATRIX-POINT](research/LITERATURE.md#lit-dd-matrix-point)；本卡另证原 PPA 的变系数桥和长度，不宣称经典判据首创。只分类此常系数族，不授位置相关或不交换矩阵，不是全部 DD2 的逻辑弱化。

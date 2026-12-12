@@ -993,3 +993,11 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - **固定锚及非精确基线。** [Pethick–Mavrothalassitis–Cevher, ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/7f44f98e5e70dea605d0c5baca231c58-Paper-Conference.pdf)，Assumption 3.1(iii) 式 (3)、式 (8)、Remark 4.1、Theorem 5.3；固定非空零点子集上的全图弱 Minty 条件不同于逐边存在最近锚。显式算法另需 Lipschitz 前向与极大单调后向结构。其前向调用复杂度不能直接与 C517 的精确预解式调用数比较；本轮不宣称去掉该文的内层计算。
 - **本轮数学增量及范围。** [C516](topics/dd2/deterministic_memory.md)在仅最近锚和完整真残差下维护未知模上界，不使用全固定点 Fejér 或投影凸性；[C517](topics/dd2/oracle_complexity.md)的任意模 Iσ+log 项及相应固定图/有限预算下界由正文独立构造。单位圆范围例非凸，下界的切向平移也不满足同原图的全固定点保护门。这些是所列定理的直接适用边界，不排除改图、改度量、消元及其他方法。
 - **扩展查新记录。** [迁移席报告](runs/RUN-20261212-dd-deterministic-memory/reports/translator.md)另核 HPE、带存量的 VM-HPE、Luke–Thao–Tam 的局部 almost averaged、Luke–Tam 和有保护的 Anderson。报告里的同图固定比例强化与可定义模分支保留候选，未作为新规范结果依赖。未穷尽外部优先权，也尚无自然优化族的实际耗时优势。
+
+
+<a id="lit-dd-matrix-point"></a>
+## LIT-DD-MATRIX-POINT · 无纯虚模态的矩阵检验先例
+
+**Paper fact。** F. Achleitner, A. Arnold, V. Mehrmann, *Hypocoercivity and hypocontractivity concepts for linear dynamical systems*, Electronic Journal of Linear Algebra 39 (2023), 33–61。[期刊原文](https://journals.uwyo.edu/index.php/ela/article/download/7531/6103/14859)，印刷 p.36 Proposition 6、Lemma 7、Remark 8 已读。半正定 Hermitian 部下，纯虚谱可由其核中的特征向量判别；Remark 8 (B2″)/(B3′) 给对应 Gram 正定和特征向量条件，作者明确部分等价为经典控制论事实。
+
+**本项目映射。** 对 C519 的 B=A|ran A，零核和值域正交分解均不变，B_H=(A+Aᵀ)|ran A/2⪰0；(B2″) 的正定性等价于共同核为零，经 Cayley–Hamilton 取 d−1 阶，即去零核后的 rank O_A=rank A。矩阵检验本身不是新增工具。原非线性完整 PPA 的根、h_k∼const/k、交换乘积和实际无限长度由 [C519 正文](topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence)独立证明，不直接套用固定步的线性系统结论。其余论文未逐命题审结，公开优先未穷尽。

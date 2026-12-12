@@ -5998,6 +5998,18 @@
       "label": "C517 一般模的匹配近端证书复杂度",
       "file": "topics/dd2/oracle_complexity.md#dd-memory-complexity",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-POLYHEDRAL-POINT",
+      "label": "C518 多面体并集的逐尺度余量与无限长点收敛",
+      "file": "topics/dd2/polyhedral_point_convergence.md#dd1-polyhedral-vanishing-margin",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-MATRIX-POINT",
+      "label": "C519 零缺陷幂模的有限矩阵秩与无限长点收敛",
+      "file": "topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15543,6 +15555,31 @@
       "output": "DD2-GAUGE-ORACLE-COMPLEXITY",
       "relation": "conditional",
       "scope": "C517-v1：固定精度、初距和步长，以首次可观察位移≤σ计费，最坏调用量Θ(1+Iσ+log正部)。三维完整连续单值图逐路径限制随机直线更新；任意位置确定查询取随预算增长维数及完整闭图。不授任意位置随机或内层耗时下界。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E831",
+      "topic": "原 PPA 的结构点收敛",
+      "inputs": [
+        "D01",
+        "D04",
+        "LOC"
+      ],
+      "output": "DD1-POLYHEDRAL-POINT",
+      "relation": "conditional",
+      "scope": "C518-v1：有限维、固定 λ/ℓ，有限个闭凸多面体的并集 S；原线性真EB、每边存在输入最近锚、零输入驻定、逐点允许覆盖，D(t)/t²≤T(L)−ct^α，c>0、0≤α<2。显式位置预算给局部续接与留域；不声称任意闭目标或实际有限长。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E832",
+      "topic": "原 PPA 的结构点收敛",
+      "inputs": [
+        "D01",
+        "D04"
+      ],
+      "output": "DD2-MATRIX-POINT",
+      "relation": "conditional",
+      "scope": "C519-v1：仅限正文原算子族，λ=1,m≥2,M>0,A+Aᵀ半正定,c≥M²||A||²，||u||<M、||v||≤1。完整唯一近端和留域由原模型证明，原DD2 Φ0及幂真模成立；全初值点收敛等价谱/秩判据，每条正法距轨道实际无限长。",
       "status": "derived-checked"
     }
   ]

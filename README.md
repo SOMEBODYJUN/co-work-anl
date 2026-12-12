@@ -1,5 +1,8 @@
 # PPA 研究地图：数学节点与真实超边
 
+**原 PPA 去掉有限长度的两条结构答案。** [C518](research/topics/dd2/polyhedral_point_convergence.md) 在有限多面体并集解集上，把 DD1 的统一严格门放为 T(L)−ct^α、α<2；α∈[1,2) 允许原轨道和任意最近点轨道无限长而点收敛。[C519](research/topics/dd2/matrix_point_convergence.md) 对明确常系数族，用有限矩阵秩替代 DD2 长度门，覆盖零缺陷且残差指数≤1/2 的无限长情形。两者均保原迭代、真残差及覆盖量词；只在所述结构内扩展，不称一般 DD 的无条件削弱。
+
+
 **DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。
 
 **从临界 DD 到确定算法。** [C516](research/topics/dd2/deterministic_memory.md)只记录一个可观察位移量，每步一次近端查询，得到确定的距离收敛与积分门下有限长度；目标允许非凸闭集。[C517](research/topics/dd2/oracle_complexity.md)给任意连续非减残差模的匹配查询复杂度，并分清三维随机直线规则与高维任意位置确定规则的下界。残差保护形式已有先例，本轮新增的是最近锚证书、非凸范围及精度复杂度。[研究裁决与未闭应用门](research/runs/RUN-20261212-dd-deterministic-memory/DECISION.md)。

@@ -9,3 +9,4 @@
 2026-12-12 | lookup | 多项式无长度反例/同标量数据对照 | 1 | candidate | reports/lookup.md（撰写中） | 解析与半代数本身不足 | 完整证明、去重
 2026-12-12 | BOSS | DD1/DD2 删改接续 | 2 | candidate | reports/constructor.md、reports/adversary.md、reports/translator.md | 三席原始报告已落盘；旧摘要不作依赖 | 独立核有限超平面引理、低 L 方向估计、完整图与矩阵谱
 2026-12-12 | adversary | 有限多面体并集 DD1 | 1 | derived-checked | reports/adversary.md，constructor.md §§1–3 | 仅内部逐式复核，不认证公开优先 | 继续核反例与 DD2 原模端点
+2026-12-12 | BOSS | C518 与 C519 | 1 | derived-checked | DECISION.md、规范两正文 | 仅内部数学；公开优先和自然总成本不作结论 | 完成资产校验与远端检查
