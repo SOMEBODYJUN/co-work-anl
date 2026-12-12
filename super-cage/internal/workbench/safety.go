@@ -1188,11 +1188,12 @@ func (s *Server) networkMonitorBlockedLocked() bool {
 }
 
 // Browser session operations leave the guest network and the browser used by
-// the safety probes intact. Continue checking them while Firefox starts or
-// stops so a slow graphical startup cannot consume the remaining gate lease.
+// the safety probes intact. Continue checking them while Firefox or ChatGPT
+// starts or stops so a slow graphical startup cannot consume the gate lease.
 func jobAllowsSafetyMonitoring(kind string) bool {
 	switch kind {
-	case "environment-tools", "claude-desktop-install", "claude-science-install", "claude-science-update", "browser-clear", "firefox-start", "firefox-stop":
+	case "environment-tools", "claude-desktop-install", "claude-science-install", "claude-science-update", "browser-clear",
+		"firefox-start", "firefox-stop", "chatgpt-desktop-start", "chatgpt-desktop-stop":
 		return true
 	}
 	return isDesktopPackageMaintenance(kind) || agentJobRenewsLease(kind)

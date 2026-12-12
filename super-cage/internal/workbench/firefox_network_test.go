@@ -8,9 +8,16 @@ import (
 	"github.com/sylvinus/agent-vm/internal/cage"
 )
 
-func TestFirefoxSessionJobsPreserveNetworkMonitoring(t *testing.T) {
-	for _, kind := range []string{"firefox-start", "firefox-stop"} {
+func TestFirefoxAndChatGPTSessionJobsPreserveNetworkMonitoring(t *testing.T) {
+	for _, kind := range []string{"firefox-start", "firefox-stop", "chatgpt-desktop-start", "chatgpt-desktop-stop"} {
 		t.Run(kind, func(t *testing.T) {
+			t.Run("eligible", func(t *testing.T) {
+				s := &Server{}
+				s.setJobForTest(Job{ID: "desktop-session", Kind: kind, Running: true})
+				if s.networkMonitorBlockedLocked() {
+					t.Fatal("desktop session operation blocked the safety monitor")
+				}
+			})
 			for _, transition := range []string{"healthy", "wrong-settings", "paused", "interface-lost"} {
 				t.Run(transition, func(t *testing.T) {
 					s, gate := unconfirmedMonitorServer(t)
@@ -19,7 +26,7 @@ func TestFirefoxSessionJobsPreserveNetworkMonitoring(t *testing.T) {
 						t.Fatal(err)
 					}
 					before := gate.Status()
-					s.setJobForTest(Job{ID: "firefox-session", Kind: kind, Running: true})
+					s.setJobForTest(Job{ID: "desktop-session", Kind: kind, Running: true})
 					s.networkPaused = transition == "paused"
 					s.proxyNetworkLost = transition == "interface-lost"
 					fakeMonitorReads(t, func(context.Context) (guestObservation, error) {
@@ -39,8 +46,8 @@ func TestFirefoxSessionJobsPreserveNetworkMonitoring(t *testing.T) {
 					after := gate.Status()
 					switch transition {
 					case "healthy":
-						if !jobAllowsSafetyMonitoring(kind) || after.Mode != cage.GateOpen || !after.Until.After(before.Until) || time.Since(s.safety.VerifiedAt) > time.Second {
-							t.Fatalf("Firefox session operation interrupted renewal: before=%+v after=%+v", before, after)
+						if after.Mode != cage.GateOpen || !after.Until.After(before.Until) || time.Since(s.safety.VerifiedAt) > time.Second {
+							t.Fatalf("%s interrupted renewal: before=%+v after=%+v", kind, before, after)
 						}
 					case "wrong-settings":
 						if after.Mode != cage.GateClosed {
