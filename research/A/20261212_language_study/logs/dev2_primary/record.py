@@ -67,6 +67,10 @@ prior=path(sid,k-1) if k else None
 if action=='read':
  start=tm()
  raw=''.join(f"{n} {x['source_id']} {x['year']} {x['title']} {x['meta']}\n{x['text']}\n" for n,x in enumerate(src))
+ if len(src)>1:
+  meta=[json.loads(x['meta']) for x in src[1:]]
+  if (ix>5 or (ix>=4 and k)) and all(x['source_id']==f'{sid}:comment-{n:04}' and not x['year'] and not x['title'] and m==dict(parent_comment_id=None,speaker_metadata=dict(is_author=None,masked_nickname_hash=None,sub_comment_count=m.get('speaker_metadata',{}).get('sub_comment_count'))) for n,(x,m) in enumerate(zip(src[1:],meta),1)):
+   raw=raw.split('\n1 '+sid+':comment-0001 ')[0]+'\n评论序号=ID后缀，均无作者、昵称、父评论、年度或标题，下列[n]是sub_comment_count。\n'+''.join(f"{n}[{m['speaker_metadata']['sub_comment_count']}] {x['text']}\n" for n,(x,m) in enumerate(zip(src[1:],meta),1))
  draft=display(check(prior)) if k else ''
  chunk=int(sys.argv[4]) if len(sys.argv)>4 else 0
  size=9500 if ix==0 else 30000

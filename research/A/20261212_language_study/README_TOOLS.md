@@ -52,3 +52,15 @@ tar -xzf "$S/rl.tar.gz" -C "$S"
 独立使用者按事前哈希建立1486篇旧批时，原本应屏蔽的55篇在场成员中旧算法只屏蔽53篇。原因是仅在部分缓存重算来源族，缺失桥接使两篇漏出。使用者未读取漏遮正文，先冻结全库集合做包装防护。旧版实测与源码SHA见logs/tool_user/future_mask_audit.json。
 
 当前core的masked_threads改为由冻结全量articles及materials计算闭包，部分缓存仅决定成员是否在场，不改变族边界；API签名及原缓存schema兼容。只调整实验输入隔离，不改变候选算法。真实旧批回归见outputs/tools/mask_regression_v2.json及tools/check_mask_regression.py，两条原漏遮thread均被拒绝，分页前检索过滤复核通过。源文件SHA不符时拒绝计算，不静默使用其他版本。独立原实验固定旧源码快照，其包装与结果不回写成新版表现。
+
+## 可选整串查询与语言对照成本
+
+新增 `tools/thread_query.py` 复用原FTS字面核验，允许查询词分布于正文与不同评论，返回每词来源、坐标和来源串。它不合并说话者或事件。默认屏蔽future；例：
+
+```sh
+python3 research/A/20261212_language_study/tools/thread_query.py --db "$A_SEARCH_DB" 学硕 专硕 学费 --cross-source-only --origin guided
+```
+
+实际三题比较16→16、0→0、26→27，新增一串全文回读仍未解决费用比较；结果和39项全库扫描对照见 `outputs/thread_retrieval/RESULTS.md`。这是可选候选入口，尚无语义召回改善的验证。
+
+`tools/phase_costs.py --phase dev2 --output <新文件>` 按真实first/回读/融合分别核算，路径不得已存在。按同一执行者合并重叠区间，跨臂路线也去重；单人追加与独立融合的交集材料另列。展示字符与文件字符不当作token，时间不当作精确计算预算；M1缺少时，不把它计为零成本的已完成路线。旧dev1成本记录与源码不覆盖。
