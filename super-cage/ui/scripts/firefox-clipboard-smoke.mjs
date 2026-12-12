@@ -3,7 +3,7 @@ import { createWorkbench } from "./workbench-fixture.mjs";
 import { startDisplay } from "./rfb-wire-fixture.mjs";
 
 const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
-  extendedClipboard: true, sharedClipboard: true,
+  extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true,
 });
 let text = "synthetic-authorization-code-1234";
 const copied = [];
@@ -57,6 +57,8 @@ try {
   assert.equal(await page.evaluate(() => window.cageEditAction("paste")), true);
   await until(() => display.stats.pastedTexts.length === 4);
   assert.equal(display.stats.pastedTexts[3], text);
+  assert.equal(display.stats.keys.filter(key => key.symbol === 118 && key.down).length, 4,
+    "each text transfer must trigger exactly one paste");
 
   // A remote selection may change without the user asking to copy it.
   display.clipboard("unrequested selection");

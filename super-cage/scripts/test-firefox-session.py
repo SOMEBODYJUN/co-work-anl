@@ -44,20 +44,69 @@ window.addEventListener('load', focusInput);
 # clipboard negotiation, transfer fences and Ctrl+V. No direct X11 injection.
 PASTE_VIEWER = '''<!doctype html><div id="screen"></div>
 <script type="module">
+let viewer, monitor, phase = 'idle', received = 0, sent = 0;
 try {
   const {default: RFB} = await import('/novnc/core/rfb.js');
   const credentials = await (await fetch('/credentials')).json();
-  const viewer = new RFB(document.getElementById('screen'), 'ws://' + location.host + '/vnc', {credentials});
+  viewer = new RFB(document.getElementById('screen'), 'ws://' + location.host + '/vnc', {credentials});
+  viewer.cageClipboardOnDemand = true;
+  // Observe only the action byte of extended clipboard headers. A negative
+  // length distinguishes them from raw clipboard text in legacy messages.
+  const cut = viewer._handleServerCutText;
+  viewer._handleServerCutText = function () {
+    if (!this._sock.rQwait('clipboard header', 8) && (this._sock.rQpeekBytes(4)[3] & 128)) {
+      received = this._sock.rQpeekBytes(8)[7] & 31;
+    }
+    return cut.call(this);
+  };
+  const send = RFB.messages.clientCutText;
+  RFB.messages.clientCutText = function (socket, data, extended) {
+    if (extended) sent = data[0] & 31;
+    return send.call(this, socket, data, extended);
+  };
   for (let i = 0; i < 160; i++) {
     if (viewer._supportsFence && viewer._clipboardServerCapabilitiesFormats[1]) break;
     await new Promise(resolve => setTimeout(resolve, 50));
   }
+  // The timeout handler releases the job before rejecting the promise.
+  monitor = setInterval(() => { phase = viewer._cagePasteJob?.phase ?? phase; }, 50);
   await viewer.cagePasteText('084216');
   await fetch('/sent', {method: 'POST'});
-} catch {
-  await fetch('/failed', {method: 'POST'});
+} catch (error) {
+  const category = error?.message === 'Clipboard transport is not ready' ? 'not-ready'
+    : error?.message === 'Remote application did not accept the paste' ? 'timeout' : 'other';
+  const actions = viewer?._clipboardServerCapabilitiesActions;
+  const diagnostic = {
+    category, phase, received, sent, connected: viewer?._rfbConnectionState === 'connected',
+    fence: !!viewer?._supportsFence, text: !!viewer?._clipboardServerCapabilitiesFormats?.[1],
+    request: !!actions?.[1 << 25], notify: !!actions?.[1 << 27], provide: !!actions?.[1 << 28],
+  };
+  await fetch('/failed', {method: 'POST', body: JSON.stringify(diagnostic)});
+} finally {
+  clearInterval(monitor);
 }
 </script>'''
+
+
+def paste_failure(details):
+    """Only known status values may reach CI, even if a client sends extra fields."""
+    if not isinstance(details, dict):
+        details = {}
+    category = details.get('category')
+    phase = details.get('phase')
+    if category not in ('not-ready', 'timeout', 'other'):
+        category = 'unknown'
+    if phase not in ('idle', 'data', 'fence', 'keys'):
+        phase = 'unknown'
+    capabilities = [name for name in ('connected', 'fence', 'text', 'request', 'notify', 'provide')
+                    if details.get(name) is True]
+    flags = []
+    for name in ('received', 'sent'):
+        value = details.get(name)
+        if type(value) is int and 0 <= value <= 31:
+            flags.append(f'{name}=0x{value:02x}')
+    fields = ', '.join([category, f'phase={phase}', f'enabled={capabilities}', *flags])
+    return f'noVNC clipboard transfer failed ({fields})'
 
 
 async def verify_paste(runtime, command, env, reports):
@@ -73,8 +122,14 @@ async def verify_paste(runtime, command, env, reports):
         return web.Response(text=PASTE_VIEWER, content_type='text/html')
 
     async def complete(request):
+        failure = None
+        if request.path == '/failed':
+            details = {}
+            with suppress(ValueError):
+                details = await request.json()
+            failure = paste_failure(details)
         if not result.done():
-            result.set_result(request.path == '/sent')
+            result.set_result(failure)
         return web.Response(status=204)
 
     async def bridge(request):
@@ -114,7 +169,8 @@ async def verify_paste(runtime, command, env, reports):
                                           env=env, start_new_session=True, stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL)
         try:
-            assert await asyncio.wait_for(result, 25), 'noVNC did not complete the clipboard transfer'
+            failure = await asyncio.wait_for(result, 25)
+            assert failure is None, failure
             try:
                 proof, _ = await asyncio.to_thread(reports.get, True, 8)
             except queue.Empty:

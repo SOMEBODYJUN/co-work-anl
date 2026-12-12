@@ -12,7 +12,7 @@ import { constants, inflateSync } from "node:zlib";
 // echoBinary: answer a client that offers the "binary" subprotocol with it,
 // as websockify does. Off, the server selects none, as Cage servers before
 // cage-display.v1 do; a browser then refuses a client that offered one.
-export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, displayControl = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
+export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
   const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], pastedTexts: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
   const sockets = new Set();
   const displays = new Set();
@@ -79,7 +79,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
       data.copy(message, 12);
       send(message);
     };
-    let wire = Buffer.alloc(0), rfb = Buffer.alloc(0), phase = 0, timer, frame;
+    let wire = Buffer.alloc(0), rfb = Buffer.alloc(0), phase = 0, timer, frame, clipboardPending = false;
     // Held-stream state: outstanding update requests, the hide timer and the
     // moment the guest window is back after a show.
     let asked = 0, hidden = false, holdTimer, emptyUntil = 0;
@@ -166,10 +166,20 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         if (rfb.length < length) return;
         if (type === 5) { stats.pointer = { x: rfb.readUInt16BE(2), y: rfb.readUInt16BE(4) }; stats.pointers.push({ ...stats.pointer, at: Date.now() }); }
         if (type === 3) { stats.requests.push({ incremental: Boolean(rfb[1]), at: Date.now() }); if (control || replay) asked = 1; }
-        if (type === 4) stats.keys.push({ down: Boolean(rfb[1]), symbol: rfb.readUInt32BE(4) });
+        if (type === 4) {
+          const key = { down: Boolean(rfb[1]), symbol: rfb.readUInt32BE(4) };
+          stats.keys.push(key);
+          if (requestClipboardOnPaste && clipboardPending && key.down && key.symbol === 118) {
+            clipboardPending = false;
+            clipboardAction(0x02000001);
+          }
+        }
         if (type === 6 && extendedClipboard && rfb.readInt32BE(4) < 0) {
           const flags = rfb.readUInt32BE(8);
-          if (flags === 0x08000001) clipboardAction(0x02000001);
+          if (flags === 0x08000001) {
+            if (requestClipboardOnPaste) clipboardPending = true;
+            else clipboardAction(0x02000001);
+          }
           if (flags === 0x10000001) {
             const data = inflateSync(rfb.subarray(12, length), { finishFlush: constants.Z_SYNC_FLUSH });
             const size = data.readUInt32BE(0);

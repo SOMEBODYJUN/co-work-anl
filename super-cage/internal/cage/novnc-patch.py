@@ -122,7 +122,23 @@ replace_once('    clipboardPasteFrom(text) {', '''    // Cage: serialize the cli
             }, 4000);
             this._cagePasteJob = {id, timer, resolve, phase: 'data'};
             this.clipboardPasteFrom(text);
+            // Xtigervnc requests the selection only when the application
+            // pastes. Keep input queued until the ensuing data is fenced.
+            if (this.cageClipboardOnDemand) {
+                this._cagePasteJob.keysSent = true;
+                this._cageSendPasteKeys();
+            }
         });
+    }
+
+    _cageSendPasteKeys() {
+        const modifiers = [...(this._cageModifiers || [])];
+        for (const [code, sym] of modifiers) this._cageSendKey(sym, code, false);
+        this._cageSendKey(0xffe3, 'ControlLeft', true);
+        this._cageSendKey(0x76, 'KeyV', true);
+        this._cageSendKey(0x76, 'KeyV', false);
+        this._cageSendKey(0xffe3, 'ControlLeft', false);
+        for (const [code, sym] of modifiers) this._cageSendKey(sym, code, true);
     }
 
     clipboardPasteFrom(text) {''')
@@ -180,13 +196,7 @@ replace_once('''        if (!(flags & (1<<31))) {
                 // Punctuation can commit while Shift is still physically held.
                 // Paste with a plain Ctrl+V, then restore the wire modifiers;
                 // queued host key releases will follow in their normal order.
-                const modifiers = [...(this._cageModifiers || [])];
-                for (const [code, sym] of modifiers) this._cageSendKey(sym, code, false);
-                this._cageSendKey(0xffe3, 'ControlLeft', true);
-                this._cageSendKey(0x76, 'KeyV', true);
-                this._cageSendKey(0x76, 'KeyV', false);
-                this._cageSendKey(0xffe3, 'ControlLeft', false);
-                for (const [code, sym] of modifiers) this._cageSendKey(sym, code, true);
+                if (!job.keysSent) this._cageSendPasteKeys();
                 job.phase = 'keys';
                 RFB.messages.clientFence(this._sock, (1 << 31) | 1, job.id + '-keys');
                 return true;

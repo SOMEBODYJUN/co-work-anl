@@ -148,6 +148,7 @@ export const RemoteView = forwardRef(function RemoteView(
         // clipboard for explicit copy/paste, including when the main desktop
         // has an active shared clipboard connection.
         if (standalone) {
+          client.cageClipboardOnDemand = true;
           const active = () => !disposed && current.current.visible;
           input.current = installRemoteInput({
             events: client,
