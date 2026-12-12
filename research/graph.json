@@ -5962,6 +5962,18 @@
       "label": "C512 Covertype 对偶正则性临界半径",
       "file": "topics/calibration/covertype_regularity.md#covertype-dual-regularity",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-CONVEX-PROJECTION-THRESHOLDS",
+      "label": "C513 闭凸目标的投影尾和两个轨道阈值",
+      "file": "topics/dd2/convex_target_integral_thresholds.md#dd2-convex-projection-threshold",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-CRITICAL-PROXIMAL-RELAXATION",
+      "label": "C514 临界缺陷下的单查询近端松弛",
+      "file": "topics/dd2/critical_proximal_relaxation.md#critical-relaxation",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15450,6 +15462,29 @@
       "output": "COVERTYPE-TUBE-REGULARITY",
       "relation": "conditional",
       "scope": "C512-v1：给定哈希的 581012×14 Covertype 实数化输入，严格自由行秩证和全第四区的有理饱和见证。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E826",
+      "topic": "闭凸目标的临界补偿",
+      "inputs": [
+        "DD2-CONVEX-SCALAR-REALIZATION",
+        "DD2-GENERAL-MONOTONE-EXACT-TAIL"
+      ],
+      "output": "DD2-CONVEX-PROJECTION-THRESHOLDS",
+      "relation": "conditional",
+      "scope": "C513-v1：闭凸目标，相同最近输入锚与完整真残差，连续非减 D、可逆原模 g≤2t、严格净余量及实际覆盖。给两个统一收敛级数与精确投影递推，反向可用连续单值全域同胚。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E827",
+      "topic": "闭凸目标的临界补偿",
+      "inputs": [
+        "DD2-CONVEX-SCALAR-REALIZATION"
+      ],
+      "output": "DD2-CRITICAL-PROXIMAL-RELAXATION",
+      "relation": "conditional",
+      "scope": "C514-v1：临界最近锚原图、真残差连续非减模、完整距离窗覆盖。先取真图输出再混合全步与中点；给基准积分与零缺陷必要侧。确定中点另要求控制平方残差模变化。",
       "status": "derived-checked"
     }
   ]

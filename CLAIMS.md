@@ -4571,3 +4571,17 @@
 - **Status**：`derived-checked`。独立核固定行的有理 KKT 构造、线段积分、闭端点极限与外根射线，复算的有理输出一致。
 - **Exact Statement / Evidence**：[冻结输入上的临界半径](research/topics/calibration/covertype_regularity.md#covertype-dual-regularity)。同一 581,012 行、14 列归一化 binary64 矩阵、锚点与方向，取 \(|t|\le1/4\)、横向半径 \(E\ge0\) 的闭管域。图在管域内强单调当且仅当 \(E\le E_*\)，而每个管内点对应的全空间对偶解都唯一当且仅当 \(E<E_*\)。\(E_*\) 由 4 阶有理系统定义，位于 \((0.134872915091074,0.134872915091075)\)。
 - **Scope**：以代码登记的矩阵和向量为判定对象。局部强单调的边界包含端点。全空间对偶唯一性的边界是开端点。
+
+<a id="c513"></a>
+## C513-v1 · 闭凸目标的精确投影尾与两个轨道阈值
+
+- **Status**：`derived-checked`。独立核两个投影上界、平面三角形实现、壳层求和、完整纤维及 Stieltjes 势。连续单值反向构造在有限维仿射零线实现。
+- **Exact Statement / Evidence**：[点收敛与长度](research/topics/dd2/convex_target_integral_thresholds.md#dd2-convex-projection-threshold)。闭凸目标、原真残差、可逆原模 \(g=\lambda\psi^{-1}\le2t\)、连续非减缺陷 \(D\) 与正余量 \(\delta=g^2-2D\)，以 \(\mu=(t^2+g^2)^{-1}(t^2+2D)\) 迭代。统一点收敛与有限投影长恰等价于 \(\sum\sqrt{\delta(\mu^n(t))}<\infty\)，统一全长恰等价于 \(\sum g(\mu^n(t))<\infty\)，两和从 \(n=1\) 起。给投影长的精确 Bellman 递推与同阶界。对 \(\varepsilon=\delta/g^2\) 非减的子类，两门分别为 \(\int_0^t r/(\sqrt{\varepsilon(r)}g(r))\,dr<\infty\) 与 \(\int_0^t r/(\varepsilon(r)g(r))\,dr<\infty\)。
+- **Scope**：固定 \(\lambda\)，距离窗覆盖另假设，不另施加小于 \(\mu\) 的下降目标。仿射类的最坏点误差精确。充要量词取共同数据类；同一给定算子可以表现更好。
+
+<a id="c514"></a>
+## C514-v1 · 临界原图上用单次近端查询恢复点收敛与有限长度
+
+- **Status**：`derived-checked`。独立核中点与全步的联合势降、无需 Lipschitz 的随机长度门、留域、零缺陷反向和单次图查询接口。
+- **Exact Statement / Evidence**：[临界近端松弛](research/topics/dd2/critical_proximal_relaxation.md#critical-relaxation)。闭凸目标，完整真残差下界 \(b(d(y))/\lambda\)，连续非减 \(b\)，每条允许真图边的最近输入锚积至少 \(-b(d(x))^2/2\)，距离窗上逐点覆盖。给定查询输出后独立公平选全步或中点，距离几乎必然趋零，\(\int_0^t r/b(r)\,dr<\infty\) 保期望有限总长与几乎必然点收敛。若 \(b^2\) 对平方半径 Lipschitz，确定取中点也成立。若 \(b\le2t\) 且基准积分发散，连续单值零缺陷图可使任意逐步 \(\alpha\in[1/2,1]\) 有界不收敛。
+- **Scope**：切向与法向分别支付，不需在线投影、调度步长或新图值。固定常数松弛的反例见 [F181](FAILED_ROUTES.md#f181)。外层调用数的严格改善在构造族成立；未计入一般内层成本。

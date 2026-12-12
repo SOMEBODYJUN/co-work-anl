@@ -1277,3 +1277,8 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 [C509](research/topics/calibration/directional_reuse.md#calibration-line-index) 的多个临界事件可重合，任意小的横向位移仍可能改动全部行。输出全权重还需遍历输出本身。仅凭结构无法推出端到端加速。
 
 [C510](research/topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) 的严格覆盖门可与整段对偶根共存，闭覆盖在边界可出现外根射线。[C511](research/topics/calibration/directional_reuse.md#calibration-dd-matrix-gate) 的所有根包络不能只靠闭覆盖。用标量谱窗代替联合割线矩阵，可把同一误差向量的最坏距比从 \(1/\sqrt5\) 放宽到趋于 1。
+
+<a id="f181"></a>
+## F181 · 在连续残差模下总取一个固定的松弛比例
+
+[阶梯模反例](research/runs/RUN-20261212-dd-critical-projection/reports/adversary.md)给一个连续单值完整图，具有仿射零集、线性量级的真残差模和有限的 \(\int_0^R r/b(r)\,dr\)。对每个固定 \(0<\alpha<1\)，可取有界初值使松弛轨道每次重复消耗同一陡阶的残差势差，导致无穷全长及切向振荡。光滑模下的确定中点证明不能删除控制残差急变的假设。全步自身的失败由 [C513](CLAIMS.md#c513) 的临界例给出；[C514](CLAIMS.md#c514) 的随机更新以实际全步支付模差。

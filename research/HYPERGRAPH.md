@@ -1585,6 +1585,13 @@
 | E824 | [CALIBRATION-SECANT-ELLIPSOID · C510 联合割线矩阵的根包络和覆盖](topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) | conditional → [CALIBRATION-DD-MATRIX-GATE · C511 联合割线信息下的 DD 降距门](topics/calibration/directional_reuse.md#calibration-dd-matrix-gate) | C511-v1：全根已覆盖、固定度量、给定真图值和真实误差向量。严格球覆盖数据类内的降距球包含必要且充分。；**derived-checked** |
 | E825 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [COVERTYPE-TUBE-REGULARITY · C512 Covertype 对偶正则性临界半径](topics/calibration/covertype_regularity.md#covertype-dual-regularity) | C512-v1：给定哈希的 581012×14 Covertype 实数化输入，严格自由行秩证和全第四区的有理饱和见证。；**derived-checked** |
 
+## 闭凸目标的临界补偿
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E826 | [DD2-CONVEX-SCALAR-REALIZATION · C426 闭凸线段与固定射线的单边标量实现](topics/dd2/target_geometry.md#dd2-convex-scalar-realization) ∧ [DD2-GENERAL-MONOTONE-EXACT-TAIL · C472 单调缺陷与可逆原模的准确混支全尾](topics/dd2/functional_power_recovery.md#general-monotone-defect-exact-tail) | conditional → [DD2-CONVEX-PROJECTION-THRESHOLDS · C513 闭凸目标的投影尾和两个轨道阈值](topics/dd2/convex_target_integral_thresholds.md#dd2-convex-projection-threshold) | C513-v1：闭凸目标，相同最近输入锚与完整真残差，连续非减 D、可逆原模 g≤2t、严格净余量及实际覆盖。给两个统一收敛级数与精确投影递推，反向可用连续单值全域同胚。；**derived-checked** |
+| E827 | [DD2-CONVEX-SCALAR-REALIZATION · C426 闭凸线段与固定射线的单边标量实现](topics/dd2/target_geometry.md#dd2-convex-scalar-realization) | conditional → [DD2-CRITICAL-PROXIMAL-RELAXATION · C514 临界缺陷下的单查询近端松弛](topics/dd2/critical_proximal_relaxation.md#critical-relaxation) | C514-v1：临界最近锚原图、真残差连续非减模、完整距离窗覆盖。先取真图输出再混合全步与中点；给基准积分与零缺陷必要侧。确定中点另要求控制平方残差模变化。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
