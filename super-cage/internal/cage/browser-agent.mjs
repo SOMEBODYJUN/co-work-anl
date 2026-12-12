@@ -8,7 +8,7 @@ import { open } from "node:fs/promises";
 import http from "node:http";
 import { auditBrowser } from "./browser-audit.mjs";
 import { BrowserVault } from "./browser-vault.mjs";
-import { LoginBrowser } from "./browser-login.mjs";
+import { DesktopLoginFocus, LoginBrowser } from "./browser-login.mjs";
 import { isScienceURL, publicScienceURL, readScienceConfig, scienceLink, scienceSignInWindow, scienceTabReusable, scienceTitle } from "./browser-science.mjs";
 import { PrivateBrowser } from "./browser-private.mjs";
 import { browserCookies } from "./browser-cookies.mjs";
@@ -161,6 +161,7 @@ let sequence = 0,
   ready = false;
 let shuttingDown = false;
 const events = new Set();
+const desktopLoginFocus = new DesktopLoginFocus();
 let navigation = { id: "", back: false, forward: false }, navigationSequence = 0;
 // Context IDs and unique blank-page URLs are registered before target creation.
 const auditExclusions = new Set();
@@ -594,7 +595,7 @@ async function activate(id, focus = false, desktopLink = false) {
   activeId = id;
   void refreshNavigation();
   rememberSelection();
-  broadcastState(focus, false, undefined, desktopLink);
+  broadcastState(focus, desktopLink);
 }
 async function activateLogin(tab) {
   if (!targets.has(tab.targetId)) targets.set(tab.targetId, loginBrowser.tab(tab));
@@ -802,9 +803,10 @@ function publicState() {
     })),
   };
 }
-function broadcastState(focus = false, desktopFocus = false, desktopApp, desktopLink = false, retryLogin = false) {
+function broadcastState(focus = false, desktopLink = false, desktop = {}) {
+  if (focus) desktopLoginFocus.clear();
   const payload =
-    "data: " + JSON.stringify({ ...publicState(), focus, desktopFocus, desktopApp, desktopLink, retryLogin }) + "\n\n";
+    "data: " + JSON.stringify({ ...publicState(), focus, desktopLink, desktopFocus: false, retryLogin: false, ...desktop }) + "\n\n";
   for (const stream of events) stream.write(payload);
 }
 setInterval(() => {
@@ -992,7 +994,7 @@ const server = http.createServer(async (req, res) => {
       res.setHeader("Connection", "keep-alive");
       res.flushHeaders();
       events.add(res);
-      res.write("data: " + JSON.stringify(publicState()) + "\n\n");
+      res.write("data: " + JSON.stringify({ ...publicState(), ...desktopLoginFocus.take() }) + "\n\n");
       res.on("close", () => events.delete(res));
       return;
     }
@@ -1033,8 +1035,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.url === "/desktop-focus") {
-      const app = ["chatgpt", "firefox"].includes(input.desktop_app) ? input.desktop_app : "claude";
-      broadcastState(false, true, app, false, app === "firefox" && input.retry_login === true);
+      broadcastState(false, false, desktopLoginFocus.announce(input, events.size > 0));
       res.end('{"ok":true}');
       return;
     }

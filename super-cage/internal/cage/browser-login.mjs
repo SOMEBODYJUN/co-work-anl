@@ -1,5 +1,29 @@
 import { createHash } from "node:crypto";
 
+// A desktop sign-in can change panes while the workbench event stream is
+// reconnecting. Keep only the latest display hint, never the opener's input.
+// CLI device logins already have a direct HTTP reply to the originating tab.
+export class DesktopLoginFocus {
+  #pending;
+
+  announce(input, connected, now = performance.now()) {
+    const desktopApp = ["chatgpt", "firefox"].includes(input.desktop_app) ? input.desktop_app : "claude";
+    const hint = { desktopFocus: true, desktopApp, retryLogin: desktopApp === "firefox" && input.retry_login === true };
+    if (desktopApp === "firefox") hint.deviceLogin = input.device_login === true;
+    this.#pending = !connected && desktopApp !== "claude" && !hint.deviceLogin
+      ? { hint, expires: now + 30_000 } : null;
+    return hint;
+  }
+
+  clear() { this.#pending = null; }
+
+  take(now = performance.now()) {
+    const pending = this.#pending;
+    this.clear();
+    return pending && pending.expires > now ? pending.hint : null;
+  }
+}
+
 // Official HTTPS OAuth/login hosts for Cage's built-in mainstream Agent CLIs.
 export const BUILTIN_LOGIN_HOSTS = new Set([
   "claude.ai", "claude.com", "console.anthropic.com", "platform.claude.com", "platform.anthropic.com",

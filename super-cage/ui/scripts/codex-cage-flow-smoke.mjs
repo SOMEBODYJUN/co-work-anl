@@ -11,22 +11,45 @@ async function mobileSessions() {
   try {
     const page = await browser.newPage({ userAgent: "CageMobile/1", viewport: { width: 390, height: 844 } });
     const project = { path: "/projects/example", name: "测试项目" };
-    const created = [];
+    const other = { path: "/projects/other", name: "初始项目" };
+    const created = [], uploads = [], messages = [];
+    const chunk = Promise.withResolvers();
     const errors = [];
     let codex = false;
     let acceptSession = false;
+    let session;
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem("super-cage-provider", "claude"));
-    await page.route("**/api/**", route => {
+    await page.route("**/api/**", async route => {
       const path = new URL(route.request().url()).pathname;
-      if (path.endsWith("/projects")) return route.fulfill({ json: { projects: [project], ready: true, codex, codex_only: true } });
+      if (path.endsWith("/projects")) return route.fulfill({ json: { projects: [other, project], ready: true, codex, codex_only: true } });
+      if (path.includes("/files/upload/")) {
+        const input = route.request().postDataJSON();
+        if (path.endsWith("/start")) return route.fulfill({ json: { id: String(uploads.push(input)) } });
+        if (path.endsWith("/chunk") && input.id === "2") await chunk.promise;
+        if (path.endsWith("/finish")) {
+          const { dir, name } = uploads[input.id - 1];
+          return route.fulfill({ json: { path: dir + "/" + name } });
+        }
+        return route.fulfill({ status: 204 });
+      }
       if (path.endsWith("/sessions") && route.request().method() === "POST") {
         const input = route.request().postDataJSON();
         created.push(input);
         if (!acceptSession) return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "请先登录 Codex 账号。" });
-        return route.fulfill({ json: { id: input.id, workspace: input.workspace, provider: "codex", turns: [] } });
+        session = { id: input.id, workspace: input.workspace, provider: "codex", revision: 1, turns: [] };
+        return route.fulfill({ json: session });
       }
       if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: [] } });
+      if (session && path.endsWith("/" + session.id)) return route.fulfill({ json: session });
+      if (path.endsWith("/messages")) {
+        const input = route.request().postDataJSON();
+        messages.push(input);
+        if (messages.length === 2) return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "本次发送被拒绝。" });
+        session.revision++;
+        session.turns.push({ id: input.request_id, prompt: input.text, status: "completed" });
+        return route.fulfill({ json: session });
+      }
       return route.fulfill({ json: { ready: true, turns: [] } });
     });
     await page.goto(`${url}/mobile.html`);
@@ -40,6 +63,20 @@ async function mobileSessions() {
     assert.equal(await page.getByRole("radiogroup", { name: "选择助手" }).count(), 0);
     assert.equal(await page.getByRole("button", { name: /Claude/ }).count(), 0);
     await composer.fill("查看项目说明");
+    const upload = name => page.locator('.composer input[type="file"]').setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from("test") });
+    const done = page.locator(".attachment.done");
+    await upload("previous.txt");
+    await done.waitFor();
+    const sendingChunk = page.waitForRequest(req => req.url().endsWith("/upload/chunk"));
+    await upload("pending.txt");
+    await sendingChunk;
+    const aborted = page.waitForRequest(req => req.url().endsWith("/upload/abort"), { timeout: 5000 });
+    await page.getByRole("combobox", { name: "选择项目" }).click();
+    await page.getByRole("option", { name: /测试项目/ }).click();
+    assert.deepEqual((await aborted).postDataJSON(), { id: "2" });
+    chunk.resolve();
+    await page.locator(".attachment").waitFor({ state: "hidden" });
+    assert.equal(await composer.inputValue(), "查看项目说明");
     await page.getByRole("button", { name: "发送", exact: true }).click();
     await page.getByRole("alert").filter({ hasText: "请先登录 Codex 账号。" }).waitFor();
     assert.equal(await composer.inputValue(), "查看项目说明");
@@ -49,6 +86,23 @@ async function mobileSessions() {
     const createdSession = newSessionResponse();
     await page.getByRole("button", { name: "发送", exact: true }).click();
     assert.equal((await createdSession).status(), 200);
+    await page.getByRole("article", { name: "你的消息" }).waitFor();
+    assert.equal(messages[0].text, "查看项目说明");
+
+    // Rejected attachment-only messages remain editable and can be sent again without uploading twice.
+    await upload("retry.txt");
+    await done.waitFor();
+    const send = page.getByRole("button", { name: "发送", exact: true });
+    await send.click();
+    await page.getByRole("alert").filter({ hasText: "本次发送被拒绝。" }).waitFor();
+    assert.equal(await done.count(), 1);
+    assert.equal(await send.isEnabled(), true);
+    await send.click();
+    await done.waitFor({ state: "hidden" });
+    assert.equal(messages.length, 3);
+    assert.equal(messages[1].text, messages[2].text);
+    assert.match(messages[2].text, /\.super-cage\/attachments\/[^/]+-retry\.txt/);
+    assert.deepEqual(uploads.map(input => input.project), [other.path, other.path, project.path]);
 
     await page.goto(`${url}/mobile.html`);
     await page.getByRole("button", { name: "展开侧栏" }).click();
@@ -66,6 +120,7 @@ async function mobileSessions() {
 
 async function deviceLogin(format) {
   const opened = [];
+  const failFirst = format === "OSC 8";
   const { browser, page, errors } = await createWorkbench({
     url, mockWebSockets: false,
     async beforeNavigate(page, state) {
@@ -73,7 +128,8 @@ async function deviceLogin(format) {
       await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: false } }));
       await page.route("**/api/firefox/codex-device", route => {
         opened.push(route.request().postDataJSON());
-        // A successful guest open must also work without a browser-focus event.
+        // The stream may be reconnecting during either the failed open or the retry.
+        if (failFirst && opened.length === 1) return route.fulfill({ status: 502, contentType: "text/plain; charset=utf-8", body: "客机未能打开 Codex 授权页。" });
         return route.fulfill({ json: { opened: true } });
       });
       await page.routeWebSocket("**/api/**", socket => {
@@ -88,18 +144,31 @@ async function deviceLogin(format) {
     await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
     await page.getByRole("menuitem", { name: "普通终端", exact: true }).click();
     const row = page.locator(".xterm-rows > div").filter({ hasText: format === "printed" ? "auth.openai.com/codex/device" : "设备授权" }).first();
-    await row.waitFor();
-    const rect = await row.boundingBox();
-    await page.mouse.move(rect.x + 20, rect.y + rect.height / 2);
-    await page.waitForFunction(() => !!document.querySelector(".xterm-cursor-pointer"));
-    await page.mouse.down();
-    await page.mouse.up();
+    const openDevice = async () => {
+      await row.waitFor();
+      const rect = await row.boundingBox();
+      // Re-enter the link from a different terminal cell on a retry.
+      await page.mouse.move(rect.x + 250, rect.y + rect.height * 1.5);
+      await page.mouse.move(rect.x + 20, rect.y + rect.height / 2);
+      await page.waitForFunction(() => !!document.querySelector(".xterm-cursor-pointer"));
+      await page.mouse.down();
+      await page.mouse.up();
+    };
     const firefox = page.getByRole("region", { name: "独立 Firefox" });
+    const back = firefox.getByRole("button", { name: "返回登录终端" });
+    const retry = firefox.getByText("未能打开设备授权。", { exact: false });
+    await openDevice();
+    if (failFirst) {
+      await retry.waitFor({ timeout: 5000 });
+      await back.click();
+      await openDevice();
+    }
     await firefox.waitFor();
-    await firefox.getByRole("button", { name: "返回登录终端" }).click();
+    await retry.waitFor({ state: "hidden" });
+    await back.click();
     await row.waitFor();
     await firefox.waitFor({ state: "hidden" });
-    assert.deepEqual(opened, [{}]);
+    assert.deepEqual(opened, failFirst ? [{}, {}] : [{}]);
     assert.equal(page.context().pages().length, 1);
     assert.deepEqual(errors, []);
   } finally {

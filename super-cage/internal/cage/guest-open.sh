@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 login=""
+device_login=""
 handoff_status=0
 chatgpt_running() {
   # The application can request sign-in before its first window triggers
@@ -24,6 +25,7 @@ fi
 case "${1:-}" in
   --codex-device-login)
     [ "$#" -eq 1 ] || exit 2
+    device_login=1
     if open_firefox https://auth.openai.com/codex/device; then
       set -- /desktop-focus "" "" firefox
     else
@@ -114,11 +116,12 @@ const {token}=JSON.parse(readFileSync("/etc/claude-cage/browser-control.json","u
 const payload={url:readFileSync(0,"utf8"),login:process.argv[2]};
 if(["/desktop-focus","/new"].includes(process.argv[1])&&["chatgpt","firefox"].includes(process.argv[4]))payload.desktop_app=process.argv[4];
 if(process.argv[1]==="/desktop-focus"&&process.argv[5]==="retry-login")payload.retry_login=true;
+if(process.argv[1]==="/desktop-focus"&&process.argv[6]==="1")payload.device_login=true;
 if(process.argv[1]==="/login-open"&&process.argv[3]){
   const extra=process.argv[3].split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
   if(extra.length)payload.allowed_hosts=extra;
 }
 const response=await fetch("http://127.0.0.1:18500"+process.argv[1],{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(payload)});
 if(!response.ok)process.exit(1);
-' "$1" "${3:-}" "$allowed_hosts" "${4:-}" "${5:-}"
+' "$1" "${3:-}" "$allowed_hosts" "${4:-}" "${5:-}" "$device_login"
 exit "$handoff_status"

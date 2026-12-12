@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUp, FileText, ImageIcon, LoaderCircle, Paperclip, Plus, Square, X } from "lucide-react";
 import { attachmentDir, files, formatSize } from "./services.mjs";
 import { haptic } from "./device-navigation.mjs";
@@ -14,7 +14,16 @@ const safeName = (name) => (name || "file").normalize("NFC").replace(/[\u0000-\u
 export function useAttachments(project) {
   const [items, setItems] = useState([]);
   const controllers = useRef(new Map());
-  useEffect(() => () => { for (const c of controllers.current.values()) c.abort(); }, []);
+  // A project switch keeps the text draft, but relative paths only belong to
+  // the old project. Retire its uploads before the new composer is usable.
+  useLayoutEffect(() => {
+    setItems(old => old.length ? [] : old);
+    const pending = controllers.current;
+    return () => {
+      for (const controller of pending.values()) controller.abort();
+      pending.clear();
+    };
+  }, [project]);
   const add = useCallback((list) => {
     if (!project) return;
     for (const file of list) {
@@ -25,7 +34,11 @@ export function useAttachments(project) {
       setItems((old) => [...old, { id, name: file.name || name, size: file.size, image: (file.type || "").startsWith("image/"), status: "uploading", progress: 0 }]);
       const update = (fields) => setItems((old) => old.map((item) => item.id === id ? { ...item, ...fields } : item));
       files.upload(project, attachmentDir, file, { name, signal: controller.signal, onProgress: (done, total) => update({ progress: total ? done / total : 1 }) })
-        .then((result) => { update({ status: "done", path: result.path || attachmentDir + "/" + name, progress: 1 }); haptic("light"); })
+        .then((result) => {
+          if (controller.signal.aborted) return;
+          update({ status: "done", path: result.path || attachmentDir + "/" + name, progress: 1 });
+          haptic("light");
+        })
         .catch((error) => { if (!controller.signal.aborted) update({ status: "error", error: error.message }); })
         .finally(() => controllers.current.delete(id));
     }
@@ -43,13 +56,13 @@ export function useAttachments(project) {
   return { items, add, remove, clear, uploading, suffix, enabled: !!project };
 }
 
-export function AttachmentStrip({ attachments }) {
+export function AttachmentStrip({ attachments, disabled }) {
   if (!attachments.items.length) return null;
   return <ul className="attachment-strip" aria-label="附件">
     {attachments.items.map((item) => <li key={item.id} className={"attachment " + item.status}>
       {item.status === "uploading" ? <LoaderCircle size={15} className="spin" /> : item.image ? <ImageIcon size={15} /> : <FileText size={15} />}
       <span className="attachment-name">{item.name}<small>{item.status === "error" ? item.error : item.status === "uploading" ? Math.round(item.progress * 100) + "%" : formatSize(item.size)}</small></span>
-      <button type="button" aria-label={"移除 " + item.name} onClick={() => attachments.remove(item.id)}><X size={14} /></button>
+      <button type="button" disabled={disabled} aria-label={"移除 " + item.name} onClick={() => attachments.remove(item.id)}><X size={14} /></button>
     </li>)}
   </ul>;
 }
@@ -65,7 +78,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, disabled, can
     el.style.height = Math.min(el.scrollHeight, 168) + "px";
   }, [value, input]);
   return <form className="composer" onSubmit={(event) => { event.preventDefault(); if (canSend) { haptic("light"); onSubmit(); } }}>
-    {attachments && <AttachmentStrip attachments={attachments} />}
+    {attachments && <AttachmentStrip attachments={attachments} disabled={disabled} />}
     <textarea ref={input} aria-label="消息" rows="1" placeholder={placeholder} value={value} disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={(event) => {
@@ -77,7 +90,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, disabled, can
       {attachments && <>
         <button type="button" className="composer-icon" aria-label="添加照片或文件" title={attachments.enabled ? "添加照片或文件" : "先选择项目"}
           disabled={!attachments.enabled || disabled} onClick={() => fileInput.current?.click()}>{attachments.items.length ? <Paperclip size={18} /> : <Plus size={20} />}</button>
-        <input ref={fileInput} type="file" multiple hidden onChange={(event) => { attachments.add([...event.target.files]); event.target.value = ""; }} />
+        <input ref={fileInput} type="file" multiple hidden disabled={!attachments.enabled || disabled} onChange={(event) => { attachments.add([...event.target.files]); event.target.value = ""; }} />
       </>}
       <div className="composer-chips">{chips}</div>
       {running

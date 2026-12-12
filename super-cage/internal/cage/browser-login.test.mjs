@@ -1,6 +1,34 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LoginBrowser } from "./browser-login.mjs";
+import { DesktopLoginFocus, LoginBrowser } from "./browser-login.mjs";
+
+test("a reconnect gets only the latest missed desktop pane hint once, without opener data", () => {
+  const focus = new DesktopLoginFocus();
+  const firefox = { desktop_app: "firefox", retry_login: true, url: "https://example.invalid/", login: "private" };
+  focus.announce(firefox, false, 1000);
+  assert.deepEqual(focus.take(2000), { desktopFocus: true, desktopApp: "firefox", retryLogin: true, deviceLogin: false });
+  assert.equal(focus.take(2001), null);
+  focus.announce(firefox, false, 3000);
+  focus.announce({ desktop_app: "chatgpt" }, false, 4000);
+  assert.deepEqual(focus.take(5000), { desktopFocus: true, desktopApp: "chatgpt", retryLogin: false });
+});
+
+test("delivered, expired, superseded and CLI device focus do not reopen a pane on reconnect", () => {
+  const focus = new DesktopLoginFocus();
+  const firefox = { desktop_app: "firefox" };
+  assert.equal(focus.announce(firefox, true, 0).desktopFocus, true);
+  assert.equal(focus.take(1), null);
+  focus.announce(firefox, false, 0);
+  assert.equal(focus.take(30_000), null);
+  focus.announce(firefox, false, 0);
+  focus.clear(); // A newer browser tab took focus.
+  assert.equal(focus.take(1), null);
+  focus.announce(firefox, false, 0);
+  assert.equal(focus.announce({ ...firefox, device_login: true }, false, 1).deviceLogin, true);
+  assert.equal(focus.take(2), null);
+  focus.announce({ desktop_app: "other" }, false, 0);
+  assert.equal(focus.take(1), null);
+});
 
 function loginFixture() {
   const pages = new Map(), navigations = [], closed = [];

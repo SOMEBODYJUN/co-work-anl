@@ -509,6 +509,29 @@ function App() {
     setSettingsSection(section);
     setSettingsOpen(true);
   };
+  const openCodexDeviceLogin = async id => {
+    firefoxReturnTerminal.current = id;
+    let retry = false;
+    try {
+      const result = await api("/firefox/codex-device", {});
+      if (!result?.opened) throw new Error("未收到客机打开设备授权页的确认，请重试。");
+    } catch (error) {
+      // A failed guest open normally emits a Firefox retry hint. The HTTP
+      // reply reaches this terminal even while the event stream reconnects.
+      if (error.status !== 502 || !nativeAvailable() || isCloudWorkbench() || system !== "debian-13") {
+        if (firefoxReturnTerminal.current === id) firefoxReturnTerminal.current = "";
+        throw error;
+      }
+      retry = true;
+    }
+    if (firefoxReturnTerminal.current !== id || activeRef.current !== id || !readyRef.current || isCloudWorkbench()) return;
+    setManagementPage("");
+    setSettingsOpen(false);
+    setHome(false);
+    setDesktopApp("firefox");
+    setRetryFirefoxLogin(retry);
+    setDesktopOpen(true);
+  };
   // 设置 → 环境与恢复, scrolled to 计算资源 (the gate's advice can point there).
   // The settings load on first use, so the section is looked for a little while.
   const openResourceSettings = () => {
@@ -1474,9 +1497,12 @@ function App() {
     stream.onmessage = (event) => {
       const b = JSON.parse(event.data);
       setBrowserError("");
-      if (b.desktopFocus === true && (b.desktopApp !== "firefox" || !isCloudWorkbench())) {
+      const staleDeviceLogin = b.deviceLogin === true && (!firefoxReturnTerminal.current || firefoxReturnTerminal.current !== activeRef.current);
+      if (b.desktopFocus === true && (b.desktopApp !== "firefox" || (!isCloudWorkbench() && !staleDeviceLogin))) {
         if (["chatgpt", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
         if (b.desktopApp === "firefox" || b.desktopApp === "chatgpt") {
+          // Older guests omit deviceLogin, so keep their pending CLI return.
+          if (b.desktopApp === "chatgpt" || b.deviceLogin === false) firefoxReturnTerminal.current = "";
           setManagementPage("");
           setRetryFirefoxLogin(b.desktopApp === "firefox" && b.retryLogin === true);
         }
@@ -2433,21 +2459,7 @@ function App() {
                           setHerdrViews((previous) => ({ ...previous, [tab.id]: (previous[tab.id] || 0) + 1 }));
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
-                        onCodexDeviceLogin={async () => {
-                          firefoxReturnTerminal.current = tab.id;
-                          const result = await api("/firefox/codex-device", {});
-                          if (!result?.opened) throw new Error("未收到客机打开设备授权页的确认，请重试。");
-                          // The guest focus event can arrive before the response or be
-                          // missed while the workbench's event stream reconnects.
-                          if (firefoxReturnTerminal.current === tab.id && activeRef.current === tab.id) {
-                            setManagementPage("");
-                            setSettingsOpen(false);
-                            setHome(false);
-                            setDesktopApp("firefox");
-                            setRetryFirefoxLogin(false);
-                            setDesktopOpen(true);
-                          }
-                        }}
+                        onCodexDeviceLogin={() => openCodexDeviceLogin(tab.id)}
                         onLoginTab={({ id }) => {
                           setLoginReturns((previous) => previous[id] === tab.id ? previous : { ...previous, [id]: tab.id });
                           showBrowserResult({ id, kind: "web", login: true, incognito: true, title: "账号授权" });

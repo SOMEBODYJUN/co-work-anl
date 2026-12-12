@@ -450,6 +450,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const codex = session?.provider === "codex";
   const assistant = codex ? "Codex" : "Claude Code";
   const attachments = useAttachments(session?.workspace || "");
+  const clearAttachments = attachments.clear;
   const autoSend = useRef(!!drafts.get(id)?.auto);
   const [away, setAway] = useState(false);
   useEffect(() => {
@@ -461,6 +462,8 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     const current = latest.current;
     if (current && snapshot.generation !== current.generation && expectedGeneration !== current.generation) return;
     if (submission.current && (snapshot.acknowledged_request_id === submission.current.request_id || snapshot.turns?.some((turn) => turn.id === submission.current.request_id))) {
+      // A rejected send must leave the draft and its uploaded paths intact.
+      clearAttachments();
       drafts.delete(id); submission.current = null; setUncertain(false); setDraft(""); setActionError(""); setSendProgress("");
     }
     if (current && snapshot.generation === current.generation && snapshot.revision < current.revision) return;
@@ -468,7 +471,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     const pending = snapshot.turns?.at(-1)?.approval?.id;
     if (checkApproval.current && pending !== checkApproval.current.id) checkApproval.current = null;
     setApprovalFeedback((old) => old?.id === pending ? old : null);
-  }, [id, drafts, onSnapshot]);
+  }, [id, drafts, onSnapshot, clearAttachments]);
   const fetchSession = useCallback(async (signal, incremental) => {
     const checking = checkApproval.current;
     const generation = latest.current?.generation;
@@ -597,7 +600,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const send = async (event) => {
     event?.preventDefault();
     const attached = attachments.items.some(item => item.status === "done");
-    if (actionBusy.current || confirming || readProgress || readError || running || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attached && !submission.current)) return;
+    if (actionBusy.current || uncertain || confirming || readProgress || readError || running || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attached && !submission.current)) return;
     actionBusy.current = true; setBusy(true); setActionError("");
     setSendProgress("正在发送消息…");
     try {
@@ -605,7 +608,6 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       const generation = latest.current?.generation;
       if (!submission.current) {
         submission.current = { request_id: crypto.randomUUID(), text: (draft.trim() || "请查看附件。") + attachments.suffix() };
-        attachments.clear();
       }
       drafts.set(id, {text:draft, pending:submission.current});
       const snapshot = await request(sessionPath(id) + "/messages", { body: submission.current });
@@ -704,7 +706,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
         disabled={!session || session.single_turn || !ready || uncertain || busy}
         onChange={(value) => { if (value) drafts.set(id, {text:value}); else drafts.delete(id); setDraft(value); }}
         onSubmit={() => void send()} running={running} stopping={last?.status === "stopping"} onStop={stop} busy={busy}
-        canSend={!(busy || confirming || !!readProgress || !!readError || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attachments.items.some(item => item.status === "done")))} />
+        canSend={!(busy || uncertain || confirming || !!readProgress || !!readError || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attachments.items.some(item => item.status === "done")))} />
     </div>
     {tasksOpen && <TaskSheet session={session} onClose={() => setTasksOpen(false)} />}
     {earlierOpen && session && <EarlierSheet session={session} onClose={() => setEarlierOpen(false)} />}
