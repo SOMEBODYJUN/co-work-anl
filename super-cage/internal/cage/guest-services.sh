@@ -2,6 +2,21 @@
 if cage_is_ubuntu && [[ ! -x /usr/local/lib/workbench-browser/chromium ]]; then
   cage_install_ubuntu_browser
 fi
+# Debian's libegl-mesa0 supplies the driver, while ANGLE's native EGL path
+# loads libEGL.so.1 from libegl1. Repair older images before restarting X.
+if (. /etc/os-release && [[ "$ID" == debian && "${VERSION_ID:-}" == 13 ]]); then
+  cage_missing_graphics=()
+  for package in libegl1 libegl-mesa0 libglx-mesa0 libgl1-mesa-dri; do
+    # shellcheck disable=SC2016 # dpkg-query expands this field
+    if [[ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null)" != installed ]]; then
+      cage_missing_graphics+=("$package")
+    fi
+  done
+  if (( ${#cage_missing_graphics[@]} )); then
+    sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o APT::Update::Error-Mode=any update </dev/null
+    sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove "${cage_missing_graphics[@]}" </dev/null
+  fi
+fi
 # Publish browser assets while the web endpoint is stopped, so clients cannot
 # mix old and new noVNC modules during an upgrade.
 if systemctl is-active --quiet cage-webvnc; then

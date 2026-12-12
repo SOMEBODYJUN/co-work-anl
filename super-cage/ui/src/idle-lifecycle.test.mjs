@@ -167,7 +167,7 @@ function nodeText(node) {
 
 // Compile a real JSX module from ui/src with Vite's OXC JSX transform and bind
 // its imports to our harness + test mocks so tests run the actual source file.
-async function loadJSXExports(filename, { React, api, writeClipboard, useWindowVisibility }) {
+async function loadJSXExports(filename, { React, api, writeClipboard, useWindowVisibility, nativeAvailable = () => false, isCloudWorkbench = () => false }) {
   const fullPath = path.join(srcDir, filename);
   const raw = fs.readFileSync(fullPath, "utf8");
   const { code } = await transformWithOxc(raw, fullPath, {
@@ -214,7 +214,8 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     RemoteView: ComponentStub,
     useDesktopZoom: () => React.useState(1),
     getClientContext: () => ({ connection_id: "test-connection" }),
-    nativeAvailable: () => false,
+    nativeAvailable,
+    isCloudWorkbench,
     displayKey: () => "test-display",
     displaySessions: { release() {} },
     ProxyYAMLInput: ComponentStub,
@@ -579,6 +580,86 @@ test("AgentAccountsPanel asks for no model list until a picker is opened", async
   await settle();
   assert.deepEqual(calls.filter((url) => url.includes("/models")), [], "no model list is fetched before a picker opens");
   assert.ok(calls.every((url) => url.startsWith("/agent-clis/pi/accounts")), calls.join(", "));
+});
+
+test("Firefox serializes slow reads and ignores stale state after a window switch", async (t) => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  const reads = [];
+  const { Firefox } = await loadJSXExports("firefox.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    api: (path, _body, _method, _headers, { signal }) => {
+      assert.equal(path, "/firefox");
+      const request = { ...deferred(), signal };
+      reads.push(request);
+      return request.promise;
+    },
+  });
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  harness.mount(Firefox, { visible: true, status: { ready: true } });
+  t.mock.timers.tick(6000);
+  assert.equal(reads.length, 1, "a slow guest must only have one outstanding read");
+  reads[0].reject(new Error("temporary read error"));
+  await Promise.resolve();
+  assert.match(nodeText(harness.tree()), /temporary read error/);
+  t.mock.timers.tick(4000);
+  assert.equal(reads.length, 2);
+  harness.setVisible(false);
+  assert.equal(reads[1].signal.aborted, true);
+  t.mock.timers.tick(12000);
+  assert.equal(reads.length, 2);
+  harness.setVisible(true);
+  reads[2].resolve({ installed: true, running: true });
+  await Promise.resolve();
+  assert.doesNotMatch(nodeText(harness.tree()), /temporary read error/);
+  reads[1].resolve({ installed: true, running: false });
+  await Promise.resolve();
+  const views = findNodes(harness.tree(), node => node.props?.desktopPath === "/firefox");
+  assert.equal(views.length, 1);
+  assert.equal(views[0].props.standalone, true);
+});
+
+test("ChatGPT offers a missing Firefox only on a local desktop and installs it on request", async (t) => {
+  for (const mode of ["local", "web", "remote"]) {
+    await t.test(mode, async (t) => {
+      const harness = createHooksHarness();
+      t.after(() => harness.unmount());
+      const calls = [];
+      let installed = false;
+      const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+        React: harness.React,
+        useWindowVisibility: harness.useWindowVisibility,
+        nativeAvailable: () => mode !== "web",
+        isCloudWorkbench: () => mode === "remote",
+        api: async (url, body) => {
+          calls.push([url, body]);
+          if (url === "/chatgpt-desktop") return { installed: true, running: true };
+          if (url === "/firefox") return { installed };
+          if (url === "/firefox/install") return { id: "browser" };
+          assert.fail("unexpected request " + url);
+        },
+      });
+      const props = job => ({ visible: true, status: { ready: true, vm_running: true, guest_system: "debian-13", job } });
+      const install = () => findNodes(harness.tree(), n => n.type === "button" && nodeText(n) === "下载并安装 Firefox")[0];
+      harness.mount(ChatGPTDesktop, props());
+      await settle();
+      if (mode !== "local") {
+        assert.equal(install(), undefined);
+        assert.deepEqual(calls, [["/chatgpt-desktop", undefined]]);
+        return;
+      }
+      assert.deepEqual(calls, [["/chatgpt-desktop", undefined], ["/firefox", undefined]]);
+      await install().props.onClick();
+      assert.equal(install(), undefined);
+      installed = true;
+      harness.update(props({ id: "browser", kind: "firefox-install", running: false }));
+      await settle();
+      assert.equal(install(), undefined);
+      assert.deepEqual(calls.filter(([, body]) => body !== undefined), [["/firefox/install", {}]]);
+      assert.equal(findNodes(harness.tree(), n => n.props?.desktopPath === "/chatgpt-desktop").length, 1);
+    });
+  }
 });
 
 test("ChatGPT Desktop can retry a failed status read by clicking the retry button", async (t) => {

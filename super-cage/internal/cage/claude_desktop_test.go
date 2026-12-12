@@ -97,7 +97,7 @@ exec "$TEST_NODE" "$@"
 				script = strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-open", filepath.Join(dir, "cage-chatgpt-open"))
 				runtime := ""
 				if tc.app {
-					runtime = filepath.Join(dir, "runtime")
+					runtime = filepath.Join(dir, "cage-runtime")
 					if err := os.Symlink(dir, runtime); err != nil {
 						t.Fatal(err)
 					}
@@ -118,9 +118,23 @@ exec "$TEST_NODE" "$@"
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
-				cmd.Env = append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
+				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
+				if identity == "cage" && tc.app {
+					// The real desktop launches the opener via client_runtime.
+					// Both paths are aliases by the time the app sees them.
+					opener := filepath.Join(dir, "cage-open")
+					if err := os.WriteFile(opener, []byte(script), 0700); err != nil {
+						t.Fatal(err)
+					}
+					cmd = exec.Command("python3", "-I", "client_runtime.py", "/bin/sh", "-ec", `
+test "$BROWSER" != "$HOME/cage-open"
+test "$XDG_RUNTIME_DIR" != "$HOME/cage-runtime"
+exec "$BROWSER" "$1"
+`, "desktop", tc.url)
+					env = append(env, "HOME="+dir, "TMPDIR="+dir, "BROWSER="+opener)
+				}
 				unavailable := tc.name == "chatgpt-firefox-unavailable"
-				cmd.Env = append(cmd.Env, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
+				cmd.Env = append(env, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
 				out, err := cmd.CombinedOutput()
 				if tc.fail {
 					if err == nil {
@@ -215,6 +229,7 @@ func TestClaudeDesktopScriptsParse(t *testing.T) {
 	for name, script := range map[string]string{
 		"claude-install": ClaudeDesktopInstallScript(), "claude-provision": ClaudeDesktopProvisionScript(), "claude-open": claudeDesktopOpen,
 		"chatgpt-install": ChatGPTDesktopInstallScript(), "chatgpt-update": ChatGPTDesktopUpdateScript(), "chatgpt-provision": ChatGPTDesktopProvisionScript(), "chatgpt-open": chatgptDesktopOpen,
+		"firefox-install": FirefoxInstallScript, "firefox-provision": firefoxComponents(), "firefox-session": firefoxSession, "firefox-control": firefoxControl,
 		"session": desktopSession, "start": desktopStart, "browser-open": guestOpen,
 	} {
 		t.Run(name, func(t *testing.T) {

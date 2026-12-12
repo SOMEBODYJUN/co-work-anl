@@ -6,7 +6,7 @@ import { api, nativeAvailable } from "./api";
 import { SafetyMessage } from "./safety-message";
 import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
-import { getClientContext } from "./client-context.mjs";
+import { getClientContext, isCloudWorkbench } from "./client-context.mjs";
 import { DesktopToolbar, useDesktopZoom } from "./claude-desktop";
 import { displayKey, displaySessions } from "./remote-session.js";
 import "./claude-desktop.css";
@@ -38,6 +38,7 @@ export function ChatGPTDesktop({
   const [desktop, setDesktopState] = useState(() => chatgptStatus.get(statusKey()) ?? null);
   const [error, setError] = useState("");
   const [statusError, setStatusError] = useState("");
+  const [firefoxMissing, setFirefoxMissing] = useState(false);
   const [pendingJob, setPendingJob] = useState(null);
   const opened = useRef(false);
   const jobRef = useRef(null);
@@ -57,8 +58,22 @@ export function ChatGPTDesktop({
     setDesktopState(value);
   };
 
-  const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-");
+  const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || status.job?.kind === "firefox-install";
   const busy = !status.vm_running || Boolean(pendingJob || status.job?.running);
+  const canPrepareFirefox = available && status.ready && desktop?.running && nativeAvailable() && !isCloudWorkbench();
+
+  // Check before the first login so the browser can be installed without
+  // holding an authorization URL or interrupting the running desktop app.
+  useEffect(() => {
+    if (!canPrepareFirefox || !screenVisible || busy) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    api("/firefox", undefined, undefined, undefined, { signal }).then(
+      value => { if (!signal.aborted) setFirefoxMissing(value.installed === false); },
+      () => { if (!signal.aborted) setFirefoxMissing(false); },
+    );
+    return () => controller.abort();
+  }, [canPrepareFirefox, screenVisible, busy]);
 
   const refresh = async (valid = () => true) => {
     if (!available) return null;
@@ -80,14 +95,14 @@ export function ChatGPTDesktop({
 
   const run = async (action) => {
     if (!available || !status.vm_running || jobRef.current) return;
-    const submitting = { previousID: workbenchJobID.current };
+    const submitting = { previousID: workbenchJobID.current, action };
     opened.current = true;
     statusRevision.current++;
     statusRequest.current = null;
     setPending(submitting);
     setError("");
     try {
-      const job = await api(`/chatgpt-desktop/${action}`, {});
+      const job = await api(action === "firefox-install" ? "/firefox/install" : `/chatgpt-desktop/${action}`, {});
       if (jobRef.current !== submitting) return;
       if (!job?.id) throw new Error("操作未返回任务编号，请核对状态后重试。");
       setPending({ ...submitting, id: job.id });
@@ -132,9 +147,11 @@ export function ChatGPTDesktop({
       if (matching && job.running) return;
       setPending(null);
       if (!matching || job.canceled) {
-        setError("操作已中断，请核对 ChatGPT 状态后重试。");
+        setError(pendingJob.action === "firefox-install" ? "安装已中断，请核对 Firefox 状态后重试。" : "操作已中断，请核对 ChatGPT 状态后重试。");
       } else if (job.error) {
         setError(job.error);
+      } else if (job.kind === "firefox-install") {
+        setFirefoxMissing(false);
       } else if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(job.kind)) {
         void run("start");
         return;
@@ -212,6 +229,10 @@ export function ChatGPTDesktop({
       </div>}
       {desktop?.running && desktop.managed === false && !desktop.native_user_session && <div className="connection-banner" role="status">
         当前应用尚未接入 Super Cage 账户解锁。请先保存并关闭应用，再重新打开。
+      </div>}
+      {canPrepareFirefox && firefoxMissing && !busy && <div className="connection-banner" role="status">
+        首次登录前，请安装客机内的独立 Firefox。安装后即可在 ChatGPT 中发起登录。
+        <button onClick={() => run("firefox-install")}>下载并安装 Firefox</button>
       </div>}
       {busy && ownJob && <div className="desktop-progress" role="status">
         <RefreshCw size={16} className="spin" />

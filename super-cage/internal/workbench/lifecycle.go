@@ -172,7 +172,7 @@ func (s *Server) startMonitors() {
 			// Desktop package maintenance watches the uplink separately so a slow
 			// safety round cannot delay revocation of its download channel.
 			job := s.jobs.snapshot()
-			if !job.Running || isDesktopPackageMaintenance(job.Kind) {
+			if !job.Running || jobAllowsSafetyMonitoring(job.Kind) {
 				s.monitorSafety()
 				ranOnce = true
 			}

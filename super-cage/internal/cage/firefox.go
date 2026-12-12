@@ -35,9 +35,12 @@ StateDirectory=cage-firefox
 StateDirectoryMode=0700
 RuntimeDirectory=cage-firefox
 RuntimeDirectoryMode=0700
+EnvironmentFile=/etc/claude-cage/environment
+UnsetEnvironment=BROWSER PULSE_SERVER CAGE_LANGUAGE
 Environment=HOME=/var/lib/cage-firefox
 Environment=XDG_RUNTIME_DIR=/run/cage-firefox
-ExecStart=/usr/bin/dbus-run-session -- /usr/local/bin/cage-firefox-session
+ExecStart=/usr/local/bin/cage-firefox-session
+ExecStop=/usr/local/bin/cage-firefox-control stop
 TimeoutStartSec=35
 TimeoutStopSec=15
 ProtectHome=yes
@@ -85,6 +88,17 @@ fi
 
 const FirefoxInstallScript = `
 # Keep the Debian package manager and its signature verification in charge.
+# Install only the guest's selected translation. Firefox owns its profile.
+firefox_translation=()
+case "$(sed -n 's/^LANG=//p' /etc/claude-cage/environment)" in
+  zh_CN.UTF-8) firefox_translation=(firefox-esr-l10n-zh-cn) ;;
+  zh_TW.UTF-8) firefox_translation=(firefox-esr-l10n-zh-tw) ;;
+  ja_JP.UTF-8) firefox_translation=(firefox-esr-l10n-ja) ;;
+  de_DE.UTF-8) firefox_translation=(firefox-esr-l10n-de) ;;
+  fr_FR.UTF-8) firefox_translation=(firefox-esr-l10n-fr) ;;
+esac
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o APT::Update::Error-Mode=any update </dev/null
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove firefox-esr dbus-x11 x11-utils xauth socat libgl1-mesa-dri libegl-mesa0 libglx-mesa0 </dev/null
+sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove \
+  firefox-esr "${firefox_translation[@]}" \
+  dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 </dev/null
 `

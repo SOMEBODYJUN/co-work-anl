@@ -2,10 +2,14 @@ package workbench
 
 import (
 	"encoding/json"
-	"github.com/sylvinus/agent-vm/internal/guestprofile"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/sylvinus/agent-vm/internal/guestprofile"
 )
 
 func sampleDevice() *deviceObservation {
@@ -66,6 +70,63 @@ func TestGraphicsEvidenceDistinguishesFallback(t *testing.T) {
 	items, class = evaluateDevice(p, nil)
 	if class != "unobserved" || checkState(items, "browser-evidence") != "unknown" {
 		t.Fatal("missing browser evidence passed")
+	}
+}
+
+func TestGraphicsAdapterEvidence(t *testing.T) {
+	v := sampleDevice()
+	for _, tc := range []struct {
+		api            bool
+		adapter, state string
+	}{
+		{true, "", "missing"}, // Old clients only report API presence.
+		{false, "insecure_context", "unknown"},
+		{false, "not_exposed", "unknown"},
+		{true, "unavailable", "observed"},
+		{true, "available", "observed"},
+		{true, "unknown", "unknown"},
+	} {
+		v.WebGPU, v.WebGPUAdapter = tc.api, tc.adapter
+		items, _ := evaluateDevice(nil, v)
+		if state := checkState(items, "webgpu-adapter"); state != tc.state {
+			t.Errorf("WebGPU %+v: got %s", tc, state)
+		}
+	}
+	v.WebGPU, v.WebGPUAdapter = false, "available"
+	if v.valid() {
+		t.Fatal("accepted an adapter from a document without a GPU API")
+	}
+	v.WebGPU, v.WebGPUAdapter = true, "unexpected"
+	if v.valid() {
+		t.Fatal("accepted arbitrary adapter text")
+	}
+}
+
+func TestGraphicsRenderNodeProbe(t *testing.T) {
+	if _, err := exec.LookPath("python3"); err != nil {
+		t.Skip("guest Python interpreter unavailable")
+	}
+	dir := t.TempDir()
+	// A regular file called renderD128 is not a DRM device.
+	if err := os.WriteFile(filepath.Join(dir, "renderD128"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{dir, filepath.Join(dir, "absent")} {
+		script := strings.Replace(deviceSystemProbe, "'/dev/dri'", "os.environ['TEST_DRI']", 1)
+		cmd := exec.Command("bash", "-c", script)
+		cmd.Env = append(os.Environ(), "TEST_DRI="+path)
+		out, err := cmd.Output()
+		var observation deviceSystemObservation
+		if err != nil || json.Unmarshal(out, &observation) != nil || observation.DRMRenderNode == nil || *observation.DRMRenderNode {
+			t.Fatalf("false positive or incomplete guest probe: %v %s", err, out)
+		}
+	}
+	p, err := guestprofile.New(guestprofile.Options{GPUBackend: "virgl"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if renderNodeCheck(p, false).State != "failed" || renderNodeCheck(p, true).State != "observed" || renderNodeCheck(nil, false).State != "observed" {
+		t.Fatal("render node presence is only required for a requested VirGL backend")
 	}
 }
 

@@ -59,12 +59,21 @@ jobs:
           curl --fail --silent --show-error --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 "$CAGE_UI_URL" -o /dev/null
           node scripts/chatgpt-login-smoke.mjs
       - name: Verify isolation of desktop authorization tabs
-        run: node --test internal/cage/browser-login.test.mjs
+        run: node --test internal/cage/browser-login.test.mjs internal/cage/device-observation.test.mjs internal/cage/guest-graphics.test.mjs internal/cage/browser-audit.test.mjs
+      - name: Verify headed Chromium graphics with the sandbox enabled
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth
+          CAGE_TEST_CHROMIUM=$(command -v google-chrome) xvfb-run -a node scripts/browser-audit-smoke.mjs --graphics-only
+      - name: Verify the independent Firefox graphical session on Debian 13
+        run: |
+          docker build --tag cage-firefox-session-test --file scripts/firefox-session-test.Dockerfile .
+          docker run --rm --network none --shm-size=512m --add-host auth.openai.com:127.0.0.1 cage-firefox-session-test
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard
-          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktopPackageMaintenance|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestRevision.*|Gate.*)$'
-          go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Maintenance.*)$'
+          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktopPackageMaintenance|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
+          go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
       - name: Verify interrupted package downloads resume and validate the checksum
         run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
       - name: Verify Linux boot image recovery

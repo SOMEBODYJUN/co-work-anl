@@ -1184,8 +1184,18 @@ func (s *Server) runSafetyCheck() (returned error) {
 // which talks only to the browser controller) let the lease renew meanwhile.
 func (s *Server) networkMonitorBlockedLocked() bool {
 	job := s.jobs.snapshot()
-	return s.closing || s.networkPaused || s.proxyNetworkLost || (job.Running && job.Kind != "environment-tools" && job.Kind != "claude-desktop-install" && !isDesktopPackageMaintenance(job.Kind) &&
-		job.Kind != "claude-science-install" && job.Kind != "claude-science-update" && job.Kind != "browser-clear" && !agentJobRenewsLease(job.Kind))
+	return s.closing || s.networkPaused || s.proxyNetworkLost || job.Running && !jobAllowsSafetyMonitoring(job.Kind)
+}
+
+// Browser session operations leave the guest network and the browser used by
+// the safety probes intact. Continue checking them while Firefox starts or
+// stops so a slow graphical startup cannot consume the remaining gate lease.
+func jobAllowsSafetyMonitoring(kind string) bool {
+	switch kind {
+	case "environment-tools", "claude-desktop-install", "claude-science-install", "claude-science-update", "browser-clear", "firefox-start", "firefox-stop":
+		return true
+	}
+	return isDesktopPackageMaintenance(kind) || agentJobRenewsLease(kind)
 }
 
 func (s *Server) monitorSafety() {

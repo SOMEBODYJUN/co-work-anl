@@ -5,6 +5,17 @@ case "${1:-}" in
   password) test "$#" -eq 1; exec cat "$runtime/password" ;;
   stream) test "$#" -eq 1; exec /usr/bin/socat STDIO "UNIX-CONNECT:$runtime/vnc.sock" ;;
   open) test "$#" -eq 1; exec /usr/bin/socat -t 15 STDIO "UNIX-CONNECT:$runtime/oauth.sock" ;;
+  stop)
+    # ExecStop only. Give Firefox time to flush its profile while X and
+    # D-Bus are still available, before systemd tears down the whole group.
+    test "$#" -eq 1
+    [[ -s "$runtime/browser.pid" ]] || exit 0
+    pid=$(<"$runtime/browser.pid")
+    [[ "$pid" =~ ^[1-9][0-9]*$ ]] || exit 2
+    if kill -TERM "$pid" 2>/dev/null; then
+      /usr/bin/timeout 10 /usr/bin/tail --pid="$pid" -s .2 -f /dev/null || true
+    fi
+    ;;
   oauth)
     test "$#" -eq 1
     IFS= read -r -t 3 -n 8193 url

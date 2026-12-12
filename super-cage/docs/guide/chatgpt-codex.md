@@ -18,6 +18,12 @@ OpenAI 将 Debian 13 桌面系统列为 Linux 预览版支持平台。Linux 预�
 
 ## 登录兼容性测试版
 
+本轮修复了 Firefox 首次启动时的授权返回注册和就绪通知时序。首次创建浏览器账户配置目录后再注册 `codex://`，并在图形窗口和授权通道都可用时通知工作台。关闭 Firefox 时先让浏览器写完资料，再结束图形会话。状态读取改为依次完成，避免较早的「未运行」结果覆盖较新的运行状态。打开或关闭 Firefox 期间，后台继续检查网络并为有效授权续期。
+
+Debian 13 的客机组件现在会核对 Mesa EGL、GLX、DRI 依赖并补齐缺项，包括提供 `libEGL.so.1` 的 `libegl1`。设备检查同时展示实际 DRM 渲染节点和 WebGPU 适配器结果。Windows 默认 QEMU 的图形显示仍由客机 TigerVNC 承担。软件渲染能力、WebGL 和 WebGPU 可用性应以浏览器当前观测为准。
+
+自动检查新增了 Debian 13 的真实 Firefox 图形启动测试。测试容器关闭外网，在本地 HTTPS 测试站点检查原始授权地址交接、刷新与新标签后的 Cookie 和网站存储、以及原生 GIO 的 `codex://` 返回。这套测试使用临时账户、临时证书和合成授权参数。Google 和 OpenAI 的真实账号登录由用户在目标机器上手动验收。
+
 - **升级**。先保存工作、停止环境并退出 Super Cage。运行 `codex-sandbox` 的 Windows x64 测试安装器进行覆盖安装，沿用原环境和存储位置。打开原 Debian 客机，在 **设置 → 环境与恢复** 中按提示更新环境组件，待网络自检通过后安装 Firefox。Firefox 可以通过关闭后的 **检查 Firefox 更新** 按钮从 Debian 更新。
 - **浏览器**。Firefox 使用独立客机账户、独立图形会话与自己的持久资料。画面和键鼠通过 SSH 转发的 VNC 传递。授权 URL 直接传给 Firefox，工作台只接收切换页面通知。Firefox 使用自身的 JavaScript、Cookie、站点存储和证书验证。应用仍通过自身的 OAuth 回调完成授权。客机管理员依然拥有系统级权限。[Google 支持的浏览器](https://support.google.com/accounts/answer/7675428) · [OAuth 原生应用规范](https://www.rfc-editor.org/rfc/rfc8252)
 - **Windows 图形**。Windows 预览安装器使用不打开宿主显示窗口的 QEMU，桌面由 Debian 内的 TigerVNC 提供。此配置没有 VirGL DRM 渲染节点，安装 Firefox 时补齐 Mesa 的 EGL、GLX 和 DRI 用户态组件供浏览器自行选择软件渲染。可在 Firefox 的 `about:support` 中查看「图形」。WebGL、WebGPU 的可用性仍由软件渲染能力和浏览器决定。[QEMU VirtIO GPU 文档](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)

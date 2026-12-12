@@ -1,5 +1,6 @@
 // Run in the Linux guest with a separate X display and temporary browser profile:
 // DISPLAY=:179 node scripts/browser-audit-smoke.mjs
+// Add --graphics-only to run the local device probe without any network audit.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -72,9 +73,25 @@ function cdp(method, params = {}, sessionId, timeout = 10000) {
     );
   });
 }
-try {
+async function runSmoke() {
   const version = await cdp("Browser.getVersion");
   console.log(JSON.stringify({ browser: version.product }));
+  if (process.argv.includes("--graphics-only")) {
+    const excluded = new Set();
+    const { device } = await auditBrowser(cdp, excluded, false, "UTC", true);
+    assert.equal(excluded.size, 0);
+    assert.equal(device.canvas.state, "passed");
+    assert.ok(["passed", "unavailable"].includes(device.webgl.state));
+    assert.ok(["available", "unavailable", "not_exposed", "insecure_context", "unknown"].includes(device.webgpu_adapter));
+    const { gpu } = await cdp("SystemInfo.getInfo");
+    const { opengl, webgl, webgl2, webgpu } = gpu.featureStatus;
+    console.log(JSON.stringify({
+      localPage: { canvas: device.canvas.state, webgl: device.webgl.state, adapter: device.webgpu_adapter },
+      browser: { opengl, webgl, webgl2, webgpu },
+    }));
+    assert.doesNotMatch(stderr, /Could not dlopen native EGL|libEGL\.so\.1: cannot open/);
+    return;
+  }
   await cdp("Target.setDiscoverTargets", { discover: true });
   const { targetInfos } = await cdp("Target.getTargets");
   const userPage = targetInfos.find((page) => page.type === "page");
@@ -170,6 +187,9 @@ try {
   console.log(
     "PASS: browser survived deferred cleanup with its page and focus intact",
   );
+}
+try {
+  await runSmoke();
 } finally {
   if (!exit) {
     const exited = once(chrome, "exit");

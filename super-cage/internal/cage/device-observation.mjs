@@ -15,6 +15,7 @@ export async function collectDeviceObservation() {
     webgl: { state: "unavailable", vendor: "", renderer: "", version: "" },
     audio: { state: "unavailable", labels: [] },
     webgpu: Boolean(navigator.gpu),
+    webgpu_adapter: globalThis.isSecureContext === false ? "insecure_context" : "not_exposed",
   };
   try {
     const canvas = document.createElement("canvas"); canvas.width = 96; canvas.height = 32;
@@ -68,6 +69,19 @@ export async function collectDeviceObservation() {
     } catch { if (gl) result.webgl.state = "failed"; }
     finally { try { gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch {} }
     if (gl) break;
+  }
+  // An exposed GPU API can still return null. Do not request a device,
+  // collect adapter metadata, or let a stalled GPU process block this audit.
+  if (result.webgpu) {
+    let timer;
+    try {
+      const adapter = await Promise.race([
+        navigator.gpu.requestAdapter(),
+        new Promise(resolve => { timer = setTimeout(resolve, 1000); }),
+      ]);
+      result.webgpu_adapter = adapter ? "available" : adapter === null ? "unavailable" : "unknown";
+    } catch { result.webgpu_adapter = "unknown"; }
+    finally { clearTimeout(timer); }
   }
   try {
     if (navigator.mediaDevices?.enumerateDevices) {

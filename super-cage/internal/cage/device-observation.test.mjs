@@ -9,9 +9,31 @@ test("local observation degrades explicitly when graphics and device labels are 
   const result = await vm.runInContext(`(${collectDeviceObservation.toString()})()`, context);
   assert.equal(result.webgl.state, "unavailable");
   assert.equal(result.canvas.state, "unavailable");
+  assert.equal(result.webgpu_adapter, "not_exposed");
   assert.equal(result.audio.state, "unavailable");
   assert.equal(result.user_agent, "test-browser");
   assert(!JSON.stringify(result).includes("deviceId"));
+});
+
+test("WebGPU distinguishes a restricted document from a missing or accessible adapter", async () => {
+  for (const [secure, requestAdapter, expected] of [
+    [false, undefined, "insecure_context"],
+    [true, async () => null, "unavailable"],
+    [true, async () => ({ info: { device: "private-adapter" } }), "available"],
+    [true, async () => { throw Error("driver error"); }, "unknown"],
+    [true, () => new Promise(() => {}), "unknown"],
+  ]) {
+    const context = vm.createContext({
+      navigator: { gpu: requestAdapter && { requestAdapter } }, isSecureContext: secure,
+      screen: {}, devicePixelRatio: 1, innerWidth: 800, innerHeight: 600,
+      document: { createElement: () => ({ getContext: () => null }) },
+      setTimeout: fn => setTimeout(fn, 5), clearTimeout,
+    });
+    const result = await vm.runInContext(`(${collectDeviceObservation.toString()})()`, context);
+    assert.equal(result.webgpu, Boolean(requestAdapter));
+    assert.equal(result.webgpu_adapter, expected);
+    assert(!JSON.stringify(result).includes("private-adapter"));
+  }
 });
 
 test("Canvas privacy failures are reported separately from successful rendering", async () => {

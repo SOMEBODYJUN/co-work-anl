@@ -8,6 +8,59 @@ import (
 	"testing"
 )
 
+func TestFirefoxFirstStartRegistersCallbackBeforeStartingBus(t *testing.T) {
+	if _, err := os.Stat("/usr/bin/xdg-mime"); err != nil {
+		t.Skip("xdg-mime unavailable")
+	}
+	if _, err := os.Stat("/usr/bin/gio"); err != nil {
+		t.Skip("GIO unavailable")
+	}
+	dir := t.TempDir()
+	share := filepath.Join(dir, "share")
+	apps := filepath.Join(share, "applications")
+	if err := os.MkdirAll(apps, 0700); err != nil {
+		t.Fatal(err)
+	}
+	components := firefoxComponents()
+	if !strings.Contains(components, "\nExecStart=/usr/local/bin/cage-firefox-session\n") {
+		t.Fatal("the service must isolate the notification socket before starting the bus")
+	}
+	_, body, _ := strings.Cut(components, "<<'CAGE_FIREFOX_DESKTOP'\n")
+	entry, _, ok := strings.Cut(body, "\nCAGE_FIREFOX_DESKTOP\n")
+	if !ok {
+		t.Fatal("missing Firefox desktop handler")
+	}
+	const handler = "cage-firefox-codex.desktop"
+	entry = strings.Replace(entry, "/usr/local/bin/cage-firefox-return", "/usr/bin/true", 1)
+	if err := os.WriteFile(filepath.Join(apps, handler), []byte(entry+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// Stop at the session bus. A real bus must not inherit the service's
+	// readiness socket, and GIO must find the handler on the very first run.
+	bus := filepath.Join(dir, "bus")
+	if err := os.WriteFile(bus, []byte(`#!/bin/sh
+set -eu
+test -z "${NOTIFY_SOCKET+x}"
+test "$1" = -- && test "$3" = /test/notify
+`), 0700); err != nil {
+		t.Fatal(err)
+	}
+	env := []string{"HOME=" + dir, "XDG_DATA_DIRS=" + share, "XDG_CONFIG_DIRS=" + dir, "LC_ALL=C", "PATH=/usr/bin:/bin"}
+	session := strings.Replace(firefoxSession, "/usr/bin/dbus-run-session", `"$TEST_BUS"`, 1)
+	start := exec.Command("bash", "-c", session, "session")
+	start.Env = append(env, "TEST_BUS="+bus, "NOTIFY_SOCKET=/test/notify")
+	if output, err := start.CombinedOutput(); err != nil {
+		t.Fatalf("startup: %v: %s", err, output)
+	}
+	query := exec.Command("/usr/bin/gio", "mime", "x-scheme-handler/codex")
+	query.Env = env
+	output, err := query.CombinedOutput()
+	first, _, _ := strings.Cut(string(output), "\n")
+	if err != nil || !strings.HasSuffix(first, ": "+handler) {
+		t.Fatalf("GIO did not resolve the callback: %v: %s", err, output)
+	}
+}
+
 func TestFirefoxAuthorizationControlKeepsBrowserAndCallbackSeparate(t *testing.T) {
 	dir := t.TempDir()
 	launcher := filepath.Join(dir, "browser")

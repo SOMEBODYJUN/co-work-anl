@@ -48,7 +48,8 @@ type deviceObservation struct {
 		State  string   `json:"state"`
 		Labels []string `json:"labels"`
 	} `json:"audio"`
-	WebGPU bool `json:"webgpu"`
+	WebGPU        bool   `json:"webgpu"`
+	WebGPUAdapter string `json:"webgpu_adapter,omitempty"`
 }
 
 type deviceSystemObservation struct {
@@ -57,6 +58,7 @@ type deviceSystemObservation struct {
 	Home             string `json:"home"`
 	AudioName        string `json:"audio_name"`
 	AudioDescription string `json:"audio_description"`
+	DRMRenderNode    *bool  `json:"drm_render_node,omitempty"`
 }
 
 type deviceCheckItem struct {
@@ -94,6 +96,19 @@ func (v *deviceObservation) valid() bool {
 		return false
 	}
 	if v.WebGL.State != "passed" && v.WebGL.State != "failed" && v.WebGL.State != "unavailable" && v.WebGL.State != "readback_blocked" {
+		return false
+	}
+	switch v.WebGPUAdapter {
+	case "": // Older guest components only report the API surface.
+	case "available", "unavailable", "unknown":
+		if !v.WebGPU {
+			return false
+		}
+	case "insecure_context", "not_exposed":
+		if v.WebGPU {
+			return false
+		}
+	default:
 		return false
 	}
 	if v.Canvas.Checksum != "" && !regexp.MustCompile(`^[a-f0-9]{8}$`).MatchString(v.Canvas.Checksum) {
@@ -180,6 +195,18 @@ func evaluateDevice(p *guestprofile.Profile, v *deviceObservation) ([]deviceChec
 	} else {
 		add("webgl-render", "WebGL 渲染正确性", "unknown", "WebGL 不可用或像素读取受限，未完成渲染正确性验证。")
 	}
+	switch v.WebGPUAdapter {
+	case "available":
+		add("webgpu-adapter", "WebGPU 适配器", "observed", "浏览器返回了适配器。未申请图形设备，也未验证硬件加速。")
+	case "unavailable":
+		add("webgpu-adapter", "WebGPU 适配器", "observed", "浏览器提供了 WebGPU 接口，但未返回可用的适配器。")
+	case "insecure_context":
+		add("webgpu-adapter", "WebGPU 适配器", "unknown", "本地诊断页缺少 WebGPU 所需的安全上下文，无法判断 HTTPS 页面能否使用。")
+	case "not_exposed":
+		add("webgpu-adapter", "WebGPU 适配器", "unknown", "本地诊断页未提供 WebGPU 接口。")
+	case "unknown":
+		add("webgpu-adapter", "WebGPU 适配器", "unknown", "浏览器未完成适配器查询。")
+	}
 	backend := "auto"
 	if p != nil && p.GraphicsBackend != "" {
 		backend = p.GraphicsBackend
@@ -236,8 +263,15 @@ func evaluateDevice(p *guestprofile.Profile, v *deviceObservation) ([]deviceChec
 // account files, application profiles or full PulseAudio properties leave it.
 const deviceSystemProbe = `python3 - <<'CAGE_DEVICE_SYSTEM'
 import json, os, pwd, socket, subprocess
+from pathlib import Path
 account=pwd.getpwuid(os.getuid())
 result={'hostname':socket.gethostname(),'username':account.pw_name,'home':account.pw_dir,'audio_name':'','audio_description':''}
+try:
+    result['drm_render_node']=any(node.name.startswith('renderD') and node.name[7:].isdigit() and node.is_char_device() for node in Path('/dev/dri').iterdir())
+except FileNotFoundError:
+    result['drm_render_node']=False
+except OSError:
+    pass
 try:
     text=subprocess.run(['pactl','--server=unix:/run/cage-audio/native','-f','json','list','sinks'],capture_output=True,text=True,timeout=3,check=True).stdout
     sinks=json.loads(text)
@@ -248,6 +282,18 @@ except Exception:
     pass
 print(json.dumps(result))
 CAGE_DEVICE_SYSTEM`
+
+func renderNodeCheck(p *guestprofile.Profile, present bool) deviceCheckItem {
+	item := deviceCheckItem{"drm-render-node", "客机 DRM 渲染节点", "observed", "发现渲染节点。浏览器能否使用它取决于权限与驱动。"}
+	if !present {
+		item.Evidence = "未发现 /dev/dri/renderD*。Windows 宿主的默认 QEMU 配置不提供此设备，浏览器仍可选择软件渲染。"
+		if p != nil && p.GPUBackend == "virgl" {
+			item.State = "failed"
+			item.Evidence = "已选择 VirGL，但客机缺少所需的 DRM 渲染节点。请检查虚拟显卡和驱动。"
+		}
+	}
+	return item
+}
 
 // readDeviceSystem returns what the guest reports about itself, or nil when it
 // cannot be read or holds anything that is not public text. The probe runs
@@ -298,6 +344,9 @@ func (s *Server) deviceCheck(w http.ResponseWriter, r *http.Request) {
 	report := deviceCheckReport{Target: in.Target, CheckedAt: time.Now(), Checks: []deviceCheckItem{}}
 	if s.macosGuest == nil && s.windowsGuest == nil {
 		report.System = s.readDeviceSystem(ctx)
+	}
+	if report.System != nil && report.System.DRMRenderNode != nil {
+		report.Checks = append(report.Checks, renderNodeCheck(p, *report.System.DRMRenderNode))
 	}
 	if report.System != nil && p != nil {
 		for _, item := range []struct{ id, title, observed, expected string }{{"hostname", "客机主机名", report.System.Hostname, p.Hostname}, {"username", "工作账户", report.System.Username, p.Username}, {"home", "工作主目录", report.System.Home, p.WorkHomePath()}, {"audio-model", "系统音频设备", report.System.AudioDescription, p.AudioDescription}} {

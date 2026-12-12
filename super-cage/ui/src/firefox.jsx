@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { ExpandSidebar } from "./pane-headers";
 import { RemoteView } from "./views";
+import { useWindowVisibility } from "./window-visibility";
 import "./claude-desktop.css";
 
 export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebarCollapsed, retryLogin }) {
+  const windowVisible = useWindowVisibility();
   const [browser, setBrowser] = useState(null);
   const [error, setError] = useState("");
+  const [statusError, setStatusError] = useState("");
   const [job, setJob] = useState(null);
   const [reading, setReading] = useState(0);
   const pending = useRef(false);
@@ -14,20 +17,25 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
   const currentJob = status.job;
   const busy = submitting || currentJob?.running || Boolean(job);
   useEffect(() => {
-    if (!visible || !status.ready) return;
+    if (!visible || !windowVisible || !status.ready) return;
     const controller = new AbortController();
+    let timer;
     const read = async () => {
       try {
         const value = await api("/firefox", undefined, undefined, undefined, { signal: controller.signal });
-        if (!controller.signal.aborted) setBrowser(value);
+        if (controller.signal.aborted) return;
+        setStatusError("");
+        setBrowser(value);
       } catch (failure) {
-        if (!controller.signal.aborted) setError(failure.message);
+        if (!controller.signal.aborted) setStatusError(failure.message);
       }
+      // A guest read can outlast one interval. A late "stopped" response
+      // must never disconnect a newer, running authorization screen.
+      if (!controller.signal.aborted) timer = setTimeout(read, 4000);
     };
     void read();
-    const timer = setInterval(read, 4000);
-    return () => { controller.abort(); clearInterval(timer); };
-  }, [visible, status.ready, currentJob?.id, currentJob?.running, reading]);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [visible, windowVisible, status.ready, currentJob?.id, currentJob?.running, reading]);
 
   useEffect(() => {
     if (!job || currentJob?.id === job.previous) return;
@@ -66,7 +74,7 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
       </div>
     </div></header>
     {retryLogin && <div className="connection-banner" role="status">准备好 Firefox 后，返回 ChatGPT / Codex 重新发起登录。</div>}
-    {error && <div className="connection-banner" role="alert">{error}</div>}
+    {(error || statusError) && <div className="connection-banner" role="alert">{error || statusError}</div>}
     {job && <div className="desktop-progress" role="status">{currentJob?.message || "正在处理 Firefox…"}</div>}
     <div className="desktop-screen">
       {browser?.running && status.ready ? <RemoteView desktop desktopPath="/firefox" standalone visible={visible} onStatus={onStatus} /> :
@@ -79,7 +87,7 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
               {browser.installed ? "打开 Firefox" : "下载并安装 Firefox"}
             </button>}
             {browser?.installed && <button disabled={busy || !status.ready} onClick={() => run("install")}>检查 Firefox 更新</button>}
-            {!browser && <button disabled={!status.ready} onClick={() => { setError(""); setReading(value => value + 1); }}>重新读取状态</button>}
+            {!browser && <button disabled={!status.ready} onClick={() => { setStatusError(""); setReading(value => value + 1); }}>重新读取状态</button>}
           </div>
         </div>}
     </div>
