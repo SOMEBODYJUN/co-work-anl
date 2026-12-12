@@ -8,7 +8,7 @@ Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATI
 
 工具：README_TOOLS.md给固定版本上游、全库检索与增量实测，缓存可重建。开发检索必须 --mask future，避免阅读dev2/holdout整族。方法冻结后才处理holdout。开发者测试与独立使用分开。
 
-每路完成两篇或一项连接实物，即用tools/publish_progress.py提交本路精确路径，只有status=pushed及remote_tip才算远端可恢复；写锁串行，锁忙短重试，其他失败保留结果并报Main。每路receipt在logs/publications/<本路>，下次提交带上。
+本次共享clone出现已提交未推导致scope互挡；Main已按精确路径核对并推送。当前由各路每两篇报锁定文件，Main约每两篇/两分钟统一只提交本轮已核路径；不要扩大其他路的checkpoint范围。仍只有status=pushed及remote_tip才算远端可恢复，所有失败/receipt保留，继续者不要把本地commit当已发布。
 
 下一步：完成dev1的24篇原文裁决汇总（保留缺失M0与复启差异）；在dev2实际复用现行操作，锁两路first后再安排融合与原文评价。比较单人额外完整回读的真实效果与成本后冻结方法，再由新执行者检验holdout。独立工具使用需先锁研究问题，再比较各通道并回读证据；增量应说明真实事前或回顾模拟。
 
