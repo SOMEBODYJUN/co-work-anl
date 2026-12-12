@@ -1,0 +1,42 @@
+{
+  "recorded_utc": "2026-12-12T16:41:52.655997+00:00",
+  "actor": "/root",
+  "design": "development; informed by previous retrieval/source decisions, not a blind independent experiment",
+  "basis": "Existing corpus.literal requires all conjuncts in one source. Research questions may be answered jointly by article and distinct comments. Need candidate support assembled at thread level without implying identity or agreement.",
+  "questions": [
+    {
+      "id": "vacancy-thread",
+      "seed": "ZH-0B9657D14E",
+      "terms": [
+        "九推",
+        "名额",
+        "补录"
+      ],
+      "purpose": "Does cross-comment aggregation recover a process or condition missed by single-source conjunction?"
+    },
+    {
+      "id": "dispute-thread",
+      "seed": "ZH-B84C9CCF97",
+      "terms": [
+        "导师",
+        "争论",
+        "反驳"
+      ],
+      "purpose": "Can joint thread evidence locate real response sequences rather than only an abstract preference?"
+    },
+    {
+      "id": "degree-thread",
+      "seed": "ZH-6D55B6C893",
+      "terms": [
+        "学硕",
+        "专硕",
+        "学费"
+      ],
+      "purpose": "Find actual comparisons or conditional explanations across title/body/comments, keeping distinct speakers."
+    }
+  ],
+  "comparison": "same frozen corpus, --mask future, exact same conjuncts; original single-source vs optional thread AND; deterministic common-term source order: total term coverage by best source desc, number of jointly supporting sources asc, thread ID. This deliberately transparent exploratory order is not BM25 equivalence or mature semantic ranking.",
+  "budget": "First six new-only threads per question, full text + all collected comments. If fewer, read all. Lock candidates before reading. Do not tune ordering to judgments.",
+  "evaluation": "For each new thread: which terms co-occur in one actual event/speaker vs different participants/topics; does full reading add, change, refute or leave the research judgment unchanged? Track source-ID trace and full character/comment cost. Do not call more matches better recall without semantic evidence.",
+  "heldout": "No dev2/holdout family text; mask future. Core existing tools and old results left intact."
+}
