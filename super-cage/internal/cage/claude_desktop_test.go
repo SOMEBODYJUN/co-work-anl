@@ -32,7 +32,11 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-default-port", "https://AUTH.OPENAI.COM:443/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-activating", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
-			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-no-status", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-stopping", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-http", "http://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-wrong-port", "https://accounts.google.com:8443/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", true, false, true},
 			{"cli-login-argument", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
 			{"finish-cli-login-argument", "--finish-login", "/login-finish", strings.Repeat("a", 24), false, true, false},
 		} {
@@ -107,9 +111,11 @@ exec "$TEST_NODE" "$@"
 case "$*" in
   'is-active cage-chatgpt-desktop.service')
     if [ "$TEST_CASE" = chatgpt-firefox-activating ]; then echo activating; exit 3; fi
+    if [ "$TEST_CASE" = chatgpt-firefox-no-status ]; then exit 1; fi
+    if [ "$TEST_CASE" = chatgpt-firefox-stopping ]; then echo deactivating; exit 3; fi
     echo active
     ;;
-  'start cage-firefox.service') exit 0 ;;
+  'start cage-firefox.service') touch "$HOME/firefox-started" ;;
   *) exit 1 ;;
 esac
 `
@@ -138,7 +144,7 @@ esac
 					cmd = exec.Command("bash", "-c", control, "control", "return")
 					cmd.Stdin = strings.NewReader(tc.url + "\n")
 				}
-				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime)
+				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime, "HOME="+dir)
 				if identity == "cage" && tc.app {
 					// The real desktop launches the opener via client_runtime.
 					// Both paths are aliases by the time the app sees them.
@@ -151,7 +157,7 @@ test "$BROWSER" != "$HOME/cage-open"
 test "$XDG_RUNTIME_DIR" != "$HOME/cage-runtime"
 exec "$BROWSER" "$1"
 `, "desktop", tc.url)
-					env = append(env, "HOME="+dir, "TMPDIR="+dir, "BROWSER="+opener)
+					env = append(env, "TMPDIR="+dir, "BROWSER="+opener)
 				}
 				unavailable := tc.name == "chatgpt-firefox-unavailable" || tc.name == "codex-device-unavailable"
 				if tc.url == "--codex-device-login" {
@@ -161,6 +167,11 @@ exec "$BROWSER" "$1"
 				out, err := cmd.CombinedOutput()
 				if (err != nil) != tc.fail || strings.Contains(string(out), "private-test-value") {
 					t.Fatalf("unexpected handoff status or output: %v: %s", err, out)
+				}
+				if tc.app && tc.fail && !unavailable {
+					if _, err := os.Stat(filepath.Join(dir, "firefox-started")); !os.IsNotExist(err) {
+						t.Fatal("unexpected Firefox start for a rejected desktop handoff")
+					}
 				}
 				if tc.path == "" {
 					select {
@@ -180,7 +191,7 @@ exec "$BROWSER" "$1"
 					if tc.app || strings.HasPrefix(tc.url, "codex://") {
 						wantApp = "chatgpt"
 					}
-					retry := unavailable || tc.name == "failed-firefox-callback"
+					retry := tc.fail
 					if strings.HasPrefix(tc.name, "chatgpt-firefox-") || tc.url == "--codex-device-login" || retry {
 						wantApp = "firefox"
 					}

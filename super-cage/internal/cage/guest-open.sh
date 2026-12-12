@@ -2,8 +2,7 @@
 set -eu
 login=""
 handoff_status=0
-chatgpt_desktop() {
-  [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] || return 1
+chatgpt_running() {
   # The application can request sign-in before its first window triggers
   # READY=1. is-active prints "activating" with a nonzero status until then.
   case "$(systemctl is-active cage-chatgpt-desktop.service 2>/dev/null || true)" in
@@ -61,20 +60,29 @@ case "${1:-}" in
   http://*|https://*|about:blank)
     if [ -n "$login" ]; then
       set -- /login-open "$1" "$login"
-    elif chatgpt_desktop; then
-      authority="${1#https://}"
-      authority="${authority%%[/?#]*}"
-      case "$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)" in
+    elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ]; then
+      # Classify the desktop URL before checking systemd. During shutdown
+      # or a failed status read, never send sign-in parameters to /new.
+      authority="${1#*://}"
+      authority=$(printf '%s' "${authority%%[/?#]*}" | LC_ALL=C tr A-Z a-z)
+      host="${authority%%:*}"
+      case "$host" in
         auth.openai.com|accounts.google.com)
           # Only tell the workbench which pane to show. OAuth parameters and
           # browser storage stay on the independent Firefox path.
-          if open_firefox "$1"; then
+          if [ "${1%%:*}" = https ] && [ "${authority%:443}" = "$host" ] &&
+             chatgpt_running && open_firefox "$1"; then
             set -- /desktop-focus "" "" firefox
           else
             set -- /desktop-focus "" "" firefox retry-login
+            handoff_status=1
           fi
           ;;
-        *) set -- /new "$1" "" chatgpt ;;
+        *)
+          if chatgpt_running; then set -- /new "$1" "" chatgpt
+          else set -- /new "$1"
+          fi
+          ;;
       esac
     else
       set -- /new "$1"
