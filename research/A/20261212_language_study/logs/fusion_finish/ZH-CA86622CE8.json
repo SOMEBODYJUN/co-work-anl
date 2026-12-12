@@ -1,0 +1,69 @@
+{
+  "path": "outputs/m2/ZH-CA86622CE8.json",
+  "sha256": "d0ed4085b30ccd70e7e5f76c6d9c00e55967645057a34d7996231a62d2acc227",
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-CA86622CE8.first.json",
+      "sha256": "092dd92eda773640451ad4a384f29856015827063843c7ae743b8b01f2100f41",
+      "chars": 22101,
+      "reader": {
+        "agent": "/root/a_dev1_primary_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh"
+      }
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-CA86622CE8.first.json",
+      "sha256": "3e383c98e4c7816235f8ec4c8b2afe70523a2e7a25939f74f7d0e2fd1c2727a2",
+      "chars": 28357,
+      "reader": {
+        "agent": "/root/a_dev1_independent_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh",
+        "channel": "independent"
+      }
+    }
+  },
+  "read_sources": [
+    "ZH-CA86622CE8"
+  ],
+  "cost": {
+    "start_utc": "2026-12-12T16:30:20.071595Z",
+    "recorded_utc": "2026-12-12T16:32:51.361482+00:00",
+    "wall_s": 151.29,
+    "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+    "read_commands": [
+      [
+        "2026-12-12T16:30:20.071595Z",
+        "python3 -c 'print(open(\"outputs/primary/ZH-CA86622CE8.first.json\").read()[:],end=\"\")'"
+      ],
+      [
+        "2026-12-12T16:30:22.992645Z",
+        "python3 -c 'print(open(\"outputs/independent/ZH-CA86622CE8.first.json\").read()[:],end=\"\")'; python3 -c 'print(open(\"inputs/ZH-CA86622CE8.json\").read()[:],end=\"\")'"
+      ]
+    ],
+    "read_calls": 2,
+    "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+    "title_chars": 25,
+    "article_chars": 3575,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "input_json_chars": 3946,
+    "first_chars": {
+      "primary": 22101,
+      "independent": 28357
+    },
+    "tokens": null,
+    "amount": null,
+    "output_chars": 39649,
+    "write_attempts": 2,
+    "failed_before_write": "首次按@前缀识别标题时误读正文署名@同济大学，未生成文件。改为校验字段分隔符后重试。",
+    "extra_calc_calls": 1,
+    "extra_calc_command": "python3 - <<PY\nfor n,p in zip([223,359,450,452,148],[1342,2166,2714,2726,897]):\n print(n,round(n*100/1663,2),[d for d in range(n,1664) if d*(2*p-1)<=20000*n<d*(2*p+1)])\nprint(sum([223,359,450,452,148]),sum([13.42,21.66,27.14,27.26,8.97]))\nPY"
+  },
+  "claims": 20,
+  "anchors": 107,
+  "verified_utc": "2026-12-12T16:32:51.366631+00:00",
+  "verification": "json roundtrip, exact quotes by source and Unicode offsets, primary and independent source linkage",
+  "clarification": "Main举47/217也可得21.66%，提醒不要泛称无解。回查F02原句中359为该档明确人数，固定作分子，总调查1663设分母上界。F04已枚举359至1663，结论仅关乎固定分子359、普通未加权计数且四舍五入至两位，分子可变时反例成立。"
+}
