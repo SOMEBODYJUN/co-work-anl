@@ -2,7 +2,7 @@
 
 **DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。
 
-**闭凸解集上的临界补偿。** [C513](research/topics/dd2/convex_target_integral_thresholds.md)求得最坏投影总变差，并分开点收敛与全长的锐阈值。[C514](research/topics/dd2/critical_proximal_relaxation.md)用同一近端查询，在临界缺陷下恢复有限长。连续急变残差模上的固定松弛反例解释了混合更新的适用范围。
+**闭凸解集上的临界补偿。** [C513](research/topics/dd2/convex_target_integral_thresholds.md)求得最坏投影总变差，并分开点收敛与全长的锐阈值。[C514](research/topics/dd2/critical_proximal_relaxation.md)用同一近端查询，在临界缺陷下恢复有限长。[C515](research/topics/dd2/optimal_random_relaxation.md) 给单查询标量松弛的最优期望势降。连续急变残差模上的固定松弛反例解释了混合更新的适用范围。
 
 **从 DD 观测选择更新。** [C504–C506](research/topics/dd2/randomized_observation_updates.md) 给最优均方选点、确定与随机的严格分离及硬位移球的边界。[C507](research/topics/dd2/observation_query_complexity.md) 量化固定三维内循环轨迹中两次图查询与单记录认证所需查询的差异。[C508](research/topics/dd2/single_observation_randomized.md) 把单条观测的最优均方比降为标量求根。
 

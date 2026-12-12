@@ -5974,6 +5974,12 @@
       "label": "C514 临界缺陷下的单查询近端松弛",
       "file": "topics/dd2/critical_proximal_relaxation.md#critical-relaxation",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-OPTIMAL-RANDOM-RELAXATION",
+      "label": "C515 单查询标量松弛的最优势降",
+      "file": "topics/dd2/optimal_random_relaxation.md#optimal-random-relaxation",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15485,6 +15491,17 @@
       "output": "DD2-CRITICAL-PROXIMAL-RELAXATION",
       "relation": "conditional",
       "scope": "C514-v1：临界最近锚原图、真残差连续非减模、完整距离窗覆盖。先取真图输出再混合全步与中点；给基准积分与零缺陷必要侧。确定中点另要求控制平方残差模变化。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E828",
+      "topic": "闭凸目标的临界补偿",
+      "inputs": [
+        "DD2-CRITICAL-PROXIMAL-RELAXATION"
+      ],
+      "output": "DD2-OPTIMAL-RANDOM-RELAXATION",
+      "relation": "conditional",
+      "scope": "C515-v1：同一临界真图查询，闭凸但未暴露的目标，标量松弛 α∈[0,1]。最大化归一平方步势降，精确系数 3/16；固定最优分布唯一，上界允许规则看见同边真残差。",
       "status": "derived-checked"
     }
   ]

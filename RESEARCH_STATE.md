@@ -2,7 +2,7 @@
 
 **当前原创探索尺度。** 长期任务是把 DD 的方向缺陷、真残差正则性、最近点及近端覆盖发展为实质新定理或算法。开放问题包括从自然模型在线取得联合信息、用这些信息改变误差容许量或更新方式，以及找到能检验机制的困难问题族。可替换研究路线。优先追求严格的理论分离、可靠性范围、复杂度量级或可复核的求解成本变化，并由先例或反例独立判明增量。
 
-**临界补偿与近端更新。** [C513](research/topics/dd2/convex_target_integral_thresholds.md)在闭凸目标上给点收敛与全长的不同充要级数、投影精确尾及连续单值反例。[C514](research/topics/dd2/critical_proximal_relaxation.md)按同一真图查询混合全步与中点，允许零净余量；平方残差模温和时确定中点取得同阶保证。[F181](FAILED_ROUTES.md#f181)给连续非 Lipschitz 模下固定比例失败。仍需检验模型中能否低成本计算有效真模与缺陷界，尤其是冗余约束未显式消元时；本轮严格调用数分离取构造图。
+**临界补偿与近端更新。** [C513](research/topics/dd2/convex_target_integral_thresholds.md)在闭凸目标上给点收敛与全长的不同充要级数、投影精确尾及连续单值反例。[C514](research/topics/dd2/critical_proximal_relaxation.md)按同一真图查询混合全步与中点，允许零净余量；平方残差模温和时确定中点取得同阶保证。[C515](research/topics/dd2/optimal_random_relaxation.md) 把单查询标量更新的最坏势降系数精确到 \(3/16\)，同查询双目标排除按边自适应改进这一系数。[F181](FAILED_ROUTES.md#f181)给连续非 Lipschitz 模下固定比例失败。仍需检验模型中能否低成本计算有效真模与缺陷界，尤其是冗余约束未显式消元时；本轮严格调用数分离取构造图。
 
 **探索 RUN 的 DD 方向补偿。** [C501–C503](research/topics/dd2/directional_observations.md) 给单向量精确门、共同闭目标插值与重心条件。[C504–C506](research/topics/dd2/randomized_observation_updates.md) 求观测后选点的精确均方极限，给任意支撑数下界和环境位移球的锐比较。[C507](research/topics/dd2/observation_query_complexity.md) 给固定三维内循环轨迹的认证查询分离。[C508](research/topics/dd2/single_observation_randomized.md) 对单记录消去锥规划，并给三支撑点必要区间。下一步在真实内层轨迹比较记录复用、缩步、消元和求解器原生停止，计入取证和回退成本。仿射强单调记录子集的另一条边界留在 [RUN 迁移报告](research/runs/RUN-20261211-observation-design/reports/translator.md)。
 

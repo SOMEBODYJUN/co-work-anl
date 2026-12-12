@@ -10,3 +10,4 @@
 | 反驳者 | F181 固定欠松弛 | 已复核 | [阶梯反例](reports/adversary.md)满足完整真残差与同一锚合同。 |
 | 查证与迁移 | 抽象 KL、近平均与冗余 KKT | 有限范围完成 | [文献与模型](reports/translator.md)给先行方法的覆盖及未闭模型成本。 |
 | BOSS | C514 混合更新与查询次数 | 已复核 | [完整证明](../../topics/dd2/critical_proximal_relaxation.md)与[复算](artifacts/verify_powers.py)；收束见 [DECISION](DECISION.md)。 |
+| 反驳者与 BOSS | C515 最优标量混合 | 已复核 | [尖锐势降](../../topics/dd2/optimal_random_relaxation.md) 证明同查询数据下的双目标下界与固定分布唯一性。 |
