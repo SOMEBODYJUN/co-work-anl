@@ -105,14 +105,10 @@ export function WorkspaceSidebar({
   onOpenOrca,
   onShowOrcaPair,
   onInstallAgents,
-  onClaudeWeb,
-  onClaudeDesktop,
   onChatGPTDesktop,
   onFirefox,
   desktopOpen,
-  desktopApp = "claude",
-  onClaudeScience,
-  claudeScienceOpen,
+  desktopApp = "chatgpt",
   onEditor,
   onSettings,
   onAccountConfirm,
@@ -139,7 +135,7 @@ export function WorkspaceSidebar({
       <div className="sidebar-top">
         <span className="sidebar-brand">
           <BrandMark size={22} className="brand-logo" />
-          <span className="wordmark">Super Cage</span>
+          <span className="wordmark">Codex Cage</span>
         </span>
         <button
           className="icon-button"
@@ -170,15 +166,6 @@ export function WorkspaceSidebar({
             >
               <Globe2 size={17} />
               浏览器
-            </button>
-            <button
-              className="icon-button sidebar-claude-shortcut"
-              onClick={onClaudeWeb}
-              disabled={!ready || busy || !browserAvailable}
-              aria-label="claude.ai"
-              title="打开 claude.ai"
-            >
-              <ProviderMark provider="claude" size={18} decorative />
             </button>
           </div>
           {t3code?.enabled && (() => {
@@ -301,10 +288,8 @@ export function WorkspaceSidebar({
               </button>
             </div>
           )}
-          <button className={`sidebar-link ${desktopOpen && desktopApp === "claude" ? "selected" : ""}`} onClick={onClaudeDesktop} disabled={!running || busy} title="安装或打开 Claude Desktop"><Monitor size={17} />Claude Desktop</button>
           {guestSystem === "debian-13" && <button className={`sidebar-link ${desktopOpen && desktopApp === "chatgpt" ? "selected" : ""}`} onClick={onChatGPTDesktop} disabled={!running || busy} title="安装或打开 ChatGPT / Codex Linux 应用"><Monitor size={17} />ChatGPT / Codex</button>}
           {guestSystem === "debian-13" && onFirefox && <button className={`sidebar-link ${desktopOpen && desktopApp === "firefox" ? "selected" : ""}`} onClick={onFirefox} disabled={!ready || busy}><Globe2 size={17} />独立 Firefox</button>}
-          <button className={`sidebar-link ${claudeScienceOpen ? "selected" : ""}`} aria-current={claudeScienceOpen ? "page" : undefined} onClick={onClaudeScience} disabled={!running} title="安装或打开 Claude Science"><FlaskConical size={17} />Claude Science</button>
         </div>
         <div className="sidebar-nav-group">
           <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label="打开 Tailscale"><Network size={17} />Tailscale</button>
@@ -321,7 +306,7 @@ export function WorkspaceSidebar({
               className="sidebar-link"
               onClick={onAccounts}
               aria-current={accountsOpen ? "page" : undefined}
-              title="统一管理 Claude、Codex 及所有主流/自定义 Agent 账号"
+              title="管理 Codex 账号"
             >
               <UsersRound size={17} />
               <span>账号管理</span>
@@ -335,8 +320,8 @@ export function WorkspaceSidebar({
               <button
                 className="icon-button sidebar-claude-shortcut"
                 onClick={onInstallAgents}
-                aria-label="安装和管理 Agent CLI"
-                title="安装或添加更多 Agent CLI（支持自定义如 Antigravity / Grok 等）"
+                aria-label="安装和管理 Codex CLI"
+                title="安装或更新 Codex CLI"
               >
                 <Plus size={15} />
               </button>

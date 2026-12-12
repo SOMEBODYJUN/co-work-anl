@@ -33,9 +33,6 @@ var guestServices string
 //go:embed guest-wait-services.py
 var guestWaitServices string
 
-//go:embed claude-account.py
-var claudeAccountHelper string
-
 //go:embed agent-runtime.py
 var AgentRuntimeHelper string
 
@@ -52,7 +49,11 @@ func clientRuntimeScript() string {
 // The selectable CLI catalog travels with provisioning, separately from the
 // guest component revision. A catalog edit alone must not close the network gate.
 func guestUpgradeCatalogScript() string {
-	catalog, err := json.Marshal(agentcatalog.BuiltIn())
+	codex, ok := agentcatalog.Lookup("codex", nil)
+	if !ok {
+		panic("missing Codex CLI catalog entry")
+	}
+	catalog, err := json.Marshal([]agentcatalog.AgentSpec{codex})
 	if err != nil {
 		panic(err)
 	}
@@ -61,7 +62,6 @@ func guestUpgradeCatalogScript() string {
 
 func agentRuntimeScript() string {
 	return "sudo tee /usr/local/bin/cage-agent-runtime >/dev/null <<'CAGE_CLI_RUNTIME'\n" + AgentRuntimeHelper + "\nCAGE_CLI_RUNTIME\nsudo chmod 0755 /usr/local/bin/cage-agent-runtime\n" +
-		"sudo install -d -m 0755 /usr/local/share/cage\nsudo tee /usr/local/share/cage/upgrade-claude.sh >/dev/null <<'CAGE_UPGRADE_CLAUDE'\nset -euo pipefail\n" + toolInstallFunctions() + "\ncage_install_tool claude\nCAGE_UPGRADE_CLAUDE\n" +
 		`sudo tee /usr/local/bin/cage-agent >/dev/null <<'CAGE_UPGRADE_MENU'
 #!/bin/sh
 case "$1" in
@@ -74,41 +74,6 @@ sudo chmod 0755 /usr/local/bin/cage-agent
 `
 }
 
-func claudeAccountScript() string {
-	return clientRuntimeScript() + agentRuntimeScript() +
-		"sudo tee /usr/local/bin/cage-claude-account >/dev/null <<'CAGE_CLAUDE_ACCOUNT'\n" + claudeAccountHelper + "\nCAGE_CLAUDE_ACCOUNT\nsudo chmod 0755 /usr/local/bin/cage-claude-account\n" +
-		`sudo install -d -m 0755 /usr/local/lib/cage-claude-bin
-sudo tee /usr/local/lib/cage-claude-bin/claude >/dev/null <<'CAGE_CLAUDE_SHIM'
-#!/bin/sh
-exec /usr/local/bin/cage-claude-account run "$CAGE_CLAUDE_ACCOUNT_ID" "$@"
-CAGE_CLAUDE_SHIM
-sudo chmod 0755 /usr/local/lib/cage-claude-bin/claude
-sudo tee /etc/profile.d/cage-claude.sh >/dev/null <<'CAGE_CLAUDE_FUNCTION'
-# A plain claude typed in any guest shell (Herdr included) starts on the
-# account Super Cage schedules for new sessions; see cage-claude-account auto.
-claude() {
-  if [ -n "${CAGE_CLAUDE_ACCOUNT_ID:-}" ]; then
-    command claude "$@"
-  elif [ -n "${CAGE_ORCA_SHIM_DIR:-}" ] && [ -x "$CAGE_ORCA_SHIM_DIR/claude" ]; then
-    "$CAGE_ORCA_SHIM_DIR/claude" "$@"
-  elif [ -x "$HOME/.local/share/cage/auto-shims/claude" ]; then
-    "$HOME/.local/share/cage/auto-shims/claude" "$@"
-  elif [ -e "$HOME/.local/share/cage/claude-accounts/launch.json" ]; then
-    /usr/local/bin/cage-claude-account auto "$@"
-  else
-    command claude "$@"
-  fi
-}
-CAGE_CLAUDE_FUNCTION
-for rc in /etc/zsh/zshenv /etc/bash.bashrc; do
-  if [ -f "$rc" ] && ! grep -qs '/etc/profile.d/cage-claude.sh' "$rc"; then
-    echo '[ -r /etc/profile.d/cage-claude.sh ] && . /etc/profile.d/cage-claude.sh' | sudo tee -a "$rc" >/dev/null
-  fi
-done
-`
-}
-
-// The Codex helper reuses client_runtime.py installed by claudeAccountScript.
 // Its shim scopes codex invocations in a Codex terminal to the selected
 // account's private CODEX_HOME.
 func codexAccountScript() string {
@@ -362,7 +327,7 @@ func phoneBrowserScript() string {
 }
 
 func browserServices() string {
-	return firefoxComponents() + deviceObservationScript() + "sudo tee /usr/local/lib/cage-wait-services.py >/dev/null <<'CAGE_WAIT_SERVICES'\n" + guestWaitServices + "\nCAGE_WAIT_SERVICES\n" + toolInstallFunctions() + "\n" + tailnetClientScript() + "sudo tee /usr/local/lib/browser-visibility.mjs >/dev/null <<'CAGE_BROWSER_VISIBILITY'\n" + browserVisibility + "\nCAGE_BROWSER_VISIBILITY\nsudo tee /usr/local/lib/browser-wheel.mjs >/dev/null <<'CAGE_BROWSER_WHEEL'\n" + browserWheel + "\nCAGE_BROWSER_WHEEL\nsudo tee /usr/local/lib/display-density.mjs >/dev/null <<'CAGE_DISPLAY_DENSITY'\n" + displayDensity + "\nCAGE_DISPLAY_DENSITY\n" + displayGovernorScript() + PhoneDesktopProvisionScript() + phoneBrowserScript() + "\nsudo tee /usr/local/lib/browser-extensions.mjs >/dev/null <<'CAGE_BROWSER_EXTENSIONS'\n" + browserExtensions + "\nCAGE_BROWSER_EXTENSIONS\n" + "\nsudo tee /usr/local/lib/browser-extension-archive.py >/dev/null <<'CAGE_EXTENSION_ARCHIVE'\n" + browserExtensionArchive + "\nCAGE_EXTENSION_ARCHIVE\n" + "\nsudo tee /usr/local/lib/browser-private.mjs >/dev/null <<'CAGE_BROWSER_PRIVATE'\n" + browserPrivate + "\nCAGE_BROWSER_PRIVATE\n" + "\nsudo tee /usr/local/lib/browser-cookies.mjs >/dev/null <<'CAGE_BROWSER_COOKIES'\n" + browserCookies + "\nCAGE_BROWSER_COOKIES\n" + "\nsudo tee /usr/local/lib/browser-data.mjs >/dev/null <<'CAGE_BROWSER_DATA'\n" + browserData + "\nCAGE_BROWSER_DATA\n" + "\nsudo tee /usr/local/lib/browser-data-profile.mjs >/dev/null <<'CAGE_BROWSER_DATA_PROFILE'\n" + browserDataProfile + "\nCAGE_BROWSER_DATA_PROFILE\n" + "\nsudo tee /usr/local/lib/browser-data-storage.mjs >/dev/null <<'CAGE_BROWSER_DATA_STORAGE'\n" + browserDataStorage + "\nCAGE_BROWSER_DATA_STORAGE\n" + "\nsudo tee /usr/local/lib/browser-vault.mjs >/dev/null <<'CAGE_BROWSER_VAULT'\n" + browserVault + "\nCAGE_BROWSER_VAULT\n" + guestMemoryScript() + "\n" + guestDiagnostics() + guestAudio + "\n" + guestOpenScript() + splitExtensionScript() + browserClipboardScript() + imageInputScript() + "\nsudo tee /usr/local/lib/browser-uploads.mjs >/dev/null <<'CAGE_BROWSER_UPLOADS'\n" + browserUploads + "\nCAGE_BROWSER_UPLOADS\n" + guestServices + "\nsudo tee /usr/local/lib/browser-downloads.mjs >/dev/null <<'CAGE_BROWSER_DOWNLOADS'\n" + browserDownloads + "\nCAGE_BROWSER_DOWNLOADS\n" + "\nsudo tee /usr/local/bin/cage-editor-migrate >/dev/null <<'CAGE_EDITOR_MIGRATE'\n" + editorMigrate + "\nCAGE_EDITOR_MIGRATE\nsudo chmod 0755 /usr/local/bin/cage-editor-migrate\n" + "\nsudo tee /usr/local/lib/browser-audit.mjs >/dev/null <<'CAGE_BROWSER_AUDIT'\n" + browserAudit + "\nCAGE_BROWSER_AUDIT\n" + "\nsudo tee /usr/local/lib/cage-browser-agent.mjs >/dev/null <<'CAGE_BROWSER_AGENT'\n" + browserAgent + "\nCAGE_BROWSER_AGENT\n" + "sudo tee /usr/local/bin/cage-save-download >/dev/null <<'CAGE_DOWNLOAD_HELPER'\n" + saveDownload + "\nCAGE_DOWNLOAD_HELPER\nsudo chmod 0755 /usr/local/bin/cage-save-download\nprintf 'cage-browser ALL=(root) NOPASSWD: /usr/local/bin/cage-save-download *\\n' | sudo tee /etc/sudoers.d/cage-download >/dev/null\nsudo chmod 0440 /etc/sudoers.d/cage-download\n" + "\nsudo python3 - \"$cage_novnc_root\" <<'CAGE_NOVNC_PATCH'\n" + novncPatch + "\nCAGE_NOVNC_PATCH\n" + "\nsudo tee \"$cage_novnc_root/cage-clipboard.js\" >/dev/null <<'CAGE_CLIPBOARD_JS'\n" + clipboardJS + "\nCAGE_CLIPBOARD_JS\n" + `sudo python3 - <<'PYCODE'
+	return firefoxComponents() + deviceObservationScript() + "sudo tee /usr/local/lib/cage-wait-services.py >/dev/null <<'CAGE_WAIT_SERVICES'\n" + guestWaitServices + "\nCAGE_WAIT_SERVICES\n" + toolInstallFunctions() + "\n" + tailnetClientScript() + "sudo tee /usr/local/lib/browser-visibility.mjs >/dev/null <<'CAGE_BROWSER_VISIBILITY'\n" + browserVisibility + "\nCAGE_BROWSER_VISIBILITY\nsudo tee /usr/local/lib/browser-wheel.mjs >/dev/null <<'CAGE_BROWSER_WHEEL'\n" + browserWheel + "\nCAGE_BROWSER_WHEEL\nsudo tee /usr/local/lib/display-density.mjs >/dev/null <<'CAGE_DISPLAY_DENSITY'\n" + displayDensity + "\nCAGE_DISPLAY_DENSITY\n" + displayGovernorScript() + phoneBrowserScript() + "\nsudo tee /usr/local/lib/browser-extensions.mjs >/dev/null <<'CAGE_BROWSER_EXTENSIONS'\n" + browserExtensions + "\nCAGE_BROWSER_EXTENSIONS\n" + "\nsudo tee /usr/local/lib/browser-extension-archive.py >/dev/null <<'CAGE_EXTENSION_ARCHIVE'\n" + browserExtensionArchive + "\nCAGE_EXTENSION_ARCHIVE\n" + "\nsudo tee /usr/local/lib/browser-private.mjs >/dev/null <<'CAGE_BROWSER_PRIVATE'\n" + browserPrivate + "\nCAGE_BROWSER_PRIVATE\n" + "\nsudo tee /usr/local/lib/browser-cookies.mjs >/dev/null <<'CAGE_BROWSER_COOKIES'\n" + browserCookies + "\nCAGE_BROWSER_COOKIES\n" + "\nsudo tee /usr/local/lib/browser-data.mjs >/dev/null <<'CAGE_BROWSER_DATA'\n" + browserData + "\nCAGE_BROWSER_DATA\n" + "\nsudo tee /usr/local/lib/browser-data-profile.mjs >/dev/null <<'CAGE_BROWSER_DATA_PROFILE'\n" + browserDataProfile + "\nCAGE_BROWSER_DATA_PROFILE\n" + "\nsudo tee /usr/local/lib/browser-data-storage.mjs >/dev/null <<'CAGE_BROWSER_DATA_STORAGE'\n" + browserDataStorage + "\nCAGE_BROWSER_DATA_STORAGE\n" + "\nsudo tee /usr/local/lib/browser-vault.mjs >/dev/null <<'CAGE_BROWSER_VAULT'\n" + browserVault + "\nCAGE_BROWSER_VAULT\n" + guestMemoryScript() + "\n" + guestDiagnostics() + guestAudio + "\n" + guestOpenScript() + splitExtensionScript() + browserClipboardScript() + imageInputScript() + "\nsudo tee /usr/local/lib/browser-uploads.mjs >/dev/null <<'CAGE_BROWSER_UPLOADS'\n" + browserUploads + "\nCAGE_BROWSER_UPLOADS\n" + guestServices + "\nsudo tee /usr/local/lib/browser-downloads.mjs >/dev/null <<'CAGE_BROWSER_DOWNLOADS'\n" + browserDownloads + "\nCAGE_BROWSER_DOWNLOADS\n" + "\nsudo tee /usr/local/bin/cage-editor-migrate >/dev/null <<'CAGE_EDITOR_MIGRATE'\n" + editorMigrate + "\nCAGE_EDITOR_MIGRATE\nsudo chmod 0755 /usr/local/bin/cage-editor-migrate\n" + "\nsudo tee /usr/local/lib/browser-audit.mjs >/dev/null <<'CAGE_BROWSER_AUDIT'\n" + browserAudit + "\nCAGE_BROWSER_AUDIT\n" + "\nsudo tee /usr/local/lib/cage-browser-agent.mjs >/dev/null <<'CAGE_BROWSER_AGENT'\n" + browserAgent + "\nCAGE_BROWSER_AGENT\n" + "sudo tee /usr/local/bin/cage-save-download >/dev/null <<'CAGE_DOWNLOAD_HELPER'\n" + saveDownload + "\nCAGE_DOWNLOAD_HELPER\nsudo chmod 0755 /usr/local/bin/cage-save-download\nprintf 'cage-browser ALL=(root) NOPASSWD: /usr/local/bin/cage-save-download *\\n' | sudo tee /etc/sudoers.d/cage-download >/dev/null\nsudo chmod 0440 /etc/sudoers.d/cage-download\n" + "\nsudo python3 - \"$cage_novnc_root\" <<'CAGE_NOVNC_PATCH'\n" + novncPatch + "\nCAGE_NOVNC_PATCH\n" + "\nsudo tee \"$cage_novnc_root/cage-clipboard.js\" >/dev/null <<'CAGE_CLIPBOARD_JS'\n" + clipboardJS + "\nCAGE_CLIPBOARD_JS\n" + `sudo python3 - <<'PYCODE'
 from pathlib import Path
 import re
 p = Path("/usr/share/novnc/vnc.html")
@@ -453,14 +418,13 @@ func RequiredToolVersions() map[string]string {
 			result["gh"] = value
 		}
 	}
-	result["claude"] = "官方最新版（下载时解析）"
 	return result
 }
 
 func ToolsUpdateScript() string {
 	return "set -euo pipefail\nexport PATH=\"$HOME/.local/bin:$PATH\"\n" + `
 sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null
-` + APTBootstrapScript + ToolInstallPrelude() + `
+` + APTBootstrapScript + retireClaudeAPTSource + ToolInstallPrelude() + `
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get update </dev/null
 cage_install_chromium
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get install -y --no-install-recommends python3-xlib </dev/null || echo 'python3-xlib is unavailable; displays keep their full refresh rate.' >&2
@@ -468,7 +432,6 @@ sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null
 cage_install_tool mise
 cage_install_tool gh
 cage_install_tool code-server
-cage_install_tool claude
 printf 'Cage tool packages are ready; applying browser and editor components.\n'
 `
 }
@@ -484,8 +447,27 @@ func (c Config) StartScript() string {
 
 func (c Config) SetupScript() string { return c.GuestProfile.Linux(GuestSetup) }
 
+const retireClaudeAPTSource = `
+sudo rm -f /etc/apt/sources.list.d/claude-desktop.list
+`
+
+const retireClaudeGuestServices = retireClaudeAPTSource + `
+for unit in cage-claude-desktop.service cage-claude-science.service cage-phone-desktop.service; do
+  if systemctl is-active --quiet "$unit"; then
+    sudo systemctl stop "$unit"
+  fi
+  sudo rm -f "/etc/systemd/system/$unit"
+done
+sudo rm -f /etc/profile.d/cage-claude.sh /etc/sudoers.d/cage-claude-desktop /etc/sudoers.d/cage-phone-desktop \
+  /usr/local/bin/cage-claude-open /usr/local/bin/cage-claude-account \
+  /usr/local/bin/cage-claude-science-start /usr/local/lib/cage-claude-bin/claude \
+  /usr/local/share/cage/upgrade-claude.sh /etc/claude-cage/science.json
+rm -f "$HOME/.local/share/cage/auto-shims/claude"
+sudo systemctl daemon-reload
+`
+
 func componentStartScript() string {
-	return APTBootstrapScript + "\n" + claudeAccountScript() + codexAccountScript() + dshSSHScript() + browserServices() + "\nsudo tee /etc/claude-cage/editor-theme.json >/dev/null <<'CAGE_EDITOR_THEME'\n" + editorTheme + "\nCAGE_EDITOR_THEME\nif systemctl is-active --quiet cage-editor.service; then sudo systemctl stop cage-editor.service; fi\n" + guestStart
+	return APTBootstrapScript + "\n" + retireClaudeGuestServices + clientRuntimeScript() + agentRuntimeScript() + codexAccountScript() + dshSSHScript() + browserServices() + "\nsudo tee /etc/claude-cage/editor-theme.json >/dev/null <<'CAGE_EDITOR_THEME'\n" + editorTheme + "\nCAGE_EDITOR_THEME\nif systemctl is-active --quiet cage-editor.service; then sudo systemctl stop cage-editor.service; fi\n" + guestStart
 }
 
 func markGuestStart(body string) string {

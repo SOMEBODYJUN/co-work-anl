@@ -31,7 +31,7 @@ ManifestSupportedOS all
 !define APP_ID "io.github.lee-xeo.claude-cage"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCage"
 !define WEBVIEW2_APP_ID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-Name "Super Cage ${VERSION}"
+Name "Codex Cage ${VERSION}"
 OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\Cage"
 InstallDirRegKey HKCU "${UNINSTALL_KEY}" "InstallLocation"
@@ -40,7 +40,7 @@ VIProductVersion "${VERSION_NUMERIC}"
 VIAddVersionKey /LANG=1033 "ProductName" "Cage"
 VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=1033 "FileDescription" "Super Cage Windows Installer"
+VIAddVersionKey /LANG=1033 "FileDescription" "Codex Cage Windows Installer"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "Cage contributors"
 
 !ifdef SIGN_SCRIPT
@@ -54,7 +54,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Cage contributors"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Cage.exe"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
-!define MUI_FINISHPAGE_TEXT "Super Cage is installed.$\r$\n$\r$\nIf virtualization is unavailable, enable Windows Hypervisor Platform in Windows Features and restart Windows. Your projects and Super Cage data are preserved during upgrades and uninstall."
+!define MUI_FINISHPAGE_TEXT "Codex Cage is installed.$\r$\n$\r$\nIf virtualization is unavailable, enable Windows Hypervisor Platform in Windows Features and restart Windows. Your projects and Codex Cage data are preserved during upgrades and uninstall."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${APP_DIR}/LICENSE.txt"
 !define MUI_DIRECTORYPAGE_TEXT_TOP "$(CageDirectoryHelp)"
@@ -68,35 +68,35 @@ Page custom ShortcutOptionsPage ShortcutOptionsLeave
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
-LangString CageDirectoryHelp ${LANG_ENGLISH} "Choose where to install the Super Cage application. On first launch, you can choose a separate drive for the Linux image, download cache, and virtual disks before starting the environment."
-LangString CageDirectoryHelp ${LANG_SIMPCHINESE} "请选择 Super Cage 程序的安装目录。首次打开 Super Cage 后，可以在启动环境前单独选择存放 Linux 镜像、下载缓存和虚拟磁盘的磁盘。"
+LangString CageDirectoryHelp ${LANG_ENGLISH} "Choose where to install the Codex Cage application. On first launch, you can choose a separate drive for the Linux image, download cache, and virtual disks before starting the environment."
+LangString CageDirectoryHelp ${LANG_SIMPCHINESE} "请选择 Codex Cage 程序的安装目录。首次打开 Codex Cage 后，可以在启动环境前单独选择存放 Linux 镜像、下载缓存和虚拟磁盘的磁盘。"
 LangString CageShortcutsTitle ${LANG_ENGLISH} "Shortcuts"
 LangString CageShortcutsTitle ${LANG_SIMPCHINESE} "快捷方式"
-LangString CageShortcutsHelp ${LANG_ENGLISH} "Choose where to add Super Cage shortcuts for your Windows account."
-LangString CageShortcutsHelp ${LANG_SIMPCHINESE} "选择为当前 Windows 用户添加的 Super Cage 快捷方式。"
+LangString CageShortcutsHelp ${LANG_ENGLISH} "Choose where to add Codex Cage shortcuts for your Windows account."
+LangString CageShortcutsHelp ${LANG_SIMPCHINESE} "选择为当前 Windows 用户添加的 Codex Cage 快捷方式。"
 LangString CageDesktopShortcut ${LANG_ENGLISH} "Add a desktop shortcut"
 LangString CageDesktopShortcut ${LANG_SIMPCHINESE} "添加桌面快捷方式"
 LangString CageStartMenuShortcuts ${LANG_ENGLISH} "Add to the Start menu"
 LangString CageStartMenuShortcuts ${LANG_SIMPCHINESE} "添加到开始菜单"
 LangString CageRootDestination ${LANG_ENGLISH} "Choose a dedicated application folder."
-LangString CageRootDestination ${LANG_SIMPCHINESE} "请为 Super Cage 选择单独的文件夹，不要直接装到磁盘根目录。"
-LangString CageForeignDestination ${LANG_ENGLISH} "The destination contains files that do not belong to Super Cage. Choose an empty folder or the folder of an earlier Super Cage installation."
+LangString CageRootDestination ${LANG_SIMPCHINESE} "请为 Codex Cage 选择单独的文件夹，不要直接装到磁盘根目录。"
+LangString CageForeignDestination ${LANG_ENGLISH} "The destination contains files that do not belong to Codex Cage. Choose an empty folder or the folder of an earlier Codex Cage installation."
 LangString CageUnwritableDestination ${LANG_ENGLISH} "Could not write to the destination folder. Check its permissions and retry."
 LangString CageUnwritableDestination ${LANG_SIMPCHINESE} "无法写入所选文件夹，请检查文件夹权限后重试。"
-LangString CageForeignDestination ${LANG_SIMPCHINESE} "所选文件夹里有不属于 Super Cage 的文件。请选择空文件夹，或原来的 Super Cage 安装目录。"
+LangString CageForeignDestination ${LANG_SIMPCHINESE} "所选文件夹里有不属于 Codex Cage 的文件。请选择空文件夹，或原来的 Codex Cage 安装目录。"
 
-LangString CageReleasing ${LANG_ENGLISH} "Waiting for the Super Cage background service to end..."
-LangString CageReleasing ${LANG_SIMPCHINESE} "正在等待 Super Cage 后台服务退出…"
-LangString CageWindowOpen ${LANG_ENGLISH} "Super Cage is still open. Closing its window only hides it.$\r$\n$\r$\nRight-click the Super Cage icon in the notification area, choose Quit Super Cage, then retry. If it does not respond, restart Windows and run this program before opening Super Cage."
-LangString CageWindowOpen ${LANG_SIMPCHINESE} "Super Cage 仍在运行，关闭窗口只会把它隐藏到托盘。$\r$\n$\r$\n请右键任务栏托盘中的 Super Cage 图标，选择“退出 Super Cage…”，退出后点“重试”。如果没有响应，请重新启动 Windows，先不要打开 Super Cage，直接运行本程序。"
-LangString CageEnvironmentRunning ${LANG_ENGLISH} "A Super Cage environment is still running or busy in the background. $StopMessage$\r$\n$\r$\nOpen Super Cage, save your work, stop the environment and quit (Stop environment and quit), then retry."
-LangString CageEnvironmentRunning ${LANG_SIMPCHINESE} "Super Cage 环境仍在后台运行或执行任务。$StopMessage$\r$\n$\r$\n请打开 Super Cage，保存工作后选择“停止环境并退出”，再点“重试”。"
-LangString CageBackgroundRefused ${LANG_ENGLISH} "The Super Cage background service did not end:$\r$\n$StopMessage$\r$\n$\r$\nResolve this and retry. If it does not respond, restart Windows and run this program before opening Super Cage."
-LangString CageBackgroundRefused ${LANG_SIMPCHINESE} "Super Cage 后台服务未能退出：$\r$\n$StopMessage$\r$\n$\r$\n请按提示处理后点“重试”。如果后台没有响应，请重新启动 Windows，先不要打开 Super Cage，直接运行本程序。"
-LangString CageMachineRunning ${LANG_ENGLISH} "A Super Cage virtual machine is still running: $StopMessage$\r$\n$\r$\nOpen Super Cage, save your work, stop the environment and quit, then retry."
-LangString CageMachineRunning ${LANG_SIMPCHINESE} "Super Cage 虚拟机仍在运行：$StopMessage$\r$\n$\r$\n请打开 Super Cage，保存工作后选择“停止环境并退出”，再点“重试”。"
-LangString CageFileInUse ${LANG_ENGLISH} "$INSTDIR\$BlockedFile is in use (Windows error $BlockedError). $StopMessage$\r$\n$\r$\nClose the program that uses it and retry. If you cannot find it, restart Windows and run this program before opening Super Cage."
-LangString CageFileInUse ${LANG_SIMPCHINESE} "$INSTDIR\$BlockedFile 正在使用中（Windows 错误 $BlockedError）。$StopMessage$\r$\n$\r$\n请结束占用它的程序后点“重试”。如果找不到，请重新启动 Windows，先不要打开 Super Cage，直接运行本程序。"
+LangString CageReleasing ${LANG_ENGLISH} "Waiting for the Codex Cage background service to end..."
+LangString CageReleasing ${LANG_SIMPCHINESE} "正在等待 Codex Cage 后台服务退出…"
+LangString CageWindowOpen ${LANG_ENGLISH} "Codex Cage is still open. Closing its window only hides it.$\r$\n$\r$\nRight-click the Codex Cage icon in the notification area, choose Quit Codex Cage, then retry. If it does not respond, restart Windows and run this program before opening Codex Cage."
+LangString CageWindowOpen ${LANG_SIMPCHINESE} "Codex Cage 仍在运行，关闭窗口只会把它隐藏到托盘。$\r$\n$\r$\n请右键任务栏托盘中的 Codex Cage 图标，选择“退出 Codex Cage…”，退出后点“重试”。如果没有响应，请重新启动 Windows，先不要打开 Codex Cage，直接运行本程序。"
+LangString CageEnvironmentRunning ${LANG_ENGLISH} "A Codex Cage environment is still running or busy in the background. $StopMessage$\r$\n$\r$\nOpen Codex Cage, save your work, stop the environment and quit (Stop environment and quit), then retry."
+LangString CageEnvironmentRunning ${LANG_SIMPCHINESE} "Codex Cage 环境仍在后台运行或执行任务。$StopMessage$\r$\n$\r$\n请打开 Codex Cage，保存工作后选择“停止环境并退出”，再点“重试”。"
+LangString CageBackgroundRefused ${LANG_ENGLISH} "The Codex Cage background service did not end:$\r$\n$StopMessage$\r$\n$\r$\nResolve this and retry. If it does not respond, restart Windows and run this program before opening Codex Cage."
+LangString CageBackgroundRefused ${LANG_SIMPCHINESE} "Codex Cage 后台服务未能退出：$\r$\n$StopMessage$\r$\n$\r$\n请按提示处理后点“重试”。如果后台没有响应，请重新启动 Windows，先不要打开 Codex Cage，直接运行本程序。"
+LangString CageMachineRunning ${LANG_ENGLISH} "A Codex Cage virtual machine is still running: $StopMessage$\r$\n$\r$\nOpen Codex Cage, save your work, stop the environment and quit, then retry."
+LangString CageMachineRunning ${LANG_SIMPCHINESE} "Codex Cage 虚拟机仍在运行：$StopMessage$\r$\n$\r$\n请打开 Codex Cage，保存工作后选择“停止环境并退出”，再点“重试”。"
+LangString CageFileInUse ${LANG_ENGLISH} "$INSTDIR\$BlockedFile is in use (Windows error $BlockedError). $StopMessage$\r$\n$\r$\nClose the program that uses it and retry. If you cannot find it, restart Windows and run this program before opening Codex Cage."
+LangString CageFileInUse ${LANG_SIMPCHINESE} "$INSTDIR\$BlockedFile 正在使用中（Windows 错误 $BlockedError）。$StopMessage$\r$\n$\r$\n请结束占用它的程序后点“重试”。如果找不到，请重新启动 Windows，先不要打开 Codex Cage，直接运行本程序。"
 LangString CageFileUnwritable ${LANG_ENGLISH} "$INSTDIR\$BlockedFile cannot be written (Windows error $BlockedError).$\r$\n$\r$\nCheck the file's permissions and read-only attribute, and whether security software blocks it, then retry."
 LangString CageFileUnwritable ${LANG_SIMPCHINESE} "无法写入 $INSTDIR\$BlockedFile（Windows 错误 $BlockedError）。$\r$\n$\r$\n请检查文件权限和只读属性，以及是否被安全软件拦截，然后点“重试”。"
 
@@ -207,12 +207,12 @@ FunctionEnd
   Pop $1
   ${If} $0 == 0
     SetErrorLevel 2
-    Abort "无法锁定 Super Cage 安装操作，请核对系统权限后重试。"
+    Abort "无法锁定 Codex Cage 安装操作，请核对系统权限后重试。"
   ${EndIf}
   StrCpy $InstallationMutex $0
   ${If} $1 == 183
     SetErrorLevel 2
-    Abort "另一个 Super Cage 安装或卸载仍在进行，请等待完成后重试。"
+    Abort "另一个 Codex Cage 安装或卸载仍在进行，请等待完成后重试。"
   ${EndIf}
 !macroend
 
@@ -236,12 +236,14 @@ Function LoadShortcutOptions
   ${If} $0 != ""
     StrCpy $DesktopShortcut 0
     StrCpy $StartMenuShortcuts 0
-    ; Installs from before the Super Cage rename use the Cage shortcut names.
-    ${If} ${FileExists} "$DESKTOP\Super Cage.lnk"
+    ; Preserve shortcut preferences from installations under either earlier name.
+    ${If} ${FileExists} "$DESKTOP\Codex Cage.lnk"
+    ${OrIf} ${FileExists} "$DESKTOP\Super Cage.lnk"
     ${OrIf} ${FileExists} "$DESKTOP\Cage.lnk"
       StrCpy $DesktopShortcut 1
     ${EndIf}
-    ${If} ${FileExists} "$SMPROGRAMS\Super Cage\Super Cage.lnk"
+    ${If} ${FileExists} "$SMPROGRAMS\Codex Cage\Codex Cage.lnk"
+    ${OrIf} ${FileExists} "$SMPROGRAMS\Super Cage\Super Cage.lnk"
     ${OrIf} ${FileExists} "$SMPROGRAMS\Cage\Cage.lnk"
       StrCpy $StartMenuShortcuts 1
     ${EndIf}
@@ -448,13 +450,13 @@ Function .onInit
   ${EndIf}
   !insertmacro InstallPhase "initializing"
   ${IfNot} ${IsNativeAMD64}
-    MessageBox MB_ICONSTOP "This Super Cage package requires an Intel/AMD 64-bit version of Windows. Windows on ARM and 32-bit Windows are not supported."
+    MessageBox MB_ICONSTOP "This Codex Cage package requires an Intel/AMD 64-bit version of Windows. Windows on ARM and 32-bit Windows are not supported."
     SetErrorLevel 1633
     Quit
   ${EndIf}
   ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
   ${If} $0 < 19045
-    MessageBox MB_ICONSTOP "Super Cage requires Windows 10 22H2 (build 19045) or Windows 11. Update Windows and try again."
+    MessageBox MB_ICONSTOP "Codex Cage requires Windows 10 22H2 (build 19045) or Windows 11. Update Windows and try again."
     SetErrorLevel 1633
     Quit
   ${EndIf}
@@ -492,7 +494,7 @@ Function ClassifyDestination
     StrCpy $0 "fresh"
     Goto classified
   ${EndIf}
-  ; A Super Cage folder loses its identity file when it is cleaned by hand,
+  ; A Codex Cage folder loses its identity file when it is cleaned by hand,
   ; for example after deleting a VM, while CageData or other entries stay.
   ; It takes the update path: CageData stays in place and every file the
   ; manifest does not prove to be an old program file moves into the new
@@ -588,7 +590,7 @@ Function RestorePreservedFiles
   ${EndIf}
 FunctionEnd
 
-Section "Super Cage" Main
+Section "Codex Cage" Main
   !insertmacro InstallPhase "acquiring_installation_lock"
   !insertmacro AcquireInstallationMutex
   StrCpy $TransactionRecord "$INSTDIR.cage-installation.json"
@@ -616,7 +618,7 @@ Section "Super Cage" Main
     SetOutPath "$TEMP"
     RMDir /r "$StageDir"
     SetErrorLevel 2
-    Abort "Could not unpack Super Cage. Check free disk space and folder permissions."
+    Abort "Could not unpack Codex Cage. Check free disk space and folder permissions."
   ${EndIf}
 
   ; Install the bundled offline runtime only when WebView2 is absent.
@@ -687,7 +689,7 @@ Section "Super Cage" Main
       Pop $1
       RMDir /r "$StageDir"
       SetErrorLevel 2
-      Abort "Could not move the installed application. Quit Super Cage, close programs using files in its folder, and retry."
+      Abort "Could not move the installed application. Quit Codex Cage, close programs using files in its folder, and retry."
     ${EndIf}
     DetailPrint "正在迁入个人文件并保留原有链接…"
     !insertmacro InstallPhase "moving_personal_files"
@@ -728,7 +730,7 @@ Section "Super Cage" Main
     ${EndIf}
     RMDir /r "$StageDir"
     SetErrorLevel 2
-    Abort "Could not install Super Cage. The previous installation has been restored."
+    Abort "Could not install Codex Cage. The previous installation has been restored."
   ${EndIf}
   ${If} $BackupDir != ""
     !insertmacro InstallPhase "cleaning_previous_application"
@@ -757,7 +759,7 @@ Section "Super Cage" Main
     ${EndIf}
   ${EndIf}
   !insertmacro InstallPhase "registering_installation"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Super Cage"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Codex Cage"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Cage contributors"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -767,21 +769,25 @@ Section "Super Cage" Main
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   SetOutPath "$INSTDIR"
-  ; Replace the shortcuts created before the Super Cage rename.
+  ; Replace the shortcuts created before the Codex Cage rename.
   !insertmacro RemoveLegacyShortcuts
+  Delete "$DESKTOP\Super Cage.lnk"
+  Delete "$SMPROGRAMS\Super Cage\Super Cage.lnk"
+  Delete "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk"
+  RMDir "$SMPROGRAMS\Super Cage"
   ${If} $DesktopShortcut == 1
-    CreateShortcut "$DESKTOP\Super Cage.lnk" "$INSTDIR\Cage.exe"
+    CreateShortcut "$DESKTOP\Codex Cage.lnk" "$INSTDIR\Cage.exe"
   ${Else}
-    Delete "$DESKTOP\Super Cage.lnk"
+    Delete "$DESKTOP\Codex Cage.lnk"
   ${EndIf}
   ${If} $StartMenuShortcuts == 1
-    CreateDirectory "$SMPROGRAMS\Super Cage"
-    CreateShortcut "$SMPROGRAMS\Super Cage\Super Cage.lnk" "$INSTDIR\Cage.exe"
-    CreateShortcut "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk" "$INSTDIR\Uninstall.exe"
+    CreateDirectory "$SMPROGRAMS\Codex Cage"
+    CreateShortcut "$SMPROGRAMS\Codex Cage\Codex Cage.lnk" "$INSTDIR\Cage.exe"
+    CreateShortcut "$SMPROGRAMS\Codex Cage\Uninstall Codex Cage.lnk" "$INSTDIR\Uninstall.exe"
   ${Else}
-    Delete "$SMPROGRAMS\Super Cage\Super Cage.lnk"
-    Delete "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk"
-    RMDir "$SMPROGRAMS\Super Cage"
+    Delete "$SMPROGRAMS\Codex Cage\Codex Cage.lnk"
+    Delete "$SMPROGRAMS\Codex Cage\Uninstall Codex Cage.lnk"
+    RMDir "$SMPROGRAMS\Codex Cage"
   ${EndIf}
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "DesktopShortcut" $DesktopShortcut
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "StartMenuShortcuts" $StartMenuShortcuts
@@ -808,7 +814,7 @@ Function un.onInit
     StrCpy $HelperExit "identity_mismatch"
     Call un.WriteInstallDiagnostic
     SetErrorLevel 2
-    Abort "This is not a Super Cage installation folder."
+    Abort "This is not a Codex Cage installation folder."
   ${EndIf}
 FunctionEnd
 
@@ -844,11 +850,15 @@ Section "Uninstall"
     Abort "部分程序文件正在使用或无法读取，卸载未完成。个人文件已保留，请关闭占用程序后重试。"
   ${EndIf}
   !insertmacro UninstallPhase "removing_shortcuts_and_registration"
+  Delete "$DESKTOP\Codex Cage.lnk"
+  Delete "$SMPROGRAMS\Codex Cage\Codex Cage.lnk"
+  Delete "$SMPROGRAMS\Codex Cage\Uninstall Codex Cage.lnk"
+  RMDir "$SMPROGRAMS\Codex Cage"
+  !insertmacro RemoveLegacyShortcuts
   Delete "$DESKTOP\Super Cage.lnk"
   Delete "$SMPROGRAMS\Super Cage\Super Cage.lnk"
   Delete "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk"
   RMDir "$SMPROGRAMS\Super Cage"
-  !insertmacro RemoveLegacyShortcuts
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   !insertmacro UninstallPhase "removing_install_directory"
   RMDir "$INSTDIR"

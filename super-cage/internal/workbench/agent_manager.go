@@ -299,6 +299,9 @@ func (s *Server) saveAgentStoreLocked(store agentStoreData) error {
 }
 
 func (s *Server) lookupAgentSpec(id string) (agentcatalog.AgentSpec, agentConfig, bool) {
+	if s.codexOnly && id != "codex" {
+		return agentcatalog.AgentSpec{}, agentConfig{}, false
+	}
 	s.agentCLIs.mu.Lock()
 	store, err := s.readAgentStoreLocked()
 	s.agentCLIs.mu.Unlock()
@@ -572,6 +575,9 @@ func (s *Server) listAgents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	specs := agentcatalog.All(store.CustomSpecs)
+	if s.codexOnly {
+		specs = slices.DeleteFunc(specs, func(spec agentcatalog.AgentSpec) bool { return spec.ID != "codex" })
+	}
 
 	// CRITICAL: call s.vmRunning() BEFORE s.mu.Lock() — on Windows guests
 	// vmRunning() acquires s.mu internally, which would deadlock if nested.

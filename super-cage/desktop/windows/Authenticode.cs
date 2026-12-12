@@ -75,7 +75,7 @@ internal static class Authenticode
     {
         if (!OperatingSystem.IsWindows()) return null;
         try { _ = Own.Value; return null; }
-        catch (IOException) { return "当前安装的 Super Cage 没有发布者签名，不能在应用内更新。请从发布页面下载安装包，手动安装一次。"; }
+        catch (IOException) { return "当前安装的 Codex Cage 没有发布者签名，不能在应用内更新。请从发布页面下载安装包，手动安装一次。"; }
         catch (InvalidDataException error) { return error.Message + "，不能在应用内更新。请从发布页面下载安装包，手动安装。"; }
     }
 
@@ -94,7 +94,7 @@ internal static class Authenticode
             if (PublisherKeys.Pinned.Contains(own.Key, StringComparer.Ordinal) && PublisherKeys.Pinned.Contains(actual.Key, StringComparer.Ordinal)) return;
             if (own.Organization.Length != 0 && string.Equals(actual.Organization, own.Organization, StringComparison.Ordinal)) return;
         }
-        throw new IOException("更新包的发布者签名与当前 Super Cage 不一致");
+        throw new IOException("更新包的发布者签名与当前 Codex Cage 不一致");
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

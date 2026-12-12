@@ -70,13 +70,13 @@ export function WorkbenchHome({
   }), [projects, groups, sessions, tabs]);
 
   const title = storageRecovery ? "环境存储需要恢复"
-    : setupProgress ? (status.job.error ? "环境安装未完成" : "正在安装 Super Cage 环境")
-    : busy ? status.job.kind === "stop" ? "正在停止 Super Cage 环境"
+    : setupProgress ? (status.job.error ? "环境安装未完成" : "正在安装 Codex Cage 环境")
+    : busy ? status.job.kind === "stop" ? "正在停止 Codex Cage 环境"
       : status.job.kind === "storage" ? "正在调整环境存储"
       : status.job.kind === "project" ? "正在打开项目"
-      : "正在准备 Super Cage 环境"
-    : running ? !status.ready ? "Super Cage 环境正在连接" : network.mode === "closed" ? "Super Cage 环境已就绪 · 外网暂停" : "Super Cage 环境已就绪"
-    : setupProxy ? "为 Claude 准备独立工作区" : "先启动 Super Cage 环境";
+      : "正在准备 Codex Cage 环境"
+    : running ? !status.ready ? "Codex Cage 环境正在连接" : network.mode === "closed" ? "Codex Cage 环境已就绪 · 外网暂停" : "Codex Cage 环境已就绪"
+    : setupProxy ? "为 Codex 准备独立工作区" : "先启动 Codex Cage 环境";
   const subtitle = busy ? status.job.message
     : running ? !status.ready
       ? status.environment_update_error || "浏览器连接尚未就绪，可以恢复连接或继续使用终端。"
@@ -90,7 +90,7 @@ export function WorkbenchHome({
   const primaryLabel = busy ? "正在处理…"
     : !running ? setupProxy ? "配置网络与代理"
       : guestSystem?.activate ? "打开工作台" : guestSystem?.pending ? "继续安装"
-      : guestSystem && guestSystem.guest_system !== "debian-13" ? "安装客户机" : "启动 Super Cage 环境"
+      : guestSystem && guestSystem.guest_system !== "debian-13" ? "安装客户机" : "启动 Codex Cage 环境"
     : !status.ready ? "恢复浏览器" : !workspace && projectsAvailable ? "打开项目" : "新建终端";
   // The server's explanation of a closed or uncertain gate (calm unless the
   // user must act); an older server sends none and the card stays as it was.
@@ -133,12 +133,12 @@ export function WorkbenchHome({
               {gateTone && <NetworkExplanation compact explanation={network.explanation} canRecheck={canRecheck}
                 onRechecked={onRechecked} onDetails={onNetworkDetails} onResources={onResources} />}
               <p className="home-environment-meta">
-                Super Cage 隔离环境 · {running ? runtimeLabel
+                Codex Cage 隔离环境 · {running ? runtimeLabel
                   : setupProxy ? "自备代理订阅、YAML 配置或节点"
                   : nativeGuestLabel ? `${nativeGuestLabel} 客机已安装` : "代理已配置，首次启动会下载开发环境"}
               </p>
               {!running && !nativeGuestLabel && (
-                <ol className="onboarding-steps" aria-label="开始使用 Super Cage">
+                <ol className="onboarding-steps" aria-label="开始使用 Codex Cage">
                   {["配置代理", "启动环境", "开始工作"].map((label, index) => (
                     <li key={label} aria-current={index === (setupProxy ? 0 : 1) ? "step" : undefined}>
                       <span>{index + 1}</span>
@@ -187,7 +187,7 @@ export function WorkbenchHome({
         {!running && !nativeGuestLabel && !storageRecovery && !setupProgress && (
           <p className="welcome-hint">
             {setupProxy
-              ? "Super Cage 不提供代理或 Claude 账户。连接后，在 Super Cage 内完成 Claude 登录。"
+              ? "连接代理并通过网络检查后，可以在 ChatGPT / Codex 中登录 OpenAI 账号。"
               : "首次安装时可在操作详情中查看下载和配置进度；中断后可以继续安装。"}
           </p>
         )}
@@ -263,7 +263,7 @@ export function WorkbenchHome({
                 </ul>
               ) : (
                 <EmptyState compact drawing="cup" title="还没有会话">
-                  新建一个 Claude 终端，对话会出现在这里，随时可以接着做。
+                  新建一个 Codex 终端，对话会出现在这里，随时可以接着做。
                 </EmptyState>
               )}
             </div>
@@ -304,7 +304,7 @@ export function WorkbenchHome({
         )}
         {ready && (
           <p className="welcome-hint">
-            {status.guest_system === "windows-remote" ? "PowerShell 和浏览器无需 Claude 登录。只有使用 Claude 时才需要登录账户。" : <>打开项目后，在终端输入 <code>claude</code>，按提示登录你的账户。</>}
+            {status.guest_system === "windows-remote" ? "可以先用 PowerShell 和浏览器。" : <>打开项目后，在终端输入 <code>codex</code>，按提示登录你的账户。</>}
             {" "}
             {status.guest_system === "windows-remote" ? "文件保存在云端隔离工作目录中，不会挂载你的本地文件夹。" : isCloudWorkbench() ? "打开的项目位于云端，编辑和删除会直接影响云端文件。" : "打开的项目与本机共享，编辑和删除文件会同步。"}
           </p>

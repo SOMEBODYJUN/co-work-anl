@@ -2,7 +2,7 @@ import React from "react";
 import fullMark from "../../brand/mark-themed.svg?raw";
 import smallMark from "../../brand/mark-small-themed.svg?raw";
 
-// The Super Cage mark (brand/design-language.md §5). The masters are imported
+// The Codex Cage mark (brand/design-language.md §5). The masters are imported
 // straight from brand/, the single source, so the desktop and the phone (its
 // Logo in mobile-cli/doodles.jsx draws this component) cannot drift apart. Its
 // path data is large, so it is added to the document once as two <symbol>s and
@@ -42,5 +42,5 @@ export function BrandMark({ size = 24, className = "", label }) {
 }
 
 export function Wordmark({ className = "" }) {
-  return <span className={"wordmark" + (className ? " " + className : "")}>Super Cage</span>;
+  return <span className={"wordmark" + (className ? " " + className : "")}>Codex Cage</span>;
 }

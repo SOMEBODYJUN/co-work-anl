@@ -132,7 +132,9 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 		pass              bool
 	}{
 		{"OpenAI", "oauth", "https://auth.openai.com/oauth/authorize?state=fixture&client_id=test", true},
+		{"OpenAI default port", "oauth", "https://AUTH.OPENAI.COM:443/oauth/authorize?state=fixture", true},
 		{"Google", "oauth", "https://accounts.google.com/o/oauth2/v2/auth?state=fixture", true},
+		{"Google default port", "oauth", "https://accounts.google.com:443/o/oauth2/v2/auth?state=fixture", true},
 		{"suffix", "oauth", "https://auth.openai.com.example.com/", false},
 		{"userinfo", "oauth", "https://auth.openai.com@example.com/", false},
 		{"http", "oauth", "http://auth.openai.com/", false},

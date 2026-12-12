@@ -548,6 +548,20 @@ func (s *Server) createTerminal(input terminalRequest) (*terminalSession, error)
 
 // Caller holds the environment operation lock through PTY publication.
 func (s *Server) createTerminalLocked(input terminalRequest) (*terminalSession, error) {
+	if s.codexOnly {
+		switch input.Kind {
+		case "", "shell", "codex", "codex-login":
+		case "agent", "agent-login":
+			if input.AgentID != "codex" {
+				return nil, errors.New("Codex Cage 仅支持 Codex 和普通终端")
+			}
+		default:
+			return nil, errors.New("Codex Cage 仅支持 Codex 和普通终端")
+		}
+		if input.sharedID != "" && input.Kind != "codex" {
+			return nil, errors.New("请通过 Codex 终端打开会话")
+		}
+	}
 	// The Agent CLI catalog uses the same native Claude account and launch
 	// rules as the legacy terminal kind on every guest.
 	if input.AgentID == "claude" && (input.Kind == "agent" || input.Kind == "agent-login") {

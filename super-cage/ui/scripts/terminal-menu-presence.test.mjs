@@ -26,15 +26,15 @@ test("the 新建 menu offers Codex when it is present or unknown, and not when i
       choice: { anchor: null }, busy: false, codex: codexSurfaces(status, system, context).menu,
       codexLabel: codexMenuLabel({ sessions: true }), onClose() {}, onSelect() {},
     })));
-    const today = ["普通终端", "Claude 终端", "Codex 会话"];
+    const today = ["普通终端", "Codex 会话"];
     assert.deepEqual(menu({ clients_unknown: true }), today, "unknown: as today");
     assert.deepEqual(menu({ clients: ["codex"] }), today, "present");
-    assert.deepEqual(menu({}), ["普通终端", "Claude 终端"], "absent");
-    assert.deepEqual(menu({ clients: ["antigravity-cli"] }), ["普通终端", "Claude 终端"], "another client only");
-    assert.deepEqual(menu({ clients_unknown: true }, "macos"), ["普通终端", "Claude 终端"], "a macOS guest, as today");
+    assert.deepEqual(menu({}), ["普通终端"], "absent");
+    assert.deepEqual(menu({ clients: ["antigravity-cli"] }), ["普通终端"], "another client only");
+    assert.deepEqual(menu({ clients_unknown: true }, "macos"), ["普通终端"], "a macOS guest, as today");
     // An older remote host never reports presence, Codex installed or not: as today.
     assert.deepEqual(menu({}, "debian-13", remote({ terminal: true })), today, "older remote host");
-    assert.deepEqual(menu({}, "debian-13", remote({ terminal: true, clients: true })), ["普通终端", "Claude 终端"], "newer remote host, absent");
+    assert.deepEqual(menu({}, "debian-13", remote({ terminal: true, clients: true })), ["普通终端"], "newer remote host, absent");
     assert.deepEqual(menu({ clients: ["codex"] }, "debian-13", remote({ clients: true })), today, "newer remote host, present");
   } finally {
     await vite.close();

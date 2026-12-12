@@ -68,9 +68,6 @@ export function TerminalMenu({ choice, busy, codex = false, codexLabel = "Codex 
       <button role="menuitem" disabled={busy} onClick={() => onSelect("shell")}>
         <TerminalSquare size={16} />普通终端
       </button>
-      <button role="menuitem" disabled={busy} onClick={() => onSelect("claude")}>
-        <ProviderMark provider="claude" decorative />Claude 终端
-      </button>
       {codex && <button role="menuitem" disabled={busy} onClick={() => onSelect("codex")}>
         <ProviderMark provider="codex" decorative />{codexLabel}
       </button>}
@@ -120,7 +117,7 @@ export function TerminalMenu({ choice, busy, codex = false, codexLabel = "Codex 
             onClick={() => { onClose(); onInstallMore(); }}
           >
             <Plus size={15} />
-            <span className="terminal-menu-label">安装更多 Agent CLI…</span>
+            <span className="terminal-menu-label">安装 Codex CLI…</span>
           </button>
         </>
       )}

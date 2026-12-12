@@ -32,6 +32,7 @@ type guestInstallRequest struct {
 
 type guestInstallView struct {
 	LinuxSystems  []string              `json:"linux_systems,omitempty"`
+	CodexOnly     bool                  `json:"codex_only,omitempty"`
 	HostMatchOnly bool                  `json:"host_match_only,omitempty"`
 	Reselect      bool                  `json:"reselect,omitempty"`
 	System        string                `json:"system,omitempty"`
@@ -43,7 +44,7 @@ type guestInstallView struct {
 }
 
 func (s *Server) guestInstallView() (guestInstallView, error) {
-	v := guestInstallView{}
+	v := guestInstallView{CodexOnly: s.codexOnly}
 	if !s.localVMStorage() || s.macosGuest != nil || s.windowsGuest != nil {
 		return v, nil
 	}
@@ -234,6 +235,10 @@ func (s *Server) beginGuestInstallMode(w http.ResponseWriter, r *http.Request, i
 	v, err := s.guestInstallView()
 	if err != nil {
 		requestError(w, err)
+		return
+	}
+	if s.codexOnly && v.Pending == nil && (in.System != guestos.Debian13 || in.CloneKey != "") {
+		http.Error(w, "Codex Cage 新环境使用官方 Debian 13 镜像", http.StatusBadRequest)
 		return
 	}
 	catalog := canInstallCatalogLinux(in.System) && in.CloneKey == ""

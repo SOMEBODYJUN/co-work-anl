@@ -51,6 +51,7 @@ func (s *Server) mobileTerminalKinds() []string {
 	codex := s.codexOfferedLocked()
 	s.mu.Unlock()
 	switch {
+	case s.codexOnly:
 	case s.windowsGuest != nil && s.windowsGuest.Remote():
 	case s.macosGuest != nil && !sharedCLILauncher(command):
 	default:

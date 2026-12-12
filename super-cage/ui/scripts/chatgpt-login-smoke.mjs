@@ -20,6 +20,8 @@ const { browser, page, state, errors } = await createWorkbench({
 });
 
 try {
+  assert.equal(await page.title(), "Codex Cage");
+  assert.equal(await page.getByRole("button", { name: /Claude/ }).count(), 0);
   const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
   await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
   await desktop.waitFor();

@@ -211,7 +211,7 @@ export function CodexAccountsPanel({ store, running, environmentBusy, tabs, logi
         onValueChange={switch_policy => perform(() => load({action:"scheduling",scheduling:{...schedulingBase,switch_policy}}))}>
         <option value="ask">每次询问</option><option value="allow">额度耗尽后自动接续</option><option value="wait">始终等待原账号</option>
       </InlineSelect></label>
-      <p className="field-help">Codex 与 Claude 的调度设置互相独立。已打开的 Codex 终端保持原账号，不会在会话中途切换；切换授权会随设置保存，供以后的接续功能使用。</p>
+      <p className="field-help">已打开的 Codex 终端保持原账号，不会在会话中途切换；切换授权会随设置保存，供以后的接续功能使用。</p>
       {["sequential", "exhaust"].includes(store.scheduling.mode) && accounts?.length > 1 && <div className="claude-account-order" aria-label="账号优先顺序">
         {accounts.map((profile,index) => <div key={profile.id}><span>{index+1}. {codexAccountName(profile)}</span>
           <button disabled={busy || index===0} aria-label={`提高 ${codexAccountName(profile)} 的优先级`} onClick={() => {
@@ -220,13 +220,13 @@ export function CodexAccountsPanel({ store, running, environmentBusy, tabs, logi
           }}>上移</button></div>)}
       </div>}
     </details>
-    <p className="field-help claude-login-help">登录终端会显示 https://auth.openai.com/codex/device 和一次性验证码。在任意浏览器打开该页面、登录 ChatGPT 并输入验证码，完成后终端自动结束。</p>
+    <p className="field-help claude-login-help">打开登录终端显示的设备授权链接，客机会在独立 Firefox 中打开页面。登录 ChatGPT 并输入一次性验证码，授权完成后终端会自动结束。</p>
     {(actionError || error) && <p className="account-error" role="alert">{actionError || error}</p>}
     {loginNotice && <p className="claude-profile-note" role="status">{loginNotice}</p>}
     {loginPending && <p className="claude-profile-note" role="status">登录终端仍在等待授权。</p>}
     {detectionError && <p className="account-error" role="alert">{detectionError}</p>}
     {usageUnavailable && !environment && <p className="claude-profile-note" role="status">{usageUnavailable}</p>}
-    {guestSupported && (!running ? <p className="claude-profile-note">启动 Super Cage 环境后可检测 Codex 登录，也可登录新账号。</p> :
+    {guestSupported && (!running ? <p className="claude-profile-note">启动 Codex Cage 环境后可检测 Codex 登录，也可登录新账号。</p> :
       detectionStatus === "offline" ? <p className="claude-profile-note">工作环境就绪后可检测和登录账号。</p> :
       detectionStatus === "signed_out" && <p className="claude-profile-note">环境的 ~/.codex 尚未登录 ChatGPT。账号列表为空时，Codex 终端会提示登录。</p>)}
     <div className="claude-list-heading">

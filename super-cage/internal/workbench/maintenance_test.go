@@ -130,7 +130,7 @@ func TestMaintenanceClosesTLSConnectionsAndRefusesBusinessHosts(t *testing.T) {
 	if _, err = reader.ReadByte(); !errors.Is(err, io.EOF) {
 		t.Fatal("maintenance did not close its tunnel after cancellation", err)
 	}
-	for _, address := range []string{"claude.ai:443", "api.anthropic.com:443", "chatgpt.com:443", "auth.openai.com:443", "deb.debian.org:22", "127.0.0.1:443", "github.com.evil.test:443"} {
+	for _, address := range []string{"claude.ai:443", "api.anthropic.com:443", "downloads.claude.ai:443", "storage.googleapis.com:443", "chatgpt.com:443", "auth.openai.com:443", "deb.debian.org:22", "127.0.0.1:443", "github.com.evil.test:443"} {
 		if maintenanceDestination(address, true) {
 			t.Fatal("business or non-HTTPS destination accepted", address)
 		}

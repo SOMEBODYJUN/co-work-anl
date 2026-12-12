@@ -21,20 +21,19 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			name, url, path, login string
 			fail, parameter, app   bool
 		}{
-			{"callback", "claude://login?code=private-test-value", "/desktop-focus", "", false, false, false},
-			{"failed-callback", "claude://login?code=private-test-value", "", "", true, false, false},
 			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
 			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false, false},
 			{"firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
 			{"failed-firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", true, false, false},
+			{"codex-device-login", "--codex-device-login", "/desktop-focus", "", false, false, false},
+			{"codex-device-unavailable", "--codex-device-login", "/desktop-focus", "", true, false, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
 			{"chatgpt-web-link", "https://chatgpt.com/help", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-default-port", "https://AUTH.OPENAI.COM:443/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-activating", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
-			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false, false},
-			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false, false},
-			{"cli-login-argument", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
+			{"cli-login-argument", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
 			{"finish-cli-login-argument", "--finish-login", "/login-finish", strings.Repeat("a", 24), false, true, false},
 		} {
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
@@ -99,7 +98,7 @@ exec "$TEST_NODE" "$@"
 				script = strings.ReplaceAll(script, "/usr/bin/node", "\"$TEST_NODE\"")
 				script = strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-open", filepath.Join(dir, "cage-chatgpt-open"))
 				runtime := ""
-				if tc.app {
+				if tc.app || tc.url == "--codex-device-login" {
 					runtime = filepath.Join(dir, "cage-runtime")
 					if err := os.Symlink(dir, runtime); err != nil {
 						t.Fatal(err)
@@ -124,10 +123,8 @@ esac
 					code = "1"
 				}
 				args := []string{"-c", script, "open"}
-				login := tc.login
 				if tc.parameter {
 					args = append(args, "--login-id", tc.login)
-					login = ""
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
@@ -141,7 +138,7 @@ esac
 					cmd = exec.Command("bash", "-c", control, "control", "return")
 					cmd.Stdin = strings.NewReader(tc.url + "\n")
 				}
-				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
+				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime)
 				if identity == "cage" && tc.app {
 					// The real desktop launches the opener via client_runtime.
 					// Both paths are aliases by the time the app sees them.
@@ -156,7 +153,10 @@ exec "$BROWSER" "$1"
 `, "desktop", tc.url)
 					env = append(env, "HOME="+dir, "TMPDIR="+dir, "BROWSER="+opener)
 				}
-				unavailable := tc.name == "chatgpt-firefox-unavailable"
+				unavailable := tc.name == "chatgpt-firefox-unavailable" || tc.name == "codex-device-unavailable"
+				if tc.url == "--codex-device-login" {
+					env = append(env, "CALLBACK_URL=https://auth.openai.com/codex/device")
+				}
 				cmd.Env = append(env, "TEST_CASE="+tc.name, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
 				out, err := cmd.CombinedOutput()
 				if (err != nil) != tc.fail || strings.Contains(string(out), "private-test-value") {
@@ -181,7 +181,7 @@ exec "$BROWSER" "$1"
 						wantApp = "chatgpt"
 					}
 					retry := unavailable || tc.name == "failed-firefox-callback"
-					if strings.HasPrefix(tc.name, "chatgpt-firefox-") || retry {
+					if strings.HasPrefix(tc.name, "chatgpt-firefox-") || tc.url == "--codex-device-login" || retry {
 						wantApp = "firefox"
 					}
 					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != retry {

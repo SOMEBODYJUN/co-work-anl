@@ -130,3 +130,12 @@ sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove \
   ` + firefoxPackages + ` "${firefox_translation[@]}" </dev/null
 `
+
+// New or repaired ChatGPT installs also prepare the browser used by its
+// authorization handoff. Leave an already installed Firefox session alone.
+const EnsureFirefoxPackagesScript = `if ! states=$(dpkg-query -W -f='${db:Status-Status}\n' ` + firefoxPackages + ` 2>/dev/null) ||
+   grep -vxq installed <<<"$states"; then
+  printf '%s\n' '正在准备登录所需的 Firefox ESR…'
+` + FirefoxInstallScript + `
+fi
+`

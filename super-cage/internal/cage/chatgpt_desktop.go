@@ -3,8 +3,8 @@ package cage
 import _ "embed"
 
 // The Linux ChatGPT application is the official OpenAI desktop package. It
-// contains the Codex workspace and uses the same isolated display, browser,
-// file portal, keyring and input bridge as the Claude Desktop integration.
+// contains the Codex workspace and uses an isolated display, browser,
+// file portal, keyring and input bridge.
 //
 //go:embed chatgpt-desktop-install.sh
 var chatgptDesktopInstall string
@@ -63,7 +63,7 @@ sudo install -d -m 0755 /usr/local/share/applications
 sudo tee /usr/local/share/applications/cage-codex-login.desktop >/dev/null <<'CAGE_CODEX_LOGIN'
 [Desktop Entry]
 Type=Application
-Name=ChatGPT in Super Cage
+Name=ChatGPT in Codex Cage
 NoDisplay=true
 Exec=/usr/local/bin/cage-open %u
 MimeType=x-scheme-handler/codex;

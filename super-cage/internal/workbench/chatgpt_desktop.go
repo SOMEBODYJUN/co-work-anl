@@ -56,7 +56,7 @@ func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.vmRunning() {
-		http.Error(w, "请先启动 Super Cage 环境", 409)
+		http.Error(w, "请先启动 Codex Cage 环境", 409)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
@@ -93,7 +93,7 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.vmRunning() {
-		http.Error(w, "请先启动 Super Cage 环境", 409)
+		http.Error(w, "请先启动 Codex Cage 环境", 409)
 		return
 	}
 	s.launch(w, "chatgpt-desktop-"+action, func() error {
@@ -114,12 +114,12 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 			if networkLost {
 				return errors.New("代理网卡等待重新检查，外网恢复后可重试下载 ChatGPT")
 			}
-			s.setMessage("正在下载并安装 ChatGPT，可在操作详情查看进度…")
+			s.setMessage("正在准备 Firefox 并安装 ChatGPT，可在操作详情查看进度…")
 			script := cage.ChatGPTDesktopInstallScript()
 			if action == "update" {
 				script = cage.ChatGPTDesktopUpdateScript()
 			}
-			return s.runDesktopPackageMaintenance(script)
+			return s.runDesktopPackageMaintenance("set -euo pipefail\n" + cage.EnsureFirefoxPackagesScript + script)
 		case "start":
 			return s.startChatGPTDesktop()
 		case "remove":

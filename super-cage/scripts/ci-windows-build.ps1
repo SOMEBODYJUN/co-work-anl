@@ -55,7 +55,8 @@ function Build-WindowsReleaseAssets {
     Invoke-BuildTool 'node' @('scripts/check-version.mjs')
     $version = Get-CageVersion $Repository
     $dependencies = Get-Content -LiteralPath (Join-Path $Repository 'packaging/windows/dependencies.json') -Raw | ConvertFrom-Json
-    $installerName = "Super-Cage-$version-windows-amd64-setup-unsigned.exe"
+    $installerProduct = if ($env:CAGE_CODEX_SANDBOX_PREVIEW -eq '1') { 'Codex-Cage' } else { 'Super-Cage' }
+    $installerName = "$installerProduct-$version-windows-amd64-setup-unsigned.exe"
     $fullSourceName = "qemu-$($dependencies.qemu.version)-windows-full-source.tar.gz"
     $metadataName = 'windows-desktop-build-metadata.json'
     $expected = @($installerName, "mihomo-$($dependencies.mihomoSource.version)-source.tar.gz", "$($dependencies.qemuSource.file).gz",

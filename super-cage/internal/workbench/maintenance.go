@@ -29,7 +29,7 @@ var maintenanceOrigins = map[string]bool{
 	"deb.debian.org": true, "security.debian.org": true,
 	"archive.ubuntu.com": true, "security.ubuntu.com": true, "ports.ubuntu.com": true,
 	"github.com": true, "objects.githubusercontent.com": true, "release-assets.githubusercontent.com": true,
-	"registry.npmjs.org": true, "downloads.claude.ai": true, "deb.nodesource.com": true,
+	"registry.npmjs.org": true, "deb.nodesource.com": true,
 }
 
 type maintenanceProxy struct {
@@ -61,9 +61,7 @@ func maintenanceDestination(address string, connect bool) bool {
 	switch host {
 	case "mirrors.nju.edu.cn", "mirrors.ustc.edu.cn", "cdn.npmmirror.com", "api.snapcraft.io", "storage.snapcraftcontent.com", "canonical-lgw01.cdn.snapcraftcontent.com", "canonical-lcy01.cdn.snapcraftcontent.com", "canonical-lcy02.cdn.snapcraftcontent.com", "canonical-bos01.cdn.snapcraftcontent.com", "cloudfront.cdn.snapcraftcontent.com", "codeload.github.com",
 		// The installed ChatGPT package registers this signed APT source.
-		"persistent.oaistatic.com",
-		// Claude Science's Linux build; the installer checks its pinned sha256.
-		"storage.googleapis.com":
+		"persistent.oaistatic.com":
 		return connect
 	}
 	return maintenanceOrigins[host]

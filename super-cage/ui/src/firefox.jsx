@@ -5,7 +5,7 @@ import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
 import "./claude-desktop.css";
 
-export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onExpand, sidebarCollapsed, retryLogin }) {
+export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onExpand, sidebarCollapsed, retryLogin, returnToLogin }) {
   const windowVisible = useWindowVisibility();
   const [browser, setBrowser] = useState(null);
   const [error, setError] = useState("");
@@ -75,11 +75,13 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onExpa
       <strong>独立 Firefox</strong>
       <div className="heading-actions">
         {browser?.running && <button disabled={busy} onClick={() => remoteRef.current?.paste()}>粘贴文本</button>}
-        <button onClick={onReturn}>返回 ChatGPT / Codex</button>
+        <button onClick={onReturn}>{returnToLogin ? "返回登录终端" : "返回 ChatGPT / Codex"}</button>
         {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
       </div>
     </div></header>
-    {retryLogin && <div className="connection-banner" role="status">登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。</div>}
+    {retryLogin && <div className="connection-banner" role="status">{returnToLogin
+      ? "未能打开设备授权。请确认 Firefox 已安装，再返回登录终端重试。"
+      : "登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。"}</div>}
     {(error || statusError) && <div className="connection-banner" role="alert">{error || statusError}</div>}
     {job && <div className="desktop-progress" role="status">{currentJob?.message || "正在处理 Firefox…"}</div>}
     <div className="desktop-screen">

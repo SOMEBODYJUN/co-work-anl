@@ -33,8 +33,11 @@ case "${1:-}" in
     IFS= read -r -t 3 -n 8193 url
     test "${#url}" -le 8192
     case "$url" in *[[:space:][:cntrl:]\\]*) exit 2 ;; esac
-    case "$url" in
-      https://auth.openai.com|https://auth.openai.com[/?#]*|https://accounts.google.com|https://accounts.google.com[/?#]*) ;;
+    [[ "$url" == https://* ]] || exit 2
+    authority="${url#https://}"
+    authority="${authority%%[/?#]*}"
+    case "$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)" in
+      auth.openai.com|accounts.google.com) ;;
       *) exit 2 ;;
     esac
     /usr/bin/timeout 12 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1

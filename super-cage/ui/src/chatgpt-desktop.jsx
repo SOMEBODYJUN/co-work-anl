@@ -231,7 +231,7 @@ export function ChatGPTDesktop({
         <button onClick={onDetails}>操作详情</button>
       </div>}
       {desktop?.running && desktop.managed === false && !desktop.native_user_session && <div className="connection-banner" role="status">
-        当前应用尚未接入 Super Cage 账户解锁。请先保存并关闭应用，再重新打开。
+        当前应用尚未接入 Codex Cage 账户解锁。请先保存并关闭应用，再重新打开。
       </div>}
       {canPrepareFirefox && firefox?.error && !busy && <div className="connection-banner" role="alert">
         {firefox.error}
@@ -251,7 +251,7 @@ export function ChatGPTDesktop({
           <div className="desktop-empty">
             <Monitor size={36} />
             <h2>ChatGPT / Codex Linux 应用</h2>
-            <p>当前版本的 Super Cage 桌面集成需要 Debian 13 客机。</p>
+            <p>当前版本的 Codex Cage 桌面集成需要 Debian 13 客机。</p>
           </div>
         ) : desktop?.running && status.vm_running ? (
           <RemoteView
@@ -268,9 +268,9 @@ export function ChatGPTDesktop({
         ) : (
           <div className="desktop-empty">
             <Monitor size={36} />
-            <h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Super Cage 中使用 ChatGPT / Codex"}</h2>
+            <h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Codex Cage 中使用 ChatGPT / Codex"}</h2>
             <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
-            {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Super Cage 中。</p>}
+            {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。</p>}
             <div className="desktop-actions">
               {desktop && <button className="primary" disabled={busy || needsComponents} onClick={() => run(desktop.installed ? "start" : "install")}>
                 {desktop.installed ? <Monitor size={16} /> : <Download size={16} />}
@@ -279,7 +279,7 @@ export function ChatGPTDesktop({
               {desktop?.installed && <button className="quiet-button" disabled={busy || needsComponents} onClick={() => run("install")}>修复安装</button>}
               {!desktop && <button className="quiet-button" disabled={busy} onClick={() => refresh()}>重新读取状态</button>}
             </div>
-            <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Super Cage 环境中。</p>
+            <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Codex Cage 环境中。</p>
           </div>
         )}
       </div>

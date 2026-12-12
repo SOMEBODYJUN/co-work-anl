@@ -1,4 +1,4 @@
-name: Codex sandbox Windows installer
+name: Codex Cage Windows installer
 
 on:
   push:
@@ -76,7 +76,7 @@ jobs:
         run: |
           go test ./internal/netguard
           go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
-          go test ./internal/workbench -run '^Test(DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
+          go test ./internal/workbench -run '^Test(CodexCage.*|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
       - name: Verify interrupted package downloads resume and validate the checksum
         run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
       - name: Verify Linux boot image recovery
@@ -115,7 +115,7 @@ jobs:
       - name: Verify install, reinstall and uninstall
         run: |
           $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
-          $installer = (Resolve-Path -LiteralPath "_output/release-windows/Super-Cage-$version-windows-amd64-setup-unsigned.exe").Path
+          $installer = (Resolve-Path -LiteralPath "_output/release-windows/Codex-Cage-$version-windows-amd64-setup-unsigned.exe").Path
           ./scripts/test-windows-install.ps1 -Installer $installer -RequireCodexSandboxPreview
           $sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha256  $([IO.Path]::GetFileName($installer))" | Set-Content -LiteralPath '_output/release-windows/SHA256SUMS' -Encoding ascii

@@ -104,6 +104,23 @@ func (s *Server) firefoxCredentials(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, map[string]any{"password": password, "display_scale": 1})
 }
 
+func (s *Server) firefoxCodexDeviceLogin(w http.ResponseWriter, r *http.Request) {
+	if !s.firefoxSupported(w, r) {
+		return
+	}
+	var input struct{}
+	if !readJSON(w, r, &input) {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 55*time.Second)
+	defer cancel()
+	if _, err := s.guestQuick(ctx, "exec /usr/local/bin/cage-open --codex-device-login"); err != nil {
+		http.Error(w, "客机未能打开 Codex 授权页。请确认独立 Firefox 已安装，再从登录终端重试。", http.StatusBadGateway)
+		return
+	}
+	jsonReply(w, map[string]bool{"opened": true})
+}
+
 func validFirefoxPassword(p string) bool {
 	return len(p) == 8 && strings.Trim(p, "0123456789abcdef") == ""
 }

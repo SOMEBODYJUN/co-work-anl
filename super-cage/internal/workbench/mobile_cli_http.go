@@ -518,6 +518,12 @@ type sessionListKinds struct{ phone, claude, codex bool }
 // lists Claude only. The desktop names its providers itself.
 func (s *Server) sessionListKinds(phone bool, values []string) (sessionListKinds, bool) {
 	kinds, ok := sessionListFilter(phone, values)
+	if s.codexOnly {
+		kinds.claude = false
+		if values == nil {
+			kinds.codex = true
+		}
+	}
 	if ok && phone {
 		s.mu.Lock()
 		kinds.codex = s.codexOfferedLocked()
@@ -662,6 +668,13 @@ func (s *Server) mobileNewSession(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "需要项目和有效的创建编号", 400)
 		return
 	}
+	if s.codexOnly && input.Provider == "" {
+		input.Provider = codexProvider
+	}
+	if s.codexOnly && input.Provider != codexProvider {
+		http.Error(w, "Codex Cage 只支持 Codex 会话", http.StatusBadRequest)
+		return
+	}
 	if input.Provider != "" && input.Provider != "claude" && input.Provider != codexProvider {
 		http.Error(w, "不支持的会话类型", 400)
 		return
@@ -748,10 +761,11 @@ func (s *Server) authorizedMobileSessionRecord(w http.ResponseWriter, r *http.Re
 	record, err := m.record(s.profile, id)
 	var view mobileSession
 	if err == nil {
-		if record.Deleted {
+		if record.Deleted || s.codexOnly && !record.codex() {
 			err = os.ErrNotExist
+		} else {
+			view = record.snapshot()
 		}
-		view = record.snapshot()
 	}
 	m.mu.Unlock()
 	if errors.Is(err, os.ErrNotExist) {

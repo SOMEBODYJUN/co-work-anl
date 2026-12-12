@@ -341,6 +341,7 @@ export function TerminalView({
   onControls,
   onAccountChanged,
   onLoginTab,
+  onCodexDeviceLogin,
   onOutput,
   onLaunchAgent,
   onOpenAgentAccounts,
@@ -401,7 +402,8 @@ export function TerminalView({
     const activateLogin = async (_event, uri) => {
       if (disposed || !visibleRef.current || !focusedRef.current) return;
       if (isCodexDeviceLink(uri)) {
-        window.open(uri, "_blank", "noopener,noreferrer");
+        try { await onCodexDeviceLogin(); }
+        catch (error) { onStatus(error.message); }
         return;
       }
       if (!isAgentLoginLink(uri, getAllowedHosts())) {
@@ -416,7 +418,7 @@ export function TerminalView({
     activateLoginRef.current = activateLogin;
     const terminal = new Terminal({
       linkHandler: { activate(event, uri) {
-        if (isCodexDeviceLink(uri)) return void window.open(uri, "_blank", "noopener,noreferrer");
+        if (isCodexDeviceLink(uri)) return void activateLogin(event, uri);
         if (isAgentLoginLink(uri, getAllowedHosts())) return void activateLogin(event, uri);
         // Keep xterm's user confirmation for other explicit HTTP(S) links.
         openExternalTerminalLink(uri);
@@ -439,11 +441,8 @@ export function TerminalView({
     // gives many one, which shifts the rest of their line.
     terminal.loadAddon(new Unicode11Addon());
     terminal.unicode.activeVersion = "11";
-    // The Codex device page opens in the user's own browser; the one-time
-    // code stays in this terminal and no credential crosses into the page.
-    terminal.loadAddon(new WebLinksAddon((_event, uri) => {
-      if (!disposed && isCodexDeviceLink(uri)) window.open(uri, "_blank", "noopener,noreferrer");
-    }, { urlRegex: codexDeviceLink }));
+    // Use the guest Firefox for both explicit OSC links and printed URLs.
+    terminal.loadAddon(new WebLinksAddon(activateLogin, { urlRegex: codexDeviceLink }));
     terminal.open(box.current);
     instance.current = terminal;
     fit.current = fitter;

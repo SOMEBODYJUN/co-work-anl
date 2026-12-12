@@ -122,7 +122,7 @@ export function useAgents({ vmRunning = false, ready = false, job = null } = {})
 }
 
 // Manages the optional T3 Code integration without any idle background polling.
-export function useT3Code({ vmRunning = false, ready = false, job = null } = {}) {
+export function useT3Code({ enabled = true, vmRunning = false, ready = false, job = null } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -140,6 +140,7 @@ export function useT3Code({ vmRunning = false, ready = false, job = null } = {})
   }, []);
 
   const refresh = useCallback(async () => {
+    if (!enabled) return null;
     const request = ++generation.current;
     setLoading(true);
     try {
@@ -155,7 +156,7 @@ export function useT3Code({ vmRunning = false, ready = false, job = null } = {})
     } finally {
       if (generation.current === request) setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     void refresh();
@@ -244,7 +245,7 @@ export function useT3Code({ vmRunning = false, ready = false, job = null } = {})
 }
 
 // Manages the optional Magpie model router & local gateway integration without idle polling.
-export function useMagpie({ vmRunning = false, ready = false, job = null } = {}) {
+export function useMagpie({ enabled = true, vmRunning = false, ready = false, job = null } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -262,6 +263,7 @@ export function useMagpie({ vmRunning = false, ready = false, job = null } = {})
   }, []);
 
   const refresh = useCallback(async (force = false) => {
+    if (!enabled) return null;
     const request = ++generation.current;
     setLoading(true);
     try {
@@ -277,7 +279,7 @@ export function useMagpie({ vmRunning = false, ready = false, job = null } = {})
     } finally {
       if (generation.current === request) setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     void refresh(false);
@@ -378,7 +380,7 @@ export function useMagpie({ vmRunning = false, ready = false, job = null } = {})
 }
 
 // Manages the optional Herdr (herdr-core) persistent terminals without idle polling.
-export function useHerdr({ vmRunning = false, ready = false, job = null } = {}) {
+export function useHerdr({ enabled = true, vmRunning = false, ready = false, job = null } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -396,6 +398,7 @@ export function useHerdr({ vmRunning = false, ready = false, job = null } = {}) 
   }, []);
 
   const refresh = useCallback(async (force = false) => {
+    if (!enabled) return null;
     const request = ++generation.current;
     setLoading(true);
     try {
@@ -411,7 +414,7 @@ export function useHerdr({ vmRunning = false, ready = false, job = null } = {}) 
     } finally {
       if (generation.current === request) setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     void refresh(false);
@@ -488,7 +491,7 @@ export function useHerdr({ vmRunning = false, ready = false, job = null } = {}) 
 }
 
 // Manages the optional Orca Server (stablyai/orca server-only orcad) integration without idle polling.
-export function useOrca({ vmRunning = false, ready = false, job = null } = {}) {
+export function useOrca({ enabled = true, vmRunning = false, ready = false, job = null } = {}) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -506,6 +509,7 @@ export function useOrca({ vmRunning = false, ready = false, job = null } = {}) {
   }, []);
 
   const refresh = useCallback(async (force = false) => {
+    if (!enabled) return null;
     const request = ++generation.current;
     setLoading(true);
     try {
@@ -521,7 +525,7 @@ export function useOrca({ vmRunning = false, ready = false, job = null } = {}) {
     } finally {
       if (generation.current === request) setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     void refresh(false);

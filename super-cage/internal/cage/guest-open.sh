@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-login="${CAGE_CLAUDE_LOGIN:-}"
+login=""
 handoff_status=0
 chatgpt_desktop() {
   [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] || return 1
@@ -11,6 +11,10 @@ chatgpt_desktop() {
     *) return 1 ;;
   esac
 }
+open_firefox() {
+  sudo -n systemctl start cage-firefox.service >/dev/null 2>&1 &&
+    reply=$(printf '%s\n' "$1" | sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control open) && [ "$reply" = ok ]
+}
 if [ "${1:-}" = --login-id ]; then
   [ "$#" -ge 3 ] || exit 2
   login="$2"
@@ -19,6 +23,15 @@ if [ "${1:-}" = --login-id ]; then
   shift 2
 fi
 case "${1:-}" in
+  --codex-device-login)
+    [ "$#" -eq 1 ] || exit 2
+    if open_firefox https://auth.openai.com/codex/device; then
+      set -- /desktop-focus "" "" firefox
+    else
+      set -- /desktop-focus "" "" firefox retry-login
+      handoff_status=1
+    fi
+    ;;
   --finish-login)
     [ -n "$login" ] || exit 2
     set -- /login-finish "" "$login"
@@ -26,12 +39,6 @@ case "${1:-}" in
   tailscale:*)
     if [ "$(id -un)" = cage ]; then exec /usr/local/bin/cage-tailnet --browser-return; fi
     exec sudo -n -H -u cage /usr/local/bin/cage-tailnet --browser-return
-    ;;
-  claude://*)
-    sudo -u cage /usr/local/bin/cage-claude-open "$1"
-    # Publish focus only after the running application accepted the handoff.
-    # The browser service never receives the login URL or its credentials.
-    set -- /desktop-focus
     ;;
   codex://*)
     [ "$#" -eq 1 ] && [ "${#1}" -le 8192 ] || exit 2
@@ -55,12 +62,13 @@ case "${1:-}" in
     if [ -n "$login" ]; then
       set -- /login-open "$1" "$login"
     elif chatgpt_desktop; then
-      case "$1" in
-        https://auth.openai.com|https://auth.openai.com[/?#]*|https://accounts.google.com|https://accounts.google.com[/?#]*)
+      authority="${1#https://}"
+      authority="${authority%%[/?#]*}"
+      case "$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)" in
+        auth.openai.com|accounts.google.com)
           # Only tell the workbench which pane to show. OAuth parameters and
           # browser storage stay on the independent Firefox path.
-          if sudo -n systemctl start cage-firefox.service >/dev/null 2>&1 &&
-             reply=$(printf '%s\n' "$1" | sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control open) && [ "$reply" = ok ]; then
+          if open_firefox "$1"; then
             set -- /desktop-focus "" "" firefox
           else
             set -- /desktop-focus "" "" firefox retry-login

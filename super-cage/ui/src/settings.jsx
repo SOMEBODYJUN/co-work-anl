@@ -20,7 +20,6 @@ import {
   Archive,
   Info,
   SquareTerminal,
-  Blocks,
   Bot,
 } from "lucide-react";
 import { api } from "./api";
@@ -61,9 +60,8 @@ const sections = [
   ["vault", "密码保险箱", KeyRound],
   ["archived-sessions", "已归档会话", Archive],
   ["keyboard", "通用", Settings],
-  ["agents", "Agent CLI", Bot],
+  ["agents", "Codex CLI", Bot],
   ["orca", "Orca Server"],
-  ["external-session-restore", "原应用会话恢复", RotateCcw],
   ["t3code", "T3 Code"],
   ["appearance", "外观", Palette],
   ["devices", "设备", MonitorSmartphone],
@@ -71,7 +69,6 @@ const sections = [
   ["network", "网络与代理", Globe2],
   ["region", "时区与语言", Clock3],
   ["project", "环境与恢复", RotateCcw],
-  ["other-clients", "其他客户端", Blocks],
   ["about", "关于", Info],
 ];
 export function SettingsPanel({
@@ -123,13 +120,6 @@ export function SettingsPanel({
     [error, setError] = useState(""),
     [jobId, setJobId] = useState(""),
     [submitting, setSubmitting] = useState(false);
-  const prevClaudeCommand = useRef(current.claude_terminal_command);
-  useEffect(() => {
-    if (prevClaudeCommand.current !== current.claude_terminal_command) {
-      prevClaudeCommand.current = current.claude_terminal_command;
-      setDraft((previous) => ({ ...previous, claude_terminal_command: current.claude_terminal_command }));
-    }
-  }, [current.claude_terminal_command]);
   const changed =
     JSON.stringify({
       ...draft,
@@ -318,7 +308,7 @@ export function SettingsPanel({
         <div className={(section === "archived-sessions" ? "settings-content settings-content--archives" : section === "devices" ? "settings-content settings-content--remote" : "settings-content") + (["keyboard", "appearance"].includes(section) ? "" : " settings-subpage")} data-section={section} ref={contentRef}>
           {section === "appearance" && <AppearanceSettings />}
           {section === "agents" && agents && (
-            <AgentSettings
+            <AgentSettings codexOnly
               store={agents}
               magpie={magpie}
               herdr={herdr}
@@ -443,7 +433,7 @@ export function SettingsPanel({
                   </div>
                 )}
                 <p className="footnote">
-                  代理不可用时，Super Cage 会停止对外联网。修改表单后需要重新验证。
+                  代理不可用时，Codex Cage 会停止对外联网。修改表单后需要重新验证。
                 </p>
                 <section className="network-exit-policy" aria-label="IP 变化规则">
                   <ExitPolicyFields
@@ -461,7 +451,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>时区与语言</h3>
-                  <p>这些设置作用于 Super Cage 内的系统、CLI 和浏览器。</p>
+                  <p>这些设置作用于 Codex Cage 内的系统、CLI 和浏览器。</p>
                 </div>
                 {!draft.auto_timezone && !draft.auto_language && (
                   <p className="field-help">
@@ -635,21 +625,6 @@ export function SettingsPanel({
                   默认使用 24 小时制。保存后更新工作台底部时钟，无需重启环境；12 小时制使用 AM/PM 区分上午和下午。
                 </p>
                 <label>
-                  Claude 终端启动命令
-                  <input
-                    value={draft.claude_terminal_command ?? "claude"}
-                    onChange={(e) => update("claude_terminal_command", e.target.value)}
-                    placeholder="claude"
-                    maxLength={4096}
-                    spellCheck="false"
-                    autoComplete="off"
-                  />
-                </label>
-                <p className="field-help">
-                  选择“Claude 终端”后，在所选项目中运行此命令，例如 claude --continue。
-                  留空使用 claude；保存后仅影响新建的 Claude 终端，退出 Claude 后可继续使用 shell。
-                </p>
-                <label>
                   Codex 终端启动命令
                   <input
                     value={draft.codex_terminal_command ?? "codex"}
@@ -676,7 +651,7 @@ export function SettingsPanel({
                 {typeof current.balanced_display === "boolean" && <label className="toggle-row">
                   <span>
                     <strong>优先流畅</strong>
-                    <small>降低浏览器和 Claude Desktop 的清晰度，Linux 环境同时减少 Claude Desktop 的动效。下次启动环境时生效。</small>
+                    <small>降低浏览器和 ChatGPT 桌面的清晰度，Linux 环境同时减少桌面应用的动效。下次启动环境时生效。</small>
                   </span>
                   <input type="checkbox" role="switch" checked={draft.balanced_display}
                     onChange={(event) => update("balanced_display", event.target.checked)} />
@@ -760,7 +735,7 @@ export function SettingsPanel({
               <>
                 <div className="section-title">
                   <h3>环境与恢复</h3>
-                  <p>{isCloudWorkbench() ? "项目位于云端，Super Cage 中的改动会直接保存到云端文件。" : "本机与 Super Cage 中的改动会双向同步。"}</p>
+                  <p>{isCloudWorkbench() ? "项目位于云端，Codex Cage 中的改动会直接保存到云端文件。" : "本机与 Codex Cage 中的改动会双向同步。"}</p>
                 </div>
                 {status.local_vm_storage && !isCloudWorkbench() && <EnvironmentStorage status={status} onConfirm={onConfirm} />}
                 <div className="setting-summary-row">
@@ -775,10 +750,9 @@ export function SettingsPanel({
                 <div className="project-explanation">
                   <FolderOpen size={22} />
                   <div>
-                    <strong>所有项目共用一个 Super Cage 环境</strong>
+                    <strong>所有项目共用一个 Codex Cage 环境</strong>
                     <p>
-                      明确打开的项目文件夹会共享到同一个环境。主机的 Claude
-                      登录、SSH 密钥和个人配置不会自动导入。浏览器下载统一保存到
+                      明确打开的项目文件夹会共享到同一个环境。主机的登录资料、SSH 密钥和个人配置不会自动导入。浏览器下载统一保存到
                       独立的下载暂存目录，可从下载面板查看或另存为。
                     </p>
                   </div>
@@ -790,7 +764,7 @@ export function SettingsPanel({
                 {!status.storage_recovery?.required && <EnvironmentCache status={status} onConfirm={onConfirm} />}
                 {status.guest_system === "macos" && <section aria-label="客机系统权限">
                   <h4>客机系统权限</h4>
-                  <p className="field-help">在受限的客机系统设置窗口中完成授权，Super Cage 会自动检查并重新连接项目。</p>
+                  <p className="field-help">在受限的客机系统设置窗口中完成授权，Codex Cage 会自动检查并重新连接项目。</p>
                   <div className="project-recovery-actions">
                     <MacOSLogin maintenance="projects" label="文件共享权限" disabled={!status.ready || busy} />
                     <MacOSLogin maintenance="screen" label="屏幕录制权限" disabled={!status.ready || busy} />

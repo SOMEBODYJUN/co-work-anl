@@ -73,6 +73,7 @@ type Server struct {
 	keepAwake                                        func(context.Context, func(keepawake.State)) // nil: keepawake.Run
 	instanceID                                       string
 	clientOnly                                       bool
+	codexOnly                                        bool
 	desktopEntry                                     bool
 	appUpdateConfigPath                              string
 	windowOwners                                     map[int]bool
@@ -226,7 +227,7 @@ func serve(configPath string, clientOnly bool, fullConfigPath string) (returned 
 		return err
 	}
 	defer listener.Close()
-	s := &Server{profile: profile, configPath: configPath, exe: exe, clientOnly: clientOnly, origin: fmt.Sprintf("http://localhost:%d", port), token: randomToken(), session: randomToken(), preferences: Preferences{Keyboard: defaultKeyboard(), AutoTimezone: true, AutoLanguage: true, BalancedDisplay: true, ProjectFileCache: true}}
+	s := &Server{profile: profile, configPath: configPath, exe: exe, clientOnly: clientOnly, codexOnly: true, origin: fmt.Sprintf("http://localhost:%d", port), token: randomToken(), session: randomToken(), preferences: Preferences{Keyboard: defaultKeyboard(), AutoTimezone: true, AutoLanguage: true, BalancedDisplay: true, ProjectFileCache: true}}
 	s.proofKey = randomToken()
 	s.desktopEntry = fullConfigPath != ""
 	s.appUpdateConfigPath = configPath
@@ -382,6 +383,9 @@ func serve(configPath string, clientOnly bool, fullConfigPath string) (returned 
 }
 func (s *Server) handler() http.Handler {
 	mux := newDiscoverableMux()
+	if s.codexOnly {
+		mux.excludePath = retiredClientRoute
+	}
 	mux.HandleFunc("GET /api/agent/routes", func(w http.ResponseWriter, r *http.Request) {
 		// ?access=1 adds what each route allows an agent and why.
 		if r.URL.Query().Get("access") != "" {
@@ -594,6 +598,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("GET /api/firefox", s.firefoxStatus)
 	mux.HandleFunc("GET /api/firefox/vnc-credentials", s.firefoxCredentials)
 	mux.HandleFunc("GET /api/firefox/vnc", s.firefoxVNC)
+	mux.HandleFunc("POST /api/firefox/codex-device", s.firefoxCodexDeviceLogin)
 	mux.HandleFunc("POST /api/firefox/{action}", s.firefoxAction)
 	mux.HandleFunc("GET /api/agents", s.agentsList)
 	mux.HandleFunc("POST /api/agents/cancel", agentsWindowOnly(s.agentsCancel))
@@ -670,6 +675,10 @@ func (s *Server) handler() http.Handler {
 				http.Error(w, "请从 Super Cage 应用重新打开工作台", 401)
 				return
 			}
+		}
+		if s.codexOnly && retiredClientRoute(r.URL.Path) {
+			http.NotFound(w, r)
+			return
 		}
 		// App metadata belongs to this executable, even while an SSH workload
 		// is selected. Like client/context, it uses local session authentication.

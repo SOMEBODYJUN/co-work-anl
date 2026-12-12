@@ -25,15 +25,13 @@ import { AppearanceProvider } from "./appearance";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 import { sidebarDrawer, useSidebarDrawer } from "./sidebar-drawer.mjs";
 import { useCLISessions, sessionsChanged, SessionListView, useSessionSnapshot } from "./cli-sessions";
-import { archiveCopy, codexMenuLabel, codexSessionAccountLabel, codexSessionAction, isCodexSession, isCodexTab, READONLY_REASONS, SESSION_PROVIDERS } from "./session-provider.mjs";
+import { archiveCopy, codexMenuLabel, codexSessionAccountLabel, codexSessionAction, isCodexSession, isCodexTab, READONLY_REASONS } from "./session-provider.mjs";
 import { CodexOpening, CodexTerminalActions, CodexTerminalDetail, codexOutputArrived } from "./codex-terminal-header";
 import { NetworkStatusButton } from "./network-explanation";
 import { TerminalMenu } from "./terminal-menu";
 import { InitializationGate } from "./initialization";
-import { useClaudeAccounts } from "./claude-accounts";
-import { useCodexAccounts } from "./codex-accounts";
+import { CodexAccountsPanel, useCodexAccounts } from "./codex-accounts";
 import { codexSurfaces, codexTerminalDetail, codexTerminalLabel } from "./codex-accounts-state.mjs";
-import { AccountsHub } from "./accounts-hub";
 import { useAgents, useHerdr, useMagpie, useOrca, useT3Code } from "./use-agents";
 import { T3CodeHeader, isT3CodeDirectAvailable, isT3CodeTab } from "./t3code-panel";
 import { MagpieHeader, isMagpieDirectAvailable, isMagpieTab } from "./magpie-panel";
@@ -91,13 +89,12 @@ const TerminalPending = lazyNamed(loadViews, "TerminalPending");
 const SettingsPanel = lazyNamed(loader(() => import("./settings")), "SettingsPanel");
 const TailscalePanel = lazyNamed(loader(() => import("./tailscale")), "TailscalePanel");
 const MacOSAppWindow = lazyNamed(loader(() => import("./macos-claude-window")), "MacOSAppWindow");
-const ClaudeDesktop = lazyNamed(loader(() => import("./claude-desktop")), "ClaudeDesktop");
 const ChatGPTDesktop = lazyNamed(loader(() => import("./chatgpt-desktop")), "ChatGPTDesktop");
 const Firefox = lazyNamed(loader(() => import("./firefox")), "Firefox");
 const BrowserSettingsPage = lazyNamed(loader(() => import("./browser-settings")), "BrowserSettingsPage");
 const ProjectDialog = lazyNamed(loader(() => import("./project-dialog")), "ProjectDialog");
 const SafetyPanel = lazyNamed(loader(() => import("./safety")), "SafetyPanel");
-const ClaudeSciencePanel = lazyNamed(loader(() => import("./claude-science")), "ClaudeSciencePanel");
+
 const CodexSessionPane = lazyNamed(loader(() => import("./codex-session-pane")), "CodexSessionPane");
 // Fetch the terminal and display code while the workbench is idle, so opening
 // one does not wait for it.
@@ -124,16 +121,12 @@ function App() {
     window.addEventListener("cage-client-preferences", refresh);
     return () => window.removeEventListener("cage-client-preferences", refresh);
   }, []);
-  const claudeProfiles = useClaudeAccounts();
-  const [agentAccountsRevision, setAgentAccountsRevision] = useState(0);
-  const [managementPage, setManagementPage] = useState(() => {
-    try { if (Date.now() - Number(sessionStorage.getItem("cage-science-frame-reload") || 0) < 120000) return "claude-science"; } catch { /* No frame reload to restore. */ }
-    return savedTerminalFocus?.pane ? sessionPanePrefix + savedTerminalFocus.pane : "";
-  });
+  const [managementPage, setManagementPage] = useState(() => savedTerminalFocus?.pane ? sessionPanePrefix + savedTerminalFocus.pane : "");
   const [tailnetLogin, setTailnetLogin] = useState(null);
   const [desktopOpen, setDesktopOpen] = useState(false);
-  const [desktopApp, setDesktopApp] = useState("claude");
+  const [desktopApp, setDesktopApp] = useState("chatgpt");
   const [retryFirefoxLogin, setRetryFirefoxLogin] = useState(false);
+  const firefoxReturnTerminal = useRef("");
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
   const [terminalChoice, setTerminalChoice] = useState(null);
   const [openingSession, setOpeningSession] = useState("");
@@ -190,7 +183,7 @@ function App() {
   // Keep feedback continuous until polling observes the accepted start job.
   const clientStatus = serverStatus && { ...serverStatus, keyboard: clientKeyboard(serverStatus.keyboard) };
   const status = clientStatus && startRequest
-    ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 Super Cage 环境…" } }
+    ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 Codex Cage 环境…" } }
     : clientStatus;
   const externalRestoreConnection = getClientContext().connection_id;
   useEffect(() => {
@@ -260,37 +253,16 @@ function App() {
     showHome = storageRecovery || !desktopOpen && (home || !status?.vm_running || !current);
   // An optional client's install, update or removal reports progress too (phase "agent"): it is no environment install.
   const setupProgress = status?.job?.setup_progress && status.job.setup_progress.phase !== "agent" && (busy || status.job.error);
-  const sessionList = useCLISessions(Boolean(status && !busy && !storageRecovery && guestCapability(status, "claude-cli")), windowVisible, codexUI.providers);
+  const sessionList = useCLISessions(Boolean(status && !busy && !storageRecovery && guestCapability(status, "terminal")), windowVisible, "codex");
   const sessionCapabilities = useSessionSnapshot(sessionList, (list) => list.capabilities);
   const sessionsHeld = useSessionSnapshot(sessionList, (list) => list.held);
   const sessionPane = managementPage.startsWith(sessionPanePrefix) ? managementPage.slice(sessionPanePrefix.length) : "";
-  const isAccountsPage = managementPage === "claude-accounts" || managementPage === "codex-accounts" || managementPage.startsWith("agent-accounts:");
-  const activeAccountsTab = managementPage === "codex-accounts"
-    ? "codex"
-    : managementPage.startsWith("agent-accounts:")
-      ? managementPage.slice("agent-accounts:".length)
-      : "claude";
+  const isAccountsPage = managementPage === "codex-accounts";
   const agentCatalog = useAgents({ vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
-  const t3code = useT3Code({ vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
-  const magpie = useMagpie({ vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
-  const herdr = useHerdr({ vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
-  const orca = useOrca({ vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
-  const prevMagpieEnabled = useRef(null);
-  useEffect(() => {
-    if (magpie.data === null) return;
-    const next = Boolean(magpie.enabled);
-    if (prevMagpieEnabled.current === null) {
-      prevMagpieEnabled.current = next;
-      return;
-    }
-    if (prevMagpieEnabled.current === next) return;
-    prevMagpieEnabled.current = next;
-    void claudeProfiles.load();
-    if (codexUI.accounts) void codexProfiles.load();
-    void t3code.refresh();
-    void orca.refresh(false);
-    setAgentAccountsRevision((n) => n + 1);
-  }, [magpie.data, magpie.enabled, codexUI.accounts, claudeProfiles.load, codexProfiles.load, t3code.refresh, orca.refresh]);
+  const t3code = useT3Code({ enabled: false, vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
+  const magpie = useMagpie({ enabled: false, vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
+  const herdr = useHerdr({ enabled: false, vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
+  const orca = useOrca({ enabled: false, vmRunning: Boolean(status?.vm_running), ready: Boolean(status?.ready), job: status?.job });
   const [orcaPairOpen, setOrcaPairOpen] = useState(false);
   const [t3codeShowBrowserBar, setT3codeShowBrowserBar] = useState(false);
   const [magpieShowBrowserBar, setMagpieShowBrowserBar] = useState(false);
@@ -346,18 +318,7 @@ function App() {
     }
     return [...new Set(out)];
   }, [agentCatalog.agents]);
-  const totalReadyAccounts = React.useMemo(() => {
-    let count = (claudeProfiles.accounts || []).filter((a) => a.status === "ready" || a.ready).length;
-    if (codexUI.accounts) {
-      count += (codexProfiles.accounts || []).filter((a) => a.status === "ready" || a.ready).length;
-    }
-    for (const entry of agentCatalog.agents) {
-      const id = entry.spec?.id;
-      if (!id || id === "claude" || (codexUI.accounts && id === "codex")) continue;
-      count += entry.accounts?.ready || 0;
-    }
-    return count;
-  }, [claudeProfiles.accounts, codexProfiles.accounts, codexUI.accounts, agentCatalog.agents]);
+  const totalReadyAccounts = (codexProfiles.accounts || []).filter(account => account.status === "ready" || account.ready).length;
   // A touch tablet held upright has the sidebar as a drawer (sidebar-drawer.mjs).
   useSidebarDrawer(sidebarCollapsed, setSidebarCollapsed, clientStorageKey("cage-sidebar-collapsed"), [layout.active, managementPage, showHome, desktopOpen, settingsOpen]);
   useEffect(() => {
@@ -458,10 +419,6 @@ function App() {
     if (status?.ready && mixedBrowserId && mixedBrowserId !== browser.active)
       api("/browser/activate", { id: mixedBrowserId }).catch(error => setToast(error.message));
   }, [mixedBrowserId, status?.ready, browser.active]);
-  const finishedLogins = tabs.filter((tab) => tab.terminalKind === "claude-login" && tab.closed).map((tab) => tab.id).sort().join(",");
-  useEffect(() => {
-    if (finishedLogins) claudeProfiles.load();
-  }, [finishedLogins, claudeProfiles.load]);
   const finishedCodexLogins = tabs.filter((tab) => tab.terminalKind === "codex-login" && tab.closed).map((tab) => tab.id).sort().join(",");
   useEffect(() => {
     if (finishedCodexLogins) codexProfiles.load();
@@ -470,7 +427,6 @@ function App() {
   useEffect(() => {
     if (finishedAgentLogins) {
       void agentCatalog.refresh(false);
-      setAgentAccountsRevision((n) => n + 1);
     }
   }, [finishedAgentLogins, agentCatalog.refresh]);
   const audio = useAudioOutput(running && guestCapability(status, "audio") && !storageRecovery && !status?.environment_update_required && !connectionError);
@@ -698,7 +654,7 @@ function App() {
     return tab ? select(tab.id) : newPage();
   };
   const newTerminal = (path = workspace, anchor = terminalTrigger.current) => {
-    if (system === "windows-remote" && !guestCapability(status, "claude-cli")) {
+    if (system === "windows-remote" && !guestCapability(status, "terminal")) {
       createTerminal(status.workspace || "", "shell").catch((e) => notify(e.message));
       return;
     }
@@ -706,8 +662,6 @@ function App() {
     setTerminalChoice((previous) =>
       previous?.anchor === anchor ? null : { path, anchor },
     );
-    // Terminals other Herdr clients opened show up on the next list: read it now.
-    if (herdr.enabled) refreshStatus.current?.();
   };
   // The tab of a new terminal appears at once and the server's record
   // replaces it in place; a failure is shown there (terminal-pending.mjs).
@@ -722,7 +676,7 @@ function App() {
     const codex = kind === "codex" || kind === "codex-login";
     const isAgentLogin = kind === "agent-login";
     const extra = typeof options === "string"
-      ? (codex ? { codex_account_id: options } : { claude_account_id: options })
+      ? { codex_account_id: options }
       : (options && typeof options === "object" ? options : {});
     let pending = !loginTerminalKind(kind) && !isAgentLogin && (retrying || pendingTerminalTab(path, kind));
     if (pending && !retrying && extra.agent_id) {
@@ -737,7 +691,7 @@ function App() {
     else if (pending) openTerminalTab(pending);
     let result;
     try {
-      result = await api(kind === "codex" && sessionCapabilities.sessions ? "/terminals?providers=" + SESSION_PROVIDERS : "/terminals", {
+      result = await api(kind === "codex" && sessionCapabilities.sessions ? "/terminals?providers=codex" : "/terminals", {
         workspace: path, kind,
         ...extra,
       });
@@ -754,10 +708,6 @@ function App() {
     }
     showTerminal(result, pending?.id);
     sessionsChanged();
-    if (kind === "claude" && result.claude_account_id &&
-        !claudeProfiles.accounts?.some((profile) => profile.id === result.claude_account_id)) {
-      claudeProfiles.load();
-    }
     if (codex && result.codex_account_id &&
         !codexProfiles.accounts?.some((profile) => profile.id === result.codex_account_id)) {
       codexProfiles.load();
@@ -767,34 +717,9 @@ function App() {
     }
     return result;
   };
-  const openAgentAccounts = (agentId = "claude") => {
-    if (!agentId || agentId === "claude") setManagementPage("claude-accounts");
-    else if (agentId === "codex" && codexUI.accounts) setManagementPage("codex-accounts");
-    else setManagementPage(`agent-accounts:${agentId}`);
-  };
-  const launchAgentTerminal = async (agentId, accountId = "", targetWorkspace = workspace) => {
-    const ws = targetWorkspace || workspace;
-    if (agentId === "claude") {
-      return createTerminal(ws, "claude", accountId || undefined);
-    }
-    if (agentId === "codex" && codexUI.menu && !accountId) {
-      return createTerminal(ws, "codex");
-    }
-    return createTerminal(ws, "agent", {
-      agent_id: agentId,
-      ...(accountId ? { account_id: accountId } : {}),
-    });
-  };
-  const startAgentLogin = async (agentId, accountId = "", loginMode = "") => {
-    if (agentId === "claude") {
-      return createTerminal(workspace, "claude-login", accountId || undefined);
-    }
-    return createTerminal(workspace, "agent-login", {
-      agent_id: agentId,
-      ...(accountId ? { account_id: accountId } : {}),
-      ...(loginMode ? { login_mode: loginMode } : {}),
-    });
-  };
+  const openAgentAccounts = () => setManagementPage("codex-accounts");
+  const launchAgentTerminal = (_agentId, accountId = "", targetWorkspace = workspace) =>
+    createTerminal(targetWorkspace || workspace, "codex", accountId || undefined);
   // page "settings" opens T3 Code's own settings page (official_settings.go).
   const openT3Code = async (forceMode = "", page = "") => {
     const directAvailable = isT3CodeDirectAvailable(t3code);
@@ -1009,7 +934,7 @@ function App() {
     }
     const res = await orca.open({ workspace: contentWorkspace || workspace, ...options });
     if (res?.newly_paired) {
-      notify(`已自动配对并打开 Orca（${res.environment_name || orca.server_name || "Super Cage"}）`);
+      notify(`已自动配对并打开 Orca（${res.environment_name || orca.server_name || "Codex Cage"}）`);
     } else if (res?.opened) {
       notify("已打开本机 Orca 客户端");
     }
@@ -1142,10 +1067,7 @@ function App() {
   };
   const terminalMenuAt = (location) => terminalChoice?.anchor?.dataset.terminalLocation === location && (
     <TerminalMenu choice={terminalChoice} busy={busy} codex={codexUI.menu} codexLabel={codexMenuLabel(sessionCapabilities)}
-      agents={agentCatalog.agents}
-      herdr={herdr}
-      magpie={magpie}
-      local={localTerminalItem(location)}
+            local={localTerminalItem(location)}
       onClose={() => setTerminalChoice(null)}
       onInstallMore={() => openSettings("agents")}
       onSelect={(kind, agentId) => (
@@ -1553,7 +1475,7 @@ function App() {
       const b = JSON.parse(event.data);
       setBrowserError("");
       if (b.desktopFocus === true && (b.desktopApp !== "firefox" || !isCloudWorkbench())) {
-        if (["chatgpt", "claude", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
+        if (["chatgpt", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
         if (b.desktopApp === "firefox" || b.desktopApp === "chatgpt") {
           setManagementPage("");
           setRetryFirefoxLogin(b.desktopApp === "firefox" && b.retryLogin === true);
@@ -1606,7 +1528,7 @@ function App() {
     document.title =
       (current?.title && current.title !== "新标签页"
         ? current.title + " · "
-        : "") + "Super Cage";
+        : "") + "Codex Cage";
     if (active && !current?.incognito) localStorage.setItem(clientStorageKey("cage-active"), active);
   }, [current?.url, current?.title, current?.incognito, active]);
   useEffect(() => {
@@ -1849,7 +1771,7 @@ function App() {
         }
         if (connectionError || fatal) {
           setDialog({
-            title: "退出 Super Cage",
+            title: "退出 Codex Cage",
             body: "工作台连接已中断，暂时无法确认环境状态。仍在运行的后台任务会继续。",
             confirm: "仅退出桌面应用",
             resolve: (confirmed) => confirmed && native("quitNow"),
@@ -1857,7 +1779,7 @@ function App() {
           return;
         }
         setDialog({
-          title: "退出 Super Cage",
+          title: "退出 Codex Cage",
           body: "退出前请保存文件和设置。可以保留环境，让后台任务继续运行；下次打开会重新连接。",
           confirm: "停止环境并退出",
           secondary: "保留运行并退出",
@@ -1908,29 +1830,18 @@ function App() {
       ...metadata[tab.id], title:tab.custom_title || tab.title, pinned:Boolean(tab.pinned),
     };
   }
-  const claudeLabels = new Map(claudeProfiles.accounts?.map((account) => [account.id, account.label || account.email]));
-  const claudeNumbers = new Map(claudeProfiles.accounts?.map((account, index) => [account.id, index + 1]));
-  // Rows come from the list store inside the views that show them (SessionListView).
-  const numberSessions = (sessions) => sessions.map((session) => isCodexSession(session)
-    ? { ...session, codexAccountLabel: codexSessionAccountLabel(session, codexProfiles.accounts) }
-    : { ...session, claudeAccountNumber: claudeNumbers.get(session.account_id) });
-  const terminalAccountName = (tab) => claudeLabels.get(tab.claude_account_id) ||
-    (tab.terminalKind === "claude-login" ? "新账号登录" : tab.claude_account_id ? "Claude 账号" : "");
+  const numberSessions = sessions => sessions.filter(isCodexSession).map(session => ({
+    ...session, codexAccountLabel: codexSessionAccountLabel(session, codexProfiles.accounts),
+  }));
   const displayTabs = orderedTabs(tabs, metadata).map((tab) => {
     const agentSpec = tab.agent_id ? agentCatalog.byId.get(tab.agent_id)?.spec : null;
     const isT3 = tab.kind !== "terminal" && isT3CodeTab(tab, t3code);
     const isMP = tab.kind !== "terminal" && !isT3 && isMagpieTab(tab, magpie);
-    const hasClaudeMeta = Boolean(tab.claude_account_id || tab.terminalKind === "claude-login");
-    const codexLabel = !hasClaudeMeta ? codexTerminalLabel(tab, codexProfiles.accounts) : "";
-    if (!hasClaudeMeta && !codexLabel && !agentSpec && !isT3 && !isMP) return tab;
+    const codexLabel = codexTerminalLabel(tab, codexProfiles.accounts);
+    if (!codexLabel && !agentSpec && !isT3 && !isMP) return tab;
     return {
       ...tab,
-      ...(hasClaudeMeta ? {
-        claudeLabel: terminalAccountName(tab),
-        claudeAccountNumber: claudeNumbers.get(tab.claude_account_id),
-      } : codexLabel ? {
-        claudeLabel: "Codex · " + codexLabel,
-      } : {}),
+      ...(codexLabel ? { claudeLabel: "Codex · " + codexLabel } : {}),
       ...(agentSpec ? {
         agentGlyph: agentSpec.glyph,
         agentAccentColor: agentSpec.accent_color,
@@ -2041,24 +1952,13 @@ function App() {
   };
   const terminalHeader = tab => {
     const path = tab?.workspace || workspace;
-    const account = tab?.claude_account_id && terminalAccountName(tab);
-    const isAgentTab = tab?.terminalKind === "agent" || tab?.terminalKind === "agent-login";
-    const detail = tab?.terminalKind === "claude-login" ? `登录 · ${account || "新账号"}`
-      : tab?.terminalKind === "agent-login" ? `${tab.agent_name || tab.agent_id} · 登录`
-      : tab?.terminalKind === "agent" ? `${tab.agent_name || tab.agent_id}${tab.account_label ? ` · ${tab.account_label}` : ""}`
-      : tab?.terminalKind === "herdr" ? "Herdr 选择器"
-      : tab?.terminalKind === "magpie-tui" ? "Magpie TUI"
-      : account ? `Claude · ${account}${tab.claude_account_source === "default" ? "（启动时账号）" : ""}` : codexTerminalDetail(tab, codexProfiles.accounts);
-    const detailHint = isAgentTab && tab?.schedule_reason
-      ? `${detail}（${tab.schedule_reason}）`
-      : tab?.claude_account_source === "default"
-        ? "此终端按启动时的普通终端登录标记。若普通终端已换号，请重新打开工作会话确认身份。" : detail;
+    const detail = codexTerminalDetail(tab, codexProfiles.accounts);
     const location = split && tab ? `heading-${tab.id}` : "heading";
     // A bound Codex terminal: its account and state, stop, rename, pin and reopen.
     const codexBound = isCodexTab(tab) && tab.cli_session_id;
     return <TerminalHeader tab={tab} project={projectName(path, groups)} metadata={metadata}
       contentWorkspace={path} terminalDetail={codexBound ? <CodexTerminalDetail store={sessionList} tab={tab}
-        label={codexTerminalLabel(tab, codexProfiles.accounts)} /> : detail} terminalDetailHint={detailHint}
+        label={codexTerminalLabel(tab, codexProfiles.accounts)} /> : detail} terminalDetailHint={detail}
       busy={busy} onHome={goHome}
       sidebarButton={sidebarButton(paneSide(tab?.id))} exitButton={codexBound ? <>
         <CodexTerminalActions store={sessionList} tab={tab} pinned={Boolean(metadata[tab.id]?.pinned)} busy={busy}
@@ -2179,7 +2079,7 @@ function App() {
           footer={
             <>
               <button onClick={cancelAutomaticExit}>
-                {quitting.error ? "留在 Super Cage" : "取消自动退出"}
+                {quitting.error ? "留在 Codex Cage" : "取消自动退出"}
               </button>
               {quitting.error && (
                 <button className="primary" onClick={stopAndQuit}>
@@ -2197,7 +2097,7 @@ function App() {
               {quitting.error ||
                 (connectionError
                   ? "正在恢复工作台连接，恢复后会继续确认停止结果。"
-                  : "停止完成后 Super Cage 会自动退出。取消自动退出只保留窗口，环境仍会停止。")}
+                  : "停止完成后 Codex Cage 会自动退出。取消自动退出只保留窗口，环境仍会停止。")}
             </p>
             {!quitting.error && (
               <p>
@@ -2217,10 +2117,10 @@ function App() {
       <>
         <div className="boot-screen">
           <Drawing name="plug" className="boot-drawing" />
-          <h1>连接 Super Cage 工作台</h1>
+          <h1>连接 Codex Cage 工作台</h1>
           <p>{fatal}</p>
           <p className="muted">
-            请从 Super Cage 应用打开，或在终端运行 <code>cage desktop</code>。
+            请从 Codex Cage 应用打开，或在终端运行 <code>cage desktop</code>。
           </p>
           <button
             className="primary"
@@ -2239,7 +2139,7 @@ function App() {
       <>
         <div className="boot-screen">
           <BrandMark size={56} />
-          <h1>Super Cage</h1>
+          <h1>Codex Cage</h1>
           <p>
             <LoaderCircle size={16} className="spin" />
             正在连接工作区…
@@ -2258,20 +2158,16 @@ function App() {
       >
         {!sidebarCollapsed && (
           <SessionListView store={sessionList}>{(list) => <WorkspaceSidebar
-            onAccounts={() => { if (!isAccountsPage) setManagementPage("claude-accounts"); }}
+            onAccounts={() => { if (!isAccountsPage) openAgentAccounts(); }}
             accountsOpen={isAccountsPage}
             accountsReadyCount={totalReadyAccounts}
             agentsById={agentCatalog.byId}
-            t3code={t3code}
             t3codeActive={activeIsT3Code}
             onOpenT3Code={(forceMode) => { void openT3Code(forceMode).catch(() => {}); }}
-            magpie={magpie}
             magpieActive={activeIsMagpie}
             onOpenMagpie={(forceMode) => { void openMagpie(forceMode).catch(() => {}); }}
-            herdr={herdr}
             herdrActive={activeIsHerdr}
             onOpenHerdr={() => { void openHerdr().catch((e) => notify(e.message)); }}
-            orca={orca}
             onOpenOrca={() => { void openOrca().catch((e) => notify(e.message)); }}
             onShowOrcaPair={() => setOrcaPairOpen(true)}
             onInstallAgents={() => openSettings("agents")}
@@ -2325,12 +2221,8 @@ function App() {
             }}
             desktopOpen={!managementPage && desktopOpen}
             desktopApp={desktopApp}
-            onClaudeWeb={() => openBrowserPage("https://claude.ai/")}
-            onClaudeDesktop={() => { setManagementPage(""); setHome(false); setDesktopApp("claude"); setDesktopOpen(true); }}
-            onChatGPTDesktop={() => { setManagementPage(""); setHome(false); setDesktopApp("chatgpt"); setDesktopOpen(true); }}
+            onChatGPTDesktop={() => { firefoxReturnTerminal.current = ""; setManagementPage(""); setHome(false); setDesktopApp("chatgpt"); setDesktopOpen(true); }}
             onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => { setManagementPage(""); setHome(false); setDesktopApp("firefox"); setDesktopOpen(true); setRetryFirefoxLogin(false); } : undefined}
-            onClaudeScience={() => setManagementPage("claude-science")}
-            claudeScienceOpen={managementPage === "claude-science"}
             onEditor={openEditor}
             onSettings={openSettings}
             onAccountConfirm={confirm}
@@ -2378,7 +2270,7 @@ function App() {
             <main className="management-page" aria-labelledby={managementPageGroup + "-title"}>
               <header className="chrome management-header">
                 {sidebarButton()}
-                <h1 id={managementPageGroup + "-title"} tabIndex={-1}>{managementPage === "tailscale" ? "Tailscale" : managementPage === "claude-science" ? "Claude Science" : "账号管理"}</h1>
+                <h1 id={managementPageGroup + "-title"} tabIndex={-1}>{managementPage === "tailscale" ? "Tailscale" : "账号管理"}</h1>
               </header>
               <div className="management-content">
                 <Suspense fallback={quiet}>
@@ -2393,29 +2285,12 @@ function App() {
                     const nativeGuest = ["macos", "windows-11"].includes(status.guest_system);
                     if (nativeGuest && !await confirm({ title: "更新环境组件？", body: "更新会重新连接浏览器和显示组件，请先保存工作。设备身份、公钥和个人数据保留。", confirm: "更新组件" })) return;
                     await action(nativeGuest ? "/environment/update" : "/tailscale/install", {});
-                  }} /> : managementPage === "claude-science" ? <ClaudeSciencePanel status={status} onOpen={showBrowserResult} onConfirm={confirm} onDetails={() => setDetails(true)} /> : (
-                  <AccountsHub
-                    activeTab={activeAccountsTab}
-                    onSelectTab={openAgentAccounts}
-                    claudeProfiles={claudeProfiles}
-                    codexProfiles={codexProfiles}
-                    codexNative={codexUI.accounts}
-                    agents={agentCatalog.agents}
-                    agentAccountsRevision={agentAccountsRevision}
-                    tabs={tabs}
-                    workspace={workspace}
-                    projects={projects}
-                    projectGroups={groups}
-                    running={status.vm_running}
-                    environmentBusy={busy || storageRecovery}
-                    onConfirm={confirm}
-                    onClaudeLogin={(id) => createTerminal(workspace, "claude-login", id)}
-                    onCodexLogin={(id) => createTerminal(workspace, "codex-login", id)}
-                    onStartAgentLogin={(id, accountId, mode) => startAgentLogin(id, accountId, mode).catch((e) => notify(e.message))}
-                    onLaunchAgent={(id, accountId) => launchAgentTerminal(id, accountId).catch((e) => notify(e.message))}
-                    onOpenSettings={() => openSettings("agents")}
-                    onAgentChanged={() => { void agentCatalog.refresh(false); }}
-                  />
+                  }} /> : codexUI.accounts ? (
+                  <CodexAccountsPanel store={codexProfiles} tabs={tabs} running={status.vm_running}
+                    environmentBusy={busy || storageRecovery} onConfirm={confirm}
+                    login={id => createTerminal(workspace, "codex-login", id)} />
+                ) : (
+                  <p>安装 Codex CLI 后可在此登录和管理账号。<button onClick={() => openSettings("agents")}>打开 Codex CLI 设置</button></p>
                 )}
                 </Suspense>
               </div>
@@ -2425,18 +2300,6 @@ function App() {
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
             <Suspense fallback={desktopOpen ? quiet : null}>
-            {!storageRecovery && desktopOpen && desktopApp === "claude" && macGuest && <MacOSAppWindow key="claude-desktop" uploads={desktopFiles.uploads} keyboard={status.keyboard} remoteRef={remote}
-              onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })} visible={!settingsOpen && !managementPage} onConfirm={confirm}
-              sidebarCollapsed={sidebarCollapsed} onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
-            {!storageRecovery && desktopOpen && desktopApp === "claude" && !macGuest && <ClaudeDesktop
-              uploads={desktopFiles.uploads}
-              onProjectOpened={() => refreshStatus.current?.()}
-              status={status} visible={!settingsOpen && !managementPage} remoteRef={remote}
-              onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
-              onConfirm={confirm} onDetails={() => setDetails(true)}
-              sidebarCollapsed={sidebarCollapsed}
-              onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)}
-            />}
             {!storageRecovery && desktopOpen && desktopApp === "chatgpt" && <ChatGPTDesktop
               uploads={desktopFiles.uploads}
               onProjectOpened={() => refreshStatus.current?.()}
@@ -2448,7 +2311,13 @@ function App() {
             />}
             {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
               status={status} visible={!settingsOpen && !managementPage} remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
-              onReturn={() => setDesktopApp("chatgpt")} sidebarCollapsed={sidebarCollapsed}
+              returnToLogin={Boolean(firefoxReturnTerminal.current)}
+              onReturn={() => {
+                const id = firefoxReturnTerminal.current;
+                firefoxReturnTerminal.current = "";
+                if (id && tabs.some(tab => tab.id === id)) void select(id);
+                else setDesktopApp("chatgpt");
+              }} sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
             </Suspense>
             {status.environment_update_required && !busy && (
@@ -2529,7 +2398,7 @@ function App() {
                 })()}
                 {tabs.filter(t => t.kind === "terminal").map(tab => {
                   const visible = !desktopOpen && !showHome && panes.some(pane => pane.id === tab.id);
-                  const agentEntry = agentCatalog.byId.get(tab.agent_id || (tab.terminalKind === "claude" || (tab.cli_session_id && !isCodexTab(tab)) ? "claude" : ""));
+                  const agentEntry = agentCatalog.byId.get(tab.agent_id || "codex");
                   return <section key={tab.id} className={`pane-lane terminal-lane split-${paneSide(tab.id)}`}
                     data-focused={active === tab.id} hidden={!visible}
                     onPointerDownCapture={() => focusHeader(tab)} onFocusCapture={() => focusHeader(tab)}>
@@ -2564,6 +2433,10 @@ function App() {
                           setHerdrViews((previous) => ({ ...previous, [tab.id]: (previous[tab.id] || 0) + 1 }));
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
+                        onCodexDeviceLogin={async () => {
+                          firefoxReturnTerminal.current = tab.id;
+                          await api("/firefox/codex-device", {});
+                        }}
                         onLoginTab={({ id }) => {
                           setLoginReturns((previous) => previous[id] === tab.id ? previous : { ...previous, [id]: tab.id });
                           showBrowserResult({ id, kind: "web", login: true, incognito: true, title: "账号授权" });
@@ -2727,10 +2600,6 @@ function App() {
           current={settings}
           status={status}
           agents={agentCatalog}
-          t3code={t3code}
-          magpie={magpie}
-          herdr={herdr}
-          orca={orca}
           initialSection={settingsSection}
           onClose={() => setSettingsOpen(false)}
           onSaved={refreshSettings}
@@ -2846,7 +2715,7 @@ function App() {
                   setTransfer(null);
                 }}
               >
-                粘贴到 Super Cage
+                粘贴到 Codex Cage
               </button>
             </>
           }

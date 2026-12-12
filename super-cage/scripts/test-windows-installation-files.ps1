@@ -76,11 +76,11 @@ function Commit([string]$Old, [string]$Stage, [string]$Receipt) {
 function Test-InstallerTransaction {
     if (!$windows -or $PSVersionTable.PSVersion.Major -lt 7) { throw 'The optional NSIS fixture requires PowerShell 7 on a disposable Windows user.' }
     $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCage'
-    $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Super Cage.lnk'
-    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Super Cage'
-    # The installer also removes the shortcuts named before the Super Cage rename.
+    $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Codex Cage.lnk'
+    $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Codex Cage'
+    # The installer also removes the shortcuts named before the Codex Cage rename.
     $legacy = @((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Cage.lnk'), (Join-Path ([Environment]::GetFolderPath('Programs')) 'Cage'))
-    if ((Test-Path $key) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu) -or @($legacy | Where-Object { Test-Path -LiteralPath $_ }).Count) { throw 'The NSIS fixture refuses an existing Super Cage registration or shortcuts.' }
+    if ((Test-Path $key) -or (Test-Path -LiteralPath $desktop) -or (Test-Path -LiteralPath $menu) -or @($legacy | Where-Object { Test-Path -LiteralPath $_ }).Count) { throw 'The NSIS fixture refuses an existing Codex Cage registration or shortcuts.' }
     $runtime = $false
     foreach ($hive in @([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryHive]::CurrentUser)) {
         $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey($hive, [Microsoft.Win32.RegistryView]::Registry32)
@@ -136,7 +136,7 @@ function Test-InstallerTransaction {
         Check ((Get-Content (Join-Path $target 'program.txt') -Raw) -eq 'fixture') 'NSIS did not publish its text payload.'
         Check (!(Test-Path -LiteralPath ($target + '.cage-installation.json'))) 'NSIS left the first-install receipt unfinished.'
         Check ((Get-ItemProperty $key).InstallLocation -eq $target) 'NSIS registered a different fixture target.'
-        # Quitting Super Cage keeps its controller. An idle one leaves when the
+        # Quitting Codex Cage keeps its controller. An idle one leaves when the
         # installer asks, so the update is not refused.
         $controller = Start-Controller '{"status":"prepared"}'
         Run-Fixture $setup $update -Seconds 120
@@ -185,7 +185,7 @@ function Test-InstallerTransaction {
         }
     }
     Check (!($remaining.Values -contains $true)) ('NSIS fixture did not finish uninstalling owned artifacts: ' + ($remaining | ConvertTo-Json -Compress))
-    # A Super Cage folder cleaned by hand keeps CageData but has lost its
+    # A Codex Cage folder cleaned by hand keeps CageData but has lost its
     # identity file. The installer reuses it and keeps every remaining file.
     $leftover = Join-Path $scenario 'leftover target'
     Write-File (Join-Path $leftover 'CageData/vm/disk.vhdx') 'persistent disk'
@@ -199,9 +199,9 @@ function Test-InstallerTransaction {
     Check (!(Test-Path $key) -and !(Test-Path -LiteralPath (Join-Path $leftover 'program.txt'))) 'A failed reuse published or registered the program.'
     try {
         Run-Fixture $setup @('/S','/DESKTOPSHORTCUT=0','/STARTMENUSHORTCUT=0',"/DIAGNOSTICS=`"$report`"","/D=$leftover")
-        Check ((Get-Content (Join-Path $leftover 'program.txt') -Raw) -eq 'fixture') 'NSIS refused a Super Cage folder without its identity file.'
-        Check ((Get-Content (Join-Path $leftover 'CageData/vm/disk.vhdx') -Raw) -eq 'persistent disk') 'Reusing a Super Cage folder changed CageData.'
-        Check ((Get-Content (Join-Path $leftover 'notes.txt') -Raw) -eq 'personal notes') 'Reusing a Super Cage folder moved or lost a personal file.'
+        Check ((Get-Content (Join-Path $leftover 'program.txt') -Raw) -eq 'fixture') 'NSIS refused a Codex Cage folder without its identity file.'
+        Check ((Get-Content (Join-Path $leftover 'CageData/vm/disk.vhdx') -Raw) -eq 'persistent disk') 'Reusing a Codex Cage folder changed CageData.'
+        Check ((Get-Content (Join-Path $leftover 'notes.txt') -Raw) -eq 'personal notes') 'Reusing a Codex Cage folder moved or lost a personal file.'
         Check ((Get-Content (Join-Path $leftover 'Cage.install-id') -Raw) -eq 'io.github.lee-xeo.claude-cage') 'The reused folder has no identity file.'
         Check (!(Test-Path -LiteralPath ($leftover + '.cage-installation.json'))) 'NSIS left the reuse receipt unfinished.'
         Check ((Get-ItemProperty $key).InstallLocation -eq $leftover) 'NSIS registered a different reused target.'

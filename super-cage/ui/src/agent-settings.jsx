@@ -354,6 +354,7 @@ function AgentConfigEditor({ entry, busy, envReady, onSave, onDraftChange, onPac
 
 export function AgentSettings({
   store,
+  codexOnly = false,
   magpie,
   herdr,
   status,
@@ -402,19 +403,22 @@ export function AgentSettings({
   };
 
   const installed = useMemo(
-    () => store.agents.filter((entry) => entry.spec.id === "claude" || entry.runtime?.installed),
-    [store.agents],
+    () => store.agents.filter((entry) =>
+      codexOnly ? entry.spec.id === "codex" && entry.runtime?.installed : entry.spec.id === "claude" || entry.runtime?.installed,
+    ),
+    [store.agents, codexOnly],
   );
 
   const catalog = useMemo(() => {
     const q = query.trim().toLowerCase();
     return store.agents.filter((entry) => {
+      if (codexOnly && entry.spec.id !== "codex") return false;
       if (category !== "all" && entry.spec.category !== category) return false;
       if (!q) return true;
       const hay = `${entry.spec.id} ${entry.spec.name} ${entry.spec.short_name} ${entry.spec.description} ${entry.spec.binary}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [store.agents, query, category]);
+  }, [store.agents, query, category, codexOnly]);
 
   const channelFor = (entry) => {
     // A pinned local package reinstalls itself: never npm latest by accident.
@@ -602,9 +606,9 @@ export function AgentSettings({
     <div className="agent-settings">
       <div className="agent-settings-header">
         <div className="section-title">
-          <h3>Agent CLI 与官方渠道</h3>
+          <h3>{codexOnly ? "Codex CLI" : "Agent CLI 与官方渠道"}</h3>
           <p>
-            通过各家官方安装渠道一键安装主流 Agent CLI，或适配自定义 CLI。安装完成后即刻获得专属终端优化与智能多账号调度管理。
+            {codexOnly ? "在客机内安装 OpenAI Codex CLI，用于项目终端和会话。" : "通过官方渠道安装或配置 Agent CLI。"}
           </p>
         </div>
         <button
@@ -803,7 +807,7 @@ export function AgentSettings({
 
       <div className="agent-section-heading">
         <h4>官方渠道目录与一键安装</h4>
-        <button
+        {!codexOnly && <button
           type="button"
           onClick={() => {
             const empty = emptyCustomForm();
@@ -814,7 +818,7 @@ export function AgentSettings({
         >
           <Plus size={14} />
           {showCustomForm ? "收起自定义适配" : "适配自定义 Agent CLI"}
-        </button>
+        </button>}
       </div>
 
       {showCustomForm && (
@@ -1067,7 +1071,7 @@ export function AgentSettings({
         </form>
       )}
 
-      <div className="agent-catalog-toolbar">
+      {!codexOnly && <div className="agent-catalog-toolbar">
         <input
           className="agent-catalog-search"
           type="search"
@@ -1090,7 +1094,7 @@ export function AgentSettings({
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div className="agent-catalog-grid">
         {catalog.map((entry) => {
