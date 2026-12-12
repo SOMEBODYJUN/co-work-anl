@@ -1,0 +1,147 @@
+{
+  "source_id": "ZH-16F568F9C7",
+  "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+  "reader": {
+    "agent": "/root/dev2_primary_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m0",
+  "read_sources": [
+    "ZH-16F568F9C7"
+  ],
+  "process": "题名询问北师大版一年级数学上册期末考试。正文却从“2026秋西师版”小学一至六年级数学上册起头，又说语数英各版本都有，语气像资源推广。它与题名在一年级、数学、上册有交集，明确列出的版本不同，也没有展示考试内容或答复具体考什么。",
+  "claims": [
+    {
+      "id": "a",
+      "subject_stage": "题名·所问对象",
+      "type": "提问",
+      "statement": "目标是北师大版、一年级、数学上册、期末考试。问句高度简略，可能想找试卷、范围或备考材料，没明说要购买。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "subject_stage": "答文·具体列项",
+      "type": "原文宣称",
+      "statement": "以“2026秋”标记西师版小学数学上册。阿拉伯数字串和紧接的中文数词对应小学一至六年级，宜读作同一组年级的两种写法，不能重复计为十二项。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学",
+          "start": 0,
+          "end": 28
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "subject_stage": "答文·泛化范围",
+      "type": "推广性声称",
+      "statement": "另称“语数英各版本都有”。可理解为宣称覆盖语文、数学、英语多版本，未逐项出示版本、材料类型或实际可得性。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "语数英各版本都有哦！！~",
+          "start": 29,
+          "end": 41
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "subject_stage": "题名与答文·匹配",
+      "type": "研究推断",
+      "statement": "题名问北师大版一年级数学上册期末考试。正文的一至六年级含一年级，科目和册次也重合，但具体提的却是西师版。泛称各版本可能意在覆盖目标，未明列北师大版，也未明说提供的是期末考试相关材料。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "西师版小学123456一二三四五六年级上册数学",
+          "start": 5,
+          "end": 28
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "语数英各版本都有哦！！",
+          "start": 29,
+          "end": 40
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "subject_stage": "答者·话语用途",
+      "type": "研究推断",
+      "statement": "罗列学段、版本、科目并用“都有哦！！”招呼，像向寻找资料者推广资源，未见试题、价格、交易、下载或购买记录。不能将“北师大版”解释成大学院系教学经历。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学~语数英各版本都有哦！！~",
+          "start": 0,
+          "end": 41
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "北师大版 一年级 上册 数学 期末试卷 2026秋 西师版",
+      "discriminator": "只有具体目录、样页或后续答复明确所求版本及期末材料，才能判定推广覆盖了题目需求。"
+    },
+    {
+      "query": "小学123456一二三四五六年级 语数英各版本都有哦",
+      "discriminator": "若同一文案重复投向不同教材或年级问题，支持通用推广模板；若另附与目标逐项匹配的内容，需重新判断答复适配程度。"
+    }
+  ],
+  "uncertainties": [
+    "“2026秋”在正文列项中，未明确题主所问考试时间、已举行考试或新教材启用日期。答者身份和资源是否收费未知。"
+  ],
+  "research_value": "这篇展示了年级范围相容、具体版本不同、考试属性缺证的组合。可检验检索时是否把教材版本简称当高校身份，或把资源宣称当真题。",
+  "revision_delta": [
+    "d 避免把题名“期末考试”直接收窄为试卷。研究价值里原先笼统说“错位”，现分开表示年级兼容、版本差异与材料类型未知，首次概述已有年级交集。"
+  ],
+  "previous_sha256": "ff2b5ec1d70140144daf2344cee1012c7765415cadf4c5a336d9445c0127f74f",
+  "cost": {
+    "started_utc": "2026-12-12T17:11:19.872643+00:00",
+    "completed_utc": "2026-12-12T17:11:28.052872+00:00",
+    "article_chars": 41,
+    "comments": 0,
+    "comment_chars": 0,
+    "original_display_chars": 142,
+    "draft_display_chars": 1027,
+    "displayed_chars": 1169,
+    "commands": [
+      "python3 logs/dev2_primary_resume/record.py read 22 1",
+      "python3 logs/dev2_primary_resume/record.py write 22 1"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "完整原文及现存评论，后读另展示上版全部实质内容含引文和差异。仅本次篇内读写，锁定上一版后逐篇逐臂顺序进行，开销不含共同背景、脚本准备和发布。输出字符见locks。"
+  }
+}
