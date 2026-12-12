@@ -1566,6 +1566,16 @@
 | E815 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | equivalence → [DD-VECTOR-ERROR-GATE · C502 单记录方向误差的精确门](topics/dd2/directional_observations.md#dd-vector-distance-gate) | C502-v1：一条记录、候选为原输出、维数至少二，D 连续非负非减及有限半径。球帽、标量权重和全类降距等价。；**derived-checked** |
 | E816 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | sufficient → [DD-OBSERVATION-BARYCENTER · C503 重心下降及原位移预算](topics/dd2/directional_observations.md#dd-observation-barycentric) | C503-v1：同一闭集及连续非负非减 D；额外给重心权重和目标比例条件。持续覆盖、同窗及物理位移守卫下给线性点收敛及有限长。；**derived-checked** |
 
+## 由有限近端观测选择更新
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E817 | [DD-OBSERVATION-CONE · C501 共同最近根插值](topics/dd2/directional_observations.md#dd-observation-conic) | equivalence → [DD-OBSERVATION-RANDOM-MINIMAX · 有限近端观测的随机均方极限](topics/dd2/randomized_observation_updates.md#dd-random-observation-value) | C504-v1：非空相容类、正余维、平方尺度缺陷连续凹。包内闭凸更新域或有限候选表，给精确最坏条件均方超额及有限最优混合。；**derived-checked** |
+| E818 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | sharpness → [DD-OBSERVATION-RANDOM-SUPPORT · 随机下一点的支撑数及确定障碍](topics/dd2/randomized_observation_updates.md#dd-random-observation-simplex) | C505-v1：零缺陷、线性真残差模及显式单纯形观测，至多 s 点的最优均方比为 1/min(s,k)，确定比为 1。；**derived-checked** |
+| E819 | [DD-OBSERVATION-RANDOM-MINIMAX · 有限近端观测的随机均方极限](topics/dd2/randomized_observation_updates.md#dd-random-observation-value) | conditional → [DD-OBSERVATION-AMBIENT-BALL · 环境位移球与观测包截面](topics/dd2/randomized_observation_updates.md#dd-random-observation-ambient-ball) | C506-v1：给输入中心的共同硬位移半径，环境球因子至少为包内因子的 1-a_d²/4 倍；每个余维渐近达到。；**derived-checked** |
+| E820 | [DD-OBSERVATION-BARYCENTER · C503 重心下降及原位移预算](topics/dd2/directional_observations.md#dd-observation-barycentric) | conditional → [DD-OBSERVATION-QUERY-GAP · 固定内循环的双记录查询分离](topics/dd2/observation_query_complexity.md#dd-observation-query-complexity) | C507-v1：在给定三维 Richardson 轨迹及当前记录信息合同下，双记录两次通过，单记录首次通过需 Θ(M) 次，包含任意条件随机输出。；**derived-checked** |
+| E821 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | sharpness → [DD-OBSERVATION-RANDOM-SCALAR · 单条记录的最优随机因子与三点下界](topics/dd2/single_observation_randomized.md#dd-single-random-scalar) | C508-v1：一条记录，R 有限正、有正交补、平方尺度缺陷连续非负凹。随机因子由一个标量根得到，特定开参数区间三点均必要。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

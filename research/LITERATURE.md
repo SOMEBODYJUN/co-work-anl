@@ -968,3 +968,10 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - [Taylor–Hendrickx–Glineur 2017，§2–3](https://www.di.ens.fr/~ataylor/share/16m108104x.pdf) 在复合凸优化中使用函数类的有限插值和性能估计，有限约束精确化的思路已有先例。C501 处理的是未知任意闭集的距离观测以及图值见证。额外一维提升保证同一闭集同时实现相应平方距离。
 - [Luke–Tam，Assumption 2 和 Theorem 2](https://pubsonline.informs.org/doi/pdf/10.1287/moor.2025.0863) 在固定缩放图上要求次单调性、误差界与局部覆盖。[Evens–Latafat–Patrinos，Prop. A.1](https://link.springer.com/article/10.1007/s10589-026-00812-1) 给部分逆和矩阵半单调/余单调的结构转移。当前结果未用这些全图条件提供 \(R,D\) 或近端存在性。
 - Alcantara 的退化预条件近端研究使用交接附件中的 arXiv:2611.20523v1 阅读副本。其近端映射及松弛条件应作为变度量应用的基线。当前证书针对固定物理度量和已知真图观测，外推到任意退化度量仍需单独证明。未检索到与 C501–C503 完全同合同的先例，优先权仍待系统核对。
+
+<a id="lit-dd-observation-design"></a>
+## 有限信息下的随机选点
+
+- [Sion 1958，§3](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf) 给一般凸紧极小极大原理。[Mastin–Jaillet–Chin 2015，式 (6)–(8)](https://www.mit.edu/~jaillet/general/rand_mmr_final.pdf) 在离散组合后悔中对同一概率分布取最坏情景，情景对手看不到实际抽样。本库使用同样的量词顺序，几何对象是固定近端观测的闭零集平方距离。[C504–C506](topics/dd2/randomized_observation_updates.md) 的证明还需共同标签根、方向同侧实现和支撑数下界。
+- [Foucart–Liao, arXiv:2111.02601，§1 式 (2)](https://arxiv.org/pdf/2111.02601) 从固定线性测量恢复单个目标，以可行信息纤维的最坏范数误差及 Chebyshev 中心为基线。本库的损失由实际未知目标集上的最近根决定，不同抽样点可以向不同根降距。
+- [Ryu–Taylor–Bergeling–Giselsson, arXiv:1812.00146，Propositions 1–2](https://arxiv.org/pdf/1812.00146) 分别给强单调和余强单调的有限插值。[C507](topics/dd2/observation_query_complexity.md) 的显式旋转同时验证两种条件、真残差及完整覆盖，结论限固定内循环轨迹的逐记录认证。最接近的公开结果仍待系统性的同合同先行性核对。

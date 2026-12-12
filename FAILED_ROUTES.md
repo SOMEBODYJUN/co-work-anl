@@ -1255,3 +1255,18 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F176 · 用单根角度或误差范数代替实际输入的最近性
 
 固定非单调完整图、同一真实图值和同一误差范数，两个方向可分别满足和违反同一距离比例。多根时实际输入最近点还可落在输出半径球外，把虚拟输入的缺陷锚直接当成实际输入最近点会误判。可保留的办法是同时用所有根与两个距离球的外部关系。单记录、零缺陷时，允许优化尺度的基线可追回重心方向门。真正的多记录分离须保留不同观测共享同一个目标集。[反例与修复](research/topics/dd2/directional_observations.md#dd-vector-distance-gate)。
+
+<a id="f177"></a>
+## F177 · 任意闭目标上的随机近端更新不能统一取均值
+
+[C505](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-simplex) 中任取一个确定点，包括任何随机策略的重心，都有一张相容完整图使其不降距。随机挑选同一批点则对所有图保证均方比 \(1/k\)。每个目标已知凸时可以用 Jensen 去随机化，改变的是相容类。
+
+<a id="f178"></a>
+## F178 · 环境位移球与观测包截面一般不同值
+
+[C506](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-ambient-ball) 在单位位移门给包内最优 \(1/2\)，环境两点策略至多 \(99/200\)。硬位移门改变了镜像下界。在任意余维可用锐乘性界量化这项损失。
+
+<a id="f179"></a>
+## F179 · 固定轨迹的认证次数不能作为任意内层查询下界
+
+[C507](research/topics/dd2/observation_query_complexity.md#dd-observation-query-complexity) 的单记录下界需隐藏旧记录、真实热启动及强化模型。给初值和第一步后的状态即可还原旧向量。换用指定步长可在两次查询得到精确近端点，强锚界在第一条即可认证。该信息差不能直接解释不同求解器间的速度。

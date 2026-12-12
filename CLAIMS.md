@@ -4508,3 +4508,38 @@
 - **Status**：`derived-checked`。交叉复核同一任意根上的方差恒等式、目标半径的同一步转移、长度守卫及参数族。
 - **Exact Statement / Evidence**：[定理 3](research/topics/dd2/directional_observations.md#dd-observation-barycentric)。同一闭集合上已核证若干真图对。非负连续非减 \(D\) 时以给定非负重心权重计算目标降距和观测式的输入距离下界；再控实际位移，则有覆盖及同窗的接受轨道线性降距且有限长度。两条不同输出的记录可在非孤立零集、无全根弱 Minty 界的完整全图族上认证 \(q=7/8\)，每条单独使用均不能认证任何 \(q<1\)。
 - **Scope**：精确性只在单记录时由 C502 给出，多记录重心式是廉价充分证书。已有图值的复用和强求解器的总成本另比较。[可变参数族](research/topics/dd2/directional_observations.md#dd-observation-two-records)。
+
+<a id="c504"></a>
+## C504-v1 · 有限近端观测下的最优条件均方更新
+
+- **Status**：`derived-checked`。独立核严格端点、零距离、有限候选表、法向镜像和覆盖回退。
+- **Exact Statement / Evidence**：[定理 1](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-value)。C501 的相容类非空，观测包有正交补，平方尺度缺陷连续凹。对包内闭凸更新域，最优均方超额是紧凸提升上各标签根的可达平方距离之最小值的最大值，最优输出只需在极大提升根的凸投影之间按权抽取。有限候选表有相应的点–标签对公式。整个包无约束时，与任意环境输出同值。
+- **Scope**：固定观测后对每一个相容图验证一个共同分布，保证取条件期望。二次缺陷用二阶锥。持续认证及统一物理位移控制给几乎处处有限长和点收敛。
+
+<a id="c505"></a>
+## C505-v1 · 确定与随机下一点的严格分离
+
+- **Status**：`derived-checked`。独立核一条记录和单纯形两族的最近根、完整图实现及任意环境输出下界。
+- **Exact Statement / Evidence**：[一条记录](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-separation)可有最优均方比 \(4/5\)，最优确定比为 1。[单纯形族](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-simplex)对每个整数 \(k\ge2\) 用 \(k+1\) 条记录，任意至多 \(s\) 个支撑点的最优平方距比为 \(1/\min\{s,k\}\)，不限制支撑恰为 \(1/k\)。两族位移都有输入距离比例界。
+- **Scope**：任意闭集的真图观测信息类，可构造非凸多根目标。若附加闭凸目标，均值由 Jensen 得相同或更好保证。
+
+<a id="c506"></a>
+## C506-v1 · 环境位移球相对于观测包截面的锐界
+
+- **Status**：`derived-checked`。独立核两半球下界、三条真实观测的全图实现和渐近近端尺度。
+- **Exact Statement / Evidence**：[环境位移球](research/topics/dd2/randomized_observation_updates.md#dd-random-observation-ambient-ball)。C504 的观测包余维 \(d\ge1\)，给同一输入中心和硬位移半径。环境球与包内球的最优均方因子分别为 \(W_B,V_B\)，则 \((1-a_d^2/4)V_B\le W_B\le V_B\)，其中 \(a_d\) 为均匀单位向量第一坐标的绝对期望。每个 \(d\) 的乘性界均有兼容全图族渐近达到。二维显式例中 \(V_B=1/2\)，\(W_B\le99/200\)。
+- **Scope**：包内公式一般不等于整个环境球值。乘性比较不需要输入距离的正下界，均方不等式直接处理零距离。
+
+<a id="c507"></a>
+## C507-v1 · 固定三维内循环轨迹的查询认证分离
+
+- **Status**：`derived-checked`。独立核旋转插值的同时强单调、余强单调和真残差界、热启动量词、前两条重心余量及 129 个有理复算点。
+- **Exact Statement / Evidence**：[Richardson 族](research/topics/dd2/observation_query_complexity.md#dd-observation-query-complexity)。固定 \(M\ge256\)、\(q=19/20\)，连续、\(1/M\) 强单调及 \(1/M\) 余强单调的三维生成图以给定步长产生观测。两条历史记录认证确定更新所需查询恰为 2。只见当前记录与公共信息、要求对每张相容完整图安全时，首次可认证查询数为 \(\Theta(M)\)，下界允许随机选点。
+- **Scope**：固定轨迹的逐记录认证下界。改变试探点、拥有初值及历史、使用已知梯度结构或增强锚界会改变信息集。其中一个不同 Richardson 步长也只需两次查询。
+
+<a id="c508"></a>
+## C508-v1 · 单条观测的标量最优均方公式与三点必要性
+
+- **Status**：`derived-checked`。交叉核正交镜像、可达半径端点、超梯度概率及双向扰动下界。
+- **Exact Statement / Evidence**：[标量公式](research/topics/dd2/single_observation_randomized.md#dd-single-random-scalar)。单条真图记录、非负连续凹平方尺度缺陷 \(\delta\)、有限正输出半径 \(R\) 且有正交补。唯一根 \(b=[V-\delta(R^2+b^2)/V]_+\) 给最优均方比 \(R^2/[R^2+(b-\|x-z\|)_+^2]\)，最优分布至多三点。[泛型三点区间](research/topics/dd2/single_observation_randomized.md#dd-single-random-three-points) 的三点与概率唯一。
+- **Scope**：降距对固定观测的全部兼容图取条件期望。缺陷平方尺度凹，范围含二次缺陷；严格半径上端由合法逼近处理。

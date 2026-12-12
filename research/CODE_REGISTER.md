@@ -1,5 +1,9 @@
 # 历史代码到规范命题的登记
 
+## DD 观测后的更新设计
+
+运行 `python3 research/code/dd_observation_design/verify.py`。使用 Python 标准库 Fraction 核一条记录、二维位移球和五组 Richardson（129 条单记录和五个双记录余量），Decimal70 核单条记录二次缺陷的标量根和正则单纯形有限取样。解析量词见[均方更新](topics/dd2/randomized_observation_updates.md)及[查询分离](topics/dd2/observation_query_complexity.md)。
+
 ## DD 应用调查的有限复算
 
 [复算程序](code/dd_application_probe/verify.py)核对 Siconos 单接触的两个正则化方程、两个公开仿真快照的谱与负割线，以及 C455 和 I13 在同一合成模型上的求值量。固定文件版本、数值环境、参数、输出和证据范围见[应用调查](candidates/dd_application_assessment.md)和[负割线诊断](candidates/dd_application_classes.md#planar-contact)。

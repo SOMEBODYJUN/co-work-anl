@@ -5902,6 +5902,36 @@
       "label": "C503 重心下降及原位移预算",
       "file": "topics/dd2/directional_observations.md#dd-observation-barycentric",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-RANDOM-MINIMAX",
+      "label": "有限近端观测的随机均方极限",
+      "file": "topics/dd2/randomized_observation_updates.md#dd-random-observation-value",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-RANDOM-SUPPORT",
+      "label": "随机下一点的支撑数及确定障碍",
+      "file": "topics/dd2/randomized_observation_updates.md#dd-random-observation-simplex",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-AMBIENT-BALL",
+      "label": "环境位移球与观测包截面",
+      "file": "topics/dd2/randomized_observation_updates.md#dd-random-observation-ambient-ball",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-QUERY-GAP",
+      "label": "固定内循环的双记录查询分离",
+      "file": "topics/dd2/observation_query_complexity.md#dd-observation-query-complexity",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-OBSERVATION-RANDOM-SCALAR",
+      "label": "单条记录的最优随机因子与三点下界",
+      "file": "topics/dd2/single_observation_randomized.md#dd-single-random-scalar",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15291,6 +15321,61 @@
       "output": "DD-OBSERVATION-BARYCENTER",
       "relation": "sufficient",
       "scope": "C503-v1：同一闭集及连续非负非减 D；额外给重心权重和目标比例条件。持续覆盖、同窗及物理位移守卫下给线性点收敛及有限长。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E817",
+      "topic": "由有限近端观测选择更新",
+      "inputs": [
+        "DD-OBSERVATION-CONE"
+      ],
+      "output": "DD-OBSERVATION-RANDOM-MINIMAX",
+      "relation": "equivalence",
+      "scope": "C504-v1：非空相容类、正余维、平方尺度缺陷连续凹。包内闭凸更新域或有限候选表，给精确最坏条件均方超额及有限最优混合。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E818",
+      "topic": "由有限近端观测选择更新",
+      "inputs": [
+        "DD-FINITE-TRUE-OBSERVATIONS"
+      ],
+      "output": "DD-OBSERVATION-RANDOM-SUPPORT",
+      "relation": "sharpness",
+      "scope": "C505-v1：零缺陷、线性真残差模及显式单纯形观测，至多 s 点的最优均方比为 1/min(s,k)，确定比为 1。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E819",
+      "topic": "由有限近端观测选择更新",
+      "inputs": [
+        "DD-OBSERVATION-RANDOM-MINIMAX"
+      ],
+      "output": "DD-OBSERVATION-AMBIENT-BALL",
+      "relation": "conditional",
+      "scope": "C506-v1：给输入中心的共同硬位移半径，环境球因子至少为包内因子的 1-a_d²/4 倍；每个余维渐近达到。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E820",
+      "topic": "由有限近端观测选择更新",
+      "inputs": [
+        "DD-OBSERVATION-BARYCENTER"
+      ],
+      "output": "DD-OBSERVATION-QUERY-GAP",
+      "relation": "conditional",
+      "scope": "C507-v1：在给定三维 Richardson 轨迹及当前记录信息合同下，双记录两次通过，单记录首次通过需 Θ(M) 次，包含任意条件随机输出。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E821",
+      "topic": "由有限近端观测选择更新",
+      "inputs": [
+        "DD-FINITE-TRUE-OBSERVATIONS"
+      ],
+      "output": "DD-OBSERVATION-RANDOM-SCALAR",
+      "relation": "sharpness",
+      "scope": "C508-v1：一条记录，R 有限正、有正交补、平方尺度缺陷连续非负凹。随机因子由一个标量根得到，特定开参数区间三点均必要。",
       "status": "derived-checked"
     }
   ]
