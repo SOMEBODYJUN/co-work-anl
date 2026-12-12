@@ -1,0 +1,114 @@
+{
+  "source_id": "ZH-3DAEF65894",
+  "family": "ZH-3DAEF65894",
+  "reader": "/root/a_dev1_evaluate",
+  "compared_utc": "2026-12-12T16:30:42.855495+00:00",
+  "reference": {
+    "path": "analysis/dev1_eval_finish/reference_ZH-3DAEF65894.json",
+    "chars": 1640,
+    "sha256": "ff505aa13acf4f1fdd7bf7fd52aedcff67e80be402f5bba8a59bf976b32ac97d"
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-3DAEF65894.first.json",
+      "chars": 4366,
+      "sha256": "fe7142149fbe6ca64169d95a3e6c5b310dcd3c168cbcbc92f11a798fc148e69d"
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-3DAEF65894.first.json",
+      "chars": 5092,
+      "sha256": "40be9304a338a32f8be77791a4ccee23187c809f0e2a064beaa7b26250ef9f05"
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-3DAEF65894.json",
+      "chars": 5968,
+      "sha256": "e09acd5f001c0c135fcea3fae91f46b1f0a1287520f3ff33f7e391a70c2f3c45"
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-3DAEF65894.json",
+      "chars": 7566,
+      "sha256": "60a5c4e2ce9568861d33c4cbbd9014352547d1c24a60efcb72932e6dec94a2f8"
+    }
+  },
+  "scope": "dev1 篇内知情裁决。先锁有限参照，后读各臂的实际过程、主张、范围、不确定性与修订依据。+只用于该条核心区别；其他错误另裁。P=primary，I=independent。无独立金标准。此篇缺M0，排除三路配对比较，不补零。",
+  "legend": {
+    "+": "核心区别成立，可含隐含边界",
+    "~": "部分或含范围风险",
+    "-": "未表达",
+    "?": "仅待查",
+    "!": "有相反断言"
+  },
+  "coverage": [
+    {
+      "id": "D1",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "P/M1 c1、I01、M2 F01已分层建议。"
+    },
+    {
+      "id": "D2",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "P/M1 c2、I02、M2 F02均明示非接收校第一。"
+    },
+    {
+      "id": "D3",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "P/M1 c3–4、I03、M2 F03–04均隔离作者参加与同行者的成功。"
+    }
+  ],
+  "issues": [
+    {
+      "topic": "很多的范围",
+      "evidence": [
+        {
+          "source_id": "ZH-3DAEF65894",
+          "field": "text",
+          "offset": 100,
+          "quote": "去年和我一起参加预推免的也有很多跨保的 也成功了"
+        }
+      ],
+      "actual": "P c4已经只取有成功先例，I03亦然。M1补证据且未决强调‘很多’只及参加者，M2 F04同。",
+      "ruling_and_impact": "量词边界澄清，非修复P错判全员成功。M1价值段另提出未参加者不可见，这是对样本形成的有效增补；M2未写出。"
+    },
+    {
+      "topic": "建议与跨保者事实",
+      "evidence": [
+        {
+          "source_id": "ZH-3DAEF65894",
+          "field": "text",
+          "offset": 53,
+          "quote": "请努力争取综合成绩第一"
+        },
+        {
+          "source_id": "ZH-3DAEF65894",
+          "field": "text",
+          "offset": 36,
+          "quote": "如果能掌握一些软件是最好的"
+        }
+      ],
+      "actual": "P c5和I04已推校内资格与补知识分解。M2 F05细化接收端须考察软件能力，未考亦可能有学习价值。",
+      "ruling_and_impact": "若接收端有考察则能展示适配，有条件推演可保留，未验证这些人靠软件成功。"
+    }
+  ],
+  "assessment": {
+    "gains": "M1补未入围者的可见性，M2补展示条件。",
+    "losses_or_risks": "未见实质纠错需求，M2 F03的“跨考”宜用原词跨保，未造成明确考试事件。",
+    "retained_inference": "统计背景优先追查，不指定同行者均为统计。",
+    "common_check": "作者身份、去向和成功环节都没有答案。第一的排除语已在P，无须重复扩成多个事件。",
+    "limits": "M0缺失。短答可仅存新增证据、量词与未参加人群边界，重述不会补证。"
+  }
+}
