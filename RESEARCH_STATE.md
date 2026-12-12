@@ -2,7 +2,9 @@
 
 **当前原创探索尺度。** 长期任务是把 DD 的方向缺陷、真残差正则性、最近点及近端覆盖发展为实质新定理或算法。开放问题包括从自然模型在线取得联合信息、用这些信息改变误差容许量或更新方式，以及找到能检验机制的困难问题族。可替换研究路线。优先追求严格的理论分离、可靠性范围、复杂度量级或可复核的求解成本变化，并由先例或反例独立判明增量。
 
-**临界补偿与近端更新。** [C513](research/topics/dd2/convex_target_integral_thresholds.md)在闭凸目标上给点收敛与全长的不同充要级数、投影精确尾及连续单值反例。[C514](research/topics/dd2/critical_proximal_relaxation.md)按同一真图查询混合全步与中点，允许零净余量；平方残差模温和时确定中点取得同阶保证。[C515](research/topics/dd2/optimal_random_relaxation.md) 把单查询标量更新的最坏势降系数精确到 \(3/16\)，同查询双目标排除按边自适应改进这一系数。[F181](FAILED_ROUTES.md#f181)给连续非 Lipschitz 模下固定比例失败。仍需检验模型中能否低成本计算有效真模与缺陷界，尤其是冗余约束未显式消元时；本轮严格调用数分离取构造图。
+**临界 DD 的确定算法与查询复杂度。** [C516](research/topics/dd2/deterministic_memory.md)用一个观测位移存量维护未知 b(d) 的上界，确定地在全步与中点间切换。每步一次查询，允许任意闭非凸目标与逐边选取最近锚，记忆势统一下降；积分有限时有实际有限长。[C517](research/topics/dd2/oracle_complexity.md)给任意连续非减模的首次残差证书复杂度 Θ(1+Iσ+log⁺(b(t₀)/σ))。三维连续单值完整图给任意实数松弛及随机路径下界；任意点确定查询下界取随预算增长的维数和完整闭图。[C513–C515](research/runs/RUN-20261212-dd-critical-projection/DECISION.md)的原结论保持，[F182](FAILED_ROUTES.md#f182)区分无历史单步与带记忆全算法。按残差分类保护步已有 SuperMann 等先例，本轮增量是最近锚合同的保证、非凸范围及匹配复杂度。
+
+**该机制下一道实质门。** 算法执行不需要数值 b，但从原始模型证明锚缺陷、完整真残差及近端覆盖仍有成本。优先找无需已知解集投影、不能直接消元的自然退化或非单调模型，建立可实施近端 oracle 及同精度总计算量；本轮单位圆和下界图只验证理论范围。任意点随机查询下界、确定任意点下界的全域连续单值 F 强化分别保留开放/候选，不用有限预算重放冒充随机下界。[本轮断点](research/runs/RUN-20261212-dd-deterministic-memory/DECISION.md)。
 
 **探索 RUN 的 DD 方向补偿。** [C501–C503](research/topics/dd2/directional_observations.md) 给单向量精确门、共同闭目标插值与重心条件。[C504–C506](research/topics/dd2/randomized_observation_updates.md) 求观测后选点的精确均方极限，给任意支撑数下界和环境位移球的锐比较。[C507](research/topics/dd2/observation_query_complexity.md) 给固定三维内循环轨迹的认证查询分离。[C508](research/topics/dd2/single_observation_randomized.md) 对单记录消去锥规划，并给三支撑点必要区间。下一步在真实内层轨迹比较记录复用、缩步、消元和求解器原生停止，计入取证和回退成本。仿射强单调记录子集的另一条边界留在 [RUN 迁移报告](research/runs/RUN-20261211-observation-design/reports/translator.md)。
 

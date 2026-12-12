@@ -984,3 +984,12 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - [Bousselmi–Hendrickx–Glineur，arXiv:2302.08781，Theorem 3.3](https://arxiv.org/pdf/2302.08781) 取单列、谱窗 \([0,1]\)，给 \(0\preceq C\preceq I,Cs=z\) 的内积充要条件，对应 C510 的白化矩阵像。C510 另给有界裁剪图内精确覆盖和无根／外根实现。
 - [Moré–Sorensen，Computing a Trust Region Step，1983，§2](https://doi.org/10.1137/0904038) 的信赖域最优性条件和最高特征空间补足对应 C511 的球极值计算。降距量词与裁剪图实现使用 C510 自身证明。
 - [检索记录](runs/RUN-20261212-calibration-tube/reports/lookup.md) 另列范围查询文献、已有 DD 查询下界的适用范围和未验证的性能对照。
+
+
+<a id="lit-dd-deterministic-memory"></a>
+## 临界最近锚、残差记忆与查询复杂度
+
+- **直接更新先例。** [Themelis–Patrinos, SuperMann, arXiv:1609.06955v3](https://arxiv.org/pdf/1609.06955)，印页 5 Algorithm 1 步 2、3(b)、式 (4)、(6)，Theorems IV.1/IV.3，印页 6 式 (9) 后的 KM 保护步。原文要求单值 averaged T，R=I−T，有非空固定点集。残差降到 c₀η 时重置 η 并接受盲步；否则可取对每个固定点满足平方 Fejér 下降的保护步。位移帽为 D||Rx||。给残差平方可和及弱收敛，有限维及度量次正则再给 R 线性。取盲步 Tx、保护中点、c₀=2/√5、停用 educated 分支后，与 C516 在相同 (x,η=U) 状态下递推相同；本轮初始化直接全步，原初始化不同，轨道不必一致。更新形式及“添一标量势”的思想不作首创主张。
+- **固定锚及非精确基线。** [Pethick–Mavrothalassitis–Cevher, ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/7f44f98e5e70dea605d0c5baca231c58-Paper-Conference.pdf)，Assumption 3.1(iii) 式 (3)、式 (8)、Remark 4.1、Theorem 5.3；固定非空零点子集上的全图弱 Minty 条件不同于逐边存在最近锚。显式算法另需 Lipschitz 前向与极大单调后向结构。其前向调用复杂度不能直接与 C517 的精确预解式调用数比较；本轮不宣称去掉该文的内层计算。
+- **本轮数学增量及范围。** [C516](topics/dd2/deterministic_memory.md)在仅最近锚和完整真残差下维护未知模上界，不使用全固定点 Fejér 或投影凸性；[C517](topics/dd2/oracle_complexity.md)的任意模 Iσ+log 项及相应固定图/有限预算下界由正文独立构造。单位圆范围例非凸，下界的切向平移也不满足同原图的全固定点保护门。这些是所列定理的直接适用边界，不排除改图、改度量、消元及其他方法。
+- **扩展查新记录。** [迁移席报告](runs/RUN-20261212-dd-deterministic-memory/reports/translator.md)另核 HPE、带存量的 VM-HPE、Luke–Thao–Tam 的局部 almost averaged、Luke–Tam 和有保护的 Anderson。报告里的同图固定比例强化与可定义模分支保留候选，未作为新规范结果依赖。未穷尽外部优先权，也尚无自然优化族的实际耗时优势。

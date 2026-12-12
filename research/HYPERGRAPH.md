@@ -1593,6 +1593,18 @@
 | E827 | [DD2-CONVEX-SCALAR-REALIZATION · C426 闭凸线段与固定射线的单边标量实现](topics/dd2/target_geometry.md#dd2-convex-scalar-realization) | conditional → [DD2-CRITICAL-PROXIMAL-RELAXATION · C514 临界缺陷下的单查询近端松弛](topics/dd2/critical_proximal_relaxation.md#critical-relaxation) | C514-v1：临界最近锚原图、真残差连续非减模、完整距离窗覆盖。先取真图输出再混合全步与中点；给基准积分与零缺陷必要侧。确定中点另要求控制平方残差模变化。；**derived-checked** |
 | E828 | [DD2-CRITICAL-PROXIMAL-RELAXATION · C514 临界缺陷下的单查询近端松弛](topics/dd2/critical_proximal_relaxation.md#critical-relaxation) | conditional → [DD2-OPTIMAL-RANDOM-RELAXATION · C515 单查询标量松弛的最优势降](topics/dd2/optimal_random_relaxation.md#optimal-random-relaxation) | C515-v1：同一临界真图查询，闭凸但未暴露的目标，标量松弛 α∈[0,1]。最大化归一平方步势降，精确系数 3/16；固定最优分布唯一，上界允许规则看见同边真残差。；**derived-checked** |
 
+## 临界 DD 的确定记忆
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E829 | [DD2-MEMORY-CLOSED-TARGET-CONTRACT · 一般闭目标的临界最近锚与完整真残差合同](topics/dd2/deterministic_memory.md#dd-memory-contract) | conditional → [DD2-DETERMINISTIC-MEMORY · C516 一个标量记忆确定支付临界 DD](topics/dd2/deterministic_memory.md#dd-deterministic-memory) | C516-v1：有限维任意非空闭目标，连续非减正模，逐边存在最近锚与完整真残差，距离管允许覆盖及输出留模域。一步查询、一个标量；J积分有限给实际有限长，模下侧线性给记忆势几何率。；**derived-checked** |
+
+## 临界 DD 的精度查询复杂度
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E830 | [DD2-MEMORY-CLOSED-TARGET-CONTRACT · 一般闭目标的临界最近锚与完整真残差合同](topics/dd2/deterministic_memory.md#dd-memory-contract) ∧ [DD2-DETERMINISTIC-MEMORY · C516 一个标量记忆确定支付临界 DD](topics/dd2/deterministic_memory.md#dd-deterministic-memory) | conditional → [DD2-GAUGE-ORACLE-COMPLEXITY · C517 一般模的匹配近端证书复杂度](topics/dd2/oracle_complexity.md#dd-memory-complexity) | C517-v1：固定精度、初距和步长，以首次可观察位移≤σ计费，最坏调用量Θ(1+Iσ+log正部)。三维完整连续单值图逐路径限制随机直线更新；任意位置确定查询取随预算增长维数及完整闭图。不授任意位置随机或内层耗时下界。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

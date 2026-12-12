@@ -227,3 +227,8 @@ C271另用同目录rail_verify.py，seed271、Fraction与Decimal80；1035真实�
 ## C501–C503 方向与共同闭目标的有限核验
 
 运行 `python3 research/code/dd_directional_observations/verify_finite_records.py`。用标准库 Fraction 检查闭球帽与标量权重的精确等价、边界等号、非单调真残差辅助入边、37 个参数的两观测鞍点族与交叉距离提升。种子为 20261212，3600 组有理实例覆盖平行、零误差和非共线分支。[程序](code/dd_directional_observations/verify_finite_records.py) · [结果](code/dd_directional_observations/results.txt) · [证明](topics/dd2/directional_observations.md)。
+
+
+## C516–C517：闭目标上的确定记忆与近端查询复杂度
+
+[dd_memory/README.md](code/dd_memory/README.md)记录复算命令、环境和范围；[results.json](code/dd_memory/results.json)含脚本 SHA256、seed20261212 与 30,096 项有限检查。幂模、平台及急阶梯、三维完整图锚等号和逆、全实数松弛、单位圆非凸目标、37 维有限预算的固定图重建均有检查。反驳席在临时目录独立运行，输出逐字节相同。Python binary64 数值二分与积分不能替代全称证明、闭图及真实纤维的解析核验。所有计算取 λ=1，输出 final_residual 即 s=λr_F(y)。
