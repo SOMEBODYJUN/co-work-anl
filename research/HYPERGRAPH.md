@@ -1583,6 +1583,7 @@
 | E822 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [CALIBRATION-REFERENCE-INDEX · C509 方向事件复用](topics/calibration/directional_reuse.md#calibration-line-index) | C509-v1：正对角权、固定盒与参考线。带符号事件前缀与全部横向候选恢复完整图值。；**derived-checked** |
 | E823 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [CALIBRATION-SECANT-ELLIPSOID · C510 联合割线矩阵的根包络和覆盖](topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) | C510-v1：紧凸偏移集内的正定割线矩阵序界。根像椭球的闭包含保存在，严格内含保全根。含原点时在压缩校准类内反向成立。；**derived-checked** |
 | E824 | [CALIBRATION-SECANT-ELLIPSOID · C510 联合割线矩阵的根包络和覆盖](topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) | conditional → [CALIBRATION-DD-MATRIX-GATE · C511 联合割线信息下的 DD 降距门](topics/calibration/directional_reuse.md#calibration-dd-matrix-gate) | C511-v1：全根已覆盖、固定度量、给定真图值和真实误差向量。严格球覆盖数据类内的降距球包含必要且充分。；**derived-checked** |
+| E825 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [COVERTYPE-TUBE-REGULARITY · C512 Covertype 对偶正则性临界半径](topics/calibration/covertype_regularity.md#covertype-dual-regularity) | C512-v1：给定哈希的 581012×14 Covertype 实数化输入，严格自由行秩证和全第四区的有理饱和见证。；**derived-checked** |
 
 ## 不蕴含关系
 

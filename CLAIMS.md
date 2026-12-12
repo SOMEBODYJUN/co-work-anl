@@ -4564,3 +4564,10 @@
 - **Status**：`derived-checked`。独立核查最近点量词、球极值端点、相容有界盒图与同标量谱窗分离。
 - **Exact Statement / Evidence**：[矩阵 DD 门](research/topics/calibration/directional_reuse.md#calibration-dd-matrix-gate)。在 \(P\succ0\) 度量、全部根已知由 C510 包络、给定 \(x-y=\lambda P^{-1}r+e\) 且 \(0<q<1\) 时，划定根偏移的球包含足以保证 \(d_P(y,Z)\le qd_P(x,Z)\)。在满足严格球覆盖门、只保留 \(P,r,L,U,R\) 的压缩模型类内，该包含也是统一保证的必要条件。
 - **Scope**：球极值可在低维对称特征分解后用标量极小化求出。保留完整误差向量。闭包含只保存在，不能单用作全根降距。完整 PPA 的总成本待测。
+
+<a id="c512"></a>
+## C512-v1 · 固定 Covertype 校准图的精确正则性半径
+
+- **Status**：`derived-checked`。独立核固定行的有理 KKT 构造、线段积分、闭端点极限与外根射线，复算的有理输出一致。
+- **Exact Statement / Evidence**：[冻结输入上的临界半径](research/topics/calibration/covertype_regularity.md#covertype-dual-regularity)。同一 581,012 行、14 列归一化 binary64 矩阵、锚点与方向，取 \(|t|\le1/4\)、横向半径 \(E\ge0\) 的闭管域。图在管域内强单调当且仅当 \(E\le E_*\)，而每个管内点对应的全空间对偶解都唯一当且仅当 \(E<E_*\)。\(E_*\) 由 4 阶有理系统定义，位于 \((0.134872915091074,0.134872915091075)\)。
+- **Scope**：以代码登记的矩阵和向量为判定对象。局部强单调的边界包含端点。全空间对偶唯一性的边界是开端点。

@@ -1,5 +1,9 @@
 # 历史代码到规范命题的登记
 
+## 盒校准的方向复用与正则性
+
+[复算入口](code/calibration_tube/README.md)包含 C509–C511 的边界复算、Covertype 盒校准的同精度试验，以及冻结矩阵上窄管正则性的整数和有理数审核。时耗原始记录与可运行 CPU 代码同目录保存。
+
 ## DD 观测后的更新设计
 
 运行 `python3 research/code/dd_observation_design/verify.py`。使用 Python 标准库 Fraction 核一条记录、二维位移球和五组 Richardson（129 条单记录和五个双记录余量），Decimal70 核单条记录二次缺陷的标量根和正则单纯形有限取样。解析量词见[均方更新](topics/dd2/randomized_observation_updates.md)及[查询分离](topics/dd2/observation_query_complexity.md)。

@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**盒校准与真实方向信息。** [C509–C511](research/topics/calibration/directional_reuse.md) 给对偶图的方向事件复用、联合割线矩阵的根存在与覆盖，以及全根包络的非精确近端降距门。
+**盒校准与真实方向信息。** [C509–C511](research/topics/calibration/directional_reuse.md) 给对偶图的方向事件复用、联合割线矩阵的根存在与覆盖，以及全根包络的非精确近端降距门。 [C512](research/topics/calibration/covertype_regularity.md) 定位了固定 581,012 行输入上局部强单调与全域对偶唯一性开始分离的临界半径。
 
 **从 DD 观测选择更新。** [C504–C506](research/topics/dd2/randomized_observation_updates.md) 给最优均方选点、确定与随机的严格分离及硬位移球的边界。[C507](research/topics/dd2/observation_query_complexity.md) 量化固定三维内循环轨迹中两次图查询与单记录认证所需查询的差异。[C508](research/topics/dd2/single_observation_randomized.md) 把单条观测的最优均方比降为标量求根。
 
