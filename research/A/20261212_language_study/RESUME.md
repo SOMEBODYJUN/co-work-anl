@@ -21,3 +21,7 @@ Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATI
 primary剩余索引14–23由新执行者首读，然后本人同上下文M0与extra；原索引12/13已存M0但缺extra，原执行者中断，保留缺件，不让新人补作同上下文。independent补索引2–7；融合只看原文和两锁first，齐件即做，其他臂不开放。Main先独立原文锁有限评价参照，再看本篇各稿；holdout仍不开放。
 
 每两篇或一项实物由Main保存核过路径和SHA后推送，receipt独立保存。当前恢复仓库/workspace/scratch/05276df537ec/college，输入及冻结first不覆盖。接续未宣称方法已验证或全任务完成。
+
+## 当前接续：从916a377恢复
+
+新环境已通过附带work.py open/start --resume恢复Boss1。核对dev2 P24/I24/M0 24/extra22/M2 12；已派三席指定模型分别补剩余融合、dev2 M1、从dev1原文自主锁问题与全库连接。Main继续dev2原文参照及各臂实际比较。holdout仍未开放，原件和first均不覆盖。当前路径为/workspace/scratch/8e2470096dae/college-analyses；日志main_v4记录真实恢复和派发。旧代理名不表示仍在线。
