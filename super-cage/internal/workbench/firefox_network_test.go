@@ -4,10 +4,76 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/sylvinus/agent-vm/internal/cage"
+	"github.com/sylvinus/agent-vm/internal/managedproxy"
 )
+
+func TestFirefoxAndChatGPTWatchRevokesWhileOperationLocked(t *testing.T) {
+	previousInterface, previousCore := physicalProxyInterface, proxyCoreRunning
+	t.Cleanup(func() { physicalProxyInterface, proxyCoreRunning = previousInterface, previousCore })
+	for _, event := range []string{"healthy", "interface-change", "proxy-stopped"} {
+		t.Run(event, func(t *testing.T) {
+			s, gate := unconfirmedMonitorServer(t)
+			physicalProxyInterface = onEn0
+			if event == "interface-change" {
+				physicalProxyInterface = func(context.Context) (string, error) { return "en7", nil }
+			}
+			proxyCoreRunning = func(context.Context, string, managedproxy.Store) bool { return event != "proxy-stopped" }
+			s.op.Lock()
+			defer s.op.Unlock()
+			s.setJobForTest(Job{ID: "desktop-session", Kind: "firefox-start", Running: true})
+			stopMonitor := s.watchDesktopNetwork(t.Context(), nil)
+			defer stopMonitor()
+			s.mu.Lock()
+			lost, blocked, paused := s.proxyNetworkLost, s.networkMonitorBlockedLocked(), s.networkPaused
+			s.mu.Unlock()
+			wantLost, wantMode := event != "healthy", cage.GateOpen
+			if wantLost {
+				wantMode = cage.GateClosed
+			}
+			if mode := gate.Status().Mode; mode != wantMode || lost != wantLost || blocked != wantLost {
+				t.Fatalf("gate=%s lost=%t blocked=%t", mode, lost, blocked)
+			}
+			if paused || !s.jobs.snapshot().Running {
+				t.Fatal("network observation interrupted the session or changed manual pause")
+			}
+		})
+	}
+}
+
+func TestFirefoxAndChatGPTWatchJoinsInterruptedCoreRead(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := steadyNetworkServer(t, onEn0)
+		previous := proxyCoreRunning
+		t.Cleanup(func() { proxyCoreRunning = previous })
+		calls := 0
+		finished := make(chan struct{})
+		proxyCoreRunning = func(ctx context.Context, _ string, _ managedproxy.Store) bool {
+			calls++
+			if calls == 1 {
+				return true
+			}
+			<-ctx.Done()
+			close(finished)
+			return false
+		}
+		stopMonitor := s.watchDesktopNetwork(t.Context(), nil)
+		time.Sleep(11 * time.Second)
+		synctest.Wait()
+		stopMonitor()
+		select {
+		case <-finished:
+		default:
+			t.Fatal("job returned before the periodic core read stopped")
+		}
+		if calls != 2 || s.proxyNetworkLost {
+			t.Fatalf("session completion caused a spurious outage: calls=%d lost=%t", calls, s.proxyNetworkLost)
+		}
+	})
+}
 
 func TestFirefoxAndChatGPTAdmissionPreservesInFlightMonitor(t *testing.T) {
 	for _, tc := range []struct {

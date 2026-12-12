@@ -99,6 +99,10 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 	s.launch(w, "chatgpt-desktop-"+action, func() error {
 		s.chatgptDesktopCache.invalidate()
 		defer s.chatgptDesktopCache.invalidate()
+		if action == "start" || action == "stop" {
+			stopMonitor := s.watchDesktopNetwork(s.operationContext(), nil)
+			defer stopMonitor()
+		}
 		switch action {
 		case "install", "update":
 			s.mu.Lock()

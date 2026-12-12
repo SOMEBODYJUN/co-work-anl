@@ -83,6 +83,8 @@ func (s *Server) firefoxAction(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 		}
+		stopMonitor := s.watchDesktopNetwork(s.operationContext(), nil)
+		defer stopMonitor()
 		return s.runDesktopScript("Firefox ESR", command, 45*time.Second)
 	})
 }

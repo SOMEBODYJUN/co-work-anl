@@ -55,14 +55,14 @@ func (s *Server) monitorProxyInterface() {
 	_, _ = s.submitJob("proxy-network", s.rebindProxyInterface)
 }
 
-// Desktop maintenance holds the operation lock, so the ordinary monitor
-// cannot check or rebind the interface until the job finishes.
+// Desktop maintenance and session jobs can revoke the gate immediately.
+// The ordinary monitor rebinds the interface once the operation lock is free.
 func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context, stopDownloads func(string)) {
 	s.mu.Lock()
 	closing, lost := s.closing, s.proxyNetworkLost
 	closed := s.safety.Gate != nil && s.safety.Gate.Mode == cage.GateClosed
 	s.mu.Unlock()
-	if closing {
+	if closing || ctx.Err() != nil {
 		return
 	}
 	if lost {
@@ -95,7 +95,9 @@ func (s *Server) monitorDesktopMaintenanceNetwork(ctx context.Context, stopDownl
 			}
 		}
 	}
-	if reason == "" {
+	// Ending the desktop job also interrupts an in-flight proxy API call.
+	// That cancellation says nothing about the health of the running core.
+	if reason == "" || ctx.Err() != nil {
 		return
 	}
 	s.noteProxyInterfaceLost(reason)

@@ -239,13 +239,16 @@ func isDesktopPackageMaintenance(kind string) bool {
 	return kind == "chatgpt-desktop-install" || kind == "chatgpt-desktop-update" || kind == "firefox-install"
 }
 
-func (s *Server) runDesktopPackageMaintenance(script string) error {
-	jobContext := s.operationContext()
-	networkContext, stopDownloads := context.WithCancelCause(jobContext)
-	defer stopDownloads(nil)
-	stopDownloadsWithReason := func(reason string) { stopDownloads(errors.New(reason)) }
+// Desktop jobs hold the operation lock, so the ordinary network tick cannot
+// check the uplink while the safety monitor is renewing the lease. A session
+// can finish offline. Only package jobs have a download channel to revoke.
+// Join the watcher before releasing the lock to the next operation.
+func (s *Server) watchDesktopNetwork(jobContext context.Context, stopDownloads func(string)) func() {
+	if stopDownloads == nil {
+		stopDownloads = func(string) {}
+	}
 	monitorContext, stopMonitor := context.WithCancel(jobContext)
-	s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
+	s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloads)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -256,14 +259,22 @@ func (s *Server) runDesktopPackageMaintenance(script string) error {
 			case <-monitorContext.Done():
 				return
 			case <-ticker.C:
-				s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloadsWithReason)
+				s.monitorDesktopMaintenanceNetwork(monitorContext, stopDownloads)
 			}
 		}
 	}()
-	defer func() {
+	return func() {
 		stopMonitor()
 		<-done
-	}()
+	}
+}
+
+func (s *Server) runDesktopPackageMaintenance(script string) error {
+	jobContext := s.operationContext()
+	networkContext, stopDownloads := context.WithCancelCause(jobContext)
+	defer stopDownloads(nil)
+	stopMonitor := s.watchDesktopNetwork(jobContext, func(reason string) { stopDownloads(errors.New(reason)) })
+	defer stopMonitor()
 	err := runMaintenanceScriptWithNetwork(jobContext, networkContext, s.configPath, script, s.jobs.execution(), s.jobs.execution())
 	if reason := context.Cause(networkContext); err != nil && jobContext.Err() == nil && reason != nil && !errors.Is(err, reason) {
 		return fmt.Errorf("软件源连接已关闭：%s。外网重新检查通过后可重试下载：%w", reason, err)
