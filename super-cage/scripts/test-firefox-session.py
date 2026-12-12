@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exercise the shipped Firefox session against a local HTTPS fixture in Docker."""
 import array
+import asyncio
+from contextlib import suppress
 import ctypes
 import http.server
 import os
@@ -15,6 +17,119 @@ import ssl
 import subprocess
 import tempfile
 import threading
+
+
+# The test page only reports booleans. The code, clipboard and VNC password
+# must never appear in a request URL or an assertion failure.
+PASTE_TARGET = b'''<!doctype html><title>Local paste fixture</title>
+<input id="code" autocomplete="one-time-code" autofocus>
+<script>
+const code = document.getElementById('code');
+let pasted = false;
+code.addEventListener('paste', event => { pasted = event.isTrusted; });
+code.addEventListener('input', event => {
+  const ok = pasted && event.isTrusted && event.inputType === 'insertFromPaste' && code.value === '084216';
+  fetch('/proof?paste=' + ok);
+});
+function focusInput() {
+  code.focus();
+  if (document.hasFocus() && document.activeElement === code) fetch('/proof?ready=true');
+  else setTimeout(focusInput, 50);
+}
+window.addEventListener('load', focusInput);
+</script>'''
+
+
+# Run the same patched noVNC client as the workbench, including its extended
+# clipboard negotiation, transfer fences and Ctrl+V. No direct X11 injection.
+PASTE_VIEWER = '''<!doctype html><div id="screen"></div>
+<script type="module">
+try {
+  const {default: RFB} = await import('/novnc/core/rfb.js');
+  const credentials = await (await fetch('/credentials')).json();
+  const viewer = new RFB(document.getElementById('screen'), 'ws://' + location.host + '/vnc', {credentials});
+  for (let i = 0; i < 160; i++) {
+    if (viewer._supportsFence && viewer._clipboardServerCapabilitiesFormats[1]) break;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  await viewer.cagePasteText('084216');
+  await fetch('/sent', {method: 'POST'});
+} catch {
+  await fetch('/failed', {method: 'POST'});
+}
+</script>'''
+
+
+async def verify_paste(runtime, command, env, reports):
+    """A disposable, headless viewer controls the real graphical Firefox."""
+    from aiohttp import web
+
+    result = asyncio.get_running_loop().create_future()
+
+    async def viewer(request):
+        if request.path == '/credentials':
+            return web.json_response({'password': (runtime / 'password').read_text().strip()},
+                                     headers={'Cache-Control': 'no-store'})
+        return web.Response(text=PASTE_VIEWER, content_type='text/html')
+
+    async def complete(request):
+        if not result.done():
+            result.set_result(request.path == '/sent')
+        return web.Response(status=204)
+
+    async def bridge(request):
+        ws = web.WebSocketResponse(compress=False)
+        await ws.prepare(request)
+        reader, writer = await asyncio.open_unix_connection(runtime / 'vnc.sock')
+
+        async def receive():
+            while data := await reader.read(65536):
+                await ws.send_bytes(data)
+            await ws.close()
+
+        receiver = asyncio.create_task(receive())
+        try:
+            async for message in ws:
+                if message.type != web.WSMsgType.BINARY:
+                    break
+                writer.write(message.data)
+                await writer.drain()
+        finally:
+            receiver.cancel()
+            writer.close()
+            await asyncio.gather(receiver, return_exceptions=True)
+        return ws
+
+    app = web.Application()
+    app.add_routes([web.get('/', viewer), web.get('/credentials', viewer), web.get('/vnc', bridge),
+                    web.post('/sent', complete), web.post('/failed', complete),
+                    web.static('/novnc', Path(__file__).resolve().parents[1] / 'novnc')])
+    runner = web.AppRunner(app, access_log=None, shutdown_timeout=2)
+    await runner.setup()
+    try:
+        await web.TCPSite(runner, '127.0.0.1', 0).start()
+        address = f'http://127.0.0.1:{runner.addresses[0][1]}/'
+        viewer_process = subprocess.Popen([*command, '/usr/bin/firefox-esr', '--headless', '--no-remote',
+                                           '--profile', str(runtime / 'viewer-profile'), address],
+                                          env=env, start_new_session=True, stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL)
+        try:
+            assert await asyncio.wait_for(result, 25), 'noVNC did not complete the clipboard transfer'
+            try:
+                proof, _ = await asyncio.to_thread(reports.get, True, 8)
+            except queue.Empty:
+                raise AssertionError('Firefox did not receive the paste in its focused field') from None
+            assert proof == '/proof?paste=true', 'Expected one trusted paste of the exact synthetic code'
+        finally:
+            with suppress(ProcessLookupError):
+                os.killpg(viewer_process.pid, signal.SIGTERM)
+            try:
+                viewer_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                os.killpg(viewer_process.pid, signal.SIGKILL)
+                viewer_process.wait(timeout=5)
+    finally:
+        await runner.cleanup()
 
 
 def serve_flow(request):
@@ -146,13 +261,16 @@ def main():
                 self.send_response(204)
                 self.end_headers()
                 return
-            if self.path != '/reopen' and not self.path.startswith('/oauth/authorize?'):
+            if self.path not in ('/reopen', '/paste') and not self.path.startswith('/oauth/authorize?'):
                 self.send_error(404)
                 return
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
+            if self.path == '/paste':
+                self.wfile.write(PASTE_TARGET)
+                return
             if self.path == '/reopen':
                 # This probe only reads storage. The page's load event waits
                 # for the image request, so screenshot mode can exit normally.
@@ -320,6 +438,13 @@ if (!sessionStorage.getItem('refreshed')) {
                         raise AssertionError(f'Missing request for {expected[:2]}, TLS outcomes={handshakes}') from None
                     assert observed == expected, (observed, expected)
 
+                opened = user_command('/usr/local/bin/cage-firefox-control', 'open',
+                                      input=b'https://auth.openai.com/paste\n', capture_output=True)
+                assert opened.stdout.strip() == b'ok', 'Could not open the paste fixture'
+                assert reports.get(timeout=15)[0] == '/proof?ready=true', 'Firefox input was not focused'
+                user_command('mkdir', '-m', '700', runtime / 'viewer-profile')
+                asyncio.run(verify_paste(runtime, user_prefix(), env, reports))
+
                 # Test the native handler separately from Firefox's user
                 # confirmation prompt, with the same synthetic state.
                 callback_url = 'codex://login?code=synthetic-fixture&state=roundtrip'
@@ -339,7 +464,7 @@ if (!sessionStorage.getItem('refreshed')) {
                 assert path == '/proof?reopened=persisted', 'Firefox did not reload localStorage after restart'
                 assert 'fixture=kept' in cookies, 'Firefox did not send the saved cookie after restart'
                 print('PASS: Firefox graphical readiness, exact OAuth handoff, HTTPS, external JavaScript, '
-                      'single-tab cross-site return and cookie isolation, '
+                      'single-tab cross-site return and cookie isolation, noVNC clipboard paste, '
                       'Secure Cookie, storage across reload/new tab/restart, and native scheme return', flush=True)
             finally:
                 try:

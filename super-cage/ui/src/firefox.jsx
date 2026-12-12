@@ -5,7 +5,7 @@ import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
 import "./claude-desktop.css";
 
-export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebarCollapsed, retryLogin }) {
+export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onExpand, sidebarCollapsed, retryLogin }) {
   const windowVisible = useWindowVisibility();
   const [browser, setBrowser] = useState(null);
   const [error, setError] = useState("");
@@ -74,6 +74,7 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
       {sidebarCollapsed && <ExpandSidebar onClick={onExpand} />}
       <strong>独立 Firefox</strong>
       <div className="heading-actions">
+        {browser?.running && <button disabled={busy} onClick={() => remoteRef.current?.paste()}>粘贴文本</button>}
         <button onClick={onReturn}>返回 ChatGPT / Codex</button>
         {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
       </div>
@@ -82,7 +83,7 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
     {(error || statusError) && <div className="connection-banner" role="alert">{error || statusError}</div>}
     {job && <div className="desktop-progress" role="status">{currentJob?.message || "正在处理 Firefox…"}</div>}
     <div className="desktop-screen">
-      {browser?.running && status.ready ? <RemoteView desktop desktopPath="/firefox" standalone visible={visible} onStatus={onStatus} /> :
+      {browser?.running && status.ready ? <RemoteView ref={remoteRef} desktop desktopPath="/firefox" standalone visible={visible} keyboard={status.keyboard} onStatus={onStatus} /> :
         <div className="desktop-empty">
           <h2>Firefox ESR</h2>
           <p>使用 Debian 客机内独立保存的浏览器资料，手动浏览网站和完成授权。</p>

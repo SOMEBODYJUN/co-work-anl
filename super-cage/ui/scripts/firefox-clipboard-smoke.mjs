@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { createWorkbench } from "./workbench-fixture.mjs";
+import { startDisplay } from "./rfb-wire-fixture.mjs";
+
+const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
+  extendedClipboard: true, sharedClipboard: true,
+});
+let text = "synthetic-authorization-code-1234";
+const copied = [];
+const { browser, page, state, errors } = await createWorkbench({
+  url: display.url, mockWebSockets: false,
+  nativeRequest: request => {
+    if (request.action === "clipboardRevision") return 1;
+    if (request.action === "clipboardSyncRead") return { text: "other desktop clipboard", revision: 1 };
+    if (request.action === "clipboardReadContent") return { text };
+    if (request.action === "clipboardSyncWrite") { copied.push(request.text); return { revision: 2 }; }
+    return true;
+  },
+  async beforeNavigate(page, state) {
+    Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13", keyboard: "mac" });
+    await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: true } }));
+    await page.route("**/api/firefox/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only", display_scale: 1 } }));
+  },
+});
+page.setDefaultTimeout(10000);
+const until = async predicate => {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    if (predicate()) return;
+    await page.waitForTimeout(20);
+  }
+  assert(predicate(), "Firefox clipboard operation did not arrive");
+};
+try {
+  await page.getByRole("button", { name: "独立 Firefox", exact: true }).click();
+  const firefox = page.getByRole("region", { name: "独立 Firefox", exact: true });
+  await firefox.getByText("正在连接画面", { exact: true }).waitFor({ state: "hidden" });
+  await page.waitForFunction(() => window.cageSharedClipboardActive === true);
+  await firefox.locator("canvas").click({ position: { x: 40, y: 40 } });
+  display.stats.keys.length = 0;
+  await page.keyboard.press("Control+v");
+  await until(() => display.stats.pastedTexts.length === 1 && display.stats.keys.some(key => key.symbol === 118 && !key.down));
+  assert.equal(display.stats.pastedTexts[0], text);
+
+  text = "中文验证码🙂\nsecond line";
+  await firefox.getByRole("button", { name: "粘贴文本", exact: true }).click();
+  await until(() => display.stats.pastedTexts.length === 2);
+  assert.equal(display.stats.pastedTexts[1], text.replace(/\n/g, "\r\n"));
+  await firefox.getByLabel("Firefox 输入").evaluate(element => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "001234");
+    element.focus();
+    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
+  });
+  await until(() => display.stats.pastedTexts.length === 3);
+  assert.equal(display.stats.pastedTexts[2], "001234");
+  text = "native-menu-paste";
+  assert.equal(await page.evaluate(() => window.cageEditAction("paste")), true);
+  await until(() => display.stats.pastedTexts.length === 4);
+  assert.equal(display.stats.pastedTexts[3], text);
+
+  // A remote selection may change without the user asking to copy it.
+  display.clipboard("unrequested selection");
+  await page.waitForTimeout(80);
+  assert.deepEqual(copied, []);
+  await page.keyboard.press("Control+c");
+  display.clipboard("copied Firefox text");
+  await until(() => copied.length === 1);
+  assert.equal(copied[0], "copied Firefox text");
+  assert.deepEqual(state.requests.filter(request => request.method === "POST" && /^\/input|^\/browser\/(insert-text|clipboard)/.test(request.path)), []);
+  assert.deepEqual(errors, []);
+  console.log("PASS: Firefox shortcut and toolbar paste use its VNC clipboard while the other desktop clipboard is active");
+} finally {
+  await browser.close();
+  await display.close();
+}

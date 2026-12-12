@@ -34,6 +34,8 @@ Debian 13 的客机组件现在会核对 Mesa EGL、GLX、DRI 依赖并补齐缺
 
 登录时从 ChatGPT / Codex 应用发起授权，工作台会自动显示客机 Firefox。授权完成后，若应用还在启动，客机会短暂等待当前会话就绪。若应用已经退出或授权未能交接，Firefox 页面上方会提示重新发起登录。若仍卡在 Cloudflare 页面，授权还没返回应用。此时记录出现问题的时间和 Ray ID，并检查工作台的网络状态，便于区分站点验证与客机断网。
 
+Firefox 支持通过快捷键复制和粘贴文本。先点击网页里的目标输入框，再按 `Ctrl+V`，macOS 工作台可按 `Command+V`。也可点击 Firefox 工具栏的 **粘贴文本**，将本机剪贴板文本送入当前输入框。授权码会保留开头的零。升级此修复后先停止 Firefox，更新环境组件，再重新打开 Firefox，使客机的剪贴板通道生效。
+
 ### 使用自己的代理验收登录
 
 1. 选定平时要用的代理节点，等待工作台网络自检通过。把 [登录线路检查脚本](../../scripts/check-chatgpt-login-route.sh) 放进已共享到 Debian 客机的目录，从 Cage 内的终端进入该目录并运行 `sh check-chatgpt-login-route.sh`。

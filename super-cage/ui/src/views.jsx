@@ -144,9 +144,34 @@ export const RemoteView = forwardRef(function RemoteView(
         resizeObserver.observe(container);
         unwatchDensity = watchPixelRatio(resize);
         resize();
-        // An independent desktop takes native RFB input. It has no workbench
-        // clipboard, IME, file portal, or managed-browser page bridge.
-        if (standalone) return;
+        // Firefox owns a separate X11 clipboard. Use the display's text
+        // clipboard for explicit copy/paste, including when the main desktop
+        // has an active shared clipboard connection.
+        if (standalone) {
+          const active = () => !disposed && current.current.visible;
+          input.current = installRemoteInput({
+            events: client,
+            setKeyboardTarget: target => client.cageSetKeyboardTarget(target),
+            sendKey: (...key) => client.sendKey(...key),
+            focus: () => client.focus(),
+            pasteText: text => client.cagePasteText(text),
+            runKeyAction: action => client.cageRunInput(action),
+          }, container, {
+            mode: () => current.current.keyboard,
+            guestPlatform: () => "linux",
+            systemClipboard: () => false,
+            inputLabel: "Firefox 输入",
+            isActive: active,
+            tabId: () => desktopPath,
+            insertText: text => client.cagePasteText(text),
+            pasteContent: content => client.cagePasteContent(content,
+              () => Promise.reject(new Error("Firefox 目前支持粘贴文本，请复制文本后重试")), active),
+            onStatus: text => current.current.onStatus(text),
+            onFallback: () => current.current.onStatus("剪贴板传递未完成。请重新复制文本，点击 Firefox 中的输入框后使用粘贴快捷键。"),
+          });
+          if (active() && !document.activeElement?.closest(".chrome")) client.focus();
+          return;
+        }
         // Back after a long hide: the guest has lowered its refresh rate, and
         // a request for the unchanged size restores it.
         if (resumed && hiddenFor >= displayRestoreAfterMs) session.sizeSync.retry();

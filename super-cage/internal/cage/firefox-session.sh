@@ -21,7 +21,7 @@ od -An -N4 -tx1 /dev/urandom | tr -d ' \n' > "$XDG_RUNTIME_DIR/password"
 tigervncpasswd -f < "$XDG_RUNTIME_DIR/password" > "$XDG_RUNTIME_DIR/vnc-password"
 Xtigervnc "$DISPLAY" -geometry 1600x1000 -depth 24 -rfbport -1 \
   -rfbunixpath "$XDG_RUNTIME_DIR/vnc.sock" -rfbunixmode 0600 -nolisten tcp \
-  -AcceptCutText=0 -SendCutText=0 \
+  -AcceptCutText=1 -SendCutText=1 \
   -auth "$XAUTHORITY" -SecurityTypes VncAuth -PasswordFile "$XDG_RUNTIME_DIR/vnc-password" &
 display_pid=$!
 for ((i=0; i<100; i++)); do

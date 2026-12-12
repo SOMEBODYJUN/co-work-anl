@@ -1,5 +1,6 @@
 import http from "node:http";
 import { createHash } from "node:crypto";
+import { constants, inflateSync } from "node:zlib";
 
 // A bounded RFB display over real browser WebSockets. Playwright's WebSocket
 // replacement lacks the prototype properties checked by the shipped noVNC.
@@ -11,8 +12,8 @@ import { createHash } from "node:crypto";
 // echoBinary: answer a client that offers the "binary" subprotocol with it,
 // as websockify does. Off, the server selects none, as Cage servers before
 // cage-display.v1 do; a browser then refuses a client that offered one.
-export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, displayControl = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
-  const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
+export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, displayControl = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
+  const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], pastedTexts: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
   const sockets = new Set();
   const displays = new Set();
   const clipboardWriters = new Set();
@@ -35,7 +36,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
   server.on("upgrade", (req, socket) => {
     const shared = sharedClipboard && new URL(req.url,upstream).pathname === "/api/clipboard";
     const terminal = sharedClipboard && /^\/api\/terminals\/[^/]+\/stream$/.test(new URL(req.url, upstream).pathname);
-    if (!shared && !terminal && !["/api/vnc", "/api/claude-desktop/vnc"].includes(new URL(req.url, upstream).pathname)) { socket.destroy(); return; }
+    if (!shared && !terminal && !["/api/vnc", "/api/claude-desktop/vnc", "/api/firefox/vnc"].includes(new URL(req.url, upstream).pathname)) { socket.destroy(); return; }
     sockets.add(socket);
     stats.connections++;
     const key = createHash("sha1").update(req.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
@@ -68,6 +69,14 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
       message[0] = 3;
       message.writeUInt32BE(bytes.length, 4);
       bytes.copy(message, 8);
+      send(message);
+    };
+    const clipboardAction = (flags, data = Buffer.alloc(0)) => {
+      const message = Buffer.alloc(12 + data.length);
+      message[0] = 3;
+      message.writeInt32BE(-(4 + data.length), 4);
+      message.writeUInt32BE(flags, 8);
+      data.copy(message, 12);
       send(message);
     };
     let wire = Buffer.alloc(0), rfb = Buffer.alloc(0), phase = 0, timer, frame;
@@ -122,6 +131,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         fence[0] = 248;
         fence.writeUInt32BE(0x80000000, 4);
         send(fence);
+        if (extendedClipboard) clipboardAction(0x1f000001, Buffer.alloc(4));
         makeFrame();
         displays.add(resize);
         clipboardWriters.add(clipboard);
@@ -157,6 +167,15 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         if (type === 5) { stats.pointer = { x: rfb.readUInt16BE(2), y: rfb.readUInt16BE(4) }; stats.pointers.push({ ...stats.pointer, at: Date.now() }); }
         if (type === 3) { stats.requests.push({ incremental: Boolean(rfb[1]), at: Date.now() }); if (control || replay) asked = 1; }
         if (type === 4) stats.keys.push({ down: Boolean(rfb[1]), symbol: rfb.readUInt32BE(4) });
+        if (type === 6 && extendedClipboard && rfb.readInt32BE(4) < 0) {
+          const flags = rfb.readUInt32BE(8);
+          if (flags === 0x08000001) clipboardAction(0x02000001);
+          if (flags === 0x10000001) {
+            const data = inflateSync(rfb.subarray(12, length), { finishFlush: constants.Z_SYNC_FLUSH });
+            const size = data.readUInt32BE(0);
+            stats.pastedTexts.push(data.subarray(4, 4 + size - 1).toString("utf8"));
+          }
+        }
         if (type === 248 && (rfb.readUInt32BE(4) & 0x80000000)) {
           const response = Buffer.from(rfb.subarray(0, length));
           response.writeUInt32BE(rfb.readUInt32BE(4) & 3, 4);

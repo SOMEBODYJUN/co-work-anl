@@ -2447,7 +2447,7 @@ function App() {
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)}
             />}
             {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
-              status={status} visible={!settingsOpen && !managementPage} onStatus={notify} retryLogin={retryFirefoxLogin}
+              status={status} visible={!settingsOpen && !managementPage} remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
               onReturn={() => setDesktopApp("chatgpt")} sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
             </Suspense>
