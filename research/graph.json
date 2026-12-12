@@ -5932,6 +5932,30 @@
       "label": "单条记录的最优随机因子与三点下界",
       "file": "topics/dd2/single_observation_randomized.md#dd-single-random-scalar",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "CALIBRATION-CLIPPED-GRAPH",
+      "label": "盒校准的原单值对偶图",
+      "file": "topics/calibration/directional_reuse.md",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "CALIBRATION-REFERENCE-INDEX",
+      "label": "C509 方向事件复用",
+      "file": "topics/calibration/directional_reuse.md#calibration-line-index",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "CALIBRATION-SECANT-ELLIPSOID",
+      "label": "C510 联合割线矩阵的根包络和覆盖",
+      "file": "topics/calibration/directional_reuse.md#calibration-secant-ellipsoid",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "CALIBRATION-DD-MATRIX-GATE",
+      "label": "C511 联合割线信息下的 DD 降距门",
+      "file": "topics/calibration/directional_reuse.md#calibration-dd-matrix-gate",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15376,6 +15400,39 @@
       "output": "DD-OBSERVATION-RANDOM-SCALAR",
       "relation": "sharpness",
       "scope": "C508-v1：一条记录，R 有限正、有正交补、平方尺度缺陷连续非负凹。随机因子由一个标量根得到，特定开参数区间三点均必要。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E822",
+      "topic": "盒校准的联合方向信息",
+      "inputs": [
+        "CALIBRATION-CLIPPED-GRAPH"
+      ],
+      "output": "CALIBRATION-REFERENCE-INDEX",
+      "relation": "conditional",
+      "scope": "C509-v1：正对角权、固定盒与参考线。带符号事件前缀与全部横向候选恢复完整图值。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E823",
+      "topic": "盒校准的联合方向信息",
+      "inputs": [
+        "CALIBRATION-CLIPPED-GRAPH"
+      ],
+      "output": "CALIBRATION-SECANT-ELLIPSOID",
+      "relation": "conditional",
+      "scope": "C510-v1：紧凸偏移集内的正定割线矩阵序界。根像椭球的闭包含保存在，严格内含保全根。含原点时在压缩校准类内反向成立。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E824",
+      "topic": "盒校准的联合方向信息",
+      "inputs": [
+        "CALIBRATION-SECANT-ELLIPSOID"
+      ],
+      "output": "CALIBRATION-DD-MATRIX-GATE",
+      "relation": "conditional",
+      "scope": "C511-v1：全根已覆盖、固定度量、给定真图值和真实误差向量。严格球覆盖数据类内的降距球包含必要且充分。",
       "status": "derived-checked"
     }
   ]

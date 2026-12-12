@@ -975,3 +975,12 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - [Sion 1958，§3](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf) 给一般凸紧极小极大原理。[Mastin–Jaillet–Chin 2015，式 (6)–(8)](https://www.mit.edu/~jaillet/general/rand_mmr_final.pdf) 在离散组合后悔中对同一概率分布取最坏情景，情景对手看不到实际抽样。本库使用同样的量词顺序，几何对象是固定近端观测的闭零集平方距离。[C504–C506](topics/dd2/randomized_observation_updates.md) 的证明还需共同标签根、方向同侧实现和支撑数下界。
 - [Foucart–Liao, arXiv:2111.02601，§1 式 (2)](https://arxiv.org/pdf/2111.02601) 从固定线性测量恢复单个目标，以可行信息纤维的最坏范数误差及 Chebyshev 中心为基线。本库的损失由实际未知目标集上的最近根决定，不同抽样点可以向不同根降距。
 - [Ryu–Taylor–Bergeling–Giselsson, arXiv:1812.00146，Propositions 1–2](https://arxiv.org/pdf/1812.00146) 分别给强单调和余强单调的有限插值。[C507](topics/dd2/observation_query_complexity.md) 的显式旋转同时验证两种条件、真残差及完整覆盖，结论限固定内循环轨迹的逐记录认证。最接近的公开结果仍待系统性的同合同先行性核对。
+
+<a id="lit-calibration-directional-reuse"></a>
+## 盒校准、矩阵区间与方向索引
+
+- [Deville–Särndal，Calibration Estimators in Survey Sampling，JASA 1992，§3](https://doi.org/10.1080/01621459.1992.10475217) 与 [R survey 的 grake.R](https://github.com/cran/survey/blob/master/R/grake.R) 给有界线性校准及自由行 Gram 矩阵的 Newton 实现。这些是 C509 的模型和基线。
+- [Novoselnik–Spudić–Baotić，arXiv:1804.01377，式 (11)、(31)–(38)、算法 2–3、命题 2](https://arxiv.org/pdf/1804.01377) 已处理同型正对角盒 QP、分界超平面与聚合，作者对固定等式维数给单题线性复杂度。C509 的实测问题是固定参考线多查询的索引摊销。另见 [qpOASES，式 (9)–(12)](https://publications.syscop.de/Ferreau2014.pdf) 的参数同伦和工作集切换。
+- [Bousselmi–Hendrickx–Glineur，arXiv:2302.08781，Theorem 3.3](https://arxiv.org/pdf/2302.08781) 取单列、谱窗 \([0,1]\)，给 \(0\preceq C\preceq I,Cs=z\) 的内积充要条件，对应 C510 的白化矩阵像。C510 另给有界裁剪图内精确覆盖和无根／外根实现。
+- [Moré–Sorensen，Computing a Trust Region Step，1983，§2](https://doi.org/10.1137/0904038) 的信赖域最优性条件和最高特征空间补足对应 C511 的球极值计算。降距量词与裁剪图实现使用 C510 自身证明。
+- [检索记录](runs/RUN-20261212-calibration-tube/reports/lookup.md) 另列范围查询文献、已有 DD 查询下界的适用范围和未验证的性能对照。

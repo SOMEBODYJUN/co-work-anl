@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**盒校准：联合割线信息已复核。** [C509–C511](research/topics/calibration/directional_reuse.md) 给出原图稀疏查询、压缩信息内准确的存在和全根覆盖门，以及带误差方向的原步认证。下一义务是在不使用已知轨迹的情况下预测参考方向，并比较椭球取证、原内层停止和回退的端到端成本。
+
 **探索 RUN 的 DD 方向补偿。** [C501–C503](research/topics/dd2/directional_observations.md) 给单向量精确门、共同闭目标插值与重心条件。[C504–C506](research/topics/dd2/randomized_observation_updates.md) 求观测后选点的精确均方极限，给任意支撑数下界和环境位移球的锐比较。[C507](research/topics/dd2/observation_query_complexity.md) 给固定三维内循环轨迹的认证查询分离。[C508](research/topics/dd2/single_observation_randomized.md) 对单记录消去锥规划，并给三支撑点必要区间。下一步在真实内层轨迹比较记录复用、缩步、消元和求解器原生停止，计入取证和回退成本。仿射强单调记录子集的另一条边界留在 [RUN 迁移报告](research/runs/RUN-20261211-observation-design/reports/translator.md)。
 
 **DD 与全局表达、可判定性。** [C498–C499](research/topics/dd2/global_dynamical_expressivity.md) 给全部参数的完整精确标量联合像下的任意紧归一动力、Dini 门与凸梯度径向刚性。[C500](research/topics/dd2/convex_proximal_reachability.md) 给固定可计算强凸近端、有理初值、真实几何尾下的精确边界到达不可判定。解析/多项式表示及正裕量可达性另有自己的量词。

@@ -1270,3 +1270,10 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F179 · 固定轨迹的认证次数不能作为任意内层查询下界
 
 [C507](research/topics/dd2/observation_query_complexity.md#dd-observation-query-complexity) 的单记录下界需隐藏旧记录、真实热启动及强化模型。给初值和第一步后的状态即可还原旧向量。换用指定步长可在两次查询得到精确近端点，强锚界在第一条即可认证。该信息差不能直接解释不同求解器间的速度。
+
+<a id="f180"></a>
+## F180 · 小横向位移、内根覆盖及去方向的谱窗
+
+[C509](research/topics/calibration/directional_reuse.md#calibration-line-index) 的多个临界事件可重合，任意小的横向位移仍可能改动全部行。输出全权重还需遍历输出本身。仅凭结构无法推出端到端加速。
+
+[C510](research/topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) 的严格覆盖门可与整段对偶根共存，闭覆盖在边界可出现外根射线。[C511](research/topics/calibration/directional_reuse.md#calibration-dd-matrix-gate) 的所有根包络不能只靠闭覆盖。用标量谱窗代替联合割线矩阵，可把同一误差向量的最坏距比从 \(1/\sqrt5\) 放宽到趋于 1。

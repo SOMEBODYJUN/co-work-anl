@@ -1576,6 +1576,14 @@
 | E820 | [DD-OBSERVATION-BARYCENTER · C503 重心下降及原位移预算](topics/dd2/directional_observations.md#dd-observation-barycentric) | conditional → [DD-OBSERVATION-QUERY-GAP · 固定内循环的双记录查询分离](topics/dd2/observation_query_complexity.md#dd-observation-query-complexity) | C507-v1：在给定三维 Richardson 轨迹及当前记录信息合同下，双记录两次通过，单记录首次通过需 Θ(M) 次，包含任意条件随机输出。；**derived-checked** |
 | E821 | [DD-FINITE-TRUE-OBSERVATIONS · 固定尺度真实图观测与共同闭零集](topics/dd2/directional_observations.md#dd-observation-conic) | sharpness → [DD-OBSERVATION-RANDOM-SCALAR · 单条记录的最优随机因子与三点下界](topics/dd2/single_observation_randomized.md#dd-single-random-scalar) | C508-v1：一条记录，R 有限正、有正交补、平方尺度缺陷连续非负凹。随机因子由一个标量根得到，特定开参数区间三点均必要。；**derived-checked** |
 
+## 盒校准的联合方向信息
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E822 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [CALIBRATION-REFERENCE-INDEX · C509 方向事件复用](topics/calibration/directional_reuse.md#calibration-line-index) | C509-v1：正对角权、固定盒与参考线。带符号事件前缀与全部横向候选恢复完整图值。；**derived-checked** |
+| E823 | [CALIBRATION-CLIPPED-GRAPH · 盒校准的原单值对偶图](topics/calibration/directional_reuse.md) | conditional → [CALIBRATION-SECANT-ELLIPSOID · C510 联合割线矩阵的根包络和覆盖](topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) | C510-v1：紧凸偏移集内的正定割线矩阵序界。根像椭球的闭包含保存在，严格内含保全根。含原点时在压缩校准类内反向成立。；**derived-checked** |
+| E824 | [CALIBRATION-SECANT-ELLIPSOID · C510 联合割线矩阵的根包络和覆盖](topics/calibration/directional_reuse.md#calibration-secant-ellipsoid) | conditional → [CALIBRATION-DD-MATRIX-GATE · C511 联合割线信息下的 DD 降距门](topics/calibration/directional_reuse.md#calibration-dd-matrix-gate) | C511-v1：全根已覆盖、固定度量、给定真图值和真实误差向量。严格球覆盖数据类内的降距球包含必要且充分。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

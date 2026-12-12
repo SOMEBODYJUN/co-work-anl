@@ -4543,3 +4543,24 @@
 - **Status**：`derived-checked`。交叉核正交镜像、可达半径端点、超梯度概率及双向扰动下界。
 - **Exact Statement / Evidence**：[标量公式](research/topics/dd2/single_observation_randomized.md#dd-single-random-scalar)。单条真图记录、非负连续凹平方尺度缺陷 \(\delta\)、有限正输出半径 \(R\) 且有正交补。唯一根 \(b=[V-\delta(R^2+b^2)/V]_+\) 给最优均方比 \(R^2/[R^2+(b-\|x-z\|)_+^2]\)，最优分布至多三点。[泛型三点区间](research/topics/dd2/single_observation_randomized.md#dd-single-random-three-points) 的三点与概率唯一。
 - **Scope**：降距对固定观测的全部兼容图取条件期望。缺陷平方尺度凹，范围含二次缺陷；严格半径上端由合法逼近处理。
+
+<a id="c509"></a>
+## C509-v1 · 固定方向上复用裁剪校准图的仿射矩
+
+- **Status**：`derived-checked`。独立核查共线和垂直行、两个盒边同时穿过、区间端点选边及横向事件覆盖。
+- **Exact Statement / Evidence**：[参考线事件](research/topics/calibration/directional_reuse.md#calibration-line-index)。固定盒、正对角目标和参考线。沿线事件的有符号前缀与横向可能换侧的事件子集，精确恢复原单值对偶图及逐行选边的 Newton 矩阵。每个非平行阈值的最短触及半径可由正交分量直接求得。
+- **Scope**：精确算术。计入预处理、首批摊销和原问题全权重输出。候选事件可达线性量级，算例收益另列。
+
+<a id="c510"></a>
+## C510-v1 · 割线矩阵区间的准确根包络与覆盖
+
+- **Status**：`derived-checked`。独立复核奇异矩阵区间像、凸集最优性与有界盒的无根和外根实现。
+- **Exact Statement / Evidence**：[椭球及覆盖](research/topics/calibration/directional_reuse.md#calibration-secant-ellipsoid)。给中心真图残差 \(r\) 和任意紧凸偏移集 \(K\) 上的割线序界 \(0\prec L\preceq M(h)\preceq U\)，所有候选偏移 \(-M^{-1}r\) 组成显式（可退化）椭球 \(E\)。若 \(E\subseteq K\)，则有根；若 \(E\subseteq\operatorname{int}K\)，则全部根都在 \(E\)。当 \(0\in K\)，两条件分别准确刻画在只保留上述信息的有界盒校准类上保证有根、保证有根且全根均在闭 \(K\) 的条件。
+- **Scope**：行数据可在压缩类中改变。利用盒各行可在球内得到具体序界。全根包络与根唯一性的边界不同，正文给有理多根反例。
+
+<a id="c511"></a>
+## C511-v1 · 联合割线信息的准确非精确步降距门
+
+- **Status**：`derived-checked`。独立核查最近点量词、球极值端点、相容有界盒图与同标量谱窗分离。
+- **Exact Statement / Evidence**：[矩阵 DD 门](research/topics/calibration/directional_reuse.md#calibration-dd-matrix-gate)。在 \(P\succ0\) 度量、全部根已知由 C510 包络、给定 \(x-y=\lambda P^{-1}r+e\) 且 \(0<q<1\) 时，划定根偏移的球包含足以保证 \(d_P(y,Z)\le qd_P(x,Z)\)。在满足严格球覆盖门、只保留 \(P,r,L,U,R\) 的压缩模型类内，该包含也是统一保证的必要条件。
+- **Scope**：球极值可在低维对称特征分解后用标量极小化求出。保留完整误差向量。闭包含只保存在，不能单用作全根降距。完整 PPA 的总成本待测。
