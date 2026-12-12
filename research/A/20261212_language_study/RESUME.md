@@ -29,3 +29,7 @@ primary剩余索引14–23由新执行者首读，然后本人同上下文M0与e
 ## 当前接续：从 a3065da 恢复
 
 已用附带work.py open及start --resume恢复Boss1。dev2两路first、M0、M1、M2各24，extra22；完整六臂裁决已存4篇。本轮三席gpt-6.3-astra/xhigh：dev2_eval_group1补前10篇、group2补后10篇的全稿原文裁决；connections_follow_v5接续既有自主问题、挑战两源理解并追新证据。Main核比较与真实成本，候选方法待dev2结果后冻结再开holdout。当前holdout未开放，first和历史原件不覆盖。精确轨迹logs/main_v5/recovery.json；旧代理名不视为在线。
+
+## 留出验证已启动（v3冻结）
+
+第二批24篇全稿裁决完成，analysis/DEV2_RESULTS_v5.md与dev2_comparison_v5.json保留实际增益、残留错误及成本。protocol/HOLDOUT_METHOD_v3.md与HOLDOUT_FREEZE_v3.json在Main未读留出正文时冻结。新会话holdout_primary_v3执行原定全部24篇first及本人M0/extra；holdout_independent_v3隔离首读相同24篇；参照、M1/M2随后另席，不能把这些待做步骤记为完成。轨迹logs/main_v5/holdout_dispatch.json。连接席connections_follow_v5已回读新旧批并保存语义裁决与增量等效，待最终说明。新内容继续两篇一推，first不覆盖。
