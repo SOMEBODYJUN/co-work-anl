@@ -8,9 +8,10 @@ case "$url" in *[[:cntrl:]]*) exit 2 ;; codex://*) ;; *) exit 2 ;; esac
 # Wait only for that same service invocation, leaving time for the handoff
 # within the Firefox callback unit's 20-second lifetime. Never start an app.
 session=
-for ((attempt=0; ; attempt++)); do
+read_session() {
+  local snapshot current=
   snapshot=$(systemctl show -p ActiveState -p InvocationID cage-chatgpt-desktop.service)
-  state= current=
+  state=
   while IFS='=' read -r key value; do
     case "$key" in
       ActiveState) state=$value ;;
@@ -19,9 +20,12 @@ for ((attempt=0; ; attempt++)); do
   done <<< "$snapshot"
   [[ -n "$current" && ( -z "$session" || "$session" = "$current" ) ]] || exit 1
   session=$current
+}
+for ((attempt=0; ; attempt++)); do
+  read_session
   case "$state" in
     active|reloading) break ;;
-    activating) (( attempt < 40 )) || exit 1; sleep .2 ;;
+    activating) (( attempt < 40 && SECONDS < 8 )) || exit 1; sleep .2 ;;
     *) exit 1 ;;
   esac
 done
@@ -30,7 +34,18 @@ export DISPLAY=:78 XAUTHORITY=/run/cage-desktop/Xauthority XDG_RUNTIME_DIR=/run/
 DBUS_SESSION_BUS_ADDRESS=$(cat /run/cage-desktop/bus-address)
 test -n "$DBUS_SESSION_BUS_ADDRESS"
 export DBUS_SESSION_BUS_ADDRESS
+# Do not open a new primary instance if the session ended while we read
+# its runtime files. The service can still be active as the app exits.
+[[ -s "$XDG_RUNTIME_DIR/app.pid" ]] || exit 1
+app_pid=$(<"$XDG_RUNTIME_DIR/app.pid")
+[[ "$app_pid" =~ ^[1-9][0-9]*$ ]] || exit 1
+kill -0 "$app_pid" 2>/dev/null
+read_session
+[[ "$state" == active || "$state" == reloading ]] || exit 1
 # Deep-link launches must use the same runtime boundary as the systemd
 # service. This strips controller variables and aliases private Cage paths
-# before the official application starts.
-exec /usr/bin/python3 -I /usr/local/bin/client_runtime.py /usr/bin/chatgpt "$url"
+# before the official application starts. Leave time for cage-open to send
+# a retry notice even when the secondary instance hangs.
+/usr/bin/timeout -k 1 6 /usr/bin/python3 -I /usr/local/bin/client_runtime.py /usr/bin/chatgpt "$url" >/dev/null 2>&1
+read_session
+[[ "$state" == active || "$state" == reloading ]]

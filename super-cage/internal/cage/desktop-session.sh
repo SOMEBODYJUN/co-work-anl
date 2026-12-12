@@ -27,7 +27,8 @@ fi
 tigervncpasswd -f < "$password" > "$XDG_RUNTIME_DIR/vnc-password"
 Xtigervnc "$DISPLAY" -geometry 1600x1000 -depth 24 -rfbport -1 -rfbunixpath "$XDG_RUNTIME_DIR/vnc.sock" -rfbunixmode 0600 -nolisten tcp -auth "$XAUTHORITY" -SecurityTypes VncAuth -PasswordFile "$XDG_RUNTIME_DIR/vnc-password" -AlwaysShared &
 display_pid=$!
-trap 'kill "$display_pid" 2>/dev/null || true' EXIT
+session_pids=("$display_pid")
+trap 'kill "${session_pids[@]}" 2>/dev/null || true' EXIT
 for i in $(seq 1 100); do
   if xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then break; fi
   kill -0 "$display_pid"
@@ -35,6 +36,7 @@ for i in $(seq 1 100); do
 done
 xdpyinfo -display "$DISPLAY" >/dev/null
 openbox --config-file /etc/claude-cage/desktop-openbox.xml &
+session_pids+=("$!")
 # Lower the refresh rate of unattended animation. Optional on older guests.
 if [ -x /usr/local/bin/cage-display-governor ]; then
   /usr/local/bin/cage-display-governor &
@@ -91,6 +93,7 @@ CAGE_DESKTOP_DPI_READY
 fi
 /usr/local/bin/cage-desktop-files &
 files_pid=$!
+session_pids+=("$files_pid")
 for i in $(seq 1 100); do
   kill -0 "$files_pid"
   if [ -S "$XDG_RUNTIME_DIR/files.sock" ]; then break; fi
@@ -100,15 +103,47 @@ test -S "$XDG_RUNTIME_DIR/files.sock"
 export GTK_USE_PORTAL=1
 # Openbox is not auto-detected as a libsecret desktop by Electron. Select the
 # unlocked keyring explicitly so OAuth tokens survive application restarts.
-/usr/local/bin/cage-input-session /usr/bin/python3 -I /usr/local/bin/client_runtime.py "/usr/bin/$app" "${scale_args[@]}" --password-store=gnome-libsecret --xdg-portal-required-version=3 &
-app_pid=$!
-# The service becomes ready only after the application has opened a window.
-for i in $(seq 1 200); do
-  kill -0 "$app_pid"
-  if xprop -root _NET_CLIENT_LIST 2>/dev/null | grep -q '0x[1-9a-f]'; then
+# cage-input-session can start an IME and a bridge before launching the app.
+# Record the PID *inside* that wrapper, before exec preserves it.
+/usr/local/bin/cage-input-session /bin/sh -ec '
+  echo "$$" > "$XDG_RUNTIME_DIR/app.pid"
+  exec "$@"
+' desktop /usr/bin/python3 -I /usr/local/bin/client_runtime.py "/usr/bin/$app" "${scale_args[@]}" --password-store=gnome-libsecret --xdg-portal-required-version=3 &
+input_pid=$!
+session_pids+=("$input_pid")
+
+app_window_ready() {
+  local app_pid clients window owner
+  [[ -s "$XDG_RUNTIME_DIR/app.pid" ]] || return 1
+  app_pid=$(<"$XDG_RUNTIME_DIR/app.pid")
+  [[ "$app_pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  clients=$(xprop -root _NET_CLIENT_LIST 2>/dev/null) || return 1
+  while [[ "$clients" =~ 0x[[:xdigit:]]+ ]]; do
+    window=${BASH_REMATCH[0]}
+    clients=${clients#*"$window"}
+    owner=$(xprop -id "$window" _NET_WM_PID 2>/dev/null) || continue
+    owner=${owner##* }
+    # Some packages launch Electron as a child of their entry script.
+    while [[ "$owner" =~ ^[1-9][0-9]*$ ]]; do
+      if [[ "$owner" == "$app_pid" ]]; then return 0; fi
+      owner=$(awk '/^PPid:/ {print $2; exit}' "/proc/$owner/status" 2>/dev/null) || break
+    done
+  done
+  return 1
+}
+
+# Keep checking for the full systemd startup budget, including slow cold starts.
+while (( SECONDS < 45 )); do
+  for pid in "${session_pids[@]}"; do kill -0 "$pid"; done
+  if [[ -S "$XDG_RUNTIME_DIR/vnc.sock" && -S "$XDG_RUNTIME_DIR/files.sock" ]] && app_window_ready; then
     NOTIFY_SOCKET="$CAGE_NOTIFY_SOCKET" systemd-notify --ready
-    break
+    # Losing the display, window manager or file portal ends this session too.
+    status=0
+    wait -n -p exited "${session_pids[@]}" || status=$?
+    [[ "${exited:-}" == "$input_pid" ]] || exit 1
+    exit "$status"
   fi
   sleep .1
 done
-wait "$app_pid"
+echo '等待桌面应用窗口或显示通道超时。' >&2
+exit 1

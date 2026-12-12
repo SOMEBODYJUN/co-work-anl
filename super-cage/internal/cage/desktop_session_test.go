@@ -1,0 +1,154 @@
+package cage
+
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+func TestChatGPTDesktopSessionReadiness(t *testing.T) {
+	// Exercise the second stage of the real session. The fixture models
+	// X11 window owners, process lifetimes and sockets without a display.
+	const fixture = `
+export CAGE_DESKTOP_SESSION=1 CAGE_NOTIFY_SOCKET=/fixture/notify DBUS_SESSION_BUS_ADDRESS=unix:path=/fixture
+touch "$HOME/files.sock"
+if [[ "$scenario" != no-display && "$scenario" != slow ]]; then touch "$HOME/vnc.sock"; fi
+dbus-update-activation-environment() { :; }
+xauth() { :; }
+tigervncpasswd() { :; }
+Xtigervnc() { :; }
+xdpyinfo() { :; }
+openbox() { :; }
+mkfifo() { touch "$XDG_RUNTIME_DIR/unlock"; }
+gnome-keyring-daemon() { :; }
+gdbus() { echo false; }
+command() { [[ "$*" == "-v xsettingsd" ]] && return 1; builtin command "$@"; }
+files() { :; }
+input() { "$@"; }
+kill() {
+  [[ "$1" == -0 && -n "${input_pid:-}" ]] || return 0
+  # Wait for the real inner launcher to publish the application PID.
+  for i in {1..100}; do [[ -s "$HOME/app.pid" ]] && break; /bin/sleep .01; done
+  [[ -s "$HOME/app.pid" ]] || exit 90
+  if [[ "$scenario" == lost-portal ]]; then rm -f "$HOME/files.sock"; fi
+  local dead=
+  case "$scenario" in
+    display-exit) dead=$display_pid ;;
+    wm-exit) dead=${session_pids[1]} ;;
+    files-exit) dead=$files_pid ;;
+    input-exit) dead=$input_pid ;;
+  esac
+  if [[ "$2" == "$dead" ]]; then echo dead; return 1; fi
+}
+sleep() {
+  [[ -n "${input_pid:-}" ]] || exit 91
+  SECONDS=$((SECONDS + 5))
+  if [[ "$scenario" == slow ]] && (( SECONDS > 30 )); then touch "$HOME/vnc.sock"; fi
+}
+xprop() {
+  case "$*" in
+    '-root _NET_CLIENT_LIST') echo '_NET_CLIENT_LIST(WINDOW): window id # 0x001, 0x002' ;;
+    '-id 0x001 _NET_WM_PID') echo '_NET_WM_PID(CARDINAL) = 1' ;;
+    '-id 0x002 _NET_WM_PID')
+      case "$scenario" in
+        wrong-window) return 1 ;;
+        child-window)
+          printf 'PPid:\t%s\n' "$(<"$HOME/app.pid")" > "$HOME/1234567.status"
+          echo '_NET_WM_PID(CARDINAL) = 1234567' ;;
+        *) echo "_NET_WM_PID(CARDINAL) = $(<"$HOME/app.pid")" ;;
+      esac ;;
+    *) exit 92 ;;
+  esac
+}
+systemd-notify() {
+  [[ "$*" == --ready && "$NOTIFY_SOCKET" == /fixture/notify ]] || exit 93
+  if [[ "$scenario" == slow ]] && (( SECONDS < 30 )); then exit 94; fi
+  echo ready
+}
+wait() {
+  [[ "$*" == "-n -p exited $display_pid ${session_pids[1]} $files_pid $input_pid" ]] || exit 95
+  exited=$input_pid
+  if [[ "$scenario" == portal-stopped ]]; then exited=$files_pid; fi
+  if [[ "$scenario" == app-failed ]]; then return 9; fi
+}
+`
+	script := fixture + strings.NewReplacer(
+		"/run/cage-desktop", `"$HOME"`, "-S ", "-f ",
+		"/usr/local/bin/cage-display-governor", `"$HOME/governor"`,
+		"/usr/local/bin/cage-desktop-files", "files", "/usr/local/bin/cage-input-session", "input",
+		"/usr/bin/python3 -I /usr/local/bin/client_runtime.py", "/bin/true",
+		`"/proc/$owner/status"`, `"$HOME/$owner.status"`,
+	).Replace(desktopSession)
+	for _, tc := range []struct {
+		scenario, output string
+		exit             int
+	}{
+		{"normal", "ready", 0}, {"slow", "ready", 0}, {"child-window", "ready", 0},
+		{"wrong-window", "超时", 1}, {"no-display", "超时", 1}, {"lost-portal", "超时", 1},
+		{"display-exit", "dead", 1}, {"wm-exit", "dead", 1}, {"files-exit", "dead", 1}, {"input-exit", "dead", 1},
+		{"portal-stopped", "ready", 1}, {"app-failed", "ready", 9},
+	} {
+		t.Run(tc.scenario, func(t *testing.T) {
+			cmd := exec.CommandContext(t.Context(), "bash", "-c", script, "session", "chatgpt")
+			cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "scenario="+tc.scenario)
+			out, err := cmd.CombinedOutput()
+			if cmd.ProcessState.ExitCode() != tc.exit || !strings.Contains(string(out), tc.output) ||
+				(tc.output != "ready" && strings.Contains(string(out), "ready")) {
+				t.Fatalf("session: %v, output %q, want %q and exit %d", err, out, tc.output, tc.exit)
+			}
+		})
+	}
+}
+
+func TestChatGPTDesktopStartWaitsForManagedSession(t *testing.T) {
+	// Fast-forward the shell clock through a slow start. Exercise the real
+	// FIFO with a disposable value and use an unlocked session on retries.
+	const fixture = `
+systemctl() {
+  case "$*" in
+    'is-active cage-claude-desktop.service') echo inactive; return 3 ;;
+    'is-active --quiet cage-chatgpt-desktop.service'|'is-failed --quiet cage-chatgpt-desktop.service') return 3 ;;
+    'is-active cage-chatgpt-desktop.service')
+      case "$scenario" in
+        failed) echo failed; return 3 ;;
+        timeout) echo activating; return 3 ;;
+        slow) if (( SECONDS < 40 )); then echo activating; return 3; fi ;;
+      esac
+      echo active ;;
+    *) exit 90 ;;
+  esac
+}
+sudo() {
+  [[ "$*" == 'systemctl start --no-block cage-chatgpt-desktop.service' ]] || exit 91
+  if [[ "$scenario" == resume ]]; then
+    touch "$HOME/keyring-ready"
+  else
+    mkfifo "$HOME/unlock"
+    ( [[ "$(cat "$HOME/unlock")" == local-fixture ]] && touch "$HOME/written" ) &
+    reader=$!
+  fi
+}
+timeout() {
+  /usr/bin/timeout "$@"
+  wait "$reader"
+  [[ -f "$HOME/written" ]] || exit 92
+  if [[ "$scenario" != unmanaged ]]; then touch "$HOME/keyring-ready"; fi
+}
+sleep() { SECONDS=$((SECONDS + 5)); }
+`
+	script := fixture + strings.ReplaceAll(desktopStart, "/run/cage-desktop", `"$HOME"`)
+	for scenario, want := range map[string]string{
+		"slow": "", "resume": "", "unmanaged": "请先保存", "failed": "未能启动", "timeout": "启动超时",
+	} {
+		t.Run(scenario, func(t *testing.T) {
+			cmd := exec.CommandContext(t.Context(), "bash", "-c", script, "start", "chatgpt")
+			cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "scenario="+scenario)
+			cmd.Stdin = strings.NewReader("local-fixture")
+			out, err := cmd.CombinedOutput()
+			if (err == nil) != (want == "") || !strings.Contains(string(out), want) || strings.Contains(string(out), "local-fixture") {
+				t.Fatalf("start: %v, output %q, want %q", err, out, want)
+			}
+		})
+	}
+}

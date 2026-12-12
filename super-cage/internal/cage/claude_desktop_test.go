@@ -44,18 +44,19 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				dir := t.TempDir()
 				type request struct {
 					Path, Auth, URL, Login, DesktopApp string
-					RetryLogin                         bool
+					RetryLogin, DeviceLogin            bool
 				}
 				requests := make(chan request, 2)
 				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					var body struct {
-						URL        string `json:"url"`
-						Login      string `json:"login"`
-						DesktopApp string `json:"desktop_app"`
-						RetryLogin bool   `json:"retry_login"`
+						URL         string `json:"url"`
+						Login       string `json:"login"`
+						DesktopApp  string `json:"desktop_app"`
+						RetryLogin  bool   `json:"retry_login"`
+						DeviceLogin bool   `json:"device_login"`
 					}
 					_ = json.NewDecoder(r.Body).Decode(&body)
-					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login, body.DesktopApp, body.RetryLogin}
+					requests <- request{r.URL.Path, r.Header.Get("Authorization"), body.URL, body.Login, body.DesktopApp, body.RetryLogin, body.DeviceLogin}
 					w.Write([]byte(`{"ok":true}`))
 				}))
 				defer server.Close()
@@ -195,7 +196,7 @@ exec "$BROWSER" "$1"
 					if strings.HasPrefix(tc.name, "chatgpt-firefox-") || tc.url == "--codex-device-login" || retry {
 						wantApp = "firefox"
 					}
-					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != retry {
+					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != retry || r.DeviceLogin != (tc.url == "--codex-device-login") {
 						t.Fatalf("unexpected request: %+v", r)
 					}
 					if len(requests) != 0 {

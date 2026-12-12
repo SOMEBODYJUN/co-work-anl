@@ -13,10 +13,17 @@ import (
 func TestChatGPTDesktopCallbackWaitsForOriginalSession(t *testing.T) {
 	const callback = "codex://login?code=synthetic%2Bfixture&state=local"
 	const fixture = `
+case "$SCENARIO" in
+  missing-pid) ;;
+  bad-pid) echo 0 > "$HOME/app.pid" ;;
+  app-exited) echo 2147483647 > "$HOME/app.pid" ;;
+  *) echo "$$" > "$HOME/app.pid" ;;
+esac
 systemctl() {
   [[ "$*" = "show -p ActiveState -p InvocationID cage-chatgpt-desktop.service" ]] || exit 97
+  local state=active invocation=first previous=no
+  if [[ -s "$HOME/polls" ]]; then previous=yes; fi
   echo poll >> "$HOME/polls"
-  local state=active invocation=first
   case "$SCENARIO" in
     starting|restarted|failed)
       if [[ ! -f "$HOME/waited" ]]; then state=activating
@@ -27,6 +34,9 @@ systemctl() {
     stopping) state=deactivating ;;
     unavailable) return 1 ;;
     unknown) invocation= ;;
+    stopping-before-delivery) if [[ "$previous" = yes ]]; then state=deactivating; fi ;;
+    restarted-before-delivery) if [[ "$previous" = yes ]]; then invocation=second; fi ;;
+    restarted-during-delivery) if [[ -f "$HOME/received" ]]; then invocation=second; fi ;;
   esac
   printf 'InvocationID=%s\nActiveState=%s\n' "$invocation" "$state"
 }
@@ -40,16 +50,23 @@ test "$DISPLAY" = :78
 test "$XDG_RUNTIME_DIR" = "$HOME"
 test "$XAUTHORITY" = "$HOME/Xauthority"
 printf '%s\n' "$1" >> "$HOME/received"
+case "$SCENARIO" in
+  launch-failed) echo "$1" >&2; exit 1 ;;
+  launch-hung) exec sleep 2 ;;
+esac
 `
 	for _, tc := range []struct {
 		name  string
 		polls int
 		pass  bool
 	}{
-		{"active", 1, true}, {"starting", 2, true},
+		{"active", 3, true}, {"starting", 4, true},
 		{"restarted", 2, false}, {"failed", 2, false}, {"stopping", 1, false},
 		{"timeout", 41, false}, {"unavailable", 1, false}, {"unknown", 1, false},
 		{"locked", 1, false}, {"empty-bus", 1, false},
+		{"missing-pid", 1, false}, {"bad-pid", 1, false}, {"app-exited", 1, false},
+		{"stopping-before-delivery", 2, false}, {"restarted-before-delivery", 2, false},
+		{"restarted-during-delivery", 3, false}, {"launch-failed", 2, false}, {"launch-hung", 2, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -67,6 +84,9 @@ printf '%s\n' "$1" >> "$HOME/received"
 			}
 			script := strings.NewReplacer("/run/cage-desktop", `"$HOME"`,
 				"/usr/bin/python3 -I /usr/local/bin/client_runtime.py /usr/bin/chatgpt", `"$HOME/app"`).Replace(chatgptDesktopOpen)
+			if tc.name == "launch-hung" {
+				script = strings.Replace(script, "/usr/bin/timeout -k 1 6 ", "/usr/bin/timeout -k 1 .2 ", 1)
+			}
 			cmd := exec.CommandContext(t.Context(), "bash", "-c", fixture+script)
 			cmd.Env = append(os.Environ(), "HOME="+dir, "SCENARIO="+tc.name)
 			cmd.Stdin = strings.NewReader(callback + "\n")
@@ -77,7 +97,8 @@ printf '%s\n' "$1" >> "$HOME/received"
 				t.Fatalf("expected %d service reads, got %q: %v", tc.polls, polls, err)
 			}
 			received, err := os.ReadFile(filepath.Join(dir, "received"))
-			if tc.pass && (err != nil || string(received) != callback+"\n") || !tc.pass && !os.IsNotExist(err) {
+			delivered := tc.pass || tc.name == "restarted-during-delivery" || tc.name == "launch-failed" || tc.name == "launch-hung"
+			if delivered && (err != nil || string(received) != callback+"\n") || !delivered && !os.IsNotExist(err) {
 				t.Fatalf("unexpected delivery %q: %v", received, err)
 			}
 		})
