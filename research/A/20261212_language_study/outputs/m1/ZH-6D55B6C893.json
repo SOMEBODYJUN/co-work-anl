@@ -1,0 +1,216 @@
+{
+  "source_id": "ZH-6D55B6C893",
+  "attempt": "current-resumption",
+  "mode": "m1",
+  "condition": "primary.first → 正文及全部现存评论。新执行者看稿回读，未跨篇检索。",
+  "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+  "source_sha_scope": "inputs.article.sha",
+  "article_sha256": "74fe7cb63ad5595a9805e591450d7bd4819a7537d887a733d62a267bc258e2f7",
+  "article_text_sha256": "92e277f1d92a4193084a23e777e2d0a6616895c4bdc5c68f4a92c75daff34cc0",
+  "input_sha256": "90cc5d63cf320d0d4e57cbe9443f9c2a79043159b0d50e0a31fdcabf17edad6e",
+  "batch": "dev1-03",
+  "reader": {
+    "agent": "/root/a_m1_remaining_current",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "read_sources": [
+    "ZH-6D55B6C893"
+  ],
+  "primary_first": {
+    "path": "research/A/20261212_language_study/outputs/primary/ZH-6D55B6C893.first.json",
+    "sha256": "9c0272aa95a6d9f7522e963be0ae0108e85042f28749cfa94bdf391b3fa00219",
+    "attempt": 3,
+    "reader": {
+      "task": "/root/a_remaining_and_tool_user",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh"
+    }
+  },
+  "process": "题面问考研该选哪类硕士。答题者先按成绩分流，再给出两套考试科目及难度比较，结尾增加收费差异。这里可观察的是选择前流传的建议，无法还原一次报名或结果。",
+  "claims": [
+    {
+      "id": "Z1",
+      "statement": "建议成绩好者报学硕，成绩一般者报专硕。",
+      "subject": "答题者对潜在考生",
+      "stage": "选报前",
+      "support": "明确建议",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "title",
+          "quote": "考研，请问专硕好还是学硕好？",
+          "start": 0,
+          "end": 14,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "text",
+          "quote": "你学习好就考学硕，成绩一般建议考专硕",
+          "start": 0,
+          "end": 18,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        }
+      ],
+      "boundary": "“你”是建议的受众，未给个人成绩或分界值。"
+    },
+    {
+      "id": "Z2",
+      "statement": "将学硕与英一数一、更高难度相连，将专硕与通常英二数二、相对较低难度相连。",
+      "subject": "答题者所指的两类考试",
+      "stage": "备考与初试",
+      "support": "作者概括",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "text",
+          "quote": "学硕考英语一数学一，难度比较高",
+          "start": 19,
+          "end": 34,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "text",
+          "quote": "专硕一般考英语二数学二，难度相对较低",
+          "start": 35,
+          "end": 53,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        }
+      ],
+      "boundary": "专硕有“一般”的限定。未举学校、专业、年份适用例证，难度比较不能直接移到最终录取。"
+    },
+    {
+      "id": "Z3",
+      "statement": "认为学硕比专硕收费低很多。",
+      "subject": "答题者比较两类学位",
+      "stage": "选报时的费用预期",
+      "support": "作者概括",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "text",
+          "quote": "学硕收费比专硕低一大截",
+          "start": 54,
+          "end": 65,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        }
+      ],
+      "boundary": "只给方向与主观幅度，收费年限、数额和奖助未知。"
+    },
+    {
+      "id": "Z4",
+      "statement": "如果把收费纳入考虑，建议中的较低考试难度和较低收费落在不同选项，成绩一般且预算有限者可能面临取舍。",
+      "subject": "假设同时关心难度和费用的考生",
+      "stage": "选报前",
+      "support": "有条件推断",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "field": "text",
+          "quote": "难度相对较低，学硕收费比专硕低一大截",
+          "start": 47,
+          "end": 65,
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1"
+        }
+      ],
+      "boundary": "同意作者两项比较才有这项取舍，文中没有这样一位已作决定的学生。"
+    },
+    {
+      "id": "m1.1",
+      "subject": "研究者",
+      "object": "成绩分流建议和报考人群",
+      "stage": "报考前至报名",
+      "type": "条件推断",
+      "statement": "如果考生先用学位标签预判试卷难度并依建议选报，两类考生在报名前就可能按自评成绩分化。即便最后发现同卷，过早依据标签放弃的人也不会自动出现在报名名单。还需核对考生得知真实科目的时间和改志愿行为。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "quote": "你学习好就考学硕，成绩一般建议考专硕",
+          "field": "text",
+          "start": 0
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "quote": "学硕考英语一数学一，难度比较高",
+          "field": "text",
+          "start": 19
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "quote": "专硕一般考英语二数学二，难度相对较低",
+          "field": "text",
+          "start": 35
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "在同校同方向可双选的项目中，是否也有专硕考英一数一？",
+      "query": "专硕 英一数一 同卷 考试科目",
+      "would_change": "同届同方向目录或考生逐项说明能识别例外，若同卷便无法用卷别解释当地分流。",
+      "executed": false
+    },
+    {
+      "question": "收费差会不会改变本来按成绩做出的选择？",
+      "query": "学硕 专硕 学费 奖助 放弃",
+      "would_change": "同一人的初意、两项费用、可选条件与后来选择可辨费用约束。",
+      "executed": false
+    },
+    {
+      "question": "考生在何时知道目标专业的实际科目？",
+      "discriminator": "若查目录前已按印象排除某学位，后来同卷仍可能留下早期选择影响。若两者始终在备选清单且先查科目，查费用和培养偏好更有区分力。",
+      "query": "专硕 改考 英一数一 换学校 原来以为 英二数二 初试科目",
+      "executed": false
+    }
+  ],
+  "research_value": "一则考研建议把考试难度、考生水平和费用并置，能追踪一些人为什么在报考前就分流。",
+  "uncertainties": [
+    "原文无项目、无个人考试史，2026为来源年。费用口径与竞争环境均不明。"
+  ],
+  "revision_delta": {
+    "retained_claims": [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4"
+    ],
+    "amended_claims": [],
+    "added_claims": [
+      "m1.1"
+    ],
+    "deleted_claims": [],
+    "changes": [
+      "完整保留Z1–Z4，未发现事实冲突。m1.1从初稿提出的报考前分流，进一步区分何时得知科目与最终是否同卷。新增的是待检验路径，文中没有个人已照此决策的证据。"
+    ],
+    "trace": "按编号定位本稿claims及其evidence，原判断见primary_first。"
+  },
+  "cost": {
+    "article_chars": 65,
+    "comment_chars": 0,
+    "comments": 0,
+    "first_reread_chars": 3804,
+    "input_file_chars": 425,
+    "started_utc": "2026-12-12T16:12:44.723096+00:00",
+    "completed_utc": "2026-12-12T16:13:18.635400+00:00",
+    "wall_seconds": 33.912304,
+    "read_calls": [
+      {
+        "cmd": "cd research/A/20261212_language_study && date -u +%FT%T.%NZ && cat outputs/primary/ZH-6D55B6C893.first.json",
+        "start": "2026-12-12T16:12:44.723096932Z",
+        "seconds": 3.9494e-05
+      },
+      {
+        "cmd": "cd research/A/20261212_language_study && date -u +%FT%T.%NZ && cat inputs/ZH-6D55B6C893.json",
+        "start": "2026-12-12T16:12:47.602145195Z",
+        "seconds": 4.3853e-05
+      }
+    ],
+    "write_command": "python3 - (stdin, verify evidence, write mode x, SHA ledger)",
+    "time_note": "按篇从cat初稿至准备落盘的实测墙钟，含思考与编写，不含共享背景、提交及其后开销。输入字符按原JSON全文，正文与评论另计净长度。本篇读取与上批推送等待交叠，墙钟含等待，不是纯思考时长。",
+    "tokens": null,
+    "amount": null
+  }
+}
