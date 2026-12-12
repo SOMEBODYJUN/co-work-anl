@@ -1,0 +1,66 @@
+{
+  "path": "outputs/m2/ZH-CDE7A7A7B5.json",
+  "sha256": "89c2bf8011adb01ee9a997e85e0330b14fcddb56b03bd158a846c8554d6cda96",
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-CDE7A7A7B5.first.json",
+      "sha256": "bc7099346889dabb3d723f8de67893ce0a814ddb048ece613baa58e9905775f3",
+      "chars": 15678,
+      "reader": {
+        "agent": "/root/a_dev1_primary_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh"
+      }
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-CDE7A7A7B5.first.json",
+      "sha256": "05d3094da105f0eede72d687d75bee2de8e8f144f857c66709fba95ca23284cb",
+      "chars": 18181,
+      "reader": {
+        "agent": "/root/a_dev1_independent_retry2",
+        "model": "gpt-6.3-astra",
+        "effort": "xhigh",
+        "channel": "independent"
+      }
+    }
+  },
+  "read_sources": [
+    "ZH-CDE7A7A7B5"
+  ],
+  "cost": {
+    "start_utc": "2026-12-12T16:28:56.972580Z",
+    "recorded_utc": "2026-12-12T16:30:09.556976+00:00",
+    "wall_s": 72.584,
+    "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+    "read_commands": [
+      [
+        "2026-12-12T16:28:56.972580Z",
+        "cat outputs/primary/ZH-CDE7A7A7B5.first.json outputs/independent/ZH-CDE7A7A7B5.first.json inputs/ZH-CDE7A7A7B5.json"
+      ],
+      [
+        "2026-12-12T16:29:00.528326Z",
+        "python3 -c 'print(open(\"outputs/independent/ZH-CDE7A7A7B5.first.json\").read()[2050:9900],end=\"\")'"
+      ]
+    ],
+    "read_calls": 2,
+    "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+    "title_chars": 20,
+    "article_chars": 4174,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "input_json_chars": 4540,
+    "first_chars": {
+      "primary": 15678,
+      "independent": 18181
+    },
+    "tokens": null,
+    "amount": null,
+    "output_chars": 32116,
+    "extra_first_slice_chars": 7850,
+    "extra_first_slice_note": "首次合并cat显示中部截断，补调independent[2050:9900]，含重叠。first_chars为文件完整字符，不含重复，截断部分实际显示字符未知。"
+  },
+  "claims": 13,
+  "anchors": 92,
+  "verified_utc": "2026-12-12T16:30:09.560835+00:00",
+  "verification": "json roundtrip, exact quotes by source and Unicode offsets, primary and independent source linkage"
+}
