@@ -1,0 +1,147 @@
+{
+  "source_id": "ZH-91A3B44E4F",
+  "attempt": 2,
+  "source_sha": "cb678efd27199a7ad66560dc06e2f3a9c081e75053b03bb734604a9dc445083d",
+  "source_sha_scope": "inputs.article.sha",
+  "article_sha256": "b07bb7a02b8d69c534c9a84591d767bc1317eb97d1d4126babf69199dee89b07",
+  "input_sha256": "b43ddcd5b21faaf397ec2728b69b493179159347d57473d10234317f310771c8",
+  "batch": "dev1-03",
+  "reader": {
+    "agent": "/root/a_dev1_primary_retry2",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "read_sources": [
+    "ZH-91A3B44E4F"
+  ],
+  "process": "答主以系统开放到关闭解释最晚的九推，把夏令营、预推免视作两波考核。所给机会差异的关键是先有一批人拿到满意选择后不再竞争，而非明示的院校配额。",
+  "claims": [
+    {
+      "id": "c1",
+      "subject": "答主",
+      "object": "九推",
+      "stage": "推免系统期",
+      "type": "作者定义",
+      "statement": "粗略指系统开放后至整个系统关闭，认为较晚，未给某年准确日期。",
+      "evidence": [
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "大概可以理解为推免系统开放之后到整个系统关闭的这一段时间",
+          "field": "text",
+          "start": 12
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "subject": "答主",
+      "object": "夏令营",
+      "stage": "第一波",
+      "type": "作者意见",
+      "statement": "称夏令营通常竞争激烈，不少“92”学生通过面试拿到offer，双非四非机会相对少。未列具体项目或个人。",
+      "evidence": [
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "前后两波考核",
+          "field": "text",
+          "start": 53
+        },
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "不少92的学生会通过夏令营面试拿到offer",
+          "field": "text",
+          "start": 72
+        },
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "双非四非院校的学生机会就少一点",
+          "field": "text",
+          "start": 100
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "subject": "答主",
+      "object": "预推免",
+      "stage": "第二波",
+      "type": "作者解释",
+      "statement": "认为双非四非学生又有面试机会，原因是部分强手已经有offer不再继续竞争。",
+      "evidence": [
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "第二波面试的机会",
+          "field": "text",
+          "start": 132
+        },
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "一部分大佬已经拿到offer不再卷了",
+          "field": "text",
+          "start": 144
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "subject": "研究者",
+      "object": "竞争池构成",
+      "stage": "阶段迁移",
+      "type": "支持性推断",
+      "statement": "若强手停止报名或退出而项目仍有名额，后轮相对机会可能增加。若优秀者继续多投，或夏营同步消耗名额，申请竞争反而可能不降。“92”结合对比语境很可能指985、211背景。",
+      "evidence": [
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "不少92的学生",
+          "field": "text",
+          "start": 72
+        },
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "双非四非",
+          "field": "text",
+          "start": 100
+        },
+        {
+          "source_id": "ZH-91A3B44E4F",
+          "quote": "一部分大佬已经拿到offer",
+          "field": "text",
+          "start": 144
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "拿到offer后究竟从哪个环节退出？",
+      "discriminator": "同人夏营意向后仍报预推、已获面试再放弃或干脆不报各有不同影响；还需同院两轮计划。",
+      "query": "夏令营 拿到offer 不再报名 预推免 双非 剩余名额",
+      "executed": false
+    },
+    {
+      "question": "九推在不同来源中指系统确认还是临时补录？",
+      "discriminator": "查明确日期和补面、确认动作并存的通告与个人经历，避免把阶段名直接等同新考核。",
+      "query": "九推 系统开放 填报 补面 推免系统 关闭",
+      "executed": false
+    }
+  ],
+  "uncertainties": [
+    "无确切学校年份和正式规则，未说明九推一定有新面试。"
+  ],
+  "research_value": "用竞争者先获得机会后停止投入来解释后轮窗口，适合查申请人选择和剩余容量如何共同变化。",
+  "mode": "first",
+  "cost": {
+    "article_chars": 171,
+    "comment_chars": 0,
+    "comments": 0,
+    "first_reread_chars": 0,
+    "read_command": "python3 logs/primary/read_dev1.py first 21 22",
+    "write_command": "python3 logs/primary/record_dev1.py first < author judgments (stdin)",
+    "started_utc": "2026-12-12T11:48:37.206471+00:00",
+    "completed_utc": "2026-12-12T11:49:11.750678+00:00",
+    "shared_batch_seconds_to_prepare": 34.544207,
+    "time_note": "从本次共读命令至准备写入，组内区间重叠，不能累加。调用和输出字符见日志。",
+    "tokens": null,
+    "amount": null
+  }
+}

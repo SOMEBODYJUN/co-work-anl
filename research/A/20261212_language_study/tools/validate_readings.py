@@ -27,8 +27,9 @@ def main(lock=False):
                         if not q or q not in text:errors.append([rel,c.get('id'),'quote absent']);continue
                         if 'start' in e and text[e['start']:e.get('end',e['start']+len(q))]!=q:errors.append([rel,c.get('id'),'offset mismatch'])
                         if e.get('source_sha') and e['source_sha']!=source['sha']:errors.append([rel,c.get('id'),'evidence hash mismatch'])
-                complete=set(r.get('read_sources',[]))==set(source_rows)
-                if not complete:errors.append([rel,'reported read_sources differs from assigned thread'])
+                is_patch='.revision' in p.name and 'claims' not in r
+                complete=None if is_patch else set(r.get('read_sources',[]))==set(source_rows)
+                if complete is False:errors.append([rel,'reported read_sources differs from assigned thread'])
                 if arm in ('primary','independent') and p.name.endswith('.first.json'):
                     if rel in locks and locks[rel]!=digest:errors.append([rel,'FIRST FILE MODIFIED'])
                     elif rel not in locks:new.append({'path':rel,'source_id':sid,'sha256':digest})

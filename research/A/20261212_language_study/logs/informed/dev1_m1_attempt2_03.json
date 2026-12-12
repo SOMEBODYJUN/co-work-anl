@@ -1,0 +1,56 @@
+{
+  "reader": {
+    "agent": "/root/a_dev1_informed_retry2",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "attempt": 2,
+  "pair": 3,
+  "mode": "m1",
+  "reads": [
+    {
+      "utc": "2026-12-12T11:43:40.384230773Z",
+      "cmd": "date -u +%FT%T.%NZ; python3 logs/informed/read_m1.py first ZH-1A8B46F613 ZH-F468F6AAD7",
+      "exit_code": 0,
+      "wall": 3.9526e-05,
+      "chars": 2757
+    },
+    {
+      "utc": "2026-12-12T11:43:42.499510384Z",
+      "cmd": "date -u +%FT%T.%NZ; python3 logs/informed/read_m1.py full ZH-1A8B46F613 ZH-F468F6AAD7",
+      "exit_code": 0,
+      "wall": 4.191e-05,
+      "chars": 925
+    }
+  ],
+  "start_utc": "2026-12-12T11:43:40.384230773Z",
+  "end_utc": "2026-12-12T11:44:16.307925+00:00",
+  "shared_wall_s": 35.923695,
+  "write_command": "python3 logs/informed/lock_m1.py < reader judgments and read trace (stdin)",
+  "outputs": [
+    {
+      "sid": "ZH-1A8B46F613",
+      "primary_sha256": "98f11c39d1be8ef5b81eaf80fbfd4beec808b85591cd4f970a36e9a857d1df2a",
+      "input_sha256": "8d9d49cb35240e4030e90fcfea7df1fb092f7cdd969d4ddafc6aa2583b606ac5",
+      "claims": 7,
+      "quotes": 31,
+      "read_sources": 1,
+      "file": "outputs/m1/ZH-1A8B46F613.json",
+      "output_chars": 10210,
+      "sha256": "f4f62881b946349397d6a05ccf7677c39f0602afaac6142ad4b5c7a0fd1e3c41"
+    },
+    {
+      "sid": "ZH-F468F6AAD7",
+      "primary_sha256": "3aefca15f2c5438a1b8f8cb34db4c5f90725309e7e1f5056ed63744e07f01f91",
+      "input_sha256": "3e0826c806248019248dabe920cd13120c9685234224d29af5cbcc98897cc7dc",
+      "claims": 5,
+      "quotes": 14,
+      "read_sources": 1,
+      "file": "outputs/m1/ZH-F468F6AAD7.json",
+      "output_chars": 6473,
+      "sha256": "c121b4febfbf5a13ffcf242045505d154b87096cefe8e4869ecaf7320f71463d"
+    }
+  ],
+  "tokens": null,
+  "amount": null
+}

@@ -1,0 +1,135 @@
+{
+  "source_id": "ZH-6D55B6C893",
+  "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+  "article_sha256": "74fe7cb63ad5595a9805e591450d7bd4819a7537d887a733d62a267bc258e2f7",
+  "input_file_sha256": "90cc5d63cf320d0d4e57cbe9443f9c2a79043159b0d50e0a31fdcabf17edad6e",
+  "batch": "dev1-03",
+  "attempt": "attempt2",
+  "reader": {
+    "agent": "/root/a_dev1_independent_retry2",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "channel": "independent"
+  },
+  "read_sources": [
+    "ZH-6D55B6C893"
+  ],
+  "process": "答主把考研学硕与专硕的选择简化为考生的学习表现、预想试卷难度与学费差异。没有明确专业、院校或个人选择。",
+  "claims": [
+    {
+      "id": "ZH-6D55B6C893-I01",
+      "subject_object": "答主面向不同成绩者",
+      "stage": "报考选择",
+      "kind": "建议",
+      "statement": "学习好考学硕，成绩一般建议考专硕。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 0,
+          "end": 18,
+          "quote": "你学习好就考学硕，成绩一般建议考专硕"
+        }
+      ],
+      "basis_and_scope": "没有定义‘好’与‘一般’，不能给提问者贴成绩标签。"
+    },
+    {
+      "id": "ZH-6D55B6C893-I02",
+      "subject_object": "答主对学位类别的比较",
+      "stage": "入学考试与培养费用",
+      "kind": "答主判断",
+      "statement": "称学硕考英语一数学一，难度高，专硕一般考英语二数学二，较低，又称学硕收费低得多。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 19,
+          "end": 34,
+          "quote": "学硕考英语一数学一，难度比较高"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 35,
+          "end": 53,
+          "quote": "专硕一般考英语二数学二，难度相对较低"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 54,
+          "end": 65,
+          "quote": "学硕收费比专硕低一大截"
+        }
+      ],
+      "basis_and_scope": "‘一般’保留例外，缺学校、方向、年份和价格。不能把试卷难度直接换成录取难度。"
+    },
+    {
+      "id": "ZH-6D55B6C893-I03",
+      "subject_object": "报考人与项目",
+      "stage": "决定前的权衡",
+      "kind": "研究者推断",
+      "statement": "按这套看法，基础较弱又对费用敏感的人会面对冲突。若两类实际考同卷，原建议所依赖的难度差也会减弱。",
+      "evidence": [
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 47,
+          "end": 53,
+          "quote": "难度相对较低"
+        },
+        {
+          "source_id": "ZH-6D55B6C893",
+          "source_sha": "0b66ae2cecfe6f8a0fec9631f711fa51f65c0363dbe04c763523f0389b9d68e1",
+          "field": "text",
+          "start": 54,
+          "end": 65,
+          "quote": "学硕收费比专硕低一大截"
+        }
+      ],
+      "basis_and_scope": "需并看具体科目、名额和扣除奖助后的费用，未观察到考生实际取舍。"
+    }
+  ],
+  "questions": [
+    {
+      "question": "同校同方向的专硕学硕是否同卷，费用和录取压力如何？",
+      "change_evidence": "考试科目表、学制、收费奖助和各自统考名额，优先查专硕也考英一数一的反例。",
+      "query": "专硕 学硕 同卷 英一 数一 学费 名额 奖助"
+    }
+  ],
+  "uncertainties": [
+    "无具体考生、投递、分数和录取结局。"
+  ],
+  "research_value": "将泛化的择校建议拆为可核的考试科目、难度推断和成本判断，保留原话的适用条件。",
+  "cost": {
+    "article_chars": 65,
+    "comment_chars": 0,
+    "comments": 0,
+    "read_commands": [
+      "python3 logs/independent/attempt2.py read 23 24"
+    ],
+    "shared_read_indices": [
+      [
+        23,
+        24
+      ]
+    ],
+    "write_command": "python3 logs/independent/attempt2.py lock < manual JSON via stdin",
+    "shared_write_indices": [
+      23,
+      24
+    ],
+    "study_start_utc": "2026-12-12T11:33:13+00:00",
+    "start_utc": "2026-12-12T11:48:01.457210+00:00",
+    "record_utc": "2026-12-12T11:49:07.854367+00:00",
+    "read_to_record_wall_s": 66.397157,
+    "timing_scope": "首次显示至本次锁定请求，各篇窗口重叠，不累加。study_start为首个UTC实测时点，之前已开始读背景。",
+    "tokens": null,
+    "amount": null
+  }
+}
