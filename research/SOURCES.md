@@ -41,3 +41,7 @@
 用户直接提供 `01-RLEB_PPA_XeLaTeX_-_2026_09_21.zip`，SHA256为 `5b120e628dc3b465ef1f545b998b68b0713d4a6f9699c8472efa50bd50128ac3`。逐文件不变解包位于[原始投稿包](../发表成果整理/原始投稿包/)，本轮唯一活跃论文位于[RLEB](../发表成果整理/RLEB/README.md)。该包第3节已是秩亏Hamilton，而摘要/引言/结论/第四节仍含旧主例叙事；本轮按实际第3节统一，并将原2.7升为当前2.5。
 
 另附 Holder_RL_Formal_Manuscript.tex、匹配PDF、中文讲稿及9/25combined_candidate.pdf作为本轮可读输入，属于全局结构及值域等不同稿件，本轮未并入当前局部RLEB论文。旧来源清单的240个初始哈希、251个原件、178个ZIP成员及语义单元分母保持原身份；新增当前稿不表示历史全库清洗完成。外部论文仅在临时阅读区核查，仓库保留出处/定位，不复制出版社水印全文。
+
+## DD / PPA 深度研究交接包
+
+[研究源包](../history/sources/DD_Research_Handoff_2026-12-12_research_sources.zip)保存用户附件 `DD_GPT_Pro_Research_Handoff_2026-12-12.zip` 的 533 个原字节成员。原附件 SHA256 为 `38b41e5a0f3b2f695e44f003024e7f32af6b16bb1a5cb9dfbdbc0e6543c442f7`。四个已入库同字节版本复用仓库源文件，三份外部预印本只登记版本及原件哈希。[540 项逐文件去向](runs/RUN-20261209-application-frontier/HANDOFF_FILES.tsv)保留原解包路径及还原位置。归档包中的导航与清单保留附件文本，需补齐映射中的七项后再按原 `verify_bundle.py` 校验整包。入库只核来源与完整性。当前数学版本由 `CLAIMS.md` 及所列证明确定。
