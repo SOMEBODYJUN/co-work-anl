@@ -1,0 +1,166 @@
+{
+  "source_id": "TI-776DE352B3",
+  "source_sha": "ad5d722a2a1bb63cb2e4c28659cf83c432c93cc8a2f56934d9c8f4f18d510db1",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/TI-776DE352B3.json",
+    "sha256": "e82a01592aad4e679eef0718d265a4e62d922c01685cf88dde5f30b0faabbefc",
+    "chars": 1086
+  },
+  "reference_sha256": "fb2fb33065e963e269147c478368b7aba3c63c0448ae506f63fd64153ecc2e03",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_TI-776DE352B3.json",
+    "sha256": "fb2fb33065e963e269147c478368b7aba3c63c0448ae506f63fd64153ecc2e03",
+    "chars": 915
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_TI-776DE352B3.json",
+    "sha256": "a943d5aaf74dedde609259667c6b9fb28a620f5595e3599e07b0998c7e4c9d99",
+    "chars": 1427
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/TI-776DE352B3.first.json",
+      "sha256": "4737a4c784ce073ca153b99cc52014b00dda27565876a7b3f498f5d43ac03353",
+      "chars": 3530
+    },
+    "independent": {
+      "path": "outputs/independent/TI-776DE352B3.first.json",
+      "sha256": "f5c94fb136d5a13252bdf4df9a06e0f34cce466478b3644cdff3517b1940f267",
+      "chars": 3404
+    },
+    "m0": {
+      "path": "outputs/m0/TI-776DE352B3.json",
+      "sha256": "758bf7682de1d830126d94d6396c40523a15b117f48e386693c6bbc57ddf3896",
+      "chars": 4007
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/TI-776DE352B3.json",
+      "sha256": "1a2fbf4fb7f7982f86d63694876eac36599f9c112684ef00d35a69f7bdc9a630",
+      "chars": 4207
+    },
+    "m1": {
+      "path": "outputs/m1/TI-776DE352B3.json",
+      "sha256": "bc228e05835a3bfd0d73c8c552313ee4e88300fb1bf32bf0cab9bffaec31fe81",
+      "chars": 4608
+    },
+    "m2": {
+      "path": "outputs/m2/TI-776DE352B3.json",
+      "sha256": "d92cf13f77af2dd93a29d388230165b47e81324f2323070235929388b99083a2",
+      "chars": 5405
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "~"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    }
+  },
+  "initial_review": "收窄v4对I的D3满覆盖。I04和未决均知无可靠回复链，但process把两条均指定为向发帖人询问；属于对象过定，未捏造答复。参照D3的“并无回复”只应读为未见，D2两个年份也未构成两个相斥的事实。",
+  "findings": [
+    {
+      "kind": "actual_correction",
+      "arm": "independent -> m2",
+      "anchor": "I.process,I04 / M2.process,F05,uncertainties",
+      "judgment": "评论1“你”、评论2“您”都很可能指楼主，但两条parent_comment_id和is_author均空。I过程直称“都转向向发帖人询问”，超出I04的可能读法。M2改“都像在”并保留咨询方向反转，不删语境支持。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "primary,independent -> m0,m0_extra,m2; m1",
+      "anchor": "P.a / I01 / M0.a / M1.a / F01",
+      "judgment": "原称“2020夏令营数学系拟录取”只支持营相关结果信号。两首稿“夏令营后”可误用为闭营日期，M0取消这一多余限定，M1照录P。F01“营中”可理解为该营名下，不能反过来当作营期内。六稿均未推正式录取。"
+    },
+    {
+      "kind": "compatible_interpretation",
+      "arm": "m0; m1; m2",
+      "anchor": "M0.h / M1.questions[2] / I.questions[1] / F03,questions[3]",
+      "judgment": "“前景如何，联合培养政策出国怎么样呢”既可在接受前权衡，也可在打算去后规划。M0提出这对解释，M1单列确认时点的查证。I问关切是否构成约束，M2保留。P已有联培出国连读，不把F03分问或连读都计首次发现。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "m0_extra",
+      "anchor": "P.d,e,g / extra.process,g,uncertainties / M1.g / F05",
+      "judgment": "P和M0过程“反问”可误解成反诘，d早已正确将年份与通过同置疑问下。extra换中性询问。评论2“相关事项”比入营流程宽，extra与F05保留咨询范围，M1沿用P可能的入营流程解释。推免始终只见检索意图。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1; m2",
+      "anchor": "M1.h,research_value / F03,F05 / P.uncertainties / I04",
+      "judgment": "题名止于“前景如何”，涉及联培出国的13个字符仅正文有。M1和M2明确题名检索盲点；两评论meta各记一条子评论，正文均不可见。P和I已知缺失回复链，本次是具体化，F05还定位到meta。"
+    },
+    {
+      "kind": "summary_risk",
+      "arm": "m2",
+      "anchor": "F02 vs research_value",
+      "judgment": "F02说“很像本人”并列代问或跨校比较，研究价值称“拟录取者仍需”省略条件。按主读法成立，复用须带上F02，评论不是录取核实。"
+    }
+  ],
+  "common_check": "两条评论连同meta均核过。各稿都未把问年份算作确认，未造政策或回复。没有发现改变核心解释的全臂共同缺项。解释在M0首次出现而M2没写，不计融合丢失。",
+  "cost": {
+    "started_utc": "2026-12-12T17:38:46.847262Z",
+    "article_chars": 43,
+    "title_chars": 30,
+    "comments": 2,
+    "comment_chars": 53,
+    "draft_display_chars": 25161,
+    "displayed_chars": 28589,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/TI-776DE352B3.json && cat inputs/TI-776DE352B3.json",
+        "utc": "2026-12-12T17:38:46.847262Z",
+        "raw_chars": 1298
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_TI-776DE352B3.json analysis/dev2_eval_v4/initial_TI-776DE352B3.json outputs/primary/TI-776DE352B3.first.json outputs/independent/TI-776DE352B3.first.json outputs/m0/TI-776DE352B3.json outputs/m0_extra/TI-776DE352B3.json && cat analysis/dev2_eval_v4/reference_TI-776DE352B3.json analysis/dev2_eval_v4/initial_TI-776DE352B3.json outputs/primary/TI-776DE352B3.first.json outputs/independent/TI-776DE352B3.first.json outputs/m0/TI-776DE352B3.json outputs/m0_extra/TI-776DE352B3.json",
+        "utc": "2026-12-12T17:38:49.551462Z",
+        "raw_chars": 24562
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/TI-776DE352B3.json outputs/m2/TI-776DE352B3.json && cat outputs/m1/TI-776DE352B3.json outputs/m2/TI-776DE352B3.json",
+        "utc": "2026-12-12T17:38:52.553348Z",
+        "raw_chars": 13787
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:39:16.515997+00:00",
+    "seconds": 29.668735,
+    "output_chars": 6247
+  },
+  "utc": "2026-12-12T17:39:16.515997+00:00"
+}

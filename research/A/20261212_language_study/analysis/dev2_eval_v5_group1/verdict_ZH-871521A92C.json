@@ -1,0 +1,197 @@
+{
+  "source_id": "ZH-871521A92C",
+  "reader": "/root/dev2_eval_group1",
+  "model_requested": "gpt-6.3-astra/xhigh",
+  "utc": "2026-12-12T17:39:12.360242+00:00",
+  "scope": "开发知情裁决。按篇内完整输入与全稿判断，参照为有限区别，覆盖不等准确率。本篇各臂前自锁参照。",
+  "source": {
+    "path": "inputs/ZH-871521A92C.json",
+    "sha256": "451a25561a4d8a61630f19d07eaf4b785489c10e81a632461f700b38822e24ce",
+    "file_chars": 3862
+  },
+  "source_sha": "e55d9c77ca5fc33da1a0d127f231edcabe575eaf080ad36396446d73140ef9ce",
+  "read_sources": [
+    "ZH-871521A92C"
+  ],
+  "reference_path": "analysis/dev2_eval_v5_group1/reference_ZH-871521A92C.json",
+  "reference_sha256": "8dc5aaf388e86e63f12c8a8e8516d364b010dfb3600a81e9c115b28a14778104",
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-871521A92C.first.json",
+      "sha256": "e56b116ff244725c417111b6343c8ca12bd35240b6b65c3a8dbbb1f34e269607",
+      "file_chars": 8699,
+      "compact_chars": 2380
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-871521A92C.first.json",
+      "sha256": "90cebda9571b14707b5c0faaf450c7c090e7b935288a25ec104ee13200123570",
+      "file_chars": 27566,
+      "compact_chars": 6057
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-871521A92C.json",
+      "sha256": "8c52412caaed4cae9628c818b1f90827547566aa3d56a1f52951311856010abc",
+      "file_chars": 10651,
+      "compact_chars": 1340
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-871521A92C.json",
+      "sha256": "d9c5d8d9f8ccc444c104ab1ecb616780d5c513cd9b46e95858a02f09cecf28b8",
+      "file_chars": 12229,
+      "compact_chars": 1165
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-871521A92C.json",
+      "sha256": "5986bc12e10bda887fc022042c47c68ceaf9656a93886d1966a87cbb757e318b",
+      "file_chars": 11639,
+      "compact_chars": 1974
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-871521A92C.json",
+      "sha256": "ace742bbb47c00c7daa41774756465698099b1fd4bd91c1161dc0d9f5b77f6ba",
+      "file_chars": 21561,
+      "compact_chars": 4369
+    }
+  },
+  "legend": {
+    "+": "保留核心区别，可有隐含界限",
+    "~": "部分表达或范围风险",
+    "-": "缺少重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    }
+  },
+  "findings": [
+    {
+      "kind": "scope_clarification",
+      "arm": "primary → m0,m0_extra,m1,m2",
+      "anchor": "P process,e,uncertainties / M0 process / M1 process / I15 / M2 F7",
+      "judgment": "P说复试后双选但未把双选具体日期写死。原文复试过后的感受和双选段相邻，先后有语境可能，不能单靠行文排序。M0取消顺序暗示属澄清；M1写复试后描述，I与M2另区分收件与双选的先后。P、M0、M1仅写选到方向和导师，extra j、I15、F7补主观氛围及现场感受。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "independent,m0,m0_extra,m1,m2",
+      "anchor": "I03–04,06 / M0 g,h / M1 g–i / M2 F1–2,7",
+      "judgment": "适配疑虑早于密集失败。I和M0明确终面可能令原有考研意愿显形，M1对照两次担心起步晚与榜样作用。M2保留I的转向问题与机制，另将总估分接近纳入F7。多稿触及练过题型的熟悉度与迁移，M1把它作为408强项错觉的候选原因，未证实。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m0_extra,independent,m2",
+      "anchor": "extra i / I10,13 / M2 F5–6",
+      "judgment": "extra由880也不止880和英语作文另排说明资料名及套数不能当作精确剂量。I与M2的周60小时是六个9.5小时另加休息日3小时，列明未扣例外。"
+    },
+    {
+      "kind": "unsupported_generalization_narrowed",
+      "arm": "independent → m2",
+      "anchor": "I.research_value / M0 h / M2.research_value",
+      "judgment": "I写两科预期校准方向不同，数学131超模拟均值10，作者却说只考了131。模拟均值不能充当其预期分，数学和408的主观落差可能同向。M0明辨，M2保留反差而不认定校准方向。"
+    },
+    {
+      "kind": "already_supported",
+      "arm": "all",
+      "anchor": "P d,e / I11,14,16,questions / M2 F5,F7,questions,fusion_decisions",
+      "judgment": "379、半分差和他帖390等归属两稿均有。I第三问已要求核发布时间，M2结合针对27考研更新明确后补内容不得倒填，属具体化，非从零发现版本问题。未见关键解释被压掉。"
+    }
+  ],
+  "common_check": "回看无痛与失眠所在阶段、政治手册评价与建议以及我恨一页纸的指向。手册单看效率低与配合刷题可并存，I、M2保留。未见将致谢直接作采纳证据或将一周实习接入春招。",
+  "source_anchors": [
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 158,
+      "quote": "我不知道我适不适合走后端开发"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 338,
+      "quote": "无意间地脱口而出了自己想要考研的事实"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 1532,
+      "quote": "平时模拟的均分是121，最后只考了131"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 442,
+      "quote": "和估分差不多，只是没想到408这么低"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 793,
+      "quote": "880也不止880道题"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 3300,
+      "quote": "组内氛围也特别好"
+    },
+    {
+      "source_id": "ZH-871521A92C",
+      "field": "text",
+      "offset": 3458,
+      "quote": "针对27考研进行了更新"
+    }
+  ],
+  "cost": {
+    "batch_start_utc": "2026-12-12T17:35:51Z",
+    "started_utc": "2026-12-12T17:38:30Z",
+    "article_chars": 3498,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "cat inputs/ZH-871521A92C.json",
+      "python3 - (篇内六稿 json.loads 全字段紧凑展示，完全相同内容指向前稿，引文以来源顺序号、原短引显示并校对起止，省略重复定位、SHA。)",
+      "python3 - (hashlib.sha256 对应文件原字节，新件以 x 模式写入)"
+    ],
+    "scope": "正文及现存评论全读。compact_chars 为每稿按紧凑格式展示字符，不含预览、重复查证和工具外围文字，utc为本次写裁决时。未做跨篇。",
+    "tokens": null,
+    "price": null
+  }
+}
