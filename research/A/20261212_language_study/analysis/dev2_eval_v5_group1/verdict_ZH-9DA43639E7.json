@@ -1,0 +1,203 @@
+{
+  "source_id": "ZH-9DA43639E7",
+  "reader": "/root/dev2_eval_group1",
+  "model_requested": "gpt-6.3-astra/xhigh",
+  "utc": "2026-12-12T17:37:36.304985+00:00",
+  "scope": "开发知情裁决。按篇内完整输入与全稿判断，参照为有限区别，覆盖不等准确率。本篇各臂前自锁参照。",
+  "source": {
+    "path": "inputs/ZH-9DA43639E7.json",
+    "sha256": "4edadef9aa778b9735689830fc119e55956d1abc45315489f09f194d5e00f00f",
+    "file_chars": 22784
+  },
+  "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d",
+  "read_sources": [
+    "ZH-9DA43639E7"
+  ],
+  "reference_path": "analysis/dev2_eval_v5_group1/reference_ZH-9DA43639E7.json",
+  "reference_sha256": "01bf14939e6b7c812b88b76c22e610f2a6f26aeba8b3acd5df5521dfe6da147d",
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-9DA43639E7.first.json",
+      "sha256": "3e711aecdf4568f62f6b4dfcd683a3b6a7a4d6341875d88838dec3530b1d47a2",
+      "file_chars": 11854,
+      "compact_chars": 3703
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-9DA43639E7.first.json",
+      "sha256": "943c3e8eee3b5742f8bcb38e28249cd6058504e9eb3b19413cf1fd52d7afb8a0",
+      "file_chars": 31065,
+      "compact_chars": 6611
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-9DA43639E7.json",
+      "sha256": "5e069aaf11565fd9b7b6f32af65a5d450e152a122756fdf71707a284ab7622ba",
+      "file_chars": 14217,
+      "compact_chars": 1991
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-9DA43639E7.json",
+      "sha256": "9a154a69ed6598580d026f9b30814d22339764d59f5123db35ecc8f3dbe14018",
+      "file_chars": 16651,
+      "compact_chars": 1638
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-9DA43639E7.json",
+      "sha256": "e3e5f0a28ff18cbc3b136aaf135f670283d2df4fcb920c2d507bb00992a596bf",
+      "file_chars": 16736,
+      "compact_chars": 3157
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-9DA43639E7.json",
+      "sha256": "8e9207931f327b55afc9d154758ce0e11a7b60227af0b1b770ef05cdce601d34",
+      "file_chars": 30961,
+      "compact_chars": 6417
+    }
+  },
+  "legend": {
+    "+": "保留核心区别，可有隐含界限",
+    "~": "部分表达或范围风险",
+    "-": "缺少重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    }
+  },
+  "findings": [
+    {
+      "kind": "already_supported",
+      "arm": "all",
+      "anchor": "P a,b,g–j / I01–03,11–16 / M2 F1–3,10–14",
+      "judgment": "核心题源、二面代题、排名分母、商铺与类别及Hive一拆多均已有。P的作者解法能指文章所附解法，未断原创；M0改所附是澄清。I及M2按GMV、订单把数分解为数据分析，P已写业务备考，显式消歧有用。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "primary → m0,m0_extra,m1,m2",
+      "anchor": "P g / M0 g / M1 g / M2 F10",
+      "judgment": "P的末筛半数区间描述上限，未说成功运行取足半数。M0及M1核出30%-40漏百分号与gmv_ranl拼写，收窄到意图有实际价值；M2也停在意图。不能算从五等分已完成改为未完成。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "independent,m0,m0_extra,m1,m2",
+      "anchor": "I04–05,14–16 / M0 k,l / extra m–o / M1 k–o / M2 F3–5,12–14",
+      "judgment": "日差≤7含今天可达八日、活动首日日差为零及全同分重复在多路出现。I、新增回读和融合能区分首次时刻与自然日、演示点击与实际分区；M1也核出时刻问题。extra另指出登录间隔范例前后复用，外层过滤原时间并非窗口计算值。不能把各路重复发现当独立样本。"
+    },
+    {
+      "kind": "fusion_retention_and_new",
+      "arm": "m2",
+      "anchor": "F5–7,10 / questions",
+      "judgment": "保留P的ABCDABD和I的ABDCD，分别有后段或前段合格，被全路径排除。GMV原题版本问题也保留。F7独加按首日分组却展示log_date的错连风险，F10从字段无店号解释无法计算店级五档；F5零单活动消失亦见M1 l。未见重要解释被融合删除或新错改。"
+    }
+  ],
+  "common_check": "回查共同认可的留存与中位数示例。另有解法一投影未列shop_id、使用odd_mid却过滤mid；这加强示范未经验证的判断，不改备考来源，未列为各稿重要漏项。只作篇内文字与手算核对。",
+  "source_anchors": [
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 15630,
+      "quote": "这里放个类似的题目"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 15522,
+      "quote": "30%-40&#39;"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 14825,
+      "quote": "gmv_ranl"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 6949,
+      "quote": "order_time &gt;= act_time"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 9209,
+      "quote": "convert(aa.log_date,date)"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 9463,
+      "quote": "group by aa.first_date"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 13562,
+      "quote": "店铺类别(cate_id),店铺数量(mall_num)"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 637,
+      "quote": "where datediff(now(),t.log_time)"
+    },
+    {
+      "source_id": "ZH-9DA43639E7",
+      "field": "text",
+      "offset": 11417,
+      "quote": "sale_rank = mid"
+    }
+  ],
+  "cost": {
+    "batch_start_utc": "2026-12-12T17:35:51Z",
+    "started_utc": "2026-12-12T17:36:12Z",
+    "article_chars": 21819,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "cat inputs/ZH-9DA43639E7.json",
+      "python3 - (篇内六稿 json.loads 全字段紧凑展示，完全相同内容指向前稿，引文以来源顺序号、原短引显示并校对起止，省略重复定位、SHA。)",
+      "python3 - (hashlib.sha256 对应文件原字节，新件以 x 模式写入)"
+    ],
+    "scope": "正文及现存评论全读。compact_chars 为每稿按紧凑格式展示字符，不含预览、重复查证和工具外围文字，utc为本次写裁决时。未做跨篇。",
+    "tokens": null,
+    "price": null
+  }
+}

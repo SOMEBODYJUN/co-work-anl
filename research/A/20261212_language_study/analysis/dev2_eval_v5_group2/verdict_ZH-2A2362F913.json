@@ -1,0 +1,177 @@
+{
+  "source_id": "ZH-2A2362F913",
+  "source_sha": "3277ec185e845ad91625a727aed50fa18d96d6e5e0bb159f291bec64277e166d",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-2A2362F913.json",
+    "sha256": "be9a7f4f42f0c58e56e5e030ee095228380d042a865bb5865c76ba1689c0d594",
+    "chars": 959
+  },
+  "reference_sha256": "001f0b33a3d39c6b8e5c97f3adf1b585a022d554b9a60c75b374d4150766dac8",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-2A2362F913.json",
+    "sha256": "001f0b33a3d39c6b8e5c97f3adf1b585a022d554b9a60c75b374d4150766dac8",
+    "chars": 1056
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-2A2362F913.json",
+    "sha256": "ef9426a78aee891c504772e346fff6745c08c55206443f46ac2e287ff9f63b2f",
+    "chars": 1469
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-2A2362F913.first.json",
+      "sha256": "e4169e19dc7c1812559fc385b6f071027bd7d1def0f473f7580a1a774d03def3",
+      "chars": 5826
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-2A2362F913.first.json",
+      "sha256": "6d7bc06fd9c724a370d354f1578f1fa159360609e1379e32c2bebb2a9ab6623e",
+      "chars": 6262
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-2A2362F913.json",
+      "sha256": "7a7c86b4673bfab5697b153e60bc706290f90821e88b486b64ad332aacbd829b",
+      "chars": 6482
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-2A2362F913.json",
+      "sha256": "fb305c9c93dee1d9a1401c8a0ea7961535f4d5bc3b5f901d7c56103d9cc5f370",
+      "chars": 7948
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-2A2362F913.json",
+      "sha256": "ac2d096bd840b487d722b7478456fa6e1ad09417d2f01f854b1d598d678c5445",
+      "chars": 7515
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-2A2362F913.json",
+      "sha256": "9deeb89b497eb3f9d51c55428f6493581d6108ad53ce63f86416a13f54f08496",
+      "chars": 9221
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    }
+  },
+  "initial_review": "维持前四稿核心覆盖、M0.m的解释增量和extra的条件计数。补判M1重写过程时出现题目对象误读，M2新增的是检验问法和内容能否同时分别固定与变化。",
+  "findings": [
+    {
+      "kind": "useful_extension",
+      "arm": "independent; m0; m2",
+      "anchor": "I05,I07 / P.h–j / M0.m / F05–06",
+      "judgment": "“推着推着时间到了…最后拿了优营”P已分开结果与表现。I和M0把两者联起来检验必须证明收尾的说法，提出思路已足、他题或笔试贡献，I与M0都要求分项反馈，M2保留且明确未证失分。非修复P误判淘汰。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "m0; m0_extra; m2",
+      "anchor": "M0.d / extra.n / I02–03 / F02–03",
+      "judgment": "“巴拉巴拉…比如”提醒前段举例有概述成分，I03说当场说法有语境支持，M0与F03加逐字复现限制。P.d引文已有平行四边形法则，M0写明条件属细化。“想做”区别于最擅长，I02先有，extra和F02也分开；追问证明并非必然推翻“一般不会问特别深入”。"
+    },
+    {
+      "kind": "conditional_calculation",
+      "arm": "m0_extra; m1",
+      "anchor": "extra.o / M1.m,research_value",
+      "judgment": "明标老师1两轮、老师2四轮，前段“之后又让举一些例子说明”还嵌一次。按每组提问为一项且修课确认作引子，2+4+1=7。M1与extra各自恢复这个计数，不是两次不同发现或七场面试。"
+    },
+    {
+      "kind": "new_scope_risk",
+      "arm": "m1",
+      "anchor": "process vs f,c",
+      "judgment": "“被问修过的课和动力系统”容易增加一次独立问课或将修课坐实。原句“你修过动力系统这门课是吧，那说一下动力系统是研究的啥的”只有同一门，f及m仍正确作引子。另“文末把方向呼应归功于”位置不确，直接“因为…所以”在开头，文末推广建议。属局部压缩问题，未改核心归因层。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1",
+      "anchor": "n,questions[2]",
+      "judgment": "P.h已说约15分钟是面试时限。M1把最后一项可用时长受前项消耗发展为比较题序的研究问题，超过重复时限；没有证实提前就能答完。"
+    },
+    {
+      "kind": "retained_and_extended",
+      "arm": "m2",
+      "anchor": "F01,F04,F06 / questions[4],research_value",
+      "judgment": "保留I01实际面试支持活动机会，I02兴趣、I07替代评分与P.l的局部追问强于全程归因。P和I原有统一题库问题，融合把“这个系统”回指答者自选例子与统一追问次序拆开，提出不同例子后是否都问性质、证明的检验。"
+    }
+  ],
+  "common_check": "核前后举例、两位老师、英语要求、权重“应该”和离场后优营，六稿均未升级成录取、扣分或教师政策。未见共同漏掉改变研究结论的关键步骤。",
+  "cost": {
+    "started_utc": "2026-12-12T17:37:36.634426Z",
+    "article_chars": 656,
+    "title_chars": 18,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 43254,
+    "displayed_chars": 46738,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-2A2362F913.json && cat inputs/ZH-2A2362F913.json",
+        "utc": "2026-12-12T17:37:36.634426Z",
+        "raw_chars": 1020
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-2A2362F913.json analysis/dev2_eval_v4/initial_ZH-2A2362F913.json outputs/primary/ZH-2A2362F913.first.json outputs/independent/ZH-2A2362F913.first.json && cat analysis/dev2_eval_v4/reference_ZH-2A2362F913.json analysis/dev2_eval_v4/initial_ZH-2A2362F913.json outputs/primary/ZH-2A2362F913.first.json outputs/independent/ZH-2A2362F913.first.json",
+        "utc": "2026-12-12T17:37:39.890090Z",
+        "raw_chars": 21489
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m0/ZH-2A2362F913.json outputs/m0_extra/ZH-2A2362F913.json && cat outputs/m0/ZH-2A2362F913.json outputs/m0_extra/ZH-2A2362F913.json",
+        "utc": "2026-12-12T17:37:42.488805Z",
+        "raw_chars": 22040
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/ZH-2A2362F913.json outputs/m2/ZH-2A2362F913.json && cat outputs/m1/ZH-2A2362F913.json outputs/m2/ZH-2A2362F913.json",
+        "utc": "2026-12-12T17:37:45.097919Z",
+        "raw_chars": 24451
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:38:08.953874+00:00",
+    "seconds": 32.319448,
+    "output_chars": 6436
+  },
+  "utc": "2026-12-12T17:38:08.953874+00:00"
+}

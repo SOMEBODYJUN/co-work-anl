@@ -1,0 +1,177 @@
+{
+  "source_id": "ZH-9245A129AF",
+  "source_sha": "62bb10ee21da7809d823f685020365b5be3756877cf14b5f2ec785ac331ccecd",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-9245A129AF.json",
+    "sha256": "a9147c5e74410e708e5721ffe9769b88153f140576e557bfca00f24884d00990",
+    "chars": 868
+  },
+  "reference_sha256": "a4c25027d6270c0c411d00e55bc8cb11c8a33b4e232cc2ae7b0e994712652bc3",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-9245A129AF.json",
+    "sha256": "a4c25027d6270c0c411d00e55bc8cb11c8a33b4e232cc2ae7b0e994712652bc3",
+    "chars": 1100
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-9245A129AF.json",
+    "sha256": "c0c75003c11c4876f87484f264f6251056483d38d27ef074960f2666312211eb",
+    "chars": 1487
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-9245A129AF.first.json",
+      "sha256": "75d8bf3dab4b4f16b963b29d564b38743ffa5277e74aa7a1361d8b1bbf9b21df",
+      "chars": 4290
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-9245A129AF.first.json",
+      "sha256": "5acf4c01820364a0a03e585443ca24ec794097eaf2b5c7d8637b4607a8a1edac",
+      "chars": 4951
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-9245A129AF.json",
+      "sha256": "dcb36eec339fad20421a9c6f9f0004944dc2551c5ae17297a297ddcd38fb0a74",
+      "chars": 4751
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-9245A129AF.json",
+      "sha256": "b7050d574f392cb15d678f43680dc48b5a4e465f93fdc594b216c3cb6e7927b0",
+      "chars": 5307
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-9245A129AF.json",
+      "sha256": "3b1888854d05c8d3eaa1147dde0eba0024df8cbb97393384c384465bc0dd37d9",
+      "chars": 5691
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-9245A129AF.json",
+      "sha256": "66489cc66541af8cf543fc2ddf62d431b56fccad066dd8bb9c1c4689dd8a5f45",
+      "chars": 7151
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+"
+    }
+  },
+  "initial_review": "认可原核心覆盖、M0澄清与回望新增、extra对象限定。补判P.d的阶段标签确有误，旧判未列，M1继续沿用。D1中“三选二”只指三项中选第二项，文内未说录用三份。",
+  "findings": [
+    {
+      "kind": "actual_correction",
+      "arm": "primary -> m0,m0_extra,m2; independent; m1",
+      "anchor": "P.d.subject_stage / M0.d / I02 / M1.d,j,research_value / F02",
+      "judgment": "原文“随着年龄增长”说年龄。P标“工作年限增长后”，把可能相关的年资当作已给定的分层条件。M0恢复年龄，extra沿用；I02先有年龄，F02保留。M1.j首句虽说年龄，d仍标工龄，研究价值仍论年资；后者可作假设，未修复原标签。D4只评是否滥推行业普遍率或机构排序，不掩盖这个局部错误。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "primary -> m0,m1,m2",
+      "anchor": "P.process,h / M0.process,f / M1.process / F03,uncertainties",
+      "judgment": "“为了学东西”与“在个人长期的发展上”对应两个问题，P的“由…推进到”有变迁歧义但h已留界。后稿去歧。原句“不能说没用”在语境可委婉肯定，M0.f改可能有用贴近字面，P、I及M1、F03的承认有用不判实质错误。"
+    },
+    {
+      "kind": "new_overreach_then_repaired",
+      "arm": "m0 -> m0_extra",
+      "anchor": "process / a",
+      "judgment": "题目“应届生想做量化”限定讨论对象。M0过程称“应届生询问”，比P提问限定更实，暗置提问者身份；extra改为讨论应届生，修复M0引入的轻微越界。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "independent; m0,m1,m2",
+      "anchor": "I04–05 / M0.i / M1.i / F05",
+      "judgment": "“那时候…勃勃生机”是回望，I先提出时代机会与个人条件选择的替代解释，M2保留。M0及M1相对P新恢复末尾语气，后者将开头的时限与末尾并读。都未推成今日衰退。"
+    },
+    {
+      "kind": "clarification_and_repetition",
+      "arm": "m0_extra",
+      "anchor": "j / questions[2] / P.research_value",
+      "judgment": "低实盘贡献和高训练收益并存已见P研究价值、I05。extra把“这种类型研究”与“再一点经历”分开，追问同人失败研究怎样改变下次判断，避免跨团队当学习迁移。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1; m2",
+      "anchor": "M1.j,questions[2] / F05,questions[3]",
+      "judgment": "P问题已提职责和考核，M1发展为考核随资历变化与分工限制成果归属两种可比情形，I问题也问归属。F05从“站在实盘视角”提出看复盘却无操作权，与P问能否获反馈、I问能否实盘相接，增加可分辨情形，未声称本人交易。"
+    }
+  ],
+  "common_check": "全稿均保留三项选第二、带教、1％例示及有意义试错，未把策略例当业绩。M2保留两路转行、归属和权限问题。没有发现影响核心解释的全臂共同遗漏。",
+  "cost": {
+    "started_utc": "2026-12-12T17:36:35.527426Z",
+    "article_chars": 566,
+    "title_chars": 17,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 32141,
+    "displayed_chars": 35596,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-9245A129AF.json && cat inputs/ZH-9245A129AF.json",
+        "utc": "2026-12-12T17:36:35.527426Z",
+        "raw_chars": 929
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-9245A129AF.json analysis/dev2_eval_v4/initial_ZH-9245A129AF.json outputs/primary/ZH-9245A129AF.first.json outputs/independent/ZH-9245A129AF.first.json && cat analysis/dev2_eval_v4/reference_ZH-9245A129AF.json analysis/dev2_eval_v4/initial_ZH-9245A129AF.json outputs/primary/ZH-9245A129AF.first.json outputs/independent/ZH-9245A129AF.first.json",
+        "utc": "2026-12-12T17:36:38.312625Z",
+        "raw_chars": 16996
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m0/ZH-9245A129AF.json outputs/m0_extra/ZH-9245A129AF.json && cat outputs/m0/ZH-9245A129AF.json outputs/m0_extra/ZH-9245A129AF.json",
+        "utc": "2026-12-12T17:36:40.527613Z",
+        "raw_chars": 14716
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/ZH-9245A129AF.json outputs/m2/ZH-9245A129AF.json && cat outputs/m1/ZH-9245A129AF.json outputs/m2/ZH-9245A129AF.json",
+        "utc": "2026-12-12T17:36:43.261950Z",
+        "raw_chars": 18305
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:37:31.980759+00:00",
+    "seconds": 56.453333,
+    "output_chars": 6554
+  },
+  "utc": "2026-12-12T17:37:31.980759+00:00"
+}
