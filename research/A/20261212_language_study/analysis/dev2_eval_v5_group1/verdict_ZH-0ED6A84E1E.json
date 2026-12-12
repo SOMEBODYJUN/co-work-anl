@@ -1,0 +1,179 @@
+{
+  "source_id": "ZH-0ED6A84E1E",
+  "reader": "/root/dev2_eval_group1",
+  "model_requested": "gpt-6.3-astra/xhigh",
+  "utc": "2026-12-12T17:41:52.058819+00:00",
+  "scope": "开发知情裁决。按篇内完整输入与全稿判断，参照为有限区别，覆盖不等准确率。复用Main旧参照，另核原文，不回填旧参照。",
+  "source": {
+    "path": "inputs/ZH-0ED6A84E1E.json",
+    "sha256": "2a6e765ca09729e2504763ae9b683ba15e0eb5d1092cd76e0df4bd64d3591f4c",
+    "file_chars": 1111
+  },
+  "source_sha": "5e34547c40fbaefc9eea4d909858ed895a7da420074a8f4c7f3082f64f0b5b92",
+  "read_sources": [
+    "ZH-0ED6A84E1E"
+  ],
+  "reference_path": "analysis/dev2_eval_main/reference_ZH-0ED6A84E1E.json",
+  "reference_sha256": "2d65f0f56033a40b62a3f9d7ac32ed457a5e1047fbb882ebe67a81ac18c25bd7",
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-0ED6A84E1E.first.json",
+      "sha256": "d0752bda289de6a1ec0c823431d62305aaac856f142622b50b340cd8d28ec3a5",
+      "file_chars": 4976,
+      "compact_chars": 1770
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-0ED6A84E1E.first.json",
+      "sha256": "8362013811d6e4c26f984a75f9472cce8778f22b4197233eb0f40169f37e4852",
+      "file_chars": 10002,
+      "compact_chars": 2704
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-0ED6A84E1E.json",
+      "sha256": "cb9cd69ac5e2e00884ca743418260eeee480858af88a2edb2f897d73bffa22c3",
+      "file_chars": 6185,
+      "compact_chars": 983
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-0ED6A84E1E.json",
+      "sha256": "ec521c33ed094221a6e3df8ac4e94f6cc3433719a5c65556747e7b37a6f58bfe",
+      "file_chars": 7469,
+      "compact_chars": 1854
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-0ED6A84E1E.json",
+      "sha256": "ed94cd31d145cd32fec75fa89d4af5e32d9be25141d59de0e492cd709bf00cea",
+      "file_chars": 11868,
+      "compact_chars": 4096
+    }
+  },
+  "legend": {
+    "+": "保留核心区别，可有隐含界限",
+    "~": "部分表达或范围风险",
+    "-": "缺少重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    }
+  },
+  "findings": [
+    {
+      "kind": "already_supported",
+      "arm": "all",
+      "anchor": "P process,a–d,uncertainties / I01–06 / M2 F01–06",
+      "judgment": "第三人早届推荐、本人回顾合并成本和金融课经历、本人双学位登记、金融与应统比较均已分开。P未把顶岗认作已核机制或以导师推荐保证就业，后稿延续。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "independent,m0,m1,m2",
+      "anchor": "P b,c / I03–04,06 / M0 e / M1 e,f / M2 F03–04,06",
+      "judgment": "P有48分、退课和概率论对照，未展开股票建模反问及家庭背景职业泛化；M0补后文对‘这个’的回指、主要顾虑和可能自嘲，仍未处理背景泛化。I、M1、M2均能把股票建模困惑归入个人体验，把后台岗位偏好视为无核实概括。M1补不能推一般数学能力，M2补‘试图想’不证已交流。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1,m2",
+      "anchor": "M1 f,questions / M2 F05–07,questions",
+      "judgment": "P d已有国企名单例外，非从全公司不可信纠错。M1和M2均进一步区分学院登记和单位公示，M2指出即使调档降低被替换风险也无法验证学院同步、更新，提出检查原录入与修改时点。I07已有预期登记、岗位后变、未更新解释。"
+    },
+    {
+      "kind": "retained",
+      "arm": "m2",
+      "anchor": "F02–05,questions,question_scope",
+      "judgment": "保留I的成本与指代、双学位实际就业三种解释、两个原问题及P的跟踪问题。导师渠道与记录偏差可并存。合并不按相似查询条数计新发现，未见重大误改或解释删除。"
+    }
+  ],
+  "common_check": "本篇仅五稿，未见m0_extra，不作零分臂。复核‘后来真的放弃了’紧邻想与任课者谈话，不能据此填金融专硕撤报。后文讲家庭背景是泛化，不将私人关系插叙当就业因果，也不把调档判断套到早届推荐个案。",
+  "source_anchors": [
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 201,
+      "quote": "主要是我觉得那玩意我也学不会"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 289,
+      "quote": "股票怎么会跟二叉树和布朗运动有关"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 356,
+      "quote": "我也试图想跟程雪聊一聊，后来真的放弃了"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 619,
+      "quote": "在银行后台做数据分析，不会去做销售的"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 491,
+      "quote": "学院公布的毕业去向"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 649,
+      "quote": "国有企业的就业名单公示才百分百靠谱"
+    },
+    {
+      "source_id": "ZH-0ED6A84E1E",
+      "field": "text",
+      "offset": 566,
+      "quote": "其实我只是在里面实习过"
+    }
+  ],
+  "cost": {
+    "batch_start_utc": "2026-12-12T17:35:51Z",
+    "started_utc": "2026-12-12T17:41:32Z",
+    "article_chars": 738,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "cat inputs/ZH-0ED6A84E1E.json",
+      "cat analysis/dev2_eval_main/reference_ZH-0ED6A84E1E.json",
+      "python3 - (篇内六稿 json.loads 全字段紧凑展示，完全相同内容指向前稿，引文以来源顺序号、原短引显示并校对起止，省略重复定位、SHA。)",
+      "python3 - (hashlib.sha256 对应文件原字节，新件以 x 模式写入)"
+    ],
+    "scope": "正文及现存评论全读。compact_chars 为每稿按紧凑格式展示字符，不含预览、重复查证和工具外围文字，utc为本次写裁决时。未做跨篇。",
+    "tokens": null,
+    "price": null
+  }
+}

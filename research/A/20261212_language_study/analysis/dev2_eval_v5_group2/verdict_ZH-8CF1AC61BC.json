@@ -1,0 +1,160 @@
+{
+  "source_id": "ZH-8CF1AC61BC",
+  "source_sha": "c2df9afab734dcec4be2042b6608c59e2ead140b4b5b034b73eefa45218504b6",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-8CF1AC61BC.json",
+    "sha256": "ca99908afda5c41342ba9287d3011edc64388f186a921ce6efd73108b05889d6",
+    "chars": 426
+  },
+  "reference_sha256": "5896e043f9d06ac1ce3a63bd30240a713c8c9b1d00646b188fd4e1714313b147",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-8CF1AC61BC.json",
+    "sha256": "5896e043f9d06ac1ce3a63bd30240a713c8c9b1d00646b188fd4e1714313b147",
+    "chars": 902
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-8CF1AC61BC.json",
+    "sha256": "546519ec5afdb59b5a918bab51966f40a181922241e97ea160f082a15df197b2",
+    "chars": 1329
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-8CF1AC61BC.first.json",
+      "sha256": "6aff283e55b2271c1358d5258fe2867f4444dcf36205604161c5c53f2446ff16",
+      "chars": 3742
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-8CF1AC61BC.first.json",
+      "sha256": "feaf57127e7e0179f420977a701bcd2c5ad6ef65c409712fb3225187ba479518",
+      "chars": 3448
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-8CF1AC61BC.json",
+      "sha256": "a02149a8d6f44ef35a7488413a60f51898b3eb785d51bddd7ab731673b9755c5",
+      "chars": 4377
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-8CF1AC61BC.json",
+      "sha256": "2be81c6d80b3f5c270ad1e35c89728e1cc496c7eccb118915bcd313d5e08feea",
+      "chars": 4927
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-8CF1AC61BC.json",
+      "sha256": "ea30d801a5c91c693a973d91134702c2d986797898bbc9007b9e8b8a9f80dbe3",
+      "chars": 4710
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-8CF1AC61BC.json",
+      "sha256": "d7532db14594e15ba9027e36df7a83f559519e772ddb91da0706088c55d7da9f",
+      "chars": 5324
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "~"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "~"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "~"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    }
+  },
+  "initial_review": "认可v4识别M0群体辨析和extra同人行为新增。收窄P和I的D3，例外虽都提到，过程却将“不排除”抬成肯定存在，I03也这样写。M1沿用，M0和M2同时保留例外和模态。此项只判转述强度，后半“但这很少”确也支持答者倾向相信有例外。",
+  "findings": [
+    {
+      "kind": "unsupported_scope_removed",
+      "arm": "primary,independent -> m0,m0_extra,m2; m1",
+      "anchor": "P.process vs e / I.process,I03 / M0.process / M1.process,e / F03",
+      "judgment": "“当然不排除少部分高校只有九推，但这很少”支持少量例外可能。P“另有少量”、I“另有少数”、M1“承认少数”提高确定程度。P和M1的e保留让步，仍与过程有差。M0和M2把过程改“不排除”“可能”，extra延续。没有稿件列出实校或绝对化全部高校。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "primary -> m0,m1,m2",
+      "anchor": "P.d / M0.d / M1.d / I.process,uncertainties / F01–03",
+      "judgment": "P.d及M1.d“自称”可能误读为校方，但类型为答者归纳。M0直说没有校方自述，M2限定答主口径。“2019年问”在I过程偏实，I未决已区分文档与生效年，F01和过程限为输入标年，均未给当前规则。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m0; m0_extra",
+      "anchor": "P.c–h / M0.i / extra.j,questions[2]",
+      "judgment": "“好的高校”与“绝大部分高校”分别谈此前完成与此后手续，集合不保证相同。extra联读“不会等到”与“完成最后的录取”，把不等到九推再定校与是否后期填报拆开，找同人改选、撤回或继续填报。P已分时点，未误写个人退出。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1",
+      "anchor": "i,questions[2],research_value",
+      "judgment": "M1明确少数“只有九推”不等于后期仍招的全部。P已追问补录，M1再用同年同院系预留后期计划区分主动分批、被动补录和手续。即使delta只报澄清，这条问题仍有实质增量。"
+    },
+    {
+      "kind": "retained_and_extended",
+      "arm": "m2",
+      "anchor": "P.g,h / I04,questions[1] / F04,questions[4]",
+      "judgment": "两首稿已有实质定向、意向说得过满与手续确认的相容解释，I04“仍会有”改为可能存在空间更妥。M2保留首面、改选、补录和P的承诺失效，并以少数院系可能有大量对口名额解释学校数、名额数、个人目标集合为何不能互推。M1也区分人和学校分母，未走到匹配个人资格的反例。"
+    }
+  ],
+  "common_check": "逐稿保持“三个学校”原口径和同时、累计未明，不把走形式判为免手续。未证实九推与系统开放同日。学校总量与个人机会数的区别在两首稿未充分发展，但后稿已查出，非六稿共同遗漏。",
+  "cost": {
+    "started_utc": "2026-12-12T17:41:40.164520Z",
+    "article_chars": 131,
+    "title_chars": 10,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 26528,
+    "displayed_chars": 29185,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-8CF1AC61BC.json && cat inputs/ZH-8CF1AC61BC.json",
+        "utc": "2026-12-12T17:41:40.164520Z",
+        "raw_chars": 487
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-8CF1AC61BC.json analysis/dev2_eval_v4/initial_ZH-8CF1AC61BC.json outputs/primary/ZH-8CF1AC61BC.first.json outputs/independent/ZH-8CF1AC61BC.first.json outputs/m0/ZH-8CF1AC61BC.json outputs/m0_extra/ZH-8CF1AC61BC.json && cat analysis/dev2_eval_v4/reference_ZH-8CF1AC61BC.json analysis/dev2_eval_v4/initial_ZH-8CF1AC61BC.json outputs/primary/ZH-8CF1AC61BC.first.json outputs/independent/ZH-8CF1AC61BC.first.json outputs/m0/ZH-8CF1AC61BC.json outputs/m0_extra/ZH-8CF1AC61BC.json",
+        "utc": "2026-12-12T17:41:42.719931Z",
+        "raw_chars": 26990
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/ZH-8CF1AC61BC.json outputs/m2/ZH-8CF1AC61BC.json && cat outputs/m1/ZH-8CF1AC61BC.json outputs/m2/ZH-8CF1AC61BC.json",
+        "utc": "2026-12-12T17:41:44.798173Z",
+        "raw_chars": 13967
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:42:08.802663+00:00",
+    "seconds": 28.638143,
+    "output_chars": 6100
+  },
+  "utc": "2026-12-12T17:42:08.802663+00:00"
+}

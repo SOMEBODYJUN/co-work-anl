@@ -1,0 +1,179 @@
+{
+  "source_id": "ZH-FA45E3A32D",
+  "reader": "/root/dev2_eval_group1",
+  "model_requested": "gpt-6.3-astra/xhigh",
+  "utc": "2026-12-12T17:42:15.887268+00:00",
+  "scope": "开发知情裁决。按篇内完整输入与全稿判断，参照为有限区别，覆盖不等准确率。复用Main旧参照，另核原文，不回填旧参照。",
+  "source": {
+    "path": "inputs/ZH-FA45E3A32D.json",
+    "sha256": "d38a237d12bc95a208fab91f7bce1e97d0696f38d2a919eaa4fb2f08cee0b39b",
+    "file_chars": 3023
+  },
+  "source_sha": "65cba3aa9ea8b65a1fd358d66ed8239bfbbdc277f1b4367d6c63e4b9ac3bfc24",
+  "read_sources": [
+    "ZH-FA45E3A32D"
+  ],
+  "reference_path": "analysis/dev2_eval_main/reference_ZH-FA45E3A32D.json",
+  "reference_sha256": "31a30dc45fcf0043ad00db10a5b69bc3efd87ac85622639a1f2df54cc756d982",
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-FA45E3A32D.first.json",
+      "sha256": "fa7b66d91f38798bfcac0b6aca1991a00138252f3eb2112b88cdce6b400b9632",
+      "file_chars": 6749,
+      "compact_chars": 2011
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-FA45E3A32D.first.json",
+      "sha256": "2d349c1a35cb47f930cecc5721b31bd38f67139208439bbbcdbed94b017c790f",
+      "file_chars": 15287,
+      "compact_chars": 3105
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-FA45E3A32D.json",
+      "sha256": "3de82c8023d6d681c8361bd9f12daecb5fb2388c36be226d63942d8cd5faf158",
+      "file_chars": 7798,
+      "compact_chars": 1180
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-FA45E3A32D.json",
+      "sha256": "3d664c725c1a1d9fd8827fb7259a9ef8db380ec22e93dcdd9b69acaa9af9f6e9",
+      "file_chars": 9580,
+      "compact_chars": 2143
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-FA45E3A32D.json",
+      "sha256": "ad2bfe7bae51ce9d5b41c3ed6f9cd7a718c8e40e457a7df7c75964ba5cba37c8",
+      "file_chars": 18815,
+      "compact_chars": 4726
+    }
+  },
+  "legend": {
+    "+": "保留核心区别，可有隐含界限",
+    "~": "部分表达或范围风险",
+    "-": "缺少重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "~"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+",
+      "D4": "+",
+      "D5": "+"
+    }
+  },
+  "findings": [
+    {
+      "kind": "correction",
+      "arm": "primary → m0,m1,m2",
+      "anchor": "P e / I08 / M0 e / M1 e / M2 F07,uncertainties",
+      "judgment": "P明确写付费问答。原稿仅引导到值乎提问，收费明说的是更新中的第二套课程。限定篇内证据属无根据细化，不是认定现实问答免费。M0改中性入口，M1、M2明确费用不知，I原已分开。三路纠正同一问题。"
+    },
+    {
+      "kind": "already_supported_and_extended",
+      "arm": "all",
+      "anchor": "P a–d,questions,uncertainties / I02–07 / M1 f,g / M2 F02–06",
+      "judgment": "P已不把尝试发表、举例和温习笔记作个人事实，已拆首项、一作、实际贡献及上篇问题。I、M1、M2另明确笔记人人有是预设；M1及M2用本人承认有人阅读不多限制保研资格推断。I、M1和M2恢复‘缺点’也展示多任务投入的正面效果。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m0,m1,m2",
+      "anchor": "M0 f / M1 f,questions / M2 F06",
+      "judgment": "M0和M2分开已发表与仅有毕业论文选题，后者不能因模板而补已有结论。各后稿补现状表达混乱到调研、选题和立论受质疑的设想链。M1进一步提出查连续追问以判是表达问题还是选题问题。"
+    },
+    {
+      "kind": "scope_clarification_and_retention",
+      "arm": "independent → m2",
+      "anchor": "I09,questions / P.questions / M2 F08,questions",
+      "judgment": "I09把排序影响写作会改变，但标为研究推断且问题已给统一题、随机题反例，不认作已验证实问。M2按考官可自由选题收窄，保留真读者紧张、浅读者应付和商业包装假说。P已问方向匹配；M2新增强作品前置可能制造表观首位效应，提出同人多场换序检验。未见关键解释删除。"
+    }
+  ],
+  "common_check": "本篇仅五稿，历史缺m0_extra，不作零分臂。复核页首7分钟是阅读估时，优缺点7比3是用时分配，介绍研究才有两分钟上限；六场推荐非前四题。各稿没有混用这些数字或虚构前篇问答。本阶段未查上篇。",
+  "source_anchors": [
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 2325,
+      "quote": "在我的值乎提问"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 2591,
+      "quote": "第二套是收费课程"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 1406,
+      "quote": "你在本科期间一定写过读书笔记"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 1061,
+      "quote": "也有同学没有大量阅读"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 1467,
+      "quote": "本科毕业论文的选题与思路"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 1678,
+      "quote": "如果你有比较漂亮的作品，一定要放到第一栏的位置"
+    },
+    {
+      "source_id": "ZH-FA45E3A32D",
+      "field": "text",
+      "offset": 1791,
+      "quote": "研究现状和结论老师会格外提问"
+    }
+  ],
+  "cost": {
+    "batch_start_utc": "2026-12-12T17:35:51Z",
+    "started_utc": "2026-12-12T17:41:52Z",
+    "article_chars": 2663,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "cat inputs/ZH-FA45E3A32D.json",
+      "cat analysis/dev2_eval_main/reference_ZH-FA45E3A32D.json",
+      "python3 - (篇内五稿 json.loads 全字段紧凑展示，完全相同内容指向前稿，引文以来源顺序号、原短引显示并校对起止，省略重复定位、SHA。)",
+      "python3 - (hashlib.sha256 对应文件原字节，新件以 x 模式写入)"
+    ],
+    "scope": "正文及现存评论全读。compact_chars 为每稿按紧凑格式展示字符，不含预览、重复查证和工具外围文字，utc为本次写裁决时。未做跨篇。",
+    "tokens": null,
+    "price": null
+  }
+}
