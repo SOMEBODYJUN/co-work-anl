@@ -4,7 +4,7 @@
 
 Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATION.md→tools/study_status.py。研究子代理按protocol/READER_ENTRY.md，而非沿Main分析阅读。保存的Agent名是轨迹，不证明仍在线。
 
-本次从f6860e3恢复：dev1 primary24、independent24、M0 18、M1 24、M2 24；开发评价已存22篇。当前三席：dev2_primary用既存DEV2_OPERATIONS处理24篇首读、同上下文自纠及额外回读；dev2_independent隔离首读同24篇；dev1_synthesis_challenge已完成补2篇裁决与24篇有限评价复算/挑战，新增dev2_fusion只看两份锁定first及原文接续融合（不看M0/extra）。Main已完成整串字面合取的全库开发实测，保留未获改进的结果。旧agent不视作在线；保存任务名只是轨迹。动态数量以实际文件和Git SHA为准。
+上次从f6860e3恢复：dev1 primary24、independent24、M0 18、M1 24、M2 24；开发评价已存22篇。当前三席：dev2_primary用既存DEV2_OPERATIONS处理24篇首读、同上下文自纠及额外回读；dev2_independent隔离首读同24篇；dev1_synthesis_challenge已完成补2篇裁决与24篇有限评价复算/挑战，新增dev2_fusion只看两份锁定first及原文接续融合（不看M0/extra）。Main已完成整串字面合取的全库开发实测，保留未获改进的结果。旧agent不视作在线；保存任务名只是轨迹。动态数量以实际文件和Git SHA为准。
 
 工具：README_TOOLS.md给固定版本上游、全库检索与增量实测，缓存可重建。开发检索必须 --mask future，避免阅读dev2/holdout整族。方法冻结后才处理holdout。开发者测试与独立使用分开。
 
@@ -13,3 +13,11 @@ Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATI
 下一步：完成dev1的24篇原文裁决汇总（保留缺失M0与复启差异）；在dev2实际复用现行操作，锁两路first后再安排融合与原文评价。比较单人额外完整回读的真实效果与成本后冻结方法，再由新执行者检验holdout。独立工具使用需先锁研究问题，再比较各通道并回读证据；增量应说明真实事前或回顾模拟。
 
 当前案例发现、参照和评价解释仅在Main的analysis/与outputs/main_connections/；实验隔离通道禁止读取。角色入口不放当前答案。
+
+## 本次接续（从 d2d07b5 恢复）
+
+实际parseable计数：dev1已完成24篇有限裁决与补充挑战；dev2 P14/I18/M0 14/extra12/M2 0。全新三席dev2_primary_resume、dev2_independent_resume、dev2_fusion_resume接续剩余真实阅读及融合，由Main统一精确路径checkpoint。模型均为gpt-6.3-astra/xhigh。旧任务名不代表还在线。
+
+primary剩余索引14–23由新执行者首读，然后本人同上下文M0与extra；原索引12/13已存M0但缺extra，原执行者中断，保留缺件，不让新人补作同上下文。independent补索引2–7；融合只看原文和两锁first，齐件即做，其他臂不开放。Main先独立原文锁有限评价参照，再看本篇各稿；holdout仍不开放。
+
+每两篇或一项实物由Main保存核过路径和SHA后推送，receipt独立保存。当前恢复仓库/workspace/scratch/05276df537ec/college，输入及冻结first不覆盖。接续未宣称方法已验证或全任务完成。
