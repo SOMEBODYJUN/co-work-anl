@@ -1,0 +1,501 @@
+{
+  "entities": [
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:P001",
+      "kind": "P",
+      "name": "正文叙述者",
+      "role": "career_report_candidate"
+    },
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:P002",
+      "kind": "P",
+      "name": "师兄（作者转述）",
+      "role": "third_party_quoted"
+    },
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:OP001",
+      "kind": "OP",
+      "name": "RAG",
+      "role": "suggested_training_or_task"
+    },
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:OP002",
+      "kind": "OP",
+      "name": "微调",
+      "role": "suggested_training_or_task"
+    },
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:OP003",
+      "kind": "OP",
+      "name": "部署",
+      "role": "suggested_training_or_task"
+    },
+    {
+      "attrs": {},
+      "id": "ZH-81239201A7:OP004",
+      "kind": "OP",
+      "name": "求职材料",
+      "role": "suggested_training_or_task"
+    }
+  ],
+  "goal": "从全文与评论恢复对升学和个人发展研究有实际价值的信息：具体主体、阶段、经历、动作、条件、机会/结果、合理推断、可比较关系和可操作准备建议；不把建议或他人经历当作者事实。",
+  "links": [
+    {
+      "basis": "XF006",
+      "finding": "不同职业个案实际被问项目实现细节和训练/数据，带项目Demo PPT；这是非教程式实际评价证据。",
+      "left": "ZH-81239201A7",
+      "right": "ZH-7D06E30BB2",
+      "status": "supported_comparison",
+      "type": "behavior_comparison"
+    },
+    {
+      "basis": "V4已完整读真实企业技术面试九题，证据涉及个人简历项目实现；不证明原广告课程或其薪资主张。",
+      "finding": null,
+      "left": "ZH-81239201A7:P001",
+      "right": "ZH-7D06E30BB2:OP002",
+      "status": "supported_comparison",
+      "type": "behavior_comparison"
+    }
+  ],
+  "memo": "混合个人自报、师兄转述、广告和可操作职业建议。仅少量个人发展事实，不创建虚假项目绩效。具体任务作为岗位要求/训练方案候选，可与真实求职材料比较。 新的真实职业面试记录已挂接为对照：作品和实现细节实际进入评价，仍不可把教程任务当本人绩效。",
+  "questions": [
+    {
+      "expected_update": "不同人对照，不能证实课程因果",
+      "priority": "medium",
+      "question": "查实际求职者具体项目、面试问题和真实结果，验证作品/岗位匹配机制",
+      "target": "career_case",
+      "trigger": "本文混合推广，未报完整轨迹"
+    }
+  ],
+  "reading_map": [
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 160,
+      "record_ids": [
+        "ZH-81239201A7:R0001"
+      ],
+      "semantic_delta": [
+        {
+          "feature": "job_preference",
+          "record": "ZH-81239201A7:R0001",
+          "value": "曾偏核心训练组"
+        }
+      ],
+      "source_id": "ZH-81239201A7",
+      "start": 0,
+      "status": "read",
+      "topic": "初始求职观念"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 481,
+      "record_ids": [
+        "ZH-81239201A7:R0002",
+        "ZH-81239201A7:R0003"
+      ],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 160,
+      "status": "read",
+      "topic": "师兄建议"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 991,
+      "record_ids": [
+        "ZH-81239201A7:R0004",
+        "ZH-81239201A7:R0005",
+        "ZH-81239201A7:R0006",
+        "ZH-81239201A7:R0007",
+        "ZH-81239201A7:R0014"
+      ],
+      "semantic_delta": [
+        {
+          "feature": "major_origin",
+          "record": "ZH-81239201A7:R0004",
+          "value": "机械转行"
+        },
+        {
+          "feature": "job_result",
+          "record": "ZH-81239201A7:R0005",
+          "value": "自称找到实习后入职AI大模型工作"
+        },
+        {
+          "feature": "compensation_raw",
+          "record": "ZH-81239201A7:R0006",
+          "value": "30k"
+        }
+      ],
+      "source_id": "ZH-81239201A7",
+      "start": 481,
+      "status": "read",
+      "topic": "推广和自报结果"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 1261,
+      "record_ids": [
+        "ZH-81239201A7:R0008"
+      ],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 991,
+      "status": "read",
+      "topic": "岗位划分"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 2080,
+      "record_ids": [
+        "ZH-81239201A7:R0009",
+        "ZH-81239201A7:R0010",
+        "ZH-81239201A7:R0011"
+      ],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 1261,
+      "status": "read",
+      "topic": "训练项目建议及推广"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 2371,
+      "record_ids": [
+        "ZH-81239201A7:R0013"
+      ],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 2080,
+      "status": "read",
+      "topic": "渠道"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 2670,
+      "record_ids": [
+        "ZH-81239201A7:R0012"
+      ],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 2371,
+      "status": "read",
+      "topic": "简历模板"
+    },
+    {
+      "delta": "",
+      "delta_scope": "从本轮实际成品按原文位置反投影；并非独立模型逐段调用日志",
+      "end": 2975,
+      "record_ids": [],
+      "semantic_delta": [],
+      "source_id": "ZH-81239201A7",
+      "start": 2670,
+      "status": "read",
+      "topic": "结尾推广"
+    }
+  ],
+  "records": [
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 93,
+          "field": "text",
+          "quote": "我研一那会也这样",
+          "source_id": "ZH-81239201A7",
+          "start": 85
+        }
+      ],
+      "feature": "job_preference",
+      "id": "ZH-81239201A7:R0001",
+      "kind": "observation",
+      "mode": "self_report",
+      "object": null,
+      "phase": "grad_year1",
+      "scope": "",
+      "value": "曾偏核心训练组"
+    },
+    {
+      "actor": "ZH-81239201A7:P002",
+      "evidence": [
+        {
+          "end": 257,
+          "field": "text",
+          "quote": "第一眼只看两件事",
+          "source_id": "ZH-81239201A7",
+          "start": 249
+        }
+      ],
+      "feature": "proposition",
+      "id": "ZH-81239201A7:R0002",
+      "kind": "claim",
+      "mode": "reported_third_party",
+      "object": null,
+      "phase": "past",
+      "scope": "作者转述，非市场统计",
+      "value": "用人方看能否把模型用起来和做成产品；训练岗少、其他团队缺人"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 433,
+          "field": "text",
+          "quote": "那天回去我彻底明白了",
+          "source_id": "ZH-81239201A7",
+          "start": 423
+        }
+      ],
+      "feature": "preference_change",
+      "id": "ZH-81239201A7:R0003",
+      "kind": "event",
+      "mode": "self_report",
+      "object": null,
+      "phase": "past",
+      "scope": "",
+      "value": "从核心训练执着转向应用作品"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 934,
+          "field": "text",
+          "quote": "机械转行成功入职30k",
+          "source_id": "ZH-81239201A7",
+          "start": 923
+        }
+      ],
+      "feature": "origin_raw",
+      "id": "ZH-81239201A7:R0004",
+      "kind": "observation",
+      "mode": "self_report",
+      "object": null,
+      "phase": "past",
+      "scope": "自述“机械转行”；未说明本科专业/原岗位",
+      "value": "机械转行"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 934,
+          "field": "text",
+          "quote": "找到了实习，最后机械转行成功入职30k",
+          "source_id": "ZH-81239201A7",
+          "start": 915
+        }
+      ],
+      "feature": "job_result",
+      "id": "ZH-81239201A7:R0005",
+      "kind": "observation",
+      "mode": "self_report",
+      "object": null,
+      "phase": "past",
+      "scope": "未报日期、机构、合同",
+      "value": "自称找到实习后入职AI大模型工作"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 943,
+          "field": "text",
+          "quote": "30k的AI大模型工作的",
+          "source_id": "ZH-81239201A7",
+          "start": 931
+        }
+      ],
+      "feature": "compensation_raw",
+      "id": "ZH-81239201A7:R0006",
+      "kind": "observation",
+      "mode": "self_report",
+      "object": null,
+      "phase": "past",
+      "scope": "未明确工资周期/币种/税前税后",
+      "value": "30k"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 920,
+          "field": "text",
+          "quote": "我就是靠着白嫖来的商业实战项目，找到了实习",
+          "source_id": "ZH-81239201A7",
+          "start": 899
+        }
+      ],
+      "feature": "proposition",
+      "id": "ZH-81239201A7:R0007",
+      "kind": "claim",
+      "mode": "promotional_attribution",
+      "object": null,
+      "phase": "report",
+      "scope": "",
+      "value": "自称靠商业实战项目找到实习，推广免费课/资料；缺独立项目和招聘证据"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 1013,
+          "field": "text",
+          "quote": "大模型实习大致分几条路",
+          "source_id": "ZH-81239201A7",
+          "start": 1002
+        }
+      ],
+      "feature": "proposition",
+      "id": "ZH-81239201A7:R0008",
+      "kind": "claim",
+      "mode": "advice",
+      "object": null,
+      "phase": "general",
+      "scope": "",
+      "value": "应用/Infra/训练对齐/多模态/数据评测为作者岗位划分"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 1512,
+          "field": "text",
+          "quote": "至少做召回命中率、引用准确性，再把失败案例分三类写出来",
+          "source_id": "ZH-81239201A7",
+          "start": 1485
+        }
+      ],
+      "feature": "task_requirement_candidate",
+      "id": "ZH-81239201A7:R0009",
+      "kind": "claim",
+      "mode": "advice",
+      "object": "ZH-81239201A7:OP001",
+      "phase": "general",
+      "scope": "非作者实际完成动作",
+      "value": "切分/召回重排/引用；命中、引用准确、失败案例评测"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 1629,
+          "field": "text",
+          "quote": "用同一套测试集A/B对比，给出准确率或通过率",
+          "source_id": "ZH-81239201A7",
+          "start": 1607
+        }
+      ],
+      "feature": "task_requirement_candidate",
+      "id": "ZH-81239201A7:R0010",
+      "kind": "claim",
+      "mode": "advice",
+      "object": "ZH-81239201A7:OP002",
+      "phase": "general",
+      "scope": "非作者实际完成动作",
+      "value": "数据清洗/SFT、显存耗时及同测试集base对照"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 1693,
+          "field": "text",
+          "quote": "做吞吐、延迟、并发曲线出图的压测",
+          "source_id": "ZH-81239201A7",
+          "start": 1677
+        }
+      ],
+      "feature": "task_requirement_candidate",
+      "id": "ZH-81239201A7:R0011",
+      "kind": "claim",
+      "mode": "advice",
+      "object": "ZH-81239201A7:OP003",
+      "phase": "general",
+      "scope": "非作者实际完成动作",
+      "value": "API/压测/并发/量化或缓存对比/Docker及Demo"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 2620,
+          "field": "text",
+          "quote": "吞吐提升了xx%，TP99下降了xx%",
+          "source_id": "ZH-81239201A7",
+          "start": 2601
+        }
+      ],
+      "feature": "task_requirement_candidate",
+      "id": "ZH-81239201A7:R0012",
+      "kind": "claim",
+      "mode": "advice",
+      "object": "ZH-81239201A7:OP004",
+      "phase": "general",
+      "scope": "非作者实际完成动作",
+      "value": "目标、设计、指标、链接与复现；xx%为占位非实绩"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 2361,
+          "field": "text",
+          "quote": "候选人摘要+证据链接",
+          "source_id": "ZH-81239201A7",
+          "start": 2351
+        }
+      ],
+      "feature": "proposition",
+      "id": "ZH-81239201A7:R0013",
+      "kind": "claim",
+      "mode": "advice",
+      "object": null,
+      "phase": "general",
+      "scope": "",
+      "value": "公开作品、公开题和内推摘要+证据链接"
+    },
+    {
+      "actor": "ZH-81239201A7:P001",
+      "evidence": [
+        {
+          "end": 646,
+          "field": "text",
+          "quote": "配套10+个商业项目实战",
+          "source_id": "ZH-81239201A7",
+          "start": 634
+        }
+      ],
+      "feature": "proposition",
+      "id": "ZH-81239201A7:R0014",
+      "kind": "claim",
+      "mode": "promotional_claim",
+      "object": null,
+      "phase": "report",
+      "scope": "",
+      "value": "10+商业实战是宣传中的课程规模，不计作者完成项目数"
+    }
+  ],
+  "schema": "agent-reading-3.0",
+  "searches": [
+    {
+      "finding_id": "XF006",
+      "query_ref": "ZH-81239201A7",
+      "relation": "behavior_comparison",
+      "target_thread_id": "ZH-7D06E30BB2"
+    }
+  ],
+  "source_type": "career_advice_with_promotional_claims",
+  "thread_id": "ZH-81239201A7"
+}

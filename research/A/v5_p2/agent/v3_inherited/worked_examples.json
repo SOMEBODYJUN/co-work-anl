@@ -1,0 +1,551 @@
+[
+  {
+    "thread_id": "ZH-1339832528",
+    "note": "开发案例的局部示范；非独立测试输入",
+    "entities": [
+      {
+        "id": "ZH-1339832528:P001",
+        "kind": "P",
+        "name": "正文叙述者",
+        "role": "actual_applicant",
+        "attrs": {}
+      }
+    ],
+    "records": [
+      {
+        "id": "ZH-1339832528:R0012",
+        "kind": "inference",
+        "actor": "ZH-1339832528:P001",
+        "object": null,
+        "phase": "summer→pre",
+        "feature": "rank_pct_change",
+        "value": {
+          "summer": 10.447761194029852,
+          "pre": 4.477611940298507,
+          "change_pp": -5.970149253731344
+        },
+        "mode": "derived_or_conditional",
+        "scope": "不同排名时点",
+        "evidence": [
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 229,
+            "end": 254,
+            "quote": "夏令营时前五学期排名7/67，预推免时排名3/67"
+          }
+        ],
+        "rule": "相同报告分母67；前者范围前五学期，后者精确范围未知"
+      },
+      {
+        "id": "ZH-1339832528:R0154",
+        "kind": "inference",
+        "actor": "ZH-1339832528:P001",
+        "object": null,
+        "phase": "pre",
+        "feature": "risk_set",
+        "value": {
+          "listed": 17,
+          "initial_listed": 9,
+          "initial_or_later_progress_lower": 10,
+          "available_lower": 8,
+          "attended_lower": 6,
+          "cancelled": 1,
+          "no_followup": 1,
+          "availability_not_established": 8,
+          "not_initial_listed_and_no_later_attendance_evidence": 7
+        },
+        "mode": "derived_or_conditional",
+        "scope": "17个列名申请；8个明确可考、1取消、8可考性未建立（含1无后续）；6实际参加是下界；未列初审不能直接编码失败",
+        "evidence": [
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1190,
+            "end": 1285,
+            "quote": "预推免投递院校：中山大学、华南理工大学、华中科技大学、武汉大学、湖南大学、厦门大学、浙江大学、华师、同济、交大自动化（因为数学没有预推免）、复旦类脑、南大、南开、天大、北师大、哈工威、山大。"
+          },
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1285,
+            "end": 1321,
+            "quote": "初审通过院校：中山、华工、华科、湖大、华师、南开、天大、北师大、哈工威。"
+          },
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1771,
+            "end": 1783,
+            "quote": "山大：最早开始面试的学校"
+          },
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1449,
+            "end": 1454,
+            "quote": "遂放弃复试"
+          },
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1327,
+            "end": 1344,
+            "quote": "天大在九月下旬发邮件说不组织复试了"
+          },
+          {
+            "source_id": "ZH-1339832528",
+            "field": "text",
+            "start": 1396,
+            "end": 1412,
+            "quote": "到系统填报完也没有任何复试的消息"
+          }
+        ],
+        "rule": "枚举17并连接末段；已知初审或后续进展9+山大，实际6+撞期2"
+      }
+    ]
+  },
+  {
+    "thread_id": "ZH-C17615F554",
+    "note": "开发案例的局部示范；非独立测试输入",
+    "entities": [
+      {
+        "id": "ZH-C17615F554:P001",
+        "kind": "P",
+        "name": "正文叙述者",
+        "role": "current_student",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-C17615F554:OP001",
+        "kind": "OP",
+        "name": "萃英选拔",
+        "role": "internal_selection",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-C17615F554:RE001",
+        "kind": "RE",
+        "name": "深度学习解PDE/球面求解课题",
+        "role": "research_experience",
+        "attrs": {}
+      }
+    ],
+    "records": [
+      {
+        "id": "ZH-C17615F554:R0019",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": null,
+        "phase": "year1_sem1",
+        "feature": "task",
+        "value": {
+          "task": "适应数学学习",
+          "action": "请教舍友题目/定理/推导；周末自习",
+          "personal_role": "self_reported_action",
+          "result": "期末成绩改善",
+          "support": "舍友",
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 422,
+            "end": 445,
+            "quote": "不会的题、定理、推导等等，毫不要脸的请教舍友赵"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0020",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": null,
+        "phase": "before_selection",
+        "feature": "task",
+        "value": {
+          "task": "四级准备",
+          "action": "复习约1月",
+          "personal_role": "self_reported_action",
+          "result": "508",
+          "support": null,
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 791,
+            "end": 801,
+            "quote": "四级稍微复习了一个月"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0024",
+        "kind": "inference",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:OP001",
+        "phase": "year1_sem2",
+        "feature": "alternative_path",
+        "value": "组合条件而非纯绩点路径",
+        "mode": "derived_or_conditional",
+        "scope": "仅该次自述选拔",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 736,
+            "end": 751,
+            "quote": "作者当时并没有过了纯绩点的要求"
+          },
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 817,
+            "end": 825,
+            "quote": "四级分数为508"
+          },
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 826,
+            "end": 833,
+            "quote": "这就过了第一关"
+          }
+        ],
+        "rule": "结合自述的规则与结果；不由约3.7断言精确GPA"
+      },
+      {
+        "id": "ZH-C17615F554:R0032",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:RE001",
+        "phase": "year1_to2",
+        "feature": "task",
+        "value": {
+          "task": "研究方向与任务选择",
+          "action": "原拟代数，改选导师，主动请求挑战性深度学习课题",
+          "personal_role": "self_reported_action",
+          "result": null,
+          "support": "导师给题、学长帮助",
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 1670,
+            "end": 1695,
+            "quote": "敢问杰青要一个具有挑战的、与深度学习有关的科研课题"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0033",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:RE001",
+        "phase": "year2",
+        "feature": "task",
+        "value": {
+          "task": "方法学习",
+          "action": "学习BSDE/deep BSDE、英文文献，约两个月",
+          "personal_role": "self_reported_action",
+          "result": "自报懵懂理解",
+          "support": "学长",
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 1967,
+            "end": 1995,
+            "quote": "刚入门的BSDE方法和deep BSDE就足足看了两个月"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0034",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:RE001",
+        "phase": "year2",
+        "feature": "task",
+        "value": {
+          "task": "实现",
+          "action": "理解已有代码，尝试球面方程求解，自己写/跑代码",
+          "personal_role": "self_reported_action",
+          "result": null,
+          "support": null,
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 1890,
+            "end": 1898,
+            "quote": "自己写代码跑代码"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0035",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:RE001",
+        "phase": "year2",
+        "feature": "task",
+        "value": {
+          "task": "方法比较",
+          "action": "自写Monte Carlo与DL方法对照",
+          "personal_role": "self_reported_action",
+          "result": null,
+          "support": null,
+          "validation": "报告做过对照，未披露指标/结果",
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 1899,
+            "end": 1915,
+            "quote": "自己写蒙特卡洛方法与DL方法对照"
+          }
+        ]
+      },
+      {
+        "id": "ZH-C17615F554:R0036",
+        "kind": "behavior",
+        "actor": "ZH-C17615F554:P001",
+        "object": "ZH-C17615F554:RE001",
+        "phase": "year2",
+        "feature": "task",
+        "value": {
+          "task": "研究困难与推广",
+          "action": "遇奇异性问题，尝试理解原理和理论推广",
+          "personal_role": "self_reported_action",
+          "result": "完成情况未知",
+          "support": null,
+          "validation": null,
+          "independent_design": null
+        },
+        "mode": "self_report",
+        "scope": "",
+        "evidence": [
+          {
+            "source_id": "ZH-C17615F554",
+            "field": "text",
+            "start": 1918,
+            "end": 1929,
+            "quote": "又遇到解决奇异性的难题"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "thread_id": "TI-8A2C33F4DF",
+    "note": "开发案例的局部示范；非独立测试输入",
+    "entities": [
+      {
+        "id": "TI-8A2C33F4DF:P001",
+        "kind": "P",
+        "name": "正文叙述者",
+        "role": "recommendation_experience_candidate",
+        "attrs": {}
+      }
+    ],
+    "records": [
+      {
+        "id": "TI-8A2C33F4DF:R0013",
+        "kind": "inference",
+        "actor": "TI-8A2C33F4DF:P001",
+        "object": null,
+        "phase": "cycle",
+        "feature": "narrator_resolution",
+        "value": "前九项朋友即正文作者，非第二人",
+        "mode": "derived_or_conditional",
+        "scope": "确定局部主体",
+        "evidence": [
+          {
+            "source_id": "TI-8A2C33F4DF",
+            "field": "text",
+            "start": 400,
+            "end": 419,
+            "quote": "这个人就是我，我所罗列的也全部都是事实"
+          }
+        ],
+        "rule": "末段明确回指"
+      },
+      {
+        "id": "TI-8A2C33F4DF:R0014",
+        "kind": "inference",
+        "actor": "TI-8A2C33F4DF:P001",
+        "object": null,
+        "phase": "year1_sem1",
+        "feature": "rank_comparison",
+        "value": {
+          "half_hypothetical": 24,
+          "rate_approx": 21
+        },
+        "mode": "derived_or_conditional",
+        "scope": "分流rank不等实际资格rank",
+        "evidence": [
+          {
+            "source_id": "TI-8A2C33F4DF",
+            "field": "text",
+            "start": 87,
+            "end": 118,
+            "quote": "分流排名48%，哪怕比例除以2，都在学院保研率之外（约21%）"
+          }
+        ],
+        "rule": "按作者假设48/2=24>约21"
+      }
+    ]
+  },
+  {
+    "thread_id": "ZH-81239201A7",
+    "note": "开发案例的局部示范；非独立测试输入",
+    "entities": [
+      {
+        "id": "ZH-81239201A7:P001",
+        "kind": "P",
+        "name": "正文叙述者",
+        "role": "career_report_candidate",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-81239201A7:OP001",
+        "kind": "OP",
+        "name": "RAG",
+        "role": "suggested_training_or_task",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-81239201A7:OP002",
+        "kind": "OP",
+        "name": "微调",
+        "role": "suggested_training_or_task",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-81239201A7:OP003",
+        "kind": "OP",
+        "name": "部署",
+        "role": "suggested_training_or_task",
+        "attrs": {}
+      },
+      {
+        "id": "ZH-81239201A7:OP004",
+        "kind": "OP",
+        "name": "求职材料",
+        "role": "suggested_training_or_task",
+        "attrs": {}
+      }
+    ],
+    "records": [
+      {
+        "id": "ZH-81239201A7:R0009",
+        "kind": "claim",
+        "actor": "ZH-81239201A7:P001",
+        "object": "ZH-81239201A7:OP001",
+        "phase": "general",
+        "feature": "task_requirement_candidate",
+        "value": "切分/召回重排/引用；命中、引用准确、失败案例评测",
+        "mode": "advice",
+        "scope": "非作者实际完成动作",
+        "evidence": [
+          {
+            "source_id": "ZH-81239201A7",
+            "field": "text",
+            "start": 1485,
+            "end": 1512,
+            "quote": "至少做召回命中率、引用准确性，再把失败案例分三类写出来"
+          }
+        ]
+      },
+      {
+        "id": "ZH-81239201A7:R0010",
+        "kind": "claim",
+        "actor": "ZH-81239201A7:P001",
+        "object": "ZH-81239201A7:OP002",
+        "phase": "general",
+        "feature": "task_requirement_candidate",
+        "value": "数据清洗/SFT、显存耗时及同测试集base对照",
+        "mode": "advice",
+        "scope": "非作者实际完成动作",
+        "evidence": [
+          {
+            "source_id": "ZH-81239201A7",
+            "field": "text",
+            "start": 1607,
+            "end": 1629,
+            "quote": "用同一套测试集A/B对比，给出准确率或通过率"
+          }
+        ]
+      },
+      {
+        "id": "ZH-81239201A7:R0011",
+        "kind": "claim",
+        "actor": "ZH-81239201A7:P001",
+        "object": "ZH-81239201A7:OP003",
+        "phase": "general",
+        "feature": "task_requirement_candidate",
+        "value": "API/压测/并发/量化或缓存对比/Docker及Demo",
+        "mode": "advice",
+        "scope": "非作者实际完成动作",
+        "evidence": [
+          {
+            "source_id": "ZH-81239201A7",
+            "field": "text",
+            "start": 1677,
+            "end": 1693,
+            "quote": "做吞吐、延迟、并发曲线出图的压测"
+          }
+        ]
+      },
+      {
+        "id": "ZH-81239201A7:R0012",
+        "kind": "claim",
+        "actor": "ZH-81239201A7:P001",
+        "object": "ZH-81239201A7:OP004",
+        "phase": "general",
+        "feature": "task_requirement_candidate",
+        "value": "目标、设计、指标、链接与复现；xx%为占位非实绩",
+        "mode": "advice",
+        "scope": "非作者实际完成动作",
+        "evidence": [
+          {
+            "source_id": "ZH-81239201A7",
+            "field": "text",
+            "start": 2601,
+            "end": 2620,
+            "quote": "吞吐提升了xx%，TP99下降了xx%"
+          }
+        ]
+      }
+    ]
+  }
+]

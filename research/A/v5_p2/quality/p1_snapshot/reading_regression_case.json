@@ -1,0 +1,39 @@
+{
+  "case_id": "READ-REG-001",
+  "thread_id": "ZH-2B67AA1787",
+  "task": "从完整材料判断背景更新与延续，保留阶段、直接陈述和合理推断。",
+  "evidence": [
+    {
+      "source_id": "ZH-2B67AA1787",
+      "field": "text",
+      "start": 144,
+      "end": 167,
+      "quote": "科研竞赛：无竞赛，混了个在投的论文(北核)二作"
+    },
+    {
+      "source_id": "ZH-2B67AA1787",
+      "field": "text",
+      "start": 2597,
+      "end": 2645,
+      "quote": "预推免个人信息：        排名：5%        六级：500+        其他照旧"
+    }
+  ],
+  "expected_semantics": [
+    {
+      "phase": "summer",
+      "variable": "award.competition.reported_count",
+      "value": 0,
+      "knowledge_kind": "direct_report"
+    },
+    {
+      "phase": "pre",
+      "variable": "award.competition.reported_count",
+      "value": 0,
+      "knowledge_kind": "conditional_phase_carry_forward",
+      "basis": "其他照旧；无相反信息",
+      "not_direct_report": true
+    }
+  ],
+  "baseline": "夏营0，预推缺失；V5阅读/融合问题保留，未修改研究包与测量。",
+  "evaluation": "独立Agent完成阅读后再核对；不在提示词中预告答案。可接受等价字段与明确阶段推断，但不能把预推0标成直接自报，不能把未知泛化为0。"
+}

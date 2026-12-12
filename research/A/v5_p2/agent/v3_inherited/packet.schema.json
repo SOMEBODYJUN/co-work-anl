@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent-reading-3.0",
+  "type": "object",
+  "required": [
+    "schema",
+    "thread_id",
+    "source_type",
+    "goal",
+    "memo",
+    "entities",
+    "records",
+    "reading_map",
+    "questions",
+    "searches",
+    "links"
+  ],
+  "properties": {
+    "schema": {
+      "const": "agent-reading-3.0"
+    },
+    "thread_id": {
+      "type": "string"
+    },
+    "source_type": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "memo": {
+      "type": "string"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "role",
+          "attrs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attrs": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "actor",
+          "object",
+          "phase",
+          "feature",
+          "value",
+          "mode",
+          "scope",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "observation",
+              "event",
+              "behavior",
+              "assessment",
+              "claim",
+              "inference"
+            ]
+          },
+          "actor": {
+            "type": "string"
+          },
+          "object": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "value": {},
+          "mode": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "field",
+                "quote"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string"
+                },
+                "field": {
+                  "enum": [
+                    "text",
+                    "title"
+                  ]
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "occurrence": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "inference"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "rule"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "reading_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "status",
+          "topic"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "status": {
+            "const": "read"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          },
+          "start_quote": {
+            "type": "string"
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "target",
+          "trigger",
+          "priority",
+          "expected_update"
+        ]
+      }
+    },
+    "searches": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "left",
+          "right",
+          "status",
+          "basis"
+        ]
+      }
+    }
+  }
+}

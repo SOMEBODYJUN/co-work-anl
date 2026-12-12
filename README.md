@@ -1,27 +1,37 @@
-# College Analysis
+# College Analysis｜升学研究工作室
 
-研究真实升学机会。把文章、评论、制度材料和可复查的量化证据连起来，回答申请者在什么项目、条件和阶段获得什么机会，以及新证据怎样改变申请选择。
+用真实升学材料研究申请者、招生者、项目条件与选择过程，发展能够深读、推断、跨篇连接、测量和检验数学关系的方法，并服务实际升学判断。
 
-## 接手顺序
+## 先读，再继续
 
-1. 先读 [研究认知传承](research/knowledge_transfer/README.md)，再读 [HANDOFF](HANDOFF.md) 和 [AGENTS](AGENTS.md)。
-2. 进入 [A 语言研究](studios/A/README.md)、[B 量化研究](studios/B/README.md) 或 [C 联合试验](studios/C/README.md)。
-3. 从本线的证据、已跑命令和剩余问题接续。三条线用共享版本衔接，可以按研究问题交替推进。
+1. 全文读 [研究认知传承](research/knowledge_transfer/01_研究认知传承.md)，理解实际问题、成功操作和失败原因。
+2. 读 [本次回读修正](verification/READING_REVIEW.md)。主文与旧报告中仍有历史叙述，使用前要核准后续更正和实际数据。
+3. 读 [当前断点](HANDOFF.md)、[工作规则](AGENTS.md)、[当前决策](prompts/CURRENT_DECISIONS.md)，再进入对应工作室。原文、代码、失败结果都有直接入口。
 
-## 打开工作区
+## 研究与资产
 
-使用对话提供的 `work.py`。Token 文件放在仓库外。三个工作室较小时可以直接完整检出。
+| 入口 | 内容 |
+| --- | --- |
+| [A 工作室](studios/A/README.md) | 整体理解、支持性推断、跨篇关系与独立纠错；已有三轮实验和 V5-p2 实物。 |
+| [B 工作室](studios/B/README.md) | 真实测量、变量与因子、数学关系及现实应用；已有冻结数据、脚本与正负结果。 |
+| [C 工作室](studios/C/README.md) | 共享试验位置，保留已有局部对账；问题与安排由当轮研究决定。M 仍保留未来连接接口。 |
+| [认知原件](research/knowledge_transfer/README.md) | 认知包全部七个文件，包含历轮修正、101项教训及历史选录。 |
+| [当前数据说明](data/current/README_先读这里.md) | 冻结 SQLite、宽表、端点、时间与来源边界。正文、评论原样导出在 `data/sources/`。 |
+| [综合研究报告](research/synthesis/20261211_full_report.md) | 既有研究及其适用范围；不是本轮重新完成的实验。 |
+| [恢复入口](verification/RECOVERY.md) / [缺件](MISSING.md) | 实际命令和缺失原件。冻结文件在副本运行，不覆盖。 |
+
+## 打开与核验
+
+使用对话提供的 `work.py`；Token 文件放在仓库外。
 
 ```sh
 python3 /path/to/work.py --repo ./college-analyses open \
   --branch college-analyses --token-file /path/to/token.txt --full
+cd college-analyses
+python3 scripts/verify_package.py
+python3 scripts/inspect_source.py ZH-6EE06AADEA --thread
 ```
 
-此分支从本次交接建立新根。GitHub 仓库公开。完整认知原件、原始语料、冻结数据库、历史对话和实验原件在两份受控交接附件中。下面的 SHA-256 用于取回材料后确认同一版本。研究脚本和工作室记录使用受控解包目录作为输入。
+两份交接包的原始语料、数据库、历史对话、代码和实验资产均已恢复到本树。根说明、当前决策与清单按现状更新，原版本逐字节保存在 `verification/handoff_original/`。逐文件版本和 SHA 见 [FILE_MANIFEST.csv](FILE_MANIFEST.csv)。
 
-| 附件 | ZIP 的 SHA-256 |
-| --- | --- |
-| `College_Analysis_认知传承补充包.zip` | `d83a632fdb6b899b6a491564a26674525514b7ce42d93f1ea5ba404255ed2cc3` |
-| `College_Analysis_Handoff_20261211.zip` | `b81fe099a3ab687436afab4f5c52217776826603e03ea5a41db238d84dfaa104` |
-
-入库检查与数值复核见 [交接核验记录](verification/INTAKE.md)。完成实质阶段后及时提交，记录本阶段得到的结果、原件位置、适用范围和下一步。
+用户已明确授权这两个包的全部内容公开发布，见 [发布记录](verification/PUBLICATION.md)。分支保留上一轮建立的新根，本次沿现有提交追加。读完材料、导入文件和程序校验各有记录；这些不代表新研究者的阅读能力或新方法已通过迁移验证。完成实质阶段及时提交，继续研究从实际问题选择操作与验证方式。
