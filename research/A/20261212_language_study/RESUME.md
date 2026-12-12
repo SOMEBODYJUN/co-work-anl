@@ -25,3 +25,7 @@ primary剩余索引14–23由新执行者首读，然后本人同上下文M0与e
 ## 当前接续：从916a377恢复
 
 新环境已通过附带work.py open/start --resume恢复Boss1。核对dev2 P24/I24/M0 24/extra22/M2 12；已派三席指定模型分别补剩余融合、dev2 M1、从dev1原文自主锁问题与全库连接。Main继续dev2原文参照及各臂实际比较。holdout仍未开放，原件和first均不覆盖。当前路径为/workspace/scratch/8e2470096dae/college-analyses；日志main_v4记录真实恢复和派发。旧代理名不表示仍在线。
+
+## 当前接续：从 a3065da 恢复
+
+已用附带work.py open及start --resume恢复Boss1。dev2两路first、M0、M1、M2各24，extra22；完整六臂裁决已存4篇。本轮三席gpt-6.3-astra/xhigh：dev2_eval_group1补前10篇、group2补后10篇的全稿原文裁决；connections_follow_v5接续既有自主问题、挑战两源理解并追新证据。Main核比较与真实成本，候选方法待dev2结果后冻结再开holdout。当前holdout未开放，first和历史原件不覆盖。精确轨迹logs/main_v5/recovery.json；旧代理名不视为在线。
