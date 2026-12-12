@@ -106,6 +106,18 @@ func run() int {
 		}
 		return 0
 	}
+	if len(args) > 0 && args[0] == "setup" {
+		for _, arg := range args[1:] {
+			if arg == "--help" || arg == "-h" {
+				fmt.Println("Usage: cage setup [--disk GB] [--memory GB] [--cpus N]")
+				return 0
+			}
+			if arg == "--preinstall" || strings.HasPrefix(arg, "--preinstall=") {
+				fmt.Fprintln(os.Stderr, "Cage provides the base tools. Install Codex CLI from the workbench after setup.")
+				return 2
+			}
+		}
+	}
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		fmt.Print(help)
 		return 0
@@ -708,7 +720,7 @@ func run() int {
 		if allocation, err := cage.LoadResourceAllocation(path); err == nil && allocation.LimitsNotice() != "" {
 			fmt.Fprintln(os.Stderr, allocation.LimitsNotice())
 		}
-		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", "24", "--preinstall=node,python,chromium,gh,claude,code-server"}, args[1:]...)
+		args = append([]string{"setup", "--memory", fmt.Sprint(memory), "--cpus", fmt.Sprint(cpus), "--disk", "24", "--preinstall=" + cli.CageBaseTools}, args[1:]...)
 	}
 	if args[0] == "up" || args[0] == "login" {
 		result := cli.Main([]string{"run", "true"}, cli.Stdio())
@@ -749,15 +761,7 @@ func containerInstallScript(kind string) (string, error) {
 		return cage.GuestSetup, nil
 	case "tools":
 		script := "set -e\nexport CLAUDE_CAGE=1\n" + cage.APTBootstrapScript + "\n" + cage.ToolInstallPrelude()
-		enabled := map[string]bool{"NODE": true, "PYTHON": true, "CHROMIUM": true, "GH": true, "CLAUDE": true, "CODE_SERVER": true}
-		for _, name := range []string{"PYTHON", "NODE", "RUBY", "RUST", "GOLANG", "DOCKER", "CHROMIUM", "GH", "CLAUDE", "OPENCODE", "CODEX", "VIBE", "PI", "CODE_SERVER", "CODE_CLAUDE", "CODE_OPENCODE", "CODE_CODEX", "CODE_VIBE", "MCP_CHROME", "MCP_PLAYWRIGHT"} {
-			value := "0"
-			if enabled[name] {
-				value = "1"
-			}
-			script += "export AGENT_VM_INSTALL_" + name + "=" + value + "\n"
-		}
-		return script + agentvm.SetupScript, nil
+		return script + cli.CageBaseToolExports() + agentvm.SetupScript, nil
 	default:
 		return "", fmt.Errorf("container-install-script tools|services")
 	}

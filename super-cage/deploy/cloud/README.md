@@ -2,7 +2,7 @@
 
 本目录面向部署 Super Cage 的维护者。云端运行控制服务和持久容器，本地客户端通过 SSH 使用工作台。容器文件系统、浏览器资料、开发工具及网络出口留在服务器；控制端口保持回环监听。运行边界见[云端使用指南](../../docs/guide/cloud.md)。
 
-这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Debian 13 基础层，完整工具与 Super Cage 服务继续使用仓库中的共同安装脚本。基础层本身不能当作完整工作环境交付。本轮镜像与实机验证使用 Linux amd64；终端、浏览器、编辑器及 Claude Desktop 的 Chat/Code 安装路径可在无 KVM 容器内运行，依赖嵌套虚拟机的 Cowork 不在支持承诺内。Desktop 已验证安装、启动及欢迎页，未使用真实第三方账户验收聊天。
+这里提供开发构建材料，尚未发布云端镜像或安装包。`Dockerfile.guest` 构建 Debian 13 基础层。运行完整环境还需要安装下文的工具和 Codex Cage 服务。容器中的 ChatGPT 桌面应用和 Codex CLI 需要单独验收。
 
 ## 从 Super Cage 侧栏部署
 
@@ -86,10 +86,10 @@ CAGE_CONTAINER_ENGINE="$cage_engine" \
 _output/bin/cage container-install-script tools |
   "$cage_engine" exec --interactive --user cage --workdir /home/cage "$CAGE_BUILD_CONTAINER" bash -l
 _output/bin/cage container-install-script services |
-  "$cage_engine" exec --interactive --user cage --workdir /home/cage "$CAGE_BUILD_CONTAINER" zsh -l
+  "$cage_engine" exec --interactive --user cage --workdir /home/cage "$CAGE_BUILD_CONTAINER" bash -l
 ```
 
-第一步仅选择 Python、Node、Chromium、Claude Code 和 code-server，复用 `ToolInstallPrelude` 与 `agent-vm.setup.sh`；第二步复用 `GuestSetup`。服务安装需要容器内 systemd 正在运行，不能把第二步直接塞进普通 `Dockerfile RUN`。容器模式跳过 zram；Chromium 沙箱保持开启。基础层将容器内 systemd 的 `DefaultTasksMax` 设为 `infinity`，单个服务不再受默认百分比派生的小限额约束。运行工作环境由宿主父 slice 实施 16384 个进程／线程的硬上限；容器创建时把同一数值和配置中的 CPU、内存写入容器 scope，已有容器在启动前把这三项更新到当前数值，更新失败时拒绝启动；独立镜像构建仍使用 2 CPU、4 GiB 内存、512 个进程／线程的预算。初始化浏览器资料的 `StartScript` 留到工作环境首次启动，不能在基础镜像内预建浏览器密码或控制凭据。
+第一步安装 Python、Node.js、Chromium、GitHub CLI 和 code-server，复用 `ToolInstallPrelude` 与 `agent-vm.setup.sh`。第二步复用 `GuestSetup`。两步均使用 Bash。Codex CLI 由用户在工作台中按需安装。服务安装需要容器内 systemd 正在运行，不能把第二步直接塞进普通 `Dockerfile RUN`。容器模式跳过 zram；Chromium 沙箱保持开启。基础层将容器内 systemd 的 `DefaultTasksMax` 设为 `infinity`，单个服务不再受默认百分比派生的小限额约束。运行工作环境由宿主父 slice 实施 16384 个进程／线程的硬上限；容器创建时把同一数值和配置中的 CPU、内存写入容器 scope，已有容器在启动前把这三项更新到当前数值，更新失败时拒绝启动；独立镜像构建仍使用 2 CPU、4 GiB 内存、512 个进程／线程的预算。初始化浏览器资料的 `StartScript` 留到工作环境首次启动，不能在基础镜像内预建浏览器密码或控制凭据。
 
 在 rootless Docker 中，systemd 的启动入口为：
 
@@ -101,7 +101,7 @@ exec /sbin/init
 
 这些命令只能在已经配置为私有用户、PID、IPC、网络和 cgroup 命名空间的容器中执行。容器采用 `/run`、`/tmp` 临时文件系统，只额外提供 `/dev/fuse`、`/dev/net/tun` 以及用户命名空间内的 `SYS_ADMIN`、`NET_ADMIN`。工作环境由 Super Cage 创建，使用 `network=none` 和专门的宿主父 slice 限额；镜像构建容器的联网与生命周期由构建步骤单独管理。引擎将容器主机名固定为 `cage`，并添加 `cage:127.0.1.1` 别名，保证无默认网络时也能解析自身主机名。容器可管理自己的 cgroup 子层，CPU、内存和 PID 硬上限须放在它看不到的宿主父层。启动核对同时读取父 slice 和容器 scope：容器 scope 是客机 cgroup 命名空间的根，宿主以 `nsdelegate` 挂载 cgroup2 时，内核拒绝从命名空间内部写入根上的文件（`/sys/kernel/cgroup/delegate` 列出的除外，其中不含 `memory.max`、`cpu.max`、`pids.max`），所以客机改不了这一层，读数可信；核对这一层是为了发现创建时的旧值把实际上限压在父层之下，硬上限仍由父层承担。
 
-提交完整镜像前，仅清理本次新建构建容器：停止 SSH 和 Super Cage 服务，移除生成的 SSH host keys、`cage_authorized_keys`、journal、APT 缓存和临时下载，将 `/etc/machine-id` 清空。确认其中没有账户文件、浏览器控制凭据、浏览器密码、Claude 登录态、代理凭据或用户项目，再停止并提交镜像，记录 SHA-256 image ID。不得对已有工作环境执行这一清理；已有容器的整个可写文件系统都属于持久数据。
+提交完整镜像前，仅清理本次新建构建容器：停止 SSH 和 Super Cage 服务，移除生成的 SSH host keys、`cage_authorized_keys`、journal、APT 缓存和临时下载，将 `/etc/machine-id` 清空。确认其中没有账户文件、浏览器控制凭据、浏览器密码、Codex 或其他应用登录资料、代理凭据或用户项目，再停止并提交镜像，记录 SHA-256 image ID。不得对已有工作环境执行这一清理；已有容器的整个可写文件系统都属于持久数据。
 
 脚本默认生成本地 `cage-guest:development` 镜像，并在 `_output/cloud-images/build.*` 保存 image ID、导出的 `cage-guest.tar`、`SHA256SUMS`、安装脚本和日志。成功后只回收当轮创建的构建容器与网络；失败时保留它们供检查。没有推送镜像、创建 Git 标签或发布版本的步骤。
 

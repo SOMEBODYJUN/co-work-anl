@@ -321,6 +321,21 @@ func TestCageCustomSetupUsesBashRegardlessOfGuestLoginShell(t *testing.T) {
 	}
 }
 
+func TestCageBaseToolsMatchContainer(t *testing.T) {
+	t.Setenv("CLAUDE_CAGE_CONFIG", filepath.Join(t.TempDir(), "config.json"))
+	te, code, scripts := setupRun(t, "--preinstall="+CageBaseTools)
+	if code != 0 {
+		t.Fatalf("VM setup failed: %s", te.out())
+	}
+	flags := exportsOf(t, scripts)
+	if got := on(flags); got != "python,node,chromium,gh,code-server" {
+		t.Fatalf("unexpected selection for fresh installs: %s", got)
+	}
+	if !strings.HasSuffix(scripts[0], CageBaseToolExports()+agentvm.SetupScript) {
+		t.Fatal("VM and container base scripts differ")
+	}
+}
+
 func TestCageSetupResumesExistingBuild(t *testing.T) {
 	t.Setenv("CLAUDE_CAGE_CONFIG", filepath.Join(t.TempDir(), "config.json"))
 	te := newTestEnv(t, vmtest.New())

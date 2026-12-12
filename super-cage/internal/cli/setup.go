@@ -94,6 +94,17 @@ var software = []string{"python", "node", "ruby", "rust", "golang", "docker", "c
 // most use on the host).
 var defaultSoftware = []string{"python", "node", "docker", "chromium", "gh", "claude", "opencode", "codex", "vibe", "mcp-chrome"}
 
+// CageBaseTools is the shared VM and container baseline. The workbench
+// installs Codex CLI separately when requested.
+const CageBaseTools = "python,node,chromium,gh,code-server"
+
+// CageBaseToolExports explicitly disables the standalone agent-vm defaults.
+func CageBaseToolExports() string {
+	selected := install{}
+	selected.set(strings.Split(CageBaseTools, ",")...)
+	return selected.exports()
+}
+
 // skipPrereqs is for tests, on hosts without KVM.
 var skipPrereqs = false
 

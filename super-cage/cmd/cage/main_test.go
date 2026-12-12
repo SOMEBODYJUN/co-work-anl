@@ -112,6 +112,9 @@ func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 	}{
 		{name: "help", args: []string{"help"}, wantStdout: "Super Cage"},
 		{name: "short help", args: []string{"-h"}, wantStdout: "Super Cage"},
+		{name: "setup help", args: []string{"setup", "--help"}, wantStdout: "Usage: cage setup"},
+		{name: "fixed tools", args: []string{"setup", "--preinstall=all"}, wantCode: 2, wantStderr: "base tools"},
+		{name: "fixed tools separate value", args: []string{"setup", "--preinstall", "default"}, wantCode: 2, wantStderr: "base tools"},
 		{name: "version", args: []string{"version"}, wantStdout: version.Version},
 		{name: "long version", args: []string{"--version"}, wantStdout: version.Version},
 		{name: "short version", args: []string{"-V"}, wantStdout: version.Version},
@@ -188,12 +191,19 @@ func captureRun(t *testing.T, fn func() int) (int, string, string) {
 	}
 	return code, string(out), string(errOut)
 }
-func TestContainerInstallsGitHubCLIByDefault(t *testing.T) {
+func TestCageContainerBaseTools(t *testing.T) {
 	script, err := containerInstallScript("tools")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(script, "export AGENT_VM_INSTALL_GH=1\n") {
-		t.Fatal("fresh cloud environments would omit GitHub CLI")
+	for _, name := range []string{"PYTHON", "NODE", "CHROMIUM", "GH", "CODE_SERVER"} {
+		if !strings.Contains(script, "export AGENT_VM_INSTALL_"+name+"=1\n") {
+			t.Errorf("fresh cloud environments would omit %s", name)
+		}
+	}
+	for _, name := range []string{"CLAUDE", "CODE_CLAUDE", "CODEX"} {
+		if !strings.Contains(script, "export AGENT_VM_INSTALL_"+name+"=0\n") {
+			t.Errorf("unexpected preinstalled client %s", name)
+		}
 	}
 }

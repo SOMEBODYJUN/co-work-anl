@@ -8,7 +8,7 @@ Codex Cage 在 Debian 13 客机中打开 OpenAI 官方 ChatGPT 桌面应用。�
 
 1. 打开 [Windows 安装包构建记录](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/codex-sandbox-windows.yml?query=branch%3Acodex-sandbox)，选择已成功的构建，下载其中的 `codex-sandbox-windows-x64-*` 产物。解压后，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256 -LiteralPath '<安装器路径>'` 对照随包的 `SHA256SUMS`。安装器为 `Codex-Cage-<版本>-windows-amd64-setup-unsigned.exe`。构建提交号在 `windows-desktop-build-metadata.json`，产物保留 7 天。
 2. 全新安装在 Windows 11 上选择 **Debian 13 x64**，需要开启 BIOS/UEFI 虚拟化和 Windows 虚拟机监控程序平台（WHPX）。覆盖旧版前，先保存工作、停止环境并退出。安装器沿用原登记位置和虚拟磁盘。[Windows 安装前准备](../windows.md#安装前准备)
-3. 启动客机。如提示版本不匹配，在 **设置 → 环境与恢复** 选择 **更新环境组件**。组件更新会停用旧版随装的其他应用服务，保留账户资料和项目文件。随后选择代理节点，等联网自检通过。
+3. 启动客机。若旧版在首次安装工具时出现 `Unknown Cage tool.`，覆盖升级后选择 **继续安装**，保留原来的安装进度和虚拟磁盘。如提示版本不匹配，在 **设置 → 环境与恢复** 选择 **更新环境组件**。组件更新会停用旧版随装的其他应用服务，保留账户资料和项目文件。随后选择代理节点，等联网自检通过。
 4. 在侧栏打开 **ChatGPT / Codex**，选择 **下载并安装**。这一步会补齐独立 Firefox，然后验证 OpenAI 签名的 APT 索引和软件包 SHA-256。下载中断可重试，安装脚本会尝试恢复中断的软件包配置和下载进度。如果 Firefox 的修复提示要求先关闭它，从工具栏关闭后再重试。
 
 ## 登录和使用
