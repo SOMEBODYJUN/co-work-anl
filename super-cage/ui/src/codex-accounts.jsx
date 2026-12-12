@@ -220,7 +220,7 @@ export function CodexAccountsPanel({ store, running, environmentBusy, tabs, logi
           }}>上移</button></div>)}
       </div>}
     </details>
-    <p className="field-help claude-login-help">打开登录终端显示的设备授权链接，客机会在独立 Firefox 中打开页面。登录 ChatGPT 并输入一次性验证码，授权完成后终端会自动结束。</p>
+    <p className="field-help claude-login-help">先在 ChatGPT 安全设置中允许设备码登录。打开终端显示的链接，在独立 Firefox 登录 ChatGPT 并输入一次性验证码。授权完成后终端会自动结束。</p>
     {(actionError || error) && <p className="account-error" role="alert">{actionError || error}</p>}
     {loginNotice && <p className="claude-profile-note" role="status">{loginNotice}</p>}
     {loginPending && <p className="claude-profile-note" role="status">登录终端仍在等待授权。</p>}

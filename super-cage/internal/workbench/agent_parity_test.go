@@ -343,7 +343,7 @@ func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 	}
 	// UI input explicitly sets a pointer bool false and clears a pointer string.
 	parityUI(t, s, "POST", "/api/claude-accounts", map[string]any{"action": "update", "id": firstID, "enabled": false, "handoff_group": ""}, 200)
-	data, err := AgentCall(context.Background(), s.configPath, "claude-accounts.get", nil)
+	data, err := agentRequest(context.Background(), s.configPath, "GET", "/api/claude-accounts", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -351,7 +351,7 @@ func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 	if view.Accounts[0].Enabled || view.Accounts[0].HandoffGroup != "" {
 		t.Fatal("Agent lost explicit false/empty UI fields")
 	}
-	data, err = AgentCall(context.Background(), s.configPath, "claude-accounts.change", parityJSON(t, map[string]any{"action": "update", "id": firstID, "enabled": true, "handoff_group": "from-agent"}))
+	data, err = agentRequest(context.Background(), s.configPath, "POST", "/api/claude-accounts", parityJSON(t, map[string]any{"action": "update", "id": firstID, "enabled": true, "handoff_group": "from-agent"}))
 	if err != nil {
 		t.Fatal(err)
 	}

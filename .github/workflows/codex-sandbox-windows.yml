@@ -44,7 +44,7 @@ jobs:
           make assets
           npm --prefix ui run lint
           npm --prefix ui test
-      - name: Simulate switching to Firefox for authorization and returning to ChatGPT
+      - name: Verify guest authorization, clipboard and Codex session entry points
         working-directory: super-cage/ui
         run: |
           playwright_dir="$RUNNER_TEMP/cage-playwright"
@@ -59,6 +59,9 @@ jobs:
           curl --fail --silent --show-error --max-time 2 --retry 15 --retry-connrefused --retry-delay 1 "$CAGE_UI_URL" -o /dev/null
           node scripts/chatgpt-login-smoke.mjs
           node scripts/firefox-clipboard-smoke.mjs
+          node scripts/codex-cage-flow-smoke.mjs
+      - name: Verify VM bootstrap, CLI installation and startup
+        run: go test . ./internal/cli ./cmd/cage
       - name: Verify isolation of desktop authorization tabs
         run: node --test internal/cage/browser-login.test.mjs internal/cage/device-observation.test.mjs internal/cage/guest-graphics.test.mjs internal/cage/browser-audit.test.mjs
       - name: Verify headed Chromium graphics with the sandbox enabled

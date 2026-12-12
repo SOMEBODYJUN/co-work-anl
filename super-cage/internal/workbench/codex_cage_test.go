@@ -31,6 +31,11 @@ func TestCodexCageOnlyExposesCodexClients(t *testing.T) {
 			t.Errorf("discovery advertised a retired route: %s", pattern)
 		}
 	}
+	for _, operation := range AgentOperations() {
+		if retiredClientRoute(operation.path) {
+			t.Errorf("agent CLI advertised a retired operation: %s", operation.Name)
+		}
+	}
 	for _, pattern := range []string{"GET /api/chatgpt-desktop", "POST /api/firefox/codex-device", "GET /api/agent-clis"} {
 		if !slices.Contains(routes, pattern) {
 			t.Errorf("missing route: %s", pattern)
@@ -46,9 +51,32 @@ func TestCodexCageOnlyExposesCodexClients(t *testing.T) {
 	if slices.Contains(s.mobileTerminalKinds(), "claude") {
 		t.Fatal("mobile terminal picker offered Claude")
 	}
+	w = request(s, http.MethodGet, "/api/mobile/cli/projects", "", "", true)
+	var projects struct {
+		CodexOnly bool `json:"codex_only"`
+	}
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &projects) != nil || !projects.CodexOnly {
+		t.Fatalf("mobile client cannot detect Codex Cage: HTTP %d %s", w.Code, w.Body.String())
+	}
 	for _, input := range []terminalRequest{{Kind: "claude"}, {Kind: "agent", AgentID: "claude"}, {Kind: "agent-login", AgentID: "claude"}} {
 		if _, err := s.createTerminal(input); err == nil || !strings.Contains(err.Error(), "仅支持 Codex") {
 			t.Errorf("legacy terminal request %s/%s: %v", input.Kind, input.AgentID, err)
 		}
+	}
+}
+
+func TestCodexCageDisablesRetiredLaunchRoutingAfterUpgrade(t *testing.T) {
+	s := testServer(t)
+	if err := s.saveCodexAccounts(codexAccountList{Accounts: []codexAccount{}, Scheduling: claudeScheduling{Mode: "smart"}}); err != nil {
+		t.Fatal(err)
+	}
+	s.herdr.config = herdrConfig{Enabled: true, TakeoverTerminals: true, InstalledHint: true}
+	s.herdr.configLoaded = true
+	if !s.magpieNativeAutoEligible("codex") || !s.shouldTakeoverWithHerdr() {
+		t.Fatal("legacy settings did not enable the launch routes")
+	}
+	s.codexOnly = true
+	if s.magpieNativeAutoEligible("codex") || s.shouldTakeoverWithHerdr() {
+		t.Fatal("Codex Cage tried to use a retired launch route")
 	}
 }

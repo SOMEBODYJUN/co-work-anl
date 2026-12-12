@@ -2435,7 +2435,18 @@ function App() {
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
                         onCodexDeviceLogin={async () => {
                           firefoxReturnTerminal.current = tab.id;
-                          await api("/firefox/codex-device", {});
+                          const result = await api("/firefox/codex-device", {});
+                          if (!result?.opened) throw new Error("未收到客机打开设备授权页的确认，请重试。");
+                          // The guest focus event can arrive before the response or be
+                          // missed while the workbench's event stream reconnects.
+                          if (firefoxReturnTerminal.current === tab.id && activeRef.current === tab.id) {
+                            setManagementPage("");
+                            setSettingsOpen(false);
+                            setHome(false);
+                            setDesktopApp("firefox");
+                            setRetryFirefoxLogin(false);
+                            setDesktopOpen(true);
+                          }
                         }}
                         onLoginTab={({ id }) => {
                           setLoginReturns((previous) => previous[id] === tab.id ? previous : { ...previous, [id]: tab.id });

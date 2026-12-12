@@ -1,3 +1,5 @@
+> 当前分支的产品是 **Codex Cage**。安装、升级和登录请看 [Codex Cage 指南](docs/guide/chatgpt-codex.md)。下方保留 Super Cage 的上游说明。
+
 <div align="center">
 
 <picture>

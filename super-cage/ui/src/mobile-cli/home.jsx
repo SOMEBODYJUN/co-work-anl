@@ -14,7 +14,7 @@ export function greeting(date = new Date()) {
 
 export const projectFolder = (project) => project?.folders?.[0] || project?.path || "";
 
-export function Home({ catalog, project, onProject, provider, onProvider, creating, onStart, onSession, onTool, environment, onEnvironment, serverVM, formatTime }) {
+export function Home({ catalog, project, onProject, provider, onProvider, creating, onStart, onSession, onTool, environment, onEnvironment, serverVM, formatTime, error }) {
   const [draft, setDraft] = useState("");
   const attachments = useAttachments(projectFolder(project));
   const projects = catalog?.projects || [];
@@ -22,15 +22,19 @@ export function Home({ catalog, project, onProject, provider, onProvider, creati
     .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 5), [catalog?.sessions]);
   const names = useMemo(() => new Map(projects.flatMap((p) => (p.folders || [p.path]).map((f) => [f, p.name]))), [projects]);
   const codex = !!catalog?.codex;
+  const codexOnly = catalog?.codex_only === true;
+  const assistant = codexOnly || (codex && provider === "codex") ? "codex" : "claude";
   const env = environmentSummary(environment);
   const ready = !!catalog?.ready;
   const stopped = environment ? !environment.ready && !environment.vm_running && !environment.job?.running : !ready;
   const text = draft.trim();
-  const canSend = !!project && ready && !creating && !attachments.uploading && (!!text || attachments.items.some((i) => i.status === "done"));
-  const submit = () => {
+  const canSend = !!project && ready && (!codexOnly || codex) && !creating && !attachments.uploading && (!!text || attachments.items.some((i) => i.status === "done"));
+  const submit = async () => {
     if (!canSend) return;
-    onStart({ project, provider: codex ? provider : "claude", text: (text || "请查看附件。") + attachments.suffix() });
-    setDraft(""); attachments.clear();
+    if (await onStart({ project, provider: assistant, text: (text || "请查看附件。") + attachments.suffix() })) {
+      setDraft("");
+      attachments.clear();
+    }
   };
   return <section className="home page-scroll" aria-label="开始">
     <div className="home-hero">
@@ -44,13 +48,15 @@ export function Home({ catalog, project, onProject, provider, onProvider, creati
       <span><strong>环境还没有运行</strong><small>点一下启动，就能对话和用终端。</small></span>
       <ChevronRight size={18} />
     </button>}
+    {codexOnly && ready && !codex && <p className="note">请先在电脑的 Codex Cage 中安装 Codex CLI。</p>}
+    {error && <div className="notice" role="alert">{error}</div>}
     <Composer value={draft} onChange={setDraft} onSubmit={submit} canSend={canSend} busy={creating}
-      placeholder={provider === "codex" && codex ? "让 Codex 做点什么…" : "让 Claude Code 做点什么…"}
-      disabled={!project || creating} attachments={attachments}
+      placeholder={assistant === "codex" ? "让 Codex 做点什么…" : "让 Claude Code 做点什么…"}
+      disabled={!project || creating || (codexOnly && !codex)} attachments={attachments}
       chips={<>
         {projects.length > 0 && <InlineSelect label="选择项目" icon={<FolderOpen size={15} />} value={project?.path || ""} disabled={creating}
           onChange={onProject} options={projects.map((p) => ({ value: p.path, label: p.name, optionLabel: p.name + " · " + p.path }))} />}
-        {codex && <div className="segmented" role="radiogroup" aria-label="选择助手">
+        {codex && !codexOnly && <div className="segmented" role="radiogroup" aria-label="选择助手">
           {[["claude", "Claude"], ["codex", "Codex"]].map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={provider === id}
             onClick={() => onProvider(id)}>{label}</button>)}
         </div>}
@@ -61,8 +67,10 @@ export function Home({ catalog, project, onProject, provider, onProvider, creati
       <button type="button" onClick={onEnvironment}><Power size={20} /><span>环境<i className={"env-dot " + env.tone} aria-label={env.short} /></span></button>
       {!serverVM && <>
         <button type="button" onClick={() => onTool("browser")}><Globe2 size={20} /><span>浏览器</span></button>
-        <button type="button" onClick={() => onTool("claude")}><Sparkles size={20} /><span>Claude.ai</span></button>
-        <button type="button" onClick={() => onTool("desktop")}><Monitor size={20} /><span>Desktop</span></button>
+        {!codexOnly && <>
+          <button type="button" onClick={() => onTool("claude")}><Sparkles size={20} /><span>Claude.ai</span></button>
+          <button type="button" onClick={() => onTool("desktop")}><Monitor size={20} /><span>Desktop</span></button>
+        </>}
       </>}
     </nav>
     {recent.length > 0 && <section className="recent" aria-label="最近的对话">

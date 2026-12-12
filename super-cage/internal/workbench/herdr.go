@@ -580,7 +580,7 @@ func herdrLegacyView(st map[string]any) map[string]any {
 // shouldTakeoverWithHerdr reports whether newly launched workbench terminals
 // should be hc terminals, with zero blocking SSH calls.
 func (s *Server) shouldTakeoverWithHerdr() bool {
-	if s.windowsGuest != nil {
+	if s.codexOnly || s.windowsGuest != nil {
 		return false
 	}
 	s.herdr.mu.Lock()

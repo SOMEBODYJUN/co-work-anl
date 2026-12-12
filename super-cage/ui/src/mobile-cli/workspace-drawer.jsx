@@ -22,14 +22,14 @@ export const workspaceTools = [
 export function CodeNavigation({catalog, project, sessions, current, creating, onProject, onSession, onNew, onAction, formatTime}) {
   if (!catalog) return <p className="nav-note" role="status">正在读取项目…</p>;
   if (!project) return <p className="nav-note">请先在电脑 Super Cage 打开项目。</p>;
-  return <section className="code-navigation" aria-label="Claude Code 项目和会话">
+  return <section className="code-navigation" aria-label={catalog.codex_only ? "Codex 项目和会话" : "Claude Code 项目和会话"}>
     <div className="project-field">
       <InlineSelect label="选择项目" icon={<FolderOpen size={16} />} value={project.path}
         disabled={creating} onChange={onProject} options={catalog.projects.map(p => ({
           value:p.path, label:p.name, optionLabel:p.name + " · " + p.path,
         }))} />
     </div>
-    <div className="row-heading"><h2>会话</h2><button type="button" className="nav-new" onClick={onNew} disabled={creating || !catalog.ready}>
+    <div className="row-heading"><h2>会话</h2><button type="button" className="nav-new" onClick={onNew} disabled={creating || !catalog.ready || (catalog.codex_only && !catalog.codex)}>
       {creating ? <LoaderCircle size={15} className="spin" /> : <Plus size={15} />}新建会话</button></div>
     {sessions.length ? <ul className="session-list">{sessions.map(s => <SessionRow key={s.id} session={s} current={current === s.id}
       disabled={creating} onSelect={() => onSession(s.id)} onAction={onAction} detail={formatTime(s.updated_at)}/>)}</ul>
@@ -41,7 +41,7 @@ export function ProjectTree({catalog, projectPath, sessionID, expanded, toggle, 
   const projects = catalog?.projects || [];
   return <section className="project-tree" aria-label="项目和会话">
     <h2>对话</h2>
-    {catalog?.shared_sessions === false && <p className="nav-note">当前启动配置使用独立移动会话。共享电脑终端需要使用 claude 启动命令。</p>}
+    {!catalog?.codex_only && catalog?.shared_sessions === false && <p className="nav-note">当前启动配置使用独立移动会话。共享电脑终端需要使用 claude 启动命令。</p>}
     {!catalog ? <p className="nav-note" role="status">正在读取项目…</p> :
       !projects.length ? <p className="nav-note">{emptyHint}</p> : projects.map((project, index) => {
         const path = project.path;
@@ -57,7 +57,7 @@ export function ProjectTree({catalog, projectPath, sessionID, expanded, toggle, 
               <span>{name}</span>
             </button>
             <button type="button" className="icon-button tree-new" aria-label={"在 " + name + " 新建会话"}
-              title={"在 " + name + " 新建会话"} disabled={creating || !catalog.ready} onClick={() => onNew(project)}>
+              title={"在 " + name + " 新建会话"} disabled={creating || !catalog.ready || (catalog.codex_only && !catalog.codex)} onClick={() => onNew(project)}>
               <Plus size={16} />
             </button>
           </div>
@@ -70,7 +70,7 @@ export function ProjectTree({catalog, projectPath, sessionID, expanded, toggle, 
   </section>;
 }
 
-export function WorkspaceDrawer({open, docked = false, active, name, tools = workspaceTools, coreTools = workspaceCoreTools, envTone, onHome, onClose, onTool, onExit, onSettings, nativePhone, children}) {
+export function WorkspaceDrawer({open, docked = false, active, name, tools = workspaceTools, coreTools = workspaceCoreTools, envTone, onHome, onClose, onTool, onExit, onSettings, nativePhone, codexOnly, children}) {
   const panel = useRef(null);
   useBackDismiss(open && !docked, onClose);
   useEffect(() => {
@@ -106,7 +106,7 @@ export function WorkspaceDrawer({open, docked = false, active, name, tools = wor
       const rect = panel.current.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX >= rect.right || event.clientY < rect.top || event.clientY >= rect.bottom) onClose();
     }}>
-    <header className="drawer-heading"><Logo className="drawer-logo" /><div className="drawer-brand"><h2>Super Cage</h2><small>{name || "远程工作台"}</small></div></header>
+    <header className="drawer-heading"><Logo className="drawer-logo" /><div className="drawer-brand"><h2>{codexOnly ? "Codex Cage" : "Super Cage"}</h2><small>{name || "远程工作台"}</small></div></header>
     <div className="drawer-content">
       <button type="button" className="drawer-new" onClick={onHome}><SquarePen size={18} />新对话</button>
       <nav className="workspace-tools" aria-label="工具">{[...coreTools, ...tools].map(({id, name:toolName, icon:Icon}) =>

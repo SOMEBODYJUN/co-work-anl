@@ -318,7 +318,7 @@ func (s *Server) mobileProjects(w http.ResponseWriter, r *http.Request) {
 	codex := s.codexOfferedLocked()
 	s.mu.Unlock()
 	name, _ := os.Hostname()
-	jsonReply(w, map[string]any{"projects": projects, "ready": ready, "host": name, "shared_sessions": shared, "codex": codex})
+	jsonReply(w, map[string]any{"projects": projects, "ready": ready, "host": name, "shared_sessions": shared, "codex": codex, "codex_only": s.codexOnly})
 }
 
 // Session list protocol (GET /api/cli/sessions, GET /api/mobile/cli/sessions):

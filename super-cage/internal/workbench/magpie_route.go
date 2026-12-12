@@ -80,6 +80,9 @@ func (s *Server) magpieNewLaunch(agent, command, workspace string) (bool, error)
 }
 
 func (s *Server) magpieNativeAutoEligible(agent string) bool {
+	if s.codexOnly {
+		return false
+	}
 	switch agent {
 	case "claude":
 		s.claudeAccounts.mu.Lock()

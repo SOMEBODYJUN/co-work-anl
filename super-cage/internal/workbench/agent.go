@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sylvinus/agent-vm/internal/agentcatalog"
 	"github.com/sylvinus/agent-vm/internal/controlclient"
 	"github.com/sylvinus/agent-vm/internal/diagnostics"
 	"github.com/sylvinus/agent-vm/internal/remotehost"
@@ -108,47 +107,12 @@ func AgentOperations() []AgentOperation {
 	get("proxy.logs", "Inspect proxy logs", "/api/proxy/logs")
 	post("proxy.delay", "Measure one proxy node", "/api/proxy/delay", object(map[string]string{"node_id": "string"}))
 	add("guest.reselect", "Clear only the same unstarted installation the UI can reselect", "DELETE", "/api/environment/guest-systems", object(map[string]string{"id": "string"}))
-	get("claude-accounts.get", "Read account roster, quotas and scheduling", "/api/claude-accounts")
-	post("claude-accounts.change", "Apply the same join, cancel, update, scheduling, select, refresh and removal actions as the UI", "/api/claude-accounts", from(claudeAccountInput{}))
 	get("codex-accounts.get", "Read Codex account roster, quotas and scheduling (Linux guests)", "/api/codex-accounts")
 	post("codex-accounts.change", "Apply the same update, scheduling, select, refresh and remove actions as the Codex account panel; log in through a codex-login terminal", "/api/codex-accounts", from(codexAccountInput{}))
-	get("agent-clis.list", "List built-in and custom Agent CLIs, installation status, prerequisites and account summaries", "/api/agent-clis")
+	get("agent-clis.list", "Read Codex CLI installation status, prerequisites and account summaries", "/api/agent-clis")
 	post("agent-clis.install", "Install or update an Agent CLI through its official channel; channel local-package reinstalls the pinned local npm pack file, restore drops the pin after an official install", "/api/agent-clis/install", object(map[string]string{"agent_id": "string", "channel": "string", "restore": "boolean"}))
 	post("agent-clis.uninstall", "Uninstall a non-core Agent CLI package while preserving accounts and project files", "/api/agent-clis/uninstall", object(map[string]string{"agent_id": "string", "channel": "string"}))
 	post("agent-clis.config", "Update per-agent terminal launch command and ergonomic options", "/api/agent-clis/config", object(map[string]string{"agent_id": "string", "launch_command": "string", "extra_args": "string", "preferred_channel": "string", "image_paste": "boolean", "shift_enter_mode": "string", "hidden_in_menu": "boolean"}))
-	post("agent-clis.custom.save", "Register or update a custom Agent CLI specification", "/api/agent-clis/custom", from(agentcatalog.AgentSpec{}))
-	get("t3code.get", "Read optional T3 Code web workbench status, mode and Cage account bindings", "/api/t3code")
-	post("t3code.config", "Configure optional T3 Code integration mode, port, open mode and account bindings", "/api/t3code/config", object(map[string]string{"enabled": "boolean", "mode": "string", "external_url": "string", "port": "integer", "open_mode": "string", "focus_chrome": "boolean", "account_bindings": "object"}))
-	post("t3code.install", "Install official T3 Code CLI inside the Cage guest", "/api/t3code/install", object(map[string]string{"channel": "string"}))
-	post("t3code.open", "Open T3 Code original web UI in the workbench or direct zero-VNC loopback window", "/api/t3code/open", object(map[string]string{"workspace": "string", "force_mode": "string"}))
-	for _, action := range []string{"start", "stop", "restart"} {
-		post("t3code."+action, "Control the managed T3 Code guest server", "/api/t3code/"+action, object(nil))
-	}
-	get("magpie.get", "Read optional Magpie model router and local gateway status", "/api/magpie")
-	post("magpie.config", "Configure optional Magpie mode, port, gateway-only flag, open mode and focus chrome", "/api/magpie/config", object(map[string]string{"enabled": "boolean", "mode": "string", "external_url": "string", "port": "integer", "gateway_only": "boolean", "open_mode": "string", "focus_chrome": "boolean"}))
-	post("magpie.install", "Install official Magpie inside the Cage guest", "/api/magpie/install", object(map[string]string{"channel": "string"}))
-	post("magpie.uninstall", "Uninstall Magpie inside the Cage guest while preserving user data", "/api/magpie/uninstall", object(nil))
-	post("magpie.open", "Open Magpie original web UI in the workbench or direct zero-VNC loopback window", "/api/magpie/open", object(map[string]string{"workspace": "string", "force_mode": "string"}))
-	for _, action := range []string{"start", "stop", "restart"} {
-		post("magpie."+action, "Control the managed Magpie guest server", "/api/magpie/"+action, object(nil))
-	}
-	get("herdr.get", "Read optional Herdr (herdr-core) status: installed, version, core running, terminal count", "/api/herdr")
-	post("herdr.config", "Configure optional Herdr integration and whether workbench terminals are Herdr terminals", "/api/herdr/config", object(map[string]string{"enabled": "boolean", "takeover_terminals": "boolean"}))
-	post("herdr.install", "Install official herdr-core inside the Cage guest, or keep a working one; update asks for a newer release", "/api/herdr/install", object(map[string]string{"channel": "string", "update": "boolean"}))
-	post("herdr.uninstall", "Uninstall herdr-core inside the Cage guest; refuses while terminals run unless force", "/api/herdr/uninstall", object(map[string]string{"force": "boolean"}))
-	for _, action := range []string{"start", "stop", "restart"} {
-		post("herdr."+action, "Control the Herdr core in the guest; stop refuses while terminals run unless force, restart keeps them", "/api/herdr/"+action, object(map[string]string{"force": "boolean"}))
-	}
-	get("herdr.legacy", "Read whether the old Herdr TUI is still installed or running with panes", "/api/herdr/legacy")
-	post("herdr.legacy_uninstall", "Remove the old Herdr TUI; refuses while it holds panes unless force", "/api/herdr/legacy/uninstall", object(map[string]string{"force": "boolean"}))
-	get("orca.get", "Read optional Orca Server (orcad) status, local desktop detection, tunnel port and account bindings", "/api/orca")
-	post("orca.config", "Configure optional Orca Server guest port, host tunnel port, bind mode, project sync and account bindings", "/api/orca/config", object(map[string]string{"enabled": "boolean", "guest_port": "integer", "host_tunnel_port": "integer", "bind_mode": "string", "server_name": "string", "auto_sync_projects": "boolean", "terminal_memory_max": "string", "account_bindings": "object"}))
-	post("orca.install", "Install or update the official server-only Orca Server release inside the Cage guest", "/api/orca/install", object(map[string]string{"version": "string"}))
-	post("orca.uninstall", "Uninstall Orca Server inside the Cage guest while preserving data by default", "/api/orca/uninstall", object(map[string]string{"purge_data": "boolean"}))
-	post("orca.sync_projects", "Sync Cage authorized projects into the running Orca Server", "/api/orca/sync-projects", object(nil))
-	for _, action := range []string{"start", "stop", "restart"} {
-		post("orca."+action, "Control the managed Orca Server inside the guest", "/api/orca/"+action, object(nil))
-	}
 	get("vault.get", "List metadata; passwords remain hidden exactly as in the UI", "/api/vault")
 	post("vault.change", "Save/delete/unblock; reveal requires the same account_password reauthentication as the UI", "/api/vault", object(map[string]string{"action": "string", "entry": "object", "id": "string", "origin": "string", "account_password": "string"}))
 	ops[len(ops)-1].InputSchema["properties"].(map[string]any)["entry"] = from(vaultEntry{})

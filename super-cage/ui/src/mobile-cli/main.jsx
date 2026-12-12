@@ -83,11 +83,13 @@ function App() {
   const drafts = useRef(new Map());
   const [expanded, setExpanded] = useState(() => new Map());
   const [catalog, setCatalog] = useState(null);
+  const codexOnly = catalog?.codex_only === true;
   const [error, setError] = useState("");
   const [gate, setGate] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [visible, setVisible] = useState(!document.hidden);
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
   const [sessionAction, setSessionAction] = useState(null);
   const [earlierSession, setEarlierSession] = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
@@ -217,7 +219,7 @@ function App() {
   const open = (project, session = "", push = false) => {
     const next = {tool: "code", displayID: "", project, session};
     pageGeneration.current++;
-    saveRoute(next, push); setCurrent(next); setError("");
+    saveRoute(next, push); setCurrent(next); setError(""); setCreateError("");
   };
   const updateSession = useCallback((snapshot) => {
     setCatalog((old) => {
@@ -268,26 +270,32 @@ function App() {
     else { setSessionActionError(""); setSessionAction({kind, session:target}); }
   };
   const start = async (target, first) => {
-    if (!target || createBusy.current || !catalog.ready) return;
-    createBusy.current = true; setCreating(true); setError("");
+    if (!target || createBusy.current || !catalog?.ready) return false;
+    if (codexOnly && !catalog.codex) {
+      setCreateError("请先在电脑的 Codex Cage 中安装 Codex CLI。");
+      return false;
+    }
+    createBusy.current = true; setCreating(true); setCreateError("");
     const generation = pageGeneration.current;
     try {
-      const kind = first?.provider === "codex" ? "codex" : "claude";
+      const kind = codexOnly || first?.provider === "codex" ? "codex" : "claude";
       if (createRequest.current?.workspace !== target.path || (createRequest.current.provider || "claude") !== kind) createRequest.current = {
         id: crypto.randomUUID(), workspace: target.path, ...(catalog.shared_sessions && kind === "claude" ? {shared:true} : {}),
         ...(kind === "codex" ? {provider:"codex"} : {}),
       };
       const session = await request("/sessions", { body: createRequest.current });
       createRequest.current = null;
-      if (generation !== pageGeneration.current) return;
+      if (generation !== pageGeneration.current) return false;
       updateSession(session);
       if (first?.text) drafts.current.set(session.id, {text:first.text, auto:true});
       setExpanded(previous => new Map(previous).set(target.path, true));
       open(target.path, session.id, true); setDrawer(false);
+      return true;
     } catch (error) {
-      if (generation !== pageGeneration.current) return;
+      if (generation !== pageGeneration.current) return false;
       if (error.status && error.status < 500) createRequest.current = null;
-      if (accessDenied(error)) restricted(error); else setError(error.message);
+      if (accessDenied(error)) restricted(error); else setCreateError(error.message);
+      return false;
     } finally { createBusy.current = false; setCreating(false); }
   };
   const session = current.session;
@@ -352,12 +360,12 @@ function App() {
         ? <button type="button" className="icon-button menu-button" aria-haspopup="dialog" aria-expanded={drawer} aria-label="展开侧栏"
           onClick={() => setDrawer(true)}><Menu size={21} strokeWidth={1.8} /></button>
         : <a className="icon-button" href="/" aria-label="返回工作台"><Logo className="brand-mark" /></a>}
-      {phoneWorkspace && (current.tool === "browser" || current.tool === "claude")
+      {phoneWorkspace && (current.tool === "browser" || (!codexOnly && current.tool === "claude"))
         ? <div className="workspace-address-slot" ref={setAddressSlot} />
         : <div className="topbar-title" ref={setTitleSlot}>{!(current.tool === "code" && session) && <span className="topbar-title-text">{
           current.tool === "terminal" ? "终端" : current.tool === "files" ? "文件" : current.tool === "environment" ? "环境"
-            : current.tool === "settings" ? "设置" : current.tool === "archived" ? "已归档会话" : current.tool === "desktop" ? "Claude Desktop"
-              : <><Logo className="title-logo" />Super Cage</>}</span>}</div>}
+            : current.tool === "settings" ? "设置" : current.tool === "archived" ? "已归档会话" : !codexOnly && current.tool === "desktop" ? "Claude Desktop"
+              : <><Logo className="title-logo" />{codexOnly ? "Codex Cage" : "Super Cage"}</>}</span>}</div>}
       <div className="top-actions">{phoneWorkspace
         ? <button type="button" className="icon-button" aria-label="新对话" title="新对话" onClick={goHome}
           disabled={current.tool === "code" && !session}><SquarePen size={19} strokeWidth={1.8} /></button>
@@ -372,7 +380,7 @@ function App() {
             onRestored={id => {archivedSessions.current.delete(id); refreshAll();}} />
             : <><h1>设置</h1><button className="action secondary" onClick={() => settingsPage("archived")}><Archive size={18} />已归档会话</button></>}
         </section>
-      : current.displayID
+      : current.displayID && (!codexOnly || current.tool === "browser")
         ? <RemoteDisplay controls={browserControls} key={current.displayID} id={current.displayID} tool={current.tool} addressSlot={addressSlot}
           start={openBrowserRequest.current?.id === current.displayID} initialURL={openBrowserRequest.current?.url || ""} visible={visible}
           onBack={leaveDisplay} onReopen={() => selectTool(current.tool, false, openBrowserRequest.current?.url)} />
@@ -389,15 +397,16 @@ function App() {
         ? <Chat key={session} id={session} drafts={drafts.current} ready={catalog.ready} visible={visible} refresh={refresh} titleSlot={titleSlot} catalog={catalog}
           onOpenWeb={url => openWeb(url, next => selectTool("browser", true, next))} onDenied={restricted} onMissing={missingSession} onSnapshot={updateSession} onBack={phoneWorkspace ? undefined : () => open(current.project)} />
       : phoneWorkspace
-        ? <Home catalog={catalog} project={project} onProject={path => open(path)} provider={provider} onProvider={setProvider}
+        ? <Home catalog={catalog} project={project} onProject={path => open(path)} provider={provider} onProvider={setProvider} error={createError || error}
           creating={creating} onStart={({project:target, provider:kind, text}) => start(target, {provider:kind, text})}
           onSession={(path, id) => open(path, id, true)} onTool={chooseTool} environment={env.status}
           onEnvironment={() => goTool("environment")} serverVM={serverVM} formatTime={displayTime} />
-        : <section className="page-scroll">{error && <Notice onRetry={refreshAll}>{error}</Notice>}{codeNavigation}</section>}
+        : <section className="page-scroll">{(createError || error) && <Notice>{createError || error}</Notice>}{codeNavigation}</section>}
     {phoneWorkspace && <WorkspaceDrawer open={drawer || docked} docked={docked} active={current.tool === "code" && !session ? "home" : current.tool} name={serverVM ? device?.name || catalog?.host : catalog?.host || device?.name}
-      tools={serverVM ? [] : workspaceTools} coreTools={workspaceCoreTools} envTone={envTone} onHome={goHome}
+      tools={serverVM ? [] : codexOnly ? workspaceTools.filter(tool => tool.id === "browser") : workspaceTools}
+      coreTools={workspaceCoreTools} envTone={envTone} onHome={goHome} codexOnly={codexOnly}
       onClose={() => setDrawer(false)} onTool={chooseTool} onSettings={() => settingsPage("settings")} nativePhone={nativePhone} onExit={exitWorkspace}>
-      {error && <Notice onRetry={refreshAll}>{error}</Notice>}
+      {createError ? <Notice>{createError}</Notice> : error && <Notice onRetry={refreshAll}>{error}</Notice>}
       {gate ? <Notice onRetry={refreshAll}>{gate}</Notice> : <ProjectTree catalog={catalog} projectPath={current.project}
         sessionID={current.tool === "code" ? session : ""} creating={creating || actionBusy} onNew={start} onAction={chooseSessionAction}
         onSession={(path,id) => {open(path,id,true); setDrawer(false);}} expanded={expanded}
