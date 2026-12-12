@@ -26,7 +26,7 @@ def clean(obj):
         return {k: ([{'source_id': e.get('source_id'), 'quote': e.get('quote')} for e in v]
                     if k == 'evidence' and isinstance(v, list) else clean(v)) for k, v in obj.items() if k not in {
             'cost', 'reader', 'source_sha', 'source_sha256', 'source_year',
-            'article_sha256', 'input_sha256', 'input_file_sha256', 'source_hash',
+            'article_sha256', 'input_sha256', 'input_file_sha256', 'source_hash', 'evidence',
             'input_first_refs', 'primary_sha256', 'previous_sha256', 'revision_delta'}}
     return obj
 
