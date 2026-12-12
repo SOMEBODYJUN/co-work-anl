@@ -35,23 +35,30 @@ wm_pid=$!
 /usr/bin/firefox-esr about:blank &
 browser_pid=$!
 printf '%s\n' "$browser_pid" > "$XDG_RUNTIME_DIR/browser.pid"
+# An unrelated X client can appear first. Match the same owner as ExecStop.
+browser_window_ready() {
+  wmctrl -lp 2>/dev/null |
+    awk -v pid="$browser_pid" '$1 ~ /^0x[[:xdigit:]]+$/ && $3 == pid { found = 1 } END { exit !found }'
+}
+opener_pid=
 for ((i=0; i<250; i++)); do
-  kill -0 "$display_pid" "$wm_pid" "$browser_pid"
-  if xprop -root _NET_CLIENT_LIST 2>/dev/null | grep -q '0x[1-9a-f]'; then
-    # The caller closes its write side as soon as it sends the URL. Keep
-    # the reply path alive through the browser command's 12-second timeout.
-    socat -t 15 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
-      'EXEC:/usr/local/bin/cage-firefox-control oauth' &
-    opener_pid=$!
-    for ((j=0; j<50; j++)); do
-      if [[ -S "$XDG_RUNTIME_DIR/oauth.sock" ]]; then break; fi
-      kill -0 "$opener_pid"
-      sleep .1
-    done
-    test -S "$XDG_RUNTIME_DIR/oauth.sock"
-    NOTIFY_SOCKET="$1" systemd-notify --ready
-    wait -n "$display_pid" "$wm_pid" "$browser_pid" "$opener_pid"
-    exit
+  # Bash's kill succeeds if *any* of the supplied processes is alive.
+  kill -0 "$display_pid"
+  kill -0 "$wm_pid"
+  kill -0 "$browser_pid"
+  if [[ -n "$opener_pid" ]]; then kill -0 "$opener_pid"; fi
+  if [[ -S "$XDG_RUNTIME_DIR/vnc.sock" ]] && browser_window_ready; then
+    if [[ -z "$opener_pid" ]]; then
+      # The caller closes its write side as soon as it sends the URL. Keep
+      # the reply path alive through the browser command's 12-second timeout.
+      socat -t 15 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
+        'EXEC:/usr/local/bin/cage-firefox-control oauth' &
+      opener_pid=$!
+    elif [[ -S "$XDG_RUNTIME_DIR/oauth.sock" ]]; then
+      NOTIFY_SOCKET="$1" systemd-notify --ready
+      wait -n "$display_pid" "$wm_pid" "$browser_pid" "$opener_pid"
+      exit
+    fi
   fi
   sleep .1
 done

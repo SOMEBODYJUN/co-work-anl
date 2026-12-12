@@ -25,6 +25,8 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"failed-callback", "claude://login?code=private-test-value", "", "", true, false, false},
 			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
 			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false, false},
+			{"firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
+			{"failed-firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", true, false, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
 			{"chatgpt-web-link", "https://chatgpt.com/help", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
@@ -129,6 +131,16 @@ esac
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
+				if strings.HasSuffix(tc.name, "firefox-callback") {
+					// Feed the real return handler as the socket service would.
+					opener := filepath.Join(dir, "cage-open")
+					if err := os.WriteFile(opener, []byte(script), 0700); err != nil {
+						t.Fatal(err)
+					}
+					control := strings.Replace(firefoxControl, "/usr/local/bin/cage-open", opener, 1)
+					cmd = exec.Command("bash", "-c", control, "control", "return")
+					cmd.Stdin = strings.NewReader(tc.url + "\n")
+				}
 				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "CAGE_CLAUDE_LOGIN="+login, "XDG_RUNTIME_DIR="+runtime)
 				if identity == "cage" && tc.app {
 					// The real desktop launches the opener via client_runtime.
@@ -147,19 +159,16 @@ exec "$BROWSER" "$1"
 				unavailable := tc.name == "chatgpt-firefox-unavailable"
 				cmd.Env = append(env, "TEST_CASE="+tc.name, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
 				out, err := cmd.CombinedOutput()
-				if tc.fail {
-					if err == nil {
-						t.Fatal("failed handoff reported success")
-					}
+				if (err != nil) != tc.fail || strings.Contains(string(out), "private-test-value") {
+					t.Fatalf("unexpected handoff status or output: %v: %s", err, out)
+				}
+				if tc.path == "" {
 					select {
 					case r := <-requests:
 						t.Fatalf("failed handoff emitted focus: %+v", r)
 					default:
 					}
 					return
-				}
-				if err != nil {
-					t.Fatalf("%v: %s", err, out)
 				}
 				select {
 				case r := <-requests:
@@ -171,11 +180,15 @@ exec "$BROWSER" "$1"
 					if tc.app || strings.HasPrefix(tc.url, "codex://") {
 						wantApp = "chatgpt"
 					}
-					if strings.HasPrefix(tc.name, "chatgpt-firefox-") {
+					retry := unavailable || tc.name == "failed-firefox-callback"
+					if strings.HasPrefix(tc.name, "chatgpt-firefox-") || retry {
 						wantApp = "firefox"
 					}
-					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != unavailable {
+					if r.Path != tc.path || r.Auth != "Bearer test-only" || r.URL != wantURL || r.Login != tc.login || r.DesktopApp != wantApp || r.RetryLogin != retry {
 						t.Fatalf("unexpected request: %+v", r)
+					}
+					if len(requests) != 0 {
+						t.Fatal("duplicate handoff notification")
 					}
 				default:
 					t.Fatal("handoff notification missing")

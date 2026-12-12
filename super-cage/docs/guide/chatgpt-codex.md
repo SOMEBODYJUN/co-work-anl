@@ -30,6 +30,8 @@ Debian 13 的客机组件现在会核对 Mesa EGL、GLX、DRI 依赖并补齐缺
 
 测试证书只安装到临时 Firefox 实际选用的资料目录，不修改产品的证书信任。集成测试通过后，CI 才开始生成 Windows 安装器。上述代码问题会影响登录，但是否解释了某台机器上的 Cloudflare 循环，仍需在该机器上重新登录确认。
 
+登录时从 ChatGPT / Codex 应用发起授权，工作台会自动显示客机 Firefox。授权完成后，若应用还在启动，客机会短暂等待当前会话就绪。若应用已经退出或授权未能交接，Firefox 页面上方会提示重新发起登录。若仍卡在 Cloudflare 页面，授权还没返回应用。此时记录出现问题的时间和 Ray ID，并检查工作台的网络状态，便于区分站点验证与客机断网。
+
 - **升级**。先保存工作、停止环境并退出 Super Cage。运行 `codex-sandbox` 的 Windows x64 测试安装器进行覆盖安装，沿用原环境和存储位置。打开原 Debian 客机，在 **设置 → 环境与恢复** 中按提示更新环境组件，待网络自检通过后安装 Firefox。Firefox 可以通过关闭后的 **检查 Firefox 更新** 按钮从 Debian 更新。
 - **浏览器**。Firefox 使用独立客机账户、独立图形会话与自己的持久资料。画面和键鼠通过 SSH 转发的 VNC 传递。授权 URL 直接传给 Firefox，工作台只接收切换页面通知。Firefox 使用自身的 JavaScript、Cookie、站点存储和证书验证。应用仍通过自身的 OAuth 回调完成授权。客机管理员依然拥有系统级权限。[Google 支持的浏览器](https://support.google.com/accounts/answer/7675428) · [OAuth 原生应用规范](https://www.rfc-editor.org/rfc/rfc8252)
 - **Windows 图形**。Windows 预览安装器使用不打开宿主显示窗口的 QEMU，桌面由 Debian 内的 TigerVNC 提供。此配置没有 VirGL DRM 渲染节点，安装 Firefox 时补齐 Mesa 的 EGL、GLX 和 DRI 用户态组件供浏览器自行选择软件渲染。可在 Firefox 的 `about:support` 中查看「图形」。WebGL、WebGPU 的可用性仍由软件渲染能力和浏览器决定。[QEMU VirtIO GPU 文档](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)

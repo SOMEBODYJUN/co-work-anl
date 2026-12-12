@@ -10,6 +10,80 @@ import (
 	"testing"
 )
 
+func TestChatGPTDesktopCallbackWaitsForOriginalSession(t *testing.T) {
+	const callback = "codex://login?code=synthetic%2Bfixture&state=local"
+	const fixture = `
+systemctl() {
+  [[ "$*" = "show -p ActiveState -p InvocationID cage-chatgpt-desktop.service" ]] || exit 97
+  echo poll >> "$HOME/polls"
+  local state=active invocation=first
+  case "$SCENARIO" in
+    starting|restarted|failed)
+      if [[ ! -f "$HOME/waited" ]]; then state=activating
+      elif [[ "$SCENARIO" = restarted ]]; then invocation=second
+      elif [[ "$SCENARIO" = failed ]]; then state=failed
+      fi ;;
+    timeout) state=activating ;;
+    stopping) state=deactivating ;;
+    unavailable) return 1 ;;
+    unknown) invocation= ;;
+  esac
+  printf 'InvocationID=%s\nActiveState=%s\n' "$invocation" "$state"
+}
+sleep() { touch "$HOME/waited"; }
+`
+	const app = `#!/bin/sh
+set -eu
+test "$#" -eq 1
+test "$DBUS_SESSION_BUS_ADDRESS" = "unix:path=/fixture"
+test "$DISPLAY" = :78
+test "$XDG_RUNTIME_DIR" = "$HOME"
+test "$XAUTHORITY" = "$HOME/Xauthority"
+printf '%s\n' "$1" >> "$HOME/received"
+`
+	for _, tc := range []struct {
+		name  string
+		polls int
+		pass  bool
+	}{
+		{"active", 1, true}, {"starting", 2, true},
+		{"restarted", 2, false}, {"failed", 2, false}, {"stopping", 1, false},
+		{"timeout", 41, false}, {"unavailable", 1, false}, {"unknown", 1, false},
+		{"locked", 1, false}, {"empty-bus", 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			files := map[string]string{"app": app, "keyring-ready": "", "bus-address": "unix:path=/fixture"}
+			if tc.name == "locked" {
+				delete(files, "keyring-ready")
+			}
+			if tc.name == "empty-bus" {
+				files["bus-address"] = ""
+			}
+			for name, body := range files {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			script := strings.NewReplacer("/run/cage-desktop", `"$HOME"`,
+				"/usr/bin/python3 -I /usr/local/bin/client_runtime.py /usr/bin/chatgpt", `"$HOME/app"`).Replace(chatgptDesktopOpen)
+			cmd := exec.CommandContext(t.Context(), "bash", "-c", fixture+script)
+			cmd.Env = append(os.Environ(), "HOME="+dir, "SCENARIO="+tc.name)
+			cmd.Stdin = strings.NewReader(callback + "\n")
+			if out, err := cmd.CombinedOutput(); (err == nil) != tc.pass || len(out) != 0 {
+				t.Fatalf("callback: %v, output %q", err, out)
+			}
+			if polls, err := os.ReadFile(filepath.Join(dir, "polls")); err != nil || strings.Count(string(polls), "\n") != tc.polls {
+				t.Fatalf("expected %d service reads, got %q: %v", tc.polls, polls, err)
+			}
+			received, err := os.ReadFile(filepath.Join(dir, "received"))
+			if tc.pass && (err != nil || string(received) != callback+"\n") || !tc.pass && !os.IsNotExist(err) {
+				t.Fatalf("unexpected delivery %q: %v", received, err)
+			}
+		})
+	}
+}
+
 func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 	const packageBody = "ChatGPT package fixture"
 	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(packageBody)))

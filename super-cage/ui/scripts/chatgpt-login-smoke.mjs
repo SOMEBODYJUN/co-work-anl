@@ -45,12 +45,17 @@ try {
   const firefox = page.getByRole("region", { name: "独立 Firefox" });
   await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
   await firefox.getByRole("button", { name: "下载并安装 Firefox" }).waitFor();
-  await firefox.getByText("准备好 Firefox 后，返回 ChatGPT / Codex 重新发起登录。").waitFor();
+  await firefox.getByText("登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。").waitFor();
   await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).click();
   await desktop.waitFor();
   await sendState({ desktopFocus: true, desktopApp: "firefox" });
   await firefox.waitFor();
   await desktop.waitFor({ state: "hidden" });
+  const retryHint = firefox.getByText("登录交接未完成。", { exact: false });
+  await retryHint.waitFor({ state: "hidden" });
+
+  await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
+  await retryHint.waitFor();
 
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await desktop.waitFor();

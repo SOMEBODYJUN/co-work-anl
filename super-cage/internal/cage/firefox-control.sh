@@ -45,6 +45,7 @@ case "${1:-}" in
     IFS= read -r -t 3 -n 8193 url
     test "${#url}" -le 8192
     case "$url" in *[[:cntrl:]]*) exit 2 ;; codex://*) ;; *) exit 2 ;; esac
+    export CAGE_FIREFOX_RETURN=1
     exec /usr/local/bin/cage-open "$url"
     ;;
   *) exit 2 ;;

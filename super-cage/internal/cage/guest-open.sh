@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 login="${CAGE_CLAUDE_LOGIN:-}"
+handoff_status=0
 chatgpt_desktop() {
   [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] || return 1
   # The application can request sign-in before its first window triggers
@@ -36,11 +37,19 @@ case "${1:-}" in
     [ "$#" -eq 1 ] && [ "${#1}" -le 8192 ] || exit 2
     case "$1" in *[[:cntrl:]]*) exit 2 ;; esac
     if [ "$(id -un)" = cage ]; then
-      printf '%s\n' "$1" | /usr/local/bin/cage-chatgpt-open
+      printf '%s\n' "$1" | /usr/local/bin/cage-chatgpt-open || handoff_status=$?
     else
-      printf '%s\n' "$1" | sudo -n -u cage /usr/local/bin/cage-chatgpt-open
+      printf '%s\n' "$1" | sudo -n -u cage /usr/local/bin/cage-chatgpt-open || handoff_status=$?
     fi
-    set -- /desktop-focus "" "" chatgpt
+    if [ "$handoff_status" -eq 0 ]; then
+      set -- /desktop-focus "" "" chatgpt
+    elif [ "${CAGE_FIREFOX_RETURN:-}" = 1 ]; then
+      # The socket service has no visible stderr. Give Firefox a fixed
+      # retry notice without forwarding the callback or claiming success.
+      set -- /desktop-focus "" "" firefox retry-login
+    else
+      exit "$handoff_status"
+    fi
     ;;
   http://*|https://*|about:blank)
     if [ -n "$login" ]; then
@@ -96,3 +105,4 @@ if(process.argv[1]==="/login-open"&&process.argv[3]){
 const response=await fetch("http://127.0.0.1:18500"+process.argv[1],{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(payload)});
 if(!response.ok)process.exit(1);
 ' "$1" "${3:-}" "$allowed_hosts" "${4:-}" "${5:-}"
+exit "$handoff_status"

@@ -78,7 +78,7 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
         {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
       </div>
     </div></header>
-    {retryLogin && <div className="connection-banner" role="status">准备好 Firefox 后，返回 ChatGPT / Codex 重新发起登录。</div>}
+    {retryLogin && <div className="connection-banner" role="status">登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。</div>}
     {(error || statusError) && <div className="connection-banner" role="alert">{error || statusError}</div>}
     {job && <div className="desktop-progress" role="status">{currentJob?.message || "正在处理 Firefox…"}</div>}
     <div className="desktop-screen">
