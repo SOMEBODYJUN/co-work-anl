@@ -1,0 +1,177 @@
+{
+  "reader": {
+    "agent": "/root/dev2_independent_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "created_utc": "2026-12-12T17:12:23.753311+00:00",
+  "origin": "Main指定从我本人的六篇首次问题中选1–2项并限额，研究者自行选题、改写并固定检索与回读规则。独立使用Main重建的缓存，不声称独立构建。",
+  "first": "outputs/independent/XH-35F27DBE5A.first.json",
+  "sha256": "f1c16976f1ce5138d51fe81dda46afba12f2f7a932c4bde7d6960a3d1ec3b406",
+  "seed": "XH-35F27DBE5A",
+  "seed_sha": "405af86791044579cd892420fcb3e3c890d916f31981577b374c3fb256abe5de",
+  "mask": "future",
+  "tool": "tools/corpus.py",
+  "tool_sha": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10",
+  "questions": {
+    "A": {
+      "json_pointer": "/questions/1",
+      "original": {
+        "question": "城市能否转化为实习优势取决于什么？",
+        "change_evidence": "找就读地异地实习、导师拒绝或本地也无法实习的具体例子，兼看成本与通勤，区分在校生活偏好与实习效用。",
+        "query": "导师 放实习 异地 差旅费 研究生 城市",
+        "executed": false
+      },
+      "claims": [
+        "I02",
+        "I03",
+        "I07"
+      ],
+      "why": "作者反事实地想靠实习弥补冷门专业。两条评论称导师是否放行可压过城市位置，值得找实际操作与受限的特例。",
+      "conditions": "找异地/跨城、导师允许或限制的实例，也找允许后仍有通勤租房成本、本地因实习限制受阻或仍能兑现的反例。区分在校、假期、毕业后与纯建议。",
+      "search": [
+        {
+          "id": "A0",
+          "parent": null,
+          "channel": "literal",
+          "terms": [
+            "导师",
+            "放实习",
+            "异地",
+            "差旅费",
+            "研究生",
+            "城市"
+          ]
+        },
+        {
+          "id": "A1",
+          "parent": "A0",
+          "channel": "literal",
+          "terms": [
+            "放实习",
+            "城市"
+          ]
+        },
+        {
+          "id": "A2",
+          "parent": "A0",
+          "channel": "literal",
+          "terms": [
+            "不放实习"
+          ]
+        },
+        {
+          "id": "A3",
+          "parent": "A1",
+          "channel": "near",
+          "terms": [
+            "异地实习",
+            "去外地实习",
+            "租房",
+            "通勤",
+            "跨城"
+          ]
+        },
+        {
+          "id": "A4",
+          "parent": "A2",
+          "channel": "near",
+          "terms": [
+            "导师允许实习",
+            "放出去实习",
+            "实习机会多",
+            "地理位置"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "json_pointer": "/questions/2",
+      "original": {
+        "question": "高位候补在另一校截止前到底提供了何种现实选项？",
+        "change_evidence": "同一事件的截止与补录时间、是否改学位、是否有导师承诺或实际转正可区分错过确定席位和规避不确定性。",
+        "query": "南京 学硕 改专硕 高位候补 第二批 截止 北京 西农",
+        "executed": false
+      },
+      "claims": [
+        "I14",
+        "I15",
+        "I16"
+      ],
+      "why": "第27条有北京截止早于南京第二批预告的罕见细节，改学位与候补状态不明。寻找他人的截止前后安排，测试条件下的可选空间。",
+      "conditions": "找候补转正发生在有效截止前的实例，也找等不到、主动拒绝、改学位或补录来得太晚。严格区分排名、预告、导师口头信号、可接受的正式邀请及填报确认。",
+      "search": [
+        {
+          "id": "B0",
+          "parent": null,
+          "channel": "literal",
+          "terms": [
+            "南京",
+            "学硕",
+            "改专硕",
+            "高位候补",
+            "第二批",
+            "截止",
+            "北京",
+            "西农"
+          ]
+        },
+        {
+          "id": "B1",
+          "parent": "B0",
+          "channel": "literal",
+          "terms": [
+            "候补",
+            "截止"
+          ]
+        },
+        {
+          "id": "B2",
+          "parent": "B0",
+          "channel": "literal",
+          "terms": [
+            "候补",
+            "转正",
+            "放弃"
+          ]
+        },
+        {
+          "id": "B3",
+          "parent": "B1",
+          "channel": "near",
+          "terms": [
+            "等不到",
+            "补录",
+            "先确认",
+            "不敢赌",
+            "截止时间"
+          ]
+        },
+        {
+          "id": "B4",
+          "parent": "B2",
+          "channel": "near",
+          "terms": [
+            "递补",
+            "捞了",
+            "补录通知",
+            "待录取",
+            "接受",
+            "拒绝"
+          ]
+        }
+      ]
+    }
+  },
+  "budget": {
+    "candidate_cap_per_query": 5,
+    "max_returned_hit_rows": 50,
+    "max_full_threads": 8,
+    "selection": "两题各上限4串，不跨题补位。每次取原程序--distinct-threads前5串，不翻页。A后B，每题按0至4次序首轮分别取第一个全局未选线程，满4停止。若有空位，仍按0至4顺序每轮每式取一个未选候选直至满4或本题耗尽。只依序号和线程去重，不看题名和片段筛优，不补换不相关项。零号先原词逐项AND，1/2为同来源字面条件组合或否定，3/4为读者改写加字符二三元近似检索，不等于语义模型。所有查询即使未轮到选择也执行保存。",
+    "coverage": "每个选中候选均用thread --mask future展示并读完正文和全部现存评论。已知种子只通过先前分配原文及本人首读，绝不向检索发种子或绕过遮罩。",
+    "negative_scope": "首个页面内无关、重复及精确零命中分别保留。候选上限以外只计总量，不以未读论证缺席。",
+    "time": "从检索计划创建至完成，记录工具耗时、命令、回读字符与输出；共同背景及首读成本另计。",
+    "tokens": null,
+    "price": null
+  }
+}
