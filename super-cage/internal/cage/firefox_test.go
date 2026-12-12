@@ -61,6 +61,52 @@ test "$1" = -- && test "$3" = /test/notify
 	}
 }
 
+func TestFirefoxStopRequestsWindowCloseBeforeSignal(t *testing.T) {
+	dir := t.TempDir()
+	for name, body := range map[string]string{
+		"browser.pid": "77\n",
+		"wmctrl": `#!/bin/sh
+set -eu
+test "$DISPLAY" = :79 && test "$XAUTHORITY" = "$FIXTURE/Xauthority" || exit 1
+case "$*" in
+  -lp)
+    echo '0x003 0 78 host other application'
+    echo '0x011 0 77 host browser'
+    echo '0x012 0 77 host pop-up'
+    ;;
+  *) echo "$*" >> "$FIXTURE/calls" ;;
+esac
+`,
+		"tail": `#!/bin/sh
+echo "wait $1" >> "$FIXTURE/calls"
+test "$BLOCK" = no
+`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Stub every interaction with the process and display, including kill.
+	script := `kill() { echo "kill $*" >> "$FIXTURE/calls"; }
+` + strings.NewReplacer("/run/cage-firefox", dir, "/usr/bin/wmctrl", dir+"/wmctrl", "/usr/bin/tail", dir+"/tail").Replace(firefoxControl)
+	for _, blocked := range []string{"no", "yes"} {
+		calls := filepath.Join(dir, "calls")
+		_ = os.Remove(calls)
+		cmd := exec.CommandContext(t.Context(), "bash", "-c", script, "control", "stop")
+		cmd.Env = append(os.Environ(), "FIXTURE="+dir, "BLOCK="+blocked)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("stop: %v: %s", err, out)
+		}
+		want := "-i -c 0x011\n-i -c 0x012\nwait --pid=77\n"
+		if blocked == "yes" {
+			want += "kill -TERM 77\nwait --pid=77\n"
+		}
+		if got, err := os.ReadFile(calls); err != nil || string(got) != want {
+			t.Fatalf("blocked=%s: calls %q, want %q: %v", blocked, got, want, err)
+		}
+	}
+}
+
 func TestFirefoxAuthorizationControlKeepsBrowserAndCallbackSeparate(t *testing.T) {
 	dir := t.TempDir()
 	launcher := filepath.Join(dir, "browser")

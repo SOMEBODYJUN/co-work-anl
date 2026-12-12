@@ -22,6 +22,8 @@ OpenAI 将 Debian 13 桌面系统列为 Linux 预览版支持平台。Linux 预�
 
 后续复查还修复了启动中的 ChatGPT 将授权地址误送到原 Chromium 的路径，以及慢速客机上授权通道过早结束、丢失打开确认的问题。Firefox 的安装状态现在同时检查登录所需依赖；中断的安装会显示「修复 Firefox」，重试时先完成遗留的软件包配置。状态读取失败时可以直接重新检查。更新客机组件后再启动 ChatGPT，确保使用新的授权脚本。
 
+关闭 Firefox 时先通过窗口管理器请求正常关闭，给浏览器保存资料的机会；只有窗口无响应或超时才回退到终止进程。安装或修复 Firefox 会补齐 `wmctrl`，升级后若出现「修复 Firefox」提示，请先关闭 Firefox 并完成修复，再发起新授权。[Mozilla 关于 Linux 终止信号与会话保存的问题记录](https://bugzilla.mozilla.org/show_bug.cgi?id=2086801)
+
 Debian 13 的客机组件现在会核对 Mesa EGL、GLX、DRI 依赖并补齐缺项，包括提供 `libEGL.so.1` 的 `libegl1`。设备检查同时展示实际 DRM 渲染节点和 WebGPU 适配器结果。Windows 默认 QEMU 的图形显示仍由客机 TigerVNC 承担。软件渲染能力、WebGL 和 WebGPU 可用性应以浏览器当前观测为准。
 
 自动检查新增了 Debian 13 的真实 Firefox 图形启动测试。测试容器关闭外网，在本地 HTTPS 测试站点检查原始授权地址交接、刷新与新标签后的 Cookie 和网站存储、以及原生 GIO 的 `codex://` 返回。这套测试使用临时账户、临时证书和合成授权参数。Google 和 OpenAI 的真实账号登录由用户在目标机器上手动验收。

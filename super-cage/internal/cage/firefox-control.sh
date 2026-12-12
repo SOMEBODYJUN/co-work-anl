@@ -12,8 +12,20 @@ case "${1:-}" in
     [[ -s "$runtime/browser.pid" ]] || exit 0
     pid=$(<"$runtime/browser.pid")
     [[ "$pid" =~ ^[1-9][0-9]*$ ]] || exit 2
+    # Some ESR versions exit immediately on SIGTERM. Ask Openbox to close
+    # this browser's windows first, allowing Firefox to save site data.
+    export DISPLAY=:79 XAUTHORITY="$runtime/Xauthority"
+    requested=false
+    while read -r window _ owner _; do
+      [[ "$owner" == "$pid" && "$window" =~ ^0x[[:xdigit:]]+$ ]] || continue
+      if /usr/bin/wmctrl -i -c "$window" 2>/dev/null; then requested=true; fi
+    done < <(/usr/bin/wmctrl -lp 2>/dev/null)
+    if [[ "$requested" == true ]] && /usr/bin/timeout 9 /usr/bin/tail --pid="$pid" -s .2 -f /dev/null; then
+      exit 0
+    fi
+    # Keep a bounded fallback for a wedged display or an unresponsive app.
     if kill -TERM "$pid" 2>/dev/null; then
-      /usr/bin/timeout 10 /usr/bin/tail --pid="$pid" -s .2 -f /dev/null || true
+      /usr/bin/timeout 2 /usr/bin/tail --pid="$pid" -s .2 -f /dev/null || true
     fi
     ;;
   oauth)

@@ -88,14 +88,21 @@ def main():
                 self.send_response(204)
                 self.end_headers()
                 return
-            if not self.path.startswith('/oauth/authorize?'):
+            if self.path != '/reopen' and not self.path.startswith('/oauth/authorize?'):
                 self.send_error(404)
                 return
-            documents.put((self.path, self.headers.get('Cookie', '')))
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
+            if self.path == '/reopen':
+                # This probe only reads storage. The page's load event waits
+                # for the image request, so screenshot mode can exit normally.
+                self.wfile.write(b'''<!doctype html><img id="result"><script>
+document.getElementById('result').src = '/proof?reopened=' + localStorage.getItem('fixture');
+</script>''')
+                return
+            documents.put((self.path, self.headers.get('Cookie', '')))
             self.wfile.write(b'''<!doctype html><meta charset="utf-8"><title>Local authorization fixture</title>
 <script>
 const retained = localStorage.getItem('fixture');
@@ -203,6 +210,14 @@ if (!sessionStorage.getItem('refreshed')) {
                     assert display.recv(12).startswith(b'RFB '), 'VNC display did not complete initialization'
 
                 for state in ('first', 'retry'):
+                    if state == 'retry':
+                        # Slow guests can take longer than socat's default
+                        # half-close wait to acknowledge the tab. Delay only
+                        # the listener's child, then run the shipped handler.
+                        control = Path('/usr/local/bin/cage-firefox-control')
+                        control.rename(control.with_suffix('.real'))
+                        control.write_text('#!/bin/sh\nif [ "$1" = oauth ]; then sleep 1; fi\nexec "$0.real" "$@"\n')
+                        control.chmod(0o755)
                     url = f'https://auth.openai.com/oauth/authorize?state={state}&code_challenge=local-fixture'
                     opened = user_command('/usr/local/bin/cage-firefox-control', 'open',
                                           input=(url + '\n').encode(), capture_output=True)
@@ -237,8 +252,13 @@ if (!sessionStorage.getItem('refreshed')) {
                         'select value, isSecure from moz_cookies where host=? and name=?',
                         ('auth.openai.com', 'fixture')).fetchone()
                     assert cookie == ('kept', 1), 'Firefox did not save the fixture cookie on shutdown'
+                user_command('/usr/bin/firefox-esr', '--headless', '--screenshot', runtime / 'reopen.png',
+                             'https://auth.openai.com/reopen', stdout=subprocess.DEVNULL)
+                path, cookies = reports.get(timeout=5)
+                assert path == '/proof?reopened=persisted', 'Firefox did not reload localStorage after restart'
+                assert 'fixture=kept' in cookies, 'Firefox did not send the saved cookie after restart'
                 print('PASS: Firefox graphical readiness, exact OAuth handoff, HTTPS, JavaScript, '
-                      'Secure Cookie, storage across reload/new tab, native scheme return, and profile flush', flush=True)
+                      'Secure Cookie, storage across reload/new tab/restart, and native scheme return', flush=True)
             finally:
                 try:
                     os.killpg(session.pid, signal.SIGTERM)
