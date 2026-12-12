@@ -94,20 +94,20 @@
         "actor_wall_seconds_sum": 668.935064
       },
       "m2": {
-        "files": 20,
-        "artifact_chars": 242706,
-        "interval_files": 20,
+        "files": 24,
+        "artifact_chars": 335179,
+        "interval_files": 24,
         "per_actor_observed_union": {
+          "/root/a_fusion_finish": {
+            "wall_seconds": 568.3880800000001,
+            "disjoint_intervals": 8
+          },
           "/root/a_m2_fusion_current": {
             "wall_seconds": 522.737555,
             "disjoint_intervals": 16
-          },
-          "/root/a_fusion_finish": {
-            "wall_seconds": 247.67337100000003,
-            "disjoint_intervals": 4
           }
         },
-        "actor_wall_seconds_sum": 770.410926
+        "actor_wall_seconds_sum": 1091.125635
       }
     },
     "complete_five_outputs": {
@@ -293,6 +293,50 @@
       ]
     },
     {
+      "source_id": "ZH-CDE7A7A7B5",
+      "arm": "m2",
+      "actor": "/root/a_fusion_finish",
+      "path": "outputs/m2/ZH-CDE7A7A7B5.json",
+      "sha256": "89c2bf8011adb01ee9a997e85e0330b14fcddb56b03bd158a846c8554d6cda96",
+      "artifact_chars": 32116,
+      "reported_cost": {
+        "start_utc": "2026-12-12T16:28:56.972580Z",
+        "recorded_utc": "2026-12-12T16:30:09.556976+00:00",
+        "wall_s": 72.584,
+        "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+        "read_commands": [
+          [
+            "2026-12-12T16:28:56.972580Z",
+            "cat outputs/primary/ZH-CDE7A7A7B5.first.json outputs/independent/ZH-CDE7A7A7B5.first.json inputs/ZH-CDE7A7A7B5.json"
+          ],
+          [
+            "2026-12-12T16:29:00.528326Z",
+            "python3 -c 'print(open(\"outputs/independent/ZH-CDE7A7A7B5.first.json\").read()[2050:9900],end=\"\")'"
+          ]
+        ],
+        "read_calls": 2,
+        "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+        "title_chars": 20,
+        "article_chars": 4174,
+        "comment_chars": 0,
+        "comment_count": 0,
+        "input_json_chars": 4540,
+        "first_chars": {
+          "primary": 15678,
+          "independent": 18181
+        },
+        "tokens": null,
+        "amount": null,
+        "output_chars": 32116,
+        "extra_first_slice_chars": 7850,
+        "extra_first_slice_note": "首次合并cat显示中部截断，补调independent[2050:9900]，含重叠。first_chars为文件完整字符，不含重复，截断部分实际显示字符未知。"
+      },
+      "observed_interval": [
+        "2026-12-12T16:28:56.972580+00:00",
+        "2026-12-12T16:30:09.556976+00:00"
+      ]
+    },
+    {
       "source_id": "ZH-CA86622CE8",
       "arm": "primary",
       "actor": "/root/a_dev1_primary_retry2",
@@ -393,6 +437,52 @@
       "observed_interval": [
         "2026-12-12T16:07:55.101337+00:00",
         "2026-12-12T16:08:50.052968+00:00"
+      ]
+    },
+    {
+      "source_id": "ZH-CA86622CE8",
+      "arm": "m2",
+      "actor": "/root/a_fusion_finish",
+      "path": "outputs/m2/ZH-CA86622CE8.json",
+      "sha256": "d0ed4085b30ccd70e7e5f76c6d9c00e55967645057a34d7996231a62d2acc227",
+      "artifact_chars": 39649,
+      "reported_cost": {
+        "start_utc": "2026-12-12T16:30:20.071595Z",
+        "recorded_utc": "2026-12-12T16:32:51.361482+00:00",
+        "wall_s": 151.29,
+        "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+        "read_commands": [
+          [
+            "2026-12-12T16:30:20.071595Z",
+            "python3 -c 'print(open(\"outputs/primary/ZH-CA86622CE8.first.json\").read()[:],end=\"\")'"
+          ],
+          [
+            "2026-12-12T16:30:22.992645Z",
+            "python3 -c 'print(open(\"outputs/independent/ZH-CA86622CE8.first.json\").read()[:],end=\"\")'; python3 -c 'print(open(\"inputs/ZH-CA86622CE8.json\").read()[:],end=\"\")'"
+          ]
+        ],
+        "read_calls": 2,
+        "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+        "title_chars": 25,
+        "article_chars": 3575,
+        "comment_chars": 0,
+        "comment_count": 0,
+        "input_json_chars": 3946,
+        "first_chars": {
+          "primary": 22101,
+          "independent": 28357
+        },
+        "tokens": null,
+        "amount": null,
+        "output_chars": 39649,
+        "write_attempts": 2,
+        "failed_before_write": "首次按@前缀识别标题时误读正文署名@同济大学，未生成文件。改为校验字段分隔符后重试。",
+        "extra_calc_calls": 1,
+        "extra_calc_command": "python3 - <<PY\nfor n,p in zip([223,359,450,452,148],[1342,2166,2714,2726,897]):\n print(n,round(n*100/1663,2),[d for d in range(n,1664) if d*(2*p-1)<=20000*n<d*(2*p+1)])\nprint(sum([223,359,450,452,148]),sum([13.42,21.66,27.14,27.26,8.97]))\nPY"
+      },
+      "observed_interval": [
+        "2026-12-12T16:30:20.071595+00:00",
+        "2026-12-12T16:32:51.361482+00:00"
       ]
     },
     {
@@ -1734,6 +1824,44 @@
       ]
     },
     {
+      "source_id": "ZH-0DA8BB320A",
+      "arm": "m2",
+      "actor": "/root/a_fusion_finish",
+      "path": "outputs/m2/ZH-0DA8BB320A.json",
+      "sha256": "1d4c8f049a4ae050bd9ab16c18a6c7283c2fc7e4fbaf48d52f31d09ea8d2bebc",
+      "artifact_chars": 13076,
+      "reported_cost": {
+        "start_utc": "2026-12-12T16:27:44.335720Z",
+        "recorded_utc": "2026-12-12T16:28:52.040388+00:00",
+        "wall_s": 67.705,
+        "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+        "read_commands": [
+          [
+            "2026-12-12T16:27:44.335720Z",
+            "cat outputs/primary/ZH-0DA8BB320A.first.json outputs/independent/ZH-0DA8BB320A.first.json inputs/ZH-0DA8BB320A.json"
+          ]
+        ],
+        "read_calls": 1,
+        "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+        "title_chars": 16,
+        "article_chars": 559,
+        "comment_chars": 0,
+        "comment_count": 0,
+        "input_json_chars": 921,
+        "first_chars": {
+          "primary": 7836,
+          "independent": 10020
+        },
+        "tokens": null,
+        "amount": null,
+        "output_chars": 13076
+      },
+      "observed_interval": [
+        "2026-12-12T16:27:44.335720+00:00",
+        "2026-12-12T16:28:52.040388+00:00"
+      ]
+    },
+    {
       "source_id": "ZH-700D9B3FB6",
       "arm": "primary",
       "actor": "/root/a_dev1_primary_retry2",
@@ -2441,6 +2569,44 @@
       "observed_interval": [
         "2026-12-12T16:12:21.299016+00:00",
         "2026-12-12T16:12:40.966146+00:00"
+      ]
+    },
+    {
+      "source_id": "ZH-91A3B44E4F",
+      "arm": "m2",
+      "actor": "/root/a_fusion_finish",
+      "path": "outputs/m2/ZH-91A3B44E4F.json",
+      "sha256": "ad27a846d927d63e73e1e313fdcc5bf15b8a61e4b4f2950c4d3afd12ca13bb53",
+      "artifact_chars": 7632,
+      "reported_cost": {
+        "start_utc": "2026-12-12T16:32:51.477871Z",
+        "recorded_utc": "2026-12-12T16:33:20.613629+00:00",
+        "wall_s": 29.136,
+        "scope": "M2单篇首次调出到写入前，含思考与撰写，首篇含通用写入准备。共同背景、首读成本、提交推送另计。",
+        "read_commands": [
+          [
+            "2026-12-12T16:32:51.477871Z",
+            "cat outputs/primary/ZH-91A3B44E4F.first.json outputs/independent/ZH-91A3B44E4F.first.json inputs/ZH-91A3B44E4F.json"
+          ]
+        ],
+        "read_calls": 1,
+        "write_command": "python3 - <<… （本次人工融合 JSON，定位引文、核对两稿与来源、x 写入、重读验证并记日志）",
+        "title_chars": 28,
+        "article_chars": 171,
+        "comment_chars": 0,
+        "comment_count": 0,
+        "input_json_chars": 545,
+        "first_chars": {
+          "primary": 3929,
+          "independent": 5086
+        },
+        "tokens": null,
+        "amount": null,
+        "output_chars": 7632
+      },
+      "observed_interval": [
+        "2026-12-12T16:32:51.477871+00:00",
+        "2026-12-12T16:33:20.613629+00:00"
       ]
     },
     {

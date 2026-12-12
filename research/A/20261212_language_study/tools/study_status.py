@@ -7,7 +7,7 @@ def status():
     manifest=json.loads((STUDY/'protocol/materials.json').read_text())
     phases={r['source_id']:r['phase'] for r in manifest['materials']}
     out={};invalid=[];files=[]
-    for arm in ('primary','independent','m0','m1','m2','reference'):
+    for arm in ('primary','independent','m0','m0_extra','m1','m2','reference'):
         counts=defaultdict(int)
         pattern='*.first.json' if arm in ('primary','independent') else '*.json'
         seen=set()

@@ -11,7 +11,7 @@ def main(lock=False):
                 if line.strip():
                     r=json.loads(line);locks[r['path']]=r['sha256']
     errors=[];rows=[];new=[]
-    for arm in ('primary','independent','m0','m1','m2'):
+    for arm in ('primary','independent','m0','m0_extra','m1','m2'):
         for p in sorted((STUDY/'outputs'/arm).glob('*.json')):
             rel=str(p.relative_to(STUDY));raw=p.read_bytes();digest=hashlib.sha256(raw).hexdigest()
             try:
