@@ -1,0 +1,5 @@
+实际在研究目录运行
+W=../../../../a-search-continue
+python outputs/connection_continue/check.py "$W" > "$W/cost.json"
+cp "$W/cost.json" outputs/connection_continue/cost.json
+SHA 和命中校验见 replay.py，语义记录和段落坐标见 record.py，追查见 follow.py。argv.jsonl 首个 follow 因模块导入曾显示 replay.py，提交前按实际命令更正并改用 sys.argv[0]。日期以 UTC 系统取时。检查脚本只重计题目和锁内的文件，数字随检查时刻变动的字段为 as_of_check 和 seconds_from_replay_to_check。
