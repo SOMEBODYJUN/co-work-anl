@@ -1,0 +1,149 @@
+{
+  "source_id": "ZH-2951FC9E94",
+  "source_sha": "17900fda99888f9f37305b06ab0d1212095f49818a27751371622db761131019",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-2951FC9E94.json",
+    "sha256": "34d3a87d187563eb74a595dee426ceb973b3036829be9b53c1fa0d383545ba97",
+    "chars": 363
+  },
+  "reference_sha256": "fb7d5a66a5e76a28dcbd4bc50319aabd64fd07b548e9ea36d054fbe734523676",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-2951FC9E94.json",
+    "sha256": "fb7d5a66a5e76a28dcbd4bc50319aabd64fd07b548e9ea36d054fbe734523676",
+    "chars": 737
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-2951FC9E94.json",
+    "sha256": "67fad29eb0649886566977260f3dfd073fff708fe4cc18c17f0914e2ad99b675",
+    "chars": 1350
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-2951FC9E94.first.json",
+      "sha256": "e8b2db250b610853024781ba5891efbbf4293e52aead51bc866efe57ddff90b4",
+      "chars": 2754
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-2951FC9E94.first.json",
+      "sha256": "95622228c361267200291a0522637a7e799240d61ac8a59addfb62f7f2311e22",
+      "chars": 2913
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-2951FC9E94.json",
+      "sha256": "1d50ffede1b954b31a345798cceff70a36a39f2f7134b0f112b0adba2c7c53cf",
+      "chars": 3276
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-2951FC9E94.json",
+      "sha256": "5d4d2eebbebd187c04eb67606119b706e07502c4d496da0536238312bd34f577",
+      "chars": 3655
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-2951FC9E94.json",
+      "sha256": "d67993ce3e1a856aab2a730d42e9fa13ef8217c6b0553c8c4aab03628c756b6d",
+      "chars": 3552
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-2951FC9E94.json",
+      "sha256": "f25da272b2530575f4839549b5956c2c089951f54fa206d59cf1bdbc2da084db",
+      "chars": 4048
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+"
+    }
+  },
+  "initial_review": "认可v4对P过程窄化的纠错，补判M1也在未宣称纠错时删去排他性。D1按文中兴趣学习替代意见评，若把参照的“GPT替代导师”读成作者明说全面替代则范围过宽。",
+  "findings": [
+    {
+      "kind": "actual_correction",
+      "arm": "primary -> m0,m0_extra,m1,m2",
+      "anchor": "P.process vs c / I01 / M0.f / M1.process,c / F01–02",
+      "judgment": "“如果真喜欢”没有排除兼有学位等动机。P.c准确，过程却写“只为喜欢数学”，窄化适用人群。M0过程及f移除，extra延续；M1过程改“出于喜欢的人”且c不再受摘要冲突，虽delta说无纠错，实际修复了同一处。I01已无排他性，F01与过程保留。"
+    },
+    {
+      "kind": "compatible_interpretation",
+      "arm": "m0; m2",
+      "anchor": "M0.f / F02 / M1.a,c",
+      "judgment": "“就行。”前句条件直接管对话建议，后句“没必要读博士了”可能承前，也可能总答标题。M0与M2具体展开两读。M1保留纯数语境和条件建议，未专列句间范围。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "m0_extra; m1",
+      "anchor": "P.b,d / extra.b,g / M1.f,research_value",
+      "judgment": "“不相信…会比gpt强”不推出反向严格排序。“肯定”直接修饰缩招。extra和M1细分持平、拒绝肯定与确信反向的相容性，P未说GPT必胜。M1另用“几轮就行”支持兴趣层的足够性。"
+    },
+    {
+      "kind": "retained_independent_inference",
+      "arm": "independent -> m2",
+      "anchor": "I03 / P.uncertainties / F02,uncertainties,questions",
+      "judgment": "P已有可能夸张。I把“几轮就行”读作可能讽刺读博回报，F02明确保留并注明缺语境，未将反讽坐实。两路检验分别问答疑与原创训练、招收人数和资助结构，融合均保留。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m1",
+      "anchor": "questions[2] / P.e,research_value",
+      "judgment": "P已说未证明改变决策，M1具体追问技术判断与职位资格、研究共同体需求如何影响继续申请，可检验话语是否影响行动，不是已观察到劝退。"
+    }
+  ],
+  "common_check": "全部区分立场、替代建议及两项未来预测。“而且…也”不能确认GPT导致缩招或经费变动。未见共同漏掉实际申请、导师评测等事件，文本本就未给。",
+  "cost": {
+    "started_utc": "2026-12-12T17:40:52.166132Z",
+    "article_chars": 65,
+    "title_chars": 13,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 20198,
+    "displayed_chars": 22648,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-2951FC9E94.json && cat inputs/ZH-2951FC9E94.json",
+        "utc": "2026-12-12T17:40:52.166132Z",
+        "raw_chars": 424
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-2951FC9E94.json analysis/dev2_eval_v4/initial_ZH-2951FC9E94.json outputs/primary/ZH-2951FC9E94.first.json outputs/independent/ZH-2951FC9E94.first.json outputs/m0/ZH-2951FC9E94.json outputs/m0_extra/ZH-2951FC9E94.json outputs/m1/ZH-2951FC9E94.json outputs/m2/ZH-2951FC9E94.json && cat analysis/dev2_eval_v4/reference_ZH-2951FC9E94.json analysis/dev2_eval_v4/initial_ZH-2951FC9E94.json outputs/primary/ZH-2951FC9E94.first.json outputs/independent/ZH-2951FC9E94.first.json outputs/m0/ZH-2951FC9E94.json outputs/m0_extra/ZH-2951FC9E94.json outputs/m1/ZH-2951FC9E94.json outputs/m2/ZH-2951FC9E94.json",
+        "utc": "2026-12-12T17:40:54.854347Z",
+        "raw_chars": 30866
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:41:13.234101+00:00",
+    "seconds": 21.067969,
+    "output_chars": 5595
+  },
+  "utc": "2026-12-12T17:41:13.234101+00:00"
+}

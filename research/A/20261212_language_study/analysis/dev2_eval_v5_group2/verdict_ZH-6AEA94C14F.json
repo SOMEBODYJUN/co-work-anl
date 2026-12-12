@@ -1,0 +1,160 @@
+{
+  "source_id": "ZH-6AEA94C14F",
+  "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+  "reader": "/root/dev2_eval_group2",
+  "model": "gpt-6.3-astra",
+  "effort": "xhigh",
+  "scope": "开发知情裁决。先读篇内全文与全部现存评论，再读v4参照、初评和六份完整稿件。仅比较语义，未执行跨篇，不将有限区别覆盖当准确率。P和I指两份first，extra相对M0，M0与M1相对P，M2同时核两份first。",
+  "input": {
+    "path": "inputs/ZH-6AEA94C14F.json",
+    "sha256": "f22ab553537303caf052e473ef184d5a2daa949532518f8425da4bf7f39e12bf",
+    "chars": 505
+  },
+  "reference_sha256": "9b63c068db40332894c0ec9160502a59b372adb0cd770cebee22536b3533045e",
+  "reference": {
+    "path": "analysis/dev2_eval_v4/reference_ZH-6AEA94C14F.json",
+    "sha256": "9b63c068db40332894c0ec9160502a59b372adb0cd770cebee22536b3533045e",
+    "chars": 893
+  },
+  "initial": {
+    "path": "analysis/dev2_eval_v4/initial_ZH-6AEA94C14F.json",
+    "sha256": "fcffd68cb55ee7dad346dee2aee764d778b668221872bf84bf761bee9c708555",
+    "chars": 1425
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-6AEA94C14F.first.json",
+      "sha256": "34ca8172cb1c78f3f5153f2cbff1b25f6c0011947ab4251112f423a88f3960ae",
+      "chars": 3738
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-6AEA94C14F.first.json",
+      "sha256": "5cc15481091c001e26e6d98048c739f92735ae900b6c543d9881632a2c22782c",
+      "chars": 3654
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-6AEA94C14F.json",
+      "sha256": "49a9a425d96ef3a1953ecdd2073b8ccfb3c4aa27fd62b5456fe48f8bf676c2ad",
+      "chars": 4431
+    },
+    "m0_extra": {
+      "path": "outputs/m0_extra/ZH-6AEA94C14F.json",
+      "sha256": "cd5fdf7241154d11d114d3516ad470a99c538b950fe08e9dc4e5ba681445fcb9",
+      "chars": 4787
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-6AEA94C14F.json",
+      "sha256": "b0052bd62b63c80ddcf1c40e75004e1fe2649f0f84de8abce969ccb137bfabbc",
+      "chars": 4798
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-6AEA94C14F.json",
+      "sha256": "436378a589a1cd188630c73a7b2feef836f08ada369ab0aace48c5dbf2a5453f",
+      "chars": 6241
+    }
+  },
+  "legend": {
+    "+": "核心区别保留，可含隐含边界",
+    "~": "部分或有范围风险",
+    "-": "未表达相关重要区别"
+  },
+  "coverage_by_arm": {
+    "primary": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "independent": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m0_extra": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m1": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    },
+    "m2": {
+      "D1": "+",
+      "D2": "+",
+      "D3": "+"
+    }
+  },
+  "initial_review": "确认v4的13处定位、缺文优先查转写及两种方法词的角色。另核M1和M2同时恢复五个含证明的大项，区别相同，不归为独立融合特有收益。",
+  "findings": [
+    {
+      "kind": "scope_clarification",
+      "arm": "primary,independent -> m0,m1,m2",
+      "anchor": "P.g / I03 / M0.g / M1.g / F05",
+      "judgment": "“5.设 求”只余残词。P有条件地说13个末级任务，已否定完整题目可恢复，M1沿用；I03先用了位置，M0和M2也明确是可定位单元。未改数量。"
+    },
+    {
+      "kind": "conditional_calculation",
+      "arm": "m0; m1; m2",
+      "anchor": "P.g / M0.g / M1.i,questions[2] / F05",
+      "judgment": "本裁决另用functions.exec对已读文本以中文大序号加逗号切段，按数字小号计数、无小号计1，得到5、1、1、1、1、1、3，合13。逐段“证明”1、0、1、0、1、1、2，共6处属5组。P已列六处。M0、M1和M2补同一组数；M1另问“判断F…是否可微”是否按评分要求需论证，未把判断并入明示证明。"
+    },
+    {
+      "kind": "scope_clarification",
+      "arm": "independent -> m2",
+      "anchor": "I02 / P.d / F03",
+      "judgment": "“三，设 ，其中A可逆”有空缺。I02“由A可逆证明”略去其余前提，易读成充分条件。过程已说明空缺，未声称只需此条件。F03采用P对未知映射的区分，并明确A可逆未必为全部假设。"
+    },
+    {
+      "kind": "useful_extension",
+      "arm": "m0; m2",
+      "anchor": "P.uncertainties / I.questions / M0.i / F06",
+      "judgment": "两首稿已想到转存或原帖不全，M0和F06把“将函数  在点”“在  上”“使得 是”等多处语法断点作为优先查公式丢失的证据，保留原帖省写与异卷待排，不主张已找回原卷。"
+    },
+    {
+      "kind": "clarification_and_repetition",
+      "arm": "m0_extra; m2",
+      "anchor": "P.c,h,questions[1] / I04 / extra.j / F02,F06",
+      "judgment": "“考虑极坐标替换”直接在一3，“斯特林”只见题后夸张语。extra将两处方法词按题干或末评对读，P早已区分。F06保留末题或全卷两读，问题保留必用、解法之一和联想的区分。"
+    }
+  ],
+  "common_check": "七大项、局部条件和结尾都回核；没有把2025级写成考年，未按位置估分或由“击坠”造普遍挂科。未见对现存片段有实质影响的共同缺项。",
+  "cost": {
+    "started_utc": "2026-12-12T17:40:27.557299Z",
+    "article_chars": 199,
+    "title_chars": 21,
+    "comments": 0,
+    "comment_chars": 0,
+    "draft_display_chars": 27649,
+    "displayed_chars": 30472,
+    "read_commands": [
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum inputs/ZH-6AEA94C14F.json && cat inputs/ZH-6AEA94C14F.json",
+        "utc": "2026-12-12T17:40:27.557299Z",
+        "raw_chars": 566
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum analysis/dev2_eval_v4/reference_ZH-6AEA94C14F.json analysis/dev2_eval_v4/initial_ZH-6AEA94C14F.json outputs/primary/ZH-6AEA94C14F.first.json outputs/independent/ZH-6AEA94C14F.first.json outputs/m0/ZH-6AEA94C14F.json outputs/m0_extra/ZH-6AEA94C14F.json && cat analysis/dev2_eval_v4/reference_ZH-6AEA94C14F.json analysis/dev2_eval_v4/initial_ZH-6AEA94C14F.json outputs/primary/ZH-6AEA94C14F.first.json outputs/independent/ZH-6AEA94C14F.first.json outputs/m0/ZH-6AEA94C14F.json outputs/m0_extra/ZH-6AEA94C14F.json",
+        "utc": "2026-12-12T17:40:30.452221Z",
+        "raw_chars": 27269
+      },
+      {
+        "cmd": "cd college-analyses/research/A/20261212_language_study && date -u +%FT%T.%6NZ && sha256sum outputs/m1/ZH-6AEA94C14F.json outputs/m2/ZH-6AEA94C14F.json && cat outputs/m1/ZH-6AEA94C14F.json outputs/m2/ZH-6AEA94C14F.json",
+        "utc": "2026-12-12T17:40:32.884415Z",
+        "raw_chars": 15632
+      }
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "每稿chars按完整JSON紧凑序列化实际展示字符计，含引文、来源、时间、成本等，去排版留白，另记cat原始字符。起止为取本篇原文至裁决落盘前，含比较及其间其他操作，不含前置共读和提交。仅本次裁决费用代理，各臂原成本见相应SHA文件。",
+    "completed_utc": "2026-12-12T17:40:52.081488+00:00",
+    "seconds": 24.524189,
+    "output_chars": 5920
+  },
+  "utc": "2026-12-12T17:40:52.081488+00:00"
+}
