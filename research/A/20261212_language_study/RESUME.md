@@ -1,11 +1,13 @@
-# Work A 恢复断点
+# Work A 当前恢复断点
 
-用户已正式启动，研究中。先读 protocol/CONTEXT.md、EXPERIMENT.md、READING_CONTRACT.md 与 materials.json。研究仅本目录，历史A/B冻结只读。子代理6.3 Astra/xhigh，三席滚动；保存的agent名只是历史轨迹，不代表中断后仍在线。
+正式研究持续，attempt=2。从远端 b583f2b 恢复原48开发+24留出及协议；不重新抽样、不改历史A/B。
 
-已完成：从远端 d1864a0 全量恢复；Boss1实际start --resume；材料按来源族冻结48开发+24留出；首次结果与比较合同落盘。
+上轮子代理因workspace credits耗尽中断，随后scratch清理。原8份primary首读、独立结果、工具源码/测试日志均未推送，当前无法恢复，不计作已完成。不据口述重造旧首读或测试。详见logs/recovery_attempt2.json。
 
-进行中：a_full_corpus_tools获取recordlinkage与全库多通道CLI；a_dev1_primary处理dev1首次研究和M0自纠；a_dev1_independent隔离处理同24篇。实际产物见outputs，逐任务见logs/agents.jsonl。
+当前三席：a_tools_recovery2实际重新获取上游并建立全库检索；a_dev1_primary_retry2负责dev1首次研究与M0；a_dev1_independent_retry2隔离研究同24篇。模型gpt-6.3-astra/xhigh。新first标attempt2并不可覆盖，每2篇落盘后由Main立即checkpoint。
 
-下一步：检查outputs/primary与independent已锁定first及SHA、m0结果；空缺任务继续而不重写first。新的informed执行者只看primary first和原文形成M1；Main/新融合者回原文对齐M2，查共同遗漏。工具可用后执行阅读者事先提出的查询，保留自主与指导区别。dev1经验用于dev2后冻结，再处理holdout；未到阶段不得提前读取holdout正文。
+恢复时先读protocol/CONTEXT.md、EXPERIMENT.md、READING_CONTRACT.md、materials.json；检查outputs实际文件及SHA，不把保存的Agent名当在线。缺哪篇接哪篇，不覆盖first；已看其他通道的人不能冒充独立首读。
 
-每阶段用仓库根work.py checkpoint准确路径，status=pushed才确认GitHub已保存。所有检索大缓存按工具README重建，源码/版本/命令与真实研究输出必须在Git。不要重做全历史审计或重新规划工程。
+下一阶段：新的informed读者看primary first+原文形成M1；M2融合primary+independent并回源查共同遗漏。开发经验用于dev2后冻结；holdout正文在方法冻结前不可读。全库检索问题由原读者自主提出，有指导查询单列；再做增量及新执行者实际调用。
+
+每个完整小批次都推送。当前结果统计由tools/study_status.py根据已存在且可解析文件生成；它不证明语义质量。只在checkpoint返回pushed后报告远端可恢复。

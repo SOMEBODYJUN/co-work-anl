@@ -1,0 +1,87 @@
+2026-12-12T11:34:02.134228+00:00 3.12.16 SQLite 3.53.1
+J535D165/recordlinkage v0.16 b93d97641952f8c85106be5794ca93b1f1298fbc BSD-3-Clause
+fd54198549d84cb586665ce58c4c548bcd282c97e30fe295ea2761591bb7c70b source .tar.gz
+7ca404ab30435ea4b0ae2eda411f8dcc3c48186e152d3ca91fb525e8f6c0fd63 recordlinkage 0.16
+872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79 pytest 8.4.2
+1a3ccff843822e7f3ad6f91662488a3630724c8587976bce114f3c7238e8ffa1 jellyfish 1.2.1
+7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec pluggy 1.7.0
+9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7 iniconfig 2.3.1
+recordlinkage==0.16
+pytest==8.4.2
+jellyfish==1.2.1
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6
+packaging==26.4
+pygments==2.21.0
+pluggy==1.7.0
+iniconfig==2.3.1
+MANIFEST.in test exclusion recordlinkage/contrib/compare/random/test_random.py
+MANIFEST.in test exclusion recordlinkage/contrib/index/neighbourhoodblock/test_neighbourhoodblock.py
+Byte-identical published modules and data: 43
+2418e3a4fda022399a8a96f261836164c2da1b09488030182dd4eb517caf01c5 LICENSE
+225e72fcc89d9cf6fb8ee1fa90b5b201b926ad9111a8e0ac5fdbdb9eee8034c6 pyproject.toml
+2a85aa89f4efe7559030ac16221e7ea345f22ed5ab632b99dcdc61390fffd67a recordlinkage/index.py
+165d2375c4b420b784195f733671f03bdbf16fd71d2afbd7f02955076dc800f2 examples/linking_deterministic.py
+bca28e752c2374953222497a1940f60f57e1f294584d2837cf5379b3087a7574 examples/dedup_deterministic.py
+2bc16c8f18524c8940052aede91b3afcf66b3e0feb0e81d866dacd93783955b3 tests/test_indexing.py
+python -I examples/linking_deterministic.py
+INFO:recordlinkage:indexing - initialize Index class
+INFO:recordlinkage:indexing [1/?] - time: 0.27s - pairs: 160170/25000000 - rr: 0.99359
+INFO:recordlinkage:indexing [1/?] - time: 0.27s - pairs_total: 160170/25000000 - rr_total: 0.99359
+INFO:recordlinkage:comparing - initialize Compare class
+INFO:recordlinkage:comparing [1/?] - time: 1.81s - pairs: 160170
+INFO:recordlinkage:comparing [1/?] - time: 1.81s - pairs_total: 160170
+INFO:recordlinkage:Classification - predict matches and non-matches
+Loading data...
+5000 records in dataset A
+5000 records in dataset B
+5000 links between dataset A and B
+Build index...
+Start comparing...
+feature shape (160170, 7)
+Deterministic classifier
+intercept -11.0
+coefficients [1.5, 1.5, 8.0, 6.0, 2.5, 6.5, 5.0]
+4895 links/matches
+confusion matrix
+[[  4893    107]
+ [     2 155168]]
+fscore 0.9889843355229915
+recall 0.9786
+precision 0.999591419816139
+python -I examples/dedup_deterministic.py
+INFO:recordlinkage:indexing - initialize Index class
+INFO:recordlinkage:indexing [1/?] - time: 0.13s - pairs: 75984/12497500 - rr: 0.99392
+INFO:recordlinkage:indexing [1/?] - time: 0.13s - pairs_total: 75984/12497500 - rr_total: 0.99392
+INFO:recordlinkage:comparing - initialize Compare class
+INFO:recordlinkage:comparing [1/?] - time: 0.80s - pairs: 75984
+INFO:recordlinkage:comparing [1/?] - time: 0.80s - pairs_total: 75984
+INFO:recordlinkage:Classification - predict matches and non-matches
+Loading data...
+5000 records in dataset A
+6538 links in dataset A
+Build index...
+Start comparing...
+feature shape (75984, 7)
+Deterministic classifier
+intercept -9.5
+coefficients [2.0, 3.0, 7.0, 6.0, 2.5, 5.0, 5.5]
+6224 links/matches
+confusion matrix
+[[ 6206   332]
+ [   18 69428]]
+fscore 0.972574831531108
+recall 0.9492199449372897
+precision 0.997107969151671
+python -I -m pytest -q tests/test_indexing.py
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 2.20s
+2026-12-12T11:34:10.330687+00:00
