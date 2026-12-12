@@ -12,6 +12,16 @@ func TestFirefoxInstallRecoversInterruptedPackages(t *testing.T) {
 	const fixture = `
 set -euo pipefail
 CAGE_APT_CONFIG=/test/apt.conf
+systemctl() {
+  [[ "$*" == 'show -p ActiveState --value cage-firefox.service' ]] || exit 95
+  case "$scenario" in
+    running) echo active ;;
+    starting) echo activating ;;
+    stopping) echo deactivating ;;
+    unavailable) return 1 ;;
+    *) echo inactive ;;
+  esac
+}
 sudo() {
   [[ "$1" == env && "$2" == DEBIAN_FRONTEND=noninteractive ]] || exit 90
   shift 2
@@ -34,6 +44,10 @@ sudo() {
 	}{
 		{"retry", "configure\nrefresh\ninstall\n", false},
 		{"broken", "configure\n", true},
+		{"running", "请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。\n", true},
+		{"starting", "请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。\n", true},
+		{"stopping", "请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。\n", true},
+		{"unavailable", "", true},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
 			script := strings.Replace(FirefoxInstallScript, "/etc/claude-cage/environment", "<<<'LANG=zh_CN.UTF-8'", 1)

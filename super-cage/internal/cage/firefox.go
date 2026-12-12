@@ -112,6 +112,11 @@ systemctl show -p ActiveState --value cage-firefox.service
 const FirefoxInstallScript = `
 # Keep the Debian package manager and its signature verification in charge.
 # Install only the guest's selected translation. Firefox owns its profile.
+firefox_state=$(systemctl show -p ActiveState --value cage-firefox.service) || exit 1
+case "$firefox_state" in
+  inactive|failed) ;;
+  *) printf '%s\n' '请先关闭独立 Firefox，再安装或修复，已有的浏览资料会保留。' >&2; exit 1 ;;
+esac
 firefox_translation=()
 case "$(sed -n 's/^LANG=//p' /etc/claude-cage/environment)" in
   zh_CN.UTF-8) firefox_translation=(firefox-esr-l10n-zh-cn) ;;
