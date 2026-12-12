@@ -4,6 +4,10 @@ This branch contains the Super-Cage integration work for the official ChatGPT de
 
 The source tree is under [`super-cage/`](super-cage/). Its upstream license and notices are preserved there.
 
+中文说明：[安装、升级和登录](super-cage/docs/guide/chatgpt-codex.md)。登录兼容性修复的代码提交为 [`c073c68`](https://github.com/SOMEBODYJUN/co-work-anl/commit/c073c688afd8d30626c437e5354c02646498b0d8)，对应的 [CI 与 Windows 安装包构建](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/48936519480) 会先完成 Linux 集成测试，再构建及验收安装器。下载时核对构建提交号，避免混用同名旧安装包。
+
+升级已有客机时先更新环境组件，再按提示关闭并修复或安装 Firefox。真实 Google、OpenAI 登录和 Codex 任务，以及目标 Windows 机器上的网络故障抓包，仍需实机验收。
+
 ## Build and test
 
 Read [`super-cage/README.md`](super-cage/README.md) for the upstream project instructions. The Codex integration and its tests are in `super-cage/internal/cage`, `super-cage/internal/workbench`, and `super-cage/ui`.
