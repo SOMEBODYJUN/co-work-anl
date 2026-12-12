@@ -237,3 +237,7 @@ C271另用同目录rail_verify.py，seed271、Fraction与Decimal80；1035真实�
 ## C518–C519：原 PPA 的无限长度点收敛
 
 [dd_checkable_convergence/README.md](code/dd_checkable_convergence/README.md)给标准库复现命令。206,846 项有限核验包含 Fraction 原图平方恒等式、两种最近点的两步跳变、零缺陷真残差与六个矩阵的实秩；100,000 步 binary64 诊断另记法向半径、切模、相位与累计长度。实际环境和脚本哈希见 results.json。普遍全输出、留域与无限时间结论由规范解析证明承担。
+
+## C520：局部距离增量的精确二次域复算
+
+[dd_local_excess/README.md](code/dd_local_excess/README.md)给标准库命令及范围。Fraction 与精确有序 Q(√2) 反算三维圆例旋转、原图锚积和真残差平方、DD2 中支、4,533 个局部比较点及应当拒绝的远点；80 个非周期余弦递推另核。环境、计数及脚本 SHA256 在 results.json。全部完整纤维、原前提包含、留域、收敛与无限时间由规范正文证明，有限样本不代替全称。

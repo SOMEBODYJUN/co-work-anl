@@ -108,6 +108,8 @@ x^k\longrightarrow x^\infty\in S\cap U.
 \]
 约定 \(d(x,\varnothing)=+\infty\)。这是一种直接累计 A+B 的充分长度条件；原 [F1–F3](original_f_conditions.md)、[积分长度条件](#dd2-general-gauge)及[原域长度版本](#dd2-exact-dynamics)仍各自保留，并不以比较级数替换它们。
 
+[C520 的局部距离增量定理](local_distance_excess.md#dd-local-excess-convergence) 保留本页的降距认证，以显式逐边方向条件替换长度支付。它不限制闭目标的几何，逐版包含上述完整长度前提，并允许实际路长无限；不是仅删除长度门，也不声称一般目标的方向检验免费。
+
 对连续非减D≥0、原Φ=−D和全域连续严格可逆原ψ，[C472的一般函数准确尾](functional_power_recovery.md#general-monotone-defect-exact-tail)在认证预设φ后用W=Σg(µ^(j+1))同时保留能量和步帽，允许反复换支，并给完整自由类的准确尾和必要性；它的正则性与反向量词见该处，不替代本节一般signedΦ/非单调原模的主合同。
 
 **证明。** 对正尺度展开 (DD2.1)，得

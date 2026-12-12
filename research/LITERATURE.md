@@ -1001,3 +1001,12 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 **Paper fact。** F. Achleitner, A. Arnold, V. Mehrmann, *Hypocoercivity and hypocontractivity concepts for linear dynamical systems*, Electronic Journal of Linear Algebra 39 (2023), 33–61。[期刊原文](https://journals.uwyo.edu/index.php/ela/article/download/7531/6103/14859)，印刷 p.36 Proposition 6、Lemma 7、Remark 8 已读。半正定 Hermitian 部下，纯虚谱可由其核中的特征向量判别；Remark 8 (B2″)/(B3′) 给对应 Gram 正定和特征向量条件，作者明确部分等价为经典控制论事实。
 
 **本项目映射。** 对 C519 的 B=A|ran A，零核和值域正交分解均不变，B_H=(A+Aᵀ)|ran A/2⪰0；(B2″) 的正定性等价于共同核为零，经 Cayley–Hamilton 取 d−1 阶，即去零核后的 rank O_A=rank A。矩阵检验本身不是新增工具。原非线性完整 PPA 的根、h_k∼const/k、交换乘积和实际无限长度由 [C519 正文](topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence)独立证明，不直接套用固定步的线性系统结论。其余论文未逐命题审结，公开优先未穷尽。
+
+<a id="lit-dd-local-distance-excess"></a>
+## LIT-DD-LOCAL-DISTANCE-EXCESS · 从准 Fejér 到逐边局部检验
+
+**已读一手文本。** [Combettes–Vũ, Variable Metric Quasi-Fejér Monotonicity](https://pcombet.math.ncsu.edu/nonan3.pdf#page=4)，Definition 3.1(i)/(ii)、Proposition 3.4，给可依目标点的可和误差及平稳版本；后者在原文的有界强正定度量、标度次可加等条件下，以目标距离趋零判定强收敛。不能将准 Fejér 或距离归零桥作为本项目首创。
+
+[Kohlenbach–Pinto, Fejér monotone sequences revisited](https://www2.mathematik.tu-darmstadt.de/~kohlenbach/fejer-revisited.pdf)，作者版 2024-11-04，Definition 2.3、Theorems 2.5/3.4，给局部相对化 Fejér 及有正则模的定量收敛。该假设控制任意未来下标；本项目 [C520](topics/dd2/local_distance_excess.md) 从固定倍数比较球中的每条原图边推出尾部控制。基础局部 Fejér 思想有明确先例。论文最终刊物页面列 J. Convex Analysis 33 (2026), 75–90；本次逐行数学比对采用作者版，不假定两个版本每行一致。
+
+**本次范围。** C520 自证有限前缀刷新估计、完整旧 DD1 与 DD2 主要长度前提的逐版映射和三维原图严格见证。圆例到固定非极限解点的距离和平方距离均有不可和正增量，排除所列固定欧氏全目标准 Fejér 的直接使用；不排除变度量、改目标子集、lift 或其它证明。最接近先例的完整优先比较及自然模型的廉价证书演算仍开放。

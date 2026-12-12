@@ -6010,6 +6010,12 @@
       "label": "C519 零缺陷幂模的有限矩阵秩与无限长点收敛",
       "file": "topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD-LOCAL-EXCESS-CONVERGENCE",
+      "label": "C520 任意闭目标的局部距离增量与严格弱化",
+      "file": "topics/dd2/local_distance_excess.md#dd-local-excess-convergence",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15580,6 +15586,19 @@
       "output": "DD2-MATRIX-POINT",
       "relation": "conditional",
       "scope": "C519-v1：仅限正文原算子族，λ=1,m≥2,M>0,A+Aᵀ半正定,c≥M²||A||²，||u||<M、||v||≤1。完整唯一近端和留域由原模型证明，原DD2 Φ0及幂真模成立；全初值点收敛等价谱/秩判据，每条正法距轨道实际无限长。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E833",
+      "topic": "原 PPA 的无限长度点收敛",
+      "inputs": [
+        "D01",
+        "D04",
+        "LOC"
+      ],
+      "output": "DD-LOCAL-EXCESS-CONVERGENCE",
+      "relation": "conditional",
+      "scope": "C520-v1：有限维任意非空闭S、固定λ、逐点允许原近端。已认证a≤Q(t)<t，Q连续非减；显式有限非减W零处右连续，局部每个z∈S且||x−z||≤2t的距离增量≤W(t)−W(a)。覆盖和补集距离损耗保原局部预算。旧DD1和DD2长度前提自动蕴含，新三维圆周例全部点收敛但实际及任意有界步数分块长度无限。不认证原标量锐界被削弱、公开优先或廉价自然模型认证。",
       "status": "derived-checked"
     }
   ]

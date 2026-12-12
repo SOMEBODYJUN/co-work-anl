@@ -4622,3 +4622,10 @@
 - **Status**：`derived-checked`。BOSS 与反驳席独立重构完整唯一根、真残差、同管留域、DD2 中支、核值域分解、变系数交换乘积、纯虚平面及实矩阵秩等式。
 - **Exact Statement / Objects / Domain / Quantifiers**：[原模型与证明](research/topics/dd2/matrix_point_convergence.md#dd2-matrix-rank-point-convergence)。λ=1、d≥1、m≥2、M>0，实矩阵 A+Aᵀ⪰0，c≥M²‖A‖²。令 a=‖v‖，F(u,v)=(a^(2m−2)Au,a^(m−1)Rv+c a^(2m−2)v)，R 为平面九十度旋转，S=ℝᵈ×{0}。全域完整预解唯一，‖u‖<M、‖v‖≤1 的输入窗全输出不变，Φ=0、ψ(ρ)=ρ^(1/m)，原 DD2 三段门成立。全部窗内初值点收敛 ⇔ spec(A)∩iℝ⊆{0} ⇔ rank stack(D_A,D_AA,…,D_AA^(d−1))=rank A，D_A=A+Aᵀ。正法距初值的极限在成立时为 (P_kerA u₀,0)；零法距初值驻定。每个正法距轨道的实际长度均无限。
 - **Evidence / Counterevidence / Scope**：m=3 为多项式；d=2,M=c=1 的 A=I 与 A=R 有同 Φ,ψ,Q、同法向递推及同点真残差公式，前者全部点收敛，后者存在有界旋转失败。ψ 的最高统一幂指数确为 1/m≤1/2。矩阵谱与秩等价有线性系统先例，已逐项对应 [LIT-DD-MATRIX-POINT](research/LITERATURE.md#lit-dd-matrix-point)；本卡另证原 PPA 的变系数桥和长度，不宣称经典判据首创。只分类此常系数族，不授位置相关或不交换矩阵，不是全部 DD2 的逻辑弱化。
+
+<a id="c520"></a>
+## C520-v1 · 任意闭目标上的局部距离增量与 DD 完整前提的严格弱化
+
+- **Status**：`derived-checked`。构造席、迁移席及 BOSS 分别重建刷新比较点的有限前缀估计，反驳席另核原合同包含、正确补偿目标与局部预算；空白阅读仅依规范正文检查。内部状态不代表公开先行权。
+- **Exact Statement / Objects / Domain / Quantifiers**：[完整定理、旧前提映射与严格例](research/topics/dd2/local_distance_excess.md#dd-local-excess-convergence)。有限维、任意非空闭 S⊆zer F、固定 λ，逐点允许原近端关系。已认证 a≤Q(t)<t，Q 连续非减零值零；给定有限非减 W，W(0)=W(0+)=0。每条允许边、每个 z∈S 且 ‖x−z‖≤2t，要求 ‖y−z‖−‖x−z‖≤W(t)−W(a)。每条无限合法轨道点收敛，误差≤4t+3W(t)。覆盖与逐边补集距离损耗、原初值预算保证所有选择续接留域。γt 的任意 γ>1 同理，γ=1 有连续单值完整反例。
+- **Evidence / Inclusion / Scope**：完整旧 DD1 取 W=bt/(1−κ)，旧 DD2 比较级数取 W=Θ、耦合积分取 W=4P 或4G，由 s≤W(t)−W(a) 自动推出新条件，保留旧实际零驻定和同初值范围。三维圆周完整闭图满足原线性真残差、DD2 中支和 W=4t；所有选择点收敛，持续旋转选择的实际及任何有界步数分块长度均无限，最优 ℓ 和缺陷不能恢复 DD1 严格统一门。C518 的部分收敛轨道不满足新门，所以新条件不与点收敛等价，也不声称涵盖所有已有结构扩展。一般拟 Fejér/局部 Fejér 思想已有先例，所列固定欧氏全目标准 Fejér 不能直接认证本旋转例；不排除变度量、改目标或其它理论。一般隐式 S 的廉价认证及自然困难优化问题成本优势仍未取得。

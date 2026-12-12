@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**原 PPA 去掉有限长度的两条结构答案。** [C518](research/topics/dd2/polyhedral_point_convergence.md) 在有限多面体并集解集上，把 DD1 的统一严格门放为 T(L)−ct^α、α<2；α∈[1,2) 允许原轨道和任意最近点轨道无限长而点收敛。[C519](research/topics/dd2/matrix_point_convergence.md) 对明确常系数族，用有限矩阵秩替代 DD2 长度门，覆盖零缺陷且残差指数≤1/2 的无限长情形。两者均保原迭代、真残差及覆盖量词；只在所述结构内扩展，不称一般 DD 的无条件削弱。
+**不限制解集几何的严格包含结果。** [C520](research/topics/dd2/local_distance_excess.md) 保留原 PPA 的降距认证，只控制到距输入不超过两倍当前解距的解点的距离增量。完整旧 DD1、DD2 长度型前提都能推出这一逐边条件；三维圆周完整图给点收敛、实际及任意有界步数分块长度均无限的严格见证。一般局部 Fejér 思想已有先例；从自然模型低成本认证新方向条件仍待研究。[C518](research/topics/dd2/polyhedral_point_convergence.md) 的有限多面体并集结果和 [C519](research/topics/dd2/matrix_point_convergence.md) 的常矩阵判定保留各自范围，均非原 DD 在一般类上的严格弱化。
 
 
 **DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。
