@@ -1,0 +1,623 @@
+{
+  "source_id": "ZH-9DA43639E7",
+  "source_sha": "ade5f622e7e7935d48e1e3fc14b047119ae2480919d7d3a37d346d230f39c40d",
+  "input_sha256": "4edadef9aa778b9735689830fc119e55956d1abc45315489f09f194d5e00f00f",
+  "primary_sha256": "3e711aecdf4568f62f6b4dfcd683a3b6a7a4d6341875d88838dec3530b1d47a2",
+  "reader": {
+    "agent": "/root/dev2_informed_v3",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m1",
+  "read_sources": [
+    "ZH-9DA43639E7"
+  ],
+  "process": "从窗口函数到两组冠名题再到搜索日志，编者反复把“按什么单位观察”转成排序、分组和拆行。拼多多材料混笔试与他人口述，二面会话题已另换连续ID练习。代码呈现备考者如何理解任务，也留下题意与实际运算的距离。文中学生、订单和点击均属讲解材料，无法还原某一求职者的完整面试。",
+  "claims": [
+    {
+      "id": "a",
+      "subject_stage": "编者与拼多多题来源",
+      "type": "原文说明",
+      "statement": "编者邀请纠错，注称部分来自笔试，面试部分基于他人面经口述。不能逐题判定谁现场遇到，更不能当作本人的通关记录。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "文中部分SQL，可能考虑不全面",
+          "start": 2,
+          "end": 17
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "部分来源于笔试",
+          "start": 5270,
+          "end": 5277
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "基于其他人面经口述记录",
+          "start": 5286,
+          "end": 5297
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "subject_stage": "窗口函数教学例",
+      "type": "观察及复算",
+      "statement": "文中区分聚合和保留行的窗口，讲分区、排序、框、行号与并列跳号或不跳号、分布、前后和首尾值。5行例两次98同为第4，故百分位秩都是(4−1)/(5−1)=.75。另一个8行例98的累计比例全体6/8，本科目2/4。两例参照群和定义均不同。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "窗口函数是每条记录都会执行",
+          "start": 266,
+          "end": 279
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "并列排序，跳过重复序号",
+          "start": 1071,
+          "end": 1082
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "rank-1",
+          "start": 1176,
+          "end": 1182
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "行数各为4",
+          "start": 2047,
+          "end": 2052
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "CUME_DIST() OVER (PARTITION BY lesson_id ORDER BY score)",
+          "start": 2158,
+          "end": 2214
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "subject_stage": "拼多多题组·订单及运营",
+      "type": "观察与推断",
+      "statement": "订单分别在一级类目内按近7天二级类目总额取前3，及8月1至10日逐日按用户消费总额取第101至195名。活动题按个人报名后累加订单额与单量，日均分母却从活动最早报名起算。一人多活动可令一单落入多个活动，无法仅据此归因活动新增消费。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "成交总额排名前3的二级类目",
+          "start": 5507,
+          "end": 5520
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "101-195",
+          "start": 6058,
+          "end": 6065
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "报名后产生的总订单金额，总订单数",
+          "start": 6766,
+          "end": 6782
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "活动开始时间定义为最早有用户报名的时间",
+          "start": 7021,
+          "end": 7040
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "where order_time &gt;= act_time",
+          "start": 6943,
+          "end": 6974
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "subject_stage": "路径题",
+      "type": "篇内比较",
+      "statement": "相邻AB按人日开窗找下一步。另一题按人找ABD子序列，AB间可任意，BD间禁C。示例否定整个含ABCD子序列的路径，若问存在一次合格过程，ABCDABD仍有后段合格，整体排除会漏。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "AB操作必须相邻",
+          "start": 7549,
+          "end": 7557
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "B-D之间除了C记录可以有任何其他浏览记录",
+          "start": 7980,
+          "end": 8001
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "user_behavior_path not like",
+          "start": 8225,
+          "end": 8252
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "subject_stage": "留存及登录",
+      "type": "观察与推断",
+      "statement": "按首次登录分群，第2天与第30天用日差1与29。第二解输出别名写第3天，实际条件与30天目标吻合，优先判断标签错。另问近90、30、7天登录人数及近月按天平均登录间隔，均不同于留存。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "第2天、30天的留存率",
+          "start": 8360,
+          "end": 8371
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "第3天回访率",
+          "start": 9180,
+          "end": 9186
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "datediff(cc.log_date,cc.first_date) = 29",
+          "start": 10121,
+          "end": 10161
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "近90天,30天,7天",
+          "start": 10211,
+          "end": 10222
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "近一个月平均登录时间间隔",
+          "start": 10563,
+          "end": 10575
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "subject_stage": "统计题",
+      "type": "观察与推断",
+      "statement": "店内销量用排序中间一项或两项均值，另给频数与两侧计数差的自连接思路。众数改按商品订购次数取最大。分类内店铺信用分写前100和前25%，展示筛选只有后者且按行号，类内不足4行时按该阈值没有入选者。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "abs(rn - (cnt+1)/2)",
+          "start": 11454,
+          "end": 11473
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "sum(sign(t1.sale - t2.sale))",
+          "start": 12302,
+          "end": 12330
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "order_num = max_order_num",
+          "start": 12920,
+          "end": 12945
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "信用分前100和求top25%",
+          "start": 13045,
+          "end": 13060
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "score_rn &lt;= mall_total*0.25",
+          "start": 13498,
+          "end": 13528
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "subject_stage": "618题",
+      "type": "观察与推断",
+      "statement": "题面问618前后日均提升额与比例。示例将6月11至17日各日与后7行比较，明确要求日期连续。五档商铺题却按类别总额排名，按10%切到50%再列余项；末筛选似拟取前半，档名30%-40与定义30%-40%不一致，且出现gmv_ranl拼写，不能直接当作五等分商铺结果。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "以下解法只适用于数据连续情况",
+          "start": 13627,
+          "end": 13641
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "lead(gmv,7)",
+          "start": 13670,
+          "end": 13681
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "top20%，20-40%等这5类商铺",
+          "start": 14142,
+          "end": 14161
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "sum(gmv) as total_gmv",
+          "start": 15214,
+          "end": 15235
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "gmv_rank &lt;= total*0.1",
+          "start": 14564,
+          "end": 14588
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "50%以上",
+          "start": 15006,
+          "end": 15011
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 15522,
+          "end": 15533,
+          "quote": "30%-40&#39;"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 14825,
+          "end": 14833,
+          "quote": "gmv_ranl"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "subject_stage": "二面转述与替题",
+      "type": "观察",
+      "statement": "能归到拼多多二面回忆的是找会话起止这一类意图。作者说具体条件记不清，换成删除ID后按连续编号找区间，用相邻差分组再取极值。样例[1,3]、[7,8]、[10,10]属于替题。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "拼多多二面面试题",
+          "start": 15585,
+          "end": 15593
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "具体题目条件记不清楚了，这里放个类似的题目",
+          "start": 15618,
+          "end": 15639
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "用num字段分组",
+          "start": 17034,
+          "end": 17042
+        }
+      ]
+    },
+    {
+      "id": "i",
+      "subject_stage": "猿辅导题组·成绩和做题",
+      "type": "观察与推断",
+      "statement": "每生最高分同分取课程号最小，另按课程找两头学生。做新题可读为逐日人数或十天都做的人数，解法按人要求10个不同首次时间后只回一个总数，倾向后者。若先截十天再求首次，窗口前已做过的题也可能误计为新。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "若科目成绩并列，取 course_id 最小的一门",
+          "start": 17631,
+          "end": 17656
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "每一科目成绩最高和最低分数的学生",
+          "start": 18353,
+          "end": 18369
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "统计10.1-10.10每天做新题的人的数量",
+          "start": 19453,
+          "end": 19475
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "having cnt = 10",
+          "start": 19822,
+          "end": 19837
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "min(time)over(partition by stu_id,exer_id)",
+          "start": 19620,
+          "end": 19662
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "subject_stage": "Hive教学例",
+      "type": "作者评价与观察",
+      "statement": "作者称面试与工作常见，先按输入输出行数讲三类函数，再令一次搜索多条点击展开，用lateral view保留搜索字段，按日期、知乎查询词和类型A计点击。虽题头写行转列，例子在增加行数，数据明说随写，不能视作平台真实行为。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "这个是面试高频知识点，也是工作中经常遇到的",
+          "start": 20273,
+          "end": 20294
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "数据是随便写的",
+          "start": 20721,
+          "end": 20728
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "由一行转化成多行",
+          "start": 20949,
+          "end": 20957
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "目标点击量",
+          "start": 21640,
+          "end": 21645
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "quote": "and query = &#39;知乎&#39;",
+          "start": 21795,
+          "end": 21819
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "subject_stage": "窗口示例·排序方向及并列",
+      "type": "篇内核算",
+      "statement": "L001按分数递增排，98的“前1名”实际为较低的84，差14。改按日期后，8月9日的84和99两条都给出末值99。日期不足以指定日内真实先后，不能推成84分者的前一人或当日最后一人身份。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 2957,
+          "end": 2967,
+          "quote": "查询前1名同学的成绩"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 3574,
+          "end": 3595,
+          "quote": "98 |        84 |   14"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 4785,
+          "end": 4828,
+          "quote": "84 | 2018-08-09  |         100 |         99"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 4857,
+          "end": 4900,
+          "quote": "99 | 2018-08-09  |         100 |         99"
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "subject_stage": "订单与活动·观察窗",
+      "type": "条件推断",
+      "statement": "日差按自然日且无未来订单时，≤7含0到7共8个可能日期。活动日均若要包含首次报名日与考试日，日差比覆盖天数少1，同日启动时分母为0。报名后无单的活动还可能被时间过滤掉。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 5923,
+          "end": 5957,
+          "quote": "datediff(now(),order_time) &lt;= 7"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 7180,
+          "end": 7214,
+          "quote": "count(*)/datediff(now(),act_start)"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 6943,
+          "end": 6974,
+          "quote": "where order_time &gt;= act_time"
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "subject_stage": "猿辅导·成绩极值的单位",
+      "type": "推断",
+      "statement": "每人最高分题对并列课程择一，分科题却保留各端并列。若某科只有一个学生或全同分，两路合并会重复同一学生行。可分别算两种极值角色，不可据输出行数算人数。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 18076,
+          "end": 18099,
+          "quote": "where a.course_rank = 1"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 18522,
+          "end": 18536,
+          "quote": "union all包括重复行"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 19369,
+          "end": 19396,
+          "quote": "where e.grade = t.min_grade"
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "subject_stage": "618两道比较题",
+      "type": "代码与目标对照",
+      "statement": "第一问额外按商铺数量及当日GMV分组，若同类一周的GMV各不相同就无法汇成一个类别周均。第二问即使修好分档，末尾仍按类别而非档次出数。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 14100,
+          "end": 14129,
+          "quote": "group by cate_id,mall_num,gmv"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 15039,
+          "end": 15058,
+          "quote": "end as gmv_quantile"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 15553,
+          "end": 15570,
+          "quote": "group by cate_id八"
+        }
+      ]
+    },
+    {
+      "id": "o",
+      "subject_stage": "猿辅导·新题",
+      "type": "条件推断",
+      "statement": "字段说明为做题日期，若真只存日，则去重后计10能表达十天全勤。若含时分秒，单日10个首次时点就可能达标，得到的是另一群人。",
+      "evidence": [
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 19416,
+          "end": 19426,
+          "quote": "做题日期(time)"
+        },
+        {
+          "source_id": "ZH-9DA43639E7",
+          "field": "text",
+          "start": 19534,
+          "end": 19569,
+          "quote": "count(distinct a.first_time) as cnt"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "拼多多 二面 session 开始 结束 时间间隔 SQL",
+      "discriminator": "有明确日期和现场原条件的独立面经才能区分编号连续与超时切分等规则。"
+    },
+    {
+      "query": "猿辅导 做新题 每天 十天 新题 历史记录",
+      "discriminator": "原题输出示例有几行、是否提供此前记录，可裁决分日还是全勤及首次的定义。"
+    },
+    {
+      "query": "618 GMV 周日均 提升 商铺 分类 原题",
+      "discriminator": "查原试题是否有店铺键、哪天算起、要求每档还是每类一行，能判断错配发生在口述、改题或解答层。"
+    }
+  ],
+  "uncertainties": [
+    "猿辅导题和Hive部分没有逐题说明来源。示例日期不能确定考期。代码有转义和明显残缺，未作运行验证，不能把所有差错归给现场作答者。"
+  ],
+  "research_value": "同一套教学材料可追踪题意被改写的几步。明确并列处理、日期边界和返回单位后，能把回忆可靠性与解答适用性分开评估。",
+  "revision_delta": {
+    "corrections": [],
+    "clarifications": [
+      "c与g区分题面期限和实际过滤意图，i的全勤解读取决于日期粒度。P已提618分档冲突和先筛再判新题，非新增。"
+    ],
+    "additions": [
+      "k核对前名与末值",
+      "l端点及空活动",
+      "m极值重复",
+      "n分组层级",
+      "o日与时点反例"
+    ]
+  },
+  "cost": {
+    "started_utc": "2026-12-12T17:17:51+00:00",
+    "completed_utc": "2026-12-12T17:19:13.399998+00:00",
+    "article_chars": 21819,
+    "comments": 0,
+    "comment_chars": 0,
+    "original_display_chars": 22507,
+    "draft_display_chars": 11854,
+    "displayed_chars": 34361,
+    "commands": [
+      "date -u; cat outputs/primary/ZH-9DA43639E7.first.json",
+      "head -c 640 inputs/ZH-9DA43639E7.json; tail -c 300 inputs/ZH-9DA43639E7.json; sha256sum inputs/ZH-9DA43639E7.json; date -u",
+      "python3 logs/dev2_informed_v3/record.py r 1",
+      "python3 logs/dev2_informed_v3/record.py w 1"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "从看P至写入，含同一时间内的操作。P展示全部语义及短引，原文展示标题正文及现存评论。首篇另含预览和脚本准备。输出字符见配对日志。"
+  },
+  "provenance": "同篇先看primary first后读原文。沿用经逐条回核的P主张、引文和问题，改写项及新增项在delta中区分。未做跨篇检索。"
+}
