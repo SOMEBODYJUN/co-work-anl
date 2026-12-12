@@ -1,6 +1,6 @@
 # 原协议验收进度
 
-**盒校准：联合割线信息已复核。** [C509–C511](research/topics/calibration/directional_reuse.md) 给出原图稀疏查询、压缩信息内准确的存在和全根覆盖门，以及带误差方向的原步认证。下一义务是在不使用已知轨迹的情况下预测参考方向，并比较椭球取证、原内层停止和回退的端到端成本。 [C512](research/topics/calibration/covertype_regularity.md) 定位了固定 581,012 行输入上局部强单调与全域对偶唯一性开始分离的临界半径。
+**当前原创探索尺度。** 长期任务是把 DD 的方向缺陷、真残差正则性、最近点及近端覆盖发展为实质新定理或算法。开放问题包括从自然模型在线取得联合信息、用这些信息改变误差容许量或更新方式，以及找到能检验机制的困难问题族。可替换研究路线。优先追求严格的理论分离、可靠性范围、复杂度量级或可复核的求解成本变化，并由先例或反例独立判明增量。
 
 **探索 RUN 的 DD 方向补偿。** [C501–C503](research/topics/dd2/directional_observations.md) 给单向量精确门、共同闭目标插值与重心条件。[C504–C506](research/topics/dd2/randomized_observation_updates.md) 求观测后选点的精确均方极限，给任意支撑数下界和环境位移球的锐比较。[C507](research/topics/dd2/observation_query_complexity.md) 给固定三维内循环轨迹的认证查询分离。[C508](research/topics/dd2/single_observation_randomized.md) 对单记录消去锥规划，并给三支撑点必要区间。下一步在真实内层轨迹比较记录复用、缩步、消元和求解器原生停止，计入取证和回退成本。仿射强单调记录子集的另一条边界留在 [RUN 迁移报告](research/runs/RUN-20261211-observation-design/reports/translator.md)。
 
@@ -9,6 +9,8 @@
 **原图方向余量与目标几何。** [C494](research/topics/dd2/sharp_residual_radius.md) 已核有限维完整紧凸归一纤维的精确真误差半径及原轨道逃逸逆向。[C495](research/topics/dd2/critical_angular_compensation.md) 给一阶零层的二阶校正和原长度半阶门；最优势不达到及高阶再退化开放。[C496–C497](research/topics/dd2/smooth_target_geometry.md) 给固定目标芽的余维阈值、临界曲率距离、原范数的固定步数边界和无限长可达。高维非脐的逐边法向势失败，方向拼接补偿仍开放。见 [独立裁决](research/runs/RUN-20261206-dd-structural-theory/DECISION.md)。
 
 **从原图拆解 DD 的三项信息。** [C492–C493](research/topics/dd2/degree_and_coverage.md) 已核相同最优 DD1 数据下的全部拓扑次数、稳健覆盖的充分必要侧及 DD3 的零尺度边界同伦。一般闭图何时可从局部模型识别相对定向类，以及非零缺陷下如何证明有限远根范围，仍开放。
+
+**盒校准的专门结果。** [C509–C511](research/topics/calibration/directional_reuse.md) 给方向事件复用、裁剪图的准确根覆盖条件和联合降距门。[C512](research/topics/calibration/covertype_regularity.md) 区分固定公开输入上的管内强单调与全域对偶唯一。[CPU 对照](research/runs/RUN-20261212-calibration-tube/DECISION.md) 的计时收益限于部分构造工作负载。参考方向学习是该应用的开放问题。
 
 **当前作者修订：恢复 DD2 的分段主陈述。** [核心正文](research/topics/dd2/core.md#dd2-main-theorem)已按“指定 \(\varphi\) → 一般 \(\psi\) 的分段补偿 \(\Sigma(r,z)\) → A+B → 附条件的完整轨道结论”重写。原 \(\Sigma_L\) 两支、DD1 临界门与一般有符号 \(\Phi\) 均在开头直接可见；G/R/L、原残差联合域和各长度版本移至文末技术补充。C430 的数学身份保持，新增的是[与原三门逐式等价的分段证明](research/topics/dd2/reverse_compensation.md#dd2-compensation-piecewise)，不是新贡献登记。原 F1–F3 及其协议进度不变。选题工作继续服从下述作者边界。
 

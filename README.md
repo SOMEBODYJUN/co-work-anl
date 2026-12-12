@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**盒校准与真实方向信息。** [C509–C511](research/topics/calibration/directional_reuse.md) 给对偶图的方向事件复用、联合割线矩阵的根存在与覆盖，以及全根包络的非精确近端降距门。 [C512](research/topics/calibration/covertype_regularity.md) 定位了固定 581,012 行输入上局部强单调与全域对偶唯一性开始分离的临界半径。
+**DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。
 
 **从 DD 观测选择更新。** [C504–C506](research/topics/dd2/randomized_observation_updates.md) 给最优均方选点、确定与随机的严格分离及硬位移球的边界。[C507](research/topics/dd2/observation_query_complexity.md) 量化固定三维内循环轨迹中两次图查询与单记录认证所需查询的差异。[C508](research/topics/dd2/single_observation_randomized.md) 把单条观测的最优均方比降为标量求根。
 
@@ -11,6 +11,8 @@
 **DD 的准确容错与临界几何。** [C494](research/topics/dd2/sharp_residual_radius.md) 把真近端误差的精确稳健阈值实现为归一原图的 Hausdorff 距离。[C495](research/topics/dd2/critical_angular_compensation.md) 在一阶饱和时找出二阶方向与离散曲率的长度门。[C496–C497](research/topics/dd2/smooth_target_geometry.md) 从固定目标的切向结构得到尖锐 DD1 门，并在临界曲线上构造最优法向校正距离。
 
 **DD1 和 DD3 的结构接口。** [C492–C493](research/topics/dd2/degree_and_coverage.md) 刻画同一最优 DD1 数据下全部原图次数与紧开稳健覆盖，并给原图相对次数、零尺度防穿越及弱 Minty 的临界覆盖基准。
+
+**盒校准应用验证。** [C509–C511](research/topics/calibration/directional_reuse.md) 给对偶图的方向事件复用、联合割线矩阵的根存在与覆盖，以及全根包络的非精确近端降距门。[C512](research/topics/calibration/covertype_regularity.md) 定位了固定 581,012 行输入上局部强单调与全域对偶唯一性开始分离的临界半径。
 
 **当前中文成文。** 作者已明确正文须用中文，并要求删除超出其安排的扩写。[唯一源稿](发表成果整理/DD/main.tex) 已改为中文，[编译稿](发表成果整理/DD/DD_draft.pdf) 为 15 页（含参考文献）。仍依次为历史摘要、引言、DD1、DD2、DD3、参数选择与展望；存在引理在引言陈述，在 DD3 证明。保留所需分段定理、证明、扩张例、长度问题及变参数结论，删去一般锐性构造、额外反例与重复技术版本；这些数学资产仍保留在原专题。题目最后由作者确定。来源与本轮复核范围见[写作入口](发表成果整理/DD/README.md)。后续继续修订这套源稿。
 
