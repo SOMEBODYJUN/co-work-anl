@@ -59,6 +59,22 @@ try {
 
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await desktop.waitFor();
+
+  // A user may visit account management while the guest is opening Firefox
+  // or while the application is processing the callback.
+  const accounts = page.getByRole("main", { name: "账号管理", exact: true });
+  const openAccounts = async () => {
+    await page.getByRole("button", { name: /^账号管理(?:\s*\d+)?$/ }).click();
+    await accounts.waitFor();
+  };
+  await openAccounts();
+  await sendState({ desktopFocus: true, desktopApp: "firefox" });
+  await accounts.waitFor({ state: "hidden" });
+  await firefox.waitFor();
+  await openAccounts();
+  await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+  await accounts.waitFor({ state: "hidden" });
+  await desktop.waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS: ChatGPT authorization selects independent Firefox and its callback returns to the desktop");
 } finally {

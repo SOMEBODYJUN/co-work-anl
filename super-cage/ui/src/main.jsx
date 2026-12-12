@@ -1554,9 +1554,9 @@ function App() {
       setBrowserError("");
       if (b.desktopFocus === true && (b.desktopApp !== "firefox" || !isCloudWorkbench())) {
         if (["chatgpt", "claude", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
-        if (b.desktopApp === "firefox") {
+        if (b.desktopApp === "firefox" || b.desktopApp === "chatgpt") {
           setManagementPage("");
-          setRetryFirefoxLogin(b.retryLogin === true);
+          setRetryFirefoxLogin(b.desktopApp === "firefox" && b.retryLogin === true);
         }
         setDesktopOpen(true);
         setHome(false);
