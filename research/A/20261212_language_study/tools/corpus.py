@@ -214,11 +214,23 @@ def query(db, args):
             raise ValueError("masked seed")
         if args.terms or args.kind != "both" or args.scope != "both" or args.any:
             raise ValueError("use --seed on its own for structural candidates")
-        hits, info = structural(db, args.seed)
+        if args.channel in (None, "author"):
+            hits, info = structural(db, args.seed)
+        elif args.channel in ("blocking", "sorted", "union"):
+            import corpus_extra
+            hits, info = corpus_extra.candidates(db, args.db, args.seed, args.channel)
+        else:
+            raise ValueError("use author, blocking, sorted or union with --seed")
     else:
         if not args.terms or not all(args.terms):
             raise ValueError("supply nonempty literal terms or --seed SOURCE_ID")
-        hits, info = literal(db, list(dict.fromkeys(args.terms)), args.scope, args.kind, args.any)
+        if args.channel in (None, "literal"):
+            hits, info = literal(db, list(dict.fromkeys(args.terms)), args.scope, args.kind, args.any)
+        elif args.channel == "near" and not args.any:
+            import corpus_extra
+            hits, info = corpus_extra.near(db, args.db, args.terms, args.scope, args.kind)
+        else:
+            raise ValueError("use literal or near with query terms, --any applies only to literal")
     hits = [hit for hit in hits if hit["thread_id"] not in hidden]
     total = len(hits)
     threads = len({h["thread_id"] for h in hits})
@@ -238,6 +250,7 @@ def main():
     cli.add_argument("--db", type=Path, default=os.environ.get("A_SEARCH_DB"))
     actions = cli.add_subparsers(dest="command", required=True)
     actions.add_parser("build")
+    actions.add_parser("enrich")
     show = actions.add_parser("thread")
     show.add_argument("source_id")
     search = actions.add_parser("search")
@@ -246,6 +259,7 @@ def main():
                             help="hide holdout families (default), or future=dev2+holdout, or none")
     search.add_argument("terms", nargs="*")
     search.add_argument("--seed")
+    search.add_argument("--channel", choices=("literal", "near", "author", "blocking", "sorted", "union"))
     search.add_argument("--kind", choices=("article", "comment", "both"), default="both")
     search.add_argument("--scope", choices=("title", "text", "both"), default="both")
     search.add_argument("--any", action="store_true")
@@ -263,7 +277,10 @@ def main():
             result = build(args.db)
         else:
             db = open_cache(args.db)
-            if args.command == "thread":
+            if args.command == "enrich":
+                import corpus_extra
+                result = corpus_extra.enrich(db, args.db)
+            elif args.command == "thread":
                 if root_of(db, args.source_id) in masked_threads(db, args.mask):
                     raise ValueError("masked thread")
                 result = thread(db, args.source_id)
@@ -273,7 +290,7 @@ def main():
                     cli.error("negative limit/offset")
                 result = query(db, args)
             db.close()
-    except (ValueError, OSError, sqlite3.Error) as e:
+    except (ValueError, OSError, sqlite3.Error, ImportError) as e:
         cli.error(str(e))
     result["seconds"] = round(time.perf_counter() - start, 6)
     print(json.dumps(result, ensure_ascii=False, indent=2))

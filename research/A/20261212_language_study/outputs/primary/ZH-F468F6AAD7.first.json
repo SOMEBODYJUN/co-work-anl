@@ -1,0 +1,153 @@
+{
+  "source_id": "ZH-F468F6AAD7",
+  "attempt": 2,
+  "source_sha": "66e5bea53ade1d9e0ce9a0c5af4574154afb87c3764944ce55d791f9da20f07f",
+  "source_sha_scope": "inputs.article.sha",
+  "article_sha256": "73ab965d6b7ef5183832e8935c7e03e6f1f966e9ed31e488ac266db4f54d603b",
+  "input_sha256": "3e0826c806248019248dabe920cd13120c9685234224d29af5cbcc98897cc7dc",
+  "batch": "dev1-01",
+  "reader": {
+    "agent": "/root/a_dev1_primary_retry2",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "read_sources": [
+    "ZH-F468F6AAD7"
+  ],
+  "process": "答主用自己心目中的筛选次序回应没有论文和竞赛的担忧。其乐观情形要求先有推免资格，科研参与要深到可以经受面试追问。",
+  "claims": [
+    {
+      "id": "c1",
+      "subject": "答主",
+      "object": "保研评价因素",
+      "stage": "总体判断",
+      "type": "作者意见",
+      "statement": "学校档次约等于成绩排名，二者不低于科研经历，随后是英语和竞赛；特别称科研上限高。",
+      "evidence": [
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "学校档次≈成绩排名≥科研经历(上限高)＞英语水平＞竞赛",
+          "field": "text",
+          "start": 137
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "subject": "答主",
+      "object": "竞赛认可",
+      "stage": "面试",
+      "type": "作者解释",
+      "statement": "认为少数高含金量比赛国奖例外，其他竞赛可能连老师都没听过，未指赛名。",
+      "evidence": [
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "那几个含金量高的比赛的国奖",
+          "field": "text",
+          "start": 31
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "可能面试你的老师都没听过",
+          "field": "text",
+          "start": 53
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "subject": "答主",
+      "object": "强科研申请者",
+      "stage": "资格至面试",
+      "type": "作者意见",
+      "statement": "称极强科研拿到资格后按理可去任何地方，附深度参与和经得住问答两个条件。“任何地方”是修辞性预期。",
+      "evidence": [
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "按理来说拿到保研资格就可以去任何地方",
+          "field": "text",
+          "start": 86
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "必须要深度参与",
+          "field": "text",
+          "start": 109
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "面试老师提问下能不露怯",
+          "field": "text",
+          "start": 118
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "subject": "研究者",
+      "object": "论文、参与和表达",
+      "stage": "材料与面试",
+      "type": "支持性推断",
+      "statement": "回答把重点从有无署名移到了可说明自己做过什么。没有论文仍可能有经历，但未交代无成果者能否先过材料筛选，面试表现也未必只反映参与深度。",
+      "evidence": [
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "没有论文和竞赛",
+          "field": "title",
+          "start": 2
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "科研经历",
+          "field": "text",
+          "start": 17
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "深度参与",
+          "field": "text",
+          "start": 112
+        },
+        {
+          "source_id": "ZH-F468F6AAD7",
+          "quote": "提问下能不露怯",
+          "field": "text",
+          "start": 122
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "尚无论文的深度参与者能否进入并通过追问环节？",
+      "discriminator": "找相近背景、同项目无署名但有项目者和有署名答不清者，分别核对初筛、追问及接收。",
+      "query": "无论文 科研 项目贡献 追问 初筛 夏令营",
+      "executed": false
+    },
+    {
+      "question": "竞赛认可来自赛名还是所练方法？",
+      "discriminator": "同一奖在不同方向被具体问到、未被认可或被追问解题过程的反馈会区分两者。",
+      "query": "竞赛 国奖 老师没听过 面试 追问",
+      "executed": false
+    }
+  ],
+  "uncertainties": [
+    "没有本人履历或学校政策，也没有论文权重或竞赛例外清单。"
+  ],
+  "research_value": "可把外显成果、参与深度和当场表达拆开研究，并考察奖项能否被评审识别。",
+  "mode": "first",
+  "cost": {
+    "article_chars": 164,
+    "comment_chars": 0,
+    "comments": 0,
+    "first_reread_chars": 0,
+    "read_command": "python3 logs/primary/read_dev1.py first 5 6",
+    "write_command": "python3 logs/primary/record_dev1.py first < author judgments (stdin)",
+    "started_utc": "2026-12-12T11:35:59.918709+00:00",
+    "completed_utc": "2026-12-12T11:36:47.385701+00:00",
+    "shared_batch_seconds_to_prepare": 47.466992,
+    "time_note": "从本次共读命令至准备写入，组内区间重叠，不能累加。调用和输出字符见日志。",
+    "tokens": null,
+    "amount": null
+  }
+}
