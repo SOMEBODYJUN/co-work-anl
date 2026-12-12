@@ -79,7 +79,7 @@ jobs:
         run: |
           go test ./internal/netguard
           go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
-          go test ./internal/workbench -run '^Test(CodexCage.*|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
+          go test ./internal/workbench -run '^Test(CodexCage.*|AgentDocumentedOperationsStayOpen|AgentParityClaudeSchedulingPointerValues|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
       - name: Verify interrupted package downloads resume and validate the checksum
         run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
       - name: Verify Linux boot image recovery

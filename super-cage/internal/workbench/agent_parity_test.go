@@ -333,6 +333,7 @@ func TestAgentParityBrowserHomeFailureAndLength(t *testing.T) {
 
 func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 	s := agentTestController(t)
+	const legacyAccounts = "/api/claude-accounts"
 	firstID, secondID := strings.Repeat("a", 24), strings.Repeat("b", 24)
 	list := claudeAccountList{Accounts: []claudeAccount{
 		{ID: firstID, Source: "default", Email: "first@example.test", Label: "First", Enabled: true, HandoffGroup: "shared"},
@@ -342,8 +343,8 @@ func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 		t.Fatal(err)
 	}
 	// UI input explicitly sets a pointer bool false and clears a pointer string.
-	parityUI(t, s, "POST", "/api/claude-accounts", map[string]any{"action": "update", "id": firstID, "enabled": false, "handoff_group": ""}, 200)
-	data, err := agentRequest(context.Background(), s.configPath, "GET", "/api/claude-accounts", nil)
+	parityUI(t, s, "POST", legacyAccounts, map[string]any{"action": "update", "id": firstID, "enabled": false, "handoff_group": ""}, 200)
+	data, err := agentRequest(context.Background(), s.configPath, "GET", legacyAccounts, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -351,19 +352,19 @@ func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 	if view.Accounts[0].Enabled || view.Accounts[0].HandoffGroup != "" {
 		t.Fatal("Agent lost explicit false/empty UI fields")
 	}
-	data, err = agentRequest(context.Background(), s.configPath, "POST", "/api/claude-accounts", parityJSON(t, map[string]any{"action": "update", "id": firstID, "enabled": true, "handoff_group": "from-agent"}))
+	_, err = agentRequest(context.Background(), s.configPath, "POST", legacyAccounts, parityJSON(t, map[string]any{"action": "update", "id": firstID, "enabled": true, "handoff_group": "from-agent"}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	view = parityDecode[claudePanel](t, parityUI(t, s, "GET", "/api/claude-accounts", nil, 200))
+	view = parityDecode[claudePanel](t, parityUI(t, s, "GET", legacyAccounts, nil, 200))
 	if !view.Accounts[0].Enabled || view.Accounts[0].HandoffGroup != "from-agent" {
 		t.Fatal("UI missed Agent pointer-field update")
 	}
-	_, err = AgentCall(context.Background(), s.configPath, "claude-accounts.change", parityJSON(t, map[string]any{"action": "scheduling", "scheduling": map[string]any{"mode": "sequential", "switch_policy": "wait"}, "order": []string{secondID, firstID}}))
+	_, err = agentRequest(context.Background(), s.configPath, "POST", legacyAccounts, parityJSON(t, map[string]any{"action": "scheduling", "scheduling": map[string]any{"mode": "sequential", "switch_policy": "wait"}, "order": []string{secondID, firstID}}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	view = parityDecode[claudePanel](t, parityUI(t, s, "GET", "/api/claude-accounts", nil, 200))
+	view = parityDecode[claudePanel](t, parityUI(t, s, "GET", legacyAccounts, nil, 200))
 	if view.Scheduling.Mode != "sequential" || view.Scheduling.SwitchPolicy != "wait" || view.Accounts[0].ID != secondID {
 		t.Fatal("UI lost nested scheduling or order", view)
 	}
@@ -379,10 +380,10 @@ func TestAgentParityClaudeSchedulingPointerValues(t *testing.T) {
 		{"action": "scheduling", "scheduling": map[string]any{"mode": "sequential", "switch_policy": "wait", "unknown": true}},
 	} {
 		body, _ := os.ReadFile(filepath.Join(s.profile, "claude-accounts.json"))
-		if _, err := AgentCall(context.Background(), s.configPath, "claude-accounts.change", parityJSON(t, input)); err == nil {
+		if _, err := agentRequest(context.Background(), s.configPath, "POST", legacyAccounts, parityJSON(t, input)); err == nil {
 			t.Fatal("Agent accepted invalid nested/pointer value", input)
 		}
-		parityUI(t, s, "POST", "/api/claude-accounts", input, 400)
+		parityUI(t, s, "POST", legacyAccounts, input, 400)
 		after, _ := os.ReadFile(filepath.Join(s.profile, "claude-accounts.json"))
 		if string(body) != string(after) {
 			t.Fatal("invalid scheduling write changed saved registry")
