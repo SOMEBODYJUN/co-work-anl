@@ -4,7 +4,7 @@
 
 Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATION.md→tools/study_status.py。研究子代理按protocol/READER_ENTRY.md，而非沿Main分析阅读。保存的Agent名是轨迹，不证明仍在线。
 
-本次从76c4f4b恢复时primary22、independent24、M0 16、M1 16、M2 0。现三席：a_m2_fusion_current隔离融合dev1两稿；a_m1_remaining_current续M1最后8篇；a_remaining_and_tool_user已补最后两篇primary及同上下文M0，接着独立复建/调用工具与自发跨篇研究。动态数量以实际文件和Git SHA为准。
+本次从929fb53恢复：dev1 primary24、independent24、M0 18、M1 24、M2 16；开发评价已存2篇。现三席a_fusion_finish补8篇M2、a_dev1_evaluate回原文评价其余前12篇、a_connection_continue接续锁定独立问题的新增批语义回读；Main评价另外10篇。旧agent不再视作在线。接续者不能冒充原独立用户或同上下文M0。动态数量以实际文件和Git SHA为准。
 
 工具：README_TOOLS.md给固定版本上游、全库检索与增量实测，缓存可重建。开发检索必须 --mask future，避免阅读dev2/holdout整族。方法冻结后才处理holdout。开发者测试与独立使用分开。
 
