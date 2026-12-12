@@ -1,0 +1,268 @@
+{
+  "source_id": "ZH-6AEA94C14F",
+  "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+  "reader": {
+    "agent": "/root/dev2_fusion_finish_v3",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m2",
+  "read_sources": [
+    "ZH-6AEA94C14F"
+  ],
+  "input_first_refs": [
+    {
+      "arm": "primary",
+      "path": "outputs/primary/ZH-6AEA94C14F.first.json",
+      "sha256": "34ca8172cb1c78f3f5153f2cbff1b25f6c0011947ab4251112f423a88f3960ae"
+    },
+    {
+      "arm": "independent",
+      "path": "outputs/independent/ZH-6AEA94C14F.first.json",
+      "sha256": "5cc15481091c001e26e6d98048c739f92735ae900b6c543d9881632a2c22782c"
+    }
+  ],
+  "process": "题名标为大连理工大学2025级数学分析II期末试题，现存文字保留七组编号、若干运算与证明要求，许多数学对象缺失。末句用‘击坠’戏说斯特林公式难倒学生，值得查找完整试卷及解析来定位。文内没有个人作答或失分记录。",
+  "claims": [
+    {
+      "id": "F01",
+      "subject_stage": "题名，课程及时间",
+      "type": "文本自标",
+      "origin": "P.a，I01",
+      "statement": "2025级是年级标识，与输入文档年份2026相容，无法确定考试日期、院系或正式版本。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "title",
+          "quote": "大连理工大学2025级数学分析II期末试题",
+          "start": 0,
+          "end": 21
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "subject_stage": "一，五小问",
+      "type": "题干残文",
+      "origin": "P.b、c，I02",
+      "statement": "前两问计算二重积分、在（0，1）处展开两阶，未见函数和积分范围。第三提极坐标替换与常微分方程组，具体目标不明。第四证明某范围内非一致连续。第五只余设、求。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "一，1.计算二重积分 其中  2.将函数  在点（0，1）处展开两阶。",
+          "start": 0,
+          "end": 35
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "3.考虑极坐标替换以下的常微分方程组 4.证明函数 在  上不是一致连续的。5.设 求",
+          "start": 35,
+          "end": 78
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "subject_stage": "二、三，局部性质",
+      "type": "题干残文",
+      "origin": "P.d，I02",
+      "statement": "二问判断F在原点处是否可微，三有A可逆的条件及证明存在原点某邻域U使某映射为微分同胚的要求。不能断定共用同一映射或A可逆已是完整假设。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "二，设 判断F在原点处是否可微。三，设 ，其中A可逆，证明存在原点的某邻域U，使得 是微分同胚。",
+          "start": 80,
+          "end": 128
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "subject_stage": "四至七，积分、证明与极限",
+      "type": "题干残文",
+      "origin": "P.e、f，I03",
+      "statement": "四计算三重积分，五六分别提示证明，七有设定、一个求极限和两个证明。具体命题、条件和小问依赖不详。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "四，计算三重积分 其中 五，设 证明  六， ，  证明：",
+          "start": 128,
+          "end": 157
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "七，设  ，且 1.求极限  2.证明  3.证明",
+          "start": 159,
+          "end": 184
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "subject_stage": "整份题单，编号层级",
+      "type": "程序复算",
+      "origin": "P.g、I03，融合补证明所在大组数",
+      "statement": "按可见编号一、七分别拆5和3问，二至六各计1项，合13个末级位置。‘证明’明确出现6次，分布在一4、三、五、六、七2、七3，涉及5个大组。不能当作13道完整题或由此推分值。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "一，1.计算二重积分",
+          "start": 0,
+          "end": 10
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "4.证明函数",
+          "start": 54,
+          "end": 60
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "5.设 求",
+          "start": 73,
+          "end": 78
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "二，设 判断F",
+          "start": 80,
+          "end": 87
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "其中A可逆，证明",
+          "start": 101,
+          "end": 109
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "四，计算三重积分 其中 五，设 证明  六， ，  证明：",
+          "start": 128,
+          "end": 157
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "七，设  ，且 1.求极限  2.证明  3.证明",
+          "start": 159,
+          "end": 184
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "subject_stage": "题单缺文与末评",
+      "type": "解释候选",
+      "origin": "P.h、未决和问题，I04及问题，融合补缺口形态",
+      "statement": "末评紧跟第七题，可能指末题也可能泛指全卷。未给公式所在问、是否必用或普遍失分证据。多处‘在…上’‘使得…是’等框架中间恰缺对象，支持优先核查公式转存损失，仍可能是原帖省写。",
+      "evidence": [
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "在  上不是一致连续的",
+          "start": 61,
+          "end": 72
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "使得 是微分同胚",
+          "start": 119,
+          "end": 127
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "七，设  ，且",
+          "start": 159,
+          "end": 166
+        },
+        {
+          "source_id": "ZH-6AEA94C14F",
+          "source_sha": "ed757bc915f05e8dc29a15c455b99dded963f339038d40560b83499f90ac7a2d",
+          "field": "text",
+          "quote": "3.证明  神秘斯特林公式击坠大工学子",
+          "start": 180,
+          "end": 199
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "大连理工大学 2025级 数学分析II 期末 A可逆 微分同胚 极坐标",
+      "discriminator": "若有同届含公式试卷或回忆版，按题序、（0，1）和邻域要求逐项比，确认是否同卷与哪些内容可补。不同年度同类题只作参照。",
+      "first_origin": "primary.questions[0]"
+    },
+    {
+      "query": "大工 数分II 斯特林公式 第七题 极限 解答",
+      "discriminator": "若同卷解析明确用于哪问，才能定位评语对象。还需区分题目要求推导、解法之一和学生回顾中的联想。",
+      "first_origin": "primary.questions[1]"
+    },
+    {
+      "question": "公式缺口来自文本转存还是原来就是提纲？斯特林在哪一问？",
+      "change_evidence": "若同题序的图版或详解给出具体式子和解法可对位补证，若有不同题序需排除异卷。",
+      "query": "大连理工 2025级 数学分析II 斯特林 极坐标 微分同胚",
+      "executed": false,
+      "first_origin": "independent.questions[0]"
+    }
+  ],
+  "question_scope": "P与I原问题按来源保留，重叠意图不重复计增量。本阶段未执行跨篇检索。",
+  "uncertainties": [
+    "命题者、来源版本、作者身份、原页公式或图片及各题分值未核。"
+  ],
+  "research_value": "残文仍可按题序、局部条件和任务类型匹配异本。‘证明’所在的大组数与明确要求证明的末级位置数不同，末评又属于另一类证据。",
+  "fusion_decisions": [
+    "P和I均已算出13个位置。P另列六处证明，按中文大序号切分逐组复核，得到1、0、1、0、1、1、2次，补出只有五组出现该词。",
+    "I提原为提纲或转存缺失，P未决已有类似解释，融合补以语法中断部位作查证优先级依据。保留P按题序核对版本及区分公式用途、I排除异卷的问题。"
+  ],
+  "cost": {
+    "started_utc": "2026-12-12T17:23:54.008794+00:00",
+    "completed_utc": "2026-12-12T17:24:28.935833+00:00",
+    "seconds": 34.927039,
+    "article_chars": 199,
+    "title_chars": 21,
+    "comments": 0,
+    "comment_chars": 0,
+    "primary_display_chars": 5443,
+    "independent_display_chars": 5226,
+    "draft_display_chars": 10669,
+    "original_display_chars": 566,
+    "displayed_chars": 11235,
+    "output_chars": 8588,
+    "commands": [
+      "python3 - [print(Path(file).read_text()) for file in ordered_files]",
+      "python3 logs/dev2_fusion_finish_v3/lock.py 8 (agent adjudication via stdin)"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "按两份first与输入完整JSON展示字符计，含元数据，不计打印分隔符。起止为展示前至序列化前，含篇内比较、回读和期间其他操作，首篇含保存程序准备。不含共同背景、提交和另行验收。"
+  }
+}
