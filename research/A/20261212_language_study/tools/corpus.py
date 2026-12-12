@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sqlite3
 import time
+from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[4]
 SOURCES = ROOT / "data" / "sources"
@@ -111,27 +112,40 @@ def root_of(db, source):
     return row[0]
 
 
-def masked_threads(db, mask):
-    """Hide future materials and the full transitive family used in select_materials."""
-    if mask == "none":
-        return set()
-    manifest = Path(__file__).resolve().parents[1] / "protocol/materials.json"
+@lru_cache(maxsize=2)
+def _frozen_mask(mask, manifest_bytes):
+    """Compute families in the frozen full source universe, never a partial cache."""
     phases = {"holdout", "dev2"} if mask == "future" else {"holdout"}
-    hidden = {m["source_id"] for m in json.loads(manifest.read_text())["materials"]
+    hidden = {m["source_id"] for m in json.loads(manifest_bytes)["materials"]
               if m["phase"] in phases}
     buckets = {}
-    for source, group, text in db.execute("SELECT source_id,grp,text FROM docs WHERE kind='article'"):
-        if group is not None:
+    # read_source also checks the original file SHA. A missing bridge in an
+    # incremental batch must not break isolation of the family it belongs to.
+    for row in read_source("articles"):
+        source, text, meta = row["source_id"], row["text"], row["meta"]
+        if meta.get("platform") and meta.get("author_key_hash"):
+            group = ("author", meta["platform"], meta["author_key_hash"])
             buckets.setdefault(group, set()).add(source)
         if text.strip():
-            buckets.setdefault(hashlib.sha256(re.sub(r"\s+", "", text).encode()).digest(), set()).add(source)
+            key = ("text", hashlib.sha256(re.sub(r"\s+", "", text).encode()).digest())
+            buckets.setdefault(key, set()).add(source)
     while True:
         n = len(hidden)
         for bucket in buckets.values():
             if hidden.intersection(bucket):
                 hidden.update(bucket)
         if n == len(hidden):
-            return hidden
+            return frozenset(hidden)
+
+
+def masked_threads(db, mask):
+    """Stable across batch/arrival caches; db is kept for API compatibility."""
+    if mask == "none":
+        return set()
+    if mask not in ("holdout", "future"):
+        raise ValueError("unknown mask: " + str(mask))
+    manifest = Path(__file__).resolve().parents[1] / "protocol/materials.json"
+    return set(_frozen_mask(mask, manifest.read_bytes()))
 
 
 def thread(db, source):
