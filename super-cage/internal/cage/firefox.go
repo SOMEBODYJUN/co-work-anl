@@ -86,6 +86,29 @@ fi
 `
 }
 
+// The standalone browser can be installed before ChatGPT. Check the same
+// package set we install, including helpers needed for the first OAuth tab.
+const firefoxPackages = "firefox-esr dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat " +
+	"tigervnc-standalone-server tigervnc-tools openbox wmctrl libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0"
+
+const FirefoxStatusScript = `
+for helper in /usr/local/bin/cage-firefox-{session,control,return}; do
+  test -x "$helper" || exit 1
+done
+if test -x /usr/bin/firefox-esr; then
+  # An interrupted apt job can leave the executable unpacked but unusable.
+  if states=$(dpkg-query -W -f='${db:Status-Status}\n' ` + firefoxPackages + ` 2>/dev/null) &&
+     ! grep -vxq installed <<<"$states"; then
+    echo installed
+  else
+    echo repair
+  fi
+else
+  echo missing
+fi
+systemctl show -p ActiveState --value cage-firefox.service
+`
+
 const FirefoxInstallScript = `
 # Keep the Debian package manager and its signature verification in charge.
 # Install only the guest's selected translation. Firefox owns its profile.
@@ -97,8 +120,8 @@ case "$(sed -n 's/^LANG=//p' /etc/claude-cage/environment)" in
   de_DE.UTF-8) firefox_translation=(firefox-esr-l10n-de) ;;
   fr_FR.UTF-8) firefox_translation=(firefox-esr-l10n-fr) ;;
 esac
+sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o APT::Update::Error-Mode=any update </dev/null
 sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="$CAGE_APT_CONFIG" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove \
-  firefox-esr "${firefox_translation[@]}" \
-  dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 </dev/null
+  ` + firefoxPackages + ` "${firefox_translation[@]}" </dev/null
 `

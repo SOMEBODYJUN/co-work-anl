@@ -1,6 +1,15 @@
 #!/bin/sh
 set -eu
 login="${CAGE_CLAUDE_LOGIN:-}"
+chatgpt_desktop() {
+  [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] || return 1
+  # The application can request sign-in before its first window triggers
+  # READY=1. is-active prints "activating" with a nonzero status until then.
+  case "$(systemctl is-active cage-chatgpt-desktop.service 2>/dev/null || true)" in
+    active|activating|reloading) return 0 ;;
+    *) return 1 ;;
+  esac
+}
 if [ "${1:-}" = --login-id ]; then
   [ "$#" -ge 3 ] || exit 2
   login="$2"
@@ -36,8 +45,7 @@ case "${1:-}" in
   http://*|https://*|about:blank)
     if [ -n "$login" ]; then
       set -- /login-open "$1" "$login"
-    elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ] &&
-      systemctl is-active --quiet cage-chatgpt-desktop.service; then
+    elif chatgpt_desktop; then
       case "$1" in
         https://auth.openai.com|https://auth.openai.com[/?#]*|https://accounts.google.com|https://accounts.google.com[/?#]*)
           # Only tell the workbench which pane to show. OAuth parameters and

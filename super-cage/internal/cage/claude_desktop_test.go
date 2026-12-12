@@ -28,6 +28,7 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
 			{"chatgpt-web-link", "https://chatgpt.com/help", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-activating", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"cli-login", "https://claude.ai/oauth/authorize?state=private-test-value", "/login-open", "1234567890abcdef", false, false, false},
 			{"finish-cli-login", "--finish-login", "/login-finish", "1234567890abcdef", false, false, false},
@@ -101,7 +102,17 @@ exec "$TEST_NODE" "$@"
 					if err := os.Symlink(dir, runtime); err != nil {
 						t.Fatal(err)
 					}
-					if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte("#!/bin/sh\ncase \"$*\" in 'is-active --quiet cage-chatgpt-desktop.service'|'start cage-firefox.service') exit 0;; esac\nexit 1\n"), 0755); err != nil {
+					systemctl := `#!/bin/sh
+case "$*" in
+  'is-active cage-chatgpt-desktop.service')
+    if [ "$TEST_CASE" = chatgpt-firefox-activating ]; then echo activating; exit 3; fi
+    echo active
+    ;;
+  'start cage-firefox.service') exit 0 ;;
+  *) exit 1 ;;
+esac
+`
+					if err := os.WriteFile(filepath.Join(dir, "systemctl"), []byte(systemctl), 0755); err != nil {
 						t.Fatal(err)
 					}
 					script = strings.ReplaceAll(script, "/run/cage-desktop", dir)
@@ -134,7 +145,7 @@ exec "$BROWSER" "$1"
 					env = append(env, "HOME="+dir, "TMPDIR="+dir, "BROWSER="+opener)
 				}
 				unavailable := tc.name == "chatgpt-firefox-unavailable"
-				cmd.Env = append(env, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
+				cmd.Env = append(env, "TEST_CASE="+tc.name, "FIREFOX_UNAVAILABLE="+map[bool]string{true: "true", false: "false"}[unavailable])
 				out, err := cmd.CombinedOutput()
 				if tc.fail {
 					if err == nil {

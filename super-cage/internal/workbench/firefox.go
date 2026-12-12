@@ -38,17 +38,16 @@ func (s *Server) firefoxStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
-	data, err := s.guestQuick(ctx, `
-test -x /usr/local/bin/cage-firefox-control || exit 1
-if test -x /usr/bin/firefox-esr; then echo installed; fi
-systemctl show -p ActiveState --value cage-firefox.service
-`)
-	if err != nil {
+	data, err := s.guestQuick(ctx, cage.FirefoxStatusScript)
+	packages, state, ok := strings.Cut(strings.TrimSpace(string(data)), "\n")
+	if err != nil || !ok || (packages != "installed" && packages != "missing" && packages != "repair") {
 		http.Error(w, "无法读取 Firefox 状态。请检查环境组件是否已更新。", http.StatusBadGateway)
 		return
 	}
-	state, installed := strings.CutPrefix(strings.TrimSpace(string(data)), "installed\n")
-	jsonReply(w, map[string]bool{"installed": installed, "running": state == "active", "failed": state == "failed"})
+	jsonReply(w, map[string]bool{
+		"installed": packages == "installed", "repair_required": packages == "repair",
+		"running": state == "active", "failed": state == "failed",
+	})
 }
 
 func (s *Server) firefoxAction(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +55,8 @@ func (s *Server) firefoxAction(w http.ResponseWriter, r *http.Request) {
 	command := ""
 	switch action {
 	case "install", "start":
-		command = "sudo -n systemctl start cage-firefox.service"
+		// A failed ConditionPathIsExecutable skips a unit without failing start.
+		command = "sudo -n systemctl start cage-firefox.service && systemctl is-active --quiet cage-firefox.service"
 	case "stop":
 		command = "sudo -n systemctl stop cage-firefox.service cage-firefox-return.socket"
 	default:

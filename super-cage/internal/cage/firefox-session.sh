@@ -38,7 +38,9 @@ printf '%s\n' "$browser_pid" > "$XDG_RUNTIME_DIR/browser.pid"
 for ((i=0; i<250; i++)); do
   kill -0 "$display_pid" "$wm_pid" "$browser_pid"
   if xprop -root _NET_CLIENT_LIST 2>/dev/null | grep -q '0x[1-9a-f]'; then
-    socat "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
+    # The caller closes its write side as soon as it sends the URL. Keep
+    # the reply path alive through the browser command's 12-second timeout.
+    socat -t 15 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
       'EXEC:/usr/local/bin/cage-firefox-control oauth' &
     opener_pid=$!
     for ((j=0; j<50; j++)); do

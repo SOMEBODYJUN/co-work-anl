@@ -618,6 +618,66 @@ test("Firefox serializes slow reads and ignores stale state after a window switc
   const views = findNodes(harness.tree(), node => node.props?.desktopPath === "/firefox");
   assert.equal(views.length, 1);
   assert.equal(views[0].props.standalone, true);
+  const props = ready => ({ visible: true, status: { ready } });
+  harness.update(props(false));
+  harness.update(props(true));
+  assert.equal(findNodes(harness.tree(), node => node.props?.desktopPath === "/firefox").length, 0,
+    "the old guest's screen must wait for a new readiness check");
+  reads[3].resolve({ installed: false, repair_required: true, running: false });
+  await Promise.resolve();
+  assert.match(nodeText(harness.tree()), /修复 Firefox/);
+});
+
+test("ChatGPT waits for updated guest components before auto-starting", async (t) => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  let starts = 0;
+  const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    api: async url => {
+      if (url === "/chatgpt-desktop") return { installed: true, running: false };
+      assert.equal(url, "/chatgpt-desktop/start");
+      starts++;
+      return { id: "start" };
+    },
+  });
+  const props = ready => ({ visible: true, status: { vm_running: true, ready, environment_update_required: !ready } });
+  harness.mount(ChatGPTDesktop, props(false));
+  await settle();
+  assert.equal(starts, 0);
+  assert.equal(findNodes(harness.tree(), n => n.type === "button" && nodeText(n) === "打开 ChatGPT / Codex")[0].props.disabled, true);
+  harness.update(props(true));
+  await settle();
+  assert.equal(starts, 1);
+});
+
+test("ChatGPT can retry the Firefox preflight and repair a partial install without restarting the app", async (t) => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  const posts = [];
+  let reads = 0;
+  const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    nativeAvailable: () => true,
+    api: async (url, body) => {
+      if (body) { posts.push(url); return { id: "repair" }; }
+      if (url === "/chatgpt-desktop") return { installed: true, running: true };
+      assert.equal(url, "/firefox");
+      if (++reads === 1) throw new Error("Firefox status unavailable");
+      return { installed: false, repair_required: true, running: false };
+    },
+  });
+  const button = label => findNodes(harness.tree(), n => n.type === "button" && nodeText(n) === label)[0];
+  harness.mount(ChatGPTDesktop, { visible: true, status: { ready: true, vm_running: true } });
+  await settle();
+  assert.match(nodeText(harness.tree()), /Firefox status unavailable/);
+  button("重新检查 Firefox").props.onClick();
+  await settle();
+  assert.deepEqual(posts, []);
+  await button("修复 Firefox").props.onClick();
+  assert.deepEqual(posts, ["/firefox/install"]);
 });
 
 test("ChatGPT offers a missing Firefox only on a local desktop and installs it on request", async (t) => {

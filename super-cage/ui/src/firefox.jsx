@@ -17,7 +17,12 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
   const currentJob = status.job;
   const busy = submitting || currentJob?.running || Boolean(job);
   useEffect(() => {
-    if (!visible || !windowVisible || !status.ready) return;
+    if (!status.ready) {
+      setBrowser(null);
+      setStatusError("");
+      return;
+    }
+    if (!visible || !windowVisible) return;
     const controller = new AbortController();
     let timer;
     const read = async () => {
@@ -81,10 +86,11 @@ export function Firefox({ status, visible, onStatus, onReturn, onExpand, sidebar
         <div className="desktop-empty">
           <h2>Firefox ESR</h2>
           <p>使用 Debian 客机内独立保存的浏览器资料，手动浏览网站和完成授权。</p>
-          {browser?.failed && <p>Firefox 启动失败。请重试打开。</p>}
+          {browser?.repair_required ? <p>Firefox 的安装不完整，请先修复。已有的浏览资料会保留。</p> :
+            browser?.failed && <p>Firefox 启动失败。请重试打开。</p>}
           <div className="desktop-actions">
             {browser && <button className="primary" disabled={busy || !status.ready} onClick={() => run(browser.installed ? "start" : "install")}>
-              {browser.installed ? "打开 Firefox" : "下载并安装 Firefox"}
+              {browser.repair_required ? "修复 Firefox" : browser.installed ? "打开 Firefox" : "下载并安装 Firefox"}
             </button>}
             {browser?.installed && <button disabled={busy || !status.ready} onClick={() => run("install")}>检查 Firefox 更新</button>}
             {!browser && <button disabled={!status.ready} onClick={() => { setStatusError(""); setReading(value => value + 1); }}>重新读取状态</button>}
