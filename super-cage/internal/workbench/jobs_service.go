@@ -46,7 +46,10 @@ func (s *Server) submitJobLocked(kind string, run func() error) (job Job, intent
 				return err
 			}
 		}
-		if s.monitorCancel != nil {
+		// Keep the current observation alive for jobs that can run alongside
+		// monitoring. Canceling its exit probe would look like a network
+		// failure just as the job starts, closing otherwise healthy tunnels.
+		if s.monitorCancel != nil && !jobAllowsSafetyMonitoring(kind) {
 			s.monitorCancel()
 		}
 		return nil

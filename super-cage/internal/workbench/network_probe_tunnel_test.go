@@ -14,6 +14,15 @@ import (
 )
 
 func TestExitProbeTimeoutKeepsLiveTunnelUntilManualPause(t *testing.T) {
+	testExitProbeTimeoutKeepsTunnel(t, false)
+}
+
+func TestFirefoxAdmissionKeepsLiveTunnelUntilManualPause(t *testing.T) {
+	testExitProbeTimeoutKeepsTunnel(t, true)
+}
+
+func testExitProbeTimeoutKeepsTunnel(t *testing.T, startFirefox bool) {
+	t.Helper()
 	// The loopback proxy echoes a synthetic public CONNECT target. No public
 	// network or application dialer is used by the fixture's transport.
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -78,7 +87,15 @@ func TestExitProbeTimeoutKeepsLiveTunnelUntilManualPause(t *testing.T) {
 		}
 	}
 	echo("before timeout")
-	s.monitorSafetyWithProbe(func(context.Context, cage.Config) (string, error) { return "", context.DeadlineExceeded })
+	s.monitorSafetyWithProbe(func(ctx context.Context, _ cage.Config) (string, error) {
+		if startFirefox {
+			admitFirefoxDuringProbe(t, s)
+		}
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		return "", context.DeadlineExceeded
+	})
 	if after := gate.Status(); after.Mode != cage.GateOpen || !after.Until.Equal(before.Until) || after.Epoch != before.Epoch {
 		t.Fatalf("sampling timeout changed permission: before=%+v after=%+v", before, after)
 	}
