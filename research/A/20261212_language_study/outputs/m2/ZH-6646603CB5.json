@@ -1,0 +1,244 @@
+{
+  "source_id": "ZH-6646603CB5",
+  "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+  "reader": {
+    "agent": "/root/dev2_fusion_finish_v3",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "arm": "m2",
+  "read_sources": [
+    "ZH-6646603CB5"
+  ],
+  "input_first_refs": [
+    {
+      "arm": "primary",
+      "path": "outputs/primary/ZH-6646603CB5.first.json",
+      "sha256": "06400eac8a1828e09a350314a1299dd45432c6fab7ce312c1b63325231483a24"
+    },
+    {
+      "arm": "independent",
+      "path": "outputs/independent/ZH-6646603CB5.first.json",
+      "sha256": "3a7acd7bc370735193a12e9bfbab199f71debdaaa4a1a769ebb4ded783e1c662"
+    }
+  ],
+  "process": "提问谈国内数学系，答主用陕西某985大一至大三的六个学期作例子，列出数学主干、计算与统计等课程，末句才对清单整体作可能均为必修的判断。可以按顺序研究学习机会，不能还原具体学生的成绩单。",
+  "claims": [
+    {
+      "id": "F01",
+      "subject_stage": "陕西某985，课程范围",
+      "type": "局部样例和答者估计",
+      "origin": "P.a、e，I03及概述",
+      "statement": "‘以上内容’回指整张表，‘应该’限制必修断言。未说明全国通行、全系列入、列全必修或不存在选修。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "title",
+          "quote": "国内大学数学系都上什么课程？",
+          "start": 0,
+          "end": 14
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "陕西某985",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "以上内容应该都是必修",
+          "start": 145,
+          "end": 155
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "subject_stage": "匿名项目，大一",
+      "type": "课表列举",
+      "origin": "P.b，I01",
+      "statement": "上学期数分、高代。下学期延续两项，另列c语言程序设计基础、大学物理。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大一上：数分，高代大一下：数分，高代，c语言程序设计基础，大学物理",
+          "start": 6,
+          "end": 39
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "subject_stage": "匿名项目，大二",
+      "type": "课表列举",
+      "origin": "P.c，I02",
+      "statement": "上学期数分、常微分、抽象代数、离散数学、数据结构与算法。下学期实变函数、复变函数、数值分析、概率论。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大二上：数分，常微分，抽象代数，离散数学，数据结构与算法大二下：实变函数，复变函数，数值分析，概率论",
+          "start": 39,
+          "end": 89
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "subject_stage": "匿名项目，大三",
+      "type": "课表列举",
+      "origin": "P.d，I03",
+      "statement": "上学期泛函分析、偏微分方程、数理统计、算法设计与分析、运筹学、人工智能导论。下学期微分几何、随机过程、机器学习。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大三上：泛函分析，偏微分方程，数理统计，算法设计与分析，运筹学，人工智能导论大三下：微分几何，随机过程，机器学习",
+          "start": 89,
+          "end": 145
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "subject_stage": "六学期，条目与课名",
+      "type": "程序复算",
+      "origin": "P.f与I04已有，融合复核",
+      "statement": "依次2、4、5、4、6、3项，共24个学期条目，数分连续三期、高代连续两期，按原名去重得21种。未按课程代码或学分计。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大一上：数分，高代大一下：数分，高代，c语言程序设计基础，大学物理",
+          "start": 6,
+          "end": 39
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大二上：数分，常微分，抽象代数，离散数学，数据结构与算法大二下：实变函数，复变函数，数值分析，概率论",
+          "start": 39,
+          "end": 89
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大三上：泛函分析，偏微分方程，数理统计，算法设计与分析，运筹学，人工智能导论大三下：微分几何，随机过程，机器学习",
+          "start": 89,
+          "end": 145
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "subject_stage": "跨学期路径",
+      "type": "研究推断",
+      "origin": "P.g及问题、I04，融合补同学期关系",
+      "statement": "从程序设计经数据结构、算法、人工智能导论到机器学习，有跨学年计算训练机会。大二下列数值分析但未写编程要求，不能认定每学期连续编程。概率论、数理统计、随机过程分列连续三期，随机过程与机器学习同在大三下，清单不能证明前者先于后者修完。",
+      "evidence": [
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "c语言程序设计基础",
+          "start": 25,
+          "end": 34
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "数据结构与算法",
+          "start": 60,
+          "end": 67
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "数值分析，概率论",
+          "start": 81,
+          "end": 89
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "数理统计，算法设计与分析，运筹学，人工智能导论",
+          "start": 104,
+          "end": 127
+        },
+        {
+          "source_id": "ZH-6646603CB5",
+          "source_sha": "38708b84a47fab5b256dca130f40e03e6fde91c5155014301b9889122292e687",
+          "field": "text",
+          "quote": "大三下：微分几何，随机过程，机器学习",
+          "start": 127,
+          "end": 145
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "query": "陕西 数学系 离散数学 数据结构与算法 人工智能导论 微分几何 必修",
+      "discriminator": "找含相同课序的培养方案和分流制度，检验是否特定方向必修。仅凭地域和学校层次无法认校。",
+      "first_origin": "primary.questions[0]"
+    },
+    {
+      "query": "数学系 概率论 数理统计 随机过程 机器学习 课表 先修",
+      "discriminator": "若课程大纲列出先修条件或跨学期选课限制，可进一步判断顺序是否反映正式依赖。其他数学方向的不同课序可限定适用范围。",
+      "first_origin": "primary.questions[1]"
+    },
+    {
+      "question": "计算方向课程面向全系还是某分流？",
+      "change_evidence": "同校同届培养方案如把机器学习列为方向选修，会改变必修与共同背景判断。",
+      "query": "陕西 数学系 算法设计与分析 人工智能导论 机器学习 培养方案 必修",
+      "executed": false,
+      "first_origin": "independent.questions[0]"
+    }
+  ],
+  "question_scope": "P与I原问题按来源保留，重叠意图不重复计增量。本阶段未执行跨篇检索。",
+  "uncertainties": [
+    "匿名校、方向、适用届别、分流制度、通识和大四、学分、个人实际修读及掌握水平未给。"
+  ],
+  "research_value": "同一清单可以恢复学期先后、同学期并列和多次出现。要推断某时点的知识准备，仍需结合分流、实际选课和考核时间。",
+  "fusion_decisions": [
+    "P和I已给相同计数，以Python按学期标记拆段、中文逗号分项并以Counter逐字复算，结果一致。P问题已有先修查询，I补以机器学习方向选修为明确反证。",
+    "I04的连续训练可作跨年机会解释。融合补大二下计算方式未明、随机过程与机器学习并列的限制，清单次序不自动构成先修。"
+  ],
+  "cost": {
+    "started_utc": "2026-12-12T17:22:52.566342+00:00",
+    "completed_utc": "2026-12-12T17:23:21.564417+00:00",
+    "seconds": 28.998075,
+    "article_chars": 155,
+    "title_chars": 14,
+    "comments": 0,
+    "comment_chars": 0,
+    "primary_display_chars": 5227,
+    "independent_display_chars": 4993,
+    "draft_display_chars": 10220,
+    "original_display_chars": 515,
+    "displayed_chars": 10735,
+    "output_chars": 7810,
+    "commands": [
+      "python3 - [print(Path(file).read_text()) for file in ordered_files]",
+      "python3 logs/dev2_fusion_finish_v3/lock.py 6 (agent adjudication via stdin)"
+    ],
+    "tokens": null,
+    "price": null,
+    "scope": "按两份first与输入完整JSON展示字符计，含元数据，不计打印分隔符。起止为展示前至序列化前，含篇内比较、回读和期间其他操作，首篇含保存程序准备。不含共同背景、提交和另行验收。"
+  }
+}
