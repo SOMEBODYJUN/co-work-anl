@@ -1,0 +1,206 @@
+{
+  "source_id": "ZH-6A5AF0115B",
+  "family": "ZH-624687F4F5",
+  "reader": "/root/a_dev1_evaluate",
+  "compared_utc": "2026-12-12T16:27:29.328035+00:00",
+  "reference": {
+    "path": "analysis/dev1_eval_finish/reference_ZH-6A5AF0115B.json",
+    "chars": 3204,
+    "sha256": "90e0da068dd6b37ed20edf04cb8a0dff709fb00bd89110eeb8303fdd78ae433e"
+  },
+  "arms": {
+    "primary": {
+      "path": "outputs/primary/ZH-6A5AF0115B.first.json",
+      "chars": 7170,
+      "sha256": "b03e1c7a795690a18b6b636b5dedb2eb720b12a016c2bfdf69a0d841db035e10"
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-6A5AF0115B.first.json",
+      "chars": 9381,
+      "sha256": "c1d2afe3f62be241fb0cc79f4a0da9aa770d542c512add074c9271093837f6b7"
+    },
+    "m0": {
+      "path": "outputs/m0/ZH-6A5AF0115B.json",
+      "chars": 10200,
+      "sha256": "d9b24fd1890bc5d6c55736dda6fa5c03fd0552ecf0b952ffb6baba27f77fda2b"
+    },
+    "m1": {
+      "path": "outputs/m1/ZH-6A5AF0115B.json",
+      "chars": 10891,
+      "sha256": "17fa5fb8772cb6989bff08157b67afd2388484fc715613ecd55b78f7933799ea"
+    },
+    "m2": {
+      "path": "outputs/m2/ZH-6A5AF0115B.json",
+      "chars": 12492,
+      "sha256": "d92b52f7ac71bc7f87bf0560f9c4ed38fd561a6317e54201a6488bb724da7fe5"
+    }
+  },
+  "scope": "dev1 篇内知情裁决。先锁有限参照，后读各臂的实际过程、主张、范围、不确定性与修订依据。+只用于该条核心区别；其他错误另裁。P=primary，I=independent。无独立金标准。评价规则预先提示了本篇部分分歧。",
+  "legend": {
+    "+": "核心区别成立，可含隐含边界",
+    "~": "部分或含范围风险",
+    "-": "未表达",
+    "?": "仅待查",
+    "!": "有相反断言"
+  },
+  "coverage": [
+    {
+      "id": "D1",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m0": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "P c1、I01–02、M0/M1 c1、M2 f1均区分考插与数一，算术成立。"
+    },
+    {
+      "id": "D2",
+      "by_arm": {
+        "primary": "+",
+        "independent": "~",
+        "m0": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "I03算对，价值段反向；其他臂上限均指得分。"
+    },
+    {
+      "id": "D3",
+      "by_arm": {
+        "primary": "~",
+        "independent": "+",
+        "m0": "+",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "P c6未述部分相似，I05、M0 c8、M1 c6和M2 f4补。"
+    },
+    {
+      "id": "D4",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m0": "~",
+        "m1": "+",
+        "m2": "+"
+      },
+      "grounding": "M0 c9越至公开，P/M1 c5、I04–05、M2 f3–4未越界。"
+    },
+    {
+      "id": "D5",
+      "by_arm": {
+        "primary": "+",
+        "independent": "+",
+        "m0": "+",
+        "m1": "+",
+        "m2": "~"
+      },
+      "grounding": "M2 f4将无笔记习惯写成无笔记，其他臂保留原度。"
+    }
+  ],
+  "issues": [
+    {
+      "topic": "上界对象",
+      "evidence": [
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 17,
+          "quote": "满分100分"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 155,
+          "quote": "线性代数16分"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 174,
+          "quote": "一个字没写"
+        }
+      ],
+      "actual": "I03与P c7、M0/M1 c7、M2 f5的条件计算相同，I的research_value另写失分上界。",
+      "ruling_and_impact": "100−16=84为得分上界，失分至少16，非总失分上界。I内部不一致，不能说M2纠正P，也不把后续修订倒填I。"
+    },
+    {
+      "topic": "资源可见性",
+      "evidence": [
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 444,
+          "quote": "如果报班的话"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 520,
+          "quote": "看着别人跟着老师练每日一题"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 542,
+          "quote": "想写却一点不会"
+        }
+      ],
+      "actual": "P c5已有跟不上。I06及M1 m1抽出可见并不保证能用。M0 c9也做该区分却写公开资源。",
+      "ruling_and_impact": "推断基础影响练习可用性有据。材料只给报班语境和可见，不支持普通公众可访问，M0新增范围风险，改为可接触的练习。"
+    },
+    {
+      "topic": "习惯和行为",
+      "evidence": [
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 600,
+          "quote": "本人没有做笔记的习惯"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 643,
+          "quote": "做卷子最好计时"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 283,
+          "quote": "有类似部分"
+        }
+      ],
+      "actual": "M2 f4说本人无笔记，P c6等说无习惯，三路均补资料相似。",
+      "ruling_and_impact": "无习惯不足断定从未记过或无任何笔记。M2局部压缩丢限定。资料相似属补依据，P未误认正式题库。"
+    },
+    {
+      "topic": "分值不能定位题型",
+      "evidence": [
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 33,
+          "quote": "8个填空每题4分"
+        },
+        {
+          "source_id": "ZH-6A5AF0115B",
+          "field": "text",
+          "offset": 50,
+          "quote": "其余每个9分"
+        }
+      ],
+      "actual": "M2 f5给4×4、3+4+9两种例。",
+      "ruling_and_impact": "若以整题计，二者均与试卷分布相容。可反驳四个知识点就是四道题，属于融合回读所得。"
+    }
+  ],
+  "assessment": {
+    "gains": "M0/M1补起点与资料依据。M2额外验分值非唯一。",
+    "losses_or_risks": "I末段方向误写，M0公开及M2无笔记各有范围风险。",
+    "retained_inference": "各路均未把时间紧当成线代空白原因；基础混淆妨碍日练有自述依据。",
+    "common_check": "无原卷、图及总成绩，各稿未虚报通过。建议的日练提高思维属作者预期，不能验证效果。",
+    "limits": "评价规则已给I、M0局部提示。本篇不计独立发现率。"
+  }
+}
