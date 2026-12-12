@@ -34,6 +34,12 @@ Debian 13 的客机组件现在会核对 Mesa EGL、GLX、DRI 依赖并补齐缺
 
 登录时从 ChatGPT / Codex 应用发起授权，工作台会自动显示客机 Firefox。授权完成后，若应用还在启动，客机会短暂等待当前会话就绪。若应用已经退出或授权未能交接，Firefox 页面上方会提示重新发起登录。若仍卡在 Cloudflare 页面，授权还没返回应用。此时记录出现问题的时间和 Ray ID，并检查工作台的网络状态，便于区分站点验证与客机断网。
 
+### 使用自己的代理验收登录
+
+1. 选定平时要用的代理节点，等待工作台网络自检通过。把 [登录线路检查脚本](../../scripts/check-chatgpt-login-route.sh) 放进已共享到 Debian 客机的目录，从 Cage 内的终端进入该目录并运行 `sh check-chatgpt-login-route.sh`。
+2. 脚本分别通过客机的普通网络路径访问 `chatgpt.com`、`auth.openai.com` 和 `accounts.google.com`。它只输出 UTC 时间、域名和结果，省略 IP、凭据和授权参数。`DNS`、`TCP`、`TLS` 表示对应阶段失败。`HTTPS 403` 或 `HTTPS 429` 表示已完成 TLS 并收到 HTTP 响应，仍需看 Firefox 里的网站提示。工作台的固定出口检查和这三个目标的采样结果可以一起对照。
+3. 在 **ChatGPT / Codex** 发起一次 Google 登录，在自动打开的 Firefox 窗口完成授权。验收以应用收到回调、实际完成一个 Codex 任务为准。若仍重复验证，记下发生时间、Ray ID、当时的工作台联网状态，以及 Firefox 网络面板中失败请求的域名和错误类别。避免复制完整授权链接或导出包含会话信息的请求日志。
+
 - **升级**。先保存工作、停止环境并退出 Super Cage。运行 `codex-sandbox` 的 Windows x64 测试安装器进行覆盖安装，沿用原环境和存储位置。打开原 Debian 客机，在 **设置 → 环境与恢复** 中按提示更新环境组件，待网络自检通过后安装 Firefox。Firefox 可以通过关闭后的 **检查 Firefox 更新** 按钮从 Debian 更新。
 - **浏览器**。Firefox 使用独立客机账户、独立图形会话与自己的持久资料。画面和键鼠通过 SSH 转发的 VNC 传递。授权 URL 直接传给 Firefox，工作台只接收切换页面通知。Firefox 使用自身的 JavaScript、Cookie、站点存储和证书验证。应用仍通过自身的 OAuth 回调完成授权。客机管理员依然拥有系统级权限。[Google 支持的浏览器](https://support.google.com/accounts/answer/7675428) · [OAuth 原生应用规范](https://www.rfc-editor.org/rfc/rfc8252)
 - **Windows 图形**。Windows 预览安装器使用不打开宿主显示窗口的 QEMU，桌面由 Debian 内的 TigerVNC 提供。此配置没有 VirGL DRM 渲染节点，安装 Firefox 时补齐 Mesa 的 EGL、GLX 和 DRI 用户态组件供浏览器自行选择软件渲染。可在 Firefox 的 `about:support` 中查看「图形」。WebGL、WebGPU 的可用性仍由软件渲染能力和浏览器决定。[QEMU VirtIO GPU 文档](https://www.qemu.org/docs/master/system/devices/virtio/virtio-gpu.html)
