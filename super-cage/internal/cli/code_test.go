@@ -59,10 +59,12 @@ func TestCode(t *testing.T) {
 		t.Errorf("box: %s", se.out())
 	}
 	args := strings.Join(started, " ")
+	if strings.Contains(args, "--link-protection-trusted-domains") {
+		t.Errorf("unexpected editor link protection exception: %s", args)
+	}
 	for _, w := range []string{"--bind-addr 127.0.0.1:" + strconv.Itoa(ports[1]), "--cookie-suffix " + name, "--app-name " + name, "--disable-proxy",
 		"--config /home/u/.config/code-server/agent-vm-h.yaml", "--disable-telemetry", "--disable-update-check", "--disable-workspace-trust",
-		"--disable-getting-started-override", "--link-protection-trusted-domains https://claude.com/cai/oauth",
-		"--link-protection-trusted-domains https://platform.claude.com/oauth", "--vscode-option disable-experiments",
+		"--disable-getting-started-override", "--vscode-option disable-experiments",
 		"--vscode-option disable-extension=GitHub.copilot-chat", "VSCODE_PROXY_URI= code-server", paths.Guest(se.proj)} {
 		if !strings.Contains(args, w) {
 			t.Errorf("missing %q in %s", w, args)

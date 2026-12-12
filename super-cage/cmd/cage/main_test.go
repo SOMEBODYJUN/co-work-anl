@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -110,8 +111,10 @@ func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 		wantStdout string
 		wantStderr string
 	}{
-		{name: "help", args: []string{"help"}, wantStdout: "Super Cage"},
-		{name: "short help", args: []string{"-h"}, wantStdout: "Super Cage"},
+		{name: "help", args: []string{"help"}, wantStdout: "Codex Cage"},
+		{name: "short help", args: []string{"-h"}, wantStdout: "Codex Cage"},
+		{name: "retired command", args: []string{"claude"}, wantCode: 2, wantStderr: "cage codex"},
+		{name: "login arguments", args: []string{"login", "extra"}, wantCode: 2, wantStderr: "Usage: cage login"},
 		{name: "setup help", args: []string{"setup", "--help"}, wantStdout: "Usage: cage setup"},
 		{name: "fixed tools", args: []string{"setup", "--preinstall=all"}, wantCode: 2, wantStderr: "base tools"},
 		{name: "fixed tools separate value", args: []string{"setup", "--preinstall", "default"}, wantCode: 2, wantStderr: "base tools"},
@@ -119,9 +122,9 @@ func TestStatelessCommandsNeedNoProfile(t *testing.T) {
 		{name: "long version", args: []string{"--version"}, wantStdout: version.Version},
 		{name: "short version", args: []string{"-V"}, wantStdout: version.Version},
 		{name: "version gate met", args: []string{"version", "--min", "0.0.0"}},
-		{name: "version gate missed", args: []string{"version", "--min", "99.0.0"}, wantCode: 1, wantStderr: "Update it:  update Super Cage"},
+		{name: "version gate missed", args: []string{"version", "--min", "99.0.0"}, wantCode: 1, wantStderr: "Update it:  update Codex Cage"},
 		{name: "licenses", args: []string{"licenses"}, wantStdout: "MIT License"},
-		{name: "licenses usage", args: []string{"licenses", "x"}, wantCode: 2, wantStderr: "Usage: claude-cage licenses"},
+		{name: "licenses usage", args: []string{"licenses", "x"}, wantCode: 2, wantStderr: "Usage: cage licenses"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -201,9 +204,76 @@ func TestCageContainerBaseTools(t *testing.T) {
 			t.Errorf("fresh cloud environments would omit %s", name)
 		}
 	}
-	for _, name := range []string{"CLAUDE", "CODE_CLAUDE", "CODEX"} {
+	for _, retired := range []string{"INSTALL_CLAUDE", "INSTALL_CODE_CLAUDE", "cage_install_tool claude", "claude.ai/install.sh", "anthropic.claude-code"} {
+		if strings.Contains(script, retired) {
+			t.Errorf("base installation still contains %q", retired)
+		}
+	}
+	for _, name := range []string{"CODEX", "CODE_CODEX", "OPENCODE", "VIBE", "PI"} {
 		if !strings.Contains(script, "export AGENT_VM_INSTALL_"+name+"=0\n") {
 			t.Errorf("unexpected preinstalled client %s", name)
 		}
+	}
+}
+
+func TestCodexGuestCommand(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"login"}, []string{"login", "--device-auth"}},
+		{[]string{"codex"}, nil},
+		{[]string{"codex", "exec", "fix lint errors", "--json"}, []string{"exec", "fix lint errors", "--json"}},
+		{[]string{"codex", "--reset", "--rm"}, []string{"--reset", "--rm"}},
+	} {
+		got := codexGuestCommand(tc.args)
+		want := append([]string{"/usr/local/bin/cage-codex-account", "auto"}, tc.want...)
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: got %q, want %q", tc.args, got, want)
+		}
+	}
+}
+
+// Exercise the guest helper with an isolated HOME and a local substitute for
+// the CLI. No package installation, account or network access is needed.
+func TestCodexGuestDeviceLoginAndLaunch(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the guest helper runs on Linux")
+	}
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("python3 unavailable")
+	}
+	home := t.TempDir()
+	bin := filepath.Join(home, ".local", "bin")
+	if err := os.MkdirAll(bin, 0700); err != nil {
+		t.Fatal(err)
+	}
+	helper, err := filepath.Abs(filepath.Join("..", "..", "internal", "cage", "codex-account.py"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(args ...string) (string, error) {
+		argv := codexGuestCommand(args)
+		cmd := exec.Command(python, append([]string{"-I", "-B", helper}, argv[1:]...)...)
+		// Do not inherit routing settings from the checkout or its parents.
+		// The substitute only prints arguments. All state stays in home.
+		cmd.Dir = "/"
+		cmd.Env = []string{"HOME=" + home, "PATH=" + bin, "TMPDIR=" + home}
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+	var exit *exec.ExitError
+	if out, err := run("login"); !errors.As(err, &exit) || exit.ExitCode() != 127 {
+		t.Fatalf("missing CLI: %v %q", err, out)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "codex"), []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := run("login"); err != nil || out != "login\n--device-auth\n" {
+		t.Fatalf("device login: %v %q", err, out)
+	}
+	if out, err := run("codex", "exec", "fix lint errors", "--json"); err != nil || out != "exec\nfix lint errors\n--json\n" {
+		t.Fatalf("guest launch: %v %q", err, out)
 	}
 }

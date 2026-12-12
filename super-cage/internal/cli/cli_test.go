@@ -59,6 +59,7 @@ func TestMainBash(t *testing.T) {
 		want := bashAgentVM(t, proj, args...)
 		got := run(t, args...)
 		want.Stderr = update.ReplaceAllString(want.Stderr, "  Update it:")
+		want.Stderr = strings.Replace(want.Stderr, "(claude, opencode,", "(opencode,", 1)
 		got.Stderr = update.ReplaceAllString(got.Stderr, "  Update it:")
 		// 0.3's names drop 0.2's prefix. The hash is of the folder bash had
 		// (TestNameBash compares hashes).
@@ -80,6 +81,19 @@ func TestMainBash(t *testing.T) {
 // The help is 0.2's, but for what Lima built in changed (CHANGELOG).
 func TestHelp(t *testing.T) {
 	want := bashref.Run(t, "", nil, "_agent_vm_help").Stdout
+	// Keep the upstream 0.2 snapshot intact. Its retired client examples
+	// now use Codex and the editor offers the OpenCode extension too.
+	want = strings.NewReplacer(
+		"  claude [args]      Run Claude Code in the VM for the current directory\n", "",
+		"  agent-vm claude                            # Run Claude in a VM\n", "",
+		"  agent-vm claude -p ", "  agent-vm codex exec ",
+		"errors\"       # Pass args to claude", "errors\"      # Pass args to codex",
+		"for claude, opencode,", "for opencode,",
+		"(or code-codex,", "(or code-opencode,",
+		"claude  ", "codex   ",
+		"claude", "codex",
+		"Claude", "Codex",
+	).Replace(want)
 	for _, args := range [][]string{{}, {"help"}, {"--help"}, {"-h"}} {
 		r := run(t, args...)
 		if r.Code != 0 || r.Stdout != helpText || r.Stderr != "" {
@@ -88,8 +102,6 @@ func TestHelp(t *testing.T) {
 	}
 	strip := func(s string) string {
 		s = strings.Replace(s, "agent-vm rm agent-vm-old-name-1a2b3c4d     ", "agent-vm rm old-name-1a2b3c4d              ", 1)
-		// code-opencode is new.
-		s = strings.Replace(s, "(or code-opencode, code-codex", "(or code-codex", 1)
 		for _, cut := range []string{
 			"AGENT_VM_BIN_DIR). Run it from the clone:\n                     ./agent-vm.sh install\n",
 			"AGENT_VM_BIN_DIR)\n",
@@ -113,6 +125,17 @@ func TestHelp(t *testing.T) {
 	}
 	if strings.Contains(helpText, "Lima build") || strings.Contains(helpText, "agent-vm.sh") {
 		t.Error("the help still offers a Lima build or the clone")
+	}
+}
+
+func TestRetiredAgentUnavailable(t *testing.T) {
+	if needsState([]string{"claude"}) || run(t, "claude").Code != exitUsage {
+		t.Error("retired command can still open a VM")
+	}
+	for _, msg := range []string{helpText, setupHelp} {
+		if strings.Contains(strings.ToLower(msg), "claude") || !strings.Contains(msg, "codex") {
+			t.Fatal("help must describe the available clients")
+		}
 	}
 }
 

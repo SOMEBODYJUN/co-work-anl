@@ -634,7 +634,7 @@ func isDirNoYAML(d string) bool {
 		return false
 	}
 	_, err := os.Stat(filepath.Join(d, "lima.yaml"))
-	return err != nil
+	return os.IsNotExist(err)
 }
 
 // boot starts the stopped VM, its config checked first.

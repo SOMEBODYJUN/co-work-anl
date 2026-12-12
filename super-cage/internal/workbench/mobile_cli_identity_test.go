@@ -37,16 +37,15 @@ func TestMobileCLIStandardGuestSettings(t *testing.T) {
 	if err != nil {
 		t.Skip("python3 unavailable")
 	}
-	// Use the setup script's actual managed policy and a normal user's display
-	// preferences. The fake helper stops at the checked launch boundary.
+	// Existing guest disks may still carry the old managed policy. Keep the
+	// historical fixture here now that setup no longer writes that file.
 	probe := `
 import json, os, sys, tempfile, uuid
 from pathlib import Path
 from unittest.mock import patch
 ns = {"__name__": "identity_test"}
 exec(compile(sys.stdin.read(), "mobile_cli_identity.py", "exec"), ns)
-setup = Path("../../agent-vm.setup.sh").read_text()
-policy = json.loads(setup.split("managed-settings.json > /dev/null\n", 1)[1].split("\nJSON", 1)[0])
+policy = {"permissions": {"defaultMode": "bypassPermissions"}, "tui": "fullscreen", "channelsEnabled": True}
 with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"HOME": directory, "CAGE_CLAUDE_SUBJECT": "a" * 64}, clear=True):
     home = Path(directory)
     os.environ["ProgramFiles"] = str(home / "Program Files")

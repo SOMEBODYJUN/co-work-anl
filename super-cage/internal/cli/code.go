@@ -155,7 +155,7 @@ func (s *start) codeSession() int {
 	for _, l := range strings.Split(out.String(), "\n") {
 		switch {
 		case l == "missing":
-			s.warnf("Error: code-server is not installed in VM '%s'.\n  'agent-vm setup --preinstall=default,code-claude' (or code-server alone) adds it to the base, then 'agent-vm --reset code'\n  re-clones this VM (its disk is lost).", s.name)
+			s.warnf("Error: code-server is not installed in VM '%s'.\n  'agent-vm setup --preinstall=default,code-codex' (or code-server alone) adds it to the base, then 'agent-vm --reset code'\n  re-clones this VM (its disk is lost).", s.name)
 			return 1
 		case strings.HasPrefix(l, "config="):
 			cfg = strings.TrimPrefix(l, "config=")
@@ -207,8 +207,7 @@ func (s *start) codeSession() int {
 	// template such as http://localhost:{{port}}/ breaks the workbench:
 	// code-server runs new URL() on it before substituting {{port}}, which
 	// throws Invalid URL (coder/code-server#6504).
-	// No experiments, and the built-in Copilot Chat never loads. Claude
-	// Code's login pages open without the link prompt, those paths only.
+	// No experiments, and the built-in Copilot Chat never loads.
 	//
 	// Not a full boundary between VMs: no VM reaches this port itself
 	// (netguard), but any VM can listen on a port Lima forwards to this
@@ -224,8 +223,6 @@ func (s *start) codeSession() int {
 		"--disable-workspace-trust",
 		"--disable-proxy",
 		"--disable-getting-started-override",
-		"--link-protection-trusted-domains", "https://claude.com/cai/oauth",
-		"--link-protection-trusted-domains", "https://platform.claude.com/oauth",
 		"--vscode-option", "disable-experiments",
 		"--vscode-option", "disable-extension=GitHub.copilot-chat",
 		paths.Guest(s.dir))

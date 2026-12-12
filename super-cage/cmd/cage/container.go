@@ -52,7 +52,7 @@ func containerOperation(configPath string, args []string, cfg cage.Config, keepP
 		return false, nil
 	}
 	switch args[0] {
-	case "setup", "up", "login", "stop", "list", "info", "doctor", "name", "run", "shell", "claude", "update-tools", "access":
+	case "setup", "up", "login", "stop", "list", "info", "doctor", "name", "run", "shell", "codex", "update-tools", "access":
 	default:
 		return false, nil
 	}
@@ -60,9 +60,9 @@ func containerOperation(configPath string, args []string, cfg cage.Config, keepP
 		return true, errors.New("容器运行环境只能在 Linux 服务端使用")
 	}
 	if args[0] == "access" {
-		return true, errors.New("容器工作环境使用 Super Cage 工作台的受认证入口，不提供旧版独立查看器凭据")
+		return true, errors.New("容器工作环境使用 Codex Cage 工作台的受认证入口，不提供旧版独立查看器凭据")
 	}
-	if args[0] != "run" && args[0] != "claude" && len(args) != 1 {
+	if args[0] != "run" && args[0] != "codex" && len(args) != 1 {
 		return true, errors.New("该容器管理命令不接受额外参数")
 	}
 	environment, err := containerenv.Load(profile)
@@ -128,16 +128,14 @@ func containerOperation(configPath string, args []string, cfg cage.Config, keepP
 	}
 	switch args[0] {
 	case "up":
-		fmt.Println("Super Cage 容器服务已启动；工作台完成网络检查后才会放行外网。")
+		fmt.Println("Codex Cage 容器服务已启动；工作台完成网络检查后才会放行外网。")
 		return true, nil
 	case "update-tools":
 		return true, workbench.RunMaintenanceScript(ctx, configPath, cage.ToolsUpdateScript(), os.Stdout, os.Stderr)
-	case "login":
-		return true, workbench.RunEnvironmentCommand(ctx, configPath, []string{"claude", "auth", "login"}, os.Stdin, os.Stdout, os.Stderr, true)
+	case "login", "codex":
+		return true, workbench.RunEnvironmentCommand(ctx, configPath, codexGuestCommand(args), os.Stdin, os.Stdout, os.Stderr, true)
 	case "shell":
 		return true, workbench.RunEnvironmentCommand(ctx, configPath, []string{"/bin/bash", "-l"}, os.Stdin, os.Stdout, os.Stderr, true)
-	case "claude":
-		return true, workbench.RunEnvironmentCommand(ctx, configPath, append([]string{"claude"}, args[1:]...), os.Stdin, os.Stdout, os.Stderr, true)
 	case "run":
 		if len(args) < 2 {
 			return true, errors.New("cage run 需要指定命令")

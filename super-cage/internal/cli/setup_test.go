@@ -75,11 +75,11 @@ func TestSetupPreinstall(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"--preinstall=default"}, "python,node,docker,chromium,gh,claude,opencode,codex,vibe,mcp-chrome"},
-		{[]string{"--preinstall", "--disk", "20"}, "python,node,docker,chromium,gh,claude,opencode,codex,vibe,mcp-chrome"},
+		{[]string{"--preinstall=default"}, "python,node,docker,chromium,gh,opencode,codex,vibe,mcp-chrome"},
+		{[]string{"--preinstall", "--disk", "20"}, "python,node,docker,chromium,gh,opencode,codex,vibe,mcp-chrome"},
 		{[]string{"--preinstall=none"}, ""},
 		{[]string{"--preinstall=all"}, strings.Join(software, ",")},
-		{[]string{"--preinstall=python, docker,claude"}, "python,docker,claude"},
+		{[]string{"--preinstall=python, docker,codex"}, "python,node,docker,codex"},
 		{[]string{"--preinstall=code-opencode"}, "opencode,code-server,code-opencode"},
 		{[]string{"--preinstall=code-vibe"}, "code-server,code-vibe"},
 		// Codex needs npm: node goes in, and it is said.
@@ -96,11 +96,13 @@ func TestSetupPreinstall(t *testing.T) {
 			t.Errorf("node not said: %s", te.out())
 		}
 	}
-	te, code, _ := setupRun(t, "--preinstall=Claude")
-	if code != exitUsage || !strings.Contains(te.out(), "Unknown preinstall name: Claude (names are lowercase)") {
-		t.Errorf("unknown name: %s", te.out())
+	for _, name := range []string{"Claude", "claude", "code-claude"} {
+		te, code, _ := setupRun(t, "--preinstall="+name)
+		if code != exitUsage || !strings.Contains(te.out(), "Unknown preinstall name: "+name+" (names are lowercase)") || te.fake.CallLog() != "" {
+			t.Errorf("unknown name: %s", te.out())
+		}
 	}
-	te, code, _ = setupRun(t, "--reset")
+	te, code, _ := setupRun(t, "--reset")
 	if code != exitUsage || !strings.Contains(te.out(), "Unknown option: --reset") {
 		t.Errorf("--reset: %s", te.out())
 	}
@@ -146,30 +148,30 @@ func TestSetupWizard(t *testing.T) {
 		t.Errorf("resources not shown: %s", te.out())
 	}
 
-	// Each component: Claude and Codex as extensions only, whose Chrome
+	// Each component: only the Codex extension, whose Chrome
 	// DevTools MCP needs Node.js; code-server makes the default memory 4.
 	te, stdin = wizardRun(t,
-		"n",                   // the default set
-		"", "n", "y", "n", "", // Claude, OpenCode, Codex, Vibe, Pi
+		"n",               // the default set
+		"n", "y", "n", "", // OpenCode, Codex, Vibe, Pi
 		"y", "2", // code-server, extension only
 		"n", "y", "n", "y", "", // Docker, Chromium, gh, Chrome MCP, Playwright MCP
 		"n", "y", "", "", // Python, Ruby, Rust, Go
 		"n", "15", "", "3") // resources
-	if got := on(exportsOf(t, stdin)); got != "node,ruby,chromium,code-server,code-claude,code-codex,mcp-chrome" {
+	if got := on(exportsOf(t, stdin)); got != "node,ruby,chromium,code-server,code-codex,mcp-chrome" {
 		t.Errorf("picked: %s", got)
 	}
 	if b := te.fake.VMs[vmname.Template]; b.CPUs != 3 || b.Memory != 4<<30 || b.Disk != 15<<30 {
 		t.Errorf("resources: %+v", b)
 	}
 	if !strings.Contains(te.out(), "Node.js 24: yes (Chrome DevTools MCP uses npx)") || !strings.Contains(te.out(), "  agent-vm code\n") ||
-		strings.Contains(te.out(), "  agent-vm claude\n") {
+		strings.Contains(te.out(), "  agent-vm codex\n") {
 		t.Errorf("output: %s", te.out())
 	}
 
 	// OpenCode as extension only (keeps the required OpenCode CLI)
 	te, stdin = wizardRun(t,
-		"n",                    // the default set
-		"n", "y", "n", "n", "", // Claude, OpenCode, Codex, Vibe, Pi
+		"n",               // the default set
+		"y", "n", "n", "", // OpenCode, Codex, Vibe, Pi
 		"y", "2", // code-server, extension only
 		"n", "n", "n", // Docker, Chromium, gh
 		"n", "n", "", "", "", // Python, Node, Ruby, Rust, Go
@@ -186,7 +188,7 @@ func TestSetupWizard(t *testing.T) {
 // code-server makes the default memory 4, but --memory wins. No terminal:
 // no wizard, the default set.
 func TestSetupWizardMemory(t *testing.T) {
-	te := newTestEnv(t, vmtest.New(), "n", "", "", "", "", "", "y")
+	te := newTestEnv(t, vmtest.New(), "n", "", "", "", "", "y")
 	host.CPUs = func() int { return 64 }
 	host.MemGiB = func() int { return 256 }
 	if te.setupBase([]string{"setup", "--memory", "2"}) != 0 {
@@ -263,7 +265,7 @@ func TestSetupBase(t *testing.T) {
 	if te.state.Read(state.BaseBuiltBy) == "" || te.state.Read(state.BaseVersion) == "" {
 		t.Error("markers not written")
 	}
-	if !strings.Contains(te.out(), "Base VM ready.") || strings.Contains(te.out(), "agent-vm claude") {
+	if !strings.Contains(te.out(), "Base VM ready.") || strings.Contains(te.out(), "agent-vm codex") {
 		t.Errorf("output: %s", te.out())
 	}
 	// The user's setup.sh, CRs dropped, under zsh; a failure fails setup and
@@ -327,6 +329,9 @@ func TestCageBaseToolsMatchContainer(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("VM setup failed: %s", te.out())
 	}
+	if !strings.Contains(te.out(), "Codex Cage workbench") || strings.Contains(te.out(), "agent-vm code") || strings.Contains(te.out(), "--reset") {
+		t.Fatalf("unexpected instructions after Cage setup: %s", te.out())
+	}
 	flags := exportsOf(t, scripts)
 	if got := on(flags); got != "python,node,chromium,gh,code-server" {
 		t.Fatalf("unexpected selection for fresh installs: %s", got)
@@ -346,5 +351,22 @@ func TestCageSetupResumesExistingBuild(t *testing.T) {
 	log := te.fake.CallLog()
 	if strings.Contains(log, "create base-building") || !strings.Contains(log, "clone base-building base") {
 		t.Fatalf("partial build was recreated instead of resumed: %s", log)
+	}
+}
+
+func TestCageSetupPreservesBuildOnInspectionFailure(t *testing.T) {
+	t.Setenv("CLAUDE_CAGE_CONFIG", filepath.Join(t.TempDir(), "config.json"))
+	te := newTestEnv(t, vmtest.New())
+	te.fake.VMs[building] = &vm.Instance{Name: building, Status: vm.Stopped}
+	te.fake.Err = errors.New("inspection temporarily unavailable")
+	if code := te.setupBase([]string{"setup", "--preinstall=" + CageBaseTools}); code != 1 || !strings.Contains(te.out(), "Retry setup to resume") {
+		t.Fatalf("inspection failure: %d %s", code, te.out())
+	}
+	if log := te.fake.CallLog(); log != "" {
+		t.Fatalf("setup attempted to modify an unreadable build: %s", log)
+	}
+	te.fake.Err = nil
+	if code := te.setupBase([]string{"setup", "--preinstall=" + CageBaseTools}); code != 0 || strings.Contains(te.fake.CallLog(), "create base-building") {
+		t.Fatalf("retry did not resume the build: %d %s", code, te.out())
 	}
 }

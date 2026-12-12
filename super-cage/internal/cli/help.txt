@@ -5,7 +5,6 @@ Commands:
                      AGENT_VM_BIN_DIR)
   uninstall          Remove that link. VMs and ~/.agent-vm are left alone.
   setup              Create the base VM template (run once)
-  claude [args]      Run Claude Code in the VM for the current directory
   opencode [args]    Run OpenCode in the VM for the current directory
   codex [args]       Run Codex CLI in the VM for the current directory
   vibe [args]        Run Mistral Vibe in the VM for the current directory
@@ -20,8 +19,8 @@ Commands:
                      http://<vm-name>.localhost:<port>/, until Ctrl-C. The
                      address and the password, made in each VM, are
                      printed: open it in your browser. Opt-in at setup, with the agents'
-                     extensions or without: --preinstall=default,code-claude
-                     (or code-opencode, code-codex, code-vibe, code-server)
+                     extensions or without: --preinstall=default,code-codex
+                     (or code-opencode, code-vibe, code-server)
   stop [vm-name]     Stop the VM for the current directory, or the named one
   rm [vm-name]       Stop and delete the VM for the current directory, or the
                      named one. Pass a name from 'agent-vm list' to reach a VM
@@ -66,7 +65,7 @@ Commands:
                      (2 when the call itself is wrong). For integrators.
   help               Show this help
 
-VM options (for claude, opencode, codex, vibe, pi, shell, run, code), read before the
+VM options (for opencode, codex, vibe, pi, shell, run, code), read before the
 command or right after its name, never later: in 'agent-vm run docker run
 --rm x', --rm belongs to docker.
   --disk GB          VM disk size
@@ -108,26 +107,25 @@ command or right after its name, never later: in 'agent-vm run docker run
 
 Examples:
   agent-vm setup                             # Create base VM
-  agent-vm claude                            # Run Claude in a VM
   agent-vm opencode                          # Run OpenCode in a VM
   agent-vm codex                             # Run Codex in a VM
   agent-vm vibe                              # Run Mistral Vibe in a VM
   agent-vm pi                                # Run Pi in a VM
-  agent-vm --disk 50 --memory 16 --cpus 8 claude  # Custom resources
-  agent-vm --reset claude                    # Fresh VM from base template
-  agent-vm --rm claude                       # Destroy VM after Claude exits
+  agent-vm --disk 50 --memory 16 --cpus 8 codex   # Custom resources
+  agent-vm --reset codex                     # Fresh VM from base template
+  agent-vm --rm codex                        # Destroy VM after Codex exits
   agent-vm --readonly shell                  # Nothing on the host is writable
-  agent-vm --scratch claude                  # Nothing of yours mounted, then deleted
+  agent-vm --scratch codex                   # Nothing of yours mounted, then deleted
   agent-vm shell                             # Shell into the VM
   agent-vm sh -c "ls -la | grep config"      # One-shot command via login zsh
   agent-vm run npm install                   # Run a command in the VM
   agent-vm run --tty opencode -p "..."       # Run a TUI with PTY allocated
   agent-vm code                              # VS Code in the browser
-  agent-vm claude -p "fix lint errors"       # Pass args to claude
+  agent-vm codex exec "fix lint errors"      # Pass args to codex
   agent-vm rm old-name-1a2b3c4d              # Delete a VM by name (see 'list')
 
 VMs are persistent and unique per directory. Running "agent-vm shell" or
-"agent-vm claude" in the same directory will reuse the same VM.
+"agent-vm codex" in the same directory will reuse the same VM.
 
 Every .git in the shared folders is read-only for the VMs (Lima's
 sshfs.readonlyNames, built into agent-vm). Every .hg is too, and so is the

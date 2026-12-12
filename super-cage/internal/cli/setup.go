@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -50,18 +51,16 @@ Options:
                         'none' for nothing.
                       Available names:
                         python, node, ruby, rust, golang, docker, chromium,
-                        gh, claude, opencode, codex, vibe, pi, mcp-chrome,
-                        mcp-playwright, code-server, code-claude,
+                        gh, opencode, codex, vibe, pi, mcp-chrome,
+                        mcp-playwright, code-server,
                         code-opencode, code-codex, code-vibe
                       'code-server' is VS Code in the browser, for
                       'agent-vm code', with GitHub Copilot turned off.
-                      'code-claude', 'code-opencode', 'code-codex' and
-                      'code-vibe' add that agent's extension, and code-server
-                      with it. The Claude, Codex and Vibe extensions bring
-                      their own copy of the agent: 'claude', 'codex' and
-                      'vibe' are the command-line ones, for 'agent-vm claude'
-                      and the others. OpenCode's does not: 'code-opencode'
-                      also installs 'opencode'.
+                      'code-opencode', 'code-codex' and 'code-vibe' add an
+                      extension and code-server. The Codex and Vibe extensions
+                      include their own agents. Select 'codex' or 'vibe' for
+                      the command line. OpenCode's extension requires its CLI,
+                      so 'code-opencode' also installs 'opencode'.
                       Selecting codex or pi also installs node (npm). So does
                       mcp-chrome when chromium and an agent are selected
                       (npx). mcp-playwright does not: list node yourself.
@@ -77,22 +76,22 @@ Options:
                       managed per project rather than baked into the image.
                       Examples:
                         --preinstall=default,rust       # default set plus Rust
-                        --preinstall=python,docker,claude
+                        --preinstall=python,docker,codex
                         --preinstall=node,chromium,opencode   # no chrome MCP
-                        --preinstall=default,code-claude      # plus the editor
+                        --preinstall=default,code-codex       # plus the editor
   --help              Show this help
 `
 
 // The software of the base, as agent-vm.setup.sh names it
 // (AGENT_VM_INSTALL_<NAME>).
-var software = []string{"python", "node", "ruby", "rust", "golang", "docker", "chromium", "gh", "claude", "opencode", "codex", "vibe", "pi",
-	"code-server", "code-claude", "code-opencode", "code-codex", "code-vibe", "mcp-chrome", "mcp-playwright"}
+var software = []string{"python", "node", "ruby", "rust", "golang", "docker", "chromium", "gh", "opencode", "codex", "vibe", "pi",
+	"code-server", "code-opencode", "code-codex", "code-vibe", "mcp-chrome", "mcp-playwright"}
 
 // The default set. Opt-in: Ruby, Rust, Go, Pi (released several times a
 // week), Playwright MCP (a second browser-driving server, whose tools cost
 // context in every agent), and code-server with its extensions (an editor
 // most use on the host).
-var defaultSoftware = []string{"python", "node", "docker", "chromium", "gh", "claude", "opencode", "codex", "vibe", "mcp-chrome"}
+var defaultSoftware = []string{"python", "node", "docker", "chromium", "gh", "opencode", "codex", "vibe", "mcp-chrome"}
 
 // CageBaseTools is the shared VM and container baseline. The workbench
 // installs Codex CLI separately when requested.
@@ -124,7 +123,7 @@ func (in install) nodeNeededBy() string {
 		return "Codex CLI requires npm"
 	case in["pi"]:
 		return "Pi requires npm"
-	case in["chromium"] && in["mcp-chrome"] && (in["claude"] || in["opencode"] || in["vibe"] || in["code-claude"] || in["code-codex"] || in["code-vibe"]):
+	case in["chromium"] && in["mcp-chrome"] && (in["opencode"] || in["vibe"] || in["code-codex"] || in["code-vibe"]):
 		return "Chrome DevTools MCP uses npx"
 	}
 	return ""
@@ -208,7 +207,7 @@ func (e *app) setupCmd(ctx context.Context, args []string) int {
 			case f == "default":
 				in.set(defaultSoftware...)
 			case f == "none":
-			case f == "code-claude" || f == "code-codex" || f == "code-vibe":
+			case f == "code-codex" || f == "code-vibe":
 				// An extension needs the editor.
 				in.set(f, "code-server")
 			case f == "code-opencode":
@@ -309,13 +308,12 @@ func (e *app) wizard(in install, disk, memory, cpus int, memorySeen bool) (int, 
 		"individual VM later (e.g. via `agent-vm shell`).\n\n"+
 		"For more: https://www.agent-vm.org/\n\n"+
 		"Software\n────────\n"+
-		"  Agents:   Claude Code, OpenCode, Codex CLI, Mistral Vibe\n"+
+		"  Agents:   OpenCode, Codex CLI, Mistral Vibe\n"+
 		"  Tools:    Python, Node.js, Docker, Chromium, gh,\n"+
 		"            Chrome DevTools MCP\n"+
 		"  Skip:     Pi, Ruby, Rust, Go, Playwright MCP, code-server\n\n")
 	if !yn("Use this default", true) {
 		fmt.Fprint(w, "\nAI coding agents\n────────────────\n")
-		in["claude"] = yn("Claude Code", true)
 		in["opencode"] = yn("OpenCode", true)
 		in["codex"] = yn("Codex CLI", true)
 		in["vibe"] = yn("Mistral Vibe", true)
@@ -368,7 +366,6 @@ func (e *app) askCodeExtensions(in install) {
 	}
 	var names []string
 	for _, a := range []struct{ key, name string }{
-		{"claude", "Claude Code"},
 		{"opencode", "OpenCode"},
 		{"codex", "Codex"},
 		{"vibe", "Mistral Vibe"},
@@ -384,13 +381,13 @@ func (e *app) askCodeExtensions(in install) {
 	if in["opencode"] {
 		fmt.Fprintln(e.io.Stderr, "  (OpenCode's extension needs its command line: it stays installed.)")
 	}
-	choice := e.ui.AskChoice("Pick one", 1, "Extension and command line (agent-vm claude...)", "Extension only", "Command line only")
+	choice := e.ui.AskChoice("Pick one", 1, "Extension and command line", "Extension only", "Command line only")
 	if choice == 3 {
 		return
 	}
-	in["code-claude"], in["code-opencode"], in["code-codex"], in["code-vibe"] = in["claude"], in["opencode"], in["codex"], in["vibe"]
+	in["code-opencode"], in["code-codex"], in["code-vibe"] = in["opencode"], in["codex"], in["vibe"]
 	if choice == 2 {
-		in["claude"], in["codex"], in["vibe"] = false, false, false
+		in["codex"], in["vibe"] = false, false
 	}
 }
 
@@ -423,7 +420,7 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 		return 1
 	}
 	warnDomains(e.state, e.io.Stderr)
-	// A build an earlier setup left, finished or not, is not this one's.
+	// An interrupted creation can leave an empty directory without lima.yaml.
 	if d := filepath.Join(LimaHome(e.state), building); isDirNoYAML(d) {
 		fmt.Fprintf(e.io.Stderr, "Detected partial VM state at %s (no lima.yaml): cleaning up.\n", d)
 		if err := os.RemoveAll(d); err != nil {
@@ -432,9 +429,14 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 		}
 	}
 	resume := false
-	if os.Getenv("CLAUDE_CAGE_CONFIG") != "" {
-		previous, err := b.Get(ctx, building)
-		resume = err == nil && previous != nil
+	if os.Getenv(cage.ConfigEnv) != "" {
+		_, err := b.Get(ctx, building)
+		if err != nil && !errors.Is(err, vm.ErrNotFound) {
+			// An inspection failure does not mean the resumable disk is gone.
+			fmt.Fprintf(e.io.Stderr, "Error: Could not check the unfinished base VM. Retry setup to resume it. %v\n", err)
+			return 1
+		}
+		resume = err == nil
 	}
 	if !resume && !e.deleteVM(ctx, building) {
 		return 1
@@ -543,8 +545,12 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 		return 1
 	}
 
+	if os.Getenv(cage.ConfigEnv) != "" {
+		fmt.Fprintln(e.io.Stdout, "\nBase VM ready. Open the Codex Cage workbench to start the environment and install Codex CLI.")
+		return 0
+	}
 	fmt.Fprint(e.io.Stdout, "\nBase VM ready. Try one of these in any project directory:\n  agent-vm shell\n")
-	for _, a := range []string{"claude", "opencode", "codex", "vibe", "pi"} {
+	for _, a := range []string{"opencode", "codex", "vibe", "pi"} {
 		if in[a] {
 			fmt.Fprintf(e.io.Stdout, "  agent-vm %s\n", a)
 		}
@@ -560,7 +566,7 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 }
 
 func cageInstallEnv() string {
-	if os.Getenv("CLAUDE_CAGE_CONFIG") != "" {
+	if os.Getenv(cage.ConfigEnv) != "" {
 		progress := ""
 		if os.Getenv("CAGE_SETUP_PROGRESS") == "1" {
 			progress = "export CAGE_SETUP_PROGRESS=1\n"

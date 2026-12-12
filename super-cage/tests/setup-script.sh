@@ -21,9 +21,9 @@ check() {
 }
 section() { printf '\n%s\n' "$1"; }
 
-SB="$(mktemp -d)"
+SB="$(mktemp -d)" || exit 1
 # Physical path: macOS reaches its temp dir through /private.
-SB="$(CDPATH= cd -P -- "$SB" >/dev/null && pwd)"
+SB="$(CDPATH= cd -P -- "$SB" >/dev/null && pwd)" || exit 1
 trap 'rm -rf "$SB"' EXIT
 
 # =============================================================================
@@ -124,12 +124,19 @@ check "sshfs wrapper: an older sshfs gets the arguments unchanged" \
 # An agent is there as a command, as an extension, or both: either way its
 # config (managed settings, MCP servers) is written. The lines setup derives
 # it with, run as setup does.
-has_block="$(awk '/^HAS_CLAUDE=0 HAS_OPENCODE=0 HAS_CODEX=0 HAS_VIBE=0$/,/HAS_VIBE=1$/' "$SETUP_SH")"
+has_block="$(awk '/^HAS_OPENCODE=0 HAS_CODEX=0 HAS_VIBE=0$/,/HAS_VIBE=1$/' "$SETUP_SH")"
 # shellcheck disable=SC2034 # read by the eval'd block
-has() { ( INSTALL_CLAUDE="$1" INSTALL_CODE_CLAUDE="$2" INSTALL_OPENCODE="$3" INSTALL_CODE_OPENCODE="$4" INSTALL_CODEX="$5" INSTALL_CODE_CODEX="$6" INSTALL_VIBE="$7" INSTALL_CODE_VIBE="$8"
-          eval "$has_block"; echo "$HAS_CLAUDE$HAS_OPENCODE$HAS_CODEX$HAS_VIBE" ); }
+has() { ( INSTALL_OPENCODE="$1" INSTALL_CODE_OPENCODE="$2" INSTALL_CODEX="$3" INSTALL_CODE_CODEX="$4" INSTALL_VIBE="$5" INSTALL_CODE_VIBE="$6"
+          eval "$has_block"; echo "$HAS_OPENCODE$HAS_CODEX$HAS_VIBE" ); }
 check "setup: the agents' config, for a command or an extension" \
-  "$(has 1 0 0 0 0 0 0 0) $(has 0 1 0 0 0 0 0 0) $(has 0 0 1 0 0 0 0 0) $(has 0 0 0 1 0 0 0 0) $(has 0 0 0 0 1 0 0 0) $(has 0 0 0 0 0 1 0 0) $(has 0 0 0 0 0 0 1 1) $(has 0 0 0 0 0 0 0 0)" "1000 1000 0100 0100 0010 0010 0001 0000"
+  "$(has 1 0 0 0 0 0) $(has 0 1 0 0 0 0) $(has 0 0 1 0 0 0) $(has 0 0 0 1 0 0) $(has 0 0 0 0 1 1) $(has 0 0 0 0 0 0)" "100 100 010 010 001 000"
+
+# Legacy environment overrides must not bring back tools removed from Cage.
+if grep -Ei 'INSTALL_(CODE_)?CLAUDE|cage_install_tool claude|claude[.]ai|anthropic[.]claude-code|/etc/claude-code' "$SETUP_SH"; then
+  fail "setup contains retired installations"
+else
+  pass "setup omits retired CLI, editor extension and managed policy"
+fi
 
 # =============================================================================
 section "MCP config writer"
@@ -140,10 +147,11 @@ if ! command -v jq >/dev/null 2>&1; then
   printf '  skip configure_mcp tests (jq not installed)\n'
 else
   MCPHOME="$SB/mcp"; mkdir -p "$MCPHOME"
+  echo '{"retained":true}' > "$MCPHOME/.claude.json"
   (
     HOME="$MCPHOME"
     eval "$(awk '/^configure_mcp\(\) \{/,/^\}/' "$SETUP_SH")"
-    HAS_CLAUDE=1 HAS_OPENCODE=1 HAS_VIBE=1 HAS_CODEX=1
+    HAS_OPENCODE=1 HAS_VIBE=1 HAS_CODEX=1
     for _ in 1 2; do   # twice: the writer must be idempotent
       configure_mcp chrome-devtools npx -y chrome-devtools-mcp@latest --headless=true
       configure_mcp playwright env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npx -y @playwright/mcp@latest
@@ -157,8 +165,8 @@ else
     "$(jq -r '.mcp.playwright.command[0]' "$oc")" "env"
   check "opencode: env assignment survives as its own argv entry" \
     "$(jq -r '.mcp.playwright.command[1]' "$oc")" "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1"
-  check "claude: two servers" \
-    "$(jq '.mcpServers | length' "$MCPHOME/.claude.json")" "2"
+  check "upgrading the MCP config leaves legacy profiles untouched" \
+    "$(cat "$MCPHOME/.claude.json")" '{"retained":true}'
   check "codex: no duplicate table after two runs" \
     "$(grep -cF '[mcp_servers.playwright]' "$MCPHOME/.codex/config.toml")" "1"
   check "vibe: no duplicate entry after two runs" \
@@ -285,7 +293,7 @@ else
   cs_block="$(awk '/^toml_prepend\(\) \{/,/^\}/' "$SETUP_SH")
 $(awk '/^if \[\[ "\$INSTALL_CODE_SERVER" == "1" \]\]; then/,/^fi$/' "$SETUP_SH")
 $(awk '/^configure_mcp\(\) \{/,/^\}/' "$SETUP_SH")"
-  # <home> <claude> <opencode> <codex> <vibe>: the extensions asked for.
+  # <home> <opencode> <codex> <vibe>: the extensions asked for.
   # Under set -e, as the script runs: a failing step must show here. Twice:
   # what it writes must not pile up when it runs again in the same VM. The
   # first run's state is kept in <home>/first.
@@ -293,8 +301,8 @@ $(awk '/^configure_mcp\(\) \{/,/^\}/' "$SETUP_SH")"
   run_cs_block() {
     mkdir -p "$1/.config/code-server"; echo "password: from-the-base" > "$1/.config/code-server/config.yaml"
     ( set -e
-      HOME="$1"; INSTALL_CODE_SERVER=1 INSTALL_CODE_CLAUDE="$2" INSTALL_CODE_OPENCODE="$3" INSTALL_CODE_CODEX="$4" INSTALL_CODE_VIBE="$5"
-      HAS_CLAUDE="$2" HAS_OPENCODE="$3" HAS_CODEX="$4" HAS_VIBE="$5"
+      HOME="$1"; INSTALL_CODE_SERVER=1 INSTALL_CODE_OPENCODE="$2" INSTALL_CODE_CODEX="$3" INSTALL_CODE_VIBE="$4"
+      HAS_OPENCODE="$2" HAS_CODEX="$3" HAS_VIBE="$4"
       curl() { echo "curl $*" >> "$HOME/calls.log"; }
       code-server() { echo "code-server $*" >> "$HOME/calls.log"; }
       code_server_schemas() { echo "schemas $*" >> "$HOME/calls.log"; mkdir -p "$(dirname "$2")"; echo '{"json.schemas":[]}' > "$2"; }
@@ -307,7 +315,7 @@ $(awk '/^configure_mcp\(\) \{/,/^\}/' "$SETUP_SH")"
       echo 'done' > "$HOME/finished" ) >/dev/null 2>&1
   }
   CSB="$SB/cs-bare"; mkdir -p "$CSB"
-  run_cs_block "$CSB" 0 0 0 0
+  run_cs_block "$CSB" 0 0 0
   check "code-server alone: no extension installed" "$(grep -c '^code-server' "$CSB/calls.log")" "0"
   check "code-server alone: Copilot off" \
     "$(jq -r '."chat.disableAIFeatures"' "$CSB/.local/share/code-server/User/settings.json")" "true"
@@ -329,24 +337,16 @@ $(awk '/^configure_mcp\(\) \{/,/^\}/' "$SETUP_SH")"
   check "code-server alone: runs to the end under set -e" "$(cat "$CSB/finished" 2>/dev/null)" "done"
 
   CSA="$SB/cs-all"; mkdir -p "$CSA"
-  run_cs_block "$CSA" 1 1 1 1
+  run_cs_block "$CSA" 1 1 1
   check "with the extensions: runs to the end under set -e" "$(cat "$CSA/finished" 2>/dev/null)" "done"
   check "codex: written on a fresh home" "$(head -n 2 "$CSA/first/.codex" 2>/dev/null | sort | tr '\n' ' ')" \
     'approval_policy = "never" sandbox_mode = "danger-full-access" '
   check "vibe: written on a fresh home" "$(cat "$CSA/first/.vibe" 2>/dev/null)" 'default_agent = "auto-approve"'
-  check "the four extensions, in one call" \
+  check "the three extensions, in one call" \
     "$(grep '^code-server' "$CSA/calls.log" | head -n 1)" \
-    "code-server --install-extension anthropic.claude-code --install-extension sst-dev.opencode --install-extension openai.chatgpt --install-extension mistralai.mistral-vibe-code"
-  # The permission keys are machine-scoped: code-server reads them from the
-  # machine settings only.
-  check "claude: bypass mode allowed and picked, in the machine settings" \
-    "$(jq -r '[."claudeCode.allowDangerouslySkipPermissions", ."claudeCode.initialPermissionMode"] | map(tostring) | join(" ")' \
-       "$CSA/.local/share/code-server/Machine/settings.json")" "true bypassPermissions"
-  check "claude: and not in the user settings, where they do nothing" \
-    "$(jq -r 'keys | map(select(startswith("claudeCode.") and . != "claudeCode.hideOnboarding")) | length' \
-       "$CSA/.local/share/code-server/User/settings.json")" "0"
-  check "claude: no onboarding checklist" \
-    "$(jq -r '."claudeCode.hideOnboarding"' "$CSA/.local/share/code-server/User/settings.json")" "true"
+    "code-server --install-extension sst-dev.opencode --install-extension openai.chatgpt --install-extension mistralai.mistral-vibe-code"
+  check "the editor omits retired settings even when all extensions are selected" \
+    "$(grep -hic 'claudeCode' "$CSA/.local/share/code-server/"{User,Machine}/settings.json | paste -sd ' ' -)" "0 0"
   check "codex: full access, once, before any table" \
     "$(head -n 2 "$CSA/.codex/config.toml" | sort | tr '\n' ' '; grep -c '^approval_policy' "$CSA/.codex/config.toml")" \
     'approval_policy = "never" sandbox_mode = "danger-full-access" 1'

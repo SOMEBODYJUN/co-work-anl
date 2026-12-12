@@ -34,29 +34,29 @@ import (
 	"syscall"
 )
 
-const help = `Super Cage — local isolated Claude development
+const help = `Codex Cage — isolated ChatGPT and Codex environment
 
-cage desktop       Open the unified Super Cage workbench (desktop launcher)
+cage desktop       Open the unified Codex Cage workbench (desktop launcher)
 cage agent         Discover and use the versioned, JSON-only external Agent interface
 cage entry         本机终端: on|off|status|devices|revoke|rename|include|proxy
 cage ssh ENV       ssh into an environment through its local SSH entry
 cage serve         Run its private localhost control service
 cage server-entry --json  Issue a private SSH remote connection entry
 cage container-configure --json  Configure a Linux container from JSON stdin
-cage init          Create a private profile; add and select nodes in Super Cage settings
+cage init          Create a private profile; add and select nodes in Codex Cage settings
 cage check         Verify proxy transport (no VM required)
 cage guest-os --json  Check host prerequisites for a same-system guest
                      On Windows, add --vm-id GUID to inspect one Hyper-V VM
-cage proxy-start   Start Super Cage's bundled proxy core with the applied node
-cage proxy-stop    Stop Super Cage's core and close external networking
+cage proxy-start   Start Codex Cage's bundled proxy core with the applied node
+cage proxy-stop    Stop Codex Cage's core and close external networking
 cage setup         Build the isolated base VM through the specified proxy
-cage up            Start the shared Super Cage environment, editor and browser
-cage login         Start cage services, then Claude's login flow inside the VM
+cage up            Start the shared Codex Cage environment, editor and browser
+cage login         Sign in to Codex CLI by device code in the default guest profile
 cage access        Inspect legacy viewer credentials (diagnostics only)
 cage shell         Open a shell in the shared environment
 cage run COMMAND   Execute a command in the shared environment
-cage claude        Run Claude Code in the shared environment
-cage stop          Stop the shared Super Cage environment and its proxy core
+cage codex [args]  Run Codex CLI in the shared environment
+cage stop          Stop the shared Codex Cage environment and its proxy core
                    --keep-proxy keeps the core running for an environment restart
 cage list          List this cage profile's VMs
 cage doctor        Diagnose the VM
@@ -66,7 +66,8 @@ cage licenses      Print third-party license notices
 
 Configuration: ~/.claude-cage/config.json (override CLAUDE_CAGE_CONFIG).
 Each configuration directory is an independent cage profile.
-Only explicitly opened project folders are shared. No host Claude credentials are imported.
+Install Codex CLI from the workbench and complete the network checks before login.
+Manage separate Codex accounts from the workbench. Only opened project folders are shared.
 `
 
 func main() {
@@ -95,8 +96,8 @@ func run() int {
 		os.Unsetenv(name)
 	}
 	// The shared commands otherwise name agent-vm and suggest its installer.
-	cli.Command = "claude-cage"
-	cli.UpdateHint = "update Super Cage from the app, or with the installer or package that installed it"
+	cli.Command = "cage"
+	cli.UpdateHint = "update Codex Cage from the app, or with the installer or package that installed it"
 	args := os.Args[1:]
 	if len(args) > 0 && args[0] == "host-download" {
 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -105,6 +106,14 @@ func run() int {
 			return fail(err)
 		}
 		return 0
+	}
+	if len(args) > 0 && args[0] == "claude" {
+		fmt.Fprintln(os.Stderr, "This command is no longer available. See cage codex in cage help.")
+		return 2
+	}
+	if len(args) > 1 && args[0] == "login" {
+		fmt.Fprintln(os.Stderr, "Usage: cage login")
+		return 2
 	}
 	if len(args) > 0 && args[0] == "setup" {
 		for _, arg := range args[1:] {
@@ -476,7 +485,7 @@ func run() int {
 			if err := openWorkbench(entry.URL); err != nil {
 				return fail(err)
 			}
-			fmt.Println("Super Cage workbench opened.")
+			fmt.Println("Codex Cage workbench opened.")
 		}
 		return 0
 	}
@@ -620,7 +629,7 @@ func run() int {
 	os.Setenv("AGENT_VM_STATE_DIR", state)
 	os.Setenv("AGENT_VM_LIMA_HOME", filepath.Join(state, "lima"))
 	// Do not inherit host proxy settings or credentials into VM operations.
-	for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "FTP_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "no_proxy", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"} {
+	for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "FTP_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "ftp_proxy", "no_proxy", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN"} {
 		os.Unsetenv(name)
 	}
 	// Lima's host-side image downloader follows system proxy settings/TUN.
@@ -651,7 +660,7 @@ func run() int {
 	}
 	// Every Cage operation targets this profile's one persistent environment.
 	switch args[0] {
-	case "up", "login", "shell", "run", "claude", "stop", "doctor", "access", "name":
+	case "up", "login", "shell", "run", "codex", "stop", "doctor", "access", "name":
 		directory := cage.EnvironmentDir(filepath.Dir(path))
 		if err := os.MkdirAll(directory, 0700); err != nil {
 			return fail(err)
@@ -730,11 +739,15 @@ func run() int {
 		if err := workbench.StartGuestServices(context.Background(), path, os.Stdout, os.Stderr); err != nil {
 			return fail(err)
 		}
-		fmt.Println("Super Cage local services are ready. Open Super Cage or run cage desktop to complete the required network checks. External networking stays closed until the workbench approves this VM; no local access password is required.")
-		if args[0] == "login" {
-			return cli.Main([]string{"run", "--tty", "bash", "-lc", "source /etc/profile.d/claude-cage.sh; exec claude auth login"}, cli.Stdio())
+		fmt.Println("Codex Cage local services are ready. Open Codex Cage or run cage desktop to complete the required network checks. External networking stays closed until the workbench approves this VM; no local access password is required.")
+		if args[0] == "up" {
+			return 0
 		}
-		return 0
+	}
+	if args[0] == "login" || args[0] == "codex" {
+		// Leave VM and approval options untouched. Everything after the helper
+		// name belongs to the Codex CLI inside this persistent environment.
+		return cli.Main(append([]string{"run", "--tty", "--"}, codexGuestCommand(args)...), cli.Stdio())
 	}
 	if args[0] == "update-tools" {
 		if result := cli.Main([]string{"run", "true"}, cli.Stdio()); result != 0 {
@@ -748,11 +761,21 @@ func run() int {
 	if args[0] == "access" {
 		args = []string{"run", "bash", "-c", `printf 'Editor password: '; sed -n 's/^password: //p' "$HOME/.config/claude-cage/code-server.yaml"; printf 'Browser password: '; cat "$HOME/.config/claude-cage/browser-password"; printf '\n'`}
 	}
-	allowed := map[string]bool{"setup": true, "run": true, "shell": true, "claude": true, "stop": true, "list": true, "doctor": true, "info": true, "name": true}
+	allowed := map[string]bool{"setup": true, "run": true, "shell": true, "stop": true, "list": true, "doctor": true, "info": true, "name": true}
 	if !allowed[args[0]] {
 		return fail(fmt.Errorf("unknown cage command %q; see cage help", args[0]))
 	}
 	return cli.Main(args, cli.Stdio())
+}
+
+// Use the same scheduler as interactive guest shells. Login is a Codex
+// management command and uses the default guest profile, never a managed one.
+func codexGuestCommand(args []string) []string {
+	command := []string{"/usr/local/bin/cage-codex-account", "auto"}
+	if args[0] == "login" {
+		return append(command, "login", "--device-auth")
+	}
+	return append(command, args[1:]...)
 }
 
 func containerInstallScript(kind string) (string, error) {

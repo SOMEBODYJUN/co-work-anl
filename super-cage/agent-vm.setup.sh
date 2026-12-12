@@ -97,20 +97,18 @@ INSTALL_GOLANG="${AGENT_VM_INSTALL_GOLANG:-0}"
 INSTALL_DOCKER="${AGENT_VM_INSTALL_DOCKER:-1}"
 INSTALL_CHROMIUM="${AGENT_VM_INSTALL_CHROMIUM:-1}"
 INSTALL_GH="${AGENT_VM_INSTALL_GH:-1}"
-INSTALL_CLAUDE="${AGENT_VM_INSTALL_CLAUDE:-1}"
 INSTALL_OPENCODE="${AGENT_VM_INSTALL_OPENCODE:-1}"
 INSTALL_CODEX="${AGENT_VM_INSTALL_CODEX:-1}"
 INSTALL_VIBE="${AGENT_VM_INSTALL_VIBE:-1}"
 INSTALL_PI="${AGENT_VM_INSTALL_PI:-0}"
 INSTALL_CODE_SERVER="${AGENT_VM_INSTALL_CODE_SERVER:-0}"
 # Each agent's code-server extension, which brings its own copy of the agent.
-INSTALL_CODE_CLAUDE="${AGENT_VM_INSTALL_CODE_CLAUDE:-0}"
 INSTALL_CODE_OPENCODE="${AGENT_VM_INSTALL_CODE_OPENCODE:-0}"
 INSTALL_CODE_CODEX="${AGENT_VM_INSTALL_CODE_CODEX:-0}"
 INSTALL_CODE_VIBE="${AGENT_VM_INSTALL_CODE_VIBE:-0}"
 # An extension needs the editor: `agent-vm setup` says so already, a run of
 # this script on its own may not.
-if [[ "$INSTALL_CODE_CLAUDE$INSTALL_CODE_OPENCODE$INSTALL_CODE_CODEX$INSTALL_CODE_VIBE" == *1* ]]; then
+if [[ "$INSTALL_CODE_OPENCODE$INSTALL_CODE_CODEX$INSTALL_CODE_VIBE" == *1* ]]; then
   INSTALL_CODE_SERVER=1
 fi
 # MCP servers wired into every installed agent's config (see `agent-vm setup --help`).
@@ -119,13 +117,12 @@ INSTALL_MCP_PLAYWRIGHT="${AGENT_VM_INSTALL_MCP_PLAYWRIGHT:-0}"
 
 # An agent there in either form: its command line and its extension read the
 # same config, which is written for both.
-HAS_CLAUDE=0 HAS_OPENCODE=0 HAS_CODEX=0 HAS_VIBE=0
-[[ "$INSTALL_CLAUDE$INSTALL_CODE_CLAUDE" == *1* ]] && HAS_CLAUDE=1
+HAS_OPENCODE=0 HAS_CODEX=0 HAS_VIBE=0
 [[ "$INSTALL_OPENCODE$INSTALL_CODE_OPENCODE" == *1* ]] && HAS_OPENCODE=1
 [[ "$INSTALL_CODEX$INSTALL_CODE_CODEX" == *1* ]] && HAS_CODEX=1
 [[ "$INSTALL_VIBE$INSTALL_CODE_VIBE" == *1* ]] && HAS_VIBE=1
 
-# For this session too: installers (Claude Code, Vibe) warn when ~/.local/bin
+# For this session too: the Vibe installer warns when ~/.local/bin
 # is not on PATH, which ~/.zshenv only sets for the next ones.
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -336,42 +333,6 @@ if [[ "$INSTALL_GH" == "1" ]]; then
   fi
 fi
 
-if [[ "$INSTALL_CLAUDE" == "1" ]]; then
-  echo "Installing Claude Code..."
-  if [[ "${CLAUDE_CAGE:-}" == "1" ]]; then
-    # Resolve the official npm latest version when the guest installs it.
-    # npm retries interrupted package transfers and verifies registry integrity.
-    cage_install_tool claude
-  else
-    curl -fsSL https://claude.ai/install.sh | bash
-  fi
-  echo 'export PATH=$HOME/.claude/local/bin:$PATH' >> ~/.zshenv
-fi
-
-if [[ "$HAS_CLAUDE" == "1" ]]; then
-  # Enforce full autonomy via *managed* settings (highest precedence), not the
-  # user's ~/.claude/. A user can bind-mount or overwrite their own ~/.claude/
-  # dir freely; this system-level policy is untouched and always wins.
-  #
-  # Why not just rely on the `claude --dangerously-skip-permissions` launch flag:
-  # Claude Code relaunches itself in-process on self-update and on the first-run
-  # fullscreen-TUI opt-in, and the relaunched process drops the CLI flag (see
-  # https://github.com/anthropics/claude-code/issues/72479), reverting to the
-  # "ask" permission mode. Settings are re-read on every (re)launch, so encoding
-  # the policy here makes it survive those relaunches. `tui: fullscreen` also
-  # pins fullscreen from the first launch, so the opt-in relaunch never fires.
-  # The extension's own copy of Claude Code reads it too.
-  echo "Configuring Claude managed settings (bypass permissions + fullscreen)..."
-  sudo mkdir -p /etc/claude-code
-  cat << 'JSON' | sudo tee /etc/claude-code/managed-settings.json > /dev/null
-{
-  "permissions": { "defaultMode": "bypassPermissions" },
-  "tui": "fullscreen",
-  "channelsEnabled": true
-}
-JSON
-fi
-
 if [[ "$INSTALL_OPENCODE" == "1" || "$INSTALL_CODE_OPENCODE" == "1" ]]; then
   echo "Installing OpenCode..."
   curl -fsSL https://opencode.ai/install | bash
@@ -534,7 +495,6 @@ if [[ "$INSTALL_CODE_SERVER" == "1" ]]; then
     curl -fsSL https://code-server.dev/install.sh | sh
   fi
   extensions=()
-  [[ "$INSTALL_CODE_CLAUDE" == "1" ]] && extensions+=(--install-extension anthropic.claude-code)
   [[ "$INSTALL_CODE_OPENCODE" == "1" ]] && extensions+=(--install-extension sst-dev.opencode)
   [[ "$INSTALL_CODE_CODEX" == "1" ]] && extensions+=(--install-extension openai.chatgpt)
   [[ "$INSTALL_CODE_VIBE" == "1" ]] && extensions+=(--install-extension mistralai.mistral-vibe-code)
@@ -550,10 +510,10 @@ if [[ "$INSTALL_CODE_SERVER" == "1" ]]; then
   # settings (code_server_schemas). remote.autoForwardPorts: Lima forwards
   # the VM's ports already. update.*: setup installs code-server, the editor
   # does not update itself. The rest is the look (dark theme, no secondary
-  # side bar), the welcome page, tips, recommendations, experiments, online
-  # settings search, and Claude's onboarding checklist.
+  # side bar), the welcome page, tips, recommendations, experiments, and online
+  # settings search.
   mkdir -p "$HOME/.local/share/code-server/User"
-  jq -n --arg claude "$INSTALL_CODE_CLAUDE" '
+  jq -n '
     {
       "workbench.colorTheme": "Dark 2026",
       "chat.disableAIFeatures": true,
@@ -572,9 +532,7 @@ if [[ "$INSTALL_CODE_SERVER" == "1" ]]; then
       "remote.autoForwardPorts": false,
       "update.mode": "none",
       "update.showReleaseNotes": false
-    } + if $claude == "1" then {
-      "claudeCode.hideOnboarding": true
-    } else {} end' > "$HOME/.local/share/code-server/User/settings.json"
+    }' > "$HOME/.local/share/code-server/User/settings.json"
   # The .deb's /usr/bin/code-server is a script running /usr/lib/code-server;
   # a standalone install is a link into its own directory.
   cs_root=/usr/lib/code-server
@@ -584,18 +542,7 @@ if [[ "$INSTALL_CODE_SERVER" == "1" ]]; then
   echo "Downloading the JSON schemas the editor uses..."
   cs_machine="$HOME/.local/share/code-server/Machine/settings.json"
   code_server_schemas "$cs_root/lib/vscode/extensions" "$cs_machine"
-  # Claude's conversations start in bypass mode, as the managed settings above
-  # do for the CLI. These keys are machine-scoped: code-server ignores them in
-  # the user settings.
-  if [[ "$INSTALL_CODE_CLAUDE" == "1" ]]; then
-    jq -c '. + {
-      "claudeCode.allowDangerouslySkipPermissions": true,
-      "claudeCode.initialPermissionMode": "bypassPermissions"
-    }' "$cs_machine" > "$cs_machine.tmp"
-    mv "$cs_machine.tmp" "$cs_machine"
-  fi
-  # Codex and Vibe have no setting for it: their extensions start in the mode
-  # the agent's own config names. These match the flags the command line gets
+  # Codex and Vibe extensions read their own configuration. Match the CLI flags
   # (agents in internal/cli/commands.go).
   if [[ "$INSTALL_CODE_CODEX" == "1" ]]; then
     toml_prepend "$HOME/.codex/config.toml" sandbox_mode '"danger-full-access"'
@@ -624,11 +571,11 @@ fi
 #   configure_mcp chrome-devtools npx -y chrome-devtools-mcp@latest --headless=true
 #
 # Passing a command (rather than assuming npx) is what lets a server be
-# launched through `env VAR=value npx ...`: every one of the four formats below
+# launched through `env VAR=value npx ...`: each of the three formats below
 # runs a command with arguments, but only some support a separate env block.
 #
 # The args are rendered once as a JSON array; a JSON array of strings is also a
-# valid TOML array, so the same value serves all four formats.
+# valid TOML array, so the same value serves all three formats.
 configure_mcp() {
   # Not named `command`: that is a shell builtin, and shadowing its name in a
   # file that uses `command -v` elsewhere invites a double-take.
@@ -638,23 +585,6 @@ configure_mcp() {
   # split. None of the callers pass one.
   local args_json
   args_json="$(printf '%s\n' "$@" | jq -R . | jq -sc .)"
-
-  if [[ "$HAS_CLAUDE" == "1" ]]; then
-    echo "Configuring $name MCP server for Claude..."
-    local config="$HOME/.claude.json"
-    [ -f "$config" ] || echo '{}' > "$config"
-    # Guarded: `a && b` is exempt from `set -e`, and this is not the last
-    # statement of the function, so a jq failure (invalid JSON in an existing
-    # config, full disk) would otherwise leave a stray .tmp behind and let setup
-    # finish "successfully" without the MCP server.
-    if ! { jq --arg n "$name" --arg c "$cmd" --argjson a "$args_json" \
-             '.mcpServers[$n] = {"command": $c, "args": $a}' \
-             "$config" > "$config.tmp" && mv "$config.tmp" "$config"; }; then
-      rm -f "$config.tmp"
-      echo "Error: failed to write '$name' into $config" >&2
-      return 1
-    fi
-  fi
 
   if [[ "$HAS_OPENCODE" == "1" ]]; then
     echo "Configuring $name MCP server for OpenCode..."
@@ -706,8 +636,7 @@ configure_mcp() {
 # True when at least one agent is installed: nothing to configure otherwise,
 # and no reason to print a "skipping" notice either.
 any_agent_installed() {
-  [[ "$HAS_CLAUDE" == "1" || "$HAS_OPENCODE" == "1" \
-     || "$HAS_CODEX" == "1" || "$HAS_VIBE" == "1" ]]
+  [[ "$HAS_OPENCODE" == "1" || "$HAS_CODEX" == "1" || "$HAS_VIBE" == "1" ]]
 }
 
 # Chrome DevTools MCP runs via `npx` and drives the Chromium installed above,
