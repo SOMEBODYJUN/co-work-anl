@@ -1,0 +1,61 @@
+{
+  "actor": "/root/connections_follow_v5",
+  "requested_model": "gpt-6.3-astra",
+  "requested_effort": "xhigh",
+  "model_note": "按任务配置登记，接口无单独模型回执。",
+  "token": null,
+  "price": null,
+  "first_observed_utc": "2026-12-12T17:36:39+00:00",
+  "end_utc": "2026-12-12T17:46:25.763383+00:00",
+  "recorded_wall_seconds": 586.763383,
+  "scope": "首个UTC实测在共同背景阅读后、建库前。墙钟含检索与重放，不含此前共同阅读及最后消息。命令的进程累计不等墙钟。另有准备、写入、摘要和校验。",
+  "git_at_first_clock": "a3065daf5556acf297d33384eb32ece5250a76bb",
+  "read": "AGENTS、READER_ENTRY、CONTEXT、01主文、READING_REVIEW、round01四操作、READING_CONTRACT、EXPERIMENT、RESUMPTION_AND_PUBLICATION、README_TOOLS；指定Main复核、v3锁和回读、v3 arrival/evidence及对应日志。16串完整正文与现存评论见full_read_*。未读留出原文或答案。",
+  "commands": [
+    "依 README 准备 venv 与 build/enrich，原缓存 ../a-search-v5",
+    "后续命令以R为工作目录，L=logs/connections_follow_v5。逐条查询及回读的实际展开命令见 *_hits.json / full_read_*.json，元数据中的 $S 为缓存绝对目录。",
+    "\"$P\" \"$L\"/follow.py read challenge ZH-C46316285F ZH-A0DA71344D",
+    "\"$P\" \"$L\"/follow.py read prior ZH-B000AA039A XH-D9EF9EB46F",
+    "\"$P\" \"$L\"/run.py old",
+    "PYTHONPATH=\"$L\" \"$P\" 调用 v3.read(full,old_01,...)、v3.read(full,old_02,...)，ID见对应full_read文件。",
+    "锁repair后调用 v3.queries(old,repair.lock.json)，再调用 v3.read(full,old_03,...)。",
+    "\"$P\" \"$L\"/run.py update plan repair && \"$P\" \"$L\"/run.py full plan repair",
+    "PYTHONPATH=\"$L\" \"$P\" 中调用 v3.read(full,update_01/02/03,...)；各对齐后调用 follow.store。",
+    "\"$P\" \"$L\"/audit.py --save",
+    "\"$P\" \"$L\"/replay.py",
+    "再次调用audit.summary与保存结果一致。"
+  ],
+  "failures": "最初sed双引号使$p被shell展开产生报错，已用单引号重读141行至末。建库、安装、检索及重放未见失败。",
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "versions": {
+    "recordlinkage": "0.16",
+    "pytest": "8.4.2",
+    "jellyfish": "1.2.1",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "wheel_hash": {
+    "recordlinkage": "7ca404ab30435ea4b0ae2eda411f8dcc3c48186e152d3ca91fb525e8f6c0fd63",
+    "pytest": "872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79",
+    "jellyfish": "1a3ccff843822e7f3ad6f91662488a3630724c8587976bce114f3c7238e8ffa1",
+    "pluggy": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+    "iniconfig": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7"
+  },
+  "code_hash": {
+    "logs/connections_follow_v5/audit.py": "5c1e6c3195bf9c56e4d0605fbf6bd1e09661181df3606c51f5a839c3682fdeb6",
+    "logs/connections_follow_v5/follow.py": "a966d38c21c5afe8622082873f7b011250c6455d39e65b702a5258fa5ea9dac0",
+    "logs/connections_follow_v5/replay.py": "a897b174ee3c618f40cfb0d494fd47d208fae4a65bb5bc9c3dcd48f387604efb",
+    "logs/connections_follow_v5/run.py": "e3db681c9252004aeacdfd5da716b2e1e22bf98bf42973f844e740cec694bef4",
+    "logs/autonomous_connections_v3/arrival.py": "7293698fdeb1d194fb3d78e3539dcb198b6299ad7465f276aa36a273a6ff6fd2",
+    "tools/corpus.py": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10",
+    "tools/corpus_extra.py": "d97e5027261eb4fe538f76dc605ab0e05e1d6b2fdc6f674494bce31f804e2d7b",
+    "tools/thread_query.py": "7d71142e96d10f2218896ffe9f8546f190387d3c8817c4768e45fd31d72678b4",
+    "protocol/materials.json": "0fa11e8bc379ff52373169f6d03632e291c797f7ef1ccf7f47a1a21a41bafc4d"
+  },
+  "output_json_chars": 51154,
+  "readme_chars": 3159,
+  "replay_log_sha256": "ba4505479bb7731063b9d36ff6d55d9bc5ee430caded9862a16f35b8773bf865"
+}
