@@ -96,5 +96,68 @@
     "status": "runtime-ready-problem-not-started",
     "repository_entry_handoff_verified": true,
     "evidence_kind": "actual local bare-origin startup smoke; no research experiment"
+  },
+  "continuation_verification": {
+    "base_commit": "fe6c477f747a0101d8f73ac91e505b58c04e087c",
+    "verified_remote_commit": "b9f11e74e9203a17e46f7ad0876ef199e9459377",
+    "scope": "Actual remote startup, scoped publication and peer reads; no formal College research experiment",
+    "fresh_starts": {
+      "Boss1": {
+        "launcher": "user-provided work.py",
+        "branch": "college-analyses",
+        "save": "college-analysis",
+        "resume": true,
+        "research_status": "runtime-ready-problem-not-started",
+        "sources_and_database_present": true,
+        "task": "awaiting-assignment"
+      },
+      "Boss2": {
+        "launcher": "user-provided work.py",
+        "branch": "college-analyses",
+        "save": "college-analysis",
+        "resume": true,
+        "research_status": "runtime-ready-problem-not-started",
+        "sources_and_database_present": true,
+        "task": "awaiting-assignment"
+      }
+    },
+    "rerun_tests": {
+      "command": "python3 -m unittest discover -s tools -p test_college_workspaces.py -v",
+      "observed_tests": 4,
+      "exit_code": 0,
+      "result": "OK",
+      "prior_56_test_suite_rerun": false
+    },
+    "package_check": {
+      "command": "python3 scripts/verify_package.py",
+      "manifest_entries": 695,
+      "errors": [],
+      "scope": "Bytes, SQLite and source export integrity; not semantic correctness"
+    },
+    "real_remote_publication": {
+      "Boss1_commit": "88ffc5b8e1061e2e7c2aad34ccf913ea61e004fa",
+      "Boss2_local_commit": "c66a07da6569f086fd1e031743d215eecfcc9d8e",
+      "Boss2_merged_pushed_head": "b9f11e74e9203a17e46f7ad0876ef199e9459377",
+      "both_checkpoint_statuses": "pushed",
+      "both_journals_and_proposal_preserved": true,
+      "Boss1_visit_Boss2_journal_at": "b9f11e74e9203a17e46f7ad0876ef199e9459377",
+      "Boss2_visit_Boss1_journal_at": "b9f11e74e9203a17e46f7ad0876ef199e9459377",
+      "separate_open_sync_confirmed_remote_head": "b9f11e74e9203a17e46f7ad0876ef199e9459377",
+      "Boss1_journal_sha256": "85eb1695d6eec6a23cd6baa9c6a00e040718f4367de8757adfe817a3d1458a40",
+      "Boss2_journal_sha256": "c250cc4aae6d10d09620fdf4a6d327fcffbc8ac40780dee5a9cbc31b81dc47c2"
+    },
+    "new_research_runs": 0,
+    "new_discussion": {
+      "agent": "/root/priority_review_continuation",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "scope": "Informed challenge to Main proposal; not a blind comparison",
+      "adopted_changes": [
+        "Separate original-source baseline from history-assisted retrieval",
+        "Include comments explicitly; derive year scope from mother thread when comment year is empty",
+        "Fix source-group boundary before outcome reading; retain non-success and zero-output controls"
+      ]
+    },
+    "evidence_kind": "Transcribed actual tool outputs plus checked Git objects; not a retained raw process log"
   }
 }
