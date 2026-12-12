@@ -1,0 +1,129 @@
+{
+  "source_id": "ZH-16F568F9C7",
+  "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e",
+  "reader": {
+    "agent": "/root/dev2_independent",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh"
+  },
+  "read_sources": [
+    "ZH-16F568F9C7"
+  ],
+  "process": "问题栏指向指定版本一年级期末考，回复用“2026秋”打头列出版版本、册别、年级、科目和库存式话语。优先读成借题展示资料范围，没出现一道题或考试经历。",
+  "claims": [
+    {
+      "id": "I01",
+      "subject": "题名中的需求",
+      "stage": "提问",
+      "kind": "题名",
+      "statement": "限定北师大版一年级上册数学，指向期末考试，未明确要试卷、解析还是备考建议。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版一年级数学上册期末考试？",
+          "start": 0,
+          "end": 16,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "subject": "回复者所列资料",
+      "stage": "2026秋标签",
+      "kind": "原文声称",
+      "statement": "先列西师版小学一至六年级上册数学，再泛称语数英各版本都有。数字和中文年级并列更像重复表达同一范围。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "2026秋西师版小学123456一二三四五六年级上册数学",
+          "start": 0,
+          "end": 28,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "语数英各版本都有哦",
+          "start": 29,
+          "end": 38,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        }
+      ]
+    },
+    {
+      "id": "I03",
+      "subject": "回复用途",
+      "stage": "问答对应",
+      "kind": "研究推断",
+      "statement": "“各版本都有”及跨年级科目罗列支持资料推广或引流读法，也可能是分享索引。泛称在字面上可能包括北师大版，但列名的是西师版，无从核对特定版本试卷是否真的可得。",
+      "evidence": [
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "title",
+          "quote": "北师大版",
+          "start": 0,
+          "end": 4,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "西师版",
+          "start": 5,
+          "end": 8,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        },
+        {
+          "source_id": "ZH-16F568F9C7",
+          "field": "text",
+          "quote": "各版本都有哦",
+          "start": 32,
+          "end": 38,
+          "source_sha": "965498d7784833d3460648442222ecbf3d6538d5d8ee9272b44b0a422cd8298e"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "这是定向分享还是可复用广告？",
+      "change_evidence": "若同串出现在多版问题下且附获取或付费说明，会强化推广判断。若有对应北师大版试题正文，会支持实质回应。",
+      "query": "2026秋 西师版 语数英各版本 北师大版 期末试卷",
+      "executed": false
+    }
+  ],
+  "uncertainties": [
+    "“2026秋”是资料标记，实际开考时间、收费与交付均不明。"
+  ],
+  "research_value": "可检验题名和回复只局部匹配时，版本差异及跨科罗列如何影响资料可用性。",
+  "cost": {
+    "started_utc": "2026-12-12T16:41:44.417960+00:00",
+    "completed_utc": "2026-12-12T16:42:31.831958+00:00",
+    "article_chars": 41,
+    "comment_chars": 0,
+    "comments": 0,
+    "source_text_display_chars": 41,
+    "display_chars": 145,
+    "draft_display_chars": 0,
+    "display": [
+      {
+        "source_id": "ZH-16F568F9C7",
+        "started_utc": "2026-12-12T16:41:44.417960+00:00",
+        "cmd": "python3 logs/dev2_independent/record.py show 23 24",
+        "article_slice": [
+          0,
+          41
+        ],
+        "comments": 0,
+        "display_chars": 145,
+        "text_chars": 41
+      }
+    ],
+    "write_command": "python3 logs/dev2_independent/record.py lock 23 (stdin: agent text)",
+    "tokens": null,
+    "price": null
+  }
+}
