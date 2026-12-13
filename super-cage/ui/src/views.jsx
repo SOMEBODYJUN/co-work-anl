@@ -399,11 +399,16 @@ export function TerminalView({
         window.open(uri, "_blank", "noopener,noreferrer");
       }
     };
+    let openingDeviceLogin = false;
     const activateLogin = async (_event, uri) => {
       if (disposed || !visibleRef.current || !focusedRef.current) return;
       if (isCodexDeviceLink(uri)) {
+        // A cold Firefox start can leave this link visible for several seconds.
+        if (openingDeviceLogin) return;
+        openingDeviceLogin = true;
         try { await onCodexDeviceLogin(); }
-        catch (error) { onStatus(error.message); }
+        catch (error) { if (!disposed) onStatus(error.message); }
+        finally { openingDeviceLogin = false; }
         return;
       }
       if (!isAgentLoginLink(uri, getAllowedHosts())) {

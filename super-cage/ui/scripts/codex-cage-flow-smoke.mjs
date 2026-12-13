@@ -120,14 +120,16 @@ async function mobileSessions() {
 
 async function deviceLogin(format) {
   const opened = [];
+  const firstOpen = Promise.withResolvers();
   const failFirst = format === "OSC 8";
   const { browser, page, errors } = await createWorkbench({
     url, mockWebSockets: false,
     async beforeNavigate(page, state) {
       Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
       await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: false } }));
-      await page.route("**/api/firefox/codex-device", route => {
+      await page.route("**/api/firefox/codex-device", async route => {
         opened.push(route.request().postDataJSON());
+        await firstOpen.promise;
         // The stream may be reconnecting during either the failed open or the retry.
         if (failFirst && opened.length === 1) return route.fulfill({ status: 502, contentType: "text/plain; charset=utf-8", body: "客机未能打开 Codex 授权页。" });
         return route.fulfill({ json: { opened: true } });
@@ -157,7 +159,12 @@ async function deviceLogin(format) {
     const firefox = page.getByRole("region", { name: "独立 Firefox" });
     const back = firefox.getByRole("button", { name: "返回登录终端" });
     const retry = firefox.getByText("未能打开设备授权。", { exact: false });
+    // A repeated click while Firefox starts must not open a second tab.
+    const requested = page.waitForRequest("**/api/firefox/codex-device");
     await openDevice();
+    await requested;
+    await openDevice();
+    firstOpen.resolve();
     if (failFirst) {
       await retry.waitFor({ timeout: 5000 });
       await back.click();
