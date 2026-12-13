@@ -198,5 +198,6 @@ try {
     await exited;
     clearTimeout(kill);
   }
-  await rm(directory, { recursive: true, force: true });
+  // Chromium subprocesses can finish writing the profile after the main process exits.
+  await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
