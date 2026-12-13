@@ -401,10 +401,14 @@ func TestCageSetupInterruptedPackageConfiguration(t *testing.T) {
 		cmd := exec.Command("sh")
 		cmd.Env = append(os.Environ(), "FIXTURE="+root)
 		cmd.Stdin = strings.NewReader(`sudo() {
-  [ "$1 $2 $3" = "env DEBIAN_FRONTEND=noninteractive dpkg" ] || exit 91
   if read -r line; then exit 92; fi
-  shift 3
-  dpkg --root="$FIXTURE" --log="$FIXTURE/dpkg.log" --force-not-root "$@"
+  case "$*" in
+    'env DEBIAN_FRONTEND=noninteractive dpkg --configure -a')
+      dpkg --root="$FIXTURE" --log="$FIXTURE/dpkg.log" --force-not-root --configure -a ;;
+    *' apt-get '*' -qq check')
+      grep -qx 'Status: install ok installed' "$FIXTURE/var/lib/dpkg/status" ;;
+    *) exit 91 ;;
+  esac
 }
 ` + prelude + "echo ready-for-apt\n")
 		return cmd.CombinedOutput()
@@ -471,7 +475,7 @@ dpkg() { [ "$*" = --print-architecture ] && printf 'arm64\n'; }
 sudo() {
   case "$*" in
     'rm -f fixture.list'|'rm -f fixture.pin') "$@" ;;
-    'env DEBIAN_FRONTEND=noninteractive dpkg --configure -a') assert_files || return 93 ;;
+    'env DEBIAN_FRONTEND=noninteractive dpkg --configure -a'|*' apt-get '*' -qq check') assert_files || return 93 ;;
     *) return 99 ;;
   esac
 }

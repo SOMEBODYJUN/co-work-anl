@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Exercise the guest preflight against private dpkg state. APT only simulates
-# against local fixture indexes. No network, privileged calls or host changes.
+# Exercise the guest preflight against private dpkg state. APT only checks and
+# simulates against local indexes. No network, privileged calls or host changes.
 set -euo pipefail
 for tool in dpkg dpkg-query apt-get; do
   if ! command -v "$tool" >/dev/null; then echo "skip: requires $tool"; exit 0; fi
@@ -44,6 +44,10 @@ sudo() {
   fi
   [ "$1 $2 $3 $4 $5" = "env LC_ALL=C DEBIAN_FRONTEND=noninteractive APT_CONFIG=$root/apt.conf apt-get" ] || exit 92
   case "$*" in
+    *' DPkg::Lock::Timeout=60 -qq check')
+      echo check >>"$root/events"
+      [ "$mode" != killed ] || return 137
+      "$@" ;;
     *' Acquire::Retries=0 '*' install --no-install-recommends --no-remove --fix-broken --simulate')
       echo simulate >>"$root/events"
       if [ "$mode" = replacement ]; then
@@ -53,6 +57,7 @@ sudo() {
       fi ;;
     *' install --no-install-recommends --no-remove --fix-broken -y')
       echo install >>"$root/events"
+      [ "$mode" != ineffective ] || return 0
       [ "$mode" = success ] || return 100
       # Simulate only the unpack of the missing dependency. Real dpkg must
       # complete configuration of both packages before setup may resume.
@@ -70,12 +75,14 @@ PACKAGE
   esac
 }
 SH
-sed 's|^    \. /etc/os-release$|    ID=debian VERSION_ID=13|' internal/cage/apt-recovery.sh >>"$root/preflight.sh"
+sed -e 's|^    \. /etc/os-release$|    ID=debian VERSION_ID=13|' \
+    -e 's|/etc/apt/|"$root"/etc/apt/|g' -e 's|/var/lib/dpkg/updates/|"$db"/updates/|g' \
+    internal/cage/apt-recovery.sh >>"$root/preflight.sh"
 echo 'echo continued >>"$root/events"' >>"$root/preflight.sh"
 run() {
   local result=0
   : > "$root/events"
-  CAGE_APT_CONFIG="$root/apt.conf" root="$root" db="$db" mode="$1" \
+  CAGE_SETUP_RESUME="${4:-0}" CAGE_APT_CONFIG="$root/apt.conf" root="$root" db="$db" mode="$1" \
     sh -s <"$root/preflight.sh" >"$root/output" 2>&1 || result=$?
   if [[ "$result" != "$2" || "$(paste -sd, "$root/events")" != "$3" ]]; then
     cat "$root/output" "$root/events" >&2
@@ -99,6 +106,21 @@ Size: 12
 
 PACKAGE
 run interrupted 100 configure,simulate,install
-run success 0 configure,simulate,install,configure,continued
+run success 0 configure,simulate,install,configure,check,continued
 [[ "$(grep -c 'Status: install ok installed' "$db/status")" == 2 ]]
-run healthy 0 continued
+run healthy 0 check,continued
+
+# Interrupt a replacement after the old dependency is gone. The dependent
+# package is already configured so dpkg succeeds even with a broken graph.
+sed -n '/^Package: cage-fixture$/,/^$/p' "$db/status" > "$db/updates/0000"
+: > "$db/status"
+run interrupted 100 configure,check,simulate,install
+[[ ! -e "$db/updates/0000" ]]
+grep -q 'Status: install ok installed' "$db/status"
+# Neither a pending journal nor an unpacked package remains on retry.
+run killed 137 check
+run replacement 100 check,simulate
+run ineffective 100 check,simulate,install,configure,check
+run success 0 configure,check,simulate,install,configure,check,continued 1
+[[ "$(grep -c 'Status: install ok installed' "$db/status")" == 2 ]]
+run healthy 0 check,continued

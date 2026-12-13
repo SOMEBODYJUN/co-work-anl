@@ -1,6 +1,6 @@
 #!/bin/sh
-# A failed dpkg --configure can consume the journal but leave an unpacked
-# package waiting for a dependency. Check that state before the APT bootstrap.
+# Finish pending configuration and check installed dependencies before the
+# APT bootstrap, including retries after dpkg has consumed its journal.
 set -e
 (
   if [ "${CAGE_SETUP_RESUME:-}" = 1 ]; then
@@ -28,21 +28,39 @@ Pin-Priority: '
   else
     . /etc/os-release
     [ "$ID" = debian ] && [ "${VERSION_ID:-}" = 13 ] || exit 0
-    # Read all the states, including any numbered journal entries. Let
-    # grep consume them all because a caller may have enabled pipefail.
-    dpkg-query -W -f='${db:Status-Status}\n' | grep -Ex 'unpacked|half-configured' >/dev/null || exit 0
   fi
-  if sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null; then
-    exit 0
-  else
-    status=$?
-  fi
-  # Database, lock and signal failures are not dependency problems.
-  [ "$status" = 1 ] || exit "$status"
-  repair_dependencies() {
+  pending_configuration() {
+    [ "${CAGE_SETUP_RESUME:-}" = 1 ] && return 0
+    # APT refuses even a journal whose packages are all marked installed.
+    for journal in /var/lib/dpkg/updates/[0-9]*; do
+      [ -f "$journal" ] || continue
+      case "${journal##*/}" in *[!0-9]*) continue;; esac
+      return 0
+    done
+    # Consume every state because the calling shell may have enabled pipefail.
+    dpkg-query -W -f='${db:Status-Status}\n' | grep -Ex 'unpacked|half-configured' >/dev/null
+  }
+  recovery_apt() {
     sudo env LC_ALL=C DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get \
       -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 \
-      -o DPkg::Lock::Timeout=60 install --no-install-recommends --no-remove --fix-broken "$@" </dev/null
+      -o DPkg::Lock::Timeout=60 "$@" </dev/null
+  }
+  status=0
+  if pending_configuration; then
+    sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null || status=$?
+  fi
+  if [ "$status" = 0 ]; then
+    # An installed package can lose a dependency without needing configuration.
+    # This check uses local indexes only, including on a clean startup.
+    recovery_apt -qq check && exit 0
+    status=$?
+    [ "$status" = 100 ] || exit "$status"
+  else
+    # Database, lock and signal failures are not dependency problems.
+    [ "$status" = 1 ] || exit "$status"
+  fi
+  repair_dependencies() {
+    recovery_apt install --no-install-recommends --no-remove --fix-broken "$@"
   }
   # Use the interrupted install's existing indexes and cached packages.
   # APT's simulation prints "Inst name [old] (new ...)" for replacements,
@@ -57,4 +75,5 @@ Pin-Priority: '
   echo '正在补装上次中断时缺失的依赖…'
   repair_dependencies -y
   sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null
+  recovery_apt -qq check
 )
