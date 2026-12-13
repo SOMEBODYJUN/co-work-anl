@@ -32,3 +32,14 @@ Agents use gpt-6.3-astra at max as explicitly requested. Reports stay in this RU
 not the canonical claim register until independently checked. Do not read other
 unpublished reports. A reviewed useful result is committed and pushed; otherwise
 save an honest checkpoint and the exact remaining obligation.
+
+## Subsequent author steering
+
+The author rejected C520 as the desired research contribution: its local
+all-target distance budget and telescoping argument do not develop the original
+DD seesaw. Keep its mathematical record, withdraw the main-line recommendation,
+and do not call the original goal completed. Future work must retain the joint
+residual, defect and nearest-point geometry. Do not substitute an arbitrary
+potential, all-target distance budget, summable unknown correction or future-tail
+condition. A concrete remaining question is common geometric realizability of
+two adjacent original graph edges and whether their compensation can interact.
