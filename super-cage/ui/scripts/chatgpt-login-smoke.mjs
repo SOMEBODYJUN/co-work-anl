@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
+const retiredRequests = [];
 const { browser, page, state, errors } = await createWorkbench({
+  clientContext: { mode: "local", desktop_gateway: true, connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "connected" } },
   beforeNavigate: async (page, state) => {
     Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (path.endsWith("/external-session-restore")) retiredRequests.push(path);
+    });
     await page.addInitScript(() => {
       window.EventSource = class extends EventTarget {
         constructor() { super(); window.desktopBrowserEvents = this; }
@@ -77,6 +83,7 @@ try {
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await accounts.waitFor({ state: "hidden" });
   await desktop.waitFor();
+  assert.deepEqual(retiredRequests, [], "Codex Cage startup must not call the retired client recovery endpoint");
   assert.deepEqual(errors, []);
   console.log("PASS: ChatGPT authorization selects independent Firefox and its callback returns to the desktop");
 } finally {

@@ -21,6 +21,7 @@ func TestCodexCageOnlyExposesCodexClients(t *testing.T) {
 		"/api/claude-accounts", "/api/claude-desktop", "/api/claude-science",
 		"/api/macos/claude/vnc", "/api/mobile/desktop", "/api/agent-clis/custom",
 		"/api/t3code", "/api/magpie", "/api/herdr", "/api/orca", externalSessionRoute,
+		"/api/client/" + externalSessionClientPath,
 	} {
 		if w := request(s, http.MethodGet, route, "", "", true); w.Code != http.StatusNotFound {
 			t.Errorf("%s returned HTTP %d", route, w.Code)

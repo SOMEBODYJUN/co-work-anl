@@ -13,6 +13,7 @@ func retiredClientRoute(requestPath string) bool {
 		"/api/claude-accounts", "/api/claude-desktop", "/api/claude-science",
 		"/api/macos/claude", "/api/mobile/desktop", "/api/agents",
 		"/api/agent-clis/custom", "/api/t3code", "/api/magpie", "/api/herdr", "/api/orca", externalSessionRoute,
+		"/api/client/" + externalSessionClientPath,
 	} {
 		if requestPath == prefix || strings.HasPrefix(requestPath, prefix+"/") {
 			return true

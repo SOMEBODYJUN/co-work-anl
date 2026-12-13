@@ -185,18 +185,6 @@ function App() {
   const status = clientStatus && startRequest
     ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 Codex Cage 环境…" } }
     : clientStatus;
-  const externalRestoreConnection = getClientContext().connection_id;
-  useEffect(() => {
-    if (!status?.ready || !getClientContext().desktop_gateway || !externalRestoreConnection) return;
-    const controller = new AbortController();
-    void import("./external_session_restore.jsx")
-      .then(({ externalSessionAPI }) => {
-        if (controller.signal.aborted || getClientContext().connection_id !== externalRestoreConnection) return;
-        return externalSessionAPI(undefined, { signal: controller.signal });
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [status?.ready, externalRestoreConnection]);
   const system = status?.guest_system || account?.guest_system;
   // Codex surfaces follow presence (choice C); unknown shows them as before.
   const codexUI = codexSurfaces(status, system, getClientContext());
