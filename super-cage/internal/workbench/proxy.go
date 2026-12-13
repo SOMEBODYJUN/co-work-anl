@@ -604,6 +604,8 @@ func (s *Server) refreshProxySubscriptions() {
 	}
 }
 
+const proxyHealthUnavailableReason = "内置代理暂时未就绪，外网等待重新检查"
+
 func (s *Server) checkProxyHealth() {
 	if s.busy() {
 		return
@@ -623,7 +625,11 @@ func (s *Server) checkProxyHealth() {
 	if applied && proxyCoreRunning(ctx, s.profile, p) {
 		return
 	}
-	_ = s.closeProxyGate("内置代理已中断或节点状态变化，请重试应用节点")
+	reason := "内置代理已中断或节点状态变化，请重试应用节点"
+	if applied {
+		reason = proxyHealthUnavailableReason
+	}
+	_ = s.closeProxyGate(reason)
 	s.mu.Lock()
 	s.safety.monitorError = "内置代理未就绪；外网保持关闭"
 	s.mu.Unlock()

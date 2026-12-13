@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/sylvinus/agent-vm/internal/cage"
 	"github.com/sylvinus/agent-vm/internal/guestos"
+	"github.com/sylvinus/agent-vm/internal/managedproxy"
 )
 
 func TestExitProbeTimeoutKeepsExistingLeaseWithoutRenewing(t *testing.T) {
@@ -86,6 +87,35 @@ func TestWindowsFastPacketReconnectSchedulesFreshCheck(t *testing.T) {
 				t.Fatal("recovery was not bound to the observed closed connection")
 			}
 		})
+	}
+}
+
+func TestInterfaceRecoveryRechecksAnAlreadyRunningProxyCore(t *testing.T) {
+	s, gate := grantedToolUpdateServer(t)
+	s.setJobForTest(Job{})
+	s.safety.VerifiedAt = time.Now().Add(-time.Minute)
+	previous := proxyCoreRunning
+	t.Cleanup(func() { proxyCoreRunning = previous })
+	healthy := false
+	proxyCoreRunning = func(context.Context, string, managedproxy.Store) bool { return healthy }
+
+	s.checkProxyHealth()
+	closed := gate.Status()
+	if closed.Mode != cage.GateClosed {
+		t.Fatal("failed proxy health check did not revoke the active grant")
+	}
+	// The core can answer again as soon as the restore worker checks it, so
+	// recovery may never restart the core or recheck the closed network gate.
+	healthy = true
+	if err := s.restoreAppliedProxy(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	s.monitorSafetyWithProbe(func(context.Context, cage.Config) (string, error) {
+		t.Fatal("an old report must not allow probing from a closed gate")
+		return "", nil
+	})
+	if gate.Status().Mode != cage.GateClosed || s.recovery.RunID != closed.RunID || s.recovery.Epoch != closed.Epoch {
+		t.Fatalf("healthy core did not schedule a fresh check for the closed gate: recovery=%+v gate=%+v", s.recovery, gate.Status())
 	}
 }
 

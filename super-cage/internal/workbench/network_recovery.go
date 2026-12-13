@@ -38,6 +38,12 @@ var recoveryPressureWait = 60 * time.Second
 // replace it so no guest is needed.
 var networkRecoveryCheck = func(s *Server) error { return s.runSafetyCheck() }
 
+func (s *Server) closedGateNeedsRecovery(gate cage.GateStatus) bool {
+	return gate.Mode == cage.GateClosed && gate.Report != nil &&
+		(gate.Reason == gateLeaseExpired || gate.Reason == proxyHealthUnavailableReason ||
+			s.windowsGuest != nil && gate.Reason == windowsPacketDisconnectedReason)
+}
+
 // pendingRecoveryLocked reports whether s.recovery still describes the next
 // transition of the current gate. Called with s.mu held.
 func (s *Server) pendingRecoveryLocked() (networkRecovery, bool) {
@@ -592,7 +598,7 @@ func (s *Server) networkExplanationLocked(now time.Time) *networkExplanation {
 		// progress is the job's message.
 		return nil
 	}
-	if gate.Report != nil && (gate.Reason == gateLeaseExpired || s.windowsGuest != nil && gate.Reason == windowsPacketDisconnectedReason) {
+	if s.closedGateNeedsRecovery(*gate) {
 		// The monitor schedules the recheck on its next round.
 		e.State, e.Reason = networkRecheckScheduled, closedReason(memory, reason)
 		e.Next = "马上安排自动重检，通过后恢复联网。"
