@@ -92,12 +92,19 @@ def main():
     if args.reviews:
         updated = apply_reviews(data, sample, args.reviews)
         summary['after'] = summarize(updated, 'recalibrated')
+        updated['direct_review_positives_only'] = updated.recalibrated.mask(
+            updated.status.eq('inferred_yes')
+        )
+        summary['after_with_new_positive_inferences_left_unknown'] = summarize(
+            updated, 'direct_review_positives_only'
+        )
         summary['reviews'] = updated.status.value_counts().to_dict()
         summary['by_stage'] = (
             updated.dropna(subset=['status']).groupby(['stage', 'status']).size().unstack(fill_value=0)
             .to_dict(orient='index')
         )
-        m = ['application_id', 'person_id', 'stage', 'requiring_negative_evidence', 'status', 'recalibrated']
+        m = ['application_id', 'person_id', 'stage', 'requiring_negative_evidence', 'status', 'recalibrated',
+             'direct_review_positives_only']
         updated[m].to_csv(args.output / 'recalibrated.csv', index=False)
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n')
 
