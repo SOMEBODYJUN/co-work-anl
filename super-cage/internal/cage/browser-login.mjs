@@ -33,6 +33,9 @@ export class DesktopLoginFocus {
     const hint = { desktopFocus: true, desktopApp, retryLogin: desktopApp === "firefox" && input.retry_login === true };
     if (desktopApp === "firefox") hint.deviceLogin = input.device_login === true;
     this.#revision++;
+    // A late CLI reply has its own terminal. Leave the app's missed
+    // callback and its original deadline intact until the stream returns.
+    if (!connected && hint.deviceLogin && this.#pending?.hint.desktopApp === "chatgpt") return hint;
     this.#pending = !connected && desktopApp !== "claude" && !hint.deviceLogin
       ? { hint, expires: now + 30_000 } : null;
     return hint;

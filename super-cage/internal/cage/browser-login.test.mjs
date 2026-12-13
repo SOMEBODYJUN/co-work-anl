@@ -30,6 +30,29 @@ test("delivered, expired, superseded and CLI device focus do not reopen a pane o
   assert.equal(focus.take(1), null);
 });
 
+test("a late CLI device notification cannot erase or extend a missed ChatGPT callback", () => {
+  const focus = new DesktopLoginFocus();
+  const callback = { desktop_app: "chatgpt" };
+  const device = { desktop_app: "firefox", device_login: true };
+  for (const retry_login of [false, true]) {
+    focus.announce(callback, false, 0);
+    assert.equal(focus.announce({ ...device, retry_login }, false, 1000).deviceLogin, true);
+    assert.deepEqual(focus.take(2000), { desktopFocus: true, desktopApp: "chatgpt", retryLogin: false });
+    assert.equal(focus.take(2001), null);
+  }
+  focus.announce(callback, false, 0);
+  focus.announce(device, false, 29_999);
+  assert.equal(focus.take(30_000), null);
+  focus.announce(callback, false, 0);
+  focus.announce(device, false, 1);
+  focus.announce({ desktop_app: "firefox" }, false, 2);
+  assert.equal(focus.take(3)?.desktopApp, "firefox");
+  focus.announce(callback, false, 4);
+  focus.announce(device, false, 5);
+  focus.noteActivation({ id: "work", mode: "select" }, new Set(["work"]));
+  assert.equal(focus.take(6), null);
+});
+
 test("only a user selection of an existing tab cancels a missed desktop handoff", () => {
   const focus = new DesktopLoginFocus();
   const tabs = new Map([["work", {}]]);

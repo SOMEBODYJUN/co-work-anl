@@ -78,6 +78,19 @@ try {
   await page.waitForFunction(() => document.title.startsWith("设备登录已结束"));
   assert.ok(await desktop.isVisible(), "an unrelated device login must not replace ChatGPT");
 
+  // The same ordering during a stream outage must still deliver the app
+  // callback on reconnect. The CLI gets its own HTTP response.
+  const focus = new DesktopLoginFocus();
+  await sendState({ desktopFocus: true, desktopApp: "firefox", deviceLogin: false });
+  await firefox.waitFor();
+  await page.evaluate(() => window.desktopBrowserEvents.onerror());
+  focus.announce({ desktop_app: "chatgpt" }, false);
+  focus.announce({ desktop_app: "firefox", device_login: true, retry_login: true }, false);
+  await page.evaluate(() => window.desktopBrowserEvents.onopen());
+  await sendState(focus.take() || {});
+  await desktop.waitFor({ timeout: 3000 });
+  assert.equal(focus.take(), null);
+
   // A user may visit account management while the guest is opening Firefox
   // or while the application is processing the callback.
   const accounts = page.getByRole("main", { name: "账号管理", exact: true });
@@ -197,7 +210,6 @@ try {
 
   // During an event-stream outage a direct tab choice supersedes the old
   // pane hint. Automatically activating a neighbour after a close does not.
-  const focus = new DesktopLoginFocus();
   const activation = "**/api/browser/activate";
   await page.route(activation, route => {
     focus.noteActivation(route.request().postDataJSON(), new Set(state.tabs.map(tab => tab.id)));
