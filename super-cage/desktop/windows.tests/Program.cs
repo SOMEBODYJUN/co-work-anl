@@ -478,15 +478,22 @@ try
     InstallFixture(backup, false); InstallFixture(candidate, true);
     var snapshotSource = Path.Combine(integration, "snapshot source");
     var snapshotTarget = Path.Combine(integration, "snapshot target");
+    string[] rollbackFiles = ["Cage.install-id", "Uninstall.exe", "Cage.exe", "resources/cage.exe", "program.txt"];
+    void WriteSnapshotSource(string directory, IEnumerable<string>? manifest)
+    {
+        Directory.CreateDirectory(Path.Combine(directory, "resources"));
+        foreach (var path in rollbackFiles) File.WriteAllText(Path.Combine(directory, path), "old " + path);
+        if (manifest != null)
+            File.WriteAllText(Path.Combine(directory, "Cage.install-files.json"), System.Text.Json.JsonSerializer.Serialize(new {
+                version = 1, files = manifest.Select(path => new { path, sha256 = new string('a', 64) }),
+            }));
+    }
+    WriteSnapshotSource(snapshotSource, rollbackFiles);
     Directory.CreateDirectory(Path.Combine(snapshotSource, "my-project"));
-    File.WriteAllText(Path.Combine(snapshotSource, "program.txt"), "program");
     File.WriteAllText(Path.Combine(snapshotSource, "my-project", "work.txt"), "personal data");
-    File.WriteAllText(Path.Combine(snapshotSource, "Cage.install-files.json"), System.Text.Json.JsonSerializer.Serialize(new {
-        version = 1, files = new[] { new { path = "program.txt", sha256 = new string('a', 64) } },
-    }));
     var copyTree = typeof(UpdateInstaller).GetMethod("CopyTree", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
     copyTree.Invoke(null, [snapshotSource, snapshotTarget]);
-    Check(File.ReadAllText(Path.Combine(snapshotTarget, "program.txt")) == "program", "update snapshot missed a declared program file");
+    Check(File.ReadAllText(Path.Combine(snapshotTarget, "program.txt")) == "old program.txt", "update snapshot missed a declared program file");
     Check(!Directory.Exists(Path.Combine(snapshotTarget, "my-project")), "update snapshot copied live user data into the program rollback snapshot");
     Check(File.ReadAllText(Path.Combine(snapshotSource, "my-project", "work.txt")) == "personal data", "snapshot changed personal data");
     var nestedSnapshot = Path.Combine(snapshotSource, "updates", "backup");
@@ -495,21 +502,33 @@ try
     catch (System.Reflection.TargetInvocationException error) when (error.InnerException is InvalidDataException) { rejectedNestedSnapshot = true; }
     Check(rejectedNestedSnapshot, "snapshot recursively copied its own output");
     Check(!Directory.Exists(nestedSnapshot), "overlapping snapshot destination was created before validation");
-    foreach (var state in new[] { "missing", "invalid" })
+    foreach (var state in new[] { "missing", "invalid", "previous rollback", "duplicate" })
     {
         var source = Path.Combine(integration, "legacy source " + state);
         var destination = Path.Combine(integration, "legacy backup " + state);
         var disk = Path.Combine(source, "CageData", "vm", "disk.vhdx");
         Directory.CreateDirectory(Path.GetDirectoryName(disk)!);
         File.WriteAllText(disk, "live disk");
-        File.WriteAllText(Path.Combine(source, "program.txt"), "legacy program");
+        WriteSnapshotSource(source, state switch {
+            "previous rollback" => ["Cage.install-id", "Uninstall.exe"],
+            "duplicate" => rollbackFiles.Take(4).Append("cage.EXE"),
+            _ => null,
+        });
         if (state == "invalid") File.WriteAllText(Path.Combine(source, "Cage.install-files.json"), "{");
         using (File.Open(disk, FileMode.Open, FileAccess.Read, FileShare.None))
             copyTree.Invoke(null, [source, destination]);
         Check(!Directory.Exists(Path.Combine(destination, "CageData")), "legacy update copied a live VM into its rollback snapshot");
         Check(File.ReadAllText(disk) == "live disk", "legacy update changed the live VM disk");
-        Check(File.ReadAllText(Path.Combine(destination, "program.txt")) == "legacy program", "legacy snapshot omitted the application");
+        var restored = Path.Combine(integration, "legacy restore " + state);
+        copyTree.Invoke(null, [destination, restored]);
+        foreach (var path in rollbackFiles)
+            Check(File.ReadAllText(Path.Combine(restored, path)) == "old " + path, $"legacy snapshot ({state}) omitted {path}");
     }
+    File.Delete(Path.Combine(snapshotTarget, "Uninstall.exe"));
+    var incomplete = false;
+    try { copyTree.Invoke(null, [snapshotTarget, Path.Combine(integration, "incomplete")]); }
+    catch (System.Reflection.TargetInvocationException error) when (error.InnerException is IOException) { incomplete = true; }
+    Check(incomplete, "update accepted a backup without the uninstaller needed to restore it");
     var intactApp = Path.Combine(integration, "intact application");
     var intactBackup = Path.Combine(integration, "intact backup");
     foreach (var directory in new[] { intactApp, intactBackup })

@@ -217,7 +217,10 @@ if ($Operation -eq 'prepare') {
     $diagnosticStep = 'reading_new_manifest'
     if (Test-Path -LiteralPath $Receipt) { throw ('仍有未完成的安装事务，请保留并检查回执：' + $Receipt) }
     $current = Read-FileManifest (Join-Path $Target $manifestName)
-    $legacySnapshot = !$current.Count -and $LegacyTarget
+    # Match UpdateInstaller.CopyTree. A previous legacy rollback recorded only
+    # the identity and uninstaller, so this snapshot still contains old user data.
+    $legacySnapshot = $LegacyTarget -and !($current.ContainsKey($identityName) -and $current.ContainsKey('Uninstall.exe') -and
+        $current.ContainsKey('Cage.exe') -and $current.ContainsKey('resources/cage.exe'))
     if ($legacySnapshot) {
         $identity = Open-ReadLocked (Join-Path $Target $identityName)
         try { $current[$identityName] = Stream-Hash $identity } finally { $identity.Dispose() }

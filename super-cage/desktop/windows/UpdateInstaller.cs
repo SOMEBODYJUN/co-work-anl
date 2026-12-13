@@ -261,6 +261,10 @@ internal static class UpdateInstaller
         }
     }
 
+    // A rollback of a pre-manifest installation can only record the identity
+    // and uninstaller. Such a list cannot select the next rollback's payload.
+    private static readonly string[] RollbackFiles = ["Cage.install-id", "Uninstall.exe", "Cage.exe", "resources/cage.exe"];
+
     private static void CopyTree(string source, string target)
     {
         source = Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar);
@@ -286,9 +290,9 @@ internal static class UpdateInstaller
                         if (string.IsNullOrEmpty(path) || path.StartsWith('/') || path.Contains('\\') || path.Contains(':') ||
                             path.Split('/').Any(part => part is "." or "..") || digest?.Length != 64 || !digest.All(char.IsAsciiHexDigit))
                             throw new JsonException("Invalid installation file record");
-                        paths.Add(path);
+                        if (!paths.Add(path)) throw new JsonException("Duplicate installation file record");
                     }
-                    if (paths.Count > 0) { paths.Add("Cage.install-files.json"); owned = paths; }
+                    if (RollbackFiles.All(paths.Contains)) { paths.Add("Cage.install-files.json"); owned = paths; }
                 }
             }
             catch (Exception error) when (error is IOException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException) { }
@@ -320,5 +324,9 @@ internal static class UpdateInstaller
                 File.Copy(entry, destination, false);
             }
         }
+        // Never acknowledge READY if restoration would already fail because a
+        // required file was absent or skipped (for example, a user link).
+        if (RollbackFiles.Any(path => !File.Exists(Path.Combine(target, path))))
+            throw new IOException("更新备份缺少恢复程序所需的文件，请使用完整安装包修复当前安装。");
     }
 }
