@@ -1,3 +1,30 @@
+# Work B 从联合观测断点恢复
+
+从远端 `28de7dd` 接续。已用新目录复算阶段更新、备选可用性和背景开发三项，22 份可比输出与保存文件逐字节一致。冻结交接包 695 项检查通过。下面保留旧断点供查证。
+
+| 实际入口 | 现有结果和接续点 |
+| --- | --- |
+| [B9 按通知、提交时点更新](joint_followup/phase/README.md) | 19 人、66 个目标、546 条依赖。按旧批次使用信号时改善约 0.0776，只使用当前可支持的 10 条语境依赖时约 0.0033。下一步利用同人的多个提交共享通知顺序来收紧界限。 |
+| [备选何时真正可用](joint_followup/options/results/bounds.csv) | 在 8 条最终曾报告有利结果的备选上，比较时点可用份额初次为 3/8 至 5/8，末次为 4/8 至 6/8。接续用新来源核查有效期、承诺、冲突和撤回。 |
+| [排名和六级联合测量](joint_followup/structure/design.md) | 开发矩阵含两个指标均可判断的 345 项，较历史同口径多覆盖 20 项、也撤回了 61 项无法由新口径确认的旧覆盖。684 条有明确阶段的建模记录不能替代 59 名主体标签的观察规模。低密度的 22 名主体标签、21 个验证组、55 行保留迁移，尚待测量及计算。 |
+| [分关卡背景和替代](joint_followup/eligibility/observations.psv) | 6 条路径已把凭证、目标信息、机构筛选、参加与当前替代机会联在同一对象上。可扩展同人不同关卡接收不同凭证，以及资历已经存在但申请时尚无法被看到的机制。 |
+
+本批三席已实际启动，配置均为 `gpt-6.3-astra / xhigh`，分别接续新来源背景测量、可用备选和 B9 时序界限。主会话另测申请凭证如何在不同关卡兑现。三席本批结果与独立调用待后续保存。
+
+## 本批复算命令
+
+从仓库根执行，输出目录由执行者选择。
+
+```sh
+J=research/B/20261213_quant_study/joint_followup
+OPENBLAS_NUM_THREADS=1 python -B "$J/phase/replay.py" /path/to/replay/phase
+python -B "$J/options/evaluate.py" /path/to/replay/options
+OPENBLAS_NUM_THREADS=1 python -B "$J/structure/fit.py" /path/to/replay/structure
+python -B scripts/verify_package.py
+```
+
+---
+
 # Work B 当前断点
 
 本次从 a47567f 接续，保存了新来源补测、量化反馈和方法独立调用。Work B 原任务仍在进行。先读 [Work B 报告](REPORT.md)、[A 与 B 两份报告索引](A_B_DELIVERY.md) 和 [测量及证据索引](MEASUREMENTS.md)。下文旧席位和路径用于还原过程。研究从本节的实际断点继续。
