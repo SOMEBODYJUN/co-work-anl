@@ -136,6 +136,12 @@ async function deviceLogin(format) {
     url, mockWebSockets: false,
     async beforeNavigate(page, state) {
       Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+      await page.addInitScript(() => {
+        window.EventSource = class extends EventTarget {
+          constructor() { super(); window.desktopBrowserEvents = this; }
+          close() {}
+        };
+      });
       await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: false } }));
       await page.route("**/api/firefox/codex-device", async route => {
         opened.push(route.request().postDataJSON());
@@ -169,11 +175,23 @@ async function deviceLogin(format) {
     const firefox = page.getByRole("region", { name: "独立 Firefox" });
     const back = firefox.getByRole("button", { name: "返回登录终端" });
     const retry = firefox.getByText("未能打开设备授权。", { exact: false });
+    const paint = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const sendDeviceRetry = async () => {
+      await page.evaluate(() => {
+        window.desktopBrowserEvents.onmessage({ data: JSON.stringify({
+          tabs: [], desktopFocus: true, desktopApp: "firefox", deviceLogin: true, retryLogin: true,
+        }) });
+      });
+      await paint();
+    };
     // A repeated click while Firefox starts must not open a second tab.
     const requested = page.waitForRequest("**/api/firefox/codex-device");
     await openDevice();
     await requested;
     await openDevice();
+    // Another terminal's retry carries no request ID. Wait for this one's result.
+    await sendDeviceRetry();
+    assert.ok(await row.isVisible(), "a broadcast cannot complete a pending device login");
     firstOpen.resolve();
     if (failFirst) {
       await retry.waitFor({ timeout: 5000 });
@@ -186,6 +204,31 @@ async function deviceLogin(format) {
     await row.waitFor();
     await firefox.waitFor({ state: "hidden" });
     assert.deepEqual(opened, failFirst ? [{}, {}] : [{}]);
+
+    // Account management keeps the terminal selected in the background.
+    // Neither a delayed reply nor the guest's broadcast may reopen Firefox.
+    const delayed = Promise.withResolvers();
+    const device = "**/api/firefox/codex-device";
+    await page.route(device, async route => {
+      await delayed.promise;
+      return route.fulfill(failFirst ? { status: 502, body: "retry" } : { json: { opened: true } });
+    }, { times: 1 });
+    const opening = page.waitForRequest(device);
+    await openDevice();
+    await opening;
+    await page.getByRole("button", { name: /^账号管理/ }).click();
+    const accounts = page.getByRole("main", { name: "账号管理", exact: true });
+    await accounts.waitFor();
+    const reply = page.waitForResponse(device);
+    delayed.resolve();
+    await (await reply).finished();
+    await paint();
+    assert.ok(await accounts.isVisible(), "a late device-login reply must preserve account management");
+    await sendDeviceRetry();
+    assert.ok(await accounts.isVisible(), "a late device-login event must preserve account management");
+    await page.getByRole("button", { name: "独立 Firefox", exact: true }).click();
+    await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).waitFor();
+    assert.ok(!await retry.isVisible(), "manual Firefox opens do not inherit stale failures");
     assert.equal(page.context().pages().length, 1);
     assert.deepEqual(errors, []);
   } finally {

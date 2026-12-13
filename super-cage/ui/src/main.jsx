@@ -127,7 +127,8 @@ function App() {
   const [desktopApp, setDesktopApp] = useState("chatgpt");
   const desktopFocusRevision = useRef(0);
   const [retryFirefoxLogin, setRetryFirefoxLogin] = useState(false);
-  const firefoxReturnTerminal = useRef("");
+  const [firefoxReturnTerminal, setFirefoxReturnTerminal] = useState("");
+  const pendingDeviceLogin = useRef(null);
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
   const [terminalChoice, setTerminalChoice] = useState(null);
   const [openingSession, setOpeningSession] = useState("");
@@ -240,6 +241,11 @@ function App() {
     terminal = !desktopOpen && current?.kind === "terminal",
     busy = Boolean(status?.job?.running),
     showHome = storageRecovery || !desktopOpen && (home || !status?.vm_running || !current);
+  // Home, Settings and account management can hide a terminal without
+  // changing its tab ID. Leaving it cancels only the pending focus change.
+  const deviceLoginOrigin = status?.ready && terminal && !showHome && !settingsOpen && !managementPage ? active : "";
+  React.useLayoutEffect(() => () => { pendingDeviceLogin.current = null; }, [deviceLoginOrigin]);
+  const firefoxReturn = firefoxReturnTerminal && tabs.find(tab => tab.id === firefoxReturnTerminal && tab.kind === "terminal");
   // An optional client's install, update or removal reports progress too (phase "agent"): it is no environment install.
   const setupProgress = status?.job?.setup_progress && status.job.setup_progress.phase !== "agent" && (busy || status.job.error);
   const sessionList = useCLISessions(Boolean(status && !busy && !storageRecovery && guestCapability(status, "terminal")), windowVisible, "codex");
@@ -498,13 +504,15 @@ function App() {
     setSettingsSection(section);
     setSettingsOpen(true);
   };
-  const showDesktop = (app, retryLogin = false) => {
+  const showDesktop = (app, retryLogin = false, returnTerminal = pendingDeviceLogin.current?.id) => {
     if (app === "firefox" || app === "chatgpt") {
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
       desktopFocusRevision.current++;
       rememberTerminalFocus(null);
-      if (app === "chatgpt") firefoxReturnTerminal.current = "";
+      pendingDeviceLogin.current = null;
+      if (app === "chatgpt") setFirefoxReturnTerminal("");
+      else if (returnTerminal !== undefined) setFirefoxReturnTerminal(returnTerminal);
       setDesktopApp(app);
       setManagementPage("");
       setRetryFirefoxLogin(app === "firefox" && retryLogin);
@@ -514,21 +522,21 @@ function App() {
     setDesktopOpen(true);
   };
   const openCodexDeviceLogin = async id => {
-    firefoxReturnTerminal.current = id;
+    const request = { id };
+    pendingDeviceLogin.current = request;
     let retry = false;
     try {
       const result = await api("/firefox/codex-device", {});
       if (!result?.opened) throw new Error("未收到客机打开设备授权页的确认，请重试。");
     } catch (error) {
-      // A failed guest open normally emits a Firefox retry hint. The HTTP
-      // reply reaches this terminal even while the event stream reconnects.
+      if (pendingDeviceLogin.current !== request) return;
       if (error.status !== 502 || !nativeAvailable() || isCloudWorkbench() || system !== "debian-13") {
-        if (firefoxReturnTerminal.current === id) firefoxReturnTerminal.current = "";
+        pendingDeviceLogin.current = null;
         throw error;
       }
       retry = true;
     }
-    if (firefoxReturnTerminal.current !== id || activeRef.current !== id || !readyRef.current || isCloudWorkbench()) return;
+    if (pendingDeviceLogin.current !== request || !readyRef.current || isCloudWorkbench()) return;
     showDesktop("firefox", retry);
   };
   // 设置 → 环境与恢复, scrolled to 计算资源 (the gate's advice can point there).
@@ -1518,11 +1526,11 @@ function App() {
     stream.onmessage = (event) => {
       const b = JSON.parse(event.data);
       setBrowserError("");
-      const staleDeviceLogin = b.deviceLogin === true && (!firefoxReturnTerminal.current || firefoxReturnTerminal.current !== activeRef.current);
-      if (b.desktopFocus === true && (b.desktopApp !== "firefox" || (!isCloudWorkbench() && !staleDeviceLogin))) {
+      // A CLI broadcast identifies neither terminal nor attempt. Only the
+      // matching HTTP reply can select Firefox or report a device-login retry.
+      if (b.desktopFocus === true && (b.desktopApp !== "firefox" || (!isCloudWorkbench() && b.deviceLogin !== true))) {
         // Older guests omit deviceLogin, so keep their pending CLI return.
-        if (b.desktopApp === "firefox" && b.deviceLogin === false) firefoxReturnTerminal.current = "";
-        showDesktop(b.desktopApp, b.retryLogin === true);
+        showDesktop(b.desktopApp, b.retryLogin === true, b.deviceLogin === false ? "" : undefined);
       }
       const previousPair = browserSnapshot.current.split;
       const local = layoutRef.current;
@@ -2352,11 +2360,10 @@ function App() {
             />}
             {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
               status={status} visible={!settingsOpen && !managementPage} remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
-              returnToLogin={Boolean(firefoxReturnTerminal.current)}
+              returnToLogin={Boolean(firefoxReturn)}
               onReturn={() => {
-                const id = firefoxReturnTerminal.current;
-                firefoxReturnTerminal.current = "";
-                if (id && tabs.some(tab => tab.id === id)) void select(id);
+                setFirefoxReturnTerminal("");
+                if (firefoxReturn) void select(firefoxReturn.id);
                 else showDesktop("chatgpt");
               }} sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
