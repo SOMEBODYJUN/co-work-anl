@@ -250,6 +250,13 @@ if ($Operation -eq 'prepare') {
                 $programDirectories.Contains((Split-Path $relative -Parent).Replace('\', '/')) -and
                 ($entry.Extension -in @('.dll','.exe','.ocx','.sys','.pyd','.so','.dylib') -or $entry.Name -eq 'node_modules'))
             $hasOwnedChildren = $previousDirectories.Contains($relative)
+            # Merge earlier recovery folders one level at a time. Moving the
+            # whole directory conflicts with files preserved by this transaction,
+            # whether they are staged during prepare or later during move.
+            if ($relative -eq 'Cage-preserved-files' -and $entry.PSIsContainer -and !$isLink) {
+                $archive = Join-Path $Target $relative
+                if (!(Test-Path -LiteralPath $archive)) { [IO.Directory]::CreateDirectory($archive) | Out-Null }
+            }
             # A legacy rollback snapshot also contains old personal files.
             # The failed candidate's manifest identifies its program paths, so
             # current personal content can return to its original location.

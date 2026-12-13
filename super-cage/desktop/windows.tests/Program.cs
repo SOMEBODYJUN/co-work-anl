@@ -509,6 +509,9 @@ try
         var disk = Path.Combine(source, "CageData", "vm", "disk.vhdx");
         Directory.CreateDirectory(Path.GetDirectoryName(disk)!);
         File.WriteAllText(disk, "live disk");
+        var preserved = Path.Combine(source, "Cage-preserved-files", "first", "previous", "notes.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(preserved)!);
+        File.WriteAllText(preserved, "retained edit");
         WriteSnapshotSource(source, state switch {
             "previous rollback" => ["Cage.install-id", "Uninstall.exe"],
             "duplicate" => rollbackFiles.Take(4).Append("cage.EXE"),
@@ -516,9 +519,12 @@ try
         });
         if (state == "invalid") File.WriteAllText(Path.Combine(source, "Cage.install-files.json"), "{");
         using (File.Open(disk, FileMode.Open, FileAccess.Read, FileShare.None))
+        using (File.Open(preserved, FileMode.Open, FileAccess.Read, FileShare.None))
             copyTree.Invoke(null, [source, destination]);
         Check(!Directory.Exists(Path.Combine(destination, "CageData")), "legacy update copied a live VM into its rollback snapshot");
         Check(File.ReadAllText(disk) == "live disk", "legacy update changed the live VM disk");
+        Check(!Directory.Exists(Path.Combine(destination, "Cage-preserved-files")), "legacy rollback copied the existing recovery archive");
+        Check(File.ReadAllText(preserved) == "retained edit", "legacy update changed a retained file");
         var restored = Path.Combine(integration, "legacy restore " + state);
         copyTree.Invoke(null, [destination, restored]);
         foreach (var path in rollbackFiles)

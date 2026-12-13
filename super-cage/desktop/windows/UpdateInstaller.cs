@@ -308,11 +308,12 @@ internal static class UpdateInstaller
             // them with their user subtree, preserving link identity and targets.
             if ((attributes & FileAttributes.ReparsePoint) != 0) continue;
             var relative = Path.GetRelativePath(source, entry);
-            // Both the installer and rollback keep the live VM directory in
-            // place, including on legacy installs without a usable manifest.
-            // Copying it can hit an open disk or collide with it on attach.
+            // The transaction keeps the VM in place and carries the latest
+            // recovery folders forward. A legacy snapshot must not duplicate
+            // those folders on each rollback or try to read an open disk.
             if ((attributes & FileAttributes.Directory) != 0 &&
-                relative.Equals("CageData", StringComparison.OrdinalIgnoreCase)) continue;
+                (relative.Equals("CageData", StringComparison.OrdinalIgnoreCase) ||
+                 relative.Equals("Cage-preserved-files", StringComparison.OrdinalIgnoreCase))) continue;
             var key = relative.Replace(Path.DirectorySeparatorChar, '/');
             if (owned != null && !owned.Contains(key) && !owned.Any(path => path.StartsWith(key + "/", StringComparison.OrdinalIgnoreCase))) continue;
             var destination = Path.Combine(target, relative);

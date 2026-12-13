@@ -284,9 +284,16 @@ try {
             Check ((Get-Content (Join-Path $old ('CageData/' + $file)) -Raw) -eq ('persistent-' + $file)) 'Uninstall changed CageData.'
         }
         App $stage 'reinstalled'
+        # This name sorts before Cage-preserved-files. Its preservation can
+        # create the destination of the prior archive before that archive moves.
+        Write-File (Join-Path $old 'A.dll') 'leftover library'
         Prepare $old $stage $receipt
         $null = Commit $old $stage $receipt
         Check ((Get-Content (Join-Path $old 'my-project/work.txt') -Raw) -eq 'project data') 'Reinstall after uninstall lost the project.'
+        $retained = @(Get-ChildItem (Join-Path $old 'Cage-preserved-files') -File -Recurse)
+        foreach ($value in @('user customization', 'new customization', 'leftover library')) {
+            Check (@($retained | Where-Object { (Get-Content $_.FullName -Raw) -eq $value }).Count -eq 1) "Reinstall lost or duplicated $value."
+        }
         foreach ($file in @('state/guest-media/system.img','state/lima/instance/disk','cache/lima/image')) {
             Check ((Get-Content (Join-Path $old ('CageData/' + $file)) -Raw) -eq ('persistent-' + $file)) 'Reinstall changed CageData.'
         }
@@ -469,10 +476,11 @@ try {
     $previousCopies = @(Get-ChildItem (Join-Path $old 'Cage-preserved-files') -File -Recurse)
     Check (@($previousCopies | Where-Object { (Get-Content $_.FullName -Raw) -eq 'before attempted update' }).Count -eq 1) 'Legacy recovery deleted the previous project version.'
     Check (@($previousCopies | Where-Object { (Get-Content $_.FullName -Raw) -eq 'old personal file' }).Count -eq 1) 'Legacy recovery deleted the previous personal-file version.'
-    # A second attempt starts with the partial manifest the first rollback
-    # actually wrote. Use that restored installation as the next snapshot.
+    # A second attempt starts with the first rollback's partial manifest.
+    # CopyTree excludes the archive, which stays with the live installation.
     $retry = Join-Path $scenario 'second-attempt'
     App $retry 'second-failed-program'
+    [IO.Directory]::Move((Join-Path $old 'Cage-preserved-files'), (Join-Path $retry 'Cage-preserved-files'))
     Write-File (Join-Path $retry 'my-project/work.txt') 'saved on the second attempt'
     Write-File (Join-Path $retry 'personal.txt') 'second personal edit'
     Invoke-Helper @('-Operation','prepare','-Source',$retry,'-Target',$old,'-Receipt',$receipt,'-Backup',($retry+'-backup'),'-LegacyTarget')
@@ -481,6 +489,7 @@ try {
     Check ((Get-Content (Join-Path $retry 'my-project/work.txt') -Raw) -eq 'saved on the second attempt') 'Repeated recovery reverted a project edit.'
     Check ((Get-Content (Join-Path $retry 'personal.txt') -Raw) -eq 'second personal edit') 'Repeated recovery reverted a personal file.'
     $previousCopies = @(Get-ChildItem (Join-Path $retry 'Cage-preserved-files') -File -Recurse | Where-Object Name -eq 'work.txt')
+    Check (@($previousCopies | Where-Object { (Get-Content $_.FullName -Raw) -eq 'before attempted update' }).Count -eq 1) 'Repeated recovery lost or duplicated the earliest project version.'
     Check (@($previousCopies | Where-Object { (Get-Content $_.FullName -Raw) -eq 'saved while the new version was running' }).Count -eq 1) 'Repeated recovery lost the first edit.'
     if ($windows) {
         & $HelperShell -NoProfile -File (Join-Path $PSScriptRoot 'test-windows-verified-file-deletion.ps1')
