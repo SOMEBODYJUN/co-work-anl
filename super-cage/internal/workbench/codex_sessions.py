@@ -28,6 +28,9 @@ HISTORY_LIMIT = 448 << 10
 HEAD_LIMIT = 256 << 10
 TAIL_LIMIT = 4 << 20
 LINE_LIMIT = 1 << 20
+# Catch up a live TUI after a gap in polling without loading its entire history.
+TASK_SCAN_LIMIT = 16 << 20
+TASK_RECORD = re.compile(rb'"(?:task_started|task_complete|turn_aborted|user_message|UserMessage|user)"')
 LISTED = 300
 TOOL_LIMIT = 64
 ACCOUNT_REFUSED = 78
@@ -686,8 +689,8 @@ def prompt_turn(thread, position, source, text):
     return turn
 
 
-def earlier_phone_prompt(stream, start, thread, sent):
-    """Recover the input of a single exec turn whose output fills the tail.
+def earlier_prompt(stream, start, thread, sent):
+    """Recover a known input whose output fills the tail.
     Seek to its confirmed prompt, or read a bounded prefix from admission
     on the first view. Never attach output to a different prompt."""
     position = sent.get("prompt_offset", sent["offset"])
@@ -713,13 +716,84 @@ def earlier_phone_prompt(stream, start, thread, sent):
     return None
 
 
-def transcript(path, thread, current=None):
+def desktop_task(stream, size, lease):
+    """Track task boundaries and the prompt's original offset on this lease.
+    A TUI stays open between turns. Only native events say when Esc is safe.
+    Both list and view advance this cursor under the connection lock. No
+    prompt or tool output is copied into state."""
+    info = os.fstat(stream.fileno())
+    identity = [info.st_dev, info.st_ino]
+    cursor = lease.get("activity") or {}
+    offset = cursor.get("offset", 0)
+    if cursor.get("file") == identity and offset == size and cursor.get("mtime") == info.st_mtime_ns:
+        return cursor["task"]
+
+    def boundary(position):
+        # A truncate followed by growth can leave the same inode and a larger file.
+        count = min(position, 128)
+        stream.seek(position - count)
+        return hashlib.sha256(stream.read(count)).hexdigest()
+
+    if (cursor.get("file") != identity or offset >= size or size - offset > TASK_SCAN_LIMIT
+            or cursor.get("boundary") != boundary(offset)):
+        cursor = {}
+        offset = max(0, size - TASK_SCAN_LIMIT)
+    task = cursor.get("task", {})
+    stream.seek(max(0, offset - 1))
+    skip = offset > 0 and stream.read(1) != b"\n"
+    while offset < size:
+        line = stream.readline(min(LINE_LIMIT + 1, size - offset))
+        if not line:
+            break
+        position = offset
+        offset += len(line)
+        partial = not line.endswith(b"\n")
+        if skip or len(line) > LINE_LIMIT:
+            skip = partial
+            continue
+        if not partial and not TASK_RECORD.search(line):
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            if partial:
+                # Revisit an in-progress append. A valid last record need
+                # not have a trailing newline.
+                offset = position
+                break
+            continue
+        payload = row.get("payload") if isinstance(row, dict) else None
+        if not isinstance(payload, dict):
+            continue
+        if row.get("type") == "event_msg":
+            if payload.get("type") == "task_started":
+                task = {"start": position}
+            elif payload.get("type") in ("task_complete", "turn_aborted"):
+                task["end"] = position
+        if "start" not in task or "end" in task:
+            continue
+        prompt = user_prompt(row)
+        if prompt:
+            source, text = prompt
+            key = prompt_key(text)
+            # Preserve the first offset when one input has multiple records.
+            if task.get("key") == key and source not in task["sources"]:
+                task["sources"].append(source)
+            else:
+                task.update(offset=position, key=key, sources=[source])
+    lease["activity"] = {"file": identity, "offset": offset, "mtime": info.st_mtime_ns,
+                         "boundary": boundary(offset), "task": task}
+    return task
+
+
+def transcript(path, thread, current=None, desktop=None):
     """Turns from a bounded tail of a rollout, with the byte offset of each prompt."""
     turns, cwd, pending, truncated = [], "", False, False
     if path is None:
         return turns, cwd, pending, truncated
     with path.open("rb") as stream:
         size = stream.seek(0, os.SEEK_END)
+        task = desktop_task(stream, size, desktop) if desktop is not None else {}
         start = max(0, size - TAIL_LIMIT)
         stream.seek(start)
         data = stream.read(size - start)
@@ -727,8 +801,12 @@ def transcript(path, thread, current=None):
             # The window starts inside a line; earlier turns are not shown.
             cut = data.find(b"\n") + 1
             data, start, truncated = (data[cut:] if cut else b""), start + cut, True
+            if task.get("start", start) < start <= task.get("end", size):
+                pending = True
+                if "offset" in task:
+                    current = task
             if current:
-                prompt = earlier_phone_prompt(stream, start, thread, current)
+                prompt = earlier_prompt(stream, start, thread, current)
                 if prompt:
                     turns.append(prompt)
     offset = start
@@ -801,8 +879,15 @@ def transcript(path, thread, current=None):
     return turns, cwd, pending, truncated
 
 
-def tail_pending(path):
+def tail_pending(path, connection="", lease=None):
     """Whether the newest task in a rollout is still unfinished."""
+    if lease:
+        with state_view(connection) as state, path.open("rb") as stream:
+            current = state.get("lease") or {}
+            if current.get("id") != lease.get("id") or current.get("thread") != lease.get("thread"):
+                current = {}
+            task = desktop_task(stream, stream.seek(0, os.SEEK_END), current)
+            return "start" in task and "end" not in task
     with path.open("rb") as stream:
         size = stream.seek(0, os.SEEK_END)
         stream.seek(max(0, size - (256 << 10)))
@@ -935,12 +1020,19 @@ def view(request):
         if sent and sent[-1]["id"] == run.get("request_id") and path and not (desktop or tui):
             if ours or path.stat().st_mtime <= (run.get("finished_at") or 0):
                 current = sent[-1]
-        turns, cwd, pending, truncated = transcript(path, thread, current)
+        # A different connection's lease can explain ownership here, but
+        # only this connection's matching lease may store a cursor in state.
+        tracker = None
+        if desktop and not ours:
+            tracker = lease if lease and lease.get("thread") == thread else {}
+        turns, cwd, pending, truncated = transcript(path, thread, current, tracker)
         merge_sent(turns, sent, run.get("request_id") if ours else None)
         if turns:
             last = turns[-1]
             mine = last["id"] == run.get("request_id")
-            if ours and (pending or mine and not last.get("_done")) or (tui or desktop) and pending:
+            # The next task can start before its input is written. Never
+            # expose the preceding completed turn as a target for Esc.
+            if ours and (pending or mine and not last.get("_done")) or (tui or desktop) and pending and not last.get("_done"):
                 last["status"] = "running"
             elif pending and last["status"] == "completed" and not last.get("_done"):
                 last["status"] = "interrupted"
@@ -1053,18 +1145,22 @@ def discover(request):
             state = states.get(connection, {})
             run = state.get("run") or {}
             ours = connection in running
-            holders = [lease for lease in leases.values() if lease.get("thread") == thread and (lease.get("account") or "default") == account]
+            holders = {key: lease for key, lease in leases.items()
+                       if lease.get("thread") == thread and (lease.get("account") or "default") == account}
             # A desktop TUI that moved to another thread (/new, /resume) writes
             # it as any other process would: only the thread's own lease and
             # an unbound one (not yet learnt) are not someone else.
-            mine = holders + [lease for lease in unbound if (lease.get("account") or "default") == account]
+            mine = list(holders.values()) + [lease for lease in unbound if (lease.get("account") or "default") == account]
             groups = runs | {lease["pgid"] for lease in mine if lease.get("pgid")}
             tui = {pid for pid in foreign(path, thread, users, groups) if not any(lease_member(lease, pid) for lease in mine)}
             owner = "phone" if ours else "desktop" if holders else "external" if tui else ""
-            lease = (state.get("lease") if connection in leases else None) or (holders[0] if holders else {})
+            # Older connections may claim the same thread. Update the
+            # actual holder's cursor, never another connection's lease.
+            holder = connection if connection in holders else next(iter(holders), "")
+            lease = holders.get(holder, {})
             sessions.append({"thread_id": thread, "account": account, "connection": connection, "workspace": meta["cwd"],
                              "title": meta.get("title") or "", "updated_at": max(mtime, float(run.get("started_at") or 0)),
-                             "running": owner != "", "active": bool(ours or owner and tail_pending(path)),
+                             "running": owner != "", "active": bool(ours or owner and tail_pending(path, holder, lease)),
                              "owner": owner, "lease": lease.get("id", "")})
             listed.add(connection)
     # A new session's first turn, or a new desktop session's TUI, can run

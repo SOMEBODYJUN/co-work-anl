@@ -606,6 +606,125 @@ class CodexSessionTests(unittest.TestCase):
         self.assertEqual(len(self.calls_of("tui")), 1)
         self.assertIsNone(first.poll())
 
+    def test_long_desktop_turn_stays_stoppable_across_list_and_view(self):
+        thread, path = self.rollout(self.turn_rows("earlier", "finished"))
+        connection = str(uuid.uuid4())
+        self.launch(connection, thread=thread)
+        query = {"connection": connection, "thread": thread}
+        listing = {"accounts": ["default"], "workspaces": [str(self.project)]}
+
+        def append(*rows):
+            with path.open("a") as stream:
+                stream.writelines(json.dumps(row) + "\n" for row in rows)
+
+        def listed(active):
+            rows = sessions.discover(listing)
+            self.assertEqual([(row["thread_id"], row["owner"], row["active"]) for row in rows], [(thread, "desktop", active)])
+
+        def viewed(turn_id, status):
+            result = sessions.view(query)
+            self.assertEqual((result["owner"], result["running"], result["active"], result["can_send"]),
+                             ("desktop", True, status == "running", False))
+            last = result["turns"][-1]
+            self.assertEqual((last["id"], last["prompt"], last["status"]), (turn_id, "long on desktop", status))
+            return result
+
+        listed(False)
+        output = record("response_item", {"type": "function_call_output", "output": "x" * (64 << 10)})
+        append(*self.turn_rows("long on desktop", "finished")[:5])
+        turn_id = sessions.view(query)["turns"][-1]["id"]
+        append(*([output] * 5))  # The start is already outside discovery's 256 KiB tail.
+        listed(True)
+        viewed(turn_id, "running")
+        append(*([output] * 68), record("response_item", {"type": "message", "role": "assistant", "content": "still working"}))
+        # A reconnect and the host's read before sending Esc must agree.
+        for _ in range(2):
+            result = viewed(turn_id, "running")
+            self.assertTrue(result["history_truncated"])
+            self.assertEqual(result["turns"][-1]["text"], "still working")
+            listed(True)
+        append(record("event_msg", {"type": "turn_aborted"}))
+        listed(False)
+        viewed(turn_id, "stopped")
+        # Legacy event-only input, no native turn ID and no poll before the
+        # second task's prompt and marker have both left the transcript.
+        append(record("event_msg", {"type": "task_started"}))
+        next_id = sessions.turn_id(thread, path.stat().st_size)
+        append(record("event_msg", {"type": "user_message", "message": "long on desktop"}), *([output] * 73))
+        self.assertNotEqual(turn_id, next_id)
+        viewed(next_id, "running")
+        listed(True)
+        append(record("event_msg", {"type": "task_complete", "last_agent_message": "done"}))
+        self.assertEqual(viewed(next_id, "completed")["turns"][-1]["text"], "done")
+        listed(False)
+        self.assertNotIn("long on desktop", json.dumps(self.state(connection)))
+        # A partial write of the next turn must not re-enable Stop on
+        # the previous completed one in a truncated transcript.
+        append(*self.turn_rows("short question", "short reply"))
+        previous = sessions.view(query)["turns"][-1]
+        append(record("event_msg", {"type": "task_started"}))
+        waiting = sessions.view(query)
+        self.assertTrue(waiting["history_truncated"])
+        self.assertEqual(waiting["turns"][-1], previous)
+        self.assertEqual(previous["status"], "completed")
+
+    def test_discovery_advances_only_the_holding_connections_cursor(self):
+        thread, _ = self.rollout(self.turn_rows("live", "")[:5])
+        older, holder = str(uuid.uuid4()), str(uuid.uuid4())
+        with sessions.state_file(older) as state:
+            state.update(thread_id=thread, account="default")
+        self.launch(holder, thread=thread)
+        # The old claim is encountered first, while another connection
+        # actually holds the live lease.
+        states = {key: self.state(key) for key in (older, holder)}
+        with patch.object(sessions, "all_states", return_value=states):
+            rows = sessions.discover({"accounts": ["default"], "workspaces": [str(self.project)]})
+        self.assertTrue(rows[0]["active"])
+        self.assertEqual(self.state(older), states[older])
+        self.assertIn("activity", self.state(holder)["lease"])
+
+    def test_desktop_cursor_only_reads_appends_and_rechecks_rewritten_rollouts(self):
+        thread, path = self.rollout(self.turn_rows("long task", "finished")[:5])
+        lease = {}
+
+        def read_task():
+            with path.open("rb") as stream:
+                return sessions.desktop_task(stream, stream.seek(0, os.SEEK_END), lease)
+
+        with patch.object(sessions, "TASK_SCAN_LIMIT", 2048), patch.object(sessions, "TAIL_LIMIT", 512):
+            first = read_task()
+            output = json.dumps(record("response_item", {"type": "function_call_output", "output": "x" * 1024})) + "\n"
+            # The whole task grows past the scan budget. Each poll only
+            # processes the new records and rereads a bounded transcript.
+            for _ in range(6):
+                with path.open("a") as stream:
+                    stream.write(output)
+                self.assertEqual(read_task()["offset"], first["offset"])
+            with patch.object(sessions, "TASK_RECORD") as scanner:
+                turns, _, pending, _ = sessions.transcript(path, thread, desktop=lease)
+                scanner.search.assert_not_called()
+            self.assertTrue(pending)
+            self.assertEqual(turns[0]["id"], sessions.turn_id(thread, first["offset"]))
+            # Between two writes the last record is incomplete. A valid
+            # legacy final record may also lack a newline.
+            complete = json.dumps(record("event_msg", {"type": "task_complete", "last_agent_message": "好"}), ensure_ascii=False).encode()
+            with path.open("ab") as stream:
+                stream.write(complete[:-5])
+            self.assertNotIn("end", read_task())
+            with path.open("ab") as stream:
+                stream.write(complete[-5:])
+            self.assertIn("end", read_task())
+            turns, _, pending, _ = sessions.transcript(path, thread, desktop=lease)
+            self.assertFalse(pending)
+            self.assertEqual(turns[0]["text"], "好")
+            # Rewriting in place may leave both the inode and monotonically
+            # growing size intact. Never carry a stale task across the rewrite.
+            with path.open("a") as stream:
+                stream.write("\n" + json.dumps(record("event_msg", {"type": "task_started"})) + "\n")
+            self.assertIn("start", read_task())
+            path.write_text(output * 8)
+            self.assertEqual(read_task(), {})
+
     def test_old_corrupt_and_unknown_states(self):
         thread, _ = self.rollout(self.turn_rows("old", "ok"))
         old = str(uuid.uuid4())
