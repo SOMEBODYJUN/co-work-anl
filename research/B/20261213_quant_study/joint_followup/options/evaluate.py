@@ -132,17 +132,71 @@ def compare_alternatives(rows):
             for moment in ['first', 'last'] for direct_only in [False, True]]
 
 
+def replay(rows):
+    """Compare positive-ever lookahead vs contemporaneous evidence on the same alternatives."""
+    for moment in ('first','last'):
+        for direct in (False,True):
+            for scope in ('ever_reported','choice_or_accept','no_revoked_pass'):
+                pool = [r for r in rows if r['ever_reported_positive']]
+                if scope == 'choice_or_accept':
+                    pool = [r for r in pool if r['milestone'] in ('choice','accept')]
+                if scope == 'no_revoked_pass':
+                    pool = [r for r in pool if r['live_last'] != 'corrected']
+                limits = [bounds(r, moment, direct) for r in pool]
+                for mode in ('ever','current','direct_current'):
+                    act = [mode == 'ever' or (lo == 1 and (mode == 'current' or
+                           r['evidence_strength'] == 'direct')) for r,(lo,hi) in zip(pool,limits)]
+                    errors = [(sum(a and not z for a,z in zip(act,zs)),
+                               sum(not a and z for a,z in zip(act,zs)))
+                              for zs in product(*(sorted(set(v)) for v in limits))]
+                    yield dict(scope=scope, moment=moment, direct_only=direct, policy=mode,
+                               total=len(pool),release=sum(act),
+                               released_pairs=' '.join(r['pair'] for r,a in zip(pool,act) if a),
+                               false_release_low=min(i for i,j in errors),
+                               false_release_high=max(i for i,j in errors),
+                               withheld_live_low=min(j for i,j in errors),
+                               withheld_live_high=max(j for i,j in errors))
+
+
 def main(out):
     docs, ids, fp, prior = corpus()
     rows, spans = decisions(docs, ids, prior)
+    paths = []
+    for rec in records('paths.psv'):
+        src = source_info(docs, ids, prior, rec.pop('source'))
+        spans.extend(locate(docs, src, rec['path'], rec.pop('anchor')))
+        paths.append(dict(**rec, **src))
+    if len({p['path'] for p in paths}) != len(paths):
+        raise ValueError('duplicate path')
     results = compare_alternatives(rows)
+    with (HERE / 'results/hits.csv').open(newline='') as stream:
+        hits = list(csv.DictReader(stream))
+    fp[str((HERE / 'results/hits.csv').relative_to(ROOT))] = checksum(HERE / 'results/hits.csv')
+    hit_ids = {h['source_id'] for h in hits if not h['prior']}
+    hit_threads = {docs[k]['thread_id'] for k in hit_ids}
+    for scope, subset in (
+            ('direct_hit', [r for r in rows if r['source_id'] in hit_ids]),
+            ('expand_thread', [r for r in rows if r['thread_id'] in hit_threads])):
+        positive = [r for r in subset if r['ever_reported_positive']]
+        results.append(dict(scope=scope, members=' '.join(r['pair'] for r in positive),
+                            **identify(positive)))
+    reviewed = {x['thread_id'] for x in rows + paths}
+    counts = dict(actions=len(set(r['case'] for r in rows)), pairs=len(rows),
+                  path_rows=len(paths), path_sources=len(set(x['source_id'] for x in paths)),
+                  paths_direct_year=sum(x['year_basis'] == 'direct' for x in paths),
+                  union_source_ids=len(set(x['source_id'] for x in rows + paths)),
+                  threads=len(reviewed), families=len(set(x['family'] for x in rows + paths)),
+                  thread_comments=sum(x['thread_id'] in reviewed and x['kind']=='comment' for x in docs.values()),
+                  direct_hit_pairs=sum(x['source_id'] in hit_ids for x in rows),
+                  thread_hit_pairs=sum(x['thread_id'] in hit_threads for x in rows))
     out.mkdir(parents=True, exist_ok=True)
-    for name, table in [('alternatives', rows), ('evidence', spans), ('bounds', results)]:
+    for name, table in [('alternatives', rows), ('evidence', spans), ('bounds', results), ('paths', paths), ('replay', list(replay(rows)))]:
         write(out / (name + '.csv'), table)
-    for path in ('retrieve.py', 'evaluate.py', 'decisions.psv', 'alternatives.psv'):
+    for path in ('retrieve.py', 'evaluate.py', 'decisions.psv', 'alternatives.psv', 'paths.psv'):
         fp[str((HERE / path).relative_to(ROOT))] = checksum(HERE / path)
     (out / 'inputs.json').write_text(json.dumps(fp, indent=2) + '\n')
-    print(results[6])
+    (out / 'counts.json').write_text(json.dumps(counts, indent=2) + '\n')
+    print(counts)
 
 
 if __name__ == '__main__':
