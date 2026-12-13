@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loginReturnTerminal, orphanLoginTerminals } from "./login-terminals.mjs";
+import { loginReturnTerminal, orphanLoginTerminals, pruneLoginReturns } from "./login-terminals.mjs";
 
 const login = { id: "terminal:a", kind: "terminal", terminalKind: "agent-login", workspace: "" };
 const shell = { id: "terminal:b", kind: "terminal", terminalKind: "shell", workspace: "" };
@@ -23,7 +23,20 @@ test("the authorization page leads back to its open login terminal", () => {
   const returns = { "tab-1": "terminal:a" };
   assert.equal(loginReturnTerminal(returns, "tab-1", [login, page]), login);
   assert.equal(loginReturnTerminal(returns, "tab-2", [login, page]), null);
+  assert.equal(loginReturnTerminal(returns, "tab-1", [login]), null);
+  assert.equal(loginReturnTerminal(returns, "tab-1", [login, { ...page, login: false }]), null);
   assert.equal(loginReturnTerminal(returns, "tab-1", [{ ...login, closed: true }, page]), null);
   assert.equal(loginReturnTerminal(returns, "tab-1", [page]), null);
   assert.equal(loginReturnTerminal(undefined, "tab-1", [login]), null);
+});
+
+test("a return survives an unseen page but expires when the page or terminal closes", () => {
+  const returns = { "tab-1": login.id };
+  const open = [login, page];
+  assert.equal(pruneLoginReturns(returns, [login], [login, shell]), returns);
+  assert.equal(pruneLoginReturns(returns, [login], open), returns);
+  assert.deepEqual(pruneLoginReturns(returns, open, [login]), {});
+  assert.deepEqual(pruneLoginReturns(returns, open, [page]), {});
+  assert.deepEqual(pruneLoginReturns(returns, open, [page, { ...login, closed: true }]), {});
+  assert.deepEqual(pruneLoginReturns(returns, open, [login, { ...page, login: false }]), {});
 });

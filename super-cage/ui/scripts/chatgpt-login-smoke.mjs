@@ -377,3 +377,6 @@ try {
 } finally {
   await reconnectingGuest.browser.close();
 }
+
+// Exercise the terminal-to-browser handoff in the same authorization check.
+await import("./agent-login-return-smoke.mjs");

@@ -368,6 +368,12 @@ export function TerminalView({
   visibleRef.current = visible;
   const focusedRef = useRef(focused);
   focusedRef.current = focused;
+  // A login page can become visible through the browser stream before the
+  // HTTP reply. Leaving the terminal cancels only the requested focus change.
+  const loginFocusRevision = useRef(0);
+  React.useLayoutEffect(() => {
+    if (!visible || !focused || session.closed) loginFocusRevision.current++;
+  }, [visible, focused, session.closed]);
   // Told of every output frame (main.jsx: "正在打开 Codex…" until the first).
   const outputRef = useRef(onOutput);
   outputRef.current = onOutput;
@@ -415,9 +421,10 @@ export function TerminalView({
         openExternalTerminalLink(uri);
         return;
       }
+      const revision = ++loginFocusRevision.current;
       try {
         const tab = await api(`/terminals/${session.id}/login-link`, { url: uri });
-        if (!disposed && visibleRef.current && focusedRef.current) onLoginTab?.(tab);
+        if (!disposed) onLoginTab?.(tab, revision === loginFocusRevision.current && !closedRef.current);
       } catch (error) { if (!disposed) onStatus(error.message); }
     };
     activateLoginRef.current = activateLogin;

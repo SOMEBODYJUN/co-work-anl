@@ -38,7 +38,7 @@ import { MagpieHeader, isMagpieDirectAvailable, isMagpieTab } from "./magpie-pan
 import { OrcaPairModal } from "./orca-panel";
 import { AccountProvider, AccountGate, useAccount } from "./account";
 import { BrowserHeader, BrowserTabRail, TerminalHeader, ExpandSidebar, ExpandPane } from "./pane-headers";
-import { loginReturnTerminal } from "./login-terminals.mjs";
+import { loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
 import { BrowserDataHost, openBrowserData } from "./browser-data-launcher";
 import { useDownloadNotifications, useDesktopFiles } from "./browser-downloads";
 import { BrowserUploads } from "./browser-uploads";
@@ -711,6 +711,12 @@ function App() {
   // Authorization page tab id -> the login terminal it was opened from, so
   // the page can lead back there with the code it shows (login-terminals.mjs).
   const [loginReturns, setLoginReturns] = useState({});
+  const previousLoginTabs = useRef(tabs);
+  useEffect(() => {
+    const live = pruneLoginReturns(loginReturns, previousLoginTabs.current, tabs);
+    previousLoginTabs.current = tabs;
+    if (live !== loginReturns) setLoginReturns(live);
+  }, [tabs, loginReturns]);
   // Herdr tab id -> how many times it was attached again (its view's key).
   const [herdrViews, setHerdrViews] = useState({});
   const createTerminal = async (path, kind, options, retrying) => {
@@ -2481,9 +2487,9 @@ function App() {
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
                         onCodexDeviceLogin={() => openCodexDeviceLogin(tab.id)}
-                        onLoginTab={({ id }) => {
+                        onLoginTab={({ id }, focus) => {
                           setLoginReturns((previous) => previous[id] === tab.id ? previous : { ...previous, [id]: tab.id });
-                          showBrowserResult({ id, kind: "web", login: true, incognito: true, title: "账号授权" });
+                          if (focus) showBrowserResult({ id, kind: "web", login: true, incognito: true, title: "账号授权" });
                         }}
                         onControls={(control) =>
                           control

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
 for (const [format, base] of [
+  ["printed", "https://accounts.google.com/o/oauth2/v2/auth"],
+  ["OSC 8", "https://auth.openai.com/oauth/authorize"],
   ["printed", "https://claude.ai/oauth/authorize"],
   ["printed", "https://claude.com/cai/oauth/authorize"],
   ["OSC 8", "https://claude.com/cai/oauth/authorize"],
@@ -17,14 +19,14 @@ for (const [format, base] of [
     });
     await page.routeWebSocket("**/api/**", socket => {
       if (!socket.url().includes("/terminals/")) return socket.close();
-      socket.send(Buffer.from(format === "printed" ? url : `\x1b]8;;${url}\x07Open Claude\x1b]8;;\x07`));
+      socket.send(Buffer.from(format === "printed" ? url : `\x1b]8;;${url}\x07Sign in\x1b]8;;\x07`));
     });
     await page.reload();
-    await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+    await page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true }).click();
     await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
     await page.getByRole("menuitem", { name: "普通终端", exact: true }).click();
     const row = page.locator(".xterm-rows > div").first();
-    await row.filter({ hasText: format === "printed" ? new URL(url).host : "Open Claude" }).waitFor();
+    await row.filter({ hasText: format === "printed" ? new URL(url).host : "Sign in" }).waitFor();
     const rect = await row.boundingBox();
     await page.mouse.move(rect.x + 20, rect.y + rect.height / 2);
     await page.waitForFunction(() => !!document.querySelector(".xterm-cursor-pointer"));
@@ -32,6 +34,7 @@ for (const [format, base] of [
     await page.mouse.down();
     await page.mouse.up();
     await page.getByRole("tab", { name: /账号授权/ }).waitFor();
+    await page.getByRole("button", { name: "回到登录终端", exact: true }).waitFor();
     assert.deepEqual(opened, [{ url }]);
     assert.equal(page.context().pages().length, 1);
     assert.deepEqual(errors, []);

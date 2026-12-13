@@ -23,6 +23,21 @@ export function orphanLoginTerminals(tabs, projects = [], projectGroups = []) {
 // once that terminal has ended or been closed.
 export function loginReturnTerminal(returns, browserTabId, tabs) {
   const id = browserTabId ? returns?.[browserTabId] : "";
-  if (!id) return null;
-  return (tabs || []).find((tab) => tab.id === id && tab.kind === "terminal" && !tab.closed) || null;
+  if (!id || !tabs?.some((tab) => tab.id === browserTabId && tab.login)) return null;
+  return tabs.find((tab) => tab.id === id && tab.kind === "terminal" && !tab.closed) || null;
+}
+
+// An HTTP reply can precede the first browser snapshot of a background
+// login. Keep that association until its page disappears or its terminal ends.
+export function pruneLoginReturns(returns, previous, tabs) {
+  const entries = Object.entries(returns);
+  if (!entries.length) return returns;
+  const current = new Map(tabs.map((tab) => [tab.id, tab]));
+  const live = entries.filter(([pageId, terminalId]) => {
+    const terminal = current.get(terminalId);
+    if (terminal?.kind !== "terminal" || terminal.closed) return false;
+    const page = current.get(pageId);
+    return page ? page.login : !previous.some((tab) => tab.id === pageId);
+  });
+  return live.length === entries.length ? returns : Object.fromEntries(live);
 }
