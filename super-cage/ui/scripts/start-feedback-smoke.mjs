@@ -6,11 +6,12 @@ let releaseStart;
 const startGate = new Promise(resolve => { releaseStart = resolve; });
 let starts = 0;
 const loading = page.getByRole("button", { name: "正在处理…", exact: true });
+const start = page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true });
 const assertLoading = async () => {
   await loading.waitFor({ timeout: 500 });
   assert.equal(await loading.isDisabled(), true);
   assert.equal(await page.getByRole("dialog").count(), 0);
-  await page.getByRole("heading", { name: "正在准备 Super Cage 环境", exact: true }).waitFor({ timeout: 500 });
+  await page.getByRole("heading", { name: "正在准备 Codex Cage 环境", exact: true }).waitFor({ timeout: 500 });
 };
 try {
   await page.route("**/api/start", async route => {
@@ -19,7 +20,7 @@ try {
     await route.fulfill({ json: { id: "delayed-start" } });
   });
   const startRequested = page.waitForRequest("**/api/start");
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+  await start.click();
   await startRequested;
   await assertLoading();
   const startResponse = page.waitForResponse("**/api/start");
@@ -33,12 +34,12 @@ try {
   await page.locator(".welcome-subtitle").getByText("正在准备测试环境…", { exact: true }).waitFor();
   await assertLoading();
   state.status.job = { ...state.status.job, running: false, error: "测试启动失败" };
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).waitFor();
+  await start.waitFor();
 
   await page.route("**/api/start", route => route.fulfill({ status: 503, contentType: "text/plain; charset=utf-8", body: "测试请求失败" }));
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+  await start.click();
   await page.getByText("测试请求失败", { exact: true }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).isEnabled(), true);
+  assert.equal(await start.isEnabled(), true);
 
   assert.equal(state.requests.some(request => request.path === "/host/git"), false);
   assert.deepEqual(errors, []);

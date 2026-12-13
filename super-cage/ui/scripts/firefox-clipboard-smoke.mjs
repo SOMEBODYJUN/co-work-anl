@@ -19,6 +19,16 @@ const { browser, page, state, errors } = await createWorkbench({
   },
   async beforeNavigate(page, state) {
     Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13", keyboard: "mac" });
+    await page.addInitScript(() => {
+      window.CustomEvent = class extends window.CustomEvent {
+        constructor(type, options) {
+          super(type, options);
+          if (type === "clipboard" && this.detail?.text === "unrequested selection") {
+            window.testFirefoxSelectionReceived = true;
+          }
+        }
+      };
+    });
     await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: true } }));
     await page.route("**/api/firefox/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only", display_scale: 1 } }));
   },
@@ -63,9 +73,10 @@ try {
 
   // A remote selection may change without the user asking to copy it.
   display.clipboard("unrequested selection");
-  await page.waitForTimeout(80);
+  await page.waitForFunction(() => window.testFirefoxSelectionReceived);
   assert.deepEqual(copied, []);
   await page.keyboard.press("Control+c");
+  await until(() => display.stats.keys.some(key => key.symbol === 99 && !key.down));
   display.clipboard("copied Firefox text");
   await until(() => copied.length === 1);
   assert.equal(copied[0], "copied Firefox text");
