@@ -207,9 +207,9 @@ for (const mode of ["light", "dark"]) {
     checks.push(mode + ": closing a live bound tab archives after the confirm");
 
     // 6. Restore it, and purge the external one, from the archived list.
-    // Reveal the row's actions after the recently closed tab is removed.
-    await sidebar.getByRole("button", { name: rowName(title.external) }).hover();
-    await sidebar.locator('[data-tab-id$="000000000004"]').getByRole("button", { name: "归档" }).click();
+    await sidebar.getByRole("button", { name: rowName(title.external) }).click();
+    await pane.getByRole("heading", { name: title.external }).waitFor();
+    await pane.getByRole("button", { name: "归档会话", exact: true }).click();
     await page.getByRole("dialog").getByText(/不会停止其他进程中的 Codex/).waitFor();
     await page.getByRole("dialog").getByRole("button", { name: "归档会话" }).click();
     await sidebar.getByRole("button", { name: rowName(title.external) }).waitFor({ state: "detached" });
