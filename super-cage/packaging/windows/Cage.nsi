@@ -727,6 +727,22 @@ Section "Codex Cage" Main
   ${If} ${Errors}
     ${If} $BackupDir != ""
       Call RestorePreservedFiles
+    ${Else}
+      ; A locked empty directory can prevent the first rename. Finish only
+      ; this unpublished transaction so a retry can reuse the same path.
+      nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\installation-files.ps1" -Operation cancel-fresh -Target "$INSTDIR" -Source "$StageDir" -Receipt "$TransactionRecord" $DiagnosticArguments'
+      Pop $0
+      Pop $1
+      StrCpy $HelperExit $0
+      Call WriteInstallDiagnostic
+      ${If} $0 != 0
+        DetailPrint "$1"
+        SetErrorLevel 2
+        Abort "首次安装未能完成。请保留 $StageDir 和 $TransactionRecord，以便恢复。"
+      ${EndIf}
+      RMDir /r "$StageDir"
+      SetErrorLevel 2
+      Abort "无法写入安装目录，请检查目录权限并关闭占用目录的程序后重试。"
     ${EndIf}
     RMDir /r "$StageDir"
     SetErrorLevel 2

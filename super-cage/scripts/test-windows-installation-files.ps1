@@ -132,6 +132,16 @@ function Test-InstallerTransaction {
     $controller = $null
     try {
         [IO.Directory]::CreateDirectory($target) | Out-Null
+        # A process whose working directory is the empty destination keeps
+        # Windows from removing it before the atomic first-install rename.
+        $previousDirectory = [IO.Directory]::GetCurrentDirectory()
+        try {
+            [IO.Directory]::SetCurrentDirectory($target)
+            Run-Fixture $setup @('/S','/DESKTOPSHORTCUT=0','/STARTMENUSHORTCUT=0',"/DIAGNOSTICS=`"$report`"","/D=$target") 2
+        } finally { [IO.Directory]::SetCurrentDirectory($previousDirectory) }
+        Check ((Get-Content -LiteralPath $report -Raw | ConvertFrom-Json).phase -eq 'publishing_application') 'NSIS failed before reaching the locked destination.'
+        Check (!(Test-Path -LiteralPath ($target + '.cage-installation.json'))) 'NSIS blocked retry after a failed first-install rename.'
+        Check (!(Test-Path $key) -and !(Test-Path -LiteralPath (Join-Path $target 'program.txt'))) 'NSIS published a blocked first installation.'
         Run-Fixture $setup @('/S','/DESKTOPSHORTCUT=0','/STARTMENUSHORTCUT=0',"/DIAGNOSTICS=`"$report`"","/D=$target")
         Check ((Get-Content (Join-Path $target 'program.txt') -Raw) -eq 'fixture') 'NSIS did not publish its text payload.'
         Check (!(Test-Path -LiteralPath ($target + '.cage-installation.json'))) 'NSIS left the first-install receipt unfinished.'
@@ -232,7 +242,18 @@ try {
     Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
     $transfer = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
     Check (!$transfer.backupPath -and @($transfer.moves).Count -eq 0) 'First install invented a backup or personal file transfer.'
+    Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$old,'-Receipt',$receipt) 1
+    Check (Test-Path -LiteralPath $receipt) 'A mismatched stage canceled an active transaction.'
+    Write-File (Join-Path $old 'late.txt') 'personal data'
+    Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt)
+    Check (!(Test-Path -LiteralPath $receipt)) 'The unpublished first installation left a blocking receipt.'
+    Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt) 1
+    Check (!(Test-Path -LiteralPath $receipt) -and (Get-Content -LiteralPath (Join-Path $old 'late.txt') -Raw) -eq 'personal data') 'A changed destination was treated as an empty first installation.'
+    Remove-Item -LiteralPath (Join-Path $old 'late.txt')
+    Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
     [IO.Directory]::Delete($old); [IO.Directory]::Move($stage, $old)
+    Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt) 1
+    Check (Test-Path -LiteralPath $receipt) 'Cancellation removed the receipt of an already published installation.'
     Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt) -WithoutFileHash
     Check (!(Test-Path -LiteralPath $receipt)) 'First install did not finish its transaction.'
 
@@ -317,6 +338,8 @@ try {
     Write-File (Join-Path $old 'project.txt') 'rollback project'
     Write-File (Join-Path $old 'CageData/state/lima/disk') 'rollback disk'
     Prepare $old $stage $receipt
+    Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt) 1
+    Check (Test-Path -LiteralPath $receipt) 'First-install cancellation removed an update receipt.'
     $backup = $old + '-backup'
     [IO.Directory]::Move($old, $backup)
     Remove-Item -LiteralPath $stage -Recurse
@@ -328,7 +351,7 @@ try {
     Check ((Get-Content (Join-Path $old 'CageData/state/lima/disk') -Raw) -eq 'rollback disk') 'Failed replacement changed CageData.'
     $stage = Join-Path $scenario 'staged-again'; App $stage 'new'
     $locked = [IO.File]::Open((Join-Path $old 'program.txt'), 'Open', 'ReadWrite', 'None')
-    try { Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt) 1 }
+    try { Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt,'-Backup',$backup) 1 }
     finally { $locked.Dispose() }
     Check ((Get-Content (Join-Path $old 'project.txt') -Raw) -eq 'rollback project') 'Failed preparation changed a locked project.'
     $fresh = Join-Path $root 'fresh'; App $fresh 'fresh'

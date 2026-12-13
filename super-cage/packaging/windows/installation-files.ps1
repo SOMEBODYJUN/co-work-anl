@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('prepare', 'move', 'restore', 'cleanup', 'complete', 'uninstall', 'detach', 'attach')][string]$Operation,
+    [Parameter(Mandatory)][ValidateSet('prepare', 'move', 'restore', 'cleanup', 'complete', 'cancel-fresh', 'uninstall', 'detach', 'attach')][string]$Operation,
     [Parameter(Mandatory)][string]$Target,
     [string]$Source,
     [string]$Receipt,
@@ -190,8 +190,21 @@ function Save-Transfer($Transfer) {
     } finally { if (Test-Path -LiteralPath $temporary) { [IO.File]::Delete($temporary) } }
 }
 
+function Read-TransferReceipt {
+    # Validate and hash the same receipt. If it changes before deletion,
+    # Remove-MatchingFile leaves the replacement for the next recovery.
+    $receiptStream = Open-ReadLocked $Receipt
+    try {
+        $hash = Stream-Hash $receiptStream
+        $reader = [IO.StreamReader]::new($receiptStream, [Text.Encoding]::UTF8)
+        try { $transfer = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+        return @{hash = $hash; transfer = $transfer}
+    } finally { $receiptStream.Dispose() }
+}
+
 function Complete-Transfer {
-    $transfer = Get-Content -LiteralPath $Receipt -Raw -Encoding UTF8 | ConvertFrom-Json
+    $record = Read-TransferReceipt
+    $transfer = $record.transfer
     if ($transfer.kind -ne 'cage-installation' -or !(Test-Path -LiteralPath (Join-Path $Target $identityName))) { throw '安装目录尚未恢复，事务回执已保留。' }
     if ($transfer.backupPath -and (Test-Path -LiteralPath $transfer.backupPath)) { throw ('旧目录仍需恢复，事务回执已保留：' + $transfer.backupPath) }
     foreach ($entry in $transfer.moves) {
@@ -199,8 +212,10 @@ function Complete-Transfer {
         $relative = if ($entry.state -eq 'moved') { $entry.destination } else { $entry.path }
         if (!(Get-Item -LiteralPath (Join-Path $Target $relative) -Force -ErrorAction SilentlyContinue)) { throw ('个人文件尚未恢复，事务回执已保留：' + $relative) }
     }
-    $receiptStream = Open-ReadLocked $Receipt
-    try { $hash = Stream-Hash $receiptStream } finally { $receiptStream.Dispose() }
+    Remove-TransferReceipt $record.hash
+}
+
+function Remove-TransferReceipt([string]$Hash) {
     Remove-MatchingFile (Split-Path $Receipt -Parent) (Split-Path $Receipt -Leaf) $hash
     if (Test-Path -LiteralPath $Receipt) { throw '安装回执在完成期间发生变化，已保留待核对。' }
 }
@@ -234,15 +249,18 @@ if ($Operation -eq 'prepare') {
     $directories = @()
     $recovery = 'Cage-preserved-files/' + [guid]::NewGuid().ToString('N')
     $programDirectories = Directory-Paths @($current.Keys)
+    if ($Source) { $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar) }
     if ($Source -and (Test-Path -LiteralPath $Source -PathType Container)) {
         $diagnosticStep = 'scanning_previous_installation'
-        $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar)
         $previous = Read-FileManifest (Join-Path $Source $manifestName)
         $previousDirectories = Directory-Paths @($previous.Keys)
         $pending = [Collections.Generic.Queue[string]]::new()
         $pending.Enqueue($Source)
         while ($pending.Count) {
           foreach ($entry in Get-ChildItem -LiteralPath $pending.Dequeue() -Force) {
+            # A fresh target may have changed while NSIS unpacked the payload.
+            # There is no backup or transfer phase for this installation.
+            if (!$Backup) { throw '目标目录已不为空，原文件已保留。请重新选择目录。' }
             $relative = Relative-Path $Source $entry.FullName
             if ($relative -in $KeepInPlace) { continue }
             $isLink = [bool]($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)
@@ -393,6 +411,21 @@ if ($Operation -eq 'prepare') {
 } elseif ($Operation -eq 'complete') {
     $diagnosticStep = 'completing_transaction_receipt'
     Complete-Transfer
+} elseif ($Operation -eq 'cancel-fresh') {
+    # A failed first-install rename leaves the staged program intact and
+    # cannot have moved any personal files. Never cancel an update this way.
+    $diagnosticStep = 'canceling_unpublished_installation'
+    $record = Read-TransferReceipt
+    $transfer = $record.transfer
+    if ($Source) { $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar) }
+    if (!$Source -or $transfer.kind -ne 'cage-installation' -or $transfer.version -ne 1 -or
+        $transfer.installPath -ne $Target -or $transfer.stagePath -ne $Source -or $transfer.backupPath -or
+        $transfer.moves.Count -or $transfer.files.Count -or $transfer.directories.Count -or
+        !(Test-Path -LiteralPath (Join-Path $Source $identityName) -PathType Leaf) -or
+        (Test-Path -LiteralPath (Join-Path $Target $identityName))) {
+        throw '无法确认首次安装是否已写入目标目录，事务回执已保留。'
+    }
+    Remove-TransferReceipt $record.hash
 } else {
     # The payload list comes from this uninstaller's embedded build manifest.
     $diagnosticStep = 'reading_uninstall_manifest'
