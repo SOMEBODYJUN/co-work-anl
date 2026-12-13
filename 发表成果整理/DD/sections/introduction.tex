@@ -1,67 +1,78 @@
 \section{引言}\label{sec:intro}
 
-近端点算法通过逐步求解隐式包含寻找集合值算子的零点。
-Martinet~\cite{Martinet1970} 对变分不等式的正则化与
-Rockafellar~\cite{Rockafellar1976} 对极大单调算子的分析奠定了经典理论。
-其中，单调性提供距离下降，极大性保证近端步存在。削弱单调性之后，这两个问题需要分别处理。
+\subsection{问题的由来}
 
-Luke、Tam~\cite{LukeTam2025} 在局部图上引入次单调性，
-将其与度量次正则性、局部预解式覆盖及定位条件结合，证明了所选近端序列的局部 $R$ 线性收敛。
-其定理~1 还将截断算子值及逆像表示为弱凸函数的受限下水平集，
-其中零值的逆像给出局部零点集。在一般函数尺度上，
-Lauster、Luke~\cite[定理~16、引理~17、推论~19]{LausterLuke2021}
-利用正则性函数与可和比较序列分析不动点迭代；
-Li、Mordukhovich~\cite[定理~7.3]{LiMordukhovich2012}
-则在单调近端框架中由 H\"older 度量次正则性推导收敛速率。
-
-Alcantara~\cite[命题~3.4、注~3.5]{Alcantara2026} 研究退化预条件近端方法，
-其普通近端特例给出与本文 DD1 部分重合的步长界与收缩估计。
-本文比较限于该特例中的明确充分条件。
-Brito、Lara、Yuan~\cite[定理~3.1、推论~3.12]{BritoLaraYuan2026}
-从零点处的星单调性或二次径向条件出发，利用同伦先验有界性与不动点定理证明预解式满射。
-对于整体结构便于检验的算子，这类全局存在条件可用于补充局部收敛分析。
-
-本文关心同一次近端迭代中，次单调性缺陷与残差正则性究竟能互相补偿多少。
-以下均在欧氏空间 $H=\R^n$ 中讨论，$F:H\rightrightarrows H$，
-$S\subseteq\zer F$ 非空闭，其中
-\[
- \zer F=\{x:0\in F(x)\},\qquad d(x)=\dist(x,S),\qquad
- P_S(x)=\{p\in S:\norm{x-p}=d(x)\}.
-\]
-记完整算子值的残差与预解式为
-\begin{equation}\label{eq:intro-notation}
- r_F(y)=\inf_{v\in F(y)}\norm v,\qquad
- J_\lambda=(I+\lambda F)^{-1},\qquad
- y\in J_\lambda(x)\ \Longleftrightarrow\ x-y\in\lambda F(y).
+在实 Hilbert 空间中，求集合值算子 $F$ 的零点时，近端点算法从当前点 $x$ 出发，
+取 $y$ 使 $x-y\in\lambda F(y)$，其中 $\lambda>0$。对任意零点 $p$，有
+\begin{equation}\label{eq:intro-identity}
+ \norm{y-p}^2+\norm{x-y}^2=\norm{x-p}^2-2\ip{x-y}{y-p}.
 \end{equation}
-空集的下确界取 $+\infty$。允许从预解式中选定子关系
-$\mathcal J(x)\subseteq J_\lambda(x)$；所有结论针对每个允许输出，
-残差始终由完整的 $F(y)$ 计算。
+在 Martinet~\cite{Martinet1970} 和 Rockafellar~\cite{Rockafellar1976} 开创的经典理论中，
+单调性保证右端的内积非负，极大单调性保证每一步都有解。
+对非单调算子，内积可能为负。若同时知道残差 $\dist(0,F(y))$ 能够控制
+$y$ 到解集的距离，式~\eqref{eq:intro-identity} 还能否给出距离收缩？
+反过来，若要把距离缩短到原来的给定比例，残差界应当多强？
 
-对给定的 $\lambda$，DD1 通过正则指数 $L$ 和次单调指数 $\sigma$ 量化两项条件。
-定义~\ref{def:dd1-indices}给出这两个量，定义~\ref{def:dd1-margin}给出双向临界函数。
-定理~\ref{thm:dd1}与定理~\ref{thm:dd12}分别求正向和反向补偿。
-统一严格余量给出有限长度与线性收敛。区间余量还给出两个全局点收敛定理，
-分别适用于闭凸解集上的一步估计与一般闭解集上的两步估计。
-DD2 将线性残差界推广为 $d(y)\le\psi(r_F(y))$，
-用三段函数判定单步下降，并给出点收敛和有限长度的不同条件。
-DD3 证明下面的存在引理，再与前两章的轨道定理结合。
-最后一章从原算子信息反求 $\lambda$，并处理逐步变化的 $\lambda_k$。
+Pennanen~\cite{Pennanen2002} 利用逆映射的局部 Lipschitz 性研究非单调近端点算法的局部线性收敛。
+Combettes 和 Pennanen~\cite{CombettesPennanen2004} 研究了余次单调算子的非精确松弛近端迭代。
+Bauschke、Moursi 和 Wang~\cite{Bauschke2021} 刻画了广义单调性与预解式平均性之间的关系，
+Evens 等~\cite{Evens2025} 则在预条件近端点法与 Douglas--Rachford 分裂中研究半单调性。
+在误差界方面，Li 和 Mordukhovich~\cite{LiMordukhovich2012} 从 H\"older 度量次正则性推导近端方法的收敛速率，
+Rockafellar~\cite{Rockafellar2023} 考察了变度量近端点法中的次正则性与线性收敛。
+Lauster 和 Luke~\cite{LausterLuke2021} 将一般正则性函数与可和比较序列用于不动点迭代。
 
-\begin{lemma}[近端存在引理]\label{lem:existence}
-设 $F:\R^n\rightrightarrows\R^n$ 处处非空，$S\subseteq\zer F$ 非空闭，$c>0$。
-对每个 $\mu\in(0,c]$，给定 $\Phi_\mu:[0,\infty)\to\R$。
-假设任意 $y\in\R^n$、$u\in F(y)$ 及 $\mu\in(0,c]$，
-令 $z=y+\mu u$、$t=d(z)$，均存在 $p_z\in P_S(z)$ 使
-\begin{equation}\label{eq:global-anchor}
- \ip{z-y}{y-p_z}\ge\Phi_\mu(t).
+与本文的单步计算最接近的是 Luke 和 Tam~\cite{LukeTam2025} 以及
+Alcantara~\cite{Alcantara2026} 的结果。
+前者在假设~2(d)(ii) 中限制局部次单调性常数，再由度量次正则性证明所选近端序列局部 $R$ 线性收敛。
+其定理~1 还将局部算子值及逆像表示为弱凸函数的受限下水平集。
+后者把退化预条件近端迭代写成前向迭代，在普通近端情形下给出了式~\eqref{eq:intro-identity}
+对应的距离因子。两篇工作的图上条件、所用零点和近端点存在性假设各有不同。
+
+\subsection{两个控制函数与分段阈值}
+
+固定非空闭零点集 $S$，记 $d(x)=\dist(x,S)$。对给定的近端对 $(x,y)$，
+我们只要求存在 $x$ 在 $S$ 中的一个最近点 $p$，使
+\begin{equation}\label{eq:intro-controls}
+ \ip{x-y}{y-p}\ge\Phi(d(x)),\qquad
+ d(y)\le\psi\bigl(\dist(0,F(y))\bigr).
 \end{equation}
-又设对每个有限 $R\ge0$，
-\begin{equation}\label{eq:global-defect}
- D_c(R)=\sup_{\substack{0<\mu\le c\\0\le t\le R}}[-\Phi_\mu(t)]_+<\infty.
-\end{equation}
-若 $F$ 下半连续且取非空闭凸值，或 $F$ 上半连续且取非空紧凸值，则
-$\ran(I+cF)=\R^n$。
-\end{lemma}
-引理的证明置于第~\ref{sec:dd3}~节。条件~\eqref{eq:global-defect}
-要求整个参数区间上的一致有界性，正则性函数 $\psi$ 不参与存在性证明。
+第一个函数 $\Phi$ 控制一步的方向，第二个函数 $\psi$ 把原算子残差换成距离上界。
+若 $\psi(\rho)=\ell\rho$，记 $L=\ell/\lambda$。
+将内积下界统一写成 $-\sigma d(x)^2$ 后，几种显式收缩条件可按表~\ref{tab:comparison} 比较。
+
+\begin{table}[htb]
+\centering
+\caption{普通近端点算法的显式收缩条件。各行只比较同一归一化下的常数。}\label{tab:comparison}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+来源 & 关于 $\sigma$ 的条件 & 估计所用的条件\\
+\midrule
+Luke 与 Tam~\cite[定理~2]{LukeTam2025} & $\sigma<1/[2(1+L)^2]$ & 局部受限图上的成对条件\\
+Alcantara~\cite[注~3.5]{Alcantara2026} & $\sigma<1/(2L^2)$ & 普通近端特例，权重固定为 $1$\\
+定理~\ref{thm:dd1} & $\sigma<T(L)$ & 每个近端对可选一个最近零点\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+考虑式~\eqref{eq:intro-identity} 左端的 $\norm{y-p}$。
+由最近点的定义和三角不等式，它有两个下界 $d(y)$ 与 $\norm{x-y}-d(x)$。
+将后一个下界与残差界合用，在 $0<L<1/2$ 时可将阈值提高到 $(1-L)/L^2$。
+在 $L\ge1/2$ 时仍为 $1/(2L^2)$。Alcantara 的命题~3.4 允许改变权重。
+第~\ref{sec:dd1}~节将给出射线例的具体权重，并说明在全域条件下，
+该命题也能涵盖步长估计所给出的严格收缩范围。
+
+\subsection{从距离下降到点收敛}
+
+若缺陷比仅在趋近零点时逼近阈值，距离可能逐步下降而步长之和发散。
+此时，迭代点能否收敛到同一个零点，取决于沿解集的运动能否得到控制。
+第~\ref{sec:global}~节证明，闭凸集的投影不等式可以控制这种运动。
+在 $0<L<1/2$ 的分支上，若解集在其闭仿射包中含有内球，还能恢复 $R$ 线性收敛。
+一般闭集上的反例则引出对相邻两步的联合估计。
+
+第~\ref{sec:dd2}~节将目标改为 $d(y)\le\varphi(d(x))$。
+这里 $\varphi$ 由所需的下降幅度预先指定，$\Phi$ 与 $\psi$ 仍是式~\eqref{eq:intro-controls}
+中的两个控制函数。我们给出三段补偿公式，并用一族平面旋转比较两种轨道长度估计。
+第~\ref{sec:dd3}~节讨论在何种条件下近端包含有解，以及如何根据原算子的性质逐步选择 $\lambda$。
+带双线性耦合的非凸非凹鞍点问题给出这一参数选择的具体应用。

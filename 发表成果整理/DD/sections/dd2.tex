@@ -1,196 +1,185 @@
-\section{DD2：一般函数补偿}\label{sec:dd2}
+\section{一般残差界下的三段补偿与轨道长度}\label{sec:dd2}
 
-本节用正则性函数 $\psi$ 代替线性误差界，并给出指定下降目标 $\varphi$ 时的三段补偿条件。
+若误差界为 $a\le\rho^{1/m}$、$m>1$，则 $a/\rho$ 在零点附近可能无界。
+此时合理的目标往往随距离改变。例如，$t/(1+t)$ 严格小于 $t$，两者之比却趋于 $1$。
+本节先指定目标 $\varphi(t)$，再求 $\Phi$ 与 $\psi$ 应当满足什么条件。
 
-\subsection{定义与三段补偿}
+\subsection{指定下降目标时的双向补偿}
 
-\begin{definition}[一般正则性与方向下界]\label{def:dd2-controls}
-沿用定义~\ref{def:dd1-pair} 的允许近端对。设 $\Phi:[0,R]\to\R$ 有限且 $\Phi(0)=0$，
-$\psi:D_\psi\to[0,\infty)$ 有限，$0\in D_\psi\subseteq[0,\infty)$。
-一般函数条件为
-\begin{equation}\label{eq:dd2-assumptions}
- \rho\in D_\psi,\qquad
- a\le\psi(\rho),\qquad
- \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(t).
-\end{equation}
-$\psi$ 可以非单调，式中使用完整真残差 $\rho$。
-\end{definition}
+沿用假设~\ref{def:dd2-controls}，并设 $\Phi(0)=0$。若一步未达到目标，
+即 $a>\varphi(t)$，那么必有 $\psi(\rho)>\varphi(t)$。
+即使 $\psi$ 不单调，这一严格超水平集的下确界仍能给出步长下界。
 
-\begin{definition}[下降目标与残差下界]\label{def:dd2-target}
-给定 $\varphi:[0,R]\to[0,R]$，满足 $\varphi(0)=0$ 和
-$0\le\varphi(t)<t$（$0<t\le R$）。对 $0<t\le R$，定义
+\begin{definition}[下降目标与归一化尺度]\label{def:dd2-target}
+设 $\varphi:[0,R]\to[0,R]$ 满足 $\varphi(0)=0$、$0\le\varphi(t)<t$（$0<t\le R$）。
+对 $t>0$，令
 \begin{equation}\label{eq:dd2-normalization}
- r(t)=\frac{\varphi(t)}t,\qquad
- z(t)=\frac{\lambda}{t}\inf\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\}.
+ E_t=\{\xi\in D_\psi:\psi(\xi)>\varphi(t)\},\quad
+ \alpha_t=\inf E_t,\quad r(t)=\frac{\varphi(t)}t,\quad z(t)=\frac{\lambda\alpha_t}t .
 \end{equation}
-其中空集下确界为 $+\infty$。
 \end{definition}
+
+若 $E_t=\varnothing$，残差界已保证 $a\le\varphi(t)$。
+否则一旦 $a>\varphi(t)$，就有 $s/t\ge z(t)$。
+若 $\alpha_t\notin E_t$，则此不等式严格成立。
+例如，当 $\psi$ 是 $[0,\infty)$ 到自身的严格递增同胚时，
+$\alpha_t=\psi^{-1}(\varphi(t))\notin E_t$。
 
 \begin{definition}[三段补偿函数]\label{def:dd2-compensation}
-对 $0\le r<1$ 和 $z\ge0$，定义
+令 $\dom\Sigma=\{(r,z):0\le r<1,\ 0\le z<\infty,\ r\ge1/2\ \text{或}\ z\ge1-r\}$，
+并定义
 \begin{equation}\label{eq:dd2-sigma}
- \boxed{\Sigma(r,z)=
+ \Sigma(r,z)=
  \begin{cases}
  (r^2+z^2-1)/2,&1-r\le z\le1+r,\\
  z(z-1),&z>1+r,\\
- r(r-1),&0\le z<1-r,\quad r\ge1/2.
- \end{cases}}
+ r(r-1),&0\le z<1-r,\quad r\ge1/2 .
+ \end{cases}
 \end{equation}
-其定义域为以上三支区域的并集。
 \end{definition}
 
-\begin{theorem}[DD2 的单步下降与步长界]\label{thm:dd2}
-设每个允许近端对均满足 \eqref{eq:dd2-assumptions}。
-对每个 $0<t\le R$ 且 $z(t)<\infty$ 的尺度，假设 $(r(t),z(t))\in\dom\Sigma$，并且
+\begin{theorem}[三段补偿判据]\label{thm:dd2}
+设假设~\ref{def:dd2-controls} 成立，$\Phi(0)=0$。对每个 $0<t\le R$ 且
+$E_t\ne\varnothing$ 的尺度，要求 $(r(t),z(t))\in\dom\Sigma$ 且
 \begin{equation}\label{eq:dd2-condition}
- \boxed{-\frac{\Phi(t)}{t^2}\le\Sigma(r(t),z(t)).}
+ -\frac{\Phi(t)}{t^2}\le\Sigma(r(t),z(t)).
 \end{equation}
-若 $z(t)>1+r(t)$ 且 $z(t)t/\lambda\in\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\}$，
-则在 \eqref{eq:dd2-condition} 中要求严格不等式。
-若 $z(t)=+\infty$，则该尺度自动满足下降结论。
-每个允许近端对 $(x,y)$ 均满足
+当 $z(t)>1+r(t)$ 且 $\alpha_t\in E_t$ 时，式~\eqref{eq:dd2-condition} 须取严格不等号。
+则每个允许的近端对都满足
 \begin{equation}\label{eq:dd2-conclusions}
- d(y)\le\varphi(d(x)),\qquad
- \norm{x-y}\le B_\Phi(d(x)),\qquad
- B_\Phi(t)=\frac{t+\sqrt{t^2-4\Phi(t)}}2 .
+ d(y)\le\varphi(d(x)),\qquad \norm{x-y}\le B_\Phi(d(x)).
 \end{equation}
-根号在有允许近端对的尺度上有定义。若 $d(x)=0$，则 $y=x$。
 \end{theorem}
 
 \begin{proof}
-由同一最近点展开，得
-\begin{equation}\label{eq:dd2-basic}
- a^2+s^2\le t^2-2\Phi(t),\qquad
- s^2+\norm{y-p}^2\le t^2-2\Phi(t),\qquad \lambda\rho\le s.
-\end{equation}
-引理~\ref{dd1:geometry} 给出 $s,\norm{y-p}\le B_\Phi(t)$，
-并由 $\Phi(0)=0$ 得零输入驻定。
-固定 $t>0$，记 $c=\varphi(t)$、$\phi=\Phi(t)$、
-$q=\lambda\inf\{\psi>c\}$。若 $a>c$，则 $\psi(\rho)>c$，从而 $s\ge\lambda\rho\ge q$。
-$q=\infty$ 时已不可能；有限时，以下任一条件均可排除该步：
+步长界和 $t=0$ 时的结论已由引理~\ref{dd1:geometry} 给出。
+固定 $t>0$，简记 $r=r(t)$、$z=z(t)$。反设 $a>rt$，则 $E_t$ 非空，$s\ge zt$。
+
+当 $1-r\le z\le1+r$ 时，第一支给出
 \[
- \begin{array}{ll}
- c\ge t/2,\quad \phi\ge c(t-c),& B_\Phi(t)\le c;\\
- \phi\ge(t^2-c^2-q^2)/2,& a^2+s^2>c^2+q^2;\\
- q\ge t/2,\quad \phi>q(t-q),& B_\Phi(t)<q.
- \end{array}
+ (r^2+z^2)t^2<a^2+s^2\le t^2-2\Phi(t)\le(r^2+z^2)t^2 ,
 \]
-第三行在 $\phi=q(t-q)$ 时，若 $q/\lambda\notin\{\psi>c\}$，
-仍有 $s\ge\lambda\rho>q=B_\Phi(t)$。
-将三个下界除以 $t^2$，写成
-$A=r(1-r)$、$E=(1-r^2-z^2)/2$、$C=z(1-z)$。由
-\[
- A-E=\frac{z^2-(1-r)^2}{2},\qquad
- C-E=\frac{r^2-(z-1)^2}{2}
-\]
-比较适用的最小下界，依次得到式~\eqref{eq:dd2-sigma}的三支。
-$z=1\pm r$ 处由第二行包含等号，故唯一严格端点正如定理所述。
+矛盾。当 $z>1+r$ 时，第二支相当于 $\Phi(t)\ge z(1-z)t^2$，故 $s\le B_\Phi(t)\le zt$。
+若 $\alpha_t\in E_t$，严格条件使 $B_\Phi(t)<zt$。
+若 $\alpha_t\notin E_t$，则 $s\ge\lambda\rho>zt$。两种情形都不可能。
+最后，当 $z<1-r$、$r\ge1/2$ 时，第三支给出 $\Phi(t)\ge r(1-r)t^2$。
+由于 $r\ge1/2$，二次方程的较大根满足 $B_\Phi(t)\le rt$，从而
+$a\le h\le rt$，同样矛盾。
 \end{proof}
 
-第一支来自平方距离恒等式，第二支来自步长上界，第三支利用正的锚定下界。
-$\Phi$ 保留符号，第三支的信息才能保留。
-若 $D_\psi=[0,\infty)$，且 $\psi$ 连续、严格递增、无界并满足 $\psi(0)=0$，则
-$z(t)=\lambda\psi^{-1}(\varphi(t))/t$。
-取 $\psi(\rho)=\ell\rho$、$\Phi\le0$，即恢复 DD1 的两支公式。
+三段的交界可以直接从证明中读出。能量估计要求的归一化内积下界为
+$(1-r^2-z^2)/2$。它与 $z(1-z)$ 在 $z=1+r$ 处相等，
+与 $r(1-r)$ 在 $z=1-r$ 处相等。两条边界都由能量估计处理，均允许等号。
+第三支要求正的内积下界，因此用 $D(t)$ 代替 $-\Phi(t)$ 会丢失这一支。
 
-固定锚定下界后，也可反求残差正则性条件。固定 $t>0$、$\phi=\Phi(t)\le t^2/4$，
-记 $E=t^2-2\phi$、$B=B_\Phi(t)$。给定 $(t-B)_+\le c<B$，
-若
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=9.4cm,y=2.55cm,>=Stealth,font=\small]
+\fill[teal!11] (0,1)--(1,2)--(1,0)--cycle;
+\fill[ink!10] (0,1)--(0,2.2)--(1,2.2)--(1,2)--cycle;
+\fill[rust!15] (.5,0)--(1,0)--(.5,.5)--cycle;
+\fill[pattern=north east lines,pattern color=ink!27] (0,0)--(.5,0)--(.5,.5)--(0,1)--cycle;
+\draw[ink,->] (0,0)--(1.085,0) node[right] {$r$};
+\draw[ink,->] (0,0)--(0,2.32) node[above] {$z$};
+\draw[ink,densely dashed] (1,0)--(1,2.2);
+\draw[teal,thick] (0,1)--(1,0) (0,1)--(1,2);
+\draw[rust,thick] (.5,0)--(.5,.5);
+\foreach \x/\v in {0/0,.5/{1/2},1/1}{
+  \draw[ink] (\x,0)--++(0,-.04) node[below] {$\v$};}
+\foreach \y in {1,2}{
+  \draw[ink] (0,\y)--++(-.012,0) node[left] {$\y$};}
+\node[ink] at (.29,1.80) {$z(z-1)$};
+\node[teal] at (.67,1.00) {$(r^2+z^2-1)/2$};
+\node[rust] at (.66,.143) {$r(r-1)$};
+\node[ink,fill=white,inner sep=2pt] at (.22,.34) {定义域外};
+\node[teal,sloped,above] at (.25,1.31) {$z=1+r$};
+\node[teal,fill=white,inner sep=1pt] at (.24,.765) {$z=1-r$};
+\end{tikzpicture}
+\caption{三段补偿函数 $\Sigma(r,z)$ 的取值区域。两条斜线属于中间区域。
+右边界 $r=1$ 不在定义域内。斜线阴影的含义见注~\ref{rem:excluded}。}\label{fig:regions}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\begin{remark}[为什么排除左下区域]\label{rem:excluded}
+固定 $t,\lambda,\psi$ 和 $0\le r<1/2$，设 $z<1-r$（见图~\ref{fig:regions}）。
+只凭这两个控制函数，无法在该尺度上既允许近端对存在，又保证所有符合条件的单步构形均有 $a\le rt$。
+事实上，若 $B_\Phi(t)<(1-r)t$，则 $a\ge t-s\ge t-B_\Phi(t)>rt$。
+若 $B_\Phi(t)\ge(1-r)t$，则 $\Phi(t)\le r(1-r)t^2$。
+由 $z<1-r$ 可在 $E_t$ 中取 $\xi$ 使 $\lambda\xi<(1-r)t$。
+于是可以选择
+\[
+ rt<a<\min\{t/2,\ t-\lambda\xi,\ \psi(\xi)\}.
+\]
+取 $\HH=\R$、$S=\{0\}$、$x=t$、$y=a$，
+令 $F(0)=\{0\}$、$F(y)=\{\xi,(t-a)/\lambda\}$，其余点取空值。
+这时 $r_F(y)=\xi$，且 $(t-a)a>r(1-r)t^2\ge\Phi(t)$，
+所以此近端对满足全部单步条件，却没有达到目标。
+这里允许改变算子，只考察一个尺度上的一个近端对，且只要求 $S\subseteq\zer F$。给定算子还可能有额外的几何限制。
+\end{remark}
+
+\begin{remark}[固定内积下界，反求残差界]\label{rem:dual-cap}
+固定 $t>0$ 且 $\Phi(t)\le t^2/4$，令 $B=B_\Phi(t)$、$c=\varphi(t)$。
+若 $c\ge B$，则 $a\le c$ 自动成立。若 $c<(t-B)_+$，则 $a\ge t-s>c$。
+在 $(t-B)_+\le c<B$ 时，为保证 $a\le c$，只需
 \begin{equation}\label{eq:dd2-dual-cap}
- \psi(\rho)\le c\quad
- \text{对所有 }\rho\in D_\psi\text{ 满足 }\lambda\rho\le B,\
- \lambda\rho<\sqrt{E-c^2},
+ \psi(\xi)\le c\quad
+ \text{对所有满足 }\lambda\xi\le B,\quad
+ \lambda\xi<\sqrt{t^2-2\Phi(t)-c^2}\ \text{的 }\xi\in D_\psi .
 \end{equation}
-则 $a\le c$。否则 $a>c$ 与式~\eqref{eq:dd2-basic}会使实际残差恰落在所列区域，
-矛盾。这就由给定的锚定下界确定了残差正则性所需满足的条件。
+事实上，若 $a>c$，则由 $\lambda\rho\le s$ 和引理~\ref{dd1:geometry}，$\rho$ 同时满足这两个不等式，故 $a\le\psi(\rho)\le c$，矛盾。
+注意根式上界对应的端点是开的。在线性情形 $\psi(\rho)=\ell\rho$、$\Phi\le0$ 下，
+直接将 $z=r/L$ 代入式~\eqref{eq:dd2-sigma}，就恢复式~\eqref{dd1:target-bound} 的两支。
+\end{remark}
 
-\subsection{一般函数的扩张与长度边界}
-
-\begin{example}[次线性收敛]\label{ex:dd2-rotation}
-令 $Q(u,v)=(-v,u)$，取 $1<m<2$，定义
+\begin{example}[不能用二次函数控制的缺陷]\label{ex:dd2-shear}
+取 $\lambda=1$、$F(u,v)=(-\sqrt{|v|},7v)$、$S=\R\times\{0\}$。直接求解得
 \[
- F(y)=\norm y^{m-1}Qy,\qquad S=\{0\},\qquad \lambda=1.
+ J_1(\xi,\zeta)=\left(\xi+\sqrt{|\zeta|/8},\,\zeta/8\right).
 \]
-每个输入 $x$ 有唯一输出：$a\ge0$ 由 $t^2=a^2+a^{2m}$ 确定，且
-\[
- y=\frac{I-a^{m-1}Q}{1+a^{2m-2}}x,\qquad
- r_F(y)=s=a^m,\qquad a=r_F(y)^{1/m},\qquad \ip{x-y}{y}=0.
-\]
-半径方程的右侧连续严格递增且无界，故确实给出完整预解式。
-取 $\Phi=0$、$\psi(\rho)=\rho^{1/m}$，以半径方程的逆函数为 $\varphi$。
-此时 $r=a/t$、$z=a^m/t$，有 $r^2+z^2=1$，
-故 $1-r<z<1+r$，DD2 第一支取等。
-
-所有实际半径递减趋零。记 $\nu=2m-2$，由半径递推得
-\[
- t_{k+1}^{-\nu}-t_k^{-\nu}\longrightarrow\nu/2,\qquad
- t_k\sim(\nu k/2)^{-1/\nu}.
-\]
-前式由 $(1+v)^{-\nu/2}=1-(\nu/2)v+o(v)$ 得到，后式由平均增量得到。
-因而收敛为次线性，且 $a/r_F(y)=a^{1-m}\to\infty$，
-不存在 DD1 所需的局部线性残差常数。
-它的有限长度将在本节末由耦合势推出。
-\end{example}
-
-\begin{example}[低于二次阶的负缺陷]\label{ex:dd2-shear}
-取 $\lambda=1$、$F(u,v)=(-\sqrt{|v|},7v)$、$S=\R\times\{0\}$。直接解得
-\[
- J_1(\xi,\eta)=\left(\xi+\sqrt{|\eta|/8},\,\eta/8\right).
-\]
-记 $t=|\eta|$，最近输入点为 $p=(\xi,0)$，则
+令 $x=(\xi,\zeta)$、$y=J_1(x)$、$t=|\zeta|$、$p=(\xi,0)$，则
 \[
  a=t/8,\quad \rho^2=s^2=t/8+49t^2/64,\quad
- \ip{x-y}{y-p}=-t/8+7t^2/64\ge-t/8.
+ \ip{x-y}{y-p}=-t/8+7t^2/64.
 \]
-故 $\psi(\rho)=\rho^2$、$\Phi(t)=-t/8$ 有效。
-在 $0<t\le1/8$ 上取 $\varphi(t)=t/2$，则 $r=1/2$、
-$z=1/\sqrt{2t}>1+r$，且
-$\Sigma(r,z)-1/(8t)=3/(8t)-1/\sqrt{2t}\ge0$。
-DD2 因而允许不能由有界二次系数控制的负缺陷。
-实际纵坐标以 $8^{-k}$ 衰减，横向增量以 $8^{-k/2}$ 衰减，轨道有限长。
+因此可取 $\psi(\rho)=\rho^2$、$\Phi(t)=-t/8$，但 $\sigma(t)$ 在零点附近无界。
+当 $0<t\le1/8$ 时，取 $\varphi(t)=t/2$，有 $r=1/2$、$z=1/\sqrt{2t}>1+r$，且
+\[
+ \Sigma(r,z)-1/(8t)=3/(8t)-1/\sqrt{2t}\ge0 .
+\]
+故第二支保证距离至少减半。由预解式还可看出，纵坐标按 $8^{-k}$ 衰减，
+横向增量按 $8^{-k/2}$ 衰减，轨道具有有限长度。
 \end{example}
 
-\begin{example}[点收敛而无限长]\label{ex:dd2-half}
-取上一旋转族的端点 $m=2$，即 $F(y)=\norm y\,Qy$。
-仍有 $\Phi=0$、$\psi(\rho)=\sqrt\rho$，DD2 第一支取等，且
-\[
- t^2=a^2+a^4,\qquad s=a^2,\qquad
- u_{k+1}-u_k=\frac1{1+t_{k+1}^2},\quad u_k=t_k^{-2}.
-\]
-非零初值的半径趋零，故 $x^k\to0$。但 $u_k\le u_0+k$，所以
-\[
- s_k=t_{k+1}^2\ge\frac1{u_0+k+1},\qquad
- \sum_{k=0}^\infty s_k=\infty.
-\]
-这说明 DD2 的距离下降与点收敛本身不保证有限长度。
-\end{example}
+\subsection{闭凸解集上的投影估计}
 
-\subsection{闭凸解集上的单步点收敛}
+当 $\psi$ 严格递增且有逆时，残差界给出 $s\ge\lambda\psi^{-1}(a)$。
+将这一项连同 $a^2$ 一起保留在平方距离估计中，就得到线性情形下
+式~\eqref{eq:projection-decrease} 的变尺度形式。
 
 \begin{definition}[能量余量]\label{def:dd2-energy-margin}
-设 $\psi:[0,\infty)\to[0,\infty)$ 是严格递增的同胚，$\psi(0)=0$。
-给定 $\lambda>0$ 和 $D(t)=[-\Phi(t)]_+$，定义
+设 $\psi:[0,\infty)\to[0,\infty)$ 是严格递增的同胚。记
 \begin{equation}\label{dd2:convex-gauge}
- b(t)=\lambda\psi^{-1}(t),\qquad M(t)=\sqrt{t^2+b(t)^2},\qquad
- g_R(u)=\inf_{u\le t\le R}\frac{b(t)^2-2D(t)}{M(t)^2},
- \qquad 0<u\le R.
+ \omega(t)=\lambda\psi^{-1}(t),\quad M(t)=\sqrt{t^2+\omega(t)^2},\quad
+ \widetilde g_R(u)=\inf_{u\le t\le R}\frac{\omega(t)^2-2D(t)}{M(t)^2}
+ \quad(0<u\le R).
 \end{equation}
-若 $g_R(u)>0$ 对所有 $0<u\le R$ 成立，则对 $0\le t\le R$ 定义
+若 $\widetilde g_R$ 在 $(0,R]$ 上为正，定义
 \begin{equation}\label{dd2:convex-integral}
- W_R(t)=\int_0^{M(t)}\frac{dv}{\sqrt{g_R(M^{-1}(v))}} .
+ W_R(t)=\int_0^{M(t)}\frac{\dif v}{\sqrt{\widetilde g_R(M^{-1}(v))}},
+ \qquad 0\le t\le R .
 \end{equation}
 \end{definition}
 
-\begin{theorem}[全局单步 DD2]\label{thm:dd2-global-one-step}
-设 $S\subseteq\zer F$ 非空、闭且凸。固定 $\lambda>0$，取定义~\ref{def:dd2-energy-margin} 中的 $\psi$。
-假设 $J_\lambda(x)\ne\varnothing$ 对每个 $x\in H$ 成立，且存在有限函数 $\Phi:[0,\infty)\to\R$，
-$\Phi(0)=0$，使所有完整近端对均满足 \eqref{eq:dd2-assumptions}。
+\begin{theorem}[一般尺度下的投影序列与点收敛]\label{thm:dd2-global-one-step}
+设 $S$ 凸，$J_\lambda$ 在 $\HH$ 上处处非空。取定义~\ref{def:dd2-energy-margin} 中的 $\psi$，
+设存在有限函数 $\Phi:[0,\infty)\to\R$，$\Phi(0)=0$，
+使所有 $x\in\HH$、$y\in J_\lambda(x)$ 都满足式~\eqref{eq:dd2-assumptions}。
 若对每个 $R>0$ 有
 \begin{equation}\label{dd2:convex-margin-conditions}
- g_R(u)>0\quad(0<u\le R),\qquad W_R(R)<\infty,
+ \widetilde g_R(u)>0\quad(0<u\le R),\qquad W_R(R)<\infty ,
 \end{equation}
-则任意初值及任意选择生成的序列 $x^{i+1}\in J_\lambda(x^i)$ 收敛到某个 $x^\infty\in S$。
-取 $R>0$ 且 $R\ge t_0=d(x^0)$。对每个 $i\ge0$，记 $t_i=d(x^i)$，则
+则从任意初值出发，每条序列 $x^{i+1}\in J_\lambda(x^i)$ 都收敛到某个 $x^\infty\in S$。
+对 $R>0$、$R\ge t_0$ 以及 $t_i=d(x^i)$，有
 \[
  \sum_{j=i}^\infty\norm{P_S(x^{j+1})-P_S(x^j)}\le W_R(t_i),
  \qquad \norm{x^i-x^\infty}\le t_i+W_R(t_i).
@@ -198,43 +187,45 @@ $\Phi(0)=0$，使所有完整近端对均满足 \eqref{eq:dd2-assumptions}。
 \end{theorem}
 
 \begin{proof}
-记 $t=d(x)$、$a=d(y)$、$s=\norm{x-y}$、$j=\norm{P_S(y)-P_S(x)}$。
-由 $a\le\psi(r_F(y))$ 和 $\lambda r_F(y)\le s$，得 $b(a)\le s$。
-用凸投影不等式 $a^2+j^2\le\norm{y-P_S(x)}^2$ 代入原方向条件，得
+记 $j_*=\norm{P_S(y)-P_S(x)}$。由 $\omega(a)\le s$ 和凸投影不等式，
 \[
-  M(a)^2+j^2\le t^2+2D(t).
+ M(a)^2+j_*^2\le s^2+h^2\le t^2+2D(t).
 \]
-零距离输入驻定。若 $t>0$，则
+当 $0<t\le R$ 时，移项得
+$j_*^2+M(t)^2\widetilde g_R(t)\le M(t)^2-M(a)^2$。
+因此 $a<t$。若 $t_i$ 的极限为正，则上式左端有统一正下界，与右端可和矛盾。
+故 $t_i\to0$。利用算术几何平均不等式和 $\widetilde g_R$ 的单调性，得到
 \[
- j^2+M(t)^2g_R(t)\le M(t)^2-M(a)^2
+ j_*\le\frac{M(t)-M(a)}{\sqrt{\widetilde g_R(t)}}\le W_R(t)-W_R(a).
 \]
-给出 $a<t$，故可沿轨道固定 $R$。若 $t_i$ 收敛到正值，则上式左端有统一正下界，与求和矛盾。
-由算术几何平均不等式，$j\le (M(t)-M(a))/\sqrt{g_R(t)}\le W_R(t)-W_R(a)$。
-沿轨道求和得最近点有限长，且 $t_i\to0$，从而得到结论。
+当 $t=0$ 时，$y=x$，最后一个不等式仍然成立。
+沿轨道求和即得投影序列的尾长估计。由于 $t_i\to0$，原序列与投影序列有相同的极限。
 \end{proof}
 
-取 $\psi(\rho)=\ell\rho$、$L=\ell/\lambda\ge1/2$ 时，设 $K=1+L^{-2}$，有
-$M(t)=\sqrt K\,t$，\eqref{dd2:convex-gauge} 中的 $g_R$ 等于
-$2/K$ 乘以 \eqref{dd1:margin-def} 中的余量。于是 \eqref{dd2:convex-integral} 恢复
-\eqref{dd1:one-step-tail} 中的积分项。例~\ref{ex:dd1-global-infinite} 满足本定理，且实际步长之和发散。
+\begin{remark}\label{rem:energy-recovery}
+若 $\psi(\rho)=\ell\rho$ 且 $L\ge1/2$，令 $K=1+L^{-2}$，则
+$M(t)=\sqrt K\,t$、$\widetilde g_R=2g_R/K$。
+所以 $W_R(t)$ 正是式~\eqref{dd1:one-step-tail} 中的积分项。
+当 $0<L<1/2$ 时，此处的能量余量没有利用 $h\ge s-t$，
+因而不能恢复定理~\ref{thm:dd1-global-one-step}\textup{(a)} 的全部范围。
+\end{remark}
+\subsection{比较级数与同一步的长度估计}
 
-\subsection{比较级数与耦合长度势}
+投影序列的长度不能控制迭代点在法向上的往返。要估计原轨道的长度，
+一种办法是先求出每一步到 $S$ 的距离上界，再把相应的步长上界相加。
 
-一般的距离递推 $t_{k+1}\le\varphi(t_k)$ 与步长界 $s_k\le B_\Phi(t_k)$
-可通过比较级数求和。以下保留存在与留域条件：
-$U$ 为开集，$U_R=\{x\in U:d(x)\le R\}$，$\mathcal J(x)$ 在 $U_R$ 上非空，
-且其每个输出满足 DD2。约定 $\dist(x,\varnothing)=+\infty$。
-
-\begin{theorem}[比较级数条件]\label{thm:dd2-series}
-设 $\Phi(t)\le t^2/4$。取连续非减 $Q:[0,R]\to[0,R]$，
-满足 $Q(0)=0$、$\varphi(t)\le Q(t)<t$（$t>0$）。令
+\begin{theorem}[比较级数]\label{thm:dd2-series}
+设 $\J$ 在 $U_R$ 上处处非空，定理~\ref{thm:dd2} 的假设成立，且
+$\Phi(t)\le t^2/4$ 对 $0\le t\le R$ 成立。
+取连续非减函数 $Q:[0,R]\to[0,R]$，满足 $Q(0)=0$、$\varphi(t)\le Q(t)<t$（$t>0$）。
+记 $Q^{\circ j}$ 为 $Q$ 的 $j$ 次复合，$Q^{\circ0}$ 为恒等映射。令
 \begin{equation}\label{eq:dd2-series}
  \overline B(t)=\sup_{0\le u\le t}B_\Phi(u),\qquad
  \Theta(t)=\sum_{j=0}^\infty\overline B(Q^{\circ j}(t)).
 \end{equation}
-若 $\overline B$ 有限、$\overline B(t)\to0$，且 $\Theta(R)<\infty$，
-则满足 $\Theta(d(x^0))<\dist(x^0,U^c)$ 的 $x^0\in U_R$
-所产生的每条允许轨道均可无限续接、留在 $U_R$ 并收敛到 $S\cap U$ 中一点，且
+若 $\overline B$ 有限、$\lim_{t\downarrow0}\overline B(t)=0$ 且 $\Theta(R)<\infty$，
+则对满足 $\Theta(d(x^0))<\dist(x^0,U^c)$ 的任意 $x^0\in U_R$，
+迭代 $x^{k+1}\in\J(x^k)$ 可无限延拓，始终在 $U_R$ 中并收敛到 $S\cap U$ 中一点，且
 \begin{equation}\label{eq:dd2-series-tail}
  d(x^k)\le Q^{\circ k}(d(x^0)),\qquad
  \sum_{j=k}^\infty\norm{x^{j+1}-x^j}\le\Theta(d(x^k)).
@@ -242,36 +233,37 @@ $U$ 为开集，$U_R=\{x\in U:d(x)\le R\}$，$\mathcal J(x)$ 在 $U_R$ 上非空
 \end{theorem}
 
 \begin{proof}
-$Q^{\circ j}(t)\to0$，且 $\Theta$ 非减、
-$\Theta(t)=\overline B(t)+\Theta(Q(t))$。
-每步 $a\le Q(t)$，故 $s\le\Theta(t)-\Theta(a)$。
-沿任意有限前缀求和，长度不超过 $\Theta(d(x^0))$；
-严格初值条件使最后输出仍在 $U$，距离下降使其仍在 $U_R$，非空性保证续接。
-再求尾和得式~\eqref{eq:dd2-series-tail}。有限长度给出柯西性，
-距离趋零与 $S$ 闭性识别极限。以 $\Theta(R)$ 的可和项为控制，
-还得 $\Theta(t)\to0$。
+由 $Q$ 连续、非减且在正半轴上严格小于恒等映射，$Q^{\circ j}(t)\to0$。
+函数 $\Theta$ 非减，且 $\Theta(t)=\overline B(t)+\Theta(Q(t))$。
+由 $a\le Q(t)$ 得 $s\le\Theta(t)-\Theta(a)$。
+将此式从第 $0$ 步加到第 $k$ 步，只须 $x^0,\ldots,x^k$ 属于 $U_R$，
+就能得到 $\norm{x^{k+1}-x^0}\le\Theta(d(x^0))$。
+初值条件保证 $x^{k+1}\in U$，距离不增又保证 $x^{k+1}\in U_R$，故可继续迭代。
+从第 $k$ 步起求和即得式~\eqref{eq:dd2-series-tail}。
+轨道具有有限长度，且到 $S$ 的距离趋于零，所以收敛到 $S$ 中一点。
+极限仍在以 $x^0$ 为心、$\Theta(d(x^0))$ 为半径的闭球内，因而属于 $U$。
+用 $\Theta(R)$ 的级数逐项控制还可得 $\Theta(t)\to0$（$t\downarrow0$）。
 \end{proof}
 
-该级数分别估计距离与步长，可能过粗。保留同一步中两者的联系，可以直接构造长度势。
-设 $\psi$ 在 $[0,\rho_*]\subseteq D_\psi$ 上连续严格递增、$\psi(0)=0$，
-区间外可任意。设 $R/2\le\psi(\rho_*)$，记
-\begin{equation}\label{eq:dd2-q}
- b(u)=\lambda\psi^{-1}(u),\qquad q(t)=b(t/2),\qquad
- P(t)=\int_0^t\frac{u}{q(u)}\,du.
-\end{equation}
+固定 $t$ 后，$s$ 越大，$a^2+s^2\le t^2-2\Phi(t)$ 给出的 $a$ 的上界越小。
+把 $a$ 和 $s$ 分别取上界会抹去这种联系。
+下面从残差界推出 $s$ 的下界，以便用距离平方的减少量控制 $s$ 本身。
 
-\begin{theorem}[耦合长度条件]\label{thm:dd2-length}
-设 $\mathcal J$ 在 $U_R$ 上非空，每个输出满足~\eqref{eq:dd2-assumptions}。
-取 $D\ge0$、$D(0)=0$、$\Phi\ge-D$，并假设
-\begin{align}
- &D(t)\le q(t)^2/4,\qquad 0<t\le R, \tag{F1}\label{eq:dd2-F1}\\
- &b(u)=o(u)\quad(u\downarrow0), \tag{F2}\label{eq:dd2-F2}\\
- &t/q(t)\le\overline g(t),\quad \overline g\text{ 非增},\quad
-   \int_0^R\overline g(t)\,dt<\infty. \tag{F3}\label{eq:dd2-F3}
-\end{align}
-缩小 $R$ 使 $q(t)\le t/2$。若 $x^0\in U_R$ 且
-$4P(d(x^0))<\dist(x^0,U^c)$，则每条允许轨道均可无限续接、留在 $U_R$，
-并以有限长度收敛到某个 $x^\infty\in S\cap U$，且
+\begin{theorem}[耦合长度势]\label{thm:dd2-length}
+设 $\J$ 在 $U_R$ 上处处非空，假设~\ref{def:dd2-controls} 成立，$\Phi(0)=0$。
+设 $\psi$ 在 $[0,\rho_*]\subseteq D_\psi$ 上连续严格递增，
+$\psi(0)=0$ 且 $R/2\le\psi(\rho_*)$。只对这一限制取逆，令
+\begin{equation}\label{eq:dd2-q}
+ \omega(u)=\lambda\psi^{-1}(u)\quad(0\le u\le R/2),\qquad
+ q(t)=\omega(t/2),\qquad P(t)=\int_0^t\frac{u}{q(u)}\dif u .
+\end{equation}
+若
+\begin{equation}\label{eq:length-assumptions}
+ q(t)\le t/2,\qquad D(t)\le q(t)^2/4\quad(0<t\le R),\qquad P(R)<\infty ,
+\end{equation}
+则对任意满足 $4P(d(x^0))<\dist(x^0,U^c)$ 的 $x^0\in U_R$，
+迭代 $x^{k+1}\in\J(x^k)$ 可无限延拓，始终在 $U_R$ 中，并以有限长度收敛到
+某个 $x^\infty\in S\cap U$，且
 \begin{equation}\label{eq:dd2-potential-tail}
  \norm{x^k-x^\infty}\le\sum_{j=k}^\infty\norm{x^{j+1}-x^j}
  \le4P(d(x^k)).
@@ -279,33 +271,81 @@ $4P(d(x^0))<\dist(x^0,U^c)$，则每条允许轨道均可无限续接、留在 $
 \end{theorem}
 
 \begin{proof}
-若 $a\ge v>0$、$v\le R/2$，则 $s\ge b(v)$：
-否则 $\rho\le s/\lambda<\psi^{-1}(v)\le\rho_*$，
-原误差界与区间内严格单调性给出 $a\le\psi(\rho)<v$。
-若 $s<q(t)$，取 $v=t/2$ 得 $a<t/2$，但
-$t\le a+s$ 和 $q(t)\le t/2$ 又给 $a>t/2$，矛盾。故 $s\ge q(t)$，
-由平方距离恒等式与 F1 得
+先证 $s\ge q(t)$。若 $s<q(t)$，则 $\rho\le s/\lambda<\psi^{-1}(t/2)\le\rho_*$，
+故可在给定的递增区间内使用误差界，得到 $a\le\psi(\rho)<t/2$。
+另一方面，$a\ge t-s>t-q(t)\ge t/2$，矛盾。
+于是对 $t>0$，
 \[
- t^2-a^2\ge s^2-2D(t)\ge s^2/2\ge q(t)^2/2>0.
+ t^2-a^2\ge s^2-2D(t)\ge s^2/2\ge q(t)^2/2>0 .
 \]
-$q$ 递增，因而
-\[
- P(t)-P(a)\ge\frac{t^2-a^2}{2q(t)}
- \ge\frac{s^2}{4q(t)}\ge s/4.
-\]
-零输入由 $\Phi(0)=0$ 驻定。沿有限前缀求和，由初值条件先得留域，
-再用非空性续接，与比较级数定理的归纳相同。
-若距离有正极限 $\delta$，则每步平方距离至少下降 $q(\delta)^2/2$，矛盾。
-F3 保证 $P$ 有限且在零连续，望远镜求和给出尾界；
-柯西性及 $S$ 闭性给出所述极限。
+特别地 $a<t$。由 $q$ 递增，
+\begin{equation}\label{eq:potential-decrease}
+ P(t)-P(a)=\int_a^t\frac{u}{q(u)}\dif u
+ \ge\frac{t^2-a^2}{2q(t)}\ge\frac{s^2}{4q(t)}\ge\frac s4 .
+\end{equation}
+若 $t=0$，则 $s=0$，仍有 $s\le4(P(t)-P(a))$。
+
+对任意已构造的有限段，将最后一个不等式逐项相加，
+得到总长度不超过 $4P(d(x^0))$。
+与定理~\ref{thm:dd2-series} 的证明相同，下一点仍在 $U_R$，故迭代可无限延拓。
+若 $t_k=d(x^k)$ 趋于 $\delta>0$，则每步距离平方至少减少 $q(\delta)^2/2$，不可能。
+于是 $t_k\to0$。由 $P(R)<\infty$ 可知 $P(t_k)\to0$。
+从第 $k$ 步起求和得到尾长上界，故 $(x^k)$ 是柯西列，其极限属于 $S\cap U$。
 \end{proof}
 
-取 $\psi(\rho)=\rho^{1/m}$，则 $q(t)=(t/2)^m$，
-$t/q(t)$ 在零附近可积当且仅当 $m<2$。
-因此例~\ref{ex:dd2-rotation} 在足够小邻域满足 F1--F3，轨道有限长。
-另一方面，在比较级数中取本例的精确半径函数 $Q=\varphi$，则
-$Q^{\circ k}(t)\asymp k^{-1/(2m-2)}$，
-而 $\Phi=0$ 给 $B_\Phi(t)=t$；
-$m\ge3/2$ 时式~\eqref{eq:dd2-series}发散，耦合长度条件仍适用。
-这里省去的是对该比较级数的额外检验，F3 的积分条件仍然保留。
-一般缺陷及正则性函数下实际有限长度的完整边界尚待进一步研究。
+\begin{remark}[长度势的两个性质]\label{rem:length}
+若 $\omega(u)=o(u)$，则缩小 $R$ 后必有 $q(t)\le t/2$。
+直接使用后一个条件还允许 $\psi(\rho)=\ell\rho$、$L\ge1$。
+同样，若 $t/q(t)$ 有可积的非增上界，则 $P(R)<\infty$，
+而证明只需积分本身有限。
+
+把距离平方记为 $\mathcal E(x)=d(x)^2/2$，作变量替换得
+\[
+ P(d(x))=\chi_0(\mathcal E(x)),\qquad
+ \chi_0(v)=\int_0^v\frac{\dif w}{q(\sqrt{2w})}.
+\]
+函数 $\chi_0$ 递增且凹，$t>0$ 时有 $\chi_0'(\mathcal E(x))\,s\ge1$。
+这种重参数化与 Kurdyka--{\L}ojasiewicz 型有限长度证明中的去奇异函数相似
+\cite{Bolte2017}。这里进入不等式的是近端位移 $s$，
+未假设 $\mathcal E$ 的次梯度满足相应的不等式。
+\end{remark}
+
+\begin{example}[比较级数发散而轨道有限长]\label{ex:dd2-rotation}
+在平面上记 $\Rot(u,v)=(-v,u)$，令
+\[
+ F(y)=\norm y^{m-1}\Rot y,\qquad S=\{0\},\qquad \lambda=1,\qquad 1<m<2 .
+\]
+给定 $x$，由 $t^2=a^2+a^{2m}$ 唯一确定 $a\ge0$，因为右端连续严格递增且无界。
+进而有唯一的近端点
+\[
+ y=\frac{I-a^{m-1}\Rot}{1+a^{2m-2}}x,\qquad
+ \rho=s=a^m,\qquad \ip{x-y}{y}=0 .
+\]
+取 $\Phi=0$、$\psi(\rho)=\rho^{1/m}$，以半径方程确定的 $a$ 为 $\varphi(t)$。
+此时 $r=a/t$、$z=a^m/t$，满足 $r^2+z^2=1$，所以式~\eqref{eq:dd2-condition} 在第一支取等。
+由于 $a/\rho=a^{1-m}\to\infty$，局部线性残差界不成立。
+
+从非零初值出发，$t_k$ 递减趋于零。记 $\alpha=2m-2$，由半径递推可得
+\[
+ t_{k+1}^{-\alpha}-t_k^{-\alpha}
+ =\frac{1-(1+t_{k+1}^{\alpha})^{-\alpha/2}}{t_{k+1}^{\alpha}}
+ \longrightarrow\alpha/2,\qquad
+ t_k\sim(\alpha k/2)^{-1/\alpha}.
+\]
+这里第二个等价式由前一个增量的算术平均得到。
+即使取 $Q=\varphi$，由于 $B_\Phi(t)=t$，
+式~\eqref{eq:dd2-series} 中的级数在 $m\ge3/2$ 时仍发散。
+但 $q(t)=(t/2)^m$，故 $t/q(t)=2^m t^{1-m}$ 在零点附近可积。
+取充分小的 $R$，定理~\ref{thm:dd2-length} 适用于进入该邻域后的轨道，
+从而在整个 $1<m<2$ 范围内都有有限长度。
+\end{example}
+
+\begin{example}[旋转族的临界指数]\label{ex:dd2-half}
+取上例的端点 $m=2$，半径仍趋于零，但 $t/q(t)=4/t$ 不再可积。
+对非零初值，记 $u_k=t_k^{-2}$。由 $t_k^2=t_{k+1}^2+t_{k+1}^4$ 可得
+\[
+ u_{k+1}-u_k=\frac1{1+t_{k+1}^2}\le1,\qquad
+ s_k=t_{k+1}^2\ge\frac1{u_0+k+1}.
+\]
+因此轨道收敛到原点而长度无穷。指数 $2$ 是这一旋转族的有限长度分界。
+\end{example}

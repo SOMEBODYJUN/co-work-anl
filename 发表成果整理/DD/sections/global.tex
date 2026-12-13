@@ -1,0 +1,295 @@
+\section{缺陷比趋近阈值时的点收敛}\label{sec:global}
+
+若 $\sigma(t)$ 在 $t\downarrow0$ 时趋于 $T(L)$，每一步仍可缩短到 $S$ 的距离，
+却未必存在统一的收缩因子。即使已知 $d(x^k)\to0$，也还要排除迭代点沿 $S$ 不断移动的情形。
+对闭凸集，可以考察最近点的位移。对一般闭集，我们改为考察相隔两步的迭代点。
+
+\subsection{闭凸解集上的一步条件}
+
+\begin{definition}[区间余量]\label{def:dd1-margin}
+对 $R>0$，记
+\begin{equation}\label{dd1:margin-def}
+ g_R(u)=\inf_{u\le t\le R}\{T(L)-\sigma(t)\},\qquad 0<u\le R .
+\end{equation}
+\end{definition}
+函数 $g_R$ 非减。要求它在每个 $u>0$ 处为正，只限制与零保持正距离的闭区间，
+允许 $\inf_{0<u\le R}g_R(u)=0$。
+
+\begin{theorem}[闭凸解集上的点收敛]\label{thm:dd1-global-one-step}
+设 $S$ 凸，$\lambda,\ell>0$，并且
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $J_\lambda(x)\ne\varnothing$ 对每个 $x\in\HH$ 成立。
+ \item 存在有限函数 $\Phi:[0,\infty)\to\R$，$\Phi(0)=0$，
+  使每个 $x\in\HH$ 及每个 $y\in J_\lambda(x)$ 都满足式~\eqref{dd1:assumptions}。
+ \item 对每个 $R>0$，$g_R(u)>0$ 对 $0<u\le R$ 成立。
+ 若 $L\ge1/2$，还假设 $\int_0^R g_R(u)^{-1/2}\dif u<\infty$。
+\end{enumerate}
+当 $0<L<1/2$ 时，另设 $S$ 在 $A=\overline{\aff S}$ 中有内点，即在 $A$ 中包含一个正半径的球。
+此条件在有限维空间中自动成立。
+
+从任意 $x^0\in\HH$ 出发，每条序列 $x^{i+1}\in J_\lambda(x^i)$
+都收敛到某个 $x^\infty\in S$。记 $t_i=d(x^i)$、$p_i=P_S(x^i)$。
+\begin{enumerate}[label=\textup{(\alph*)}]
+ \item 若 $0<L<1/2$，则 $\sum_{i=0}^\infty\norm{x^{i+1}-x^i}<\infty$。
+ 对每条轨道存在常数 $C>0$、$\chi\in(0,1)$，使 $\norm{x^i-x^\infty}\le C\chi^i$。
+ \item 若 $L\ge1/2$，则 $\sum_{i=0}^\infty\norm{p_{i+1}-p_i}<\infty$。
+ 对任意 $R>0$、$R\ge t_0$，有
+ \begin{equation}\label{dd1:one-step-tail}
+ \norm{x^i-x^\infty}\le t_i+\frac{1+L^{-2}}{\sqrt2}
+       \int_0^{t_i}\frac{\dif u}{\sqrt{g_R(u)}} .
+ \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+若某个 $t_i=0$，以后的迭代点均等于 $x^i$。以下设 $t_i>0$。
+固定 $R\ge t_0$。对 $0<t\le R$，式~\eqref{dd1:assumptions} 与引理~\ref{dd1:geometry} 给出
+\[
+ s\ge\nu a,\qquad s^2+h^2\le (1+2T(L))t^2-2t^2g_R(t),\qquad \nu=1/L .
+\]
+
+先证 \textup{(b)}。此时 $\nu\le2$，令 $K=1+\nu^2$。由凸投影的变分不等式，
+$h^2\ge a^2+\norm{P_S(y)-P_S(x)}^2$，故
+\begin{equation}\label{eq:projection-decrease}
+ \norm{P_S(y)-P_S(x)}^2+2t^2g_R(t)\le K(t^2-a^2).
+\end{equation}
+于是 $a<t$，可沿整条轨道使用同一个 $R$。若 $t_i$ 的极限为正，
+左端将有正下界，与右端可和矛盾，故 $t_i\downarrow0$。
+对左端用算术几何平均不等式，并用 $t+a\le2t$，有
+\[
+ \norm{P_S(y)-P_S(x)}
+ \le\frac K{\sqrt2}\frac{t-a}{\sqrt{g_R(t)}}
+ \le\frac K{\sqrt2}\int_a^t\frac{\dif u}{\sqrt{g_R(u)}} .
+\]
+由积分条件，投影序列具有有限长度。由于 $\norm{x^i-p_i}=t_i\to0$，
+两序列收敛到同一点，且满足式~\eqref{dd1:one-step-tail}。
+
+再证 \textup{(a)}。此时 $\nu>2$。为利用步长界，考察
+$\delta_i=x^{i+1}-x^i+\nu(x^i-p_i)$，它衡量一次位移偏离 $-\nu(x^i-p_i)$ 的程度。
+将 $s^2+h^2$ 配方，得到
+\[
+ s^2+h^2=(2-1/\nu)s^2+(1-\nu)t^2+\norm{y-x+\nu(x-P_S(x))}^2/\nu .
+\]
+取 $K=2\nu^2-\nu$，代入 $T(L)=\nu(\nu-1)$，得到
+\begin{equation}\label{dd1:one-step-root-energy}
+ \norm{\delta_i}^2/\nu+2t_i^2g_R(t_i)\le K(t_i^2-t_{i+1}^2).
+\end{equation}
+与式~\eqref{eq:projection-decrease} 一样，此式先给出 $t_{i+1}<t_i$，进而给出 $t_i\downarrow0$。
+以下证明对充分大的 $m$，$\sum_{i\ge m}t_i$ 不超过 $t_m$ 的常数倍。
+
+将 $x^i=u_i+v_i$ 正交分解，其中 $u_i=P_A(x^i)$、$v_i=x^i-u_i$。以 $\parallel$ 和 $\perp$ 表示向量在 $A-A$ 及其正交补上的分量。
+记 $n_i=u_i-p_i$、$e_i=\norm{\delta_i}$。对 $N\ge m$，令
+$B_{m,N}=\sum_{i=m}^N t_i$、$E_{m,N}=\sum_{i=m}^N e_i$，在本段中简记为 $B,E$。
+由 $v_{i+1}=(1-\nu)v_i+\delta_i^\perp$ 及 $\norm{v_{N+1}}\le t_m$，有
+\begin{equation}\label{eq:normal-tail}
+ (\nu-2)\sum_{i=m}^N\norm{v_i}\le t_m+E,\qquad
+ E^2\le 2\nu K t_m B .
+\end{equation}
+第二式是将 $e_i\le\sqrt{2\nu K t_i(t_i-t_{i+1})}$ 代入 Cauchy--Schwarz 不等式所得。
+若 $S$ 只有一点，则 $n_i=0$、$t_i=\norm{v_i}$，
+式~\eqref{eq:normal-tail} 已给出 $B/t_m$ 的一致上界。
+
+对其余情形，在 $A$ 中取 $\overline B_A(z_*,R_*)\subseteq S$，$R_*>0$。
+固定 $c>\max\{\nu-2,2K\}$。当 $m$ 足够大时，$R_m=ct_m\le R_*$。
+令 $\alpha=R_m/R_*$、$z_m=(1-\alpha)p_m+\alpha z_*$。
+由凸性，$\overline B_A(z_m,R_m)\subseteq S$。
+将 $n_i$ 的单位方向乘以 $R_m$ 加到 $z_m$ 上，再用投影不等式可得
+$\ip{n_i}{p_i-z_m}\ge R_m\norm{n_i}$，在 $n_i=0$ 时也成立。因此对 $i\ge m$，
+\[
+ \norm{u_i-\nu n_i-z_m}^2
+ \le\norm{u_i-z_m}^2-2\nu R_m\norm{n_i}+\nu(\nu-2)\norm{n_i}^2
+ \le\norm{u_i-z_m}^2-\nu R_m\norm{n_i}.
+\]
+最后用到了 $\norm{n_i}\le t_m$。置 $d_i^*=\norm{u_i-z_m}$。
+由 $u_{i+1}=u_i-\nu n_i+\delta_i^\parallel$，有
+$d_{i+1}^*\le d_i^*+e_i$ 和
+$(d_{i+1}^*)^2\le (d_i^*)^2-\nu R_m\norm{n_i}+2d_i^* e_i+e_i^2$。
+在后一式中代入 $d_i^*\le d_m^*+\sum_{j=m}^{i-1}e_j$ 再求和，得到
+\[
+ \nu R_m\sum_{i=m}^N\norm{n_i}\le(d_m^*+E)^2,\qquad
+ d_m^*\le t_m+ct_m\norm{p_m-z_*}/R_* .
+\]
+由 $t_i\le\norm{n_i}+\norm{v_i}$ 和式~\eqref{eq:normal-tail}，$Y=B/t_m$ 满足
+\begin{equation}\label{eq:root-tail}
+ Y\le \frac{1+\sqrt{2\nu K Y}}{\nu-2}
+ +\frac{\bigl(1+c\norm{p_m-z_*}/R_*+\sqrt{2\nu K Y}\bigr)^2}{\nu c}.
+\end{equation}
+
+先固定 $m$。右端关于 $Y$ 的一次项系数为 $2K/c<1$，其余项至多按 $\sqrt Y$ 增长，
+故 $Y$ 有与 $N$ 无关的上界。于是 $\sum_i t_i<\infty$。
+又因 $s_i\le\sqrt{1+2T(L)}\,t_i$，轨道具有有限长度并收敛到 $S$ 中一点。
+现在 $(p_m)$ 有界，式~\eqref{eq:root-tail} 中的上界可对所有充分大的 $m$ 一致选取。
+连同单点情形，存在 $C_*>1$ 使 $B_m:=\sum_{i\ge m}t_i\le C_*t_m$。
+因此 $B_{m+1}=B_m-t_m\le(1-1/C_*)B_m$。
+由 $\norm{x^m-x^\infty}\le\sqrt{1+2T(L)}\,B_m$ 得到所述 $R$ 线性收敛。
+\end{proof}
+
+\subsection{一般闭集上的反例与两步条件}
+
+\begin{proposition}[距离趋于零而迭代点无界]\label{prop:dd1-nonconvex-obstruction}
+若去掉凸性，即使 $S=\zer F$ 且定理~\ref{thm:dd1-global-one-step} 的
+\textup{(i)} 至 \textup{(iii)} 全部成立，仍可有一条轨道满足 $d(x^i)\to0$、$x^i\to+\infty$。
+\end{proposition}
+
+\begin{proof}
+取 $\HH=\R$、$\lambda=1$、$\ell=1/2$。令 $t_i=1/(i+1)$、$x^0=0$，递推定义
+\[
+ x^{i+1}=x^i+t_i+t_{i+1},\qquad p_i=x^i+t_i,\qquad p_{-1}=-1 .
+\]
+由调和级数发散可知 $x^i\to+\infty$，故 $S=\{p_i:i\ge-1\}$ 局部有限且闭。
+每个 $x^i$ 都是 $p_{i-1}$ 与 $p_i$ 的中点，因而 $d(x^i)=t_i$。
+在 $P_S$ 的图中加入所有 $(x^i,x^{i+1})$ 得到关系 $J$。
+定义 $F(y)=\{x-y:y\in J(x)\}$，则 $J=(I+F)^{-1}$ 处处非空，且 $\zer F=S$。
+
+在新增分支上，$x^{i+1}\notin S$，唯一的原像是 $x^i$，故
+$\rho=s=t_i+t_{i+1}$、$a=t_{i+1}\le s/2$，且
+$\ip{x^i-x^{i+1}}{x^{i+1}-p_i}=-a(t_i+a)$。
+投影步取 $p=y$，残差与内积均为零。令 $f(t)=t/(1+t)$，则可取
+$\Phi(t)=-f(t)(t+f(t))$。写 $\alpha=1/(1+t)$，有
+\[
+ T(1/2)-\sigma(t)=2-\alpha(1+\alpha)=(1-\alpha)(2+\alpha).
+\]
+此函数非减，在 $0<t\le1$ 上不小于 $t$，因而满足余量和积分条件。
+沿新增分支连续选取，便得到所述无界轨道。
+\end{proof}
+
+反例中的迭代点从一个间隙的中点移到下一个间隙的中点。
+还有另一种可能，迭代点在解集两侧往返，此时相邻位移未必可和，相隔两步的位移却可以很小。
+为区分这两种情况，对 $y\in J_\lambda(x)$、$z'\in J_\lambda(y)$，记
+\[
+ t=d(x),\quad a_1=d(y),\quad a_2=d(z'),\quad
+ s_1=\norm{x-y},\quad s_2=\norm{x-z'} .
+\]
+这里 $s_2$ 始终从 $x$ 量起。保留引理~\ref{dd1:geometry} 的两个下界，
+再加入首尾位移，得到如下条件。
+
+\begin{theorem}[一般闭解集上的两步判据]\label{thm:dd1-global-two-steps}
+设 $J_\lambda$ 在 $\HH$ 上处处非空，且对所有 $x\in\HH$、$y\in J_\lambda(x)$
+都有 $d(y)\le\ell r_F(y)$。固定 $\eta>0$。
+设有限函数 $D_\eta:[0,\infty)\to[0,\infty)$ 满足 $D_\eta(0)=0$，并且每个上述两步段均满足
+\begin{equation}\label{dd1:two-step-defect}
+ s_1^2+\max\{a_1^2,(s_1-t)^2\}+\eta(s_2^2+a_2^2)
+ \le (1+\eta)t^2+2D_\eta(t).
+\end{equation}
+令 $\sigma_\eta(t)=D_\eta(t)/t^2$。若对每个 $R>0$ 都有
+\begin{equation}\label{dd1:two-step-margin}
+ g_{R,\eta}(u):=\inf_{u\le t\le R}\{T(L)-\sigma_\eta(t)\}>0\quad(0<u\le R),
+ \qquad \int_0^R\frac{\dif u}{\sqrt{g_{R,\eta}(u)}}<\infty ,
+\end{equation}
+则从任意初值出发，每条近端轨道都收敛到 $S$ 中一点，且
+$\sum_{i\ge0}\norm{x^{i+2}-x^i}<\infty$。
+\end{theorem}
+
+\begin{proof}
+令 $\nu=1/L$，则 $s_1\ge\nu a_1$。当 $\nu\le2$ 时，用 $s_1^2+a_1^2\ge(1+\nu^2)a_1^2$。
+当 $\nu>2$ 时，用恒等式
+\[
+ s_1^2+(s_1-t)^2=(2-1/\nu)s_1^2+(1-\nu)t^2+(s_1-\nu t)^2/\nu .
+\]
+令 $K=1+\nu^2$（$\nu\le2$）或 $K=2\nu^2-\nu$（$\nu>2$），
+两种情形下 $s_1^2+\max\{a_1^2,(s_1-t)^2\}$ 都不小于
+$Ka_1^2+[1+2T(L)-K]t^2$。故式~\eqref{dd1:two-step-defect} 蕴含
+\begin{equation}\label{dd1:two-step-decrease}
+ \eta s_2^2+2t^2[T(L)-\sigma_\eta(t)]
+ \le (K+\eta)t^2-Ka_1^2-\eta a_2^2\qquad(t>0).
+\end{equation}
+当 $t=0$ 时，式~\eqref{dd1:two-step-defect} 直接给出 $s_1=s_2=0$。
+
+沿轨道记 $t_i=d(x^i)$、$b_i=\norm{x^{i+2}-x^i}$。
+式~\eqref{dd1:two-step-decrease} 右端恰为 $E_i-E_{i+1}$，其中
+\[
+ E_i=(K+\eta)t_i^2+\eta t_{i+1}^2 .
+\]
+因此 $E_i$ 非增，$(t_i)$ 有上界 $R>0$。
+若某个 $\delta>0$ 使 $t_i\ge\delta$ 无穷多次成立，
+则每逢这样的 $i$，能量至少下降 $2\delta^2g_{R,\eta}(\delta)>0$，矛盾。故 $t_i\to0$。
+
+由 $Kt_{i+1}^2\le(K+\eta)t_i^2$，得到 $E_i\le M_*t_i^2$，其中 $M_*=(K+\eta)^2/K$。
+令 $w_i=\sqrt{E_i/M_*}$。序列 $(w_i)$ 非增，且 $w_i\le t_i$。当 $w_i>0$ 时，
+\[
+ M_*(w_i^2-w_{i+1}^2)\ge \eta b_i^2+2w_i^2g_{R,\eta}(w_i)
+ \ge 2\sqrt{2\eta}\,w_i b_i\sqrt{g_{R,\eta}(w_i)} .
+\]
+利用 $w_i+w_{i+1}\le2w_i$ 和 $g_{R,\eta}$ 非减，可得
+\[
+ b_i\le\frac{M_*}{\sqrt{2\eta}}\int_{w_{i+1}}^{w_i}\frac{\dif u}{\sqrt{g_{R,\eta}(u)}} .
+\]
+于是 $\sum_i b_i<\infty$，奇偶两个子列各自收敛。
+由式~\eqref{dd1:two-step-defect}，
+$\norm{x^{i+1}-x^i}\le\sqrt{1+\eta+2T(L)}\,t_i\to0$，故两极限相同。
+由 $t_i\to0$ 和 $S$ 闭知此极限属于 $S$。
+\end{proof}
+
+\begin{remark}[两步条件与一步条件的关系]\label{rem:two-step}
+式~\eqref{dd1:two-step-defect} 无需求出最近点。若一步条件~\eqref{dd1:assumptions}、
+\eqref{dd1:stationarity} 在全域成立且 $D(t)\le\sigma t^2$、$\sigma<T(L)$，
+则取充分小的固定 $\eta>0$ 即可满足两步判据。事实上，令 $\kappa=\kappa_L(\sigma)$，
+有 $a_2\le\kappa^2 t$、$s_2\le\beta(\sigma)(1+\kappa)t$。
+由引理~\ref{dd1:geometry}，式~\eqref{dd1:two-step-defect} 中不含 $\eta$ 的部分
+至多为 $(1+2\sigma)t^2$。故可取
+$D_\eta(t)=[\sigma+\eta\beta(\sigma)^2(1+\kappa)^2/2]t^2$。
+一般而言，只要余量在 $(0,R]$ 上不小于 $c_Rt^\alpha$，
+其中 $c_R>0$、$0\le\alpha<2$，式~\eqref{dd1:two-step-margin} 就成立。
+\end{remark}
+\subsection{两条平面轨道}
+
+\begin{example}[点收敛而轨道无限长]\label{ex:dd1-global-infinite}
+取 $S=\{0\}\times\R$、$\lambda=1$，定义
+\[
+ f(t)=\begin{cases}t/(1+t),&0\le t\le1,\\t/2,&t>1,\end{cases}\qquad
+ J(u,w)=\bigl(-\sgn(u)f(t),\ w+(t-f(t))/4\bigr),\quad t=|u|.
+\]
+第一坐标是 $\R$ 上严格递减的同胚，第二坐标只作平移，故 $J$ 是平面同胚。
+取 $F=J^{-1}-I$，则 $J_1=J$、$\zer F=S$。记 $a_1=f(t)$、$a_2=f(a_1)$。由
+\[
+ s_1^2=(t+a_1)^2+(t-a_1)^2/16,\qquad s_2^2=17(t-a_2)^2/16
+\]
+得 $\rho=s_1\ge2a_1$，且 $t\downarrow0$ 时 $a_1/s_1\to1/2$，故最小的误差界常数为 $\ell=1/2$。
+
+一步条件所需的缺陷为 $D(t)=a_1(t+a_1)+(t-a_1)^2/16$。
+因 $s_1\ge t+a_1$，式~\eqref{dd1:two-step-defect} 中不含 $\eta$ 的部分减去 $t^2$
+再除以 $2$，恰为 $s_1(s_1-t)\le D(t)$。另外，
+$(s_2^2+a_2^2-t^2)/2\le(t-a_2)^2/32$。
+当 $0<t\le1$ 时，$t-a_1\le t^2$、$t-a_2\le2t^2$，并且
+\[
+ 2t^2-a_1(t+a_1)=t^3\frac{3+2t}{(1+t)^2}\ge5t^3/4 .
+\]
+当 $t\ge1$ 时，$a_1=t/2$，两个距离差均不超过 $t$。
+因此取 $\eta=1$ 和 $D_1(t)=[2-\min\{t,1\}]t^2$，
+便同时有 $D(t)\le D_1(t)$ 与式~\eqref{dd1:two-step-defect}。
+由于 $T(1/2)=2$，两种判据的区间余量都不小于 $\min\{t,1\}$，
+但 $D(t)/t^2\to2$。
+
+从 $t_0>0$ 出发，有限步后 $t_i\le1$，此后 $1/t_{i+1}=1/t_i+1$。
+因此 $\sum_i s_i\ge\sum_i t_i=\infty$。
+另一方面，第二坐标的增量逐项相消，轨道收敛到 $(0,w^0+t_0/4)$。
+\end{example}
+
+\begin{example}[一步可使距离翻倍]\label{ex:dd1-global-expansion}
+仍取 $S=\{0\}\times\R$、$\lambda=1$，将上例的同胚换成
+\[
+ J(u,w)=\begin{cases}
+ (-2u,w+\sqrt7\,u),&u\ge0,\\
+ (-u/4,w+\sqrt7\,u/2),&u<0.
+ \end{cases}
+\]
+取 $F=J^{-1}-I$，仍有 $\rho=s_1$，而 $u>0$ 时 $a_1=2t$。
+逐支计算可得
+\[
+\begin{array}{c|c|c|c|c}
+ & (a_1,s_1)/t & J^2(u,w)
+ & s_1(s_1-t)/t^2 & (s_2^2+a_2^2-t^2)/(2t^2)\\\hline
+ u>0 &(2,4)&(u/2,w)&12&-1/4\\
+ u<0 &(1/4,\sqrt{53}/4)&(u/2,w+\sqrt7\,u/4)&(53-4\sqrt{53})/16&-1/32
+\end{array}
+\]
+两支均有 $a_1\le s_1/2$ 且 $s_1\ge t+a_1$。
+由表中末两列可知，取 $\eta=44$、$D_{44}(t)=t^2$ 即满足式~\eqref{dd1:two-step-defect}，
+并有 $\sigma_{44}=1<T(1/2)$。这里首尾项中的 $a_2$ 不能随意换成到原投影点的距离。
+事实上，令 $x=(u,w)$、$p=P_S(x)$、$y=J(x)$、$z'=J^2(x)$，
+当 $u<0$ 时，任意 $\eta>0$ 都满足
+\[
+ -\frac{\ip{x-y}{y-p}+\eta\ip{x-z'}{z'-p}}{t^2}
+ =\frac{33+3\eta}{16}>T(1/2).
+\]
+\end{example}

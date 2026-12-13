@@ -1,0 +1,77 @@
+\section{近端对与一步几何估计}\label{sec:geometry}
+
+设 $\HH$ 为实 Hilbert 空间，$F:\HH\rightrightarrows\HH$，
+$S\subseteq\zer F:=\{x:0\in F(x)\}$ 非空且闭。记
+\[
+ d(x)=\dist(x,S),\qquad P_S(x)=\{p\in S:\norm{x-p}=d(x)\}.
+\]
+若 $S$ 闭凸，$P_S(x)$ 也表示唯一的最近点。对一般闭集，在用到最近点的地方，
+条件本身要求这样的点存在。下文的收敛均指范数收敛。
+
+\begin{definition}[近端对与残差]\label{def:dd1-pair}
+固定 $\lambda>0$，记
+\begin{equation}\label{eq:intro-notation}
+ J_\lambda=(I+\lambda F)^{-1},\qquad
+ r_F(y)=\inf_{v\in F(y)}\norm v,\qquad \inf\varnothing=+\infty.
+\end{equation}
+给定开集 $U\subseteq\HH$、$R>0$ 和子关系 $\J(x)\subseteq J_\lambda(x)$。
+称 $(x,y)$ 为允许的近端对，若
+\[
+ x\in U_R:=\{x\in U:d(x)\le R\},\qquad y\in\J(x).
+\]
+对这样的点对记
+\[
+ t=d(x),\qquad a=d(y),\qquad s=\norm{x-y},\qquad \rho=r_F(y).
+\]
+\end{definition}
+
+子关系可以限制 $y$ 的位置，也可以限制图上的向量 $(x-y)/\lambda$。
+残差仍是 $F(y)$ 中所有向量的范数的下确界。特别地，
+\begin{equation}\label{eq:residual}
+ (x-y)/\lambda\in F(y)\quad\Longrightarrow\quad \lambda\rho\le s .
+\end{equation}
+当 $F(y)$ 还含有更短的向量时，不等号严格成立。单步估计对每个允许的近端对成立。
+要从 $x$ 开始迭代，还需 $\J(x)\ne\varnothing$。
+
+\begin{assumption}[两个控制函数]\label{def:dd2-controls}
+给定有限函数 $\Phi:[0,R]\to\R$ 和 $\psi:D_\psi\to[0,\infty)$，
+其中 $0\in D_\psi\subseteq[0,\infty)$。对每个允许的近端对，假设
+\begin{equation}\label{eq:dd2-assumptions}
+ \rho\in D_\psi,\qquad a\le\psi(\rho),\qquad
+ \exists\,p\in P_S(x)\quad \ip{x-y}{y-p}\ge\Phi(t).
+\end{equation}
+\end{assumption}
+
+这里 $p$ 可以依赖于 $(x,y)$。由 $p\in S$ 知 $0\in F(p)$。
+若 $F$ 单调，则上式的内积非负。我们用 $\Phi$ 衡量相对于这个零点的方向限制，
+称 $D(t)=[-\Phi(t)]_+$ 为次单调性缺陷，其中 $[u]_+=\max\{u,0\}$。
+正的下界也有用，故在一般情形保留 $\Phi$ 的符号。
+同一距离上 $\Phi$ 越小，方向限制越弱。同一残差上 $\psi$ 越小，误差界越强。
+
+\begin{lemma}[两个距离下界]\label{dd1:geometry}
+只要式~\eqref{eq:dd2-assumptions} 中的内积条件成立，令 $h=\norm{y-p}$，则
+\begin{align}
+ h&\ge\max\{a,|s-t|\},&
+ s^2+h^2&\le t^2-2\Phi(t),\label{eq:dd1-energy}\\
+ \max\{s,h\}&\le B_\Phi(t),&
+ B_\Phi(t)&=\frac{t+\sqrt{t^2-4\Phi(t)}}2.\label{eq:dd1-step}
+\end{align}
+在存在这样的近端对的每个尺度上，$\Phi(t)\le t^2/4$。
+若 $\Phi(0)\ge0$，则 $x\in S$ 时必有 $y=x$。
+\end{lemma}
+
+\begin{proof}
+由于 $p\in S$，有 $h\ge a$。三角形 $xyp$ 的三边长为 $s,h,t$，故 $h\ge|s-t|$。
+展开平方可得
+\[
+ t^2=s^2+h^2+2\ip{x-y}{y-p}\ge s^2+h^2+2\Phi(t).
+\]
+代入 $h\ge |s-t|$ 得 $s^2-ts+\Phi(t)\le0$。
+交换 $s,h$ 可得同一二次不等式，故两者都不超过较大根 $B_\Phi(t)$。
+若 $t=0$，则 $p=x$，内积等于 $-s^2$。
+\end{proof}
+
+下文的分段公式源于这两个下界的交替。由距离函数的 Lipschitz 性，$t-a\le s$。
+因而当 $s\le t+a$ 时，$|s-t|\le a$，用 $h\ge a$ 就能保留较强的估计。
+当 $s>t+a$ 时，$h\ge s-t>a$，原先的最近点 $p$ 已不再是 $y$ 的最近点。
+此时若径直用 $a$ 代替 $h$，就会丢掉一部分关于步长的信息。
