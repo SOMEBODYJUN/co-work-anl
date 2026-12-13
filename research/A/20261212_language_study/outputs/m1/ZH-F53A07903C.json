@@ -1,0 +1,98 @@
+{
+  "source_id": "ZH-F53A07903C",
+  "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+  "stage": "m1",
+  "reader": {
+    "agent": "/root/holdout_m1_v8",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "config_source": "assignment"
+  },
+  "primary_path": "outputs/primary/ZH-F53A07903C.first.json",
+  "primary_sha256": "1681ca4d973d0a1c1a196e7b38397c6fcc77467456a50fb54840c6b6e155848a",
+  "primary_lock": "logs/holdout_primary_v7/ledger.jsonl",
+  "read_sources": [
+    "ZH-F53A07903C"
+  ],
+  "process": "题目问保研制度，答主却从考研除初试还有复试切入，声称复试中有关系干预、本校生受照顾。可能在质疑只拿初试作公平参照，未明说对保研的总评价。",
+  "claims": [
+    {
+      "id": 1,
+      "kind": "反问与推断",
+      "scope": "题目及回应",
+      "statement": "以考研还有复试回应保研问题，暗示单看初试会漏环节。未交代被反问者实际主张或保研流程。",
+      "evidence": [
+        {
+          "source_id": "ZH-F53A07903C",
+          "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+          "field": "title",
+          "quote": "如何现在评价保研制度?",
+          "start": 0,
+          "end": 11
+        },
+        {
+          "source_id": "ZH-F53A07903C",
+          "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+          "field": "text",
+          "quote": "考研你不会以为只有初试吧",
+          "start": 0,
+          "end": 12
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "作者指称",
+      "scope": "考研复试",
+      "statement": "“多着呢”说走后门的关系户多，“非常”指照顾本校考研生的程度。即使水平很差也获照顾属让步说法，未称全体本校生水平差，也未把本校生与关系户等同。",
+      "evidence": [
+        {
+          "source_id": "ZH-F53A07903C",
+          "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+          "field": "text",
+          "quote": "复试走后门的关系户多着呢",
+          "start": 13,
+          "end": 25
+        },
+        {
+          "source_id": "ZH-F53A07903C",
+          "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+          "field": "text",
+          "quote": "而且考研复试时非常照顾本校考研上来的学生，即使水平很差",
+          "start": 26,
+          "end": 53
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "本校生更熟悉考核与评分受关系影响怎样区分？",
+      "evidence_to_change": "同组题目和表现、评分理由、回避安排及具体干预记录，若仅有准备差异需收窄对照顾的解释。",
+      "query": "考研 复试 本校生 关系 回避 评分"
+    }
+  ],
+  "queries_executed": [],
+  "uncertainties": "未给学校、事发年份、当事人或评分结果，无从认定违规。也可能只是在表达对考研的看法，没有完整比较两制。",
+  "research_value": "比较不同升学通道须覆盖各自考核环节。答主并列的关系干预与本校偏好可能重叠，可分别查具体干预和评分差别。",
+  "revision_delta": "保留P主要判断。明确程度词与数量词分别限定的对象，并补单独抱怨考研的相容读法。未发现实质性纠错。",
+  "cost": {
+    "started_utc": "2026-12-13T05:17:28.480208+00:00",
+    "source_started_utc": "2026-12-13T05:17:32.392685+00:00",
+    "ended_utc": "2026-12-13T05:17:44.017458+00:00",
+    "wall_seconds": 15.53725,
+    "article_chars": 54,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "python3 logs/holdout_m1_v8/read_lock.py first 19",
+      "python3 logs/holdout_m1_v8/read_lock.py source 19 <first-receipt>",
+      "python3 logs/holdout_m1_v8/read_lock.py lock 19 <source-receipt> < transcript"
+    ],
+    "source_display_chars": 411,
+    "draft_display_chars": 2955,
+    "input_file_sha256": "38f6b819a9b0dd093b79d83bd99ca8ef7190677f6acf2e4800cbe278480a8feb",
+    "tokens": null,
+    "price": null
+  }
+}

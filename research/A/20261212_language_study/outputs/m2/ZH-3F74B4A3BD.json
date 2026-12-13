@@ -1,0 +1,158 @@
+{
+  "source_id": "ZH-3F74B4A3BD",
+  "source_sha": "6aa314acaef27e91b4f2b3b7bda0ecf710ddc2e8249ff98171db64c38c604dc4",
+  "input_sha256": "e0583fc5a7bce5a69c0d0e6ce6145bf44fc89f4e7dc736ed929ac2becb06e16b",
+  "reader": {
+    "agent": "/root/holdout_m2_v8",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "role": "holdout M2 fusion after locked firsts"
+  },
+  "read_sources": [
+    "ZH-3F74B4A3BD"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-3F74B4A3BD.first.json",
+      "sha256": "980f247e551ebc9a416ec8870fb5bf00bbcdd4f78474eb250aefb521c946f138",
+      "chars": 3880,
+      "lock": [
+        "logs/holdout_primary_v7/ledger.jsonl"
+      ]
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-3F74B4A3BD.first.json",
+      "sha256": "e487617dae34a73f6bb3975953c6d7ba3fe5ab04eb8f69a722251ca505a0ada5",
+      "chars": 4389,
+      "lock": [
+        "logs/holdout_independent_v7/ZH-3F74B4A3BD.lock.json"
+      ]
+    }
+  },
+  "process": "题主问数学分析和高等代数的考研资料与学习起步。数学专业答主回顾用本科教材和题库复习，再建议按目标高校版本读懂基础后刷题。",
+  "claims": [
+    {
+      "id": "F1",
+      "origins": "P1 I1",
+      "scope": "答主考研",
+      "kind": "自述",
+      "statement": "数学专业，考过题面两门，未必整个考试只有两门。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "title",
+          "start": 3,
+          "end": 12,
+          "quote": "数学分析和高等代数"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 0,
+          "end": 16,
+          "quote": "我数学专业的，考研时就考了这两门"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "origins": "P1 P2 I2",
+      "scope": "本人备考",
+      "kind": "自述",
+      "statement": "自己本科教材数分看三遍，高代按总述三遍但特注可能两遍。称课后题每道做过，不会的反复做，另买两门题库刷。遍数修饰看教材，不推每遍全做或题库刷完。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 19,
+          "end": 44,
+          "quote": "自己本科的数分和高代数前后看了3遍（高代可能2遍）"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 45,
+          "end": 62,
+          "quote": "课后习题每道都做了，不会的就反复做"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 63,
+          "end": 77,
+          "quote": "另外买了数分和高代的题库来刷"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "origins": "P3 I3",
+      "scope": "对题主",
+      "kind": "建议",
+      "statement": "先查拟报高校使用版本，买来反复读到基本知识都懂，再刷题。未证本人的版本与之相同，也不能倒推出其实际读练次序。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 78,
+          "end": 104,
+          "quote": "建议题主看看要报考的高校用的是哪个版本的数分和高代书"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 115,
+          "end": 128,
+          "quote": "看到能对书上的基本知识都懂"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 137,
+          "end": 144,
+          "quote": "看完课本再刷题"
+        }
+      ]
+    }
+  ],
+  "research_value": "个人投入遍数与给他人的掌握标准不同，目标院校用书与本人用书也要分辨。",
+  "uncertainties": "学校、教材题库名称与版本、备考年份、成绩和录取结果未给。",
+  "questions": [
+    {
+      "query": "考研 数分 高代 本科教材 参考书 真题 换教材",
+      "question": "换目标校版本究竟补什么？",
+      "discriminator": "比较同院同期教材、考纲和真题差异以及换书后的实际调整。"
+    }
+  ],
+  "queries_executed": [],
+  "origin_key": "P/I按两份first的claims数组从1计，F为融合回读。来源指判断或线索，采纳范围以本稿为准。",
+  "fusion_decisions": [
+    {
+      "alignment": "P1–3 I1–3",
+      "decision_and_basis": "两稿遍数一致，采用P的高代两种可能与I对练习覆盖范围的限定。回读括号一处修订记忆，一处强调理解条件，未见统一遍数要求。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T05:17:47.812421+00:00",
+    "completed_utc": "2026-12-13T05:17:58.072390+00:00",
+    "article_chars": 144,
+    "comment_chars": 0,
+    "comments": 0,
+    "displayed_chars": 2079,
+    "reads": [
+      {
+        "start": "2026-12-13T05:17:47.812421+00:00",
+        "cmd": "python3 logs/holdout_m2_v8/channel.py show 17 ",
+        "chars": {
+          "P": 773,
+          "I": 951,
+          "raw": 355
+        }
+      }
+    ],
+    "save_command": "python3 logs/holdout_m2_v8/channel.py save 17 < manual judgments",
+    "tokens": null,
+    "price": null,
+    "note": "展示两稿语义内容及引文，省去行政、成本、逐条坐标等重复字段。raw 含正文及全评论。字符数为脚本展示流，非模型计费。区间含阅读、判断和写入前校验，未计共同背景及脚本准备。"
+  }
+}

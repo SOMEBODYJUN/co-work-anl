@@ -1,0 +1,128 @@
+{
+  "source_id": "ZH-F53A07903C",
+  "source_sha": "9f7cbc69f8016bc5e254b5b45a43c90f7dcc670d6253f7ba7aacc14f99481036",
+  "input_sha256": "38f6b819a9b0dd093b79d83bd99ca8ef7190677f6acf2e4800cbe278480a8feb",
+  "reader": {
+    "agent": "/root/holdout_m2_v8",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "role": "holdout M2 fusion after locked firsts"
+  },
+  "read_sources": [
+    "ZH-F53A07903C"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-F53A07903C.first.json",
+      "sha256": "1681ca4d973d0a1c1a196e7b38397c6fcc77467456a50fb54840c6b6e155848a",
+      "chars": 2955,
+      "lock": [
+        "logs/holdout_primary_v7/ledger.jsonl"
+      ]
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-F53A07903C.first.json",
+      "sha256": "39bb727ba77f43b1cfb77b6f1eddadd4cd97ea1ae314eb55a440337c147482e8",
+      "chars": 3564,
+      "lock": [
+        "logs/holdout_independent_v7/ZH-F53A07903C.lock.json"
+      ]
+    }
+  },
+  "process": "题问保研制度，答主反问考研难道只有初试，再指称考研复试有关系干预及本校优待。较可能在挑战以初试为核心的公平比较，也可能借题批评复试。",
+  "claims": [
+    {
+      "id": "F1",
+      "origins": "P1 I3",
+      "scope": "保研题下的考研反问",
+      "kind": "推断",
+      "statement": "反问提醒比较还要纳入复试。未证明题主只看初试，亦无明确保研立场或两通道公平排序。",
+      "evidence": [
+        {
+          "source_id": "ZH-F53A07903C",
+          "field": "title",
+          "start": 0,
+          "end": 11,
+          "quote": "如何现在评价保研制度?"
+        },
+        {
+          "source_id": "ZH-F53A07903C",
+          "field": "text",
+          "start": 0,
+          "end": 12,
+          "quote": "考研你不会以为只有初试吧"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "origins": "P2 I1 I2",
+      "scope": "考研复试",
+      "kind": "作者指称",
+      "statement": "称走后门者多，另称格外照顾本校生，即使水平差也如此。让步句强调所指照顾程度，没说所有本校生都差、靠私人关系或获录。",
+      "evidence": [
+        {
+          "source_id": "ZH-F53A07903C",
+          "field": "text",
+          "start": 0,
+          "end": 12,
+          "quote": "考研你不会以为只有初试吧"
+        },
+        {
+          "source_id": "ZH-F53A07903C",
+          "field": "text",
+          "start": 13,
+          "end": 25,
+          "quote": "复试走后门的关系户多着呢"
+        },
+        {
+          "source_id": "ZH-F53A07903C",
+          "field": "text",
+          "start": 26,
+          "end": 53,
+          "quote": "而且考研复试时非常照顾本校考研上来的学生，即使水平很差"
+        }
+      ]
+    }
+  ],
+  "research_value": "可研究制度比较选取了哪些环节，以及公众对两类优待的怀疑。关系与本校身份可能重叠但不能互相替代。",
+  "uncertainties": "未见具体院校、年份、考生、评价尺度、干预证据和录取结果。",
+  "questions": [
+    {
+      "query": "考研 复试 本校生 外校生 回避 评分 逆转",
+      "question": "校内熟悉度、正式考核优势与干预如何区分？",
+      "discriminator": "同组评分理由、身份暴露、回避安排及干预记录，不能单看本校生逆转。"
+    }
+  ],
+  "queries_executed": [],
+  "origin_key": "P/I按两份first的claims数组从1计，F为融合回读。来源指判断或线索，采纳范围以本稿为准。",
+  "fusion_decisions": [
+    {
+      "alignment": "P1–2 I1–3",
+      "decision_and_basis": "保留P的两类指称可能重合及I的借题批评读法。回读“而且”“即使”分开并列与让步，未见具体亲历可恢复。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T05:18:28.906620+00:00",
+    "completed_utc": "2026-12-13T05:18:38.179047+00:00",
+    "article_chars": 54,
+    "comment_chars": 0,
+    "comments": 0,
+    "displayed_chars": 1793,
+    "reads": [
+      {
+        "start": "2026-12-13T05:18:28.906620+00:00",
+        "cmd": "python3 logs/holdout_m2_v8/channel.py show 19 ",
+        "chars": {
+          "P": 688,
+          "I": 857,
+          "raw": 248
+        }
+      }
+    ],
+    "save_command": "python3 logs/holdout_m2_v8/channel.py save 19 < manual judgments",
+    "tokens": null,
+    "price": null,
+    "note": "展示两稿语义内容及引文，省去行政、成本、逐条坐标等重复字段。raw 含正文及全评论。字符数为脚本展示流，非模型计费。区间含阅读、判断和写入前校验，未计共同背景及脚本准备。"
+  }
+}
