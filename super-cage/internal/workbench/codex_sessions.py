@@ -37,8 +37,8 @@ PROBE_TIMEOUT = 15
 # Purge runs inside the host's 15 s cap on a helper call: its probe and the
 # CLI's delete share this budget, and the rollout goes when they cannot.
 PURGE_BUDGET = 12.0
-# Bumped when probe.json gains fields, so a cached older probe is redone.
-PROBE_SCHEMA = 2
+# Older probes could cache a startup failure as missing resume support.
+PROBE_SCHEMA = 3
 UNPROBED = {"installed": False, "complete": False, "version": "", "resume": False, "no_daemon": False, "resume_no_daemon": False,
             "cd": False, "add_dir": False, "resume_cd": False, "resume_add_dir": False, "delete": False}
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -840,6 +840,28 @@ def state_view(connection):
     return state_file(connection)
 
 
+def merge_sent(turns, sent):
+    """Match only native prompts written between this send and the next.
+    A failed launch can leave the same offset for a retry of the same text.
+    Insert its placeholder before the retry, even when their offsets tie."""
+    missing = []
+    for index, item in enumerate(sent):
+        end = sent[index + 1]["offset"] if index + 1 < len(sent) else None
+        match = next((turn for turn in turns if turn["_offset"] >= item["offset"]
+                      and (end is None or turn["_offset"] < end) and turn["_key"] == item["key"]), None)
+        if match:
+            match["id"] = item["id"]
+            if item.pop("text", None) is not None:
+                item["delivered"] = True
+            if item.get("status") and not match.get("_done"):
+                match["status"] = item["status"]
+        elif not item.get("delivered"):
+            missing.append({"id": item["id"], "prompt": item.get("text", ""), "text": "",
+                            "status": item.get("status", "interrupted"), "_offset": item["offset"]})
+    if missing:
+        turns[:] = sorted(missing + turns, key=lambda turn: turn["_offset"])
+
+
 def view(request):
     account = request.get("account") or "default"
     home = codex_home(account)
@@ -871,17 +893,7 @@ def view(request):
         held = path or (compressed_path(home, thread) if thread else None)
         tui = foreign(held, thread, users, groups) if held else set()
         tui = {pid for pid in tui if not any(lease_member(item, pid) for item in leases)}
-        claimed = set()
-        for sent in state.get("sent", []):
-            match = next((turn for turn in turns if id(turn) not in claimed and turn["_offset"] >= sent["offset"] and turn["_key"] == sent["key"]), None)
-            if match:
-                claimed.add(id(match))
-                match["id"] = sent["id"]
-                if sent.pop("text", None) is not None:
-                    sent["delivered"] = True
-            elif not sent.get("delivered"):
-                status = "running" if ours and run.get("request_id") == sent["id"] else "interrupted"
-                turns.append({"id": sent["id"], "prompt": sent.get("text", ""), "text": "", "status": status, "_offset": sent["offset"]})
+        merge_sent(turns, state.get("sent", []))
         if turns:
             last = turns[-1]
             mine = last["id"] == run.get("request_id")
@@ -1106,6 +1118,13 @@ def send(request):
         for stale in list(requests)[:-256]:
             requests.pop(stale)
         sent = state.setdefault("sent", [])
+        # The new supervisor replaces run and exec.log. Keep the previous
+        # outcome even if Codex never wrote the prompt to the rollout.
+        if sent and sent[-1]["id"] == previous.get("request_id"):
+            if state.get("stopped") == sent[-1]["id"]:
+                sent[-1]["status"] = "stopped"
+            elif previous.get("exit_code") not in (None, 0):
+                sent[-1]["status"] = "failed"
         sent.append({"id": request_id, "text": text, "key": prompt_key(text), "offset": path.stat().st_size if path else 0})
         del sent[:-64]
         state["run"] = {"request_id": request_id, "argv": argv, "started_at": time.time()}
@@ -1256,8 +1275,8 @@ def has_option(text, name):
 
 def probe_binary(binary, env, deadline=None):
     """What this Codex CLI supports, from its own help. Cached per binary, and
-    only when every help it read answered in time: a timeout is not taken for
-    an option the CLI lacks. deadline (monotonic) bounds the whole probe."""
+    only when every invocation succeeded: a failed start or timeout does not
+    mean an option is missing. deadline (monotonic) bounds the whole probe."""
     target = os.path.realpath(binary)
     info = os.stat(target)
     key = [target, info.st_size, info.st_mtime_ns, PROBE_SCHEMA]
@@ -1274,7 +1293,8 @@ def probe_binary(binary, env, deadline=None):
                                   timeout=timeout, env=env, cwd=str(Path.home()))
         except (OSError, subprocess.SubprocessError):
             return None
-        return done.stdout + done.stderr if done.returncode == 0 else ""
+        text = done.stdout + done.stderr
+        return text if done.returncode == 0 and text.strip() else None
 
     version, top = output("--version"), output("--help")
     if version is None or top is None:

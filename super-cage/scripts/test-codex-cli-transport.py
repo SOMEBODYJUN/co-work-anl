@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Send and resume a real Codex session through Cage against a loopback model."""
+"""Check the Codex account bridge, then send and resume turns against loopback."""
 
 import http.server
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,8 @@ MODEL = "gpt-5.3-codex"
 REPLIES = ("Local Codex transport verified.", "Local Codex session resumed.")
 PROMPTS = ("Reply briefly to this local transport test.", "Continue the same local session.")
 TEST_KEY = "codex-cage-loopback-fixture"
-HELPER = Path(__file__).resolve().parents[1] / "internal/workbench/codex_sessions.py"
+INTERNAL = Path(__file__).resolve().parents[1] / "internal"
+HELPER = INTERNAL / "workbench/codex_sessions.py"
 
 
 class ResponsesFixture(http.server.BaseHTTPRequestHandler):
@@ -70,6 +72,26 @@ def guest_call(mode, request, environment, workspace):
     return reply
 
 
+def check_fresh_profile(binary, environment, workspace):
+    # Only inspect the CLI's device-login option. Starting login would require
+    # contacting the provider and a person to authorize the device.
+    help_text = subprocess.run([binary, "login", "--help"], cwd=workspace, env=environment,
+                               check=True, text=True, capture_output=True, timeout=10).stdout
+    if "--device-auth" not in help_text.split():
+        raise RuntimeError("The bundled Codex CLI lacks the device-login option")
+    caps = guest_call("probe", {}, environment, workspace)
+    if not (caps["installed"] and caps["complete"] and caps["resume"]):
+        raise RuntimeError("Cage could not detect Codex CLI resume support")
+    account = runpy.run_path(str(INTERNAL / "cage/codex-account.py"))
+    if account["login_mode"](binary, environment, workspace) is not None:
+        raise RuntimeError("Codex reported a login in an empty test profile")
+    with account["AppServer"](binary, environment, workspace, time.monotonic() + 15) as server:
+        if server.account():
+            raise RuntimeError("The Codex app server reported a ChatGPT account in an empty test profile")
+    if server.process.returncode != 0:
+        raise RuntimeError("The Codex app server did not shut down cleanly")
+
+
 def wait_for_turn(request, environment, workspace, log):
     deadline = time.monotonic() + 35
     while time.monotonic() < deadline:
@@ -92,12 +114,14 @@ def test_session(binary):
         codex_home = home / ".codex"
         workspace = root / "test-project"
         bin_dir = home / ".local/bin"
-        for folder in (workspace, codex_home, bin_dir):
+        # Codex refuses to install its helper aliases under its process TMPDIR.
+        temp = root / "tmp"
+        for folder in (workspace, codex_home, bin_dir, temp):
             folder.mkdir(parents=True)
         (bin_dir / "codex").symlink_to(binary)
         endpoint = f"http://127.0.0.1:{server.server_port}"
         environment = {
-            "HOME": str(home), "CODEX_HOME": str(codex_home), "TMPDIR": tempfile.gettempdir(),
+            "HOME": str(home), "CODEX_HOME": str(codex_home), "TMPDIR": str(temp),
             "PATH": os.environ["PATH"], "FIXTURE_RESPONSE_KEY": TEST_KEY,
             "HTTP_PROXY": endpoint, "HTTPS_PROXY": endpoint, "ALL_PROXY": endpoint,
             "NO_PROXY": "127.0.0.1",
@@ -121,6 +145,7 @@ def test_session(binary):
         log = home / ".local/share/cage/codex-sessions" / connection / "exec.log"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
+            check_fresh_profile(binary, environment, workspace)
             thread = ""
             for number, prompt in enumerate(PROMPTS):
                 request = {"connection": connection, "request_id": str(uuid.uuid4()),
@@ -148,4 +173,4 @@ def test_session(binary):
 
 if __name__ == "__main__":
     test_session(Path(sys.argv[1]).resolve(strict=True))
-    print("The Cage guest helper created and resumed an official Codex session against loopback.")
+    print("Cage verified the signed-out Codex app server and created and resumed a CLI session against loopback.")

@@ -27,6 +27,8 @@ home = pathlib.Path(os.environ.get("CODEX_HOME") or pathlib.Path.home() / ".code
 level = os.environ.get("FAKE_CODEX_FLAGS", "all")
 flags, commands = level == "all", level in ("all", "old")
 options = "  -C, --cd <DIR>\\n      --add-dir <DIR>\\n      --no-daemon\\n" if flags else ""
+if os.environ.get("FAKE_CODEX_FAIL_PROBE") == " ".join(args):
+    sys.exit(1)
 if args == ["--version"]:
     print("codex-cli 0.171.0")
     sys.exit(0)
@@ -297,6 +299,26 @@ class CodexSessionTests(unittest.TestCase):
         result = self.wait({"connection": connection, "account": "default"}, lambda result: result["turns"] and result["turns"][-1]["status"] == "failed")
         self.assertEqual(result["turns"][-1]["error"], "synthetic usage limit")
         self.assertTrue(result["can_send"])
+
+    def test_retry_after_failed_launch_keeps_each_request_in_order(self):
+        connection = str(uuid.uuid4())
+        request = {"connection": connection, "cwd": str(self.project), "text": "try again"}
+        expected = []
+        # Two starts fail before the first rollout exists. Later, a resume
+        # fails at the end of an existing rollout. Each retry repeats the text.
+        for mode in ("fail", "fail", "reply", "fail", "reply"):
+            os.environ["FAKE_CODEX_MODE"] = mode
+            request["request_id"] = str(uuid.uuid4())
+            self.assertEqual(sessions.send(request), {"ok": True})
+            result = self.wait(request, lambda view: not view["running"])
+            expected.append((request["request_id"], "failed" if mode == "fail" else "completed",
+                             "" if mode == "fail" else "reply: try again"))
+            self.assertEqual([(turn["id"], turn["status"], turn["text"]) for turn in result["turns"]], expected)
+            self.assertTrue(result["can_send"])
+            if result["thread_id"]:
+                request["thread"] = result["thread_id"]
+        self.assertEqual(sessions.view(request)["turns"], result["turns"])
+        self.assertEqual(len(self.calls_of("exec")), len(expected))
 
     def test_account_home_runs_through_account_helper(self):
         account, subject = "0123456789abcdef01234567", "a" * 64
@@ -810,6 +832,14 @@ class CodexSessionTests(unittest.TestCase):
         for text, name in (("  -C, --cd <DIR>  Tell the agent", "--cd"), ("      --add-dir <DIR>", "--add-dir"), ("      --no-daemon\n", "--no-daemon"),
                            ("      --cd=<DIR>", "--cd"), ("Usage: codex delete [--force] <SESSION>", "--force")):
             self.assertTrue(sessions.has_option(text, name), (text, name))
+
+    def test_probe_retries_after_a_failed_cli_start(self):
+        for command in ("--version", "--help", "resume --help", "delete --help"):
+            with self.subTest(command=command), patch.dict(os.environ, FAKE_CODEX_FAIL_PROBE=command):
+                self.assertFalse(sessions.probe({})["complete"])
+                self.assertFalse((sessions.ROOT / "probe.json").exists())
+        result = sessions.probe({})
+        self.assertTrue(result["complete"] and result["resume"] and result["resume_cd"] and result["delete"])
 
     def test_probe_timeouts_are_not_cached_and_purge_keeps_to_its_budget(self):
         fake = self.home / "bin" / "codex"
