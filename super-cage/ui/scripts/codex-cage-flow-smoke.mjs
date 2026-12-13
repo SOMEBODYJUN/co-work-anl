@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createWorkbench } from "./workbench-fixture.mjs";
+import { requestDeadlineMs } from "../src/session-poll.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.CAGE_PLAYWRIGHT_MODULE || "playwright");
@@ -12,7 +13,7 @@ async function mobileSessions() {
     const page = await browser.newPage({ userAgent: "CageMobile/1", viewport: { width: 390, height: 844 } });
     const project = { path: "/projects/example", name: "测试项目" };
     const other = { path: "/projects/other", name: "初始项目" };
-    const created = [], uploads = [], messages = [];
+    const created = [], uploads = [], messages = [], stops = [];
     const chunk = Promise.withResolvers();
     const errors = [];
     let codex = false;
@@ -47,15 +48,29 @@ async function mobileSessions() {
       }
       if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: [] } });
       if (session && path.endsWith("/" + session.id)) return route.fulfill({ json: session });
+      if (path.endsWith("/stop")) {
+        const { request_id } = route.request().postDataJSON();
+        stops.push(request_id);
+        session.revision++;
+        session.turns.at(-1).status = "stopped";
+        return route.fulfill({ json: session });
+      }
       if (path.endsWith("/messages")) {
         const input = route.request().postDataJSON();
         messages.push(input);
         if (messages.length === 2) return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "本次发送被拒绝。" });
         const lost = loseReceipt;
         loseReceipt = "";
+        if (lost === "stall") return;
+        if (lost === "invalid") {
+          loseReceipt = "reject";
+          return route.fulfill({ status: 503 });
+        }
+        if (lost === "reject") return route.fulfill({ status: 400, contentType: "text/plain; charset=utf-8", body: "消息超过长度限制。" });
         if (lost === "before") return route.fulfill({ status: 503 });
         session.revision++;
-        session.turns.push({ id: input.request_id, prompt: input.text, status: "completed" });
+        session.turns.push({ id: input.request_id, prompt: input.text, status: lost === "running" ? "running" : "completed" });
+        if (lost === "running") return;
         if (lost === "after") return route.fulfill({ status: 503 });
         return route.fulfill({ json: session });
       }
@@ -135,6 +150,39 @@ async function mobileSessions() {
       assert.deepEqual(messages.at(-1), messages[count]);
       assert.equal(session.turns.filter(turn => turn.prompt === prompt).length, 1);
     }
+
+    // A poll can confirm the running turn while the original POST is stalled.
+    loseReceipt = "running";
+    await reply.fill("回执挂起时停止任务");
+    await send.click();
+    await page.getByRole("article", { name: "你的消息" }).filter({ hasText: "回执挂起时停止任务" }).waitFor();
+    await page.getByRole("button", { name: "停止运行", exact: true }).click({ timeout: 2500 });
+    await page.getByText("已停止", { exact: true }).first().waitFor();
+    assert.deepEqual(stops, [messages.at(-1).request_id]);
+
+    // If even the poll has no receipt, give up waiting for the stalled POST
+    // and recover using the same request ID and text.
+    await page.clock.install();
+    loseReceipt = "stall";
+    const stalled = page.waitForRequest("**/messages");
+    await reply.fill("发送超时后重试同一条消息");
+    await send.click();
+    const original = (await stalled).postDataJSON();
+    await page.clock.fastForward(requestDeadlineMs(0) + 100);
+    await page.getByText(/正在重连并确认消息是否送达/).waitFor({ timeout: 3000 });
+    await page.getByRole("article", { name: "你的消息" }).filter({ hasText: original.text }).waitFor();
+    assert.deepEqual(messages.at(-1), original);
+    assert.equal(session.turns.filter(turn => turn.id === original.request_id).length, 1);
+
+    // A definitive validation answer from the resend unlocks the original draft.
+    loseReceipt = "invalid";
+    await reply.fill("被明确拒绝后仍能修改这条消息");
+    await send.click();
+    await page.getByRole("alert").filter({ hasText: "消息超过长度限制。" }).waitFor();
+    assert.equal(await reply.inputValue(), "被明确拒绝后仍能修改这条消息");
+    await reply.fill("修改后发送");
+    await send.click();
+    await page.getByRole("article", { name: "你的消息" }).filter({ hasText: "修改后发送" }).waitFor();
 
     await page.goto(`${url}/mobile.html`);
     await page.getByRole("button", { name: "展开侧栏" }).click();

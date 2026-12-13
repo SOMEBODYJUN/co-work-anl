@@ -73,6 +73,18 @@ function Empty({ icon: Icon, title, children }) {
   return <div className="center-message"><Icon size={25} strokeWidth={1.6} /><strong>{title}</strong>{children && <p className="note">{children}</p>}</div>;
 }
 
+async function requestSessionAction(path, { body, signal } = {}) {
+  const deadline = requestDeadline(signal, requestDeadlineMs(0));
+  try {
+    return await request(path, { body, signal: deadline.signal });
+  } catch (error) {
+    if (deadline.signal.aborted) throw deadline.signal.reason;
+    throw error;
+  } finally {
+    deadline.done();
+  }
+}
+
 function App() {
   const [current, setCurrent] = useState(route);
   const [addressSlot, setAddressSlot] = useState(null);
@@ -441,6 +453,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const live = useRef(true);
   const latest = useRef(null);
   const submission = useRef(drafts.get(id)?.pending || null);
+  const messageRequest = useRef(null);
   const actionBusy = useRef(false);
   const transcript = useRef(null);
   const transcriptContext = useMemo(() => ({sessionID:id, openWeb:onOpenWeb}), [id, onOpenWeb]);
@@ -455,7 +468,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const [away, setAway] = useState(false);
   useEffect(() => {
     live.current = true;
-    return () => { live.current = false; };
+    return () => { live.current = false; messageRequest.current?.abort(); };
   }, []);
   const accept = useCallback((snapshot, expectedGeneration) => {
     if (!live.current || snapshot?.id !== id) return;
@@ -465,6 +478,8 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       // A rejected send must leave the draft and its uploaded paths intact.
       clearAttachments();
       drafts.delete(id); submission.current = null; setUncertain(false); setDraft(""); setActionError(""); setSendProgress("");
+      // A poll may confirm the turn while the POST has still not answered.
+      messageRequest.current?.abort();
     }
     if (current && snapshot.generation === current.generation && snapshot.revision < current.revision) return;
     latest.current = snapshot; setSession(snapshot); onSnapshot(snapshot);
@@ -538,14 +553,24 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       progress:attempt => setSendProgress(`正在重连并确认消息是否送达（${attempt}/${sessionRetryLimit}）…`),
       read:async () => {
         const generation = latest.current?.generation;
-        const snapshot = await request(sessionPath(id), {signal:controller.signal});
+        const snapshot = await requestSessionAction(sessionPath(id), { signal: controller.signal });
         if (!controller.signal.aborted) { accept(snapshot, generation); setReadError(""); setReadProgress(""); readFailures.current = 0; }
         return latest.current;
       },
       send:async message => {
         const generation = latest.current?.generation;
-        const snapshot = await request(sessionPath(id) + "/messages", {body:message, signal:controller.signal});
-        if (!controller.signal.aborted) accept(snapshot, generation);
+        try {
+          const snapshot = await requestSessionAction(sessionPath(id) + "/messages", { body: message, signal: controller.signal });
+          if (!controller.signal.aborted) accept(snapshot, generation);
+        } catch (error) {
+          if (!controller.signal.aborted && [400, 413].includes(error.status)) {
+            // The host rejected this payload. Keep the draft available for editing.
+            drafts.set(id, { text: drafts.get(id)?.text || "" });
+            submission.current = null;
+            setUncertain(false);
+          }
+          throw error;
+        }
       },
     });
     void recovering.then(confirmed => {
@@ -555,7 +580,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       if (accessDenied(error)) onDenied(error); else if ([404,410].includes(error.status)) onMissing(); else setActionError(sessionFailureMessage(error));
     }).finally(() => { if (!controller.signal.aborted) { setConfirming(false); setSendProgress(""); } });
     return () => { controller.abort(); setConfirming(false); setSendProgress(""); };
-  }, [id, uncertain, visible, ready, accept, onDenied, onMissing, reload]);
+  }, [id, drafts, uncertain, visible, ready, accept, onDenied, onMissing, reload]);
   const needsConnection = ready && visible && session?.terminal_available && session.can_send === false;
   useEffect(() => {
     if (!needsConnection) { setConnectionError(""); setConnectionProgress(""); return; }
@@ -568,7 +593,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       let delay = 1000;
       try {
         const generation = latest.current?.generation;
-        const snapshot = await request(sessionPath(id) + "/open", { body: {automatic:true}, signal:controller.signal });
+        const snapshot = await requestSessionAction(sessionPath(id) + "/open", { body: { automatic: true }, signal: controller.signal });
         if (controller.signal.aborted) return;
         if (snapshot) accept(snapshot, generation);
         failures = 0; setConnectionProgress("");
@@ -603,6 +628,8 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     if (actionBusy.current || uncertain || confirming || readProgress || readError || running || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attached && !submission.current)) return;
     actionBusy.current = true; setBusy(true); setActionError("");
     setSendProgress("正在发送消息…");
+    const controller = new AbortController();
+    messageRequest.current = controller;
     try {
       follow.current = true;
       const generation = latest.current?.generation;
@@ -610,19 +637,19 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
         submission.current = { request_id: crypto.randomUUID(), text: (draft.trim() || "请查看附件。") + attachments.suffix() };
       }
       drafts.set(id, {text:draft, pending:submission.current});
-      const snapshot = await request(sessionPath(id) + "/messages", { body: submission.current });
+      const snapshot = await requestSessionAction(sessionPath(id) + "/messages", { body: submission.current, signal: controller.signal });
       if (live.current) { accept(snapshot, generation); setReload(n => n + 1); }
     } catch (error) {
       if (!live.current) return;
       if (accessDenied(error)) onDenied(error);
       else if (submission.current) {
-        const unknown = !error.status || error.status >= 500;
+        const unknown = retryableSessionError(error);
         if (!unknown) {submission.current = null; drafts.set(id, {text:draft});}
         setUncertain(unknown); setActionError(unknown ? "" : error.message);
         if (!unknown) setSendProgress("");
         if (unknown) setReload((n) => n + 1);
       }
-    } finally { actionBusy.current = false; if (live.current) setBusy(false); }
+    } finally { messageRequest.current = null; actionBusy.current = false; if (live.current) setBusy(false); }
   };
   useEffect(() => {
     if (!autoSend.current || !session || !ready || session.can_send === false || session.single_turn || running || confirming || uncertain || !draft.trim()) return;
@@ -634,7 +661,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     if (actionBusy.current || last?.status !== "running") return;
     actionBusy.current = true; setBusy(true); setActionError("");
     const generation = latest.current?.generation;
-    try { accept(await request(sessionPath(id) + "/stop", { body: { request_id: last.id } }), generation); }
+    try { accept(await requestSessionAction(sessionPath(id) + "/stop", { body: { request_id: last.id } }), generation); }
     catch (error) {
       if (!live.current) return;
       if (accessDenied(error)) onDenied(error);
@@ -648,7 +675,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     actionBusy.current = true; setBusy(true); setApprovalFeedback(null); haptic(allow ? "success" : "light");
     try {
       const generation = latest.current?.generation;
-      accept(await request(sessionPath(id) + "/approval", { body: { request_id: turnId, approval_id: approvalId, allow } }), generation);
+      accept(await requestSessionAction(sessionPath(id) + "/approval", { body: { request_id: turnId, approval_id: approvalId, allow } }), generation);
     } catch (error) {
       if (!live.current) return;
       if (accessDenied(error)) onDenied(error);
