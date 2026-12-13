@@ -249,6 +249,11 @@ try {
     $transfer = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
     Check (!$transfer.backupPath -and @($transfer.moves).Count -eq 0) 'First install invented a backup or personal file transfer.'
     $recover = @('-Operation','recover-fresh','-Target',$old,'-Receipt',$receipt)
+    # An older installer wrote neither proof field. Its intact stage can
+    # still be left in place when the destination is empty.
+    $transfer.PSObject.Properties.Remove('freshInstallId')
+    $transfer.PSObject.Properties.Remove('freshManifestSha256')
+    $transfer | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $receipt -Encoding UTF8
     Invoke-Helper $recover
     Check (!(Test-Path -LiteralPath $receipt) -and @(Get-ChildItem -LiteralPath $old -Force).Count -eq 0) 'Recovery blocked a retry or published an abandoned stage.'
     Check ((Get-Content -LiteralPath (Join-Path $stage 'program.txt') -Raw) -eq 'fresh') 'Recovery changed the abandoned stage.'
@@ -296,11 +301,66 @@ try {
     Check (!(Test-Path -LiteralPath $old) -and !(Test-Path -LiteralPath $receipt)) 'Recovery failed with an absent destination.'
     Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
     [IO.Directory]::Move($stage, $old)
-    Invoke-Helper $recover 1
     Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt) 1
     Check (Test-Path -LiteralPath $receipt) 'Cancellation removed the receipt of an already published installation.'
+    $legacy = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+    $legacy.PSObject.Properties.Remove('freshInstallId')
+    $legacy.PSObject.Properties.Remove('freshManifestSha256')
+    $legacy | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $receipt -Encoding UTF8
+    Invoke-Helper $recover 1
+    Check (Test-Path -LiteralPath $receipt) 'Recovery guessed that a published directory came from an older receipt.'
     Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt) -WithoutFileHash
     Check (!(Test-Path -LiteralPath $receipt)) 'First install did not finish its transaction.'
+
+    # A crash after the atomic rename leaves no stage and no registration.
+    # A retry may retire only the receipt for this particular publication.
+    $published = Join-Path $scenario 'published'
+    $pending = $published + '.cage-installation.json'
+    $retry = @('-Operation','recover-fresh','-Target',$published,'-Receipt',$pending)
+    App $stage 'fresh'
+    Invoke-Helper @('-Operation','prepare','-Source',$published,'-Target',$stage,'-Receipt',$pending,'-KeepInPlace','CageData')
+    [IO.Directory]::Move($stage, $published)
+    $proof = [IO.File]::ReadAllText($pending)
+    $manifest = Join-Path $published 'Cage.install-files.json'
+    $manifestBytes = [IO.File]::ReadAllBytes($manifest)
+    $sameBuild = Join-Path $old 'Cage.install-files.json'
+    Check ((Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).freshInstallId -cne
+        (Get-Content -LiteralPath $sameBuild -Raw | ConvertFrom-Json).freshInstallId) 'Two first installs of the same build share a transaction ID.'
+    foreach ($field in @('freshInstallId','freshManifestSha256')) {
+        $partial = $proof | ConvertFrom-Json
+        $partial.PSObject.Properties.Remove($field)
+        $partial | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $pending -Encoding UTF8
+        Invoke-Helper $retry 1
+        Check (Test-Path -LiteralPath $pending) "Recovery accepted a published record without $field."
+    }
+    [IO.File]::WriteAllText($pending, $proof, [Text.Encoding]::UTF8)
+    [IO.File]::Copy($sameBuild, $manifest, $true)
+    Invoke-Helper $retry 1
+    [IO.File]::WriteAllBytes($manifest, $manifestBytes)
+    [IO.File]::AppendAllText($manifest, ' ')
+    Invoke-Helper $retry 1
+    [IO.File]::WriteAllBytes($manifest, $manifestBytes)
+    New-FileLink $stage 'missing-stage'
+    Invoke-Helper $retry 1
+    [IO.File]::Delete($stage)
+    foreach ($name in @('Cage.install-id','Uninstall.exe','Cage.install-files.json')) {
+        $file = Join-Path $published $name
+        [IO.File]::Move($file, $file + '.held')
+        New-FileLink $file ($name + '.held')
+        Invoke-Helper $retry 1
+        [IO.File]::Delete($file)
+        Write-File $file 'changed'
+        Invoke-Helper $retry 1
+        [IO.File]::Delete($file)
+        [IO.File]::Move($file + '.held', $file)
+    }
+    Check ([IO.File]::ReadAllText($pending) -ceq $proof) 'An ambiguous publication changed the recovery record.'
+    Write-File (Join-Path $published 'my-project/work.txt') 'personal data'
+    Invoke-Helper $retry -WithoutFileHash
+    Check (!(Test-Path -LiteralPath $pending) -and !(Test-Path -LiteralPath $stage)) 'The published installation still blocks a retry.'
+    Check ([IO.File]::ReadAllText((Join-Path $published 'my-project/work.txt')) -ceq 'personal data' -and
+        [IO.File]::ReadAllText((Join-Path $published 'program.txt')) -ceq 'fresh' -and
+        (Get-FileHash -LiteralPath $manifest).Hash -eq ($proof | ConvertFrom-Json).freshManifestSha256) 'Recovery modified the published installation.'
 
     $diagnostic = Join-Path $scenario 'diagnostic.json'
     Write-File (Join-Path $old 'Cage.install-files.json') 'invalid-private-manifest'

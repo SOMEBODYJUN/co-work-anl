@@ -39,13 +39,12 @@ trap {
 $manifestName = 'Cage.install-files.json'
 $identityName = 'Cage.install-id'
 
-function Read-FileManifest([string]$Path, [ref]$FileHash) {
+function Read-FileManifest([string]$Path, [ref]$FileHash, [string]$ExpectedFreshInstallId) {
     $files = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
     if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { return ,$files }
     if ((Get-Item -LiteralPath $Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { return ,$files }
     if ($null -ne $FileHash) {
-        # Uninstall must be able to retry a locked manifest. Only remove the
-        # same content that supplied the locally generated launcher's hash.
+        # Hash and parse the same bytes for uninstall and first-install recovery.
         $stream = Open-ReadLocked $Path
         try {
             $FileHash.Value = Stream-Hash $stream
@@ -57,6 +56,9 @@ function Read-FileManifest([string]$Path, [ref]$FileHash) {
         if ($null -eq $FileHash) { $text = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 }
         $value = $text | ConvertFrom-Json
         if ($value.version -ne 1) { throw 'Unknown installation manifest version.' }
+        if ($ExpectedFreshInstallId -and ($value.freshInstallId -isnot [string] -or $value.freshInstallId -cne $ExpectedFreshInstallId)) {
+            throw 'The manifest belongs to another installation.'
+        }
         foreach ($entry in $value.files) {
             if (!$entry.path -or $entry.path -match '(^/|[\\:]|(^|/)\.\.?(/|$))' -or $entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or $files.ContainsKey($entry.path)) {
                 throw 'Invalid installation manifest entry.'
@@ -237,6 +239,22 @@ function Remove-TransferReceipt([string]$Hash) {
     if (Test-Path -LiteralPath $Receipt) { throw '安装回执在完成期间发生变化，已保留待核对。' }
 }
 
+function Confirm-FreshPublication($Transfer) {
+    # A previous build's receipt has no proof linking a vanished stage to
+    # this directory. Even two installations of the same build are distinct.
+    if ($Transfer.freshInstallId -isnot [string] -or $Transfer.freshInstallId -cnotmatch '\A[0-9a-f]{32}\z' -or
+        $Transfer.freshManifestSha256 -isnot [string] -or $Transfer.freshManifestSha256 -cnotmatch '\A[0-9a-f]{64}\z') { throw $unresolved }
+    $hash = $null
+    $installed = Read-FileManifest (Join-Path $Target $manifestName) ([ref]$hash) $Transfer.freshInstallId
+    if ($hash -cne $Transfer.freshManifestSha256) { throw $unresolved }
+    foreach ($name in @($identityName, 'Uninstall.exe')) {
+        $file = Get-Item -LiteralPath (Join-Path $Target $name) -Force
+        if (!$installed.ContainsKey($name) -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
+        $stream = Open-ReadLocked $file.FullName
+        try { if ((Stream-Hash $stream) -cne $installed[$name]) { throw $unresolved } } finally { $stream.Dispose() }
+    }
+}
+
 $Target = [IO.Path]::GetFullPath($Target).TrimEnd([IO.Path]::DirectorySeparatorChar)
 foreach ($rootPath in @($Target, $Source)) {
     if (!$rootPath) { continue }
@@ -341,9 +359,19 @@ if ($Operation -eq 'prepare') {
     }
     $diagnosticStep = 'writing_new_manifest'
     $files = @($current.Keys | Sort-Object | ForEach-Object { @{ path = $_; sha256 = $current[$_] } })
-    @{ version = 1; files = $files } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $Target $manifestName) -Encoding UTF8
+    $installedManifest = @{ version = 1; files = $files }
+    # Bind the first-install receipt to the manifest that moves atomically
+    # with the stage. Updates and rollback snapshots use a separate backup.
+    if (!$Backup -and $Source) { $installedManifest.freshInstallId = [guid]::NewGuid().ToString('N') }
+    $manifestPath = Join-Path $Target $manifestName
+    $installedManifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
     $diagnosticStep = 'writing_transaction_receipt'
     $record = @{kind = 'cage-installation'; version = 1; installPath = $Source; stagePath = $Target; backupPath = $Backup; files = @($transfers); directories = $directories; moves = @($moves); keepInPlace = @($KeepInPlace)}
+    if ($installedManifest.freshInstallId) {
+        $record.freshInstallId = $installedManifest.freshInstallId
+        $stream = Open-ReadLocked $manifestPath
+        try { $record.freshManifestSha256 = Stream-Hash $stream } finally { $stream.Dispose() }
+    }
     $encoding = [Text.UTF8Encoding]::new($true)
     [byte[]]$bytes = $encoding.GetPreamble() + $encoding.GetBytes(($record | ConvertTo-Json -Depth 6))
     $temporary = $Receipt + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
@@ -427,12 +455,12 @@ if ($Operation -eq 'prepare') {
     $diagnosticStep = 'completing_transaction_receipt'
     Complete-Transfer
 } elseif ($Operation -in @('cancel-fresh','recover-fresh')) {
-    # A failed first-install rename leaves the staged program intact and
-    # cannot have moved any personal files. Never cancel an update this way.
+    # A first-install rename cannot have moved any personal files. Never
+    # cancel an update or rollback this way.
     $diagnosticStep = 'canceling_unpublished_installation'
     $unresolved = '无法确认首次安装是否已写入目标目录，事务回执已保留。'
     if ($Operation -eq 'recover-fresh') {
-        $diagnosticStep = 'recovering_unpublished_installation'
+        $diagnosticStep = 'recovering_first_installation'
         if ($Receipt -ne ($Target + '.cage-installation.json') -or
             ((Get-Item -LiteralPath $Receipt -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
     }
@@ -447,16 +475,26 @@ if ($Operation -eq 'prepare') {
         $transfer.files -isnot [array] -or $transfer.files.Count -or
         $transfer.directories -isnot [array] -or $transfer.directories.Count) { throw $unresolved }
     if ($Operation -eq 'recover-fresh') {
-        # The prior process is gone. Trust only a sibling stage with our
-        # identity, and leave all its contents in place for inspection.
+        # The prior process is gone. The stage can only have been renamed
+        # to the destination, never merged with it on a first installation.
         $Source = $transfer.stagePath
         if ([IO.Path]::GetDirectoryName($Source) -ne [IO.Path]::GetDirectoryName($Target) -or
             [IO.Path]::GetFullPath($Source) -ne $Source -or $Source -eq $Target) { throw $unresolved }
-        $stage = Get-Item -LiteralPath $Source -Force
-        if (!$stage.PSIsContainer -or ($stage.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
-        $identity = Get-Item -LiteralPath (Join-Path $Source $identityName) -Force
+        $candidate = $Source
+        try { $null = [IO.File]::GetAttributes($Source) } catch [IO.FileNotFoundException] { $candidate = $Target }
+        $directory = Get-Item -LiteralPath $candidate -Force
+        if (!$directory.PSIsContainer -or ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
+        $identity = Get-Item -LiteralPath (Join-Path $candidate $identityName) -Force
         if ($identity.PSIsContainer -or ($identity.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
             [IO.File]::ReadAllText($identity.FullName) -cne 'io.github.lee-xeo.claude-cage') { throw $unresolved }
+        if ($candidate -eq $Target) {
+            $diagnosticStep = 'verifying_published_installation'
+            Confirm-FreshPublication $transfer
+            # Leave all installed files in place. NSIS will run the ordinary
+            # existing-install checks and register its own payload on retry.
+            Remove-TransferReceipt $record.hash
+            return
+        }
         # NSIS can stop on either side of removing the empty destination.
         # Anything added there since the interruption needs manual review.
         $attributes = $null

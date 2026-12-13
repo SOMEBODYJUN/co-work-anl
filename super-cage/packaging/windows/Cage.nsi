@@ -601,9 +601,9 @@ Section "Codex Cage" Main
   SetOutPath "$TEMP"
   StrCpy $TransactionRecord "$INSTDIR.cage-installation.json"
   ${If} ${FileExists} "$TransactionRecord"
-    ; A previous installer may have exited between prepare and the atomic
-    ; first-install rename. Never reuse or delete a stage from an old receipt.
-    !insertmacro InstallPhase "recovering_unpublished_installation"
+    ; A first installation can stop on either side of the atomic rename.
+    ; Recovery only retires the receipt. Always install this package below.
+    !insertmacro InstallPhase "recovering_first_installation"
     nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\installation-files.ps1" -Operation recover-fresh -Target "$INSTDIR" -Receipt "$TransactionRecord" $DiagnosticArguments'
     Pop $0
     Pop $1
