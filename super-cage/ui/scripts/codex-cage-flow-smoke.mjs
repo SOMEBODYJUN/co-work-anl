@@ -19,7 +19,7 @@ async function mobileSessions() {
     let codex = false;
     let creation = "reject";
     let loseReceipt = "";
-    let session;
+    let session, discovered;
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem("super-cage-provider", "claude"));
     await page.route("**/api/**", async route => {
@@ -45,9 +45,13 @@ async function mobileSessions() {
         if (creation === "reject") return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "请先登录 Codex 账号。" });
         if (session?.id !== input.id) session = { id: input.id, workspace: input.workspace, provider: "codex", revision: 1, turns: [] };
         if (creation === "stall") return;
+        if (creation === "lost") {
+          discovered = session;
+          return route.fulfill({ status: 503 });
+        }
         return route.fulfill({ json: session });
       }
-      if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: [] } });
+      if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: discovered ? [discovered] : [] } });
       if (session && path.endsWith("/" + session.id)) return route.fulfill({ json: session });
       if (path.endsWith("/stop")) {
         const { request_id } = route.request().postDataJSON();
@@ -78,10 +82,34 @@ async function mobileSessions() {
       return route.fulfill({ json: { ready: true, turns: [] } });
     });
     await page.clock.install();
+    // A held list read fails while the host still has the same running job.
+    // An old revision gets 204, so the first retry must ask for the rows.
+    const listPath = "**/api/mobile/cli/sessions*";
+    const revision = "1".repeat(32);
+    const reads = [];
+    await page.route(listPath, route => {
+      const after = new URL(route.request().url()).searchParams.get("after");
+      reads.push(after);
+      if (reads.length === 2) return route.fulfill({ status: 503, contentType: "text/plain; charset=utf-8", body: "会话列表暂时不可用。" });
+      if (after === revision) return route.fulfill({ status: 204 });
+      return route.fulfill({ json: { revision, sessions: [
+        { id: "existing", provider: "codex", title: "运行中的任务", workspace: project.path, active: true },
+      ] } });
+    });
     await page.goto(`${url}/mobile.html`);
     await page.getByText("请先在电脑的 Codex Cage 中安装 Codex CLI。").waitFor();
     const send = page.getByRole("button", { name: "发送", exact: true });
     assert.equal(await send.isDisabled(), true);
+    const running = page.getByRole("button", { name: "运行中的任务" }).locator('[aria-label="正在运行"]');
+    const failed = page.getByRole("alert").filter({ hasText: "会话列表暂时不可用。" });
+    await running.waitFor();
+    await failed.waitFor({ timeout: 5000 });
+    await running.waitFor({ state: "hidden" });
+    await page.waitForResponse(response => response.status() === 204 && response.url().includes("/cli/sessions?"), { timeout: 5000 });
+    await running.waitFor({ timeout: 2000 });
+    await failed.waitFor({ state: "hidden" });
+    assert.deepEqual(reads, [null, revision, null, revision]);
+    await page.unroute(listPath);
 
     codex = true;
     await page.reload();
@@ -201,14 +229,28 @@ async function mobileSessions() {
     await send.click();
     await page.getByRole("article", { name: "你的消息" }).filter({ hasText: "修改后发送" }).waitFor();
 
-    await page.goto(`${url}/mobile.html`);
+    // Opening a lost creation from Recent confirms it too. A subsequent
+    // explicit new chat in the same project needs a fresh ID.
+    await page.getByRole("button", { name: "新对话", exact: true }).click();
+    creation = "lost";
+    await composer.fill("从最近的对话找回会话");
+    await send.click();
+    await page.getByRole("alert").filter({ hasText: "创建会话尚未确认" }).waitFor();
+    const recovered = created.at(-1).id;
+    await page.clock.fastForward(5100);
+    const opened = page.waitForRequest("**/cli/sessions/" + recovered);
+    await page.getByRole("region", { name: "最近的对话" }).getByRole("button", { name: "新会话" }).click();
+    await opened;
+    await reply.waitFor();
+    creation = "accept";
     await page.getByRole("button", { name: "展开侧栏" }).click();
     const drawer = page.getByRole("dialog", { name: "工作区侧栏" });
     const newSession = newSessionResponse();
     await drawer.getByRole("button", { name: "在 测试项目 新建会话" }).click();
     assert.equal((await newSession).status(), 200);
+    assert.notEqual(created.at(-1).id, recovered);
     assert.deepEqual(created.map(({ workspace, provider }) => ({ workspace, provider })),
-      Array.from({ length: 4 }, () => ({ workspace: project.path, provider: "codex" })));
+      Array.from({ length: 5 }, () => ({ workspace: project.path, provider: "codex" })));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

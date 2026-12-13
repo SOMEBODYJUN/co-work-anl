@@ -211,6 +211,9 @@ function App() {
           sessionHold.supported = false;
           outcome = { status: error.status };
         } else {
+          // Clearing active flags changes the local rows. A 204 for the old
+          // revision cannot restore them or clear the connection error.
+          poll = { ...poll, revision: "" };
           setError(deadline.expired() ? "会话列表暂时没有回应，正在重试" : error.message);
           setCatalog(previous => previous && ({...previous, sessions:previous.sessions.map(session => ({...session, active:false}))}));
           outcome = { error: true };
@@ -229,6 +232,9 @@ function App() {
   const env = useEnvironment({ active: phoneWorkspace && envActive && !gate, visible, onDenied: restricted });
   const envTone = env.status ? environmentSummary(env.status).tone : "";
   const open = (project, session = "", push = false) => {
+    // Selecting the created session from the list confirms a lost reply.
+    // The next new chat must not reuse this conversation.
+    if (session && session === createRequest.current?.id) createRequest.current = null;
     const next = {tool: "code", displayID: "", project, session};
     pageGeneration.current++;
     saveRoute(next, push); setCurrent(next); setError(""); setCreateError("");
