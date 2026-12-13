@@ -12,7 +12,7 @@ cage_install_chatgpt() (
     test -f /usr/bin/chatgpt && test -x /usr/bin/chatgpt
   }
   if ! cage_desktop_idle cage-claude-desktop.service; then
-    echo '请先保存工作并关闭 Claude Desktop，再安装或更新 ChatGPT。' >&2
+    echo '旧版桌面会话仍在运行。请先保存工作并停止环境，重启后更新环境组件，再安装或更新 ChatGPT。' >&2
     exit 1
   fi
   if [ "$action" = install ] && ! cage_desktop_idle cage-chatgpt-desktop.service; then
