@@ -1,0 +1,116 @@
+{
+  "source_id": "ZH-83D664652C",
+  "source_sha": "e0df7bfd778eaa7438c11d1483c529e634cca9c94f660787a1258f761288a799",
+  "materials_article_sha256": "f760ddced0fb6013f487ee5b75036d8c656147adca26339361abc78af136b73f",
+  "input_sha256": "066be5abd699ce7912b7e82a402330aad0f310de1eb75207d462d57743477998",
+  "reader": {
+    "agent": "/root/holdout_independent_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main派工",
+    "role": "independent",
+    "handoff": "第1、2篇由前次同臂研究者锁定，仅历史交接，未读其原文或判断。第3至24篇由本次独立新会话首读。"
+  },
+  "read_sources": [
+    "ZH-83D664652C"
+  ],
+  "read_sha": {
+    "ZH-83D664652C": "e0df7bfd778eaa7438c11d1483c529e634cca9c94f660787a1258f761288a799"
+  },
+  "citation_index": "Unicode, 0-based, [start,end), in indicated input field",
+  "process": "题面为拟学数学的高考生询问山东大学数学，答者给出本人当年采用的填报思路，对山大数学作总体正评，同时特指一项师资覆盖例外，并引向相关回答和个人主页题目。",
+  "claims": [
+    {
+      "id": "I01",
+      "subject": "答者与题面高考生",
+      "object": "填报顺序",
+      "stage": "答者当年及读者拟报时",
+      "kind": "作者自述兼建议",
+      "statement": "以想学数学为前提，推荐按去年分数线从上往下填，自称自己当年也类似。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "title",
+          "start": 0,
+          "end": 21,
+          "quote": "高考生，想读数学，请问山东大学数学怎么样？"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 4,
+          "end": 34,
+          "quote": "想学数学的话推荐直接按照去年分数线从上往下填 就像我当年那样"
+        }
+      ],
+      "basis_and_limits": "“去年”是相对报考时点，非答者当年具体分数。未给省份、位次、录取结果或本人就读院校。"
+    },
+    {
+      "id": "I02",
+      "subject": "答者",
+      "object": "山东大学数学师资与价值",
+      "stage": "择校评价",
+      "kind": "作者评价及篇内消歧",
+      "statement": "题面和引文均指山东大学，故sdu数学可对应山大数学。认为性价比高，除几何拓扑外其他方面老师挺全，另指向相关问答和自己知乎主页的一些历年题。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 34,
+          "end": 47,
+          "quote": "sdu数学还是很有性价比的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 48,
+          "end": 64,
+          "quote": "除了几何拓扑之外其他的老师挺全的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 69,
+          "end": 83,
+          "quote": "山东大学数学专业是不是很强？"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 83,
+          "end": 101,
+          "quote": "有一些历年题目也可以去看我的知乎首页"
+        }
+      ],
+      "basis_and_limits": "例外提示几何拓扑覆盖可能较弱，不推出完全无人、两个方向均弱或任一校区的具体配置。未明题目来源或考试种类。"
+    }
+  ],
+  "questions": [
+    {
+      "question": "几何拓扑的例外会否影响目标本科生选课与训练？",
+      "change_evidence": "查对应校区同期开课、任课教师及本科指导记录，若覆盖充分则应缩窄到答者主观比较。",
+      "query": "山东大学 数学 几何拓扑 本科 开课 师资",
+      "executed": false
+    }
+  ],
+  "uncertainties": [
+    "没有性价比参照、本人录取链、题库内容或可核分数线。"
+  ],
+  "research_value": "可保留简短推荐中的实际填报经验、专业例外和后续资料线索，不把欢迎语当准入条件。",
+  "cost": {
+    "start_utc": "2026-12-13T04:51:00.758830+00:00",
+    "end_utc": "2026-12-13T04:51:17.548295+00:00",
+    "elapsed_seconds": 16.789465,
+    "article_chars": 117,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "display_chars": 331,
+    "commands": [
+      "python3 logs/holdout_independent_resume/record.py read 14",
+      "python3 logs/holdout_independent_resume/record.py lock 14"
+    ],
+    "tokens": null,
+    "amount": null,
+    "scope": "首次完整展示至提交首读判断。字符为展示的完整输入（含元信息），不含共同背景和调用命令本身。失败另记。"
+  }
+}
