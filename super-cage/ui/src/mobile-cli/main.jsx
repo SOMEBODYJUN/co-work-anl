@@ -141,6 +141,7 @@ function App() {
     pageGeneration.current++;
     accessGeneration.current++;
     drafts.current.clear();
+    createRequest.current = null;
     setSessionAction(null);
     if (route().displayID) {
       const next = {...route(), tool: "code", displayID: ""};
@@ -301,6 +302,9 @@ function App() {
         id: crypto.randomUUID(), workspace: target.path, ...(catalog.shared_sessions && kind === "claude" ? {shared:true} : {}),
         ...(kind === "codex" ? {provider:"codex"} : {}),
       };
+      // A list read may find this session before the POST answers. Opening
+      // it should restore the editable draft. Only a confirmed submit auto-sends.
+      if (first) drafts.current.set(createRequest.current.id, first);
       const session = await requestSessionAction("/sessions", { body: createRequest.current });
       createRequest.current = null;
       if (generation !== pageGeneration.current) return false;
@@ -314,7 +318,10 @@ function App() {
       // The host may have created the session before the response was lost.
       // A retry with that same ID returns the original session.
       const uncertain = retryableSessionError(error);
-      if (!uncertain) createRequest.current = null;
+      if (!uncertain) {
+        drafts.current.delete(createRequest.current?.id);
+        createRequest.current = null;
+      }
       if (accessDenied(error)) restricted(error);
       else setCreateError(uncertain ? `${error.message} 创建会话尚未确认，请重试。` : error.message);
       return false;
@@ -420,7 +427,7 @@ function App() {
           onOpenWeb={url => openWeb(url, next => selectTool("browser", true, next))} onDenied={restricted} onMissing={missingSession} onSnapshot={updateSession} onBack={phoneWorkspace ? undefined : () => open(current.project)} />
       : phoneWorkspace
         ? <Home catalog={catalog} project={project} onProject={path => open(path)} provider={provider} onProvider={setProvider} error={createError || error}
-          creating={creating} onStart={({project:target, provider:kind, text}) => start(target, {provider:kind, text})}
+          creating={creating} onStart={start}
           onSession={(path, id) => open(path, id, true)} onTool={chooseTool} environment={env.status}
           onEnvironment={() => goTool("environment")} serverVM={serverVM} formatTime={displayTime} />
         : <section className="page-scroll">{(createError || error) && <Notice>{createError || error}</Notice>}{codeNavigation}</section>}

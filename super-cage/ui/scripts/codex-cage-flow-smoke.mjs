@@ -229,19 +229,41 @@ async function mobileSessions() {
     await send.click();
     await page.getByRole("article", { name: "你的消息" }).filter({ hasText: "修改后发送" }).waitFor();
 
-    // Opening a lost creation from Recent confirms it too. A subsequent
-    // explicit new chat in the same project needs a fresh ID.
+    // Opening a lost creation from Recent restores the edited draft without
+    // sending it. A subsequent new chat in the same project needs a fresh ID.
     await page.getByRole("button", { name: "新对话", exact: true }).click();
     creation = "lost";
+    const beforeRecovery = messages.length;
     await composer.fill("从最近的对话找回会话");
+    await upload("recover.txt");
+    await done.waitFor();
     await send.click();
     await page.getByRole("alert").filter({ hasText: "创建会话尚未确认" }).waitFor();
     const recovered = created.at(-1).id;
+    assert.deepEqual(created.at(-1), { id: recovered, workspace: project.path, provider: "codex" });
+    const edited = "找回后先核对附件再发送";
+    await composer.fill(edited);
+    const removed = uploads.at(-1);
+    await page.getByRole("button", { name: "移除 recover.txt" }).click();
+    await upload("edited.txt");
+    await done.waitFor();
     await page.clock.fastForward(5100);
     const opened = page.waitForRequest("**/cli/sessions/" + recovered);
     await page.getByRole("region", { name: "最近的对话" }).getByRole("button", { name: "新会话" }).click();
     await opened;
     await reply.waitFor();
+    const attachment = uploads.at(-1);
+    const restored = await reply.inputValue();
+    assert.ok(restored.startsWith(edited));
+    assert.ok(!restored.includes(removed.name));
+    assert.ok(restored.includes("`" + attachment.dir + "/" + attachment.name + "`"));
+    assert.equal(await reply.isEditable(), true);
+    assert.equal(messages.length, beforeRecovery);
+    await reply.fill(restored + "\n已核对");
+    await send.click();
+    await page.getByRole("article", { name: "你的消息" }).filter({ hasText: "已核对" }).waitFor();
+    assert.equal(messages.length, beforeRecovery + 1);
+    assert.equal(messages.at(-1).text, restored + "\n已核对");
     creation = "accept";
     await page.getByRole("button", { name: "展开侧栏" }).click();
     const drawer = page.getByRole("dialog", { name: "工作区侧栏" });

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, FolderOpen, Globe2, Monitor, Sparkles, SquareTerminal, Folder, Power } from "lucide-react";
 import { Doodle } from "./doodles";
 import { Composer, useAttachments } from "./composer";
@@ -28,10 +28,20 @@ export function Home({ catalog, project, onProject, provider, onProvider, creati
   const ready = !!catalog?.ready;
   const stopped = environment ? !environment.ready && !environment.vm_running && !environment.job?.running : !ready;
   const text = draft.trim();
-  const canSend = !!project && ready && (!codexOnly || codex) && !creating && !attachments.uploading && (!!text || attachments.items.some((i) => i.status === "done"));
+  const suffix = attachments.suffix();
+  const message = suffix ? (text || "请查看附件。") + suffix : text;
+  const canSend = !!project && ready && (!codexOnly || codex) && !creating && !attachments.uploading && !!message;
+  // A lost creation reply leaves the home composer editable. Keep only that
+  // submission's draft in sync, including edits to the uploaded paths.
+  const submitted = useRef(null);
+  useLayoutEffect(() => {
+    const first = submitted.current;
+    if (first && first.workspace === project?.path && first.provider === assistant) first.text = message;
+  }, [project?.path, assistant, message]);
   const submit = async () => {
     if (!canSend) return;
-    if (await onStart({ project, provider: assistant, text: (text || "请查看附件。") + attachments.suffix() })) {
+    submitted.current = { workspace: project.path, provider: assistant, text: message };
+    if (await onStart(project, submitted.current)) {
       setDraft("");
       attachments.clear();
     }
