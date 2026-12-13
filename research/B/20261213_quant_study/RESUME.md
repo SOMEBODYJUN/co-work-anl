@@ -1,5 +1,44 @@
 # Work B 当前断点
 
+本次从 a47567f 接续，完成新来源补测、量化反馈、方法独立调用及阶段交付。先读 [Work B 报告](REPORT.md)、[A 与 B 两份报告索引](A_B_DELIVERY.md) 和 [测量及证据索引](MEASUREMENTS.md)。下文旧席位和路径只用于还原过程，各任务均已结束或已有本节的实际接续点。
+
+## 本次保存的成果
+
+| 实物 | 内容与版本 |
+| --- | --- |
+| [参加状态](attendance/targeted/) | d5f9262 冻结六串 41 项，8eb8f72 保存第一次回读和重算。当前矩阵含原判及独立裁决。严格保留三个未定后，同人差是 −1.03 至 +21.69 个百分点。 [盲于主稿的回读](attendance/independent_challenge.md) |
+| [亲历选择](reporting/transfer/) | ad71b98 锁定新 16 个来源族的原文测量，d2a58ea 联结锁定因子预测，亲历取舍的排序未见增益。 |
+| [组合分母](portfolios/v3/) | 627e611 保存了 8 篇、7 新族的组合及报告选择比较，按族与按项目的结果可方向相反。 |
+| [独立方法与覆盖](methods/independent_v2/) | 627e611 保存独立安装、旧结果逐项复验、逐验证组重训及跨口径反证。 |
+| [推荐时点](contact/signals/) | c356afa 保存原文证据、50 条路径和分层边界，明确先后主口径为 13 条。 |
+
+本次三席滚动，均为 gpt-6.3-astra/xhigh。contact 作推荐时点与关卡测量，denominators 作新来源分母与匿名边界，independent 在新环境重跑上游和适配器并挑战项目排序。研究席退出后，challenge 未见主稿回读三个来源的四条路径。Main 裁决、重算并提交。研究者可见的历史答案及实际隔离见各结果记录。没有外查招生机构当前政策。
+
+## 下次接续
+
+- **选择与排序**。优先按 [A/M 证据需求](A_M_REQUESTS.md) 找同届、项目、方向、学位、关卡一致的异来源对照。严格的两端均具当前证据的招生入口排序只余 4 人、27 对，训练仍含继承标签。固定数据上继续调参不能增加适用范围。
+- **参加状态**。先补三条独立回读指出的前序考核证据，并从未回查串追加有两阶段记录的案例，保存从目标关卡到结果的层次。涉及同一项目的未知仍保留在可行界。
+- **报告因子**。沿用一维职业实践报告轴的检索用途，亲历取舍优先发展正文、评论分别编码的观察。需要新一批不同族才能检验改变回读顺序的价值。
+- **预测时点**。读取 Qlib 适配器的时间接口，先补明确提交及可见时间，检查能否组成留后年验证。当前 861 行使用回顾模式，没有用历史事后数据声称申请前能力。
+
+从仓库根逐项复算，前三项输出到新目录：
+
+```sh
+B=research/B/20261213_quant_study
+mkdir -p /tmp/college-b-replay
+X=/tmp/college-b-replay
+python -B "$B/attendance/targeted_review.py" "$X/attendance" --reviews "$B/attendance/targeted/source_review.csv"
+python -B "$B/reporting/choice_transfer.py" "$X/choice" --reviews "$B/reporting/transfer/source_review.csv"
+python -B "$B/portfolios/v3/compare.py" . "$X/portfolios"
+python -B "$B/contact/signals/analyze.py"
+```
+
+contact 脚本会原位重生三份输出，可在副本运行。适配和逐组重训完整命令见 [独立复算](methods/independent_v2/README.md)。[Boss2 个人日志](../../../archives/college-analysis/workspaces/Boss2/journal.md)
+
+---
+
+# 早期断点
+
 用户已正式启动 B，后续在本目录保存量化成果，不修改 Work A 和历史冻结数据。Boss2 从 `14ee244` 恢复，按任务另开工作区。
 
 - 全语义变量席 `/root/b_semantic_variables` 从现行库、A 多版成果及旧 B 开拓选择机会与阶段等变量，核查联合观测并实际计算。

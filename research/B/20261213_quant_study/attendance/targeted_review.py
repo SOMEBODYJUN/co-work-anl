@@ -51,7 +51,7 @@ def apply_reviews(data, sample, path):
     reviews = pd.read_csv(path, keep_default_na=False)
     if not reviews.application_id.is_unique or set(reviews.application_id) != set(sample.application_id):
         raise ValueError('Each frozen selection row must be reviewed exactly once.')
-    if not set(reviews.status) <= STATUS.keys():
+    if not (set(reviews.status) | set(reviews.adjudicated_status)) <= STATUS.keys():
         raise ValueError('Unsupported review status.')
     with sqlite3.connect((DATA / 'current_fusion.sqlite').as_uri() + '?mode=ro&immutable=1', uri=True) as con:
         sources = pd.read_sql_query('SELECT source_id, thread_id, sha, text FROM source_documents', con)
@@ -65,6 +65,9 @@ def apply_reviews(data, sample, path):
     data = data.merge(reviews, on='application_id', how='left', validate='1:1')
     data['recalibrated'] = data.requiring_negative_evidence.where(
         data.status.isna(), data.status.map(STATUS)
+    )
+    data['adjudicated_attendance'] = data.requiring_negative_evidence.where(
+        data.adjudicated_status.isna(), data.adjudicated_status.map(STATUS)
     )
     return data
 
@@ -98,13 +101,15 @@ def main():
         summary['after_with_new_positive_inferences_left_unknown'] = summarize(
             updated, 'direct_review_positives_only'
         )
+        summary['after_independent_adjudication'] = summarize(updated, 'adjudicated_attendance')
         summary['reviews'] = updated.status.value_counts().to_dict()
+        summary['adjudicated_reviews'] = updated.adjudicated_status.value_counts().to_dict()
         summary['by_stage'] = (
             updated.dropna(subset=['status']).groupby(['stage', 'status']).size().unstack(fill_value=0)
             .to_dict(orient='index')
         )
         m = ['application_id', 'person_id', 'stage', 'requiring_negative_evidence', 'status', 'recalibrated',
-             'direct_review_positives_only']
+             'direct_review_positives_only', 'adjudicated_status', 'adjudicated_attendance']
         updated[m].to_csv(args.output / 'recalibrated.csv', index=False)
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n')
 
