@@ -499,7 +499,7 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 	fmt.Fprintln(e.io.Stdout, "Installing packages inside VM...")
 	if !windowed(func(w io.Writer) error {
 		code, err := b.Shell(ctx, building, vm.ShellOpts{Args: []string{"bash", "-l"},
-			Stdin: strings.NewReader(cageInstallEnv() + in.exports() + agentvm.SetupScript), Stdout: w, Stderr: w})
+			Stdin: strings.NewReader(cageInstallEnv(resume) + in.exports() + agentvm.SetupScript), Stdout: w, Stderr: w})
 		if err == nil && code != 0 {
 			err = fmt.Errorf("exit status %d", code)
 		}
@@ -556,13 +556,18 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 	return 0
 }
 
-func cageInstallEnv() string {
+func cageInstallEnv(resume bool) string {
 	if os.Getenv(cage.ConfigEnv) != "" {
-		progress := ""
+		prelude := "set -e\nexport CLAUDE_CAGE=1\n"
 		if os.Getenv("CAGE_SETUP_PROGRESS") == "1" {
-			progress = "export CAGE_SETUP_PROGRESS=1\n"
+			prelude += "export CAGE_SETUP_PROGRESS=1\n"
 		}
-		return "set -e\nexport CLAUDE_CAGE=1\n" + progress + cage.DebianPrepareScript + "\n" + cage.ToolInstallPrelude()
+		// A cancelled install can leave an unfinished dpkg journal. Even the
+		// initial APT upgrade will refuse to run until it has been recovered.
+		if resume {
+			prelude += "sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null\n"
+		}
+		return prelude + cage.DebianPrepareScript + "\n" + cage.ToolInstallPrelude()
 	}
 	return ""
 }

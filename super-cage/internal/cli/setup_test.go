@@ -5,11 +5,13 @@ import (
 	"errors"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	agentvm "github.com/sylvinus/agent-vm"
+	"github.com/sylvinus/agent-vm/internal/cage"
 	"github.com/sylvinus/agent-vm/internal/host"
 	"github.com/sylvinus/agent-vm/internal/state"
 	"github.com/sylvinus/agent-vm/internal/vm"
@@ -339,18 +341,81 @@ func TestCageBaseToolsMatchContainer(t *testing.T) {
 	if !strings.HasSuffix(scripts[0], CageBaseToolExports()+agentvm.SetupScript) {
 		t.Fatal("VM and container base scripts differ")
 	}
+	if strings.Contains(scripts[0], "dpkg --configure -a") {
+		t.Fatal("fresh installation attempted to recover a previous transaction")
+	}
 }
 
 func TestCageSetupResumesExistingBuild(t *testing.T) {
 	t.Setenv("CLAUDE_CAGE_CONFIG", filepath.Join(t.TempDir(), "config.json"))
 	te := newTestEnv(t, vmtest.New())
 	te.fake.VMs[building] = &vm.Instance{Name: building, Status: vm.Stopped, CPUs: 2, Memory: 4 << 30, Disk: 24 << 30}
+	var script string
+	te.fake.ShellFunc = func(_ string, options vm.ShellOpts) int {
+		data, _ := io.ReadAll(options.Stdin)
+		script = string(data)
+		return 0
+	}
 	if code := te.setupBase([]string{"setup", "--preinstall=none"}); code != 0 {
 		t.Fatalf("resume failed: %s", te.out())
 	}
 	log := te.fake.CallLog()
 	if strings.Contains(log, "create base-building") || !strings.Contains(log, "clone base-building base") {
 		t.Fatalf("partial build was recreated instead of resumed: %s", log)
+	}
+	prelude, _, ok := strings.Cut(script, cage.DebianPrepareScript)
+	if !ok || !strings.Contains(prelude, "dpkg --configure -a") {
+		t.Fatal("resumed setup did not recover dpkg before the APT bootstrap")
+	}
+}
+
+func TestCageSetupInterruptedPackageConfiguration(t *testing.T) {
+	if _, err := exec.LookPath("dpkg"); err != nil {
+		t.Skip("requires dpkg")
+	}
+	t.Setenv(cage.ConfigEnv, filepath.Join(t.TempDir(), "config.json"))
+	prelude, _, ok := strings.Cut(cageInstallEnv(true), cage.DebianPrepareScript)
+	if !ok {
+		t.Fatal("missing APT bootstrap")
+	}
+	// Run the guest's prelude against a private dpkg database. The pending
+	// package has no files or maintainer scripts. No sudo or network is used.
+	root := t.TempDir()
+	db := filepath.Join(root, "var/lib/dpkg")
+	for path, content := range map[string]string{
+		"status": "", "info/guest-tool.list": "",
+		"updates/0000": "Package: guest-tool\nStatus: install ok unpacked\nArchitecture: all\nVersion: 1\nMaintainer: Test <test@example.invalid>\nDescription: interrupted installation\n\n",
+	} {
+		name := filepath.Join(db, path)
+		if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func() ([]byte, error) {
+		cmd := exec.Command("sh")
+		cmd.Env = append(os.Environ(), "FIXTURE="+root)
+		cmd.Stdin = strings.NewReader(`sudo() {
+  [ "$1 $2 $3" = "env DEBIAN_FRONTEND=noninteractive dpkg" ] || exit 91
+  if read -r line; then exit 92; fi
+  shift 3
+  dpkg --root="$FIXTURE" --log="$FIXTURE/dpkg.log" --force-not-root "$@"
+}
+` + prelude + "echo ready-for-apt\n")
+		return cmd.CombinedOutput()
+	}
+	out, err := run()
+	status, _ := os.ReadFile(filepath.Join(db, "status"))
+	if err != nil || !strings.Contains(string(out), "ready-for-apt") || !strings.Contains(string(status), "Status: install ok installed") {
+		t.Fatalf("recovery failed: %v %s %s", err, out, status)
+	}
+	if err := os.WriteFile(filepath.Join(db, "updates/0000"), []byte("broken journal\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := run(); err == nil || strings.Contains(string(out), "ready-for-apt") {
+		t.Fatalf("continued after dpkg failed: %v %s", err, out)
 	}
 }
 
