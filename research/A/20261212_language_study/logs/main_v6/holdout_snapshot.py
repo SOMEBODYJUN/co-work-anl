@@ -62,9 +62,31 @@ def verify_sources(result, source, path):
     return count
 
 
+def expected_locks():
+    locks = {}
+    for folder in (STUDY / "logs").glob("holdout_*"):
+        for file in (*folder.glob("locks.jsonl"), *folder.glob("ledger.jsonl")):
+            for line in file.read_text(encoding="utf-8").splitlines():
+                item = json.loads(line)
+                name, checksum = item.get("path"), item.get("sha256")
+                if name and checksum:
+                    if name in locks and locks[name] != checksum:
+                        raise ValueError(f"Conflicting locks for {name}")
+                    locks[name] = checksum
+        for file in folder.glob("*.lock.json"):
+            item = load(file)
+            if item.get("path") and item.get("sha256"):
+                name, checksum = item["path"], item["sha256"]
+                if name in locks and locks[name] != checksum:
+                    raise ValueError(f"Conflicting locks for {name}")
+                locks[name] = checksum
+    return locks
+
+
 def snapshot():
     frozen = load(STUDY / "protocol/HOLDOUT_FREEZE_v3.json")
     inputs = frozen["holdout_input_file_hashes"]
+    locks = expected_locks()
     records = []
     for sid, expected in inputs.items():
         original = STUDY / f"inputs/{sid}.json"
@@ -75,7 +97,12 @@ def snapshot():
             path = STUDY / "outputs" / arm / (sid + suffix)
             if not path.exists():
                 continue
-            result = load(path)
+            relative = str(path.relative_to(STUDY))
+            content = path.read_bytes()
+            checksum = hashlib.sha256(content).hexdigest()
+            if relative in locks and locks[relative] != checksum:
+                raise ValueError(f"Changed locked artifact: {relative}")
+            result = json.loads(content)
             if result["source_id"] != sid:
                 raise ValueError(f"Wrong source ID in {path}")
             cost = result.get("cost", {})
@@ -83,8 +110,9 @@ def snapshot():
             end = clock(cost, END_NAMES)
             records.append({
                 "source_id": sid, "arm": arm, "actor": actor(result["reader"]),
-                "path": str(path.relative_to(STUDY)), "sha256": sha(path),
-                "artifact_chars": len(path.read_text(encoding="utf-8")),
+                "path": relative, "sha256": checksum,
+                "recorded_lock_matches": relative in locks,
+                "artifact_chars": len(content.decode()),
                 "display_chars": display_chars(cost),
                 "interval": [start.isoformat(), end.isoformat()] if start and end and end >= start else None,
                 "verified_quotes": verify_sources(result, load(original), path),
@@ -115,4 +143,5 @@ if __name__ == "__main__":
             output.write("\n")
     print(json.dumps({**{arm: data["files"] for arm, data in result["by_arm"].items()},
                       "common_six_artifacts": len(result["common_six_artifacts"]),
+                      "recorded_locks_matched": sum(r["recorded_lock_matches"] for r in result["records"]),
                       "verified_quotes": sum(r["verified_quotes"] for r in result["records"])}, ensure_ascii=False))
