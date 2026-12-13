@@ -42,6 +42,32 @@ fi
 apt_fn="$(sed -n '/^apt_get() {/,/^}/p' "$SETUP_SH")"
 check "apt_get does not read the script's stdin" \
   "$({ printf 'sudo() { cat >/dev/null; }\n%s\napt_get update\necho after\n' "$apt_fn"; } | bash 2>/dev/null)" "after"
+
+# Cage streams setup and its service dependencies to bash -l. Force the
+# missing-display branch regardless of what the test host has installed.
+guest_install() {
+  {
+    cat <<'SH'
+set -euo pipefail
+PATH=/dev/null
+sudo() {
+  [[ "$1" == env && "$2" == DEBIAN_FRONTEND=noninteractive && "$4" == apt-get && "$5" == install ]] || exit 91
+  printf '%s ' "$3"
+  if IFS= read -r _; then exit 92; fi
+}
+SH
+    printf '%s\necho after\n' "$1"
+  } | CAGE_APT_CONFIG="$2" bash --noprofile -l
+}
+guest_setup="$(sed -n '/^sudo .* apt-get install /p' "$SELF_DIR/internal/cage/guest-setup.sh")"
+guest_services="$(sed -n '/^if ! command -v Xtigervnc /,/^fi$/p' "$SELF_DIR/internal/cage/guest-services.sh")"
+for config in '' /fixture/apt.conf; do
+  check "guest setup preserves stdin and APT config ${config:-/dev/null}" \
+    "$(guest_install "$guest_setup" "$config")" "APT_CONFIG=${config:-/dev/null} after"
+  check "guest service install preserves stdin and APT config ${config:-/dev/null}" \
+    "$(guest_install "$guest_services" "$config")" "APT_CONFIG=${config:-/dev/null} after"
+done
+
 # A partial index refresh normally returns success. Check the guest requests
 # strict errors and removes only empty package indexes on the next attempt.
 mkdir "$SB/lists"

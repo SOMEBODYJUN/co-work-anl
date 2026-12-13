@@ -81,7 +81,7 @@ if ! printf '%s' "$cage_vnc_help" | grep -qi rendernode; then
   exit 1
 fi
 test -c /dev/dri/renderD128 || { echo 'VirGL render node is unavailable in this guest.' >&2; exit 1; }
-sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get install -y --no-install-recommends libgl1-mesa-dri libegl1 mesa-vulkan-drivers
+sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get install -y --no-install-recommends libgl1-mesa-dri libegl1 mesa-vulkan-drivers </dev/null
 cage_render_group=$(stat -c %G /dev/dri/renderD128)
 getent group "$cage_render_group" >/dev/null
 sudo usermod -a -G "$cage_render_group" ` + p.Username + `

@@ -49,7 +49,7 @@ func TestVirGLProvisioningAndCustomHomes(t *testing.T) {
 		if dependencies < 0 || dri <= dependencies {
 			t.Fatalf("%s checks DRI3 before installing TigerVNC", name)
 		}
-		for _, want := range []string{"/home/projects", "/home/browsing", "--use-angle=gl", "/usr/bin/Xtigervnc :77 -rendernode /dev/dri/renderD128"} {
+		for _, want := range []string{"/home/projects", "/home/browsing", "--use-angle=gl", "/usr/bin/Xtigervnc :77 -rendernode /dev/dri/renderD128", "mesa-vulkan-drivers </dev/null\n"} {
 			if !strings.Contains(script, want) {
 				t.Fatalf("%s misses the configured graphics/home path %q", name, want)
 			}
