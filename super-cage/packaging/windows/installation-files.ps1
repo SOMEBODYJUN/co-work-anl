@@ -497,13 +497,16 @@ if ($Operation -eq 'prepare') {
             foreach ($relative in $pending.Keys) { [IO.File]::Delete((Join-Path $Target $relative)) }
         }
     } finally { foreach ($stream in $pending.Values) { $stream.Dispose() } }
-    if (@(Get-ChildItem -LiteralPath $Target -Force).Count -eq 0) {
-        # A terminal can still hold the empty root as its working directory.
-        # NSIS must finish unregistering the app, then it retries RMDir.
-        try { [IO.Directory]::Delete($Target) }
-        catch [IO.IOException] {
-            if (!$windows -or ($_.Exception.GetBaseException().HResult -band 0xffff) -notin @(32, 33)) { throw }
-            Write-Output ('安装目录仍被占用，已保留空目录：' + $Target)
-        }
-    } else { Write-Output ('用户新增或修改的文件已保留在 ' + $Target) }
+    # The launcher is gone. A held, protected or newly populated root must
+    # not block NSIS from unregistering the app and retrying RMDir.
+    try {
+        if ([IO.Directory]::GetFileSystemEntries($Target).Length) {
+            Write-Output ('用户新增或修改的文件已保留在 ' + $Target)
+        } else { [IO.Directory]::Delete($Target) }
+    } catch [IO.IOException], [UnauthorizedAccessException] {
+        $code = $_.Exception.GetBaseException().HResult -band 0xffff
+        if (!$windows -or $code -notin @(2, 3, 5, 32, 33, 145)) { throw }
+        # Another process may already have removed the folder.
+        if ($code -notin @(2, 3)) { Write-Output ('安装目录已保留：' + $Target) }
+    }
 }
