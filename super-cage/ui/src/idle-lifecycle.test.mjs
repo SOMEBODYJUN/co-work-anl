@@ -735,7 +735,7 @@ test("ChatGPT Desktop can retry a failed status read by clicking the retry butto
       return { installed: false, running: false };
     },
   });
-  harness.mount(ChatGPTDesktop, { visible: true, status: { vm_running: true } });
+  harness.mount(ChatGPTDesktop, { visible: true, status: { vm_running: true, ready: true } });
   await settle();
 
   const retry = findNodes(harness.tree(), (node) => node.type === "button" && nodeText(node) === "重新读取状态")[0];
@@ -746,8 +746,9 @@ test("ChatGPT Desktop can retry a failed status read by clicking the retry butto
 });
 
 test("ChatGPT Desktop resolves completed and interrupted installation jobs", async (t) => {
-  for (const [scenario, result] of [
+  for (const [scenario, result, reconnects] of [
     ["completion arrives before the submission reply", { id: "install", kind: "chatgpt-desktop-install", running: false }],
+    ["installation completes while the guest connection is unavailable", { id: "install", kind: "chatgpt-desktop-install", running: false }, true],
     ["installation is canceled", { id: "install", kind: "chatgpt-desktop-install", running: false, canceled: true }],
     ["another job replaces installation before it is observed", { id: "stop", kind: "stop", running: false }],
   ]) {
@@ -772,7 +773,7 @@ test("ChatGPT Desktop resolves completed and interrupted installation jobs", asy
           assert.fail(`unexpected API call ${url}`);
         },
       });
-      const props = () => ({ visible: true, status: { vm_running: true, job } });
+      const props = (ready = true) => ({ visible: true, status: { vm_running: true, ready, job } });
       const button = (label) => findNodes(harness.tree(), (node) => node.type === "button" && nodeText(node) === label)[0];
       harness.mount(ChatGPTDesktop, props());
       await settle();
@@ -787,10 +788,16 @@ test("ChatGPT Desktop resolves completed and interrupted installation jobs", asy
       }
       installed = true;
       job = result;
-      harness.update(props());
+      harness.update(props(!reconnects));
       if (completed) acceptance.resolve({ id: "install" });
       await settle();
 
+      if (reconnects) {
+        assert.equal(startRequests, 0, "a completed install must wait for the guest connection");
+        assert.equal(button("打开 ChatGPT / Codex").props.disabled, true);
+        harness.update(props());
+        await settle();
+      }
       assert.equal(startRequests, completed ? 1 : 0);
       if (!completed) assert.equal(button("打开 ChatGPT / Codex").props.disabled, false);
     });
