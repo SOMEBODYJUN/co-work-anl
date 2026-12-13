@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -70,9 +71,36 @@ public static class CageVerifiedFile
         }
     }
 
+    private static void SetDeleteDisposition(FileStream file, byte delete)
+    {
+        if (!SetFileInformationByHandle(file.SafeFileHandle, 4, ref delete, 1)) throw new Win32Exception(Marshal.GetLastWin32Error());
+    }
+
     public static void Delete(FileStream file)
     {
-        byte delete = 1;
-        if (!SetFileInformationByHandle(file.SafeFileHandle, 4, ref delete, 1)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        SetDeleteDisposition(file, 1);
+    }
+
+    // The caller keeps every verified handle open until this method returns.
+    // A later file can reject FileDispositionInfo even after all opens succeeded.
+    public static void DeleteUninstallFiles(FileStream[] files)
+    {
+        int marked = 0;
+        try
+        {
+            for (; marked < files.Length; marked++) Delete(files[marked]);
+        }
+        catch (Exception failure)
+        {
+            var errors = new List<Exception> { failure };
+            while (marked > 0)
+            {
+                marked--;
+                try { SetDeleteDisposition(files[marked], 0); }
+                catch (Exception rollbackFailure) { errors.Add(rollbackFailure); }
+            }
+            if (errors.Count > 1) throw new AggregateException("Could not cancel all pending uninstall deletions.", errors);
+            throw;
+        }
     }
 }

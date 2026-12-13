@@ -358,6 +358,40 @@ try {
     $embedded = Join-Path $root 'fresh-embedded.json'; Copy-Item (Join-Path $fresh 'Cage.install-files.json') $embedded
     Invoke-Helper @('-Operation','uninstall','-Target',$fresh,'-Manifest',$embedded)
     Check (!(Test-Path $fresh)) 'An unmodified installation was not fully removed.'
+    if ($windows) {
+        # NSIS embeds the build manifest before writing Uninstall.exe. Only
+        # the installed manifest has the hash that lets a retry remove it.
+        $retryFiles = @('Cage.install-files.json', 'Uninstall.exe', 'Cage.install-id')
+        foreach ($blocked in $retryFiles) {
+            $scenario = Join-Path $root ('uninstall-retry-' + $blocked)
+            $old = Join-Path $scenario 'installed'; App $old 'retry'
+            $embedded = Join-Path $scenario 'embedded.json'
+            $payload = Get-Content -LiteralPath (Join-Path $old 'Cage.install-files.json') -Raw | ConvertFrom-Json
+            $payload.files = @($payload.files | Where-Object path -ne 'Uninstall.exe')
+            $payload | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $embedded -Encoding UTF8
+            $uninstall = @('-Operation','uninstall','-Target',$old,'-Manifest',$embedded)
+            $held = [IO.File]::Open((Join-Path $old $blocked), 'Open', 'Read', 'Read')
+            try { Invoke-Helper $uninstall 1 } finally { $held.Dispose() }
+            foreach ($name in $retryFiles) {
+                Check (Test-Path -LiteralPath (Join-Path $old $name) -PathType Leaf) "Locking $blocked lost $name before retry."
+            }
+            Invoke-Helper $uninstall
+            Check (!(Test-Path -LiteralPath $old)) "Uninstall did not finish after releasing $blocked."
+        }
+        # Only the empty root may remain locked after the launcher is gone.
+        # The NSIS worker must still be able to remove the app registration.
+        $scenario = Join-Path $root 'uninstall-held-root'
+        $old = Join-Path $scenario 'installed'; App $old 'held-root'
+        $embedded = Join-Path $scenario 'embedded.json'
+        Copy-Item -LiteralPath (Join-Path $old 'Cage.install-files.json') -Destination $embedded
+        $cwd = [IO.Directory]::GetCurrentDirectory()
+        try {
+            [IO.Directory]::SetCurrentDirectory($old)
+            Invoke-Helper @('-Operation','uninstall','-Target',$old,'-Manifest',$embedded)
+            Check (@(Get-ChildItem -LiteralPath $old -Force).Count -eq 0) 'Uninstall left files in the held installation directory.'
+        } finally { [IO.Directory]::SetCurrentDirectory($cwd) }
+        [IO.Directory]::Delete($old)
+    }
     $scenario = Join-Path $root 'links'
     $old = Join-Path $scenario 'installed'; $stage = Join-Path $scenario 'staged'; $receipt = Join-Path $scenario 'receipt.json'
     App $old 'old'; App $stage 'new'

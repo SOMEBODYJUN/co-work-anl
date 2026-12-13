@@ -31,6 +31,29 @@ try {
     $replacementRetained = [IO.File]::ReadAllText($script:replacePath) -eq 'new personal data'
     $verifiedObjectDeleted = !(Test-Path $script:renamedPath)
 
+    # The last handle can read its file but lacks DELETE access. Windows
+    # must reject that disposition after the first two were marked, and
+    # closing the handles must leave the whole retry set intact.
+    $retry = @('Uninstall.exe', 'Cage.install-files.json', 'Cage.install-id')
+    foreach ($name in $retry) { [IO.File]::WriteAllText((Join-Path $root $name), "original $name") }
+    $handles = [Collections.Generic.List[IO.FileStream]]::new()
+    $denied = $false
+    try {
+        $handles.Add([CageVerifiedFile]::Open($root, $retry[0]))
+        $handles.Add([CageVerifiedFile]::Open($root, $retry[1]))
+        $handles.Add([IO.File]::OpenRead((Join-Path $root $retry[2])))
+        try { [CageVerifiedFile]::DeleteUninstallFiles($handles.ToArray()) }
+        catch {
+            $cause = $_.Exception.GetBaseException()
+            if ($cause -isnot [ComponentModel.Win32Exception] -or $cause.NativeErrorCode -ne 5) { throw }
+            $denied = $true
+        }
+    } finally { foreach ($handle in $handles) { $handle.Dispose() } }
+    if (!$denied) { throw 'The handle without DELETE access unexpectedly marked its file for deletion.' }
+    foreach ($name in $retry) {
+        if ([IO.File]::ReadAllText((Join-Path $root $name)) -ne "original $name") { throw "Pending deletion rollback changed $name." }
+    }
+
     $outside = Join-Path $root 'outside'
     New-Item -ItemType Directory -Path $outside | Out-Null
     [IO.File]::WriteAllText((Join-Path $outside 'owned.dll'), 'external target')
@@ -46,6 +69,7 @@ try {
     [pscustomobject]@{
         ReplacementRetained = $replacementRetained
         VerifiedObjectDeleted = $verifiedObjectDeleted
+        PendingDeletionCanceled = $denied
         ReparseTraversalDenied = $reparseDenied
         ExternalTargetRetained = $externalRetained
         PowerShell = $PSVersionTable.PSVersion.ToString()

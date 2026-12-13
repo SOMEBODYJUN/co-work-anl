@@ -39,12 +39,23 @@ trap {
 $manifestName = 'Cage.install-files.json'
 $identityName = 'Cage.install-id'
 
-function Read-FileManifest([string]$Path) {
+function Read-FileManifest([string]$Path, [ref]$FileHash) {
     $files = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
     if (!(Test-Path -LiteralPath $Path -PathType Leaf)) { return ,$files }
     if ((Get-Item -LiteralPath $Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { return ,$files }
+    if ($null -ne $FileHash) {
+        # Uninstall must be able to retry a locked manifest. Only remove the
+        # same content that supplied the locally generated launcher's hash.
+        $stream = Open-ReadLocked $Path
+        try {
+            $FileHash.Value = Stream-Hash $stream
+            $reader = [IO.StreamReader]::new($stream, [Text.Encoding]::UTF8)
+            try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } finally { $stream.Dispose() }
+    }
     try {
-        $value = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($null -eq $FileHash) { $text = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 }
+        $value = $text | ConvertFrom-Json
         if ($value.version -ne 1) { throw 'Unknown installation manifest version.' }
         foreach ($entry in $value.files) {
             if (!$entry.path -or $entry.path -match '(^/|[\\:]|(^|/)\.\.?(/|$))' -or $entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or $files.ContainsKey($entry.path)) {
@@ -435,17 +446,16 @@ if ($Operation -eq 'prepare') {
     $diagnosticStep = 'reading_uninstall_manifest'
     $owned = Read-FileManifest $Manifest
     if (!$owned.Count) { throw '卸载文件清单无效，原文件已保留。' }
-    $installed = Read-FileManifest (Join-Path $Target $manifestName)
+    $manifestHash = $null
+    $installed = Read-FileManifest (Join-Path $Target $manifestName) ([ref]$manifestHash)
+    if ($installed.Count) { $owned[$manifestName] = $manifestHash }
     if ($installed.ContainsKey('Uninstall.exe')) { $owned['Uninstall.exe'] = $installed['Uninstall.exe'] }
     $actual = @(Read-Tree $Target @($owned.Keys) | Where-Object { !($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } | ForEach-Object { Relative-Path $Target $_.FullName })
     $diagnosticStep = 'deleting_verified_program_files'
     foreach ($relative in $owned.Keys) {
-        if ($relative -ne $identityName -and $relative -in $actual) { Remove-MatchingFile $Target $relative $owned[$relative] }
-    }
-    if ($installed.Count) {
-        $manifestStream = Open-ReadLocked (Join-Path $Target $manifestName)
-        try { $manifestHash = Stream-Hash $manifestStream } finally { $manifestStream.Dispose() }
-        Remove-MatchingFile $Target $manifestName $manifestHash
+        if ($relative -notin @($identityName, $manifestName, 'Uninstall.exe') -and $relative -in $actual) {
+            Remove-MatchingFile $Target $relative $owned[$relative]
+        }
     }
     $directories = @()
     foreach ($relative in $owned.Keys) {
@@ -454,10 +464,46 @@ if ($Operation -eq 'prepare') {
     }
     $diagnosticStep = 'removing_program_directories'
     Remove-EmptyDirectories $Target $directories
-    # A retained identity lets a later installation reuse this data-bearing folder.
-    $remaining = @(Get-ChildItem -LiteralPath $Target -Force | Where-Object Name -ne $identityName)
-    if (!$remaining.Count) {
-        if ($owned.ContainsKey($identityName)) { Remove-MatchingFile $Target $identityName $owned[$identityName] }
-        if (@(Get-ChildItem -LiteralPath $Target -Force).Count -eq 0) { [IO.Directory]::Delete($Target) }
+    # NSIS runs a temporary copy. Keep the registered launcher, its hash in
+    # the installed manifest and the install ID available for a retry until
+    # all other cleanup succeeds. Open the entire set before deleting any.
+    $diagnosticStep = 'removing_uninstall_files'
+    $pending = [ordered]@{}
+    $windows = $env:OS -eq 'Windows_NT'
+    if ($windows) { Initialize-VerifiedDeletion }
+    try {
+        # A mapped executable may deny deletion even after it opened. Try
+        # the launcher before the manifest that supplies its hash on retry.
+        foreach ($relative in @('Uninstall.exe', $manifestName, $identityName)) {
+            if ($relative -notin $actual -or !$owned.ContainsKey($relative)) { continue }
+            # Keep the identity when a project or a modified file remains.
+            if ($relative -eq $identityName -and @(Get-ChildItem -LiteralPath $Target -Force | Where-Object {
+                $_.Name -ne $identityName -and !$pending.Contains($_.Name)
+            }).Count) { continue }
+            $path = Join-Path $Target $relative
+            if ($windows) { $pending[$relative] = [CageVerifiedFile]::Open($Target, $relative) }
+            else { $pending[$relative] = Open-ReadLocked $path }
+            if ((Stream-Hash $pending[$relative]) -ne $owned[$relative]) {
+                if ($relative -eq $manifestName) { throw '卸载期间安装清单已变化，请重试。' }
+                $pending[$relative].Dispose()
+                $pending.Remove($relative)
+                continue
+            }
+            if ($windows -and (Get-Item -LiteralPath $path -Force).IsReadOnly) { throw '卸载文件是只读文件，请检查权限后重试。' }
+        }
+        if ($windows) {
+            [CageVerifiedFile]::DeleteUninstallFiles([IO.FileStream[]]$pending.Values)
+        } else {
+            foreach ($relative in $pending.Keys) { [IO.File]::Delete((Join-Path $Target $relative)) }
+        }
+    } finally { foreach ($stream in $pending.Values) { $stream.Dispose() } }
+    if (@(Get-ChildItem -LiteralPath $Target -Force).Count -eq 0) {
+        # A terminal can still hold the empty root as its working directory.
+        # NSIS must finish unregistering the app, then it retries RMDir.
+        try { [IO.Directory]::Delete($Target) }
+        catch [IO.IOException] {
+            if (!$windows -or ($_.Exception.GetBaseException().HResult -band 0xffff) -notin @(32, 33)) { throw }
+            Write-Output ('安装目录仍被占用，已保留空目录：' + $Target)
+        }
     } else { Write-Output ('用户新增或修改的文件已保留在 ' + $Target) }
 }
