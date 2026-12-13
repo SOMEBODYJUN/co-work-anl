@@ -6022,6 +6022,18 @@
       "label": "C521 两步次单调指数与 DD1 两段补偿",
       "file": "topics/dd2/two_edge_index.md#dd1-two-edge-index",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-ONE-STEP-CONVEX",
+      "label": "C522 闭凸目标的全局一步 DD1",
+      "file": "topics/dd2/one_step_point_convergence.md#dd1-one-step-convex",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-ONE-STEP-SCALAR-OBSTRUCTION",
+      "label": "C523 原 DD1 单步标量的长程障碍",
+      "file": "topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15618,6 +15630,30 @@
       "output": "DD1-TWO-EDGE-INDEX",
       "relation": "conditional",
       "scope": "C521-v1：有限维任意闭S，固定λ,ℓ,η，原允许关系、线性真残差。每个受检相邻两步段共用一个输入最近锚的加权方向内积下界，零尺度驻定，σ_η(t)+ct^α≤T(L)，0≤α<2。所有合法留域轨道点收敛并允许无限实际长度。旧DD1同一合法路径范围可选η纳入，非线性反演及局部自动续接未获。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E835",
+      "topic": "原 PPA 的一步点收敛",
+      "inputs": [
+        "D01",
+        "D04"
+      ],
+      "output": "DD1-ONE-STEP-CONVEX",
+      "relation": "conditional",
+      "scope": "C522-v1：有限维闭凸S、固定λ,ℓ、完整近端全域覆盖、原真残差和最近锚。正环带余量严格。L≥1/2 加平方根积分给点收敛与投影有限长，原长可无限。L<1/2 无需积分，实际有限长且 R 线性。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E836",
+      "topic": "原 PPA 的一步点收敛",
+      "inputs": [
+        "D01",
+        "D04"
+      ],
+      "output": "DD1-ONE-STEP-SCALAR-OBSTRUCTION",
+      "relation": "limits",
+      "scope": "C523-v1：原L,D及可选目标Q允许的非可和下降距离列具有平面闭图逃逸实现。同一闭S同一输入上匹配单步标量的一对完整图分别全选点收敛和存在不收敛选择，收敛图通过论文两步门。限制标量控制。",
       "status": "derived-checked"
     }
   ]

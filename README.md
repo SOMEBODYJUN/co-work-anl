@@ -1,5 +1,7 @@
 # PPA 研究地图：数学节点与真实超边
 
+**DD1 何时一步足够。** [C522–C523](research/topics/dd2/one_step_point_convergence.md) 保留原真残差、方向缺陷和两段阈值。闭凸解集上，能量支的平方根余量积分保证点收敛并允许无限实际长度，步长根支只需正环带余量即有限长且 R 线性。一般闭解集上，同一输入的原 DD1 标量可同时对应收敛图和逃逸图。
+
 **当前研究目标：深化 DD 本身的补偿机制。** [C521](research/topics/dd2/two_edge_index.md) 固定原正则指数，以同一输入最近锚重算相邻两步的次单调指数。原 DD1 两段阈值容许余量按尺度下降，在合法轨道范围内严格扩大点收敛保证并允许实际总路长无限。一般函数反演与局部自动续接待核。[C520](research/topics/dd2/local_distance_excess.md) 的附近全解点检验留作独立充分条件。[C518](research/topics/dd2/polyhedral_point_convergence.md)、[C519](research/topics/dd2/matrix_point_convergence.md) 分别保留原几何与模型限制。
 
 

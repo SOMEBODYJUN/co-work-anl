@@ -1624,6 +1624,13 @@
 | --- | --- | --- | --- |
 | E834 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [DD1-ZERO-SCALE-RECOVERY · C442 DD1 原前件嵌入、零输入缺口及精确修订](topics/dd2/dd1_recovery.md#dd1-zero-obstruction) | conditional → [DD1-TWO-EDGE-INDEX · C521 两步次单调指数与 DD1 两段补偿](topics/dd2/two_edge_index.md#dd1-two-edge-index) | C521-v1：有限维任意闭S，固定λ,ℓ,η，原允许关系、线性真残差。每个受检相邻两步段共用一个输入最近锚的加权方向内积下界，零尺度驻定，σ_η(t)+ct^α≤T(L)，0≤α<2。所有合法留域轨道点收敛并允许无限实际长度。旧DD1同一合法路径范围可选η纳入，非线性反演及局部自动续接未获。；**derived-checked** |
 
+## 原 PPA 的一步点收敛
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E835 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD1-ONE-STEP-CONVEX · C522 闭凸目标的全局一步 DD1](topics/dd2/one_step_point_convergence.md#dd1-one-step-convex) | C522-v1：有限维闭凸S、固定λ,ℓ、完整近端全域覆盖、原真残差和最近锚。正环带余量严格。L≥1/2 加平方根积分给点收敛与投影有限长，原长可无限。L<1/2 无需积分，实际有限长且 R 线性。；**derived-checked** |
+| E836 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | limits → [DD1-ONE-STEP-SCALAR-OBSTRUCTION · C523 原 DD1 单步标量的长程障碍](topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability) | C523-v1：原L,D及可选目标Q允许的非可和下降距离列具有平面闭图逃逸实现。同一闭S同一输入上匹配单步标量的一对完整图分别全选点收敛和存在不收敛选择，收敛图通过论文两步门。限制标量控制。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
