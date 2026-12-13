@@ -27,6 +27,24 @@ export function loginReturnTerminal(returns, browserTabId, tabs) {
   return tabs.find((tab) => tab.id === id && tab.kind === "terminal" && !tab.closed) || null;
 }
 
+// An event queued before the login reply can omit its new page. Keep the
+// placeholder until an event includes the id or a fresh poll checks it.
+export function browserAfterEvent(current, event) {
+  const waiting = current.tabs.filter(tab => tab.pendingLogin && !event.tabs.some(item => item.id === tab.id));
+  return waiting.length ? { ...event, tabs: [...event.tabs, ...waiting] } : event;
+}
+
+export function browserAfterPoll(atStart, current, result) {
+  if (!result) return current;
+  if (current === atStart) return result;
+  // A stream event wins over a delayed poll. It may itself have been
+  // missing a page, so resolve only placeholders present at request time.
+  const checking = tab => tab.pendingLogin && atStart.tabs.includes(tab);
+  if (!current.tabs.some(checking)) return current;
+  const tabs = current.tabs.flatMap(tab => checking(tab) ? result.tabs.filter(item => item.id === tab.id) : [tab]);
+  return { ...current, tabs };
+}
+
 // An HTTP reply can precede the first browser snapshot of a background
 // login. Keep that association until its page disappears or its terminal ends.
 export function pruneLoginReturns(returns, previous, tabs) {

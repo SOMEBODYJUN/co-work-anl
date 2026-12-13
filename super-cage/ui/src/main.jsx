@@ -38,7 +38,7 @@ import { MagpieHeader, isMagpieDirectAvailable, isMagpieTab } from "./magpie-pan
 import { OrcaPairModal } from "./orca-panel";
 import { AccountProvider, AccountGate, useAccount } from "./account";
 import { BrowserHeader, BrowserTabRail, TerminalHeader, ExpandSidebar, ExpandPane } from "./pane-headers";
-import { loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
+import { browserAfterEvent, browserAfterPoll, loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
 import { BrowserDataHost, openBrowserData } from "./browser-data-launcher";
 import { useDownloadNotifications, useDesktopFiles } from "./browser-downloads";
 import { BrowserUploads } from "./browser-uploads";
@@ -717,6 +717,21 @@ function App() {
     previousLoginTabs.current = tabs;
     if (live !== loginReturns) setLoginReturns(live);
   }, [tabs, loginReturns]);
+  const showLoginTab = (terminalId, id, focus) => {
+    if (!id) return;
+    const snapshot = browserSnapshot.current;
+    const published = snapshot.tabs.find(tab => tab.id === id);
+    if (published && !published.login) return;
+    setLoginReturns(previous => previous[id] === terminalId ? previous : { ...previous, [id]: terminalId });
+    if (!focus) return;
+    if (published) return showBrowserResult(published);
+    // A poll may already be waiting on the terminal list. Include the
+    // acknowledged page in its snapshot until the browser publishes it.
+    const page = { id, kind: "web", login: true, incognito: true, title: "账号授权", pendingLogin: true };
+    browserSnapshot.current = { ...snapshot, tabs: [...snapshot.tabs, page] };
+    browserIds.current.add(id);
+    showBrowserResult(page);
+  };
   // Herdr tab id -> how many times it was attached again (its view's key).
   const [herdrViews, setHerdrViews] = useState({});
   const createTerminal = async (path, kind, options, retrying) => {
@@ -1186,6 +1201,13 @@ function App() {
       )
         return;
       if (!(await action("/browser/close", { id: tab.id }))) return;
+      if (tab.login) {
+        const snapshot = browserSnapshot.current;
+        browserSnapshot.current = {
+          ...snapshot, tabs: snapshot.tabs.filter(item => item.id !== tab.id),
+          active: snapshot.active === tab.id ? "" : snapshot.active,
+        };
+      }
       if (tab.id === tailnetLogin?.tabId) setTailnetLogin(null);
     }
     if (terminalFocus.current?.terminal === tab.sessionId) rememberTerminalFocus(null);
@@ -1337,7 +1359,8 @@ function App() {
         if (next.ready) {
           const supportsBrowser = guestCapability(next, "browser");
           const browserAtPoll = browserSnapshot.current;
-          const fetchBrowser = supportsBrowser && !next.environment_update_required && (!browserStreamReady.current || !initialized.current);
+          const fetchBrowser = supportsBrowser && !next.environment_update_required &&
+            (!browserStreamReady.current || !initialized.current || browserAtPoll.tabs.some(tab => tab.pendingLogin));
           if (!supportsBrowser) setBrowserError("");
           terminalPolls++;
           const version = terminalListVersion.current;
@@ -1379,10 +1402,8 @@ function App() {
             refreshStatus.current?.();
             return;
           }
-          // A reconnected stream may have removed tabs while the terminal
-          // list or its metadata was loading. Keep that newer snapshot.
           const b = !supportsBrowser ? { tabs: [] }
-            : browserResult && browserSnapshot.current === browserAtPoll ? browserResult : browserSnapshot.current;
+            : browserAfterPoll(browserAtPoll, browserSnapshot.current, browserResult);
           browserSnapshot.current = b;
           setBrowser(previous => keepSame(previous, b));
           const all = [
@@ -1529,7 +1550,7 @@ function App() {
       if (stream.readyState === EventSource.CLOSED) browserStreamClosed.current = true;
     };
     stream.onmessage = (event) => {
-      const b = JSON.parse(event.data);
+      const b = browserAfterEvent(browserSnapshot.current, JSON.parse(event.data));
       setBrowserError("");
       // A CLI broadcast identifies neither terminal nor attempt. Only the
       // matching HTTP reply can select Firefox or report a device-login retry.
@@ -1565,7 +1586,8 @@ function App() {
         b.active &&
         ((!browserDismissed.current && b.focus) ||
           !activeRef.current ||
-          (!layoutRef.current.other && !activeRef.current.startsWith("terminal:")))
+          (!layoutRef.current.other && !activeRef.current.startsWith("terminal:") &&
+            !b.tabs.some(tab => tab.id === activeRef.current && tab.pendingLogin)))
       )
         setActive(b.active);
       browserIds.current = new Set(b.tabs.map((t) => t.id));
@@ -2487,10 +2509,7 @@ function App() {
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
                         onCodexDeviceLogin={() => openCodexDeviceLogin(tab.id)}
-                        onLoginTab={({ id }, focus) => {
-                          setLoginReturns((previous) => previous[id] === tab.id ? previous : { ...previous, [id]: tab.id });
-                          if (focus) showBrowserResult({ id, kind: "web", login: true, incognito: true, title: "账号授权" });
-                        }}
+                        onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
                         onControls={(control) =>
                           control
                             ? terminalControls.current.set(tab.id, control)

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loginReturnTerminal, orphanLoginTerminals, pruneLoginReturns } from "./login-terminals.mjs";
+import { browserAfterEvent, browserAfterPoll, loginReturnTerminal, orphanLoginTerminals, pruneLoginReturns } from "./login-terminals.mjs";
 
 const login = { id: "terminal:a", kind: "terminal", terminalKind: "agent-login", workspace: "" };
 const shell = { id: "terminal:b", kind: "terminal", terminalKind: "shell", workspace: "" };
@@ -39,4 +39,34 @@ test("a return survives an unseen page but expires when the page or terminal clo
   assert.deepEqual(pruneLoginReturns(returns, open, [page]), {});
   assert.deepEqual(pruneLoginReturns(returns, open, [page, { ...login, closed: true }]), {});
   assert.deepEqual(pruneLoginReturns(returns, open, [login, { ...page, login: false }]), {});
+});
+
+test("a login reply survives older polls and events only until its page is published", () => {
+  const before = { tabs: [] };
+  const acknowledged = { tabs: [{ ...page, pendingLogin: true }] };
+  const stale = { tabs: [], active: "" };
+  assert.equal(browserAfterPoll(before, acknowledged, stale), acknowledged);
+  const waiting = browserAfterEvent(acknowledged, stale);
+  assert.deepEqual(waiting.tabs, acknowledged.tabs);
+  assert.equal(browserAfterPoll(waiting, waiting, null), waiting);
+  const published = { tabs: [page], active: page.id };
+  assert.equal(browserAfterEvent(waiting, published), published);
+  assert.equal(browserAfterEvent(published, stale), stale);
+  assert.equal(browserAfterPoll(waiting, stale, published), stale, "a closed page cannot return through a delayed poll");
+  const regular = { tabs: [{ ...page, login: false }] };
+  assert.equal(browserAfterEvent(waiting, regular), regular);
+});
+
+test("a fresh poll checks only its pending logins and keeps newer stream metadata", () => {
+  const first = { ...page, pendingLogin: true };
+  const second = { ...first, id: "tab-2" };
+  const other = { id: "tab-3", kind: "web", title: "Latest" };
+  const start = { tabs: [first] };
+  const current = browserAfterEvent({ tabs: [first, second] }, { tabs: [other], active: other.id });
+  const found = browserAfterPoll(start, current, { tabs: [page], active: page.id });
+  assert.deepEqual(found, { tabs: [other, page, second], active: other.id });
+  const gone = browserAfterPoll(start, current, { tabs: [] });
+  assert.deepEqual(gone, { tabs: [other, second], active: other.id });
+  const empty = { tabs: [] };
+  assert.equal(browserAfterPoll(start, start, empty), empty);
 });
