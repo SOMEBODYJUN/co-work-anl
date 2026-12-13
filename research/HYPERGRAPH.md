@@ -1643,6 +1643,12 @@
 | --- | --- | --- | --- |
 | E838 | [DD1-FIXED-METRIC-POINT-CONVERGENCE · C524 固定度量 DD1 与退化约化](topics/dd2/top_tier_track2.md#track-2-1) | conditional → [DD1-CRITICAL-CHAMBOLLE-POCK · C525 临界非单调 Chambolle–Pock 的原变量点收敛](topics/dd2/top_tier_track2_split.md#track-2-2) | 固定临界半正定度量与单位松弛，原子问题是实际全局近端极小化。文献分离仅指同一参数下的原定理门槛。模型解决的是强凸复合原问题及原始–对偶零点系统。；**derived-checked** |
 
+## 非凸非凹鞍点的精确全图步长与角度增益
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E839 | [DD-PARAMETER-RAW-ANGLE · C480 原算子角度与变步长有限长](topics/dd2/parameter_selection.md#dd-parameter-raw-angle) | conditional → [DD1-SADDLE-EXACT-ANGLE-STEPS · C526 非凸非凹鞍点的精确全图步长与角度增益](topics/dd2/top_tier_track3_angles.md#track-3-1) | 固定目标距离比，原始隐式近端步，允许逐步变参数和任取完整根。与固定缺陷判据的比较在同一图、同一线性残差常数下成立，不涉及其他求解方法的时间优势。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

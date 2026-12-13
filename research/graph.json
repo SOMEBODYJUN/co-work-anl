@@ -6046,6 +6046,12 @@
       "label": "C525 临界非单调 Chambolle–Pock 的原变量点收敛",
       "file": "topics/dd2/top_tier_track2_split.md#track-2-2",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-SADDLE-EXACT-ANGLE-STEPS",
+      "label": "C526 非凸非凹鞍点的精确全图步长与角度增益",
+      "file": "topics/dd2/top_tier_track3_angles.md#track-3-1",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15690,6 +15696,17 @@
       "output": "DD1-CRITICAL-CHAMBOLLE-POCK",
       "relation": "conditional",
       "scope": "固定临界半正定度量与单位松弛，原子问题是实际全局近端极小化。文献分离仅指同一参数下的原定理门槛。模型解决的是强凸复合原问题及原始–对偶零点系统。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E839",
+      "topic": "非凸非凹鞍点的精确全图步长与角度增益",
+      "inputs": [
+        "DD-PARAMETER-RAW-ANGLE"
+      ],
+      "output": "DD1-SADDLE-EXACT-ANGLE-STEPS",
+      "relation": "conditional",
+      "scope": "固定目标距离比，原始隐式近端步，允许逐步变参数和任取完整根。与固定缺陷判据的比较在同一图、同一线性残差常数下成立，不涉及其他求解方法的时间优势。",
       "status": "derived-checked"
     }
   ]

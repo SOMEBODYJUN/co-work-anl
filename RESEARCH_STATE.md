@@ -1,6 +1,6 @@
 # 原协议验收进度
 
-**顶刊路线图 Track 2.2。** [C525](research/topics/dd2/top_tier_track2_split.md#track-2-2) 从分量曲率验证临界非单调 CP 的 (L=1/2)、临界缺陷与完整原变量点收敛。标量模型绝对步长按调和阶衰减。接续 3.1，检验结构化非凸–非凹模型的角度选参增益。 见[路线图](research/TOP_TIER_ROADMAP.md)。
+**顶刊路线图 Track 3.1。** [C526](research/topics/dd2/top_tier_track3_angles.md#track-3-1) 量化了非凸非凹鞍点上的角度与联合结构选参收益。接续 3.2，按止损线验证一个非线性正则的结构化模型。 见[路线图](research/TOP_TIER_ROADMAP.md)。
 
 **一步与两步的分界。** [C522–C523](research/topics/dd2/one_step_point_convergence.md) 保留 DD1 原两段。闭凸目标的一步原锚给点收敛，高 L 支支付最近点移动，低 L 支凭临界方向配方与相对内球得有限长和 R 线性。任意闭目标上，由原两支许可的非可和下降距离列具有逃逸实现。同目标同输入的匹配例排除只读原单步标量且覆盖论文两步定理全部实例的充分条件。与论文两步门相比有同等覆盖而且易核验的单步向量条件仍开放。
 
