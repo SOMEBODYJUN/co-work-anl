@@ -37,3 +37,7 @@ primary剩余索引14–23由新执行者首读，然后本人同上下文M0与e
 ## 本次从 d983c42 接续留出验证
 
 前次本地有P2、I2、M0 1、extra 1，参照0。原轨迹、六件产物及SHA已推 a8d434b。旧执行者已退出。ZH-33446EB3F6保留此前锁定的P，原同上下文M0及extra缺失，缺件不补作、不置零。三席指定配置继续：holdout_primary_resume和holdout_independent_resume各自从第3篇起，holdout_reference_resume独立读24篇并锁有限参照。接续理由和实际派工见logs/main_v6/recovery.json。待完整稿到位后由独立的新执行者做M1/M2。当前成本/引文核对入口：python3 research/A/20261212_language_study/logs/main_v6/holdout_snapshot.py。原冻结27项文件、24篇输入校验通过。
+
+## 从 72ab7ef 接续
+
+Boss1 已恢复并核对 27 项冻结方法、24 篇冻结输入、66 件锁定产物。起点主读 12、独立 14、自纠及额外回读各 11、独立参照 18、M1/M2 各 0。三个新席按原角色从主读第 13、独立第 15、参照第 19 篇开始；各自有效输入和实际派发见 logs/main_v7/recovery.json。第二篇原主读缺原同上下文自纠和额外回读，继续保留为空。Main 对最早两篇五件齐备的稿进行了原文对照，记录在 analysis/main_v7/，不能提供给正在研究的实验者。随后以已经锁定的首读为前提，分别接续 M1 与 M2，实际进度以快照为准。
