@@ -689,20 +689,51 @@ class CodexSessionTests(unittest.TestCase):
         self.assertEqual(waiting["turns"][-1], previous)
         self.assertEqual(previous["status"], "completed")
 
+    def check_live_claim(self, thread, older, holder, owner):
+        query = {"accounts": ["default"], "workspaces": [str(self.project)]}
+        # Directory enumeration can find the idle workbench's state before
+        # or after the connection that actually resumed this thread.
+        for order in ((older, holder), (holder, older)):
+            with self.subTest(owner=owner, idle_first=order[0] == older):
+                states = {key: self.state(key) for key in order}
+                with patch.object(sessions, "all_states", return_value=states):
+                    rows = sessions.discover(query)
+                self.assertEqual([(row["thread_id"], row["connection"], row["owner"], row["active"], row["title"])
+                                  for row in rows], [(thread, holder, owner, True, "live")])
+                self.assertEqual(self.state(older), states[older])
+
     def test_discovery_advances_only_the_holding_connections_cursor(self):
         thread, _ = self.rollout(self.turn_rows("live", "")[:5])
         older, holder = str(uuid.uuid4()), str(uuid.uuid4())
         with sessions.state_file(older) as state:
             state.update(thread_id=thread, account="default")
         self.launch(holder, thread=thread)
-        # The old claim is encountered first, while another connection
-        # actually holds the live lease.
-        states = {key: self.state(key) for key in (older, holder)}
-        with patch.object(sessions, "all_states", return_value=states):
-            rows = sessions.discover({"accounts": ["default"], "workspaces": [str(self.project)]})
-        self.assertTrue(rows[0]["active"])
-        self.assertEqual(self.state(older), states[older])
+        self.check_live_claim(thread, older, holder, "desktop")
         self.assertIn("activity", self.state(holder)["lease"])
+
+    def test_discovery_lists_only_the_resuming_phone_connection(self):
+        thread, _ = self.rollout(self.turn_rows("live", "done"))
+        older, holder = str(uuid.uuid4()), str(uuid.uuid4())
+        with sessions.state_file(older) as state:
+            state.update(thread_id=thread, account="default")
+        os.environ["FAKE_CODEX_MODE"] = "sleep"
+        self.send(holder, thread)
+        self.wait({"connection": holder}, lambda view: view["active"] and self.state(holder)["sent"][-1].get("delivered"))
+        self.check_live_claim(thread, older, holder, "phone")
+        # A copy in a different account still has its own idle connection.
+        account, other = "0123456789abcdef01234567", str(uuid.uuid4())
+        self.rollout(self.turn_rows("copy", "done"), thread=thread, home=sessions.codex_home(account))
+        with sessions.state_file(other) as state:
+            state.update(thread_id=thread, account=account)
+        query = {"accounts": ["default", account], "workspaces": [str(self.project)]}
+        for running in (True, False):
+            if not running:
+                sessions.stop({"connection": holder, "request_id": self.state(holder)["run"]["request_id"]})
+            states = {key: self.state(key) for key in (older, other, holder)}
+            with patch.object(sessions, "all_states", return_value=states):
+                rows = sessions.discover(query)
+            self.assertEqual([(row["account"], row["connection"], row["active"], row["title"]) for row in rows],
+                             [("default", holder if running else older, running, "live"), (account, other, False, "copy")])
 
     def test_desktop_cursor_only_reads_appends_and_rechecks_rewritten_rollouts(self):
         thread, path = self.rollout(self.turn_rows("long task", "finished")[:5])

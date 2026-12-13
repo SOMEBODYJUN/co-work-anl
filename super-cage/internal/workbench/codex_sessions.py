@@ -1122,7 +1122,14 @@ def discover(request):
     for key, state in states.items():
         account, thread = state.get("account", "default"), claimed_thread(key, state)
         if thread:
-            claimed.setdefault((account, thread), key)
+            # An idle workbench may still name a thread another connection
+            # resumed. Give the rollout to its live writer, or it will also
+            # be listed below as a separate, untitled session.
+            lease = leases.get(key, {})
+            if key in running or (lease.get("thread") == thread and (lease.get("account") or "default") == account):
+                claimed[(account, thread)] = key
+            else:
+                claimed.setdefault((account, thread), key)
         elif key in running:
             pending.append((account, state.get("cwd"), state["run"].get("started_at")))
     index = read_json(ROOT / "index.json", {}) or {}
