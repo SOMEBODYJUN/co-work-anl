@@ -2,6 +2,7 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import queue
 import subprocess
 import sys
 import tempfile
@@ -137,20 +138,94 @@ class FileBrokerTests(unittest.TestCase):
 @unittest.skipUnless(sys.platform == 'linux' and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),
                      'requires an isolated Linux D-Bus session')
 class DesktopFileDBusTests(unittest.TestCase):
-    def test_real_filemanager_portal_fd_and_xdg_open(self):
+    @classmethod
+    def setUpClass(cls):
         import gi
         gi.require_version('Gio', '2.0')
+        from gi.repository import Gio
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.broker = files.Broker(Path(directory.name) / 'uploads')
+        cls.portal = files.Portal(cls.broker)
+        cls.broker.deliver = cls.portal.deliver
+        threading.Thread(target=cls.portal.run, daemon=True).start()
+        cls.client = Gio.DBusConnection.new_for_address_sync(os.environ['DBUS_SESSION_BUS_ADDRESS'],
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+
+    def test_chatgpt_open_uri(self):
+        from gi.repository import Gio, GLib
+        responses = queue.Queue()
+        def response(_connection, _sender, path, _interface, _signal, parameters):
+            responses.put((path, parameters.unpack()))
+        subscription = self.client.signal_subscribe(None, 'org.freedesktop.portal.Request', 'Response', None,
+                                                  None, Gio.DBusSignalFlags.NONE, response)
+        self.addCleanup(self.client.signal_unsubscribe, subscription)
+
+        def open_uri(uri, token='login', ask=False, parent='x11:123'):
+            options = {'handle_token': GLib.Variant('s', token), 'ask': GLib.Variant('b', ask)}
+            result = self.client.call_sync('org.freedesktop.portal.Desktop', files.ROOT,
+                'org.freedesktop.portal.OpenURI', 'OpenURI', GLib.Variant('(ssa{sv})', (parent, uri, options)),
+                GLib.VariantType.new('(o)'), Gio.DBusCallFlags.NONE, 3000, None)
+            handle = result.unpack()[0]
+            caller = self.client.get_unique_name().lstrip(':').replace('.', '_')
+            self.assertEqual(handle, f'{files.ROOT}/request/{caller}/{token}')
+            return handle
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            opener = root / 'cage-open'
+            opener.write_text('''#!/bin/sh
+set -eu
+test "$#" -eq 1
+case "$1" in */wait) exec sleep 30 ;; esac
+printf '%s\\n' "$1" >> "$0.log"
+case "$1" in http://*) exit 1 ;; esac
+''')
+            opener.chmod(0o700)
+            url = 'https://auth.openai.com/oauth/authorize?state=fixture%2B%23&redirect_uri=codex%3A%2F%2Flogin'
+            google = 'https://accounts.google.com/o/oauth2/v2/auth?state=fixture'
+            rejected = 'http://auth.openai.com/login'
+            with patch.object(files, 'WEB_OPENER', str(opener)), patch.dict(os.environ,
+                    XDG_CURRENT_DESKTOP='CageChatGPT:Openbox', XDG_RUNTIME_DIR='/run/cage-desktop'):
+                # A slow opener cannot block the portal, including Close. The
+                # same token can be used again without receiving a stale reply.
+                handle = open_uri('https://example.invalid/wait')
+                process = self.portal.web_requests[handle]['process']
+                self.assertEqual(self.broker.snapshot()['opens'], [])
+                with self.assertRaises(GLib.Error):
+                    open_uri(url)
+                self.client.call_sync('org.freedesktop.portal.Desktop', handle, 'org.freedesktop.portal.Request',
+                                      'Close', None, None, Gio.DBusCallFlags.NONE, 3000, None)
+                self.assertNotEqual(process.wait(timeout=3), 0)
+                for uri, expected in ((url, 0), (google, 0), (rejected, 2)):
+                    handle = open_uri(uri, parent='' if uri == google else 'x11:123')
+                    self.assertEqual(responses.get(timeout=4), (handle, (expected, {})))
+                handle = open_uri('https://example.invalid/wait', token='slow')
+                self.portal.web_requests[handle]['deadline'] = 0
+                self.assertEqual(responses.get(timeout=4), (handle, (2, {})))
+                for uri in ('file:///tmp/test', 'codex://login', 'https://', 'https://user@example.invalid/',
+                            'https://example.invalid:bad', url + '\n', url + 'x' * 8192):
+                    with self.assertRaises(GLib.Error):
+                        open_uri(uri)
+                with self.assertRaises(GLib.Error):
+                    open_uri(url, ask=True)
+                with patch.dict(os.environ, XDG_CURRENT_DESKTOP='Openbox'), self.assertRaises(GLib.Error):
+                    open_uri(url)
+                with patch.dict(os.environ, XDG_RUNTIME_DIR='/run/other'), self.assertRaises(GLib.Error):
+                    open_uri(url)
+                self.assertEqual((root / 'cage-open.log').read_text().splitlines(), [url, google, rejected])
+                self.assertEqual(self.portal.web_requests, {})
+                self.assertEqual(self.portal.objects, {})
+                self.assertEqual(self.broker.requests, {})
+                self.assertTrue(responses.empty())
+
+    def test_real_filemanager_portal_fd_and_xdg_open(self):
         from gi.repository import Gio, GLib
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             document = root / 'Word 报告 #+%.docx'
             document.write_bytes(b'generated document')
-            broker = files.Broker(root / 'uploads')
-            portal = files.Portal(broker)
-            broker.deliver = portal.deliver
-            threading.Thread(target=portal.run, daemon=True).start()
-            client = Gio.DBusConnection.new_for_address_sync(os.environ['DBUS_SESSION_BUS_ADDRESS'],
-                Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+            broker, client = self.broker, self.client
             responses, received = [], threading.Event()
             def response(_connection, _sender, _path, _interface, _signal, parameters):
                 responses.append(parameters.unpack())

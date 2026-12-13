@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Private FileChooser portal and host file ingress for one desktop session."""
+"""Private desktop portals and host file ingress for one desktop session."""
 import ctypes as C
 from ctypes.util import find_library
 from http.server import BaseHTTPRequestHandler
@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import select
 import shutil
+import signal
 import socketserver
 import subprocess
 import sys
@@ -20,6 +21,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 LIMIT = 2 * 1024 ** 3
 PORTAL = 'org.freedesktop.portal.FileChooser'
 ROOT = '/org/freedesktop/portal/desktop'
+WEB_OPENER = '/usr/local/bin/cage-open'
 
 
 def image_context():
@@ -323,6 +325,8 @@ class Portal:
         <arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method>
       </interface><interface name="org.freedesktop.portal.OpenURI">
       <property name="version" type="u" access="read"/>
+      <method name="OpenURI"><arg type="s" direction="in"/><arg type="s" direction="in"/>
+        <arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method>
       <method name="OpenDirectory"><arg type="s" direction="in"/><arg type="h" direction="in"/>
         <arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method>
       </interface><interface name="org.freedesktop.FileManager1">
@@ -334,6 +338,7 @@ class Portal:
 
     def __init__(self, broker):
         self.broker, self.objects = broker, {}
+        self.web_requests = {}
         self.glib = C.CDLL(find_library('glib-2.0') or 'libglib-2.0.so.0')
         self.gio = C.CDLL(find_library('gio-2.0') or 'libgio-2.0.so.0')
         p, s, u = C.c_void_p, C.c_char_p, C.c_uint
@@ -421,6 +426,58 @@ class Portal:
         finally:
             self.unref(value)
 
+    def open_web(self, handle, sender, uri, ask):
+        # Portal clients do not go through GIO's desktop defaults. Keep web
+        # links on the same guest-only classifier as the ChatGPT GIO handler.
+        # Never put a URL (or a portal activation token) in a host file request.
+        if (os.environ.get('XDG_RUNTIME_DIR') != '/run/cage-desktop' or
+                'CageChatGPT' not in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':') or ask):
+            raise ValueError('当前会话无法使用默认登录浏览器')
+        if (len(uri) > 8192 or not uri.startswith(('https://', 'http://')) or
+                re.search(r'[\s\x00-\x1f\x7f\\]', uri)):
+            raise ValueError('网页地址无效')
+        try:
+            address = urlsplit(uri)
+            if not address.hostname or address.username is not None or address.port == 0:
+                raise ValueError
+        except ValueError:
+            # Parser exceptions can contain parts of the supplied URL.
+            raise ValueError('网页地址无效') from None
+        if len(self.web_requests) >= 4:
+            raise ValueError('正在打开网页，请稍后重试')
+        # ChatGPT already requires PyGObject for its GIO preflight. Poll from
+        # the portal's main loop so a cold browser start cannot block Close,
+        # file pickers or the application's D-Bus method reply.
+        from gi.repository import GLib
+        process = subprocess.Popen([WEB_OPENER, uri], start_new_session=True,
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        request = dict(handle=handle, sender=sender, kind='open', process=process, deadline=time.monotonic() + 55)
+        self.web_requests[handle] = request
+        GLib.timeout_add(100, self.poll_web, request)
+
+    @staticmethod
+    def stop_web(request):
+        process = request['process']
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def poll_web(self, request):
+        status = request['process'].poll()
+        if status is None:
+            if time.monotonic() >= request['deadline']:
+                self.stop_web(request)
+            return True
+        handle = request['handle']
+        # Close removes the request immediately. Reap its child without
+        # responding to a new request which reuses the same token.
+        if self.web_requests.get(handle) is request:
+            del self.web_requests[handle]
+            self.deliver(request, [] if status == 0 else None)
+        return False
+
     def method(self, _connection, sender, path, _interface, method, parameters, invocation, _data):
         try:
             if method in (b'ShowItems', b'ShowFolders'):
@@ -440,6 +497,13 @@ class Portal:
                 self.reply(invocation, self.tuple())
                 return
             if method == b'Close':
+                web = self.web_requests.get(path.decode())
+                if web and web['sender'] == sender.decode():
+                    del self.web_requests[web['handle']]
+                    self.remove(web)
+                    self.stop_web(web)
+                    self.reply(invocation, self.tuple())
+                    return
                 request = next((r for r in self.broker.requests.values() if r.get('handle') == path.decode() and r.get('sender') == sender.decode()), None)
                 if request:
                     self.broker.cancel(request['id'], respond=False)
@@ -462,7 +526,10 @@ class Portal:
                 key = None
                 try:
                     saving = method == b'SaveFile'
-                    if method == b'OpenDirectory':
+                    if method == b'OpenURI':
+                        self.open_web(handle, sender.decode(), self.string(title, None).decode(),
+                                      self.option(options, 'ask', False))
+                    elif method == b'OpenDirectory':
                         # The handle belongs to the caller's D-Bus message, not
                         # to this service's file descriptor table.
                         message = bind(self.gio, 'g_dbus_method_invocation_get_message', C.c_void_p, C.c_void_p)(invocation)

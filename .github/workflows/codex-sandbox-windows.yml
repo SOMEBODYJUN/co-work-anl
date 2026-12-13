@@ -70,8 +70,10 @@ jobs:
       - name: Verify headed Chromium graphics with the sandbox enabled
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth bubblewrap python3-gi libglib2.0-bin
+          sudo apt-get install -y --no-install-recommends xvfb xauth bubblewrap python3-gi libglib2.0-bin dbus-daemon
           CAGE_TEST_CHROMIUM=$(command -v google-chrome) xvfb-run -a node scripts/browser-audit-smoke.mjs --graphics-only
+      - name: Verify web links opened through the desktop portal
+        run: dbus-run-session -- /usr/bin/python3 -I internal/cage/desktop-files.test.py DesktopFileDBusTests.test_chatgpt_open_uri
       - name: Verify the independent Firefox graphical session on Debian 13
         run: |
           docker build --tag cage-firefox-session-test --file scripts/firefox-session-test.Dockerfile .
@@ -81,7 +83,7 @@ jobs:
       - name: Verify desktop callback and fail-closed network behavior
         run: |
           go test ./internal/netguard
-          go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
+          go test ./internal/cage -run '^Test(APTBootstrap.*|DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
           go test ./internal/workbench -run '^Test(CodexCage.*|AgentDocumentedOperationsStayOpen|AgentParityClaudeSchedulingPointerValues|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*|ExitProbeTimeoutKeepsLiveTunnelUntilManualPause|NetworkRenewalRunsWhileOperationLockIsHeld|NetworkRecoveryHonorsInterveningChanges)$'
       - name: Verify upgrades from environments with retired clients
         run: |
