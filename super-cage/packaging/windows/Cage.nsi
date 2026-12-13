@@ -865,17 +865,25 @@ Section "Uninstall"
     SetErrorLevel 2
     Abort "部分程序文件正在使用或无法读取，卸载未完成。个人文件已保留，请关闭占用程序后重试。"
   ${EndIf}
-  !insertmacro UninstallPhase "removing_shortcuts_and_registration"
-  Delete "$DESKTOP\Codex Cage.lnk"
-  Delete "$SMPROGRAMS\Codex Cage\Codex Cage.lnk"
-  Delete "$SMPROGRAMS\Codex Cage\Uninstall Codex Cage.lnk"
-  RMDir "$SMPROGRAMS\Codex Cage"
-  !insertmacro RemoveLegacyShortcuts
-  Delete "$DESKTOP\Super Cage.lnk"
-  Delete "$SMPROGRAMS\Super Cage\Super Cage.lnk"
-  Delete "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk"
-  RMDir "$SMPROGRAMS\Super Cage"
-  DeleteRegKey HKCU "${UNINSTALL_KEY}"
+  ; An older copy can still be uninstalled after the user chose a new folder.
+  ; Match ClassifyDestination's case-insensitive path and optional final slash.
+  ; Keep legacy cleanup when no installation location was recorded.
+  ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+  ${If} $0 == ""
+  ${OrIf} $0 == $INSTDIR
+  ${OrIf} $0 == "$INSTDIR\"
+    !insertmacro UninstallPhase "removing_shortcuts_and_registration"
+    Delete "$DESKTOP\Codex Cage.lnk"
+    Delete "$SMPROGRAMS\Codex Cage\Codex Cage.lnk"
+    Delete "$SMPROGRAMS\Codex Cage\Uninstall Codex Cage.lnk"
+    RMDir "$SMPROGRAMS\Codex Cage"
+    !insertmacro RemoveLegacyShortcuts
+    Delete "$DESKTOP\Super Cage.lnk"
+    Delete "$SMPROGRAMS\Super Cage\Super Cage.lnk"
+    Delete "$SMPROGRAMS\Super Cage\Uninstall Super Cage.lnk"
+    RMDir "$SMPROGRAMS\Super Cage"
+    DeleteRegKey HKCU "${UNINSTALL_KEY}"
+  ${EndIf}
   !insertmacro UninstallPhase "removing_install_directory"
   RMDir "$INSTDIR"
 SectionEnd

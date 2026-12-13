@@ -36,16 +36,41 @@ function Run-Installer {
         throw "Installer returned $($process.ExitCode), expected $ExpectedExitCode"
     }
 }
+function Run-Uninstaller([string]$Directory) {
+    $report = Join-Path (Get-WindowsWorkbenchTestBase) ('cage-smoke-installation-uninstall-' + [guid]::NewGuid().ToString('N') + '.json')
+    $arguments = @('/S', ('/DIAGNOSTICS="' + $report + '"'))
+    $process = Start-Process -FilePath (Join-Path $Directory 'Uninstall.exe') -ArgumentList $arguments -PassThru
+    try {
+        if (-not $process.WaitForExit(120000) -or $process.ExitCode -ne 0) { throw 'Uninstall launcher failed.' }
+    } finally { $process.Dispose() }
+    # The TEMP worker can remove the directory before it touches the shared
+    # shortcuts and registration. Wait for its final report in both cases.
+    $deadline = [DateTime]::UtcNow.AddSeconds(120)
+    while ([DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 200
+        if (-not (Test-Path -LiteralPath $report -PathType Leaf)) { continue }
+        if ((Get-Item -LiteralPath $report).Length -gt 8192) { throw 'Uninstall diagnostic exceeds the size limit.' }
+        try { $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json -AsHashtable }
+        catch { continue } # NSIS rewrites the report at each phase.
+        if (-not $result) { continue }
+        if ($result['status'] -eq 'failed') { throw "Uninstall failed at $($result['phase']) with helper exit $($result['helperExit'])." }
+        if ($result['status'] -eq 'success' -and $result['phase'] -eq 'completed') { return }
+    }
+    throw 'Uninstall did not report completion within two minutes.'
+}
 $desktopShortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Codex Cage.lnk'
 $startMenuDirectory = Join-Path ([Environment]::GetFolderPath('Programs')) 'Codex Cage'
 function Assert-Shortcuts {
     param([bool]$Desktop, [bool]$StartMenu)
+    if ($Desktop -or $StartMenu) { $shell = New-Object -ComObject WScript.Shell }
     if ((Test-Path -LiteralPath $desktopShortcut) -ne $Desktop) { throw 'Desktop shortcut differs from the installer selection.' }
-    foreach ($name in @('Codex Cage.lnk', 'Uninstall Codex Cage.lnk')) {
-        if ((Test-Path -LiteralPath (Join-Path $startMenuDirectory $name)) -ne $StartMenu) { throw "Start menu shortcut differs from the installer selection: $name" }
+    $links = @{ 'Codex Cage.lnk' = 'Cage.exe'; 'Uninstall Codex Cage.lnk' = 'Uninstall.exe' }
+    foreach ($name in $links.Keys) {
+        $path = Join-Path $startMenuDirectory $name
+        if ((Test-Path -LiteralPath $path) -ne $StartMenu) { throw "Start menu shortcut differs from the installer selection: $name" }
+        if ($StartMenu -and $shell.CreateShortcut($path).TargetPath -ne (Join-Path $target $links[$name])) { throw "Start menu shortcut targets a different installation: $name" }
     }
     if ($Desktop) {
-        $shell = New-Object -ComObject WScript.Shell
         if ($shell.CreateShortcut($desktopShortcut).TargetPath -ne (Join-Path $target 'Cage.exe')) { throw 'Desktop shortcut targets a different installation.' }
     }
 }
@@ -102,17 +127,26 @@ Run-Installer -Update -ShortcutOptions @('/DESKTOPSHORTCUT=1', '/STARTMENUSHORTC
 Assert-Shortcuts $true $false
 Run-Installer -Update -ShortcutOptions @('/DESKTOPSHORTCUT=0', '/STARTMENUSHORTCUT=1')
 Assert-Shortcuts $false $true
+# Retain a minimal older copy with the real uninstaller and its matching
+# manifest. The next installation owns the per-user registration and shortcuts.
+$previousTarget = "$target-previous"
+New-Item -ItemType Directory -Path $previousTarget | Out-Null
+foreach ($name in @('Cage.install-id', 'Cage.install-files.json', 'Cage.exe', 'Uninstall.exe')) {
+    Copy-Item -LiteralPath (Join-Path $target $name) -Destination $previousTarget
+}
 Run-Installer -Update -ShortcutOptions @('/DESKTOPSHORTCUT=1', '/STARTMENUSHORTCUT=1')
 Assert-Shortcuts $true $true
 Assert-PersonalData
-$uninstall = Start-Process -FilePath (Join-Path $target 'Uninstall.exe') -ArgumentList @('/S') -PassThru
-if (-not $uninstall.WaitForExit(120000) -or $uninstall.ExitCode -ne 0) { throw 'Uninstall failed.' }
-# NSIS may relaunch its uninstaller from TEMP so that it can delete the original.
-# The launcher can disappear before the worker clears registration and shortcuts.
-$deadline = [DateTime]::UtcNow.AddSeconds(120)
-while (((Test-Path -LiteralPath $target) -or (Test-Path $savedKey) -or
-        (Test-Path -LiteralPath $desktopShortcut) -or (Test-Path -LiteralPath $startMenuDirectory)) -and
-        [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 200 }
+Run-Uninstaller $previousTarget
+if (Test-Path -LiteralPath $previousTarget) { throw 'Uninstall left the previous installation behind.' }
+$registration = Get-ItemProperty -LiteralPath $savedKey
+if ($registration.InstallLocation -ne $target -or $registration.UninstallString -ne ('"' + (Join-Path $target 'Uninstall.exe') + '"') -or
+    $registration.DesktopShortcut -ne 1 -or $registration.StartMenuShortcuts -ne 1) { throw 'Uninstall changed the current installation registration.' }
+if (-not (Test-Path -LiteralPath (Join-Path $target 'Cage.exe') -PathType Leaf)) { throw 'Uninstall removed the current application.' }
+Assert-Shortcuts $true $true
+# The registered path may differ only in case and a trailing separator.
+Set-ItemProperty -LiteralPath $savedKey -Name InstallLocation -Value ($target.ToUpperInvariant() + '\')
+Run-Uninstaller $target
 if (Test-Path -LiteralPath (Join-Path $target 'Cage.exe')) { throw 'Uninstall left Cage.exe behind.' }
 if (Test-Path -LiteralPath (Join-Path $target 'Uninstall.exe')) { throw 'Uninstall left its launcher behind.' }
 if (Test-Path -LiteralPath $target) { throw 'Uninstall left packaged files or directories that would block installation into the same folder.' }
