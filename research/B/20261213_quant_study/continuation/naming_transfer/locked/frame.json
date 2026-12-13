@@ -1,0 +1,38 @@
+{
+  "articles": 2234,
+  "comments": 6254,
+  "excluded_previous_families": 40,
+  "matched_sources": 73,
+  "matched_families": 67,
+  "review_budget": 55,
+  "salt": "named-entry-selection-transfer-v1",
+  "patterns": {
+    "not_written": "(?:没入营|未入营|被拒|被刷|没进|挂了|没过|被鸽|放弃|没去|未通过)[^。！？\\n]{0,26}(?:不写|不列|不赘述|不细说|略过|不展开|不提|不一一|就省略)|(?:只写|只列|只说|只贴|只放|重点写|详细写)[^。！？\\n]{0,20}(?:入营|通过|面试|被拒|录取|拿到|参加)",
+    "bounded_list": "(?:只投|仅投|总共|一共|总计|都投了|报了的|投递情况|投递记录|所有投递|申请情况|报名情况|申请结果汇总|入营情况|申请列表|申请总览|投递总览|投递一览|记录如下)[^。！？\\n]{0,58}(?:入营|未入|没进|被拒|拒信|进面|初筛|如下|[个所家项]|名单|[：:])",
+    "partition": "(?:(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*(?:所学校|所院校|个(?:项目|夏令营|学校|院校)|家单位)|(?:入营|入围|进面|通过|没进|被拒)\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*[个所项家])[^。！？\\n]{0,50}(?:其中|全部|全都|均|都|剩|其余|另外|分别|只有|仅有)[^。！？\\n]{0,36}(?:入营|入围|进面|通过|被拒|被刷|没进|没入|全拒|石沉大海|全挂|全过)",
+    "compact": "(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*[投报申]\\s*[，,、/;；， ]*\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*(?:中|入|拒|过|进)|[投申报]\\s*(?:了|递|请)?\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*[，,、/;；， ]+\\s*(?:中|入营|没入|进面|过初筛|拒|全拒)\\s*(?:了)?\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})",
+    "failure_total": "(?:[投报]|投递|申请|报名)\\s*(?:了)?\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})[^。！？\\n]{0,18}(?:全军覆没|全部被拒|全被拒|全拒|没一个|一个都没|一个也没|全挂|都被拒|全部没)",
+    "count_or_cutoff": "(?:只|仅|一共|总共|总计|海)?投(?:了|递了|递|的)?[：:共约大概将近接近超过\\s]*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*[多来余+＋]?(?:[个所家项份]|[，。；、,;])|(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})\\s*投\\s*(?:[0-9]{1,3}|[一二两三四五六七八九十]{1,5})|(?:总共|一共|合计|仅投|只投|海投)[^。？！\\n]{0,36}(?:所学校|院校|个(?:学校|项目|营))",
+    "outcome": "入营|入围|初筛|进面|初审|拿到.{0,8}offer|全军覆没|被拒|被刷|石沉大海"
+  },
+  "inputs": {
+    "data/sources/articles.jsonl": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+    "data/sources/comments.jsonl": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae",
+    "data/current/current_fusion.sqlite": "0b3ead20613cc42e033e792a9e94895492c8c1429d7352b86af691fd9b1c3f50",
+    "research/B/v0.9_recovered/data/document_report_indicator_matrix.csv": "3830fb7e9fefd03c92b8cda6a67e7bf05bddb15cceee078d9c31153eff24eaaf",
+    "research/B/20261213_quant_study/portfolios/leads/candidates.csv": "995342fff0ab916ae1f340d2e6946ed3384837b8e3290121ff1bae26fa6848ec",
+    "research/B/20261213_quant_study/portfolios/v1/bags.csv": "159b0975edf34346a964f7da69d8b161c185496ce6e3c04bd1b6a38680e2acfd",
+    "research/B/v0.9_recovered/data/all_named_frozen.csv": "a7d7f8dff37a11f73e0a05b623757c40e7e66f43157a291661da8b73b77836f0",
+    "research/B/v0.9_recovered/data/portfolio_observed_counts.csv": "e8a53541e3808577fd718c4d334505765f5510401db612d89715f986b9197c3c",
+    "research/B/v0.9_recovered/data/count_model_bags.csv": "4d279700d0d159c520f2d570ba35e6aab5151170e89f6e725322867545d2e411",
+    "research/B/20261213_quant_study/portfolios/v1/evidence.csv": "295564d71b01aa219a89dd1e81b39ac2fa22ce6f7e0e0bc7bec10c36fe4c64ac",
+    "research/B/20261213_quant_study/portfolios/v2/lists/slices.csv": "9e6bb5c6ffecb844c94982a766948bc48a7afe838ec9e0da62f6c8f59f1c9a2b",
+    "research/B/20261213_quant_study/portfolios/v2/selection/extra_slices.csv": "44fae9f590459a2bb1a21bbc2e2bd7689511b016fa74b5c390f0abeda31c7baa",
+    "research/B/20261213_quant_study/portfolios/v3/schools.txt": "b853003792d6e65ce56c2e89e4c9e84210cd0c97c64cf3ac9e00dca254fc754c",
+    "research/B/20261213_quant_study/portfolios/v3/attended.txt": "10af5583e8b2c24cc22d71868819255fd9cf83626fcd8f4b6240cae69948edd1",
+    "research/B/20261213_quant_study/portfolios/v3/compare.py": "ba8b88fd5890ec9d6169d34ba05a70d1391f5f11b5c2a023812a68567821bdec",
+    "research/B/20261213_quant_study/portfolios/v2/readlists.py": "aa613417a518810a599c64dad4ce0d30f15a9e3d00f1f7d7a92f67aee7aeed0b",
+    "research/B/20261213_quant_study/portfolios/v3/results/families.csv": "371eb173597fb7bc157b03cf2cf42c445a8c23d3b0df3a1b70d8360f213c0621",
+    "research/B/20261213_quant_study/continuation/comment_evidence/locked/review_ids.csv": "933dd9d2cbd2a6674654a49f717b34ad401a0c037ed8bbd50a2cae49a573098f"
+  }
+}
