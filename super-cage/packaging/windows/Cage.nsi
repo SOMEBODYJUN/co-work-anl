@@ -687,6 +687,13 @@ Section "Codex Cage" Main
       nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\installation-files.ps1" -Operation complete -Target "$INSTDIR" -Receipt "$TransactionRecord" $DiagnosticArguments'
       Pop $0
       Pop $1
+      ${If} $0 != 0
+        StrCpy $HelperExit $0
+        !insertmacro InstallPhase "verifying_failed_detach"
+        DetailPrint "$1"
+        SetErrorLevel 2
+        Abort "无法确认原安装目录已恢复。请保留 $TransactionRecord 及其中记录的目录，以便恢复。"
+      ${EndIf}
       RMDir /r "$StageDir"
       SetErrorLevel 2
       Abort "Could not move the installed application. Quit Codex Cage, close programs using files in its folder, and retry."

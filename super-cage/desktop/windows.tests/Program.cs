@@ -530,6 +530,44 @@ try
         foreach (var path in rollbackFiles)
             Check(File.ReadAllText(Path.Combine(restored, path)) == "old " + path, $"legacy snapshot ({state}) omitted {path}");
     }
+    if (OperatingSystem.IsWindows())
+    {
+        // Exercise the updater's real, embedded PowerShell transaction.
+        // FileShare.Read permits prepare to hash the launcher but blocks detach.
+        foreach (var missingIdentity in new[] { false, true })
+        {
+            var target = Path.Combine(integration, missingIdentity ? "incomplete detach" : "blocked detach");
+            var confirmation = Guid.NewGuid().ToString("N");
+            var stage = target + ".restore-" + confirmation;
+            var failed = target + ".failed-" + confirmation;
+            var receipt = target + ".cage-installation.json";
+            WriteSnapshotSource(target, rollbackFiles);
+            if (missingIdentity) File.Delete(Path.Combine(target, "Cage.install-id"));
+            var program = Path.Combine(target, "program.txt");
+            File.WriteAllText(program, "candidate");
+            var project = Path.Combine(target, "my-project", "work.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(project)!);
+            File.WriteAllText(project, "latest edit");
+            var blocked = false;
+            using (File.Open(Path.Combine(target, "Uninstall.exe"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                try { await UpdateInstaller.RestorePreviousApplication(target, snapshotTarget, confirmation); }
+                catch (IOException) { blocked = true; }
+            }
+            Check(blocked && File.ReadAllText(program) == "candidate", "blocked rollback replaced the running application");
+            Check(File.ReadAllText(project) == "latest edit" && !Directory.Exists(failed), "failed detach left files outside the installation");
+            Check(File.ReadAllText(Path.Combine(snapshotTarget, "program.txt")) == "old program.txt", "blocked rollback damaged the original backup");
+            if (missingIdentity)
+            {
+                Check(File.Exists(receipt) && File.Exists(Path.Combine(stage, "program.txt")), "unverified recovery lost its receipt or staged application");
+                continue;
+            }
+            Check(!File.Exists(receipt) && !Directory.Exists(stage), "fully reversed detach blocked a retry");
+            await UpdateInstaller.RestorePreviousApplication(target, snapshotTarget, confirmation);
+            Check(File.ReadAllText(program) == "old program.txt" && File.ReadAllText(project) == "latest edit", "rollback retry missed the application or latest project");
+            Check(!File.Exists(receipt) && !Directory.Exists(stage) && !Directory.Exists(failed), "rollback retry left an open transaction");
+        }
+    }
     File.Delete(Path.Combine(snapshotTarget, "Uninstall.exe"));
     var incomplete = false;
     try { copyTree.Invoke(null, [snapshotTarget, Path.Combine(integration, "incomplete")]); }

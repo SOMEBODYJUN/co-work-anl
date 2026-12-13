@@ -147,28 +147,7 @@ internal static class UpdateInstaller
                     Authenticode.SamePublisher(UpdateRecovery.BackendPath(backup), plan.Publisher);
                     await UpdateRecovery.PrepareRollback(backup);
                     if (launched is { HasExited: false }) { launched.Kill(); await launched.WaitForExitAsync(); }
-                    var restored = plan.Target + ".restore-" + plan.Confirmation;
-                    var failed = plan.Target + ".failed-" + plan.Confirmation;
-                    CopyTree(backup, restored);
-                    var receipt = plan.Target + ".cage-installation.json";
-                    await PreserveFiles("prepare", plan.Target, restored, receipt, failed);
-                    // The installation folder and its CageData stay in place,
-                    // as in NSIS: only the other top-level entries move.
-                    await PreserveFiles("detach", plan.Target, failed, receipt);
-                    try
-                    {
-                        await PreserveFiles("move", failed, restored, receipt);
-                        await PreserveFiles("attach", restored, plan.Target, receipt);
-                    }
-                    catch
-                    {
-                        await PreserveFiles("restore", restored, failed, receipt);
-                        await PreserveFiles("attach", failed, plan.Target, receipt);
-                        await PreserveFiles("complete", "", plan.Target, receipt);
-                        throw;
-                    }
-                    await PreserveFiles("cleanup", failed, plan.Target, receipt);
-                    EnsureInstallationComplete(plan.Target);
+                    await RestorePreviousApplication(plan.Target, backup, plan.Confirmation);
                     UpdateRecovery.CleanupDirectory(backup); backup = null;
                     Result(false, "更新未完成，已恢复原应用：" + detail);
                     Process.Start(new ProcessStartInfo(Path.Combine(plan.Target, "Cage.exe")) { UseShellExecute = false, WorkingDirectory = plan.Target });
@@ -227,6 +206,41 @@ internal static class UpdateInstaller
         throw new IOException(message);
     }
 
+    internal static async Task RestorePreviousApplication(string target, string backup, string confirmation)
+    {
+        var restored = target + ".restore-" + confirmation;
+        var failed = target + ".failed-" + confirmation;
+        var receipt = target + ".cage-installation.json";
+        if (Directory.Exists(restored)) throw new IOException("恢复目录已存在，请保留并检查 " + restored);
+        CopyTree(backup, restored);
+        await PreserveFiles("prepare", target, restored, receipt, failed);
+        // The installation folder and its CageData stay in place, as in NSIS.
+        try { await PreserveFiles("detach", target, failed, receipt); }
+        catch
+        {
+            // A blocked detach returns moved entries to the installation.
+            // Only complete can verify that nothing remains to recover.
+            // If that check fails, keep both the receipt and staged copy.
+            await PreserveFiles("complete", "", target, receipt);
+            UpdateRecovery.CleanupDirectory(restored);
+            throw;
+        }
+        try
+        {
+            await PreserveFiles("move", failed, restored, receipt);
+            await PreserveFiles("attach", restored, target, receipt);
+        }
+        catch
+        {
+            await PreserveFiles("restore", restored, failed, receipt);
+            await PreserveFiles("attach", failed, target, receipt);
+            await PreserveFiles("complete", "", target, receipt);
+            throw;
+        }
+        await PreserveFiles("cleanup", failed, target, receipt);
+        EnsureInstallationComplete(target);
+    }
+
     private static async Task PreserveFiles(string operation, string source, string target, string receipt, string? backupPath = null)
     {
         var directory = receipt + ".helper-" + Guid.NewGuid().ToString("N");
@@ -243,7 +257,8 @@ internal static class UpdateInstaller
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(10));
             var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
             var arguments = new List<string> { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script,
-                "-Operation", operation, "-Source", source, "-Target", target, "-Receipt", receipt, "-LegacyTarget", "-KeepInPlace", "CageData" };
+                "-Operation", operation, "-Target", target, "-Receipt", receipt, "-LegacyTarget", "-KeepInPlace", "CageData" };
+            if (source.Length != 0) { arguments.Add("-Source"); arguments.Add(source); }
             if (backupPath != null) { arguments.Add("-Backup"); arguments.Add(backupPath); }
             using var process = new Process { StartInfo = Backend.StartInfo(executable, arguments.ToArray()) };
             if (!process.Start()) throw new IOException("无法启动安装文件保留组件");

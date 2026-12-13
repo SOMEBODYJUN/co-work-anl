@@ -511,6 +511,14 @@ try {
         $failure = $text | ConvertFrom-Json
         Check ($failure.operation -eq 'detach' -and $failure.blocked -eq 'program') 'The detach diagnostic did not classify the blocking entry.'
         Check (!$text.Contains($root) -and !$text.Contains('program.txt')) 'The detach diagnostic contains file paths.'
+        # Completion may validate all entries but still fail to retire the
+        # receipt. Its contents and the staged application must remain usable.
+        $originalReceipt = [IO.File]::ReadAllText($receipt)
+        $held = [IO.File]::Open($receipt, 'Open', 'Read', 'Read')
+        try { Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt) 1 }
+        finally { $held.Dispose() }
+        Check ([IO.File]::ReadAllText($receipt) -ceq $originalReceipt) 'Failed completion changed the recovery record.'
+        Check ([IO.File]::ReadAllText((Join-Path $stage 'program.txt')) -eq 'new') 'Failed completion discarded the stage.'
         Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt)
         Check (!(Test-Path -LiteralPath $receipt)) 'Completing a failed detach left its receipt.'
 
