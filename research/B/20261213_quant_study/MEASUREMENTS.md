@@ -11,4 +11,6 @@
 | 职业实践信息报告轴 | 文档中的历史记录类型。训练族的元数据先验加一维残差结构；给定可见指标，后验暴露及条件得分在外折计算 | [矩阵、载荷、暴露、预测](reporting/initial/)；[因子对齐与稳定性](reporting/stability/) | 遮盖指标重建；按来源族等权、两套遮盖和维度敏感性 |
 | 有实际取舍的亲历行动 | 同一主体实际采取行动，且篇内支持具体备选方案、主动放弃或冲突义务。咨询建议、转述、未知与亲历分开 | [原文锚点与取值](reporting/feedback/choice_observations.csv)、[新 16 族回读](reporting/transfer/) | 固定原预测对两种测量定义的回顾诊断；只在选出的有裁决记录上评价 |
 
+本轮新进入计算的量有[已获入口后开始首轮考核及详写](continuation/report_calibration/fresh/measured/)、[笔试、前置任务及真实编程](continuation/gate_contrast_next/results/)、[本人获知时间、有效期、承诺和正式可操作状态](continuation/options_joint_next/results/)和[不同组的本科来源及资历重算](continuation/interaction_next/results/)。[跨专题的精确联结](continuation/joint_decision/results/)保留关卡口径、其他备选和评估时点。
+
 回顾性报告长度、评论量、事后才报告的项目字段、证据可见性都可用于研究材料如何生成。用这些量做申请前预测需要额外证明时点资格。[Qlib 适配器](methods/adapter/) 的时点接口会屏蔽截至该次决策无法确认已经可知的量。当前复算明确以回顾模式运行。

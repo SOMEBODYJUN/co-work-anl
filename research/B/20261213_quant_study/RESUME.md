@@ -1,3 +1,19 @@
+# Work B 当前恢复入口
+
+本轮从 `0c4d415` 接续，[当前技术断点](TECHNICAL_STATUS.md)汇集了已运行的版本、方法能力与未验收范围。先按实物与此页核对，旧段落仅作历史记录。Work B 原任务仍在进行。
+
+| 实际研究入口 | 下次可直接推进的观察 |
+| --- | --- |
+| [详写权重和第三批材料](continuation/report_calibration/RESULTS.md) | 四族 78 条正式路径，联合可判 30 → 43。按三个开考问题继续回查。独立席另定位到两份同届自动化所面试材料，仍需确认个人是否同批及有无单独渠道。并行保留独立标题和共用标题两种详写口径。 [八种重算](continuation/report_calibration/fresh/feedback/branch_scores.csv) · [独立复算](continuation/independent_next/README.md) |
+| [项目关卡及跨届](continuation/gate_contrast_next/RESULTS.md) | 15 族 32 条。保留同人不同机试题型与次年取消笔试证据。补南软同届同 085405 对照、明确任务通知和相容日期。 |
+| [资历交互](continuation/interaction_next/RESULTS.md) | 差异主要集中在来源组、系数重估和少数个案。继续搜同项目同届同阶段有观察的四格，特别是明确本科来源及真实失败的仅六级组。 |
+| [备选截止及承诺](continuation/options_joint_next/RESULTS.md) | 继续至获得机会与同时能正式接受分开。优先补原备选具体释放时间、候补何时变成可接受及是否签排他条款。 |
+| [背景、关卡和行动的精确联结](continuation/joint_decision/RESULTS.md) | 现有 2 族 4 条，4 个相似候选经核对否决。沿用完整项目键、确切事件以及时窗找第 3、4 族。 |
+
+三席实际以 `gpt-6.3-astra / xhigh` 启动。详细过程及独立复算见对应研究目录和 [Boss2 日志](../../../archives/college-analysis/workspaces/Boss2/journal.md)。根交接校验和上一批开考扩展已实跑。
+
+---
+
 # Work B 从联合观测断点恢复
 
 从远端 `28de7dd` 接续。已用新目录复算阶段更新、备选可用性和背景开发三项，22 份可比输出与保存文件逐字节一致。冻结交接包 695 项检查通过。下面保留旧断点供查证。
