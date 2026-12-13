@@ -173,7 +173,7 @@ def score(out,df,ctrl,folds):
     print(table[table.subset.isin(['all','joint'])].to_string(index=False))
 
 def run(out,transfer=False,replicates=199):
-    tbl=load_matrix(out,HERE/'transfer.psv' if transfer else None)
+    tbl=load_matrix(out,HERE/'transfer'/'transfer.psv' if transfer else None)
     dev=tbl[tbl.used & tbl.partition.eq('development')].reset_index(drop=True)
     if transfer:
         parts=[(dev,tbl[tbl.used & tbl.partition.eq('transfer')])]

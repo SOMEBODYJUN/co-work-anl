@@ -133,4 +133,4 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__); ap.add_argument('output',type=Path)
     ap.add_argument('--transfer',action='store_true')
     args=ap.parse_args()
-    load_matrix(args.output,HERE/'transfer.psv' if args.transfer else None)
+    load_matrix(args.output,HERE/'transfer'/'transfer.psv' if args.transfer else None)
