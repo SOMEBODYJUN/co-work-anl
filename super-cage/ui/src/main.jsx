@@ -673,7 +673,16 @@ function App() {
     const result = await action("/browser/internal-page", { mode, id });
     showBrowserResult(result, desktopRevision === desktopFocusRevision.current);
   };
-  const openSettingsPageResult = result => result.id ? showBrowserResult(result) : openBrowserPage(result.url, false);
+  // Settings can look up an extension or history entry before calling back.
+  // After a desktop handoff, keep an already opened tab without taking focus.
+  const settingsRevision = desktopFocusRevision.current;
+  const openSettingsInternal = (mode, id) =>
+    settingsRevision === desktopFocusRevision.current && openInternalPage(mode, id);
+  const openSettingsPageResult = result => {
+    const focus = settingsRevision === desktopFocusRevision.current;
+    if (result.id) return showBrowserResult(result, focus);
+    if (focus) return openBrowserPage(result.url, false);
+  };
   const openBrowser = () => {
     const tab =
       tabs.find(
@@ -2412,7 +2421,7 @@ function App() {
                         onLayoutChange={value => persist("cage-browser-tab-layout", value, setBrowserTabLayout)}
                         onSectionChange={openBrowserSettings}
                         onSaved={next => setSettings(previous => ({ ...previous, ...next }))}
-                        onInternal={openInternalPage} onOpenPage={openSettingsPageResult} onConfirm={confirm} />}
+                        onInternal={openSettingsInternal} onOpenPage={openSettingsPageResult} onConfirm={confirm} />}
                       </Suspense>
                       {/* Its own boundary: a page loading beside it must not hide a live display. */}
                       <Suspense fallback={null}>

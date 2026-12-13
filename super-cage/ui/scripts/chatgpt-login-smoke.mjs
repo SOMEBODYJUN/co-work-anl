@@ -147,7 +147,19 @@ try {
   await page.getByRole("button", { name: "浏览器菜单", exact: true }).click();
   await lateTab("settings", page.getByRole("menuitem", { name: "设置", exact: true }),
     { id: "late-settings", kind: "browser-settings", title: "设置", url: "cage://settings#general" });
-  await page.getByRole("textbox", { name: "搜索浏览器设置" }).fill("扩展");
+  const searchSettings = page.getByRole("textbox", { name: "搜索浏览器设置" });
+  const extensionId = "a".repeat(32);
+  const optionsUrl = `chrome-extension://${extensionId}/options.html`;
+  await page.route("**/api/browser/extensions", route => route.fulfill({ json: {
+    items: [{ id: extensionId, name: "示例扩展", enabled: true, optionsUrl }],
+  } }), { times: 1 });
+  await searchSettings.fill("扩展");
+  const options = page.getByRole("button", { name: "扩展选项", exact: true });
+  await options.waitFor();
+  await lateTab("extensions", options,
+    { id: "late-options", kind: "web", title: "扩展选项", url: optionsUrl });
+  await page.locator('[data-tab-id="late-settings"]').getByRole("tab").click();
+  await searchSettings.fill("扩展");
   await lateTab("internal-page", page.getByRole("button", { name: "Chromium 扩展管理" }),
     { id: "late-internal", kind: "web", title: "浏览器设置", url: "chrome://extensions/" });
   await lateTab("editor", editor,
