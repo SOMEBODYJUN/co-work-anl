@@ -54,7 +54,9 @@ cage_install_chatgpt() (
   }
   printf '正在验证 OpenAI 软件源签名…\n'
   cage_chatgpt_source -o APT::Update::Error-Mode=any update
-  candidate="$(cage_chatgpt_source --print-uris download "chatgpt:$architecture")"
+  # APT prints just one digest, preferring SHA-512 when both are present.
+  # Request the download verifier's hash only for this local index query.
+  candidate="$(cage_chatgpt_source -o Acquire::ForceHash=SHA256 --print-uris download "chatgpt:$architecture")"
   read -r url filename size digest extra <<<"$candidate"
   if ! [[ "$candidate" != *$'\n'* && -z "$extra" && "$size" =~ ^[1-9][0-9]*$ &&
     "$digest" =~ ^SHA256:[[:xdigit:]]{64}$ &&
@@ -63,6 +65,10 @@ cage_install_chatgpt() (
     exit 1
   fi
   version="${BASH_REMATCH[1]}"
+  # APT escapes these version characters in the URI but keeps them in the
+  # filename. Only normalize those two, then compare the full official path.
+  url="${url//%2[bB]/+}"
+  url="${url//%7[eE]/\~}"
   if [ "$url" != "'$repository/pool/main/c/chatgpt/$filename'" ]; then
     echo 'ChatGPT 软件包地址不在预期的 OpenAI 官方目录，已停止安装。' >&2
     exit 1

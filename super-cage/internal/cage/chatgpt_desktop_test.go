@@ -138,6 +138,8 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"unsigned-index", "install", "amd64", "", "index", true},
 		{"wrong-origin", "install", "amd64", "", "index uri", true},
 		{"missing-digest", "install", "amd64", "", "index uri", true},
+		{"apt-index-escaped", "install", "amd64", "", "index uri source-dir source-key source-list download refresh deps prefetch install", false},
+		{"apt-index-mismatch", "install", "amd64", "", "index uri", true},
 		{"partial-source-key", "update", "amd64", "26.1", "index uri source-dir source-key", true},
 		{"partial-source-list", "update", "amd64", "26.1", "index uri source-dir source-key source-list", true},
 		{"changed-payload", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
@@ -168,6 +170,15 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			log := filepath.Join(dir, "log")
+			realAPT, version := "", "26.2"
+			if strings.HasPrefix(tc.name, "apt-index-") {
+				var err error
+				realAPT, err = exec.LookPath("apt-get")
+				if err != nil {
+					t.Skip("requires apt-get")
+				}
+				version = "26.2+1~rc1"
+			}
 			for _, name := range []string{"apt-get", "sudo", "systemctl", "flock", "dpkg", "dpkg-query", "dpkg-deb"} {
 				if err := os.WriteFile(filepath.Join(dir, name), []byte(chatgptMaintenanceCommand), 0755); err != nil {
 					t.Fatal(err)
@@ -211,7 +222,7 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 			stub := `
 cage_curl_download() {
   printf 'download\n' >> "$TEST_LOG"
-  test "${*: -3:1}" = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.2_$TEST_ARCH.deb"
+  test "${*: -3:1}" = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${TEST_VERSION}_$TEST_ARCH.deb" || return 97
   case "$TEST_CASE" in
     failed-download) printf '403'; return 22 ;;
     changed-payload) printf '%s' 'different bytes' > "$1" ;;
@@ -228,7 +239,7 @@ cage_curl_download() {
 			cmd.Stdin = strings.NewReader(script)
 			cmd.Env = append(os.Environ(), "HOME="+dir, "TMPDIR="+dir, "PATH="+dir+":"+os.Getenv("PATH"),
 				"CAGE_APT_CONFIG=/dev/null", "TEST_KEY="+keyPath, "TEST_LOG="+log, "TEST_CASE="+tc.name, "TEST_ARCH="+tc.arch,
-				"TEST_PAYLOAD="+packageBody, "TEST_DIGEST="+digest)
+				"TEST_PAYLOAD="+packageBody, "TEST_DIGEST="+digest, "TEST_REAL_APT="+realAPT, "TEST_VERSION="+version)
 			out, err := cmd.CombinedOutput()
 			if (err != nil) != tc.wantError {
 				t.Fatalf("unexpected result: %v\n%s", err, out)
@@ -321,7 +332,7 @@ case "${0##*/}" in
     case "$3" in
       Architecture) printf '%s' "$TEST_ARCH" ;;
       Package) printf 'chatgpt' ;;
-      Version) printf '26.2' ;;
+      Version) printf '%s' "$TEST_VERSION" ;;
       *) exit 99 ;;
     esac
     ;;
@@ -336,9 +347,27 @@ case "${0##*/}" in
         cmp "$TMPDIR/openai.asc" "$TEST_KEY"
         grep -F "deb [arch=$TEST_ARCH signed-by=$TMPDIR/openai.asc] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main" "$TMPDIR/openai.list"
         test "$TEST_CASE" != unsigned-index
+        if [ -n "$TEST_REAL_APT" ]; then
+          # Supply a private index in place of the network update. Let the
+          # guest's actual apt-get select the digest and format the URI.
+          file_version=$TEST_VERSION
+          if [ "$TEST_CASE" = apt-index-mismatch ]; then file_version=26.2+2~rc1; fi
+          cat >"$TMPDIR/lists/persistent.oaistatic.com_codex-app-prod_linux_deb_dists_stable_main_binary-${TEST_ARCH}_Packages" <<PACKAGE
+Package: chatgpt
+Architecture: $TEST_ARCH
+Version: $TEST_VERSION
+Filename: pool/main/c/chatgpt/chatgpt_${file_version}_$TEST_ARCH.deb
+Size: 23
+SHA256: $TEST_DIGEST
+SHA512: $TEST_DIGEST$TEST_DIGEST
+Description: test package
+
+PACKAGE
+        fi
         ;;
       *" --print-uris download chatgpt:$TEST_ARCH ")
         record uri
+        if [ -n "$TEST_REAL_APT" ]; then exec "$TEST_REAL_APT" -o APT::Architecture="$TEST_ARCH" "$@"; fi
         origin=https://persistent.oaistatic.com/codex-app-prod/linux/deb
         digest="SHA256:$TEST_DIGEST"
         case "$TEST_CASE" in
@@ -398,7 +427,7 @@ case "${0##*/}" in
       *' --no-download '*) echo 'APT cannot resolve the local package with --no-download' >&2; exit 100 ;;
       *'/chatgpt.deb ')
         case " $* " in *' --reinstall '*) record install-reinstall ;; *) record install ;; esac
-        printf '26.2' > "$HOME/installed"
+        printf '%s' "$TEST_VERSION" > "$HOME/installed"
         if [ "$TEST_CASE" != still-missing ]; then touch "$HOME/chatgpt"; chmod 755 "$HOME/chatgpt"; fi
         ;;
       *' APT::Update::Error-Mode=any update '*) record refresh; test "$TEST_CASE" != failed-refresh ;;
