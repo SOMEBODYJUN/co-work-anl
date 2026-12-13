@@ -379,14 +379,8 @@ func (s *start) ensureRunningLocked() error {
 			return errStop
 		}
 	}
-	// A run interrupted while Lima made it leaves a folder without lima.yaml.
-	// Under the VM's lock: no other run is making it now.
-	if d := filepath.Join(LimaHome(s.state), s.name); isDirNoYAML(d) {
-		s.warnf("Detected partial VM state at %s (no lima.yaml): cleaning up.", d)
-		if err := os.RemoveAll(d); err != nil {
-			s.warnf("Error: could not remove %s:\n%v", d, err)
-			return errStop
-		}
+	if !s.prepareVMDirectory(s.name) {
+		return errStop
 	}
 	inst, err := s.get(s.name)
 	if err != nil {
@@ -629,12 +623,56 @@ func (s *start) dropNew() {
 	}
 }
 
-func isDirNoYAML(d string) bool {
-	if fi, err := os.Stat(d); err != nil || !fi.IsDir() {
+// Called under the VM or setup lock. A missing lima.yaml can mean interrupted
+// creation or lost configuration for a populated disk. Only an empty directory
+// or an empty basedisk placeholder can be discarded automatically.
+func (e *app) prepareVMDirectory(name string) bool {
+	dir := filepath.Join(LimaHome(e.state), name)
+	if _, err := os.Stat(filepath.Join(dir, "lima.yaml")); err == nil {
+		return true
+	} else if !os.IsNotExist(err) {
+		fmt.Fprintf(e.io.Stderr, "Error: could not inspect VM configuration: %v\n", err)
 		return false
 	}
-	_, err := os.Stat(filepath.Join(d, "lima.yaml"))
-	return os.IsNotExist(err)
+	info, err := os.Lstat(dir)
+	if os.IsNotExist(err) {
+		return true
+	}
+	if err != nil {
+		fmt.Fprintf(e.io.Stderr, "Error: could not inspect VM directory: %v\n", err)
+		return false
+	}
+	preserve := func() bool {
+		fmt.Fprintf(e.io.Stderr, "Error: missing lima.yaml in %s. Files preserved. Back up the directory and restore the original VM configuration before retrying.\n", dir)
+		return false
+	}
+	if !info.IsDir() {
+		return preserve()
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		fmt.Fprintf(e.io.Stderr, "Error: could not read VM directory: %v\n", err)
+		return false
+	}
+	if len(entries) != 0 {
+		if len(entries) != 1 || entries[0].Name() != "basedisk" {
+			return preserve()
+		}
+		disk, err := entries[0].Info()
+		if err != nil || !disk.Mode().IsRegular() || disk.Size() != 0 {
+			return preserve()
+		}
+		if err := os.Remove(filepath.Join(dir, "basedisk")); err != nil {
+			fmt.Fprintf(e.io.Stderr, "Error: could not remove empty VM placeholder: %v\n", err)
+			return false
+		}
+	}
+	fmt.Fprintf(e.io.Stderr, "Detected partial VM state at %s (no lima.yaml): cleaning up.\n", dir)
+	if err := os.Remove(dir); err != nil {
+		fmt.Fprintf(e.io.Stderr, "Error: could not remove empty VM directory: %v\n", err)
+		return false
+	}
+	return true
 }
 
 // boot starts the stopped VM, its config checked first.

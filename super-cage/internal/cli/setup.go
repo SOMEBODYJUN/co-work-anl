@@ -250,12 +250,8 @@ func (e *app) swapBase(ctx context.Context, b vm.Backend) bool {
 		return false
 	}
 	defer unlock()
-	if d := filepath.Join(LimaHome(e.state), vmname.Template); isDirNoYAML(d) {
-		fmt.Fprintf(w, "Detected partial VM state at %s (no lima.yaml): cleaning up.\n", d)
-		if err := os.RemoveAll(d); err != nil {
-			fmt.Fprintf(w, "Error: could not remove %s: %v\n", d, err)
-			return false
-		}
+	if !e.prepareVMDirectory(vmname.Template) {
+		return false
 	}
 	// Forgets the old base's markers with it: from here on, nothing says a
 	// base is ready.
@@ -420,13 +416,8 @@ func (e *app) buildBase(ctx context.Context, in install, disk, memory, cpus int)
 		return 1
 	}
 	warnDomains(e.state, e.io.Stderr)
-	// An interrupted creation can leave an empty directory without lima.yaml.
-	if d := filepath.Join(LimaHome(e.state), building); isDirNoYAML(d) {
-		fmt.Fprintf(e.io.Stderr, "Detected partial VM state at %s (no lima.yaml): cleaning up.\n", d)
-		if err := os.RemoveAll(d); err != nil {
-			fmt.Fprintf(e.io.Stderr, "Error: could not remove %s: %v\n", d, err)
-			return 1
-		}
+	if !e.prepareVMDirectory(building) {
+		return 1
 	}
 	resume := false
 	if os.Getenv(cage.ConfigEnv) != "" {

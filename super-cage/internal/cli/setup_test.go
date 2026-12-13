@@ -370,3 +370,27 @@ func TestCageSetupPreservesBuildOnInspectionFailure(t *testing.T) {
 		t.Fatalf("retry did not resume the build: %d %s", code, te.out())
 	}
 }
+
+func TestCageSetupPreservesDiskWhenVMConfigIsMissing(t *testing.T) {
+	for _, name := range []string{building, vmname.Template} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("CLAUDE_CAGE_CONFIG", filepath.Join(t.TempDir(), "config.json"))
+			te := newTestEnv(t, vmtest.New())
+			dir := filepath.Join(LimaHome(te.state), name)
+			if err := os.MkdirAll(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(dir, "diffdisk")
+			if err := os.WriteFile(path, []byte("retained"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			code := te.setupBase([]string{"setup", "--preinstall=none"})
+			if data, err := os.ReadFile(path); err != nil || string(data) != "retained" {
+				t.Fatalf("lost existing VM file: %v, %q", err, data)
+			}
+			if code != 1 || !strings.Contains(te.out(), "lima.yaml") || strings.Contains(te.fake.CallLog(), "delete "+name+"\n") {
+				t.Fatalf("replaced existing disk: %d %s %s", code, te.fake.CallLog(), te.out())
+			}
+		})
+	}
+}

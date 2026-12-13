@@ -331,6 +331,30 @@ func TestStartPartialVM(t *testing.T) {
 	}
 }
 
+func TestStartPreservesFilesWhenVMConfigIsMissing(t *testing.T) {
+	for _, name := range []string{"diffdisk", "basedisk", "project.txt"} {
+		t.Run(name, func(t *testing.T) {
+			se := newStartEnv(t)
+			se.base()
+			dir := filepath.Join(LimaHome(se.state), vmname.Name(se.proj))
+			if err := os.MkdirAll(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			file := filepath.Join(dir, name)
+			if err := os.WriteFile(file, []byte("retained"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			code := se.run("run", "true")
+			if data, err := os.ReadFile(file); err != nil || string(data) != "retained" {
+				t.Fatalf("lost existing VM file: %v, %q", err, data)
+			}
+			if code != 1 || !strings.Contains(se.out(), "lima.yaml") || se.fake.CallLog() != "" {
+				t.Fatalf("started replacement VM: %d %s %s", code, se.fake.CallLog(), se.out())
+			}
+		})
+	}
+}
+
 // --ssh-port: set before the first start, not set again when unchanged, 0
 // back to Lima's choice; a port another VM has is refused.
 func TestStartSSHPort(t *testing.T) {
