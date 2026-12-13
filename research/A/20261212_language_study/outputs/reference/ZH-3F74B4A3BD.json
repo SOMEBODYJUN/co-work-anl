@@ -1,0 +1,137 @@
+{
+  "source_id": "ZH-3F74B4A3BD",
+  "source_sha": "6aa314acaef27e91b4f2b3b7bda0ecf710ddc2e8249ff98171db64c38c604dc4",
+  "input_file_sha256": "e0583fc5a7bce5a69c0d0e6ce6145bf44fc89f4e7dc736ed929ac2becb06e16b",
+  "reader": {
+    "agent": "/root/holdout_reference_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main 派工，子环境无独立配置回显",
+    "role": "独立有限参照，锁前未看各臂"
+  },
+  "read_sources": [
+    "ZH-3F74B4A3BD"
+  ],
+  "coordinates": "Unicode codepoints, zero-based, half-open [start,end) in source field",
+  "process": "数学专业答主自述考研考了数学分析和高等代数，反复读本科课本、做课后题并另买题库。给提问者的顺序是先核目标高校教材版本，读懂基本知识，再刷题。",
+  "important_distinctions": [
+    {
+      "id": "ZH-3F74B4A3BD-D01",
+      "claim": "本人通称看三遍，括号修正高代可能两遍；课后题每道都做，不会的反复做，另有两科题库。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 0,
+          "end": 16,
+          "quote": "我数学专业的，考研时就考了这两门"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 30,
+          "end": 44,
+          "quote": "前后看了3遍（高代可能2遍）"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 45,
+          "end": 62,
+          "quote": "课后习题每道都做了，不会的就反复做"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 63,
+          "end": 77,
+          "quote": "另外买了数分和高代的题库来刷"
+        }
+      ],
+      "boundary": "高代遍数不取精确值；没有考试结果，不能说考研只考两科。"
+    },
+    {
+      "id": "ZH-3F74B4A3BD-D02",
+      "claim": "自己读的是本科教材，建议他人另查报考高校版本，先读到懂基础再刷题。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 19,
+          "end": 30,
+          "quote": "自己本科的数分和高代数"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 78,
+          "end": 97,
+          "quote": "建议题主看看要报考的高校用的是哪个版本"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 115,
+          "end": 128,
+          "quote": "看到能对书上的基本知识都懂"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 137,
+          "end": 144,
+          "quote": "看完课本再刷题"
+        }
+      ],
+      "boundary": "未给具体书名，也未说本人核过目标校或另买其教材。"
+    }
+  ],
+  "possible_new_inferences": [
+    {
+      "id": "ZH-3F74B4A3BD-I01",
+      "claim": "建议的转入题库标准偏向理解程度，不能将个人遍数当成统一门槛。",
+      "evidence": [
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 109,
+          "end": 114,
+          "quote": "反复看课本"
+        },
+        {
+          "source_id": "ZH-3F74B4A3BD",
+          "field": "text",
+          "start": 122,
+          "end": 128,
+          "quote": "基本知识都懂"
+        }
+      ],
+      "boundary": "未定义理解程度的测试办法。"
+    }
+  ],
+  "questions": [
+    {
+      "question": "目标校教材差异会改变哪些准备内容？",
+      "query": "数分 高代 本科教材 目标院校 题库 真题",
+      "discriminating_evidence": "比较所用版本、考试范围和真实题型，再核实复习者的调整及结果。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T04:51:04.039735+00:00",
+    "article_chars": 144,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "displayed_chars": 353,
+    "read_calls": 1,
+    "read_command": "python3 - <<'PY'\nimport json,hashlib,datetime,pathlib\nP=pathlib.Path\nnow=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()\nstart=now()\nm=[x for x in json.load(open('protocol/materials.json'))['materials'] if x['phase']=='holdout']\nrow=m[16]\nsid=row['source_id']\np=P('inputs')/(sid+'.json')\nraw=p.read_bytes()\ns=json.loads(raw)\na=s[\"article\"]\nc=s[\"comments\"]\nassert a['source_id']==sid and len(c)==row['comments']\nsha=hashlib.sha256(raw).hexdigest()\nprint(start,sha)\nprint(a[\"source_id\"],a[\"year\"],a[\"title\"],a[\"meta\"])\nprint(a[\"text\"])\nfor j,b in enumerate(c,1):\n print('C'+str(j),b['source_id'],b.get(\"meta\"),b[\"text\"])\nPY",
+    "read_at": [
+      "2026-12-13T04:51:04.039735+00:00"
+    ],
+    "tool": "exec_command",
+    "workdir": "research/A/20261212_language_study",
+    "tokens": null,
+    "amount": null,
+    "scope": "每篇从展示原文至写入前。展示字符含标题、元数据、时标与换行。写入校验程序重新加载输入，不计作第二次语义阅读。",
+    "finished_utc": "2026-12-13T04:51:14.741167+00:00"
+  }
+}
