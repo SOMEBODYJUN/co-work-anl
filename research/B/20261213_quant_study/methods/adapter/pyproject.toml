@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "college-entry-qlib"
+version = "0.1.0"
+description = "Group-isolated Qlib preprocessing and reported admission entry diagnostics"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.3.5", "pandas==2.2.3", "scikit-learn==1.8.0", "threadpoolctl==3.6.0"]
+# Qlib v0.9.8 is built separately from the verified MIT source by ../setup_qlib.sh.
+
+[project.scripts]
+entryqlib = "entryqlib.study:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
