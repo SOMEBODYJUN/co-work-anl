@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**当前研究目标：深化 DD 本身的补偿机制。** 保留同一条原近端边上的真残差正则性、方向缺陷和移动最近点几何，研究能否从它们的相互制约中得到允许无限实际总长的点收敛。目标仍未完成。[C520](research/topics/dd2/local_distance_excess.md) 的局部距离增量定理保留为独立数学资产，不再作为这项目标的主线答案：它引入新的附近全解点检验，没有解释原 DD 跷跷板怎样变强。[C518](research/topics/dd2/polyhedral_point_convergence.md)、[C519](research/topics/dd2/matrix_point_convergence.md) 仍各有额外几何或模型范围，不是一般 DD 的严格弱化。
+**当前研究目标：深化 DD 本身的补偿机制。** [C521](research/topics/dd2/two_edge_index.md) 固定原正则指数，以同一输入最近锚重算相邻两步的次单调指数。原 DD1 两段阈值容许余量按尺度下降，在合法轨道范围内严格扩大点收敛保证并允许实际总路长无限。一般函数反演与局部自动续接待核。[C520](research/topics/dd2/local_distance_excess.md) 的附近全解点检验留作独立充分条件。[C518](research/topics/dd2/polyhedral_point_convergence.md)、[C519](research/topics/dd2/matrix_point_convergence.md) 分别保留原几何与模型限制。
 
 
 **DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。

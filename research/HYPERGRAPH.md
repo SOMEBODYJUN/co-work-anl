@@ -1618,6 +1618,12 @@
 | --- | --- | --- | --- |
 | E833 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [LOC · 留域预算与闭零集](rleb_ppa.md#loc) | conditional → [DD-LOCAL-EXCESS-CONVERGENCE · C520 任意闭目标的局部距离增量与严格弱化](topics/dd2/local_distance_excess.md#dd-local-excess-convergence) | C520-v1：有限维任意非空闭S、固定λ、逐点允许原近端。已认证a≤Q(t)<t，Q连续非减；显式有限非减W零处右连续，局部每个z∈S且\|\|x−z\|\|≤2t的距离增量≤W(t)−W(a)。覆盖和补集距离损耗保原局部预算。旧DD1和DD2长度前提自动蕴含，新三维圆周例全部点收敛但实际及任意有界步数分块长度无限。不认证原标量锐界被削弱、公开优先或廉价自然模型认证。；**derived-checked** |
 
+## 原 PPA 的两步次单调指数
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E834 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [DD1-ZERO-SCALE-RECOVERY · C442 DD1 原前件嵌入、零输入缺口及精确修订](topics/dd2/dd1_recovery.md#dd1-zero-obstruction) | conditional → [DD1-TWO-EDGE-INDEX · C521 两步次单调指数与 DD1 两段补偿](topics/dd2/two_edge_index.md#dd1-two-edge-index) | C521-v1：有限维任意闭S，固定λ,ℓ,η，原允许关系、线性真残差。每个受检相邻两步段共用一个输入最近锚的加权方向内积下界，零尺度驻定，σ_η(t)+ct^α≤T(L)，0≤α<2。所有合法留域轨道点收敛并允许无限实际长度。旧DD1同一合法路径范围可选η纳入，非线性反演及局部自动续接未获。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
