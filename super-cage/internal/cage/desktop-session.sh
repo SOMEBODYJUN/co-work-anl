@@ -42,8 +42,15 @@ if [ -x /usr/local/bin/cage-display-governor ]; then
   /usr/local/bin/cage-display-governor &
 fi
 mkfifo -m 0600 "$XDG_RUNTIME_DIR/unlock"
-gnome-keyring-daemon --unlock --components=secrets < "$XDG_RUNTIME_DIR/unlock" >/dev/null
+# A writer killed between opening the FIFO and completing its write would
+# otherwise start the keyring daemon with an empty or incomplete key.
+unset unlock_key
+if ! IFS= read -r -N 43 unlock_key < "$XDG_RUNTIME_DIR/unlock"; then
+  echo '桌面解锁数据不完整，请重新打开应用。' >&2; exit 1
+fi
 rm "$XDG_RUNTIME_DIR/unlock"
+printf '%s' "$unlock_key" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
+unset unlock_key
 # Do not replace or erase an existing keyring when the supplied key is wrong.
 keyring_unlocked() {
   gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets/aliases/login --method org.freedesktop.DBus.Properties.Get org.freedesktop.Secret.Collection Locked 2>/dev/null | grep -q false &&
@@ -125,7 +132,11 @@ app_window_ready() {
     owner=${owner##* }
     # Some packages launch Electron as a child of their entry script.
     while [[ "$owner" =~ ^[1-9][0-9]*$ ]]; do
-      if [[ "$owner" == "$app_pid" ]]; then return 0; fi
+      if [[ "$owner" == "$app_pid" ]]; then
+        # An IME wrapper can still be cleaning up after the app exited.
+        kill -0 "$app_pid" 2>/dev/null || return 1
+        return 0
+      fi
       owner=$(awk '/^PPid:/ {print $2; exit}' "/proc/$owner/status" 2>/dev/null) || break
     done
   done

@@ -40,12 +40,20 @@ export DBUS_SESSION_BUS_ADDRESS
 app_pid=$(<"$XDG_RUNTIME_DIR/app.pid")
 [[ "$app_pid" =~ ^[1-9][0-9]*$ ]] || exit 1
 kill -0 "$app_pid" 2>/dev/null
-read_session
-[[ "$state" == active || "$state" == reloading ]] || exit 1
+check_primary() {
+  read_session
+  [[ "$state" == active || "$state" == reloading ]] || exit 1
+  # The input wrapper may outlive the primary app during shutdown. An
+  # unchanged unit state alone cannot confirm that the handoff succeeded.
+  local current
+  IFS= read -r current 2>/dev/null < "$XDG_RUNTIME_DIR/app.pid" || exit 1
+  [[ "$current" == "$app_pid" ]] || exit 1
+  kill -0 "$app_pid" 2>/dev/null
+}
+check_primary
 # Deep-link launches must use the same runtime boundary as the systemd
 # service. This strips controller variables and aliases private Cage paths
 # before the official application starts. Leave time for cage-open to send
 # a retry notice even when the secondary instance hangs.
 /usr/bin/timeout -k 1 6 /usr/bin/python3 -I /usr/local/bin/client_runtime.py /usr/bin/chatgpt "$url" >/dev/null 2>&1
-read_session
-[[ "$state" == active || "$state" == reloading ]]
+check_primary

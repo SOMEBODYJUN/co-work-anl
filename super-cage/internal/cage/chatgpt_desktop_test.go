@@ -17,6 +17,11 @@ case "$SCENARIO" in
   missing-pid) ;;
   bad-pid) echo 0 > "$HOME/app.pid" ;;
   app-exited) echo 2147483647 > "$HOME/app.pid" ;;
+  exit-before-delivery|exit-during-delivery)
+    /bin/sleep 10 </dev/null >/dev/null 2>&1 &
+    primary=$!
+    trap 'kill "$primary" 2>/dev/null || true; wait "$primary" 2>/dev/null || true' EXIT
+    echo "$primary" > "$HOME/app.pid" ;;
   *) echo "$$" > "$HOME/app.pid" ;;
 esac
 systemctl() {
@@ -37,6 +42,8 @@ systemctl() {
     stopping-before-delivery) if [[ "$previous" = yes ]]; then state=deactivating; fi ;;
     restarted-before-delivery) if [[ "$previous" = yes ]]; then invocation=second; fi ;;
     restarted-during-delivery) if [[ -f "$HOME/received" ]]; then invocation=second; fi ;;
+    exit-before-delivery) if [[ "$previous" = yes ]]; then kill "$primary"; fi ;;
+    missing-status-during-delivery) if [[ -f "$HOME/received" ]]; then return 1; fi ;;
   esac
   printf 'InvocationID=%s\nActiveState=%s\n' "$invocation" "$state"
 }
@@ -53,6 +60,8 @@ printf '%s\n' "$1" >> "$HOME/received"
 case "$SCENARIO" in
   launch-failed) echo "$1" >&2; exit 1 ;;
   launch-hung) exec sleep 2 ;;
+  exit-during-delivery) kill "$(cat "$HOME/app.pid")" ;;
+  replaced-during-delivery) echo "$$" > "$HOME/app.pid" ;;
 esac
 `
 	for _, tc := range []struct {
@@ -67,6 +76,8 @@ esac
 		{"missing-pid", 1, false}, {"bad-pid", 1, false}, {"app-exited", 1, false},
 		{"stopping-before-delivery", 2, false}, {"restarted-before-delivery", 2, false},
 		{"restarted-during-delivery", 3, false}, {"launch-failed", 2, false}, {"launch-hung", 2, false},
+		{"exit-before-delivery", 2, false}, {"exit-during-delivery", 3, false},
+		{"replaced-during-delivery", 3, false}, {"missing-status-during-delivery", 3, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -97,7 +108,7 @@ esac
 				t.Fatalf("expected %d service reads, got %q: %v", tc.polls, polls, err)
 			}
 			received, err := os.ReadFile(filepath.Join(dir, "received"))
-			delivered := tc.pass || tc.name == "restarted-during-delivery" || tc.name == "launch-failed" || tc.name == "launch-hung"
+			delivered := tc.pass || strings.HasSuffix(tc.name, "-during-delivery") || tc.name == "launch-failed" || tc.name == "launch-hung"
 			if delivered && (err != nil || string(received) != callback+"\n") || !delivered && !os.IsNotExist(err) {
 				t.Fatalf("unexpected delivery %q: %v", received, err)
 			}

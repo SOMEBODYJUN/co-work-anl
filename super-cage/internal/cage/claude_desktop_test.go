@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -23,8 +24,9 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 		}{
 			{"codex-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
 			{"failed-codex-callback", "codex://login?code=private-test-value", "", "", true, false, false},
-			{"firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", false, false, false},
+			{"firefox-callback", "codex://login?code=private-test-value%2B42&state=local", "/desktop-focus", "", false, false, false},
 			{"failed-firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", true, false, false},
+			{"closed-firefox-callback", "codex://login?code=private-test-value", "/desktop-focus", "", true, false, false},
 			{"codex-device-login", "--codex-device-login", "/desktop-focus", "", false, false, false},
 			{"codex-device-unavailable", "--codex-device-login", "/desktop-focus", "", true, false, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
@@ -64,11 +66,8 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				if err := os.WriteFile(config, []byte(`{"token":"test-only"}`), 0600); err != nil {
 					t.Fatal(err)
 				}
-				// Preserve the production shell flow; sudo only substitutes the two
-				// guest identities and the app. Node performs the real HTTP request.
-				open := "#!/bin/sh\nset -eu\n[ \"$#\" -eq 0 ]\nIFS= read -r url\n[ \"$url\" = \"$CALLBACK_URL\" ]\nexit \"$CALLBACK_EXIT\"\n"
-				if err := os.WriteFile(filepath.Join(dir, "cage-chatgpt-open"), []byte(open), 0755); err != nil {
-					t.Fatal(err)
+				if strings.HasPrefix(tc.url, "codex://") {
+					prepareChatGPTCallback(t, dir)
 				}
 				sudo := `#!/bin/sh
 if [ "$1" = -n ]; then
@@ -145,7 +144,7 @@ esac
 					cmd = exec.Command("bash", "-c", control, "control", "return")
 					cmd.Stdin = strings.NewReader(tc.url + "\n")
 				}
-				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime, "HOME="+dir)
+				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime, "HOME="+dir, "TMPDIR="+dir)
 				if identity == "cage" && tc.app {
 					// The real desktop launches the opener via client_runtime.
 					// Both paths are aliases by the time the app sees them.
@@ -158,7 +157,7 @@ test "$BROWSER" != "$HOME/cage-open"
 test "$XDG_RUNTIME_DIR" != "$HOME/cage-runtime"
 exec "$BROWSER" "$1"
 `, "desktop", tc.url)
-					env = append(env, "TMPDIR="+dir, "BROWSER="+opener)
+					env = append(env, "BROWSER="+opener)
 				}
 				unavailable := tc.name == "chatgpt-firefox-unavailable" || tc.name == "codex-device-unavailable"
 				if tc.url == "--codex-device-login" {
@@ -168,6 +167,11 @@ exec "$BROWSER" "$1"
 				out, err := cmd.CombinedOutput()
 				if (err != nil) != tc.fail || strings.Contains(string(out), "private-test-value") {
 					t.Fatalf("unexpected handoff status or output: %v: %s", err, out)
+				}
+				if strings.HasPrefix(tc.url, "codex://") {
+					if calls, err := os.ReadFile(filepath.Join(dir, "app-calls")); err != nil || string(calls) != "received\n" {
+						t.Fatalf("expected one intact callback at the app, got %q: %v", calls, err)
+					}
 				}
 				if tc.app && tc.fail && !unavailable {
 					if _, err := os.Stat(filepath.Join(dir, "firefox-started")); !os.IsNotExist(err) {
@@ -206,6 +210,40 @@ exec "$BROWSER" "$1"
 					t.Fatal("handoff notification missing")
 				}
 			})
+		}
+	}
+}
+
+// Exercise the real Firefox return, cage-open, desktop handoff, Python runtime
+// and HTTP focus notification. Only systemd, the app and guest users are faked.
+func prepareChatGPTCallback(t *testing.T, dir string) {
+	t.Helper()
+	open := strings.NewReplacer("/run/cage-desktop", `"$HOME"`,
+		"/usr/local/bin/client_runtime.py", "client_runtime.py", "/usr/bin/chatgpt", `"$HOME/app"`).Replace(chatgptDesktopOpen)
+	const status = `#!/bin/sh
+set -eu
+test "$*" = "show -p ActiveState -p InvocationID cage-chatgpt-desktop.service"
+printf 'ActiveState=active\nInvocationID=fixture\n'
+`
+	const app = `#!/bin/sh
+set -eu
+test "$#" -eq 1
+test "$1" = "$CALLBACK_URL"
+test "$DISPLAY" = :78
+test "$DBUS_SESSION_BUS_ADDRESS" = unix:path=/fixture
+test "$XDG_RUNTIME_DIR" -ef "$HOME"
+test "$XAUTHORITY" -ef "$HOME/Xauthority"
+test -z "${CAGE_FIREFOX_RETURN:-}"
+echo received >> "$HOME/app-calls"
+if [ "$TEST_CASE" = closed-firefox-callback ]; then rm "$HOME/app.pid"; exit 0; fi
+exit "$CALLBACK_EXIT"
+`
+	for name, body := range map[string]string{
+		"cage-chatgpt-open": open, "systemctl": status, "app": app, "app.pid": strconv.Itoa(os.Getpid()) + "\n",
+		"bus-address": "unix:path=/fixture", "keyring-ready": "", "Xauthority": "",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

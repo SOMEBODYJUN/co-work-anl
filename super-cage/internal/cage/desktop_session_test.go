@@ -20,8 +20,17 @@ tigervncpasswd() { :; }
 Xtigervnc() { :; }
 xdpyinfo() { :; }
 openbox() { :; }
-mkfifo() { touch "$XDG_RUNTIME_DIR/unlock"; }
-gnome-keyring-daemon() { :; }
+mkfifo() {
+  if [[ "$scenario" == writer-disconnected ]]; then
+    printf '%s' short > "$XDG_RUNTIME_DIR/unlock"
+  else
+    printf 'A%.0s' {1..43} > "$XDG_RUNTIME_DIR/unlock"
+  fi
+}
+gnome-keyring-daemon() {
+  [[ "$*" == "--unlock --components=secrets" ]] || exit 96
+  cmp -s - <(printf 'A%.0s' {1..43}) || { echo incomplete >&2; exit 97; }
+}
 gdbus() { echo false; }
 command() { [[ "$*" == "-v xsettingsd" ]] && return 1; builtin command "$@"; }
 files() { :; }
@@ -38,6 +47,7 @@ kill() {
     wm-exit) dead=${session_pids[1]} ;;
     files-exit) dead=$files_pid ;;
     input-exit) dead=$input_pid ;;
+    app-exit) dead=$(<"$HOME/app.pid") ;;
   esac
   if [[ "$2" == "$dead" ]]; then echo dead; return 1; fi
 }
@@ -87,6 +97,7 @@ wait() {
 		{"normal", "ready", 0}, {"slow", "ready", 0}, {"child-window", "ready", 0},
 		{"wrong-window", "超时", 1}, {"no-display", "超时", 1}, {"lost-portal", "超时", 1},
 		{"display-exit", "dead", 1}, {"wm-exit", "dead", 1}, {"files-exit", "dead", 1}, {"input-exit", "dead", 1},
+		{"app-exit", "超时", 1}, {"writer-disconnected", "解锁", 1},
 		{"portal-stopped", "ready", 1}, {"app-failed", "ready", 9},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
@@ -108,11 +119,28 @@ func TestChatGPTDesktopStartWaitsForManagedSession(t *testing.T) {
 systemctl() {
   case "$*" in
     'is-active cage-claude-desktop.service') echo inactive; return 3 ;;
-    'is-active --quiet cage-chatgpt-desktop.service'|'is-failed --quiet cage-chatgpt-desktop.service') return 3 ;;
     'is-active cage-chatgpt-desktop.service')
+      if [[ ! -f "$HOME/started" ]]; then
+        case "$scenario" in
+          stopping) echo deactivating; return 3 ;;
+          no-status) return 1 ;;
+          resume) touch "$HOME/started" "$HOME/keyring-ready"; echo activating; return 3 ;;
+          resume-locked) touch "$HOME/started"; mkfifo "$HOME/unlock"; echo activating; return 3 ;;
+          restart) echo failed; return 3 ;;
+          active) touch "$HOME/keyring-ready"; echo active; return 0 ;;
+          *) echo inactive; return 3 ;;
+        esac
+      fi
       case "$scenario" in
         failed) echo failed; return 3 ;;
         timeout) echo activating; return 3 ;;
+        no-pipe) echo activating; return 3 ;;
+        stopped-before-pipe)
+          if (( SECONDS < 5 )); then echo activating; else echo inactive; fi
+          return 3 ;;
+        late-pipe)
+          if (( SECONDS < 5 )); then echo inactive; return 3; fi
+          if [[ ! -p "$HOME/unlock" ]]; then mkfifo "$HOME/unlock"; echo activating; return 3; fi ;;
         slow) if (( SECONDS < 40 )); then echo activating; return 3; fi ;;
       esac
       echo active ;;
@@ -120,34 +148,70 @@ systemctl() {
   esac
 }
 sudo() {
-  [[ "$*" == 'systemctl start --no-block cage-chatgpt-desktop.service' ]] || exit 91
-  if [[ "$scenario" == resume ]]; then
-    touch "$HOME/keyring-ready"
-  else
-    mkfifo "$HOME/unlock"
-    ( [[ "$(cat "$HOME/unlock")" == local-fixture ]] && touch "$HOME/written" ) &
-    reader=$!
+  if [[ "$scenario" == restart ]]; then
+    if [[ "$*" == 'systemctl reset-failed cage-chatgpt-desktop.service' ]]; then touch "$HOME/reset"; return; fi
+    [[ -f "$HOME/reset" ]] || exit 95
   fi
+  [[ "$*" == 'systemctl start --no-block cage-chatgpt-desktop.service' ]] || exit 91
+  case "$scenario" in
+    stopping|no-status|resume|resume-locked|active|disconnected|truncated|invalid) echo unexpected-start; exit 93 ;;
+  esac
+  touch "$HOME/started"
+  case "$scenario" in
+    no-pipe|stopped-before-pipe|late-pipe) ;;
+    *) mkfifo "$HOME/unlock" ;;
+  esac
 }
 timeout() {
-  /usr/bin/timeout "$@"
-  wait "$reader"
-  [[ -f "$HOME/written" ]] || exit 92
+  if [[ "$scenario" == no-reader ]]; then shift; /usr/bin/timeout .2 "$@"; return; fi
+  if [[ "$scenario" == stopped || "$scenario" == lost-pipe ]]; then
+    # An interrupted service can lose its runtime directory after the test -p.
+    rm "$HOME/unlock"
+    if [[ "$scenario" == lost-pipe ]]; then touch "$HOME/unlock"; fi
+    /usr/bin/timeout "$@" || return 1
+    exit 94
+  fi
+  printf 'A%.0s' {1..43} | /usr/bin/timeout 5 cmp -s - "$HOME/unlock" &
+  reader=$!
+  /usr/bin/timeout "$@" || return 1
+  wait "$reader" || exit 92
   if [[ "$scenario" != unmanaged ]]; then touch "$HOME/keyring-ready"; fi
 }
 sleep() { SECONDS=$((SECONDS + 5)); }
 `
 	script := fixture + strings.ReplaceAll(desktopStart, "/run/cage-desktop", `"$HOME"`)
 	for scenario, want := range map[string]string{
-		"slow": "", "resume": "", "unmanaged": "请先保存", "failed": "未能启动", "timeout": "启动超时",
+		"slow": "", "active": "", "resume": "", "newline": "", "unmanaged": "请先保存", "failed": "未能启动", "timeout": "启动超时",
+		"stopping": "正在关闭", "no-status": "读取", "stopped": "解锁", "lost-pipe": "解锁",
+		"disconnected": "连接", "truncated": "连接", "invalid": "连接",
+		"restart": "", "resume-locked": "", "late-pipe": "", "stopped-before-pipe": "已停止",
+		"no-pipe": "解锁通道超时", "no-reader": "解锁通道已关闭",
 	} {
 		t.Run(scenario, func(t *testing.T) {
 			cmd := exec.CommandContext(t.Context(), "bash", "-c", script, "start", "chatgpt")
-			cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "scenario="+scenario)
-			cmd.Stdin = strings.NewReader("local-fixture")
+			dir := t.TempDir()
+			cmd.Env = append(os.Environ(), "HOME="+dir, "scenario="+scenario)
+			input := strings.Repeat("A", 43)
+			switch scenario {
+			case "disconnected", "active":
+				input = ""
+			case "truncated":
+				input = input[:42]
+			case "invalid":
+				input = input[:42] + "!"
+			case "newline":
+				input += "\n"
+			}
+			cmd.Stdin = strings.NewReader(input)
 			out, err := cmd.CombinedOutput()
-			if (err == nil) != (want == "") || !strings.Contains(string(out), want) || strings.Contains(string(out), "local-fixture") {
+			if (err == nil) != (want == "") || !strings.Contains(string(out), want) || strings.Contains(string(out), strings.Repeat("A", 15)) {
 				t.Fatalf("start: %v, output %q, want %q", err, out, want)
+			}
+			if scenario == "stopped" || scenario == "lost-pipe" {
+				info, err := os.Stat(dir + "/unlock")
+				if scenario == "stopped" && !os.IsNotExist(err) || scenario == "lost-pipe" && (err != nil || info.Size() != 0) {
+					t.Fatal("interrupted session wrote to a regular file")
+				}
 			}
 		})
 	}
