@@ -6034,6 +6034,12 @@
       "label": "C523 原 DD1 单步标量的长程障碍",
       "file": "topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-FIXED-METRIC-POINT-CONVERGENCE",
+      "label": "C524 固定度量 DD1 与退化约化",
+      "file": "topics/dd2/top_tier_track2.md#track-2-1",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15654,6 +15660,19 @@
       "output": "DD1-ONE-STEP-SCALAR-OBSTRUCTION",
       "relation": "limits",
       "scope": "C523-v1：原L,D及可选目标Q允许的非可和下降距离列具有平面闭图逃逸实现。同一闭S同一输入上匹配单步标量的一对完整图分别全选点收敛和存在不收敛选择，收敛图通过论文两步门。限制标量控制。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E837",
+      "topic": "固定度量 DD1",
+      "inputs": [
+        "D01",
+        "D04",
+        "DD1-ONE-STEP-CONVEX"
+      ],
+      "output": "DD1-FIXED-METRIC-POINT-CONVERGENCE",
+      "relation": "conditional",
+      "scope": "C524-v1：固定强正定度量下的双范数共轭保持 DD1 两支，闭凸一步与一般闭集无锚两步结论成立。半正定闭值域经精确图约化，加全纤维真残差与约化目标条件后传到像空间，原变量需另证恢复。",
       "status": "derived-checked"
     }
   ]

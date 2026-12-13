@@ -1631,6 +1631,12 @@
 | E835 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD1-ONE-STEP-CONVEX · C522 闭凸目标的全局一步 DD1](topics/dd2/one_step_point_convergence.md#dd1-one-step-convex) | C522-v1：有限维闭凸S、固定λ,ℓ、完整近端全域覆盖、原真残差和最近锚。正环带余量严格。L≥1/2 加平方根积分给点收敛与投影有限长，原长可无限。L<1/2 无需积分，实际有限长且 R 线性。；**derived-checked** |
 | E836 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | limits → [DD1-ONE-STEP-SCALAR-OBSTRUCTION · C523 原 DD1 单步标量的长程障碍](topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability) | C523-v1：原L,D及可选目标Q允许的非可和下降距离列具有平面闭图逃逸实现。同一闭S同一输入上匹配单步标量的一对完整图分别全选点收敛和存在不收敛选择，收敛图通过论文两步门。限制标量控制。；**derived-checked** |
 
+## 固定度量 DD1
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E837 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [DD1-ONE-STEP-CONVEX · C522 闭凸目标的全局一步 DD1](topics/dd2/one_step_point_convergence.md#dd1-one-step-convex) | conditional → [DD1-FIXED-METRIC-POINT-CONVERGENCE · C524 固定度量 DD1 与退化约化](topics/dd2/top_tier_track2.md#track-2-1) | C524-v1：固定强正定度量下的双范数共轭保持 DD1 两支，闭凸一步与一般闭集无锚两步结论成立。半正定闭值域经精确图约化，加全纤维真残差与约化目标条件后传到像空间，原变量需另证恢复。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
