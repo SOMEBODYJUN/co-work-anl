@@ -1,0 +1,970 @@
+{
+  "plan_sha256": "b78a4f3eaeae6cd719850e6de0d90143ef58221a6693997fa23e740ea017a484",
+  "source_tool_sha256": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10",
+  "index_build": {
+    "files": {
+      "articles": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+      "comments": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    "sqlite": "3.53.1",
+    "fts_integrity": "ok",
+    "counts": {
+      "article": {
+        "sources": 2234,
+        "text_chars": 2776274,
+        "empty_texts": 8,
+        "keys_present": 2145
+      },
+      "comment": {
+        "sources": 6254,
+        "text_chars": 236590,
+        "empty_texts": 20,
+        "keys_present": 0
+      }
+    },
+    "cache_bytes": 40071168,
+    "seconds": 3.297965
+  },
+  "index_enrich": {
+    "config": {
+      "window": 5,
+      "chunk": 256,
+      "overlap": 32,
+      "features": 2097152,
+      "max_key": 20,
+      "version": 1
+    },
+    "signature": "e80000482cd49df2fbf307d4d78dda5708b1e9e4e4e5f22ccd2fed293a7a43d1",
+    "shards": [
+      {
+        "file": "0.npz",
+        "chunks": 21841,
+        "nnz": 6025132,
+        "matrix_bytes": 48289681
+      }
+    ],
+    "counts": {
+      "author_block": 1114,
+      "title_block": 142,
+      "text_block": 7,
+      "sorted_title": 4786,
+      "blocking": 1257,
+      "sorted_only": 4585,
+      "blocking_only": 1056,
+      "in_both": 201,
+      "union": 5842,
+      "sources_with_candidates": 2227,
+      "max_candidates": 23
+    },
+    "structure_seconds": 1.8911451339999985,
+    "sparse_seconds": 2.3452549790000035,
+    "articles": 2234,
+    "all_possible_pairs": 2494261,
+    "extra_bytes": 48883895,
+    "seconds": 4.255704
+  },
+  "queries": {
+    "L": {
+      "command": [
+        "research/A/20261212_language_study/tools/corpus.py",
+        "search",
+        "--mask",
+        "holdout",
+        "--distinct-threads",
+        "--limit",
+        "5",
+        "--channel",
+        "literal",
+        "--origin",
+        "main-post-lock",
+        "数学",
+        "跨保",
+        "计算机"
+      ],
+      "wall_seconds": 0.20385413200000357,
+      "stdout_chars": 6160,
+      "output": {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "both",
+        "operator": "all",
+        "mask": "holdout",
+        "terms": [
+          "数学",
+          "跨保",
+          "计算机"
+        ],
+        "seed": null,
+        "origin": "main-post-lock",
+        "parent_query": null,
+        "total_sources": 25,
+        "total_threads": 23,
+        "distinct_threads": true,
+        "limit": 5,
+        "offset": 0,
+        "hits": [
+          {
+            "source_id": "ZH-F1CFB5E2F6",
+            "thread_id": "ZH-F1CFB5E2F6",
+            "kind": "article",
+            "sha": "e4e8610fd0147696ef6c78d1d9ea260a842092e7fdb0ad35fd67af5b020dcefb",
+            "year": 2022,
+            "title": "本科数学想要保研计算机?",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 2,
+                "end": 4,
+                "match": "数学",
+                "context": "本科数学想要保研计算机?"
+              },
+              {
+                "field": "title",
+                "start": 8,
+                "end": 11,
+                "match": "计算机",
+                "context": "本科数学想要保研计算机?"
+              },
+              {
+                "field": "text",
+                "start": 12,
+                "end": 14,
+                "match": "数学",
+                "context": "我似乎某种意义上来说算是数学跨保计算机。竞赛方面：参加计算机的相关竞赛 (e.g., ACM"
+              },
+              {
+                "field": "text",
+                "start": 14,
+                "end": 16,
+                "match": "跨保",
+                "context": "我似乎某种意义上来说算是数学跨保计算机。竞赛方面：参加计算机的相关竞赛 (e.g., ACM)、"
+              },
+              {
+                "field": "text",
+                "start": 16,
+                "end": 19,
+                "match": "计算机",
+                "context": "我似乎某种意义上来说算是数学跨保计算机。竞赛方面：参加计算机的相关竞赛 (e.g., ACM)、数学的"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -5.973481183910401
+          },
+          {
+            "source_id": "ZH-0F05558994",
+            "thread_id": "ZH-0F05558994",
+            "kind": "article",
+            "sha": "db36a82e6276ac656246c605c4a737f9b81eca98ffb10321da6c9019890aa27f",
+            "year": 2026,
+            "title": "北师大数学系大一学生，在保研数学和跨保计算机之间犹豫，数学保研可以当老师但觉得性价比低，该怎样权衡？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 3,
+                "end": 5,
+                "match": "数学",
+                "context": "北师大数学系大一学生，在保研数学和跨保计算机之间犹豫，数学保研可以当老师但"
+              },
+              {
+                "field": "title",
+                "start": 17,
+                "end": 19,
+                "match": "跨保",
+                "context": "北师大数学系大一学生，在保研数学和跨保计算机之间犹豫，数学保研可以当老师但觉得性价比低，该怎样权衡？"
+              },
+              {
+                "field": "title",
+                "start": 19,
+                "end": 22,
+                "match": "计算机",
+                "context": "北师大数学系大一学生，在保研数学和跨保计算机之间犹豫，数学保研可以当老师但觉得性价比低，该怎样权衡？"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -5.836216166548184
+          },
+          {
+            "source_id": "ZH-C07CD34BB1:comment-0008",
+            "thread_id": "ZH-C07CD34BB1",
+            "kind": "comment",
+            "sha": "62b8f612845de131ff14cccd4ebcdd0b77871c7c2fe0379fecb00e21c24c6f23",
+            "year": null,
+            "title": "",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 18,
+                "end": 20,
+                "match": "数学",
+                "context": "佬对计算机图形学怎么看[思考]，计算数学跨保计算机搞计算机图形学有竞争力吗"
+              },
+              {
+                "field": "text",
+                "start": 20,
+                "end": 22,
+                "match": "跨保",
+                "context": "佬对计算机图形学怎么看[思考]，计算数学跨保计算机搞计算机图形学有竞争力吗"
+              },
+              {
+                "field": "text",
+                "start": 2,
+                "end": 5,
+                "match": "计算机",
+                "context": "佬对计算机图形学怎么看[思考]，计算数学跨保计算机搞计算机图形学有竞争力吗"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -5.750305281523442
+          },
+          {
+            "source_id": "ZH-91EF7FF155",
+            "thread_id": "ZH-91EF7FF155",
+            "kind": "article",
+            "sha": "b231f66e77a8260a8c0a400d41bc7c9b5bff07954ba47e553c115b402fa80e2d",
+            "year": 2024,
+            "title": "数学专业可以保研到计算机，人工智能这类专业吗？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 0,
+                "end": 2,
+                "match": "数学",
+                "context": "数学专业可以保研到计算机，人工智能这类专业吗？"
+              },
+              {
+                "field": "title",
+                "start": 9,
+                "end": 12,
+                "match": "计算机",
+                "context": "数学专业可以保研到计算机，人工智能这类专业吗？"
+              },
+              {
+                "field": "text",
+                "start": 99,
+                "end": 101,
+                "match": "数学",
+                "context": "机现在最热门的方向就是人工智能了，这个方向对计算机基础要求不高，数学基础上科班反而不如数学专业。  不过跨保也是有难度的，毕竟是跨保"
+              },
+              {
+                "field": "text",
+                "start": 30,
+                "end": 32,
+                "match": "跨保",
+                "context": "可以，身边有例子，中流211，打比赛的俩队友，一个队友统计学跨保到华东师范数据，一个队友信计找到阿里实习做游戏去了。你想保研的话"
+              },
+              {
+                "field": "text",
+                "start": 65,
+                "end": 68,
+                "match": "计算机",
+                "context": "华东师范数据，一个队友信计找到阿里实习做游戏去了。你想保研的话，计算机现在最热门的方向就是人工智能了，这个方向对计算机基础要求不高，数"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -5.722744957641754
+          },
+          {
+            "source_id": "XH-6637028E45",
+            "thread_id": "XH-6637028E45",
+            "kind": "article",
+            "sha": "57547cc2e5e9cff85ad780dce2ca4cac9b2b9b15fc05b3a193d93e028c0297d0",
+            "year": 2025,
+            "title": "跨保上岸华五经验贴丨2025年数学跨保AI",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 15,
+                "end": 17,
+                "match": "数学",
+                "context": "跨保上岸华五经验贴丨2025年数学跨保AI"
+              },
+              {
+                "field": "title",
+                "start": 0,
+                "end": 2,
+                "match": "跨保",
+                "context": "跨保上岸华五经验贴丨2025年数学跨保AI"
+              },
+              {
+                "field": "text",
+                "start": 144,
+                "end": 146,
+                "match": "数学",
+                "context": "研[话题]# #保研经验分享[话题]# #联系导师[话题]# #数学跨保计算机[话题]# #人工智能保研[话题]#"
+              },
+              {
+                "field": "text",
+                "start": 11,
+                "end": 13,
+                "match": "跨保",
+                "context": "具体如图，总而言之：\n跨保人的优势只有一个，那就是科研\n跨保人需要做的：保rk，刷六级，卷"
+              },
+              {
+                "field": "text",
+                "start": 74,
+                "end": 77,
+                "match": "计算机",
+                "context": "级，卷科研，多陶瓷\n做科研不用在本学院找老师，直接去找本校/外校计算机学院/人工智能学院老师进组做科研即可\n希望学弟学妹们都能跨保成功"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -4.6931732336582295
+          }
+        ],
+        "seconds": 0.144435
+      }
+    },
+    "N": {
+      "command": [
+        "research/A/20261212_language_study/tools/corpus.py",
+        "search",
+        "--mask",
+        "holdout",
+        "--distinct-threads",
+        "--limit",
+        "5",
+        "--channel",
+        "near",
+        "--origin",
+        "main-post-lock",
+        "数学",
+        "跨保",
+        "计算机"
+      ],
+      "wall_seconds": 2.5205236549999768,
+      "stdout_chars": 3543,
+      "output": {
+        "engine": "char_2_3_hash_cosine",
+        "config": {
+          "window": 5,
+          "chunk": 256,
+          "overlap": 32,
+          "features": 2097152,
+          "max_key": 20,
+          "version": 1
+        },
+        "scope": "both",
+        "kind": "both",
+        "scored_query": "数学 跨保 计算机",
+        "operator": "similarity",
+        "rejected_unverified_chunks": 44,
+        "mask": "holdout",
+        "terms": [
+          "数学",
+          "跨保",
+          "计算机"
+        ],
+        "seed": null,
+        "origin": "main-post-lock",
+        "parent_query": null,
+        "total_sources": 1957,
+        "total_threads": 1368,
+        "distinct_threads": true,
+        "limit": 5,
+        "offset": 0,
+        "hits": [
+          {
+            "source_id": "ZH-22288D1375",
+            "thread_id": "ZH-22288D1375",
+            "kind": "article",
+            "sha": "a09acecad0cf5c0efc53d21543a25556489334ebe320d29fded1210df70b1cd5",
+            "year": 2026,
+            "title": "2027届计算机保研经验贴：211数学跨保吉大计算机+被南开计算机鸽（南开计算机学院，厦大信息学院，吉大计算机学院）",
+            "channels": [
+              "near"
+            ],
+            "cosine": 0.3065676689147949,
+            "chunk": [
+              0,
+              58
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 5,
+                "end": 8,
+                "match": "计算机",
+                "context": "2027届计算机保研经验贴：211数学跨保吉大计算机+被南开计算机鸽（南开计算机"
+              }
+            ]
+          },
+          {
+            "source_id": "ZH-C07CD34BB1:comment-0008",
+            "thread_id": "ZH-C07CD34BB1",
+            "kind": "comment",
+            "sha": "62b8f612845de131ff14cccd4ebcdd0b77871c7c2fe0379fecb00e21c24c6f23",
+            "year": null,
+            "title": "",
+            "channels": [
+              "near"
+            ],
+            "cosine": 0.29953232407569885,
+            "chunk": [
+              0,
+              37
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 2,
+                "end": 5,
+                "match": "计算机",
+                "context": "佬对计算机图形学怎么看[思考]，计算数学跨保计算机搞计算机图形学有竞争力吗"
+              }
+            ]
+          },
+          {
+            "source_id": "ZH-F1CFB5E2F6",
+            "thread_id": "ZH-F1CFB5E2F6",
+            "kind": "article",
+            "sha": "e4e8610fd0147696ef6c78d1d9ea260a842092e7fdb0ad35fd67af5b020dcefb",
+            "year": 2022,
+            "title": "本科数学想要保研计算机?",
+            "channels": [
+              "near"
+            ],
+            "cosine": 0.27344435453414917,
+            "chunk": [
+              0,
+              254
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 16,
+                "end": 19,
+                "match": "计算机",
+                "context": "我似乎某种意义上来说算是数学跨保计算机。竞赛方面：参加计算机的相关竞赛 (e.g., ACM)、数学的"
+              }
+            ]
+          },
+          {
+            "source_id": "ZH-2C8EB714B3",
+            "thread_id": "ZH-2C8EB714B3",
+            "kind": "article",
+            "sha": "59a87546ef01b2dafaebafddf6964b1fe4a0bf4380f75a4b00e8dc234c1e86f7",
+            "year": 2015,
+            "title": "在四川大学数学系就读是一种什么样的体验？",
+            "channels": [
+              "near"
+            ],
+            "cosine": 0.268277108669281,
+            "chunk": [
+              1120,
+              1376
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 1131,
+                "end": 1134,
+                "match": "计算机",
+                "context": "较实在。这就扯出另一个数院经常讨论的经典问题：我该不该为了以后搞计算机、金融啥的来学学数学？对于这个问题，以我现在的眼界得到的答案是“"
+              }
+            ]
+          },
+          {
+            "source_id": "XH-E59A5A9DDE:comment-0002",
+            "thread_id": "XH-E59A5A9DDE",
+            "kind": "comment",
+            "sha": "58a503478fa4b2c11b00912177f9e87de08a3dbd546693361b3ea8b634ab11d4",
+            "year": null,
+            "title": "",
+            "channels": [
+              "near"
+            ],
+            "cosine": 0.25819888710975647,
+            "chunk": [
+              0,
+              2
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 0,
+                "end": 2,
+                "match": "跨保",
+                "context": "跨保"
+              }
+            ]
+          }
+        ],
+        "seconds": 2.252524
+      }
+    },
+    "R": {
+      "command": [
+        "research/A/20261212_language_study/tools/corpus.py",
+        "search",
+        "--mask",
+        "holdout",
+        "--distinct-threads",
+        "--limit",
+        "5",
+        "--channel",
+        "literal",
+        "--origin",
+        "main-post-lock",
+        "数学",
+        "跨专业",
+        "计算机"
+      ],
+      "wall_seconds": 0.19895514000000958,
+      "stdout_chars": 6101,
+      "output": {
+        "engine": "fts5_trigram+verify",
+        "scope": "both",
+        "kind": "both",
+        "operator": "all",
+        "mask": "holdout",
+        "terms": [
+          "数学",
+          "跨专业",
+          "计算机"
+        ],
+        "seed": null,
+        "origin": "main-post-lock",
+        "parent_query": null,
+        "total_sources": 16,
+        "total_threads": 16,
+        "distinct_threads": true,
+        "limit": 5,
+        "offset": 0,
+        "hits": [
+          {
+            "source_id": "ZH-7653DF11F8",
+            "thread_id": "ZH-7653DF11F8",
+            "kind": "article",
+            "sha": "8a6884c2aa6e750ee4b04c6c4f1c6d26edf3645e9b25d701dc0c144f30e09890",
+            "year": 2020,
+            "title": "跨专业可以保研吗？本科数学想跨应统？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 11,
+                "end": 13,
+                "match": "数学",
+                "context": "跨专业可以保研吗？本科数学想跨应统？"
+              },
+              {
+                "field": "title",
+                "start": 0,
+                "end": 3,
+                "match": "跨专业",
+                "context": "跨专业可以保研吗？本科数学想跨应统？"
+              },
+              {
+                "field": "text",
+                "start": 117,
+                "end": 119,
+                "match": "数学",
+                "context": ";预推免&amp;九推第一，筛选出不歧视跨专业的高校，但是我觉得数学专业的学生一般跨保到统计、计算机或者自动化都还挺受欢迎的，我知道"
+              },
+              {
+                "field": "text",
+                "start": 0,
+                "end": 3,
+                "match": "跨专业",
+                "context": "跨专业可以保研，你要做的就是拿到本专业的保研名额，然后再通过一个你意向"
+              },
+              {
+                "field": "text",
+                "start": 132,
+                "end": 135,
+                "match": "计算机",
+                "context": "选出不歧视跨专业的高校，但是我觉得数学专业的学生一般跨保到统计、计算机或者自动化都还挺受欢迎的，我知道的我们学校的就有数学跨到自动化的"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -12.16472958331483
+          },
+          {
+            "source_id": "ZH-5CEFE03BD0",
+            "thread_id": "ZH-5CEFE03BD0",
+            "kind": "article",
+            "sha": "f9b7c06dc4f1eb185b6c5a06831e1b062d50d76a19b22da6652769f7d8521853",
+            "year": 2026,
+            "title": "数学系的出路在哪儿？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 0,
+                "end": 2,
+                "match": "数学",
+                "context": "数学系的出路在哪儿？"
+              },
+              {
+                "field": "text",
+                "start": 2,
+                "end": 4,
+                "match": "数学",
+                "context": "我是数学系的，对普通人，建议需要一个应用型专业双修，就是跨专业读研比如数"
+              },
+              {
+                "field": "text",
+                "start": 28,
+                "end": 31,
+                "match": "跨专业",
+                "context": "我是数学系的，对普通人，建议需要一个应用型专业双修，就是跨专业读研比如数学+金融数学+计算机数学+力学…如果你只懂数学，你最好"
+              },
+              {
+                "field": "text",
+                "start": 43,
+                "end": 46,
+                "match": "计算机",
+                "context": "，建议需要一个应用型专业双修，就是跨专业读研比如数学+金融数学+计算机数学+力学…如果你只懂数学，你最好是数学悬崖下面那些虚空飞行的高"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -10.69235271532347
+          },
+          {
+            "source_id": "XH-06A37F13D5:comment-0005",
+            "thread_id": "XH-06A37F13D5",
+            "kind": "comment",
+            "sha": "a95912b41c48c093108b444ada55eafca7e57ecb56e835245db3f78da9b68570",
+            "year": null,
+            "title": "",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 2,
+                "end": 4,
+                "match": "数学",
+                "context": "因为数学比物理卷多了（名额少的可怜，还一堆热爱数学的跨专业，物理基本上没"
+              },
+              {
+                "field": "text",
+                "start": 26,
+                "end": 29,
+                "match": "跨专业",
+                "context": "因为数学比物理卷多了（名额少的可怜，还一堆热爱数学的跨专业，物理基本上没有，还有数学不要做实验，物理要，需求高），如果是9"
+              },
+              {
+                "field": "text",
+                "start": 66,
+                "end": 69,
+                "match": "计算机",
+                "context": "上没有，还有数学不要做实验，物理要，需求高），如果是9这个层次和计算机差不多卷[doge]考华五的话，难度最高的几个专业之一"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -10.53494348492531
+          },
+          {
+            "source_id": "ZH-3A0C2C698A",
+            "thread_id": "ZH-3A0C2C698A",
+            "kind": "article",
+            "sha": "d8ef9a982d572d2af1b221c51e64e31f28e480760f88557ece39d5d643811d53",
+            "year": 2026,
+            "title": "河北双非大一数学，170人抢7个保研名额，想回四川92？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 6,
+                "end": 8,
+                "match": "数学",
+                "context": "河北双非大一数学，170人抢7个保研名额，想回四川92？"
+              },
+              {
+                "field": "text",
+                "start": 18,
+                "end": 21,
+                "match": "跨专业",
+                "context": "进大厂选信息、计算机相关专业比较好，跨专业保研难度很大，需要有足够的实力，先提前问问本校的学长，是否有成功"
+              },
+              {
+                "field": "text",
+                "start": 7,
+                "end": 10,
+                "match": "计算机",
+                "context": "进大厂选信息、计算机相关专业比较好，跨专业保研难度很大，需要有足够的实力，先提前问问"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -9.949075665070337
+          },
+          {
+            "source_id": "ZH-1038C3DD26",
+            "thread_id": "ZH-1038C3DD26",
+            "kind": "article",
+            "sha": "f1a7ec2d4a0585963cba518c8bc4371ac41e7a710208cb55a8d9b2403bb5573d",
+            "year": 2022,
+            "title": "数学跨专业保研到计算机类专业攻略",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 0,
+                "end": 2,
+                "match": "数学",
+                "context": "数学跨专业保研到计算机类专业攻略"
+              },
+              {
+                "field": "title",
+                "start": 2,
+                "end": 5,
+                "match": "跨专业",
+                "context": "数学跨专业保研到计算机类专业攻略"
+              },
+              {
+                "field": "title",
+                "start": 8,
+                "end": 11,
+                "match": "计算机",
+                "context": "数学跨专业保研到计算机类专业攻略"
+              },
+              {
+                "field": "text",
+                "start": 0,
+                "end": 2,
+                "match": "数学",
+                "context": "数学专业跨计算机专业有哪些优势和劣势？在优势方面，数学专业的学生具有"
+              },
+              {
+                "field": "text",
+                "start": 1410,
+                "end": 1413,
+                "match": "跨专业",
+                "context": "“损失函数MLE指什么？它和MSE有何区别和联系？”此外，既然要跨专业，就一定要弥补计算机专业的基础课程，至少要掌握《数据结构》，而且"
+              },
+              {
+                "field": "text",
+                "start": 5,
+                "end": 8,
+                "match": "计算机",
+                "context": "数学专业跨计算机专业有哪些优势和劣势？在优势方面，数学专业的学生具有扎实的数学基"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": -9.381671601288005
+          }
+        ],
+        "seconds": 0.135474
+      }
+    },
+    "E": {
+      "command": [
+        "research/A/20261212_language_study/tools/corpus.py",
+        "search",
+        "--mask",
+        "holdout",
+        "--distinct-threads",
+        "--limit",
+        "5",
+        "--channel",
+        "literal",
+        "--origin",
+        "main-post-lock",
+        "跨保",
+        "编程",
+        "项目"
+      ],
+      "wall_seconds": 0.2544764779999582,
+      "stdout_chars": 4561,
+      "output": {
+        "engine": "scan",
+        "scope": "both",
+        "kind": "both",
+        "operator": "all",
+        "mask": "holdout",
+        "terms": [
+          "跨保",
+          "编程",
+          "项目"
+        ],
+        "seed": null,
+        "origin": "main-post-lock",
+        "parent_query": null,
+        "total_sources": 4,
+        "total_threads": 4,
+        "distinct_threads": true,
+        "limit": 5,
+        "offset": 0,
+        "hits": [
+          {
+            "source_id": "ZH-701715D033",
+            "thread_id": "ZH-701715D033",
+            "kind": "article",
+            "sha": "6ac114c93bbd5ccd1a6fab58247fcd0376637c0cf845a632076d4019c558635d",
+            "year": 2024,
+            "title": "24数学跨保AI经验贴——五营六offer（清叉|清AI|南大AI|上交AI|复旦管院DSBA|港中深sds）",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "title",
+                "start": 4,
+                "end": 6,
+                "match": "跨保",
+                "context": "24数学跨保AI经验贴——五营六offer（清叉|清AI|南大AI|上交AI"
+              },
+              {
+                "field": "text",
+                "start": 6154,
+                "end": 6156,
+                "match": "跨保",
+                "context": "核内容。这看似比较容易，但是所有知识事实上构成了一个拓扑图，对于跨保的同学要把许多学习内容细化到每一个学期，要想安排好还是需要一些计"
+              },
+              {
+                "field": "text",
+                "start": 5798,
+                "end": 5800,
+                "match": "编程",
+                "context": "感情，故一直不断地在探索自身的兴趣。在大一掌握了基本的一些技能如编程、算法、英语后，笔者在大二学习了不少金融知识，通过疯狂socia"
+              },
+              {
+                "field": "text",
+                "start": 1160,
+                "end": 1162,
+                "match": "项目",
+                "context": "限几天内解决。不同方向的学生试题不同，但大致的方式都是读论文/做项目，theory方向还有一些概率统计题。线下面试+线上考核的方式进"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": null
+          },
+          {
+            "source_id": "ZH-426B86F88C",
+            "thread_id": "ZH-426B86F88C",
+            "kind": "article",
+            "sha": "ecae31d9a776832f9395a0e9b9ef30887b0d6e7b976e129f0f980a1855e8a496",
+            "year": 2026,
+            "title": "数学专业保研这个条件可以去哪?",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 304,
+                "end": 306,
+                "match": "跨保",
+                "context": "条路，不打算长期搞理论，那我建议你尽早谋划跨方向。数学专业最值得跨保的三个方向是什么呢？第一个，人工智能算法、计算机方向。数学的概率"
+              },
+              {
+                "field": "text",
+                "start": 416,
+                "end": 418,
+                "match": "编程",
+                "context": "生。但注意，别人不是因为你是数学系就录取你，他们要的是会建模、能编程、有项目经历的数学人。所以Python、算法题、数学建模竞赛，这"
+              },
+              {
+                "field": "text",
+                "start": 369,
+                "end": 371,
+                "match": "项目",
+                "context": "率论、最优化、信息论基础，天然适合机器学习算法建模。很多AI硕士项目明确欢迎数学和统计背景的学生。但注意，别人不是因为你是数学系就录"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": null
+          },
+          {
+            "source_id": "ZH-91EF7FF155",
+            "thread_id": "ZH-91EF7FF155",
+            "kind": "article",
+            "sha": "b231f66e77a8260a8c0a400d41bc7c9b5bff07954ba47e553c115b402fa80e2d",
+            "year": 2024,
+            "title": "数学专业可以保研到计算机，人工智能这类专业吗？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 30,
+                "end": 32,
+                "match": "跨保",
+                "context": "可以，身边有例子，中流211，打比赛的俩队友，一个队友统计学跨保到华东师范数据，一个队友信计找到阿里实习做游戏去了。你想保研的话"
+              },
+              {
+                "field": "text",
+                "start": 173,
+                "end": 175,
+                "match": "编程",
+                "context": "。这就要求你专业内绩点弄高的同时，自学人工智能相关知识，学习精通编程技能，通过进实验室、竞赛等方式拿到自己的论文或者项目，就是保研人"
+              },
+              {
+                "field": "text",
+                "start": 199,
+                "end": 201,
+                "match": "项目",
+                "context": "识，学习精通编程技能，通过进实验室、竞赛等方式拿到自己的论文或者项目，就是保研人中的佼佼者了，保研时老师甚至会更偏向要你(因为数学基"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": null
+          },
+          {
+            "source_id": "ZH-E99C64119F",
+            "thread_id": "ZH-E99C64119F",
+            "kind": "article",
+            "sha": "368ba173da743437f40ba3139a5ab745c6c3adddc078968231328375548ebfbc",
+            "year": 2026,
+            "title": "在双非学校，怎样可以保研到985？",
+            "channels": [
+              "literal"
+            ],
+            "evidence": [
+              {
+                "field": "text",
+                "start": 1706,
+                "end": 1708,
+                "match": "跨保",
+                "context": "学；同时提供保研、考研、留学三重升学保障，协议包含退费保障，对冲跨保失败的升学风险。这对我们双非的同学来说，试错压力会小不少。另外载"
+              },
+              {
+                "field": "text",
+                "start": 1967,
+                "end": 1969,
+                "match": "编程",
+                "context": "学生电子设计大赛国一，同时擅长机械创新类赛事指导。谢老师（蓝桥杯编程方向）：保研浙江大学，蓝桥杯程序设计大赛一等奖，多次辅导学员拿下"
+              },
+              {
+                "field": "text",
+                "start": 549,
+                "end": 551,
+                "match": "项目",
+                "context": "家级大创负责人；1篇EI会议一作，参与校级重点实验室智能装备研发项目，掌握三维建模、有限元仿真、机器人结构设计学科竞赛：全国大学生机"
+              }
+            ],
+            "matched_terms": 3,
+            "bm25": null
+          }
+        ],
+        "seconds": 0.206255
+      }
+    }
+  }
+}

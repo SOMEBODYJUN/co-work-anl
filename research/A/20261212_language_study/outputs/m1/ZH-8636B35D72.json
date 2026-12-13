@@ -1,0 +1,322 @@
+{
+  "source_id": "ZH-8636B35D72",
+  "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+  "stage": "m1",
+  "reader": {
+    "agent": "/root/holdout_m1_v8",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "config_source": "assignment"
+  },
+  "primary_path": "outputs/primary/ZH-8636B35D72.first.json",
+  "primary_sha256": "ad06d59073d9cdc8d298d3868b3cea98fce46b78d78fab8e8f7e6c20262e54d0",
+  "primary_lock": "logs/holdout_primary_resume/locks.jsonl",
+  "read_sources": [
+    "ZH-8636B35D72"
+  ],
+  "process": "“菊厂计算架构面试问题”面向校招候选人，作者以面试方口吻公开三道开放题，不介意查资料，重视思辨、取舍、空间思维和持续表达。前两题假定担任首席架构师，第三题要求设计实时调度系统。无实际作答及评价记录。",
+  "claims": [
+    {
+      "id": 1,
+      "kind": "面试方口吻自述",
+      "scope": "校招",
+      "statement": "提前发题，不介意查阅资料。自称考察思辨、Trade Off、空间思维和“扯皮”，以Agent停顿和RSI类比，问能否连讲半小时。未给统一时限，不能推到面试中可查资料。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "title",
+          "quote": "菊厂计算架构面试问题",
+          "start": 0,
+          "end": 10
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "一年一度的校招面试又来了",
+          "start": 0,
+          "end": 12
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "准备让我面试的同学们",
+          "start": 13,
+          "end": 23
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "不怕你们去查资料",
+          "start": 47,
+          "end": 55
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "思辨能力，Trade Off能力，空间思维和扯皮的能力",
+          "start": 63,
+          "end": 90
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "讲半个小时而不会断",
+          "start": 124,
+          "end": 133
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "Agent的RSI很重要",
+          "start": 157,
+          "end": 169
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "设题与条件计算",
+      "scope": "第一题DDR",
+      "statement": "工艺限制面积功耗，问如何兼顾性能与数据可信。叙述时延大于1000周期，参数取1000，2 GHz下后者500 ns，前者更长。按十进制GB、满带宽且无开销，500 ns对应12800字节即200条64字节行的数据量，仅给延迟与吞吐的尺度，非实际并发量。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "访存时延大于1000cycle",
+          "start": 259,
+          "end": 274
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "处理器主频2 GHz",
+          "start": 344,
+          "end": 354
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "1000 cycles（约 500 ns）",
+          "start": 362,
+          "end": 383
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "25.6 GB/sCache Line64 Bytes",
+          "start": 389,
+          "end": 416
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "随机 bit flip、突发错误及偶发访问失败",
+          "start": 425,
+          "end": 448
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "面积与功耗受工艺条件限制",
+          "start": 448,
+          "end": 460
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "可接受的性能，并且确保处理器使用的数据是可信的",
+          "start": 314,
+          "end": 337
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "设题与语气",
+      "scope": "第二题香山及前两题奖惩",
+      "statement": "题头以韬定律逻辑折叠设问两层与三层，正文给上下两层，问微架构如何兼顾功能、性能、功耗和散热。两题把奖金与PPA夸张挂钩，像借戏谑强调取舍。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "韬定律逻辑折叠",
+          "start": 502,
+          "end": 509
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "两层，三层该怎么折叠",
+          "start": 528,
+          "end": 538
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "上下两层逻辑芯片",
+          "start": 572,
+          "end": 580
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "功能，性能，功耗，散热",
+          "start": 586,
+          "end": 597
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "处理器PPA成指数级平方关系",
+          "start": 483,
+          "end": 497
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "香山处理器PPA成指数级平方关系",
+          "start": 633,
+          "end": 649
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "假设与推断",
+      "scope": "第三题半日体检",
+      "statement": "回龙观、天通苑共20万人每人八项，同日上午合160万项次。需分配三甲医院、时间、地铁路线及顺序，避免集中出发和医师、设备、检查室过约。须依实际到达和进度更新，忘证、争执、停机、延误时重排，并给个人指引。末称卓越金牌，未给容量时长，不能断定可完成。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "20 万名员工，全部居住在北京回龙观和天通苑",
+          "start": 692,
+          "end": 714
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "同一天上午完成年度体检",
+          "start": 732,
+          "end": 743
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "不同的三甲医院，每个人必须完成八项体检",
+          "start": 766,
+          "end": 785
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "医院、出发时间、地铁路线以及八项检查的顺序",
+          "start": 891,
+          "end": 912
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "医生、设备、检查室在任何时刻不会被过量预约",
+          "start": 920,
+          "end": 941
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "地铁站集中出发",
+          "start": 959,
+          "end": 966
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "实际到达时间、项目执行进度",
+          "start": 971,
+          "end": 984
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "忘带身份证、医患争执、设备停机、地铁延误",
+          "start": 997,
+          "end": 1017
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "持续更新的个人体检指引",
+          "start": 1044,
+          "end": 1055
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+          "field": "text",
+          "quote": "卓越金牌个人成就",
+          "start": 1097,
+          "end": 1105
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "公开题进入现场时是否增减参数、追问取舍或要求证明可行？",
+      "evidence_to_change": "同岗候选人对原题、后续约束、答题持续时间和面试反馈的分段记录。",
+      "query": "菊厂 计算架构 面试 香山 折叠 体检 调度"
+    }
+  ],
+  "queries_executed": [],
+  "uncertainties": "未核实单位或面试者身份，未知实考选择、时长和评分表。RSI、MOE和韬定律按原词保留，不延伸为确定技术方案。",
+  "research_value": "三题都让人说明如何在资源有限时应对约束。第一题给了可检算的名义参数，第三题缺关键容量。若面试追问可行性，能否区分给定目标与可达性能会成为观察思辨的一种途径。",
+  "revision_delta": "保留P的三题、两处单位换算、时延两种写法与实考边界。增加理想带宽时延积、分离调度容量与异常反馈约束，补第三题奖励与前两题的差别。P的半小时非固定时长判断沿用。",
+  "cost": {
+    "started_utc": "2026-12-13T05:12:28.965620+00:00",
+    "source_started_utc": "2026-12-13T05:12:31.202095+00:00",
+    "ended_utc": "2026-12-13T05:12:54.332223+00:00",
+    "wall_seconds": 25.366603,
+    "article_chars": 1112,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "python3 logs/holdout_m1_v8/read_lock.py first 10",
+      "python3 logs/holdout_m1_v8/read_lock.py source 10 <first-receipt>",
+      "python3 logs/holdout_m1_v8/read_lock.py lock 10 <source-receipt> < transcript"
+    ],
+    "source_display_chars": 1468,
+    "draft_display_chars": 3675,
+    "input_file_sha256": "7a746e0a922db3211a3fe6552316734aaa4f7a2e8ea4cc9e7a3a11839acc6964",
+    "tokens": null,
+    "price": null
+  }
+}
