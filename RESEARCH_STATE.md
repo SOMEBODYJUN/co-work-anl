@@ -1,6 +1,6 @@
 # 原协议验收进度
 
-**顶刊路线图 Track 3.1。** [C526](research/topics/dd2/top_tier_track3_angles.md#track-3-1) 量化了非凸非凹鞍点上的角度与联合结构选参收益。接续 3.2，按止损线验证一个非线性正则的结构化模型。 见[路线图](research/TOP_TIER_ROADMAP.md)。
+**顶刊路线图 Track 3.2。** [C527](research/topics/dd2/top_tier_track3_holder.md#track-3-2) 给出高阶饱和损失回归在完整原近端关系下的 Hölder 正则、三段补偿和耦合长度，区分零缺陷数据与更强正锚估计。按止损线停止应用候选搜索，接续 4.1 理论对比表。 见[路线图](research/TOP_TIER_ROADMAP.md)。
 
 **一步与两步的分界。** [C522–C523](research/topics/dd2/one_step_point_convergence.md) 保留 DD1 原两段。闭凸目标的一步原锚给点收敛，高 L 支支付最近点移动，低 L 支凭临界方向配方与相对内球得有限长和 R 线性。任意闭目标上，由原两支许可的非可和下降距离列具有逃逸实现。同目标同输入的匹配例排除只读原单步标量且覆盖论文两步定理全部实例的充分条件。与论文两步门相比有同等覆盖而且易核验的单步向量条件仍开放。
 

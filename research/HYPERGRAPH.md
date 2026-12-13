@@ -1649,6 +1649,12 @@
 | --- | --- | --- | --- |
 | E839 | [DD-PARAMETER-RAW-ANGLE · C480 原算子角度与变步长有限长](topics/dd2/parameter_selection.md#dd-parameter-raw-angle) | conditional → [DD1-SADDLE-EXACT-ANGLE-STEPS · C526 非凸非凹鞍点的精确全图步长与角度增益](topics/dd2/top_tier_track3_angles.md#track-3-1) | 固定目标距离比，原始隐式近端步，允许逐步变参数和任取完整根。与固定缺陷判据的比较在同一图、同一线性残差常数下成立，不涉及其他求解方法的时间优势。；**derived-checked** |
 
+## 退化饱和回归的精确 Hölder 正则与 DD2 长度
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E840 | [DD2-RAW-GAUGE-LENGTH · C419 任意原真残差模的积分长度充分门](canonical/dd2_function_hypotheses.md#fh-general-length) | conditional → [DD2-SATURATING-REGRESSION-HOLDER · C527 退化饱和回归的精确 Hölder 正则与 DD2 长度](topics/dd2/top_tier_track3_holder.md#track-3-2) | 假设一致数据，原变量欧氏度量，固定步长下的全域唯一近端。零缺陷下的比较分离不排除保留正锚或 KL 的独立收敛证明。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

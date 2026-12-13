@@ -6052,6 +6052,12 @@
       "label": "C526 非凸非凹鞍点的精确全图步长与角度增益",
       "file": "topics/dd2/top_tier_track3_angles.md#track-3-1",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD2-SATURATING-REGRESSION-HOLDER",
+      "label": "C527 退化饱和回归的精确 Hölder 正则与 DD2 长度",
+      "file": "topics/dd2/top_tier_track3_holder.md#track-3-2",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15707,6 +15713,17 @@
       "output": "DD1-SADDLE-EXACT-ANGLE-STEPS",
       "relation": "conditional",
       "scope": "固定目标距离比，原始隐式近端步，允许逐步变参数和任取完整根。与固定缺陷判据的比较在同一图、同一线性残差常数下成立，不涉及其他求解方法的时间优势。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E840",
+      "topic": "退化饱和回归的精确 Hölder 正则与 DD2 长度",
+      "inputs": [
+        "DD2-RAW-GAUGE-LENGTH"
+      ],
+      "output": "DD2-SATURATING-REGRESSION-HOLDER",
+      "relation": "conditional",
+      "scope": "假设一致数据，原变量欧氏度量，固定步长下的全域唯一近端。零缺陷下的比较分离不排除保留正锚或 KL 的独立收敛证明。",
       "status": "derived-checked"
     }
   ]
