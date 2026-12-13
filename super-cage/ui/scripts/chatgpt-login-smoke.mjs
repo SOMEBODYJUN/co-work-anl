@@ -114,6 +114,7 @@ try {
   // when the browser is reopened, without switching away from ChatGPT.
   const openBrowser = page.getByRole("button", { name: "打开浏览器", exact: true });
   const editor = page.getByRole("button", { name: /^打开 .* 的编辑器$/ });
+  const settlePaint = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const lateTab = async (action, trigger, tab) => {
     const endpoint = "**/api/browser/" + action;
     const release = Promise.withResolvers();
@@ -133,7 +134,7 @@ try {
     const response = page.waitForResponse(endpoint);
     release.resolve();
     await (await response).finished();
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await settlePaint();
     assert.ok(await desktop.isVisible(), `a late ${action} result must not replace ChatGPT`);
     await openBrowser.click();
     const retained = page.locator(`[data-tab-id="${tab.id}"]`).getByRole("tab");
@@ -157,11 +158,39 @@ try {
   await desktop.waitFor({ state: "hidden" });
   await page.locator('[data-browser-tab="late-editor"]').waitFor();
 
+  // Delay a close until Firefox or ChatGPT is visible. The response should
+  // remove the tab without bringing its neighbour to the foreground.
+  const lateClose = async (endpoint, trigger, app, pane) => {
+    const release = Promise.withResolvers();
+    await page.route(endpoint, route => release.promise.then(() => route.fallback()), { times: 1 });
+    const started = page.waitForRequest(endpoint);
+    await trigger.click();
+    await started;
+    await sendState({ desktopFocus: true, desktopApp: app });
+    await pane.waitFor();
+    const response = page.waitForResponse(endpoint);
+    release.resolve();
+    await (await response).finished();
+    await settlePaint();
+    assert.ok(await pane.isVisible(), `a late close must not replace ${app}`);
+  };
+  state.tabs = [
+    { id: "closing", kind: "web", title: "待关闭网页", url: "https://example.com/closing" },
+    { id: "retained", kind: "web", title: "保留网页", url: "https://example.com/retained" },
+  ];
+  state.active = "closing";
+  await sendState({ focus: true });
+  await lateClose("**/api/browser/close", page.getByRole("button", { name: "关闭 待关闭网页" }), "firefox", firefox);
+  await openBrowser.click();
+  await page.getByRole("tab", { name: "保留网页" }).waitFor();
+  assert.equal(await page.getByRole("tab", { name: "待关闭网页" }).count(), 0);
+
   // On reconnect the first browser snapshot can carry a missed login hint
   // while the workbench is still fetching the previously focused terminal.
   const terminal = { id: "0123456789abcdef", title: "上次的终端", kind: "shell", workspace: state.settings.workspace };
+  const neighbour = { ...terminal, id: "fedcba9876543210", title: "保留的终端" };
   const restored = page.getByRole("tab", { name: terminal.title, exact: true });
-  state.terminals = [terminal];
+  state.terminals = [terminal, neighbour];
   const saveFocus = focus => page.evaluate(value => localStorage.setItem("cage-terminal-focus", JSON.stringify(value)), focus);
   const readFocus = () => page.evaluate(() => JSON.parse(localStorage.getItem("cage-terminal-focus")));
   const reloadWithStream = async () => {
@@ -181,6 +210,39 @@ try {
   await restored.click();
   await firefox.waitFor({ state: "hidden" });
   assert.equal((await readFocus()).terminal, terminal.id, "the terminal is still selectable");
+
+  // An empty browser snapshot normally restores the previous terminal.
+  // If that same snapshot carries a callback, the callback takes priority.
+  const lastPage = state.tabs[0];
+  await openBrowser.click();
+  await closeBrowser.waitFor();
+  state.tabs = [];
+  state.active = "";
+  await sendState({});
+  await closeBrowser.waitFor({ state: "hidden" });
+  await settlePaint();
+  assert.equal(await restored.getAttribute("aria-selected"), "true");
+  state.tabs = [lastPage];
+  state.active = lastPage.id;
+  await sendState({});
+  await settlePaint();
+  await openBrowser.click();
+  await closeBrowser.waitFor();
+  state.tabs = [];
+  state.active = "";
+  await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+  await closeBrowser.waitFor({ state: "hidden" });
+  await desktop.waitFor();
+  await settlePaint();
+  assert.ok(await desktop.isVisible(), "last-tab fallback must not override the callback");
+
+  await restored.click();
+  await restored.hover();
+  await page.getByRole("group", { name: `${terminal.title} 的操作` }).getByRole("button", { name: "关闭终端" }).click();
+  await lateClose(`**/api/terminals/${terminal.id}`, page.getByRole("dialog").getByRole("button", { name: "关闭终端" }), "chatgpt", desktop);
+  await restored.waitFor({ state: "detached" });
+  await page.getByRole("tab", { name: neighbour.title }).waitFor();
+  assert.equal(await readFocus(), null, "closing a terminal must not save its neighbour over the callback");
 
   // A recovery already in flight must also yield to the app callback.
   const conversation = "01234567-89ab-cdef-0123-456789abcdef";

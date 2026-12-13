@@ -346,8 +346,9 @@ function App() {
   const browserWasVisible = useRef(false);
   useEffect(() => {
     // Preserve the return destination until the last tab's removal is handled,
-    // including removals received through events or fallback polling.
-    if (browserWasVisible.current && !tabs.some(tab => tab.kind !== "terminal")) closeBrowser();
+    // including removals received through events or fallback polling. The
+    // same event may already have selected Firefox or ChatGPT instead.
+    if (browserWasVisible.current && !desktopOpen && !tabs.some(tab => tab.kind !== "terminal")) closeBrowser();
     else if (!browserVisible) viewBeforeBrowser.current = {
       layout, home: showHome, desktopOpen, selectedProject,
     };
@@ -1129,6 +1130,7 @@ function App() {
     });
   };
   const closeTab = async (tab, anchor) => {
+    const desktopRevision = desktopFocusRevision.current;
     if (macGuest && tab.native_window) { closeBrowser(); return; }
     // A live bound Codex tab archives on close; one whose Codex has quit only goes.
     if (tab.cli_session_id && !(isCodexTab(tab) && tab.closed)) return archiveSession({id:tab.cli_session_id, title:tab.title,
@@ -1176,6 +1178,9 @@ function App() {
       Object.fromEntries(Object.entries(value).filter(([id]) => id !== tab.id).map(([id, item]) =>
         [id, id === "order" ? item.filter(id => id !== tab.id) : item])),
     ])));
+    // A close still removes the tab, but selecting its neighbour must not
+    // interrupt a desktop handoff that arrived while the close was pending.
+    if (desktopOpen || desktopRevision !== desktopFocusRevision.current) return;
     // The browser visibility effect restores the previous view for an empty
     // browser. Do not overwrite it when a close response follows its event.
     if (tab.kind !== "terminal" && !tabs.some(item => item.id !== tab.id && item.kind !== "terminal")) return;
