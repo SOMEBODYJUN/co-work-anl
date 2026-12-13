@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 
 // A desktop sign-in can change panes while the workbench event stream is
@@ -5,11 +6,27 @@ import { createHash } from "node:crypto";
 // CLI device logins already have a direct HTTP reply to the originating tab.
 export class DesktopLoginFocus {
   #pending;
+  #revision = 0;
+  #browserRevision = new AsyncLocalStorage();
+
+  // Capture at enqueue time. A desktop handoff can arrive while a tab is
+  // waiting for earlier commands or for Chromium to finish activating it.
+  runBrowser(action) {
+    return this.#browserRevision.run(this.#revision, action);
+  }
+
+  claimBrowserFocus() {
+    const revision = this.#browserRevision.getStore();
+    if (revision !== undefined && revision !== this.#revision) return false;
+    this.clear();
+    return true;
+  }
 
   announce(input, connected, now = performance.now()) {
     const desktopApp = ["chatgpt", "firefox"].includes(input.desktop_app) ? input.desktop_app : "claude";
     const hint = { desktopFocus: true, desktopApp, retryLogin: desktopApp === "firefox" && input.retry_login === true };
     if (desktopApp === "firefox") hint.deviceLogin = input.device_login === true;
+    this.#revision++;
     this.#pending = !connected && desktopApp !== "claude" && !hint.deviceLogin
       ? { hint, expires: now + 30_000 } : null;
     return hint;

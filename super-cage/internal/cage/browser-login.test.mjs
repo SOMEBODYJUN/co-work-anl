@@ -30,6 +30,40 @@ test("delivered, expired, superseded and CLI device focus do not reopen a pane o
   assert.equal(focus.take(1), null);
 });
 
+test("in-flight and queued browser tabs leave a newer offline Firefox hint for reconnect", async () => {
+  const focus = new DesktopLoginFocus();
+  let release;
+  const created = new Promise(resolve => { release = resolve; });
+  const opening = focus.runBrowser(async () => {
+    await created;
+    return focus.claimBrowserFocus();
+  });
+  const queued = focus.runBrowser(() => opening.then(() => focus.claimBrowserFocus()));
+  focus.announce({ desktop_app: "firefox", retry_login: true }, false, 0);
+  release();
+  assert.deepEqual(await Promise.all([opening, queued]), [false, false]);
+  assert.deepEqual(focus.take(1), { desktopFocus: true, desktopApp: "firefox", retryLogin: true, deviceLogin: false });
+  assert.equal(focus.take(2), null);
+});
+
+test("desktop focus wins over older tabs even after delivery, while a newer tab can still take focus", async () => {
+  const focus = new DesktopLoginFocus();
+  const activate = () => focus.runBrowser(async () => {
+    await Promise.resolve();
+    return focus.claimBrowserFocus();
+  });
+  const opening = activate();
+  focus.announce({ desktop_app: "chatgpt" }, true, 0);
+  assert.equal(await opening, false);
+  const popup = activate();
+  focus.announce({ desktop_app: "chatgpt" }, false, 1);
+  assert.equal(focus.take(2).desktopApp, "chatgpt");
+  assert.equal(await popup, false);
+  focus.announce({ desktop_app: "firefox" }, false, 3);
+  assert.equal(await activate(), true);
+  assert.equal(focus.take(4), null);
+});
+
 function loginFixture() {
   const pages = new Map(), navigations = [], closed = [];
   let next = 0;

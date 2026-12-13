@@ -297,7 +297,7 @@ function updateTargetInfo(t) {
   broadcastState();
   if (!activeId) activeId = t.targetId;
   if (ready && fresh && t.openerId)
-    void activate(t.targetId, true).catch(() => {});
+    void desktopLoginFocus.runBrowser(() => activate(t.targetId, true)).catch(() => {});
   else if (ready && fresh && !visibility.visible)
     void visibility.set(false).catch(() => {});
 }
@@ -804,7 +804,10 @@ function publicState() {
   };
 }
 function broadcastState(focus = false, desktopLink = false, desktop = {}) {
-  if (focus) desktopLoginFocus.clear();
+  if (focus && !desktopLoginFocus.claimBrowserFocus()) {
+    focus = false;
+    desktopLink = false;
+  }
   const payload =
     "data: " + JSON.stringify({ ...publicState(), focus, desktopLink, desktopFocus: false, retryLogin: false, ...desktop }) + "\n\n";
   for (const stream of events) stream.write(payload);
@@ -920,7 +923,7 @@ async function resizeDisplay(width, height, density) {
 }
 let mutations = Promise.resolve();
 function mutate(fn) {
-  const result = mutations.then(fn);
+  const result = desktopLoginFocus.runBrowser(() => mutations.then(fn));
   mutations = result.catch(() => {});
   return result;
 }
