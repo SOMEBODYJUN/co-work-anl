@@ -341,7 +341,10 @@ func TestCageBaseToolsMatchContainer(t *testing.T) {
 	if !strings.HasSuffix(scripts[0], CageBaseToolExports()+agentvm.SetupScript) {
 		t.Fatal("VM and container base scripts differ")
 	}
-	if strings.Contains(scripts[0], "dpkg --configure -a") {
+	// The shared Debian bootstrap checks for journal files on every boot.
+	// Only the resume prelude should request unconditional configuration.
+	prelude, _, ok := strings.Cut(scripts[0], cage.DebianPrepareScript)
+	if !ok || strings.Contains(prelude, "dpkg --configure -a") {
 		t.Fatal("fresh installation attempted to recover a previous transaction")
 	}
 }

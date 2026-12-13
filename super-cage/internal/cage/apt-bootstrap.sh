@@ -6,6 +6,15 @@ set -eu
 if [ "$ID" != debian ] || [ "${VERSION_ID:-}" != 13 ]; then
   exit 0
 fi
+# Lima and the maintenance wrapper run this before the setup or update
+# script can recover an interrupted transaction. APT refuses a numbered
+# dpkg journal even when APT itself is already current.
+for journal in /var/lib/dpkg/updates/[0-9]*; do
+  [ -f "$journal" ] || continue
+  case "${journal##*/}" in *[!0-9]*) continue;; esac
+  DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null
+  break
+done
 version=$(dpkg-query -W -f='${Version}' apt)
 if dpkg --compare-versions "$version" ge 3.0.4; then
   exit 0
