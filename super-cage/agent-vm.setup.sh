@@ -91,6 +91,20 @@ install_repository_key() (
   replacement=''
 )
 
+# APT reads these files before setup can retry the Node.js installation. Keep
+# incomplete writes out of its search path, including after a guest shutdown.
+install_repository_config() (
+  set -euo pipefail
+  local target="$1" content="$2" stage
+  stage="$(sudo mktemp "${target%/*}/.agent-vm.XXXXXX" </dev/null)"
+  trap 'sudo rm -f "$stage" </dev/null' EXIT
+  sudo tee "$stage" >/dev/null <<<"$content"
+  sudo chmod 0644 "$stage" </dev/null
+  cmp "$stage" - <<<"$content"
+  sudo mv -fT "$stage" "$target" </dev/null
+  trap - EXIT
+)
+
 # Component toggles. The host wizard prepends `export` lines for these before
 # piping the script in. Members of the default install set (everything except
 # Ruby/Rust/Go/Pi/Playwright MCP/code-server and its extensions) default to 1 so running this
@@ -299,8 +313,11 @@ if [[ "$INSTALL_NODE" == "1" ]]; then
   sudo install -m 0755 -d /etc/apt/keyrings
   install_repository_key https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key /etc/apt/keyrings/nodesource.asc
   sudo chmod a+r /etc/apt/keyrings/nodesource.asc
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list > /dev/null
-  printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600\n' | sudo tee /etc/apt/preferences.d/nodejs > /dev/null
+  node_arch="$(dpkg --print-architecture)"
+  install_repository_config /etc/apt/sources.list.d/nodesource.list \
+    "deb [arch=$node_arch signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro main"
+  install_repository_config /etc/apt/preferences.d/nodejs \
+    $'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600'
   apt_get update
   apt_get install -y --no-install-recommends nodejs
 fi

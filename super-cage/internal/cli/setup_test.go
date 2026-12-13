@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -418,6 +419,67 @@ func TestCageSetupInterruptedPackageConfiguration(t *testing.T) {
 	}
 	if out, err := run(); err == nil || strings.Contains(string(out), "ready-for-apt") {
 		t.Fatalf("continued after dpkg failed: %v %s", err, out)
+	}
+}
+
+func TestCageSetupRepairsTruncatedNodeSourceBeforePackageRecovery(t *testing.T) {
+	t.Setenv(cage.ConfigEnv, filepath.Join(t.TempDir(), "config.json"))
+	const source = "deb [arch=arm64 signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro "
+	const pin = "Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: "
+	for _, tc := range []struct {
+		name, source, pin       string
+		resume, remove, symlink bool
+	}{
+		{"interrupted", source, pin, true, true, false},
+		{"complete", source + "main\n", pin + "600\n", true, false, false},
+		{"custom", "deb https://example.invalid stable main\n", pin + "60", true, false, false},
+		{"unrelated-damage", source[:25] + "x", "Package: nodejs\nPin: custom", true, false, false},
+		{"symlink", source[:25], pin + "600", true, false, true},
+		{"fresh", source, pin, false, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			prelude, _, ok := strings.Cut(cageInstallEnv(tc.resume), cage.APTBootstrapScript)
+			if !ok {
+				t.Fatal("missing APT bootstrap")
+			}
+			prelude = strings.NewReplacer(
+				"/etc/apt/sources.list.d/nodesource.list", "fixture.list",
+				"/etc/apt/preferences.d/nodejs", "fixture.pin",
+				". /etc/os-release", "ID=fixture; VERSION_ID=13",
+			).Replace(prelude)
+			cmd := exec.Command("sh")
+			cmd.Dir = t.TempDir()
+			cmd.Env = append(os.Environ(), "NODE_LIST="+tc.source, "NODE_PIN="+tc.pin,
+				fmt.Sprintf("REMOVE=%t", tc.remove), fmt.Sprintf("LINK=%t", tc.symlink))
+			cmd.Stdin = strings.NewReader(`set -e
+printf '%s' "$NODE_LIST" > fixture.list
+printf '%s' "$NODE_PIN" > fixture.pin
+if [ "$LINK" = true ]; then
+  mv fixture.list linked.list
+  ln -s linked.list fixture.list
+fi
+assert_files() {
+  if [ "$REMOVE" = true ]; then
+    [ ! -e fixture.list ] && [ ! -e fixture.pin ] || return 1
+  else
+    printf '%s' "$NODE_LIST" | cmp - fixture.list || return 1
+    printf '%s' "$NODE_PIN" | cmp - fixture.pin || return 1
+    if [ "$LINK" = true ]; then [ -L fixture.list ] || return 1; fi
+  fi
+}
+dpkg() { [ "$*" = --print-architecture ] && printf 'arm64\n'; }
+sudo() {
+  case "$*" in
+    'rm -f fixture.list'|'rm -f fixture.pin') "$@" ;;
+    'env DEBIAN_FRONTEND=noninteractive dpkg --configure -a') assert_files || return 93 ;;
+    *) return 99 ;;
+  esac
+}
+` + prelude + "\nassert_files\n")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("NodeSource recovery before dpkg: %v\n%s", err, out)
+			}
+		})
 	}
 }
 

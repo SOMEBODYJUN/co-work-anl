@@ -104,3 +104,58 @@ exit 99
 		t.Fatalf("lost failure evidence: %v %s", err, out)
 	}
 }
+
+func TestRepositoryConfigWriteIsAtomic(t *testing.T) {
+	script := `set -euo pipefail
+sudo() {
+  case "$1" in
+    tee)
+      [[ "$2" == sources.list.d/.agent-vm.* ]]
+      if [[ "$MODE" == short ]]; then printf partial > "$2"; return 0; fi
+      if [[ "$MODE" == failed ]]; then printf partial > "$2"; return 28; fi ;;
+    mv)
+      [[ "$(cat "$4")" == previous ]]
+      if [[ "$MODE" == rename ]]; then return 31; fi
+      # The guest uses GNU mv -T. Support BSD mv on test hosts too.
+      command mv -f "$3" "$4"; return ;;
+    mktemp|chmod|rm) ;;
+    *) exit 99 ;;
+  esac
+  command "$@"
+}
+mkdir sources.list.d
+printf previous > sources.list.d/nodesource.list
+` + setupFunction(t, "install_repository_config", ")") + `
+install_repository_config sources.list.d/nodesource.list "replacement"
+`
+	for _, tc := range []struct {
+		mode    string
+		status  int
+		content string
+	}{
+		{"short", 1, "previous"},
+		{"failed", 28, "previous"},
+		{"rename", 31, "previous"},
+		{"success", 0, "replacement\n"},
+	} {
+		t.Run(tc.mode, func(t *testing.T) {
+			cmd := exec.Command("bash", "-s")
+			cmd.Dir = t.TempDir()
+			cmd.Stdin = strings.NewReader(script)
+			cmd.Env = append(os.Environ(), "MODE="+tc.mode)
+			out, err := cmd.CombinedOutput()
+			if cmd.ProcessState.ExitCode() != tc.status {
+				t.Fatalf("write: %v\n%s", err, out)
+			}
+			dir := filepath.Join(cmd.Dir, "sources.list.d")
+			files, err := os.ReadDir(dir)
+			if err != nil || len(files) != 1 {
+				t.Fatalf("staging files left behind: %v %v", files, err)
+			}
+			data, err := os.ReadFile(filepath.Join(dir, "nodesource.list"))
+			if err != nil || string(data) != tc.content {
+				t.Fatalf("target after write: %q %v", data, err)
+			}
+		})
+	}
+}

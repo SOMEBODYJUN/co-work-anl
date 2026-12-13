@@ -3,7 +3,29 @@
 # package waiting for a dependency. Check that state before the APT bootstrap.
 set -e
 (
-  if [ "${CAGE_SETUP_RESUME:-}" != 1 ]; then
+  if [ "${CAGE_SETUP_RESUME:-}" = 1 ]; then
+    # Older setup scripts wrote these files directly. Before dpkg recovery
+    # can invoke APT, remove exact truncated prefixes missing a required value.
+    remove_truncated_node_config() (
+      target=$1 prefix=$2
+      [ -f "$target" ] && [ ! -L "$target" ] && [ -s "$target" ] || exit 0
+      size=$(wc -c < "$target")
+      if [ "$size" -le "${#prefix}" ] && printf '%s' "$prefix" | head -c "$size" | cmp -s - "$target"; then
+        printf 'Removing incomplete NodeSource configuration: %s\n' "$target"
+        sudo rm -f "$target" </dev/null
+      fi
+    )
+    node_list=/etc/apt/sources.list.d/nodesource.list
+    if [ -s "$node_list" ] && [ ! -L "$node_list" ]; then
+      node_arch=$(dpkg --print-architecture)
+      remove_truncated_node_config "$node_list" \
+        "deb [arch=$node_arch signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro "
+    fi
+    remove_truncated_node_config /etc/apt/preferences.d/nodejs \
+      'Package: nodejs
+Pin: origin deb.nodesource.com
+Pin-Priority: '
+  else
     . /etc/os-release
     [ "$ID" = debian ] && [ "${VERSION_ID:-}" = 13 ] || exit 0
     # Read all the states, including any numbered journal entries. Let
