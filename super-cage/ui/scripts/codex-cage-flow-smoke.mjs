@@ -25,7 +25,11 @@ async function mobileSessions() {
       if (path.endsWith("/projects")) return route.fulfill({ json: { projects: [other, project], ready: true, codex, codex_only: true } });
       if (path.includes("/files/upload/")) {
         const input = route.request().postDataJSON();
-        if (path.endsWith("/start")) return route.fulfill({ json: { id: String(uploads.push(input)) } });
+        if (path.endsWith("/start")) {
+          if (uploads.some(item => item.project === input.project && item.dir === input.dir && item.name === input.name))
+            return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "附件名称已存在。" });
+          return route.fulfill({ json: { id: String(uploads.push(input)) } });
+        }
         if (path.endsWith("/chunk") && input.id === "2") await chunk.promise;
         if (path.endsWith("/finish")) {
           const { dir, name } = uploads[input.id - 1];
@@ -90,19 +94,25 @@ async function mobileSessions() {
     assert.equal(messages[0].text, "查看项目说明");
 
     // Rejected attachment-only messages remain editable and can be sent again without uploading twice.
+    // Two files can have the same name, for example from different folders.
+    await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
     await upload("retry.txt");
     await done.waitFor();
+    await upload("retry.txt");
+    await done.nth(1).waitFor({ timeout: 5000 });
     const send = page.getByRole("button", { name: "发送", exact: true });
     await send.click();
     await page.getByRole("alert").filter({ hasText: "本次发送被拒绝。" }).waitFor();
-    assert.equal(await done.count(), 1);
+    assert.equal(await done.count(), 2);
     assert.equal(await send.isEnabled(), true);
     await send.click();
-    await done.waitFor({ state: "hidden" });
+    await done.first().waitFor({ state: "hidden" });
     assert.equal(messages.length, 3);
     assert.equal(messages[1].text, messages[2].text);
-    assert.match(messages[2].text, /\.super-cage\/attachments\/[^/]+-retry\.txt/);
-    assert.deepEqual(uploads.map(input => input.project), [other.path, other.path, project.path]);
+    assert.notEqual(uploads[2].name, uploads[3].name);
+    for (const upload of uploads.slice(2))
+      assert.ok(messages[2].text.includes("`" + upload.dir + "/" + upload.name + "`"));
+    assert.deepEqual(uploads.map(input => input.project), [other.path, other.path, project.path, project.path]);
 
     await page.goto(`${url}/mobile.html`);
     await page.getByRole("button", { name: "展开侧栏" }).click();

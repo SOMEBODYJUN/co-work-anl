@@ -28,7 +28,7 @@ export function useAttachments(project) {
     if (!project) return;
     for (const file of list) {
       const id = crypto.randomUUID();
-      const name = stamp() + "-" + safeName(file.name);
+      const name = stamp() + "-" + id + "-" + safeName(file.name);
       const controller = new AbortController();
       controllers.current.set(id, controller);
       setItems((old) => [...old, { id, name: file.name || name, size: file.size, image: (file.type || "").startsWith("image/"), status: "uploading", progress: 0 }]);
