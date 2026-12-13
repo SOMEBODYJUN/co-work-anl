@@ -11,6 +11,12 @@ import (
 
 func ap(s string) netip.AddrPort { return netip.MustParseAddrPort(s) }
 
+func testInterfaceAddrs() ([]net.Addr, error) {
+	return []net.Addr{&net.IPNet{
+		IP: net.IPv4(127, 0, 0, 1), Mask: net.CIDRMask(8, 32),
+	}}, nil
+}
+
 // By default: the internet, never this machine, its networks, the VPN's.
 func TestDefault(t *testing.T) {
 	p := &Policy{}
@@ -32,7 +38,7 @@ func TestDefault(t *testing.T) {
 		"255.255.255.255:67":      false,
 		"[::]:80":                 false,
 	} {
-		if got := p.Allows("tcp", ap(dst)); got != want {
+		if got := p.allows("tcp", ap(dst), testInterfaceAddrs); got != want {
 			t.Errorf("%s: %v", dst, got)
 		}
 	}
@@ -77,7 +83,7 @@ func TestReserved(t *testing.T) {
 		"[100::1]:80":                               false,
 		"[2606:4700::1111]:443":                     true,
 	} {
-		if got := p.Allows("tcp", ap(dst)); got != want {
+		if got := p.allows("tcp", ap(dst), testInterfaceAddrs); got != want {
 			t.Errorf("%s: %v", dst, got)
 		}
 	}
@@ -96,7 +102,7 @@ func TestReserved(t *testing.T) {
 func TestNetwork(t *testing.T) {
 	p := &Policy{}
 	for network, want := range map[string]bool{"tcp": true, "udp": true, "icmp": false, "": false, "tcp4": false} {
-		if got := p.Allows(network, ap("1.1.1.1:443")); got != want {
+		if got := p.allows(network, ap("1.1.1.1:443"), testInterfaceAddrs); got != want {
 			t.Errorf("%q: %v", network, got)
 		}
 	}
@@ -122,7 +128,7 @@ func TestAllow(t *testing.T) {
 		"10.200.0.1:443":  true,
 		"8.8.8.8:53":      true,
 	} {
-		if got := p.Allows("tcp", ap(dst)); got != want {
+		if got := p.allows("tcp", ap(dst), testInterfaceAddrs); got != want {
 			t.Errorf("%s: %v", dst, got)
 		}
 	}
@@ -175,12 +181,12 @@ func TestDomains(t *testing.T) {
 			t.Errorf("Name(%q) != %v", name, want)
 		}
 	}
-	if p.Allows("tcp", ap("140.82.112.3:443")) {
+	if p.allows("tcp", ap("140.82.112.3:443"), testInterfaceAddrs) {
 		t.Error("an address no allowed name gave")
 	}
 	p.Answered("github.com", []net.IP{net.ParseIP("140.82.112.3")})
 	p.Answered("example.com", []net.IP{net.ParseIP("93.184.216.34")})
-	if !p.Allows("tcp", ap("140.82.112.3:443")) || p.Allows("tcp", ap("93.184.216.34:443")) {
+	if !p.allows("tcp", ap("140.82.112.3:443"), testInterfaceAddrs) || p.allows("tcp", ap("93.184.216.34:443"), testInterfaceAddrs) {
 		t.Error("answered addresses")
 	}
 	// Never this machine, though a name gives it.
@@ -232,6 +238,10 @@ func TestHostAddressDiscoveryFollowsChangesAndFailsClosed(t *testing.T) {
 	}
 	if !p.allows("tcp", ap("8.8.8.8:8443"), discover) {
 		t.Fatal("lost explicit port grant")
+	}
+	addrs, err = nil, nil
+	if p.allows("tcp", dst, discover) {
+		t.Fatal("allowed public traffic with an empty interface list")
 	}
 	addrs, err = []net.Addr{&net.IPNet{IP: net.ParseIP("127.0.0.1")}}, nil
 	if !p.allows("tcp", dst, discover) {
