@@ -487,7 +487,12 @@ export async function createWorkbench({
   });
   if (beforeNavigate) await beforeNavigate(page, state);
   await page.goto(url || process.env.CAGE_UI_URL || "http://127.0.0.1:5198");
-  if (waitForReady && !startupFailure && !state.status.vm_running && clientContext.mode !== "none") await page.getByRole("heading", { name: state.initialization.required ? state.initialization.started ? "安装并检查客机环境" : "为 Super Cage 准备独立环境" : "先启动 Super Cage 环境" }).waitFor();
+  if (waitForReady && !startupFailure && !state.status.vm_running && clientContext.mode !== "none") {
+    const startupHeading = state.initialization.required
+      ? state.initialization.started ? "安装并检查客机环境" : "为 Codex Cage 准备独立环境"
+      : "先启动 Codex Cage 环境";
+    await page.getByRole("heading", { name: startupHeading }).waitFor();
+  }
   return { browser, context, page, state, errors };
 }
 
