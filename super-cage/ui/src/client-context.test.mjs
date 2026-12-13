@@ -40,6 +40,39 @@ test("an old API result cannot continue an action in a new remote environment", 
   await assert.rejects(pending, (error) => error.code === "connection_changed");
 });
 
+test("an aborted API request stops waiting for a shared native session renewal", async (t) => {
+  environment(t);
+  const renewalStarted = Promise.withResolvers();
+  const releaseRenewal = Promise.withResolvers();
+  let authenticated = false, renewals = 0;
+  const requests = [];
+  window.webkit.messageHandlers.cage.postMessage = (request) => {
+    assert.equal(request.action, "refreshSession");
+    renewals++;
+    renewalStarted.resolve();
+    return releaseRenewal.promise;
+  };
+  globalThis.fetch = async (path) => {
+    requests.push(path);
+    if (path === "/api/session") authenticated = true;
+    return authenticated ? Response.json({ ok: true }) : new Response("", { status: 401 });
+  };
+  const controller = new AbortController();
+  const cancelled = api("/first", undefined, undefined, {}, { signal: controller.signal });
+  await renewalStarted.promise;
+  const continuing = api("/second");
+  const deadline = new Error("request deadline");
+  controller.abort(deadline);
+  try {
+    await assert.rejects(cancelled, (error) => error === deadline);
+  } finally {
+    releaseRenewal.resolve({ url: "http://localhost:17777/#replacement" });
+  }
+  assert.deepEqual(await continuing, { ok: true });
+  assert.equal(renewals, 1);
+  assert.deepEqual(requests, ["/api/first", "/api/second", "/api/session", "/api/second"]);
+});
+
 test("a native picker finishing after a host switch cannot yield an upload handle", async (t) => {
   environment(t);
   let release;

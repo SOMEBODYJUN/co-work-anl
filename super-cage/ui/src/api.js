@@ -12,7 +12,8 @@ async function responseError(response, path, method = "GET") {
   error.recovery = response.headers.get("X-Cage-Recovery") || "";
   return error;
 }
-async function renewSession() {
+async function renewSession(signal) {
+  if (signal?.aborted) throw signal.reason;
   if (!sessionRenewal) {
     sessionRenewal = (async () => {
       const { url } = await native("refreshSession");
@@ -31,7 +32,14 @@ async function renewSession() {
       sessionRenewal = null;
     });
   }
-  return sessionRenewal;
+  if (!signal) return sessionRenewal;
+  // The renewal is shared. One caller's deadline must release that caller
+  // without cancelling the renewal other requests are still waiting for.
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    sessionRenewal.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
 }
 // empty: a 204 answer (an unchanged held list or session) resolves null.
 export async function api(path, body, method, headers = {}, { signal, empty = false } = {}) {
@@ -56,7 +64,7 @@ export async function api(path, body, method, headers = {}, { signal, empty = fa
   // Authentication fails before a handler runs, so retrying this rejected
   // request once does not repeat an accepted mutation.
   if (response.status === 401 && path !== "/session" && nativeAvailable()) {
-    await renewSession();
+    await renewSession(signal);
     response = await send();
   }
   if (response.status === 423 && !path.startsWith("/client/")) window.dispatchEvent(new Event("cage-account-locked"));
@@ -101,7 +109,7 @@ export async function uploadFile(path, file, { signal, onProgress } = {}) {
   try { return await send(); }
   catch (error) {
     if (error.status !== 401 || !nativeAvailable() || signal?.aborted) throw error;
-    await renewSession();
+    await renewSession(signal);
     return send();
   }
 }
