@@ -1,10 +1,8 @@
-# 本轮子代理的接手范围
+# 当前研究与执行者入口
 
-全文读本文件后，实验子代理以research/A/20261212_language_study/protocol/READER_ENTRY.md为共同入口，遵守各臂输入边界；下文面向Main的广泛首读链不自动扩展为实验者读取当前Main分析/恢复笔记的权限。Main恢复入口与当前案例答案分开。
+当前用户已正式启动 Work B。Boss2 从 [B 的断点](research/B/20261213_quant_study/RESUME.md) 接续，三席配置为 gpt-6.3-astra / xhigh，按本次问题滚动推进，阶段成果及时 checkpoint 并核对远端。优先恢复已保存的语义测量、代码、数学结果与各自限定范围，程序及原文只读使用；A、B 历史冻结资产保持原样。
 
-# 本轮最新授权：Work A 已正式启动
-
-用户已明确启动语言、推断、N+M及全库连接研究，指定子代理gpt-6.3-astra/xhigh、三研究席位滚动，及时提交推送。当前按 research/A/20261212_language_study/RESUME.md 接续；下文未启动/待分配描述为历史状态。本轮不启动B、不改历史冻结资产、不训练深度学习模型或擅自引入其他模型体系。
+Work A 的本轮留出和全库研究已验收，入口在 [A 的断点](research/A/20261212_language_study/RESUME.md)。A 的独立实验者继续遵守 [阅读入口](research/A/20261212_language_study/protocol/READER_ENTRY.md) 的答案隔离；广泛历史首读链不会自动开放当前实验的待测答案。B 的独立复算同理，记录实际可见数据和主会话介入。以下旧启动及待分配叙述是历史记录。
 
 # AGENTS.md｜当前项目规则
 

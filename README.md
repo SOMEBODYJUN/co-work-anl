@@ -1,12 +1,8 @@
-# 正式 Work A 进行中
+# College Analysis 升学研究工作室
 
-当前语言研究、M0/M1/M2及全库语义连接已获用户启动。最新断点：[Work A](research/A/20261212_language_study/RESUME.md)。此前未启动状态见历史说明。
+用真实升学材料研究申请者、招生者、项目条件与选择过程。Work A 已完成本轮语言实验及留出验证，[报告和工具](research/A/20261212_language_study/REPORT.md) 可直接接手。Work B 已按用户授权开始，[实物和恢复断点](research/B/20261213_quant_study/RESUME.md) 随研究分批更新。
 
-# College Analysis｜升学研究工作室
-
-用真实升学材料研究申请者、招生者、项目条件与选择过程，发展能够深读、推断、跨篇连接、测量和检验数学关系的方法，并服务实际升学判断。
-
-工作区已补齐 Boss1/Boss2、启动、接续和带远端确认的 checkpoint。先看 [Boss 工作入口](START-HERE.md)；编号与 A/B/C 不固定对应，当前均待分配正式任务。技术优先级见 [窄问题提案](research/TECHNICAL_PRIORITY.md)，未启动正式实验。
+从 [Boss 工作入口](START-HERE.md) 启动、接续和分段保存。Boss1 接续 A，Boss2 接续 B。编号可以接不同方向，由当前任务决定。
 
 ## 先读，再继续
 

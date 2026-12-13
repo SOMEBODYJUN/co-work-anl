@@ -1,6 +1,8 @@
-# 当前正式 Work A
+# 当前研究与恢复
 
-已按用户新授权启动语言及大规模语义连接研究。当前断点见 research/A/20261212_language_study/RESUME.md，实际输入/首次结果/工具/日志均在该目录。48开发与24留出已冻结，三席指定配置滚动执行。下面内容保留为此前接手历史，不再代表未启动状态。
+Work A 已完成本轮 48 篇开发、24 篇留出及全库连接的阶段验收，见 [研究报告](research/A/20261212_language_study/REPORT.md) 与 [精确断点](research/A/20261212_language_study/RESUME.md)。一篇原执行会话中断，完整路线配对为 23 篇。
+
+Work B 已正式启动。从 [B 的当前断点](research/B/20261213_quant_study/RESUME.md) 与 [Boss 工作入口](START-HERE.md) 恢复，继承冻结库、原语料和 B-v0.9 资产。下文记录首次交接时的历史状态。
 
 # 当前断点
 

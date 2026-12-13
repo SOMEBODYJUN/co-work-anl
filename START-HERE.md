@@ -1,12 +1,6 @@
-# 当前工作：Boss1 执行 Work A
+# College Analysis 工作入口
 
-Boss1已正式接受用户Work A语言研究与全库连接任务，恢复入口 research/A/20261212_language_study/RESUME.md。Boss2仍未被本轮分配。下面的启动/保存命令继续有效，待分配说明保留为配置时历史。
-
-# College Analysis｜Boss 工作入口
-
-这里已准备 Boss1、Boss2 的个人工作区、独立 clone 启动、RUN 保存和 checkpoint。两个编号当前均待用户分配任务，没有正式研究 RUN 或运行中的代理。
-
-Boss 是接手者身份，A/B/C 是研究方向或试验位置。用户可以给 Boss1 分配 A，也可以随后让它做一个跨线问题；编号不永久绑定研究方向。每个 Boss 必须使用自己的本地目录。
+Boss1 可恢复 [Work A](research/A/20261212_language_study/RESUME.md) 的阶段研究报告、阅读对照和全库工具。Boss2 正执行 [Work B](research/B/20261213_quant_study/RESUME.md) 的量化研究。每个 Boss 使用独立本地检出；下一次由该轮任务决定由哪个编号接手。
 
 ## 接手 Boss1
 
@@ -26,8 +20,8 @@ Boss2 将目录改成 `./college-boss2`，身份改成 `Boss2`。`--resume` 接�
 
 | 身份 | 个人目录 | 当前状态 |
 | --- | --- | --- |
-| Boss1 | `archives/college-analysis/workspaces/Boss1/` | 待分配；有 TASK、journal、身份及实际资料入口。 |
-| Boss2 | `archives/college-analysis/workspaces/Boss2/` | 待分配；有 TASK、journal、身份及实际资料入口。 |
+| Boss1 | `archives/college-analysis/workspaces/Boss1/` | A 本轮阶段验收完成，保存 TASK、日志与恢复入口。 |
+| Boss2 | `archives/college-analysis/workspaces/Boss2/` | 已接 Work B，按 B 当前断点恢复。 |
 
 ## 日常保存与互查
 
