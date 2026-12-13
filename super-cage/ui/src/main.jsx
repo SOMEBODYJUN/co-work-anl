@@ -497,6 +497,20 @@ function App() {
     setSettingsSection(section);
     setSettingsOpen(true);
   };
+  const showDesktop = (app, retryLogin = false) => {
+    if (app === "firefox" || app === "chatgpt") {
+      // The login hint can arrive before the initial terminal list or during
+      // session recovery. Drop the old focus without closing the terminal.
+      rememberTerminalFocus(null);
+      if (app === "chatgpt") firefoxReturnTerminal.current = "";
+      setDesktopApp(app);
+      setManagementPage("");
+      setRetryFirefoxLogin(app === "firefox" && retryLogin);
+    }
+    setSettingsOpen(false);
+    setHome(false);
+    setDesktopOpen(true);
+  };
   const openCodexDeviceLogin = async id => {
     firefoxReturnTerminal.current = id;
     let retry = false;
@@ -513,12 +527,7 @@ function App() {
       retry = true;
     }
     if (firefoxReturnTerminal.current !== id || activeRef.current !== id || !readyRef.current || isCloudWorkbench()) return;
-    setManagementPage("");
-    setSettingsOpen(false);
-    setHome(false);
-    setDesktopApp("firefox");
-    setRetryFirefoxLogin(retry);
-    setDesktopOpen(true);
+    showDesktop("firefox", retry);
   };
   // 设置 → 环境与恢复, scrolled to 计算资源 (the gate's advice can point there).
   // The settings load on first use, so the section is looked for a little while.
@@ -1504,16 +1513,9 @@ function App() {
       setBrowserError("");
       const staleDeviceLogin = b.deviceLogin === true && (!firefoxReturnTerminal.current || firefoxReturnTerminal.current !== activeRef.current);
       if (b.desktopFocus === true && (b.desktopApp !== "firefox" || (!isCloudWorkbench() && !staleDeviceLogin))) {
-        if (["chatgpt", "firefox"].includes(b.desktopApp)) setDesktopApp(b.desktopApp);
-        if (b.desktopApp === "firefox" || b.desktopApp === "chatgpt") {
-          // Older guests omit deviceLogin, so keep their pending CLI return.
-          if (b.desktopApp === "chatgpt" || b.deviceLogin === false) firefoxReturnTerminal.current = "";
-          setManagementPage("");
-          setRetryFirefoxLogin(b.desktopApp === "firefox" && b.retryLogin === true);
-        }
-        setDesktopOpen(true);
-        setHome(false);
-        setSettingsOpen(false);
+        // Older guests omit deviceLogin, so keep their pending CLI return.
+        if (b.desktopApp === "firefox" && b.deviceLogin === false) firefoxReturnTerminal.current = "";
+        showDesktop(b.desktopApp, b.retryLogin === true);
       }
       const previousPair = browserSnapshot.current.split;
       const local = layoutRef.current;
@@ -2253,8 +2255,8 @@ function App() {
             }}
             desktopOpen={!managementPage && desktopOpen}
             desktopApp={desktopApp}
-            onChatGPTDesktop={() => { firefoxReturnTerminal.current = ""; setManagementPage(""); setHome(false); setDesktopApp("chatgpt"); setDesktopOpen(true); }}
-            onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => { setManagementPage(""); setHome(false); setDesktopApp("firefox"); setDesktopOpen(true); setRetryFirefoxLogin(false); } : undefined}
+            onChatGPTDesktop={() => showDesktop("chatgpt")}
+            onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => showDesktop("firefox") : undefined}
             onEditor={openEditor}
             onSettings={openSettings}
             onAccountConfirm={confirm}
@@ -2348,7 +2350,7 @@ function App() {
                 const id = firefoxReturnTerminal.current;
                 firefoxReturnTerminal.current = "";
                 if (id && tabs.some(tab => tab.id === id)) void select(id);
-                else setDesktopApp("chatgpt");
+                else showDesktop("chatgpt");
               }} sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
             </Suspense>

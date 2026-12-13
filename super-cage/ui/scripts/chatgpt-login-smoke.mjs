@@ -68,6 +68,12 @@ try {
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await desktop.waitFor();
 
+  // The callback wins even if a previous CLI login publishes a retry late.
+  state.tabs.at(-1).title = "设备登录已结束";
+  await sendState({ desktopFocus: true, desktopApp: "firefox", deviceLogin: true, retryLogin: true });
+  await page.waitForFunction(() => document.title.startsWith("设备登录已结束"));
+  assert.ok(await desktop.isVisible(), "an unrelated device login must not replace ChatGPT");
+
   // A user may visit account management while the guest is opening Firefox
   // or while the application is processing the callback.
   const accounts = page.getByRole("main", { name: "账号管理", exact: true });
@@ -83,6 +89,48 @@ try {
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await accounts.waitFor({ state: "hidden" });
   await desktop.waitFor();
+
+  // On reconnect the first browser snapshot can carry a missed login hint
+  // while the workbench is still fetching the previously focused terminal.
+  const terminal = { id: "0123456789abcdef", title: "上次的终端", kind: "shell", workspace: state.settings.workspace };
+  const restored = page.getByRole("tab", { name: terminal.title, exact: true });
+  state.terminals = [terminal];
+  const saveFocus = focus => page.evaluate(value => localStorage.setItem("cage-terminal-focus", JSON.stringify(value)), focus);
+  const readFocus = () => page.evaluate(() => JSON.parse(localStorage.getItem("cage-terminal-focus")));
+  const reloadWithStream = async () => {
+    await page.reload();
+    await page.waitForFunction(() => Boolean(window.desktopBrowserEvents?.onmessage));
+  };
+  await saveFocus({ terminal: terminal.id });
+  const list = Promise.withResolvers();
+  await page.route("**/api/terminals", route => list.promise.then(() => route.fallback()), { times: 1 });
+  await reloadWithStream();
+  await sendState({ desktopFocus: true, desktopApp: "firefox", deviceLogin: false });
+  await firefox.waitFor();
+  list.resolve();
+  await restored.waitFor();
+  assert.ok(await firefox.isVisible(), "a delayed terminal list must not replace the authorization page");
+  assert.equal(await readFocus(), null);
+  await restored.click();
+  await firefox.waitFor({ state: "hidden" });
+  assert.equal((await readFocus()).terminal, terminal.id, "the terminal is still selectable");
+
+  // A recovery already in flight must also yield to the app callback.
+  const conversation = "01234567-89ab-cdef-0123-456789abcdef";
+  await saveFocus({ terminal: terminal.id, conversation });
+  state.terminals = [];
+  const path = "**/api/cli/sessions/" + conversation + "/open";
+  const recovery = Promise.withResolvers();
+  await page.route(path, route => recovery.promise.then(() => route.fallback()), { times: 1 });
+  const opening = page.waitForRequest(path);
+  await reloadWithStream();
+  const request = await opening;
+  assert.equal(request.postDataJSON().recover_terminal_id, terminal.id);
+  const canceled = page.waitForEvent("requestfailed", { predicate: r => r === request, timeout: 5000 });
+  await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+  await Promise.all([desktop.waitFor(), canceled]);
+  recovery.resolve();
+  assert.equal(await readFocus(), null);
   assert.deepEqual(retiredRequests, [], "Codex Cage startup must not call the retired client recovery endpoint");
   assert.deepEqual(errors, []);
   console.log("PASS: ChatGPT authorization selects independent Firefox and its callback returns to the desktop");
