@@ -2,7 +2,6 @@
 import argparse
 import csv
 from collections import defaultdict
-from fractions import Fraction
 from hashlib import sha256
 from itertools import product
 import json
@@ -98,12 +97,12 @@ def gain(n, m, k, x, beta):
     return (log(comb(n, m)) - loss) / n
 
 
-def evaluate(matrix, cohort, keys, beta):
+def evaluate(matrix, cohort, keys, beta, family_key):
     summaries, counts = [], []
     scope_key, entry_key, start_key = keys
     for scope, rows in sorted(grouped(matrix, scope_key).items()):
-        family = rows[0]["family"]
-        if {row["family"] for row in rows} != {family}:
+        family = rows[0][family_key]
+        if {row[family_key] for row in rows} != {family}:
             raise ValueError(f"Report scope spans multiple families: {scope}")
         feasible = feasible_counts(rows, entry_key, start_key)
         scores = []
@@ -132,6 +131,41 @@ def family_summary(rows):
     return result
 
 
+
+def prioritize(rows, scopes, overview, beta):
+    """Rank exact source questions by guaranteed shrinkage on the locked score."""
+    table = {r["scope"]: r for r in scopes}
+    weight = 1.0 / len(table)
+    global_low, global_high = overview["family_equal_gain_low"], overview["family_equal_gain_high"]
+    if len({r["family"] for r in scopes}) != len(table):
+        raise ValueError("Priority weights require one scope per source family")
+    result = []
+    for scope, group in sorted(grouped(rows, "scope").items()):
+        initial = table[scope]
+        for i, row in enumerate(group):
+            if "?" not in (row["strict_e"], row["strict_a"]):
+                continue
+            branches = []
+            for e, a in STATES:
+                if row["strict_e"] not in ("?", str(e)) or row["strict_a"] not in ("?", str(a)):
+                    continue
+                clarified = dict(row, strict_e=str(e), strict_a=str(a))
+                scenario = group[:i] + [clarified] + group[i + 1:]
+                revised, _ = evaluate(scenario, "review", ("scope", "strict_e", "strict_a"), beta, "family")
+                branch = revised[0]
+                low = global_low + weight * (branch["gain_low"] - initial["gain_low"])
+                high = global_high + weight * (branch["gain_high"] - initial["gain_high"])
+                branches.append(dict(entry=e, started=a, gain_low=low, gain_high=high))
+            if abs(min(r["gain_low"] for r in branches) - global_low) > 1e-12 or abs(
+                    max(r["gain_high"] for r in branches) - global_high) > 1e-12:
+                raise AssertionError((scope, row["target"], branches))
+            shrinkages = [(global_high - global_low) - (r["gain_high"] - r["gain_low"]) for r in branches]
+            result.append(dict(scope=scope, source=row["source_id"], target=row["target"],
+                               guaranteed_shrinkage=min(shrinkages), maximum_shrinkage=max(shrinkages),
+                               branches=json.dumps(branches, separators=(",", ":"))))
+    return sorted(result, key=lambda r: (-r["guaranteed_shrinkage"], -r["maximum_shrinkage"], r["target"]))
+
+
 def summarize(scopes, families):
     return dict(listed=sum(row["listed"] for row in scopes), scopes=len(scopes),
                 families=len(families), informative_scopes_always=sum(row["informative_in_all"] for row in scopes),
@@ -142,16 +176,23 @@ def summarize(scopes, families):
                 families_strict_deterioration=sum(row["gain_high"] < 0 for row in families))
 
 
-def main(output, extension=None):
+def main(output, extension=None, activity=None):
     prior = [row for row in read(PRIOR)
              if row["scope"] not in TRAIN_EXCLUSIONS and "?" not in (row["entry"], row["start"])]
     test = [row for row in read(TRANSFER) if row["use"] == "formal"]
-    candidates = [("later_strict", test, ("scope", "strict_e", "strict_a")),
-                  ("later_context", test, ("scope", "context_e", "context_a"))]
+    candidates = [("later_strict", test, ("scope", "strict_e", "strict_a"), "family"),
+                  ("later_context", test, ("scope", "context_e", "context_a"), "family")]
     inputs = {"training": PRIOR, "later": TRANSFER}
     if extension:
         inputs["extension"] = extension
-        candidates.append(("extension_strict", read(extension), ("scope", "strict_e", "strict_a")))
+        extra = read(extension)
+        candidates.extend([
+            ("extension_strict", extra, ("scope", "strict_e", "strict_a"), "family"),
+            ("extension_linked", extra, ("scope", "strict_e", "strict_a"), "dependence_group"),
+        ])
+    if activity:
+        inputs["activity"] = activity
+        candidates.append(("extension_with_activity", read(activity), ("scope", "strict_e", "strict_a"), "family"))
     training = {
         scope: next(iter(feasible_counts(rows, "entry", "start")))
         for scope, rows in sorted(grouped(prior, "slice").items())
@@ -160,18 +201,23 @@ def main(output, extension=None):
     train_families = {row["family"] for row in prior}
     scopes, counts, families = [], [], []
     overview = {}
-    for cohort, rows, keys in candidates:
+    questions = []
+    for cohort, rows, keys, family_key in candidates:
         if train_families & {row["family"] for row in rows}:
             raise ValueError(f"Training family appears in {cohort}")
-        scope_table, margins = evaluate(rows, cohort, keys, beta)
+        scope_table, margins = evaluate(rows, cohort, keys, beta, family_key)
         family_table = family_summary(scope_table)
         scopes.extend(scope_table)
         counts.extend(margins)
         families.extend(family_table)
         overview[cohort] = summarize(scope_table, family_table)
+        if cohort == "extension_strict":
+            questions = prioritize(rows, scope_table, overview[cohort], beta)
     output.mkdir(parents=True)
     for name, table in (("scopes", scopes), ("feasible_margins", counts), ("families", families)):
         write(output / f"{name}.csv", table)
+    if questions:
+        write(output / "review_value.csv", questions)
     record = dict(scipy=scipy_version,
                   inputs={name: sha256(path.read_bytes()).hexdigest() for name, path in inputs.items()},
                   trained_log_odds=beta, trained_odds_ratio=exp(beta),
@@ -186,5 +232,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--extension", type=Path)
+    parser.add_argument("--activity", type=Path)
     args = parser.parse_args()
-    main(args.output, args.extension)
+    main(args.output, args.extension, args.activity)
