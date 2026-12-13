@@ -14,6 +14,7 @@ for (const [system, installed] of [["debian-13", true], ["debian-13", false], ["
   ];
   const posts = [], starts = [];
   let refuseLogin = true;
+  let delayedList;
   let accountReads = 0;
   const scheduling = { mode: "balanced", switch_policy: "ask" };
   const { page, state, browser, errors } = await createWorkbench({
@@ -21,6 +22,7 @@ for (const [system, installed] of [["debian-13", true], ["debian-13", false], ["
       state.account.guest_system = state.status.guest_system = system;
       state.status.ready = state.status.vm_running = true;
       state.status.clients = installed ? ["codex"] : [];
+      if (installed) state.terminals.push({ id: "0123456789abcdef", kind: "shell", title: "已有终端", workspace: state.settings.workspace });
       await page.route("**/api/codex-accounts*", async (route) => {
         const body = route.request().postDataJSON();
         if (!body) accountReads++;
@@ -38,7 +40,11 @@ for (const [system, installed] of [["debian-13", true], ["debian-13", false], ["
       });
       await page.route("**/api/terminals", async (route) => {
         const body = route.request().postDataJSON();
-        if (!body) return route.fulfill({ json: state.terminals });
+        if (!body) {
+          const snapshot = structuredClone(state.terminals);
+          if (delayedList) await delayedList.promise;
+          return route.fulfill({ json: snapshot });
+        }
         if (body.kind === "codex-login" && refuseLogin) {
           refuseLogin = false;
           return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "登录终端正在关闭，请稍后重试。" });
@@ -122,11 +128,20 @@ for (const [system, installed] of [["debian-13", true], ["debian-13", false], ["
     const login = panel.getByRole("button", { name: "登录新账号" });
     await login.click();
     await panel.getByRole("alert").filter({ hasText: "登录终端正在关闭，请稍后重试。" }).waitFor();
-    assert.equal(state.terminals.length, 0, "a refused login leaves no orphaned terminal");
+    assert.deepEqual(state.terminals.map(t => t.kind), ["shell"], "a refused login leaves no orphaned terminal");
+    // Return a list read before login only after the new tab has opened.
+    // The following poll should still apply changes to the existing shell.
+    delayedList = Promise.withResolvers();
+    await page.waitForRequest(request => request.method() === "GET" && request.url().endsWith("/api/terminals"));
     await login.click();
-    await page.getByRole("tab", { name: /Codex 账号登录/ }).waitFor();
+    const loginTab = page.getByRole("tab", { name: /Codex 账号登录/ });
+    await loginTab.waitFor();
     assert.deepEqual(starts.at(-1), { workspace: starts.at(-1).workspace, kind: "codex-login" });
     await page.getByText("Codex 登录 · 新账号登录").first().waitFor();
+    state.terminals[0].title = "已改名的终端";
+    delayedList.resolve();
+    await page.getByRole("tab", { name: /已改名的终端/ }).waitFor();
+    assert.equal(await loginTab.getAttribute("aria-selected"), "true", "an old list must not displace the login terminal");
     await page.getByRole("button", { name: /^在 .* 新建终端$/ }).click();
     await page.getByRole("menuitem", { name: /Codex 终端$/ }).press("Enter");
     await page.getByRole("tab", { name: /Codex 2.*Codex · 工作账号/ }).waitFor();

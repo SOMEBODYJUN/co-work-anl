@@ -677,6 +677,8 @@ function App() {
   // The tab of a new terminal appears at once and the server's record
   // replaces it in place; a failure is shown there (terminal-pending.mjs).
   const pendingClosed = useRef(new Set());
+  // An earlier list may still be in flight when a terminal opens or closes.
+  const terminalListVersion = useRef(0);
   // Authorization page tab id -> the login terminal it was opened from, so
   // the page can lead back there with the code it shows (login-terminals.mjs).
   const [loginReturns, setLoginReturns] = useState({});
@@ -714,7 +716,10 @@ function App() {
     }
     if (pending && pendingClosed.current.delete(pending.id)) {
       // Closed while it was being created.
-      api("/terminals/" + result.id, undefined, "DELETE").catch(() => {});
+      api("/terminals/" + result.id, undefined, "DELETE").then(() => {
+        terminalListVersion.current++;
+        refreshStatus.current?.();
+      }).catch(() => {});
       return;
     }
     showTerminal(result, pending?.id);
@@ -960,6 +965,7 @@ function App() {
     return res;
   };
   const showTerminal = (result, placeholder) => {
+    terminalListVersion.current++;
     const tab = {
       ...result, id: "terminal:" + result.id, sessionId: result.id,
       terminalKind: result.kind, kind: "terminal",
@@ -1048,6 +1054,7 @@ function App() {
     await confirm({...archiveCopy(session, { closing }), pendingLabel:"正在归档…", anchor,
       submit: async () => {
         await api("/cli/sessions/" + session.id + "/archive", {});
+        terminalListVersion.current++;
         if (terminalFocus.current?.pane === session.id || terminalFocus.current?.conversation === session.id) rememberTerminalFocus(null);
         setTabs(list => list.filter(tab => tab.cli_session_id !== session.id));
         if (managementPage === sessionPanePrefix + session.id) setManagementPage("");
@@ -1141,6 +1148,7 @@ function App() {
         return;
       try {
         await api("/terminals/" + tab.sessionId, undefined, "DELETE");
+        terminalListVersion.current++;
       } catch (e) {
         notify(e.message);
         return;
@@ -1271,7 +1279,7 @@ function App() {
       queued = null;
     // The last terminal list, read again only when the status reports that
     // it changed (see terminalListDue).
-    let terminalItems = null, terminalRevision, terminalPolls = 0;
+    let terminalItems = null, terminalRevision, terminalPolls = 0, cachedVersion = 0;
     const run = async (force) => {
       clearTimeout(timer);
       let jobRunning = false;
@@ -1306,7 +1314,9 @@ function App() {
           const fetchBrowser = supportsBrowser && !next.environment_update_required && (!browserStreamReady.current || !initialized.current);
           if (!supportsBrowser) setBrowserError("");
           terminalPolls++;
-          const readTerminals = terminalListDue({ force, cached: Boolean(terminalItems), revision: next.terminals_revision, lastRevision: terminalRevision, polls: terminalPolls });
+          const version = terminalListVersion.current;
+          const readTerminals = terminalListDue({ force, cached: Boolean(terminalItems) && cachedVersion === version,
+            revision: next.terminals_revision, lastRevision: terminalRevision, polls: terminalPolls });
           const [browserResult, fetched] = await Promise.all([
             fetchBrowser ? api("/browser/tabs").then(result => {
               if (live) setBrowserError("");
@@ -1319,6 +1329,7 @@ function App() {
           ]);
           if (!live) return;
           if (fetched) {
+            cachedVersion = version;
             terminalItems = fetched;
             terminalRevision = next.terminals_revision;
             terminalPolls = 0;
@@ -1327,6 +1338,7 @@ function App() {
           const b = supportsBrowser ? browserResult || browserSnapshot.current : { tabs: [] };
           const legacyMetadata = readLocal(clientStorageKey("cage-tab-layout"), {})[next.environment_identity_directory || next.environment_directory || next.workspace] || {};
           for (const item of t) {
+            if (!live || terminalListVersion.current !== version) break;
             const saved = legacyMetadata["terminal:" + item.id];
             if (!item.cli_session_id || item.metadata_set || !saved || (!saved.title && !saved.pinned)) continue;
             try {
@@ -1337,6 +1349,11 @@ function App() {
             } catch { /* Keep the existing local label until the host accepts it. */ }
           }
           if (!live) return;
+          if (terminalListVersion.current !== version) {
+            // Refresh before reconciling tabs or attempting terminal recovery.
+            refreshStatus.current?.();
+            return;
+          }
           browserSnapshot.current = b;
           setBrowser(previous => keepSame(previous, b));
           const all = [
@@ -1879,6 +1896,7 @@ function App() {
     setRename({ id: tab.id, title: tabName({ ...tab, incognito: false }, metadata, project) });
   const updateSharedMetadata = async (tab, changes) => {
     const updated = await api("/terminals/" + tab.sessionId + "/metadata", changes);
+    terminalListVersion.current++;
     setTabs(list => list.map(item => item.id === tab.id ? {
       ...item, title:updated.title, custom_title:updated.custom_title, pinned:updated.pinned, metadata_set:true,
     } : item));
