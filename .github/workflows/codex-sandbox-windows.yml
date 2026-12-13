@@ -82,7 +82,7 @@ jobs:
         run: |
           go test ./internal/netguard
           go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
-          go test ./internal/workbench -run '^Test(CodexCage.*|AgentDocumentedOperationsStayOpen|AgentParityClaudeSchedulingPointerValues|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
+          go test ./internal/workbench -run '^Test(CodexCage.*|AgentDocumentedOperationsStayOpen|AgentParityClaudeSchedulingPointerValues|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*|ExitProbeTimeoutKeepsLiveTunnelUntilManualPause|NetworkRenewalRunsWhileOperationLockIsHeld|NetworkRecoveryHonorsInterveningChanges)$'
       - name: Verify upgrades from environments with retired clients
         run: |
           python3 -I internal/cage/agent-runtime.test.py AgentRuntimeTests.test_codex_cage_reopens_old_guest_without_retired_shims
@@ -134,6 +134,10 @@ jobs:
           corresponding-sources: true
       - name: Verify the Windows updater channel and native shell
         run: dotnet run --project desktop/windows.tests/Cage.Windows.Tests.csproj
+      - name: Verify Windows installation file transactions and rollback
+        run: |
+          $helperShell = Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe'
+          ./scripts/test-windows-installation-files.ps1 -HelperShell $helperShell
       - name: Verify Windows guest firmware and WHPX configuration
         run: go test github.com/lima-vm/lima/v2/pkg/driver/qemu -run '^Test(GraphicsDeviceSelection|WindowsFirmwareArgument|WindowsPackagedFirmwareBeatsOldUserCopy|WHPXMachineCompatibility|WHPXQEMU64Features|WindowsCPUResolution|QemuExecutionErrorWindows)$'
       - name: Verify Linux boot image recovery on Windows
