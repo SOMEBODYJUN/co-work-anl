@@ -102,6 +102,14 @@ func (s *Server) scheduleNetworkRecovery(state cage.GateStatus) {
 	if s.networkPaused || s.closing || state.Mode != cage.GateClosed || state.Report == nil {
 		return
 	}
+	current := s.safety.Gate
+	if current == nil || current.Mode != cage.GateClosed || current.Epoch != state.Epoch ||
+		current.RunID != state.RunID || current.Configuration != state.Configuration {
+		return
+	}
+	if _, pending := s.pendingRecoveryLocked(); pending {
+		return
+	}
 	s.recovery = networkRecovery{RunID: state.RunID, Configuration: state.Configuration, Epoch: state.Epoch, PauseVersion: s.safety.pauseVersion, Next: time.Now().Add(15 * time.Second)}
 	s.refreshNetworkExplanationLocked(time.Now())
 	s.wakeMonitorsLocked()

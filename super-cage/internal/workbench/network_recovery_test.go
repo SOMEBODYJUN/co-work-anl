@@ -291,6 +291,35 @@ func TestNetworkRecoveryDoesNotReusePriorGrant(t *testing.T) {
 	}
 }
 
+func TestNetworkRecoverySchedulesNewClosureWithoutWaitingForPriorBackoff(t *testing.T) {
+	s := testServer(t)
+	oldState := cage.GateStatus{
+		Mode: cage.GateClosed, RunID: "guest", Configuration: "applied", Epoch: 1,
+		Reason: proxyHealthUnavailableReason, Report: &cage.SafetyReport{},
+	}
+	s.publishGate(oldState)
+	s.scheduleNetworkRecovery(oldState)
+	s.recovery.Next = time.Now().Add(5 * time.Minute)
+	oldPlan := s.recovery
+	state := oldState
+	state.Epoch++
+	state.Reason = gateLeaseExpired
+	s.publishGate(state)
+	s.scheduleNetworkRecovery(state)
+	plan := s.recovery
+	if plan.RunID != state.RunID || plan.Epoch != state.Epoch || !plan.Next.Before(oldPlan.Next) {
+		t.Fatalf("new closure did not replace old backoff: recovery=%+v gate=%+v", plan, state)
+	}
+	s.scheduleNetworkRecovery(state)
+	if s.recovery != plan {
+		t.Fatalf("repeated observation changed the recovery: have=%+v want=%+v", s.recovery, plan)
+	}
+	s.scheduleNetworkRecovery(oldState)
+	if s.recovery != plan || s.safety.Gate.Mode != cage.GateClosed {
+		t.Fatalf("stale observation changed the recovery: have=%+v want=%+v", s.recovery, plan)
+	}
+}
+
 func TestNetworkRecoveryHonorsInterveningChanges(t *testing.T) {
 	for _, change := range []string{"pause", "configuration", "new-check", "stop", "new-recovery", "pause-resume-recovery"} {
 		t.Run(change, func(t *testing.T) {

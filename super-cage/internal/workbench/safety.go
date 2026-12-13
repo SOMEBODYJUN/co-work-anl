@@ -1271,12 +1271,7 @@ func (s *Server) monitorSafetyWithProbe(probe func(context.Context, cage.Config)
 		// Their previous network grant still needs a fresh check.
 		if s.closedGateNeedsRecovery(state) {
 			s.noteExpiredDeferral(state)
-			s.mu.Lock()
-			pending := s.recovery.RunID != ""
-			s.mu.Unlock()
-			if !pending {
-				s.scheduleNetworkRecovery(state)
-			}
+			s.scheduleNetworkRecovery(state)
 		}
 		return
 	}
