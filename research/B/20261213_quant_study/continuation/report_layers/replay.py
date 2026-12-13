@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 from fractions import Fraction
+from itertools import product
 from math import comb, log
 from pathlib import Path
 from statistics import mean
@@ -168,18 +169,33 @@ def transfer(matrix):
     entry, = old.fit_encoded(groups, ('entry',))
     started, = old.fit_encoded(groups, ('start',))
     current = [r for r in matrix if r['use'] == 'formal']
-    output = []
-    from itertools import product
+    output, diagnostics = [], []
     for scope in sorted({r['scope'] for r in current}):
         selected = [r for r in current if r['scope'] == scope]
         expanded = [r['expanded'] for r in selected]
         if sum(expanded) in (0, len(expanded)):
             continue
         null = log(comb(len(selected), sum(expanded))) / len(selected)
-        feasible = product(*(allowed(row, 'whole_strict') for row in selected))
+        choices = [allowed(row, 'whole_strict') for row in selected]
+        feasible = list(product(*choices))
         contrasts = [(condition_score(rs, expanded, 0, entry), condition_score(rs, expanded, 1, started))
                      for rs in feasible]
         gains = [l1-l2 for l1, l2 in contrasts]
+        initial_width = max(gains) - min(gains)
+        for index, (row, states) in enumerate(zip(selected, choices)):
+            if len(states) < 2:
+                continue
+            conditional = {}
+            reductions = []
+            for state in states:
+                candidate = [gain for completion, gain in zip(feasible, gains) if completion[index] == state]
+                low, high = min(candidate), max(candidate)
+                conditional[str(state)] = [low, high]
+                reductions.append(initial_width - (high - low))
+            diagnostics.append(dict(scope=scope, family=row['family'], target=row['target'],
+                                    main_gain_width=initial_width, smallest_reduction=min(reductions),
+                                    largest_reduction=max(reductions),
+                                    per_answer=json.dumps(conditional)))
         output.append(dict(scope=scope, family=selected[0]['family'], n=len(selected),
                            expanded=sum(expanded), completions=len(contrasts), null_loss=null,
                            entry_loss_low=min(a for a, _ in contrasts),
@@ -194,13 +210,19 @@ def transfer(matrix):
                        mean(r['start_gain_low'] for r in group) for group in per_family),
                    family_equal_start_gain_high=mean(
                        mean(r['start_gain_high'] for r in group) for group in per_family))
-    return output, summary
+    family_weight = {r['family']: 1 / (len(per_family) * len(group))
+                     for group in per_family for r in group}
+    for row in diagnostics:
+        row['global_smallest'] = row['smallest_reduction'] * family_weight[row['family']]
+        row['global_largest'] = row['largest_reduction'] * family_weight[row['family']]
+    diagnostics.sort(key=lambda r: (-r['global_smallest'], -r['global_largest'], r['target']))
+    return output, summary, diagnostics
 
 
 def main(output):
     matrix, hashes, docs = read_matrix()
     bounds = compare_layers(matrix)
-    scores, compare = transfer(matrix)
+    scores, compare, targets = transfer(matrix)
     active = {row['source_id'] for row in matrix}
     comments = []
     for sid, doc in sorted(docs.items()):
@@ -210,7 +232,8 @@ def main(output):
         comments.append(dict(source_id=sid, thread=doc['thread_id'], sha=doc['sha'],
                              marked_author=speaker, used=0))
     output.mkdir(parents=True)
-    for name, table in (('matrix', matrix), ('bounds', bounds), ('comments', comments), ('transfer', scores)):
+    for name, table in (('matrix', matrix), ('bounds', bounds), ('comments', comments), ('transfer', scores),
+                        ('review_value', targets)):
         write(output / f'{name}.csv', table)
     metadata = dict(hashes=hashes, source_families=len({r['family'] for r in matrix}),
                     table_rows=len(matrix), comments_scanned=len(comments), transfer=compare,
