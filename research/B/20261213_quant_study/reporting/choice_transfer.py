@@ -60,16 +60,26 @@ def score(panel, reviews):
     counts = result.groupby(['reported', 'stratum', 'status']).size().rename('n').reset_index()
     known = result.dropna(subset=['narrow'])
     metrics = {}
-    for name, frame in [('selected_panel', known), *known.groupby('reported')]:
-        if frame.narrow.nunique() == 2:
-            metrics[str(name)] = {
-                col: float(roc_auc_score(frame.narrow, frame[col]))
-                for col in ['reported', 'metadata', 'fa1', 'fa2', 'fa3']
-            }
+    ranking = {}
+    for scope, labels in [
+        ('author', known.narrow),
+        ('author_or_commenter', known.narrow.where(known.commenter_only.eq(0), 1)),
+    ]:
+        metrics[scope] = {}
+        ranking[scope] = {}
+        for col in ['reported', 'metadata', 'fa1', 'fa2', 'fa3']:
+            if labels.nunique() == 2:
+                metrics[scope][col] = float(roc_auc_score(labels, known[col]))
+            rank = known[col].rank(method='average', ascending=False)
+            ranking[scope][col] = [
+                {'doc_id': doc, 'rank': float(score)}
+                for doc, score in zip(known.loc[labels.eq(1), 'doc_id'], rank.loc[labels.eq(1)])
+            ]
     summary = {
         'docs': len(result), 'families': result.family.nunique(),
         'known': len(known), 'positives': int(known.narrow.sum()),
         'cells': counts.to_dict(orient='records'), 'auc_within_deliberate_panel': metrics,
+        'positive_midrank': ranking,
     }
     return result, summary
 
