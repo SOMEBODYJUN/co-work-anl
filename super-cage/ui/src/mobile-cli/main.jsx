@@ -481,7 +481,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const assistant = codex ? "Codex" : "Claude Code";
   const attachments = useAttachments(session?.workspace || "");
   const clearAttachments = attachments.clear;
-  const autoSend = useRef(!!drafts.get(id)?.auto);
+  const autoSend = drafts.get(id)?.auto && !attachments.items.length;
   const [away, setAway] = useState(false);
   useEffect(() => {
     live.current = true;
@@ -669,9 +669,11 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     } finally { messageRequest.current = null; actionBusy.current = false; if (live.current) setBusy(false); }
   };
   useEffect(() => {
-    if (!autoSend.current || !session || !ready || session.can_send === false || session.single_turn || running || confirming || uncertain || !draft.trim()) return;
-    autoSend.current = false;
-    drafts.set(id, {text:draft});
+    // Only the original home submission was confirmed. Typing replaces its
+    // draft below. Adding a file also cancels it, even if later removed.
+    if (!drafts.get(id)?.auto) return;
+    if (attachments.items.length) { drafts.set(id, {text:draft}); return; }
+    if (!session || !ready || session.can_send === false || session.single_turn || running || confirming || uncertain || !draft.trim()) return;
     void send();
   });
   const stop = async () => {
@@ -723,7 +725,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     }}>
       {!session && !readError && <Empty icon={LoaderCircle} title="正在读取会话…" />}
       {session && <p className="chat-meta"><ProviderBadge provider={session.provider} />{session.workspace}</p>}
-      {session && !session.turns?.length && <div className="empty-art"><Doodle name="chat" className="empty-doodle" /><p>{draft.trim() && autoSend.current ? "正在连接 " + assistant + "，连接后自动发送…" : "发送第一条消息，" + assistant + " 会在这个项目里处理。"}</p></div>}
+      {session && !session.turns?.length && <div className="empty-art"><Doodle name="chat" className="empty-doodle" /><p>{draft.trim() && autoSend ? "正在连接 " + assistant + "，连接后自动发送…" : "发送第一条消息，" + assistant + " 会在这个项目里处理。"}</p></div>}
       <TranscriptContext.Provider value={transcriptContext}>{session?.turns?.map((turn) => <React.Fragment key={turn.id}>
         <article className="message user" aria-label="你的消息"><MessageBody text={turn.prompt} /></article>
         <article className="message" aria-label="回复">

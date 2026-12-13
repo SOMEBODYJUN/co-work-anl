@@ -1,4 +1,5 @@
 import { mobileRequest } from "./transport.mjs";
+import { HOLD_SECONDS, requestDeadline, requestDeadlineMs } from "../session-poll.mjs";
 
 const post = (path, body, options = {}) => mobileRequest(path, { ...options, body });
 const terminalPath = (id) => "/terminals/" + encodeURIComponent(id);
@@ -11,11 +12,22 @@ export const environment = {
   delay: (nodeID, options) => post("/environment/proxy/delay", { node_id: nodeID }, options),
 };
 
+// A lost response must not pin the read loop or input queue indefinitely.
+// The server holds output for 25 seconds (mobileTerminalHold).
+async function terminalIO(path, options = {}, wait = 0) {
+  const deadline = requestDeadline(options.signal, requestDeadlineMs(wait));
+  try {
+    return await mobileRequest(path, { ...options, signal: deadline.signal });
+  } finally {
+    deadline.done();
+  }
+}
+
 export const terminals = {
   list: (options) => mobileRequest("/terminals", options),
   create: (kind, workspace) => post("/terminals", { kind, workspace }),
-  output: (id, after, options) => mobileRequest(terminalPath(id) + "/output?after=" + after, options),
-  input: (id, data) => post(terminalPath(id) + "/input", { data }),
+  output: (id, after, options) => terminalIO(terminalPath(id) + "/output?after=" + after, options, HOLD_SECONDS),
+  input: (id, data, options) => terminalIO(terminalPath(id) + "/input", { ...options, body: { data } }),
   resize: (id, cols, rows) => post(terminalPath(id) + "/resize", { cols, rows }),
   close: (id) => post(terminalPath(id) + "/close", {}),
 };

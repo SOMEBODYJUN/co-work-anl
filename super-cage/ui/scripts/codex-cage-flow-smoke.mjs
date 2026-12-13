@@ -44,6 +44,7 @@ async function mobileSessions() {
         created.push(input);
         if (creation === "reject") return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "请先登录 Codex 账号。" });
         if (session?.id !== input.id) session = { id: input.id, workspace: input.workspace, provider: "codex", revision: 1, turns: [] };
+        if (creation === "owned") Object.assign(session, { owner: "desktop", can_send: false });
         if (creation === "stall") return;
         if (creation === "lost") {
           discovered = session;
@@ -273,10 +274,93 @@ async function mobileSessions() {
     assert.notEqual(created.at(-1).id, recovered);
     assert.deepEqual(created.map(({ workspace, provider }) => ({ workspace, provider })),
       Array.from({ length: 5 }, () => ({ workspace: project.path, provider: "codex" })));
+
+    // A first message can be waiting for the desktop to release the thread.
+    // Changes made in the meantime require an explicit submit.
+    await drawer.waitFor({ state: "hidden" });
+    await reply.waitFor();
+    creation = "owned";
+    for (const edit of ["text", "attachment", "unchanged"]) {
+      const before = messages.length;
+      await page.getByRole("button", { name: "新对话", exact: true }).click();
+      await composer.fill("等电脑退出后发送");
+      await send.click();
+      await reply.waitFor();
+      assert.ok(await send.isDisabled());
+      if (edit === "text") await reply.fill("还在编辑的内容");
+      else if (edit === "attachment") {
+        await upload("review.txt");
+        await done.waitFor();
+      }
+      Object.assign(session, { owner: "", can_send: true, revision: session.revision + 1 });
+      await page.clock.fastForward(4100);
+      if (edit !== "unchanged") {
+        await send.and(page.locator(":enabled")).waitFor({ timeout: 3000 });
+        assert.equal(messages.length, before, "edited drafts need another submit");
+        await send.click();
+      }
+      await page.getByRole("article", { name: "你的消息" }).waitFor({ timeout: 3000 });
+      assert.equal(messages.length, before + 1);
+      if (edit === "text") assert.equal(messages.at(-1).text, "还在编辑的内容");
+      else if (edit === "attachment") assert.ok(messages.at(-1).text.includes(uploads.at(-1).name));
+      else assert.equal(messages.at(-1).text, "等电脑退出后发送");
+    }
+    await mobileTerminalRecovery(page);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }
+}
+
+async function mobileTerminalRecovery(page) {
+  const id = "0123456789abcdef";
+  const offsets = [], inputs = [];
+  const first = Buffer.from("第一段\r\n"), next = Buffer.from("第二段\r\n");
+  await page.route("**/api/mobile/terminals", route => route.fulfill({ json: {
+    terminals: [{ id, kind: "codex", title: "测试终端" }], kinds: ["codex"],
+  } }));
+  await page.route("**/api/mobile/terminals/*/output*", route => {
+    offsets.push(Number(new URL(route.request().url()).searchParams.get("after")));
+    if (offsets.length === 1) return route.fulfill({ json: { data: first.toString("base64"), next: first.length } });
+    // The second read hangs. Only its retry sees the new output.
+    if (offsets.length === 3) return route.fulfill({ json: { data: next.toString("base64"), next: first.length + next.length } });
+  });
+  await page.route("**/api/mobile/terminals/*/input", route => {
+    inputs.push(route.request().postDataJSON().data);
+    if (inputs.length === 2) return route.fulfill({ status: 204 });
+  });
+  await page.getByRole("button", { name: "新对话", exact: true }).click();
+  await page.getByRole("button", { name: "终端", exact: true }).click();
+  await page.getByRole("button", { name: /测试终端/ }).click();
+  const screen = page.locator(".xterm-rows");
+  await screen.getByText("第一段", { exact: false }).first().waitFor();
+  const sent = page.waitForRequest("**/api/mobile/terminals/*/input");
+  await page.getByRole("button", { name: "Esc", exact: true }).click();
+  await sent;
+  await page.getByRole("button", { name: "Tab", exact: true }).click();
+  const resumed = page.waitForRequest("**/api/mobile/terminals/*/output?after=" + (first.length + next.length), { timeout: 5000 });
+  await page.clock.fastForward(requestDeadlineMs(0) + 100);
+  await page.getByText(/输入是否送达尚未确认/).waitFor({ timeout: 3000 });
+  await page.clock.fastForward(1100);
+  await resumed;
+  await screen.getByText("第二段", { exact: false }).first().waitFor({ timeout: 3000 });
+  assert.deepEqual(offsets, [0, first.length, first.length, first.length + next.length]);
+  assert.equal((await screen.textContent()).split("第一段").length, 2);
+  assert.deepEqual(inputs, ["\x1b"], "neither replay an uncertain key nor send its queued tail");
+  const fresh = page.waitForResponse("**/api/mobile/terminals/*/input", { timeout: 3000 });
+  await page.getByRole("button", { name: "Tab", exact: true }).click();
+  await fresh;
+  assert.deepEqual(inputs, ["\x1b", "\t"]);
+  const pending = page.waitForRequest("**/api/mobile/terminals/*/input");
+  await page.getByRole("button", { name: "Esc", exact: true }).click();
+  await pending;
+  await page.getByRole("button", { name: "Tab", exact: true }).click();
+  const cancelled = page.waitForEvent("requestfailed", { predicate: req => req.url().endsWith("/input"), timeout: 3000 });
+  await page.getByRole("button", { name: "返回终端列表" }).click();
+  await cancelled;
+  await page.clock.fastForward(requestDeadlineMs(0) + 2000);
+  assert.deepEqual(inputs, ["\x1b", "\t", "\x1b"], "leaving drops queued keys");
+  assert.equal(offsets.length, 4, "leaving the terminal cancels its pending read");
 }
 
 async function deviceLogin(format) {

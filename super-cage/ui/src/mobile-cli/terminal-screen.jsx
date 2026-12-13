@@ -29,40 +29,50 @@ export default function TerminalScreen({ id, title, kind, ready, visible, onBack
   const term = useRef(null);
   const fit = useRef(null);
   const after = useRef(0);
-  const queue = useRef("");
-  const sending = useRef(false);
-  const alive = useRef(true);
+  const input = useRef(null);
   const ctrl = useRef(false);
   const lastSize = useRef("");
   const resend = useRef(null);
   const claim = useRef(null);
   const writer = useRef(null);
   const [ctrlOn, setCtrlOn] = useState(false);
+  const [inputError, setInputError] = useState("");
   const [state, setState] = useState({ connecting: true, closed: false, exit: null, error: "" });
   const [fontSize, setFontSize] = useState(() => Math.min(20, Math.max(10, Number(localStorage.getItem("super-cage-terminal-font")) || 13)));
   const [closing, setClosing] = useState(false);
   const [askClose, setAskClose] = useState(false);
 
-  const pump = async () => {
-    if (sending.current) return;
-    sending.current = true;
-    while (alive.current && queue.current) {
-      const chunk = takeInput(queue.current);
-      queue.current = queue.current.slice(chunk.length);
-      try { await terminals.input(id, chunk); }
-      catch (err) {
-        if (err.status === 429) { queue.current = chunk + queue.current; await sleep(200); continue; }
+  const send = async (data) => {
+    const pending = input.current;
+    if (!data || !pending) return;
+    pending.queue += data;
+    if (pending.sending) return;
+    pending.sending = true;
+    const { signal } = pending;
+    while (!signal.aborted && pending.queue) {
+      const chunk = takeInput(pending.queue);
+      pending.queue = pending.queue.slice(chunk.length);
+      try {
+        await terminals.input(id, chunk, { signal });
+        if (!signal.aborted) setInputError("");
+      } catch (err) {
+        if (signal.aborted) break;
+        // 429 means the terminal's queue did not accept this chunk.
+        // With a lost receipt, replaying even one Enter can run a command twice.
+        if (err.status === 429) { pending.queue = chunk + pending.queue; await sleep(200); continue; }
         if (accessDenied(err)) onDenied?.(err);
-        else setState((s) => ({ ...s, error: err.message }));
-        queue.current = "";
+        else setInputError(err.status ? err.message : "输入是否送达尚未确认，后续按键已取消。请核对终端内容后再输入。");
+        pending.queue = "";
       }
     }
-    sending.current = false;
+    pending.sending = false;
   };
-  const send = (data) => { if (!data) return; queue.current += data; void pump(); };
 
   useEffect(() => {
-    alive.current = true;
+    // A late response can only finish its own mount's queue.
+    const controller = new AbortController();
+    const pending = { signal: controller.signal, queue: "", sending: false };
+    input.current = pending;
     const t = new Terminal({ fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize, lineHeight: 1.12, cursorBlink: true,
       scrollback: 5000, theme: darkQuery.matches ? dark : light, allowProposedApi: true, macOptionIsMeta: true });
     const f = new FitAddon();
@@ -125,7 +135,9 @@ export default function TerminalScreen({ id, title, kind, ready, visible, onBack
     window.visualViewport?.addEventListener("resize", resize);
     requestAnimationFrame(resize);
     return () => {
-      alive.current = false; clearTimeout(timer); observer.disconnect();
+      input.current = null;
+      pending.queue = "";
+      controller.abort(); clearTimeout(timer); observer.disconnect();
       typing.removeEventListener("keydown", claim.current, true);
       typing.removeEventListener("input", claim.current, true);
       resend.current = claim.current = null; stopTouch(); writer.current.dispose(); writer.current = null;
@@ -215,6 +227,7 @@ export default function TerminalScreen({ id, title, kind, ready, visible, onBack
       {!state.closed && <button type="button" className="icon-button" aria-label="关闭终端" onClick={() => setAskClose(true)}><X size={18} /></button>}
     </header>
     {state.error && !state.closed && <p className="terminal-status" role="status">{state.error}</p>}
+    {inputError && !state.closed && <p className="terminal-status" role="alert">{inputError}</p>}
     <div className="terminal-host" ref={host} onClick={() => term.current?.focus()} />
     {!state.closed && <div className="key-bar" role="toolbar" aria-label="快捷按键" onPointerDown={(e) => e.preventDefault()}>
       {keys.map(([label, action]) => <button key={label} type="button" aria-pressed={label === "Ctrl" ? ctrlOn : undefined}
