@@ -1,0 +1,102 @@
+{
+  "start": "2026-12-13T05:23:51.849473+00:00",
+  "lock_sha": "da16ea2f2f6efdbcd385dc5ec93b5ab61a01b6eae9496033c6cafc816a08f045",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "recordlinkage": "0.16",
+    "jellyfish": "1.2.1"
+  },
+  "tools": {
+    "tools/corpus.py": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10",
+    "tools/corpus_extra.py": "d97e5027261eb4fe538f76dc605ab0e05e1d6b2fdc6f674494bce31f804e2d7b",
+    "tools/thread_query.py": "7d71142e96d10f2218896ffe9f8546f190387d3c8817c4768e45fd31d72678b4"
+  },
+  "distributions": {
+    "jellyfish-1.2.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "1a3ccff843822e7f3ad6f91662488a3630724c8587976bce114f3c7238e8ffa1",
+    "recordlinkage-0.16-py3-none-any.whl": "7ca404ab30435ea4b0ae2eda411f8dcc3c48186e152d3ca91fb525e8f6c0fd63"
+  },
+  "build": {
+    "argv": [
+      "tools/corpus.py",
+      "build"
+    ],
+    "utc": "2026-12-13T05:23:51.870998+00:00",
+    "wall_seconds": 3.3544240229999787,
+    "stdout_chars": 553,
+    "result": {
+      "files": {
+        "articles": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+        "comments": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+      },
+      "sqlite": "3.53.1",
+      "fts_integrity": "ok",
+      "counts": {
+        "article": {
+          "sources": 2234,
+          "text_chars": 2776274,
+          "empty_texts": 8,
+          "keys_present": 2145
+        },
+        "comment": {
+          "sources": 6254,
+          "text_chars": 236590,
+          "empty_texts": 20,
+          "keys_present": 0
+        }
+      },
+      "cache_bytes": 40071168,
+      "seconds": 3.27969
+    }
+  },
+  "enrich": {
+    "argv": [
+      "tools/corpus.py",
+      "enrich"
+    ],
+    "utc": "2026-12-13T05:23:55.225482+00:00",
+    "wall_seconds": 3.874208743000054,
+    "stdout_chars": 826,
+    "result": {
+      "config": {
+        "window": 5,
+        "chunk": 256,
+        "overlap": 32,
+        "features": 2097152,
+        "max_key": 20,
+        "version": 1
+      },
+      "signature": "e80000482cd49df2fbf307d4d78dda5708b1e9e4e4e5f22ccd2fed293a7a43d1",
+      "shards": [
+        {
+          "file": "0.npz",
+          "chunks": 21841,
+          "nnz": 6025132,
+          "matrix_bytes": 48289681
+        }
+      ],
+      "counts": {
+        "author_block": 1114,
+        "title_block": 142,
+        "text_block": 7,
+        "sorted_title": 4786,
+        "blocking": 1257,
+        "sorted_only": 4585,
+        "blocking_only": 1056,
+        "in_both": 201,
+        "union": 5842,
+        "sources_with_candidates": 2227,
+        "max_candidates": 23
+      },
+      "structure_seconds": 1.5084830029999239,
+      "sparse_seconds": 2.148657553000021,
+      "articles": 2234,
+      "all_possible_pairs": 2494261,
+      "extra_bytes": 48883895,
+      "seconds": 3.672115
+    }
+  }
+}
