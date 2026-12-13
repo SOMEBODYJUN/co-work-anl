@@ -92,7 +92,11 @@ export function ArchivedSessions({ request = desktopSessionRequest, ready, onRes
         const result = await request(request === desktopSessionRequest
           ? sessionListPath({ archived: true, providers: windowProviders }).replace(/^\/api\/cli/, "") : "/sessions?archived=true");
         if (live) {
-          const list = result.sessions || [];
+          // Older controllers may ignore providers. Keep their unrelated rows
+          // out of the Codex archive, including bulk restore and delete.
+          const rows = result.sessions || [];
+          const list = request === desktopSessionRequest && windowProviders === "codex"
+            ? rows.filter(isCodexSession) : rows;
           setSessions(list); setReadError(result.notice || "");
           setSelected(previous => new Set([...previous].filter(id => list.some(session => session.id === id))));
         }

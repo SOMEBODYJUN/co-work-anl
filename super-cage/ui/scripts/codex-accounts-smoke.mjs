@@ -3,7 +3,7 @@ import { createWorkbench } from "./workbench-fixture.mjs";
 
 // Codex account panel, terminal menu entry and terminal account labels.
 const now = Math.floor(Date.now() / 1000);
-for (const system of ["debian-13", "macos"]) {
+for (const [system, installed] of [["debian-13", true], ["debian-13", false], ["macos", false]]) {
   const linux = system === "debian-13";
   const accounts = [
     { id: "a".repeat(24), label: "工作账号", email: "work@example.invalid", plan: "pro", enabled: true, status: "ready",
@@ -13,16 +13,18 @@ for (const system of ["debian-13", "macos"]) {
     { id: "b".repeat(24), label: "备用账号", email: "spare@example.invalid", enabled: true, status: "signed_out" },
   ];
   const posts = [], starts = [];
+  let refuseLogin = true;
+  let accountReads = 0;
   const scheduling = { mode: "balanced", switch_policy: "ask" };
   const { page, state, browser, errors } = await createWorkbench({
     beforeNavigate: async (page, state) => {
       state.account.guest_system = state.status.guest_system = system;
       state.status.ready = state.status.vm_running = true;
-      // Codex surfaces follow presence on a Linux guest: this environment has Codex.
-      if (linux) state.status.clients = ["codex"];
+      state.status.clients = installed ? ["codex"] : [];
       await page.route("**/api/codex-accounts*", async (route) => {
         const body = route.request().postDataJSON();
-        if (body) {
+        if (!body) accountReads++;
+        else {
           posts.push(body);
           assert.ok(["update", "scheduling", "select", "refresh", "usage_panel", "remove"].includes(body.action), body.action);
           if (body.action === "scheduling") Object.assign(scheduling, body.scheduling);
@@ -37,6 +39,10 @@ for (const system of ["debian-13", "macos"]) {
       await page.route("**/api/terminals", async (route) => {
         const body = route.request().postDataJSON();
         if (!body) return route.fulfill({ json: state.terminals });
+        if (body.kind === "codex-login" && refuseLogin) {
+          refuseLogin = false;
+          return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "登录终端正在关闭，请稍后重试。" });
+        }
         starts.push(body);
         const terminal = { id: "t" + starts.length, title: body.kind === "codex-login" ? "Codex 账号登录" : "Codex " + starts.length, kind: body.kind,
           workspace: body.workspace, codex_account_id: body.kind === "codex" ? accounts[0].id : body.codex_account_id || "c".repeat(24),
@@ -51,16 +57,27 @@ for (const system of ["debian-13", "macos"]) {
     await nav.getByRole("button", { name: /^账号管理(?:\s*\d+)?$/ }).click();
     const panel = page.getByRole("main", { name: "账号管理", exact: true });
     await panel.waitFor();
-    if (!linux) {
-      assert.equal(await panel.getByRole("region", { name: "Codex 账号管理" }).count(), 0);
+    const profiles = panel.getByRole("region", { name: "Codex 账号管理" });
+    if (!installed) {
+      if (linux) {
+        await panel.getByRole("button", { name: "打开 Codex CLI 设置" }).waitFor();
+        assert.equal(await profiles.count(), 0);
+        assert.equal(accountReads, 0, "missing CLI never triggers account detection");
+      } else {
+        await profiles.getByText(/Codex 账号目前只支持 Linux 环境/).waitFor();
+        assert.ok(await profiles.getByRole("button", { name: "登录新账号" }).isDisabled());
+      }
+      assert.deepEqual(starts, []);
+      assert.deepEqual(posts, []);
       await nav.getByRole("button", { name: "工作台", exact: true }).click();
       await page.getByRole("button", { name: /^在 .* 新建终端$/ }).click();
-      await page.getByRole("menuitem", { name: /Claude 终端$/ }).waitFor();
-      assert.equal(await page.getByRole("menuitem", { name: /Codex 终端$/ }).count(), 0, "Codex terminal offered on a native guest");
+      await page.getByRole("menuitem", { name: "普通终端", exact: true }).waitFor();
+      assert.equal(await page.getByRole("menuitem", { name: /Claude|Codex (终端|会话)/ }).count(), 0);
       assert.deepEqual(errors, []);
       continue;
     }
-    await panel.getByRole("tab", { name: /^Codex/ }).click();
+    await profiles.waitFor();
+    assert.equal(await panel.getByRole("tab").count(), 0, "the Codex panel opens directly");
     const work = panel.getByRole("article", { name: "工作账号", exact: true });
     await panel.getByText("调度设置 · 均衡分配", { exact: true }).click();
     const strategy = panel.getByRole("combobox", { name: "新会话分配" });
@@ -102,7 +119,11 @@ for (const system of ["debian-13", "macos"]) {
     await confirm.getByRole("button", { name: "移除账号", exact: true }).click();
     await spare.waitFor({ state: "detached" });
     assert.equal(accounts.length, 1);
-    await panel.getByRole("button", { name: "登录新账号" }).click();
+    const login = panel.getByRole("button", { name: "登录新账号" });
+    await login.click();
+    await panel.getByRole("alert").filter({ hasText: "登录终端正在关闭，请稍后重试。" }).waitFor();
+    assert.equal(state.terminals.length, 0, "a refused login leaves no orphaned terminal");
+    await login.click();
     await page.getByRole("tab", { name: /Codex 账号登录/ }).waitFor();
     assert.deepEqual(starts.at(-1), { workspace: starts.at(-1).workspace, kind: "codex-login" });
     await page.getByText("Codex 登录 · 新账号登录").first().waitFor();

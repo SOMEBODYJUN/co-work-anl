@@ -37,6 +37,20 @@ test("the list honours providers like the server", async () => {
   assert.equal((await json(state, "GET", list + "&archived=true")).sessions.length, 0);
 });
 
+test("Codex-only requests exclude legacy rows from the current list and archive", async () => {
+  const state = { ...fresh(), claudeSessions: [{ id: "legacy" }, { id: "retired", archived: true }] };
+  seedCodexSessions(state)[0].archived = true;
+  assert.equal((await json(state, "GET", list)).sessions[0].id, "legacy");
+  const codex = "/api/cli/sessions?providers=codex";
+  const current = await json(state, "GET", codex);
+  assert.equal(current.capabilities.codex_sessions, true);
+  assert.deepEqual(current.sessions.map(row => row.id), ids.slice(1));
+  const archived = await json(state, "GET", codex + "&archived=true");
+  assert.deepEqual(archived.sessions.map(row => row.id), [ids[0]]);
+  state.codexOlderServer = true;
+  assert.deepEqual((await json(state, "GET", codex)).sessions, [{ id: "legacy" }]);
+});
+
 test("the revision follows the list and a held list waits", async () => {
   const state = fresh();
   const first = await json(state, "GET", list);

@@ -14,7 +14,7 @@ import { READONLY_REASONS } from "../src/session-provider.mjs";
 
 const output = process.env.CAGE_TEST_CAPTURE || "/tmp/cage-codex-sessions";
 await mkdir(output, { recursive: true });
-const url = process.env.CAGE_UI_URL || "http://127.0.0.1:5235";
+const url = process.env.CAGE_UI_URL || "http://127.0.0.1:5198";
 const title = { idle: "整理登录流程", desktop: "电脑上打开的会话", phone: "手机上运行的一轮", external: "其他进程中打开" };
 const rowName = (text) => new RegExp("^" + text);
 const checks = [];
@@ -22,6 +22,7 @@ const checks = [];
 for (const mode of ["light", "dark"]) {
   let state;
   const lists = [];
+  const held = (query) => /^[0-9a-f]{32}$/.test(query.get("after")) && query.get("wait") === "25";
   const { browser, page, errors } = await createWorkbench({
     url, codexSessions: true, viewport: { width: 1440, height: 900 },
     beforeNavigate: async (page, value) => {
@@ -29,11 +30,13 @@ for (const mode of ["light", "dark"]) {
       state.appearance.mode = mode;
       page.on("request", (request) => {
         const address = new URL(request.url());
-        if (address.pathname === "/api/cli/sessions") lists.push(address.search);
+        if (address.pathname !== "/api/cli/sessions") return;
+        lists.push(address.searchParams);
       });
       // Codex surfaces follow presence: this environment has Codex.
-      Object.assign(state.status, { ready: true, vm_running: true, clients: ["codex"],
+      Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13", clients: ["codex"],
         safety: { gate: { mode: "open", until: new Date(Date.now() + 6 * 3600000).toISOString() } } });
+      state.codexHoldMs = 1000;
       const workspace = state.status.projects[0];
       state.claudeSessions = [{ id: "claude-1", workspace, title: "重构桌面工作台的视觉语言与组件层", updated_at: new Date(Date.now() - 180000).toISOString() }];
       await page.route("**/api/audio", (route) => route.fulfill({ json: { format: "s16le", sample_rate: 48000, channels: 2 } }));
@@ -49,8 +52,8 @@ for (const mode of ["light", "dark"]) {
   const sidebar = page.locator(".workspace-sidebar");
   const requests = (match) => state.requests.filter(match);
   try {
-    // 1. The list: four owner states beside a Claude session, held by the server.
-    await page.getByRole("heading", { name: "Super Cage 环境已就绪" }).waitFor();
+    // 1. The desktop requests only Codex, even with old sessions on disk.
+    await page.getByRole("heading", { name: "Codex Cage 环境已就绪" }).waitFor();
     for (const name of [title.idle, title.phone, title.external]) await sidebar.getByRole("button", { name: rowName(name) }).waitFor();
     await sidebar.getByRole("tab", { name: rowName(title.desktop) }).waitFor();
     assert.equal(await sidebar.getByRole("button", { name: rowName(title.phone) }).isDisabled(), false, "a phone-owned Codex row stays clickable");
@@ -58,9 +61,11 @@ for (const mode of ["light", "dark"]) {
     assert.equal(await sidebar.locator('[data-tab-id$="c0d3c0d3-0000-4000-8000-000000000003"] .session-owner-chip').textContent(), "手机");
     assert.equal(await sidebar.locator('[data-tab-id$="c0d3c0d3-0000-4000-8000-000000000004"] .session-owner-chip').textContent(), "外部");
     assert.ok(await sidebar.locator('[data-tab-id$="c0d3c0d3-0000-4000-8000-000000000003"] .provider-mark-codex').count(), "Codex rows carry the Codex mark");
-    await page.waitForTimeout(1500);
-    assert.ok(lists[0].includes("providers=claude%2Ccodex"), "the desktop asks for both providers");
-    assert.ok(lists.some((search) => /after=[0-9a-f]{32}/.test(search) && search.includes("wait=25")), "the list is then held by the server");
+    assert.equal(await sidebar.getByText(state.claudeSessions[0].title).count(), 0);
+    if (!lists.some(held)) await page.waitForRequest((request) => {
+      const address = new URL(request.url());
+      return address.pathname === "/api/cli/sessions" && held(address.searchParams);
+    });
     const home = page.locator(".home-recent");
     await home.getByRole("button", { name: "继续会话「" + title.phone + "」" }).waitFor();
     await both("list");
@@ -148,7 +153,8 @@ for (const mode of ["light", "dark"]) {
     checks.push(mode + ": closing a live bound tab archives after the confirm");
 
     // 6. Restore it, and purge the external one, from the archived list.
-    await sidebar.locator('[data-tab-id$="000000000004"]').hover();
+    // Keep the row's actions visible while the sidebar settles after closing the tab.
+    await sidebar.getByRole("button", { name: rowName(title.external) }).focus();
     await sidebar.locator('[data-tab-id$="000000000004"]').getByRole("button", { name: "归档" }).click();
     await page.getByRole("dialog").getByText(/不会停止其他进程中的 Codex/).waitFor();
     await page.getByRole("dialog").getByRole("button", { name: "归档会话" }).click();
@@ -193,7 +199,7 @@ for (const mode of ["light", "dark"]) {
     state.terminalDrawMs = 4000;
     await sessionMenu.getByRole("menuitem", { name: "Codex 会话" }).click();
     const making = await made;
-    assert.equal(new URL(making.url()).searchParams.get("providers"), "claude,codex", "the menu opts in to sessions");
+    assert.equal(new URL(making.url()).searchParams.get("providers"), "codex", "the menu opts in to Codex sessions");
     assert.equal(JSON.parse(making.postData()).kind, "codex");
     const madeTab = sidebar.getByRole("tab", { name: rowName("新 Codex 会话") });
     await madeTab.waitFor();
@@ -208,11 +214,15 @@ for (const mode of ["light", "dark"]) {
 
     // 8. An older server: no capabilities, no Codex rows, today's plain Codex terminal.
     state.codexOlderServer = true;
-    await page.reload();
-    await page.getByRole("heading", { name: "Super Cage 环境已就绪" }).waitFor();
-    await page.waitForTimeout(800);
-    assert.equal(await sidebar.getByRole("button", { name: rowName(title.phone) }).count(), 0, "no Codex rows from an older server");
+    const legacyArchive = { ...state.claudeSessions[0], id: "legacy-archive", title: "旧版归档记录", archived: true };
+    state.claudeSessions.push(legacyArchive);
     const before = lists.length;
+    await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === "/api/cli/sessions" && response.status() === 200),
+      page.reload(),
+    ]);
+    await page.getByRole("heading", { name: "Codex Cage 环境已就绪" }).waitFor();
+    assert.equal(await sidebar.getByRole("button", { name: rowName(title.phone) }).count(), 0, "no Codex rows from an older server");
     await page.locator('[data-terminal-location="start"]').click();
     const menu = page.getByRole("menu", { name: "新建终端" });
     await menu.getByRole("menuitem", { name: "Codex 终端" }).waitFor();
@@ -222,8 +232,17 @@ for (const mode of ["light", "dark"]) {
     const request = await created;
     assert.equal(new URL(request.url()).search, "", "an older server gets today's request");
     assert.equal(JSON.parse(request.postData()).kind, "codex");
-    assert.ok(lists.slice(before).every((search) => !search.includes("wait=")), "no held list for an older server");
-    checks.push(mode + ": older server keeps the plain Codex terminal");
+    assert.equal(await sidebar.getByText(state.claudeSessions[0].title).count(), 0, "legacy rows stay hidden");
+    await page.getByRole("button", { name: "设置", exact: true }).click();
+    await page.getByRole("navigation", { name: "设置分组" }).getByRole("button", { name: "已归档会话", exact: true }).click();
+    await archive.getByText("暂无已归档会话。", { exact: true }).waitFor();
+    assert.equal(await archive.getByText(legacyArchive.title).count(), 0);
+    assert.equal(await archive.getByRole("button", { name: /删除|取消归档/ }).count(), 0);
+    assert.equal(requests(r => r.path.includes(legacyArchive.id)).length, 0);
+    assert.ok(lists.slice(before).every((query) => !query.has("wait")), "no held list for an older server");
+    assert.ok(lists.slice(before).some((query) => query.get("archived") === "true"), "the archive was requested");
+    for (const query of lists) assert.deepEqual(query.getAll("providers"), ["codex"]);
+    checks.push(mode + ": older server keeps the plain Codex terminal and hides unrelated archives");
     assert.deepEqual(errors, []);
   } catch (error) {
     console.error(mode + ": failed after", checks.at(-1) || "the start");

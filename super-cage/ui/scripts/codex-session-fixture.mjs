@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 
 // Mocked Codex sessions for UI fixtures, one per owner state. Replies follow the
 // workbench contract (internal/workbench/codex_sessions.go, mobile_cli_http.go):
-// the desktop list carries Codex rows and "capabilities" only when asked with
-// ?providers=claude,codex; /open on a desktop path binds a Codex terminal.
+// a desktop request naming only Codex excludes legacy sessions. /open on a
+// desktop path binds a Codex terminal.
 const defaultProject = "/Users/shihao/.claude-cage-workspace";
 const at = "2026-11-20T10:00:00Z";
 const turn = (id, prompt, text, status = "completed") => ({ id, prompt, text, status });
@@ -79,8 +79,9 @@ function listAnswer(state, url) {
   // An older server ignores providers, after and wait: Claude rows only, no
   // capabilities, no revision.
   if (state.codexOlderServer) return { sessions: (state.claudeSessions || []).filter((item) => Boolean(item.archived) === archived), notice: "" };
-  const codex = providers.length === 1 && providers[0].split(",").includes("codex");
-  const claude = (state.claudeSessions || []).filter((item) => Boolean(item.archived) === archived);
+  const requested = (providers[0] ?? "claude").split(",");
+  const codex = requested.includes("codex");
+  const claude = requested.includes("claude") ? (state.claudeSessions || []).filter((item) => Boolean(item.archived) === archived) : [];
   const answer = { sessions: [...claude, ...(codex ? sessions.filter((item) => Boolean(item.archived) === archived).map(summary) : [])], notice: "" };
   if (codex) answer.capabilities = { codex_sessions: state.codexMenuSessions !== false, codex_cli: { installed: true, complete: true, version: "0.171.0", resume: true, no_daemon: true, resume_no_daemon: true, delete: true, writer_locks: true } };
   answer.revision = revisionOf(answer);
@@ -178,7 +179,7 @@ export async function codexSessionsRoute(route, request, url, body, state) {
   return text(route, 404, "404 page not found");
 }
 
-// POST /api/terminals?providers=claude,codex {kind:"codex"}: the menu makes a
+// POST /api/terminals?providers=codex {kind:"codex"}: the menu makes a
 // session with its terminal bound at once (codex_sessions only).
 export function codexMenuTerminal(state, body) {
   const sessions = seedCodexSessions(state);
