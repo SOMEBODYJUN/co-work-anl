@@ -1320,6 +1320,7 @@ function App() {
         }
         if (next.ready) {
           const supportsBrowser = guestCapability(next, "browser");
+          const browserAtPoll = browserSnapshot.current;
           const fetchBrowser = supportsBrowser && !next.environment_update_required && (!browserStreamReady.current || !initialized.current);
           if (!supportsBrowser) setBrowserError("");
           terminalPolls++;
@@ -1331,7 +1332,7 @@ function App() {
               if (live) setBrowserError("");
               return result;
             }).catch(error => {
-              if (live) setBrowserError(next.guest_system === "macos" ? "请在环境设置中同步 macOS 组件，并确认已登录客机图形账户。" : error.message);
+              if (live && browserSnapshot.current === browserAtPoll) setBrowserError(next.guest_system === "macos" ? "请在环境设置中同步 macOS 组件，并确认已登录客机图形账户。" : error.message);
               return null;
             }) : null,
             readTerminals ? api("/terminals") : null,
@@ -1344,7 +1345,6 @@ function App() {
             terminalPolls = 0;
           }
           const t = terminalItems;
-          const b = supportsBrowser ? browserResult || browserSnapshot.current : { tabs: [] };
           const legacyMetadata = readLocal(clientStorageKey("cage-tab-layout"), {})[next.environment_identity_directory || next.environment_directory || next.workspace] || {};
           for (const item of t) {
             if (!live || terminalListVersion.current !== version) break;
@@ -1363,6 +1363,10 @@ function App() {
             refreshStatus.current?.();
             return;
           }
+          // A reconnected stream may have removed tabs while the terminal
+          // list or its metadata was loading. Keep that newer snapshot.
+          const b = !supportsBrowser ? { tabs: [] }
+            : browserResult && browserSnapshot.current === browserAtPoll ? browserResult : browserSnapshot.current;
           browserSnapshot.current = b;
           setBrowser(previous => keepSame(previous, b));
           const all = [

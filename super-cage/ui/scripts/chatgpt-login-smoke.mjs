@@ -200,7 +200,13 @@ try {
   await saveFocus({ terminal: terminal.id });
   const list = Promise.withResolvers();
   await page.route("**/api/terminals", route => list.promise.then(() => route.fallback()), { times: 1 });
+  // The HTTP snapshot still has a tab removed by the first stream event.
+  state.tabs.push({ id: "stale", kind: "web", title: "重连前的网页", url: "https://example.com/stale" });
+  const initialTabs = page.waitForResponse("**/api/browser/tabs");
   await reloadWithStream();
+  await (await initialTabs).finished();
+  await page.evaluate(() => window.desktopBrowserEvents.onopen());
+  state.tabs.pop();
   await sendState({ desktopFocus: true, desktopApp: "firefox", deviceLogin: false });
   await firefox.waitFor();
   list.resolve();
@@ -216,6 +222,9 @@ try {
   const lastPage = state.tabs[0];
   await openBrowser.click();
   await closeBrowser.waitFor();
+  await page.getByRole("tab", { name: lastPage.title }).waitFor();
+  assert.equal(await page.getByRole("tab", { name: "重连前的网页" }).count(), 0,
+    "a delayed terminal list must not restore a tab already removed by the stream");
   state.tabs = [];
   state.active = "";
   await sendState({});
