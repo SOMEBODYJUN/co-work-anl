@@ -365,7 +365,9 @@ func (m *codexAccountManager) finish(id string, call *claudeRefresh, err error) 
 func (s *Server) recoverCodexPending(ctx context.Context, id string, force bool) error {
 	m := &s.codexAccounts
 	m.mu.Lock()
-	recent := time.Since(m.attempted[id]) < time.Minute
+	// claim records the attempt before the guest answers. A panel read
+	// after the login terminal exits should join that check.
+	recent := m.refreshing[id] == nil && time.Since(m.attempted[id]) < time.Minute
 	m.mu.Unlock()
 	if !force && recent {
 		return nil

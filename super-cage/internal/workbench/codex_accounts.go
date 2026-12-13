@@ -318,7 +318,10 @@ func (a codexAccount) headroom(now time.Time) (float64, bool) {
 // terminal then uses the environment's own ~/.codex login, as before.
 func (s *Server) selectCodexAccount(requestedID string, login bool, workspace string) (codexSelection, error) {
 	var empty codexSelection
-	if !login && requestedID != "" && requestedID != "auto" {
+	if !login && requestedID == "auto" {
+		requestedID = ""
+	}
+	if !login && requestedID != "" {
 		return empty, errors.New("Codex 终端会自动分配账号")
 	}
 	m := &s.codexAccounts
@@ -326,13 +329,16 @@ func (s *Server) selectCodexAccount(requestedID string, login bool, workspace st
 	list, err := s.loadCodexAccounts()
 	if err == nil && list.PendingLogin != "" && requestedID == "" && !s.codexLoginActive(list.PendingLogin) {
 		m.mu.Unlock()
-		// Record a login that completed before a controller restart or lock
-		// before a new login could write into the same guest directory. This
-		// waits for a background check of that directory that is under way.
-		if epoch, ok := s.account.access(); ok {
-			if probeErr := s.recoverCodexPending(epoch, list.PendingLogin, login); login && probeErr != nil {
-				return empty, probeErr
-			}
+		// The terminal can finish before the first account is recorded.
+		// Join its confirmation or retry a failed probe before falling back
+		// to ~/.codex, just as before reusing the pending login directory.
+		epoch, ok := s.account.access()
+		if !ok {
+			return empty, errClaudeAccessLost
+		}
+		requireCheck := login || len(list.Accounts) == 0
+		if probeErr := s.recoverCodexPending(epoch, list.PendingLogin, requireCheck); requireCheck && probeErr != nil {
+			return empty, probeErr
 		}
 		m.mu.Lock()
 		list, err = s.loadCodexAccounts()

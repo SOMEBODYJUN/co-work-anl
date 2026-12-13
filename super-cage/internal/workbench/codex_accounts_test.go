@@ -353,6 +353,103 @@ func TestCodexDeviceLoginAddsAccountOnce(t *testing.T) {
 	}
 }
 
+func TestCodexCageSessionWaitsForDeviceLoginConfirmation(t *testing.T) {
+	s := testServer(t)
+	s.ready = true
+	login, err := s.selectCodexAccount("", true, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	entered, release := make(chan struct{}), make(chan struct{})
+	owner := codexGuestSnapshot{LoggedIn: true, AuthMode: "chatgpt", Email: "owner@example.test", Organization: "workspace"}
+	s.codexAccounts.probe = func(ctx context.Context, id string) (codexGuestSnapshot, error) {
+		if id == "default" {
+			return codexGuestSnapshot{}, nil
+		}
+		close(entered)
+		select {
+		case <-release:
+			return owner, nil
+		case <-ctx.Done():
+			return codexGuestSnapshot{}, ctx.Err()
+		}
+	}
+	confirmed := make(chan error, 1)
+	go func() { confirmed <- s.confirmCodexLogin(t.Context(), login.ID) }()
+	<-entered
+	// Both the panel's automatic read and a new session can arrive after
+	// the terminal has closed but before its identity probe finishes.
+	panel := make(chan codexPanel, 1)
+	go func() {
+		view, _, err := s.codexPanelView(t.Context())
+		if err != nil {
+			t.Error(err)
+		}
+		panel <- view
+	}()
+	chosen := make(chan codexSelection, 1)
+	go func() {
+		selection, err := s.selectCodexAccount("", false, "")
+		if err != nil {
+			t.Error(err)
+		}
+		chosen <- selection
+	}()
+	select {
+	case <-chosen:
+		close(release)
+		t.Fatal("a new session selected an account before login confirmation")
+	case <-panel:
+		close(release)
+		t.Fatal("the panel returned before login confirmation")
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(release)
+	if err := <-confirmed; err != nil {
+		t.Fatal(err)
+	}
+	if selection := <-chosen; selection.ID != login.ID || selection.Subject != owner.subject() {
+		t.Fatalf("new session did not use the confirmed login: %+v", selection)
+	}
+	if view := <-panel; len(view.Accounts) != 1 || view.Accounts[0].ID != login.ID || view.LoginPending {
+		t.Fatalf("panel missed the confirmed login: %+v", view)
+	}
+}
+
+func TestCodexCageFirstSessionRetriesFailedLoginCheck(t *testing.T) {
+	s := testServer(t)
+	probeErr := errors.New("guest unavailable")
+	s.codexAccounts.probe = func(context.Context, string) (codexGuestSnapshot, error) {
+		return codexGuestSnapshot{LoggedIn: true, Email: "owner@example.test"}, probeErr
+	}
+	// An environment with no managed login still works without the helper.
+	if selection, err := s.selectCodexAccount("auto", false, ""); err != nil || selection.ID != "" {
+		t.Fatalf("default login unavailable: %+v %v", selection, err)
+	}
+	login, err := s.selectCodexAccount("", true, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.confirmCodexLogin(t.Context(), login.ID); err == nil {
+		t.Fatal("missing probe error")
+	}
+	if _, err = s.selectCodexAccount("auto", false, ""); err == nil {
+		t.Fatal("failed first login check silently selected the default account")
+	}
+	probeErr = nil
+	if selection, err := s.selectCodexAccount("", false, ""); err != nil || selection.ID != login.ID {
+		t.Fatalf("retry did not recover the pending login: %+v %v", selection, err)
+	}
+	// Signing back into a known account is independent of another draft.
+	if _, err = s.selectCodexAccount("", true, ""); err != nil {
+		t.Fatal(err)
+	}
+	probeErr = errors.New("unrelated check unavailable")
+	if selection, err := s.selectCodexAccount(login.ID, true, ""); err != nil || selection.ID != login.ID {
+		t.Fatalf("unrelated pending login blocked a known account: %+v %v", selection, err)
+	}
+}
+
 func TestCodexLoginRecordsPendingSignInBeforeReusingItsDirectory(t *testing.T) {
 	s := testServer(t)
 	s.ready = true
