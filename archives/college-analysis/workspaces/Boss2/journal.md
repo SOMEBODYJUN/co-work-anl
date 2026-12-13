@@ -11,3 +11,7 @@
 使用附带 work.py 在独立 clone 从远端 fe6c477 恢复 Boss2，返回 runtime-ready-problem-not-started，个人档案已存在；clone 绑定 Boss2，任务仍待分配。Boss1 已在另一 clone 保存技术方案纠正及自己的日志，本 clone 从原基线提交本日志，用于实际核对同步保存能保留双方改动。
 
 本记录是工作区核验，没有接受或执行新 A/B/C 正式研究。下一步：checkpoint 后互查双方远端日志与方案，按用户分配的问题更新 TASK。
+
+## 用户正式启动 Work B
+
+Boss2 从已发布的 `14ee244` 恢复。三席 `gpt-6.3-astra` / `xhigh` 已分别开始语义变量、原文补测和上游方法适配。当前进展和续接入口见 [Work B](../../../../research/B/20261213_quant_study/RESUME.md)。先保存实物，再按可追溯的新观测、数学结果与独立验证判断完成度。
