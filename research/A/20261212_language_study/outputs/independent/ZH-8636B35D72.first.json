@@ -1,0 +1,282 @@
+{
+  "source_id": "ZH-8636B35D72",
+  "source_sha": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97",
+  "materials_article_sha256": "511ef856928af9e4eae66e38bce8d81fa1e5210de27fa19c6f99f7c075111663",
+  "input_sha256": "7a746e0a922db3211a3fe6552316734aaa4f7a2e8ea4cc9e7a3a11839acc6964",
+  "reader": {
+    "agent": "/root/holdout_independent_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main派工",
+    "role": "independent",
+    "handoff": "第1、2篇由前次同臂研究者锁定，仅历史交接，未读其原文或判断。第3至24篇由本次独立新会话首读。"
+  },
+  "read_sources": [
+    "ZH-8636B35D72"
+  ],
+  "read_sha": {
+    "ZH-8636B35D72": "029bf81641795346421f4bf8b6c4a0b9f1352d23d9003e857262792eb26aba97"
+  },
+  "citation_index": "Unicode, 0-based, [start,end), in indicated input field",
+  "process": "题为“菊厂计算架构面试问题”的校招备考帖，作者从面试官角度提前放出三组开放题，说明想听到怎样的推理。两题围绕受限芯片设计，一题转为大规模动态调度。全文无具体应聘者作答和聘用结果。",
+  "claims": [
+    {
+      "id": "I01",
+      "subject": "作者对架构师候选人",
+      "object": "拟考察能力",
+      "stage": "校招前",
+      "kind": "作者自述与修辞",
+      "statement": "称不怕查资料，重思辨、权衡、空间思维、“扯皮”和回答长度，用能否连续讲半小时及Agent停顿、RSI类比表达要求。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 13,
+          "end": 23,
+          "quote": "准备让我面试的同学们"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 47,
+          "end": 55,
+          "quote": "不怕你们去查资料"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 63,
+          "end": 90,
+          "quote": "思辨能力，Trade Off能力，空间思维和扯皮的能力"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 124,
+          "end": 133,
+          "quote": "讲半个小时而不会断"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 180,
+          "end": 192,
+          "quote": "脑袋里面的RSI也很重要"
+        }
+      ],
+      "basis_and_limits": "面试官身份是自我呈现。“菊厂”沿用标题，未证公司正式题库、面试时长硬线或现场可查资料，RSI未释。"
+    },
+    {
+      "id": "I02",
+      "subject": "题一虚拟首席架构师",
+      "object": "高延时不可靠DDR",
+      "stage": "设计权衡",
+      "kind": "假设题及计算",
+      "statement": "叙事写延迟大于1000周期，参数表取1000；2 GHz下每周期0.5ns，取值对应约500ns，严格大于则更久。带宽25.6 GB/s，行64字节，随机位翻转、突发错及偶发访问失败，面积功耗受限，问如何改架构或微架构同时保性能和数据可信。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 259,
+          "end": 274,
+          "quote": "访存时延大于1000cycle"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 349,
+          "end": 383,
+          "quote": "2 GHzDDR 访问延迟1000 cycles（约 500 ns）"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 383,
+          "end": 416,
+          "quote": "DDR 带宽25.6 GB/sCache Line64 Bytes"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 425,
+          "end": 448,
+          "quote": "随机 bit flip、突发错误及偶发访问失败"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 461,
+          "end": 469,
+          "quote": "不能无限增加资源"
+        }
+      ],
+      "basis_and_limits": "均属假设而非实测，题面两种延迟口径保留。"
+    },
+    {
+      "id": "I03",
+      "subject": "题二虚拟架构师",
+      "object": "香山逻辑折叠",
+      "stage": "两层及三层",
+      "kind": "假设题",
+      "statement": "标题借韬定律问两层和三层，展开部分明确上下两层逻辑芯片，兼顾功能、性能、功耗和散热。前两题都用年终奖和PPA的关系强化权衡。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 528,
+          "end": 538,
+          "quote": "两层，三层该怎么折叠"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 572,
+          "end": 580,
+          "quote": "上下两层逻辑芯片"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 586,
+          "end": 597,
+          "quote": "功能，性能，功耗，散热"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 633,
+          "end": 649,
+          "quote": "香山处理器PPA成指数级平方关系"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 479,
+          "end": 497,
+          "quote": "做出来的处理器PPA成指数级平方关系"
+        }
+      ],
+      "basis_and_limits": "三层未给同等细则，奖金为激励式设定，不据模糊措辞构造公式或实际薪酬。"
+    },
+    {
+      "id": "I04",
+      "subject": "题三候选人",
+      "object": "半日体检调度",
+      "stage": "计划与实时改派",
+      "kind": "假设题与计算",
+      "statement": "设20万员工住回龙观、天通苑，同一上午乘地铁去不同三甲医院各做八项，即需完成160万人次项目。分配医院、时间、路线、顺序，平抑站点集中，医生设备检查室随时不过订；按到达进度动态更新个人指引，处理迟到、缺证、争执、停机及地铁延误。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 664,
+          "end": 683,
+          "quote": "超大规模资源约束下的MOE实时调度系统"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 884,
+          "end": 912,
+          "quote": "20 万人分配医院、出发时间、地铁路线以及八项检查的顺序"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 929,
+          "end": 941,
+          "quote": "在任何时刻不会被过量预约"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 996,
+          "end": 1027,
+          "quote": "在忘带身份证、医患争执、设备停机、地铁延误等异常情况下重新调度"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 1061,
+          "end": 1081,
+          "quote": "20 万名员工在当天上午全部完成八项体检"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 1097,
+          "end": 1105,
+          "quote": "卓越金牌个人成就"
+        }
+      ],
+      "basis_and_limits": "MOE是标题标签，题面未限定实现，容量、服务时长及异常界限不足以证明目标可达。奖励也属于题境。"
+    },
+    {
+      "id": "I05",
+      "subject": "研究者",
+      "object": "三题共同考点",
+      "stage": "面试准备",
+      "kind": "支持性推断",
+      "statement": "允许事前查、开放作答且题题有竞争目标和有限资源，支持考察能否主动辨条件、说明取舍并持续论证。第三题更可试探跨场景迁移与指出不可保证条件的能力。",
+      "evidence": [
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 24,
+          "end": 38,
+          "quote": "看看如何回答这些开放性的问题"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 68,
+          "end": 79,
+          "quote": "Trade Off能力"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 448,
+          "end": 460,
+          "quote": "面积与功耗受工艺条件限制"
+        },
+        {
+          "source_id": "ZH-8636B35D72",
+          "field": "text",
+          "start": 786,
+          "end": 804,
+          "quote": "医院的医生、检查设备和接待能力均有限"
+        }
+      ],
+      "basis_and_limits": "迁移与质疑可行性属推断，未公布评分或标准答案，也可能只是吸引讨论。"
+    }
+  ],
+  "questions": [
+    {
+      "question": "真实面试会怎样追问资源上限或无法保证的条件？",
+      "change_evidence": "有时间顺序的面试回忆、评分反馈可区分强调连续表达、约束推理或仅为公开练习。",
+      "query": "菊厂 计算架构 校招 香山 体检 调度 追问",
+      "executed": false
+    }
+  ],
+  "uncertainties": [
+    "无真实性验证、实际出题场次或录用信息。"
+  ],
+  "research_value": "保留招聘侧自述的能力目标与具体任务约束的对应，可区分公开练习、回答要求和实际选拔证据。",
+  "cost": {
+    "start_utc": "2026-12-13T04:48:19.820947+00:00",
+    "end_utc": "2026-12-13T04:48:48.854327+00:00",
+    "elapsed_seconds": 29.03338,
+    "article_chars": 1112,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "display_chars": 1315,
+    "commands": [
+      "python3 logs/holdout_independent_resume/record.py read 10",
+      "python3 logs/holdout_independent_resume/record.py lock 10"
+    ],
+    "tokens": null,
+    "amount": null,
+    "scope": "首次完整展示至提交首读判断。字符为展示的完整输入（含元信息），不含共同背景和调用命令本身。失败另记。"
+  }
+}
