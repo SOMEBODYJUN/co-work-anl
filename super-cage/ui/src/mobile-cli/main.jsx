@@ -295,7 +295,7 @@ function App() {
         id: crypto.randomUUID(), workspace: target.path, ...(catalog.shared_sessions && kind === "claude" ? {shared:true} : {}),
         ...(kind === "codex" ? {provider:"codex"} : {}),
       };
-      const session = await request("/sessions", { body: createRequest.current });
+      const session = await requestSessionAction("/sessions", { body: createRequest.current });
       createRequest.current = null;
       if (generation !== pageGeneration.current) return false;
       updateSession(session);
@@ -305,8 +305,12 @@ function App() {
       return true;
     } catch (error) {
       if (generation !== pageGeneration.current) return false;
-      if (error.status && error.status < 500) createRequest.current = null;
-      if (accessDenied(error)) restricted(error); else setCreateError(error.message);
+      // The host may have created the session before the response was lost.
+      // A retry with that same ID returns the original session.
+      const uncertain = retryableSessionError(error);
+      if (!uncertain) createRequest.current = null;
+      if (accessDenied(error)) restricted(error);
+      else setCreateError(uncertain ? `${error.message} 创建会话尚未确认，请重试。` : error.message);
       return false;
     } finally { createBusy.current = false; setCreating(false); }
   };

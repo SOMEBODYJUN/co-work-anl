@@ -17,7 +17,7 @@ async function mobileSessions() {
     const chunk = Promise.withResolvers();
     const errors = [];
     let codex = false;
-    let acceptSession = false;
+    let creation = "reject";
     let loseReceipt = "";
     let session;
     page.on("pageerror", error => errors.push(error.message));
@@ -42,8 +42,9 @@ async function mobileSessions() {
       if (path.endsWith("/sessions") && route.request().method() === "POST") {
         const input = route.request().postDataJSON();
         created.push(input);
-        if (!acceptSession) return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "请先登录 Codex 账号。" });
-        session = { id: input.id, workspace: input.workspace, provider: "codex", revision: 1, turns: [] };
+        if (creation === "reject") return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "请先登录 Codex 账号。" });
+        if (session?.id !== input.id) session = { id: input.id, workspace: input.workspace, provider: "codex", revision: 1, turns: [] };
+        if (creation === "stall") return;
         return route.fulfill({ json: session });
       }
       if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: [] } });
@@ -76,9 +77,11 @@ async function mobileSessions() {
       }
       return route.fulfill({ json: { ready: true, turns: [] } });
     });
+    await page.clock.install();
     await page.goto(`${url}/mobile.html`);
     await page.getByText("请先在电脑的 Codex Cage 中安装 Codex CLI。").waitFor();
-    assert.equal(await page.getByRole("button", { name: "发送", exact: true }).isDisabled(), true);
+    const send = page.getByRole("button", { name: "发送", exact: true });
+    assert.equal(await send.isDisabled(), true);
 
     codex = true;
     await page.reload();
@@ -101,16 +104,32 @@ async function mobileSessions() {
     chunk.resolve();
     await page.locator(".attachment").waitFor({ state: "hidden" });
     assert.equal(await composer.inputValue(), "查看项目说明");
-    await page.getByRole("button", { name: "发送", exact: true }).click();
+    await send.click();
     await page.getByRole("alert").filter({ hasText: "请先登录 Codex 账号。" }).waitFor();
     assert.equal(await composer.inputValue(), "查看项目说明");
 
-    acceptSession = true;
+    // The host creates the session but its reply never arrives. Keep the
+    // draft editable and retry the same creation ID before sending once.
+    creation = "stall";
+    const creating = page.waitForRequest(req => req.method() === "POST" && req.url().endsWith("/cli/sessions"));
+    await send.click();
+    const attempted = (await creating).postDataJSON();
+    assert.equal(await send.isDisabled(), true);
+    await page.clock.fastForward(requestDeadlineMs(0) + 100);
+    await page.getByRole("alert").filter({ hasText: "超时" }).waitFor({ timeout: 3000 });
+    assert.equal(await composer.inputValue(), "查看项目说明");
+    assert.equal(await composer.isEditable(), true);
+    assert.equal(await send.isEnabled(), true);
+    assert.equal(messages.length, 0);
+
+    creation = "accept";
     const newSessionResponse = () => page.waitForResponse(response => response.request().method() === "POST" && response.url().endsWith("/cli/sessions"));
     const createdSession = newSessionResponse();
-    await page.getByRole("button", { name: "发送", exact: true }).click();
+    await send.click();
     assert.equal((await createdSession).status(), 200);
+    assert.deepEqual(created.at(-1), attempted);
     await page.getByRole("article", { name: "你的消息" }).waitFor();
+    assert.equal(messages.length, 1);
     assert.equal(messages[0].text, "查看项目说明");
 
     // Rejected attachment-only messages remain editable and can be sent again without uploading twice.
@@ -120,7 +139,6 @@ async function mobileSessions() {
     await done.waitFor();
     await upload("retry.txt");
     await done.nth(1).waitFor({ timeout: 5000 });
-    const send = page.getByRole("button", { name: "发送", exact: true });
     await send.click();
     await page.getByRole("alert").filter({ hasText: "本次发送被拒绝。" }).waitFor();
     assert.equal(await done.count(), 2);
@@ -162,7 +180,6 @@ async function mobileSessions() {
 
     // If even the poll has no receipt, give up waiting for the stalled POST
     // and recover using the same request ID and text.
-    await page.clock.install();
     loseReceipt = "stall";
     const stalled = page.waitForRequest("**/messages");
     await reply.fill("发送超时后重试同一条消息");
@@ -191,7 +208,7 @@ async function mobileSessions() {
     await drawer.getByRole("button", { name: "在 测试项目 新建会话" }).click();
     assert.equal((await newSession).status(), 200);
     assert.deepEqual(created.map(({ workspace, provider }) => ({ workspace, provider })),
-      Array.from({ length: 3 }, () => ({ workspace: project.path, provider: "codex" })));
+      Array.from({ length: 4 }, () => ({ workspace: project.path, provider: "codex" })));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
