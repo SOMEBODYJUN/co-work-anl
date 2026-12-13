@@ -9,9 +9,6 @@ import (
 )
 
 func TestFirefoxFirstStartRegistersCallbackBeforeStartingBus(t *testing.T) {
-	if _, err := os.Stat("/usr/bin/xdg-mime"); err != nil {
-		t.Skip("xdg-mime unavailable")
-	}
 	if _, err := os.Stat("/usr/bin/gio"); err != nil {
 		t.Skip("GIO unavailable")
 	}
@@ -42,22 +39,50 @@ func TestFirefoxFirstStartRegistersCallbackBeforeStartingBus(t *testing.T) {
 set -eu
 test -z "${NOTIFY_SOCKET+x}"
 test "$1" = -- && test "$3" = /test/notify
+exec /usr/bin/gio mime x-scheme-handler/codex
 `), 0700); err != nil {
 		t.Fatal(err)
 	}
 	env := []string{"HOME=" + dir, "XDG_DATA_DIRS=" + share, "XDG_CONFIG_DIRS=" + dir, "LC_ALL=C", "PATH=/usr/bin:/bin"}
 	session := strings.Replace(firefoxSession, "/usr/bin/dbus-run-session", `"$TEST_BUS"`, 1)
-	start := exec.Command("bash", "-c", session, "session")
-	start.Env = append(env, "TEST_BUS="+bus, "NOTIFY_SOCKET=/test/notify")
-	if output, err := start.CombinedOutput(); err != nil {
-		t.Fatalf("startup: %v: %s", err, output)
+	start := func() ([]byte, error) {
+		cmd := exec.Command("bash", "-c", session, "session")
+		cmd.Env = append(env, "TEST_BUS="+bus, "NOTIFY_SOCKET=/test/notify")
+		return cmd.CombinedOutput()
 	}
-	query := exec.Command("/usr/bin/gio", "mime", "x-scheme-handler/codex")
-	query.Env = env
-	output, err := query.CombinedOutput()
-	first, _, _ := strings.Cut(string(output), "\n")
-	if err != nil || !strings.HasSuffix(first, ": "+handler) {
-		t.Fatalf("GIO did not resolve the callback: %v: %s", err, output)
+	check := func() {
+		t.Helper()
+		output, err := start()
+		first, _, _ := strings.Cut(string(output), "\n")
+		if err != nil || !strings.HasSuffix(first, ": "+handler) {
+			t.Fatalf("GIO did not resolve the callback: %v: %s", err, output)
+		}
+	}
+	check()
+
+	// On a reused profile an Openbox-specific preference outranks the
+	// generic default. Keep both intact for sessions outside Firefox.
+	if err := os.WriteFile(filepath.Join(apps, "other.desktop"), []byte(strings.Replace(entry, "/usr/bin/true", "/usr/bin/false", 1)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	const old = "[Default Applications]\nx-scheme-handler/codex=other.desktop;\n"
+	preferences := []string{filepath.Join(dir, ".config/mimeapps.list"), filepath.Join(dir, ".config/openbox-mimeapps.list")}
+	for _, path := range preferences {
+		if err := os.WriteFile(path, []byte(old), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check()
+	for _, path := range preferences {
+		if data, err := os.ReadFile(path); err != nil || string(data) != old {
+			t.Fatalf("changed existing preference %s: %v: %q", path, err, data)
+		}
+	}
+	if err := os.Remove(filepath.Join(apps, handler)); err != nil {
+		t.Fatal(err)
+	}
+	if output, err := start(); err == nil || strings.Contains(string(output), "other.desktop") {
+		t.Fatalf("started the session with the fallback handler: %v: %s", err, output)
 	}
 }
 

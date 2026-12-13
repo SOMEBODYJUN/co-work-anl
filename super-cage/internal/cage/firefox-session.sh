@@ -2,16 +2,25 @@
 set -euo pipefail
 umask 077
 export MOZ_ENABLE_WAYLAND=0 PATH=/usr/bin:/bin
-export XDG_CONFIG_HOME="$HOME/.config" XDG_CURRENT_DESKTOP=Openbox
+export XDG_CONFIG_HOME="$HOME/.config" XDG_CURRENT_DESKTOP=CageFirefox:Openbox
 if (( $# == 0 )); then
   # dbus-daemon can signal READY=1 before either of our sockets exists.
   # Only the final systemd-notify below should announce this service.
   notify_socket=$NOTIFY_SOCKET
   unset NOTIFY_SOCKET
-  # Debian's xdg-mime touches mimeapps.list before creating the directory.
-  # A fresh profile can otherwise report success without a GIO handler.
+  # A retained Openbox preference takes precedence over a generic xdg-mime
+  # default. Scope our handler to this session and leave both lists alone.
   mkdir -p "$XDG_CONFIG_HOME"
-  XDG_CURRENT_DESKTOP=X-Generic xdg-mime default cage-firefox-codex.desktop x-scheme-handler/codex
+  install -m 0600 -T /dev/stdin "$XDG_CONFIG_HOME/cagefirefox-mimeapps.list" <<'CALLBACK_DEFAULT'
+[Default Applications]
+x-scheme-handler/codex=cage-firefox-codex.desktop;
+CALLBACK_DEFAULT
+  # GIO silently falls back to another application for an unusable entry.
+  handler=$(LC_ALL=C /usr/bin/gio mime x-scheme-handler/codex | sed -n '1p')
+  [[ "$handler" == *": cage-firefox-codex.desktop" ]] || {
+    echo '无法设置 Firefox 登录回调，请更新环境组件后重试。' >&2
+    exit 1
+  }
   exec /usr/bin/dbus-run-session -- "$0" "$notify_socket"
 fi
 export DISPLAY=:79 XAUTHORITY="$XDG_RUNTIME_DIR/Xauthority"

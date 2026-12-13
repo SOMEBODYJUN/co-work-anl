@@ -504,7 +504,8 @@ if (!sessionStorage.getItem('refreshed')) {
                 # Test the native handler separately from Firefox's user
                 # confirmation prompt, with the same synthetic state.
                 callback_url = 'codex://login?code=synthetic-fixture&state=roundtrip'
-                user_command('gio', 'open', callback_url, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                user_command('env', 'XDG_CURRENT_DESKTOP=CageFirefox:Openbox', 'gio', 'open', callback_url,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                 assert callbacks.get(timeout=10) == (callback_url + '\n').encode(), 'OAuth callback changed in transit'
                 user_command('/usr/local/bin/cage-firefox-control', 'stop', stdout=subprocess.DEVNULL)
                 assert session.wait(timeout=12) == 0, 'The browser session did not close cleanly'
