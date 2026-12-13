@@ -677,7 +677,9 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     void send();
   });
   const stop = async () => {
-    if (actionBusy.current || last?.status !== "running") return;
+    // The admission receipt already names this turn. The host reads the
+    // guest again and checks the running ID before applying the interrupt.
+    if (actionBusy.current || !["queued", "running"].includes(last?.status)) return;
     actionBusy.current = true; setBusy(true); setActionError("");
     const generation = latest.current?.generation;
     try { accept(await requestSessionAction(sessionPath(id) + "/stop", { body: { request_id: last.id } }), generation); }

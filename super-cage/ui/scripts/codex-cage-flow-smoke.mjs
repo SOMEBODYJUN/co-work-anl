@@ -19,6 +19,7 @@ async function mobileSessions() {
     let codex = false;
     let creation = "reject";
     let loseReceipt = "";
+    let holdTranscript = false;
     let session, discovered;
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem("super-cage-provider", "claude"));
@@ -53,10 +54,15 @@ async function mobileSessions() {
         return route.fulfill({ json: session });
       }
       if (path.endsWith("/sessions")) return route.fulfill({ json: { sessions: discovered ? [discovered] : [] } });
-      if (session && path.endsWith("/" + session.id)) return route.fulfill({ json: session });
+      if (session && path.endsWith("/" + session.id)) {
+        if (holdTranscript) return;
+        return route.fulfill({ json: session });
+      }
       if (path.endsWith("/stop")) {
         const { request_id } = route.request().postDataJSON();
         stops.push(request_id);
+        if (session.turns.at(-1).id !== request_id || session.turns.at(-1).status !== "running") return route.fulfill({ status: 409 });
+        holdTranscript = false;
         session.revision++;
         session.turns.at(-1).status = "stopped";
         return route.fulfill({ json: session });
@@ -74,6 +80,16 @@ async function mobileSessions() {
         }
         if (lost === "reject") return route.fulfill({ status: 400, contentType: "text/plain; charset=utf-8", body: "消息超过长度限制。" });
         if (lost === "before") return route.fulfill({ status: 503 });
+        if (lost === "queued") {
+          // The host only acknowledges admission here. Its next independent
+          // transcript read can stall even while the guest is running.
+          const turn = { id: input.request_id, prompt: input.text, status: "queued" };
+          const receipt = { ...session, turns: [...session.turns, turn], acknowledged_request_id: input.request_id };
+          session.revision++;
+          session.turns.push({ ...turn, status: "running" });
+          holdTranscript = true;
+          return route.fulfill({ json: receipt });
+        }
         session.revision++;
         session.turns.push({ id: input.request_id, prompt: input.text, status: lost === "running" ? "running" : "completed" });
         if (lost === "running") return;
@@ -206,6 +222,18 @@ async function mobileSessions() {
     await page.getByRole("button", { name: "停止运行", exact: true }).click({ timeout: 2500 });
     await page.getByText("已停止", { exact: true }).first().waitFor();
     assert.deepEqual(stops, [messages.at(-1).request_id]);
+
+    // The enabled Stop control must also work between admission and the
+    // next transcript read. The host re-checks the turn before stopping.
+    loseReceipt = "queued";
+    await reply.fill("消息已送达后立即停止");
+    await send.click();
+    await page.getByText("消息已送达", { exact: true }).waitFor();
+    const queuedID = messages.at(-1).request_id;
+    await page.getByRole("button", { name: "停止运行", exact: true }).click();
+    await page.locator(".status-label").filter({ hasText: "已停止" }).waitFor({ timeout: 3000 });
+    assert.equal(stops.length, 2);
+    assert.equal(stops.at(-1), queuedID);
 
     // If even the poll has no receipt, give up waiting for the stalled POST
     // and recover using the same request ID and text.
