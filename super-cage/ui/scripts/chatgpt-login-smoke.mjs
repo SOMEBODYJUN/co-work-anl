@@ -22,6 +22,9 @@ const { browser, page, state, errors } = await createWorkbench({
       return route.fulfill({ json: { installed: true, running: true, managed: true } });
     });
     await page.route("**/api/firefox", route => route.fulfill({ json: { installed: false, running: false } }));
+    await page.route("**/api/codex-accounts*", route => route.fulfill({
+      json: { accounts: [], guest_supported: true, detection_status: "ready" },
+    }));
   },
 });
 
@@ -86,9 +89,26 @@ try {
   await accounts.waitFor({ state: "hidden" });
   await firefox.waitFor();
   await openAccounts();
+  // A CLI login started before the desktop callback may finish later. Keep
+  // its new terminal available, but leave ChatGPT in front.
+  const login = Promise.withResolvers();
+  await page.route("**/api/terminals", async route => {
+    const body = route.request().postDataJSON();
+    if (body?.kind !== "codex-login") return route.fallback();
+    await login.promise;
+    const tab = { ...body, id: "abcdabcdabcdabcd", title: "Codex 账号登录" };
+    state.terminals.push(tab);
+    return route.fulfill({ json: tab });
+  });
+  const starting = page.waitForRequest(r => r.url().endsWith("/api/terminals") && r.method() === "POST");
+  await accounts.getByRole("button", { name: "登录新账号" }).click();
+  await starting;
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await accounts.waitFor({ state: "hidden" });
   await desktop.waitFor();
+  login.resolve();
+  await page.getByRole("tab", { name: /Codex 账号登录/ }).waitFor();
+  assert.ok(await desktop.isVisible(), "a late CLI login terminal must not replace ChatGPT");
 
   // On reconnect the first browser snapshot can carry a missed login hint
   // while the workbench is still fetching the previously focused terminal.

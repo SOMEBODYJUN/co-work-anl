@@ -125,6 +125,7 @@ function App() {
   const [tailnetLogin, setTailnetLogin] = useState(null);
   const [desktopOpen, setDesktopOpen] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
+  const desktopFocusRevision = useRef(0);
   const [retryFirefoxLogin, setRetryFirefoxLogin] = useState(false);
   const firefoxReturnTerminal = useRef("");
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
@@ -501,6 +502,7 @@ function App() {
     if (app === "firefox" || app === "chatgpt") {
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
+      desktopFocusRevision.current++;
       rememberTerminalFocus(null);
       if (app === "chatgpt") firefoxReturnTerminal.current = "";
       setDesktopApp(app);
@@ -694,6 +696,7 @@ function App() {
   // Herdr tab id -> how many times it was attached again (its view's key).
   const [herdrViews, setHerdrViews] = useState({});
   const createTerminal = async (path, kind, options, retrying) => {
+    const desktopRevision = desktopFocusRevision.current;
     setTerminalChoice(null);
     const codex = kind === "codex" || kind === "codex-login";
     const isAgentLogin = kind === "agent-login";
@@ -731,7 +734,7 @@ function App() {
       }).catch(() => {});
       return;
     }
-    showTerminal(result, pending?.id);
+    showTerminal(result, { placeholder: pending?.id, focus: desktopRevision === desktopFocusRevision.current });
     sessionsChanged();
     if (codex && result.codex_account_id &&
         !codexProfiles.accounts?.some((profile) => profile.id === result.codex_account_id)) {
@@ -973,23 +976,26 @@ function App() {
     }
     return res;
   };
-  const showTerminal = (result, placeholder) => {
+  const showTerminal = (result, { placeholder, focus = true } = {}) => {
     terminalListVersion.current++;
     const tab = {
       ...result, id: "terminal:" + result.id, sessionId: result.id,
       terminalKind: result.kind, kind: "terminal",
     };
-    if (!placeholder) return openTerminalTab(tab);
-    if (activeRef.current === placeholder) rememberTerminalFocus(terminalFocusFor(tab));
+    if (!placeholder) return openTerminalTab(tab, focus);
+    if (focus && activeRef.current === placeholder) rememberTerminalFocus(terminalFocusFor(tab));
     // The user may have moved on meanwhile: only the placeholder changes.
     setTabs(list => settlePendingTab(list, placeholder, tab));
     setLayout(previous => renamePendingLayout(previous, placeholder, tab.id));
   };
-  const openTerminalTab = tab => {
+  const openTerminalTab = (tab, focus = true) => {
+    // A requested terminal may finish opening during a desktop handoff.
+    // Keep it in the sidebar without interrupting the newer selection.
+    setTabs((list) => [...list.filter((t) => t.id !== tab.id && (!tab.cli_session_id || t.cli_session_id !== tab.cli_session_id)), tab]);
+    if (!focus) return;
     rememberTerminalFocus(terminalFocusFor(tab));
     setTailnetLogin(null);
     setManagementPage("");
-    setTabs((list) => [...list.filter((t) => t.id !== tab.id && (!tab.cli_session_id || t.cli_session_id !== tab.cli_session_id)), tab]);
     setSelectedProject(tab.workspace);
     setDesktopOpen(false);
     setHome(false);
@@ -1003,6 +1009,7 @@ function App() {
   };
   // Resolves the error text when the session could not be opened.
   const openSessionTerminal = async (session, recovery = null) => {
+    const desktopRevision = desktopFocusRevision.current;
     if (!recovery) rememberTerminalFocus(null);
     const codex = isCodexSession(session);
     if (!recovery && codex) {
@@ -1025,7 +1032,7 @@ function App() {
       if (sessionOpenRequest.current !== request || recovery && terminalFocus.current !== recovery) return;
       const terminal = terminals.find(item => item.id === view.desktop_terminal_id && item.cli_session_id === session.id);
       if (!terminal) throw new Error("终端状态已变化，请重新打开会话");
-      showTerminal(terminal);
+      showTerminal(terminal, { focus: desktopRevision === desktopFocusRevision.current });
       sessionsChanged();
       return "";
     } catch (error) {
@@ -1041,7 +1048,7 @@ function App() {
         if (sessionOpenRequest.current !== request || recovery && terminalFocus.current !== recovery) return "";
         const reason = (controller.signal.aborted ? controller.signal.reason : error).message;
         // The list was older than the owner: show the session read-only.
-        if (codex && error.status === 409 && Object.values(READONLY_REASONS).includes(reason) && !managementPage.startsWith(sessionPanePrefix)) {
+        if (codex && error.status === 409 && Object.values(READONLY_REASONS).includes(reason) && !managementPage.startsWith(sessionPanePrefix) && desktopRevision === desktopFocusRevision.current) {
           showSessionPane(session);
           sessionsChanged();
           return "";
