@@ -262,10 +262,11 @@ func TestNetworkRecoveryDoesNotReusePriorGrant(t *testing.T) {
 }
 
 func TestNetworkRecoveryHonorsInterveningChanges(t *testing.T) {
-	for _, change := range []string{"pause", "configuration", "new-check", "stop"} {
+	for _, change := range []string{"pause", "configuration", "new-check", "stop", "new-recovery", "pause-resume-recovery"} {
 		t.Run(change, func(t *testing.T) {
 			s, gate := failedMonitoringServer(t)
 			expected := s.recovery
+			var next networkRecovery
 			switch change {
 			case "pause":
 				if err := s.pauseNetworkNow("user pause"); err != nil {
@@ -283,13 +284,30 @@ func TestNetworkRecoveryHonorsInterveningChanges(t *testing.T) {
 				}
 			case "stop":
 				s.closing = true
+			case "pause-resume-recovery":
+				if err := s.pauseNetworkNow("user pause"); err != nil {
+					t.Fatal(err)
+				}
+				if err := s.resumeNetworkIntentAt(s.safety.pauseVersion); err != nil {
+					t.Fatal(err)
+				}
+				fallthrough
+			case "new-recovery":
+				gate.Close("another temporary network failure")
+				state := gate.Status()
+				s.publishGate(state)
+				s.scheduleNetworkRecovery(state)
+				next = s.recovery
+				if next.RunID == "" || next.Epoch == expected.Epoch {
+					t.Fatal("new closed gate did not get its own recovery plan")
+				}
 			}
 			err := s.runNetworkRecovery(expected, func() error { t.Fatal("stale recovery ran"); return nil })
 			if !errors.Is(err, context.Canceled) {
 				t.Fatal(err)
 			}
-			if s.recovery.RunID != "" {
-				t.Fatal("stale recovery retained")
+			if s.recovery != next || gate.Status().Mode == cage.GateOpen {
+				t.Fatalf("stale recovery changed current state: recovery=%+v want=%+v gate=%s", s.recovery, next, gate.Status().Mode)
 			}
 		})
 	}
