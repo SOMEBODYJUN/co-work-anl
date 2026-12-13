@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the pinned Codex binary against a local, synthetic Responses endpoint."""
+"""Send and resume a real Codex session through Cage against a loopback model."""
 
 import http.server
 import json
@@ -9,21 +9,14 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
+import uuid
 
 MODEL = "gpt-5.3-codex"
-TEXT = "Local Codex transport verified."
+REPLIES = ("Local Codex transport verified.", "Local Codex session resumed.")
+PROMPTS = ("Reply briefly to this local transport test.", "Continue the same local session.")
 TEST_KEY = "codex-cage-loopback-fixture"
-MESSAGE = {
-    "id": "msg_fixture", "type": "message", "role": "assistant", "status": "completed",
-    "content": [{"type": "output_text", "text": TEXT, "annotations": []}],
-}
-RESPONSE = {
-    "id": "resp_fixture", "object": "response", "created_at": 1, "model": MODEL,
-    "status": "completed", "output": [MESSAGE],
-    "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15,
-              "input_tokens_details": {"cached_tokens": 0},
-              "output_tokens_details": {"reasoning_tokens": 0}},
-}
+HELPER = Path(__file__).resolve().parents[1] / "internal/workbench/codex_sessions.py"
 
 
 class ResponsesFixture(http.server.BaseHTTPRequestHandler):
@@ -35,15 +28,28 @@ class ResponsesFixture(http.server.BaseHTTPRequestHandler):
             self.send_error(400, "Unexpected route or credentials")
             return
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        index = len(self.server.models)
         self.server.models.append(request.get("model"))
+        if index >= len(REPLIES):
+            self.send_error(400, "Unexpected extra model request")
+            return
+        message = {
+            "id": f"msg_fixture_{index}", "type": "message", "role": "assistant", "status": "completed",
+            "content": [{"type": "output_text", "text": REPLIES[index], "annotations": []}],
+        }
+        response = {
+            "id": f"resp_fixture_{index}", "object": "response", "created_at": 1, "model": MODEL,
+            "status": "completed", "output": [message],
+            "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15,
+                      "input_tokens_details": {"cached_tokens": 0},
+                      "output_tokens_details": {"reasoning_tokens": 0}},
+        }
         events = [
-            {"type": "response.created", "response": {**RESPONSE, "status": "in_progress", "output": []}},
-            {"type": "response.output_item.added", "output_index": 0,
-             "item": {**MESSAGE, "status": "in_progress", "content": []}},
-            {"type": "response.output_text.delta", "item_id": MESSAGE["id"],
-             "output_index": 0, "content_index": 0, "delta": TEXT},
-            {"type": "response.output_item.done", "output_index": 0, "item": MESSAGE},
-            {"type": "response.completed", "response": RESPONSE},
+            {"type": "response.created", "response": {**response, "status": "in_progress", "output": []}},
+            {"type": "response.output_item.added", "output_index": 0, "item": {**message, "status": "in_progress", "content": []}},
+            {"type": "response.output_text.delta", "item_id": message["id"], "output_index": 0, "delta": REPLIES[index]},
+            {"type": "response.output_item.done", "output_index": 0, "item": message},
+            {"type": "response.completed", "response": response},
         ]
         payload = "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events).encode()
         self.send_response(200)
@@ -53,48 +59,93 @@ class ResponsesFixture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
 
-def test_turn(binary):
+def guest_call(mode, request, environment, workspace):
+    result = subprocess.run([sys.executable, "-I", str(HELPER), mode, "-"], input=json.dumps(request),
+                            cwd=workspace, env=environment, capture_output=True, text=True, timeout=15)
+    if result.returncode:
+        raise RuntimeError(result.stderr or result.stdout)
+    reply = json.loads(result.stdout)
+    if isinstance(reply, dict) and reply.get("error"):
+        raise RuntimeError(f"Cage guest helper {mode}: {reply['error']}")
+    return reply
+
+
+def wait_for_turn(request, environment, workspace, log):
+    deadline = time.monotonic() + 35
+    while time.monotonic() < deadline:
+        view = guest_call("view", request, environment, workspace)
+        if not view["running"] and view["turns"] and view["turns"][-1]["id"] == request["request_id"]:
+            if view["turns"][-1]["status"] == "completed" and view["can_send"]:
+                return view
+            break
+        time.sleep(0.2)
+    details = log.read_text()[-4000:] if log.exists() else "No CLI process log"
+    raise RuntimeError(f"Codex did not finish its turn through the guest helper\n{details}")
+
+
+def test_session(binary):
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ResponsesFixture) as server, \
-            tempfile.TemporaryDirectory(prefix="codex-cli-transport-") as workspace:
+            tempfile.TemporaryDirectory(prefix="codex-cli-transport-") as directory:
         server.models = []
+        root = Path(directory)
+        home = root / "home"
+        codex_home = home / ".codex"
+        workspace = root / "test-project"
+        bin_dir = home / ".local/bin"
+        for folder in (workspace, codex_home, bin_dir):
+            folder.mkdir(parents=True)
+        (bin_dir / "codex").symlink_to(binary)
         endpoint = f"http://127.0.0.1:{server.server_port}"
         environment = {
-            "PATH": os.environ["PATH"], "CAGE_FIXTURE_RESPONSE_KEY": TEST_KEY,
+            "HOME": str(home), "CODEX_HOME": str(codex_home), "TMPDIR": tempfile.gettempdir(),
+            "PATH": os.environ["PATH"], "FIXTURE_RESPONSE_KEY": TEST_KEY,
             "HTTP_PROXY": endpoint, "HTTPS_PROXY": endpoint, "ALL_PROXY": endpoint,
             "NO_PROXY": "127.0.0.1",
         }
         settings = {
+            "model": json.dumps(MODEL),
             "model_provider": '"fixture"',
             "model_providers.fixture.name": '"Local test fixture"',
             "model_providers.fixture.base_url": json.dumps(endpoint + "/v1"),
-            "model_providers.fixture.env_key": '"CAGE_FIXTURE_RESPONSE_KEY"',
+            "model_providers.fixture.env_key": '"FIXTURE_RESPONSE_KEY"',
             "model_providers.fixture.wire_api": '"responses"',
             "model_providers.fixture.requires_openai_auth": "false",
+            "approval_policy": '"never"',
+            "sandbox_mode": '"read-only"',
             "check_for_update_on_startup": "false",
             "analytics.enabled": "false",
             "feedback.enabled": "false",
         }
-        args = [str(binary), "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral",
-                "--sandbox", "read-only", "--skip-git-repo-check", "--json", "-C", workspace]
-        for name, value in settings.items():
-            args.extend(("-c", f"{name}={value}"))
-        args.extend(("-m", MODEL, "Reply briefly to this local transport test."))
+        (codex_home / "config.toml").write_text("".join(f"{name} = {value}\n" for name, value in settings.items()))
+        connection = str(uuid.uuid4())
+        log = home / ".local/share/cage/codex-sessions" / connection / "exec.log"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            result = subprocess.run(args, cwd=workspace, env=environment,
-                                    stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+            thread = ""
+            for number, prompt in enumerate(PROMPTS):
+                request = {"connection": connection, "request_id": str(uuid.uuid4()),
+                           "thread": thread, "cwd": str(workspace), "text": prompt}
+                for _ in range(2):
+                    if guest_call("send", request, environment, workspace) != {"ok": True}:
+                        raise RuntimeError("The guest helper did not acknowledge the request")
+                view = wait_for_turn(request, environment, workspace, log)
+                if not view["thread_id"] or (thread and view["thread_id"] != thread) or view["workspace"] != str(workspace):
+                    raise RuntimeError("Codex did not keep the same thread and project")
+                thread = view["thread_id"]
+                expected = [(PROMPTS[index], REPLIES[index], "completed") for index in range(number + 1)]
+                turns = [(turn["prompt"], turn["text"], turn["status"]) for turn in view["turns"]]
+                if turns != expected:
+                    raise RuntimeError(f"The guest helper did not recover the completed turns: {turns}")
+            sessions = guest_call("discover", {"workspaces": [str(workspace)], "accounts": ["default"]},
+                                  environment, workspace)
+            if len(sessions) != 1 or sessions[0]["thread_id"] != thread:
+                raise RuntimeError("The completed Codex session could not be reopened")
         finally:
             server.shutdown()
-        if result.returncode:
-            raise RuntimeError(result.stderr or result.stdout)
-        events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
-        if server.models != [MODEL] or not any(event.get("type") == "turn.completed" for event in events):
-            raise RuntimeError("Codex did not complete exactly one local model turn")
-        if not any(event.get("type") == "item.completed" and event.get("item", {}).get("text") == TEXT
-                   for event in events):
-            raise RuntimeError("Codex did not emit the model's completed reply")
+        if server.models != [MODEL] * len(PROMPTS):
+            raise RuntimeError("Codex did not execute exactly one model request per turn")
 
 
 if __name__ == "__main__":
-    test_turn(Path(sys.argv[1]).resolve(strict=True))
-    print("Official Codex CLI completed one loopback Responses API turn.")
+    test_session(Path(sys.argv[1]).resolve(strict=True))
+    print("The Cage guest helper created and resumed an official Codex session against loopback.")

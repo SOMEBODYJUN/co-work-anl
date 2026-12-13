@@ -60,6 +60,8 @@ jobs:
           node scripts/chatgpt-login-smoke.mjs
           node scripts/firefox-clipboard-smoke.mjs
           node scripts/codex-cage-flow-smoke.mjs
+          node scripts/codex-accounts-smoke.mjs
+          node scripts/codex-sessions-smoke.mjs
           node scripts/browser-stream-reconnect-smoke.mjs
       - name: Verify VM bootstrap, CLI installation and startup
         run: go test . ./internal/cli ./cmd/cage
@@ -87,7 +89,7 @@ jobs:
           go test ./internal/workbench -run '^Test(WorkbenchRestore.*|WorkbenchRuntime.*|WorkbenchToolRestore.*|CodexAndAgentLaunch.*|OrcaCodex.*)$'
       - name: Verify Codex account and session recovery through the guest helper
         run: go test ./internal/workbench -run '^TestCodex(DeviceLoginAddsAccountOnce|LoginRecordsPendingSignInBeforeReusingItsDirectory|SessionsHelper|.*ThroughShippedHelper|OwnershipAfterARestartComesFromTheGuestLease|OpenAndPhoneSendNeverBothWin)$'
-      - name: Run the pinned Codex CLI against a local model fixture
+      - name: Create and resume a session with the pinned Codex CLI against a local model fixture
         run: |
           release_dir=$(mktemp -d "$RUNNER_TEMP/codex-cli.XXXXXX")
           trap 'rm -rf "$release_dir"' EXIT
