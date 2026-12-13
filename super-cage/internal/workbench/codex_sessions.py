@@ -1183,14 +1183,14 @@ def discover(request):
     return sessions
 
 
-def launch(folder, connection, text, cwd, env):
+def launch(folder, connection, request_id, text, cwd, env):
     with tempfile.TemporaryFile(dir=folder) as prompt, (folder / "exec.log").open("wb") as log:
         prompt.write(text.encode())
         prompt.flush()
         prompt.seek(0)
         # The supervisor leads its own session and process group, outlives this
         # SSH request and records Codex's exit status.
-        process = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "supervise", connection],
+        process = subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "supervise", connection, request_id],
                                    stdin=prompt, stdout=log, stderr=subprocess.STDOUT, cwd=cwd, env=env,
                                    start_new_session=True, umask=_ORIGINAL_UMASK if _ORIGINAL_UMASK is not None else -1)
     return process.pid
@@ -1288,7 +1288,7 @@ def send(request):
         # acknowledgement never starts the same request twice.
         save(folder / "state.json", state)
         try:
-            pid = launch(folder, connection, text, cwd, env)
+            pid = launch(folder, connection, request_id, text, cwd, env)
         except OSError:
             state.clear()
             state.update(backup)
@@ -1298,14 +1298,21 @@ def send(request):
     return {"ok": True}
 
 
-def supervise(connection):
+def supervise(connection, request_id):
     for name in ("SIGINT", "SIGTERM", "SIGHUP"):
         # Stop signals the whole group. Outlive Codex to record its exit.
         signal.signal(getattr(signal, name), lambda *_: None)
     with state_file(connection) as state:
-        run = dict(state.get("run") or {})
-    if not run.get("argv"):
-        return 1
+        run = state.get("run") or {}
+        pid = os.getpid()
+        if (not run.get("argv") or run.get("request_id") != request_id or run.get("pid", pid) != pid
+                or run.get("exit_code") is not None or state.get("stopped") == request_id):
+            return 1
+        # The sending SSH process can disappear between launching us and
+        # recording our PID. Repair only our own admission, before Codex
+        # starts, so a reconnect can identify and stop the running group.
+        if not run.get("start"):
+            run.update(pid=pid, start=fingerprint(pid))
     try:
         code = subprocess.call(run["argv"])
     except OSError:
@@ -1619,7 +1626,7 @@ def main():
     mode, argument = sys.argv[1:3]
     if mode == "supervise":
         os.umask(_ORIGINAL_UMASK)
-        return supervise(argument)
+        return supervise(argument, identifier(sys.argv[3]))
     request = json.load(sys.stdin) if argument == "-" else json.loads(argument)
     if mode == "tui-launch":
         # Runs in a desktop terminal: refusals are shown there and end it.

@@ -285,9 +285,7 @@ class CodexSessionTests(unittest.TestCase):
         self.assertFalse(result["running"])
         self.assertTrue(result["can_send"])
 
-    def test_failed_pid_save_keeps_the_admitted_message_for_retry(self):
-        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
-        request = {"connection": connection, "request_id": request_id, "text": "send once", "cwd": str(self.project)}
+    def send_without_pid_receipt(self, request):
         save = sessions.save
 
         def fail_after_launch(path, state):
@@ -305,9 +303,32 @@ class CodexSessionTests(unittest.TestCase):
             finally:
                 os.umask(sessions._ORIGINAL_UMASK)
         self.assertTrue(json.loads(output.call_args.args[0])["unconfirmed"])
+
+    def test_failed_pid_save_keeps_the_admitted_message_for_retry(self):
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        request = {"connection": connection, "request_id": request_id, "text": "send once", "cwd": str(self.project)}
+        self.send_without_pid_receipt(request)
         self.wait({"connection": connection}, lambda view: view["turns"] and view["turns"][0]["status"] == "completed")
         self.assertEqual(sessions.send(request), {"ok": True})
         self.assertEqual(len(self.calls_of("exec")), 1)
+
+    def test_failed_pid_save_keeps_running_turn_stoppable_after_reconnect(self):
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        request = {"connection": connection, "request_id": request_id, "text": "send once", "cwd": str(self.project)}
+        os.environ["FAKE_CODEX_MODE"] = "sleep"
+        self.send_without_pid_receipt(request)
+        view = self.wait(request, lambda view: view["thread_id"] and view["active"])
+        self.assertEqual((view["owner"], view["turns"][-1]["id"]), ("phone", request_id))
+        self.assertEqual(sessions.send(request), {"ok": True})
+        self.assertEqual(len(self.calls_of("exec")), 1)
+        self.assertEqual(sessions.stop(request), {"ok": True})
+        self.assertEqual(sessions.view(request)["turns"][-1]["status"], "stopped")
+        os.environ["FAKE_CODEX_MODE"] = "reply"
+        self.send(connection, view["thread_id"], "continue")
+        resumed = self.wait(request, lambda view: not view["running"])
+        self.assertEqual(resumed["thread_id"], view["thread_id"])
+        self.assertEqual([turn["status"] for turn in resumed["turns"]], ["stopped", "completed"])
+        self.assertEqual(len(self.calls_of("exec")), 2)
 
     def test_long_phone_turn_keeps_stop_after_reconnect_and_resumes(self):
         os.environ["FAKE_CODEX_MODE"] = "sleep"
