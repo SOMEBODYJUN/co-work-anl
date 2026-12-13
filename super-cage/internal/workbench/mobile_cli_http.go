@@ -878,6 +878,14 @@ func (s *Server) mobileMessage(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.isTerminalConversation(view.ID) {
 		result, err := s.terminalConversationAction(r.Context(), view.ID, map[string]any{"action": "send", "request_id": input.ID, "text": input.Text})
+		if errors.Is(err, errCodexSendUnconfirmed) {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		if errors.Is(err, errMobileLocked) {
+			http.Error(w, err.Error(), http.StatusLocked)
+			return
+		}
 		if err != nil {
 			http.Error(w, err.Error(), 409)
 			return

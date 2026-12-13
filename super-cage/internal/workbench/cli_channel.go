@@ -749,13 +749,16 @@ func (s *Server) terminalConversationAction(ctx context.Context, id string, inpu
 		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
-		record, err = m.record(s.profile, id)
+		current, err := m.record(s.profile, id)
 		if err != nil {
+			if record.codex() {
+				return mobileSession{}, errCodexSendUnconfirmed
+			}
 			return mobileSession{}, err
 		}
-		view := record.snapshot()
+		view := current.snapshot()
 		requestID, _ := input["request_id"].(string)
-		if findMobileTurn(record, requestID) == nil {
+		if findMobileTurn(current, requestID) == nil {
 			text, _ := input["text"].(string)
 			view.Turns = append(view.Turns, mobileTurn{ID: requestID, Prompt: text, Status: "queued"})
 		}

@@ -1296,6 +1296,11 @@ func TestCodexArchiveClosesTheTerminalAndStopsThePhoneTurn(t *testing.T) {
 // exists.
 func shippedCodexWorkbench(t *testing.T) (*Server, string, string) {
 	t.Helper()
+	return shippedCodexWorkbenchWithSSH(t, nil)
+}
+
+func shippedCodexWorkbenchWithSSH(t *testing.T, rewrite func(string) string) (*Server, string, string) {
+	t.Helper()
 	if _, err := os.Stat("/usr/bin/python3"); err != nil {
 		t.Skip("python3 unavailable")
 	}
@@ -1372,9 +1377,54 @@ row("event_msg", {"type": "task_complete"})
 	if err := os.WriteFile(filepath.Join(home, ".bash_profile"), []byte("export PATH="+shellescape.Quote(bin)+":/usr/bin:/bin\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	mobileTestSSH(t, s, home, []string{"HOME=" + home, "PATH=" + bin + ":/usr/bin:/bin"})
+	mobileTestSSHRewrite(t, s, home, []string{"HOME=" + home, "PATH=" + bin + ":/usr/bin:/bin"}, rewrite)
 	s.ready = true
 	return s, project, home
+}
+
+func TestCodexLostSendReceiptThroughShippedHelper(t *testing.T) {
+	// The guest starts Codex and commits the request before the SSH reply
+	// disappears. Only the first receipt is lost.
+	send := guestLoginScript(codexSessionsSpec.guardedShellBody("python3", "send", "-"))
+	s, project, _ := shippedCodexWorkbenchWithSSH(t, func(script string) string {
+		if script == send {
+			return `if [ ! -f sent ]; then (` + script + `) >sent && exit 255; else ` + script + `; fi`
+		}
+		return script
+	})
+	id, turn := uuid.NewString(), uuid.NewString()
+	const sessions = "/api/mobile/cli/sessions"
+	if w := request(s, "POST", sessions, s.origin, `{"id":"`+id+`","workspace":"`+project+`","provider":"codex"}`, true); w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	path := sessions + "/" + id
+	body := `{"request_id":"` + turn + `","text":"send once"}`
+	if w := request(s, "POST", path+"/messages", s.origin, body, true); w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("lost receipt should preserve the request ID for recovery: %d %s", w.Code, w.Body.String())
+	}
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		w := request(s, "GET", path, "", "", true)
+		var view mobileSession
+		if w.Code == 200 && json.Unmarshal(w.Body.Bytes(), &view) == nil && len(view.Turns) == 1 &&
+			view.Turns[0].ID == turn && view.Turns[0].Text == "reply: send once" && !view.Running {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("guest did not commit the original message: %d %s", w.Code, w.Body.String())
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	var receipt mobileSession
+	if w := request(s, "POST", path+"/messages", s.origin, body, true); w.Code != 200 ||
+		json.Unmarshal(w.Body.Bytes(), &receipt) != nil || receipt.AcknowledgedRequestID != turn || len(receipt.Turns) != 1 {
+		t.Fatalf("same numbered retry: %d %s", w.Code, w.Body.String())
+	}
+	var view mobileSession
+	if w := request(s, "GET", path, "", "", true); w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &view) != nil ||
+		view.Running || len(view.Turns) != 1 || view.Turns[0].ID != turn {
+		t.Fatalf("retry started a second turn: %d %s", w.Code, w.Body.String())
+	}
 }
 
 // A Codex session through the shipped helper on both devices: the phone's

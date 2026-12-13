@@ -17,6 +17,7 @@ async function mobileSessions() {
     const errors = [];
     let codex = false;
     let acceptSession = false;
+    let loseReceipt = "";
     let session;
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem("super-cage-provider", "claude"));
@@ -50,8 +51,12 @@ async function mobileSessions() {
         const input = route.request().postDataJSON();
         messages.push(input);
         if (messages.length === 2) return route.fulfill({ status: 409, contentType: "text/plain; charset=utf-8", body: "本次发送被拒绝。" });
+        const lost = loseReceipt;
+        loseReceipt = "";
+        if (lost === "before") return route.fulfill({ status: 503 });
         session.revision++;
         session.turns.push({ id: input.request_id, prompt: input.text, status: "completed" });
+        if (lost === "after") return route.fulfill({ status: 503 });
         return route.fulfill({ json: session });
       }
       return route.fulfill({ json: { ready: true, turns: [] } });
@@ -113,6 +118,23 @@ async function mobileSessions() {
     for (const upload of uploads.slice(2))
       assert.ok(messages[2].text.includes("`" + upload.dir + "/" + upload.name + "`"));
     assert.deepEqual(uploads.map(input => input.project), [other.path, other.path, project.path, project.path]);
+
+    // The host reports an uncertain receipt when the SSH link breaks.
+    // Read the committed turn first, or resend the exact original request.
+    const reply = page.getByPlaceholder("给 Codex 发消息");
+    for (const stage of ["after", "before"]) {
+      const prompt = stage === "after" ? "已接收，回执丢失" : "发送中断，重试一次";
+      const count = messages.length;
+      loseReceipt = stage;
+      await reply.fill(prompt);
+      await send.click();
+      await page.getByRole("article", { name: "你的消息" }).filter({ hasText: prompt }).waitFor({ timeout: 8000 });
+      await page.waitForFunction(() => !document.querySelector(".composer textarea")?.disabled);
+      assert.equal(await reply.inputValue(), "");
+      assert.equal(messages.length - count, stage === "after" ? 1 : 2);
+      assert.deepEqual(messages.at(-1), messages[count]);
+      assert.equal(session.turns.filter(turn => turn.prompt === prompt).length, 1);
+    }
 
     await page.goto(`${url}/mobile.html`);
     await page.getByRole("button", { name: "展开侧栏" }).click();

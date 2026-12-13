@@ -1545,6 +1545,10 @@ def main():
         result = {"error": str(error)}
     except (OSError, KeyError, TypeError, subprocess.SubprocessError):
         result = {"error": "电脑未能处理 Codex 会话请求，请稍后重试。"}
+        # A write can fail while recording the PID after launch. Only an
+        # explicit refusal lets a phone discard the original request ID.
+        if mode == "send":
+            result["unconfirmed"] = True
     print(json.dumps(result, ensure_ascii=False))
     return 0
 

@@ -90,6 +90,10 @@ const codexExternalNotice = "这段会话正在电脑上的 Codex 终端中打�
 
 var errCodexDesktopOwned = errors.New("这段会话正在电脑的 Codex 终端中打开。可在手机的终端页打开该终端继续，或等电脑上退出 Codex 后再发送。")
 
+// A lost guest receipt can follow a durable admission. The phone must read
+// the session and keep the same request ID until it confirms delivery.
+var errCodexSendUnconfirmed = errors.New("未能确认 Codex 是否收到消息，请保留原发送编号重试。")
+
 // codexOwner is who writes a Codex session's thread. A live terminal of this
 // server bound to the session makes it the desktop's whatever the guest last
 // said. A Cage lease without such a terminal is a TUI this server does not
@@ -532,11 +536,18 @@ func (s *Server) codexConversationAction(ctx context.Context, record *mobileReco
 		return errors.New("Codex 会话不支持此操作")
 	}
 	var response struct {
-		OK    bool   `json:"ok"`
-		Error string `json:"error"`
+		OK          bool   `json:"ok"`
+		Error       string `json:"error"`
+		Unconfirmed bool   `json:"unconfirmed"`
 	}
 	if err := s.runCodexSessions(ctx, action, payload, &response); err != nil {
+		if action == "send" && !errors.Is(err, errMobileLocked) {
+			return errCodexSendUnconfirmed
+		}
 		return err
+	}
+	if action == "send" && (response.Unconfirmed || !response.OK && response.Error == "") {
+		return errCodexSendUnconfirmed
 	}
 	if !response.OK {
 		if response.Error == "" {

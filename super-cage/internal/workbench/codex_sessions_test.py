@@ -285,6 +285,30 @@ class CodexSessionTests(unittest.TestCase):
         self.assertFalse(result["running"])
         self.assertTrue(result["can_send"])
 
+    def test_failed_pid_save_keeps_the_admitted_message_for_retry(self):
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        request = {"connection": connection, "request_id": request_id, "text": "send once", "cwd": str(self.project)}
+        save = sessions.save
+
+        def fail_after_launch(path, state):
+            if state.get("run", {}).get("pid"):
+                raise OSError("failed to persist PID")
+            save(path, state)
+
+        # Only the command process loses its second state write. The
+        # detached supervisor still has the first, committed request.
+        with patch.object(sessions, "save", side_effect=fail_after_launch), \
+                patch.object(sys, "argv", [str(source), "send", json.dumps(request)]), \
+                patch.object(sessions, "_ORIGINAL_UMASK", None), patch("builtins.print") as output:
+            try:
+                sessions.main()
+            finally:
+                os.umask(sessions._ORIGINAL_UMASK)
+        self.assertTrue(json.loads(output.call_args.args[0])["unconfirmed"])
+        self.wait({"connection": connection}, lambda view: view["turns"] and view["turns"][0]["status"] == "completed")
+        self.assertEqual(sessions.send(request), {"ok": True})
+        self.assertEqual(len(self.calls_of("exec")), 1)
+
     def test_long_phone_turn_keeps_stop_after_reconnect_and_resumes(self):
         os.environ["FAKE_CODEX_MODE"] = "sleep"
         connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
