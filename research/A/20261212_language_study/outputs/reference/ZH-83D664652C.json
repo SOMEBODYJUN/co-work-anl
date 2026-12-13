@@ -1,0 +1,116 @@
+{
+  "source_id": "ZH-83D664652C",
+  "source_sha": "e0df7bfd778eaa7438c11d1483c529e634cca9c94f660787a1258f761288a799",
+  "input_file_sha256": "066be5abd699ce7912b7e82a402330aad0f310de1eb75207d462d57743477998",
+  "reader": {
+    "agent": "/root/holdout_reference_resume",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main 派工，子环境无独立配置回显",
+    "role": "独立有限参照，锁前未看各臂"
+  },
+  "read_sources": [
+    "ZH-83D664652C"
+  ],
+  "coordinates": "Unicode codepoints, zero-based, half-open [start,end) in source field",
+  "process": "答主向想读数学的高考生推荐自己当年用过的按上年分数线从高到低填报的方法，评价山大数学有性价比，提到师资覆盖的例外，并指向另一问答与主页历年题。",
+  "important_distinctions": [
+    {
+      "id": "ZH-83D664652C-D01",
+      "claim": "“去年”是填报时所参照的分数线，“当年”是答主回忆自己的填法。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "title",
+          "start": 0,
+          "end": 8,
+          "quote": "高考生，想读数学"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 14,
+          "end": 34,
+          "quote": "按照去年分数线从上往下填 就像我当年那样"
+        }
+      ],
+      "boundary": "未给具体年份、分数线、本人录取结果或在读学校。"
+    },
+    {
+      "id": "ZH-83D664652C-D02",
+      "claim": "标题与正文支持sdu指山东大学。师资较全的评价明确排除了几何拓扑，主页有历年题是答主指引。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "title",
+          "start": 11,
+          "end": 17,
+          "quote": "山东大学数学"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 34,
+          "end": 47,
+          "quote": "sdu数学还是很有性价比的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 48,
+          "end": 64,
+          "quote": "除了几何拓扑之外其他的老师挺全的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 83,
+          "end": 101,
+          "quote": "有一些历年题目也可以去看我的知乎首页"
+        }
+      ],
+      "boundary": "不能推出该方向无老师、所有其他方向同样强或题目具体用途。未访问站外材料。"
+    }
+  ],
+  "possible_new_inferences": [
+    {
+      "id": "ZH-83D664652C-I01",
+      "claim": "若学生重视几何拓扑，整体性价比判断还需单查该方向可接触的师资。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 48,
+          "end": 64,
+          "quote": "除了几何拓扑之外其他的老师挺全的"
+        }
+      ],
+      "boundary": "题主没有说自己偏好这一方向。"
+    }
+  ],
+  "questions": [
+    {
+      "question": "例外反映人数、方向分布还是本科指导机会？",
+      "query": "山东大学 数学 几何拓扑 师资 本科课程",
+      "discriminating_evidence": "找对应时期师资、开课与指导记录，按校区核对。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T04:49:55.098914+00:00",
+    "article_chars": 117,
+    "comment_chars": 0,
+    "comment_count": 0,
+    "displayed_chars": 319,
+    "read_calls": 1,
+    "read_command": "python3 - <<'PY'\nimport json,hashlib,datetime,pathlib\nP=pathlib.Path\nnow=lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()\nstart=now()\nm=[x for x in json.load(open('protocol/materials.json'))['materials'] if x['phase']=='holdout']\nrow=m[13]\nsid=row['source_id']\np=P('inputs')/(sid+'.json')\nraw=p.read_bytes()\ns=json.loads(raw)\na=s[\"article\"]\nc=s[\"comments\"]\nassert a['source_id']==sid and len(c)==row['comments']\nsha=hashlib.sha256(raw).hexdigest()\nprint(start,sha)\nprint(a[\"source_id\"],a[\"year\"],a[\"title\"],a[\"meta\"])\nprint(a[\"text\"])\nfor j,b in enumerate(c,1):\n print('C'+str(j),b['source_id'],b.get(\"meta\"),b[\"text\"])\nPY",
+    "read_at": [
+      "2026-12-13T04:49:55.098914+00:00"
+    ],
+    "tool": "exec_command",
+    "workdir": "research/A/20261212_language_study",
+    "tokens": null,
+    "amount": null,
+    "scope": "每篇从展示原文至写入前。展示字符含标题、元数据、时标与换行。写入校验程序重新加载输入，不计作第二次语义阅读。",
+    "finished_utc": "2026-12-13T04:50:05.727895+00:00"
+  }
+}
