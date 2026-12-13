@@ -1,0 +1,50 @@
+{
+  "path": "outputs/m1/XH-BEDDBBA115.json",
+  "source_id": "XH-BEDDBBA115",
+  "sha256": "391118937570b0ad595cb5792bfab1f7b40e2fa853941f0e68a2dfe207415d79",
+  "utc": "2026-12-13T05:26:05.983165+00:00",
+  "primary_sha256": "720a8d224ca0c58d0d18d9986a9a58c566739716c58f74dd780c62b976f60efa",
+  "output_chars": 14492,
+  "cost": {
+    "started_utc": "2026-12-13T05:25:15.523592+00:00",
+    "source_started_utc": "2026-12-13T05:25:17.483206+00:00",
+    "ended_utc": "2026-12-13T05:26:05.982589+00:00",
+    "wall_seconds": 50.458997,
+    "article_chars": 1006,
+    "comments": 0,
+    "comment_chars": 0,
+    "commands": [
+      "python3 logs/holdout_m1_v9/read_lock.py first 24",
+      "python3 logs/holdout_m1_v9/read_lock.py source 24 <first-receipt>",
+      "python3 logs/holdout_m1_v9/read_lock.py check 24 <source-receipt> < transcript",
+      "python3 logs/holdout_m1_v9/read_lock.py lock 24 <source-receipt> < transcript"
+    ],
+    "source_display_chars": 1405,
+    "draft_display_chars": 10276,
+    "input_file_sha256": "e7f145a0892fa0d118870628e1f09ba7032bfa9d4498a7dc5fd484b24d1f6836",
+    "tokens": null,
+    "price": null,
+    "review_runs": [
+      {
+        "review_utc": "2026-12-13T05:25:59.709394+00:00",
+        "command": "python3 logs/holdout_m1_v9/read_lock.py check 24 <source-receipt> < transcript",
+        "result_display_chars": 2469,
+        "source_display_chars": 1405,
+        "transcript_sha256": "377b6189ac545437f03d88512f41b889aacc10f67eb8d5f0b233cc449763c089"
+      }
+    ],
+    "command_count": 4
+  },
+  "reader": {
+    "agent": "/root/holdout_m1_v9",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "config_source": "Main confirmed explicit spawn arguments, fork_turns=none. Internal model fingerprint unavailable."
+  },
+  "read_sources": [
+    "XH-BEDDBBA115"
+  ],
+  "input_file_sha256": "e7f145a0892fa0d118870628e1f09ba7032bfa9d4498a7dc5fd484b24d1f6836",
+  "primary_path": "outputs/primary/XH-BEDDBBA115.first.json",
+  "primary_lock": "logs/holdout_primary_v7/ledger.jsonl"
+}
