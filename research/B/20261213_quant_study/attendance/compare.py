@@ -85,7 +85,23 @@ def apply_source_review(data, sample, reviews_path):
     validated = data.application_id.map(reviewed)
     data['new_review'] = validated
     data['expanded'] = data.targeted.where(validated.isna(), validated.map(STATUS))
-    return data
+    has_review = data.review.notna() | validated.notna()
+    current_negative = data.attendance_observed.eq(0) | data.attendance_inferred.eq(0)
+    inherited_only_negative = data.expanded.eq(0) & ~has_review & ~current_negative
+    data['requiring_negative_evidence'] = data.expanded.mask(inherited_only_negative)
+    summary = {
+        'statuses': reviews.status.value_counts().to_dict(),
+        'source_documents': reviews.source_id.nunique(),
+        'person_labels': sample.person_id.nunique(),
+        'mechanisms_among_supported_negatives': (
+            reviews.loc[reviews.status.eq('no'), 'mechanism']
+            .replace('', 'not_stated')
+            .value_counts()
+            .to_dict()
+        ),
+        'inherited_only_negatives_removed_by_sensitivity': int(inherited_only_negative.sum()),
+    }
+    return data, summary
 
 
 def main():
@@ -102,11 +118,14 @@ def main():
         'targeted_review_already_saved': summarize(data, 'targeted'),
     }
     if args.reviews:
-        data = apply_source_review(data, sample, args.reviews)
+        data, review_summary = apply_source_review(data, sample, args.reviews)
         results['expanded_source_review'] = summarize(data, 'expanded')
-        results['new_review_status'] = data.new_review.value_counts().to_dict()
+        results['sensitivity_without_unreviewed_inherited_negatives'] = summarize(
+            data, 'requiring_negative_evidence'
+        )
+        results['new_review'] = review_summary
         cols = ['application_id', 'person_id', 'stage', 'source_docs', 'attendance_value', 'review', 'targeted',
-                'new_review', 'expanded']
+                'new_review', 'expanded', 'requiring_negative_evidence']
         data[cols].to_csv(args.output / 'matrix.csv', index=False)
     print(json.dumps(results, indent=2, ensure_ascii=False))
     (args.output / 'summary.json').write_text(json.dumps(results, indent=2, ensure_ascii=False) + '\n')
