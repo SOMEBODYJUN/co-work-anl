@@ -10,6 +10,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createWorkbench } from "./workbench-fixture.mjs";
+import { requestDeadlineMs } from "../src/session-poll.mjs";
 import { READONLY_REASONS } from "../src/session-provider.mjs";
 
 const output = process.env.CAGE_TEST_CAPTURE || "/tmp/cage-codex-sessions";
@@ -28,6 +29,7 @@ for (const mode of ["light", "dark"]) {
     beforeNavigate: async (page, value) => {
       state = value;
       state.appearance.mode = mode;
+      if (mode === "light") await page.clock.install();
       page.on("request", (request) => {
         const address = new URL(request.url());
         if (address.pathname !== "/api/cli/sessions") return;
@@ -124,8 +126,45 @@ for (const mode of ["light", "dark"]) {
     await pane.getByRole("button", { name: "停止本轮" }).click();
     await pane.getByRole("alert").filter({ hasText: "本轮运行状态已变化，请重新读取" }).waitFor();
     await shot("stop-refused");
+    const phoneStopButton = pane.getByRole("button", { name: "停止本轮", exact: true });
+    const phonePath = "**/api/cli/sessions/*000000000003/stop";
+    if (mode === "light") {
+      const stalled = Promise.withResolvers();
+      await page.route(phonePath, (route) => { stalled.resolve(route); }, { times: 1 });
+      await phoneStopButton.click();
+      const route = await stalled.promise;
+      await page.clock.fastForward(requestDeadlineMs(0) + 100);
+      await pane.getByRole("alert").filter({ hasText: "停止请求超时" }).waitFor();
+      await pane.getByText("跑一遍测试").waitFor();
+      assert.equal(await phoneStopButton.isEnabled(), true, "a stalled stop leaves the current turn available for retry");
+      await route.abort().catch(() => {}); // The deadline can already have cancelled the route.
+    }
     const phoneStop = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("000000000003/stop"));
-    await pane.getByRole("button", { name: "停止本轮" }).click();
+    if (mode === "light") {
+      const delayed = Promise.withResolvers();
+      await page.route(phonePath, (route) => { delayed.resolve(route); }, { times: 1 });
+      await phoneStopButton.click();
+      const route = await delayed.promise;
+      const session = state.codexSessions.find((item) => item.id.endsWith("000000000003"));
+      const stopped = {
+        ...session, owner: "", running: false, active: false,
+        turns: [{ ...session.turns[0], status: "stopped" }],
+      };
+      Object.assign(session, stopped, {
+        turns: stopped.turns.map((turn) => ({ ...turn, text: "停止前收到的最后一条输出。" })),
+      });
+      await pane.getByText("停止前收到的最后一条输出。").waitFor();
+      const refreshed = page.waitForRequest((request) => {
+        const address = new URL(request.url());
+        return request.method() === "GET" && address.pathname.endsWith("000000000003") && !address.search;
+      }, { timeout: 5000 });
+      await route.fulfill({ json: stopped });
+      await refreshed;
+      await pane.getByText("停止前收到的最后一条输出。").waitFor();
+      checks.push(mode + ": a stale stop response preserves the newest transcript");
+    } else {
+      await phoneStopButton.click();
+    }
     assert.match((await phoneStop).postData(), /c0d3c0d3-1000-4000-8000-000000000003/);
     await page.waitForFunction(() => !document.querySelector(".codex-session-page button.primary")?.disabled);
     await shot("readonly-after-stop");
@@ -135,6 +174,18 @@ for (const mode of ["light", "dark"]) {
     await sidebar.getByRole("tab", { name: rowName(title.desktop) }).click();
     const stopButton = page.locator(".terminal-lane:not([hidden])").getByRole("button", { name: "停止本轮" });
     await stopButton.waitFor();
+    if (mode === "light") {
+      const stalled = Promise.withResolvers();
+      await page.route("**/api/cli/sessions/*000000000002/stop", (route) => { stalled.resolve(route); }, { times: 1 });
+      await stopButton.click();
+      const route = await stalled.promise;
+      await page.clock.fastForward(requestDeadlineMs(0) + 100);
+      await page.locator(".terminal-lane:not([hidden])").getByRole("alert").filter({ hasText: "停止请求超时" }).waitFor();
+      await stopButton.waitFor({ timeout: 5000 });
+      assert.equal(await stopButton.isEnabled(), true, "a stalled desktop stop can be retried");
+      await route.abort().catch(() => {});
+      checks.push(mode + ": both stop controls recover from stalled replies");
+    }
     const deskStop = page.waitForRequest((request) => request.method() === "POST" && request.url().endsWith("000000000002/stop"));
     await stopButton.click();
     assert.match((await deskStop).postData(), /c0d3c0d3-1000-4000-8000-000000000002/, "the stop names the running turn");
@@ -156,8 +207,8 @@ for (const mode of ["light", "dark"]) {
     checks.push(mode + ": closing a live bound tab archives after the confirm");
 
     // 6. Restore it, and purge the external one, from the archived list.
-    // Keep the row's actions visible while the sidebar settles after closing the tab.
-    await sidebar.getByRole("button", { name: rowName(title.external) }).focus();
+    // Reveal the row's actions after the recently closed tab is removed.
+    await sidebar.getByRole("button", { name: rowName(title.external) }).hover();
     await sidebar.locator('[data-tab-id$="000000000004"]').getByRole("button", { name: "归档" }).click();
     await page.getByRole("dialog").getByText(/不会停止其他进程中的 Codex/).waitFor();
     await page.getByRole("dialog").getByRole("button", { name: "归档会话" }).click();

@@ -180,12 +180,14 @@ test("a held request that never answers is dropped after its wait plus 10 s and 
   assert.equal(h.calls.length, 2, "backs off 1 s like any error");
   await h.advance(1);
   assert.equal(h.calls.length, 3);
-  assert.equal(query(h.calls[2]).after, rev(1), "still held: the revision is kept");
-  answer(h.calls[2], { sessions: [{ id: "a", running: true }], notice: "", revision: rev(2) });
+  assert.deepEqual(query(h.calls[2]), { providers: "claude,codex" }, "a full snapshot restores locally cleared state");
+  answer(h.calls[2], { sessions: [{ id: "a", running: true }], notice: "", revision: rev(1) });
   await h.flush();
   assert.equal(list.getSnapshot().error, "");
+  assert.equal(list.getSnapshot().sessions[0].running, true, "the same server revision can restore the running indicator");
   // An answered request leaves no deadline behind.
   await h.advance(1000);
+  assert.equal(query(h.calls[3]).after, rev(1), "held polling resumes after the full read");
   answer(h.calls[3], null);
   await h.advance(40000);
   assert.notEqual(h.calls[3].aborted, true, "the deadline of an answered request does not fire");

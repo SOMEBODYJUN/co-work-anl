@@ -20,7 +20,6 @@ function useSessionView(id, held, nonce) {
   const [view, setView] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    setView(null);
     setError("");
     const controller = new AbortController();
     let poll = initialPoll({ held }), latest = null, timer = null;
@@ -32,6 +31,7 @@ function useSessionView(id, held, nonce) {
       try {
         const next = await api(sessionViewPath(id, latest ? { after: latest.revision, epoch: latest.generation, wait } : {}).replace(/^\/api/, ""),
           undefined, undefined, {}, { signal: deadline.signal, empty: true });
+        if (controller.signal.aborted) return;
         if (next) {
           latest = next;
           setView(next);
@@ -54,7 +54,7 @@ function useSessionView(id, held, nonce) {
     void run();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [id, held, nonce]);
-  return { view, setView, error };
+  return { view, error };
 }
 
 // The read-only pane of a Codex session that another device or process
@@ -63,8 +63,10 @@ function useSessionView(id, held, nonce) {
 export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId, sidebarButton, busy, onContinue, onArchive, onOpenWeb }) {
   const row = useSessionSnapshot(store, (list) => list.sessions.find((session) => session.id === id) || null);
   const [nonce, setNonce] = useState(0);
-  const { view, setView, error: readError } = useSessionView(id, held, nonce);
+  const { view, error: readError } = useSessionView(id, held, nonce);
   const [stop, setStop] = useState({ busy: false, error: "" });
+  const stopping = useRef(null);
+  useEffect(() => () => stopping.current?.abort(), []);
   const [autoOpen, setAutoOpen] = useState(false);
   const [opening, setOpening] = useState({ busy: false, error: "" });
   const session = view || row;
@@ -93,13 +95,24 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
     if (box && follow.current) box.scrollTop = box.scrollHeight;
   }, [session?.turns?.length, last?.text?.length]);
   const stopTurn = async () => {
-    if (!last || stop.busy) return;
+    if (!last || stopping.current) return;
+    const controller = new AbortController();
+    stopping.current = controller;
+    const deadline = requestDeadline(controller.signal, requestDeadlineMs(0));
     setStop({ busy: true, error: "" });
     try {
-      setView(await api("/cli/sessions/" + encodeURIComponent(id) + "/stop", { request_id: last.id }));
-      setStop({ busy: false, error: "" });
+      await api("/cli/sessions/" + encodeURIComponent(id) + "/stop", { request_id: last.id },
+        undefined, {}, { signal: deadline.signal });
+      if (!controller.signal.aborted) setStop({ busy: false, error: "" });
     } catch (failure) {
-      setStop({ busy: false, error: failure.message });
+      if (!controller.signal.aborted) {
+        setStop({ busy: false, error: deadline.expired() ? "停止请求超时，正在重新读取会话" : failure.message });
+      }
+    } finally {
+      deadline.done();
+      stopping.current = null;
+      // The mutation's snapshot may predate a held poll that already updated the transcript.
+      if (!controller.signal.aborted) setNonce((value) => value + 1);
     }
   };
   const title = session?.title || "新会话";

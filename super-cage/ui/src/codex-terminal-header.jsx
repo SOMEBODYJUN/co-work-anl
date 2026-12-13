@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { LoaderCircle, Pencil, Pin, PinOff, RotateCcw, Square } from "lucide-react";
 import { api } from "./api";
 import { useSessionSnapshot } from "./cli-sessions";
+import { requestDeadline, requestDeadlineMs } from "./session-poll.mjs";
 import { codexStateWord, sessionOwner } from "./session-provider.mjs";
 import "./codex-terminal-header.css";
 
@@ -46,17 +47,21 @@ export function CodexTerminalActions({ store, tab, pinned, busy, onPin, onRename
   const [stop, setStop] = useState({ busy: false, error: "" });
   const running = !tab.closed && Boolean(row?.active) && sessionOwner(row) === "desktop";
   const stopTurn = async () => {
+    const deadline = requestDeadline(undefined, requestDeadlineMs(0));
+    const options = { signal: deadline.signal };
     setStop({ busy: true, error: "" });
     try {
       const path = "/cli/sessions/" + encodeURIComponent(tab.cli_session_id);
       // The list rows carry no turns: read the view for the running turn's id.
-      const view = await api(path);
+      const view = await api(path, undefined, undefined, {}, options);
       const last = view.turns?.at(-1);
       if (!last || last.status !== "running") throw new Error("本轮运行状态已变化，请重新读取");
-      await api(path + "/stop", { request_id: last.id });
+      await api(path + "/stop", { request_id: last.id }, undefined, {}, options);
       setStop({ busy: false, error: "" });
     } catch (error) {
-      setStop({ busy: false, error: error.message });
+      setStop({ busy: false, error: deadline.expired() ? "停止请求超时，请核对本轮状态后重试" : error.message });
+    } finally {
+      deadline.done();
     }
   };
   return (

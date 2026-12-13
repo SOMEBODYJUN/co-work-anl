@@ -54,6 +54,9 @@ export function createSessionList({ request, now = () => Date.now(), setTimer = 
       const error = deadline.expired() ? new Error("会话列表暂时没有回应，正在重试") : failure;
       outcome = error?.status ? { status: error.status, error: true } : { error: true };
       if (!(outcome.status === 400 || outcome.status === 404) || !wait) {
+        // The local rows now differ from the server snapshot. A 204 for the old
+        // revision would leave active jobs hidden even after the link recovers.
+        poll = { ...poll, revision: "" };
         publish({ error: error?.message || "会话列表暂未更新", loading: false,
           sessions: snapshot.sessions.some((session) => session.active || session.running)
             ? snapshot.sessions.map((session) => ({ ...session, active: false, running: false })) : snapshot.sessions });
