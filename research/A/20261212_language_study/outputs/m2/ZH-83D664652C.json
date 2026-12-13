@@ -1,0 +1,142 @@
+{
+  "source_id": "ZH-83D664652C",
+  "source_sha": "e0df7bfd778eaa7438c11d1483c529e634cca9c94f660787a1258f761288a799",
+  "input_sha256": "066be5abd699ce7912b7e82a402330aad0f310de1eb75207d462d57743477998",
+  "reader": {
+    "agent": "/root/holdout_m2_v8",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "role": "holdout M2 fusion after locked firsts"
+  },
+  "read_sources": [
+    "ZH-83D664652C"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-83D664652C.first.json",
+      "sha256": "b84047d227c83d1e5fcf388ddb2f62f78c9ee734538a72a76aa21433b8814f14",
+      "chars": 3764,
+      "lock": [
+        "logs/holdout_primary_v7/ledger.jsonl"
+      ]
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-83D664652C.first.json",
+      "sha256": "6dfc74e5bcbc39e936c4976983105196b76a7dabd6d2484a9c272feb768c383c",
+      "chars": 3415,
+      "lock": [
+        "logs/holdout_independent_resume/ledger.jsonl"
+      ]
+    }
+  },
+  "process": "题面高考生想读数学，问山东大学数学如何。答者据当年填报经验给排序建议，正评性价比，对师资另作限定，并引向站内问答和主页题目。",
+  "claims": [
+    {
+      "id": "F1",
+      "origins": "P1 P2 I1",
+      "scope": "题主与答者分别",
+      "kind": "提问、经验与建议",
+      "statement": "高考生拟学数学。答者建议有此意愿者按上一年分数线由高向低填，自称当年也这样做。相似方法不表示用同一年数值。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "title",
+          "start": 0,
+          "end": 21,
+          "quote": "高考生，想读数学，请问山东大学数学怎么样？"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 4,
+          "end": 34,
+          "quote": "想学数学的话推荐直接按照去年分数线从上往下填 就像我当年那样"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "origins": "P3 P4 I2 F",
+      "scope": "山东大学数学",
+      "kind": "评价与资料指引",
+      "statement": "题面及相关问答支持sdu指山东大学。称性价比高，除几何拓扑外老师挺全。例外提示覆盖或偏弱，不能拆为两方向均弱或无人。另引主页历年题，未展示原题。末句欢迎爱好者是鼓励。",
+      "evidence": [
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 34,
+          "end": 47,
+          "quote": "sdu数学还是很有性价比的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 48,
+          "end": 64,
+          "quote": "除了几何拓扑之外其他的老师挺全的"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 69,
+          "end": 83,
+          "quote": "山东大学数学专业是不是很强？"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 83,
+          "end": 101,
+          "quote": "有一些历年题目也可以去看我的知乎首页"
+        },
+        {
+          "source_id": "ZH-83D664652C",
+          "field": "text",
+          "start": 103,
+          "end": 116,
+          "quote": "数学专业欢迎所有数学爱好者"
+        }
+      ]
+    }
+  ],
+  "research_value": "简短推荐里有两条择校线索，分数线可以排序，方向偏好可能改变对师资覆盖的评价。",
+  "uncertainties": "省份、具体分数线与口径、本人就读与否、录取结果、校区、性价比参照和试题层次未明。",
+  "questions": [
+    {
+      "query": "山东大学 数学 几何拓扑 本科 开课 师资",
+      "question": "这一例外是否影响实际选课和指导？",
+      "discriminator": "对应校区同期开课、任课和跨组指导记录可收窄判断。"
+    }
+  ],
+  "queries_executed": [],
+  "origin_key": "P/I按两份first的claims数组从1计，F为融合回读。来源指判断或线索，采纳范围以本稿为准。",
+  "fusion_decisions": [
+    {
+      "alignment": "P1–4 I1–2",
+      "decision_and_basis": "保留P的提问者与资料指引、I的简称依据及几何拓扑范围。回读收束欢迎语，不推出准入政策。未见可恢复的个人志愿清单。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T05:16:46.420516+00:00",
+    "completed_utc": "2026-12-13T05:16:59.843919+00:00",
+    "article_chars": 117,
+    "comment_chars": 0,
+    "comments": 0,
+    "displayed_chars": 2020,
+    "reads": [
+      {
+        "start": "2026-12-13T05:16:46.420516+00:00",
+        "cmd": "python3 logs/holdout_m2_v8/channel.py show 14 ",
+        "chars": {
+          "P": 796,
+          "I": 903,
+          "raw": 321
+        }
+      }
+    ],
+    "save_command": "python3 logs/holdout_m2_v8/channel.py save 14 < manual judgments",
+    "tokens": null,
+    "price": null,
+    "note": "展示两稿语义内容及引文，省去行政、成本、逐条坐标等重复字段。raw 含正文及全评论。字符数为脚本展示流，非模型计费。区间含阅读、判断和写入前校验，未计共同背景及脚本准备。"
+  }
+}
