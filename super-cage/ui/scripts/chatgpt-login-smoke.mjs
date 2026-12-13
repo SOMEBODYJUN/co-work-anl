@@ -110,6 +110,53 @@ try {
   await page.getByRole("tab", { name: /Codex 账号登录/ }).waitFor();
   assert.ok(await desktop.isVisible(), "a late CLI login terminal must not replace ChatGPT");
 
+  // A tab can finish opening after the callback. Keep the result available
+  // when the browser is reopened, without switching away from ChatGPT.
+  const openBrowser = page.getByRole("button", { name: "打开浏览器", exact: true });
+  const editor = page.getByRole("button", { name: /^打开 .* 的编辑器$/ });
+  const lateTab = async (action, trigger, tab) => {
+    const endpoint = "**/api/browser/" + action;
+    const release = Promise.withResolvers();
+    await page.route(endpoint, async route => {
+      await release.promise;
+      await route.fulfill({ json: tab });
+    }, { times: 1 });
+    const started = page.waitForRequest(endpoint);
+    await trigger.click();
+    await started;
+    await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+    await desktop.waitFor();
+    state.tabs.push(tab);
+    state.active = tab.id;
+    // The guest may publish the new tab before the HTTP reply arrives.
+    if (action === "editor") await sendState({ focus: true });
+    const response = page.waitForResponse(endpoint);
+    release.resolve();
+    await (await response).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.ok(await desktop.isVisible(), `a late ${action} result must not replace ChatGPT`);
+    await openBrowser.click();
+    const retained = page.locator(`[data-tab-id="${tab.id}"]`).getByRole("tab");
+    await retained.click();
+    assert.equal(await retained.getAttribute("aria-selected"), "true");
+  };
+  await openBrowser.click();
+  await lateTab("new", page.getByRole("button", { name: "新建网页", exact: true }),
+    { id: "late-page", kind: "web", title: "新标签页", url: state.settings.browser_home_url });
+  await page.getByRole("button", { name: "浏览器菜单", exact: true }).click();
+  await lateTab("settings", page.getByRole("menuitem", { name: "设置", exact: true }),
+    { id: "late-settings", kind: "browser-settings", title: "设置", url: "cage://settings#general" });
+  await page.getByRole("textbox", { name: "搜索浏览器设置" }).fill("扩展");
+  await lateTab("internal-page", page.getByRole("button", { name: "Chromium 扩展管理" }),
+    { id: "late-internal", kind: "web", title: "浏览器设置", url: "chrome://extensions/" });
+  await lateTab("editor", editor,
+    { id: "late-editor", kind: "editor", title: "文件编辑器", workspace: state.settings.workspace });
+  await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
+  await desktop.waitFor();
+  await editor.click();
+  await desktop.waitFor({ state: "hidden" });
+  await page.locator('[data-browser-tab="late-editor"]').waitFor();
+
   // On reconnect the first browser snapshot can carry a missed login hint
   // while the workbench is still fetching the previously focused terminal.
   const terminal = { id: "0123456789abcdef", title: "上次的终端", kind: "shell", workspace: state.settings.workspace };

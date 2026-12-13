@@ -509,6 +509,9 @@ function App() {
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
       desktopFocusRevision.current++;
+      // A pending browser action may also send a focus event or appear in a
+      // poll before its HTTP reply. Explicit browser opens clear this flag.
+      browserDismissed.current = true;
       rememberTerminalFocus(null);
       pendingDeviceLogin.current = null;
       if (app === "chatgpt") setFirefoxReturnTerminal("");
@@ -620,6 +623,22 @@ function App() {
       starting.current = false;
     }
   };
+  const openBrowserTab = async (endpoint, body, initialTab) => {
+    const desktopRevision = desktopFocusRevision.current;
+    setTailnetLogin(null);
+    browserDismissed.current = false;
+    const result = await action(endpoint, body);
+    if (!result?.id) return result;
+    // The browser stream may already have supplied a more complete tab.
+    setTabs(list => list.some(tab => tab.id === result.id) ? list : [...list, { id: result.id, ...initialTab }]);
+    if (desktopRevision === desktopFocusRevision.current) {
+      setManagementPage("");
+      setDesktopOpen(false);
+      setHome(false);
+      setActive(result.id);
+    }
+    return result;
+  };
   const openBrowserPage = async (
     url = status?.guest_system === "windows-remote" && !guestCapability(status, "network")
       ? "about:blank" : settings?.browser_home_url || "https://www.bing.com/",
@@ -629,49 +648,29 @@ function App() {
       notify("此 Windows 云端环境的浏览器尚未接通。当前可使用隔离 PowerShell 终端。");
       return null;
     }
-    setTailnetLogin(null);
-    browserDismissed.current = false;
-    const result = await action("/browser/new", { url, incognito });
-    if (result) {
-      setManagementPage("");
-      setDesktopOpen(false);
-      setHome(false);
-      setTabs((list) =>
-        list.some((t) => t.id === result.id)
-          ? list
-          : [
-              ...list,
-              {
-                id: result.id,
-                incognito,
-                kind: "web",
-                url,
-                title: "新标签页",
-              },
-            ],
-      );
-      setActive(result.id);
-    }
-    return result;
+    return openBrowserTab("/browser/new", { url, incognito }, { incognito, kind: "web", url, title: "新标签页" });
   };
   const newPage = () => openBrowserPage();
-  const showBrowserResult = result => {
+  const showBrowserResult = (result, focus = true) => {
     if (!result?.id) return;
-    browserDismissed.current = false;
-    setTailnetLogin(null);
-    setManagementPage(""); setDesktopOpen(false); setHome(false);
     setTabs(previous => previous.some(tab => tab.id === result.id)
       ? previous.map(tab => tab.id === result.id ? { ...tab, ...result } : tab)
       : [...previous, result]);
+    if (!focus) return;
+    browserDismissed.current = false;
+    setTailnetLogin(null);
+    setManagementPage(""); setDesktopOpen(false); setHome(false);
     setLayout({ active: result.id });
   };
   const openBrowserSettings = async (section = "general") => {
+    const desktopRevision = desktopFocusRevision.current;
     const result = await action("/browser/settings", { mode: section });
-    if (result) showBrowserResult(result);
+    showBrowserResult(result, desktopRevision === desktopFocusRevision.current);
   };
   const openInternalPage = async (mode, id) => {
+    const desktopRevision = desktopFocusRevision.current;
     const result = await action("/browser/internal-page", { mode, id });
-    if (result) showBrowserResult(result);
+    showBrowserResult(result, desktopRevision === desktopFocusRevision.current);
   };
   const openSettingsPageResult = result => result.id ? showBrowserResult(result) : openBrowserPage(result.url, false);
   const openBrowser = () => {
@@ -1124,29 +1123,10 @@ function App() {
       return;
     }
     if (!path) { setProjectDialog({}); return; }
-    browserDismissed.current = false;
-    setTailnetLogin(null);
-    const result = await action("/browser/editor", { workspace: path });
-    if (result) {
-      setManagementPage("");
-      setDesktopOpen(false);
-      setHome(false);
-      setTabs((list) =>
-        list.some((t) => t.id === result.id)
-          ? list
-          : [
-              ...list,
-              {
-                id: result.id,
-                kind: "editor",
-                workspace: path,
-                url: `http://127.0.0.1:18080/?folder=${encodeURIComponent(path)}`,
-                title: "文件编辑器",
-              },
-            ],
-      );
-      setActive(result.id);
-    }
+    await openBrowserTab("/browser/editor", { workspace: path }, {
+      kind: "editor", workspace: path, title: "文件编辑器",
+      url: `http://127.0.0.1:18080/?folder=${encodeURIComponent(path)}`,
+    });
   };
   const closeTab = async (tab, anchor) => {
     if (macGuest && tab.native_window) { closeBrowser(); return; }
