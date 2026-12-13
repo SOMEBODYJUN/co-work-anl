@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "college-entry-conditional"
+version = "0.1.0"
+description = "Source-held-out conditional entry comparisons and directional support checks"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.3.5", "scipy==1.17.0", "pandas==2.2.3", "statsmodels==0.14.5", "patsy==1.0.1"]
+
+[project.scripts]
+entryconditional = "entryconditional.run:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
