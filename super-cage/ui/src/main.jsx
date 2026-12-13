@@ -555,7 +555,7 @@ function App() {
     };
     setTimeout(reveal, 0);
   };
-  const select = async (id, focusContent = true) => {
+  const select = async (id, focusContent = true, mode = "select") => {
     setTailnetLogin(null);
     setManagementPage("");
     const tab = tabs.find((t) => t.id === id);
@@ -568,9 +568,10 @@ function App() {
     if (!tab?.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
     if (tab?.kind === "terminal") setSelectedProject(tab.workspace);
     if (tab && tab.kind !== "terminal") {
+      const desktopRevision = desktopFocusRevision.current;
       try {
-        await api("/browser/activate", { id });
-        if (activeRef.current === id) {
+        await api("/browser/activate", { id, mode });
+        if (activeRef.current === id && desktopRevision === desktopFocusRevision.current) {
           setBrowser(previous => ({ ...previous, active: id }));
           if (focusContent) remote.current?.focus();
         }
@@ -1196,7 +1197,7 @@ function App() {
     if (split && (tab.id === active || tab.id === other.id)) {
       const remaining = tab.id === active ? other.id : active;
       setLayout({ active: remaining });
-      await select(remaining);
+      await select(remaining, true, "fallback");
     } else if (active === tab.id) {
       const group = displayTabs.filter((item) =>
         tab.kind === "terminal"
@@ -1205,7 +1206,7 @@ function App() {
       );
       const at = group.findIndex((item) => item.id === tab.id);
       const next = group[at + 1] || group[at - 1];
-      if (next) await select(next.id);
+      if (next) await select(next.id, true, "fallback");
       else setActive("");
     }
   };

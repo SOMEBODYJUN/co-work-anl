@@ -15,6 +15,12 @@ export class DesktopLoginFocus {
     return this.#browserRevision.run(this.#revision, action);
   }
 
+  // Existing tabs activate without a focus broadcast. Split reconciliation
+  // and the neighbour selected after a close must leave a missed hint alone.
+  noteActivation({ id, mode }, tabs) {
+    if (mode === "select" && tabs.has(id)) this.clear();
+  }
+
   claimBrowserFocus() {
     const revision = this.#browserRevision.getStore();
     if (revision !== undefined && revision !== this.#revision) return false;

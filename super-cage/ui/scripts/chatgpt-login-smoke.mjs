@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { DesktopLoginFocus } from "../../internal/cage/browser-login.mjs";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
 const retiredRequests = [];
@@ -189,9 +190,37 @@ try {
   state.tabs = [
     { id: "closing", kind: "web", title: "待关闭网页", url: "https://example.com/closing" },
     { id: "retained", kind: "web", title: "保留网页", url: "https://example.com/retained" },
+    { id: "chosen", kind: "web", title: "手动选择的网页", url: "https://example.com/chosen" },
   ];
   state.active = "closing";
   await sendState({ focus: true });
+
+  // During an event-stream outage a direct tab choice supersedes the old
+  // pane hint. Automatically activating a neighbour after a close does not.
+  const focus = new DesktopLoginFocus();
+  const activation = "**/api/browser/activate";
+  await page.route(activation, route => {
+    focus.noteActivation(route.request().postDataJSON(), new Set(state.tabs.map(tab => tab.id)));
+    return route.fallback();
+  }, { times: 2 });
+  const reconnectAfter = async (app, trigger) => {
+    await page.evaluate(() => window.desktopBrowserEvents.onerror());
+    focus.announce({ desktop_app: app }, false);
+    const response = page.waitForResponse(activation);
+    await trigger.click();
+    await (await response).finished();
+    await page.evaluate(() => window.desktopBrowserEvents.onopen());
+    await sendState(focus.take() || {});
+    await settlePaint();
+  };
+  const chosen = page.getByRole("tab", { name: "手动选择的网页" });
+  await reconnectAfter("firefox", chosen);
+  assert.ok(await chosen.isVisible(), "a missed Firefox hint must yield to a newer tab selection");
+  assert.equal(await chosen.getAttribute("aria-selected"), "true");
+  await reconnectAfter("chatgpt", page.getByRole("button", { name: "关闭 手动选择的网页" }));
+  await desktop.waitFor();
+  state.active = "closing";
+  await sendState({ focus: true, desktopLink: true });
   await lateClose("**/api/browser/close", page.getByRole("button", { name: "关闭 待关闭网页" }), "firefox", firefox);
   await openBrowser.click();
   await page.getByRole("tab", { name: "保留网页" }).waitFor();

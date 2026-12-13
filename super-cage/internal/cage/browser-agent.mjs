@@ -1085,6 +1085,9 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify(await auditBrowser(auditCDP, auditExclusions, input.network === true, input.timezone, input.device === true)));
       return;
     }
+    // Register the user's choice before the queue. A reconnect can occur
+    // while Chromium is busy, and a later handoff must still win.
+    if (req.url === "/activate") desktopLoginFocus.noteActivation(input, targets);
     const result = await mutate(async () => {
       if (req.url === "/vault") {
         try { return await vault.request(input); }

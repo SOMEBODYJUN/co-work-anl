@@ -30,6 +30,22 @@ test("delivered, expired, superseded and CLI device focus do not reopen a pane o
   assert.equal(focus.take(1), null);
 });
 
+test("only a user selection of an existing tab cancels a missed desktop handoff", () => {
+  const focus = new DesktopLoginFocus();
+  const tabs = new Map([["work", {}]]);
+  const firefox = { desktop_app: "firefox" };
+  for (const activation of [{ id: "work" }, { id: "work", mode: "fallback" }, { id: "gone", mode: "select" }]) {
+    focus.announce(firefox, false, 0);
+    focus.noteActivation(activation, tabs);
+    assert.equal(focus.take(1)?.desktopApp, "firefox");
+  }
+  focus.announce(firefox, false, 2);
+  focus.noteActivation({ id: "work", mode: "select" }, tabs);
+  assert.equal(focus.take(3), null);
+  focus.announce({ desktop_app: "chatgpt" }, false, 4);
+  assert.equal(focus.take(5)?.desktopApp, "chatgpt");
+});
+
 test("in-flight and queued browser tabs leave a newer offline Firefox hint for reconnect", async () => {
   const focus = new DesktopLoginFocus();
   let release;
