@@ -12,6 +12,10 @@ chatgpt_running() {
   esac
 }
 open_firefox() {
+  # The socket transports one URL per line. Reject invalid input before a
+  # partial URL can reach Firefox or start an unnecessary browser session.
+  [ "${#1}" -le 8192 ] || return 1
+  case "$1" in *[[:space:][:cntrl:]\\]*) return 1 ;; esac
   sudo -n systemctl start cage-firefox.service >/dev/null 2>&1 &&
     reply=$(printf '%s\n' "$1" | sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control open) && [ "$reply" = ok ]
 }
@@ -65,11 +69,19 @@ case "${1:-}" in
     elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ]; then
       # Classify the desktop URL before checking systemd. During shutdown
       # or a failed status read, never send sign-in parameters to /new.
-      authority="${1#*://}"
-      authority=$(printf '%s' "${authority%%[/?#]*}" | LC_ALL=C tr A-Z a-z)
-      host="${authority%%:*}"
-      case "$host" in
-        auth.openai.com|accounts.google.com)
+      address="${1#*://}"
+      authority="${address%%[/?#]*}"
+      path="${address#"$authority"}"
+      path="${path%%[?#]*}"
+      authority=$(printf '%s' "$authority" | LC_ALL=C tr A-Z a-z)
+      host="${authority##*@}"
+      host="${host%%:*}"
+      # Match only sign-in paths on the shared web hosts. Keep this list
+      # aligned with the independent check in cage-firefox-control.
+      case "$host${path%/}" in
+        auth.openai.com|auth.openai.com/*|accounts.google.com|accounts.google.com/*|\
+        chatgpt.com/auth/login|chatgpt.com/api/auth/signin|chatgpt.com/api/auth/signin/openai|\
+        platform.openai.com/auth/login)
           # Only tell the workbench which pane to show. OAuth parameters and
           # browser storage stay on the independent Firefox path.
           if [ "${1%%:*}" = https ] && [ "${authority%:443}" = "$host" ] &&

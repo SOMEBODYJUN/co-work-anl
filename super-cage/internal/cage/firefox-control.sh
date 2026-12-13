@@ -34,10 +34,15 @@ case "${1:-}" in
     test "${#url}" -le 8192
     case "$url" in *[[:space:][:cntrl:]\\]*) exit 2 ;; esac
     [[ "$url" == https://* ]] || exit 2
-    authority="${url#https://}"
-    authority="${authority%%[/?#]*}"
-    case "$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)" in
-      auth.openai.com|accounts.google.com) ;;
+    address="${url#https://}"
+    authority="${address%%[/?#]*}"
+    path="${address#"$authority"}"
+    path="${path%%[?#]*}"
+    host=$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)
+    case "$host${path%/}" in
+      auth.openai.com|auth.openai.com/*|accounts.google.com|accounts.google.com/*|\
+      chatgpt.com/auth/login|chatgpt.com/api/auth/signin|chatgpt.com/api/auth/signin/openai|\
+      platform.openai.com/auth/login) ;;
       *) exit 2 ;;
     esac
     /usr/bin/timeout 12 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1

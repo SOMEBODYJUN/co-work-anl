@@ -31,8 +31,19 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"codex-device-unavailable", "--codex-device-login", "/desktop-focus", "", true, false, false},
 			{"web-link", "https://example.com/login", "/new", "", false, false, false},
 			{"chatgpt-web-link", "https://chatgpt.com/help", "/new", "", false, false, true},
+			{"chatgpt-conversation", "https://chatgpt.com/c/123?next=/auth/login", "/new", "", false, false, true},
+			{"chatgpt-other-path", "https://chatgpt.com/auth/login-help", "/new", "", false, false, true},
+			{"chatgpt-platform-docs", "https://platform.openai.com/docs", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-default-port", "https://AUTH.OPENAI.COM:443/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-web-login", "https://CHATGPT.COM:443/auth/login/?state=private-test-value&next=%2Fcodex", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-web-signin", "https://chatgpt.com/api/auth/signin?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-web-provider", "https://chatgpt.com/api/auth/signin/openai?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-platform", "https://platform.openai.com/auth/login#private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-web-http", "http://chatgpt.com/auth/login?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-web-port", "https://platform.openai.com:8443/auth/login?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-userinfo", "https://example@chatgpt.com/auth/login?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-firefox-partial-line", "https://auth.openai.com/login\n?state=private-test-value", "/desktop-focus", "", true, false, true},
 			{"chatgpt-firefox-activating", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-unavailable", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", true, false, true},
 			{"chatgpt-firefox-no-status", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", true, false, true},
@@ -69,16 +80,23 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				if strings.HasPrefix(tc.url, "codex://") {
 					prepareChatGPTCallback(t, dir)
 				}
+				// Use the socket listener's actual URL check. Only stand in for
+				// Firefox itself, so the desktop and listener must agree on routes.
+				receiver := strings.Replace(firefoxControl, "/usr/bin/timeout 12 /usr/bin/firefox-esr", `"$HOME/firefox"`, 1)
+				launcher := `#!/bin/sh
+test "$#" -eq 2 && test "$1" = --new-tab && test "$2" = "$CALLBACK_URL" && test "$FIREFOX_UNAVAILABLE" = false
+`
+				for name, body := range map[string]string{"firefox": launcher, "control": receiver} {
+					if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+						t.Fatal(err)
+					}
+				}
 				sudo := `#!/bin/sh
 if [ "$1" = -n ]; then
   if [ "$2" = systemctl ]; then shift; exec "$@"; fi
   if [ "$3" = cage-firefox ]; then
     test "$*" = '-n -u cage-firefox /usr/local/bin/cage-firefox-control open' || exit 1
-    IFS= read -r url
-    [ "$url" = "$CALLBACK_URL" ] || exit 1
-    [ "$FIREFOX_UNAVAILABLE" = false ] || exit 1
-    printf 'ok\n'
-    exit 0
+    exec "$HOME/control" oauth
   fi
   shift 3
   exec "$@"
@@ -173,9 +191,10 @@ exec "$BROWSER" "$1"
 						t.Fatalf("expected one intact callback at the app, got %q: %v", calls, err)
 					}
 				}
-				if tc.app && tc.fail && !unavailable {
-					if _, err := os.Stat(filepath.Join(dir, "firefox-started")); !os.IsNotExist(err) {
-						t.Fatal("unexpected Firefox start for a rejected desktop handoff")
+				if tc.app || tc.url == "--codex-device-login" {
+					wantStart := tc.path == "/desktop-focus" && (!tc.fail || unavailable)
+					if _, err := os.Stat(filepath.Join(dir, "firefox-started")); (err == nil) != wantStart {
+						t.Fatalf("expected Firefox start %v: %v", wantStart, err)
 					}
 				}
 				if tc.path == "" {
