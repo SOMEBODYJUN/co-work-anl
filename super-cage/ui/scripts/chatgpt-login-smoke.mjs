@@ -118,3 +118,35 @@ try {
 } finally {
   await brokenDesktop.browser.close();
 }
+
+const startReadiness = [];
+const reconnectingGuest = await createWorkbench({
+  beforeNavigate: async (page, state) => {
+    Object.assign(state.status, { ready: false, vm_running: true, guest_system: "debian-13" });
+    await page.route("**/api/chatgpt-desktop", route => route.fulfill({
+      json: { installed: true, running: false },
+    }));
+    await page.route("**/api/chatgpt-desktop/start", route => {
+      startReadiness.push(state.status.ready);
+      if (!state.status.ready) return route.fulfill({ status: 503, body: "guest is reconnecting" });
+      return route.fulfill({ json: { id: "start-job" } });
+    });
+  },
+});
+try {
+  const { page, state, errors } = reconnectingGuest;
+  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
+  const open = desktop.getByRole("button", { name: "打开 ChatGPT / Codex", exact: true });
+  await open.waitFor();
+  assert.equal(await open.isDisabled(), true, "manual start must wait for the guest connection");
+  assert.deepEqual(startReadiness, [], "automatic start must also wait for the guest connection");
+  const start = page.waitForResponse("**/api/chatgpt-desktop/start");
+  state.status.ready = true;
+  await start;
+  assert.deepEqual(startReadiness, [true]);
+  assert.deepEqual(errors, []);
+  console.log("PASS: ChatGPT waits for the guest connection before starting automatically");
+} finally {
+  await reconnectingGuest.browser.close();
+}

@@ -62,8 +62,9 @@ export function ChatGPTDesktop({
   const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || status.job?.kind === "firefox-install";
   const busy = !status.vm_running || Boolean(pendingJob || status.job?.running);
   const needsComponents = Boolean(status.environment_update_required);
+  const actionsReady = status.ready && !needsComponents;
   const canStart = desktop?.installed && !desktop.repair_required;
-  const canPrepareFirefox = available && status.ready && !needsComponents && desktop?.running && nativeAvailable() && !isCloudWorkbench();
+  const canPrepareFirefox = available && actionsReady && desktop?.running && nativeAvailable() && !isCloudWorkbench();
 
   // Check before the first login so the browser can be installed without
   // holding an authorization URL or interrupting the running desktop app.
@@ -98,7 +99,7 @@ export function ChatGPTDesktop({
 
   const run = async (action) => {
     if (!available || !status.vm_running || jobRef.current) return;
-    if (needsComponents && action !== "stop" && action !== "remove") return;
+    if (!actionsReady && action !== "stop" && action !== "remove") return;
     const submitting = { previousID: workbenchJobID.current, action };
     opened.current = true;
     statusRevision.current++;
@@ -124,7 +125,7 @@ export function ChatGPTDesktop({
     const poll = async () => {
       const value = await refresh(() => !disposed);
       if (disposed) return;
-      if (value && !opened.current && !needsComponents) {
+      if (value && !opened.current && actionsReady) {
         opened.current = true;
         if (value.installed && !value.repair_required && !value.running && !value.failed && !jobRef.current) await run("start");
       }
@@ -135,7 +136,7 @@ export function ChatGPTDesktop({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [available, screenVisible, status.vm_running, status.job?.running, needsComponents]);
+  }, [available, screenVisible, status.vm_running, status.job?.running, actionsReady]);
 
   useEffect(() => {
     if (!pendingJob) return;
@@ -157,8 +158,12 @@ export function ChatGPTDesktop({
       } else if (job.kind === "firefox-install") {
         setFirefox(null);
       } else if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(job.kind)) {
-        void run("start");
-        return;
+        if (actionsReady) {
+          void run("start");
+          return;
+        }
+        // Resume the automatic start when the workbench reconnects.
+        opened.current = false;
       }
       void refresh();
     };
@@ -177,7 +182,7 @@ export function ChatGPTDesktop({
       () => { if (active) finish(null); },
     );
     return () => { active = false; };
-  }, [pendingJob, status.job, status.vm_running]);
+  }, [pendingJob, status.job, status.vm_running, actionsReady]);
 
   return (
     <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
@@ -210,7 +215,7 @@ export function ChatGPTDesktop({
         onExpand={onExpand}
         showDeviceCheck={false}
       >
-        {canStart && <button className="quiet-button" disabled={busy || needsComponents} onClick={async () => {
+        {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={async () => {
           if (!desktop.running || await onConfirm({
             title: "更新 ChatGPT？",
             body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。",
@@ -273,12 +278,13 @@ export function ChatGPTDesktop({
             <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
             {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。</p>}
             {desktop?.repair_required && <p>ChatGPT 的启动文件缺失或无法执行，请先修复安装。</p>}
+            {status.vm_running && !status.ready && !needsComponents && <p role="status">等待客机连接就绪。</p>}
             <div className="desktop-actions">
-              {desktop && <button className="primary" disabled={busy || needsComponents} onClick={() => run(canStart ? "start" : "install")}>
+              {desktop && <button className="primary" disabled={busy || !actionsReady} onClick={() => run(canStart ? "start" : "install")}>
                 {canStart ? <Monitor size={16} /> : <Download size={16} />}
                 {canStart ? "打开 ChatGPT / Codex" : desktop.repair_required ? "修复安装" : "下载并安装"}
               </button>}
-              {canStart && <button className="quiet-button" disabled={busy || needsComponents} onClick={() => run("install")}>修复安装</button>}
+              {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={() => run("install")}>修复安装</button>}
               {!desktop && <button className="quiet-button" disabled={busy} onClick={() => refresh()}>重新读取状态</button>}
             </div>
             <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Codex Cage 环境中。</p>
