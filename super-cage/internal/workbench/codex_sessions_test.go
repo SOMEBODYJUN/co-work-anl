@@ -1300,12 +1300,12 @@ func shippedCodexWorkbench(t *testing.T) (*Server, string, string) {
 		t.Skip("python3 unavailable")
 	}
 	s := testServer(t)
+	s.codexOnly = true
 	t.Cleanup(s.terminals.close)
 	project, _ := filepath.EvalSymlinks(t.TempDir())
 	s.preferences.Workspace = project
 	s.projectShares = map[string]*projectShare{project: {done: make(chan struct{})}}
 	home, _ := filepath.EvalSymlinks(t.TempDir())
-	installCodexRouteFixture(t, home)
 	bin := filepath.Join(home, "bin")
 	if err := os.Mkdir(bin, 0700); err != nil {
 		t.Fatal(err)
@@ -1495,7 +1495,7 @@ func TestCodexMenuSessionThroughShippedHelper(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s, project, _ := shippedCodexWorkbench(t)
 			body, _ := json.Marshal(map[string]string{"kind": "codex", "workspace": project})
-			w := request(s, "POST", "/api/terminals?providers=claude,codex", s.origin, string(body), true)
+			w := request(s, "POST", "/api/terminals?providers=codex", s.origin, string(body), true)
 			var created map[string]any
 			if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &created) != nil || created["cli_session_provider"] != codexProvider {
 				t.Fatal(w.Code, w.Body.String())
@@ -1505,23 +1505,17 @@ func TestCodexMenuSessionThroughShippedHelper(t *testing.T) {
 			screen := terminal.subscribe()
 			defer screen.Close()
 			readTerminalUntil(t, screen, "codex tui ready")
-			lists := func() (desktop, phone []mobileSummary) {
-				for _, path := range []string{"/api/cli/sessions?providers=claude,codex", "/api/mobile/cli/sessions"} {
-					w := request(s, "GET", path, "", "", true)
-					var answer struct {
-						Sessions []mobileSummary `json:"sessions"`
-					}
-					if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &answer) != nil {
-						t.Fatal(path, w.Code, w.Body.String())
-					}
-					rows := slices.DeleteFunc(answer.Sessions, func(row mobileSummary) bool { return row.Provider != codexProvider })
-					if desktop == nil {
-						desktop = rows
-					} else {
-						phone = rows
-					}
+			lists := func() ([]mobileSummary, []mobileSummary) {
+				t.Helper()
+				desktop, code := desktopCodexList(t, s, "?providers=codex")
+				if code != 200 || desktop.Notice != "" || desktop.Capabilities == nil || !desktop.Capabilities.CodexSessions {
+					t.Fatalf("desktop list: %d %+v", code, desktop)
 				}
-				return desktop, phone
+				phone, notice := codexSessions(t, s)
+				if notice != "" {
+					t.Fatal("phone list:", notice)
+				}
+				return desktop.Sessions, phone
 			}
 			if tc.message {
 				if err := terminal.enqueueInput(context.Background(), "hello from the tui\r"); err != nil {
@@ -1532,7 +1526,7 @@ func TestCodexMenuSessionThroughShippedHelper(t *testing.T) {
 			if tc.peek {
 				desktop, phone := lists()
 				for _, rows := range [][]mobileSummary{desktop, phone} {
-					if len(rows) != 1 || rows[0].ID != id || rows[0].Owner != "desktop" {
+					if len(rows) != 1 || rows[0].Provider != codexProvider || rows[0].ID != id || rows[0].Owner != "desktop" {
 						t.Fatalf("while open: %+v", rows)
 					}
 				}
@@ -1551,7 +1545,7 @@ func TestCodexMenuSessionThroughShippedHelper(t *testing.T) {
 				settled := len(desktop) == want && len(phone) == want
 				for _, rows := range [][]mobileSummary{desktop, phone} {
 					for _, row := range rows {
-						settled = settled && row.ID == id && row.Owner == ""
+						settled = settled && row.Provider == codexProvider && row.ID == id && row.Owner == ""
 					}
 				}
 				if settled {
@@ -1622,7 +1616,7 @@ func TestCodexOwnershipAfterARestartComesFromTheGuestLease(t *testing.T) {
 	}
 
 	// A new server over the same profile; the old one's Codex keeps running.
-	restarted := &Server{account: s.account, profile: s.profile, configPath: s.configPath, origin: s.origin, token: s.token, session: s.session, preferences: s.preferences}
+	restarted := &Server{account: s.account, profile: s.profile, configPath: s.configPath, origin: s.origin, token: s.token, session: s.session, preferences: s.preferences, codexOnly: s.codexOnly}
 	restarted.projectShares = map[string]*projectShare{project: {done: make(chan struct{})}}
 	t.Cleanup(restarted.terminals.close)
 	mobileTestSSH(t, restarted, home, []string{"HOME=" + home, "PATH=" + filepath.Join(home, "bin") + ":/usr/bin:/bin"})
@@ -1631,7 +1625,7 @@ func TestCodexOwnershipAfterARestartComesFromTheGuestLease(t *testing.T) {
 	if view.CanSend == nil || *view.CanSend || view.DesktopTerminalID != "" || view.TerminalAvailable || view.ConnectionNotice != codexExternalNotice {
 		t.Fatalf("view after the restart %+v", view)
 	}
-	answer, _ := desktopCodexList(t, restarted, "?providers=claude,codex")
+	answer, _ := desktopCodexList(t, restarted, "?providers=codex")
 	if len(answer.Sessions) != 1 || answer.Sessions[0].Owner != "external" || !answer.Sessions[0].Running {
 		t.Fatalf("listed after the restart %+v", answer.Sessions)
 	}
@@ -1773,6 +1767,7 @@ func TestCodexSessionThroughShippedHelper(t *testing.T) {
 		t.Skip("python3 unavailable")
 	}
 	s := testServer(t)
+	s.codexOnly = true
 	project, _ := filepath.EvalSymlinks(t.TempDir())
 	s.preferences.Workspace = project
 	home, _ := filepath.EvalSymlinks(t.TempDir())
