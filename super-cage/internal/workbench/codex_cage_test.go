@@ -1,11 +1,16 @@
 package workbench
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 func TestCodexCageOnlyExposesCodexClients(t *testing.T) {
@@ -78,5 +83,89 @@ func TestCodexCageDisablesRetiredLaunchRoutingAfterUpgrade(t *testing.T) {
 	s.codexOnly = true
 	if s.magpieNativeAutoEligible("codex") || s.shouldTakeoverWithHerdr() {
 		t.Fatal("Codex Cage tried to use a retired launch route")
+	}
+}
+
+func TestCodexCageRestoreAfterUpgrade(t *testing.T) {
+	previous := testServer(t)
+	project := makeToolRestoreEnvironment(t, previous)
+	cfg := defaultOrcaConfig(previous.profile)
+	cfg.Enabled = true
+	if err := previous.saveOrcaConfigLocked(cfg); err != nil {
+		t.Fatal(err)
+	}
+	// Prior releases wrote both an empty provider and an explicit Claude
+	// provider. Neither should trigger a guest history read at unlock.
+	saved := make(map[string][]byte)
+	for _, provider := range []string{"", "claude"} {
+		id := uuid.NewString()
+		_, err := previous.mobileCLI.createProvider(previous.profile, project, id, provider, func(record *mobileRecord) {
+			record.Terminal, record.TerminalRunning = true, true
+			record.TerminalID = strings.ReplaceAll(id, "-", "")[:16]
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := mobileRecordPath(previous.profile, id)
+		saved[file], err = os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := reopenToolRestoreController(t, previous)
+	s.codexOnly, s.networkPaused = true, true
+	s.agentCLIs.runtimeHook = func(_ context.Context, command string, _, _ any) error {
+		t.Errorf("unexpected guest service action on upgrade: %s", command)
+		return nil
+	}
+	s.captureOrcaBeforeMaintenance(t.Context())
+	s.requestWorkbenchRuntimeRestore()
+	if got := s.runtimeRestore.pending; got != restoreRuntimeSessions|restoreRuntimeProxy {
+		t.Errorf("unexpected queued work after unlock: %b", got)
+	}
+	if got := s.runnableRuntimeRestoreLocked(); got != restoreRuntimeSessions {
+		t.Errorf("unexpected runnable work while paused: %b", got)
+	}
+	if retry, err := s.restoreWorkbenchRuntime(t.Context(), restoreRuntimeSessions); err != nil || retry != 0 {
+		t.Fatalf("legacy terminals interfered with recovery: retry=%b err=%v", retry, err)
+	}
+	if err := s.resumeNetworkIntentAt(0); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.runnableRuntimeRestoreLocked(); got != restoreRuntimeSessions|restoreRuntimeProxy {
+		t.Errorf("unexpected work after network resume: %b", got)
+	}
+	s.watchOrcaCodex()
+	if got := s.orcaCodexBridgeView().State; got != "inactive" {
+		t.Errorf("Orca watcher started in Codex Cage: %s", got)
+	}
+	for file, before := range saved {
+		if after, err := os.ReadFile(file); err != nil || !bytes.Equal(before, after) {
+			t.Errorf("legacy session changed on reopen: %v", err)
+		}
+	}
+}
+
+func TestCodexCagePublishesOnlyCodexAfterUpgrade(t *testing.T) {
+	s := testServer(t)
+	s.ready, s.codexOnly = true, true
+	s.agentCLIs.poolsLoaded = true
+	s.agentCLIs.pools = map[string]*agentAccountPool{
+		"codex":    {Scheduling: agentScheduling{Mode: "manual"}},
+		"opencode": {Scheduling: agentScheduling{Mode: "manual"}},
+	}
+	var published bool
+	s.agentCLIs.runtimeHook = func(_ context.Context, command string, in, _ any) error {
+		payload := in.(map[string]any)
+		schedule := payload["schedule"].(agentLaunchSchedule)
+		if command != "sync-auto-shims" || payload["codex_only"] != true || len(schedule.Agents) != 1 || schedule.Agents["codex"].Spec.ID != "codex" {
+			t.Fatalf("unexpected guest publication: %s %#v", command, payload)
+		}
+		published = true
+		return nil
+	}
+	s.publishAgentLaunchSchedule()
+	if !published || s.agentCLIs.pools["opencode"] == nil {
+		t.Fatal("lost the Codex launch schedule or the old host account pool")
 	}
 }

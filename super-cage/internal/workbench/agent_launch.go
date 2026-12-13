@@ -112,7 +112,7 @@ func (s *Server) publishCodexLaunchSchedule() {
 	if _, err := s.guestQuick(ctx, script); err != nil {
 		return
 	}
-	if err := s.runAgentRuntime(ctx, "sync-auto-shims", map[string]any{}, nil); err != nil {
+	if err := s.runAgentRuntime(ctx, "sync-auto-shims", map[string]any{"codex_only": s.codexOnly}, nil); err != nil {
 		return
 	}
 	m.mu.Lock()
@@ -358,7 +358,7 @@ func (s *Server) publishAgentLaunchSchedule() {
 	if err != nil || storeErr != nil {
 		return
 	}
-	specs := agentcatalog.All(store.CustomSpecs)
+	specs := s.availableAgentSpecs(store)
 	schedule := agentLaunchScheduleOf(poolsSnap, specs, s.cliWorkspace, time.Now())
 	for id, entry := range schedule.Agents {
 		if len(entry.Candidates) == 0 {
@@ -385,7 +385,7 @@ func (s *Server) publishAgentLaunchSchedule() {
 	}
 	ctx, cancel := context.WithTimeout(epoch, 12*time.Second)
 	defer cancel()
-	if err := s.runAgentRuntime(ctx, "sync-auto-shims", map[string]any{"schedule": schedule}, nil); err != nil {
+	if err := s.runAgentRuntime(ctx, "sync-auto-shims", map[string]any{"schedule": schedule, "codex_only": s.codexOnly}, nil); err != nil {
 		return
 	}
 	m.mu.Lock()

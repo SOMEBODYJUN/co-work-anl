@@ -69,7 +69,7 @@ func (s *Server) orcaCodexBridgeView() orcaCodexBridgeView {
 }
 
 func (s *Server) watchOrcaCodex() {
-	if !s.codexGuestSupported() {
+	if s.codexOnly || !s.codexGuestSupported() {
 		return
 	}
 	s.mu.Lock()

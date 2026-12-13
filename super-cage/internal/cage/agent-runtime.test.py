@@ -1556,6 +1556,42 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertIn("手动选择", denied.stderr)
         self.assertEqual(denied.stdout, "")
 
+    def test_codex_cage_reopens_old_guest_without_retired_shims(self):
+        root = self.home / ".local/share/cage"
+        for name in ("claude", "codex"):
+            launch = root / (name + "-accounts") / "launch.json"
+            launch.parent.mkdir(parents=True)
+            launch.write_text(json.dumps({"mode": "manual", "accounts": []}))
+        legacy = root / "claude-accounts/launch.json"
+        saved = legacy.read_bytes()
+        schedule = {"agents": {"opencode": {"spec": {"binary": "opencode"}, "candidates": []}}}
+        old = json.loads(self.run_rt("sync-auto-shims", {"schedule": schedule}).stdout)
+        self.assertEqual(old["shims"], ["claude", "codex", "opencode"])
+        directory = Path(old["dir"])
+        # Agent helpers in an installed guest carry the previous build's hash.
+        entry = directory / "opencode"
+        prior = root / "agent-runtime" / ("a" * 64 + ".py")
+        entry.write_text(entry.read_text().replace(str(RUNTIME.resolve()), str(prior)))
+        (directory / "notes").write_bytes(b"personal\xff")
+        (directory / "mine").symlink_to(legacy)
+
+        # Either publisher can run first. The native one has no new generic
+        # schedule, so it must also ignore the saved Super Cage roster.
+        for payload in ({"codex_only": True}, {"codex_only": True, "schedule": {"agents": {}}}, {}):
+            result = json.loads(self.run_rt("sync-auto-shims", payload).stdout)
+            self.assertEqual(result["shims"], ["codex"])
+            self.assertFalse((directory / "claude").exists())
+            self.assertFalse(entry.exists())
+            self.assertTrue(os.access(directory / "codex", os.X_OK))
+            self.assertEqual(legacy.read_bytes(), saved)
+            self.assertEqual((directory / "notes").read_bytes(), b"personal\xff")
+            self.assertTrue((directory / "mine").is_symlink())
+        rollback = json.loads(self.run_rt("sync-auto-shims", {"schedule": schedule}).stdout)
+        self.assertEqual(rollback["shims"], old["shims"])
+        (directory / "claude").write_text("#!/bin/sh\necho customized\n")
+        self.run_rt("sync-auto-shims", {"codex_only": True})
+        self.assertEqual((directory / "claude").read_text(), "#!/bin/sh\necho customized\n")
+
     def test_sync_auto_shims_and_auto_exec_all_clis_with_project_pins_and_rr(self):
         bin_dir = self.home / ".local/bin"
         bin_dir.mkdir(parents=True, exist_ok=True)

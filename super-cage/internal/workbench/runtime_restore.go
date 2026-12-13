@@ -32,7 +32,12 @@ type workbenchRuntimeRestore struct {
 }
 
 func (s *Server) queueWorkbenchRuntimeRestoreLocked(parts runtimeRestorePart) {
-	if s.closing {
+	// Upgraded profiles retain the old clients' run intents for rollback.
+	// Attach, unlock and network recovery must not start those services.
+	if s.codexOnly {
+		parts &= restoreRuntimeProxy | restoreRuntimeSessions
+	}
+	if s.closing || parts == 0 {
 		return
 	}
 	s.runtimeRestore.pending |= parts

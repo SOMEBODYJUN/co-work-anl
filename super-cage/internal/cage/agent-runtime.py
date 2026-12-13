@@ -3463,10 +3463,10 @@ def _posix_strip_and_exec(binary_name):
     )
 
 
-def _write_claude_auto_shim():
+def _claude_auto_shim():
     helper = _claude_account_helper()
     q_helper = shlex.quote(helper)
-    content = (
+    return (
         "#!/bin/sh\n"
         f'if [ "${{CAGE_CLAUDE_ACCOUNT_ID:-}}" = "default" ] || [ "${{CAGE_ACCOUNT_SCHEDULING:-}}" = "off" ] || [ "${{CAGE_ACCOUNT_SCHEDULING:-}}" = "0" ]; then\n'
         + _posix_strip_and_exec("claude")
@@ -3480,12 +3480,9 @@ def _write_claude_auto_shim():
         'echo "Super Cage Claude 调度组件尚未就绪。" >&2\n'
         'exit 78\n'
     )
-    shim = AUTO_SHIMS_DIR / "claude"
-    if not shim.exists() or shim.read_text(encoding="utf-8", errors="ignore") != content:
-        atomic_write_text(shim, content, mode=0o755)
 
 
-def _write_codex_auto_shim(has_native_codex, has_agent_codex):
+def _codex_auto_shim(has_native_codex, has_agent_codex):
     helper = _codex_account_helper()
     q_helper = shlex.quote(helper)
     q_py = shlex.quote(sys.executable)
@@ -3524,20 +3521,17 @@ def _write_codex_auto_shim(has_native_codex, has_agent_codex):
             'fi\n',
         ])
     parts.append(_posix_strip_and_exec("codex"))
-    content = "".join(parts)
-    shim = AUTO_SHIMS_DIR / "codex"
-    if not shim.exists() or shim.read_text(encoding="utf-8", errors="ignore") != content:
-        atomic_write_text(shim, content, mode=0o755)
+    return "".join(parts)
 
 
-def _write_generic_auto_shim(agent_id, binary_name):
+def _generic_auto_shim(agent_id, binary_name):
     per_agent_var = _agent_account_env_var(agent_id)
     q_py = shlex.quote(sys.executable)
     q_rt = shlex.quote(str(Path(__file__).resolve()))
     q_agent = shlex.quote(agent_id)
     q_bin_name = shlex.quote(binary_name)
 
-    content = (
+    return (
         "#!/bin/sh\n"
         f'_pin="${{{per_agent_var}:-${{CAGE_CLI_ACCOUNT_ID:-}}}}"\n'
         f'if [ "$_pin" = "default" ] || [ "${{CAGE_ACCOUNT_SCHEDULING:-}}" = "off" ] || [ "${{CAGE_ACCOUNT_SCHEDULING:-}}" = "0" ]; then\n'
@@ -3545,9 +3539,30 @@ def _write_generic_auto_shim(agent_id, binary_name):
         + 'fi\n'
         f'  exec {q_py} -I {q_rt} auto-exec {q_agent} {q_bin_name} "$@"\n'
     )
-    shim = AUTO_SHIMS_DIR / binary_name
+
+
+def _write_auto_shim(name, content):
+    shim = AUTO_SHIMS_DIR / name
     if not shim.exists() or shim.read_text(encoding="utf-8", errors="ignore") != content:
         atomic_write_text(shim, content, mode=0o755)
+
+
+def _generated_auto_shim(path):
+    # A filename alone does not identify an old launcher. Leave edits, links
+    # and unrelated files in place. Only the bundled helper hash may differ.
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
+        return False
+    body = path.read_bytes().decode("utf-8", errors="replace")
+    if path.name == "claude":
+        return body == _claude_auto_shim()
+    cached = re.escape(str(HOME / ".local/share/cage/agent-runtime")) + r"/[0-9a-f]{64}\.py"
+    body = re.sub(cached, lambda _: str(Path(__file__).resolve()), body)
+    if path.name == "codex":
+        return any(body == _codex_auto_shim(native, agent)
+                   for native, agent in ((True, False), (False, True), (True, True)))
+    match = re.search(r" auto-exec ([a-z][a-z0-9-]{1,31}) ", body)
+    return match is not None and body == _generic_auto_shim(match[1], path.name)
 
 
 def _launch_is_managed(path):
@@ -3579,14 +3594,22 @@ def sync_auto_shims(payload=None):
             pass
 
     if "schedule" in payload and isinstance(payload["schedule"], dict):
-        atomic_write_json(AGENT_LAUNCH_FILE, payload["schedule"], mode=0o600)
+        # Guest-side refreshes have no controller payload. Retain the scope
+        # until an older controller publishes its own schedule after rollback.
+        schedule = payload["schedule"]
+        if payload.get("codex_only") is True:
+            schedule = {**schedule, "codex_only": True}
+        atomic_write_json(AGENT_LAUNCH_FILE, schedule, mode=0o600)
 
     schedule = read_json(AGENT_LAUNCH_FILE)
     agents_map = schedule.get("agents") if isinstance(schedule, dict) and isinstance(schedule.get("agents"), dict) else {}
     if AGENT_LAUNCH_FILE.exists() and not (isinstance(schedule, dict) and isinstance(schedule.get("agents"), dict)):
         raise ValueError("Agent CLI 调度配置无法读取")
 
-    has_claude = _launch_is_managed(CLAUDE_LAUNCH_FILE)
+    codex_only = payload.get("codex_only") is True or (isinstance(schedule, dict) and schedule.get("codex_only") is True)
+    if codex_only:
+        agents_map = {k: v for k, v in agents_map.items() if k == "codex"}
+    has_claude = not codex_only and _launch_is_managed(CLAUDE_LAUNCH_FILE)
     has_native_codex = _launch_is_managed(CODEX_LAUNCH_FILE)
     codex_entry = agents_map.get("codex") if isinstance(agents_map.get("codex"), dict) else None
     has_agent_codex = bool(codex_entry and isinstance(codex_entry.get("candidates"), list))
@@ -3595,7 +3618,7 @@ def sync_auto_shims(payload=None):
     desired = set()
 
     if has_claude:
-        _write_claude_auto_shim()
+        _write_auto_shim("claude", _claude_auto_shim())
         desired.add("claude")
 
     if has_native_codex or has_agent_codex:
@@ -3610,7 +3633,7 @@ def sync_auto_shims(payload=None):
                             base, dirs, _ = build_agent_env(spec, gid, for_login=False)
                             sync_shared_resources(spec, base, dirs)
                             write_profile_env(spec, gid)
-        _write_codex_auto_shim(has_native_codex, has_agent_codex)
+        _write_auto_shim("codex", _codex_auto_shim(has_native_codex, has_agent_codex))
         desired.add("codex")
 
     for agent_id, entry in agents_map.items():
@@ -3635,17 +3658,17 @@ def sync_auto_shims(payload=None):
         for bin_name in names:
             if not bin_name or "/" in bin_name or bin_name in ("claude", "codex") or any(ch in bin_name for ch in ("\x00", "\r", "\n")):
                 continue
-            _write_generic_auto_shim(agent_id, bin_name)
+            _write_auto_shim(bin_name, _generic_auto_shim(agent_id, bin_name))
             desired.add(bin_name)
 
     # Remove stale shims for agents whose pools are now empty.
     try:
         for child in list(AUTO_SHIMS_DIR.iterdir()):
-            if child.name not in desired and (child.is_file() or child.is_symlink()):
-                try:
+            try:
+                if child.name not in desired and _generated_auto_shim(child):
                     child.unlink()
-                except OSError:
-                    pass
+            except OSError:
+                pass
     except OSError:
         pass
 

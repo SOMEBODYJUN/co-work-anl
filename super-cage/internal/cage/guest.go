@@ -462,7 +462,7 @@ sudo rm -f /etc/profile.d/cage-claude.sh /etc/sudoers.d/cage-claude-desktop /etc
   /usr/local/bin/cage-claude-open /usr/local/bin/cage-claude-account \
   /usr/local/bin/cage-claude-science-start /usr/local/lib/cage-claude-bin/claude \
   /usr/local/share/cage/upgrade-claude.sh /etc/claude-cage/science.json
-rm -f "$HOME/.local/share/cage/auto-shims/claude"
+# sync-auto-shims retires generated launchers after attach and keeps local edits.
 sudo systemctl daemon-reload
 `
 

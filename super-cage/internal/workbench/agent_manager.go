@@ -562,6 +562,14 @@ type agentCatalogEntry struct {
 	Accounts agentAccountSummary    `json:"accounts"`
 }
 
+func (s *Server) availableAgentSpecs(store agentStoreData) []agentcatalog.AgentSpec {
+	specs := agentcatalog.All(store.CustomSpecs)
+	if s.codexOnly {
+		specs = slices.DeleteFunc(specs, func(spec agentcatalog.AgentSpec) bool { return spec.ID != "codex" })
+	}
+	return specs
+}
+
 func (s *Server) listAgents(w http.ResponseWriter, r *http.Request) {
 	force := r.URL.Query().Get("force") == "1"
 	s.agentCLIs.mu.Lock()
@@ -574,10 +582,7 @@ func (s *Server) listAgents(w http.ResponseWriter, r *http.Request) {
 		requestError(w, err)
 		return
 	}
-	specs := agentcatalog.All(store.CustomSpecs)
-	if s.codexOnly {
-		specs = slices.DeleteFunc(specs, func(spec agentcatalog.AgentSpec) bool { return spec.ID != "codex" })
-	}
+	specs := s.availableAgentSpecs(store)
 
 	// CRITICAL: call s.vmRunning() BEFORE s.mu.Lock() — on Windows guests
 	// vmRunning() acquires s.mu internally, which would deadlock if nested.

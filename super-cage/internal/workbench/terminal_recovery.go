@@ -180,7 +180,7 @@ func (s *Server) restoreWorkbenchTerminal(ctx context.Context, id string) error 
 	if record.codex() {
 		input.Kind = "codex"
 	} else {
-		if !record.canResumeClaudeWithoutInput() {
+		if s.codexOnly || !record.canResumeClaudeWithoutInput() {
 			return nil
 		}
 		view, err := s.terminalConversationView(ctx, id)

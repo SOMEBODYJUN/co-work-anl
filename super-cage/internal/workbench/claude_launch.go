@@ -109,6 +109,9 @@ func claudeLaunchScheduleOf(list claudeAccountList) claudeLaunchSchedule {
 // kickClaudeLaunchSchedule publishes in the background, one write at a time;
 // a change during a write is published right after it.
 func (s *Server) kickClaudeLaunchSchedule() {
+	if s.codexOnly {
+		return
+	}
 	_, release, err := s.beginActivity(context.Background())
 	if err != nil {
 		return

@@ -71,7 +71,7 @@ func (s *Server) rememberLegacyOrcaService(cfg *orcaConfig, status orcaGuestStat
 // Component maintenance can be the first operation on a legacy controller.
 // Remember a positively identified service before its guest is taken down.
 func (s *Server) captureOrcaBeforeMaintenance(ctx context.Context) {
-	if s.windowsGuest != nil || s.account == nil || ctx.Err() != nil || !s.orca.opMu.TryLock() {
+	if s.codexOnly || s.windowsGuest != nil || s.account == nil || ctx.Err() != nil || !s.orca.opMu.TryLock() {
 		return
 	}
 	defer s.orca.opMu.Unlock()
