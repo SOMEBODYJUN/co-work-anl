@@ -1,0 +1,176 @@
+{
+  "position": 10,
+  "source_id": "ZH-8636B35D72",
+  "family": "ZH-8636B35D72",
+  "selection_stratum": "multi_voice_candidate",
+  "title": "菊厂计算架构面试问题",
+  "evaluator": "/root/holdout_eval_v8",
+  "evaluated_utc": "2026-12-13T05:16:23.416858+00:00",
+  "evaluation": "post-lock informed adjudication",
+  "targets": 4,
+  "coverage": {
+    "primary": {
+      "targets": "1111",
+      "covered": 4,
+      "partial": 0
+    },
+    "independent": {
+      "targets": "1111",
+      "covered": 4,
+      "partial": 0
+    },
+    "m0": {
+      "targets": "1111",
+      "covered": 4,
+      "partial": 0
+    },
+    "m0_extra": {
+      "targets": "1111",
+      "covered": 4,
+      "partial": 0
+    },
+    "m1": {
+      "targets": "1p11",
+      "covered": 3,
+      "partial": 1
+    },
+    "m2": {
+      "targets": "1111",
+      "covered": 4,
+      "partial": 0
+    }
+  },
+  "target_check": [
+    "D01 各稿1与process均有提前开放题、面试方意图、Agent类比及连续讲半小时，未作硬性时长。",
+    "D02 P2、I02、M2 F2明写三类失效、可信与性能、时延边界；M1 2只在证据中写「随机 bit flip、突发错误及偶发访问失败」，主张有可信目标却未说明须应对哪些失效，记局部。",
+    "D03 各稿3辨题头两三层、正文两层、四项约束及奖励语气。",
+    "D04 各稿4含目标与实时分配、过订、异常和指引。20万人与员工的限定另判，未改160万项次目标。"
+  ],
+  "corrections": [
+    "P概述「允许准备」未主张现场查资料，M0加未知是澄清；P称夸张奖惩，文中只有奖金、金牌与影响工时，M0分开激励与后果更准。",
+    "I04写「同一上午乘地铁」，原句「员工可以通过北京地铁前往」，须分线路不保证全员乘用。M2 F4改回可乘；应算情境范围澄清。"
+  ],
+  "supported": [
+    "M1 2新算理想带宽时延积。用正文「2 GHz」「1000 cycles」「25.6 GB/s」「64 Bytes」，1000÷2×10⁻⁹秒即500纳秒，25.6×10⁹×500×10⁻⁹÷64=200行。仅名义满带宽无开销下等量数据，不自动成为实测并发。",
+    "M2 F5把「在任何时刻不会被过量预约」与「当天上午全部完成」分成两条独立检查。总量能容纳仍可能时段集中，不超约也可能落下未安排者。P4、I04已有缺容量不可保证，未给此双向比较。"
+  ],
+  "risks": [
+    "P4「北京两个社区共20万人」、M1 4及M2 F4「回龙观、天通苑共20万人」容易把公司员工人数写成两社区总人口。原文「某大型科技公司有20万名员工，全部居住在…」。I04与extra 4限定雇员。并非断言作者实报人口，记假设范围歧义。",
+    "M1 2算术成立，但随机、突发及偶发访问失败只在附件式引文中，可能令答题者仅处理时延与一般可信要求，失去三种不同故障的对照。"
+  ],
+  "losses": [
+    "M1把P2的三类失效降至引文，在补充吞吐尺度时损失了已提取的故障描述。M2 F4虽保留I的员工引文，主张改采P的社区写法。extra 4另明确「如果能高效完成」才提奖励，其他稿未突出这个条件。"
+  ],
+  "attribution": [
+    "I05先提跨场景迁移或只是引讨论，M2 F5保留。P4已有容量/时长不足和动态更新，不能算M1或M2新提。"
+  ],
+  "reads": [
+    [
+      "*",
+      "10 ZH-8636B35D72 2026-12-13T05:15:58.863008+00:00 ['reference', 'primary', 'independent', 'm0', 'm0_extra', 'm1', 'm2']",
+      10123
+    ]
+  ],
+  "original": {
+    "path": "inputs/ZH-8636B35D72.json",
+    "sha256": "7a746e0a922db3211a3fe6552316734aaa4f7a2e8ea4cc9e7a3a11839acc6964",
+    "chars": 1112,
+    "comments": 0,
+    "comment_chars": 0
+  },
+  "locked_artifacts": [
+    {
+      "arm": "reference",
+      "path": "outputs/reference/ZH-8636B35D72.json",
+      "sha256": "3f23a33f759f0bc221ae82ed68cb361e1336e72958e75281c7bd383f598fd034",
+      "actor": "/root/holdout_reference_resume",
+      "verified_quotes": 18,
+      "artifact_chars": 6139,
+      "display_chars": 1303,
+      "interval": [
+        "2026-12-13T04:47:50.624321+00:00",
+        "2026-12-13T04:48:07.957785+00:00"
+      ]
+    },
+    {
+      "arm": "primary",
+      "path": "outputs/primary/ZH-8636B35D72.first.json",
+      "sha256": "ad06d59073d9cdc8d298d3868b3cea98fce46b78d78fab8e8f7e6c20262e54d0",
+      "actor": "/root/holdout_primary_resume",
+      "verified_quotes": 18,
+      "artifact_chars": 3675,
+      "display_chars": 1302,
+      "interval": [
+        "2026-12-13T04:48:49.069802+00:00",
+        "2026-12-13T04:49:05.041853+00:00"
+      ]
+    },
+    {
+      "arm": "independent",
+      "path": "outputs/independent/ZH-8636B35D72.first.json",
+      "sha256": "0fe94934550d4c6cd84bc4e519c524ed634236cca35035d0cfe8783b1edfdcde",
+      "actor": "/root/holdout_independent_resume",
+      "verified_quotes": 25,
+      "artifact_chars": 7742,
+      "display_chars": 1315,
+      "interval": [
+        "2026-12-13T04:48:19.820947+00:00",
+        "2026-12-13T04:48:48.854327+00:00"
+      ]
+    },
+    {
+      "arm": "m0",
+      "path": "outputs/m0/ZH-8636B35D72.json",
+      "sha256": "cedb08937e85b7e1052e646d5db347d6121280ae15bc86107436121f71f430d0",
+      "actor": "/root/holdout_primary_resume",
+      "verified_quotes": 18,
+      "artifact_chars": 3941,
+      "display_chars": 2844,
+      "interval": [
+        "2026-12-13T04:49:05.072600+00:00",
+        "2026-12-13T04:49:11.264084+00:00"
+      ]
+    },
+    {
+      "arm": "m0_extra",
+      "path": "outputs/m0_extra/ZH-8636B35D72.json",
+      "sha256": "6e8d81147e2e4cb3abb9fc7bcdcd8a76ee0c5a7942fc353a3a06480e1ae23ddb",
+      "actor": "/root/holdout_primary_resume",
+      "verified_quotes": 19,
+      "artifact_chars": 4037,
+      "display_chars": 3012,
+      "interval": [
+        "2026-12-13T04:49:11.293456+00:00",
+        "2026-12-13T04:49:17.380503+00:00"
+      ]
+    },
+    {
+      "arm": "m1",
+      "path": "outputs/m1/ZH-8636B35D72.json",
+      "sha256": "40735d4478aa39140101353e46001e7d40ad244f1af135148e99b53e4608836c",
+      "actor": "/root/holdout_m1_v8",
+      "verified_quotes": 30,
+      "artifact_chars": 10675,
+      "display_chars": 5143,
+      "interval": [
+        "2026-12-13T05:12:28.965620+00:00",
+        "2026-12-13T05:12:54.332223+00:00"
+      ]
+    },
+    {
+      "arm": "m2",
+      "path": "outputs/m2/ZH-8636B35D72.json",
+      "sha256": "b48ed917d7b3d7ff1a66bdd1c2aae72da0ae0186ff68ebbef165f0830ebe6d05",
+      "actor": "/root/holdout_m2_v8",
+      "verified_quotes": 31,
+      "artifact_chars": 8932,
+      "display_chars": 4256,
+      "interval": [
+        "2026-12-13T05:14:57.083682+00:00",
+        "2026-12-13T05:15:15.282258+00:00"
+      ]
+    }
+  ],
+  "tokens": null,
+  "price": null
+}
