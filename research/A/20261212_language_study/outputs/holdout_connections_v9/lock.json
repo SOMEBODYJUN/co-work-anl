@@ -1,0 +1,73 @@
+{
+  "locked_utc": "2026-12-13T05:23:26.938882+00:00",
+  "reader": "/root/holdout_connections_v9",
+  "status": "before any v9 database queries or candidate reads; retrospective follow-up of v8, no comparison arm or reference opened",
+  "prior": {
+    "inputs/ZH-33446EB3F6.json": "e27a9a538efb2da08dc0e124c61f75dcc10c72af1e8bceafcec822130088f70f",
+    "outputs/holdout_connections_v8/RESULTS.md": "de6f50899c59ecab55e750a8886b0cf03e5aa9819472bed9d6afda833cc085d2",
+    "outputs/holdout_connections_v8/plan.json": "b78a4f3eaeae6cd719850e6de0d90143ef58221a6693997fa23e740ea017a484",
+    "outputs/holdout_connections_v8/queries.json": "56cdb6e49cccc6dcb5776a1b8ddbdc286ded6b1fadb62fd15f85fb42c6d4571b",
+    "outputs/holdout_connections_v8/readback.json": "c20374403c07c022c0377a6db82d21809e1f6ec8deaa761bd5b9b91bf2cd84e0"
+  },
+  "setting": "只读留出 #2 正文及现存评论（0）。v8 四份文件已可见，包括其旧候选；A源于该文金融段，B承接v8已锁计算机问题。两者均属后验证，不计独立首读、自主问题命中率或修订原臂。仅对被遮罩以外的库内文章查询，保留所有留出族遮罩。",
+  "questions": {
+    "A": {
+      "origin": "本文金融段衍生，由本席提问，未读其他人篇内回答",
+      "source": [
+        {
+          "source_id": "ZH-33446EB3F6",
+          "sha": "2727946afa47ffa8cdf02063cad047ba56f18b5d821b582e583d7f3359feaf8d",
+          "field": "text",
+          "start": 1289,
+          "end": 1329,
+          "quote": "你可能数学课学得很深，但老师问到微观经济学、宏观经济学、计量经济学，你答不上来。"
+        },
+        {
+          "source_id": "ZH-33446EB3F6",
+          "sha": "2727946afa47ffa8cdf02063cad047ba56f18b5d821b582e583d7f3359feaf8d",
+          "field": "text",
+          "start": 1219,
+          "end": 1242,
+          "quote": "你还需要知道金融行业真实的实习节奏和岗位差异。"
+        }
+      ],
+      "before": "这是面向选专业者的假设和建议，未见真实考核与去向。",
+      "question": "本科数学或相近数理背景转金融时，真实筛选环节在哪一步要求经济金融知识、行业或实习？同一人能否靠数理专长通过某些环节，却在另一些被问到金融？",
+      "discriminate": "找本人具体背景、任务与结果、数理替代或补学轨迹。区分择业、申博、推免、统考，不拿未被问到证明无需准备。",
+      "queries": {
+        "L": "数学 金融 跨保",
+        "N": "数学 金融 跨保",
+        "T": "数学 金融 跨保",
+        "E": "数学 金融 宏观 面试",
+        "I": "数学 金融 行研 面试",
+        "R": "数学 金融 零基础"
+      }
+    },
+    "B": {
+      "origin": "v8 plan 明列 formal eligibility gate，回读仍待解；非盲测",
+      "source": [
+        {
+          "source_id": "ZH-33446EB3F6",
+          "sha": "2727946afa47ffa8cdf02063cad047ba56f18b5d821b582e583d7f3359feaf8d",
+          "field": "text",
+          "start": 876,
+          "end": 919,
+          "quote": "这不是说数学系不能转计算机。能转，而且有人转得很好。但前提是你要很早开始补计算机训练。"
+        }
+      ],
+      "before": "v8 所见机试、面试失手、推荐后未录不足以证实按本科专业拒绝。",
+      "question": "跨向计算机时能否看到限定本科专业明确改变申请或初审的经历？能否与允许跨入但卡在考核的路径区分？",
+      "discriminate": "分开通知明示、本人询问获回复、自行放弃、导师偏好、被拒后的猜测、经验建议。寻找相反结果及同人不同项目。不从成功倒推无门槛。",
+      "queries": {
+        "L": "计算机 跨保 专业限制",
+        "N": "计算机 跨保 专业限制",
+        "T": "计算机 跨保 专业限制",
+        "E": "计算机 不接受 跨专业",
+        "I": "计算机 本科专业 限制",
+        "R": "数学 计算机 专业不符"
+      }
+    }
+  },
+  "retrieval": "全库 tools/corpus.py --mask holdout；每条前5个不同串；L字面 N同词近似 T为thread_query.py同词跨来源独有，E/I/R字面改写。每题允许据首轮结果迭代至多4条字面/整串改写及2个候选种子的union，保留父查询。先挑有可辨主体、关卡与结果的经历，再挑反例或误召回，每题至多8个新全文串（含评论）；非穷举，未回读不得作关系结论。另可核对v8已读原文。",
+  "identity": "作者键、相同标题与原文复用独立记录，另据叙述确定同人程度。保留空命中，区分回复、传闻、通告原件和读者推断。"
+}
