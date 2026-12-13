@@ -1,5 +1,11 @@
 # Work A 当前恢复状态（不含当前案例答案）
 
+## 最新断点：48 篇开发及 24 篇留出阶段已完成
+
+Main 从 [本轮报告](REPORT.md) 接续。留出主读、独立首读、独立参照、M1、M2、逐篇裁决各 24 篇。第 2 篇原会话中断，M0 及 extra 各 23 篇；完整配对为 23 篇。全部冻结输入、方法和已锁产物可以从远端恢复，不需要重做首读。三席留出收尾与后续讨论席均是当轮实际调用，旧席位名称只用于追溯。
+
+延续研究时先用 `logs/main_v7/verify_lineage.py` 和 `logs/main_v8/summarize_holdout.py` 核对实际保存结果。跨篇使用 `README_TOOLS.md`，已有问题及检索轨迹见 `outputs/holdout_connections_v9/`。继续验证应在新来源先锁分派规则及预算。不得把已有 24 篇再次计为未见材料；本页与报告含评价入口，只供接手 Main。
+
 正式执行语言研究、M0/M1/M2与全库连接。材料固定48开发+24留出，不重抽样、不覆盖first，不改历史A/B。
 
 Main恢复：AGENTS→protocol/EXPERIMENT.md→protocol/RESUMPTION_AND_PUBLICATION.md→tools/study_status.py。研究子代理按protocol/READER_ENTRY.md，而非沿Main分析阅读。保存的Agent名是轨迹，不证明仍在线。
