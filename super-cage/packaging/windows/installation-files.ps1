@@ -151,7 +151,7 @@ function Program-Names([string]$Root) {
 # be, or while a process works in that folder. Moving its top-level entries
 # one by one leaves kept folders and the folder itself in place. On failure
 # every entry moved so far goes back.
-function Move-TopLevel([string]$From, [string]$To, [string[]]$Keep, [switch]$RemoveEmptyTarget) {
+function Move-TopLevel([string]$From, [string]$To, [string[]]$Keep, [switch]$RemoveEmptyTarget, [switch]$RemoveSource) {
     $programNames = Program-Names $From
     [IO.Directory]::CreateDirectory($To) | Out-Null
     $moved = [Collections.Generic.List[string]]::new()
@@ -169,6 +169,12 @@ function Move-TopLevel([string]$From, [string]$To, [string[]]$Keep, [switch]$Rem
             $moved.Add($entry.Name)
         }
         $script:blockedEntry = $null
+        # A process can hold the staging directory itself open even after
+        # all its children moved. On failure, restore still needs them here.
+        if ($RemoveSource) {
+            if (@(Get-ChildItem -LiteralPath $From -Force).Count) { throw '程序目录仍有未发布的文件，已保留待核对。' }
+            [IO.Directory]::Delete($From)
+        }
     } catch {
         $failure = $_
         for ($index = $moved.Count - 1; $index -ge 0; $index--) {
@@ -405,9 +411,7 @@ if ($Operation -eq 'prepare') {
     $diagnosticStep = 'attaching_application'
     if (!$Source) { throw '缺少待发布的程序目录。' }
     $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar)
-    Move-TopLevel $Source $Target @()
-    if (@(Get-ChildItem -LiteralPath $Source -Force).Count) { throw '程序目录仍有未发布的文件，已保留待核对。' }
-    [IO.Directory]::Delete($Source)
+    Move-TopLevel $Source $Target @() -RemoveSource
 } elseif ($Operation -eq 'complete') {
     $diagnosticStep = 'completing_transaction_receipt'
     Complete-Transfer

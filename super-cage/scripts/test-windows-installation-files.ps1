@@ -479,6 +479,35 @@ try {
         Check (!$text.Contains($root) -and !$text.Contains('program.txt')) 'The detach diagnostic contains file paths.'
         Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt)
         Check (!(Test-Path -LiteralPath $receipt)) 'Completing a failed detach left its receipt.'
+
+        # Windows lets the installer move each child but not remove a stage
+        # held as another process's current directory. Exercise the same
+        # recovery sequence as NSIS, then retry with the original data.
+        Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt,'-Backup',$backup,'-KeepInPlace','CageData')
+        Invoke-Helper @('-Operation','detach','-Source',$old,'-Target',$backup,'-Receipt',$receipt)
+        Invoke-Helper @('-Operation','move','-Source',$backup,'-Target',$stage,'-Receipt',$receipt)
+        $cwd = [IO.Directory]::GetCurrentDirectory()
+        try {
+            [IO.Directory]::SetCurrentDirectory($stage)
+            Invoke-Helper @('-Operation','attach','-Source',$stage,'-Target',$old) 1
+        } finally { [IO.Directory]::SetCurrentDirectory($cwd) }
+        Check ((@(Get-ChildItem -LiteralPath $old -Force).Name -join ',') -eq 'CageData') 'An unsuccessful attach published staged entries.'
+        Check ((Get-Content -LiteralPath (Join-Path $stage 'my-project/work.txt') -Raw) -eq 'kept project') 'A failed attach left the project outside the recovery stage.'
+        Invoke-Helper @('-Operation','restore','-Source',$stage,'-Target',$backup,'-Receipt',$receipt)
+        Invoke-Helper @('-Operation','attach','-Source',$backup,'-Target',$old)
+        Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt)
+        Check (!(Test-Path -LiteralPath $receipt)) 'Restoring a failed attach left a blocking receipt.'
+        Check ((Get-Content -LiteralPath (Join-Path $old 'program.txt') -Raw) -eq 'old') 'Restoring a failed attach lost the original program.'
+        Check ((Get-Content -LiteralPath (Join-Path $old 'my-project/work.txt') -Raw) -eq 'kept project') 'Restoring a failed attach lost the project.'
+        Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt,'-Backup',$backup,'-KeepInPlace','CageData')
+        Invoke-Helper @('-Operation','detach','-Source',$old,'-Target',$backup,'-Receipt',$receipt)
+        Invoke-Helper @('-Operation','move','-Source',$backup,'-Target',$stage,'-Receipt',$receipt)
+        Invoke-Helper @('-Operation','attach','-Source',$stage,'-Target',$old)
+        Invoke-Helper @('-Operation','cleanup','-Source',$backup,'-Target',$old,'-Receipt',$receipt)
+        Check ((Get-Content -LiteralPath (Join-Path $old 'program.txt') -Raw) -eq 'new') 'The retry did not publish the new program.'
+        Check ((Get-Content -LiteralPath (Join-Path $old 'CageData/vm/disk.vhdx') -Raw) -eq 'persistent disk') 'The retry changed the original virtual disk.'
+        Check ((Get-Content -LiteralPath (Join-Path $old 'my-project/work.txt') -Raw) -eq 'kept project') 'The retry lost the project.'
+        Check (!(Test-Path -LiteralPath $receipt)) 'The retry left a blocking receipt.'
     }
     $scenario = Join-Path $root 'legacy-automatic-rollback'
     $old = Join-Path $scenario 'installed'; $stage = Join-Path $scenario 'restored'; $receipt = Join-Path $scenario 'receipt.json'
