@@ -38,47 +38,14 @@ $S\subseteq\zer F$ 非空闭，其中
 $\mathcal J(x)\subseteq J_\lambda(x)$；所有结论针对每个允许输出，
 残差始终由完整的 $F(y)$ 计算。
 
-为说明双向补偿，先设每个允许近端对满足
-\begin{equation}\label{eq:intro-two-assumptions}
- d(y)\le\ell r_F(y),\qquad
- \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(d(x)).
-\end{equation}
-在 $0<t\le R$ 上记
-\begin{equation}\label{eq:intro-indices}
- L=\frac{\ell}{\lambda},\qquad
- \sigma(t)=\frac{[-\Phi(t)]_+}{t^2},\qquad
- \sigma_R=\sup_{0<t\le R}\sigma(t),\qquad [v]_+=\max\{v,0\}.
-\end{equation}
-称 $L$ 为正则指数，$\sigma(t)$ 为尺度 $t$ 处的次单调指数。
-二者越小，相应约束越强；具有相同指标的算子适用同一补偿判定。
-这里的次单调性针对最近输入零点，不要求任意图点对满足同一不等式。
-这两个名称仅用于解释计算，不另行引入算子假设。
-
-设 $\sigma_R<\infty$。给定正则性，DD1 用分段函数 $T$ 确定允许的缺陷；
-给定缺陷，则用 $\Lambda$ 反算正则性：
-\begin{equation}\label{eq:intro-threshold}
- \sigma_R<T(L),\qquad
- T(L)=
- \begin{cases}
- (1-L)/L^2,&0<L\le1/2,\\
- 1/(2L^2),&L\ge1/2,
- \end{cases}
- \quad\Longleftrightarrow\quad L<\Lambda(\sigma_R),
-\end{equation}
-其中
-\begin{equation}\label{eq:intro-inverse}
- \Lambda(\sigma)=
- \begin{cases}
- +\infty,&\sigma=0,\\
- (2\sigma)^{-1/2},&0<\sigma\le2,\\
- 2/(1+\sqrt{1+4\sigma}),&\sigma\ge2.
- \end{cases}
-\end{equation}
-各公共端点处的公式一致。DD1 在近端步存在、零输入驻定及留域条件下得到有限长度与点收敛。
-对于相邻两步的缺陷，DD1 还在同一阈值下给出全局点收敛条件，允许实际步长之和发散。
+对给定的 $\lambda$，DD1 通过正则指数 $L$ 和次单调指数 $\sigma$ 量化两项条件。
+定义~\ref{def:dd1-indices}给出这两个量，定义~\ref{def:dd1-margin}给出双向临界函数。
+定理~\ref{thm:dd1}与定理~\ref{thm:dd12}分别求正向和反向补偿。
+统一严格余量给出有限长度与线性收敛。区间余量还给出两个全局点收敛定理，
+分别适用于闭凸解集上的一步估计与一般闭解集上的两步估计。
 DD2 将线性残差界推广为 $d(y)\le\psi(r_F(y))$，
-以三段补偿函数计算一般下降目标，并进一步讨论实际长度。
-DD3 证明下面的存在引理，再与两项收敛结论结合。
+用三段函数判定单步下降，并给出点收敛和有限长度的不同条件。
+DD3 证明下面的存在引理，再与前两章的轨道定理结合。
 最后一章从原算子信息反求 $\lambda$，并处理逐步变化的 $\lambda_k$。
 
 \begin{lemma}[近端存在引理]\label{lem:existence}

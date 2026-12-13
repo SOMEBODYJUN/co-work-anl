@@ -1,50 +1,55 @@
 \section{DD1：线性正则性下的补偿关系}\label{sec:dd1}
 
-给定线性残差误差界，一次近端迭代能够容许多大的次单调性缺陷？DD11 与 DD12 从两个方向计算同一条分段界线。统一严格余量保证线性收敛和有限长度。本节最后考察相邻两步，说明同一分段阈值怎样给出全局点收敛，即使实际步长之和发散。
+DD11 计算给定正则指数时可容许的次单调指数。DD12 给出反向条件。
+两式先用于单步降距，再分别用于有限长度和点收敛。
 
-\subsection{单步补偿与线性收敛}
+\subsection{定义与分段补偿}
 
-沿用引言中 $H,F,S,d,P_S,r_F$ 的记号。
-固定 $\lambda,\ell,R>0$ 及开集 $U\subseteq H$，令
+\begin{definition}[允许近端对]\label{def:dd1-pair}
+沿用引言中的 $H,F,S,d,P_S,r_F$。固定 $\lambda>0$、开集 $U\subseteq H$ 和 $R>0$，令 $U_R=\{x\in U:d(x)\le R\}$。
+给定 $\mathcal J(x)\subseteq J_\lambda(x)$。若 $x\in U_R$ 且 $y\in\mathcal J(x)$，称 $(x,y)$ 为允许近端对，
+并记
 \[
- U_R=\{x\in U:d(x)\le R\},\qquad L=\ell/\lambda,\qquad
- \mathcal J(x)\subseteq J_\lambda(x)=(I+\lambda F)^{-1}(x).
+ t=d(x),\qquad a=d(y),\qquad s=\norm{x-y},\qquad \rho=r_F(y).
 \]
-$\mathcal J$ 表示迭代允许选取的近端输出，不要求单值。设有限函数 $\Phi:[0,R]\to\R$ 满足：对每个 $x\in U_R$ 及 $y\in\mathcal J(x)$，
+近端步的存在性由各轨道定理另行规定。
+\end{definition}
+
+\begin{definition}[正则指数与次单调指数]\label{def:dd1-indices}
+取 $\ell>0$ 和有限函数 $\Phi:[0,R]\to\R$。称 $(\ell,\Phi)$ 控制允许近端对，若对每个允许近端对，
 \begin{equation}\label{dd1:assumptions}
- d(y)\le\ell r_F(y),\qquad
- \exists p\in P_S(x):\quad\ip{x-y}{y-p}\ge\Phi(d(x)).
+ a\le\ell\rho,\qquad
+ \exists p\in P_S(x):\quad\ip{x-y}{y-p}\ge\Phi(t).
 \end{equation}
-残差取自完整集合 $F(y)$。每个近端对可以使用自己的最近点 $p$ 作为方向不等式的见证，迭代通过包含式 $x-y\in\lambda F(y)$ 选取输出。若误差界仅在指定的输出位置或残差范围内成立，$\mathcal J$ 的每个受检输出均须满足该限制。局部可解性在轨道定理中另列。
-
-\begin{lemma}[一步几何估计]\label{dd1:geometry}
-对满足 \eqref{dd1:assumptions} 的近端对，记 $t=d(x)$、$a=d(y)$、$s=\norm{x-y}$、$h=\norm{y-p}$。则
-\begin{equation}\label{eq:dd1-energy}
- a\le Ls,\qquad a\le h,\qquad
- a^2+s^2\le h^2+s^2\le t^2-2\Phi(t),
-\end{equation}
-且 $t^2-4\Phi(t)\ge0$，并有
-\begin{equation}\label{eq:dd1-step}
- \max\{s,h\}\le B_\Phi(t),\qquad
- B_\Phi(t)=\frac{t+\sqrt{t^2-4\Phi(t)}}2.
-\end{equation}
-当 $t=0$ 时，$-s^2\ge\Phi(0)$；特别地，$\Phi(0)\ge0$ 可保证 $y=x$。
-\end{lemma}
-
-\begin{proof}
-由近端包含关系，$r_F(y)\le s/\lambda$，故 $a\le Ls$。又因 $p\in S$，有 $a\le h$，而
-\[
- t^2=s^2+h^2+2\ip{x-y}{y-p}\ge s^2+h^2+2\Phi(t).
-\]
-分别将内积写为 $\ip{x-y}{x-p}-s^2$ 和 $\ip{x-p}{y-p}-h^2$，可得
-$s^2-ts+\Phi(t)\le0$ 与 $h^2-th+\Phi(t)\le0$，其较大根即为 $B_\Phi(t)$。若 $t=0$，则 $p=x$，直接得到最后一项结论。
-\end{proof}
-
-以上估计保留 $\Phi$ 的符号。为求统一收缩因子，记
+定义正则指数 $L$、缺陷函数 $D$、尺度次单调指数 $\sigma$ 和区间次单调指数 $\sigma_R$ 为
 \begin{equation}\label{dd1:negative-part}
- D(t)=[-\Phi(t)]_+,\qquad
- \sigma_R=\sup_{0<t\le R}\frac{D(t)}{t^2}.
+ L=\ell/\lambda,\qquad D(t)=[-\Phi(t)]_+,\qquad
+ \sigma(t)=D(t)/t^2\quad(t>0),\qquad \sigma_R=\sup_{0<t\le R}\sigma(t).
 \end{equation}
+这里 $[v]_+=\max\{v,0\}$。每个允许近端对可以采用自己的最近点 $p$。残差 $\rho$ 取自完整的 $F(y)$。
+\end{definition}
+
+\begin{definition}[分段临界值与区间余量]\label{def:dd1-margin}
+对 $L>0$ 和 $\sigma\ge0$，定义
+\begin{equation}\label{dd1:threshold}
+ T(L)=\begin{cases}
+ (1-L)/L^2,&0<L<1/2,\\[2pt]
+ 1/(2L^2),&L\ge1/2.
+ \end{cases}
+\end{equation}
+\begin{equation}\label{dd1:inverse-threshold}
+ \Lambda(\sigma)=\begin{cases}
+ +\infty,&\sigma=0,\\[2pt]
+ 1/\sqrt{2\sigma},&0<\sigma<2,\\[2pt]
+ 2/(1+\sqrt{1+4\sigma}),&\sigma\ge2.
+ \end{cases}
+\end{equation}
+两式满足 $\sigma<T(L)$ 当且仅当 $L<\Lambda(\sigma)$，分界点处的两支相等。
+给定区间 $(0,R]$ 上的任一尺度次单调指数 $\sigma(\cdot)$，定义
+\begin{equation}\label{dd1:margin-def}
+ g_R(u)=\inf_{u\le t\le R}\bigl[T(L)-\sigma(t)\bigr],\qquad 0<u\le R .
+\end{equation}
+\end{definition}
 
 \begin{theorem}[DD11：由正则性确定允许缺陷]\label{thm:dd1}
 设 \eqref{dd1:assumptions} 成立且 $\sigma_R<\infty$。对 $\sigma\ge0$，令
@@ -59,14 +64,7 @@ $s^2-ts+\Phi(t)\le0$ 与 $h^2-th+\Phi(t)\le0$，其较大根即为 $B_\Phi(t)$�
  d(y)\le m_L(\sigma_R)d(x),\qquad
  \norm{x-y}\le b_{\sigma_R}d(x).
 \end{equation}
-其中 $m_L(\sigma)<1$ 等价于 $\kappa_L(\sigma)<1$，亦等价于
-\begin{equation}\label{dd1:threshold}
- \sigma<T(L),\qquad
- T(L)=\begin{cases}
- (1-L)/L^2,&0<L\le1/2,\\[2pt]
- 1/(2L^2),&L\ge1/2.
- \end{cases}
-\end{equation}
+其中 $m_L(\sigma)<1$、$\kappa_L(\sigma)<1$ 与 $\sigma<T(L)$ 等价。
 更具体地，给定 $r\in(0,1)$，令 $r_0(L)=L/\sqrt{1+L^2}$，并定义
 \begin{equation}\label{dd1:target-bound}
  \Sigma_L(r)=\begin{cases}
@@ -95,17 +93,34 @@ $s^2-ts+\Phi(t)\le0$ 与 $h^2-th+\Phi(t)\le0$，其较大根即为 $B_\Phi(t)$�
  \dfrac{2r}{1+\sqrt{1+4\sigma}},&\sigma\ge r(1+r),
  \end{cases}
 \end{equation}
-则正距离输入均满足 $d(y)\le r d(x)$。两支在 $\sigma=r(1+r)$ 处相同。存在某个统一收缩因子的充分条件为
-\begin{equation}\label{dd1:inverse-threshold}
- \frac\ell\lambda<\Lambda(\sigma),\qquad
- \Lambda(\sigma)=\begin{cases}
- +\infty,&\sigma=0,\\[2pt]
- 1/\sqrt{2\sigma},&0<\sigma\le2,\\[2pt]
- 2/(1+\sqrt{1+4\sigma}),&\sigma\ge2.
- \end{cases}
-\end{equation}
-该条件等价于 $\sigma<T(\ell/\lambda)$。若 \eqref{dd1:stationarity} 成立，距离估计同时适用于零输入。
+则正距离输入均满足 $d(y)\le r d(x)$。两支在 $\sigma=r(1+r)$ 处相同。若 $L<\Lambda(\sigma)$，则存在统一收缩因子 $r<1$。若 \eqref{dd1:stationarity} 成立，距离估计同时适用于零输入。
 \end{theorem}
+
+\begin{lemma}[一步几何估计]\label{dd1:geometry}
+设 $y\in J_\lambda(x)$，且对某个 $p\in P_S(x)$ 有 $\ip{x-y}{y-p}\ge\Phi(d(x))$。
+记 $t=d(x)$、$a=d(y)$、$s=\norm{x-y}$、$h=\norm{y-p}$。则
+\begin{equation}\label{eq:dd1-energy}
+ a\le h,\qquad
+ a^2+s^2\le h^2+s^2\le t^2-2\Phi(t),
+\end{equation}
+且 $t^2-4\Phi(t)\ge0$，并有
+\begin{equation}\label{eq:dd1-step}
+ \max\{s,h\}\le B_\Phi(t),\qquad
+ B_\Phi(t)=\frac{t+\sqrt{t^2-4\Phi(t)}}2.
+\end{equation}
+当 $t=0$ 时有 $-s^2\ge\Phi(0)$，故 $\Phi(0)\ge0$ 可保证 $y=x$。
+若另有 $a\le\ell r_F(y)$，则 $a\le Ls$。
+\end{lemma}
+
+\begin{proof}
+由近端包含关系，$r_F(y)\le s/\lambda$，故 $a\le\ell r_F(y)$ 蕴含 $a\le Ls$。
+又因 $p\in S$，有 $a\le h$，而
+\[
+ t^2=s^2+h^2+2\ip{x-y}{y-p}\ge s^2+h^2+2\Phi(t).
+\]
+分别将内积写为 $\ip{x-y}{x-p}-s^2$ 和 $\ip{x-p}{y-p}-h^2$，可得
+$s^2-ts+\Phi(t)\le0$ 与 $h^2-th+\Phi(t)\le0$，其较大根即为 $B_\Phi(t)$。若 $t=0$，则 $p=x$，原内积为 $-s^2$。
+\end{proof}
 
 \begin{proof}[DD11 的证明]
 由 $\Phi(t)\ge-\sigma_Rt^2$ 及引理~\ref{dd1:geometry}，有
@@ -215,11 +230,117 @@ $1/(2L^2)\le\sigma<(1-L)/L^2$。上述数值比较针对所列固定系数公式
 
 最近点条件允许一步迭代远离其他零点。取 $S=\R\times\{0\}$、$\lambda=1$，令 $F(u,v)=\{(0,v/2)\}$ 当 $v\ne0$，在 $v=0$ 时令 $F(u,0)=\{(-3w/10,w):w\in\R\}$。完整近端输出为 $(u,2v/3)$ 与 $(u+3v/10,0)$。两支满足 \eqref{dd1:assumptions}，可取 $L=2$、$\Phi(t)=-9t^2/100$，而 $T(2)=1/8$。从 $(0,t)$ 取第二支时，到零点 $(-8t/5,0)$ 的距离却从 $\sqrt{89}\,t/5$ 增至 $19t/10$（$t>0$）。
 
-\subsection{相邻两步的全局点收敛}
+\subsection{闭凸解集上的单步点收敛}
+
+\begin{theorem}[全局单步 DD1]\label{thm:dd1-global-one-step}
+设 $S\subseteq\zer F$ 非空、闭且凸。固定 $\lambda,\ell>0$。假设
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $J_\lambda(x)\ne\varnothing$ 对每个 $x\in H$ 成立。
+ \item 存在有限函数 $\Phi:[0,\infty)\to\R$，$\Phi(0)=0$，使每个 $x\in H$ 及每个 $y\in J_\lambda(x)$ 都满足 \eqref{dd1:assumptions}。
+ \item 对每个 $R>0$，由 \eqref{dd1:margin-def} 定义的 $g_R$ 满足 $g_R(u)>0$（$0<u\le R$）。
+       若 $L\ge1/2$，另有 $\int_0^R g_R(u)^{-1/2}\,du<\infty$。
+\end{enumerate}
+则从任意 $x^0\in H$ 出发，每条序列 $x^{i+1}\in J_\lambda(x^i)$ 都收敛到某个 $x^\infty\in S$，并且
+\begin{enumerate}[label=\textup{(\alph*)}]
+ \item 若 $0<L<1/2$，则 $\sum_{i=0}^\infty\norm{x^{i+1}-x^i}<\infty$，且存在 $C>0$、$q\in(0,1)$，使 $\norm{x^i-x^\infty}\le Cq^i$ 对所有 $i\ge0$ 成立。
+ \item 若 $L\ge1/2$，则 $\sum_{i=0}^\infty\norm{P_S(x^{i+1})-P_S(x^i)}<\infty$。
+       其中 $P_S(x)$ 表示凸集 $S$ 上的唯一最近点。取 $R>0$ 且 $R\ge d(x^0)$，则
+       \begin{equation}\label{dd1:one-step-tail}
+        \norm{x^i-x^\infty}\le d(x^i)+\frac{1+L^{-2}}{\sqrt2}
+          \int_0^{d(x^i)}\frac{du}{\sqrt{g_R(u)}}.
+       \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+记 $\nu=1/L$、$p=P_S(x)$、$h=\norm{y-p}$ 及 $t_i=d(x^i)$。
+由引理~\ref{dd1:geometry} 得 $s\ge\nu a$ 和 $s^2+h^2\le(1+2\sigma(t))t^2$。
+若某个 $t_i=0$，后续各步均驻定。下证正距离情形，对每个 $t>0$ 可取 $R\ge t$。
+
+当 $\nu\le2$ 时，令 $K=1+\nu^2$。凸投影不等式
+$h^2\ge a^2+\norm{P_S(y)-p}^2$ 给出
+\[
+ \norm{P_S(y)-p}^2+2t^2g_R(t)\le K(t^2-a^2).
+\]
+因此 $a<t$，沿轨道可固定 $R\ge t_0$。若 $t_i$ 的极限为正，则 $g_R(t_i)$ 有正下界，与上式求和矛盾，故 $t_i\to0$。
+算术几何平均不等式和 $g_R$ 非减给出
+\[
+ \norm{P_S(y)-p}\le \frac{K}{\sqrt2}\,\frac{t-a}{\sqrt{g_R(t)}}
+ \le \frac{K}{\sqrt2}\int_a^t\frac{du}{\sqrt{g_R(u)}}.
+\]
+求和即得最近点序列有限长。由 $t_i\to0$，原序列与最近点序列收敛到同一个点，并满足 \eqref{dd1:one-step-tail}。
+
+当 $\nu>2$ 时，令 $K=2\nu^2-\nu$、$\delta=y-x+\nu(x-p)$。平方恒等式
+\[
+ s^2+h^2=(2-1/\nu)s^2+(1-\nu)t^2+\norm{\delta}^2/\nu
+\]
+与 $T(L)=\nu(\nu-1)$ 给出
+\begin{equation}\label{dd1:one-step-root-energy}
+ \norm{\delta}^2/\nu+2t^2g_R(t)\le K(t^2-a^2).
+\end{equation}
+同样有 $a<t$ 和 $t_i\to0$。下证距离尾和由 $t_i$ 控制。
+
+令 $A=\operatorname{aff}S$，将 $x^i$ 写成 $u_i+v_i$，其中 $u_i=P_A(x^i)$、$v_i=x^i-u_i$。
+记 $p_i=P_S(x^i)$、$n_i=u_i-p_i$、$e_i=\norm{\delta_i}$。
+取 $A$ 中包含于 $S$ 的闭球，圆心 $z_*$、半径 $r_*>0$。固定 $c>\max\{\nu-2,2K\}$。
+考虑足够靠后的起点 $m$，使 $0<ct_m\le r_*$，并取 $z=(1-\gamma)p_m+\gamma z_*$，$\gamma=ct_m/r_*$。
+由凸性，$A$ 中以 $z$ 为心、半径 $r=ct_m$ 的闭球仍在 $S$ 中。
+凸投影给出 $\ip{n_i}{p_i-z}\ge r\norm{n_i}$。因 $t_i\le t_m$，对 $i\ge m$ 有
+\[
+ \norm{u_i-\nu n_i-z}^2\le\norm{u_i-z}^2-\nu r\norm{n_i}.
+\]
+对任意 $N\ge m$，记 $B=\sum_{i=m}^N t_i$、$E=\sum_{i=m}^N e_i$。
+由 $v_{i+1}=(1-\nu)v_i+\delta_i^\perp$ 得
+$(\nu-2)\sum_{i=m}^N\norm{v_i}\le t_m+E$。
+令 $q_i=\norm{u_i-z}$。仿射分量满足 $q_{i+1}\le q_i+e_i$ 及
+$q_{i+1}^2\le q_i^2-\nu r\norm{n_i}+2q_i e_i+e_i^2$，
+故 $\nu r\sum_{i=m}^N\norm{n_i}\le(q_m+E)^2$。
+由 \eqref{dd1:one-step-root-energy} 和 Cauchy--Schwarz 不等式有 $E^2\le 2\nu K t_m B$。
+因此 $Y=B/t_m$ 满足
+\[
+ Y\le \frac{1+\sqrt{2\nu K Y}}{\nu-2}
+      +\frac{\bigl(1+c\norm{p_m-z_*}/r_*+\sqrt{2\nu K Y}\bigr)^2}{\nu c}.
+\]
+右端一次项系数为 $2K/c<1$，其余项为 $O(1+\sqrt Y)$，故对固定 $m$，$Y$ 有与 $N$ 无关的上界。
+由 $s_i\le\sqrt{1+2T(L)}\,t_i$，原轨道有限长并收敛，极限属于 $S$。
+进而 $p_m$ 有界，上式中的 $Y$ 可一致有界。于是对充分大的 $m$，
+$B_m=\sum_{i\ge m}t_i\le C_*t_m$，其中 $C_*>1$。
+$B_{m+1}=B_m-t_m\le(1-1/C_*)B_m$，故由实际尾长界得点误差 R 线性衰减。
+\end{proof}
+
+若 $\sup_{t>0}\sigma(t)<T(L)$，则定理~\ref{thm:dd1-global-one-step} 的条件~\textup{(iii)} 自动成立。
+该条件也允许 $\sup_{t>0}\sigma(t)=T(L)$，见例~\ref{ex:dd1-global-infinite}。
+
+\begin{proposition}[一般闭解集的反例]\label{prop:dd1-nonconvex-obstruction}
+存在 $H=\R$ 上的完整近端关系，满足定理~\ref{thm:dd1-global-one-step}
+的条件~\textup{(i)}--\textup{(iii)}，其解集 $S$ 非空且闭，但有一条轨道满足
+$d(x^i)\to0$ 且 $x^i\to+\infty$。
+\end{proposition}
+
+\begin{proof}
+取 $\lambda=1$、$\ell=1/2$、$t_i=1/(i+1)$ 和 $x^0=0$，递推
+\[
+ x^{i+1}=x^i+t_i+t_{i+1},\qquad p_i=x^i+t_i,\qquad p_{-1}=-1 .
+\]
+令 $S=\{p_i:i\ge -1\}$。该集局部有限且闭，因为 $x^i\to+\infty$。
+每个 $x^i$ 是 $p_{i-1}$ 与 $p_i$ 的中点，故 $d(x^i)=t_i$。
+在 $P_S$ 的图中加入全部 $(x^i,x^{i+1})$，得到关系 $J$，并定义
+$F(y)=\{x-y:y\in J(x)\}$。于是 $J=(I+F)^{-1}$ 处处非空，且 $\zer F=S$。
+
+在附加步上，$(t,a,s)=(t_i,t_{i+1},t_i+t_{i+1})$，真残差为 $s$，
+并有 $\ip{x^i-x^{i+1}}{x^{i+1}-p_i}=-a(t+a)$。
+投影步的真残差和方向缺陷均为零。因此可取
+$D(t)=f(t)(t+f(t))$、$\Phi=-D$，其中 $f(t)=t/(1+t)$。
+设 $v=1/(1+t)$，则 $T(L)-\sigma(t)=(1-v)(2+v)$，它非减，
+且在 $0<t\le1$ 上至少为 $t$，故满足全部余量与积分条件。
+递推给出的附加轨道满足所述结论。
+\end{proof}
+
+\subsection{一般闭解集上的两步点收敛}
 
 迭代点从两侧交替逼近解集时，相邻迭代点间的距离之和可能发散，而相隔两步的迭代点间的距离之和仍可有限。以下把第一次位移与两步首尾位移放在同一个缺陷界中，分段阈值仍为 \eqref{dd1:threshold}。
 
-\begin{theorem}[全局点收敛]\label{thm:dd1-global-two-steps}
+\begin{theorem}[全局两步 DD1]\label{thm:dd1-global-two-steps}
 设完整预解式 $J_\lambda$ 在 $H$ 上处处非空，且对每个 $x\in H$ 和 $y\in J_\lambda(x)$ 均有 $d(y)\le\ell r_F(y)$。固定 $\eta>0$。对任意 $x\in H$、$y\in J_\lambda(x)$、$z\in J_\lambda(y)$，记
 \[
  t=d(x),\quad a=d(y),\quad b=d(z),\quad
@@ -232,8 +353,8 @@ $1/(2L^2)\le\sigma<(1-L)/L^2$。上述数值比较针对所列固定系数公式
 \end{equation}
 令 $L=\ell/\lambda$、$\sigma_\eta(t)=D_\eta(t)/t^2$（$t>0$）。对每个有限 $R>0$，设
 \begin{equation}\label{dd1:two-step-margin}
- g_R(u)=T(L)-\sup_{u\le t\le R}\sigma_\eta(t)>0\quad(0<u\le R),
- \qquad \int_0^R\frac{du}{\sqrt{g_R(u)}}<\infty.
+ g_R(u)=\inf_{u\le t\le R}[T(L)-\sigma_\eta(t)]>0\quad(0<u\le R),
+ \qquad \int_0^R\frac{du}{\sqrt{g_R(u)}}<\infty .
 \end{equation}
 则从任意初值出发，每条原近端轨道都收敛到 $S$ 中一点，且
 $\sum_{i\ge0}\norm{x^{i+2}-x^i}<\infty$。
@@ -290,6 +411,8 @@ $J$ 为全域同胚，故取 $F=J^{-1}-I$ 即得完整近端关系。记 $a=f(t)
 由 $s\ge t+a$，最大值减去 $t^2$ 再除以 $2$ 等于 $s(s-t)\le a(t+a)+(t-a)^2/16$。首尾项 $(\tau^2+b^2-t^2)/2$ 不超过 $(t-b)^2/32$。当 $t\le1$，有 $2t^2-a(t+a)\ge5t^3/4$、$t-a\le t^2$、$t-b\le2t^2$。当 $t\ge1$，有 $a=t/2$，两个距离差都不超过 $t$。于是取 $\eta=1$ 和 $D_1(t)=[2-\min\{t,1\}]t^2$ 即满足 \eqref{dd1:two-step-defect}，余量为 $\min\{t,1\}$。
 
 任意正初距在有限步后降到 $1$ 以下，其后 $t_{i+1}^{-1}=t_i^{-1}+1$，所以 $\sum_i\norm{x^{i+1}-x^i}\ge\sum_i t_i=\infty$。切向坐标收敛到 $w^0+t_0/4$。最小的单步次单调指数在 $t\downarrow0$ 时趋于 $2$，因而无法取得统一严格余量。
+原单步内积给出 $D(t)=a(t+a)+(t-a)^2/16$。由上面的估计，
+$2-D(t)/t^2\ge\min\{t,1\}$，故本例也满足定理~\ref{thm:dd1-global-one-step}。
 \end{example}
 
 \begin{example}[允许一步升距]\label{ex:dd1-global-expansion}

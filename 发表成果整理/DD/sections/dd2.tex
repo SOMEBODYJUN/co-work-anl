@@ -1,29 +1,33 @@
 \section{DD2：一般函数补偿}\label{sec:dd2}
 
-本节将线性残差界推广为一般函数界，并把统一收缩比例改为指定下降函数
-$\varphi(t)<t$。先给出分段补偿关系，再讨论距离下降与实际长度之间的联系。
+本节用正则性函数 $\psi$ 代替线性误差界，并给出指定下降目标 $\varphi$ 时的三段补偿条件。
 
-\subsection{三段补偿定理}
+\subsection{定义与三段补偿}
 
-沿用前节的记号。设 $\Phi:[0,R]\to\R$ 有限且 $\Phi(0)=0$，
+\begin{definition}[一般正则性与方向下界]\label{def:dd2-controls}
+沿用定义~\ref{def:dd1-pair} 的允许近端对。设 $\Phi:[0,R]\to\R$ 有限且 $\Phi(0)=0$，
 $\psi:D_\psi\to[0,\infty)$ 有限，$0\in D_\psi\subseteq[0,\infty)$。
-在所讨论的每个允许近端对上，设
+一般函数条件为
 \begin{equation}\label{eq:dd2-assumptions}
- \begin{gathered}
- y\in\mathcal J(x)\subseteq J_\lambda(x),\quad
- t=d(x),\quad a=d(y),\quad s=\norm{x-y},\quad \rho=r_F(y)\in D_\psi,\\
+ \rho\in D_\psi,\qquad
  a\le\psi(\rho),\qquad
  \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(t).
- \end{gathered}
 \end{equation}
-此处不预设 $\psi$ 单调，不能将 $\psi(\rho)$ 换成 $\psi(s/\lambda)$。
-指定 $\varphi:[0,R]\to[0,R]$，满足 $\varphi(0)=0$、
-$0\le\varphi(t)<t$（$t>0$），并记
+$\psi$ 可以非单调，式中使用完整真残差 $\rho$。
+\end{definition}
+
+\begin{definition}[下降目标与残差下界]\label{def:dd2-target}
+给定 $\varphi:[0,R]\to[0,R]$，满足 $\varphi(0)=0$ 和
+$0\le\varphi(t)<t$（$0<t\le R$）。对 $0<t\le R$，定义
 \begin{equation}\label{eq:dd2-normalization}
  r(t)=\frac{\varphi(t)}t,\qquad
  z(t)=\frac{\lambda}{t}\inf\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\}.
 \end{equation}
-对 $0\le r<1$，定义
+其中空集下确界为 $+\infty$。
+\end{definition}
+
+\begin{definition}[三段补偿函数]\label{def:dd2-compensation}
+对 $0\le r<1$ 和 $z\ge0$，定义
 \begin{equation}\label{eq:dd2-sigma}
  \boxed{\Sigma(r,z)=
  \begin{cases}
@@ -32,25 +36,25 @@ $0\le\varphi(t)<t$（$t>0$），并记
  r(r-1),&0\le z<1-r,\quad r\ge1/2.
  \end{cases}}
 \end{equation}
-不在区域 $r<1/2,\ z<1-r$ 内定义 $\Sigma$。
+其定义域为以上三支区域的并集。
+\end{definition}
 
-\begin{theorem}[DD2]\label{thm:dd2}
-假设输入距离在 $[0,R]$ 内的每个允许近端对满足~\eqref{eq:dd2-assumptions}。
-对每个 $t>0$，若 $z(t)<\infty$，要求 $(r(t),z(t))$ 属于 $\Sigma$ 的定义域，且
+\begin{theorem}[DD2 的单步下降与步长界]\label{thm:dd2}
+设每个允许近端对均满足 \eqref{eq:dd2-assumptions}。
+对每个 $0<t\le R$ 且 $z(t)<\infty$ 的尺度，假设 $(r(t),z(t))\in\dom\Sigma$，并且
 \begin{equation}\label{eq:dd2-condition}
- \boxed{-\frac{\Phi(t)}{t^2}\le
- \Sigma\left(\frac{\varphi(t)}t,\
- \frac{\lambda}{t}\inf\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\}\right).}
+ \boxed{-\frac{\Phi(t)}{t^2}\le\Sigma(r(t),z(t)).}
 \end{equation}
-仅有下述端点例外：在 $z(t)>1+r(t)$ 时，若式~\eqref{eq:dd2-normalization}
-中的有限下确界属于所定义的严格超水平集，则式~\eqref{eq:dd2-condition}须用严格不等号。
-若 $z(t)=\infty$，不需要该尺度的补偿条件。于是
+若 $z(t)>1+r(t)$ 且 $z(t)t/\lambda\in\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\}$，
+则在 \eqref{eq:dd2-condition} 中要求严格不等式。
+若 $z(t)=+\infty$，则该尺度自动满足下降结论。
+每个允许近端对 $(x,y)$ 均满足
 \begin{equation}\label{eq:dd2-conclusions}
  d(y)\le\varphi(d(x)),\qquad
  \norm{x-y}\le B_\Phi(d(x)),\qquad
- B_\Phi(t)=\frac{t+\sqrt{t^2-4\Phi(t)}}2.
+ B_\Phi(t)=\frac{t+\sqrt{t^2-4\Phi(t)}}2 .
 \end{equation}
-有近端对存在的尺度上根号自动有定义；输入距离为零时 $y=x$。
+根号在有允许近端对的尺度上有定义。若 $d(x)=0$，则 $y=x$。
 \end{theorem}
 
 \begin{proof}
@@ -160,6 +164,59 @@ DD2 因而允许不能由有界二次系数控制的负缺陷。
 \]
 这说明 DD2 的距离下降与点收敛本身不保证有限长度。
 \end{example}
+
+\subsection{闭凸解集上的单步点收敛}
+
+\begin{definition}[能量余量]\label{def:dd2-energy-margin}
+设 $\psi:[0,\infty)\to[0,\infty)$ 是严格递增的同胚，$\psi(0)=0$。
+给定 $\lambda>0$ 和 $D(t)=[-\Phi(t)]_+$，定义
+\begin{equation}\label{dd2:convex-gauge}
+ b(t)=\lambda\psi^{-1}(t),\qquad M(t)=\sqrt{t^2+b(t)^2},\qquad
+ g_R(u)=\inf_{u\le t\le R}\frac{b(t)^2-2D(t)}{M(t)^2},
+ \qquad 0<u\le R.
+\end{equation}
+若 $g_R(u)>0$ 对所有 $0<u\le R$ 成立，则对 $0\le t\le R$ 定义
+\begin{equation}\label{dd2:convex-integral}
+ W_R(t)=\int_0^{M(t)}\frac{dv}{\sqrt{g_R(M^{-1}(v))}} .
+\end{equation}
+\end{definition}
+
+\begin{theorem}[全局单步 DD2]\label{thm:dd2-global-one-step}
+设 $S\subseteq\zer F$ 非空、闭且凸。固定 $\lambda>0$，取定义~\ref{def:dd2-energy-margin} 中的 $\psi$。
+假设 $J_\lambda(x)\ne\varnothing$ 对每个 $x\in H$ 成立，且存在有限函数 $\Phi:[0,\infty)\to\R$，
+$\Phi(0)=0$，使所有完整近端对均满足 \eqref{eq:dd2-assumptions}。
+若对每个 $R>0$ 有
+\begin{equation}\label{dd2:convex-margin-conditions}
+ g_R(u)>0\quad(0<u\le R),\qquad W_R(R)<\infty,
+\end{equation}
+则任意初值及任意选择生成的序列 $x^{i+1}\in J_\lambda(x^i)$ 收敛到某个 $x^\infty\in S$。
+取 $R>0$ 且 $R\ge t_0=d(x^0)$。对每个 $i\ge0$，记 $t_i=d(x^i)$，则
+\[
+ \sum_{j=i}^\infty\norm{P_S(x^{j+1})-P_S(x^j)}\le W_R(t_i),
+ \qquad \norm{x^i-x^\infty}\le t_i+W_R(t_i).
+\]
+\end{theorem}
+
+\begin{proof}
+记 $t=d(x)$、$a=d(y)$、$s=\norm{x-y}$、$j=\norm{P_S(y)-P_S(x)}$。
+由 $a\le\psi(r_F(y))$ 和 $\lambda r_F(y)\le s$，得 $b(a)\le s$。
+用凸投影不等式 $a^2+j^2\le\norm{y-P_S(x)}^2$ 代入原方向条件，得
+\[
+  M(a)^2+j^2\le t^2+2D(t).
+\]
+零距离输入驻定。若 $t>0$，则
+\[
+ j^2+M(t)^2g_R(t)\le M(t)^2-M(a)^2
+\]
+给出 $a<t$，故可沿轨道固定 $R$。若 $t_i$ 收敛到正值，则上式左端有统一正下界，与求和矛盾。
+由算术几何平均不等式，$j\le (M(t)-M(a))/\sqrt{g_R(t)}\le W_R(t)-W_R(a)$。
+沿轨道求和得最近点有限长，且 $t_i\to0$，从而得到结论。
+\end{proof}
+
+取 $\psi(\rho)=\ell\rho$、$L=\ell/\lambda\ge1/2$ 时，设 $K=1+L^{-2}$，有
+$M(t)=\sqrt K\,t$，\eqref{dd2:convex-gauge} 中的 $g_R$ 等于
+$2/K$ 乘以 \eqref{dd1:margin-def} 中的余量。于是 \eqref{dd2:convex-integral} 恢复
+\eqref{dd1:one-step-tail} 中的积分项。例~\ref{ex:dd1-global-infinite} 满足本定理，且实际步长之和发散。
 
 \subsection{比较级数与耦合长度势}
 

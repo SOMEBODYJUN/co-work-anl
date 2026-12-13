@@ -24,6 +24,7 @@
 1. 开头用一小段说明本章怎样在已有的局部 PPA 框架内计算补偿关系。在定理前就地给出合法的近端边、最近输入锚、线性真残差正则性和局部工作窗。按口述保留 DD11、DD12 两个计算方向，分别回答给定正则性允许多大缺陷，以及给定缺陷要求多强正则性。排版时将临界兼容门、给定下降比的反向预算和各分支端点对齐仓库公式。
 2. 紧接分段定理写几何证明。距离线性收缩与比例步长界一起给绝对可和、有限长度与点收敛，写明覆盖、零输入和留域条件。来源为[两支几何](../../topics/dd2/dd1_recovery.md#dd1-two-branch-mechanisms)、[步长与轨道](../../topics/dd2/dd1_recovery.md#dd1-step-and-tail)。
 3. 证明后接一个完整算子和简短比较。可用[固定射线完整图 C443](../../topics/dd2/dd1_recovery.md#dd1-homogeneous-fixed-ray-attainment)取 \(L=1/4,\sigma=10\)。此时 DD1 通过，落在 Alcantara 明写的能量充分门之外。Luke–Tam 和 Alcantara 的精确重合与扩张区见[逐式对照](../../novelty/DD1_PRIOR_ART_2026-11-20.md)。比较表述限定在同一原近端对象、归一化和已核充分门。
+4. 正文先列允许近端对、两个指数、分段临界值与区间余量三个定义，再列 DD11、DD12 和局部轨道定理。全局部分依次陈述[闭凸解集单步定理及一般闭集反例](../../topics/dd2/one_step_point_convergence.md)、一般闭解集两步定理。
 
 ### 第 3 章 DD2
 
@@ -31,6 +32,7 @@
 2. 用[非几何有限长的完整旋转 C474](../../topics/dd2/operator_separation.md#dd2-dd1-strict-operator-separation)展示一般函数补偿的严格扩张，再按篇幅选[低于二次的负缺陷 C453](../../topics/dd2/original_f_conditions.md#dd2-f1-mixed-potential-example)。例子落到实际原算子和原轨道，显示超出统一几何收缩的行为。
 3. 接着给[半阶完整旋转](../../canonical/dd2_power_defect_finite_length.md#dd2-half-order-complete-example)，其中点收敛与无限长度共存。由此引出本章的长度问题，一步距离下降与原残差正则性怎样共同控制整个长度级数，尚需什么条件。
 4. 先解释传统比较级数为什么出现，再用[原 F1–F3 的长度势与望远镜证明](../../topics/dd2/original_f_conditions.md#dd2-original-telescope)说明在相应结构下无需另外检查原 Dini 比较级数。F3 的可积性仍是这条充分定理的前件。若需更直接比较粗级数与实际轨道，可用[同一精确原模的径向／旋转对照 C456](../../topics/dd2/finite_length_countermodels.md#dd2-sharp-gauge-finite-length-pair)。正文给充分结果和有解释力的边界例，一般的必要充分关系在展望中定位。[原附件核验](../../audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-f1-source-and-absorption)已补齐。
+5. 现行正文将一般正则性、下降目标与残差下界、三段函数分别定义，再陈述单步降距定理。轨道部分先给出凸集的一步积分定理，所控制的量为最近点尾长和点误差，再给出保证实际步长可和的条件。
 
 ### 第 4 章 DD3
 
