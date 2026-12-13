@@ -77,6 +77,8 @@ row("response_item", {{"type": "message", "role": "user", "content": [{{"type": 
 row("event_msg", {{"type": "item_completed", "item": {{"type": "UserMessage", "content": [{{"type": "text", "text": text}}]}}}})
 if mode == "sleep":
     time.sleep(30)
+if mode == "verbose":
+    row("response_item", {{"type": "function_call_output", "output": "x" * 8192}})
 row("response_item", {{"type": "message", "role": "assistant", "content": [{{"type": "output_text", "text": "reply: " + text}}]}})
 row("event_msg", {{"type": "task_complete", "last_agent_message": "reply: " + text}})
 """
@@ -282,6 +284,65 @@ class CodexSessionTests(unittest.TestCase):
         self.assertEqual(result["turns"][-1]["status"], "stopped")
         self.assertFalse(result["running"])
         self.assertTrue(result["can_send"])
+
+    def test_long_phone_turn_keeps_stop_after_reconnect_and_resumes(self):
+        os.environ["FAKE_CODEX_MODE"] = "sleep"
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        request = {"connection": connection, "request_id": request_id, "text": "long task", "cwd": str(self.project)}
+        sessions.send(request)
+        query = {"connection": connection}
+        result = self.wait(query, lambda view: view["thread_id"] and self.state(connection)["sent"][-1].get("delivered"))
+        thread = result["thread_id"]
+        path = sessions.find_rollout(self.home / ".codex", thread)
+        with path.open("a") as stream:
+            stream.write(json.dumps(record("response_item", {"type": "function_call_output", "output": "x" * sessions.TAIL_LIMIT})) + "\n")
+            stream.write(json.dumps(record("response_item", {"type": "message", "role": "assistant", "content": "still working"})) + "\n")
+        # The host re-reads the view before a Stop and requires the same
+        # running request ID. No duplicate prompt text is kept in state.
+        for _ in range(2):
+            result = sessions.view(query)
+            self.assertTrue(result["history_truncated"] and result["active"])
+            self.assertEqual(result["owner"], "phone")
+            self.assertEqual([(turn["id"], turn["prompt"], turn["text"], turn["status"]) for turn in result["turns"]],
+                             [(request_id, "long task", "still working", "running")])
+            self.assertNotIn("text", self.state(connection)["sent"][-1])
+        # Even if no complete native line fits, the supervisor still has the
+        # request ID needed for Stop. Do not attribute unverified output.
+        with patch.object(sessions, "LINE_LIMIT", 64):
+            fallback = sessions.view(query)
+            self.assertEqual([(turn["id"], turn["text"], turn["status"]) for turn in fallback["turns"]],
+                             [(request_id, "", "running")])
+        self.assertEqual(sessions.send(request), {"ok": True})
+        self.assertEqual(len(self.calls_of("exec")), 1)
+        self.assertEqual(sessions.stop(request), {"ok": True})
+        stopped = sessions.view(query)
+        self.assertTrue(stopped["can_send"])
+        self.assertEqual([(turn["id"], turn["status"]) for turn in stopped["turns"]], [(request_id, "stopped")])
+        next_id = str(uuid.uuid4())
+        sessions.send({**request, "thread": thread, "request_id": next_id, "text": "continue"})
+        self.wait(query, lambda view: self.state(connection)["sent"][-1].get("delivered"))
+        with self.assertRaisesRegex(ValueError, "已结束或不是从手机发起"):
+            sessions.stop(request)
+        resumed = sessions.view(query)
+        self.assertEqual((resumed["thread_id"], resumed["turns"][-1]["id"], resumed["turns"][-1]["status"]),
+                         (thread, next_id, "running"))
+        self.assertEqual(sessions.stop({"connection": connection, "request_id": next_id}), {"ok": True})
+
+    def test_long_completed_phone_turn_before_first_view(self):
+        os.environ["FAKE_CODEX_MODE"] = "verbose"
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        sessions.send({"connection": connection, "request_id": request_id, "text": "long task", "cwd": str(self.project)})
+        deadline = time.monotonic() + 10
+        while self.state(connection)["run"].get("exit_code") is None:
+            if time.monotonic() > deadline:
+                self.fail("Codex did not finish")
+            time.sleep(0.02)
+        with patch.object(sessions, "TAIL_LIMIT", 4096):
+            result = sessions.view({"connection": connection})
+            self.assertTrue(result["history_truncated"] and result["can_send"])
+            self.assertEqual([(turn["id"], turn["prompt"], turn["text"], turn["status"]) for turn in result["turns"]],
+                             [(request_id, "long task", "reply: long task", "completed")])
+            self.assertEqual(sessions.view({"connection": connection})["turns"], result["turns"])
 
     def test_restart_discovers_one_running_first_turn_before_any_view(self):
         # A fresh workbench asks for the list before opening the conversation.

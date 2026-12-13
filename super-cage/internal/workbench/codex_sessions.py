@@ -678,7 +678,42 @@ def head(path):
     return meta
 
 
-def transcript(path, thread):
+def prompt_turn(thread, position, source, text):
+    turn = {"id": turn_id(thread, position), "prompt": clip(text, PROMPT_LIMIT), "text": "", "status": "completed",
+            "_offset": position, "_sources": {source}, "_key": prompt_key(text)}
+    if len(text.encode()) > PROMPT_LIMIT:
+        turn["prompt_truncated"] = True
+    return turn
+
+
+def earlier_phone_prompt(stream, start, thread, sent):
+    """Recover the input of a single exec turn whose output fills the tail.
+    Seek to its confirmed prompt, or read a bounded prefix from admission
+    on the first view. Never attach output to a different prompt."""
+    position = sent.get("prompt_offset", sent["offset"])
+    budget = min(LINE_LIMIT, start - position)
+    if budget <= 0:
+        return None
+    stream.seek(position)
+    while budget > 0:
+        line = stream.readline(budget)
+        if not line:
+            break
+        try:
+            row = json.loads(line)
+        except ValueError:
+            return None
+        prompt = user_prompt(row) if isinstance(row, dict) else None
+        if prompt:
+            if prompt_key(prompt[1]) == sent["key"]:
+                return prompt_turn(thread, position, *prompt)
+            break
+        position += len(line)
+        budget -= len(line)
+    return None
+
+
+def transcript(path, thread, current=None):
     """Turns from a bounded tail of a rollout, with the byte offset of each prompt."""
     turns, cwd, pending, truncated = [], "", False, False
     if path is None:
@@ -688,10 +723,14 @@ def transcript(path, thread):
         start = max(0, size - TAIL_LIMIT)
         stream.seek(start)
         data = stream.read(size - start)
-    if start:
-        # The window starts inside a line; earlier turns are not shown.
-        cut = data.find(b"\n") + 1
-        data, start, truncated = (data[cut:] if cut else b""), start + cut, True
+        if start:
+            # The window starts inside a line; earlier turns are not shown.
+            cut = data.find(b"\n") + 1
+            data, start, truncated = (data[cut:] if cut else b""), start + cut, True
+            if current:
+                prompt = earlier_phone_prompt(stream, start, thread, current)
+                if prompt:
+                    turns.append(prompt)
     offset = start
     for raw in data.split(b"\n"):
         position = offset
@@ -735,10 +774,7 @@ def transcript(path, thread):
             if last and source not in last["_sources"] and last["_key"] == prompt_key(text) and not last["text"] and not last.get("tools"):
                 last["_sources"].add(source)
                 continue
-            turns.append({"id": turn_id(thread, position), "prompt": clip(text, PROMPT_LIMIT), "text": "", "status": "completed",
-                          "_offset": position, "_sources": {source}, "_key": prompt_key(text)})
-            if len(text.encode()) > PROMPT_LIMIT:
-                turns[-1]["prompt_truncated"] = True
+            turns.append(prompt_turn(thread, position, source, text))
             del turns[:-256]
             continue
         if not turns or kind != "response_item":
@@ -837,7 +873,7 @@ def state_view(connection):
     return state_file(connection)
 
 
-def merge_sent(turns, sent):
+def merge_sent(turns, sent, active_id=None):
     """Match only native prompts written between this send and the next.
     A failed launch can leave the same offset for a retry of the same text.
     Insert its placeholder before the retry, even when their offsets tie."""
@@ -848,11 +884,14 @@ def merge_sent(turns, sent):
                       and (end is None or turn["_offset"] < end) and turn["_key"] == item["key"]), None)
         if match:
             match["id"] = item["id"]
+            item["prompt_offset"] = match["_offset"]
             if item.pop("text", None) is not None:
                 item["delivered"] = True
             if item.get("status") and not match.get("_done"):
                 match["status"] = item["status"]
-        elif not item.get("delivered"):
+        elif not item.get("delivered") or item["id"] == active_id and not turns:
+            # A live supervisor still owns a stoppable request even if its
+            # native prompt cannot be recovered from the bounded read.
             missing.append({"id": item["id"], "prompt": item.get("text", ""), "text": "",
                             "status": item.get("status", "interrupted"), "_offset": item["offset"]})
     if missing:
@@ -881,7 +920,6 @@ def view(request):
             raise ValueError("会话账号已变化，请重新读取会话列表")
         path = find_rollout(home, thread) if thread else None
         meta = head(path) if path else None
-        turns, cwd, pending, truncated = transcript(path, thread)
         run = state.get("run") or {}
         ours = alive(run, connection)
         leases = ([lease] if lease else []) + (desktop_leases(thread, account, path, all_states(connection)) if thread else [])
@@ -890,7 +928,15 @@ def view(request):
         held = path or (compressed_path(home, thread) if thread else None)
         tui = foreign(held, thread, users, groups) if held else set()
         tui = {pid for pid in tui if not any(lease_member(item, pid) for item in leases)}
-        merge_sent(turns, state.get("sent", []))
+        sent = state.get("sent", [])
+        # One exec has one input. Once another writer has touched the rollout,
+        # its output cannot be attributed to the last phone request.
+        current = None
+        if sent and sent[-1]["id"] == run.get("request_id") and path and not (desktop or tui):
+            if ours or path.stat().st_mtime <= (run.get("finished_at") or 0):
+                current = sent[-1]
+        turns, cwd, pending, truncated = transcript(path, thread, current)
+        merge_sent(turns, sent, run.get("request_id") if ours else None)
         if turns:
             last = turns[-1]
             mine = last["id"] == run.get("request_id")
