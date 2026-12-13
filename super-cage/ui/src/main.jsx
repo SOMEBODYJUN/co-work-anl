@@ -1201,13 +1201,12 @@ function App() {
       )
         return;
       if (!(await action("/browser/close", { id: tab.id }))) return;
-      if (tab.login) {
-        const snapshot = browserSnapshot.current;
-        browserSnapshot.current = {
-          ...snapshot, tabs: snapshot.tabs.filter(item => item.id !== tab.id),
-          active: snapshot.active === tab.id ? "" : snapshot.active,
-        };
-      }
+      // A request made before the close may still carry the removed tab.
+      const snapshot = browserSnapshot.current;
+      browserSnapshot.current = {
+        ...snapshot, tabs: snapshot.tabs.filter(item => item.id !== tab.id),
+        active: snapshot.active === tab.id ? "" : snapshot.active,
+      };
       if (tab.id === tailnetLogin?.tabId) setTailnetLogin(null);
     }
     if (terminalFocus.current?.terminal === tab.sessionId) rememberTerminalFocus(null);

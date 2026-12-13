@@ -186,7 +186,7 @@ try {
 
   // Delay a close until Firefox or ChatGPT is visible. The response should
   // remove the tab without bringing its neighbour to the foreground.
-  const lateClose = async (endpoint, trigger, app, pane) => {
+  const lateClose = async (endpoint, trigger, app, pane, beforeReply) => {
     const release = Promise.withResolvers();
     await page.route(endpoint, route => release.promise.then(() => route.fallback()), { times: 1 });
     const started = page.waitForRequest(endpoint);
@@ -194,6 +194,7 @@ try {
     await started;
     await sendState({ desktopFocus: true, desktopApp: app });
     await pane.waitFor();
+    await beforeReply?.();
     const response = page.waitForResponse(endpoint);
     release.resolve();
     await (await response).finished();
@@ -233,10 +234,30 @@ try {
   await desktop.waitFor();
   state.active = "closing";
   await sendState({ focus: true, desktopLink: true });
-  await lateClose("**/api/browser/close", page.getByRole("button", { name: "关闭 待关闭网页" }), "firefox", firefox);
+  const tabPollEndpoint = "**/api/browser/tabs";
+  const finishTabPoll = Promise.withResolvers();
+  const closingTab = page.getByRole("tab", { name: "待关闭网页" });
+  await lateClose("**/api/browser/close", page.getByRole("button", { name: "关闭 待关闭网页" }), "firefox", firefox, async () => {
+    const polled = Promise.withResolvers();
+    await page.route(tabPollEndpoint, route => {
+      const snapshot = structuredClone({ tabs: state.tabs, active: state.active });
+      polled.resolve();
+      return finishTabPoll.promise.then(() => route.fulfill({ json: snapshot }));
+    }, { times: 1 });
+    const request = page.waitForRequest(tabPollEndpoint);
+    await page.evaluate(() => window.desktopBrowserEvents.onerror());
+    await request;
+    await polled.promise;
+    await page.evaluate(() => window.desktopBrowserEvents.onopen());
+  });
   await openBrowser.click();
   await page.getByRole("tab", { name: "保留网页" }).waitFor();
-  assert.equal(await page.getByRole("tab", { name: "待关闭网页" }).count(), 0);
+  await closingTab.waitFor({ state: "detached" });
+  const tabPoll = page.waitForResponse(tabPollEndpoint);
+  finishTabPoll.resolve();
+  await (await tabPoll).finished();
+  await settlePaint();
+  assert.equal(await closingTab.count(), 0, "an older poll must not restore a closed browser tab");
 
   // On reconnect the first browser snapshot can carry a missed login hint
   // while the workbench is still fetching the previously focused terminal.
