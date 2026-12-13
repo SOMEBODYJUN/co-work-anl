@@ -320,6 +320,35 @@ func TestNetworkRecoverySchedulesNewClosureWithoutWaitingForPriorBackoff(t *test
 	}
 }
 
+func TestInterfaceRecoveryEndsWithInternalGuestStop(t *testing.T) {
+	s := readyLinuxServer(t)
+	state := cage.GateStatus{
+		Mode: cage.GateClosed, RunID: "old-guest", Configuration: "applied", Epoch: 1,
+		Reason: proxyHealthUnavailableReason, Report: &cage.SafetyReport{},
+	}
+	s.publishGate(state)
+	s.scheduleNetworkRecovery(state)
+	if s.recovery.RunID != state.RunID {
+		t.Fatal("proxy interruption did not schedule a check")
+	}
+
+	// Storage moves and internal restarts stop the guest without a manual pause.
+	if err := s.stopEnvironment(); err != nil {
+		t.Fatal(err)
+	}
+	if !s.networkMonitorIdle() || s.networkPaused {
+		t.Fatalf("stopped guest kept network work or changed intent: recovery=%+v paused=%t", s.recovery, s.networkPaused)
+	}
+
+	s.ready = true
+	state.RunID = "new-guest"
+	s.publishGate(state)
+	s.scheduleNetworkRecovery(state)
+	if s.recovery.RunID != state.RunID || s.safety.Gate.Mode != cage.GateClosed {
+		t.Fatal("new guest did not schedule its own check while offline")
+	}
+}
+
 func TestNetworkRecoveryHonorsInterveningChanges(t *testing.T) {
 	for _, change := range []string{"pause", "configuration", "new-check", "stop", "new-recovery", "pause-resume-recovery"} {
 		t.Run(change, func(t *testing.T) {

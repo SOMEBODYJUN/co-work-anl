@@ -848,6 +848,7 @@ func (s *Server) stopEnvironment() (returned error) {
 	s.safety.Error = ""
 	s.proxyNetworkLost = false
 	s.proxyInterfaceRetryAt = time.Time{}
+	s.recovery = networkRecovery{}
 	s.mu.Unlock()
 	if browser != nil {
 		browser.close()
