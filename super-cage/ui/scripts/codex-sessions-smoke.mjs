@@ -106,6 +106,8 @@ for (const mode of ["light", "dark"]) {
     await pane.getByRole("button", { name: "停止本轮" }).waitFor();
     assert.equal(requests((r) => r.method === "POST" && r.path.endsWith("000000000003/open")).length, 0, "no /open for a phone-owned session");
     await both("readonly-phone");
+    const autoOpen = pane.getByRole("checkbox", { name: "完成后自动打开" });
+    await autoOpen.check();
     // The external one: its reason and a re-check, no stop.
     await sidebar.getByRole("button", { name: rowName(title.external) }).click();
     await pane.getByRole("heading", { name: title.external }).waitFor();
@@ -116,6 +118,7 @@ for (const mode of ["light", "dark"]) {
     // Stop the phone's turn from the pane; the pane follows the view.
     await sidebar.getByRole("button", { name: rowName(title.phone) }).click();
     await pane.getByRole("heading", { name: title.phone }).waitFor();
+    assert.equal(await autoOpen.isChecked(), false, "a newly opened pane has no pending auto-open request");
     // A stale turn: the server's refusal in the pane, the turn untouched.
     state.codexRefusals = { "c0d3c0d3-0000-4000-8000-000000000003/stop": [409, "本轮运行状态已变化，请重新读取"] };
     await pane.getByRole("button", { name: "停止本轮" }).click();

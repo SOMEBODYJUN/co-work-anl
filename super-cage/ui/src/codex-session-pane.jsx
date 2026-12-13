@@ -86,7 +86,6 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
       void continueHere();
     }
   }, [autoOpen, view]);
-  useEffect(() => { autoOpened.current = false; setStop({ busy: false, error: "" }); setOpening({ busy: false, error: "" }); }, [id]);
   // Follow the newest message while the reader is at the bottom.
   const follow = useRef(true);
   useEffect(() => {

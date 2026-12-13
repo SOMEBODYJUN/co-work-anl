@@ -2289,7 +2289,7 @@ function App() {
           )}
           {sessionPane && (
             <Suspense fallback={<main className="management-page" aria-busy="true"><div className="client-loading" role="status">正在打开会话…</div></main>}>
-              <CodexSessionPane id={sessionPane} store={sessionList} held={sessionsHeld} accounts={codexProfiles.accounts}
+              <CodexSessionPane key={sessionPane} id={sessionPane} store={sessionList} held={sessionsHeld} accounts={codexProfiles.accounts}
                 projectOf={(path) => projectName(path, groups)} titleId={managementPage + "-title"} sidebarButton={sidebarButton()}
                 busy={busy || Boolean(storageRecovery)} onContinue={openSessionTerminal} onArchive={(session, anchor) => archiveSession(session, anchor)}
                 onOpenWeb={(url) => openBrowserPage(url, false)} />
