@@ -131,12 +131,38 @@ for v in http_proxy https_proxy ftp_proxy no_proxy HTTP_PROXY HTTPS_PROXY FTP_PR
 done
 check "sudo keeps every proxy variable, both cases" "$dropped" ""
 
-# Shell history in the VM (#20): the block setup appends to ~/.zshrc, run by
-# zsh itself.
-sed -n "/^cat >> ~\/.zshrc <<'ZSHRC'/,/^ZSHRC\$/p" "$SETUP_SH" | sed '1d;$d' > "$SB/zshrc-history"
+# A failure during mise leaves the shell files on the resumable VM. Retry
+# both from that point and after a later step, using a home with user edits.
+zsh_helper="$(awk '/^add_zsh_setting\(\) \{/,/^\}/' "$SETUP_SH")"
+zsh_setup="$(awk '/^# Set zsh as default shell/ { copy=1 } /^if \[\[ "\$INSTALL_DOCKER"/ { exit } copy' "$SETUP_SH")"
+zsh_home="$SB/zsh-home"
+mkdir -p "$zsh_home"
+printf '%s' '# custom settings' > "$zsh_home/.zshrc"
+printf '%s' 'export LOCAL_SETTING=preserved' > "$zsh_home/.zshenv"
+run_zsh_setup() (
+  set -e
+  export HOME="$zsh_home" CLAUDE_CAGE=1
+  local result="$1"
+  sudo() { [[ "$1" == chsh ]]; }
+  cage_install_tool() { [[ "$1" == mise ]] && return "$result"; }
+  eval "$zsh_helper"
+  eval "$zsh_setup"
+)
+run_zsh_setup 56 > /dev/null
+check "setup reports an interrupted mise download" "$?" "56"
+run_zsh_setup 0 > /dev/null
+check "setup can resume the mise download" "$?" "0"
+run_zsh_setup 0 > /dev/null
+check "shell setup retains the custom environment line" "$(head -n 1 "$zsh_home/.zshenv")" 'export LOCAL_SETTING=preserved'
+check "shell setup retains the custom profile line" "$(head -n 1 "$zsh_home/.zshrc")" '# custom settings'
+check "setup adds the local bin path once" "$(grep -cF 'export PATH=$HOME/.local/bin:$PATH' "$zsh_home/.zshenv")" 1
+check "setup sources guest variables once" "$(grep -cF '.agent-vm.env' "$zsh_home/.zshenv")" 1
+check "setup activates mise once" "$(grep -cF 'mise activate zsh' "$zsh_home/.zshenv")" 1
+check "setup configures shell history once" "$(grep -c '^HISTFILE=' "$zsh_home/.zshrc")" 1
+check "setup writes the prompt once" "$(grep -c '^export PS1=' "$zsh_home/.zshrc")" 1
 if command -v zsh >/dev/null 2>&1; then
   check "zsh history: saved to a file, space-prefixed commands left out" \
-    "$(HOME="$SB" zsh -fc '. "$1"; print -r -- "$HISTFILE $SAVEHIST"; [[ -o histignorespace && -o incappendhistory ]] && print opts' _ "$SB/zshrc-history")" \
+    "$(HOME="$SB" zsh -fc '. "$1"; print -r -- "$HISTFILE $SAVEHIST"; [[ -o histignorespace && -o incappendhistory ]] && print opts' _ "$zsh_home/.zshrc")" \
     "$SB/.zsh_history 10000
 opts"
 else
@@ -248,6 +274,7 @@ run_oc_block() {
   ( HOME="$SB/oc-home"; mkdir -p "$HOME"; rm -f "$HOME/curl.log"
     INSTALL_OPENCODE="$1" INSTALL_CODE_OPENCODE="$2"
     curl() { echo "curl $*" >> "$HOME/curl.log"; }
+    eval "$zsh_helper"
     eval "$oc_block" ) >/dev/null 2>&1
   cat "$SB/oc-home/curl.log" 2>/dev/null
 }

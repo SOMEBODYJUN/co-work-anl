@@ -218,12 +218,21 @@ if [[ "$INSTALL_GOLANG" == "1" ]]; then
   apt_get install -y --no-install-recommends golang-go
 fi
 
+# Resumed VM setup can run after any one of the lines below was written.
+# Keep existing shell settings, even a last line without a trailing newline.
+add_zsh_setting() {
+  local file="$1" line="$2"
+  if [[ -f "$file" ]] && grep -Fqx -- "$line" "$file"; then return 0; fi
+  if [[ -s "$file" && -n "$(tail -c 1 "$file")" ]]; then printf '\n' >> "$file"; fi
+  printf '%s\n' "$line" >> "$file"
+}
+
 if [[ "$INSTALL_RUST" == "1" ]]; then
   # Rustup is the canonical Rust installer. --no-modify-path keeps it from
   # editing ~/.profile/~/.bashrc: ~/.cargo/bin goes on zsh's PATH below.
   echo "Installing Rust..."
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain stable
-  echo 'export PATH=$HOME/.cargo/bin:$PATH' >> ~/.zshenv
+  add_zsh_setting ~/.zshenv 'export PATH=$HOME/.cargo/bin:$PATH'
 fi
 
 # Set zsh as default shell
@@ -234,24 +243,22 @@ sudo chsh -s /usr/bin/zsh "$(whoami)"
 #
 # PATH additions go in ~/.zshenv only: every zsh reads it, and nothing in
 # Debian 13's /etc/zsh/{zprofile,zshrc} resets PATH afterwards.
-echo 'export PS1="%1~%% "' >> ~/.zshrc
+add_zsh_setting ~/.zshrc 'export PS1="%1~%% "'
 
 # Shell history, kept across sessions and restarts: zsh saves none unless told
 # where (#20). It lives on the VM's disk, where the agent can read it, like
 # everything else there. A command started with a space is left out of it.
-cat >> ~/.zshrc <<'ZSHRC'
-HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt INC_APPEND_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
-ZSHRC
-echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.zshenv
+add_zsh_setting ~/.zshrc 'HISTFILE=~/.zsh_history'
+add_zsh_setting ~/.zshrc 'HISTSIZE=10000'
+add_zsh_setting ~/.zshrc 'SAVEHIST=10000'
+add_zsh_setting ~/.zshrc 'setopt INC_APPEND_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE'
+add_zsh_setting ~/.zshenv 'export PATH=$HOME/.local/bin:$PATH'
 
 # Auto-source ~/.agent-vm.env if present. The host pushes ~/.agent-vm/env into
 # this path on every `agent-vm` invocation (see _agent_vm_ensure_running), so
 # tokens/API keys defined there propagate to every shell in the VM. `set -a`
 # auto-exports each KEY=value line, so the file content stays a plain dotenv.
-echo '[ -f "$HOME/.agent-vm.env" ] && { set -a; . "$HOME/.agent-vm.env"; set +a; }' >> ~/.zshenv
+add_zsh_setting ~/.zshenv '[ -f "$HOME/.agent-vm.env" ] && { set -a; . "$HOME/.agent-vm.env"; set +a; }'
 
 # Install mise (polyglot version manager for Ruby, Python, Node, etc.).
 # Always installed so users can `mise install ruby@latest`, etc., even when
@@ -262,7 +269,7 @@ if [[ "${CLAUDE_CAGE:-}" == "1" ]]; then
 else
   curl -fsSL https://mise.run | sh
 fi
-echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshenv
+add_zsh_setting ~/.zshenv 'eval "$(~/.local/bin/mise activate zsh)"'
 
 if [[ "$INSTALL_DOCKER" == "1" ]]; then
   # Install Docker from official repo (includes docker compose)
@@ -343,7 +350,7 @@ fi
 if [[ "$INSTALL_OPENCODE" == "1" || "$INSTALL_CODE_OPENCODE" == "1" ]]; then
   echo "Installing OpenCode..."
   curl -fsSL https://opencode.ai/install | bash
-  echo 'export PATH=$HOME/.opencode/bin:$PATH' >> ~/.zshenv
+  add_zsh_setting ~/.zshenv 'export PATH=$HOME/.opencode/bin:$PATH'
 fi
 
 if [[ "$INSTALL_CODEX" == "1" ]]; then
