@@ -369,12 +369,15 @@ var DebianMirrorsScript string
 //go:embed apt-bootstrap.sh
 var aptBootstrap string
 
+//go:embed apt-recovery.sh
+var aptRecovery string
+
 // APTBootstrapScript preserves the temporary maintenance proxy through sudo.
 var APTBootstrapScript = "set -e\nsudo env APT_CONFIG=\"${CAGE_APT_CONFIG:-/dev/null}\" sh -se <<'CAGE_APT_BOOTSTRAP'\n" + aptBootstrap + "\nCAGE_APT_BOOTSTRAP\n"
 
 // DebianPrepareScript runs before Lima's own dependency installation as well
 // as Cage setup. Its version check also covers previously created guests.
-var DebianPrepareScript = "#!/bin/sh\n" + APTBootstrapScript + "\n" + DebianMirrorsScript
+var DebianPrepareScript = "#!/bin/sh\n" + aptRecovery + "\n" + APTBootstrapScript + "\n" + DebianMirrorsScript
 
 //go:embed chromium-download.py
 var chromiumDownload string

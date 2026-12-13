@@ -42,6 +42,43 @@ fi
 apt_fn="$(sed -n '/^apt_get() {/,/^}/p' "$SETUP_SH")"
 check "apt_get does not read the script's stdin" \
   "$({ printf 'sudo() { cat >/dev/null; }\n%s\napt_get update\necho after\n' "$apt_fn"; } | bash 2>/dev/null)" "after"
+# A partial index refresh normally returns success. Check the guest requests
+# strict errors and removes only empty package indexes on the next attempt.
+mkdir "$SB/lists"
+touch "$SB/lists/empty_Packages.lz4" "$SB/lists/lock"
+printf 'cached' > "$SB/lists/full_Packages"
+(
+  set -e
+  CLAUDE_CAGE=1
+  eval "$apt_fn"
+  awk() { :; }
+  ps() { :; }
+  apt-get() { :; }
+  find() {
+    [[ "$1" == /var/lib/apt/lists ]] || exit 92
+    shift
+    command find "$SB/lists" "$@"
+  }
+  sudo() {
+    if [[ "$1" == timeout ]]; then return 0; fi
+    [[ "$*" == *' DPkg::Lock::Timeout=60 '* ]] || exit 91
+    if [[ "$*" == *' update' ]]; then
+      for option in "$@"; do
+        if [[ "$option" == APT::Update::Pre-Invoke::=* ]]; then
+          eval "${option#*=}"
+        fi
+      done
+      if [[ "$*" == *' APT::Update::Error-Mode=any '* ]]; then return 100; fi
+    fi
+  }
+  apt_get update
+  printf continued
+) >"$SB/refresh.log" 2>&1
+check "a partial index refresh stops base setup" "$?" "100"
+check "APT failure names only the original command" \
+  "$(grep '^APT_FAILED ' "$SB/refresh.log")" 'APT_FAILED exit=100 command=apt-get update'
+check "the update hook clears only empty package indexes" \
+  "$(cd "$SB/lists" && printf '%s ' *)" 'full_Packages lock '
 check "npm installs do not read it either" \
   "$(grep -E '^[^#]*npm i ' "$SETUP_SH" | grep -vc '</dev/null$')" "0"
 if grep -q 'sudo env DEBIAN_FRONTEND=noninteractive apt-get' "$SETUP_SH"; then

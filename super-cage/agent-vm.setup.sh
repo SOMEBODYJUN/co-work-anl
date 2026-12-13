@@ -25,11 +25,18 @@ export DEBIAN_FRONTEND=noninteractive
 # stdin (dpkg asking about a changed config file, an npm install script)
 # would swallow the lines after it, which then never run.
 apt_get() {
-  local status before='' retries=3 timeout=60
+  local status before='' retries=3 timeout=60 command="$*"
   if [[ "${CLAUDE_CAGE:-}" == 1 ]]; then
     before="$(awk '$1 == "oom_kill" {print $2}' /proc/vmstat)"
     retries=1
     timeout=15
+    if [[ "$1" == update ]]; then
+      # APT can return success with missing indexes or reuse an empty file
+      # after an interrupted download. Refresh those files under its lists lock.
+      set -- -o 'APT::Update::Pre-Invoke::=find /var/lib/apt/lists -maxdepth 1 -type f -name "*_Packages*" -empty -delete' \
+        -o APT::Update::Error-Mode=any "$@"
+    fi
+    set -- -o DPkg::Lock::Timeout=60 "$@"
   fi
   if sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries="$retries" -o Acquire::http::Timeout="$timeout" -o Acquire::https::Timeout="$timeout" "$@" </dev/null; then
     return 0
@@ -37,7 +44,7 @@ apt_get() {
     status=$?
   fi
   # Report the failing command and packages for the host to interpret.
-  printf 'APT_FAILED exit=%s command=apt-get %s\n' "$status" "$*" >&2
+  printf 'APT_FAILED exit=%s command=apt-get %s\n' "$status" "$command" >&2
   if [[ "${CLAUDE_CAGE:-}" == 1 ]]; then
     printf 'APT failed (exit %s); guest memory evidence follows. oom_kill before=%s\n' "$status" "$before" >&2
     apt-get --version | head -n 1 >&2 || true

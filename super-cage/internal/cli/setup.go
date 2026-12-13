@@ -562,10 +562,10 @@ func cageInstallEnv(resume bool) string {
 		if os.Getenv("CAGE_SETUP_PROGRESS") == "1" {
 			prelude += "export CAGE_SETUP_PROGRESS=1\n"
 		}
-		// A cancelled install can leave an unfinished dpkg journal. Even the
-		// initial APT upgrade will refuse to run until it has been recovered.
+		// Request unconditional package recovery on resume, even for build
+		// VMs created before the current Lima provisioning script.
 		if resume {
-			prelude += "sudo env DEBIAN_FRONTEND=noninteractive dpkg --configure -a </dev/null\n"
+			prelude += "CAGE_SETUP_RESUME=1\n"
 		}
 		return prelude + cage.DebianPrepareScript + "\n" + cage.ToolInstallPrelude()
 	}

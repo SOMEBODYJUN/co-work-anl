@@ -11,6 +11,10 @@ func TestSetupScript(t *testing.T) {
 	runScript(t, "tests/setup-script.sh")
 }
 
+func TestAPTRecoveryAfterInterruptedUnpack(t *testing.T) {
+	runScript(t, "tests/apt-recovery.sh")
+}
+
 func runScript(t *testing.T, script string) {
 	t.Helper()
 	if runtime.GOOS == "windows" {

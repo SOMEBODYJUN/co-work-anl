@@ -341,10 +341,9 @@ func TestCageBaseToolsMatchContainer(t *testing.T) {
 	if !strings.HasSuffix(scripts[0], CageBaseToolExports()+agentvm.SetupScript) {
 		t.Fatal("VM and container base scripts differ")
 	}
-	// The shared Debian bootstrap checks for journal files on every boot.
-	// Only the resume prelude should request unconditional configuration.
+	// Only a resumed build should request unconditional configuration.
 	prelude, _, ok := strings.Cut(scripts[0], cage.DebianPrepareScript)
-	if !ok || strings.Contains(prelude, "dpkg --configure -a") {
+	if !ok || strings.Contains(prelude, "CAGE_SETUP_RESUME=1") {
 		t.Fatal("fresh installation attempted to recover a previous transaction")
 	}
 }
@@ -366,8 +365,8 @@ func TestCageSetupResumesExistingBuild(t *testing.T) {
 	if strings.Contains(log, "create base-building") || !strings.Contains(log, "clone base-building base") {
 		t.Fatalf("partial build was recreated instead of resumed: %s", log)
 	}
-	prelude, _, ok := strings.Cut(script, cage.DebianPrepareScript)
-	if !ok || !strings.Contains(prelude, "dpkg --configure -a") {
+	prelude, _, ok := strings.Cut(script, cage.APTBootstrapScript)
+	if !ok || !strings.Contains(prelude, "CAGE_SETUP_RESUME=1") || !strings.Contains(prelude, "dpkg --configure -a") {
 		t.Fatal("resumed setup did not recover dpkg before the APT bootstrap")
 	}
 }
@@ -377,7 +376,7 @@ func TestCageSetupInterruptedPackageConfiguration(t *testing.T) {
 		t.Skip("requires dpkg")
 	}
 	t.Setenv(cage.ConfigEnv, filepath.Join(t.TempDir(), "config.json"))
-	prelude, _, ok := strings.Cut(cageInstallEnv(true), cage.DebianPrepareScript)
+	prelude, _, ok := strings.Cut(cageInstallEnv(true), cage.APTBootstrapScript)
 	if !ok {
 		t.Fatal("missing APT bootstrap")
 	}
