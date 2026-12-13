@@ -283,6 +283,28 @@ class CodexSessionTests(unittest.TestCase):
         self.assertFalse(result["running"])
         self.assertTrue(result["can_send"])
 
+    def test_restart_discovers_one_running_first_turn_before_any_view(self):
+        # A fresh workbench asks for the list before opening the conversation.
+        # Only the detached exec log knows the thread until a view or exit.
+        os.environ["FAKE_CODEX_MODE"] = "sleep"
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        sessions.send({"connection": connection, "request_id": request_id, "text": "still running", "cwd": str(self.project)})
+        folder = sessions.ROOT / connection
+        deadline = time.monotonic() + 10
+        while not (thread := sessions.started_thread(folder)):
+            if time.monotonic() > deadline:
+                self.fail("first exec never announced its thread")
+            time.sleep(0.02)
+        self.assertFalse(sessions.read_json(folder / "state.json")["thread_id"])
+        query = {"accounts": ["default"], "workspaces": [str(self.project)]}
+        for _ in range(2):
+            listed = sessions.discover(query)
+            self.assertEqual([(row["thread_id"], row["connection"], row["owner"], row["active"]) for row in listed],
+                             [(thread, connection, "phone", True)])
+        self.assertEqual(sessions.stop({"connection": connection, "request_id": request_id}), {"ok": True})
+        self.assertEqual([(row["thread_id"], row["connection"], row["owner"]) for row in sessions.discover(query)],
+                         [(thread, connection, "")])
+
     def test_new_session_is_listed_before_its_rollout_exists(self):
         os.environ["FAKE_CODEX_MODE"] = "wait"
         connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
@@ -291,6 +313,17 @@ class CodexSessionTests(unittest.TestCase):
         self.assertEqual([(item["thread_id"], item["connection"], item["running"]) for item in listed], [("", connection, True)])
         result = sessions.view({"connection": connection, "account": "default"})
         self.assertEqual([(turn["id"], turn["prompt"], turn["status"]) for turn in result["turns"]], [(request_id, "start", "running")])
+
+    def test_first_rollout_waits_for_exec_to_announce_its_id(self):
+        os.environ["FAKE_CODEX_MODE"] = "wait"
+        connection = str(uuid.uuid4())
+        sessions.send({"connection": connection, "request_id": str(uuid.uuid4()), "text": "start", "cwd": str(self.project)})
+        # The CLI can create the rollout just before it prints thread.started.
+        thread, _ = self.rollout(self.turn_rows("start", "reply"), now=True)
+        query = {"accounts": ["default"], "workspaces": [str(self.project)]}
+        self.assertEqual([(row["thread_id"], row["connection"]) for row in sessions.discover(query)], [("", connection)])
+        (sessions.ROOT / connection / "exec.log").write_text(json.dumps({"type": "thread.started", "thread_id": thread}) + "\n")
+        self.assertEqual([(row["thread_id"], row["connection"]) for row in sessions.discover(query)], [(thread, connection)])
 
     def test_failed_turn_reports_reason(self):
         os.environ["FAKE_CODEX_MODE"] = "fail"

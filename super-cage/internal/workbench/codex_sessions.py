@@ -327,13 +327,10 @@ def real(path):
         return ""
 
 
-def candidate(meta, created, lease):
-    """Whether a rollout may be the thread a new desktop session's Codex created:
-    the lease has no thread yet, the cwd is the lease's and it is not older."""
-    if not isinstance(lease, dict) or lease.get("thread") or not meta:
-        return False
-    root = real(lease.get("cwd"))
-    return bool(root) and within(real(meta.get("cwd")), root) and created >= float(lease.get("acquired_at") or 0) - 5
+def candidate(meta, created, cwd, started):
+    """A new session may have created this rollout in its directory since launch."""
+    root = real(cwd)
+    return bool(root) and within(real(meta.get("cwd")), root) and created >= float(started or 0) - 5
 
 
 def all_states(exclude=""):
@@ -374,7 +371,7 @@ def desktop_leases(thread, account, path, states):
                 except OSError:
                     meta, created = {}, 0.0
             others = {claimed_thread(key, value) for key, value in states.items()}
-            if thread not in others and candidate(meta, created, lease):
+            if thread not in others and candidate(meta, created, lease.get("cwd"), lease.get("acquired_at")):
                 found.append(lease)
     return found
 
@@ -405,7 +402,7 @@ def settle_lease(connection, state, users):
             meta = head(path)
         except OSError:
             continue
-        if (meta and not meta["subagent"] and meta["id"] not in claimed and candidate(meta, meta.get("created") or mtime, lease)
+        if (meta and not meta["subagent"] and meta["id"] not in claimed and candidate(meta, meta.get("created") or mtime, lease.get("cwd"), lease.get("acquired_at"))
                 and not files.get(os.path.realpath(path)) and not threads.get(meta["id"])):
             found.add(meta["id"])
     if len(found) != 1:
@@ -954,6 +951,15 @@ def cached_head(path, index, fresh):
 def discover(request):
     roots = [root for root in request.get("workspaces", []) if isinstance(root, str) and root.startswith("/")]
     accounts = [account for account in request.get("accounts", []) if isinstance(account, str)]
+    # Admission records the connection before the CLI can create a rollout.
+    # Take the file snapshot first so a concurrent start cannot slip between
+    # the state scan and the file scan as an apparently unclaimed new thread.
+    files = {}
+    for account in accounts:
+        try:
+            files[account] = rollouts(codex_home(account))[:LISTED]
+        except ValueError:
+            continue
     states = all_states()
     users = rollout_users()
     # A new desktop session learns its thread from the process holding it.
@@ -967,17 +973,24 @@ def discover(request):
                 if bind_lease(connection, current, users) or settle_lease(connection, current, users) or "lease" not in current:
                     states[connection] = json.loads(json.dumps(current))
     leases = {key: state["lease"] for key, state in states.items() if isinstance(state.get("lease"), dict) and leased(state["lease"])}
-    runs = {state["run"]["pid"] for key, state in states.items() if alive(state.get("run"), key) and state["run"].get("pid")}
-    claimed = {claimed_thread(key, state) for key, state in states.items()} - {""}
+    running = {key for key, state in states.items() if alive(state.get("run"), key)}
+    runs = {states[key]["run"]["pid"] for key in running if states[key]["run"].get("pid")}
     unbound = [lease for lease in leases.values() if not lease.get("thread")]
+    pending = [(lease.get("account") or "default", lease.get("cwd"), lease.get("acquired_at")) for lease in unbound]
+    # On a phone's first turn, exec.log knows the thread before a view or
+    # the supervisor saves it. Match both the rollout and the live row to
+    # that same connection, including on a fresh workbench.
+    claimed = {}
+    for key, state in states.items():
+        account, thread = state.get("account", "default"), claimed_thread(key, state)
+        if thread:
+            claimed.setdefault((account, thread), key)
+        elif key in running:
+            pending.append((account, state.get("cwd"), state["run"].get("started_at")))
     index = read_json(ROOT / "index.json", {}) or {}
     fresh, sessions, listed = {}, [], set()
-    for account in accounts:
-        try:
-            home = codex_home(account)
-        except ValueError:
-            continue
-        for mtime, path, _ in rollouts(home)[:LISTED]:
+    for account, paths in files.items():
+        for mtime, path, _ in paths:
             try:
                 meta = cached_head(path, index, fresh)
             except OSError:
@@ -985,15 +998,15 @@ def discover(request):
             if not meta or meta["subagent"] or not any(within(meta["cwd"], root) for root in roots):
                 continue
             thread = meta["id"]
-            # Until a new desktop session learns its thread, threads it may have
-            # created are withheld: listing one would make a second session
-            # for it that the phone could write to.
-            if thread not in claimed and any((lease.get("account") or "default") == account and candidate(meta, meta.get("created") or mtime, lease) for lease in unbound):
+            connection = claimed.get((account, thread), "")
+            # Never guess which connection owns a just-created rollout. Keep
+            # its live placeholder until the CLI reports the thread ID.
+            if not connection and any(owner == account and candidate(meta, meta.get("created") or mtime, cwd, started)
+                                      for owner, cwd, started in pending):
                 continue
-            connection, state = next(((key, value) for key, value in states.items()
-                                      if value.get("thread_id") == thread and value.get("account", "default") == account), ("", {}))
+            state = states.get(connection, {})
             run = state.get("run") or {}
-            ours = connection and alive(run, connection)
+            ours = connection in running
             holders = [lease for lease in leases.values() if lease.get("thread") == thread and (lease.get("account") or "default") == account]
             # A desktop TUI that moved to another thread (/new, /resume) writes
             # it as any other process would: only the thread's own lease and
@@ -1012,7 +1025,7 @@ def discover(request):
     # before its rollout is listed.
     for connection, state in states.items():
         run = state.get("run") or {}
-        ours, desktop = alive(run, connection), connection in leases
+        ours, desktop = connection in running, connection in leases
         if connection in listed or state.get("account", "default") not in accounts or not (ours or desktop):
             continue
         cwd = state.get("cwd", "") or (leases.get(connection) or {}).get("cwd", "")

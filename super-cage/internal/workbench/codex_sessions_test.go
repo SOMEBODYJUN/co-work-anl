@@ -1568,6 +1568,78 @@ func TestCodexMenuSessionThroughShippedHelper(t *testing.T) {
 	}
 }
 
+func restartShippedCodexWorkbench(t *testing.T, s *Server, project, home string) *Server {
+	t.Helper()
+	restarted := &Server{account: s.account, profile: s.profile, configPath: s.configPath, origin: s.origin, token: s.token, session: s.session, preferences: s.preferences, codexOnly: s.codexOnly}
+	restarted.projectShares = map[string]*projectShare{project: {done: make(chan struct{})}}
+	t.Cleanup(restarted.terminals.close)
+	mobileTestSSH(t, restarted, home, []string{"HOME=" + home, "PATH=" + filepath.Join(home, "bin") + ":/usr/bin:/bin"})
+	restarted.ready = true
+	return restarted
+}
+
+func TestCodexRunningFirstTurnAfterRestartThroughShippedHelper(t *testing.T) {
+	s, project, home := shippedCodexWorkbench(t)
+	id, turn := uuid.NewString(), uuid.NewString()
+	path := "/api/mobile/cli/sessions"
+	if w := request(s, "POST", path, s.origin, `{"id":"`+id+`","workspace":"`+project+`","provider":"codex"}`, true); w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	hold := filepath.Join(home, "hold")
+	if err := os.WriteFile(hold, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(hold) })
+	if w := request(s, "POST", path+"/"+id+"/messages", s.origin, `{"request_id":"`+turn+`","text":"still running"}`, true); w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	// Wait for the native prompt without reading the view. A GET of the
+	// session would bind the thread and hide the list-first restart race.
+	deadline := time.Now().Add(20 * time.Second)
+	for {
+		files, _ := filepath.Glob(filepath.Join(home, ".codex/sessions/*/*/*/rollout-*.jsonl"))
+		if len(files) == 1 {
+			if data, _ := os.ReadFile(files[0]); strings.Contains(string(data), "still running") {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("first turn did not write its rollout")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	restarted := restartShippedCodexWorkbench(t, s, project, home)
+	desktop, code := desktopCodexList(t, restarted, "?providers=codex")
+	phone, notice := codexSessions(t, restarted)
+	if code != 200 || desktop.Notice != "" || notice != "" {
+		t.Fatal(code, desktop.Notice, notice)
+	}
+	for _, rows := range [][]mobileSummary{desktop.Sessions, phone} {
+		if len(rows) != 1 || rows[0].ID != id || rows[0].Owner != "phone" || !rows[0].Active || rows[0].Title != "still running" {
+			t.Fatalf("first turn after restart: %+v", rows)
+		}
+	}
+	if err := os.Remove(hold); err != nil {
+		t.Fatal(err)
+	}
+	deadline = time.Now().Add(20 * time.Second)
+	for {
+		w := request(restarted, "GET", path+"/"+id, "", "", true)
+		var view mobileSession
+		if w.Code == 200 && json.Unmarshal(w.Body.Bytes(), &view) == nil && view.Owner == "" &&
+			len(view.Turns) == 1 && view.Turns[0].ID == turn && view.Turns[0].Text == "reply: still running" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("original thread did not finish: %d %s", w.Code, w.Body.String())
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if rows, notice := codexSessions(t, restarted); notice != "" || len(rows) != 1 || rows[0].ID != id || rows[0].Running {
+		t.Fatalf("after release: %+v %q", rows, notice)
+	}
+}
+
 // After a workbench restart the old terminal is gone but its Codex may still
 // hold the thread under its guest lease: the new server reads that as another
 // process, refuses the phone and the desktop, and offers no stale terminal.
@@ -1616,11 +1688,7 @@ func TestCodexOwnershipAfterARestartComesFromTheGuestLease(t *testing.T) {
 	}
 
 	// A new server over the same profile; the old one's Codex keeps running.
-	restarted := &Server{account: s.account, profile: s.profile, configPath: s.configPath, origin: s.origin, token: s.token, session: s.session, preferences: s.preferences, codexOnly: s.codexOnly}
-	restarted.projectShares = map[string]*projectShare{project: {done: make(chan struct{})}}
-	t.Cleanup(restarted.terminals.close)
-	mobileTestSSH(t, restarted, home, []string{"HOME=" + home, "PATH=" + filepath.Join(home, "bin") + ":/usr/bin:/bin"})
-	restarted.ready = true
+	restarted := restartShippedCodexWorkbench(t, s, project, home)
 	view := wait(restarted, "guest lease", func(view mobileSession) bool { return view.Owner == "external" })
 	if view.CanSend == nil || *view.CanSend || view.DesktopTerminalID != "" || view.TerminalAvailable || view.ConnectionNotice != codexExternalNotice {
 		t.Fatalf("view after the restart %+v", view)

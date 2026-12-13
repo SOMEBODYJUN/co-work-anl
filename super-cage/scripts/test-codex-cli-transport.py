@@ -35,6 +35,11 @@ class ResponsesFixture(http.server.BaseHTTPRequestHandler):
         if index >= len(REPLIES):
             self.send_error(400, "Unexpected extra model request")
             return
+        if index == 0:
+            self.server.first_request.set()
+            if not self.server.release_first.wait(30):
+                self.send_error(500, "Timed out waiting for first-turn discovery")
+                return
         message = {
             "id": f"msg_fixture_{index}", "type": "message", "role": "assistant", "status": "completed",
             "content": [{"type": "output_text", "text": REPLIES[index], "annotations": []}],
@@ -109,6 +114,7 @@ def test_session(binary):
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), ResponsesFixture) as server, \
             tempfile.TemporaryDirectory(prefix="codex-cli-transport-") as directory:
         server.models = []
+        server.first_request, server.release_first = threading.Event(), threading.Event()
         root = Path(directory)
         home = root / "home"
         codex_home = home / ".codex"
@@ -147,12 +153,25 @@ def test_session(binary):
         try:
             check_fresh_profile(binary, environment, workspace)
             thread = ""
+            listing = {"workspaces": [str(workspace)], "accounts": ["default"]}
             for number, prompt in enumerate(PROMPTS):
                 request = {"connection": connection, "request_id": str(uuid.uuid4()),
                            "thread": thread, "cwd": str(workspace), "text": prompt}
                 for _ in range(2):
                     if guest_call("send", request, environment, workspace) != {"ok": True}:
                         raise RuntimeError("The guest helper did not acknowledge the request")
+                if number == 0:
+                    # A restarted workbench lists sessions before any view
+                    # has had a chance to persist the first thread ID.
+                    if not server.first_request.wait(30):
+                        details = log.read_text()[-4000:] if log.exists() else "No CLI process log"
+                        raise RuntimeError(f"Codex did not start the first model request\n{details}")
+                    sessions = guest_call("discover", listing, environment, workspace)
+                    if (len(sessions) != 1 or sessions[0]["connection"] != connection or
+                            sessions[0]["owner"] != "phone" or not sessions[0]["active"] or not sessions[0]["thread_id"]):
+                        raise RuntimeError(f"Expected one active session before the first view: {sessions}")
+                    thread = sessions[0]["thread_id"]
+                    server.release_first.set()
                 view = wait_for_turn(request, environment, workspace, log)
                 if not view["thread_id"] or (thread and view["thread_id"] != thread) or view["workspace"] != str(workspace):
                     raise RuntimeError("Codex did not keep the same thread and project")
@@ -161,11 +180,11 @@ def test_session(binary):
                 turns = [(turn["prompt"], turn["text"], turn["status"]) for turn in view["turns"]]
                 if turns != expected:
                     raise RuntimeError(f"The guest helper did not recover the completed turns: {turns}")
-            sessions = guest_call("discover", {"workspaces": [str(workspace)], "accounts": ["default"]},
-                                  environment, workspace)
+            sessions = guest_call("discover", listing, environment, workspace)
             if len(sessions) != 1 or sessions[0]["thread_id"] != thread:
                 raise RuntimeError("The completed Codex session could not be reopened")
         finally:
+            server.release_first.set()
             server.shutdown()
         if server.models != [MODEL] * len(PROMPTS):
             raise RuntimeError("Codex did not execute exactly one model request per turn")
