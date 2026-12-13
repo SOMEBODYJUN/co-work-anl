@@ -71,9 +71,20 @@ cage_install_chatgpt() (
   # channel remains the only path used by Cage to reach it, and the key is
   # replaced only after the signed index and package path have been checked.
   sudo install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d
-  sudo install -m 0644 "$temporary/openai.asc" "$repository_keyring"
-  printf 'deb [arch=%s signed-by=%s] %s stable main\n' "$architecture" "$repository_keyring" "$repository" |
-    sudo tee "$repository_list" >/dev/null
+  # A truncated .list can prevent APT from starting even on a later repair.
+  # Finish both writes before making either file visible to APT.
+  printf 'deb [arch=%s signed-by=%s] %s stable main\n' "$architecture" "$repository_keyring" "$repository" >"$temporary/cage-chatgpt.list"
+  (
+    key_stage=$(sudo mktemp "$repository_keyring.XXXXXX")
+    list_stage=''
+    trap 'sudo rm -f "$key_stage" ${list_stage:+"$list_stage"}' EXIT
+    list_stage=$(sudo mktemp "$repository_list.XXXXXX")
+    sudo install -m 0644 "$temporary/openai.asc" "$key_stage"
+    sudo install -m 0644 "$temporary/cage-chatgpt.list" "$list_stage"
+    sudo mv -f "$key_stage" "$repository_keyring"
+    sudo mv -f "$list_stage" "$repository_list"
+    trap - EXIT
+  )
   version_comparison=gt
   if [ "$action" = update ]; then version_comparison=ge; fi
   if [ -n "$current" ] && dpkg --compare-versions "$current" "$version_comparison" "$version"; then

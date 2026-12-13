@@ -495,6 +495,21 @@ try
     catch (System.Reflection.TargetInvocationException error) when (error.InnerException is InvalidDataException) { rejectedNestedSnapshot = true; }
     Check(rejectedNestedSnapshot, "snapshot recursively copied its own output");
     Check(!Directory.Exists(nestedSnapshot), "overlapping snapshot destination was created before validation");
+    foreach (var state in new[] { "missing", "invalid" })
+    {
+        var source = Path.Combine(integration, "legacy source " + state);
+        var destination = Path.Combine(integration, "legacy backup " + state);
+        var disk = Path.Combine(source, "CageData", "vm", "disk.vhdx");
+        Directory.CreateDirectory(Path.GetDirectoryName(disk)!);
+        File.WriteAllText(disk, "live disk");
+        File.WriteAllText(Path.Combine(source, "program.txt"), "legacy program");
+        if (state == "invalid") File.WriteAllText(Path.Combine(source, "Cage.install-files.json"), "{");
+        using (File.Open(disk, FileMode.Open, FileAccess.Read, FileShare.None))
+            copyTree.Invoke(null, [source, destination]);
+        Check(!Directory.Exists(Path.Combine(destination, "CageData")), "legacy update copied a live VM into its rollback snapshot");
+        Check(File.ReadAllText(disk) == "live disk", "legacy update changed the live VM disk");
+        Check(File.ReadAllText(Path.Combine(destination, "program.txt")) == "legacy program", "legacy snapshot omitted the application");
+    }
     var intactApp = Path.Combine(integration, "intact application");
     var intactBackup = Path.Combine(integration, "intact backup");
     foreach (var directory in new[] { intactApp, intactBackup })

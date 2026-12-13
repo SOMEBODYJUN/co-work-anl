@@ -55,8 +55,8 @@ replace_once('''    focus(options) {
 
 replace_once('    clipboardPasteFrom(text) {', '''    // Cage: serialize the clipboard notification, data transfer and paste.
     // A server fence confirms it has processed the provided clipboard data.
-    _cageQueueInput(action) {
-        const result = (this._cageInputChain || Promise.resolve()).then(action);
+    _cageQueueInput(action, onFailure) {
+        const result = (this._cageInputChain || Promise.resolve()).then(action, onFailure);
         this._cageInputChain = result;
         const clear = () => {
             if (this._cageInputChain === result) this._cageInputChain = null;
@@ -146,7 +146,13 @@ replace_once('    clipboardPasteFrom(text) {', '''    // Cage: serialize the cli
 replace_once('''    sendKey(keysym, code, down) {
         if (this._rfbConnectionState''', '''    sendKey(keysym, code, down) {
         if (this._cageInputChain) {
-            this._cageQueueInput(() => this._cageSendKey(keysym, code, down));
+            // A failed Ctrl+V must still release a modifier already sent to
+            // the guest. Keep the rejection so a queued Enter cannot submit.
+            const send = () => this._cageSendKey(keysym, code, down);
+            this._cageQueueInput(send, down === false ? error => {
+                if (this._cageModifiers?.get(code) === keysym) send();
+                throw error;
+            } : undefined);
             return;
         }
         this._cageSendKey(keysym, code, down);

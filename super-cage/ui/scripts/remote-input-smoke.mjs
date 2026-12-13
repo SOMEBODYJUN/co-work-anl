@@ -33,6 +33,7 @@ try {
     for (const name of [
       "sendKey",
       "_cageSendKey",
+      "_cageSendPasteKeys",
       "_cageQueueInput",
       "_handleKeyEvent",
       "_handleServerFenceMsg",

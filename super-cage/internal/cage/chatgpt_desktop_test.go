@@ -42,7 +42,12 @@ systemctl() {
     stopping-before-delivery) if [[ "$previous" = yes ]]; then state=deactivating; fi ;;
     restarted-before-delivery) if [[ "$previous" = yes ]]; then invocation=second; fi ;;
     restarted-during-delivery) if [[ -f "$HOME/received" ]]; then invocation=second; fi ;;
-    exit-before-delivery) if [[ "$previous" = yes ]]; then kill "$primary"; fi ;;
+    exit-before-delivery)
+      if [[ "$previous" = yes ]]; then
+        # SIGTERM alone can race the next kill -0 in the callback.
+        kill "$primary"
+        timeout 2 tail --pid="$primary" -s .01 -f /dev/null || exit 98
+      fi ;;
     missing-status-during-delivery) if [[ -f "$HOME/received" ]]; then return 1; fi ;;
   esac
   printf 'InvocationID=%s\nActiveState=%s\n' "$invocation" "$state"
@@ -60,7 +65,10 @@ printf '%s\n' "$1" >> "$HOME/received"
 case "$SCENARIO" in
   launch-failed) echo "$1" >&2; exit 1 ;;
   launch-hung) exec sleep 2 ;;
-  exit-during-delivery) kill "$(cat "$HOME/app.pid")" ;;
+  exit-during-delivery)
+    primary=$(cat "$HOME/app.pid")
+    kill "$primary"
+    timeout 2 tail --pid="$primary" -s .01 -f /dev/null ;;
   replaced-during-delivery) echo "$$" > "$HOME/app.pid" ;;
 esac
 `
@@ -130,6 +138,8 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 		{"unsigned-index", "install", "amd64", "", "index", true},
 		{"wrong-origin", "install", "amd64", "", "index uri", true},
 		{"missing-digest", "install", "amd64", "", "index uri", true},
+		{"partial-source-key", "update", "amd64", "26.1", "index uri source-dir source-key", true},
+		{"partial-source-list", "update", "amd64", "26.1", "index uri source-dir source-key source-list", true},
 		{"changed-payload", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
 		{"failed-download", "update", "amd64", "26.1", "index uri source-dir source-key source-list download", true},
 		{"failed-refresh", "update", "amd64", "26.1", "index uri source-dir source-key source-list download refresh", true},
@@ -186,6 +196,13 @@ func TestChatGPTDesktopPackageMaintenance(t *testing.T) {
 			if err := os.WriteFile(keyPath, []byte(chatgptRepositoryKey), 0600); err != nil {
 				t.Fatal(err)
 			}
+			const sourceKey = "cage-chatgpt-archive-keyring.asc"
+			const sourceList = "cage-chatgpt.list"
+			for _, name := range []string{sourceKey, sourceList} {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte("previous"), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
 			script := ChatGPTDesktopInstallScript()
 			if tc.action == "update" {
 				script = ChatGPTDesktopUpdateScript()
@@ -222,6 +239,19 @@ cage_curl_download() {
 			}
 			if got := strings.Join(strings.Fields(string(commands)), " "); got != tc.wantLog {
 				t.Fatalf("commands = %q, want %q\n%s", got, tc.wantLog, out)
+			}
+			wantSource := map[string]string{sourceKey: "previous", sourceList: "previous"}
+			if strings.Contains(tc.wantLog, "source-list") && !strings.HasPrefix(tc.name, "partial-source-") {
+				wantSource[sourceKey] = chatgptRepositoryKey
+				wantSource[sourceList] = "deb [arch=" + tc.arch + " signed-by=/usr/share/keyrings/" + sourceKey + "] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main\n"
+			}
+			for name, want := range wantSource {
+				if got, err := os.ReadFile(filepath.Join(dir, name)); err != nil || string(got) != want {
+					t.Fatalf("wrong repository file %s: %v, %q", name, err, got)
+				}
+				if left, _ := filepath.Glob(filepath.Join(dir, name+".*")); len(left) != 0 {
+					t.Fatalf("repository staging files left behind: %v", left)
+				}
 			}
 		})
 	}
@@ -327,12 +357,25 @@ case "${0##*/}" in
     esac
     case " $* " in
       *' install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d '*) record source-dir ;;
-      *' /usr/share/keyrings/cage-chatgpt-archive-keyring.asc '*) record source-key ;;
-      *' /etc/apt/sources.list.d/cage-chatgpt.list '*)
-        record source-list
-        cat >"$TMPDIR/persisted.list"
-        grep -F 'deb [arch='"$TEST_ARCH"' signed-by=/usr/share/keyrings/cage-chatgpt-archive-keyring.asc] https://persistent.oaistatic.com/codex-app-prod/linux/deb stable main' "$TMPDIR/persisted.list"
+      ' mktemp /usr/share/keyrings/cage-chatgpt-archive-keyring.asc.XXXXXX '|' mktemp /etc/apt/sources.list.d/cage-chatgpt.list.XXXXXX ')
+        staged=$(mktemp "$HOME/${2##*/}")
+        printf '%s/%s\n' "${2%/*}" "${staged##*/}" ;;
+      ' install -m 0644 '*)
+        case "$5" in
+          /usr/share/keyrings/cage-chatgpt-archive-keyring.asc*) part=source-key ;;
+          /etc/apt/sources.list.d/cage-chatgpt.list*) part=source-list ;;
+          *) exit 99 ;;
+        esac
+        record "$part"
+        dest="$HOME/${5##*/}"
+        if [ "$TEST_CASE" = "partial-$part" ]; then printf 'partial' >"$dest"; exit 1; fi
+        install -m 0644 "$4" "$dest"
         ;;
+      ' mv -f '*)
+        mv -f "$HOME/${3##*/}" "$HOME/${4##*/}" ;;
+      ' rm -f '*)
+        shift 2
+        for file in "$@"; do rm -f "$HOME/${file##*/}"; done ;;
       *' dpkg --configure -a ')
         case "$TEST_CASE" in
           interrupted-update) record configure; touch "$HOME/configured" ;;

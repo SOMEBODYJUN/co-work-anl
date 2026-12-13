@@ -6,13 +6,14 @@ const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:
   extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true,
 });
 let text = "synthetic-authorization-code-1234";
+let pendingRead;
 const copied = [];
 const { browser, page, state, errors } = await createWorkbench({
   url: display.url, mockWebSockets: false,
   nativeRequest: request => {
     if (request.action === "clipboardRevision") return 1;
     if (request.action === "clipboardSyncRead") return { text: "other desktop clipboard", revision: 1 };
-    if (request.action === "clipboardReadContent") return { text };
+    if (request.action === "clipboardReadContent") return pendingRead ?? { text };
     if (request.action === "clipboardSyncWrite") { copied.push(request.text); return { revision: 2 }; }
     return true;
   },
@@ -68,6 +69,27 @@ try {
   display.clipboard("copied Firefox text");
   await until(() => copied.length === 1);
   assert.equal(copied[0], "copied Firefox text");
+
+  // A screenshot on the host clipboard is rejected by the text-only pane.
+  // Release Ctrl and queue Enter before the host has replied to the read.
+  display.stats.keys.length = 0;
+  let finishRead;
+  pendingRead = new Promise(resolve => { finishRead = resolve; });
+  await page.keyboard.press("Control+v");
+  await page.keyboard.press("Enter");
+  finishRead({ png: "synthetic-image" });
+  await page.getByText("Firefox 目前支持粘贴文本，请复制文本后重试").waitFor();
+  pendingRead = null;
+  await page.keyboard.press("a");
+  await until(() => display.stats.keys.some(key => key.symbol === 97 && !key.down));
+  assert.deepEqual(display.stats.keys, [
+    { symbol: 0xffe3, down: true }, { symbol: 0xffe3, down: false },
+    { symbol: 97, down: true }, { symbol: 97, down: false },
+  ], "a failed paste must release Ctrl and suppress the queued Enter");
+  text = "084216";
+  await page.keyboard.press("Control+v");
+  await until(() => display.stats.pastedTexts.length === 5);
+  assert.equal(display.stats.pastedTexts.at(-1), text);
   assert.deepEqual(state.requests.filter(request => request.method === "POST" && /^\/input|^\/browser\/(insert-text|clipboard)/.test(request.path)), []);
   assert.deepEqual(errors, []);
   console.log("PASS: Firefox shortcut and toolbar paste use its VNC clipboard while the other desktop clipboard is active");
