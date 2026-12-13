@@ -33,3 +33,7 @@ primary剩余索引14–23由新执行者首读，然后本人同上下文M0与e
 ## 留出验证已启动（v3冻结）
 
 第二批24篇全稿裁决完成，analysis/DEV2_RESULTS_v5.md与dev2_comparison_v5.json保留实际增益、残留错误及成本。protocol/HOLDOUT_METHOD_v3.md与HOLDOUT_FREEZE_v3.json在Main未读留出正文时冻结。新会话holdout_primary_v3执行原定全部24篇first及本人M0/extra；holdout_independent_v3隔离首读相同24篇；参照、M1/M2随后另席，不能把这些待做步骤记为完成。轨迹logs/main_v5/holdout_dispatch.json。连接席connections_follow_v5已回读新旧批并保存语义裁决与增量等效，待最终说明。新内容继续两篇一推，first不覆盖。
+
+## 本次从 d983c42 接续留出验证
+
+前次本地有P2、I2、M0 1、extra 1，参照0。原轨迹、六件产物及SHA已推 a8d434b。旧执行者已退出。ZH-33446EB3F6保留此前锁定的P，原同上下文M0及extra缺失，缺件不补作、不置零。三席指定配置继续：holdout_primary_resume和holdout_independent_resume各自从第3篇起，holdout_reference_resume独立读24篇并锁有限参照。接续理由和实际派工见logs/main_v6/recovery.json。待完整稿到位后由独立的新执行者做M1/M2。当前成本/引文核对入口：python3 research/A/20261212_language_study/logs/main_v6/holdout_snapshot.py。原冻结27项文件、24篇输入校验通过。
