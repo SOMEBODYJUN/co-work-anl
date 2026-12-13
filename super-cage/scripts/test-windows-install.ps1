@@ -76,7 +76,25 @@ function Assert-Shortcuts {
 }
 # Cover the directory-picker path where the user creates an empty folder first.
 New-Item -ItemType Directory -Path $target | Out-Null
+# Leave a first installation interrupted just after prepare. The packaged
+# installer must retire only its receipt, then unpack the real application.
+$abandoned = "$target-interrupted"
+$receipt = "$target.cage-installation.json"
+New-Item -ItemType Directory -Path $abandoned | Out-Null
+$identity = Join-Path $abandoned 'Cage.install-id'
+[IO.File]::WriteAllText($identity, 'io.github.lee-xeo.claude-cage')
+[IO.File]::WriteAllText((Join-Path $abandoned 'Uninstall.exe'), 'interrupted fixture')
+$entry = @{path = 'Cage.install-id'; sha256 = (Get-FileHash -LiteralPath $identity).Hash}
+@{version = 1; files = @($entry)} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $abandoned 'Cage.install-files.json')
+Invoke-BuildTool (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe') @(
+    '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot '../packaging/windows/installation-files.ps1'),
+    '-Operation','prepare','-Source',$target,'-Target',$abandoned,'-Receipt',$receipt,'-KeepInPlace','CageData')
+if (!(Test-Path -LiteralPath $receipt -PathType Leaf)) { throw 'The interrupted installation did not record its transaction.' }
 Run-Installer
+if ((Test-Path -LiteralPath $receipt) -or [IO.File]::ReadAllText((Join-Path $abandoned 'Uninstall.exe')) -cne 'interrupted fixture') {
+    throw 'The installer failed to retire an interrupted first installation or changed its stage.'
+}
+Remove-Item -LiteralPath $abandoned -Recurse
 Assert-PersonalData
 Assert-Shortcuts $true $true
 if (-not (Test-Path -LiteralPath (Join-Path $target 'Cage.exe'))) { throw 'Installer did not create Cage.exe.' }

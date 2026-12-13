@@ -593,10 +593,28 @@ FunctionEnd
 Section "Codex Cage" Main
   !insertmacro InstallPhase "acquiring_installation_lock"
   !insertmacro AcquireInstallationMutex
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  File /oname=installation-files.ps1 "installation-files.ps1"
+  File /oname=verified-file-deletion.cs "verified-file-deletion.cs"
+  ; Keep PowerShell's Add-Type away from NSIS's native System.dll.
+  SetOutPath "$TEMP"
   StrCpy $TransactionRecord "$INSTDIR.cage-installation.json"
   ${If} ${FileExists} "$TransactionRecord"
-    SetErrorLevel 2
-    Abort "存在未处理的安装事务记录：$TransactionRecord。请先按记录恢复保留的目录，再重试。"
+    ; A previous installer may have exited between prepare and the atomic
+    ; first-install rename. Never reuse or delete a stage from an old receipt.
+    !insertmacro InstallPhase "recovering_unpublished_installation"
+    nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\installation-files.ps1" -Operation recover-fresh -Target "$INSTDIR" -Receipt "$TransactionRecord" $DiagnosticArguments'
+    Pop $0
+    Pop $1
+    DetailPrint "$1"
+    ${If} $0 != 0
+    ${OrIf} ${FileExists} "$TransactionRecord"
+      StrCpy $HelperExit "pending_install_transaction"
+      Call WriteInstallDiagnostic
+      SetErrorLevel 2
+      Abort "存在未处理的安装事务记录：$TransactionRecord。请先按记录恢复保留的目录，再重试。"
+    ${EndIf}
   ${EndIf}
   !insertmacro InstallPhase "checking_destination"
   Call CheckDestination
@@ -652,10 +670,6 @@ Section "Codex Cage" Main
     GetTempFileName $BackupDir "$0"
     Delete "$BackupDir"
   ${EndIf}
-  InitPluginsDir
-  SetOutPath "$PLUGINSDIR"
-  File /oname=installation-files.ps1 "installation-files.ps1"
-  File /oname=verified-file-deletion.cs "verified-file-deletion.cs"
   DetailPrint "正在检查并保留已有项目和修改文件…"
   !insertmacro InstallPhase "preparing_file_transaction"
   ; CageData is the default storage of a packaged Windows installation. It

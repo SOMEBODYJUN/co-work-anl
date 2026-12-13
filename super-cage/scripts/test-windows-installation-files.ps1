@@ -142,8 +142,14 @@ function Test-InstallerTransaction {
         Check ((Get-Content -LiteralPath $report -Raw | ConvertFrom-Json).phase -eq 'publishing_application') 'NSIS failed before reaching the locked destination.'
         Check (!(Test-Path -LiteralPath ($target + '.cage-installation.json'))) 'NSIS blocked retry after a failed first-install rename.'
         Check (!(Test-Path $key) -and !(Test-Path -LiteralPath (Join-Path $target 'program.txt'))) 'NSIS published a blocked first installation.'
+        # Stop at the exact on-disk state after prepare, before NSIS renames
+        # the stage. A new installer must publish its own payload on retry.
+        $abandoned = Join-Path $scenario 'abandoned stage'
+        App $abandoned 'interrupted'
+        Invoke-Helper @('-Operation','prepare','-Source',$target,'-Target',$abandoned,'-Receipt',($target + '.cage-installation.json'),'-KeepInPlace','CageData')
         Run-Fixture $setup @('/S','/DESKTOPSHORTCUT=0','/STARTMENUSHORTCUT=0',"/DIAGNOSTICS=`"$report`"","/D=$target")
         Check ((Get-Content (Join-Path $target 'program.txt') -Raw) -eq 'fixture') 'NSIS did not publish its text payload.'
+        Check ((Get-Content (Join-Path $abandoned 'program.txt') -Raw) -eq 'interrupted') 'NSIS changed the stage of an interrupted first installation.'
         Check (!(Test-Path -LiteralPath ($target + '.cage-installation.json'))) 'NSIS left the first-install receipt unfinished.'
         Check ((Get-ItemProperty $key).InstallLocation -eq $target) 'NSIS registered a different fixture target.'
         # Quitting Codex Cage keeps its controller. An idle one leaves when the
@@ -236,22 +242,61 @@ try {
     if ($InstallerSmoke) { Test-InstallerTransaction }
     # A new install has no backup path or existing ownership manifest.
     $scenario = Join-Path $root 'first-install'
-    $old = Join-Path $scenario 'empty-destination'; $stage = Join-Path $scenario 'staged'; $receipt = Join-Path $scenario 'receipt.json'
+    $old = Join-Path $scenario 'empty-destination'; $stage = Join-Path $scenario 'staged'; $receipt = $old + '.cage-installation.json'
     [IO.Directory]::CreateDirectory($old) | Out-Null
     App $stage 'fresh'
     Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
     $transfer = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
     Check (!$transfer.backupPath -and @($transfer.moves).Count -eq 0) 'First install invented a backup or personal file transfer.'
+    $recover = @('-Operation','recover-fresh','-Target',$old,'-Receipt',$receipt)
+    Invoke-Helper $recover
+    Check (!(Test-Path -LiteralPath $receipt) -and @(Get-ChildItem -LiteralPath $old -Force).Count -eq 0) 'Recovery blocked a retry or published an abandoned stage.'
+    Check ((Get-Content -LiteralPath (Join-Path $stage 'program.txt') -Raw) -eq 'fresh') 'Recovery changed the abandoned stage.'
+    Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
     Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$old,'-Receipt',$receipt) 1
     Check (Test-Path -LiteralPath $receipt) 'A mismatched stage canceled an active transaction.'
     Write-File (Join-Path $old 'late.txt') 'personal data'
+    Invoke-Helper $recover 1
+    Check (Test-Path -LiteralPath $receipt) 'Automatic recovery cleared a transaction for a nonempty destination.'
     Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt)
     Check (!(Test-Path -LiteralPath $receipt)) 'The unpublished first installation left a blocking receipt.'
     Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt) 1
     Check (!(Test-Path -LiteralPath $receipt) -and (Get-Content -LiteralPath (Join-Path $old 'late.txt') -Raw) -eq 'personal data') 'A changed destination was treated as an empty first installation.'
     Remove-Item -LiteralPath (Join-Path $old 'late.txt')
+    # The interruption may also fall between removing the empty target and
+    # renaming the stage. No update or incomplete record is safe to retire.
+    [IO.Directory]::Delete($old)
+    Prepare $old $stage $receipt
+    Invoke-Helper $recover 1
+    Check (Test-Path -LiteralPath $receipt) 'Automatic recovery retired an update with a backup path.'
+    Remove-Item -LiteralPath $receipt
     Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
-    [IO.Directory]::Delete($old); [IO.Directory]::Move($stage, $old)
+    $original = [IO.File]::ReadAllText($receipt)
+    foreach ($field in @('backupPath','moves','files','directories')) {
+        $partial = $original | ConvertFrom-Json
+        $partial.PSObject.Properties.Remove($field)
+        $partial | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $receipt -Encoding UTF8
+        Invoke-Helper $recover 1
+        Check (Test-Path -LiteralPath $receipt) "Automatic recovery accepted a record without $field."
+    }
+    [IO.File]::WriteAllText($receipt, $original, [Text.Encoding]::UTF8)
+    [IO.Directory]::Move($stage, $stage + '-held')
+    Invoke-Helper $recover 1
+    Check ([IO.File]::ReadAllText($receipt) -ceq $original) 'Recovery changed the record after losing its stage.'
+    Write-File (Join-Path $stage 'Cage.install-id') 'another program'
+    Invoke-Helper $recover 1
+    Check ([IO.File]::ReadAllText($receipt) -ceq $original) 'Recovery accepted a different staged application.'
+    [IO.Directory]::Delete($stage, $true)
+    [IO.Directory]::Move($stage + '-held', $stage)
+    New-FileLink $old 'missing-target'
+    Invoke-Helper $recover 1
+    Check ([IO.File]::ReadAllText($receipt) -ceq $original) 'Recovery treated a dangling link as an absent destination.'
+    [IO.File]::Delete($old)
+    Invoke-Helper $recover
+    Check (!(Test-Path -LiteralPath $old) -and !(Test-Path -LiteralPath $receipt)) 'Recovery failed with an absent destination.'
+    Invoke-Helper @('-Operation','prepare','-Source',$old,'-Target',$stage,'-Receipt',$receipt)
+    [IO.Directory]::Move($stage, $old)
+    Invoke-Helper $recover 1
     Invoke-Helper @('-Operation','cancel-fresh','-Target',$old,'-Source',$stage,'-Receipt',$receipt) 1
     Check (Test-Path -LiteralPath $receipt) 'Cancellation removed the receipt of an already published installation.'
     Invoke-Helper @('-Operation','complete','-Target',$old,'-Receipt',$receipt) -WithoutFileHash

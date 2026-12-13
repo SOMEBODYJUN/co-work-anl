@@ -1,7 +1,7 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('prepare', 'move', 'restore', 'cleanup', 'complete', 'cancel-fresh', 'uninstall', 'detach', 'attach')][string]$Operation,
+    [Parameter(Mandatory)][ValidateSet('prepare', 'move', 'restore', 'cleanup', 'complete', 'cancel-fresh', 'recover-fresh', 'uninstall', 'detach', 'attach')][string]$Operation,
     [Parameter(Mandatory)][string]$Target,
     [string]$Source,
     [string]$Receipt,
@@ -426,21 +426,51 @@ if ($Operation -eq 'prepare') {
 } elseif ($Operation -eq 'complete') {
     $diagnosticStep = 'completing_transaction_receipt'
     Complete-Transfer
-} elseif ($Operation -eq 'cancel-fresh') {
+} elseif ($Operation -in @('cancel-fresh','recover-fresh')) {
     # A failed first-install rename leaves the staged program intact and
     # cannot have moved any personal files. Never cancel an update this way.
     $diagnosticStep = 'canceling_unpublished_installation'
+    $unresolved = '无法确认首次安装是否已写入目标目录，事务回执已保留。'
+    if ($Operation -eq 'recover-fresh') {
+        $diagnosticStep = 'recovering_unpublished_installation'
+        if ($Receipt -ne ($Target + '.cage-installation.json') -or
+            ((Get-Item -LiteralPath $Receipt -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
+    }
     $record = Read-TransferReceipt
     $transfer = $record.transfer
-    if ($Source) { $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar) }
-    if (!$Source -or $transfer.kind -ne 'cage-installation' -or $transfer.version -ne 1 -or
-        $transfer.installPath -ne $Target -or $transfer.stagePath -ne $Source -or $transfer.backupPath -or
-        $transfer.moves.Count -or $transfer.files.Count -or $transfer.directories.Count -or
-        !(Test-Path -LiteralPath (Join-Path $Source $identityName) -PathType Leaf) -or
-        (Test-Path -LiteralPath (Join-Path $Target $identityName))) {
-        throw '无法确认首次安装是否已写入目标目录，事务回执已保留。'
+    if ($transfer.kind -isnot [string] -or $transfer.kind -cne 'cage-installation' -or
+        ($transfer.version -isnot [int] -and $transfer.version -isnot [long]) -or $transfer.version -ne 1 -or
+        $transfer.installPath -isnot [string] -or $transfer.installPath -ne $Target -or
+        $transfer.stagePath -isnot [string] -or !$transfer.stagePath -or
+        $transfer.backupPath -isnot [string] -or $transfer.backupPath -or
+        $transfer.moves -isnot [array] -or $transfer.moves.Count -or
+        $transfer.files -isnot [array] -or $transfer.files.Count -or
+        $transfer.directories -isnot [array] -or $transfer.directories.Count) { throw $unresolved }
+    if ($Operation -eq 'recover-fresh') {
+        # The prior process is gone. Trust only a sibling stage with our
+        # identity, and leave all its contents in place for inspection.
+        $Source = $transfer.stagePath
+        if ([IO.Path]::GetDirectoryName($Source) -ne [IO.Path]::GetDirectoryName($Target) -or
+            [IO.Path]::GetFullPath($Source) -ne $Source -or $Source -eq $Target) { throw $unresolved }
+        $stage = Get-Item -LiteralPath $Source -Force
+        if (!$stage.PSIsContainer -or ($stage.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw $unresolved }
+        $identity = Get-Item -LiteralPath (Join-Path $Source $identityName) -Force
+        if ($identity.PSIsContainer -or ($identity.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            [IO.File]::ReadAllText($identity.FullName) -cne 'io.github.lee-xeo.claude-cage') { throw $unresolved }
+        # NSIS can stop on either side of removing the empty destination.
+        # Anything added there since the interruption needs manual review.
+        $attributes = $null
+        try { $attributes = [IO.File]::GetAttributes($Target) } catch [IO.FileNotFoundException] { }
+        if ($null -ne $attributes -and
+            (($attributes -band [IO.FileAttributes]::ReparsePoint) -or !($attributes -band [IO.FileAttributes]::Directory) -or
+             @(Get-ChildItem -LiteralPath $Target -Force).Count)) { throw $unresolved }
     }
+    if ($Source) { $Source = [IO.Path]::GetFullPath($Source).TrimEnd([IO.Path]::DirectorySeparatorChar) }
+    if (!$Source -or $transfer.stagePath -ne $Source -or
+        !(Test-Path -LiteralPath (Join-Path $Source $identityName) -PathType Leaf) -or
+        (Test-Path -LiteralPath (Join-Path $Target $identityName))) { throw $unresolved }
     Remove-TransferReceipt $record.hash
+    if ($Operation -eq 'recover-fresh') { Write-Output ('上次未发布的安装文件已保留在 ' + $Source) }
 } else {
     # The payload list comes from this uninstaller's embedded build manifest.
     $diagnosticStep = 'reading_uninstall_manifest'
