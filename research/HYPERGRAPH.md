@@ -1637,6 +1637,12 @@
 | --- | --- | --- | --- |
 | E837 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) ∧ [DD1-ONE-STEP-CONVEX · C522 闭凸目标的全局一步 DD1](topics/dd2/one_step_point_convergence.md#dd1-one-step-convex) | conditional → [DD1-FIXED-METRIC-POINT-CONVERGENCE · C524 固定度量 DD1 与退化约化](topics/dd2/top_tier_track2.md#track-2-1) | C524-v1：固定强正定度量下的双范数共轭保持 DD1 两支，闭凸一步与一般闭集无锚两步结论成立。半正定闭值域经精确图约化，加全纤维真残差与约化目标条件后传到像空间，原变量需另证恢复。；**derived-checked** |
 
+## 临界非单调 Chambolle–Pock 的原变量点收敛
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E838 | [DD1-FIXED-METRIC-POINT-CONVERGENCE · C524 固定度量 DD1 与退化约化](topics/dd2/top_tier_track2.md#track-2-1) | conditional → [DD1-CRITICAL-CHAMBOLLE-POCK · C525 临界非单调 Chambolle–Pock 的原变量点收敛](topics/dd2/top_tier_track2_split.md#track-2-2) | 固定临界半正定度量与单位松弛，原子问题是实际全局近端极小化。文献分离仅指同一参数下的原定理门槛。模型解决的是强凸复合原问题及原始–对偶零点系统。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

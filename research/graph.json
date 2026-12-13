@@ -6040,6 +6040,12 @@
       "label": "C524 固定度量 DD1 与退化约化",
       "file": "topics/dd2/top_tier_track2.md#track-2-1",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "DD1-CRITICAL-CHAMBOLLE-POCK",
+      "label": "C525 临界非单调 Chambolle–Pock 的原变量点收敛",
+      "file": "topics/dd2/top_tier_track2_split.md#track-2-2",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15673,6 +15679,17 @@
       "output": "DD1-FIXED-METRIC-POINT-CONVERGENCE",
       "relation": "conditional",
       "scope": "C524-v1：固定强正定度量下的双范数共轭保持 DD1 两支，闭凸一步与一般闭集无锚两步结论成立。半正定闭值域经精确图约化，加全纤维真残差与约化目标条件后传到像空间，原变量需另证恢复。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E838",
+      "topic": "临界非单调 Chambolle–Pock 的原变量点收敛",
+      "inputs": [
+        "DD1-FIXED-METRIC-POINT-CONVERGENCE"
+      ],
+      "output": "DD1-CRITICAL-CHAMBOLLE-POCK",
+      "relation": "conditional",
+      "scope": "固定临界半正定度量与单位松弛，原子问题是实际全局近端极小化。文献分离仅指同一参数下的原定理门槛。模型解决的是强凸复合原问题及原始–对偶零点系统。",
       "status": "derived-checked"
     }
   ]
