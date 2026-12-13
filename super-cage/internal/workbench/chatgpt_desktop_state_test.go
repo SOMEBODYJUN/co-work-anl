@@ -2,12 +2,47 @@ package workbench
 
 import (
 	"encoding/json"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestCodexCageChatGPTDesktopRejectsActionsUntilGuestReady(t *testing.T) {
+	s := testServer(t)
+	s.preferences.Workspace = t.TempDir()
+	dir := s.instanceDir()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := loadConfig(s.configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.RecordRunningAt(dir); err != nil {
+		t.Fatal(err)
+	}
+	if !s.vmRunning() {
+		t.Fatal("test guest is not marked running")
+	}
+	// Hold the operation lock so a broken guard cannot run guest commands.
+	s.op.Lock()
+	defer s.op.Unlock()
+	for _, action := range []string{"install", "start", "update"} {
+		path := "/api/chatgpt-desktop/" + action
+		w := request(s, http.MethodPost, path, s.origin, "{}", true)
+		if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "等待客机连接就绪") {
+			t.Errorf("%s while connecting: HTTP %d %s", action, w.Code, w.Body)
+		}
+	}
+	s.ready, s.guestUpdateRequired = true, true
+	w := request(s, http.MethodPost, "/api/chatgpt-desktop/start", s.origin, "{}", true)
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "更新环境组件") {
+		t.Fatalf("start with old components: HTTP %d %s", w.Code, w.Body)
+	}
+}
 
 func TestCodexCageChatGPTDesktopReportsBrokenLauncher(t *testing.T) {
 	if _, err := exec.LookPath("python3"); err != nil {

@@ -99,6 +99,19 @@ func (s *Server) chatgptDesktopAction(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "请先启动 Codex Cage 环境", 409)
 		return
 	}
+	if action == "install" || action == "update" || action == "start" {
+		s.mu.Lock()
+		ready, needsComponents := s.ready, s.guestUpdateRequired
+		s.mu.Unlock()
+		if needsComponents {
+			http.Error(w, "请先更新环境组件，再使用 ChatGPT / Codex。", http.StatusConflict)
+			return
+		}
+		if !ready {
+			http.Error(w, "等待客机连接就绪后，请重试 ChatGPT / Codex 操作。", http.StatusConflict)
+			return
+		}
+	}
 	s.launch(w, "chatgpt-desktop-"+action, func() error {
 		s.chatgptDesktopCache.invalidate()
 		defer s.chatgptDesktopCache.invalidate()
