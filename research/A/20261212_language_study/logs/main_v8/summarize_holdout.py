@@ -15,7 +15,8 @@ def summarize():
     inventory = snapshot()
     artifacts = {(item["source_id"], item["arm"]): item for item in inventory["records"]}
     verdicts = {}
-    for folder in (STUDY / "analysis/holdout_eval_v8", STUDY / "analysis/main_v8/adjudication"):
+    for directory in ("holdout_eval_v8", "main_v8/adjudication", "main_v9/adjudication"):
+        folder = STUDY / "analysis" / directory
         for path in sorted(folder.glob("*.json")):
             verdict = load(path)
             sid = verdict["source_id"]
@@ -53,6 +54,20 @@ def summarize():
             "sources_tied_primary": sum(value == 0 for value in delta),
             "sources_below_primary": sum(value < 0 for value in delta),
         }
+    comparisons = {}
+    for earlier, later in (("independent", "m2"), ("m0_extra", "m2"), ("m1", "m2")):
+        changes = {"gained_full_targets": 0, "lost_full_targets": 0,
+                   "sources_above_earlier": 0, "sources_tied_earlier": 0, "sources_below_earlier": 0}
+        for sid in paired:
+            grades = verdicts[sid]["coverage"]
+            old, new = grades[earlier]["targets"], grades[later]["targets"]
+            changes["gained_full_targets"] += sum(a != "1" and b == "1" for a, b in zip(old, new))
+            changes["lost_full_targets"] += sum(a == "1" and b != "1" for a, b in zip(old, new))
+            delta = new.count("1") - old.count("1")
+            changes["sources_above_earlier"] += delta > 0
+            changes["sources_tied_earlier"] += delta == 0
+            changes["sources_below_earlier"] += delta < 0
+        comparisons[f"{earlier}_to_{later}"] = changes
     return {
         "frozen_sources": len(sources),
         "adjudicated_sources": [sid for sid in sources if sid in verdicts],
@@ -61,6 +76,7 @@ def summarize():
         "still_to_adjudicate": [sid for sid in sources if sid not in verdicts],
         "paired_finite_targets": sum(verdicts[sid]["targets"] for sid in paired),
         "finite_coverage": totals,
+        "paired_finite_changes": comparisons,
         "files_by_arm": {arm: info["files"] for arm, info in inventory["by_arm"].items()},
         "same_source_route_costs": {
             name: summary([artifacts[sid, arm] for sid in paired for arm in arms])

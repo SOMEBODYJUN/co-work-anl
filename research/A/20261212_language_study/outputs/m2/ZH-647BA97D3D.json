@@ -1,0 +1,169 @@
+{
+  "source_id": "ZH-647BA97D3D",
+  "source_sha": "89efa4e3acebda8821c198eb2c96e171a887ed79b7ff19df4589aaab72d4690a",
+  "input_sha256": "10077f2786e86fe9a3151dcde4800d5b72e27b0ba334b559b66455286a7076d2",
+  "reader": {
+    "agent": "/root/holdout_m2_v9",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main confirmed spawn request; platform fingerprint unavailable",
+    "role": "holdout M2 fusion after locked firsts"
+  },
+  "read_sources": [
+    "ZH-647BA97D3D"
+  ],
+  "input_first_refs": {
+    "primary": {
+      "path": "outputs/primary/ZH-647BA97D3D.first.json",
+      "sha256": "c9f743618784d461b0a3c20658351b21d4215d7b6476b7d97a37780255908d4c",
+      "chars": 3385,
+      "lock": [
+        "logs/holdout_primary_v7/ledger.jsonl"
+      ]
+    },
+    "independent": {
+      "path": "outputs/independent/ZH-647BA97D3D.first.json",
+      "sha256": "8b5703598e0d8b2bac5851d65a7cb1ed210b19bf60ac1754b1c1112c32701f7a",
+      "chars": 3948,
+      "lock": [
+        "logs/holdout_independent_v7/ZH-647BA97D3D.lock.json"
+      ]
+    }
+  },
+  "process": "题面问金融本科跨保金融数学或数学是否可行。答主从保到数学时的夏令营笔试切入，区别基础课程，并提醒各校考的内容可能不同，劝慎重考虑。短答没有按两种目标分别判断可行性，也未报告个人申请、笔试或结果。",
+  "claims": [
+    {
+      "id": "F1",
+      "origins": "P1 I1",
+      "scope": "题面与答主／跨保目标和环节",
+      "kind": "问题与答复范围",
+      "statement": "本科金融是题面设定，不能归作答主履历。金融数学与数学并列，回答聚焦数学夏令营笔试，没有单列金融数学，也未给报名门槛、入营条件或最终录取规则。",
+      "evidence": [
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "title",
+          "start": 0,
+          "end": 22,
+          "quote": "本科金融，跨专业保研至金融数学或数学可行吗？"
+        },
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "text",
+          "start": 0,
+          "end": 9,
+          "quote": "保到数学夏令营笔试"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "origins": "P2 I2 F",
+      "scope": "答主／笔试基础",
+      "kind": "作者判断与释读",
+      "statement": "答主说数分、高代都是基础，特意与高数、线代区分。按课程简称理解为数学分析、高等代数与高等数学、线性代数两组。由此可推测答主担心常规课程不足以替代相应训练，不能反推题主只修过后一组、两组毫无重叠或后组内容完全不考。",
+      "evidence": [
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "text",
+          "start": 0,
+          "end": 26,
+          "quote": "保到数学夏令营笔试 数分高代都是基础，不是高数和线代"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "origins": "P3 I3 F",
+      "scope": "研究者／连写处与科目",
+      "kind": "断句推断",
+      "statement": "“线代抽代”中间无分隔。前有“数分高代”与“高数和线代”的两两对照，后有逗号并列，支持在线代后断开。倾向将抽代、解几、偏微分方程、实变泛函作为可能另考的内容。抽代和解几可释为抽象代数和解析几何，末项可指实变函数和泛函分析，无法确定合设还是分科。",
+      "evidence": [
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "text",
+          "start": 10,
+          "end": 42,
+          "quote": "数分高代都是基础，不是高数和线代抽代，解几，偏微分方程，实变泛函"
+        },
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "text",
+          "start": 43,
+          "end": 55,
+          "quote": "不同学校可能考的还不一样"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "origins": "P3 I3",
+      "scope": "答主／学校差异和选择",
+      "kind": "条件提醒",
+      "statement": "答主说不同学校可能考得不一样，劝慎重。未指定哪校考哪项，也未说所列内容各校必考或金融本科不能跨保。",
+      "evidence": [
+        {
+          "source_id": "ZH-647BA97D3D",
+          "field": "text",
+          "start": 43,
+          "end": 67,
+          "quote": "不同学校可能考的还不一样这个还是要慎重考虑一下滴"
+        }
+      ]
+    }
+  ],
+  "research_value": "跨保的可行性可先拆成目标项目是否设笔试、考到何种课程内容、已有训练能否衔接。答主点出课程要求，由此可提出训练衔接问题，实际差距须由考纲、考题和修课经历来判定。",
+  "uncertainties": "未提供院校、具体届别、题主课表与水平。正文的连写影响部分科目切分，金融数学是否适用同样提醒仍待核。",
+  "questions": [
+    {
+      "query": "金融本科 跨保 金融数学 数学 夏令营 笔试 数分 高代 实变",
+      "question": "同校同年两个方向是否设同类考核，已修内容够不够用？",
+      "discriminator": "分别查分方向考纲、笔试回忆与申请者课表。若金融数学免笔试或只考概率金融，应限制迁移。若课名不同而实质训练重合，也需调整课程差距解释。"
+    }
+  ],
+  "queries_executed": [],
+  "origin_key": "P/I按两份first的claims数组从1计，F为融合回读。来源指判断或线索，采纳范围以本稿为准。",
+  "fusion_decisions": [
+    {
+      "alignment": "P1 I1 → F1",
+      "decision_and_basis": "两稿均区分问题与实际作答方向，保留 I 明示的环节边界。正文对金融数学的沉默不当作适用或豁免证据。"
+    },
+    {
+      "alignment": "P2 I2 → F2",
+      "decision_and_basis": "保留 P 的简称释读和 I 的训练差距假说。否定语紧接“基础”，支持区分要求，不能当试题知识点排除清单。"
+    },
+    {
+      "alignment": "P3 I3 → F3–4",
+      "decision_and_basis": "两稿同倾向在线代后断，回读前后结构提供理由，并保留 I 对末项课程划分的未决。校际差异只说“可能”，无据将慎重建议改作否定结论。"
+    }
+  ],
+  "cost": {
+    "started_utc": "2026-12-13T05:25:20.317868+00:00",
+    "completed_utc": "2026-12-13T05:25:48.541679+00:00",
+    "article_chars": 67,
+    "comment_chars": 0,
+    "comments": 0,
+    "displayed_chars": 2312,
+    "reads": [
+      {
+        "start": "2026-12-13T05:25:20.317868+00:00",
+        "cmd": "python3 logs/holdout_m2_v9/channel.py show 23 ",
+        "chars": {
+          "P": 769,
+          "I": 999,
+          "raw": 272
+        }
+      },
+      {
+        "start": "2026-12-13T05:25:44.404479+00:00",
+        "cmd": "python3 logs/holdout_m2_v9/channel.py show 23 raw",
+        "chars": {
+          "raw": 272
+        }
+      }
+    ],
+    "save_command": "python3 logs/holdout_m2_v9/channel.py save 23 < manual judgments",
+    "tokens": null,
+    "price": null,
+    "note": "展示两稿语义内容及引文，省去行政、成本、逐条坐标等重复字段。raw 含正文及全评论。字符数为脚本展示流，非模型计费。区间含阅读、判断和写入前校验，未计共同背景及脚本准备。"
+  }
+}
