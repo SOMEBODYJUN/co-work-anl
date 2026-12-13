@@ -68,7 +68,7 @@ jobs:
       - name: Verify headed Chromium graphics with the sandbox enabled
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth
+          sudo apt-get install -y --no-install-recommends xvfb xauth bubblewrap
           CAGE_TEST_CHROMIUM=$(command -v google-chrome) xvfb-run -a node scripts/browser-audit-smoke.mjs --graphics-only
       - name: Verify the independent Firefox graphical session on Debian 13
         run: |
@@ -81,8 +81,31 @@ jobs:
           go test ./internal/netguard
           go test ./internal/cage -run '^Test(DesktopCallbackFocusAfterHandoff|ClaudeDesktopScriptsParse|ChatGPTDesktop.*|DesktopStartLeavesOtherApplicationRunning|Firefox.*|GuestGraphics.*|GuestRevision.*|Gate.*)$'
           go test ./internal/workbench -run '^Test(CodexCage.*|AgentDocumentedOperationsStayOpen|AgentParityClaudeSchedulingPointerValues|DesktopMaintenance.*|InterfaceRecovery.*|MissingPhysicalInterface.*|InterfaceRebindFailure.*|Firefox.*|Graphics.*|Maintenance.*)$'
+      - name: Verify upgrades from environments with retired clients
+        run: |
+          python3 -I internal/cage/agent-runtime.test.py AgentRuntimeTests.test_codex_cage_reopens_old_guest_without_retired_shims
+          go test ./internal/workbench -run '^Test(WorkbenchRestore.*|WorkbenchRuntime.*|WorkbenchToolRestore.*|CodexAndAgentLaunch.*|OrcaCodex.*)$'
       - name: Verify Codex account and session recovery through the guest helper
         run: go test ./internal/workbench -run '^TestCodex(DeviceLoginAddsAccountOnce|LoginRecordsPendingSignInBeforeReusingItsDirectory|SessionsHelper|.*ThroughShippedHelper|OwnershipAfterARestartComesFromTheGuestLease|OpenAndPhoneSendNeverBothWin)$'
+      - name: Run the pinned Codex CLI against a local model fixture
+        run: |
+          release_dir=$(mktemp -d "$RUNNER_TEMP/codex-cli.XXXXXX")
+          trap 'rm -rf "$release_dir"' EXIT
+          mapfile -t asset < <(python3 - <<'PY'
+          import json
+          with open("internal/agents/catalog.json") as stream:
+              catalog = json.load(stream)
+          spec = next(entry for entry in catalog["entries"] if entry["id"] == "codex")
+          artifact = spec["artifacts"]["amd64"]
+          print(artifact["url"], artifact["sha256"], artifact["entry"], sep="\n")
+          PY
+          )
+          test "${#asset[@]}" = 3
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 "${asset[0]}" -o "$release_dir/codex.tar.gz"
+          printf '%s  %s\n' "${asset[1]}" "$release_dir/codex.tar.gz" | sha256sum --check --strict
+          tar -xOzf "$release_dir/codex.tar.gz" -- "${asset[2]}" > "$release_dir/codex"
+          chmod 700 "$release_dir/codex"
+          python3 -I scripts/test-codex-cli-transport.py "$release_dir/codex"
       - name: Verify interrupted package downloads resume and validate the checksum
         run: go test ./internal/cage -run '^TestTool(Parallel.*|DownloadRecoversFromSustainedLowSpeed|MirrorFallbackPreservesOfficialProgress)$'
       - name: Verify Linux boot image recovery
