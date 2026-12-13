@@ -1644,6 +1644,10 @@ func TestCodexOwnershipAfterARestartComesFromTheGuestLease(t *testing.T) {
 	if w := send(restarted); w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
 	}
+	// The send only queues a detached turn. Let it finish before removing the guest home.
+	wait(restarted, "phone turn after release", func(view mobileSession) bool {
+		return len(view.Turns) == 2 && view.Turns[1].Status == "completed" && view.Owner == "" && view.CanSend != nil && *view.CanSend
+	})
 }
 
 // An open on the desktop and a phone message racing for one thread never both
