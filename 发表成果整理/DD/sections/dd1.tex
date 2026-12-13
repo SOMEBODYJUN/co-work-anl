@@ -1,6 +1,8 @@
 \section{DD1：线性正则性下的补偿关系}\label{sec:dd1}
 
-本节在线性残差正则性下给出两个方向的分段补偿关系：由正则性确定允许的次单调性缺陷，或由缺陷反求所需正则性。结合近端步的局部存在性，距离收缩与比例步长界共同给出有限长度与点收敛。
+给定线性残差误差界，一次近端迭代能够容许多大的次单调性缺陷？DD11 与 DD12 从两个方向计算同一条分段界线。统一严格余量保证线性收敛和有限长度。本节最后考察相邻两步，说明同一分段阈值怎样给出全局点收敛，即使实际步长之和发散。
+
+\subsection{单步补偿与线性收敛}
 
 沿用引言中 $H,F,S,d,P_S,r_F$ 的记号。
 固定 $\lambda,\ell,R>0$ 及开集 $U\subseteq H$，令
@@ -13,7 +15,7 @@ $\mathcal J$ 表示迭代允许选取的近端输出，不要求单值。设有�
  d(y)\le\ell r_F(y),\qquad
  \exists p\in P_S(x):\quad\ip{x-y}{y-p}\ge\Phi(d(x)).
 \end{equation}
-这里使用完整集合 $F(y)$ 的真残差；最近点 $p$ 可以随 $(x,y)$ 改变。若误差界只在指定输出邻域或残差范围成立，$\mathcal J$ 的全部输出均须满足相应限制。其非空性另行假设。
+残差取自完整集合 $F(y)$。每个近端对可以使用自己的最近点 $p$ 作为方向不等式的见证，迭代通过包含式 $x-y\in\lambda F(y)$ 选取输出。若误差界仅在指定的输出位置或残差范围内成立，$\mathcal J$ 的每个受检输出均须满足该限制。局部可解性在轨道定理中另列。
 
 \begin{lemma}[一步几何估计]\label{dd1:geometry}
 对满足 \eqref{dd1:assumptions} 的近端对，记 $t=d(x)$、$a=d(y)$、$s=\norm{x-y}$、$h=\norm{y-p}$。则
@@ -76,33 +78,13 @@ $s^2-ts+\Phi(t)\le0$ 与 $h^2-th+\Phi(t)\le0$，其较大根即为 $B_\Phi(t)$�
 \begin{equation}\label{dd1:target-condition}
  \frac{D(t)}{t^2}\le\Sigma_L(r)\qquad(0<t\le R),
 \end{equation}
-则 $d(y)\le r d(x)$。两支在 $r=L/(1-L)$ 处取值相同。
+则 $d(y)\le r d(x)$。当 $0<L<1/2$ 时，两支在 $r=L/(1-L)$ 处取值相同。
 若另有零输入驻定条件
 \begin{equation}\label{dd1:stationarity}
  x\in U_R\cap S,\quad y\in\mathcal J(x)\quad\Longrightarrow\quad y=x,
 \end{equation}
 则上述距离与步长估计也适用于 $t=0$；$\Phi(0)\ge0$ 是该条件的一个充分条件。
 \end{theorem}
-
-\begin{proof}
-由 $\Phi(t)\ge-\sigma_Rt^2$ 及引理~\ref{dd1:geometry}，有
-$s,h\le b_{\sigma_R}t$、$a\le Ls$，以及
-\[
- a^2(1+L^{-2})\le a^2+s^2\le(1+2\sigma_R)t^2.
-\]
-这给出 $m_L$ 的三项上界。因 $b_\sigma\ge1$，严格收缩当且仅当
-$Lb_\sigma<1$ 或 $e_L(\sigma)<1$。后者等价于 $\sigma<1/(2L^2)$；前者要求 $L<1$，并等价于 $\sigma<(1-L)/L^2$。比较两个上界，分界点为 $L=1/2$，故得 \eqref{dd1:threshold}。
-
-对于给定 $r<1$，$e_L(\sigma)\le r$ 等价于
-$\sigma\le\Sigma_E(r)=((1+L^2)r^2-L^2)/(2L^2)$；而在 $r\ge L$ 时，$Lb_\sigma\le r$ 等价于 $\sigma\le\Sigma_B(r)=r(r-L)/L^2$。两者之差为
-\begin{equation}\label{dd1:branch-difference}
- \Sigma_B(r)-\Sigma_E(r)
- =\frac{((1+L)r-L)((1-L)r-L)}{2L^2}.
-\end{equation}
-在 $r\ge r_0(L)$ 时，第一因子为正；第二因子的零点落在 $(0,1)$ 内当且仅当 $L<1/2$。取两项适用上界的较大者，便得 \eqref{dd1:target-bound}。逐个 $t$ 代入 $\sigma=D(t)/t^2$ 即得结论。零距离情形由 \eqref{dd1:stationarity} 保证。
-\end{proof}
-
-两支对应不同的最近点构形：当 $s\le t+a$ 时，可以由平方距离关系决定界；当 $s>t+a$ 时，$h\ge s-t>a$，输入最近点不再是输出最近点，此时步长根式给出较强估计。
 
 \begin{theorem}[DD12：由允许缺陷确定正则性]\label{thm:dd12}
 设 \eqref{dd1:assumptions} 成立，且 $D(t)\le\sigma t^2$，$0<t\le R$，其中 $\sigma\ge0$。给定 $0<r<1$，若
@@ -125,7 +107,25 @@ $\sigma\le\Sigma_E(r)=((1+L^2)r^2-L^2)/(2L^2)$；而在 $r\ge L$ 时，$Lb_\sigm
 该条件等价于 $\sigma<T(\ell/\lambda)$。若 \eqref{dd1:stationarity} 成立，距离估计同时适用于零输入。
 \end{theorem}
 
-\begin{proof}
+\begin{proof}[DD11 的证明]
+由 $\Phi(t)\ge-\sigma_Rt^2$ 及引理~\ref{dd1:geometry}，有
+$s,h\le b_{\sigma_R}t$、$a\le Ls$，以及
+\[
+ a^2(1+L^{-2})\le a^2+s^2\le(1+2\sigma_R)t^2.
+\]
+这给出 $m_L$ 的三项上界。因 $b_\sigma\ge1$，$m_L(\sigma)<1$ 当且仅当
+$Lb_\sigma<1$ 或 $e_L(\sigma)<1$。后者等价于 $\sigma<1/(2L^2)$；前者要求 $L<1$，并等价于 $\sigma<(1-L)/L^2$。比较两个上界，分界点为 $L=1/2$，故得 \eqref{dd1:threshold}。
+
+对于给定 $r<1$，$e_L(\sigma)\le r$ 等价于
+$\sigma\le\Sigma_E(r)=((1+L^2)r^2-L^2)/(2L^2)$；而在 $r\ge L$ 时，$Lb_\sigma\le r$ 等价于 $\sigma\le\Sigma_B(r)=r(r-L)/L^2$。两者之差为
+\begin{equation}\label{dd1:branch-difference}
+ \Sigma_B(r)-\Sigma_E(r)
+ =\frac{((1+L)r-L)((1-L)r-L)}{2L^2}.
+\end{equation}
+在 $r\ge r_0(L)$ 时，第一因子为正；第二因子的零点落在 $(0,1)$ 内当且仅当 $L<1/2$。取两项适用上界的较大者，便得 \eqref{dd1:target-bound}。逐个 $t$ 代入 $\sigma=D(t)/t^2$ 即得结论。零距离情形由 \eqref{dd1:stationarity} 保证。
+\end{proof}
+
+\begin{proof}[DD12 的证明]
 因 $r<1\le b_\sigma$，$m_L(\sigma)\le r$ 当且仅当
 \[
  L\le\frac r{b_\sigma}\quad\text{或}\quad
@@ -135,6 +135,8 @@ $\sigma\le\Sigma_E(r)=((1+L^2)r^2-L^2)/(2L^2)$；而在 $r\ge L$ 时，$Lb_\sigm
 $1+2\sigma-r^2-b_\sigma^2=(b_\sigma-1)^2-r^2$，故较大上界在 $\sigma=r(1+r)$ 处切换，得到 \eqref{dd1:inverse-target}。将严格收缩的两个条件写为
 $L<1/b_\sigma$ 或 $L<1/\sqrt{2\sigma}$，分界为 $\sigma=2$，即得 \eqref{dd1:inverse-threshold}；$\sigma=0$ 时第二条件对所有有限 $L$ 成立。
 \end{proof}
+
+两支来自 $h\ge\max\{a,|s-t|\}$。若 $s\le t+a$，由 $|t-a|\le s$ 可知 $|s-t|\le a$。若 $s>t+a$，则 $h\ge s-t>a$，输入点在 $S$ 中的最近点不再是输出点的最近点。此时 $h\ge s-t$ 严格强于 $h\ge a$。
 
 \begin{theorem}[有限长度与局部收敛]\label{thm:dd1-trajectory}
 设 \eqref{dd1:assumptions}、\eqref{dd1:stationarity} 成立，$\sigma_R<T(L)$，并令
@@ -165,7 +167,7 @@ $\sum_{j=k}^\infty s_j\le bt_k/(1-\kappa)=Ct_k$。序列因此为柯西列，结
 故该输出仍在 $U_R$，归纳即可无限继续。所有迭代点及极限均位于包含在 $U$ 内的闭球 $\overline B(x^0,Ct_0)$ 中，结论随之成立。
 \end{proof}
 
-\begin{example}[超出已有兼容条件的完整算子]\label{dd1:example}
+\begin{example}[射线扩张与步长根式]\label{dd1:example}
 取 $H=\R^2$、$\lambda=1$、$\ell=1/4$，令
 \[
  b=\frac{1+\sqrt{41}}2,\quad h=b-1,\quad a=b/4,\quad
@@ -185,12 +187,12 @@ $F$ 有闭图、$\zer F=S$，且直接求逆得到
  \gph J_1=\gph P_S\cup\{(\tau\bar x,\tau\bar y):\tau\ge0\},
  \qquad P_S(w)=\max\{w_1,0\}e_1.
 \end{equation}
-因此每个输入的完整近端映射均非空。对额外近端对 $x=\tau\bar x$、$y=\tau\bar y$，最近输入点为 $p=0$，并有
+因此每个输入的完整近端映射均非空。对额外近端对 $x=\tau\bar x$、$y=\tau\bar y$（$\tau>0$），输入点在 $S$ 中的最近点为 $p=0$，并有
 \[
  d(x)=\tau,\quad d(y)=a\tau,\quad s=b\tau,
  \quad r_F(y)=b\tau,\quad\ip{x-y}{y-p}=-10\tau^2.
 \]
-这里 $\norm{\bar y}=h$、$\norm{\bar x}=1$、$b(b-1)=10$，且 $F(y)$ 仅含定义中的单个向量。其余近端对均为投影对，输出距离、真残差与相应内积都为零。因此全局满足 \eqref{dd1:assumptions}，可取 $\Phi(t)=-10t^2$；系数 $10$ 和 $1/4$ 在任意小邻域内均不能减小。又有
+这里 $\norm{\bar y}=h$、$\norm{\bar x}=1$、$b(b-1)=10$，且 $F(y)$ 仅含定义中的单个向量。其余近端对均为投影对，输出距离、真残差与相应内积都为零。因此全局满足 \eqref{dd1:assumptions}，可取 $\Phi(t)=-10t^2$；系数 $10$ 和 $1/4$ 在原点的任意小邻域内均不能减小。又有
 \[
  T(1/4)=12>10,\qquad
  \kappa_{1/4}(10)=\frac{1+\sqrt{41}}8<1,
@@ -207,6 +209,102 @@ DD1 因而给出距离收缩。事实上，额外输出的第一坐标为正，�
  \text{DD1}&\sigma<12.
  \end{array}
 \]
-本例满足 DD1 而不满足前两项。DD1 中的能量因子已见于 Alcantara 的 注~3.5，其 命题~3.4 的证明也给出了步长根式估计。将后者与残差界相乘，再与能量因子取较小值，得到 $0<L<1/2$ 时新增的范围
-$1/(2L^2)\le\sigma<(1-L)/L^2$。上述比较针对所列兼容条件，完整局部定理的其他假设仍各自保留。
+本例满足 DD1 而不满足前两项。DD1 中的能量因子已见于 Alcantara 的注~3.5，其命题~3.4 的证明也给出了步长根式估计。将后者与残差界相乘，再与能量因子取较小值，得到 $0<L<1/2$ 时新增的范围
+$1/(2L^2)\le\sigma<(1-L)/L^2$。上述数值比较针对所列固定系数公式。Alcantara 的完整命题允许选择自由权重，本例不能判定该命题的适用性。
+\end{example}
+
+最近点条件允许一步迭代远离其他零点。取 $S=\R\times\{0\}$、$\lambda=1$，令 $F(u,v)=\{(0,v/2)\}$ 当 $v\ne0$，在 $v=0$ 时令 $F(u,0)=\{(-3w/10,w):w\in\R\}$。完整近端输出为 $(u,2v/3)$ 与 $(u+3v/10,0)$。两支满足 \eqref{dd1:assumptions}，可取 $L=2$、$\Phi(t)=-9t^2/100$，而 $T(2)=1/8$。从 $(0,t)$ 取第二支时，到零点 $(-8t/5,0)$ 的距离却从 $\sqrt{89}\,t/5$ 增至 $19t/10$（$t>0$）。
+
+\subsection{相邻两步的全局点收敛}
+
+迭代点从两侧交替逼近解集时，相邻迭代点间的距离之和可能发散，而相隔两步的迭代点间的距离之和仍可有限。以下把第一次位移与两步首尾位移放在同一个缺陷界中，分段阈值仍为 \eqref{dd1:threshold}。
+
+\begin{theorem}[全局点收敛]\label{thm:dd1-global-two-steps}
+设完整预解式 $J_\lambda$ 在 $H$ 上处处非空，且对每个 $x\in H$ 和 $y\in J_\lambda(x)$ 均有 $d(y)\le\ell r_F(y)$。固定 $\eta>0$。对任意 $x\in H$、$y\in J_\lambda(x)$、$z\in J_\lambda(y)$，记
+\[
+ t=d(x),\quad a=d(y),\quad b=d(z),\quad
+ s=\norm{x-y},\quad \tau=\norm{x-z}.
+\]
+设存在有限函数 $D_\eta:[0,\infty)\to[0,\infty)$，$D_\eta(0)=0$，使每个这样的两步段满足
+\begin{equation}\label{dd1:two-step-defect}
+ \boxed{\max\{s^2+a^2,\,s^2+(s-t)^2\}+\eta(\tau^2+b^2)
+ \le (1+\eta)t^2+2D_\eta(t).}
+\end{equation}
+令 $L=\ell/\lambda$、$\sigma_\eta(t)=D_\eta(t)/t^2$（$t>0$）。对每个有限 $R>0$，设
+\begin{equation}\label{dd1:two-step-margin}
+ g_R(u)=T(L)-\sup_{u\le t\le R}\sigma_\eta(t)>0\quad(0<u\le R),
+ \qquad \int_0^R\frac{du}{\sqrt{g_R(u)}}<\infty.
+\end{equation}
+则从任意初值出发，每条原近端轨道都收敛到 $S$ 中一点，且
+$\sum_{i\ge0}\norm{x^{i+2}-x^i}<\infty$。
+\end{theorem}
+
+最大值中的两项来自原来的一步平方距离估计和步长根式估计。首尾项只含位移和到解集的距离，条件 \eqref{dd1:two-step-defect} 不需要选择最近点。$D_\eta(t)$ 可取为左端超出 $(1+\eta)t^2$ 的正部在距离为 $t$ 的两步段上的上确界的一半。$R$ 是余量积分的上限。若 $T(L)-\sigma_\eta(t)$ 非减，则 $g_R$ 就是余量本身。例如，余量在每个有限尺度区间上由 $c_Rt^\alpha$ 从下方控制，$c_R>0$、$0\le\alpha<2$，便满足 \eqref{dd1:two-step-margin}。
+
+\begin{proof}
+置 $k=1/L$。真残差界给出 $s\ge ka$。当 $k\le2$，最大值的第一项至少为 $(1+k^2)a^2$。当 $k>2$，第二项可写成
+\[
+ s^2+(s-t)^2=(2-1/k)s^2+(1-k)t^2+(s-kt)^2/k.
+\]
+两式统一为
+\[
+ \max\{s^2+a^2,\,s^2+(s-t)^2\}\ge Ka^2+[1+2T(L)-K]t^2,
+ \qquad
+ K=\begin{cases}2k^2-k,&k>2,\\1+k^2,&k\le2.\end{cases}
+\]
+代入 \eqref{dd1:two-step-defect}，对 $t>0$ 得
+\begin{equation}\label{dd1:two-step-decrease}
+ \eta\tau^2+2t^2[T(L)-\sigma_\eta(t)]
+ \le (K+\eta)t^2-Ka^2-\eta b^2.
+\end{equation}
+在 $t=0$ 时，\eqref{dd1:two-step-defect} 直接给出 $s=\tau=0$。
+
+沿轨道记 $t_i=d(x^i)$、$\tau_i=\norm{x^{i+2}-x^i}$，并令 $E_i=(K+\eta)t_i^2+\eta t_{i+1}^2$。
+\eqref{dd1:two-step-decrease} 的右端恰为 $E_i-E_{i+1}$。因此 $E_i$ 非增，$t_i$ 有界。取 $R>0$ 为其上界。在任意离零有正距离的尺度区间上，$g_R$ 有正下界。将 \eqref{dd1:two-step-decrease} 求和可知 $t_i\to0$。
+
+又有 $Kt_{i+1}^2\le(K+\eta)t_i^2$，故 $E_i\le Mt_i^2$，其中 $M=(K+\eta)^2/K$。令 $w_i=\sqrt{E_i/M}$。当 $w_i>0$ 时，由 $w_i\le t_i$ 及 $g_R$ 非减可得
+\[
+ M(w_i^2-w_{i+1}^2)\ge \eta\tau_i^2+2w_i^2g_R(w_i)
+ \ge 2\sqrt{2\eta}\,w_i\tau_i\sqrt{g_R(w_i)}
+\]
+于是
+\[
+ \tau_i\le\frac{M}{\sqrt{2\eta}}\int_{w_{i+1}}^{w_i}\frac{du}{\sqrt{g_R(u)}}.
+\]
+求和得到首尾距离可和，奇偶子列因此各自收敛。由 \eqref{dd1:two-step-defect} 得实际单步位移为 $O(t_i)$，故两子列极限相同。$S$ 闭且 $t_i\to0$，所以极限属于 $S$。
+\end{proof}
+
+在上述全域可解和真残差界下，若原单步方向条件全局成立，零输入驻定，且单步缺陷比有统一严格上界 $\sigma<T(L)$，则可选一个固定的 $\eta>0$ 满足本定理。令 $b_\sigma$ 和 $\kappa$ 为 DD11 中相应的两个常数。原方向不等式与三角不等式给出 $\max\{s^2+a^2,s^2+(s-t)^2\}\le(1+2\sigma)t^2$。又有 $b\le\kappa^2t$、$\tau\le b_\sigma(1+\kappa)t$。取足够小的固定 $\eta>0$，可用 $D_\eta(t)=[\sigma+\eta b_\sigma^2(1+\kappa)^2/2]t^2$，使余量保持为正常数。
+
+\begin{example}[点收敛与无限长度]\label{ex:dd1-global-infinite}
+取 $H=\R^2$、$S=\{0\}\times\R$、$\lambda=1$，并令
+\[
+ f(t)=\begin{cases}t/(1+t),&t\le1,\\t/2,&t\ge1,\end{cases}
+ \qquad J(u,w)=\bigl(-\operatorname{sgn}(u)f(t),\, w+(t-f(t))/4\bigr),
+ \quad t=|u|.
+\]
+$J$ 为全域同胚，故取 $F=J^{-1}-I$ 即得完整近端关系。记 $a=f(t),b=f(a)$。真残差为 $s\ge t+a$，且 $t\downarrow0$ 时 $a/s\to1/2$，故最优 $\ell=1/2$，$T(L)=2$。直接计算得
+\[
+ s^2=(t+a)^2+(t-a)^2/16,\qquad \tau^2=17(t-b)^2/16.
+\]
+由 $s\ge t+a$，最大值减去 $t^2$ 再除以 $2$ 等于 $s(s-t)\le a(t+a)+(t-a)^2/16$。首尾项 $(\tau^2+b^2-t^2)/2$ 不超过 $(t-b)^2/32$。当 $t\le1$，有 $2t^2-a(t+a)\ge5t^3/4$、$t-a\le t^2$、$t-b\le2t^2$。当 $t\ge1$，有 $a=t/2$，两个距离差都不超过 $t$。于是取 $\eta=1$ 和 $D_1(t)=[2-\min\{t,1\}]t^2$ 即满足 \eqref{dd1:two-step-defect}，余量为 $\min\{t,1\}$。
+
+任意正初距在有限步后降到 $1$ 以下，其后 $t_{i+1}^{-1}=t_i^{-1}+1$，所以 $\sum_i\norm{x^{i+1}-x^i}\ge\sum_i t_i=\infty$。切向坐标收敛到 $w^0+t_0/4$。最小的单步次单调指数在 $t\downarrow0$ 时趋于 $2$，因而无法取得统一严格余量。
+\end{example}
+
+\begin{example}[允许一步升距]\label{ex:dd1-global-expansion}
+仍取 $H=\R^2$、$S=\{0\}\times\R$ 和 $\lambda=1$，定义全域同胚
+\[
+ J(u,w)=\begin{cases}
+ (-2u,w+\sqrt7\,u),&u\ge0,\\
+ (-u/4,w+\sqrt7\,u/2),&u\le0.
+ \end{cases}
+\]
+由 $F=J^{-1}-I$ 得真残差 $s$。当 $u>0$，有 $(a,s)/t=(2,4)$，即第一步距离翻倍。当 $u<0$，有 $(a,s)/t=(1/4,\sqrt{53}/4)$。两支统一满足 $\ell=1/2$ 的线性误差界，且在 $u>0$ 处取等。直接计算 $J^2(u,w)$ 在 $u>0$ 时为 $(u/2,w)$，在 $u<0$ 时为 $(u/2,w+\sqrt7\,u/4)$。
+在 \eqref{dd1:two-step-defect} 中，最大值减去 $t^2$ 再除以 $2t^2$，两侧分别为 $12$ 与 $(53-4\sqrt{53})/16$。首尾项 $(\tau^2+b^2-t^2)/(2t^2)$ 分别为 $-1/4$ 和 $-1/32$。取 $\eta=44$、$D_{44}(t)=t^2$，即满足 $T(1/2)=2$ 的严格界。
+在 $u<0$ 时，取输入点在 $S$ 中唯一的最近点 $p$。若仍用这两个方向内积确定缺陷，则
+\[
+ -\frac{\ip{x-y}{y-p}+\eta\ip{x-z}{z-p}}{t^2}
+ =\frac{33+3\eta}{16}>T(1/2)\qquad(\eta>0).
+\]
 \end{example}
