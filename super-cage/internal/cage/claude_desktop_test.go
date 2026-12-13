@@ -35,6 +35,10 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"chatgpt-other-path", "https://chatgpt.com/auth/login-help", "/new", "", false, false, true},
 			{"chatgpt-platform-docs", "https://platform.openai.com/docs", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-gio-login", "https://auth.openai.com/oauth/authorize?state=private-test-value%2B%23&redirect_uri=codex%3A%2F%2Flogin", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-gio-google", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-gio-http", "http://chatgpt.com/auth/login?state=private-test-value", "/desktop-focus", "", true, false, true},
+			{"chatgpt-gio-help", "https://chatgpt.com/help", "/new", "", false, false, true},
 			{"chatgpt-firefox-default-port", "https://AUTH.OPENAI.COM:443/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-web-login", "https://CHATGPT.COM:443/auth/login/?state=private-test-value&next=%2Fcodex", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-web-signin", "https://chatgpt.com/api/auth/signin?state=private-test-value", "/desktop-focus", "", false, false, true},
@@ -53,6 +57,10 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"cli-login-argument", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/login-open", strings.Repeat("a", 24), false, true, false},
 			{"finish-cli-login-argument", "--finish-login", "/login-finish", strings.Repeat("a", 24), false, true, false},
 		} {
+			viaGIO := strings.Contains(tc.name, "-gio-")
+			if viaGIO && identity != "cage" {
+				continue // Only the desktop application runs in this session.
+			}
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
 				dir := t.TempDir()
 				type request struct {
@@ -176,6 +184,9 @@ test "$XDG_RUNTIME_DIR" != "$HOME/cage-runtime"
 exec "$BROWSER" "$1"
 `, "desktop", tc.url)
 					env = append(env, "BROWSER="+opener)
+					if viaGIO {
+						cmd = chatGPTDesktopGIOCommand(t, runtime, dir)
+					}
 				}
 				unavailable := tc.name == "chatgpt-firefox-unavailable" || tc.name == "codex-device-unavailable"
 				if tc.url == "--codex-device-login" {
@@ -231,6 +242,47 @@ exec "$BROWSER" "$1"
 			})
 		}
 	}
+}
+
+// Exercise desktop registration and GIO under the same client runtime as the
+// app, with an unrelated existing browser default. Stop before starting X11.
+func chatGPTDesktopGIOCommand(t *testing.T, runtime, dir string) *exec.Cmd {
+	t.Helper()
+	if _, err := os.Stat("/usr/bin/gio"); err != nil {
+		t.Skip("GIO unavailable")
+	}
+	const fixture = `
+set -eu
+export CAGE_DESKTOP_SESSION=1 XDG_CONFIG_HOME="$HOME/.config" XDG_CONFIG_DIRS="$HOME/system"
+export XDG_DATA_HOME="$HOME/share" XDG_DATA_DIRS="$HOME/system" XDG_CURRENT_DESKTOP=Openbox LC_ALL=C
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/applications"
+printf '%s\n' '[Desktop Entry]' Type=Application Name=Other Exec=/usr/bin/false \
+  'MimeType=x-scheme-handler/http;x-scheme-handler/https;' > "$XDG_DATA_HOME/applications/other.desktop"
+printf '%s\n' '[Default Applications]' 'x-scheme-handler/http=other.desktop;' \
+  'x-scheme-handler/https=other.desktop;' > "$XDG_CONFIG_HOME/mimeapps.list"
+cp "$XDG_CONFIG_HOME/mimeapps.list" "$HOME/original"
+cat > "$HOME/gio-open" <<'HANDLER'
+#!/bin/sh
+"$HOME/cage-open" "$@"
+echo "$?" > "$HOME/status"
+HANDLER
+chmod 0700 "$HOME/gio-open"
+dbus-update-activation-environment() {
+  cmp "$HOME/original" "$XDG_CONFIG_HOME/mimeapps.list"
+  XDG_CURRENT_DESKTOP=Openbox /usr/bin/gio mime x-scheme-handler/https | sed -n '1p' | grep -q ': other.desktop$'
+  GTK_USE_PORTAL=1 python3 -I client_runtime.py /usr/bin/gio open "$CALLBACK_URL"
+  # GIO returns after spawning the handler. Wait for the actual handoff.
+  for i in {1..250}; do
+    if [[ -s "$HOME/status" ]]; then exit "$(<"$HOME/status")"; fi
+    sleep .02
+  done
+  echo "GIO did not run the desktop handler" >&2
+  exit 97
+}
+`
+	session := strings.NewReplacer("/run/cage-desktop", runtime,
+		"/usr/local/bin/cage-open", filepath.Join(dir, "gio-open")).Replace(desktopSession)
+	return exec.CommandContext(t.Context(), "bash", "-c", fixture+session, "session", "chatgpt")
 }
 
 // Exercise the real Firefox return, cage-open, desktop handoff, Python runtime

@@ -95,14 +95,23 @@ wait() {
 		exit             int
 	}{
 		{"normal", "ready", 0}, {"slow", "ready", 0}, {"child-window", "ready", 0},
+		{"no-browser-handler", "登录浏览器", 1},
 		{"wrong-window", "超时", 1}, {"no-display", "超时", 1}, {"lost-portal", "超时", 1},
 		{"display-exit", "dead", 1}, {"wm-exit", "dead", 1}, {"files-exit", "dead", 1}, {"input-exit", "dead", 1},
 		{"app-exit", "超时", 1}, {"writer-disconnected", "解锁", 1},
 		{"portal-stopped", "ready", 1}, {"app-failed", "ready", 9},
 	} {
 		t.Run(tc.scenario, func(t *testing.T) {
-			cmd := exec.CommandContext(t.Context(), "bash", "-c", script, "session", "chatgpt")
-			cmd.Env = append(os.Environ(), "HOME="+t.TempDir(), "scenario="+tc.scenario)
+			dir := t.TempDir()
+			handler := "/usr/bin/true"
+			if tc.scenario == "no-browser-handler" {
+				handler = dir + "/missing"
+			}
+			start := strings.ReplaceAll(script, "/usr/local/bin/cage-open", handler)
+			cmd := exec.CommandContext(t.Context(), "bash", "-c", start, "session", "chatgpt")
+			cmd.Env = append(os.Environ(), "HOME="+dir, "scenario="+tc.scenario,
+				"XDG_CONFIG_HOME="+dir+"/.config", "XDG_DATA_HOME="+dir+"/.local/share",
+				"XDG_CONFIG_DIRS="+dir+"/system", "XDG_DATA_DIRS="+dir+"/system")
 			out, err := cmd.CombinedOutput()
 			if cmd.ProcessState.ExitCode() != tc.exit || !strings.Contains(string(out), tc.output) ||
 				(tc.output != "ready" && strings.Contains(string(out), "ready")) {

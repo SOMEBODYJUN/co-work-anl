@@ -14,8 +14,41 @@ fi
 export DISPLAY=:78 XAUTHORITY=/run/cage-desktop/Xauthority
 export XDG_RUNTIME_DIR=/run/cage-desktop XDG_CURRENT_DESKTOP=Openbox
 export PATH="$HOME/.local/bin:$PATH" BROWSER=/usr/local/bin/cage-open
-dbus-update-activation-environment DISPLAY XAUTHORITY XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP
 umask 077
+if [[ "$app" == chatgpt ]]; then
+  # GIO looks up scheme handlers directly, ignoring BROWSER and xdg-open.
+  # A desktop-specific default takes precedence over an existing browser
+  # preference without replacing it for other sessions of the same user.
+  export XDG_CURRENT_DESKTOP=CageChatGPT:Openbox
+  web="$XDG_RUNTIME_DIR/web"
+  config="${XDG_CONFIG_HOME:-$HOME/.config}"
+  mkdir -p "$web/applications" "$config"
+  cat > "$web/applications/cage-chatgpt-web.desktop" <<'WEB_HANDLER'
+[Desktop Entry]
+Type=Application
+Name=Codex Cage
+NoDisplay=true
+Exec=/usr/local/bin/cage-open %u
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+WEB_HANDLER
+  export XDG_DATA_DIRS="$web:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  install -m 0600 -T /dev/stdin "$config/cagechatgpt-mimeapps.list" <<'WEB_DEFAULTS'
+[Default Applications]
+x-scheme-handler/http=cage-chatgpt-web.desktop;
+x-scheme-handler/https=cage-chatgpt-web.desktop;
+WEB_DEFAULTS
+  # GIO silently falls back to another browser for an unusable handler.
+  # Verify the effective entry before the app can request an authorization.
+  /usr/bin/python3 -I - "$web/applications/cage-chatgpt-web.desktop" <<'CHECK_WEB_HANDLER'
+import sys
+from gi.repository import Gio
+for scheme in ('http', 'https'):
+    handler = Gio.AppInfo.get_default_for_uri_scheme(scheme)
+    if not handler or handler.get_filename() != sys.argv[1]:
+        raise SystemExit('无法为 ChatGPT 设置登录浏览器，请修复安装后重试。')
+CHECK_WEB_HANDLER
+fi
+dbus-update-activation-environment DISPLAY XAUTHORITY XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP ${XDG_DATA_DIRS:+XDG_DATA_DIRS}
 touch "$XAUTHORITY"
 xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 printf '%s' "$DBUS_SESSION_BUS_ADDRESS" > "$XDG_RUNTIME_DIR/bus-address"
