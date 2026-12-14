@@ -1,0 +1,42 @@
+{
+  "provider": "installed wheel in Python environment, original sklearn implementation, unmodified",
+  "project": "https://github.com/scikit-learn/scikit-learn/tree/1.8.0",
+  "license": "BSD-3-Clause",
+  "python": "3.12.16",
+  "dependencies": {
+    "scikit-learn": "1.8.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pandas": "2.2.3",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  },
+  "sha256": {
+    "GroupKFold": "68965624259adcaaa50981d0ef4493de4ec3753f43a798808fe2ee7bac4042fe",
+    "LogisticRegression": "683755f12d707f3109e7207c60b27aec76e9a98433bb1b02617f972ccc03edb8",
+    "OneHotEncoder": "451b5163af3138f67f63bfd435254332a5c6a88ed5bb08ba09ade09a08ced161",
+    "StandardScaler": "f9a1f300ddc85cd4ca08e5cbcb8151b625d487ec2a6796ec2758344f20d9ce0e"
+  },
+  "GroupKFold": {
+    "calls": 9,
+    "nonempty_stdout": [
+      "2\n",
+      "GroupKFold(n_splits=2, random_state=None, shuffle=False)\n",
+      "Fold 0:\n  Train: index=[2 3], group=[2 2]\n  Test:  index=[0 1 4 5], group=[0 0 3 3]\nFold 1:\n  Train: index=[0 1 4 5], group=[0 0 3 3]\n  Test:  index=[2 3], group=[2 2]\n"
+    ]
+  },
+  "LogisticRegression": {
+    "calls": 7,
+    "nonempty_stdout": [
+      "array([0, 0])\n",
+      "array([[9.81796663e-01, 1.82033224e-02, 1.42890316e-08],\n       [9.71758436e-01, 2.82415347e-02, 2.97830554e-08]])\n",
+      "0.9733333333333334\n"
+    ]
+  },
+  "warnings": [
+    {
+      "type": "ConvergenceWarning",
+      "message": "lbfgs failed to converge after 100 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=100).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+    }
+  ]
+}
