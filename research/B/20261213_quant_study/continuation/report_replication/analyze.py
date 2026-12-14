@@ -10,10 +10,21 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "report_calibration"))
-from measure import load_sources, locate, read
+from measure import load_sources, read
 from profile import EXTENSION, aggregate, intervals, scope_margins, slope, source
 
 ROOT = HERE.parents[4]
+
+
+def find_unique(text, excerpt, start=0, end=None):
+    if not excerpt:
+        return "", ""
+    if end is None:
+        end = len(text)
+    offset = text.find(excerpt, start, end)
+    if offset < 0 or text.find(excerpt, offset + 1, end) >= 0:
+        raise ValueError(f"Expected one exact anchor in the relevant section: {excerpt!r}")
+    return offset, offset + len(excerpt)
 
 
 def measure():
@@ -22,6 +33,7 @@ def measure():
     if Counter(row["rank"] for row in dispositions) != Counter(queue.keys()):
         raise ValueError("Expected exactly one review for every candidate")
     included = {row["rank"] for row in dispositions if row["decision"] == "include"}
+    scopes = {r["scope"]: r for r in read(HERE / "scopes.psv", "|")}
     docs = load_sources(ROOT / "data/sources/articles.jsonl")
     comments = load_sources(ROOT / "data/sources/comments.jsonl")
     threads = {row["source_id"] for row in queue.values()}
@@ -38,8 +50,13 @@ def measure():
         if d["sha"] != q["sha"]:
             raise ValueError(f"Source revision changed: {q['source_id']}")
         r.update(source_id=q["source_id"], sha=q["sha"], family=q["family"], prior=q["prior"])
-        for field in ("listed", "heading", "content", "source_evidence"):
-            start, end = locate(d, r[field])
+        scope = scopes[r["scope"]]
+        scope_start, _ = find_unique(d["text"], scope["start_marker"])
+        scope_end, _ = find_unique(d["text"], scope["end_marker"])
+        start, end = find_unique(d["text"], r["listed"], scope_start, scope_end)
+        r.update(listed_start=start, listed_end=end, scope_start=scope_start, scope_end=scope_end)
+        for field in ("heading", "content", "source_evidence"):
+            start, end = find_unique(d["text"], r[field])
             r.update({f"{field}_start": start, f"{field}_end": end})
         if r["start"] == "1" and not r["source_evidence"]:
             raise ValueError(f"Opening an assessment needs an anchor: {r['target']}")
@@ -139,7 +156,7 @@ def analyze(output):
                                  opened_if_confirmed=state, gain_low=low, gain_high=high))
     source.write(output / "followup.csv", followup)
     inputs = [source.PRIOR, source.TRANSFER, EXTENSION, previous_panel, HERE / "locked/queue.csv",
-              HERE / "dispositions.psv", HERE / "observations.psv",
+              HERE / "dispositions.psv", HERE / "scopes.psv", HERE / "observations.psv",
               ROOT / "data/sources/articles.jsonl", ROOT / "data/sources/comments.jsonl"]
     (output / "run.json").write_text(json.dumps(dict(
         scipy=source.scipy_version, odds=odds_set,
