@@ -9,6 +9,9 @@ let text = "synthetic-authorization-code-1234";
 let pendingRead;
 const copied = [];
 let statusDelay;
+let running = false;
+let startCount = 0;
+const starting = Promise.withResolvers();
 const { browser, page, state, errors } = await createWorkbench({
   url: display.url, mockWebSockets: false,
   nativeRequest: request => {
@@ -32,7 +35,14 @@ const { browser, page, state, errors } = await createWorkbench({
     });
     await page.route("**/api/firefox", async route => {
       if (statusDelay) await statusDelay.promise;
-      return route.fulfill({ json: { installed: true, running: true } }).catch(() => {});
+      return route.fulfill({ json: { installed: true, running } }).catch(() => {});
+    });
+    await page.route("**/api/firefox/start", async route => {
+      startCount++;
+      await starting.promise;
+      running = true;
+      state.status.job = { id: "start-firefox", kind: "firefox-start", running: false };
+      return route.fulfill({ json: { id: "start-firefox" } });
     });
     await page.route("**/api/chatgpt-desktop", route => route.fulfill({ json: { installed: true, running: true, managed: true } }));
     await page.route("**/api/chatgpt-desktop/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only", display_scale: 1 } }));
@@ -48,8 +58,19 @@ const until = async predicate => {
   assert(predicate(), "Firefox clipboard operation did not arrive");
 };
 try {
+  const firefoxTab = page.getByRole("tab", { name: "Firefox", exact: true });
+  const chatgptTab = page.getByRole("tab", { name: "ChatGPT / Codex", exact: true });
+  const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
   await page.getByRole("button", { name: "独立 Firefox", exact: true }).click();
   const firefox = page.getByRole("region", { name: "独立 Firefox", exact: true });
+  await until(() => startCount === 1);
+  await chatgptTab.click();
+  await desktop.locator("canvas").waitFor();
+  await desktop.getByText("正在连接画面", { exact: true }).waitFor({ state: "hidden" });
+  await firefoxTab.click();
+  assert.equal(startCount, 1, "switching away from a pending start must not submit another start");
+  starting.resolve();
+  await firefox.locator("canvas").waitFor();
   await firefox.getByText("正在连接画面", { exact: true }).waitFor({ state: "hidden" });
   await page.waitForFunction(() => window.cageSharedClipboardActive === true);
   await firefox.locator("canvas").click({ position: { x: 40, y: 40 } });
@@ -59,7 +80,7 @@ try {
   assert.equal(display.stats.pastedTexts[0], text);
 
   text = "中文验证码🙂\nsecond line";
-  await firefox.getByRole("button", { name: "粘贴文本", exact: true }).click();
+  await page.getByRole("button", { name: "粘贴文本", exact: true }).click();
   await until(() => display.stats.pastedTexts.length === 2);
   assert.equal(display.stats.pastedTexts[1], text.replace(/\n/g, "\r\n"));
   await firefox.getByLabel("Firefox 输入").evaluate(element => {
@@ -107,27 +128,74 @@ try {
   await page.keyboard.press("Control+v");
   await until(() => display.stats.pastedTexts.length === 5);
   assert.equal(display.stats.pastedTexts.at(-1), text);
-  assert.deepEqual(state.requests.filter(request => request.method === "POST" && /^\/input|^\/browser\/(insert-text|clipboard)/.test(request.path)), []);
+  assert.deepEqual(state.requests.filter(request => request.method === "POST" && (
+    /^\/browser\/(insert-text|clipboard)/.test(request.path) ||
+    (request.path === "/input" && request.body?.mode !== "status")
+  )), []);
 
-  const originalConnections = display.stats.paths["/api/firefox/vnc"];
+  const paths = ["/api/firefox/vnc", "/api/chatgpt-desktop/vnc"];
+  const originalConnections = paths.map(path => display.stats.paths[path]);
+  assert.deepEqual(originalConnections, [1, 1]);
   statusDelay = Promise.withResolvers();
-  for (let count = 0; count < 2; count++) {
-    await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).click();
-    const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
-    await desktop.getByRole("button", { name: "切到 Firefox" }).click();
+  for (let count = 0; count < 20; count++) {
+    await chatgptTab.click();
+    await desktop.locator("canvas").waitFor();
+    await firefoxTab.click();
     await firefox.locator("canvas").waitFor();
-    await firefox.getByText("正在连接画面", { exact: true }).waitFor({ state: "hidden" });
-    assert.equal(display.stats.paths["/api/firefox/vnc"], originalConnections, "switching panes reused Firefox's display before the status response");
   }
+  assert.deepEqual(paths.map(path => display.stats.paths[path]), originalConnections, "both panes must reuse their original display connection");
+  assert.equal(startCount, 1);
+  const focusIn = selector => page.waitForFunction(selector => document.activeElement?.closest(selector), selector);
+  await focusIn("#desktop-panel-firefox .remote-view");
+  display.stats.keys.length = 0;
+  await page.keyboard.press("a");
+  await until(() => display.stats.keys.some(key => key.symbol === 97 && !key.down));
+  await chatgptTab.click();
+  await focusIn("#desktop-panel-chatgpt .remote-view");
+  display.stats.keys.length = 0;
+  await page.keyboard.press("Control+t");
+  await until(() => display.stats.keys.some(key => key.symbol === 116 && !key.down));
+  assert.ok(!state.requests.some(request => request.method === "POST" && request.path === "/browser/new"));
+
+  display.stats.keys.length = 0;
+  await page.keyboard.down("Control");
+  await until(() => display.stats.keys.some(key => key.symbol === 0xffe3 && key.down));
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("F6");
+  await focusIn("#desktop-tab-chatgpt");
+  await page.keyboard.up("Shift");
+  await page.keyboard.up("Control");
+  await until(() => [0xffe3, 0xffe1].every(symbol => display.stats.keys.some(key => key.symbol === symbol && !key.down)));
+  await page.keyboard.press("ArrowRight");
+  await focusIn("#desktop-tab-firefox");
+  await page.keyboard.press("Enter");
+  await focusIn("#desktop-panel-firefox .remote-view");
   statusDelay.resolve();
+
+  await page.setViewportSize({ width: 620, height: 720 });
+  const toolbar = page.locator(".desktop-workspace-bar");
+  const narrowHeight = (await toolbar.boundingBox()).height;
+  assert.ok(narrowHeight <= 48);
+  await chatgptTab.click();
+  assert.equal((await toolbar.boundingBox()).height, narrowHeight, "switching panes must not move the picture at narrow widths");
+  await firefoxTab.click();
+  const more = page.getByLabel("更多操作");
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "浏览器信息", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await focusIn(".desktop-workspace-more > summary");
+  await page.getByRole("button", { name: "浏览器信息", exact: true }).waitFor({ state: "hidden" });
 
   await page.route("**/api/firefox/info", route => route.fulfill({ json: { id: "firefox-info-test" } }));
   const infoRequest = page.waitForRequest(request => new URL(request.url()).pathname === "/api/firefox/info");
-  await firefox.getByRole("button", { name: "浏览器信息", exact: true }).click();
+  await more.click();
+  await page.getByRole("button", { name: "浏览器信息", exact: true }).click();
   assert.equal((await infoRequest).method(), "POST");
   assert.deepEqual(errors, []);
-  console.log("PASS: Firefox clipboard and warm display survive switching to ChatGPT and back");
+  console.log("PASS: one-click Firefox start, clipboard, keyboard and 20 warm round trips between desktop apps");
 } finally {
+  starting.resolve();
   statusDelay?.resolve();
   await browser.close();
   await display.close();

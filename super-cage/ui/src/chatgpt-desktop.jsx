@@ -7,7 +7,8 @@ import { SafetyMessage } from "./safety-message";
 import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
 import { getClientContext, isCloudWorkbench } from "./client-context.mjs";
-import { DesktopToolbar, useDesktopZoom } from "./claude-desktop";
+import { DesktopToolbar, desktopZooms, useDesktopZoom } from "./claude-desktop";
+import { DesktopCommands } from "./desktop-workspace";
 import { displayKey, displaySessions } from "./remote-session.js";
 import "./claude-desktop.css";
 
@@ -26,9 +27,11 @@ export function ChatGPTDesktop({
   onFallback,
   onConfirm,
   onDetails,
-  onFirefox,
   onExpand,
   sidebarCollapsed,
+  unifiedToolbar = false,
+  active = true,
+  commands,
 }) {
   const [closedChooser, setClosedChooser] = useState("");
   const directoryRequest = uploads.find((item) => item.directory && item.id !== closedChooser);
@@ -66,6 +69,8 @@ export function ChatGPTDesktop({
   const actionsReady = status.ready && !needsComponents;
   const canStart = desktop?.installed && !desktop.repair_required;
   const canPrepareFirefox = available && actionsReady && desktop?.running && nativeAvailable() && !isCloudWorkbench();
+
+  useEffect(() => { if (!active) opened.current = false; }, [active]);
 
   // Check before the first login so the browser can be installed without
   // holding an authorization URL or interrupting the running desktop app.
@@ -185,10 +190,29 @@ export function ChatGPTDesktop({
     return () => { active = false; };
   }, [pendingJob, status.job, status.vm_running, actionsReady]);
 
+  const update = async () => {
+    if (!desktop.running || await onConfirm({
+      title: "更新 ChatGPT？",
+      body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。",
+      confirm: "更新应用",
+    })) run("update");
+  };
+  const remove = async () => {
+    if (await onConfirm({
+      title: "卸载 ChatGPT？",
+      body: "卸载会关闭应用并移除应用包。客机里的项目和应用数据将保留。",
+      confirm: "卸载应用",
+    })) run("remove");
+  };
+  const maintenance = <>
+    {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={update}>更新应用</button>}
+    {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={remove}>卸载应用</button>}
+  </>;
+
   return (
     <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
       {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
-      {directoryRequest && <ProjectDialog
+      {active && directoryRequest && <ProjectDialog
         key={directoryRequest.id}
         status={status}
         activate={false}
@@ -202,7 +226,23 @@ export function ChatGPTDesktop({
           await onProjectOpened(workspace);
         }}
       />}
-      <DesktopToolbar
+      {unifiedToolbar ? active && <DesktopCommands target={commands}>
+        <button disabled={busy || !available} onClick={() => refresh()}>刷新 ChatGPT 状态</button>
+        {desktop?.running && <label className="desktop-workspace-zoom">
+          显示大小
+          <select value={zoom} onChange={event => setZoom(Number(event.target.value))}>
+            {desktopZooms.map(value => <option key={value} value={value}>{Math.round(value * 100)}%</option>)}
+          </select>
+        </label>}
+        {desktop?.running && <button disabled={busy} onClick={async () => {
+          if (await onConfirm({
+            title: "关闭 ChatGPT？",
+            body: "请先保存应用内的工作。Firefox 和终端会继续运行。",
+            confirm: "关闭应用",
+          })) run("stop");
+        }}>关闭应用</button>}
+        {maintenance}
+      </DesktopCommands> : <DesktopToolbar
         title="ChatGPT / Codex"
         desktop={desktop}
         platform="Linux"
@@ -216,22 +256,8 @@ export function ChatGPTDesktop({
         onExpand={onExpand}
         showDeviceCheck={false}
       >
-        {canPrepareFirefox && onFirefox && <button className="quiet-button" onClick={onFirefox}>切到 Firefox</button>}
-        {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={async () => {
-          if (!desktop.running || await onConfirm({
-            title: "更新 ChatGPT？",
-            body: "请先保存应用内的工作。更新会关闭 ChatGPT，从 OpenAI 官方软件源安装可用版本，再重新打开。登录资料继续保留。",
-            confirm: "更新应用",
-          })) run("update");
-        }}>更新应用</button>}
-        {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={async () => {
-          if (await onConfirm({
-            title: "卸载 ChatGPT？",
-            body: "卸载会关闭应用并移除应用包。客机里的项目和应用数据将保留。",
-            confirm: "卸载应用",
-          })) run("remove");
-        }}>卸载应用</button>}
-      </DesktopToolbar>
+        {maintenance}
+      </DesktopToolbar>}
       {(error || statusError || desktop?.failed) && <div className="connection-banner" role="alert">
         <SafetyMessage message={error || statusError || (desktop?.failure_reason === "oom-kill"
           ? "环境内存不足，ChatGPT 已被系统关闭。请在设置中检查计算资源后重新打开。"
@@ -262,7 +288,7 @@ export function ChatGPTDesktop({
             <p>当前版本的 Codex Cage 桌面集成需要 Debian 13 客机。</p>
           </div>
         ) : desktop?.running && status.vm_running ? (
-          <RemoteView
+          active && <RemoteView
             ref={remoteRef}
             desktop
             desktopPath="/chatgpt-desktop"

@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Clipboard, Globe2 } from "lucide-react";
 import { api } from "./api";
-import { ExpandSidebar } from "./pane-headers";
+import { DesktopCommands } from "./desktop-workspace";
 import { displayKey, displaySessions } from "./remote-session.js";
 import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
 import "./claude-desktop.css";
 
-export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChatGPT, onExpand, sidebarCollapsed, retryLogin, returnToLogin }) {
+export function Firefox({ status, active = true, visible, commands, remoteRef, onStatus, onReturn, retryLogin }) {
   const windowVisible = useWindowVisibility();
   const [browser, setBrowser] = useState(() => status.ready &&
     displaySessions.get(displayKey(true, "/firefox"))?.state === "connected" ? { installed: true, running: true } : null);
@@ -15,6 +16,7 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
   const [job, setJob] = useState(null);
   const [reading, setReading] = useState(0);
   const pending = useRef(false);
+  const opened = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const currentJob = status.job;
   const busy = submitting || currentJob?.running || Boolean(job);
@@ -23,10 +25,12 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
   }, [status.ready, browser?.running]);
   useEffect(() => {
     if (!status.ready) {
+      opened.current = false;
       setBrowser(null);
       setStatusError("");
       return;
     }
+    if (!active) opened.current = false;
     if (!visible || !windowVisible) return;
     const controller = new AbortController();
     let timer;
@@ -36,6 +40,12 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
         if (controller.signal.aborted) return;
         setStatusError("");
         setBrowser(value);
+        if (!opened.current && !busy) {
+          opened.current = true;
+          if (value.installed && !value.running && !value.failed && !value.repair_required && !retryLogin) {
+            void run("start");
+          }
+        }
       } catch (failure) {
         if (!controller.signal.aborted) setStatusError(failure.message);
       }
@@ -45,7 +55,7 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
     };
     void read();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [visible, windowVisible, status.ready, currentJob?.id, currentJob?.running, reading]);
+  }, [active, visible, windowVisible, status.ready, currentJob?.id, busy, reading, retryLogin]);
 
   useEffect(() => {
     if (!job || currentJob?.id === job.previous) return;
@@ -59,6 +69,7 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
   const run = async action => {
     if (pending.current || busy) return;
     pending.current = true;
+    opened.current = true;
     setSubmitting(true);
     setError("");
     const previous = currentJob?.id;
@@ -74,37 +85,44 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onChat
     }
   };
 
+  const reread = () => {
+    setStatusError("");
+    setReading(value => value + 1);
+  };
+
   return <section className="claude-desktop-view" aria-label="独立 Firefox">
-    <header className="chrome terminal-chrome"><div className="content-heading">
-      {sidebarCollapsed && <ExpandSidebar onClick={onExpand} />}
-      <strong>独立 Firefox</strong>
-      <div className="heading-actions">
-        {browser?.running && <button disabled={busy} onClick={() => remoteRef.current?.paste()}>粘贴文本</button>}
-        {browser?.running && <button disabled={busy} onClick={() => run("info")}>浏览器信息</button>}
-        <button onClick={onReturn}>{returnToLogin ? "返回登录终端" : "返回 ChatGPT / Codex"}</button>
-        {returnToLogin && <button onClick={onChatGPT}>切到 ChatGPT</button>}
-        {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
-      </div>
-    </div></header>
-    {retryLogin && <div className="connection-banner" role="status">{returnToLogin
+    {active && <DesktopCommands target={commands} quick={<>
+      {browser?.running && <button aria-label="粘贴文本" title="粘贴文本" disabled={busy}
+        onClick={() => remoteRef.current?.paste()}><Clipboard size={16} /></button>}
+      {onReturn && <button aria-label="返回登录终端" title="返回登录终端" onClick={onReturn}>
+        <ArrowLeft size={16} /><span>返回登录终端</span>
+      </button>}
+    </>}>
+      <button disabled={!status.ready} onClick={reread}>刷新 Firefox 状态</button>
+      {browser?.running && <button disabled={busy} onClick={() => run("info")}>浏览器信息</button>}
+      {browser?.installed && !browser.running && <button disabled={busy || !status.ready} onClick={() => run("install")}>检查 Firefox 更新</button>}
+      {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
+    </DesktopCommands>}
+    {retryLogin && <div className="connection-banner" role="status">{onReturn
       ? "未能在 Firefox 打开授权页。请确认 Firefox 已安装，再返回登录终端重试。"
       : "登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。"}</div>}
     {(error || statusError) && <div className="connection-banner" role="alert">{error || statusError}</div>}
-    {job && <div className="desktop-progress" role="status">{currentJob?.message || "正在处理 Firefox…"}</div>}
+    {busy && (submitting || job || currentJob?.kind?.startsWith("firefox-")) &&
+      <div className="desktop-progress" role="status">{currentJob?.running && currentJob.message || "正在处理 Firefox…"}</div>}
     <div className="desktop-screen">
-      {browser?.running && status.ready ? <RemoteView ref={remoteRef} desktop desktopPath="/firefox" standalone visible={visible} keyboard={status.keyboard} onStatus={onStatus} /> :
-        status.ready && !browser && !statusError ? <div className="desktop-empty" role="status">正在连接 Firefox…</div> :
+      {browser?.running && status.ready ? (active && <RemoteView ref={remoteRef} desktop desktopPath="/firefox" standalone visible={visible} keyboard={status.keyboard} onStatus={onStatus} />) :
+        status.ready && !browser && !statusError ? <div className="desktop-empty" role="status">正在读取 Firefox 状态…</div> :
         <div className="desktop-empty">
-          <h2>Firefox ESR</h2>
-          <p>使用 Debian 客机内独立保存的浏览器资料，手动浏览网站和完成授权。</p>
+          <Globe2 size={36} aria-hidden="true" />
+          <h2>Firefox</h2>
+          {browser && !browser.installed && !browser.repair_required && <p>安装后可在此浏览网页和完成登录。</p>}
           {browser?.repair_required ? <p>Firefox 的安装不完整，请先修复。已有的浏览资料会保留。</p> :
             browser?.failed && <p>Firefox 启动失败。请重试打开。</p>}
           <div className="desktop-actions">
             {browser && <button className="primary" disabled={busy || !status.ready} onClick={() => run(browser.installed ? "start" : "install")}>
               {browser.repair_required ? "修复 Firefox" : browser.installed ? "打开 Firefox" : "下载并安装 Firefox"}
             </button>}
-            {browser?.installed && <button disabled={busy || !status.ready} onClick={() => run("install")}>检查 Firefox 更新</button>}
-            {!browser && <button disabled={!status.ready} onClick={() => { setStatusError(""); setReading(value => value + 1); }}>重新读取状态</button>}
+            {!browser && <button disabled={!status.ready} onClick={reread}>重新读取状态</button>}
           </div>
         </div>}
     </div>

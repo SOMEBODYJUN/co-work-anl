@@ -211,6 +211,7 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     BrowserUploads: ComponentStub,
     ProjectDialog: ComponentStub,
     DesktopToolbar: ComponentStub,
+    DesktopCommands: ComponentStub,
     RemoteView: ComponentStub,
     useDesktopZoom: () => React.useState(1),
     getClientContext: () => ({ connection_id: "test-connection" }),
@@ -225,8 +226,8 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     // Icons from lucide-react used in the tested modules:
     ...Object.fromEntries(
       [
-        "Activity", "ArrowDown", "ArrowRight", "ArrowUp", "Check", "ChevronDown",
-        "CircleHelp", "Copy", "Download", "ExternalLink", "Flame", "KeyRound", "Layers",
+        "Activity", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "Check", "ChevronDown",
+        "CircleHelp", "Clipboard", "Copy", "Download", "ExternalLink", "Flame", "Globe2", "KeyRound", "Layers",
         "LoaderCircle", "LogIn", "Monitor", "Network", "Pencil", "Plus",
         "RefreshCw", "Route", "Search", "Server", "Settings", "ShieldAlert",
         "ShieldCheck", "SlidersHorizontal", "Smartphone", "Square", "Terminal",

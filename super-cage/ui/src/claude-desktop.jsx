@@ -27,18 +27,22 @@ import "./claude-desktop.css";
 const desktopStatus = new Map();
 const statusKey = () => getClientContext().connection_id || "";
 
-const desktopZooms = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
+export const desktopZooms = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
 
 export function useDesktopZoom(automatic = false) {
+  const key = automatic ? "cage-windows-desktop-zoom" : "cage-desktop-zoom";
   const [zoom, setZoom] = useState(() => {
     try {
-      const stored = localStorage.getItem(automatic ? "cage-windows-desktop-zoom" : "cage-desktop-zoom");
+      const stored = localStorage.getItem(key);
       if (automatic && (stored === null || stored === "auto")) return "auto";
       const value = Number(stored);
       return desktopZooms.includes(value) ? value : automatic ? "auto" : 1;
     } catch { return automatic ? "auto" : 1; }
   });
-  return [zoom, setZoom];
+  return [zoom, value => {
+    setZoom(value);
+    try { localStorage.setItem(key, String(value)); } catch { /* Session-only preference. */ }
+  }];
 }
 
 export function DesktopToolbar({ desktop, platform, title = "Claude Desktop", zoom, setZoom, onConfirm, onStop, busy, refresh, sidebarCollapsed, onExpand, children, automatic = false, showDeviceCheck = true }) {
@@ -82,9 +86,7 @@ export function DesktopToolbar({ desktop, platform, title = "Claude Desktop", zo
           <label className="desktop-display-size">
             显示大小
             <InlineSelect aria-label="Desktop 显示大小" value={zoom} onValueChange={(next) => {
-              const value = next === "auto" ? "auto" : Number(next);
-              setZoom(value);
-              try { localStorage.setItem(automatic ? "cage-windows-desktop-zoom" : "cage-desktop-zoom", String(value)); } catch { /* Session-only preference. */ }
+              setZoom(next === "auto" ? "auto" : Number(next));
             }}>
               {automatic && <option value="auto">自适应（推荐）</option>}
               {desktopZooms.map((value) => <option key={value} value={value}>{Math.round(value * 100)}%{value === 1 ? "（默认）" : ""}</option>)}

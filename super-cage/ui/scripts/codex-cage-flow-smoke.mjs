@@ -439,7 +439,7 @@ async function deviceLogin(format) {
       await page.mouse.up();
     };
     const firefox = page.getByRole("region", { name: "独立 Firefox" });
-    const back = firefox.getByRole("button", { name: "返回登录终端" });
+    const back = page.getByRole("button", { name: "返回登录终端" });
     const retry = firefox.getByText("未能在 Firefox 打开授权页。", { exact: false });
     const paint = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const sendDeviceRetry = async () => {
@@ -467,8 +467,8 @@ async function deviceLogin(format) {
     await firefox.waitFor();
     await retry.waitFor({ state: "hidden" });
     if (oauth) {
-      await firefox.getByRole("button", { name: "切到 ChatGPT" }).click();
-      await page.getByRole("region", { name: "ChatGPT / Codex" }).getByRole("button", { name: "切到 Firefox" }).click();
+      await page.getByRole("tab", { name: "ChatGPT / Codex", exact: true }).click();
+      await page.getByRole("tab", { name: "Firefox", exact: true }).click();
     }
     await back.click();
     await row.waitFor();
@@ -497,7 +497,8 @@ async function deviceLogin(format) {
     await sendDeviceRetry();
     assert.ok(await accounts.isVisible(), "a late device-login event must preserve account management");
     await page.getByRole("button", { name: "独立 Firefox", exact: true }).click();
-    await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).waitFor();
+    await page.getByRole("tab", { name: "Firefox", exact: true, selected: true }).waitFor();
+    assert.equal(await back.count(), 0, "a manual visit must not offer an unrelated login terminal");
     assert.ok(!await retry.isVisible(), "manual Firefox opens do not inherit stale failures");
     assert.equal(page.context().pages().length, 1);
     assert.deepEqual(errors, []);

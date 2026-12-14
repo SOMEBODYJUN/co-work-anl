@@ -66,6 +66,7 @@ import { AppUpdateButton, useAppUpdates } from "./app-updates";
 import "./appearance.css";
 import { stopAndExit } from "./quit";
 import { guestCapability } from "./guest-capabilities.mjs";
+import { DesktopWorkspace } from "./desktop-workspace";
 
 // Rarely used or heavy views load on first use (audit UI-3): the terminal
 // and remote display (xterm, noVNC) once the home has painted, the others
@@ -1704,8 +1705,8 @@ function App() {
         }
         return;
       }
-      // The guest owns a standalone browser's address bar, tabs and shortcuts.
-      if (desktopOpen && desktopApp === "firefox" && event.target.closest?.(".remote-view")) return;
+      // Inside either desktop app, shortcuts belong to the guest window.
+      if (desktopOpen && event.target.closest?.(".remote-view")) return;
       if (macGuest && !showHome && !desktopOpen && !terminal && event.target.closest?.(".mac-claude-frame")) return;
       let handle;
       if (k === "o") {
@@ -2227,6 +2228,35 @@ function App() {
         {dialogs}
       </>
     );
+  const pairedDesktop = desktopApp === "firefox" || (system === "debian-13" && nativeAvailable() && !isCloudWorkbench());
+  const expandDesktopSidebar = () => persist("cage-sidebar-collapsed", false, setSidebarCollapsed);
+  const openDesktopFromSidebar = (event, app) => {
+    if (event?.detail > 0 && (app === "firefox" || pairedDesktop)) {
+      event.currentTarget.blur();
+      if (desktopOpen && desktopApp === app && !settingsOpen && !managementPage) remote.current?.focus();
+    }
+    showDesktop(app, app === "firefox" ? false : undefined);
+  };
+  const desktopPane = (app, paneActive, commands) => {
+    const visible = paneActive && !settingsOpen && !managementPage;
+    if (app === "firefox") return <Firefox
+      status={status} active={paneActive} visible={visible} commands={commands}
+      remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
+      onReturn={firefoxReturn ? () => {
+        setFirefoxReturnTerminal("");
+        setRetryFirefoxLogin(false);
+        void select(firefoxReturn.id);
+      } : undefined}
+    />;
+    return <ChatGPTDesktop
+      uploads={desktopFiles.uploads} onProjectOpened={() => refreshStatus.current?.()}
+      status={status} active={paneActive} visible={visible} commands={commands} unifiedToolbar={pairedDesktop}
+      remoteRef={remote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
+      onConfirm={confirm} onDetails={() => setDetails(true)}
+      sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}
+    />;
+  };
+
   return (
     <SafetyChecklistContext.Provider value={() => setSafetyOpen(true)}>
     <EnvironmentRestartContext.Provider value={running && !busy && !startRequest ? restartEnvironment : null}>
@@ -2300,8 +2330,8 @@ function App() {
             }}
             desktopOpen={!managementPage && desktopOpen}
             desktopApp={desktopApp}
-            onChatGPTDesktop={() => showDesktop("chatgpt")}
-            onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => showDesktop("firefox") : undefined}
+            onChatGPTDesktop={event => openDesktopFromSidebar(event, "chatgpt")}
+            onFirefox={nativeAvailable() && !isCloudWorkbench() ? event => openDesktopFromSidebar(event, "firefox") : undefined}
             onEditor={openEditor}
             onSettings={openSettings}
             onAccountConfirm={confirm}
@@ -2378,29 +2408,14 @@ function App() {
           <main className={`workspace ${split ? "workspace-split" : ""}`} ref={workspaceBox} hidden={Boolean(managementPage)}
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
-            <Suspense fallback={desktopOpen ? quiet : null}>
-            {!storageRecovery && desktopOpen && desktopApp === "chatgpt" && <ChatGPTDesktop
-              uploads={desktopFiles.uploads}
-              onProjectOpened={() => refreshStatus.current?.()}
-              status={status} visible={!settingsOpen && !managementPage} remoteRef={remote}
-              onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
-              onConfirm={confirm} onDetails={() => setDetails(true)}
-              onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => showDesktop("firefox") : undefined}
-              sidebarCollapsed={sidebarCollapsed}
-              onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)}
-            />}
-            {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
-              status={status} visible={!settingsOpen && !managementPage} remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
-              returnToLogin={Boolean(firefoxReturn)}
-              onChatGPT={() => showDesktop("chatgpt")}
-              onReturn={() => {
-                setFirefoxReturnTerminal("");
-                setRetryFirefoxLogin(false);
-                if (firefoxReturn) void select(firefoxReturn.id);
-                else showDesktop("chatgpt");
-              }} sidebarCollapsed={sidebarCollapsed}
-              onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)} />}
-            </Suspense>
+            {!storageRecovery && desktopOpen && (pairedDesktop ? <DesktopWorkspace
+              active={desktopApp} onSelect={app => {
+                if (app === "chatgpt" && !firefoxReturnTerminal) setRetryFirefoxLogin(false);
+                showDesktop(app);
+              }} onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
+              sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
+              {desktopPane}
+            </DesktopWorkspace> : <Suspense fallback={quiet}>{desktopPane(desktopApp, true)}</Suspense>)}
             {status.environment_update_required && !busy && (
               <div className="environment-update-banner" role="status">
                 <span>{status.environment_update_error || "环境组件需要更新。请先保存编辑器中的文件。"}</span>

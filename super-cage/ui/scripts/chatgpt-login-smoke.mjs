@@ -58,7 +58,7 @@ try {
   await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
   await firefox.getByRole("button", { name: "下载并安装 Firefox" }).waitFor();
   await firefox.getByText("登录交接未完成。请确认 Firefox 已打开，再返回 ChatGPT / Codex 重新发起登录。").waitFor();
-  await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).click();
+  await page.getByRole("tab", { name: "ChatGPT / Codex", exact: true }).click();
   await desktop.waitFor();
   await sendState({ desktopFocus: true, desktopApp: "firefox" });
   await firefox.waitFor();

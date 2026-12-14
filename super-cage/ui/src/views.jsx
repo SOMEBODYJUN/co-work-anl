@@ -1,6 +1,7 @@
 import { isMac, terminalModifier } from "./platform.mjs";
 import React, {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useImperativeHandle,
@@ -54,6 +55,13 @@ export const RemoteView = forwardRef(function RemoteView(
     displayResize = useRef();
   current.current = { visible: screenVisible && focused, keyboard, guestPlatform, systemClipboard, tabId, onStatus, onFallback, zoom };
   const failures = useRef(0);
+  const canFocus = () => {
+    const target = document.activeElement;
+    if (desktop && ["/chatgpt-desktop", "/firefox"].includes(desktopPath)) {
+      return target === document.body || box.current?.contains(target);
+    }
+    return !target?.closest(".chrome");
+  };
   // A stream kept from the previous visit shows its picture at once.
   const [connection, setConnection] = useState(() =>
     displaySessions.get(displayKey(desktop, desktopPath))?.state === "connected" ? "connected" : "connecting"),
@@ -63,6 +71,7 @@ export const RemoteView = forwardRef(function RemoteView(
   useEffect(() => { input.current?.cancelCopy(); }, [copyScope]);
   useImperativeHandle(ref, () => ({
     focus: () => rfb.current?.focus(),
+    releaseKeys: () => input.current?.releaseKeys(),
     edit: (action) =>
       input.current?.focused()
         ? input.current?.edit(action)
@@ -74,7 +83,8 @@ export const RemoteView = forwardRef(function RemoteView(
     transfer: () =>
       onFallback(input.current?.text() || "", "可在此使用本机复制、粘贴。"),
   }));
-  useEffect(() => {
+  // Reattach a retained canvas before paint so a warm switch has no empty frame.
+  useLayoutEffect(() => {
     if (!screenVisible) return;
     const container = box.current;
     if (!container) return;
@@ -170,7 +180,7 @@ export const RemoteView = forwardRef(function RemoteView(
             onStatus: text => current.current.onStatus(text),
             onFallback: () => current.current.onStatus("剪贴板传递未完成。请重新复制文本，点击 Firefox 中的输入框后使用粘贴快捷键。"),
           });
-          if (active() && !document.activeElement?.closest(".chrome")) client.focus();
+          if (active() && canFocus()) client.focus();
           return;
         }
         // Back after a long hide: the guest has lowered its refresh rate, and
@@ -268,7 +278,7 @@ export const RemoteView = forwardRef(function RemoteView(
           onStatus: (t) => current.current.onStatus(t),
           onFallback: (...args) => current.current.onFallback(...args),
         });
-        if (current.current.visible && !document.activeElement?.closest(".chrome")) client.focus();
+        if (current.current.visible && canFocus()) client.focus();
       },
       lost() {
         if (disposed) return;
@@ -296,7 +306,7 @@ export const RemoteView = forwardRef(function RemoteView(
   }, [attempt, screenVisible, desktop, desktopPath, standalone]);
   useEffect(() => {
     if (focused && screenVisible && connection === "connected") {
-      const t = setTimeout(() => { if (!document.activeElement?.closest(".chrome")) rfb.current?.focus(); }, 80);
+      const t = setTimeout(() => { if (canFocus()) rfb.current?.focus(); }, 80);
       return () => clearTimeout(t);
     }
   }, [focused, screenVisible, connection]);

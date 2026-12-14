@@ -721,6 +721,11 @@ export function installRemoteInput(
     receiveCopy,
     readAndPaste,
     paste,
+    releaseKeys() {
+      release();
+      // Reset the display keyboard too: it tracks keys sent directly by noVNC.
+      transport.setKeyboardTarget(target);
+    },
     text: () => lastText,
     edit(action) {
       if (composing) return false;
