@@ -4,9 +4,11 @@ import { startDisplay } from "./rfb-wire-fixture.mjs";
 
 const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
   extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true, displayControl: true,
+  size: { width: 240, height: 160 },
 });
 let text = "synthetic-authorization-code-1234";
 let pendingRead;
+let readStarted = false;
 const copied = [];
 let statusDelay;
 let running = false;
@@ -17,7 +19,10 @@ const { browser, page, state, errors } = await createWorkbench({
   nativeRequest: request => {
     if (request.action === "clipboardRevision") return 1;
     if (request.action === "clipboardSyncRead") return { text: "other desktop clipboard", revision: 1 };
-    if (request.action === "clipboardReadContent") return pendingRead ?? { text };
+    if (request.action === "clipboardReadContent") {
+      readStarted = true;
+      return pendingRead ?? { text };
+    }
     if (request.action === "clipboardSyncWrite") { copied.push(request.text); return { revision: 2 }; }
     return true;
   },
@@ -55,7 +60,7 @@ const until = async predicate => {
     if (predicate()) return;
     await page.waitForTimeout(20);
   }
-  assert(predicate(), "Firefox clipboard operation did not arrive");
+  assert(predicate(), "Firefox workbench fixture did not receive the expected event");
 };
 try {
   const firefoxTab = page.getByRole("tab", { name: "Firefox", exact: true });
@@ -110,13 +115,17 @@ try {
 
   // A screenshot on the host clipboard is rejected by the text-only pane.
   // Release Ctrl and queue Enter before the host has replied to the read.
+  await firefox.getByLabel("Firefox 输入").focus();
   display.stats.keys.length = 0;
   let finishRead;
+  readStarted = false;
   pendingRead = new Promise(resolve => { finishRead = resolve; });
   await page.keyboard.press("Control+v");
+  await until(() => readStarted);
   await page.keyboard.press("Enter");
+  const rejection = page.getByText("Firefox 目前支持粘贴文本，请复制文本后重试").waitFor();
   finishRead({ png: "synthetic-image" });
-  await page.getByText("Firefox 目前支持粘贴文本，请复制文本后重试").waitFor();
+  await rejection;
   pendingRead = null;
   await page.keyboard.press("a");
   await until(() => display.stats.keys.some(key => key.symbol === 97 && !key.down));
@@ -175,9 +184,11 @@ try {
   await page.setViewportSize({ width: 620, height: 720 });
   const toolbar = page.locator(".desktop-workspace-bar");
   const narrowHeight = (await toolbar.boundingBox()).height;
+  const firefoxLeft = (await firefoxTab.boundingBox()).x;
   assert.ok(narrowHeight <= 48);
   await chatgptTab.click();
   assert.equal((await toolbar.boundingBox()).height, narrowHeight, "switching panes must not move the picture at narrow widths");
+  assert.equal((await firefoxTab.boundingBox()).x, firefoxLeft, "selecting a different tab must not move the switch targets");
   await firefoxTab.click();
   const more = page.getByLabel("更多操作");
   await more.focus();

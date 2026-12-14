@@ -56,6 +56,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.desktop-workspace-tabs button { font-weight: 600; }
 .desktop-workspace-tabs button svg,
 .desktop-workspace-commands > button svg { flex: none; }
 .desktop-workspace-tabs button span {
@@ -66,7 +67,6 @@
   background: var(--surface);
   border-color: var(--line);
   box-shadow: inset 0 -2px var(--clay-ink);
-  font-weight: 600;
 }
 .desktop-workspace-tabs button:hover,
 .desktop-workspace-commands > button:hover,
@@ -95,16 +95,23 @@
   min-height: 28px;
   white-space: nowrap;
 }
+.desktop-workspace-more-items > button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-secondary);
+}
+.desktop-workspace-more-items > button:is(:hover, :focus-visible):not(:disabled) { background: var(--soft); }
 .desktop-workspace-zoom {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: var(--fs-secondary);
 }
-@container (max-width: 440px) {
+@container (max-width: 31em) {
   .desktop-workspace-commands > button span { display: none; }
 }
-@container (max-width: 310px) {
+@container (max-width: 22em) {
   .desktop-workspace-tabs button { padding-inline: 5px; }
   .desktop-workspace-tabs button svg { display: none; }
 }

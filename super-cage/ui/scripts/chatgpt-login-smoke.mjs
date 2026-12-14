@@ -71,6 +71,18 @@ try {
 
   await sendState({ desktopFocus: true, desktopApp: "chatgpt" });
   await desktop.waitFor();
+  await page.getByRole("tab", { name: "Firefox", exact: true }).click();
+  await firefox.waitFor();
+  await retryHint.waitFor({ state: "hidden" });
+  await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
+  await retryHint.waitFor();
+  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await desktop.waitFor();
+  await page.getByRole("tab", { name: "Firefox", exact: true }).click();
+  await firefox.waitFor();
+  await retryHint.waitFor({ state: "hidden" });
+  await page.getByRole("tab", { name: "ChatGPT / Codex", exact: true }).click();
+  await desktop.waitFor();
 
   // The callback wins even if a previous CLI login publishes a retry late.
   state.tabs.at(-1).title = "设备登录已结束";

@@ -132,8 +132,7 @@ function App() {
   const [desktopOpen, setDesktopOpen] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
   const desktopFocusRevision = useRef(0);
-  const [retryFirefoxLogin, setRetryFirefoxLogin] = useState(false);
-  const [firefoxReturnTerminal, setFirefoxReturnTerminal] = useState("");
+  const [firefoxLogin, setFirefoxLogin] = useState({ terminal: "", retry: false });
   const pendingDeviceLogin = useRef(null);
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
   const [terminalChoice, setTerminalChoice] = useState(null);
@@ -251,7 +250,7 @@ function App() {
   // changing its tab ID. Leaving it cancels only the pending focus change.
   const deviceLoginOrigin = status?.ready && terminal && !showHome && !settingsOpen && !managementPage ? active : "";
   React.useLayoutEffect(() => () => { pendingDeviceLogin.current = null; }, [deviceLoginOrigin]);
-  const firefoxReturn = firefoxReturnTerminal && tabs.find(tab => tab.id === firefoxReturnTerminal && tab.kind === "terminal");
+  const firefoxReturn = firefoxLogin.terminal && tabs.find(tab => tab.id === firefoxLogin.terminal && tab.kind === "terminal");
   // An optional client's install, update or removal reports progress too (phase "agent"): it is no environment install.
   const setupProgress = status?.job?.setup_progress && status.job.setup_progress.phase !== "agent" && (busy || status.job.error);
   const sessionList = useCLISessions(Boolean(status && !busy && !storageRecovery && guestCapability(status, "terminal")), windowVisible, "codex");
@@ -521,10 +520,14 @@ function App() {
       browserDismissed.current = true;
       rememberTerminalFocus(null);
       pendingDeviceLogin.current = null;
-      if (app === "firefox" && returnTerminal !== undefined) setFirefoxReturnTerminal(returnTerminal);
+      setFirefoxLogin(previous => {
+        if (app === "chatgpt") {
+          return previous.terminal || !previous.retry ? previous : { ...previous, retry: false };
+        }
+        return { terminal: returnTerminal ?? previous.terminal, retry: retryLogin ?? previous.retry };
+      });
       setDesktopApp(app);
       setManagementPage("");
-      if (app === "firefox" && retryLogin !== undefined) setRetryFirefoxLogin(retryLogin);
     }
     setSettingsOpen(false);
     setHome(false);
@@ -2241,10 +2244,9 @@ function App() {
     const visible = paneActive && !settingsOpen && !managementPage;
     if (app === "firefox") return <Firefox
       status={status} active={paneActive} visible={visible} commands={commands}
-      remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
+      remoteRef={remote} onStatus={notify} retryLogin={firefoxLogin.retry}
       onReturn={firefoxReturn ? () => {
-        setFirefoxReturnTerminal("");
-        setRetryFirefoxLogin(false);
+        setFirefoxLogin({ terminal: "", retry: false });
         void select(firefoxReturn.id);
       } : undefined}
     />;
@@ -2409,10 +2411,8 @@ function App() {
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
             {!storageRecovery && desktopOpen && (pairedDesktop ? <DesktopWorkspace
-              active={desktopApp} onSelect={app => {
-                if (app === "chatgpt" && !firefoxReturnTerminal) setRetryFirefoxLogin(false);
-                showDesktop(app);
-              }} onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
+              active={desktopApp} onSelect={app => showDesktop(app)}
+              onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
               sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
               {desktopPane}
             </DesktopWorkspace> : <Suspense fallback={quiet}>{desktopPane(desktopApp, true)}</Suspense>)}
