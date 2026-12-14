@@ -1630,6 +1630,7 @@
 | --- | --- | --- | --- |
 | E835 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [DD1-ONE-STEP-CONVEX · C522 闭凸目标的全局一步 DD1](topics/dd2/one_step_point_convergence.md#dd1-one-step-convex) | C522-v1：有限维闭凸S、固定λ,ℓ、完整近端全域覆盖、原真残差和最近锚。正环带余量严格。L≥1/2 加平方根积分给点收敛与投影有限长，原长可无限。L<1/2 无需积分，实际有限长且 R 线性。；**derived-checked** |
 | E836 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | limits → [DD1-ONE-STEP-SCALAR-OBSTRUCTION · C523 原 DD1 单步标量的长程障碍](topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability) | C523-v1：原L,D及可选目标Q允许的非可和下降距离列具有平面闭图逃逸实现。同一闭S同一输入上匹配单步标量的一对完整图分别全选点收敛和存在不收敛选择，收敛图通过论文两步门。限制标量控制。；**derived-checked** |
+| E841 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | limits → [DD1-SINGLE-VALUED-CRITICAL · C528 连续单值预解式的两个临界余量端点](topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical) | C528-v1：每个 λ>0 和 0<L<1/2 的紧凸 Hilbert 例。全域连续单值预解式满足全图真残差和原锚定缺陷。最紧区间余量线性阶时范数收敛可伴随无限长与非 R 线性，二次阶时有界降距轨道可无弱极限。；**candidate** |
 
 ## 固定度量 DD1
 

@@ -4679,3 +4679,11 @@
 - **Status**：`derived-checked`。独立核查完整极小化近端、矩阵秩和真残差、能量支与第三支、比较级数的发散及耦合势的尾长。
 - **Exact Statement / Evidence**：[完整证据](research/topics/dd2/top_tier_track3_holder.md#track-3-2)。带冗余的一致线性观测采用 p 次幂饱和损失，5/2≤p<3，线性误差界在每个解处失效，最佳 Hölder 指数为 1/(p−1)。显式固定步长下完整近端轨道有限长并收敛到初值的仿射投影。固定零缺陷与该 Hölder 模时比较级数发散，而 DD2 耦合势给有限尾长。
 - **Scope**：假设一致数据，原变量欧氏度量，固定步长下的全域唯一近端。零缺陷下的比较分离不排除保留正锚或 KL 的独立收敛证明。
+
+<a id="c528"></a>
+## C528-v1 · 连续单值预解式下的临界余量反例
+
+- **Status**：`candidate`。两条构造及全图自检已完成，等待作者验收。
+- **Exact Statement / Evidence**：[两种余量、显式预解式及证明](research/topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical)。每个固定近端参数 λ>0 和 0<L<1/2 均有两例。实 Hilbert 空间上的预解式范数连续、处处存在且唯一，零集紧凸，全图满足 DD1 真残差与锚定缺陷。最紧区间余量为线性阶时原轨道范数收敛、无限长且不 R 线性。余量为二次阶时有界轨道降距到零，却无弱极限。
+- **Dependencies**：[原紧凸盒轨道](research/topics/dd2/hilbert_critical_margin.md#dd1-hcm-witness) 给出严格端点与负法向内积。正文用连续权重构造全域映射，并对每个输出的全部原像取下确界。
+- **Scope**：给出连续单值预解式类的两个端点。原算子闭图，允许空值及多值。个别算子的必要性、预解式同胚及连续单值原算子的情形均未纳入。
