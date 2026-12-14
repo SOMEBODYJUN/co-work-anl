@@ -4687,3 +4687,10 @@
 - **Exact Statement / Evidence**：[两种余量、显式预解式及证明](research/topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical)。每个固定近端参数 λ>0 和 0<L<1/2 均有两例。实 Hilbert 空间上的预解式范数连续、处处存在且唯一，零集紧凸，全图满足 DD1 真残差与锚定缺陷。最紧区间余量为线性阶时原轨道范数收敛、无限长且不 R 线性。余量为二次阶时有界轨道降距到零，却无弱极限。
 - **Dependencies**：[原紧凸盒轨道](research/topics/dd2/hilbert_critical_margin.md#dd1-hcm-witness) 给出严格端点与负法向内积。正文用连续权重构造全域映射，并对每个输出的全部原像取下确界。
 - **Scope**：给出连续单值预解式类的两个端点。原算子闭图，允许空值及多值。个别算子的必要性、预解式同胚及连续单值原算子的情形均未纳入。
+
+<a id="c529"></a>
+## C529-v1 · 统一本质 1：距离剖面与曲率补偿
+
+- **Status**：`derived-checked`。两路独立推导核对割线恒等式、曲率范围、局部支撑、最坏率和取等几何。
+- **Exact Statement / Evidence**：[剖面与锚定读数](research/topics/common_structure/ppa_distance_profile.md#ppa-distance-profile)、[锐利两段补偿](research/topics/common_structure/ppa_distance_profile.md#ppa-profile-sharp-threshold)。固定非空闭目标、实 Hilbert 空间、同一近端边和正输入距离。若归一化剖面给截距上界、最近锚缺陷上界以及移位凹性，则有带曲率的两段距离率。一般闭集使用全轴移位凹性，闭凸目标只需步长段上的移位凹性。闭凸剖面给出严格临界门的取等，扩距区的完整最坏距比另含 Lipschitz 约束。
+- **Scope**：锐性是共享数据的几何层结论。真误差界须核完整输出纤维，单边结果不自动给出近端覆盖、统一留域、点收敛或完整算子类的轨道锐性。与 C381 的锚恒等式相容，C496 的固定目标芽分类另有其量词。

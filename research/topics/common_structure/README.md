@@ -5,6 +5,8 @@
 
 从原算子图出发，找出单调性与正则性各自约束的变化及其在原步中的共同机制。已有收敛定理用于候选成形后的覆盖检验，下面的旧路线和反例用于核对候选的适用范围。[现行研究任务](GPT_PRO_M_RESEARCH_PROMPT.md)
 
+[C529 · 统一本质 1：近端步的距离剖面](ppa_distance_profile.md)统一读取完整真残差界、DD 最近锚斜率、RLEB 零锚反射和换锚盈余。曲率下界给锐利的两段补偿，等号可由闭凸距离剖面实现。输出端切锥判据和凸射线的步长分界给出模型核验方式。
+
 [C395 · 直线投影四边形的不变量](folded_projection_quadrilateral.md)从原图方向边界与半径边界导出定长比。在平方预算下，折返锚区间嵌套给点极限，且普通长度发散。
 
 [C397 · 非线性 RL--GMSR 补偿](nonlinear_modulus_compensation.md)把 \(\omega\) 与完整残差 gauge \(\psi\) 合成为 \(\Phi(t)=\psi(B(t)/\lambda)\)，以点态余量 \(\tau_{\rm eff}(t)=1-\Phi(t)/t\) 和 \(\sum_jB(\Phi^{\circ j}(t))\) 取代固定线性因子。它同时证明完整图量词下固定 \(A:d(y,S)\le\kappa d(x,S)\) 强制线性真残差下界，并区分 GMSR、metric regularity、选定图值和残差下确界。
