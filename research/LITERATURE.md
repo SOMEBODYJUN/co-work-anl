@@ -1,5 +1,7 @@
 # 一手文献事实与本项目的定理导入
 
+顶刊路线图的[定理对比表](comparisons/DD_TOP_TIER_THEOREM_COMPARISON.md#track-4-1) 逐项定位 Luke–Tam、Evens 等两篇论文、Alcantara v2 与 Brito–Lara–Yuan 的定理，并给出严格松弛下的无限长轨道以及同参数临界 CP 的比较证明。
+
 <a id="lit-dd-retraction-priority"></a>
 ## 连续极限回缩的直接先例与 DD 正文筛选
 
