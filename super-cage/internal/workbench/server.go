@@ -43,6 +43,7 @@ type Server struct {
 	desktopViews                                     displayViewDemand
 	desktopDisplayUpdate                             func(bool) error
 	browserViews                                     displayViewDemand
+	firefoxViews                                     displayViewDemand
 	browserClears                                    browserClearTracker
 	desktopStatus                                    desktopStatusCache
 	chatgptDesktopCache                              desktopStatusCache

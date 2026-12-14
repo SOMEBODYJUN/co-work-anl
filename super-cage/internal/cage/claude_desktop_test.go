@@ -35,6 +35,8 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 			{"chatgpt-other-path", "https://chatgpt.com/auth/login-help", "/new", "", false, false, true},
 			{"chatgpt-platform-docs", "https://platform.openai.com/docs", "/new", "", false, false, true},
 			{"chatgpt-firefox-login", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"chatgpt-firefox-missing-context", "https://auth.openai.com/oauth/authorize?state=private-test-value", "/desktop-focus", "", false, false, true},
+			{"codex-authorization-stdin", "https://auth.openai.com:443/oauth/authorize?state=private-test-value%2B42&redirect_uri=http%3A%2F%2Flocalhost", "", "", false, false, false},
 			{"chatgpt-firefox-gio-login", "https://auth.openai.com/oauth/authorize?state=private-test-value%2B%23&redirect_uri=codex%3A%2F%2Flogin", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-gio-google", "https://accounts.google.com/o/oauth2/v2/auth?state=private-test-value", "/desktop-focus", "", false, false, true},
 			{"chatgpt-firefox-gio-http", "http://chatgpt.com/auth/login?state=private-test-value", "/desktop-focus", "", true, false, true},
@@ -62,6 +64,7 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				continue // Only the desktop application runs in this session.
 			}
 			t.Run(identity+"/"+tc.name, func(t *testing.T) {
+				viaAuthorizationStdin := tc.name == "codex-authorization-stdin"
 				dir := t.TempDir()
 				type request struct {
 					Path, Auth, URL, Login, DesktopApp string
@@ -128,7 +131,7 @@ exec "$TEST_NODE" "$@"
 				script = strings.ReplaceAll(script, "/usr/bin/node", "\"$TEST_NODE\"")
 				script = strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-open", filepath.Join(dir, "cage-chatgpt-open"))
 				runtime := ""
-				if tc.app || tc.url == "--codex-device-login" {
+				if tc.app || tc.url == "--codex-device-login" || viaAuthorizationStdin {
 					runtime = filepath.Join(dir, "cage-runtime")
 					if err := os.Symlink(dir, runtime); err != nil {
 						t.Fatal(err)
@@ -160,6 +163,10 @@ esac
 				}
 				args = append(args, tc.url)
 				cmd := exec.Command("sh", args...)
+				if viaAuthorizationStdin {
+					cmd = exec.Command("sh", "-c", script, "open", "--codex-authorization")
+					cmd.Stdin = strings.NewReader(tc.url + "\n")
+				}
 				if strings.HasSuffix(tc.name, "firefox-callback") {
 					// Feed the real return handler as the socket service would.
 					opener := filepath.Join(dir, "cage-open")
@@ -171,7 +178,9 @@ esac
 					cmd.Stdin = strings.NewReader(tc.url + "\n")
 				}
 				env := append(os.Environ(), "PATH="+dir+":"+os.Getenv("PATH"), "TEST_NODE="+node, "TEST_IDENTITY="+identity, "CALLBACK_EXIT="+code, "CALLBACK_URL="+tc.url, "XDG_RUNTIME_DIR="+runtime, "HOME="+dir, "TMPDIR="+dir)
-				if identity == "cage" && tc.app {
+				if tc.name == "chatgpt-firefox-missing-context" {
+					env = append(env, "XDG_RUNTIME_DIR=", "XDG_CURRENT_DESKTOP=")
+				} else if identity == "cage" && tc.app {
 					// The real desktop launches the opener via client_runtime.
 					// Both paths are aliases by the time the app sees them.
 					opener := filepath.Join(dir, "cage-open")
@@ -202,8 +211,8 @@ exec "$BROWSER" "$1"
 						t.Fatalf("expected one intact callback at the app, got %q: %v", calls, err)
 					}
 				}
-				if tc.app || tc.url == "--codex-device-login" {
-					wantStart := tc.path == "/desktop-focus" && (!tc.fail || unavailable)
+				if tc.app || tc.url == "--codex-device-login" || viaAuthorizationStdin {
+					wantStart := viaAuthorizationStdin || tc.path == "/desktop-focus" && (!tc.fail || unavailable)
 					if _, err := os.Stat(filepath.Join(dir, "firefox-started")); (err == nil) != wantStart {
 						t.Fatalf("expected Firefox start %v: %v", wantStart, err)
 					}
@@ -263,7 +272,7 @@ printf '%s\n' '[Default Applications]' 'x-scheme-handler/http=other.desktop;' \
 cp "$XDG_CONFIG_HOME/mimeapps.list" "$HOME/original"
 cat > "$HOME/gio-open" <<'HANDLER'
 #!/bin/sh
-"$HOME/cage-open" "$@"
+XDG_RUNTIME_DIR= XDG_CURRENT_DESKTOP= "$HOME/cage-open" --chatgpt-web "$@"
 echo "$?" > "$HOME/status"
 HANDLER
 chmod 0700 "$HOME/gio-open"
@@ -281,7 +290,7 @@ dbus-update-activation-environment() {
 }
 `
 	session := strings.NewReplacer("/run/cage-desktop", runtime,
-		"/usr/local/bin/cage-open", filepath.Join(dir, "gio-open")).Replace(desktopSession)
+		"/usr/local/bin/cage-chatgpt-web", filepath.Join(dir, "gio-open")).Replace(desktopSession)
 	return exec.CommandContext(t.Context(), "bash", "-c", fixture+session, "session", "chatgpt")
 }
 

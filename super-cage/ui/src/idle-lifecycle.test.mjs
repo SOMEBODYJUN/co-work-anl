@@ -217,7 +217,7 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     nativeAvailable,
     isCloudWorkbench,
     displayKey: () => "test-display",
-    displaySessions: { release() {} },
+    displaySessions: { get() {}, release() {} },
     ProxyYAMLInput: ComponentStub,
     NetworkExplanation: ComponentStub,
     EmptyState: ComponentStub,

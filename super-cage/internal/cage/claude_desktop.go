@@ -25,7 +25,13 @@ var browserLogin string
 
 func guestOpenScript() string {
 	return browserScienceScript() + "sudo tee /usr/local/lib/browser-login.mjs >/dev/null <<'CAGE_BROWSER_LOGIN'\n" + browserLogin + "\nCAGE_BROWSER_LOGIN\n" +
-		"sudo tee /usr/local/bin/cage-open >/dev/null <<'CAGE_OPEN_URL'\n" + guestOpen + "\nCAGE_OPEN_URL\nsudo chmod 0755 /usr/local/bin/cage-open\nsudo ln -sf /usr/local/bin/cage-open /usr/local/bin/xdg-open\n"
+		"sudo tee /usr/local/bin/cage-open >/dev/null <<'CAGE_OPEN_URL'\n" + guestOpen + "\nCAGE_OPEN_URL\n" + `sudo tee /usr/local/bin/cage-chatgpt-web >/dev/null <<'CAGE_CHATGPT_WEB'
+#!/bin/sh
+exec /usr/local/bin/cage-open --chatgpt-web "$@"
+CAGE_CHATGPT_WEB
+sudo chmod 0755 /usr/local/bin/cage-open /usr/local/bin/cage-chatgpt-web
+sudo ln -sf /usr/local/bin/cage-open /usr/local/bin/xdg-open
+`
 }
 
 func ClaudeDesktopInstallScript() string {

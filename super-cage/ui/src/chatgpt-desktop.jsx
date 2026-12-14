@@ -26,6 +26,7 @@ export function ChatGPTDesktop({
   onFallback,
   onConfirm,
   onDetails,
+  onFirefox,
   onExpand,
   sidebarCollapsed,
 }) {
@@ -215,6 +216,7 @@ export function ChatGPTDesktop({
         onExpand={onExpand}
         showDeviceCheck={false}
       >
+        {canPrepareFirefox && onFirefox && <button className="quiet-button" onClick={onFirefox}>切到 Firefox</button>}
         {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={async () => {
           if (!desktop.running || await onConfirm({
             title: "更新 ChatGPT？",

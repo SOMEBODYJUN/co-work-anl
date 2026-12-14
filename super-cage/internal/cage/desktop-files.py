@@ -21,7 +21,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 LIMIT = 2 * 1024 ** 3
 PORTAL = 'org.freedesktop.portal.FileChooser'
 ROOT = '/org/freedesktop/portal/desktop'
-WEB_OPENER = '/usr/local/bin/cage-open'
+WEB_OPENER = '/usr/local/bin/cage-chatgpt-web'
 
 
 def image_context():

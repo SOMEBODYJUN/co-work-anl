@@ -89,8 +89,10 @@ const TerminalPending = lazyNamed(loadViews, "TerminalPending");
 const SettingsPanel = lazyNamed(loader(() => import("./settings")), "SettingsPanel");
 const TailscalePanel = lazyNamed(loader(() => import("./tailscale")), "TailscalePanel");
 const MacOSAppWindow = lazyNamed(loader(() => import("./macos-claude-window")), "MacOSAppWindow");
-const ChatGPTDesktop = lazyNamed(loader(() => import("./chatgpt-desktop")), "ChatGPTDesktop");
-const Firefox = lazyNamed(loader(() => import("./firefox")), "Firefox");
+const loadChatGPTDesktop = loader(() => import("./chatgpt-desktop"));
+const ChatGPTDesktop = lazyNamed(loadChatGPTDesktop, "ChatGPTDesktop");
+const loadFirefox = loader(() => import("./firefox"));
+const Firefox = lazyNamed(loadFirefox, "Firefox");
 const BrowserSettingsPage = lazyNamed(loader(() => import("./browser-settings")), "BrowserSettingsPage");
 const ProjectDialog = lazyNamed(loader(() => import("./project-dialog")), "ProjectDialog");
 const SafetyPanel = lazyNamed(loader(() => import("./safety")), "SafetyPanel");
@@ -99,7 +101,10 @@ const CodexSessionPane = lazyNamed(loader(() => import("./codex-session-pane")),
 // Fetch the terminal and display code while the workbench is idle, so opening
 // one does not wait for it.
 const preloadViews = () => {
-  const start = () => { void loadViews().catch(() => {}); };
+  const start = () => {
+    void loadViews().catch(() => {});
+    if (nativeAvailable() && !isCloudWorkbench()) void Promise.allSettled([loadChatGPTDesktop(), loadFirefox()]);
+  };
   if (typeof requestIdleCallback === "function") requestIdleCallback(start, { timeout: 2000 });
   else setTimeout(start, 300);
 };
@@ -505,7 +510,7 @@ function App() {
     setSettingsSection(section);
     setSettingsOpen(true);
   };
-  const showDesktop = (app, retryLogin = false, returnTerminal = pendingDeviceLogin.current?.id) => {
+  const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id) => {
     if (app === "firefox" || app === "chatgpt") {
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
@@ -515,23 +520,22 @@ function App() {
       browserDismissed.current = true;
       rememberTerminalFocus(null);
       pendingDeviceLogin.current = null;
-      if (app === "chatgpt") setFirefoxReturnTerminal("");
-      else if (returnTerminal !== undefined) setFirefoxReturnTerminal(returnTerminal);
+      if (app === "firefox" && returnTerminal !== undefined) setFirefoxReturnTerminal(returnTerminal);
       setDesktopApp(app);
       setManagementPage("");
-      setRetryFirefoxLogin(app === "firefox" && retryLogin);
+      if (app === "firefox" && retryLogin !== undefined) setRetryFirefoxLogin(retryLogin);
     }
     setSettingsOpen(false);
     setHome(false);
     setDesktopOpen(true);
   };
-  const openCodexDeviceLogin = async id => {
+  const openCodexDeviceLogin = async (id, url) => {
     const request = { id };
     pendingDeviceLogin.current = request;
     let retry = false;
     try {
-      const result = await api("/firefox/codex-device", {});
-      if (!result?.opened) throw new Error("未收到客机打开设备授权页的确认，请重试。");
+      const result = await api("/firefox/codex-device", url ? { url } : {});
+      if (!result?.opened) throw new Error("未收到 Firefox 打开授权页的确认，请重试。");
     } catch (error) {
       if (pendingDeviceLogin.current !== request) return;
       if (error.status !== 502 || !nativeAvailable() || isCloudWorkbench() || system !== "debian-13") {
@@ -2381,14 +2385,17 @@ function App() {
               status={status} visible={!settingsOpen && !managementPage} remoteRef={remote}
               onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
               onConfirm={confirm} onDetails={() => setDetails(true)}
+              onFirefox={nativeAvailable() && !isCloudWorkbench() ? () => showDesktop("firefox") : undefined}
               sidebarCollapsed={sidebarCollapsed}
               onExpand={() => persist("cage-sidebar-collapsed", false, setSidebarCollapsed)}
             />}
             {!storageRecovery && desktopOpen && desktopApp === "firefox" && <Firefox
               status={status} visible={!settingsOpen && !managementPage} remoteRef={remote} onStatus={notify} retryLogin={retryFirefoxLogin}
               returnToLogin={Boolean(firefoxReturn)}
+              onChatGPT={() => showDesktop("chatgpt")}
               onReturn={() => {
                 setFirefoxReturnTerminal("");
+                setRetryFirefoxLogin(false);
                 if (firefoxReturn) void select(firefoxReturn.id);
                 else showDesktop("chatgpt");
               }} sidebarCollapsed={sidebarCollapsed}
@@ -2507,7 +2514,8 @@ function App() {
                           setHerdrViews((previous) => ({ ...previous, [tab.id]: (previous[tab.id] || 0) + 1 }));
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
-                        onCodexDeviceLogin={() => openCodexDeviceLogin(tab.id)}
+                        onCodexDeviceLogin={nativeAvailable() && !isCloudWorkbench() && system === "debian-13"
+                          ? url => openCodexDeviceLogin(tab.id, url) : undefined}
                         onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
                         onControls={(control) =>
                           control

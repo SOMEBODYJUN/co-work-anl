@@ -107,7 +107,7 @@ wait() {
 			if tc.scenario == "no-browser-handler" {
 				handler = dir + "/missing"
 			}
-			start := strings.ReplaceAll(script, "/usr/local/bin/cage-open", handler)
+			start := strings.ReplaceAll(script, "/usr/local/bin/cage-chatgpt-web", handler)
 			cmd := exec.CommandContext(t.Context(), "bash", "-c", start, "session", "chatgpt")
 			cmd.Env = append(os.Environ(), "HOME="+dir, "scenario="+tc.scenario,
 				"XDG_CONFIG_HOME="+dir+"/.config", "XDG_DATA_HOME="+dir+"/.local/share",

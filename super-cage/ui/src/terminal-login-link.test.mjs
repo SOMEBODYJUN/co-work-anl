@@ -5,6 +5,7 @@ import {
   claudeLoginLink,
   isAgentLoginLink,
   isClaudeLoginLink,
+  isCodexAuthorizationLink,
 } from "./terminal-login-link.mjs";
 
 test("Claude login link validation remains strict and backward compatible", () => {
@@ -14,6 +15,26 @@ test("Claude login link validation remains strict and backward compatible", () =
   assert.equal(claudeLoginLink.test(valid), true);
   assert.equal(isClaudeLoginLink("https://claude.ai/chats"), false);
   assert.equal(isAgentLoginLink("https://claude.ai/chats"), false);
+});
+
+test("only official Codex authorization destinations use Firefox", () => {
+  for (const address of [
+    "https://auth.openai.com:443/oauth/authorize?state=private-fixture%2B42",
+    "https://chatgpt.com/api/auth/signin/openai/?next=%2Fcodex",
+    "https://platform.openai.com/auth/login",
+  ]) {
+    assert.equal(isCodexAuthorizationLink(address), true, address);
+    assert.equal(agentLoginLinkRegex().exec(address)?.[0], address);
+  }
+  for (const address of [
+    "http://auth.openai.com/oauth/authorize",
+    "https://auth.openai.com.evil.test/oauth/authorize",
+    "https://user@auth.openai.com/oauth/authorize",
+    "https://auth.openai.com:8443/oauth/authorize",
+    "https://auth.openai.com/oauth/authorize\n",
+    "https://chatgpt.com/c/123?next=/auth/login",
+    "https://platform.openai.com/docs",
+  ]) assert.equal(isCodexAuthorizationLink(address), false, address);
 });
 
 test("Mainstream and custom agent OAuth/device links are matched while untrusted and regular links are rejected", () => {

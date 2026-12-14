@@ -395,6 +395,8 @@ async function deviceLogin(format) {
   const opened = [];
   const firstOpen = Promise.withResolvers();
   const failFirst = format === "OSC 8";
+  const oauth = format === "OAuth";
+  const authorizationURL = oauth ? "https://auth.openai.com:443/oauth/authorize?state=private-fixture%2B42&redirect_uri=http%3A%2F%2Flocalhost%3A1455%2Fauth%2Fcallback" : "https://auth.openai.com/codex/device";
   const { browser, page, errors } = await createWorkbench({
     url, mockWebSockets: false,
     async beforeNavigate(page, state) {
@@ -406,6 +408,8 @@ async function deviceLogin(format) {
         };
       });
       await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: false } }));
+      await page.route("**/api/chatgpt-desktop", route => route.fulfill({ json: { installed: true, running: true, managed: true } }));
+      await page.route("**/api/chatgpt-desktop/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only" } }));
       await page.route("**/api/firefox/codex-device", async route => {
         opened.push(route.request().postDataJSON());
         await firstOpen.promise;
@@ -415,8 +419,7 @@ async function deviceLogin(format) {
       });
       await page.routeWebSocket("**/api/**", socket => {
         if (!socket.url().includes("/terminals/")) return socket.close();
-        const devicePage = "https://auth.openai.com/codex/device";
-        const link = format === "printed" ? devicePage : `\x1b]8;;${devicePage}\x07设备授权\x1b]8;;\x07`;
+        const link = format === "printed" ? authorizationURL : `\x1b]8;;${authorizationURL}\x07设备授权\x1b]8;;\x07`;
         socket.send(Buffer.from(link + "\r\n"));
       });
     },
@@ -437,7 +440,7 @@ async function deviceLogin(format) {
     };
     const firefox = page.getByRole("region", { name: "独立 Firefox" });
     const back = firefox.getByRole("button", { name: "返回登录终端" });
-    const retry = firefox.getByText("未能打开设备授权。", { exact: false });
+    const retry = firefox.getByText("未能在 Firefox 打开授权页。", { exact: false });
     const paint = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const sendDeviceRetry = async () => {
       await page.evaluate(() => {
@@ -463,10 +466,14 @@ async function deviceLogin(format) {
     }
     await firefox.waitFor();
     await retry.waitFor({ state: "hidden" });
+    if (oauth) {
+      await firefox.getByRole("button", { name: "切到 ChatGPT" }).click();
+      await page.getByRole("region", { name: "ChatGPT / Codex" }).getByRole("button", { name: "切到 Firefox" }).click();
+    }
     await back.click();
     await row.waitFor();
     await firefox.waitFor({ state: "hidden" });
-    assert.deepEqual(opened, failFirst ? [{}, {}] : [{}]);
+    assert.deepEqual(opened, failFirst ? [{}, {}] : oauth ? [{ url: authorizationURL }] : [{}]);
 
     // Account management keeps the terminal selected in the background.
     // Neither a delayed reply nor the guest's broadcast may reopen Firefox.
@@ -502,4 +509,5 @@ async function deviceLogin(format) {
 await mobileSessions();
 await deviceLogin("printed");
 await deviceLogin("OSC 8");
-console.log("PASS: mobile uses Codex and device authorization returns to its original terminal");
+await deviceLogin("OAuth");
+console.log("PASS: mobile uses Codex, and Firefox device and OAuth login return to the original terminal");

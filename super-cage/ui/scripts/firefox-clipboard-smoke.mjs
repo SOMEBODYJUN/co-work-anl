@@ -3,11 +3,12 @@ import { createWorkbench } from "./workbench-fixture.mjs";
 import { startDisplay } from "./rfb-wire-fixture.mjs";
 
 const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
-  extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true,
+  extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true, displayControl: true,
 });
 let text = "synthetic-authorization-code-1234";
 let pendingRead;
 const copied = [];
+let statusDelay;
 const { browser, page, state, errors } = await createWorkbench({
   url: display.url, mockWebSockets: false,
   nativeRequest: request => {
@@ -29,7 +30,12 @@ const { browser, page, state, errors } = await createWorkbench({
         }
       };
     });
-    await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: true } }));
+    await page.route("**/api/firefox", async route => {
+      if (statusDelay) await statusDelay.promise;
+      return route.fulfill({ json: { installed: true, running: true } }).catch(() => {});
+    });
+    await page.route("**/api/chatgpt-desktop", route => route.fulfill({ json: { installed: true, running: true, managed: true } }));
+    await page.route("**/api/chatgpt-desktop/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only", display_scale: 1 } }));
     await page.route("**/api/firefox/vnc-credentials", route => route.fulfill({ json: { password: "fixture-only", display_scale: 1 } }));
   },
 });
@@ -103,13 +109,26 @@ try {
   assert.equal(display.stats.pastedTexts.at(-1), text);
   assert.deepEqual(state.requests.filter(request => request.method === "POST" && /^\/input|^\/browser\/(insert-text|clipboard)/.test(request.path)), []);
 
+  const originalConnections = display.stats.paths["/api/firefox/vnc"];
+  statusDelay = Promise.withResolvers();
+  for (let count = 0; count < 2; count++) {
+    await firefox.getByRole("button", { name: "返回 ChatGPT / Codex" }).click();
+    const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
+    await desktop.getByRole("button", { name: "切到 Firefox" }).click();
+    await firefox.locator("canvas").waitFor();
+    await firefox.getByText("正在连接画面", { exact: true }).waitFor({ state: "hidden" });
+    assert.equal(display.stats.paths["/api/firefox/vnc"], originalConnections, "switching panes reused Firefox's display before the status response");
+  }
+  statusDelay.resolve();
+
   await page.route("**/api/firefox/info", route => route.fulfill({ json: { id: "firefox-info-test" } }));
   const infoRequest = page.waitForRequest(request => new URL(request.url()).pathname === "/api/firefox/info");
   await firefox.getByRole("button", { name: "浏览器信息", exact: true }).click();
   assert.equal((await infoRequest).method(), "POST");
   assert.deepEqual(errors, []);
-  console.log("PASS: Firefox shortcut and toolbar paste use its VNC clipboard while the other desktop clipboard is active");
+  console.log("PASS: Firefox clipboard and warm display survive switching to ChatGPT and back");
 } finally {
+  statusDelay?.resolve();
   await browser.close();
   await display.close();
 }

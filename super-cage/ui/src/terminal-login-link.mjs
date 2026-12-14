@@ -86,15 +86,28 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function hasStrictHTTPSAuthority(uri) {
+function hasStrictHTTPSAuthority(uri, allowDefaultPort = false) {
   if (typeof uri !== "string" || uri.length === 0 || uri.length > 8192) return false;
   if (uri !== uri.trim() || !/^https:\/\//i.test(uri)) return false;
   for (let i = 0; i < uri.length; i += 1) {
     const code = uri.charCodeAt(i);
     if (code <= 0x20 || code === 0x5c || code === 0x7f) return false;
   }
-  const authority = uri.slice("https://".length).split(/[/?#]/, 1)[0];
+  let authority = uri.slice("https://".length).split(/[/?#]/, 1)[0];
+  if (allowDefaultPort) authority = authority.replace(/:443$/, "");
   return Boolean(authority) && !authority.includes(":") && !authority.includes("@");
+}
+
+export function isCodexAuthorizationLink(uri) {
+  if (!hasStrictHTTPSAuthority(uri, true) || !uri.startsWith("https://")) return false;
+  const [, authority, rawPath] = /^https:\/\/([^/?#]+)([^?#]*)/.exec(uri);
+  const path = rawPath.replace(/\/$/, "");
+  switch (authority.toLowerCase().replace(/:443$/, "")) {
+    case "auth.openai.com": return true;
+    case "chatgpt.com": return ["/auth/login", "/api/auth/signin", "/api/auth/signin/openai"].includes(path);
+    case "platform.openai.com": return path === "/auth/login";
+    default: return false;
+  }
 }
 
 export function isAgentLoginLink(uri, extraHosts = []) {
@@ -117,5 +130,5 @@ export function isAgentLoginLink(uri, extraHosts = []) {
 
 export function agentLoginLinkRegex(extraHosts = []) {
   const hosts = [...CLAUDE_HOSTS, ...normalizedHosts(extraHosts)].map(escapeRegex);
-  return new RegExp(`https:\\/\\/(?:${hosts.join("|")})\\/[^\\s"'<>\\\\\\x1b]+`, "i");
+  return new RegExp(`https:\\/\\/(?:${hosts.join("|")})(?::443)?\\/[^\\s"'<>\\\\\\x1b]+`, "i");
 }

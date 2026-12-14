@@ -10,7 +10,7 @@ import { useAppearance } from "./appearance";
 import { terminalTheme, systemCodeFont } from "./appearance-state.mjs";
 import { Terminal } from "../.generated/xterm.mjs";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import { agentLoginLinkRegex, codexDeviceLink, isAgentLoginLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
+import { agentLoginLinkRegex, codexDeviceLink, isAgentLoginLink, isCodexAuthorizationLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { attachTouchScroll } from "./terminal-touch-scroll.mjs";
@@ -359,6 +359,7 @@ export function TerminalView({
   // "stalled" after repeated quick failures and "ended" once the session exits.
   const [link, setLink] = useState("connecting"),
     [notice, setNotice] = useState(false),
+    [openingFirefoxLogin, setOpeningFirefoxLogin] = useState(false),
     [preparing, setPreparing] = useState(Boolean(session.cli_session_id && !session.closed));
   const revealStartup = useRef();
   const reconnectNow = useRef();
@@ -377,6 +378,8 @@ export function TerminalView({
   // Told of every output frame (main.jsx: "正在打开 Codex…" until the first).
   const outputRef = useRef(onOutput);
   outputRef.current = onOutput;
+  const codexLoginRef = useRef(onCodexDeviceLogin);
+  codexLoginRef.current = onCodexDeviceLogin;
   const agentOptsRef = useRef({ agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains });
   agentOptsRef.current = { agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains };
   const domainsKey = [...new Set([...(session.oauth_domains || []), ...(agentOAuthDomains || [])])].sort().join(",");
@@ -405,16 +408,21 @@ export function TerminalView({
         window.open(uri, "_blank", "noopener,noreferrer");
       }
     };
-    let openingDeviceLogin = false;
+    let openingAuthorization = false;
     const activateLogin = async (_event, uri) => {
       if (disposed || !visibleRef.current || !focusedRef.current) return;
-      if (isCodexDeviceLink(uri)) {
+      const codexLogin = codexLoginRef.current;
+      if (codexLogin && isCodexAuthorizationLink(uri)) {
         // A cold Firefox start can leave this link visible for several seconds.
-        if (openingDeviceLogin) return;
-        openingDeviceLogin = true;
-        try { await onCodexDeviceLogin(); }
+        if (openingAuthorization) return;
+        openingAuthorization = true;
+        setOpeningFirefoxLogin(true);
+        try { await codexLogin(isCodexDeviceLink(uri) ? undefined : uri); }
         catch (error) { if (!disposed) onStatus(error.message); }
-        finally { openingDeviceLogin = false; }
+        finally {
+          openingAuthorization = false;
+          if (!disposed) setOpeningFirefoxLogin(false);
+        }
         return;
       }
       if (!isAgentLoginLink(uri, getAllowedHosts())) {
@@ -430,7 +438,7 @@ export function TerminalView({
     activateLoginRef.current = activateLogin;
     const terminal = new Terminal({
       linkHandler: { activate(event, uri) {
-        if (isCodexDeviceLink(uri)) return void activateLogin(event, uri);
+        if (codexLoginRef.current && isCodexAuthorizationLink(uri)) return void activateLogin(event, uri);
         if (isAgentLoginLink(uri, getAllowedHosts())) return void activateLogin(event, uri);
         // Keep xterm's user confirmation for other explicit HTTP(S) links.
         openExternalTerminalLink(uri);
@@ -961,6 +969,7 @@ export function TerminalView({
   // reason, the last line the launch printed.
   return (
     <div className={`terminal-view ${visible ? "" : "concealed"}`}>
+      {openingFirefoxLogin && <p className="connection-banner" role="status">正在用 Firefox 打开授权页…</p>}
       {session.workspace_notice && <p className="connection-banner" role="status">{session.workspace_notice}</p>}
       {visible && session.cli_session_id && <SessionAccount id={session.cli_session_id} request={terminalAccountRequest} compact
         onChanged={onAccountChanged} />}
@@ -976,7 +985,7 @@ export function TerminalView({
       <div className={`terminal-host ${preparing ? "terminal-preparing" : ""}`} ref={box} aria-hidden={preparing || undefined} />
       {preparing && (
         <div className="terminal-startup" role="status">
-          <span>正在准备 Claude 会话…</span>
+          <span>正在准备会话…</span>
           <button onClick={() => revealStartup.current?.()}>显示启动过程</button>
         </div>
       )}

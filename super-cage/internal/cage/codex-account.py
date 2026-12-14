@@ -738,7 +738,7 @@ def main(args, *, quiet=False, before_exec=None):
         with _runtime["launch_guard"](base, login=True):
             for name in ("quota.json", "identity.json"):
                 (base / name).unlink(missing_ok=True)
-            print("请在任意浏览器打开下方链接，登录 ChatGPT 后输入一次性验证码。完成后此终端会自动结束。", flush=True)
+            print("请点击下方授权链接，在独立 Firefox 中登录并输入一次性验证码。完成后此终端会自动结束。", flush=True)
             return subprocess.call([binary, "login", "--device-auth"], cwd=Path.home(), env=env)
     if mode == "run":
         kept = share_resources(base, home) if account_id != DEFAULT else []

@@ -20,6 +20,7 @@ if [[ "$app" == chatgpt ]]; then
   # A desktop-specific default takes precedence over an existing browser
   # preference without replacing it for other sessions of the same user.
   export XDG_CURRENT_DESKTOP=CageChatGPT:Openbox
+  export BROWSER=/usr/local/bin/cage-chatgpt-web
   web="$XDG_RUNTIME_DIR/web"
   config="${XDG_CONFIG_HOME:-$HOME/.config}"
   mkdir -p "$web/applications" "$config"
@@ -28,7 +29,7 @@ if [[ "$app" == chatgpt ]]; then
 Type=Application
 Name=Codex Cage
 NoDisplay=true
-Exec=/usr/local/bin/cage-open %u
+Exec=/usr/local/bin/cage-chatgpt-web %u
 MimeType=x-scheme-handler/http;x-scheme-handler/https;
 WEB_HANDLER
   export XDG_DATA_DIRS="$web:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"

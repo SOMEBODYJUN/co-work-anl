@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -110,17 +111,52 @@ func (s *Server) firefoxCodexDeviceLogin(w http.ResponseWriter, r *http.Request)
 	if !s.firefoxSupported(w, r) {
 		return
 	}
-	var input struct{}
+	var input struct {
+		URL string `json:"url"`
+	}
 	if !readJSON(w, r, &input) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 55*time.Second)
 	defer cancel()
-	if _, err := s.guestQuick(ctx, "exec /usr/local/bin/cage-open --codex-device-login"); err != nil {
+	var err error
+	if input.URL == "" {
+		_, err = s.guestQuick(ctx, "exec /usr/local/bin/cage-open --codex-device-login")
+	} else {
+		if !firefoxCodexAuthorizationURL(input.URL) {
+			http.Error(w, "请选择 Codex 官方授权链接", http.StatusBadRequest)
+			return
+		}
+		// OAuth state and redirect parameters must stay out of command arguments.
+		cmd := s.sshCommand(ctx, "-T", s.sshTarget(), "--", "exec /usr/local/bin/cage-open --codex-authorization")
+		cmd.Stdin = strings.NewReader(input.URL + "\n")
+		err = cmd.Run()
+	}
+	if err != nil {
 		http.Error(w, "客机未能打开 Codex 授权页。请确认独立 Firefox 已安装，再从登录终端重试。", http.StatusBadGateway)
 		return
 	}
 	jsonReply(w, map[string]bool{"opened": true})
+}
+
+func firefoxCodexAuthorizationURL(raw string) bool {
+	if len(raw) > 8192 || !strings.HasPrefix(raw, "https://") || strings.IndexFunc(raw, func(r rune) bool { return r <= ' ' || r == '\\' || r == 0x7f }) >= 0 {
+		return false
+	}
+	address, err := url.Parse(raw)
+	if err != nil || address.Scheme != "https" || address.User != nil {
+		return false
+	}
+	path := strings.TrimSuffix(address.EscapedPath(), "/")
+	switch strings.TrimSuffix(strings.ToLower(address.Host), ":443") {
+	case "auth.openai.com":
+		return true
+	case "chatgpt.com":
+		return path == "/auth/login" || path == "/api/auth/signin" || path == "/api/auth/signin/openai"
+	case "platform.openai.com":
+		return path == "/auth/login"
+	}
+	return false
 }
 
 func validFirefoxPassword(p string) bool {
@@ -131,5 +167,9 @@ func (s *Server) firefoxVNC(w http.ResponseWriter, r *http.Request) {
 	if !s.firefoxSupported(w, r) {
 		return
 	}
-	s.sshDisplay(w, r, "systemctl is-active --quiet cage-firefox.service && exec sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control stream", nil)
+	// Firefox has its own fixed-size display. Keep its stream on a pane switch
+	// without changing the visibility of the native ChatGPT window.
+	viewer := s.firefoxViews.join(r.Context(), func(bool) error { return nil }, nil)
+	defer viewer.close()
+	s.sshDisplay(w, r, "systemctl is-active --quiet cage-firefox.service && exec sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control stream", viewer)
 }

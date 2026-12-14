@@ -2,6 +2,7 @@
 set -eu
 login=""
 device_login=""
+chatgpt_web=""
 handoff_status=0
 chatgpt_running() {
   # The application can request sign-in before its first window triggers
@@ -19,6 +20,11 @@ open_firefox() {
   sudo -n systemctl start cage-firefox.service >/dev/null 2>&1 &&
     reply=$(printf '%s\n' "$1" | sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control open) && [ "$reply" = ok ]
 }
+if [ "${1:-}" = --chatgpt-web ]; then
+  [ "$#" -eq 2 ] || exit 2
+  chatgpt_web=1
+  shift
+fi
 if [ "${1:-}" = --login-id ]; then
   [ "$#" -ge 3 ] || exit 2
   login="$2"
@@ -27,6 +33,12 @@ if [ "${1:-}" = --login-id ]; then
   shift 2
 fi
 case "${1:-}" in
+  --codex-authorization)
+    [ "$#" -eq 1 ] || exit 2
+    IFS= read -r url
+    open_firefox "$url"
+    exit
+    ;;
   --codex-device-login)
     [ "$#" -eq 1 ] || exit 2
     device_login=1
@@ -66,7 +78,11 @@ case "${1:-}" in
   http://*|https://*|about:blank)
     if [ -n "$login" ]; then
       set -- /login-open "$1" "$login"
-    elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ]; then
+    else
+      case ":${XDG_CURRENT_DESKTOP:-}:" in *:CageChatGPT:*) chatgpt_web=1 ;; esac
+      if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ "$(readlink -f "$XDG_RUNTIME_DIR")" = /run/cage-desktop ]; then
+        chatgpt_web=1
+      fi
       # Classify the desktop URL before checking systemd. During shutdown
       # or a failed status read, never send sign-in parameters to /new.
       address="${1#*://}"
@@ -78,28 +94,34 @@ case "${1:-}" in
       host="${host%%:*}"
       # Match only sign-in paths on the shared web hosts. Keep this list
       # aligned with the independent check in cage-firefox-control.
+      sign_in=""
       case "$host${path%/}" in
-        auth.openai.com|auth.openai.com/*|accounts.google.com|accounts.google.com/*|\
+        auth.openai.com|auth.openai.com/*|\
         chatgpt.com/auth/login|chatgpt.com/api/auth/signin|chatgpt.com/api/auth/signin/openai|\
         platform.openai.com/auth/login)
-          # Only tell the workbench which pane to show. OAuth parameters and
-          # browser storage stay on the independent Firefox path.
-          if [ "${1%%:*}" = https ] && [ "${authority%:443}" = "$host" ] &&
-             chatgpt_running && open_firefox "$1"; then
-            set -- /desktop-focus "" "" firefox
-          else
-            set -- /desktop-focus "" "" firefox retry-login
-            handoff_status=1
-          fi
+          # Some openers drop both desktop environment variables. With the
+          # app running, recognize exact OpenAI sign-in routes on that path too.
+          if [ "$chatgpt_web" = 1 ] || chatgpt_running; then sign_in=1; fi
           ;;
-        *)
-          if chatgpt_running; then set -- /new "$1" "" chatgpt
-          else set -- /new "$1"
-          fi
+        accounts.google.com|accounts.google.com/*)
+          if [ "$chatgpt_web" = 1 ]; then sign_in=1; fi
           ;;
       esac
-    else
-      set -- /new "$1"
+      if [ "$sign_in" = 1 ]; then
+        # Only notify the workbench which pane to show. The authorization URL
+        # stays between the application opener and independent Firefox.
+        if [ "${1%%:*}" = https ] && [ "${authority%:443}" = "$host" ] &&
+           chatgpt_running && open_firefox "$1"; then
+          set -- /desktop-focus "" "" firefox
+        else
+          set -- /desktop-focus "" "" firefox retry-login
+          handoff_status=1
+        fi
+      elif [ "$chatgpt_web" = 1 ] && chatgpt_running; then
+        set -- /new "$1" "" chatgpt
+      else
+        set -- /new "$1"
+      fi
     fi
     ;;
   *)
