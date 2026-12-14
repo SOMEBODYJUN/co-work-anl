@@ -28,6 +28,7 @@
 ```sh
 D=research/B/20261213_quant_study/continuation/schedule_conflict
 X=$(mktemp -d)
+python -B "$D/upstream_example.py"
 python -B "$D/screen.py" "$X/locked"
 python -B "$D/replay.py" "$X/results"
 diff -ru "$D/locked" "$X/locked"
