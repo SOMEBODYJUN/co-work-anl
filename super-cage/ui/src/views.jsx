@@ -380,8 +380,8 @@ export function TerminalView({
   outputRef.current = onOutput;
   const codexLoginRef = useRef(onCodexDeviceLogin);
   codexLoginRef.current = onCodexDeviceLogin;
-  const agentOptsRef = useRef({ agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains });
-  agentOptsRef.current = { agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains };
+  const agentOptsRef = useRef(null);
+  agentOptsRef.current = { agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains, agentID: session.agent_id };
   const domainsKey = [...new Set([...(session.oauth_domains || []), ...(agentOAuthDomains || [])])].sort().join(",");
   useEffect(() => {
     let disposed = false, emittingPaste = false, inputChain = Promise.resolve();
@@ -409,15 +409,18 @@ export function TerminalView({
       }
     };
     let openingAuthorization = false;
+    const usesFirefoxForLogin = uri => {
+      const { agentID } = agentOptsRef.current;
+      return codexLoginRef.current && (isCodexDeviceLink(uri) || ((!agentID || agentID === "codex") && isCodexAuthorizationLink(uri)));
+    };
     const activateLogin = async (_event, uri) => {
       if (disposed || !visibleRef.current || !focusedRef.current) return;
-      const codexLogin = codexLoginRef.current;
-      if (codexLogin && isCodexAuthorizationLink(uri)) {
+      if (usesFirefoxForLogin(uri)) {
         // A cold Firefox start can leave this link visible for several seconds.
         if (openingAuthorization) return;
         openingAuthorization = true;
         setOpeningFirefoxLogin(true);
-        try { await codexLogin(isCodexDeviceLink(uri) ? undefined : uri); }
+        try { await codexLoginRef.current(isCodexDeviceLink(uri) ? undefined : uri); }
         catch (error) { if (!disposed) onStatus(error.message); }
         finally {
           openingAuthorization = false;
@@ -438,7 +441,7 @@ export function TerminalView({
     activateLoginRef.current = activateLogin;
     const terminal = new Terminal({
       linkHandler: { activate(event, uri) {
-        if (codexLoginRef.current && isCodexAuthorizationLink(uri)) return void activateLogin(event, uri);
+        if (usesFirefoxForLogin(uri)) return void activateLogin(event, uri);
         if (isAgentLoginLink(uri, getAllowedHosts())) return void activateLogin(event, uri);
         // Keep xterm's user confirmation for other explicit HTTP(S) links.
         openExternalTerminalLink(uri);
