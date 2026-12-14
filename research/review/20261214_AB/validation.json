@@ -1,0 +1,421 @@
+{
+  "scope": "此次为现有文件校验、A保存结果的确定性复算。新增B另见每题实跑记录。",
+  "checks": [
+    {
+      "argv": [
+        "python",
+        "-B",
+        "scripts/verify_package.py"
+      ],
+      "returncode": 0,
+      "output": {
+        "manifest_entries": 695,
+        "observed": {
+          "source_documents": 8488,
+          "applications": 1229,
+          "people": 486,
+          "facts": 3462,
+          "evidence": 4318,
+          "application_state_claims": 6921,
+          "frozen_b9_events": 1026,
+          "frozen_model_rows": 314,
+          "frozen_known_model_302": 302,
+          "history_disposition": 101,
+          "unresolved_review": 15,
+          "projection_review": 36,
+          "article": [
+            2234
+          ],
+          "comment": [
+            6254
+          ],
+          "historical_supported": [
+            861,
+            119
+          ],
+          "current_supported": [
+            140,
+            32
+          ],
+          "observed_only": [
+            13,
+            4
+          ]
+        },
+        "errors": [],
+        "scope": "file hashes, SQLite integrity/counts and exact source export comparison; not semantic/model validation"
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "research/A/20261212_language_study/tools/study_status.py"
+      ],
+      "returncode": 0,
+      "output": {
+        "scope": "Actual parseable files only, not semantic validation",
+        "counts": {
+          "primary": {
+            "dev1": 24,
+            "dev2": 24,
+            "holdout": 24
+          },
+          "independent": {
+            "dev1": 24,
+            "dev2": 24,
+            "holdout": 24
+          },
+          "m0": {
+            "dev1": 18,
+            "dev2": 24,
+            "holdout": 23
+          },
+          "m0_extra": {
+            "dev2": 22,
+            "holdout": 23
+          },
+          "m1": {
+            "dev1": 24,
+            "dev2": 24,
+            "holdout": 24
+          },
+          "m2": {
+            "dev1": 24,
+            "dev2": 24,
+            "holdout": 24
+          },
+          "reference": {
+            "holdout": 24
+          }
+        },
+        "invalid": []
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "research/A/20261212_language_study/logs/main_v7/verify_lineage.py"
+      ],
+      "returncode": 0,
+      "output": {
+        "method": "SHA and attributed-actor integrity, based on saved artifacts and locks",
+        "files_by_arm": {
+          "primary": 24,
+          "independent": 24,
+          "m0": 23,
+          "m0_extra": 23,
+          "m1": 24,
+          "m2": 24,
+          "reference": 24
+        },
+        "checked_parent_links": {
+          "m0": 23,
+          "m0_extra": 23,
+          "m1": 24,
+          "m2": 48
+        },
+        "combined_files": 166,
+        "matching_publication_locks": 166,
+        "located_quotes": 4746,
+        "common_six_artifacts": 23
+      },
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python",
+        "-B",
+        "research/A/20261212_language_study/logs/main_v8/summarize_holdout.py"
+      ],
+      "returncode": 0,
+      "output": {
+        "frozen_sources": 24,
+        "adjudicated_sources": [
+          "ZH-2864BF9523",
+          "ZH-33446EB3F6",
+          "ZH-D7B5D0B7F0",
+          "ZH-DC46797FD0",
+          "XH-73E5D2F5F5",
+          "XH-8240A32266",
+          "XH-4C3C501884",
+          "ZH-E4E692B6F5",
+          "ZH-7E9383A1A9",
+          "ZH-8636B35D72",
+          "ZH-FC7D26F1F1",
+          "ZH-2C84CA725F",
+          "ZH-CA95434B15",
+          "ZH-83D664652C",
+          "ZH-CAC8C8604B",
+          "ZH-43C5CFC49E",
+          "ZH-3F74B4A3BD",
+          "XH-CDDC89993D",
+          "ZH-F53A07903C",
+          "ZH-951002A577",
+          "ZH-69BAECA0E5",
+          "ZH-5A222D53F4",
+          "ZH-647BA97D3D",
+          "XH-BEDDBBA115"
+        ],
+        "all_routes_paired": [
+          "ZH-2864BF9523",
+          "ZH-D7B5D0B7F0",
+          "ZH-DC46797FD0",
+          "XH-73E5D2F5F5",
+          "XH-8240A32266",
+          "XH-4C3C501884",
+          "ZH-E4E692B6F5",
+          "ZH-7E9383A1A9",
+          "ZH-8636B35D72",
+          "ZH-FC7D26F1F1",
+          "ZH-2C84CA725F",
+          "ZH-CA95434B15",
+          "ZH-83D664652C",
+          "ZH-CAC8C8604B",
+          "ZH-43C5CFC49E",
+          "ZH-3F74B4A3BD",
+          "XH-CDDC89993D",
+          "ZH-F53A07903C",
+          "ZH-951002A577",
+          "ZH-69BAECA0E5",
+          "ZH-5A222D53F4",
+          "ZH-647BA97D3D",
+          "XH-BEDDBBA115"
+        ],
+        "adjudicated_without_all_routes": [
+          "ZH-33446EB3F6"
+        ],
+        "still_to_adjudicate": [],
+        "paired_finite_targets": 112,
+        "finite_coverage": {
+          "primary": {
+            "covered": 94,
+            "partial": 18,
+            "sources_above_primary": 0,
+            "sources_tied_primary": 23,
+            "sources_below_primary": 0
+          },
+          "independent": {
+            "covered": 109,
+            "partial": 3,
+            "sources_above_primary": 12,
+            "sources_tied_primary": 11,
+            "sources_below_primary": 0
+          },
+          "m0": {
+            "covered": 106,
+            "partial": 6,
+            "sources_above_primary": 9,
+            "sources_tied_primary": 14,
+            "sources_below_primary": 0
+          },
+          "m0_extra": {
+            "covered": 110,
+            "partial": 2,
+            "sources_above_primary": 11,
+            "sources_tied_primary": 12,
+            "sources_below_primary": 0
+          },
+          "m1": {
+            "covered": 110,
+            "partial": 2,
+            "sources_above_primary": 11,
+            "sources_tied_primary": 11,
+            "sources_below_primary": 1
+          },
+          "m2": {
+            "covered": 112,
+            "partial": 0,
+            "sources_above_primary": 12,
+            "sources_tied_primary": 11,
+            "sources_below_primary": 0
+          }
+        },
+        "paired_finite_changes": {
+          "independent_to_m2": {
+            "gained_full_targets": 3,
+            "lost_full_targets": 0,
+            "sources_above_earlier": 2,
+            "sources_tied_earlier": 21,
+            "sources_below_earlier": 0
+          },
+          "m0_extra_to_m2": {
+            "gained_full_targets": 2,
+            "lost_full_targets": 0,
+            "sources_above_earlier": 2,
+            "sources_tied_earlier": 21,
+            "sources_below_earlier": 0
+          },
+          "m1_to_m2": {
+            "gained_full_targets": 2,
+            "lost_full_targets": 0,
+            "sources_above_earlier": 2,
+            "sources_tied_earlier": 21,
+            "sources_below_earlier": 0
+          }
+        },
+        "files_by_arm": {
+          "primary": 24,
+          "independent": 24,
+          "m0": 23,
+          "m0_extra": 23,
+          "m1": 24,
+          "m2": 24,
+          "reference": 24
+        },
+        "same_source_route_costs": {
+          "self_check": {
+            "files": 46,
+            "artifact_chars": 320384,
+            "recorded_input_display_chars": 182953,
+            "files_with_display_counter": 46,
+            "files_with_valid_interval": 46,
+            "observed_seconds_by_actor": {
+              "/root/holdout_primary_v3": 65.063273,
+              "/root/holdout_primary_resume": 381.772904,
+              "/root/holdout_primary_v7": 417.170945
+            },
+            "actor_interval_union_seconds_sum": 864.007122
+          },
+          "extra_self_check": {
+            "files": 69,
+            "artifact_chars": 502741,
+            "recorded_input_display_chars": 304636,
+            "files_with_display_counter": 69,
+            "files_with_valid_interval": 69,
+            "observed_seconds_by_actor": {
+              "/root/holdout_primary_v3": 76.302404,
+              "/root/holdout_primary_resume": 463.159236,
+              "/root/holdout_primary_v7": 500.968969
+            },
+            "actor_interval_union_seconds_sum": 1040.430609
+          },
+          "informed_reread": {
+            "files": 46,
+            "artifact_chars": 449959,
+            "recorded_input_display_chars": 278889,
+            "files_with_display_counter": 46,
+            "files_with_valid_interval": 46,
+            "observed_seconds_by_actor": {
+              "/root/holdout_primary_v3": 47.023525,
+              "/root/holdout_m1_v7": 243.47255,
+              "/root/holdout_primary_resume": 277.050474,
+              "/root/holdout_m1_v8": 386.86319,
+              "/root/holdout_primary_v7": 320.149859,
+              "/root/holdout_m1_v9": 194.873333
+            },
+            "actor_interval_union_seconds_sum": 1469.432931
+          },
+          "independent_fusion": {
+            "files": 69,
+            "artifact_chars": 631957,
+            "recorded_input_display_chars": 300781,
+            "files_with_display_counter": 69,
+            "files_with_valid_interval": 69,
+            "observed_seconds_by_actor": {
+              "/root/holdout_primary_v3": 47.023525,
+              "/root/holdout_independent_v3": 61.052653,
+              "/root/holdout_m2_v7": 103.068217,
+              "/root/holdout_primary_resume": 277.050474,
+              "/root/holdout_independent_resume": 492.30848199999997,
+              "/root/holdout_m2_v8": 384.18694,
+              "/root/holdout_primary_v7": 320.149859,
+              "/root/holdout_independent_v7": 331.717,
+              "/root/holdout_m2_v9": 227.060864
+            },
+            "actor_interval_union_seconds_sum": 2243.618014
+          }
+        },
+        "tokens": null,
+        "price": null
+      },
+      "stderr": ""
+    }
+  ],
+  "new_B_checks": [
+    {
+      "topic": "factor",
+      "entry": "research/B/20261213_quant_study/continuation/grouped_factor_followup/replay.py",
+      "code_sha256": "93c3e42e37ba434dd90ee579950f1318736977111cb0c312ae8c528f00b8f5d1",
+      "exit_code": 0,
+      "files_equal": 6,
+      "output_hashes": {
+        "prefixes.csv": "c5efc3a45127f2d03761fa8f58d5dbe7688847276416304903650bc4e73ba5fa",
+        "pairs.csv": "6805113df95f867eec18f63273c59a0cf6aa3908a1422ac0a2aea1bffc4e550b",
+        "frontier.csv": "72d975b40f94ca63b302acff4c503ec914c7cdf65308f7042204a7665f3e63a8",
+        "evidence.csv": "f3793be5fb7855b1150a9e5ca1fd4ace1af5ea38f7b1bfd92cfc80cbc911cada",
+        "cases.csv": "d0db2a5d1e3bdc98a837efdbb7581204f5532b1e5f07ef9359dd3cd84697e4cc",
+        "budgets.csv": "f842aed179924b454527320e27eefad4a9c6a72f04c60c8940f59a33ca4a6970"
+      },
+      "stdout": "{'prefixes': 36, 'budgets': 16, 'cases': 16, 'pairs': 24, 'frontier': 19, 'evidence': 20}"
+    },
+    {
+      "topic": "preparation",
+      "entry": "research/B/20261213_quant_study/final_joint/replay.py",
+      "code_sha256": "24c8367dfd2f29d957bc726b7598618c51b4f302f5da0ebd81e92202e9dc4e2a",
+      "exit_code": 0,
+      "files_equal": 6,
+      "output_hashes": {
+        "windows.csv": "da666fc7c3a190a33bf2285c9994c3526496ef4488b701c07954cc2af86da6dc",
+        "matrix.csv": "f8afabbe420c2cd7a516a1ebcd8fea7c9ddee3fd938599cde97e820454c003f3",
+        "evidence.csv": "a4c36e7eb8fdae27287b3895c21b7af94fce4806159d9bc72dfd228203a08cc0",
+        "timing.csv": "b8528044329aadfe43879e36cd780776bb677cd4bf8eb4b1d09f814e60d296b5",
+        "a_evidence.csv": "2790b8d5a0e9e54999e0f0ce8ac8723e93c9c5cc40fe9de2f238bbf6daacc1f9",
+        "run.json": "c7392531dd8b9788238e7dc69b281180f9a868fbcc1f6879f26dc3bdf5157d7c"
+      },
+      "stdout": ""
+    },
+    {
+      "topic": "waitlist",
+      "entry": "research/B/20261213_quant_study/final_decision/evaluate.py",
+      "code_sha256": "843708f7f536654ab0094ec3ad4bc516e7e41f60c09f11df407a508193c3f3f4",
+      "exit_code": 0,
+      "files_equal": 10,
+      "output_hashes": {
+        "sources.json": "50c6a34f95355264d2d8b0e5fe5b3458b6e3acf649595c8be4f48104d48a7902",
+        "anchors.csv": "ad014b30f890939e43ec5b5003706560631abf667136c8d927343c6db3976ee1",
+        "screening.csv": "8fb826498f215d14f208164656347483e7cbb914bfa60b1fda449671ac2b86f1",
+        "bounds.csv": "d5c4c4050995e0933ed766a442e9e1fe80b460f1f7aa64808f587efc5d67e9fe",
+        "leave_family.csv": "0626858d1d66a206914b0dd520b6040e110faf8479044bbb37897ac7f39402b2",
+        "slot_scenarios.csv": "2b542ccb6f6bc0d99553a2bd7f730c47c3f5a9e19fa928b5c650ca8bf254b4f7",
+        "cases.csv": "2efaf30fd0ac028f10744181673c57b83aac916e39330f519aff366acf2e5d12",
+        "panels.csv": "ec3e7f7ee5573170f9deb21cacae924248fc695df10e6289af8010a8e5c0b26e",
+        "days.csv": "f72204b3489218611e085bf79aa3e05823283a92ceca7630e1761093e92694dc",
+        "overlap.csv": "769308a0ee26325328496daa68041c83aa38bf7c6f85b024759d68455c2077b1"
+      },
+      "stdout": ""
+    },
+    {
+      "topic": "qualification",
+      "entry": "research/B/20261213_quant_study/final_conditions/evaluate.py",
+      "code_sha256": "24f9c50cb8743e3eea2aadb0b30caa6d5c6e362b061329c456569c4badb06252",
+      "exit_code": 0,
+      "files_equal": 6,
+      "output_hashes": {
+        "rank_groups.csv": "a7aa54900547e974fddb4e4fd0147b94ab2d7a89864f46f3f83ac17320729ba8",
+        "anchors.csv": "49d0ece76fcdce5da2dcc06f85d3a97838db5653c70d6c42d26ddfb762622d1c",
+        "screen.csv": "27cbeeffcad5e9b71e2b80406de590964d2b7ed99af0c5be3bd77c41cd127cb1",
+        "language.csv": "50a650fb293abdcd25645426d758122a57a8c82b60fb214c50a035b7513f912b",
+        "rank_scores.csv": "683838c9aba59a299b14c1d2a612b517eb6a8fa1b8e5ff4ca3440804649bd020",
+        "screen.json": "169ac80fcfeb86bcc445850b6225a6aa8dbfb7eda173c37416b163cfcbb950f1"
+      },
+      "stdout": "",
+      "second_algorithm": "{'worlds': 262688, 'groups': 313, 'profiles': 48}"
+    }
+  ],
+  "qualification_raw_reextraction": "Main 在原始下载尚可用时独立重建三份充分统计文件，全部与本轮保存输入逐字节一致；临时原件随后清理。",
+  "agent_configuration": {
+    "requested_model": "gpt-6.3-astra",
+    "requested_reasoning_effort": "xhigh",
+    "actual_created_tasks": [
+      "factor_holdout",
+      "decision_holdout",
+      "project_conditions",
+      "challenge"
+    ],
+    "note": "研究与复核按任务滚动，隔离和介入详见各题记录；未测实际tokens和费用。"
+  }
+}
