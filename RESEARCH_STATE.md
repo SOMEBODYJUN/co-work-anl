@@ -1,6 +1,6 @@
 # 原协议验收进度
 
-**当前任务。** [固定解集上的临界 DD1](research/TOP_TIER_ROADMAP.md#track-5-1) 研究在 \(0<L<1/2\) 时何种闭凸几何可以代替余量积分。先核验固定步数内的统一收缩与统一尾长，再判定任意长的近等距段能否出现于同一条合法无限轨道。[Hilbert 空间的阶段推导](research/topics/dd2/hilbert_critical_margin.md) 给出跨解集比较所需的三个余量条件。
+**当前任务。** [Task A](research/TOP_TIER_ROADMAP.md#task-a) 检验处处单值的连续预解式能否实现线性与二次临界余量下的两种反例。[5.1 已取消并归档](research/TOP_TIER_ROADMAP.md#track-5-1)。[紧凸盒反例与三层临界余量判据](research/topics/dd2/hilbert_critical_margin.md) 保留为本阶段基准。
 
 **顶刊路线图 4.1。** [定理对比表](research/comparisons/DD_TOP_TIER_THEOREM_COMPARISON.md#track-4-1) 核对各文献的锚定条件、误差界、实际长度、零集、分裂算法及变参数范围。三次旋转例验证已有严格松弛结果可以覆盖有负缺陷的无限长轨道。DD 的临界 CP 例在同一分解和单位参数下证明原始、对偶变量点收敛，并达到对照定理严格余量的边界。[路线图](research/TOP_TIER_ROADMAP.md)
 
