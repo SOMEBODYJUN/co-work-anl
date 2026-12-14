@@ -17,6 +17,7 @@ import ssl
 import subprocess
 import tempfile
 import threading
+import time
 
 
 # The test page only reports booleans. The code, clipboard and VNC password
@@ -254,6 +255,10 @@ def main():
         destination = Path(f'/usr/local/bin/cage-firefox-{name}')
         destination.write_bytes((source / f'firefox-{name}.sh').read_bytes())
         destination.chmod(0o755)
+    info = Path('/usr/local/share/cage-firefox/info.html')
+    info.parent.mkdir(parents=True, exist_ok=True)
+    info.write_bytes((source / 'firefox-info.html').read_bytes())
+    info.chmod(0o644)
     # Install the actual MIME handler from provisioning. The test receives its
     # callback through the same user-only socket used by systemd in a guest.
     provision = (source / 'firefox.go').read_text()
@@ -441,6 +446,13 @@ if (!sessionStorage.getItem('refreshed')) {
                     display.settimeout(4)
                     display.connect(str(runtime / 'vnc.sock'))
                     assert display.recv(12).startswith(b'RFB '), 'VNC display did not complete initialization'
+
+                opened = user_command('/usr/local/bin/cage-firefox-control', 'info', capture_output=True)
+                assert opened.stdout.strip() == b'ok', opened.stdout
+                deadline = time.monotonic() + 10
+                while 'Firefox 浏览器信息' not in user_command('wmctrl', '-l', capture_output=True, text=True).stdout:
+                    assert time.monotonic() < deadline, 'Firefox did not display its local browser information page'
+                    time.sleep(.1)
 
                 for state in ('first', 'retry'):
                     if state == 'retry':

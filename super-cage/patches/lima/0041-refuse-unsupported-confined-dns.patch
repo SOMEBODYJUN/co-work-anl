@@ -1,0 +1,49 @@
+Subject: [PATCH] Reject unsupported operations in the confined host resolver
+
+The confined DNS handler must not send guest traffic through the
+host resolver outside the configured transport.
+
+---
+diff --git a/pkg/hostagent/dns/cage_test.go b/pkg/hostagent/dns/cage_test.go
+index 5e16ce3..ec6ea5b 100644
+--- a/pkg/hostagent/dns/cage_test.go
++++ b/pkg/hostagent/dns/cage_test.go
+@@ -24,3 +24,20 @@ func TestCageDNSFailureDoesNotUseStaticOrHostResolver(t *testing.T) {
+ 		t.Fatal("expected SERVFAIL without static/host fallback")
+ 	}
+ }
++
++func TestCageDNSRefusesUnsupportedOperations(t *testing.T) {
++	previous := Exchange
++	t.Cleanup(func() { Exchange = previous })
++	Exchange = func(context.Context, *dns.Msg) (*dns.Msg, error) {
++		t.Fatal("unsupported operation was forwarded")
++		return nil, nil
++	}
++	// A handler without upstream clients keeps this policy check entirely local.
++	var h Handler
++	request := new(dns.Msg)
++	request.SetNotify("example.test.")
++	h.ServeDNS(TestResponseWriter{}, request)
++	if dnsResult.Rcode != dns.RcodeNotImplemented {
++		t.Fatalf("unsupported operation returned rcode %d, want NOTIMP", dnsResult.Rcode)
++	}
++}
+diff --git a/pkg/hostagent/dns/dns.go b/pkg/hostagent/dns/dns.go
+index fd676b8..83c8e2a 100644
+--- a/pkg/hostagent/dns/dns.go
++++ b/pkg/hostagent/dns/dns.go
+@@ -370,6 +370,13 @@ func (h *Handler) ServeDNS(w dns.ResponseWriter, req *dns.Msg) {
+ 	case dns.OpcodeQuery:
+ 		h.handleQuery(context.Background(), w, req)
+ 	default:
++		if Exchange != nil {
++			// A confined resolver only accepts queries. The upstream handler
++			// dials DNS servers directly and must stay outside this mode.
++			defer w.Close()
++			_ = w.WriteMsg(new(dns.Msg).SetRcode(req, dns.RcodeNotImplemented))
++			return
++		}
+ 		h.handleDefault(w, req)
+ 	}
+ }

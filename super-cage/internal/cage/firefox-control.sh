@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 runtime=/run/cage-firefox
+info_file=/usr/local/share/cage-firefox/info.html
 case "${1:-}" in
   password) test "$#" -eq 1; exec cat "$runtime/password" ;;
   stream) test "$#" -eq 1; exec /usr/bin/socat STDIO "UNIX-CONNECT:$runtime/vnc.sock" ;;
   open) test "$#" -eq 1; exec /usr/bin/socat -t 15 STDIO "UNIX-CONNECT:$runtime/oauth.sock" ;;
+  info)
+    test "$#" -eq 1
+    printf 'file://%s\n' "$info_file" | /usr/bin/socat -t 15 STDIO "UNIX-CONNECT:$runtime/oauth.sock"
+    ;;
   stop)
     # ExecStop only. Give Firefox time to flush its profile while X and
     # D-Bus are still available, before systemd tears down the whole group.
@@ -33,18 +38,22 @@ case "${1:-}" in
     IFS= read -r -t 3 -n 8193 url
     test "${#url}" -le 8192
     case "$url" in *[[:space:][:cntrl:]\\]*) exit 2 ;; esac
-    [[ "$url" == https://* ]] || exit 2
-    address="${url#https://}"
-    authority="${address%%[/?#]*}"
-    path="${address#"$authority"}"
-    path="${path%%[?#]*}"
-    host=$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)
-    case "$host${path%/}" in
-      auth.openai.com|auth.openai.com/*|accounts.google.com|accounts.google.com/*|\
-      chatgpt.com/auth/login|chatgpt.com/api/auth/signin|chatgpt.com/api/auth/signin/openai|\
-      platform.openai.com/auth/login) ;;
-      *) exit 2 ;;
-    esac
+    if [[ "$url" == "file://$info_file" ]]; then
+      test -r "$info_file"
+    else
+      [[ "$url" == https://* ]] || exit 2
+      address="${url#https://}"
+      authority="${address%%[/?#]*}"
+      path="${address#"$authority"}"
+      path="${path%%[?#]*}"
+      host=$(printf '%s' "${authority%:443}" | LC_ALL=C tr A-Z a-z)
+      case "$host${path%/}" in
+        auth.openai.com|auth.openai.com/*|accounts.google.com|accounts.google.com/*|\
+        chatgpt.com/auth/login|chatgpt.com/api/auth/signin|chatgpt.com/api/auth/signin/openai|\
+        platform.openai.com/auth/login) ;;
+        *) exit 2 ;;
+      esac
+    fi
     /usr/bin/timeout 12 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1
     printf 'ok\n'
     ;;

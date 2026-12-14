@@ -163,7 +163,7 @@ func TestFirefoxAdmissionDuringExitProbe(t *testing.T) {
 }
 
 func TestFirefoxAndChatGPTSessionJobsPreserveNetworkMonitoring(t *testing.T) {
-	for _, kind := range []string{"firefox-start", "firefox-stop", "chatgpt-desktop-start", "chatgpt-desktop-stop"} {
+	for _, kind := range []string{"firefox-start", "firefox-stop", "firefox-info", "chatgpt-desktop-start", "chatgpt-desktop-stop"} {
 		t.Run(kind, func(t *testing.T) {
 			t.Run("eligible", func(t *testing.T) {
 				s := &Server{}

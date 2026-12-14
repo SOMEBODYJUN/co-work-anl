@@ -137,6 +137,10 @@ func TestFirefoxAuthorizationControlKeepsBrowserAndCallbackSeparate(t *testing.T
 	launcher := filepath.Join(dir, "browser")
 	callback := filepath.Join(dir, "callback")
 	marker := filepath.Join(dir, "call")
+	info := filepath.Join(dir, "info.html")
+	if err := os.WriteFile(info, []byte(firefoxInfo), 0600); err != nil {
+		t.Fatal(err)
+	}
 	for path, program := range map[string]string{
 		launcher: `#!/bin/sh
 test "$#" -eq 2 && test "$1" = --new-tab || exit 7
@@ -151,7 +155,11 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 			t.Fatal(err)
 		}
 	}
-	control := strings.NewReplacer("/usr/bin/timeout 12 /usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`, "/usr/local/bin/cage-open", `"$TEST_FIREFOX_RETURN"`).Replace(firefoxControl)
+	control := strings.NewReplacer(
+		"/usr/bin/timeout 12 /usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
+		"/usr/local/bin/cage-open", `"$TEST_FIREFOX_RETURN"`,
+		"/usr/local/share/cage-firefox/info.html", `"$TEST_FIREFOX_INFO"`,
+	).Replace(firefoxControl)
 	for _, tc := range []struct {
 		name, action, url string
 		pass              bool
@@ -172,6 +180,9 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 		{"http", "oauth", "http://auth.openai.com/", false},
 		{"port", "oauth", "https://auth.openai.com:9443/", false},
 		{"oversize", "oauth", "https://auth.openai.com/" + strings.Repeat("x", 8192), false},
+		{"local diagnostics", "oauth", "file://" + info, true},
+		{"other local file", "oauth", "file://" + filepath.Join(dir, "other.html"), false},
+		{"local diagnostics with query", "oauth", "file://" + info + "?extra=1", false},
 		{"callback", "return", "codex://login?code=code&state=fixture", true},
 		{"wrong-callback", "return", "https://auth.openai.com/?code=test", false},
 	} {
@@ -179,7 +190,7 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 			_ = os.Remove(marker)
 			cmd := exec.Command("bash", "-c", control, "control", tc.action)
 			cmd.Stdin = strings.NewReader(tc.url + "\n")
-			cmd.Env = append(os.Environ(), "TEST_FIREFOX_BROWSER="+launcher, "TEST_FIREFOX_RETURN="+callback, "TEST_FIREFOX_CALL="+marker)
+			cmd.Env = append(os.Environ(), "TEST_FIREFOX_BROWSER="+launcher, "TEST_FIREFOX_RETURN="+callback, "TEST_FIREFOX_CALL="+marker, "TEST_FIREFOX_INFO="+info)
 			output, err := cmd.CombinedOutput()
 			if (err == nil) != tc.pass || tc.pass && tc.action == "oauth" && string(output) != "ok\n" {
 				t.Fatalf("unexpected status %v, message %q", err, output)

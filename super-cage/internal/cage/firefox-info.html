@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'">
+  <title>Firefox 浏览器信息</title>
+</head>
+<body>
+  <main>
+    <h1>Firefox 浏览器信息</h1>
+    <p>以下值由当前 Firefox 标签页读取。此页面可离线打开。</p>
+    <dl>
+      <dt>时区</dt><dd id="timezone">未知</dd>
+      <dt>首选语言</dt><dd id="language">未知</dd>
+      <dt>语言列表</dt><dd id="languages">未知</dd>
+    </dl>
+    <noscript>需要启用 JavaScript 才能读取当前浏览器的值。</noscript>
+  </main>
+  <script>
+    const values = {
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      language: navigator.language,
+      languages: navigator.languages.join('、'),
+    };
+    for (const [name, value] of Object.entries(values)) {
+      if (value) document.getElementById(name).textContent = value;
+    }
+  </script>
+</body>
+</html>

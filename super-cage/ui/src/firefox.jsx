@@ -75,6 +75,7 @@ export function Firefox({ status, visible, remoteRef, onStatus, onReturn, onExpa
       <strong>独立 Firefox</strong>
       <div className="heading-actions">
         {browser?.running && <button disabled={busy} onClick={() => remoteRef.current?.paste()}>粘贴文本</button>}
+        {browser?.running && <button disabled={busy} onClick={() => run("info")}>浏览器信息</button>}
         <button onClick={onReturn}>{returnToLogin ? "返回登录终端" : "返回 ChatGPT / Codex"}</button>
         {browser?.running && <button disabled={busy} onClick={() => run("stop")}>关闭 Firefox</button>}
       </div>

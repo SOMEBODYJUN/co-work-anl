@@ -59,6 +59,8 @@ func (s *Server) firefoxAction(w http.ResponseWriter, r *http.Request) {
 		command = "sudo -n systemctl start cage-firefox.service && systemctl is-active --quiet cage-firefox.service"
 	case "stop":
 		command = "sudo -n systemctl stop cage-firefox.service cage-firefox-return.socket"
+	case "info":
+		command = `systemctl is-active --quiet cage-firefox.service && test "$(sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control info)" = ok`
 	default:
 		http.NotFound(w, r)
 		return

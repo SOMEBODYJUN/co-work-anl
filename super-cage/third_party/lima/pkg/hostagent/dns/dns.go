@@ -370,6 +370,13 @@ func (h *Handler) ServeDNS(w dns.ResponseWriter, req *dns.Msg) {
 	case dns.OpcodeQuery:
 		h.handleQuery(context.Background(), w, req)
 	default:
+		if Exchange != nil {
+			// A confined resolver only accepts queries. The upstream handler
+			// dials DNS servers directly and must stay outside this mode.
+			defer w.Close()
+			_ = w.WriteMsg(new(dns.Msg).SetRcode(req, dns.RcodeNotImplemented))
+			return
+		}
 		h.handleDefault(w, req)
 	}
 }

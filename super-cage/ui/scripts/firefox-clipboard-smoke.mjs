@@ -102,6 +102,11 @@ try {
   await until(() => display.stats.pastedTexts.length === 5);
   assert.equal(display.stats.pastedTexts.at(-1), text);
   assert.deepEqual(state.requests.filter(request => request.method === "POST" && /^\/input|^\/browser\/(insert-text|clipboard)/.test(request.path)), []);
+
+  await page.route("**/api/firefox/info", route => route.fulfill({ json: { id: "firefox-info-test" } }));
+  const infoRequest = page.waitForRequest(request => new URL(request.url()).pathname === "/api/firefox/info");
+  await firefox.getByRole("button", { name: "浏览器信息", exact: true }).click();
+  assert.equal((await infoRequest).method(), "POST");
   assert.deepEqual(errors, []);
   console.log("PASS: Firefox shortcut and toolbar paste use its VNC clipboard while the other desktop clipboard is active");
 } finally {

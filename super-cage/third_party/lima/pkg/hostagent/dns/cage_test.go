@@ -24,3 +24,20 @@ func TestCageDNSFailureDoesNotUseStaticOrHostResolver(t *testing.T) {
 		t.Fatal("expected SERVFAIL without static/host fallback")
 	}
 }
+
+func TestCageDNSRefusesUnsupportedOperations(t *testing.T) {
+	previous := Exchange
+	t.Cleanup(func() { Exchange = previous })
+	Exchange = func(context.Context, *dns.Msg) (*dns.Msg, error) {
+		t.Fatal("unsupported operation was forwarded")
+		return nil, nil
+	}
+	// A handler without upstream clients keeps this policy check entirely local.
+	var h Handler
+	request := new(dns.Msg)
+	request.SetNotify("example.test.")
+	h.ServeDNS(TestResponseWriter{}, request)
+	if dnsResult.Rcode != dns.RcodeNotImplemented {
+		t.Fatalf("unsupported operation returned rcode %d, want NOTIMP", dnsResult.Rcode)
+	}
+}
