@@ -1,0 +1,32 @@
+{
+  "weighted": [
+    {"id":"pku_econ_2024","evidence":["eco","pku"],"weights":{"written":50,"interview":50},"floors":{"written":60,"interview":60}},
+    {"id":"fudan_math_2021","evidence":["fudan_math","fd21"],"weights":{"written":50,"interview":40,"application":10},"unknown_floors":["interview","total"]},
+    {"id":"fudan_math_2022","evidence":["fd22"],"weights":{"math_interview":50,"subject_interview":40,"english_interview":10},"floors":{"math_interview":60,"subject_interview":60},"minimum_total":60},
+    {"id":"nju_ist_2025","evidence":["nju"],"weights":{"written":100,"coding":100,"interview":150},"floors":{"interview":60}},
+    {"id":"sdu_ai_2026","evidence":["sdu","sdu_score","sdu_outcome"],"weights":{"coding":15,"interview":85}},
+    {"id":"ecnu_math_ed","evidence":["ecnu"],"weights":{"written":60,"interview":40}},
+    {"id":"thu_se_2026","evidence":["thu"],"weights":{"coding":20,"interview":80}},
+    {"id":"fudan_ds_2026","evidence":["fudan_dat"],"weights":{"written":50,"subject_interview":25,"english_interview":10,"general_interview":15},"unknown_floors":["total"],"unscored_gates":["both_interviews_completed","conduct"]},
+    {"id":"nju_is_se_2026","evidence":["nsuz"],"weights":{"coding":30,"interview":100}},
+    {"id":"sjtu_ai_2024_phd","evidence":["sjtu"],"weights":{"supervisor_interview":100,"panel_interview":100}}
+  ],
+  "profiles": [
+    {"id":"pku_two_averages","model":"pku_econ_2024","fixed":{"written":59},"target":75},
+    {"id":"pku_after_floor","model":"pku_econ_2024","fixed":{"written":60},"target":75},
+    {"id":"fudan_test_interview","model":"fudan_math_2022","fixed":{"math_interview":58,"subject_interview":82.5,"english_interview":100},"target":60},
+    {"id":"fudan_known_scores","model":"fudan_math_2022","fixed":{"math_interview":60,"subject_interview":60},"target":60},
+    {"id":"nju_fixed_int","model":"nju_ist_2025","fixed":{"interview":59},"target":80},
+    {"id":"nju_at_int","model":"nju_ist_2025","fixed":{"interview":60},"target":80},
+    {"id":"sdu_reported_coding_if_out_of_100","model":"sdu_ai_2026","fixed":{"coding":48.5},"target":75},
+    {"id":"same_coding_thu","model":"thu_se_2026","fixed":{"coding":48.5},"target":75},
+    {"id":"same_coding_nju_is_se","model":"nju_is_se_2026","fixed":{"coding":48.5},"target":75},
+    {"id":"fudan_ds_three_scores","model":"fudan_ds_2026","fixed":{"subject_interview":80,"english_interview":60,"general_interview":80},"target":75},
+    {"id":"ecnu_written","model":"ecnu_math_ed","fixed":{"interview":70},"target":75}
+  ],
+  "credential": [
+    {"id":"ruc_info_2026","evidence":["ruci26","ruc_info"],"score_max":20,"csp_threshold":300,"exemption":true,"max_gain":20},
+    {"id":"ruc_gaoling_2027","evidence":["rucg27","ruc_g"],"score_max":75,"csp_threshold":300,"exemption":false,"max_gain":5},
+    {"id":"ruc_gaoling_engineering_2027","evidence":["rucg27_eng"],"score_max":75,"csp_threshold":300,"exemption":false,"max_gain":5}
+  ]
+}
