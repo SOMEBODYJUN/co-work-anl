@@ -744,7 +744,11 @@
   - **结论** 在足够的轨道零点识别条件下，实际影子相对范数紧且正确零纤维唯一，或固定原零点的一点消失恢复模，分别保证影子范数收敛。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-strong-shadow-convergence-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 核对有限维紧性路径与 Hilbert 空间中的恢复模路径，排除仅由有界和唯一性直接升级范数收敛。
-- [ ] `S10.R06` Lipschitz recovery；
+- [x] `S10.R06` Lipschitz recovery；
+  - **裁决** Verified
+  - **结论** 固定原零锚的一点 Lipschitz 恢复传递点误差；实际相邻影子的二点 Lipschitz 恢复传递有限长度。全输出量词在相同输入也成立的二点界可推出该窗内单值。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-lipschitz-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 分别验证关于一个锚的距离界、关于同一轨道相邻两点的差分界，以及允许选择之间的量词差异。
 - [ ] `S10.R07` nonlinear/Hölder recovery；
 - [ ] `S10.R08` shadow finite length；
 - [ ] `S10.R09` tail-error transfer。
