@@ -7,7 +7,7 @@
 ## 版本与路径
 
 - 包内基线：2c8b71d7191aad318ff9a8003a55bee749741953。
-- 更晚B本地保存：e9af49a32ce0a377390cd5f7b9fc2ddd764419b6；最后已确认远端3e094bd81e6ad779e22ba67e22c0940163255beb。后续推送被自动审核拦截，发布事实以最终实际核对为准，本地提交不等远端已保存。
+- 更晚B保存提交：e9af49a32ce0a377390cd5f7b9fc2ddd764419b6；完整任务入库提交：085fed9539633299ec50480be48fa71c8b2489bc。两笔均已推送并核远端。其后仅更新发布记录；实际最新版本以Git为准。
 - R=/workspace/scratch/8a53333797e4/college-analyses；P=/workspace/scratch/8a53333797e4/college-analyses/plans/next_work_20261214/package。新clone按git rev-parse --show-toplevel解析R，P=R/plans/next_work_20261214/package，不沿用旧绝对路径。
 - 唯一活动表：R/plans/next_work_20261214/TASK_CLAIMS.csv；活动CURRENT即本文件，JSON与CSV同步。P内表是收到的初始原件；完整A/B提示的活动表引用路由到这里。
 - 远端https://github.com/SOMEBODYJUN/co-work-anl.git，分支college-analyses；沿当前历史追加，不重建新根。
@@ -35,7 +35,7 @@
 B项目v1脚本原位写results且依赖上级scan模块，后续须在隔离完整副本/PYTHONPATH或另版输出适配，不直接改冻结目录。P/prompts/01的BATCH2_SYNTHESIS实际为P/archive/design/BATCH2_SYNTHESIS.md；B卡为P/evidence/history/b_research_cards.md。其余可迁移入口和旧路径见P/REPLAY，已有工具按问题复用，不全套重装。
 
 
-发布状态说明：如果自动审核仍未允许推送，新clone只能恢复远端已有版本，不能凭本地提交恢复本次新增登记；本轮目录需待实际推送成功，或从本地审阅副本恢复。以后以包含本轮提交的版本和最终推送核对为准。
+发布状态：本轮完整包、15工单、两个工作区和更晚B成果已推送，checkpoint回执与独立远端引用均核对085fed9。新clone可从college-analyses恢复；以后仍先sync并核当前实际HEAD。见intake/publication.json。
 
 
 收包校验范围：intake/verify.py针对本次收包提交的快照。以后正常认领、TASK/journal或活动状态改变后，应核当时Git与新输入清单，不将本次指纹失败当研究失败，也不为过旧校验覆盖更新。

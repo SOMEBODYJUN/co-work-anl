@@ -30,3 +30,6 @@ Boss1、Boss2沿原身份保留TASK、journal和恢复入口；根START-HERE及�
 
 
 本次C00已完成恢复与入口互读；五项初始工单可领取，其余按依赖等待，未来工作无人预领。收包verify.py只针对本次提交快照，后续正常修改按新版本核验。
+
+
+发布已核：完整任务及更晚B保存均推送到college-analyses，任务入库提交085fed9；后续发布记录见[intake/publication.json](intake/publication.json)。
