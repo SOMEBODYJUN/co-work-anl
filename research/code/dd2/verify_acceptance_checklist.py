@@ -211,7 +211,7 @@ def local_evidence(field, snapshot):
     return False
 
 
-def verify_staged(rows, active, expected):
+def verify_staged(rows, active, expected, remote_ref):
     before_text = git("show", f"HEAD:{CHECKLIST}", optional=True)
     if before_text is None:
         if any(rows.values()):
@@ -223,16 +223,16 @@ def verify_staged(rows, active, expected):
         return
     if added != [first_pending(before)] or active != UNCLAIMED:
         raise ValueError("一次只能勾选原来的第一项未勾任务，交付后清空当前认领。")
-    remote_text = git("show", f"{REMOTE}:{CHECKLIST}")
-    remote, _ = validate(remote_text, expected, f"{REMOTE}:")
+    remote_text = git("show", f"{remote_ref}:{CHECKLIST}")
+    remote, _ = validate(remote_text, expected, f"{remote_ref}:")
     if any(done and not remote[key] for key, done in before.items()):
-        raise ValueError("先 push 前一项并核验 origin/main，再终结当前项。")
+        raise ValueError(f"先 push 前一项并核验 {remote_ref}，再终结当前项。")
 
 
-def verify_history(expected):
+def verify_history(expected, remote_ref):
     history = git(
         "log", "--first-parent", "--reverse", "--no-color", "--no-ext-diff", "-p", "-U0",
-        "--format=DD2-COMMIT %s", REMOTE, "--", str(CHECKLIST),
+        "--format=DD2-COMMIT %s", remote_ref, "--", str(CHECKLIST),
     )
     closed = set()
     for patch in history.split("\nDD2-COMMIT "):
@@ -253,24 +253,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--staged", action="store_true", help="检查暂存区内的单项交付")
-    modes.add_argument("--final", action="store_true", help="检查已抓取的 origin/main 是否全部完成")
+    modes.add_argument("--final", action="store_true", help="检查已抓取的远端分支是否全部完成")
+    parser.add_argument("--remote-ref", default=REMOTE, help="受检远端跟踪引用，默认为 origin/main")
     args = parser.parse_args()
+    remote_ref = args.remote_ref
+    if not remote_ref.startswith("refs/remotes/") or git("check-ref-format", remote_ref, optional=True) is None:
+        parser.error("--remote-ref 须为完整的远端跟踪引用（refs/remotes/...）。")
     try:
         expected = [task for _, tasks in source_groups() for task in tasks]
-        snapshot = ":" if args.staged else f"{REMOTE}:" if args.final else ""
+        snapshot = ":" if args.staged else f"{remote_ref}:" if args.final else ""
         if snapshot and hashlib.sha256(git("show", f"{snapshot}{PROTOCOL}").encode("utf-8")).hexdigest() != PROTOCOL_SHA256:
             raise ValueError("受检 Git 版本没有保留作者原协议。")
         text = git("show", f"{snapshot}{CHECKLIST}") if snapshot else (ROOT / CHECKLIST).read_text(encoding="utf-8")
         rows, active = validate(text, expected, snapshot)
         if args.staged:
-            verify_staged(rows, active, expected)
+            verify_staged(rows, active, expected, remote_ref)
         pending = first_pending(rows)
         print(f"已勾选 {sum(rows.values())}/{len(rows)}；当前认领 {active}；首个未勾 {pending or '无'}。")
         if args.final:
             if pending:
                 raise ValueError("最终验收未达到结束条件。")
-            verify_history(expected)
-            print("origin/main 的清单及单项提交历史通过结构校验。")
+            verify_history(expected, remote_ref)
+            print(f"{remote_ref} 的清单及单项提交历史通过结构校验。")
     except ValueError as error:
         parser.exit(1, f"{error}\n")
 

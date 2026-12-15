@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**已核 S07.04。** [Hölder 误差界的完整裁决](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-holder-only-acceptance)从 C474-v1 取平面旋转特例，精确得到最大指数 \(2/3\)、任意小窗内的线性误差界失败，以及完整近端轨道的有限尾长。全量清单下一项为 S07.05。
+
 **统一本质 1。** [C529](research/topics/common_structure/ppa_distance_profile.md) 用沿原图方向的一维距离剖面表示真残差、最近锚缺陷与换锚盈余。已核曲率版两段降距门、闭凸距离剖面取等、区间曲率适用域和剪切例。开篇候选为割线恒等式与两段锐利补偿。可由原模型统一核验的结构性 M、完整算子类上的最坏轨道和外部优先性仍需各自论证。
 
 **Task A 待作者验收。** [C528-v1](research/topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical) 用处处单值的连续预解式复现两种端点。线性余量时原轨道范数收敛、总路长发散且无 R 线性速率。二次余量时有界原轨道到零集的距离趋零，却无弱极限。该构造的真残差估计对完整原像取下确界。队列停在 [Task A](research/TOP_TIER_ROADMAP.md#task-a) 的作者验收。[5.1 已取消并归档](research/TOP_TIER_ROADMAP.md#track-5-1)。[紧凸盒反例与三层临界余量判据](research/topics/dd2/hilbert_critical_margin.md) 是本阶段基准。
