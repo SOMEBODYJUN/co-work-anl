@@ -3325,15 +3325,20 @@ t_{k+1}^{-2}-t_k^{-2}=\frac{1}{1+t_{k+1}^2}\le1,
 
 **复核。** 核对两段半径和步长函数的严格递增、全域逆、完整真残差及原分段交界等号。用真实轨道的精确对数式排除正代数阶，用同一步的距离差望远镜求和证实有限长。
 
+<a id="dd2-relaxation-counterexample-acceptance"></a>
 ### 8.8 改变松弛参数后原 DD2 条件仍充分
 
 **状态：Refuted（无条件版本），Conditional（保持余量版本）。**
 
-取 F=I、S={0}、V=I、D=0、beta=1。alpha=2 给 z_(k+1)=-z_k。即使每步 alpha_k<2 且 sum alpha_k=+infinity，令 alpha_k=2-2^(-k-2) 得
+在 \(\mathbb R\) 上取单位步原算子 \(G=N_{\{0\}}\)，即 \(G(0)=\mathbb R\)，其余纤维为空。精确零集为 \(S=\{0\}\)，完整近端 \(J_G(z)=0\)，所以完整前向算子 \(\mathcal F=I-J_G=I\)。影子永远是零点，完整输出真残差为 0。原未松弛 DD2 可取 \(\Phi=0\)、\(\psi(\rho)=\rho\)、\(\varphi(t)=3t/4\)，在所有正尺度的能量补偿余量为 \(1/16\)，单位步从所有输入一次到解。
 
-|z_k|=|z_0| product_(j<k)(1-2^(-j-2))->c|z_0|>0.
+松弛后的实际原迭代是 \(z_{k+1}=(1-\alpha_k)z_k\)。若 \(\alpha_k=2\)，正初距保持恒定，迭代在两个点之间交替。即使每步 \(0<\alpha_k<2\) 且 \(\sum_k\alpha_k=\infty\)，令 \(\alpha_k=2-2^{-k-2}\) 仍有
+\[
+|z_k|=|z_0|\prod_{j=0}^{k-1}(1-2^{-j-2})\longrightarrow c|z_0|>0.
+\]
+该乘积的正性由 \(-\log(1-u)\le4u/3\) 对 \(0\le u\le1/4\) 及 \(\sum_j2^{-j-2}<\infty\) 得出。真实影子和松弛原迭代的结论因此不同。
 
-因此必须保留 gamma_k=2 beta_k-alpha_k 的正余量及缺陷吸收，或使用 relaxation.md 的 mu、累计 alpha 和可积势。仅把 alpha=1 的 DD2 条件复制到新参数是 Invalid。
+**复核。** 从完整原 \(G\) 解出全部影子，再核对前向图和松弛原更新。此例中 \(V=I,\beta=1,D=0\)，瞬时余量 \(2\beta-\alpha_k\) 虽逐步为正，却可和。正面结论可用[松弛后的耗散与可积势](../topics/dd2/relaxation.md#dd2-adaptive-length)，需核验新步长对应的余量、误差吸收及沿轨累计条件。
 
 ---
 
