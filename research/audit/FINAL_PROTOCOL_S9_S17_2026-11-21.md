@@ -189,11 +189,27 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
 **复核。** 双向以同一实际图边取完整残差下确界，检查连续性、近原像与局部残差阈值。两个单值线性算子直接实现输入或输出方向的准确位移常数，证明非线性传递并不等于把原函数逐字照搬到不同位置。
 
+<a id="dd2-alcantara-quadratic-recovery-acceptance"></a>
 ## §9.12 Alcantara 二次参数版本
 
-**状态：Recovered / Conditional。**
+**状态：Equivalent / Recovered。**
 
-Lemma 4.3 的 \((U,V)\) 二次条件可通过 P 内积和 \(C^*VC\) 正定性接入 DD2。Theorem 4.10–4.12 的弱收敛、唯一 fiber、强恢复和 Lipschitz recovery 可恢复，但需要完整 lift、目标闭性、零值 demiclosedness 和 DD2 留域条件。
+在同一完整物理图上，设对指定的每个原零锚 \(x_*\) 与值域图点 \((y,Cq)\) 有
+\[
+\langle q,C^*(y-x_*)\rangle\ge
+\langle y-x_*,U(y-x_*)\rangle+\langle q,C^*VCq\rangle .
+\]
+若 \(U\succeq\tau P\)，记 \(H=I_{\mathcal R}+C^*VC\)、\(d=z-C^*x_*\)。由于 \(C^*(y-x_*)=d-q\)，展开得
+\[
+(1+2\tau)\langle q,d\rangle\ge
+\tau\|d\|^2+\langle q,(H+\tau I_{\mathcal R})q\rangle
++\|(U-\tau P)^{1/2}(y-x_*)\|^2.
+\]
+这逐式恢复 [Alcantara v1 Lemma 4.3，式 (28)](https://arxiv.org/pdf/2611.20523v1#page=13)。当 \(\tau>-1/2\)，除以 \(1+2\tau\) 并舍去非负末项，即得约化二次模 \(U_r=\tau I_{\mathcal R}/(1+2\tau)\)、\(V_r=(H+\tau I_{\mathcal R})/(1+2\tau)\)。正定对象是这个约化组合，而不是单独的 \(C^*VC\)。
+
+若 \(U_r\succeq-\varepsilon I\)、\(V_r\succeq\eta I\)、\(\eta>0\)，沿边用 \(\langle q,V_rq\rangle\ge\beta \|q\|^2\) 和 \(0<\alpha\le2\beta\)。令 \(t=d(z,S),u=d(z-\alpha q,S),s=\|q\|\)、\(\delta=\alpha(2\beta-\alpha)\)。对匹配的最近锚展开，或用距离趋于 \(t\) 的全锚列取极限，得 \(u^2\le(1+2\alpha\varepsilon)t^2-\delta s^2\)。输入误差界 \(t\le\chi s\) 给净余量 \(\delta-2\alpha\varepsilon\chi^2\)。输出误差界 \(d(z-q,S)\le\widehat\chi s\) 则给 \(u\le b s\)、\(b=\widehat\chi+|1-\alpha|\)。与同一步平方估计合并，得 \((b^2+\delta)u^2\le b^2(1+2\alpha\varepsilon)t^2\)，净余量为 \(\delta-2\alpha\varepsilon b^2\)。这正是[命题 3.4 的两条二次余量](DD2_P0_PRIOR_ART_2026-11-21.md)；原轨道结论还使用全锚、图覆盖、局部窗和统一余量。
+
+**复核。** 按原论文 Definition 2.1 核对 \(U\) 二次项的加号，修正先行性审计中的抄录错误。核对 \(\tau=-\sigma\) 时 \(\operatorname{Corollary}\ 4.13\) 的 \(0\le\sigma<1/2\)、\(H-\sigma I\) 正定与公式 (36)–(37)。弱极限识别和物理影子恢复则分别使用原定理的零值 demiclosedness、零纤维或恢复假设，不能由二次代数等式直接得到。
 
 §9 逐题证据与量词索引：§9.1–§9.3 使用 `../topics/dd2/pppa_recovery.md` 开头定义和式 (1)，量词是闭值域下的每个允许图值。§9.4–§9.7 使用同文件“锚定条件与最近点”段，量词分别是选定影子、非空局部关系和存在最近锚。§9.8–§9.11 使用式 (2)–(4) 及 gauges 表，完整结论要求每个允许 q 都有 lift，selected relation 只给存在性。§9.12 使用同文件对 Lemma 4.3、Theorems 4.10–4.12 的映射，附加矩阵正定、闭图和 recovery 条件不能省略。
 

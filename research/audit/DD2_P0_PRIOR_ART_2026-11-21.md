@@ -165,7 +165,7 @@ Proposition 3.4 取集合值 \(F:K\rightrightarrows K\)，解集 \(\operatorname
 
 \[
 \langle q,z-w\rangle
-\ge \langle q,Vq\rangle-\langle z-w,U(z-w)\rangle
+\ge \langle q,Vq\rangle+\langle z-w,U(z-w)\rangle
 \tag{A-sem}
 \]
 
