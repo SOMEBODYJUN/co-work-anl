@@ -267,7 +267,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 5. 在 [§10.4](#dd2-shadow-cluster-fiber-acceptance) 条件及实际影子有界时，正确原零纤维包含非空的全部弱聚点集。任何包含该纤维的弱开集最终包含全部影子：若有无穷多个点在开集外，从这条有界子列可抽出弱收敛子列，其极限仍在弱闭补集内，与聚点识别冲突。有限维时还得到影子到该纤维的范数距离趋零：否则用一个正距离下界抽出强收敛子列，极限落在纤维内导致矛盾。一般 Hilbert 空间中有限维的距离升级失败，正文恢复反例 2 甚至在唯一原零点时，影子核分量 \(\|e_{k+1}\|=1\) 恒定。[§10.2](#dd2-bounded-lift-not-convergence) 排除了非唯一纤维下自动选出同一个弱极限。
 
    **复核。** 用有界子列分别证明弱邻域结论和有限维范数趋距，复核非唯一核分量交替和无限维单位基反例各自阻挡的升级。
-6. **Lipschitz recovery，Proved conditionally。** \(\|y-x_\infty\|\le K\|z-z_\infty\|\) 传递点误差和可和的约化尾上界。它本身不把物理相邻差分的总长变成有限，后者仍需二点 recovery 或可和尾势。
+<a id="dd2-strong-shadow-convergence-acceptance"></a>
+6. 在 [§10.4](#dd2-shadow-cluster-fiber-acceptance) 的投影与原图识别条件下，若实际影子相对范数紧且正确零纤维唯一 \(x_\infty\)，每条子列都能抽出强收敛到 \(x_\infty\) 的子列，故全序列范数趋向 \(x_\infty\)。有限维有界影子自动具备这种紧性。在任意 Hilbert 空间，另一充分条件是沿实际尾轨对固定原零 lift 有 \(\|y^k-x_\infty\|\le\omega(\|z^k-z_\infty\|)\)，其中 \(\omega(t)\to0\) 当 \(t\downarrow0\) 且约化点强收敛。对全影子生效的该条件可给该窗内所有选择，沿已选尾轨验证的只给该选择。恢复反例 2 保有唯一有界影子、唯一零点及零值 demiclosed，仍因核坐标单位基不具范数紧性而只有弱收敛。
+
+   **复核。** 用任意子列抽取与一点恢复给出两条独立的强收敛证明，逐条区分沿轨条件与所有影子条件，并复核 Hilbert 单位基反例。
 7. **Hölder recovery，Conditional。** 一点评估只给点识别。二点 Hölder 还需 \(\sum\omega(\|\Delta z_k\|)<\infty\) 才给物理长度。
 8. **Shadow finite length，Conditional。** 需要二点 recovery 或沿轨可和差分。
 9. **Tail transfer，Conditional。** 一点 Lipschitz 给 \(K L_k\)，一般 gauge 保留势尾。
