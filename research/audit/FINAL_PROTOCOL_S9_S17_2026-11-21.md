@@ -247,7 +247,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
 # §10 Shadow recovery
 
-1. **Projected convergence，Proved。** \(z^k\to z_\infty\) 强收敛时，\(P_{\mathcal R}^{-1/2}z^k\) 强收敛。
+<a id="dd2-shadow-limit-zero-lift-acceptance"></a>
+1. **Projected convergence and zero lift，Proved。** 若 \(z^k\to z_\infty\)、\(q^k\to0\) 依范数，则约化影子 \(w^k=z^k-q^k\) 也趋向 \(z_\infty\)。由 \(P_{\mathcal R}^{-1/2}\) 有界，物理迭代和物理影子的值域分量趋向同一 \(P_{\mathcal R}^{-1/2}z_\infty\)。有两条原零点识别路径：若 \(S\subseteq C^*Z\) 闭且 \(d(z^k,S)\to0\)，距离函数的连续性给 \(z_\infty\in S\)；若 \(F\) 零值 demiclosed，则从 \(q^k\in F(z^k)\) 与 \(q^k\to0\) 得 \(z_\infty\in\operatorname{zer}F=C^*Z\)，这条路径对 \(z^k\rightharpoonup z_\infty\) 也成立。已识别的 \(z_\infty\) 对应非空的原零切片 \(Z\cap(C^*)^{-1}(z_\infty)\)，与之对应的原零点可能有多个。
+
+   **复核。** 对照[完整约化零集等式](#dd2-reduced-zero-set-acceptance)与[物理恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)，独立核对强收敛时的投影反解、零值 demiclosedness 的输入与图值极限，以及原零 lift 的存在。另核同一正文恢复反例 3：约化序列趋向非闭投影目标的边界时，光有距离趋零和图值趋零不能识别任何原零 lift。
 2. **Projected zero identification，Conditional。** S 闭且距离趋零时极限在 S。S 不闭时只能到 \(\overline S\)。
 3. **Bounded recovery，Conditional。** 在 \(q^k\to0\)、\(z^k\to z_\infty\) 且所选影子有界时，局部有界 \(\mathscr H\) 加零值 demiclosedness 给物理零点聚点。有限维时可用零值外半连续和紧性替代。
 4. **Weak shadow convergence，Conditional。** 在上述 \(q^k\to0\) 和影子有界量词下，所有弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。fiber 单点时弱收敛。

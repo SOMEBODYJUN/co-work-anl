@@ -659,7 +659,11 @@
 
 ## §10 Shadow recovery 是否能够形成独立的完整定理？
 
-- [ ] `S10.01` 约化极限如何与原始零点联系？
+- [x] `S10.01` 约化极限如何与原始零点联系？
+  - **裁决** Proved
+  - **结论** 约化极限若由闭目标与距离趋零识别，或由完整图值趋零及零值 demiclosedness 识别，则属于 \(C^*(\operatorname{zer}A)\)，有非空原零点切片。约化点强收敛且图值趋零时，物理迭代和影子的值域分量同趋 \(P_{\mathcal R}^{-1/2}z_\infty\)。原零点及实际影子的核分量需分别核验。
+  - **证据** [约化极限、零 lift 和物理值域极限](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-limit-zero-lift-acceptance)、[非闭投影的实际边界轨道](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 分别检查强收敛下的值域反解与弱收敛下的零值闭性量词，并用完整零集等式核对原零 lift 存在，避免将它当成实际影子的唯一性或收敛。
 - [ ] `S10.02` 为什么有界 recovery 不自动意味着完整 shadow 收敛？
 - [ ] `S10.03` 为什么 demiclosedness 不自动保证极限唯一？
 - [ ] `S10.04` 如何保证所有弱聚点落在正确的 fiber？
