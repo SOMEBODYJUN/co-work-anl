@@ -719,7 +719,11 @@
   - **结论** 实际影子有界和沿实际图点的零值弱闭性足以替代全域版本完成零纤维识别。即便正确零纤维不唯一，若实际轨道到其每个点的距离均收敛，仍可证明物理影子的弱极限唯一。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-weaker-orbit-mechanisms-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 核对减弱后的逐轨量词，以平方距离差筛除两个弱聚点，再用有界子列论证整列弱收敛，保留范数收敛的额外前件。
-- [ ] `S10.R01` projected convergence；
+- [x] `S10.R01` projected convergence；
+  - **裁决** Verified
+  - **结论** 若约化输入范数收敛且所用约化图值趋零，则投影影子与投影原迭代具有同一范数极限。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-limit-zero-lift-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 沿实际边使用 w=z−q 和有界值域逆，分别识别约化坐标与物理投影。
 - [ ] `S10.R02` projected zero identification；
 - [ ] `S10.R03` bounded recovery；
 - [ ] `S10.R04` weak shadow convergence；
