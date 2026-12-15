@@ -1,6 +1,6 @@
 # 原协议验收进度
 
-**已核 S07.04。** [Hölder 误差界的完整裁决](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-holder-only-acceptance)从 C474-v1 取平面旋转特例，精确得到最大指数 \(2/3\)、任意小窗内的线性误差界失败，以及完整近端轨道的有限尾长。全量清单下一项为 S07.05。
+**已核 S07.04–S07.06。** [Hölder 误差界](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-holder-only-acceptance)从 C474-v1 取平面旋转特例，得到最大指数 \(2/3\)、任意小窗内的线性误差界失败及实际尾长。[非孤立零点集](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-nonisolated-zero-acceptance)保留全部近端输出并使极限依赖初始轴向坐标。[多值预解式](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-multivalued-resolvent-acceptance)在同一输入有两个经过原 DD2 核验的输出。
 
 **统一本质 1。** [C529](research/topics/common_structure/ppa_distance_profile.md) 用沿原图方向的一维距离剖面表示真残差、最近锚缺陷与换锚盈余。已核曲率版两段降距门、闭凸距离剖面取等、区间曲率适用域和剪切例。开篇候选为割线恒等式与两段锐利补偿。可由原模型统一核验的结构性 M、完整算子类上的最坏轨道和外部优先性仍需各自论证。
 
