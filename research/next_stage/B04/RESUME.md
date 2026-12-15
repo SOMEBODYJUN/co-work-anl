@@ -22,3 +22,7 @@ python -B "$B/continuation/options_joint_next/check.py" <机会输出目录>
 ## 从 98f622b 接续
 
 新增的[补证预算与个人选择门槛](evidence_budget/README.md)有两条独立输入线。机构线给四届 313 组公示下的最坏剩余区间和名次核查组合，个人线在七个既有节点外增加三个来源族五个节点。保留中山／浙大前后顺序冲突与当事人时钟的具体待查项。该目录的两条重跑命令与前一版 `replay.py` 各自复现对应快照。
+
+## 从 e54fe6a 接续
+
+[完全随答复重分配](full_budget/RESULTS.md)的 57 个最坏宽度与先分组及首答后重分配相同。另以未经状态压缩的枚举检查 14 个单组和两组组合。已重放[个人录取窗口交叠](eligibility_overlap/RESULTS.md)和[首答后重分配](adaptive_budget/RESULTS.md)。下一步针对能一次取得多个名次原因的材料另定核查对象，个人线仍按节点补系统实际可操作时间。任务保持待独立验收。
