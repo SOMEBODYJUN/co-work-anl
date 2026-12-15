@@ -1,5 +1,7 @@
 # B00 入口、资历和关卡修订
 
+[本轮复算](portfolio_consumption/RESULTS.md)从无学校键的正入口找回两项具名记录，补入一整季夏营及一整季零入围的院校报告，冻结原折重算。
+
 当前增量：[将原文入口恢复到模型](entry_consumption/RESULTS.md)。补全 `ZH-6B914725D8` 预推原表后重跑迁移评价，并另算开发组一条南软未入围对其余折的影响。
 
 本版基于 b46b6fba73db4967b2e295c9358cc97b4091aa46。先核公开教学例和历史诊断，再定向回原文与原代码，属于知情复核。保留旧结果，未用于盲测或扩大样本。逐项数字见 [消费者差异](consumer_diffs.csv)，入口实算在 [derived_vnext](derived_vnext/)。
