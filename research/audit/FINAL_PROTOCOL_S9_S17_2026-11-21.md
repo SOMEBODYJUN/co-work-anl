@@ -44,11 +44,16 @@
 
 **复核。** 有限维闭值域自动成立。无限维以 \(\ell^2\) 上的 \(Pe_n=n^{-2}e_n\) 检验边界：其值域稠密而不闭，\((1/n)_n\) 不属值域，且 \(\|P^{1/2}e_n\|=1/n\)。普通平方根仍给代数分解，\(P^{1/2}\) 在其像上的逆却无界，不能提供闭值域版的统一恢复常数。分解只用原空间和 \(P\)，不依赖原算子是否 admissible。\(P=0\) 可用零维因子，论文排除此退化情形。
 
+<a id="dd2-reduced-space-acceptance"></a>
 ## §9.2 约化空间
 
 **状态：Proved。**
 
-约化空间是 \(\mathcal R\)，约化变量为 \(z=C^*x\)，物理影子为 \(y\)，约化影子为 \(w=C^*y\)。完整零集的投影是 \(Z_r=C^*Z\)，选定目标 \(S^*\subseteq\operatorname{zer}A\) 则 \(S=C^*S^*\)。必须区分 \(C^*Z\) 与 \(C^*S^*\)。
+取 [§9.1](#dd2-closed-range-factorization-acceptance) 的闭值域 \(\mathcal R=\operatorname{ran}P=(\ker P)^\perp\)，配原空间限制的 Hilbert 内积。物理输入 \(x\) 的约化变量是 \(z=C^*x=P_{\mathcal R}^{1/2}\Pi_{\mathcal R}x\)，物理影子 \(y\) 的约化变量是 \(w=C^*y\)。因此 \(z\) 决定物理值域分量 \(\Pi_{\mathcal R}x=P_{\mathcal R}^{-1/2}z\)，同一 \(z\) 的所有原像相差 \(\ker P\) 的向量。
+
+也可从商空间看同一结构：给 \(\mathcal H/\ker P\) 装上范数 \(\|[x]\|_P=\sqrt{\langle Px,x\rangle}\)，则 \([x]\mapsto C^*x\) 定义良好、满射且等距，故该范数下商空间完备。选定物理目标 \(S^*\subseteq\operatorname{zer}A\) 时，其约化像是 \(S=C^*S^*\)，并且 \(\inf_{p\in S^*}\|x-p\|_P=d(z,S)\)。全零集的像是 \(Z_r=C^*(\operatorname{zer}A)\)，可严格包含 \(S\)。
+
+**复核。** 对照 [Alcantara v1 §2.2 式 (2)–(4) 与 §4.1 式 (18)](https://arxiv.org/pdf/2611.20523v1)，核对约化变量含 \(P_{\mathcal R}^{1/2}\) 权重、值域分量的反解与核坐标的不可识别性。若 \(P=\operatorname{diag}(4,0)\)，则 \(z=2x_1\)，而物理正交投影的可见坐标为 \(x_1\)。这验证两个坐标的区别。闭目标和原 lift 可达性留在各自的条件中。
 
 ## §9.3 图关系
 
