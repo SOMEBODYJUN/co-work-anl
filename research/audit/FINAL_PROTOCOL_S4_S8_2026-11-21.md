@@ -3375,6 +3375,22 @@ t_{k+1}^{-2/3}-t_k^{-2/3}
 \]
 得到 \(t_k\sim(k/3)^{-3/2}\)、\(s_k\sim9/k^2\)，实际尾和渐近于 \(9/k\)。这是该固定原图的真实轨道速率，与 C399-v2 对整个参数类的上界分别保留。没有 Q 或 R 线性距离率。
 
+<a id="dd2-eight-boundaries-acceptance"></a>
+### 8.11 八项反例的失败机制与有效边界
+
+| 原题 | 实际攻击 | 保留的有效范围 |
+| --- | --- | --- |
+| [S08.01](#dd2-strict-descent-infinite-length-acceptance) | 线性真误差界的完整近端调和降距，真实长度发散。固定角及变角版本均有全域唯一根。 | 正向有限长度须有可和比较上界或同一步的势支付；只求点收敛可有无限实际长度。 |
+| [S08.02](#dd2-holder-infinite-length-acceptance) | 零缺陷半阶幂模恰取等，实际步长有调和下界。 | 原零缺陷纯幂统一类在 \(q>1/2\) 才有有限长度保证；容许负缺陷时还须核 C399 的吸收门。 |
+| [S08.03](#dd2-nearest-anchor-not-fejer-acceptance) | 零最近锚缺陷与真降距同时成立，离固定第二零点的距离却严格增加。 | 全锚条件可给相应 Fejér 控制，单个最近锚只用于该步的距离估计。 |
+| [S08.04](#dd2-reduced-convergence-shadow-counterexample) | 约化序列可几何收敛且有限长，两个原零 lift 仍可交替；无限维另有唯一影子只弱收敛的例子。 | 零纤维唯一性与弱聚点识别可给弱收敛；范数收敛或全影子长度还要分别核验恢复控制。 |
+| [S08.05](#dd2-reduced-regularity-counterexample) | 完整约化真残差在远端 lift 的下确界为零，原空间局部线性误差界无法限制这些 lift。 | 全纤维关联证据或对所有小约化图值的局部 lift 覆盖才能传递局部误差模。 |
+| [S08.06](#dd2-functional-necessity-counterexample) | 同一剪切图上原锚和真模都取等，实际目标仍能达到比原通用证书更强的下降。 | 自由二维单边类的锐性保留相应图类量词。固定图可使用额外结构。 |
+| [S08.07](#dd2-finite-length-no-fixed-rate-acceptance) | 原图总长度恰为初距，而真实点误差慢于每一个正代数阶。 | 速率重建需要可量化的尾势或实际递推，单有总长有限只保证尾长趋零。 |
+| [S08.08](#dd2-relaxation-counterexample-acceptance) | 原影子恒为零，松弛轨道在固定端点或可和地逼近端点的参数下仍不趋零。 | 正向松弛结论使用实际参数的净耗散、误差吸收及相应累计条件。 |
+
+**复核。** 逐项核对完整原图、真假残差、有限前缀与无限轨道的区分。原固定角和非单调幂次例分别复算全部近端根。临界参数的失败另对照[半阶同模边界](../canonical/dd2_power_defect_finite_length.md#dd2-half-order-complete-example)和[正缺陷临界常数](../canonical/dd2_power_defect_finite_length.md#dd2-critical-power-constants)，以排除把实际无限长度误归因于零点不识别或原图无覆盖。
+
 ---
 
 ## 9. §4–§8 逐题矩阵和剩余义务
