@@ -71,11 +71,16 @@ F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 
 **复核。** 逐式对照 [Alcantara v1 §4.1，命题 4.1–4.2，式 (18)–(27)](https://arxiv.org/pdf/2611.20523v1#page=12)，分别核原方程、约化输出的完整图和前向图的逆关系。原文 §4 的轨道定理另采用全域覆盖；本文的逐输入等式先成立，再检验轨道条件。
 
+<a id="dd2-reduced-domain-fibers-acceptance"></a>
 ## §9.4 单值、多值与局部定义
 
-**状态：Conditional。**
+**状态：Proved。**
 
-由 \(J_G=C^*\mathscr H\) 及 \(F=I-J_G\)，在非空输入纤维上，\(F\) 单值恰当且仅当该物理纤维的所有点有同一个 \(C^*\) 像。物理影子单值是充分条件。多物理影子可能共享一个约化值，见 [C404 的交替核分量例](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。\(G\) 的单值性需另证。例如 \(P=C=I,\ A=N_{\{0\}}\) 时，\(\mathscr H\equiv0,\ F=I\) 单值，但 \(G=A\) 在零点取整个空间。局部定义只需 \(\mathscr H\) 在工作窗非空，轨道续接还需留域。
+由[完整图恒等式](#dd2-reduced-forward-graph-acceptance)，\(\operatorname{dom}F=\operatorname{dom}J_G=\operatorname{dom}\mathscr H=\{z:Cz\in\operatorname{ran}(P+A)\}\)。对任意这个定义域中的输入，\(F(z)\) 单值当且仅当物理影子纤维包含在同一个 \(\ker P\) 仿射陪集中；若纤维有两点的差不在核内，前向图就有不同约化值。局部定义等价于整个工作窗包含在上述定义域内。轨道无穷续接还需后继输入留在其有效域中。
+
+物理影子多值但前向图单值的情形由 [C404 的交替核分量例](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery) 给出。原并行复合 \(G\) 的单值性是另一项性质：取 \(P=C=I\) 及 \(A=N_{\{0\}}\)，有 \(F=I\) 但 \(G(0)=\mathcal H\)；在实线上取 \(P=C=I\) 及 \(A(y)=y^2-y\)，则 \(G=A\) 单值，\(z>0\) 时完整影子有两个根 \(\pm\sqrt z\)，故 \(F(z)\) 多值，\(z<0\) 无根。若取 \(A(y)=\tanh y-y\)，原近端方程为 \(z=\tanh y\)，恰在开区间 \((-1,1)\) 有唯一解，给出严格局部而非全域的例子。
+
+**复核。** 对照 [Alcantara v1 Definition 2.4 与式 (4)、(19)](https://arxiv.org/pdf/2611.20523v1)，分别核对物理 admissibility 的全域和单值两个要求，以及本文的逐输入像集判据。三个一维原方程中分别核对全部输出及空纤维。
 
 ## §9.5 零集关系
 
