@@ -694,7 +694,11 @@
   - **结论** 沿实际相邻输入的二点 Lipschitz 界可直接传递约化有限长度和尾界。一点 Lipschitz 界只直接给点误差，存在唯一且强收敛的物理影子长度发散的完整反例。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-lipschitz-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 对真实约化和物理轨道分别求和，核对原反例的全域唯一影子、锚定上界以及交替核分量导致的实际调和步长。
-- [ ] `S10.08` Hölder recovery 是否也能保留有限长度？若不能，缺少什么？
+- [x] `S10.08` Hölder recovery 是否也能保留有限长度？若不能，缺少什么？
+  - **裁决** Proved
+  - **结论** 二点 Hölder 恢复只有在实际约化增量的对应模可和时才直接给出影子长度保证。每个指数 0<β<1 都有连续原算子、唯一且二点 β-Hölder 恢复、约化有限长而物理影子无限长的实例。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-holder-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 核对可见逆算子的全域性、倒幂渐近、插值对任意两点的 Hölder 界、物理影子全根及实际核增量级数。
 - [ ] `S10.09` DD2 的尾部误差率能够传递多少？
 - [ ] `S10.10` 哪些 recovery 条件可以从算子结构本身验证？
 - [ ] `S10.11` 有限维情况下哪些假设可以自动化简？

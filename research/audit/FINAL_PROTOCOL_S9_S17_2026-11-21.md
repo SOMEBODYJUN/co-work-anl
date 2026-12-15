@@ -276,7 +276,17 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
    **复核。** 对真实约化和物理轨道分别求和，核对原反例的全域唯一影子、锚定上界以及交替核分量导致的实际调和步长。
 
-8. **Shadow finite length，Conditional。** 需要二点 recovery 或沿轨可和差分。
+<a id="dd2-shadow-holder-length-acceptance"></a>
+8. 若沿实际相邻影子有 \(\|y^{k+1}-y^k\|\le\omega(\|z^{k+1}-z^k\|)\)，则 \(\sum_{j\ge k}\omega(\|z^{j+1}-z^j\|)\) 有限足以给物理影子有限长度。对于 \(0<\beta<1\)，约化步长可和通常不保证其 \(\beta\) 次幂可和，且该障碍即使在真正的二点 Hölder 恢复中仍可出现。
+
+   固定任意 \(0<\beta<1\)，取 \(m\ge1/(1-\beta)\) 和可见标量算子 \(G(u)=|u|^{m-1}u\)。完整单位步近端 \(T=(I+G)^{-1}\) 单值非扩张。从 \(z_0>0\) 作 \(z_{k+1}=T(z_k)\)，令 \(u_k=z_{k+1}>0\)、\(h_k=u_k-u_{k+1}=u_{k+1}^m\)。于是 \(u_k\downarrow0\)、\(\sum h_k<\infty\)，而倒幂差 \(z_{k+1}^{1-m}-z_k^{1-m}\to m-1\)，故 \(h_k\asymp k^{-m/(m-1)}\)、\(\sum h_k^\beta=\infty\)。
+
+   设 \(f(u_k)=(-1)^kh_k^\beta,f(0)=0\)，节点间线性插值，并在 \([0,u_0]\) 外延用端点值。两个不同节点 \(u_i,u_j\)（\(i<j\)）的函数值差至多 \(2h_i^\beta\le2|u_i-u_j|^\beta\)，其中利用了 \(h_j\le h_i\)。同一插值区间上由斜率得 \(|f(u)-f(v)|\le2|u-v|^\beta\)；两个不同区间之间可将距离分成两端部分区间和中间节点段，得 Hölder 常数至多 \(2\cdot3^{1-\beta}\)。用端点截断可把该界延伸到整个实线。
+
+   取物理 \(P=\operatorname{diag}(1,0)\)、\(A(u,v)=(G(u),v-f(u))\)。完整影子是唯一的 \((T(z),f(T(z)))\)，从任意有界可见窗的两点之间满足 \(\beta\)-Hölder 界。原零点唯一，沿指定轨道物理影子也收敛，但相邻核值差为 \(h_k^\beta+h_{k+1}^\beta\)，实际长度发散。可见近端的真模为 \(\rho^{1/m}\)，在每步 \(t=a+s\)、锚积 \(as\)，用真实半径映射作目标时能量支在 \(r+z=1\) 取等。
+
+   **复核。** 核对可见逆算子的全域性、倒幂渐近、插值对任意两点的 Hölder 界、物理影子全根及实际核增量级数。
+
 9. **Tail transfer，Conditional。** 一点 Lipschitz 给 \(K L_k\)，一般 gauge 保留势尾。
 10. **Recovery conditions from structure，Conditional。** Theorem 4.11–4.12 的 \((U,V)\) 强正定给出一种可验证结构。
 11. **Finite-dimensional simplification，Proved conditionally。** 外半连续、闭图和局部有界可用紧性加强。
