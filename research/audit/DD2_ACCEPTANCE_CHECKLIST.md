@@ -689,7 +689,11 @@
   - **结论** 在零值闭图识别下，实际影子相对范数紧和正确零纤维唯一，或固定原零点的一点消失恢复模与约化范数收敛，可保证影子范数收敛。无限维中的有界唯一影子还不够。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-strong-shadow-convergence-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 用任意子列抽取与一点恢复给出两条独立的强收敛证明，逐条区分沿轨条件与所有影子条件，并复核 Hilbert 单位基反例。
-- [ ] `S10.07` Lipschitz recovery 是否保证 shadow 的有限长度，而不仅仅是收敛？
+- [x] `S10.07` Lipschitz recovery 是否保证 shadow 的有限长度，而不仅仅是收敛？
+  - **裁决** Proved
+  - **结论** 沿实际相邻输入的二点 Lipschitz 界可直接传递约化有限长度和尾界。一点 Lipschitz 界只直接给点误差，存在唯一且强收敛的物理影子长度发散的完整反例。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-lipschitz-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 对真实约化和物理轨道分别求和，核对原反例的全域唯一影子、锚定上界以及交替核分量导致的实际调和步长。
 - [ ] `S10.08` Hölder recovery 是否也能保留有限长度？若不能，缺少什么？
 - [ ] `S10.09` DD2 的尾部误差率能够传递多少？
 - [ ] `S10.10` 哪些 recovery 条件可以从算子结构本身验证？

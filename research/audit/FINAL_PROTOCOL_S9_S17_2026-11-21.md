@@ -271,7 +271,11 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 6. 在 [§10.4](#dd2-shadow-cluster-fiber-acceptance) 的投影与原图识别条件下，若实际影子相对范数紧且正确零纤维唯一 \(x_\infty\)，每条子列都能抽出强收敛到 \(x_\infty\) 的子列，故全序列范数趋向 \(x_\infty\)。有限维有界影子自动具备这种紧性。在任意 Hilbert 空间，另一充分条件是沿实际尾轨对固定原零 lift 有 \(\|y^k-x_\infty\|\le\omega(\|z^k-z_\infty\|)\)，其中 \(\omega(t)\to0\) 当 \(t\downarrow0\) 且约化点强收敛。对全影子生效的该条件可给该窗内所有选择，沿已选尾轨验证的只给该选择。恢复反例 2 保有唯一有界影子、唯一零点及零值 demiclosed，仍因核坐标单位基不具范数紧性而只有弱收敛。
 
    **复核。** 用任意子列抽取与一点恢复给出两条独立的强收敛证明，逐条区分沿轨条件与所有影子条件，并复核 Hilbert 单位基反例。
-7. **Hölder recovery，Conditional。** 一点评估只给点识别。二点 Hölder 还需 \(\sum\omega(\|\Delta z_k\|)<\infty\) 才给物理长度。
+<a id="dd2-shadow-lipschitz-length-acceptance"></a>
+7. 对沿轨的实际影子 \(y^k\)，若尾段相邻对满足 \(\|y^{k+1}-y^k\|\le K\|z^{k+1}-z^k\|\)，则物理影子尾长至多 \(K L_k\)，其中 \(L_k=\sum_{j\ge k}\|z^{j+1}-z^j\|\)。对整个图的任意两点有 Lipschitz 界足以推出上述相邻对条件。仅对固定零 lift 的一点 Lipschitz 界不能保证有限长度。[C404 的锚定 Lipschitz 反例](../topics/dd2/pppa_recovery.md#dd2-pppa-length)在可见平面的 \(G(w)=\|w\|^{1/2}Qw\) 上满足 \(t_k\sim2/k\)、实际可见步为 \(t_{k+1}^{3/2}\)，因而约化全长有限；唯一物理影子用交替的核值 \((-1)^kt_{k+1}\)，且整体依范数到原零点的距离至多 \(\sqrt2\|z^k\|\)。相邻核值的差却至少是 \(t_{k+1}+t_{k+2}\)，因此物理影子全长发散。一点界另可在 \(\sum_k L_k<\infty\) 时通过三角估计支付物理长度。
+
+   **复核。** 对真实约化和物理轨道分别求和，核对原反例的全域唯一影子、锚定上界以及交替核分量导致的实际调和步长。
+
 8. **Shadow finite length，Conditional。** 需要二点 recovery 或沿轨可和差分。
 9. **Tail transfer，Conditional。** 一点 Lipschitz 给 \(K L_k\)，一般 gauge 保留势尾。
 10. **Recovery conditions from structure，Conditional。** Theorem 4.11–4.12 的 \((U,V)\) 强正定给出一种可验证结构。
