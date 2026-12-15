@@ -734,7 +734,11 @@
   - **结论** 局部有界恢复对输入邻域的全部影子给共同界，实际轨道只需尾段有界以抽弱聚点。即使全域有界恢复也不保证完整影子收敛。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-bounded-lift-not-convergence)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 对照全域有界映射和沿轨选择的量词，核对两个完整、有界且可交替的原影子。
-- [ ] `S10.R04` weak shadow convergence；
+- [x] `S10.R04` weak shadow convergence；
+  - **裁决** Verified
+  - **结论** 有界实际影子的弱聚点在正确原零纤维，若切片唯一则整列弱收敛。纤维多值时，额外的逐轨距离极限条件亦可筛选唯一弱极限。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-cluster-fiber-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 核对零值 demiclosedness、投影极限、同一步图值和任意弱子列，结合 S10.12 区分纤维唯一与实际弱极限唯一。
 - [ ] `S10.R05` strong shadow convergence；
 - [ ] `S10.R06` Lipschitz recovery；
 - [ ] `S10.R07` nonlinear/Hölder recovery；
