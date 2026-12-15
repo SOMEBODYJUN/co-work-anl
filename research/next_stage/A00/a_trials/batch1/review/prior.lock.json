@@ -1,0 +1,60 @@
+{
+  "first": {
+    "file": "prior.first.json",
+    "sha256": "3c0ae5d183aba0533deed480b0c63044145dab88d20da73f4478a1a2d143bdbb",
+    "chars": 21658
+  },
+  "role": "独立原文预判，锁定前未见本批他稿、检索、知识结果或选材说明。不是穷尽标准答案。",
+  "reader": "/root/a_independent_review",
+  "configuration_from_dispatch": "gpt-6.3-astra/xhigh",
+  "dispatch": "Main 在共同背景后给定四串 ID、只读缓存、命令及范围",
+  "cache_sha256": "2633def01cd3a60504b88dcc9c557419ae70d84562f2ef1fd7d4b129f309b1a2",
+  "tool_sha256": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10",
+  "from_utc": "2026-12-15T16:40:32+00:00",
+  "locked_utc": "2026-12-15T16:42:24.615119+00:00",
+  "wall_s": 112.615119,
+  "seed_count": 4,
+  "comments": 34,
+  "title_body_comment_chars": 8953,
+  "returned_chars": 19611,
+  "calls": [
+    {
+      "id": "edb754",
+      "cmd": "date -u -Iseconds;sha256sum /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite research/A/20261212_language_study/tools/corpus.py;python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-40770816AF --mask none",
+      "returned_chars": 6153,
+      "exit": 0,
+      "elapsed_s": 4.3237e-05
+    },
+    {
+      "id": "26efde",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread XH-0E02B185D3 --mask none",
+      "returned_chars": 10290,
+      "exit": 0,
+      "elapsed_s": 4.2637e-05
+    },
+    {
+      "id": "47ea5d",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-EBB5A174A3 --mask none",
+      "returned_chars": 2368,
+      "exit": 0,
+      "elapsed_s": 4.1374e-05
+    },
+    {
+      "id": "f16426",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-CA6FCA5FF2 --mask none",
+      "returned_chars": 618,
+      "exit": 0,
+      "elapsed_s": 3.875e-05
+    },
+    {
+      "id": "929003",
+      "cmd": "python3 -B - <<'PY'\nimport sqlite3\ndb=sqlite3.connect(\"file:/workspace/scratch/e04be2f187d1/a-run/batch1.sqlite?mode=ro\",uri=True)\nprint(db.execute(\"select sql from sqlite_master where type='table' and sql like '%thread_id%'\").fetchall())\nPY",
+      "returned_chars": 182,
+      "exit": 0,
+      "elapsed_s": 4.4853e-05
+    }
+  ],
+  "scope": "时间从检出首串前至预判入盘。调用和返回字符按原文与表结构的5条命令整段计，含JSON等包装，另有本次锁定和证据坐标校验一条命令，不含共同背景阅读、等待派题、协作消息。拟查词未执行。",
+  "tokens": null,
+  "price": null
+}
