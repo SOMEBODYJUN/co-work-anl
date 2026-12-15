@@ -1,5 +1,9 @@
 # Codex Cage 发布验收闸门
 
+新增硬门禁：按[真实边界契约](BOUNDARY-CONTRACTS.md)执行。E1/E2/E3、Mock、替身、无法建立真实套接字或读取网络的结果对目标验收均为 `UNVERIFIED`，不抵扣通过分数。旧表中的 `FAIL` 保留为已发现的组件问题，不表示已验收对应真实用户旅程。最低边界矩阵由可执行 `tools/boundary_gate.py` 核对；它通过也只进入独立证据审查，不批准发布。当前[机器输出](evidence/boundary-gate.json)为 `BLOCKED`。
+
+新增 P2 [PERSIST-TEMP-01](findings/persistence-contract.md)：两个生产写入器在真实 Linux `EFBIG` 后遗留临时文件。红色回归脚本已运行，旧内容完整和正常恢复对照保留；目标宿客边界仍未验证。
+
 当前结论为**阻塞发布验收**。沿用原记录 P1 严重程度。首批复跑发生在 Linux x86_64，无目标安装版、真实用户账号或手机。初步证据包括 E1、E2、E3。候选版的实机验收还没有运行。
 
 | P1 | 本批状态 | 进入发布验收所需证据 |

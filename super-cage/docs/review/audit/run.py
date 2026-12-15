@@ -1,4 +1,4 @@
-"""Run the first Codex Cage audit batch and report each observation as JSON."""
+"""Run legacy component diagnostics; these cannot pass target boundary acceptance."""
 
 import hashlib
 import json
@@ -67,11 +67,14 @@ def run_suite(name, level, required, ref, env):
         for row in rows:
             evidence = "E2" if row["id"].startswith("L-01.") else level
             row["evidence_level"] = evidence if row["status"] in {"PASS", "FAIL"} else "E0"
+            row["target_acceptance"] = "UNVERIFIED"
+            row["acceptance_credit"] = 0
         suite["results"] = rows
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         suite["error"] = str(error)
         suite["results"] = [
             {"id": key, "status": "BLOCKED", "evidence_level": "E0",
+             "target_acceptance": "UNVERIFIED", "acceptance_credit": 0,
              "expected": "A runnable audit observation", "observed": str(error)}
             for key in required
         ]
@@ -104,13 +107,18 @@ def main():
         "scope_tree": git("rev-parse", f"{ref}:super-cage"),
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "host": f"{platform.system()} {platform.machine()}",
+        "purpose": "component_diagnostics_only",
+        "target_acceptance": "UNVERIFIED",
+        "acceptance_credit": 0,
         "suites": suites,
-        "summary": {status: sum(row["status"] == status for row in results) for status in sorted(STATUSES)},
+        "diagnostic_summary": {status: sum(row["status"] == status for row in results) for status in sorted(STATUSES)},
+        "target_summary": {"PASS": 0, "UNVERIFIED": len(results)},
     }
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
     if any(row["status"] == "FAIL" for row in results):
         return 1
-    return 2 if any(row["status"] in {"BLOCKED", "UNVERIFIED"} for row in results) else 0
+    # Even all-green local diagnostics cannot satisfy the real target gate.
+    return 2
 
 
 if __name__ == "__main__":

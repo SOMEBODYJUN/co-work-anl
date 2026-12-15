@@ -1,5 +1,7 @@
 # Codex Cage 持续审查与验收记录
 
+当前执行方式已修订为[真实边界契约](audit/BOUNDARY-CONTRACTS.md)。下文原有通过记录只保留其注明的组件/模拟范围，对目标宿客验收均不计分。最新一批在 `02b3eab` 上用完整生产模块与真实内核 `EFBIG` 复现 [PERSIST-TEMP-01](audit/findings/persistence-contract.md)：两个原子写入器各遗留 4096 字节临时文件，恢复写入后仍在；旧内容完整。可执行红色探针、机器证据与独立复跑已入审查目录，产品修改仍待统一安排。目标 Windows/真实 VM/网络观察仍阻塞，未宣称完整通过。
+
 审查基线为 `codex-sandbox` 的 `80eb417d32648333ed565b65a60a5416717484b6`。2026-12-14 更新桌面终端输入、双窗口设置和手机会话恢复的验收。本轮提交审查记录，产品测试使用该基线。Computer Use 按已定范围排除。[产品基线](https://github.com/SOMEBODYJUN/co-work-anl/tree/80eb417d32648333ed565b65a60a5416717484b6) · [上轮审查记录](https://github.com/SOMEBODYJUN/co-work-anl/blob/2a1f67c2785dc7f6cc6d718ce36d709c4e7ca2b8/super-cage/docs/review/codex-cage-audit.md) · [前轮核对的同提交 Linux CI](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49450872530)
 
 本轮和 6.3 Astra Ultra 将审查推进到整段用户旅程。启动到停止重开，以及合成 Git 项目从接手到重开续作，已有连贯复测。代理与隔离的验收条件、完整工作日阶段、逐文件批次和给 Pro 的接手任务见 [全流程审查执行计划](codex-cage-audit-plan.md)。

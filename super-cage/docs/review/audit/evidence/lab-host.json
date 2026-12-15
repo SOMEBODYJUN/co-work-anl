@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "run_id": "boundary-02b3eab",
+  "role": "windows-host",
+  "recorded_at_utc": "2026-12-15T05:51:24+00:00",
+  "probe_sha256": "af8ac2c7fd2c987a4f366f571826f2a5ef0f29a05b1666c0f86f21bbc58576c3",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "6.18.64"
+  },
+  "checks": {
+    "target_os": {
+      "status": "BLOCKED",
+      "observed": "Linux"
+    },
+    "network_interfaces": {
+      "status": "BLOCKED",
+      "errno": 1,
+      "error": "[Errno 1] Operation not permitted"
+    },
+    "tcp_socket": {
+      "status": "PASS",
+      "operation": "real bind/connect/send/recv"
+    },
+    "scratch_file_roundtrip": {
+      "status": "PASS",
+      "sha256": "f006917b752c2c6eb7e6a9ffb2ff82be7e5b856886d8067d55d725da810f74af"
+    }
+  },
+  "lab_status": "BLOCKED",
+  "target_acceptance": "UNVERIFIED",
+  "acceptance_credit": 0,
+  "limitations": [
+    "Capability checks do not prove installation, host/guest pairing, capture permissions, traffic blocking, power-loss recovery or product correctness."
+  ]
+}

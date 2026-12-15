@@ -1,0 +1,140 @@
+{
+  "schema": "cage.persistence-contract.v1",
+  "revision": "02b3eab0b0d4a3b031924d7d7d5adbe02e3bbc16",
+  "probe_sha256": "2fff20d5ad75acbd8c358799ff8927ba41a0fe1ccf7f33d8ddde86b334b14757",
+  "imported_dependency_sha256": {
+    "super-cage/internal/cage/client_runtime.py": "2d83cd793a073b3e490a4415873807691d846d68acf0fc874cadab192c650264"
+  },
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "scope": "Local Linux production writer functions with real filesystem I/O; no host/guest boundary exercised",
+  "target_acceptance": "UNVERIFIED",
+  "results": [
+    {
+      "id": "PERSIST-TEMP-01.agent-runtime",
+      "component_status": "FAIL",
+      "target_acceptance": "UNVERIFIED",
+      "evidence_level": "E2",
+      "source": "super-cage/internal/cage/agent-runtime.py",
+      "source_sha256": "9b05920dc595cc2bbf48932485929b40fe69515fd6194ffc4531a294fac5c106",
+      "function": "atomic_write_text",
+      "fault": {
+        "method": "Linux RLIMIT_FSIZE",
+        "limit_bytes": 4096,
+        "not_equivalent_to": [
+          "ENOSPC",
+          "SIGKILL",
+          "power loss",
+          "Windows file lock"
+        ]
+      },
+      "assertions": {
+        "normal_write_and_clean_directory": true,
+        "kernel_efbig_observed": true,
+        "previous_file_preserved": true,
+        "failed_write_temporary_files_removed": false,
+        "recovery_write_matches_normal_write": true,
+        "recovery_directory_has_only_final_file": false
+      },
+      "failure_result": {
+        "operation": "error",
+        "errno": 27,
+        "error_name": "EFBIG"
+      },
+      "old_sha256": "1141403cb09543639960fb553cee6818e9626ec7c9b3f53d03fbdc9f2d94d17a",
+      "expected_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "normal_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "recovery_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "failure_disk_state": [
+        {
+          "name": "configuration.json",
+          "bytes": 58,
+          "sha256": "1141403cb09543639960fb553cee6818e9626ec7c9b3f53d03fbdc9f2d94d17a"
+        },
+        {
+          "name": "tmpb_ft8oql",
+          "bytes": 4096,
+          "sha256": "86fa18976f6d758cae30c81f3bd32ef5134c422caca0d37a3f30b81b919124ae"
+        }
+      ],
+      "residual_count": 1,
+      "residual_bytes": 4096,
+      "recovery_disk_state": [
+        {
+          "name": "configuration.json",
+          "bytes": 24601,
+          "sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e"
+        },
+        {
+          "name": "tmpb_ft8oql",
+          "bytes": 4096,
+          "sha256": "86fa18976f6d758cae30c81f3bd32ef5134c422caca0d37a3f30b81b919124ae"
+        }
+      ]
+    },
+    {
+      "id": "PERSIST-TEMP-01.codex-account",
+      "component_status": "FAIL",
+      "target_acceptance": "UNVERIFIED",
+      "evidence_level": "E2",
+      "source": "super-cage/internal/cage/codex-account.py",
+      "source_sha256": "111c1f3f907dccd50826bc940ec2cfbbf5c7fa381b054984041df820298813e6",
+      "function": "write_json",
+      "fault": {
+        "method": "Linux RLIMIT_FSIZE",
+        "limit_bytes": 4096,
+        "not_equivalent_to": [
+          "ENOSPC",
+          "SIGKILL",
+          "power loss",
+          "Windows file lock"
+        ]
+      },
+      "assertions": {
+        "normal_write_and_clean_directory": true,
+        "kernel_efbig_observed": true,
+        "previous_file_preserved": true,
+        "failed_write_temporary_files_removed": false,
+        "recovery_write_matches_normal_write": true,
+        "recovery_directory_has_only_final_file": false
+      },
+      "failure_result": {
+        "operation": "error",
+        "errno": 27,
+        "error_name": "EFBIG"
+      },
+      "old_sha256": "1141403cb09543639960fb553cee6818e9626ec7c9b3f53d03fbdc9f2d94d17a",
+      "expected_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "normal_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "recovery_final_sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e",
+      "failure_disk_state": [
+        {
+          "name": "configuration.json",
+          "bytes": 58,
+          "sha256": "1141403cb09543639960fb553cee6818e9626ec7c9b3f53d03fbdc9f2d94d17a"
+        },
+        {
+          "name": "tmpqtqx85na",
+          "bytes": 4096,
+          "sha256": "86fa18976f6d758cae30c81f3bd32ef5134c422caca0d37a3f30b81b919124ae"
+        }
+      ],
+      "residual_count": 1,
+      "residual_bytes": 4096,
+      "recovery_disk_state": [
+        {
+          "name": "configuration.json",
+          "bytes": 24601,
+          "sha256": "c1c5834606b09b964e7a63c66ef278e6477a7e511d918f9ee0de25e0d6ca1e1e"
+        },
+        {
+          "name": "tmpqtqx85na",
+          "bytes": 4096,
+          "sha256": "86fa18976f6d758cae30c81f3bd32ef5134c422caca0d37a3f30b81b919124ae"
+        }
+      ]
+    }
+  ]
+}
