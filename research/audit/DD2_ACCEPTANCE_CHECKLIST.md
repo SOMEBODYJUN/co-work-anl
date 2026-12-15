@@ -714,7 +714,11 @@
   - **结论** 有限维可用零值图闭性与有界性给范数子列，已知约化极限时局部有界恢复只需在极限附近成立。全域逐点局部有界可由紧闭包有限覆盖升级为有界集恢复。唯一性与长度速率仍需单独证据。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-finite-dimensional-recovery-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 检查有限维中强弱序列拓扑一致、尾轨局部有界的量词、紧闭包覆盖及多物理零 lift 的实际反例。
-- [ ] `S10.12` 是否存在更弱而仍然充分的恢复机制？
+- [x] `S10.12` 是否存在更弱而仍然充分的恢复机制？
+  - **裁决** Proved
+  - **结论** 实际影子有界和沿实际图点的零值弱闭性足以替代全域版本完成零纤维识别。即便正确零纤维不唯一，若实际轨道到其每个点的距离均收敛，仍可证明物理影子的弱极限唯一。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-weaker-orbit-mechanisms-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 核对减弱后的逐轨量词，以平方距离差筛除两个弱聚点，再用有界子列论证整列弱收敛，保留范数收敛的额外前件。
 - [ ] `S10.R01` projected convergence；
 - [ ] `S10.R02` projected zero identification；
 - [ ] `S10.R03` bounded recovery；
