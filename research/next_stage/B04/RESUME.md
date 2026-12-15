@@ -18,3 +18,7 @@ python -B "$B/final_conditions/check.py" <规则输出目录>
 python -B "$B/continuation/options_joint_next/run.py" <机会输出目录>
 python -B "$B/continuation/options_joint_next/check.py" <机会输出目录>
 ```
+
+## 从 98f622b 接续
+
+新增的[补证预算与个人选择门槛](evidence_budget/README.md)有两条独立输入线。机构线给四届 313 组公示下的最坏剩余区间和名次核查组合，个人线在七个既有节点外增加三个来源族五个节点。保留中山／浙大前后顺序冲突与当事人时钟的具体待查项。该目录的两条重跑命令与前一版 `replay.py` 各自复现对应快照。
