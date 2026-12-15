@@ -749,7 +749,11 @@
   - **结论** 固定原零锚的一点 Lipschitz 恢复传递点误差；实际相邻影子的二点 Lipschitz 恢复传递有限长度。全输出量词在相同输入也成立的二点界可推出该窗内单值。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-lipschitz-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 分别验证关于一个锚的距离界、关于同一轨道相邻两点的差分界，以及允许选择之间的量词差异。
-- [ ] `S10.R07` nonlinear/Hölder recovery；
+- [x] `S10.R07` nonlinear/Hölder recovery；
+  - **裁决** Verified
+  - **结论** 一点消失模给物理点收敛和点误差。二点非线性或 Hölder 恢复需模化的约化增量可和才给出长度；严格低于 1 的 Hölder 指数存在全域近端唯一的反例。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-holder-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 复用 S10.08 的原图和实际 Hölder 差分，核验在同一真实轨道上约化增量可和、模化增量却发散。
 - [ ] `S10.R08` shadow finite length；
 - [ ] `S10.R09` tail-error transfer。
 - [ ] `S10.SCOPES` 逐条注明九类恢复的对象为实际 shadow、投影 shadow 或指定 recovery selection，独立核验局部有界性、Lipschitz 与全选择量词。
