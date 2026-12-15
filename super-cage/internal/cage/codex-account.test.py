@@ -518,6 +518,7 @@ clientSecret = "camel-client-secret"
         (self.base().parent / "launch.json").write_text("invalid schedule")
         clean = {key: value for key, value in self.env.items() if key not in ("CODEX_HOME", "OPENAI_API_KEY")}
         for args in [("plugin", "marketplace", "list"), ("-c", "features.plugins=true", "plugin", "list"),
+                     ("-cfeatures.plugins=true", "plugin", "list"),
                      ("mcp", "list")]:
             with self.subTest(args=args):
                 result = self.run_helper("auto", *args, env=clean, check=False)

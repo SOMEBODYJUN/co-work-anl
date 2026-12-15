@@ -663,7 +663,7 @@ def codex_subcommand(argv):
     for arg in args:
         if arg in _CODEX_RESUME_VALUES:
             next(args, None)
-        elif arg.partition("=")[0] in _CODEX_RESUME_VALUES or arg in _CODEX_GLOBAL_SWITCHES:
+        elif arg.partition("=")[0] in _CODEX_RESUME_VALUES or arg[:2] in _CODEX_RESUME_VALUES or arg in _CODEX_GLOBAL_SWITCHES:
             continue
         else:
             return (arg, *args)
