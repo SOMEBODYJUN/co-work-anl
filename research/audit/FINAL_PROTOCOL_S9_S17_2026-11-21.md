@@ -82,11 +82,20 @@ F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 
 **复核。** 对照 [Alcantara v1 Definition 2.4 与式 (4)、(19)](https://arxiv.org/pdf/2611.20523v1)，分别核对物理 admissibility 的全域和单值两个要求，以及本文的逐输入像集判据。三个一维原方程中分别核对全部输出及空纤维。
 
+<a id="dd2-reduced-zero-set-acceptance"></a>
 ## §9.5 零集关系
 
-**状态：Proved / Conditional。**
+**状态：Proved。**
 
-在完整值域受限图和零点 lift 条件下 \(\operatorname{zer}F=\operatorname{zer}G=C^*Z\)。对选定目标只得到 \(S=C^*S^*\)，可能严格小于完整投影零集。相同投影的不同原零点不能由约化状态区分。
+在[完整图恒等式](#dd2-reduced-forward-graph-acceptance)中令 \(q=0\)。对任意 \(z\in\mathcal R\)，由 \(C0=0\) 得
+\[
+0\in F(z)\iff 0\in G(z)\iff \exists y\in\mathcal H\ \big(C^*y=z,\ 0\in A(y)\big).
+\]
+值域限制保零因为 \(0\in\mathcal R\)。因此 \(\operatorname{zer}F=\operatorname{zer}G=C^*(\operatorname{zer}A)\) 是集合等式。原零点 \(y\) 自动属于 \(\mathscr H(C^*y)\)，因为 \(C(C^*y)=Py\in(P+A)y\)。反过来，在约化零点处仅当影子满足 \(C^*y=z\)（等价于选择 \(q=0\)）时，它才是原零 lift。
+
+选定目标 \(S^*\subseteq\operatorname{zer}A\) 时，\(S=C^*S^*\) 只保证包含于完整约化零集。例如实线上 \(P=I\)、\(A(u)=u^2-1\)、\(S^*=\{1\}\) 时，\(S=\{1\}\subsetneq\{-1,1\}\)。对同投影的原零点，[交替核分量例](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)给出两个不同原零点在约化中无法区分的情况。若把完整图削成允许子图，可能删去某个零点的全部零边，因而子图零集只能在保留这些 lift 时与完整零集相同。
+
+**复核。** 对照 [Alcantara v1 Proposition 4.2，式 (26)–(27)](https://arxiv.org/pdf/2611.20523v1#page=12)，直接从 \(q=0\) 的原方程核对双向包含。两个有限维模型分别检验选定目标的严格包含与核方向投影误识别。
 
 ## §9.6 投影目标闭性
 
