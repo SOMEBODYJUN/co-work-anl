@@ -16,13 +16,14 @@ import (
 
 // guestRevisionAtOtherClientsBase is guestRevision() at the last intentional
 // guest component update. On codex-sandbox this includes the shared Linux
-// desktop session and guest browser changes that support ChatGPT/Codex.
+// desktop session and guest browser changes that support ChatGPT/Codex,
+// and the Codex CLI's plugin and MCP command routing.
 // Existing environments receive these changes through 更新环境组件.
 // If this fails you changed a hashed input: either undo it, or, if the change
 // is a product decision that is meant to ship with 更新环境组件, set the new
 // value here in the same commit and say so in the message. Work on 其他客户端
 // never does.
-const guestRevisionAtOtherClientsBase = "c3e21755257b57d5ccf13988435828f1257e357e16a4034eb32e438d5058042f"
+const guestRevisionAtOtherClientsBase = "185b6df3a5b6c0ba9d61fe058f041e9b79d922a6da723acdfe276fdfdbc0f2d1"
 
 func TestGuestRevisionIsPinnedForOtherClients(t *testing.T) {
 	if got := guestRevision(); got != guestRevisionAtOtherClientsBase {
