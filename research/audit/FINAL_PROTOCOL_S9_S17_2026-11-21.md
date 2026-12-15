@@ -55,16 +55,21 @@
 
 **复核。** 对照 [Alcantara v1 §2.2 式 (2)–(4) 与 §4.1 式 (18)](https://arxiv.org/pdf/2611.20523v1)，核对约化变量含 \(P_{\mathcal R}^{1/2}\) 权重、值域分量的反解与核坐标的不可识别性。若 \(P=\operatorname{diag}(4,0)\)，则 \(z=2x_1\)，而物理正交投影的可见坐标为 \(x_1\)。这验证两个坐标的区别。闭目标和原 lift 可达性留在各自的条件中。
 
+<a id="dd2-reduced-forward-graph-acceptance"></a>
 ## §9.3 图关系
 
 **状态：Proved。**
 
-令 \(G=(C^*A^{-1}C)^{-1}\)、\(F=I-J_G\)。对 \(q=z-w\) 有
+令 \(A:\mathcal H\rightrightarrows\mathcal H\)、\(A_{\mathcal R}(y)=A(y)\cap\mathcal R\)、\(\mathscr H(z)=(P+A)^{-1}Cz\)、\(G=(C^*A^{-1}C)^{-1}:\mathcal R\rightrightarrows\mathcal R\)。任意 \(z,w\in\mathcal R\)，写 \(q=z-w\)。由 \(CC^*=P\)，\(y\in\mathscr H(z)\) 且 \(C^*y=w\) 等价于 \(Cz-Py=Cq\in A_{\mathcal R}(y)\) 且 \(C^*y=w\)。对 \(y\) 取存在量词即得到 \(w\in C^*A^{-1}C(q)\)，也就是 \(q\in G(w)\)。所以完整约化影子满足
 \[
-q\in F(z)\Longleftrightarrow q\in G(z-q)
-\Longleftrightarrow \exists y\ [C^*y=z-q,\ Cq\in A_{\mathcal R}(y)].
+C^*\mathscr H(z)=J_G(z),\qquad
+F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 \]
-这是集合值图恒等式。对完整 F fiber 使用 DD2 还需要每个 q 的 lift 和工作域覆盖。
+这些是逐输入的集合值等式，空纤维也保留。这里 \(J_{G^{-1}}\) 是逆算子的预解式，与取 \(J_G\) 的逆关系是不同运算。任意物理输入 \(x\) 若满足 \(C^*x=z\)，则 \(Px=Cz\)，因此 \(\mathscr H(z)\) 恰为该输入下的全部原近端输出。
+
+原松弛步 \(x^+=x+\alpha(y-x)\) 作用 \(C^*\) 后是 \(z^+=z-\alpha q\)、\(q\in F(z)\)。反之，每个完整约化图值都至少有一个物理影子 lift，对任意当前物理输入的同一约化像皆可用该 lift 实现。原图证明本身不要求单值、单调或全域非空，算法须对采用的全部输入另外保证覆盖和留域。若声明允许子图，须只使用其实际提供的 lift。
+
+**复核。** 逐式对照 [Alcantara v1 §4.1，命题 4.1–4.2，式 (18)–(27)](https://arxiv.org/pdf/2611.20523v1#page=12)，分别核原方程、约化输出的完整图和前向图的逆关系。原文 §4 的轨道定理另采用全域覆盖；本文的逐输入等式先成立，再检验轨道条件。
 
 ## §9.4 单值、多值与局部定义
 
