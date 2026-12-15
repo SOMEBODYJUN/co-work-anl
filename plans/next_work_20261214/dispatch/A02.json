@@ -2,10 +2,10 @@
   "task_id": "A02",
   "title": "主动检索和反例",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "A",
-  "claimed_by": null,
+  "claimed_by": "Boss1 /root",
   "owner_role": "Work A 检索方法席",
   "dependencies": "C00",
   "purpose_and_acceptance": {
@@ -58,5 +58,34 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "恢复既有FTS/thread入口；对自主问题保留单查原位次，按同回读预算比较。"
+  "next_checkpoint": "恢复既有FTS/thread入口；对自主问题保留单查原位次，按同回读预算比较。",
+  "execution": {
+    "input_version": "04ca631a6eaf35f60a4202fe4b66291ca1b4b2e9",
+    "input_files": {
+      "articles": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+      "comments": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "xhigh",
+    "context": "显式指定配置，fork_turns=none；共同原件以路径与SHA传递。",
+    "background_sha256": {
+      "AGENTS.md": "3fd5ff5be83a007055c7e42e132701f176f0507171a08ed1cae787576f84df2c",
+      "verification/READING_REVIEW.md": "6618bb1f89b9bd122d1cc87cb6bc9cc98b705fd288cf7a9cec5027b7051aca72",
+      "research/knowledge_transfer/01_研究认知传承.md": "e408bd8885d3a7b3d5f4f7d03881254bd9ae9f50a1289bbafc071c9c6bfd1a6b",
+      "research/A/20261212_language_study/protocol/CONTEXT.md": "ecb4b488473e2bad2d88d110072c76a94817c14fe2fca0b880f5a4b4a0f344e8",
+      "research/A/20261212_language_study/protocol/READING_CONTRACT.md": "641603cbcf5d0c7fd88ff3cb62b1ce1234021c848f9d2309dd68ece86b64b4d4",
+      "research/A/round01/OPERATIONS_ACTUALLY_USED.md": "359b0213853429b6e12d61a18978495b3dd06ba6406814019298fc082876529f",
+      "plans/next_work_20261214/package/prompts/00_COMMON.md": "b4709f6cc82b934fe63b177b01d8b5073a5e7889c981655b17e9fa1f5086632e",
+      "plans/next_work_20261214/package/teaching/CASEBOOK.md": "977371a290f75ebc6c0882dbeb15da53a77c44364d59acb9b03d4dd692ec4709"
+    },
+    "seats": [
+      {
+        "task": "/root/a_search_method",
+        "role": "独立检索复跑与B03同作跨场定向证据"
+      }
+    ],
+    "joint_seed_freeze": "research/next_stage/A00/seed_manifest.json",
+    "seed_freeze_sha256": "34680f9aff248c59e2c25b12a71762ae358814838b26241d9b10f8422a4d4d5c",
+    "next_checkpoint": "保存知情T07单查/融合复跑及不重合的定向B03补证；待无答案自主问题加入比较。"
+  }
 }
