@@ -287,7 +287,11 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
    **复核。** 核对可见逆算子的全域性、倒幂渐近、插值对任意两点的 Hölder 界、物理影子全根及实际核增量级数。
 
-9. **Tail transfer，Conditional。** 一点 Lipschitz 给 \(K L_k\)，一般 gauge 保留势尾。
+<a id="dd2-shadow-tail-transfer-acceptance"></a>
+9. 从约化点到 \(z_\infty\) 的误差满足 \(\|z^k-z_\infty\|\le L_k\le C\Theta(t_k)\) 时，若相对于固定原零 lift \(x_\infty\)，沿实际尾轨有 \(\|y^k-x_\infty\|\le\omega(\|z^k-z_\infty\|)\)，其中 \(\omega\) 非减且在零连续消失，则直接得到 \(\|y^k-x_\infty\|\le\omega(L_k)\le\omega(C\Theta(t_k))\)。一点 Lipschitz 给 \(K L_k\)，一点 Hölder 给 \(K L_k^\beta\)，两者都控制物理点误差。相邻影子若另有二点 Lipschitz 界，实际影子长度尾也至多 \(K L_k\)；二点一般模则给模化增量的尾和。对固定区间 \(0<a\le\alpha_k\le b<2\) 的物理松弛更新，误差满足 \(e_{k+1}\le\theta e_k+b\omega(L_k)\)，其中 \(\theta=\max\{|1-a|,|1-b|\}<1\)，从而以几何卷积给物理迭代误差。若只有任意尾模，保持这个卷积的表达。
+
+   **复核。** 验证一点代入、二点求和及松弛误差递推，分别比较约化尾长、物理点误差与物理长度，核对恢复界作用于同一实际选择。
+
 10. **Recovery conditions from structure，Conditional。** Theorem 4.11–4.12 的 \((U,V)\) 强正定给出一种可验证结构。
 11. **Finite-dimensional simplification，Proved conditionally。** 外半连续、闭图和局部有界可用紧性加强。
 12. **Weaker mechanism，Partial。** 对弱聚点识别，最弱可靠组合是约化强收敛、闭目标、有界 lift、零值闭图。唯一 fiber 再给物理弱收敛。物理强收敛还需有限维性或强 recovery，非唯一 fiber 只能给正确 fiber 的聚点结论。
