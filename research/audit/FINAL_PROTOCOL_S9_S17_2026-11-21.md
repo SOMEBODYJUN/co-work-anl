@@ -121,11 +121,12 @@ F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 
 **复核。** 对照 [C404 的最近锚与近似锚条件](../topics/dd2/pppa_recovery.md)，直接核对闭不取距例的点间距、极小化序列及上极限方向。最近锚的存在、唯一性和原目标闭性分别成立于各自前提。
 
+<a id="dd2-reduced-anchor-defect-acceptance"></a>
 ## §9.8 缺陷传递
 
-**状态：Proved / Conditional。**
+**状态：Proved。**
 
-若原边满足
+令 \(S^*\subseteq\operatorname{zer}A\) 非空，\(S=C^*S^*\)。对实际物理边 \((x,y)\) 取 \(z=C^*x,w=C^*y,q=z-w\)。约化最近锚 \(p\in P_S(z)\) 的每个原像 \(x_*\in S^*\) 都是物理 \(P\)-最近锚，反之亦然，因为 \(\|x-x_*\|_P=\|z-C^*x_*\|\)。若对应原边满足
 \[
 \langle P(x-y),y-x_*\rangle\ge\Phi(d_P(x,S^*)),
 \]
@@ -133,7 +134,11 @@ F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 \[
 \langle q,w-p\rangle=\langle P(x-y),y-x_*\rangle.
 \]
-普通原范数条件需要 recovery 和 \(m_C,M_C\) 换算。完整 F fiber 需要每个 q 的物理 lift，单一 selection 只给 selected-relation 结论。
+因此有符号的 \(\Phi\) 逐边原样传递，等式也给出逆向。对于同一 \((z,q,p)\)，换用该纤维内的其他物理影子或最近锚原像不会改变内积。若原始假设只在某些物理输入、影子或锚上证实，要保证完整约化图上的条件，须让每个受检 \(q\) 至少有一条满足条件的原边及匹配最近锚。单一物理选择只证明其实际诱导的边。
+
+若入口用普通原范数的输出缺陷 \(\langle a,y-x_*\rangle\ge-D_0(\|y-x_*\|)\)，其中 \(a=Cq\) 且 \(D_0\) 非减，在匹配原锚处加上 \(\|y-x_*\|\le K\|z-p\|\) 的恢复界，就得到约化下界 \(-D_0(Kd(z,S))\)。这个额外估计用于控制核方向；通常不能用物理欧氏最近锚直接替代 \(P\)-最近锚。
+
+**复核。** 从内积的伴随定义重算等距传递，核对有符号原函数、最近锚原像的存在量词及全图 lift。对照 [C404 的原 P-锚与物理范数入口](../topics/dd2/pppa_recovery.md) 和 [Alcantara v1 Lemma 4.3](https://arxiv.org/pdf/2611.20523v1#page=13)，后者的二次型前向传递有自己的全锚与矩阵条件。
 
 ## §9.9 正则性传递
 
