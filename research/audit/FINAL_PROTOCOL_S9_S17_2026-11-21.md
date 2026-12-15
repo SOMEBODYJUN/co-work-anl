@@ -213,6 +213,22 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
 §9 逐题证据与量词索引：§9.1–§9.3 使用 `../topics/dd2/pppa_recovery.md` 开头定义和式 (1)，量词是闭值域下的每个允许图值。§9.4–§9.7 使用同文件“锚定条件与最近点”段，量词分别是选定影子、非空局部关系和存在最近锚。§9.8–§9.11 使用式 (2)–(4) 及 gauges 表，完整结论要求每个允许 q 都有 lift，selected relation 只给存在性。§9.12 使用同文件对 Lemma 4.3、Theorems 4.10–4.12 的映射，附加矩阵正定、闭图和 recovery 条件不能省略。
 
+<a id="dd2-alcantara-source-acceptance"></a>
+## §9.SOURCE Alcantara 原文定位
+
+以 [Alcantara，arXiv:2611.20523v1](https://arxiv.org/abs/2611.20523v1) 为本节版本。逐式读取的 [PDF 副本](https://arxiv.cnoctave.top/pdf/2611.20523) 首页页边标为 `arXiv:2611.20523v1`。以下公式号及页码按该版本的印刷页码。
+
+| 原文位置 | 原文对象与前提 | 本仓库定位 |
+| --- | --- | --- |
+| §2.1 定义 2.1(ii)，第 4 页 | 原图相对 \((U,V)\)-半单调使用两个二次项之和，量化所有所选零锚。 | [二次参数恢复](#dd2-alcantara-quadratic-recovery-acceptance)，修正旧审计中的符号抄录。 |
+| §2.2 式 (2)–(3) 与定义 2.4，第 5 页 | \(P\) 有界自伴半正定、非零且值域闭。\(C\) 注入 \(\mathcal H\)，\(C^*\) 满射到 \(\mathcal R\)。admissibility 表示完整物理预解式全域单值。 | [分解](#dd2-closed-range-factorization-acceptance)、[定义域及单值性](#dd2-reduced-domain-fibers-acceptance)。 |
+| §2.2 式 (4) 与定义 2.5，第 5 页 | 原文以 \(\Phi=(P+A)^{-1}C\) 记影子恢复。本仓库以 \(\mathscr H\) 表示它，以免和 DD2 的锚定函数混用。原文另设有界恢复及相对指定锚的一点 Lipschitz 恢复。 | [物理恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。 |
+| §4 开头及 §4.1 命题 4.1，式 (17)–(23)，第 11–12 页 | 轨道部分假设物理完整预解式全域。\(z=C^*x\)，\(q=z-C^*y\)，\(Cq\in Ay\)。原文的 \(\lambda_k\) 在本节记作松弛 \(\alpha_k\)。 | [完整前向图](#dd2-reduced-forward-graph-acceptance)的逐输入等式和实际松弛更新。 |
+| §4.1 命题 4.2 与式 (27)，第 12–13 页 | 原文 \(A_C=(C^*A^{-1}C)^{-1}\) 是本仓库的 \(G\)。式 (25) 的前向式为 \(J_{A_C^{-1}}\)，按原命题和证明将逆置于算子上。\(A_{\mathcal R}=A\cap\mathcal R\) 逐原图值限制。 | [并行复合与域](#dd2-reduced-forward-graph-acceptance)、[完整零集](#dd2-reduced-zero-set-acceptance)。 |
+| §4.2 引理 4.3，式 (28)，第 13 页；§4.5 推论 4.13，式 (36)–(37) | 原二次传递包含 \(H=I+C^*VC\) 和半正定剩余项。线性结论有新的矩阵、残差评价位置与统一松弛余量条件。 | [原二次参数恢复](#dd2-alcantara-quadratic-recovery-acceptance)。 |
+
+**复核。** 对照原 PDF 中的空间声明、各算子的输入输出类型和原命题证明。并行复合与完整预解式的代数等式和 §4 的全域轨道条件分别保留。此来源复核固定 v1，不将其他版本的文字或编号混入该表。
+
 ---
 
 # §10 Shadow recovery
