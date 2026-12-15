@@ -1,0 +1,27 @@
+--- a/research/next_stage/B03/gate_joint/run.py
++++ b/research/next_stage/B03/gate_joint/run.py
+@@ -109,9 +108,0 @@
+-    session_path = HERE / 'development/shared_sessions.psv'
+-    aliases = {}
+-    if session_path.exists():
+-        paths.append(session_path)
+-        for row in read(session_path, ['gate', 'session', 'reason']):
+-            gate, session = row['gate'], row['session']
+-            assert gate not in aliases and row['reason']
+-            assert gates[gate]['source_id'] == gates[session]['source_id'], row
+-            aliases[gate] = session
+@@ -120,2 +111 @@
+-    return [dict(r, session=aliases.get(r['gate'], r['gate']), shared_recall=int('recall' in roles[r['gate']]))
+-            for r in gates.values()], spans, paths
++    return [dict(r, shared_recall=int('recall' in roles[r['gate']])) for r in gates.values()], spans, paths
+@@ -205 +195 @@
+-            assert left['session'] != right['session'], (left, right)
++            assert (left['round'], left['program']) != (right['round'], right['program']), (left, right)
+@@ -238 +227,0 @@
+-        outcomes = [r for r in typed if r['outcome'] in {'pass', 'fail', 'wait', 'withdraw'}]
+@@ -241 +229,0 @@
+-                            linked_sessions=len({r['session'] for r in joined}),
+@@ -243,2 +231 @@
+-                            typed_sessions=len({r['session'] for r in typed}), typed_with_outcome=len(outcomes),
+-                            typed_outcome_sessions=len({r['session'] for r in outcomes}),
++                            typed_with_outcome=sum(r['outcome'] in {'pass', 'fail', 'wait', 'withdraw'} for r in typed),

@@ -45,3 +45,8 @@ Work B 仍在研究。已复核原文证据、各专题矩阵及模型输入。�
 ## 从9ae357c继续：遗漏季、实际专业、验证准备与联合机会
 
 已用附带work.py open及start --resume恢复，沿college-analyses追加。真实三席gpt-6.3-astra/xhigh分别为stage_training、project_conditions、opportunity_windows，Main做validation_followup。六件准备锁稿先推df3a54d；B00和B03完整实算已推225638f。四线结果与下一步见research/next_stage/RESUME.md。主控读关键原文，45份输出逐字节重放一致，695项冻结清单、SQLite和原文导出核验通过。旧数据和A未改，独立新题/能力扩量仍未评。最终发布以包含本记录的Git提交及远端核对为准。
+
+
+## 从 99077ad 继续同作跨关卡测量
+
+已重放检查已存输出。锁稿与首批候选先推 badf5d2。补回实际作品、人物行动、可知路线、追问、作答与当关结果的联合矩阵。新来源检验及独立试用的空匹配照留。2515的提前批与校内三志愿已计算，下一批优先补同作正例和真实问答。证据与命令见 research/next_stage/RESUME.md。
