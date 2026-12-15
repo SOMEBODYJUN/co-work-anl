@@ -159,11 +159,20 @@ m_Cr_G(w)\le\inf_{C^*y=w}r_{A_{\mathcal R}}(y)\le M_Cr_G(w).
 
 **复核。** 用完整纤维并集重算双边常数及正向和逆向残差的位置。核对[全纤维公式及局部 lift 条件](../topics/dd2/pppa_recovery.md#dd2-pppa-gauges)，以[远端 lift 反例](FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-reduced-regularity-counterexample)复核“物理局部”不能自动代入“完整约化”。
 
-## §9.10 投影、kernel、非满射失败
+<a id="dd2-reduced-projection-kernel-obstructions"></a>
+## §9.10 投影、核空间与非满射障碍
 
-**状态：Refuted for unconditional version。**
+**状态：Proved。**
 
-已记录目标投影非闭、非唯一 fiber、远 kernel lift、仅选定 lift 满足误差界四类失败。约化收敛不自动给物理强收敛。
+在闭值域情形，仍有三个独立的失效机制。
+
+- [闭双曲线](#dd2-projected-closedness-acceptance)在全域物理影子覆盖下有非闭的目标约化像，零 lift 沿核方向无界。
+- [两个物理零 lift](FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-reduced-convergence-shadow-counterexample)诱导同一个约化零点，几何收敛的约化轨道无法区分交替选择的两个核坐标。[完整约化真残差的远端 lift](FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-reduced-regularity-counterexample)还表明，控制选定或近端的物理原像不保证控制全部约化图值。
+- [局部定义的算子](#dd2-reduced-domain-fibers-acceptance)可取 \(P=C=I\)、\(A(y)=\tanh y-y\)，此时 \(P+A=\tanh\) 不满，完整前向图的输入域恰为 \((-1,1)\)。有界同构的坐标分解不推出近端覆盖。
+
+若放弃闭值域，\(C^*\) 本身可能不满。取 \(\mathcal H=\ell^2\)、\(Pe_n=n^{-2}e_n\)、\(C=P^{1/2}\)，并用 \(\overline{\operatorname{ran}P}=\ell^2\) 当作候选约化空间。对 \(A=0\)，任意原空间输入的物理方程 \(Py=Px\) 有唯一解 \(y=x\)。但 \(z=(1/n)_n\) 在候选空间内，不在 \(\operatorname{ran} C^*\)，且 \(Cz\notin\operatorname{ran}P\)，故 \((P+A)^{-1}Cz\) 为空。若将约化空间改为实际像集，其继承范数下不完备；直接套用闭值域的 Hilbert 与恢复合同会改变对象。
+
+**复核。** 分别核对目标像、同投影原像、完整残差下确界、\(\operatorname{ran}(P+A)\) 和 \(\operatorname{ran}C^*\) 的失效位置。非闭值域例的物理方程处处唯一，不能借此推断任意候选约化输入有物理 lift。
 
 ## §9.11 一般 gauge
 
