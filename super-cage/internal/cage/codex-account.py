@@ -35,7 +35,7 @@ PRIVATE_MODE = _runtime.get("PRIVATE_MODE", 0o700)
 SHIM = "/usr/local/lib/cage-codex-bin"
 DEFAULT = "default"
 # Subcommands that manage the CLI itself or a login run exactly as typed.
-UNSCHEDULED = {"login", "logout", "auth", "mcp", "features", "completion", "debug", "cloud",
+UNSCHEDULED = {"login", "logout", "auth", "mcp", "plugin", "features", "completion", "debug", "cloud",
                "help", "-V", "--version", "-h", "--help"}
 # Provider, credential and state-location variables select another login or
 # another account's data. A managed account always uses its own CODEX_HOME.

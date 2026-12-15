@@ -513,6 +513,23 @@ clientSecret = "camel-client-secret"
         self.assertEqual(seen3["env"].get("CODEX_HOME"), str(self.base(SECOND) / "home"))
         self.assertEqual(seen3["argv"][-2:], ["--search", "magpie"])
 
+    def test_plugin_and_mcp_management_use_the_terminal_profile(self):
+        self.login()
+        (self.base().parent / "launch.json").write_text("invalid schedule")
+        clean = {key: value for key, value in self.env.items() if key not in ("CODEX_HOME", "OPENAI_API_KEY")}
+        for args in [("plugin", "marketplace", "list"), ("-c", "features.plugins=true", "plugin", "list"),
+                     ("mcp", "list")]:
+            with self.subTest(args=args):
+                result = self.run_helper("auto", *args, env=clean, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                launch = json.loads(self.capture.read_text())
+                self.assertEqual(launch["argv"], list(args))
+                self.assertNotIn("CODEX_HOME", launch["env"])
+        pinned = {**clean, "CAGE_CODEX_ACCOUNT_ID": FIRST}
+        self.run_helper("auto", "plugin", "list", env=pinned)
+        launch = json.loads(self.capture.read_text())
+        self.assertEqual(Path(launch["env"]["CODEX_HOME"]), self.base() / "home")
+
     def orca_fixture(self):
         second_email = "second@example.test"
         second_subject = hashlib.sha256(f"{second_email}\nworkspace-1".encode()).hexdigest()
