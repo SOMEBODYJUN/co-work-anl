@@ -140,9 +140,10 @@ F(z):=z-C^*\mathscr H(z)=\{q:z-q\in G^{-1}(q)\}=J_{G^{-1}}(z).
 
 **复核。** 从内积的伴随定义重算等距传递，核对有符号原函数、最近锚原像的存在量词及全图 lift。对照 [C404 的原 P-锚与物理范数入口](../topics/dd2/pppa_recovery.md) 和 [Alcantara v1 Lemma 4.3](https://arxiv.org/pdf/2611.20523v1#page=13)，后者的二次型前向传递有自己的全锚与矩阵条件。
 
+<a id="dd2-reduced-residual-transfer-acceptance"></a>
 ## §9.9 正则性传递
 
-**状态：Conditional。**
+**状态：Proved。**
 
 精确真残差关系为
 \[
@@ -150,7 +151,13 @@ r_G(w)=\inf_{C^*y=w}r^C_{A_{\mathcal R}}(y),
 \quad
 m_Cr_G(w)\le\inf_{C^*y=w}r_{A_{\mathcal R}}(y)\le M_Cr_G(w).
 \]
-因此 P-距离 gauge 可按 \(m_C,M_C\) 传递。原范数 gauge 还需要局部 recovery。远 kernel lift 会使 \(r_G\) 很小而原范数界失败。
+其中 \(r^C_{A_{\mathcal R}}(y)=\inf_{v\in A_{\mathcal R}(y)}\|C^{-1}v\|\)，\(m_C=1/\|C^{-1}\|\)、\(M_C=\|C\|\)，空纤维下确界为无穷。公式来自 \(G(w)=\{C^{-1}v:C^*y=w,\ v\in A_{\mathcal R}(y)\}\) 的完整并集，以及 \(m_C\|q\|\le\|Cq\|\le M_C\|q\|\)。
+
+设原误差模 \(\psi\) 连续非减。若 \(d_P(y,S^*)\le\psi(r_{A_{\mathcal R}}(y))\) 在整个相关物理纤维上成立，则每个图值 \(q\in G(w)\) 有某个 lift 提供 \(d(w,S)\le\psi(M_C\|q\|)\)。对全部 \(q\) 取下确界并用连续性，得 \(d(w,S)\le\psi(M_Cr_G(w))\)。若入口是全纤维的普通范数界 \(d(y,S^*)\le\psi(r_{A_{\mathcal R}}(y))\)，则距目标投影时再乘 \(M_C\)。如入口只在物理小窗内验证，需要使全部小约化图值有落在该窗内的 lift；大图值可在足够小的目标窗中由正阈值界自动控制。
+
+逆向从约化输出误差界只能直接恢复物理 \(P\)-距离的相应误差界，使用 \(r_G(C^*y)\le r_{A_{\mathcal R}}(y)/m_C\)。恢复普通物理距离需要额外控制核方向。对输入算子 \(F\) 则利用 \(|d(z,S)-d(w,S)|\le\|q\|\) 后在相应完整图值取下确界。这里模函数一般多出线性位移项。
+
+**复核。** 用完整纤维并集重算双边常数及正向和逆向残差的位置。核对[全纤维公式及局部 lift 条件](../topics/dd2/pppa_recovery.md#dd2-pppa-gauges)，以[远端 lift 反例](FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-reduced-regularity-counterexample)复核“物理局部”不能自动代入“完整约化”。
 
 ## §9.10 投影、kernel、非满射失败
 
