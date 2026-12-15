@@ -259,7 +259,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 3. 原算子 \(A_{\mathcal R}\) 在零值 demiclosed 的定义是：若 \(y_j\rightharpoonup y\)、\(a_j\to0\) 依范数且 \(a_j\in A_{\mathcal R}(y_j)\)，则 \(y\in Z\)。该性质逐条识别各个子序列的极限，结论不比较两个不同极限。对 [§10.2 的原图](#dd2-bounded-lift-not-convergence)，有限维连续性给这一性质，约化 \(F(z)=z/2\) 也具有该性质。但是 \((0,1)\) 和 \((0,-1)\) 都是约化零点 0 的物理零 lift，交替影子的两个聚点均正确而不唯一。
 
    **复核。** 分别核对原算子和约化算子的零值闭性、同一投影的两条零边和交替选择的实际聚点。
-4. **Weak shadow convergence，Conditional。** 在上述 \(q^k\to0\) 和影子有界量词下，所有弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。fiber 单点时弱收敛。
+<a id="dd2-shadow-cluster-fiber-acceptance"></a>
+4. 设实际选择满足 \(q^k\to0\) 依范数、\(z^k\rightharpoonup z_\infty\)，并令 \(y^{k_j}\rightharpoonup y\) 为任一影子弱收敛子列。由 \(C^*y^{k_j}=z^{k_j}-q^{k_j}\) 及 \(C^*\) 弱连续，有 \(C^*y=z_\infty\)。同一子列上 \(Cq^{k_j}\in A_{\mathcal R}(y^{k_j})\) 且 \(Cq^{k_j}\to0\)，所以 \(A_{\mathcal R}\) 零值 demiclosed 给 \(y\in Z=\operatorname{zer}A\)。因此每个弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。若实际影子有界，Hilbert 空间的弱序列紧性还保证至少一个这样的聚点。识别一个已有聚点不需要全域的有界恢复。
+
+   **复核。** 沿任意弱收敛的物理子列同时取伴随映射和原图值的极限，核对投影与原零点识别来自同一子列，并分开聚点存在与所有聚点的归属。
 5. **Strong shadow convergence，Conditional。** 唯一 fiber 加有界性只给弱收敛和正确 fiber 识别。强收敛还需要有限维性、弱到强的额外紧性，或固定零点的局部强 recovery。
 6. **Lipschitz recovery，Proved conditionally。** \(\|y-x_\infty\|\le K\|z-z_\infty\|\) 传递点误差和可和的约化尾上界。它本身不把物理相邻差分的总长变成有限，后者仍需二点 recovery 或可和尾势。
 7. **Hölder recovery，Conditional。** 一点评估只给点识别。二点 Hölder 还需 \(\sum\omega(\|\Delta z_k\|)<\infty\) 才给物理长度。
