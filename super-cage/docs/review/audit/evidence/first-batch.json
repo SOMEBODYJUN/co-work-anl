@@ -1,0 +1,369 @@
+{
+  "revision": "1d5c7081e155a7fc0e861f6948d44bfdf8338ade",
+  "scope_tree": "366449a631fdff126a6b43dd9d05fdc7990e9864",
+  "recorded_at_utc": "2026-12-15T05:35:13+00:00",
+  "host": "Linux x86_64",
+  "suites": [
+    {
+      "file": "super-cage/docs/review/audit/cases/history.py",
+      "results": [
+        {
+          "id": "S-01",
+          "status": "FAIL",
+          "expected": {
+            "first_read_thread": "",
+            "second_read_thread": "",
+            "stored_thread": "",
+            "first_read_turns": 0,
+            "lease_cleared": true,
+            "other_files_unchanged": true
+          },
+          "observed": {
+            "first_read_thread": "00000000-0000-4000-8000-000000000003",
+            "second_read_thread": "00000000-0000-4000-8000-000000000003",
+            "stored_thread": "00000000-0000-4000-8000-000000000003",
+            "first_read_turns": 1,
+            "lease_cleared": true,
+            "other_files_unchanged": true
+          },
+          "detail": {
+            "sibling_binding_present": false
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "S-01-control",
+          "status": "PASS",
+          "expected": {
+            "first_read_thread": "",
+            "second_read_thread": "",
+            "stored_thread": "",
+            "first_read_turns": 0,
+            "lease_cleared": true,
+            "other_files_unchanged": true
+          },
+          "observed": {
+            "first_read_thread": "",
+            "second_read_thread": "",
+            "stored_thread": "",
+            "first_read_turns": 0,
+            "lease_cleared": true,
+            "other_files_unchanged": true
+          },
+          "detail": {
+            "sibling_binding_present": true
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "S-02",
+          "status": "FAIL",
+          "expected": {
+            "success_receipt": true,
+            "rollout_exists": false,
+            "connection_state_exists": false,
+            "neighbor_unchanged": true,
+            "compression_recognized_before": true,
+            "compression_recognized_after": false
+          },
+          "observed": {
+            "success_receipt": true,
+            "rollout_exists": true,
+            "connection_state_exists": false,
+            "neighbor_unchanged": true,
+            "compression_recognized_before": true,
+            "compression_recognized_after": true
+          },
+          "detail": {
+            "retained_bytes_match": true,
+            "cli_delete_called": false
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "S-02-control",
+          "status": "PASS",
+          "expected": {
+            "success_receipt": true,
+            "rollout_exists": false,
+            "connection_state_exists": false,
+            "neighbor_unchanged": true,
+            "compression_recognized_before": false,
+            "compression_recognized_after": false
+          },
+          "observed": {
+            "success_receipt": true,
+            "rollout_exists": false,
+            "connection_state_exists": false,
+            "neighbor_unchanged": true,
+            "compression_recognized_before": false,
+            "compression_recognized_after": false
+          },
+          "detail": {
+            "retained_bytes_match": false,
+            "cli_delete_called": true
+          },
+          "evidence_level": "E3"
+        }
+      ],
+      "sha256": "2360aa59594c3f53f1da0b58fc1f5a7b4141a58e46a7f9646309de68367827d2"
+    },
+    {
+      "file": "super-cage/docs/review/audit/cases/attachments.py",
+      "results": [
+        {
+          "id": "F-01-NORMAL",
+          "status": "PASS",
+          "expected": "正常完成后新进程可从交付路径读到原字节",
+          "observed": "新进程读取成功",
+          "detail": {
+            "receipt": {
+              "ok": true
+            },
+            "reopened": {
+              "size": 43,
+              "sha256": "ca481b936263206fef86737805e176b39a3d749587912b72fdb22001b4b0cb37"
+            },
+            "file_name": "报告 📎.csv"
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "F-01-CANCEL-BEFORE-FINISH",
+          "status": "PASS",
+          "expected": "完成前取消清理待交付副本，保留宿主原件和先前已交付副本",
+          "observed": "检查暂存目录、取消通知、宿主原件及对照副本",
+          "detail": {
+            "staging_removed": true,
+            "cancelled_without_path": true,
+            "source_preserved": true,
+            "earlier_delivery_preserved": true
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "F-01",
+          "status": "FAIL",
+          "expected": "交付完成、回执遗失并触发取消后，仍能从同一路径重新读到原字节",
+          "observed": "迟到的取消后回读路径不存在",
+          "detail": {
+            "completion_receipt_withheld": {
+              "ok": true
+            },
+            "cancel_receipt": {
+              "ok": true
+            },
+            "before_cancel": {
+              "size": 43,
+              "sha256": "ca481b936263206fef86737805e176b39a3d749587912b72fdb22001b4b0cb37"
+            },
+            "after_cancel": null,
+            "source_and_earlier_delivery_preserved": true
+          },
+          "evidence_level": "E3"
+        }
+      ],
+      "sha256": "beb7dd5d2e1282dfe6dd0638ac9365cac89fc2b72967a9d2ed3f9e676110fbab"
+    },
+    {
+      "file": "super-cage/docs/review/audit/cases/receipts.mjs",
+      "results": [
+        {
+          "id": "L-01.control",
+          "status": "PASS",
+          "expected": "Exit once after confirming this stop and shutdown.",
+          "observed": {
+            "stops": 1,
+            "reads": 2,
+            "waits": 1,
+            "exits": 1,
+            "terminal": "completed",
+            "vmStoppedInFixture": true
+          },
+          "evidence_level": "E2"
+        },
+        {
+          "id": "L-01.status-503",
+          "status": "FAIL",
+          "expected": "Confirm the same stop after a transient status error, then exit once.",
+          "observed": {
+            "stops": 1,
+            "reads": 2,
+            "waits": 1,
+            "exits": 0,
+            "terminal": "rejected",
+            "error": "Status returned 503",
+            "vmStoppedInFixture": true
+          },
+          "evidence_level": "E2"
+        },
+        {
+          "id": "L-01.replaced",
+          "status": "FAIL",
+          "expected": "Finish the wait with an unresolved result without letting the replacement authorize exit.",
+          "observed": {
+            "stops": 1,
+            "reads": 8,
+            "waits": 8,
+            "exits": 0,
+            "terminal": "fixture canceled",
+            "vmStoppedInFixture": true
+          },
+          "evidence_level": "E2"
+        },
+        {
+          "id": "F-07.control",
+          "status": "PASS",
+          "expected": "Return a receipt for one byte-identical file without a staged copy.",
+          "observed": {
+            "receipt": {
+              "name": "summary.txt",
+              "path": "summary.txt",
+              "size": 42
+            },
+            "firstAttempt": [
+              "start",
+              "chunk",
+              "finish"
+            ],
+            "faultInjected": false,
+            "sameNameRetryStatus": null,
+            "diskEntries": [
+              "summary.txt"
+            ],
+            "diskBytes": 42,
+            "diskSHA256": "7efd95902d79b10d0de964864cb1a8e0ff77ad0cce4dc6603d4d7820b24d3496",
+            "expectedSHA256": "7efd95902d79b10d0de964864cb1a8e0ff77ad0cce4dc6603d4d7820b24d3496"
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "F-07.abort-control",
+          "status": "PASS",
+          "expected": "After a failed chunk, abort once and leave no final or staged file.",
+          "observed": {
+            "error": "连接 Super Cage 工作台失败：工作台与 Super Cage 后台的连接已中断。请点击重新连接；若刚才正在保存或上传，恢复后先核对结果再重试。",
+            "firstAttempt": [
+              "start",
+              "chunk",
+              "abort"
+            ],
+            "faultInjected": true,
+            "sameNameRetryStatus": null,
+            "diskEntries": [],
+            "diskBytes": null,
+            "diskSHA256": null,
+            "expectedSHA256": "7efd95902d79b10d0de964864cb1a8e0ff77ad0cce4dc6603d4d7820b24d3496"
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "F-07",
+          "status": "FAIL",
+          "expected": "Reconcile a lost finish reply with the single intact file, without requiring a new upload.",
+          "observed": {
+            "error": "连接 Super Cage 工作台失败：工作台与 Super Cage 后台的连接已中断。请点击重新连接；若刚才正在保存或上传，恢复后先核对结果再重试。",
+            "firstAttempt": [
+              "start",
+              "chunk",
+              "finish",
+              "abort"
+            ],
+            "faultInjected": true,
+            "sameNameRetryStatus": 409,
+            "diskEntries": [
+              "summary.txt"
+            ],
+            "diskBytes": 42,
+            "diskSHA256": "7efd95902d79b10d0de964864cb1a8e0ff77ad0cce4dc6603d4d7820b24d3496",
+            "expectedSHA256": "7efd95902d79b10d0de964864cb1a8e0ff77ad0cce4dc6603d4d7820b24d3496"
+          },
+          "evidence_level": "E3"
+        }
+      ],
+      "sha256": "ba04e20c9e67be9ee988eed36eccfe03b12c197eeadfe691a6ddac045ec077f7"
+    },
+    {
+      "file": "super-cage/docs/review/audit/cases/receipts-downloads.py",
+      "results": [
+        {
+          "id": "F-02.control",
+          "status": "PASS",
+          "expected": "With intact exports retained, the pending file picker fits in the host file-bridge response.",
+          "observed": {
+            "downloadsInReply": 1,
+            "filesVerifiedBySHA256": 1,
+            "pickerInGuestReply": true,
+            "replyBytes": 1680,
+            "hostLimitBytes": 65536
+          },
+          "evidence_level": "E3"
+        },
+        {
+          "id": "F-02",
+          "status": "FAIL",
+          "expected": "With intact exports retained, the pending file picker fits in the host file-bridge response.",
+          "observed": {
+            "downloadsInReply": 50,
+            "filesVerifiedBySHA256": 50,
+            "pickerInGuestReply": true,
+            "replyBytes": 74984,
+            "hostLimitBytes": 65536
+          },
+          "evidence_level": "E3"
+        }
+      ],
+      "sha256": "d78243f9a43738e91d2245ecc61137c13985656b3ba1f6245030cda33bb74917"
+    },
+    {
+      "file": "super-cage/docs/review/audit/cases/platform_probe.py",
+      "results": [
+        {
+          "id": "L-02-source",
+          "status": "FAIL",
+          "expected": "Both Windows preview update entries and shipped instructions use the preview distribution.",
+          "observed": {
+            "commit": "1d5c7081e155a7fc0e861f6948d44bfdf8338ade",
+            "version": "0.1.35",
+            "native_preview_repository": "SOMEBODYJUN/co-work-anl",
+            "native_preview_manual": true,
+            "preview_marker_chain": true,
+            "workbench_metadata_repository": "sweetcornna/Super-Cage",
+            "bundled_readme_repositories": [
+              "sweetcornna/Super-Cage"
+            ]
+          },
+          "evidence_level": "E1"
+        },
+        {
+          "id": "L-02-target",
+          "status": "BLOCKED",
+          "expected": "Install the exact build on Windows x64, inspect both update entries and the installed README.",
+          "observed": {
+            "commit": "1d5c7081e155a7fc0e861f6948d44bfdf8338ade",
+            "host": "Linux",
+            "arch": "x86_64",
+            "tools_on_path": {
+              "pwsh": false,
+              "dotnet": false,
+              "qemu-system-x86_64": false,
+              "adb": false
+            },
+            "expected_installer": "Codex-Cage-0.1.35-windows-amd64-setup-unsigned.exe",
+            "local_artifact_files": [],
+            "windows_package_condition_excludes_commit": true
+          },
+          "evidence_level": "E0"
+        }
+      ],
+      "sha256": "a35aeb72f10875bd1e0ee6ded85b9bb87afb85c330049c0d2831f4a3f06a38de"
+    }
+  ],
+  "summary": {
+    "BLOCKED": 1,
+    "FAIL": 8,
+    "NOT_APPLICABLE": 0,
+    "PASS": 8,
+    "UNVERIFIED": 0
+  }
+}

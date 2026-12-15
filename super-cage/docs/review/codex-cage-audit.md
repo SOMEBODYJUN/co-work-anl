@@ -4,6 +4,8 @@
 
 本轮和 6.3 Astra Ultra 将审查推进到整段用户旅程。启动到停止重开，以及合成 Git 项目从接手到重开续作，已有连贯复测。代理与隔离的验收条件、完整工作日阶段、逐文件批次和给 Pro 的接手任务见 [全流程审查执行计划](codex-cage-audit-plan.md)。
 
+深度审查的首批复跑在[机器证据](audit/evidence/first-batch.json)和[独立复核](audit/evidence/independent.md)登记，本页的问题编号沿用。候选版验收从[发布闸门](audit/RELEASE-GATE.md)继续。
+
 ## 上次登记的复现
 
 与 6.3 Astra Ultra 并行验收。我检查桌面终端与双窗口设置，协作者检查手机与桌面会话接力、停止和丢回执。以下七处用合成会话与文件复现。

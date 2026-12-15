@@ -1,0 +1,41 @@
+id	phase	role	user_goal	independent_assertion	pilot_evidence
+01	setup	developer	获取安装包并从中断继续	发布渠道、签名、版本、文件长度和 SHA-256 与发布记录一致	L-02-source;L-02-target
+02	setup	operator	在 Windows 安装及覆盖已有版本	观察真实进程、Windows 注册与现有项目哈希，记录取消及清理	—
+03	setup	developer	创建 Debian 客机或续接未完成初始化	独立观察虚拟磁盘、实际启动状态、资源与客机时钟	—
+04	setup	privacy	配置网络并在有线、无线和暂停间切换	从授权实验网观察代理和 DNS，确认暂停持久化以及恢复结果	N-01
+05	setup	privacy	用测试账号登录 GPT 并取消一次授权	账号归属与回调窗口匹配，重开后授权有效期正确	—
+06	setup	developer	登录 Codex 并续接失效会话	登录状态、终端和会话归属跨重启一致	S-03
+07	setup	assistant	设定语言、时钟、主题和快捷键	在重新读取持久化配置与重新启动后核对实际生效项	—
+08	organize	developer	建空工作区并加入多个授权目录	项目归属和目录实物一致，重新选择后无旧路径交叉	—
+09	organize	developer	导入 Git、本地以及测试账号私有仓库	从 Git 独立确认远端、HEAD、权限和磁盘内容	—
+10	organize	developer	理解陌生仓库并恢复先前发现	从源文件与 Git 复核架构和定位引用	—
+11	organize	researcher	在 GPT 中讨论需求并补交项目资料	引用和会话确实关联同一个测试项目及资料版本	—
+12	organize	developer	保存计划、修改并交给 Codex	交接正文和接受方上下文对应同一计划版本	—
+13	work	developer	启动 Codex 并在不同账号间续作	核对会话标识、cwd、账号以及独立归属记录	S-01;S-03
+14	work	developer	创建、编辑、重命名和删除代码	独立读取树、Git 差异、哈希及重开后状态	—
+15	work	developer	执行终端命令、发送信号并恢复连接	核对进程退出、输入顺序与回放偏移	—
+16	work	developer	安装依赖并从下载失败恢复	对照锁文件、包版本、缓存和失败后半成品	—
+17	work	developer	启动并重启开发服务	客机进程和监听端口与 UI 状态相符	—
+18	work	developer	预览本地服务及保存下载	浏览器实际结果、端口、落盘 SHA-256 与重开一致	F-02
+19	work	developer	诊断失败并修复回归	原始失败可重跑，修复有正常和故障对照	—
+20	work	developer	提交、解决冲突并在工作树间切换	核对仓库对象、分支指针、索引和其他工作树	—
+21	work	developer	审查未跟踪文件、差异和测试	用 Git 与测试进程独立核对界面列项和退出状态	—
+22	work	privacy	在独立项目、会话与账号间切换	各项目文件树、会话归属和工作目录相互一致	S-01;S-03
+23	work	developer	让多个 Agent 协作并处理文件竞争	核对工作树、并发写入与任务归属，丢回执后只落盘一次	—
+24	work	privacy	安装、审批、撤销 Skills、MCP 和插件	核对安装目录、实际工具调用、重载和撤销状态	—
+25	work	researcher	用联网 GPT 研究同时保存资料	复核引用可达、资料版本、导出与重开状态	—
+26	work	files	导入文档、图片和压缩包并在上传时切换	从目标路径读取成品及校验和，完成前后取消分别核对	F-01;F-07
+27	work	researcher	分析 CSV 和 PDF 并再次计算	用独立工具复算结果并验证输入身份与版本	—
+28	deliver	assistant	输出文档、表格、图片和代码	用独立应用解析保存件并核对 SHA-256 与内容	—
+29	deliver	files	导出、另存、覆盖及重开成果	核对路径、格式、字节、哈希与临时目录	F-02
+30	deliver	assistant	归档、查找和清除个人知识	核对历史实际格式、归属、保留范围和删除后存留	S-02
+31	deliver	assistant	拟稿、排程并在获授权时使用连接服务	检查草稿保存、任务时间与连接服务状态是否一致	—
+32	interrupt	long-running	连续后台运行并并发处理任务	独立采样资源、进度、缓存量及结束后的进程回收	—
+33	interrupt	operator	同时操作两个窗口及其设置	核对实际磁盘、窗口焦点、剪贴板修订和较新的修改	—
+34	interrupt	mobile	用真实手机接力，失联后回到电脑	核对配对设备、原会话、消息或文件的单次交付	F-07
+35	interrupt	operator	在提交前后断网并在恢复后继续	确认未知结果、原操作编号、取消和重试后的真实状态	F-01;F-07;L-01.status-503
+36	interrupt	long-running	让宿主休眠并从待机唤醒	观察真实电源事件、VM、网络和任务恢复	—
+37	long-term	long-running	退出应用后隔日续作	独立检查会话、账号、文件、持久化和后台进程	S-01;L-01.replaced
+38	long-term	files	迁移存储、备份及恢复	复核容量、权限、缺件、目标根及全量哈希	—
+39	long-term	operator	升级宿主应用与客机组件并模拟中断	核对准确产物版本、回滚以及恢复后项目数据	L-02-source;L-02-target
+40	long-term	privacy	清理安装、保留选中数据并撤销设备	独立检查安装残留、选留数据、进程与授权状态	S-02
