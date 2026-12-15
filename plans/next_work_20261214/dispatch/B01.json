@@ -2,10 +2,10 @@
   "task_id": "B01",
   "title": "问题到数学对象",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "B",
-  "claimed_by": null,
+  "claimed_by": "Boss2 /root",
   "owner_role": "Work B 主控与测量席",
   "dependencies": "C00",
   "purpose_and_acceptance": {
@@ -38,15 +38,18 @@
   "known_inputs": [
     {
       "path": "research/B/20261214_restarted/research_actions/v2/profiles.csv",
-      "sha256_at_intake": "d1c1c7a201927e50ef19a95f521c0086ffade838e19702cfc450581bcf07fe2d"
+      "sha256_at_intake": "d1c1c7a201927e50ef19a95f521c0086ffade838e19702cfc450581bcf07fe2d",
+      "sha256_at_claim": "d1c1c7a201927e50ef19a95f521c0086ffade838e19702cfc450581bcf07fe2d"
     },
     {
       "path": "research/B/20261214_restarted/project_conditions/v1/results/matrix.csv",
-      "sha256_at_intake": "61ac35d08c2f10f8865f366614517a512515eec6ab6ace2dbc2551638723e4a6"
+      "sha256_at_intake": "61ac35d08c2f10f8865f366614517a512515eec6ab6ace2dbc2551638723e4a6",
+      "sha256_at_claim": "61ac35d08c2f10f8865f366614517a512515eec6ab6ace2dbc2551638723e4a6"
     },
     {
       "path": "research/B/20261214_restarted/joint_structure/results/matrix.csv",
-      "sha256_at_intake": "fef04c890e588eda84a34fa358759ed8310dff3d182e57f735ba27cdfc3c50e2"
+      "sha256_at_intake": "fef04c890e588eda84a34fa358759ed8310dff3d182e57f735ba27cdfc3c50e2",
+      "sha256_at_claim": "fef04c890e588eda84a34fa358759ed8310dff3d182e57f735ba27cdfc3c50e2"
     }
   ],
   "inputs_still_to_select_on_actual_claim": [
@@ -58,5 +61,12 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "先承接当前三组测量，按每个问题建立对象卡与最简单实算；不把保存输出当已验收。"
+  "next_checkpoint": "项目、资历行为和资格机会各交首个真实计算，按问题记录后续依赖。",
+  "input_version": "b46b6fba73db4967b2e295c9358cc97b4091aa46",
+  "assignments": [
+    "/root/b01_projects",
+    "/root/b01_behaviour",
+    "/root (资格与机会)"
+  ],
+  "main_and_agent_context": "三席gpt-6.3-astra/ultra，独立新上下文，共用真实项目背景与指定材料。各首稿、回读和后续复核分开登记。"
 }

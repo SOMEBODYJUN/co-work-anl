@@ -2,10 +2,10 @@
   "task_id": "B00",
   "title": "有限语义和消费修订",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "B",
-  "claimed_by": null,
+  "claimed_by": "Boss2 /root",
   "owner_role": "Work B 测量席",
   "dependencies": "C00",
   "purpose_and_acceptance": {
@@ -37,23 +37,28 @@
   "known_inputs": [
     {
       "path": "plans/next_work_20261214/package/evidence/prior_review/reviews/batch2_measurement/report.md",
-      "sha256_at_intake": "3e0c39c245c32264170e9a553947532252981cd4fb39364e76650c4b3ced5728"
+      "sha256_at_intake": "3e0c39c245c32264170e9a553947532252981cd4fb39364e76650c4b3ced5728",
+      "sha256_at_claim": "3e0c39c245c32264170e9a553947532252981cd4fb39364e76650c4b3ced5728"
     },
     {
       "path": "plans/next_work_20261214/package/evidence/prior_review/reviews/batch2_measurement/alias_ledger.csv",
-      "sha256_at_intake": "e4e086e085a4ebe7a70c5f24d1d1f272f30a874cb6a01bb11a1b7e28ef2ba113"
+      "sha256_at_intake": "e4e086e085a4ebe7a70c5f24d1d1f272f30a874cb6a01bb11a1b7e28ef2ba113",
+      "sha256_at_claim": "e4e086e085a4ebe7a70c5f24d1d1f272f30a874cb6a01bb11a1b7e28ef2ba113"
     },
     {
       "path": "plans/next_work_20261214/package/evidence/prior_review/reviews/batch2_measurement/consumer_rebuild.py",
-      "sha256_at_intake": "390501c3325b026aaed09392f93ba0f4e1ba43db12f782488f081a9018a6a303"
+      "sha256_at_intake": "390501c3325b026aaed09392f93ba0f4e1ba43db12f782488f081a9018a6a303",
+      "sha256_at_claim": "390501c3325b026aaed09392f93ba0f4e1ba43db12f782488f081a9018a6a303"
     },
     {
       "path": "research/B/20261213_quant_study/TECHNICAL_STATUS.md",
-      "sha256_at_intake": "46680f95fa7463c724a8c280f298b817f3149f87a182faac408396f82f520110"
+      "sha256_at_intake": "46680f95fa7463c724a8c280f298b817f3149f87a182faac408396f82f520110",
+      "sha256_at_claim": "46680f95fa7463c724a8c280f298b817f3149f87a182faac408396f82f520110"
     },
     {
       "path": "research/B/20261214_restarted/main/joint_source_review.json",
-      "sha256_at_intake": "125205a5576cb4bd06bfa2dff42345a6aa1e8e1fce55680f0395c09bdc76beef"
+      "sha256_at_intake": "125205a5576cb4bd06bfa2dff42345a6aa1e8e1fce55680f0395c09bdc76beef",
+      "sha256_at_claim": "125205a5576cb4bd06bfa2dff42345a6aa1e8e1fce55680f0395c09bdc76beef"
     }
   ],
   "inputs_still_to_select_on_actual_claim": [
@@ -65,5 +70,10 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "逐项核B8404重复、序数、J17/J09、48小时条件的当前消费者；已有修复复核继承。 另核九类科研候选键与真实人物/作品/关卡关系，不将候选键直接当事实。"
+  "next_checkpoint": "核原文并把实际裁决写入新派生，重跑对应消费者。",
+  "input_version": "b46b6fba73db4967b2e295c9358cc97b4091aa46",
+  "assignments": [
+    "/root/b00_corrections"
+  ],
+  "main_and_agent_context": "三席gpt-6.3-astra/ultra，独立新上下文，共用真实项目背景与指定材料。各首稿、回读和后续复核分开登记。"
 }
