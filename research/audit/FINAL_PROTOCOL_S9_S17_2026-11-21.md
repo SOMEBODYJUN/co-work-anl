@@ -33,15 +33,16 @@
 
 # §9 约化前向表示
 
+<a id="dd2-closed-range-factorization-acceptance"></a>
 ## §9.1 P=CC* 分解
 
-**状态：Conditional / Proved。**
+**状态：Proved。**
 
-在实 Hilbert 空间中，若 P 是有界、自伴、半正定、非零且有闭值域，令
-\[
-\mathcal R=\operatorname{ran}P,\qquad \mathcal N=\ker P.
-\]
-在 \(\mathcal R\) 上取 \(C=P_{\mathcal R}^{1/2}\) 后接自然嵌入，则 \(P=CC^*\)，且 C 在 \(\mathcal R\) 上是同构。有限维中闭值域自动成立。无限维没有闭值域时 \(C^{-1}\) 可能无界，原空间与约化空间的距离和残差常数不能直接传递。
+固定实 Hilbert 空间 \(\mathcal H\) 和有界自伴半正定 \(P\ne0\)。[Alcantara v1 §2.2，式 (2)–(3)](https://arxiv.org/pdf/2611.20523v1#page=5) 的有效分解要求 \(C\) 从 Hilbert 约化空间有界同构到 \(\operatorname{ran}P\)，并且 \(P=CC^*\)。在这个意义下，闭值域是充要条件。
+
+若 \(\mathcal R=\operatorname{ran}P\) 闭，自伴性给 \(\mathcal R=(\ker P)^\perp\)，所以 \(\mathcal H=\mathcal R\oplus\ker P\)。任取 \(r=Px\in\mathcal R\)，分解 \(x\) 后有 \(r=P\Pi_{\mathcal R}x\)。因此 \(P_{\mathcal R}=P|_{\mathcal R}:\mathcal R\to\mathcal R\) 满射，且在 \(\mathcal R\) 上核为零。由有界逆定理和正算子的谱定理，\(P_{\mathcal R}^{1/2}\) 及其逆均有界。令 \(C=\iota_{\mathcal R}P_{\mathcal R}^{1/2}\)，则 \(C^*=P_{\mathcal R}^{1/2}\Pi_{\mathcal R}\) 从 \(\mathcal H\) 满射到 \(\mathcal R\)，直接相乘得 \(CC^*x=Px\) 对每个 \(x\in\mathcal H\) 成立。反向，若 \(C\) 有界同构到 \(\operatorname{ran}P\)，其像按原范数完备，从而闭。
+
+**复核。** 有限维闭值域自动成立。无限维以 \(\ell^2\) 上的 \(Pe_n=n^{-2}e_n\) 检验边界：其值域稠密而不闭，\((1/n)_n\) 不属值域，且 \(\|P^{1/2}e_n\|=1/n\)。普通平方根仍给代数分解，\(P^{1/2}\) 在其像上的逆却无界，不能提供闭值域版的统一恢复常数。分解只用原空间和 \(P\)，不依赖原算子是否 admissible。\(P=0\) 可用零维因子，论文排除此退化情形。
 
 ## §9.2 约化空间
 
