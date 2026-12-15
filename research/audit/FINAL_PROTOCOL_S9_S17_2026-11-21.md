@@ -292,7 +292,11 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
    **复核。** 验证一点代入、二点求和及松弛误差递推，分别比较约化尾长、物理点误差与物理长度，核对恢复界作用于同一实际选择。
 
-10. **Recovery conditions from structure，Conditional。** Theorem 4.11–4.12 的 \((U,V)\) 强正定给出一种可验证结构。
+<a id="dd2-shadow-structural-recovery-acceptance"></a>
+10. 在 [§9.12](#dd2-alcantara-quadratic-recovery-acceptance) 的同一原图上，若 \(W=U-\tau P\succeq0\)、\(H+\tau I_{\mathcal R}\succeq\eta I_{\mathcal R}\)（\(\eta>0\)），且 \(\langle Wn,n\rangle\ge\mu\|n\|^2\) 对 \(n\in\ker P\) 成立（\(\mu>0\)），则可从矩阵条件验证一点 Lipschitz 恢复。确切地，令 \(d=z-C^*x_*\)。对原二次不等式用 Young 估计得到 \(\|\sqrt W(y-x_*)\|^2+\eta\|q\|^2/2\le B\|d\|^2\)，其中 \(B=(-\tau)_++(1+2\tau)^2/(2\eta)\)。故 \(\|q\|\le\sqrt{2B/\eta}\|d\|\)。写 \(y-x_*=r+n\)、\(r\in\mathcal R,n\in\ker P\)，则 \(r=P_{\mathcal R}^{-1/2}(d-q)\) 控制值域分量，核分量满足 \(\sqrt\mu\|n\|\le\|\sqrt W(y-x_*)\|+\|\sqrt W r\|\)。合并得 \(\|y-x_*\|\le K\|z-C^*x_*\|\)。这重构 [Alcantara v1 Theorem 4.11](https://arxiv.org/pdf/2611.20523v1) 的结构条件。两点原图不等式可把同一推导用于差分而给二点 Lipschitz；原论文的 CP/DR 还可从分块原方程另外验证核恢复。
+
+   **复核。** 对照 Alcantara v1 Theorem 4.11，逐式核对 Young 常数、值域反解、核方向下界与两点版本所需的全图量词。
+
 11. **Finite-dimensional simplification，Proved conditionally。** 外半连续、闭图和局部有界可用紧性加强。
 12. **Weaker mechanism，Partial。** 对弱聚点识别，最弱可靠组合是约化强收敛、闭目标、有界 lift、零值闭图。唯一 fiber 再给物理弱收敛。物理强收敛还需有限维性或强 recovery，非唯一 fiber 只能给正确 fiber 的聚点结论。
 

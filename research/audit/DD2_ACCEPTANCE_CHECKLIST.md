@@ -704,7 +704,11 @@
   - **结论** 约化尾势经一点恢复模给出实际物理影子的点误差；二点恢复和增量可和性另给物理长度尾。原松弛迭代的对应上界由受控参数下的一阶几何卷积给出。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-tail-transfer-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 验证一点代入、二点求和及松弛误差递推，分别比较约化尾长、物理点误差与物理长度，核对恢复界作用于同一实际选择。
-- [ ] `S10.10` 哪些 recovery 条件可以从算子结构本身验证？
+- [x] `S10.10` 哪些 recovery 条件可以从算子结构本身验证？
+  - **裁决** Proved
+  - **结论** 可由原值域图的二次半单调关系、约化块强正定与核块的独立下界推出一点 Lipschitz 恢复。若同样矩阵控制适用于任意两条原图边之差，可进一步推出二点 Lipschitz 恢复。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-structural-recovery-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 对照 Alcantara v1 Theorem 4.11，逐式核对 Young 常数、值域反解、核方向下界与两点版本所需的全图量词。
 - [ ] `S10.11` 有限维情况下哪些假设可以自动化简？
 - [ ] `S10.12` 是否存在更弱而仍然充分的恢复机制？
 - [ ] `S10.R01` projected convergence；
