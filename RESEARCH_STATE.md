@@ -1,5 +1,7 @@
 # 原协议验收进度
 
+**§9 已完成逐项核验。** [约化表示的定义域与图量词](research/audit/FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-reduced-domain-audit)连接闭值域分解、物理 lift、完整残差、局部覆盖和定理接口。[原文版本和公式位置](research/audit/FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-alcantara-source-acceptance)固定 Alcantara v1；二次模已逐式恢复，原物理影子的恢复条件进入下一节验收。
+
 **§8 已完成逐项核验。** [八条实际反例及有效边界](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-eight-boundaries-acceptance)给出严格降距、Hölder 误差界、Fejér 量词、影子恢复、误差界传递、固定图必要性、有限长速率和松弛的反例。原固定角旋转的实际步长及原负锚幂次图的精确轨道分别复算。
 
 **§7 已完成逐项核验。** [关键实例总验收](research/audit/FINAL_PROTOCOL_S4_S8_2026-11-21.md#dd2-key-examples-acceptance)覆盖 Hölder 误差界、非孤立与非凸零集、多值预解式、精确非线性锚预算及结构化回归。常数包络与原函数证书的严格分离保留同一模型合同，明确其余旧证明的适用边界。

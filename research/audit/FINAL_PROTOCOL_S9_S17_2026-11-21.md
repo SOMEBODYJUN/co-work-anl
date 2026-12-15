@@ -229,6 +229,20 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 
 **复核。** 对照原 PDF 中的空间声明、各算子的输入输出类型和原命题证明。并行复合与完整预解式的代数等式和 §4 的全域轨道条件分别保留。此来源复核固定 v1，不将其他版本的文字或编号混入该表。
 
+<a id="dd2-reduced-domain-audit"></a>
+## §9.DOMAINS 定义域、图和值域核验
+
+| 关系 | 对象与量词 |
+| --- | --- |
+| \(P=CC^*\) | \(P:\mathcal H\to\mathcal H\)，\(C:\mathcal R\to\mathcal H\)，\(C^*:\mathcal H\to\mathcal R\)。恒等式对每个物理向量成立。\(C^{-1}\) 只定义在 \(\mathcal R=\operatorname{ran}P\) 上。 |
+| \(\mathscr H(z)=(P+A)^{-1}Cz\) | 输入 \(z\in\mathcal R\)、输出 \(y\in\mathcal H\)。\(P+A\) 的逆是集合值关系，允许为空。与 \((P+A_{\mathcal R})^{-1}C\) 相同，因为 \(Cz-Py\in\mathcal R\)。 |
+| \(G=(C^*A^{-1}C)^{-1}\) | \(G:\mathcal R\rightrightarrows\mathcal R\)。\(q\in G(w)\) 对应至少一个完整物理原图点 \((y,Cq)\) 且 \(C^*y=w\)，图值并集包含所有物理原像的贡献。 |
+| \(J_G=C^*\mathscr H\)、\(F=I-J_G=J_{G^{-1}}\) | 均为 \(\mathcal R\) 上逐输入的完整集合值等式，保留空值。对任何当前物理输入 \(C^*x=z\)，\(F(z)\) 中每个值都有该输入可用的完整近端 lift。正松弛将物理更新精确投影到 \(z-\alpha q\)。 |
+| \(\mathscr H_{\mathrm{ad}}(z)\subseteq\mathscr H(z)\) | 在声明的工作窗内，每个允许输入须至少有一个选定影子。由选择诱导的约化图可能只是完整图的子图。完整真残差仍对 \(F,G\) 的完整纤维取下确界。 |
+| 局部 DD2 与极限识别 | 对每条所声称覆盖的边核对工作窗、最近锚和真模评价位置。要从局部物理误差证据推出完整约化界，所有小图值须有在物理窗内的 lift。迭代留域、点极限识别和影子恢复在各自额外条件下再得出。 |
+
+**复核。** 逐项对照[完整关系证明](#dd2-reduced-forward-graph-acceptance)、[原文类型和位置](#dd2-alcantara-source-acceptance)及[完整残差纤维](#dd2-reduced-residual-transfer-acceptance)。在实线完整 \(G(w)=\{w,w^3\}\) 上只选线性支时，所选向量给线性估计，但完整残差为 \(\min(|w|,|w|^3)\)。该反例核实允许边的证书不能直接转成完整真模证书。闭值域的图恒等式在 Hilbert 空间成立，使用特定有限维 DD2 定理时仍须保留其维数和最近锚前件。
+
 ---
 
 # §10 Shadow recovery
