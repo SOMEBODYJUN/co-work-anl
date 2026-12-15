@@ -739,7 +739,11 @@
   - **结论** 有界实际影子的弱聚点在正确原零纤维，若切片唯一则整列弱收敛。纤维多值时，额外的逐轨距离极限条件亦可筛选唯一弱极限。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-cluster-fiber-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 核对零值 demiclosedness、投影极限、同一步图值和任意弱子列，结合 S10.12 区分纤维唯一与实际弱极限唯一。
-- [ ] `S10.R05` strong shadow convergence；
+- [x] `S10.R05` strong shadow convergence；
+  - **裁决** Verified
+  - **结论** 在足够的轨道零点识别条件下，实际影子相对范数紧且正确零纤维唯一，或固定原零点的一点消失恢复模，分别保证影子范数收敛。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-strong-shadow-convergence-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 核对有限维紧性路径与 Hilbert 空间中的恢复模路径，排除仅由有界和唯一性直接升级范数收敛。
 - [ ] `S10.R06` Lipschitz recovery；
 - [ ] `S10.R07` nonlinear/Hölder recovery；
 - [ ] `S10.R08` shadow finite length；
