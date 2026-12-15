@@ -1,0 +1,116 @@
+{
+  "simulation": "假设32串全未触发，事前固定键序和种子。未作内容评分。",
+  "window": [
+    "TI-04B392185D",
+    "TI-0CAE94499E",
+    "TI-0EB0E98B03",
+    "TI-18B7E4CBA0",
+    "TI-2365BCBCC5",
+    "TI-2445316740",
+    "TI-250E29FB06",
+    "TI-3236E87EF8",
+    "TI-338AAE1395",
+    "TI-3493DF0F42",
+    "TI-34EFA33DF2",
+    "TI-353127F2E0",
+    "TI-4257ABA6BC",
+    "TI-48550F779C",
+    "TI-49E3ADA2A5",
+    "TI-49F1DC219F",
+    "TI-4BEB07EF2E",
+    "TI-4F4050F55E",
+    "TI-4FBCBC604D",
+    "TI-592D1D92B2",
+    "TI-646691FE3C",
+    "TI-676E44F84A",
+    "TI-6A8E597C81",
+    "TI-6FE6314D3B",
+    "TI-70DBCC23E5",
+    "TI-71675A858F",
+    "TI-76B743637C",
+    "TI-776DE352B3",
+    "TI-7B7277705C",
+    "TI-7F942FBCC4",
+    "TI-830330E7D6",
+    "TI-8A2C33F4DF"
+  ],
+  "reading_packets": [
+    {
+      "seeds": [
+        "TI-04B392185D",
+        "TI-0CAE94499E",
+        "TI-0EB0E98B03",
+        "TI-18B7E4CBA0",
+        "TI-2365BCBCC5",
+        "TI-2445316740",
+        "TI-250E29FB06",
+        "TI-3236E87EF8"
+      ],
+      "chars": 3489,
+      "oversize": false
+    },
+    {
+      "seeds": [
+        "TI-338AAE1395",
+        "TI-3493DF0F42",
+        "TI-34EFA33DF2",
+        "TI-353127F2E0",
+        "TI-4257ABA6BC",
+        "TI-48550F779C",
+        "TI-49E3ADA2A5",
+        "TI-49F1DC219F"
+      ],
+      "chars": 3233,
+      "oversize": false
+    },
+    {
+      "seeds": [
+        "TI-4BEB07EF2E",
+        "TI-4F4050F55E",
+        "TI-4FBCBC604D",
+        "TI-592D1D92B2",
+        "TI-646691FE3C",
+        "TI-676E44F84A",
+        "TI-6A8E597C81",
+        "TI-6FE6314D3B"
+      ],
+      "chars": 1435,
+      "oversize": false
+    },
+    {
+      "seeds": [
+        "TI-70DBCC23E5",
+        "TI-71675A858F",
+        "TI-76B743637C",
+        "TI-776DE352B3",
+        "TI-7B7277705C",
+        "TI-7F942FBCC4",
+        "TI-830330E7D6",
+        "TI-8A2C33F4DF"
+      ],
+      "chars": 3323,
+      "oversize": false
+    }
+  ],
+  "seed": 20261214,
+  "draw": [
+    "TI-2445316740",
+    "TI-3493DF0F42",
+    "TI-34EFA33DF2",
+    "TI-0EB0E98B03",
+    "TI-0CAE94499E",
+    "TI-3236E87EF8",
+    "TI-8A2C33F4DF",
+    "TI-676E44F84A"
+  ],
+  "case1": "单读未有一致标识。独立子样先锁判断再比，对照后仍无一致则记未测。零发现/新类型若空也记未测。",
+  "case2": {
+    "assume_only_known_agreement": "TI-04B392185D",
+    "add_directed": [
+      "TI-04B392185D"
+    ],
+    "final_dedup": 9
+  },
+  "case3": "若窗口全触发，无未触发样本，报告0、原因和该项未验。高影响修改仍全核。",
+  "no_general_release": true
+}

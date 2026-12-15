@@ -1,0 +1,86 @@
+{
+  "task_id": "B02",
+  "title": "项目与专业条件差异",
+  "prepared": true,
+  "started": false,
+  "requires_refresh_on_claim": true,
+  "execution_side": "B",
+  "claimed_by": null,
+  "owner_role": "Work B 项目比较席",
+  "dependencies": "B01; 仅等待所用值的B00修订",
+  "purpose_and_acceptance": {
+    "roadmap": "plans/next_work_20261214/package/ROADMAP.md",
+    "acceptance": "plans/next_work_20261214/package/ACCEPTANCE.md",
+    "required_artifacts": "direction_review.csv; comparisons/; evidence_requests.jsonl"
+  },
+  "routing": {
+    "repo_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses",
+    "package_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses/plans/next_work_20261214/package",
+    "resolve_in_new_checkout": "R is git rev-parse --show-toplevel; P=R/plans/next_work_20261214/package",
+    "active_current": "plans/next_work_20261214/CURRENT.md",
+    "active_claims": "plans/next_work_20261214/TASK_CLAIMS.csv",
+    "original_claims_are_template": true
+  },
+  "common_background": [
+    "AGENTS.md",
+    "research/knowledge_transfer/01_研究认知传承.md",
+    "verification/READING_REVIEW.md",
+    "plans/next_work_20261214/CURRENT.md",
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/teaching/CASEBOOK.md"
+  ],
+  "full_prompts": [
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/prompts/07_MEASUREMENT.md",
+    "plans/next_work_20261214/package/prompts/08_MATHEMATICS.md",
+    "plans/next_work_20261214/package/prompts/02_WORK_B.md"
+  ],
+  "known_inputs": [
+    {
+      "path": "data/current/application_analysis_wide.csv",
+      "sha256_at_intake": "28202d1b630c9b924cf33faba61d949640c0cb7107567c8cb94e4fec92582534"
+    },
+    {
+      "path": "research/B/20261214_restarted/project_conditions/v1/results/matrix.csv",
+      "sha256_at_intake": "61ac35d08c2f10f8865f366614517a512515eec6ab6ace2dbc2551638723e4a6"
+    },
+    {
+      "path": "research/B/20261214_restarted/project_conditions/v1/compare.py",
+      "sha256_at_intake": "ca44c457d3857b27a20828b6046b1064fc5f5da8b125f137363c6ce880540fbd"
+    },
+    {
+      "path": "plans/next_work_20261214/package/evidence/experiments/direction/direction_probe.py",
+      "sha256_at_intake": "dbc2cc86366435d3615b3d0a0ff5c92260a4c6e55613d4ce3b592f9a60c4ea07"
+    },
+    {
+      "path": "research/B/20261213_quant_study/joint_followup/conditional/src/entryconditional/run.py",
+      "sha256_at_intake": "985e3565cc7f457b7b5d275f9ecf0908fa949f3dd90c827be03885dad8ed29bf"
+    },
+    {
+      "path": "research/B/20261213_quant_study/joint_followup/structure/transfer/results/ledger.csv",
+      "sha256_at_intake": "9d9a21f39fdd8a9598ecfe29bf6754c2a6ff178eb7b119a391d08602e9ed43f7"
+    },
+    {
+      "path": "research/B/20261213_quant_study/joint_followup/conditional/results/direction_switches.csv",
+      "sha256_at_intake": "9fec4f8954005dc9aabe1e37b7f8f371331993ffbf8aec51b621fdf4a56048f6"
+    },
+    {
+      "path": "data/sources/articles.jsonl",
+      "sha256_at_intake": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5"
+    },
+    {
+      "path": "data/sources/comments.jsonl",
+      "sha256_at_intake": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    }
+  ],
+  "inputs_still_to_select_on_actual_claim": [
+    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
+  ],
+  "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
+  "output_directory": "research/next_stage/B02",
+  "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
+  "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
+  "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
+  "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
+  "next_checkpoint": "从入组前全集重新筛；对齐当前299条与包内旧231项的专业/学位口径，拆共同/进入/退出。"
+}

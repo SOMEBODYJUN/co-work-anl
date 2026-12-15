@@ -1,0 +1,57 @@
+{
+  "task_id": "G00_A",
+  "title": "独立接手（A）",
+  "prepared": true,
+  "started": false,
+  "requires_refresh_on_claim": true,
+  "execution_side": "A",
+  "claimed_by": null,
+  "owner_role": "Work A 未开发者",
+  "dependencies": "对应A任务产物和真实入口已交付",
+  "purpose_and_acceptance": {
+    "roadmap": "plans/next_work_20261214/package/ROADMAP.md",
+    "acceptance": "plans/next_work_20261214/package/ACCEPTANCE.md",
+    "required_artifacts": "cold_start/; first_outputs/; intervention_log.jsonl; corrections.md"
+  },
+  "routing": {
+    "repo_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses",
+    "package_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses/plans/next_work_20261214/package",
+    "resolve_in_new_checkout": "R is git rev-parse --show-toplevel; P=R/plans/next_work_20261214/package",
+    "active_current": "plans/next_work_20261214/CURRENT.md",
+    "active_claims": "plans/next_work_20261214/TASK_CLAIMS.csv",
+    "original_claims_are_template": true
+  },
+  "common_background": [
+    "AGENTS.md",
+    "research/knowledge_transfer/01_研究认知传承.md",
+    "verification/READING_REVIEW.md",
+    "plans/next_work_20261214/CURRENT.md",
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/teaching/CASEBOOK.md"
+  ],
+  "full_prompts": [
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/prompts/10_COLD_START.md",
+    "plans/next_work_20261214/package/prompts/01_WORK_A.md"
+  ],
+  "known_inputs": [
+    {
+      "path": "plans/next_work_20261214/package/prompts/10_COLD_START.md",
+      "sha256_at_intake": "aa8d0cefc753aa0e2e6f2f08eba39b0026645c346bb0d994cf06b8e7087149f4"
+    },
+    {
+      "path": "research/A/20261212_language_study/README_TOOLS.md",
+      "sha256_at_intake": "5d844eba262bca4d4bf62f369844fc2212f40666e33e7877357dd9175e1407ec"
+    }
+  ],
+  "inputs_still_to_select_on_actual_claim": [
+    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
+  ],
+  "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
+  "output_directory": "research/next_stage/G00_A",
+  "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
+  "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
+  "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
+  "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
+  "next_checkpoint": "A产物和真实入口就绪后，未开发者做未给本题答案的新任务，锁首次成果与介入记录。"
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "U5-01",
+    "status": "局部口径澄清，不阻断C00或内容任务",
+    "scope": "EXECUTION_REPORT.md §二.2，teaching/CASEBOOK.md T07",
+    "original": "某个重要“候补第一”来源在单查询第3/4位，融合后落到第21/24位。",
+    "source": "P/evidence/experiments/retrieval/measured/ranks.json。取数组中 id=C 的对象，requests[1].terms 为 [“候补第一”]，排名取 rankings 的键并以1起算。",
+    "thread_ids": [
+      "ZH-E377375A22",
+      "ZH-4807042AA2"
+    ],
+    "rankings": {
+      "other_2": [
+        3,
+        4
+      ],
+      "rrf_literal": [
+        17,
+        19
+      ],
+      "rrf": [
+        21,
+        24
+      ]
+    },
+    "impact": "上一句12个目标取自纯字面融合 rrf_literal。沿用该键会无法复现21、24，也会误以为两次排名属于同一串。无全库外推的通用限制无法区分排序版本。",
+    "fix": "“候补第一”单查中，未补到的 ZH-E377375A22 和补到后拒绝的 ZH-4807042AA2 分列第3、4。多字面 RRF 将它们排到第17、19，加入首问近词后排到第21、24。两版前8均漏掉这一对相反结果。",
+    "verify": "用保存的43张查询榜按题、逐版本独立SQL重排。七题前8共命中 rr_literal 9、rrf_literal 12、rrf 10 个目标。两种 RRF 各题前8限2万文本字符，遇超停6、跳过续读7。详见 read_log.json 的 ranking_recheck。"
+  }
+]

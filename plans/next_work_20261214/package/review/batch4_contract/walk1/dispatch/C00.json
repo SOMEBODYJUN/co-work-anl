@@ -1,0 +1,71 @@
+{
+  "simulation_only": true,
+  "task_id": "C00",
+  "purpose": "核归档与待取得的真实HEAD，后续共用一份CURRENT",
+  "acceptance": "ACCEPTANCE.md C00",
+  "background": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/00_COMMON.md",
+      "sha256": "b4709f6cc82b934fe63b177b01d8b5073a5e7889c981655b17e9fa1f5086632e"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ROADMAP.md",
+      "sha256": "d943a3f0409c402f1bb6da6ba6637ca0c803ed3e8270501d13c1321b6f64bcfd"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ACCEPTANCE.md",
+      "sha256": "b5d98944020f3f308abd3788bd37ce8b240be4c014e9ffbd3104802ef2e03c39"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/teaching/CASEBOOK.md",
+      "sha256": "38b9ba8d9234d4aac62e20ed84f8b358f944f9b52732910e8dfa8146b358d969"
+    }
+  ],
+  "roots": {
+    "R": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository",
+    "P": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214"
+  },
+  "inputs": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/AGENTS.md",
+      "sha256": "63e371a8354d1e05a31c442ca97f341f34722350ff3eab252bc14a1d2e58f75f"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/A/20261212_language_study/RESUME.md",
+      "sha256": "f7ea629106a0cb69b390f3bc32b05b64935693bf368126a24d888eceb3f546fc"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/B/20261213_quant_study/RESUME.md",
+      "sha256": "5566a245e784716674ad8ea99431027759e4f5ee9be52cc14eee00dc53e2c7a7"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/sources/articles.jsonl",
+      "sha256": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/B/20261213_quant_study/joint_followup/structure/transfer/results/ledger.csv",
+      "sha256": "9d9a21f39fdd8a9598ecfe29bf6754c2a6ff178eb7b119a391d08602e9ed43f7"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/FIRST_WORK_ORDERS.md",
+      "sha256": "6e545d14265ef911b9d2d0dd113e052ac7149437be2aaee134e7defeb8833a23"
+    }
+  ],
+  "prompts": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/00_COMMON.md",
+      "sha256": "b4709f6cc82b934fe63b177b01d8b5073a5e7889c981655b17e9fa1f5086632e"
+    }
+  ],
+  "role": "模拟A主控单写，B仅交增量",
+  "output": {
+    "directory": "mock/C00",
+    "first": "mock/C00/first",
+    "delta": "mock/C00/delta",
+    "required": "CURRENT.md; input_manifest.json; TASK_CLAIMS.csv"
+  },
+  "known_status": "归档，正在运行的外部任务不明。该单输出CURRENT，不能要求先已有CURRENT。",
+  "budget": "读两处断点，抽一篇原件和一张矩阵，留差异及输入清单",
+  "command": "sha256sum \"$R/data/sources/articles.jsonl\"",
+  "isolation": "版本核对，无独立试验"
+}

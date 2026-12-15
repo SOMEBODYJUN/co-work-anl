@@ -1,3 +1,11 @@
+# 当前：后续任务已接收，工作区持续接续
+
+用户要求先理解并完整入库，留待之后执行。全部15工单、完整A/B指令、角色提示、教学、依赖和验收见 [下一阶段入口](plans/next_work_20261214/README.md)。先读 [CURRENT](plans/next_work_20261214/CURRENT.md) 和 [唯一活动任务表](plans/next_work_20261214/TASK_CLAIMS.csv)，再按 [Boss恢复入口](START-HERE.md) 接续。
+
+当前B更晚成果与未完事项已保存，未来先复核继承；原包中的旧基线不覆盖新工作。下面保留项目背景与旧阶段说明，活动状态以CURRENT为准。
+
+---
+
 # College Analysis 升学研究工作室
 
 用真实升学材料研究申请者、招生者、项目条件与选择过程。Work A 已完成本轮语言实验及留出验证，[报告和工具](research/A/20261212_language_study/REPORT.md) 可直接接手。Work B 已按用户授权开始，[实物和恢复断点](research/B/20261213_quant_study/RESUME.md) 随研究分批更新。

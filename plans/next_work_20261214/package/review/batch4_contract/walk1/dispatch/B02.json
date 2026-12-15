@@ -1,0 +1,75 @@
+{
+  "simulation_only": true,
+  "task_id": "B02",
+  "purpose": "旧双投与修订前入口全集取数对照",
+  "acceptance": "ACCEPTANCE.md B02",
+  "background": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/00_COMMON.md",
+      "sha256": "b4709f6cc82b934fe63b177b01d8b5073a5e7889c981655b17e9fa1f5086632e"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ROADMAP.md",
+      "sha256": "d943a3f0409c402f1bb6da6ba6637ca0c803ed3e8270501d13c1321b6f64bcfd"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ACCEPTANCE.md",
+      "sha256": "b5d98944020f3f308abd3788bd37ce8b240be4c014e9ffbd3104802ef2e03c39"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/teaching/CASEBOOK.md",
+      "sha256": "38b9ba8d9234d4aac62e20ed84f8b358f944f9b52732910e8dfa8146b358d969"
+    }
+  ],
+  "roots": {
+    "R": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository",
+    "P": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214"
+  },
+  "inputs": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/B/20261213_quant_study/joint_followup/structure/transfer/results/ledger.csv",
+      "sha256": "9d9a21f39fdd8a9598ecfe29bf6754c2a6ff178eb7b119a391d08602e9ed43f7"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/B/20261213_quant_study/joint_followup/conditional/results/direction_switches.csv",
+      "sha256": "9fec4f8954005dc9aabe1e37b7f8f371331993ffbf8aec51b621fdf4a56048f6"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/current/application_analysis_wide.csv",
+      "sha256": "28202d1b630c9b924cf33faba61d949640c0cb7107567c8cb94e4fec92582534"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/sources/articles.jsonl",
+      "sha256": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/sources/comments.jsonl",
+      "sha256": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/REPLAY.md",
+      "sha256": "790828eee6fac853f5580291ff8884bd4289aae0064cc78c4f79fd27f61d2031"
+    }
+  ],
+  "prompts": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/07_MEASUREMENT.md",
+      "sha256": "122e58d2e0da2f312502b82959290b182932c6af430c7e34981559cdbb73cd0d"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/08_MATHEMATICS.md",
+      "sha256": "87b45214112bccf0a1efc5149ddcd5abdcce58800e490cd33be8df460277e0b5"
+    }
+  ],
+  "role": "模拟B主控交B项目席和独立方法复核",
+  "output": {
+    "directory": "mock/B02",
+    "first": "mock/B02/first",
+    "delta": "mock/B02/delta",
+    "required": "direction_review.csv; comparisons/; evidence_requests.jsonl"
+  },
+  "known_status": "已曝光旧码，仅用direction作旧参照。实做还要B01当前矩阵、B00相关裁决指纹及下游计算。",
+  "budget": "全量筛旧输入和复查BC82五条入组前候选。本模拟不开展真实新研究。",
+  "command": "python3 -B \"$P/tools/replay.py\" direction --repo \"$R\" --out \"$NEW\"",
+  "isolation": "知情旧题，不承作独立迁移"
+}

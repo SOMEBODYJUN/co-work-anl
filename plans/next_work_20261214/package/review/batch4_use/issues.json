@@ -1,0 +1,11 @@
+[
+  {
+    "id":"USE-01",
+    "severity":"局部澄清",
+    "topic":"已有冻结仓库时单独启动近词分片",
+    "evidence":"REPLAY.md 第10–12、27、49行。正常顺序先unpack会创建父目录，首跑采用已有R和预建空白RUN_ROOT也成功。另将RUN_ROOT指向不存在的目录并直接运行第49行，退出1，见boundary/near-missing-parent.err。R内corpus.py第76行直接在目标上touch。",
+    "impact":"已有冻结仓库的使用者跳过解压时，如果只设置新目录变量没有创建目录，独立构建将失败。原有完整顺序和已建父目录的独立调用均成功。",
+    "minimum_fix":"在REPLAY补一行，已有冻结R时可直接设REPO_ROOT为该目录并先运行mkdir -p \"$RUN_ROOT\"，只创建容器目录，near.sqlite、其.extra、target-checks、rules及options使用尚不存在的新路径。B核对目录可注明review/batch3_math/verification（含clock_check.csv），不要用更早的targets/。",
+    "acceptance":"只给P、R和新输出根，预建该空目录即可独立运行缓存及原CLI。first/near-build.out和first/near-query.out已在这个条件下实测，第三批原错误及本批边界错误均保留。"
+  }
+]

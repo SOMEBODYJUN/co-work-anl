@@ -1,0 +1,170 @@
+--- a/joint_followup/conditional/src/entryconditional/model.py
++++ b/joint_followup/conditional/src/entryconditional/model.py
+@@ -8,7 +8,7 @@
+ from scipy.sparse import csr_matrix
+ from scipy.sparse.csgraph import connected_components
+ from scipy.special import expit
+-from statsmodels.discrete.conditional_models import ConditionalLogit
++from .review_exact import ReviewConditional
+ 
+ from .data import STRATUM, AMBIGUOUS, MISSING, informative
+ 
+--- a/joint_followup/conditional/src/entryconditional/model.py
++++ b/joint_followup/conditional/src/entryconditional/model.py
+@@ -95,7 +95,7 @@
+     """
+     weight = np.full(x.shape[1], float(penalty))
+     if groups is not None:
+-        model = ConditionalLogit(y, x, groups=groups)
++        model = ReviewConditional(y, x, groups=groups)
+ 
+         def objective(beta):
+             return (-model.loglike(beta) + 0.5 * np.dot(weight * beta, beta),
+--- a/joint_followup/structure/measure.py
++++ b/joint_followup/structure/measure.py
+@@ -10,7 +10,7 @@
+ DB = ROOT / 'data/current/current_fusion.sqlite'
+ REPORT = B / 'reporting/report_structure.py'
+ ENTRY = B / 'entry/entry_model.py'
+-DUPE = {f'ZH-F000228C4B:AP00{i}': f'V5:A0{j}' for i, j in [(1,29),(2,30),(3,31),(4,32),(6,34)]}
++from adjudications import REPEAT as DUPE, ordinal
+ def sha(f):
+     with f.open('rb') as h: return hashlib.file_digest(h, 'sha256').hexdigest()
+ 
+--- a/joint_followup/structure/measure.py
++++ b/joint_followup/structure/measure.py
+@@ -68,7 +68,12 @@
+         dev=set(a.loc[a.partition.eq('development'),'validation_group'])
+         a.loc[a.partition.eq('transfer') & a.validation_group.isin(dev),'partition']='overlap'
+         a['repeated_as']=a.application_id.map(DUPE)
+-        assert set(a[a.ix==59].application_id)==set(DUPE)
++        assert set(a[a.ix==59].application_id)<=set(DUPE)
++        assert set(DUPE).isdisjoint(DUPE.values())
++        assert len(set(DUPE.values()))==len(DUPE)
++        a['raw_case_n']=a.case_n
++        counts=a[a.repeated_as.isna()].groupby('person_id').size()
++        a['case_n']=a.person_id.map(counts).fillna(0).astype(int)
+         f=a.set_index('application_id')
+         for k,v in DUPE.items():
+             for key in ['y','stage','source_docs','validation_group']: assert f.loc[k,key]==f.loc[v,key]
+--- a/joint_followup/structure/measure.py
++++ b/joint_followup/structure/measure.py
+@@ -101,8 +101,8 @@
+     x['cet500']=x['cet'].map(lambda v:cut(v,500))
+     x['time_pair']=x.rank_time.isin(['stage','both','term5_only']) & x.cet_time.isin(['year1','stage'])
+     x['stage_pair']=x.time_pair & x.top5.notna() & x.cet500.notna()
+-    x['rank1']=[int(v.split('/')[0]=='1') if '/' in v else (1 if ix in [8,15,54,57,59] else
+-                  0 if ix in [13,25] else np.nan) for v,ix in zip(x['rank'],x.ix)]
++    x['ordinal']=[ordinal(t,a) for t,a in zip(x['rank'],x.rank_anchor)]
++    x['rank1']=x.ordinal.eq(1).where(x.ordinal.notna()).astype(float)
+     x.to_csv(out/'profile_values.csv',index=False)
+     # The article count and number of records are retrospective probes of observation.
+     a['comments']=a.source_docs.map(lambda docs:sum(corpus.at[d,'comments'] for d in json.loads(docs)))
+--- a/joint_followup/structure/measure.py
++++ b/joint_followup/structure/measure.py
+@@ -108,7 +108,7 @@
+     a['comments']=a.source_docs.map(lambda docs:sum(corpus.at[d,'comments'] for d in json.loads(docs)))
+     a['source_n']=a.source_docs.map(lambda docs:len(json.loads(docs)))
+     for k in ['comments','case_n']: a['log_'+k]=np.log1p(a[k])
+-    a=a.merge(x[['ix','stage','doc','rank','cet','scope','rank_time','cet_time','top5','top5_approx','cet500','rank1','stage_pair']],on=['ix','stage'],how='left',validate='m:1')
++    a=a.merge(x[['ix','stage','doc','rank','cet','scope','rank_time','cet_time','top5','top5_approx','cet500','rank1','ordinal','stage_pair']],on=['ix','stage'],how='left',validate='m:1')
+     a['used']=a.ix.isin(x.ix) & a.stage.isin(['pre','summer']) & a.repeated_as.isna()
+     assert a.doc[a.used].notna().all()
+     a['joint']=a.top5.notna() & a.cet500.notna()
+--- a/joint_followup/structure/measure.py
++++ b/joint_followup/structure/measure.py
+@@ -130,7 +130,7 @@
+             cov.append([phase,label,len(p),p.person_id.nunique(),p.validation_group.nunique(),len(mix),
+                         int(count.sum()),count[count>0].index.get_level_values(0).nunique()])
+     pd.DataFrame(cov,columns='partition subset rows people groups person_stages unlike_pairs pair_people'.split()).to_csv(out/'coverage.csv',index=False)
+-    sources=[DB,ENTRY,REPORT,ROOT/'data/current/application_analysis_wide.csv',ROOT/'research/B/v0.9_recovered/data/document_report_indicator_matrix.csv']+profiles
++    sources=[HERE/'adjudications.py',DB,ENTRY,REPORT,ROOT/'data/current/application_analysis_wide.csv',ROOT/'research/B/v0.9_recovered/data/document_report_indicator_matrix.csv']+profiles
+     (out/'inputs.json').write_text(json.dumps({str(f.relative_to(ROOT)):sha(f) for f in sources},indent=2)+'\n')
+     return a
+ 
+--- a/joint_followup/structure/fit.py
++++ b/joint_followup/structure/fit.py
+@@ -178,7 +178,10 @@
+     if transfer:
+         parts=[(dev,tbl[tbl.used & tbl.partition.eq('transfer')])]
+     else:
+-        parts=[(dev.iloc[tr],dev.iloc[ts]) for tr,ts in GroupKFold(5).split(dev,groups=dev.validation_group)]
++        old=pd.read_csv(HERE/'old_folds.csv').set_index('application_id')
++        folds=dev.application_id.map(old.fold)
++        assert folds.notna().all() and set(folds)==set(range(5))
++        parts=[(dev[folds!=f],dev[folds==f]) for f in range(5)]
+     controls=[]; moved=[]; forecasts=[]; coefs=[]
+     with warnings.catch_warnings(),threadpool_limits(limits=1):
+         warnings.simplefilter('error',ConvergenceWarning)
+--- a/joint_followup/conditional/src/entryconditional/data.py
++++ b/joint_followup/conditional/src/entryconditional/data.py
+@@ -40,7 +40,7 @@
+     cols = ['application_id', 'include_current_supported_inference', 'include_observed_only',
+             'submission_evidence_level', 'activity_entry_value']
+     x = x.merge(pd.read_csv(files['wide'], usecols=cols), on='application_id', validate='1:1')
+-    assert len(x) == 730 and x.y.isin([0, 1]).all() and x.y.eq(x.activity_entry_value).all()
++    assert len(x) == 728 and x.y.isin([0, 1]).all() and x.y.eq(x.activity_entry_value).all()
+     assert x.groupby(STRATUM)[['top5', 'cet500']].nunique(dropna=False).max().max() == 1
+     x['current'] = x.include_current_supported_inference.eq(1)
+     x['observed'] = x.include_observed_only.eq(1)
+--- a/continuation/structure_transfer/assemble.py
++++ b/continuation/structure_transfer/assemble.py
+@@ -128,6 +128,8 @@
+     # Stage on the original admission and broader activity rules. Carry the
+     # applicant key, not the article's profile, to multi-document reports.
+     active = wide[wide.include_activity_entry.eq(1) & wide.phase.isin(PHASE) & wide.person_id.isin(source.index)]
++    # Only already-adjudicated duplicates with the other ID in the same frame.
++    active=active[~active.application_id.isin(measure.DUPE)].copy()
+     for w in active.itertuples():
+         z = source.loc[w.person_id]
+         assert (z.doc, w.phase) in profiles
+--- a/continuation/structure_transfer/assemble.py
++++ b/continuation/structure_transfer/assemble.py
+@@ -205,6 +205,9 @@
+                      (t.entry == '.').sum(), len(sections), int(sections.sum()), t.section.notna().any()])
+     subjects = pd.DataFrame(rows, columns=('layer part sid group person phase rank cet profile top5 cet500 top5_approx '
+                                             'k n uncertain excluded section_n section_k sections_available').split())
++    ords=ledger[ledger.used][['person_id','stage','ordinal','rank_time']].drop_duplicates()
++    ords=ords.rename(columns={'person_id':'person','stage':'phase'})
++    subjects=subjects.merge(ords,on=['person','phase'],how='left',validate='m:1')
+     subjects['joint'] = subjects.top5.notna() & subjects.cet500.notna()
+     subjects['rate'] = subjects.k / subjects.n
+     save(subjects, out, 'units')
+--- a/continuation/interaction_next/assemble_next.py
++++ b/continuation/interaction_next/assemble_next.py
+@@ -82,7 +82,7 @@
+     full=pd.read_csv(S/'results/units.csv')
+     z=full[full.layer.isin(['admission','v2','v3']) & full.phase.isin(PHASE)].copy()
+     z['panel']=z.part.replace({'v2':'lists','v3':'lists'})
+-    assert z.groupby('panel').n.sum().to_dict()=={'development':684,'transfer':46,'lists':131}
++    assert z.groupby('panel').n.sum().to_dict()=={'development':682,'transfer':46,'lists':131}
+     ledger=pd.read_csv(L,low_memory=False)
+     all861={f for ids in ledger.family_ids for f in json.loads(ids)}
+     prior=all861|{info[s]['family'] for s in full.sid}
+--- a/continuation/interaction_next/assemble_next.py
++++ b/continuation/interaction_next/assemble_next.py
+@@ -120,7 +120,7 @@
+         profile=extra.loc[(sid,phase)] if (sid,phase) in extra.index else None
+         rank,cet=('?','?') if profile is None else (profile['rank'],profile.cet)
+         units.append([panel,sid,group,person,phase,rank,cet,t.y.sum(),len(t)])
+-    x=pd.concat([z[cols],pd.DataFrame(units,columns=cols)],ignore_index=True)
++    x=pd.concat([z[cols+['ordinal','rank_time']],pd.DataFrame(units,columns=cols)],ignore_index=True)
+     assert not x.duplicated(['person','phase']).any()
+     assert set(tags.index)==set(x.sid)|{LATE} and tags.index.is_unique
+     assert x.groupby('group').panel.nunique().max()==1 and x.groupby('person').group.nunique().max()==1
+--- a/continuation/interaction_next/assemble_next.py
++++ b/continuation/interaction_next/assemble_next.py
+@@ -147,7 +147,12 @@
+     x['tag']=x.sid.map(tags)
+     x['rate']=x.k/x.n
+     x['top5']=x['rank'].map(lambda v:measure.cut(v,5,True))
+-    x['top3']=x['rank'].map(lambda v: float(int(v.split('/')[0])<=3) if '/' in v else np.nan)
++    # Explicit ordinal separate from the rounded percentage. Old textual fractions remain valid.
++    fallback=x['rank'].map(lambda v: float(v.split('/')[0]) if '/' in v else np.nan)
++    same=x.ordinal.notna() & fallback.notna()
++    assert x.loc[same,'ordinal'].eq(fallback[same]).all()
++    x['ordinal']=x.ordinal.fillna(fallback)
++    x['top3']=x.ordinal.le(3).where(x.ordinal.notna()).astype(float)
+     # Three-valued disjunction: one confirmed yes suffices, two no's are required.
+     x['either']=np.where((x.top5==1)|(x.top3==1),1,
+                           np.where((x.top5==0)&(x.top3==0),0,np.nan))

@@ -1,0 +1,99 @@
+{
+  "simulation_only": true,
+  "task_id": "A00",
+  "purpose": "以真实输入检查完整种子、检索、写回和裁决的派单字段",
+  "acceptance": "ACCEPTANCE.md A00",
+  "background": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/00_COMMON.md",
+      "sha256": "b4709f6cc82b934fe63b177b01d8b5073a5e7889c981655b17e9fa1f5086632e"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ROADMAP.md",
+      "sha256": "d943a3f0409c402f1bb6da6ba6637ca0c803ed3e8270501d13c1321b6f64bcfd"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/ACCEPTANCE.md",
+      "sha256": "b5d98944020f3f308abd3788bd37ce8b240be4c014e9ffbd3104802ef2e03c39"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/teaching/CASEBOOK.md",
+      "sha256": "38b9ba8d9234d4aac62e20ed84f8b358f944f9b52732910e8dfa8146b358d969"
+    }
+  ],
+  "roots": {
+    "R": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository",
+    "P": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214"
+  },
+  "inputs": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/sources/articles.jsonl",
+      "sha256": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/data/sources/comments.jsonl",
+      "sha256": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/A/20261212_language_study/tools/corpus.py",
+      "sha256": "82a803943ee87134a4889cce052346031bf8b6e95c7f4685592675b9b0291b10"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/REPLAY.md",
+      "sha256": "790828eee6fac853f5580291ff8884bd4289aae0064cc78c4f79fd27f61d2031"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/evidence/experiments/reading/logs/claim_versions.json",
+      "sha256": "2f23ae57ca5b26e870788bbc49aa0cb28a230950994561d30fe63a764fd50254"
+    }
+  ],
+  "prompts": [
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/03_READER.md",
+      "sha256": "9c8e2975482a6ac089bf5960989026329090725c0d15d39a06ee2d63a0b8a44d"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/04_SEARCH.md",
+      "sha256": "a2234ec19f34b4a0d04850a97dc342523a760232a8bd1d6f99e8f192d5329f80"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/05_KNOWLEDGE_UPDATE.md",
+      "sha256": "8515e7b2731a73ee74e0749e4f8ce549e0d043c5093b3aa2e71a981070c783ec"
+    },
+    {
+      "path": "/workspace/scratch/bb2fd09e0337/deliverables/College_Analysis_Next_Work_20261214/prompts/06_INDEPENDENT_REVIEW.md",
+      "sha256": "6f1e8d7a044a17481e3352c5aaae5bd515eb5fc47cba39e1ab324669ef23eb75"
+    }
+  ],
+  "role": "模拟首批R1次批R2，J独立裁决",
+  "output": {
+    "directory": "mock/A00",
+    "first": "mock/A00/first",
+    "delta": "mock/A00/delta",
+    "required": "a_trials/; search_runs/; claim_changes.jsonl; consumer_changes.csv; adoption.md; costs.csv"
+  },
+  "source_ids": [
+    [
+      "ZH-158FB1EB3B",
+      "ZH-C766575F89",
+      "XH-B4F15CEB91",
+      "ZH-2D9C60D8E6"
+    ],
+    [
+      "ZH-C6CDC81C2B",
+      "ZH-81E4EAD31D",
+      "XH-06A37F13D5",
+      "ZH-835EE7EF3A"
+    ]
+  ],
+  "source_scope": "种子标题和正文、现存评论按原序，逾限单列、分段后恢复。全部仅作已曝光压力测试，无真实主张和研究授权。",
+  "exposure": "真实回归只给教学背景。已锁稿再查K1.2示例及其对应consumer。",
+  "budget": "12,000字符/8串分包，完整超长种子单列。本模拟每批另给2万字符补证，候选超长跳过留队。",
+  "command": "python3 -B \"$A/tools/corpus.py\" --db \"$CACHE\" thread \"$SOURCE_ID\" --mask none",
+  "vars": {
+    "A": "/workspace/scratch/bb2fd09e0337/review_workspace/input/repository/research/A/20261212_language_study",
+    "CACHE": "/workspace/scratch/bb2fd09e0337/next_phase_design_20261214/batch4_contract/first/near.sqlite",
+    "SOURCE_ID": "依次代入source_ids，缓存按replay_contract.sh重建"
+  },
+  "isolation": "R1、R2各自先锁首稿和自主问题；J只读共同背景及原件，先锁判断再见稿。各题首稿全锁前禁止开放未屏蔽检索。示例导引标guided。"
+}

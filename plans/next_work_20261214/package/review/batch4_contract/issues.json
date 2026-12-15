@@ -1,0 +1,30 @@
+[
+  {
+    "id":"contract-01","severity":"阻断","scope":"仅限B02派工时筛选全集，不阻断C00或另线","prior":"goal-01",
+    "evidence":"DISPATCH.md L24让B据direction导出的IDs回查全体。direction_probe.py L64–80先滤旧码和双侧，L125–137只导出各情景分层。实跑九个情景取并集仍仅231个申请ID，BC82五个预推项0命中。入口台账和宽表均有这五项。详见walk1/b02.json。",
+    "impact":"按派工示例做，将漏查旧码外的候选，与ROADMAP L83及ACCEPTANCE L20冲突。",
+    "minimal_fix":"将DISPATCH L24的“据这些IDs”替换为“direction只列旧双投分层ID，供基线复跑。另从B00后本题入口全集列ID，连宽表和同季完整清单，从专业、院系、方向、缺码等线索同准则重筛，在原文裁决后才生成两侧比较。冻结重放还读取joint_followup/conditional/results/direction_switches.csv。”",
+    "verify":"基线仍复得18/23/231。新单可从分组前队列找到R02:BC:CQU:stats:pre等五项并记录推断层或逐项排除依据；不预定19人，不要求五项带来新增异结果对。"
+  },
+  {
+    "id":"contract-02","severity":"局部澄清","scope":"C00首次登记和后续复用","prior":"COLD-01/COLD-02",
+    "evidence":"DISPATCH L3要求每单启动前按CURRENT填，C00又以首次产生CURRENT为交付。README L23合列初始JSON与可更新CSV。README L43“全部工单都按现有材料可直接开始”与仅C00 ready不符。",
+    "impact":"C00照字面缺自家产物，复用静态索引可能误认尚无人领。FIRST_WORK_ORDERS L7和两侧提示已足以判别正确动作。",
+    "minimal_fix":"注明C00由首位主控依据现有入口与快照建初始派工清单，生成CURRENT后补实核差异。其他工单按CURRENT填写。TASK_INDEX仅为初始索引，实际只看本轮共享CSV，依赖就绪才认领。",
+    "verify":"A先或B先，claimed/running时另一边暂未见CURRENT，仍可只读准备并提交增量；只一位登记，不抢领整线。"
+  },
+  {
+    "id":"contract-03","severity":"局部澄清","scope":"空层和负结果的验收措辞","prior":"goal-03/04/05，COLD-05",
+    "evidence":"ROADMAP L69–71已给一致项抽法与空层；ACCEPTANCE L18、06 L15仍直接要求四类全进，01 L49要求实际未触发群。ACCEPTANCE L16“变化实例”、L21“新条件真的入算”、L23“实际改变哪个结果”未同步同文L7、47和路线L57、93–95、109的例外。",
+    "impact":"单读、全触发、无变化、行为指标无共同支持时，逐行验收可能人为追求非空和正向结果。",
+    "minimal_fix":"验收表统一补一句“仅核实际存在的层与适用变化。无层记总数0、原因及该项未验。一致在独立子样锁后核，有历史一致未入样另定向补。无变化核实做与判断依据。B03两个入口都查，支持不足须交候选编码、缺口和可算单项关系。”06 L15同步指向ROADMAP L69–71。",
+    "verify":"单读无一致层可结束试用，未证一致安全；全批改判不造未变例；只换切点或未做搜索仍不通过。"
+  },
+  {
+    "id":"contract-04","severity":"未来待验","scope":"方法迁移和真实成本","prior":"goal-02/04/05，COLD-04",
+    "evidence":"锁稿、派单和状态为演练；claim_lookup仅三版旧例；near_only仅验证近词；旧方向分数未重训。",
+    "impact":"不能从此次核查推出全库新题能稳定运行、分流省钱或实际录取效果。",
+    "minimal_fix":"保持现有任务，按A00、A01、A03、B02–05与G00分侧交新题和消费者证据，不再加前置项目。",
+    "verify":"用已知范围外未教答案的新题实做，各类记录成本、救援与消费者证据，按实际通过范围扩。"
+  }
+]

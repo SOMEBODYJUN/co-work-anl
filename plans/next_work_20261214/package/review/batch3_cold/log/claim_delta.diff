@@ -1,0 +1,9 @@
+--- first/view/TASK_CLAIMS.csv	2026-12-14 09:44:14.063206220 -0800
++++ trial/TASK_CLAIMS.csv	2026-12-14 09:45:51.148300358 -0800
+@@ -1,5 +1,5 @@
+ ﻿task_id,title,owner_role,dependencies,required_artifacts,prompts,status,claimed_by,input_version,output_directory,reviewer,result,scope_passed,next_checkpoint,blocker,completion_evidence
+-C00,共同恢复,接收包的首位主控,,CURRENT.md; input_manifest.json; TASK_CLAIMS.csv,prompts/00_COMMON.md,ready,,,,,,,,,
++C00,共同恢复,接收包的首位主控,,CURRENT.md; input_manifest.json; TASK_CLAIMS.csv,prompts/00_COMMON.md,blocked,/root/design_b3_cold（仅本地接手试验）,2c8b71d7191aad318ff9a8003a55bee749741953（归档基线）,trial/,,,,正式工作树核真实HEAD和两边在办事项，互读同一份CURRENT后解阻,本席仅获无.git归档，不触碰外部工作树，未由正式A/B主控互读,本地试验材料 CURRENT.md、input_manifest.json、../checks.json、../first/guided.md，正式C00未验收
+ A00,自主补证与知识消费,Work A 首读/独立裁决,C00,a_trials/; search_runs/; claim_changes.jsonl; consumer_changes.csv; adoption.md; costs.csv,prompts/03_READER.md; prompts/06_INDEPENDENT_REVIEW.md,queued,,,,,,,,,
+ A01,全库知识增量,Work A 知识负责人,C00；基线内容研究可并行，自动扩量须A00适用范围,reading_manifest.csv; claims.jsonl; claim_changes.jsonl; query_log.jsonl,prompts/03_READER.md; prompts/05_KNOWLEDGE_UPDATE.md,queued,,,,,,,,,
+ A02,主动检索和反例,Work A 检索方法席,C00,search_runs/; relation_decisions.jsonl; comparison.md,prompts/04_SEARCH.md; prompts/09_METHOD_ADAPTATION.md,queued,,,,,,,,,

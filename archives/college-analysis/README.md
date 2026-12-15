@@ -1,7 +1,7 @@
-# College Analysis 研究存档
+# College Analysis 持续工作存档
 
-本存档保存本项目 Boss 的个人工作、任务、失败和恢复断点。公共原件仍在根 data/、research/A/、research/B/ 与 research/knowledge_transfer/；不复制冻结数据到每个人目录。
+Boss1与Boss2工作区、身份、TASK和journal保留，沿原work.py start --resume恢复。当前用户要求先理解并完整入库后续任务，未来按依赖逐项执行；不会依赖临时会话常驻。
 
-Boss1、Boss2 已准备，当前均待用户分配正式任务。编号与 A/B/C 不固定对应，没有启动研究 RUN 或常驻代理。运行入口见根 START-HERE，研究要求见 AGENTS。
+先看[当前接续事实](../../plans/next_work_20261214/CURRENT.md)和[唯一活动任务表](../../plans/next_work_20261214/TASK_CLAIMS.csv)，完整A/B任务、角色提示、教学、派工和验收见[下一阶段入口](../../plans/next_work_20261214/README.md)。包内初始表只作原件。Boss1候选A线，Boss2候选B线，实际领取时更新当前输入/输出和状态。
 
-研究正文按实际问题组织；个人草稿和实验在 workspaces/BossN，长期通道状态在 research/runs/ 与 research/workspaces/。有用的中间结果及时保存，未成熟和失败同样可提交。当前技术优先级提案见根研究提案，不把提案当已执行实验。
+原始数据、A/B旧首稿和冻结结果只读；当前B更晚67研究文件与输出按B02/B03复核继承，不被旧包覆盖。研究任务完成、能力通过和扩量资格分开。按实质进展保存和核远端，未完成也留精确断点，不把代理ID当在线状态。

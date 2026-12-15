@@ -1,0 +1,119 @@
+[
+  {
+    "task_id": "C00",
+    "title": "共同恢复",
+    "owner_role": "接收包的首位主控",
+    "dependencies": "",
+    "required_artifacts": "CURRENT.md; input_manifest.json; TASK_CLAIMS.csv",
+    "prompts": "prompts/00_COMMON.md",
+    "status": "ready"
+  },
+  {
+    "task_id": "A00",
+    "title": "自主补证与知识消费",
+    "owner_role": "Work A 首读/独立裁决",
+    "dependencies": "C00",
+    "required_artifacts": "a_trials/; search_runs/; claim_changes.jsonl; consumer_changes.csv; adoption.md; costs.csv",
+    "prompts": "prompts/03_READER.md; prompts/06_INDEPENDENT_REVIEW.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "A01",
+    "title": "全库知识增量",
+    "owner_role": "Work A 知识负责人",
+    "dependencies": "C00；基线内容研究可并行，自动扩量须A00适用范围",
+    "required_artifacts": "reading_manifest.csv; claims.jsonl; claim_changes.jsonl; query_log.jsonl",
+    "prompts": "prompts/03_READER.md; prompts/05_KNOWLEDGE_UPDATE.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "A02",
+    "title": "主动检索和反例",
+    "owner_role": "Work A 检索方法席",
+    "dependencies": "C00",
+    "required_artifacts": "search_runs/; relation_decisions.jsonl; comparison.md",
+    "prompts": "prompts/04_SEARCH.md; prompts/09_METHOD_ADAPTATION.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "A03",
+    "title": "复核分流",
+    "owner_role": "Work A 独立复核席",
+    "dependencies": "A00; A01首批",
+    "required_artifacts": "routing_versions.jsonl; audit_sample.csv; audit_results.jsonl",
+    "prompts": "prompts/06_INDEPENDENT_REVIEW.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B00",
+    "title": "有限语义和消费修订",
+    "owner_role": "Work B 测量席",
+    "dependencies": "C00",
+    "required_artifacts": "CORRECTIONS.md; derived_vnext/; consumer_diffs.csv",
+    "prompts": "prompts/07_MEASUREMENT.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B01",
+    "title": "问题到数学对象",
+    "owner_role": "Work B 主控与测量席",
+    "dependencies": "C00",
+    "required_artifacts": "research_cards/; matrices/; units_and_coverage.csv",
+    "prompts": "prompts/07_MEASUREMENT.md; prompts/08_MATHEMATICS.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B02",
+    "title": "项目与专业条件差异",
+    "owner_role": "Work B 项目比较席",
+    "dependencies": "B01; 仅等待所用值的B00修订",
+    "required_artifacts": "direction_review.csv; comparisons/; evidence_requests.jsonl",
+    "prompts": "prompts/07_MEASUREMENT.md; prompts/08_MATHEMATICS.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B03",
+    "title": "资历行为与关卡",
+    "owner_role": "Work B 变量关系席",
+    "dependencies": "B01; 仅等待所用值的B00修订",
+    "required_artifacts": "variables.jsonl; matrix_vnext.csv; relations/; feedback_recompute/",
+    "prompts": "prompts/07_MEASUREMENT.md; prompts/08_MATHEMATICS.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B04",
+    "title": "资格和可用机会",
+    "owner_role": "Work B 规则机会席",
+    "dependencies": "B01; 适用时间语义已核",
+    "required_artifacts": "constraints/; decision_examples.md; useful_missing_evidence.csv",
+    "prompts": "prompts/07_MEASUREMENT.md; prompts/08_MATHEMATICS.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "B05",
+    "title": "报告机制服务内容问题",
+    "owner_role": "Work B 报告与检索席",
+    "dependencies": "B02/B03/B04的一个真实问题",
+    "required_artifacts": "reporting_sensitivity/; sampling_comparison/; linked_result_changes.md",
+    "prompts": "prompts/08_MATHEMATICS.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "G00",
+    "title": "独立接手",
+    "owner_role": "Work A/B 各一位未开发者",
+    "dependencies": "对应任务产物和真实入口已交付",
+    "required_artifacts": "cold_start/; first_outputs/; intervention_log.jsonl; corrections.md",
+    "prompts": "prompts/10_COLD_START.md",
+    "status": "queued"
+  },
+  {
+    "task_id": "G01",
+    "title": "按能力扩到全库",
+    "owner_role": "Work A/B 主控",
+    "dependencies": "对应任务类型通过; G00对应部分",
+    "required_artifacts": "coverage_release.csv; batch_reports/; RESULTS.md; RESUME.md",
+    "prompts": "prompts/01_WORK_A.md; prompts/02_WORK_B.md",
+    "status": "queued"
+  }
+]

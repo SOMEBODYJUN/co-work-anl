@@ -1,0 +1,233 @@
+{
+  "snapshot": "2c8b71d7191aad318ff9a8003a55bee749741953",
+  "context": "780c2467d2ff2362b7095d4dcaf75dd1c0cfeb5ff1e3eb9ce5596f9c1848e6a3",
+  "trace_rows": 179,
+  "by_type": {
+    "历史台账": 101,
+    "历史用户原话": 67,
+    "当前用户原话": 6,
+    "提案示例": 5
+  },
+  "by_job": {
+    "A00": 15,
+    "B05": 13,
+    "A02": 8,
+    "B00": 7,
+    "A01": 12,
+    "B01": 22,
+    "B03": 26,
+    "C00": 34,
+    "B02": 14,
+    "A03": 14,
+    "G00": 8,
+    "B04": 2,
+    "G01": 4
+  },
+  "H_classification": {
+    "继承": 29,
+    "边界": 27,
+    "在办": 6,
+    "已修回归": 18,
+    "待验": 19,
+    "撤回": 2
+  },
+  "H_historical_dispositions": {
+    "修正": 20,
+    "保留": 23,
+    "废弃": 8,
+    "尚未检验": 1,
+    "retain_with_stated_boundary": 43,
+    "requires_endpoint_verification": 2,
+    "retrospective_only_pending_date_order": 1,
+    "保留并限定用途": 3
+  },
+  "absent_original_user_numbers": [
+    "R012",
+    "R013",
+    "R014",
+    "R015",
+    "R016",
+    "R018",
+    "R019",
+    "R022",
+    "R036",
+    "R039",
+    "R042",
+    "R044",
+    "R045",
+    "R046",
+    "R047",
+    "R056",
+    "R059",
+    "R061",
+    "R065",
+    "R066",
+    "R067",
+    "R070",
+    "R071",
+    "R072",
+    "R073",
+    "R074",
+    "R080",
+    "R084",
+    "R087"
+  ],
+  "historical_files": {
+    "research/knowledge_transfer/01_研究认知传承.md": "e408bd8885d3a7b3d5f4f7d03881254bd9ae9f50a1289bbafc071c9c6bfd1a6b",
+    "research/knowledge_transfer/02_历轮研究认识与修正.md": "d63646230ca8a24fbc03fb970baf99be98eaff941350b71e570ce458d6251a05",
+    "research/knowledge_transfer/03_101项历史具体教训.md": "fcd3235df03ca2dc6a0f87afa576b9f79614024afb7163867987137a4319193e",
+    "research/knowledge_transfer/04_历史复盘原文选录.md": "dd2c2fecd9ca19e216524d01ea3f553ea7ff911a9187889ccbbbfa11baec5b2c",
+    "research/synthesis/history_disposition.jsonl": "7499bb443208cc58e78d3ee703a4dad1d912aa4de6fac5d5049699ca4157dadc",
+    "AGENTS.md": "63e371a8354d1e05a31c442ca97f341f34722350ff3eab252bc14a1d2e58f75f",
+    "prompts/CURRENT_DECISIONS.md": "e7c41e31f0cc34bbbc4abba1a6f635fe26370d9d02b58b818f4c8a8024b8348d"
+  },
+  "selected_user_rounds_in_04": [
+    "R002",
+    "R003",
+    "R004",
+    "R006",
+    "R009",
+    "R023",
+    "R024",
+    "R028",
+    "R029",
+    "R034",
+    "R050",
+    "R051",
+    "R052",
+    "R053",
+    "R062",
+    "R063",
+    "R064",
+    "R069",
+    "R076",
+    "R078",
+    "R081",
+    "R082",
+    "R083",
+    "R090",
+    "R093",
+    "R095",
+    "R096"
+  ],
+  "old_extract_user_exact_match_after_outer_strip": 27,
+  "history_03_fields_matched_to_ledger": [
+    "historical_version",
+    "specific_lesson_or_error",
+    "current_action",
+    "current_actual_result",
+    "current_disposition_status",
+    "current_implementation_status",
+    "verification_boundary",
+    "not_claimed",
+    "source_doc_id",
+    "source_path",
+    "source_section_or_lines",
+    "source_quote",
+    "source_sha256",
+    "target_artifact",
+    "required_fields",
+    "acceptance_check",
+    "current_actual_artifacts"
+  ],
+  "coverage": [
+    "当前共同背景全文，仓库AGENTS、CURRENT_DECISIONS、01和02全文，用户67份现存原文均读，R029排版空行及单竖线已略。",
+    "03逐项校验与现行JSONL主字段对应，逐项阅读101条的教训、动作、处置、落实结果、验收及更正前主字段。非逐字重查所有历史源路径或摘录。",
+    "04程序核过27段用户选录，按需阅读开头、10417–10446、12796–12838、17794–17828、18575–18620、18649–18695、18701–18787等，未重读全部约两万行。",
+    "上一轮综合评审和ROOT_EVIDENCE_NOTES全文，第二批测量报告前段。B的实读和各项未跑范围见b_research_cards.md。A以已读评审与历史材料作对照，本席未独立复测A。",
+    "设计知情，旧源逐条结论仅继承标示。A/B是否修复须按当前版本实测。"
+  ],
+  "execution": [
+    "原始路径只读。按LF解析articles.jsonl，程序读取2234行，非全部深读。直接回看XH-202B7AFE17正文、ZH-77855F6FA5开头和复旦段落、F000、2B67、5326、8BC0C、22288等开头相关段。未回读全体评论。",
+    "标准库计算，direction_probe.py首轮约0.16秒，非LLM总成本。初次读取宽表因UTF-8 BOM出现KeyError，已改utf-8-sig并复测。部分终端长输出截断，未见处不声称通读。",
+    "本席没有新增代理、外网搜索、模型训练、改库或远程操作。工具未提供逐调用token或货币费用，无代估。"
+  ],
+  "jobs": {
+    "C00": [
+      "同步与接手",
+      "主调度",
+      "将当前授权、共同背景、输入版本、可见范围和已知修正交给接手者",
+      "可指出任务入口、当前目标、禁止覆盖的快照及缺件；旧授权不越权"
+    ],
+    "A00": [
+      "首读与方法对照",
+      "A首读和复核席",
+      "锁定各自首述、理解、证据和自主问题，按同等资源比较最简指令、操作提示和协同",
+      "保留每版遗漏、误补、支持性推断、阅读成本及介入来源"
+    ],
+    "A01": [
+      "增量知识",
+      "A连接席",
+      "按人物事件和有条件主张回查旧料，保留支持、补充、收窄、反例及待核",
+      "新旧差异可指到原文或说明为何不变，检索一次可复用"
+    ],
+    "A02": [
+      "候选与反例",
+      "A检索席",
+      "用已装多路工具召回并回读反例，检查跨类、未命中和主体错并",
+      "检索到、实际读到、确认关系分别计，留下漏检与代价"
+    ],
+    "A03": [
+      "按风险复核",
+      "A复核席",
+      "比较自纠、见稿复核、独立融合与抽查，专查双方一致及零产出的共同遗漏",
+      "首次贡献、纠错、错改、预算、移交和新族迁移分开"
+    ],
+    "B00": [
+      "更正传达",
+      "B测量席",
+      "新版本追到实际消费者、重算受影响结果、保留不变项和差异",
+      "可追原值、裁决、派生、预测或约束用途；不覆盖冻结基线"
+    ],
+    "B01": [
+      "分析对象与共同支持",
+      "B测量席",
+      "定义端点、时点、来源和可比人群，给出共同观测及缺口",
+      "分析矩阵能从使用值追到原证据，缺失原因和选择方式可核"
+    ],
+    "B02": [
+      "方向与项目条件",
+      "B项目比较席",
+      "固定同人同季双侧风险集，分政策、项目与意向，复算条件关系及排序",
+      "同时展示对照、人员与事件权、可比组和失去支持的情景"
+    ],
+    "B03": [
+      "资历与关卡",
+      "B资历席",
+      "以可见的资历、本人动作和项目要求构造变量，并检验条件增量",
+      "共同观测、时点、单项对照、缺失与高影响情景和用途可核"
+    ],
+    "B04": [
+      "机会、规则与行动",
+      "B决策席",
+      "核对同届条件、时点、实际可办窗口和约束，计算可行范围与关键证据",
+      "同一未知共用一次赋值，明示哪条规则或证据改变选择"
+    ],
+    "B05": [
+      "报告选择与检索",
+      "B报告席",
+      "量化具名与总量差异，检验报告信号在新来源和固定预算下的用处",
+      "报告结构、测量效度、申请人结果分别验，报告优劣随预算变化"
+    ],
+    "G00": [
+      "独立接手",
+      "独立调用席",
+      "接手者仅凭材料包完成新问题并重现结果，将主调介入与首次表现分开",
+      "交付首次结果、证据、运行记录、已解决及待解决分歧"
+    ],
+    "G01": [
+      "分批扩大范围",
+      "A/B主控",
+      "只扩展已通过的任务类型，保存阅读清单、知识变化和错误抽查",
+      "中断可续，复发时局部暂停，对未标记低风险串仍抽查"
+    ]
+  },
+  "artifacts": {
+    "history_trace.csv": "6217bde0f5d7f94ea185cfd7d99bc11d0d1aa038b47f1d27de533f13bbc02fcc",
+    "direction_probe.py": "dbc2cc86366435d3615b3d0a0ff5c92260a4c6e55613d4ce3b592f9a60c4ea07",
+    "probe/direction_probe.json": "e800f9c945fcbe6ebd2825789ebc2ac9f5e8cbd1bfca65f0360484471496fe88",
+    "probe/direction_strata.csv": "3db701192de60439a702f9f5420daabf351f2a1bbe0a2230798a3137934b6c4a",
+    "report.md": "9b9f0aa8229cc613f221ead55e0c448c39645884dc241c75ad2fbe90a60c8e88",
+    "b_research_cards.md": "f7a36220c4242b87b3a6181966f8ac71343bc040fbe219e23dce0982f95420b4"
+  }
+}

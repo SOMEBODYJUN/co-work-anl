@@ -1,0 +1,66 @@
+{
+  "task_id": "B04",
+  "title": "资格和可用机会",
+  "prepared": true,
+  "started": false,
+  "requires_refresh_on_claim": true,
+  "execution_side": "B",
+  "claimed_by": null,
+  "owner_role": "Work B 规则机会席",
+  "dependencies": "B01; 适用时间语义已核",
+  "purpose_and_acceptance": {
+    "roadmap": "plans/next_work_20261214/package/ROADMAP.md",
+    "acceptance": "plans/next_work_20261214/package/ACCEPTANCE.md",
+    "required_artifacts": "constraints/rules/; constraints/options/; part_status.json; decision_examples.md; useful_missing_evidence.csv"
+  },
+  "routing": {
+    "repo_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses",
+    "package_root_at_intake": "/workspace/scratch/8a53333797e4/college-analyses/plans/next_work_20261214/package",
+    "resolve_in_new_checkout": "R is git rev-parse --show-toplevel; P=R/plans/next_work_20261214/package",
+    "active_current": "plans/next_work_20261214/CURRENT.md",
+    "active_claims": "plans/next_work_20261214/TASK_CLAIMS.csv",
+    "original_claims_are_template": true
+  },
+  "common_background": [
+    "AGENTS.md",
+    "research/knowledge_transfer/01_研究认知传承.md",
+    "verification/READING_REVIEW.md",
+    "plans/next_work_20261214/CURRENT.md",
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/teaching/CASEBOOK.md"
+  ],
+  "full_prompts": [
+    "plans/next_work_20261214/package/prompts/00_COMMON.md",
+    "plans/next_work_20261214/package/prompts/07_MEASUREMENT.md",
+    "plans/next_work_20261214/package/prompts/08_MATHEMATICS.md",
+    "plans/next_work_20261214/package/prompts/02_WORK_B.md"
+  ],
+  "known_inputs": [
+    {
+      "path": "research/B/20261213_quant_study/final_conditions/evaluate.py",
+      "sha256_at_intake": "24f9c50cb8743e3eea2aadb0b30caa6d5c6e362b061329c456569c4badb06252"
+    },
+    {
+      "path": "research/B/20261213_quant_study/final_conditions/check.py",
+      "sha256_at_intake": "a1e980a3842a110d21b6f96e2d59cc8f2d1dc34aa269133f79a49e5ac3baf5a5"
+    },
+    {
+      "path": "research/B/20261213_quant_study/continuation/options_joint_next/run.py",
+      "sha256_at_intake": "54762b44fe91d49aca3cb08c9304095b0942cde13ab0fd426afa56a0ed9c9b91"
+    },
+    {
+      "path": "research/B/20261213_quant_study/continuation/options_joint_next/check.py",
+      "sha256_at_intake": "e4d22251aeecbc777bc9ae2c89d66d04b6fe723c16b0bd26956545987b4e1bb1"
+    }
+  ],
+  "inputs_still_to_select_on_actual_claim": [
+    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
+  ],
+  "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
+  "output_directory": "research/next_stage/B04",
+  "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
+  "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
+  "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
+  "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
+  "next_checkpoint": "规则与个人机会两线分别起算/结算，共同时间未知联立，给具体判断与边界。"
+}

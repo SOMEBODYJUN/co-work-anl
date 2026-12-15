@@ -1,3 +1,13 @@
+# 最新交接：已接收完整后续任务
+
+用户当轮要求先理解、把以后任务全部入库并保留可恢复工作区。本次收包605件原件、15工单、完整A/B与角色提示、依赖和验收均已保存。
+
+下一位从 [CURRENT](plans/next_work_20261214/CURRENT.md)、[活动认领表](plans/next_work_20261214/TASK_CLAIMS.csv)、[后续任务入口](plans/next_work_20261214/README.md) 开始。C00恢复事实和其审阅单独结算；未来研究未因包内范本自动启动。Boss1/Boss2工作区保留，当前B更晚实物在 [本批断点](research/B/20261214_restarted/README.md)，按B02/B03复核继承。
+
+以下旧交接保留，历史“当前”不覆盖上述唯一活动版本。
+
+---
+
 # 当前研究与恢复
 
 Work A 已完成本轮 48 篇开发、24 篇留出及全库连接的阶段验收，见 [研究报告](research/A/20261212_language_study/REPORT.md) 与 [精确断点](research/A/20261212_language_study/RESUME.md)。一篇原执行会话中断，完整路线配对为 23 篇。

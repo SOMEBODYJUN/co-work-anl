@@ -1,0 +1,125 @@
+[
+  {
+    "id": "goal-01",
+    "severity": "高，阻断 B02 候选完整性判断",
+    "references": [
+      "ROADMAP.md:83–87",
+      "prompts/02_WORK_B.md:21–25",
+      "ACCEPTANCE.md:20",
+      "evidence/experiments/direction/direction_probe.py::run",
+      "R/data/sources/articles.jsonl:1760",
+      "R/research/B/20261213_quant_study/joint_followup/structure/transfer/results/ledger.csv:662,665–667,669",
+      "goal_checks.json::b02"
+    ],
+    "evidence": "“从本包已算的18主体、23人季、231项候选双投经历开始，按同一原则回核全体”。ZH-BC82B0150B 的5项预推有专业而 direction 为空，原文自述“投学校的时候投了两个方向，应用统计和计算机方向”。沿旧推断入口只替换该5项专业归类，18/23/231→19/24/236，人物差−2.683→−2.541点。",
+    "why": "若只核已选双投集合，失去旧码外新进入比较的候选。五项均属推断入口且全正，率差与排序的有效样本增量不同。旧诊断本身按旧标签计算无误。",
+    "minimal_fix": "旧样本只作参照。由 B00 后的入口全集按专业、院系、方向、时点找缺码和跨类候选，连宽表及完整原文裁决，再生成双投并报告进出、共同组变化。",
+    "verification": "原例进入核查或有可追溯排除理由，不锁19人。五项须保留证据类型，未参加或未交材料的三项不作拒绝。若采此单改情景，能分别重现两个人等权值与排序对零增量。"
+  },
+  {
+    "id": "goal-02",
+    "severity": "高，阻断批间正确复用",
+    "references": [
+      "ROADMAP.md:51–57",
+      "prompts/04_SEARCH.md:3–25",
+      "prompts/05_KNOWLEDGE_UPDATE.md:3–21",
+      "evidence/experiments/reading/logs/claim_versions.json",
+      "goal_checks.json::claim_lookup"
+    ],
+    "evidence": "“输入：…当前主张表及版本”。试查“就业推荐表”，现行判断文字和当前直接 evidence 均未命中，P03→K1.1→K1.2 才找回现行判断。",
+    "why": "有原文检索与版本字段，缺少如何在已有主张中选取当前版本和合并并发更新的操作，可能在千篇中重复建观点或用旧版覆盖。",
+    "minimal_fix": "首批指定种子主张或由锁稿建立起始版本。按主题、对象、条件及命中来源/证据反查候选，沿版本到当前，分辨更新、分支或新增。并发修改先核父版。复用 JSONL，不另建平台。",
+    "verification": "从 P03 能查回 K1.2，P09 回到 K2.1，独立任务在首稿锁后另测。并发同一父版本的两条新证据均有处置，不自动将旧支持迁入新说。"
+  },
+  {
+    "id": "goal-03",
+    "severity": "高，负结果与收工冲突",
+    "references": [
+      "prompts/03_READER.md:9",
+      "prompts/05_KNOWLEDGE_UPDATE.md:21",
+      "ROADMAP.md:33–37,57,103,109,121",
+      "ACCEPTANCE.md:7,15–17,22–23",
+      "evidence/experiments/reading/reader/S.md:13–17",
+      "goal_checks.json::workload.title_only_examples"
+    ],
+    "evidence": "“提出最值得追的一至两个问题”“抽取一个真实被改判的主张…再抽一处未改变的一致说法”“一项能改变选择/减少无效申请的具体结果”。已有强契约“数量依材料而定”。现库4串只有标题无现存评论。",
+    "why": "若按每串最低一问、每次须有改判且同时有一致、每项决策必须改变执行，会为了完成而制造问题和正结果。",
+    "minimal_fix": "问题按价值择优，单串可零，保留把范围与否定带进判断等旧操作。A00 必须真实自主发问并查回，一次实际传播才能声称该闭环通过。两批无可写回结果时交负结果，已知例另做回归。05 按实际存在类型抽查。B04/B05 允许给出核条件后不改变判断的实算结果。",
+    "verification": "试填只有标题、全批无改判、全批均有改判、无新增可用选项四种情景，均能保留实际产出和未验证项，无首读和重算者仍不能完成。"
+  },
+  {
+    "id": "goal-04",
+    "severity": "中，资源边界与一致抽验不闭合",
+    "references": [
+      "ROADMAP.md:31,55,69–73",
+      "ACCEPTANCE.md:18,35",
+      "prompts/06_INDEPENDENT_REVIEW.md:11–15",
+      "R/research/A/20261212_language_study/tools/corpus.py:114–140",
+      "goal_checks.json::workload"
+    ],
+    "evidence": "“合计8个来源族”“从该窗口未触发串…抽取最多8串，再加零产出/新类型各一串”。旧遮罩闭包最大族102串，八族最多178串。若32个未触发中恰1个已有一致且无追加资格，抽8个错过它的概率75%。",
+    "why": "族是隔离对象，不天然是等量阅读。现有随机规则不能保证一致项入审，单读本无一致标识。",
+    "minimal_fix": "8个族各取1种子串，两个小批，候选和超长另设预算。小批独立核查可复用。新窗口按事前规则抽，独立复核子样锁定后核一致处，已有一致项可定向补，空层记未测，独立标示随机和定向部分。",
+    "verification": "试排多串大族、超长串、无一致项和有一致未入随机样本四种情形。保存实际包数、读量、抽样、去重及未测范围，不承诺固定节省。"
+  },
+  {
+    "id": "goal-05",
+    "severity": "中高，防止 B03 退成单一字段比较",
+    "references": [
+      "ROADMAP.md:89–95",
+      "ACCEPTANCE.md:21",
+      "prompts/02_WORK_B.md:29–35",
+      "evidence/history/b_research_cards.md 第2、3项",
+      "goal_checks.json::b03"
+    ],
+    "evidence": "“本轮选择一个能真实进入计算的新条件”“需要因子时”。两张关卡表32与32行、21与15族、共同族2、明确 application_id 交集空。",
+    "why": "现有研究卡有具体行为指标和对照，但完成清单凭一个新切点比较也可能通过，绕开实际行为、因子条件和真实应用。机械取键也会把可调查的关系漏掉。",
+    "minimal_fix": "背景四格和实际行为各给起算或缺口。用卡3的候选组或等价指标交共同测量、是否可合成、理由与用途。只要一个新条件真实入算。支持不足则交单项或条件结果，支持足再出因子值和异来源检验。",
+    "verification": "只换英语切点、只报“缺共同结构”、仅贴报告因子均不验收。查问一项如何由署名到本人动作再到评委检验，补证后能算出或明确排除哪种关系。"
+  },
+  {
+    "id": "goal-06",
+    "severity": "中高，任务归属与完成条件",
+    "references": [
+      "TASK_CLAIMS.csv:2–14",
+      "ACCEPTANCE.md:5–7,22–25",
+      "prompts/01_WORK_A.md:13,49",
+      "prompts/02_WORK_B.md:9,17,39–45",
+      "ROADMAP.md:99–115",
+      "goal_checks.json::tickets"
+    ],
+    "evidence": "现表仅 C00 ready，其余12 queued。“只认领自己当前能处理的任务”与“认领 A00、A01、A02、A03、G00 的 A 部分及 G01”及 B 对应语句冲突。B04 验收写“规则或连续机会”，两线任务均有安排。",
+    "why": "A/B 主控会抢写 C00、G00、G01，部分失败时单格状态易混淆。若 A01 要全库验完才可扩量，将与 G01 互相等待。",
+    "minimal_fix": "先承接责任范围，到依赖满足时才认领。C00、G00、G01 单一汇总者，现有记录按方向和范围分列结果。A01 首批可供 A03、G00 使用，余量由 G01 继续。B01 按问题放行，B04 两线分别结算，B05 绑定一个实际问题，相关目录按适用性留存。明确按新题无关键救援、结果到消费者、已知重大错误已处置、实际资源核过决定可扩范围。",
+    "verification": "演示 A 可接手、B 需补证时 A 先扩，B 继续未受阻线。未证明抽查安全时用经核的完整复核路线。失败工单能真实结项，仍未覆盖的串不计全库完成。"
+  },
+  {
+    "id": "goal-07",
+    "severity": "中，历史路径和效力",
+    "references": [
+      "evidence/history/report.md:9,17",
+      "evidence/history/coverage.json::jobs.A00",
+      "evidence/history/history_trace.csv::U01–U06,P05,R052,R095",
+      "HANDOFF.md:9,15–21",
+      "goal_checks.json::history"
+    ],
+    "evidence": "“SHARED_CONTEXT_v1.md 从设计包根起算”导致7项无法直接打开。映射 P/archive/design 后 SHA 及行号范围均通过。第一批称“A00用同样材料和公共背景先比较强旧契约与最少新增操作”。",
+    "why": "第一批方案已被第二批替代，按旧行动项直接派工可能重复已取消实验。主文件已有明确优先级，原始映射和撤回记录可保留。",
+    "minimal_fix": "在当前 HANDOFF 或历史导航给出路径映射，声明旧 jobs/action 仅作追溯，A00 和 A03 以生效路线为准。勿重写已冻结证据。",
+    "verification": "从 U01 和 P05 可打开原行并核 SHA，按 R052 不会重启提示比赛。H020、H094 仍撤回。"
+  },
+  {
+    "id": "goal-08",
+    "severity": "低，可删无关前置",
+    "references": [
+      "START_WORK.md:18",
+      "prompts/02_WORK_B.md:49",
+      "prompts/04_SEARCH.md:15",
+      "prompts/08_MATHEMATICS.md:7–9"
+    ],
+    "evidence": "“现有A检索、RecordLinkage适配和B的Qlib/条件/约束方法先实际调用。”",
+    "why": "当前率差和资格计算并不以 Qlib 为必要依赖，字面回查也不需要 RecordLinkage。全套预运行会推迟内容研究。",
+    "minimal_fix": "当前问题实际用哪项就调用哪项，已可复用的方法不重复获取，缺依赖时可先用适用基线。",
+    "verification": "不装 Qlib 可开始标准库 B02、不装 RecordLinkage 能运行 FTS。需要对应方法时仍执行并保留运行结果。"
+  }
+]

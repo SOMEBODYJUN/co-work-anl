@@ -1,0 +1,47 @@
+[
+  {
+    "id":"M1","severity":"高","task":"B01/B02",
+    "files":["P/ROADMAP.md §B02","P/prompts/02_WORK_B.md §B02","P/ACCEPTANCE.md B02","B/joint_followup/structure/measure.py","R/data/sources/articles.jsonl LF 1760","verification/direction_check.json","verification/bc_scope.csv"],
+    "original":"从本包已算的18主体、23人季、231项候选双投经历开始，按同一原则回核全体。验收仅称全体候选项目语义裁决。",
+    "actual":"旧development/used中684项，direction四值映射471项。ZH-BC82B0150B 开头称投了两个方向，预推5项program为3计算机2应用统计，direction全空，5项入口都由面试推知，整人季不在旧双投。仅为其补这五个标签时19主体24人季236项，人等权−2.54pp。跨侧对+6，异结果对+0。",
+    "why":"只在原231项中裁决能处理退出，人季进入与原组中未编码的同季申请会遗漏。其时程序全过也无法判断更新后的成员。",
+    "minimum_patch":"将旧双投定位为复算种子。冻结原行与新旧事件别名，先对旧开发684行及同人季完整清单重筛，输入包括program、direction、院名、专业原话、顺序及无标签，保留未知。低密度、其他阶段与新来源分别登记，不并入开发。按研究对象重构两侧后再决定谁进谁出。",
+    "verification":"候选处置表能从原行追到分类、排除及进入/退出清单，至少捕获BC的5条和未参加、未交材料3条边界项。只动该5项的诊断可复算，新版不锁成19/24/236。"
+  },
+  {
+    "id":"M2","severity":"高","task":"B02",
+    "files":["P/prompts/02_WORK_B.md §B02","P/evidence/history/b_research_cards.md §1","B/joint_followup/conditional/src/entryconditional/run.py masks/summary","B/joint_followup/conditional/results/pairs.csv","verification/direction_check.json"],
+    "original":"复用原 conditional 方法做有支撑的条件比较/同人排序，基线为既有 prior_project；率差要保留全成全败人季，排序的有效异结果对另算。",
+    "actual":"旧程序无跨方向筛选。开发全部异结果1502对，双投人季内571对，真正跨侧异结果115对。按旧模型保存输出人内对等权再人等权，conditional_track−prior_project排序命中差在1502对为−0.55pp，在115对为+3.03pp，在其中训练可连的26对7人为−15.31pp。115对中两端均属当前支持入口的为0，detail全缺。",
+    "why":"卡已正确说明571和115，运行入口仍默认混入无关项目。只说有效异结果对没有规定两端都属于本比较。极易拿错人群和连通层级回答方向题。",
+    "minimum_patch":"给旧pairs两端按申请ID接到同版、同折的裁决表，先限同人同阶段且跨侧，再按证据、项目层级及训练连通性分层。率差先人内季等权再人等权，排序另锁对内/季内权重、平手和无对的处置。新标签若进入拟合或影响去重，受影响的训练和基线都重做，不能只重评旧分。",
+    "verification":"冻结版能区分1502、571、336、115、26及0的分母，62+53=115。新版能按两端回查并复算每个适用范围，未支持层给描述或缺口。不得以新诊断挑优发布。"
+  },
+  {
+    "id":"M3","severity":"中","task":"B03",
+    "files":["P/evidence/history/b_research_cards.md §3","P/ROADMAP.md §B03","P/prompts/02_WORK_B.md §B03","B/final_joint/results/matrix.csv","B/continuation/gate_contrast_next/results/paths.csv","verification/measurement_check.json","verification/bc_interview.csv"],
+    "original":"按文书触发、固定考题、混合考制分组，先比较只用论文署名与增加具体动作能否定位实际被查证的内容。",
+    "actual":"两表各32行，21族与15族共同仅两族，非空非问号的申请键交集为零，按族直连却有14组合。J09与A1可回查同关，J17不能接同族南大或武大。两表没有可直接用的论文署名、动作、考官引用及问答四联数据。BC预推面试有两处明问本人分工，未见能预先编码的同一成果署名或实际贡献文本。",
+    "why":"若把考后追问恢复出的动作作为预先可见条件，就能循环预测；若强求论文署名当通用基线，成绩单和比赛类实证会丢失。原提示已区分时点，但这项具体比较还缺同集和失败出口。",
+    "minimum_patch":"分开回顾测量与提前定位。先给人—项目—场次—材料—动作—考官使用—追问—作答的证据关系和上下界。提前定位只用追问前可见材料，按载体选择最简单同集基线。论文署名只在适用子集用。无共同支撑保留实际准备任务及待补证，另做四格薄弱层的补测重算。不得把被问直接量作做过或答对。",
+    "verification":"原始两个32行不能相加。给J09/A1的可追溯同关例和J17不能同族误连的例子。至少一条新条件有实际值和计算，回顾与前瞻分表，不承诺新因子一定成立。"
+  },
+  {
+    "id":"M4","severity":"高","task":"B04",
+    "files":["P/ACCEPTANCE.md B04","P/ROADMAP.md §B04","P/prompts/02_WORK_B.md §B04","B/continuation/options_joint_next/RESULTS.md","verification/clock_check.csv","replay.log"],
+    "original":"ACCEPTANCE写“规则或连续机会的约束”。B指令同时布置机构线与个案线，并写“复用 final_decision、options_joint 等”。路线要求“一项能改变选择/减少无效申请的具体结果”。",
+    "actual":"目录实为continuation/options_joint_next/。该模块及final_conditions、final_decision均能在新目录完整重放。L1/L2同一人原截止16点，约15:30已结束面试，17:30才电话获知，18点出成绩。",
+    "why":"做完任一线即可标完成，与双线任务冲突。硬性要求选择改善又与可信负结果可完成冲突。缩写也掩盖了承诺/时点的实际模块。",
+    "minimum_patch":"同一B04分机构和个人两个可分别认领的交付，均有核算及补证后才能分别销项，工作状态分别记。写全入口continuation/options_joint_next/{run.py,check.py,results/actions.csv,results/clock.csv}。完成要求给能改变或证明暂不改变判断的条件与原例，允许负结果。有后见材料时只作机制重建，未见名单的核验单列。",
+    "verification":"两条线均有真实输出和新旧差异或不变理由。只跑一条不能标整项完成。时点例分清赴考、得知、正式可点及本人愿去，不能把电话结果当系统可操。"
+  },
+  {
+    "id":"M5","severity":"中","task":"B05",
+    "files":["P/evidence/history/b_research_cards.md §5","P/ACCEPTANCE.md B05","P/TASK_CLAIMS.csv B05","B/continuation/naming_selection/results/scoped_totals.csv","B/continuation/naming_selection/replay.py","verification/scope_check.json"],
+    "original":"卡片用naming_by_scope.csv讲旧六范围五族37/110。验收写“报告机制或检索比较”，认领表要求reporting_sensitivity/和sampling_comparison/。",
+    "actual":"naming_by_scope.csv实际含发言时截面F，直接汇总七范围六族38/112。用scoped_totals按bag联接后取tier=exact才是六范围五族37/110。六范围的source_id与旧方向23组的doc无直接重合。",
+    "why":"照卡直接求和会复现另一个对象。独立名单与方向样本缺同项对应，不能直接把六组份额当作方向题的修正权重。何时须做第二种比较也不清楚。",
+    "minimum_patch":"给出exact_main与include_comment_snapshot两种入口和列条件。先选择一个实际匹配的内容任务，如B03中ZH-8A724643FF夏营同作者分母，保留9/9、10/10、10/29三种口径。若一项足够，表格写实际选做项和理由，检索因子另按培养/实习任务触发；若两项都要则验收明列两项。",
+    "verification":"按bag和tier复算两口径，对同一内容对象标阶段、单位和分母。旧方向无对应的总量不做自动校正。负结果能说明何时停用。"
+  }
+]

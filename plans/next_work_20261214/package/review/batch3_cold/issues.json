@@ -1,0 +1,47 @@
+[
+  {
+    "id":"COLD-01",
+    "severity":"主要，角色协调",
+    "files":["prompts/01_WORK_A.md L13","prompts/02_WORK_B.md L9","ACCEPTANCE.md L5","TASK_CLAIMS.csv C00 G00 G01"],
+    "evidence":"A规定“若 C00 尚无人认领…否则读取既有 CURRENT”。B规定“C00 已有人完成则读同一 CURRENT，否则认领并完成”。两边另要求认领整条任务线，验收规定“只认领自己当前能处理的任务”。初始只有C00 ready，G00/G01各只有一个status字段。",
+    "why":"模拟只填一行，发现若A已领未写完，B会领取第二次。反向则A读不到尚未发布的CURRENT。G00只有A完成时，整行completed会误认B也通过。这是说明与状态模型的冲突，未发生真实外部争抢。",
+    "minimal_fix":"C00由首位主控唯一登记，进行中另一方只返回本方核查增量。整线负责与当下认领分开。G00/G01分侧或分任务类型留状态、证据、路径，再按同一人维护的表汇总。TASK_INDEX仅标初始目录，实际状态只看本轮表。",
+    "verify":"用A先领、B先领、A已完成G00而B尚未完成三种状态走读。只产生一个CURRENT和一位C00写入者，两边的部分通过不串用。"
+  },
+  {
+    "id":"COLD-02",
+    "severity":"主要，首次能力解释",
+    "files":["ROADMAP.md L29","prompts/01_WORK_A.md L23–25","ACCEPTANCE.md L15","TASK_CLAIMS.csv A00","prompts/03_READER.md 首段","prompts/04_SEARCH.md L10"],
+    "evidence":"原句“03—06是可由同一执行者调用的操作说明”与“未见两稿的原文裁决者”并列。A00只列03、06。03让从认领表补来源、检索权限和预算，表无对应字段。04给定的‘导师 名额’命令用 --origin reader。",
+    "why":"新席只拿认领行无法取得足够输入，也可能自我裁决、把照抄查询当自发提出。直接影响A00的核心比较。",
+    "minimal_fix":"A00补04和05，表或CURRENT链接当批派工单，列真实来源、预算、隔离及何时解锁检索。读者可做阅读、搜索和写回，同题独立裁决另席先锁原文预判，同人仅作自纠。固定查询改guided，reader仅用于已锁的自发问题。",
+    "verify":"给新席A00行和派工单，检查能取原件并区分给定与自主问题，首次问题锁早于检索，裁决预判锁早于看稿，独立席身份不同。"
+  },
+  {
+    "id":"COLD-03",
+    "severity":"次要，导引样例",
+    "files":["REPLAY.md L30–31","log/search.out","log/thread.out","read_hits.sh"],
+    "evidence":"实际前三为XH-F3D0ED1E27、ZH-01FABC8710、ZH-0547A138D1。指定thread XH-46433E12F2为另外的教学串。两条命令本身均成功。",
+    "why":"若把两条连续的成功命令当作已经回读实际命中，搜索、回源之间的操作仍未验证。",
+    "minimal_fix":"另列固定教学串，增加从search.out选真实thread_id读取的命令。可用本输入第2名ZH-01FABC8710作为示范，并记guided。",
+    "verify":"核对thread_id在hits中，标题、正文及评论集合与顺序和原件相符。本席已用补充脚本回读三串并核对通过。"
+  },
+  {
+    "id":"COLD-04",
+    "severity":"局部入口，A02近词复用",
+    "files":["REPLAY.md A首次操作","R/research/A/20261212_language_study/README_TOOLS.md","R/research/A/20261212_language_study/tools/corpus_extra.py L135–157","optional/bare_near.err","optional/full_enrich.err","optional/near_only.py"],
+    "evidence":"公开七步成功。另在新建a-cache.sqlite上search --channel near返回2，缺.extra/manifest.json。调用enrich在本解释器返回2，No module named 'recordlinkage'。检索重放的shard是临时缓存，结束会回收。",
+    "why":"当前科学计算依赖可执行检索重放，却不能直接用新问题调用同一近词通道。原版enrich先跑结构索引才建近词分片。不是原版在完整安装下失效的证据。",
+    "minimal_fix":"复用检索重放已有的shard构建逻辑，在新路径提供near-only缓存入口，或完整安装并用新缓存enrich。本席已实现并实测第一种。union仍需完整依赖与单独缓存。",
+    "verify":"保留两次原错误。用新路径跑optional/near_only.py和原CLI，给定查询返回1067来源737串，不产生结构对，不宣称语义增益。"
+  },
+  {
+    "id":"COLD-05",
+    "severity":"中等，完成范围",
+    "files":["ROADMAP.md A01/A03/G01、B04–05","TASK_CLAIMS.csv A01 G01 B05","prompts/01_WORK_A.md L49","prompts/02_WORK_B.md L37–45","ACCEPTANCE.md L22–23"],
+    "evidence":"A01写“自动扩量须A00适用范围”，A总任务还要求对应G00等。B04验收写“规则或连续机会”，B总任务并列机构和个人线。B05验收写“报告机制或检索比较”，认领行并列reporting_sensitivity/、sampling_comparison/。",
+    "why":"可能把A00试验通过当全库放行，或一边按单支完成B工单、另一边按双支验收。不是数学结果错误。",
+    "minimal_fix":"分明小批试做和对应G00、复核证据通过后的自动扩量。B04/B05按目标明确必做与条件分支，子结果与整单分记。只需其一时允许另一类制品记不适用并说明理由，均要求时规定两路分别可交负结果。",
+    "verify":"用只有A00完成、只有B04规则线、只有B05分母敏感性三个状态，核对路线、认领和验收对能否交整单给出一致答案。"
+  }
+]

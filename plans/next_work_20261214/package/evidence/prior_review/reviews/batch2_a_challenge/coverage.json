@@ -1,0 +1,2545 @@
+{
+  "root": "review_workspace/",
+  "scope": "原始语料按行解析，当期72份输入标题正文与现存评论、留出48份首读语义字段已全文核读。元数据程序核查。其余文件按清单给出范围。未重新检索或运行上游测试，不重判，不声称原始语料库逐字全读。",
+  "counts": {
+    "dev1": {
+      "articles": 24,
+      "threads_with_comments": 4,
+      "all_4_terms": 0,
+      "previous_partial": 23,
+      "article_chars": 20798,
+      "comment_chars": 1964,
+      "comments": 67
+    },
+    "dev2": {
+      "articles": 24,
+      "threads_with_comments": 7,
+      "all_4_terms": 0,
+      "previous_partial": 22,
+      "article_chars": 48984,
+      "comment_chars": 4058,
+      "comments": 116
+    },
+    "holdout": {
+      "articles": 24,
+      "threads_with_comments": 4,
+      "all_4_terms": 0,
+      "previous_partial": 12,
+      "article_chars": 37268,
+      "comment_chars": 4236,
+      "comments": 96
+    },
+    "all": {
+      "articles": 72,
+      "threads_with_comments": 15,
+      "all_4_terms": 0,
+      "previous_partial": 57,
+      "article_chars": 107050,
+      "comment_chars": 10258,
+      "comments": 279
+    }
+  },
+  "files": {
+    "REVIEW_CONTEXT.md": {
+      "scope": "全文阅读",
+      "sha256": "7311d062adec98fc1e30a5045aea669330fd8e7967f74d39f0dcfb8faf6273ce"
+    },
+    "BATCH1_SYNTHESIS_FOR_CHALLENGE.md": {
+      "scope": "全文阅读",
+      "sha256": "6f20ff1bfda1034e48dd181774288a3ee4e5daec088b8d08d7114f39ef61e576"
+    },
+    "reviews/batch1_a/report.md": {
+      "scope": "全文阅读",
+      "sha256": "97572a624ed8cbf57ba20edc13671934052d8c6047f88cc1de0d46bdabff4a81"
+    },
+    "reviews/batch1_context/report.md": {
+      "scope": "全文阅读",
+      "sha256": "bbeaddb9305f60683a7648dc932adbb0e25903d66f5cdad2750d632f501089d8"
+    },
+    "input/repository/AGENTS.md": {
+      "scope": "全文阅读",
+      "sha256": "63e371a8354d1e05a31c442ca97f341f34722350ff3eab252bc14a1d2e58f75f"
+    },
+    "input/repository/HANDOFF.md": {
+      "scope": "全文阅读",
+      "sha256": "02318e259b7a4c57ef4d56b7c7957a365c604b6c99af83a6ebbfb1ca55baa02f"
+    },
+    "input/repository/README.md": {
+      "scope": "全文阅读",
+      "sha256": "e12dbc783498f67c7efb2b1bf4d6338276f79cf2e6802d6fc3bad9cb1cf56ca8"
+    },
+    "input/repository/prompts/CURRENT_DECISIONS.md": {
+      "scope": "全文阅读",
+      "sha256": "e7c41e31f0cc34bbbc4abba1a6f635fe26370d9d02b58b818f4c8a8024b8348d"
+    },
+    "input/repository/research/knowledge_transfer/01_研究认知传承.md": {
+      "scope": "全文阅读",
+      "sha256": "e408bd8885d3a7b3d5f4f7d03881254bd9ae9f50a1289bbafc071c9c6bfd1a6b"
+    },
+    "input/repository/verification/READING_REVIEW.md": {
+      "scope": "全文阅读",
+      "sha256": "6618bb1f89b9bd122d1cc87cb6bc9cc98b705fd288cf7a9cec5027b7051aca72"
+    },
+    "input/repository/archives/college-analysis/workspaces/Boss1/TASK.md": {
+      "scope": "全文阅读",
+      "sha256": "5f36fd288300abe8afec2f20f72517e27af385dfcfaafd716668124a2ccde064"
+    },
+    "input/repository/research/A/20261212_language_study/REPORT.md": {
+      "scope": "全文阅读",
+      "sha256": "ac0569151fd88fa2f4586312b70e0a41060e7163936a72dacb6bdbca2a1c8cc2"
+    },
+    "input/repository/research/A/20261212_language_study/RESUME.md": {
+      "scope": "全文阅读",
+      "sha256": "f7ea629106a0cb69b390f3bc32b05b64935693bf368126a24d888eceb3f546fc"
+    },
+    "input/repository/research/A/20261212_language_study/README_TOOLS.md": {
+      "scope": "全文阅读",
+      "sha256": "5d844eba262bca4d4bf62f369844fc2212f40666e33e7877357dd9175e1407ec"
+    },
+    "input/repository/research/A/20261212_language_study/protocol/EXPERIMENT.md": {
+      "scope": "全文阅读",
+      "sha256": "5e583c67d103be51acf3acb278da7263f97474414745966fcbcc8be85510222e"
+    },
+    "input/repository/research/A/20261212_language_study/protocol/HOLDOUT_METHOD_v3.md": {
+      "scope": "全文阅读",
+      "sha256": "2fc2ef6a74f9cf9c44390326f5f2fe790fec538d7bbacb99f078a0839e7c6fb0"
+    },
+    "input/repository/research/A/20261212_language_study/tools/select_materials.py": {
+      "scope": "全文阅读",
+      "sha256": "965b9398c1585e01f380c854c04c0a870cef6bdb0acf211858ffd1146d6aabec"
+    },
+    "input/repository/research/A/20261212_language_study/tools/phase_costs.py": {
+      "scope": "全文阅读",
+      "sha256": "c24256d9c0ef7dcc4ce80d1afca5f491318303d19482fa32361affd2eb7cb446"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/exposure_log.jsonl": {
+      "scope": "全文阅读",
+      "sha256": "8aaadddc5c492e9e7c94bd52db7adb7e3f68cda52f7d2b69cffdf93c96376cde"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/CHALLENGE.md": {
+      "scope": "全文阅读",
+      "sha256": "31a01abd9be81261370bd059ce1b7005b8f45ae0234072867d382a05540e7db2"
+    },
+    "input/repository/research/A/20261212_language_study/logs/main_v8/summarize_holdout.py": {
+      "scope": "全文阅读",
+      "sha256": "03d1cf791ca9d325c53a5368169b5cd41b7907a6a618c3130166857dc97396ec"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/autonomous_connections_v3/questions.lock.json": {
+      "scope": "全文阅读",
+      "sha256": "442e1730be806b814acfafefb983255f69c6b788247f6aa4961aad2053086c4f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v8/plan.json": {
+      "scope": "全文阅读",
+      "sha256": "b78a4f3eaeae6cd719850e6de0d90143ef58221a6693997fa23e740ea017a484"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v8/RESULTS.md": {
+      "scope": "全文阅读",
+      "sha256": "de6f50899c59ecab55e750a8886b0cf03e5aa9819472bed9d6afda833cc085d2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/lock.json": {
+      "scope": "全文阅读",
+      "sha256": "da16ea2f2f6efdbcd385dc5ec93b5ab61a01b6eae9496033c6cafc816a08f045"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/current.json": {
+      "scope": "全文阅读",
+      "sha256": "89a8c19ae644f784f7eca16bbc435826b1564de38163c78310bbe7551576eb42"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/RESULTS.md": {
+      "scope": "全文阅读",
+      "sha256": "0edc81e50e270ef62260e533e49ebc293bc69f0498545d729317c1ef2d8ec0b8"
+    },
+    "reviews/batch1_a/coverage.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "02ce57133869a5184a1cb6a9fa525fc4547a1dbdda38e25df984586b6a61f1d7"
+    },
+    "reviews/batch1_a/role_comparison.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "e6299ce7df9416e97a93df49429bb21fa9279da925c2a6f330d35fffd986eb11"
+    },
+    "reviews/batch1_context/diagnostic.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "1683fc29206dd9316f35ff16bd599ab5da5d2eadd9647db223dd5dc145af707b"
+    },
+    "input/repository/research/A/20261212_language_study/protocol/materials.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "0fa11e8bc379ff52373169f6d03632e291c797f7ef1ccf7f47a1a21a41bafc4d"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/dev2_eval_v4/verdict_XH-35F27DBE5A.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "d4e4de2e1365542790eaf0fc3f53d1235aa2b98bc713fb99060f8a51c1d14a1f"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/BEFORE_PAIRED_13_18.md": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "5dbab22dfb419844b6690d11c15913b052fc0cedafd7eac450a5f441c7e05deb"
+    },
+    "input/repository/research/A/20261212_language_study/logs/main_v6/holdout_snapshot.py": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "4e15e9c14e6a02d376796f5b8b34730aa2e07c2ef909692a4ed250c886389f2c"
+    },
+    "input/repository/research/A/20261212_language_study/tools/compare_observed_costs.py": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "0069d976ebbd2a4d94bcf64a5ecc5258d88ed577671cdb1a3590612a09ca4c59"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/holdout_comparison.json": {
+      "scope": "定向核查来源、评判、角色或成本字段。材料清单另作全量程序核对",
+      "sha256": "c60e02ce99b3bd710919a0498ad8e2470b23622af5fade3176ef0a0ba4db1786"
+    },
+    "input/repository/research/B/20261213_quant_study/joint_followup/options/alternatives.psv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "62760526a6365d3a9044746b7063b6ac5825baf7c9a890b28a720aea1df22734"
+    },
+    "input/repository/research/B/20261213_quant_study/joint_followup/options/evaluate.py": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "f0059616c38da6a0f354059bd1fe04e9462fb0985953c44e94681001ef43341e"
+    },
+    "input/repository/research/B/20261213_quant_study/joint_followup/options/results/alternatives.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "1b828df4ff7969f92e99a8977b61df63b3de916c6bc23553a4f23c5eda0f46a8"
+    },
+    "input/repository/research/B/20261213_quant_study/joint_followup/options/results/evidence.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "26cb379a759325c40975738186fffb54a39c1d0f6ab41dc9e8418636f2e30f73"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/RESULTS.md": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "535307a1d120612f2356436078aae79ede248da4d3c3a1dd5b0e79c3a1c6b0e0"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/clock.psv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "0591d47aed741b1dd4413fd179deb3bf6999795ec6ddd54ffc4ce8ecddd916e1"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/evidence.psv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "c1a247e3ced247d50b09ec9c2d436db710463005586745f95fdb2b4bcefc2fff"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/results/clock.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "11b8a8aaf00af883288afd3376340515a98db657dfdd074d5d4ec4ec1f2dc3b4"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/results/spans.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "24a7a6e6680e84aefa6fee95dd62b14d49b5ee38240cbf96561528c30fdaf592"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/options_joint_next/results/evidence.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "2a4c189f105675009eb4ba358725d11c041b9e11249451dbbe39c7a642623c0e"
+    },
+    "input/repository/research/B/20261213_quant_study/final_decision/locked/excluded.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "167b8f0a5b5074d45c2eb41330b238df67b1f790f2b364b2de8cebcfe68c9b8b"
+    },
+    "input/repository/research/B/20261213_quant_study/final_decision/locked/leads.csv": {
+      "scope": "XH-35F27DBE5A相关行和学位、先后、计算用途等定向核查",
+      "sha256": "32e60222668a9f8a145f721d481fd0bc5c6e8c7821e0b619ad1903135230ef73"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/structure_transfer/RESULTS.md": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "c3cfcf49005ff661d106a5f0401162008efd05be5cf4524877d31bb6e39e00d2"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/structure_transfer/stress.psv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "e3a33de74517f90f8ac4aca923dcc9bd356558c5894cf4371a9995d79569ab87"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/structure_transfer/results/anchors.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "8d27f5b3ca49aa1772a4dd3044f8dc250000e70678e2fec734344ccd070db42e"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/structure_transfer/results/events.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "6b6f7bf756ebc3f48f83dec0a496c88b0909d8b69b5f0cfa15dd180760306a7f"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/started_within_entry/extension/RESULTS.md": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "72c67b0efd8136a35c955d532f2eac10420f3335fed9d6e800758891ade94946"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/started_within_entry/extension/scopes.psv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "f019b0debe6aebca8526bfd286c8b0afb47e5960bf7712bd763e61c3c16e1e80"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/started_within_entry/extension/measured/including_activity.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "479085f31933d52612514d40a6167cea72fa8af7fd41c4cfa3cf4bd5896608bf"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/started_within_entry/extension/measured/formal.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "729005dd37f898de5fb20b7b3d4e050e3dbfbd02bdd50d69142bf169a6cdbebb"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/started_within_entry/extension/measured/matrix.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "a4e497f882aabcb12b23b04e8a8de91c628299d04c0f79a36134c5bfcc9289bf"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/backup_transfer/outcomes/evidence.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "3d3550eeee8b36bcce3e7952037ca711df03a0934ddf25acce025dce0456584d"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/backup_transfer/measured/evidence.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "81b5d6ecc2d06f21cec438ad62f0ec25acc4932d0e64f3d874bd68df446b955c"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/backup_transfer/outcomes/actions.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "f349cca77c9af9104a8cfd030e52f0cfb04bbb351d65d16225b39eb389ef5dd3"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/backup_transfer/probes.psv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "c95f447217f858aec41a4221e0d4df84d4ed9268d9247ad20f03225181fd6fb6"
+    },
+    "input/repository/research/B/20261213_quant_study/continuation/backup_transfer/reviews.psv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "bcac7777ce3cd9ba1fdb1c83b9c91a49e89f5cd0a1a88ca6dcb5197293f95aa3"
+    },
+    "input/repository/research/B/20261213_quant_study/final_joint/TIMING_CHALLENGE.md": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "a9b75b9e63966e40ab86710de1777a822c7e5e2d69774ba375ab0e46687403ef"
+    },
+    "input/repository/research/B/20261213_quant_study/portfolios/v1/evidence.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "295564d71b01aa219a89dd1e81b39ac2fa22ce6f7e0e0bc7bec10c36fe4c64ac"
+    },
+    "input/repository/research/B/20261213_quant_study/portfolios/v1/named.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "977c413b665e117e428069409abc391953b837e3ef757429c9cc8b0d6526e2f3"
+    },
+    "input/repository/research/B/20261213_quant_study/portfolios/leads/candidates.csv": {
+      "scope": "检索ZH-230F05FA6A或厦大与南理相关词并核读相关摘录。核对是否已有先后判断、九推口径及备考解释",
+      "sha256": "995342fff0ab916ae1f340d2e6946ed3384837b8e3290121ff1bae26fa6848ec"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v8/readback.json": {
+      "scope": "定向核读候选和回读计数或摘要、节选，未逐篇复判",
+      "sha256": "c20374403c07c022c0377a6db82d21809e1f6ec8deaa761bd5b9b91bf2cd84e0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/initial.json": {
+      "scope": "定向核读候选和回读计数或摘要、节选，未逐篇复判",
+      "sha256": "7e7a3c4ff9e8abef3818c5287995299e588cca3d6a4d5c925bd451692749ad89"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/A.json": {
+      "scope": "定向核读候选和回读计数或摘要、节选，未逐篇复判",
+      "sha256": "4a1f69de249c22ae718c077f5404777c3ef402b5cc1660753ae7eace36814233"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/holdout_connections_v9/B.json": {
+      "scope": "定向核读候选和回读计数或摘要、节选，未逐篇复判",
+      "sha256": "ce4ca3d7ff25ec4d401eea9a9a5a7225c073092e87209d86724b7999428d94bf"
+    },
+    "input/repository/data/sources/articles.jsonl": {
+      "scope": "全量按原始物理行解析，核对72份材料，另按列出的文章ID定位文段",
+      "sha256": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5"
+    },
+    "input/repository/data/sources/comments.jsonl": {
+      "scope": "全量按原始物理行解析，核对72份材料，另按列出的文章ID定位文段",
+      "sha256": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CDE7A7A7B5.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "b85947c91d4ed29bc33444ead0b7ff510676ae2f0d5a8b6c87780f276f6d618c"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CA86622CE8.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "a26204917f75ecdd3caceacda03d11e2403050e1f944532314a23b3399afd225"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-8FD134B694.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "f6d29913fb0fcb335fd491c33f244d7fc6e540a5dec02c79932f2d898289bc6e"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-9994131291.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "993d25541901b161bd3a10a39c07e75ea6a683490760273caae46853b1d66ba5"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/TI-48550F779C.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "0038adca193b6531268bb2d84c7063cc749bafeaf64d815372e5aece51eb4a20"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-B84C9CCF97.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "6b16ac39223c1832db27649bdeda08eff9b2d533947244e785a6786a2b4c6ece"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-E00120D9BF.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "a81d222329ca2629240d7b8ed19a28700dbc51f4577e0f4e76cb3e05d98baffc"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-AF997F4EC3.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "72ecb76e44f3a5c1714c486622cc069e1001822aa8cba89463b80bbc8d6686b3"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CDF8FF93C8.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "501d63f1524f838b0dac75f580014c195334d7754ce79c47229470900eedb089"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-6A5AF0115B.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "2e11d81d5f7505e5cedd8476144fb866aff14f9a057b77d8d5b6242d59317d66"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-0DA8BB320A.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "a0f4e871d985a5428f80df02fd47e9221a71584e07b130fe854489f8c1e2d828"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-700D9B3FB6.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "8d02e72c9a2ef6cd74a0f87fed194cf88333aca73308e36a4c949b24cff20523"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-0B9657D14E.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d8182daa19b3e6b330e2bf2caa230d1596580c663d98129904a38ad9432ac6d3"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-3DAEF65894.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "49715d9dd62c5958bcdc0e3e207d8e54c8a95afd6553f0b79f56f4d4fb4e29c6"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-1A8B46F613.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "8d9d49cb35240e4030e90fcfea7df1fb092f7cdd969d4ddafc6aa2583b606ac5"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-91A3B44E4F.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "b43ddcd5b21faaf397ec2728b69b493179159347d57473d10234317f310771c8"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-F468F6AAD7.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "3e0826c806248019248dabe920cd13120c9685234224d29af5cbcc98897cc7dc"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-D8B337D8EA.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "579db1be7e363560b427392eb7042c5fe9d5fe6c982f63643b54e3df7b932b61"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-581FBB6AF4.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d76454420047b0c1236719ae4b36127cc78dadda2bdbe8f3b6b28f7260871d7a"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-6D55B6C893.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "90cc5d63cf320d0d4e57cbe9443f9c2a79043159b0d50e0a31fdcabf17edad6e"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-B000AA039A.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "9bdfa775b396e46cee34588d4fae7f9bdd8b07bbad7a55c96457fdb731fd894b"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-57FDA29DC3.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "af7d95703e46e7c59d4cd8ed3c11bd6f140d6ee2e11078bb7746db1898ae6600"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-7BF25508E4.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "2757a77e461a8552988251a5bde91f13cc099a67f6d86770a0f4d454a917ca98"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-97CE55B03E.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "2b9a7dabfb3caf3217693ecfe2ce6270f2f7fb6b85a5def95707adef1a335495"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-9DA43639E7.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "4edadef9aa778b9735689830fc119e55956d1abc45315489f09f194d5e00f00f"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-A6ABB30896.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "271e837da48e66ad9b43d5fe09b10eea0a8cce07134b2f73f6fb1d9194218d60"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-871521A92C.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "451a25561a4d8a61630f19d07eaf4b785489c10e81a632461f700b38822e24ce"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CAEB5792A0.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "ebaecbe7676ab7f3a543c2bdb64f307634eae684d01dc169f5f9c07385c7a94b"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-35F27DBE5A.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "544102261cfef93d3414e5ef9637756cb369ca5d023360cd30290a1f923569e5"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-B0446EDB22.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d74658dd5b0272d373477dcf3996dba831e07d9060d86eb5b219686c61f98887"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-D70BCD2673.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "07fd792d5983740e5b9d7c437f92248f9aac4433f026544ee3e8a73e106db313"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-621E078338.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d304707cef3a30bd5ba47b59af0f450bc7c80431f08ad3d22c12a7c199d6473f"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-5DB95205DD.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "9c83b4ac207eab8ff16110b0c11cf8d637676f0102506e22043a2894bb16dd1d"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-C6751A1088.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "1d0d6bddc2f019499d98402dbdaf414a9d507c50bf39b330b40dfc100d5de2e1"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-337392BA6B.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "82a64e09e8d25e3e9a8a21ba5f24316c9e60036e5d9c53b7a2853727b922be08"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-47E9B726F0.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "7451303468c7233088434fdc93e249746119e0548e412f12c56d1efdf0a23bbd"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-0ED6A84E1E.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "2a6e765ca09729e2504763ae9b683ba15e0eb5d1092cd76e0df4bd64d3591f4c"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-FA45E3A32D.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d38a237d12bc95a208fab91f7bce1e97d0696f38d2a919eaa4fb2f08cee0b39b"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-9245A129AF.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "a9147c5e74410e708e5721ffe9769b88153f140576e557bfca00f24884d00990"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-2A2362F913.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "be9a7f4f42f0c58e56e5e030ee095228380d042a865bb5865c76ba1689c0d594"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-A12041E548.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "2f82a2e390ac2b577f756269276f8db1b6956aa15d713c63e60426bcb82fc808"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/TI-776DE352B3.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "e82a01592aad4e679eef0718d265a4e62d922c01685cf88dde5f30b0faabbefc"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-6646603CB5.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "4393d247b98ae9e968db60876a626d1f8c0153afbb506b2e2fb3b96c4807a2a0"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-93B808EE88.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "d2372646010b40703f0bc82838943eab0809cd604ed1e3607725faedc56a905e"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-6AEA94C14F.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "f22ab553537303caf052e473ef184d5a2daa949532518f8425da4bf7f39e12bf"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-2951FC9E94.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "34d3a87d187563eb74a595dee426ceb973b3036829be9b53c1fa0d383545ba97"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-16F568F9C7.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "cc3eaf085282514d52416a6fde1d2df37ce5e521f890cfdfbfb64c62796d955e"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-8CF1AC61BC.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "ca99908afda5c41342ba9287d3011edc64388f186a921ce6efd73108b05889d6"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-2864BF9523.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "8ee80193d1e86d032da12bec8e70b63db3ff8a7c9e1ddbf95e8d64185d391e36"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-33446EB3F6.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "e27a9a538efb2da08dc0e124c61f75dcc10c72af1e8bceafcec822130088f70f"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-D7B5D0B7F0.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "b9b1d57d7092603f6ff07a978cff3baaf47253353e04bc440dd5bdfede618583"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-DC46797FD0.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "c064ad339ae35f5feeb42dd17ae8890efca9f3fe1d04fca3ac67f9cbeeded600"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-73E5D2F5F5.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "0c009ade8224851c42a286b67ed2388ee3aa15d0402f6201dc22d4b13eeb538b"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-8240A32266.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "85eff0724205b3cdc85c58a6eab74baefe547d01e4dd5a46891aad6c1b720ec2"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-4C3C501884.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "9f3cf76892539c7c29be73b7a651fe85676647af37c6fa805f8f635e80d44de2"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-E4E692B6F5.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "f7a7e155f75d451398a3e49656f1b645b643fc7a6d089e8221a3679c1139bc20"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-7E9383A1A9.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "67b7e3130a5b4d9efc0b070f93a49242a16c0d9197c11afd9d1cb799f9e1a054"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-8636B35D72.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "7a746e0a922db3211a3fe6552316734aaa4f7a2e8ea4cc9e7a3a11839acc6964"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-FC7D26F1F1.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "c8b1ab7dfa2a5f09779536bad1787e3a7047ffa5c79a0b66827abf832b0499dd"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-2C84CA725F.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "c665ad21e7b488c946e91ddbf2471790a14871cf285bafa3deb1ec58cc075006"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CA95434B15.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "194ac8052a269d3ea32aa8e050816f1a3e95b3bf47ab878eaf918c20af808130"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-83D664652C.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "066be5abd699ce7912b7e82a402330aad0f310de1eb75207d462d57743477998"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-CAC8C8604B.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "156fc19450a1c2f16290c60e5a977187458a0e25db9391a7705cbb3f8d865a06"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-43C5CFC49E.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "69d4e0b462462a8e455b212717b788a279133f09a243cb8f7970723adc76d835"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-3F74B4A3BD.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "e0583fc5a7bce5a69c0d0e6ce6145bf44fc89f4e7dc736ed929ac2becb06e16b"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-CDDC89993D.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "162b206999ca375a2e6a0c7e9808acb3097e85be80d883db970269747f6aef53"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-F53A07903C.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "38f6b819a9b0dd093b79d83bd99ca8ef7190677f6acf2e4800cbe278480a8feb"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-951002A577.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "30b19bdbc7a71fc6f5370b92eef89c456be7fd427d2148ae8015b892312c52e2"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-69BAECA0E5.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "5a766b44cc505492c45b6f270a8f6fbb4564ff71dc859ed6909c05052a5dfc4d"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-5A222D53F4.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "283089a1a8f72faef853ac11068aca539d815e303ba968364a43f517e151c6a4"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/ZH-647BA97D3D.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "10077f2786e86fe9a3151dcde4800d5b72e27b0ba334b559b66455286a7076d2"
+    },
+    "input/repository/research/A/20261212_language_study/inputs/XH-BEDDBBA115.json": {
+      "scope": "标题、正文和每条现存评论全文阅读。元数据和字段逐项程序核同",
+      "sha256": "e7f145a0892fa0d118870628e1f09ba7032bfa9d4498a7dc5fd484b24d1f6836"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/01-ZH-2864BF9523.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "ea259819f6a02e9ec13ba5b70a379760a897e4883ac5ff2520157f901379f9d1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-2864BF9523.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "31523fd560673faae9c7ab1c868ad34a8fcb40fa70629a488d6c132a4b7730e9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-2864BF9523.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "e284d8877b57acc72d0729706106cfc7b30adc59a1b98df89ec0ef28e7c95e04"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-2864BF9523.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "29d978fa080d5dc1a9b9583c23d958977152a3577034b67a180036e2ffe8ec14"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-2864BF9523.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "3d355fc9d37320b3a68ee6255dc6c9ea523463360df40508c395c82cf65fb9b1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-2864BF9523.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "207bc1368c91e9782e9d9d0cf9db92a580f8767672cd6bab515321428d9355ae"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-2864BF9523.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "7da9a0b83613945628de0fc692d15445f7cf64cf0f17ededc959d3e9f1c15c52"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-2864BF9523.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "a9c98c92850d537a902b186a1f85ff3d1fe69ae112cfa13ed6b669094148bc50"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/02-ZH-33446EB3F6.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "36b20e25fd77ae2b1a1e6470a01e66b40380de5787103667ed8ee0772133c2d3"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-33446EB3F6.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "0b6d64c6e75db8c0edd31a7fe3e6298ad667dcf6121905777e6e91137ebc7dd1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-33446EB3F6.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "6b4c080bd403e6a9ec4fc70a6fe5307c8f46e2e7ab1eaf021e7e7430a1495973"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-33446EB3F6.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "05ed757a1f4b527924112e15b36da2bbe20f3036f80c1c23f6ba2e4d099bf3ee"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-33446EB3F6.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "40d5cfd8fb1121ca6fc7f7e0570c9bf6ede5028a51657fb9b4dbf7abb44ec7ce"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-33446EB3F6.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d5727c36d9a5c80428993a39c94aa6e38e986522da0914b2e8fd27a192657abd"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/03-ZH-D7B5D0B7F0.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "602c31e78556620cee0e21dbab8c1a0a5cbac7729af914a66519b83dd6b6b2f5"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-D7B5D0B7F0.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "521d0ece6f788a34832a7407cfadb87714fed2e614517edc90250fffadfb7e7d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-D7B5D0B7F0.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "3fdd992efcd4447778e2e9ab7bab4bea9b4338355386a3c042e4a4b1256440a2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-D7B5D0B7F0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "9dcc57b268f2d29f70b4f0c5516132eda02eb2bdc4bfb66e862b8cb24304624c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-D7B5D0B7F0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "24bb9b08428459acbe0939ebdf75aade7c61d147495b8d745f9dee5616d043dd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-D7B5D0B7F0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "2c8145bfd20ec3d62f386a455bea659781fbadb4a62c0f928a20a9a6ef8e7ab1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-D7B5D0B7F0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "1090bb3ec848df4f8376eeb161ae899411bcb0bbd1d76bd5ce90b20a05db23bd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-D7B5D0B7F0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "5f3cf9194a4bd16d36db71d379c1ad14960457b8fc6bf7bf67cf2c962f1667c5"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/04-ZH-DC46797FD0.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "68e80f5ed4f27096f59d8edea3d7d051a3d26f1ac4e9463505d487d1a593fce0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-DC46797FD0.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "cce7387eb3e76bcb47dc6a577caad1c6da60161797aa5a8e7c16413c029c3f5a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-DC46797FD0.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "8d54904f24a72d9d5157bd4ba9d736b584e21d15178add56574aba83ed046873"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-DC46797FD0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "fa6a1c505e8e7ee0480e2d4516ccefad3808bd10fe71dcde209ae04113669fb1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-DC46797FD0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "a9b35512747dd5a446a8342c4d150445631c4d33ecfb4ba2d5b4ccbde26c1bc6"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-DC46797FD0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "e16023c7e1ba93f71e980ee248d0edc3b7e2b407774bb37e99c304da2c1abebd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-DC46797FD0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "43b01b97b3ab1f2a37ef7ecc89a7c20df84a331eafe4d00ea4ac86aec183cc46"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-DC46797FD0.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "48dbecfeef71019cd980351e16eb327a0cfe33e990a5c5364f999b2c438b6151"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/05-XH-73E5D2F5F5.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "e79f09a579e9546c8110db9eb228ad15eb84d17f859cd0af5f98bbd48638a2cd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-73E5D2F5F5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "deb975cef19889fa2d7ae16b6d29f55d3182018a76555ece3a06b7b1fa0f4c4e"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-73E5D2F5F5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "ff277c75c01c32038104aaef6a32098dbf386442449f8c576eb30496949c53ed"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/XH-73E5D2F5F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "856a7c6f9db8ffea600009460baaddae0cf9293004ded305c91247aca82ee490"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/XH-73E5D2F5F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "4b00b2069eb1df2ef04c3be9260ff7f081644d430dcf944d472d09f3c2145b4e"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/XH-73E5D2F5F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "e1c33997eaef473bb92031899dd1a106e5054b645b9cb9493be450f57131d6c6"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-73E5D2F5F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "aca4ae2c7a7006bb640f076114d97de092ee90c8cc9ab81950c71c1f22f461cb"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/XH-73E5D2F5F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "47c5d3eb2331c98bfa9fc52add63bad0af26bccd9b18233c3d7b46c74e78ada1"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/06-XH-8240A32266.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "3c5439fd9cd943a0385f0fa185b929ecea12909ec3a67087dee3c88b0cf25e12"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-8240A32266.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "fdffcb369e7973fe4fd5de8743f41d40d0d6352bdb49b17f32b44e6a3ea50aeb"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-8240A32266.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "5a9adbd51416f5079c9ede890453fb64606fa5be08a8a123ae6493ce2b04969b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/XH-8240A32266.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "c34800557ec631b1dd5dc0b033254cb23692b957e911fdc11e116b34bfdaad18"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/XH-8240A32266.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d894b1f248aa42e4a1e3cea95097772bb3e0394249f29dcb8f5dcc418f9c0fb9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/XH-8240A32266.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "fdb565db2d80754b98ed16e2259ce6ad41deb46bc7521590c7840b6d157e2919"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-8240A32266.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "cef16a8ee6f4604ebd6779bcf8d287b1585d5cee1f6f1f6955dccaed0470f7bd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/XH-8240A32266.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "507cb453c9dcfd588481659335eb3e84d030e95550dc69d85c318e54dfb3f96e"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/07-XH-4C3C501884.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "d1b2654f9fe4bcbea13291ebcbd1fbc5d6722a5e05e8187e43f655a32b523534"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-4C3C501884.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "577a1f37d8273191771e0537c114926b8c7208442c539347dba226b012024869"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-4C3C501884.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "3f34d5c7fc6e2525143cf3b20578f0c520a5d433318ef4ccc3fdea1bc1b6a001"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/XH-4C3C501884.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "e27ecc10248f48269c9c1ca1527fb61ad47ccbc196a0288b2320b8677bd64fdc"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/XH-4C3C501884.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "5ac38933d8f63e998e2b8d934404ccf353e4251706bc66c50b7ca7ac5d5d94bc"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/XH-4C3C501884.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "55026ce86579a3b7c10b13b46aed62d2ca03ad822a87ce5337219ce73298d9d9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-4C3C501884.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "30b2422e05f0ffb295055d8bfdab2668344075010377da22129093b31c0670c0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/XH-4C3C501884.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "caf53c6649b0ad20f51dcd8bd718dc4b2bc6a045d06838a5e79f750ba1c92edb"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/08-ZH-E4E692B6F5.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "32526a77feead9b0ca176b739983e593040316e127b32092f6779f02c136dc65"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-E4E692B6F5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "ecd071b4d4ed215b7beb06f5db3b80f103b7fc13afc4768d3cc617294cf32273"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-E4E692B6F5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "28a5456262d18fa24a88b58a24fc112dd48c8983c10b1def1c78ea95412de971"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-E4E692B6F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "32ae0ddec34b93957fbf03123ae7545f407af2e84f86802551164c27d0e181d9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-E4E692B6F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "a80f5c295b5961c4dc09d081ac545bf7ed1fe67e4e45d2031b178fcb8189420b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-E4E692B6F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "6aca7829cf8857c54c1261f55a6f97ecb0de77f72c2018b428394593e8cbbdd7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-E4E692B6F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "db637f312c31e12d38768c906ac4a0f7d9c82e1ac46acd724010de128bf3e3c3"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-E4E692B6F5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "b699b11e8f187952672b8ed1663b9a39af764f9426a72f9c6cf57a0ec3581c5d"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/09-ZH-7E9383A1A9.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "cd0b6101500b8bee8943bc69da8d1880b95434eba40f1d440366e77237821ca8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-7E9383A1A9.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "84a9b8a599ab798e97e28edb832d19ff0899c76c44386ebad65c937a6411d396"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-7E9383A1A9.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "53060e32a05dbb242d47f840458a5d0fcad8c7c112af135c7de6373f2fe98ed8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-7E9383A1A9.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "cf0c7dd57ce616462b2d573271e8c53beb25256138a521a527890be3f64b4d91"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-7E9383A1A9.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d7564199012ef6aa9f239428ca83475652145e27c9ff3af4eb985c4441f82af1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-7E9383A1A9.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "5ee30ef525396d5d5fa746d0d9d6f9b65b29f2695f8860a64429eadfbc70e344"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-7E9383A1A9.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "3c6aed6dfbc046c3d8fff1e78fcaa771efb58aa6cc55a438a5d71a23a7f1e589"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-7E9383A1A9.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "45c894cdb9d2cc53e1d8c40b0c5197fe0588802313e1c9583cc462467c10303e"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/10-ZH-8636B35D72.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "b46d3ac99eb6e05b3b730871fdad78e00ae1780d9eaf54a0dcedfe8b30b4c192"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-8636B35D72.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "ad06d59073d9cdc8d298d3868b3cea98fce46b78d78fab8e8f7e6c20262e54d0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-8636B35D72.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "0fe94934550d4c6cd84bc4e519c524ed634236cca35035d0cfe8783b1edfdcde"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-8636B35D72.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "cedb08937e85b7e1052e646d5db347d6121280ae15bc86107436121f71f430d0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-8636B35D72.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "6e8d81147e2e4cb3abb9fc7bcdcd8a76ee0c5a7942fc353a3a06480e1ae23ddb"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-8636B35D72.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "40735d4478aa39140101353e46001e7d40ad244f1af135148e99b53e4608836c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-8636B35D72.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "b48ed917d7b3d7ff1a66bdd1c2aae72da0ae0186ff68ebbef165f0830ebe6d05"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-8636B35D72.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "3f23a33f759f0bc221ae82ed68cb361e1336e72958e75281c7bd383f598fd034"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/11-ZH-FC7D26F1F1.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "99eea8034d9fab154b6910dcbc683aee82340eb907083a1873703892a713260a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-FC7D26F1F1.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "694ec794641810071a4f5f93183fbfd0e14c6026a6110eed934cf1dc54ffab87"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-FC7D26F1F1.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "2947ec00cc38abeb111df67ad68d5bbec7f193b36b422c0c729d13d4cc52ad0b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-FC7D26F1F1.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "5ca19a10c384db85704e671d46d0b07295f5c7c489b3f09eeb879c589f947503"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-FC7D26F1F1.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "66b51f9794826a9f4a070b6c613186f432d87633cbf688a75a5f46b6e0b92b5f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-FC7D26F1F1.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "fdaf28db4069ab7c208d13188290909b59523620fe1016bab189403c9bf956c7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-FC7D26F1F1.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "dbbaafb5271d5b3d5eba90e242b35e17f75498317bb0f0e8eed087906789a8e2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-FC7D26F1F1.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "87e04e4213730fa962f1e58e4528cd6041585f980f68b6b6558cb46b50600b5f"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/holdout_eval_v8/12-ZH-2C84CA725F.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "55a7a0d402950597fd4defd5154255ff224275e50e361149fa8f8288fded706c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-2C84CA725F.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "e7426bc8881c9d5070830a2d623dcc6c9b00e96d6496ccd9ac082457f179208a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-2C84CA725F.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "8b7a0b0767f58d5090087b8d4ceab624fe5e366f841e38777da7b0a33d07eedd"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-2C84CA725F.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "87222039fcc494480f28b75c2a4ed809328bc104e1212a1c0fd02e0b091e9cce"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-2C84CA725F.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "b6130e894f7a320fd8f4b7ae299a90bebe65b02a2d4086ed3383c56e7171b8cf"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-2C84CA725F.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "4f82767789c0648f1e67c858403fde78cf1cab08e2edbc8ed9ae2c4d98708b78"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-2C84CA725F.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "32787d49def7d23dda8d0b3bfd4ef02d86155423e525b3a3f2610b05d588e860"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-2C84CA725F.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "068259261ea89dccbcd709d56d78c56ed83f64762125ab5bc8bd6d684aafb5b1"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/13-ZH-CA95434B15.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "e64c02ef22dcbcca686e89820b6ac53dab93982fc7241c54d41c18cda3760697"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-CA95434B15.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "b52f2fc5b94dae4c66715e9821f8548ced4fe79199628bc45171365c745fbf7b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-CA95434B15.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "d1c13f3fd537785b059fb5594f5783d92dd272cca392921d669854e8e8b9aaa2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-CA95434B15.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "45d4b76c1b2104b836a6f8caaafb1e4cc2043c7e2230110391cd975528c5ca5a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-CA95434B15.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "8fab8ce3d20ecd6c80529f6f2a4806f11f36418158a6b6645f57cb9b6e6f175d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-CA95434B15.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "67fb9d18e93489050f1a1a24127e5c8e2e275011e675ae6e6d91cd99de920299"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-CA95434B15.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "b67269ef0222758879e8c480ade73ae439fd1a13732204536d87d5edef99bc02"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-CA95434B15.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "8d078eb3cc6552615de618e60175d67c97dbeeb49b6e9fd76c2445efbf992b6b"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/14-ZH-83D664652C.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "4ef7d043283702fc21e140c81a67326057efa44ccc43594d5044b63be375a196"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-83D664652C.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "b84047d227c83d1e5fcf388ddb2f62f78c9ee734538a72a76aa21433b8814f14"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-83D664652C.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "6dfc74e5bcbc39e936c4976983105196b76a7dabd6d2484a9c272feb768c383c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-83D664652C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "62dbd842dba876d1cc7f3ab923e836437839c2683cd982e6caebcce55dee191d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-83D664652C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d0d379b7b211a58666998ce0ea66e6d117fa66b6a8fe9ba1eda6c7d6ab851f7d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-83D664652C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "43957e8bf5b2ee1c4fdbae27aa8326c806bcb14a46d22cf9f02255cfdd09c502"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-83D664652C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "f10f64b878808a9ceb395e1f3db1cdf25ad92f55c1331089c27bb97deeb105df"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-83D664652C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "daab68a98b44003f88200daadc387c2995b740be502d4bcd485830af2b862abe"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/15-ZH-CAC8C8604B.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "afd8e72b7b1ae555aafad78ef186230d77c8db6175db9a3744ee252fc05f9b99"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-CAC8C8604B.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "da8d0641153d383e1415f77dc2b3dd49487cdd4891bdcf73db5146bd7c2fdb28"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-CAC8C8604B.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "8efdc704715f596243f29aad00d52ab4dd48cae9599cfc6d99757ea1cffc605f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-CAC8C8604B.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "17d2237e66f9d9081262fd64e7f78613f0b5d0bc80ee08288d4c9a52379712b2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-CAC8C8604B.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "699c7cbfa8c17ad1d74df8aac787fb7192001c64bed13241e3bf7b94133e4be2"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-CAC8C8604B.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "ef71a3434227aec70352e84c1d979932b902afbbc9095e0bfab1559b6190e87b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-CAC8C8604B.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "43b6e1e87a422b267df60119e230b0d87ef6fae135c607bc5b232d3799771c6a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-CAC8C8604B.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "8497570fa3967350b553bea86c8889ae00e765a6bddd5c1c66fae8e254737fbc"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/16-ZH-43C5CFC49E.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "4df886fa45cf59fb9ba7fa0b656d62c38ca59ad4405ebe9b9dfecd7b2b4d76bc"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-43C5CFC49E.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "6b21b03971aed4790bc83763e84132239fd5aeef897bd312fe4d4887facdb188"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-43C5CFC49E.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "09ccd886de5a560b62577a4b760d1e76ac06d4d46fa831db687ae7f818ca6268"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-43C5CFC49E.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "46cb5b530e04c73b0791fe81b2d60a946f8a87357713b6f953292a674edacf02"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-43C5CFC49E.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "00faa164f687afcb031448e9dae40ab97c787ec4e2b3ec5b9ad26da49ee7d1cc"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-43C5CFC49E.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "641635031f60cd46ec6bd0f3c2007dd9a28a6296d991e2eb7c1649fb1e5eceea"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-43C5CFC49E.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "2dee2fc8eb55319d00d220d81eec96c273e04287f58884acab3ee902054d82b5"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-43C5CFC49E.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "f684cd1181f3f1e58398e0610428b01cb505ca119851a5ac8f1c7863bf464c97"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/17-ZH-3F74B4A3BD.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "e45bfa3b7040a816ecc8a999fec69b7bc3cd3b55212e636bdc3798ce1a02a8d7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-3F74B4A3BD.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "980f247e551ebc9a416ec8870fb5bf00bbcdd4f78474eb250aefb521c946f138"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-3F74B4A3BD.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "e487617dae34a73f6bb3975953c6d7ba3fe5ab04eb8f69a722251ca505a0ada5"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-3F74B4A3BD.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "74683cc7d367a0dda547a0704ce5e4d40110c271e5c3d6d02f0505839c88336c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-3F74B4A3BD.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "4a2633448f062a08e4c69a884018fcf637dc14c8b4792690e0de8edeaca41e86"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-3F74B4A3BD.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d0e3e95039257d80f00d0ac48937fc3a65ebe0908c60d08512c9d1ae7ad0cfea"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-3F74B4A3BD.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "17b4618285bff7954e0343ce8181ae995dcfdb03c15cef528849296fe5fbdd46"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-3F74B4A3BD.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "32c7edf18217b5d1b8728506a90f812879e99fcb438177c0ada0f7987d9db025"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/18-XH-CDDC89993D.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "471056698b7a78a0db3f45f2eafc3c251862bd64b47f7eaba994737a36e56fd6"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-CDDC89993D.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "cc4d9058bd6ec2040fe4634cb1ff4664d28c5808d8c7af10aa581f3ccf825ed0"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-CDDC89993D.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "acbda628976063800dcc8d223600833ee72e95951a8236374cdbeb3fd70a0e0f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/XH-CDDC89993D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "fc66229e840dcf33b7568aca0eb01786ef23a680f4d8cdae1c5b64cdd36af0c4"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/XH-CDDC89993D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "89a458879c35c20b0112979641c706cd9d8acef2cfa86940c3b17dc07bbea0f7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/XH-CDDC89993D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "0c56dc12f26acb9fa5dc6dae456fa8d3dbec27276bc7421be8c7fb510d57fa37"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-CDDC89993D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "529ea278e19de14ebf9f61ef29aa6324ad9d6d003a0c223281e2d919334098c7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/XH-CDDC89993D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "fe308420aee154127848cae0888a79f51b0461397e953d325ea12fc4cdc02062"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v8/adjudication/19-ZH-F53A07903C.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "2d3750258dc1f65fd275b6807862b18fd665a17d3ee3b8d040cacc2cb12dbb3c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-F53A07903C.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "1681ca4d973d0a1c1a196e7b38397c6fcc77467456a50fb54840c6b6e155848a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-F53A07903C.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "39bb727ba77f43b1cfb77b6f1eddadd4cd97ea1ae314eb55a440337c147482e8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-F53A07903C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "61b82aac8be244ce40cc93ce66fb14da2a55e67ca2bdbd2d783deffd784565d8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-F53A07903C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "bbb352fd30b41b5ea84f75c5398c25c9fed517b3ba196a2f0e6c7bb0cdde53fe"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-F53A07903C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "138f5eb4e542124f93174be106a4c5b43c9826b61660ca37de637b5967b5ecf8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-F53A07903C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "f8f46e60efc50ac11371bd3a818632e9b83a648e42feaf3ccabdfbbd07d6857f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-F53A07903C.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读主张正文及争议判项的consequence",
+      "sha256": "89f975adc0e0b9eb4524447caca2d624f2762d3a30befc9b6d675f73ba3bed15"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/adjudication/20-ZH-951002A577.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "f67fd3256f66dc6057277c1cdef050fe2551540672c0653cb4f2c96ad8333d9b"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-951002A577.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "4266c358e4716c187738c05c529d58b919a081c42aa2b14535749fac63812638"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-951002A577.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "da174c174db323eabb69be01a36fccaa2da94d98f9444a054f6dbf69555a3cae"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-951002A577.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "9304c149cf11255095d21896b2880bd89753a11e641d03053c02bc97a6792a05"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-951002A577.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "bf0721d4a5cf03c9ea625dac2087150ab7db8a59e0a42538f3505e44f47a9de3"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-951002A577.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "5af186142e4c3d725e9220603d79e5f2759b64d5a56b884898842302cf5f4ee9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-951002A577.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "00f3a302b38b7f35a845142e9ad36184b9703239db2c7a28b328bf2ba6593686"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-951002A577.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读主张正文及争议判项的consequence",
+      "sha256": "7a3df65783f25294807f74a0431d504bc0a560b315d8aa75e58c86ae79c6d835"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/adjudication/21-ZH-69BAECA0E5.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "e583f807fe1ce201ac88516622ef6feabf718aeff17fe1ea4a08d36a13fe46f9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-69BAECA0E5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "171993ad1a1ae882979cff56858805152f9f69a0a74f4cd06a79feee6e30c9e7"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-69BAECA0E5.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "6626fa7602a11bfac3c25fa08223ea53fd4b595c7714c1d51cd1f9e3c7da843d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-69BAECA0E5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "942567f59cf0ca0e54a864bdd743f37b3956096e71bdf2ea877ae35b397ec79e"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-69BAECA0E5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "c2029a311fdb3a6e401bfe9bcdad85f1ab3acaaeec5d54d104aba6db9bce4018"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-69BAECA0E5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "eedb03fcd021ae191bd8ebcbd13f3a21ba9baefae45455261a3ee5aabe885ea8"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-69BAECA0E5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "2cf2786e72d6f33eec8ecc6118e5444fdbeccd75373326653f806e5f5be17354"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-69BAECA0E5.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读主张正文及争议判项的consequence",
+      "sha256": "0d0db94b5e26b75ff1a0191ebc96e87139e39a58d12ae5f1971417e45e96472b"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/adjudication/22-ZH-5A222D53F4.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "30f38aaf43424893e5ba7c9f113b6d3aaa985a525ce2281051f5c646f23d0a4f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-5A222D53F4.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "4930b786a1f96b7fe661211333d4df063c320dd6939beacb3131a6606a1eeb70"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-5A222D53F4.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "bca4b20355c3600582c3600575e364bfd0233b2a8ef309385ed9abb1eec4b9cb"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-5A222D53F4.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "26ca107b5e51dcba404761630853cbdb3f6efcff7c6a683a8a2e19ac9ac3982a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-5A222D53F4.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "171ebc6e46ec99386f1c613f72de552ebb88742ef0cdad021ee08933a7839574"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-5A222D53F4.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "ee69c3971d0186e2dc72685488f34f4df05fed7aab5b9f00e0345f836e3ab026"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-5A222D53F4.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "ff478965d024fb98626fa6b1996a83f3af23c86ebfb748936566ddae68903866"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-5A222D53F4.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读主张正文及争议判项的consequence",
+      "sha256": "a942110e8e9264726e5dded09154fa8633b3152639a9069956d3c21174165228"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/adjudication/23-ZH-647BA97D3D.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "4b17a5eda744385b1472efa231f94d86cacb02d311d6a45fa4bd42ef4d6a350f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/ZH-647BA97D3D.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "c9f743618784d461b0a3c20658351b21d4215d7b6476b7d97a37780255908d4c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/ZH-647BA97D3D.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对",
+      "sha256": "8b5703598e0d8b2bac5851d65a7cb1ed210b19bf60ac1754b1c1112c32701f7a"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/ZH-647BA97D3D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "108e0b8138a014bc988ab4afa8f7308a10f9459ee50388b8b9f105ed42a9d672"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/ZH-647BA97D3D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "9d4116447f243fb6fd2cd9b3663e86cf915d7af19574c017aee0c3ad4c3c5d2d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/ZH-647BA97D3D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "d72cc6c082dc7722f9ce7847a000bf67ae0215122d642dd25efe4182233c1daf"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-647BA97D3D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位",
+      "sha256": "121139acc2bd2f77bd0cec01bb39e7302a4353e3ad4815281e9489448c908186"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/ZH-647BA97D3D.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读主张正文及争议判项的consequence",
+      "sha256": "6298570377d6d243ca1f2570e0a52840d865866ac522459a3ac43249e1e9e3d1"
+    },
+    "input/repository/research/A/20261212_language_study/analysis/main_v9/adjudication/24-XH-BEDDBBA115.json": {
+      "scope": "完整核读target_check，按原coverage逐项并程序核对各稿散列。其余裁决字段按争议点定位",
+      "sha256": "8f08c0a5b2e644b6f31a309107cf70c29a3c8c3873e0703270e641a3f49975eb"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-BEDDBBA115.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "720a8d224ca0c58d0d18d9986a9a58c566739716c58f74dd780c62b976f60efa"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-BEDDBBA115.first.json": {
+      "scope": "全文核读语义稿。覆盖process、全部claims含范围与依据异名字段、引文内容、research_value、uncertainties、questions及状态，位置与元数据程序核对，核读问题栏",
+      "sha256": "9ed248de3f4622411f2037c0191d7d5091adaec47908e3a51d6d6d5b529a74ae"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0/XH-BEDDBBA115.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "7a82a1cbfe526fb929bf683a186251b34f7cf440ab0da09a7bad237ad606be4d"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m0_extra/XH-BEDDBBA115.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "e1192182cc95b5a58cf548b5959dcd45074526f475618a3033ded18018d818c1"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m1/XH-BEDDBBA115.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "391118937570b0ad595cb5792bfab1f7b40e2fa853941f0e68a2dfe207415d79"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-BEDDBBA115.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，核读问题栏",
+      "sha256": "de3a3ad438e7fd1b3e4921143556ca16f2ff7f72655b9839ec6ae3a0b4e0c68f"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/reference/XH-BEDDBBA115.json": {
+      "scope": "程序核对文件、作者、时间、引文、输出、参照与裁决项目数，部分语义按例定位，本篇全文核读语义内容，核读问题栏",
+      "sha256": "2d330f49f0a536f806944f5d9f6a9ae137afecb47869925336d8371d1f38b8b9"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/primary/XH-35F27DBE5A.first.json": {
+      "scope": "评论27与主帖的主张、归因及提问定位",
+      "sha256": "e1c7d63d754b4e463cbab1614b4e2e6250022d6b450e5a27ef0f6da70df9ac5c"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/independent/XH-35F27DBE5A.first.json": {
+      "scope": "评论27与主帖的主张、归因及提问定位",
+      "sha256": "f1c16976f1ce5138d51fe81dda46afba12f2f7a932c4bde7d6960a3d1ec3b406"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/XH-35F27DBE5A.json": {
+      "scope": "评论27与主帖的主张、归因及提问定位",
+      "sha256": "e88e7d668b479d5b7c24f78fcb7cc6be0e6141f2d425f1fb6e6d61237529b261"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-91A3B44E4F.json": {
+      "scope": "九推语义及时间边界定位",
+      "sha256": "ad27a846d927d63e73e1e313fdcc5bf15b8a61e4b4f2950c4d3afd12ca13bb53"
+    },
+    "input/repository/research/A/20261212_language_study/outputs/m2/ZH-8CF1AC61BC.json": {
+      "scope": "九推语义及时间边界定位",
+      "sha256": "d7532db14594e15ba9027e36df7a83f559519e772ddb91da0706088c55d7da9f"
+    }
+  },
+  "A_materials": [
+    {
+      "phase": "dev1",
+      "position": 1,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CDE7A7A7B5.json",
+      "topic_and_check": "数据分析岗位供需。低门槛与高薪可能属不同职责，有付费引流。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-CDE7A7A7B5",
+      "title": "数据分析这个岗位现在前景是不是不怎么好？",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 4174,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 2,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CA86622CE8.json",
+      "topic_and_check": "研究生收支。区分预算假设、问卷、奖助与个人转引，覆盖与金额会随学校年级变。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-CA86622CE8",
+      "title": "研究生补助有多少？考研上了研之后还要问家里要钱吗？",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3575,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 3,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-8FD134B694.json",
+      "topic_and_check": "券商招聘分层。全员均薪与校招岗位分开，T1范围与广发数值冲突。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank"
+      ],
+      "source_id": "ZH-8FD134B694",
+      "title": "券商薪酬&amp;稳定性排行榜：从夯到拉，差距比你想的还大",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3030,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 4,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-9994131291.json",
+      "topic_and_check": "北大软微二战。前帖线索、模拟未知或重复，复试抽中项目题是作者自释，备选不等实投。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "language",
+        "research"
+      ],
+      "source_id": "ZH-9994131291",
+      "title": "26二战跨考北大软微408上岸感想",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3554,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 5,
+      "file": "input/repository/research/A/20261212_language_study/inputs/TI-48550F779C.json",
+      "topic_and_check": "复旦夏令营求助。后问参加与否，无回复确认。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "TI-48550F779C",
+      "title": "在下统计专业，请问复旦大学数学学院夏令营难吗",
+      "selection_stratum": "short_comment_rich",
+      "comments": 7,
+      "article_chars": 50,
+      "comment_chars": 141
+    },
+    {
+      "phase": "dev1",
+      "position": 6,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-B84C9CCF97.json",
+      "topic_and_check": "第二位博士的自述、导师转述首位离开及夸张修辞，评论15的硕导与博导偏好相反。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-B84C9CCF97",
+      "title": "导师是怎么看待自己的第一位博士？",
+      "selection_stratum": "short_comment_rich",
+      "comments": 51,
+      "article_chars": 257,
+      "comment_chars": 1303
+    },
+    {
+      "phase": "dev1",
+      "position": 7,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-E00120D9BF.json",
+      "topic_and_check": "考研日记。标题双计数，正文仅本日状态，评论鼓励不能证明上岸。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "XH-E00120D9BF",
+      "title": "保研失败-17天极限考研（第71天）",
+      "selection_stratum": "short_comment_rich",
+      "comments": 4,
+      "article_chars": 75,
+      "comment_chars": 62
+    },
+    {
+      "phase": "dev1",
+      "position": 8,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-AF997F4EC3.json",
+      "topic_and_check": "国科大格局。假设与反对意见，以并入为条件的预算。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-AF997F4EC3",
+      "title": "中国科学院大学未来会到达什么样的高度？",
+      "selection_stratum": "short_comment_rich",
+      "comments": 5,
+      "article_chars": 132,
+      "comment_chars": 458
+    },
+    {
+      "phase": "dev1",
+      "position": 9,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CDF8FF93C8.json",
+      "topic_and_check": "吉大转专业。笔试第一被刷，考纲与追问范围争议，事后邀请参与工作非转入。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-CDF8FF93C8",
+      "title": "吉林大学某学生申请转入数学学院，笔试第一面试却被刷，是什么原因？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 841,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 10,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-6A5AF0115B.json",
+      "topic_and_check": "交大插班生。满分核算，漏备线代，非硕士推免营考。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-6A5AF0115B",
+      "title": "上海交通大学数学经验贴",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 709,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 11,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-0DA8BB320A.json",
+      "topic_and_check": "准新生问保清华。前两年排名例、校内综测份额、笼统竞赛主张分开。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "condition"
+      ],
+      "source_id": "ZH-0DA8BB320A",
+      "title": "准厦大数院本科新生如何保研清华？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 559,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 12,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-700D9B3FB6.json",
+      "topic_and_check": "AI与数学博士前景。假设推演及具体未来预言。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-700D9B3FB6",
+      "title": "2026 年在读的数学博士，是 「49 年入国军」么？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 926,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 13,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-0B9657D14E.json",
+      "topic_and_check": "实习撞营。先交涉再保毕业，九推补位是建议，无发生时点。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "ZH-0B9657D14E",
+      "title": "夏令营和专业实习冲突怎么办？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 107,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 14,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-3DAEF65894.json",
+      "topic_and_check": "跨保统计。校内综排第一与目标校考试有别，他人成功不等本人结果。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "ZH-3DAEF65894",
+      "title": "怎样才能跨专业保研到统计学？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 130,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 15,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-1A8B46F613.json",
+      "topic_and_check": "数竞三次。往届结果和本届预估分开，试卷适配与AI排序相反。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "ZH-1A8B46F613",
+      "title": "如何评价第18届全国大学生数学竞赛初赛？分数线都会是多少？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 541,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 16,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-91A3B44E4F.json",
+      "topic_and_check": "九推口径。系统开至关，另有强者退出解释。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "ZH-91A3B44E4F",
+      "title": "保研中的“九推”具体指什么？和夏令营、预推免有什么区别？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 171,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 17,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-F468F6AAD7.json",
+      "topic_and_check": "论文竞赛。学校、排名、科研、英语和深度参与问答是主张，非个案量表。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "research"
+      ],
+      "source_id": "ZH-F468F6AAD7",
+      "title": "保研没有论文和竞赛会很吃亏吗?",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 164,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 18,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-D8B337D8EA.json",
+      "topic_and_check": "转行数据分析。经历、辅导、示例与求职推广分开。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-D8B337D8EA",
+      "title": "面试问答 | 转行数分面试问什么？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 801,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 19,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-581FBB6AF4.json",
+      "topic_and_check": "双非考研。前1%是含糊希望判断，非实测成功率。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-581FBB6AF4",
+      "title": "双非一本数学专业考研去985大学数学系难度？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 97,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 20,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-6D55B6C893.json",
+      "topic_and_check": "学硕专硕。科目、成本与能力建议，有量词差异。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-6D55B6C893",
+      "title": "考研，请问专硕好还是学硕好？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 65,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 21,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-B000AA039A.json",
+      "topic_and_check": "毕业后评价导师。主观指控与未发生的例外要分开。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-B000AA039A",
+      "title": "你怎么评价你的研究生导师？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 430,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 22,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-57FDA29DC3.json",
+      "topic_and_check": "口语逆向串题。正文只有话题标签，缺方法。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "XH-57FDA29DC3",
+      "title": "复试口语别慌🥹学会逆向串题一周就能拿下！",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 99,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 23,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-7BF25508E4.json",
+      "topic_and_check": "吉大数学与工科。反问的就业比例不能当清单。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-7BF25508E4",
+      "title": "吉大数学强基和211比较好的工科怎么选？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 61,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev1",
+      "position": 24,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-97CE55B03E.json",
+      "topic_and_check": "厦大分析题。公式缺采下只能恢复部分证明方法。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-97CE55B03E",
+      "title": "厦大数院夏令营考试 分析方向",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 250,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 1,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-9DA43639E7.json",
+      "topic_and_check": "SQL面试题。22千字左右，转述笔面试、类似题、示例与代码条件冲突。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank"
+      ],
+      "source_id": "ZH-9DA43639E7",
+      "title": "数分面试-SQL篇",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 21819,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 2,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-A6ABB30896.json",
+      "topic_and_check": "浙计两次考研。第一次复试后落选，二战拟录取，重启时点与既有积累。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "language",
+        "condition"
+      ],
+      "source_id": "ZH-A6ABB30896",
+      "title": "双非二战396上岸浙大计算机本部",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 6486,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 3,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-871521A92C.json",
+      "topic_and_check": "实习求职转考上交。职位面试失利、分科备考、实考与自我预期、录取更新。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "language",
+        "condition"
+      ],
+      "source_id": "ZH-871521A92C",
+      "title": "26考研六个月极限上岸上交计专回忆贴",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3498,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 4,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CAEB5792A0.json",
+      "topic_and_check": "跨考计算所回忆。考虑多校院所、投百家求职、招聘会挤二面准备，二战上岸。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-CAEB5792A0",
+      "title": "26考研二战上岸回忆录",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3524,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 5,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-35F27DBE5A.json",
+      "topic_and_check": "两份offer取舍与后悔。评论27三条路径，南京预告、北京截止、西农放弃不宜并成三份同时可用。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "XH-35F27DBE5A",
+      "title": "保研二选一现在有点后悔",
+      "selection_stratum": "short_comment_rich",
+      "comments": 30,
+      "article_chars": 463,
+      "comment_chars": 1534
+    },
+    {
+      "phase": "dev2",
+      "position": 6,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-B0446EDB22.json",
+      "topic_and_check": "校内资格丢失转考本校。准备缺口、其他打算，评论25另有浙集offer却未保上。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "research",
+        "condition"
+      ],
+      "source_id": "XH-B0446EDB22",
+      "title": "保研失败后极限考研刚开始，还有救吗",
+      "selection_stratum": "short_comment_rich",
+      "comments": 25,
+      "article_chars": 479,
+      "comment_chars": 890
+    },
+    {
+      "phase": "dev2",
+      "position": 7,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-D70BCD2673.json",
+      "topic_and_check": "数院作业。作者选课、交叉知识点与评论者的身份猜测。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "XH-D70BCD2673",
+      "title": "拼尽全力无法战胜🙃",
+      "selection_stratum": "short_comment_rich",
+      "comments": 30,
+      "article_chars": 166,
+      "comment_chars": 830
+    },
+    {
+      "phase": "dev2",
+      "position": 8,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-621E078338.json",
+      "topic_and_check": "自报11份offer和三所校名。策略推销、无完整投递和实试清单，评论追问如何错开。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "research",
+        "condition"
+      ],
+      "source_id": "XH-621E078338",
+      "title": "低排名无科研无实习，保研依然 11 个 offer",
+      "selection_stratum": "short_comment_rich",
+      "comments": 27,
+      "article_chars": 995,
+      "comment_chars": 728
+    },
+    {
+      "phase": "dev2",
+      "position": 9,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-5DB95205DD.json",
+      "topic_and_check": "中科院夏令营解题。数学符号不全，教学推广与题目证明分开。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-5DB95205DD",
+      "title": "2026中科院夏令营完整真题&amp;压轴题答案首发.",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 1,
+      "article_chars": 496,
+      "comment_chars": 2
+    },
+    {
+      "phase": "dev2",
+      "position": 10,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-C6751A1088.json",
+      "topic_and_check": "非数竞赛。备赛、考场取舍、赛后解法，作者分数线与编注有差异。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "ZH-C6751A1088",
+      "title": "全国大学生数学竞赛(非数学类)的一些心得体会（节选自关于大学生竞赛）",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 2783,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 11,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-337392BA6B.json",
+      "topic_and_check": "选导师。近三年学生署名与在读反馈等是建议性信号。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-337392BA6B",
+      "title": "研究生选导师时，如何了解导师的风格和课题情况，找到适合自己的导师？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 1,
+      "article_chars": 1779,
+      "comment_chars": 21
+    },
+    {
+      "phase": "dev2",
+      "position": 12,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-47E9B726F0.json",
+      "topic_and_check": "高中网课推荐。分数段重叠与学习阶段区分。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-47E9B726F0",
+      "title": "有什么推荐的数学网课老师吗？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 1044,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 13,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-0ED6A84E1E.json",
+      "topic_and_check": "北大金数就业。转述、早年学费租房、本人学业及实习与去向登记冲突。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-0ED6A84E1E",
+      "title": "北大数院金融专硕（金融数学与精算方向）就业前景怎么样？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 738,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 14,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-FA45E3A32D.json",
+      "topic_and_check": "保研面试模板下篇。把熟悉成果放首位防被问住，另含课程推广。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-FA45E3A32D",
+      "title": "保研面试问题与回答思路（下）",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 2663,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 15,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-9245A129AF.json",
+      "topic_and_check": "量化择业。三项中选其二号，导师与实盘经验。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-9245A129AF",
+      "title": "应届生想做量化，选择私募还是券商？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 566,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 16,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-2A2362F913.json",
+      "topic_and_check": "动力系统夏令营。自我介绍、修课、自选例子、追证明到时、优营与自释。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-2A2362F913",
+      "title": "数学保研夏令营面试会问到什么问题呢？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 656,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 17,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-A12041E548.json",
+      "topic_and_check": "数学教材。亲读上册、下册建议。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-A12041E548",
+      "title": "数学系大一学生，我们的数分教材是陶哲轩实分析，我的逻辑证明能力很差，要怎么锻炼呢？有没有什么书籍推荐？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 140,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 18,
+      "file": "input/repository/research/A/20261212_language_study/inputs/TI-776DE352B3.json",
+      "topic_and_check": "南科大夏营拟录取。2020称谓与评论问19年并存。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "TI-776DE352B3",
+      "title": "2020夏令营数学系拟录取，请问学长学姐南科大读研前景如何，",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 2,
+      "article_chars": 43,
+      "comment_chars": 53
+    },
+    {
+      "phase": "dev2",
+      "position": 19,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-6646603CB5.json",
+      "topic_and_check": "某校数学课程。年级分布及是否全必修的保留语。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-6646603CB5",
+      "title": "国内大学数学系都上什么课程？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 155,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 20,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-93B808EE88.json",
+      "topic_and_check": "重修查卷。主张翻案，未定分数与意图。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-93B808EE88",
+      "title": "如何评价武汉大学数学与统计学院胡雪红？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 55,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 21,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-6AEA94C14F.json",
+      "topic_and_check": "大工数分期末。缺公式，只余题型和感叹。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-6AEA94C14F",
+      "title": "大连理工大学2025级数学分析II期末试题",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 199,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 22,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-2951FC9E94.json",
+      "topic_and_check": "纯数博士。经费缩减属预测。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-2951FC9E94",
+      "title": "现在还应该读纯数学博士吗？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 65,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 23,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-16F568F9C7.json",
+      "topic_and_check": "小学试卷。标题北师大版正文西师版，多版本宣传。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-16F568F9C7",
+      "title": "北师大版一年级数学上册期末考试？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 41,
+      "comment_chars": 0
+    },
+    {
+      "phase": "dev2",
+      "position": 24,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-8CF1AC61BC.json",
+      "topic_and_check": "九推志愿。三校、系统前确定与开后流程、少数例外。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-8CF1AC61BC",
+      "title": "九推可以填几个学校？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 131,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 1,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-2864BF9523.json",
+      "topic_and_check": "电子科大复试。以靠后名次进复试及最终拟录取，专业题备考命中和英语重组，个人反事实。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "rank"
+      ],
+      "source_id": "ZH-2864BF9523",
+      "title": "考研复试真实经历（全程记录）",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 4399,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 2,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-33446EB3F6.json",
+      "topic_and_check": "数学跨行。论证补课机会成本、不同专业路径与假想面试，跨篇线索起点。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank",
+        "research"
+      ],
+      "source_id": "ZH-33446EB3F6",
+      "title": "本科数学研究生再转计算机或金融？我要泼一盆冷水",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 3073,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 3,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-D7B5D0B7F0.json",
+      "topic_and_check": "英语题库。编号与实题不等，重复题、双场景、MBA、问考官与模板。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-D7B5D0B7F0",
+      "title": "保研干货|英语面试75个经典提问总结！万无一失的面试秘诀！（内含免费模板）",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 8038,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 4,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-DC46797FD0.json",
+      "topic_and_check": "推免流程。校内资格、成绩时点、导师作用与志愿锁定，个人操作与假设对话混合。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "language",
+        "condition"
+      ],
+      "source_id": "ZH-DC46797FD0",
+      "title": "保研具体流程是什么？",
+      "selection_stratum": "long",
+      "comments": 0,
+      "article_chars": 6481,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 5,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-73E5D2F5F5.json",
+      "topic_and_check": "统计面试候补。此前声称学过、被问例子，师生反应与评论解释。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "rank",
+        "condition"
+      ],
+      "source_id": "XH-73E5D2F5F5",
+      "title": "申请统计学，被问矩阵不等式",
+      "selection_stratum": "short_comment_rich",
+      "comments": 30,
+      "article_chars": 403,
+      "comment_chars": 1486
+    },
+    {
+      "phase": "holdout",
+      "position": 6,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-8240A32266.json",
+      "topic_and_check": "同学退学。不同评论者的入组、转向与退出，评论19资源和29就业手续受限。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "XH-8240A32266",
+      "title": "班里两个保研的都退学了",
+      "selection_stratum": "short_comment_rich",
+      "comments": 30,
+      "article_chars": 81,
+      "comment_chars": 1760
+    },
+    {
+      "phase": "holdout",
+      "position": 7,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-4C3C501884.json",
+      "topic_and_check": "进组后想退。换导师建议与双选未定，评论14固定讨论仍无收获。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "XH-4C3C501884",
+      "title": "保研了但不想读了可以吗\n算是提前进组吧，一个多月了，导师啥也帮不上忙但就知道push，觉得自己不适合读研，明年可以退学吗",
+      "selection_stratum": "short_comment_rich",
+      "comments": 26,
+      "article_chars": 60,
+      "comment_chars": 751
+    },
+    {
+      "phase": "holdout",
+      "position": 8,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-E4E692B6F5.json",
+      "topic_and_check": "中科大数学营试题。公式残缺，评论另院无笔试，考核阶段待定。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-E4E692B6F5",
+      "title": "中国科学技术大学2021数学学院夏令营试题",
+      "selection_stratum": "short_comment_rich",
+      "comments": 10,
+      "article_chars": 668,
+      "comment_chars": 239
+    },
+    {
+      "phase": "holdout",
+      "position": 9,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-7E9383A1A9.json",
+      "topic_and_check": "数学方向与导师。一般建议与声称资源如何检查。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-7E9383A1A9",
+      "title": "第一次读研，数学专业如何选研究方向和导师？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 1555,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 10,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-8636B35D72.json",
+      "topic_and_check": "架构招聘。设问限制与现实系统分开，主体与人数须对齐。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-8636B35D72",
+      "title": "菊厂计算架构面试问题",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 1112,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 11,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-FC7D26F1F1.json",
+      "topic_and_check": "应统前景。绝对化断言、门槛及结尾相对优势。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "rank"
+      ],
+      "source_id": "ZH-FC7D26F1F1",
+      "title": "应用统计学用途，及前景如何？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 1267,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 12,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-2C84CA725F.json",
+      "topic_and_check": "读博困境。假定权力与资源，论文建议和退学也是选项。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-2C84CA725F",
+      "title": "读博被导师压榨，被同门排挤，该怎么办呢？",
+      "selection_stratum": "multi_voice_candidate",
+      "comments": 0,
+      "article_chars": 1727,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 13,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CA95434B15.json",
+      "topic_and_check": "导师自述及回忆。署名与贡献分离、指导密度与自主性可能并存。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-CA95434B15",
+      "title": "你的研究生导师是什么样的？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 1949,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 14,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-83D664652C.json",
+      "topic_and_check": "山大数学。过往填报及方向覆盖例外。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-83D664652C",
+      "title": "高考生，想读数学，请问山东大学数学怎么样？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 117,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 15,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-CAC8C8604B.json",
+      "topic_and_check": "南科大宣讲话题。家庭资源与尾部风险是答者论点，不能替教授断意图。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-CAC8C8604B",
+      "title": "听南科大招生组线下宣讲时，有个教授在宣讲过程中不断提到家庭要有钱，是在暗示普通家庭不要报考的意思吗？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 1277,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 16,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-43C5CFC49E.json",
+      "topic_and_check": "学硕专硕。考试、实习、学费论文、量词与个人选择。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-43C5CFC49E",
+      "title": "考研时，学硕和专硕到底有什么区别？",
+      "selection_stratum": "temporal_candidate",
+      "comments": 0,
+      "article_chars": 237,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 17,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-3F74B4A3BD.json",
+      "topic_and_check": "考研教材。本人遍数与择校建议分开。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-3F74B4A3BD",
+      "title": "考研考数学分析和高等代数的资料有哪些？要怎么开始学习呢？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 144,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 18,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-CDDC89993D.json",
+      "topic_and_check": "厦大考研。总计划减推免、校线调剂线和一志愿，避免重复扣除。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "condition"
+      ],
+      "source_id": "XH-CDDC89993D",
+      "title": "二本考研厦门大学，是不是异想天开？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 917,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 19,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-F53A07903C.json",
+      "topic_and_check": "推免制度问答。考研复试指控针对隐含比较，无个案。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-F53A07903C",
+      "title": "如何现在评价保研制度?",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 54,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 20,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-951002A577.json",
+      "topic_and_check": "数学跨金融。十本书与可选证书，宣传不等必要资格。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-951002A577",
+      "title": "数学专业的学生在校期间如何为跨金融专业考（保）研准备？",
+      "selection_stratum": "other_genre_candidate",
+      "comments": 0,
+      "article_chars": 538,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 21,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-69BAECA0E5.json",
+      "topic_and_check": "谈薪。分位锚、月薪与其他支付，中位数不推出P25。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [],
+      "source_id": "ZH-69BAECA0E5",
+      "title": "收到offer了还能不能再谈薪资?",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 936,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 22,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-5A222D53F4.json",
+      "topic_and_check": "校庆。18位主官来自17校，另有副书记，主要负责人不等全部校领导。",
+      "previous": "题目、正文开头及部分重点内容",
+      "matches": [
+        "research"
+      ],
+      "source_id": "ZH-5A222D53F4",
+      "title": "湖南大学校庆看点：清北校长缺席，上海交大撑场致辞，华南理工最给面子，书记校长都来了",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 1162,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 23,
+      "file": "input/repository/research/A/20261212_language_study/inputs/ZH-647BA97D3D.json",
+      "topic_and_check": "金融转数学。笔试科目粘连与院校差异。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [],
+      "source_id": "ZH-647BA97D3D",
+      "title": "本科金融，跨专业保研至金融数学或数学可行吗？",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 67,
+      "comment_chars": 0
+    },
+    {
+      "phase": "holdout",
+      "position": 24,
+      "file": "input/repository/research/A/20261212_language_study/inputs/XH-BEDDBBA115.json",
+      "topic_and_check": "复试经验。本人名次、助理见闻、引导建议、推广与绝对承诺。",
+      "previous": "正文与现存评论完整回读（不指逐字段核读元数据）",
+      "matches": [
+        "research"
+      ],
+      "source_id": "XH-BEDDBBA115",
+      "title": "我复试第一啦～ 分享三招复试稳上岸",
+      "selection_stratum": "broad_remainder",
+      "comments": 0,
+      "article_chars": 1006,
+      "comment_chars": 0
+    }
+  ],
+  "extra_articles_body_read_in_full": {
+    "ZH-4374714066": "通用时间线、个人面试细节、简历建议，缺逐校过程",
+    "ZH-7969260FB5": "分段定义加中大旅院面试和地资所取舍，未点明两校结果",
+    "ZH-C8E4563F74": "挽留本校生的一般机制假说、反向风险与营销，无个人项目轨迹"
+  },
+  "extra_articles_selected_ranges_text_half_open": {
+    "ZH-230F05FA6A": [
+      [
+        0,
+        4025
+      ]
+    ],
+    "ZH-5344221920": [
+      [
+        1980,
+        2225
+      ]
+    ],
+    "ZH-2A7835FD64": [
+      [
+        870,
+        1390
+      ]
+    ],
+    "ZH-DA4AFAA711": [
+      [
+        2660,
+        4500
+      ]
+    ],
+    "ZH-CF7E89645F": [
+      [
+        0,
+        1681
+      ]
+    ],
+    "ZH-E3D4B25BB8": [
+      [
+        2530,
+        3460
+      ],
+      [
+        4100,
+        4320
+      ],
+      [
+        5220,
+        6800
+      ]
+    ]
+  },
+  "other_first_batch_examples": "另核过batch1_context/diagnostic.json下validated_candidates五条及所列摘录，其中ZH-230F05FA6A直接回原文。"
+}

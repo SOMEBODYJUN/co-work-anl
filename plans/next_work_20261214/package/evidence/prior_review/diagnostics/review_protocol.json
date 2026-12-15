@@ -1,0 +1,56 @@
+{
+  "user_requested_model": "gpt-6.3-astra",
+  "user_requested_reasoning": "max",
+  "user_requested_context_inheritance": true,
+  "tool_constraint": "Model/effort overrides only supported with fork_turns=none; full inherited context and overrides cannot be combined. Shared briefing, exact source paths and batch results supplied explicitly. Disclosed to user before spawning.",
+  "batch1": {
+    "agents": [
+      "batch1_a",
+      "batch1_b",
+      "batch1_context"
+    ],
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "max",
+    "fork_turns": "none",
+    "briefings": [
+      "REVIEW_CONTEXT.md"
+    ]
+  },
+  "source_snapshot": "2c8b71d7191aad318ff9a8003a55bee749741953",
+  "scope": "Interim A/B review, not new complete experiment; original snapshot unchanged",
+  "root_replay": "final_joint, final_decision, final_conditions: 22 saved outputs byte-identical. Independent enumeration 313 rank groups, 262688 allowed states,48 language profiles also matched.",
+  "batch2": {
+    "agents": [
+      "batch2_a_challenge",
+      "batch2_measurement",
+      "batch2_math_use"
+    ],
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "max",
+    "fork_turns": "none",
+    "briefings": [
+      "REVIEW_CONTEXT.md",
+      "BATCH1_SYNTHESIS_FOR_CHALLENGE.md"
+    ],
+    "purpose": "Challenge first-batch claims against original files; deepen current A inputs and B measurement/math/use; reversible diagnostics in review copies only."
+  },
+  "batch3": {
+    "agents": [
+      "batch3_objective",
+      "batch3_execution"
+    ],
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "max",
+    "fork_turns": "none",
+    "briefings": [
+      "REVIEW_CONTEXT.md",
+      "BATCH2_SYNTHESIS_FOR_FINAL.md",
+      "output/A_B_Review_20261214.md",
+      "output/Next_Work_AB.md"
+    ],
+    "purpose": "Bounded challenge of objective conclusions, attribution, event order and executable continuation. No new study launched."
+  },
+  "total_requested_configuration_reviewers": 8,
+  "all_batches_complete": true,
+  "deliverable_status": "Final integrated review after third-batch corrections; next study assigned in text but not launched."
+}
