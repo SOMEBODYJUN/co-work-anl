@@ -13,6 +13,9 @@ PROTOCOL = Path("research/topics/dd2/DD2_FINAL_ACCEPTANCE_PROTOCOL.md")
 CHECKLIST = Path("research/audit/DD2_ACCEPTANCE_CHECKLIST.md")
 PROTOCOL_SHA256 = "159bb4a947417f6b06cc0a611384603a24c9818be562b0c3cdcadfc473b39a33"
 REMOTE = "refs/remotes/origin/main"
+PPA_REMOTE = "refs/remotes/origin/research/ppa"
+PPA_IMPORT = "0afae07409d11733d0d268b8daa5f04ad235ee3c"
+PPA_SOURCE = "bc5d3669f87100abaa205bcc2d343649de3e9c6f"
 UNCLAIMED = "待认领"
 
 MAIN_COUNTS = (10, 10, 10, 10, 10, 10, 10, 8, 12, 12, 10, 12, 12, 12, 10, 8, 15)
@@ -152,8 +155,8 @@ def bullets(text):
     return re.findall(r"^- (.+)$", text, re.MULTILINE)
 
 
-def git(*args, optional=False):
-    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+def git(*args, optional=False, repo=ROOT):
+    result = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8")
     if result.returncode and not optional:
         raise ValueError(result.stderr.strip() or f"git {args[0]} 执行失败")
     return result.stdout if result.returncode == 0 else None
@@ -229,12 +232,11 @@ def verify_staged(rows, active, expected, remote_ref):
         raise ValueError(f"先 push 前一项并核验 {remote_ref}，再终结当前项。")
 
 
-def verify_history(expected, remote_ref):
+def history_signoffs(expected, revision_range, closed, repo=ROOT):
     history = git(
         "log", "--first-parent", "--reverse", "--no-color", "--no-ext-diff", "-p", "-U0",
-        "--format=DD2-COMMIT %s", remote_ref, "--", str(CHECKLIST),
+        "--format=DD2-COMMIT %s", revision_range, "--", str(CHECKLIST), repo=repo,
     )
-    closed = set()
     for patch in history.split("\nDD2-COMMIT "):
         removed = re.findall(r"^-- \[x\] \x60([A-Z0-9.]+)\x60 ", patch, re.MULTILINE)
         closed.difference_update(removed)
@@ -245,8 +247,30 @@ def verify_history(expected, remote_ref):
             if added != [next_key] or not subject.startswith(f"DD2 {added[0]}: "):
                 raise ValueError(f"勾选必须在单项提交中完成，发现违规提交 {subject!r}。")
             closed.update(added)
-    if closed != {key for key, _ in expected}:
-        raise ValueError("远端提交历史未逐项记录完整验收。")
+
+
+def verify_history(expected, remote_ref, rows, source_repo=None):
+    closed = set()
+    revision_range = remote_ref
+    if source_repo is not None:
+        if remote_ref != PPA_REMOTE:
+            raise ValueError("原 PPA 历史只适用于已迁入的 research/ppa 分支。")
+        if git("merge-base", "--is-ancestor", PPA_IMPORT, remote_ref, optional=True) is None:
+            raise ValueError("当前远端历史未包含 PPA 迁入基线；请补齐该分支的 Git 历史。")
+        for path in (CHECKLIST, PROTOCOL):
+            source_object = git("rev-parse", f"{PPA_SOURCE}:{path}", repo=source_repo)
+            import_object = git("rev-parse", f"{PPA_IMPORT}:{path}")
+            if source_object != import_object:
+                raise ValueError(f"迁入版本与原 PPA 签收基线不匹配：{path}")
+        history_signoffs(expected, PPA_SOURCE, closed, repo=source_repo)
+        import_text = git("show", f"{PPA_IMPORT}:{CHECKLIST}")
+        imported, _ = validate(import_text, expected, f"{PPA_IMPORT}:")
+        if closed != {key for key, done in imported.items() if done}:
+            raise ValueError("原 PPA 历史的逐项验收与迁入清单不一致。")
+        revision_range = f"{PPA_IMPORT}..{remote_ref}"
+    history_signoffs(expected, revision_range, closed)
+    if closed != {key for key, done in rows.items() if done}:
+        raise ValueError("远端逐项提交历史与当前勾选状态不一致。")
 
 
 def main():
@@ -254,14 +278,24 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--staged", action="store_true", help="检查暂存区内的单项交付")
     modes.add_argument("--final", action="store_true", help="检查已抓取的远端分支是否全部完成")
+    modes.add_argument("--history", action="store_true", help="核对当前远端已有的全部勾选提交")
     parser.add_argument("--remote-ref", default=REMOTE, help="受检远端跟踪引用，默认为 origin/main")
+    parser.add_argument("--source-repo", type=Path, help="校验迁入的 PPA 历史时使用的原仓库检出")
     args = parser.parse_args()
     remote_ref = args.remote_ref
+    check_history = args.final or args.history
     if not remote_ref.startswith("refs/remotes/") or git("check-ref-format", remote_ref, optional=True) is None:
         parser.error("--remote-ref 须为完整的远端跟踪引用（refs/remotes/...）。")
+    if args.source_repo and not check_history:
+        parser.error("--source-repo 需与 --history 或 --final 一起使用。")
+    if check_history and remote_ref == PPA_REMOTE and not args.source_repo:
+        parser.error("核验 research/ppa 的历史需要 --source-repo 指向迁入前的原 PPA 仓库。")
+    source_repo = args.source_repo.resolve() if args.source_repo else None
+    if source_repo is not None and not source_repo.is_dir():
+        parser.error("--source-repo 指向的目录不存在。")
     try:
         expected = [task for _, tasks in source_groups() for task in tasks]
-        snapshot = ":" if args.staged else f"{remote_ref}:" if args.final else ""
+        snapshot = ":" if args.staged else f"{remote_ref}:" if check_history else ""
         if snapshot and hashlib.sha256(git("show", f"{snapshot}{PROTOCOL}").encode("utf-8")).hexdigest() != PROTOCOL_SHA256:
             raise ValueError("受检 Git 版本没有保留作者原协议。")
         text = git("show", f"{snapshot}{CHECKLIST}") if snapshot else (ROOT / CHECKLIST).read_text(encoding="utf-8")
@@ -270,10 +304,10 @@ def main():
             verify_staged(rows, active, expected, remote_ref)
         pending = first_pending(rows)
         print(f"已勾选 {sum(rows.values())}/{len(rows)}；当前认领 {active}；首个未勾 {pending or '无'}。")
-        if args.final:
-            if pending:
-                raise ValueError("最终验收未达到结束条件。")
-            verify_history(expected, remote_ref)
+        if args.final and pending:
+            raise ValueError("最终验收未达到结束条件。")
+        if check_history:
+            verify_history(expected, remote_ref, rows, source_repo)
             print(f"{remote_ref} 的清单及单项提交历史通过结构校验。")
     except ValueError as error:
         parser.exit(1, f"{error}\n")

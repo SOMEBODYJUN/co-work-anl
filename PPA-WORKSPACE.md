@@ -54,4 +54,13 @@ python research/validate_assets.py
 
 继续数学研究时先读 `AGENTS.md`、`RESEARCH_STATE.md`、`RESEARCH_PROTOCOL.md` 和相应正文。DD2 清单仍有未完成事项；本次不启动或勾选这些任务。需要比较旧分支度量扩展时，从上述保全原文与主线 `mother_fitzpatrick_bridge.md` 接续。
 
-快照接收时，原 DD2 清单检查器的本地只读检查为 84/280，首个未完成项为 `S07.04`。本分支执行新增单项交付时，先同步 `research/ppa`，再运行 `python3 research/code/dd2/verify_acceptance_checklist.py --staged --remote-ref refs/remotes/origin/research/ppa`。该检查逐项比对已抓取的远端清单。最终交付仍要求逐项提交历史，需取原 PPA 验收历史核对继承的 84 项签收，并核对本分支的后续单项提交。
+快照接收时，原 DD2 清单为 84/280，首个未完成项为 `S07.04`。本分支执行新增单项交付时，先同步 `research/ppa`，再运行 `python3 research/code/dd2/verify_acceptance_checklist.py --staged --remote-ref refs/remotes/origin/research/ppa`。
+
+验收历史分为原 PPA 和本分支两段。准备好原 `SOMEBODYJUN/ppa` 的非浅检出及本分支至迁入提交的历史，核对当前全部勾选的来源：
+
+```sh
+python3 research/code/dd2/verify_acceptance_checklist.py --history \
+  --remote-ref refs/remotes/origin/research/ppa --source-repo ../ppa-source-history
+```
+
+检查器要求迁入前后的原协议与清单 Git 对象相同，逐项重放原仓库的 84 项签收，再逐项重放本分支的后续提交。迁入本身不计为验收提交。全部题目关闭后将 `--history` 改为 `--final`。若检出使用部分克隆，运行历史检查前须使相应的版本对象可读。
