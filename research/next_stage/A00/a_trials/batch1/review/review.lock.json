@@ -1,0 +1,130 @@
+{
+  "agent": "/root/a_independent_review",
+  "phase": "知情复核",
+  "from_utc": "2026-12-15T16:43:23+00:00",
+  "end_utc": "2026-12-15T16:45:50.910247+00:00",
+  "wall_s": 147.910247,
+  "scope": "包括等候主控、四锁稿、五候选完整复核和两次写稿，末次成本锁定命令不含在内。五串显示原题和全文，省略JSON元数据。",
+  "commands": [
+    {
+      "id": "5448c5",
+      "cmd": "date -u -Iseconds; find research/next_stage/A00/a_trials/batch1 -name '*first*' -o -name 'locked.jsonl'",
+      "returned_chars": 550,
+      "exit": 0,
+      "elapsed_s": 4.3549e-05
+    },
+    {
+      "id": "147522",
+      "cmd": "cd research/next_stage/A00/a_trials/batch1/reader && cat locked.jsonl && sha256sum *.first.json && cat *.first.json",
+      "returned_chars": 29269,
+      "exit": 0,
+      "elapsed_s": 4.5557e-05
+    },
+    {
+      "id": "2a7dbc",
+      "cmd": "python3 -B - <<'PY'\nfrom pathlib import Path\nimport sqlite3,hashlib,json\ndb=sqlite3.connect(\"file:/workspace/scratch/e04be2f187d1/a-run/batch1.sqlite?mode=ro\",uri=True)\nd=Path(\"research/next_stage/A00/a_trials/batch1\")\nprior=json.loads((d/\"review/prior.first.json\").read_text())\nfor p,lock in zip(prior,map(json.loads,(d/\"reader/locked.jsonl\").read_text().splitlines())):\n    src=d/\"reader\"/lock['file']\n    assert hashlib.sha256(src.read_bytes()).hexdigest()==lock['sha256']\n    r=json.loads(src.read_text())\n    assert r['source_id']==p['source_id'] and p['source_sha']==r['source_sha']\n    docs={k:(s,t,b) for k,s,t,b in db.execute(\"select source_id,sha,title,text from docs where thread_id=?\",(r['source_id'],))}\n    assert set(r['read_sources'])=={q['source_id'] for q in p['read_sources']}==set(docs)\n    def check(a):\n        sha,title,body=docs[a['source_id']]\n        if (title if a.get('field')=='title' else body)[a['start']:a['end']]!=a.get('match',a.get('quote')):\n            raise ValueError(a)\n        return 1\n    print(p['source_id'], len(docs),sum(len(x[1])+len(x[2]) for x in docs.values()),len(r['claims']),sum(check(a) for c in r['claims'] for a in c['evidence']),sum(check(a) for c in p['claims'] for a in c['anchors']))\nPY",
+      "returned_chars": 114,
+      "exit": 0,
+      "elapsed_s": 4.2141e-05
+    },
+    {
+      "id": "884842",
+      "cmd": "write first_comparison.md with x, hash and date",
+      "returned_chars": 170,
+      "exit": 0
+    },
+    {
+      "id": "93cf1b",
+      "cmd": "date -u -Iseconds; cat research/next_stage/A01/{award_claims.json,consumers/award_work.md}; find research/next_stage/A00/a_trials/batch1/reader -type f",
+      "returned_chars": 5131,
+      "exit": 0,
+      "elapsed_s": 4.5365e-05
+    },
+    {
+      "id": "d91e86",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-B0C771EA17 --mask none",
+      "returned_chars": 4848,
+      "displayed_chars": 4519,
+      "comments": 0,
+      "read_title_text_chars": 4504,
+      "exit": 0
+    },
+    {
+      "id": "52a65c",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread XH-904E2E1AC5 --mask none",
+      "returned_chars": 1545,
+      "displayed_chars": 1138,
+      "comments": 0,
+      "read_title_text_chars": 1123,
+      "exit": 0
+    },
+    {
+      "id": "52df2e",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-67EB787AF1 --mask none",
+      "returned_chars": 2209,
+      "displayed_chars": 1880,
+      "comments": 0,
+      "read_title_text_chars": 1865,
+      "exit": 0
+    },
+    {
+      "id": "fc1e20",
+      "cmd": "date -u -Iseconds; find research/next_stage/A00/a_trials/batch1/reader -maxdepth 1 -type f; sha256sum research/next_stage/A01/{award_claims.json,consumers/award_work.md}",
+      "returned_chars": 657,
+      "exit": 0,
+      "elapsed_s": 3.7613e-05
+    },
+    {
+      "id": "d96cde",
+      "cmd": "find research/next_stage/A00/a_trials/batch1/reader -maxdepth 1 -type f; python3 -B - <<'PY'\nimport sqlite3\ndb=sqlite3.connect(\"file:/workspace/scratch/e04be2f187d1/a-run/batch1.sqlite?mode=ro\",uri=True)\nprint(db.execute(\"select distinct thread_id from docs where thread_id like 'ZH-0675%'\").fetchall())\nPY",
+      "returned_chars": 430,
+      "exit": 0,
+      "elapsed_s": 4.2181e-05
+    },
+    {
+      "id": "b75b5f",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-0675D3439B --mask none",
+      "returned_chars": 10435,
+      "displayed_chars": 10106,
+      "comments": 0,
+      "read_title_text_chars": 10091,
+      "exit": 0
+    },
+    {
+      "id": "ddcec4",
+      "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py --db /workspace/scratch/e04be2f187d1/a-run/batch1.sqlite thread ZH-FEB5FCF76E --mask none",
+      "returned_chars": 571,
+      "displayed_chars": 242,
+      "comments": 0,
+      "read_title_text_chars": 227,
+      "exit": 0
+    },
+    {
+      "id": "5300fc",
+      "cmd": "find research/next_stage/A00/a_trials/batch1/reader -maxdepth 1 -type f; date -u -Iseconds",
+      "returned_chars": 435,
+      "exit": 0,
+      "elapsed_s": 4.7973e-05
+    },
+    {
+      "id": "7acbc2",
+      "cmd": "write adjudication.md with x, hash and date",
+      "returned_chars": 166,
+      "exit": 0
+    }
+  ],
+  "shown_chars": 54807,
+  "full_candidate_chars": 17810,
+  "tokens": null,
+  "price": null,
+  "files": {
+    "adjudication.md": {
+      "chars": 1798,
+      "sha256": "21f7a848c5a3d1f43c5cf412947ec52ccb66e886e423b4a67c184c170a27d742"
+    },
+    "first_comparison.md": {
+      "chars": 1732,
+      "sha256": "155341ac0a8488b6af4b0923b359877b4ce0a9d83b642ac07bc2ca25b0bdcdc0"
+    }
+  }
+}

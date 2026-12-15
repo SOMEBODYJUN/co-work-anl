@@ -13,6 +13,8 @@
 
 ## 已实际使用的版本
 
-[A-AWARD.1 → A-AWARD.2](award_claims.json) 已进入 [现行准备说明](consumers/award_work.md)。旧版也按同一代码重放。旧证据中的“筛人”可以沿版本回查到现行结论，见 [已跑追溯](consumers/award_work_lookup.json)。这里的实际消费是 A 的准备说明，不代表跨工作流采纳或统计重新计算。
+[A-AWARD.1 → A-AWARD.2](award_claims.json) 进入了 [首份修订说明](consumers/award_work_first_revision.md)。旧版也按同一代码重放。旧证据中的“筛人”可以沿版本回查到现行结论，见 [已跑追溯](consumers/award_work_lookup.json)。这里的实际消费是 A 的准备说明，不代表跨工作流采纳或统计重新计算。
 
 在仓库根复跑，`python3 -B research/next_stage/A01/render_prep.py` 同时核引用、字符坐标及原文指纹。下一步把其余种子经独立复核得出的主张并入现行认识台账。
+
+独立回读后重生 [现行准备说明 A-AWARD.3](consumers/award_work.md)。厦大作者写「我还展示了」，离谁发起还有差距。美赛阶段，文本直接写的是问到 LDA，以及本人称不懂原理；不能补成老师明确问了原理。ZH-0675D3439B 的前文和清深段可分别用于两次报告。「真正面试」若指院系正式考核，两句可相容；原文未定义该词，保留这个有据解释及原有张力。A-AWARD.2 的保存输出仍可从 [首次修订](consumers/award_work_first_revision.md) 回查。

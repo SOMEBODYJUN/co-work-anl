@@ -7,3 +7,7 @@ Boss1 在 college-analyses 从 04ca631 启动 A00、A02。先核 Git 实际版�
 按已有工具回放。若需要恢复相同批1候选范围，使用保存的冻结清单，排除后批 family_members 的正文及评论。首个 cache 已实际建成，含 2,230 正文、6,242 评论。既有全库原件与缓存构建输入均用原SHA核验。可用复建代码 [freeze_seeds.py](freeze_seeds.py) 内的 build_batch1_cache 传已冻结清单；重新选材无需用于接续，也不能在更晚HEAD冒称重抽同一集合。
 
 [历史阅读方法与全库工具](../../A/20261212_language_study/README_TOOLS.md) · [Boss1工作区](../../../archives/college-analysis/workspaces/Boss1/TASK.md)
+
+## 已保存的批1实质结果
+
+[第一批结果](BATCH1.md) 通向四条自主问题、29次搜索、11串完整回读、首稿锁和独立裁决。竞赛作品备考 [已消费 A-AWARD.3](../A01/consumers/award_work.md)。A02 已有 [已知重放和B03证据回复](../A02/tool_replay/comparison.md) 以及 [新题同预算复算](../A02/school_choice/RESULTS.md)。批2已用 [单项修订后的独立入口](a_trials/batch2-entry.md) 启动，须先各自锁首稿，再比对并继续写回。
