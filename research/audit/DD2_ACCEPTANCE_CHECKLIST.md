@@ -664,7 +664,11 @@
   - **结论** 约化极限若由闭目标与距离趋零识别，或由完整图值趋零及零值 demiclosedness 识别，则属于 \(C^*(\operatorname{zer}A)\)，有非空原零点切片。约化点强收敛且图值趋零时，物理迭代和影子的值域分量同趋 \(P_{\mathcal R}^{-1/2}z_\infty\)。原零点及实际影子的核分量需分别核验。
   - **证据** [约化极限、零 lift 和物理值域极限](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-limit-zero-lift-acceptance)、[非闭投影的实际边界轨道](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 分别检查强收敛下的值域反解与弱收敛下的零值闭性量词，并用完整零集等式核对原零 lift 存在，避免将它当成实际影子的唯一性或收敛。
-- [ ] `S10.02` 为什么有界 recovery 不自动意味着完整 shadow 收敛？
+- [x] `S10.02` 为什么有界 recovery 不自动意味着完整 shadow 收敛？
+  - **裁决** Refuted
+  - **结论** 全域有界恢复、原算子连续且约化轨道几何收敛时，物理影子仍可在同一原零纤维的两个核分量之间交替。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-bounded-lift-not-convergence)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 对每个有界输入集检查两根的公共上界，直接验证原单位步、约化几何率及实际影子的两个不同聚点。
 - [ ] `S10.03` 为什么 demiclosedness 不自动保证极限唯一？
 - [ ] `S10.04` 如何保证所有弱聚点落在正确的 fiber？
 - [ ] `S10.05` fiber 不唯一时能得到什么最强结论？

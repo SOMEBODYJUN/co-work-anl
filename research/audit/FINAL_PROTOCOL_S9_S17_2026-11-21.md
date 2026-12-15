@@ -251,7 +251,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 1. **Projected convergence and zero lift，Proved。** 若 \(z^k\to z_\infty\)、\(q^k\to0\) 依范数，则约化影子 \(w^k=z^k-q^k\) 也趋向 \(z_\infty\)。由 \(P_{\mathcal R}^{-1/2}\) 有界，物理迭代和物理影子的值域分量趋向同一 \(P_{\mathcal R}^{-1/2}z_\infty\)。有两条原零点识别路径：若 \(S\subseteq C^*Z\) 闭且 \(d(z^k,S)\to0\)，距离函数的连续性给 \(z_\infty\in S\)；若 \(F\) 零值 demiclosed，则从 \(q^k\in F(z^k)\) 与 \(q^k\to0\) 得 \(z_\infty\in\operatorname{zer}F=C^*Z\)，这条路径对 \(z^k\rightharpoonup z_\infty\) 也成立。已识别的 \(z_\infty\) 对应非空的原零切片 \(Z\cap(C^*)^{-1}(z_\infty)\)，与之对应的原零点可能有多个。
 
    **复核。** 对照[完整约化零集等式](#dd2-reduced-zero-set-acceptance)与[物理恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)，独立核对强收敛时的投影反解、零值 demiclosedness 的输入与图值极限，以及原零 lift 的存在。另核同一正文恢复反例 3：约化序列趋向非闭投影目标的边界时，光有距离趋零和图值趋零不能识别任何原零 lift。
-2. **Projected zero identification，Conditional。** S 闭且距离趋零时极限在 S。S 不闭时只能到 \(\overline S\)。
+<a id="dd2-bounded-lift-not-convergence"></a>
+2. 对定义在全部约化输入上的物理影子映射 \(\mathscr H\)，有界恢复的量词为每个有界输入集 \(B\)，\(\bigcup_{z\in B}\mathscr H(z)\) 有界。取 \(P=\operatorname{diag}(1,0)\)、\(A(u,v)=(u,v^2-1)\)，完整影子为 \(\{(z/2,1),(z/2,-1)\}\)，故满足这一全域性质。原单位步的约化迭代 \(z^{k+1}=z^k/2\) 强收敛，交替选择核坐标得到两个不同的物理范数聚点。两个聚点都属于同一正确零纤维，因此有界性甚至和原连续性、约化有限长一起也只排除无界逃逸，不能保证完整影子收敛。
+
+   **复核。** 对每个有界输入集检查两根的公共上界，直接验证原单位步、约化几何率及实际影子的两个不同聚点。
 3. **Bounded recovery，Conditional。** 在 \(q^k\to0\)、\(z^k\to z_\infty\) 且所选影子有界时，局部有界 \(\mathscr H\) 加零值 demiclosedness 给物理零点聚点。有限维时可用零值外半连续和紧性替代。
 4. **Weak shadow convergence，Conditional。** 在上述 \(q^k\to0\) 和影子有界量词下，所有弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。fiber 单点时弱收敛。
 5. **Strong shadow convergence，Conditional。** 唯一 fiber 加有界性只给弱收敛和正确 fiber 识别。强收敛还需要有限维性、弱到强的额外紧性，或固定零点的局部强 recovery。
