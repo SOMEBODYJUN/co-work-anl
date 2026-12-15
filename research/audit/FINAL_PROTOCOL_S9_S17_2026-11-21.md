@@ -263,7 +263,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 4. 设实际选择满足 \(q^k\to0\) 依范数、\(z^k\rightharpoonup z_\infty\)，并令 \(y^{k_j}\rightharpoonup y\) 为任一影子弱收敛子列。由 \(C^*y^{k_j}=z^{k_j}-q^{k_j}\) 及 \(C^*\) 弱连续，有 \(C^*y=z_\infty\)。同一子列上 \(Cq^{k_j}\in A_{\mathcal R}(y^{k_j})\) 且 \(Cq^{k_j}\to0\)，所以 \(A_{\mathcal R}\) 零值 demiclosed 给 \(y\in Z=\operatorname{zer}A\)。因此每个弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。若实际影子有界，Hilbert 空间的弱序列紧性还保证至少一个这样的聚点。识别一个已有聚点不需要全域的有界恢复。
 
    **复核。** 沿任意弱收敛的物理子列同时取伴随映射和原图值的极限，核对投影与原零点识别来自同一子列，并分开聚点存在与所有聚点的归属。
-5. **Strong shadow convergence，Conditional。** 唯一 fiber 加有界性只给弱收敛和正确 fiber 识别。强收敛还需要有限维性、弱到强的额外紧性，或固定零点的局部强 recovery。
+<a id="dd2-nonunique-shadow-fiber-acceptance"></a>
+5. 在 [§10.4](#dd2-shadow-cluster-fiber-acceptance) 条件及实际影子有界时，正确原零纤维包含非空的全部弱聚点集。任何包含该纤维的弱开集最终包含全部影子：若有无穷多个点在开集外，从这条有界子列可抽出弱收敛子列，其极限仍在弱闭补集内，与聚点识别冲突。有限维时还得到影子到该纤维的范数距离趋零：否则用一个正距离下界抽出强收敛子列，极限落在纤维内导致矛盾。一般 Hilbert 空间中有限维的距离升级失败，正文恢复反例 2 甚至在唯一原零点时，影子核分量 \(\|e_{k+1}\|=1\) 恒定。[§10.2](#dd2-bounded-lift-not-convergence) 排除了非唯一纤维下自动选出同一个弱极限。
+
+   **复核。** 用有界子列分别证明弱邻域结论和有限维范数趋距，复核非唯一核分量交替和无限维单位基反例各自阻挡的升级。
 6. **Lipschitz recovery，Proved conditionally。** \(\|y-x_\infty\|\le K\|z-z_\infty\|\) 传递点误差和可和的约化尾上界。它本身不把物理相邻差分的总长变成有限，后者仍需二点 recovery 或可和尾势。
 7. **Hölder recovery，Conditional。** 一点评估只给点识别。二点 Hölder 还需 \(\sum\omega(\|\Delta z_k\|)<\infty\) 才给物理长度。
 8. **Shadow finite length，Conditional。** 需要二点 recovery 或沿轨可和差分。
