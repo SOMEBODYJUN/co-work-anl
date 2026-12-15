@@ -759,7 +759,11 @@
   - **结论** 完整物理影子的有限长来自二点恢复或沿轨的可和实际差分。投影影子另有 w^k=z^k−q^k 的差分公式；若松弛一致有正下界，约化迭代有限长便可支付相应投影影子长度。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-lipschitz-length-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 对照 C404 式 (5) 及物理长度式 (8)，核准图值的可和条件并区分实际物理影子和投影影子的度量。
-- [ ] `S10.R09` tail-error transfer。
+- [x] `S10.R09` tail-error transfer。
+  - **裁决** Verified
+  - **结论** 一点恢复模将约化 DD2 尾界传为实际影子点误差界，二点条件传递真实长度尾。受控松弛下的物理迭代点误差由已验证的影子点误差上界作几何卷积。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-tail-transfer-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 重核三种尾界的对象和范数，保留模函数与卷积参数，不用一点尾界代替实际物理长度。
 - [ ] `S10.SCOPES` 逐条注明九类恢复的对象为实际 shadow、投影 shadow 或指定 recovery selection，独立核验局部有界性、Lipschitz 与全选择量词。
 
 ## §11 双重残差和正则性传递是否真正形成新结论？
