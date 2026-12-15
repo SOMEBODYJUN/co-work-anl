@@ -26,3 +26,5 @@
 [覆盖表](reading_manifest.csv) · [主张版本](claims.jsonl) · [具体改变](claim_changes.jsonl) · [首批查询与原候选](../A00/a_trials/batch1/reader/search_runs/)
 
 从仓库根运行 `python3 -B research/next_stage/A01/knowledge.py` 可重生说明。`--key XH-0E02B185D3:comment-0015 --format json` 从旧证据返回现行主张。程序核验所有引文坐标和原件 SHA。全库研究继续按实际阅读的来源登记。
+
+[导师名额回查](advisor_capacity/README.md) 把题解检索中旁支出现的一条机制接进实际准备判断。从 `ZH-C334CA21EF` 可找到现行 `A-ADVISOR.2`，原报告对象与外校候选各自留有出处及适用条件。
