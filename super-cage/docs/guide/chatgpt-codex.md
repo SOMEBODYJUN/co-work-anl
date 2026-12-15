@@ -18,6 +18,11 @@ Codex Cage 在 Debian 13 客机中打开 OpenAI 官方 ChatGPT 桌面应用。�
 3. 如果使用 **Codex CLI**，先在工作台安装 CLI，并在 ChatGPT 的安全设置中允许设备码登录。使用组织工作区时，由管理员在工作区权限中启用。然后到 **账号管理** 发起设备授权，点击终端显示的链接，在独立 Firefox 输入一次性代码。使用 **返回登录终端** 切回原终端，等它报告成功后再打开 Codex 会话。[OpenAI 设备码登录说明](https://learn.chatgpt.com/docs/auth#login-on-headless-devices)
 4. 粘贴时先点浏览器中的目标输入框，再按 `Ctrl+V`。也可以使用 Firefox 工具栏的 **粘贴文本**。工具栏会把剪贴板原文本送入浏览器，设备码开头的零会保留。
 
+## 插件和 MCP
+
+- 在客机里的 ChatGPT 桌面应用中，从 **插件** 安装插件，从 **设置 → MCP servers** 添加 STDIO 或 HTTP MCP。保存后按应用提示重启或新开会话，再发一条实际会调用工具的请求。[OpenAI MCP 设置说明](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#configure-in-the-chatgpt-desktop-app)
+- 使用 CLI 的受管账号时，在该账号的 Codex 会话里用 `/plugins` 和 `/mcp` 检查可用工具。也可以退出到同一终端后用 `codex plugin` 或 `codex mcp` 管理这个账号的配置。未绑定账号的普通终端管理自己的 Codex 配置，受管账号的插件安装和私有 MCP 凭据各自保存。
+
 ## 登录卡住时
 
 - **失败在哪一步**。Firefox 已打开但网站还在验证时，应用尚未收到回调。如果 Firefox 显示交接失败，从应用重新发起登录。回调失败和网络错误会在工作台显示各自提示。
