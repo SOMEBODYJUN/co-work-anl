@@ -669,7 +669,11 @@
   - **结论** 全域有界恢复、原算子连续且约化轨道几何收敛时，物理影子仍可在同一原零纤维的两个核分量之间交替。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-bounded-lift-not-convergence)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 对每个有界输入集检查两根的公共上界，直接验证原单位步、约化几何率及实际影子的两个不同聚点。
-- [ ] `S10.03` 为什么 demiclosedness 不自动保证极限唯一？
+- [x] `S10.03` 为什么 demiclosedness 不自动保证极限唯一？
+  - **裁决** Refuted
+  - **结论** 零值 demiclosedness 确认每个弱聚点为原零点。它与同投影的多个原零点相容，无法单独赋予原零纤维唯一性。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-demiclosedness-not-uniqueness)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 分别核对原算子和约化算子的零值闭性、同一投影的两条零边和交替选择的实际聚点。
 - [ ] `S10.04` 如何保证所有弱聚点落在正确的 fiber？
 - [ ] `S10.05` fiber 不唯一时能得到什么最强结论？
 - [ ] `S10.06` 在什么条件下获得强收敛？

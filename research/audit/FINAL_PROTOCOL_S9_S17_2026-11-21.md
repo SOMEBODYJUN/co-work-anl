@@ -255,7 +255,10 @@ d(z,S)\le d(w,S)+\|q\|\le\psi_G(\|q\|)+\|q\|.
 2. 对定义在全部约化输入上的物理影子映射 \(\mathscr H\)，有界恢复的量词为每个有界输入集 \(B\)，\(\bigcup_{z\in B}\mathscr H(z)\) 有界。取 \(P=\operatorname{diag}(1,0)\)、\(A(u,v)=(u,v^2-1)\)，完整影子为 \(\{(z/2,1),(z/2,-1)\}\)，故满足这一全域性质。原单位步的约化迭代 \(z^{k+1}=z^k/2\) 强收敛，交替选择核坐标得到两个不同的物理范数聚点。两个聚点都属于同一正确零纤维，因此有界性甚至和原连续性、约化有限长一起也只排除无界逃逸，不能保证完整影子收敛。
 
    **复核。** 对每个有界输入集检查两根的公共上界，直接验证原单位步、约化几何率及实际影子的两个不同聚点。
-3. **Bounded recovery，Conditional。** 在 \(q^k\to0\)、\(z^k\to z_\infty\) 且所选影子有界时，局部有界 \(\mathscr H\) 加零值 demiclosedness 给物理零点聚点。有限维时可用零值外半连续和紧性替代。
+<a id="dd2-demiclosedness-not-uniqueness"></a>
+3. 原算子 \(A_{\mathcal R}\) 在零值 demiclosed 的定义是：若 \(y_j\rightharpoonup y\)、\(a_j\to0\) 依范数且 \(a_j\in A_{\mathcal R}(y_j)\)，则 \(y\in Z\)。该性质逐条识别各个子序列的极限，结论不比较两个不同极限。对 [§10.2 的原图](#dd2-bounded-lift-not-convergence)，有限维连续性给这一性质，约化 \(F(z)=z/2\) 也具有该性质。但是 \((0,1)\) 和 \((0,-1)\) 都是约化零点 0 的物理零 lift，交替影子的两个聚点均正确而不唯一。
+
+   **复核。** 分别核对原算子和约化算子的零值闭性、同一投影的两条零边和交替选择的实际聚点。
 4. **Weak shadow convergence，Conditional。** 在上述 \(q^k\to0\) 和影子有界量词下，所有弱聚点在 \(Z\cap(C^*)^{-1}(z_\infty)\)。fiber 单点时弱收敛。
 5. **Strong shadow convergence，Conditional。** 唯一 fiber 加有界性只给弱收敛和正确 fiber 识别。强收敛还需要有限维性、弱到强的额外紧性，或固定零点的局部强 recovery。
 6. **Lipschitz recovery，Proved conditionally。** \(\|y-x_\infty\|\le K\|z-z_\infty\|\) 传递点误差和可和的约化尾上界。它本身不把物理相邻差分的总长变成有限，后者仍需二点 recovery 或可和尾势。
