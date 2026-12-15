@@ -983,6 +983,22 @@ def merge_sent(turns, sent, active_id=None):
         turns[:] = sorted(missing + turns, key=lambda turn: turn["_offset"])
 
 
+def trim_history(turns):
+    """Keep the newest turns that fit the UTF-8 JSON budget, always keeping the latest."""
+    if len(turns) < 2:
+        return False
+    oldest = len(turns) - 1
+    size = 2 + len(json.dumps(turns[oldest], ensure_ascii=False).encode())  # brackets
+    while oldest:
+        previous = len(json.dumps(turns[oldest - 1], ensure_ascii=False).encode())
+        if size + previous + 2 > HISTORY_LIMIT:  # comma and space
+            break
+        size += previous + 2
+        oldest -= 1
+    del turns[:oldest]
+    return oldest > 0
+
+
 def view(request):
     account = request.get("account") or "default"
     home = codex_home(account)
@@ -1054,13 +1070,12 @@ def view(request):
         elif thread and path is None:
             notice = "未找到这段 Codex 会话的历史，可能已在电脑上删除。"
         owner = "phone" if ours else "desktop" if desktop else "external" if tui else ""
+        shortened = truncated
         for turn in turns:
             for key in ("_offset", "_sources", "_key", "_done"):
                 turn.pop(key, None)
-        shortened = truncated or any(turn.pop("prompt_truncated", False) for turn in turns)
-        while len(turns) > 1 and len(json.dumps(turns, ensure_ascii=False).encode()) > HISTORY_LIMIT:
-            turns.pop(0)
-            shortened = True
+            shortened = turn.pop("prompt_truncated", False) or shortened
+        shortened = trim_history(turns) or shortened
         updated = max(path.stat().st_mtime if path else 0, float(run.get("finished_at") or run.get("started_at") or 0))
         result = {"thread_id": thread, "account": account, "connection": connection,
                   "workspace": cwd or (meta or {}).get("cwd") or state.get("cwd", "") or (lease or {}).get("cwd", ""),

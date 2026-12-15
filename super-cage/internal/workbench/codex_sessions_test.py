@@ -214,6 +214,17 @@ class CodexSessionTests(unittest.TestCase):
         self.assertEqual(result["turns"][-1]["prompt"], "question 39")
         self.assertEqual(result["title"], "question 0")
 
+    def test_history_budget_counts_escaped_and_multibyte_text(self):
+        turns = [{"text": "old"}, {"text": '论文 "甲"\n'}, {"text": "结论🙂"}]
+        limit = len(json.dumps(turns[1:], ensure_ascii=False).encode())
+        with patch.object(sessions, "HISTORY_LIMIT", limit):
+            visible = turns.copy()
+            self.assertTrue(sessions.trim_history(visible))
+            self.assertEqual(visible, turns[1:])
+        with patch.object(sessions, "HISTORY_LIMIT", 1):
+            self.assertTrue(sessions.trim_history(visible))
+            self.assertEqual(visible, turns[-1:])
+
     def test_discovery_lists_project_sessions_without_subagents(self):
         thread, _ = self.rollout(self.turn_rows("list me\nplease", "ok"))
         sub, subpath = self.rollout(self.turn_rows("worker task", "ok"))
