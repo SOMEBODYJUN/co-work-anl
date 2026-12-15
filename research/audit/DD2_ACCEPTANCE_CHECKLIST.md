@@ -709,7 +709,11 @@
   - **结论** 可由原值域图的二次半单调关系、约化块强正定与核块的独立下界推出一点 Lipschitz 恢复。若同样矩阵控制适用于任意两条原图边之差，可进一步推出二点 Lipschitz 恢复。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-structural-recovery-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 对照 Alcantara v1 Theorem 4.11，逐式核对 Young 常数、值域反解、核方向下界与两点版本所需的全图量词。
-- [ ] `S10.11` 有限维情况下哪些假设可以自动化简？
+- [x] `S10.11` 有限维情况下哪些假设可以自动化简？
+  - **裁决** Proved
+  - **结论** 有限维可用零值图闭性与有界性给范数子列，已知约化极限时局部有界恢复只需在极限附近成立。全域逐点局部有界可由紧闭包有限覆盖升级为有界集恢复。唯一性与长度速率仍需单独证据。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-finite-dimensional-recovery-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 检查有限维中强弱序列拓扑一致、尾轨局部有界的量词、紧闭包覆盖及多物理零 lift 的实际反例。
 - [ ] `S10.12` 是否存在更弱而仍然充分的恢复机制？
 - [ ] `S10.R01` projected convergence；
 - [ ] `S10.R02` projected zero identification；
