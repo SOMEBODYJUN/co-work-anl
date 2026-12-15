@@ -40,3 +40,8 @@ Work B 仍在研究。已复核原文证据、各专题矩阵及模型输入。�
 ## 后续任务包接收与恢复登记
 
 用户要求先理解、完整入库并保留工作区。605件原件和15工单已接入plans/next_work_20261214；活动CURRENT/TASK_CLAIMS是唯一状态。Boss2未提前认领未来工单，先前成果保留。实际开始时sync、核HEAD/工作树、刷新派工和输入SHA。当前B代码/输出已保存为e9af49a本地提交，远端发布状态须另外核对。
+
+
+## 从9ae357c继续：遗漏季、实际专业、验证准备与联合机会
+
+已用附带work.py open及start --resume恢复，沿college-analyses追加。真实三席gpt-6.3-astra/xhigh分别为stage_training、project_conditions、opportunity_windows，Main做validation_followup。六件准备锁稿先推df3a54d；B00和B03完整实算已推225638f。四线结果与下一步见research/next_stage/RESUME.md。主控读关键原文，45份输出逐字节重放一致，695项冻结清单、SQLite和原文导出核验通过。旧数据和A未改，独立新题/能力扩量仍未评。最终发布以包含本记录的Git提交及远端核对为准。
