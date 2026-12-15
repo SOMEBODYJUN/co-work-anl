@@ -2,10 +2,10 @@
   "task_id": "B02",
   "title": "项目与专业条件差异",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "B",
-  "claimed_by": null,
+  "claimed_by": "Boss2 /root",
   "owner_role": "Work B 项目比较席",
   "dependencies": "B01; 仅等待所用值的B00修订",
   "purpose_and_acceptance": {
@@ -73,14 +73,31 @@
       "sha256_at_intake": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
     }
   ],
-  "inputs_still_to_select_on_actual_claim": [
-    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
-  ],
   "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
   "output_directory": "research/next_stage/B02",
   "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "从入组前全集重新筛；对齐当前299条与包内旧231项的专业/学位口径，拆共同/进入/退出。"
+  "next_checkpoint": "从 1229 对象及入口全集重筛，回查同人同阶段专业、学位及项目条件。",
+  "input_version": "9063fb496dba507a4702c6a93cbc82154f08166a",
+  "assignments": [
+    "/root/b02"
+  ],
+  "actual_inputs": [
+    {
+      "path": "research/next_stage/B00/derived_vnext/ledger.csv",
+      "sha256": "68b3fceced9c3ca8b3de400137f04ab404be9c9f2afbeffe9feeb428fec6cdb3"
+    },
+    {
+      "path": "research/next_stage/B00/derived_vnext/conditional/pairs.csv",
+      "sha256": "e0fcf8dc403f6879ad3badb654bab74368ef41e6596ee9042bc7017231357abb"
+    },
+    {
+      "path": "research/next_stage/B01/projects/matrices/scope_1229.csv",
+      "sha256": "98638ab80631b1589ceb02951a92e70592b9bcd20aaaf2b5a8526b0c269bc5e5"
+    }
+  ],
+  "actual_configuration": "三席 gpt-6.3-astra / xhigh，按本轮同上次要求使用；主控负责第四线整合及规则与机会实算。",
+  "main_and_agent_context": "各席读原研究认知、当前工单、历史已保存产物和对应原文。首稿、回读、复核分别记录。"
 }

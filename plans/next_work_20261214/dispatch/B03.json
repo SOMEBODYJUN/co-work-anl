@@ -2,10 +2,10 @@
   "task_id": "B03",
   "title": "资历行为与关卡",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "B",
-  "claimed_by": null,
+  "claimed_by": "Boss2 /root",
   "owner_role": "Work B 变量关系席",
   "dependencies": "B01; 仅等待所用值的B00修订",
   "purpose_and_acceptance": {
@@ -53,14 +53,31 @@
       "sha256_at_intake": "f7a36220c4242b87b3a6181966f8ac71343bc040fbe219e23dce0982f95420b4"
     }
   ],
-  "inputs_still_to_select_on_actual_claim": [
-    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
-  ],
   "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
   "output_directory": "research/next_stage/B03",
   "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "继承142阶段行和65面试/边界行；分别核背景与实际动作，连接同一场次后实算及回源。"
+  "next_checkpoint": "先锁六个候选来源的两项准备清单，实际回读与同一关卡评分，再引入个别语义修订。",
+  "input_version": "9063fb496dba507a4702c6a93cbc82154f08166a",
+  "assignments": [
+    "/root/b03"
+  ],
+  "actual_inputs": [
+    {
+      "path": "research/next_stage/B01/behaviour/matrices/reestimated/matrix_vnext.csv",
+      "sha256": "c01465bf8fa96b2c7238dee869789d40181796b83b8c6a4a5b213ad6398bc2b9"
+    },
+    {
+      "path": "research/next_stage/B00/derived_vnext/interaction/cells.csv",
+      "sha256": "fc88713624c87b4c14d958cf6bed7a5d67400b6266c1ace59c118b49af066c9f"
+    },
+    {
+      "path": "research/next_stage/B03/prior.psv",
+      "sha256": "f5c275d2b1788a5eebdfb06f74209a5358fc71d376df6fcb7ac3ac60f60c91f4"
+    }
+  ],
+  "actual_configuration": "三席 gpt-6.3-astra / xhigh，按本轮同上次要求使用；主控负责第四线整合及规则与机会实算。",
+  "main_and_agent_context": "各席读原研究认知、当前工单、历史已保存产物和对应原文。首稿、回读、复核分别记录。"
 }

@@ -2,10 +2,10 @@
   "task_id": "B04",
   "title": "资格和可用机会",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "B",
-  "claimed_by": null,
+  "claimed_by": "Boss2 /root",
   "owner_role": "Work B 规则机会席",
   "dependencies": "B01; 适用时间语义已核",
   "purpose_and_acceptance": {
@@ -53,14 +53,31 @@
       "sha256_at_intake": "e4d22251aeecbc777bc9ae2c89d66d04b6fe723c16b0bd26956545987b4e1bb1"
     }
   ],
-  "inputs_still_to_select_on_actual_claim": [
-    "依当前问题选择具体未见来源/矩阵版本并写入本清单；由执行主控自行确定，不由用户补路径。"
-  ],
   "input_version_at_intake": "e9af49a32ce0a377390cd5f7b9fc2ddd764419b6",
   "output_directory": "research/next_stage/B04",
   "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "规则与个人机会两线分别起算/结算，共同时间未知联立，给具体判断与边界。"
+  "next_checkpoint": "固定届别和可见时点，加算未明资格原因的边界及正式可用/愿意接受的选项。",
+  "input_version": "9063fb496dba507a4702c6a93cbc82154f08166a",
+  "assignments": [
+    "/root"
+  ],
+  "actual_inputs": [
+    {
+      "path": "research/next_stage/B01/opportunities/results/rank_positions.csv",
+      "sha256": "af71476bce7ce8325edada1c94f651defe32baeff59ab2e4f4e7a5817cf97348"
+    },
+    {
+      "path": "research/next_stage/B01/opportunities/results/source_spans.json",
+      "sha256": "73c3bd5256183f71c8bca6394eefe78eb00d2de83f93ad3f5fc9a964e9794f0e"
+    },
+    {
+      "path": "research/next_stage/B04/constraints/options/states.csv",
+      "sha256": "a1779620e2c9558559f7e05947eb2c547b3bb177efc50bc2f94b63a570b72b2d"
+    }
+  ],
+  "actual_configuration": "三席 gpt-6.3-astra / xhigh，按本轮同上次要求使用；主控负责第四线整合及规则与机会实算。",
+  "main_and_agent_context": "各席读原研究认知、当前工单、历史已保存产物和对应原文。首稿、回读、复核分别记录。"
 }
