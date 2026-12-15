@@ -724,7 +724,11 @@
   - **结论** 若约化输入范数收敛且所用约化图值趋零，则投影影子与投影原迭代具有同一范数极限。
   - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-limit-zero-lift-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
   - **复核** 沿实际边使用 w=z−q 和有界值域逆，分别识别约化坐标与物理投影。
-- [ ] `S10.R02` projected zero identification；
+- [x] `S10.R02` projected zero identification；
+  - **裁决** Verified
+  - **结论** 与闭约化目标的距离趋零或完整约化图的零值 demiclosedness，分别给投影零点识别。由完整零集等式得到至少一个原零 lift。
+  - **证据** [完整证明与边界](FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-shadow-limit-zero-lift-acceptance)、[原物理影子恢复](../topics/dd2/pppa_recovery.md#dd2-pppa-recovery)。
+  - **复核** 核查非闭目标逃逸反例及零值极限所用的实际图值，区分投影零点与物理影子极限。
 - [ ] `S10.R03` bounded recovery；
 - [ ] `S10.R04` weak shadow convergence；
 - [ ] `S10.R05` strong shadow convergence；
