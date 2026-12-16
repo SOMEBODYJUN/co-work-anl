@@ -106,15 +106,22 @@ def collect(heldout):
                 assert 'answer' in roles[gate], row
             if row['outcome'] != '?':
                 assert 'outcome' in roles[gate], row
-    session_path = HERE / 'development/shared_sessions.psv'
     aliases = {}
-    if session_path.exists():
+    session_directories = {'development': HERE / 'development', 'heldout': heldout}
+    for cohort, directory in session_directories.items():
+        session_path = directory / 'shared_sessions.psv'
+        if not session_path.is_file():
+            continue
         paths.append(session_path)
         for row in read(session_path, ['gate', 'session', 'reason']):
             gate, session = row['gate'], row['session']
-            assert gate not in aliases and row['reason']
+            assert gate not in aliases and row['reason'], row
+            assert gates[gate]['cohort'] == gates[session]['cohort'] == cohort, row
             assert gates[gate]['source_id'] == gates[session]['source_id'], row
             aliases[gate] = session
+    assert all(aliases.get(session, session) == session for session in aliases.values()), (
+        'Use the same representative gate for every alias.'
+    )
     dev, new = ({r['family'] for r in gates.values() if r['cohort'] == name} for name in GROUPS)
     assert not dev & new, sorted(dev & new)
     return [dict(r, session=aliases.get(r['gate'], r['gate']), shared_recall=int('recall' in roles[r['gate']]))
@@ -290,7 +297,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--heldout', type=Path, default=HERE / 'heldout',
-                        help='Repository directory with three independently measured input tables')
+                        help='Repository directory with three measurement tables and optional shared_sessions.psv')
     args = parser.parse_args()
     heldout = args.heldout.resolve()
     if not heldout.is_relative_to(ROOT):
