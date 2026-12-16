@@ -1,0 +1,43 @@
+{
+  "source_checkout": "b132dfd9d2334e3dab21fb90885bdc40a29504ca",
+  "started_utc": "2026-12-16T07:20:42.856411+00:00",
+  "task": "G01_B own_work_window",
+  "tools": "collaboration.spawn_agent + local CLI",
+  "agents": [
+    {
+      "task": "/root/own_work_primary",
+      "model": "gpt-6.3-astra",
+      "effort": "ultra",
+      "role": "primary source measurement"
+    },
+    {
+      "task": "/root/own_work_independent",
+      "model": "gpt-6.3-astra",
+      "effort": "ultra",
+      "role": "answer-isolated source measurement"
+    },
+    {
+      "task": "/root/joint_gap_followup",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "role": "targeted B03 gap research and later informed challenge"
+    }
+  ],
+  "sha256": {
+    "data/sources/articles.jsonl": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+    "data/sources/comments.jsonl": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae",
+    "data/current/current_fusion.sqlite": "0b3ead20613cc42e033e792a9e94895492c8c1429d7352b86af691fd9b1c3f50",
+    "research/next_stage/B03/gate_joint/run.py": "8caffcff62177b9f7bfadffcef01df5d73cec4e19c037c53cc9883f89305e987",
+    "research/next_stage/B03/gate_joint/DESIGN.md": "b6a13dfeaba6de490135f3cca1b08d13b9aa9ab57c180eb6ee816c107d3b4fec",
+    "research/next_stage/B03/gate_joint/INPUTS.md": "f4639b7c654b41af06abb152d845ee816a81af6c6399a227b85f09c55d0bfc45",
+    "research/next_stage/G01_B/batch_reports/first_gate_window/prior_ids.txt": "d8b19c3a92b20a5919b7e16835cf41f58d6e19f58f71f120988b73412aedc046",
+    "research/next_stage/G01_B/batch_reports/first_gate_window/candidates.csv": "446dfb483fa688c72bdd4d52d037b3a33c124bfa8672c9d7311cfa9ad7cee279",
+    "research/next_stage/G01_B/batch_reports/own_work_window/PROTOCOL.md": "50629be7374ff5a2c593f61c335940076ade3a3459969de4cda14a6829a273b5",
+    "research/next_stage/G01_B/batch_reports/own_work_window/candidates.csv": "c79b4f13d0bdd90b8629b936b67e82da0572baabed1c5c2eefb33dbe22a86b5f",
+    "research/next_stage/G01_B/batch_reports/own_work_window/screen.py": "cec9ebc73b087ea6fdf6a520160a00cdb5f4711afc4124e43aff5e642b4bd1ed"
+  },
+  "tokens": null,
+  "fees": null,
+  "state": "frozen_candidates_reading_started",
+  "prepublication_format_fix": "CSV match uses JSON-escaped text to preserve source whitespace without Git trailing-whitespace failure; same54 IDs/order/selection."
+}
