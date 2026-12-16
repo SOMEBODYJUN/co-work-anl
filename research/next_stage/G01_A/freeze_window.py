@@ -18,7 +18,7 @@ def file_sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def select(coverage, threads, assigned, seed, size, max_chars):
+def select(coverage, threads, assigned, seed, size, max_chars, min_chars=0):
     entries = []
     used_text = set()
     used_authors = set()
@@ -35,7 +35,7 @@ def select(coverage, threads, assigned, seed, size, max_chars):
         if (row["sha"] != article["sha"] or int(row["document_count"]) != len(parts)
                 or int(row["chars_with_title"]) != chars):
             raise ValueError(f"coverage differs from source: {source_id}")
-        if max_chars is not None and chars > max_chars:
+        if chars < min_chars or (max_chars is not None and chars > max_chars):
             continue
         meta = article["meta"]
         while isinstance(meta, str):
@@ -74,10 +74,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--size", type=int, default=32)
+    parser.add_argument("--min-chars", type=int, default=0)
     parser.add_argument("--max-chars", type=int)
     args = parser.parse_args()
     if args.size < 1 or (args.max_chars is not None and args.max_chars < 1):
         parser.error("size and max-chars must be positive")
+    if args.min_chars < 0 or (args.max_chars is not None and args.min_chars > args.max_chars):
+        parser.error("min-chars must be nonnegative and at most max-chars")
     coverage_path = HERE / "coverage_release.csv"
     with coverage_path.open(encoding="utf-8", newline="") as stream:
         coverage = list(csv.DictReader(stream))
@@ -87,7 +90,7 @@ def main():
     if len(coverage) != len(threads) or {r["source_id"] for r in coverage} != threads.keys():
         raise ValueError("coverage does not map one-to-one to the source corpus")
     seed = f"G01-A:{args.destination.parent.name}"
-    entries = select(coverage, threads, assigned, seed, args.size, args.max_chars)
+    entries = select(coverage, threads, assigned, seed, args.size, args.max_chars, args.min_chars)
     if not entries:
         raise SystemExit("no unassigned sources meet this window's criteria")
     manifest = {
@@ -101,6 +104,7 @@ def main():
         "seed": seed,
         "requested_size": args.size,
         "max_chars": args.max_chars,
+        **({"min_chars": args.min_chars} if args.min_chars else {}),
         "window": entries,
     }
     args.destination.parent.mkdir(parents=True, exist_ok=True)
