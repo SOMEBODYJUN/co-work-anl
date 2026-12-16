@@ -2,10 +2,10 @@
   "task_id": "G01_A",
   "title": "按能力扩到全库（A）",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "A",
-  "claimed_by": null,
+  "claimed_by": "Boss1 /root",
   "owner_role": "Work A 主控",
   "dependencies": "对应任务类型通过；G00_A通过",
   "purpose_and_acceptance": {
@@ -59,7 +59,19 @@
   "output_directory": "research/next_stage/G01_A",
   "first_outputs_and_revision": "首次稿/原输出另文件锁定，修订另存，不覆盖冻结输入。",
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
-  "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
+  "model_on_future_research": "gpt-6.3-astra / xhigh（按用户继续原配置）",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "只在对应任务类型及本侧G00通过后领取，逐批记录实物、覆盖、错误、成本和断点。"
+  "next_checkpoint": "锁定两路32串稿，按A03固定规则算分流，复核全部并将内容结果写回A01。",
+  "active_input_commit": "24535b4a9936e2edbe44bf965b7fd659c1e9778a",
+  "execution": {
+    "before_new_window": "短篇处置+独立复核条件采用；中长篇只做迁移检验。分流作影子检验，当批全量独立原文复核。",
+    "w01": {
+      "path": "research/next_stage/G01_A/batch_reports/w01/window.json",
+      "sha256": "51d5c6115e378d14ebcc42a3b228e7abe5cc806ee9cd29cba5708525761e762d",
+      "first": "/root/a_scale_first",
+      "independent": "/root/a_scale_audit",
+      "independence": "显式新会话，仅共同背景及同批原素材；锁稿前隔离他稿。"
+    },
+    "specific_A02": "/root/a_link_search"
+  }
 }
