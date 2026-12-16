@@ -144,7 +144,11 @@ export function ArchivedSessions({ request = desktopSessionRequest, ready, onRes
     setBulkConfirm(null); setConfirming(""); setResultMessage("");
   };
   const projects = [...new Set(sessions?.map(session => session.workspace) || [])];
-  const selectedProject = projects.includes(project) ? project : "";
+  // Keep an explicit project filter selected after its last row is restored or
+  // deleted. The empty result is meaningful and must not silently broaden to
+  // every project.
+  const selectedProject = project;
+  const projectOptions = [...new Set([...projects, ...(project ? [project] : [])])];
   const search = query.trim().toLocaleLowerCase();
   const groups = new Map();
   for (const session of sessions || []) {
@@ -170,7 +174,7 @@ export function ArchivedSessions({ request = desktopSessionRequest, ready, onRes
       <InlineSelect aria-label="项目筛选" value={selectedProject} disabled={busy} onValueChange={value => resetSelection(setProject, value)}
         displayLabel={<span className="archive-filter-label"><Folder size={17}/><span>{selectedProject ? projectLabel(selectedProject) : "所有项目"}</span></span>}>
         <option value="">所有项目</option>
-        {projects.map(path => <option key={path} value={path}>{projects.some(other => other !== path && projectLabel(other) === projectLabel(path)) ? path : projectLabel(path)}</option>)}
+        {projectOptions.map(path => <option key={path} value={path}>{projectOptions.some(other => other !== path && projectLabel(other) === projectLabel(path)) ? path : projectLabel(path)}</option>)}
       </InlineSelect>
     </div>
     {visible.length > 0 && <div className="archive-bulk-toolbar" role="group" aria-label="批量处理会话">

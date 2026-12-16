@@ -231,6 +231,7 @@ export function ClaudeDesktop({
       {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
       {directoryRequest && <ProjectDialog
         key={directoryRequest.id}
+        formId={`claude-open-project-${directoryRequest.id}`}
         status={status}
         activate={false}
         onClose={() => {

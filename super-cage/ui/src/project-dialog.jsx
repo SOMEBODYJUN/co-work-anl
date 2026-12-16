@@ -11,6 +11,7 @@ import { getClientContext, isCloudWorkbench, isRemoteClient } from "./client-con
 
 export function ProjectDialog({
   status,
+  formId = "open-project",
   initialPath = "",
   activate = true,
   onClose,
@@ -183,7 +184,7 @@ export function ProjectDialog({
           </button>
           <button
             className="primary"
-            form="open-project"
+            form={formId}
             type="submit"
             disabled={!(adding ? draftFolders.length : path.trim()) || busy || sharing || Boolean(removeTarget) || !status.ready}
           >
@@ -198,7 +199,7 @@ export function ProjectDialog({
       }
     >
       <form
-        id="open-project"
+        id={formId}
         className="modal-body project-form"
         onSubmit={open}
       >

@@ -161,7 +161,10 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
       } catch (error) {
         // Closing Desktop invalidates its outstanding file choosers.
         if (!disposed) {
-          setFiles((previous) => ({ ...previous, uploads: [] }));
+          // Keep an outstanding chooser visible across a transient controller
+          // failure. A 409 is the explicit close/invalidation response and is
+          // the only failure that authorizes removing the request.
+          if (error.status === 409) setFiles((previous) => ({ ...previous, uploads: [] }));
           if (failures === 0 && error.status !== 409)
             status.current?.(error.message);
           failures++;

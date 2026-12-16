@@ -428,7 +428,11 @@ export function WorkspaceSidebar({
           for (const row of rows) rowMetadata[row.id] = { ...saved[row.id], pinned: row.sessionPinned };
           const expanded = !collapsed[path];
           const showAllSessions = Boolean(allSessionsShown[path]);
-          const visibleRows = showAllSessions ? rows : rows.slice(0, SESSION_PREVIEW_LIMIT);
+          const activeRow = rows.find(row => row.id === active || row.cli_session_id === active);
+          const previewRows = rows.slice(0, SESSION_PREVIEW_LIMIT);
+          const visibleRows = showAllSessions || !activeRow || previewRows.includes(activeRow)
+            ? showAllSessions ? rows : previewRows
+            : [...previewRows, activeRow];
           return (
             <section
               className="sidebar-project"

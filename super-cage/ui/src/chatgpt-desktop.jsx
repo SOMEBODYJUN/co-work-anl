@@ -214,6 +214,7 @@ export function ChatGPTDesktop({
       {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
       {active && directoryRequest && <ProjectDialog
         key={directoryRequest.id}
+        formId={`chatgpt-open-project-${directoryRequest.id}`}
         status={status}
         activate={false}
         onClose={() => {

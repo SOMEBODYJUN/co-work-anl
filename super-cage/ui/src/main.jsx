@@ -439,7 +439,9 @@ function App() {
   const selectedWorkspace = selectedProject || status?.workspace;
   const workspace = groups.find(group => group.folders.includes(selectedWorkspace))?.workspace || selectedWorkspace;
   const contentWorkspace =
-    terminal && !showHome ? current.workspace : workspace;
+    current?.kind === "editor" && current.workspace
+      ? current.workspace
+      : terminal && !showHome ? current.workspace : workspace;
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const network = connectionError
     ? { mode: "unknown", label: "外网状态待确认" }
@@ -1057,7 +1059,6 @@ function App() {
   // Resolves the error text when the session could not be opened.
   const openSessionTerminal = async (session, recovery = null) => {
     const desktopRevision = desktopFocusRevision.current;
-    if (!recovery) rememberTerminalFocus(null);
     const codex = isCodexSession(session);
     if (!recovery && codex) {
       // Codex rows stay clickable while another device writes: read-only then.
@@ -1075,7 +1076,17 @@ function App() {
     const timer = setTimeout(() => controller.abort(new Error("打开会话超时，历史已保留。请重新打开；若仍失败，请在设置中导出诊断包。")), 60000);
     try {
       const view = await api("/cli/sessions/" + session.id + "/open", recovery ? { recover_terminal_id: recovery.terminal } : {}, undefined, {}, { signal: controller.signal });
-      const terminals = await api("/terminals", undefined, undefined, {}, { signal: controller.signal });
+      let terminals;
+      try {
+        terminals = await api("/terminals", undefined, undefined, {}, { signal: controller.signal });
+      } catch (firstError) {
+        if (controller.signal.aborted) throw firstError;
+        // A successful session open can be followed by one stale terminal
+        // snapshot while the guest publishes the new tab. Re-read once before
+        // reporting failure so a short controller interruption does not lose
+        // the resumable terminal.
+        terminals = await api("/terminals", undefined, undefined, {}, { signal: controller.signal });
+      }
       if (sessionOpenRequest.current !== request || recovery && terminalFocus.current !== recovery) return;
       const terminal = terminals.find(item => item.id === view.desktop_terminal_id && item.cli_session_id === session.id);
       if (!terminal) throw new Error("终端状态已变化，请重新打开会话");
