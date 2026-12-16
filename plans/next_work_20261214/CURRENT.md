@@ -63,3 +63,11 @@ B项目v1脚本原位写results且依赖上级scan模块，后续须在隔离完
 ## Boss1 当前 A 接续位置
 
 本轮从 292b5c7 接着做 A。两批自主补证、知识写回和独立裁决已交付。先读 [A恢复](../../research/next_stage/A00/RESUME.md) 与 [A01现行准备说明](../../research/next_stage/A01/consumers/current_preparation.md)。A02 查9串仍无新增严格同作两场，线索已交回 [B03证据请求](../../research/next_stage/A02/same_work_followup/B03_reply.json)。A03 [首窗](../../research/next_stage/A03/RESULTS.md) 完整复核覆盖12串，当前未见节省。G00_A [两道接手题](../../research/next_stage/G00_A/README.md) 各自产生了实际行动说明，复验没有救援。这只支持已测范围，G01_A继续按分侧资格单独登记。查唯一活动表，Git HEAD以实际检出为准。
+
+# Boss1 当前接续
+
+第三窗 32 串已逐串裁决。当前完整处置 171/2,234 串，138 串有旧稿待现行比较，其余 1,925 串待完成，现行主张 22 条。结算第四窗双路读稿，复核历史读稿后逐串登记，再在第五窗续读。
+
+[实际覆盖和读稿](../../research/next_stage/G01_A/RESUME.md) · [现行准备说明](../../research/next_stage/A01/consumers/current_preparation.md)
+
+<!-- boss1-current-end -->
