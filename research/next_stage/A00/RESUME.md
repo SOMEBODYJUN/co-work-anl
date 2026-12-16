@@ -1,5 +1,7 @@
 # Work A 恢复入口
 
+本轮 A01 和 G01_A 正在连续处理全库，实际覆盖和当前未完批次见 [全库接续](../G01_A/RESUME.md)。A02 原来余下的 E815 及两条榜首候选已完成原文回查，详见[续查结果](../A02/same_work_continuation/README.md)。
+
 两批首读、真实补证和消费者现已入库。[第二批结果](BATCH2.md) 接到 [A01 现行准备说明](../A01/consumers/current_preparation.md)。A01 的 [覆盖表](../A01/reading_manifest.csv) 与[版本台账](../A01/claims.jsonl) 可按来源接续。A02 另交 [同作两场查证](../A02/same_work_followup/comparison.md) 与 B03 的证据回复。首批旧版与第二批独立预判均可回查。[A03新窗口](../A03/RESULTS.md) 选齐12串，未节省复核。[独立接手](../G00_A/README.md) 的两题均形成可用说明。下一轮扩大复核窗口检验成本，其他覆盖资格按活动表登记。
 
 Boss1 在 college-analyses 从 04ca631 启动 A00、A02。先核 Git 实际版本，再看 [活动任务表](../../../plans/next_work_20261214/TASK_CLAIMS.csv) 和 [Work A 工单](../../../plans/next_work_20261214/package/prompts/01_WORK_A.md)。冻结选材与语料指纹见 [seed_manifest.json](seed_manifest.json)。本轮 8 个已知曝光范围外的候选来源族，按长度、评论及体裁的可复现规则分成两批，不能证明过去无人读过。代码的逻辑族用于隔离，不用来直接认定同一人。

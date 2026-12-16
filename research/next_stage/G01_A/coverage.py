@@ -60,7 +60,7 @@ def historical_readings(threads):
     return history
 
 
-def main():
+def read_threads():
     sources = ROOT / "data/sources"
     threads = {}
     for row in read_jsonl(sources / "articles.jsonl"):
@@ -73,6 +73,11 @@ def main():
             raise ValueError(f"duplicate document: {row['source_id']}")
         documents.add(row["source_id"])
         threads[row["thread_id"]].append(row)
+    return threads, documents
+
+
+def main():
+    threads, documents = read_threads()
     history = historical_readings(threads)
     manifest = HERE.parent / "A01/reading_manifest.csv"
     with manifest.open(encoding="utf-8", newline="") as stream:
