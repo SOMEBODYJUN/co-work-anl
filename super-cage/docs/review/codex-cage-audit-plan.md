@@ -1,6 +1,98 @@
 # Codex Cage 全流程审查执行计划
 
-**执行修订：以下工作日、文件数量和模拟进度均为历史范围记录。** 后续优先按[真实边界契约](audit/BOUNDARY-CONTRACTS.md)追查 I/O、进程、网络、会话及 IPC 的失败契约；不再按文件顺序平均用力。模拟/夹具与受限环境的结果对目标验收统一 `UNVERIFIED`、零分。每批须交付可执行验证、失败断言及正常对照，不能只提交文档。产品实现继续等待用户统一定修改范围。
+## Windows 续作计划（2026-12-15）
+
+当前目标是 Windows 宿主进入工作台，使用实际 Debian 13 客机工作，再找回原文件和会话。依据[真实边界契约](audit/BOUNDARY-CONTRACTS.md)计入验收。历史工作包记录附在下方。问题编号和本轮复测见 [Windows 日常使用复核](codex-cage-audit.md#windows-日常使用复核2026-12-15)。
+
+| 同一台 Windows 主机上的连续操作 | 观察点及通过条件 |
+| --- | --- |
+| 安装、登录、开始工作 | 使用同一候选安装包，记录构建提交、安装后第一次启动和代理自检。从 ChatGPT 图形应用发起 Google 登录，回到原应用并确认账号。若用 CLI，在独立测试会话核对设备授权和原终端续接。在实际项目生成可辨认的合成文件。 |
+| 前十分钟 · 保存一个文件，再打开它 | 在 ChatGPT 产出 PDF 或 CSV，经普通浏览器和桌面应用分别验证新下载。再从应用内打开已有成果，短暂中断后恢复，核对同一请求的完成结果和打开次数。用资源管理器改名或移动已另存文件，核对原下载可重开／可再次另存时的提示和哈希（S-39、S-41）。 |
+| 前十分钟 · Codex 改代码，切换到宿主编辑器 | 在 Windows 资源管理器打开共享项目并用 VS Code 或 Cursor 改一个文件，与客机 CLI、客机编辑器相互读回。同名文件放入不同项目，核对读取与写入归属。开启默认缓存，宿主改名后记录何时可见并试刷新。另对只在客机中的项目走明确导出。 |
+| 前十分钟 · 切会话、短断线与重开 | 让 A 的打开暂缓，继续在 B 输入。A 返回时核对活动页和输入落点。终端断线期间敲可辨别的单键，并打开重命名框验证重连后的焦点。冷读历史挂起、短时失败和恢复时，首页与侧栏给出一致状态（S-24、S-43、T-01、T-02）。 |
+| 找回昨天做到一半的事 | 留一个已保存的文件、一段明确项目和账号的会话、一个已结束终端及一个正在运行的测试任务。分别覆盖隐藏、休眠、关停后重启。第二天从首页和项目侧栏找原线程与成果，核对有无新建重复、误报活终端或漏列旧历史。 |
+| 清记录、恢复编辑器、更新和退出 | 清当前时段下载记录，重开面板并确认记录范围、成品和失败待重试项（S-42）。两项目同时开编辑器后触发恢复，核对其他项目状态。点停止后独立核对进程，验证原生和工作台更新渠道；用有旧数据样本覆盖安装后检查磁盘、共享项目和回退。 |
+
+本地能力探测已确认没有 Windows 运行面，实机安装、登录、WebView2、ConPTY、原生文件对话框、真实挂载和恢复实测等待同一 Windows 与 Debian 交付组合。目标验收仍为 `UNVERIFIED`。旧 S-09～S-23 缺原始逐条证据，待找回后按原编号对账。
+
+## 当前接续 · 工作包八未签收条目
+
+分支 `codex-sandbox@cd50d255` 中的已提交版本保留了全工作日验收计划、源码边界契约、优先级和交接说明。本轮将同基线上的前次未提交计划、问题和运行记录接回三份原文件。现以工作包二后半段至八的连续授权和下面未签收条目为准。
+
+| 续作项 | 本轮处理及接续点 |
+| --- | --- |
+| 文件保存、重开和完成回执 | 已复查 `file_input.go:334–435`、`desktop_file_open.go:101–213,242–286` 和 `browser_file_desktop.go:114–227`，登记 S-39。Windows 上从应用打开已生成的合成成果，分别在宿主领取前和宿主成功后短暂中断控制器。核对同一 ID 是否有完成结果、系统应用启动次数和是否能重新打开文件。真实 D-Bus 当前停在 `socket(AF_UNIX)`，详情见运行证据。 |
+| 原生安装恢复和退出 | 6.3 Astra 补读 Windows `terminal_windows.go:30–161`、macOS `macos_install_recovery.go:21–51,62–224`、`internal/maclogin/login_darwin.go:47–56,90–133` 和 `macos_profile.go:FinishMacOSSetup:217–240`，登记 S-40。Windows 真机让终端自然退出并保有最后一屏输出，再关闭与恢复，核对 `ClosePseudoConsole` 是否及时返回且没有误把旧终端当成活终端。macOS 真机从可恢复的半安装盘继续，核对设置画面关合、完成状态落盘及重启动。 |
+| 安装、更新、卸载及资料 | 已复核 `packaging/windows/Cage.nsi:755–910`、`internal/cage/chatgpt-desktop-install.sh:cage_install_chatgpt:94–140`。用 Windows 预览包在有旧数据样本上覆盖升级一次，再按安装范围核对启动快捷方式、登记目录、旧磁盘和项目。在 Debian 13 用可恢复测试样本，分别在预下载和正式安装阶段观察更新失败后的进程状态、状态提示及重试。 |
+| 远程和租户 | 复核 `internal/tenant/idle.go:coolOnce/claimCoolingLocked/beginCoolingLocked/runCooling/wake:96–309`，与 `runtime.go:94–107` 的取消和连接关闭对应。实际 Incus 或 Docker/Podman 未接入，目标上保持合成会话运行并静默一段时间，观察后台时间、待恢复状态、前端连接重新建立和原记录是否可读。 |
+| 全量签收 | 当前材料仍缺 S-09～S-23 的原始逐条证据。按下方平台和运行条件分别补齐，保留原编号。基线 `cd50d255`、当前审查覆盖和目标发布验收分别记录。 |
+
+## 2026-12-15 执行与覆盖
+
+本轮授权为连续执行工作包二后半段至工作包八。每包在此记实际已查入口、具体平台缺口和接续坐标。源码范围、组件实测和安装版验收独立计账。阶段之间连续执行。
+
+### 包二后半段
+
+已补查桌面切换、会话账号和目录绑定、客机租约／后台启动、分叉分类和重启准入。新增 S-24，保留 S-01、S-03、S-07 原编号。Go 的 Web 嵌入依赖在构建副本补齐，测试最终状态见运行记录。接入包三从 `ui/src/project-dialog.jsx:performOpen:135`、`internal/workbench/project_groups.go:saveProject:149` 开始。官方 TUI、ConPTY 和真实回环跨宿客需在相应环境复核。
+
+### 包三
+
+补查宿主或远端目录选择、分组保存、编辑器复用及重启、终端文件与链接、Git/Worktree/Review、移除和授权清理。新增 S-25、S-26。仍需目标系统验证实际挂载和工作树、端口占用释放、两个编辑器项目脏页、客户端迟到共享回执。包四从 `internal/cage/gate.go:NewEgressGate:136` 和 `internal/workbench/network_intent.go:restoreNetworkIntent:19` 接续。
+
+### 包四
+
+已追默认代理与 DNS 连接代次、手动暂停落盘、认证上下文与刷新、项目与设备撤销。网络实机证据仍缺，前轮短码 409 保留补核。包五接入点为 `internal/cage/codex-account.py:shared_overrides:620/share_resources:655` 和 `internal/workbench/chatgpt_desktop.go:chatgptDesktopSupported:46`。
+
+### 包五
+
+复核 CLI 管理命令和实际运行的分流、资源锁与配置层、官方应用边界、资料附件链。新增 S-27、S-28，后续需用官方 GUI/TUI 验证工具实际调用和跨资料续作。接入包六从 `desktop/windows/MainWindow.cs:RestoreWindow:165/PublishVisibility:173`、`ui/src/shared-clipboard.mjs:shareClipboard:45` 和 `ui/src/browser-downloads.jsx:useDownloadNotifications:25` 开始。
+
+### 包六
+
+复核窗口唤醒、键盘交接、剪贴板、设备断线、显示资源所有权、文件通知。S-29 组件复现，工作台回环对照已完成。WebView2、系统休眠和真实跨设备仍需验证。包七从 `internal/cli/setup.go:buildBase:419`、`internal/cage/storage.go:MoveStorageWithRuntime:454`、`internal/workbench/app_update_prepare.go:PrepareAppUpdate:118` 接续。
+
+### 包七
+
+已追初建、VM 模板与资源分配、迁移事务和崩溃恢复、预览版与正式更新、安装与保留目录。S-30 用模拟后端确认模板空窗。实际第二卷、签名安装、目标宿主 VM 和覆盖升级仍缺。包八从 `internal/workbench/server.go:handler:385`、`internal/workbench/lifecycle.go:startMonitors:112` 和 `internal/workbench/codex_cage.go:retiredClientRoute:10` 反查注册、平台条件和后台入口。
+
+### 包八
+
+完成第二轮反查与汇总。覆盖实际路由和平台分流、后台定时、SSH 接入和旧 worker、资料和下载、原生队列、缓存及低频设置入口。新增 S-31 至 S-38。根因和优先级见主记录的最终方案。当前仍有逐分支范围和目标真机缺口，具体入口、观察条件与已经执行的反向清查工具见下方覆盖核对及运行记录，不能把候选清单视为全量签收。
+
+### 复核闭环与仍未签收的区间
+
+`io_boundaries.py` 在 `cd50d255` 重扫的 `sources`（含每文件哈希）、`boundaries` 和 `callsite_candidates_by_name` 与此前保留的 [I/O 候选清单](audit/product-inventory/io-boundaries.json.gz) 逐字段相同。直接复用原清单作为基线。清单包含存活与条件分支候选，不能将函数出现或可检索等同于覆盖。
+
+| 剩余区间 | 具体接续与签收条件 |
+| --- | --- |
+| 远程、容器及租户 | 已补查 `internal/containerenv/engine.go:State/FreshState:192–260`、`worker.go:connectGuestSSH/serveGuestService/shareEnvironment:332–506` 与 `internal/tenant/runtime.go:bootstrap/check/recheck:139–209`。S-38 有容器引擎替身。真实 Docker/Podman 进程、实际 tenant 会话的转发冻结和目录回收未签收。用正常 SSH 接入和断线验证会话边界。 |
+| 原生客机与关闭 | 已补查 `internal/workbench/windows_projects.go:ensureWindowsProjectShare/windowsProjectForHost:122–206`、`windows_network.go:openWindowsPacketRelay/readWindowsPacketReady:173–258` 和 `macos_screen_sharing.go:inspectMacOSScreenSharing/probeScreenSharingRFB/readScreenSharingRFB:250–505`。客机助手内侧的系统驱动、真实子进程树退出和原生系统授权仍未逐条签收。 |
+| 宿主和客机平台变体 | `internal/workbench/terminal_windows.go:startTerminal:30–121/closeConsole:135–152` 实机走 `CreatePseudoConsole` 与 `ClosePseudoConsole`。`internal/workbench/macos_install_recovery.go` 和 `internal/guestos/macos_login.go` 的原生安装内部分支未逐条签收。`packaging/windows/Cage.nsi:Main/Uninstall:593–910` 需旧版配置及实际卷条件按阶验证。 |
+| 文件、应用与数据恢复 | `internal/workbench/file_input.go:334–435` 的完成确认和 Save As，`desktop_file_open.go:desktopFileOpenAction:101–164` 的各 OS shell 分支，真实 D-Bus portal、用户有客户端挂载时的准确归属。`internal/cage/chatgpt-desktop-install.sh` 的维护失败分支、真实官方应用审批和回调需实机。 |
+| 索引外始终需另验 | 生产签名发布渠道、真实配对物理设备、主机休眠、主客防火墙和长连接断开截止。Linux 的正常组件结果及既有短码处理器证据不能给这些路径签收。S-09～S-23 原证据待对账，不补写未经验证的缺陷编号。 |
+
+## 历史执行计划
+
+**当时授权：第一轮，工作包一及工作包二前半段。** 原第一轮范围和停点保留供追溯。以下旧工作日、文件数量、证据积分、工具建设和批次要求均属于历史。源码审查完成与可发布分别判断。
+
+## 当前执行位置（2026-12-14）
+
+【源码已确认】本轮检出 `codex-sandbox@cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`。实际产品默认 `codexOnly=true`。官方 ChatGPT/Codex 图形应用与 Cage 绑定官方 CLI 的 PTY 会话是两条不同接入路径；原仓库的第三方前端、接管器及 Claude 专属入口在当前产品被禁用，不能当作已接通能力或实现缺陷。具体入口及职责见[本轮调用链和问题](codex-cage-audit.md#第一轮发起并控制一次-codex-开发任务)。
+
+| 批准的工作包 | 当前已完成范围 | 尚未完成及接续点 |
+| --- | --- | --- |
+| 一：校准产品全貌 | 已校准实际入口、宿客职责、官方组件边界、当前禁用模块；完成本轮轻量范围 | 后续随实际调用链补充，不重做全库盘点 |
+| 二：Codex 核心工作循环 | 本轮已追到项目/账号选择、启动参数、TUI/exec 拉起、输入输出、审批责任、纠偏/排队、停止、结束落盘和下一条消息；运行证据及缺口分列 | **下一轮起点**：`ui/src/main.jsx:openSessionTerminal:1058`、`internal/workbench/terminal_recovery.go:restoreWorkbenchSessions:123/restoreWorkbenchTerminal:160`、`codex_sessions.go:discoverCodexConversations:282`、`codex_sessions.py:bind_lease:417/admit_tui:1605/view:1002`；贯通会话切换、双端/后台并发、分叉、控制器重启及恢复。当前只标交接点，未开展下一轮 |
+| 三：完整开发与高级开发 | 尚未作为完整工作包审查 | 在二完成后贯通编辑、终端工具、服务/预览、Git/Worktree/Review/外部编辑器，复用既有局部证据 |
+| 四：网络、登录与授权 | 保留历史发现及网络防护证据，本轮只追任务所需身份和项目授权 | 代理、DNS、许可、撤销、账号刷新及认证交接的完整链路 |
+| 五：扩展、GPT 与资料工作 | 保留历史局部证据，未完成整个工作包 | 实际官方集成、MCP/Skills、配置权限及跨工具连续工作 |
+| 六：桌面、跨设备与连续性 | 本轮仅追 CLI 字节传输和手机 stop/send 边界 | 窗口/焦点、真实手机、断线/休眠/长期后台和隔日续作 |
+| 七：安装及长期维护 | 尚未完成整个工作包 | 首装、组件/版本、带数据升级、迁移、备份、卸载恢复 |
+| 八：源码补漏与综合判断 | 未开始 | 反向核对未覆盖业务代码，归并系统性根因及修复路线；不以读文件数量替代覆盖 |
+
+【当前环境已实测】本轮本地运行结果与受限项统一追加到[原运行记录](audit/evidence/runtime-controls.md)。临时诊断不进入永久测试框架；受控调度、替身 SSH/CLI 与原版生产代码分别注明。
+
+【产品设计判断】本轮源码范围可交接，不能据此宣称核心工作循环或整个产品已充分审查，更不能宣布可发布。新问题先入原记录，修复方案待后续统一决定。
 
 产品基线为 `80eb417d32648333ed565b65a60a5416717484b6`。先把 Windows 11 x64 宿主、Debian 13 客机这一交付组合从安装跑到次日续作，再按实际入口补齐手机、远程主机及其他受支持组合。开发和研究使用同一组可重复的合成项目和文档。Computer Use 按既定范围排除。合并后的缺陷、原有正常对照和通过条件继续记在 [持续审查记录](codex-cage-audit.md)。
 

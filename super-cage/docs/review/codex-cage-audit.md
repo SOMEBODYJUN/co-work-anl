@@ -1,6 +1,282 @@
 # Codex Cage 持续审查与验收记录
 
-当前执行方式已修订为[真实边界契约](audit/BOUNDARY-CONTRACTS.md)。下文原有通过记录只保留其注明的组件/模拟范围，对目标宿客验收均不计分。最新一批在 `02b3eab` 上用完整生产模块与真实内核 `EFBIG` 复现 [PERSIST-TEMP-01](audit/findings/persistence-contract.md)：两个原子写入器各遗留 4096 字节临时文件，恢复写入后仍在；旧内容完整。可执行红色探针、机器证据与独立复跑已入审查目录，产品修改仍待统一安排。目标 Windows/真实 VM/网络观察仍阻塞，未宣称完整通过。
+## Windows 日常使用复核（2026-12-15）
+
+测试基线为 `codex-sandbox@cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`。对象为 Windows 11 x64 宿主配 Debian 13 客机。此前留在工作区的记录已接回本页、计划和运行证据。下文其他平台和此前授权段落保留作历史记录。当前交付为审查结果和候选修复顺序。用生产页面、独立组件与源代码证据回答日常使用问题，实机发布仍为 `UNVERIFIED`。
+
+| 用户问题 | 当前结论及影响 |
+| --- | --- |
+| GPT 文件能方便保存到电脑吗？ | Windows 有原生另存为和下载面板，快下载有时跳过另存为提示（S-41）。旧文件位置在资源管理器移动后仍可被记录选中，控制器尝试读旧路径，可能连再次另存也失败（`browser_files.go:downloadInfo:123–136/browserDownload:475–490`）。应用内打开成果经过独立的桌面文件桥，宿主受理前短断线可能导致同一请求被跳过（S-39）。普通浏览器下载、客机桌面应用下载和应用内直接打开需分别实机验证。 |
+| Codex 项目能用其他编辑器打开吗？ | Windows 授权共享的项目可从本机 VS Code 或 Cursor 打开原目录。工作台的「浏览文件」及侧栏的编辑器按钮走客机 code-server（`workbench-home.jsx:285–287` → `main.jsx:openEditor:1160–1169` → `browser-agent.mjs:editor:653–689`）。客机私有项目没有直接交给宿主编辑器的项目入口。 |
+| 隔天能接着做吗？ | 正常读取后，首页最多显示 5 条有标题的最近会话，侧栏能展开项目历史，归档另从设置进入。慢读或首次读失败时首页会说没有会话（S-43）。旧历史漏发现、单条损坏阻断列表、迟到打开抢焦点分别见 S-04、S-35、S-24。任务进程的存活状态、官方图形应用历史和 Cage CLI 会话恢复分别验收。 |
+| 宿客文件管理符合直觉吗？ | 共享项目写回原目录，客机私有项目要主动交付。默认开启 Linux 项目路径和属性缓存，本机的新建／改名最长可能等 20 秒才能按名称在客机看到，有「刷新项目文件」入口（`projects.go:projectShareOptions:317–342`、`workspace-sidebar.jsx:340–345`）。下载记录清除后又从宿主显示旧路径（S-42），进一步混淆记录和文件归属。 |
+| 有没有半接通能力？ | 桌面短码配对已复现正常审批返回 409；兼容模式三个旧会话中继动作返回 404（S-34），当前默认 Codex 会话走另一条入口。Windows 云端客机的文件编辑器有明确未接通提示（`main.jsx:openEditor:1160–1163`）。 |
+| 有没有重复实现或设计问题？ | 保存路径、下载面板和应用内打开分别维护结果；清除仅走其中一部分（S-42）。Windows 更新来源有两个（L-02）。禁用的上游界面仍有实现和旧说明，清理前要核对共享依赖和兼容入口。编辑器的恢复动作重启所有项目共用的服务，当前确认只写「请先保存文件」，其他项目未保存内容的实际影响待验证（`pane-headers.jsx:264–266`、`main.jsx:recoverEditor:2054–2059`、`browser-agent.mjs:restartEditor:691–701`）。 |
+| 十分钟普通使用能碰到什么？ | 有历史的用户冷启动遇到慢读取，下载一个小 CSV，打开 A 时先去 B，或本机改名后立刻让 Codex 找文件，均有可进入的故障或等待路径（S-41、S-43、S-24、路径缓存）。短断线遇到终端输入还可能丢键（T-01），重连对重命名框的影响见 T-02。现有样本确认触发条件，缺真实十分钟发生率。 |
+| 普通用户会受到什么影响？ | 用户会把已保存成果当成没下载，把暂不可读的昨天会话当成没保存，或者在切换后继续对错的会话输入。停任务也必须按实际进程状态核对，历史 S-05 中旧进程在界面确认停止后仍可存活。风险最高的是错误会话身份、停止误判和可能损失恢复资料，日常操作最先受影响的是找文件和找昨天的工作。 |
+
+**S-41 · P2 · 浏览器下载完成太快时可能跳过 Windows 另存为。**【源码已确认】`ui/src/browser-downloads.jsx:useDownloadNotifications:25–76` 依赖先看到 `downloading` 或 `saving` 才将普通浏览器下载纳入提示。桌面应用另有 `startedAt` 条件。普通下载由 `internal/cage/browser-downloads.mjs:begin/enqueue:104–117,158–175` 发布，Windows 另存为入口为 `desktop/windows/MainWindow.cs:717–725`。【当前环境已实测】使用实际 Hook 与替身 bridge。首次只见 `saved` 为 0 次另存；先见中间态再完成为 1 次；刚开始的桌面下载首次仅见完成也为 1 次。成品保存与是否弹另存为是不同结果。【产品设计判断】以当前窗口见到的新下载事件和下载 ID 决定提示，同一下载最多弹一次，重开时保留历史而不弹旧对话框。
+
+**S-42 · P2 · 清除下载记录成功后，下载面板仍可显示旧文件名和本机路径。**【源码已确认】`ui/src/browser-data-state.mjs:categories:16` 将下载面板记录写入清除范围。`internal/cage/browser-data.mjs:clear:395–407` 清浏览器与客机记录，`internal/workbench/browser_workspaces.go:browserStateForHost:25–57` 还维护宿主已保存记录，`internal/workbench/browser_file_desktop.go:serveSavedDownloads:85–105` 返回宿主记录。面板在 `ui/src/browser-downloads.jsx:BrowserDownloads:281–305` 补回仅存在于宿主的条目。【当前环境已实测】实际 `DownloadManager.forget` 返回 `removed=1,kept=0` 且快照为空，合入同 ID 宿主记录时实际面板合并代码又产生 1 项；宿主列表为空时为 0 项。合成成品内容一致。【产品设计判断】按下载来源、连接及时间范围同步清除记录，保留已下载文件和允许重试的未交付项。
+
+**S-43 · P2 · 首次读历史失败时，首页把已有会话显示成「还没有会话」。**【源码已确认】`ui/src/session-list.mjs:run:49–75` 在错误时发布 `error` 并保留行；冷启动的行本来为空。`ui/src/main.jsx:2290–2296,2551–2581` 只给侧栏传列表错误和重读入口。首页在 `ui/src/workbench-home.jsx:60–63,227–267` 按行数直接显示空态。【当前环境已实测】生产构建、Chromium、Windows 嵌入上下文夹具。挂起首次会话读取时首页判空；返回 503 后侧栏提示暂未更新，首页仍判空；点侧栏重读后出现原会话。【产品设计判断】让首页呈现首次读取、错误重读和已确认空列表三种状态；之前成功读过的列表在后台刷新失败时可继续展示并标注其状态。
+
+在 Windows 候选版上先对齐**文件交付、会话身份与恢复、任务停止**。文件确认要核对实际字节、宿主路径及再打开。会话确认要核对项目、账号和官方线程。停止确认要观察实际进程。随后验收更新来源、配对与多窗输入。按 [Windows 续作计划](codex-cage-audit-plan.md#windows-续作计划2026-12-15) 补真实运行，并记录 [本轮证据](audit/evidence/runtime-controls.md#windows-使用路径本轮复跑2026-12-15)。
+
+## 2026-12-15 补查记录
+
+源码基线 `codex-sandbox@cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`。路径相对 `super-cage/`。按工作包二后半段至八继续审查，审查文档为本轮仓库改动范围。原有附件和远端检出只提供 S-01～S-08 的逐条材料。前一轮汇总提及 S-09～S-23，现保留编号，已知主题只作历史索引，不能作为本轮实证。独立补查从 S-24 登记，待原条目可核时再去重。下方旧批次的授权、完成度和计数仅对应各自历史日期。
+
+### 工作包二后半段 · 会话切换、后台任务、分叉与恢复
+
+| 入口到结果 | 分支核查 |
+| --- | --- |
+| 【源码已确认】桌面继续会话 `ui/src/main.jsx:openSessionTerminal:1058–1115` → `internal/workbench/mobile_cli_http.go:mobileOpenTerminal:56–68` → `internal/workbench/codex_terminal.go:createCodexSessionLocked:150–187,226–268` | 另一终端已占用则显示只读或返回冲突。现有活终端直接复用，重新打开已归档记录被拒。复核旧客户端请求的交接，普通选项卡切换不会取消普通打开，见 S-24。 |
+| 【源码已确认】同会话后台发送 `internal/workbench/codex_sessions.go:codexConversationAction:493` → `internal/workbench/codex_sessions.py:send:1221–1319` → `launch:1208–1218` → `supervise:1323–1337` → `view:1002` | 在锁内 dedupe 和落盘，再独立进程组启动。支持重接时重建运行状态。`bind_lease:417–433` 仅接受唯一且未认领真实历史，`admit_tui:1605–1642` 拒绝同线程手机执行、其他 TUI、无历史及无法确认续接版本。`settle_lease:382–414` 是退出后候选归属路径，保留既有 S-01。 |
+| 【源码已确认】分叉账号 `internal/cage/codex-account.py:auto:896,938–955` → `internal/cage/client_runtime.py:codex_history_request:678–684` | 历史路由识别 `resume`、`unarchive`，`fork` 和 `exec fork` 不走这一分支。现以合成 UUID 核对命令分类，复核既有 S-03，未把最终账号选择当作本轮实测。Claude 交接的 `--fork-session` 另见 `internal/workbench/claude_switch.go:switchClaudeAccount:722–795`、`internal/workbench/cli_channel.py:launch:795–803`。 |
+| 【源码已确认】恢复 `internal/workbench/runtime_restore.go:restoreWorkbenchRuntime:194–246` → `internal/workbench/terminal_recovery.go:restoreWorkbenchSessions:123–157/restoreWorkbenchTerminal:160–214` | readiness、账号代次和现有持久记录三道条件。终端在同 ID 已存在时直接返回，任何记录内的终端 ID 并不等同进程存活。自动恢复与手开同用 `mobileConnectMu`，慢链可能让无关打开排队，未证实死锁。外部会话另有并发、限时 reconcile。 |
+
+**S-24 · P2 · 慢打开会话会把用户切至其他标签后的焦点拉回。**【当前环境已实测】在 Node 中执行原 JSX 的 `rememberTerminalFocus`、`select`、`showTerminal` 与 `openSessionTerminal` 函数体，夹具只替代 API 和状态写入。用户在 A 打开尚未返回时选 B，所记录的活动标签依次为 `terminal:B`、`terminal:A`。【源码已确认】`ui/src/main.jsx:select:566–577` → `rememberTerminalFocus:203–209` 只取消恢复型请求。`openSessionTerminal:1059,1077–1083` 的焦点准入依赖 `desktopFocusRevision`，递增点为 `showDesktop:517`。普通标签切换后旧响应仍可经 `openTerminalTab:1038–1049` 改选中项。【产品设计判断】使用由用户导航更新的代次控制迟到结果是否能夺焦，并保留已成功打开的标签。【待目标实机验证的缺口】WebView2 中让会话 A 打开等待，再切到 B，等 A 打开成功，分别核对活动标签、`document.activeElement` 与两端 PTY 的输入计数，当前夹具只确认选中态。
+
+【待目标实机验证的缺口】此前汇总报告过恢复把关闭终端当成成功。本轮静态核对 `terminal_recovery.go:175–176` 只检查列表是否包含旧 ID。目标 Windows 中先让旧 ConPTY 结束并保留终端项，再恢复同一会话，核对旧 PTY 退出后能否启动同一原线程的替代终端。`ClosePseudoConsole` 和实际官方 TUI 未运行。
+
+### 工作包三 · 项目开发、工具、预览与协同
+
+| 用户动作 | 实际链路及异常 |
+| --- | --- |
+| 【源码已确认】导入、保存、打开项目 | `ui/src/project-dialog.jsx:browse:107/choose:113/performOpen:135–169` 通过远端目录或宿主选择，保存与打开分成两个动作。`internal/workbench/project_groups.go:saveProject:149,254–307` 发生写入或审批失败时仅撤销本次建立的共享，存储成功后再剥离旧关系。`internal/workbench/projects.go:openProject:84/ensureProjectShare:209` 固定授权目录。打开失败不应被当作此前保存未发生。 |
+| 【源码已确认】项目归属、移除及编辑器 | `internal/workbench/project_remove.go:removeProject:13–105/checkProjectFoldersIdle:108–172/detachProjectFolders:175–187` 拒绝占用或不明状态，核对会话和编辑器，更新清单后关闭共享并清理 Git 配置。`ui/src/main.jsx:openEditor:1160–1169` → `internal/workbench/browser_service.go:browserAction:98,158–199` → `internal/cage/browser-agent.mjs:editor/restartEditor:653–701`，目录映射后按 folder URL 复用。恢复重启的是同一 `cage-editor.service`，是否保留其他项目脏页需要真实编辑器。 |
+| 【源码已确认】终端与文件 | `internal/workbench/terminal_service.go:createTerminal:526–550/createTerminalLocked:678–713` 冷启动准备后重进、共享会话以绑定项目为准。`internal/workbench/mobile_cli_http.go:mobileNewSession:657–722/authorizedMobileSessionRecord:757–779` 写会话及二次授权。`ui/src/file-transfer.js:sendFiles:7–31` → `internal/workbench/file_input.go:fileInputAction:227/fileInputUpload:437` 顺序发送，失败时尽力取消，参见既有 F-06、F-07。 |
+| 【源码已确认】Git、Worktree、Review 和外部客户端 | `internal/workbench/projects.go:projectGitScript:364/projectGitForgetScript:416` 管理项目 Git 环境。Git 可在客机终端操作。搜索本版本 `ui/src` 的 worktree、review 和编辑器协议，未发现独立工作树／审查动作。`internal/cli/code.go:codeSession:137–222` 为独立 CLI 的 code-server/Lima 入口，打印地址先于启动，不代表可直接打开。`ui/src/main.jsx:openT3Code:799–839/openOrca:1005` 的保留实现属于上游兼容入口，默认路由过滤见包八。终端链接 `ui/src/views.jsx:openExternalTerminalLink:409–419,441–457` 是确认后打开 URL，不证明建立了宿客端口转发。 |
+
+**S-25 · P2 · 初始共享列表迟到会覆盖刚建立的共享。**【源码已确认】`ui/src/project-dialog.jsx` 的初始 `useEffect:43–53` 只按连接或卸载使请求失效。原生 `share:54–65` 成功后添加新条目，迟到的 GET 会整体覆盖列表，`selectedShare:92` 和停止共享按钮 `:236` 随之消失。实际 GET 快照和删除等待分别在 `internal/workbench/cloud_client_share.go:136–146,175–177`。【当前环境已实测】使用原 hook 回调，同连接 GET 先到或后到，打开步骤都受控失败以保留对话框。先到保留 A，后到仍选 A 路径但列表为空。本轮未观察真实挂载。【产品设计判断】同连接本地写入后使旧读失效，再从当前服务读回。需要同时验证删除、切连接和卸载。【待目标实机验证的缺口】在已连接工作台由 `desktop/windows/MainWindow.cs:675–686` 发起正常共享，延后一轮只读列表，打开失败后对照共享清单与停止按钮，确认是否可完成回收。
+
+**S-26 · P3 · 省略协议且主机写作 `Localhost` 的 HTTP 预览失败。**【源码已确认】`ui/src/api.js:normalizeURL:164–178` 的识别不区分大小写，但选择缺省协议的第 175 行区分大小写。`ui/src/main.jsx:navigate:1248–1261` 归一化后经 `ui/src/safety-state.mjs:isGuestLocalURL:207` 与 `/browser/navigate` 到 `internal/cage/browser-agent.mjs:1213–1218`。【当前环境已实测】原函数配合真实回环 HTTP 监听，`localhost` 和显式 `http://LOCALHOST` 读取正确响应，省略协议的 `LOCALHOST`、`Localhost` 两个请求误用 HTTPS，返回 `ERR_SSL_WRONG_VERSION_NUMBER`。【产品设计判断】以归一化主机身份选择默认协议，保留用户明确输入的协议。
+
+### 工作包四 · 代理、网络闸门、登录与设备授权
+
+| 实际链路 | 异常分支及状态 |
+| --- | --- |
+| 【源码已确认】代理出口与 DNS → `internal/cage/gate.go:NewEgressGate:136–164/transitionLocked:264–289/Grant:328/Renew:348` → `track/DialContext/dialDNS/ExchangeDNS:421–480` → `internal/cage/egress.go:ExchangeDNS:166–205` | 配置、检查编号、运行标识和时效关联。切代取消前一代并登记连接清理。拨号迟到时关闭连接，DNS 迟到时拒绝结果。普通外部 DNS 由同出口 DoH 处理，失败有次数和时限。`gate.go:489–523` 读写核对代次，关闭设置即时截止时间。真实存量连接的截止时刻仍需外部观察。独立 Windows 远端中继 `internal/cage/gate_proxy.go:GateProxy:22–107` 走另一条连接清理链，见包八。 |
+| 【源码已确认】暂停、订阅和自动恢复 → `internal/workbench/network_intent.go:restoreNetworkIntent/saveNetworkIntentLocked/resumeNetworkIntentAt:19–82` → `internal/workbench/network_recovery.go:runNetworkRecovery:197–223` | 缺失或坏记录按暂停，持久化错误时本次保持关闭，恢复核对暂停代次、配置和运行标识。写失败不证明旧磁盘内容已更新。继续跟踪手动订阅刷新 N-01，以实际保存的暂停值和重开状态为证据。 |
+| 【源码已确认】登录手递交 → `internal/cage/guest-open.sh:43–54,61–75,112–121,150–161` → `internal/cage/browser-login.mjs:DesktopLoginFocus:31–49/LoginBrowser.open/close:115–178` | CLI 设备登录与官方应用回调各有入口，焦点单次交接及 30 秒到期，浏览器认证上下文限时 15 分钟。定时关闭错误没有状态上报，释放成功才删除上下文条目。`internal/workbench/codex_accounts_http.go:refreshCodex/runCodexRefresh:424–495` 同账号合并、20 秒完成时限、账号 epoch 取消，回执发布前重读所绑定身份及还在等待的请求。 |
+| 【源码已确认】项目和设备授权 → `internal/workbench/cloud_client_share.go:clientShareSession/drainClosedClientShares:93–122/createClientProjectShare:232–264`；`internal/workbench/account_device.go:revokeDevice/unlockDevice:69–114` | 项目共享绑定已授权工作目录、访问模式及当前会话。断线等待资源清理完成。设备撤销先落盘，原设备 ID 无效后需通过正常账号登录；手工锁定不会自动解锁。电脑短码的前轮 409 现象列为待核历史主题，不能以已有后端正向测试证明前端接通。 |
+
+【产品设计判断】区分当前运行进程已关闭、本次持久化成功、关闭已由独立观察确认三个结果。认证上下文到期清理应有可观测状态和有界重试。此处保留已有 fail-closed 边界。
+
+【待目标实机验证的缺口】本机 `socket(AF_NETLINK)` 和 `socket(AF_UNIX)` 返回 `EPERM`，没有 `/dev/net/tun`。在 Windows 宿主与实际 Debian 客机中，用获准的实验代理起普通 HTTPS/DoH 长连接，记录网络观察器的已连接时间，点暂停后观察截止和活动连接，再保持暂停重启，最后明确恢复并核对报告与新连接。用无敏感数据的账号做正常 OAuth 手递交，观察焦点一次性和 15 分钟清理。撤销配对设备后重开，从该设备验证正常密码登录要求。具体条件路径和本机结果见包八与运行记录。
+
+### 工作包五 · 扩展、GPT 与资料工作
+
+| 入口与边界 | 复核结果 |
+| --- | --- |
+| 【源码已确认】受管 Codex CLI → `internal/cage/codex-account.py:main:743–760/share_resources:655–682/shared_overrides:620–645` | 每次启动读取公共及账号、cwd 祖先配置层。更具体层已有值时扣除相应公共键，覆盖参数在执行前组装。公共层读失败提示，具体层读失败退回 CLI 自身处理。`auto:896–915` 对固定受管账号和未绑定普通终端管理命令分流，管理命令的列表不能证明实际会话已加载工具。历史提到的配置保密问题只做防护审查，不生成触发路径。 |
+| 【源码已确认】官方桌面 → `ui/src/chatgpt-desktop.jsx:refresh/run:88–145` → `internal/workbench/chatgpt_desktop.go:chatgptDesktopSupported:46–54/chatgptDesktopStatus:57–82/chatgptDesktopAction:85–149` | 只接受 Debian 13 客机，未启动 409、读失败 502、其他客机 501。包、进程与桥接状态由 Cage 处理，工具注册、批准和成果都在客机官方应用。`docs/guide/chatgpt-codex.md:21–24` 明确需应用内独立配置，再用真实工具回执验证。 |
+| 【源码已确认】跨会话／资料 → 默认 `codex_sessions.py:view:1002` 与前述租约挂载。Claude 兼容 `internal/workbench/cli_channel.py:launch:734–738,756–766,791–819` 先写本地 settings / MCP 文件，再判重并校验目录或历史 | 后一条存在部分文件先写的风险，未证实上游允许的并发路径。附件与下载组件的合成文档测试通过可运行用例，真实 D-Bus 分支跳过。文件桥、旧卷和桌面重开入口继续在包八复核。 |
+
+**S-27 · P2 · 同内容文件改作共享链接时，写失败会移除账号本地文件。**【源码已确认】`internal/cage/codex-account.py:share_resources:676–681` 在 `unlink` 后创建链接，两步之间失败可中止整个启动，`main:744` 没有恢复先前文件。【当前环境已实测】临时目录准备内容相同的账号 `AGENTS.md` 与共享源。对照正常路径变成有效链接。仅替换 `Path.symlink_to` 以模拟写失败，账号文件消失，共享源仍存在，函数抛 `OSError`。【产品设计判断】同目录暂存链接后原子替换，并在出错时清理暂存。保留用户不同内容的账号本地版本。
+
+**S-28 · P2 · 共享 Skill 删除后，账号目录留断链且未提示。**【源码已确认】`internal/cage/codex-account.py:share_resources:660–675` 锁前只枚举现有项目，锁内只遍历当前 pairs，单独删除公共 Skill 后旧链接没有进入检查。【当前环境已实测】用临时合成 Skill 先运行正常共享，再移走公共空目录，复跑结果为空告警，账号条目 `is_symlink=True`、`exists=False`。未验证官方 CLI 菜单具体反馈。【产品设计判断】在资源锁内维护由应用管理的项目列表，区分有意保留的自建条目与应报告或清理的失效链接。
+
+【待目标实机验证的缺口】在 Windows + Debian 13 用无副作用工具产出唯一回执，分别从应用重启的新会话、CLI 两个实验账号以及原历史续接核对真实工具列表、回执、Skills 选择和两份无关资料的哈希。当前 Linux 测试未加入真实官方应用、MCP 回调和 D-Bus 文件选择。官方 CLI 回环运行结果见运行记录。
+
+### 工作包六 · 窗口、设备与工作连续性
+
+| 工作场景 | 复核结果 |
+| --- | --- |
+| 【源码已确认】多个窗口、关闭和重开 → `desktop/windows/Program.cs:Main:36–50` → `desktop/windows/MainWindow.cs:54,87–92,165–173,258,266–291` | 同 SID 和安装根互斥，第二次启动经命名管道唤醒。普通关闭隐藏而保留窗口，真实退出取消生命周期并释放托盘和 WebView2。失活通知、框架和整页异常路径分离。兼容 `desktop/Cage.swift:384–398,688–707` 及 `desktop/linux/cage-desktop.c:1158,1202–1207,1239–1242,1313–1316,1401–1402` 分别实现隐藏、重显、退出和失败反馈。 |
+| 【源码已确认】焦点、剪贴板和键盘 → `ui/src/remote-input.js:installRemoteInput:505–517,742–749`；`ui/src/shared-clipboard.mjs:shareClipboard:45–54,126,180–225` | 失活取消交接，失焦／销毁释放按键。切代取消等待和原生同步，旧 socket 回调复核代次，隐藏停轮询，断线重试，销毁关连接。既有 F-05、T-02 和 S-24 按各自时序登记。 |
+| 【源码已确认】长后台、断线及设备接力 → `ui/src/mobile-cli/transport.mjs:requestAPI:5–25`、`ui/src/mobile-cli/main.jsx:162–168` → `ui/src/views.jsx:TerminalView:609–702,733–750,913–931` → `internal/workbench/vnc.go:streamDisplay:164–194` → `internal/workbench/desktop_visibility.go:join:196/setVisible:211/close:250–274` | 请求绑当前连接，取消和断网分别处理。视图卸载撤监听和计时器。隐藏流宽限内可恢复，重显取消超时，最终释放单个查看者而保留其他设备的使用需求。已有回环验证。系统休眠、睡醒和隔日重连是另一个证据层。 |
+| 【源码已确认】通知和文件轮询 → `ui/src/main.jsx:496–498` → `ui/src/browser-downloads.jsx:useDesktopFiles:82–194/useDownloadNotifications:25–76` → `internal/workbench/file_input.go:334–351` | 窗口隐藏暂停定时，重显唤醒。正在进行的轮询不随隐藏主动取消，受 5 秒宿主超时。未就绪 409，控制失败 503。回执观察与调用队列见 S-29。 |
+
+**S-29 · P3 · 同一窗口的下载历史去重集合持续累积。**【源码已确认】`ui/src/browser-downloads.jsx:useDownloadNotifications:30–42,59–76` 把当前状态表替换成列表快照，另外两个集合没有相应淘汰。【当前环境已实测】执行原回调，稳定 `useRef`、原生保存对照，每个下载经过 `downloading → saved → saved → []`。1、100、1000 个下载，保存回调次数分别为 1、100、1000，证明重复快照未多次弹出。列表清空后 `previous.size=0`，`observed` 与 `prompted` 各为 1、100、1000。没有量化真实进程的内存影响。【产品设计判断】对已完成历史做有限期保留，保持在途和短时回填的去重。
+
+【待目标实机验证的缺口】当前无 `dotnet` 和原生 WebView2，不能执行真实的激活、系统剪贴板与唤醒链。目标 Windows 上同时打开两个工作台视图和一个配对手机，运行一个可按编号持续输出的终端任务，锁屏、休眠并跨夜，分别观察首次输入目标、回放偏移、通知去重、最后设备移除后进程、流和电源请求。各分场景现有测试见运行记录。
+
+### 工作包七 · 安装、数据维护、升级与卸载
+
+| 环节 | 实际链路及失败处理 |
+| --- | --- |
+| 【源码已确认】基础镜像与资源 → `internal/cli/setup.go:setupCmd:147–148/buildBase:419–438,473–532/swapBase:245–265` → `internal/cli/start.go:applyResources:109–128` | `setup` 的旧基底重建可从构建副本续作，空间不足只发告警。`applyResources` 中 CPU、内存、SSH 编辑失败会停止，磁盘编辑失败只告警，启动成功与扩容成功应分别看。Intel Mac 的资源条件独立，见 `internal/vm/macos_intel_darwin_amd64.go:307–310`。旧基底克隆失败见 S-30。 |
+| 【源码已确认】迁移和恢复 → `internal/cage/storage.go:MoveStorageWithRuntime:454–611/recoverStorageWithRuntime:630–711` | 先记录事务和原客机状态，再复制、切副本／链接和位置。取消后给恢复单独 3 分钟。按位置 ID 分辨已提交或回滚，只删除双标记一致的副本。旧目录保留类似回退副本，需要另验独立备份可恢复。`internal/vm/migrate.go:MoveOld:78–119` 是旧 VM 迁移支路。跨盘复制成功后先清源再整理，整理失败时目标可能阻断重试，当前属于静态后续核对。 |
+| 【源码已确认】Windows 覆盖更新 → `internal/workbench/app_update_prepare.go:PrepareAppUpdate/finishAppUpdateHandoff:118–142` → `desktop/windows/UpdateInstaller.cs:Run:25,72–118,126–166` → `internal/workbench/runtime_restore.go:retryWorkbenchRuntime/restoreWorkbenchRuntime:162–246` | 静默旧后台 404 时阻断，手动走兼容路径。记录 attempt、等退出和释放。Windows 等父进程 45 秒、安装器 10 分钟，超时终止后的再次等待未另设时限。恢复忙时 500 ms 且不耗失败次数，实错退避 1/2/4/8 秒。新 UI `workbenchReady` 可以在锁屏、初始化轮询结果返回前或未满 `status.ready` 时确认，见 `ui/src/account.jsx:276–283`、`ui/src/initialization.jsx:144–145`、`ui/src/main.jsx:1538–1548`、`desktop/windows/AppUpdater.cs:MarkReady:75–82`。该回执仅确认界面可响应。 |
+| 【源码已确认】打包与卸载 → `../.github/workflows/codex-sandbox-windows.yml:118–173` → `scripts/build-windows.ps1:87–89` → `desktop/windows/Backend.cs:10/AppUpdater.cs:Handle:42–54` → `packaging/windows/Cage.nsi:Main:593–795/Uninstall:858–910` | 默认 Windows 产物为未签名预览，预览标记使原生更新仅提供手动入口。正式签名更新与回滚属于另一构建条件（`scripts/ci-windows-build.ps1:117–121,223–225`）。安装先暂存和记录事务，失败尝试恢复旧件。未完成安装事务会阻止卸载，卸载助手失败退出 2，只尝试删空安装目录。个人文件保留由安装契约区分。 |
+
+**S-30 · P2 · 替换基础 VM 模板时，后续克隆失败会留下模板空窗。**【源码已确认】`internal/cli/setup.go:swapBase:245–265` 在锁中先删旧模板再克隆构建副本。【当前环境已实测】Go overlay 仅增加临时测试，执行生产函数和 `internal/vm/vmtest/fake.go:Clone:103` 同接口后端。12 GiB 旧模板和独立 12 GiB 项目 VM，构建新模板 16 GiB。成功则 16 GiB 模板就绪，构建 shell 失败保留旧模板。只令最终克隆失败，返回错误，旧模板及就绪标记消失，16 GiB 构建副本与项目 VM 均在。业务风险是后续创建不可用，已有项目数据未丢。【产品设计判断】在切换前验证新模板并保有可原子恢复的旧引用，或者明确保留可重试的替换阶段。【待目标实机验证的缺口】对支持的宿主虚拟化后端，在可恢复样本盘上令最终模板复制失败，核对原项目 VM、模板标记、新环境创建与重试结果。当前没有真实虚拟磁盘。
+
+【待目标实机验证的缺口】本机无法运行 Hyper-V/NSIS/PowerShell。用旧版本含个人文件的样本盘做一次中断后覆盖安装，再正常启动并核对应用版本、浏览器资料、项目、终端和暂停意图，用另一目录重装并卸载旧副本，校验预期保留目录。macOS 还需签名／公证发布路径和实机迁移；当前发布就绪命令的签名缺项不能推断远端配置状态。
+
+### 工作包八 · 从注册、平台分支和后台入口反查
+
+| 入口族 | 实际可达性、处理与剩余证据边界 |
+| --- | --- |
+| 【源码已确认】程序入口、路由与兼容范围 | `cmd/cage/main.go:442–452`、`cmd/cage-client/main.go:68` → `internal/workbench/server.go:181–328,385–628,670–770`。实际构造启用 Codex-only，`codex_cage.go:retiredClientRoute:10–23` 在路由发现和分派中排除 Claude 专用、旧外部会话、T3、Magpie、Herdr、Orca。`runtime_restore.go:queueWorkbenchRuntimeRestoreLocked:34–45` 另拦已退役服务的后台自启。原生客机通过 `native_routes.go:nativeWorkbenchRoute:7–31` 再过滤。macOS 初装与 Windows 远程绑定继续裁剪；`remote_gateway.go:routeRemote:261–308` 区分本地控制、运行环境和 tenant。路由有注册仍不代表默认可达。 |
+| 【源码已确认】退出、定时和恢复 | `internal/workbench/lifecycle.go:startMonitors:112–206/beginClose:209–220` 有独立后台任务，小时唤醒涵盖诊断清理、更新和订阅到期。`runtime.go:networkMonitorRound:1057–1117` 让出给等待项目操作，`TryLock` 失败记录跳过，5 秒是节拍。`safety.go:monitorSafetyWithProbe:1210–1467/deferUnconfirmedObservation:1527–1583` 在压力和不确定观测下重验上下文，只记重检时间，未验证报告不会续租。`proxy.go:586–605` 在空闲且到期时后台刷新。真实监控长时间排队上界和真实连接截止尚缺观测。 |
+| 【源码已确认】其他网络宿主和远程链 | `internal/limaembed/limaembed.go:40–51,70–138` hostagent 模板和产品闸门使用不同入口。`cmd/cage/main.go:281–293`、`internal/containerenv/worker.go:209–257,306–315/network.go:39–84` 建立容器自己的闸门。`internal/workbench/windows_guest.go:280–294/windows_network.go:98–152` 配对 helper 单独管理。`deploy/windows/remote-egress/main.go:29–98` 用回环代理入口。`internal/remotehost/manager.go:run:78–136,137–165` 拒收并关闭迟到会话。`internal/relay/server.go:join:235–320/remove:352–380` 锁中摘房间，锁外关闭双端，物理断线需目标验证。`internal/workbench/devices.go:inviteDevice:651–776` 落盘前再次核对邀请代次和取消状态。 |
+| 【源码已确认】普通终端、SSH 接入和旧 worker | `internal/workbench/terminal_service.go:1–1126/mobile_cli_http.go:1–948/mobile_cli.go:1–410/mobile_cli_store.go:1–592/mobile_cli_supervisor.py:1–150` 已核主要入口、准入、输入和恢复。`entry_ssh.go:1–1605/entry_kept.go:1–322` 补读全部函数及切换到保留终端。纯 exec／SFTP 不走窗口 PTY，PTY 的重连匹配设备和终端，兼容旧 worker 重启标为中断，不重放消息。保留终端清理 `entryCheckKept:224–252` 用检查前快照，`entryKeptBusy:258–274` 可等客机 20 秒，终态移除前未重查新接入或 `entry_http.go:entryOff:273–296` 已释放的状态。静态竞态待控调度，尚未登记为实测缺陷。 |
+| 【源码已确认】浏览器资料、Guest 服务、剪贴板文件 | `internal/workbench/browser_settings.go:browserPreferences/saveBrowserHome:13–76` 先更新客机再写盘，失败回滚未单独核对结果。`browser_data.go:browserDataInput.validate:308–398/browserData:510–575/browserClear:664–759/resetBrowser:889–1036/browserDataAutoClean:1045–1100` 包括业务超时、读取回执及关停重接。`internal/cage/browser-agent.mjs:991–994,1060–1079,1247` 标记路由与重启；`internal/cage/guest-services.sh:52–76,90–120,133–171/guest-start.sh:88–107/guest-wait-services.py:8–33` 处理编辑器、显示、窗口管理器和浏览器依赖及 60 秒 readiness。`internal/workbench/control_port.go:36–61,84–95,129–175` 管理复用和关端口。 |
+| 【源码已确认】资料重新打开和宿主菜单 | `internal/workbench/desktop_file_open.go:31–99,101–213,242–288` 每次 claim 再读项目授权，Linux 走 `guestPath`，Windows 和 macOS 各有合成映射及系统打开动作，远端要求先保存。`file_input.go:334–435` 先保存完成记录再发确认，下次轮询补确认。`browser_files.go:408–465` 对 `.part` 校验、同步、排他发布，回执失利用文件身份处理。需实机核对跨项目撤销、宿主打开成功但确认丢失、Save As 到新目录后的再次打开。 |
+| 【源码已确认】诊断、原生队列、缓存与附件 | `internal/workbench/diagnostics.go:diagnosticExport:76–104/exportDiagnostics:129–223` 单次导出、暂存、归档完成检查和重命名；`internal/diagnostics/store.go:cleanLocked:123–162` 按日期与容量清理。`agent_native.go:agentNative:35–175` 区分提交、领取、完成与回执过期，领取后不再按 pending 时限处理，前轮队列主题保留。`cache_maintenance.go:cacheMaintenanceRun/selection/cacheMaintenanceAction:66–173` 锁内校验当前运行及一次性清单，结果不确定后重新盘点。`desktop-files.py:Broker.start/snapshot:47–73,119–174/main:716–721` 由轮询或启动做清理。`browser-uploads.mjs:100–159` 由关页与主框架切换释放附件。 |
+| 【源码已确认】仍活跃的补漏入口 | `internal/workbench/favorites.go:serveFavorites:58/changeFavorites:92`、`appearance.go:getAppearance/saveAppearance:154–191`、`resources.go:resourceStatus:35/applyResources:139`、`vault_http.go:vaultList/vaultMutation/guestVault/vaultBrowser:40–220` 和 `tailnet.go:tailnet:16–92` 仍注册。已核设置有效性与授权、返回及错误出口。Vault 的解锁、重新认证和网页源绑定保留为防护范围。Go 组件覆盖了收藏并发写、主题异常写入和资源的数据回读，真正客机系统服务与外部身份未贯通。 |
+
+**S-31 · P1 · 再次重置浏览器失败后，后续启动可能移除之前唯一的恢复副本。**【源码已确认】`internal/cage/browser-data-profile.mjs:writeResult:65–66/applyPendingReset:91–134` 用单一结果文件保存保护目标。新结果 `expired` 或 `failed` 覆盖 `incomplete` 后，下一轮启动的清理失去旧副本保护。【当前环境已实测】三个临时目录写入合成标记。先模拟 seed 失败且回滚失败，留下旧目录，下一次启动创建空 profile。无第二个请求时旧标记仍在。第二请求过期或再次失败两个分支中，后一次启动实际删除旧标记。生产函数、真实临时文件、仅故障点注入，未验证真实磁盘事故频率。【产品设计判断】分别持久化未恢复的副本与当前请求结果，只有成功恢复或经用户确认的成功重置才解除保护。候选版需复跑两类失败与无请求对照。
+
+**S-32 · P2 · 清除下载记录的成功状态可能无法跨重启维持。**【源码已确认】`internal/cage/browser-downloads.mjs:DownloadManager.forget:189–199` 在旧清单仍有效时修改内存、清暂存，未处理 `persist()` 的失败结果。`internal/cage/browser-data.mjs:clear:391–407` 的上层完成摘要没有该阶段写入失败的状态。【当前环境已实测】保存一个合成终态下载，模拟清单写回失败，返回 `{removed:1,kept:0}` 且内存为零，同目录重建管理器重新读到一条。原下载成品不参与断言。【产品设计判断】先持久发布新清单，再清理对应暂存，失败明确回报本步骤与已提交阶段。
+
+**S-33 · P2 · 桌面下载重试落盘失败会停在「保存中」。**【源码已确认】`internal/cage/desktop-downloads.py:Downloads.retry:170–178` 先改为 `saving` 且不可重试，`persist()` 抛错时没有启动线程。`save:150–168` 又存在文件复制后记录写不了的不同异常出口，可能留下已复制的文件，后者本轮未做双副本结论。【当前环境已实测】用一条仍有完整源的失败下载，对重试的写盘点注入 `OSError`，内存 `saving`、不可重试，重建管理器后读回 `failed`、可重试。【产品设计判断】写入失败还原可重试状态，提交后重试时能找回已复制的成果。
+
+**S-34 · P2（兼容入口）· 转发设备的旧历史操作没有接通。**【源码已确认】`ui/src/mobile-cli/main.jsx:718–719,760` 在有 `earlier_parts` 的非 Codex 会话显示入口，`earlier.jsx:12,20,27,34` 签发三个读或拆分请求。`internal/workbench/mobile_cli_http.go:51–53` 工作台有注册，`internal/workbench/device_links.go:743` 转发前使用 `internal/mobilelink/operations.go:sessionPath:36/allowed:186–191/operations:285–287`。当前默认 Codex 会话不会显示该功能。【当前环境已实测】原 Go 转发处理器配合计数后端，同样传输正常会话读取和打开获 200，三条旧历史操作均 404 且没有触发后端调用。【产品设计判断】明确兼容能力，按产品定位接通合法操作或隐藏该链路在此连接上的按钮。
+
+**S-35 · P2 · 单条损坏会话记录会阻断整个冷读目录。**【源码已确认】`internal/workbench/mobile_cli_store.go:record:408–456/summaries:458–505` 任何合法文件名的无效内容即返回错误，`internal/workbench/terminal_recovery.go:restoreWorkbenchSessions:144–147` 整轮提前结束。【当前环境已实测】用实际 Go store：健康记录独立可读，冷读列表为 1；再加入另一条合法命名的截断 JSON，用新 store 冷读列表为 0 且报无效记录，健康条目仍能按 ID 读取。没有运行 HTML 页或真实 VM 重启。主机接口的 500 来自 `mobile_cli_http.go:383–386` 静态推导。【产品设计判断】保留损坏文件供恢复并报告具体条目，隔离单条失败以便其他会话继续恢复。
+
+**S-36 · P2 · 缓存只恢复一部分时会显示全部完成。**【源码已确认】`internal/workbench/cache_maintenance.py:restore:400–426` 跳过仍标记为已移动但源缺失的项目，结果中没有失败行则为 `complete`。`batches:334–349` 在剩余源暂不可见时隐藏该批次。【当前环境已实测】三个缓存移入恢复批次，临时移走其中一个。恢复返回 `complete` 但只恢复两个，盘点失去该批次。将合成项放回后按原编号重试能恢复第三个项。受保护内容未变，没有永久丢失的证据。【产品设计判断】缺失项目保留在恢复列表并报告 `partial`，重试原批次只作用于尚未提交的项目。
+
+**S-37 · P3 · 外观设置已保存时，浏览器缓存写入失败会误报整体失败。**【源码已确认】`ui/src/appearance.jsx:AppearanceProvider/update:110–137` 的同一异常处理包住已成功的 API 和后续本地缓存写入。【当前环境已实测】Node 执行原函数，`api` 在两个独立用例都收到并确认 `mode=dark`。正常 localStorage 返回 `true`，模拟 `QuotaExceededError` 后返回 `false` 并设置 UI 错误。API 及缓存为替身，不推断服务端真实磁盘状态。【产品设计判断】服务器结果与本地启动缓存分别处理，刷新时仍可重新加载服务器值。
+
+补查 `internal/workbench/environment_versions.go:synchronizeEnvironment:167–201/upgradeEnvironmentTools:207–256`，更新先收住网络，工具任务退出后取消并等待监测，成功才重新连接。`internal/workbench/native_maintenance.go:114–195` 原生路径在作业接受前后均复核使用状态，读回已装版本后才清待恢复标记。`windows_resources.go:18–37,117–165` 保存资源与实际重配分开，重配失败可能留停机。`macos_resources.go:58–81` CPU 比例要求同一次启动、短间隔和计数单调。`internal/workbench/jobs.go:submit:50–83,123–152/finishLocked:155–176/close:269–277` 停止抢占、按作业 ID 发布，关闭等待带取消。`server.go:requestStopWith:1121–1136` 忽略停止标记写错，`internal/cage/job_stop.go:20–85` 标记对迟到后台启动仍有意义，目标需复测标记失败后的停止确认。
+
+低频入口补查 `ui/src/appearance.jsx:50–77,106–136`、`ui/src/browser-favorites.jsx:43–49,71–121` 与 `internal/workbench/favorites.go:58–163` 的校验、锁内重读及落盘错误。`internal/workbench/audio.go:audio:48–104/streamAudio:107–136` 按通道计数、释放源并等发送结束，区分原生平台。`internal/workbench/native_control.go:exchange:52–94/expire:96/close:106/macOSWindowQuick:157–177` 指派串行槽、有时限及一次回退。Windows 的旧 Claude 快速控制唯一入口由 Codex-only 过滤，macOS 浏览器窗口仍可达独立入口 `macos_claude.go:18–24,78–103`。
+
+**S-38 · P2（容器模式）· 早起的容器状态查询可以在晚回时恢复旧缓存。**【源码已确认】`internal/containerenv/engine.go:FreshState:223–228/finishStateRead:242–260` 按运行记录与缓存代次校验，随后用完成时间确定替换。对同代的两次独立查询，较早开始却较晚完成的结果有更新的完成时间，因而可覆盖已发布结果。【当前环境已实测】生产 `Runtime` 使用本地替身引擎。旧查询先开始且阻塞，新查询返回 `new`，普通 `State` 也返回 `new`。释放旧查询后，普通 `State` 返回 `old`。未观察真实容器上的用户可见频率或写操作后果。【产品设计判断】保留单次共享读取，发布时校验单调查询顺序与运行代次，防止结果倒退，继续拒绝复用失败结果。
+
+【当前环境已实测】对账前轮主题中两条，在合成数据上重新运行生产函数。短码配对 `ui/src/devices-dialogs.jsx:decide:90–95` 发送空对象，与 `internal/workbench/devices.go:answerInvite:799–823` 的当前核对字段不匹配。现有前端 fixture `ui/scripts/devices-fixture.mjs:141–145` 无条件收下，因此其通过不证明实际批准接通。Go 实际审批处理器返回 409，传入当前窗口显示的合成值则返回 200 并进入确认。旧日志 `internal/diagnostics/legacy.go:ImportLegacy:49–58` 无法看到 `internal/diagnostics/stream.go:flush:50–55` 的写入错误。目的目录为无效文件时实际报告成功、删除旧件且无归档。正常对照归档存在。两条为历史主题复核，仍不替前轮文件分配缺失的编号。保留已绑定当前邀请的校验，并要求诊断导入成功写入后才移除源。
+
+【源码已确认】补齐 `internal/containerenv/worker.go:connectGuestSSH/shareEnvironment:332–506`，连接和共享遇到超时、中断或挂载未通过会关闭当前 transport。`internal/tenant/runtime.go:sleep/close:94–106/bootstrap/check/recheck:139–209` 清理活跃请求、闲置连接，认证状态和工作台响应分别复核。`internal/workbench/windows_projects.go:ensureWindowsProjectShare:122–190/windowsProjectForHost:191–206` 先校验，再发布共享与反向映射，已结束的连接拒绝复用。`windows_network.go:openWindowsPacketRelay/readWindowsPacketReady:173–258` 有 25 秒准入时限，双向关闭和子进程等待。`macos_screen_sharing.go:inspectMacOSScreenSharing/probeScreenSharingRFB/readScreenSharingRFB:250–505` 区分端口、握手与原生授权，不把有服务回包当作已授权。Windows 项目与 macOS 显示正反支路的宿主侧组件夹具已补验，实际系统后端仍需接通。
+
+#### 从文件重开和原生安装恢复接续
+
+**S-39 · P2 · 主机程序尚未受理文件打开时，短暂失败会阻断同一请求恢复。**【源码已确认】`ui/src/browser-downloads.jsx:useDesktopFiles:106,141–159` 在调宿主桥前登记 `handled`，失败后只报告错误，后续轮询跳过同一 ID。`desktop/windows/MainWindow.cs:699–706` 发起本机后端动作，`internal/workbench/desktop_file_open.go:DesktopFileForConnection:172–189` 在绑定连接后才领取。领取前失败时，`internal/cage/desktop-files.py:Broker.snapshot:61–72` 仍会列出该请求，超过 60 秒后清理。【当前环境已实测】执行生产前端 Hook，并替换轮询、React 状态和宿主桥。在同一连接中，两次轮询均读到有效请求，首次宿主调用模拟领取前失败后，第二次轮询没有再调用宿主，文件保持未打开。正常对照仅执行一次并领取。【产品设计判断】只在确认尚未领取后允许重试。领取或已经打开但回执未送达的情况应查原请求结果，避免重复弹出本机应用。【待目标实机验证的缺口】Windows WebView2 中让本机文件操作在连接绑定前遇到短暂控制器中断，恢复后核对同一请求的宿主调用次数和客机终态。另用正常文件打开核对 Windows 单次打开。
+
+**S-40 · P3（macOS 安装恢复）· 首次进入恢复时，解析失败返回两条冲突的提示。**【源码已确认】`internal/workbench/macos_install_recovery.go:macOSInstallRecovery:78–97` 在 `readJSON` 已写错误后再写 409。`internal/workbench/server.go:readJSON:803–824` 为内容类型或格式分别写 415 或 400。HTTP 保留首个状态码，随后又返回「请先确认原安装记录」。已存在恢复记录的分支在 `macos_install_recovery.go:151–154` 会直接返回。【当前环境已实测】分别通过隔离 Go HTTP recorder 和生产工作台路由验证。格式无效时为 400 和两条提示，格式合法但阶段不符时为 409 和一条提示。【产品设计判断】分别处理输入解析和恢复阶段，只返回本次失败原因。保留两条请求作为回归对照。
+
+【源码已确认】复核 `internal/workbench/file_input.go:desktopFileRequests/acknowledgeDesktopDownloads/resolveSharedDesktopDownload:334–435`、`desktop_file_open.go:desktopFileOpenAction/DesktopFileForConnection/hostFileCommand/openHostFile:101–213,242–286` 和 `browser_file_desktop.go:BrowserFileForConnection/saveDownloadedStream:114–227`。宿主认领后只有一条完成回执，成功后回执接口仍可能失败。已有文件落盘、记录保存和宿主打开回执应分别验证。另存后移走文件的回退缺口与 Linux 客机下载打开分流是前轮已知条目，本次只核对源码现状。
+
+【源码已确认】`internal/workbench/terminal_windows.go:startTerminal/Wait/closeConsole/Close:30–121,133–161` 的失败退出回收 pipe 和控制台，`Close` 并发排空输出以等待 ConPTY，`Kill:134` 的对象是宿主进程。`internal/maclogin/login_darwin.go:currentScreen/close/handle:47–56,90–133` 与 `internal/guestos/macos_profile.go:FinishMacOSSetup:217–240` 覆盖安装画面和持久化，错误仍提示重试。`internal/cage/chatgpt-desktop-install.sh:cage_install_chatgpt:94–140` 先预下载再关应用，最后安装或校验失败时脚本没有重启分支。`internal/workbench/maintenance.go:runDesktopPackageMaintenance:270–280` 回报作业错误，`ui/src/chatgpt-desktop.jsx:106–124,155–174` 显示错误并刷新状态，同一次更新只有成功分支会尝试打开应用。`packaging/windows/Cage.nsi:Main/Uninstall:755–833,835–910` 中安装助手的失败会中止，快捷方式和注册表写入的实际失败反馈仍需受控 NSIS 实测。实机接续见执行计划。
+
+### 全量缺陷优先级清单与跨模块协调修复方案
+
+以下排序覆盖当前可逐条核对的记录及此前已知主题。历史 S-09～S-23 的原始条目、优先级和逐项证据尚未恢复，合并时需保留原编号。S-24～S-38 为本轮可独立复核的 15 条，无法据此判定它们与缺件有没有重合。
+
+| 顺位 | 问题范围 | 建议的同版本收口与验收 |
+| --- | --- | --- |
+| 1 · 持久性与身份发布前修复 | S-31；S-01～S-03、S-05、S-08、F-01、F-02、N-01、L-01、L-02。另有前轮已知短码配对、MCP 配置保护、诊断归档和旧日志主题需与原编号合并。 | 先保护浏览器恢复副本和旧日志，再修复会话归属、停止目标与进程组、凭据归属与输出保护。保留严格的账号／项目身份确认。网络暂停、恢复与更新来源作为独立发布前条件。用合成记录、旧版本配置、正常授权回执及目标平台外部观察验收。 |
+| 2 · 恢复与用户操作结果 | S-04、S-06、S-07、S-24、S-25、S-27、S-28、S-30、S-32～S-36、S-38（容器模式）、S-39；F-03～F-08、L-03～L-05、L-07、T-01～T-02、M-01～M-04、PERSIST-TEMP-01。 | 用真实业务 ID 绑定异步完成和导航代次。将执行、持久化、结果读回与资源清理分阶段确认。隔离单条损坏，失败恢复能从同一编号查询。对挂载、上传、下载、恢复和升级做并发、取消、失败后续跑的正常对照。 |
+| 3 · 文案、浏览器预览和长期资源 | S-26、S-29、S-37、S-40（macOS 安装恢复）、L-06。 | 统一默认协议识别、外观保存反馈和下载通知去重保留期。用真实本地 HTTP、1/100/1000 条历史、本地缓存失败及安装恢复的单一错误响应作为回归。 |
+
+| 修复顺序 | 依赖与独立验收 |
+| --- | --- |
+| 先保护历史和原件 | 按操作分别持久化待恢复副本、可信终态与清理责任。失败注入覆盖复制前、发布前、发布后未收到回执和下次重读。回归需保留 S-31 的第三次启动、S-32 的冷读、S-35 的损坏单条及 S-36 的部分恢复对照。S-38 需同时验证较早查询晚回、失败读不被复用和记录变化即时更新。 |
+| 再对齐会话和异步结果 | 稳定账号、项目、官方线程和轮次身份；接收回执与执行确认分开。让终止操作只消费本轮请求，阻止旧响应改变当前意图。按同配置重跑 S-05～S-08、S-24、S-25 和手机长断线。 |
+| 再落实连接、授权和本地交接 | 保持暂停意图与网络代次，观察已存在连接清理。修复正常设备批准字段衔接而保留身份核对。以正常授权测试项目、实验账号及配置隔离验收扩展和跨设备回调，凭据防护以防护测试与密钥不入证据为约束。 |
+| 最后完成实际候选版交付验证 | 一台 Windows 宿主与实际 Debian 13 客机，原生终端、官方应用、真实挂载和手机配对，从带旧数据的安装开始，跑到关机、隔日恢复、覆盖更新、迁移回滚、卸载。核对版本、状态、持久化结果和部署渠道。Linux 或模拟组件测试只计各自范围。 |
+
+### 覆盖结论
+
+【产品设计判断】包二后半至包八均已推进并落盘，当前完成的是所列入口与分支。本轮源码反查覆盖了默认入口、注册过滤、复用服务、主要恢复与条件平台的接通判断。完整的 1,566 文件候选源、1,682 边界归属和 3,963 位置已重新枚举。未对每个候选逐分支签收，官方应用内部也无仓库代码可审。可逐条复核的剩余源码与实机检查列于[当前覆盖计划](codex-cage-audit-plan.md#2026-12-15-执行与覆盖)。发布结果维持 `UNVERIFIED`，没有可发布结论。
+
+下文保留[第一轮执行位置](codex-cage-audit-plan.md#当前执行位置2026-12-14)及其问题和证据。旧文中的“最新一批”“本轮”“累计 26 组”对应各历史批次。当前从本页新增问题及计划中的接续点推进。
+
+## 第一轮：发起并控制一次 Codex 开发任务
+
+审查版本：`cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`；2026-12-14；主代理与用户指定的 6.3 Astra 协作。只覆盖工作包一和工作包二前半段。本文代码路径相对 `super-cage/`，坐标以该提交为准。短文件名中，Go文件及`codex_sessions.py`位于`internal/workbench/`，`codex-account.py`位于`internal/cage/`，JSX/mjs位于`ui/src/`。以下四种标记分别表示源码事实、本地观察、具体运行缺口及设计建议，互不替代。
+
+### 轻量产品校准
+
+以下整表为【源码已确认】。
+
+| 当前实际入口/组件 | 实际职责及边界 | 代码坐标 |
+| --- | --- | --- |
+| Windows/桌面工作台 → Go Server | 管理环境、项目共享、账号调度、PTY、会话索引和原生桥；实际构造默认为 `codexOnly=true` | `internal/workbench/server.go:231,385,680` |
+| 官方 ChatGPT/Codex 图形应用 | Cage 负责软件包、systemd 桌面会话、VNC/输入、目录选择与认证交接；官方应用内部模型/任务状态不由 Cage 自有会话控制器实现 | `ui/src/chatgpt-desktop.jsx:212`；`internal/workbench/chatgpt_desktop.go:85,151,239`；`internal/cage/chatgpt_desktop.go:71,87` |
+| 工作台“Codex 会话” | React/xterm → WebSocket → 宿主 PTY 中的 SSH → Debian 客机官方 CLI TUI；可绑定 Cage 会话和官方线程 | `ui/src/main.jsx:745,766`；`internal/workbench/codex_terminal.go:150,246,286,408` |
+| 手机向空闲 Codex 会话发消息 | 同一会话的另一执行入口；客机监督进程运行 `codex exec --json`，界面轮询官方 rollout；不是桌面 TUI 内插单 | `internal/workbench/codex_sessions.go:493`；`codex_sessions.py:1221,1269,1323` |
+| 有代码/UI但当前主动禁用的模块 | Claude 账号/桌面/Science、T3 Code、Magpie、Herdr、Orca、旧 external-session 入口被过滤。各 hook `enabled:false`；终端接管/原生 Magpie 自动路由在 Codex-only 分支不会接管。属于保留上游实现，不能认定为产品未完成 Bug | `internal/workbench/codex_cage.go:10`；`server.go:387,680`；`ui/src/main.jsx:262`；`magpie_route.go:82` |
+| 仍按环境条件提供的其他代码 | macOS/Windows guest/远程路径不等于本轮 Windows 宿主 + Debian CLI 已运行；本轮只确认 Linux Codex 路径 | `internal/workbench/codex_terminal.go:16,155`；`macos_cli.go:28` |
+
+【源码已确认】`codex-session-pane.jsx:60` 是其他进程拥有线程时的只读/停止/转终端页面，并非 Cage 自研的可审批 Codex 聊天前端。`codex_sessions.go:533` 明确拒绝 `approve`。Orca Codex bridge 是账号登记桥且当前禁用，不能把它当任务 app-server。
+
+### 身份绑定和实际状态转换
+
+以下两表均为【源码已确认】；“核查”描述实现及缺口，不等于已在 Windows 运行。
+
+| 身份 | 创建、绑定、使用位置 | 防错或实际限制 |
+| --- | --- | --- |
+| 前端 placeholder/tab ID | `main.jsx:createTerminal:753`；`terminal-pending.mjs:pendingTerminalTab:15` | 只用于替换等待标签；没有作为创建请求幂等键传给后端，见 S-06 |
+| 宿主终端 ID | `terminal_service.go:startSessionAdmitted:145`；`terminal_session.go:summary:148` | 管理 SSH 的宿主 PTY；它不是客机 PID，也不是模型轮次 ID |
+| Cage 会话 `record.ID` / `sharedID` | `codex_terminal.go:createCodexSessionLocked:246,297,310` | `TerminalID` 指宿主终端，`Connection` 指客机状态目录；结束回调和关联落盘存在 S-07 的时序缺口 |
+| 账号 ID / subject | `codex_accounts.go:selectCodexAccount:319`、`allocateCodexAccount:397`、`pinnedCodexSelection:550`；`codex_terminal.go:232,278` | 新启动按调度分配，普通启动不接受任意显式 ID；续接固定原账号。客机 `codex-account.py:744` 再核对 subject，错误以 78 退出；登录与运行身份分开 |
+| 客机 connection / lease / PID / PGID | `codex_terminal.go:250,277` → `codex_sessions.py:tui_launch:1556`、`admit_tui:1605,1640` | 租约记录 PID、启动指纹、PGID、账号及目录；`execve:1600` 把启动器替换为账号助手/CLI。`run_state:180` 的手机执行存活判断却只跟监督 PID，见 S-05 |
+| 官方 thread UUID / 轮次标识 | `codex_sessions.py:bind_lease:417`；`started_thread:907`；`turn_id:631`；`codex_sessions.go:437` | TUI 根据实际持有历史回填；exec 从 `thread.started` 回填。Cage 从 rollout 的输入位置生成 TUI 展示轮次 ID；手机 request_id 通过 `merge_sent:961` 映射。不是将每次 TUI 输入逐条变成宿主结构化任务 |
+
+| 转换 | 完整调用位置 | 异常、超时、乱序分支核查 |
+| --- | --- | --- |
+| 选择已授权项目 → 准备执行 | `main.jsx:766` → `terminal.go:newTerminal:79` → `terminal_service.go:createTerminal:526` → `codex_terminal.go:197` → `projects.go:prepareProject:41/shareProject:61` → `project_groups.go:projectAdditionalDirectories:84` | `s.op.TryLock` 忙时拒绝，连接/授权失败即返回；`add=false` 不隐式授权新目录；额外目录也逐项检查。创建 HTTP 不带 request context 进入 `createTerminal`，受理后的客户端断线不会自动回滚，见 S-06 |
+| 项目/账号就绪 → 组装启动参数 | `codex_terminal.go:224,243,278,280,286,408` → `codex_sessions.py:tui_launch:1556/tui_args:1538` | 准备助手有 15 秒限时；CLI 可选 `-C`、`--add-dir`、`--no-daemon` 逐个探测。自定义启动命令不等于 `codex` 时走普通终端（`codex_sessions.go:157`），不会无声抹掉用户的 flags |
+| 预备租约 → 官方 CLI TUI | `codex_sessions.py:admit_tui:1605` → `os.execve:1600`；账号助手 `codex-account.py:744` → `os.execve:760` | admission/state 文件锁下核查手机活跃轮、其他终端租约、外部 writer、账号/线程变化；续接要求有历史且 CLI 明确支持 resume；失败退出 75，账号拒绝退出 78。宿主 `terminal_session.go:185,529` 暴露退出码，`codex_terminal.go:421` 触发账号复查 |
+| 键盘/纠偏/排队 → CLI | `views.jsx:751,755` → `terminal.go:242,248` → `terminal_session.go:280,294,349` → PTY `Write` | 工作台转发字节，Enter/Tab/Esc 的任务语义由官方 TUI处理。`inputChain` 仅排序输入；Go 输入队列按字节预算背压，不是任务队列。断线丢键已有 T-01，本轮不重记。队列没有 turn/lease 约束，见 S-08 |
+| CLI 输出 → 当前屏幕/重连 | `terminal_session.go:read:541` → `terminal_session.go:subscribeFrom:450/terminalSubscription.next:478` → `terminal.go:writeTerminalStream:278` → `views.jsx:receiveFrame:575` | 16 KiB 读块、512 KiB保留历史、慢订阅者4 MiB预算；溢出从历史补读，无法续偏移时重置并重画。`terminal.go:194` 限输入帧/读超时，前端 `views.jsx:622,697,714` 有重连和连接超时。断开订阅不杀任务（`terminal_session.go:506`） |
+| 需要工具许可 → 执行/拒绝 | 官方 GUI 内部或官方 TUI 内部；Cage 的相关接入为前述 VNC/PTY；`codex_terminal.go:278` 不覆盖审批/沙箱策略；账号配置合并见 `codex-account.py:66,622,755` | 没有 Cage 拦截 Codex 工具请求再结构化放行的代码。TUI显示审批、用户键入选择由CLI处理。手机exec路径拒绝approve（`codex_sessions.go:533`），不应把通用 Claude approval UI/测试当作 Codex审批验证；具体缺口见 G-01 |
+| 桌面/手机停止绑定 TUI 当前轮 | `codex-terminal-header.jsx:49` 先读最后running轮 → `mobile_cli_http.go:911` → `cli_channel.go:stopTerminalConversation:943` → `terminal_session.go:enqueueInput:280` | 检查快照最后ID/status、授权，重复stop有5秒抑制（`mobile_cli_store.go:284`）；只发送 Esc，不发系统信号。无官方“已停”确认屏障，输入队列写出时不再检查轮次；审批中stop与立即新消息受 S-08/G-01 约束 |
+| 手机空闲会话发起 exec | `mobile-cli/main.jsx:642` → `mobile_cli_http.go:863` → `cli_channel.go:698` → `codex_sessions.go:493` → `codex_sessions.py:send:1221` | 前端保留request_id重试；宿主操作锁/账号/目录检查；客机admission锁中核同ID摘要、已有活跃轮、桌面租约、其他writer；同ID同内容返回成功，异内容拒绝；先持久化接收再launch。`queued`是接收回执，不是并行待办队列 |
+| 手机 exec 停止 → 再发 | `codex_sessions.py:launch:1208/supervise:1323/stop:1352` → 下一次 `send:1246` | 独立session/PGID；原设计 INT等待5秒、TERM2秒、KILL1秒，`ProcessLookupError`结束；现存监督进程过早结束导致未清组，见 S-05。未知PID指纹拒绝发送/停止，避免误杀复用PID |
+| 成功/异常结束 → 落盘 → 下一条消息 | `codex_sessions.py:transcript:789`（`task_complete`/`turn_aborted`/error）、`supervise:1343`、`view:1002`、`merge_sent:961` → `codex_sessions.go:400,424,433,469`；TUI结束 `terminal_session.go:515` → `codexSessionFinished:413` | 原生rollout由CLI写；Cage另存exec接收摘要、结果与宿主索引。部分JSON行跳过，消息按有界尾读；错误码/无完整结果从exec.log提取。读取SSH有15秒context（`codex_sessions.go:255`），返回不可确认时不盲目重发。TUI每轮结束不关闭进程，下一条由同TUI处理；exec下一条只有上轮不再alive才允许。完整历史修复、分叉、跨会话恢复留下一轮 |
+
+### 新确认问题及修复约束
+
+**S-05 · P1 · 手机任务停止成功后，旧孙进程仍可与下一轮并行。**
+
+【源码已确认】`codex_sessions.py:run_state:180` 在监督进程记录exit或退出后判ended；`supervise:1339` 仅等待直接CLI子进程；`stop:1376` 以该监督状态决定是否升级TERM/KILL，没有验证PGID内剩余进程。`send:1246` 随即允许下一轮。不是缺少调用 `killpg`，而是已有升级清理会被过早退出条件跳过。
+
+【当前环境已实测】原版Python助手 + 真实Linux进程组。替身CLI派生同PGID、忽略SIGINT的孙进程（没有setsid脱组）。停止返回 `{"ok":true}`，旧孙进程仍为`S`；相同connection更换request_id可发送，新轮exit=0时旧进程仍为`S`。测试以subreaper回收，未留下临时子进程。证明助手清理契约失败，不证明官方CLI所有任务会触发。原始片段：`supervisor 11 / grandchild 13 / PGID 11 → stop ok → old S → resend ok → new exit 0 / old S`。
+
+【产品设计判断】停止应在可确认的执行容器/进程组清理完成后才释放新轮准入；升级信号不能只看组长。需要同时保留PID指纹与不误杀其他进程的约束。回归应覆盖同组残留、正常全部退出、未知身份拒绝，不削弱客机隔离。
+
+**S-06 · P2 · 桌面创建回执丢失后，点重试会创建第二个活终端。**
+
+【源码已确认】`main.jsx:createTerminal:766,770` 的错误保留placeholder；`main.jsx:2505` 重试同创建入口，没有request_id；`terminal_service.go:terminalRequest:26` 也没有幂等键；`codex_terminal.go:246,250` 每次生成新会话ID与connection。`s.op`只防同时执行，不能找回已成功的上次创建。不是重复发模型消息的已知问题。
+
+【当前环境已实测】生产Go HTTP创建处理器、记录文件、真实Linux PTY及回环SSH；客机使用已有替身CLI/helper夹具。将第一次成功响应视为丢失，再提交完全相同body：返回不同终端与Cage会话ID，两条都live。`TestRound1LostCreateReceiptDuplicatesLiveCodex` 观察到 `057df408810d20f6/2147cd9896782460`，对应不同会话 `15dc5ddf…/35b733df…`。没有宣称重复执行了尚未发送的用户任务。
+
+【产品设计判断】由placeholder携带稳定创建请求ID，后端将ID绑定同一创建结果；结果不明时先核对已有终端。回归要求丢回执重试回到同一个终端，同时真正新建两次仍可获得两个独立终端。
+
+**S-07 · P2 · 快速正常退出与关联落盘乱序，留下错误的恢复标记。**
+
+【源码已确认】`terminal_service.go:181` 已启动 `session.run()`/finished回调，`codex_terminal.go:294` 返回后才写 `TerminalID/TerminalRunning=true:310`。回调 `codexSessionFinished:433` 只在record已经绑定该终端时写false；没有保证绑定先于结束。`codex_sessions.go:448` 刷新可修正显示Owner/Running，却没有重置持久的TerminalRunning。恢复候选看 `terminal_recovery.go:30,37,160`。零退出本应清理，因此不是非零退出保留恢复的正常设计。
+
+【当前环境已实测】真实HTTP open/PTY，替身SSH立即exit0。通过临时Go overlay在 `codex_terminal.go:294` 后等待worker结束，只固定源码已允许的先后顺序，不加入新状态写入。得到 `HTTP 200; exit=0; ended=true; TerminalRunning=true; recovery candidate=true`。此观察含调度控制，不是原版产品在实机上的发生率。
+
+【产品设计判断】先完成租约/终端关联再发布运行worker，或在同一终态协议中防止运行标记覆盖已结束结果。下一轮验证恢复时只允许本来未完成的终端重开。当前只确认错误恢复候选；有历史、无冲突等条件仍由 `codex_terminal.go:357` 检查，不能推断会自动重发任务。
+
+**S-08 · P1 · 对A轮的停止请求会作为无身份的Esc，在B轮可见后才写出。**
+
+【源码已确认】`cli_channel.go:944` 的turn检查发生在受理时；`escape:957` 重新按会话查终端后只调用 `enqueueInput("\x1b"):970`。`terminal_session.go:264` 队列只存string；`writeInput:349` 写出前没有turn、lease或generation校验。短时间重复stop的抑制不能解决延迟输入错轮。属于控制动作缺失身份绑定的代码缺陷，不仅是UI建议。
+
+【当前环境已实测】生产Go stop处理器/输入队列 + 可控PTY替身。前一笔Write阻塞时stop A返回HTTP200；把客机观察切为B running、真实读取B视图后才放行前笔；随后PTY收到A的Esc。日志为 `A stop HTTP 200, B observed status running, subsequent PTY write "\x1b"`。未使用官方TUI，因此没有把“B被实际中断”冒充已测结果。
+
+【产品设计判断】控制动作需要绑定仍有效的轮次/租约，并区分“发送中断键”和“官方轮次已停止”；在不能确保目标的情况下返回状态变化，而不是把接收入队当停止完成。应保留CLI原有纠偏/排队体验，不能用不加区分的强杀替代所有Esc。
+
+### 具体运行缺口与单步复核
+
+以下整表为【待目标实机验证的缺口】。这些是对已追清代码的具体待验点，不是整个审查停止的理由。
+
+| 编号及尚缺证据 | 卡住的组件/系统调用 | Windows宿主 + Debian客机的一步操作与独立观察 |
+| --- | --- | --- |
+| G-01：真实工具审批中按stop是否拒绝审批并结束原轮 | 官方TUI审批内部不在仓库；本机官方CLI `0.172.0-alpha.2` 在 `thread/start` 读取AGENTS时，构造bubblewrap沙箱报 `No such file or directory (os error 2)`，未到模型或工具阶段；不是证明Cage产品沙箱坏了 | 在一个无害项目中让工具请求必须审批，保持审批框打开时点一次“停止本轮”；观察官方rollout的`turn_aborted`及工具原本要写的标记文件没有产生 |
+| G-02：stop后立即输入下一条、迟到Esc在官方TUI的具体作用 | S-08已证明控制器迟到写出；CLI的composer/审批焦点和轮次消费没有结构化回执 | A输出末尾点stop并立即提交无害B；核对A/B的rollout轮次与B是否被意外中断，必要时为SSH输入施加短延迟复核，不改真实项目 |
+| G-03：官方CLI派生后台孙进程时的清理 | S-05已验真实Linux进程组，CLI本身是否额外管理其工具子进程未验；不能以监督PID消失代替所有进程消失 | 从手机发起在测试项目运行后台sleep并记录PID/PGID的任务，点stop后立即发“读取标记”，在客机用`ps`核对原PGID及记录的PID是否都消失 |
+| G-04：Windows ConPTY关闭及SSH远端退出 | Linux无法执行 `CreatePseudoConsole/CreateProcess/ClosePseudoConsole`；`terminal_windows.go:49,99,134,140` 只在目标OS运行；本地Kill指向SSH进程，不能由此断言客机树已清空 | 在真实终端运行无害子进程后关闭终端，核对宿主ssh已退出、客机PID/PGID已清理，且下次同项目可开终端；同时观察UI不挂住 |
+| G-05：S-07恢复标记的用户可见后果 | 已控制调度证明错误标记；未运行真实Windows控制器重启与自动恢复 | 恢复一条已有历史的Codex终端后立即正常退出CLI，再重启工作台；检查是否错误重开该终端，且没有自动提交新消息 |
+| G-06：官方GUI内的纠偏/审批/排队/下一轮 | 本轮仓库只覆盖图形接入边界，没有安装后的官方应用和显示服务；无法审查不可见的官方实现 | 在同一测试项目的官方应用完成“发起→审批→运行中纠偏→排队→停止→下一条”，核对应用自身历史与文件结果；不以Cage CLI测试替代 |
+
+【产品设计判断】当前源码实现的边界很清楚：普通TUI保留官方任务交互，Cage负责进程与索引；手机空闲会话exec不提供运行中插单或Codex结构化审批。需要产品层明确说明两入口能力差异，不能因为仓库有通用approval组件就宣传已支持所有Codex审批。
+
+【当前环境已实测】完整运行命令、失败原因和正常对照见[原运行记录的第一轮追加](audit/evidence/runtime-controls.md)。没有修改正式实现、永久测试、配置或真实账号，没有提交推送。本轮到此停止；下一轮准确接续位置保存在原计划。
+
+---
+
+以下为此前已有审查记录：
+
+此前执行方式参照[真实边界契约](audit/BOUNDARY-CONTRACTS.md)。历史批次在 `02b3eab` 上用生产模块与真实内核 `EFBIG` 复现 [PERSIST-TEMP-01](audit/findings/persistence-contract.md)：两个原子写入器各遗留4096字节临时文件，恢复写入后仍在，旧内容完整。原证据保留，不计作本轮新发现。
 
 审查基线为 `codex-sandbox` 的 `80eb417d32648333ed565b65a60a5416717484b6`。2026-12-14 更新桌面终端输入、双窗口设置和手机会话恢复的验收。本轮提交审查记录，产品测试使用该基线。Computer Use 按已定范围排除。[产品基线](https://github.com/SOMEBODYJUN/co-work-anl/tree/80eb417d32648333ed565b65a60a5416717484b6) · [上轮审查记录](https://github.com/SOMEBODYJUN/co-work-anl/blob/2a1f67c2785dc7f6cc6d718ce36d709c4e7ca2b8/super-cage/docs/review/codex-cage-audit.md) · [前轮核对的同提交 Linux CI](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49450872530)
 

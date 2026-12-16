@@ -1,5 +1,158 @@
 # 首批补充运行记录
 
+## Windows 使用路径本轮复跑（2026-12-15）
+
+基线 `cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`。本节独立于下方历史记录。实际使用 Go 1.26.10、Node 24.24.0、生产前端构建和 Linux Chromium。6.3 Astra 核对文件交付、宿主编辑器与下载面板，主审复跑组件及首页。
+
+- S-41 · 从 `ui/src/browser-downloads.jsx:25–77` 取生产 Hook，保留五个持久 Hook ref 和实际保存队列，替身返回可用的原生桥与导出次数。相同合成文件三个正常状态序列给出 **0、1、1 次**另存调用，依次为普通浏览器首次看到完成、先看到下载再完成、桌面文件首次看到完成。Windows 文件选择框未调用。
+- S-42 · 用原 `DownloadManager.forget/snapshot` 和合成文件、成功的清单写入回执。客机清除前后快照 **1 → 0**。把宿主已保存记录送进 `browser-downloads.jsx:290–305` 原合并逻辑，清除后仍是 **1** 条本机路径；空宿主列表对照为 **0**；成品内容一致。宿主 OS 原生会话未运行。
+- S-43 · 实际 Chromium 加载生产构建，复用仓库 `ui/scripts/workbench-fixture.mjs`，声明本地 Windows 客户端与 Debian 13 环境。挂起首次 `GET /api/cli/sessions` 时首页显示「还没有会话」。回复 503 后侧栏显示「会话列表暂未更新」，首页继续判空。点击侧栏「重新读取会话」，原会话「整理登录流程」重新出现在首页。记录的是真实 DOM，历史接口与 Windows 平台来自夹具。
+- S-24 · 同一生产页面先暂挂会话 A 的打开响应，再在侧栏选中已打开的 B。B 的 `aria-selected` 为真时放行 A，A 成为活动标签。这里记录选中状态，未发真实终端按键。
+- `npm --prefix ui test` 全部 **542** 通过，0 跳过。Lint 与生产构建退出 0，构建验证 329 项资源。会话、终端和手机恢复定向组 90/90，属于前述全集的子集。`python3 internal/workbench/codex_sessions_test.py` 41/41，使用生产助手和替身 CLI。
+- `python3 -B internal/cage/desktop-files.test.py` 7 通过、2 跳过，`python3 -B internal/cage/desktop-downloads.test.py` 5 通过、1 跳过。未到真实 D-Bus 的三个条件分支不计通过。
+- Go 工作台原测试的 Windows 项目重连、文件桥、缓存选择和受授权编辑器组 11 顶层通过，1 个实际桌面揭示用例跳过。用原夹具环境变量指定工作区临时路径。原生下载 3 个 Windows 子项通过。首次混跑多平台子项整条命令退出 1，后按 Windows 过滤复跑，不能将首轮记为通过。
+- `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c ./internal/workbench` 退出 0，得到 x86-64 PE32+ 测试二进制。Windows 分支完成编译。
+- 两次 `target_lab.py` 能力预检均退出 2，目标验收保持 `UNVERIFIED`。宿主角色实际运行在 Linux。Debian 13 侧的 Unix socket 和网卡枚举返回 `EPERM`，回环 TCP 与临时文件读回成功。真登录、安装、系统休眠、原生文件处理和真实宿客挂载仍缺直接观测。
+
+## 接续补查 · 文件重开与平台恢复
+
+- S-39 用 Node 24.24.0 执行 `ui/src/browser-downloads.jsx:useDesktopFiles:82–195` 原函数。React Hook、定时器和两个接口为替身。正常对照的两次轮询一共调用宿主一次并领取请求。注入一次领取前临时失败后，同一 ID 在第二次轮询仍待领取，宿主调用次数仍为 1，未打开文件。使用的均是合成事件，没有运行官方应用或宿主 shell。
+- S-40 用 Go 1.26.10 运行原 `readJSON` 和 `macOSInstallRecovery` 缺记录分支，配置为隔离的 `httptest.ResponseRecorder`。格式未完成的 JSON 响应为 400，正文有「请求格式无效」和「请先确认原安装记录」两行。合法的 `resume` 在缺恢复记录时返回 409，正文仅含后一句。干扰仅限请求正文，未接真实 macOS 虚拟机。
+- 用工作区可写目录设 `TMPDIR` 和 `XDG_RUNTIME_DIR` 后运行 `dbus-run-session -- /usr/bin/python3 -B internal/cage/desktop-files.test.py`，D-Bus 在打开 Unix socket 时返回 `Operation not permitted`，命令退出 127，未进入 D-Bus 测试。直接跑原套件获得桌面文件 7 通过／2 跳过、桌面下载 5 通过／1 跳过。原生 D-Bus 文件描述符和宿主应用打开尚未实测。
+- 使用仓库的 `target_lab.py` 分别检查 Windows 宿主角色和 Debian 客机角色，两次退出 2，均为 `BLOCKED`。环境为 Linux，Debian 13 版本识别、回环 TCP 和临时文件读回通过。`if_nameindex` 与 Unix socket 返回 `EPERM`，`nft`、`tcpdump` 缺失，也没有可操作的 Windows 宿主和实际产品客机。此结果用于标注实机边界。
+- 对同提交的构建副本跑 `npm --prefix ui test`、`npm --prefix ui run lint`、`npm --prefix ui run build`，均退出 0，前端 542 项通过，构建核对 329 个资源。对 `internal/cage/chatgpt-desktop-install.sh` 跑 `bash -n` 成功，只验证语法，未安装或更新实际软件。
+- `go test -count=1 -v -timeout=80s ./internal/cage -run '^Test(ChatGPTDesktopPackageMaintenance|FirefoxAndChatGPTShareGuestPackageLock)$'` 退出 0。两个顶层测试和 35 个子项通过。原仓库夹具覆盖依赖预下载失败、停止服务失败、损坏后的续装、安装及更新顺序和并发的包维护入口。APT、服务状态与软件包为隔离夹具，部分索引读走本机 apt，未操作实际客机软件。
+- `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go test -c ./internal/workbench` 成功输出 PE32+ x86-64 测试二进制。此处只验证对应平台分支可以编译，`CreatePseudoConsole`、`ClosePseudoConsole`、WebView2 和 NSIS 尚未运行。
+- 首次 Go 定向组中，租户 8 个顶层用例通过，容器 2 个顶层用例通过。工作台 `TestMain` 在 `ssh_shim_test.go:98` 试图创建固定 `/tmp` 路径，报目录不存在，整条命令退出 1。租户用例使用原生产控制器及替身后端核对挂起、唤醒、活动判断和慢停止。容器用例检验挂载策略与资源更新作用域，未调用实际 Docker 或 Podman 守护进程。
+- 以工作区目录和原夹具支持的 `CAGE_TEST_SSH_SHIM`、`CAGE_TEST_SSH_CONTROL` 变量单独复跑工作台定向组，9 个顶层测试及 4 个子项通过，退出 0。包含合成挂载、Windows 项目重连、文件下载和回执、macOS 安装恢复路线及 S-40 的生产路由复核。生产路由响应与隔离探针一致。临时测试只在构建副本中，另存和原生 shell 仍需实际桌面环境验证。
+
+## 2026-12-15 本机结果
+
+本节是当前检出 `cd50d255` 的观测。下方 2026-12-14 记录来自历史工作区，其夹具与运行结果不能直接归为本轮。
+
+### 包二后半段
+
+| 本机检查 | 结果 |
+| --- | --- |
+| `TMPDIR=<工作区临时目录> PYTHONDONTWRITEBYTECODE=1 python3 internal/workbench/codex_sessions_test.py` | 41/41 通过，12.030 秒。仓库原 helper，CLI 替身。子集另按两端同会话准入、重启重建、请求去重及 PID 写入失败后仍可停止核对，5/5 属于同一套测试，不重复计数。 |
+| `cd ui/src && node --test session-*.test.mjs terminal-reconnect.test.mjs mobile-session-recovery.test.mjs` | 54/54，通过，0 跳过。 |
+| S-24 受控时序 | 读取 `ui/src/main.jsx` 的 203–209、566–590、1026–1115 行函数体。令 `/open` promise 等待时执行 `select(terminal:B)`，再从 `/terminals` 返回与会话 A 绑定的终端。实际 `setActive` 先 B 后 A。Node 24.24.0，状态写入为替身，没有运行 DOM 或 PTY。 |
+| `codex_history_request` 分类 | 导入原 Python 模块，用合成 UUID 测 `resume`／`exec resume` 两条返回 UUID，`fork`／`exec fork` 返回 `None`。未接真实账号。 |
+| 预启动中断对照 | 用合成记录模拟持久化完成、启动前中断。原请求 ID 重试返回 `ok=True` 且没有第二次启动。`view` 立即与模拟 300 秒后均报告 `interrupted`，允许再次发送。回执属接受和去重，未观察到完成误报。 |
+
+### 包三
+
+- `node --test ui/src/{file-transfer,terminal-*,mobile-tasks,local-terminal-state}.test.mjs` 66 通过，0 跳过。项目目录内的 Python `cli_channel_test.ChannelTests` 两个 `test_account_switch_*` 通过，含项目子目录与目录外进程。该测试未创建真实 Git worktree。
+- 独立 Git 2.56.1 + Python 3.12.16 合成项目 A/B。A 的新 worktree 先令 `add(2,1)` 断言预期失败（退出 1），修正后通过。临时提交后移除并重建 worktree，确认同一提交与测试结果。A/B 的主树干净、同名原件一致。测试对象是系统工具，未经过宿客挂载及工作台。
+- S-25 用 Node `Promise.withResolvers` 控制 GET 原快照，使用对话框原回调和替身 `useEffect`/状态 setter/原生响应。GET 先到时 `shares=[A]` 与 `selectedShare` 一致。GET 最后到时 `path=/A` 仍在且 `shares=[]`，选中共享丢失。两条正常授权条件一致。
+- S-26 用 Node 24.24.0 在 127.0.0.1 随机端口启动 HTTP 服务器，回环实连，执行原 `normalizeURL`。无协议小写和显式协议大写通过，无协议大小写变体报 TLS 协议错误。没有打开互联网端点。
+
+### 包四
+
+- `node --test --test-name-pattern='^a reconnect|^a late CLI|^only a user|^in-flight|^desktop focus|^reopening|^login redirects' cage/browser-login.test.mjs` 从 `internal/` 执行，7/7 通过。受控 CDP / 焦点夹具，无真实 OAuth。
+- 当前 x86_64 Linux 探测，127.0.0.1 TCP 本地监听及 `pty.openpty()` 成功。`AF_UNIX`、`AF_NETLINK` 返回 1（`EPERM`），缺 `/tmp`、`/dev/kvm`、`/dev/net/tun` 及系统 D-Bus socket。系统 PATH 上 `/usr/bin/go` 是围棋程序。已下载官方 Go 1.26.10 并比对官方 SHA-256 `ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5`，实际 `go version` 为 `go1.26.10 linux/amd64`。定向 Go 结果单独追加。
+
+### 包五
+
+- `python3 -B codex-account.test.py` 定向执行 `test_run_shares_local_customizations_but_not_login_or_routing`、`test_plugin_and_mcp_management_use_the_terminal_profile`、`test_resume_routes_rollouts_to_original_profile`，3/3。使用 `FAKE_CODEX`，不证明真实工具执行。
+- S-27 使用纯临时文件及一次 `Path.symlink_to` 抛 `OSError`，正常对照保有有效链接，失败保有公共源而账号路径消失。S-28 的正常链接在删除合成源后再执行资源函数，确认断链和空告警。没有使用实际账号或正式路径。
+- `cli_channel_test.py` 选 `test_launch_selects_the_configured_session_channel`、`test_launch_resumes_a_frozen_history_by_a_jsonl_path`、`test_launch_adds_bound_directories_as_literal_arguments`。在项目路径内 2/3 失败，两个断言要求路径字符串不含 `cage`，见 `cli_channel_test.py:327,340`。从工作区空的短路径重试 3/3；产品与断言均未改。
+- `python3 -B desktop-files.test.py` 9 项，7 通过、2 跳过。`python3 -B desktop-downloads.test.py` 6 项，5 通过、1 跳过。均退出 0， D-Bus 等跳过分支未计入通过。
+
+### 包六
+
+- 定向 Node 组覆盖 devices-state、idle-poll、shared-clipboard、terminal-focus、terminal-reconnect、terminal-clipboard、display-session、remote-input、diagnostics、mobile-session-recovery、quit，共 140/140。外加 `idle-lifecycle.test.mjs` 初次因 Vite 未安装加载失败。依赖补齐后定向 22/22，后被全集覆盖。
+- 用 Go 1.26.10 执行 `go test -v -count=1 ./internal/diagnostics`，19/19，含实际多进程写日志、跨日轮转、进程退出码。没有实际客机。
+- `go test -overlay=<仅嵌入资源占位与测试 shim 临时目录> -v -count=1 ./internal/workbench -run <VNC、可见性与诊断的 11 个定向用例>` 11/11，10.132 秒。`TestVNCHiddenStreamStaysOpenUntilTheGraceEnds`、`TestVNCReturningViewerShowsTheGuestAgainAndKeepsTheStream` 边界为真实回环 TCP 替身客端和 HTTP/WebSocket。`TestDiagnosticExportsIncludeSeparateDesktopLog` 使用实际两套日志和 ZIP 读回。overlay 不修改产品状态逻辑。
+- S-29 用原 `useDownloadNotifications` 和 `saveDownload` 两段函数体复演 1000 个合成下载，本地变量尺寸与回调计数见审查记录。用于判定资源留存的上界断言失败，正常去重对照通过。
+
+### 包七
+
+- `node --test internal/cage/browser-data-storage.test.mjs scripts/{release-version,cleanup-apps,bundle-qemu-sources,fetch-build-artifact}.test.mjs` 在可写 TMPDIR，24 通过、4 个 macOS 条件用例跳过。独立 Python `editor-migrate.test.py` 1/1，`agent-upgrade.test.py` 4/4。浏览器 LevelDB 读取器合成两条元数据记录，完整返回 2，裁去末字节只读取前 1，复原返回 2，完整但 limit=1 按预期报超限。此为降级读取，未证明真实数据损失。
+- Go `./internal/host ./internal/cage ./internal/vm ./internal/cli` 包用例定向 9 顶层通过、2 跳过。`TestMoveOld` 缺 guest agent，`TestDiskSpaceBeforeVMDirectoryExists` 缺第二卷。`TestStorageRuntimeUsesVerifiedCopyAndRetainsOriginal`、`TestStorageRuntimeFailureRetainsBothCopiesUntilRecovery` 与 `TestStorageRuntimeCrashRecoveryUsesDurableCommit` 三项经过生产事务，验证了挂接失败、助手中断及模拟提交前／后恢复。
+- S-30 `go test -overlay=<临时测试文件> ./internal/cli -run '^TestAuditRefresh$'` 只注入测试及 fake 后端克隆结果。成功／shell 失败／克隆失败依次为新模板 16 GiB／旧模板 12 GiB／模板缺失，三个分支项目 VM 均 12 GiB。测试按预期全部返回，克隆故障分支的操作自身退出 1。完整路径见主记录。
+- `node scripts/check-release-readiness.mjs` 退出 1，当前本机没有 macOS 签名公证材料和 Windows PFX 配置。该命令没有通过。未构建安装包或访问发布凭据。
+
+### 包八
+
+- `python3 -I -B super-cage/docs/review/audit/tools/io_boundaries.py --ref HEAD` 从仓库根运行，退出 0。实际基线为 `cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`，发现 1,566 个候选源文件、1,682 个边界归属和 3,963 个 I/O 位置。词法候选不解析所有收发关系及分支，原工具通过计数 0，未折算完成率。
+- S-31 用真实 `applyPendingReset` 与三个临时样本。样本均完成 `incomplete`、模拟应用重建空 profile。再执行无请求、过期和普通失败三个分支，第三次执行后的旧标记存在值分别 `true`、`false`、`false`，默认 `removeLater` 运行，另用捕获删除路径作独立对照。
+- S-32 用生产 `DownloadManager.forget` 和实际清单，仅一次 `persist` 返回 false，内存记录 `1→0`，冷启动 `0→1`。S-33 同样只在首次重试写回记录时注入错误，重新构造实际 Python 下载管理器，观测 `saving/false→failed/true`。均为合成资料。
+- S-34 临时 `-overlay` 测试 `TestAuditEarlierFeature`（包 `internal/mobilelink`），真实 operations handler，`httptest` 和模拟后端。普通读／打开为 200，三个旧历史操作 404，后端调用次数保持 2。S-35 临时 `-overlay` 测试 `TestAuditCatalogColdRead`（包 `internal/workbench`），实际 store、两种临时目录状态，分别读到 `1,nil` 与 `0,无效记录`，健康条目直读均可用。两个 Go 测试通过表示观察到预期差异。
+- 文件重开／下载／浏览器资料的 Go 定向组 `go test -overlay=<workbench测试夹具> -count=1 ./internal/workbench -run 'Test(NativeDesktopProject|DesktopFile|DesktopDirectory|DesktopDownloads|NativeDownloadsPublish|NativeDownloadFailure|BrowserData)'` 退出 0（4.216 秒），无真实平台 shell。Node 浏览器下载、上传、清理、存储组 39/39。文件 Broker 的 32 槽在模拟过期但未 snapshot 时不释放，轮询后归零。上传收到 3 字节后中断，临时文件和忙标记全部归零，正常重试读到原 3 字节。
+- UI 与客机浏览器组件组覆盖 URL、数据状态、安全状态、浏览器数据／存储／扩展／可见性／显示／保活，87 项中 86 通过、1 跳过。直接调用本机 `/usr/bin/chromium` 补跑时，第 153 行指向的实际浏览器不存在，没有进入断言。随后恢复隔离浏览器，安装与运行结果见本节最终验证表。
+
+### 补查结果和全局核对
+
+- S-36 在原 `CacheMaintenanceTests` 合成 HOME 下创建三个缓存批次项，移开一份源再恢复，记录 `complete`、`outcomes=2`、盘点批次为空。移回后用原批次重试，第三项成功且敏感内容保护对照通过。16 个原 Python 用例通过、2 个 Windows ACL/所有权用例跳过。Go 三项缓存 HTTP 定向成功。
+- S-37 提取真实 `update` 回调，对照 localStorage 成功与 `QuotaExceededError`。两组服务端替身均确认 `mode=dark`，返回值分别 true 与 false，第二种设置用户可见错误。
+- 全量 `npm --prefix ui test` 542 通过、0 失败、0 跳过，`npm --prefix ui run lint` 与 `npm --prefix ui run build` 退出 0，构建校验 329 个资源。最初只复制 UI 的尝试因丢失相邻源码和 noVNC 脚本退出 1，已改用完整同提交快照成功重跑。
+- Chromium。系统包装器没有真实二进制，Playwright 下载源返回 HTTP 403/400，安装退出 1。工作区通过 npm 安装 `@sparticuz/chromium@158.0.1` 提供 Chromium 158.0.8127.0，成功运行生产构建的 `codex-sessions-smoke.mjs`，明暗两种方案共 20 个检查。另对 S-24 在实际 Chromium + 生产页面暂挂 A 的 HTTP 打开，点选 B 后释放 A，观察 `aria-selected` 从 B 转回 A。为真实 DOM、模拟 API，未执行真实 PTY。图片为临时测试输出。
+- `go test` 工作台第一次缺 `go:embed web/*` 退出 1。完整快照构建前端后，仅对测试 `ssh_shim_test.go` 置换临时路径及测试夹具允许的临时目录。混合组共开始 88 个顶层，其中 71 通过、16 失败，其后 `TestWorkbenchRecoveryRequiresNativeHistoryAndKeepsTerminalID` 触发全组 115 秒上限，进程退出 1。失败包括兼容路由夹具入 Magpie、测试依赖缺失 `/tmp`。用原生产默认配置的子集复跑另有 30 个顶层全部通过，不能与 71 简单相加。外观、收藏、项目、作业、音频及原生控制的另一组选测有 29/29，加前端三个专题 26/26，均为独立选择复测。
+- egress gate Go 定向 9 个顶层，4 通过、5 失败（另 17 个通过子项），退出 1。`TestGateStatusCarriesTheRemainingLeaseAndClientTimesIt` 缺 `/tmp`，转发及普通 CONNECT 正常对照未进入替身上游（403、找不到许可或等握手）。目标连接试验未通过。另将 gate 夹具临时目录重定向后观察 Unix socket `operation not permitted`，仍不能据此判断真宿主休眠、存量连接关闭和重新发证。Go 复跑 3 个普通监测唤醒用例均过，涉及 VM、浏览器重接、Windows 本地和远程与 Linux 非作业路径。
+- `python3 scripts/test-codex-cli-transport.py /opt/codex/bin/codex`，仅回环和合成身份，官方 CLI `0.172.0-alpha.2` 在 `thread/start` 读 AGENTS 时构造 bubblewrap 报 `No such file or directory (os error 2)`，未发首条模型请求，命令退出 1。独立 `bwrap --ro-bind / / -- /bin/true` 返回 `Failed to mount tmpfs`、退出 1。未调整沙箱权限，也未重定义官方通过条件。
+
+- S-38 `go test -overlay=<仅新增容器诊断> ./internal/containerenv ./internal/tenant -run <状态读取与 tenant 闲置恢复定向组>`，首轮用普通共享读和独立 FreshState 混合，普通读等待未释放的首请求超时，15 过、1 失败，退出 1。两次独立 FreshState 的复核，16 个顶层通过、0 跳过，日志 `explicit fresh=new, before late result=new, after late result=old`。生产函数未改，状态来自临时引擎脚本。
+- Windows/macOS 工作台定向 `Test(WindowsProjectTransportIsLiveAndConfined|WindowsDefaultEnvironmentRequiresLiveShare|WindowsProjectReconnectKeepsWorkspaceAndChangesGrant|WindowsPacketReadyRequiresMatchedAuthenticatedStream|ReadScreenSharingRFB|AssembleScreenSharingStatus|OpenMacOSScreenSharingActions)`，7 个顶层及 5 个子项通过，退出 0，无原生系统程序运行。
+- 复核历史短码及日志主题的 Go 临时 overlay，第一次审批测试因漏设 `Content-Type` 得 415，组退出 1。补齐测试夹具头后，两处探针通过并确认故障预期。生产处理器的空对象为 409、正确合成核对值为 200。旧日志使用正常目录与用文件占据归档目录两条样本，两条都返回 nil 都移除源，只有正常目录生成归档。未改产品，临时样本无实际账号或历史记录。
+
+
+
+## 第一轮追加（2026-12-14；cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6）
+
+【当前环境已实测】本轮仅复用现有测试和临时诊断。Go 1.26.10（下载后核对官方SHA-256）、Node 24.24.0、Python 3.12.16。没有使用真实OpenAI账号。Linux可建立回环TCP/SSH和PTY；`socket(AF_UNIX)` 返回 `EPERM`；未执行Windows系统调用。中间产物在本轮工作区的 `tmp-main/` 和 `tmp-astra/`，不加入永久测试框架。
+
+| 运行/观察 | 结果及其准确边界 |
+| --- | --- |
+| `python3 internal/workbench/codex_sessions_test.py` | 【当前环境已实测】41项通过。原版生产Python助手，已有替身CLI。覆盖接收去重、线程/租约、结束与历史等现有断言；不能证明官方TUI交互正确 |
+| `npm --prefix ui test`，`npm --prefix ui run build` | 【当前环境已实测】542项前端测试通过；生产构建及verify-build成功。另先执行的49项定向测试为此全集子集，不重复统计 |
+| Go会话、输入输出、恢复及GuestSession定向组 | 【当前环境已实测】77个顶层测试中74通过，3个上游兼容模式断言失败；**整个命令退出1，没有记为全绿**。生产Go未改。测试overlay仅调整SSH夹具目录/安全路径白名单，并令`newCodexFixture`的`codexOnly=true`与实际构造器一致。实际调用包括回环SSH与生产助手，CLI为替身 |
+| 三项剩余断言 | 【源码已确认】`TestCodexSessionsDiscoveryViewAndMessages`、`TestCodexDesktopListingIsOptIn`假定未传providers时隐藏Codex；Codex-only实际默认列Codex。`TestCodexNewSessionUsesAllocatedAccountAndBindsItsThread`后半假定默认创建Claude，而当前产品默认创建Codex。这三项不能在修改过模式的夹具中验收上游兼容行为，不作为本轮产品缺陷，也不算通过。没有为让结果变绿而改断言 |
+| S-05：进程组残留 | 【当前环境已实测】未改Python源码；真实`send→launch→supervise→stop→send`。同PGID的孙进程忽略SIGINT，组长/直接CLI退出后，旧孙进程在新轮完成时仍存活。subreaper回收了子进程 |
+| S-06：创建回执丢失 | 【当前环境已实测】临时`TestRound1LostCreateReceiptDuplicatesLiveCodex`使用原版Go HTTP/记录/PTY、已有回环SSH/helper夹具，`codexOnly=true`。第一次创建的响应被视为丢失；相同body重试返回两个不同且仍live的终端/会话。没有改生产函数或注入调度 |
+| S-07：结束先于发布 | 【当前环境已实测】`TestAstraExit`使用真实Go HTTP/PTY、替身SSH。Go overlay只在`createCodexSessionLocked`的启动返回后插入`workers.Wait()`，固定原代码允许的先结束顺序；未修改状态写法。得到exit0、done关闭、持久running=true、恢复候选=true。不是无调度控制的实机频率证据 |
+| S-08：迟到Esc | 【当前环境已实测】`TestAstraStop`运行原版Go stop/输入队列，使用可控PTY与替身客机view：前一笔Write阻塞，受理stop A，观察B running后放开，随后Write为Esc。未使用官方TUI，未断言B实际中断 |
+| 官方CLI真实回环验证 | 【当前环境已实测】运行`scripts/test-codex-cli-transport.py /opt/codex/bin/codex`，二进制版本为`0.172.0-alpha.2`，与历史固定版`0.171.0`区分。脚本使用空HOME、合成key和本地Responses/MCP端点。进入首轮前在读取AGENTS的沙箱helper构造失败，见下文；没有第一条模型请求，不能记为任务、MCP或审批通过 |
+
+【当前环境已实测】原Go测试首次在 `ssh_shim_test.go:98` 的硬编码`/tmp`失败；临时overlay改为`os.TempDir()`后，SSH安全夹具仍拒绝工作区临时路径。只将本轮精确临时根加入测试白名单，未放宽产品路径权限。另一个上游通用夹具默认`codexOnly=false`，会走当前产品已禁用的Magpie自动路由；本轮模式校准仅作用于临时测试副本，保留了上述三个模式不匹配失败。未把这些夹具失败伪装成产品Bug或Windows缺陷。
+
+本轮命令（从 `super-cage/` 执行，`ROUND1_TMP` 指本轮工作区 `tmp-main`，`go` 指已校验的工具链）：
+
+```sh
+TMPDIR="$ROUND1_TMP" PYTHONDONTWRITEBYTECODE=1 python3 internal/workbench/codex_sessions_test.py
+npm --prefix ui test
+npm --prefix ui run build
+TMPDIR="$ROUND1_TMP" go test -overlay "$ROUND1_TMP/current-fixture-overlay.json" -json ./internal/workbench -run 'Test(Codex|TerminalInput|TerminalStream|TerminalResume|BoundCodex|GuestSession)' -count=1
+TMPDIR="$ROUND1_TMP" go test -overlay "$ROUND1_TMP/receipt-overlay.json" ./internal/workbench -run '^TestRound1LostCreateReceiptDuplicatesLiveCodex$' -count=1 -v
+TMPDIR="$ROUND1_TMP" PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-codex-cli-transport.py /opt/codex/bin/codex
+```
+
+临时overlay/测试源码及日志只为本轮诊断保留，当前工作区位置：
+
+- `tmp-main/round1_receipt_test.go`、`receipt-test.log`、`go-current.jsonl`、`ui-tests.log`、`official-cli-loopback.log`。
+- `tmp-astra/astra_test.go`、`run.sh`、`go.log`、`stop.log`。`run.sh`明确列出调度等待点和替身边界；重复观测不当作新的问题或独立验收数量。
+
+关键原始观察：
+
+```text
+S-05: supervisor 11; grandchild 13; PGID 11
+stop {'ok': True}; after stop S
+resend {'ok': True}; new exit 0; old child S
+reaped (14, 0); reaped (13, 9)
+S-06: distinct terminals=057df408810d20f6/2147cd9896782460
+sessions=15dc5ddf-6a35-4e6f-85ca-da14e50a7108/35b733df-f9a3-4a34-a6a6-251842cf4645; both live
+S-07: http 200 exit 0 ended true running persisted true recovery candidate true
+S-08: A stop HTTP 200, B observed status running, subsequent PTY write "\x1b"
+Official CLI: thread/start failed: failed to load AGENTS.md instructions for environment `local`:
+fs sandbox helper failed ... error building bubblewrap command: No such file or directory (os error 2)
+```
+
+【待目标实机验证的缺口】Windows ConPTY、实际官方TUI审批中stop、迟到Esc对B轮的作用、官方CLI工具子进程清理、真实恢复及官方GUI整段任务交互均没有本轮通过证据。每点对应组件、函数和Windows一步复核动作见[原问题记录](../../codex-cage-audit.md#具体运行缺口与单步复核)，不以本地替身证据抵扣。
+
+【产品设计判断】本轮源码范围可以交接，发现尚待修复；不能据本轮测试数宣称可发布。以下历史运行记录保留原版本边界。
+
+---
+
 产品和构建范围对应 `1d5c7081e155a7fc0e861f6948d44bfdf8338ade`。实验环境为 Linux x86_64，使用 Go 1.26.10、Node.js 24.24.0、Python 3.12.16 和 zstd 1.5.7。Go SDK 的 SHA-256 与官方发布目录一致。
 
 | 运行 | 观察 |
