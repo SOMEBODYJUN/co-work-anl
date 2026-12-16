@@ -80,7 +80,8 @@ def run(output):
     review = read_psv(HERE / "review.psv")
     evidence = []
     updates = {"rank_asof": "rank", "rank_season": "rank_report",
-               "cet_season": "cet_report", "rank_context_outcome": "context_outcome"}
+               "cet_season": "cet_report", "rank_context_outcome": "context_outcome",
+               "own_work": "work"}
     for item in review:
         row = indexed[item["id"]]
         assert item["source"] == row["source"]
