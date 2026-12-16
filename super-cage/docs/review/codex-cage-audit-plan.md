@@ -1,5 +1,18 @@
 # Codex Cage 全流程审查执行计划
 
+## Windows 前十分钟与隔日验收（2026-12-16）
+
+使用同一候选安装包、一台 Windows 11 宿主、一台实际 Debian 13 产品客机和已授权测试账号。准备两个不同项目下的同名目录、两份不同内容的同名成果、一条 Codex 会话。首轮使用普通产品入口，第二轮延迟读取或做覆盖、移动、休眠对照。测试者保留实际保存路径、SHA-256、选中项目、会话和进程状态。
+
+| 用户工作 | 验收条件 |
+| --- | --- |
+| 下载与宿主重开（S-41、S-44、S-45、S-50） | 从正常登录的 ChatGPT 生成小 CSV 和较大的文档，经 Firefox 与桌面应用各保存到 Windows，立即从面板定位并用本机应用打开。用资源管理器移走 A 的副本，分别验证再次另存和显示位置。再将 B 覆盖 A 的原另存位置，从 A 的条目重新导出，哈希仍须等于 A 原件。原件缺失时明确说明；正常重开只显示真实保存位置。 |
+| 共享目录与本机编辑器（S-48、S-51、S-53） | 同时打开两项目的「报价」，核对内置标签按项目名各找得到一条、可辨认关闭目标。Windows 用 VS Code 或 Cursor 打开指定共享根，写入后在 Debian 读回；再从 Codex 写回并在 Windows 读回。按等长且保留修改时间的覆盖、普通编辑、客机私有目录的独立导出做对照。核对磁盘和暂存字节、文件缓存实际生效时机。 |
+| 从查资料回到原工作（S-24、S-43、S-46、S-49、S-52） | 在 B 留一个明确输出，分别直接重开、从独立 Firefox 或 ChatGPT 查资料后重开、显式回 B 再重开。记录唯一原终端和原会话，不增加同一会话的活终端。历史暂不可读时保留可恢复位置。做一次系统休眠和一次关停客机后隔日启动，按原项目、账号、线程与实际文件复核。 |
+| 完成与停止 | 从界面停止同一测试任务，再独立查实际进程与成果，确认停止回执有效。分开登记真实账号授权、安装后宿客组合和跨日行为。 |
+
+当前已补做生产页面的 S-52、S-53 两组对照和 S-44 字节复核。继续查 `ui/src/main.jsx:showDesktop/rememberTerminalFocus`、`ui/src/workspace-state.mjs:tabName`、`ui/src/workspace-tabs.jsx:WorkspaceTabs` 与 `internal/workbench/browser_files.go:downloadInfo`。 [审查结论](codex-cage-audit.md#windows-保存成果编辑项目和找回工作2026-12-16) · [运行证据](audit/evidence/runtime-controls.md#windows-文件身份和会话位置复跑)
+
 ## Windows 续作计划（2026-12-15）
 
 当前目标是 Windows 宿主进入工作台，使用实际 Debian 13 客机工作，再找回原文件和会话。依据[真实边界契约](audit/BOUNDARY-CONTRACTS.md)计入验收。历史工作包记录附在下方。问题编号和本轮复测见 [Windows 日常使用复核](codex-cage-audit.md#windows-日常使用复核2026-12-15)。

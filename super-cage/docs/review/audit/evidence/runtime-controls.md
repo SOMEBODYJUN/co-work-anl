@@ -1,5 +1,28 @@
 # 首批补充运行记录
 
+## Windows 文件身份和会话位置复跑
+
+基线 `9ce96eddd92901e7e5d1d0a0aa692724e2f1f3fc`。Linux x86-64、Node 24.24.0、Go 1.26.10、Chromium 158.0.8127.0。工作台页面取生产构建，Windows 客户端及 Debian 运行状态由仓库夹具提供。下载复验由实际 Go 处理器、认证的回环控制器与隔离目录完成。
+
+| 复核 | 本轮观测与对照 |
+| --- | --- |
+| S-44 · 下载字节 | 使用临时 Go overlay 仅扩充 `TestNativeSaveUsesAuthenticatedControllerAndPersistsChosenPath`。A 原件与未覆盖前重复导出均为相同的 1,048,576 字节。将 B 另存覆盖 A 最后记录的位置后，从 A 再另存返回成功，成品为 B 的 3 字节 `FEB`。单独读回 A 首次文件仍为原字节。探针退出 0 表示重现已有故障。Windows 原生另存对话框由安装版另验。 |
+| S-52 · 目标终端 | 四个独立页面实测。直接重开，或从 Firefox 手动切回 B 后再重开，均显示原 B。打开侧栏「独立 Firefox」或「ChatGPT / Codex」后重开，最后终端记忆消失并停在首页。手动选择 B 恢复同一活终端，四组的终端新建、会话新建和会话重开请求数均为 0。控制器、系统窗口与真实客机无运行。 |
+| S-53 · 同名编辑器标签 | 6.3 Astra 直接运行生产标题函数和筛选表达式，主审再用 Chromium 点击实际页面的两个编辑器入口。两个项目按钮分别显示「上海」和「广州」。打开 `C:/沪/报价` 和 `D:/穗/报价` 后，标签均为「文件 · 报价」。搜索「上海」「广州」「沪」各 0 项，「报价」2 项。选择第一项只激活对应的合成编辑器 ID，两个目录的请求归属正确。 |
+
+浏览器回归脚本以现有工作台夹具启动，使用构建后的页面。默认运行记录基线，`--verify` 要求从应用切换回来能找回原终端，并要求同名目录可区分且能按项目名检索。设置 `CAGE_TEST_BROWSER_PATH` 可指定现有 Chromium，`CAGE_PLAYWRIGHT_MODULE` 可指定现有 Playwright。
+
+```sh
+npm --prefix ui ci
+npm --prefix ui run build
+node docs/review/audit/cases/windows-work-continuity.mjs
+node docs/review/audit/cases/windows-work-continuity.mjs --verify
+```
+
+浏览器脚本默认模式退出 0，记录五个场景。`--verify` 退出 1，列出两个切换后的恢复失败、一个标签重名及两项按项目名检索失败。两条会话恢复的正常对照均成功。
+
+本轮前端 542 项、Python 会话助手 41 项和四个原有 Go 下载用例全部通过。前端 Lint、生产构建通过，校验 329 项构建资源。Go 工作台测试跨编译输出 Windows x86-64 PE32+ 文件。能力探测的两个角色均退出 2，当前 Linux 不具备 Windows 宿主，实际产品客机也未接入。真实 Google 登录、Windows 原生保存、SSHFS 共享、休眠和隔天续接保持 `UNVERIFIED`。
+
 ## Windows 使用路径本轮复跑（2026-12-15）
 
 基线 `cd50d255dc1e52b0bc80122dcfa0fc83ab2e52d6`。本节独立于下方历史记录。实际使用 Go 1.26.10、Node 24.24.0、生产前端构建和 Linux Chromium。6.3 Astra 核对文件交付、宿主编辑器与下载面板，主审复跑组件及首页。
