@@ -29,6 +29,23 @@
 - 独立 Firefox 授权逻辑及远程输入原测试 62/62。本次 [同提交工作流](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49698484632) 的 Linux 作业也成功，覆盖 Debian 13 独立 Firefox、本地测试身份服务回调、原 CLI 对本地模型夹具的新建及续接。
 - Windows x64 作业 `153093463047` 成功，验收基线为 `3d7c936971117d22cc150e80bad142f70e826899`。在 Windows 运行器执行原生外壳、更新通道、安装事务与回滚用例，并从本次检出构建安装程序。隔离测试用户完成安装、工作台启动、覆盖安装、卸载，核对快捷方式和合成资料保留。未签名预览版归档 [codex-sandbox-windows-x64-75](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49698484632/artifacts/16954809128) 已上传，归档 SHA-256 为 `19086e8c05d16be3602e39a6824203daadb2208b9b37c92c09bd5a64410097aa`。这是归档校验值，安装器自身校验见归档内的 `SHA256SUMS`。测试脚本不启动实际客机，整条真实工作日的宿客验收仍为 `UNVERIFIED`。
 
+## Windows 共享项目、续作与下载回执复跑
+
+基线 `f54ce1f5a7bcd379038e915e5438f71d1ab8304f`。Linux x86_64、Debian 13、Node 24.24.0、Go 1.26.10（按官方发布清单核对下载哈希）、Git 2.56.1、Chromium 158.0.8127.0。浏览器载入实际生产构建，用 Windows 客户端状态和合成 Debian API 回应。Go 验证使用实际工作台处理器和隔离目录。没有运行 Windows 系统调用或产品 VM。
+
+| 复核 | 操作、结果和正常对照 |
+| --- | --- |
+| S-48 · Git 暂存 | 编译生产 `projectGitScript`，将 Git 系统配置与它写入的 include 路径指向临时目录，用测试夹具替代 `sudo`。三个配置组为共享目录 `minimal`、不匹配的目录、同共享目录显式 `default`。每组五种操作各做三次。暂存原 `theme=rose\n` 后，以保留早于索引的修改时间的等长 `theme=blue\n` 普通覆盖、原子替换或原地写后恢复旧时间。每种在 `minimal` 下 3/3 暂存旧内容，匹配对照全为新版。普通覆盖使用同秒不同亚秒的源时间。改为新修改时间或改变长度的对照 18/18 正确。同步读取工作区、`git diff --name-only`、`git show :sample.txt` 和 `git write-tree`，得到总计 9 次旧暂存、36 次正确。另用原子替换等待 21 秒再 `git add`，仍只在 `minimal` 下取得旧版。另一次裸 Git 对照表明，当原地复制保留原 mtime、两次 ctime 同秒时，默认设置也可能漏判；同秒普通编辑和默认配置下原子替换的对照取得新版。 |
+| S-48 · SFTP 时间 | 通过两条内存管道直接对接生产 `reversesshfs.ServeConfined` 与随包 SFTP 客户端。宿主时间 `1700000000.10`、`1700000000.75` 的两个等长版本，SFTP `Stat` 和 `Lstat` 均返回 `1700000000.00`，实际读取成功由 `theme=rose` 变为 `theme=blue`。下一秒的对照 `1700000001.12` 返回 `1700000001.00`。本实验没有完整 SSHFS 挂载。 |
+| S-49 · 打开 A 失败前后的 B | 点选 B，实际 `localStorage` 中含 B 的终端和线程 ID。直接重载回到 B。故障条件仅给 `POST /api/cli/sessions/{A}/open` 返回 `503 text/plain`。B 仍选中、原终端仍在，保存键已被删除。重载停在首页，手点 B 又保存原 ID。另一个正常条件打开 A，成功后重载回到 A。共三个独立浏览器夹具。 |
+| S-50 · 两次下载位置查询 | 面板原先展示 `C:\Users\Audit\Downloads\audit-report.csv`。保留再次开面板时第一条 `GET /api/browser/files/saved` 的旧响应，使用另存桥回执提供 `C:\Users\Audit\Documents\audit-report.csv`，后续查询先回新路径，放回原响应后实际 DOM 由新路径回退旧路径，重开面板才重新显示新路径。对照组让响应自然依序完成，面板显示新路径。桥与返回路径合成，浏览器 DOM 和事件逻辑使用生产构建。 |
+| S-51 · 缓存状态与刷新 | Go 临时 overlay 用生产 `Server.apply` 保存 `ProjectFileCache=false`，用 `ensureProjectShare` 检查原共享的存活替身继续被复用。原挂载选项对应 `entry_timeout=20,attr_timeout=20,negative_timeout=20`，之后新挂载计算的选项没有这些设置。生产页面先成功点击刷新一次，打开设置关闭缓存并保存，检查 `刷新项目文件` 数量由 1 到 0，启动、停止或重启请求均为 0。关闭前正常控件与保存后控件在同一页面观察。 |
+
+- `npm --prefix ui test` 542 项通过，`npm --prefix ui run lint` 和 `npm --prefix ui run build` 通过，校验 329 个构建资源。`codex-sessions-smoke.mjs` 在生产页面的明暗方案共 20 项通过。`browser-download-panel-smoke.mjs` 含 Windows 上下文的下载路径、布局、定位和重试对照，退出 0。组件浏览器仍在 Linux 上运行。
+- `python3 -I internal/workbench/codex_sessions_test.py` 41 项，浏览器下载、上传和数据清理的四个原 Node 测试文件合计 39 项，均退出 0。
+- Go 项目 Git、缓存和刷新组的五个既有测试、两个临时对照测试均通过。Windows 客机中继夹具的确认回执、内容传输与重试三项单独复跑全过。含 Codex SSH 和 macOS 夹具的首次混合组退出 1。初始 `TestMain` 写死 `/tmp`，用 `CAGE_TEST_SSH_SHIM` 与 `CAGE_TEST_SSH_CONTROL` 重定向后，测试 SSH shim 仍拒绝该工作区临时路径。临时 overlay 只给测试 shim 增加专用临时目录后，重新选测的 12 项里 11 项通过，包括 Codex 已有会话打开、两项归档、Windows 项目重连、下载与另存认证。`TestCodexNewSessionUsesAllocatedAccountAndBindsItsThread` 的兼容夹具仍在 Magpie 路由检查得到 409，该组退出 1。首轮 macOS 登录状态不可读，Windows 重试项在独立组转绿。没有完整混合组通过记录。
+- 能力探测中回环 TCP 可用，`socket(AF_UNIX)` 和 `socket(AF_NETLINK)` 返回 `EPERM`。没有 `/dev/kvm`、`/dev/net/tun` 和系统 D-Bus 套接字。未执行真实 Windows ConPTY、WebView2、Windows 原生另存为、SSHFS 挂载、休眠或 Google 登录。目标 Windows 连续使用仍待验证。
+
 ## 接续补查 · 文件重开与平台恢复
 
 - S-39 用 Node 24.24.0 执行 `ui/src/browser-downloads.jsx:useDesktopFiles:82–195` 原函数。React Hook、定时器和两个接口为替身。正常对照的两次轮询一共调用宿主一次并领取请求。注入一次领取前临时失败后，同一 ID 在第二次轮询仍待领取，宿主调用次数仍为 1，未打开文件。使用的均是合成事件，没有运行官方应用或宿主 shell。

@@ -24,6 +24,19 @@
 | 停止后及跨日恢复（S-46、旧终端补证） | 同一条已绑定会话分别经历客机停止后重新启动、Windows 窗口重新打开、隔天回来。核对原终端最后输出、关闭状态和恢复后原线程账号。待恢复接口成功后短暂断开列表读取，恢复连接后按原 ID 找回已启动终端；同时验证旧闭合终端保留正常输出及用户主动关闭终端不被自动重开。 |
 | Windows 安装与工作台首屏 | 未签名预览版已通过 [Windows 运行器的构建、安装、覆盖升级与卸载](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49698484632/job/153093463047)，使用 `scripts/test-windows-install.ps1` 的隔离用户。该流程的测试脚本明确不启动虚拟机。真实 Google、ChatGPT、Codex 登录、文件保存对话框、ConPTY、休眠和实际 Debian 客机仍需 Windows 实机验收。 |
 
+## Windows 共享项目与工作连续性复核（2026-12-16）
+
+已完成共享项目、会话位置、下载回执和缓存设置的本地对照。S-48～S-51 已登记在[审查记录](codex-cage-audit.md#windows-共享项目与续作复核2026-12-16)。目标实机继续用同一台 Windows 11 x64、同一套 Debian 13 客机、同一份合成项目及候选安装包完成下列链路。
+
+| 接续入口 | 实机通过条件 |
+| --- | --- |
+| Windows 编辑器到 Codex 暂存（S-48、S-51） | 从本地 VS Code 或 Cursor 普通保存一次，再用保留修改时间的合成等长文件覆盖／原子替换一次。比较 Windows 文件 SHA-256、客机读回内容以及 `git show :sample.txt` 的字节，核对共享目录、非共享控制、默认缓存与关闭缓存。实际缓存期、刷新和等待超过 20 秒后分别重测。关缓存后先保持已有挂载，再新添加项目及重启。每次核对实际挂载选项和刷新按钮是否一致。 |
+| 原任务续作（S-24、S-43、S-46、S-49） | B 保持活终端，打开 A 遇到临时故障。重开窗口应回到 B，成功切至 A 后再开应回到 A。将 A 的成功响应延至选择 B 之后，核对最终活动窗口、实际终端输入落点和记忆 ID。实机休眠后按原项目、账号、线程和最后输出找回。 |
+| 文件保存、定位与打开（S-39、S-41、S-42、S-44、S-45、S-47、S-50） | 在真实 ChatGPT 中生成两个不同内容的合成文件。正常另存、延迟一次旧位置查询、再另存至新位置，确认面板隔次重开前后都与「在文件夹中显示」及磁盘一致。再按上节同名覆盖和附件取消对照检查实际字节。 |
+| Windows 安装到日用 | `49698484632` 证明 `3d7c936` 的安装、启动工作台、覆盖升级、回滚和卸载。接上相同产品代码的已安装工作台，启动 Debian 13，经 Google 登录打开 ChatGPT 和 Codex，至少完成一次文件交付、外部编辑和隔日续接。当前缺实际 Windows 宿主、产品客机和该环境中可用的已授权测试账号。 |
+
+接续函数为 `projects.go:ensureProjectShare/projectGitScript/refreshProjectFiles`、`runtime.go:apply`、`ui/src/main.jsx:openSessionTerminal/rememberTerminalFocus`、`ui/src/browser-downloads.jsx:saveDownload/BrowserDownloads`。组内观察逐条记在[验证记录](audit/evidence/runtime-controls.md#windows-共享项目续作与下载回执复跑)。安装通过、组件对照和整机连续使用各自保留结论。
+
 ## 当前接续 · 工作包八未签收条目
 
 分支 `codex-sandbox@cd50d255` 中的已提交版本保留了全工作日验收计划、源码边界契约、优先级和交接说明。本轮将同基线上的前次未提交计划、问题和运行记录接回三份原文件。现以工作包二后半段至八的连续授权和下面未签收条目为准。
