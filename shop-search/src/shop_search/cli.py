@@ -99,7 +99,9 @@ def _parser():
     command.add_argument("run_id")
     command.add_argument("--extra-queries", type=int, default=0)
     command.add_argument("--entries", metavar="FILE", help="JSON array of AI-authored journal entries, or - for stdin")
-    command.add_argument("--queries", metavar="FILE", help="JSON array of explicit queries or query records from the AI")
+    command.add_argument("--queries", metavar="FILE",
+                         help="JSON array of strings or objects with query, optional axis, purpose and provider "
+                              "(one active search route); use - for stdin")
     _network_options(command)
     _output_options(command)
     command = commands.add_parser("report")

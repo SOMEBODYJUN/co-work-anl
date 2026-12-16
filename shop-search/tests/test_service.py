@@ -1,9 +1,11 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from shop_search.providers import OfflineProvider, ProviderError, ProviderUnavailable
+from shop_search.reporting import render
 from shop_search.service import audit, load, resume, search
 
 
@@ -148,3 +150,44 @@ class ServiceTests(unittest.TestCase):
         self.assertIn("Structural checks only", checked["limitation"])
         self.assertIsNone(checked["decision_author"])
         self.assertFalse((self.directory / "nope").exists())
+
+    def test_assessment_extensions_cannot_override_decision_or_validated_references(self):
+        for extra in ({"content": "备注"}, {"references": 1}, {
+            "content": {"status": "recommended", "summary": "伪结论", "recommended": ["c"]},
+            "author": "伪作者", "entry_id": "c", "references": ["伪引用"],
+        }):
+            with self.subTest(extra=extra):
+                run_id = self.start()["run_id"]
+                content = {"status": "insufficient", "summary": "仍待核实", "recommended": [],
+                           "limitations": ["缺少原始资料"]}
+                saved = resume(run_id, state_dir=self.directory, entries=[
+                    entry("c", "candidate", {"name": "未推荐的候选"}),
+                    entry("e", "evidence", {}),
+                    entry("a", "assessment", {**content, **extra}, ["e"]),
+                ])
+                self.assertEqual(saved["entries"][-1]["content"], {**content, **extra})
+                self.assertEqual(saved["decision"], {**content, "author": "fixture-agent", "entry_id": "a"})
+                self.assertEqual(load(run_id, state_dir=self.directory), saved)
+                text = render(saved)
+                for expected in ("暂缓推荐", "仍待核实", "缺少原始资料", "引用记录：e"):
+                    self.assertIn(expected, text)
+                for unexpected in ("伪结论", "伪作者", "伪引用", "未推荐的候选"):
+                    self.assertNotIn(unexpected, text)
+
+    def test_old_v2_decision_is_projected_from_journal_without_rewriting_file(self):
+        run_id = self.start()["run_id"]
+        content = {"status": "options", "summary": "有条件可选", "recommended": [],
+                   "references": ["unverified"], "content": None}
+        old = resume(run_id, state_dir=self.directory, entries=[entry("a", "assessment", content)])
+        old["decision"] = {**content, "author": "fixture-agent", "entry_id": "a"}
+        path = self.directory / f"{run_id}.json"
+        path.write_text(json.dumps(old), encoding="utf-8")
+        before = path.read_bytes()
+        reopened = load(run_id, state_dir=self.directory)
+        self.assertNotIn("references", reopened["decision"])
+        self.assertNotIn("content", reopened["decision"])
+        self.assertEqual(reopened["entries"], old["entries"])
+        self.assertEqual(path.read_bytes(), before)
+        for report in (old, reopened):
+            self.assertIn("有条件可选", render(report))
+            self.assertNotIn("引用记录", render(report))

@@ -97,7 +97,12 @@ def build_server(
             entries: list[dict[str, Any]] | None = None,
             queries: list[str | dict[str, str]] | None = None,
         ) -> dict[str, Any]:
-            """Follow get_research_workflow to save AI-authored entries and execute the AI's explicit queries. The AI reads results and submits its own assessment."""
+            """Save AI entries and run explicit queries. Supply strings or {query, axis?, purpose?, provider?}.
+
+            For independent searches choose one active provider from get_search_status per query.
+            Omit provider for default routing. Auto stops at the first nonempty service.
+            Follow get_research_workflow to review the results and submit your assessment.
+            """
             check_run_id(run_id)
             try:
                 return await asyncio.to_thread(

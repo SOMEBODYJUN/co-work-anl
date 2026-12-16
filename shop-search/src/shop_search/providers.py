@@ -19,8 +19,8 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from .provider_state import ProviderState, ProviderStateBusy, ProviderStateError, digest
 
 
-PROVIDER_NAMES = ("auto", "searxng", "searxng_secondary", "tavily", "offline")
-_ROUTE_NAMES = ("searxng", "searxng_secondary", "tavily")
+ROUTE_NAMES = ("searxng", "searxng_secondary", "tavily")
+PROVIDER_NAMES = ("auto", *ROUTE_NAMES, "offline")
 
 
 class SearchProvider(Protocol):
@@ -484,16 +484,24 @@ def configured_provider(name: str | None = None, *, searxng_url: str | None = No
             return TavilyProvider(value, state_dir=storage)
         return SearxngProvider(value, name=route, state_dir=storage)
 
-    if selected in _ROUTE_NAMES:
+    if selected in ROUTE_NAMES:
         return build(selected) if inputs[selected] else UnconfiguredProvider(selected)
     if selected == "auto":
-        order = os.getenv("SHOP_SEARCH_ROUTE", ",".join(_ROUTE_NAMES)).split(",")
+        order = os.getenv("SHOP_SEARCH_ROUTE", ",".join(ROUTE_NAMES)).split(",")
         routes = tuple(dict.fromkeys(route.strip() for route in order))
-        if any(route not in _ROUTE_NAMES for route in routes):
+        if any(route not in ROUTE_NAMES for route in routes):
             raise ProviderError("SHOP_SEARCH_ROUTE must list searxng, searxng_secondary or tavily.")
         providers = [build(route) for route in routes if inputs[route]]
         return RoutedProvider(providers) if providers else UnconfiguredProvider(selected)
     raise ProviderError(f"SHOP_SEARCH_PROVIDER must be one of: {', '.join(PROVIDER_NAMES)}.")
+
+
+def provider_for_query(provider: SearchProvider, requested: str | None) -> SearchProvider | None:
+    """Narrow an active configuration. Never construct or enable a service from a query."""
+    if requested is None:
+        return provider
+    routes = provider.providers if isinstance(provider, RoutedProvider) else (provider,)
+    return next((route for route in routes if route.name == requested), None)
 
 
 def provider_status(provider: SearchProvider | None) -> dict:

@@ -19,7 +19,13 @@
           {"type": "string"},
           {
             "type": "object",
-            "properties": {"query": {"type": "string"}, "axis": {"type": "string"}, "purpose": {"type": "string"}},
+            "properties": {
+              "query": {"type": "string"}, "axis": {"type": "string"}, "purpose": {"type": "string"},
+              "provider": {
+                "enum": ["searxng", "searxng_secondary", "tavily"],
+                "description": "Use only this active route for this query. Omit to use the configured default."
+              }
+            },
             "required": ["query"],
             "additionalProperties": false
           }

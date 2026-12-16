@@ -34,6 +34,8 @@ shop-search report RUN_ID --format markdown
 
 有授权的第二台独立 SearXNG 时，设置 `SHOP_SEARCH_SEARXNG_SECONDARY_URL`。有 Tavily 凭据时，将 `TAVILY_API_KEY` 传入服务进程。默认自动路由按主 SearXNG、次 SearXNG、Tavily 的顺序使用已配置的来源。限流时遵照提供商的等待时间，切换到仍可用的授权来源。若暂时无可用路由，保留待执行查询和恢复信息。只配置一个来源也能运行。该来源处于冷却时，从已保存的记录继续调查。部署方式、上游引擎设置和故障排查见[搜索服务部署](docs/deployment.md)。
 
+需要主动对照来源时，查询对象可带 `"provider":"searxng_secondary"`（或当前已配置的 `searxng`、`tavily`）。例如用 `[{"query":"同一待核问题","provider":"searxng_secondary","purpose":"核对另一来源的覆盖"}]` 交给 `resume`。省略时继续自动路由。自动路由在首个非空结果后返回，结果的相关性与充分性由 AI 审查；主动选源不会调用配置外的服务。
+
 网页读取使用 Jina Reader。可以读取公开网页，并记录返回的访问状态与截断情况。可选的 `JINA_API_KEY` 由服务进程读取。地区库存、配送和结算价需要用户所在区域可访问的销售页面或授权接口。
 
 ## 接入 AI
@@ -68,3 +70,5 @@ python scripts/build_release.py dist
 - [评测方法和历次验证范围](docs/evaluation.md)
 - [设计与记录结构](docs/architecture.md)
 - [开源技术调查](docs/open-source-review.md)
+
+本轮研究审查与跨领域试题见[数学本科转向金融研究](evaluation/finance-research-review/README.md)。工程修复、真实搜索回执与研究质量边界分别记录，不能由测试数量推出推荐质量。

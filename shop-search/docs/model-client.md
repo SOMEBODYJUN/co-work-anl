@@ -32,4 +32,20 @@ shop-search-agent report RUN_ID
 
 结果中的 `decision` 是调查模型通过工具保存的当前判断。 `driver_status=awaiting_model_assessment` 表示模型结束时还没有当前判断。核对 `report` 中的查询、证据链接、来源读取状态和采购条件。
 
+## 在模型里续读已保存的原文
+
+模型工具 `get_research_report` 的 `offset` 按记录计数。一页最多八条，长报告可能更少。按返回的 `next_offset` 取下一页，直到它为 `null`。如果 `brief_omitted` 为真，该页省略了重复的运行摘要。单条记录过大时，`record_omitted` 会提示模型根据 ID 核对原记录。
+
+如果 `search_queries` 一次返回的线索太长，模型会收到 `report_pages`。其中的 `queries` 和 `leads` 分别给出本批查询回执和线索的起点 `offset` 及数量 `count`。用对应的 `kind` 和 `offset` 调用 `get_research_report` 即可逐页查看，无需再次搜索。
+
+续接上下文和报告页中的长字符串只预览前 1,800 个字符。记录上的 `truncated_for_model` 表示模型看到的内容有省略，`truncated_fields` 标出各字段的已存字符总数和续读起点。比如来源记录 `s1` 的 `truncated_fields.text.next_offset` 为 1800 时，模型可以调用 `get_saved_entry_text` 并传入
+
+```json
+{"entry_id":"s1","field":"text","offset":1800}
+```
+
+这里的 `offset` 从零开始，按 Unicode 字符计数。首次调用 `read_research_source` 也可能返回分段正文，用它的 `source_id` 作为 `entry_id`。沿着每段的 `next_offset` 继续，直到值为 `null`。原始读取回执中的 `status` 和 `truncated` 始终描述网页抓取情况。即使读完全部已存文字，标为 `partial` 的页面仍可能缺失条件或例外。
+
+`get_saved_entry_text` 也能按字段名取回同一运行中复核意见、结论摘要等 `content` 下的字符串。它只读本次运行的报告，不重新访问网页，不消耗搜索或网页读取额度。每次调用仍计入客户端的工具调用次数和模型用量。核对嵌套表格等其他结构时，用 `shop-search-agent report RUN_ID` 查看记录。
+
 自动测试使用本机 HTTP 测试服务，检验模型函数调用如何走到 Shop Search 工具、如何保存结论，以及模型 API 失败后如何取回运行编号。官方 DeepSeek 账户的模型调用需要用户凭据。

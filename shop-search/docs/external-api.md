@@ -43,4 +43,23 @@
 
 宿主可以把这些操作注册为模型的函数工具。先向模型提供 `/v1/workflow`，保存创建时返回的 `run_id`，将它作为后续工具调用的作用域。查询可以是字符串，也可传 `{"query":"搜索词","axis":"发现候选","purpose":"确认准确型号"}`。读取后使用返回的来源标识写入证据引用。通过 `resume` 回收未完成调研并追加模型自己的判断。收到 `batch_limit` 且还有 `pending_queries` 时，向同一个 `resume` 接口发送 `{}` 续查。遇到预算上限或供应商冷却时按回执保留待办。保存失败后先读取同一个运行再决定是否重试写操作。
 
+### 为不同查询选择搜索源
+
+省略 `provider` 时沿用服务的默认配置。`auto` 按顺序尝试，在第一个返回线索的服务处停止。若线索集中于一家商户，AI 可用另一已启用的搜索源查同一问题。先查看 `GET /v1/search/status`。若 `routes` 包含 `searxng` 和 `searxng_secondary`，可将以下正文发到 `POST /v1/runs/{id}/resume`。
+
+```json
+{
+  "queries": [
+    {"query": "有线鼠标 型号 耐用性 测试", "provider": "searxng", "purpose": "发现测试资料"},
+    {"query": "有线鼠标 型号 耐用性 测试", "provider": "searxng_secondary", "purpose": "检查遗漏的对照结果"}
+  ]
+}
+```
+
+CLI 的 `resume --queries` 取上例中 `queries` 数组。MCP 的 `resume_research` 和模型客户端的 `search_queries` 也接收这个数组。
+
+- 每条可选一个 `searxng`、`searxng_secondary` 或 `tavily`。单源模式只能使用当前服务。选择限于服务已启用且去重后的路由，不能传入网址、密钥或用查询启用额外服务。
+- 指定来源后只查该来源，空结果也不会转发。来源未启用时，查询留在 `pending_queries`，其他可执行查询仍可继续。恢复配置后续查原队列。遇到限流时按 `retry_at` 恢复。每条查询和实际 HTTP 请求分别计入原运行预算。
+- `queries[].requested_provider` 记录显式选择，`attempts` 记录实际尝试，`result_provider` 和 `leads[].provider` 标明线索来自哪个服务。检查 `cache_hit`、URL、原始作者、转载关系与商业利益。不同搜索源可能返回同一份材料。
+
 [Python 标准库客户端](../deployment/http_client.py) 可以直接运行，也可以导入 `ShopSearchClient` 复用。不使用模型时，该脚本适合联调建档、搜索和读取。

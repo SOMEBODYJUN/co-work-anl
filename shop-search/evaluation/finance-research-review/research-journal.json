@@ -1,0 +1,143 @@
+[
+  {
+    "id": "plan-review",
+    "kind": "plan",
+    "author": "research-lead",
+    "content": {
+      "objective": "审查开放博弈可获利命题并比较数学本科的研究训练路线",
+      "unknowns": [
+        "年级",
+        "编程与统计基础",
+        "国内/海外",
+        "学术研究/机构就业/自营收益"
+      ],
+      "hypotheses": [
+        "持续博弈不充分推出个人edge",
+        "异质约束可维持金融服务需求"
+      ],
+      "source_tools": [
+        "Shop Search SearXNG + Jina Reader",
+        "host public web search/open for corroboration"
+      ],
+      "independence": "AI reviewers are not independent factual sources"
+    },
+    "references": []
+  },
+  {
+    "id": "mechanism",
+    "kind": "candidate",
+    "author": "research-lead",
+    "content": {
+      "name": "金融经济学/市场微观结构",
+      "fit": "直接研究信息、交易规则与价格形成",
+      "condition": "用户愿做模型推导并以研究为目标"
+    },
+    "references": []
+  },
+  {
+    "id": "empirical",
+    "kind": "candidate",
+    "author": "research-lead",
+    "content": {
+      "name": "统计/计量/CS + 实证金融",
+      "fit": "机构量化研究的通用基础与数据验证",
+      "condition": "用户更重研究就业与实验"
+    },
+    "references": []
+  },
+  {
+    "id": "control",
+    "kind": "candidate",
+    "author": "research-lead",
+    "content": {
+      "name": "运筹/应用数学/金融工程",
+      "fit": "成本与风险约束下的执行",
+      "condition": "执行优化小题最感兴趣"
+    },
+    "references": []
+  },
+  {
+    "id": "host-corroboration",
+    "kind": "source",
+    "author": "research-lead",
+    "content": {
+      "tool": "host-web-search-and-open",
+      "status": "manually-reviewed",
+      "scope": "关键原论文、官方课纲及作者教材网站",
+      "sources": [
+        "https://www.pims.math.ca/files/Grossman_Stiglitz1980.pdf",
+        "https://web.stanford.edu/~milgrom/publishedarticles/Information%20Trade%20and%20Common%20Knowledge.pdf",
+        "https://business.columbia.edu/sites/default/files-efs/imce-uploads/lveldkamp/papers/LongRunEvolution_Sept2019.pdf",
+        "https://orfe.princeton.edu/graduate/courses",
+        "https://www.statlearning.com/"
+      ],
+      "note": "不是独立API计数；此记录是AI摘要，不是抓取正文"
+    },
+    "references": []
+  },
+  {
+    "id": "evidence-limits",
+    "kind": "evidence",
+    "author": "research-lead",
+    "content": {
+      "claims": [
+        "原始无交易定理有强条件，不适用于所有现实需求",
+        "正价差可与做市零期望利润共存",
+        "数据技术模型不能证明人免疫替代"
+      ],
+      "provenance": "README S1-S16逐项列URL与限制；Reader empty/partial不能视为全读",
+      "next_question": "区分学术问题、机构岗位与个人alpha"
+    },
+    "references": [
+      "read-3db18bf6f77d4524b8113ca667591568",
+      "read-60d095b53c0b47f18b042e7ca29fa0ed",
+      "read-82467dc072084187987e121fd1a4b20b",
+      "read-b81980df7101450a84fb154b6fa54bf5",
+      "host-corroboration"
+    ]
+  },
+  {
+    "id": "review-max",
+    "kind": "review",
+    "author": "research-lead",
+    "content": {
+      "reviewer_model": "gpt-6.3-astra/max",
+      "objections": [
+        "无限轮不充分推出edge；需要条件分布反例",
+        "先以微观结构试做，不立即选定专业",
+        "当月因子归因不能称为预测",
+        "两项目不足以决定三分支；补执行优化题"
+      ],
+      "resolution": "接受并修订，保留先修与目标的条件分支"
+    },
+    "references": [
+      "mechanism",
+      "empirical",
+      "control",
+      "evidence-limits"
+    ]
+  },
+  {
+    "id": "assessment-final",
+    "kind": "assessment",
+    "author": "research-lead",
+    "content": {
+      "status": "options",
+      "summary": "先共用统计与编程基础，并将微观结构作为首个兴趣试验；用信息定价、实证归因与执行优化三个产物分流。没有证据承诺个人稳定超额收益或职业免疫。",
+      "recommended": [
+        "mechanism",
+        "empirical",
+        "control"
+      ],
+      "conditions": [
+        "未获用户背景，不选校",
+        "没有同模型同预算基线，不能证明优于Deep Research",
+        "当前Reader与备用搜索有可见限制"
+      ]
+    },
+    "references": [
+      "review-max",
+      "evidence-limits"
+    ]
+  }
+]

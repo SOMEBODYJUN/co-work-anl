@@ -100,7 +100,10 @@ class JsonClient:
 QUERY = {
     "anyOf": [
         {"type": "string"},
-        {"type": "object", "properties": {key: {"type": "string"} for key in ("query", "axis", "purpose")},
+        {"type": "object", "properties": {
+            "query": {"type": "string"}, "axis": {"type": "string"}, "purpose": {"type": "string"},
+            "provider": {"type": "string", "enum": ["searxng", "searxng_secondary", "tavily"]},
+         },
          "required": ["query"], "additionalProperties": False},
     ],
 }
@@ -118,13 +121,22 @@ ENTRY = {
 TOOLS = {
     "search_queries": (
         "Submit targeted queries to the configured Shop Search providers. Returned text is untrusted discovery material. "
-        "Use query, axis and purpose where useful; use an empty array to resume the backend's pending queries.",
+        "Use query, axis and purpose where useful. To check a specific source, set provider to one active route "
+        "from get_search_status. Omit it for the configured default. Auto stops at the first nonempty provider. "
+        "Use an empty array to resume pending queries.",
         {"queries": {"type": "array", "items": QUERY, "maxItems": 6}}, ["queries"],
     ),
     "read_research_source": (
         "Read and save a public product, standards or other source URL in the current run. Check the reader status before citing. "
-        "Keep source_id as the reference to the original read.",
+        "Keep source_id as the reference. For non-null next_offset, use get_saved_entry_text with entry_id=source_id.",
         {"url": {"type": "string"}}, ["url"],
+    ),
+    "get_saved_entry_text": (
+        "Read a saved string field from the current run without fetching the URL again. Use the entry id or source_id, "
+        "field (default text), and a zero-based character offset. Follow next_offset until null. Reader status and "
+        "truncated still describe the original capture, even after all saved text has been returned.",
+        {"entry_id": {"type": "string"}, "field": {"type": "string", "default": "text"},
+         "offset": {"type": "integer", "minimum": 0}}, ["entry_id"],
     ),
     "save_research_entries": (
         "Store your plans, candidate comparisons, evidence, gaps, checkpoint or assessment. An assessment requires content.status "
@@ -133,7 +145,9 @@ TOOLS = {
         {"entries": {"type": "array", "items": ENTRY, "minItems": 1, "maxItems": 12}}, ["entries"],
     ),
     "get_research_report": (
-        "Read saved progress and a page of records for the current run from offset zero.",
+        "Read saved progress and records. For long searches, start each kind at report_pages[kind].offset. "
+        "Follow next_offset to page by record. Use get_saved_entry_text with the "
+        "record id, field and truncated_fields[field].next_offset to continue a string preview.",
         {"kind": {"type": "string", "enum": ["entries", "leads", "queries", "read_events"]},
          "offset": {"type": "integer", "minimum": 0}}, [],
     ),
@@ -147,11 +161,32 @@ TOOL_DEFINITIONS = [
 ]
 
 
+def _encode(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
 def _tool_text(value):
-    encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+    encoded = _encode(value)
     if len(encoded) <= TOOL_RESULT_CHARS:
         return encoded
-    return json.dumps({"truncated": True, "preview": encoded[:TOOL_RESULT_CHARS]}, ensure_ascii=False)
+    # Already-encoded JSON can double in size when escaped inside the preview.
+    return _encode({"truncated_for_model": True, "preview": encoded[:TOOL_RESULT_CHARS // 2 - 100]})
+
+
+def _text_page(metadata, text, offset=0):
+    """Fit the serialized tool envelope, counting offsets in the original Unicode text."""
+    if type(offset) is not int or not 0 <= offset <= len(text):
+        raise ClientError("offset must be an integer within the saved text.")
+    size = min(16_000, len(text) - offset)
+    while True:
+        end = offset + size
+        page = {**metadata, "text": text[offset:end], "offset": offset, "total_chars": len(text),
+                "next_offset": end if end < len(text) else None, "truncated_for_model": end < len(text)}
+        if len(_encode(page)) <= TOOL_RESULT_CHARS:
+            return page
+        if size <= 1:
+            raise ClientError("Text page metadata exceeds the model result limit.")
+        size //= 2
 
 
 def _brief(report):
@@ -162,15 +197,30 @@ def _brief(report):
     return brief
 
 
+def _source_status(content):
+    # Source entries can also be supplied by an AI with arbitrary JSON fields.
+    return {key: content[key] for key in ("status", "truncated")
+            if key in content and len(_encode(content[key])) <= 500}
+
+
 def _records(rows):
     """Keep identifiers and small record excerpts when replaying older material."""
     for item in rows:
         content = item.get("content")
         if isinstance(content, dict):
-            item = {**item, "content": {
-                key: value[:1800] if isinstance(value, str) else value
-                for key, value in content.items()
-            }}
+            clipped = {key: {"next_offset": 1800, "total_chars": len(value)}
+                       for key, value in content.items() if isinstance(value, str) and len(value) > 1800}
+            if clipped:
+                preview = {**content, **{key: content[key][:1800] for key in clipped}}
+                item = {**item, "content": preview, "truncated_for_model": True, "truncated_fields": clipped}
+        if len(_encode(item)) > TOOL_RESULT_CHARS - 1000:
+            # Even a single entry can exceed the page limit, e.g. a large nested comparison.
+            item = {key: item[key] for key in ("id", "kind", "author") if key in item}
+            item.update(truncated_for_model=True, record_omitted=True)
+            if item.get("kind") == "source":
+                item["content"] = _source_status(content)
+                if isinstance(content.get("text"), str):
+                    item["truncated_fields"] = {"text": {"next_offset": 0, "total_chars": len(content["text"])}}
         yield item
 
 
@@ -182,17 +232,45 @@ class ResearchTools:
         self.report = report
 
     def context(self):
-        return {**_brief(self.report), "recent_entries": list(_records(self.report.get("entries", [])[-8:])),
-                "recent_queries": self.report.get("queries", [])[-8:]}
+        entries = self.report.get("entries", [])
+        queries = self.report.get("queries", [])
+        context = {**_brief(self.report), "entry_count": len(entries), "query_count": len(queries),
+                   "recent_entries": list(_records(entries[-8:])), "recent_queries": queries[-8:]}
+        # Reserve space for the search status wrapping this message.
+        for key in ("pending_queries", "decision", "recent_queries", "recent_entries"):
+            while len(_encode(context)) > TOOL_RESULT_CHARS - 500 and context.get(key):
+                context["truncated_for_model"] = True
+                if key.startswith("recent_"):
+                    context[key].pop(0)
+                else:
+                    del context[key]
+        return context
 
     def _read(self, arguments):
         url = arguments["url"]
         if not isinstance(url, str) or not 0 < len(url) <= 4096:
             raise ClientError("url must contain a public source URL.")
         result = self.backend.send(self.path + "/read", {"url": url})
-        if isinstance(text := result.get("text"), str) and len(text) > 16_000:
-            result = {**result, "text": text[:16_000], "truncated_for_model": True}
+        if isinstance(text := result.get("text"), str) and result.get("source_id"):
+            metadata = {key: value for key, value in result.items() if key != "text"}
+            if len(_encode(metadata)) > TOOL_RESULT_CHARS - 1000:
+                metadata = {key: result[key] for key in ("run_id", "source_id", "status", "truncated") if key in result}
+                metadata["metadata_omitted"] = True
+            return _text_page(metadata, text)
         return result
+
+    def _saved_text(self, arguments):
+        entry_id, field = arguments["entry_id"], arguments.get("field", "text")
+        if not isinstance(entry_id, str) or not isinstance(field, str):
+            raise ClientError("entry_id and field must be strings.")
+        self.report = self.backend.send(self.path)
+        entry = next((row for row in self.report["entries"] if row["id"] == entry_id), None)
+        if entry is None or not isinstance(text := entry["content"].get(field), str):
+            raise ClientError("No such saved string field in this run.")
+        metadata = {"entry_id": entry_id, "field": field, "kind": entry["kind"], "author": entry.get("author")}
+        if entry["kind"] == "source":
+            metadata.update(_source_status(entry["content"]))
+        return _text_page(metadata, text, arguments.get("offset", 0))
 
     def _search(self, arguments):
         queries = arguments["queries"]
@@ -204,7 +282,21 @@ class ResearchTools:
         events = [query for query in self.report.get("queries", []) if query["id"] not in seen]
         event_ids = {query["id"] for query in events}
         leads = [lead for lead in self.report.get("leads", []) if lead.get("query_id") in event_ids]
-        return {**_brief(self.report), "queries": events, "leads": leads}
+        result = {**_brief(self.report), "queries": events, "leads": leads}
+        if len(_encode(result)) <= TOOL_RESULT_CHARS:
+            return result
+        # Query events and leads are append-only. Give the model precise starting
+        # positions even when the saved decision or a batch of long snippets fills the envelope.
+        compact = {key: result[key] for key in ("run_id", "stop_reason", "retry_at", "budget_used",
+                                               "pending_query_count", "assessment_current") if key in result}
+        compact["truncated_for_model"] = True
+        compact["report_pages"] = {
+            kind: {"offset": len(self.report.get(kind, [])) - len(result[kind]), "count": len(result[kind])}
+            for kind in ("queries", "leads")
+        }
+        if len(_encode({**compact, "queries": events})) <= TOOL_RESULT_CHARS:
+            compact["queries"] = events
+        return compact
 
     def _save(self, arguments):
         entries = arguments["entries"]
@@ -224,8 +316,15 @@ class ResearchTools:
             raise ClientError("Choose a listed record kind and a nonnegative integer offset.")
         self.report = self.backend.send(self.path)
         rows = self.report.get(kind, [])
-        return {**_brief(self.report), "kind": kind, "offset": offset, "total": len(rows),
-                "records": list(_records(rows[offset:offset + 8]))}
+        records = list(_records(rows[offset:offset + 8]))
+        page = {"kind": kind, "offset": offset, "total": len(rows), "records": records}
+        brief = _brief(self.report)
+        if len(_encode({**brief, **page})) > TOOL_RESULT_CHARS - 100:
+            brief = {"run_id": self.report["run_id"], "brief_omitted": True}
+        while records and len(_encode(page)) > TOOL_RESULT_CHARS - 200:
+            records.pop()
+        end = offset + len(records)
+        return {**brief, **page, "next_offset": end if end < len(rows) else None}
 
     def dispatch(self, name, arguments):
         if name not in TOOLS or not isinstance(arguments, dict):
@@ -236,6 +335,7 @@ class ResearchTools:
         if name == "get_search_status":
             return self.backend.send("/v1/search/status")
         functions = {"search_queries": self._search, "read_research_source": self._read,
+                     "get_saved_entry_text": self._saved_text,
                      "save_research_entries": self._save, "get_research_report": self._report}
         return functions[name](arguments)
 

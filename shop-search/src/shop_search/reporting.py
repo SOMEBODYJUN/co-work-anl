@@ -57,26 +57,24 @@ def render(report):
         lines.append(_text(report.get("next_action", "请由调用方 AI 阅读研究流程并继续调查。")))
         lines.append("")
     else:
-        content = decision.get("content", decision)
-        status = content["status"]
+        # In v2 the decision is flat. Only the journal entry has validated references.
+        status = decision["status"]
         lines.extend([f"**{DECISIONS.get(status, _text(status))}**", ""])
-        lines.extend([_text(content["summary"]), ""])
+        lines.extend([_text(decision["summary"]), ""])
         author = decision.get("author", "未记录")
         lines.extend([f"结论由 {_text(author)} 提交。", ""])
-        for candidate_id in content.get("recommended", []):
+        for candidate_id in decision.get("recommended", []):
             entry = entries.get(candidate_id)
             if entry:
                 candidate = entry["content"]
                 label = candidate.get("name") or " ".join(str(candidate.get(key, "")) for key in ("brand", "model", "variant")).strip() or candidate_id
                 lines.append(f"- {_text(label)}")
-        if content.get("recommended"):
+        if decision.get("recommended"):
             lines.append("")
-        for key, value in content.items():
-            if key not in {"status", "summary", "recommended", "author", "entry_id", "references"}:
+        for key, value in decision.items():
+            if key not in {"status", "summary", "recommended", "author", "entry_id", "references", "content"}:
                 lines.extend([f"**{_text(key)}**", "", _value(value), ""])
-        references = decision.get("references", [])
-        if not references and decision.get("entry_id") in entries:
-            references = entries[decision["entry_id"]].get("references", [])
+        references = entries.get(decision.get("entry_id"), {}).get("references", [])
         if references:
             lines.extend(["引用记录：" + "、".join(_text(value) for value in references), ""])
     sources = [entry for entry in entries.values() if entry["kind"] == "source"]

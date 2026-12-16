@@ -12,7 +12,8 @@ from uuid import uuid4
 
 from .input import normalize_entries, normalize_queries, normalize_request, string
 from .planning import NEXT_ACTION
-from .providers import OfflineProvider, ProviderBudgetExhausted, ProviderError, ProviderUnavailable, SearchProvider
+from .providers import (OfflineProvider, ProviderBudgetExhausted, ProviderError, ProviderUnavailable,
+                        SearchProvider, provider_for_query)
 
 
 RUN_ID = re.compile(r"[0-9a-f]{32}\Z")
@@ -58,17 +59,24 @@ def load(run_id: str, *, state_dir: Path) -> dict:
             "This is a v1 rule-engine report, not an AI assessment. Original file is preserved. "
             "Start a v2 run with the original need; let the AI review and record reusable sources."
         )
+    # Older v2 files may have copied arbitrary extension fields into the decision.
+    _project_assessment(report)
     return report
 
 
-def _refresh(report):
-    assessments = [entry for entry in report["entries"] if entry["kind"] == "assessment"]
-    last = assessments[-1] if assessments else None
-    current = bool(last and last["revision"] == report["revision"])
+def _project_assessment(report):
+    """Keep the v2 decision flat. Entry metadata and citations belong to the journal."""
+    last = next((entry for entry in reversed(report["entries"]) if entry["kind"] == "assessment"), None)
+    current = last is not None and last["revision"] == report["revision"]
     report["assessment_current"] = current
-    report["decision"] = (
-        {**last["content"], "author": last["author"], "entry_id": last["id"]} if current else None
-    )
+    report["decision"] = None
+    if current:
+        content = {key: value for key, value in last["content"].items() if key not in {"content", "references"}}
+        report["decision"] = {**content, "author": last["author"], "entry_id": last["id"]}
+
+
+def _refresh(report):
+    _project_assessment(report)
     events = report["queries"]
     reads = report.get("read_events", [])
     tavily_events = []
@@ -105,12 +113,12 @@ def _checkpoint(report, state_dir):
     _atomic_write(state_dir / "latest.json", report["run_id"])
 
 
-def _execute_pending(report, state_dir, provider, batch_limit):
+def _execute_pending(report, state_dir, configured, batch_limit):
     if not report["pending_queries"]:
         report["stop_reason"] = "awaiting_agent"
         _checkpoint(report, state_dir)
         return report
-    if provider is None or isinstance(provider, OfflineProvider):
+    if configured is None or isinstance(configured, OfflineProvider):
         report["stop_reason"] = "provider_unconfigured"
         _checkpoint(report, state_dir)
         return report
@@ -118,7 +126,12 @@ def _execute_pending(report, state_dir, provider, batch_limit):
     report.pop("retry_at", None)
     errors = False
     calls = 0
-    while report["pending_queries"]:
+    # Leave unavailable selections queued in their original order. An independent
+    # query on another route can still run, even after a pinned route returns 429.
+    pending = report["pending_queries"]
+    paused = set()
+    index = 0
+    while index < len(pending):
         used = report["budget_used"]
         if used["queries"] >= budget["max_queries"]:
             report["stop_reason"] = "query_budget"
@@ -139,11 +152,19 @@ def _execute_pending(report, state_dir, provider, batch_limit):
                 report["stop_reason"] = "http_budget"
                 break
             options["attempt_budget"] = http_limit - actual
-        queued = report["pending_queries"].pop(0)
+        queued = pending[index]
         query_fields = {"query": queued} if isinstance(queued, str) else queued
+        requested = query_fields.get("provider")
+        provider = provider_for_query(configured, requested)
+        if provider is None or provider.name in paused:
+            index += 1
+            continue
+        pending.pop(index)
         report["revision"] += 1
         event = {"id": "q-" + uuid4().hex, **query_fields, "provider": provider.name,
                  "at": _utc_now(), "status": "in_progress", "results": 0, "seconds": 0}
+        if requested is not None:
+            event["requested_provider"] = requested
         report["queries"].append(event)
         report["stop_reason"] = "in_progress"
         # A killed request stays visible and consumes a query; never silently retry it.
@@ -156,13 +177,14 @@ def _execute_pending(report, state_dir, provider, batch_limit):
         try:
             results = provider.search(query_fields["query"], **options)
             for response in results:
-                report["leads"].append({**response, "id": "l-" + uuid4().hex, "query_id": event["id"]})
+                report["leads"].append({"provider": provider.name, **response,
+                                        "id": "l-" + uuid4().hex, "query_id": event["id"]})
             event.update(status="results" if results else "empty", results=len(results))
         except ProviderError as exc:
             event.update(status="error", error=str(exc))
             errors = True
             if isinstance(exc, ProviderBudgetExhausted):
-                report["pending_queries"].insert(0, queued)
+                pending.insert(index, queued)
                 report["stop_reason"] = (
                     "http_budget" if "attempt_budget" in options and
                     getattr(provider, "requests_made", 0) - before >= options["attempt_budget"]
@@ -173,13 +195,16 @@ def _execute_pending(report, state_dir, provider, batch_limit):
             if isinstance(exc, ProviderUnavailable):
                 retry_at = getattr(exc, "retry_at", None)
                 if retry_at is not None and getattr(exc, "retryable", True):
-                    report["pending_queries"].insert(0, queued)
+                    pending.insert(index, queued)
+                    index += 1
                     report["stop_reason"] = "provider_cooldown"
-                    report["retry_at"] = retry_at
+                    report["retry_at"] = min(retry_at, report.get("retry_at", retry_at))
                     event.update(status="deferred", retry_at=retry_at)
-                    break
-                report["stop_reason"] = "provider_unavailable"
-                break
+                else:
+                    # Leave the failed query in the log. Repeating it requires
+                    # a new explicit request after the operator fixes access.
+                    report["stop_reason"] = "provider_unavailable"
+                paused.add(provider.name)
         finally:
             event["seconds"] = round(time.monotonic() - started, 3)
             after = getattr(provider, "requests_made", None)
@@ -195,7 +220,14 @@ def _execute_pending(report, state_dir, provider, batch_limit):
                 event["unresponsive_engines"] = list(unavailable)
             _checkpoint(report, state_dir)
     else:
-        report["stop_reason"] = "provider_errors" if errors else "awaiting_agent"
+        if "retry_at" in report:
+            report["stop_reason"] = "provider_cooldown"
+        elif paused:
+            report["stop_reason"] = "provider_unavailable"
+        elif pending:
+            report["stop_reason"] = "provider_unconfigured"
+        else:
+            report["stop_reason"] = "provider_errors" if errors else "awaiting_agent"
     _checkpoint(report, state_dir)
     return report
 

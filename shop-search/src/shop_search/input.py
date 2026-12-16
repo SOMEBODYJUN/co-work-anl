@@ -4,6 +4,8 @@ from copy import deepcopy
 import json
 import re
 
+from .providers import ROUTE_NAMES
+
 
 DEPTHS = {
     "quick": (8, 4, 30),
@@ -90,8 +92,10 @@ def normalize_queries(value):
         if isinstance(query, str):
             normalized.append(string(query, "query", 1500))
             continue
-        item = object_fields(query, "query", {"query", "axis", "purpose"})
+        item = object_fields(query, "query", {"query", "axis", "purpose", "provider"})
         record = {"query": string(item.get("query"), "query", 1500)}
+        if "provider" in item:
+            record["provider"] = choice(item["provider"], "query.provider", ROUTE_NAMES)
         for key, limit in (("axis", 120), ("purpose", 1000)):
             if key in item:
                 record[key] = string(item[key], f"query.{key}", limit)

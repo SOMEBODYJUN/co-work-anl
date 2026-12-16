@@ -7,9 +7,9 @@ import json
 import os
 from threading import Thread
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from shop_search.model_client import ClientError, JsonClient, main
+from shop_search.model_client import ClientError, JsonClient, ResearchTools, TOOL_RESULT_CHARS, _tool_text, main
 
 
 RUN_ID = "1" * 32
@@ -144,9 +144,137 @@ class ModelClientTests(unittest.TestCase):
         ]
         self.assertEqual([message["tool_call_id"] for message in tool_responses], ["t1", "t2", "t3"])
         read_result = json.loads(tool_responses[1]["content"])
+        search_result = json.loads(tool_responses[0]["content"])
+        self.assertEqual(search_result["leads"], shop.report["leads"])
+        self.assertNotIn("report_pages", search_result)
         self.assertEqual(read_result["source_id"], "s1")
         self.assertEqual(len(read_result["text"]), 16_000)
         self.assertTrue(read_result["truncated_for_model"])
+        self.assertEqual(read_result["next_offset"], 16_000)
+
+    def test_resume_marks_shortened_source_and_recovers_exception_without_new_read(self):
+        shop = ShopFixture()
+        original = "甲🐋" * 1000 + "范围例外"
+        source = {"id": "s1", "kind": "source", "author": "shop-search/jina-reader",
+                  "content": {"status": "read", "text": original, "truncated": False}}
+        shop.report["entries"].append(source)
+        calls = [
+            chat_call("get_research_report", {}, "page"),
+            chat_call("get_saved_entry_text", {"entry_id": "s1", "offset": 1800}, "tail"),
+            {"choices": [{"message": {"content": "End fixture."}}]},
+        ]
+        model_requests = []
+
+        def model_route(path, body, headers):
+            model_requests.append(body)
+            return 200, {}, calls[len(model_requests) - 1]
+
+        with json_service(shop.route) as shop_url, json_service(model_route) as model_url:
+            code, _, err = invoke(["--shop-url", shop_url, "--model-base-url", model_url,
+                                   "--model", "demo", "resume", RUN_ID])
+        self.assertEqual(code, 0, err)
+        self.assertIn("get_saved_entry_text", [t["function"]["name"] for t in model_requests[0]["tools"]])
+        messages = model_requests[-1]["messages"]
+        initial = json.loads(messages[1]["content"])["run"]["recent_entries"][0]
+        page, tail = [json.loads(message["content"]) for message in messages if message["role"] == "tool"]
+        for preview in (initial, page["records"][0]):
+            self.assertTrue(preview["truncated_for_model"])
+            self.assertFalse(preview["content"]["truncated"])
+            self.assertEqual(preview["truncated_fields"]["text"], {"next_offset": 1800, "total_chars": 2004})
+            self.assertEqual(preview["content"]["text"] + tail["text"], original)
+        self.assertEqual((tail["entry_id"], tail["offset"], tail["next_offset"]), ("s1", 1800, None))
+        self.assertEqual((tail["status"], tail["truncated"], tail["truncated_for_model"]), ("read", False, False))
+        self.assertTrue(all(body is None for _, body, _ in shop.requests))
+
+    def test_escaped_pages_keep_reader_partial_flag_and_exact_text(self):
+        text = ('"\\\n\t💡' * 3100) + "结尾"
+        content = {"status": "partial", "text": text, "truncated": True}
+        report = {"run_id": RUN_ID, "entries": [{"id": "s1", "kind": "source", "content": content}]}
+        backend = Mock()
+        backend.send.side_effect = lambda path, body=None: {**content, "source_id": "s1"} if body else report
+        tools = ResearchTools(backend, RUN_ID, "demo", report)
+        page = tools.dispatch("read_research_source", {"url": SOURCE_URL})
+        self.assertEqual(page["source_id"], "s1")
+        self.assertTrue(page["truncated_for_model"])
+        recovered = ""
+        while True:
+            encoded = _tool_text(page)
+            self.assertLessEqual(len(encoded), TOOL_RESULT_CHARS)
+            self.assertEqual(json.loads(encoded), page)
+            self.assertEqual((page["status"], page["truncated"]), ("partial", True))
+            self.assertEqual((page["offset"], page["total_chars"]), (len(recovered), len(text)))
+            self.assertTrue(page["text"])
+            recovered += page["text"]
+            if page["next_offset"] is None:
+                break
+            self.assertEqual(page["next_offset"], len(recovered))
+            page = tools.dispatch("get_saved_entry_text", {"entry_id": "s1", "offset": page["next_offset"]})
+        self.assertFalse(page["truncated_for_model"])
+        self.assertEqual(recovered, text)
+        self.assertEqual(content["text"], text)
+
+    def test_long_report_pages_keep_entry_ids_and_recover_review_fields(self):
+        rows = [{"id": f"r{i}", "kind": "review", "content": {"note": "\\" * 9000 + str(i)}} for i in range(9)]
+        rows.insert(0, {"id": "c", "kind": "candidate", "content": {"extras": ["x" * 19_000]}})
+        rows.insert(1, {"id": "s", "kind": "source", "content": {"extras": ["z" * 19_000], "status": "partial",
+                                                                  "truncated": True, "text": "retained text"}})
+        report = {"run_id": RUN_ID, "entries": rows, "decision": {"summary": "z" * 20_000}}
+        backend = Mock()
+        backend.send.return_value = report
+        tools = ResearchTools(backend, RUN_ID, "demo", report)
+        context = tools.context()
+        self.assertTrue(context["truncated_for_model"])
+        self.assertEqual(context["recent_entries"][-1]["id"], "r8")
+        self.assertEqual(json.loads(_tool_text(context)), context)
+        found = []
+        offset = 0
+        while offset is not None:
+            page = tools.dispatch("get_research_report", {"offset": offset})
+            self.assertEqual(json.loads(_tool_text(page)), page)
+            self.assertTrue(page["records"])
+            found.extend(page["records"])
+            offset = page["next_offset"]
+            if offset is not None:
+                self.assertEqual(offset, len(found))
+        self.assertEqual([item["id"] for item in found], [item["id"] for item in rows])
+        self.assertTrue(found[0]["record_omitted"])
+        self.assertEqual(found[1]["content"], {"status": "partial", "truncated": True})
+        self.assertEqual(found[1]["truncated_fields"]["text"]["next_offset"], 0)
+        self.assertEqual(tools.dispatch("get_saved_entry_text", {"entry_id": "s"})["text"], "retained text")
+        note = found[-1]
+        args = {"entry_id": note["id"], "field": "note", "offset": note["truncated_fields"]["note"]["next_offset"]}
+        self.assertEqual(note["content"]["note"] + tools.dispatch("get_saved_entry_text", args)["text"],
+                         rows[-1]["content"]["note"])
+        for invalid in ({"offset": -1}, {"offset": True}, {"offset": 9002}, {"field": "missing"},
+                        {"entry_id": "other"}, {"entry_id": "c", "field": "extras"}, {"run_id": RUN_ID}):
+            with self.subTest(invalid=invalid), self.assertRaises(ClientError):
+                tools.dispatch("get_saved_entry_text", {**args, **invalid})
+
+    def test_large_search_points_to_new_report_pages_and_skips_older_results(self):
+        previous = {"run_id": RUN_ID, "queries": [{"id": "q0"}], "leads": [{"id": "old", "query_id": "q0"}]}
+        events = [{"id": f"q{i}", "status": "results", "query": "题" * 1500} for i in range(1, 5)]
+        leads = [{"id": f"l{i}", "query_id": events[i % 4]["id"], "snippet": "\\" * 2000} for i in range(16)]
+        report = {"run_id": RUN_ID, "queries": previous["queries"] + events, "leads": previous["leads"] + leads}
+        backend = Mock()
+        backend.send.side_effect = lambda path, body=None: previous if backend.send.call_count == 1 else report
+        tools = ResearchTools(backend, RUN_ID, "demo", previous)
+        response = tools.dispatch("search_queries", {"queries": [event["query"] for event in events]})
+        self.assertEqual(json.loads(_tool_text(response)), response)
+        self.assertTrue(response["truncated_for_model"])
+        self.assertEqual(response["queries"], events)
+        self.assertEqual(response["report_pages"], {"queries": {"offset": 1, "count": 4},
+                                                    "leads": {"offset": 1, "count": 16}})
+        for kind, expected in (("queries", events), ("leads", leads)):
+            offset = response["report_pages"][kind]["offset"]
+            recovered = []
+            while offset is not None:
+                page = tools.dispatch("get_research_report", {"kind": kind, "offset": offset})
+                self.assertEqual(json.loads(_tool_text(page)), page)
+                self.assertTrue(page["records"])
+                recovered.extend(page["records"])
+                offset = page["next_offset"]
+            self.assertEqual(recovered, expected)
+        self.assertEqual([call.args[0] for call in backend.send.call_args_list].count(RUN_PATH + "/resume"), 1)
 
     def test_stops_at_tool_cap_without_executing_unrecognized_tools(self):
         shop = ShopFixture()
