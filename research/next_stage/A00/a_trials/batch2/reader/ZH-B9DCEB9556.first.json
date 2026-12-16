@@ -1,0 +1,189 @@
+{
+  "task": "A00/batch2",
+  "input_commit": "292b5c78a8db503e1d27160662e30bcdcfc10497",
+  "source_id": "ZH-B9DCEB9556",
+  "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+  "title": "为什么概率论会那么难理解，是不是因为我缺乏测度论/范畴论的知识导致的？",
+  "source_year": 2026,
+  "reader": {
+    "agent": "/root/a_batch2_reader",
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "configuration_source": "Main 派工"
+  },
+  "read_sources": [
+    "ZH-B9DCEB9556"
+  ],
+  "source_hashes": {
+    "ZH-B9DCEB9556": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99"
+  },
+  "coverage": "标题、正文和现存评论全文，评论序号按采集行序，不推定说话者身份或回复顺序",
+  "process": "题目问学概率的困难是否源于缺少测度论或范畴论。答文从教材没串起概念联系说起，用人为改设面积刻度的假想世界解释相对大小，再以期望相同的同类分布为例，从偏差平均抵消、改用平方，到方差缩放和标准差作尺度。作者又假设先发现中心极限定理，尝试反推方差，并把区间概率、检验、随机游走、维纳过程、伊藤引理与 BS 定价串起来，末尾导读另一篇。多处公式在存本缺显。这是有关理解难点的教学论证，没有可归给具体学生的备考或考核经历。",
+  "claims": [
+    {
+      "id": "P1",
+      "subject_stage": "标题发问者及答文作者／学习困惑",
+      "evidence_type": "问题与作者解释",
+      "statement": "题目提出先修不足的可能，作者优先展示联系不清的解释，提测度论限于一处严谨表述，不能据此给所有学习者加前置课。",
+      "evidence": [
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "title",
+          "start": 13,
+          "end": 34,
+          "quote": "是不是因为我缺乏测度论/范畴论的知识导致的"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 38,
+          "end": 52,
+          "quote": "却没有帮你把这个闭环串联起来"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 2343,
+          "end": 2365,
+          "quote": "如果要严谨精确的表述这句话，就必须学完测度论"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "subject_stage": "答文作者／解释方差",
+      "evidence_type": "教学类比与推演",
+      "statement": "面积倍数是设想。类比用于说明刻度能比较大小。用中心偏差抵消引向平方再开方，进而连接尺度与单位，未证明任意分布都可按外观胖瘦唯一排序。",
+      "evidence": [
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 724,
+          "end": 745,
+          "quote": "在边长1米的正方形面积是7平方米的世界线里"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 1281,
+          "end": 1298,
+          "quote": "如果同类分布，且期望值μ已知且相同"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 1528,
+          "end": 1536,
+          "quote": "其结果值必然是0"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 1570,
+          "end": 1579,
+          "quote": "取平方后，再取平均"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 2308,
+          "end": 2330,
+          "quote": "方差带个平方，是更高阶的，而标准差才是同阶的"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "subject_stage": "答文作者／后半段",
+      "evidence_type": "假设、延伸和引流",
+      "statement": "倒推历史是设想。方差决定区间概率、过程名称等口语说法及缺式推演不能原样作为核验题解。没有考生做出这些推导的证据。",
+      "evidence": [
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 2669,
+          "end": 2689,
+          "quote": "这条时空线的数学家们先发现了中心极限定理"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 3093,
+          "end": 3117,
+          "quote": "随机变量的方差，决定了实验结果落在某个区间的概率"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 3278,
+          "end": 3291,
+          "quote": "几何布朗运动，或者维纳过程"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 4146,
+          "end": 4154,
+          "quote": "如果结合伊藤引理"
+        },
+        {
+          "source_id": "ZH-B9DCEB9556",
+          "source_sha": "56b75514e183491024d8ff1e88f9d600a25544ef0722a81d2675d451d1258b99",
+          "field": "text",
+          "start": 4183,
+          "end": 4197,
+          "quote": "这就是BS定价模型的核心思想"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "PQ",
+      "question": "有没有入学考核真问到方差或极限定理的使用条件，而非只在学习建议里出现？",
+      "discriminating_evidence": "有考生明确自述具体问题可补考核任务，单纯书单或科普同词不改变。",
+      "queries": [
+        "方差 面试",
+        "中心极限定理 问",
+        "方差 考题"
+      ]
+    }
+  ],
+  "uncertainties": [
+    "无从恢复删空公式的精确写法，标题和答文未证实同一人。"
+  ],
+  "research_value": "给准备研究一个可查的区分，即解释概念关系与实际被追问使用条件。首篇自身无招生结果增量。",
+  "pre_lock_summary_audit": "核题面和假设措辞，概述未把假想推演改成学习或历史事件，未增关卡序号。",
+  "cost": {
+    "id": "s1",
+    "cmd": "python3 -B research/A/20261212_language_study/tools/corpus.py thread ZH-B9DCEB9556 --mask none",
+    "started": "2026-12-15T16:53:08.292456+00:00",
+    "ended": "2026-12-15T16:53:08.385071+00:00",
+    "elapsed_seconds": 0.092613,
+    "tool_seconds": 0.000688,
+    "returncode": 0,
+    "stdout_chars": 4637,
+    "stderr_chars": 0,
+    "payload_sha_without_seconds": "487482c615525e64b4b8e81467866c2f97f96adc442075991d1dbfb92a6993d6",
+    "thread_id": "ZH-B9DCEB9556",
+    "title_chars": 35,
+    "article_chars": 4258,
+    "comments": 0,
+    "comment_chars": 0,
+    "tokens": null,
+    "amount": null,
+    "wall_scope": "起止为 thread 工具调用，批次墙钟另计"
+  }
+}

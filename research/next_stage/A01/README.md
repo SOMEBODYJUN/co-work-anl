@@ -18,3 +18,13 @@
 在仓库根复跑，`python3 -B research/next_stage/A01/render_prep.py` 同时核引用、字符坐标及原文指纹。下一步把其余种子经独立复核得出的主张并入现行认识台账。
 
 独立回读后重生 [现行准备说明 A-AWARD.3](consumers/award_work.md)。厦大作者写「我还展示了」，离谁发起还有差距。美赛阶段，文本直接写的是问到 LDA，以及本人称不懂原理；不能补成老师明确问了原理。ZH-0675D3439B 的前文和清深段可分别用于两次报告。「真正面试」若指院系正式考核，两句可相容；原文未定义该词，保留这个有据解释及原有张力。A-AWARD.2 的保存输出仍可从 [首次修订](consumers/award_work_first_revision.md) 回查。
+
+## 首批覆盖与现行主张
+
+四条种子已逐串登记，正文和34条采集评论均有首读及独立预判。四个问题进入同一份[现行准备说明](consumers/current_preparation.md)。例如，南科大候选把“先修课可能增加改道成本”扩展到“试学也能发现适配”，所以说明同时保留了低成本试学和核实转入条件两项。上交数院的训练题与同场选拔资格、国科大的题解与考生负担分开；正反或近似证据各有作用范围。此稿汇入批1已有原文、裁决和补证，是知识写回，批1首次发现的归属保持原记录。
+
+[覆盖表](reading_manifest.csv) · [主张版本](claims.jsonl) · [具体改变](claim_changes.jsonl) · [首批查询与原候选](../A00/a_trials/batch1/reader/search_runs/)
+
+从仓库根运行 `python3 -B research/next_stage/A01/knowledge.py` 可重生说明。`--key XH-0E02B185D3:comment-0015 --format json` 从旧证据返回现行主张。程序核验所有引文坐标和原件 SHA。全库研究继续按实际阅读的来源登记。
+
+[导师名额回查](advisor_capacity/README.md) 把题解检索中旁支出现的一条机制接进实际准备判断。从 `ZH-C334CA21EF` 可找到现行 `A-ADVISOR.2`，原报告对象与外校候选各自留有出处及适用条件。
