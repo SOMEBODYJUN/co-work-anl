@@ -3,14 +3,30 @@ import csv
 from collections import Counter
 from io import StringIO
 import json
-import subprocess
+import hashlib
 import sys
 
-from verify import D, ROOT, check_history, read_jsonl, read_threads, relative, sha
+from verify import D, check_history, read_jsonl, read_threads, relative, sha
 
 
-def baseline(path):
-    return subprocess.check_output(["git", "show", f"eb09dc9:{relative(path)}"], cwd=ROOT)
+def baseline_claims():
+    path = D / "baseline_remaining.json"
+    assert sha(path) == "e0ffe437f83878917d2bb0195d75f262441bc4179a966515a674de66599f5603"
+    baseline = json.loads(path.read_text(encoding="utf-8"))
+    for name, digest in baseline["first_sha256"].items():
+        assert sha(D / "first" / name) == digest
+    # A01 updates mark earlier versions superseded. Only the status may change.
+    versions = baseline["claim_versions"]
+    current = {}
+    for row in read_jsonl(D.parents[2] / "A01/claims.jsonl"):
+        key = row["claim_id"]
+        if versions.get(key) == row["version"]:
+            assert key not in current
+            stable = {k: v for k, v in row.items() if k != "status"}
+            raw = json.dumps(stable, ensure_ascii=False, sort_keys=True).encode()
+            current[key] = hashlib.sha256(raw).hexdigest()
+    assert current == baseline["claim_sha256_without_status"]
+    return versions
 
 
 def main():
@@ -28,8 +44,7 @@ def main():
     with (D / "cohort.csv").open(encoding="utf-8") as f:
         cohort = list(csv.DictReader(f))
     prior = {r["source_id"]: r for r in read_jsonl(D / "audit.jsonl")}
-    claims = {r["claim_id"]: r["version"] for r in map(
-        json.loads, baseline(D.parents[2] / "A01/claims.jsonl").splitlines())}
+    claims = baseline_claims()
     threads, _ = read_threads()
     buf = StringIO()
     writer = csv.writer(buf, lineterminator="\n")
@@ -44,9 +59,6 @@ def main():
         first = D / "first" / cmp.name
         lock = first.with_suffix(".sha256")
         assert sha(first) == lock.read_text().split()[0]
-        if start < 85:
-            assert first.read_bytes() == baseline(first)
-            assert lock.read_bytes() == baseline(lock)
         items = read_jsonl(first)
         assert 1 <= len(items) <= 8
         total = 0
