@@ -77,6 +77,17 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(login["status"], "blocked")
         self.assertEqual(login["text"], "")
 
+    def test_http_200_browser_challenge_is_not_readable_evidence(self):
+        content = "Checking your browser before accessing pubmed.ncbi.nlm.nih.gov ...\n\nPlease wait."
+        for title in ("Checking your browser - reCAPTCHA", ""):
+            with self.subTest(title=title):
+                result = self.read_page(title=title, content=content, httpStatus=200)
+                self.assertEqual(result["status"], "blocked")
+                self.assertEqual(result["origin_http_status"], 200)
+                self.assertEqual(result["text"], "")
+        result = self.read_page(title="A guide to checking your browser", content="A guide about cookies.")
+        self.assertEqual(result["status"], "read")
+
     def test_empty_incomplete_and_truncated_pages_are_distinct(self):
         self.assertEqual(self.read_page(content=".")["status"], "empty")
         partial = self.read_page(warning="This page maybe not yet fully loaded.")

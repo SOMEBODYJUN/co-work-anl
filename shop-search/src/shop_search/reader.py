@@ -30,7 +30,8 @@ _PRIVATE_PARAMETERS = {"access_token", "api_key", "apikey", "auth_token", "autho
                        "x-goog-credential", "x-goog-signature"}
 _ACCESS_SCREEN = re.compile(
     r"(?:^|[|｜–—-]\s*)(?:access denied|just a moment(?:\.\.\.)?|attention required[!！]?|"
-    r"verify (?:that )?you are human|captcha|"
+    r"verify (?:that )?you are human|(?:re)?captcha|"
+    r"checking your browser(?: before accessing [a-z0-9.-]+)?[ .…]*|"
     r"sign in|log in|login|欢迎登录|请先登录|登录|人机验证|安全验证|访问受限|访问被拒绝)"
     r"(?:$|\s*[|｜–—-])", re.IGNORECASE,
 )
