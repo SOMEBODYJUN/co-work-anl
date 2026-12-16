@@ -59,3 +59,7 @@ B项目v1脚本原位写results且依赖上级scan模块，后续须在隔离完
 
 
 收包校验范围：intake/verify.py针对本次收包提交的快照。以后正常认领、TASK/journal或活动状态改变后，应核当时Git与新输入清单，不将本次指纹失败当研究失败，也不为过旧校验覆盖更新。
+
+## Boss1 当前 A 接续位置
+
+本轮从 292b5c7 接着做 A。两批自主补证、知识写回和独立裁决已交付。先读 [A恢复](../../research/next_stage/A00/RESUME.md) 与 [A01现行准备说明](../../research/next_stage/A01/consumers/current_preparation.md)。A02 查9串仍无新增严格同作两场，线索已交回 [B03证据请求](../../research/next_stage/A02/same_work_followup/B03_reply.json)。A03 [首窗](../../research/next_stage/A03/RESULTS.md) 完整复核覆盖12串，当前未见节省。G00_A [两道接手题](../../research/next_stage/G00_A/README.md) 各自产生了实际行动说明，复验没有救援。这只支持已测范围，G01_A继续按分侧资格单独登记。查唯一活动表，Git HEAD以实际检出为准。
