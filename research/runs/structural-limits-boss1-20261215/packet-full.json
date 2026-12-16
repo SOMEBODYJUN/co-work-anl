@@ -1,0 +1,50 @@
+{
+  "problem_id": "SIL-AGENDA",
+  "profile": "full",
+  "target": "# SIL-AGENDA：无限能力主体的交互结构极限\n\n## 用户提出的问题\n\n让参与者可以使用任意数学策略，不用可计算性、运行时间或有限推理深度解释失败。研究哪些目标仍受交互结构限制，并找出改变结果所需的最小额外条件。起点是共同 AI、博弈中的相对优势、市场拥挤、反身预测，以及公理和知识模型能否穷尽交互。\n\n这是一个待数学化的研究纲领，不把所有自然语言压成一个已明确且可真假的“AI 不可替代定理”。新数学子题保自己的精确量词和成功标准。\n\n## 本轮固定的研究合同\n\n1. 主体可以是任意函数、策略核或选取算子。所用概率对象需可测、期望需存在；不额外要求可计算。无限能力仍服从所选逻辑的一致性和实际可获得的信息。\n2. 分开研究：对象存在、主体知道或预测、可实施、学习收敛、个体获利、全体福利、长期保持优势。一个目标的不可能不自动否定其他目标。\n3. “同一个 AI”先只指共享决策规则，是否输入相同、带玩家身份、私有状态或独立随机性另列。完全信息、共同知识、逻辑全知也分别定义。\n4. 公开预测允许被对象看见并反向响应时，显式写该时序；未知世界上的保证须写清环境类与量词。\n5. 人类和 AI 原则上受同样结构约束。若要得到严格的人类优势，必须给出它独有或更廉价获得的信息、行动、权限、偏好或能力假设，证明差异实际改变收益。\n6. 新公理研究先问表达或决定了什么，不以“防御 AI”为数学成功标准。不能把改变逻辑、对象域或可测性后得到的结果称为原模型的结论。\n\n## 可并行研究的具体问题\n\n- **SIL-Q-INTERACTION**：给定可观测信息与行动时序，哪些精确预测/协调保证不存在？放宽公开性、匿名性、确定性分别能恢复什么？\n- **SIL-Q-EDGE**：多主体共享任意强策略类时，额外信号、身份、私币的价值怎样刻画？什么保证可持续而非只在对手未适应时成立？\n- **SIL-Q-CLOSURE**：哪些指定语言、状态空间与态射类别下无法内部完备表征信念？哪些相邻类别反而存在万有对象？\n- **SIL-Q-HUMAN**：在明确且可辩护的不对称条件下，能否证明人参与相对于指定全 AI 基线的严格增量？没有这样的条件时先给出不能推出的反例。\n\n## 本轮与后续的验收\n\n本轮完成可追溯解释、文献范围校准、至少一项完整最小模型证明、正式或准确标为待审的超边和接续点。后续可以提出新理论，但不得以既有定理名单或图上可达代替实际证明。原纲领保持 open，直到各项所选子题获得准确范围的结果；不假装存在可被程序一次判定的全纲领闭合。\n",
+  "definitions": [
+    "# 定义与量词约定\n\n## 能力与信息\n\n策略是从可得历史、信号和角色到行动分布的任意可测核。策略类没有计算预算限制，不意味着它接收到世界全部事实，也不意味着能满足互相矛盾的任务。所谓“神谕级”在本题是允许非可计算策略的建模授权，不是对现实 AI 超图灵能力的事实断言。\n\n同规则 `f` 可在不同输入下给出不同输出。匿名确定同输入副本指 `a_i=f(h)`，没有身份、私有状态或私有随机种子。共同随机副本指 `a_i=f(h,Z)` 且所有人的 Z 相同。独立随机副本指使用条件独立的 `Z_i`；这是不同信息/相关结构。\n\n逻辑全知只指对已有前提的演绎闭包；完全信息在博弈中通常指收益结构已知；共同知识是知识算子的迭代性质。这三者均不等于掌握他人的本轮私有随机结果。\n\n## 收益与保证\n\n零和指每个结果逐点满足 `Σ_i u_i=0`。这只禁止所有人同时严格获利，不保证每人零，也不保证稳定或无交易。使用“超额收益”时须另给基准、成本、时间窗和信息集；本档最小模型的 u 不是实际金融收益估计。\n\n事前交换对称指行动与收益的联合分布在玩家置换下相容；交换对称的零和分布使每人**期望**收益为零，不要求每条样本路径都零。\n\n## 量词\n\n`∀策略 π ∃环境 e 失败` 不等于 `∃环境 e ∀策略 π 失败`。\n\n`∀环境 e ∃可行策略 π_e` 不等于存在一个仅凭给定信息就能区分各 e 的统一策略。\n\n没有全体参与者同时严格获利，不等于某位人能获利；某位人能获利，也不等于任何 AI 都不能复制。未找到方法不是不可能性证明。\n\n## 对象、实现与动力学\n\n均衡存在、选出一个均衡、主体在指定信息结构中实施均衡、某一类连续学习规则收敛到均衡，是四个不同陈述。不得把带 Nash-stationarity、Lyapunov 函数等条件的动力学不可能定理扩成任意策略的不可能。\n\n范畴中的“万有/终对象”必须指定对象和态射。概率类型空间、分割知识空间与含双向假定的一阶信念模型不是一个类别。\n"
+  ],
+  "obstacles": [],
+  "input_refs": {
+    "problem": {
+      "path": "archives/structural-intelligence-limits/PROBLEM.md",
+      "sha256": "9713a7667d60ac530f3d45d59d998ea940d9cf8e0734647b967a6b1dc807d91f"
+    },
+    "definitions": [
+      {
+        "path": "archives/structural-intelligence-limits/DEFINITIONS.md",
+        "sha256": "11c5b0915aff35a58547f1586d3abd039448015871cce89cabc03386bd6d00fd"
+      }
+    ],
+    "obstacles": []
+  },
+  "task": "Keep this exact original problem and its conditions. The current concrete assignment takes priority: continue a long-lived research line, extract an applicable argument, or independently challenge the specified claim. Return to the requesting researcher; use any useful mathematical method and save substantive progress and explicit gaps.",
+  "launch": {
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "ultra",
+    "fork_turns": "none",
+    "instruction": "Dispatch the current concrete assignment with these worker defaults unless the user selects otherwise; record the actual agent ID and settings. Keep long-lived researchers on their continuing mathematical lines. Temporary readers and independent challengers answer the assigned question and return to its requester. Main combines the resulting mathematics without replaying every derivation."
+  },
+  "limit": "Context selection is not a file-system access-control boundary.",
+  "collaboration_scope": "archives/structural-intelligence-limits",
+  "context": {
+    "seed_ids": [],
+    "registry": "research/registry.json",
+    "objects": [],
+    "edges": [],
+    "support_options": {},
+    "proof_closure_object_ids": [],
+    "refutations": [],
+    "research_leads": [],
+    "instruction": "No prior mathematical results selected. Start from the exact problem, definitions and obstacles; retrieve genuinely relevant results later, without inserting unrelated seeds."
+  },
+  "retrieval": {
+    "registry": "research/registry.json",
+    "commands": [
+      "research search",
+      "research show",
+      "research context"
+    ]
+  }
+}

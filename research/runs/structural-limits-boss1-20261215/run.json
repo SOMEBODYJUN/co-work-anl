@@ -1,0 +1,116 @@
+{
+  "schema": 2,
+  "run_id": "structural-limits-boss1-20261215",
+  "problem_id": "SIL-AGENDA",
+  "state": "working",
+  "spec": "research/workspaces/structural-limits-boss1-20261215/spec.json",
+  "spec_pin": "991369b7b89f45998922c6a70c5285f7ecdb3a2f4841241dbe41334e225c880f",
+  "registry": "research/registry.json",
+  "solvers": {
+    "main": {
+      "event_id": "8df63af11e094ba2a453715e885f5be3",
+      "continuation_of": "7965ebe5e2394b9cadcba9dd963a341f",
+      "solver_id": "main",
+      "profile": "full",
+      "note": {
+        "path": "research/runs/structural-limits-boss1-20261215/notes/8df63af11e094ba2a453715e885f5be3.md",
+        "sha256": "c6ba4ab39af1db24cd851496f0cab2b0e5858b9de53cbb7d5aee85fb0c1cfa40"
+      },
+      "note_change": "different-note-bytes",
+      "next_action": "从M4继续研究复制、成本与对手适应；首轮交付后按断点接续",
+      "state": "paused",
+      "agent_id": "/root",
+      "feedback": null,
+      "feedback_inherited": false,
+      "feedback_pending": false,
+      "feedback_acknowledged": false,
+      "session_tag": "sil-20261215-root",
+      "latest_event": "8df63af11e094ba2a453715e885f5be3"
+    },
+    "informed-a": {
+      "event_id": "970a57de70fa4c598f5dbccb17fde70d",
+      "continuation_of": null,
+      "solver_id": "informed-a",
+      "profile": "full",
+      "note": {
+        "path": "research/runs/structural-limits-boss1-20261215/notes/970a57de70fa4c598f5dbccb17fde70d.md",
+        "sha256": "45619a454a8a4cbeea293302264aff97d84a877febe5932b32ff8aaeca70d9b7"
+      },
+      "note_change": "different-note-bytes",
+      "next_action": "研究信号可复制后优势的持续条件",
+      "state": "paused",
+      "agent_id": "/root/intent_astra",
+      "feedback": null,
+      "feedback_inherited": false,
+      "feedback_pending": false,
+      "feedback_acknowledged": false,
+      "session_tag": "sil-20261215-intent",
+      "launch": {
+        "model": "gpt-6.3-astra",
+        "reasoning_effort": "xhigh",
+        "fork_turns": "none"
+      },
+      "latest_event": "970a57de70fa4c598f5dbccb17fde70d"
+    },
+    "informed-b": {
+      "event_id": "0f00594fd85e4b1bb8377bee681b288d",
+      "continuation_of": null,
+      "solver_id": "informed-b",
+      "profile": "full",
+      "note": {
+        "path": "research/runs/structural-limits-boss1-20261215/notes/0f00594fd85e4b1bb8377bee681b288d.md",
+        "sha256": "d32da7c8480d03b8df0b2aac56eecf4efd64d1cf21ebe8441f8c7407249e3f6c"
+      },
+      "note_change": "different-note-bytes",
+      "next_action": "把M4信号结构接入复制成本和适应模型",
+      "state": "paused",
+      "agent_id": "/root/games_astra",
+      "feedback": null,
+      "feedback_inherited": false,
+      "feedback_pending": false,
+      "feedback_acknowledged": false,
+      "session_tag": "sil-20261215-games",
+      "launch": {
+        "model": "gpt-6.3-astra",
+        "reasoning_effort": "xhigh",
+        "fork_turns": "none"
+      },
+      "latest_event": "0f00594fd85e4b1bb8377bee681b288d"
+    }
+  },
+  "solver_count": 4,
+  "solver_roster": [
+    {
+      "solver_id": "main",
+      "profile": "full"
+    },
+    {
+      "solver_id": "independent",
+      "profile": "obstacle"
+    },
+    {
+      "solver_id": "informed-a",
+      "profile": "full"
+    },
+    {
+      "solver_id": "informed-b",
+      "profile": "full"
+    }
+  ],
+  "launch_plan": {
+    "platform": "Work",
+    "mode": "studio",
+    "subagent_count": 3,
+    "instruction": "Main plus three mathematical lines; record actual Work launches, never infer liveness from saved IDs."
+  },
+  "context_snapshot": {
+    "objects": {},
+    "edges": {}
+  },
+  "packet_pins": {
+    "full": "582058fa32a2f45cf49b5c959bdf28989c2d8340ea4f5677b0487807d0334618",
+    "obstacle": "713403c2d7af0857e76468bb755f971798789b99d79b4e07124997bf42e510c6"
+  },
+  "note": "No agents were launched by this command; Main starts them through the Work orchestration API.",
+  "subagent_count": 3
+}
