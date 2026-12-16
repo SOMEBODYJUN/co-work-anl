@@ -1,5 +1,15 @@
 # Codex Cage 全流程审查执行计划
 
+## Windows 项目和旧会话接续（2026-12-16）
+
+继续从 [S-54 至 S-56](codex-cage-audit.md#windows-切项目和找回会话2026-12-16) 推进。首轮从真实 Windows 的工作台、VS Code 或 Cursor 与实际 Debian 客机完成同一次开发。记录使用的项目、窗口焦点和终端实际工作目录。
+
+| 下一处接续 | 通过条件 |
+| --- | --- |
+| `main.jsx:contentWorkspace/newTerminalHere` 与 `terminal-menu.jsx:TerminalMenu` | 已选 Alpha 时打开 Beta 编辑器，从工作台导航和实际编辑器内各按一次新建终端快捷键。检查按键落点、菜单写明的目录、创建请求及实际终端 `pwd`。覆盖普通终端和 Codex 会话，并保留侧栏上点指定项目新建的对照。 |
+| `workspace-sidebar.jsx:WorkspaceSidebar` 与 `session-order.mjs:projectSessionRows` | 至少留七个会话，手动把当前会话放在五条预览之后。收起、重开工作台并锁屏后回来时，从侧栏能定位当前会话；保持主终端和原项目、线程与排序一致。停机隔日恢复单独核对原线程和最后输出。 |
+| `cli-sessions.jsx:ArchivedSessions` | 分别取消归档当前项目中的最后一条和倒数第二条，核对筛选仍指向原项目、空态可辨认、恢复 ID 正确，以及返回项目列表时能否继续同一会话。 |
+
 ## Windows 前十分钟与隔日验收（2026-12-16）
 
 使用同一候选安装包、一台 Windows 11 宿主、一台实际 Debian 13 产品客机和已授权测试账号。准备两个不同项目下的同名目录、两份不同内容的同名成果、一条 Codex 会话。首轮使用普通产品入口，第二轮延迟读取或做覆盖、移动、休眠对照。测试者保留实际保存路径、SHA-256、选中项目、会话和进程状态。

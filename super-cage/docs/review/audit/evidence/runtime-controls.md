@@ -1,5 +1,23 @@
 # 首批补充运行记录
 
+## Windows 项目目录和会话导航复跑
+
+基线 `2e70eb43a570653f482a098962945db840295b04`。使用同一生产构建、Linux Chromium 158.0.8127.0 和 Windows 本机客户端／Debian 状态夹具。观察活动标签、筛选、创建终端的请求体及恢复请求。运行期间使用的项目和历史均为合成数据。
+
+| 组别 | 操作与结果 |
+| --- | --- |
+| S-54 · 项目到终端 | Astra 使用上海和广州两个独立目录，确认先选广州与直接打开广州编辑器的结果不同。主审用 Alpha、Beta 复跑。Alpha 编辑器创建普通终端请求为 Alpha，直接开 Beta 编辑器时普通终端及 Codex 会话请求都为 Alpha，先选 Beta 后开 Beta 编辑器的普通终端请求为 Beta。菜单在四组均没有项目字段。路径请求与夹具响应一致。 |
+| S-55 · 当前会话可见性 | 已打开两个终端，项目共七条会话。在实际侧栏通过 `Alt+ArrowDown` 把当前会话移到第七条。收起后选中行隐藏；重载恢复同一终端但选中行仍隐藏。展开后原行显示为选中。切换到前五条的活动会话后重载，内容与选中行均正确。新建和打开会话的 POST 合计为 0。 |
+| S-56 · 取消归档 | 当前筛选 Alpha。只剩一条时恢复它，筛选变「所有项目」，显示一条 Beta。另有 Alpha 项的对照仍显示 Alpha，Beta 隐藏。两组各 1 条恢复请求，只命中原 Alpha 会话。 |
+
+```sh
+npm --prefix ui run build
+node docs/review/audit/cases/windows-project-and-session.mjs
+node docs/review/audit/cases/windows-project-and-session.mjs --verify
+```
+
+默认模式记录七组结果。`--verify` 的四个失败断言分别对应 Beta 编辑器发往 Alpha 的普通终端与 Codex 请求、活动会话在侧栏隐藏、项目筛选自动扩大。应用既有前端测试 542 项通过，其中定向的会话顺序、列表和恢复组 24 项通过。Windows WebView2、真实终端工作目录、宿客编辑器和隔日恢复尚无实机观测。
+
 ## Windows 文件身份和会话位置复跑
 
 基线 `9ce96eddd92901e7e5d1d0a0aa692724e2f1f3fc`。Linux x86-64、Node 24.24.0、Go 1.26.10、Chromium 158.0.8127.0。工作台页面取生产构建，Windows 客户端及 Debian 运行状态由仓库夹具提供。下载复验由实际 Go 处理器、认证的回环控制器与隔离目录完成。
