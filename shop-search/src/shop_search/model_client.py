@@ -138,6 +138,12 @@ TOOLS = {
         {"entry_id": {"type": "string"}, "field": {"type": "string", "default": "text"},
          "offset": {"type": "integer", "minimum": 0}}, ["entry_id"],
     ),
+    "get_saved_entry": (
+        "Read a complete saved journal entry as paginated JSON, including nested comparisons and references. "
+        "Use the id from a report record marked record_omitted. Follow next_offset and join the text fragments "
+        "in order before parsing the JSON. This does not read the source URL again.",
+        {"entry_id": {"type": "string"}, "offset": {"type": "integer", "minimum": 0}}, ["entry_id"],
+    ),
     "save_research_entries": (
         "Store your plans, candidate comparisons, evidence, gaps, checkpoint or assessment. An assessment requires content.status "
         "(recommended, options, insufficient or no_match), content.summary and content.recommended (a list of candidate entry IDs). "
@@ -147,7 +153,8 @@ TOOLS = {
     "get_research_report": (
         "Read saved progress and records. For long searches, start each kind at report_pages[kind].offset. "
         "Follow next_offset to page by record. Use get_saved_entry_text with the "
-        "record id, field and truncated_fields[field].next_offset to continue a string preview.",
+        "record id, field and truncated_fields[field].next_offset to continue a string preview. "
+        "For an omitted journal record, use get_saved_entry with its id.",
         {"kind": {"type": "string", "enum": ["entries", "leads", "queries", "read_events"]},
          "offset": {"type": "integer", "minimum": 0}}, [],
     ),
@@ -259,15 +266,28 @@ class ResearchTools:
             return _text_page(metadata, text)
         return result
 
-    def _saved_text(self, arguments):
-        entry_id, field = arguments["entry_id"], arguments.get("field", "text")
-        if not isinstance(entry_id, str) or not isinstance(field, str):
-            raise ClientError("entry_id and field must be strings.")
+    def _find_entry(self, entry_id):
+        if not isinstance(entry_id, str):
+            raise ClientError("entry_id must be a string.")
         self.report = self.backend.send(self.path)
         entry = next((row for row in self.report["entries"] if row["id"] == entry_id), None)
-        if entry is None or not isinstance(text := entry["content"].get(field), str):
+        if entry is None:
+            raise ClientError("No such saved entry in this run.")
+        return entry
+
+    def _saved_entry(self, arguments):
+        entry = self._find_entry(arguments["entry_id"])
+        metadata = {"entry_id": entry["id"], "kind": entry["kind"], "encoding": "json"}
+        return _text_page(metadata, _encode(entry), arguments.get("offset", 0))
+
+    def _saved_text(self, arguments):
+        field = arguments.get("field", "text")
+        if not isinstance(field, str):
+            raise ClientError("field must be a string.")
+        entry = self._find_entry(arguments["entry_id"])
+        if not isinstance(text := entry["content"].get(field), str):
             raise ClientError("No such saved string field in this run.")
-        metadata = {"entry_id": entry_id, "field": field, "kind": entry["kind"], "author": entry.get("author")}
+        metadata = {"entry_id": entry["id"], "field": field, "kind": entry["kind"], "author": entry.get("author")}
         if entry["kind"] == "source":
             metadata.update(_source_status(entry["content"]))
         return _text_page(metadata, text, arguments.get("offset", 0))
@@ -335,6 +355,7 @@ class ResearchTools:
         if name == "get_search_status":
             return self.backend.send("/v1/search/status")
         functions = {"search_queries": self._search, "read_research_source": self._read,
+                     "get_saved_entry": self._saved_entry,
                      "get_saved_entry_text": self._saved_text,
                      "save_research_entries": self._save, "get_research_report": self._report}
         return functions[name](arguments)
@@ -398,7 +419,7 @@ def investigate(backend, model_client, model, run_id, report, *, max_steps=18, m
                 reason = "existing_assessment" if latest.get("decision") == old_assessment else "assessment_saved"
             else:
                 reason = "awaiting_model_assessment"
-            return _outcome(latest, reason, step, max_tools - remaining)
+            return _outcome(latest, reason, step, max_tools - remaining, model_message=assistant["content"])
         messages.append(assistant)
         for call in assistant["tool_calls"]:
             if remaining == 0:
@@ -418,8 +439,11 @@ def investigate(backend, model_client, model, run_id, report, *, max_steps=18, m
     return _outcome(backend.send(tools.path), reason, step, max_tools - remaining)
 
 
-def _outcome(report, status, steps, tools):
-    return {**_brief(report), "driver_status": status, "model_requests": steps, "tool_calls": tools}
+def _outcome(report, status, steps, tools, *, model_message=None):
+    result = {**_brief(report), "driver_status": status, "model_requests": steps, "tool_calls": tools}
+    if model_message and model_message.strip():
+        result["model_message"] = model_message
+    return result
 
 
 def _parser():

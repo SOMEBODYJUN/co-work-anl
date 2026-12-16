@@ -30,7 +30,7 @@ shop-search-agent report RUN_ID
 
 开始和续接会消耗你配置的模型 API 用量。可把 `--max-steps`、`--max-tool-calls` 和 `--timeout` 放在子命令前，分别限制模型请求次数、工具调用次数和单次 HTTP 超时。开始新任务时，可在 `start` 后附 `--max-queries`、`--max-http-requests` 和 `--max-reads`，限制搜索查询数量、搜索供应商的请求数量和网页读取次数。达到客户端预算时，已保存的内容仍可用 `resume` 接续。 `report` 直接从 Shop Search 读取原记录。
 
-结果中的 `decision` 是调查模型通过工具保存的当前判断。 `driver_status=awaiting_model_assessment` 表示模型结束时还没有当前判断。核对 `report` 中的查询、证据链接、来源读取状态和采购条件。
+结果中的 `decision` 是调查模型通过工具保存的当前判断。`model_message` 保留该次调用结束时模型发出的消息，例如需要用户补充的问题。`driver_status=awaiting_model_assessment` 表示模型结束时还没有当前判断。核对 `report` 中的查询、证据链接、来源读取状态和采购条件。
 
 ## 在模型里续读已保存的原文
 
@@ -46,6 +46,6 @@ shop-search-agent report RUN_ID
 
 这里的 `offset` 从零开始，按 Unicode 字符计数。首次调用 `read_research_source` 也可能返回分段正文，用它的 `source_id` 作为 `entry_id`。沿着每段的 `next_offset` 继续，直到值为 `null`。原始读取回执中的 `status` 和 `truncated` 始终描述网页抓取情况。即使读完全部已存文字，标为 `partial` 的页面仍可能缺失条件或例外。
 
-`get_saved_entry_text` 也能按字段名取回同一运行中复核意见、结论摘要等 `content` 下的字符串。它只读本次运行的报告，不重新访问网页，不消耗搜索或网页读取额度。每次调用仍计入客户端的工具调用次数和模型用量。核对嵌套表格等其他结构时，用 `shop-search-agent report RUN_ID` 查看记录。
+`get_saved_entry_text` 也能按字段名取回同一运行中复核意见、结论摘要等 `content` 下的字符串。核对被省略的比较表或引用列表时，模型可用 `get_saved_entry` 传入 `entry_id`。沿 `next_offset` 逐页读取，按顺序拼接 `text` 后解析为完整 JSON 条目。这两个工具只读本次运行的报告，每次调用计入客户端工具调用次数和模型用量。
 
 自动测试使用本机 HTTP 测试服务，检验模型函数调用如何走到 Shop Search 工具、如何保存结论，以及模型 API 失败后如何取回运行编号。官方 DeepSeek 账户的模型调用需要用户凭据。

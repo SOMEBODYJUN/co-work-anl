@@ -129,6 +129,7 @@ class ModelClientTests(unittest.TestCase):
         self.assertEqual(result["driver_status"], "assessment_saved")
         self.assertEqual(result["decision"]["author"], "model:demo")
         self.assertEqual(result["decision"]["summary"], "Fixture result")
+        self.assertEqual(result["model_message"], "Fixture response.")
         self.assertEqual((result["model_requests"], result["tool_calls"]), (4, 3))
         self.assertNotIn("secret", out + err)
         self.assertEqual(shop.report["request"]["budget"], {"max_queries": 7})
@@ -151,6 +152,23 @@ class ModelClientTests(unittest.TestCase):
         self.assertEqual(len(read_result["text"]), 16_000)
         self.assertTrue(read_result["truncated_for_model"])
         self.assertEqual(read_result["next_offset"], 16_000)
+
+    def test_model_question_reaches_user_without_becoming_an_assessment(self):
+        shop = ShopFixture()
+        question = "你描述的情况是突然出现，还是慢慢变化的？"
+
+        def model_route(path, body, headers):
+            return 200, {}, {"choices": [{"message": {"content": question}}]}
+
+        with json_service(shop.route) as shop_url, json_service(model_route) as model_url:
+            code, out, err = invoke(["--shop-url", shop_url, "--model-base-url", model_url,
+                                     "--model", "demo", "resume", RUN_ID])
+        self.assertEqual(code, 0, err)
+        result = json.loads(out)
+        self.assertEqual(result["model_message"], question)
+        self.assertEqual(result["driver_status"], "awaiting_model_assessment")
+        self.assertIsNone(result["decision"])
+        self.assertTrue(all(body is None for _, body, _ in shop.requests))
 
     def test_resume_marks_shortened_source_and_recovers_exception_without_new_read(self):
         shop = ShopFixture()
@@ -215,7 +233,8 @@ class ModelClientTests(unittest.TestCase):
 
     def test_long_report_pages_keep_entry_ids_and_recover_review_fields(self):
         rows = [{"id": f"r{i}", "kind": "review", "content": {"note": "\\" * 9000 + str(i)}} for i in range(9)]
-        rows.insert(0, {"id": "c", "kind": "candidate", "content": {"extras": ["x" * 19_000]}})
+        rows.insert(0, {"id": "c", "kind": "candidate", "references": ["q1"],
+                        "content": {"extras": [{"对比": '尺"\\\n' * 5200}]}})
         rows.insert(1, {"id": "s", "kind": "source", "content": {"extras": ["z" * 19_000], "status": "partial",
                                                                   "truncated": True, "text": "retained text"}})
         report = {"run_id": RUN_ID, "entries": rows, "decision": {"summary": "z" * 20_000}}
@@ -238,6 +257,20 @@ class ModelClientTests(unittest.TestCase):
                 self.assertEqual(offset, len(found))
         self.assertEqual([item["id"] for item in found], [item["id"] for item in rows])
         self.assertTrue(found[0]["record_omitted"])
+        args = {"entry_id": found[0]["id"]}
+        fragments = []
+        while True:
+            segment = tools.dispatch("get_saved_entry", args)
+            self.assertEqual(json.loads(_tool_text(segment)), segment)
+            self.assertEqual(segment["encoding"], "json")
+            fragments.append(segment["text"])
+            if segment["next_offset"] is None:
+                break
+            args["offset"] = segment["next_offset"]
+        self.assertGreater(len(fragments), 1)
+        self.assertEqual(json.loads("".join(fragments)), rows[0])
+        with self.assertRaises(ClientError):
+            tools.dispatch("get_saved_entry", {"entry_id": "missing"})
         self.assertEqual(found[1]["content"], {"status": "partial", "truncated": True})
         self.assertEqual(found[1]["truncated_fields"]["text"]["next_offset"], 0)
         self.assertEqual(tools.dispatch("get_saved_entry_text", {"entry_id": "s"})["text"], "retained text")
