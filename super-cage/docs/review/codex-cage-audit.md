@@ -1,5 +1,21 @@
 # Codex Cage 持续审查与验收记录
 
+## ChatGPT 和 Codex 图形窗口的项目选择
+
+基线 `codex-sandbox@5ff8592549803cf50df03948881303fd18e39d73`。按用户指定继续审查当前代码，验收范围为工作台页面、项目控制器与目录交付组件。本节补清前一轮 S-54 的操作入口。 [运行证据](audit/evidence/runtime-controls.md#图形项目选择与目录交付复跑)
+
+| 用户点的位置 | 当前代码实际连接的功能 |
+| --- | --- |
+| 左边「项目」中的项目名或编辑器按钮 | 项目名更新工作台的 `selectedProject`，编辑器按钮打开指定目录的 code-server。S-54 中 Beta 编辑器确实接到 Beta；接着按快捷键新建的普通终端或 Codex CLI 会话请求仍用了先前在侧栏选中的 Alpha。见 `ui/src/main.jsx:2325,openEditor:1160–1169`。 |
+| 工作台的「最近会话」和项目下的旧会话 | 工作台读取 `/api/cli/sessions?providers=codex`，从此处继续的是 Cage 管理的 Codex CLI 会话。工作台可以把这条会话连接到相应终端，见 `ui/src/main.jsx:256,openSessionTerminal:1058–1082`。 |
+| 「ChatGPT / Codex」图形窗口中打开文件夹 | 窗口显示客机中运行的 ChatGPT 应用。应用请求选择目录后，工作台显示「选择工作项目」，把用户确认的目录经 `internal/workbench/file_input.go:fileInputAction:287–305,326–331` 映射给客机。`internal/cage/desktop-files.py:choose_directory:198–208/deliver:577–589` 用请求 ID 向文件选择窗口返回一个目录 URI。返回值能表明目录交付进度；应用中的活动项目和旧对话由应用管理。 |
+
+生产页面的正常对照中，侧栏选 Beta 只改工作台的选择。应用随后发起目录请求时，选择器默认使用已保存的工作台路径 Alpha（`ui/src/project-dialog.jsx:21–25`）。在该弹窗明确选 Beta，提交的就是 Beta。如果直接接受默认项，交付 Alpha。Beta 绑定的第二个目录在列表里作为说明展示，图形选择器只能逐项目选择默认目录。共享服务可以同时连接这些成员目录，交给应用的本次选中结果仍是一个目录。 [项目目录连接](../../internal/workbench/projects.go#L61)
+
+**S-57 · P2 · 图形项目选择期间短暂读取失败，恢复后已选目录被换回默认项。** `ui/src/browser-downloads.jsx:useDesktopFiles:108–118,161–176` 在请求列表出现错误时清空 `uploads`。`ui/src/chatgpt-desktop.jsx:36–37,215–227` 因而卸载弹窗。相同 ID 重新读到时，`ui/src/project-dialog.jsx:24–25` 从已保存的工作台路径重新初始化。生产页面中，选 Beta 后在确认前让读取返回一次 503。原弹窗消失，下一次成功读取同一请求后默认变成 Alpha，随后点击「使用此项目」发送了 Alpha。对照组无错误时完整提交 Beta。拟验收的行为是同一待处理请求短暂读取失败后保留用户已选目录，并单独处理客机确认关闭或取消的请求。
+
+**S-58 · P2 · 应用选项目弹窗开着时再按 `Ctrl+O`，工作台的确认按钮会提交另一个弹窗。** `ui/src/main.jsx:1666–1723` 的快捷键守卫识别工作台 `projectDialog`，应用的目录弹窗由 `ui/src/chatgpt-desktop.jsx:215–228` 单独渲染。两个 `ProjectDialog` 都把提交按钮连到 `open-project`，见 `ui/src/project-dialog.jsx:184–187,199–204`。生产页面复现两个同 ID 表单并存。应用选择框里选了 Beta，后来弹出的工作台「打开项目」框勾着 Alpha；点后者的确认按钮，发出的却是 Beta、`activate:false`，随后把 Beta 交给原应用目录请求。单独使用 `Ctrl+O` 时正常提交 Alpha、`activate:true`，没有应用目录交付。拟验收的行为是一个确认按钮只处理其所在窗口的选择，并避免待确认的应用选择被工作台快捷键干扰。
+
 ## Windows 切项目和找回会话（2026-12-16）
 
 基线 `codex-sandbox@2e70eb43a570653f482a098962945db840295b04`。用户已表示上一轮第一项可以接受。本轮接着验证项目编辑器、新建终端和会话续作。6.3 Astra 先检查从编辑器创建终端的目录，主审复验普通终端并补测 Codex 会话、侧栏和归档。 [本轮运行证据](audit/evidence/runtime-controls.md#windows-项目目录和会话导航复跑)

@@ -1,5 +1,24 @@
 # 首批补充运行记录
 
+## 图形项目选择与目录交付复跑
+
+基线 `5ff8592549803cf50df03948881303fd18e39d73`。浏览器使用当前生产前端、Linux Chromium 158.0.8127.0、Windows 本机客户端和 Debian 状态夹具。已保存的工作台路径为 `C:/Audit/Alpha`，左侧可选 Beta，Beta 另绑定 `D:/Audit/Reference`。模拟客机返回应用发起的同一个文件夹请求，记录工作台页面和实际 HTTP 请求。
+
+| 对照 | 观察结果 |
+| --- | --- |
+| 选择项目的正常路径 | 左侧选 Beta，打开图形面板时没有打开工作台项目或 CLI 会话的请求，也没有目录交付。应用文件夹请求出现后弹窗预选 Alpha；确认默认项提交 Alpha，手动选 Beta 并确认提交 Beta，二者都是 `activate:false`。该弹窗独立可选路径为 Alpha 和 Beta，Reference 仅出现在绑定目录说明中。 |
+| S-57 · 同一请求的一次读取故障 | 在 Beta 已勾选时令下一轮读取返回 503。DOM 中的对话框消失；下一次读取同一请求成功，对话框重开并选中 Alpha。点击确认实际发送 Alpha。正常对照发送 Beta。 |
+| S-58 · 多一个工作台弹窗 | 先把应用弹窗选到 Beta，再按 `Ctrl+O`，得到两个可见对话框和两个 `id="open-project"`。工作台弹窗中勾着 Alpha，点击其「打开项目」实际发送 Beta、`activate:false`，并向应用的原目录请求交付 Beta。单开工作台弹窗的对照发送 Alpha、`activate:true`，没有目录交付。 |
+| 客机 Broker 正常对照（6.3 Astra） | 使用 `internal/cage/desktop-files.py:Broker.choose_directory/finish` 和真实合成目录，仅将 `deliver` 回调替换为记录器。先登记两个请求，再逆序交付「广州 #+%」和「上海」。两次 `ok:true` 的 ID 与目录分别一致，待处理数量 2→1→0；重复提交同 ID 各得到「上传窗口已关闭」，没有产生新交付。应用的实际项目与对话未在此对照中运行。 |
+
+```sh
+npm --prefix ui run build
+node docs/review/audit/cases/windows-graphic-projects.mjs
+node docs/review/audit/cases/windows-graphic-projects.mjs --verify
+```
+
+脚本默认模式 5 组观察退出 0。`--verify` 基线退出 1，报告已选项目被重置和工作台按钮提交了应用选择器。前端现有 542 项通过。Go 的项目复用、工作台激活及文件请求快照三个既有定向测试通过。Python 文件组件测试通过 7 项、跳过 2 项；隔离 D-Bus 会话受本地套接字能力限制。图形应用实际接收目录后是否切换已有项目或对话，当前证据未覆盖。
+
 ## Windows 项目目录和会话导航复跑
 
 基线 `2e70eb43a570653f482a098962945db840295b04`。使用同一生产构建、Linux Chromium 158.0.8127.0 和 Windows 本机客户端／Debian 状态夹具。观察活动标签、筛选、创建终端的请求体及恢复请求。运行期间使用的项目和历史均为合成数据。
