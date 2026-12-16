@@ -271,6 +271,44 @@ func TestCompletedDownloadsRemainAvailableAfterVMStops(t *testing.T) {
 	}
 }
 
+func TestDownloadInfoUsesCurrentGuestSourceBeforeSavedDestination(t *testing.T) {
+	s := testServer(t)
+	s.ready = true
+	s.credentials.Token = "guest-token"
+	root := t.TempDir()
+	if err := writePrivate(filepath.Join(s.profile, "environment.json"), map[string]string{"directory": root}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(root, "Downloads"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	source := filepath.Join(root, "Downloads", "source.txt")
+	oldDestination := filepath.Join(t.TempDir(), "old.txt")
+	if err := os.WriteFile(source, []byte("current guest bytes"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(oldDestination, []byte("previous export bytes"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := rememberDownload(s.profile, SavedDownload{ID: testBrowserFileID, Name: "old.txt", Path: oldDestination}, false); err != nil {
+		t.Fatal(err)
+	}
+	s.browserControl = browserClientForTest(t, s, browserTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Path != "/tabs" {
+			return &http.Response{StatusCode: 404, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("{}"))}, nil
+		}
+		body := `{"tabs":[],"downloads":[{"id":"` + testBrowserFileID + `","name":"source.txt","state":"saved","path":"` + guestPath(source) + `"}]}`
+		return &http.Response{StatusCode: 200, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(body))}, nil
+	}))
+	item, err := s.downloadInfo(t.Context(), testBrowserFileID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.Name != "source.txt" || item.Path != source {
+		t.Fatalf("download used saved destination instead of guest source: %+v", item)
+	}
+}
+
 func TestNativeSaveUsesAuthenticatedControllerAndPersistsChosenPath(t *testing.T) {
 	s := testServer(t)
 	lock, err := openControllerLock(s.profile, os.O_CREATE|os.O_RDWR)

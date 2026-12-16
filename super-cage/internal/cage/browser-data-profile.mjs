@@ -46,6 +46,10 @@ export function requestReset(home, id = "", requested = Date.now()) {
 }
 
 const readJSON = path => { try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; } };
+const strandedNames = result => [...new Set([
+  ...(typeof result?.aside === "string" && result.aside ? [result.aside] : []),
+  ...(Array.isArray(result?.asides) ? result.asides.filter(name => typeof name === "string" && name) : []),
+])];
 
 // The host gave up waiting: the reset it reported as not done must not happen
 // at a later start.
@@ -63,7 +67,14 @@ export function resetStatus(home, id) {
 }
 
 function writeResult(home, id, state, aside = "") {
-  try { writeFileSync(resetResult(home), JSON.stringify({ id, state, at: Date.now(), ...(aside ? { aside } : {}) }), { mode: 0o600 }); } catch {}
+  try {
+    const previous = readJSON(resetResult(home));
+    const asides = state === "done"
+      ? []
+      : [...new Set([...strandedNames(previous), ...(aside ? [aside] : [])])];
+    writeFileSync(resetResult(home), JSON.stringify({ id, state, at: Date.now(),
+      ...(asides.length ? { aside: asides.at(-1), asides } : {}) }), { mode: 0o600 });
+  } catch {}
 }
 
 function seedProfile(profile, language) {
@@ -94,8 +105,9 @@ export function applyPendingReset(home, language, { removeLater = path => rm(pat
   // An old profile a failed reset could not put back stays until a later
   // reset succeeds.
   const last = readJSON(resetResult(home));
-  const stranded = last?.state === "incomplete" ? last.aside : "";
-  for (const name of names) if (/^profile\.reset-\d+$/.test(name) && name !== stranded) void Promise.resolve(removeLater(join(home, name))).catch(() => {});
+  const stranded = strandedNames(last);
+  const strandedSet = new Set(stranded);
+  for (const name of names) if (/^profile\.reset-\d+$/.test(name) && !strandedSet.has(name)) void Promise.resolve(removeLater(join(home, name))).catch(() => {});
   const marker = resetMarker(home);
   if (!existsSync(marker)) return false;
   const request = readJSON(marker) || {};
@@ -128,7 +140,8 @@ export function applyPendingReset(home, language, { removeLater = path => rm(pat
   } finally {
     rmSync(marker, { force: true });
   }
-  if (aside) void Promise.resolve(removeLater(aside)).catch(() => {});
+  for (const name of [...new Set([...stranded, ...(aside ? [basename(aside)] : [])])])
+    void Promise.resolve(removeLater(join(home, name))).catch(() => {});
   writeResult(home, id, "done");
   return true;
 }

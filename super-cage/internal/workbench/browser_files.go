@@ -124,17 +124,25 @@ func (s *Server) downloadInfo(ctx context.Context, id string) (browserDownloadIn
 	if !browserFileID.MatchString(id) {
 		return browserDownloadInfo{}, errors.New("下载标识无效")
 	}
-	if saved, err := readSavedDownload(s.profile, id); err == nil {
-		return browserDownloadInfo{ID: id, Name: saved.Name, Path: saved.Path, State: "saved"}, nil
-	}
+	saved, savedErr := readSavedDownload(s.profile, id)
 	s.mu.Lock()
 	ready, token := s.ready, s.credentials.Token
 	s.mu.Unlock()
 	if !ready {
+		if savedErr == nil {
+			return browserDownloadInfo{ID: id, Name: saved.Name, Path: saved.Path, State: "saved"}, nil
+		}
 		return browserDownloadInfo{}, errors.New("请先启动环境或从已保存的位置打开文件")
 	}
 	item, err := s.guestDownloadInfo(ctx, token, id)
 	if err != nil {
+		// A saved host copy is a fallback for a stopped or temporarily
+		// unreachable guest. While the guest is available, its current download
+		// remains the source of truth so re-exporting an ID cannot read a previous
+		// destination that happened to replace the saved record.
+		if savedErr == nil {
+			return browserDownloadInfo{ID: id, Name: saved.Name, Path: saved.Path, State: "saved"}, nil
+		}
 		return browserDownloadInfo{}, err
 	}
 	if s.macosGuest != nil || s.windowsGuest != nil {

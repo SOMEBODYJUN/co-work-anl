@@ -376,3 +376,32 @@ test("review round 2, N6: a reset whose seeding fails and whose old profile cann
   assert.equal(applyPendingReset(home, "zh-CN", { removeLater: path => removed.push(path) }), false);
   assert.deepEqual(removed, []);
 });
+
+test("review round 3: a later failed reset keeps every stranded old profile protected", () => {
+  const home = mkdtempSync(join(tmpdir(), "cage-browser-reset-"));
+  mkdirSync(join(home, "profile", "Default"), { recursive: true });
+  writeFileSync(join(home, "profile", "Default", "Cookies"), "old");
+  requestReset(home, "r-first");
+  let renames = 0;
+  const rename = (from, to) => {
+    if (renames++ === 0) return renameSync(from, to);
+    throw Object.assign(new Error("busy"), { code: "EBUSY" });
+  };
+  const removed = [];
+  assert.equal(applyPendingReset(home, "zh-CN", {
+    removeLater: path => removed.push(path),
+    rename,
+    seed: () => { throw Object.assign(new Error("full"), { code: "ENOSPC" }); },
+  }), false);
+  const first = readdirSync(home).find(name => name.startsWith("profile.reset-"));
+  assert.ok(first);
+
+  mkdirSync(join(home, "profile", "Default"), { recursive: true });
+  requestReset(home, "r-second");
+  assert.equal(applyPendingReset(home, "zh-CN", {
+    removeLater: path => removed.push(path),
+    rename: () => { throw Object.assign(new Error("busy"), { code: "EBUSY" }); },
+  }), false);
+  assert.ok(existsSync(join(home, first)), "the first stranded profile remains protected");
+  assert.deepEqual(removed, []);
+});
