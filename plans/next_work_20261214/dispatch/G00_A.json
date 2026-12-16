@@ -2,10 +2,10 @@
   "task_id": "G00_A",
   "title": "独立接手（A）",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "A",
-  "claimed_by": null,
+  "claimed_by": "Boss1 /root",
   "owner_role": "Work A 未开发者",
   "dependencies": "对应A任务产物和真实入口已交付",
   "purpose_and_acceptance": {
@@ -53,5 +53,30 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "A产物和真实入口就绪后，未开发者做未给本题答案的新任务，锁首次成果与介入记录。"
+  "next_checkpoint": "保留当前已证的短篇加独立复核范围。规模化与其它题材须另验。",
+  "continuation_from_292b5c7": {
+    "actual_workspace": "Boss1",
+    "integrated_at_base": "6e6d6fd7282a641ec83638cdb7b8dc76722f9e38",
+    "resume_base": "292b5c78a8db503e1d27160662e30bcdcfc10497",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "xhigh",
+    "fork_turns": "none",
+    "actual_agents": [
+      "/root/a_cold_start",
+      "/root/a_cold_resume"
+    ],
+    "inputs_sha256": {
+      "research/next_stage/G00_A/cold_start/selection.json": "b5b664a1ba55ab259681926b5ab670625b08f5c3612320667183863111b41d18",
+      "research/next_stage/G00_A/cold_start/entry_v2.md": "3521d82532a5ce1432e51167ddd0075db0e60648cf9a853b9b18b55389a0a518",
+      "research/next_stage/G00_A/first_outputs/retest/first.sha256": "71e9d0a7f742fec51e6c4a1049ea72d50dcb86ee2c225212135bf09ce90ac9ab"
+    },
+    "status": "completed",
+    "scope": "未参与开发的接手席完成两道不同的短篇内容题，修入口后复验无救援，结果已进入准备说明。",
+    "evidence": [
+      "research/next_stage/G00_A/README.md",
+      "research/next_stage/G00_A/intervention_log.jsonl",
+      "research/next_stage/G00_A/first_outputs/retest/decision.md"
+    ],
+    "next_checkpoint": "保留当前已证的短篇加独立复核范围。规模化与其它题材须另验。"
+  }
 }

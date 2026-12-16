@@ -2,10 +2,10 @@
   "task_id": "A03",
   "title": "复核分流",
   "prepared": true,
-  "started": false,
-  "requires_refresh_on_claim": true,
+  "started": true,
+  "requires_refresh_on_claim": false,
   "execution_side": "A",
-  "claimed_by": null,
+  "claimed_by": "Boss1 /root",
   "owner_role": "Work A 独立复核席",
   "dependencies": "A00; A01首批",
   "purpose_and_acceptance": {
@@ -53,5 +53,30 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / ultra，实际可用性与真实调用另记；不改写历史xhigh",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "用A00/A01首批做完整校准，再固定规则试一个新窗口；真实不存在的抽查层记0。"
+  "next_checkpoint": "扩至约32串的新窗口，产生未抽未触发项再看漏错、误改与成本。",
+  "continuation_from_292b5c7": {
+    "actual_workspace": "Boss1",
+    "integrated_at_base": "6e6d6fd7282a641ec83638cdb7b8dc76722f9e38",
+    "resume_base": "292b5c78a8db503e1d27160662e30bcdcfc10497",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "xhigh",
+    "fork_turns": "none",
+    "actual_agents": [
+      "/root/a_routing_reader"
+    ],
+    "inputs_sha256": {
+      "research/next_stage/A03/window1.json": "8302ba631eaa0d983cb14bd551c94de485e8f33680cc54ec3bfcb726faee05c0",
+      "research/next_stage/A03/routing_versions.jsonl": "6c771b9e75e199bf9f2d7f410a4faf2927388220f180e1316561d04da1109195",
+      "research/next_stage/A03/window1_reader/first.sha256": "325687b4a14f4180eb195cc4de044a2f5ff52032136d9c9dcfa425a35c6cb404",
+      "research/next_stage/A03/window1_main/lock.json": "180e987776bab64e32b51f817d79a89e5071cef72b6ad10e632ad6a75bd6721a"
+    },
+    "status": "completed",
+    "scope": "新窗口实际读12串。七串触发，五串都被抽到，未省复核。两份原文独立锁稿。",
+    "evidence": [
+      "research/next_stage/A03/CALIBRATION.md",
+      "research/next_stage/A03/RESULTS.md",
+      "research/next_stage/A03/audit_results.jsonl"
+    ],
+    "next_checkpoint": "扩至约32串的新窗口，产生未抽未触发项再看漏错、误改与成本。"
+  }
 }
