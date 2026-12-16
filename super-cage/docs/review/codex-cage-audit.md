@@ -35,7 +35,11 @@
 
 **补证 · 已结束的终端条目会挡住原会话恢复。** 历史已有同主题报告，本次补齐复现，沿用原主题。Windows 宿主控制器共用 `internal/workbench/runtime.go:857` → `terminal_service.go:closeAll:502–515` 保留终端输出项。`terminal_recovery.go:restoreWorkbenchTerminal:170–176` 看到同一终端 ID 就返回成功，未检查结束状态。前端 `ui/src/terminal-focus.mjs:27–33` 也先选同 ID 条目。【当前环境已实测】生产工作台加真实 Linux PTY 和合成历史。活动控制组复用原终端。停止后恢复返回 nil，原终端仍从生产路由返回 `closed:true`，没有核对历史和新建终端；只移除结束的终端条目后，恢复过程按原线程、项目、账号及终端 ID 建立新终端。对照依赖回环 SSH 和 CLI 替身，Windows ConPTY 的最终输出及关闭时序待实机。
 
-S-44 进入发布前数据完整性队列。将 S-45 与 S-39、S-41、S-42 一同按文件来源和保存回执复测。将 S-46 与停止后挂旧终端、S-24、S-35、S-43 一同按原会话和终端恢复验收。详见 [本轮运行证据](audit/evidence/runtime-controls.md#文件交付与终端恢复复跑)。
+**S-47 · P2 · 网页已收到所选附件，迟到的取消却让它读不到文件。**【源码已确认】`ui/src/browser-uploads.jsx:choose:68–88` 等待文件交付时仍可取消。`internal/cage/browser-agent.mjs:1045–1055` 的取消独立于完成派发。`internal/cage/browser-uploads.mjs:finish/cancel:100–147` 在浏览器应用文件选择到生产代码收到回执之间，取消会删除网页尚需读取的副本；事后检查请求已移除并报取消。Windows 宿主的默认 Debian 客机走此链路，Windows 兼容客机也使用同一上传模块（`scripts/guest-os/windows-browser.mjs:1534–1536`）。【当前环境已实测】两次用实际 Chromium 文件选择事件和生产上传管理器，在文件控件已收到一次 change 后延后回执。无取消时完整读取合成 CSV；取消时文件名仍显示，读取返回 `NotFoundError`，工作台回报「上传已取消」。这是工作台浏览器网页的文件选择，和 F-01 的客机桌面应用文件桥分别验证。【产品设计判断】到达浏览器提交点后保留已交付副本，即使回执迟到；按网页实际接收结果反馈，并在页面切换或关闭后清理。
+
+S-44 进入发布前数据完整性队列。将 S-45 与 S-39、S-41、S-42、S-47 一同按文件来源和交付回执复测。将 S-46 与停止后挂旧终端、S-24、S-35、S-43 一同按原会话和终端恢复验收。详见 [本轮运行证据](audit/evidence/runtime-controls.md#文件交付与终端恢复复跑)。
+
+【Windows 运行器已实测】同产品代码的审查提交 `3d7c936` 通过 Windows x64 安装流水线。已验 Windows 原生工作台启动、安装文件事务与回滚、未签名安装包构建、安装和覆盖安装期间保留合成用户资料、卸载和快捷方式。实际 Windows 与 Debian 客机配对后的 Google 登录、官方应用使用、成果重开和隔日续作继续保留为实机验收项。 [构建和安装作业](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/49698484632/job/153093463047)
 
 ## 2026-12-15 补查记录
 
