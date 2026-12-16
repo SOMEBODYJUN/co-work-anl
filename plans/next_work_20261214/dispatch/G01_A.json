@@ -61,8 +61,8 @@
   "independence": "独立首读隔离本题答案；独立裁决/接手由未见本题稿的另一执行者承担。C00只是入口互读，不是能力盲测。",
   "model_on_future_research": "gpt-6.3-astra / xhigh（按用户继续原配置）",
   "resources": "A00=8不同族各1种子、2批各4；阅读包暂定12000字符/最多8串，完整长文另列；A03新窗口暂定32串，未触发抽验最多8串。其他按具体问题领取时确定，不以行数凑样本。",
-  "next_checkpoint": "接续第五窗未完成的独立包，并继续处理历史中长串及待读队列。",
-  "active_input_commit": "b41f24ab95caff196d4f24abb99bb764690df9a9",
+  "next_checkpoint": "继续第五窗双路通读及逐串裁决，并从 H093 继续比读。已锁第六窗 24 串中篇以继续检验迁移。",
+  "active_input_commit": "eb09dc9ef5b0dafe60cb1ba8662cbb3cc10005a0",
   "execution": {
     "before_new_window": "短篇处置+独立复核条件采用；中长篇只做迁移检验。分流作影子检验，当批全量独立原文复核。",
     "w01": {
@@ -118,6 +118,23 @@
         "w05": {
           "path": "research/next_stage/G01_A/batch_reports/w05/window.json",
           "sha256": "34c8f2c5be43e84fd1385819265094ecb8c1a9a4d989615f74cc9388bbe7537d"
+        }
+      }
+    },
+    "continuation_from_eb09dc9": {
+      "model": "gpt-6.3-astra / xhigh",
+      "first": "/root/w05_reader",
+      "independent": "/root/w05_audit",
+      "history": "/root/history_continue",
+      "independence": "三席显式独立上下文。第五窗两席仅见相同的冻结原文与共同背景，首稿分别锁定。历史席逐串回源。",
+      "windows": {
+        "w05": {
+          "path": "research/next_stage/G01_A/batch_reports/w05/window.json",
+          "sha256": "34c8f2c5be43e84fd1385819265094ecb8c1a9a4d989615f74cc9388bbe7537d"
+        },
+        "w06": {
+          "path": "research/next_stage/G01_A/batch_reports/w06/window.json",
+          "sha256": "57893a438916d040d6fb0c87d3b981aa7692e87bcdabbe1b00bdb6f0677ecf2c"
         }
       }
     }
