@@ -90,6 +90,11 @@ class CLITests(unittest.TestCase):
                 {"id": "model", "kind": "candidate", "author": "test-agent", "content": {
                     "model": "Synthetic model", "variant": "Wired"
                 }, "references": ["source"]},
+                {"id": "round-review", "kind": "review", "author": "test-agent", "content": {
+                    "round": "Identity check", "finding": "The manual describes a wired model.",
+                    "decision_effect": "Keep the wired model in the comparison.",
+                    "next_search": "Look up seller_SKU #1 and its delivered price."
+                }, "references": ["source", "model"]},
                 {"id": "assessment", "kind": "assessment", "author": "test-agent", "content": {
                     "status": "options", "summary": "Synthetic AI conclusion preserved verbatim.",
                     "recommended": ["model"], "uncertainty": "Synthetic record; not a real recommendation."
@@ -108,6 +113,9 @@ class CLITests(unittest.TestCase):
             self.assertEqual(rendered.returncode, 0, rendered.stderr)
             self.assertIn("test-agent", rendered.stdout)
             self.assertIn("Synthetic AI conclusion preserved verbatim.", rendered.stdout)
+            self.assertIn("### Identity check", rendered.stdout)
+            self.assertIn("Look up seller&#95;SKU &#35;1 and its delivered price.", rendered.stdout)
+            self.assertIn("关联回执　source、model", rendered.stdout)
             batch.write_text(json.dumps([{
                 "id": "later", "kind": "source", "author": "test-agent",
                 "content": {"text": "New source for AI reassessment."}, "references": []

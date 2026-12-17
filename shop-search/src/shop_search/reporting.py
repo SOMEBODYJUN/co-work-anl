@@ -11,13 +11,11 @@ DECISIONS = {
     "insufficient": "现有证据不足，暂缓推荐",
     "no_match": "没有合适的候选",
 }
+MARKDOWN_ENTITIES = str.maketrans({character: f"&#{ord(character)};" for character in "\\|[]*_`#"})
 
 
 def _text(value):
-    text = escape(str(value))
-    for character in ("\\", "|", "[", "]", "*", "_", "`", "#"):
-        text = text.replace(character, f"&#{ord(character)};")
-    return text
+    return escape(str(value)).translate(MARKDOWN_ENTITIES)
 
 
 def _value(value):
@@ -27,7 +25,7 @@ def _value(value):
 
 
 def _source_link(content):
-    url = content.get("url")
+    url = content.get("url") or content.get("requested_url")
     if not isinstance(url, str):
         return None
     try:
@@ -77,13 +75,28 @@ def render(report):
         references = entries.get(decision.get("entry_id"), {}).get("references", [])
         if references:
             lines.extend(["引用记录：" + "、".join(_text(value) for value in references), ""])
+    rounds = [entry for entry in entries.values()
+              if entry["kind"] == "review" and entry["content"].get("round")]
+    if rounds:
+        lines.extend(["## 逐轮调查", ""])
+        for entry in rounds:
+            content = entry["content"]
+            lines.extend([f"### {_text(content['round'])}", ""])
+            for key, label in (("finding", "查到的事实"), ("decision_effect", "对候选的影响"),
+                               ("next_search", "下一轮或停止依据")):
+                if value := content.get(key):
+                    lines.extend([f"**{label}**　{_value(value)}", ""])
+            if references := entry.get("references"):
+                lines.extend(["关联回执　" + "、".join(_text(value) for value in references), ""])
     sources = [entry for entry in entries.values() if entry["kind"] == "source"]
     if sources:
         lines.extend(["## 来源记录", ""])
         for entry in sources:
-            link = _source_link(entry["content"])
-            title = link or _text(entry["content"].get("title", entry["id"]))
-            lines.append(f"- {_text(entry['id'])} · {title} · 提交者 {_text(entry['author'])}")
+            content = entry["content"]
+            link = _source_link(content)
+            title = link or _text(content.get("title") or entry["id"])
+            status = f" · {_text(content['status'])}" if content.get("status") else ""
+            lines.append(f"- {_text(entry['id'])} · {title}{status} · 提交者 {_text(entry['author'])}")
         lines.append("")
     queries = report.get("queries", [])
     if queries:
@@ -91,8 +104,11 @@ def render(report):
         for event in queries:
             count = event.get("http_requests")
             attempts = str(count) if count is not None else "未知"
-            line = (f"- {_text(event['provider'])} · {_text(event['status'])} · "
+            record = f"{_text(event['id'])} · " if event.get("id") else ""
+            line = (f"- {record}{_text(event['provider'])} · {_text(event['status'])} · "
                     f"HTTP 请求 {attempts} · {_text(event['results'])} 条线索 · {_text(event['query'])}")
+            if purpose := event.get("purpose"):
+                line += f" · 目的 {_text(purpose)}"
             if error := event.get("error"):
                 line += f" · {_text(error)}"
             if engines := event.get("unresponsive_engines"):

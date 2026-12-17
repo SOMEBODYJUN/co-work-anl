@@ -56,6 +56,8 @@ HTTP 的请求体、返回结构和工具映射见[外部接入](docs/external-a
 
 一轮调查通常包含 `plan`、搜索回执、原文读取、`candidate`、`evidence` 和 `review`。需要暂停时提交 `checkpoint`。每条 AI 条目带有作者、内容和引用 ID。提交 `assessment` 时写明 `status`（recommended、options、insufficient、no_match）、`summary` 和 `recommended`（候选 ID 列表，可为空）。新增来源或搜索后，AI 按当前证据提交更新。用 `report` 查看报告，用 `audit` 检查 ID 引用和存储结构。购物判断以原文及其适用条件为依据。
 
+`report RUN_ID --format markdown` 显示逐轮复核、查询目的、原文读取状态及对应回执。逐轮说明由调用方 AI 根据实际搜索和阅读写入 `review`。
+
 0.2 的 AI 调查记录可继续读取。0.1 的旧记录可保留为历史材料，由 AI 在新运行中重新核实和判断。部署或迁移前，保留原有状态目录。
 
 ## 开发与验收
