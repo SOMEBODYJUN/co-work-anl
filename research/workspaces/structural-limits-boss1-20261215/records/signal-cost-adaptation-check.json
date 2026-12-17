@@ -1,7 +1,7 @@
 {
   "record_id": "SIL-SIGNAL-COST-ADAPTATION-CHECK",
   "status": "research-draft-check-passed",
-  "scope": "Only the two-player binary anti-coordination institutional activation, voluntary role-leaking purchase, copying, and timing model in signal_cost_adaptation_draft.md",
+  "scope": "Only the two-player binary anti-coordination institutional activation, voluntary role-leaking purchase, copying with independent bit-flip noise, finite-horizon static setup budget, and timing model in signal_cost_adaptation_draft.md",
   "command": "python3 archives/structural-intelligence-limits/state/signal_cost_adaptation_check.py",
   "assertions": [
     "inactive institutional contract with common null input has maximum success 1/2",
@@ -10,22 +10,34 @@
     "role-leaking pure Nash thresholds are checked for asymmetric, both-buy, and none-buy profiles",
     "binary complementary-signal benchmark is max(1/2,q)",
     "binary signal grid check matches max(1/2,q) for q in {0,.25,.5,.75,1}",
-    "sequential matching response has success 0"
+    "sequential matching response has success 0",
+    "independent copy noise gives common-kernel value max(1/2,1-epsilon) and positive per-round cost threshold max(0,1/2-epsilon)",
+    "finite-horizon setup gain is T*(V-1/2-c)-C for the explicit static budget baseline",
+    "a unilateral simultaneous matching kernel can reduce success to min(q,1-q), including zero at q=1"
   ],
   "inputs": [
     {
       "path": "archives/structural-intelligence-limits/state/signal_cost_adaptation_draft.md",
-      "sha256": "c7f2ae36d156362bdc98c17d2ee2ada778a23cd361b30c10e813f039ca25d5f5"
+      "sha256": "1bbd03143e5912e571cb943276d9e7194f2d2199e95d8d4377d0dcfc49c745ec"
     },
     {
       "path": "archives/structural-intelligence-limits/state/signal_cost_adaptation_check.py",
-      "sha256": "b4bcd5f627cdafca7959612ed8de2805afbffe6191ec075033884b96afc1362f"
+      "sha256": "f228d27330fa2fdb5742c531ca55f01b9c0d014b6356a259c68d34cba8130060"
     },
     {
       "path": "research/workspaces/structural-limits-boss1-20261215/main/signal-cost-adaptation-v1.md",
-      "sha256": "6cdfd18e2a989105dae2c4e08dc977932afe234adabadd958b5aaa967803dfb3"
+      "sha256": "eeb0b84736e53e1c597a24568a34d45aa0ef41888c04d9dfe2cf6b02b90dcb7e"
+    },
+    {
+      "path": "research/workspaces/structural-limits-boss1-20261215/main/m4-budget-static-20261216.md",
+      "sha256": "639dc4bcbf7001d80bda43d7a2bc3e504342955e5e5b444200011a1c51039d39"
     }
   ],
   "mathematical_review": "pending-independent-review",
-  "registry": "not-registered"
+  "registry": "not-registered",
+  "verification": {
+    "script_output": "procurement, copying, noise, and timing checks passed",
+    "full_unit_tests": "91 passed",
+    "status": "local verification only; independent mathematical review remains pending"
+  }
 }
