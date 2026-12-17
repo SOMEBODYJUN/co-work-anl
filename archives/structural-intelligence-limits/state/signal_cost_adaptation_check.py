@@ -82,6 +82,13 @@ def finite_horizon_setup_gain(horizon, setup_cost, per_round_cost, error_rate):
     return horizon * (value - 0.5 - per_round_cost) - setup_cost
 
 
+def budgeted_activation_gain(horizon, budget, per_round_cost, error_rate):
+    """Optimal gain with an integer activation budget and constant round value."""
+    value = common_kernel_value_with_copy_error(error_rate)
+    single_round_gain = value - 0.5 - per_round_cost
+    return min(horizon, budget) * max(0.0, single_round_gain)
+
+
 def adversarial_simultaneous_response_success(q):
     """Worst success after a unilateral response to a known signal relation."""
     # With player one's action equal to its signal, player two can use either
@@ -123,6 +130,9 @@ def main():
     assert isclose(finite_horizon_setup_gain(10, 1.0, 0.1, 0.0), 3.0)
     assert finite_horizon_setup_gain(10, 1.0, 0.5, 0.0) < 0.0
     assert finite_horizon_setup_gain(10, 0.0, 0.0, 0.5) == 0.0
+    assert isclose(budgeted_activation_gain(10, 3, 0.1, 0.0), 1.2)
+    assert budgeted_activation_gain(10, 3, 0.5, 0.0) == 0.0
+    assert budgeted_activation_gain(2, 5, 0.1, 0.0) == 0.8
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert isclose(adversarial_simultaneous_response_success(q),
                        min(q, 1.0 - q))
