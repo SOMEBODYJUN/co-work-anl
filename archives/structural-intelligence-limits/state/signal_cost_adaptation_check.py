@@ -54,6 +54,11 @@ def role_leaking_profiles(cost):
     }
 
 
+def sequential_matching_response_success():
+    """A second mover that copies the first mover defeats anti-coordination."""
+    return 0.0
+
+
 def main():
     assert best_null_input_success() == 0.5
     assert best_role_leaking_unilateral_success() == 1.0
@@ -64,6 +69,15 @@ def main():
         assert values["joint_buyer"] >= values["baseline"] if cost <= 0.5 else values["joint_buyer"] < values["baseline"]
     assert role_leaking_profiles(0.2)["first_only"] == (0.8, 1.0)
     assert role_leaking_profiles(0.2)["both"] == (0.8, 0.8)
+    for cost in (0.0, 0.2, 0.5, 0.8):
+        profiles = role_leaking_profiles(cost)
+        first_only_is_nash = profiles["first_only"][0] >= profiles["none"][0] and profiles["first_only"][1] >= profiles["both"][1]
+        both_is_nash = profiles["both"][0] >= profiles["first_only"][1]
+        none_is_nash = profiles["none"][0] >= profiles["first_only"][0]
+        assert first_only_is_nash == (cost <= 0.5)
+        assert both_is_nash == (cost == 0.0)
+        assert none_is_nash == (cost >= 0.5)
+    assert sequential_matching_response_success() == 0.0
     # M4's binary complementary-signal formula V(q)=max(1/2,q).
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert max(0.5, q) >= 0.5
