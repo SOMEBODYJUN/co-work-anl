@@ -59,6 +59,13 @@ def sequential_matching_response_success():
     return 0.0
 
 
+def binary_signal_success(q, p_zero, p_one):
+    """Success when uniform binary signals differ with probability q."""
+    same_signal = (1 - q) * (2 * p_zero * (1 - p_zero) + 2 * p_one * (1 - p_one)) / 2
+    different_signal = q * success_for_binary_kernel(p_zero, p_one)
+    return same_signal + different_signal
+
+
 def main():
     assert best_null_input_success() == 0.5
     assert best_role_leaking_unilateral_success() == 1.0
@@ -78,6 +85,10 @@ def main():
         assert both_is_nash == (cost == 0.0)
         assert none_is_nash == (cost >= 0.5)
     assert sequential_matching_response_success() == 0.0
+    for q in (0.0, 0.25, 0.5, 0.75, 1.0):
+        grid_max = max(binary_signal_success(q, p_zero, p_one)
+                       for p_zero, p_one in product((0.0, 0.5, 1.0), repeat=2))
+        assert isclose(grid_max, max(0.5, q))
     # M4's binary complementary-signal formula V(q)=max(1/2,q).
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert max(0.5, q) >= 0.5
