@@ -1,0 +1,3121 @@
+{
+  "version": "independent-3-4.v1",
+  "reader": {
+    "id": "/root/prior_blind",
+    "model": "gpt-6.3-astra",
+    "effort": "ultra",
+    "fork_turns": "none",
+    "metadata_basis": "主会话回传调用配置和任务路径，未另获 UUID。独立首读按任务路径识别。"
+  },
+  "scope": {
+    "read": "先读根 AGENTS.md。两个 selected.csv 仅读列名和 source 值，按次序定位两份原始 JSONL 中的 12 篇全文及 133 条同 thread_id 评论，含可见标题、年份和元数据。",
+    "isolation": "主会话给出测量问题、名单路径、输出路径和运行身份。未看旧结论、主读答案、其他批次或历史，未用清单中的题名、标签、选择依据等值。封存前无答案交换。未读站外原帖、图文附图、缺失子回复或前后篇。不是随机抽样。",
+    "id_lists": [
+      {
+        "path": "research/next_stage/G01_B/batch_reports/third_gate_window_20261217/selected.csv",
+        "sources": [
+          "ZH-FCE8D4B6AC",
+          "XH-C8D63BA9F6",
+          "ZH-5326252E3F",
+          "XH-5E402C7220",
+          "ZH-35419A14E2",
+          "ZH-5C6735B389"
+        ]
+      },
+      {
+        "path": "research/next_stage/G01_B/batch_reports/fourth_gate_window_20261217/selected.csv",
+        "sources": [
+          "XH-202B7AFE17",
+          "XH-9455D293E6",
+          "XH-B4106EAB78",
+          "XH-8A1B73838E",
+          "XH-629C0BF2F9",
+          "XH-AF80612330"
+        ]
+      }
+    ],
+    "inputs": {
+      "AGENTS.md": "3fd5ff5be83a007055c7e42e132701f176f0507171a08ed1cae787576f84df2c",
+      "data/sources/articles.jsonl": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+      "data/sources/comments.jsonl": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae"
+    },
+    "provenance": "sha 为原行存储值。text_sha256 另按原样 text 的 UTF-8 字节计算。引句都取 text，区间为 Python Unicode 字符下标 [start,end)，无规范化。comment_index 顺序与 JSONL 一致，作者标记及父评论 ID 在这些评论中均为空。正文归文内说话人，评论单列，不默认属于作者。年份存档值另列，不强行当考核年。",
+    "units": "一篇可含多个独立项目。每个 gate 对应个人在一个项目、一次活动的一道考核或明确有合并结果的一组考核。以明确参加及上下文支持参加的招生考核入列。校内资格、其他通道、非招生交流、仅有结果或入面等另放 observations。未列 gate 代表本篇没有足够的该类信息。",
+    "labels": {
+      "participation": "explicit 为明述亲历，supported 为结合参营说明及考核叙述支持。",
+      "prompt": "personal 为明确本人题或任务，examples 为文中举例、未保证抽中，format 为题型或范围，missing 为内容未披露。一般学科、课程、英语、材料与个人工作分开。",
+      "work": "考官明确指向申请人自己的工作才记提示。仅有经历、准备、一般流程、给定阅读材料或选校动机不能代替被问到。工作称呼、可识别程度、关联及作答行动另断。unreported 不等同没问。",
+      "result": "个人结果按原文层次标识。component 是本关，event 是该活动合并结果，context 只支持方向或时序，unknown 不填为负。offer、优营、拟录取、选择与报到分开。"
+    },
+    "limits": "仅还原作者、评论者自述和文本支持的推断，不核实学校政策或因果。个人经历精确至文本允许的层次。"
+  },
+  "review": {
+    "unit_counts": {
+      "threads": 12,
+      "visible_comments": 133,
+      "quotes": 161,
+      "threads_with_locatable_assessment": 6,
+      "events": 11,
+      "gate_rows": 16,
+      "gate_participation": {
+        "explicit": 12,
+        "supported": 4
+      },
+      "gate_prompt": {
+        "personal": 5,
+        "format": 5,
+        "examples": 1,
+        "missing": 5
+      },
+      "gate_result_scope": {
+        "event": 10,
+        "unknown": 3,
+        "component": 3
+      }
+    },
+    "readout": [
+      "11 个活动中的 16 行考核拆法按本人描述的环节，远程面试含纸笔作答不再拆独立笔试。6 篇可定位个人招生考核，包括一篇未指明院校的复试。这是本次独立阅读的记账口径，不能把行数当独立样本数。",
+      "5 行有本人题目或任务，不全是逐字问句。唯一一个直接指向个人工作的复合提问是 ZH-FCE8D4B6AC 的本基。本人优营有据，但没有这道题或这场面试单项成败，也没有项目具体操作及这道题的实际回答。不能据此认定某项研究促成录取。",
+      "结果可见和题目可见是两个维度。XH-C8D63BA9F6 有详细个人答法但没有个人优营，XH-5E402C7220 有同一活动前后相反的结果但未报题。ZH-5C6735B389 有真实材料交流且明示本营未过，不能因已有去处改写。",
+      "个人工作与行动另有有效增量。XH-9455D293E6 的专利语境和加分尝试、XH-8A1B73838E 的实验与 agent、XH-AF80612330 的开班与选择，均留在对应事件中，不代作考官追问。XH-202B7AFE17 的 56 行保留为机会和筛选信息。没有从评论中恢复出额外可确认为原作者的正式考题。"
+    ],
+    "limits": "本批无从据此测量个人工作题对单项过关的作用。事件共享的合并结果应按 source 和 event 去重，不把多场结果复制为多次独立成败。有自述最终结果但缺考核叙述的活动另列，不在 gate_rows 分母。"
+  },
+  "records": [
+    {
+      "source": "ZH-FCE8D4B6AC",
+      "thread_id": "ZH-FCE8D4B6AC",
+      "window": 3,
+      "title": "2024 数科保研经验分享贴",
+      "year_metadata": 2023,
+      "sha": "7303578946b8efc18592cb824d6dba1ad8d7ee64dca28b0958386bb0e92ae62e",
+      "text_sha256": "4572ca5ab3bfcd1ba64b31e800cecaeaa538be9529a36e26a1b5978e2b709cc0",
+      "n_chars": 2704,
+      "n_comments": 0,
+      "comment_index": [],
+      "summary": "唯一一处明确向本人追问某项个人工作。面试和笔试的经历有细节，个人优营只在本校夏令营整体成立。",
+      "gates": [
+        {
+          "event": "本校（北师）夏令营 2023-07",
+          "participation": "explicit",
+          "form": "面试",
+          "prompt": "personal",
+          "base": "报考导师、算子谱、矩阵实特征值条件、迭代格式及数值积分。",
+          "work": {
+            "status": "personal",
+            "identity": "原称“你的本基”，直接指本人。题名、立项层级、全称和实做内容未知。",
+            "direct": "考官让介绍本人本基，并在同一句问两种距离的含义，整句只计一次复合提问。",
+            "supported": "语序支持两种距离与该工作有关，也可能为相邻基础题。不能凭此锁定题目、方法、应用或证明实际用过。自称无科研经验与被问本基并存，分别保留。",
+            "action": "有要求介绍和解释概念的指令，未报告实际介绍过程、对这道题的答案或在工作中的贡献。道歉仅与整场面试相连。"
+          },
+          "result_scope": "event",
+          "result": "个人优营，分项成绩未知。",
+          "reason": "自述亲历，列的是记忆中的问题。本人笼统自评不等于分项失败。",
+          "evidence": [
+            "school",
+            "interest",
+            "camp",
+            "recall",
+            "base",
+            "work",
+            "other",
+            "self",
+            "passed"
+          ]
+        },
+        {
+          "event": "本校（北师）夏令营 2023-07",
+          "participation": "explicit",
+          "form": "次日笔试",
+          "prompt": "personal",
+          "base": "11 道分析、代数、几何题，列出收敛、积分等具体内容。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "与面试共享本校优营，笔试单项结果未报。",
+          "reason": "有本人作答和不确定感，不能把复习清单当作题单。",
+          "evidence": [
+            "camp",
+            "written",
+            "written_detail",
+            "passed"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "其他机会",
+          "interpretation": "南科大数学系入营机会主动拒绝，复旦候补只是猜测，人大大数据二批候补未获通知。不能补作参加或落选。优营后导师发文献也不能回填此前个人工作。",
+          "evidence": [
+            "declined",
+            "fudan",
+            "ruc",
+            "passed"
+          ]
+        }
+      ],
+      "comment_assessment": "该线程没有可见评论。",
+      "evidence": {
+        "school": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 17,
+          "end": 39,
+          "quote": "北师应数，rank 25%左右。无科研经验。"
+        },
+        "interest": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 457,
+          "end": 485,
+          "quote": "在决定学计算后我在本校联系了一个对其研究方向感兴趣的老师"
+        },
+        "camp": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1516,
+          "end": 1561,
+          "quote": "23.07.06-23.07.07本校夏令营的面试和笔试。面试是早上 8:30 第一个面。"
+        },
+        "recall": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1647,
+          "end": 1663,
+          "quote": "面试的内容在记忆中留存的大概如下"
+        },
+        "base": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1687,
+          "end": 1727,
+          "quote": "“你报的哪一个老师”。“你说一说算子的谱”。“说一说矩阵特征值全是实值的条件”。"
+        },
+        "work": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1727,
+          "end": 1773,
+          "quote": "“介绍一下你的本基吧，什么是 Kolmogorov 距离与 Wasserstein 距离”。"
+        },
+        "other": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1773,
+          "end": 1821,
+          "quote": "“介绍一下解线性方程组的常用的迭代格式”。“在不增加点的个数的前提下，怎么提高数值积分的精度”。"
+        },
+        "self": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1821,
+          "end": 1849,
+          "quote": "只能说答的稀烂，复习的东西是一点没问，事后直接给老师道歉"
+        },
+        "written": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1852,
+          "end": 1925,
+          "quote": "接着就是第二天的笔试，早上 9:00 到 11:30，一共 2 h 30 min。一共 11 个题，其中分析 5 个，代数 3 个，几何 3 个。"
+        },
+        "written_detail": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 1925,
+          "end": 1990,
+          "quote": "分析包括 3 个数分（级数判断一致收敛，一致连续，含参变量积分），1 个实变，1 个泛函（逆算子），只能说都写满了，对不对不知道。"
+        },
+        "passed": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 2154,
+          "end": 2188,
+          "quote": "23.07.08 之后本校优营了，导师发了几篇文章说假期可以先看看。"
+        },
+        "declined": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 836,
+          "end": 899,
+          "quote": "收到了第一封夏令营 offer，来着南方科技大学数学系。但我当时纯粹是因为要求的材料简单报着玩的，完全没想过要去，就直接拒了。"
+        },
+        "fudan": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 926,
+          "end": 982,
+          "quote": "当时复旦的夏令营名单已经出了，但我的系统里仍然显示“结果暂未公布”，只能合理猜测是 waiting list 了"
+        },
+        "ruc": {
+          "source": "ZH-FCE8D4B6AC",
+          "start": 2208,
+          "end": 2270,
+          "quote": "人大大数据也出名单了，二批 waiting list，据说被鸽穿了，二批排 60 多的都替补上来，但我 20 多也没人通知我"
+        }
+      }
+    },
+    {
+      "source": "XH-C8D63BA9F6",
+      "thread_id": "XH-C8D63BA9F6",
+      "window": 3,
+      "title": "厦门大学2024数学夏令营经验分享",
+      "year_metadata": 2024,
+      "sha": "6a1e97cc18c83e8fa9132deee2c7619d6afaa9c6d68091bd2be98fe2d968d4be",
+      "text_sha256": "fa1a18a56d971416977ed534d9364c5ccc162266691c884fb0f1a37a55e73f2e",
+      "n_chars": 989,
+      "n_comments": 0,
+      "comment_index": [],
+      "summary": "厦大数学营本人面试及一般专业题作答清楚。笔试有回忆，优营陈述属于名额和规则，未辨明作者是否优营。",
+      "gates": [
+        {
+          "event": "厦门大学数学夏令营 2024",
+          "participation": "supported",
+          "form": "笔试",
+          "prompt": "format",
+          "base": "数分、高代、实变、抽代及英文文献翻译。翻译材料主题凭记忆，未见附图或本人具体答卷。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "unknown",
+          "result": "未报个人笔试结果。",
+          "reason": "翻译回忆与作者对本人面试难度的猜测支持考过。不能由猜测认定笔试好。",
+          "evidence": [
+            "camp",
+            "written",
+            "translation",
+            "guess"
+          ]
+        },
+        {
+          "event": "厦门大学数学夏令营 2024",
+          "participation": "explicit",
+          "form": "面试（意向计算数学）",
+          "prompt": "personal",
+          "base": "线性方程组方法比较、特征值、所学课程和常微分方程、其他报名、数学词汇翻译及拼写。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "unknown",
+          "result": "未报个人优营、排位、候补、邮件确认或录取。",
+          "reason": "第一人称讲解算法及抽到的词汇指向真实任务，所学课程和意向方向未指向某项本人工作。",
+          "evidence": [
+            "direction",
+            "linear",
+            "answered",
+            "course",
+            "eng",
+            "others",
+            "guess",
+            "stat",
+            "offer"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "规则和结果分离",
+          "interpretation": "人数与优营效力是作者口径。即使提到“铁offer”，前接一般候补规则，无法对本人赋值。",
+          "evidence": [
+            "stat",
+            "offer"
+          ]
+        }
+      ],
+      "comment_assessment": "该线程没有可见评论。",
+      "evidence": {
+        "camp": {
+          "source": "XH-C8D63BA9F6",
+          "start": 8,
+          "end": 21,
+          "quote": "该项目在2024年有夏令营"
+        },
+        "stat": {
+          "source": "XH-C8D63BA9F6",
+          "start": 65,
+          "end": 100,
+          "quote": "入营140余人，优营40人，优营即录取（需邮件一周内确认是否同意录取）"
+        },
+        "written": {
+          "source": "XH-C8D63BA9F6",
+          "start": 122,
+          "end": 145,
+          "quote": "数分、高代各4题，数学方向有实变和抽代各一题。"
+        },
+        "translation": {
+          "source": "XH-C8D63BA9F6",
+          "start": 171,
+          "end": 224,
+          "quote": "英语文献翻译30min，涉及到Gauss公式中积分路径与积分值无关的那几个等价条件（没记错的话应该是的）。"
+        },
+        "direction": {
+          "source": "XH-C8D63BA9F6",
+          "start": 330,
+          "end": 347,
+          "quote": "老师询问意向方向，本人为计算数学。"
+        },
+        "linear": {
+          "source": "XH-C8D63BA9F6",
+          "start": 351,
+          "end": 383,
+          "quote": "如何求解线性方程组\nGauss、jacobi、G-S、SOR方法"
+        },
+        "answered": {
+          "source": "XH-C8D63BA9F6",
+          "start": 403,
+          "end": 445,
+          "quote": "笔者十分详细的向老师讲述了矩阵形式、一般表达式、迭代速度、收敛条件、异同点、改进方式"
+        },
+        "course": {
+          "source": "XH-C8D63BA9F6",
+          "start": 507,
+          "end": 528,
+          "quote": "被问到常微分方程学了哪些内容，怎么解常微分"
+        },
+        "eng": {
+          "source": "XH-C8D63BA9F6",
+          "start": 638,
+          "end": 690,
+          "quote": "本人抽到应用数学，矩阵，特征值，误差，闭曲线，双曲线，微分方程，偏导，多项式等（这里笔者还被叫上去拼写）"
+        },
+        "others": {
+          "source": "XH-C8D63BA9F6",
+          "start": 550,
+          "end": 558,
+          "quote": "还报了哪些夏令营"
+        },
+        "guess": {
+          "source": "XH-C8D63BA9F6",
+          "start": 847,
+          "end": 877,
+          "quote": "笔者面试虽然问的少且简单（可能因为笔试答的好老师就随便问问）"
+        },
+        "offer": {
+          "source": "XH-C8D63BA9F6",
+          "start": 800,
+          "end": 841,
+          "quote": "优营若有放弃者可依次候补（一般都有🕊️，今年应该是至少五个🕊️），铁offer！！"
+        }
+      }
+    },
+    {
+      "source": "ZH-5326252E3F",
+      "thread_id": "ZH-5326252E3F",
+      "window": 3,
+      "title": "保研经验总结：从末流985到复旦数院应用统计",
+      "year_metadata": 2020,
+      "sha": "4f27616287f1b87ae45cb96519a93a2af3bd08d061dcfa3cb4122ba193264f25",
+      "text_sha256": "cf439178fd33c0775d9c714645e5371ccd51306ca8f1f32ace52cdcab5a69c24",
+      "n_chars": 2873,
+      "n_comments": 0,
+      "comment_index": [],
+      "summary": "同一作者明确把四个项目都放在参营且通过一栏，题目披露精度不同。市创是个人背景，未见被任何考官追问。",
+      "gates": [
+        {
+          "event": "中科院数学与系统科学研究院统计学硕夏令营",
+          "participation": "explicit",
+          "form": "5月远程面试（含纸笔作答与英语）",
+          "prompt": "personal",
+          "base": "曲面切线、极限、正定矩阵和特征值证明。由成绩单追问波方程和偏微分方程定义，再按专业问中心极限定理及其应用，含英文文献。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "6月收到通过通知，不能拆为各题或英语单独通过。",
+          "reason": "亲历且有回答片段。成绩单与统计专业明确触发追问，未点名市创。“应用”不意味着要求介绍项目。",
+          "evidence": [
+            "passed",
+            "amss",
+            "proof",
+            "pde",
+            "clt",
+            "pass_amss",
+            "project"
+          ]
+        },
+        {
+          "event": "上海财经大学统计与管理学院应统专硕夏令营",
+          "participation": "supported",
+          "form": "远程面试",
+          "prompt": "format",
+          "base": "现场随机抽数分或高代、概率、数理统计、算法、英语。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "本人参营且通过。",
+          "reason": "个人清单和唯一考核形式支持参加，话语停在抽题结构，不能指定个人抽中了哪道。",
+          "evidence": [
+            "passed",
+            "sufe"
+          ]
+        },
+        {
+          "event": "上海交通大学数学科学学院应统专硕夏令营",
+          "participation": "supported",
+          "form": "面试",
+          "prompt": "examples",
+          "base": "对称阵乘积、假设检验两类错误、广义积分等具体题例。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "本人参营且通过。",
+          "reason": "面试叙述与个人清单相符，题干置于“问题举例”，不保证逐题亲历。比例是作者概括。",
+          "evidence": [
+            "passed",
+            "sjtu"
+          ]
+        },
+        {
+          "event": "复旦大学数学科学学院应统专硕夏令营",
+          "participation": "supported",
+          "form": "远程面试（纸笔作答）",
+          "prompt": "format",
+          "base": "数分、高代、概率统计抽题。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "本人参营且通过。",
+          "reason": "参营清单和唯一形式支持个人参加。无个人题干，不能再计一场独立笔试。",
+          "evidence": [
+            "passed",
+            "fudan"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "同人背景和去向",
+          "interpretation": "市创仅有统计模型方向，未披露本人操作。选择复旦应统单独记，未报预推免。其余三项通过不能据此改成失败。",
+          "evidence": [
+            "project",
+            "passed",
+            "later"
+          ]
+        },
+        {
+          "label": "其余五项",
+          "interpretation": "人大统院、人大统计与大数据研究院和清华统计中心初审未过，南开统数及人大数学初审过而未参加。看到别处试题不代表亲历。",
+          "evidence": [
+            "no1",
+            "no2",
+            "no3",
+            "no4",
+            "no5"
+          ]
+        }
+      ],
+      "comment_assessment": "该线程没有可见评论。",
+      "evidence": {
+        "project": {
+          "source": "ZH-5326252E3F",
+          "start": 110,
+          "end": 147,
+          "quote": "项目： 市创一项，统计模型相关英语： 四级557 六级488无论文及实习。"
+        },
+        "passed": {
+          "source": "ZH-5326252E3F",
+          "start": 937,
+          "end": 1016,
+          "quote": "参营且通过： 1.中科院数学与系统科学研究院统计学硕2.上海财经大学统计与管理学院应统专硕3.上海交通大学数学科学学院应统专硕4.复旦大学数学科学学院应统专硕"
+        },
+        "amss": {
+          "source": "ZH-5326252E3F",
+          "start": 1034,
+          "end": 1094,
+          "quote": "今年数学所的招生放在了5月，那时我的复习还不是很完善，匆匆参加远程面试。说是面试，其实就是笔试。连续问好几道题让写在纸上"
+        },
+        "proof": {
+          "source": "ZH-5326252E3F",
+          "start": 1095,
+          "end": 1166,
+          "quote": "第一道，数分：和曲面切线有关的一个证明；第二道，数分：极限相关的一个证明；第三道，高代：正定矩阵的一个证明；第四道，高代：特征值相关一个证明。"
+        },
+        "pde": {
+          "source": "ZH-5326252E3F",
+          "start": 1182,
+          "end": 1230,
+          "quote": "一个老师看着成绩单说了一句：哦你学过偏微分是吧，就问你个最简单的吧：波方程的一般形式，我说我忘了"
+        },
+        "clt": {
+          "source": "ZH-5326252E3F",
+          "start": 1317,
+          "end": 1377,
+          "quote": "你们那有个中心极限定理是吧，你叙述一遍，然后说下在数理统计的应用。 然后再加上一个英语面试（读英文文献并翻译）就结束了。"
+        },
+        "pass_amss": {
+          "source": "ZH-5326252E3F",
+          "start": 1414,
+          "end": 1438,
+          "quote": "我以为我肯定凉了，不过6月还是收到了通过的通知。"
+        },
+        "sufe": {
+          "source": "ZH-5326252E3F",
+          "start": 1648,
+          "end": 1729,
+          "quote": "今年只有远程面试，形式是现场随机抽题，数分/高代一道，概率论一道，数理统计一道，算法一道（大一c++难度），英语问题一道。整体难度还好，整个夏令营体验也还算不错。"
+        },
+        "sjtu": {
+          "source": "ZH-5326252E3F",
+          "start": 1864,
+          "end": 1992,
+          "quote": "上交的面试中，老师问的题还是挺多的，而且需要快速回答，涉及数分高代40%，概率统计40%，成绩单上的专业课20%。问题举例：两个对称阵的乘积是否还是对称阵，为什么假设检验要控制犯第一类错误的概率而不是第二类，以及广义积分和特征值相关的证明，随机过程相关等等"
+        },
+        "fudan": {
+          "source": "ZH-5326252E3F",
+          "start": 2195,
+          "end": 2244,
+          "quote": "今年也是只有远程面试，而且又是一个看似是面试的笔试，老师会抽数分高代概率统计题来问，用纸写好回答。"
+        },
+        "later": {
+          "source": "ZH-5326252E3F",
+          "start": 2304,
+          "end": 2339,
+          "quote": "预推免的话，当时躺尸太久水平下滑严重，就没报了。 我最终选择了复旦应统"
+        },
+        "no1": {
+          "source": "ZH-5326252E3F",
+          "start": 360,
+          "end": 385,
+          "quote": "初审未通过： 1.中国人民大学统计学院应用统计专硕"
+        },
+        "no2": {
+          "source": "ZH-5326252E3F",
+          "start": 523,
+          "end": 551,
+          "quote": "2.中国人民大学统计与大数据研究院应用统计专硕未通过原因"
+        },
+        "no3": {
+          "source": "ZH-5326252E3F",
+          "start": 660,
+          "end": 678,
+          "quote": "3.清华大学统计学研究中心未通过原因"
+        },
+        "no4": {
+          "source": "ZH-5326252E3F",
+          "start": 799,
+          "end": 823,
+          "quote": "初审通过但未参加：1.南开大学统计与数据科学学院"
+        },
+        "no5": {
+          "source": "ZH-5326252E3F",
+          "start": 866,
+          "end": 937,
+          "quote": "2.中国人民大学数学学院一个挺新的学院，有人大的牌子，未来发展还是比较看好的。我报的是概率论与数理统计，不过他们今年的笔试时间太晚了，故放弃。"
+        }
+      }
+    },
+    {
+      "source": "XH-5E402C7220",
+      "thread_id": "XH-5E402C7220",
+      "window": 3,
+      "title": "保研国科数学 That's When My Life Begins",
+      "year_metadata": 2026,
+      "sha": "e5fce5fd7eec4296c0d41028a48d3355de25a5a484c45871ee256173288dce55",
+      "text_sha256": "c8ac54a6140068c6931396988d9db097c2120ad1d00e64666529ad8bd1092569",
+      "n_chars": 1055,
+      "n_comments": 15,
+      "comment_index": [
+        {
+          "source": "XH-5E402C7220:comment-0001",
+          "sha": "3c465f78858a6d7bee56d72421da5f8171ba549c24da0248849796861d66263d",
+          "text_sha256": "58e4036ce2c6d05dba1de576f211a2a20ee4beb326e3ec7a77ca12756d1e6c50"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0002",
+          "sha": "f0e163e5cfa2242ac9fda18b3ccc5303e3b0eb6e4d8c1653debbb37935d558f5",
+          "text_sha256": "990c611f9378641c6642570980867b8d4e2c3edb2b88fa6761ffc61dc6c43f86"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0003",
+          "sha": "e9b487a73aef6e9bdda5b674fa8e41f9ad2503d8f8b4a88df519216b1534cf3c",
+          "text_sha256": "3c503f731244e5e89620e2971d0b626a7b3db07fe292df3e1649a4c83531787f"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0004",
+          "sha": "6c79342b86503e7732979336c65957df795de62cc1bae3d43cb41770b49588d7",
+          "text_sha256": "f85bd8f0aa3805e38e12cb01f56e09acdfd38e399263d924e81a54c17082e227"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0005",
+          "sha": "2b73450d2935fd761694f86c3374c697ecb5a59500dd575a74734357dfb679cb",
+          "text_sha256": "ced3f6ee5f4165cf9a31ab64fb17c4b8de0c09e68d23b57e451544ef43509d0a"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0006",
+          "sha": "78bfdfe65c8325c329ebe87df7d44466014d0664dc8b7c268a6d5cf6b91a2f53",
+          "text_sha256": "a9737021a57088cf64f035dad145f9fd934a21a6ca2922a9b8268801f9c00bda"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0007",
+          "sha": "11610d936eb43c2b34542dd33366cf9b9eb4db245affad11d523055d67e8f78b",
+          "text_sha256": "00f16a007f11a768deff13ed950d6d16027cd18d780dccf9848acf39fe3324a5"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0008",
+          "sha": "9a688467057bd807ba5aed69391ad2dfd0b4b46e42607e203dde70724023adfe",
+          "text_sha256": "aa39aff1519a793e0739195a7cce56c0b5daf71b814617d6209d1bb70508ff6e"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0009",
+          "sha": "2b73450d2935fd761694f86c3374c697ecb5a59500dd575a74734357dfb679cb",
+          "text_sha256": "ced3f6ee5f4165cf9a31ab64fb17c4b8de0c09e68d23b57e451544ef43509d0a"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0010",
+          "sha": "353610f63d91136845af0849820d4325d82f6ea39930741d86ba46a44b3eafc0",
+          "text_sha256": "f2d803e833cf4b4b02a8c87ac551996ce27fb90c1db57784d9ed2791d22a3af0"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0011",
+          "sha": "1ee5c50cb50070db31a2ec6343c854a37ccd319e51ee8143be202956f56ff607",
+          "text_sha256": "b9c07fb0c408f5ca885a134026cb20e2dac5c23a88090f221177ad5bbadf2932"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0012",
+          "sha": "0f811e4b3e85432db75ae336c15ce77b95c567c95e311db07907e387af81c1d4",
+          "text_sha256": "04d39696ee7a07d9048369cacff34d88380cbccafbeb0614bb6ff8a7f0a5d312"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0013",
+          "sha": "c991c9ca6a77b7c210b5fd35e890bbe3af79b1e1644e49fb25885e17f0c6e05a",
+          "text_sha256": "f48293fdb16d36fa0514ae1b8c6f0c828debf06477f10789a5607edf7da8c736"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0014",
+          "sha": "86338816bdc52bcf4bb135e42b99900f18e03c4760f58696b80a38fb03adaf0a",
+          "text_sha256": "f8e079b3bfefc1e0aa1f9cc7f21e06494aadb734f718e8270c3794a62b8d3c81"
+        },
+        {
+          "source": "XH-5E402C7220:comment-0015",
+          "sha": "206ea00421937ed4b2d7103c4a7b11c55eaf0048b9a31ae56c0d94265abb3d84",
+          "text_sha256": "eadf354994baed87b1dcfcef0fb0354d65215c18e6b79d6173c677722c679aa6"
+        }
+      ],
+      "summary": "三处正式考核可定位。数学院所、通道和阶段必须分开，另有两处交流及六处放弃。",
+      "gates": [
+        {
+          "event": "中国科学院数学与系统科学研究院春令营",
+          "participation": "explicit",
+          "form": "线上笔试",
+          "prompt": "missing",
+          "base": "未披露题目。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "component",
+          "result": "本人笔试通过。",
+          "reason": "同一活动后续面试失败不改变本关。",
+          "evidence": [
+            "direction",
+            "amss"
+          ]
+        },
+        {
+          "event": "中国科学院数学与系统科学研究院春令营",
+          "participation": "explicit",
+          "form": "线下面试",
+          "prompt": "missing",
+          "base": "未披露题目。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "component",
+          "result": "本人面试被刷。",
+          "reason": "清楚指名具体环节，不能挪给国科大数院。",
+          "evidence": [
+            "amss"
+          ]
+        },
+        {
+          "event": "中国科学院大学数学科学学院预推免",
+          "participation": "explicit",
+          "form": "面试",
+          "prompt": "missing",
+          "base": "未披露题目。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "面试次日收到该预推免 offer。",
+          "reason": "叙述紧邻且点明校院，未说明单项分数或是否最终报到。",
+          "evidence": [
+            "ucas",
+            "later"
+          ]
+        },
+        {
+          "event": "华东师范大学数学科学学院（活动子类未明）",
+          "participation": "explicit",
+          "form": "笔试",
+          "prompt": "missing",
+          "base": "未披露题目。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "unknown",
+          "result": "不明。",
+          "reason": "只做笔试不能推出未过、主动退出或本来只有笔试。",
+          "evidence": [
+            "ecnu"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "交流和放弃",
+          "interpretation": "山大交流不招生，南开日常问答置于相同语境，均排除。复旦、南科、同济、山大预推免、川大及南师另列入营放弃，南师提线上面试但未交代到场。",
+          "evidence": [
+            "exchange",
+            "decline1",
+            "decline2"
+          ]
+        },
+        {
+          "label": "工作与后续",
+          "interpretation": "校级大创属于背景，没点明作者行动，也无考官询问。导师让读文献是后续要求。缺失附图使未入营总量不能还原。",
+          "evidence": [
+            "profile",
+            "later",
+            "missing"
+          ]
+        }
+      ],
+      "comment_assessment": "多为祝贺、咨询方向和竞赛。没有可归给作者的考核补叙。",
+      "evidence": {
+        "missing": {
+          "source": "XH-5E402C7220",
+          "start": 64,
+          "end": 77,
+          "quote": "没有入的营更多，完整见P3"
+        },
+        "profile": {
+          "source": "XH-5E402C7220",
+          "start": 194,
+          "end": 205,
+          "quote": "和一个混经历的校级大创"
+        },
+        "direction": {
+          "source": "XH-5E402C7220",
+          "start": 235,
+          "end": 285,
+          "quote": "以下投递的都是数学0701的学硕或直博，如果要求选择二级学科的话都选了概率论与数理统计070103."
+        },
+        "amss": {
+          "source": "XH-5E402C7220",
+          "start": 293,
+          "end": 338,
+          "quote": "入营且参加：\n1.中国科学院数学与系统科学研究院(春令营)\n通过线上笔试，但线下面试被刷了"
+        },
+        "exchange": {
+          "source": "XH-5E402C7220",
+          "start": 339,
+          "end": 413,
+          "quote": "2.山东大学数学学院(中心校区)(交流营)\n没有招生效力，纯参观交流\n3.南开大学数学科学学院(交流营)\n同样是交流参观，老师问了5分钟日常就结束了"
+        },
+        "ucas": {
+          "source": "XH-5E402C7220",
+          "start": 414,
+          "end": 452,
+          "quote": "4.中国科学院大学数学科学学院(预推免)\n面试结束的第二天就收到了offer"
+        },
+        "ecnu": {
+          "source": "XH-5E402C7220",
+          "start": 459,
+          "end": 479,
+          "quote": "5.华东师范大学数学科学学院\n只做了笔试"
+        },
+        "decline1": {
+          "source": "XH-5E402C7220",
+          "start": 494,
+          "end": 594,
+          "quote": "入营但放弃：\n1.复旦大学上海数学与交叉学科研究院\n和国科大数院预推免考核时间冲突\n2.南方科技大学数学系\n第二批补录入营，当时已有国科大offer\n3.同济大学数学科学学院\n和华师的考核时间完全重合"
+        },
+        "decline2": {
+          "source": "XH-5E402C7220",
+          "start": 595,
+          "end": 696,
+          "quote": "4.山东大学数学学院（中心校区）(预推免)\n已有国科大offer且不包食宿，故放弃\n5.四川大学数学学院\n太远了，而且是入营400+的大海营[抓狂R]\n6.南京师范大学数学科学学院\n线上面试，后来放弃了"
+        },
+        "later": {
+          "source": "XH-5E402C7220",
+          "start": 872,
+          "end": 924,
+          "quote": "我拟录取导师也说，国科大那边对于学生毕业要求还是比较高的，让我大四就开始学一些后续课程，并且跟着看文章。"
+        }
+      }
+    },
+    {
+      "source": "ZH-35419A14E2",
+      "thread_id": "ZH-35419A14E2",
+      "window": 3,
+      "title": "中科院夏令营经验贴",
+      "year_metadata": 2019,
+      "sha": "8da32259d8dedd4fc7273a1f5788c8e9bb672cf626ef98f7a17cfedd3cac0f9d",
+      "text_sha256": "d62d6f4a862b554b944a0b4ebfd9ec3fca306265f76d61e07ccd5fb08c36b5c3",
+      "n_chars": 1263,
+      "n_comments": 19,
+      "comment_index": [
+        {
+          "source": "ZH-35419A14E2:comment-0001",
+          "sha": "3f6098afeb691f7cdd96442baf512052cd0049a0901fe40cccf3088e2726c845",
+          "text_sha256": "4431284b6bc0fb270db195db25feebfeff255274722d5910132dd15f8e3055e1"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0002",
+          "sha": "eb6f69e6b42a7e4b6dd13916c77874b28ff3e413520569fee27e7935b20e248d",
+          "text_sha256": "c0f5eb32abe5d7aac6754cb91da0cf8fafd48f574b6462f545c3079a41a267d9"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0003",
+          "sha": "1c13acbf297ccc69e5dd6cd2f58d9591a162f7cb063518aedec128f354bf684c",
+          "text_sha256": "e1b1c1fbadd69f120459fb37720a87f80e7bdd2efcec353d7654d7c4fe04f8ae"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0004",
+          "sha": "b2a004995ab8e0eb08e97f4282c929998e54dbe859ac2ac01fca4ba5a7b2a22a",
+          "text_sha256": "369a377ffcc67f6163385bb6886a97a742a6044f3ef8625dbfc8ef35aa429b46"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0005",
+          "sha": "478361237f6d1f22756e32856c78c3ce80850d09c58666c763f31f7cc33346fb",
+          "text_sha256": "acdf204982552bcad85b78313c0996f5e17f393e94e3054af826b8d81532f9d3"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0006",
+          "sha": "6b8590d7f577f78e1ef594b01b6f4d3238880314b1638be0ab7ba44657438911",
+          "text_sha256": "37e4d93b43d4b119d2d6ac04a63c975e0ce191404eb87131a6d2b671b0ea0765"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0007",
+          "sha": "c57ffd48bae65fd15a9b4c8fdb48c55fc7fde67c7f841651ca7f7652f2a273c2",
+          "text_sha256": "16114ec4ac98259a90b4bb5d937ba43c72c316a4ecd727186ce481499ada5d34"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0008",
+          "sha": "6fbf3752ca0cecacb376ae799b1ec94bf81895b245a7c0244b3682768e58a632",
+          "text_sha256": "f401373c78011e1962b27d0168a881fe73ad6e6abe83d5ff67eb1c820e8103bf"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0009",
+          "sha": "6c7b976834033633eef8d68e3d284099527c564c31e7ee0df08cfa73383abe49",
+          "text_sha256": "209a4eec506e62f240693b021141ef68e4f81625d5f40cc29daa05a2497dfa9a"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0010",
+          "sha": "eadae893003cbbc356e63cb5a03d8e697b6e47506934776f73c66d25240901cd",
+          "text_sha256": "a37471a4fea67e8c8a27e25c0994312c346abc9da259c152ab8c3c3784e93fca"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0011",
+          "sha": "5e05a6b1f517d561b2d9a4784ffa7bb3ecb49526783f9a4b126131e4731e6b1a",
+          "text_sha256": "fb1afb40041c1e6ff777cd2a4a0c918371a7496074b4457a77276da0d888e17e"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0012",
+          "sha": "751801b43d25006f1625be6d7b49e4aa0d641516f9197c5cec031e6c179e6fa7",
+          "text_sha256": "e3435f4a46906a4efeab9d601601a0a66d4c2d6e0aeb87522ee8d78bcc011496"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0013",
+          "sha": "c8a7fbf728e8a1b103aa0cc66187f0bdac81cf7bb8a3162124f978883b6a7573",
+          "text_sha256": "af810d49b513026b92759f9a52f608e2ca10c377ecd357ea0f95c654f2fe1f41"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0014",
+          "sha": "5be33f82ff1ac82b93131a604b710daa188f79cd609ac43589b04ff1f64873b8",
+          "text_sha256": "bc34ceaafed6663e45cbcadcfb04da56b5378c5316a612617d2d02c3f60a6503"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0015",
+          "sha": "98598d3d5695aa165b94057d539cb4e888b92150c526428121667c4f88563467",
+          "text_sha256": "0bcb8a68e59fb88f2d1d0e0f7c283ac119349efa60cee6f66ec4b1a94abde577"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0016",
+          "sha": "a95d4dd0474aafee338e147b2ac9234b53a23729c0d23e3bc0130abcc542507b",
+          "text_sha256": "76ec831b0f9eee8c76572dffaa6076287d87880941b8e816aec02ba118609cf1"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0017",
+          "sha": "8be10f1f14f698e937bfce96289ab5ab51ea0ed6c4e54db5f3b2b130e4c0c91b",
+          "text_sha256": "e71b5bb32782d5a7279716587f8e163f66df615479ce5e81eaa2aed06ae73940"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0018",
+          "sha": "113aea6dbaa667bcb19c9162d7a70da6e5942cabc16b4a593e1b122f1433b8e3",
+          "text_sha256": "f3c3f35c9bd8682b3b51a821dd01b79cd14b87a82013901217a7d3e41f2395f6"
+        },
+        {
+          "source": "ZH-35419A14E2:comment-0019",
+          "sha": "4d14e33b6d27ac646ca713e09d68d86efbd25a05bf7562d0391a5363a9b1625c",
+          "text_sha256": "e5fce792bd16c4e7efd78d203e5c4661723e9304f3cd97ab4e29ea35ce17fbf7"
+        }
+      ],
+      "summary": "自述参加过多个夏令营，上微所流程可作制度描述。缺少把该面试和科研问答明确连到本人的事件证据。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "保留为较弱候选",
+          "interpretation": "亲身经历过多个营、举上微所为例且有人来问微所经验，支持熟悉该流程甚至可能亲历，未明说本人参加该所面试。没有本人同关结果。",
+          "evidence": [
+            "experience",
+            "interview",
+            "comment",
+            "timing"
+          ]
+        },
+        {
+          "label": "排除个人工作题",
+          "interpretation": "科研竞赛问答是流程名，说明角色和贡献是建议。两者合用也不产生一次向作者提问、某项工作或本人作答。评论他人的入营不外推。",
+          "evidence": [
+            "prep",
+            "work",
+            "reader"
+          ]
+        }
+      ],
+      "comment_assessment": "有作者键前缀相符者提微所经验，仍无本人题目。另有读者报两个营进一个，只是他人的初审。",
+      "evidence": {
+        "experience": {
+          "source": "ZH-35419A14E2",
+          "start": 58,
+          "end": 84,
+          "quote": "因为参加了多个院校研所夏令营，这里仅以中科院作示范。"
+        },
+        "prep": {
+          "source": "ZH-35419A14E2",
+          "start": 557,
+          "end": 602,
+          "quote": "可以用xmind做逻辑梳理，最终目的还是在于说明自己担任的角色、做出的贡献及工作中的亮点。"
+        },
+        "interview": {
+          "source": "ZH-35419A14E2",
+          "start": 860,
+          "end": 895,
+          "quote": "以上微所为例，其考核方式简单明了，通过了初审后只有面试一个主要考核环节"
+        },
+        "work": {
+          "source": "ZH-35419A14E2",
+          "start": 951,
+          "end": 980,
+          "quote": "自我介绍-英文文献朗读并实时翻译-专业课问答-科研竞赛问答"
+        },
+        "timing": {
+          "source": "ZH-35419A14E2",
+          "start": 1006,
+          "end": 1019,
+          "quote": "不同学校宣布优营的时间不一"
+        },
+        "comment": {
+          "source": "ZH-35419A14E2:comment-0008",
+          "start": 20,
+          "end": 31,
+          "quote": "有三两知友问询微所经验"
+        },
+        "reader": {
+          "source": "ZH-35419A14E2:comment-0002",
+          "start": 20,
+          "end": 44,
+          "quote": "现在刚查到中科院入营通过，而且仅报了两个通过一个"
+        }
+      }
+    },
+    {
+      "source": "ZH-5C6735B389",
+      "thread_id": "ZH-5C6735B389",
+      "window": 3,
+      "title": "保研之厦门大学夏令营",
+      "year_metadata": 2019,
+      "sha": "f408cad64ff9edfc1b1ca0a152722d5c414c844764d8180cd87816e131b5075c",
+      "text_sha256": "be555d99123592094923f22ab741db8fde99312cec5f9427e91ccf27d615a9b0",
+      "n_chars": 2085,
+      "n_comments": 0,
+      "comment_index": [],
+      "summary": "厦大经济学院本人笔试、英文面试和专业小组面试清楚。小组讨论用的是现场给定材料，作者明报该营未通过。",
+      "gates": [
+        {
+          "event": "厦门大学经济学院夏令营（作者称去年）",
+          "participation": "explicit",
+          "form": "笔试",
+          "prompt": "format",
+          "base": "全英文，数学、英语和专业课。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "该营未通过，哪一项扣分未知。",
+          "reason": "本人考后感受不单独当笔试结果。",
+          "evidence": [
+            "camp",
+            "test",
+            "mood",
+            "outcome"
+          ]
+        },
+        {
+          "event": "厦门大学经济学院夏令营（作者称去年）",
+          "participation": "explicit",
+          "form": "英文面试",
+          "prompt": "format",
+          "base": "与老师英语交谈，未报个人题干。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "该营未通过，单项未知。",
+          "reason": "本人交谈应对有叙述，专业面试另场。",
+          "evidence": [
+            "camp",
+            "english",
+            "outcome"
+          ]
+        },
+        {
+          "event": "厦门大学经济学院夏令营（作者称去年）",
+          "participation": "explicit",
+          "form": "专业小组面试",
+          "prompt": "personal",
+          "base": "30分钟阅读 OPEC 和油价相关文章，五人交流。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "event",
+          "result": "该营未通过，单项未知。",
+          "reason": "题材可识别，现场阅读和集体应答有据。没有本人既往工作，也不能把整组的话当作本人逐字回答。",
+          "evidence": [
+            "camp",
+            "material",
+            "topic",
+            "group",
+            "outcome"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "另有去处",
+          "interpretation": "结尾回顾确认本营未过；自称当时已有学上，学校和具体状态均不补。档案年 2019，只能按“去年”推测为 2018。",
+          "evidence": [
+            "camp",
+            "mood",
+            "outcome"
+          ]
+        }
+      ],
+      "comment_assessment": "该线程没有可见评论。",
+      "evidence": {
+        "camp": {
+          "source": "ZH-5C6735B389",
+          "start": 104,
+          "end": 130,
+          "quote": "这篇是我去年参加的第四个夏令营——厦门大学经济学院。"
+        },
+        "test": {
+          "source": "ZH-5C6735B389",
+          "start": 974,
+          "end": 1001,
+          "quote": "笔试:考数学！考英语！考专业课！而且是全部都是全英文！"
+        },
+        "mood": {
+          "source": "ZH-5C6735B389",
+          "start": 1085,
+          "end": 1098,
+          "quote": "所以考完笔试出来就觉得很凉"
+        },
+        "english": {
+          "source": "ZH-5C6735B389",
+          "start": 1268,
+          "end": 1328,
+          "quote": "第二天面试，英文和专业课还分开面试了！我的天，搞得我异常紧张！不过英语感觉整体和老师聊的还好，听不懂的我猜一猜然后也乱扯"
+        },
+        "material": {
+          "source": "ZH-5C6735B389",
+          "start": 1329,
+          "end": 1368,
+          "quote": "下午的专业面试，每个人拉进去看英文材料30分钟，然后分组拉去面试对材料进行交流"
+        },
+        "topic": {
+          "source": "ZH-5C6735B389",
+          "start": 1373,
+          "end": 1428,
+          "quote": "那篇文章，我真的一点都没有看懂，讲的是什么OPEC还有什么美国俄罗斯沙特阿拉伯一堆人关于石油价格搞来搞去的事情"
+        },
+        "group": {
+          "source": "ZH-5C6735B389",
+          "start": 1453,
+          "end": 1492,
+          "quote": "一组五个人都很和谐，大家谁也不反驳谁，就顺着一个正确的大方向，反复变个说法重复"
+        },
+        "outcome": {
+          "source": "ZH-5C6735B389",
+          "start": 2035,
+          "end": 2054,
+          "quote": "肯定是没有通过嘛，不过当时已经有学上啦"
+        }
+      }
+    },
+    {
+      "source": "XH-202B7AFE17",
+      "thread_id": "XH-202B7AFE17",
+      "window": 4,
+      "title": "2026年水货数学师范生保研全流程记录贴",
+      "year_metadata": 2026,
+      "sha": "b728d4dfc3a1dd03111409abaee537f38d92fc5849522533efbf770cfd6a8bd9",
+      "text_sha256": "6e33e619367495af2778cd5a49104a88555478b9708caa1506294edc6354d680",
+      "n_chars": 1088,
+      "n_comments": 4,
+      "comment_index": [
+        {
+          "source": "XH-202B7AFE17:comment-0001",
+          "sha": "8c316162222bc3cca3cde3ef095e10bf2fa00ee9a5df840bbac2cbd993bfd946",
+          "text_sha256": "9ac4978aada34d8dbe326c58d8ea5b551cd3566cf647aa199b53248df28e1566"
+        },
+        {
+          "source": "XH-202B7AFE17:comment-0002",
+          "sha": "22f51e05877695c8eacffd475a69cc1993635cbbeedef47116db5b185fee409d",
+          "text_sha256": "89566f52c8c55677a0d96a10161df20b880f379e5bf76a7eb668322e109df607"
+        },
+        {
+          "source": "XH-202B7AFE17:comment-0003",
+          "sha": "eaa27f93f9666890fe969ad39543da85219e88e6a9871f403ca9ce0ff471ce1c",
+          "text_sha256": "f70a2ae9f1cf03de370fa0f9cf0dcb678012a6e0218256a512f4b1310a131c89"
+        },
+        {
+          "source": "XH-202B7AFE17:comment-0004",
+          "sha": "6b1d06891d02debfbadb577b8ed96d113e393fcc185bed85381af03161db4674",
+          "text_sha256": "ade3b7d026ab80742d3f55a92a54fbf57481ec7ba88e2da17bf44671b3bb1052"
+        }
+      ],
+      "summary": "56 条分活动的申请或机会，结果和入围信息密集。无本人具体笔面试叙述，也无题目、个人工作和逐关作答。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "夏令营",
+          "interpretation": "入营14。优营5项为明确个人活动结果，高位候补1项，支持经历过某种评选，但不能锁定个人笔面试。无效力4项是活动属性，没去3项，北理工经济学院金融仅列入营。另有8项未入营。",
+          "evidence": [
+            "h0",
+            "h1",
+            "L3",
+            "L4",
+            "L5",
+            "L6",
+            "L7",
+            "L8",
+            "L9",
+            "L10",
+            "L11",
+            "L12",
+            "L13",
+            "L14",
+            "L15",
+            "L16",
+            "h16"
+          ]
+        },
+        {
+          "label": "预推免",
+          "interpretation": "入面19，其中13项标没去，余6项仅未标。未标与没去的对照可以支持可能参加，但不足以断言。被拒15项未明哪关。夏令营结果不能填到同项目预推免，例如北师数院、武大应用数学中心。",
+          "evidence": [
+            "h25",
+            "h26",
+            "L28",
+            "L34",
+            "L35",
+            "L37",
+            "L38",
+            "L44",
+            "h46",
+            "L4",
+            "L6"
+          ]
+        },
+        {
+          "label": "去向未知",
+          "interpretation": "同人异阶段重复出现保留原行，学校名和简称不擅自改写。评论疑问不填值。",
+          "evidence": [
+            "ask"
+          ]
+        }
+      ],
+      "comment_assessment": "询问最后去向，未见答复，无法补出最后选择。",
+      "evidence": {
+        "h0": {
+          "source": "XH-202B7AFE17",
+          "start": 0,
+          "end": 6,
+          "quote": "夏令营情况："
+        },
+        "h1": {
+          "source": "XH-202B7AFE17",
+          "start": 7,
+          "end": 10,
+          "quote": "入营："
+        },
+        "h16": {
+          "source": "XH-202B7AFE17",
+          "start": 294,
+          "end": 298,
+          "quote": "未入营："
+        },
+        "h25": {
+          "source": "XH-202B7AFE17",
+          "start": 423,
+          "end": 429,
+          "quote": "预推免情况："
+        },
+        "h26": {
+          "source": "XH-202B7AFE17",
+          "start": 430,
+          "end": 433,
+          "quote": "入面："
+        },
+        "h46": {
+          "source": "XH-202B7AFE17",
+          "start": 781,
+          "end": 784,
+          "quote": "被拒："
+        },
+        "L3": {
+          "source": "XH-202B7AFE17",
+          "start": 11,
+          "end": 34,
+          "quote": "北航-人文社会科学学院-学科教学（数学）-优营"
+        },
+        "L4": {
+          "source": "XH-202B7AFE17",
+          "start": 35,
+          "end": 56,
+          "quote": "北师-数学科学学院-学科教学（数学）-优营"
+        },
+        "L5": {
+          "source": "XH-202B7AFE17",
+          "start": 57,
+          "end": 80,
+          "quote": "北师-未来教育学院-学科教学（数学）-高位候补"
+        },
+        "L6": {
+          "source": "XH-202B7AFE17",
+          "start": 81,
+          "end": 102,
+          "quote": "武大-湖北国家应用数学中心-数据科学-优营"
+        },
+        "L7": {
+          "source": "XH-202B7AFE17",
+          "start": 103,
+          "end": 122,
+          "quote": "北理工-数学与统计学院-数据科学-优营"
+        },
+        "L8": {
+          "source": "XH-202B7AFE17",
+          "start": 123,
+          "end": 134,
+          "quote": "北理工-经济学院-金融"
+        },
+        "L9": {
+          "source": "XH-202B7AFE17",
+          "start": 135,
+          "end": 152,
+          "quote": "山大-金融研究院-应用统计-无效力"
+        },
+        "L10": {
+          "source": "XH-202B7AFE17",
+          "start": 153,
+          "end": 172,
+          "quote": "山大-数学与统计学院-应用统计-无效力"
+        },
+        "L11": {
+          "source": "XH-202B7AFE17",
+          "start": 173,
+          "end": 192,
+          "quote": "中南-数学与统计学院-应用统计-无效力"
+        },
+        "L12": {
+          "source": "XH-202B7AFE17",
+          "start": 193,
+          "end": 213,
+          "quote": "南理工-数学与统计学院-应用统计-无效力"
+        },
+        "L13": {
+          "source": "XH-202B7AFE17",
+          "start": 214,
+          "end": 235,
+          "quote": "中科院-营养与健康研究所-计算生物学-优营"
+        },
+        "L14": {
+          "source": "XH-202B7AFE17",
+          "start": 236,
+          "end": 253,
+          "quote": "北京大学-教育学院-教育专硕-没去"
+        },
+        "L15": {
+          "source": "XH-202B7AFE17",
+          "start": 254,
+          "end": 274,
+          "quote": "大连理工-数学与统计学院-应用统计-没去"
+        },
+        "L16": {
+          "source": "XH-202B7AFE17",
+          "start": 275,
+          "end": 293,
+          "quote": "北交-数学与统计学院-应用统计-没去"
+        },
+        "L18": {
+          "source": "XH-202B7AFE17",
+          "start": 299,
+          "end": 312,
+          "quote": "中科大-管理学院-应用统计"
+        },
+        "L19": {
+          "source": "XH-202B7AFE17",
+          "start": 313,
+          "end": 328,
+          "quote": "西交-数学与统计学院-应用统计"
+        },
+        "L20": {
+          "source": "XH-202B7AFE17",
+          "start": 329,
+          "end": 344,
+          "quote": "华科-管理学院-管理科学与工程"
+        },
+        "L21": {
+          "source": "XH-202B7AFE17",
+          "start": 345,
+          "end": 361,
+          "quote": "中科院-精密测量研究院-应用数学"
+        },
+        "L22": {
+          "source": "XH-202B7AFE17",
+          "start": 362,
+          "end": 377,
+          "quote": "中科院-数学科学学院-应用统计"
+        },
+        "L23": {
+          "source": "XH-202B7AFE17",
+          "start": 378,
+          "end": 392,
+          "quote": "吉大-数学科学学院-应用统计"
+        },
+        "L24": {
+          "source": "XH-202B7AFE17",
+          "start": 393,
+          "end": 406,
+          "quote": "厦大-数学科学学院-统计学"
+        },
+        "L25": {
+          "source": "XH-202B7AFE17",
+          "start": 407,
+          "end": 422,
+          "quote": "天大-管理学院-管理科学与工程"
+        },
+        "L28": {
+          "source": "XH-202B7AFE17",
+          "start": 434,
+          "end": 457,
+          "quote": "中山大学-国优计划-应用统计+学科教学（数学）"
+        },
+        "L29": {
+          "source": "XH-202B7AFE17",
+          "start": 458,
+          "end": 471,
+          "quote": "上财-数学学院-数学-没去"
+        },
+        "L30": {
+          "source": "XH-202B7AFE17",
+          "start": 472,
+          "end": 490,
+          "quote": "南理-数学与统计学院-应用统计-没去"
+        },
+        "L31": {
+          "source": "XH-202B7AFE17",
+          "start": 491,
+          "end": 510,
+          "quote": "中南财-统计与数学学院-应用统计-没去"
+        },
+        "L32": {
+          "source": "XH-202B7AFE17",
+          "start": 511,
+          "end": 528,
+          "quote": "南开-数学科学学院-应用数学-没去"
+        },
+        "L33": {
+          "source": "XH-202B7AFE17",
+          "start": 529,
+          "end": 545,
+          "quote": "中国农业大学-理学院-数学-没去"
+        },
+        "L34": {
+          "source": "XH-202B7AFE17",
+          "start": 546,
+          "end": 564,
+          "quote": "武大-湖北国家应用数学中心-数据科学"
+        },
+        "L35": {
+          "source": "XH-202B7AFE17",
+          "start": 565,
+          "end": 580,
+          "quote": "武大-数学与统计学院-应用统计"
+        },
+        "L36": {
+          "source": "XH-202B7AFE17",
+          "start": 581,
+          "end": 594,
+          "quote": "央财-金融学院-金融-没去"
+        },
+        "L37": {
+          "source": "XH-202B7AFE17",
+          "start": 595,
+          "end": 613,
+          "quote": "北师-数学科学学院-学科教学（数学）"
+        },
+        "L38": {
+          "source": "XH-202B7AFE17",
+          "start": 614,
+          "end": 634,
+          "quote": "北航-人文社会科学学院-学科教学（数学）"
+        },
+        "L39": {
+          "source": "XH-202B7AFE17",
+          "start": 635,
+          "end": 655,
+          "quote": "中南大学-数学与统计学院-应用统计-没去"
+        },
+        "L40": {
+          "source": "XH-202B7AFE17",
+          "start": 656,
+          "end": 673,
+          "quote": "同济-数学科学学院-应用统计-没去"
+        },
+        "L41": {
+          "source": "XH-202B7AFE17",
+          "start": 674,
+          "end": 694,
+          "quote": "上交-教育学院-学科教学（数学）--没去"
+        },
+        "L42": {
+          "source": "XH-202B7AFE17",
+          "start": 695,
+          "end": 712,
+          "quote": "四川大学-数学学院-应用统计-没去"
+        },
+        "L43": {
+          "source": "XH-202B7AFE17",
+          "start": 713,
+          "end": 730,
+          "quote": "四川大学-经济学院-应用统计-没去"
+        },
+        "L44": {
+          "source": "XH-202B7AFE17",
+          "start": 731,
+          "end": 746,
+          "quote": "北理-数学与统计学院-数据科学"
+        },
+        "L45": {
+          "source": "XH-202B7AFE17",
+          "start": 747,
+          "end": 763,
+          "quote": "山大-金融研究院-应用统计-没去"
+        },
+        "L46": {
+          "source": "XH-202B7AFE17",
+          "start": 764,
+          "end": 780,
+          "quote": "山大-经济研究院-应用统计-没去"
+        },
+        "L48": {
+          "source": "XH-202B7AFE17",
+          "start": 785,
+          "end": 794,
+          "quote": "复旦-数学国优计划"
+        },
+        "L49": {
+          "source": "XH-202B7AFE17",
+          "start": 795,
+          "end": 807,
+          "quote": "中山-数学学院-应用统计"
+        },
+        "L50": {
+          "source": "XH-202B7AFE17",
+          "start": 808,
+          "end": 824,
+          "quote": "中山-数学学院（珠海）-应用统计"
+        },
+        "L51": {
+          "source": "XH-202B7AFE17",
+          "start": 825,
+          "end": 837,
+          "quote": "东南-统计学院-应用统计"
+        },
+        "L52": {
+          "source": "XH-202B7AFE17",
+          "start": 838,
+          "end": 847,
+          "quote": "东南-经管院-金融"
+        },
+        "L53": {
+          "source": "XH-202B7AFE17",
+          "start": 848,
+          "end": 859,
+          "quote": "华东师范-数学国优计划"
+        },
+        "L54": {
+          "source": "XH-202B7AFE17",
+          "start": 860,
+          "end": 874,
+          "quote": "苏大-数学科学学院-应用统计"
+        },
+        "L55": {
+          "source": "XH-202B7AFE17",
+          "start": 875,
+          "end": 887,
+          "quote": "南开-统计学院-数据科学"
+        },
+        "L56": {
+          "source": "XH-202B7AFE17",
+          "start": 888,
+          "end": 908,
+          "quote": "厦大-中国能源政策研究院-技术经济与管理"
+        },
+        "L57": {
+          "source": "XH-202B7AFE17",
+          "start": 909,
+          "end": 920,
+          "quote": "央民-理学院-应用统计"
+        },
+        "L58": {
+          "source": "XH-202B7AFE17",
+          "start": 921,
+          "end": 939,
+          "quote": "南师-教师教育学院-学科教学（数学）"
+        },
+        "L59": {
+          "source": "XH-202B7AFE17",
+          "start": 940,
+          "end": 958,
+          "quote": "浙大-数学科学学院-大数据技术与工程"
+        },
+        "L60": {
+          "source": "XH-202B7AFE17",
+          "start": 959,
+          "end": 970,
+          "quote": "南大-应用统计国优计划"
+        },
+        "L61": {
+          "source": "XH-202B7AFE17",
+          "start": 971,
+          "end": 984,
+          "quote": "哈工大-数学学院-应用统计"
+        },
+        "L62": {
+          "source": "XH-202B7AFE17",
+          "start": 985,
+          "end": 997,
+          "quote": "北航-人工智能学院-数学"
+        },
+        "ask": {
+          "source": "XH-202B7AFE17:comment-0002",
+          "start": 0,
+          "end": 8,
+          "quote": "所以最后是去哪了"
+        }
+      },
+      "opportunities": [
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "优营",
+          "raw": "北航-人文社会科学学院-学科教学（数学）-优营",
+          "evidence": [
+            "h0",
+            "h1",
+            "L3"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "优营",
+          "raw": "北师-数学科学学院-学科教学（数学）-优营",
+          "evidence": [
+            "h0",
+            "h1",
+            "L4"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "高位候补",
+          "raw": "北师-未来教育学院-学科教学（数学）-高位候补",
+          "evidence": [
+            "h0",
+            "h1",
+            "L5"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "优营",
+          "raw": "武大-湖北国家应用数学中心-数据科学-优营",
+          "evidence": [
+            "h0",
+            "h1",
+            "L6"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "优营",
+          "raw": "北理工-数学与统计学院-数据科学-优营",
+          "evidence": [
+            "h0",
+            "h1",
+            "L7"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "未另标记",
+          "raw": "北理工-经济学院-金融",
+          "evidence": [
+            "h0",
+            "h1",
+            "L8"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "无效力",
+          "raw": "山大-金融研究院-应用统计-无效力",
+          "evidence": [
+            "h0",
+            "h1",
+            "L9"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "无效力",
+          "raw": "山大-数学与统计学院-应用统计-无效力",
+          "evidence": [
+            "h0",
+            "h1",
+            "L10"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "无效力",
+          "raw": "中南-数学与统计学院-应用统计-无效力",
+          "evidence": [
+            "h0",
+            "h1",
+            "L11"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "无效力",
+          "raw": "南理工-数学与统计学院-应用统计-无效力",
+          "evidence": [
+            "h0",
+            "h1",
+            "L12"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "优营",
+          "raw": "中科院-营养与健康研究所-计算生物学-优营",
+          "evidence": [
+            "h0",
+            "h1",
+            "L13"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "没去",
+          "raw": "北京大学-教育学院-教育专硕-没去",
+          "evidence": [
+            "h0",
+            "h1",
+            "L14"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "没去",
+          "raw": "大连理工-数学与统计学院-应用统计-没去",
+          "evidence": [
+            "h0",
+            "h1",
+            "L15"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "入营",
+          "detail": "没去",
+          "raw": "北交-数学与统计学院-应用统计-没去",
+          "evidence": [
+            "h0",
+            "h1",
+            "L16"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "中科大-管理学院-应用统计",
+          "evidence": [
+            "h0",
+            "h16",
+            "L18"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "西交-数学与统计学院-应用统计",
+          "evidence": [
+            "h0",
+            "h16",
+            "L19"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "华科-管理学院-管理科学与工程",
+          "evidence": [
+            "h0",
+            "h16",
+            "L20"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "中科院-精密测量研究院-应用数学",
+          "evidence": [
+            "h0",
+            "h16",
+            "L21"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "中科院-数学科学学院-应用统计",
+          "evidence": [
+            "h0",
+            "h16",
+            "L22"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "吉大-数学科学学院-应用统计",
+          "evidence": [
+            "h0",
+            "h16",
+            "L23"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "厦大-数学科学学院-统计学",
+          "evidence": [
+            "h0",
+            "h16",
+            "L24"
+          ]
+        },
+        {
+          "stage": "夏令营情况",
+          "entry": "未入营",
+          "detail": "未另标记",
+          "raw": "天大-管理学院-管理科学与工程",
+          "evidence": [
+            "h0",
+            "h16",
+            "L25"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "中山大学-国优计划-应用统计+学科教学（数学）",
+          "evidence": [
+            "h25",
+            "h26",
+            "L28"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "上财-数学学院-数学-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L29"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "南理-数学与统计学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L30"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "中南财-统计与数学学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L31"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "南开-数学科学学院-应用数学-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L32"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "中国农业大学-理学院-数学-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L33"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "武大-湖北国家应用数学中心-数据科学",
+          "evidence": [
+            "h25",
+            "h26",
+            "L34"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "武大-数学与统计学院-应用统计",
+          "evidence": [
+            "h25",
+            "h26",
+            "L35"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "央财-金融学院-金融-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L36"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "北师-数学科学学院-学科教学（数学）",
+          "evidence": [
+            "h25",
+            "h26",
+            "L37"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "北航-人文社会科学学院-学科教学（数学）",
+          "evidence": [
+            "h25",
+            "h26",
+            "L38"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "中南大学-数学与统计学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L39"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "同济-数学科学学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L40"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "上交-教育学院-学科教学（数学）--没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L41"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "四川大学-数学学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L42"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "四川大学-经济学院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L43"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "未另标记",
+          "raw": "北理-数学与统计学院-数据科学",
+          "evidence": [
+            "h25",
+            "h26",
+            "L44"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "山大-金融研究院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L45"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "入面",
+          "detail": "没去",
+          "raw": "山大-经济研究院-应用统计-没去",
+          "evidence": [
+            "h25",
+            "h26",
+            "L46"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "复旦-数学国优计划",
+          "evidence": [
+            "h25",
+            "h46",
+            "L48"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "中山-数学学院-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L49"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "中山-数学学院（珠海）-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L50"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "东南-统计学院-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L51"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "东南-经管院-金融",
+          "evidence": [
+            "h25",
+            "h46",
+            "L52"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "华东师范-数学国优计划",
+          "evidence": [
+            "h25",
+            "h46",
+            "L53"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "苏大-数学科学学院-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L54"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "南开-统计学院-数据科学",
+          "evidence": [
+            "h25",
+            "h46",
+            "L55"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "厦大-中国能源政策研究院-技术经济与管理",
+          "evidence": [
+            "h25",
+            "h46",
+            "L56"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "央民-理学院-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L57"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "南师-教师教育学院-学科教学（数学）",
+          "evidence": [
+            "h25",
+            "h46",
+            "L58"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "浙大-数学科学学院-大数据技术与工程",
+          "evidence": [
+            "h25",
+            "h46",
+            "L59"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "南大-应用统计国优计划",
+          "evidence": [
+            "h25",
+            "h46",
+            "L60"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "哈工大-数学学院-应用统计",
+          "evidence": [
+            "h25",
+            "h46",
+            "L61"
+          ]
+        },
+        {
+          "stage": "预推免情况",
+          "entry": "被拒",
+          "detail": "未另标记",
+          "raw": "北航-人工智能学院-数学",
+          "evidence": [
+            "h25",
+            "h46",
+            "L62"
+          ]
+        }
+      ],
+      "counts": {
+        "夏令营情况/入营/优营": 5,
+        "夏令营情况/入营/高位候补": 1,
+        "夏令营情况/入营/未另标记": 1,
+        "夏令营情况/入营/无效力": 4,
+        "夏令营情况/入营/没去": 3,
+        "夏令营情况/未入营/未另标记": 8,
+        "预推免情况/入面/未另标记": 6,
+        "预推免情况/入面/没去": 13,
+        "预推免情况/被拒/未另标记": 15
+      }
+    },
+    {
+      "source": "XH-9455D293E6",
+      "thread_id": "XH-9455D293E6",
+      "window": 4,
+      "title": "保研边缘人的一路艰辛",
+      "year_metadata": 2025,
+      "sha": "781f3e08e6100bc019d20715d6cf7909cd3bc17c649e3974a1f6425b727c2509",
+      "text_sha256": "756c1c9177059c01c7e39b6ffeff3dfd255ca1b3e4d90ec7983b78d86762013f",
+      "n_chars": 996,
+      "n_comments": 0,
+      "comment_index": [],
+      "summary": "本人复试及名次成立，另有资格测试、英语替代路径、专利、竞赛和直博选择。没有证据说复试问到了专利。",
+      "gates": [
+        {
+          "event": "推免排名后的复试（学校、专业及组织层级未明确）",
+          "participation": "explicit",
+          "form": "复试，笔试或面试形式未知",
+          "prompt": "missing",
+          "base": "未报题目。",
+          "work": {
+            "status": "unreported"
+          },
+          "result_scope": "component",
+          "result": "个人复试第11名，自称成功。",
+          "reason": "复试与名次直接相连，直博是后续选择。仅凭上下文不能限定院校或改写为直博面试录取。",
+          "evidence": [
+            "rank",
+            "exam"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "label": "个人工作和行动",
+          "interpretation": "亲自加入课题组、做实验，在老师和师姐帮助下形成首个成果。上下文支持为一项专利，有加分动机和加分自述。无确切专利名称、角色排序、授权状态、分值或进复试被询问的证据。另有本人为争取加分报名备赛、获国二，赛事名未报。",
+          "evidence": [
+            "work",
+            "bonus",
+            "contest",
+            "exam"
+          ]
+        },
+        {
+          "label": "资格与复试两条量尺",
+          "interpretation": "作者称本校英语测试未过，再考两次雅思从6.5到7，达到自述豁免标准。9月推免排30，名额34。复试11与资格排名不是同一量尺，不能相减当名次改善或归因为专利。",
+          "evidence": [
+            "english",
+            "ielts",
+            "score",
+            "rank",
+            "exam"
+          ]
+        }
+      ],
+      "comment_assessment": "该线程没有可见评论。",
+      "evidence": {
+        "english": {
+          "source": "XH-9455D293E6",
+          "start": 26,
+          "end": 49,
+          "quote": "没能通过本校的英语水平测试，几乎丧失保研资格。"
+        },
+        "work": {
+          "source": "XH-9455D293E6",
+          "start": 132,
+          "end": 210,
+          "quote": "我很早加入了课题组，勤勤恳恳做了很多实验，有一天突然发现可以发一篇专利了，一篇专利可以给保研加分不少，于是在老师和师姐的帮助下我发表了人生中第一个科研产物。"
+        },
+        "bonus": {
+          "source": "XH-9455D293E6",
+          "start": 211,
+          "end": 251,
+          "quote": "本以为有了专利加分就稳了，没想到几乎每个保研的同学都有加分，我这点加分完全不够。"
+        },
+        "contest": {
+          "source": "XH-9455D293E6",
+          "start": 303,
+          "end": 349,
+          "quote": "于是今年我又报名了一个比赛，通过漫长的准备和好几个日夜的熬夜，我最后也过关斩将地拿到了国二。"
+        },
+        "ielts": {
+          "source": "XH-9455D293E6",
+          "start": 380,
+          "end": 436,
+          "quote": "我发现如果我雅思考到7，也可以免水测，于是在今年的七八月，只剩两个月的情况下我考了两次雅思，第一次出分只有6.5"
+        },
+        "score": {
+          "source": "XH-9455D293E6",
+          "start": 551,
+          "end": 573,
+          "quote": "终于我考到7了，这下不会因为英语失去资格了。"
+        },
+        "rank": {
+          "source": "XH-9455D293E6",
+          "start": 618,
+          "end": 654,
+          "quote": "一直到九月中旬，推免排名出来了，我才稍稍松口气，保研34名，我排30名。"
+        },
+        "exam": {
+          "source": "XH-9455D293E6",
+          "start": 674,
+          "end": 719,
+          "quote": "复试前，我导师也给了我详细的指导，我准备得很充分，最后复试成功拿了11名，顺利选择了直博。"
+        }
+      }
+    },
+    {
+      "source": "XH-B4106EAB78",
+      "thread_id": "XH-B4106EAB78",
+      "window": 4,
+      "title": "保研考研两手抓，我走过的11408路线",
+      "year_metadata": 2026,
+      "sha": "b41be5962c1a98c196d6a1219a3aa091f1986e775c5cecab4c70a915f87af453",
+      "text_sha256": "f8b706dbed9fea848bea2af54b914a375551f6ac8973080e8049c5cf2021910b",
+      "n_chars": 403,
+      "n_comments": 7,
+      "comment_index": [
+        {
+          "source": "XH-B4106EAB78:comment-0001",
+          "sha": "c5fee7bb1ff818b69c805cf1f8e12bd0b9a2b605e13b59eba507a1bf727b2fdc",
+          "text_sha256": "eaec6cf10839e6fc84abfcde616d6cc9854a0fc5bf2c58b365d0ef245d90dc7c"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0002",
+          "sha": "e18ea59a196078d4e93a8cbd4dbfbb638aaa748e9d3399ef49c79c4c55c3e6d7",
+          "text_sha256": "4874383c544737d9219e2d9ec56b69808bf19df31ba6a435304b09dee6510822"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0003",
+          "sha": "47adb4e760205df18a3d46cfbc39eb1081ff57e00655ecbf32752c81f9ca1282",
+          "text_sha256": "2baf60ac12446c911e624412b378bca210e7f13750d985efaff05fb08de3f658"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0004",
+          "sha": "5744286d7bb5c027345eea85199b999182aba4f819c0a723506702ffa4c2c45e",
+          "text_sha256": "a2ace31a824ac2e09e048fef350a391ace3d2bcdf8c4a908fdd269b710525c8d"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0005",
+          "sha": "2aa38a007b5d7f4b2cdf0cf65d0ea1ef5d67d435dc72392a45db125229eb4ce0",
+          "text_sha256": "67cfc897f45da62d4064235c763115dc0b10ea20384fa8a4b87b266cd0038a21"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0006",
+          "sha": "c157b785fd39537d590e81aacf902ad2a6082e8a1a9fca321a91af3f3a37fdd1",
+          "text_sha256": "871d435857ef466db5235c5ff7f64d9c1aa2f7660292d2c2b409662899f9e800"
+        },
+        {
+          "source": "XH-B4106EAB78:comment-0007",
+          "sha": "6663c4461a5b5168a328cf57198349d0a1b69490223caf3f1f115dfb02ef08eb",
+          "text_sha256": "1ab8b4ca647002e2c72aaf7f6fd8c696d5f2ebe1f47bb1eed96a97afc2cf668a"
+        }
+      ],
+      "summary": "准备考研期间获得并接受本校保研机会，未说明里面哪项考核、题目或工作。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "接受与放弃",
+          "interpretation": "本校 offer 与接受皆有文本依据，Top2 为备考目标，放弃继续冲刺不等于未被录取。无图时不推具体考研报名、应试经历、保研考核或正式报到。",
+          "evidence": [
+            "offer",
+            "accept"
+          ]
+        },
+        {
+          "label": "身份界限",
+          "interpretation": "评论是候选线索，无法把他人“软院”移作本文作者所属项目。",
+          "evidence": [
+            "other",
+            "private"
+          ]
+        }
+      ],
+      "comment_assessment": "有人提及 seu 和软院，有一条似发帖人称保研经验留待私聊。评论身份不明，不能锁定作者院校、学院或任何考核。",
+      "evidence": {
+        "offer": {
+          "source": "XH-B4106EAB78",
+          "start": 0,
+          "end": 26,
+          "quote": "考研Top2第五个月，我拿到了本校的保研offer。"
+        },
+        "accept": {
+          "source": "XH-B4106EAB78",
+          "start": 163,
+          "end": 234,
+          "quote": "把自己的11408复习时间线、数学和408用过的资料、一些学习方法，以及最后为什么放弃继续冲Top2、选择接受保研offer，都整理在了图里。"
+        },
+        "other": {
+          "source": "XH-B4106EAB78:comment-0001",
+          "start": 0,
+          "end": 14,
+          "quote": "我也是seu本校保研，软院的"
+        },
+        "private": {
+          "source": "XH-B4106EAB78:comment-0005",
+          "start": 0,
+          "end": 27,
+          "quote": "至于保研部分相关的经验，欢迎本校的学弟学妹私聊我来了解"
+        }
+      }
+    },
+    {
+      "source": "XH-8A1B73838E",
+      "thread_id": "XH-8A1B73838E",
+      "window": 4,
+      "title": "上交 | 用三年保研，用3分钟放弃",
+      "year_metadata": 2026,
+      "sha": "55c0a44d7328aeae1fc298f6c9ee22576b989f974b3e0c799dfc78a44c4620e7",
+      "text_sha256": "f8b51f6224e0da97e114c50fa160a4e2cb5a934627f53e9b0e00b36cb80d7786",
+      "n_chars": 423,
+      "n_comments": 28,
+      "comment_index": [
+        {
+          "source": "XH-8A1B73838E:comment-0001",
+          "sha": "a53fcf1549690f226785e6e679fdbfbf805e640a5d9e2bdbf8475d252940e6a0",
+          "text_sha256": "21aebcf70911ee81d33825a44d42a4d9e788e39a2a36a30e0b4076726e16ddc2"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0002",
+          "sha": "55f73bf6d316878506088b148ba133231c505f2afc4e37ce22247626f9cd3907",
+          "text_sha256": "9d9f9794ad4c85d86150a86551743295cf09eb0952d85f9a151bbd9433c2387f"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0003",
+          "sha": "76ecbb4c46af964d68de24832cb9dea878c9bd7984f47f528e37402f1696778e",
+          "text_sha256": "d9063984b298f06a300ab02c20ba349e221b6453c431ffa6899d53bbc73d2ecc"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0004",
+          "sha": "b6bcb2762692ff20e92faf0b652e978316f45b39cb9c1008c7b6e3bea66ddb92",
+          "text_sha256": "8fda4c5766d2d7161e8936fa76670cbe7c0e61106c91b84cfc443f691901f3c1"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0005",
+          "sha": "7f4fd2ccdd15fae51c877ccf8ec0d6e36aa215ad065600c541681f05f72aa136",
+          "text_sha256": "aa7ff68dbb4c3a386376bb9928ad6cb6342ca1964695a0cfadb2bc0636eb0e4e"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0006",
+          "sha": "80b6f7e038cf8b729fb2b6dc050cf3b9452dd65a3245e3b15bbe3384f321469e",
+          "text_sha256": "5982fd1339b64255dc0e30ed6b451c14ba356375141bf1433660e26da4d70540"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0007",
+          "sha": "76dc2d9fec0ce9aca448dbe2c81511f55de2ce62342de33caf0b1372081b10ed",
+          "text_sha256": "625c5dbc25bc56e11bb736b6dfe08c1b03a4b4d9af87558c117e5dd3897a5c25"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0008",
+          "sha": "36fbf69b335bd60fe18c025cd2e556ac88587df035487d260721b7bf5ccbc26c",
+          "text_sha256": "11c2499fd0b408dfa9c187586618ffb6074542217bf9c1fd2b1f2befea56de38"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0009",
+          "sha": "10f5acb3b642cc8d5c807bc315530c4a2d8c23d4f104ad442a5350d49db577d8",
+          "text_sha256": "d2836353b8b6d8c3739f59d0a5a393ee1d283b431d335dbb4e3f7f92aaf29070"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0010",
+          "sha": "01a13593d10edf5ade6ff6778da3fb418a3e6411750832e043f904fdb5de989a",
+          "text_sha256": "8277f3a8f8a5f135208d808859991aa9fa5675f11e84d94c76e9ce2895cfd4bb"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0011",
+          "sha": "202f76c450745f2fb86b0b89217e1d4e48551dcc02583ee685b2c9f1c827a5e3",
+          "text_sha256": "e23ebbb5ebf4c4b6f8524984cc56e67d624b4cf7eb9414c9a5e572a0da216a41"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0012",
+          "sha": "4947f3d4da5572e4f253dd7d334a37c496abc3f4a3eeb5cfdfa144f1941c4981",
+          "text_sha256": "ea0d90535207336307207b23652583225a45fd630b5dfd825423d00e15fa56c5"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0013",
+          "sha": "bf6d7396504a905a22346b61ec1c9cd570f3b8633aa7f3a1306f47710130ddcd",
+          "text_sha256": "00670ae1551fceba9d673164df865494f9e99a30b107b219798fd065006d89e4"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0014",
+          "sha": "5f013381605c678ad174edb2c1ea64b4a68d0287d8636762e9ad308e124b6776",
+          "text_sha256": "3c54f2069be4976de91edb081f9852d4531e43014723fd342d590091c323c006"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0015",
+          "sha": "f0f00a16c9423d3cdc3621f55486668f3c3a2ee87b2f03bffa2963324c1c51ba",
+          "text_sha256": "e029da42277eeb0b167274fd3dcc71c04042f33c7e48287b1a23e2712fe7915b"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0016",
+          "sha": "6ff07ef0682f1c55c345dd6226e362b72e35fbd37ac6d284404a624b3c0a88ef",
+          "text_sha256": "2b8531dbd150be6c8e722d3bbcd65c2f26b1ee5400debe1bddb3b2da6c8f97a4"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0017",
+          "sha": "d76039c5688006053ebbf96e5c84d8b2aaa59cbeabdea269b226a1fbf93fe0ae",
+          "text_sha256": "088dc2a38a42ba0f863dd25f50e0fdc0013f736653fed18013dbf497f4de1f03"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0018",
+          "sha": "01d85aca6da5e3b216a7275321359810b41eb09ce37d1f2164ee2e58a59d7249",
+          "text_sha256": "50801a52faf7514310687166c7cb99a787669cd1444f6c0bd858b8082c74afd1"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0019",
+          "sha": "5b66d27c7ce722b86373158c69d3f78cae1cfe1dd3620fc42c8ccc1a18e1e78c",
+          "text_sha256": "2bd5be82b081d5b362cda0c5695de0c4701c35ce53f483bffe234bb6812cc3a7"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0020",
+          "sha": "33f9addd49dd6bbdc48bb63a7c44a17c56515958713a74c300c150249188a23f",
+          "text_sha256": "6f5cb75acae9a3fabbdbe36861c8e238fb14d56aa6e9eb2011005371ae364bbc"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0021",
+          "sha": "0313abd6c858538b65b70717f2d4f956dabe21721b099ac49ac820b8d8f63707",
+          "text_sha256": "2083d019a993648fbab43f7d0b1211a2c27760f5dc963f4cf6ce08f85c289bf4"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0022",
+          "sha": "7a0035783b3968ef1b84ed259e9e23cd4e0094de77492f38c7898cab6ac52899",
+          "text_sha256": "6fcb3fc63c9f6deea21accc109b2bfab3a633d1a1e86256802d661e00985b51b"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0023",
+          "sha": "ebd0d682e4aeeb651456e8d87f90cfc56a0569b533b9f3e7aeb0841ecad438c8",
+          "text_sha256": "56b12310b4e672eb4ef66e1429d45a430fc90fd100931a8eca80dd14914116c8"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0024",
+          "sha": "38b56dc1dd7bdd3853a183361d11ec60db5874fa305c6553aa96e38c02736b96",
+          "text_sha256": "532aaba6fc7c3db6c28a4ac9806813cdccfb30d68f547b754651e0842beaf506"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0025",
+          "sha": "039c628b0d8980002fb8bfc4edd285591ff22e8806c847f5d5921c8ab55e3190",
+          "text_sha256": "a8b87694f37d4dd22846a1ca0850c66e8a49e0e4f1a71b4f3d768625589bb8f9"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0026",
+          "sha": "7eb947d0ac06dd87bc713d78888e1d88bc38e680c1e5b606b2decd501a1d0faa",
+          "text_sha256": "2bcffa9fd4bac99d6ad942799538a8b7522689705cce881517aad40220287e45"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0027",
+          "sha": "8ca1064d50fa21e4206e724ea422203aebeef7edf40423c936d3f1d558058d84",
+          "text_sha256": "cbc26eb38915c09dd6efdb66a5310a1f1acab0e463191a8949dd8bd84a00a10e"
+        },
+        {
+          "source": "XH-8A1B73838E:comment-0028",
+          "sha": "bdc24879746f769abb30389d633f66b34b29420c3f3e03be1d5f3dd7d840b793",
+          "text_sha256": "c1a422012ef7e5c1256f09b320a296694342bece68e5589c6c0ad0e53f1f983a"
+        }
+      ],
+      "summary": "生物本科转向 AI4S 的个人经历，电子信息优营与意向组硕士名额冲突，最后选择放弃保研。没有个人考题。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "亲历工作和真实行动",
+          "interpretation": "湿实验与后续做 agent 分开。后者的行动动词和 AI4S 导师语境直接可见。个人职责、系统功能、论文、申请使用与被问均未明。相邻叙事支持与转向选择相关，不能证明 agent 带来优营。",
+          "evidence": [
+            "lab",
+            "agent",
+            "choice",
+            "offer"
+          ]
+        },
+        {
+          "label": "状态变化",
+          "interpretation": "生物方向未报名。本校电子信息优营 offer 明报，标题和交大语境支持上交，未具名组。结果支持经历过评选但未说明笔面试。组内名额不足是作者陈述，未报本人被明确拒绝。决定放弃保研并出国不等于已获海外录取或报到。",
+          "evidence": [
+            "offer",
+            "stop",
+            "leave"
+          ]
+        }
+      ],
+      "comment_assessment": "评论多咨询交叉背景、目的地及感叹超发，不能把询问或支持当作者补充。",
+      "evidence": {
+        "lab": {
+          "source": "XH-8A1B73838E",
+          "start": 65,
+          "end": 82,
+          "quote": "做了半年湿实验，始终没法和试剂和解"
+        },
+        "agent": {
+          "source": "XH-8A1B73838E",
+          "start": 83,
+          "end": 110,
+          "quote": "后来，有幸认识了 AI4S 方向的导师，做了agent"
+        },
+        "choice": {
+          "source": "XH-8A1B73838E",
+          "start": 113,
+          "end": 125,
+          "quote": "我意识到选择团队的重要性"
+        },
+        "offer": {
+          "source": "XH-8A1B73838E",
+          "start": 152,
+          "end": 205,
+          "quote": "我没有报名生物方向的夏令营，跨保拿到了本校电子信息方向的优营offer。但优营超发，意向组没有足够硕士名额"
+        },
+        "stop": {
+          "source": "XH-8A1B73838E",
+          "start": 208,
+          "end": 239,
+          "quote": "我不想为了保研这个优秀标签，再去寻找一个不确定、也不匹配的去处"
+        },
+        "leave": {
+          "source": "XH-8A1B73838E",
+          "start": 268,
+          "end": 302,
+          "quote": "最终，我决定放弃保研，出国留学，谢谢交大给了我不囿于title的勇气"
+        }
+      }
+    },
+    {
+      "source": "XH-629C0BF2F9",
+      "thread_id": "XH-629C0BF2F9",
+      "window": 4,
+      "title": "保研offer选错后悔了",
+      "year_metadata": 2024,
+      "sha": "a667b3b15976e7a04cbad5f873a97e36c7b6177fb4f4e4d6ecee459b466067ba",
+      "text_sha256": "1df2bc45b87f261cc90d975d58483f2bd355297b936b8080e40d0c5d29fac43a",
+      "n_chars": 262,
+      "n_comments": 30,
+      "comment_index": [
+        {
+          "source": "XH-629C0BF2F9:comment-0001",
+          "sha": "f0dcfe2f37e5af9d0c4135dd2ea15dee51f4a9dbb7cc8af80fc82751cf44ae00",
+          "text_sha256": "7ed6da2670fd47b6689889343b993cfd57a2341b3418fec7bc3e8359a5fe282b"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0002",
+          "sha": "422b79cb89834395586b9e9ce7440eddb9e806c9f935b8c97d06fbe9f6bd695e",
+          "text_sha256": "d441e8587c3b78f13559bfb3b9af9783193f9a18c71f8e6e841463e7d82df593"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0003",
+          "sha": "c76497667696c8a20eab370a97ae3889633dac81311f98ad33e0cdf296b4585e",
+          "text_sha256": "cd12567f985b73acf4dbde0a590af2c125e3971edd20f346154eeed6b245c279"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0004",
+          "sha": "b8ac4b1fe58aac2317071bd1ed34262b6e1acda579ce8f90dba4a9b8f1967b91",
+          "text_sha256": "59e0f211baacaf841e410d6876f3a47961b68b35975300b9569d0ae0952663f0"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0005",
+          "sha": "6b5c755232d448f31c1fbffb59d1113404b02fc177aca9c03c51f5c52d41d229",
+          "text_sha256": "121560f1a0afbd3801a2a1879d8a35f50c7ac1f6c83b5f96140415d132fd88cd"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0006",
+          "sha": "2cabae93f9db30cb275660941f8a53c06dd7b58e77c45db18ca5aa5c4f34adf0",
+          "text_sha256": "d65d65aa321162074d8ce1de614520d65a175033a712b88670cbda9b23f00ef3"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0007",
+          "sha": "a0003a82c675b787013ab10156b110bf41721184d6266ee732ca9e48acb0aca9",
+          "text_sha256": "d7a2b144194e1ee2be611a5df2f86062163ef7cc00e6b033ccd941d9666fc486"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0008",
+          "sha": "a964e61a041a94b5491a738171dde0e5e512cd77b2fe160685d718f57530a5bb",
+          "text_sha256": "5d7ce011527dd37feafce58308c9ae1117bdcdf2f3db4239d258638aed828a39"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0009",
+          "sha": "03905164675a19e3a5897f8ccc86c54897a46043edb5faa250fbb9e3e24b1bd4",
+          "text_sha256": "6d617e8941a57e6ed0837a755a915f6ef6e3a4f3aa26323d04ea55fada486972"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0010",
+          "sha": "d12dfe62547dbfd33ad891057fac1e20ffe86ddf4d3d0d77a446be127bd327d4",
+          "text_sha256": "9577c839509fa0cca0edcb34f46106cb59c5267146cbfd48651c3ab5b6ee67dc"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0011",
+          "sha": "dc376b2cf3f9fee0338e253d4f67de034b3bf7ff5e255db7cbba60724ad59d5d",
+          "text_sha256": "5f7b6273e023b399d1744a2b32588d819d6310024f399285e7743b2df33b9965"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0012",
+          "sha": "f266801ca75f761ab0b284acd3aab094391a7ae25fee919c9d97e60988f08740",
+          "text_sha256": "591e93c3a3eb0b1e5230077b1e3733a72a4fc44d91f8af189890f5369a084897"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0013",
+          "sha": "5ee060e64797cf32eefdad3eed6008a3a1439ddd32f7924316211165060bb514",
+          "text_sha256": "059196d5690c51dcd1ed129a0a96d53471f1b5e8826b02fb12ae5209ed19643d"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0014",
+          "sha": "d79e97d82cd64bbde500bf3317b4054d6a4e8fc3bdc71fff3feb0da32a594013",
+          "text_sha256": "f479711a0439ad62ff1fffa74e3db70e7d1c09f8383701d41d0d434de2456f8b"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0015",
+          "sha": "0e98a2d84d6a54dcb2f69edec4b7946e66c11fc646bd74d47506a37e30292fe7",
+          "text_sha256": "5aa40566a456f29b0652c6eb5474bedaa0a755de922986d19dd65c621029bb00"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0016",
+          "sha": "18938d6dca24a61c13b3b34e67a206adc69982e909ff6087a36ddca6dd3905f6",
+          "text_sha256": "8d89e9d1368934af0c0759b7ef0ec45f73f5357cd0534804c89e72695c2da2eb"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0017",
+          "sha": "3347a7f90039f398af9bf5f40b82c3c77116c933b89a1d7b86a31c1678fde2f1",
+          "text_sha256": "ba777123ec4b160487acaffa58bf38d6fc75d7ab7237daf09ea316a2825db48d"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0018",
+          "sha": "4cfd404ef0df59477981691c7709b1fc97feab4b0059d0f868a220b1f1306fcc",
+          "text_sha256": "7c3ed2c6d623173bcd8137a2a50c856d161a3624d31f851098b93495415272ab"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0019",
+          "sha": "5b78f10601da126e948bbf255cbe7ccdd2e22cf883471448553c1e98e940412c",
+          "text_sha256": "1a6f9c8f9248a6413c122dff7c2de1a54621879223d2ee70175d0560c417f8f9"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0020",
+          "sha": "bf43892d6526a90af55b592438eb7aacbc2aeb4311bde99825c6801cd10d37f1",
+          "text_sha256": "72d830c966b4918964c9d9c66814d5490f529f140561fbac5625c578b6cff4fe"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0021",
+          "sha": "bda2d9b626f681e967452ab884789a7921b0282d56de942d2ab71dd69b8fe962",
+          "text_sha256": "b3ffe7f0f0b3e490796a93e6dad958302b48d2f654603ae29f095a8c77245cce"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0022",
+          "sha": "08bc38bdaf18ebf4466f3e5c6f7df31f17cc8afabc2e10339483d360f09a73c8",
+          "text_sha256": "b12146cfa849e60f3c70974bfc167ded94d670bc593c8c6605330949c0b2040d"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0023",
+          "sha": "2b42cd36212bffcff62975d0332b22a895e970a7e83ec3d911310ba96eda6510",
+          "text_sha256": "8000b31bd42d9f46e618f7a7aafb3546193706621baf49bf06b523078e79d3a6"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0024",
+          "sha": "ced5a6b7bb31f30d47715fe45bbb6b05a3314d05c810006d7daf305d1d39b8dc",
+          "text_sha256": "160e8c17b81f5d6614bad2de9906c3858a875f347d045929953d0fcc3e95d93e"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0025",
+          "sha": "31bcd03375d27c5b158ca73237c97e857ac35de9bdab89d1dd12e3a6b56259be",
+          "text_sha256": "8a77403395c2ce9884b7d9ac45f58d3a7e4122eec3bb74f83e5fcc4deba4c613"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0026",
+          "sha": "6f78354f5bf7a3392a9c7be37cf18e9d079f9c9fbc7950eee38267c82cf012f0",
+          "text_sha256": "1cbe7344e012dc6b6b40345ae39a52f090897b95575b685d16f5b89c797214be"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0027",
+          "sha": "5a501ac7c9646e9c67713c809f0f72b17a44b2a66a8498431cd88b0df4192f26",
+          "text_sha256": "dd00b6e003ee1585f9ff80d4d83c1503b34997f427e5c13dc1939ff706b6e471"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0028",
+          "sha": "61b35bb848796edada682e4ed44eb1f51d8e522be1fbd3aee1e2e879104a1285",
+          "text_sha256": "d0321322b3cc046e8b462fd688870f5422580b03b76de3afdae9740cd57bdbf7"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0029",
+          "sha": "fe8e61e339a2c62244ac73490beb69db52524ec90de675a1a1d5d60408fee485",
+          "text_sha256": "52015a9551f8832c512cc17577edd35d7381e5685e37965fa151b481a2adaf05"
+        },
+        {
+          "source": "XH-629C0BF2F9:comment-0030",
+          "sha": "6209bc01a25361d9484d192975d6df310054015fb71ebdf40c221cfd82621c13",
+          "text_sha256": "fb4fc2816ddf7a23bc27a1fe60543bf716a267a372260e513e61fa0d97d05a2e"
+        }
+      ],
+      "summary": "两个个人机会随时间展开。一个被主动拒绝，另一个被选择。均没有可定位的本人考核、题目或个人工作。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "机会顺序",
+          "interpretation": "早期只有候补，不为未具名机会补数量。28日晚华中作者称铁 offer，当晚倾向选华中。29号南航从等待候补到收到拟录取，随后拒绝南航并选择华中。后悔是事后态度，无改选或正式报到证据。",
+          "evidence": [
+            "pref",
+            "wait",
+            "one",
+            "two",
+            "later"
+          ]
+        },
+        {
+          "label": "异人和简称",
+          "interpretation": "华中保留原称，评论有华中师大线索但不据此指定专业。华南师范与南航的另一选择是评论者自述，绝不并到作者时间线。",
+          "evidence": [
+            "suggest",
+            "other"
+          ]
+        }
+      ],
+      "comment_assessment": "评论补充的华师、文科只作候选，有人还讲了自己的不同学校和选择。",
+      "evidence": {
+        "pref": {
+          "source": "XH-629C0BF2F9",
+          "start": 0,
+          "end": 18,
+          "quote": "本江苏人，一直想研究生留在江苏发展。"
+        },
+        "wait": {
+          "source": "XH-629C0BF2F9",
+          "start": 30,
+          "end": 52,
+          "quote": "跑了那么多天一个offer都没拿到，只有候补"
+        },
+        "one": {
+          "source": "XH-629C0BF2F9",
+          "start": 65,
+          "end": 111,
+          "quote": "但是华中28号晚发了铁offer，南航还在等29号候补，所以当晚做了很久的思想建设选择了华中"
+        },
+        "two": {
+          "source": "XH-629C0BF2F9",
+          "start": 112,
+          "end": 128,
+          "quote": "结果第二天南航先发来了拟录取通知"
+        },
+        "later": {
+          "source": "XH-629C0BF2F9",
+          "start": 163,
+          "end": 189,
+          "quote": "拒绝了南航选择了华中，后面几天冷静分析下来发现选错了"
+        },
+        "suggest": {
+          "source": "XH-629C0BF2F9:comment-0006",
+          "start": 0,
+          "end": 21,
+          "quote": "文科的话，感觉华中师大更胜一筹，不用担心。"
+        },
+        "other": {
+          "source": "XH-629C0BF2F9:comment-0025",
+          "start": 24,
+          "end": 69,
+          "quote": "当时华南师范和南航先后几分钟给我发录取，但我觉得广州太远了以后还是在江苏这边工作选择了南航"
+        }
+      }
+    },
+    {
+      "source": "XH-AF80612330",
+      "thread_id": "XH-AF80612330",
+      "window": 4,
+      "title": "那年放弃清华求真，只为兰大开班兜底",
+      "year_metadata": 2026,
+      "sha": "a339f4c7182bed788e48b3ff0bb3e22b9845247dcddd124cf12417739be6719f",
+      "text_sha256": "dffd51cff5a8ad8668a7e7c5ede447fae8452d47ea8460aed6929010416f1476",
+      "n_chars": 525,
+      "n_comments": 30,
+      "comment_index": [
+        {
+          "source": "XH-AF80612330:comment-0001",
+          "sha": "c5edab19c9b1e034cd5b72d70d099307c894499100727049a0faeaf831984dd0",
+          "text_sha256": "55690f9e0695a1cb62e68a687cc736bb4bd9d482edd052218c203cac3f34f20d"
+        },
+        {
+          "source": "XH-AF80612330:comment-0002",
+          "sha": "41b911888f0961e207b13ad58e6ec295d7a68e0f3447fe13328ab571f503c907",
+          "text_sha256": "d722a8c20a7ffccd5ba109aac1227ccab0032169bd1e33f9ccceb12a71cf1b5e"
+        },
+        {
+          "source": "XH-AF80612330:comment-0003",
+          "sha": "4147f64c27c51694018e38b50ce58de0020ce1fe3e645bca5f90f93fce2e0acc",
+          "text_sha256": "05b28ec4ba590e1d6e31aff9ada50eb86fd6ee50d9988b98d2ddc2c416ff3759"
+        },
+        {
+          "source": "XH-AF80612330:comment-0004",
+          "sha": "562d0aeef61ff483887e9a2680cca89976677a031798b7ee22c3e3d32e779d65",
+          "text_sha256": "a8f99c3600bf8e4e4fd15dbe903cd5454e2b186be2701bf09f361e11ad0ed64d"
+        },
+        {
+          "source": "XH-AF80612330:comment-0005",
+          "sha": "4704e19930753751b6b8253bc4d7806245b56a7c86d9b6c141ffca61c6f4d7a7",
+          "text_sha256": "0b28ab24947509f06cdc3daf7a128cbb5b77e0627b203cb2eb4fc9902cdc2e4f"
+        },
+        {
+          "source": "XH-AF80612330:comment-0006",
+          "sha": "c62e82cf9a1c8f536305bc6927f77dc567721147830ea7a7e8ac517a2455ff8e",
+          "text_sha256": "7bdeafe29104d2af0b940649a6195513c5949fec7bc7eb8d9374c870b50a4e5e"
+        },
+        {
+          "source": "XH-AF80612330:comment-0007",
+          "sha": "5591c30365bcad0f149ce64a6794498124760a65c9236e817f68cda79a08dcfc",
+          "text_sha256": "f246f7f2466fc9e9fbe7b1a74a43df346fffafd04bcaa962e7e2babee4c769e2"
+        },
+        {
+          "source": "XH-AF80612330:comment-0008",
+          "sha": "7fc8c22518a55a2fd74e0149a4153ac96fb3792041d634fe8ebb9704610b8d14",
+          "text_sha256": "c1584be66d6a0ddd57f4531bcb83502e9bb5ca3f9bf224bf19eb9b4b61f357b6"
+        },
+        {
+          "source": "XH-AF80612330:comment-0009",
+          "sha": "5291f247ca20fbf60d77a6b56b88ea8fd246af768216b03cd07a59bb25a3bf5e",
+          "text_sha256": "1d00e88a8ac4f91667667e50c516d70341a394773c620237bca1c8d0d1368623"
+        },
+        {
+          "source": "XH-AF80612330:comment-0010",
+          "sha": "2c163e5a934d11794560c374698036e8cba1969309502e8cbdce5ad8d145ef32",
+          "text_sha256": "6c0930d234f82d6bd7e4a4645c392fda3dd433f4a2f4facb9617f0838fd02cdd"
+        },
+        {
+          "source": "XH-AF80612330:comment-0011",
+          "sha": "4895731ee665a666ff2e9820ea9dcdee16101e44ec327f528a946ef46c5f23ec",
+          "text_sha256": "92492d3ff38d958272a290be59365ed81308b448ef14fe931c0360eed3c51e83"
+        },
+        {
+          "source": "XH-AF80612330:comment-0012",
+          "sha": "211a466127d0f97a1e82b7fed2702f9d6e3f35d63bfba0c7d2337e68b28a2cbf",
+          "text_sha256": "a7424decc1b964de60589bc872a6fd0cf7dd43fcfe3de1b806dca6fb47b91c26"
+        },
+        {
+          "source": "XH-AF80612330:comment-0013",
+          "sha": "3faada6128c9f047ca9e5df2257ba70b3131bd9467da4f566c0fe6b19c0664ef",
+          "text_sha256": "25c1ba6ba2286d0570c75d6830d3ade4dca80394e548f64c8aa13fa913e0ec5d"
+        },
+        {
+          "source": "XH-AF80612330:comment-0014",
+          "sha": "64b8d380f51640e88c14c9e02fb7eab967a15e03885fde9922ed524ee5db615a",
+          "text_sha256": "c0eb34bacd989653e04cf2212206c0e17d1fb1d1f20c3ef1e454ae1d0591b302"
+        },
+        {
+          "source": "XH-AF80612330:comment-0015",
+          "sha": "8a8f5cd3307de9a2fa612fb245e28a944a2ef7dc1d56b668bf18ade3528294f8",
+          "text_sha256": "af8370a7b2895ec043a60a02351cfc6189ced311523537427b8beaa79ccdafbb"
+        },
+        {
+          "source": "XH-AF80612330:comment-0016",
+          "sha": "0817cadc97424b1b537831b8cf5b7e9b81f2ed3cdd37e8820ed4021dfab86e45",
+          "text_sha256": "4d82a27870815b581867a06f06e18617238e5a670b7b2482104281b4244d681f"
+        },
+        {
+          "source": "XH-AF80612330:comment-0017",
+          "sha": "a509570c64d13b3f7714b08aa7d1a386c2444da4aa7d94af6c5a7e41f4fac8dd",
+          "text_sha256": "265e66181065c37994a70d5713dc292f933cf08c775abdb5538d5df9e8357035"
+        },
+        {
+          "source": "XH-AF80612330:comment-0018",
+          "sha": "41ef091d8d18b1d4d4c52022630225bb267cb2efa5169672ffe625bd84fb72e2",
+          "text_sha256": "0dedd1c3aa7d68f6873b92adc900a0f70be4ab0a88f1ca6133e4645d36d758d8"
+        },
+        {
+          "source": "XH-AF80612330:comment-0019",
+          "sha": "d6b0494a095fc763b87c9f92dd4cc8e3139c20e2e820c90885087be2bbd44af3",
+          "text_sha256": "ee7f9a2c336b2ca6928bea8d2ea95ffa0675df0cf0d5b8a69ae821d889748630"
+        },
+        {
+          "source": "XH-AF80612330:comment-0020",
+          "sha": "c2322311aaf7519ac1d7f5691b980c459f2aac2aa5f5724850e0a1919b41598e",
+          "text_sha256": "a53558819cf34df677a62f8d17caac691e60a92e00b5eebccf202d442e769944"
+        },
+        {
+          "source": "XH-AF80612330:comment-0021",
+          "sha": "5118cdf31527e4fc99cf437e3d66e66d41fe5d7a59546d5d93b64b4f10c7bbf7",
+          "text_sha256": "f82328f7726232618f9c18a75bde2db32e2d168b347f7e3b47f73f1034c2c124"
+        },
+        {
+          "source": "XH-AF80612330:comment-0022",
+          "sha": "701b1cf745d159fe1fb4bfca7b15898e0662900141aee1d113da5ca6174ca13d",
+          "text_sha256": "987e6219914650727b75e90926863bd07f09850bee811c2be87daff31aea3f84"
+        },
+        {
+          "source": "XH-AF80612330:comment-0023",
+          "sha": "b4a0e8f72dcf57e0e60742e2f8505c0692c5aefe5bceb7f6d8441757ab680d4c",
+          "text_sha256": "f1f248e6439b9e302bba72241825575954f53d6cab87c48749a692415eab9575"
+        },
+        {
+          "source": "XH-AF80612330:comment-0024",
+          "sha": "e9e9b23cdc06b86fd2be2915d391bd0ffbb6e1edf2258a808c5cca8fc8777ad8",
+          "text_sha256": "72408c8ec5360e3b09fd1f9b9d3b9bbb8e0f9c9fd7dc24f5cb324a0842606ec4"
+        },
+        {
+          "source": "XH-AF80612330:comment-0025",
+          "sha": "44dbf20a6bdd8a4e87f0e6d7f5fa7a6e50e8d880820bcc4c796bf64f7b43cabb",
+          "text_sha256": "da023f535bac1b3d85886949d839e17057fdd544bf72c9b0704aec22d421150b"
+        },
+        {
+          "source": "XH-AF80612330:comment-0026",
+          "sha": "481524ace9fe3061301108894f679bb09019a6e35eaef7df46b4a22c4653e520",
+          "text_sha256": "6a12b4d5715439d0b3bd07bc387805d3fed7d4378cb0429f4b02190acd5f2eb3"
+        },
+        {
+          "source": "XH-AF80612330:comment-0027",
+          "sha": "676ac7f2939770b231b9202e2237b35d5a951b1049273fd640563d8ee6f7a3a3",
+          "text_sha256": "53840239bf23e294be20d5c9166bc31e2c5e411e2496cb306233923c2f3599ce"
+        },
+        {
+          "source": "XH-AF80612330:comment-0028",
+          "sha": "f9c105aca325abb39fa336587ff30f2de141256455479c7dc02d60c4068b09ff",
+          "text_sha256": "e60fc8a1c9fb537828008bc270f82995b890f63a8d1d41811da01a0ea4a3ff9d"
+        },
+        {
+          "source": "XH-AF80612330:comment-0029",
+          "sha": "7cddf999f14e9a697565cf70c4706f2c57f38d9818e167bcb27f1b25c717cc27",
+          "text_sha256": "32b6f18f03cafef62793c47b07ec07325df80d21e160da1360cfdbe052476ea4"
+        },
+        {
+          "source": "XH-AF80612330:comment-0030",
+          "sha": "bad181f9a71d7dec21220e116491d0aeaac85b654f184c76ec9dbf1eaffb12aa",
+          "text_sha256": "62aceceb09721d7c67dbfee42682c70fba24acd22a9fb3cc9cfd9d37006f4f76"
+        }
+      ],
+      "summary": "叙事横跨推免、放弃、考研及调剂。存在本人考研结果线索，但没有可定位的推免考题，也没有被问开班的证据。",
+      "gates": [],
+      "observations": [
+        {
+          "label": "推免机会与选择",
+          "interpretation": "2024年5月清华求真、7月浙大、9月底弃浙选清，结合保研浙大回顾支持曾有两项可选机会。“上”不足以指定入营、优营、录取或报到，更不能填考核题。2025年3月主动放弃清华。",
+          "evidence": [
+            "first",
+            "context",
+            "change"
+          ]
+        },
+        {
+          "label": "工作和择校行动",
+          "interpretation": "作者直接归因为开班事业冲突而放弃清华，希望在兰大继续开班。可记活动与选择理由，不生成科研成果、考官问答或官方限制。",
+          "evidence": [
+            "change",
+            "goal"
+          ]
+        },
+        {
+          "label": "跨通道",
+          "interpretation": "2026考研浙大个人自述原词“线下第一名”，支持参加统考路线，不能变为全体第一或精确差一分。随后调剂兰大，收到录取通知书。调剂结果不回填此前推免，也不能推出已报到。",
+          "evidence": [
+            "exam",
+            "letter"
+          ]
+        }
+      ],
+      "comment_assessment": "评论者问课程、开班和择校，无法补证作者具体考核或更精确的清华、浙大状态。",
+      "evidence": {
+        "first": {
+          "source": "XH-AF80612330",
+          "start": 167,
+          "end": 208,
+          "quote": "当初24年5月登顶上清华求真，然后7月上浙大想兜底，9月底最后一刻把浙大鸽了去清华"
+        },
+        "change": {
+          "source": "XH-AF80612330",
+          "start": 209,
+          "end": 240,
+          "quote": "再然后25年三月因为和开班事业冲突而放弃清华，选择年底考研浙大"
+        },
+        "exam": {
+          "source": "XH-AF80612330",
+          "start": 241,
+          "end": 264,
+          "quote": "没想到26考研浙大线下第一名，转而调剂兰州大学"
+        },
+        "letter": {
+          "source": "XH-AF80612330",
+          "start": 0,
+          "end": 17,
+          "quote": "昨天下午收到了兰州大学的录取通知书"
+        },
+        "goal": {
+          "source": "XH-AF80612330",
+          "start": 289,
+          "end": 314,
+          "quote": "兰州大学的氛围可以让我在学业压力较小的同时自由开班"
+        },
+        "context": {
+          "source": "XH-AF80612330",
+          "start": 421,
+          "end": 431,
+          "quote": "当初最优解是保研浙大"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1582 @@
+{
+  "reader": {
+    "name": "/root/fifth_blind",
+    "model": "gpt-6.3-astra",
+    "effort": "ultra",
+    "fork_turns": "none",
+    "configuration_basis": "招募方回报实际调用，本席无法另验服务端。",
+    "assignment": "G01_B第五窗独立首读；由主席给定4个thread、研究问题、锁定路径和隔离要求；锁前未获对照答案，未访问既有研究、历史或其他席文件。"
+  },
+  "inputs": {
+    "instructions": "AGENTS.md",
+    "body": "data/sources/articles.jsonl",
+    "replies": "data/sources/comments.jsonl",
+    "scope": "按thread_id筛出给定四篇完整text + 对应全部可见评论，均逐条通读。comment元数据is_author均为null；无从补入未收录的子评论。",
+    "sources": [
+      {
+        "source_id": "ZH-5D7508D69D",
+        "line_1based": 1111,
+        "source_sha": "b242a95628341b98da3b4bd50754a8a387bbe8f2754d326a9d17eb2ef73beaa4",
+        "text_chars": 5054,
+        "utf8_text_sha256": "4ff402723d210cdd084ea8c078b932a45fda04c820341f59550ce3034b616253",
+        "raw_line_including_terminator_sha256": "8518f0962468e36b0c8090111a946dde9cf35b7cfa5c65ab93553bdab1c5a4ab",
+        "title": "27届华五数学系跨保ai经历全记录",
+        "year": 2025,
+        "author_key_hash": "489018fd7f9f539d2c68",
+        "comment_count": 0,
+        "comments": []
+      },
+      {
+        "source_id": "ZH-5BF16C9066",
+        "line_1based": 1099,
+        "source_sha": "add7a4b2a6295f9deba51f7011541921338b27fe77dc3d954c8900b903794b1c",
+        "text_chars": 15179,
+        "utf8_text_sha256": "09047e9bc0beac1621a10c24f88949459770045df024c965a2fbbe3f15666c7e",
+        "raw_line_including_terminator_sha256": "45bb55e6369303e12e1289ca3816f6c9c9794de20ce0ced45ab48e3b0d6173f1",
+        "title": "2026年（27届）数学菜菜跨保计算机菜菜的保研经验贴--北京中关村，南大ai，深先院数字所，自动化所，计算所，浙软，人信...",
+        "year": 2026,
+        "author_key_hash": "153186c4127d00f687b0",
+        "comment_count": 5,
+        "comments": [
+          {
+            "source_id": "ZH-5BF16C9066:comment-0001",
+            "line_1based": 5146,
+            "source_sha": "82a86230c0d469898dfa502b537ae759917a9cf224c470da2f1b61dd8bce46cc",
+            "text_chars": 13,
+            "utf8_text_sha256": "7757965d650435b6b34fdd355ecd8f1e83fdb451ffc66a0f85d7c28d9d184456",
+            "raw_line_including_terminator_sha256": "f9a36027083d29f350a97ad98e5835a8e508ccdc6dd70da7eb78cd30d4321eb2",
+            "text": "学长好强[哇][哇][哇]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-5BF16C9066:comment-0002",
+            "line_1based": 5147,
+            "source_sha": "d7186986a50a257c695565e54bd5f1cc96e78cf36fbdd29b68514e1b716c6140",
+            "text_chars": 6,
+            "utf8_text_sha256": "bf5e79e3e97907d1f825dc188bc79cfd569f9b136e803123e9af963e916fa932",
+            "raw_line_including_terminator_sha256": "d2231d30ff1c20a581f1dcaddcb8da7318719bfa25ae57ddc301d6311c1ea7cd",
+            "text": "名字就是方向",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-5BF16C9066:comment-0003",
+            "line_1based": 5148,
+            "source_sha": "0214257a20231f9fdd43b22f4eeeb045d9f3c658b26e5b494845672dbc142264",
+            "text_chars": 12,
+            "utf8_text_sha256": "061c7f47818fdd04325c0f2afd3a9b6d2ef8edcffed98de062e92990d1e928f5",
+            "raw_line_including_terminator_sha256": "69d8c2cf6e0984c6ee56a453d20e07fdb6172c2194332ea805942a2816d643a8",
+            "text": "帖主写得好好~还有后续吗",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-5BF16C9066:comment-0004",
+            "line_1based": 5149,
+            "source_sha": "35615dccf806483ef1cfe9248d3b4c2229117486fac4662025999b2dab34086d",
+            "text_chars": 13,
+            "utf8_text_sha256": "f0e4794c28fb3cbeb2784c4805ca60ee85b710199456968a63ab7b9a36541d33",
+            "raw_line_including_terminator_sha256": "77bb755eb43b7fabc8510d756acb2af293e3388682b24e531958d938967a837d",
+            "text": "来捧场[赞同]from子涵",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-5BF16C9066:comment-0005",
+            "line_1based": 5150,
+            "source_sha": "a8c24036ec5c1422ee3a48a88c577f75797d78e5c0217036d61baea64e97785f",
+            "text_chars": 15,
+            "utf8_text_sha256": "7eeabf2ac93aadee63b2d50307d4ae14a4399c21285bed058bf898cf9c36b1e9",
+            "raw_line_including_terminator_sha256": "e4bc552f817aeeb9eda8fd111f29daa8e93a27aa4d23340f3071c0a1ae8345f5",
+            "text": "神秘同组实习生来打个卡[调皮]",
+            "is_author": null
+          }
+        ]
+      },
+      {
+        "source_id": "ZH-6B914725D8",
+        "line_1based": 1215,
+        "source_sha": "b56acaf96bfafe70e444a9d8394d620cc18560622a7e77feac9a549f51b8901e",
+        "text_chars": 4024,
+        "utf8_text_sha256": "54f940760db1da9e02e0f50f113af68ea89cc22c928a2f6cfd6164c641ce9995",
+        "raw_line_including_terminator_sha256": "86b5013f71f3c8e42429c599ec6356e7f6ffd669afc4cb0bbaabed3008d802f2",
+        "title": "2026年（2027届）计算机保研经验贴（中科院空间应用中心、软件所、南软、武大cs、北航cs）",
+        "year": 2026,
+        "author_key_hash": "efaae476946ba54ea920",
+        "comment_count": 0,
+        "comments": []
+      },
+      {
+        "source_id": "ZH-4A1F81AA65",
+        "line_1based": 982,
+        "source_sha": "fc8dd7303ebacd4b4c9231b19c73b823b5946516edd876f19389a61988136051",
+        "text_chars": 14591,
+        "utf8_text_sha256": "8bdd0662bc410903876f90400f4cd717e41e03ee6e02e6d2b54f7fd4e7d599e0",
+        "raw_line_including_terminator_sha256": "ce2b05178bd5f9d4a7be3b4cb133acfd1828040dcb7f66fa287f8346bce91934",
+        "title": "2026年（27届）四非rk1保研经验贴｜山大AI / 复旦直博offer / 成电 / 深先院等",
+        "year": 2026,
+        "author_key_hash": "47d987997e5e08ee177e",
+        "comment_count": 13,
+        "comments": [
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0001",
+            "line_1based": 5009,
+            "source_sha": "819fff1ec5951dc4d8e69c6283376c014da5e371ac8732e666560cbea450b719",
+            "text_chars": 21,
+            "utf8_text_sha256": "eb7a8b1d7aa740aa974301792eacd56ae3d85310587e3ba0bfce44b2b4e817dd",
+            "raw_line_including_terminator_sha256": "f200af32e6b452a11a1e4dfe9c3dd890741bfca356f28b636e43d6e6b84734fb",
+            "text": "没报复旦[大哭] 犯了经验主义错误[大哭]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0002",
+            "line_1based": 5010,
+            "source_sha": "1f4791624e7d8f28c240e1b9cf787ccaccabdb5fe593995438e8d5494c05eac4",
+            "text_chars": 13,
+            "utf8_text_sha256": "d3cfa54a7fd5c8cd5a7f12983571fe90635669239e7157cb67dc2f0622f8c3ab",
+            "raw_line_including_terminator_sha256": "1dca61498d3be2f7a758046e8493bb7f675403d2090b136aebc1055b96114d2a",
+            "text": "学长，大三还没论文来得及吗",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0003",
+            "line_1based": 5011,
+            "source_sha": "1667a3c0dfaaf33bb44d1e62f87e3d75ab36e2f85f2c1b4cafc307bd76c1ec76",
+            "text_chars": 28,
+            "utf8_text_sha256": "47a9f27aa5e2891826bfb36a3fe2cde31190d472f23fb3ac81d38877d5421067",
+            "raw_line_including_terminator_sha256": "d4729a71c5815f83fcf6cbb59e612fea09b9048c55d085258bac3e5c2a638dce",
+            "text": "太强了太强了学长，我即将逐字学习[大哭][大哭][大哭]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0004",
+            "line_1based": 5012,
+            "source_sha": "26db3376e3315bd92d27aafa54aaac1eb4835543cb0cb8a1408ca2045df7affa",
+            "text_chars": 13,
+            "utf8_text_sha256": "7463b6df540b301bc4a39791485ed40f75b437b9f0701c3843284030b1e54d7c",
+            "raw_line_including_terminator_sha256": "33468dacc10d5f242813d3962e7af4fb7662dd43ef2921e492268f456d4f9369",
+            "text": "学长，六级多少分就不用考了",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0005",
+            "line_1based": 5013,
+            "source_sha": "6aa0487157ba53e5f01707641f59f88a52fac5d2dd6a76966eafa1701277f6c6",
+            "text_chars": 11,
+            "utf8_text_sha256": "76840ffc5d769562e9889a80771ca6a16b5357d99b196143369e4a791cafd212",
+            "raw_line_including_terminator_sha256": "db818ccb54ef9d0fa5b645f0e6551d48467d1ba891b260fcfa276e5fbb65efb2",
+            "text": "学长好厉害！加油哇！！",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0006",
+            "line_1based": 5014,
+            "source_sha": "5036b075c668e40a0a72e8e0b2102c0eadcd14026c07783d7f006a8fb723d1c0",
+            "text_chars": 81,
+            "utf8_text_sha256": "6d982b8b099f11403c7bb63a735e02c0adaffab368c2af3d4615f23b0150aaf6",
+            "raw_line_including_terminator_sha256": "6a7e323de5bafc772c7e16e7cf3520d7bd41426f5990a0560907e68bb97147a4",
+            "text": "请问四非电子信息是绩点更重要还是比赛更重要啊，我们有两个实验室，一个高绩点聚集分享经验之类的，一个高绩点只有一个，但都在打电赛，成绩也还不错，大佬们能不能给点建议",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0007",
+            "line_1based": 5015,
+            "source_sha": "5fe123a08bee47ea8983aab6323587471ec1392116713851b81cc9e4f45bf69c",
+            "text_chars": 6,
+            "utf8_text_sha256": "e65d15eeffd4091bedf11ec72388d346ac069b6dc4a372c7b1a9e0a63824cb73",
+            "raw_line_including_terminator_sha256": "ed62f1dd7caf205f8beffc6dd48258f3880c6f7a8ce2a14dd0468f36a56c5f4f",
+            "text": "太强辣[赞]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0008",
+            "line_1based": 5016,
+            "source_sha": "28de8c2c866dd374c45be26e765d294864b0e5a614350749bb4ed9d67978be81",
+            "text_chars": 23,
+            "utf8_text_sha256": "37f3cd2d14593bfef954085dca301a95c4a3d5a6e45da48af2cd4ef25ba56aca",
+            "raw_line_including_terminator_sha256": "b80fb016e91ac58ad2e6c1e4f51b2af58c38cd01081d5825dcd55e86a459910d",
+            "text": "[感谢][感谢][感谢]求别删。我将反复学习！",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0009",
+            "line_1based": 5017,
+            "source_sha": "b3d11b185c2b45415792ed4bb7ec7d4978f269d648dc34e9174c2a681466d35b",
+            "text_chars": 15,
+            "utf8_text_sha256": "29558be41a5de0edcab8cb9eb7f6801fb820ac383aa14fae1d37739c90c47f96",
+            "raw_line_including_terminator_sha256": "89c06e2617eb11695805550a06e44a2559766b49058dca2e1965b008df4211a2",
+            "text": "太牛了，分享的也很详细[惊喜]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0010",
+            "line_1based": 5018,
+            "source_sha": "4c5f20ec08309ca54195f2157d313cacf4812e15e19298839b820f86e2c062ab",
+            "text_chars": 20,
+            "utf8_text_sha256": "f3f12cab11a459795d085a2ee1ad0844af2e6a880c416c7301983f56ac38d0a9",
+            "raw_line_including_terminator_sha256": "62e61f90f464836f6b0d678cd7754470a51abf98c2925932fde687258fe6119f",
+            "text": "集市来的，看完学长/学姐的故事真的很励志",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0011",
+            "line_1based": 5019,
+            "source_sha": "b7ac98e4e55f1737e10e7e5c7e195f110b54dd88ea68d4f93de2526ae6672d2a",
+            "text_chars": 27,
+            "utf8_text_sha256": "736d3dae77854de185a87b10bed1c906cf437593bd475c4c8b3e1da52cc6633e",
+            "raw_line_including_terminator_sha256": "25e3bd66d35975e9fd13422fd2e5c459dd02f366f7db5abf9f7f101d4cca7d75",
+            "text": "哇哇哇哇，值得反复观看[赞同][赞同][赞同][赞同]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0012",
+            "line_1based": 5020,
+            "source_sha": "b6ef8b32eac6eb056b9e40abe0ef6237614dac7c5516e88a339b67c84f86d965",
+            "text_chars": 18,
+            "utf8_text_sha256": "08b3883a81eb18aed095c0c694db5742e7f3a762d6d44ae473b604f0439e946a",
+            "raw_line_including_terminator_sha256": "c7e3223bb97547413ae85f5ca3f0700214c90be772fa69b5b4d8bcecc3bd3533",
+            "text": "偶像🤩[哇][哇][哇][哇][哇]",
+            "is_author": null
+          },
+          {
+            "source_id": "ZH-4A1F81AA65:comment-0013",
+            "line_1based": 5021,
+            "source_sha": "82ec8d156442f2f1e092dfabb538eb06eda5efbe1ab02fc28dd8b294c1e71470",
+            "text_chars": 17,
+            "utf8_text_sha256": "e2f545b5a2721b131368cd2111def750d4bd7b5652194dbfb833cfbb9d30a26b",
+            "raw_line_including_terminator_sha256": "1a8b6ba46ee921de7947710a8a666f9dbd158b453e22b11f64236be3e75d3999",
+            "text": "q 学长，[哇][哇][哇][哇]",
+            "is_author": null
+          }
+        ]
+      }
+    ]
+  },
+  "conventions": {
+    "span": "对应source_id的原始text，Unicode字符下标[start,end)，保留空白、实体和原拼写。sha为库原值，另算文本和原始行SHA256。",
+    "unit": "一作者的一次选拔环节设一gate。追问、主题、项目、作答、成绩分栏。未逐次展开的多场只设一条范围记录，不乘人数或复制问题。校名学位仅据标题、表格和段落。",
+    "clock": "仅按该场开始前或当时所述划定作品及资格，事后概括单列，不当成申请表证据。来源为作者回顾，转述或推断另外标出，结果没有官方核验。",
+    "record": "specific=能恢复要求，topic=只有话题或已被问事实，format=仅流程，none=无题目。面试要求、展示、题库、临场综合或事后建议不可互换。",
+    "answer": "null表示无逐题作答信息，不代表没答。总评另列；未单列结果即无可辨别的分项结果。",
+    "scope": "关注是否当面问本人已有工作及问了什么。另留指定新任务、口头报告、他人、假设及非作品问题作对照；不以入营、获推荐、优营或最终去向给单题表现打分。"
+  },
+  "readings": [
+    {
+      "source_id": "ZH-5D7508D69D",
+      "participant": "27届，华五数学系作者，前段日志与后段复盘视为同一人。",
+      "comment_review": "本线程无收录评论。",
+      "background": [
+        {
+          "note": "两段第一人称背景、西湖实习及创智两次落选相合。year=2025不能锁全年，复盘写2026，西湖从2025年10月联系，寒假起约半年。",
+          "evidence": [
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 0,
+              "end": 36,
+              "quote": "up背景：某华五数学系rank50%科研经历几乎为0，希望给大家一点参考"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 180,
+              "end": 206,
+              "quote": "寒假：1.20：前往西湖大学某AI组实习到6月份左右"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 488,
+              "end": 500,
+              "quote": "我的 2026 保研复盘"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 893,
+              "end": 1107,
+              "quote": "2025 年 10 月，我偶然在小红书刷到西湖大学一个新 PI 的招生帖。正好有认识的同学在西湖，问了一下，评价也不错。加上是新 PI，组还在扩张，我就抱着试试看的心态投了。结果比想象中顺利。寒假前后开始进入组里，之后在西湖待了差不多半年。这算是我第一次真正进入一个 AI research group。科研本身倒没有给我什么“原来科研和我想象中完全不一样”的冲击。大部分时间确实就是坐办公室，看论文、做实验、改代码、讨论问题。"
+            }
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "A1",
+          "participant": "ZH-5D7508D69D#author",
+          "program": "HKUST，一位做world model的老师，院系、学位不明",
+          "phase": "约5月起套磁的五六次面试之一",
+          "work_as_of": "作者当时已有AI组经历，自称无自己的publication，面试问题直接指认其NVS工作。",
+          "work_identity": "高：本人参与novel view synthesis。中：与西湖经历有关。未确认组、独立负责、生产成果或论文。",
+          "interpretation_and_alternatives": "老师以另一条技术路线已存在为前提，要求论证所做工作的必要性。不是请定义两个名词，也没有证据表明逐一被问后文那些普遍问题。",
+          "tasks": [
+            {
+              "kind": "自有工作·研究动机/替代路线",
+              "record": "specific",
+              "demand": "已有 world model，为什么仍需要你的 novel view synthesis 工作？",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "自述这批面试全部未过，可由全称推及此场。没有单独评分或失败原因。",
+          "later": "7月本校USTC AIDS优营，9月另选许可老师。",
+          "same_work_at_other_gates": "其余四五场是否问同一工作未知，不从失败总数复制。",
+          "evidence": [
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 1252,
+              "end": 1333,
+              "quote": "大概从 5 月开始，我陆续套磁 HKUST 的老师。前前后后投了大概 20 位老师，最后拿到了五六次面试。单看回复率其实不算特别差，但最后的结果是：一个都没有过。"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 1395,
+              "end": 1562,
+              "quote": "相比之下，我虽然在西湖待了一段时间，但手里没有属于自己的 publication。而老师一旦开始深挖项目，这个差距很容易暴露出来。我印象最深的一次，是一个本身做 world model 的老师问我：“既然已经有 world model 了，为什么还需要你这个 novel view synthesis 的工作？”这个问题其实非常合理。"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 1562,
+              "end": 1697,
+              "quote": "但它让我第一次很明显地意识到：介绍“我做了什么”是一回事，回答“为什么这个问题值得做”又是另一回事。老师真正关心的往往不是：你用过什么模型？你跑过什么实验？而是：为什么要做这个问题？现有方法解决不了什么？你的工作真正贡献在哪里？如果换一个角度，这件事情还有没有必要存在？"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 2449,
+              "end": 2485,
+              "quote": "到了 7 月，我最后拿到的主要结果，是本校 USTC AIDS 的优营。"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 3889,
+              "end": 3912,
+              "quote": "大概 9 月 10 日，我最后决定跟许可老师。"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "note": "创智金秋考试与夏营Harness任务是两次新作业，后文重复复盘。作者报告提示词约75%、GPT做任务和报告约80%，均拒。未见评委对该作品当面追问。",
+          "evidence": [
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 36,
+              "end": 95,
+              "quote": "sii上海创智学院金秋营：10.23:提示词线上工程考试，卷了一天卷到75%左右11.3:被rej，不知道bar有多高"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 206,
+              "end": 313,
+              "quote": "sii上海创智学院夏令营：5.5：报名5.7：harness engineer，小做了一会儿，基本全部交给gpt来负责，做到了acc80%左右就不卷了，report也是直接gpt生成5.11：好好好，被二拒，无言了"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 1869,
+              "end": 2046,
+              "quote": "我之前其实参加过上海创智学院的金秋营，提示词工程考试卷了一整天，最后做到大概 75%，结果还是被拒了。当时我也没有特别在意，觉得可能就是 bar 比较高。后来夏令营又投了一次创智。这次做 Harness Engineer 的任务，我很多地方直接让 GPT 帮忙，最后 accuracy 做到 80% 左右，觉得应该也差不多了，就没有继续卷。然后——二拒。"
+            }
+          ]
+        },
+        {
+          "note": "字节仅测试，上海AiLab只见报名/拒。许可老师段落的实习问题由申请人提出，其他本校老师问意向或名额，未见研究任务。",
+          "evidence": [
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 95,
+              "end": 180,
+              "quote": "字节跳动工程训练营：11.15：报名测开，算法题第二题看不懂题目是什么意思，样例也很水，直接爆0了，真是有点倒霉啊。11.20：被rej，听说测开好像录取的人很少，难度大"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 343,
+              "end": 427,
+              "quote": "字节跳动工程营5.10：报名了测开5.16：笔试，由于不是计算机出身，选择题好多都不会。。。但是算法题比较水，30分钟全通过了xx上海AiLab6.2：报名6.18：拒"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 3592,
+              "end": 3658,
+              "quote": "一些几个月以前联系过、当时没有回复或者比较冷淡的老师，这时候突然开始非常积极地问：你现在定了吗？还有没有兴趣？我这里刚刚有一个名额。"
+            },
+            {
+              "source_id": "ZH-5D7508D69D",
+              "start": 4126,
+              "end": 4169,
+              "quote": "另外一个对我影响比较大的因素是：支持实习。我专门问过这个问题。后来也和组里的师兄聊了聊"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "ZH-5BF16C9066",
+      "participant": "27届湖南某985数学背景跨计算机的作者。",
+      "comment_review": "5条评论均非可归属的考核记录。第5条自称同组实习生，只是打卡，未给组别、作者身份或现场证据。",
+      "background": [
+        {
+          "note": "本校计算数学工作自称投入深。概览“算一作”与细节“一作不是我”有冲突，26年7月投稿不作已收录，亦不将此篇认作下文Natrue。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 1478,
+              "end": 1733,
+              "quote": "学校：湖南某 985，左家垅男子职业技术学院rank：前 5 学期 3/82（3.7%）（夏令营用），前 6 学期 3/82（3.7%）（预推免 90% 用），前 6 学期综合 3/82（3.7%）（9.12 开出，预推免后 10% 用）英语：CET-4 537，CET-6 510竞赛：全国大学生数学竞赛省一、全国大学生数学建模竞赛国二、全国大学生市场调查与分析省一以及其它水赛科研：进本校本院课题组半年，产出 SCI 二区算一作 paper，外校 Agent 和 AIVC 有科研近乎要产出，无 paper"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 3183,
+              "end": 3283,
+              "quote": "是计算数学和地球物理方向的（这是我的一个转折点），一开始老师给我丢了一个 4000 多行的代码，有点代码基础但是绝对不是计算机专业学生水平的情况看到这个跟死了一样，然后还是古老的 Fortran 语言"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 3544,
+              "end": 3606,
+              "quote": "到了 26 年 7 月才投出去，甚至是 Sci 二区（一作不是我，气死了，全是我做的，不知道哪里的名字，但是也算了无所谓了）"
+            }
+          ]
+        },
+        {
+          "note": "外校与他人共同推进且反复汇报。杨老师线的AIVC/Ai4s第一项到7月尚未完成，预投原写“Natrue Methods”。Agent+循证医学另列，Virtual Cell比赛衍生。叙述顺序不能证明所有环节当时已有这三项。7月口头机会独立于营中评委和后来的正式结果。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 4354,
+              "end": 4497,
+              "quote": "期间就是跟着强大师兄们和另一位实习生一起推进项目（感觉组里的学长和另一位实习生真的很厉害也很友善，我是菜菜，这里再次感谢刘实习朋友的引荐，他让我知道了 cs224n，cs336 和 EECS498 ，然后我就一直有听课和学习女娲补天），这段时间都在做项目汇报做项目汇报，没有管其它的事情"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 5075,
+              "end": 5308,
+              "quote": "一共长期打了 5 份工作，短期不赘述：本校潘老师持续半年多的产出不多说了杨老师的第一份工作围绕 AIVC 和 Ai4s 的感觉，持续到 7 月份感觉基本完成了（实则还没），预投 Natrue Methods，于是又找老师想做一点 agent 部分工作杨老师第二份工作做了 Agent+循证医学部分到现在杨老师第三份工来自 Virtual Cell 的那个比赛，作为第一个比赛的延申（这里让我感觉我的方向发展不太对，于是就是边做边准备预推免边自学一点我自己定位的部分）"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 5444,
+              "end": 5463,
+              "quote": "在 7 月份拿到老师的口头 offer"
+            }
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "B1",
+          "participant": "ZH-5BF16C9066#author",
+          "program": "北京中关村学院传统Ai",
+          "phase": "夏营，实训、hackathon后约次日英语展示与科研问答",
+          "work_as_of": "3月到访已有深先院汇报，营中又新做实训及团队demo。",
+          "work_identity": "本人参加明确。问及何项科研、是否为自己此前工作及英语PPT主题均不明。",
+          "interpretation_and_alternatives": "“问了科研等等”在个人参营叙述中，强于纯建议。也可能针对营内产出，不能认作Natrue问题。",
+          "tasks": [
+            {
+              "kind": "展示",
+              "record": "format",
+              "demand": "约2min英语PPT介绍和演讲",
+              "answer_or_action": null
+            },
+            {
+              "kind": "问答·科研未指明",
+              "record": "topic",
+              "demand": "科研等，题意未记",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "只见考核结束，无单项结果。",
+          "later": "返校后优营，后放弃。3月开放日群面所述未优为前序，不能混成当场矛盾。",
+          "same_work_at_other_gates": "未证实；与B2、B3、B4无具体作品连接。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 7135,
+              "end": 7200,
+              "quote": "3 月份左右有开始中关村学院的活动，大概就是线下参观然后通过考核可以直接入营卡（当时 3 月多去了一次，为此差点耽误我的深先院汇报"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 7330,
+              "end": 7349,
+              "quote": "我懂的也不多，最后就是没有优营是真的。"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 8433,
+              "end": 8528,
+              "quote": "但是明天还有英语 ppt 介绍和演讲（虽然就 2min），之后就是问了科研等等，我是 10.30 搞完吧，回寝室躺床上刷了 11 小时 dy 太舒服了，然后回学校了之后收到优营，开始疯狂陶瓷"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 8822,
+              "end": 8846,
+              "quote": "直博强度太大了，和我的就业有点不一样，我就放弃了"
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "participant": "ZH-5BF16C9066#author",
+          "program": "中科院深圳先进技术研究院数字所，最终专硕",
+          "phase": "末次夏营，分组专家面试，区别预推免未入",
+          "work_as_of": "作者有与y老师长期合作背景，运筹学满分，获老师提醒复习。",
+          "work_identity": "个人项目题高可信，作品名称和归属哪一段经历不明。",
+          "interpretation_and_alternatives": "项目只留占位。单纯形法与为什么业界用由课程满分触发，不能借相邻的项目二字转为项目方法题。",
+          "tasks": [
+            {
+              "kind": "展示",
+              "record": "format",
+              "demand": "1min英文介绍、3min PPT，具体主题未录",
+              "answer_or_action": null
+            },
+            {
+              "kind": "项目",
+              "record": "topic",
+              "demand": "项目，未记题意",
+              "answer_or_action": null
+            },
+            {
+              "kind": "课程·线性规划",
+              "record": "specific",
+              "demand": "单纯形法怎样、为什么业界使用",
+              "answer_or_action": "自评全场都答出来了，因有提醒复习。不见具体答案。"
+            }
+          ],
+          "stage_result": "约一周后候补，组内第五。没有项目题单评。",
+          "later": "11号补到、优营，9.24更新已录取数字所。预推免表另列❌。无法凭叙述定各通知精确先后。",
+          "same_work_at_other_gates": "可能是B4已问工作，也可能是本校或其他项目，无命名桥。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 9884,
+              "end": 9953,
+              "quote": "7.10 深先院数字所基本夏令营没怎么参加，可能因为报的太高了，然后重头戏来喽，等死我了，数字所就是最后一个夏令营，也是第一个预推免差不多"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 10150,
+              "end": 10381,
+              "quote": "y 老师更看重忠诚度以及科研情况，我也是运气好，跟得久所以老师要我，老师很好不养鱼，正常可能都是华伍学硕 bar）第一天没干啥，第二天开营，第三天各个中心参观，最后一天分为了 A、B 组，A20 人，B19 人，分组给 offer（我不理解），10min 面试（1min 英文介绍，3minppt，6min 专家提问）我感觉都回答出来了：1.项目...2.运筹学满分，所以问我单纯形法怎么样，为什么业界用这个（我刚好有复习，因为 y 老师有说可能会考查满分部分）"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 10416,
+              "end": 10508,
+              "quote": "过了一周左右，通知我候补（当然 y 老师提前告知我了，但是我还是不敢相信，但是 y 老师说科研中大网安保底，也没啥事），我就紧急开始预推免 woccc，慌死我了，候补第五，感觉没希望了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 10581,
+              "end": 10650,
+              "quote": "候补也是分组排名的，很离谱我当时觉得，但是候补到了就行，我三天联系 xiaoqi 一次，感觉都被我搞烦了（吓哭），在 11 号终于候补到了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 6652,
+              "end": 6667,
+              "quote": "深先院数字所✅候补第五，最后优"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 11497,
+              "end": 11513,
+              "quote": "深先院数字所❌可能不给夏令营的进"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 63,
+              "end": 109,
+              "quote": "9.24 update 14:00成功录取数字所，同时南大ai院也是电话候补到了，终于结束了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 2343,
+              "end": 2368,
+              "quote": "最终去向：中国科学院深圳先进技术研究院数字所专硕。"
+            }
+          ]
+        },
+        {
+          "id": "B3",
+          "participant": "ZH-5BF16C9066#author",
+          "program": "南京大学Ai院，硕士",
+          "phase": "预推免，机试63后次日下午计时面试，英转中",
+          "work_as_of": "本人有此前科研，文内明确在网数背过介绍。",
+          "work_identity": "第一人称强；英语环节作者用“似乎”限定具体要求。中文细节明确涉及项目，但项目身份缺失。",
+          "interpretation_and_alternatives": "同场两种语言对应两个动作，英语要求和中文追细节不可合并。团队关系可能是一般行为题。数学背景触发的AI应用题并未明确针对作品。",
+          "tasks": [
+            {
+              "kind": "英语·本人科研展示",
+              "record": "specific",
+              "demand": "似乎是让介绍自己的科研项目",
+              "answer_or_action": "自称在网数背过，没给现场介绍内容。"
+            },
+            {
+              "kind": "英语·团队",
+              "record": "specific",
+              "demand": "团队中怎么处理关系",
+              "answer_or_action": null
+            },
+            {
+              "kind": "中文·课程",
+              "record": "specific",
+              "demand": "矩阵秩、特征值/SVD分解及其区别与AI应用",
+              "answer_or_action": "自评答了大部分，忘记区别。"
+            },
+            {
+              "kind": "中文·课程",
+              "record": "specific",
+              "demand": "数字信号处理的AI应用，马尔科夫链和切比雪夫不等式的应用和区别",
+              "answer_or_action": "讲了噪音处理，后题自称讲得老师听不懂。"
+            },
+            {
+              "kind": "中文·背景与意愿",
+              "record": "specific",
+              "demand": "数学专业优势与为何选AI院",
+              "answer_or_action": null
+            },
+            {
+              "kind": "中文·项目",
+              "record": "topic",
+              "demand": "项目细节；方向跨度大是老师随后评价，未记要求解释跨度。",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "候补70+，邮件问的排名，约9.7，日期带疑。",
+          "later": "9.24更新称电话候补到，选择数字所。",
+          "same_work_at_other_gates": "B4→B3可测的是英文科研介绍的准备复用，未证实当场同稿、同项，不能把B4题干移植过来。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 11288,
+              "end": 11301,
+              "quote": "南京大学AI硕✅候补70+"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 11967,
+              "end": 12065,
+              "quote": "最后 63 分第二天面试，我竟然是 14：30 第一个，有计时的，一进去英语老师就开始问了，我想开始自我介绍，然后她似乎让我介绍我的科研项目（幸好我在网数背过），接着问我团队中怎么处理关系...."
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 12116,
+              "end": 12287,
+              "quote": "第一个老师来了一句：你是数学院的吧？（我就感觉完蛋了，我把机器学习复习完了，transformer 怎么不问啊，408...怎么是数学啊）：1.简单的线代，矩阵秩是什么，在 ai 的应用2.特征值分解，SVD 分解是什么3.对于特征值分解，SVD 分解区别的讲解以及在 ai 领域的应用之后时间到了，回答了 7788，就是区别这个我确实忘记了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 12288,
+              "end": 12436,
+              "quote": "换另一个老师讲：1.数字信号处理在 Ai 的应用（我真服了 woc，不过我扯了一下噪音处理应该没毛2.马尔科夫链和切比雪夫不等式的应用和区别（我的概率论老底笑死，当时老师把概率论和实变函数放在一起讲，我讲得让他们听不懂3.数学专业的优势、为什么要来人工智能学院4.项目一些细节，然后说我方向跨度大"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 12514,
+              "end": 12560,
+              "quote": "9.7 吗？出了结果，是候补，第一天发学硕，第二天发了专硕和候补（排名要邮件问，我是 70+"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 63,
+              "end": 109,
+              "quote": "9.24 update 14:00成功录取数字所，同时南大ai院也是电话候补到了，终于结束了"
+            }
+          ]
+        },
+        {
+          "id": "B4",
+          "participant": "ZH-5BF16C9066#author",
+          "program": "计算所网数实验室",
+          "phase": "预推免，笔试/机试后进面，2min英文介绍后问简历和项目",
+          "work_as_of": "外校实习有一项作者参与、预投Natrue Methods的工作；概览外校无paper。",
+          "work_identity": "高：“Natrue 那一篇”与本篇唯一同拼预投目标互指，结合项目追问可推是其参与的AIVC/Ai4s工作；没有确切题名、署名、已投或录用信息。",
+          "interpretation_and_alternatives": "一个复合提问要求给出衡量指标与贡献两个信息。贡献可指论文贡献，不能自动读成“你个人做了什么”。Agent模块设计可能针对本人另一项工作，也可能是一般知识或现场设计；前两题与牛顿法不自动归入个人项目。",
+          "tasks": [
+            {
+              "kind": "展示",
+              "record": "format",
+              "demand": "2min英文介绍，未说明是否科研主讲",
+              "answer_or_action": null
+            },
+            {
+              "kind": "技术概念",
+              "record": "specific",
+              "demand": "LLM与agent区别，harness是什么",
+              "answer_or_action": null
+            },
+            {
+              "kind": "本人工作·评价",
+              "record": "specific",
+              "demand": "第3题前半，Natrue那篇的benchmark指标",
+              "answer_or_action": null
+            },
+            {
+              "kind": "同题·贡献",
+              "record": "specific",
+              "demand": "同一第3题后半，那篇的贡献，主体范围未明",
+              "answer_or_action": null
+            },
+            {
+              "kind": "设计·归属不明",
+              "record": "specific",
+              "demand": "第4题，Agent的记忆模块设计",
+              "answer_or_action": null
+            },
+            {
+              "kind": "课程",
+              "record": "specific",
+              "demand": "牛顿法是什么、求出什么",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "“我基本也是答出来了”为全场自评，没给出任何指标值、贡献内容、设计或逐题得分。候补是作者猜测，约10号联系。",
+          "later": "后文明确网数发offer，作者放弃。",
+          "same_work_at_other_gates": "与B3英语准备相连；其他入学门未明确指称这篇。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 5111,
+              "end": 5226,
+              "quote": "杨老师的第一份工作围绕 AIVC 和 Ai4s 的感觉，持续到 7 月份感觉基本完成了（实则还没），预投 Natrue Methods，于是又找老师想做一点 agent 部分工作杨老师第二份工作做了 Agent+循证医学部分到现在"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 12610,
+              "end": 12664,
+              "quote": "8.2 计算所网数实验室差不多霸面吧，那天过去和董同学面基了，贵死了北京哎，又不给宿舍，过去就是准备机试笔试"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 12914,
+              "end": 13076,
+              "quote": "一觉起来进面了笑死，和董同学找了个民俗睡觉去然后就是面试，简历+项目拷打，一堆老师在里面，一开始 2min 英文介绍，接着问：1.llm 和 agent 的区别2.harness 是什么3.Natrue 那一篇的 benchmark 指标与贡献4.Agent 的记忆模块设计5.牛顿法是什么，求出来是什么，我基本也是答出来了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 13077,
+              "end": 13233,
+              "quote": "本来说是当天会联系，但是我可能进候补了？不过可能是刘老师组还没开始排名，大概 10 号吧，廖老师来加我了，聊了一下其实挺不错了，环境设施啥的（但是和学长聊了一下，虽然是羊导，但是毕竟明面没放实习，我已经和杨老师双选了，我感觉深先院平台可能差点，但是杨老师这全实习+论文应该也没问题，所以我还是不鸽老师了，当天释放"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 13534,
+              "end": 13558,
+              "quote": "刚释放数字所收到了优营，然后网数发了 offer"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 11513,
+              "end": 11525,
+              "quote": "计算所网数实验室✅✅放弃"
+            }
+          ]
+        },
+        {
+          "id": "B5",
+          "participant": "ZH-5BF16C9066#author",
+          "program": "多位导师，未配到具体组",
+          "phase": "预推免继续套磁的合述",
+          "work_as_of": "作者多项目，反复准备。",
+          "work_identity": "本人参加多次可信；每个问题属哪个老师、哪项工作均未知。",
+          "interpretation_and_alternatives": "可作主题层旁证。与网数“LLM和agent区别”和harness等重合，不能另加事件。后段“很可能”推进工作属于概括。",
+          "tasks": [
+            {
+              "kind": "多场概括·作品",
+              "record": "topic",
+              "demand": "项目动机、参与的工作和结论；另提输入输出和汇报",
+              "answer_or_action": "自称已背熟；无现场回答。"
+            }
+          ],
+          "stage_result": null,
+          "later": null,
+          "same_work_at_other_gates": "可能与B2–B4重叠，无可识别的新增同作品门。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 10809,
+              "end": 11082,
+              "quote": "有了中关村很容易套老师，除了前文提到了，还有超级多老师，但是基本都是，简单的自我介绍+项目有些疑惑点提问，我没遇到过压力面的（到这个时候我都背熟了）+聊天，大家的问题也挺一致的： 哪里人这个项目的 motivation，参与的工作和结论专业课很少有穿插硕博意向以及工业界学业届意向为什么要来这里数学的优势是什么llm 和 agent 区别react 和 loop 区别harness 是什么GRN 介绍,...或者有要考核的就是定期汇报+了解自己的输入输出、motivation 是什么，经得住问，以及很可能要继续推进工作和实验，要考量自己的精力"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "note": "中关村的四题研究实训借助codex运行提交修改，团队demo做成果并拉票，未进决赛。可单独测实践产出，不能把任务数当成作品追问数。高瓴×中关村的TTT调研是给定新课题，作者做了、被淘汰，未载老师对调研内容的具体追问。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 7703,
+              "end": 7744,
+              "quote": "晚上是配科研实训环境（4 个题吧，希望设计并跑出好的实验报告，其实就是拷打 Ai）"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 7925,
+              "end": 7967,
+              "quote": "然后最难的就是把 4 个纸质题目一字不差翘给 codex（超级多），然后运行提交修改"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 8186,
+              "end": 8397,
+              "quote": "第四天我们在 13：00 对完了话术也是做出了成果，预定的产品也是到了，也是非常感谢张倩研究院的咖啡（大家都好给力还认真，超级好的氛围），我们对完了跟评委说话的话术之后，组队去拉票了（这里大家真的真的带飞我了感觉，尤其是舒同学、陈同学、张同学、许同学的拉票，以及潘同学、刘同学、刘同学的技术支持），大家最后嗓子都哑了，拿了 42 票，但是我们这个赛道太卷了，就差了 2 分！（放其他组轻松拿下），没进决赛好像统一 60 分"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 9377,
+              "end": 9481,
+              "quote": "7.6 高瓴×中关村我第一时间联系了高瓴老师联培，也是进群说没问题，我激动坏了，那可是高瓴！而且有了君子协议，结果进来后又说有竞争者，又要考核，然后考核就是调研 TTT，调研了我也没说错话呀，最后就是被淘汰了"
+            }
+          ]
+        },
+        {
+          "note": "空天两场问英语、信息、正定矩阵及现场行为；没见作品。另有中科大aids多轮考核候补、自动化所聊后签表又放弃，没给可归属的作品问题；中南邀请被拒绝。不同意向、他人被拷打、推荐消息不能移到申请人的答辩。",
+          "evidence": [
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 6925,
+              "end": 7108,
+              "quote": "7.2 号拉了一个微信群说要面试（让我翻译一个英语问题，我不会，然后问了一个信息题目，我也不会，换成了线代是什么是正定矩阵，说完就结束了），但是之后在 7.28 又让我综合面试（我也毫无心理压力，过程中有个哥们还在高铁上，太逗了，我就一直笑，考官先让我们自我介绍，然后问我笑什么以及面对这个情况怎么办）之后就是没消息，应该是和春令营一起出的结果，没优，emo 了一下"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 8576,
+              "end": 8606,
+              "quote": "我参加了 n 个中科大 aids 老师的考核（都说我在 wl"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 10104,
+              "end": 10149,
+              "quote": "dc 老师听说是高高高强度拷打徐同学的，而且宁缺毋滥，很严格，但是说了就是直接专项学硕拿下"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 13234,
+              "end": 13348,
+              "quote": "8.3 自动化所 NLPR我走的中关村联培，这我真的要跪下了，张老师是羊导，然后全程放实习，NLPR 优青（我觉得很吊，但是是联培，然后毕业要求有点高）前后聊了 5min 然后就直接给我双选表了，当时我以为我没书读了，我直接签了"
+            },
+            {
+              "source_id": "ZH-5BF16C9066",
+              "start": 13653,
+              "end": 13750,
+              "quote": "8.5 中南 cs没错，我在啥 offer 都没有的情况下依旧报了本校 cs，然后刚好那天收到 offer，我直接打算拉 baba，机试没考，第二天 7：30 让我去面试，我嘞个都，我就直接拒了"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "ZH-6B914725D8",
+      "participant": "江苏某211软件工程作者，申请硕士，最终北航CS。",
+      "comment_review": "本线程无收录评论。",
+      "background": [
+        {
+          "note": "自评科研近乎无，与有本科工程项目、参与新考核作品并存。没有材料证明各面试用的是同一个项目或挑战杯作品。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 330,
+              "end": 503,
+              "quote": "所以报名的时候都是报的硕士。二、个人bg院校专业：江苏某网红211，软件工程排名：前5学期10%，前6学期5%，还好今年没有夏令营，不然5%的排名都用不上（大哭，别盒煮啵，求你们了）英语：六级500+（今年没听说哪些学校硬卡六级，但是还是建议480+，浙大好像卡460）科研：约等于没有竞赛：挑战杯国特、一些水奖（凑报名表用的）最终去向：北航CS"
+            }
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "C1",
+          "participant": "ZH-6B914725D8#author",
+          "program": "中科院空间应用工程与技术中心",
+          "phase": "夏营，第一次线下面试",
+          "work_as_of": "本科已有与该领域高度重叠项目。",
+          "work_identity": "高：PPT、自己的项目、本人被问且明确背景。具体名与职责未知。",
+          "interpretation_and_alternatives": "作者将问题强度归因于重合度，未给问题内容。有人问专业课不能具体分给作者。",
+          "tasks": [
+            {
+              "kind": "展示",
+              "record": "format",
+              "demand": "念PPT",
+              "answer_or_action": null
+            },
+            {
+              "kind": "个人项目",
+              "record": "topic",
+              "demand": "自己本科项目被强追问，题干未知",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "只确认压力体验和会后完善PPT，无通过与否。",
+          "later": "总表的“有效力”描述营，未证明本人获优。",
+          "same_work_at_other_gates": "本人说后续压力面受益，C5再提。PPT修订不保证后场同一项目。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 524,
+              "end": 571,
+              "quote": "中国科学院大学空间应用工程与技术中心✅（第一个夏令营，面试被拷打）✅有中国科学院大学软件研究所"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1452,
+              "end": 1572,
+              "quote": "然后分批次进行了面试，面试主要是自己念PPT，拷打自己的项目，有的人被问专业课，有的人没问，煮啵由于本科期间的项目和他们的领域太过重叠，所以被狠狠拷打狠狠压力。不过这也给煮啵积累了面试经验，后来压力面根本不吃压力，也完善了一下自己的PPT。"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "participant": "ZH-6B914725D8#author",
+          "program": "中科院软件所",
+          "phase": "夏营，线上测试通过后暑假约10分钟现场面试",
+          "work_as_of": "本科已有的项目在介绍中出现，面试后才被要求做4周项目。",
+          "work_identity": "高：本人项目展示，项目名及面试官提问内容不明。",
+          "interpretation_and_alternatives": "“几乎没有提问”既非明确问项目，也非明确零追问。导师不熟是作者揣测。不能把后续实习当成面试时的作品。",
+          "tasks": [
+            {
+              "kind": "介绍本人既有经历",
+              "record": "specific",
+              "demand": "介绍自己的学业背景和项目经历",
+              "answer_or_action": "叙述进行了介绍，无具体发言。"
+            },
+            {
+              "kind": "提问",
+              "record": "none",
+              "demand": "几乎没有，未说明问了什么",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "约5天后面试通过，还需线上4周项目。",
+          "later": "未报告完成或本人拟录取，“听说”条件与概率剥离。",
+          "same_work_at_other_gates": "C1同一本科项目有可能但缺标识。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1615,
+              "end": 1637,
+              "quote": "中科院软件所（夏令营）煮啵参加的第二个夏令营"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1799,
+              "end": 1977,
+              "quote": "我那个科室还有4道编程题，煮啵只写出了两道，没想到也通过了。通过后就邮件通知暑假线下去面试了，面试大概10分钟，介绍自己的学业背景和项目经历，但是煮啵做的项目，软件所的老师好像不太熟悉(？)所以老师们几乎没有提问，然后我就和联系的老师去交流了。又过了大概5天，告诉我面试通过了，需要和科研老师线上做4周项目，听说只要坚持做下来了，一般8月底都能拿到拟录取？"
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "participant": "ZH-6B914725D8#author",
+          "program": "南京大学软件学院0854软件工程",
+          "phase": "预推免，先开发提交，再机考和面试",
+          "work_as_of": "该校临时命题制作本地辅助编程Agent。到面试已有这件作品；申请前是否有它未知。",
+          "work_identity": "高：文内两次明指同一Agent。本人实际参营和机试明确，个人提交、介绍及被问由流程和叙述支持，非逐句自述。没有证据证明用了大模型、独作或实现细节。",
+          "interpretation_and_alternatives": "在“面试时自己的作品”定义下计入，在“既往科研经历”定义下分层。虽知道从题库抽一个，问题本身并未复述。勿将开发任务、介绍和项目追问计成三次追问。",
+          "tasks": [
+            {
+              "kind": "指定作品",
+              "record": "specific",
+              "demand": "开发本地辅助编程Agent，提交后可机考面试",
+              "answer_or_action": "据随后个人机考推测经过提交，未给实现。"
+            },
+            {
+              "kind": "展示",
+              "record": "specific",
+              "demand": "一分钟介绍该Agent",
+              "answer_or_action": null
+            },
+            {
+              "kind": "同一指定作品被抽问",
+              "record": "topic",
+              "demand": "题库抽一题问这个项目，没有题干",
+              "answer_or_action": null
+            },
+            {
+              "kind": "非作品",
+              "record": "topic",
+              "demand": "思政、专业课题库",
+              "answer_or_action": "自评抽到的都不难，未见逐题答案。"
+            }
+          ],
+          "stage_result": "机考自报两题多，最终高位候补，不能倒推单题表现。",
+          "later": "候补成功，本人未去。",
+          "same_work_at_other_gates": "同一选拔内存在“制作/提交→介绍→抽问”。不是两场独立评审，也无其他学校问该Agent的证据。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 929,
+              "end": 946,
+              "quote": "南京大学软件学院✅0854软件工程"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1982,
+              "end": 2094,
+              "quote": "南京大学软件学院（预推免）这是煮啵参加的第一个预推免，今年的考核方式大变，往年有笔试考408，但是今年取消了，改成了开发一个本地辅助编程的Agent，并且鼓励使用大模型辅助开发（emmmm难评）。提交后就可以参加机考和面试了"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 2170,
+              "end": 2353,
+              "quote": "煮啵太菜了就做了两题多一点，用暴力方法骗点分。接下来是面试，今年面试，先用一分钟介绍一下前面提到的这个Agent，然后老师在题库里面抽一个问题问这个项目，然后就是思政题、专业课（包含操作系统、计组、软件工程、数据库、编程语言......，都是题库里面抽，煮啵抽到的都不难）。最后也是拿到一个高位候补，并且候补成功，但是南软好像学制改3年并且不能自由实习，我就没去了。"
+            }
+          ]
+        },
+        {
+          "id": "C4",
+          "participant": "ZH-6B914725D8#author",
+          "program": "武汉大学计算机学院",
+          "phase": "预推免，9月中旬第二天面试",
+          "work_as_of": "作者有项目经历，但没有定位被问哪一项。",
+          "work_identity": "中高：面试里个人课程失利后转向项目，项目属本人有上下文支持。",
+          "interpretation_and_alternatives": "“专业课就gg了”对应两道软件工程题，不能视为对项目问题的表现。",
+          "tasks": [
+            {
+              "kind": "英语",
+              "record": "specific",
+              "demand": "为何来武大等",
+              "answer_or_action": null
+            },
+            {
+              "kind": "课程",
+              "record": "topic",
+              "demand": "两个软件工程问题",
+              "answer_or_action": "自称未复习，专业课表现糟糕。"
+            },
+            {
+              "kind": "项目",
+              "record": "topic",
+              "demand": "开始拷打项目，未见具体要求",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "高位候补。",
+          "later": "自称924按此位次可补学硕，未明确实际收到通知或录取。",
+          "same_work_at_other_gates": "与C1、C2、C3均无同作品桥。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 2353,
+              "end": 2378,
+              "quote": "武汉大学计算机学院（预推免）时间已经来到9月中旬了"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 2522,
+              "end": 2680,
+              "quote": "第二天的面试，首先是一个中文自我介绍，然后无缝衔接英文问答（为什么想来武大......），然后就开始问专业课，煮啵软件工程专业的，于是老师问了煮啵两个软件工程的问题，但是煮啵根本没有复习，于是专业课就gg了，场面非常尴尬，于是开始拷打项目。最后也只是拿到一个高位候补，924当天有很多鸽子，这个位次是可以补到学硕的。"
+            }
+          ]
+        },
+        {
+          "id": "C5",
+          "participant": "ZH-6B914725D8#author",
+          "program": "北京航空航天大学计算机学院0854计算机技术",
+          "phase": "预推免，9月18日到校后分批面试",
+          "work_as_of": "既有作品未具体出现。",
+          "work_identity": "仅一般格式“几乎不问项目”，本人的个体情形未给。",
+          "interpretation_and_alternatives": "本人经历压力面可确认，压力强度并不标示问作品的深度。",
+          "tasks": [
+            {
+              "kind": "作品",
+              "record": "none",
+              "demand": "几乎不问项目，缺个人命题",
+              "answer_or_action": null
+            },
+            {
+              "kind": "英语、课程与数理",
+              "record": "topic",
+              "demand": "英文介绍、朗读翻译、408及数学",
+              "answer_or_action": "不会时道歉，还称遇到答对后被说错；不能分配给一题。"
+            }
+          ],
+          "stage_result": "9月20日23点获拟录取。",
+          "later": "最终北航CS。",
+          "same_work_at_other_gates": "与C1有压力经验桥，无作品身份桥。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1106,
+              "end": 1129,
+              "quote": "北京航空航天大学计算机学院✅0854计算机技术"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 2680,
+              "end": 2716,
+              "quote": "北京航空航天大学计算机学院（预推免）赶紧武汉飞北京时间已经到9月18日了"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 2867,
+              "end": 3097,
+              "quote": "第二天和第三天就开始分批次面试了，面试有英文自我介绍+朗读文段并翻译，几乎不问项目，主要是拷打专业课（408尤其是数据结构、操作系统、计算机网络）以及数理知识（概率论与数理统计、离散数学、线性代数），煮啵遇到了压力面，不会就道歉，直接sorry全场了，老师还会诈你一下，明明说对了老师还会说你回答错了，压力真是爆炸，还好煮啵不吃压力，夏一营的时候已经有经验了(大哭😭)。9月20日，晚上11点，反复刷新北航计算机学院官网，终于等来了通告的更新，如愿拿到了拟录取"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "note": "部分人宣讲后获面试不等于作者，未赴华科亦不是拒绝。",
+          "evidence": [
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 625,
+              "end": 675,
+              "quote": "北京理工大学珠海校区✅宣讲营，但是不知道为什么有线上面试否，有部分人宣讲后安排了线上面试，有的人没有"
+            },
+            {
+              "source_id": "ZH-6B914725D8",
+              "start": 1129,
+              "end": 1168,
+              "quote": "华中科技大学计算机学院✅，但是没去，和北航撞车了，当时刚好参加完武大CS预推免"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_id": "ZH-4A1F81AA65",
+      "participant": "河南四非物联网工程1/40的27届作者，最终山东大学人工智能学院。",
+      "comment_review": "13条。第1条“没报复旦”与作者叙述不能合并。第2、4、6条为求建议，其余无可归属考核信息。",
+      "background": [
+        {
+          "note": "AI、CV及医学影像重建经历。一作期刊、会议和第二作者期刊三者有别。六月上科大时一区大修，7.17小修，8.10 ICONIP一作收、8.24过六级、9月JBHI一作收。9月无日，不回填任一具体面试。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 886,
+              "end": 1156,
+              "quote": "本科院校：河南四非本科专业：物联网工程专业排名：1 / 40GPA：3.94⁄5综合排名：CET-4：505CET-6：449（2026.08.24 才通过）最终去向：山东大学人工智能学院1.1 科研经历本科期间主要围绕 人工智能、计算机视觉与医学影像 开展科研，主要做医学影像重建相关工作。代表性成果：中科院一区 TOP 期刊学生一作：9 月正式 Accepted，此前一直处于小修状态CCF C 类会议一作：2026.08.10 Accepted中科院一区 TOP 期刊第二作者：在投另参与若干医学影像重建、低剂量 CT 等相关科研工作"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 2801,
+              "end": 2891,
+              "quote": "3.1 上海科技大学 BME时间：6 月。当时我的背景大概是：rk：1 / 40CET-6：未通过中科院一区：大修（7.17 小修了，就在夏令营期间还是很激动的）ICONIP：在审"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 6200,
+              "end": 6329,
+              "quote": "两个比较重要的节点：2026.08.10：ICONIP 2026 一作 Accepted 2026.08.24：CET-6 449，通过六级然后到了 9 月：JBHI 一作正式 Accepted也就是说，我夏令营和预推免实际上是拿着两份明显不同的简历在申请。"
+            }
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "D1",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "上海科技大学BME",
+          "phase": "6月夏营，PI自由交流与面试分开",
+          "work_as_of": "至少两稿正在审/修，六级未过。",
+          "work_identity": "作者面试经历明确，流程涉及简历和科研项目。“老师可能”不是自己被具体问。",
+          "interpretation_and_alternatives": "本人可恢复题目为英语职业意向。具体做了什么、动机、方法、实验结果是建议准备的内容。不能说作者被问了这几个项目问题。",
+          "tasks": [
+            {
+              "kind": "科研项目",
+              "record": "format",
+              "demand": "流程概括围绕简历和科研项目提问，未记个人具体一问",
+              "answer_or_action": null
+            },
+            {
+              "kind": "英语·规划和原因",
+              "record": "specific",
+              "demand": "future plan，接问why",
+              "answer_or_action": "答想毕业去部队，英语解释受阻，要求中文，尝试两次后用中文解释，理由未录。"
+            }
+          ],
+          "stage_result": "获offer，无英语或项目分项结果。",
+          "later": "未选。",
+          "same_work_at_other_gates": "D6再问职业规划，非同一作品被问。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 2822,
+              "end": 2891,
+              "quote": "当时我的背景大概是：rk：1 / 40CET-6：未通过中科院一区：大修（7.17 小修了，就在夏令营期间还是很激动的）ICONIP：在审"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 3119,
+              "end": 3348,
+              "quote": "第一天下午是自由交流，可以自己去找老师聊。我比较建议多找几个自己感兴趣的老师交流，不要只盯着一个老师。这个过程其实已经有点像一次小面试了，老师可能会了解你的科研经历、研究兴趣以及和课题组方向的匹配程度。整体流程大概是：1 分钟中文自我介绍围绕简历和科研项目提问1～2 个英语问题英语问题数量不太固定。我听说有同学被问了四个英语问题，也有人只被问了一个，比较看当场老师。因此建议提前把：简历里的科研项目自己具体做了什么项目的 Motivation方法和实验结果"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 3354,
+              "end": 3588,
+              "quote": "这里英语要说一下，当时问的我future plan（因为我看前面同学都被问到了这个，我就只准备了这个），然后我回答了，因为我比较向往军队，我就说我想研究生毕业去部队，然后老师问我：why？瞬间懵了，吭哧几句说不出来，就跟老师说：can i speak chinese ？老师说你先试着用英语，尝试两次无果，我用中文解释了一下原因，老师们笑了笑给以了鼓励。上科大的面试整体还是比较偏科研和简历，一般不会特别问专业课。offer（没想到英语这么差也能拿到offer哭了）。"
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "电子科技大学基础与前沿研究院 × 北京大学联培",
+          "phase": "7月，正式后续流程前的导师推荐线上面试",
+          "work_as_of": "已有科研项目；7月具体日不详，不定大修还是小修。",
+          "work_identity": "较高：本人通过，追问按这场概括，可定位本人既往项目，不能命名。",
+          "interpretation_and_alternatives": "列的是重点与评估标准，“你具体做了什么”和内容方法可作概述。熟悉度、匹配度不等于实际逐句提问。",
+          "tasks": [
+            {
+              "kind": "本人作品·概述",
+              "record": "topic",
+              "demand": "做了什么、研究内容和方法。追问无原话或题数。",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "自述线上通过获推荐，约10进1。",
+          "later": "老师称去了就是offer，作者因方向时间放弃。总表写offer，细节未证实后续正式录取。",
+          "same_work_at_other_gates": "D3称模式相似，不能据此连接作品。与预推免成电计算机不是同一项目。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 3776,
+              "end": 3856,
+              "quote": "3.2 电子科技大学 &amp; 北京大学联培时间：7 月。我当时报的是电子科技大学基础与前沿研究院（基础院）的项目，属于电子科技大学和北京大学的联合培养项目。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 4050,
+              "end": 4244,
+              "quote": "考核主要是线上面试。面试内容基本围绕简历和科研项目展开，老师会根据你做过的项目继续往下问，主要看：你具体做了什么项目的研究内容和方法对项目细节是否真正熟悉研究方向和课题组是否匹配整体来说，专业课并不是重点，核心还是项目和科研经历。最终我顺利通过了线上面试，拿到了老师的推荐名额。10 进 1，成功拿到导师推荐。按照老师的说法去了就是offer，不过由于方向和时间问题最后我还是选择了放弃。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 1668,
+              "end": 1709,
+              "quote": "电子科技大学 &amp; 北京大学基础前沿院 &amp; 联合培养7 月offer"
+            }
+          ]
+        },
+        {
+          "id": "D3",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "东北大学计算机学院导师团",
+          "phase": "7月，三个导师团面试的合述，线上约8分钟",
+          "work_as_of": "课题经历在先，具体面试顺序与7.17前后不详。",
+          "work_identity": "本人明确面了三个团；概括根据项目追问，未给团名及对应的工作。",
+          "interpretation_and_alternatives": "不复制成三条同题，也不将推荐重温的具体工作、方法设计、实验结果当作三条实问。",
+          "tasks": [
+            {
+              "kind": "项目追问",
+              "record": "topic",
+              "demand": "围绕简历和科研项目继续追问，无具体题",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "通过并获导师团offer，未确认其余两个团各自结果。",
+          "later": "选一个团后还有线下面试。",
+          "same_work_at_other_gates": "D4有程序性连续，但无法证明线上问的就是JBHI。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 4314,
+              "end": 4449,
+              "quote": "3.3 东北大学计算机学院导师团时间：7 月。东北大学计算机学院这边有导师团招生和统一招生两种。对四非同学来说名额还是比较有限的（今年好像四非只有导师团才有可能录取），且基本上一个导师团只会要 1-2 个四非。我当时一共面试了 3 个导师团，最后选择去了其中一个导师团。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 4607,
+              "end": 4812,
+              "quote": "导师团的面试是线上进行，时间大概 8 分钟。整体和前面的线上面试比较像，主要还是围绕简历和科研项目展开，老师会根据项目继续追问。个人感觉线上面试大多数都是这种模式：项目经历 &gt; 专业课所以如果科研项目比较多，最好提前把自己简历上的每个项目都重新过一遍，尤其是自己的具体工作、方法设计和实验结果。我最后顺利通过导师团面试，拿到了 offer。拿到导师团 offer 之后，还需要再参加一次线下面试进行留档。"
+            }
+          ]
+        },
+        {
+          "id": "D4",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "东北大学计算机学院导师团，郑州考点",
+          "phase": "导师团offer后，7月段落内线下留档",
+          "work_as_of": "现场老师明确两篇JBHI，一篇小修一篇在投。前者与7.17小修及9月接收的一作相合，后者大概是另篇二作。署名映射非逐篇直接指认。",
+          "work_identity": "两稿是作者参与的论文证据高。并非两份独作，不能保证同一项目。",
+          "interpretation_and_alternatives": "一个比较型问题涉及两篇稿件的进度差异。不是两题，也不是创新/实验质量或技术贡献追问。研究方向缘由的范围更广。",
+          "tasks": [
+            {
+              "kind": "方向选择",
+              "record": "specific",
+              "demand": "为什么选择这个研究方向？",
+              "answer_or_action": null
+            },
+            {
+              "kind": "本人论文·两稿进度对照",
+              "record": "specific",
+              "demand": "为什么一篇JBHI已小修而另一篇刚在投？",
+              "answer_or_action": null
+            },
+            {
+              "kind": "英语·日常",
+              "record": "specific",
+              "demand": "What do you like to do in your free time?",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "线下92.67。无逐题回答或分数。",
+          "later": "offer此前已拿到，线下被作者描述为留档，不能用来解释获得offer。最终另选山大。",
+          "same_work_at_other_gates": "与D1同一稿件时间线有依据，D1、D3、D8均无再问这两篇的直接证据。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 4780,
+              "end": 4860,
+              "quote": "拿到导师团 offer 之后，还需要再参加一次线下面试进行留档。由于我本科在郑州，所以直接选择了郑州考点，整体还是比较方便的。这一次线下面试基本上就是走流程了。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 4919,
+              "end": 5069,
+              "quote": "问到的问题也比较常规，例如：为什么选择这个研究方向？我看你有两篇 JBHI，为什么一篇已经小修了，另一篇才刚刚在投？英语问题：What do you like to do in your free time?整体都是比较常见的问题，没有特别刁钻。最终拿到导师团 offer，线下面试成绩 92.67。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 6270,
+              "end": 6297,
+              "quote": "然后到了 9 月：JBHI 一作正式 Accepted"
+            }
+          ]
+        },
+        {
+          "id": "D5",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "国科大深圳先进技术研究院085404计算机技术",
+          "phase": "8月初夏营第三天",
+          "work_as_of": "既有科研经历；8月初相对8.10是否已录会议论文不精确。",
+          "work_identity": "PPT展示含科研和项目，未给出确切作品。",
+          "interpretation_and_alternatives": "老师认可方向是联络经历。专业知识考核随方向变化，不足以确证追问了个人作品。",
+          "tasks": [
+            {
+              "kind": "口头展示",
+              "record": "format",
+              "demand": "英文自介，PPT展示个人背景、科研和项目",
+              "answer_or_action": null
+            },
+            {
+              "kind": "专业知识",
+              "record": "format",
+              "demand": "3～6分钟，未记个人问题",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "获offer。",
+          "later": "作者放弃。",
+          "same_work_at_other_gates": "不能凭相似流程或同一研究院与B2合并。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 5206,
+              "end": 5249,
+              "quote": "3.4 中国科学院大学深圳先进技术研究院时间：8 月初。专业：085404 计算机技术"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 5413,
+              "end": 5461,
+              "quote": "我个人应该是被老师“强捞”进去的（笑），因为我当时提前联系过老师，老师对我的科研方向也比较认可。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 5740,
+              "end": 5879,
+              "quote": "考核形式大概是：1 分钟英文自我介绍3 分钟 PPT 展示3～6 分钟专业知识考核相比前面几个夏令营，这边考核会更正式一些。PPT 部分主要还是展示自己的基本背景、科研经历和项目情况；后面的专业知识考核则会根据老师和方向有所不同。最终拿到 offer。不过最后我还是选择了放弃。"
+            }
+          ]
+        },
+        {
+          "id": "D6",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "重庆大学卓越工程师",
+          "phase": "预推免，9月18日晚出发后",
+          "work_as_of": "简历和个人经历，未指认某作品。",
+          "work_identity": "有个人问答，无特定作品指向。",
+          "interpretation_and_alternatives": "问职业规划并追问就业；与D1相似而结果不同，作者自己也不确定有无影响。",
+          "tasks": [
+            {
+              "kind": "职业意向",
+              "record": "specific",
+              "demand": "以后的规划是什么，不想就业吗",
+              "answer_or_action": "答选调或者去部队，自评解释不清楚，没记第二问的具体回答。"
+            }
+          ],
+          "stage_result": "高位候补，未直接拿到offer。",
+          "later": null,
+          "same_work_at_other_gates": "与D1是职业话题复现。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 7330,
+              "end": 7357,
+              "quote": "4.3 重庆大学卓越工程师（9 月 18 日赶往重庆）"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 7588,
+              "end": 7872,
+              "quote": "4.3.2 面试面试流程其实比较简单：两分钟英文自我介绍；根据简历提问，主要围绕个人经历展开。这里有一个我现在回想起来都想拍大腿的地方。面试中老师问我：“你以后的规划是什么？”我当时回答的是：“选调或者去部队。”结果老师紧接着问：“你不想就业吗？”哎哎哎，当时我说得不太好，感觉没把自己的职业规划解释清楚。现在回头想，老师可能更希望听到一个与卓工培养定位相匹配的回答，而我的表达容易让人误以为自己完全不考虑相关行业就业。至于最后是不是因为这个问题影响了结果，我也没办法确定，但确实是我自己觉得比较可惜的一个回答。4.3.3 结果最终是：高位候补没能直接拿到 offer"
+            }
+          ]
+        },
+        {
+          "id": "D7",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "复旦大学085400电子信息直博",
+          "phase": "9.23来电后线上面试",
+          "work_as_of": "无可辨作品触发点。",
+          "work_identity": "仅确认本人面试发生。",
+          "interpretation_and_alternatives": "“没有遇到特别难回答的问题”仅为体验。未核实的8进2非本人分项分数。",
+          "tasks": [
+            {
+              "kind": "未述",
+              "record": "none",
+              "demand": "无可恢复题意",
+              "answer_or_action": null
+            }
+          ],
+          "stage_result": "称拿到录取名额。",
+          "later": "9.24获录取机会，放弃改选山大。",
+          "same_work_at_other_gates": null,
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 8266,
+              "end": 8302,
+              "quote": "4.4 复旦大学 085400 电子信息直博（9 月 23 日突然来电）"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 8568,
+              "end": 8703,
+              "quote": "随后参加了线上面试。根据我当时了解到的情况，这一轮好像是8 进 2，但具体人数我没有核实，大家参考一下就好。我自己的面试过程还算比较顺利，没有遇到特别难回答的问题，最后也比较顺利地拿到了录取名额。9 月 24 日，老师让我在推免系统里填报，之后获得了复旦直博的录取机会。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 8941,
+              "end": 8972,
+              "quote": "综合权衡之后，我最终还是决定放弃复旦，去山东大学人工智能学院。"
+            }
+          ]
+        },
+        {
+          "id": "D8",
+          "participant": "ZH-4A1F81AA65#author",
+          "program": "山东大学人工智能学院",
+          "phase": "预推免，9.17机考后，9.18/19面试",
+          "work_as_of": "问题直接挂到本人做过的项目，项目名未给，9月JBHI是否已收不详。",
+          "work_identity": "高：个人项目明确，真实语言名称缺失。",
+          "interpretation_and_alternatives": "英语问题要求报编程语言，问法具体但不等于让解释算法或语言选型。后面的卷积题与既有医学影像方向相似，缺直接桥，默认参数下5×5是事后说明。",
+          "tasks": [
+            {
+              "kind": "英语·本人项目实施事实",
+              "record": "specific",
+              "demand": "你在项目中使用了什么编程语言？",
+              "answer_or_action": "仅评常规并说结合项目回答就行，未提供任何语言名称。"
+            },
+            {
+              "kind": "课程·概率论",
+              "record": "specific",
+              "demand": "是否学过、是否知道大数定理",
+              "answer_or_action": "学过但不会大数定理。"
+            },
+            {
+              "kind": "课程·卷积",
+              "record": "specific",
+              "demand": "7×7图像，3×3核，输出尺寸？",
+              "answer_or_action": null
+            },
+            {
+              "kind": "导师意向",
+              "record": "specific",
+              "demand": "是否联系老师、哪位",
+              "answer_or_action": "已联系并答了名字，原文没写出姓名。"
+            }
+          ],
+          "stage_result": "机考48.5，作者报告机考/面试15%/85%，面后排名二十多。无项目题评分。",
+          "later": "明确山大AI录取、最终选择。",
+          "same_work_at_other_gates": "D4两篇JBHI不能连接到这道编程语言题。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 9369,
+              "end": 9411,
+              "quote": "山大 AI 当时的安排是：9 月 17 日：机考9 月 18 日 / 19 日：面试"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 9614,
+              "end": 9637,
+              "quote": "我参加时的成绩占比是：机考：15%面试：85%"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 9894,
+              "end": 9912,
+              "quote": "最后我的机考成绩定格在：48.5 分"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 9999,
+              "end": 10366,
+              "quote": "面试的第一部分是英语问题。我听说前面不少同学被问到的都是“你最喜欢哪门课程”，所以原本也以为大概率会问这个。结果轮到我，老师问的是：你在项目中使用了什么编程语言？好在这个问题比较常规，结合自己做过的项目回答就行。接下来主要是对着简历问一些基础性问题，没有一上来就特别刁钻地拷问科研。然后有一位负责数学的老师问我：你学过概率论吗？知道大数定理吗？我：学过，但是大数定理不会……😭之后另一位老师问了一个卷积的基础问题：现在有一张 7×7 的图像，用 3×3 的卷积核去扫描，输出图像的 size 是多少？这道题记得一定要注意 stride 和 padding，如果默认步长为 1、无 padding，那么输出就是 5×5。后面基本就进入聊天环节了。老师问我：你提前联系老师了吗？我说联系了。老师又问：联系的是哪位老师？我就说了老师的名字。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 10465,
+              "end": 10621,
+              "quote": "面试结束后，出来的排名是二十多名。当时看到排名真的焦虑，因为为了山大，我已经放弃了其他不少面试和保底机会，基本没有退路了。最煎熬的不是考完，而是不知道最后到底招多少人。每天都在想：如果最后名额不够，那我之前放弃的那些学校算什么啊😭。好在最后实际录取了三十多人，我终于顺利上岸！最终结果：山东大学人工智能学院录取！"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "note": "小结可知作者经历中常被问论文背景、动机、创新、设计、结果解释，但无法分配到某一校或某一篇。不能把小结逐题补录进上述各门。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 11825,
+              "end": 11917,
+              "quote": "在我参加的大部分科研导向面试里，老师最关心的基本都是论文：研究背景是什么、为什么要做这个问题、方法有什么创新、实验怎么设计、结果能说明什么。相比之下，很多场次对传统专业课的追问并不多。"
+            }
+          ]
+        },
+        {
+          "note": "苏大和中央民族只入围。厦大人工智能及预推免的成电计算机获推荐后未去；厦大信息学院另三轮未获推荐。老师事后条件判断并非录取。",
+          "evidence": [
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 6329,
+              "end": 6380,
+              "quote": "苏州大学 CS 和中央民族大学信息学院也都入围了，但最后都因经济成本没有参加。两所学校没有实际参加考核"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 6401,
+              "end": 6538,
+              "quote": "4.1 厦门大学人工智能研究院厦大人工智能研究院这边属于比较典型的纯弱 COM，基本上需要提前联系老师，由老师推荐才能进入后续考核，所以套磁非常重要。我当时提前联系了一位老师，老师最终推荐了两名同学，其中另一位也是我们学校的。不过比较巧的是，最后我们两个人都没有去参加考核。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 6596,
+              "end": 6643,
+              "quote": "后面老师还专门给我发了消息，表示很遗憾我没有去，并且告诉我，如果当时去了，应该就能直接录取了。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 7002,
+              "end": 7183,
+              "quote": "4.2 电子科技大学计算机学院专业：085404 计算机技术成电计算机学院同样属于弱 COM、导师推荐制。我也是提前联系了老师，最后拿到了导师推荐的机会。对这种项目来说，提前套磁、得到老师的认可还是比较关键的。和前面厦门大学人工智能研究院的情况差不多，主要还是预推免阶段时间安排比较紧张。当时我想集中精力准备另一场面试，权衡之后就没有去参加成电计算机学院的考核。"
+            },
+            {
+              "source_id": "ZH-4A1F81AA65",
+              "start": 12551,
+              "end": 12578,
+              "quote": "厦大信息学院我前前后后联系了三轮老师，最后都没拿到推荐"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "可点名旧作、复述技术/研究要求并与本人相连的强例为A1（替代路线下的必要性）和B4（可能同篇拟投稿的指标及贡献）。B4的贡献对象未完全确定。两者都缺具体逐题答案。D4两稿进度与D8编程语言也具备具体问题，所测分别是状态解释与工具事实，D4更在offer后。不能把具体程度等同技术深度或对录取的影响。",
+    "B3与C3值得单列“介绍”与后续提问。前者英文科研请求带不确定，中文细节缺题文；后者能锁定面试时作品，能锁定题数，不能锁定题意，且作品是为选拔新做。C2则有介绍但是否提问不明。C1、C4和B2可证个人被问，无法推出具体要求或答错。",
+    "资料能支持同一选拔内同一作品跨步骤复用（C3）、跨校介绍准备复用（B4→B3）、同校先后门（D3→D4），均不足确认同一篇原有作品在两个独立选拔场次都受到具体追问。无评论能补齐该缺口。"
+  ],
+  "locked_at_utc": "2026-12-17T17:21:24.038566+00:00"
+}
