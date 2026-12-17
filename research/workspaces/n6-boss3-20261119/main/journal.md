@@ -53,3 +53,21 @@ idea固定新受限类数学稿：`informed-a/lemma.md` SHA `384dd4d20f2f0fe1974
 当前环境无旧检出目录，已用本次附件启动器及仓库外凭据文件 `--token-file` 恢复 Boss3 同一分支/存档/子档，start --resume 返回 synced，远端 HEAD `f199d267585feb4cf13bf8d5c23df6be61e7c195`。随后 studio status 接续本 RUN，旧四条 working 只作恢复记录，不据其推断存活。新实际派出三个 fresh 子代理（gpt-6.2-astra / max / fork none）：`/root/independent`、`/root/idea`、`/root/execution`，分别接原 obstacle、本线完整作者准备、非作者冻结复核任务。
 
 本次优先完成 Q5-WELFARE-MATH-r1 数学审查和最终发布字节。旧冻稿声称在六不交最大K锚、q≤5下144W≥73OPT6，尚未获最终独立批准。idea 准备正式正文/batch/真实超边；execution 重做全部12个content_refs及完整合成，再核最终publication freeze。独立线只承接原packet和本人旧journal，继续最优遗漏块合计尾部预算，不接成果线信息。Main仅读超边、状态和短回执，串行保存和发布；不把候选当定理，不把受限类当一般原题闭合。
+
+## 续接会话 boss3-20261217-live1：A 阶段 Q5 复核与出版准备
+
+已按 Boss 新流程恢复 Boss3、`customer-attraction/six-providers` 与 RUN `n6-boss3-20261119`，并读取 Boss3 工作区断点。旧 A-two-response 松弛候选已由执行线精确排除为真实第五位 IC 不可实现，原题仍开放。
+
+本次固定 Q5 依赖复核版 `Q5-WELFARE-MATH-r2`。25 个 content refs 的路径/SHA 全部通过，B/C 69 轨道 solver-free 重放通过，算术 `3·11/24+1/2+2·7/12=73/24`、`OPT₆=6K` 及 K=0 分支通过。非作者审查 `Q5-WELFARE-MATH-r2-independent-review` 对目标正文的分类、第四位预算、第三至第一位逆推和同一实际叶求和给出 approve，明确该判断以末两人与 B/C 局部命题为前提，不把原题 whole-result 视为已证。复核报告 `informed-b/review-q5-v2.md`；只读审计 `informed-b/replay-audit-v2.md`。
+
+在此基础上已准备 publication r3。正式 state 草稿为 `archives/customer-attraction/subarchives/six-providers/state/定理/六不交最大锚与五额外目录的受限六人福利界--定理.md`，schema 2 登记包为 `publication-draft/q5-registration-batch.json`，Q5 conditional contribution 边为 `publication-draft/q5-contribution-edge.json`。r3 artifact `BOSS3-Q5-WELFARE-MATH-r3-publication`，r3 freeze `Q5-WELFARE-MATH-publication-r3`，均标为 conditional/local-result，未关闭一般六人 half。r3 待同一非作者逐项复核后再 promote。
+
+精确剩余：A 类第三位前两不同锚的个体 K/2、无六不交最大锚、锚外覆盖超过五种及一般六人 half。不得把 `144W≥73OPT₆` 写成 whole target。
+
+## Q5 r5 回流完成（本地，待 checkpoint 推送）
+
+r3 复核发现 B/C 两个 discovery-summary 文件是相邻 JSON 对象，不能作为单一 JSON 证据。没有改动历史证据文件，已在 r4/r5 出版包中移除这两项并重新计算 batch、edge endpoint pins 与 SHA。最终 `Q5-WELFARE-MATH-publication-r5` 的 31 项 refs、全部 JSON、schema2 batch、accepted conditional edge、scope/remaining 已由 `/root/q5_publication_review` 独立 approve。
+
+已按 r5 backflow plan 完成本地回流：登记对象 `CA-SIX-DISJOINT-MAXIMA-FIVE-EXTRAS-Q5-WELFARE-v1`，对象总数 4023；贡献边 `n6-boss3-q5-welfare-local-contribution`，边总数 2831；`research check` 和 `research build` 结构检查通过，projection 已重建。检查保留一个与本 RUN 无关的既有未登记 material，`all_materials_registered=false`，不把它混入 Q5 结论。当前 canonical registry/map 及 RUN 记录尚未 checkpoint 推送，下一步按 backflow plan 做一次 `checkpoint --review-plan` 并核 `pushed`。
+
+Q5 仍是 conditional/local-result。一般目标、A 类个体K/2、无六锚和q>5范围保持开放。

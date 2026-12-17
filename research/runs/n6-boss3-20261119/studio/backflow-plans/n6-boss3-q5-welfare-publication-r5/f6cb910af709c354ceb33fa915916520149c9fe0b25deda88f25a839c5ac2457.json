@@ -1,0 +1,91 @@
+{
+  "plan_id": "n6-boss3-q5-welfare-publication-r5",
+  "freeze_id": "Q5-WELFARE-MATH-publication-r5",
+  "review_id": "Q5-WELFARE-MATH-publication-r5-independent-review",
+  "claim_scope": "local-result",
+  "scope_argument": "仅回流六个两两不交最大锚且锚外互异非空覆盖q≤5结构域的144W≥73OPT₆局部结果。保留A类第三位个体K/2、无六锚、q>5及一般六人half等remaining，不作whole-target声明。",
+  "registration_batch_ref": {
+    "path": "research/workspaces/n6-boss3-20261119/publication-draft/q5-registration-batch-r4.json",
+    "sha256": "89d409aa39dfc5f880aea926cfbe6a1446ce6162674a35067b7d80b86551108b"
+  },
+  "object_ids": [
+    "CA-SIX-DISJOINT-MAXIMA-FIVE-EXTRAS-Q5-WELFARE-v1"
+  ],
+  "edge_refs": [
+    {
+      "path": "research/workspaces/n6-boss3-20261119/publication-draft/q5-contribution-edge-r4.json",
+      "sha256": "9f387f549eb5194550a74924db3b4fb235d5fc918af5b5d6f4ec22cd32842a5d"
+    }
+  ],
+  "target_discharges": [],
+  "freeze_ref": {
+    "path": "research/runs/n6-boss3-20261119/studio/freezes/Q5-WELFARE-MATH-publication-r5/d8ea9ea2f74919b31e399fa4bc998d61d55b2e232ceea0de0a63239fb37c8de8.json",
+    "sha256": "547f896657b8c58bd5d58196efe9c65f3814ba52d07c27b7b2afcd5f91fda083",
+    "revision_pin": "d8ea9ea2f74919b31e399fa4bc998d61d55b2e232ceea0de0a63239fb37c8de8"
+  },
+  "review_ref": {
+    "path": "research/runs/n6-boss3-20261119/studio/reviews/Q5-WELFARE-MATH-publication-r5-independent-review/d45fb5449a749f35dd8f09e4ef5a7f02d86f93feb2b5e643ac42a3bd2d220b06.json",
+    "sha256": "3b0d3e0df542ac3a2479a6ca1effc84869839d1a08348e507be09bc4c86fee4c",
+    "revision_pin": "d45fb5449a749f35dd8f09e4ef5a7f02d86f93feb2b5e643ac42a3bd2d220b06"
+  },
+  "candidate_registry_ref": {
+    "path": "research/workspaces/n6-boss3-20261119/backflow/n6-boss3-q5-welfare-publication-r5/proposed.json",
+    "sha256": "582f0f215033baf2b78353b4700b6d5839060a82dfcc4e39488ae7a37844d4ba"
+  },
+  "registry_path": "research/registry.json",
+  "validation": {
+    "objects": 1,
+    "materials": 1,
+    "reused_existing_owners": [],
+    "reused_published_group_owners": []
+  },
+  "edge_checks": [
+    {
+      "status": "edge-structure-valid-not-a-mathematical-verdict",
+      "edge_file": "research/workspaces/n6-boss3-20261119/publication-draft/q5-contribution-edge-r4.json",
+      "edge_id": "n6-boss3-q5-welfare-local-contribution",
+      "edge_status": "accepted",
+      "registry": "research/workspaces/n6-boss3-20261119/backflow/n6-boss3-q5-welfare-publication-r5/proposed.json",
+      "proof_scope": "step",
+      "objects": [
+        "CA-SIX-DISJOINT-MAXIMA-FIVE-EXTRAS-Q5-WELFARE-v1",
+        "customer-attraction/six-providers/exact-six-full-history-half-cover"
+      ]
+    }
+  ],
+  "base_registry_ref": {
+    "path": "research/registry.json",
+    "sha256": "6da2049593e473abe5b9abf65620ae2ad30aa386bde2f3e26969dab260122208"
+  },
+  "status": "backflow-plan-ready-local-not-published",
+  "commands": [
+    [
+      "python",
+      "work.py",
+      "research",
+      "register",
+      "--record-file",
+      "research/workspaces/n6-boss3-20261119/backflow/n6-boss3-q5-welfare-publication-r5/proposed.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "edge-check",
+      "research/workspaces/n6-boss3-20261119/publication-draft/q5-contribution-edge-r4.json"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "check"
+    ],
+    [
+      "python",
+      "work.py",
+      "research",
+      "build"
+    ]
+  ],
+  "instruction": "Main reviews and serially registers/checkpoints these exact bytes using existing tools. This receipt did not change canonical registration, prove mathematics or confirm a push."
+}
