@@ -21,3 +21,7 @@
 ## 第五窗后的接续
 
 A02 语义候选已接入 4 条单关作品记录，2 条 exact、2 条 context，跨场同作配对仍为 0。下一窗优先从 A02 剩余候选中找第二场同作题和独立结果，再进行作品清单或矩阵复算。[第五窗断点](batch_reports/fifth_semantic_window_20261217/RESUME.md)
+
+## 第五窗消费后的接续
+
+第五窗四条单关作品记录已由 `B03/gate_joint` 实际消费。exact 口径固定基线 1/2、method 2/2，supported 口径固定基线 1/4、method 4/4。下一步优先找第二场同作题和独立结果，当前仍无跨场配对。[消费断点](batch_reports/fifth_semantic_window_20261217/consumer_run/RESULTS.md)

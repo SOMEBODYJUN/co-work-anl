@@ -26,3 +26,7 @@ G01_B 按单场准备和结果层级的既有验收范围推进。已处置两�
 ## 第五窗（2026-12-17）A02 语义候选回读
 
 A02 的同作检索提供了 4 篇未进入前四窗的语义候选。回读后新增 4 个单关作品记录，其中 2 条 `exact`、2 条 `context`，均有本人作品与考核题型线索。作品题和项目级结果仍需分开，4 条没有形成跨场同作配对。[第五窗结果](batch_reports/fifth_semantic_window_20261217/RESULTS.md)
+
+## 第五窗实际消费
+
+四条 A02 语义候选已接入 `B03/gate_joint`。exact heldout 的固定基线覆盖为 1/2，method 为 2/2；supported 口径的固定基线为 1/4，method 为 4/4。没有新增跨场同作配对，结果只表示有限题型覆盖，未验证作答或录取收益。[消费输出](batch_reports/fifth_semantic_window_20261217/consumer_run/RESULTS.md)
