@@ -14,7 +14,7 @@ import (
 
 // The script runs as written against real Git, with sudo a no-op and the
 // system config in a temporary folder.
-func TestProjectGitScriptLimitsMinimalStatChecksToTheShare(t *testing.T) {
+func TestProjectGitScriptUsesDefaultStatChecksOnlyForTheShare(t *testing.T) {
 	for _, tool := range []string{"bash", "git"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skip(tool + " is unavailable")
@@ -53,7 +53,7 @@ func TestProjectGitScriptLimitsMinimalStatChecksToTheShare(t *testing.T) {
 	// A second connection finds everything in place.
 	run(script)
 	run(script)
-	if got := git(shared, "config", "--get", "core.checkStat"); got != "minimal" {
+	if got := git(shared, "config", "--get", "core.checkStat"); got != "default" {
 		t.Fatalf("shared repository: core.checkStat = %q", got)
 	}
 	if got := git(other, "config", "--get", "core.checkStat"); got != "" {
@@ -144,8 +144,8 @@ func TestProjectGitConfigComesOffWithTheProject(t *testing.T) {
 		t.Fatalf("a 0600 system config stayed unreadable: %v %v", info.Mode(), err)
 	}
 	run(local(projectGitScript(other)))
-	if git(shared, "config", "--get", "core.checkStat") != "minimal" || git(other, "config", "--get", "core.checkStat") != "minimal" {
-		t.Fatal("both shares should compare by size and time")
+	if git(shared, "config", "--get", "core.checkStat") != "default" || git(other, "config", "--get", "core.checkStat") != "default" {
+		t.Fatal("both shares should use the default Git stat checks")
 	}
 	sharedKey := projectGitKey(shared)
 	cmd := exec.Command("git", "config", "--system", "--add", sharedKey, "/home/me/own.gitconfig")
@@ -156,9 +156,9 @@ func TestProjectGitConfigComesOffWithTheProject(t *testing.T) {
 
 	run(local(projectGitForgetScript([]string{shared})))
 	if got := git(shared, "config", "--get", "core.checkStat"); got != "" {
-		t.Fatalf("a removed project still compares minimally: %q", got)
+		t.Fatalf("a removed project still has a shared Git stat setting: %q", got)
 	}
-	if got := git(other, "config", "--get", "core.checkStat"); got != "minimal" {
+	if got := git(other, "config", "--get", "core.checkStat"); got != "default" {
 		t.Fatalf("the other project lost its setting: %q", got)
 	}
 	if got := git(root, "config", "--system", "--get-all", sharedKey); got != "/home/me/own.gitconfig" {

@@ -14,6 +14,8 @@
 
 `browser-downloads.test.mjs` 5 项、桌面文件服务 Python 测试 9 项通过。前端 542 项和 Lint 继续通过。
 
+共享项目的 Git 检查已调整为共享目录专用的 `core.checkStat=default`。审查中发现 `minimal` 在主机替换文件并保留大小和整秒修改时间时会让客机暂存旧字节。项目移除脚本和范围限定保持不变。真实 Windows 外部编辑器、Debian 客机和不同文件系统的字节一致性仍需目标环境复跑。
+
 ## ChatGPT 和 Codex 图形窗口的项目选择
 
 基线 `codex-sandbox@5ff8592549803cf50df03948881303fd18e39d73`。按用户指定继续审查当前代码，验收范围为工作台页面、项目控制器与目录交付组件。本节补清前一轮 S-54 的操作入口。 [运行证据](audit/evidence/runtime-controls.md#图形项目选择与目录交付复跑)

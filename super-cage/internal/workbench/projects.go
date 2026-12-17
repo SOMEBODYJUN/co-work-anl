@@ -346,21 +346,16 @@ func projectShareOptions(cache bool) string {
 // Git at for shared folders.
 const projectGitConfig = "/etc/claude-cage/project-share.gitconfig"
 
-// projectGitScript makes Git in a Linux guest compare the files of the shared
-// folder at guestPath by size and whole-second modification time only
-// (core.checkStat=minimal). SFTP has no inode numbers, so sshfs makes them up
-// and gives a path a new one whenever the guest kernel forgets it: under
-// memory pressure, or after refreshProjectFiles. An index written by Git on
-// the host holds the host's numbers. Git compares inode numbers by default, so
-// in either case each status read every tracked file back from the host, and
-// Claude Code's status (--no-optional-locks) never rewrites the index that
-// would end it. What minimal leaves out carries nothing on the share: sshfs
-// reports whole seconds, a ctime equal to the mtime and the guest user as
-// owner. The setting is in the guest's system Git config, limited to the
-// folder with includeIf, so the project's .git/config and the user's own Git
-// config stay as they are; removing the project takes it out again
-// (projectGitForgetScript). It is best effort: a guest without Git, or a
-// path Git's pattern cannot spell, keeps Git's default.
+// projectGitScript makes Git in a Linux guest use its default stat checks for
+// the shared folder at guestPath. SFTP reports whole-second mtimes and
+// synthetic inode values, while core.checkStat=minimal can miss a host-side
+// replacement that keeps size and mtime. The default check includes the
+// additional metadata needed to notice those replacements. The setting is in
+// the guest's system Git config, limited to the folder with includeIf, so the
+// project's .git/config and the user's own Git config stay as they are.
+// Removing the project takes it out again (projectGitForgetScript). It is best
+// effort: a guest without Git, or a path Git's pattern cannot spell, keeps
+// Git's default.
 func projectGitScript(guestPath string) string {
 	k := projectGitKey(guestPath)
 	if k == "" {
@@ -368,10 +363,10 @@ func projectGitScript(guestPath string) string {
 	}
 	return `command -v git >/dev/null 2>&1 || exit 0
 f=` + shellescape.Quote(projectGitConfig) + `; k=` + shellescape.Quote(k) + `
-if [ "$(cat "$f" 2>/dev/null)" != "$(printf '[core]\n\tcheckStat = minimal')" ]; then
+if [ "$(cat "$f" 2>/dev/null)" != "$(printf '[core]\n\tcheckStat = default')" ]; then
   # written whole beside it and renamed over it: a Git starting meanwhile
   # reads the old file or the new one, never half of one
-  printf '[core]\n\tcheckStat = minimal\n' | sudo sh -c 'umask 022 && mkdir -p "${1%/*}" && t="$1.$$" && cat >"$t" && chmod 644 "$t" && mv -f "$t" "$1" || { rm -f "$t"; exit 1; }' sh "$f" || exit 0
+  printf '[core]\n\tcheckStat = default\n' | sudo sh -c 'umask 022 && mkdir -p "${1%/*}" && t="$1.$$" && cat >"$t" && chmod 644 "$t" && mv -f "$t" "$1" || { rm -f "$t"; exit 1; }' sh "$f" || exit 0
 fi
 # Git stops at a config file it cannot read, in every repository if it is
 # the system one. sudo keeps a strict umask of the user's, so set one that
