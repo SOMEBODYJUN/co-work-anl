@@ -13,6 +13,7 @@
 - [6.3 Astra 的独立解读](workspaces/Boss1/intent_astra.md)。
 - [一手文献校准](workspaces/Boss1/source_audit_astra.md)与[博弈线推导](workspaces/Boss1/games_astra.md)。
 - [最小模型与证明](state/minimal_models.md)：公开预测的反向响应、匿名副本、收益守恒、物种中性替换。
+- [M4 接续研究稿](state/signal_cost_adaptation_draft.md)：机构激活、自愿购买中的角色泄漏、复制类型和时序适应。该稿待独立核验，未并入 M1–M5 冻结正文。
 - [路线与超边](ROUTES.md)：哪条已成立，哪条是待研究的桥。
 - [资料核验清单](SOURCE_AUDIT.md)：上传报告和粘贴答复里哪些结论需要收窄，哪些数字仍待查。
 - [继续研究](CONTINUE.md)：恢复实际 RUN，再做数学。
