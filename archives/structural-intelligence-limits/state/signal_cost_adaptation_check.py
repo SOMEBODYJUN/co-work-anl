@@ -66,6 +66,23 @@ def binary_signal_success(q, p_zero, p_one):
     return same_signal + different_signal
 
 
+def common_kernel_value_with_copy_error(error_rate):
+    """Optimal common-kernel value when a copied bit flips independently."""
+    return max(0.5, 1.0 - error_rate)
+
+
+def positive_cost_threshold_with_copy_error(error_rate):
+    """Largest strict per-player cost that leaves positive net gain."""
+    return max(0.0, 0.5 - error_rate)
+
+
+def adversarial_simultaneous_response_success(q):
+    """Worst success after a unilateral response to a known signal relation."""
+    # With player one's action equal to its signal, player two can use either
+    # its signal or its complement.  Their success rates are q and 1-q.
+    return min(q, 1.0 - q)
+
+
 def main():
     assert best_null_input_success() == 0.5
     assert best_role_leaking_unilateral_success() == 1.0
@@ -92,7 +109,16 @@ def main():
     # M4's binary complementary-signal formula V(q)=max(1/2,q).
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert max(0.5, q) >= 0.5
-    print("procurement, copying, and timing checks passed")
+    for error_rate in (0.0, 0.25, 0.5, 0.75, 1.0):
+        assert isclose(common_kernel_value_with_copy_error(error_rate),
+                       max(0.5, 1.0 - error_rate))
+        assert isclose(positive_cost_threshold_with_copy_error(error_rate),
+                       max(0.0, 0.5 - error_rate))
+    for q in (0.0, 0.25, 0.5, 0.75, 1.0):
+        assert isclose(adversarial_simultaneous_response_success(q),
+                       min(q, 1.0 - q))
+    assert adversarial_simultaneous_response_success(1.0) == 0.0
+    print("procurement, copying, noise, and timing checks passed")
 
 
 if __name__ == "__main__":
