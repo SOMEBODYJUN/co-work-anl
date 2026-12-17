@@ -234,6 +234,16 @@ export function SettingsPanel({
     try {
       const payload = { ...draft };
       delete payload.browser_home_url;
+      // A second settings window may have saved a different field while this
+      // form was open. Refresh before submitting and carry forward fields this
+      // window did not edit, so saving one preference does not restore stale
+      // values for the rest of the form.
+      const latest = await api("/settings");
+      for (const key of Object.keys(payload)) {
+        const local = key === "exit_policy" ? JSON.stringify(canonicalExitPolicy(draft[key])) : JSON.stringify(draft[key]);
+        const original = key === "exit_policy" ? JSON.stringify(canonicalExitPolicy(current[key])) : JSON.stringify(current[key]);
+        if (local === original && key in latest) payload[key] = latest[key];
+      }
       const result = await api("/settings", payload);
       setJobId(result.id);
     } catch (e) {
