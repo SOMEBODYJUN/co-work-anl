@@ -20,6 +20,7 @@ type SavedDownload struct {
 	Name       string    `json:"name"`
 	Path       string    `json:"path"`
 	SavedAt    time.Time `json:"saved_at"`
+	Warning    string    `json:"warning,omitempty"`
 }
 
 func savedDownloadPath(profile, id string) string {
@@ -183,7 +184,8 @@ func BrowserFileForConnection(configPath, connectionID, action, id, destination 
 		result.Path = destination
 		result.Name = filepath.Base(destination)
 		if err = rememberDownload(saveProfile, result, false); err != nil {
-			return result, err
+			result.Warning = "文件已保存到 " + destination + "，但下载历史未更新。重新打开下载面板后可以再次另存。"
+			return result, nil
 		}
 	} else {
 		file, err := openDownloadedFile(result.Path)

@@ -1421,9 +1421,18 @@ def purge_admitted(request, account, home, thread, connection, deadline):
             raise ValueError("这段会话正在电脑上的 Codex 终端中打开，请先退出后再删除")
         # Codex's own delete also removes compressed history, metadata and
         # spawned sub-agent threads; the file is removed here if it remains.
-        codex_delete(account, home, thread, deadline)
+        deleted = codex_delete(account, home, thread, deadline)
         if path.exists():
             path.unlink()
+        if compressed_path(home, thread) is not None:
+            if not deleted:
+                raise ValueError("无法确认压缩会话历史已删除，请更新 Codex CLI 后重试")
+            raise ValueError("Codex 未确认删除压缩会话历史，请稍后重试")
+    elif thread and compressed_path(home, thread) is not None:
+        if not codex_delete(account, home, thread, deadline):
+            raise ValueError("无法确认压缩会话历史已删除，请更新 Codex CLI 后重试")
+        if compressed_path(home, thread) is not None:
+            raise ValueError("Codex 未确认删除压缩会话历史，请稍后重试")
     if connection:
         shutil.rmtree(ROOT / connection, ignore_errors=True)
     return {"ok": True}

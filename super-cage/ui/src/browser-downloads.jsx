@@ -68,7 +68,7 @@ export function useDownloadNotifications(
       ) {
         prompted.current.add(item.id);
         queue.current = queue.current
-          .then(() => saveDownload(item))
+          .then(() => saveDownload(item, onStatus))
           .catch((error) => onStatus(error.message));
       }
     }
@@ -197,7 +197,7 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
   return files;
 }
 
-async function saveDownload(item) {
+async function saveDownload(item, onStatus) {
   if (!nativeAvailable()) {
     const link = document.createElement("a");
     link.href = runtimeURL(
@@ -211,6 +211,7 @@ async function saveDownload(item) {
     id: item.id,
     name: item.name,
   });
+  if (result?.warning) onStatus?.(result.warning);
   if (result?.path)
     window.dispatchEvent(
       new CustomEvent("cage-download-saved", { detail: result }),
@@ -424,7 +425,7 @@ export function BrowserDownloads({
                             onClick={async () => {
                               setRetrying(item.id);
                               try {
-                                await saveDownload(item);
+                                await saveDownload(item, onStatus);
                               } catch (error) {
                                 onStatus(error.message);
                               } finally {

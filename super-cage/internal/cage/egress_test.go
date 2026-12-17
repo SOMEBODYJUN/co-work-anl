@@ -278,6 +278,27 @@ func TestRejectHostLANAndUDP(t *testing.T) {
 	}
 }
 
+func TestDialRejectsLiteralIPv6BeforeProxy(t *testing.T) {
+	var connections atomic.Int32
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		connections.Add(1)
+		http.Error(w, "unexpected proxy connection", http.StatusBadGateway)
+	}))
+	defer proxy.Close()
+	c := DefaultConfig()
+	c.ProxyURL = proxy.URL
+	e, err := NewEgress(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = e.DialContext(context.Background(), "tcp", "[2001:db8::8]:443"); err == nil {
+		t.Fatal("literal IPv6 destination was accepted")
+	}
+	if connections.Load() != 0 {
+		t.Fatal("literal IPv6 destination reached the proxy")
+	}
+}
+
 func TestCredentialsDoNotAppearInErrors(t *testing.T) {
 	p := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "bad", 407) }))
 	defer p.Close()

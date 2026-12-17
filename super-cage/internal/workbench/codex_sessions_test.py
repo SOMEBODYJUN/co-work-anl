@@ -1175,6 +1175,13 @@ class CodexSessionTests(unittest.TestCase):
         process = self.launch(str(uuid.uuid4()), thread=squeezed)
         tui = [row for row in self.calls_of("tui") if row["pid"] == process.pid][0]
         self.assertEqual(tui["argv"][-1], squeezed)
+        process.kill()
+        process.wait(10)
+        os.environ["FAKE_CODEX_FLAGS"] = "none"
+        (sessions.ROOT / "probe.json").unlink(missing_ok=True)
+        with self.assertRaisesRegex(ValueError, "压缩会话历史"):
+            sessions.purge({"thread": squeezed, "account": "default", "workspace": str(self.project)})
+        self.assertTrue(cold.with_name(cold.name + ".zst").exists())
         self.assertFalse(sessions.view({"thread": thread, "account": "default"})["history_compressed"])
 
 

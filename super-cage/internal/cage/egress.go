@@ -89,6 +89,9 @@ func (e *Egress) DialContext(ctx context.Context, network, addr string) (net.Con
 	if network != "tcp" && network != "tcp4" && network != "tcp6" {
 		return nil, errors.New("cage permits TCP only")
 	}
+	if destination, err := netip.ParseAddrPort(addr); err == nil && destination.Addr().Unmap().Is6() {
+		return nil, errors.New("cage permits IPv4 destinations only")
+	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	if strings.HasPrefix(e.upstream.Scheme, "socks5") {

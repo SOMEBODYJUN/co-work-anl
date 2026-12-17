@@ -54,6 +54,21 @@ func (s *Server) chatgptDesktopSupported(w http.ResponseWriter) bool {
 	return false
 }
 
+func (s *Server) chatgptDesktopRuntimeReady(w http.ResponseWriter) bool {
+	if !s.vmRunning() {
+		http.Error(w, "请先启动 Codex Cage 环境", http.StatusConflict)
+		return false
+	}
+	s.mu.Lock()
+	ready := s.ready
+	s.mu.Unlock()
+	if !ready {
+		http.Error(w, "等待客机连接就绪后，请重试 ChatGPT / Codex 操作。", http.StatusConflict)
+		return false
+	}
+	return true
+}
+
 func (s *Server) chatgptDesktopStatus(w http.ResponseWriter, r *http.Request) {
 	if !s.chatgptDesktopSupported(w) {
 		return
@@ -178,6 +193,9 @@ func (s *Server) chatgptDesktopCredentials(w http.ResponseWriter, r *http.Reques
 	if !s.chatgptDesktopSupported(w) {
 		return
 	}
+	if !s.chatgptDesktopRuntimeReady(w) {
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
 	b, err := s.guestQuick(ctx, `set -eu
@@ -203,6 +221,9 @@ if test -f /run/cage-desktop/xsettings.pid; then echo dynamic; fi`)
 
 func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 	if !s.chatgptDesktopSupported(w) {
+		return
+	}
+	if !s.chatgptDesktopRuntimeReady(w) {
 		return
 	}
 	var input struct {
@@ -238,6 +259,9 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) chatgptDesktopVNC(w http.ResponseWriter, r *http.Request) {
 	if !s.chatgptDesktopSupported(w) {
+		return
+	}
+	if !s.chatgptDesktopRuntimeReady(w) {
 		return
 	}
 	s.linuxDesktopVNC(w, r, "cage-chatgpt-desktop.service")
