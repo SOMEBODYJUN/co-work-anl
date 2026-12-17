@@ -76,6 +76,12 @@ def positive_cost_threshold_with_copy_error(error_rate):
     return max(0.0, 0.5 - error_rate)
 
 
+def finite_horizon_setup_gain(horizon, setup_cost, per_round_cost, error_rate):
+    """Per-player gain from one setup decision over a finite horizon."""
+    value = common_kernel_value_with_copy_error(error_rate)
+    return horizon * (value - 0.5 - per_round_cost) - setup_cost
+
+
 def adversarial_simultaneous_response_success(q):
     """Worst success after a unilateral response to a known signal relation."""
     # With player one's action equal to its signal, player two can use either
@@ -114,6 +120,9 @@ def main():
                        max(0.5, 1.0 - error_rate))
         assert isclose(positive_cost_threshold_with_copy_error(error_rate),
                        max(0.0, 0.5 - error_rate))
+    assert isclose(finite_horizon_setup_gain(10, 1.0, 0.1, 0.0), 3.0)
+    assert finite_horizon_setup_gain(10, 1.0, 0.5, 0.0) < 0.0
+    assert finite_horizon_setup_gain(10, 0.0, 0.0, 0.5) == 0.0
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert isclose(adversarial_simultaneous_response_success(q),
                        min(q, 1.0 - q))
