@@ -121,6 +121,21 @@ func TestAutomaticSubscriptionUpdatePreservesManualPause(t *testing.T) {
 	}
 }
 
+func TestManualSubscriptionRefreshPreservesManualPause(t *testing.T) {
+	s, gate, started, finish := pendingProxyApply(t)
+	pauseProxyNetwork(t, s)
+	p, err := managedproxy.Load(s.profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := request(s, "POST", "/api/proxy/refresh", s.origin, `{"id":"`+p.Sources[0].ID+`"}`, true); w.Code != 200 {
+		t.Fatalf("refresh rejected: %d %s", w.Code, w.Body.String())
+	}
+	awaitProxyStart(t, started)
+	finish()
+	assertProxyStayedPaused(t, s, gate)
+}
+
 func TestManualProxySelectionHonorsLaterPause(t *testing.T) {
 	s, gate, started, finish := pendingProxyApply(t)
 	pauseProxyNetwork(t, s)

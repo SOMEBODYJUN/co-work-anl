@@ -328,6 +328,12 @@ func (s *Server) changeProxy(action string, in proxyInput, resumeVersion *uint64
 		if action == "refresh" && in.scheduled && !s.vmRunning() {
 			return p.Save(s.profile)
 		}
+		// Refreshing a subscription updates the node set but does not express a
+		// user's intent to resume networking. Explicit selection and restart keep
+		// their resume behavior through resumeVersion.
+		if action == "refresh" {
+			resumeVersion = nil
+		}
 		return s.applyProxy(p, cfg, resumeVersion, false)
 	}
 	return p.Save(s.profile)
