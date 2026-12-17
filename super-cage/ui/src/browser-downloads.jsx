@@ -232,6 +232,7 @@ export function BrowserDownloads({
   const [open, setOpen] = useState(false),
     [retrying, setRetrying] = useState("");
   const [saved, setSaved] = useState([]);
+  const savedRequest = useRef(0);
   useLayoutEffect(() => {
     if (!open) return;
     const content = panel.current;
@@ -282,13 +283,19 @@ export function BrowserDownloads({
     };
   }, [open, anchorRef]);
   useEffect(() => {
+    const generation = ++savedRequest.current;
     const refresh = () =>
       api("/browser/files/saved")
-        .then((value) => setSaved(Array.isArray(value) ? value : []))
+        .then((value) => {
+          if (generation === savedRequest.current) setSaved(Array.isArray(value) ? value : []);
+        })
         .catch(() => {});
     refresh();
     window.addEventListener("cage-download-saved", refresh);
-    return () => window.removeEventListener("cage-download-saved", refresh);
+    return () => {
+      savedRequest.current++;
+      window.removeEventListener("cage-download-saved", refresh);
+    };
   }, [open]);
   const items = downloads.map((item) => {
     const local = saved.find((entry) => entry.id === item.id);

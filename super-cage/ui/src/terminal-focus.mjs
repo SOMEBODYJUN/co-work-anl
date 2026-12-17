@@ -26,7 +26,7 @@ export function terminalFocusFor(tab) {
 
 export function terminalFocusAction(focus, terminals) {
   if (!focus?.terminal) return {};
-  const exact = terminals.find((item) => item.id === focus.terminal && (!focus.conversation || item.cli_session_id === focus.conversation));
+  const exact = terminals.find((item) => item.id === focus.terminal && (!item.closed || item.herdr_live) && (!focus.conversation || item.cli_session_id === focus.conversation));
   if (exact) return { terminal: exact };
   if (!focus.conversation) return { missing: true };
   const bound = terminals.find((item) => item.cli_session_id === focus.conversation && (!item.closed || item.herdr_live));

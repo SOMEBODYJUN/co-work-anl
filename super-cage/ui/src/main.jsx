@@ -496,6 +496,7 @@ function App() {
     clipboardRef.current?.setVisible?.(windowVisible);
   }, [windowVisible]);
   const desktopFiles = useDesktopFiles(Boolean(status?.ready && desktopAvailable), notify, desktopOpen && desktopApp !== "firefox" && !settingsOpen && !managementPage && !storageRecovery && windowVisible, windowVisible);
+  const chatgptDirectoryOpen = desktopOpen && desktopApp === "chatgpt" && desktopFiles.uploads.some((request) => request.directory);
   const downloads = [...(browser.downloads || []), ...desktopFiles.downloads];
   useDownloadNotifications(downloads, notify, Boolean(browser.uploads?.length || desktopFiles.uploads.length));
   const refreshSettings = async () => {
@@ -1456,7 +1457,6 @@ function App() {
               recoveryAttempt.current = focused;
               void openSessionTerminal({ id: recovery.recover }, focused).then((message) => {
                 if (!live || terminalFocus.current !== focused || !message) return;
-                goHome();
                 setTerminalRecoveryNotice(message);
               });
               return;
@@ -1680,7 +1680,7 @@ function App() {
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (document.querySelector("[data-environment-dialog]") || !primaryModifier(event)) return;
       const k = event.key.toLowerCase();
-      if (document.querySelector("[data-browser-dialog], .mac-login-fullscreen")) {
+      if (document.querySelector("[data-browser-dialog], .mac-login-fullscreen") || chatgptDirectoryOpen) {
         if (k === "w") {
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -1709,6 +1709,7 @@ function App() {
         details ||
         safetyOpen ||
         projectDialog ||
+        chatgptDirectoryOpen ||
         terminalChoice ||
         rename
       ) {
@@ -1817,13 +1818,14 @@ function App() {
           !managementPage &&
           !dialog &&
           !projectDialog &&
+          !chatgptDirectoryOpen &&
           !rename
         )
           setProjectDialog({ path: "" });
         return;
       }
       if (
-        (settingsOpen || managementPage || dialog || projectDialog || terminalChoice || rename) &&
+        (settingsOpen || managementPage || dialog || projectDialog || chatgptDirectoryOpen || terminalChoice || rename) &&
         ["newTab", "newTerminal"].includes(command)
       )
         return;
@@ -1831,7 +1833,7 @@ function App() {
       if (command === "newTerminal" && status?.vm_running)
         await newTerminalHere();
       if (command === "closeTab") {
-        if (document.querySelector("[data-browser-dialog], .mac-login-fullscreen")) {
+        if (document.querySelector("[data-browser-dialog], .mac-login-fullscreen") || chatgptDirectoryOpen) {
           document.dispatchEvent(new Event("cage-close-modal"));
           return;
         }
@@ -1844,6 +1846,7 @@ function App() {
           details ||
           safetyOpen ||
           projectDialog ||
+          chatgptDirectoryOpen ||
           terminalChoice ||
           rename
         )
@@ -1914,6 +1917,7 @@ function App() {
     desktopOpen,
     desktopApp,
     terminalChoice,
+    chatgptDirectoryOpen,
   ]);
   const project = projectName(contentWorkspace, groups);
   const tabLayoutKey = status?.environment_identity_directory || status?.environment_directory || status?.workspace;
@@ -2262,7 +2266,7 @@ function App() {
       } : undefined}
     />;
     return <ChatGPTDesktop
-      uploads={desktopFiles.uploads} onProjectOpened={() => refreshStatus.current?.()}
+      uploads={desktopFiles.uploads} workspace={workspace} onProjectOpened={() => refreshStatus.current?.()}
       status={status} active={paneActive} visible={visible} commands={commands} unifiedToolbar={pairedDesktop}
       remoteRef={remote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
       onConfirm={confirm} onDetails={() => setDetails(true)}
@@ -2582,6 +2586,9 @@ function App() {
                 groups={groups}
                 projects={projects}
                 sessions={numberSessions(list.sessions)}
+                sessionError={list.error}
+                sessionLoading={list.loading}
+                onSessionRefresh={() => sessionList.refresh({ user: true })}
                 tabs={tabs}
                 openingSession={openingSession}
                 sessionOpenError={sessionOpenError}

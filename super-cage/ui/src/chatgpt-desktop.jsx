@@ -20,6 +20,7 @@ const statusKey = () => getClientContext().connection_id || "";
 export function ChatGPTDesktop({
   uploads = [],
   status,
+  workspace = "",
   onProjectOpened,
   visible,
   remoteRef,
@@ -216,6 +217,7 @@ export function ChatGPTDesktop({
         key={directoryRequest.id}
         formId={`chatgpt-open-project-${directoryRequest.id}`}
         status={status}
+        initialPath={workspace}
         activate={false}
         onClose={() => {
           setClosedChooser(directoryRequest.id);
