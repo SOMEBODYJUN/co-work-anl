@@ -34,11 +34,7 @@ export function useDownloadNotifications(
     queue = useRef(Promise.resolve());
   useEffect(() => {
     for (const item of downloads) {
-      if (
-        ["downloading", "saving"].includes(item.state) ||
-        (item.target === "desktop" &&
-          Date.parse(item.startedAt) >= mountedAt.current)
-      )
+      if (["downloading", "saving"].includes(item.state) || Date.parse(item.startedAt) >= mountedAt.current)
         observed.current.add(item.id);
       if (item.state === "failed" && previous.current.get(item.id)?.state !== "failed")
         onStatus(

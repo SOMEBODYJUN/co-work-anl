@@ -171,8 +171,12 @@ func (s *Server) guestFiles(ctx context.Context, target, method, path string, bo
 		if err = cmd.Start(); err != nil {
 			return nil, usererror.Wrap("连接文件传递服务", err, "请确认 Super Cage 安装完整，环境已经启动；持续失败时在设置中导出诊断包。")
 		}
-		data, readErr = io.ReadAll(io.LimitReader(pipe, 65537+64))
-		if readErr != nil || len(data) > 65536+64 {
+			responseLimit := int64(65536)
+			if target != "terminal" && method == "GET" && path == "/requests" {
+				responseLimit = 1 << 20
+			}
+			data, readErr = io.ReadAll(io.LimitReader(pipe, responseLimit+64))
+			if readErr != nil || int64(len(data)) > responseLimit+64 {
 			_ = cmd.Process.Kill()
 		}
 		err = cmd.Wait()
@@ -184,7 +188,11 @@ func (s *Server) guestFiles(ctx context.Context, target, method, path string, bo
 	}
 	var result map[string]any
 	decodeErr := json.Unmarshal(data, &result)
-	if err != nil || readErr != nil || len(data) > 65536 || decodeErr != nil || result == nil || httpStatus >= 400 {
+		responseLimit := int64(65536)
+		if target != "terminal" && method == "GET" && path == "/requests" {
+			responseLimit = 1 << 20
+		}
+		if err != nil || readErr != nil || int64(len(data)) > responseLimit || decodeErr != nil || result == nil || httpStatus >= 400 {
 		// No response body, filename, request ID or query string enters the log.
 		route := strings.SplitN(path, "?", 2)[0]
 		_ = diagnostics.New(s.profile).Record("error", "desktop-files", fmt.Sprintf("target=%s method=%s route=%s exit=%v read=%v invalid_json=%t oversized=%t context=%v stderr=%s", target, method, route, err, readErr, decodeErr != nil || result == nil, len(data) > 65536, ctx.Err(), stderr.data))
@@ -197,8 +205,8 @@ func (s *Server) guestFiles(ctx context.Context, target, method, path string, bo
 			return nil, executionFailure("连接文件传递服务", err, string(stderr.data))
 		case readErr != nil:
 			return nil, usererror.Wrap("读取文件传递结果", readErr, "结果没有完整返回，请恢复连接后核对文件是否已收到。")
-		case len(data) > 65536:
-			return nil, errors.New("读取文件传递结果失败：服务返回的数据超过 64 KiB。请分批处理文件；持续出现时导出诊断包。")
+			case int64(len(data)) > responseLimit:
+				return nil, fmt.Errorf("读取文件传递结果失败：服务返回的数据超过 %d KiB。请分批处理文件；持续出现时导出诊断包。", responseLimit/1024)
 		default:
 			return nil, errors.New("读取文件传递结果失败：服务没有返回有效的文件记录。请重新打开接收文件的应用；旧环境请先更新环境组件。")
 		}

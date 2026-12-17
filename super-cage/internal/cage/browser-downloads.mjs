@@ -45,7 +45,7 @@ export class DownloadManager {
         if (!guidPattern.test(item.id) || typeof item.name !== "string" || item.name.length > 1024 || basename(item.name) !== item.name) continue;
         const record = { id: item.id, name: item.name, state: item.state,
           receivedBytes: Number(item.receivedBytes) || 0, totalBytes: Number(item.totalBytes) || 0,
-          updatedAt: item.updatedAt, sourceReady: item.sourceReady === true,
+          updatedAt: item.updatedAt, startedAt: typeof item.startedAt === "string" ? item.startedAt : "", sourceReady: item.sourceReady === true,
           ...(typeof item.path === "string" && item.path.length < 8192 ? { path: item.path } : {}),
           ...(typeof item.error === "string" ? { error: item.error.slice(0, 300) } : {}) };
         if (record.state === "downloading") {
@@ -104,7 +104,7 @@ export class DownloadManager {
   begin(id, name) {
     if (!guidPattern.test(id) || typeof name !== "string" || !name || name.length > 1024 || basename(name) !== name) return;
     const active = [...this.records.values()].filter(r => !terminalStates.has(r.state)).length;
-    const record = { id, name, state: "downloading", receivedBytes: 0, totalBytes: 0, retryable: false, sourceReady: false };
+    const record = { id, name, state: "downloading", startedAt: new Date().toISOString(), receivedBytes: 0, totalBytes: 0, retryable: false, sourceReady: false };
     if (active >= activeLimit) {
       record.state = "canceled";
       record.error = "同时下载的文件过多，请等待部分下载完成后重试。";

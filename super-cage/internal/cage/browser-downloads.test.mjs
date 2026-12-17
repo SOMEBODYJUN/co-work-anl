@@ -49,6 +49,16 @@ test("failed saves persist and can be retried after controller restart", async t
   assert.equal(new DownloadManager(f.options).snapshot()[0].state, "saved");
 });
 
+test("a completed download keeps its start time for first-poll Save As", async t => {
+  const f = fixture(t, async (_id, name) => ({ ok: true, path: `/shared/Downloads/${name}`, name }));
+  const id = f.begin("instant.txt");
+  const startedAt = f.manager.snapshot()[0].startedAt;
+  assert.ok(Number.isFinite(Date.parse(startedAt)));
+  await completed(f.manager, id);
+  const reopened = new DownloadManager(f.options);
+  assert.equal(reopened.snapshot()[0].startedAt, startedAt);
+});
+
 test("interrupted copies are retryable only with a complete source, interrupted downloads are not", async t => {
   let release;
   const f = fixture(t, () => new Promise(resolve => { release = resolve; }));
