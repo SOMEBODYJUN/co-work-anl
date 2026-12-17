@@ -12,8 +12,8 @@ def success_for_binary_kernel(p_signal_one, q_signal_one):
     return p_signal_one * (1 - q_signal_one) + (1 - p_signal_one) * q_signal_one
 
 
-def best_joint_mechanism_unilateral_success():
-    """A failed joint purchase gives both players the same null input."""
+def best_null_input_success():
+    """An inactive institutional contract gives both players the same input."""
     # Both copies use the same kernel, so their action-one probability is p
     # on the common null input. Their private coins are independent.
     return max(2 * p * (1 - p) for p in (0.0, 0.5, 1.0))
@@ -44,14 +44,26 @@ def procurement_payoffs(cost):
     }
 
 
+def role_leaking_profiles(cost):
+    """Payoffs when a voluntary purchase bit is itself a local role."""
+    return {
+        "none": (0.5, 0.5),
+        "first_only": (1.0 - cost, 1.0),
+        "second_only": (1.0, 1.0 - cost),
+        "both": (1.0 - cost, 1.0 - cost),
+    }
+
+
 def main():
-    assert best_joint_mechanism_unilateral_success() == 0.5
+    assert best_null_input_success() == 0.5
     assert best_role_leaking_unilateral_success() == 1.0
     for cost in (0.0, 0.2, 0.5, 0.8):
         values = procurement_payoffs(cost)
         assert isclose(values["per_player_joint_gain"], 0.5 - cost)
         assert isclose(values["total_joint_gain"], 1.0 - 2.0 * cost)
         assert values["joint_buyer"] >= values["baseline"] if cost <= 0.5 else values["joint_buyer"] < values["baseline"]
+    assert role_leaking_profiles(0.2)["first_only"] == (0.8, 1.0)
+    assert role_leaking_profiles(0.2)["both"] == (0.8, 0.8)
     # M4's binary complementary-signal formula V(q)=max(1/2,q).
     for q in (0.0, 0.25, 0.5, 0.75, 1.0):
         assert max(0.5, q) >= 0.5
