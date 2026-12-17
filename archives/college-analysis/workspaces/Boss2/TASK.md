@@ -1,6 +1,6 @@
 # Boss2 当前 Work B
 
-按[研究交付与验收](../../../../research/next_stage/B_ACCEPTANCE.md)恢复。B00–B05 已按已观察范围结项，G00_B 已完成单关及边界独立试验。G01_B 的[第一窗](../../../../research/next_stage/G01_B/RESUME.md)已保存，13 个候选已处置，下一步从点名本人作品的真实提问检索。其他任务类型的扩量资格仍须单独核实。查阅仓库实际 HEAD 及[唯一活动表](../../../../plans/next_work_20261214/TASK_CLAIMS.csv)。
+按[研究交付与验收](../../../../research/next_stage/B_ACCEPTANCE.md)恢复。B00–B05 已按已观察范围结项，G00_B 已完成单关及边界独立试验。G01_B [第 1、2 窗](../../../../research/next_stage/G01_B/RESULTS.md)现合计处置 67 篇不同正文候选。第二窗已有双路锁稿、逐串裁决与复算。下一窗优先找以明确作品为对象的本人实考原题，与既有来源族、已测量和已见范围对账。[B03 两项](../../../../research/next_stage/B03/assessment_followup/GAP_CHECK_20261217.md)已完成有界搜索，具体补证条件仍保留。阶段登记由 C00 单写，本工作区以实际 HEAD、[研究断点](../../../../research/next_stage/G01_B/RESUME.md)和[唯一活动表](../../../../plans/next_work_20261214/TASK_CLAIMS.csv)共同核对。
 
 ---
 
