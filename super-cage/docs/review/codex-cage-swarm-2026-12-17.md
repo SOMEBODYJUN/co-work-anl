@@ -167,6 +167,16 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 | WIN-FILE-04 | Windows 另存名称只做 basename/控制符检查，没有覆盖保留设备名、尾随点/空格和名称规范化冲突 | `internal/cage/save-download.py` | `CON`、`NUL`、尾随点/空格、中文和重名文件在 Windows 资源管理器中的真实结果 |
 | WIN-FILE-05 | finish、deliver 和 cancel 并发时，第三方可能已经开始读取，随后 cancel 删除上传文件并让 finish 报取消 | `internal/cage/desktop-files.py` Broker finish/cancel | 宿主打开、浏览器读取、取消、重试和断线同时发生时的哈希与最终文件状态 |
 
+Windows-only 扩展条目：
+
+| 编号 | 风险 | 证据 | 需要核对 |
+| --- | --- | --- | --- |
+| WIN-FILE-06 | `%USERPROFILE%\\Cage\\Attachments` 的完成 paste/drop/chooser 文件没有 TTL，启动时没有孤儿目录扫描 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs` | 一日多批附件、崩溃、窗口关闭、重启后目录数量、大小和清理责任 |
+| WIN-FILE-07 | `Cage\\DesktopDownloads` manifest 上限不约束孤儿源目录，未确认 saved source 没有同等 TTL；源身份没有 SHA-256 | `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs` | 进程崩溃、未 ack 大文件、同尺寸同 mtime 改写和重启后的源目录扫描 |
+| WIN-FILE-08 | Windows final-file watcher 在没有 `.crdownload` 时可能首次写入就标记 saved，文件仍在分块写入 | `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs` | direct-final 大文件写入、首块后延迟追加、主机复制时的大小和哈希 |
+| WIN-FILE-09 | `FinishBatch` 交付失败只清 Receiving 状态，batch/目录可能等到下一次批次才清理 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs` | 宿主断线、窗口切换、取消和重试后批次目录与文件是否永久残留 |
+| WIN-FILE-10 | Windows browser 的 Uploads/Downloads 源目录在普通历史 prune 时保留，源身份只按路径/大小等信息核对 | `scripts/guest-os/windows-browser.mjs`、`internal/cage/browser-downloads.mjs` | 浏览器历史清理、重启、同尺寸替换和大文件源目录回收 |
+
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
 `F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
