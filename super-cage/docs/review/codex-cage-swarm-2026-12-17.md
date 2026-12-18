@@ -204,6 +204,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `WIN-OUTPUT-LINK-01`：终端输出中的普通 HTTP(S) 链接经确认后调用 `window.open(..., "_blank")`，但 Windows WebView2 宿主无条件把 `NewWindowRequested` 标记为已处理且不创建 Cage 浏览器标签或外部导航。Windows 用户点击 Codex/终端输出里的文档、研究和代码链接后没有页面、错误或重试入口，表现为链接失效。证据在 `ui/src/views.jsx:409-419,441-458`、`desktop/windows/MainWindow.cs:253-260`。应把确认后的链接导入 Cage 浏览器标签，或明确提供受控的外部打开路径，并对失败显示状态。
 
+`CANDIDATE-UX-26`：浏览数据能力检测使用模块级 60 秒缓存，只按时间判断有效，没有绑定当前 Cage connection/environment。用户在同一工作台切换环境后重新打开隐私/清理界面，可能继续使用上一环境的能力结果，显示错误的功能入口或把操作提交到不匹配的旧能力假设。证据在 `ui/src/browser-data.jsx:27-45`。缓存键应包含 connection/environment 代次，切换后立即失效。
+
+`CANDIDATE-UX-27`：收藏夹组件在挂载时和每次打开时都启动 `/favorites` 读取，没有请求代次或取消机制；初始读取、打开面板和收藏修改并发时，迟到的旧响应可以覆盖刚保存的列表，用户会看到收藏刚刚消失并可能再次重复保存。证据在 `ui/src/browser-favorites.jsx:43-49,63-70,105-108`。应按连接和请求代次只接受最新读取，或在 mutation 后使旧读取失效。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
