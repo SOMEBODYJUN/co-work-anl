@@ -81,6 +81,7 @@
 | NET-18 | Windows 浏览器的 proxy bypass 在本地和远程路径都允许 `<-loopback>`；本地还显式放行 `127.0.0.1`、`localhost` 和编辑器域名，未限定到受控端口/服务，可能让页面直接接触任意 loopback 转发面 | `scripts/guest-os/windows-browser.mjs:46-48,239-245`、`RemoteBrokerPolicy.cs:156-202` | 需要核对 127.0.0.1、::1、localhost、任意本地端口和 DNS rebinding，只允许受控 broker |
 | NET-19 | Windows 本地 GUI relay 的普通终端环境复制整个 relay 进程环境；没有像远程 headless 那样的清洁 allowlist，用户/宿主设置的代理、旁路和凭据变量可能进入 PowerShell、Git、语言服务和 CLI | `scripts/guest-os/guest-clipboard-windows/WindowsCliRpc.cs:154-159,225-237`、`TerminalRpc.cs:191-193`、`Relay.cs:42-55` | 在真实 Windows 上分别设置大小写代理、ALL_PROXY、NO_PROXY、PAC/WinHTTP 变量和凭据变量，观察普通终端、Claude CLI、Git、npm/pip/gh、语言服务的最终环境与出口；确认 WFP/packet 模式不能被环境变量改道 |
 | NET-20 | Windows browser packet 模式显式使用 `--no-proxy-server`，安全性完全依赖外层 packet relay/Egress；当前没有证据证明 relay 崩溃、代理切换、租约撤销或浏览器已有长连接都会及时 fail-closed | `scripts/guest-os/guest-clipboard-windows/BrowserRpc.cs:405-414`、`scripts/guest-os/windows-browser.mjs:779,872-873`、`internal/workbench/windows_network.go:80-130` | 真实 Windows 长时间浏览、代理切换、relay crash、gate revoke、重连和已有 TCP/WebSocket 逐项观察进程、网卡、路由、DNS、IPv4/IPv6/UDP 与出口；不能把浏览器无代理参数当作独立隔离证明 |
+| NET-WIN-WINTUN-SEND-DROP-01 | Windows Wintun relay 向客机发送数据包时，`allocate` 返回空指针会直接丢弃该包，`send` 的返回值和错误也被忽略；relay 与 gate 仍保持 ready/open，宿客 TCP、DNS 或 ACK 可静默丢包，浏览器/Codex 只表现为卡顿或超时，隔离状态与真实可用状态不一致 | `scripts/guest-os/guest-clipboard-windows/NetworkRuntime.cs:264-269` | 在 Wintun ring/queue 满、session 异常和发送失败场景记录宿主到客机的 TCP/DNS/ACK 丢包、relay 状态、gate 状态、浏览器重试和最终恢复；发送失败应上抛并终止 relay，由上层关闭 gate 并触发恢复 |
 
 ### 已有防护但缺真实边界证据
 
@@ -237,6 +238,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `CANDIDATE-UX-27`：收藏夹组件在挂载时和每次打开时都启动 `/favorites` 读取，没有请求代次或取消机制；初始读取、打开面板和收藏修改并发时，迟到的旧响应可以覆盖刚保存的列表，用户会看到收藏刚刚消失并可能再次重复保存。证据在 `ui/src/browser-favorites.jsx:43-49,63-70,105-108`。应按连接和请求代次只接受最新读取，或在 mutation 后使旧读取失效。
 
 `CANDIDATE-UX-28`：设置页的“计算资源”分组维护了 `resourceDirty`，关闭设置时 `confirmDiscard()` 会检查它，但分组切换的 `changeSection()` 只检查账号、代理、本机终端和客户端设置，遗漏资源修改。用户编辑 CPU/内存等资源后切换到其他设置分组，资源表单会卸载并静默丢失，整个设置旅程的离开保护不一致。证据在 `ui/src/settings.jsx:102-105,157-175`、`ui/src/resources.jsx:65-72,785`。分组切换应复用同一份 dirty 检查和确认语义。
+
+`UX-TERM-GLOBAL-KEYS-01`：工作台的全局主修饰键处理在捕获阶段没有排除终端输入焦点。终端获得焦点时，Ctrl+T 会创建浏览器标签，Ctrl+L 会聚焦并选中浏览器地址栏，Ctrl+D 会修改收藏，Ctrl+W 会关闭当前终端标签；这些按键不会送入客机 shell，常用的删词、EOF、清屏或终端关闭语义因此被跨界替换。证据在 `ui/src/main.jsx:1677-1682,1737-1771`。触发是 Debian 客机终端或 Windows 主机工作台终端输入获得焦点后按这些主修饰键。全局浏览器快捷键应只在浏览器界面生效，终端需要保留原始控制输入，关闭终端应使用明确的侧栏或工作台动作。验收需覆盖终端输入、浏览器地址栏、编辑器、Windows 与 Debian 客机之间的焦点切换。
 
 `DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
 
