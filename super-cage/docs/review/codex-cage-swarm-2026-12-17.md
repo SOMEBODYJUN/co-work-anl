@@ -236,6 +236,14 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-28`：设置页的“计算资源”分组维护了 `resourceDirty`，关闭设置时 `confirmDiscard()` 会检查它，但分组切换的 `changeSection()` 只检查账号、代理、本机终端和客户端设置，遗漏资源修改。用户编辑 CPU/内存等资源后切换到其他设置分组，资源表单会卸载并静默丢失，整个设置旅程的离开保护不一致。证据在 `ui/src/settings.jsx:102-105,157-175`、`ui/src/resources.jsx:65-72,785`。分组切换应复用同一份 dirty 检查和确认语义。
 
+`DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
+
+`DESKTOP-OPEN-CLAIM-BUSY`：桌面文件打开请求在 `claim_open` 中先设置 `request["busy"] = True`，随后 `downloads.host_visible_path(path)` 对仍处于 saving/failed 或源身份失效的下载抛错，异常路径没有清除 busy。后续轮询只得到 `handled: true`，不会再进入 `complete_open`，该请求持续卡住直到 daemon 重启。证据在 `internal/cage/desktop-files.py:87-102`。需要在 claim 失败时回滚 busy，或写入可见的失败状态并提供重试。复现是下载尚未 saved 时同时触发桌面打开，或让源映射在 claim 期间失效。
+
+`MOBILE-FILE-VERSION-STALE`：手机项目文件读取只用 `size-mtime.UnixNano` 作为版本。分块读取的首尾检查在同大小文件被原子替换并恢复原修改时间时仍会得到相同版本，前后 chunk 可能来自不同内容，手机服务按同一 version 拼接后静默得到损坏文件。证据在 `internal/workbench/mobile_files.go:264-266,330-352`、`ui/src/mobile-cli/services.mjs:55-69`。版本需要包含不可伪造的 change token 或内容身份，冲突时拒绝继续拼接。复现是读取大文件首块后替换为同大小内容并恢复 mtime，再读取后续 chunk。
+
+`WIN-DL-FAILED-SOURCE-IMMORTAL`：Windows 桌面下载的空间回收把 failed 且非 Watching 记录视为可清理，但 `RemoveSource` 又无条件要求状态为 saved。失败下载因此永远无法删除 source 目录，反复失败下载会累积到 manifest 上限，后续新下载报 desktop_download_limit，同时长期占用主机磁盘。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs:164-190`。需要为 failed source 建立按身份核对的清理分支，或在失败状态落盘明确的孤儿回收标记。复现是制造多个失败下载后观察 source 目录、manifest 上限和下一次下载的错误。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
