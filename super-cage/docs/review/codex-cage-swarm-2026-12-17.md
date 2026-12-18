@@ -10,7 +10,7 @@
 
 范围说明：远端仓库还有 `main`、`college-analyses`、`rebuild/research-v2`、`research/ppa`、`shop-search`、`work/cn-crisis` 和 `work/notes` 等分支。本记录只针对原本已检出的 `codex-sandbox`，没有把其他研究线混入本审查。
 
-平台标记说明：`desktop/windows/` 证据指 Windows 主机上的 Cage 桌面/WebView2；`scripts/guest-os/guest-clipboard-windows/` 和 `scripts/guest-os/windows-browser.mjs` 指 Cage 内的原生 Windows 客机及其浏览器；`internal/cage/`、`internal/workbench/` 的普通 browser/terminal 证据指 Linux/Debian 客机路径，Windows 主机使用这条路径时仍然适用。后续登记同时写明 host、native-Windows-guest 或 Linux-guest，避免把“Windows 用户”误读成某一种客机。
+平台标记说明：`desktop/windows/` 证据指 Windows 主机上的 Cage 桌面/WebView2；`scripts/guest-os/guest-clipboard-windows/` 和 `scripts/guest-os/windows-browser.mjs` 指 Cage 内的原生 Windows 客机及其浏览器；`internal/cage/`、`internal/workbench/` 的普通 browser/terminal 证据指 Linux/Debian 客机路径，Windows 主机使用这条路径时仍然适用。Windows 主机的新环境默认选择 Debian 13；Windows 11 客机需要用户明确选择，并且要求 Windows 11 x64 专业/企业/教育版和完整 Hyper-V。后续登记同时写明 host、native-Windows-guest 或 Linux-guest，避免把“Windows 用户”误读成某一种客机。
 
 ## 结论状态
 
