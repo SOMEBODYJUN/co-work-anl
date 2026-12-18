@@ -74,6 +74,9 @@
 | NET-13 | 桌面 WebView 直接加载 localhost 控制器，没有 controller proof | `internal/workbench/control_proof.go:79-90`、`desktop.go:76-78` | 需要验证其他本机用户、端口竞争、旧 origin 和 ticket 不能获得控制权 |
 | NET-14 | 本地其他用户占用 preferred port 或 IPv6 twin 会改变 controller origin 或阻止启动 | `internal/workbench/control_port.go:21-34,69-89` | 需要多用户端口争用、旧 WebView origin 和无法启动时的会话归属观察 |
 | NET-15 | VNC 本地端口占用或伪造服务可能造成显示/输入归属误判 | `internal/workbench/vnc.go:22-52` | 需要核对监听者身份、端口争用和 guest generation，不能与 controller localhost 风险合并 |
+| NET-16 | Windows workload 只注入大写 HTTP(S)_PROXY，未统一覆盖 ALL_PROXY、小写变量和 NO_PROXY | `scripts/guest-os/guest-clipboard-windows/RemoteSandbox.cs:198-228` | 需要对子进程、Git、npm/pip/gh、语言服务和失败代理逐项做实际出口观察 |
+| NET-17 | Windows 浏览器路径没有 Linux 侧的非代理 WebRTC UDP 启动参数 | `scripts/guest-os/windows-browser.mjs:239-245,778-779,870-887` | 需要实机核对 WebRTC/STUN 的 IPv4/IPv6/UDP 在 WFP、重启和浏览器升级后仍关闭 |
+| NET-18 | 远程浏览器 `<-loopback>` bypass 可能接触任意 loopback 服务 | `scripts/guest-os/windows-browser.mjs:239-245`、`RemoteBrokerPolicy.cs:156-202` | 需要核对 127.0.0.1、::1、localhost、任意本地端口和 DNS rebinding，只允许受控 broker |
 
 ### 已有防护但缺真实边界证据
 
@@ -145,6 +148,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-13`：浏览器扩展安装已经提交但回执丢失时，预览仍指向已失效的 pending session，重试会显示过期。`internal/cage/browser-extensions.mjs:96-113` 与 `ui/src/browser-extensions.jsx:88-132` 需要在不确定结果后重读已安装扩展，再决定是否重试。
 
+`WIN-VOICE-01`：Windows WebView2 当前无条件拒绝 microphone/getUserMedia 权限，Cage 音频链只有客机输出，没有主机麦克风输入。证据在 `desktop/windows/MainWindow.cs:253-260`、`internal/workbench/audio.go:46-47,84-85`、`windows_audio.go:36-64` 和 `internal/cage/guest-audio.sh:1-2,15-20`。这会直接阻断 Windows 用户早晨用 ChatGPT/Codex 语音提问，需单独定性为产品功能缺失和目标机验收项。
+
 发布文档也有一项状态候选：`internal/appupdate/policy/design.md:56` 仍描述旧的 v0.1.15 资产命名，而当前 catalog 已接受新的 signed DMG/setup 命名规则。该内容应标为历史说明，不能作为当前发布行为证据。
 
 `CANDIDATE-UX-16`：设备重开先关闭旧 link，再尝试重新打开。重开失败会把原本可用的连接降级为断开。`internal/workbench/device_links.go:731-740`。需要先保留旧连接，只有新连接提交成功后再替换。
@@ -179,6 +184,18 @@ Windows-only 扩展条目：
 | WIN-FILE-09 | `FinishBatch` 交付失败只清 Receiving 状态，batch/目录可能等到下一次批次才清理 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs` | 宿主断线、窗口切换、取消和重试后批次目录与文件是否永久残留 |
 | WIN-FILE-10 | Windows browser 的 Uploads/Downloads 源目录在普通历史 prune 时保留，源身份只按路径/大小等信息核对 | `scripts/guest-os/windows-browser.mjs`、`internal/cage/browser-downloads.mjs` | 浏览器历史清理、重启、同尺寸替换和大文件源目录回收 |
 | WIN-FILE-11 | Windows browser Save Download 直接写最终文件，缺少 fsync/FlushFileBuffers 和 temp-to-rename 发布窗口 | `scripts/guest-os/windows-browser.mjs:saveDownload` | 强制重启/断电模拟后核对长度、哈希、目录项和是否出现半持久文件 |
+| WIN-FILE-12 | Windows 多文件 batch 中途失败会删除目录但保留 batch 状态，后续 FinishBatch 可能携带已删除路径或整批丢失 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs:120-137` | 第 N 个文件中断后重传/FinishBatch，核对前 N-1 文件、回执、目录和重试归属 |
+| WIN-FILE-13 | `files-download-ack` 在源文件不存在或身份无法重新确认时仍把 saved 记录标成 `Acknowledged`，可能让后续清理把唯一可追溯回执当作已交付 | `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs:297-323` | 删除/替换源文件后 ack，核对回执是否明确未交付、是否仍可重试以及 prune 是否误删记录 |
+
+Windows 运行时与宿主生命周期专项：
+
+| 编号 | 风险 | 证据 | 需要核对 |
+| --- | --- | --- | --- |
+| WIN-LIFE-01 | Windows 关机、注销或 Task Manager 强关允许直接进入 `FormClosed`；该路径只释放 WebView 和本地生命周期，没有明确调用后端 stop/handoff，不能证明客机、控制器、SSH 和代理树在宿主结束前停止 | `desktop/windows/MainWindow.cs:88-92`、`desktop/windows/Program.cs:51-70` | 正常退出、注销、关机、Task Manager、进程崩溃分别采集宿主/客机进程树、监听端口、代理连接和 guest 状态 |
+| WIN-LIFE-02 | Windows 锁屏、快速用户切换、睡眠/唤醒没有看到宿主会话或电源事件处理；旧 native proof、guest egress、控制器和网络租约是否撤销/重建未证实 | `desktop/windows/Program.cs:23-70`、`desktop/windows/MainWindow.cs:82-92` | Win+L、Fast User Switching、睡眠/唤醒、网络恢复后核对旧窗口动作、代理暂停状态、控制器代次和出口观察 |
+| WIN-LIFE-03 | 同一 SID 与配置根目录使用 `Local\\Cage-<key>` mutex/pipe；不同 Windows session（快速用户切换或多个 RDP 会话）可各自获得 owner，再共享同一 control/profile/port，单一控制器归属未证实 | `desktop/windows/Program.cs:36-60` | 多 session 并发启动、唤起、端口竞争、账号锁、窗口 proof、配置写入和 profile lock 的跨 session 负对照 |
+| WIN-PROC-01 | Windows 客机终端 relay 的停止路径只直接 Kill relay/ConPTY 进程；host-side terminal 和 guest-side shell/relay 的子孙进程是否始终受同一 Job Object 树级清理约束未证实，可能在断线、deadline、锁定或 VM stop 后继续联网/写文件 | `internal/workbench/terminal_session.go:211-229`、`terminal_windows.go:100-135`、`windows_terminal.go:55-59,125-130,185-193` | 终端内启动 PowerShell/SSH/语言服务/后台子进程，分别做关闭、断线、超时、账号锁和客机停止，记录完整进程树、句柄、文件写入和出口连接 |
+| WIN-DISPLAY-01 | Windows 桌面 viewer relay 在窗口/WS 断开时依赖 context cancel、管道关闭和 `cmd.Wait`，没有本路径的显式 subtree/job 证明；桌面 relay 子孙进程残留可能继续占用图形会话或网络 | `internal/workbench/windows_display.go:167-177,190-215` | viewer 切换、WS 断线、窗口隐藏、客机重启后采集 relay/浏览器/图形子进程、句柄、监听端口和退出时限 |
 
 Windows/Debian 目标验收应记录两台机器上的目录字节量、文件 SHA-256、manifest、孤儿目录和进程状态。Windows 需要覆盖多 tab 大文件、没有 `.crdownload` 的分块写入、同尺寸恢复 mtime、重启清理、未 ack 源、中文/Emoji/保留名/重名。Debian 对照需要覆盖 runtime/uploads aggregate、desktop-downloads source、browser Downloads、host-to-guest 哈希和 partial retry。
 
