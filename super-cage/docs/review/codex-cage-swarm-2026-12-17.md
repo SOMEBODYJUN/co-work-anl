@@ -190,6 +190,18 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CODEX-REMOVE-SELECTION`：移除 Codex 账号时只删除 `Accounts` 项，没有清理调度设置里的 `SelectedAccountID`。唯一账号或当前手动选中账号被移除后，下一次新建 Codex 会进入 manual scheduling 的“暂无可分配账号”错误，不会回退到环境默认 `~/.codex` 登录；界面却明确承诺最后一个账号移除后沿用默认登录。证据在 `internal/workbench/codex_accounts_http.go:548-568`、`internal/workbench/codex_accounts.go:370-373,407-417` 和 `ui/src/codex-accounts.jsx:188-193`。应在移除时原子重置无效的 selected ID/手动模式，或让空 roster 明确回退默认登录，不能留下一个已不存在的选择。
 
+`CANDIDATE-UX-23`：终端 WebSocket 断开或正在重连时，`send()` 会明确抛出“终端已断开”，但普通 `terminal.onData` 路径用 `void enqueue(...).catch(() => {})` 吞掉拒绝；断线期间输入的命令、代码和回车既不缓存，也没有“未送达”提示。用户看到重连提示后继续工作，会误以为内容已经执行，恢复后只能手动重做。证据在 `ui/src/views.jsx:751-758`。应在断线窗口显式阻止并提示每次输入，或提供有界、带终端代次的待发送队列，不能静默丢输入。
+
+`WIN-EDITOR-PORT-STALE`：Windows 编辑器重启会无条件读取项目 profile 中残留的 `port` 文件，并把这个端口传给 `code.exe serve-web`；编辑器崩溃或强制关闭后旧端口被其他进程占用时，没有清除、探测或回退到动态端口的路径，导致“恢复编辑器”持续失败，直到手工替换状态文件。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsEditorServer.cs:53-71`。应验证端口归属并在占用/过期时回退到 `--port 0`，启动成功后再原子更新缓存。
+
+`WIN-FILE-OPEN-EXPIRY`：Windows 原生文件打开请求未认领时只保留 60 秒；工作台窗口隐藏时会暂停桌面文件轮询。用户在浏览器、Codex 或编辑器之间切换超过一分钟后再回到 Cage，待打开的项目文件请求已经被客机静默丢弃，没有可恢复提示。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsDesktopFiles.cs:153-161,188-195`、`ui/src/browser-downloads.jsx:75-105`。应让请求 TTL 与工作台可见性协调，或在恢复轮询时返回明确的过期状态和重试入口。
+
+`NET-WIN-RECONNECT-01`：Windows packet relay 每次重连都会创建同名 Wintun adapter 并重新执行 IP、默认路由和 DNS 配置，但 `Wintun.Dispose` 只结束 session、关闭 adapter，没有删除旧 adapter 或清理旧地址/路由。relay 断线后的重连循环可能因同名适配器或已存在地址配置失败，gate 保持 closed，全天切换网络后只能重启客机恢复。证据在 `scripts/guest-os/guest-clipboard-windows/NetworkRuntime.cs:179-218,270`、`internal/workbench/windows_network.go:135-157`。应让重连路径幂等清理并重建 adapter/address/route，或复用确认归属的现有 adapter 后再开放 gate。
+
+`CANDIDATE-UX-24`：收藏链接的点击动作把 URL 交给主界面的 `openBrowserPage`，该函数无条件调用 `/browser/new` 创建新标签；反复查阅收藏会不断增加标签，无法直接在当前标签导航，和浏览器常规高效工作流不一致。证据在 `ui/src/browser-favorites.jsx:308-318`、`ui/src/main.jsx:663-664,2131-2133`。应提供当前标签打开与新标签打开的明确入口，或至少让主操作复用当前标签。
+
+`CANDIDATE-UX-25`：地址栏草稿只要同一 tab 收到 URL 更新就会被 `useEffect` 直接替换；用户正在输入长搜索词或代码研究 URL 时，重定向/导航事件会覆盖尚未提交的文本，且没有恢复草稿的提示。证据在 `ui/src/pane-headers.jsx:101-107`。应区分用户编辑中的 dirty 状态与服务端导航回执，不能用每次 URL 变化覆盖输入框。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
