@@ -201,6 +201,7 @@ Windows 运行时与宿主生命周期专项：
 | WIN-LIFE-03 | 同一 SID 与配置根目录使用 `Local\\Cage-<key>` mutex/pipe；不同 Windows session（快速用户切换或多个 RDP 会话）可各自获得 owner，再共享同一 control/profile/port，单一控制器归属未证实 | `desktop/windows/Program.cs:36-60` | 多 session 并发启动、唤起、端口竞争、账号锁、窗口 proof、配置写入和 profile lock 的跨 session 负对照 |
 | WIN-PROC-01 | Windows 客机终端 relay 的停止路径只直接 Kill relay/ConPTY 进程；host-side terminal 和 guest-side shell/relay 的子孙进程是否始终受同一 Job Object 树级清理约束未证实，可能在断线、deadline、锁定或 VM stop 后继续联网/写文件 | `internal/workbench/terminal_session.go:211-229`、`terminal_windows.go:100-135`、`windows_terminal.go:55-59,125-130,185-193` | 终端内启动 PowerShell/SSH/语言服务/后台子进程，分别做关闭、断线、超时、账号锁和客机停止，记录完整进程树、句柄、文件写入和出口连接 |
 | WIN-DISPLAY-01 | Windows 桌面 viewer relay 在窗口/WS 断开时依赖 context cancel、管道关闭和 `cmd.Wait`，没有本路径的显式 subtree/job 证明；桌面 relay 子孙进程残留可能继续占用图形会话或网络 | `internal/workbench/windows_display.go:167-177,190-215` | viewer 切换、WS 断线、窗口隐藏、客机重启后采集 relay/浏览器/图形子进程、句柄、监听端口和退出时限 |
+| WIN-AGENT-01 | Windows 原生客机的 Agent 目录仍把非 Claude CLI 显示为可“一键官方安装”，但后端对安装、本地包、卸载和通用 runtime probe 全部返回“不支持”；用户点击后才收到冲突，且自定义 Agent 表单仍声称可零代码接入 | `ui/src/agent-settings.jsx:405-421,1099-1158`、`internal/workbench/agent_manager.go:349-355,573-665,804-812,868-894,996-1019` | Windows 目标机打开 Agent 设置，逐项核对目录、安装、更新、本地包、卸载、账号和自定义 Agent 的可用能力；界面必须提前标明支持范围或提供真实可用路径，不能把后端拒绝当作安装失败 |
 
 按 Windows 用户的一日工作流归并，当前未关闭项是：
 
@@ -208,7 +209,7 @@ Windows 运行时与宿主生命周期专项：
 | --- | --- | --- |
 | 早晨语音与信息查询 | ChatGPT/Codex 浏览器、Claude Desktop 音频、登录与代理 | `WIN-VOICE-01` 输入链缺失；`NET-17/18/20` 的 WebRTC、loopback 和 packet relay；锁屏/唤醒后的 proof、租约和出口 |
 | 中午书籍、习题和图片 | 多 tab 上传、剪贴板、批量附件、下载和项目目录 | `WIN-FILE-01/02/06/08/09/12/13/14` 的累计字节、孤儿目录、批次失败、源身份和未确认回执；中文/Emoji/保留名及同尺寸替换 |
-| 晚上编程与研究 | PowerShell/Claude CLI、Git、语言服务、浏览器编辑器、长时间终端 | `NET-16/19` 的子进程环境与代理出口；`WIN-PROC-01`、`WIN-DISPLAY-01` 的树级清理；`S-03/05/08` 的账号、终端和迟到输入归属 |
+| 晚上编程与研究 | PowerShell/Claude CLI、Git、语言服务、浏览器编辑器、长时间终端 | `NET-16/19` 的子进程环境与代理出口；`WIN-PROC-01`、`WIN-DISPLAY-01` 的树级清理；`WIN-AGENT-01` 的 Agent 目录能力声明；`S-03/05/08` 的账号、终端和迟到输入归属 |
 | 全天跨时段 | 代理切换、暂停恢复、崩溃、重启、多会话 | `WIN-LIFE-01/02/03`、`NET-04/05/07/12/14/15/20`；必须采集真实 Windows 的进程树、监听端口、DNS/IPv4/IPv6/UDP、WFP/packet 状态和文件 SHA-256 |
 
 Windows/Debian 目标验收应记录两台机器上的目录字节量、文件 SHA-256、manifest、孤儿目录和进程状态。Windows 需要覆盖多 tab 大文件、没有 `.crdownload` 的分块写入、同尺寸恢复 mtime、重启清理、未 ack 源、中文/Emoji/保留名/重名。Debian 对照需要覆盖 runtime/uploads aggregate、desktop-downloads source、browser Downloads、host-to-guest 哈希和 partial retry。
