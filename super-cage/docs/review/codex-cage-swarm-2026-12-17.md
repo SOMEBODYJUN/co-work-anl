@@ -2,7 +2,9 @@
 
 日期：2026-12-17  
 分支：`codex-sandbox`  
-基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
+产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
+
+审查保存提交：`f545f60`
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
@@ -14,6 +16,8 @@
 2. 网络、IP、代理和沙盒边界
 
 当前发布状态仍是 `UNVERIFIED`。真实 Windows、Debian 客机、macOS、移动设备、外部网络观察器和完整安装版链路没有形成 E4/E5 证据。
+
+当前没有任何条目达到 `target-verified`。历史运行证据来自多个旧基线，只能证明当时版本的现象，不能证明当前 HEAD `e3d9fc5` 的状态。
 
 ## 一、用户体验、操作归属和数据完成状态
 
@@ -34,9 +38,9 @@
 
 | 范围 | 编号 | 现象 |
 | --- | --- | --- |
-| 会话与终端 | S-04、S-06、S-07、S-24、S-49 | 历史发现、创建回执、结束落盘、迟到打开和失败打开会改变错误焦点或产生重复终端 |
+| 会话与终端 | S-04、S-06、S-07、S-24 | 历史发现、创建回执、结束落盘和普通标签切换期间的迟到打开会改变错误焦点或产生重复终端 |
 | 项目与资源 | S-25、S-27、S-28、S-30、S-35、S-36、S-38 | 迟到列表、共享链接、Skill 断链、模板替换、损坏记录和部分恢复会造成错误状态或不可恢复入口 |
-| 下载与文件 | F-03、F-04、F-05、F-06、F-07、F-08、S-32、S-33、S-39、S-41、S-42、S-45、S-47 | 保存、清理、剪贴板、批量传输、上传、目录切换和宿主打开的阶段回执不完整 |
+| 下载与文件 | F-03、F-04、F-05、F-06、F-07、F-08、S-32、S-33、S-39、S-42、S-45、S-47 | 保存、清理、剪贴板、批量传输、上传、目录切换和宿主打开的阶段回执不完整 |
 | 连续工作 | S-51、S-52、S-53、T-01、T-02 | 缓存刷新入口、终端焦点、同名项目标签和断线输入仍有问题 |
 | 手机 | M-01、M-02、M-03、M-04 | 未确认发送、停止提示、草稿附件和迟到创建结果会冻结或覆盖用户当前页面 |
 | 文案与小交互 | S-26、S-29、S-34、S-37、S-40、S-55、S-56、L-03、L-04、L-05、L-06 | 协议大小写、历史集合、兼容入口、缓存保存、macOS 恢复、筛选、迁移和提示语不一致 |
@@ -45,7 +49,7 @@
 
 ### 已标记为候选修复但仍需真实验收
 
-`S-02`、`S-43`、`S-44`、`S-46`、`S-48`、`S-50`、`S-54`、`S-57`、`S-58`、`F-02`、`N-01`、`L-07` 已在当前审查记录中标注为代码候选修复。它们需要 Windows WebView2、真实 Debian 客机、外部编辑器、真实浏览器、官方 ChatGPT 登录、断网、重启和旧数据场景验收后才能关闭。
+`S-02`、`S-43`、`S-44`、`S-45`、`S-46`、`S-48`、`S-50`、`S-54`、`S-57`、`S-58`、`F-02`、`N-01`、`L-07` 已在当前审查记录中标注为代码候选修复。它们需要 Windows WebView2、真实 Debian 客机、外部编辑器、真实浏览器、官方 ChatGPT 登录、断网、重启和旧数据场景验收后才能关闭。
 
 ## 二、网络、IP、代理和沙盒边界
 
@@ -59,10 +63,19 @@
 | NET-04 | Lima 保留迁移或外部配置中的额外 `portForwards` | `internal/vm/networkconfined.go:18-37`、`internal/vm/lima.go:270-275` | NetworkConfined 未覆盖端口转发残留，需要拒绝或显式白名单 |
 | NET-05 | SSH agent/X11 关闭只在部分入口被强制 | `internal/vm/lima.go:740-742`、`internal/workbench/entry_config.go:804-806`、`runtime.go:98` | Workbench 主路径有关闭参数，直接 Lima.Shell、迁移配置和未来调用者仍需覆盖验证 |
 | NET-06 | Incus 是共享内核降级边界 | `internal/tenant/incus_policy.go:98-109` | 没有逃逸证据，但不能与 QEMU/VZ 使用相同隔离强度表述 |
+| NET-07 | `/api/agent/native*` 在 cookie 校验后可能绕过 account lock、epoch 和部分 guest checks | `internal/workbench/server.go:650-708`、`internal/workbench/agent_native.go:35-176` | 可能是锁屏解锁设计，也可能形成账户锁边界旁路。必须按动作逐项定性 |
+| NET-08 | Native complete/claim 主要依赖窗口 proof，未再次绑定 connection | `internal/workbench/agent_native.go:115-174` | 需要两个窗口交叉读取和完成实验，确认 running item 是否可能跨窗口归属 |
+| NET-09 | 账户锁路径保留最多四个最近 SSH terminal | `internal/workbench/entry_ssh.go:1409-1447`、`entry_kept.go:119-160` | 若锁定代表停止客机执行，需要证明保留进程无输入和外连。若允许后台运行，需要把它写成明确边界并做独立观察 |
+| NET-10 | 账号模型文件提交路径会跟随用户预置 symlink | `internal/cage/agent-runtime.py:2829-2848` | 需要明确是否允许用户自建 symlink，并做跨账号 profile 写入负对照 |
+| NET-11 | code-server 的 host cookie 与遗留 Lima port forwarding 组合可能形成跨 VM 浏览器归属风险 | `internal/cli/code.go:85-88,181-215`、`internal/vm/networkconfined.go:18-37`、`internal/vm/lima.go:270-275` | 需要端口白名单、编辑器 host 隔离和多 VM 浏览器实机验证 |
 
 ### 已有防护但缺真实边界证据
 
 源代码中已看到代理绑定回环地址、`allow-lan=false`、IPv6/UDP 默认关闭、Egress 代次和租约检查、旧连接清理路径，以及 QEMU/VZ 网络限制。这些属于源码层结论。
+
+租户、手机和 relay 管理连接也属于主机控制面。`internal/mobilelink/tenant.go:120-130` 与 `internal/mobilelink/link.go:96-226` 使用宿主代理和网络连接，不能被 guest Egress 结论覆盖。应用更新和镜像下载同样需要单独记录出口。
+
+VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是完整 Gate lease/report 链路，见 `internal/limaembed/limaembed.go:69-125`。这是维护路径例外，需要确认构建环境没有项目挂载和用户数据，并把它从普通 Codex VM 的隔离结论中单独列出。
 
 仍需在真实 Windows 宿主和 Debian 客机中观察 IPv4、IPv6、UDP、DNS、长连接暂停、代理故障、租约失效、重启、显式恢复和旧连接截止时间。还要核对宿主下载、bootstrap DNS、Lima 自定义端口、SSH agent/X11、进程树、Unix socket 和监听地址。
 
@@ -74,12 +87,45 @@
 - vsock 失败后的 exec 降级需要验证 guest 身份、命令白名单、网络门禁和退出清理。
 - 启动、崩溃、停止、重启后要采集宿主和客机进程树、监听端口、SSH 环境与转发清单。
 - Incus 需要单独做 capability、mount、device、proc/sys、unshare 和 cgroup 边界验收。
+- 账户锁后要分别验证旧窗口 proof、native queue、claim、complete、设备和诊断动作是否仍被允许。
 
 ## 台账完整性
 
 当前审查文档明确延续到 `S-58`，但 `S-09`～`S-23` 的原始独立条目没有在现行文档中完整恢复。`S-09` 和 `S-23` 只有历史索引，`S-10`～`S-22` 没有现行条目。它们不能被推定为已解决，后续需要从历史登记逐条回填并去重。
 
 统一状态应使用 `discovered`、`code-fixed-awaiting-target-evidence`、`target-verified`、`blocked-environment`、`historical-index-only` 和 `missing-record`。每条记录都要保存首次发现版本、当前 HEAD、证据引用、复现范围和目标环境缺口。主记录中的旧基线只能作为历史证据，不能证明当前 HEAD `e3d9fc5` 已通过。
+
+本次 persistent 回查确认 Git 是浅克隆，当前只有 `e3d9fc5` 和审查文档提交，没有可恢复的旧审查提交。附带历史只保留主题摘要，没有 `S-09`～`S-23` 的编号映射。因此这些主题暂时保持未分配状态，不把它们强行归入现有编号。
+
+可追溯但尚未分配编号的历史主题有：电脑短码批准请求缺少后端核对值、MCP 配置共享的凭据保护缺口、诊断归档的凭据保护缺口、重启时把已结束终端当作可恢复终端、过期原生操作回执阻塞后续请求，以及归档写入失败后仍删除旧诊断日志。当前可核对的两个主题坐标是 `ui/src/devices-dialogs.jsx:90-95` 与 `internal/workbench/devices.go:799-823`，以及 `internal/diagnostics/legacy.go:49-58` 与 `internal/diagnostics/stream.go:50-55`。它们只能作为待回填线索，不能替代缺失的逐条证据。
+
+其中 MCP 配置保护、重启误恢复和过期原生回执目前只有历史摘要，没有足够的逐条原始证据。它们保持 `historical-index-only`，不新造编号，也不宣称当前版本仍然复现。
+
+现行 `RELEASE-GATE.md` 和 `runtime-controls.md` 仍保留旧基线的 FAIL 行。它们应与当前 HEAD 状态并列保存，不能直接覆盖 `code-fixed-awaiting-target-evidence`。`PERSIST-TEMP-01`、五类 boundary contract 和 SBOX-B01～B06 也需要进入统一台账，否则会继续脱离两类总账单独存在。
+
+`RELEASE-GATE.md` 只覆盖旧的八组 P1，是发布闸门子集，不是全量问题表。它没有覆盖 S-05、S-08、S-31、PERSIST-TEMP-01、S-24～S-58、F-03～F-08、L-03～L-07、M 和 T 系列。`BOUNDARY-CONTRACTS.md` 的 25 个场景也是最低边界矩阵，不是整个产品的覆盖分母。
+
+### 新的待定候选
+
+`CANDIDATE-UX-01`：手机 composer 上传完成的附件写入 `.super-cage/attachments` 后，移除附件或切换项目只清理前端状态和中止进行中的请求，没有看到删除已完成文件的调用。证据在 `ui/src/mobile-cli/composer.jsx:19-50` 和 `ui/src/mobile-cli/services.mjs:71-91`。这可能造成私有附件长期累积和后续归属混淆，但附件是否应在发送后保留尚未形成产品契约，因此先记为待定候选，不分配正式 F/M 编号。
+
+`S-41` 的快速下载问题需要重新标定状态。当前 `ui/src/browser-downloads.jsx:31-38,55-68` 会按 `startedAt >= mountedAt` 观察挂载后的记录，后端在 `internal/cage/browser-downloads.mjs:104-114` 写入开始时间。历史复现不能直接证明当前 HEAD 仍有同一缺陷，保留为候选修复和目标环境验收项。
+
+`S-49`、`S-55` 和 `S-56` 应从当前未修复清单降为候选修复复核项。当前代码分别有失败打开不清除焦点、活动会话补入侧栏预览和项目筛选保留逻辑。`S-24` 仍保留为当前候选缺陷，因为普通 `select()` 不增加 `desktopFocusRevision`，迟到的 A 打开仍可能在用户切到 B 后调用 `showTerminal(... focus:true)`。旧复现来自历史基线，仍需目标界面验收。
+
+`S-43` 仍需区分两种情况。首次读取失败时保留历史行的逻辑已经存在，但成功读过列表后再遇到 503 时，首页是否显示“列表暂未更新”和重试入口仍需核对 `ui/src/session-list.mjs:51-63` 与 `ui/src/workbench-home.jsx:231-240`。
+
+`CANDIDATE-UX-02`：工作台首页过滤掉没有标题的会话。`ui/src/workbench-home.jsx:60-63` 只保留有 `title` 的记录，空态在 `:273-276` 可能显示“还没有会话”，而后端会保留无标题的会话记录。需要确认产品是否提供稳定的标题回退，避免用户误以为会话不存在。
+
+`CANDIDATE-UX-03`：项目创建提交成功但响应丢失时，重试可能把已存在项目显示成创建失败。前端 `ui/src/project-dialog.jsx:147-157,201-208` 没有请求幂等键，后端在 `internal/workbench/project_groups.go:301-307` 可能先提交 `projects.json` 再回包，重复请求会在 `:210-214` 因文件夹已属于项目返回 400。需要按目录或请求 ID 做结果核对。
+
+`CANDIDATE-UX-04`：项目删除提交成功后，后续刷新请求失败可能把已完成删除显示成操作失败。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 与 `ui/src/main.jsx:2741-2744` 再刷新状态。需要把提交结果和刷新结果分开表达。
+
+`CANDIDATE-UX-05`：本机项目共享提交成功但回执丢失时，项目选择器不会留下共享行，重试会因同一目录已在共享而返回 409。`ui/src/project-dialog.jsx:55-66`、`internal/workbench/cloud_client_share.go:254-285`。需要按目录或会话重读共享状态，避免把已完成共享显示成失败。
+
+项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
+
+`F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
 
 相近条目保留不同编号，因为触发条件不同。`S-49` 与 `S-52` 分别是打开失败和切换外部应用后的焦点丢失。`S-44`、`S-45`、`S-50` 分别是下载源身份、写入后登记失败和迟到查询覆盖。`S-24`、`S-46`、`S-49` 分别是迟到打开夺焦、恢复后列表失败和打开失败清除焦点。
 
