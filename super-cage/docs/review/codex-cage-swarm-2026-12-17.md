@@ -4,7 +4,7 @@
 分支：`codex-sandbox`  
 产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
 
-审查保存提交：`6bc060b`
+审查保存提交：`eb9bd53`
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
@@ -142,6 +142,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `CANDIDATE-UX-12`：设备连接已经注册但连接回执丢失时，设备行会显示失败且不会导航。`internal/workbench/device_links.go:731-778` 先建立 live link 再回包，`ui/src/devices-open.mjs:7-13` 与 `ui/src/devices-page.jsx:97-102` 依赖回包更新界面。需要在失败后重读设备和连接状态，再决定是否重试。
 
 `CANDIDATE-UX-13`：浏览器扩展安装已经提交但回执丢失时，预览仍指向已失效的 pending session，重试会显示过期。`internal/cage/browser-extensions.mjs:96-113` 与 `ui/src/browser-extensions.jsx:88-132` 需要在不确定结果后重读已安装扩展，再决定是否重试。
+
+发布文档也有一项状态候选：`internal/appupdate/policy/design.md:56` 仍描述旧的 v0.1.15 资产命名，而当前 catalog 已接受新的 signed DMG/setup 命名规则。该内容应标为历史说明，不能作为当前发布行为证据。
 
 `CANDIDATE-UX-16`：设备重开先关闭旧 link，再尝试重新打开。重开失败会把原本可用的连接降级为断开。`internal/workbench/device_links.go:731-740`。需要先保留旧连接，只有新连接提交成功后再替换。
 
