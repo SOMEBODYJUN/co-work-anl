@@ -154,6 +154,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `FIREFOX-DNS-CANCEL-BACKGROUND`：gVisor DNS handler 对每个请求调用 `h.exchange(context.Background(), r)`，客户端取消、Firefox 放弃旧导航或页面切换不会把取消信号传入 Egress DNS 查询。`Egress.ExchangeDNS` 每次最多重试三次并可持续约 20 秒，代理抖动或多标签快速导航时，已无用的旧查询仍会占用代理连接和 goroutine，放大浏览器切换卡顿。证据在 `third_party/gvisor-tap-vsock/pkg/services/dns/dns.go:36-45`、`internal/cage/egress.go:189-214`。应把请求上下文传入 DNS exchange，并用快速取消/并发上限对照验证旧查询的释放时间。
 
+`UX-DESKTOP-EXCLUSIVE`：工作台把 Firefox、ChatGPT/Codex 桌面应用作为 `desktopOpen` 下的单一桌面视图，`ui/src/main.jsx:332,2428-2432` 只渲染当前桌面应用，普通浏览器与终端区域在 `:2448-2511` 明确受 `!desktopOpen` 限制；`ui/src/desktop-workspace.jsx:57-58` 也把另一个桌面应用面板隐藏。用户无法在同一个 Cage 窗口里保留 Firefox 研究页面，同时查看 Chromium 页面、终端或编辑器，必须整页切换，连续“查资料—写代码—回看资料”会丢失并行参照和操作上下文。此项是面向 Windows 宿主 + Debian 客机工作流的 P2 体验设计缺口，需要产品决策是否提供可控的桌面应用分屏/浮层，并验证切换时焦点、剪贴板和网络状态不会互相夺取。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
