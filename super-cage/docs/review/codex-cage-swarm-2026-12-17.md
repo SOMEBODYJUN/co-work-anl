@@ -71,8 +71,7 @@
 | NET-12 | 账户锁定不会明显撤销已有 native window proof 或队列项目 | `internal/workbench/agent_native.go:104-174`、`account_device.go:129-153`、`account_store.go:220-234` | 需要锁定后逐动作验证旧 proof、queue、claim、complete 和宿主动作 |
 | NET-13 | 桌面 WebView 直接加载 localhost 控制器，没有 controller proof | `internal/workbench/control_proof.go:79-90`、`desktop.go:76-78` | 需要验证其他本机用户、端口竞争、旧 origin 和 ticket 不能获得控制权 |
 | NET-14 | 本地其他用户占用 preferred port 或 IPv6 twin 会改变 controller origin 或阻止启动 | `internal/workbench/control_port.go:21-34,69-89` | 需要多用户端口争用、旧 WebView origin 和无法启动时的会话归属观察 |
-| NET-12 | 账户锁定不会明显撤销已有 native window proof 或队列项目 | `internal/workbench/agent_native.go:104-174`、`account_device.go:129-153`、`account_store.go:220-234` | 需要锁定后逐动作验证旧 proof、queue、claim、complete 和宿主动作 |
-| NET-13 | 桌面 WebView 直接加载 localhost 控制器，没有 controller proof | `internal/workbench/control_proof.go:79-90`、`desktop.go:76-78` | 需要验证其他本机用户、端口竞争、旧 origin 和 ticket 不能获得控制权 |
+| NET-15 | VNC 本地端口占用或伪造服务可能造成显示/输入归属误判 | `internal/workbench/vnc.go:22-52` | 需要核对监听者身份、端口争用和 guest generation，不能与 controller localhost 风险合并 |
 
 ### 已有防护但缺真实边界证据
 
@@ -143,6 +142,16 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `CANDIDATE-UX-12`：设备连接已经注册但连接回执丢失时，设备行会显示失败且不会导航。`internal/workbench/device_links.go:731-778` 先建立 live link 再回包，`ui/src/devices-open.mjs:7-13` 与 `ui/src/devices-page.jsx:97-102` 依赖回包更新界面。需要在失败后重读设备和连接状态，再决定是否重试。
 
 `CANDIDATE-UX-13`：浏览器扩展安装已经提交但回执丢失时，预览仍指向已失效的 pending session，重试会显示过期。`internal/cage/browser-extensions.mjs:96-113` 与 `ui/src/browser-extensions.jsx:88-132` 需要在不确定结果后重读已安装扩展，再决定是否重试。
+
+`CANDIDATE-UX-16`：设备重开先关闭旧 link，再尝试重新打开。重开失败会把原本可用的连接降级为断开。`internal/workbench/device_links.go:731-740`。需要先保留旧连接，只有新连接提交成功后再替换。
+
+`CANDIDATE-UX-17`：设备忘记操作先关闭活动连接，再持久化 joined-computers。持久化失败时界面报错但连接已关闭。`internal/workbench/device_links.go:781-800`。需要把关闭动作和持久化结果拆开，失败时保留可恢复状态。
+
+设备成功打开后更新 `LastOpen` 时还忽略了写盘错误（`internal/workbench/device_links.go:761-767`），可并入设备元数据回执核对。
+
+`CANDIDATE-UX-14`：网页附件提交后，旧上传目录会保留到 tab 替换或销毁。同一文档连续提交会累积 retained 目录，当前没有按文档、字节或 TTL 的清理上限。证据在 `internal/cage/browser-uploads.mjs:23-25,49-55,127-159` 与 `internal/cage/browser-agent.mjs:433-436`。这属于隐私保留策略候选，需要明确生命周期和上限。
+
+`CANDIDATE-UX-15`：桌面下载成功后会继续保留 guest staging source，记录 manifest 可裁剪但没有同等的 source TTL。证据在 `internal/cage/desktop-downloads.py:48-58,150-168`。需要定义敏感文件源的保留和销毁责任，避免把可重用性默认变成长期残留。
 
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
