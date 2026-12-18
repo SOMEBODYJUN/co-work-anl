@@ -188,6 +188,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-22`：Windows 桌面文件轮询把请求 ID 加入 `handled` 的时机早于本机桥接动作成功。上传/打开请求在 `native(...)` 因窗口切换、连接短暂中断或桌面桥失败时，后续轮询仍会看到同一请求但直接跳过；打开请求甚至可能已经被 claim 成 busy，用户只能重启工作台或重新触发请求才能恢复。证据在 `ui/src/browser-downloads.jsx:102-155`，以及请求状态在 `internal/cage/desktop-files.py:61-72,87-112`。应只在成功完成或明确取消并得到回执后标记 handled，失败时保留可重试状态并让下一次可见轮询重新处理。
 
+`CODEX-REMOVE-SELECTION`：移除 Codex 账号时只删除 `Accounts` 项，没有清理调度设置里的 `SelectedAccountID`。唯一账号或当前手动选中账号被移除后，下一次新建 Codex 会进入 manual scheduling 的“暂无可分配账号”错误，不会回退到环境默认 `~/.codex` 登录；界面却明确承诺最后一个账号移除后沿用默认登录。证据在 `internal/workbench/codex_accounts_http.go:548-568`、`internal/workbench/codex_accounts.go:370-373,407-417` 和 `ui/src/codex-accounts.jsx:188-193`。应在移除时原子重置无效的 selected ID/手动模式，或让空 roster 明确回退默认登录，不能留下一个已不存在的选择。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
