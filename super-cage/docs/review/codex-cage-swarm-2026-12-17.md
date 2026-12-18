@@ -4,7 +4,7 @@
 分支：`codex-sandbox`  
 产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
 
-审查保存提交：`f545f60`
+审查保存提交：`b50838c`
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
@@ -17,7 +17,7 @@
 
 当前发布状态仍是 `UNVERIFIED`。真实 Windows、Debian 客机、macOS、移动设备、外部网络观察器和完整安装版链路没有形成 E4/E5 证据。
 
-当前没有任何条目达到 `target-verified`。历史运行证据来自多个旧基线，只能证明当时版本的现象，不能证明当前 HEAD `e3d9fc5` 的状态。
+当前没有任何条目达到 `target-verified`。历史运行证据来自多个旧基线，只能证明当时版本的现象，不能证明当前审查快照 `b50838c` 的状态。产品源码基线是其父提交 `e3d9fc5`。
 
 ## 一、用户体验、操作归属和数据完成状态
 
@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | 会话与终端 | S-04、S-06、S-07、S-24 | 历史发现、创建回执、结束落盘和普通标签切换期间的迟到打开会改变错误焦点或产生重复终端 |
 | 项目与资源 | S-25、S-27、S-28、S-30、S-35、S-36、S-38 | 迟到列表、共享链接、Skill 断链、模板替换、损坏记录和部分恢复会造成错误状态或不可恢复入口 |
-| 下载与文件 | F-03、F-04、F-05、F-06、F-07、F-08、S-32、S-33、S-39、S-42、S-45、S-47 | 保存、清理、剪贴板、批量传输、上传、目录切换和宿主打开的阶段回执不完整 |
+| 下载与文件 | F-03、F-04、F-05、F-06、F-07、F-08、S-32、S-33、S-39、S-42、S-47 | 保存、清理、剪贴板、批量传输、上传、目录切换和宿主打开的阶段回执不完整 |
 | 连续工作 | S-51、S-52、S-53、T-01、T-02 | 缓存刷新入口、终端焦点、同名项目标签和断线输入仍有问题 |
 | 手机 | M-01、M-02、M-03、M-04 | 未确认发送、停止提示、草稿附件和迟到创建结果会冻结或覆盖用户当前页面 |
 | 文案与小交互 | S-26、S-29、S-34、S-37、S-40、S-55、S-56、L-03、L-04、L-05、L-06 | 协议大小写、历史集合、兼容入口、缓存保存、macOS 恢复、筛选、迁移和提示语不一致 |
@@ -68,6 +68,11 @@
 | NET-09 | 账户锁路径保留最多四个最近 SSH terminal | `internal/workbench/entry_ssh.go:1409-1447`、`entry_kept.go:119-160` | 若锁定代表停止客机执行，需要证明保留进程无输入和外连。若允许后台运行，需要把它写成明确边界并做独立观察 |
 | NET-10 | 账号模型文件提交路径会跟随用户预置 symlink | `internal/cage/agent-runtime.py:2829-2848` | 需要明确是否允许用户自建 symlink，并做跨账号 profile 写入负对照 |
 | NET-11 | code-server 的 host cookie 与遗留 Lima port forwarding 组合可能形成跨 VM 浏览器归属风险 | `internal/cli/code.go:85-88,181-215`、`internal/vm/networkconfined.go:18-37`、`internal/vm/lima.go:270-275` | 需要端口白名单、编辑器 host 隔离和多 VM 浏览器实机验证 |
+| NET-12 | 账户锁定不会明显撤销已有 native window proof 或队列项目 | `internal/workbench/agent_native.go:104-174`、`account_device.go:129-153`、`account_store.go:220-234` | 需要锁定后逐动作验证旧 proof、queue、claim、complete 和宿主动作 |
+| NET-13 | 桌面 WebView 直接加载 localhost 控制器，没有 controller proof | `internal/workbench/control_proof.go:79-90`、`desktop.go:76-78` | 需要验证其他本机用户、端口竞争、旧 origin 和 ticket 不能获得控制权 |
+| NET-14 | 本地其他用户占用 preferred port 或 IPv6 twin 会改变 controller origin 或阻止启动 | `internal/workbench/control_port.go:21-34,69-89` | 需要多用户端口争用、旧 WebView origin 和无法启动时的会话归属观察 |
+| NET-12 | 账户锁定不会明显撤销已有 native window proof 或队列项目 | `internal/workbench/agent_native.go:104-174`、`account_device.go:129-153`、`account_store.go:220-234` | 需要锁定后逐动作验证旧 proof、queue、claim、complete 和宿主动作 |
+| NET-13 | 桌面 WebView 直接加载 localhost 控制器，没有 controller proof | `internal/workbench/control_proof.go:79-90`、`desktop.go:76-78` | 需要验证其他本机用户、端口竞争、旧 origin 和 ticket 不能获得控制权 |
 
 ### 已有防护但缺真实边界证据
 
@@ -134,6 +139,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `CANDIDATE-UX-10`：关闭 A 标签的慢速删除响应可能在用户切到 B 后执行旧的 fallback `select(next.id)`。`ui/src/main.jsx:1183-1249` 捕获渲染时的 active，只检查桌面交接代次。需要延迟 DELETE 与标签切换对照，确认关闭结果不会覆盖新的用户选择。
 
 `CANDIDATE-UX-11`：项目打开已经完成，但打开后的刷新请求失败时，项目选择器可能把整次打开显示成失败。`ui/src/project-dialog.jsx:149-165` 等待 `onOpened`，`ui/src/main.jsx:2018-2024` 在回调中执行刷新读取。需要把打开回执和后续刷新状态分开，并在重试前核对当前 workspace。
+
+`CANDIDATE-UX-12`：设备连接已经注册但连接回执丢失时，设备行会显示失败且不会导航。`internal/workbench/device_links.go:731-778` 先建立 live link 再回包，`ui/src/devices-open.mjs:7-13` 与 `ui/src/devices-page.jsx:97-102` 依赖回包更新界面。需要在失败后重读设备和连接状态，再决定是否重试。
+
+`CANDIDATE-UX-13`：浏览器扩展安装已经提交但回执丢失时，预览仍指向已失效的 pending session，重试会显示过期。`internal/cage/browser-extensions.mjs:96-113` 与 `ui/src/browser-extensions.jsx:88-132` 需要在不确定结果后重读已安装扩展，再决定是否重试。
 
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
