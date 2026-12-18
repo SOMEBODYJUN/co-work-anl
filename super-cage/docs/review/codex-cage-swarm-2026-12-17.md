@@ -182,6 +182,12 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CODEX-QUOTA-STALE`：Codex 账号退出、换号或额度查询返回 `identity_changed` 时，只更新状态为 `signed_out`/`changed`，没有清除旧的 quota、plan、email 和相关展示缓存。单一 GPT 账号换号后，面板仍可能显示前一个身份的额度和套餐，用户会误判当前账号是否耗尽，调度也可能继续依据旧额度。证据在 `internal/workbench/codex_accounts.go:207-215`、`internal/workbench/codex_accounts_http.go:678-696`。应在身份变化时原子清除旧身份的额度/套餐并让 UI 明确显示未知，随后重新读取当前账号。
 
+`CODEX-OWNER-STALE`：Codex 会话行点击逻辑先按 `cli_session_id` 找到本地未关闭标签并直接返回 `focus`，之后才检查服务端给出的 `phone`/`external` owner。外部进程或手机接管同一 thread 后，旧本地标签仍会被聚焦，绕过只读提示；用户从侧栏继续发送或停止时会落到旧连接，无法判断当前写入者。证据在 `ui/src/session-provider.mjs:68-75`。应先按 owner 判定，再确认本地 terminal 的 lease/connection 与当前 owner 一致后才允许 focus。
+
+`CODEX-GHOST-TAB`：会话排序把“关闭标签且当前 sessions 列表不含该 ID”的标签保留下来，随后把它作为没有 `historySession` 的终端行重新拼入侧栏。会话归档、永久删除或一次成功的列表刷新之后，旧 Codex 行会继续出现并可被点击，显示已经不存在的上下文。证据在 `ui/src/session-order.mjs:3-20`。应区分一次成功的空列表与列表读取失败；带 `cli_session_id` 的关闭标签在服务端确认删除/归档后应清理或明确标记，而不是用 ID 缺失作为保留条件。
+
+`CANDIDATE-UX-22`：Windows 桌面文件轮询把请求 ID 加入 `handled` 的时机早于本机桥接动作成功。上传/打开请求在 `native(...)` 因窗口切换、连接短暂中断或桌面桥失败时，后续轮询仍会看到同一请求但直接跳过；打开请求甚至可能已经被 claim 成 busy，用户只能重启工作台或重新触发请求才能恢复。证据在 `ui/src/browser-downloads.jsx:102-155`，以及请求状态在 `internal/cage/desktop-files.py:61-72,87-112`。应只在成功完成或明确取消并得到回执后标记 handled，失败时保留可重试状态并让下一次可见轮询重新处理。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
