@@ -155,6 +155,18 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-15`：桌面下载成功后会继续保留 guest staging source，记录 manifest 可裁剪但没有同等的 source TTL。证据在 `internal/cage/desktop-downloads.py:48-58,150-168`。需要定义敏感文件源的保留和销毁责任，避免把可重用性默认变成长期残留。
 
+### Windows 一日大量文件专项
+
+以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
+
+| 编号 | 风险 | 证据 | 需要核对 |
+| --- | --- | --- | --- |
+| WIN-FILE-01 | 桌面文件桥按单文件、请求数和并发数限制，但没有全局字节配额；chooser/upload 请求缺少运行时 TTL，长时间使用可能打满客机运行盘 | `internal/cage/desktop-files.py` Broker receive/finish/cancel 路径 | 全天累计上传、客户端中断、未关闭 chooser、daemon 重启前后的空间和清理 |
+| WIN-FILE-02 | 浏览器附件每文件 2 GiB、每请求 100 个，没有总量上限；完成提交后的 retained 目录等 tab 导航或销毁才清理 | `internal/cage/browser-uploads.mjs:23-25,49-55,127-159` | 同一文档连续提交、长时间不导航、多个 tab、运行盘空间和敏感文件残留 |
+| WIN-FILE-03 | 桌面下载 manifest 最多保留记录，但 prune 不负责删除 source 目录，成功和失败源可能长期累积 | `internal/cage/desktop-downloads.py:48-58,150-168` | 反复导出大型研究结果后检查 source、manifest、重启恢复和空间回收 |
+| WIN-FILE-04 | Windows 另存名称只做 basename/控制符检查，没有覆盖保留设备名、尾随点/空格和名称规范化冲突 | `internal/cage/save-download.py` | `CON`、`NUL`、尾随点/空格、中文和重名文件在 Windows 资源管理器中的真实结果 |
+| WIN-FILE-05 | finish、deliver 和 cancel 并发时，第三方可能已经开始读取，随后 cancel 删除上传文件并让 finish 报取消 | `internal/cage/desktop-files.py` Broker finish/cancel | 宿主打开、浏览器读取、取消、重试和断线同时发生时的哈希与最终文件状态 |
+
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
 `F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
