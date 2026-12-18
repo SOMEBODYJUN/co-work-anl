@@ -4,7 +4,7 @@
 分支：`codex-sandbox`  
 产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
 
-审查保存提交：`3bd5033`
+审查保存提交：`34c7367`
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
@@ -148,7 +148,7 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-13`：浏览器扩展安装已经提交但回执丢失时，预览仍指向已失效的 pending session，重试会显示过期。`internal/cage/browser-extensions.mjs:96-113` 与 `ui/src/browser-extensions.jsx:88-132` 需要在不确定结果后重读已安装扩展，再决定是否重试。
 
-`WIN-VOICE-01`：Windows WebView2 当前无条件拒绝 microphone/getUserMedia 权限，Cage 音频链只有客机输出，没有主机麦克风输入。证据在 `desktop/windows/MainWindow.cs:253-260`、`internal/workbench/audio.go:46-47,84-85`、`windows_audio.go:36-64` 和 `internal/cage/guest-audio.sh:1-2,15-20`。这会直接阻断 Windows 用户早晨用 ChatGPT/Codex 语音提问，需单独定性为产品功能缺失和目标机验收项。
+`WIN-VOICE-01`：Windows WebView2 当前无条件拒绝 microphone/getUserMedia 权限，Science/web front 还通过 `Permissions-Policy: microphone=()` 禁止页面请求；Cage 音频链只有客机输出，没有主机麦克风输入。证据在 `desktop/windows/MainWindow.cs:253-260`、`internal/workbench/science_front.go:541`、`internal/workbench/audio.go:46-47,84-85`、`windows_audio.go:36-64`、`internal/cage/desktop-session.sh:1-18` 和 `internal/cage/guest-audio.sh:1-2,15-20`。这会直接阻断 Windows 用户早晨用 ChatGPT/Codex 语音提问，需单独定性为产品功能缺失和目标机验收项。
 
 发布文档也有一项状态候选：`internal/appupdate/policy/design.md:56` 仍描述旧的 v0.1.15 资产命名，而当前 catalog 已接受新的 signed DMG/setup 命名规则。该内容应标为历史说明，不能作为当前发布行为证据。
 
