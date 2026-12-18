@@ -177,6 +177,8 @@ Windows-only 扩展条目：
 | WIN-FILE-09 | `FinishBatch` 交付失败只清 Receiving 状态，batch/目录可能等到下一次批次才清理 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs` | 宿主断线、窗口切换、取消和重试后批次目录与文件是否永久残留 |
 | WIN-FILE-10 | Windows browser 的 Uploads/Downloads 源目录在普通历史 prune 时保留，源身份只按路径/大小等信息核对 | `scripts/guest-os/windows-browser.mjs`、`internal/cage/browser-downloads.mjs` | 浏览器历史清理、重启、同尺寸替换和大文件源目录回收 |
 
+Windows/Debian 目标验收应记录两台机器上的目录字节量、文件 SHA-256、manifest、孤儿目录和进程状态。Windows 需要覆盖多 tab 大文件、没有 `.crdownload` 的分块写入、同尺寸恢复 mtime、重启清理、未 ack 源、中文/Emoji/保留名/重名。Debian 对照需要覆盖 runtime/uploads aggregate、desktop-downloads source、browser Downloads、host-to-guest 哈希和 partial retry。
+
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
 `F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
