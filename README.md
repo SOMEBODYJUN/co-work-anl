@@ -4,6 +4,17 @@
 
 当前B更晚成果与未完事项已保存，未来先复核继承；原包中的旧基线不覆盖新工作。下面保留项目背景与旧阶段说明，活动状态以CURRENT为准。
 
+## 系统运行基础
+
+系统设置的当前边界和实际状态见
+[系统设置记录](research/design/20261218_system_setup.md)。冻结的
+`data/current/current_fusion.sqlite` 只读保存已有数据；可写的运行库由
+[`tools/system_db.py`](tools/system_db.py) 按
+[`data/schema/`](data/schema/) 的迁移建立。外部项目的固定版本、适配入口和
+真实验证边界登记在
+[`data/integrations/manifest.json`](data/integrations/manifest.json)，不把
+“读过 README”算成接入完成。
+
 ---
 
 # College Analysis 升学研究工作室
