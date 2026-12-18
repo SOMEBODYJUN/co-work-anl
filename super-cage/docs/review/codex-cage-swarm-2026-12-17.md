@@ -202,6 +202,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-25`：地址栏草稿只要同一 tab 收到 URL 更新就会被 `useEffect` 直接替换；用户正在输入长搜索词或代码研究 URL 时，重定向/导航事件会覆盖尚未提交的文本，且没有恢复草稿的提示。证据在 `ui/src/pane-headers.jsx:101-107`。应区分用户编辑中的 dirty 状态与服务端导航回执，不能用每次 URL 变化覆盖输入框。
 
+`WIN-OUTPUT-LINK-01`：终端输出中的普通 HTTP(S) 链接经确认后调用 `window.open(..., "_blank")`，但 Windows WebView2 宿主无条件把 `NewWindowRequested` 标记为已处理且不创建 Cage 浏览器标签或外部导航。Windows 用户点击 Codex/终端输出里的文档、研究和代码链接后没有页面、错误或重试入口，表现为链接失效。证据在 `ui/src/views.jsx:409-419,441-458`、`desktop/windows/MainWindow.cs:253-260`。应把确认后的链接导入 Cage 浏览器标签，或明确提供受控的外部打开路径，并对失败显示状态。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
