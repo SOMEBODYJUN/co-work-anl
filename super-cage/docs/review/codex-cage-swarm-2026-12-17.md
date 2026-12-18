@@ -158,6 +158,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `BROWSER-EVENT-HALFOPEN`：工作台的 `/browser/events` EventSource 只有 `onopen` 和 `onerror` 状态，`onopen` 后 `browserStreamReady` 一直保持为真；状态轮询在 `main.jsx:1387-1394` 只有事件流未就绪、尚未初始化或存在待登录页时才读取 `/browser/tabs`，而 `browser-agent.mjs:806-810` 的心跳只是 SSE 注释，没有被前端转成超时或重连信号。Windows 宿主、SSH 通道或中间代理出现半开连接时，连接可能既不触发 `onerror`，也不再传递标签事件，Firefox/浏览器标签、下载和焦点会长期停留在旧快照，用户只能重载整个工作台。应给事件流加心跳截止时间和主动重连，并在失联期间用有界快照轮询保留可用状态。
 
+`BROWSER-UPLOAD-CANCEL-HIDDEN`：网页上传对话框在取消时先把当前请求 ID 写入本地 `hidden`，再异步调用取消接口并吞掉失败；如果 Windows 宿主、SSH 或浏览器控制通道在取消瞬间中断，后端 `UploadManager` 仍会保留请求和临时文件，但当前工作台不会再显示这个请求，也没有重试或恢复入口，直到下一次同一标签发起上传才触发 `cancelTab`。证据在 `ui/src/browser-uploads.jsx:21-25`、`internal/cage/browser-uploads.mjs:141-146`。取消应保留可见的待清理状态，或在取消回执失败时重新显示并提供重试，避免长时间研究会话留下看不见的上传占用。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
