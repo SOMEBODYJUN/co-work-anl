@@ -136,6 +136,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-05`：本机项目共享提交成功但回执丢失时，项目选择器不会留下共享行，重试会因同一目录已在共享而返回 409。`ui/src/project-dialog.jsx:55-66`、`internal/workbench/cloud_client_share.go:254-285`。需要按目录或会话重读共享状态，避免把已完成共享显示成失败。
 
+`PROJECT-SHARE-OPEN-FAIL`：本机项目共享流程先通过 `shareLocalProject` 建立 grant 并把共享加入状态，再调用 `/projects/open`；如果打开项目失败、连接切换或回执丢失，catch 只显示错误，不撤销刚建立的共享。用户以为打开失败，但选中的本机目录仍保留 Cage 读写授权和客机挂载，可能造成长期权限残留与下次归属混淆。证据在 `ui/src/project-dialog.jsx:55-66`。应把共享和打开作为可回滚事务，或在打开失败后明确保留/撤销并给出状态。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
@@ -209,6 +211,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `CANDIDATE-UX-26`：浏览数据能力检测使用模块级 60 秒缓存，只按时间判断有效，没有绑定当前 Cage connection/environment。用户在同一工作台切换环境后重新打开隐私/清理界面，可能继续使用上一环境的能力结果，显示错误的功能入口或把操作提交到不匹配的旧能力假设。证据在 `ui/src/browser-data.jsx:27-45`。缓存键应包含 connection/environment 代次，切换后立即失效。
 
 `CANDIDATE-UX-27`：收藏夹组件在挂载时和每次打开时都启动 `/favorites` 读取，没有请求代次或取消机制；初始读取、打开面板和收藏修改并发时，迟到的旧响应可以覆盖刚保存的列表，用户会看到收藏刚刚消失并可能再次重复保存。证据在 `ui/src/browser-favorites.jsx:43-49,63-70,105-108`。应按连接和请求代次只接受最新读取，或在 mutation 后使旧读取失效。
+
+`CANDIDATE-UX-28`：设置页的“计算资源”分组维护了 `resourceDirty`，关闭设置时 `confirmDiscard()` 会检查它，但分组切换的 `changeSection()` 只检查账号、代理、本机终端和客户端设置，遗漏资源修改。用户编辑 CPU/内存等资源后切换到其他设置分组，资源表单会卸载并静默丢失，整个设置旅程的离开保护不一致。证据在 `ui/src/settings.jsx:102-105,157-175`、`ui/src/resources.jsx:65-72,785`。分组切换应复用同一份 dirty 检查和确认语义。
 
 ### Windows 一日大量文件专项
 
