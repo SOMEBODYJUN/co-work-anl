@@ -140,6 +140,16 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `AUDIO-RECONNECT-STALE`：音频连接握手期间关闭环境声音、切换窗口或环境会让 `live()` 变为 false；`connect()` 直接返回，却没有清除 `opening=true`。重新启用音频后所有连接尝试都会因 `opening` 仍为真而跳过，声音永久停在 idle，只有重建整个 `AudioOutput` 才能恢复。证据在 `ui/src/audio-output.js:69-88`。所有取消/代次失效路径都应清理 opening、socket 和重试状态。
 
+`FIREFOX-DISPLAY-FIXED`：独立 Firefox 固定启动 `Xtigervnc :79 -geometry 1600x1000 -depth 24`，后端报告固定 `display_scale=1`，standalone `RemoteView` 又跳过 `/firefox/resize`，只在主机端缩放固定 framebuffer。Windows 主机窗口变窄、分屏或高 DPI 时仍传输并解码完整 1600×1000 帧，页面滚动和动画会额外消耗 SSH/VNC 带宽、解码和绘制时间，符合“又慢又卡”的性能路径。证据在 `internal/cage/firefox-session.sh:31-34`、`internal/workbench/firefox.go:95-107,166-174`、`ui/src/views.jsx:127-152`。应让 Firefox 显示尺寸跟随可见 pane，或至少在固定尺寸下做自适应质量/帧率控制，并用首帧、输入到画面和长滚动慢尾对照。
+
+`FIREFOX-HIDDEN-STREAM`：Firefox 的 `firefoxVNC` viewer 加入时传入空的可见性更新回调；RemoteView 切到终端或其他页面后虽然把显示 session 标记 hidden，后端 VNC reader 仍继续读取并向 WebSocket 写完整帧，直到隐藏流超时。切换工作时，Firefox 仍占用 CPU、带宽和浏览器解码预算，进一步放大卡顿。证据在 `internal/workbench/firefox.go:166-175`、`internal/workbench/vnc.go:137-162`、`ui/src/display-session.mjs:87-105`。隐藏 Firefox 应暂停/降频传输，并在重新显示时请求一次完整帧。
+
+`FIREFOX-RESOURCE-UNBOUNDED`：独立 Firefox systemd unit 使用 `cage-firefox` 用户，但没有加入 `cage-browser.slice`，也没有独立 CPU/内存/OOM 预算；resource governor 只管理 `CAGE_BROWSER_USER` 和 `cage-browser.slice`。长期多标签、媒体或缓存增长时，Firefox 可抢占 Debian 客机的终端、Codex 和控制面资源，表现为整个 Cage 变慢甚至 OOM。证据在 `internal/cage/firefox.go:28-50`、`internal/cage/resource-governor.py:54-58,249-267`。应把 Firefox 纳入浏览器资源类或建立明确的受限专用 slice，并保留控制面优先级。
+
+`FIREFOX-RESTART-MISSING`：Firefox systemd unit 没有 `Restart=on-failure`；session 脚本中 X server、Openbox、Firefox 或 OAuth opener 任一进程退出都会结束服务。Firefox ESR 崩溃或被杀后服务停在 failed/inactive，工作台只显示失败，需要用户手动重试，长时间研究会话不会自动恢复。证据在 `internal/cage/firefox.go:28-50`、`internal/cage/firefox-session.sh:53-74`。应增加有界自动重启和明确的重启代次，避免崩溃后静默消失或无限重启。
+
+`FIREFOX-CLIPBOARD-MEDIA`：独立 Firefox 的 `RemoteView standalone` 明确把图片/文件粘贴实现为拒绝，只允许文本；普通 Linux 浏览器路径支持文件和图片传输。用户从书籍、截图或代码资料复制到 Firefox 研究页时只能先转成文本或改走其他浏览器。证据在 `ui/src/views.jsx:160-181`。应接入 Firefox 的文件/图片传输链，或在粘贴入口明确显示当前限制和替代操作。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
