@@ -156,6 +156,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-DESKTOP-EXCLUSIVE`：工作台把 Firefox、ChatGPT/Codex 桌面应用作为 `desktopOpen` 下的单一桌面视图，`ui/src/main.jsx:332,2428-2432` 只渲染当前桌面应用，普通浏览器与终端区域在 `:2448-2511` 明确受 `!desktopOpen` 限制；`ui/src/desktop-workspace.jsx:57-58` 也把另一个桌面应用面板隐藏。用户无法在同一个 Cage 窗口里保留 Firefox 研究页面，同时查看 Chromium 页面、终端或编辑器，必须整页切换，连续“查资料—写代码—回看资料”会丢失并行参照和操作上下文。此项是面向 Windows 宿主 + Debian 客机工作流的 P2 体验设计缺口，需要产品决策是否提供可控的桌面应用分屏/浮层，并验证切换时焦点、剪贴板和网络状态不会互相夺取。
 
+`BROWSER-EVENT-HALFOPEN`：工作台的 `/browser/events` EventSource 只有 `onopen` 和 `onerror` 状态，`onopen` 后 `browserStreamReady` 一直保持为真；状态轮询在 `main.jsx:1387-1394` 只有事件流未就绪、尚未初始化或存在待登录页时才读取 `/browser/tabs`，而 `browser-agent.mjs:806-810` 的心跳只是 SSE 注释，没有被前端转成超时或重连信号。Windows 宿主、SSH 通道或中间代理出现半开连接时，连接可能既不触发 `onerror`，也不再传递标签事件，Firefox/浏览器标签、下载和焦点会长期停留在旧快照，用户只能重载整个工作台。应给事件流加心跳截止时间和主动重连，并在失联期间用有界快照轮询保留可用状态。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
