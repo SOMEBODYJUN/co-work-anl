@@ -52,8 +52,13 @@ def check_evidence(rows):
 def render(rows):
     lines = ["# 从原文判断怎样准备和核实机会", ""]
     for row in rows:
-        lines.extend([f"## {row['title']}", "", row["statement"], "", row["action"], "",
-                      f"**待核**　{row['unresolved']}", "",
+        judgment = row.get("strongest_judgment") or row["statement"]
+        implication = row.get("decision_implication") or row["action"]
+        boundary = row.get("boundary") or row["unresolved"]
+        lines.extend([f"## {row['title']}", "",
+                      f"**当前判断**　{judgment}", "",
+                      f"**行动**　{implication}", "",
+                      f"**边界**　{boundary}", "",
                       f"依据 `{row['claim_id']}.{row['version']}`。", ""])
     return "\n".join(lines)
 
