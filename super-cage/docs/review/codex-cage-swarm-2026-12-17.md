@@ -133,6 +133,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-10`：关闭 A 标签的慢速删除响应可能在用户切到 B 后执行旧的 fallback `select(next.id)`。`ui/src/main.jsx:1183-1249` 捕获渲染时的 active，只检查桌面交接代次。需要延迟 DELETE 与标签切换对照，确认关闭结果不会覆盖新的用户选择。
 
+`CANDIDATE-UX-11`：项目打开已经完成，但打开后的刷新请求失败时，项目选择器可能把整次打开显示成失败。`ui/src/project-dialog.jsx:149-165` 等待 `onOpened`，`ui/src/main.jsx:2018-2024` 在回调中执行刷新读取。需要把打开回执和后续刷新状态分开，并在重试前核对当前 workspace。
+
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
 `F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
