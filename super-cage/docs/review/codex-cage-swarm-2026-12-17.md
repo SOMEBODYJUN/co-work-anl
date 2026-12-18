@@ -138,6 +138,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `PROJECT-SHARE-OPEN-FAIL`：本机项目共享流程先通过 `shareLocalProject` 建立 grant 并把共享加入状态，再调用 `/projects/open`；如果打开项目失败、连接切换或回执丢失，catch 只显示错误，不撤销刚建立的共享。用户以为打开失败，但选中的本机目录仍保留 Cage 读写授权和客机挂载，可能造成长期权限残留与下次归属混淆。证据在 `ui/src/project-dialog.jsx:55-66`。应把共享和打开作为可回滚事务，或在打开失败后明确保留/撤销并给出状态。
 
+`AUDIO-RECONNECT-STALE`：音频连接握手期间关闭环境声音、切换窗口或环境会让 `live()` 变为 false；`connect()` 直接返回，却没有清除 `opening=true`。重新启用音频后所有连接尝试都会因 `opening` 仍为真而跳过，声音永久停在 idle，只有重建整个 `AudioOutput` 才能恢复。证据在 `ui/src/audio-output.js:69-88`。所有取消/代次失效路径都应清理 opening、socket 和重试状态。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
