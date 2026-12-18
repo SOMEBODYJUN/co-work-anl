@@ -652,6 +652,13 @@ def packet(root, spec, profile, registry=REGISTRY):
               'launch': {'fork_turns': 'none',
                          'instruction': 'Supply this packet with the current concrete assignment and matching task prompt. Follow up the existing researcher for a continuing line; launch a fresh-history worker for temporary reading, independent challenge or a genuinely new line. Apply the declared model and effort to actual launches unless the user selects otherwise; preserve comparison input isolation.'},
               'limit': 'Context selection is not a file-system access-control boundary.'}
+    # College Analysis shares research operations across independent readers,
+    # while keeping selected prior results and current case answers isolated.
+    guide = _safe_path(root, 'research/knowledge_transfer/06_现实推断操作.md')
+    if guide.is_file():
+        from college_research import reasoning_context
+        result['shared_reasoning_context'] = reasoning_context(root)
+        result['launch']['instruction'] += ' Include the complete shared_reasoning_context text in the actual task; its SHA records supplied background, not demonstrated understanding.'
     if 'collaboration_scope' in spec:
         result['collaboration_scope'] = _collaboration_scope(root, spec['problem']['path'], spec['collaboration_scope'])
     if profile == 'full':

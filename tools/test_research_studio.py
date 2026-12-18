@@ -183,6 +183,20 @@ class StudioTests(unittest.TestCase):
             (self.root / self.home / 'studio.json').unlink()
             studio.init(self.root, 'run', 'spec.json', expect_branch='research-test')
 
+    def test_college_reasoning_background_reaches_both_profiles_without_sharing_answers(self):
+        guide = self.write('research/knowledge_transfer/06_现实推断操作.md',
+                           'Explain real generating processes; develop conditions and compensation.\n')
+        packets = [runtime.packet(self.root, self.spec, profile) for profile in ('obstacle', 'full')]
+        for packet in packets:
+            shared = packet['shared_reasoning_context']
+            self.assertEqual(shared['sha256'], guide['sha256'])
+            self.assertIn('develop conditions and compensation', shared['text'])
+        self.assertNotIn('context', packets[0])
+        self.assertEqual(packets[1]['context']['objects'], [])
+        # Previously saved inputs keep the background they actually supplied.
+        saved = self.read(self.home + '/packet-obstacle.json')
+        self.assertNotIn('shared_reasoning_context', saved)
+
     def test_same_event_chain_preserves_feedback_and_marks_cross_session_recovery(self):
         first = self.run['solvers']['main']['latest_event']
         saved = studio.line(self.root, 'run', 'main', self.note['path'], 'Answer exact missing step',

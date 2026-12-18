@@ -21,6 +21,7 @@ SCHEMA = 1
 CONTROL_DIR = Path("research/college_control")
 EVENTS = CONTROL_DIR / "events.jsonl"
 SNAPSHOT = CONTROL_DIR / "projection.json"
+REASONING_GUIDE = Path("research/knowledge_transfer/06_现实推断操作.md")
 
 SOURCE_STATES = {"pending", "reserved", "reading", "locked", "adjudicated", "consumed", "blocked", "reopened"}
 SOURCE_TRANSITIONS = {
@@ -450,6 +451,39 @@ def validate_consumer(data: dict) -> dict:
     return {"valid": True, "kind": "consumer_diff", "consumer_id": data["consumer_id"]}
 
 
+def reasoning_context(root: Path) -> dict:
+    path = root / REASONING_GUIDE
+    body = path.read_text(encoding="utf-8")
+    require_text(body, "shared reasoning context")
+    return {"path": REASONING_GUIDE.as_posix(),
+            "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(), "text": body}
+
+
+def seat_packet(run: dict, seat: str, questions: dict) -> dict:
+    """Common reasoning plus the declared task, without another reader's answer."""
+    plans = {row["role"]: row for row in run.get("seat_plan", [])}
+    if seat not in plans:
+        raise ValueError("seat is not declared in the run manifest")
+    context = run.get("reasoning_context")
+    if not isinstance(context, dict) or not context.get("text"):
+        raise ValueError("run has no saved reasoning context; plan a new version before dispatch")
+    if hashlib.sha256(context["text"].encode("utf-8")).hexdigest() != context.get("sha256"):
+        raise ValueError("saved reasoning context digest mismatch")
+    question = questions.get(run.get("question_id"), {})
+    return {
+        "schema": SCHEMA, "kind": "research_seat_packet", "run_id": run["run_id"],
+        "seat": seat, "task": plans[seat].get("task"),
+        "research_goal": run.get("research_goal"), "question_id": run.get("question_id"),
+        "question": {key: question[key] for key in ("question", "scope") if key in question},
+        "source_family_ids": run["source_family_ids"], "allowed_evidence": run["allowed_evidence"],
+        "repo_head": run["repo_head"], "repo_branch": run["repo_branch"],
+        "method": run["method"], "budget": run["budget"],
+        "reasoning_context": context,
+        "isolation": "Read the declared evidence, form your own judgment, and do not read other seats' answers.",
+        "receipt": "Report the context SHA with the actual output; this records supplied context, not demonstrated competence.",
+    }
+
+
 def cli(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
@@ -468,7 +502,8 @@ def cli(argv: list[str] | None = None) -> int:
     plan = run_sub.add_parser("plan"); plan.add_argument("manifest")
     verify = run_sub.add_parser("verify-input"); verify.add_argument("manifest")
     rtransition = run_sub.add_parser("transition"); rtransition.add_argument("run_id"); rtransition.add_argument("to"); rtransition.add_argument("--reason", required=True)
-    seat = run_sub.add_parser("record-seat"); seat.add_argument("run_id"); seat.add_argument("seat"); seat.add_argument("--agent-id", required=True); seat.add_argument("--model", required=True); seat.add_argument("--reasoning-effort", required=True); seat.add_argument("--output-sha", required=True); seat.add_argument("--visible", action="append", default=[])
+    packet = run_sub.add_parser("packet"); packet.add_argument("run_id"); packet.add_argument("seat")
+    seat = run_sub.add_parser("record-seat"); seat.add_argument("run_id"); seat.add_argument("seat"); seat.add_argument("--agent-id", required=True); seat.add_argument("--model", required=True); seat.add_argument("--reasoning-effort", required=True); seat.add_argument("--output-sha", required=True); seat.add_argument("--visible", action="append", default=[]); seat.add_argument("--context-sha")
     contract = sub.add_parser("contract"); contract_sub = contract.add_subparsers(dest="kind", required=True)
     for kind in ("a", "search", "b", "consumer"):
         c = contract_sub.add_parser(kind); c.add_argument("path")
@@ -493,17 +528,25 @@ def cli(argv: list[str] | None = None) -> int:
             manifest = load_manifest(root, args.manifest); result = verify_manifest(root, manifest, plane.projection())
             if manifest["run_id"] in plane.projection()["runs"]:
                 raise ValueError("run already exists; preserve it and choose a new run_id")
-            result = plane.append("run.created", "run", manifest["run_id"], {**manifest, "manifest_sha256": stable_digest(manifest)})
+            result = plane.append("run.created", "run", manifest["run_id"], {**manifest, "manifest_sha256": stable_digest(manifest), "reasoning_context": reasoning_context(root)})
         elif args.action == "verify-input": result = verify_manifest(root, load_manifest(root, args.manifest), plane.projection())
         elif args.action == "transition": result = plane.transition("run", args.run_id, args.to, args.reason)
+        elif args.action == "packet":
+            projection = plane.projection()
+            if args.run_id not in projection["runs"]:
+                raise ValueError("unknown run " + args.run_id)
+            result = seat_packet(projection["runs"][args.run_id], args.seat, projection["questions"])
         else:
             if args.run_id not in plane.projection()["runs"]: raise ValueError("unknown run " + args.run_id)
             run_row = plane.projection()["runs"][args.run_id]
             declared = {row.get("role") for row in run_row.get("seat_plan", []) if isinstance(row, dict)}
             if declared and args.seat not in declared:
                 raise ValueError("seat is not declared in the run manifest")
+            context = run_row.get("reasoning_context")
+            if context and args.context_sha != context["sha256"]:
+                raise ValueError("context-sha must match the reasoning context supplied in the seat packet")
             require_sha(args.output_sha, "output_sha")
-            result = plane.append("run.seat_recorded", "run", args.run_id, {"seat": args.seat, "agent_id": args.agent_id, "model": args.model, "reasoning_effort": args.reasoning_effort, "output_sha256": args.output_sha, "visible": args.visible})
+            result = plane.append("run.seat_recorded", "run", args.run_id, {"seat": args.seat, "agent_id": args.agent_id, "model": args.model, "reasoning_effort": args.reasoning_effort, "output_sha256": args.output_sha, "visible": args.visible, "reasoning_context_sha256": args.context_sha})
     elif args.command == "contract":
         data = _read_json(root / args.path if not Path(args.path).is_absolute() else Path(args.path))
         result = {"a": validate_a, "search": validate_search, "b": validate_b, "consumer": validate_consumer}[args.kind](data)

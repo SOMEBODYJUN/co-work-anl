@@ -125,6 +125,9 @@ class CollegeResearchControlTests(unittest.TestCase):
         root = self.root / "discovery"
         plane = cr.ControlPlane(root)
         plane.source_create("F2", ["S2"])
+        guide = root / cr.REASONING_GUIDE
+        guide.parent.mkdir(parents=True, exist_ok=True)
+        guide.write_text("Shared reasoning fixture: explain the generating process.\n", encoding="utf-8")
         manifest = {
             "schema": 1, "run_id": "D1", "mode": "discovery", "purpose": "development",
             "research_goal": "Understand this experience and discover useful relations",
@@ -142,6 +145,13 @@ class CollegeResearchControlTests(unittest.TestCase):
         row = plane.rebuild()["runs"]["D1"]
         self.assertNotIn("question_id", row)
         self.assertEqual(row["seat_plan"], manifest["seats"])
+        packet_result = subprocess.run([sys.executable, str(script), "--root", str(root),
+                                       "run", "packet", "D1", "main_reader"], capture_output=True, text=True)
+        self.assertEqual(packet_result.returncode, 0, packet_result.stderr)
+        packet = json.loads(packet_result.stdout)
+        self.assertEqual(packet["reasoning_context"]["text"], guide.read_text(encoding="utf-8"))
+        guide.write_text("A later revision must not silently replace a saved context.\n", encoding="utf-8")
+        self.assertEqual(cr.seat_packet(row, "main_reader", {})["reasoning_context"], packet["reasoning_context"])
         bad_seat = subprocess.run([sys.executable, str(script), "--root", str(root),
                                   "run", "record-seat", "D1", "undeclared",
                                   "--agent-id", "test-only", "--model", "test-only",
@@ -149,6 +159,19 @@ class CollegeResearchControlTests(unittest.TestCase):
                                  capture_output=True, text=True)
         self.assertEqual(bad_seat.returncode, 2)
         self.assertIn("not declared", bad_seat.stderr)
+        receipt_command = [sys.executable, str(script), "--root", str(root),
+                           "run", "record-seat", "D1", "main_reader", "--agent-id", "test-only",
+                           "--model", "test-only", "--reasoning-effort", "test-only", "--output-sha", "a" * 64]
+        before = plane.events_path.read_bytes()
+        missing_context = subprocess.run(receipt_command, capture_output=True, text=True)
+        self.assertEqual(missing_context.returncode, 2)
+        self.assertIn("context-sha", missing_context.stderr)
+        self.assertEqual(before, plane.events_path.read_bytes())
+        acknowledged = subprocess.run(receipt_command + ["--context-sha", packet["reasoning_context"]["sha256"]],
+                                      capture_output=True, text=True)
+        self.assertEqual(acknowledged.returncode, 0, acknowledged.stderr)
+        self.assertEqual(plane.rebuild()["runs"]["D1"]["seats"]["main_reader"]["reasoning_context_sha256"],
+                         packet["reasoning_context"]["sha256"])
         plane.exposure_record("F2", "S2", "development", "used above")
         manifest["purpose"] = "validation"
         with self.assertRaisesRegex(ValueError, "known exposed"):
@@ -200,6 +223,21 @@ class CollegeResearchControlTests(unittest.TestCase):
         self.assertEqual(before, self.plane.events_path.read_bytes())
         self.plane.source_transition("F1", "reserved", "valid next step")
         self.assertEqual(self.plane.rebuild()["sources"]["F1"]["state"], "reserved")
+
+    def test_shared_context_does_not_disclose_another_readers_answer(self):
+        run = {"run_id": "R2", "question_id": "Q1", "seat_plan": [{"role": "independent_reader"}],
+               "source_family_ids": ["F1"], "allowed_evidence": ["S1"], "repo_head": "b" * 40,
+               "repo_branch": "college-analyses", "method": {}, "budget": {},
+               "reasoning_context": {"text": "Common method, not a case answer.",
+                                     "sha256": cr.hashlib.sha256(b"Common method, not a case answer.").hexdigest()}}
+        packet = cr.seat_packet(run, "independent_reader", self.plane.projection()["questions"])
+        encoded = json.dumps(packet)
+        self.assertNotIn("Task-specific preparation may replace a generic list", encoded)
+        self.assertNotIn("alternatives", packet["question"])
+        self.assertNotIn("current_judgment", packet["question"])
+        run["reasoning_context"]["text"] = "tampered"
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            cr.seat_packet(run, "independent_reader", {})
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # 身份、任务与 RUN 接续
 
+2026-12-18：新建RUN的共同输入包含 [现实推断操作](../knowledge_transfer/06_现实推断操作.md) 的完整正文与SHA，`research_runtime.packet` 为独立和完整两种profile均加入 `shared_reasoning_context`；实际派工时传入完整包。该背景不包括当前材料的其他读者答案，旧RUN保存的包不被静默替换。另一个控制面 `tools/college_research.py run plan` 保存同一正文，`run packet RUN seat` 输出席位输入包，回收 `run record-seat` 时用 `--context-sha` 标明收到的版本。两条入口都不自动启动模型，正文签收不等于获得推断能力。
+
 身份和 checkpoint 复用同仓库数学研究分支的现成实现，准确来源与本项目适配见 `verification/WORKSPACE_ADAPTATION.json`。没有导入数学正文、旧 RUN 或其他 Boss 的材料。
 
 ## 从分配任务到保存
