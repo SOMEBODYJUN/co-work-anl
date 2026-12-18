@@ -4,11 +4,13 @@
 分支：`codex-sandbox`  
 产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
 
-审查保存提交：`89b774b`
+审查保存提交：`c10fdb5`
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
 范围说明：远端仓库还有 `main`、`college-analyses`、`rebuild/research-v2`、`research/ppa`、`shop-search`、`work/cn-crisis` 和 `work/notes` 等分支。本记录只针对原本已检出的 `codex-sandbox`，没有把其他研究线混入本审查。
+
+平台标记说明：`desktop/windows/` 证据指 Windows 主机上的 Cage 桌面/WebView2；`scripts/guest-os/guest-clipboard-windows/` 和 `scripts/guest-os/windows-browser.mjs` 指 Cage 内的原生 Windows 客机及其浏览器；`internal/cage/`、`internal/workbench/` 的普通 browser/terminal 证据指 Linux/Debian 客机路径，Windows 主机使用这条路径时仍然适用。后续登记同时写明 host、native-Windows-guest 或 Linux-guest，避免把“Windows 用户”误读成某一种客机。
 
 ## 结论状态
 
