@@ -29,9 +29,9 @@ def docs(path):
     with path.open(encoding='utf-8') as f:
         return [json.loads(line) for line in f]
 
-def ids(path, column):
+def ids(path, column, delimiter=','):
     with path.open(encoding='utf-8') as f:
-        return {row[column] for row in csv.DictReader(f)}
+        return {row[column] for row in csv.DictReader(f, delimiter=delimiter)}
 
 def windows(text):
     if len(text) <= 500:
@@ -52,6 +52,7 @@ def calculate():
     query = vectorizer.transform(QUERIES)
     similarities = (matrix @ query.T).toarray().max(axis=1)
     best = {}
+    cue_maximum = collections.defaultdict(int)
     for (thread, src, start, part), similarity in zip(parts, similarities, strict=True):
         gate = min(3, len(GATE.findall(part)))
         work = min(3, len(WORK.findall(part)))
@@ -59,6 +60,8 @@ def calculate():
         link = min(2, len(LOCATOR.findall(part)))
         first = bool(CUE.search(part))
         result = bool(OUTCOME.search(part))
+        cues = 12 * gate + 6 * work + 10 * ask + 18 * link + 6 * first
+        cue_maximum[thread] = max(cue_maximum[thread], cues)
         score = similarity + .012*gate + .006*work + .010*ask + .018*link + .006*first
         if thread not in best or score > best[thread][0]:
             best[thread] = (score, similarity, src, start, gate, work, ask, link, first, result)
@@ -67,7 +70,7 @@ def calculate():
     for folder in ('first_gate_window', 'own_work_window', 'third_gate_window_20261217', 'fourth_gate_window_20261217'):
         for source in ids(BASE/folder/'candidates.csv', 'source'):
             coverage[source] = folder
-    previous_read = set()
+    previous_read = ids(BASE/'first_gate_window/input/observations.psv', 'source_id', '|')
     for folder in ('third_gate_window_20261217', 'fourth_gate_window_20261217',
                    'fifth_semantic_window_20261217'):
         previous_read.update(ids(BASE/folder/'selected.csv', 'source'))
@@ -89,12 +92,12 @@ def calculate():
             characters=len(d['text']), comments=comments_by[source],
             score=f'{score:.6f}', cosine=f'{sim:.6f}', peak=peak, offset=start,
             gate_cues=gate, work_cues=work, question_cues=ask, link_cues=link,
-            first_person=int(first), outcome_cue=int(result),
+            first_person=int(first), outcome_cue=int(result), cue_maximum=cue_maximum[source],
         )
 
 if __name__ == '__main__':
     import sys
     rows = list(calculate())
-    writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]))
+    writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator='\n')
     writer.writeheader()
     writer.writerows(rows)

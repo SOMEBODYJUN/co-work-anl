@@ -67,3 +67,7 @@ Work B 仍在研究。已复核原文证据、各专题矩阵及模型输入。�
 用户明确要求继续 B。`45105dc` 恢复 Boss2，现行 G01_B 第二窗原独立席稿未在远端落盘。本次三个独立 reader 使用 GPT-6.3 Astra／ultra 分包阅读全文，54 篇、100 条评论、300 处原文定位核验通过，锁稿先推 `9c7cb4f`。随后主控裁决题型与结果层级，知情挑战席 `/root/b_window_challenge`（Astra／xhigh）回读 19 串并补未知题型敏感性。固定清单复算后，含语境的可计记录由 5 到 3 行、2 场；本人只一场项目引出的基础概念题，严格作品细节为零。六个项目结果或推荐信号退出个人二元结果列，原证据保留。覆盖见 [G01_B](../../../../research/next_stage/G01_B/RESULTS.md)。
 
 `/root/b03_gap_check`（Astra／xhigh）读北大数院、东北大学原串及 21 条采评，回放四条定向搜索和原联合覆盖。两项同关缺口仍未补出，保存 33 处原文和条件试算。下一步按 [G01_B 断点](../../../../research/next_stage/G01_B/RESUME.md)止于一轮新来源窄补，C00 依据这次实物刷新活动摘要。远端发布以 checkpoint 回执为准。
+
+## B 单关作品证据继续扩量
+
+第一批（590e612）已推送，含 2,234 篇、6,254 条评论的可复现召回、34 串主控回读及第三至第五窗独立锁稿。实际使用 GPT-6.3 Astra / ultra，/root/fifth_blind、/root/prior_blind、/root/same_work、/root/a02_blind、/root/ranked_long、/root/ranked_second；后两席发生沙箱续接中断，其反馈未计为最终全读账。二次接上后按用户要求继续读新材料。A02 和三至五窗原文比较产生了 [七条国内作品观察](../../../../research/next_stage/G01_B/adjudicated_gate_expansion_20261217/RESULTS.md) 与 B03 重算，出产前保留实际资格、任务、作答、个人结果及项目结果层。正在继续回读中段和 A 的实际产物。

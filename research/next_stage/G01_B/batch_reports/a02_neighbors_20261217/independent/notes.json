@@ -1,0 +1,1598 @@
+{
+  "assignment": "G01_B / a02_neighbors_20261217 / independent",
+  "seat": {
+    "agent": "/root/a02_blind",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "ultra",
+    "fork_turns": "none",
+    "basis": "席位配置按派发说明登记，子席无独立运行时枚举。实际首读仅见任务背景、根 AGENTS.md 和指定原文，锁定前未接触 A/B 答案、历史或其他席的判断。"
+  },
+  "selection": "指定七篇，按 thread_id 精确匹配评论。仅 XH-B7944BCD28 在当前 comments.jsonl 有匹配，共三行。评论子条计数不是另有可读文本的证据。其余六篇未匹配不表示现实无评论。",
+  "input_files": {
+    "articles": {
+      "path": "data/sources/articles.jsonl",
+      "full_bytes": 8334024,
+      "file_sha256": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+      "selected_rows": 7
+    },
+    "comments": {
+      "path": "data/sources/comments.jsonl",
+      "full_bytes": 2772915,
+      "file_sha256": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae",
+      "selected_rows": 3
+    }
+  },
+  "reading": "正文和命中评论全文人工语义阅读。判断均限于叙述者自述或文内转述，非官方核验。保留实际问法、所问对象、行动、回答、结果的差别。未给答案不等于未作答。年份字段不自动指向申请届别。",
+  "evidence_format": "按记录 text 字段未规范化 Unicode 字符，起点从0开始，终点不含，逐句唯一。标题、year 和 meta 是同一行原字段，source_sha_as_stored 逐字保留，不充作正文摘要。另算正文和带末尾换行的行 SHA-256。每个事件引用本条证据名。跨源对照按 a、b 分别引用。",
+  "question_legend": {
+    "O": "对象、概念或内容描述，按 scope 分清个人工作、课程、材料。",
+    "C": "本人具体贡献或分工。",
+    "M": "原理、方法解释或理由。",
+    "I": "如何落地、实现或使用。",
+    "V": "如何验证、检查效果。",
+    "L": "局限、困难或边界。",
+    "empty": "无可分型题干、展示形式、职业意愿或其他背景题。没有明确 C、V、L 的本人作品追问证据。问题类型只描述题面，不能由回答、事后解释补造。"
+  },
+  "summary": "本人既有工作中，上交有同项目明确使用问题与未做、未答细节。SIMIS 有竞赛题及实现要求无作答。BMS 为另一申请通道，暑研口述后方法原理追问。西电与山大细节层级较粗。计科附件、接触史、实习课等均是本人实际受问的独立类型。主帖和评论、单篇不同学校、同一场的不同段落不互借证据。七篇内没有足以锁定跨文同团队同工作的线索。",
+  "comparisons": [
+    {
+      "a": "ZH-67CA95262F",
+      "b": "ZH-CF7E89645F",
+      "matching_author_key": true,
+      "evidence_a": [
+        "gate",
+        "task",
+        "negative"
+      ],
+      "evidence_b": [
+        "gate",
+        "intro",
+        "qr",
+        "cost",
+        "project"
+      ],
+      "link": "同一作者键，2024 元数据，数值代数兴趣、相近叙述口吻相合。保留疑似同人不同校面试对照，不能据此证明同一作品、团队或两人独立。",
+      "contrast": "SIMIS 备过 QR 但称没问，上交当场自选 QR 并被深问。同算法异关口。建模比赛与贪心神经网络项目之间没有明确桥。不能用前一场补后一场结果，也不能由此定先后。"
+    },
+    {
+      "a": "ZH-F2481FF2AE",
+      "b": "ZH-5D6B4709C1",
+      "matching_author_key": true,
+      "evidence_a": [
+        "gate",
+        "own"
+      ],
+      "evidence_b": [
+        "language",
+        "hard",
+        "notice",
+        "consult",
+        "later"
+      ],
+      "link": "同键，数学物理硕博面试和语言推免的叙事主体、方向、履历及时点难以对齐。把键冲突作为核查项，分源保留，无须断言确定异人。",
+      "contrast": "不能把末场答不上补成逆散射问题，不能把收到通知书、北师归给 BMS。"
+    },
+    {
+      "a": "XH-B7944BCD28",
+      "b": "XH-B7944BCD28:comment-0001",
+      "matching_author_key": null,
+      "evidence_a": [
+        "english",
+        "skip",
+        "draw",
+        "result"
+      ],
+      "evidence_b": [
+        "track",
+        "submitted",
+        "draw"
+      ],
+      "link": "同帖而叙事方向不同，评论元数据无可靠身份，分来源保留。",
+      "contrast": "计科附件与综合面转抽题，数学投稿两句后转抽题。相似流程非同场、同项目或同人证据。"
+    },
+    {
+      "a": "ZH-67EB787AF1",
+      "b": "ZH-67EB787AF1",
+      "matching_author_key": true,
+      "evidence_a": [
+        "xd",
+        "xdq",
+        "xdd"
+      ],
+      "evidence_b": [
+        "sd",
+        "sdp",
+        "sdc",
+        "sdw",
+        "goal"
+      ],
+      "link": "同一叙述者明确不同关口。两校论文可能相关，无题名或唯一对应，按工作未定保留。",
+      "contrast": "本人跨校选择和结果不同，非独立人，也不能推导问题导致最终选择。"
+    },
+    {
+      "a": "ZH-5D6B4709C1",
+      "b": "ZH-5D6B4709C1",
+      "matching_author_key": true,
+      "evidence_a": [
+        "first",
+        "pair"
+      ],
+      "evidence_b": [
+        "list",
+        "pair"
+      ],
+      "link": "同五人去两营是原文明确的同行比较，未证实研究组关系或同一提问。",
+      "contrast": "同一人在双非营与211营一未过一过，同行四人相反，个人对考核方式和偏好的归因未经验证。"
+    }
+  ],
+  "records": {
+    "ZH-F2481FF2AE": {
+      "file": "articles",
+      "line_1based": 2140,
+      "thread_id": "ZH-F2481FF2AE",
+      "title": "数学研究生面试回忆整理（I）",
+      "year_field": 2022,
+      "meta": {
+        "author_key_hash": "f2bcf4bed9555d8cd9a8",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "a71c494221eee0b2ee2e5afa4f5936019bac67a2f715ba551e5e8348107d08f0",
+      "row_bytes": 5608,
+      "row_sha256_including_terminator": "71c6a6d54674939dd75e4110be378059f02f48f74f8749de85ab2ff560c1df72",
+      "body_chars": 1999,
+      "body_sha256_utf8": "bc52863fab315ddb26354a74bbbcdec014c79dfcedf6b04d32fb13810c1a3120",
+      "evidence": {
+        "gate": {
+          "role": "申请人自述、项目与形式",
+          "start": 0,
+          "end": 113,
+          "quote": "这是我1月BMS第一场面试的回忆整理，是我研究生申请中第一场面试，分享出来给大家参考吧这是一个硕博连读项目，因此问的都是本科内容，申请方向大概是「数学物理」，面试时间30分钟，形式为视频会议，并且为完全口述，没有动笔计算内容。"
+        },
+        "limit": {
+          "role": "回忆时距和缺漏",
+          "start": 113,
+          "end": 163,
+          "quote": "由于时间过去了两个月，而且没有留下书面记录，所以有些地方记忆会比较模糊或者不准确，也可能漏掉一些东西"
+        },
+        "fluid": {
+          "role": "前一话题的答后反应及切换",
+          "start": 595,
+          "end": 642,
+          "quote": "然后调和函数经过共形变换仍然是调和的......『面试官似乎对这个答案感到满意，然后切换话题』"
+        },
+        "intro": {
+          "role": "个人暑研提问",
+          "start": 642,
+          "end": 652,
+          "quote": "Q：讲一下你的暑研。"
+        },
+        "own": {
+          "role": "回答概括、方法与本人工作的桥",
+          "start": 652,
+          "end": 686,
+          "quote": "A：【大概口述了一下背景和我的工作，这是一个和逆散射变换有关的题目】"
+        },
+        "method": {
+          "role": "同一方法原词复现",
+          "start": 686,
+          "end": 698,
+          "quote": "Q：解释一下逆散射变换。"
+        },
+        "method_a": {
+          "role": "本人复述方法步骤",
+          "start": 698,
+          "end": 828,
+          "quote": "A：为了求解一个非线性偏微分方程的初值问题，我们可以考虑以解为势能函数的一个量子力学的散射问题。从初始时刻的势能函数，通过正散射求得初始时刻的散射资料，然后求出散射资料的含时演化，最后在任何给定的时刻  ，通过逆散射变化求出  时刻的势能函数，也就是想要的解。"
+        },
+        "connection": {
+          "role": "由回答引出的原理追问",
+          "start": 828,
+          "end": 848,
+          "quote": "Q：偏微分方程和散射问题怎么联系起来的？"
+        },
+        "connection_a": {
+          "role": "本人复述相容性解释",
+          "start": 848,
+          "end": 915,
+          "quote": "A：Schrödinger 算符  本征值不含时的充要条件算符  和  满足 Lax 方程，这个相容性方程解出来就是原来的偏微分方程。"
+        },
+        "switch": {
+          "role": "下一课题边界",
+          "start": 915,
+          "end": 950,
+          "quote": "Q：请分别说出你最喜欢的数学课和物理课，然后介绍其中最重要的一个结论。"
+        },
+        "after": {
+          "role": "课程题事后补想",
+          "start": 1874,
+          "end": 1930,
+          "quote": "【面试结束后才想起来，这是因为 Gauss-Bonnet 定理！非零 Euler 示性数的闭曲面不能有平坦度规】"
+        }
+      },
+      "disposition": "保留其他硕博连读申请面试邻例。可实证暑研口述及方法追问。文内未写地域，不能借另一篇同键稿认定境内推免。",
+      "events": [
+        {
+          "event_id": "bms",
+          "gate": "1月 BMS 首场，数学物理方向约30分钟视频",
+          "frame": "真实硕博连读申请面试，通道与目标夏令营或预推免不等同",
+          "work_link": "暑研为本人明确活动，答中方法与下一问逐字相接，第二层由前答语境相接。无正式题名、分工清单、组别或他稿绑定。",
+          "evidence": [
+            "gate",
+            "limit",
+            "fluid",
+            "intro",
+            "own",
+            "method",
+            "method_a",
+            "connection",
+            "connection_a",
+            "switch",
+            "after"
+          ],
+          "judgment": "有完整口述链。M 属于本次暑研语境中的方法和原理，不能据此判为现场复现、实际实施、验证或独立贡献。",
+          "reported_action_or_answer": "口述背景和本人工作，复述散射资料随时间演化及逆变换，再以 Lax 方程解释联系。公式缺字按原样保留。",
+          "reported_outcome": "没有报告面试结果。满意感属上一个流体题。面试后想起的定理属后续课程题。",
+          "questions": [
+            {
+              "prompt_evidence": "intro",
+              "types": [
+                "O"
+              ],
+              "scope": "本人暑研",
+              "response_evidence": [
+                "own"
+              ],
+              "note": "回答提到我的工作，未记单独追问个人贡献。"
+            },
+            {
+              "prompt_evidence": "method",
+              "types": [
+                "M"
+              ],
+              "scope": "暑研方法同名承接",
+              "response_evidence": [
+                "method_a"
+              ],
+              "note": "方法描述可按宽口径兼 O，未问本人怎么实现。"
+            },
+            {
+              "prompt_evidence": "connection",
+              "types": [
+                "M"
+              ],
+              "scope": "承接前答中的两个问题",
+              "response_evidence": [
+                "connection_a"
+              ],
+              "note": "有解释，未判答对。"
+            }
+          ]
+        }
+      ]
+    },
+    "ZH-67CA95262F": {
+      "file": "articles",
+      "line_1based": 1181,
+      "thread_id": "ZH-67CA95262F",
+      "title": "复旦大学-上海数学与交叉学科研究院夏令营面试回忆与感想",
+      "year_field": 2024,
+      "meta": {
+        "author_key_hash": "3358a3a5dc9e9ff1bc3b",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "d95fa764060891024394993b51199558666ebc2d4545f97f47efdd125f1eaaaa",
+      "row_bytes": 3078,
+      "row_sha256_including_terminator": "9c6a5f291fca0b31cf7b75feb170ee1fd2a21ed0ba9c05d575525e17d163e43a",
+      "body_chars": 1067,
+      "body_sha256_utf8": "bfc2ae7dcd440cbf9298eae44ace6512b405117186318bb9633f815ede8532ca",
+      "evidence": {
+        "gate": {
+          "role": "活动与方向",
+          "start": 0,
+          "end": 54,
+          "quote": "这是SIMIS的面试回忆录, 本人申请方向为计算数学(数值代数方向), 问题大多围绕高等代数与数值代数展开."
+        },
+        "course": {
+          "role": "成绩单对应课程提问",
+          "start": 429,
+          "end": 467,
+          "quote": "3. 关于实变函数(成绩单上非常高分)的问答.你们学的实变函数都有哪些内容?"
+        },
+        "skills": {
+          "role": "能力和意愿问题",
+          "start": 628,
+          "end": 650,
+          "quote": "你掌握了哪些编程语言? 是否抗拒写大型项目?"
+        },
+        "place": {
+          "role": "适应性问题",
+          "start": 650,
+          "end": 677,
+          "quote": "老师可能不常在某一个固定地点办公, 是否接受多地点跑?"
+        },
+        "task": {
+          "role": "个人赛题描述提问",
+          "start": 677,
+          "end": 691,
+          "quote": "你的建模比赛赛题具体是什么?"
+        },
+        "how": {
+          "role": "赛题实现问题",
+          "start": 692,
+          "end": 698,
+          "quote": "怎么实现的?"
+        },
+        "board": {
+          "role": "展示请求",
+          "start": 699,
+          "end": 710,
+          "quote": "可以在黑板上写一写吗?"
+        },
+        "next": {
+          "role": "下一节和另一道板演题",
+          "start": 710,
+          "end": 752,
+          "quote": "5. 关于复变函数的问答.什么是留数定理? 利用留数定理计算  .在黑板上给出过程."
+        },
+        "verify": {
+          "role": "留数题可用的验证方法",
+          "start": 800,
+          "end": 826,
+          "quote": "算完可以用Newton-Leibniz公式验证一下."
+        },
+        "negative": {
+          "role": "自述准备但没有被问到的算法",
+          "start": 1011,
+          "end": 1067,
+          "quote": "满脑袋全是乘幂反幂原点位移正交迭代法QR方法隐式双重步Krylov子空间多项式过滤之类的, 可惜一个也没问..."
+        }
+      },
+      "disposition": "保留 SIMIS 建模比赛的直接内容与实现提问。板书是现场请求，实际作答和该项目结局均缺。",
+      "events": [
+        {
+          "event_id": "simis",
+          "gate": "复旦大学-上海数学与交叉学科研究院夏令营，计算数学数值代数方向",
+          "frame": "本人正式夏令营面试，学位未知",
+          "work_link": "你的建模比赛明确属本人，赛题与实现、板书请求语境连续。文内未给出赛题标识，未证为其他文内任何项目。",
+          "evidence": [
+            "gate",
+            "task",
+            "how",
+            "board",
+            "next",
+            "verify",
+            "negative"
+          ],
+          "judgment": "同一比赛有 O→I 和板书请求。未记录答话，因此只能确认一组连续提问，不能断言依回答追加。",
+          "reported_action_or_answer": "无该题回答、实际板书或具体实施步骤的记录。留数题的验算、板书不能转入比赛。",
+          "reported_outcome": "未给优营、录取或去向。",
+          "questions": [
+            {
+              "prompt_evidence": "task",
+              "types": [
+                "O"
+              ],
+              "scope": "本人赛题",
+              "response_evidence": [],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "how",
+              "types": [
+                "I"
+              ],
+              "scope": "同赛题",
+              "response_evidence": [],
+              "note": "没有明问个人分工、理由或效果。"
+            },
+            {
+              "prompt_evidence": "board",
+              "types": [],
+              "scope": "同赛题的展示形式",
+              "response_evidence": [],
+              "note": "可并入 I 请求，不额外计一次实施，更不计 V。"
+            }
+          ]
+        },
+        {
+          "event_id": "simis-other",
+          "gate": "同一场面试的个人背景题",
+          "frame": "同面试相邻内容，不另增考生和面试",
+          "work_link": "成绩单、编程能力与异地意愿均属本人，未绑定该次建模工作。",
+          "evidence": [
+            "course",
+            "skills",
+            "place"
+          ],
+          "judgment": "保留个人课程经历、能力和适应性问法。",
+          "reported_action_or_answer": "课程有回忆，能力与意愿两问无作答记录。",
+          "reported_outcome": "同场，无独立结果。",
+          "questions": [
+            {
+              "prompt_evidence": "course",
+              "types": [
+                "O"
+              ],
+              "scope": "课程内容，非比赛",
+              "response_evidence": [],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "skills",
+              "types": [],
+              "scope": "本人技能和接受度",
+              "response_evidence": [],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "place",
+              "types": [],
+              "scope": "本人多地工作意愿",
+              "response_evidence": [],
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    "ZH-67EB787AF1": {
+      "file": "articles",
+      "line_1based": 1185,
+      "thread_id": "ZH-67EB787AF1",
+      "title": "数学学科 从双非保研到985A+学科 记录贴",
+      "year_field": 2023,
+      "meta": {
+        "author_key_hash": "ae9153843f0a2bb09f96",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "49833eeb69b0dfc92ef80ba530bdf6216c80790528b98f997e4691fff3d3a1bf",
+      "row_bytes": 5556,
+      "row_sha256_including_terminator": "f554c480c835e1e400dfc80fb1271bbd0c74b6379b94ec764cf56f9ae494feb2",
+      "body_chars": 1843,
+      "body_sha256_utf8": "aa148956f32498550c43e6013f239ad6ff05a7eb47acf2061a4483661765767d",
+      "evidence": {
+        "bg": {
+          "role": "本人背景和多种候选经历",
+          "start": 55,
+          "end": 163,
+          "quote": "学校：江苏某双非专业：信息与计算科学Rank：绩点前6%，综合前3%，推免前3%英语：六级540+ 四级600+荣誉：国奖、省三好竞赛：美赛H两次，国赛省三，节能减排国二，挑战杯省一科研：国创主持一项，跟导师项目一项"
+        },
+        "goal": {
+          "role": "作者报告最终去向",
+          "start": 163,
+          "end": 181,
+          "quote": "最终去向： 山东大学数学学院计算数学"
+        },
+        "table": {
+          "role": "作者汇总表及压平的列边界",
+          "start": 217,
+          "end": 307,
+          "quote": "院校参营优营香港中文大学（深圳）√√中国科学院大学神仙院√候补中国矿业大学北京√√东南大学√×北京科技大学×南京师范大学√√西安电子科技大学√√山东大学√√中国科学院大学数学学院×"
+        },
+        "hk": {
+          "role": "首营定位",
+          "start": 310,
+          "end": 347,
+          "quote": "港中深理工学院的计算机与通信工程是我参加的第一个，也是体验感最好的夏令营。"
+        },
+        "hkq": {
+          "role": "英文背景面、材料题和本人其他问题",
+          "start": 440,
+          "end": 523,
+          "quote": "面试是全英文的背景面+简历面，面试老师非常的和蔼可亲，除了自己的科研竞赛之外，还问了我将来想不想留在深圳发展，本科学校等一些问题，总体表现不错，最后拿到了offer。"
+        },
+        "hkd": {
+          "role": "后续选择",
+          "start": 564,
+          "end": 614,
+          "quote": "但由于港中深是申请制且弱com的学校，加上学费稍微有些贵（10.5w/year），最终只能无奈放弃。"
+        },
+        "brain": {
+          "role": "脑所答题和状态",
+          "start": 740,
+          "end": 780,
+          "quote": "可能和我的专业背景不符合吧，最后面试被问了很多问题都没答上来，于是喜提候补名额。"
+        },
+        "mine": {
+          "role": "矿大北京课程和别人论文",
+          "start": 915,
+          "end": 985,
+          "quote": "PPT自我介绍数值分析主要讲了什么大型稀疏矩阵方程如何求解...（具体忘了，但都是NA这门课的）朗读某一位教授的论文摘要并翻译（无准备时间）"
+        },
+        "seu": {
+          "role": "东南考核与状态",
+          "start": 1080,
+          "end": 1150,
+          "quote": "下午就是专业面试，内容是数分+高代的结构化面试。近世代数没学过，笔试也发挥的不是很好，面试抽到不会的题答不上直接被老师否定，喜提不合格营员。"
+        },
+        "stage": {
+          "role": "阶段转换、未参加和他校在手机会",
+          "start": 1354,
+          "end": 1408,
+          "quote": "下面就开始预推免了北京科技大学由于要交复试费，而且距离有些远，加上已经有了矿大北京offer，我就没有参加。"
+        },
+        "nj": {
+          "role": "南京师范大学面试",
+          "start": 1430,
+          "end": 1467,
+          "quote": "南京师范大学线上5min的面试，不公布成绩，没offer的朋友们可以考虑。"
+        },
+        "xd": {
+          "role": "预推免院系",
+          "start": 1467,
+          "end": 1503,
+          "quote": "西安电子科技大学我报名的是卓越工程师学院，弱com，提前套好导师就能入。"
+        },
+        "xdq": {
+          "role": "本人科研和数模论文主题，外加课程与规划",
+          "start": 1503,
+          "end": 1558,
+          "quote": "面试主要是科研经历，数模论文的内容，还有复变函数的内容以及在实际工业界的应用，英语问题是你在你专业的未来规划。"
+        },
+        "xdd": {
+          "role": "本人选择",
+          "start": 1601,
+          "end": 1626,
+          "quote": "最后基于自我规划发展还是选择了放弃，特别对不起导。"
+        },
+        "sd": {
+          "role": "预推免场景、选带材料与作者条件判断",
+          "start": 1626,
+          "end": 1698,
+          "quote": "山东大学山大强com，套磁导师没用，预推免时间紧张，线上抽签，线下一天面试。可以自带论文、简历、专利，老师就会偏重背景面，如果没有，就是专业面。"
+        },
+        "sdp": {
+          "role": "论文内容及概述性细节",
+          "start": 1698,
+          "end": 1717,
+          "quote": "你的论文主要做了什么工作，一些具体细节"
+        },
+        "sdc": {
+          "role": "中间的数值分析题",
+          "start": 1717,
+          "end": 1741,
+          "quote": "NA的框架几种解方程组的迭代形式，各有什么不同？"
+        },
+        "sdw": {
+          "role": "大创内容及概述性细节",
+          "start": 1741,
+          "end": 1751,
+          "quote": "大创的具体内容与细节"
+        },
+        "sda": {
+          "role": "感受与后续联系",
+          "start": 1751,
+          "end": 1789,
+          "quote": "面试完感觉还是很不错的，老师也都表示了认可。把子肉好吃捏接下来还要再联系导师"
+        }
+      },
+      "disposition": "一人多关。西电、山大分别保留内容提问，港中深为泛指。身份同一不自动证明同论文，不跨校搬用细节、结果。",
+      "events": [
+        {
+          "event_id": "cuhksz",
+          "gate": "港中深理工学院计算机与通信工程夏令营",
+          "frame": "本人参加，作者称申请制",
+          "work_link": "科研竞赛泛指，无法对应某一具体项。",
+          "evidence": [
+            "bg",
+            "table",
+            "hk",
+            "hkq",
+            "hkd"
+          ],
+          "judgment": "确有本人科研竞赛被问的概述。可保留背景题，未给题干或细类。",
+          "reported_action_or_answer": "作者自评总体表现不错，无逐题答案。",
+          "reported_outcome": "汇总双勾，正文自述获 offer 后主动放弃。",
+          "questions": [
+            {
+              "prompt_evidence": "hkq",
+              "types": [],
+              "scope": "科研竞赛概述、发展意愿和本科学校",
+              "response_evidence": [],
+              "note": ""
+            }
+          ]
+        },
+        {
+          "event_id": "brain",
+          "gate": "国科大神仙院脑所夏令营",
+          "frame": "本人面试",
+          "work_link": "未述题目所指。",
+          "evidence": [
+            "brain",
+            "table"
+          ],
+          "judgment": "没有具体工作问题证据。",
+          "reported_action_or_answer": "很多问题未答上。",
+          "reported_outcome": "候补，未述转正。",
+          "questions": []
+        },
+        {
+          "event_id": "mine",
+          "gate": "矿大北京线上计算数学",
+          "frame": "本人面试",
+          "work_link": "朗读翻译的是教授的论文，数值分析题未连到本人工作。",
+          "evidence": [
+            "table",
+            "mine",
+            "stage"
+          ],
+          "judgment": "专业题和翻译任务保留为对照。",
+          "reported_action_or_answer": "无本人项目问答。",
+          "reported_outcome": "汇总双勾，回顾已获 offer。",
+          "questions": []
+        },
+        {
+          "event_id": "seu",
+          "gate": "东大数院夏令营",
+          "frame": "本人笔试和结构化面试",
+          "work_link": "课程题。",
+          "evidence": [
+            "table",
+            "seu"
+          ],
+          "judgment": "没有证据为本人工作。",
+          "reported_action_or_answer": "有抽题未答上。",
+          "reported_outcome": "不合格营员。",
+          "questions": []
+        },
+        {
+          "event_id": "ustb",
+          "gate": "北科大预推免",
+          "frame": "本人未参加",
+          "work_link": "无面试观察。",
+          "evidence": [
+            "table",
+            "stage"
+          ],
+          "judgment": "退选。",
+          "reported_action_or_answer": "本人未参加。",
+          "reported_outcome": "无可判定考核结果。",
+          "questions": []
+        },
+        {
+          "event_id": "nnu",
+          "gate": "南京师范大学预推免",
+          "frame": "线上五分钟面试",
+          "work_link": "无问题内容。",
+          "evidence": [
+            "table",
+            "stage",
+            "nj"
+          ],
+          "judgment": "无工作提问证据。",
+          "reported_action_or_answer": "未给出。",
+          "reported_outcome": "原表双勾，正文只说不公布成绩。",
+          "questions": []
+        },
+        {
+          "event_id": "xidian",
+          "gate": "西电卓越工程师学院预推免",
+          "frame": "本人面试",
+          "work_link": "科研经历加数模论文内容，语境指本人。哪篇论文或哪场比赛不详。",
+          "evidence": [
+            "stage",
+            "bg",
+            "xd",
+            "xdq",
+            "xdd",
+            "table"
+          ],
+          "judgment": "内容级 O。有工业应用和职业规划题，但工业应用紧跟复变函数，不支持给数模论文增记方法、验证、限制。",
+          "reported_action_or_answer": "无逐题回答、实现或材料展示记录。",
+          "reported_outcome": "原表双勾，后来本人放弃，未明说正式录取。",
+          "questions": [
+            {
+              "prompt_evidence": "xdq",
+              "types": [
+                "O"
+              ],
+              "scope": "概述数模论文内容",
+              "response_evidence": [],
+              "note": "科研经历另仅泛提。未记具体问句。"
+            }
+          ]
+        },
+        {
+          "event_id": "sdu",
+          "gate": "山东大学数学学院计算数学预推免",
+          "frame": "本人线下面试，题目属面试回忆，可能有概括",
+          "work_link": "论文有直接指称，大创为同场语境。两项独立留位，不默认同一项。国创主持与此处大创可能有关但无唯一标识，论文未证为西电所述数模论文。",
+          "evidence": [
+            "bg",
+            "goal",
+            "table",
+            "sd",
+            "sdp",
+            "sdc",
+            "sdw",
+            "sda"
+          ],
+          "judgment": "你的论文做了什么的主语为论文。细节未展开，不能判定追问个人分工、实现或效果。自带材料与面试侧重是条件说法，未确认本人带过哪件。",
+          "reported_action_or_answer": "只记总体感受和老师认可，未见逐题回答。",
+          "reported_outcome": "汇总双勾，明确报为最终去向。尚提联系导师。不能把认可当录取依据。",
+          "questions": [
+            {
+              "prompt_evidence": "sdp",
+              "types": [
+                "O"
+              ],
+              "scope": "本人论文",
+              "response_evidence": [],
+              "note": "不是明确问本人在团队中的贡献。"
+            },
+            {
+              "prompt_evidence": "sdc",
+              "types": [],
+              "scope": "专业题",
+              "response_evidence": [],
+              "note": "相邻并不证明与任一成果相连。"
+            },
+            {
+              "prompt_evidence": "sdw",
+              "types": [
+                "O"
+              ],
+              "scope": "本人语境大创",
+              "response_evidence": [],
+              "note": "没有细节原题。"
+            }
+          ]
+        },
+        {
+          "event_id": "ucas-math",
+          "gate": "中国科学院大学数学学院",
+          "frame": "仅汇总表单叉",
+          "work_link": "未知。",
+          "evidence": [
+            "table"
+          ],
+          "judgment": "表格压平，勿补造拒因或面试。",
+          "reported_action_or_answer": "未知。",
+          "reported_outcome": "保留原叉，阶段不强定。",
+          "questions": []
+        }
+      ]
+    },
+    "XH-B7944BCD28": {
+      "file": "articles",
+      "line_1based": 357,
+      "thread_id": "XH-B7944BCD28",
+      "title": "南科大统计系计算机科学与技术预推免",
+      "year_field": 2026,
+      "meta": {
+        "author_key_hash": "f017608dfcddbe979908",
+        "platform": "xhs"
+      },
+      "source_sha_as_stored": "73ace328deebf01633c63183720bad4ef7155839f9102f2c7312a7d7f89c2864",
+      "row_bytes": 2373,
+      "row_sha256_including_terminator": "43a2dc4204b8478ab92c739e6376e1b1eb16c51a9a9ea399ddeef70e24cf59bd",
+      "body_chars": 736,
+      "body_sha256_utf8": "53a30b4db1277cf2a4c2bc0d46eca281096d50c53390e7373d2ec40ef9385eee",
+      "evidence": {
+        "schedule": {
+          "role": "主帖日程",
+          "start": 0,
+          "end": 29,
+          "quote": "9.4下午报到，晚上考试\n9.5面试\n9.6宣讲+导师交流"
+        },
+        "written": {
+          "role": "个人笔试",
+          "start": 77,
+          "end": 110,
+          "quote": "晚上考试，3个小时，计科考的有选择，填空，大题，数据结构+机器学习"
+        },
+        "english": {
+          "role": "个人英语面与附件发问",
+          "start": 231,
+          "end": 313,
+          "quote": "9.5面试，英语面自我介绍+提问，主包被问的三个问题：介绍一下数学建模竞赛的规则和赛制，介绍一下某证书（都是主包材料附件里的，没想到全被学院打出来了，还看的这么细）"
+        },
+        "react": {
+          "role": "前两问反应、动机问题和回答自评",
+          "start": 314,
+          "end": 352,
+          "quote": "前两个问题也是被问懵了，第三个问题为什么想来我们学院也就没回答好，遗憾离场。"
+        },
+        "skip": {
+          "role": "综合面跳过项目，自述及转场",
+          "start": 365,
+          "end": 420,
+          "quote": "综合面和专业面是连在一起的，综合面是三分钟自我介绍+老师提问，老师们对我的项目并不感兴趣，就直接开始专业面了，"
+        },
+        "draw": {
+          "role": "专业抽题",
+          "start": 420,
+          "end": 461,
+          "quote": "PPT滚动抽题，都是一些比较基础的题目，像是正则化，快速排序，对比学习，核函数这些"
+        },
+        "result": {
+          "role": "录取一般条件和本人未决状态",
+          "start": 631,
+          "end": 666,
+          "quote": "不过最后录取要签保证书学院盖章，主包也是候补，不知道最后有没有候补到。"
+        }
+      },
+      "disposition": "本人预推免现场确有附件引出个人问题，综合面另有跳过项目的叙述。保留材料核问，不扩大为对本人项目做法的考察。",
+      "events": [
+        {
+          "event_id": "sustech-cs-en",
+          "gate": "南科大统计系计算机科学与技术预推免，9.5 英语面",
+          "frame": "本人现场，同一预推免考核",
+          "work_link": "附件由作者明确连接到赛制和证书两问，未标本人所做赛题。",
+          "evidence": [
+            "schedule",
+            "written",
+            "english",
+            "react",
+            "result"
+          ],
+          "judgment": "真实个人材料问，按材料描述记 O。规则赛制不是自己的工作内容，证书未指明，不能由附件反推项目实现。",
+          "reported_action_or_answer": "前两问被问懵了，未述实际答案。自评动机题也未答好。",
+          "reported_outcome": "候补，后续不明。盖章是一般条件。",
+          "questions": [
+            {
+              "prompt_evidence": "english",
+              "types": [
+                "O"
+              ],
+              "scope": "附件，规则赛制与证书两个对象",
+              "response_evidence": [],
+              "note": "均不入本人作品 O。"
+            },
+            {
+              "prompt_evidence": "react",
+              "types": [],
+              "scope": "个人动机",
+              "response_evidence": [
+                "react"
+              ],
+              "note": "仅自评。"
+            }
+          ]
+        },
+        {
+          "event_id": "sustech-cs-main",
+          "gate": "同场综合面转专业面",
+          "frame": "同一人同次考核，分段记录",
+          "work_link": "项目泛指，作者明确述及转场。",
+          "evidence": [
+            "skip",
+            "draw",
+            "result"
+          ],
+          "judgment": "有项目未展开的正面叙述，仅限此段。不能把专业抽题挂给项目，也不能抹去英语附件问题。",
+          "reported_action_or_answer": "接着抽基础题，未记项目回答。",
+          "reported_outcome": "沿用同一候补状态，不新增一次。",
+          "questions": []
+        }
+      ]
+    },
+    "XH-B7944BCD28:comment-0001": {
+      "file": "comments",
+      "line_1based": 2982,
+      "thread_id": "XH-B7944BCD28",
+      "title": "",
+      "year_field": null,
+      "meta": {
+        "parent_comment_id": null,
+        "speaker_metadata": {
+          "is_author": null,
+          "masked_nickname_hash": null,
+          "sub_comment_count": "3"
+        }
+      },
+      "source_sha_as_stored": "750df5705234f84480f53ac23146f258afb042680d4c7c6b1c41c0f10a572d5c",
+      "row_bytes": 1076,
+      "row_sha256_including_terminator": "1aaa786153fefa6ca46b102c255817136192244cca85a937beb56d2dd7b9efb8",
+      "body_chars": 280,
+      "body_sha256_utf8": "c4af0397445e13625f4e834275e238f0a867b1b82b26d623b875a33cacc1e824",
+      "evidence": {
+        "track": {
+          "role": "评论者方向和笔试",
+          "start": 0,
+          "end": 39,
+          "quote": "大差不差，我可以补一个，统计与数据科学学院数学方向的东西，笔试数分高代非常基础"
+        },
+        "english": {
+          "role": "评论者英语面",
+          "start": 131,
+          "end": 161,
+          "quote": "面试英语面，问了课程regression以及hometown"
+        },
+        "submitted": {
+          "role": "评论者个人投稿被简问",
+          "start": 180,
+          "end": 209,
+          "quote": "专业面，先是问了两句我的triple AI（已投）的情况，"
+        },
+        "draw": {
+          "role": "抽题及其延伸",
+          "start": 209,
+          "end": 280,
+          "quote": "然后直接开始抽题，抽了参数估计，频率派和bayes派如何看待参数，置信区间，然后老师延伸问了统计量最基本的性质（我哪知道，我只管用[嘻嘻R]）"
+        }
+      },
+      "disposition": "单列评论者数学方向。具有个人面试见闻，既不能给主帖补科研题，也不能由同校同帖判定同组或同一人。",
+      "events": [
+        {
+          "event_id": "sustech-math-comment",
+          "gate": "统计与数据科学学院数学方向，校名和招生通道由主帖推测",
+          "frame": "评论第一人称独立来源，未给年份，is_author 空",
+          "work_link": "明确称我的 triple AI 已投，未提题名、作者序、录用。",
+          "evidence": [
+            "track",
+            "english",
+            "submitted",
+            "draw"
+          ],
+          "judgment": "两句情况表明个人投稿被谈及，未给具体问法。宽口径为背景问，窄口径不据此判定工作内容被问。统计量追问承接抽题。",
+          "reported_action_or_answer": "自述已投，未写投稿相关当场回答。",
+          "reported_outcome": "没有个人招生结果，也无投稿结果。",
+          "questions": [
+            {
+              "prompt_evidence": "submitted",
+              "types": [],
+              "scope": "本人投稿情况，未分型",
+              "response_evidence": [],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "english",
+              "types": [
+                "O"
+              ],
+              "scope": "课程、家乡等本人背景",
+              "response_evidence": [],
+              "note": "未见具体内容，O 仅按个人背景话题宽口径。"
+            }
+          ]
+        }
+      ]
+    },
+    "XH-B7944BCD28:comment-0002": {
+      "file": "comments",
+      "line_1based": 2983,
+      "thread_id": "XH-B7944BCD28",
+      "title": "",
+      "year_field": null,
+      "meta": {
+        "parent_comment_id": null,
+        "speaker_metadata": {
+          "is_author": null,
+          "masked_nickname_hash": null,
+          "sub_comment_count": "1"
+        }
+      },
+      "source_sha_as_stored": "2bdc7763e4028f11ec00b2a8c36b8f87ff504bfadaf392c18add4179a44ea50b",
+      "row_bytes": 413,
+      "row_sha256_including_terminator": "e6bdc04037aea082ae9f9da553574b1a8ce2917b3216dddc3493894af8807929",
+      "body_chars": 29,
+      "body_sha256_utf8": "e65fe5a98c946e16533a4a342b45ec27141e7f1dacee480831d870672293728a",
+      "evidence": {
+        "doubt": {
+          "role": "读者询问后续",
+          "start": 0,
+          "end": 29,
+          "quote": "保研不都结束了吗？不都早就知道是不是候补上了吗？[汗颜R]"
+        }
+      },
+      "disposition": "评论疑问，不更新主帖候补。",
+      "events": []
+    },
+    "XH-B7944BCD28:comment-0003": {
+      "file": "comments",
+      "line_1based": 2984,
+      "thread_id": "XH-B7944BCD28",
+      "title": "",
+      "year_field": null,
+      "meta": {
+        "parent_comment_id": null,
+        "speaker_metadata": {
+          "is_author": null,
+          "masked_nickname_hash": null,
+          "sub_comment_count": "0"
+        }
+      },
+      "source_sha_as_stored": "248fcc96758e3ba5d9d46a537d3cc0729eae31bd694e9a580d959799ee6b6d30",
+      "row_bytes": 359,
+      "row_sha256_including_terminator": "8b928e719d804318fd9cc1ab8d0d11622dad3fe32f9d7c9dcfb42b28b7bc8311",
+      "body_chars": 9,
+      "body_sha256_utf8": "aa84ffbacf38b3c269f99fd98fbc886568a4acd10affd6051326520e706f0b85",
+      "evidence": {
+        "solicit": {
+          "role": "机构邀约",
+          "start": 0,
+          "end": 9,
+          "quote": "来机构做保研辅导吗"
+        }
+      },
+      "disposition": "招揽，非招生考核。",
+      "events": []
+    },
+    "ZH-E014F03301": {
+      "file": "articles",
+      "line_1based": 2008,
+      "thread_id": "ZH-E014F03301",
+      "title": "失败记录1-夏令营面试（复盘篇）",
+      "year_field": 2021,
+      "meta": {
+        "author_key_hash": "4008824e0016ec3a0281",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "aee839b526a3490c3b0f544493a4a65656e55690f7d7ddb7631d6ec80bd52b06",
+      "row_bytes": 4264,
+      "row_sha256_including_terminator": "9b9642370939985d2535b14c93f7013b50c2bb0d6640e8de6caf65729039ac03",
+      "body_chars": 1342,
+      "body_sha256_utf8": "8908bb9d569a6692396b27d2da021d266013e4f013885cfd86e7219cccd78b89",
+      "evidence": {
+        "reflect": {
+          "role": "本人反省未展示",
+          "start": 36,
+          "end": 85,
+          "quote": "最最重要的东西，我没有讲出来，是我最大的失误（比如对大方向的宏观理解，对自己做的东西的深度理解）。"
+        },
+        "prep": {
+          "role": "准备的内容",
+          "start": 196,
+          "end": 228,
+          "quote": "对我自己现在做的东西准备的比较多，对对方需要的东西准备的比较少。"
+        },
+        "q": {
+          "role": "老师问本人接触经历",
+          "start": 396,
+          "end": 425,
+          "quote": "老师面试的时候有问我一个问题“之前有了解/接触过……吗“。"
+        },
+        "a": {
+          "role": "实际口答",
+          "start": 425,
+          "end": 439,
+          "quote": "我当时有点懵，回答”没有“。"
+        },
+        "hyp": {
+          "role": "假设中的改答",
+          "start": 439,
+          "end": 480,
+          "quote": "如果再来一次，我会回答”没有，但听您演讲的时候我了解了很多。balabala……”"
+        },
+        "first": {
+          "role": "早期落选暗示与日期",
+          "start": 1035,
+          "end": 1095,
+          "quote": "在优营名单出来之前，我还有过不必要的担忧。万一我优营了，那，没失败成，我多尴尬。事实证明，我过虑了。2021/07/09"
+        },
+        "follow": {
+          "role": "后来更新的两营轨迹",
+          "start": 1167,
+          "end": 1228,
+          "quote": "目前我已经被拟录取了，第一次面试的本校非本院系的夏令营。今年一共报了两个夏令营，两个都在面试的时候被刷，又都被捞（替补）。"
+        }
+      },
+      "disposition": "保留本人参加夏令营及直接接触史之问。问的对象被省略，未证明针对本人既有成果。把原回答、事后改写、初刷、递补和拟录取分开。",
+      "events": [
+        {
+          "event_id": "exposure",
+          "gate": "未具名夏令营复盘，早期文末 2021/07/09",
+          "frame": "本人现场问答，非提问模板",
+          "work_link": "问是否接触，省略号遮住对象，不能用准备与反省补出实际对象。",
+          "evidence": [
+            "reflect",
+            "prep",
+            "q",
+            "a",
+            "hyp",
+            "first",
+            "follow"
+          ],
+          "judgment": "真实个人暴露史问答，与具体工作内容、贡献和缺陷均无可定位关联。文题及首篇指向第一次营有线索，不能把该句同时发给两个营，也不凭此句确定院系。",
+          "reported_action_or_answer": "答没有。听演讲所得是反事实改答，准备个人工作不等于已展示。",
+          "reported_outcome": "早文暗示未获初次优营，补记两营均面刷后被捞。第一次面试的本校非本院系已拟录取。另一营拟录取未知。",
+          "questions": [
+            {
+              "prompt_evidence": "q",
+              "types": [],
+              "scope": "本人先前了解或接触经历",
+              "response_evidence": [
+                "a"
+              ],
+              "note": "真实个人资格或经历问，可按宽口径归背景，未知对象不补为科研项目。"
+            }
+          ]
+        }
+      ]
+    },
+    "ZH-CF7E89645F": {
+      "file": "articles",
+      "line_1based": 1898,
+      "thread_id": "ZH-CF7E89645F",
+      "title": "上海交通大学数学科学学院夏令营面试回忆与感想",
+      "year_field": 2024,
+      "meta": {
+        "author_key_hash": "3358a3a5dc9e9ff1bc3b",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "020fa671d789cabdb21d7a32fda3c5349919bb408552f9bc1b4751d0c4fbc9f6",
+      "row_bytes": 4671,
+      "row_sha256_including_terminator": "48ac220bf0539e9a93cd0b9664645b8759f0cdc00e5a2679af4057c0b48ffd47",
+      "body_chars": 1681,
+      "body_sha256_utf8": "f96111e3f58cc038d4d733d733d28f603859d506fe6ae9a5d37a5ce56b64bb6a",
+      "evidence": {
+        "gate": {
+          "role": "活动及前一天他场信息",
+          "start": 0,
+          "end": 94,
+          "quote": "这是上海交通大学数学科学学院夏令营的面试回忆录. 面试前一天(7月1日)进行的是推免硕士面试, 从掌握的情报来看老师们问的问题比较随机, 甚至都没有英语自我介绍, 于是没怎么准备就上场了."
+        },
+        "intro": {
+          "role": "当场材料及兴趣引出",
+          "start": 143,
+          "end": 205,
+          "quote": "都在翻阅交上去的简历和成绩单. 自我介绍中提到了自己感兴趣的方向是数值线性代数, 于是接下来两个问题都是关于数值线性代数的."
+        },
+        "qri": {
+          "role": "个人兴趣提问",
+          "start": 215,
+          "end": 251,
+          "quote": "你说到你感兴趣的方向是数值线性代数, 请说一个你最感兴趣的数值代数问题."
+        },
+        "qria": {
+          "role": "自选口述主题",
+          "start": 314,
+          "end": 333,
+          "quote": "于是就很白痴地说了矩阵特征值问题..."
+        },
+        "qr": {
+          "role": "由主题引出方法展示",
+          "start": 333,
+          "end": 364,
+          "quote": "请说一个你最印象深刻的求矩阵特征值的方法, 在黑板上给出过程."
+        },
+        "qra": {
+          "role": "自选方法及表达",
+          "start": 390,
+          "end": 443,
+          "quote": "于是选了第一个想起来能说的QR方法. 主要过程就是  很不妙地说错了decomposition这个词..."
+        },
+        "cost": {
+          "role": "算法复杂度追问",
+          "start": 459,
+          "end": 489,
+          "quote": "QR方法的计算复杂度是多少? 收敛速度如何? 怎么进行加速?"
+        },
+        "costa": {
+          "role": "现场回答摘录",
+          "start": 527,
+          "end": 555,
+          "quote": "收敛速度和乘幂法一样慢, 具体加速可以采用原点位移加速."
+        },
+        "why": {
+          "role": "理由与加速问题",
+          "start": 645,
+          "end": 732,
+          "quote": "为什么要做上Hessenberg化? 这样做可以加速吗? 为什么? 上Hessenberg化后计算复杂度下降到多少? 用原点位移的技巧是使所有特征值一起加速收敛还是单个加速?"
+        },
+        "practicum": {
+          "role": "本人实习课内容",
+          "start": 834,
+          "end": 860,
+          "quote": "你的最优化实习课是在做什么? 你学过哪些最优化算法?"
+        },
+        "newton": {
+          "role": "相邻知识题",
+          "start": 860,
+          "end": 904,
+          "quote": "说一下Newton法的收敛性结果. 和梯度下降法相比, Newton法有什么优势和劣势?"
+        },
+        "reason": {
+          "role": "考生对题源的保留性解释",
+          "start": 932,
+          "end": 975,
+          "quote": "可能是因为我在说感兴趣的方向时顺带说了我也对数值优化感兴趣, 于是问了优化相关的问题."
+        },
+        "class": {
+          "role": "本人课程和示例",
+          "start": 1141,
+          "end": 1174,
+          "quote": "你的数学建模与最优控制都学了什么? 举一个最优控制的例子说明一下."
+        },
+        "example": {
+          "role": "实际举的课本例题",
+          "start": 1208,
+          "end": 1235,
+          "quote": "最优控制举了一个电梯上升的例子, 也是书上的一个例题."
+        },
+        "project": {
+          "role": "本人研发项目的明确称谓",
+          "start": 1334,
+          "end": 1367,
+          "quote": "6. 关于科研.你的科研项目是求解不定椭圆方程的贪心神经网络算法,"
+        },
+        "term": {
+          "role": "课题中的概念问题",
+          "start": 1368,
+          "end": 1378,
+          "quote": "什么叫不定椭圆方程?"
+        },
+        "how": {
+          "role": "本人实际使用方式问题",
+          "start": 1379,
+          "end": 1389,
+          "quote": "你是怎么使用贪心的?"
+        },
+        "help": {
+          "role": "第一个问题的情形",
+          "start": 1389,
+          "end": 1415,
+          "quote": "第一个问题被老师解围了, 第二个问题就非常的尴尬了."
+        },
+        "reality": {
+          "role": "项目实际进度自述",
+          "start": 1432,
+          "end": 1461,
+          "quote": "目前只做到了PINNs的部分, 贪心还没开始用......"
+        },
+        "reply": {
+          "role": "实际回答自评和内容",
+          "start": 1461,
+          "end": 1495,
+          "quote": "于是也没有回答上来. 只说了有的时候求解子问题会遇到困难云云的套话."
+        },
+        "own": {
+          "role": "负责人身份和个人补述",
+          "start": 1496,
+          "end": 1530,
+          "quote": "老师看到我还是负责人(其实就我一个人在做), 于是就笑着打趣了一下."
+        },
+        "outcome": {
+          "role": "自报结果与个人归因",
+          "start": 1658,
+          "end": 1681,
+          "quote": "后续：喜提中位数优营，看起来还是笔试救了我狗命"
+        }
+      },
+      "disposition": "保留现场项目概念及实现追问，个人状态和实际反应清楚。分开本人课程、兴趣、科研，分开未实施、未答出、优营与原因猜测。",
+      "events": [
+        {
+          "event_id": "sjtu-project",
+          "gate": "上海交大数学科学学院夏令营科研段",
+          "frame": "本人参加，7月1日为前一天听来的推免硕士面试，作者自身学位未明",
+          "work_link": "项目和术语、贪心原词复现，绑定明确。负责人、本人独做来自叙述，未问个人分工。",
+          "evidence": [
+            "gate",
+            "project",
+            "term",
+            "how",
+            "help",
+            "reality",
+            "reply",
+            "own",
+            "outcome"
+          ],
+          "judgment": "定义题是项目内概念 O，若按方法知识宽分可并入 M，原问未要求论证。怎么使用贪心是 I，含个人指向，但未单问团队分工或贡献。未见 V、L 提问。",
+          "reported_action_or_answer": "第一问获解围，第二问自述未答上仅泛谈子问题困难。自报做到 PINNs 部分，贪心尚未用，不能推为实现完成或已现场承认进度。",
+          "reported_outcome": "后续中位数优营，非录取。笔试挽救是自我解释，无分项成绩验证。",
+          "questions": [
+            {
+              "prompt_evidence": "term",
+              "types": [
+                "O"
+              ],
+              "scope": "明确项目中的术语定义",
+              "response_evidence": [
+                "help"
+              ],
+              "note": "不是整项工作介绍，亦未见具体解围答案。"
+            },
+            {
+              "prompt_evidence": "how",
+              "types": [
+                "I"
+              ],
+              "scope": "明确项目本人方法使用",
+              "response_evidence": [
+                "reply"
+              ],
+              "note": "项目名不是执行证据，所答泛泛谈难点也不是明确问限制。"
+            }
+          ]
+        },
+        {
+          "event_id": "sjtu-interest",
+          "gate": "同场自介兴趣和课程",
+          "frame": "本人同场其他话题",
+          "work_link": "自报兴趣引出数值线代问题再深入，另有本人实习课与课程内容问。没有文字把这些问题绑到贪心神经网络项目或 SIMIS 建模比赛。",
+          "evidence": [
+            "intro",
+            "qri",
+            "qria",
+            "qr",
+            "qra",
+            "cost",
+            "costa",
+            "why",
+            "practicum",
+            "newton",
+            "reason",
+            "class",
+            "example"
+          ],
+          "judgment": "可证明有个人兴趣和课程经历被追问。最优化实习课是个人实践题的候选，但问题指课程，不足证某个个人作品或亲自采用 Newton。",
+          "reported_action_or_answer": "英语表达选择影响答题主题，自选特征值与 QR，回答部分复杂度和加速问题。课程例子为课本例题。",
+          "reported_outcome": "同一优营，不另计。",
+          "questions": [
+            {
+              "prompt_evidence": "qri",
+              "types": [
+                "O"
+              ],
+              "scope": "本人兴趣",
+              "response_evidence": [
+                "qria"
+              ],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "qr",
+              "types": [
+                "M"
+              ],
+              "scope": "所选方法的过程",
+              "response_evidence": [
+                "qra"
+              ],
+              "note": "展示请求与本人项目实施不同。"
+            },
+            {
+              "prompt_evidence": "cost",
+              "types": [
+                "M"
+              ],
+              "scope": "方法算法",
+              "response_evidence": [
+                "costa"
+              ],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "why",
+              "types": [
+                "M"
+              ],
+              "scope": "算法机理",
+              "response_evidence": [],
+              "note": "讨论加速不等于问本项目实测验证。"
+            },
+            {
+              "prompt_evidence": "practicum",
+              "types": [
+                "O"
+              ],
+              "scope": "本人实习课内容",
+              "response_evidence": [],
+              "note": ""
+            },
+            {
+              "prompt_evidence": "class",
+              "types": [
+                "O"
+              ],
+              "scope": "课程学习内容与举例",
+              "response_evidence": [
+                "example"
+              ],
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    "ZH-5D6B4709C1": {
+      "file": "articles",
+      "line_1based": 1110,
+      "thread_id": "ZH-5D6B4709C1",
+      "title": "夏令营七连拒是什么感觉？",
+      "year_field": 2021,
+      "meta": {
+        "author_key_hash": "f2bcf4bed9555d8cd9a8",
+        "platform": "zhihu"
+      },
+      "source_sha_as_stored": "c34abae6c3bac0d7b939b33bba59ac21104c11c76d4c958d6382269ee8b460a7",
+      "row_bytes": 16053,
+      "row_sha256_including_terminator": "2be03ca8749ded8b320e11b1c6b90ee7a131dc7af2a9e55e5ccbafb2d1768b21",
+      "body_chars": 5425,
+      "body_sha256_utf8": "bde6ebaf0b4f7bf607f53d53754df1b7e26feeb2b5e553d792553895255c8019",
+      "evidence": {
+        "language": {
+          "role": "个人择校领域",
+          "start": 78,
+          "end": 98,
+          "quote": "我实在不想去理工类大学，农业类大学读语言"
+        },
+        "count": {
+          "role": "暑期滚动口径算术不闭合",
+          "start": 1421,
+          "end": 1452,
+          "quote": "7.9 夏令营基本尘埃落定了24所学校入了4所，被拒了 21所"
+        },
+        "first": {
+          "role": "首次明确失利记录",
+          "start": 1610,
+          "end": 1674,
+          "quote": "7.10嗨，朋友们我来了今天大家给我留言我没回主要是因为我入的学校，没拿到优营我们学校一共有五个人入了营只有我一个人没有拿到优营"
+        },
+        "one": {
+          "role": "末营唯一问题及本人作答",
+          "start": 1890,
+          "end": 1957,
+          "quote": "7.12uu们，刚刚结束了我最后一个夏令营老师只问了一个问题，非常简单，简单到令人发指，可是我答得不好，可能只答了一分钟，就草草收场了"
+        },
+        "criteria": {
+          "role": "闭营转述和考生自我归类",
+          "start": 1981,
+          "end": 2087,
+          "quote": "闭营的时候老师说通过一个问题就可以看出同学们不同的学术素养以及研究能力，有的同学逻辑清晰，各点衔接密切，有条理，而且能够给出理由自圆其说。有的只是简单的列出几点就结束了。后者就是我了实锤！优营又没希望了，啊，难过"
+        },
+        "list": {
+          "role": "随后见榜自述",
+          "start": 2254,
+          "end": 2296,
+          "quote": "参营的姐妹突然说我优营了，我一个鲤鱼打挺手抖着点开了名单，一共有9个优营，我是第三名"
+        },
+        "pair": {
+          "role": "同五人两次考核",
+          "start": 2465,
+          "end": 2521,
+          "quote": "之前参加双非的一个营，我们学校去了五个只有我没过; 但是又去了一个211的营我们五个又一起去了但这次只有我过了。"
+        },
+        "qual": {
+          "role": "校内资格",
+          "start": 3586,
+          "end": 3610,
+          "quote": "9.20在经历了拿到保研名额，报预推免的浑水之后"
+        },
+        "offer": {
+          "role": "夏令营 offer 及另批未反馈",
+          "start": 3653,
+          "end": 3715,
+          "quote": "我无比庆幸我在夏令营拿到了一个offer，因为今年在高校推免人数增加的情况下，预推免依旧很卷，海投了10多个学校依旧杳无音信"
+        },
+        "lower": {
+          "role": "倒数三天末流985机会及结果",
+          "start": 4062,
+          "end": 4136,
+          "quote": "在距离推免结束的倒数三天，我收到了一个末流985的面试通知。不想再因为背景在找工作被拒绝，我决定去这个末流985，面试很顺利，并且拿到了offer。"
+        },
+        "other": {
+          "role": "另一校出现与冲突",
+          "start": 4179,
+          "end": 4261,
+          "quote": "结果发现一个遥不可及的学校给了我面试机会…在诧异与激动之后，我发觉了原因，这个学校要求28号线下面试，28号面试意味着，我必须放弃我手里的所有offer，背水一战…"
+        },
+        "hard": {
+          "role": "赴考后的实际自评",
+          "start": 4582,
+          "end": 4610,
+          "quote": "面试的过程并没有很顺利，我不太熟悉科研，很多问题答不上来"
+        },
+        "deadline": {
+          "role": "对在手机会的操作",
+          "start": 4762,
+          "end": 4786,
+          "quote": "四点了，我也没点录取…我开始了人生的第一场豪赌…"
+        },
+        "track": {
+          "role": "备选准备",
+          "start": 4797,
+          "end": 4822,
+          "quote": "积极地搜集九推的信息，并做好了学硕转成专硕的准备。"
+        },
+        "final": {
+          "role": "末场电话与随后结果",
+          "start": 4822,
+          "end": 4894,
+          "quote": "五点半，我打电话给招生老师，询问她结果…她询问了我姓名，并告诉我我在录取名单里面六点成绩正式出来，我的名次非常靠前六点半录取工作结束了，我成功了"
+        },
+        "notice": {
+          "role": "次年更新",
+          "start": 5008,
+          "end": 5039,
+          "quote": "2022.7.10，距离保研过去了一年多，终于收到了录取通知书"
+        },
+        "consult": {
+          "role": "后记专业关联线索",
+          "start": 5064,
+          "end": 5083,
+          "quote": "尤其是英语专业），保研规划（外应专业）"
+        },
+        "later": {
+          "role": "2023 年后记去向及后来经历",
+          "start": 5163,
+          "end": 5200,
+          "quote": "来到北师后，见到了更多优秀的同学和老师，因为自己的不足往往写论文写到后半夜"
+        }
+      },
+      "disposition": "保留多个真实匿名招生节点，7.12 有个人回答行为和闭营概括，9.28 有缺答与最终成功。均不补题文、对象、具体工作或同一学校。与 BMS 同键冲突，禁止拼接。",
+      "events": [
+        {
+          "event_id": "summer-anon",
+          "gate": "7月多营与7.12最后一营",
+          "frame": "个人夏令营问答，学校未名",
+          "work_link": "末营只记一个问题，学术研究能力来自闭营时老师概述，并非题目本身。",
+          "evidence": [
+            "count",
+            "first",
+            "one",
+            "criteria",
+            "list",
+            "pair",
+            "qual",
+            "offer"
+          ],
+          "judgment": "不能以老师事后所举理由、逻辑当 M 提问。双非营与211营为本人和同校五人的对照，不明哪个是7.12末营，亦不能断言同一研究团队。汇总24与4+21有冲突。",
+          "reported_action_or_answer": "估计答一分钟，自己对号为简单列点。",
+          "reported_outcome": "7.10有一营未优，随后有一营列9人第3，7.12的预判不能充作失败。9.20已拿校内资格且自报夏令营有 offer，未指明对应学校。",
+          "questions": [
+            {
+              "prompt_evidence": "one",
+              "types": [],
+              "scope": "个人问答，题干、对象均缺",
+              "response_evidence": [
+                "one",
+                "criteria"
+              ],
+              "note": "回答方式自评，闭营评价不是针对本人的正式评分。"
+            }
+          ]
+        },
+        {
+          "event_id": "lower985",
+          "gate": "推免截止前三天另一末流985",
+          "frame": "本人面试",
+          "work_link": "无题文。",
+          "evidence": [
+            "lower",
+            "other",
+            "deadline"
+          ],
+          "judgment": "有过拟去意愿，不等于最终入读。",
+          "reported_action_or_answer": "面试顺利。",
+          "reported_outcome": "获 offer，另一校机会与时间冲突，四点未点录取的具体 offer 校未指名。",
+          "questions": []
+        },
+        {
+          "event_id": "last28",
+          "gate": "28日线下另一校，10.5回记",
+          "frame": "本人推免末段笔面试，具体招生通道未钉死",
+          "work_link": "仅自述不熟悉科研和多题答不上，未说问了哪项个人工作，不足判定是项目问题或问法。",
+          "evidence": [
+            "language",
+            "other",
+            "hard",
+            "deadline",
+            "track",
+            "final",
+            "notice",
+            "consult",
+            "later"
+          ],
+          "judgment": "事后北师、外应专业与论文经历可作回看去向线索。原场没有具名学校，不能用后记反推具体院系、学位、早期已有科研。",
+          "reported_action_or_answer": "赴考，多题未答，未点击在手机会，准备学硕转专硕作为备选并致电查询。",
+          "reported_outcome": "名单电话确认、成绩公布和录取工作结束时自报成功，次年自报收通知书，后记来到北师。属于强语境相连，未见官方文书或一一对应标识。",
+          "questions": []
+        }
+      ]
+    }
+  },
+  "resource_observations": {
+    "selected_row_bytes_with_newline": 43451,
+    "articles_body_chars": 14093,
+    "comments_body_chars": 318,
+    "unique_spans": 100,
+    "notes_events_including_contrasts": 21,
+    "machine_staging_and_checks_seconds": 0.06052,
+    "staging_cpu_seconds": 0.06049,
+    "staging_process_peak_rss_kib": 11592,
+    "limits": "处理时间仅含本次 Python 摘录、散列和结构检查。未测模型计费、令牌、首读墙钟时间。事件拆分含同场段落和反例，不能作为个体数、面试数或分母。"
+  }
+}

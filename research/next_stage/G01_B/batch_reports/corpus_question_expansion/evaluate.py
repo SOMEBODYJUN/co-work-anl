@@ -29,18 +29,10 @@ def known_threads():
     return linked['exact'], linked['exact'] | linked['context']
 
 
-def cue_score(row):
-    return (
-        12 * int(row['gate_cues']) + 6 * int(row['work_cues'])
-        + 10 * int(row['question_cues']) + 18 * int(row['link_cues'])
-        + 6 * int(row['first_person'])
-    )
-
-
 def evaluate():
     ranks = read(HERE / 'ranks.csv')
     exact, supported = known_threads()
-    by_cues = sorted(ranks, key=lambda row: (-cue_score(row), row['source']))
+    by_cues = sorted(ranks, key=lambda row: (-int(row['cue_maximum']), row['source']))
     conditions = {'exact': exact, 'supported': supported}
     results = []
     for name, ordering in [('cue_only', by_cues), ('cue_plus_similarity', ranks)]:

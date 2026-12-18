@@ -1,3 +1,9 @@
+# 当前接续：B 的单关证据扩量仍在做
+
+本轮双路读稿和已消费的作品题见[现行 G01_B 结果](../../../../research/next_stage/G01_B/RESULTS.md)及[语义断点](../../../../research/next_stage/G01_B/RESUME.md)。B00–B05 与 G00_B 先前结案，当前处理 G01_B。阶段总表由 C00 维护。
+
+---
+
 # Boss2 当前 Work B
 
 按[研究交付与验收](../../../../research/next_stage/B_ACCEPTANCE.md)恢复。B00–B05 已按已观察范围结项，G00_B 已完成单关及边界独立试验。G01_B [第 1、2 窗](../../../../research/next_stage/G01_B/RESULTS.md)现合计处置 67 篇不同正文候选。第二窗已有双路锁稿、逐串裁决与复算。下一窗优先找以明确作品为对象的本人实考原题，与既有来源族、已测量和已见范围对账。[B03 两项](../../../../research/next_stage/B03/assessment_followup/GAP_CHECK_20261217.md)已完成有界搜索，具体补证条件仍保留。阶段登记由 C00 单写，本工作区以实际 HEAD、[研究断点](../../../../research/next_stage/G01_B/RESUME.md)和[唯一活动表](../../../../plans/next_work_20261214/TASK_CLAIMS.csv)共同核对。
