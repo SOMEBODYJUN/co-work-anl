@@ -76,7 +76,9 @@
 | NET-15 | VNC 本地端口占用或伪造服务可能造成显示/输入归属误判 | `internal/workbench/vnc.go:22-52` | 需要核对监听者身份、端口争用和 guest generation，不能与 controller localhost 风险合并 |
 | NET-16 | Windows workload 只注入大写 HTTP(S)_PROXY，未统一覆盖 ALL_PROXY、小写变量和 NO_PROXY | `scripts/guest-os/guest-clipboard-windows/RemoteSandbox.cs:198-228` | 需要对子进程、Git、npm/pip/gh、语言服务和失败代理逐项做实际出口观察 |
 | NET-17 | Windows 浏览器路径没有 Linux 侧的非代理 WebRTC UDP 启动参数 | `scripts/guest-os/windows-browser.mjs:239-245,778-779,870-887` | 需要实机核对 WebRTC/STUN 的 IPv4/IPv6/UDP 在 WFP、重启和浏览器升级后仍关闭 |
-| NET-18 | 远程浏览器 `<-loopback>` bypass 可能接触任意 loopback 服务 | `scripts/guest-os/windows-browser.mjs:239-245`、`RemoteBrokerPolicy.cs:156-202` | 需要核对 127.0.0.1、::1、localhost、任意本地端口和 DNS rebinding，只允许受控 broker |
+| NET-18 | Windows 浏览器的 proxy bypass 在本地和远程路径都允许 `<-loopback>`；本地还显式放行 `127.0.0.1`、`localhost` 和编辑器域名，未限定到受控端口/服务，可能让页面直接接触任意 loopback 转发面 | `scripts/guest-os/windows-browser.mjs:46-48,239-245`、`RemoteBrokerPolicy.cs:156-202` | 需要核对 127.0.0.1、::1、localhost、任意本地端口和 DNS rebinding，只允许受控 broker |
+| NET-19 | Windows 本地 GUI relay 的普通终端环境复制整个 relay 进程环境；没有像远程 headless 那样的清洁 allowlist，用户/宿主设置的代理、旁路和凭据变量可能进入 PowerShell、Git、语言服务和 CLI | `scripts/guest-os/guest-clipboard-windows/WindowsCliRpc.cs:154-159,225-237`、`TerminalRpc.cs:191-193`、`Relay.cs:42-55` | 在真实 Windows 上分别设置大小写代理、ALL_PROXY、NO_PROXY、PAC/WinHTTP 变量和凭据变量，观察普通终端、Claude CLI、Git、npm/pip/gh、语言服务的最终环境与出口；确认 WFP/packet 模式不能被环境变量改道 |
+| NET-20 | Windows browser packet 模式显式使用 `--no-proxy-server`，安全性完全依赖外层 packet relay/Egress；当前没有证据证明 relay 崩溃、代理切换、租约撤销或浏览器已有长连接都会及时 fail-closed | `scripts/guest-os/guest-clipboard-windows/BrowserRpc.cs:405-414`、`scripts/guest-os/windows-browser.mjs:779,872-873`、`internal/workbench/windows_network.go:80-130` | 真实 Windows 长时间浏览、代理切换、relay crash、gate revoke、重连和已有 TCP/WebSocket 逐项观察进程、网卡、路由、DNS、IPv4/IPv6/UDP 与出口；不能把浏览器无代理参数当作独立隔离证明 |
 
 ### 已有防护但缺真实边界证据
 
@@ -162,6 +164,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-15`：桌面下载成功后会继续保留 guest staging source，记录 manifest 可裁剪但没有同等的 source TTL。证据在 `internal/cage/desktop-downloads.py:48-58,150-168`。需要定义敏感文件源的保留和销毁责任，避免把可重用性默认变成长期残留。
 
+`CANDIDATE-UX-18`：浏览器设备诊断会收集 UA、Client Hints、屏幕/DPI、Canvas checksum、WebGL vendor/renderer/version、WebGPU 能力和最多八个 audiooutput 标签。它们本身不是账号数据，但组合后会形成可区分 Windows 虚拟化图形/音频环境的指纹信号；当前只看到通过本地诊断请求和报告返回，尚未形成外部传输证明。证据在 `internal/cage/device-observation.mjs:5-85`、`internal/cage/browser-audit.mjs:1-37`、`internal/workbench/device_check.go:381-399`。需要明确最小收集、用户同意、报告/诊断包脱敏策略，并在真实 Windows 外站观察器中核对这些信号是否暴露给网页。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
@@ -186,6 +190,7 @@ Windows-only 扩展条目：
 | WIN-FILE-11 | Windows browser Save Download 直接写最终文件，缺少 fsync/FlushFileBuffers 和 temp-to-rename 发布窗口 | `scripts/guest-os/windows-browser.mjs:saveDownload` | 强制重启/断电模拟后核对长度、哈希、目录项和是否出现半持久文件 |
 | WIN-FILE-12 | Windows 多文件 batch 中途失败会删除目录但保留 batch 状态，后续 FinishBatch 可能携带已删除路径或整批丢失 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs:120-137` | 第 N 个文件中断后重传/FinishBatch，核对前 N-1 文件、回执、目录和重试归属 |
 | WIN-FILE-13 | `files-download-ack` 在源文件不存在或身份无法重新确认时仍把 saved 记录标成 `Acknowledged`，可能让后续清理把唯一可追溯回执当作已交付 | `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs:297-323` | 删除/替换源文件后 ack，核对回执是否明确未交付、是否仍可重试以及 prune 是否误删记录 |
+| WIN-FILE-14 | image batch 交付成功后先移除 batch 记录，再删除临时目录；目录删除失败会把已交付结果报告成失败并遗留无记录目录，后续无法按 batch 重试或回收 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs:70-76` | 交付完成瞬间锁定/占用 image 目录，核对宿主回执、重试语义、目录孤儿扫描和空间回收 |
 
 Windows 运行时与宿主生命周期专项：
 
