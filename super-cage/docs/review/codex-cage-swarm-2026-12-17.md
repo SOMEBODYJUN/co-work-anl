@@ -166,6 +166,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-18`：浏览器设备诊断会收集 UA、Client Hints、屏幕/DPI、Canvas checksum、WebGL vendor/renderer/version、WebGPU 能力和最多八个 audiooutput 标签。它们本身不是账号数据，但组合后会形成可区分 Windows 虚拟化图形/音频环境的指纹信号；当前只看到通过本地诊断请求和报告返回，尚未形成外部传输证明。证据在 `internal/cage/device-observation.mjs:5-85`、`internal/cage/browser-audit.mjs:1-37`、`internal/workbench/device_check.go:381-399`。需要明确最小收集、用户同意、报告/诊断包脱敏策略，并在真实 Windows 外站观察器中核对这些信号是否暴露给网页。
 
+`CANDIDATE-UX-19`：浏览器保险箱的 pending 登录候选是全局集合，status 没有按 tab 过滤，candidate 动作也没有校验候选所属 tab。Tab A 登录产生的 origin、用户名甚至密码候选可能在切到 Tab B 后被工作台看到或取回。证据在 `internal/cage/browser-vault.mjs:169-197`。需要两个不同账户/站点 tab 的跨标签负对照，并覆盖活动标签切换、锁定和浏览器崩溃恢复。
+
+`CANDIDATE-UX-20`：隐藏浏览器剪贴板 source 的 CDP session 失效后，缓存的 `sourceReady`/`clipboardSource` 没有重建路径；后续状态仍可能显示 available，Windows 宿主剪贴板变化会静默停止同步，直到重启整个浏览器。证据在 `internal/cage/browser-clipboard.mjs:102-118,160-177,209-212`。需要销毁并重建隐藏 target、CDP 重连和多 tab 切换验收，确认自动重建、首个事件不丢失以及失效时正确降级。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
