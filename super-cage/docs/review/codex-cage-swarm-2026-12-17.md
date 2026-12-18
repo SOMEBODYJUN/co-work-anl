@@ -176,6 +176,7 @@ Windows-only 扩展条目：
 | WIN-FILE-08 | Windows final-file watcher 在没有 `.crdownload` 时可能首次写入就标记 saved，文件仍在分块写入 | `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs` | direct-final 大文件写入、首块后延迟追加、主机复制时的大小和哈希 |
 | WIN-FILE-09 | `FinishBatch` 交付失败只清 Receiving 状态，batch/目录可能等到下一次批次才清理 | `scripts/guest-os/guest-clipboard-windows/AttachmentsRpc.cs` | 宿主断线、窗口切换、取消和重试后批次目录与文件是否永久残留 |
 | WIN-FILE-10 | Windows browser 的 Uploads/Downloads 源目录在普通历史 prune 时保留，源身份只按路径/大小等信息核对 | `scripts/guest-os/windows-browser.mjs`、`internal/cage/browser-downloads.mjs` | 浏览器历史清理、重启、同尺寸替换和大文件源目录回收 |
+| WIN-FILE-11 | Windows browser Save Download 直接写最终文件，缺少 fsync/FlushFileBuffers 和 temp-to-rename 发布窗口 | `scripts/guest-os/windows-browser.mjs:saveDownload` | 强制重启/断电模拟后核对长度、哈希、目录项和是否出现半持久文件 |
 
 Windows/Debian 目标验收应记录两台机器上的目录字节量、文件 SHA-256、manifest、孤儿目录和进程状态。Windows 需要覆盖多 tab 大文件、没有 `.crdownload` 的分块写入、同尺寸恢复 mtime、重启清理、未 ack 源、中文/Emoji/保留名/重名。Debian 对照需要覆盖 runtime/uploads aggregate、desktop-downloads source、browser Downloads、host-to-guest 哈希和 partial retry。
 
