@@ -8,6 +8,8 @@
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
+范围说明：远端仓库还有 `main`、`college-analyses`、`rebuild/research-v2`、`research/ppa`、`shop-search`、`work/cn-crisis` 和 `work/notes` 等分支。本记录只针对原本已检出的 `codex-sandbox`，没有把其他研究线混入本审查。
+
 ## 结论状态
 
 当前问题应按两类继续维护。
