@@ -180,6 +180,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-21`：Codex 面板始终把环境默认 `~/.codex` 登录作为 `detected`，同时展示 roster 中的账号；同一个 GPT 身份如果既存在默认登录又被加入单账号 roster，用户会看到两个看似相同的账号和两套额度状态，新终端实际只使用 roster 账号。证据在 `internal/workbench/codex_accounts_http.go:185-215`、`ui/src/codex-accounts.jsx:67-85,157-158,242-246`。需要单一 GPT 账号同时出现在默认目录和 roster 的目标对照，明确合并、隐藏重复或标注实际新终端使用的身份，避免误以为账号被复制或额度不一致。
 
+`CODEX-QUOTA-STALE`：Codex 账号退出、换号或额度查询返回 `identity_changed` 时，只更新状态为 `signed_out`/`changed`，没有清除旧的 quota、plan、email 和相关展示缓存。单一 GPT 账号换号后，面板仍可能显示前一个身份的额度和套餐，用户会误判当前账号是否耗尽，调度也可能继续依据旧额度。证据在 `internal/workbench/codex_accounts.go:207-215`、`internal/workbench/codex_accounts_http.go:678-696`。应在身份变化时原子清除旧身份的额度/套餐并让 UI 明确显示未知，随后重新读取当前账号。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
