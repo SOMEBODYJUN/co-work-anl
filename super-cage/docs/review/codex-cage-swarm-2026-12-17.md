@@ -125,6 +125,14 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
+`CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
+
+`CANDIDATE-UX-08`：慢速浏览器设置或内部页面响应可能重新夺回当前焦点。`ui/src/main.jsx:667-686` 采用同一类代次检查，普通标签选择期间仍需验证。
+
+`CANDIDATE-UX-09`：慢速终端创建响应可能把焦点从用户当前标签抢回新终端。`ui/src/main.jsx:748-787` 只绑定桌面焦点代次，普通 `select()` 的导航意图没有进入请求归属。
+
+`CANDIDATE-UX-10`：关闭 A 标签的慢速删除响应可能在用户切到 B 后执行旧的 fallback `select(next.id)`。`ui/src/main.jsx:1183-1249` 捕获渲染时的 active，只检查桌面交接代次。需要延迟 DELETE 与标签切换对照，确认关闭结果不会覆盖新的用户选择。
+
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
 
 `F-02` 的历史快照大小在不同记录中出现 74,984 字节和 72,341 字节两个数值。应标为不同历史样本并绑定各自基线，当前 1 MiB 上限描述不能覆盖旧复现数字。
