@@ -178,6 +178,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `M-06`：移动端上传 abort 只按 upload ID 删除临时文件并返回 204，没有与 start/chunk/finish 相同的 `mobileAllowed` 校验；锁定后持有旧 ID 的手机仍可能改变主机上传状态并丢弃附件。证据在 `internal/workbench/mobile_uploads.go:181,270,317,366-381`。需要账户锁、设备撤销、epoch 更新和并发 finish/abort 的状态核对。
 
+`CANDIDATE-UX-21`：Codex 面板始终把环境默认 `~/.codex` 登录作为 `detected`，同时展示 roster 中的账号；同一个 GPT 身份如果既存在默认登录又被加入单账号 roster，用户会看到两个看似相同的账号和两套额度状态，新终端实际只使用 roster 账号。证据在 `internal/workbench/codex_accounts_http.go:185-215`、`ui/src/codex-accounts.jsx:67-85,157-158,242-246`。需要单一 GPT 账号同时出现在默认目录和 roster 的目标对照，明确合并、隐藏重复或标注实际新终端使用的身份，避免误以为账号被复制或额度不一致。
+
 ### Windows 一日大量文件专项
 
 以下条目针对 Windows 用户从早到晚连续上传书籍、习题、图片和代码资料的场景，先使用专项编号，不与历史 F/M 编号混用。
