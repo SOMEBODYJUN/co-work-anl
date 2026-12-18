@@ -150,6 +150,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `FIREFOX-CLIPBOARD-MEDIA`：独立 Firefox 的 `RemoteView standalone` 明确把图片/文件粘贴实现为拒绝，只允许文本；普通 Linux 浏览器路径支持文件和图片传输。用户从书籍、截图或代码资料复制到 Firefox 研究页时只能先转成文本或改走其他浏览器。证据在 `ui/src/views.jsx:160-181`。应接入 Firefox 的文件/图片传输链，或在粘贴入口明确显示当前限制和替代操作。
 
+`FIREFOX-DNS-TRR-POLICY`：独立 Firefox 启动脚本只设置 XDG/HOME 后直接启动 `/usr/bin/firefox-esr`，仓库没有 Firefox `policies.json`、`user.js` 或 `network.trr.*` 的强制策略。Firefox 用户可以在自身设置中启用内置 DoH/TRR，把查询交给任意外部端点，绕过 Cage `Egress` 对 AAAA、本地名称和受控 DoH 端点的 DNS 约束。Firefox 的 TCP 仍经过客机 Egress gate，但 DNS 查询策略和内部名称的外发边界不再由 Cage 控制。证据在 `internal/cage/firefox-session.sh:4-5,44`、`internal/cage/egress.go:167-183`。生产策略需要明确禁用 TRR，或强制绑定到受控端点，并在真实外站观察器与本地名称负对照中验收。
+
+`FIREFOX-DNS-CANCEL-BACKGROUND`：gVisor DNS handler 对每个请求调用 `h.exchange(context.Background(), r)`，客户端取消、Firefox 放弃旧导航或页面切换不会把取消信号传入 Egress DNS 查询。`Egress.ExchangeDNS` 每次最多重试三次并可持续约 20 秒，代理抖动或多标签快速导航时，已无用的旧查询仍会占用代理连接和 goroutine，放大浏览器切换卡顿。证据在 `third_party/gvisor-tap-vsock/pkg/services/dns/dns.go:36-45`、`internal/cage/egress.go:189-214`。应把请求上下文传入 DNS exchange，并用快速取消/并发上限对照验证旧查询的释放时间。
+
 `CANDIDATE-UX-06`：设备配对已经落盘但回执丢失时，JoinDialog 可能显示失败，单次配对码也无法重试。`internal/workbench/device_links.go:460-476` 先保存 joined-computer 再回包，`ui/src/devices-dialogs.jsx:210-217,236` 只有收到成功状态才进入 joined。需要用设备列表重读结果或提供幂等配对回执。
 
 `CANDIDATE-UX-07`：慢速创建浏览器标签的响应可能在用户已经选择其他标签后重新激活新标签。`ui/src/main.jsx:639-653` 只检查 `desktopFocusRevision`，普通 `select()` 不增加该代次。需要把普通导航代次纳入响应归属。
