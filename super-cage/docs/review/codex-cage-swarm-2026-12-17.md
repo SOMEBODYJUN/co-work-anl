@@ -202,6 +202,15 @@ Windows 运行时与宿主生命周期专项：
 | WIN-PROC-01 | Windows 客机终端 relay 的停止路径只直接 Kill relay/ConPTY 进程；host-side terminal 和 guest-side shell/relay 的子孙进程是否始终受同一 Job Object 树级清理约束未证实，可能在断线、deadline、锁定或 VM stop 后继续联网/写文件 | `internal/workbench/terminal_session.go:211-229`、`terminal_windows.go:100-135`、`windows_terminal.go:55-59,125-130,185-193` | 终端内启动 PowerShell/SSH/语言服务/后台子进程，分别做关闭、断线、超时、账号锁和客机停止，记录完整进程树、句柄、文件写入和出口连接 |
 | WIN-DISPLAY-01 | Windows 桌面 viewer relay 在窗口/WS 断开时依赖 context cancel、管道关闭和 `cmd.Wait`，没有本路径的显式 subtree/job 证明；桌面 relay 子孙进程残留可能继续占用图形会话或网络 | `internal/workbench/windows_display.go:167-177,190-215` | viewer 切换、WS 断线、窗口隐藏、客机重启后采集 relay/浏览器/图形子进程、句柄、监听端口和退出时限 |
 
+按 Windows 用户的一日工作流归并，当前未关闭项是：
+
+| 使用时段 | 主要入口 | 仍需优先核对的问题 |
+| --- | --- | --- |
+| 早晨语音与信息查询 | ChatGPT/Codex 浏览器、Claude Desktop 音频、登录与代理 | `WIN-VOICE-01` 输入链缺失；`NET-17/18/20` 的 WebRTC、loopback 和 packet relay；锁屏/唤醒后的 proof、租约和出口 |
+| 中午书籍、习题和图片 | 多 tab 上传、剪贴板、批量附件、下载和项目目录 | `WIN-FILE-01/02/06/08/09/12/13/14` 的累计字节、孤儿目录、批次失败、源身份和未确认回执；中文/Emoji/保留名及同尺寸替换 |
+| 晚上编程与研究 | PowerShell/Claude CLI、Git、语言服务、浏览器编辑器、长时间终端 | `NET-16/19` 的子进程环境与代理出口；`WIN-PROC-01`、`WIN-DISPLAY-01` 的树级清理；`S-03/05/08` 的账号、终端和迟到输入归属 |
+| 全天跨时段 | 代理切换、暂停恢复、崩溃、重启、多会话 | `WIN-LIFE-01/02/03`、`NET-04/05/07/12/14/15/20`；必须采集真实 Windows 的进程树、监听端口、DNS/IPv4/IPv6/UDP、WFP/packet 状态和文件 SHA-256 |
+
 Windows/Debian 目标验收应记录两台机器上的目录字节量、文件 SHA-256、manifest、孤儿目录和进程状态。Windows 需要覆盖多 tab 大文件、没有 `.crdownload` 的分块写入、同尺寸恢复 mtime、重启清理、未 ack 源、中文/Emoji/保留名/重名。Debian 对照需要覆盖 runtime/uploads aggregate、desktop-downloads source、browser Downloads、host-to-guest 哈希和 partial retry。
 
 项目删除也有相同的待核对模式。`internal/workbench/project_remove.go:97-105` 先完成删除和解绑，`ui/src/project-dialog.jsx:99-105` 及 `main.jsx:2741-2744` 随后的刷新失败仍可能把已完成删除显示成失败。需要把提交结果和刷新结果分开表达。
