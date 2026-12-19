@@ -307,36 +307,34 @@ profile 是一个没有 anchor switching 的二次对象，结论必须退化为
 
 最终评审应逐项填入 `PASS`、`FAIL` 或 `OPEN`，并记录反例、定理编号、输入窗和复现日志。若 M1--M9 中有任何 `FAIL`，不能关闭第一轮五个阻断。若全部硬门通过，但 strict witness 只在一个严格收缩的原始类成立，建议将题目、摘要和贡献表同步改为“一个原始类上的全纤维 profile 证书及其同 oracle 严格改进”。只有在此最低版本之外还证明了可迁移的原始数据生成机制，才可保留更宽的统一叙事。
 
+
 ## 8. 对非线性旋转 VI 候选的定点复核
 
 若候选严格应用采用
-[
- F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz,qquad R^\top=-R,qquad S=\{0\},
-]
+\[
+ F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz,\qquad R^\top=-R,\qquad S=\{0\},
+\]
 则应把下列结果逐项登记，而不能用“profile interpretation is immediate”代替。
 
 - 这是全域连续单值模型。强单调、满射、唯一根、零集身份和真残差可以通过原始公式直接验证。
-- 对 (y\ne0)，完整图边的 profile 是
-  [
+- 对 \(y\ne0\)，完整图边的 profile 是
+  \[
   H_{y,v}(\tau)=\frac{1+2(\mu+\beta\|y\|^2)\tau}
-  {(mu+\beta\|y\|^2)^2+\gamma^2}.
-  ]
-  因而 (H) 是 affine，profile curvature 参数为零。该应用本身不提供非零曲率或 anchor-switching 机制。
+  {(\mu+\beta\|y\|^2)^2+\gamma^2}.
+  \]
+  因而 \(H\) 是 affine，profile curvature 参数为零。该应用本身不提供非零曲率或 anchor-switching 机制。
 - 径向恒等式
-  [
+  \[
   \|x\|^2=\|y\|^2\left[(1+\lambda(\mu+\beta\|y\|^2))^2+(\lambda\gamma)^2\right]
-  ]
+  \]
   确实给出
-  [
-  \|y\|\le\rho_H\|x\|,qquad
+  \[
+  \|y\|\le\rho_H\|x\|,\qquad
   \rho_H=\frac1{\sqrt{(1+\lambda\mu)^2+(\lambda\gamma)^2}}.
-  ]
-  但这一步使用 skew 正交的向量恒等式。按当前两支 profile theorem 的 residual intercept 和非负 slope 代入，得到的普遍能量支一般严格弱于 (
-ho_H)。因此必须补一个明确的 compiler lemma，证明该径向恒等式是编译器输出的 profile 可审计数据，并证明主定理真正推出 (
-ho_H)。否则只能把结果命名为 skew-aware sharpened certificate，而不能把它计作 profile theorem 的严格应用。
-- (eta>0) 只保证模型全域非线性。最坏常数在 (|y|\downarrow0) 处达到上确界，严格因子主要来自 (gamma R)，不是四次项。若摘要宣称“非线性 profile 产生优势”，必须给出一个内点参数上依赖 (eta) 的结论，或删除该归因。
-- (
-ho_H<
-ho_{\rm sc}=1/(1+\lambda\mu)) 是相对于“只用 (mu)-强单调标量不等式”的严格证书比较。它不是相对于所有同图模型专用分析的严格下界。若把 (N_H<N_{\rm sc}) 写成算法实际 oracle 复杂度改进，必须区分 certified upper bound 和实际最少迭代数。最低可接受措辞是“同一 oracle 下的严格收缩证书改进”。
+  \]
+  但这一步使用 skew 正交的向量恒等式。按当前两支 profile theorem 的 residual intercept 和非负 slope 代入，得到的普遍能量支一般严格弱于 \(\rho_H\)。因此必须补一个明确的 compiler lemma，证明该径向恒等式是编译器输出的 profile 可审计数据，并证明主定理真正推出 \(\rho_H\)。否则只能把结果命名为 skew-aware sharpened certificate，而不能把它计作 profile theorem 的严格应用。
+- \(\beta>0\) 只保证模型全域非线性。最坏常数在 \(\|y\|\downarrow0\) 处达到上确界，严格因子主要来自 \(\gamma R\)，不是四次项。若摘要宣称“非线性 profile 产生优势”，必须给出一个内点参数上依赖 \(\beta\) 的结论，或删除该归因。
+- \(\rho_H<\rho_{\rm sc}=1/(1+\lambda\mu)\) 是相对于“只用 \(\mu\)-强单调标量不等式”的严格证书比较。它不是相对于所有同图模型专用分析的严格下界。若把 \(N_H<N_{\rm sc}\) 写成算法实际 oracle 复杂度改进，必须区分 certified upper bound 和实际最少迭代数。最低可接受措辞是“同一 oracle 下的严格收缩证书改进”。
 
 因此该候选可以关闭 B5 的一个收缩版本，前提是标题、摘要和比较表都限定为一个完整单值 VI 类及其 scalar-certificate baseline。它不能单独关闭“普适 H-profile 超越现有 PPA/VI/KL 理论”的版本。
+
