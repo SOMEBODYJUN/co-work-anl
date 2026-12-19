@@ -40,6 +40,7 @@ test("only official Codex authorization destinations use Firefox", () => {
 test("Mainstream and custom agent OAuth/device links are matched while untrusted and regular links are rejected", () => {
   const allowed = [
     "https://auth.openai.com/oauth/authorize?client_id=codex",
+    "https://auth.openai.com:443/oauth/authorize?client_id=codex",
     "https://platform.openai.com/auth/login",
     "https://accounts.google.com/o/oauth2/v2/auth?scope=openid",
     "https://antigravity.google/oauth/authorize?client_id=agy",
@@ -72,7 +73,6 @@ test("Mainstream and custom agent OAuth/device links are matched while untrusted
     "http://auth.openai.com/oauth/authorize?client_id=codex",
     "https://evil.example/oauth/authorize?client_id=codex",
     "https://user:pass@auth.openai.com/oauth/authorize?x=1",
-    "https://auth.openai.com:443/oauth/authorize?x=1",
     "  https://auth.openai.com:443/oauth/authorize?x=1  ",
     "https://auth.openai.com:0443/oauth/authorize?x=1",
     "https:\\\\auth.openai.com:443/oauth/authorize?x=1",

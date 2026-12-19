@@ -111,7 +111,10 @@ export function isCodexAuthorizationLink(uri) {
 }
 
 export function isAgentLoginLink(uri, extraHosts = []) {
-  if (!hasStrictHTTPSAuthority(uri)) return false;
+  // An explicit HTTPS default port stays inside Cage's controlled login
+  // route. WebView2 must not send the harmless :443 spelling to an unmanaged
+  // external window.
+  if (!hasStrictHTTPSAuthority(uri, true)) return false;
   if (isClaudeLoginLink(uri)) return true;
   let parsed;
   try {
@@ -119,7 +122,7 @@ export function isAgentLoginLink(uri, extraHosts = []) {
   } catch {
     return false;
   }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port) return false;
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || (parsed.port && parsed.port !== "443")) return false;
   const host = parsed.hostname.toLowerCase();
   if (CLAUDE_HOSTS.has(host)) return false;
   const allowed = new Set(normalizedHosts(extraHosts));
