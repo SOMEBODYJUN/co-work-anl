@@ -13,7 +13,7 @@
 
 > **Sharp distance-profile certificates for a complete class of nonmonotone proximal steps**
 
-中文内部简称是“完整非线性旋转 VI 上的距离剖面证书”。标题、摘要、引言和结论都必须重复以下范围边界。主定理是单步定理。全局 coverage 只对非线性旋转 VI 编译器成立。轨道结论只在单独写出的迭代合同下成立。本文不主张首次研究非单调 PPA、Hölder 误差界、last-iterate、有限长度、ADMM 或 Douglas--Rachford。
+中文内部简称是“完整非线性旋转 VI 上的距离剖面证书”。标题、摘要、引言和结论都必须重复以下范围边界。主定理是单步定理。coverage 只对第 5 节明确的 raw compiler 或非线性旋转 VI 直接求解器成立。轨道结论只在单独写出的迭代合同下成立。本文不主张首次研究非单调 PPA、Hölder 误差界、last-iterate、有限长度、ADMM 或 Douglas--Rachford。
 
 ---
 
@@ -57,7 +57,7 @@
 1. **Introduction.** 只提出单步问题、主定理和非线性旋转 VI 编译器，正面写出与已有 PPA、cohypomonotone、metric-subregular、KL/Fejér 理论的边界。
 2. **Complete proximal graph and distance profile.** 先定义完整 `J_lambda(x)`，再定义 `q,H`。规定所有结论对每个 `y in J_lambda(x)` 成立。
 3. **Exact identity and sharp profile theorem.** 给出 Proposition 1、Theorem 1 和 Corollary 1。根式支只在闭凸几何或全轴强凹前件下使用。
-4. **Upstream compiler for a nonlinear rotation VI.** 只选非线性旋转 VI 这一类原始数据，逐项推出 coverage、zero-set identity、true residual、完整边 profile 和 radius bound。
+4. **Upstream compiler and strict application.** 先以相对线性多值类逐项推出 coverage、zero-set identity、true residual、完整边 profile 和 stay gate，再用非线性旋转 VI 给出同 oracle 严格收缩优势。
 5. **Strict same-oracle comparison.** 用同一个 `F`、同一个 `lambda`、同一个 graph query，比较 strong-monotonicity scalar 和 skew-aware certificates。必须给出一个严格参数点。
 6. **Boundary counterexample.** 给出一个完整覆盖的标量非单调 map，说明临界 profile 只保证距离退化控制，不能自动推出物理有限长度。另给一句 `F=-I/lambda` 说明抽象 profile 不提供 coverage。
 7. **Limitations and relation to prior work.** 明确不含一般 coverage、变核、曲管、拓扑、ADMM/DR 和自动 stopping rule。
@@ -209,9 +209,80 @@ budget fails to converge.
 
 ## 5. 必须新增的上游编译定理
 
-唯一正面应用建议采用仓库已有的“非线性旋转 VI”基线，而不是当前稿中参数更宽、但需要 degree 叙述和扰动逼近的 saddle family。它同时满足自然来源、全域完整 coverage、完整零集、真残差和严格同 oracle 优势，证明更短，量词更容易逐根审计。
+上游应分成两个层次。先保留一个真正从原始数据编译 coverage、true EB、完整 profile 和 stay gate 的相对线性多值 compiler。再把非线性旋转 VI 作为该 compiler 的自然局部实例和严格同 oracle 应用。这样不会把 profile 后端误写成 coverage theorem，也不会让 strict-gain application 承担多值 coverage 的全部工作。
 
-### 5.1 原始模型和全域覆盖
+### 5.1 原始相对线性多值 compiler
+
+令 `X=R^n`，`F(y)=Dy+E(y)`，其中每个 `E(y)` 是非空紧凸集且上半连续，并满足
+\[
+ E(y)\subseteq\varepsilon\|y\|\mathbb B.
+\]
+给定步长 `lambda`，定义
+\[
+ \alpha=\sigma_{\min}(I+\lambda D)-\lambda\varepsilon,
+ \quad
+ \delta=\sigma_{\min}(D)-\varepsilon,
+ \quad
+ M=\|D\|+\varepsilon.
+\]
+保留可审计门
+\[
+ \delta>0,\qquad \alpha>1.
+\]
+
+主稿必须新增下面的 compiler theorem。它把 coverage、true residual、profile 和轨道后端的依赖关系分开。
+
+```latex
+\begin{theorem}[Complete raw compiler]
+Under the preceding assumptions, $J_\lambda(x)=(I+\lambda F)^{-1}(x)$
+is nonempty and compact for every $x\in\mathbb R^n$, and
+$\operatorname{zer}F=\{0\}$. For every $y\in J_\lambda(x)$ and every
+$w\in F(y)$ used by the proximal equation,
+\[
+ \|w\|\ge\delta\|y\|,
+ \qquad
+ \|y\|\le\alpha^{-1}\|x\|,
+ \qquad
+ \|x-y\|\le\beta_0\|x\|,
+\]
+where $\beta_0=\min\{1+\alpha^{-1},\lambda M\alpha^{-1}\}$.
+Consequently every complete selection satisfies
+\[
+ \|x^{k+1}\|\le\alpha^{-1}\|x^k\|,
+ \qquad
+ \sum_{k\ge0}\|x^{k+1}-x^k\|
+ \le\frac{\beta_0}{1-\alpha^{-1}}\|x^0\|.
+\]
+For nonstationary outputs the exact zero-target distance profile is affine,
+and the residual error bound is the true full-fiber bound
+\[
+ d(y,\operatorname{zer}F)\le\delta^{-1}r_F(y),
+ \qquad r_F(y)=\inf_{w\in F(y)}\|w\|.
+\]
+\end{theorem}
+```
+
+证明中新增 Kakutani 段落，而不是只写“Brouwer supplies existence”。令 `V=I+lambda D`，在半径
+\[
+ R_x=\frac{\|V^{-1}\|\|x\|}{1-\lambda\varepsilon\|V^{-1}\|}
+\]
+的球上取
+\[
+ \Phi_x(y)=V^{-1}(x-\lambda E(y)).
+\]
+上半连续紧凸值和 `Phi_x(B_R) subseteq B_R` 给出不动点。对任意根再用
+\[
+ \|x\|\ge(\sigma_{\min}(V)-\lambda\varepsilon)\|y\|=\alpha\|y\|
+\]
+得到全部输出的根界和 compact fiber。对所有 `w in F(y)` 使用
+\[
+ \|w\|\ge(\sigma_{\min}(D)-\varepsilon)\|y\|=\delta\|y\|
+\]
+得到 true residual，而不是选中支残差。
+
+这条 theorem 是上游编译接口，不是本文的 strict-gain application。它只在列出的原始数据类上提供完整 coverage。若把 `E` 设为空或只给一个观察到的 graph branch，不能沿用该 theorem。
+
+### 5.2 原始模型和全域覆盖
 
 在 `X=R^2` 取
 \[
@@ -254,6 +325,18 @@ is strictly increasing from $0$ to $+\infty$.
  {(1+\lambda g)^2+(\lambda\gamma)^2}x.
 \]
 这不是把管外关系设为空，也不依赖事后选择某个 graph branch。
+
+若要把它逐项接到 5.1 的 raw compiler，在半径 `Rbar` 的工作球上取
+\[
+ D=\mu I+\gamma R,\qquad \varepsilon=\beta\bar R^2,
+\]
+从而
+\[
+ \delta=\sqrt{\mu^2+\gamma^2}-\beta\bar R^2,qquad
+ \alpha=\sqrt{(1+\lambda\mu)^2+(\lambda\gamma)^2}
+          -\lambda\beta\bar R^2.
+\]
+只要 `delta>0`、`alpha>1`，raw compiler 给出所有根的 true EB、工作球内 coverage 和 stay gate `||x|| <= alpha Rbar`。在这个 VI 中，径向方程又额外给出全域唯一 coverage，所以正文应明确区分两件事。局部 raw compiler 是从原始数据自动生成的通用接口，全域径向公式是该自然模型的 stronger direct certificate。
 
 ### 5.2 从原始模型逐边编译到 profile
 
