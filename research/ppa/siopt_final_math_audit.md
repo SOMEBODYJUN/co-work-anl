@@ -304,3 +304,7 @@ Residual-only、angle-only 和 joint 三个“最小步长”均针对目标收�
 若 `admissible profile class` 仍仅指第 149 行抽象的 H-profile 类，则 sharpness 句的实际闭凸生成类仍可能为空，A3 仍是 fatal。建议在第 168 或第 173 行直接写 `the nonempty finite-dimensional closed-convex distance-profile class`，并将 `z_R\le L+A` 作为构造域条件。这样无需依赖读者解释 `admissible` 的指代。
 
 当前 coverage 的 `G_t-x` 平移修复、`0<r<1` 域限制和 angle-only 二次下界已逐项复核通过。非线性旋转 VI 命题继续为 PASS。
+
+### F1. 取等句的剩余量词建议
+
+即使 profile 类非空，主定理第 173 行的 “each branch is attainable” 不应理解成同一组固定参数下两个支都各自取等。若 `z_E>z_R`，能量支是 active branch，强制 root equality 的 `Q=z_R^2` 与能量不等式要求的 `Q\ge z_E^2` 冲突。当前第 204--213 行实际上已经按 `z_E\ge z_R` 和 `z_R>z_E` 只构造 active branch。建议正文将该句改成 “the active branch is attained in its corresponding parameter region”。这属于可局部修复的量词表述问题。
