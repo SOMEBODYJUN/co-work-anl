@@ -10,7 +10,7 @@
 - `GRAPH.md` / `graph.json`：Main Agent 原生图编排及节点交接。
 - `DATA_TOOLS.md`：实际数据库查询、写入和导出接口。
 - `knowledge.py` / `schema.sql`：SQLite 数据工具，Python 3.10+ 标准库。
-- `packet.py` / `cognition_packet.md`：每轮 Research/Review 的确定性上下文包。它注入认知传承和角色提示词，不调用模型；主机原生 Agent 读取生成的 `packets/<role>/context.md`。
+- `packet.py` / `cognition_packet.md`：每轮 Research/Review 的分层认知上下文包。它注入01+02+05+WORK_A_DRAFT核心正文、06现实推断补充、03的101项导航索引、04的历史入口和A实际运行资产，不调用模型；03/04大原文按需从文件回读。主机原生 Agent 读取生成的 `packets/<role>/context.md`。
 - `prompts/`：完整的七份角色提示词。
 - `WORKSPACE.md` / `WORKER_B_PAUSE.md`：项目接续和资产保留。
 - `TEST_REPORT.md` / `tests/`：工程验证与运行方法。

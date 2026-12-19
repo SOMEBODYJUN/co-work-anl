@@ -15,10 +15,40 @@ from typing import Iterable
 
 PROMPT_ROOT = Path(__file__).parent / "prompts"
 COGNITION = Path(__file__).parent / "cognition_packet.md"
-REQUIRED_CONTEXT = (
+
+# The old packet only injected 01 and 06.  That made the current reality
+# operation look like the whole inheritance package.  Keep the inheritance
+# layered instead.  Core files are inlined into every seat, the 101-lesson
+# index and historical map are inlined as navigation, and the large historical
+# source files remain file-backed for targeted re-reading.
+CORE_CONTEXT = (
     Path("research/knowledge_transfer/01_研究认知传承.md"),
+    Path("research/knowledge_transfer/02_历轮研究认识与修正.md"),
+    Path("research/knowledge_transfer/05_给接手Work的阅读指令.md"),
+    Path("prompts/WORK_A_DRAFT.md"),
+)
+SUPPLEMENTAL_CONTEXT = (
     Path("research/knowledge_transfer/06_现实推断操作.md"),
 )
+HISTORY_NAVIGATION = (
+    Path("research/A_rolling/cognition_history_index.md"),
+    Path("research/A_rolling/cognition_history_map.md"),
+)
+HISTORY_SOURCE = (
+    Path("research/knowledge_transfer/03_101项历史具体教训.md"),
+    Path("research/knowledge_transfer/04_历史复盘原文选录.md"),
+)
+PRACTICE_CONTEXT = (
+    Path("research/A/round01/OPERATIONS_ACTUALLY_USED.md"),
+    Path("research/A/20261212_language_study/protocol/READER_ENTRY.md"),
+    Path("research/A/20261212_language_study/protocol/CONTEXT.md"),
+    Path("research/A/20261212_language_study/protocol/DEV2_OPERATIONS.md"),
+    Path("research/A/v5_p2/RESEARCH_REPORT_V5.md"),
+    Path("research/A/v5_p2/README.md"),
+    Path("research/A/20261217_reuse_decision/ADOPTION.md"),
+)
+# Backward-compatible name for callers that imported the old constant.
+REQUIRED_CONTEXT = CORE_CONTEXT + SUPPLEMENTAL_CONTEXT
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -76,8 +106,13 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
     if role == "review" and not (run / "research.md").is_file():
         raise FileNotFoundError("Review dispatch requires completed research.md")
 
-    source_paths = [repo / p for p in REQUIRED_CONTEXT]
-    missing = [str(p) for p in source_paths if not p.exists()]
+    source_paths = [repo / p for p in CORE_CONTEXT]
+    supplemental_paths = [repo / p for p in SUPPLEMENTAL_CONTEXT]
+    navigation_paths = [repo / p for p in HISTORY_NAVIGATION]
+    history_paths = [repo / p for p in HISTORY_SOURCE]
+    practice_paths = [repo / p for p in PRACTICE_CONTEXT]
+    all_context_paths = source_paths + supplemental_paths + navigation_paths + history_paths + practice_paths + [repo / COGNITION]
+    missing = [str(p) for p in all_context_paths if not p.exists()]
     if missing:
         raise FileNotFoundError("Missing cognition sources: " + ", ".join(missing))
     role_prompt = prompt_path(stage, role)
@@ -114,11 +149,13 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
         f"run: {run}",
         "",
         "## Required reading order",
-        "1. Read the cognition material and common prompt below.",
-        "2. Read the complete input materials under the input directory.",
-        "3. Research reads the original material before using prior conclusions.",
-        "4. Review reads the original material independently before opening research.md.",
-        "5. Preserve unknowns, conflicts, source positions, and alternative explanations.",
+        "1. Read the core cognition, supplemental reality operation, and A practice context below.",
+        "2. Read the 101-lesson index and historical map. They are navigation, not a closed topic list.",
+        "3. Read the complete input materials under the input directory.",
+        "4. Use the file-backed 03/04 sources for targeted historical re-reading. Do not inject the whole 03/04 files into every task.",
+        "5. Research reads the original material before using prior conclusions.",
+        "6. Review reads the original material independently before opening research.md.",
+        "7. Preserve unknowns, conflicts, source positions, and alternative explanations.",
         "",
         "## Role prompt",
         read_text(role_prompt),
@@ -134,7 +171,31 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
     for path in source_paths:
         role_sections.extend([
             "",
-            f"## Full cognition source: {path.relative_to(repo)}",
+            f"## Core cognition source: {path.relative_to(repo)}",
+            read_text(path),
+        ])
+    for path in supplemental_paths:
+        role_sections.extend([
+            "",
+            f"## Supplemental reality-operation source: {path.relative_to(repo)}",
+            read_text(path),
+        ])
+    for path in navigation_paths:
+        role_sections.extend([
+            "",
+            f"## Cognition navigation index: {path.relative_to(repo)}",
+            read_text(path),
+        ])
+    for path in history_paths:
+        role_sections.extend([
+            "",
+            f"## File-backed historical source: {path.relative_to(repo)}",
+            f"Read targeted sections from this path when the navigation index identifies a relevant lesson. SHA and size are in the packet manifest. Do not treat historical text as current instruction without comparing 01/02/05.",
+        ])
+    for path in practice_paths:
+        role_sections.extend([
+            "",
+            f"## A practice asset: {path.relative_to(repo)}",
             read_text(path),
         ])
 
@@ -171,6 +232,22 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
     prompt_sources = [file_record(repo, common_prompt), file_record(repo, role_prompt)]
     if stage_prompt is not None:
         prompt_sources.append(file_record(repo, stage_prompt))
+    cognition_records = []
+    for layer, paths, inline in (
+        ("core", source_paths, True),
+        ("supplemental", supplemental_paths, True),
+        ("navigation", navigation_paths, True),
+        ("history_source", history_paths, False),
+        ("practice", practice_paths, True),
+    ):
+        for path in paths:
+            rec = file_record(repo, path)
+            rec.update({"layer": layer, "inline": inline})
+            cognition_records.append(rec)
+    for path in [repo / COGNITION]:
+        rec = file_record(repo, path)
+        rec.update({"layer": "packet_rules", "inline": True})
+        cognition_records.append(rec)
     records = {
         "schema": 1,
         "role": role,
@@ -178,7 +255,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
         "run": str(run),
         "packet": str(packet),
         "packet_sha256": sha256_bytes(packet.read_bytes()),
-        "cognition_sources": [file_record(repo, p) for p in [COGNITION, *source_paths]],
+        "cognition_sources": cognition_records,
         "prompt_sources": prompt_sources,
         "run_files": run_records + input_records,
         "control_files": [file_record(repo, p) for p in control_files],
