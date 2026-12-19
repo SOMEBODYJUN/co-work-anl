@@ -24,7 +24,7 @@
 
 1. **双重 journal 损坏可被当成空 journal。** `Read` 在主文件解析失败后尝试 `.bak`，备份解析失败或不存在时无条件 `return nil, nil`。`Append` 也将不存在备份解释成空历史。主文件和备份都损坏时必须拒绝、保留 `unknown`，或返回可核对的损坏状态，不能静默从 sequence 1 继续写。
 
-2. **journal kind/status 仍可矛盾。** `JournalCommit` 只要求结果非空且 `Status == confirmed`，却不拒绝同时携带 `Intent`。`JournalRecovery` 不约束载荷、intent 或 result。`JournalRollback` 和 `JournalUnknown` 也没有统一的 kind 与 payload 互斥规则，恢复器无法只凭记录类型判断提交、补偿或未知事实。
+2. **journal kind/status 仍可矛盾。** `JournalCommit` 只要求结果非空且 `Status == confirmed`，却不拒绝同时携带 `Intent`。`JournalRecovery` 虽要求 unknown result，却不约束载荷、intent 或提交核对字段。`JournalRollback`、`JournalCommit` 和 `JournalUnknown` 也没有统一的 kind 与 intent/payload 互斥规则，恢复器无法只凭记录类型判断提交、补偿或未知事实。
 
 3. **journal lock 没有崩溃恢复语义。** `.lock` 目录能够阻止常规并发，但进程在持锁时崩溃会遗留目录并永久返回 `ErrJournalBusy`。锁目录没有 owner、时间戳或可验证 lease，也没有安全的 stale-lock 恢复路径。这个阻断需要明确“只读 unknown”或带 owner 证明的恢复，而不是依赖人工删除。
 
@@ -32,11 +32,13 @@
 
 5. **lease revoke 不是持久化或服务端共享身份。** 新的 `leaseRevocation` 只在内存中通过指针共享，JSON 序列化、重启或重新加载后撤销状态消失。它也没有 owner nonce、account epoch 快照或恢复核对接口，因此不能证明旧 lease 在进程边界之后仍被撤销。
 
-6. **account epoch 仍不是服务端发行身份。** `OperationContext.AccountEpoch` 是可序列化的普通字符串，没有服务器快照、取消 context 的双重匹配、presence 或 lock/setKey 桥接。调用方可以构造任意字符串，源码没有 admission 入口把它重建为当前服务端 epoch。
+6. **account epoch 仍不是服务端发行身份。** `OperationContext.AccountEpoch` 是可序列化的普通字符串，没有服务器 current snapshot、presence 或 lock/setKey 桥接。虽然新增了 `AccountEpochSnapshot`，`Check` 只比较 ID 和传入 context 是否未取消，没有证明传入 context 是快照中同一解锁周期的取消信号。调用方可以构造任意字符串或另一个未取消 context，源码没有 admission 入口把它重建为当前服务端 epoch。
 
-7. **payload 完整性和 marshal 错误未封闭。** `Payload` 没有单独的长度或内容校验，`journalHash` 和写入循环忽略 `json.Marshal` 错误。非法 `json.RawMessage` 可能生成错误 hash 或空写入，直到后续读取才失败。失败应在提交前拒绝并进入明确的恢复状态。
+7. **备份替换仍有双损坏窗口。** 当主文件损坏但 `.bak` 有效时，`Append` 先从有效备份恢复数据，却在替换时把损坏的主文件复制到 `.bak`，再重命名新临时文件。两次替换之间崩溃会留下主、备都不可恢复。恢复顺序必须保留最后一个可验证副本。
 
-8. **共享原语尚未接入真实副作用。** 新文件没有被项目保存/移除、Codex/terminal、CLI、browser 或 guest 入口引用。当前无法证明 admission、before-effect、before-result 使用同一个不可变 context，也无法证明副作用后 journal、连接或 epoch 失效会落到 `unknown`。
+8. **payload 完整性和 marshal 错误未封闭。** `Payload` 没有单独的长度或内容校验，`journalHash` 和写入循环忽略 `json.Marshal` 错误。非法 `json.RawMessage` 可能生成错误 hash 或空写入，直到后续读取才失败。失败应在提交前拒绝并进入明确的恢复状态。
+
+9. **共享原语尚未接入真实副作用。** 新文件没有被项目保存/移除、Codex/terminal、CLI、browser 或 guest 入口引用。当前无法证明 admission、before-effect、before-result 使用同一个不可变 context，也无法证明副作用后 journal、连接或 epoch 失效会落到 `unknown`。
 
 ## 放行条件
 
