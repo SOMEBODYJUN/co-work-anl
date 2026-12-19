@@ -26,7 +26,7 @@ Terminal、browser tab、upload、download、native action、account mutation、
 
 ### 代次与租约
 
-环境停止、重启、窗口切换、账号锁、代理暂停、tab 关闭和连接重建都会撤销旧 lease 并递增代次。输入、粘贴、上传完成、终端 stop、浏览器 activate 和 job 完成回执必须匹配代次。切换时对所有按下的键发送 `keyUp`，旧 WebSocket、SSH 和 SSE 不能继续接收新动作。
+环境停止、重启、账号锁、代理暂停、tab 关闭和连接重建会撤销对应旧 lease 并递增相应代次。普通 pane 隐藏或切换只递增 `viewer_generation`、降低刷新频率并保留仍需继续的传输；只有真正的 connection 重建、operation 取消或 target 变更才撤销副作用。输入、粘贴、上传完成、终端 stop、浏览器 activate 和 job 完成回执必须匹配正确层级的代次。切换时对所有按下的键发送 `keyUp`，旧 WebSocket、SSH 和 SSE 不能继续接收新动作。
 
 ## 代理、IP 与沙盒整合方案
 
