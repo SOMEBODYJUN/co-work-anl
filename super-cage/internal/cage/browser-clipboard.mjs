@@ -47,6 +47,7 @@ export class BrowserClipboard {
     Object.assign(this, { cdp, onCopy, includeChanges, source });
     this.sessions = new Map();
     this.copyContexts = new Map();
+    this.sourceGeneration = 0;
   }
 
   async attach(sessionId, tabId) {
@@ -101,21 +102,57 @@ export class BrowserClipboard {
 
   async #source() {
     if (!this.sourceReady) {
+      const generation = this.sourceGeneration;
       this.sourceReady = (async () => {
         if (!this.source) throw new Error("Clipboard change source unavailable");
-        const session = await this.source();
-        const name = randomBytes(16).toString("hex"), token = randomBytes(32).toString("hex");
-        await this.cdp("Runtime.enable", {}, session);
-        await this.cdp("Runtime.addBinding", { name }, session);
-        await this.cdp("Emulation.setFocusEmulationEnabled", { enabled: true }, session);
-        const installed = await this.cdp("Runtime.evaluate", {
-          expression: `(${observeClipboard})(${JSON.stringify(name)},${JSON.stringify(token)},${this.includeChanges})`, returnByValue: true,
-        }, session);
-        if (installed.result?.value !== true) throw new Error("Native clipboard change notifications unavailable");
-        this.clipboardSource = { session, name, token };
-      })().catch(error => { this.sourceReady = undefined; throw error; });
+        let dispose, disposed = false;
+        const release = async () => {
+          if (disposed) return;
+          disposed = true;
+          await dispose?.();
+        };
+        try {
+          const created = await this.source();
+          const session = typeof created === "string" ? created : created?.session;
+          dispose = typeof created === "string" ? undefined : created?.dispose;
+          if (typeof session !== "string" || generation !== this.sourceGeneration) {
+            await release();
+            throw new Error("Clipboard change source was replaced");
+          }
+          const name = randomBytes(16).toString("hex"), token = randomBytes(32).toString("hex");
+          await this.cdp("Runtime.enable", {}, session);
+          await this.cdp("Runtime.addBinding", { name }, session);
+          await this.cdp("Emulation.setFocusEmulationEnabled", { enabled: true }, session);
+          const installed = await this.cdp("Runtime.evaluate", {
+            expression: `(${observeClipboard})(${JSON.stringify(name)},${JSON.stringify(token)},${this.includeChanges})`, returnByValue: true,
+          }, session);
+          if (installed.result?.value !== true) throw new Error("Native clipboard change notifications unavailable");
+          if (generation !== this.sourceGeneration) {
+            await release();
+            throw new Error("Clipboard change source was replaced");
+          }
+          this.clipboardSource = { session, name, token, dispose };
+        } catch (error) {
+          await release().catch(() => {});
+          throw error;
+        }
+      })().catch(error => {
+        if (generation === this.sourceGeneration) this.sourceReady = undefined;
+        throw error;
+      });
     }
     return this.sourceReady;
+  }
+
+  #resetSource() {
+    this.sourceGeneration++;
+    const previous = this.clipboardSource;
+    this.clipboardSource = undefined;
+    this.sourceReady = undefined;
+    this.receipt = undefined;
+    // Permit the next context update to rebuild the hidden source.
+    this.available = undefined;
+    try { void Promise.resolve(previous?.dispose?.()).catch(() => {}); } catch {}
   }
 
   async setContext(id, context) {
@@ -159,6 +196,11 @@ export class BrowserClipboard {
 
   event(event) {
     const p = event.params || {};
+    if (this.clipboardSource?.session === event.sessionId &&
+        ["Inspector.detached", "Runtime.executionContextDestroyed", "Target.targetDestroyed"].includes(event.method)) {
+      this.#resetSource();
+      return;
+    }
     if (event.method === "Runtime.bindingCalled" && this.clipboardSource?.session === event.sessionId && p.name === this.clipboardSource.name) {
       if (typeof p.payload !== "string" || p.payload.length > 6 * 65536 + 200) return;
       try {

@@ -132,3 +132,21 @@ test("unavailable native notifications leave ordinary input usable", async () =>
   assert.equal(observer.available, false);
   assert.equal(observer.copyContexts.get("tab"), "context");
 });
+
+test("a lost hidden clipboard source is rebuilt on the next context update", async () => {
+  let created = 0, disposed = 0;
+  const observer = new BrowserClipboard(async () => ({ result: { value: true } }), () => {}, {
+    source: async () => {
+      const session = `source-${++created}`;
+      return { session, dispose: () => { disposed++; } };
+    },
+  });
+  await observer.attach("session", "tab");
+  await observer.setContext("tab", "context-a");
+  assert.equal(observer.clipboardSource.session, "source-1");
+  observer.event({ sessionId: "source-1", method: "Inspector.detached", params: {} });
+  assert.equal(observer.clipboardSource, undefined);
+  await observer.setContext("tab", "context-b");
+  assert.equal(observer.clipboardSource.session, "source-2");
+  assert.equal(disposed, 1);
+});

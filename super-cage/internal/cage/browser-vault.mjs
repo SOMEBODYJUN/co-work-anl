@@ -186,16 +186,26 @@ export class BrowserVault {
             Object.assign(result, value);
         } catch {}
       }));
-      result.candidates = [...this.pending.values()].map(({ expires, ...value }) => value);
+      // A candidate belongs to the tab that submitted the login. Returning
+      // every tab's pending candidate lets a stale UI or a direct request act
+      // on another tab after focus changes.
+      result.candidates = [...this.pending.values()]
+        .filter(value => value.tab === input.tab)
+        .map(({ expires, ...value }) => value);
       return result;
     }
     if (!this.lease || input.lease !== this.lease) throw new Error("保险箱已锁定，请重试");
     if (input.action === "candidate") {
       const value = this.pending.get(input.candidate);
-      if (!value) throw new Error("登录记录已过期，请重新登录");
+      if (!value || value.tab !== input.tab) throw new Error("登录记录已过期，请重新登录");
       return value;
     }
-    if (input.action === "dismiss") { this.pending.delete(input.candidate); return { ok: true }; }
+    if (input.action === "dismiss") {
+      const value = this.pending.get(input.candidate);
+      if (!value || value.tab !== input.tab) throw new Error("登录记录已过期，请重新登录");
+      this.pending.delete(input.candidate);
+      return { ok: true };
+    }
     if (input.action === "fill") {
       const entry = [...this.sessions.values()].find(value => value.tab === input.tab);
       if (!entry || input.tab !== this.active() || (this.tab(input.tab)?.login || this.tab(input.tab)?.incognito)) throw new Error("当前网页已切换");

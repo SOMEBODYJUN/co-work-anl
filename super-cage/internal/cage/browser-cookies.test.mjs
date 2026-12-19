@@ -43,3 +43,16 @@ test('vault never attaches credential observers to private or authorization tabs
     await assert.rejects(vault.request({ action: 'fill', lease: 'f'.repeat(64), tab: 'tab' }), /网页已切换/);
   }
 });
+
+test('vault candidates stay bound to their submitting tab', async () => {
+  const vault = new BrowserVault({ cdp: async () => ({ result: { value: null } }), active: () => 'tab-a', tab: () => ({}) });
+  vault.lease = 'f'.repeat(64);
+  vault.deadline = Date.now() + 10_000;
+  vault.pending.set('a', { id: 'a', tab: 'tab-a', origin: 'https://a.example', username: 'a', password: 'secret', expires: Infinity });
+  vault.pending.set('b', { id: 'b', tab: 'tab-b', origin: 'https://b.example', username: 'b', password: 'secret', expires: Infinity });
+  const state = await vault.request({ action: 'status', lease: 'f'.repeat(64), tab: 'tab-a' });
+  assert.deepEqual(state.candidates.map(value => value.id), ['a']);
+  await assert.rejects(vault.request({ action: 'candidate', lease: 'f'.repeat(64), tab: 'tab-a', candidate: 'b' }), /已过期/);
+  await assert.rejects(vault.request({ action: 'dismiss', lease: 'f'.repeat(64), tab: 'tab-a', candidate: 'b' }), /已过期/);
+  assert.equal(vault.pending.has('b'), true);
+});

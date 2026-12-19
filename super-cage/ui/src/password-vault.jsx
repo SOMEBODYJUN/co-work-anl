@@ -73,9 +73,9 @@ export function BrowserVaultBar({ tab, vault, onManage, ready, menu = false }) {
         <span>{candidate.origin} · {candidate.username || "未填写用户名"}</span>
         <small>请确认网站登录成功后保存。</small></div>
       <div className="vault-actions">
-        <button className="primary" disabled={busy} onClick={() => run({ action: "save", candidate: candidate.id }, "密码已保存")}>{candidate.update ? "更新密码" : "保存密码"}</button>
-        <button disabled={busy} onClick={() => run({ action: "dismiss", candidate: candidate.id }, "")}>暂不保存</button>
-        <button className="text-button" disabled={busy} onClick={() => run({ action: "never", candidate: candidate.id }, "此网站不再提示保存")}>此网站不再提示</button>
+        <button className="primary" disabled={busy} onClick={() => run({ action: "save", tab: tab.id, candidate: candidate.id }, "密码已保存")}>{candidate.update ? "更新密码" : "保存密码"}</button>
+        <button disabled={busy} onClick={() => run({ action: "dismiss", tab: tab.id, candidate: candidate.id }, "")}>暂不保存</button>
+        <button className="text-button" disabled={busy} onClick={() => run({ action: "never", tab: tab.id, candidate: candidate.id }, "此网站不再提示保存")}>此网站不再提示</button>
       </div>
     </div>}
     {open && <div className="vault-picker" role="region" aria-label="当前网站的密码">

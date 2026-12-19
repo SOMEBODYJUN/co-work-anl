@@ -3,6 +3,8 @@ import { mkdir, open, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 
 export const uploadLimit = 2 * 1024 * 1024 * 1024;
+export const retainedUploadTtl = 10 * 60 * 1000;
+export const retainedUploadLimit = 8;
 export const validFileName = (name) =>
   typeof name === "string" &&
   name.length > 0 &&
@@ -12,12 +14,36 @@ export const validFileName = (name) =>
   ![".", ".."].includes(name);
 
 export class UploadManager {
-  constructor({ directory, cdp, changed = () => {} }) {
+  constructor({ directory, cdp, changed = () => {}, now = () => Date.now(), retainedTtl = retainedUploadTtl,
+    retainedLimit = retainedUploadLimit }) {
     this.directory = directory;
     this.cdp = cdp;
     this.changed = changed;
+    this.now = now;
+    this.retainedTtl = retainedTtl;
+    this.retainedLimit = retainedLimit;
     this.requests = new Map();
     this.retained = new Map();
+    this.retainedAt = new Map();
+    this.retentionTimer = setInterval(() => this.pruneRetained(), 60_000);
+    this.retentionTimer.unref?.();
+  }
+
+  pruneRetained(now = this.now()) {
+    for (const [tabId, ids] of this.retained) {
+      const keep = ids.filter(id => now - (this.retainedAt.get(id) ?? now) < this.retainedTtl);
+      while (keep.length > this.retainedLimit) {
+        const id = keep.shift();
+        this.retainedAt.delete(id);
+        void rm(join(this.directory, id), { recursive: true, force: true }).catch(() => {});
+      }
+      for (const id of ids) if (!keep.includes(id)) {
+        this.retainedAt.delete(id);
+        void rm(join(this.directory, id), { recursive: true, force: true }).catch(() => {});
+      }
+      if (keep.length) this.retained.set(tabId, keep);
+      else this.retained.delete(tabId);
+    }
   }
 
   async opened(tabId, sessionId, event) {
@@ -38,6 +64,7 @@ export class UploadManager {
   }
 
   snapshot() {
+    this.pruneRetained();
     return [...this.requests.values()].map(({ id, tabId, multiple, kind }) => ({
       id,
       tabId,
@@ -112,6 +139,7 @@ export class UploadManager {
   }
 
   async finish(id) {
+    this.pruneRetained();
     const request = this.request(id);
     if (request.busy || !request.files.length)
       throw new Error("请先选择并传递文件");
@@ -153,6 +181,8 @@ export class UploadManager {
       const retained = this.retained.get(request.tabId) || [];
       retained.push(id);
       this.retained.set(request.tabId, retained);
+      this.retainedAt.set(id, this.now());
+      this.pruneRetained();
       this.changed();
       return { ok: true };
     } catch (error) {
@@ -178,6 +208,7 @@ export class UploadManager {
           recursive: true,
           force: true,
         }).catch(() => {});
+      for (const id of this.retained.get(tabId) || []) this.retainedAt.delete(id);
       this.retained.delete(tabId);
     }
   }

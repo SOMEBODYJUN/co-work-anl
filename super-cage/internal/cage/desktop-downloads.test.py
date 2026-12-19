@@ -123,6 +123,24 @@ class DesktopDownloadsTests(unittest.TestCase):
         self.assertTrue(self.manager.records[record['id']]['retryable'])
         self.manager.persist = original
 
+    def test_saved_source_expires_after_retention_window(self):
+        clock = [100.0]
+        manager = downloads.Downloads(self.root / 'expiring', str(self.workspace), copy.copy_to_workspace,
+                                      now=lambda: clock[0], source_ttl=10)
+        target = Path(manager.begin('expire.txt'))
+        target.write_bytes(b'private staging bytes')
+        for _ in range(50):
+            if manager.snapshot() and manager.snapshot()[0]['state'] == 'saved':
+                break
+            threading.Event().wait(.02)
+        item = manager.snapshot()[0]
+        self.assertEqual(item['state'], 'saved')
+        self.assertTrue(target.exists())
+        clock[0] += 11
+        expired = manager.snapshot()[0]
+        self.assertFalse(target.exists())
+        self.assertFalse(expired.get('sourceRetained', True))
+
     def test_invalid_names_and_symlinks_never_copy_arbitrary_files(self):
         for name in ['', '..', '../secret', 'a/b', 'a\\b', 'a\x00b', 'a\nb']:
             with self.assertRaises(ValueError): self.manager.begin(name)

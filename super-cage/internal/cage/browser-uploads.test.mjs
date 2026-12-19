@@ -105,3 +105,33 @@ test("drop coordinates follow page scrolling while the upload is being selected"
   assert.equal(drops[0][1].x, 50);
   assert.equal(drops[0][1].y, 30);
 });
+
+test("retained upload bytes expire and remain bounded per tab", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "cage-uploads-retained-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  let now = 1_000;
+  const manager = new UploadManager({
+    directory,
+    now: () => now,
+    retainedTtl: 100,
+    retainedLimit: 1,
+    cdp: async () => ({}),
+  });
+  async function complete(tab, name) {
+    await manager.opened(tab, `session-${tab}`, { backendNodeId: tab, mode: "selectMultiple" });
+    const id = manager.snapshot()[0].id;
+    await manager.receive(id, name, Readable.from([Buffer.from(name)]));
+    await manager.finish(id);
+    return id;
+  }
+  const first = await complete("tab-1", "one.txt");
+  const firstPath = join(directory, first, "");
+  await complete("tab-2", "two.txt");
+  assert.equal(manager.retained.get("tab-1").length, 1);
+  now += 101;
+  manager.snapshot();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(manager.retained.has("tab-1"), false);
+  assert.equal(manager.retained.has("tab-2"), false);
+  await assert.rejects(stat(firstPath));
+});

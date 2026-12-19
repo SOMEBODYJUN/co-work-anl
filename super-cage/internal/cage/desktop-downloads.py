@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import re
 import select
+import shutil
 import stat
 import struct
 import threading
+import time
 import uuid
 
 
@@ -19,8 +21,12 @@ def valid_name(name):
 
 
 class Downloads:
-    def __init__(self, directory, workspace, copier):
+    source_ttl = 10 * 60
+
+    def __init__(self, directory, workspace, copier, now=None, source_ttl=None):
         self.directory, self.workspace, self.copier = Path(directory), workspace, copier
+        self.now = now or time.time
+        self.source_ttl = self.source_ttl if source_ttl is None else source_ttl
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.manifest = self.directory / 'state.json'
         self.lock = threading.RLock()
@@ -36,6 +42,8 @@ class Downloads:
                     continue
                 if item['state'] in ('downloading', 'saving'):
                     item.update(state='failed', error='下载或保存被中断；已完整写入的文件可重试保存。')
+                if item['state'] == 'saved' and not item.get('sourceExpiresAt'):
+                    item['sourceExpiresAt'] = self.now() + self.source_ttl
                 item['retryable'] = bool(item.get('complete') and self.source(item).is_file()
                                          and item['state'] == 'failed')
                 self.records[item['id']] = item
@@ -59,8 +67,28 @@ class Downloads:
 
     def snapshot(self):
         with self.lock:
+            self.cleanup_sources()
             return [{key: value for key, value in item.items() if key not in ('sourceName', 'complete')}
                     for item in reversed(list(self.records.values()))]
+
+    def cleanup_sources(self):
+        changed = False
+        now = self.now()
+        for item in self.records.values():
+            expires = item.get('sourceExpiresAt')
+            if item.get('state') != 'saved' or not isinstance(expires, (int, float)) or now < expires:
+                continue
+            shutil.rmtree(self.source(item).parent, ignore_errors=True)
+            item['sourceExpiresAt'] = 0
+            item['sourceRetained'] = False
+            changed = True
+        if changed:
+            try:
+                self.persist()
+            except OSError:
+                # The source is already gone. Keep the in-memory expiry marker
+                # and let the next normal mutation retry the manifest write.
+                pass
 
     def host_visible_path(self, path):
         """Translate retained SaveFile staging locations to the published file."""
@@ -77,6 +105,7 @@ class Downloads:
         if not valid_name(name):
             raise ValueError('下载文件名无效')
         with self.lock:
+            self.cleanup_sources()
             if sum(item['state'] in ('downloading', 'saving') for item in self.records.values()) >= 50:
                 raise ValueError('同时下载的文件过多，请等待下载完成')
             key = str(uuid.uuid4())
@@ -160,7 +189,8 @@ class Downloads:
                     os.close(source)
             with self.lock:
                 item.update(state='saved', path=result['path'], name=result['name'],
-                            receivedBytes=result['bytes'], totalBytes=result['bytes'], retryable=False)
+                            receivedBytes=result['bytes'], totalBytes=result['bytes'], retryable=False,
+                            sourceExpiresAt=self.now() + self.source_ttl, sourceRetained=True)
                 item.pop('error', None)
                 self.persist()
             # Retain the private source: applications may reuse a SaveFile URI.

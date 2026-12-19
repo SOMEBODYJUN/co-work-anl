@@ -240,7 +240,10 @@ async function clipboardSource() {
     const { sessionId } = await cdp("Target.attachToTarget", { targetId, flatten: true });
     for (let attempt = 0; attempt < 40; attempt++) {
       const ready = await cdp("Runtime.evaluate", { expression: "!!navigator.clipboard", returnByValue: true }, sessionId);
-      if (ready.result?.value) return sessionId;
+    if (ready.result?.value) return {
+      session: sessionId,
+      dispose: () => cdp("Target.disposeBrowserContext", { browserContextId }).catch(() => {}),
+    };
       await new Promise(resolve => setTimeout(resolve, 50));
     }
     throw new Error("Clipboard source page unavailable");

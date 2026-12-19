@@ -197,7 +197,7 @@ func (s *Server) vaultBrowser(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 			origin, err := vaultOrigin(candidate.Origin)
-			if err != nil || origin != candidate.Origin || candidate.ID != input.Candidate {
+			if err != nil || origin != candidate.Origin || candidate.ID != input.Candidate || candidate.Tab != input.Tab {
 				return errors.New("登录记录已失效，请重新登录")
 			}
 			if input.Action == "never" {

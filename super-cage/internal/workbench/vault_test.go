@@ -134,9 +134,9 @@ func TestVaultBrowserNeverExposesCandidatePasswordAndUsesStoredOrigin(t *testing
 		}
 		switch sent.Action {
 		case "status":
-			jsonReply(w, vaultBrowserState{Available: true, Origin: "https://mail.example.com", Document: "doc", Candidates: []vaultCandidate{{ID: "candidate", Origin: "https://mail.example.com", Username: "alice", Password: "site-secret"}}})
+			jsonReply(w, vaultBrowserState{Available: true, Origin: "https://mail.example.com", Document: "doc", Candidates: []vaultCandidate{{ID: "candidate", Tab: "tab", Origin: "https://mail.example.com", Username: "alice", Password: "site-secret"}}})
 		case "candidate":
-			jsonReply(w, vaultCandidate{ID: "candidate", Origin: "https://mail.example.com", Username: "alice", Password: "site-secret"})
+			jsonReply(w, vaultCandidate{ID: "candidate", Tab: "tab", Origin: "https://mail.example.com", Username: "alice", Password: "site-secret"})
 		default:
 			jsonReply(w, map[string]bool{"ok": true})
 		}
@@ -147,7 +147,11 @@ func TestVaultBrowserNeverExposesCandidatePasswordAndUsesStoredOrigin(t *testing
 	if w.Code != 200 || strings.Contains(w.Body.String(), "site-secret") {
 		t.Fatal("candidate leaked", w.Code)
 	}
-	w = request(s, "POST", "/api/vault/browser", s.origin, `{"action":"save","candidate":"candidate"}`, true)
+	w = request(s, "POST", "/api/vault/browser", s.origin, `{"action":"save","tab":"other-tab","candidate":"candidate"}`, true)
+	if w.Code == 200 {
+		t.Fatal("candidate from another tab was accepted")
+	}
+	w = request(s, "POST", "/api/vault/browser", s.origin, `{"action":"save","tab":"tab","candidate":"candidate"}`, true)
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
 	}
