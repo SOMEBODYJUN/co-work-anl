@@ -536,6 +536,19 @@ class CodexSessionTests(unittest.TestCase):
         self.assertTrue(kept.exists())
         self.assertEqual(sessions.purge({"thread": thread, "account": "default", "workspace": str(self.project)}), {"ok": True})
 
+    def test_purge_refuses_a_rollout_recreated_during_delete(self):
+        thread, path = self.rollout(self.turn_rows("remove me", "ok"))
+
+        def recreate(*_args, **_kwargs):
+            path.unlink()
+            path.write_text(json.dumps({"type": "session_meta", "payload": {"id": thread, "cwd": str(self.project)}}) + "\n")
+            return True
+
+        with patch.object(sessions, "codex_delete", side_effect=recreate):
+            with self.assertRaisesRegex(ValueError, "删除期间发生变化"):
+                sessions.purge({"thread": thread, "account": "default", "workspace": str(self.project)})
+        self.assertTrue(path.exists())
+
     def calls_of(self, kind=None):
         if not self.calls.exists():
             return []

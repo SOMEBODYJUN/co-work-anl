@@ -99,9 +99,31 @@ type codexAccountManager struct {
 	labelsFile os.FileInfo
 	// launchPublished is the candidate list the guest holds (agent_launch.go).
 	launchPublished string
+	// launchDirty is persisted by saveCodexAccounts until the guest confirms
+	// the new manifest and shims.  A disconnected or locked guest must not
+	// silently keep the previous account roster.
+	launchDirty     bool
 	launchMu        sync.Mutex
 	launchRunning   bool
 	launchAgain     bool
+	launchRetry     *time.Timer
+	launchRetryWait bool
+}
+
+const codexLaunchDirtyName = "codex-accounts.launch-dirty"
+
+func (s *Server) codexLaunchDirtyPath() string {
+	return filepath.Join(s.profile, codexLaunchDirtyName)
+}
+
+// The marker survives a controller restart.  It contains no account data and
+// is only a recovery hint for the next guest-ready publish.
+func (s *Server) markCodexLaunchDirty() {
+	_ = os.WriteFile(s.codexLaunchDirtyPath(), []byte("pending\n"), 0600)
+}
+
+func (s *Server) clearCodexLaunchDirty() {
+	_ = os.Remove(s.codexLaunchDirtyPath())
 }
 
 func (s *Server) loadCodexAccounts() (codexAccountList, error) {
@@ -134,6 +156,10 @@ func (s *Server) saveCodexAccounts(list codexAccountList) error {
 	if err := writePrivate(filepath.Join(s.profile, "codex-accounts.json"), list); err != nil {
 		return errors.New("Codex 账号设置未保存，请检查配置目录权限和磁盘空间")
 	}
+	s.codexAccounts.launchMu.Lock()
+	s.codexAccounts.launchDirty = true
+	s.codexAccounts.launchMu.Unlock()
+	s.markCodexLaunchDirty()
 	s.kickCodexLaunchSchedule()
 	return nil
 }

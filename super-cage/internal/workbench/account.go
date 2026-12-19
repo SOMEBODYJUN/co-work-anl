@@ -198,6 +198,12 @@ func (s *Server) accountAction(w http.ResponseWriter, r *http.Request) {
 	switch action {
 	case "create", "unlock", "device-unlock", "prepare-macos", "recovery-reset":
 		s.requestWorkbenchRuntimeRestore()
+		// Account unlock is also the lifecycle edge that releases a schedule
+		// publish suppressed while the profile was locked.  The dirty manifest
+		// is retained until the guest confirms the write.
+		if action == "unlock" || action == "device-unlock" {
+			s.kickCodexLaunchSchedule()
+		}
 	}
 	if recoveryKey != "" {
 		jsonReply(w, struct {

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -481,6 +482,19 @@ def foreign(path, thread, users, groups):
         if pid != os.getpid() and group not in groups:
             result.add(pid)
     return result
+
+
+def rollout_identity(path):
+    """Return an identity for a rollout that is safe to compare after an
+    external CLI operation.  A path alone is insufficient because Codex can
+    remove and recreate the same filename while ``codex delete`` is running."""
+    try:
+        info = path.stat(follow_symlinks=False)
+    except (FileNotFoundError, OSError):
+        return None
+    if not stat.S_ISREG(info.st_mode):
+        return None
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
 
 
 def rollouts(home):
@@ -1425,6 +1439,13 @@ def purge_admitted(request, account, home, thread, connection, deadline):
     thread = thread or state.get("thread_id", "")
     path = find_rollout(home, thread) if thread else None
     if path is not None:
+        # Keep the exact file identity from the admission check.  The Codex
+        # CLI may remove this path and an external TUI may recreate it while
+        # ``delete`` is running.  Never unlink a replacement or a file that
+        # changed underneath us.
+        identity = rollout_identity(path)
+        if identity is None:
+            raise ValueError("会话历史文件不是普通文件，请稍后重试")
         meta = head(path)
         if not meta or meta["id"] != thread or not within(meta["cwd"], request["workspace"]):
             raise ValueError("会话历史与已授权项目不一致，请检查电脑上的 Codex 配置")
@@ -1438,8 +1459,18 @@ def purge_admitted(request, account, home, thread, connection, deadline):
         # Codex's own delete also removes compressed history, metadata and
         # spawned sub-agent threads; the file is removed here if it remains.
         deleted = codex_delete(account, home, thread, deadline)
-        if path.exists():
-            path.unlink()
+        current = rollout_identity(path)
+        if current is not None:
+            if current != identity:
+                raise ValueError("会话历史在删除期间发生变化，请重新确认后再删除")
+            if foreign(path, thread, rollout_users(), set()):
+                raise ValueError("这段会话在删除期间被电脑上的 Codex 终端重新打开，请稍后重试")
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as exc:
+                raise ValueError("无法删除会话历史，请稍后重试") from exc
         if compressed_path(home, thread) is not None:
             if not deleted:
                 raise ValueError("无法确认压缩会话历史已删除，请更新 Codex CLI 后重试")

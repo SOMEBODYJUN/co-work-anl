@@ -40,6 +40,9 @@ func codexLaunchScheduleOf(list codexAccountList) claudeLaunchSchedule {
 }
 
 func (s *Server) kickCodexLaunchSchedule() {
+	if !s.codexGuestSupported() {
+		return
+	}
 	s.watchOrcaCodex()
 	_, release, err := s.beginActivity(context.Background())
 	if err != nil {
@@ -47,6 +50,11 @@ func (s *Server) kickCodexLaunchSchedule() {
 	}
 	m := &s.codexAccounts
 	m.launchMu.Lock()
+	// Keep a durable-in-process dirty bit until the guest acknowledges both
+	// launch.json and the generated shims.  A failed publish must remain queued
+	// for the next attach/unlock or a bounded retry.
+	m.launchDirty = true
+	s.markCodexLaunchDirty()
 	if m.launchRunning {
 		m.launchAgain = true
 		m.launchMu.Unlock()
@@ -58,7 +66,10 @@ func (s *Server) kickCodexLaunchSchedule() {
 	go func() {
 		defer release()
 		for {
-			s.publishCodexLaunchSchedule()
+			retry := s.publishCodexLaunchSchedule()
+			if retry {
+				s.scheduleCodexLaunchRetry()
+			}
 			m.launchMu.Lock()
 			if !m.launchAgain {
 				m.launchRunning = false
@@ -71,19 +82,41 @@ func (s *Server) kickCodexLaunchSchedule() {
 	}()
 }
 
-func (s *Server) publishCodexLaunchSchedule() {
-	if !s.codexGuestSupported() {
+// scheduleCodexLaunchRetry gives a transient guest/SSH failure one automatic
+// retry without polling an idle environment.  Locked or not-ready states
+// return false from publish and are retried by the corresponding lifecycle
+// event (unlock/attach), so a locked profile never wakes itself forever.
+func (s *Server) scheduleCodexLaunchRetry() {
+	m := &s.codexAccounts
+	m.launchMu.Lock()
+	if m.launchRetryWait || !m.launchDirty {
+		m.launchMu.Unlock()
 		return
+	}
+	m.launchRetryWait = true
+	m.launchRetry = time.AfterFunc(5*time.Second, func() {
+		m.launchMu.Lock()
+		m.launchRetryWait = false
+		m.launchRetry = nil
+		m.launchMu.Unlock()
+		s.kickCodexLaunchSchedule()
+	})
+	m.launchMu.Unlock()
+}
+
+func (s *Server) publishCodexLaunchSchedule() bool {
+	if !s.codexGuestSupported() {
+		return false
 	}
 	s.mu.Lock()
 	ready := s.ready && !s.closing
 	s.mu.Unlock()
 	if !ready {
-		return
+		return false
 	}
 	epoch, unlocked := s.account.access()
 	if !unlocked {
-		return
+		return false
 	}
 	m := &s.codexAccounts
 	m.mu.Lock()
@@ -91,7 +124,7 @@ func (s *Server) publishCodexLaunchSchedule() {
 	published := m.launchPublished
 	m.mu.Unlock()
 	if err != nil {
-		return
+		return false
 	}
 	schedule := codexLaunchScheduleOf(list)
 	if len(schedule.Accounts) > 0 {
@@ -100,24 +133,33 @@ func (s *Server) publishCodexLaunchSchedule() {
 	}
 	data, err := json.Marshal(schedule)
 	if err != nil {
-		return
+		return false
 	}
 	if string(data) == published {
-		return
+		m.launchMu.Lock()
+		m.launchDirty = false
+		m.launchMu.Unlock()
+		s.clearCodexLaunchDirty()
+		return false
 	}
 	ctx, cancel := context.WithTimeout(epoch, 10*time.Second)
 	defer cancel()
 	script := `umask 077; d="$HOME/.local/share/cage/codex-accounts"; mkdir -p "$d" && printf '%s' ` + shellescape.Quote(string(data)) +
 		` > "$d/.launch.json.tmp" && mv -f "$d/.launch.json.tmp" "$d/launch.json"`
 	if _, err := s.guestQuick(ctx, script); err != nil {
-		return
+		return true
 	}
 	if err := s.runAgentRuntime(ctx, "sync-auto-shims", map[string]any{"codex_only": s.codexOnly}, nil); err != nil {
-		return
+		return true
 	}
 	m.mu.Lock()
 	m.launchPublished = string(data)
 	m.mu.Unlock()
+	m.launchMu.Lock()
+	m.launchDirty = false
+	m.launchMu.Unlock()
+	s.clearCodexLaunchDirty()
+	return false
 }
 
 type agentLaunchCandidate struct {
