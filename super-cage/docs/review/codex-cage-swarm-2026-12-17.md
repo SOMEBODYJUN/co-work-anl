@@ -256,9 +256,29 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-SIDEBAR-COLLAPSE-FOCUS-01`：键盘或屏幕阅读器触发“收起侧栏”后，`WorkspaceSidebar` 被卸载，没有把焦点移到新出现的“展开侧栏”按钮或当前窗格首控件。焦点落到 body，Tab 顺序从工作区开头重新开始，用户失去当前操作位置。证据在 `ui/src/workspace-sidebar.jsx:136-147`、`ui/src/main.jsx:2042-2043,2285-2286`。验收是收起后焦点落在展开按钮，展开后恢复原侧栏触发位置。
 
+`UX-GENERIC-MODAL-CLOSE-01`：通用 `Modal` 只有 `role="dialog"` 和 `aria-modal`，没有 `data-browser-dialog`。Windows 原生 Ctrl+W 通过 `cageNativeAction` 进入工作台后，关闭逻辑只识别浏览器对话框、少数登录状态和主页面状态，Virtual Machines 等通用 Modal 打开时会直接关闭当前浏览器或终端标签，Modal 仍在或被错误替换。证据在 `ui/src/modal.jsx:93-104`、`desktop/windows/MainWindow.cs:142-153`、`ui/src/desktop-entry.jsx:35-39`、`ui/src/main.jsx:1836-1868`。验收应让所有顶层 Modal 先消费 closeTab/Ctrl+W，并恢复原触发焦点。
+
+`UX-TAB-MENU-KEYBOARD-01`：标签操作菜单使用 `role="menu"` 和 `role="menuitem"`，但没有打开时的焦点转移、Arrow/Home/End 导航、Tab 边界或所有关闭路径的触发按钮恢复。右键或长按打开后，焦点仍在标签行，Tab 可以进入背景工作区，屏幕阅读器无法按菜单规范操作。TerminalMenu、WorkspaceTabs 和其他客户端 RowMenu 也没有被全局 closeTab 守卫识别，Windows Ctrl+W 会直接关闭活动标签而不是菜单。证据在 `ui/src/workspace-tabs.jsx:240-257,296-362`、`ui/src/terminal-menu.jsx:25-43,67-116`、`ui/src/other-clients-section.jsx:20-52`。验收应覆盖鼠标、触摸和键盘打开，菜单方向键、Escape、Ctrl+W、外部点击和动作完成后的焦点归属。
+
+`UX-ACCOUNT-CONFIRM-FOCUS-01`：账户菜单执行锁定或退出确认时先关闭 AccountMenu，再挂载通用确认 Modal。Modal 记录的 `previous` 已经是被卸载的菜单项，关闭确认后 `previous.focus()` 无效，焦点落到 body，键盘用户需要重新 Tab 找到账户入口。证据在 `ui/src/account.jsx:640-666`、`ui/src/main.jsx:509`、`ui/src/modal.jsx:55-90`。验收应保存账户触发按钮并在确认完成、取消和失败后恢复其焦点。
+
+`UX-MACOS-LOGIN-TAB-TRAP-01`：macOS 登录/维护全屏对话框虽然标记 `aria-modal` 并在 Shift+Tab 时处理一个方向，但正向 Tab 没有从最后一个可聚焦控件循环回首个控件。键盘焦点会从对话框逃到背景，登录期间的连续键盘操作因此失去上下文。证据在 `ui/src/macos-login.jsx:184-209,316-375`。验收应覆盖首次设置、维护和登录三个阶段的正向/反向 Tab 循环。
+
+`UX-NETWORK-POPOVER-CLOSE-01`：网络状态说明使用 `role="dialog"`，但没有 `data-browser-dialog`。Windows Ctrl+W 和工作台全局 closeTab 守卫只识别浏览器对话框和少数全屏状态，网络说明打开时会关闭当前浏览器或终端标签，而不是关闭 popover。证据在 `ui/src/network-explanation.jsx:171-183`、`ui/src/main.jsx:1681-1690`、`desktop/windows/MainWindow.cs:142-153`。验收应让 Ctrl+W、Escape 和外部点击都只作用于当前网络说明，并恢复状态按钮焦点。
+
+`UX-EARLIER-PARTS-FOCUS-01`：清除前对话的 Modal 内部从列表切换到详情时，当前列表按钮被卸载，详情视图没有把焦点移到返回或恢复动作。Modal 只在整个对话框卸载时恢复最初触发控件，因此键盘用户进入详情后焦点可能落到 body。证据在 `ui/src/earlier-parts-dialog.jsx:22-61`、`ui/src/modal.jsx:55-90`。验收应覆盖进入详情、返回列表、恢复为单独会话和全部清除动作的焦点连续性。
+
+`UX-OTHER-CLIENT-MENU-KEYBOARD-01`：其他客户端列表的 RowMenu 使用 `role="menu"`，但没有首项聚焦、方向键/Home/End 导航、Tab 边界或非 Escape 关闭后的触发按钮恢复。键盘打开菜单后会继续落入背景列表，屏幕阅读器不能按菜单语义操作。证据在 `ui/src/other-clients-section.jsx:20-52`。验收应覆盖键盘、鼠标和触摸打开，菜单操作完成、外部点击及焦点恢复。
+
+`RUNTIME-CONFIG-STOP-NONATOMIC-01`：运行中配置变更先停止环境，再写入 `config.json`、managed proxy node store 和 `workbench.json`。后续 `workbench.json` 写入失败时只回滚 `config.json`，不会恢复已停止的客机、`previous-profile` 或已持久化的 managed proxy ExitPolicy，下一次加载可能得到旧配置与新代理策略的分裂状态，环境也保持停止。证据在 `internal/workbench/runtime.go:920-960`、`internal/workbench/proxy_exit_policy.go:38-61`。验收应注入各文件写失败和停止后重启失败，确认跨文件提交具备回滚或恢复补偿。
+
 `BROWSER-DISPLAY-DENSITY-ROLLBACK-01`：浏览器显示密度设置在 `set()` 中先更新内存 `scale`，再写入 `.new` 文件并 rename。磁盘满、权限或瞬时 I/O 失败时文件仍保存旧 DPI，但内存已经等于新值，后续同一值重试会因 `value === scale` 直接返回，不再写文件或重启 xsettingsd。浏览器 API 返回失败后，重试又会显示已生效而 Chromium/XSETTINGS 继续使用旧密度，直到 agent 重启。证据在 `internal/cage/display-density.mjs:46-52`、调用在 `internal/cage/browser-agent.mjs:905`。验收应注入写入失败，确认内存、文件、重试和浏览器实际密度保持一致。
 
 `DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
+
+`DEB-DL-DIRECT-ZERO`：Debian 桌面下载监听器对直接导出创建最终文件、写入 0 字节后关闭的情况只看到 `IN_CREATE/IN_CLOSE_WRITE`，没有 `IN_MODIFY` 或原子 rename，因此不会调用 `save()`，请求会等待约 1800 秒后失败，空文件也不会保存。现有 `DEB-DL-DIRECT-PARTIAL` 只覆盖写入过首块后提前完成。证据在 `internal/cage/desktop-downloads.py:106-135`。验收应覆盖空文件直接导出和正常 Chromium 空文件 rename，分别确认空文件及时完成且不会把初始占位文件误判为完成。
+
+`MOBILE-UPLOAD-OVERWRITE-RACE`：移动端上传 `overwrite=true` 在 start 阶段只检查目标是否可写，没有按项目、目录和名称保留目标。两个请求可同时创建临时文件并在 finish 阶段都通过检查，后完成者静默替换先完成者，先返回成功的窗口随后看到自己的文件被另一窗口覆盖。证据在 `internal/workbench/mobile_uploads.go:192-216,355-360`。验收应覆盖两个窗口同时上传同名文件、不同大小和同大小内容，确认目标 reservation、冲突或明确的 last-writer-wins 语义。
 
 `UX-TERM-PTY-SHORT-WRITE-01`：终端输入队列取出整条输入后只调用一次 `io.WriteString`，忽略短写返回的字节数。Unix PTY master 明确设置为 nonblocking，PTY/ConPTY/SSH 满载或短暂断连时可能只写入前缀，剩余命令已从队列删除且不会重试，用户看不到未送达提示。证据在 `internal/workbench/terminal_session.go:349-368`、`internal/workbench/terminal_unix.go:26-43`。验收应覆盖短写、短写伴随错误和断线，确保完整写入或保留未写尾巴并返回明确失败。
 
