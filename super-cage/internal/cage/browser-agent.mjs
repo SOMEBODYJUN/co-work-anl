@@ -1051,7 +1051,7 @@ const server = http.createServer(async (req, res) => {
       const result = await mutate(async () => {
         const tabId = req.url === "/upload-start" ? input.id : uploads.request(input.id).tabId;
         if (!targets.has(tabId) || (req.url === "/upload-start" && activeId !== tabId))
-          throw new Error("文件接收网页已关闭，请重新点击网页的上传按钮");
+          throw new Error("文件接收网页已关闭或已切换，请重新点击网页的上传按钮");
         return req.url === "/upload-start"
           ? uploads.start(tabId, await session(tabId), input)
           : uploads.finish(input.id);
