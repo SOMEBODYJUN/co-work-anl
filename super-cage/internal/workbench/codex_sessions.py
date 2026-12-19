@@ -1373,17 +1373,33 @@ def stop(request):
             raise ValueError("无法确认本轮在电脑上的进程，请稍后重试")
         state["stopped"] = request_id
     # Signal outside the lock: the supervisor needs it to record the exit.
+    # A signal being delivered is not proof that the whole process group has
+    # exited.  In particular, an escaped child or an unreadable process table
+    # must never be reported to the caller as a successful stop.
+    stopped = False
     for number, wait in ((signal.SIGINT, 5), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
         try:
             os.killpg(run["pid"], number)
         except ProcessLookupError:
+            # The group leader may have exited between the admission check and
+            # the signal.  Re-read below before deciding whether this is done.
             break
         deadline = time.monotonic() + wait
-        while time.monotonic() < deadline and run_state(run, connection) == "running":
+        current = run_state(run, connection)
+        while time.monotonic() < deadline and current == "running":
             time.sleep(0.05)
-        if run_state(run, connection) != "running":
+            current = run_state(run, connection)
+        if current != "running":
+            stopped = current == "ended"
             break
-    return {"ok": True}
+    if not stopped:
+        state = run_state(run, connection)
+        if state == "ended":
+            stopped = True
+    if stopped:
+        return {"ok": True}
+    return {"ok": False, "pending": True,
+            "error": "无法确认 Codex 已停止，请稍后重新读取状态"}
 
 
 def purge(request):

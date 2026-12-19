@@ -1005,6 +1005,20 @@ class CodexSessionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "无法确认"):
                 sessions.stop({"connection": connection, "request_id": mine["request_id"]})
 
+    def test_stop_does_not_claim_success_when_exit_cannot_be_confirmed(self):
+        connection, request_id = str(uuid.uuid4()), str(uuid.uuid4())
+        with sessions.state_file(connection) as state:
+            state.update(run={"request_id": request_id, "argv": ["codex"], "pid": 1234, "start": "start"})
+        # A missing process group can race with the state read.  The stop
+        # response must still be conservative when the process table says the
+        # recorded supervisor is running, so archive cannot clear ownership.
+        with patch.object(sessions, "run_state", return_value="running"), \
+                patch.object(sessions.os, "killpg", side_effect=ProcessLookupError):
+            result = sessions.stop({"connection": connection, "request_id": request_id})
+        self.assertEqual(result, {"ok": False, "pending": True,
+                                  "error": "无法确认 Codex 已停止，请稍后重新读取状态"})
+        self.assertEqual(sessions.read_json(sessions.ROOT / connection / "state.json")["stopped"], request_id)
+
     def test_a_phone_turn_of_another_connection_excludes_the_thread(self):
         # Two records for one thread (two workbenches adopting it): a phone
         # turn admitted on connection A whose Codex has not started yet is
