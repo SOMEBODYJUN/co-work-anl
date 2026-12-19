@@ -10,8 +10,9 @@
 - `GRAPH.md` / `graph.json`：Main Agent 原生图编排及节点交接。
 - `DATA_TOOLS.md`：实际数据库查询、写入和导出接口。
 - `knowledge.py` / `schema.sql`：SQLite 数据工具，Python 3.10+ 标准库。
+- `packet.py` / `cognition_packet.md`：每轮 Research/Review 的确定性上下文包。它注入认知传承和角色提示词，不调用模型；主机原生 Agent 读取生成的 `packets/<role>/context.md`。
 - `prompts/`：完整的七份角色提示词。
 - `WORKSPACE.md` / `WORKER_B_PAUSE.md`：项目接续和资产保留。
 - `TEST_REPORT.md` / `tests/`：工程验证与运行方法。
 
-`PROMPT_REVIEW.md` 是全套提示词合订本，供独立审阅。Main 在宿主原生子 Agent 工具上执行图；Python 负责资料准备、检索、知识持久化及导出。
+`PROMPT_REVIEW.md` 是全套提示词合订本，供独立审阅。Main 在宿主原生子 Agent 工具上执行图；Python 负责资料准备、packet 组装、检索、知识持久化及导出。`semantic_records` 是开放语义的最小保存口，保留暂时不能归入稳定类别的事件、条件、关系和推断。

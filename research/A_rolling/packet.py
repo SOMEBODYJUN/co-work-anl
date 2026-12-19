@@ -93,6 +93,11 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
 
     input_files = list(iter_input_files(run))
     input_records = [file_record(repo, p) for p in input_files]
+    # Small control files are inlined so the model receives the current
+    # dictionary and handoff without guessing which path matters. Large source
+    # bodies remain file-backed and are listed with hashes.
+    control_names = {"categories.json", "previous.json", "last_article.json"}
+    control_files = [p for p in input_files if p.parent == run / "input" and p.name in control_names]
     run_records = []
     for p in (run / "input.json",):
         run_records.append(file_record(repo, p))
@@ -138,6 +143,12 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
         "## Current run input",
         json.dumps(json.loads((run / "input.json").read_text(encoding="utf-8")), ensure_ascii=False, indent=2),
         "",
+        "## Inlined control files",
+    ])
+    for path in control_files:
+        role_sections.extend(["", f"### {path.name}", read_text(path)])
+    role_sections.extend([
+        "",
         "## Input file inventory",
         json.dumps(input_records, ensure_ascii=False, indent=2),
         "",
@@ -170,6 +181,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
         "cognition_sources": [file_record(repo, p) for p in [COGNITION, *source_paths]],
         "prompt_sources": prompt_sources,
         "run_files": run_records + input_records,
+        "control_files": [file_record(repo, p) for p in control_files],
     }
     manifest.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return records
