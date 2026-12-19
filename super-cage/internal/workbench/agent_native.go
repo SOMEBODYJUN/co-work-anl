@@ -24,9 +24,11 @@ type agentNativeWindowProof struct {
 }
 
 type agentNativeQueue struct {
-	mu      sync.Mutex
-	items   []*agentNativeItem
-	windows map[string]agentNativeWindowProof
+	mu           sync.Mutex
+	items        []*agentNativeItem
+	windows      map[string]agentNativeWindowProof
+	loaded       bool
+	journalDirty bool
 }
 
 const agentNativeRunningLease = 15 * time.Minute
@@ -79,6 +81,10 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 		}
 		q.mu.Lock()
 		defer q.mu.Unlock()
+		if err := q.ensureLoadedLocked(s.profile); err != nil {
+			http.Error(w, "Native request journal is unavailable; inspect state before retrying", http.StatusServiceUnavailable)
+			return
+		}
 		now := time.Now()
 		kept := q.items[:0]
 		for _, item := range q.items {
@@ -112,12 +118,21 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 		}
 		item := &agentNativeItem{ID: randomToken()[:24], Request: append(json.RawMessage(nil), in.Request...), Connection: in.Connection, Status: "pending", created: now, updated: now}
 		q.items = append(q.items, item)
+		if err := q.persistLocked(s.profile); err != nil {
+			q.items = q.items[:len(q.items)-1]
+			http.Error(w, "Native request could not be durably queued; no action was executed", http.StatusServiceUnavailable)
+			return
+		}
 		w.WriteHeader(http.StatusAccepted)
 		jsonReply(w, item)
 		return
 	}
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	if err := q.ensureLoadedLocked(s.profile); err != nil {
+		http.Error(w, "Native request journal is unavailable; inspect state before retrying", http.StatusServiceUnavailable)
+		return
+	}
 	if (r.Method == "GET" && id == "") || r.Method == "POST" {
 		proof, ok := q.windows[r.Header.Get("X-Cage-Agent-Window")]
 		if !ok || time.Now().After(proof.until) {
@@ -134,17 +149,30 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Window consumer required", 400)
 			return
 		}
+		dirty := false
 		for _, item := range q.items {
 			if item.Status == "pending" && item.Connection == requestConnection(r) {
 				if time.Since(item.created) > 2*time.Minute {
 					item.Status = "failed"
 					item.Error = "Desktop did not claim this request in time. No native action was executed."
 					item.Request = nil
+					dirty = true
 					continue
 				}
 				item.Status = "running"
 				item.updated = time.Now()
+				if err := q.persistLocked(s.profile); err != nil {
+					item.Status = "pending"
+					http.Error(w, "Native request could not be durably claimed; retry the same request", http.StatusServiceUnavailable)
+					return
+				}
 				jsonReply(w, item)
+				return
+			}
+		}
+		if dirty {
+			if err := q.persistLocked(s.profile); err != nil {
+				http.Error(w, "Native request state could not be durably recorded; inspect before retrying", http.StatusServiceUnavailable)
 				return
 			}
 		}
@@ -153,16 +181,19 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, item := range q.items {
 		if item.ID == id {
+			dirty := false
 			if item.Status == "pending" && time.Since(item.created) > 2*time.Minute {
 				item.Status = "failed"
 				item.Error = "Desktop did not claim this request in time. No native action was executed."
 				item.Request = nil
+				dirty = true
 			}
 			if item.Status == "running" && !item.updated.IsZero() && time.Since(item.updated) > agentNativeRunningLease {
 				item.Status = "unknown"
 				item.Error = "Native action result is unknown because the desktop window stopped reporting progress. Inspect the external effect before retrying."
 				item.Request = nil
 				item.updated = time.Now()
+				dirty = true
 			}
 			if r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/abandon") {
 				if item.Status == "pending" || item.Status == "running" {
@@ -170,12 +201,25 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 					item.Error = "Desktop window stopped before the native action was confirmed. Inspect the external effect before retrying."
 					item.Request = nil
 					item.updated = time.Now()
+					dirty = true
+				}
+				if dirty {
+					if err := q.persistLocked(s.profile); err != nil {
+						http.Error(w, "Native action state could not be durably recorded; inspect before retrying", http.StatusServiceUnavailable)
+						return
+					}
 				}
 				jsonReply(w, map[string]bool{"ok": true})
 				return
 			}
 			if r.Method == "POST" {
 				if item.Status == "completed" || item.Status == "failed" || item.Status == "unknown" {
+					if dirty {
+						if err := q.persistLocked(s.profile); err != nil {
+							http.Error(w, "Native action state could not be durably recorded; inspect before retrying", http.StatusServiceUnavailable)
+							return
+						}
+					}
 					jsonReply(w, map[string]bool{"ok": true})
 					return
 				}
@@ -198,12 +242,22 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 					item.Status = "failed"
 				}
 				item.updated = time.Now()
+				if err := q.persistLocked(s.profile); err != nil {
+					http.Error(w, "Native action result could not be durably recorded; inspect before retrying", http.StatusServiceUnavailable)
+					return
+				}
 				jsonReply(w, map[string]bool{"ok": true})
 				return
 			}
 			if !s.hasTrustedView(r) {
 				http.Error(w, "Native results require the local launcher", 403)
 				return
+			}
+			if dirty {
+				if err := q.persistLocked(s.profile); err != nil {
+					http.Error(w, "Native action state could not be durably recorded; inspect before retrying", http.StatusServiceUnavailable)
+					return
+				}
 			}
 			jsonReply(w, item)
 			return
