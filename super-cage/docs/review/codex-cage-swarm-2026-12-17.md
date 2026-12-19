@@ -82,6 +82,7 @@
 | NET-19 | Windows 本地 GUI relay 的普通终端环境复制整个 relay 进程环境；没有像远程 headless 那样的清洁 allowlist，用户/宿主设置的代理、旁路和凭据变量可能进入 PowerShell、Git、语言服务和 CLI | `scripts/guest-os/guest-clipboard-windows/WindowsCliRpc.cs:154-159,225-237`、`TerminalRpc.cs:191-193`、`Relay.cs:42-55` | 在真实 Windows 上分别设置大小写代理、ALL_PROXY、NO_PROXY、PAC/WinHTTP 变量和凭据变量，观察普通终端、Claude CLI、Git、npm/pip/gh、语言服务的最终环境与出口；确认 WFP/packet 模式不能被环境变量改道 |
 | NET-20 | Windows browser packet 模式显式使用 `--no-proxy-server`，安全性完全依赖外层 packet relay/Egress；当前没有证据证明 relay 崩溃、代理切换、租约撤销或浏览器已有长连接都会及时 fail-closed | `scripts/guest-os/guest-clipboard-windows/BrowserRpc.cs:405-414`、`scripts/guest-os/windows-browser.mjs:779,872-873`、`internal/workbench/windows_network.go:80-130` | 真实 Windows 长时间浏览、代理切换、relay crash、gate revoke、重连和已有 TCP/WebSocket 逐项观察进程、网卡、路由、DNS、IPv4/IPv6/UDP 与出口；不能把浏览器无代理参数当作独立隔离证明 |
 | NET-WIN-WINTUN-SEND-DROP-01 | Windows Wintun relay 向客机发送数据包时，`allocate` 返回空指针会直接丢弃该包，`send` 的返回值和错误也被忽略；relay 与 gate 仍保持 ready/open，宿客 TCP、DNS 或 ACK 可静默丢包，浏览器/Codex 只表现为卡顿或超时，隔离状态与真实可用状态不一致 | `scripts/guest-os/guest-clipboard-windows/NetworkRuntime.cs:264-269` | 在 Wintun ring/queue 满、session 异常和发送失败场景记录宿主到客机的 TCP/DNS/ACK 丢包、relay 状态、gate 状态、浏览器重试和最终恢复；发送失败应上抛并终止 relay，由上层关闭 gate 并触发恢复 |
+| NET-HOST-PUBLICIP-RESERVED-01 | 管理代理订阅的主机路由只用 `IsGlobalUnicast`、私有/回环/链路本地、CGNAT 和 benchmark 网段过滤地址，没有拒绝 `192.0.0.0/24`、文档网段、Class-E 等 RFC 6890 特殊前缀；DoH 返回这些地址时，主机维护面可能对特殊或本地路由目标建立固定 CONNECT，和 guest netguard 的保留地址策略不一致 | `internal/managedproxy/fetch.go:21-75,101-102,167`、`internal/netguard/netguard.go:121-156` | 通过被篡改订阅域名或显式数值 URL 返回每个特殊前缀，记录 DoH 解析、CONNECT 目标和主机出口；主机与客机应复用同一保留地址拒绝策略 |
 
 ### 已有防护但缺真实边界证据
 
@@ -205,6 +206,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `M-06`：移动端上传 abort 只按 upload ID 删除临时文件并返回 204，没有与 start/chunk/finish 相同的 `mobileAllowed` 校验；锁定后持有旧 ID 的手机仍可能改变主机上传状态并丢弃附件。证据在 `internal/workbench/mobile_uploads.go:181,270,317,366-381`。需要账户锁、设备撤销、epoch 更新和并发 finish/abort 的状态核对。
 
+`M-07`：已通过移动端账户与 epoch 准入的请求在账户随后锁定时，部分读写处理函数没有检查被取消的 request context 或重新调用 `mobileAllowed`。`mobileTerminalResize` 仍可改变终端尺寸，`mobileTerminalOutput` 在首个 `outputAfter` 前仍可能回传一帧，`mobileFileList` 和 `mobileFileRead` 仍可列目录或读取文件。证据在 `internal/workbench/mobile_terminals.go:147-181,237-263`、`internal/workbench/mobile_files.go:180-190,299-354`、准入和取消在 `internal/workbench/server.go:759-773`、`internal/workbench/account_device.go:129-151`。验收是持有请求后锁定账户，所有在途移动端请求都应在取消点停止并返回锁定或取消状态。
+
 `CANDIDATE-UX-21`：Codex 面板始终把环境默认 `~/.codex` 登录作为 `detected`，同时展示 roster 中的账号；同一个 GPT 身份如果既存在默认登录又被加入单账号 roster，用户会看到两个看似相同的账号和两套额度状态，新终端实际只使用 roster 账号。证据在 `internal/workbench/codex_accounts_http.go:185-215`、`ui/src/codex-accounts.jsx:67-85,157-158,242-246`。需要单一 GPT 账号同时出现在默认目录和 roster 的目标对照，明确合并、隐藏重复或标注实际新终端使用的身份，避免误以为账号被复制或额度不一致。
 
 `CODEX-QUOTA-STALE`：Codex 账号退出、换号或额度查询返回 `identity_changed` 时，只更新状态为 `signed_out`/`changed`，没有清除旧的 quota、plan、email 和相关展示缓存。单一 GPT 账号换号后，面板仍可能显示前一个身份的额度和套餐，用户会误判当前账号是否耗尽，调度也可能继续依据旧额度。证据在 `internal/workbench/codex_accounts.go:207-215`、`internal/workbench/codex_accounts_http.go:678-696`。应在身份变化时原子清除旧身份的额度/套餐并让 UI 明确显示未知，随后重新读取当前账号。
@@ -233,6 +236,12 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `WIN-BROWSER-INPUT-02`：Windows 浏览器服务的 `input-reset` 直接清空 `heldKeys`，没有向对应页面发送尚未释放的 `keyUp`。`BrowserRpc` 在指针输入完成后，以及浏览器粘贴、复制、剪切和文本编辑完成后都会调用这个 reset。用户按住 Ctrl、Shift 或 Alt 后执行一次点按、拖动或粘贴，浏览器已经收到 `keyDown` 却收不到对应 `keyUp`，后续输入会一直带着错误修饰键，直到输入连接或浏览器重建。证据在 `scripts/guest-os/windows-browser.mjs:1293-1313,1344`、`scripts/guest-os/guest-clipboard-windows/BrowserRpc.cs:278-296`。reset 应先按保存的目标和 session 串行补发 keyUp，再清理状态，或把指针状态清理与键盘状态清理分开。复现是 Windows 客机浏览器中按住修饰键跨一次指针或粘贴操作后输入普通字符。
 
+`WIN-CLI-CREDENTIAL-PLAINTEXT-01`：Windows CLI 的非默认账户启动会把 DPAPI 凭据解密到 `config/.credentials.json`，只在正常 `AccountLease.Dispose` 时重新加密并删除明文。桥进程崩溃、强制终止、断电或宿主停止时没有启动清理，下一次启动还会继续复用已有明文文件，访问令牌可能长期留在客机磁盘。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsCliRpc.cs:342-356`。验收应覆盖进程 Kill、客机停止、宿主断电恢复和重新启动，确认明文不会残留且能安全恢复加密凭据。
+
+`WIN-LOCK-INPUT-RESET-01`：Windows 客机收到锁屏/会话切换事件时，`ClipboardAgent` 只递增 `sessionEpoch` 并刷新剪贴板，没有通知 `BrowserWindowCapture` 或 `NativeInputCoordinator` 关闭输入 lease。连接保持期间按住 Ctrl 或鼠标按钮再锁屏，解锁后旧物理键/按钮状态仍可能保持，直到 viewer 断开或显式释放。证据在 `scripts/guest-os/guest-clipboard-windows/ClipboardAgent.cs:48-59`、`BrowserRpc.cs:90-134`、`NativeGuestInput.cs:60-77`、`BrowserWindowCapture.cs:29-43`。验收应覆盖 Win+L、快速用户切换、睡眠唤醒和连接保持，锁屏时必须撤销并释放所有输入状态。
+
+`WIN-SETTINGS-PARTIAL-APPLY-01`：Windows 时区和语言设置先发布新的 `guest-config.json`，再由 PowerShell 分步修改系统时区、用户区域和系统区域。取消 token 会直接 Kill PowerShell，脚本的回滚 catch 没有机会执行，已完成的前几步可能留在系统中，而 catch 只恢复配置文件，造成配置与 Windows 实际区域设置分裂。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:22-44`。验收应覆盖锁屏、睡眠、桥重启、网络中断和进程终止，确保设置事务可回滚或明确处于待恢复状态。
+
 `CANDIDATE-UX-26`：浏览数据能力检测使用模块级 60 秒缓存，只按时间判断有效，没有绑定当前 Cage connection/environment。用户在同一工作台切换环境后重新打开隐私/清理界面，可能继续使用上一环境的能力结果，显示错误的功能入口或把操作提交到不匹配的旧能力假设。证据在 `ui/src/browser-data.jsx:27-45`。缓存键应包含 connection/environment 代次，切换后立即失效。
 
 `CANDIDATE-UX-27`：收藏夹组件在挂载时和每次打开时都启动 `/favorites` 读取，没有请求代次或取消机制；初始读取、打开面板和收藏修改并发时，迟到的旧响应可以覆盖刚保存的列表，用户会看到收藏刚刚消失并可能再次重复保存。证据在 `ui/src/browser-favorites.jsx:43-49,63-70,105-108`。应按连接和请求代次只接受最新读取，或在 mutation 后使旧读取失效。
@@ -241,7 +250,23 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-TERM-GLOBAL-KEYS-01`：工作台的全局主修饰键处理在捕获阶段没有排除终端输入焦点。终端获得焦点时，Ctrl+T 会创建浏览器标签，Ctrl+L 会聚焦并选中浏览器地址栏，Ctrl+D 会修改收藏，Ctrl+W 会关闭当前终端标签；这些按键不会送入客机 shell，常用的删词、EOF、清屏或终端关闭语义因此被跨界替换。证据在 `ui/src/main.jsx:1677-1682,1737-1771`。触发是 Debian 客机终端或 Windows 主机工作台终端输入获得焦点后按这些主修饰键。全局浏览器快捷键应只在浏览器界面生效，终端需要保留原始控制输入，关闭终端应使用明确的侧栏或工作台动作。验收需覆盖终端输入、浏览器地址栏、编辑器、Windows 与 Debian 客机之间的焦点切换。
 
+`UX-FAVORITES-MODAL-FOCUS-01`：收藏夹面板使用 `role="dialog"` 和遮罩，却没有 `aria-modal`、焦点循环或背景 inert。打开后仅把焦点放入搜索框，连续 Tab/Shift+Tab 可以离开面板进入遮罩下的工作台，屏幕阅读器也会继续把背景控件当作可操作。证据在 `ui/src/browser-favorites.jsx:86-103,200-214`。Windows 工作台打开收藏夹后进行键盘浏览即可触发。应让焦点留在面板，背景不可操作，关闭时恢复打开按钮焦点。
+
+`UX-TAB-SEARCH-SHORTCUT-01`：标签搜索浮层是 `role="dialog"`，但没有 `data-browser-dialog`。主窗口的捕获阶段只识别带该标记的对话框，因此浮层打开时按 Ctrl+W 会直接执行 `closeTab(current)`，关闭当前浏览器或终端标签，而不是关闭搜索浮层。证据在 `ui/src/workspace-tabs.jsx:274-294,545-552`、`ui/src/main.jsx:1677-1689,1748`。应把标签搜索浮层纳入对话框快捷键守卫并按层级关闭，验收 Ctrl+W、Escape 和关闭后的原焦点恢复。
+
+`UX-SIDEBAR-COLLAPSE-FOCUS-01`：键盘或屏幕阅读器触发“收起侧栏”后，`WorkspaceSidebar` 被卸载，没有把焦点移到新出现的“展开侧栏”按钮或当前窗格首控件。焦点落到 body，Tab 顺序从工作区开头重新开始，用户失去当前操作位置。证据在 `ui/src/workspace-sidebar.jsx:136-147`、`ui/src/main.jsx:2042-2043,2285-2286`。验收是收起后焦点落在展开按钮，展开后恢复原侧栏触发位置。
+
+`BROWSER-DISPLAY-DENSITY-ROLLBACK-01`：浏览器显示密度设置在 `set()` 中先更新内存 `scale`，再写入 `.new` 文件并 rename。磁盘满、权限或瞬时 I/O 失败时文件仍保存旧 DPI，但内存已经等于新值，后续同一值重试会因 `value === scale` 直接返回，不再写文件或重启 xsettingsd。浏览器 API 返回失败后，重试又会显示已生效而 Chromium/XSETTINGS 继续使用旧密度，直到 agent 重启。证据在 `internal/cage/display-density.mjs:46-52`、调用在 `internal/cage/browser-agent.mjs:905`。验收应注入写入失败，确认内存、文件、重试和浏览器实际密度保持一致。
+
 `DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
+
+`UX-TERM-PTY-SHORT-WRITE-01`：终端输入队列取出整条输入后只调用一次 `io.WriteString`，忽略短写返回的字节数。Unix PTY master 明确设置为 nonblocking，PTY/ConPTY/SSH 满载或短暂断连时可能只写入前缀，剩余命令已从队列删除且不会重试，用户看不到未送达提示。证据在 `internal/workbench/terminal_session.go:349-368`、`internal/workbench/terminal_unix.go:26-43`。验收应覆盖短写、短写伴随错误和断线，确保完整写入或保留未写尾巴并返回明确失败。
+
+`MOBILE-UPLOAD-CONCURRENCY-MEMORY-01`：手机文件页对一次选择的所有文件立即并发调用 `files.upload`，每个上传先把整个文件读入 `arrayBuffer`，再复制成 `Uint8Array` 并计算 SHA-256。一次选择多个接近 100 MiB 的文件会同时保留多份完整字节数组，移动端容易触发内存压力、页面被杀和整批上传失败。证据在 `ui/src/mobile-cli/files.jsx:63-70`、`ui/src/mobile-cli/services.mjs:71-87`。验收应限制并发或采用有界流式读取，覆盖多文件大批量上传的内存峰值、取消和重试。
+
+`MOBILE-UPLOAD-NO-CANCEL-01`：手机文件页启动上传时没有创建 `AbortController`、取消按钮或卸载清理。切换项目/目录、离开文件页或关闭手机页面后，已启动的上传仍继续读取整份文件并发送分块，组件已经不可见却继续占用带宽和客机临时空间，回调也只能落到旧组件状态。证据在 `ui/src/mobile-cli/files.jsx:63-70`、上传接口支持的 `signal` 在 `ui/src/mobile-cli/services.mjs:71-87`。验收应覆盖传输中离开页面、切换项目和主动取消，确认请求发送 abort、临时文件清理和可恢复提示。
+
+`UX-ACCOUNT-PROFILE-STALE-01`：账户资料页只在挂载时把用户名和头像复制到本地表单。另一个窗口保存资料后，当前窗口只修改头像并提交时，会把旧用户名和新头像一起发送，后端 `updateProfile` 无字段版本或条件更新，静默覆盖另一窗口刚保存的用户名。证据在 `ui/src/account.jsx:675-693,733-742`、`internal/workbench/account_store.go:310-343`。验收应覆盖两个窗口交错修改用户名和头像，保存前刷新或按字段提交，并在冲突时给出明确提示。
 
 `DESKTOP-OPEN-CLAIM-BUSY`：桌面文件打开请求在 `claim_open` 中先设置 `request["busy"] = True`，随后 `downloads.host_visible_path(path)` 对仍处于 saving/failed 或源身份失效的下载抛错，异常路径没有清除 busy。后续轮询只得到 `handled: true`，不会再进入 `complete_open`，该请求持续卡住直到 daemon 重启。证据在 `internal/cage/desktop-files.py:87-102`。需要在 claim 失败时回滚 busy，或写入可见的失败状态并提供重试。复现是下载尚未 saved 时同时触发桌面打开，或让源映射在 claim 期间失效。
 
