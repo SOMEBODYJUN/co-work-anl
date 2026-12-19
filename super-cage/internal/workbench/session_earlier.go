@@ -169,6 +169,12 @@ func (s *Server) mobileSeparateEarlier(w http.ResponseWriter, r *http.Request) {
 		requestError(w, err)
 		return
 	}
+	// Reading a cleared part can cross an account lock or device revocation.
+	// Recheck immediately before the two-record commit so an old phone cannot
+	// turn a stale read into a new mobile session.
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	summary, err := s.separateEarlier(record.ID, cliID, view.Prompt)
 	if err != nil {
 		requestError(w, err)
