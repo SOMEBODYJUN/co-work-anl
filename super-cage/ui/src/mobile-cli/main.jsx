@@ -28,6 +28,7 @@ import { MessageBody, ToolActivity, TranscriptContext } from "./transcript";
 import { TaskCount, TaskSheet, TaskStrip } from "./task-views";
 import { EarlierSheet } from "./earlier";
 import { earlierCount } from "../earlier-parts.mjs";
+import { timestampDate } from "../session-time.mjs";
 
 // Whether the server holds session reads (its list answers carry
 // "revision"); a transcript read sends wait only then.
@@ -44,8 +45,8 @@ const phoneWorkspace = nativePhone || location.pathname === "/" || deviceMode;
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 function displayTime(value) {
   if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "" : dateFormat.format(date);
+  const date = timestampDate(value);
+  return date ? dateFormat.format(date) : "";
 }
 function route() {
   const value = history.state?.cageCLI || (new URLSearchParams(location.search).get("page") === "archived" ? {tool:"archived"} : null);

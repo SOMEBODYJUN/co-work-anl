@@ -6,6 +6,7 @@ import { InlineSelect } from "./inline-select";
 import { ProviderBadge } from "./session-row";
 import { environmentSummary } from "./environment-state.mjs";
 import { runningText } from "./tasks.mjs";
+import { timestampMillis } from "../session-time.mjs";
 
 export function greeting(date = new Date()) {
   const h = date.getHours();
@@ -19,7 +20,7 @@ export function Home({ catalog, project, onProject, provider, onProvider, creati
   const attachments = useAttachments(projectFolder(project));
   const projects = catalog?.projects || [];
   const recent = useMemo(() => [...(catalog?.sessions || [])]
-    .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 5), [catalog?.sessions]);
+    .sort((a, b) => (timestampMillis(b.updated_at) || 0) - (timestampMillis(a.updated_at) || 0)).slice(0, 5), [catalog?.sessions]);
   const names = useMemo(() => new Map(projects.flatMap((p) => (p.folders || [p.path]).map((f) => [f, p.name]))), [projects]);
   const codex = !!catalog?.codex;
   const codexOnly = catalog?.codex_only === true;

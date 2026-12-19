@@ -331,6 +331,16 @@ func TestMobileUploadLimitsAndExpiry(t *testing.T) {
 	startUpload(t, s, map[string]any{"project": project, "dir": "", "name": "locked", "size": 1, "overwrite": false}, 423)
 }
 
+func TestMobileUploadReservesSameTargetUntilFinished(t *testing.T) {
+	s, project := mobileFileProject(t)
+	t.Cleanup(s.mobileUploads.close)
+	input := map[string]any{"project": project, "dir": "", "name": "same.txt", "size": 1, "overwrite": true}
+	id := startUpload(t, s, input, 200)
+	startUpload(t, s, input, 409)
+	postFiles(t, s, "upload/abort", map[string]any{"id": id}, 204)
+	startUpload(t, s, input, 200)
+}
+
 func TestMobileUploadAbortRequiresCurrentMobileUnlock(t *testing.T) {
 	s, project := mobileFileProject(t)
 	t.Cleanup(s.mobileUploads.close)

@@ -45,6 +45,7 @@ type mobileUpload struct {
 	dir             *os.Root
 	file            *os.File
 	created         fs.FileInfo
+	project         string
 	temp, name, rel string
 	size, received  int64
 	overwrite       bool
@@ -86,6 +87,11 @@ func (m *mobileUploads) add(id string, upload *mobileUpload) error {
 	}
 	if m.active == nil {
 		m.active = map[string]*mobileUpload{}
+	}
+	for _, current := range m.active {
+		if current.project == upload.project && current.rel == upload.rel {
+			return fileFailure(http.StatusConflict, "同一文件正在上传，请等待完成或取消后重试")
+		}
 	}
 	m.active[id] = upload
 	return nil
@@ -211,7 +217,7 @@ func (s *Server) beginUpload(project string, parts []string, name, rel string, s
 		return "", err
 	}
 	id := randomToken()[:32]
-	upload := &mobileUpload{dir: dir, temp: ".super-cage-upload-" + randomToken()[:16] + ".part", name: name, rel: rel,
+	upload := &mobileUpload{dir: dir, project: project, temp: ".super-cage-upload-" + randomToken()[:16] + ".part", name: name, rel: rel,
 		size: size, overwrite: overwrite, digest: sha256.New(), lastOffset: -1}
 	upload.file, err = dir.OpenFile(upload.temp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if err == nil {

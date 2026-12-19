@@ -3,13 +3,14 @@ import { Archive, History, LoaderCircle, MoreHorizontal, Pencil, Pin, PinOff, Te
 import { useBackDismiss } from "./web-shell.mjs";
 import { runningText } from "./tasks.mjs";
 import { earlierCount } from "../earlier-parts.mjs";
+import { timestampMillis } from "../session-time.mjs";
 
 export function ProviderBadge({ provider }) {
   return provider === "codex" ? <span className="provider-badge codex">Codex</span> : null;
 }
 
 export const sortSessions = (a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) ||
-  String(b.updated_at).localeCompare(String(a.updated_at));
+  (timestampMillis(b.updated_at) || 0) - (timestampMillis(a.updated_at) || 0);
 
 export function SessionRow({ session, current, disabled, onSelect, onAction, detail }) {
   const [revealed, setRevealed] = useState(false);

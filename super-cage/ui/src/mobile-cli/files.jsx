@@ -9,6 +9,7 @@ import { haptic, shareFile } from "./device-navigation.mjs";
 import { MessageBody, TranscriptContext } from "./transcript";
 import { deviceCommand } from "./device-navigation.mjs";
 import { openExternal } from "./web-shell.mjs";
+import { timestampDate } from "../session-time.mjs";
 
 const previewContext = { sessionID: "", openWeb: (url) => { if (!deviceCommand("open-url", { url })) openExternal(url); } };
 
@@ -26,7 +27,7 @@ function iconFor(entry) {
 const join = (base, name) => (base ? base + "/" : "") + name;
 const parent = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
 const when = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-const mtime = (value) => { const d = new Date(typeof value === "number" ? value * (value < 1e12 ? 1000 : 1) : value); return Number.isNaN(d.valueOf()) ? "" : when.format(d); };
+const mtime = (value) => { const d = timestampDate(value); return d ? when.format(d) : ""; };
 function looksText(bytes) {
   const n = Math.min(bytes.length, 8192);
   for (let i = 0; i < n; i++) if (bytes[i] === 0) return false;
