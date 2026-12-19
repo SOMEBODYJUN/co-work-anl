@@ -577,6 +577,11 @@ export function AccountMenu({ onSettings, onConfirm, onStatus, busy }) {
   }, [deviceNotice]);
   const [open, setOpen] = useState(false);
   const root = useRef();
+  const trigger = useRef();
+  const closeMenu = (restoreFocus = true) => {
+    setOpen(false);
+    if (restoreFocus) requestAnimationFrame(() => trigger.current?.focus());
+  };
   useEffect(() => {
     if (!open) return;
     root.current.querySelector('[role="menuitem"]').focus();
@@ -585,8 +590,7 @@ export function AccountMenu({ onSettings, onConfirm, onStatus, busy }) {
         event.key === "Escape" ||
         (event.type === "click" && !root.current?.contains(event.target))
       ) {
-        if (event.key === "Escape") root.current?.querySelector(".account-trigger")?.focus();
-        setOpen(false);
+        closeMenu();
       }
     };
     window.addEventListener("click", dismiss);
@@ -597,7 +601,7 @@ export function AccountMenu({ onSettings, onConfirm, onStatus, busy }) {
     };
   }, [open]);
   const perform = async (action) => {
-    setOpen(false);
+    closeMenu();
     if (
       action === "logout" &&
       !(await onConfirm({
@@ -620,7 +624,8 @@ export function AccountMenu({ onSettings, onConfirm, onStatus, busy }) {
         aria-label={`账户菜单，${account.username}`}
         aria-expanded={open}
         aria-haspopup="menu"
-        onClick={() => setOpen(!open)}
+        ref={trigger}
+        onClick={() => (open ? closeMenu(false) : setOpen(true))}
       >
         <AccountAvatar account={account} />
         <span className="account-trigger-name">
@@ -643,14 +648,14 @@ export function AccountMenu({ onSettings, onConfirm, onStatus, busy }) {
           <button
             role="menuitem"
             onClick={() => {
-              setOpen(false);
+              closeMenu();
               onSettings("account");
             }}
           >
             <Settings size={16} />
             设置
           </button>
-          {account.trusted_local ? <button role="menuitem" onClick={() => { setOpen(false); onSettings("account"); }}>
+          {account.trusted_local ? <button role="menuitem" onClick={() => { closeMenu(); onSettings("account"); }}>
             <LockKeyhole size={16} /> 设置账户密码
           </button> : <>
           <div className="account-menu-divider" />

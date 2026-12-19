@@ -39,7 +39,7 @@ export function Modal({ title, children, onClose, wide = false, footer, anchor, 
   useEffect(() => {
     const previous = anchor || document.activeElement;
     const first = panel.current.querySelector(
-      "input:not([disabled]),button:not([disabled]),select:not([disabled])",
+      "input:not([disabled]),button:not([disabled]),select:not([disabled]),textarea:not([disabled])",
     );
     first?.focus();
     const key = (e) => {
