@@ -43,10 +43,33 @@ function jpegFrameSize(value) {
   }
   return null;
 }
-// Playwright appends <-loopback> unless already present. Put it first so the
-// following exact loopback rules can reach authorized local project services.
-const proxyBypass = "<-loopback>,127.0.0.1,localhost,*.cage-editor.localhost";
-const editorHost = value => value === "127.0.0.1" || /^(?:[a-f0-9]{16}|[a-f0-9]{24})\.cage-editor\.localhost$/.test(value);
+// Playwright appends <-loopback> unless already present. Keep that marker and
+// bypass only the Cage-issued project authority. A blanket localhost bypass
+// would let a page reach an unrelated loopback listener without the Cage
+// broker's lease and owner checks.
+const proxyBypass = "<-loopback>,*.cage-editor.localhost";
+const editorHost = value => /^(?:[a-f0-9]{16}|[a-f0-9]{24})\.cage-editor\.localhost$/.test(value);
+
+// Browser launch policy is shared by every Windows entry point. The proxy is
+// the first boundary, while these Chromium flags prevent WebRTC from opening
+// an unproxied UDP route when a site asks for STUN or ICE candidates.
+export function browserProxyBypass(remoteHeadless = false) {
+  return remoteHeadless ? "<-loopback>" : proxyBypass;
+}
+export function browserNetworkFlags(networkMode, remoteHeadless = false) {
+  const flags = [
+    "--disable-quic",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--restore-last-session",
+    "--disable-session-crashed-bubble",
+    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+    "--disable-webrtc-multiple-routes",
+  ];
+  if (!remoteHeadless) flags.push("--host-resolver-rules=MAP *.cage-editor.localhost 127.0.0.1");
+  if (networkMode === "packet") flags.push("--no-proxy-server");
+  return flags;
+}
 const officialLoginHosts = new Set([
   "claude.ai", "claude.com", "console.anthropic.com", "platform.claude.com", "platform.anthropic.com",
   "auth.openai.com", "chatgpt.com", "platform.openai.com",
@@ -240,7 +263,7 @@ export function createNativeBrowserService(options = {}) {
   // authenticated broker. Remote guests never bypass it for localhost.
   function contextProxy() {
     return networkMode === "proxy" ? { proxy: {
-      server: proxy, bypass: options.remoteHeadless ? "<-loopback>" : proxyBypass,
+      server: proxy, bypass: browserProxyBypass(options.remoteHeadless),
       ...options.proxyCredentials,
     } } : {};
   }
@@ -776,7 +799,7 @@ export function createNativeBrowserService(options = {}) {
           chromiumSandbox: true, viewport, deviceScaleFactor: displayScale, acceptDownloads: true,
           ...(timezone ? { timezoneId: timezone } : {}), ...(language ? { locale: language } : {}),
           ...contextProxy(),
-          args: [...(creationProfile ? browserProfileFlags(creationProfile, mac ? "darwin" : options.testing ? process.platform : "win32") : []), "--disable-quic", "--no-first-run", "--no-default-browser-check", "--restore-last-session", "--disable-session-crashed-bubble", ...(!options.remoteHeadless ? ["--host-resolver-rules=MAP *.cage-editor.localhost 127.0.0.1"] : []), ...(networkMode === "packet" ? ["--no-proxy-server"] : []), ...(extensionTools ? ["--enable-unsafe-extension-debugging", `--load-extension=${splitDirectory}`] : [])],
+          args: [...(creationProfile ? browserProfileFlags(creationProfile, mac ? "darwin" : options.testing ? process.platform : "win32") : []), ...browserNetworkFlags(networkMode, options.remoteHeadless), ...(extensionTools ? ["--enable-unsafe-extension-debugging", `--load-extension=${splitDirectory}`] : [])],
           ignoreDefaultArgs: [...(extensionTools ? ["--disable-extensions"] : []), ...(mac ? ["--mute-audio"] : [])], timeout: 20000,
         });
       } catch (error) { if (error.code) throw error; throw failure("browser_unavailable", "Windows 客机图形浏览器未能启动，请检查 GUI 会话和安装组件"); }

@@ -9,7 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-const { applyWindowsEditorHTMLDefault, checkedBrowserURL, checkedLoopbackProxy, createWindowsBrowserService, validWindowsBrowserFileName } = await import(process.env.CAGE_BROWSER_TEST_CONTROLLER ? pathToFileURL(process.env.CAGE_BROWSER_TEST_CONTROLLER) : new URL("../windows-browser.mjs", import.meta.url));
+const { applyWindowsEditorHTMLDefault, browserNetworkFlags, browserProxyBypass, checkedBrowserURL, checkedLoopbackProxy, createWindowsBrowserService, validWindowsBrowserFileName } = await import(process.env.CAGE_BROWSER_TEST_CONTROLLER ? pathToFileURL(process.env.CAGE_BROWSER_TEST_CONTROLLER) : new URL("../windows-browser.mjs", import.meta.url));
 import { fixtureZip } from "./windows-browser-fixtures.mjs";
 import { serveMacOSBrowser } from "../macos-browser-service.mjs";
 const moduleURL = file => process.env.CAGE_BROWSER_TEST_MODULE_DIRECTORY ? pathToFileURL(path.join(process.env.CAGE_BROWSER_TEST_MODULE_DIRECTORY, file)) : new URL("../../../internal/cage/" + file, import.meta.url);
@@ -29,6 +29,15 @@ test("Windows controller accepts only loopback proxy and HTTP pages without cred
   for (const name of ["../secret", "a\\b", "C:secret", "CON.txt", "lpt1", "a.", "a ", "a\0b"])
     assert.equal(validWindowsBrowserFileName(name), false);
   assert.equal(validWindowsBrowserFileName("参考🙂.txt"), true);
+});
+test("Windows browser keeps loopback behind the broker and disables unproxied WebRTC UDP", () => {
+  assert.equal(browserProxyBypass(), "<-loopback>,*.cage-editor.localhost");
+  assert.equal(browserProxyBypass(true), "<-loopback>");
+  const flags = browserNetworkFlags("proxy");
+  assert.ok(flags.includes("--force-webrtc-ip-handling-policy=disable_non_proxied_udp"));
+  assert.ok(flags.includes("--disable-webrtc-multiple-routes"));
+  assert.ok(!flags.some(flag => flag.includes("--proxy-bypass-list") || flag.includes("localhost,127.0.0.1")));
+  assert.ok(browserNetworkFlags("packet").includes("--no-proxy-server"));
 });
 test("Cage editor changes only its fixed low-priority trust default in the official metadata", () => {
   const data = { configurationDefaults: { "editor.fontSize": 19 }, remoteAuthority: "fixture.localhost", other: "keep & < > ' \" 中文" };
