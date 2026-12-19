@@ -284,9 +284,18 @@ def json_file(path):
 
 def write_json(path, data):
     path.parent.mkdir(mode=PRIVATE_MODE, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
-        json.dump(data, stream, separators=(",", ":"))
-    os.replace(stream.name, path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
+            temporary = stream.name
+            json.dump(data, stream, separators=(",", ":"))
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
 
 
 def valid_window(data, now):

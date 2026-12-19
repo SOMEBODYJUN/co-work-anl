@@ -258,11 +258,19 @@ def read_json(path, default=None):
 def atomic_write_text(path, text, mode=0o600):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
-        tmp.write(text)
-        tmp_name = tmp.name
-    os.chmod(tmp_name, mode)
-    os.replace(tmp_name, path)
+    tmp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
+            tmp_name = tmp.name
+            tmp.write(text)
+        os.chmod(tmp_name, mode)
+        os.replace(tmp_name, path)
+    finally:
+        if tmp_name is not None:
+            try:
+                os.unlink(tmp_name)
+            except FileNotFoundError:
+                pass
 
 
 def atomic_write_json(path, value, mode=0o600):
