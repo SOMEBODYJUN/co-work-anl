@@ -126,6 +126,10 @@ export function NetworkStatusButton({ network, running, healthy, canRecheck, onR
   const button = useRef(null);
   const popover = useRef(null);
   const explained = Boolean(view && running);
+  const closePopover = (restore = false) => {
+    setOpen(false);
+    if (restore) requestAnimationFrame(() => button.current?.focus());
+  };
   useEffect(() => {
     if (!explained) setOpen(false);
   }, [explained]);
@@ -144,8 +148,17 @@ export function NetworkStatusButton({ network, running, healthy, canRecheck, onR
     };
     measure();
     popover.current?.focus();
-    const dismiss = (restore) => { setOpen(false); if (restore) button.current?.focus(); };
-    const key = (event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(true); } };
+    const dismiss = (restore) => closePopover(restore);
+    const key = (event) => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(true); return; }
+      if (event.key !== "Tab") return;
+      const nodes = [...popover.current.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+        .filter(node => node.offsetParent !== null);
+      if (!nodes.length) { event.preventDefault(); popover.current.focus(); return; }
+      const index = nodes.indexOf(document.activeElement);
+      if (event.shiftKey && index <= 0) { event.preventDefault(); nodes.at(-1).focus(); }
+      else if (!event.shiftKey && (index < 0 || index === nodes.length - 1)) { event.preventDefault(); nodes[0].focus(); }
+    };
     const outside = (event) => {
       if (!popover.current?.contains(event.target) && !button.current?.contains(event.target)) dismiss(false);
     };
@@ -178,12 +191,12 @@ export function NetworkStatusButton({ network, running, healthy, canRecheck, onR
         <span className="status-label">{view.label}</span>
       </button>
       {open && createPortal(
-        <div ref={popover} id="network-popover" className="network-popover" role="dialog" aria-labelledby="network-popover-title" tabIndex={-1}
+        <div ref={popover} id="network-popover" className="network-popover" role="dialog" aria-modal="true" data-browser-dialog aria-labelledby="network-popover-title" tabIndex={-1}
           style={place ? { left: place.left, bottom: place.bottom, width: place.width } : { visibility: "hidden" }}>
           <NetworkExplanation explanation={network.explanation} canRecheck={canRecheck} titleId="network-popover-title"
-            onRechecked={() => { setOpen(false); onRechecked?.(); }}
-            onDetails={() => { setOpen(false); onDetails?.(); }}
-            onResources={onResources && (() => { setOpen(false); onResources(); })} />
+            onRechecked={() => { closePopover(true); onRechecked?.(); }}
+            onDetails={() => { closePopover(true); onDetails?.(); }}
+            onResources={onResources && (() => { closePopover(true); onResources(); })} />
         </div>,
         document.body,
       )}

@@ -5,14 +5,34 @@ import { useBackDismiss } from "./web-shell.mjs";
 // A bottom sheet on phones, a centered card on wide screens.
 export function Sheet({ open = true, title, onClose, children, actions, className = "", full = false }) {
   const panel = useRef(null);
+  const previousFocus = useRef(null);
   useBackDismiss(open, onClose);
   useEffect(() => {
     const dialog = panel.current;
     if (!dialog) return;
-    if (open && !dialog.open) { dialog.showModal(); dialog.querySelector(".sheet-content")?.focus({ preventScroll: true }); }
-    if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      previousFocus.current = document.activeElement;
+      dialog.showModal();
+      requestAnimationFrame(() => {
+        dialog.querySelector('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')?.focus({ preventScroll: true });
+        if (!dialog.contains(document.activeElement)) dialog.querySelector(".sheet-content")?.focus({ preventScroll: true });
+      });
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+      const restore = previousFocus.current;
+      previousFocus.current = null;
+      requestAnimationFrame(() => restore?.isConnected && restore.focus({ preventScroll: true }));
+    }
+    return () => {
+      if (!dialog.open) return;
+      dialog.close();
+      const restore = previousFocus.current;
+      previousFocus.current = null;
+      requestAnimationFrame(() => restore?.isConnected && restore.focus({ preventScroll: true }));
+    };
   }, [open]);
-  return <dialog ref={panel} className={"sheet" + (full ? " full" : "") + (className ? " " + className : "")} aria-label={title}
+  return <dialog ref={panel} className={"sheet" + (full ? " full" : "") + (className ? " " + className : "")} aria-label={title} aria-modal="true" data-browser-dialog
     onCancel={(event) => { event.preventDefault(); onClose?.(); }}
     onClick={(event) => { if (event.target === panel.current) onClose?.(); }}>
     <div className="sheet-body">

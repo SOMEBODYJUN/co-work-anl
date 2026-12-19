@@ -72,11 +72,14 @@ export function ProjectTree({catalog, projectPath, sessionID, expanded, toggle, 
 
 export function WorkspaceDrawer({open, docked = false, active, name, tools = workspaceTools, coreTools = workspaceCoreTools, envTone, onHome, onClose, onTool, onExit, onSettings, nativePhone, codexOnly, children}) {
   const panel = useRef(null);
+  const previousFocus = useRef(null);
+  const wasOpen = useRef(false);
   useBackDismiss(open && !docked, onClose);
   useEffect(() => {
     const dialog = panel.current;
     let frame;
     let timer;
+    if (open && !docked && !wasOpen.current) previousFocus.current = document.activeElement;
     if (docked) {
       // Two panes: the panel stays beside the page, not over it.
       if (dialog.open && modal(dialog)) dialog.close();
@@ -94,12 +97,19 @@ export function WorkspaceDrawer({open, docked = false, active, name, tools = wor
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { dialog.dataset.visible = "true"; }); });
     } else if (dialog.open) {
       delete dialog.dataset.visible;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) dialog.close();
-      else timer = setTimeout(() => dialog.close(), 240);
+      const close = () => {
+        dialog.close();
+        const restore = previousFocus.current;
+        previousFocus.current = null;
+        requestAnimationFrame(() => restore?.isConnected && restore.focus({ preventScroll: true }));
+      };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) close();
+      else timer = setTimeout(close, 240);
     }
+    wasOpen.current = Boolean(open && !docked);
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
   }, [open, docked]);
-  return <dialog className={"workspace-drawer" + (docked ? " docked" : "")} ref={panel} aria-label="工作区侧栏"
+  return <dialog className={"workspace-drawer" + (docked ? " docked" : "")} ref={panel} aria-label="工作区侧栏" aria-modal={!docked || undefined} data-browser-dialog={!docked || undefined}
     onCancel={event => {event.preventDefault(); if (!docked) onClose();}}
     onClick={event => {
       if (docked || event.target !== panel.current) return;

@@ -494,12 +494,26 @@ export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClo
   const [site, setSite] = useState(null);
   const { settings, setSettings, error: settingsError, retry: retrySettings } = useSettings();
   const [reset, setReset] = useState(false), [notice, setNotice] = useState("");
+  const privacyMounted = useRef(false);
+  const previousPrivacyView = useRef({ view, site });
   useEffect(() => {
     const open = ({ detail }) => { if (detail?.view === "privacy") { setView(detail.section || ""); setSite(null); } };
     document.addEventListener("cage-browser-data", open);
     return () => document.removeEventListener("cage-browser-data", open);
   }, []);
   useEffect(() => { if (view === "kept") document.getElementById("bd-kept")?.scrollIntoView({ block: "start" }); }, [view, settings]);
+  useEffect(() => {
+    const previous = previousPrivacyView.current;
+    previousPrivacyView.current = { view, site };
+    if (!privacyMounted.current) { privacyMounted.current = true; return; }
+    if (previous.view === view && previous.site === site) return;
+    requestAnimationFrame(() => {
+      const target = site || view === "sites" || view === "history"
+        ? document.querySelector(".bd-view-head .icon-button")
+        : document.querySelector(".bd-entry-list .bd-entry");
+      target?.focus?.({ preventScroll: true });
+    });
+  }, [view, site]);
   if (!available) return <p className="bd-loading">正在读取浏览器能力…</p>;
   if (!available.available && !usesLegacy(available)) return <Unavailable value={available} onRetry={retry} />;
   if (!available.available) return <LegacyPrivacy tab={tab} tabs={tabs} onInternal={onInternal} onClose={onClose} reason={available.reason} timeZone={timeZone} />;

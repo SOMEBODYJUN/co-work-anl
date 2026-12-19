@@ -14,7 +14,35 @@ export function SessionAccount({ id, request, onChanged, compact = false }) {
   const [confirming,setConfirming]=useState(null);
   const pending=useRef(null), current=useRef({request,onChanged}); current.current={request,onChanged};
   const terminalID=useRef(null);
+  const trigger=useRef(null), options=useRef(null);
   const path="/sessions/"+id+"/account";
+  useEffect(() => {
+    if (!open) return;
+    const panel = options.current;
+    if (!panel) return;
+    panel.querySelector('button:not([disabled]),select:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')?.focus();
+    const close = () => setOpen(false);
+    const key = event => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); return; }
+      if (event.key !== "Tab") return;
+      const nodes = [...panel.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+        .filter(node => node.offsetParent !== null);
+      if (!nodes.length) { event.preventDefault(); panel.focus(); return; }
+      const index = nodes.indexOf(document.activeElement);
+      if (event.shiftKey && index <= 0) { event.preventDefault(); nodes.at(-1).focus(); }
+      else if (!event.shiftKey && (index < 0 || index === nodes.length - 1)) { event.preventDefault(); nodes[0].focus(); }
+    };
+    const outside = event => { if (!panel.contains(event.target) && !trigger.current?.contains(event.target)) setOpen(false); };
+    document.addEventListener("keydown", key, true);
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("cage-close-modal", close);
+    return () => {
+      document.removeEventListener("keydown", key, true);
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("cage-close-modal", close);
+      requestAnimationFrame(() => trigger.current?.focus());
+    };
+  }, [open]);
   useEffect(() => {
     if (!windowVisible) return;
     let live=true,timer;
@@ -76,10 +104,10 @@ export function SessionAccount({ id, request, onChanged, compact = false }) {
       <span>{line || waiting}</span>
       {line && view.undo && <button type="button" className="text-button" disabled={busy} onClick={()=>send("undo",requestID=>undoBody(view,requestID,view.source_busy))}>撤销 · 回到 {sw.source_label} 等待</button>}
     </p>}
-    <button type="button" className="quiet-button" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+    <button ref={trigger} type="button" className="quiet-button" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `session-account-options-${id}` : undefined} onClick={()=>setOpen(v=>!v)}>
       {session.account_label || "Claude 账号"} · {chipState(view)}
     </button>
-    {open && <div className="session-account-options">
+    {open && <div ref={options} id={`session-account-options-${id}`} className="session-account-options" role="dialog" aria-modal="true" data-browser-dialog tabIndex={-1}>
       <p>当前账号：{session.account_label || session.account_id}。会话重连会保持此账号。</p>
       {session.account_failure && !question && !waiting && <p role="status">{failures[session.account_failure] || "本轮发生错误，原会话已保留：可以重试，或选择另一个账号。"}</p>}
       {switching && <p role="status">{sw.phase==="starting"?"正在等待 "+sw.target_label+" 连接。":"正在交接到 "+sw.target_label}{sw.error && ` · ${sw.error}`}</p>}

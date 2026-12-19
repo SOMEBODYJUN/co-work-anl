@@ -99,6 +99,7 @@ export function Modal({ title, children, onClose, wide = false, footer, anchor, 
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-browser-dialog
       >
         <header className="modal-head">
           <h2>{title}</h2>

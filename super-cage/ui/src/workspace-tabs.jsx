@@ -281,17 +281,40 @@ export function WorkspaceTabs({
         trigger.current?.focus();
       }
     };
+    const closeEvent = () => {
+      setMenu(null);
+      setAllOpen(false);
+      requestAnimationFrame(() => trigger.current?.focus());
+    };
     const outside = (event) => {
       if (event.target.closest(".all-tabs-menu") || trigger.current?.contains(event.target)) return;
       setAllOpen(false);
     };
     document.addEventListener("keydown", dismiss);
     document.addEventListener("click", outside, true);
+    document.addEventListener("cage-close-modal", closeEvent);
     return () => {
       document.removeEventListener("keydown", dismiss);
       document.removeEventListener("click", outside, true);
+      document.removeEventListener("cage-close-modal", closeEvent);
     };
   }, [menu, allOpen]);
+  useEffect(() => {
+    if (!allOpen) return;
+    const panel = document.querySelector(".all-tabs-menu");
+    if (!panel) return;
+    const key = event => {
+      if (event.key !== "Tab") return;
+      const nodes = [...panel.querySelectorAll('input:not([disabled]),button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+        .filter(node => node.offsetParent !== null);
+      if (!nodes.length) { event.preventDefault(); panel.focus(); return; }
+      const index = nodes.indexOf(document.activeElement);
+      if (event.shiftKey && index <= 0) { event.preventDefault(); nodes.at(-1).focus(); }
+      else if (!event.shiftKey && (index < 0 || index === nodes.length - 1)) { event.preventDefault(); nodes[0].focus(); }
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [allOpen]);
   const at = menu?.order ? tabs.findIndex((tab) => tab.id === menu.tab.id) : -1;
   const actions = menu && (
     <div className="menu workspace-tab-menu"
@@ -533,6 +556,7 @@ export function WorkspaceTabs({
             className="icon-button"
             aria-label="搜索标签页"
             title="搜索标签页"
+            aria-haspopup="dialog"
             aria-expanded={allOpen}
             onClick={(event) => {
               trigger.current = event.currentTarget;
@@ -548,7 +572,10 @@ export function WorkspaceTabs({
               <div
                 className="menu all-tabs-menu"
                 role="dialog"
+                aria-modal="true"
                 aria-label="搜索标签页"
+                data-browser-dialog
+                tabIndex={-1}
               >
                 <input
                   autoFocus
