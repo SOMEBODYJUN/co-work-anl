@@ -1,6 +1,7 @@
 package workbench
 
 import (
+	"context"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -17,7 +18,7 @@ func TestRemoteWindowsRejectsUnsupportedNativeControls(t *testing.T) {
 	}
 
 	response = httptest.NewRecorder()
-	care := &cacheMaintenance{execute: func() {}}
+	care := &cacheMaintenance{execute: func(context.Context, map[string]any) ([]byte, error) { return nil, nil }}
 	s.cacheMaintenanceAction(care, "inspect", response, httptest.NewRequest("POST", "/api/environment/cache/inventory", strings.NewReader(`{}`)))
 	if response.Code != 409 || !strings.Contains(response.Body.String(), "缓存维护") {
 		t.Fatalf("cache maintenance remote: %d %s", response.Code, response.Body.String())
