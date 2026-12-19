@@ -15,6 +15,10 @@ func validTailnetAuthURL(raw string) bool {
 }
 func (s *Server) tailnet(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
+	if s.windowsGuest != nil && s.windowsGuest.Remote() {
+		http.Error(w, "远程 Windows 客机不支持 Cage Tailscale", http.StatusConflict)
+		return
+	}
 	action := r.PathValue("action")
 	if r.Method == http.MethodGet {
 		action = "status"

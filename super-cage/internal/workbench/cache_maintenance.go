@@ -97,6 +97,10 @@ func (care *cacheMaintenance) selection(id string, ids []string, run string, now
 }
 
 func (s *Server) cacheMaintenanceAction(care *cacheMaintenance, action string, w http.ResponseWriter, r *http.Request) {
+	if s.windowsGuest != nil && s.windowsGuest.Remote() {
+		http.Error(w, "远程 Windows 客机不支持缓存维护", http.StatusConflict)
+		return
+	}
 	var input struct {
 		PlanID string   `json:"plan_id"`
 		Items  []string `json:"items"`
