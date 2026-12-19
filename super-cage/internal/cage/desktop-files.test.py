@@ -134,6 +134,35 @@ class FileBrokerTests(unittest.TestCase):
         self.assertNotIn(key, self.broker.requests)
         self.assertIsNone(self.delivered[-1][1])
 
+    def test_global_staging_quota_releases_after_cancel(self):
+        clock = [0]
+        broker = files.Broker(self.temp.name, now=lambda: clock[0], global_limit=5, request_ttl=10)
+        first = broker.start('paste')['id']
+        broker.receive(first, 'first.txt', [b'1234'])
+        second = broker.start('paste')['id']
+        with self.assertRaisesRegex(ValueError, '暂存空间已满'):
+            broker.receive(second, 'second.txt', [b'12'])
+        broker.cancel(first)
+        broker.receive(second, 'second.txt', [b'12'])
+        self.assertEqual(Path(broker.get(second)['files'][0]).read_bytes(), b'12')
+
+    def test_unfinished_and_finished_uploads_expire(self):
+        clock = [0]
+        broker = files.Broker(self.temp.name, self.broker.deliver, now=lambda: clock[0], request_ttl=10)
+        pending = broker.start('chooser')['id']
+        clock[0] = 11
+        self.assertEqual(broker.snapshot()['uploads'], [])
+        self.assertNotIn(pending, broker.requests)
+        retained = broker.start('paste')['id']
+        broker.receive(retained, 'retained.txt', [b'bytes'])
+        broker.finish(retained)
+        path = Path(self.delivered[-1][1][0])
+        self.assertTrue(path.exists())
+        clock[0] = 22
+        broker.snapshot()
+        self.assertFalse(path.exists())
+        self.assertNotIn(retained, broker.requests)
+
 
 @unittest.skipUnless(sys.platform == 'linux' and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),
                      'requires an isolated Linux D-Bus session')

@@ -19,6 +19,8 @@ import uuid
 from urllib.parse import parse_qs, unquote, urlsplit
 
 LIMIT = 2 * 1024 ** 3
+GLOBAL_LIMIT = 8 * LIMIT
+REQUEST_TTL = 10 * 60
 PORTAL = 'org.freedesktop.portal.FileChooser'
 ROOT = '/org/freedesktop/portal/desktop'
 WEB_OPENER = '/usr/local/bin/cage-chatgpt-web'
@@ -36,13 +38,41 @@ def image_context():
 
 
 class Broker:
-    def __init__(self, directory, deliver=lambda request, paths: None, downloads=None):
+    def __init__(self, directory, deliver=lambda request, paths: None, downloads=None,
+                 now=None, global_limit=GLOBAL_LIMIT, request_ttl=REQUEST_TTL):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.deliver = deliver
         self.downloads = downloads
         self.requests = {}
+        self.inflight_bytes = 0
+        self.global_limit = global_limit
+        self.request_ttl = request_ttl
+        self.now = now or time.monotonic
         self.lock = threading.RLock()
+
+    def _remove_locked(self, key, request):
+        self.requests.pop(key, None)
+        self.inflight_bytes -= request.get('inflight', 0)
+        request['inflight'] = 0
+        shutil.rmtree(self.directory / key, ignore_errors=True)
+
+    def _expire_locked(self, now):
+        expired = []
+        for key, request in list(self.requests.items()):
+            if request.get('busy') or request.get('finished'):
+                if request.get('finished') and now - request.get('retained_at', now) >= self.request_ttl:
+                    self._remove_locked(key, request)
+                continue
+            if now - request['created'] >= self.request_ttl:
+                expired.append((key, request))
+        return expired
+
+    def _expire(self):
+        with self.lock:
+            expired = self._expire_locked(self.now())
+        for key, request in expired:
+            self.cancel(key)
 
     def start(self, kind='paste', multiple=True, **metadata):
         if kind not in ('paste', 'drop', 'image', 'chooser', 'save', 'open'):
@@ -50,23 +80,26 @@ class Broker:
         if kind == 'image':
             metadata['image_context'] = image_context()
             multiple = False
+        self._expire()
         with self.lock:
             if len(self.requests) >= 32:
                 raise ValueError('请先完成已打开的文件窗口')
             key = str(uuid.uuid4())
             self.requests[key] = dict(id=key, kind=kind, multiple=multiple,
-                                      files=[], busy=False, created=time.monotonic(), **metadata)
+                                      files=[], bytes=0, inflight=0, busy=False,
+                                      finished=False, created=self.now(), **metadata)
         return {'id': key}
 
     def snapshot(self):
+        self._expire()
         with self.lock:
             for key, request in list(self.requests.items()):
-                if request['kind'] == 'open' and time.monotonic() - request['created'] > 60:
+                if request['kind'] == 'open' and self.now() - request['created'] > 60:
                     self.complete_open(key, '本机文件操作已超时，请重新打开')
             return {'uploads': [dict(id=r['id'], multiple=r['multiple'],
                                      title=r.get('title', ''), target='desktop',
                                      directory=r.get('directory', False))
-                                for r in self.requests.values() if r['kind'] == 'chooser'],
+                                for r in self.requests.values() if r['kind'] == 'chooser' and not r.get('finished')],
                     'downloads': self.downloads.snapshot() if self.downloads else [],
                     'opens': [{'id': r['id']} for r in self.requests.values()
                               if r['kind'] == 'open' and not r['busy']]}
@@ -120,11 +153,12 @@ class Broker:
         if (not isinstance(name, str) or not name or len(name.encode()) > 255
                 or name in ('.', '..') or re.search(r'[/\\\x00-\x1f]', name)):
             raise ValueError('文件名无效')
+        self._expire()
         with self.lock:
             request = self.get(key)
             if request.get('directory'):
                 raise ValueError('请选择项目文件夹')
-            if request['busy'] or len(request['files']) >= (100 if request['multiple'] else 1):
+            if request.get('finished') or request['busy'] or len(request['files']) >= (100 if request['multiple'] else 1):
                 raise ValueError('请选择允许数量的文件')
             request['busy'] = True
         directory = self.directory / key / str(uuid.uuid4())
@@ -142,23 +176,39 @@ class Broker:
                     with self.lock:
                         if self.requests.get(key) is not request:
                             raise ValueError('上传已取消')
+                        if self.now() - request['created'] >= self.request_ttl:
+                            raise ValueError('文件窗口已超时，请重新选择文件')
+                        if (sum(item.get('bytes', 0) + item.get('inflight', 0)
+                                for item in self.requests.values()) + len(chunk) > self.global_limit):
+                            raise ValueError('文件暂存空间已满，请先完成或取消已有文件')
+                        self.inflight_bytes += len(chunk)
+                        request['inflight'] += len(chunk)
                     output.write(chunk)
             with self.lock:
                 if self.requests.get(key) is not request:
                     raise ValueError('上传已取消')
                 request['files'].append(str(path))
+                request['bytes'] += size
+                self.inflight_bytes -= request['inflight']
+                request['inflight'] = 0
                 accepted = True
             return dict(ok=True, name=name, size=size)
         finally:
             with self.lock:
                 request['busy'] = False
+                if request.get('inflight'):
+                    self.inflight_bytes -= request['inflight']
+                    request['inflight'] = 0
+                expired = self.now() - request['created'] >= self.request_ttl
+                if expired and self.requests.get(key) is request:
+                    self._remove_locked(key, request)
             if not accepted:
                 shutil.rmtree(directory, ignore_errors=True)
 
     def finish(self, key):
         with self.lock:
             request = self.get(key)
-            if request['kind'] == 'image' or request['busy'] or not request['files']:
+            if request['kind'] == 'image' or request.get('finished') or request['busy'] or not request['files']:
                 raise ValueError('请先选择并传递文件')
             request['busy'] = True
         try:
@@ -166,7 +216,9 @@ class Broker:
             with self.lock:
                 if self.requests.get(key) is not request:
                     raise ValueError('上传已取消')
-                del self.requests[key]
+                request['finished'] = True
+                request['retained_at'] = self.now()
+                request['busy'] = False
             # Applications can read files lazily. Keep bytes for this session.
             return {'ok': True}
         except Exception:
@@ -192,6 +244,10 @@ class Broker:
             request = self.requests.pop(key, None)
         if request and respond and request['kind'] in ('chooser', 'save'):
             self.deliver(request, None)
+        if request:
+            with self.lock:
+                self.inflight_bytes -= request.get('inflight', 0)
+                request['inflight'] = 0
         shutil.rmtree(self.directory / key, ignore_errors=True)
         return {'ok': True}
 
