@@ -84,6 +84,8 @@ type node struct {
 	startupError string
 }
 
+const disabledIntentFile = "disabled-intent"
+
 func dataDir() string {
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".config", "cage-tailnet")
@@ -102,6 +104,15 @@ func newNode(dir string) (*node, error) {
 	}
 	if err != nil && !os.IsNotExist(err) {
 		return nil, err
+	}
+	// A failed settings write during disconnect/logout leaves the previous
+	// Enabled value on disk. The intent marker is written before that update so
+	// a restart stays stopped until an explicit connect succeeds.
+	if marker, markerErr := os.ReadFile(filepath.Join(dir, disabledIntentFile)); markerErr == nil {
+		n.config.Enabled = false
+		if strings.TrimSpace(string(marker)) == "logout" {
+			n.config.Keys = nil
+		}
 	}
 	return n, nil
 }
@@ -156,9 +167,31 @@ func (n *node) startServer(s *tsnet.Server) error {
 	go func() { _ = sshServer.Serve(listener) }()
 	return nil
 }
-func (n *node) persistDisabledIntent() error {
+func (n *node) persistDisabledIntent(revokeKeys bool) error {
 	n.config.Enabled = false
-	return n.save()
+	if revokeKeys {
+		n.config.Keys = nil
+	}
+	marker := filepath.Join(n.dir, disabledIntentFile)
+	contents := "disabled\n"
+	if revokeKeys {
+		contents = "logout\n"
+	}
+	if err := os.WriteFile(marker, []byte(contents), 0600); err != nil {
+		return err
+	}
+	if err := n.save(); err != nil {
+		return err
+	}
+	return os.Remove(marker)
+}
+
+func (n *node) clearDisabledIntent() error {
+	err := os.Remove(filepath.Join(n.dir, disabledIntentFile))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	return err
 }
 
 func (n *node) stop() {
@@ -274,6 +307,11 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 			n.stop()
 			return state{}, err
 		}
+		if err := n.clearDisabledIntent(); err != nil {
+			n.stop()
+			n.config.Enabled = false
+			return state{}, err
+		}
 		status, err := n.client.Status(ctx)
 		if err != nil {
 			return state{}, err
@@ -282,7 +320,9 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 			return n.interactiveLogin(ctx)
 		}
 	case "disconnect":
-		if err := n.persistDisabledIntent(); err != nil {
+		if err := n.persistDisabledIntent(false); err != nil {
+			n.stop()
+			_ = n.writeSSHConfig(nil)
 			return state{}, err
 		}
 		n.stop()
@@ -291,7 +331,9 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 		// Persist the disabled intent before touching the external Tailscale
 		// state. A crash or failed Logout must never leave an enabled marker
 		// that silently starts the old identity on the next boot.
-		if err := n.persistDisabledIntent(); err != nil {
+		if err := n.persistDisabledIntent(true); err != nil {
+			n.stop()
+			_ = n.writeSSHConfig(nil)
 			return state{}, err
 		}
 		if n.client == nil {

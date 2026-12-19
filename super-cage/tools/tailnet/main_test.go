@@ -367,7 +367,7 @@ func TestLogoutPersistsDisabledIntent(t *testing.T) {
 		t.Fatal(err)
 	}
 	n.config.Enabled = true
-	if err := n.persistDisabledIntent(); err != nil {
+	if err := n.persistDisabledIntent(false); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(filepath.Join(dir, "settings.json"))
@@ -380,6 +380,26 @@ func TestLogoutPersistsDisabledIntent(t *testing.T) {
 	}
 	if saved.Enabled {
 		t.Fatal("logout intent was persisted as enabled")
+	}
+}
+
+func TestDisabledIntentMarkerBlocksAutostartAndRevokesLogoutKeys(t *testing.T) {
+	dir := t.TempDir()
+	n, err := newNode(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n.config.Enabled = true
+	n.config.Keys = []string{"ssh-ed25519 AAAA old-account"}
+	if err := os.WriteFile(filepath.Join(dir, disabledIntentFile), []byte("logout\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	reloaded, err := newNode(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reloaded.config.Enabled || len(reloaded.config.Keys) != 0 {
+		t.Fatalf("disabled logout marker was ignored: %+v", reloaded.config)
 	}
 }
 
