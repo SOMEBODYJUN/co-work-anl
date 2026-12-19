@@ -149,6 +149,31 @@ func TestConcurrentSafetyMonitorKeepsManualPause(t *testing.T) {
 	}
 }
 
+func TestPauseIntentWaitsForSafetyTransitionLock(t *testing.T) {
+	s, gate := grantedToolUpdateServer(t)
+	s.safetyOp.Lock()
+	done := make(chan error, 1)
+	go func() { done <- s.pauseNetworkNow("user pause") }()
+	select {
+	case <-done:
+		t.Fatal("pause completed while a safety transition still owned the lock")
+	case <-time.After(50 * time.Millisecond):
+	}
+	s.mu.Lock()
+	paused := s.networkPaused
+	s.mu.Unlock()
+	if paused {
+		t.Fatal("pause intent became visible before its transition lock was acquired")
+	}
+	s.safetyOp.Unlock()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if !s.networkPaused || gate.Status().Mode != cage.GateClosed {
+		t.Fatal("pause did not atomically publish the intent and close the gate")
+	}
+}
+
 func TestMonitorTimingAttributesSlowProbe(t *testing.T) {
 	s, gate := grantedToolUpdateServer(t)
 	s.setJobForTest(Job{})

@@ -343,6 +343,14 @@ func (s *Server) pauseNetworkNow(reason string) error {
 }
 
 func (s *Server) revokeNetworkNow(reason string, pause bool) error {
+	// Serialize the pause intent with the lease transition itself.  Recording
+	// networkPaused before taking safetyOp allowed a monitor that already held
+	// the lock to renew once after the user had requested a pause.  The gate
+	// stayed open for that renewal window.  The transition lock now owns both
+	// the desired-state update and the gate close, so a renewal cannot occur
+	// after the pause becomes visible.
+	s.safetyOp.Lock()
+	defer s.safetyOp.Unlock()
 	var intentErr error
 	s.mu.Lock()
 	if pause {
@@ -358,8 +366,6 @@ func (s *Server) revokeNetworkNow(reason string, pause bool) error {
 		s.monitorCancel()
 	}
 	s.mu.Unlock()
-	s.safetyOp.Lock()
-	defer s.safetyOp.Unlock()
 	client, err := s.gateClient()
 	if err != nil {
 		return errors.Join(intentErr, err)
