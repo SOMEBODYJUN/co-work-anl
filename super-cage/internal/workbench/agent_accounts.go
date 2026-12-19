@@ -1241,12 +1241,19 @@ func (s *Server) onAgentRateLimit(agentID, accountID, kind string) {
 	if agentID == "" || accountID == "" {
 		return
 	}
-	if _, unlocked := s.account.access(); !unlocked {
+	epoch, unlocked := s.account.access()
+	if !unlocked {
 		return
 	}
 	now := time.Now()
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
+	// The PTY scanner can race an account lock while waiting for the pool mutex.
+	// Recheck the admission epoch after acquiring it so an old terminal cannot
+	// write cooldown, notice, or a deferred pool flush into the new account state.
+	if epoch.Err() != nil {
+		return
+	}
 	if s.agentCLIs.closed {
 		return
 	}
