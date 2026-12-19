@@ -1,0 +1,203 @@
+{
+  "name": "A Rolling Research",
+  "orchestrator": "Main Agent",
+  "pilot": {
+    "entry": "prepare",
+    "nodes": [
+      {
+        "id": "prepare",
+        "kind": "data",
+        "command": "prepare-pilot",
+        "produces": [
+          "input.json",
+          "input/"
+        ]
+      },
+      {
+        "id": "research",
+        "kind": "agent",
+        "role": "Research",
+        "context_command": "knowledge.py packet --role research --stage pilot",
+        "prompts": [
+          "common.md",
+          "pilot_research.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "research.md"
+        ]
+      },
+      {
+        "id": "review",
+        "kind": "agent",
+        "role": "Review",
+        "context_command": "knowledge.py packet --role review --stage pilot",
+        "prompts": [
+          "common.md",
+          "pilot_review.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "research.md",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "review.md",
+          "decision.json"
+        ],
+        "optional": [
+          "experience.md"
+        ]
+      },
+      {
+        "id": "publish",
+        "kind": "data",
+        "command": "pilot-commit",
+        "reads": [
+          "research.md",
+          "review.md",
+          "decision.json"
+        ],
+        "produces": [
+          "K0",
+          "receipt.json"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "research"
+      ],
+      [
+        "research",
+        "review"
+      ],
+      [
+        "review",
+        "publish"
+      ]
+    ],
+    "next": "formal.prepare"
+  },
+  "formal": {
+    "entry": "prepare",
+    "nodes": [
+      {
+        "id": "prepare",
+        "kind": "data",
+        "command": "prepare-round",
+        "produces": [
+          "input.json",
+          "input/"
+        ]
+      },
+      {
+        "id": "research",
+        "kind": "agent",
+        "role": "Research",
+        "context_command": "knowledge.py packet --role research --stage formal (or synthesis)",
+        "prompts": [
+          "common.md",
+          "researcher.md"
+        ],
+        "synthesis_prompts": [
+          "common.md",
+          "researcher.md",
+          "synthesis.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "research.md"
+        ],
+        "optional": [
+          "drafts/*.md"
+        ]
+      },
+      {
+        "id": "review",
+        "kind": "agent",
+        "role": "Review",
+        "context_command": "knowledge.py packet --role review --stage formal (or synthesis)",
+        "prompts": [
+          "common.md",
+          "reviewer.md"
+        ],
+        "synthesis_prompts": [
+          "common.md",
+          "reviewer.md",
+          "synthesis.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "research.md",
+          "drafts/ (when present)",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "review.md",
+          "decision.json"
+        ],
+        "optional": [
+          "reports/*.md"
+        ]
+      },
+      {
+        "id": "publish",
+        "kind": "data",
+        "command": "round-commit",
+        "reads": [
+          "research.md",
+          "review.md",
+          "decision.json",
+          "referenced report files"
+        ],
+        "produces": [
+          "K(n)",
+          "receipt.json"
+        ]
+      },
+      {
+        "id": "next",
+        "kind": "main",
+        "routes": [
+          "next article",
+          "specific synthesis question",
+          "scope complete"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "research"
+      ],
+      [
+        "research",
+        "review"
+      ],
+      [
+        "review",
+        "publish"
+      ],
+      [
+        "publish",
+        "next"
+      ],
+      [
+        "next",
+        "prepare"
+      ]
+    ]
+  }
+}
