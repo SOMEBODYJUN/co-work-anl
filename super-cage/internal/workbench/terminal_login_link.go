@@ -71,9 +71,12 @@ func agentAuthorizationURLOnly(raw string, allowedHosts []string) bool {
 	}
 	// Require a meaningful login/oauth/auth/device path so arbitrary repo or
 	// marketing URLs with query parameters don't hijack ephemeral login tabs.
-	lowerPath := strings.ToLower(strings.TrimSuffix(u.EscapedPath(), "/"))
-	for _, token := range []string{"oauth", "auth", "login", "device", "signin", "sign-in", "authorize", "verify", "cli"} {
-		if strings.Contains(lowerPath, token) {
+	// Match complete path segments: substring matching classified /client,
+	// /climate and /docs/authors as login pages.
+	segments := strings.Split(strings.Trim(strings.ToLower(u.Path), "/"), "/")
+	for _, segment := range segments {
+		switch segment {
+		case "oauth", "oauth2", "auth", "login", "signin", "sign-in", "authorize", "device", "verify", "verification", "cli", "cli-login", "device-login":
 			return true
 		}
 	}

@@ -104,3 +104,28 @@ func TestClaudeAuthorizationURL(t *testing.T) {
 		}
 	}
 }
+
+
+func TestAgentAuthorizationURLUsesPathSegments(t *testing.T) {
+	allowed := []string{"login.example"}
+	for _, valid := range []string{
+		"https://login.example/oauth/authorize?state=x",
+		"https://login.example/api/auth/signin?state=x",
+		"https://login.example/oauth2/v2/auth",
+		"https://login.example/device-login",
+	} {
+		if !agentAuthorizationURLOnly(valid, allowed) {
+			t.Fatalf("rejected valid login URL %q", valid)
+		}
+	}
+	for _, invalid := range []string{
+		"https://login.example/client?next=/home",
+		"https://login.example/climate?next=/home",
+		"https://login.example/docs/authors?next=/home",
+		"https://login.example/repository/cli-tools",
+	} {
+		if agentAuthorizationURLOnly(invalid, allowed) {
+			t.Fatalf("accepted ordinary URL as login %q", invalid)
+		}
+	}
+}
