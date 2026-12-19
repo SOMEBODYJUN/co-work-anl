@@ -57,8 +57,11 @@ export function WorkbenchHome({
   const night = hour < 6 || hour >= 18;
   const ready = running && status.ready;
   const stopped = !busy && !running && !storageRecovery && !setupProgress;
-  const recent = useMemo(() => [...sessions]
-    .filter((session) => session.title)
+  const recent = useMemo(() => sessions
+    // A newly-created or imported session can be persisted before its first
+    // title arrives. Keep that session visible with the same label used by
+    // session actions instead of presenting an empty recent list.
+    .map((session) => session.title?.trim() ? session : { ...session, title: "新会话" })
     .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")))
     .slice(0, RECENT_LIMIT), [sessions]);
   const projectRows = useMemo(() => projects.map((path) => {

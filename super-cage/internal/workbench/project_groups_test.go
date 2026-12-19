@@ -75,6 +75,19 @@ func TestProjectGroupSaveReloadLegacyAndLaunchDirectories(t *testing.T) {
 	}
 }
 
+func TestProjectGroupCreateRetryReturnsCommittedProject(t *testing.T) {
+	s, a, b := groupFixture(t)
+	group := projectGroup{Name: "课程系统", Folders: []string{a, b}}
+	saveGroupRequest(t, s, group, 200)
+	// The first response may be lost after projects.json is committed. A
+	// byte-for-byte retry of the create should reconcile with that commit.
+	saveGroupRequest(t, s, projectGroup{Name: "课程系统", Folders: []string{b, a}}, 200)
+	groups, err := s.projectGroups()
+	if err != nil || len(groups) != 1 || groups[0].Name != group.Name || !sameProjectFolders(groups[0].Folders, []string{a, b}) {
+		t.Fatalf("groups=%+v error=%v", groups, err)
+	}
+}
+
 func TestProjectGroupRejectsProtectedMemberBeforeOpeningAnyShare(t *testing.T) {
 	s, a, _ := groupFixture(t)
 	s.projectShares = nil

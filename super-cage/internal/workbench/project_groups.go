@@ -107,6 +107,22 @@ func (s *Server) projectAdditionalDirectories(workspace string) ([]string, error
 	return directories, nil
 }
 
+func sameProjectFolders(left, right []string) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	seen := make(map[string]struct{}, len(left))
+	for _, folder := range left {
+		seen[folder] = struct{}{}
+	}
+	for _, folder := range right {
+		if _, ok := seen[folder]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
 // Saving and opening share the macOS approval flow. Approval never persists a
 // partial group; the caller retries the complete request after GUI approval.
 func (s *Server) projectConnectionError(w http.ResponseWriter, err error, folder string) {
@@ -209,7 +225,17 @@ func (s *Server) saveProject(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		input.Workspace = folders[0]
-		if slices.ContainsFunc(saved.Groups, func(g projectGroup) bool { return g.Workspace == input.Workspace }) {
+		for _, existing := range saved.Groups {
+			if existing.Workspace != input.Workspace {
+				continue
+			}
+			// A lost response can make the client retry an already committed
+			// create. Return the committed project when the request is the same
+			// project, while preserving the conflict for an actual new edit.
+			if existing.Name == input.Name && sameProjectFolders(existing.Folders, folders) {
+				jsonReply(w, existing)
+				return
+			}
 			http.Error(w, "默认文件夹已属于现有项目，请选择编辑该项目", http.StatusBadRequest)
 			return
 		}

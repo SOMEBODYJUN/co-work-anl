@@ -54,15 +54,42 @@ export function ProjectDialog({
   }, [canShare, context.connection_id]);
   const share = async () => {
     setSubmitting(true); setError("");
+    let item;
     try {
-      const item = await native("shareLocalProject", { mode: writeAccess ? "write" : "read" });
+      item = await native("shareLocalProject", { mode: writeAccess ? "write" : "read" });
       if (item.canceled) return;
+      // Project sharing and project opening are one user action. Keep the
+      // native grant out of the visible list until the open commit succeeds.
+      // A failed open must not leave a guest mount and host permission behind.
+      const result = await api("/projects/open", { workspace: item.guest_path, add: false, activate });
       rememberClientProjectName(item);
       setShares((old) => [...old.filter((s) => s.id !== item.id), item]);
       setPath(item.guest_path); setAdding(false); setSharing(false);
-      const result = await api("/projects/open", { workspace: item.guest_path, add: false, activate });
-      await onOpened(result.workspace);
-    } catch (e) { setError(e.message); }
+      try {
+        await onOpened(result.workspace);
+      } catch (deliveryError) {
+        // The project commit succeeded. Keep the grant so the user can retry
+        // the post-open refresh or desktop delivery without sharing again.
+        setError(deliveryError.message);
+      }
+    } catch (e) {
+      if (item?.id) {
+        try {
+          await api("/client/project-shares/" + encodeURIComponent(item.id), undefined, "DELETE");
+          setShares((old) => old.filter((s) => s.id !== item.id));
+          setPath(status.workspace || "");
+        } catch (rollbackError) {
+          // Preserve the grant in the list when revocation is unknown. The
+          // user can explicitly stop sharing instead of losing the recovery
+          // path after a transport failure.
+          rememberClientProjectName(item);
+          setShares((old) => [...old.filter((s) => s.id !== item.id), item]);
+          setError(`${e.message}。项目打开失败，共享仍保留，请停止共享后重试（${rollbackError.message}）`);
+          return;
+        }
+      }
+      setError(e.message);
+    }
     finally { setSubmitting(false); }
   };
   const revoke = async (item) => {
