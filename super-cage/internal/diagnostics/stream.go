@@ -27,6 +27,7 @@ type Stream struct {
 	reported             time.Time
 	batch                []Event
 	batchBytes           int
+	writeErr             error
 }
 
 func (s *Store) Stream(source, level string) *Stream {
@@ -47,12 +48,27 @@ func NewStreamWithConsumer(store *Store, source, level string, sink func(string)
 
 // flush writes at most 64 KiB of redacted messages; no background queue can
 // grow while a slow disk is being drained.
-func (s *Stream) flush() {
-	if s.store != nil {
-		_ = s.store.appendEvents(s.batch)
+func (s *Stream) flush() error {
+	if s.writeErr != nil {
+		return s.writeErr
+	}
+	if s.store == nil {
+		s.batch = nil
+		s.batchBytes = 0
+		return nil
+	}
+	if len(s.batch) == 0 {
+		return nil
+	}
+	if err := s.store.appendEvents(s.batch); err != nil {
+		// Keep the batch and remember the failure. Callers must observe this
+		// before a source file is considered safe to consume.
+		s.writeErr = err
+		return err
 	}
 	s.batch = nil
 	s.batchBytes = 0
+	return nil
 }
 func (s *Stream) record(level, message string) {
 	consumed := s.consume != nil && s.consume(message)
@@ -146,6 +162,9 @@ func (s *Stream) outputLevel(line string) string {
 func (s *Stream) Write(p []byte) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.writeErr != nil {
+		return 0, s.writeErr
+	}
 	for _, b := range p {
 		if b == '\n' || b == '\r' {
 			s.emit()
@@ -161,7 +180,9 @@ func (s *Stream) Write(p []byte) (int, error) {
 		}
 		s.line = append(s.line, b)
 	}
-	s.flush()
+	if err := s.flush(); err != nil {
+		return len(p), err
+	}
 	return len(p), nil
 }
 func (s *Stream) Close() error {
@@ -169,7 +190,9 @@ func (s *Stream) Close() error {
 	defer s.mu.Unlock()
 	s.emit()
 	s.summary()
-	s.flush()
+	if err := s.flush(); err != nil {
+		return err
+	}
 	s.last = ""
 	return nil
 }

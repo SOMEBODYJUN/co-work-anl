@@ -216,6 +216,25 @@ func TestLegacyImportBoundsAndRemovesOldLogs(t *testing.T) {
 	}
 }
 
+func TestLegacyImportReportsStoreFailureAndKeepsSource(t *testing.T) {
+	profile := t.TempDir()
+	path := filepath.Join(profile, "control.log")
+	if err := os.WriteFile(path, []byte("safe legacy\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// A regular file at the logs directory makes the first append fail. The
+	// legacy source must remain available for a later diagnostic export retry.
+	if err := os.WriteFile(filepath.Join(profile, "logs"), []byte("not a directory"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(profile).ImportLegacyKeepSource(profile); err == nil {
+		t.Fatal("legacy import hid a diagnostic store failure")
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("legacy source was removed after failed import: %v", err)
+	}
+}
+
 func TestConcurrentProcessesShareOneLog(t *testing.T) {
 	const flag = "CAGE_DIAGNOSTICS_PROCESS_TEST"
 	if profile := os.Getenv(flag); profile != "" {

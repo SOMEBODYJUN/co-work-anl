@@ -143,6 +143,7 @@ func exportDiagnostics(configPath, connectionID, destination string, agentLocal 
 		f.Close()
 		return err
 	}
+	var legacySources []string
 	export := func() error {
 		var c *controllerClient
 		var e error
@@ -155,8 +156,10 @@ func exportDiagnostics(configPath, connectionID, destination string, agentLocal 
 			if connectionID != "" && connectionID != "local" {
 				return errors.New("远程连接不可用，无法导出云端诊断包")
 			}
-			if e := store.ImportLegacy(profile); e != nil {
-				return e
+			var importErr error
+			legacySources, importErr = store.ImportLegacyKeepSource(profile)
+			if importErr != nil {
+				return importErr
 			}
 			return store.Export(f, version.Version, nil, "controller unavailable or invalid; host logs only")
 		}
@@ -220,7 +223,13 @@ func exportDiagnostics(configPath, connectionID, destination string, agentLocal 
 	if st, e := os.Lstat(destination); e == nil && !st.Mode().IsRegular() {
 		return errors.New("请选择普通文件作为保存位置")
 	}
-	return os.Rename(temp, destination)
+	if err := os.Rename(temp, destination); err != nil {
+		return err
+	}
+	// Keep legacy evidence until the complete bundle is safely published. A
+	// cleanup failure leaves the source copy in place for the next export.
+	store.RemoveLegacy(legacySources)
+	return nil
 }
 
 // Two independently bounded 40 MiB stores plus guest logs and ZIP metadata.
