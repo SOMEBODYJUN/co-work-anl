@@ -149,24 +149,27 @@ func (s *Server) terminalLoginLink(w http.ResponseWriter, r *http.Request) {
 	}
 	payload, _ := json.Marshal(bodyMap)
 	data, err := s.guestAPI(ctx, token, "POST", "/login-open", payload)
-	if terminal.loginGuestID == "" {
-		terminal.loginLinkCleanup.Do(func() {
-			go func() {
-				lifetime := s.lifetimeContext()
-				select {
-				case <-lifetime.Done():
-					return
-				case <-terminal.done:
-				}
-				terminal.loginLinkMu.Lock()
-				defer terminal.loginLinkMu.Unlock()
-				ctx, cancel := context.WithTimeout(lifetime, 8*time.Second)
-				defer cancel()
-				body, _ := json.Marshal(map[string]string{"login": login})
-				_, _ = s.guestAPI(ctx, token, "POST", "/login-finish", body)
-			}()
-		})
-	}
+	// Every login context gets an idempotent close when its terminal ends.
+	// Agent CLIs also call --finish-login in their normal finally path, but
+	// that path cannot run after SIGKILL, a crash, or a lost guest channel.
+	// Keeping this cleanup outside the loginGuestID distinction makes the
+	// browser context fail closed without changing the normal CLI handoff.
+	terminal.loginLinkCleanup.Do(func() {
+		go func() {
+			lifetime := s.lifetimeContext()
+			select {
+			case <-lifetime.Done():
+				return
+			case <-terminal.done:
+			}
+			terminal.loginLinkMu.Lock()
+			defer terminal.loginLinkMu.Unlock()
+			ctx, cancel := context.WithTimeout(lifetime, 8*time.Second)
+			defer cancel()
+			body, _ := json.Marshal(map[string]string{"login": login})
+			_, _ = s.guestAPI(ctx, token, "POST", "/login-finish", body)
+		}()
+	})
 	var tab struct {
 		ID string `json:"id"`
 	}
