@@ -98,7 +98,7 @@
    \qquad H_{y,w}(\tau)=q_{y,w}(\tau)-\tau^2.
    \tag{C13}
    \]
-   由于零集是 $\{0\}$，这是原始距离 profile 的精确表达，不是外包络。对每个完整输出
+   If $w=0$, then (C6), (C8), and $\delta>0$ force $y=0$; assign this stationary output the zero profile by convention.  For $w\ne0$, since the zero set is $\{0\}$, (C13) is the exact distance profile, not an outer envelope.  For every complete output
    \[
    H_{y,w}(\tau)=\frac{\|y\|^2}{\|w\|^2}
    +2\tau\frac{\langle y,w\rangle}{\|w\|^2}
