@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import io
+import shutil
 from contextlib import redirect_stdout
 from pathlib import Path
 import tempfile
@@ -123,6 +124,22 @@ class CacheMaintenanceTests(unittest.TestCase):
         self.assertEqual(restored["status"], "partial")
         self.assertEqual((self.home / ".claude/cache/new").read_text(), "new-cache")
         self.assertTrue((self.service.recovery / result["batch"] / "cli-default/model-cache").exists())
+        self.assert_protected()
+
+    def test_missing_recovery_source_stays_visible_and_partial(self):
+        result = self.service.clean(self.selection(["cli-default"]))
+        source = self.service.recovery / result["batch"] / "cli-default"
+        shutil.rmtree(source)
+
+        restored = self.service.restore(result["batch"])
+        self.assertEqual(restored["status"], "partial")
+        self.assertEqual(restored["outcomes"][0]["state"], "failed")
+        self.assertEqual(restored["outcomes"][0]["id"], "cli-default")
+        batches = self.service.inspect()["batches"]
+        self.assertEqual(len(batches), 1)
+        self.assertEqual(batches[0]["id"], result["batch"])
+        receipt = json.loads((self.service.recovery / result["batch"] / "receipt.json").read_text())
+        self.assertEqual(receipt["items"][0]["state"], "failed")
         self.assert_protected()
 
     def test_rename_cannot_replace_a_destination_created_after_check(self):

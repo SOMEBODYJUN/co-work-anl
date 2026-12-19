@@ -27,6 +27,7 @@ REASONS = {
     "too_large": "文件数量超过本次盘点上限，已保留。",
     "changed": "缓存已变化，请重新盘点。",
     "destination_exists": "原位置已生成新数据，恢复不会覆盖它；原恢复副本已保留。",
+    "source_missing": "恢复副本缺失，批次已保留以便核对。",
     "move_failed": "移动未完成，原文件和恢复批次均已保留，请重新盘点。",
     "protected_data": "目录内发现登录、会话、项目或持久磁盘标记，已保留。",
 }
@@ -341,7 +342,10 @@ class Maintenance:
                 continue
             try:
                 directory, receipt = self.load_batch(child.name)
-                count = sum((directory / item["id"]).exists() for item in receipt["items"] if item["state"] != "restored")
+                # Keep a batch visible while an item is missing from the
+                # recovery directory.  The missing source is an unresolved
+                # result, not proof that the item was restored or discarded.
+                count = sum(1 for item in receipt["items"] if item["state"] != "restored")
                 if count:
                     result.append({"id": child.name, "created_at": receipt["created_at"], "count": count})
             except (OSError, ValueError, Refused, TypeError, KeyError):
@@ -403,9 +407,27 @@ class Maintenance:
         for item in receipt["items"]:
             key = item["id"]
             source = directory / key
-            if item["state"] == "restored" or not source.exists():
+            if item["state"] == "restored":
                 continue
             target, role, _ = self.targets[key]
+            if not source.exists():
+                # A source can disappear after the move or after a crash
+                # between the move and receipt update.  Reconcile an already
+                # restored destination by its content identity.  Otherwise
+                # retain the receipt as failed so the batch stays visible and
+                # the user can inspect or recover the missing item.
+                try:
+                    if target.exists() and snapshot(target)["fingerprint"] == item["fingerprint"]:
+                        item["state"] = "restored"
+                        write_manifest(directory / "receipt.json", receipt)
+                        outcomes.append({"id": key, "state": "restored", "reason": "已核对缓存已经恢复。"})
+                    else:
+                        raise Refused("source_missing")
+                except (OSError, Refused, TypeError) as error:
+                    item["state"] = "failed"
+                    write_manifest(directory / "receipt.json", receipt)
+                    outcomes.append({"id": key, "state": "failed", "reason": REASONS.get(str(error), "恢复源文件缺失，保留批次以便核对。")})
+                continue
             try:
                 roles = self.process_check()
                 if roles is None or role in roles:
