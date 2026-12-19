@@ -262,6 +262,16 @@ d(y,S)=\lVert y\rVert
 
 这就是同一个 (F)、同一个 (lambda)、同一个完整 graph oracle 的严格定量优势。profile 额外保留了 (P2) 中的 skew 正交项 ((\lambda\gamma)^2)，而 (B1) 将它丢弃。
 
+比较对象必须精确定义。若把本模型专用的附加下界
+\(
+\lVert F(y)\rVert\ge\sqrt{\mu^2+\gamma^2}\,\lVert y\rVert
+\)
+也手工加入一个平方能量标量证明，则该增强的标量证明可以重现
+(\rho_H)。因此本文不宣称优于所有利用显式分解的模型专用谱估计。
+严格收益是相对于标准 Rockafellar/Fejér、weak-Minty 零参数和只输入
+强单调常数 \(\mu\) 的标量 resolvent 证书。affine (H)-profile 的作用
+正是把这一额外正交信息以逐完整图边、可复核的方式编译进同一个证书。
+
 ### 迭代复杂度差异
 
 令 (x^{k+1}=J_{\lambda F}x^k)，(d_k=\lVert x^k\rVert=d(x^k,S))。定理 2 给出对所有初值和所有 (k)
