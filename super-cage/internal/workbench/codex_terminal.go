@@ -422,20 +422,23 @@ func (s *Server) codexSessionFinished(id, account string) func(*terminalSession)
 			s.recheckCodexAccount(account)
 		}
 		s.mobileCLI.forgetCodexDesktop(id)
-		if session.exitStatus() == 0 {
-			s.mu.Lock()
-			ready := s.ready && !s.closing
-			s.mu.Unlock()
-			if ready {
-				m := &s.mobileCLI
-				m.mu.Lock()
-				record, err := m.record(s.profile, id)
-				if err == nil && record.TerminalID == session.id {
-					record.TerminalRunning, record.Owner = false, ""
-					_ = writePrivate(mobileRecordPath(s.profile, id), record)
-				}
-				m.mu.Unlock()
+		// Codex's process has ended, including a non-zero exit. Clear the
+		// desktop owner for every confirmed in-process exit; leaving
+		// TerminalRunning=true on a failure makes restart recovery resurrect a
+		// terminal that Codex already finished. Environment shutdowns happen
+		// with ready=false and intentionally retain the lease for recovery.
+		s.mu.Lock()
+		ready := s.ready && !s.closing
+		s.mu.Unlock()
+		if ready {
+			m := &s.mobileCLI
+			m.mu.Lock()
+			record, err := m.record(s.profile, id)
+			if err == nil && record.TerminalID == session.id {
+				record.TerminalRunning, record.Owner = false, ""
+				_ = writePrivate(mobileRecordPath(s.profile, id), record)
 			}
+			m.mu.Unlock()
 		}
 	}
 }

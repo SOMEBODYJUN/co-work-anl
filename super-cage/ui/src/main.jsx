@@ -2471,6 +2471,7 @@ function App() {
               <CodexSessionPane key={sessionPane} id={sessionPane} store={sessionList} held={sessionsHeld} accounts={codexProfiles.accounts}
                 projectOf={(path) => projectName(path, groups)} titleId={managementPage + "-title"} sidebarButton={sidebarButton()}
                 busy={busy || Boolean(storageRecovery)} onContinue={openSessionTerminal} onArchive={(session, anchor) => archiveSession(session, anchor)}
+                onBack={() => { rememberTerminalFocus(null); setManagementPage(""); setHome(true); }}
                 onOpenWeb={(url) => openBrowserPage(url, false)} />
             </Suspense>
           )}

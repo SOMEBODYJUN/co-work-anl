@@ -4,7 +4,7 @@ import { api } from "./api";
 import { useSessionSnapshot } from "./cli-sessions";
 import { EmptyState } from "./drawings";
 import { ProviderMark } from "./provider-mark";
-import { afterOutcome, initialPoll, pollQuery, requestDeadline, requestDeadlineMs } from "./session-poll.mjs";
+import { afterOutcome, initialPoll, pollQuery, requestDeadline, requestDeadlineMs, terminalViewGone } from "./session-poll.mjs";
 import { canContinueInTerminal, canStopFromPane, codexSessionAccountLabel, codexStateWord, CONTINUE_HINTS, PHONE_OWNER_NOTICES, READONLY_REASONS,
   sessionOwner, sessionViewPath } from "./session-provider.mjs";
 import { MessageBody, ToolActivity, TranscriptContext } from "./mobile-cli/transcript.jsx";
@@ -19,15 +19,17 @@ const isActive = (session) => Boolean(session?.active) || session?.turns?.at?.(-
 function useSessionView(id, held, nonce) {
   const [view, setView] = useState(null);
   const [error, setError] = useState("");
+  const [gone, setGone] = useState(false);
   useEffect(() => {
     setError("");
+    setGone(false);
     const controller = new AbortController();
     let poll = initialPoll({ held }), latest = null, timer = null;
     const run = async () => {
       const started = Date.now();
       const wait = latest ? pollQuery(poll).wait : 0;
       const deadline = requestDeadline(controller.signal, requestDeadlineMs(wait));
-      let outcome;
+      let outcome, terminal = false;
       try {
         const next = await api(sessionViewPath(id, latest ? { after: latest.revision, epoch: latest.generation, wait } : {}).replace(/^\/api/, ""),
           undefined, undefined, {}, { signal: deadline.signal, empty: true });
@@ -41,12 +43,19 @@ function useSessionView(id, held, nonce) {
       } catch (failure) {
         if (controller.signal.aborted) return;
         outcome = failure.status ? { status: failure.status } : { error: true };
-        if (deadline.expired()) setError("会话暂时没有回应，正在重试");
+        if (terminalViewGone(failure.status, wait > 0)) {
+          // Do not keep showing a transcript that the server has already
+          // removed. A plain retry is available through the nonce button.
+          terminal = true;
+          setView(null);
+          setGone(true);
+          setError("这段会话已不存在，可能已归档或永久删除。");
+        } else if (deadline.expired()) setError("会话暂时没有回应，正在重试");
         else if (!(wait && (failure.status === 400 || failure.status === 404))) setError(failure.message);
       } finally {
         deadline.done();
       }
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || terminal) return;
       const step = afterOutcome(poll, outcome, { started, ended: Date.now(), wait, interval: isActive(latest) ? 1000 : 4000 });
       poll = step.poll;
       timer = setTimeout(run, step.delay);
@@ -54,22 +63,26 @@ function useSessionView(id, held, nonce) {
     void run();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [id, held, nonce]);
-  return { view, error };
+  return { view, error, gone };
 }
 
 // The read-only pane of a Codex session that another device or process
 // writes now (owner phone or external): the reason, the transcript, stop where
 // allowed, and "在终端中继续" once nobody writes.
-export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId, sidebarButton, busy, onContinue, onArchive, onOpenWeb }) {
+export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId, sidebarButton, busy, onContinue, onArchive, onOpenWeb, onBack }) {
   const row = useSessionSnapshot(store, (list) => list.sessions.find((session) => session.id === id) || null);
   const [nonce, setNonce] = useState(0);
-  const { view, error: readError } = useSessionView(id, held, nonce);
+  const { view, error: readError, gone } = useSessionView(id, held, nonce);
   const [stop, setStop] = useState({ busy: false, error: "" });
   const stopping = useRef(null);
   useEffect(() => () => stopping.current?.abort(), []);
   const [autoOpen, setAutoOpen] = useState(false);
   const [opening, setOpening] = useState({ busy: false, error: "" });
-  const session = view || row;
+  // Keep the title from the last known row for orientation, but never expose
+  // stale transcript actions after the server has confirmed the session is
+  // gone.
+  const knownSession = view || row;
+  const session = gone ? null : knownSession;
   const owner = sessionOwner(session || { provider: "codex" });
   const last = session?.turns?.at?.(-1);
   const transcript = useRef(null);
@@ -115,8 +128,8 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
       if (!controller.signal.aborted) setNonce((value) => value + 1);
     }
   };
-  const title = session?.title || "新会话";
-  const account = session ? codexSessionAccountLabel(session, accounts) : "";
+  const title = knownSession?.title || "新会话";
+  const account = knownSession ? codexSessionAccountLabel(knownSession, accounts) : "";
   const reason = owner === "phone" || owner === "external" ? READONLY_REASONS[owner] : "";
   const notice = session?.connection_notice && session.connection_notice !== reason && !PHONE_OWNER_NOTICES.has(session.connection_notice)
     ? session.connection_notice : "";
@@ -137,7 +150,16 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
       </header>
       <div className="management-content codex-session-content">
         <div className="codex-session-column">
-          {(reason || notice) && (
+          {gone && (
+            <section className="codex-session-notice owner-none" aria-label="会话状态">
+              <div className="codex-session-notice-text"><p role="alert">{readError}</p></div>
+              <div className="codex-session-notice-actions">
+                <button onClick={() => setNonce((value) => value + 1)}><RefreshCw size={14} aria-hidden="true" />重新读取</button>
+                {onBack && <button onClick={onBack}>返回会话列表</button>}
+              </div>
+            </section>
+          )}
+          {!gone && (reason || notice) && (
             <section className={`codex-session-notice owner-${owner || "none"}`} aria-label="会话状态">
               <div className="codex-session-notice-text">
                 {owner === "phone" && isActive(session) && <i className="live-dot" aria-hidden="true" />}
@@ -170,7 +192,7 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
               {opening.error && <p className="codex-session-error" role="alert">{opening.error}</p>}
             </section>
           )}
-          {!reason && !notice && (
+          {!gone && !reason && !notice && (
             <div className="codex-session-continue">
               <span>{owner === "desktop" ? "这段会话正在电脑的 Codex 终端中打开。" : "现在没有设备在写这段会话，可以在终端中继续。"}</span>
               <button className="primary" onClick={continueHere} disabled={!canContinue || opening.busy || busy}>
@@ -179,7 +201,7 @@ export function CodexSessionPane({ id, store, held, projectOf, accounts, titleId
               {opening.error && <p className="codex-session-error" role="alert">{opening.error}</p>}
             </div>
           )}
-          {readError && <p className="codex-session-error" role="alert">{readError}</p>}
+          {readError && !gone && <p className="codex-session-error" role="alert">{readError}</p>}
           <section className="codex-transcript" ref={transcript} aria-label="会话消息"
             onScroll={(event) => { const box = event.currentTarget; follow.current = box.scrollHeight - box.scrollTop - box.clientHeight < 64; }}>
             {!view && !readError && <p className="codex-session-loading" role="status"><LoaderCircle size={14} className="spin" aria-hidden="true" />正在读取会话…</p>}

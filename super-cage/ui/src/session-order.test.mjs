@@ -30,6 +30,10 @@ test("default activity, stable clicks and terminal attachment", () => {
   const ended = [{ ...open[0], closed: true }];
   assert.equal(projectSessionRows(ended, sessions, {}, undefined, baseline).length, 3);
 });
+test("a closed terminal whose session was removed cannot become a ghost row", () => {
+  const ended = [{ id: "terminal:gone", cli_session_id: "gone", closed: true, title: "旧 Codex" }];
+  assert.deepEqual(projectSessionRows(ended, [], {}, undefined, new Map()), []);
+});
 test("manual order overrides activity and pinning, survives terminal ID changes", () => {
   const manual = ["session:three", "session:one", "session:two"];
   for (const id of ["terminal:first", "terminal:second"]) {

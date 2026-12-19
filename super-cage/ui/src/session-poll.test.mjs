@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { afterOutcome, backoffDelay, initialPoll, pollQuery, requestDeadline, requestDeadlineMs } from "./session-poll.mjs";
+import { afterOutcome, backoffDelay, initialPoll, pollQuery, requestDeadline, requestDeadlineMs, terminalViewGone } from "./session-poll.mjs";
 
 const at = (started, ended, wait = 0, interval = 5000) => ({ started, ended, wait, interval });
 
@@ -73,6 +73,13 @@ test("a request's deadline: its wait plus 10 s, or 35 s without a wait", () => {
   assert.equal(requestDeadlineMs(25), 35000);
   assert.equal(requestDeadlineMs(5), 15000);
   assert.equal(requestDeadlineMs(0), 35000);
+});
+
+test("a missing session is terminal, while an old held request can downgrade to plain polling", () => {
+  assert.equal(terminalViewGone(404, true), true);
+  assert.equal(terminalViewGone(410, false), true);
+  assert.equal(terminalViewGone(400, false), true);
+  assert.equal(terminalViewGone(400, true), false);
 });
 
 test("the deadline signal follows its parent and expires on its own", () => {

@@ -170,10 +170,17 @@ func (s *Server) restoreWorkbenchTerminal(ctx context.Context, id string) error 
 	if !record.canRecoverTerminal(record.TerminalID) || !record.wasTerminalRunning() {
 		return nil
 	}
-	// A listed terminal keeps its existing viewer path, even if its Claude
-	// process left the surrounding shell running.
-	if s.terminals.get(record.TerminalID) != nil {
-		return nil
+	// A listed live terminal keeps its existing viewer path. closeAll keeps a
+	// closed PTY in the list so its final output can be read; that ended object
+	// is not a recovery lease and must not block a replacement terminal.
+	if existing := s.terminals.get(record.TerminalID); existing != nil {
+		existing.mu.Lock()
+		closed := existing.closed
+		existing.mu.Unlock()
+		if !closed {
+			return nil
+		}
+		s.terminals.remove(record.TerminalID)
 	}
 	input := terminalRequest{Workspace: record.Workspace, Kind: "claude", sharedID: id,
 		requestContext: ctx, recoverTerminal: record.TerminalID}

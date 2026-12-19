@@ -16,6 +16,13 @@ export const MIN_SPACING_MS = 1000;
 export const LIST_INTERVAL_MS = 5000;
 export const ERROR_BACKOFF_MS = [1000, 2000, 5000, 10000, 20000, 30000];
 
+// A held request may receive 400/404 from an older server that does not know
+// the hold form; retry that one in plain mode. A plain 400, and any 404/410,
+// means this particular session no longer exists and must enter a terminal UI
+// state rather than keeping an old transcript alive forever.
+export const terminalViewGone = (status, held) =>
+  status === 404 || status === 410 || (status === 400 && !held);
+
 // mode: "probe" (no answer yet), "held" (the server sends revisions) or
 // "plain" (an older server: poll at the plain interval, no hold).
 export function initialPoll({ held = true } = {}) {
