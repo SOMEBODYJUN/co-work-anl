@@ -403,6 +403,7 @@ export function TerminalView({
   const domainsKey = [...new Set([...(session.oauth_domains || []), ...(agentOAuthDomains || [])])].sort().join(",");
   useEffect(() => {
     let disposed = false, emittingPaste = false, inputChain = Promise.resolve();
+    let lastInputNotice = 0;
     const getAllowedHosts = () => [
       ...(agentOptsRef.current.sessionOAuthDomains || []),
       ...(agentOptsRef.current.agentOAuthDomains || []),
@@ -814,10 +815,17 @@ export function TerminalView({
         throw error;
       }
     };
+    const reportInputDrop = (error) => {
+      if (disposed) return;
+      const now = Date.now();
+      if (now - lastInputNotice < 1_500) return;
+      lastInputNotice = now;
+      onStatus(error?.message || "终端已断开，输入未送达，请重新连接后重试");
+    };
     terminal.onData((data) => {
       if (writeReplay.stale(data)) return;
       if (emittingPaste) send(data);
-      else void enqueue(() => send(data)).catch(() => {});
+      else void enqueue(() => send(data)).catch(reportInputDrop);
     });
     const receive = (content) => {
       // Attach rejection immediately, even while another image is in flight.

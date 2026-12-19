@@ -99,11 +99,18 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
   sidebarButton, exitButton, splitDrag, agentsById, onFocusT3CodeChrome, onFocusMagpieChrome, onSelect, onClose, onRename, onPin, onReorder, onNew,
   location, menu, back, forward, action, onNavigate, onOpen, onNewPrivate, onNewRegular, onCloseBrowser, onSettings, onReturnToLogin, onReload, downloads, onStatus, onEditor, onRecover, recoveringEditor }) {
   const [address, setAddress] = useState("");
+  const [addressDirty, setAddressDirty] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [cookiesOpen, setCookiesOpen] = useState(false);
   const toolsTrigger = useRef(), toolsMenu = useRef();
   const url = tab.url === "about:blank" ? "" : tab.url || "";
-  useEffect(() => { setAddress(url); }, [tab.id, url]);
+  useEffect(() => {
+    setAddress(url);
+    setAddressDirty(false);
+  }, [tab.id]);
+  useEffect(() => {
+    if (!addressDirty) setAddress(url);
+  }, [url, addressDirty]);
   useEffect(() => { setToolsOpen(false); setCookiesOpen(false); }, [tab.id]);
   useEffect(() => {
     if (!toolsOpen) return;
@@ -198,14 +205,21 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
           <RefreshCw size={15} />
         </button>
       </div>
-      <form className="address-bar" onSubmit={event => { event.preventDefault(); onNavigate(address); }}>
+      <form className="address-bar" onSubmit={event => {
+        event.preventDefault();
+        setAddressDirty(false);
+        onNavigate(address);
+      }}>
         {/^https?:/.test(url) && !tab.login ? <button type="button" className="address-site" aria-label="网站数据" title="此网站的 Cookie 和数据" disabled={!ready}
           onClick={event => openBrowserData({ view: "popover", tab, anchor: event.currentTarget, fallback: () => setCookiesOpen(true) })}>{tab.incognito ? <span className="browser-private-badge"><ScanEye size={13} />无痕</span> : <Globe2 size={13} />}</button>
           : tab.incognito ? <span className="browser-private-badge" title="关闭全部无痕标签后清理此会话"><ScanEye size={13} />无痕</span> : <Globe2 size={13} />}
         <input
           aria-label="网页地址或搜索"
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={(e) => {
+            setAddressDirty(true);
+            setAddress(e.target.value);
+          }}
           onFocus={(e) => e.target.select()}
           placeholder={
             ready
@@ -224,7 +238,7 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
           <ArrowUpRight size={15} />
         </button>
       </form>
-      <BrowserFavorites current={tab} shortcuts={focused} ready={ready && !busy} onOpen={onOpen} />
+      <BrowserFavorites current={tab} shortcuts={focused} ready={ready && !busy} onOpen={onOpen} onNavigate={onNavigate} />
       <BrowserDownloads downloads={downloads} ready={ready && !busy} onStatus={onStatus} />
       <button className="icon-button browser-more-trigger" aria-label="浏览器菜单" title="浏览器菜单"
         ref={toolsTrigger} aria-haspopup="menu"

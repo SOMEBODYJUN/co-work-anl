@@ -16,7 +16,7 @@ import { Modal } from "./modal";
 
 // The saved page is primary, folder context secondary, management actions quiet.
 // Reuse paper/strong/muted/line tokens, 8/12/16px spacing and existing modal forms.
-export function BrowserFavorites({ current, ready, onOpen, shortcuts = true, menu = false, returnFocusRef }) {
+export function BrowserFavorites({ current, ready, onOpen, onNavigate, shortcuts = true, menu = false, returnFocusRef }) {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState(null);
@@ -311,11 +311,14 @@ export function BrowserFavorites({ current, ready, onOpen, shortcuts = true, men
                       className="favorite-link"
                       disabled={!ready || saving}
                       title={item.url}
-                      onClick={() =>
-                        run(async () => {
-                          if (await onOpen(item.url)) setOpen(false);
-                        })
-                      }
+                      onClick={() => run(async () => {
+                        if (onNavigate) {
+                          await onNavigate(item.url);
+                          setOpen(false);
+                        } else if (await onOpen(item.url)) {
+                          setOpen(false);
+                        }
+                      })}
                     >
                       <Star size={15} />
                       <span>
