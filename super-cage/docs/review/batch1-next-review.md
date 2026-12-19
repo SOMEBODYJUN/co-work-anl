@@ -37,6 +37,7 @@
 ### 当前代码仍阻断合并的具体问题
 
 - `operationRegistry` 的 key 是 `session id + request ID`，状态只在内存中保存。进程重启、结果 map 丢失或 effect 后崩溃时，无法恢复原结果，也无法把已发出的写入安全地标为 `unknown`。
+- `updateSessionMetadata` 在 `session_metadata.go:87-93` 持有 `s.account.mu` 调用 `mobileAuthorized`，随后在 `:114` 和 `:128` 调用 `checkBatch1Operation`。后者通过 `currentBatch1Operation` 再次获取同一个非重入 mutex。带 account context 的 metadata 请求因此会在 effect-before 检查处死锁，新增 focused test 也无法完成。
 - mobile metadata 只有在请求带 `Idempotency-Key` 时才有稳定 request ID。缺失 header 时每次调用都会随机生成新 ID，重复点击会再次执行副作用。terminal metadata 传入 `nil` context，丢失请求取消和 Idempotency-Key，并自动采用当前 epoch，因而没有相同的重试语义。
 - registry key 没有绑定 epoch、payload/intent 摘要或 owner。相同 key 的请求可以在后续解锁周期命中旧进程内结果，且不同 payload 不会被拒绝。至少需要 epoch hash、intent digest 和明确的 stale/unknown 分支。
 - 当前代码没有可调用的持久化 journal、lease owner capability 或跨进程 revoke registry。`GenerationLease.revocation` 仍是进程内指针，JSON 恢复后不能撤销其他持有者。
