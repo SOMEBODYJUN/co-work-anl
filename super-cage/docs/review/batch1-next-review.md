@@ -1,7 +1,7 @@
 # Batch 1 下一阶段独立复核
 
 日期：2026-12-19  
-审查对象：当前 `codex-sandbox` 工作树（`1654888`）及 Batch 1 scope、validation、adversarial 报告  
+审查对象：当前 `codex-sandbox` 工作树（`ebb19f0`）及 Batch 1 scope、validation、adversarial 报告  
 审查方式：只读检查源码、路径和 git 变更，不修改产品代码，不把未运行的 Go 测试记为通过
 
 ## 判定
@@ -41,7 +41,7 @@
 - mobile metadata 只有在请求带 `Idempotency-Key` 时才有稳定 request ID。缺失 header 时每次调用都会随机生成新 ID，重复点击会再次执行副作用。terminal metadata 传入 `nil` context，丢失请求取消和 Idempotency-Key，并自动采用当前 epoch，因而没有相同的重试语义。
 - registry key 没有绑定 epoch、payload/intent 摘要或 owner。相同 key 的请求可以在后续解锁周期命中旧进程内结果，且不同 payload 不会被拒绝。至少需要 epoch hash、intent digest 和明确的 stale/unknown 分支。
 - 当前代码没有可调用的持久化 journal、lease owner capability 或跨进程 revoke registry。`GenerationLease.revocation` 仍是进程内指针，JSON 恢复后不能撤销其他持有者。
-- 三次检查的入口已经存在，但没有故障注入证明锁定发生在写入后、result commit 前时一定返回 `unknown`，也没有证明 commit 失败或进程崩溃后不会重复写入。`json.Marshal`、`writePrivate` 和 catalog 更新也没有 durable commit point。
+- 三次检查入口已有 post-write fault hook 和旧 epoch 的 focused checks，但没有证明进程崩溃、journal 缺失或 commit 失败后不会重复写入。`json.Marshal`、`writePrivate` 和 catalog 更新也没有 durable commit point。
 - 代码变更尚未提交，且 `operation_contract.go` 使用未格式化的空格缩进。没有可运行的 focused compile/test 结果，不能把静态检查写成通过。
 
 ### 服务端 opaque epoch
