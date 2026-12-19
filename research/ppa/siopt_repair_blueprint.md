@@ -282,6 +282,25 @@ and the residual error bound is the true full-fiber bound
 
 这条 theorem 是上游编译接口，不是本文的 strict-gain application。它只在列出的原始数据类上提供完整 coverage。若把 `E` 设为空或只给一个观察到的 graph branch，不能沿用该 theorem。
 
+为实际接入主定理，还要把共同 slope budget 写出来。对每个非驻定完整输出
+\[
+ H_{y,w}(\tau)=\frac{\|y\|^2}{\|w\|^2}
+       +2\tau\frac{\langle y,w\rangle}{\|w\|^2},
+ \qquad H_{y,w}(0)\le\delta^{-2},
+ \qquad H'_{y,w,-}(\lambda)\ge-2\delta^{-1}.
+\]
+又由 `||x|| >= alpha ||y||`、`||w|| <= M ||y||` 得
+\[
+ Q_{y,w}=\frac{\|x\|^2}{\|w\|^2}\ge(\alpha/M)^2=:Q_*.
+\]
+因此 raw data 直接给出
+\[
+ H'_{y,w,-}(\lambda)\ge-rac{2\sigma Q_{y,w}}\lambda,
+ \qquad
+ \sigma=\frac{\lambda M^2}{\delta\alpha^2}.
+\]
+这正是 sharp profile theorem 的全 fiber slope budget。驻定输出 `w=0` 由 `delta>0` 强制 `y=0`，单独按零 profile 处理，不能用 `0/0` 代入上述式子。
+
 ### 5.2 原始模型和全域覆盖
 
 在 `X=R^2` 取
@@ -325,6 +344,15 @@ is strictly increasing from $0$ to $+\infty$.
  {(1+\lambda g)^2+(\lambda\gamma)^2}x.
 \]
 这不是把管外关系设为空，也不依赖事后选择某个 graph branch。
+
+证明段落应显式写出
+\[
+ \frac{\mathrm d}{\mathrm dr}\left[r\sqrt{(1+\lambda(\mu+\beta r^2))^2+(\lambda\gamma)^2}\right]
+ =\Phi(r)+r\Phi'(r)>0,
+ \qquad
+ \Phi'(r)=\frac{2\lambda\beta r(1+\lambda(\mu+\beta r^2))}{\Phi(r)}\ge0.
+\]
+这一步同时证明径向 coverage 的唯一性和复现脚本的二分单调性，不能只写“显然可逆”。
 
 若要把它逐项接到 5.1 的 raw compiler，在半径 `Rbar` 的工作球上取
 \[
