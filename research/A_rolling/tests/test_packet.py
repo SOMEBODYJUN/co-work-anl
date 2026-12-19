@@ -54,7 +54,7 @@ class TestPacket(unittest.TestCase):
             self.assertIn(("core", True), layers)
             self.assertIn(("supplemental", True), layers)
             self.assertIn(("history_source", False), layers)
-            self.assertIn(("navigation", True), layers)
+            self.assertIn(("navigation", False), layers)
             self.assertIn(("practice", True), layers)
             self.assertTrue(any(x["path"].endswith("input.json") for x in manifest["run_files"]))
             self.assertEqual({x["path"].split("/")[-1] for x in manifest["control_files"]}, {"categories.json", "previous.json"})

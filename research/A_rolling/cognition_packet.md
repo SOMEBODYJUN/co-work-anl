@@ -4,10 +4,10 @@
 
 - 核心正文是 `research/knowledge_transfer/01_研究认知传承.md`、`02_历轮研究认识与修正.md`、`05_给接手Work的阅读指令.md` 和 `prompts/WORK_A_DRAFT.md`。
 - `research/knowledge_transfer/06_现实推断操作.md` 是当前现实推断操作的补充，包含重要例子和迁移动作，但不能代替核心正文。
-- `cognition_history_index.md` 是03的101项历史教训索引，`cognition_history_map.md` 是04的历史复盘入口。03/04的完整原文保持文件级可读，按当前材料需要回读，不把两份大文件硬塞进每个Agent。
+- `cognition_history_index.md` 是03的101项历史教训索引，`cognition_history_map.md` 是04的历史复盘入口。索引和03/04的完整原文都保持文件级可读，按当前材料需要回读，不把大文件硬塞进每个Agent。
 - A 的实际操作资产（round01操作、2026-12-12阅读协议、V5报告与复用决定）由 packet builder 作为实践上下文注入。
 
-Main 或 packet builder 必须注入上述核心正文、06补充、历史索引与实践上下文。这里的规则不能替代这些正文，也不能把06宣称为完整认知传承。
+Main 或 packet builder 必须注入上述核心正文、06补充、历史索引路径与实践上下文。这里的规则不能替代这些正文，也不能把06宣称为完整认知传承。
 
 ## A 的首要任务
 

@@ -20,7 +20,10 @@ COGNITION = Path(__file__).parent / "cognition_packet.md"
 # operation look like the whole inheritance package.  Keep the inheritance
 # layered instead.  Core files are inlined into every seat, the 101-lesson
 # index and historical map are inlined as navigation, and the large historical
-# source files remain file-backed for targeted re-reading.
+# source files remain file-backed for targeted re-reading.  The navigation
+# indexes are file-backed too.  A seat can open the compact index with the
+# shell when it needs a particular H entry, instead of paying its whole size
+# in every context window.
 CORE_CONTEXT = (
     Path("research/knowledge_transfer/01_研究认知传承.md"),
     Path("research/knowledge_transfer/02_历轮研究认识与修正.md"),
@@ -150,7 +153,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
         "",
         "## Required reading order",
         "1. Read the core cognition, supplemental reality operation, and A practice context below.",
-        "2. Read the 101-lesson index and historical map. They are navigation, not a closed topic list.",
+        "2. The 101-lesson index and historical map are file-backed navigation. Open the relevant entries before using a historical lesson; they are not a closed topic list.",
         "3. Read the complete input materials under the input directory.",
         "4. Use the file-backed 03/04 sources for targeted historical re-reading. Do not inject the whole 03/04 files into every task.",
         "5. Research reads the original material before using prior conclusions.",
@@ -183,8 +186,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
     for path in navigation_paths:
         role_sections.extend([
             "",
-            f"## Cognition navigation index: {path.relative_to(repo)}",
-            read_text(path),
+            f"## File-backed cognition navigation index: {path.relative_to(repo)}",
+            "Open this index when selecting relevant historical lessons. Its SHA and size are in the packet manifest; it is deliberately not inlined into every context.",
         ])
     for path in history_paths:
         role_sections.extend([
@@ -236,7 +239,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
     for layer, paths, inline in (
         ("core", source_paths, True),
         ("supplemental", supplemental_paths, True),
-        ("navigation", navigation_paths, True),
+        ("navigation", navigation_paths, False),
         ("history_source", history_paths, False),
         ("practice", practice_paths, True),
     ):

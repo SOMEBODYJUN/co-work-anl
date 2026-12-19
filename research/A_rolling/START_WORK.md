@@ -36,7 +36,7 @@ python "$A/knowledge.py" packet --repo "$PWD" --run "$P" \
   --role review --stage pilot --out "$P/packets/review"
 ```
 
-packet builder 只组装和校验文件，不替代 Agent 阅读，也不向 SQLite 写入内容。每个 packet 的认知层次是01、02、05与`WORK_A_DRAFT.md`核心正文，06现实推断补充，03的101项索引、04的历史入口，以及V5/第一轮实际运行资产。03/04大原文按当前材料从文件定向回读，不能把06当成完整认知传承，也不要把964KB历史选录硬塞进每个上下文。Main 按 `graph.json` 和 `prompts/main_orchestrator.md` 执行：
+packet builder 只组装和校验文件，不替代 Agent 阅读，也不向 SQLite 写入内容。每个 packet 的认知层次是01、02、05与`WORK_A_DRAFT.md`核心正文，06现实推断补充，03的101项索引路径、04的历史入口，以及V5/第一轮实际运行资产。03/04大原文和索引按当前材料从文件定向回读，不能把06当成完整认知传承，也不要把964KB历史选录硬塞进每个上下文。Main 按 `graph.json` 和 `prompts/main_orchestrator.md` 执行：
 
 1. Research：读取 packet 中的认知传承全文、common 与 pilot_research，读取 `P/input/` 中的完整样本，输出 `P/research.md`。
 2. Review：读取新的 Review packet，其中包含同一输入和已完成的 `P/research.md` 路径，先独立读原文再打开研究稿，输出 `P/review.md`、`P/decision.json`。实际运行经验可另存 `P/experience.md`。
