@@ -38,7 +38,7 @@ import { MagpieHeader, isMagpieDirectAvailable, isMagpieTab } from "./magpie-pan
 import { OrcaPairModal } from "./orca-panel";
 import { AccountProvider, AccountGate, useAccount } from "./account";
 import { BrowserHeader, BrowserTabRail, TerminalHeader, ExpandSidebar, ExpandPane } from "./pane-headers";
-import { browserAfterEvent, browserAfterPoll, loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
+import { browserAfterEvent, browserAfterPoll, browserFocusIsLogin, extendLoginReturns, loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
 import { BrowserDataHost, openBrowserData } from "./browser-data-launcher";
 import { useDownloadNotifications, useDesktopFiles } from "./browser-downloads";
 import { BrowserUploads } from "./browser-uploads";
@@ -733,6 +733,9 @@ function App() {
     const snapshot = browserSnapshot.current;
     const published = snapshot.tabs.find(tab => tab.id === id);
     if (published && !published.login) return;
+    // A focused login handoff is a new user-intent boundary. Invalidate older
+    // settings/browser replies before they can reclaim the pane.
+    if (focus) desktopFocusRevision.current++;
     setLoginReturns(previous => previous[id] === terminalId ? previous : { ...previous, [id]: terminalId });
     if (!focus) return;
     if (published) return showBrowserResult(published);
@@ -1424,6 +1427,7 @@ function App() {
           const b = !supportsBrowser ? { tabs: [] }
             : browserAfterPoll(browserAtPoll, browserSnapshot.current, browserResult);
           browserSnapshot.current = b;
+          setLoginReturns(previous => extendLoginReturns(previous, b.tabs));
           setBrowser(previous => keepSame(previous, b));
           const all = [
             ...b.tabs,
@@ -1594,8 +1598,13 @@ function App() {
           ...b.tabs.filter((t) => !previous.some((p) => p.id === t.id)),
         ];
       });
-      const focusLogin = b.focus && b.tabs.some(tab => tab.native_window && tab.login);
+      // Chromium login tabs do not expose native_window in publicState. The
+      // login flag is the authoritative browser-agent classification; requiring
+      // native_window left Windows WebView2 users staring at the old pane while
+      // the OAuth page stayed behind it.
+      const focusLogin = browserFocusIsLogin(b);
       if (focusLogin || (b.focus && b.desktopLink === true)) browserDismissed.current = false;
+      setLoginReturns(previous => extendLoginReturns(previous, b.tabs));
       if (!browserDismissed.current && b.active && b.focus) {
         setDesktopOpen(false);
         setHome(false);

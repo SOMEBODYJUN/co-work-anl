@@ -70,3 +70,31 @@ test("a fresh poll checks only its pending logins and keeps newer stream metadat
   const empty = { tabs: [] };
   assert.equal(browserAfterPoll(start, start, empty), empty);
 });
+
+test("Chromium login focus is recognized without a native window marker", async () => {
+  const { browserFocusIsLogin } = await import("./login-terminals.mjs");
+  assert.equal(browserFocusIsLogin({ focus: true, active: "tab-1", tabs: [{ id: "tab-1", login: true }] }), true);
+  assert.equal(browserFocusIsLogin({ focus: true, active: "tab-1", tabs: [{ id: "tab-1", login: false }] }), false);
+  assert.equal(browserFocusIsLogin({ focus: true, active: "tab-1", tabs: [{ id: "tab-2", login: true }] }), false);
+});
+
+test("login popup inherits its opener terminal return mapping", async () => {
+  const { extendLoginReturns } = await import("./login-terminals.mjs");
+  assert.deepEqual(extendLoginReturns({ "tab-1": "terminal:a" }, [
+    { id: "tab-1", login: true },
+    { id: "popup-1", login: true, openerId: "tab-1" },
+    { id: "popup-2", login: true, openerId: "popup-1" },
+  ]), {
+    "tab-1": "terminal:a", "popup-1": "terminal:a", "popup-2": "terminal:a",
+  });
+});
+
+test("a poll-only browser snapshot also supplies the popup return mapping", async () => {
+  const { browserAfterPoll, extendLoginReturns } = await import("./login-terminals.mjs");
+  const initial = { tabs: [{ id: "tab-1", login: true }] };
+  const snapshot = { tabs: [{ id: "tab-1", login: true }, { id: "popup-1", login: true, openerId: "tab-1" }] };
+  const current = browserAfterPoll(initial, initial, snapshot);
+  assert.deepEqual(extendLoginReturns({ "tab-1": "terminal:a" }, current.tabs), {
+    "tab-1": "terminal:a", "popup-1": "terminal:a",
+  });
+});

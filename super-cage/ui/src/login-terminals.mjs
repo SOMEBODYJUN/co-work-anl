@@ -21,6 +21,40 @@ export function orphanLoginTerminals(tabs, projects = [], projectGroups = []) {
 
 // The open login terminal an authorization page was opened from, or null
 // once that terminal has ended or been closed.
+// A browser focus broadcast should return to a login page even when the
+// guest browser is Chromium. native_window exists only for some desktop
+// integrations and is absent from Chromium's public tab records.
+export function browserFocusIsLogin(browser) {
+  return Boolean(browser?.focus && browser.active &&
+    browser.tabs?.some(tab => tab.id === browser.active && tab.login));
+}
+
+// OAuth popups inherit the opener's login context. Carry the terminal mapping
+// from the initial authorization page to those popup tabs as soon as they are
+// published, so the return action survives a callback/redirect tab replacement.
+export function extendLoginReturns(returns, tabs) {
+  const original = returns || {};
+  let next = original;
+  let copied = false;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const tab of tabs || []) {
+      if (!tab?.login || !tab.openerId || next[tab.id] || !next[tab.openerId]) continue;
+      if (!copied) {
+        next = { ...next };
+        copied = true;
+      }
+      next[tab.id] = next[tab.openerId];
+      changed = true;
+    }
+  }
+  const before = returns || {};
+  const keys = Object.keys(next);
+  if (keys.length === Object.keys(before).length && keys.every(key => next[key] === before[key])) return before;
+  return next;
+}
+
 export function loginReturnTerminal(returns, browserTabId, tabs) {
   const id = browserTabId ? returns?.[browserTabId] : "";
   if (!id || !tabs?.some((tab) => tab.id === browserTabId && tab.login)) return null;

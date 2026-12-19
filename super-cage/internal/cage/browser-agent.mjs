@@ -20,6 +20,7 @@ import { nativeInput } from "./native-input.mjs";
 import { createDisplaySettings, displayDensity } from "./display-density.mjs";
 import { DownloadManager } from "./browser-downloads.mjs";
 import { UploadManager, uploadLimit } from "./browser-uploads.mjs";
+import { isSensitiveAuthURL, safeAuthPublicURL } from "./browser-auth-privacy.mjs";
 import { applyPendingReset, cancelReset, diskCacheBytes, requestReset, resetStatus } from "./browser-data-profile.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 
@@ -44,6 +45,7 @@ function rememberSelection() {
   const tab = targets.get(activeId);
   if (!tab || tab.login || tab.incognito) return;
   if (isLoopbackPairingURL(tab.url)) return;
+  if (isSensitiveAuthURL(tab.url)) return;
   try {
     writeFileSync(selectionFile, JSON.stringify({ url: publicScienceURL(tab.url, sciencePort()) }), {
       mode: 0o600,
@@ -108,9 +110,10 @@ const isLoopbackPairingURL = raw => {
     return /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/.*(?:(?:^|\/)pair(?:[/?#]|$)|token=|[?&]k=)/i.test(raw);
   }
 };
-if (isLoopbackPairingURL(restoreURL)) restoreURL = "";
+if (isLoopbackPairingURL(restoreURL) || isSensitiveAuthURL(restoreURL)) restoreURL = "";
 const publicURL = tab => {
   if (isSettingsTab(tab)) return "cage://settings" + new URL(tab.url).hash;
+  if (isSensitiveAuthURL(tab.url)) return safeAuthPublicURL(tab.url);
   if (isLoopbackPairingURL(tab.url)) {
     try { return new URL(tab.url).origin + "/"; } catch { return "about:blank"; }
   }
@@ -761,6 +764,7 @@ async function refreshNavigation() {
 function displayTitle(tab) {
   if (isSettingsTab(tab)) return "设置";
   if (tab.login) return "账号授权";
+  if (isSensitiveAuthURL(tab.url)) return "账号授权";
   if (isScienceTab(tab)) return scienceTitle;
   if (tab.url === "about:blank") return "新标签页";
   const title = tab.title;
@@ -794,6 +798,7 @@ function publicState() {
       id: t.targetId,
       incognito: Boolean(t.incognito),
       login: Boolean(t.login),
+      ...(t.login && t.openerId ? { openerId: t.openerId } : {}),
       title: displayTitle(t),
       url: publicURL(t),
       document: documents.get(t.targetId) || "",
