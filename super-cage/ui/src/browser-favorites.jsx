@@ -27,6 +27,7 @@ export function BrowserFavorites({ current, ready, onOpen, onNavigate, shortcuts
   const search = useRef();
   const toggle = useRef();
   const savingRef = useRef(false);
+  const loadGeneration = useRef(0);
   const state = useRef();
   const favorite = data?.items.find((item) => item.url === current?.url);
   let canSave = false;
@@ -41,11 +42,14 @@ export function BrowserFavorites({ current, ready, onOpen, onNavigate, shortcuts
     /* Browser internal pages cannot be bookmarked. */
   }
   const load = async () => {
+    const generation = ++loadGeneration.current;
     try {
-      setData(await api("/favorites"));
+      const next = await api("/favorites");
+      if (generation !== loadGeneration.current) return;
+      setData(next);
       setError("");
     } catch (e) {
-      setError(e.message);
+      if (generation === loadGeneration.current) setError(e.message);
     }
   };
   const addCurrent = () => {
@@ -103,6 +107,7 @@ export function BrowserFavorites({ current, ready, onOpen, onNavigate, shortcuts
     };
   }, [open, returnFocusRef]);
   const mutation = async (body) => {
+    ++loadGeneration.current;
     const next = await api("/favorites", body);
     setData(next);
     return next;
