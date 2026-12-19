@@ -137,6 +137,10 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
         for (const request of value.opens || []) {
           if (disposed || handled.has(request.id)) continue;
           handled.add(request.id);
+          if (request.expired) {
+            status.current?.("本机文件打开请求已过期，请回到原应用重新打开文件");
+            continue;
+          }
           try {
             assertConnection(connection);
             if (!nativeAvailable()) {

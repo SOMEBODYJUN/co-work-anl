@@ -33,6 +33,8 @@ internal static class WindowsDesktopFiles
     {
         internal readonly DateTimeOffset Created = DateTimeOffset.UtcNow;
         internal bool Claimed;
+        internal bool Expired;
+        internal DateTimeOffset ExpiredAt;
     }
     private static readonly Dictionary<string, OpenRequest> Opens = new();
     [DllImport("user32.dll", ExactSpelling = true)] private static extern bool PostMessageW(IntPtr window, uint message, IntPtr wparam, IntPtr lparam);
@@ -110,9 +112,9 @@ internal static class WindowsDesktopFiles
         lock (Gate)
         {
             foreach (var pair in Choosers.ToArray())
-                if (DateTimeOffset.UtcNow - pair.Value.Created > TimeSpan.FromMinutes(30) ||
+                if (!pair.Value.Submitting && (DateTimeOffset.UtcNow - pair.Value.Created > TimeSpan.FromMinutes(30) ||
                     !pair.Value.SessionValid ||
-                    !WindowsFileDialogNative.Alive(pair.Value.Owner, pair.Value.Window, pair.Value.Stamp)) Retire(pair.Key);
+                    !WindowsFileDialogNative.Alive(pair.Value.Owner, pair.Value.Window, pair.Value.Stamp))) Retire(pair.Key);
             foreach (var window in WindowsFileDialogNative.Candidates(owner))
             {
                 if (Choosers.Values.Any(value => value.Window == window)) continue;
@@ -154,10 +156,23 @@ internal static class WindowsDesktopFiles
     {
         var agent = ClipboardAgent.Current;
         var available = SessionGuard.Available();
+        var now = DateTimeOffset.UtcNow;
         foreach (var pair in Opens.ToArray())
+        {
+            var request = pair.Value;
             if (agent is null || !agent.SessionEventsRegistered || !available ||
-                pair.Value.Session != agent.Session || pair.Value.Epoch != agent.SessionEpoch ||
-                DateTimeOffset.UtcNow - pair.Value.Created >= (pair.Value.Claimed ? TimeSpan.FromMinutes(30) : TimeSpan.FromSeconds(60))) Opens.Remove(pair.Key);
+                request.Session != agent.Session || request.Epoch != agent.SessionEpoch)
+            {
+                Opens.Remove(pair.Key);
+                continue;
+            }
+            if (!request.Expired && now - request.Created >= (request.Claimed ? TimeSpan.FromMinutes(30) : TimeSpan.FromSeconds(60)))
+            {
+                request.Expired = true;
+                request.ExpiredAt = now;
+            }
+            else if (request.Expired && now - request.ExpiredAt >= TimeSpan.FromMinutes(5)) Opens.Remove(pair.Key);
+        }
     }
 
     internal static void QueueOpen(string path, string action, Action validate)
@@ -190,7 +205,14 @@ internal static class WindowsDesktopFiles
         lock (Gate)
         {
             ExpireOpens();
-            return new JsonArray(Opens.Where(pair => !pair.Value.Claimed).Select(pair => (JsonNode)new JsonObject { ["id"] = pair.Key }).ToArray());
+            var result = new JsonArray();
+            foreach (var pair in Opens.Where(pair => !pair.Value.Claimed))
+            {
+                var item = new JsonObject { ["id"] = pair.Key };
+                if (pair.Value.Expired) item["expired"] = true;
+                result.Add(item);
+            }
+            return result;
         }
     }
 
@@ -200,6 +222,11 @@ internal static class WindowsDesktopFiles
         {
             ExpireOpens();
             if (!Opens.TryGetValue(id, out var request)) return new JsonObject { [complete ? "ok" : "handled"] = true };
+            if (request.Expired)
+            {
+                Opens.Remove(id);
+                return new JsonObject { [complete ? "ok" : "handled"] = true, ["expired"] = true };
+            }
             if (complete)
             {
                 Opens.Remove(id);
@@ -231,7 +258,7 @@ internal static class WindowsDesktopFiles
     {
         lock (Gate)
         {
-            if (!Choosers.TryGetValue(id, out var chooser)) return;
+            if (!Choosers.TryGetValue(id, out var chooser) || chooser.Submitting) return;
             if (chooser.SessionValid && WindowsFileDialogNative.Alive(chooser.Owner, chooser.Window, chooser.Stamp))
                 PostMessageW(chooser.Window, 0x0111, new IntPtr(2), IntPtr.Zero);
             Retire(id);
