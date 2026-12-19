@@ -24,6 +24,8 @@ internal static class SelfTest
             finally { NativeLibrary.Free(library); }
         }
         var vm = Guid.NewGuid(); var endpoint = new HyperVEndPoint(vm, Protocol.Service);
+        NetworkRuntime.EnsureWintunAllocation(new IntPtr(1));
+        Reject(() => NetworkRuntime.EnsureWintunAllocation(IntPtr.Zero));
         Assert(WindowsSystemSettings.BrowserLanguage(new JsonObject { ["locale"]="zh_CN.UTF-8",["browser_language"]="en-GB" })=="en-GB");
         Reject(()=>WindowsSystemSettings.BrowserLanguage(new JsonObject { ["browser_language"]="en-US';exit" }));
         Reject(()=>WindowsSystemSettings.BrowserLanguage(new JsonObject { ["locale"]="en_US.UTF-8" }));

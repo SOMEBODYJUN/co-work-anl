@@ -176,6 +176,12 @@ internal static class NetworkRuntime
         frame.AsSpan(22,10).CopyTo(result.AsSpan(32)); return result;
     }
 
+    internal static void EnsureWintunAllocation(IntPtr pointer)
+    {
+        if (pointer == IntPtr.Zero)
+            throw new NetworkFailure("wintun-send", new Win32Exception(Marshal.GetLastPInvokeError()));
+    }
+
     private sealed class Wintun : IDisposable
     {
         [UnmanagedFunctionPointer(CallingConvention.Winapi,CharSet=CharSet.Unicode,SetLastError=true)] private delegate IntPtr Create(string name,string type,ref Guid id);
@@ -264,7 +270,7 @@ internal static class NetworkRuntime
         internal void Send(ReadOnlySpan<byte> data)
         {
             if(data.Length is <20 or >65535) throw new InvalidDataException("network_packet_invalid");
-            var pointer=allocate(session,(uint)data.Length);if(pointer==IntPtr.Zero)return;
+            var pointer=allocate(session,(uint)data.Length);EnsureWintunAllocation(pointer);
             Marshal.Copy(data.ToArray(),0,pointer,data.Length);send(session,pointer);
         }
         public void Dispose() { if(session!=IntPtr.Zero)end(session);if(adapter!=IntPtr.Zero)close(adapter);NativeLibrary.Free(library); }
