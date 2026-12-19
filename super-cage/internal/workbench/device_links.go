@@ -758,13 +758,34 @@ func (s *Server) openJoinedComputer(w http.ResponseWriter, r *http.Request, id s
 	// The open itself is a positive answer from the shown environment.
 	d.unlockedAt = time.Now()
 	now := time.Now().UTC()
-	if computers, err := s.loadJoinedComputers(); err == nil {
-		for i := range computers {
-			if computers[i].ID == id {
-				computers[i].LastOpen = &now
-			}
+	latest, loadErr := s.loadJoinedComputers()
+	if loadErr != nil {
+		delete(d.links, id)
+		d.mu.Unlock()
+		link.close()
+		requestError(w, loadErr)
+		return
+	}
+	found := false
+	for i := range latest {
+		if latest[i].ID == id {
+			latest[i].LastOpen = &now
+			found = true
 		}
-		_ = s.saveJoinedComputers(computers)
+	}
+	if !found {
+		delete(d.links, id)
+		d.mu.Unlock()
+		link.close()
+		http.Error(w, "没有找到这台电脑，请重新加入", http.StatusNotFound)
+		return
+	}
+	if saveErr := s.saveJoinedComputers(latest); saveErr != nil {
+		delete(d.links, id)
+		d.mu.Unlock()
+		link.close()
+		requestError(w, saveErr)
+		return
 	}
 	d.mu.Unlock()
 	// Registered once the link is listed, so a lock at any moment of the open
