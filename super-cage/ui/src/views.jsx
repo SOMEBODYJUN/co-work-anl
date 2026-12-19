@@ -534,6 +534,8 @@ export function TerminalView({
     // offset is the absolute position after the last byte received, or null
     // before any history (or from a server that cannot resume).
     const stream = { offset: null, heartbeats: false, lastReceived: 0, lastPing: 0, probe: 0 };
+    const inputReceipts = new Map();
+    let pasteReceipt = "";
     let failures = 0, openedAt = 0, ended = false;
     let retryTimer = null, noticeTimer = null, probeTimer = null, openTimer = null, watchdog = null;
     // hiddenSince is when the view was last hidden (0 while shown); a view
@@ -590,7 +592,14 @@ export function TerminalView({
           answeredRemaining = plan.resumable ? answeredBytes(plan.offset, plan.size, state.answered) : 0;
           replayFrame = !plan.resumable;
         } else if (state.type === "pong" || state.type === "heartbeat") stream.heartbeats = true;
-        else if (state.type === "exit") ended = true;
+        else if (state.type === "input-accepted") {
+          const receipt = inputReceipts.get(state.receipt);
+          if (receipt) {
+            clearTimeout(receipt.timer);
+            inputReceipts.delete(state.receipt);
+            receipt.resolve();
+          }
+        } else if (state.type === "exit") ended = true;
         return;
       }
       const data = new Uint8Array(event.data);
@@ -619,8 +628,16 @@ export function TerminalView({
       // A dead path may never finish the closing handshake; do not wait for it.
       try { current.close(); } catch { /* already closed */ }
     };
+    const failInputReceipts = (error) => {
+      for (const receipt of inputReceipts.values()) {
+        clearTimeout(receipt.timer);
+        receipt.reject(error);
+      }
+      inputReceipts.clear();
+    };
     const lost = (current) => {
       if (ws !== current) return;
+      failInputReceipts(new Error("终端连接已断开，输入未确认；请回到原终端核对后再重试"));
       detach(current);
       if (disposed) return;
       reveal();
@@ -748,9 +765,34 @@ export function TerminalView({
     };
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("online", resume);
+    const rejectInputReceipt = (receipt, error) => {
+      const pending = receipt && inputReceipts.get(receipt);
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      inputReceipts.delete(receipt);
+      pending.reject(error);
+    };
+    const waitForInputReceipt = (receipt) => new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        inputReceipts.delete(receipt);
+        reject(new Error("终端未确认收到输入；请回到原终端核对后再重试"));
+      }, 8_000);
+      inputReceipts.set(receipt, { resolve, reject, timer });
+    });
     const send = (data) => {
-      if (disposed || !isOpen()) throw new Error("终端已断开，请重新连接后重试");
-      ws.send(JSON.stringify({ type: "input", data }));
+      const receipt = pasteReceipt;
+      pasteReceipt = "";
+      if (disposed || !isOpen()) {
+        const error = new Error("终端已断开，请重新连接后重试");
+        rejectInputReceipt(receipt, error);
+        throw error;
+      }
+      try {
+        ws.send(JSON.stringify({ type: "input", data, ...(receipt ? { receipt } : {}) }));
+      } catch (error) {
+        rejectInputReceipt(receipt, error);
+        throw error;
+      }
     };
     terminal.onData((data) => {
       if (writeReplay.stale(data)) return;
@@ -776,9 +818,18 @@ export function TerminalView({
         }
         if (disposed || !visibleRef.current || !focusedRef.current) throw new Error("终端已切换，请回到原终端重新粘贴");
         // Honor xterm's bracketed-paste mode without enqueuing behind this job.
+        const receipt = crypto.randomUUID();
+        const accepted = waitForInputReceipt(receipt);
+        pasteReceipt = receipt;
         emittingPaste = true;
-        try { terminal.paste(text); } finally { emittingPaste = false; }
-        onStatus(value.png || value.files || value.fileSelection ? "附件已保存到 Super Cage，路径已插入终端" : "已粘贴");
+        try { terminal.paste(text); } finally {
+          emittingPaste = false;
+          if (pasteReceipt === receipt) pasteReceipt = "";
+        }
+        await accepted;
+        onStatus(value.png || value.files || value.fileSelection
+          ? "附件已送入终端输入缓冲，请确认路径出现在 Codex 中"
+          : "已送入终端输入缓冲");
       }).catch((error) => { if (!disposed) onStatus(error.message); });
     };
     const host = box.current;
@@ -908,6 +959,7 @@ export function TerminalView({
     connect();
     return () => {
       disposed = true;
+      failInputReceipts(new Error("终端已切换，输入未确认；请回到原终端核对后再重试"));
       releaseTerminalViewer(session.id);
       clearTimeout(startupTimer);
       clearTimeout(suspendTimer);

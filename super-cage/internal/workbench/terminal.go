@@ -36,7 +36,10 @@ const terminalFrameLimit = 64 << 10
 // terminalInputBudget.
 const terminalInputMessageLimit = 16 << 20
 
-var terminalOffsetPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,19})$`)
+var (
+	terminalOffsetPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,19})$`)
+	terminalReceiptPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)
+)
 
 // terminalResumeOffset reads the optional after=<byte offset> of a viewer that
 // tracks offsets. A malformed or repeated value is refused.
@@ -213,10 +216,11 @@ func (s *Server) terminalStream(w http.ResponseWriter, r *http.Request) {
 		delivered = func(uint64) {}
 	}
 	pongs, stop, done := make(chan struct{}, 1), make(chan struct{}), make(chan struct{})
+	receipts := make(chan string, 16)
 	go func() {
 		defer close(done)
 		defer ws.Close()
-		writeTerminalStream(ws, subscription, after != nil, hello, pongs, stop, func(data []byte) { session.showQueries(peer, data) }, delivered)
+		writeTerminalStream(ws, subscription, after != nil, hello, pongs, receipts, stop, func(data []byte) { session.showQueries(peer, data) }, delivered)
 	}()
 	defer func() {
 		close(stop)
@@ -231,10 +235,11 @@ func (s *Server) terminalStream(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = ws.SetReadDeadline(time.Now().Add(terminalReadTimeout))
 		var input struct {
-			Type string `json:"type"`
-			Data string `json:"data"`
-			Cols uint16 `json:"cols"`
-			Rows uint16 `json:"rows"`
+			Type    string `json:"type"`
+			Data    string `json:"data"`
+			Receipt string `json:"receipt"`
+			Cols    uint16 `json:"cols"`
+			Rows    uint16 `json:"rows"`
 		}
 		if json.Unmarshal(data, &input) != nil {
 			continue
@@ -246,6 +251,9 @@ func (s *Server) terminalStream(w http.ResponseWriter, r *http.Request) {
 			default:
 			}
 		case "input":
+			if input.Receipt != "" && !terminalReceiptPattern.MatchString(input.Receipt) {
+				return
+			}
 			data, err := session.peerInput(peer, input.Data)
 			if err != nil {
 				return
@@ -255,6 +263,13 @@ func (s *Server) terminalStream(w http.ResponseWriter, r *http.Request) {
 			// input being refused.
 			if err := session.enqueueInputWait(r.Context(), data, done); err != nil {
 				return
+			}
+			if input.Receipt != "" {
+				select {
+				case receipts <- input.Receipt:
+				case <-done:
+					return
+				}
 			}
 			_ = ws.SetReadDeadline(time.Now().Add(terminalReadTimeout))
 		case "resize":
@@ -275,7 +290,7 @@ func (s *Server) terminalStream(w http.ResponseWriter, r *http.Request) {
 // answers queries in.
 // delivered is told the offset after each output write that succeeded: this
 // viewer's terminal draws it and answers its queries.
-func writeTerminalStream(ws *websocket.Conn, subscription *terminalSubscription, resume bool, hello any, pongs, stop <-chan struct{}, shown func([]byte), delivered func(end uint64)) {
+func writeTerminalStream(ws *websocket.Conn, subscription *terminalSubscription, resume bool, hello any, pongs <-chan struct{}, receipts <-chan string, stop <-chan struct{}, shown func([]byte), delivered func(end uint64)) {
 	writeJSON := func(value any) bool {
 		_ = ws.SetWriteDeadline(time.Now().Add(terminalWriteTimeout))
 		return ws.WriteJSON(value) == nil
@@ -361,6 +376,10 @@ func writeTerminalStream(ws *websocket.Conn, subscription *terminalSubscription,
 			if !pong() {
 				return
 			}
+		case receipt := <-receipts:
+			if !writeJSON(map[string]string{"type": "input-accepted", "receipt": receipt}) {
+				return
+			}
 		case <-heartbeat.C:
 			if !beat() {
 				return
@@ -401,6 +420,10 @@ func writeTerminalStream(ws *websocket.Conn, subscription *terminalSubscription,
 			}
 		case <-pongs:
 			if !pong() {
+				return
+			}
+		case receipt := <-receipts:
+			if !writeJSON(map[string]string{"type": "input-accepted", "receipt": receipt}) {
 				return
 			}
 		case <-heartbeat.C:
