@@ -247,6 +247,12 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `WIN-REMOTE-LOCALE-PENDING-REBOOT-01`：远程 Windows 的系统语言应用调用 `Set-WinSystemLocale` 后没有安排远端客机重启，停止路径只撤销 broker grant。Windows 安全探针同时要求 active process/system locale 与新配置一致，注册表里待重启的 locale 不足以通过检查，用户改语言后重连和重检可能一直无法打开 gate，除非手工重启远程客机。证据在 `internal/workbench/windows_guest.go:418-431`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:33`、`scripts/guest-os/guest-clipboard-windows/remote-safety.ps1:58-75`、`internal/workbench/windows_safety.go:126-128`。验收应覆盖远程 Windows 改语言、断开、重连和安全重检，并明确自动重启或待重启状态。
 
+`UX-REMOTE-WINDOWS-REGION-UNSUPPORTED-01`：区域设置页对远程 Windows 客机仍显示通用的时区和系统语言控件，但远程 Windows profile 明确禁止 `network-settings` 操作。用户保存后会得到失败提示，或者配置写入而客机实际区域没有变化，随后安全 gate 持续无法通过。证据在 `ui/src/settings.jsx:460-611`、`internal/workbench/runtime.go:920-928`、`internal/workbench/windows_safety.go:155-169`、`internal/guestos/windows_profile.go:124-133`。验收应让远程 Windows 入口明确显示不可用边界，或提供真实的远程区域设置路径。
+
+`UX-WINDOWS-SYSTEM-LANGUAGE-MISLABEL-01`：设置页把 locale 选项命名为“系统语言”，但 Windows 客机实现只修改时区、用户区域格式和 system locale，没有修改 Windows 壳的显示语言、Preferred UI Languages 或键盘布局。用户会以为 Windows 界面和输入法也会切换，实际只改变区域格式和部分进程区域。证据在 `ui/src/settings.jsx:546-577`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:17-33`。验收应改成明确的“系统区域/格式”语义，或实现完整的显示语言与输入法切换。
+
+`WIN-SETTINGS-PENDING-APPLY-01`：Windows 客机停止时修改时区或区域设置只写入主机配置，不会调用客机 `network-settings`，下次启动也没有补应用路径。安全探针会读到旧的 active timezone/locale，设置匹配失败并保持 gate 关闭，界面没有待应用提示。证据在 `internal/workbench/runtime.go:921-957`、`internal/workbench/windows_safety.go:155-169`、启动路径 `internal/workbench/windows_guest.go:359-416`。验收应覆盖客机已停止时编辑设置、下一次启动、检查失败和恢复，明确禁止编辑、保存为待应用或启动时先同步。
+
 `UX-TIMEZONE-DISPLAY-SPLIT-01`：环境时钟按 Cage 设置的 `settings.timezone` 渲染，但会话首页、归档、Claude 额度、浏览器历史/下载和移动文件修改时间继续使用 Windows WebView 的本地时区与 locale。代理出口或客机时区与 Windows 主机不同时，跨午夜会出现互相矛盾的“今天/昨天”、文件时间和额度重置时间，长期研究和代码工作中容易误判事件顺序。证据在 `ui/src/environment-clock.jsx:4-25`、`ui/src/workbench-home.jsx:25-37,260`、`ui/src/cli-sessions.jsx:13,208-213`、`ui/src/claude-accounts.jsx:55-57,165-191`、`ui/src/browser-data-state.mjs:77-119`、`ui/src/mobile-cli/files.jsx:29,101`。这属于整体时间语义设计缺口，验收应统一显示时区或在每个时间点明确标注来源。
 
 `FIREFOX-BROWSER-LANGUAGE-SPLIT-01`：设置页把 `BrowserLanguage` 作为独立网页首选语言，但 Debian Firefox systemd 服务显式清除 `CAGE_LANGUAGE`，启动脚本没有设置 `intl.accept_languages` 或 `intl.locale.requested`。Chromium 会按配置注入语言，Firefox 的 Accept-Language、`navigator.language` 和 UI locale 继续跟系统 locale 走，用户单独设置网页语言时两个浏览器的行为不一致。证据在 `internal/cage/firefox.go:44,138-166`、`internal/cage/firefox-session.sh`。验收应覆盖系统语言与网页首选语言交叉组合，并统一两个浏览器的语言语义或明确区分。
@@ -332,6 +338,28 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `MOBILE-UPLOAD-NO-CANCEL-01`：手机文件页启动上传时没有创建 `AbortController`、取消按钮或卸载清理。切换项目/目录、离开文件页或关闭手机页面后，已启动的上传仍继续读取整份文件并发送分块，组件已经不可见却继续占用带宽和客机临时空间，回调也只能落到旧组件状态。证据在 `ui/src/mobile-cli/files.jsx:63-70`、上传接口支持的 `signal` 在 `ui/src/mobile-cli/services.mjs:71-87`。验收应覆盖传输中离开页面、切换项目和主动取消，确认请求发送 abort、临时文件清理和可恢复提示。
 
 `UX-MOBILE-UPLOAD-ERROR-RETRY-01`：手机文件上传失败后只显示错误文字和“知道了”，点击后从队列移除，原始 `File` 引用也没有保留。网络短断、客机重启或磁盘临时错误后，用户必须重新打开系统文件选择器并重新定位文件，批量上传中的失败项尤其难恢复。证据在 `ui/src/mobile-cli/files.jsx:63-70,90-93`。验收应保留失败项并提供安全重试，覆盖网络恢复、部分批次失败和页面重开。
+
+`HOST-FILE-SELECTION-CONSUME-01`：Windows 主机原生文件选择结果在 `uploadHostFiles` 开始时就从 `fileSelections` 删除，随后才调用后端上传。连接、客机或控制器在传输开始前瞬时失败时，选择 token 已经失效，界面只能要求用户重新打开系统文件选择器。Linux 桌面桥也采用相同的先消费后传递顺序。证据在 `desktop/windows/MainWindow.cs:768-783`、`desktop/linux/cage-desktop.c:972-986`、`ui/src/file-transfer.js:17-32`。验收应覆盖选择后立即断连、恢复后重试和重复提交，成功、明确取消或过期前保留一次性重试租约。
+
+`BROWSER-DROP-COORDINATE-DRIFT-01`：网页文件拖放在开始时记录 viewport 坐标，文件传输可能持续很久，完成时只校验 document/session，再用当前 viewport 重算并派发 drop。用户等待上传期间滚动页面、调整窗口或改变布局后，文件会落到错误区域或页面主体，且不会提示坐标已经失效。证据在 `ui/src/remote-input.js`、`ui/src/file-transfer.js:17-32`、`internal/cage/browser-uploads.mjs:78-96,108-120`。验收应覆盖大文件传输期间滚动、resize、分屏和页面布局变化，检测 geometry/scroll proof 变化并要求重新定位。
+
+`BROWSER-UPLOAD-TAB-SWITCH-01`：浏览器上传请求由全局 `BrowserUploads` 挂载，但 `/upload-start` 和 `/upload-finish` 要求请求所属 tab 仍是 active tab。用户在网页 A 开始拖文件后切到网页 B、Firefox 或终端，完成选择时后端会拒绝，UI 只显示上传失败，用户必须手动回 A 重试；多个 tab 同时请求时 modal 也可能展示错误的上传任务。证据在 `internal/cage/browser-agent.mjs:1045-1055`、`ui/src/main.jsx:2705`、`ui/src/browser-uploads.jsx:7`。验收应覆盖切 tab、切 Firefox、切终端和并行上传请求，显示所属标签并提供返回原页或安全取消入口。
+
+`FIREFOX-COPY-SWITCH-LOSS-01`：Firefox standalone 复制依赖异步 RFB clipboard 事件。用户选中文本后立即切 Chromium、终端或其他工作面时，RemoteView 卸载会销毁输入连接并取消待处理复制，主机剪贴板写入尚未完成的文本丢失，回到 Firefox 也没有恢复入口。证据在 `ui/src/views.jsx:160-182,109-118,297-305`、`ui/src/remote-input.js:361-401,496-504,742-753`。验收应覆盖 Firefox 复制后立即切换、隐藏窗口和回切，确保复制结果在异步完成前仍有安全的持久通道。
+
+`UX-BROWSER-ACTIVATE-INPUT-RACE-01`：浏览器或编辑器标签选择先更新工作台的 active 状态，再等待 `/browser/activate`。RemoteView 和输入连接在此期间继续复用旧页面，用户看到标题已经切到 B 时按键仍可能发送到旧页面 A，随后显示才切换。慢 renderer、CDP 或编辑器连接时会把代码和表单输入写入错误页面，界面没有切换中状态或输入保护。证据在 `ui/src/main.jsx:569-592`、`ui/src/views.jsx:54-56,86-97,306`、`ui/src/remote-input.js:519-570`。验收应覆盖慢速激活、浏览器与编辑器来回切换、切换中键盘和粘贴，确保输入目标与视觉页面始终一致。
+
+`UX-BROWSER-ACTIVATE-ROLLBACK-01`：浏览器标签选择失败时，工作台已经提交本地 active 状态，catch 只显示 toast，不回滚到原标签；后端仍保留原 active。目标标签仍存在时，轮询不会修正这个分裂状态，用户看到 B 被选中却无法输入，必须再次点击或等待其他状态变化。证据在 `ui/src/main.jsx:569-592,1469-1487`、`internal/cage/browser-agent.mjs:589-599,1157-1168`。验收应覆盖目标销毁、CDP 激活失败和连接短断，确认失败后视觉 active、后端 active 与输入目标回到同一标签。
+
+`UX-REMOTE-KEYS-SWITCH-RELEASE-01`：Linux/Debian 客机远程输入控制器在隐藏、切换浏览器/Firefox/终端或销毁 RemoteView 时，`guest-keys.stop()` 只清空本地 `down` 状态和重复计时器，没有为仍按下的键发送 keyUp。按住 Ctrl、Shift 或 Alt 切走后，客机 X server 仍保留 key-down，回来后普通字符继续带着错误修饰键，直到显示连接重建。证据在 `ui/src/guest-keys.mjs:48-53`、`ui/src/views.jsx:90-101`。验收应覆盖按住修饰键切换 Chromium、Firefox、终端和隐藏后返回，确认每个仍按下的键都收到释放事件。
+
+`UX-AGENT-LOGIN-443-ROUTE-01`：终端登录链接正则允许 OAuth 主机显式写 `:443`，但 `isAgentLoginLink` 又把任何显式端口判为无效，于是同一个安全的 HTTPS 443 登录链接回退到 `window.open`。Windows WebView2 宿主的 NewWindowRequested 路径不会创建 Cage 标签，用户点击后看不到登录页。证据在 `ui/src/terminal-login-link.mjs:105-150`、`ui/src/views.jsx:422-470`、`desktop/windows/MainWindow.cs:253-260`。验收应覆盖带端口和不带端口的 Agent OAuth 链接，统一进入受控登录标签或显示明确失败状态。
+
+`UX-TERMINAL-INACTIVE-KEEPALIVE-01`：工作台保持所有终端标签挂载，非活动终端仍按前台可见页面发送 25 秒 keepalive，直到隐藏 120 秒才暂停。watchdog 只看浏览器文档的 `visibilityState`，没有使用终端 pane 的 `visible` 状态。多个终端来回切换时，非活动流继续接收输出、写入 xterm 并占用带宽和 CPU。证据在 `ui/src/main.jsx:2510-2555`、`ui/src/views.jsx:537-550,651-703`。验收应覆盖多个终端、浏览器和编辑器切换，确认非活动终端进入有界暂停并在回到前台后可靠恢复。
+
+`BROWSER-SSE-NO-PANE-KEEPALIVE-01`：浏览器事件流只按环境 ready 和 browser capability 建立，不受浏览器 pane、Firefox/ChatGPT 桌面窗口、终端、设置页或工作台窗口可见性控制。切换到其他工作面后，guest browser agent 仍每 10 秒发送 heartbeat，主机继续维护 SSH/SSE 通道和事件解析。证据在 `ui/src/main.jsx:1559-1617`、`internal/cage/browser-agent.mjs:815-817`、`internal/workbench/browser_http.go:95-123`。验收应覆盖切到 Firefox、终端、设置和隐藏窗口，确认需要后台下载/登录事件时保留最小状态通道，浏览器画面回归时用一次有界快照补齐。
+
+`UX-DOWNLOAD-AUTOSAVE-FOCUS-01`：浏览器下载完成通知不检查当前工作台面板或窗口可见性。用户切到 Firefox、ChatGPT、终端、编辑器或把 Cage 放到后台时，后台下载仍可能立即触发 Windows/macOS/Linux 原生另存对话框并夺回焦点，打断当前操作。证据在 `ui/src/main.jsx:501,1559-1617`、`ui/src/browser-downloads.jsx:25-76,206`、`desktop/windows/MainWindow.cs:717-725`。验收应覆盖下载完成时处于其他面板、Firefox、后台窗口和隐藏工作区，采用可见通知队列或等用户回到浏览器面板后再打开另存对话框。
 
 `UX-ACCOUNT-PROFILE-STALE-01`：账户资料页只在挂载时把用户名和头像复制到本地表单。另一个窗口保存资料后，当前窗口只修改头像并提交时，会把旧用户名和新头像一起发送，后端 `updateProfile` 无字段版本或条件更新，静默覆盖另一窗口刚保存的用户名。证据在 `ui/src/account.jsx:675-693,733-742`、`internal/workbench/account_store.go:310-343`。验收应覆盖两个窗口交错修改用户名和头像，保存前刷新或按字段提交，并在冲突时给出明确提示。
 
