@@ -11,7 +11,7 @@ This revision closes the first red-team blockers that were actionable within the
 Checks completed
 
 - `python3 ../../code/siopt_distance_profile_v2/verify.py` passed.
-- Tectonic compiled `main.tex` and BibTeX without errors. The PDF has 10 pages.
+- Tectonic compiled `main.tex` and BibTeX without errors. The PDF has 11 pages.
 - The theorem audit, first red-team report, second red-team report, compiler report, and baseline report are retained under `research/ppa/`.
 
 The remaining publication claim is deliberately limited. The manuscript does not assert superiority over every model-specific spectral proof, and it does not claim global novelty for nonmonotone PPA, KL, finite length, last-iterate convergence, ADMM, or Douglas--Rachford.
