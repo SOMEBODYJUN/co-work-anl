@@ -6,6 +6,7 @@ import { ProviderMark } from "./provider-mark";
 import { createSessionList } from "./session-list.mjs";
 import { isCodexSession, purgeCopy, selectionProvider, sessionListPath } from "./session-provider.mjs";
 import { useWindowVisibility } from "./window-visibility";
+import { timestampDate } from "./session-time.mjs";
 import "./cli-sessions.css";
 
 export const desktopSessionRequest = (path, options = {}) => api("/cli" + path, options.body);
@@ -205,12 +206,12 @@ export function ArchivedSessions({ request = desktopSessionRequest, ready, onRes
         <ArchiveSelection items={items} selected={selected} onToggle={toggleSelection} disabled={busy} label={`全选项目 ${path} 的当前筛选结果`} />
         <Folder size={18}/><h3 title={path}>{projectLabel(path)}</h3><span>{items.length} 个会话</span></header>
       <div className="archive-project-list">{items.map(session => {
-        const date = new Date(session.updated_at);
+        const date = timestampDate(session.updated_at);
         return <article className="archived-session" key={session.id}>
           <div className="archived-session-row">
             <ArchiveSelection items={[session]} selected={selected} onToggle={toggleSelection} disabled={busy} label={`选择会话 ${session.title || "新会话"}`} />
             <div className="archived-session-title"><h4>{isCodexSession(session) && <ProviderMark provider="codex" size={14} className="archived-provider" />}{session.title || "新会话"}</h4>
-              {!Number.isNaN(date.valueOf()) && <time dateTime={session.updated_at}>{archiveDate.format(date)}</time>}
+              {date && <time dateTime={date.toISOString()}>{archiveDate.format(date)}</time>}
             </div>
             <div className="archived-session-actions">
               <button className="archive-icon-button" aria-label={session.deleting ? "重试删除" : "删除会话"} title={session.deleting ? "重试删除" : "删除会话"}

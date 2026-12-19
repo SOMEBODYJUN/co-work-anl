@@ -22,6 +22,7 @@ import { SafetyMessage } from "./safety-message";
 import { SetupProgress } from "./setup-progress";
 import { isCloudWorkbench, isRemoteClient } from "./client-context.mjs";
 import { projectName } from "./workspace-state.mjs";
+import { timestampMillis } from "./session-time.mjs";
 
 const RECENT_LIMIT = 5;
 
@@ -32,8 +33,8 @@ export function greeting(date = new Date()) {
 
 const dayFormat = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" });
 export function relativeTime(value, now = Date.now()) {
-  const time = Date.parse(value);
-  if (!time) return "";
+  const time = timestampMillis(value);
+  if (!Number.isFinite(time)) return "";
   const minutes = Math.floor((now - time) / 60000);
   if (minutes < 1) return "刚刚";
   if (minutes < 60) return minutes + " 分钟前";
@@ -62,7 +63,7 @@ export function WorkbenchHome({
     // title arrives. Keep that session visible with the same label used by
     // session actions instead of presenting an empty recent list.
     .map((session) => session.title?.trim() ? session : { ...session, title: "新会话" })
-    .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || String(b.updated_at || "").localeCompare(String(a.updated_at || "")))
+    .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || (timestampMillis(b.updated_at) || 0) - (timestampMillis(a.updated_at) || 0))
     .slice(0, RECENT_LIMIT), [sessions]);
   const projectRows = useMemo(() => projects.map((path) => {
     const folders = groups.find((group) => group.workspace === path)?.folders || [path];
