@@ -117,8 +117,10 @@ class CacheOwnershipTests(unittest.TestCase):
         with patch.object(clipboard.tempfile, 'tempdir', str(self.root)):
             paths = clipboard.import_files(source)
         root = Path(paths[0]).parent
-        self.assertEqual(root.stat().st_mode & 0o777, 0o700)
-        self.assertEqual(Path(paths[0]).stat().st_mode & 0o777, 0o600)
+        expected_root = 0o770 if any(group.gr_name == 'cage-audio' for group in clipboard.grp.getgrall()) else 0o700
+        expected_file = 0o660 if expected_root == 0o770 else 0o600
+        self.assertEqual(root.stat().st_mode & 0o777, expected_root)
+        self.assertEqual(Path(paths[0]).stat().st_mode & 0o777, expected_file)
         clipboard.CacheRegistry().retire(paths)
         clipboard.CacheRegistry().collect([], '')
 

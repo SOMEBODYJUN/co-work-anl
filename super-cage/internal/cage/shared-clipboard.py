@@ -6,6 +6,7 @@ No clipboard payload is logged. File bytes use a separate streaming archive.
 import base64
 from contextlib import contextmanager
 import fcntl
+import grp
 import hashlib
 import json
 import os
@@ -240,11 +241,25 @@ def import_files(source, session=''):
         raise
 
 
+def _shared_cache_permissions(path, directory):
+    # The import helper is root-owned, while the two graphical workers run as
+    # cage and cage-browser. Share only through the dedicated cage-audio group;
+    # never fall back to world-readable staging when the group is absent.
+    try:
+        gid = grp.getgrnam('cage-audio').gr_gid
+    except KeyError:
+        path.chmod(0o700 if directory else 0o600)
+        return
+    info = path.stat()
+    os.chown(path, info.st_uid, gid)
+    path.chmod(0o770 if directory else 0o660)
+
+
 def extract_files(source, root):
-    # Imported bytes belong to the current copying account. Keep the cache
-    # owner-only; the two graphical sessions exchange bytes through the
-    # helper stream, not by making a world-readable staging directory.
-    root.chmod(0o700)
+    # Imported bytes belong to the current copying account. The two graphical
+    # sessions exchange bytes through the dedicated cage-audio group; all other
+    # guest UIDs remain unable to enumerate or read the staging cache.
+    _shared_cache_permissions(root, True)
     names = []
     with tarfile.open(fileobj=source, mode='r|') as archive:
         for item in archive:
@@ -257,14 +272,16 @@ def extract_files(source, root):
                 if len(names) > 100:
                     raise ValueError('Too many clipboard files')
             destination = root.joinpath(*parts)
-            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o770)
+            _shared_cache_permissions(destination.parent, True)
             if item.isdir():
-                destination.mkdir(exist_ok=True, mode=0o700)
+                destination.mkdir(exist_ok=True, mode=0o770)
+                _shared_cache_permissions(destination, True)
             else:
                 with archive.extractfile(item) as source_file, destination.open('xb') as target:
                     while chunk := source_file.read(1024 * 1024):
                         target.write(chunk)
-                destination.chmod(0o600)
+                _shared_cache_permissions(destination, False)
     if not names:
         raise ValueError('Empty clipboard archive')
     return [str(root / name) for name in names]
