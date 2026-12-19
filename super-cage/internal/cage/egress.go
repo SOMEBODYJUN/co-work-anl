@@ -90,9 +90,7 @@ func (e *Egress) DialPublicContext(ctx context.Context, network, addr string) (n
 }
 
 func egressPublicIPv4(ip netip.Addr) bool {
-	ip = ip.Unmap()
-	return ip.Is4() && ip.IsGlobalUnicast() && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() &&
-		!netip.MustParsePrefix("100.64.0.0/10").Contains(ip) && !netip.MustParsePrefix("198.18.0.0/15").Contains(ip)
+	return netguard.IsPublicIPv4(ip)
 }
 
 type bufferedConn struct {

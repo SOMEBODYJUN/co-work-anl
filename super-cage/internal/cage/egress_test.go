@@ -347,3 +347,17 @@ func TestDialPublicRejectsLiteralPrivateSubscriptionDestination(t *testing.T) {
 		t.Fatal("private subscription destination reached the proxy")
 	}
 }
+
+func TestEgressPublicIPv4RejectsReservedRanges(t *testing.T) {
+	for _, address := range []string{
+		"192.0.0.1", "192.0.2.1", "198.18.0.1", "198.51.100.1",
+		"203.0.113.1", "240.0.0.1", "100.64.0.1",
+	} {
+		if egressPublicIPv4(netip.MustParseAddr(address)) {
+			t.Fatalf("reserved address accepted: %s", address)
+		}
+	}
+	if !egressPublicIPv4(netip.MustParseAddr("1.1.1.1")) {
+		t.Fatal("public address rejected")
+	}
+}
