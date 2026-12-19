@@ -370,11 +370,14 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 		}
 		n.config.Keys = append(n.config.Keys, canonical)
 		if err := n.save(); err != nil {
+			n.config.Keys = slices.Clone(n.config.Keys[:len(n.config.Keys)-1])
 			return state{}, err
 		}
 	case "remove-key":
+		previousKeys := slices.Clone(n.config.Keys)
 		n.config.Keys = slices.DeleteFunc(n.config.Keys, func(k string) bool { return k == r.Key })
 		if err := n.save(); err != nil {
+			n.config.Keys = previousKeys
 			return state{}, err
 		}
 	default:

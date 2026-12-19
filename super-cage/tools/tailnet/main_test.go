@@ -289,6 +289,48 @@ func TestRejectPrivateKeysAndMultipleKeys(t *testing.T) {
 	}
 }
 
+func TestKeyMutationSaveFailureRollsBackMemory(t *testing.T) {
+	dir := t.TempDir()
+	n, err := newNode(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, first, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, second, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstPublic, err := gossh.NewPublicKey(first.Public())
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondPublic, err := gossh.NewPublicKey(second.Public())
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstLine := strings.TrimSpace(string(gossh.MarshalAuthorizedKey(firstPublic)))
+	secondLine := strings.TrimSpace(string(gossh.MarshalAuthorizedKey(secondPublic)))
+	n.config.Keys = []string{firstLine}
+	// A NUL in the state path makes save fail before touching settings.json.
+	n.dir = "\x00"
+	if _, err := n.run(context.Background(), request{Action: "add-key", Key: secondLine}); err == nil {
+		t.Fatal("add-key unexpectedly succeeded")
+	}
+	if strings.Join(n.config.Keys, "\n") != firstLine {
+		t.Fatalf("add-key changed in-memory keys after save failure: %#v", n.config.Keys)
+	}
+	n.config.Keys = []string{firstLine, secondLine}
+	if _, err := n.run(context.Background(), request{Action: "remove-key", Key: firstLine}); err == nil {
+		t.Fatal("remove-key unexpectedly succeeded")
+	}
+	if strings.Join(n.config.Keys, "\n") != firstLine+"\n"+secondLine {
+		t.Fatalf("remove-key changed in-memory keys after save failure: %#v", n.config.Keys)
+	}
+}
+
 func TestInteractiveAuthorizationFlow(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("TS_NO_LOGS_NO_SUPPORT", "true")
