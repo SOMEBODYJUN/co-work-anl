@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httputil"
+	"net/netip"
 	"net/url"
 	"os/exec"
 	"strconv"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/sylvinus/agent-vm/internal/guestos"
 	"github.com/sylvinus/agent-vm/internal/host"
+	"github.com/sylvinus/agent-vm/internal/netguard"
 )
 
 type t3CodeGrant struct {
@@ -271,6 +273,12 @@ func (p *t3CodeProxy) dialUpstream(ctx context.Context, network, addr string) (n
 			return nil, err
 		}
 		target = tunnelAddr
+	} else {
+		var err error
+		target, err = publicExternalTarget(ctx, addr)
+		if err != nil {
+			return nil, err
+		}
 	}
 	dialer := &net.Dialer{Timeout: 4 * time.Second, KeepAlive: 30 * time.Second}
 	conn, err := dialer.DialContext(ctx, "tcp", target)
@@ -290,6 +298,35 @@ func (p *t3CodeProxy) dialUpstream(ctx context.Context, network, addr string) (n
 		_ = tc.SetNoDelay(true)
 	}
 	return conn, nil
+}
+
+// publicExternalTarget resolves an external compatibility target once and
+// refuses every non-public answer. This keeps the host-side external mode out
+// of loopback, private, metadata, documentation, and DNS-rebinding paths.
+func publicExternalTarget(ctx context.Context, addr string) (string, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil || host == "" || port == "" {
+		return "", fmt.Errorf("invalid external target")
+	}
+	if literal, parseErr := netip.ParseAddr(host); parseErr == nil {
+		if !netguard.IsPublicAddress(literal) {
+			return "", fmt.Errorf("external target is not public")
+		}
+		return net.JoinHostPort(literal.String(), port), nil
+	}
+	answers, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+	if err != nil || len(answers) == 0 {
+		if err == nil {
+			err = fmt.Errorf("no address")
+		}
+		return "", fmt.Errorf("external target lookup failed: %w", err)
+	}
+	for _, answer := range answers {
+		if !netguard.IsPublicAddress(answer) {
+			return "", fmt.Errorf("external target resolved to a non-public address")
+		}
+	}
+	return net.JoinHostPort(answers[0].String(), port), nil
 }
 
 func (p *t3CodeProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {

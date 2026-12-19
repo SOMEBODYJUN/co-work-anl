@@ -44,6 +44,23 @@ func TestDefault(t *testing.T) {
 	}
 }
 
+func TestIsPublicAddressRejectsReservedAndPrivateTargets(t *testing.T) {
+	for value, want := range map[string]bool{
+		"1.1.1.1":       true,
+		"2606:4700::1111": true,
+		"127.0.0.1":     false,
+		"10.0.0.1":      false,
+		"100.64.0.1":    false,
+		"192.0.2.1":     false,
+		"2001:db8::1":   false,
+	} {
+		got := IsPublicAddress(netip.MustParseAddr(value))
+		if got != want {
+			t.Fatalf("IsPublicAddress(%s)=%t, want %t", value, got, want)
+		}
+	}
+}
+
 // Ranges that never lead to the internet, and IPv6 forms that embed an IPv4
 // address of this machine or its networks.
 func TestReserved(t *testing.T) {

@@ -181,7 +181,16 @@ func internal(a netip.Addr) bool {
 // special ranges.
 func IsPublicIPv4(a netip.Addr) bool {
 	a = a.Unmap().WithZone("")
-	return a.Is4() && a.IsGlobalUnicast() && !internal(a)
+	return a.Is4() && IsPublicAddress(a)
+}
+
+// IsPublicAddress reports whether an address is a routable public address.
+// Host-side compatibility adapters use this same boundary before making a
+// direct connection, so they cannot turn a DNS answer into a loopback, private,
+// metadata, documentation, or other reserved-address request.
+func IsPublicAddress(a netip.Addr) bool {
+	a = a.Unmap().WithZone("")
+	return a.IsValid() && a.IsGlobalUnicast() && !internal(a)
 }
 
 // Allows reports whether the guest may reach dst over network ("tcp" or
