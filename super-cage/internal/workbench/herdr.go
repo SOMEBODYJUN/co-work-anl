@@ -266,6 +266,25 @@ func (s *Server) herdrConfigHTTP(w http.ResponseWriter, r *http.Request) {
 		requestError(w, errors.New("当前 Windows 原生客机暂不支持托管 Herdr 终端"))
 		return
 	}
+	// Disabling Herdr is also a lifecycle operation.  Persisting enabled=false
+	// while hc keeps running leaves takeover terminals alive behind a disabled
+	// panel, so stop the service first and keep the preference enabled when a
+	// running terminal refuses a non-forced stop.
+	if in.Enabled != nil && !cfg.Enabled && s.vmRunning() && s.windowsGuest == nil {
+		probeCtx, probeCancel := context.WithTimeout(r.Context(), s.statusProbeWaitTimeout())
+		status, probeErr := s.probeHerdrStatus(probeCtx, true)
+		probeCancel()
+		if probeErr != nil {
+			requestError(w, probeErr)
+			return
+		}
+		if status.ServerRunning {
+			if stopErr := s.runHerdrAction(r.Context(), "stop", false); stopErr != nil {
+				requestError(w, stopErr)
+				return
+			}
+		}
+	}
 
 	s.herdr.mu.Lock()
 	cfg.Run = cfg.Enabled && s.herdr.config.Run
