@@ -16,6 +16,7 @@ import (
 
 	"github.com/miekg/dns"
 	"github.com/sylvinus/agent-vm/internal/hostproxy"
+	"github.com/sylvinus/agent-vm/internal/netguard"
 )
 
 // BootstrapClient serves only explicitly host-routed subscription requests.
@@ -99,7 +100,7 @@ func usageSummary(raw string) string {
 	return strings.Join(parts, "; ")
 }
 func publicIP(ip netip.Addr) bool {
-	return ip.Is4() && ip.IsGlobalUnicast() && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() && !netip.MustParsePrefix("100.64.0.0/10").Contains(ip) && !netip.MustParsePrefix("198.18.0.0/15").Contains(ip)
+	return netguard.IsPublicIPv4(ip)
 }
 
 // BootstrapDNSURLs is shared by host downloads and the core's node resolver.

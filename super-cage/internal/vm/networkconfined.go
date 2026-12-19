@@ -22,6 +22,9 @@ func NetworkConfined(cfg *limatype.LimaYAML) error {
 	if cfg.VMType != nil && *cfg.VMType != limatype.QEMU && *cfg.VMType != limatype.VZ {
 		return fmt.Errorf("%w: VM driver %q does not use the confined network", ErrNetworkOpen, *cfg.VMType)
 	}
+	if cfg.SSH.ForwardAgent != nil && *cfg.SSH.ForwardAgent || cfg.SSH.ForwardX11 != nil && *cfg.SSH.ForwardX11 || cfg.SSH.ForwardX11Trusted != nil && *cfg.SSH.ForwardX11Trusted {
+		return fmt.Errorf("%w: SSH agent or X11 forwarding would bypass the confined boundary", ErrNetworkOpen)
+	}
 	for i, n := range cfg.Networks {
 		what := "a network"
 		switch {
@@ -33,6 +36,11 @@ func NetworkConfined(cfg *limatype.LimaYAML) error {
 			what = "vzNAT"
 		}
 		return fmt.Errorf("%w: networks[%d] is %s", ErrNetworkOpen, i, what)
+	}
+	for i, forward := range cfg.PortForwards {
+		if !forward.Ignore {
+			return fmt.Errorf("%w: portForwards[%d] exposes a host or socket forward", ErrNetworkOpen, i)
+		}
 	}
 	return nil
 }

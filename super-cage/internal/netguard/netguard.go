@@ -174,6 +174,16 @@ func internal(a netip.Addr) bool {
 	return false
 }
 
+// IsPublicIPv4 reports whether an address is a routable public IPv4 address.
+// Host maintenance traffic uses the same reserved-address boundary as guest
+// egress so a subscription response cannot turn a control-plane request into
+// a connection to documentation, benchmark, carrier-grade NAT or other
+// special ranges.
+func IsPublicIPv4(a netip.Addr) bool {
+	a = a.Unmap().WithZone("")
+	return a.Is4() && a.IsGlobalUnicast() && !internal(a)
+}
+
 // Allows reports whether the guest may reach dst over network ("tcp" or
 // "udp": nothing else is allowed).
 func (p *Policy) Allows(network string, dst netip.AddrPort) bool {

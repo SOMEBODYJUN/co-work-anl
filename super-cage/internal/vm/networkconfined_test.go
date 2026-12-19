@@ -44,6 +44,28 @@ func TestNetworkConfinedRejectsDriversThatBypassNetstack(t *testing.T) {
 	}
 }
 
+func TestNetworkConfinedRejectsPortForwards(t *testing.T) {
+	if err := NetworkConfined(&limatype.LimaYAML{PortForwards: []limatype.PortForward{{GuestPort: 8080, HostPort: 8080}}}); !errors.Is(err, ErrNetworkOpen) {
+		t.Fatalf("host port forward bypassed the confined network: %v", err)
+	}
+	if err := NetworkConfined(&limatype.LimaYAML{PortForwards: []limatype.PortForward{{Ignore: true}}}); err != nil {
+		t.Fatalf("ignored port forward should not open the network: %v", err)
+	}
+}
+
+func TestNetworkConfinedRejectsSSHAgentAndX11Forwarding(t *testing.T) {
+	for name, cfg := range map[string]limatype.LimaYAML{
+		"agent": {SSH: limatype.SSH{ForwardAgent: boolPtr(true)}},
+		"x11":   {SSH: limatype.SSH{ForwardX11: boolPtr(true)}},
+	} {
+		if err := NetworkConfined(&cfg); !errors.Is(err, ErrNetworkOpen) {
+			t.Fatalf("%s forwarding bypassed the confined network: %v", name, err)
+		}
+	}
+}
+
+func boolPtr(value bool) *bool { return &value }
+
 // Start refuses a VM whose config has a network, before booting anything.
 func TestLimaStartRefusesNetworks(t *testing.T) {
 	ctx := context.Background()
