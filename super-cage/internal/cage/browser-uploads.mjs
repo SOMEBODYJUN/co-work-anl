@@ -46,13 +46,27 @@ export class UploadManager {
     }));
   }
 
-  start(tabId, sessionId, { kind, x, y }) {
+  async start(tabId, sessionId, { kind, x, y }) {
     if (!["drop", "paste"].includes(kind)) throw new Error("文件传递方式无效");
     if (kind === "drop" && ![x, y].every(v => Number.isFinite(v) && v >= 0 && v <= 1))
       throw new Error("拖入位置无效");
     this.cancelTab(tabId, false);
     const id = randomUUID();
-    this.requests.set(id, { id, tabId, sessionId, kind, x, y, multiple: true, files: [], busy: false });
+    let viewport = null;
+    if (kind === "drop") {
+      try {
+        const { result } = await this.cdp("Runtime.evaluate", {
+          expression: "({ width: innerWidth, height: innerHeight, scrollX, scrollY })",
+          returnByValue: true,
+        }, sessionId);
+        const value = result?.value;
+        if (value && [value.width, value.height, value.scrollX, value.scrollY].every(Number.isFinite))
+          viewport = value;
+      } catch {
+        // A later finish still has the normalized coordinates as a fallback.
+      }
+    }
+    this.requests.set(id, { id, tabId, sessionId, kind, x, y, viewport, multiple: true, files: [], busy: false });
     this.changed();
     return { id };
   }
@@ -110,14 +124,23 @@ export class UploadManager {
           expression: `(() => {
             const e = document.activeElement, r = e?.getBoundingClientRect();
             return { width: innerWidth, height: innerHeight,
+              scrollX, scrollY,
               x: r?.width ? Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2)) : innerWidth / 2,
               y: r?.height ? Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2)) : innerHeight / 2 };
           })()`, returnByValue: true,
         }, request.sessionId);
         if (exceptionDetails || !result?.value) throw new Error("无法确定文件接收位置");
         const viewport = result.value;
-        const x = request.kind === "drop" ? Math.min(viewport.width - 1, request.x * viewport.width) : viewport.x;
-        const y = request.kind === "drop" ? Math.min(viewport.height - 1, request.y * viewport.height) : viewport.y;
+        const x = request.kind === "drop"
+          ? Math.max(0, Math.min(viewport.width - 1,
+            request.x * (request.viewport?.width || viewport.width) -
+            ((viewport.scrollX || 0) - (request.viewport?.scrollX || 0))))
+          : viewport.x;
+        const y = request.kind === "drop"
+          ? Math.max(0, Math.min(viewport.height - 1,
+            request.y * (request.viewport?.height || viewport.height) -
+            ((viewport.scrollY || 0) - (request.viewport?.scrollY || 0))))
+          : viewport.y;
         for (const type of ["dragEnter", "dragOver", "drop"]) {
           if (this.requests.get(id) !== request) throw new Error("上传已取消");
           await this.cdp("Input.dispatchDragEvent", { type, x, y, data: { items: [], files: request.files, dragOperationsMask: 1 } }, request.sessionId);

@@ -81,3 +81,27 @@ test("a removed DOM input produces a recoverable cancellation", async (t) => {
   await assert.rejects(f.manager.finish(f.id), /Node/);
   assert.deepEqual(f.manager.snapshot(), []);
 });
+
+test("drop coordinates follow page scrolling while the upload is being selected", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "cage-uploads-drop-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const calls = [];
+  const manager = new UploadManager({
+    directory,
+    cdp: async (...args) => {
+      calls.push(args);
+      if (args[0] === "Runtime.evaluate" && calls.length === 1)
+        return { result: { value: { width: 100, height: 100, scrollX: 0, scrollY: 10 } } };
+      if (args[0] === "Runtime.evaluate")
+        return { result: { value: { width: 100, height: 100, scrollX: 0, scrollY: 30, x: 50, y: 50 } } };
+      return {};
+    },
+  });
+  const { id } = await manager.start("tab-1", "session-1", { kind: "drop", x: 0.5, y: 0.5 });
+  await manager.receive(id, "one.txt", Readable.from([Buffer.from("one")]));
+  await manager.finish(id);
+  const drops = calls.filter(([method, params]) => method === "Input.dispatchDragEvent" && params.type === "drop");
+  assert.equal(drops.length, 1);
+  assert.equal(drops[0][1].x, 50);
+  assert.equal(drops[0][1].y, 30);
+});

@@ -586,6 +586,10 @@ function App() {
     setManagementPage("");
     const tab = tabs.find((t) => t.id === id);
     const intent = ++browserActivationEpoch.current;
+    // Every explicit tab selection is a navigation boundary.  Slow browser,
+    // terminal, or session replies must not reclaim focus after the user has
+    // moved to another tab.
+    const navigationRevision = ++desktopFocusRevision.current;
     const previousActive = activeRef.current;
     const browserTarget = tab && tab.kind !== "terminal" && tab.kind !== "browser-settings";
     browserActivationPending.current = browserTarget ? { epoch: intent, id } : null;
@@ -603,14 +607,13 @@ function App() {
       setSelectedProject(tab.workspace);
     }
     if (tab && tab.kind !== "terminal" && tab.kind !== "browser-settings") {
-      const desktopRevision = desktopFocusRevision.current;
       try {
         const activation = browserActivationChain.current
           .catch(() => {})
           .then(() => api("/browser/activate", { id, mode }));
         browserActivationChain.current = activation.catch(() => {});
         await activation;
-        if (intent !== browserActivationEpoch.current || desktopRevision !== desktopFocusRevision.current) return;
+        if (intent !== browserActivationEpoch.current || navigationRevision !== desktopFocusRevision.current) return;
         if (activeRef.current === id) {
           browserActivationPending.current = null;
           setBrowser(previous => ({ ...previous, active: id }));
@@ -674,7 +677,7 @@ function App() {
     }
   };
   const openBrowserTab = async (endpoint, body, initialTab) => {
-    const desktopRevision = desktopFocusRevision.current;
+    const desktopRevision = ++desktopFocusRevision.current;
     setTailnetLogin(null);
     browserDismissed.current = false;
     const result = await action(endpoint, body);
@@ -713,12 +716,12 @@ function App() {
     setLayout({ active: result.id });
   };
   const openBrowserSettings = async (section = "general") => {
-    const desktopRevision = desktopFocusRevision.current;
+    const desktopRevision = ++desktopFocusRevision.current;
     const result = await action("/browser/settings", { mode: section });
     showBrowserResult(result, desktopRevision === desktopFocusRevision.current);
   };
   const openInternalPage = async (mode, id) => {
-    const desktopRevision = desktopFocusRevision.current;
+    const desktopRevision = ++desktopFocusRevision.current;
     const result = await action("/browser/internal-page", { mode, id });
     showBrowserResult(result, desktopRevision === desktopFocusRevision.current);
   };
@@ -786,7 +789,7 @@ function App() {
   // Herdr tab id -> how many times it was attached again (its view's key).
   const [herdrViews, setHerdrViews] = useState({});
   const createTerminal = async (path, kind, options, retrying) => {
-    const desktopRevision = desktopFocusRevision.current;
+    const desktopRevision = ++desktopFocusRevision.current;
     setTerminalChoice(null);
     const codex = kind === "codex" || kind === "codex-login";
     const isAgentLogin = kind === "agent-login";
@@ -1221,7 +1224,7 @@ function App() {
     });
   };
   const closeTab = async (tab, anchor) => {
-    const desktopRevision = desktopFocusRevision.current;
+    const desktopRevision = ++desktopFocusRevision.current;
     if (macGuest && tab.native_window) { closeBrowser(); return; }
     // A live bound Codex tab archives on close; one whose Codex has quit only goes.
     if (tab.cli_session_id && !(isCodexTab(tab) && tab.closed)) return archiveSession({id:tab.cli_session_id, title:tab.title,

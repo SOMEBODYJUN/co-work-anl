@@ -25,11 +25,19 @@ export function BrowserUploads({ requests = [], onStatus }) {
   const reusableSelection = canRetryNativeSelection
     ? retryableNativeSelection(retrySelection, request, getClientContext().client_platform)
     : null;
-  const cancel = () => {
+  const cancel = async () => {
     transfer.current?.abort();
     setRetrySelection(null);
-    setHidden(request.id);
-    void api(action("cancel"), body).catch(() => {});
+    try {
+      await api(action("cancel"), body);
+      setHidden(request.id);
+    } catch (error) {
+      // Keep the request visible when the cancellation receipt is unknown.
+      // The next render can retry the same cancellation instead of hiding a
+      // server-side upload that may still own temporary files.
+      setError(error.message || "取消上传未确认，请重试");
+      onStatus("取消上传未确认，请重试");
+    }
   };
   const select = async (files) => {
     if (!files.length) return;
@@ -78,7 +86,7 @@ export function BrowserUploads({ requests = [], onStatus }) {
     let selectionID = "", transferred = false;
     try {
       const selection = await native("chooseUploadFiles", { multiple: request.multiple });
-      if (selection.canceled) { cancel(); return; }
+      if (selection.canceled) { await cancel(); return; }
       selectionID = selection.fileSelection;
       if (canRetryNativeSelection) setRetrySelection({ selection: selectionID, target, multiple: Boolean(request.multiple), requestId: request.id });
       await native("uploadHostFiles", { target, id: request.id, selection: selectionID });
