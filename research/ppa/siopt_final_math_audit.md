@@ -288,3 +288,19 @@ Residual-only、angle-only 和 joint 三个“最小步长”均针对目标收�
 8. Nonlinear skew-coupled VI 的完整径向 resolvent、exact profile、sharp `\\rho_H`、scalar comparison 和数值参数。
 
 总体上，v2 已可作为“单步剖面 + 一个全域非线性旋转 VI 编译器”的窄范围理论稿。修复 A3、B2 后，主数学命题闭合。未修复前，sharpness 与最小步长的全称主张仍有致命漏洞。
+
+## F. 更新：当前工作树修复后的裁决
+
+本报告初稿针对 `5a92116` 版本。随后当前工作树在主稿中加入了三项局部修复：
+
+1. `Sharp two-branch profile compensation` 现在写出 `admissible profile class is nonempty`。
+2. `Complete saddle compiler` 现在在 theorem 前件写出 `0<r<1`。
+3. angle-only 段落已经补上 `u=\lambda\|F(y)\|/\|y\|`、单调区间和二次不等式的核心证明句。
+
+若第 168 行的 `admissible profile class` 明确定义为“由有限维闭凸集合生成的实际距离剖面类”，并且该定义包含可行条件 `z_R\le L+A`，则 A3 和 B2 的 fatal 阻断已关闭。此解释下当前数学裁决为：
+
+> **PASS，残余为非致命表述问题。**
+
+若 `admissible profile class` 仍仅指第 149 行抽象的 H-profile 类，则 sharpness 句的实际闭凸生成类仍可能为空，A3 仍是 fatal。建议在第 168 或第 173 行直接写 `the nonempty finite-dimensional closed-convex distance-profile class`，并将 `z_R\le L+A` 作为构造域条件。这样无需依赖读者解释 `admissible` 的指代。
+
+当前 coverage 的 `G_t-x` 平移修复、`0<r<1` 域限制和 angle-only 二次下界已逐项复核通过。非线性旋转 VI 命题继续为 PASS。
