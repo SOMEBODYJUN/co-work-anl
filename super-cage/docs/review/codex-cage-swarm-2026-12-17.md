@@ -327,6 +327,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `AGENT-SCHEDULER-STALE-SELECT-01`：Agent 调度池残留无效 `SelectedAccountID` 时，`chooseAgentAccount` 把找不到的索引强制变成 0，exhaust/manual 路径会静默从池首账号开始分配。用户移除或切换账号后，新终端可能被路由到未选择的账号，造成额度、登录身份和任务归属错误。证据在 `internal/workbench/agent_scheduler.go:520-604`、`internal/workbench/agent_accounts.go:1105`。验收应覆盖删除当前账号、恢复旧配置和新建终端，遇到陈旧选择应回退到明确默认策略或显示冲突。
 
+`CODEX-MOBILE-ACCOUNT-REMOVE-RACE-01`：移动端新建 Codex 会话先选择账号，释放账号锁后才创建并写入 mobile record，没有与桌面移除账号共用 operation lock 或再次确认账号仍存在。并发移除时，会话可能持久化已删除的 CodexAccount ID/Subject，首条消息随后永久报账号已移除且没有恢复入口。证据在 `internal/workbench/codex_sessions.go:589-622`、`internal/workbench/codex_accounts_http.go:534-562`。验收应覆盖移动端创建与桌面删除账号并发，确保会话创建原子完成或回退到明确可用账号。
+
+`CODEX-ALL-ACCOUNTS-DISABLED-01`：Codex 面板允许把 roster 中所有账号都取消参与分配，但只要 roster 仍有账号，后端仍启用调度，新终端会直接报“暂无可分配 Codex 账号”，不会回退环境默认 `~/.codex` 登录。UI 只显示启用调度数为 0，没有明确恢复或回退提示。证据在 `internal/workbench/account_scheduling.go:33`、`internal/workbench/codex_accounts.go:370`、`ui/src/codex-accounts.jsx:198-203,263-267`。验收应禁止无提示的全关闭，或明确手动恢复和默认账号回退语义。
+
 `AGENT-ACCOUNT-REMOVE-GUEST-SCHEDULE-STALE-01`：移除 Agent 账号后，主机 roster 立即删除并异步发布 guest schedule。guest 暂时不可达时发布失败没有重试，也不清理旧 manifest/shims，客机仍可能保留已移除 OAuth 账号的候选和凭据，后续 shell 自动调度继续使用旧账号。证据在 `internal/workbench/agent_accounts.go:1355-1379`、`internal/workbench/agent_launch.go:386-390`。验收应覆盖移除后客机断线、重启、重新连接和下一次自动启动，确认 guest 侧撤销最终收敛。
 
 `NATIVE-ACTION-PAGEHIDE-01`：原生 Agent 消费者在 `pagehide` 时只把 `stopped` 设为真并取消轮询计时器，已经进入 `executeAgentNative` 的操作没有取消信号。窗口关闭、导航或宿主切换后，选文件、上传、设备操作等副作用仍会继续执行并尝试提交完成回执，用户已经看不到结果，队列可能长期停在 running 或进入未知状态。证据在 `ui/src/agent-native.js:149-205`、`internal/workbench/agent_native.go:117-163`。验收应覆盖页面关闭、窗口崩溃和连接切换时的在途原生动作，明确取消、未知结果或可安全重试的状态。
@@ -422,6 +426,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `UX-AGENT-LOGIN-443-ROUTE-01`：终端登录链接正则允许 OAuth 主机显式写 `:443`，但 `isAgentLoginLink` 又把任何显式端口判为无效，于是同一个安全的 HTTPS 443 登录链接回退到 `window.open`。Windows WebView2 宿主的 NewWindowRequested 路径不会创建 Cage 标签，用户点击后看不到登录页。证据在 `ui/src/terminal-login-link.mjs:105-150`、`ui/src/views.jsx:422-470`、`desktop/windows/MainWindow.cs:253-260`。验收应覆盖带端口和不带端口的 Agent OAuth 链接，统一进入受控登录标签或显示明确失败状态。
 
 `WIN-BROWSER-LOGIN-TTL-01`：Windows 客机浏览器的临时登录 context 固定 15 分钟后直接关闭，没有给工作台发送过期状态或保留恢复入口。Google MFA、账号恢复或研究站点登录超过 15 分钟时，登录页和输入内容会消失，用户必须重新开始登录。证据在 `scripts/guest-os/windows-browser.mjs:1420-1426`、`internal/cage/browser-login.mjs:133-140`。验收应覆盖登录超过 TTL、MFA 等待、回到工作台和重新打开登录，显示即将过期或提供安全续期。
+
+`BROWSER-AUTH-URL-PERSIST-01`：普通 Chromium 标签手动导航到 `auth.openai.com` 或 `chatgpt.com` 登录地址时，标签仍被视为普通 web tab，`rememberSelection()` 会把包含 OAuth state、code 或会话参数的完整 URL 写入 `workbench-state.json`。重启浏览器会重新打开该地址，敏感登录参数可能长期落盘。只有通过专用 login context 打开的页面被标为 login，普通 `/navigate` 没有同等过滤。证据在 `internal/cage/browser-agent.mjs:43-50,605-610,1213-1218`。验收应覆盖手动打开官方登录 URL、激活、重启和状态文件，过滤敏感 query 或禁止持久化登录页面。
 
 `UX-TERMINAL-INACTIVE-KEEPALIVE-01`：工作台保持所有终端标签挂载，非活动终端仍按前台可见页面发送 25 秒 keepalive，直到隐藏 120 秒才暂停。watchdog 只看浏览器文档的 `visibilityState`，没有使用终端 pane 的 `visible` 状态。多个终端来回切换时，非活动流继续接收输出、写入 xterm 并占用带宽和 CPU。证据在 `ui/src/main.jsx:2510-2555`、`ui/src/views.jsx:537-550,651-703`。验收应覆盖多个终端、浏览器和编辑器切换，确认非活动终端进入有界暂停并在回到前台后可靠恢复。
 
