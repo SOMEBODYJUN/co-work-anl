@@ -361,6 +361,9 @@ func (s *Server) listAgentModels(parent context.Context, spec agentcatalog.Agent
 // setAgentAccountModels keeps the picked models of an API key account and
 // has the guest write them into the CLI's config.
 func (s *Server) setAgentAccountModels(ctx context.Context, spec agentcatalog.AgentSpec, in agentAccountMutation) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	picks, model, err := agentModelSelection(in.Models, in.Model)
 	if err != nil {
 		return err
@@ -372,6 +375,9 @@ func (s *Server) setAgentAccountModels(ctx context.Context, spec agentcatalog.Ag
 	// Serialize with updates, removals and terminal creation, as update does.
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	guestID, err := s.agentAPIKeyGuestID(spec.ID, in.ID)
 	if err != nil {
 		return err
@@ -389,6 +395,9 @@ func (s *Server) setAgentAccountModels(ctx context.Context, spec agentcatalog.Ag
 	if err := s.runAgentRuntime(ctx, "apply-models", apply, &meta); err != nil {
 		return err
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()
@@ -402,5 +411,8 @@ func (s *Server) setAgentAccountModels(ctx context.Context, spec agentcatalog.Ag
 	}
 	applySnapshotToAccount(a, meta, time.Now())
 	a.Model = meta.Model
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveAgentPoolsLocked(next)
 }

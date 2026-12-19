@@ -98,8 +98,14 @@ func (s *Server) mutateCodexAccounts(w http.ResponseWriter, r *http.Request) {
 	case "select":
 		err = s.setCodexSchedulingAccount(input.ID)
 	case "update", "scheduling":
+		if err = s.validateAccountMutation(r.Context()); err != nil {
+			break
+		}
 		s.op.Lock()
 		defer s.op.Unlock()
+		if err = s.validateAccountMutation(r.Context()); err != nil {
+			break
+		}
 		m := &s.codexAccounts
 		m.mu.Lock()
 		var list codexAccountList
@@ -118,6 +124,9 @@ func (s *Server) mutateCodexAccounts(w http.ResponseWriter, r *http.Request) {
 			if err == nil && input.Enabled != nil && !*input.Enabled && canonicalSchedulingMode(list.Scheduling.Mode) == "manual" && list.Scheduling.SelectedAccountID == input.ID {
 				err = manualSchedulingError("Codex")
 			}
+		}
+		if err == nil {
+			err = s.validateAccountMutation(r.Context())
 		}
 		if err == nil {
 			err = s.saveCodexAccounts(list)

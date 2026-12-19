@@ -109,8 +109,14 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 	case "select":
 		err = s.setClaudeSchedulingAccount(input.ID)
 	case "update", "scheduling", "prefer":
+		if err = s.validateAccountMutation(r.Context()); err != nil {
+			break
+		}
 		s.op.Lock()
 		defer s.op.Unlock()
+		if err = s.validateAccountMutation(r.Context()); err != nil {
+			break
+		}
 		m := &s.claudeAccounts
 		m.mu.Lock()
 		list, loadErr := s.loadClaudeAccounts()
@@ -157,6 +163,9 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 			}
 		} else if err == nil {
 			err = list.change(input)
+		}
+		if err == nil {
+			err = s.validateAccountMutation(r.Context())
 		}
 		if err == nil {
 			err = s.saveClaudeAccounts(list)

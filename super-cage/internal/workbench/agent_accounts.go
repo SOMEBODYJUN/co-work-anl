@@ -714,13 +714,13 @@ func (s *Server) mutateAgentAccountsHTTP(w http.ResponseWriter, r *http.Request)
 	case "set_models":
 		err = s.setAgentAccountModels(r.Context(), spec, in)
 	case "scheduling":
-		err = s.updateAgentScheduling(spec.ID, in)
+		err = s.updateAgentSchedulingContext(r.Context(), spec.ID, in)
 	case "select":
-		err = s.setAgentSchedulingAccount(spec.ID, in.ID)
+		err = s.setAgentSchedulingAccountContext(r.Context(), spec.ID, in.ID)
 	case "pin_project":
-		err = s.pinAgentProject(spec.ID, in.Workspace, in.PinTarget)
+		err = s.pinAgentProjectContext(r.Context(), spec.ID, in.Workspace, in.PinTarget)
 	case "cooldown":
-		err = s.setAgentAccountCooldown(spec.ID, in)
+		err = s.setAgentAccountCooldownContext(r.Context(), spec.ID, in)
 	case "refresh", "refresh_default":
 		err = s.refreshAgentAccount(r.Context(), spec, in)
 	case "remove":
@@ -736,6 +736,9 @@ func (s *Server) mutateAgentAccountsHTTP(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) joinAgentDefault(ctx context.Context, spec agentcatalog.AgentSpec) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !s.vmRunning() {
 		return errors.New("请先启动 Cage 环境后再加入默认登录")
 	}
@@ -743,11 +746,17 @@ func (s *Server) joinAgentDefault(ctx context.Context, spec agentcatalog.AgentSp
 	if err != nil {
 		return err
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !snap.LoggedIn {
 		return errors.New("普通终端中尚未检测到已登录的账号，请先在终端完成登录后重试")
 	}
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	external := s.activeServiceAccounts(spec.ID)
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
@@ -776,6 +785,9 @@ func (s *Server) joinAgentDefault(ctx context.Context, spec agentcatalog.AgentSp
 			clearAccountCooldown(defaultAccount)
 		}
 		applySnapshotToAccount(defaultAccount, snap, time.Now())
+		if err := s.validateAccountMutation(ctx); err != nil {
+			return err
+		}
 		return s.saveAgentPoolsLocked(next)
 	}
 	acc := agentAccount{
@@ -793,6 +805,9 @@ func (s *Server) joinAgentDefault(ctx context.Context, spec agentcatalog.AgentSp
 	}
 	applySnapshotToAccount(&acc, snap, time.Now())
 	pool.Accounts = append(pool.Accounts, acc)
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if err := s.saveAgentPoolsLocked(next); err != nil {
 		return err
 	}
@@ -801,6 +816,9 @@ func (s *Server) joinAgentDefault(ctx context.Context, spec agentcatalog.AgentSp
 }
 
 func (s *Server) addAgentAPIKeyAccount(ctx context.Context, spec agentcatalog.AgentSpec, in agentAccountMutation) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !spec.SupportsAuth("api_key") {
 		return fmt.Errorf("%s 不支持 API Key 认证模式", spec.Name)
 	}
@@ -863,6 +881,15 @@ func (s *Server) addAgentAPIKeyAccount(ctx context.Context, spec agentcatalog.Ag
 	if err := s.runAgentRuntime(ctx, "set-api-key", setKey, &meta); err != nil {
 		return err
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		rbCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		rbErr := s.runAgentRuntime(rbCtx, "clear-credentials", map[string]any{"spec": spec, "account_id": id}, nil)
+		cancel()
+		if rbErr != nil {
+			return fmt.Errorf("%w（且客机凭据回滚失败，请稍后重试清理: %v）", err, rbErr)
+		}
+		return err
+	}
 	if label == "" {
 		label = meta.suggestedLabel(spec.ShortName + " API")
 		if !validClaudeLabel(label) {
@@ -874,6 +901,10 @@ func (s *Server) addAgentAPIKeyAccount(ctx context.Context, spec agentcatalog.Ag
 	func() {
 		s.op.Lock()
 		defer s.op.Unlock()
+		if epochErr := s.validateAccountMutation(ctx); epochErr != nil {
+			saveErr = epochErr
+			return
+		}
 		s.agentCLIs.mu.Lock()
 		defer s.agentCLIs.mu.Unlock()
 		pools, loadErr := s.loadAgentPoolsLocked()
@@ -904,6 +935,10 @@ func (s *Server) addAgentAPIKeyAccount(ctx context.Context, spec agentcatalog.Ag
 		}
 		applySnapshotToAccount(&acc, meta, time.Now())
 		pool.Accounts = append(pool.Accounts, acc)
+		if epochErr := s.validateAccountMutation(ctx); epochErr != nil {
+			saveErr = epochErr
+			return
+		}
 		saveErr = s.saveAgentPoolsLocked(nextPools)
 		if saveErr == nil {
 			s.setAgentNoticeLocked(spec.ID, "已安全写入隔离 API Key（0600 权限）并加入调度池")
@@ -923,6 +958,9 @@ func (s *Server) addAgentAPIKeyAccount(ctx context.Context, spec agentcatalog.Ag
 }
 
 func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.AgentSpec, in agentAccountMutation) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !validClaudeID(in.ID) {
 		return errors.New("账号 ID 无效")
 	}
@@ -946,6 +984,9 @@ func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.Agent
 	// Serialize with concurrent updates, removals, and terminal creation.
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 
 	var existingSource, existingGuestID string
 	var existingBaseURL, existingModel, existingProvider, existingEnvVar string
@@ -971,6 +1012,7 @@ func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.Agent
 	var updatedMeta *agentGuestSnapshot
 	mutatedGuestKey := false
 	mutatedGuestMeta := false
+	var mutationErr error
 	if strings.TrimSpace(in.APIKey) != "" {
 		// Prevent writing an API key onto an OAuth/default account whose Source != "api_key",
 		// which would leave mismatched Source metadata and orphaned secrets.
@@ -999,6 +1041,9 @@ func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.Agent
 		}
 		updatedMeta = &meta
 		mutatedGuestKey = true
+		if err := s.validateAccountMutation(ctx); err != nil {
+			mutationErr = err
+		}
 	} else if existingSource == "api_key" && (in.BaseURL != "" || in.Model != "" || in.Provider != "" || in.EnvVar != "") {
 		// Allow editing base_url / model / provider / env_var without re-entering raw API key.
 		if in.BaseURL != existingBaseURL || in.Model != existingModel || in.Provider != existingProvider || (in.EnvVar != "" && in.EnvVar != existingEnvVar) {
@@ -1019,53 +1064,62 @@ func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.Agent
 			}
 			updatedMeta = &meta
 			mutatedGuestMeta = true
+			if err := s.validateAccountMutation(ctx); err != nil {
+				mutationErr = err
+			}
 		}
 	}
 
-	var saveErr error
-	func() {
-		s.agentCLIs.mu.Lock()
-		defer s.agentCLIs.mu.Unlock()
-		pools, err := s.loadAgentPoolsLocked()
-		if err != nil {
-			saveErr = err
-			return
-		}
-		nextPools, pool := editAgentPool(pools, spec.ID)
-		a := pool.find(in.ID)
-		if a == nil {
-			saveErr = errors.New("未找到要更新的账号")
-			return
-		}
-		if label := strings.TrimSpace(in.Label); in.Label != "" {
-			a.Label = label
-		}
-		if in.Enabled != nil {
-			a.Enabled = *in.Enabled
-		}
-		if in.Weight != nil {
-			a.Weight = *in.Weight
-		}
-		if in.MaxConcurrency != nil {
-			a.MaxConcurrency = *in.MaxConcurrency
-		}
-		if in.HandoffGroup != nil {
-			a.HandoffGroup = strings.TrimSpace(*in.HandoffGroup)
-		}
-		if updatedMeta != nil {
-			if updatedMeta.KeyFingerprint != "" && updatedMeta.KeyFingerprint != a.KeyFingerprint {
-				a.Quota = nil
+	saveErr := mutationErr
+	if saveErr == nil {
+		func() {
+			s.agentCLIs.mu.Lock()
+			defer s.agentCLIs.mu.Unlock()
+			pools, err := s.loadAgentPoolsLocked()
+			if err != nil {
+				saveErr = err
+				return
 			}
-			applySnapshotToAccount(a, *updatedMeta, time.Now())
-			a.BaseURL = updatedMeta.BaseURL
-			a.Model = updatedMeta.Model
-			a.Provider = updatedMeta.Provider
-			if mutatedGuestKey {
-				clearAccountCooldown(a)
+			nextPools, pool := editAgentPool(pools, spec.ID)
+			a := pool.find(in.ID)
+			if a == nil {
+				saveErr = errors.New("未找到要更新的账号")
+				return
 			}
-		}
-		saveErr = s.saveAgentPoolsLocked(nextPools)
-	}()
+			if label := strings.TrimSpace(in.Label); in.Label != "" {
+				a.Label = label
+			}
+			if in.Enabled != nil {
+				a.Enabled = *in.Enabled
+			}
+			if in.Weight != nil {
+				a.Weight = *in.Weight
+			}
+			if in.MaxConcurrency != nil {
+				a.MaxConcurrency = *in.MaxConcurrency
+			}
+			if in.HandoffGroup != nil {
+				a.HandoffGroup = strings.TrimSpace(*in.HandoffGroup)
+			}
+			if updatedMeta != nil {
+				if updatedMeta.KeyFingerprint != "" && updatedMeta.KeyFingerprint != a.KeyFingerprint {
+					a.Quota = nil
+				}
+				applySnapshotToAccount(a, *updatedMeta, time.Now())
+				a.BaseURL = updatedMeta.BaseURL
+				a.Model = updatedMeta.Model
+				a.Provider = updatedMeta.Provider
+				if mutatedGuestKey {
+					clearAccountCooldown(a)
+				}
+			}
+			if epochErr := s.validateAccountMutation(ctx); epochErr != nil {
+				saveErr = epochErr
+				return
+			}
+			saveErr = s.saveAgentPoolsLocked(nextPools)
+		}()
+	}
 	if saveErr != nil {
 		var rbErr error
 		metaChanged := (mutatedGuestMeta || mutatedGuestKey) && (updatedMeta == nil ||
@@ -1103,11 +1157,21 @@ func (s *Server) updateAgentAccount(ctx context.Context, spec agentcatalog.Agent
 }
 
 func (s *Server) updateAgentScheduling(agentID string, in agentAccountMutation) error {
+	return s.updateAgentSchedulingContext(context.Background(), agentID, in)
+}
+
+func (s *Server) updateAgentSchedulingContext(ctx context.Context, agentID string, in agentAccountMutation) error {
 	if in.Scheduling == nil {
 		return errors.New("缺少调度策略配置")
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()
@@ -1153,6 +1217,9 @@ func (s *Server) updateAgentScheduling(agentID string, in agentAccountMutation) 
 		}
 		pool.Accounts = ordered
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveAgentPoolsLocked(next)
 }
 
@@ -1174,13 +1241,23 @@ func validAgentProjectPin(pool *agentAccountPool, workspace, target string) bool
 }
 
 func (s *Server) pinAgentProject(agentID, workspace, target string) error {
+	return s.pinAgentProjectContext(context.Background(), agentID, workspace, target)
+}
+
+func (s *Server) pinAgentProjectContext(ctx context.Context, agentID, workspace, target string) error {
 	workspace = strings.TrimSpace(workspace)
 	target = strings.TrimSpace(target)
 	if workspace == "" || len(workspace) > 1024 {
 		return errors.New("项目路径无效")
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()
@@ -1199,15 +1276,28 @@ func (s *Server) pinAgentProject(agentID, workspace, target string) error {
 		}
 		pool.Scheduling.ProjectPins[workspace] = target
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveAgentPoolsLocked(next)
 }
 
 func (s *Server) setAgentAccountCooldown(agentID string, in agentAccountMutation) error {
+	return s.setAgentAccountCooldownContext(context.Background(), agentID, in)
+}
+
+func (s *Server) setAgentAccountCooldownContext(ctx context.Context, agentID string, in agentAccountMutation) error {
 	if !validClaudeID(in.ID) {
 		return errors.New("账号 ID 无效")
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()
@@ -1226,6 +1316,9 @@ func (s *Server) setAgentAccountCooldown(agentID string, in agentAccountMutation
 	} else {
 		applyAccountCooldown(a, in.ErrorKind, in.CooldownSeconds, time.Now())
 		notice = fmt.Sprintf("已将「%s」置入熔断冷却，新建终端将自动路由至其他健康账号", a.displayName())
+	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
 	}
 	if err := s.saveAgentPoolsLocked(next); err != nil {
 		return err
@@ -1279,6 +1372,9 @@ func (s *Server) onAgentRateLimit(agentID, accountID, kind string) {
 }
 
 func (s *Server) refreshAgentAccount(ctx context.Context, spec agentcatalog.AgentSpec, in agentAccountMutation) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !s.vmRunning() {
 		return errors.New("请先启动 Cage 环境后再检查账号状态")
 	}
@@ -1309,8 +1405,14 @@ func (s *Server) refreshAgentAccount(ctx context.Context, spec agentcatalog.Agen
 	if err != nil {
 		return err
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err = s.loadAgentPoolsLocked()
@@ -1324,16 +1426,25 @@ func (s *Server) refreshAgentAccount(ctx context.Context, spec agentcatalog.Agen
 	}
 	now := time.Now()
 	observeAgentAccount(pool, a, snap, now)
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveAgentPoolsLocked(next)
 }
 
 func (s *Server) removeAgentAccount(ctx context.Context, spec agentcatalog.AgentSpec, id string) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !validClaudeID(id) {
 		return errors.New("账号 ID 无效")
 	}
 	// Serialize removal with terminal and service admission.
 	s.op.Lock()
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	external := s.activeServiceAccounts(spec.ID)
 	guest, err := s.agentGuestLaunchLoad(spec.ID, id, true)
 	if err != nil {
@@ -1347,6 +1458,10 @@ func (s *Server) removeAgentAccount(ctx context.Context, spec agentcatalog.Agent
 	m.mu.Lock()
 	pools, err := s.loadAgentPoolsLocked()
 	if err != nil {
+		m.mu.Unlock()
+		return err
+	}
+	if err := s.validateAccountMutation(ctx); err != nil {
 		m.mu.Unlock()
 		return err
 	}
@@ -1396,6 +1511,9 @@ func (s *Server) removeAgentAccount(ctx context.Context, spec agentcatalog.Agent
 	}
 
 	if needClearGuest {
+		if err := s.validateAccountMutation(ctx); err != nil {
+			return err
+		}
 		if clearErr := s.runAgentRuntime(ctx, "clear-credentials", map[string]any{"spec": spec, "account_id": guestID}, nil); clearErr != nil {
 			m.mu.Lock()
 			rollback, current := editAgentPool(m.pools, spec.ID)

@@ -155,6 +155,13 @@ func (s *Server) setCodexSchedulingAccount(id string) error {
 }
 
 func (s *Server) setAgentSchedulingAccount(agentID, id string) error {
+	return s.setAgentSchedulingAccountContext(context.Background(), agentID, id)
+}
+
+func (s *Server) setAgentSchedulingAccountContext(ctx context.Context, agentID, id string) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()
@@ -178,9 +185,15 @@ func (s *Server) setAgentSchedulingAccount(agentID, id string) error {
 	if !account.Enabled || account.Status != "ready" {
 		return manualSchedulingError("Agent")
 	}
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	next, pool := editAgentPool(pools, agentID)
 	pool.Scheduling.Mode = schedulingModeAfterSelect(pool.Scheduling.Mode)
 	pool.Scheduling.SelectedAccountID = id
 	pool.Scheduling.SelectedAccountRevision = newSchedulingRevision()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveAgentPoolsLocked(next)
 }
