@@ -84,6 +84,7 @@
 | NET-WIN-WINTUN-SEND-DROP-01 | Windows Wintun relay 向客机发送数据包时，`allocate` 返回空指针会直接丢弃该包，`send` 的返回值和错误也被忽略；relay 与 gate 仍保持 ready/open，宿客 TCP、DNS 或 ACK 可静默丢包，浏览器/Codex 只表现为卡顿或超时，隔离状态与真实可用状态不一致 | `scripts/guest-os/guest-clipboard-windows/NetworkRuntime.cs:264-269` | 在 Wintun ring/queue 满、session 异常和发送失败场景记录宿主到客机的 TCP/DNS/ACK 丢包、relay 状态、gate 状态、浏览器重试和最终恢复；发送失败应上抛并终止 relay，由上层关闭 gate 并触发恢复 |
 | NET-HOST-PUBLICIP-RESERVED-01 | 管理代理订阅的主机路由只用 `IsGlobalUnicast`、私有/回环/链路本地、CGNAT 和 benchmark 网段过滤地址，没有拒绝 `192.0.0.0/24`、文档网段、Class-E 等 RFC 6890 特殊前缀；DoH 返回这些地址时，主机维护面可能对特殊或本地路由目标建立固定 CONNECT，和 guest netguard 的保留地址策略不一致 | `internal/managedproxy/fetch.go:21-75,101-102,167`、`internal/netguard/netguard.go:121-156` | 通过被篡改订阅域名或显式数值 URL 返回每个特殊前缀，记录 DoH 解析、CONNECT 目标和主机出口；主机与客机应复用同一保留地址拒绝策略 |
 | NET-SUBSCRIPTION-EGRESS-PRIVATE-01 | 客机路径下载代理订阅时直接把 `cage.NewEgress(cfg).DialContext` 交给 HTTP transport，未调用 `Egress.Allows` 或其他 netguard 目标过滤；显式数值 URL 或重定向到 `127.0.0.1`、RFC1918、169.254/16、100.64/10 等地址时，订阅请求可经上游 CONNECT/SOCKS 触达私有目标，绕过 host BootstrapClient 的公网地址限制 | `internal/workbench/proxy.go:157-177,281-289`、`internal/cage/egress.go:88-94`、对照 `internal/managedproxy/fetch.go:49-59,101-103` | 对客机订阅 URL、DoH 解析和重定向逐项注入私有/保留地址，确认请求在代理握手前被拒绝且 gate 保持关闭；主机与客机订阅路径应共享同一目标地址策略 |
+| NET-SAFETY-PAUSE-RENEW-RACE-01 | 手动暂停/关闭外网先设置 `networkPaused` 并取消 monitor，但安全 monitor 在暂停前通过预检查后，进入 `finishSafetyObservation` 不再复核暂停状态，可能在暂停请求等待安全锁期间续租并发布 GateOpen，形成短暂重新开放 | `internal/workbench/safety.go:341-369,1535-1590` | 阻塞 Gate Renew 与并发 `/api/safety/close`，确认暂停期间没有 GateOpen、旧连接没有继续延长，暂停语义在并发边界保持 fail-closed |
 
 ### 已有防护但缺真实边界证据
 
@@ -305,6 +306,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `MACOS-COMPONENT-MIGRATE-POSTCOMMIT-01`：macOS 维护脚本在发布新 manifest 后删除唯一备份，再执行 Claude Desktop migrate。迁移在权限、应用版本、签名或 rename 阶段失败时，旧应用无法回滚，维护流程可能留下无法启动的 Claude Desktop。证据在 `scripts/guest-os/maintain-macos-workbench.sh:185-194`、`scripts/guest-os/claude-desktop-macos.sh:117-142`。验收应把 migrate 成功作为提交点，失败时保留旧应用和备份。
 
 `MIGRATE-STATE-RENAME-MARKER-01`：VM 迁移成功改名后，状态文件 rename 失败只记录告警，整个迁移仍写入全局 migrated marker。下一次启动跳过迁移，物理 VM 已是新名而 markers、file mounts 和终端元数据仍指向旧名，项目共享和状态恢复会失效。证据在 `internal/cli/app.go:131-145`。验收应把状态 rename 失败视为迁移失败，禁止写完成 marker 并支持重试或补偿。
+
+`APP-UPDATE-INSTALL-VERIFY-ROLLBACK-01`：macOS 应用安装脚本复制新 App 后，codesign、stapler 或 spctl 验证失败只返回错误，不删除坏的新 App，也不恢复旧备份。下一次运行因目标已存在而直接退出，用户留下不可用或未公证应用且无法自动重试。证据在 `scripts/release/install-app.sh:45-63`。验收应注入每个 post-copy 验证失败，确认旧版本恢复、错误可见且下一次安装可重试。
 
 `ORCA-AUTO-TUNNEL-PORT-STALE-01`：Orca 自动隧道端口一旦分配就持久化，后续即使其他进程占用该端口，自动模式也不会重新选择端口，启动直接返回地址已占用。证据在 `internal/workbench/orca.go:242-253`。验收应覆盖进程占用旧端口、重启、force repair 和端口释放，自动模式应重新选择可用端口并更新状态。
 
