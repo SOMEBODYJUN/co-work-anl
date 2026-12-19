@@ -182,6 +182,9 @@ func (s *Server) mobileFileList(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in, 16<<10) {
 		return
 	}
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	entries, truncated, err := s.listProjectDirectory(in.Project, in.Path)
 	if err != nil {
 		replyFileError(w, err)
@@ -304,6 +307,9 @@ func (s *Server) mobileFileRead(w http.ResponseWriter, r *http.Request) {
 		Version string `json:"version"`
 	}
 	if !readJSON(w, r, &in, 16<<10) {
+		return
+	}
+	if !s.mobileAllowed(w, r) {
 		return
 	}
 	if in.Offset < 0 || (in.Offset > 0 && in.Version == "") || len(in.Version) > 64 {

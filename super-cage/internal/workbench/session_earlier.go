@@ -147,6 +147,11 @@ func (s *Server) mobileEarlierPart(w http.ResponseWriter, r *http.Request) {
 // leaves the entry and gets its own, resumable under the account that
 // recorded it.
 func (s *Server) mobileSeparateEarlier(w http.ResponseWriter, r *http.Request) {
+	// Separating a cleared mobile part writes two records. Recheck the phone
+	// unlock before reading or committing either side of that handoff.
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	record, ok := s.earlierRecord(w, r)
 	if !ok {
 		return

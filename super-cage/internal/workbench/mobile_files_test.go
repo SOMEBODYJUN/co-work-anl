@@ -133,6 +133,7 @@ func TestMobileFilesListAndReadWithoutFollowingLinks(t *testing.T) {
 	read("big.bin", int64(len(first.Data)), first.Version, 409)
 	s.account.lock()
 	postFiles(t, s, "list", mobileFileRequest{Project: project}, 423)
+	postFiles(t, s, "read", map[string]any{"project": project, "path": "src/main.go", "offset": 0}, 423)
 }
 
 func TestMobileFilesMkdir(t *testing.T) {

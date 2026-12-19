@@ -170,6 +170,20 @@ func TestMobileTerminalReadWriteAndClose(t *testing.T) {
 	}
 }
 
+
+func TestMobileTerminalOutputRequiresCurrentMobileUnlock(t *testing.T) {
+	s := testServer(t)
+	t.Cleanup(s.terminals.close)
+	session, err := s.terminals.start(terminalChildCommand("blocked-input"), "/project", "shell")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.account.lock()
+	if w := request(s, "GET", "/api/mobile/terminals/"+session.id+"/output?after=0", "", "", true); w.Code != http.StatusLocked {
+		t.Fatalf("locked output: %d %s", w.Code, w.Body.String())
+	}
+}
+
 func TestMobileTerminalResizeRequiresCurrentMobileUnlock(t *testing.T) {
 	s := testServer(t)
 	t.Cleanup(s.terminals.close)

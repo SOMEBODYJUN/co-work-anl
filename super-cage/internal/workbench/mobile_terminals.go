@@ -152,6 +152,11 @@ func (s *Server) mobileTerminalOutput(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "读取位置无效", http.StatusBadRequest)
 		return
 	}
+	// A long-poll can outlive the unlock that admitted the phone request.
+	// Recheck before attaching a viewer or exposing buffered terminal output.
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	session := s.mobileTerminal(w, r, true)
 	if session == nil {
 		return
