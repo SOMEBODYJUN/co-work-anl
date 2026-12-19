@@ -452,7 +452,7 @@ is strictly increasing from $0$ to $+\infty$.
 \[
  F(y)=-y/\lambda.
 \]
-此时 `I+lambda F=0`。非零输入没有 proximal root，零输入有整空间的 root。它说明任何只给 `H`、`L`、`sigma` 的 one-step theorem 都不能推出 coverage。非线性旋转 VI compiler 的 degree proof 正是为排除这一漏洞而新增的。不要把这个反例写成对主定理的反驳，因为主定理本来就是 conditional one-step theorem。
+此时 `I+lambda F=0`。非零输入没有 proximal root，零输入有整空间的 root。它说明任何只给 `H`、`L`、`sigma` 的 one-step theorem 都不能推出 coverage。第 5 节的 raw Kakutani compiler 和非线性旋转 VI 的显式径向方程正是为排除这一漏洞而新增的。不要把这个反例写成对主定理的反驳，因为主定理本来就是 conditional one-step theorem。
 
 ### 7.2 profile 下降不推出物理有限长度
 
