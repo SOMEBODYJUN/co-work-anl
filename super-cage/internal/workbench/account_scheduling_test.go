@@ -85,6 +85,38 @@ func TestAccountPolicyCodexAdoptsCurrentGuestCursor(t *testing.T) {
 	}
 }
 
+func TestAccountPolicyCodexRejectsStaleManualSelection(t *testing.T) {
+	s := testServer(t)
+	id := strings.Repeat("a", 24)
+	ready := codexFixture(id, "a@example.test")
+	for _, account := range []codexAccount{
+		{ID: id, Email: "a@example.test", Enabled: false, Status: "ready"},
+		{ID: id, Email: "a@example.test", Enabled: true, Status: "signed_out"},
+		{ID: id, Email: "", Enabled: true, Status: "ready"},
+	} {
+		list := codexAccountList{Accounts: []codexAccount{account}, Scheduling: claudeScheduling{Mode: "smart"}}
+		if err := s.saveCodexAccounts(list); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.setCodexSchedulingAccount(id); err == nil || !strings.Contains(err.Error(), "手动调度锁定") {
+			t.Fatalf("stale account was selected: %+v, %v", account, err)
+		}
+	}
+	if err := s.saveCodexAccounts(codexAccountList{Accounts: []codexAccount{ready}, Scheduling: claudeScheduling{Mode: "smart"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.setCodexSchedulingAccount(id); err != nil {
+		t.Fatalf("ready account was rejected: %v", err)
+	}
+	list, err := s.loadCodexAccounts()
+	if err != nil || list.Scheduling.Mode != "manual" || list.Scheduling.SelectedAccountID != id {
+		t.Fatalf("manual selection was not persisted: %+v, %v", list.Scheduling, err)
+	}
+	if w := request(s, "POST", "/api/codex-accounts", s.origin, `{"action":"update","id":"`+id+`","enabled":false}`, true); w.Code != 409 {
+		t.Fatalf("disabled the selected manual account: %d %s", w.Code, w.Body.String())
+	}
+}
+
 func TestAccountPolicyAgentSelectionAPIAndPins(t *testing.T) {
 	s := testServer(t)
 	spec, _, ok := s.lookupAgentSpec("opencode")

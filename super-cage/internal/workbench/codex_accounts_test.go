@@ -288,6 +288,12 @@ func TestCodexAccountPanelUpdatesAndRemoval(t *testing.T) {
 		t.Fatal("removed an account with a live terminal", w.Code)
 	}
 	close(s.terminals.sessions["live"].done)
+	s.mobileCLI.codexOwner = map[string]string{"phone-session": "phone"}
+	s.mobileCLI.catalog = map[string]mobileSummary{"phone-session": {CodexAccountID: a}}
+	if w = request(s, "POST", "/api/codex-accounts", s.origin, `{"action":"remove","id":"`+a+`"}`, true); w.Code != http.StatusConflict {
+		t.Fatal("removed an account with a live phone turn", w.Code)
+	}
+	s.mobileCLI.codexOwner = nil
 	if w = request(s, "POST", "/api/codex-accounts", s.origin, `{"action":"remove","id":"`+a+`"}`, true); w.Code != http.StatusOK {
 		t.Fatal(w.Code, w.Body)
 	}

@@ -106,8 +106,18 @@ func (s *Server) mutateCodexAccounts(w http.ResponseWriter, r *http.Request) {
 		list, err = s.loadCodexAccounts()
 		if err == nil && input.Action == "scheduling" {
 			err = list.reschedule(input)
+			if err == nil && canonicalSchedulingMode(list.Scheduling.Mode) == "manual" {
+				id := list.Scheduling.SelectedAccountID
+				a := list.find(id)
+				if a == nil || !a.Enabled || a.Status != "ready" || a.Email == "" {
+					err = manualSchedulingError("Codex")
+				}
+			}
 		} else if err == nil {
 			err = list.change(input)
+			if err == nil && input.Enabled != nil && !*input.Enabled && canonicalSchedulingMode(list.Scheduling.Mode) == "manual" && list.Scheduling.SelectedAccountID == input.ID {
+				err = manualSchedulingError("Codex")
+			}
 		}
 		if err == nil {
 			err = s.saveCodexAccounts(list)
@@ -535,7 +545,7 @@ func (s *Server) removeCodexAccount(id string) error {
 		return errors.New("环境正在处理其他操作，请稍后重试")
 	}
 	defer s.op.Unlock()
-	if s.activeServiceAccounts("codex")[id] > 0 {
+	if s.activeServiceAccounts("codex")[id] > 0 || s.mobileCLI.codexPhoneLoad()[id] > 0 {
 		return errors.New("请先停止使用此账号的托管服务，再移除账号")
 	}
 	m := &s.codexAccounts

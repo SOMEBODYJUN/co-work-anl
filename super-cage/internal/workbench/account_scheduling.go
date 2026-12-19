@@ -140,8 +140,15 @@ func (s *Server) setCodexSchedulingAccount(id string) error {
 	if err != nil {
 		return err
 	}
-	if list.find(id) == nil {
+	a := list.find(id)
+	if a == nil {
 		return errSchedulingAccountMissing
+	}
+	// A stale window can submit an account after another window paused it or
+	// after its identity check failed. Persisting that choice would leave
+	// manual scheduling selected but unable to start any new terminal.
+	if !a.Enabled || a.Status != "ready" || a.Email == "" {
+		return manualSchedulingError("Codex")
 	}
 	list.Scheduling.selectAccount(id)
 	return s.saveCodexAccounts(list)
