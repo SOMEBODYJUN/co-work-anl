@@ -92,6 +92,16 @@
    \tag{C12}
    \]
 
+To match the manuscript's $v$-profile notation, take $v=\operatorname{Id}$,
+$K_v(t):=\beta t$, and $h_{\rm phys}(t,s):=s$.  Then every complete
+output satisfies the physical-transfer inequality
+$\|y-x\|\le h_{\rm phys}(t,\|v(y)-v(x)\|)$, and the compiled
+backend profile is
+\[ H_v(t):=h_{\rm phys}(t,K_v(t))=\beta t,
+   \qquad \Theta_v(t)=\frac{\beta t}{1-\kappa}. \tag{C12a} \]
+This is generated from the raw constants, rather than postulated for an
+observed orbit.
+
 4. **原稿意义下的逐输出 $H$ profile。** 若 $w\ne0$，定义
    \[
    q_{y,w}(\tau)=\frac{\|y+\tau w\|^2}{\|w\|^2},
