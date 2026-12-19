@@ -110,6 +110,18 @@ class CacheOwnershipTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             clipboard.CacheRegistry(alias).records()
 
+    def test_imported_cache_is_not_readable_by_other_uids(self):
+        source = io.BytesIO()
+        clipboard.export_files(self.paths, source)
+        source.seek(0)
+        with patch.object(clipboard.tempfile, 'tempdir', str(self.root)):
+            paths = clipboard.import_files(source)
+        root = Path(paths[0]).parent
+        self.assertEqual(root.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(Path(paths[0]).stat().st_mode & 0o777, 0o600)
+        clipboard.CacheRegistry().retire(paths)
+        clipboard.CacheRegistry().collect([], '')
+
     def test_import_registers_exact_owned_directory_and_keeps_original_bytes(self):
         source = io.BytesIO()
         clipboard.export_files(self.paths, source)

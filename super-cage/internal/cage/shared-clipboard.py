@@ -241,7 +241,10 @@ def import_files(source, session=''):
 
 
 def extract_files(source, root):
-    root.chmod(0o755)
+    # Imported bytes belong to the current copying account. Keep the cache
+    # owner-only; the two graphical sessions exchange bytes through the
+    # helper stream, not by making a world-readable staging directory.
+    root.chmod(0o700)
     names = []
     with tarfile.open(fileobj=source, mode='r|') as archive:
         for item in archive:
@@ -254,14 +257,14 @@ def extract_files(source, root):
                 if len(names) > 100:
                     raise ValueError('Too many clipboard files')
             destination = root.joinpath(*parts)
-            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             if item.isdir():
-                destination.mkdir(exist_ok=True, mode=0o755)
+                destination.mkdir(exist_ok=True, mode=0o700)
             else:
                 with archive.extractfile(item) as source_file, destination.open('xb') as target:
                     while chunk := source_file.read(1024 * 1024):
                         target.write(chunk)
-                destination.chmod(0o644)
+                destination.chmod(0o600)
     if not names:
         raise ValueError('Empty clipboard archive')
     return [str(root / name) for name in names]
