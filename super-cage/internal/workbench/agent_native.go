@@ -16,10 +16,15 @@ type agentNativeItem struct {
 	Error      string          `json:"error,omitempty"`
 	created    time.Time
 }
+type agentNativeWindowProof struct {
+	until      time.Time
+	connection string
+}
+
 type agentNativeQueue struct {
 	mu      sync.Mutex
 	items   []*agentNativeItem
-	windows map[string]time.Time
+	windows map[string]agentNativeWindowProof
 }
 
 // This queue belongs to the window listener, not the selected workload. It
@@ -103,9 +108,13 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	if (r.Method == "GET" && id == "") || r.Method == "POST" {
-		until, ok := q.windows[r.Header.Get("X-Cage-Agent-Window")]
-		if !ok || time.Now().After(until) {
+		proof, ok := q.windows[r.Header.Get("X-Cage-Agent-Window")]
+		if !ok || time.Now().After(proof.until) {
 			http.Error(w, "Native window proof required", 403)
+			return
+		}
+		if proof.connection != "" && proof.connection != requestConnection(r) {
+			http.Error(w, "Native window connection changed", http.StatusConflict)
 			return
 		}
 	}
@@ -189,25 +198,25 @@ func (s *Server) agentNativeWindow(w http.ResponseWriter, r *http.Request) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	if q.windows == nil {
-		q.windows = map[string]time.Time{}
+		q.windows = map[string]agentNativeWindowProof{}
 	}
 	now := time.Now()
-	for proof, until := range q.windows {
-		if now.After(until) {
+	for proof, grant := range q.windows {
+		if now.After(grant.until) {
 			delete(q.windows, proof)
 		}
 	}
 	if len(q.windows) >= 64 {
 		var oldest string
 		var earliest time.Time
-		for proof, until := range q.windows {
-			if oldest == "" || until.Before(earliest) {
-				oldest, earliest = proof, until
+		for proof, grant := range q.windows {
+			if oldest == "" || grant.until.Before(earliest) {
+				oldest, earliest = proof, grant.until
 			}
 		}
 		delete(q.windows, oldest)
 	}
 	proof := randomToken()
-	q.windows[proof] = now.Add(12 * time.Hour)
+	q.windows[proof] = agentNativeWindowProof{until: now.Add(12 * time.Hour), connection: requestConnection(r)}
 	jsonReply(w, map[string]string{"window_proof": proof})
 }

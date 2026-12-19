@@ -290,3 +290,57 @@ func TestAgentSocketRejectsMalformedInputWithoutWaitingForRemote(t *testing.T) {
 		t.Fatal("malformed input hung or was reported as success", err)
 	}
 }
+
+func TestAgentNativeWindowProofBindsConnection(t *testing.T) {
+	s := agentTestController(t)
+	data, err := AgentCall(context.Background(), s.configPath, "native.submit", json.RawMessage(`{"connection_id":"local","request":{"action":"accountDevice","operation":"status"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var item agentNativeItem
+	if err := json.Unmarshal(data, &item); err != nil || item.ID == "" {
+		t.Fatal("native item missing", string(data), err)
+	}
+	ticket := s.issueTicket()
+	register := httptest.NewRequest("POST", s.origin+"/api/agent/native/window", strings.NewReader(`{"ticket":"`+ticket+`"}`))
+	register.Header.Set("Origin", s.origin)
+	register.Header.Set("Content-Type", "application/json")
+	register.Header.Set(connectionHeader, "local")
+	register.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+	registered := httptest.NewRecorder()
+	s.handler().ServeHTTP(registered, register)
+	if registered.Code != http.StatusOK {
+		t.Fatal("window registration failed", registered.Code, registered.Body.String())
+	}
+	var grant struct{ Proof string `json:"window_proof"` }
+	if err := json.Unmarshal(registered.Body.Bytes(), &grant); err != nil || grant.Proof == "" {
+		t.Fatal("window proof missing", registered.Body.String(), err)
+	}
+	claim := httptest.NewRequest("GET", s.origin+"/api/agent/native?consumer=window", nil)
+	claim.Header.Set("Origin", s.origin)
+	claim.Header.Set(connectionHeader, "other")
+	claim.Header.Set("X-Cage-Agent-Window", grant.Proof)
+	claim.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+	wrong := httptest.NewRecorder()
+	s.handler().ServeHTTP(wrong, claim)
+	if wrong.Code != http.StatusConflict {
+		t.Fatalf("wrong connection claimed native request: %d %s", wrong.Code, wrong.Body.String())
+	}
+	claim.Header.Set(connectionHeader, "local")
+	correct := httptest.NewRecorder()
+	s.handler().ServeHTTP(correct, claim)
+	if correct.Code != http.StatusOK || !strings.Contains(correct.Body.String(), item.ID) {
+		t.Fatalf("correct connection could not claim native request: %d %s", correct.Code, correct.Body.String())
+	}
+	complete := httptest.NewRequest("POST", s.origin+"/api/agent/native/"+item.ID+"/complete", strings.NewReader(`{"result":{"ok":true}}`))
+	complete.Header.Set("Origin", s.origin)
+	complete.Header.Set("Content-Type", "application/json")
+	complete.Header.Set(connectionHeader, "other")
+	complete.Header.Set("X-Cage-Agent-Window", grant.Proof)
+	complete.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+	wrong = httptest.NewRecorder()
+	s.handler().ServeHTTP(wrong, complete)
+	if wrong.Code != http.StatusConflict {
+		t.Fatalf("wrong connection completed native request: %d %s", wrong.Code, wrong.Body.String())
+	}
+}
