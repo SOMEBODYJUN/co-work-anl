@@ -251,6 +251,9 @@ func (s *Server) mobileTerminalResize(w http.ResponseWriter, r *http.Request) {
 	if session == nil {
 		return
 	}
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	peer := session.phonePeer(input.Viewer)
 	session.mu.Lock()
 	closed := session.closed

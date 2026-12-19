@@ -170,6 +170,19 @@ func TestMobileTerminalReadWriteAndClose(t *testing.T) {
 	}
 }
 
+func TestMobileTerminalResizeRequiresCurrentMobileUnlock(t *testing.T) {
+	s := testServer(t)
+	t.Cleanup(s.terminals.close)
+	session, err := s.terminals.start(terminalChildCommand("blocked-input"), "/project", "shell")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.account.lock()
+	if w := request(s, "POST", "/api/mobile/terminals/"+session.id+"/resize", s.origin, `{"cols":120,"rows":40}`, true); w.Code != http.StatusLocked {
+		t.Fatalf("locked resize: %d %s", w.Code, w.Body.String())
+	}
+}
+
 func TestMobileTerminalInputQueueFull(t *testing.T) {
 	// The queue is bounded by bytes; shrink the bound so the test stays small.
 	setTerminalInputBudget(t, 256<<10)
