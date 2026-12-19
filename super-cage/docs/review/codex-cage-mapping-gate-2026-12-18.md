@@ -67,3 +67,7 @@
 - Windows host、Debian guest、Windows guest 四层证据分别记录，缺失时保持 `unverified`。
 
 当前状态：**阻断**。分类和架构文档已经保存，逐条 mapping 文件尚未全部生成，独立组尚未对完整 mapping 签字。没有满足本闸门前，不开始产品代码修复。
+
+## 完整逐条映射
+
+`codex-cage-issue-map-complete-2026-12-18.md` 现在提供每个 active ID 的一行 canonical mapping，包含 owner、class、primitive、source invariant、target scenario、observed evidence、unknown result、recovery action 和 owner scope。该文件只是设计分母，不代表源码已修复或目标环境已验收。独立反方仍需复核其 owner 语义、O 排除、交叉项唯一 owner 和目标场景覆盖；在复核完成前状态保持阻断。
