@@ -40,7 +40,10 @@ sudo install -d -m 0755 /etc/claude-cage /usr/local/lib
 cage_browser_policy_dir=/etc/chromium/policies/managed
 if cage_is_ubuntu; then cage_browser_policy_dir=/etc/chromium-browser/policies/managed; fi
 sudo install -d -m 0755 "$cage_browser_policy_dir"
-printf '%s\n' '{"PasswordManagerEnabled":false}' | sudo tee "$cage_browser_policy_dir/cage-password-vault.json" >/dev/null
+# Keep Chromium's Secure DNS resolver under Cage's DNS gate. The launch flag
+# covers snap Chromium, while this managed policy also protects distro builds
+# and prevents a profile preference from re-enabling browser-owned DoH.
+printf '%s\n' '{"PasswordManagerEnabled":false,"DnsOverHttpsMode":"off"}' | sudo tee "$cage_browser_policy_dir/cage-password-vault.json" >/dev/null
 sudo chmod 0644 "$cage_browser_policy_dir/cage-password-vault.json"
 # Resolve Tailscale application links in the workbench browser's user session.
 if ! command -v xdg-mime >/dev/null; then

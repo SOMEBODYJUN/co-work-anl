@@ -142,6 +142,10 @@ const flags = [
   "--restore-last-session",
   "--no-default-browser-check",
   "--disable-quic",
+  // Keep Chromium's Secure DNS resolver off. Cage owns DNS through the
+  // virtual gateway and its proxy-only DoH exchange. Without this switch a
+  // profile can silently upgrade a name lookup to Chromium's own DoH service.
+  "--dns-over-https-mode=off",
   // WebRTC must never create a non-proxied UDP path. The guest egress gate
   // remains the final boundary, while this also prevents pages from probing
   // local or public ICE candidates before the gate sees a packet.
