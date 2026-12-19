@@ -163,6 +163,21 @@ internal sealed class MainWindow : Form
         "请先保存编辑器中的文件并结束正在运行的工作。继续后 Codex Cage 会停止环境、安装已验证的更新并重新启动。",
         "保存并停止环境后安装重启", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK;
 
+    internal void HandleHostLifecycle(string reason, bool terminate)
+    {
+        void apply()
+        {
+            if (IsDisposed) return;
+            nativeInput.ResetForHostLifecycle();
+            Script("window.dispatchEvent(new CustomEvent('cage-host-lifecycle',{detail:" + JsonSerializer.Serialize(new { reason, terminating = terminate }) + "}));");
+            if (!terminate) return;
+            allowQuit = true;
+            Action("quit");
+            if (!web.Visible) BeginInvoke(Close);
+        }
+        if (IsHandleCreated && InvokeRequired) BeginInvoke(apply); else apply();
+    }
+
     public void RestoreWindow() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); PublishVisibility(); }
     private void RequestQuit()
     {

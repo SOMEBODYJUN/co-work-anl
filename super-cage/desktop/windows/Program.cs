@@ -4,6 +4,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace Cage.Windows;
 
@@ -35,7 +36,7 @@ internal static class Program
         }
         var sid = WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sid + "\0" + Path.GetFullPath(Backend.Root).TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..24];
-        using var mutex = new Mutex(true, @"Local\Cage-" + key, out var owner);
+        using var mutex = new Mutex(true, @"Global\Cage-" + key, out var owner);
         if (!owner)
         {
             if (SmokeOutput != null) return 3;
@@ -50,6 +51,31 @@ internal static class Program
         }
         using var form = new MainWindow();
         using var cancellation = new CancellationTokenSource();
+        // SystemEvents are raised outside the WinForms UI thread. Forward
+        // lock, power and shutdown transitions to the window so remote input
+        // leases are released and the local controller gets a suspend/quit
+        // handoff before Windows tears down the session.
+        SessionEndingEventHandler sessionEnding = (_, e) =>
+            form.HandleHostLifecycle(e.Reason == SessionEndReasons.SystemShutdown ? "system-shutdown" : "session-ending", true);
+        SessionSwitchEventHandler sessionSwitch = (_, e) => {
+            var reason = e.Reason switch {
+                SessionSwitchReason.SessionLock => "session-lock",
+                SessionSwitchReason.SessionUnlock => "session-unlock",
+                SessionSwitchReason.ConsoleDisconnect => "console-disconnect",
+                SessionSwitchReason.RemoteDisconnect => "remote-disconnect",
+                SessionSwitchReason.ConsoleConnect => "console-connect",
+                SessionSwitchReason.RemoteConnect => "remote-connect",
+                _ => null,
+            };
+            if (reason != null) form.HandleHostLifecycle(reason, false);
+        };
+        PowerModeChangedEventHandler powerMode = (_, e) => {
+            if (e.Mode == PowerModes.Suspend) form.HandleHostLifecycle("system-suspend", false);
+            else if (e.Mode == PowerModes.Resume) form.HandleHostLifecycle("system-resume", false);
+        };
+        SystemEvents.SessionEnding += sessionEnding;
+        SystemEvents.SessionSwitch += sessionSwitch;
+        SystemEvents.PowerModeChanged += powerMode;
         _ = Task.Run(async () =>
         {
             while (!cancellation.IsCancellationRequested)
@@ -67,7 +93,11 @@ internal static class Program
                 catch (IOException) { }
             }
         });
-        Application.Run(form); cancellation.Cancel();
+        Application.Run(form);
+        SystemEvents.SessionEnding -= sessionEnding;
+        SystemEvents.SessionSwitch -= sessionSwitch;
+        SystemEvents.PowerModeChanged -= powerMode;
+        cancellation.Cancel();
         if (SmokeOutput == null) return 0;
         try
         {

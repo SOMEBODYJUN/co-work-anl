@@ -74,6 +74,13 @@ internal sealed class NativeInput : TextBox
         return true;
     }
 
+    internal void ResetForHostLifecycle()
+    {
+        Cancel();
+        owner = "";
+        Visible = false;
+    }
+
     private void Cancel()
     {
         if (composing) Emit("compositionend", "");
