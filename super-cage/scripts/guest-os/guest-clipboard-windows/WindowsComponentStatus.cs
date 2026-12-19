@@ -15,6 +15,12 @@ internal static class WindowsComponentStatus
         internal long CheckedTick;
     }
     private static readonly object Gate=new();
+    // Component probes belong to one authenticated GUI session. A reconnect
+    // can change installed tools, registered handlers, and capabilities while
+    // the bridge process remains alive, so never reuse a previous session
+    // snapshot as the new capability matrix.
+    private static string SessionKey = "";
+    private static long SessionEpoch = -1;
     private static readonly Dictionary<string,Probe> Probes=new(StringComparer.Ordinal)
     {
         ["desktop"]=new(ClaudeWindowRpc.ComponentStatus),
@@ -27,11 +33,26 @@ internal static class WindowsComponentStatus
     internal static JsonObject Snapshot(JsonObject browser)
     {
         var available=SessionGuard.Available();
+        var agent=ClipboardAgent.Current;
+        var session=agent?.Session ?? "";
+        var epoch=agent?.SessionEpoch ?? -1;
         var registered=GuestOperations.Capabilities().ToHashSet(StringComparer.Ordinal);
         var tick=Environment.TickCount64;
         var result=new JsonObject();
         lock(Gate)
         {
+            if (available && session.Length > 0 && (!string.Equals(SessionKey, session, StringComparison.Ordinal) || SessionEpoch != epoch))
+            {
+                foreach (var probe in Probes.Values)
+                {
+                    probe.Value = null;
+                    probe.Pending = false;
+                    probe.Checked = 0;
+                    probe.CheckedTick = 0;
+                }
+                SessionKey = session;
+                SessionEpoch = epoch;
+            }
             foreach(var pair in Probes)
             {
                 var probe=pair.Value;
