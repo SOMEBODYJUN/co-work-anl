@@ -49,6 +49,21 @@
 | pagehide、外部进程、原生动作和持久化结果 | `S-01`、`S-03`、`S-05`、`S-08`、`F-01`、`L-01`、`S-31`、`NATIVE-ACTION-PAGEHIDE-01`、`NATIVE-ACTION-CROSS-GENERATION-01`、`RUNTIME-CONFIG-STOP-NONATOMIC-01`、`DIAGNOSTICS-LEGACY-EXPORT-DATA-LOSS-01` | 页面关闭、窗口切换、guest 断线或外部 writer 竞争时，系统把未确认副作用当成失败或成功。重启后旧终端、旧配置或旧日志被错误恢复。 | 没有明确 commit point，所有错误都尝试 rollback。跨 host、guest、browser 和外部进程的副作用没有 durable journal。 | `NativeActionManager` + `DurableJournal` + `IntentState`，确认不了就进入 unknown，恢复只看有效 lease 和 heartbeat。 |
 | 代理暂停、重连、锁定与界面状态 | `NET-SAFETY-PAUSE-RENEW-RACE-01`、`ACCOUNT-LOCK-ACTIVE-JOB-01`、`NET-WIN-RECONNECT-01`、`CANDIDATE-UX-18`、`CANDIDATE-UX-19`、`BROWSER-AUTH-URL-PERSIST-01`、`AGENT-SCHEDULER-STALE-SELECT-01` | 用户暂停或锁定代理后，界面可能仍显示可联网，旧 job 或浏览器连接继续使用旧 gate。重连期间 UI 误报恢复或重复开启出口。 | desired gate、observed gate、network generation、account epoch 和 job lease 没有统一闸门。 | `GateLifecycle` + `EgressPolicy` + `AccountManager`，pause、lock、revoke 和 renew 使用同一代次，旧连接进入 drain 或 unknown。 |
 
+### 3.1 分类矩阵中未在交叉表单独展开的 U 编号
+
+以下编号仍属于本轮 U 设计分母。它们在原分类矩阵中有归属，但没有单独占一行，因此在这里明确绑定 owner，避免“没有单独列出”被误解为遗漏。
+
+| 编号 | 归属 owner | 本轮讨论位置 | 需要保留的额外约束 |
+| --- | --- | --- | --- |
+| `PERSIST-TEMP-01`、`N-01` | `DurableJournal` + `FileTransaction` | 外部副作用、文件交付和持久化结果 | 临时副本必须有 owner、TTL、ACL 和重启回收顺序，不能用清理成功冒充交付成功。 |
+| `BROWSER-SETTINGS-DIRTY-DISCARD`、`BROWSER-DISPLAY-DENSITY-ROLLBACK-01` | `IntentState` + `FocusManager` | 意图、列表、项目、设置和迟到响应 | 未保存草稿、提交成功和刷新失败分开显示。回滚只恢复本地意图，不撤销已提交的远端副作用。 |
+| `UX-BROWSER-DOWNLOAD-FOCUS-TRAP-01`、`UX-NETWORK-POPOVER-FOCUS-01`、`UX-DOWNLOAD-AUTOSAVE-FOCUS-01` | `FocusManager` + `FileTransaction` | 输入目标、模态、菜单和文件交付 | 下载完成提示、网络 popover 和自动保存不能抢走终端焦点，关闭后回到原触发元素。 |
+| `UX-ACCOUNT-PROFILE-STALE-01` | `AccountManager` + `CodexSessionState` | Codex 账号、session、归档和恢复 | profile、quota、owner 和 selected account 必须使用同一 account epoch，单账号也不能复用旧快照。 |
+| `UX-CHATGPT-TOOLBAR-PREFERENCE-LEAK-01` | `IntentState` + `CapabilityMatrix` | Windows 能力、语言、时区、音频和编辑器能力 | Firefox、Chromium、ChatGPT Desktop 和 guest 的偏好按 provider、app、environment 和 connection 隔离，不能跨窗口泄漏。 |
+| `DEVICE-LINK-GENERATION-FORMAT-01` | `NativeActionManager` + `CapabilityMatrix` | Windows 能力和原生动作 | 设备短码、连接代次和显示格式要绑定同一 generation。旧短码不能继续启动新连接。 |
+
+`CANDIDATE-UX-14`、`CANDIDATE-UX-15`、`CANDIDATE-UX-18`、`CANDIDATE-UX-19`、`CANDIDATE-UX-20`、`CANDIDATE-UX-21`～`CANDIDATE-UX-28`、`F-01`～`F-08` 已在上表的文件、代理、意图、账号或缓存行展开。`S-55`、`S-56`、`S-57` 仍保持原台账的历史索引语义，不能因为方案覆盖而宣称已验证。
+
 ## 4. 方案辩论
 
 ### 4.1 焦点、输入和全局快捷键
