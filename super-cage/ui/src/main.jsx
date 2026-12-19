@@ -39,6 +39,7 @@ import { OrcaPairModal } from "./orca-panel";
 import { AccountProvider, AccountGate, useAccount } from "./account";
 import { BrowserHeader, BrowserTabRail, TerminalHeader, ExpandSidebar, ExpandPane } from "./pane-headers";
 import { browserAfterEvent, browserAfterPoll, browserFocusIsLogin, extendLoginReturns, loginReturnTerminal, pruneLoginReturns } from "./login-terminals.mjs";
+import { browserHeartbeatTimeout, browserStreamExpired } from "./browser-stream.mjs";
 import { BrowserDataHost, openBrowserData } from "./browser-data-launcher";
 import { useDownloadNotifications, useDesktopFiles } from "./browser-downloads";
 import { BrowserUploads } from "./browser-uploads";
@@ -135,6 +136,7 @@ function App() {
   const [firefoxLogin, setFirefoxLogin] = useState({ terminal: "", retry: false });
   const pendingDeviceLogin = useRef(null);
   const [browserStreamEpoch, setBrowserStreamEpoch] = useState(0);
+  const browserStreamGeneration = useRef(0);
   const [terminalChoice, setTerminalChoice] = useState(null);
   const [openingSession, setOpeningSession] = useState("");
   const [sessionOpenError, setSessionOpenError] = useState(null);
@@ -1562,16 +1564,50 @@ function App() {
   }, [settings, status, fatal, connectionError]);
   useEffect(() => {
     if (!status?.ready || !browserAvailable) return;
+    let live = true;
     const stream = new EventSource(runtimeURL("/browser/events"));
+    const generation = ++browserStreamGeneration.current;
+    let lastHeartbeat = Date.now();
+    let watchdog;
+    const armWatchdog = () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (!live || browserStreamGeneration.current !== generation) return;
+        if (!browserStreamExpired(lastHeartbeat)) {
+          armWatchdog();
+          return;
+        }
+        // A half-open TCP connection can stay OPEN forever. Close only this
+        // generation, let the status poll fetch a complete snapshot, then
+        // reconnect through the epoch effect without an old timer touching it.
+        browserStreamReady.current = false;
+        stream.close();
+        setBrowserStreamEpoch(epoch => epoch + 1);
+        refreshStatus.current?.();
+      }, browserHeartbeatTimeout);
+    };
+    const isCurrentStream = () => live && browserStreamGeneration.current === generation;
+    const noteHeartbeat = () => {
+      if (!isCurrentStream()) return;
+      lastHeartbeat = Date.now();
+      browserStreamReady.current = true;
+      browserStreamClosed.current = false;
+      armWatchdog();
+    };
     stream.addEventListener("clipboard", (event) => {
+      if (!isCurrentStream()) return;
       remote.current?.receiveCopy?.(JSON.parse(event.data));
     });
-    stream.onopen = () => { browserStreamReady.current = true; };
+    stream.addEventListener("heartbeat", noteHeartbeat);
+    stream.onopen = noteHeartbeat;
     stream.onerror = () => {
+      if (!isCurrentStream()) return;
       browserStreamReady.current = false;
       if (stream.readyState === EventSource.CLOSED) browserStreamClosed.current = true;
     };
+    armWatchdog();
     stream.onmessage = (event) => {
+      if (!isCurrentStream()) return;
       const b = browserAfterEvent(browserSnapshot.current, JSON.parse(event.data));
       setBrowserError("");
       // A CLI broadcast identifies neither terminal nor attempt. Only the
@@ -1620,6 +1656,8 @@ function App() {
       browserIds.current = new Set(b.tabs.map((t) => t.id));
     };
     return () => {
+      live = false;
+      clearTimeout(watchdog);
       browserStreamReady.current = false;
       stream.close();
     };

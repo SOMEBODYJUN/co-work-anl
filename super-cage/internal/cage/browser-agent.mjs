@@ -818,7 +818,7 @@ function broadcastState(focus = false, desktopLink = false, desktop = {}) {
   for (const stream of events) stream.write(payload);
 }
 setInterval(() => {
-  for (const stream of events) stream.write(": heartbeat\n\n");
+  for (const stream of events) stream.write("event: heartbeat\ndata: {}\n\n");
 }, 10000).unref();
 // RandR state of VNC-0, kept between requests. displayModes lists the cage-WxH
 // modes the output has, the most recently used last. The first resize reads
