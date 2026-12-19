@@ -39,6 +39,7 @@ type deviceObservation struct {
 	} `json:"canvas"`
 	WebGL struct {
 		State    string `json:"state"`
+		Class    string `json:"class,omitempty"`
 		API      string `json:"api,omitempty"`
 		Vendor   string `json:"vendor"`
 		Renderer string `json:"renderer"`
@@ -46,6 +47,7 @@ type deviceObservation struct {
 	} `json:"webgl"`
 	Audio struct {
 		State  string   `json:"state"`
+		Count  int      `json:"count,omitempty"`
 		Labels []string `json:"labels"`
 	} `json:"audio"`
 	WebGPU        bool   `json:"webgpu"`
@@ -81,7 +83,7 @@ func publicDeviceText(s string, limit int) bool {
 	return len(s) <= limit && !strings.ContainsAny(s, "\x00\r\n")
 }
 func (v *deviceObservation) valid() bool {
-	if v == nil || !publicDeviceText(v.UserAgent, 1024) || !publicDeviceText(v.Platform, 128) || !publicDeviceText(v.WebGL.Renderer, 512) || !publicDeviceText(v.WebGL.Vendor, 256) || !publicDeviceText(v.WebGL.Version, 256) || len(v.Audio.Labels) > 8 {
+	if v == nil || !publicDeviceText(v.UserAgent, 1024) || !publicDeviceText(v.Platform, 128) || !publicDeviceText(v.WebGL.Class, 32) || !publicDeviceText(v.WebGL.Renderer, 512) || !publicDeviceText(v.WebGL.Vendor, 256) || !publicDeviceText(v.WebGL.Version, 256) || len(v.Audio.Labels) > 8 || v.Audio.Count < 0 || v.Audio.Count > 16 {
 		return false
 	}
 	for _, label := range v.Audio.Labels {
@@ -90,6 +92,11 @@ func (v *deviceObservation) valid() bool {
 		}
 	}
 	if !publicDeviceText(v.WebGL.API, 16) {
+		return false
+	}
+	switch v.WebGL.Class {
+	case "", "unknown", "hardware", "software", "virtual-gpu":
+	default:
 		return false
 	}
 	if v.Canvas.State != "passed" && v.Canvas.State != "failed" && v.Canvas.State != "blocked" && v.Canvas.State != "unavailable" {
@@ -173,8 +180,14 @@ func evaluateDevice(p *guestprofile.Profile, v *deviceObservation) ([]deviceChec
 	} else {
 		add("user-agent", "浏览器 UA 与 Client Hints", "unknown", "当前文档未暴露 Client Hints，不能据此判定版本一致。")
 	}
-	class := "unobserved"
-	if v.WebGL.Renderer != "" && v.WebGL.Renderer != "WebKit WebGL" && v.WebGL.Renderer != "WebGL" {
+	class := v.WebGL.Class
+	if class == "" {
+		class = "unobserved"
+	}
+	if class == "" || class == "unknown" {
+		class = "unobserved"
+	}
+	if class == "unobserved" && v.WebGL.Renderer != "" && v.WebGL.Renderer != "WebKit WebGL" && v.WebGL.Renderer != "WebGL" {
 		class = "driver-reported"
 		if softwareRenderer.MatchString(v.WebGL.Renderer) {
 			class = "software"
@@ -251,8 +264,10 @@ func evaluateDevice(p *guestprofile.Profile, v *deviceObservation) ([]deviceChec
 	} else {
 		add("canvas-render", "Canvas 渲染与读取", "unknown", "当前无法读取 Canvas 像素，未推断实际图像特征。")
 	}
-	if len(v.Audio.Labels) == 0 {
+	if v.Audio.Count == 0 && len(v.Audio.Labels) == 0 {
 		add("browser-audio", "浏览器音频设备", "unknown", "文档未获设备标签权限；检测不会申请麦克风权限，也不会把空标签判为通过。")
+	} else if v.Audio.Count > 0 && len(v.Audio.Labels) == 0 {
+		add("browser-audio", "浏览器音频设备", "observed", "已观测到音频输出设备数量，但未收集设备名称。")
 	} else {
 		add("browser-audio", "浏览器音频设备", "observed", strings.Join(v.Audio.Labels, "；"))
 	}

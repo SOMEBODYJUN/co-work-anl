@@ -43,3 +43,22 @@ test("Canvas privacy failures are reported separately from successful rendering"
   assert.equal(result.canvas.state, "blocked");
   assert.equal(result.webgl.state, "unavailable");
 });
+
+test("device observation keeps audio labels and canvas fingerprints local", async () => {
+  const pixels = new Uint8ClampedArray(96 * 32 * 4);
+  const context = vm.createContext({
+    navigator: {
+      userAgent: "test-browser", platform: "test-platform",
+      mediaDevices: { enumerateDevices: async () => [{ kind: "audiooutput", label: "Private USB Headset" }] },
+    },
+    screen: { width: 800, height: 600, colorDepth: 24 }, devicePixelRatio: 1, innerWidth: 800, innerHeight: 600,
+    document: { createElement: () => ({ getContext: kind => kind === "2d" ? {
+      fillRect() {}, fillText() {}, getImageData() { return { data: pixels }; },
+    } : null }) }, setTimeout, clearTimeout,
+  });
+  const result = await vm.runInContext(`(${collectDeviceObservation.toString()})()`, context);
+  assert.equal(result.audio.count, 1);
+  assert.equal(result.audio.labels.length, 0);
+  assert.equal(result.canvas.checksum, undefined);
+  assert(!JSON.stringify(result).includes("Private USB Headset"));
+});

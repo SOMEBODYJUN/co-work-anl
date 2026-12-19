@@ -12,8 +12,10 @@ export async function collectDeviceObservation() {
     screen: { width: screen.width, height: screen.height, color_depth: screen.colorDepth, pixel_ratio: devicePixelRatio },
     viewport: { width: innerWidth, height: innerHeight },
     canvas: { state: "unavailable" },
-    webgl: { state: "unavailable", vendor: "", renderer: "", version: "" },
-    audio: { state: "unavailable", labels: [] },
+    // Keep the diagnostic useful without returning high-entropy renderer
+    // strings or audio device labels to the workbench.
+    webgl: { state: "unavailable", class: "unknown", vendor: "", renderer: "", version: "" },
+    audio: { state: "unavailable", count: 0, labels: [] },
     webgpu: Boolean(navigator.gpu),
     webgpu_adapter: globalThis.isSecureContext === false ? "insecure_context" : "not_exposed",
   };
@@ -28,7 +30,9 @@ export async function collectDeviceObservation() {
       const pixels = ctx.getImageData(0, 0, 96, 32).data;
       let checksum = 2166136261;
       for (const value of pixels) checksum = Math.imul(checksum ^ value, 16777619) >>> 0;
-      result.canvas = { state: correct ? "passed" : "failed", checksum: checksum.toString(16).padStart(8, "0") };
+      // The checksum is only an internal readback check. Do not export it as a
+      // stable fingerprint of this browser and its graphics stack.
+      result.canvas = { state: correct ? "passed" : "failed" };
     }
   } catch { result.canvas = { state: "blocked" }; }
   for (const kind of ["webgl2", "webgl"]) {
@@ -38,12 +42,13 @@ export async function collectDeviceObservation() {
       gl = canvas.getContext(kind, { antialias: false, preserveDrawingBuffer: true });
       if (!gl) continue;
       const debug = gl.getExtension("WEBGL_debug_renderer_info");
-      result.webgl = {
-        state: "failed", api: kind,
-        vendor: String(gl.getParameter(debug ? debug.UNMASKED_VENDOR_WEBGL : gl.VENDOR)).slice(0, 256),
-        renderer: String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 512),
-        version: String(gl.getParameter(gl.VERSION)).slice(0, 256),
-      };
+      const vendor = String(gl.getParameter(debug ? debug.UNMASKED_VENDOR_WEBGL : gl.VENDOR));
+      const renderer = String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+      const version = String(gl.getParameter(gl.VERSION));
+      const identity = `${vendor} ${renderer}`.toLowerCase();
+      const rendererClass = /swiftshader|llvmpipe|softpipe|software|\bwarp\b|basic render/.test(identity)
+        ? "software" : /virgl|paravirtual|virtio/.test(identity) ? "virtual-gpu" : "hardware";
+      result.webgl = { state: "failed", api: kind, class: rendererClass, vendor: "", renderer: "", version: "" };
       const program = gl.createProgram(), shaders = [];
       const vertex = kind === "webgl2" ? "#version 300 es\nin vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}" : "attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}";
       const fragment = kind === "webgl2" ? "#version 300 es\nprecision mediump float;out vec4 color;void main(){color=vec4(17.0/255.0,93.0/255.0,201.0/255.0,1.0);}" : "precision mediump float;void main(){gl_FragColor=vec4(17.0/255.0,93.0/255.0,201.0/255.0,1.0);}";
@@ -86,8 +91,8 @@ export async function collectDeviceObservation() {
   try {
     if (navigator.mediaDevices?.enumerateDevices) {
       const devices = await Promise.race([navigator.mediaDevices.enumerateDevices(), new Promise(resolve => setTimeout(() => resolve([]), 1000))]);
-      result.audio.labels = devices.filter(item => item.kind === "audiooutput" && item.label).slice(0, 8).map(item => item.label.slice(0, 128));
-      result.audio.state = result.audio.labels.length ? "observed" : "permission_required";
+      result.audio.count = devices.filter(item => item.kind === "audiooutput").length;
+      result.audio.state = result.audio.count ? "observed" : "permission_required";
     }
   } catch { result.audio.state = "unavailable"; }
   return result;
