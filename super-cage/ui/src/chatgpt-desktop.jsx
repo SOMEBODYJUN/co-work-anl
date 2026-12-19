@@ -10,6 +10,7 @@ import { getClientContext, isCloudWorkbench } from "./client-context.mjs";
 import { DesktopToolbar, desktopZooms, useDesktopZoom } from "./claude-desktop";
 import { DesktopCommands } from "./desktop-workspace";
 import { displayKey, displaySessions } from "./remote-session.js";
+import { matchesPreviousJob } from "./job-previous.mjs";
 import "./claude-desktop.css";
 
 // Keep the last status for this workbench connection so a return to the pane
@@ -185,7 +186,7 @@ export function ChatGPTDesktop({
       finish(status.job);
       return;
     }
-    if (status.job?.id === pendingJob.previousID) return;
+    if (matchesPreviousJob(status.job?.id, pendingJob.previousID)) return;
 
     // The workbench only exposes the most recent job. Verify a replacement
     // with a fresh read because a status poll may have started before submit.

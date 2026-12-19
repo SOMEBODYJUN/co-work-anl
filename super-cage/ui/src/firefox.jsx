@@ -5,6 +5,7 @@ import { DesktopCommands } from "./desktop-workspace";
 import { displayKey, displaySessions } from "./remote-session.js";
 import { RemoteView } from "./views";
 import { useWindowVisibility } from "./window-visibility";
+import { matchesPreviousJob } from "./job-previous.mjs";
 import "./claude-desktop.css";
 
 export function Firefox({ status, active = true, visible, commands, remoteRef, onStatus, onReturn, retryLogin }) {
@@ -58,7 +59,7 @@ export function Firefox({ status, active = true, visible, commands, remoteRef, o
   }, [active, visible, windowVisible, status.ready, currentJob?.id, busy, reading, retryLogin]);
 
   useEffect(() => {
-    if (!job || currentJob?.id === job.previous) return;
+    if (!job || matchesPreviousJob(currentJob?.id, job.previous)) return;
     if (currentJob?.id === job.id && currentJob.running) return;
     setJob(null);
     if (currentJob?.id !== job.id || currentJob.canceled) setError("Firefox 操作已中断，请核对状态后重试。");
