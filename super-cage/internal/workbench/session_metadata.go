@@ -2,10 +2,14 @@ package workbench
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"os"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -14,7 +18,51 @@ type sessionMetadataInput struct {
 	Pinned *bool   `json:"pinned"`
 }
 
+const maxMetadataReceipts = 32
+
+func metadataRequestDigest(input sessionMetadataInput) string {
+	b, _ := json.Marshal(input)
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+func metadataReceiptKey(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) == 0 || len(value) > 200 {
+		return ""
+	}
+	return value
+}
+
+func (record *mobileRecord) metadataReceiptFor(key, digest string) (metadataReceipt, bool, bool) {
+	for _, receipt := range record.MetadataReceipts {
+		if receipt.Key != key {
+			continue
+		}
+		return receipt, receipt.Digest == digest, true
+	}
+	return metadataReceipt{}, false, false
+}
+
+func (record *mobileRecord) rememberMetadataReceipt(key, digest string) {
+	receipts := make([]metadataReceipt, 0, min(maxMetadataReceipts, len(record.MetadataReceipts)+1))
+	for _, receipt := range record.MetadataReceipts {
+		if receipt.Key != key {
+			receipts = append(receipts, receipt)
+		}
+	}
+	receipts = append(receipts, metadataReceipt{Key: key, Digest: digest, Revision: record.Revision, At: time.Now().UTC()})
+	if len(receipts) > maxMetadataReceipts {
+		receipts = receipts[len(receipts)-maxMetadataReceipts:]
+	}
+	record.MetadataReceipts = receipts
+}
+
 func (s *Server) updateSessionMetadata(id string, input sessionMetadataInput, requestContext context.Context) (mobileSession, error) {
+	return s.updateSessionMetadataWithKey(id, input, requestContext, "")
+}
+
+func (s *Server) updateSessionMetadataWithKey(id string, input sessionMetadataInput, requestContext context.Context, requestKey string) (mobileSession, error) {
 	if !s.op.TryLock() {
 		return mobileSession{}, errTerminalBusy
 	}
@@ -49,6 +97,17 @@ func (s *Server) updateSessionMetadata(id string, input sessionMetadataInput, re
 		return mobileSession{}, os.ErrNotExist
 	}
 	previous := *record
+	previous.MetadataReceipts = append([]metadataReceipt(nil), record.MetadataReceipts...)
+	digest := ""
+	if requestKey != "" {
+		digest = metadataRequestDigest(input)
+		if _, same, found := record.metadataReceiptFor(requestKey, digest); found {
+			if !same {
+				return mobileSession{}, errors.New("Idempotency-Key 已用于另一项会话修改")
+			}
+			return record.snapshot(), nil
+		}
+	}
 	if input.Title != nil {
 		record.CustomTitle = *input.Title
 	}
@@ -57,6 +116,9 @@ func (s *Server) updateSessionMetadata(id string, input sessionMetadataInput, re
 	}
 	record.MetadataSet = true
 	record.changed()
+	if requestKey != "" {
+		record.rememberMetadataReceipt(requestKey, digest)
+	}
 	if err := writePrivate(mobileRecordPath(s.profile, id), record); err != nil {
 		*record = previous
 		return mobileSession{}, err
@@ -233,7 +295,7 @@ func (s *Server) mobileSessionMetadata(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &input) {
 		return
 	}
-	updated, err := s.updateSessionMetadata(view.ID, input, r.Context())
+	updated, err := s.updateSessionMetadataWithKey(view.ID, input, r.Context(), metadataReceiptKey(r.Header.Get("Idempotency-Key")))
 	if err != nil {
 		requestError(w, err)
 		return
@@ -403,7 +465,7 @@ func (s *Server) terminalSessionMetadata(w http.ResponseWriter, r *http.Request)
 	if !readJSON(w, r, &input) {
 		return
 	}
-	view, err := s.updateSessionMetadata(id, input, nil)
+	view, err := s.updateSessionMetadataWithKey(id, input, nil, metadataReceiptKey(r.Header.Get("Idempotency-Key")))
 	if err != nil {
 		requestError(w, err)
 		return

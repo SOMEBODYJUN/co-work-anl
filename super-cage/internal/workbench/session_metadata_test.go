@@ -211,6 +211,40 @@ func TestSessionMetadataBidirectionalAndDurable(t *testing.T) {
 	}
 }
 
+func TestTerminalSessionMetadataIdempotencySurvivesReload(t *testing.T) {
+	s, id, _ := metadataFixture(t)
+	path := "/api/terminals/fixture-terminal/metadata"
+	metadataRequest := func(body, key string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", s.origin+path, strings.NewReader(body))
+		r.Header.Set("Origin", s.origin)
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Idempotency-Key", key)
+		r.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+		w := httptest.NewRecorder()
+		s.handler().ServeHTTP(w, r)
+		return w
+	}
+	if w := metadataRequest(`{"title":"一次提交"}`, "metadata-1"); w.Code != http.StatusOK {
+		t.Fatalf("first metadata write: %d %s", w.Code, w.Body.String())
+	}
+	record, err := s.mobileCLI.record(s.profile, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revision := record.Revision
+	s.mobileCLI = mobileCLIStore{}
+	if w := metadataRequest(`{"title":"一次提交"}`, "metadata-1"); w.Code != http.StatusOK {
+		t.Fatalf("replayed metadata write: %d %s", w.Code, w.Body.String())
+	}
+	reloaded, err := s.mobileCLI.record(s.profile, id)
+	if err != nil || reloaded.Revision != revision || reloaded.CustomTitle != "一次提交" {
+		t.Fatalf("replay changed durable metadata: revision=%d want=%d title=%q err=%v", reloaded.Revision, revision, reloaded.CustomTitle, err)
+	}
+	if w := metadataRequest(`{"title":"另一项"}`, "metadata-1"); w.Code != http.StatusBadRequest {
+		t.Fatalf("idempotency key reused with another payload: %d %s", w.Code, w.Body.String())
+	}
+}
+
 func TestSessionArchiveClosesBothListsAndRestores(t *testing.T) {
 	for _, fromPhone := range []bool{false, true} {
 		t.Run(map[bool]string{true: "phone", false: "desktop"}[fromPhone], func(t *testing.T) {
