@@ -1818,10 +1818,6 @@ function App() {
       // Ctrl+W are shell commands there, so the workbench must not turn them
       // into address-bar, favorite, or tab-close actions.
       if (event.target.closest?.(".terminal-view")) return;
-      // A focused terminal owns its modifier chords. Ctrl+L, Ctrl+D, and
-      // Ctrl+W are shell commands there, so the workbench must not turn them
-      // into address-bar, favorite, or tab-close actions.
-      if (event.target.closest?.(".terminal-view")) return;
       if (macGuest && !showHome && !desktopOpen && !terminal && event.target.closest?.(".mac-claude-frame")) return;
       let handle;
       if (k === "o") {
