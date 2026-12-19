@@ -5,7 +5,7 @@
 ## 职责边界
 Main 只管流程编排、数据准备与事务提交，不代替 Research/Review 阅读单篇正文细节、撰写研究结论或拍板语义增量。所有节点交接均以两席实际产出的文件为准。派发 Review 时提供 Research 的文件路径，安排其先阅读原始材料并形成自己的理解，再打开研究稿；无需把 Research 的结论预先放入 Review 的任务描述。
 
-每次派发 Agent 前运行 `knowledge.py packet`。这是一个小型确定性上下文组装器，不是新的工作流框架。它将认知传承全文、共同提示词、角色提示词、当前轮输入和上一轮交接材料的路径/哈希写入该席位的 `packets/<role>/context.md`。主机用这个文件调用原生 Agent。Research 完成并写出 `research.md` 后，才生成 Review packet。主机不把所有历史库全文塞进上下文，研究席位按判断需要使用只读查询工具。
+每次派发 Agent 前运行 `knowledge.py packet`。这是一个小型确定性上下文组装器，不是新的工作流框架。它将认知传承全文、共同提示词、角色提示词、当前轮输入、当前分类/上一轮交接的小型控制文件和其余输入的路径/哈希写入该席位的 `packets/<role>/context.md`。主机用这个文件调用原生 Agent。Research 完成并写出 `research.md` 后，才生成 Review packet。主机不把所有历史库全文塞进上下文，研究席位按判断需要使用只读查询工具。
 
 ## 预调查流程
 1. 运行 `prepare-pilot` 准备初始样本目录。

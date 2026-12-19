@@ -6,7 +6,7 @@
 python "$A/knowledge.py" --db "$DB" search '四非|双非' --scope claim
 ```
 
-每一轮派发前先生成两个席位各自的 context packet。packet builder 只做确定性的文件组装和哈希，不调用模型，也不改变数据库。它把认知传承全文、共同提示词、角色提示词、当前输入、上一轮交接（若在 input/ 中）和 Review 可见的 Research 路径放入同一个 `context.md`，主机的原生 Agent 调用使用这个文件作为上下文入口。
+每一轮派发前先生成两个席位各自的 context packet。packet builder 只做确定性的文件组装和哈希，不调用模型，也不改变数据库。它把认知传承全文、共同提示词、角色提示词、当前输入、当前分类、上一轮交接（小型控制文件直接内联，其余文件列出路径和哈希）和 Review 可见的 Research 路径放入同一个 `context.md`，主机的原生 Agent 调用使用这个文件作为上下文入口。
 
 ```sh
 python "$A/knowledge.py" packet --repo "$PWD" --run "$P" \

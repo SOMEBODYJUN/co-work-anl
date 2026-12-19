@@ -15,12 +15,23 @@ import packet
 
 
 class TestPacket(unittest.TestCase):
+    def test_prompt_contract_requires_open_reality_inference(self):
+        common = (ROOT / "prompts/common.md").read_text(encoding="utf-8")
+        pilot = (ROOT / "prompts/pilot_research.md").read_text(encoding="utf-8")
+        review = (ROOT / "prompts/reviewer.md").read_text(encoding="utf-8")
+        self.assertIn("现实过程", common)
+        self.assertIn("开放语义", common)
+        self.assertIn("竞争解释", pilot)
+        self.assertIn("撤回", review)
+
     def test_research_packet_contains_full_cognition_and_input_inventory(self):
         repo = ROOT.parents[1]
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp) / "pilot"
             (run / "input" / "thread").mkdir(parents=True)
             (run / "input.json").write_text(json.dumps({"kind": "pilot", "base": -1}, ensure_ascii=False), encoding="utf-8")
+            (run / "input" / "categories.json").write_text("[{\"name\":\"current category\"}]", encoding="utf-8")
+            (run / "input" / "previous.json").write_text("{\"handoff\":\"previous handoff\"}", encoding="utf-8")
             (run / "input" / "thread" / "thread.md").write_text("真实样本", encoding="utf-8")
             out = run / "packets" / "research"
             result = packet.build(repo, run, "research", "pilot", out)
@@ -29,10 +40,13 @@ class TestPacket(unittest.TestCase):
             self.assertIn((repo / "research/knowledge_transfer/06_现实推断操作.md").read_text(encoding="utf-8"), context)
             self.assertIn("role: research", context)
             self.assertIn("thread/thread.md", context)
+            self.assertIn("current category", context)
+            self.assertIn("previous handoff", context)
             self.assertIn("research.md", context)
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["packet_sha256"], result["packet_sha256"])
             self.assertTrue(any(x["path"].endswith("input.json") for x in manifest["run_files"]))
+            self.assertEqual({x["path"].split("/")[-1] for x in manifest["control_files"]}, {"categories.json", "previous.json"})
 
     def test_review_packet_is_independent_and_synthesis_adds_overlay(self):
         repo = ROOT.parents[1]

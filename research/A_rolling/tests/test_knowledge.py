@@ -55,10 +55,11 @@ class TestKnowledge(unittest.TestCase):
                 k.prepare_pilot(c,2,extended,[remaining],pilot/"input.json")
                 self.assertEqual(len(k.load(extended/"input.json")["threads"]),len(original_plan["threads"])+1)
                 pilot=extended
-                write_run(pilot,{"categories":[{"name":"Fixture category","definition":"Synthetic only"}],"handoff":{"research":"pilot","review":"test","next":"continue"}},True)
+                write_run(pilot,{"categories":[{"name":"Fixture category","definition":"Synthetic only"}],"semantic_records":[{"id":"pilot-open-1","kind":"unmodeled_event","text":"Pilot keeps this event open","source_blocks":["T-0#text:0001"]}],"handoff":{"research":"pilot","review":"test","next":"continue"}},True)
                 (pilot/"experience.md").write_text("Synthetic pilot experience",encoding="utf-8")
                 first=k.commit(c,pilot,True)
                 self.assertEqual(k.round_data(c,0)["artifacts"]["experience.md"],"Synthetic pilot experience")
+                self.assertEqual(k.status(c)["semantic_records"],1)
                 cat=first["categories"][0]
                 p1=d/"K1";self.assertEqual(k.prepare_round(c,p1)["thread"],"T-0")
                 block="T-0#text:0001"
@@ -86,7 +87,7 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.claim_detail(c,cid)["report_version"],2)
                 self.assertEqual(k.claim_detail(c,cid+"@1")["report_version"],1)
                 self.assertEqual(k.observation_detail(c,2)["evidence"],["T-1#text:0001"])
-                self.assertEqual(k.status(c)["semantic_records"],1)
+                self.assertEqual(k.status(c)["semantic_records"],2)
                 self.assertEqual(k.find(c,"unmodeled","semantic")[0]["record_id"],"event-unknown-1")
                 self.assertEqual(k.claim_detail(c,cid)["summary"],"Updated synthetic understanding")
                 self.assertEqual(k.report_detail(c,rid)["version"],2)
