@@ -164,7 +164,10 @@ step bound itself.
    \le\frac{\beta}{1-\kappa}\|x^0\|.
    \tag{C21}
    \]
-   这些结论对每一步的每个完整输出同时成立。
+   These conclusions hold for every complete output at every step.  More
+   generally, if $U$ is open, $0\in U$, and
+   $\beta\|x^0\|/(1-\kappa)<\operatorname{dist}(x^0,X\setminus U)$,
+   then every finite prefix remains in $U$.
 
 ### 证明
 
