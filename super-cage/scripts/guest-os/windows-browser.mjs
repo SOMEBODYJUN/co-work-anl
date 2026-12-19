@@ -1341,7 +1341,11 @@ export function createNativeBrowserService(options = {}) {
       }
       return { ok: true };
     }
-    if (operation === "input-reset") { rfbMask = 0; heldKeys.clear(); rfbPane = undefined; rfbPointer = undefined; pointer = undefined; return { ok: true }; }
+    if (operation === "input-reset") {
+      if (inputOwner) await releaseInput(inputOwner);
+      else { rfbMask = 0; heldKeys.clear(); rfbPane = undefined; rfbPointer = undefined; pointer = undefined; }
+      return { ok: true };
+    }
     if (operation === "input-focus-page") {
       const tab = target(input);
       const geometry = split?.generation ?? tab.geometry;
