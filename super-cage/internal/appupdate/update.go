@@ -32,8 +32,8 @@ import (
 	"github.com/sylvinus/agent-vm/internal/version"
 )
 
-const repository = catalog.Repository
-const releasesURL = catalog.ReleasesURL
+var repository = catalog.Repository
+var releasesURL = catalog.ReleasesURL
 const maxArchive = catalog.MaxArchive
 const metadataTimeout = 2 * time.Minute
 

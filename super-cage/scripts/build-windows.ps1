@@ -121,7 +121,10 @@ try {
     # ScienceFrame.HostVerified); never one alone (TestScienceHostGatesMoveTogether).
     $scienceGo = if ($ScienceHostVerified) { ' -X github.com/sylvinus/agent-vm/internal/workbench.scienceHostVerified=windows' } else { '' }
     $scienceShell = if ($ScienceHostVerified) { 'true' } else { 'false' }
-    $ldflags = "-s -w -X github.com/sylvinus/agent-vm/internal/version.Version=$version -X github.com/sylvinus/agent-vm/internal/version.Stamp=$stamp -X github.com/lima-vm/lima/v2/pkg/version.Version=$limaVersion$scienceGo"
+    $updateRepository = 'sweetcornna/Super-Cage'
+    if ($env:CAGE_CODEX_SANDBOX_PREVIEW -eq '1') { $updateRepository = 'SOMEBODYJUN/co-work-anl' }
+    $updateRepoGo = " -X github.com/sylvinus/agent-vm/internal/appupdate/catalog.Repository=$updateRepository"
+    $ldflags = "-s -w -X github.com/sylvinus/agent-vm/internal/version.Version=$version -X github.com/sylvinus/agent-vm/internal/version.Stamp=$stamp -X github.com/lima-vm/lima/v2/pkg/version.Version=$limaVersion$scienceGo$updateRepoGo"
     Invoke-BuildTool $go @('build', '-trimpath', '-tags', $tags, '-ldflags', $ldflags, '-o', (Join-Path $resources 'cage.exe'), './cmd/cage')
     Invoke-BuildTool (Join-Path $resources 'cage.exe') @('verify-vm-assets')
     Invoke-BuildTool (Join-Path $resources 'cage.exe') @('verify-web-assets')
@@ -207,7 +210,12 @@ try {
         $notices | Copy-Item -Destination $target
     }
     Copy-Item -LiteralPath 'packaging/windows/dependencies.json' -Destination (Join-Path $resources 'dependencies.json')
-    Copy-Item -LiteralPath 'packaging/windows/README.txt' -Destination (Join-Path $app 'README.txt')
+    $readmePath = Join-Path $app 'README.txt'
+    Copy-Item -LiteralPath 'packaging/windows/README.txt' -Destination $readmePath
+    if ($env:CAGE_CODEX_SANDBOX_PREVIEW -eq '1') {
+        $previewReadme = (Get-Content -LiteralPath $readmePath -Raw).Replace('github.com/sweetcornna/Super-Cage', 'github.com/SOMEBODYJUN/co-work-anl')
+        [IO.File]::WriteAllText($readmePath, $previewReadme)
+    }
     Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $app 'LICENSE.txt')
     [IO.File]::WriteAllText((Join-Path $app 'Cage.install-id'), 'io.github.lee-xeo.claude-cage')
     [IO.File]::WriteAllText((Join-Path $app 'version.txt'), $version)

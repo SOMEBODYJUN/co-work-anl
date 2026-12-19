@@ -15,8 +15,15 @@ import (
 
 // Repository is the renamed Super Cage repository. GitHub serves asset URLs
 // under the current name, so download URLs under the old name are not trusted.
-const Repository = "sweetcornna/Super-Cage"
-const ReleasesURL = "https://api.github.com/repos/" + Repository + "/releases?per_page=100"
+// Windows preview builds override this string at link time so the native
+// preview channel, workbench metadata and bundled instructions all identify
+// the same distribution.
+var Repository = "sweetcornna/Super-Cage"
+var ReleasesURL string
+
+func init() {
+	ReleasesURL = "https://api.github.com/repos/" + Repository + "/releases?per_page=100"
+}
 
 // Releases must stay below the limit of every published App that still updates
 // in place.

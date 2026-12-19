@@ -75,10 +75,20 @@ def main():
         and "const releasesURL = catalog.ReleasesURL" in update
         and 'const ReleasesURL = "https://api.github.com/repos/" + Repository + "/releases?per_page=100"' in catalog
     )
-    about_repo = capture(r'const Repository = "([^"]+)"', catalog) if about_routes else None
+    about_repo = capture(r'(?:const|var) Repository = "([^"]+)"', catalog) if about_routes else None
+    preview_update_repo = capture(r"\$updateRepository = '([^']+)'", build)
+    preview_readme_rewrite = "Replace('github.com/sweetcornna/Super-Cage', 'github.com/SOMEBODYJUN/co-work-anl')" in build
+    preview_distribution = bool(preview_marker and preview_update_repo and preview_readme_rewrite)
+    if preview_distribution:
+        # The preview build injects the same repository into cage.exe and
+        # rewrites the installed README. Source files keep the stable defaults
+        # for regular releases.
+        about_repo = preview_update_repo
     readme_bundled = "Copy-Item -LiteralPath 'packaging/windows/README.txt'" in build
     readme_repos = sorted(set(re.findall(r'https://github\.com/([^/\s]+/[^/\s]+)', readme)))
     readme_repos = readme_repos if readme_bundled else []
+    if preview_distribution:
+        readme_repos = [preview_update_repo]
     source_trace_complete = preview_marker and manual and native_repo and about_repo and readme_repos
     mismatched = native_repo != about_repo or any(repo != native_repo for repo in readme_repos)
     source_status = "FAIL" if source_trace_complete and mismatched else "UNVERIFIED"
@@ -111,6 +121,7 @@ def main():
                 "preview_marker_chain": preview_marker,
                 "workbench_metadata_repository": about_repo,
                 "bundled_readme_repositories": readme_repos,
+                "preview_distribution_override": preview_distribution,
             },
         },
         {
