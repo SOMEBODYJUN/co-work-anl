@@ -383,6 +383,10 @@ export function AgentSettings({
 
   const vmRunning = Boolean(status?.vm_running);
   const envReady = Boolean(status?.ready);
+  // The Windows native guest currently exposes only the Claude relay. Generic
+  // Agent install/probe routes are rejected by the backend, so keep the catalog
+  // visible while making the unsupported path explicit and non-clickable.
+  const nativeWindowsUnsupported = status?.guest_system === "windows-11";
   const jobRunning = Boolean(status?.job?.running);
   const isAgentJob = jobRunning && (status?.job?.kind === "agent-install" || status?.job?.kind === "agent-uninstall");
   const busy = jobRunning || submitting;
@@ -624,6 +628,12 @@ export function AgentSettings({
       {!vmRunning && (
         <div className="inline-info">
           <span>当前 Cage 环境尚未启动。启动环境后可一键安装、更新并实时探测客机中的 Agent CLI。</span>
+        </div>
+      )}
+
+      {nativeWindowsUnsupported && (
+        <div className="inline-info" role="status">
+          Windows 原生客机暂不支持 Cage 托管安装通用 Agent CLI。请在客机 PowerShell 中手动安装和登录，Claude 由专用桥接负责。
         </div>
       )}
 
@@ -1150,14 +1160,14 @@ export function AgentSettings({
                   <button
                     type="button"
                     className={isInstalled ? "" : "primary"}
-                    disabled={!envReady || busy || !activeChannel}
+                    disabled={!envReady || busy || !activeChannel || nativeWindowsUnsupported}
                     onClick={() => startInstall(entry)}
                   >
                     {isInstalled ? <RefreshCw size={14} /> : <Download size={14} />}
-                    {source.local ? "重装本地包" : isInstalled ? "更新 / 重装" : "一键官方安装"}
+                    {nativeWindowsUnsupported ? "Windows 客机不支持托管安装" : source.local ? "重装本地包" : isInstalled ? "更新 / 重装" : "一键官方安装"}
                   </button>
                 )}
-                {!isInstalled && source.local && !expandedConfig[spec.id] && (
+                {!nativeWindowsUnsupported && !isInstalled && source.local && !expandedConfig[spec.id] && (
                   // A pin whose program is gone: the guest takes the pinned file or
                   // 恢复官方源, nothing else (the open settings show it in 安装来源).
                   <button type="button" disabled={!envReady || busy} onClick={() => restoreOfficial(entry)}>
@@ -1170,7 +1180,7 @@ export function AgentSettings({
                     账号管理
                   </button>
                 )}
-                {!isInstalled && (
+                {!nativeWindowsUnsupported && !isInstalled && (
                   <button type="button" aria-expanded={Boolean(expandedConfig[spec.id])}
                     onClick={() => void toggleConfig(spec.id)}>
                     <SlidersHorizontal size={14} />
