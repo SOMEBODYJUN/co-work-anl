@@ -9,7 +9,7 @@ const apps = [
   { id: "firefox", name: "Firefox", Icon: Globe2 },
 ];
 
-export function DesktopWorkspace({ active, onSelect, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
+export function DesktopWorkspace({ active, visible = true, onSelect, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
   const [visited, setVisited] = useState(() => new Set([active]));
   const [commands, setCommands] = useState(null);
   const tablist = useRef(null);
@@ -36,7 +36,7 @@ export function DesktopWorkspace({ active, onSelect, onFocusActive, onReleaseKey
     tablist.current?.querySelector('[aria-selected="true"]')?.focus();
   };
 
-  return <div className="desktop-workspace" onKeyDownCapture={focusTabs}>
+  return <div className="desktop-workspace" hidden={!visible} onKeyDownCapture={focusTabs}>
     <header className="chrome desktop-workspace-bar">
       {sidebarCollapsed && <ExpandSidebar onClick={onExpand} />}
       <div className="desktop-workspace-tabs" ref={tablist} role="tablist" aria-label="桌面应用" onKeyDown={switchWithKeyboard}>
@@ -57,7 +57,7 @@ export function DesktopWorkspace({ active, onSelect, onFocusActive, onReleaseKey
     {apps.map(({ id }) => <div key={id} id={`desktop-panel-${id}`} className="desktop-app-panel" role="tabpanel"
       aria-labelledby={`desktop-tab-${id}`} hidden={id !== active}>
       {(id === active || visited.has(id)) && <Suspense fallback={fallback}>
-        {children(id, id === active, commands)}
+        {children(id, visible && id === active, commands)}
       </Suspense>}
     </div>)}
   </div>;

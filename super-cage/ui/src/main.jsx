@@ -132,6 +132,11 @@ function App() {
   const [managementPage, setManagementPage] = useState(() => savedTerminalFocus?.pane ? sessionPanePrefix + savedTerminalFocus.pane : "");
   const [tailnetLogin, setTailnetLogin] = useState(null);
   const [desktopOpen, setDesktopOpen] = useState(false);
+  // Keep a visited desktop mounted across ordinary workbench navigation. The
+  // display session already has a warm retention path, and keeping the React
+  // owner alive prevents Firefox/ChatGPT from rebuilding their toolbar and
+  // losing local focus state every time the user returns to a terminal.
+  const [desktopMounted, setDesktopMounted] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
   const desktopFocusRevision = useRef(0);
   const [firefoxLogin, setFirefoxLogin] = useState({ terminal: "", retry: false });
@@ -337,6 +342,7 @@ function App() {
   useEffect(() => {
     if (storageRecovery) {
       setDesktopOpen(false);
+      setDesktopMounted(false);
       setHome(true);
       setStartRequest(null);
     }
@@ -549,6 +555,7 @@ function App() {
     }
     setSettingsOpen(false);
     setHome(false);
+    setDesktopMounted(true);
     setDesktopOpen(true);
   };
   const openCodexDeviceLogin = async (id, url) => {
@@ -1807,6 +1814,10 @@ function App() {
       }
       // Inside either desktop app, shortcuts belong to the guest window.
       if (desktopOpen && event.target.closest?.(".remote-view")) return;
+      // A focused terminal owns its modifier chords. Ctrl+L, Ctrl+D, and
+      // Ctrl+W are shell commands there, so the workbench must not turn them
+      // into address-bar, favorite, or tab-close actions.
+      if (event.target.closest?.(".terminal-view")) return;
       if (macGuest && !showHome && !desktopOpen && !terminal && event.target.closest?.(".mac-claude-frame")) return;
       let handle;
       if (k === "o") {
@@ -2511,12 +2522,14 @@ function App() {
           <main className={`workspace ${split ? "workspace-split" : ""}`} ref={workspaceBox} hidden={Boolean(managementPage)}
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
-            {!storageRecovery && desktopOpen && (pairedDesktop ? <DesktopWorkspace
-              active={desktopApp} onSelect={app => showDesktop(app)}
+            {!storageRecovery && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
+              active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
               onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
               sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
               {desktopPane}
-            </DesktopWorkspace> : <Suspense fallback={quiet}>{desktopPane(desktopApp, true)}</Suspense>)}
+            </DesktopWorkspace> : <div className="desktop-workspace-host" hidden={!desktopOpen}>
+              <Suspense fallback={quiet}>{desktopPane(desktopApp, desktopOpen)}</Suspense>
+            </div>)}
             {status.environment_update_required && !busy && (
               <div className="environment-update-banner" role="status">
                 <span>{status.environment_update_error || "环境组件需要更新。请先保存编辑器中的文件。"}</span>
