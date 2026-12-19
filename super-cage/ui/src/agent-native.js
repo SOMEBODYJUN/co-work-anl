@@ -132,6 +132,13 @@ export function createAgentNativeConsumer({ api, native, nativeAvailable, getCon
   let running = false;
   let completion;
   let proof;
+  let activeId;
+  const abandonActive = () => {
+    const id = activeId;
+    if (!id || !proof) return;
+    activeId = undefined;
+    void api(`/agent/native/${encodeURIComponent(id)}/abandon`, undefined, undefined, { "X-Cage-Agent-Window": proof }).catch(() => {});
+  };
   const registerWindow = async () => {
     const entry = await native("refreshSession");
     let url;
@@ -151,14 +158,15 @@ export function createAgentNativeConsumer({ api, native, nativeAvailable, getCon
         if (stopped) return;
         const item = await api("/agent/native?consumer=window", undefined, undefined, { "X-Cage-Agent-Window": proof });
         if (item?.id) {
+          activeId = item.id;
           if (stopped) {
-            completion = { id: item.id, body: { error: "桌面窗口已关闭，原生操作未执行。" } };
+            abandonActive();
           } else {
             try {
               const result = await executeAgentNative(item, { native, getContext, storage });
-              completion = { id: item.id, body: { result }, reload: result?.reload_required === true };
+              if (!stopped) completion = { id: item.id, body: { result }, reload: result?.reload_required === true };
             } catch (error) {
-              completion = { id: item.id, body: { error: error?.message || "原生操作未完成，请核对当前窗口。" } };
+              if (!stopped) completion = { id: item.id, body: { error: error?.message || "原生操作未完成，请核对当前窗口。" } };
             }
           }
         }
@@ -167,6 +175,7 @@ export function createAgentNativeConsumer({ api, native, nativeAvailable, getCon
         const pending = completion;
         await api(`/agent/native/${encodeURIComponent(pending.id)}/complete`, pending.body, undefined, { "X-Cage-Agent-Window": proof });
         completion = undefined;
+        if (activeId === pending.id) activeId = undefined;
         if (pending.reload && !stopped) { stopped = true; reload(); }
       }
     } catch (error) {
@@ -181,7 +190,7 @@ export function createAgentNativeConsumer({ api, native, nativeAvailable, getCon
   };
   return {
     start() { if (!stopped) return; stopped = false; void poll(); },
-    stop() { stopped = true; if (timer !== undefined) cancel(timer); },
+    stop() { stopped = true; if (timer !== undefined) cancel(timer); abandonActive(); },
   };
 }
 

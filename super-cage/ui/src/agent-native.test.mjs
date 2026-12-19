@@ -148,14 +148,37 @@ test("two desktop consumers execute a claimed operation once and stopping cancel
   assert.equal(polls, 2);
 });
 
-test("a window stopped while waiting for a claim reports non-execution", async () => {
-  const timers = clock(); let release, actions = 0, body;
+test("a window stopped while waiting for a claim abandons the request", async () => {
+  const timers = clock(); let release, actions = 0, abandoned = false;
   const consumer = consumerForTest({ ...timers, getContext: () => context, storage: storage(), reload: () => {}, nativeAvailable: () => true,
     native: async () => { actions++; },
-    api: async (path, value) => { if (path.includes("consumer=window")) return new Promise(resolve => { release = resolve; }); body = value; return {}; },
+    api: async path => {
+      if (path.includes("consumer=window")) return new Promise(resolve => { release = resolve; });
+      if (path.endsWith("/abandon")) abandoned = true;
+      return {};
+    },
   });
   consumer.start(); await flush(); consumer.stop(); release({ id: "request-1", connection_id: context.connection_id, request: { action: "chooseFolder" } }); await flush();
-  assert.equal(actions, 0); assert.match(body.error, /未执行/); assert.equal(timers.scheduled.length, 0);
+  assert.equal(actions, 0); assert.equal(abandoned, true); assert.equal(timers.scheduled.length, 0);
+});
+
+test("a window stopped during a native action abandons the running lease as unknown", async () => {
+  const timers = clock(); let release; const calls = [];
+  const consumer = consumerForTest({
+    ...timers, getContext: () => context, storage: storage(), reload: () => {}, nativeAvailable: () => true,
+    native: async () => new Promise(resolve => { release = resolve; }),
+    api: async path => {
+      calls.push(path);
+      if (path.includes("consumer=window")) return { id: "request-running", connection_id: context.connection_id, request: { action: "chooseFolder" } };
+      return {};
+    },
+  });
+  consumer.start(); await flush();
+  consumer.stop();
+  release("/chosen/project"); await flush();
+  assert.ok(calls.some(path => path.endsWith("/agent/native/request-running/abandon")));
+  assert.ok(!calls.some(path => path.endsWith("/agent/native/request-running/complete")));
+  assert.equal(timers.scheduled.length, 0);
 });
 
 test("a native registration ticket never goes to a changed origin or starts an action", async () => {

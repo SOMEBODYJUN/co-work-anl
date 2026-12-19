@@ -3,6 +3,7 @@ package workbench
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -38,6 +39,7 @@ func (s *Server) agentNativeRoutes(mux routeRegistrar) {
 	mux.HandleFunc("POST /api/agent/native/window", s.agentNativeWindow)
 	mux.HandleFunc("GET /api/agent/native/{id}", s.agentNative)
 	mux.HandleFunc("POST /api/agent/native/{id}/complete", s.agentNative)
+	mux.HandleFunc("POST /api/agent/native/{id}/abandon", s.agentNative)
 }
 
 func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
@@ -161,6 +163,16 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 				item.Error = "Native action result is unknown because the desktop window stopped reporting progress. Inspect the external effect before retrying."
 				item.Request = nil
 				item.updated = time.Now()
+			}
+			if r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/abandon") {
+				if item.Status == "pending" || item.Status == "running" {
+					item.Status = "unknown"
+					item.Error = "Desktop window stopped before the native action was confirmed. Inspect the external effect before retrying."
+					item.Request = nil
+					item.updated = time.Now()
+				}
+				jsonReply(w, map[string]bool{"ok": true})
+				return
 			}
 			if r.Method == "POST" {
 				if item.Status == "completed" || item.Status == "failed" || item.Status == "unknown" {
