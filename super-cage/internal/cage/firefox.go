@@ -40,6 +40,12 @@ StateDirectory=cage-firefox
 StateDirectoryMode=0700
 RuntimeDirectory=cage-firefox
 RuntimeDirectoryMode=0700
+Slice=cage-browser.slice
+# Firefox belongs to the browser resource budget; a runaway renderer must
+# remain cheaper to reclaim than the terminal/control plane.
+OOMScoreAdjust=250
+OOMPolicy=continue
+KillMode=mixed
 EnvironmentFile=/etc/claude-cage/environment
 UnsetEnvironment=BROWSER PULSE_SERVER CAGE_LANGUAGE
 Environment=HOME=/var/lib/cage-firefox

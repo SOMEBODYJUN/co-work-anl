@@ -202,3 +202,12 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 		})
 	}
 }
+
+func TestFirefoxServiceUsesBrowserResourceBudget(t *testing.T) {
+	components := firefoxComponents()
+	for _, want := range []string{"Slice=cage-browser.slice", "OOMScoreAdjust=250", "OOMPolicy=continue", "KillMode=mixed"} {
+		if !strings.Contains(components, want) {
+			t.Fatalf("Firefox service missing resource boundary %q", want)
+		}
+	}
+}
