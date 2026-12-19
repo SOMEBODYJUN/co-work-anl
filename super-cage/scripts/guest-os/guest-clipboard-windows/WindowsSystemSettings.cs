@@ -20,28 +20,37 @@ internal static class WindowsSystemSettings
         var tag=locale[..^6].Replace('_','-');var culture=CultureInfo.GetCultureInfo(tag);
         _=TimeZoneInfo.FindSystemTimeZoneById(windowsZone!);
         var configPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Cage Guest Bridge",vm.ToString("D"),"guest-config.json");
-        var previous=ProtectedConfig(configPath);
-        var config=JsonNode.Parse(previous) as JsonObject ?? throw new InvalidDataException("settings_config_invalid");
+        var snapshot=ProtectedConfig(configPath);
+        var config=JsonNode.Parse(snapshot) as JsonObject ?? throw new InvalidDataException("settings_config_invalid");
         if(config["network_mode"]?.GetValue<string>()!="packet")throw new InvalidDataException("settings_config_invalid");
         // Existing v1 controllers omit browser_language. Preserve the protected
         // selection during a component update; never derive it from locale.
         var language=settings.Count==4 ? BrowserLanguage(settings) : BrowserLanguage(new JsonObject{["browser_language"]=config["language"]?.DeepClone()});
         config["timezone"]=iana;config["language"]=language;
-        // Publish before applying the OS settings. A failed OS transaction
-        // restores the protected browser configuration as well.
-        PublishConfig(configPath,System.Text.Encoding.UTF8.GetBytes(config.ToJsonString()));
         var script=$"$ErrorActionPreference='Stop';$key='Registry::HKEY_USERS\\{sid}\\Control Panel\\International';if(!(Test-Path -LiteralPath $key)){{throw 'gui_profile_not_loaded'}};$before=Get-ItemProperty -LiteralPath $key;$zone=(Get-TimeZone).Id;$system=(Get-WinSystemLocale).Name;try{{Set-TimeZone -Id '{windowsZone}';Set-ItemProperty -LiteralPath $key -Name LocaleName -Value '{culture.Name}';Set-ItemProperty -LiteralPath $key -Name Locale -Value '{culture.LCID:X8}';Set-WinSystemLocale -SystemLocale '{culture.Name}'}}catch{{Set-TimeZone -Id $zone;Set-ItemProperty -LiteralPath $key -Name LocaleName -Value $before.LocaleName;Set-ItemProperty -LiteralPath $key -Name Locale -Value $before.Locale;Set-WinSystemLocale -SystemLocale $system;throw}}";
         var start=new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),@"System32\WindowsPowerShell\v1.0\powershell.exe")){UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true};
         foreach(var argument in new[]{"-NoLogo","-NoProfile","-NonInteractive","-Command","-"})start.ArgumentList.Add(argument);
         try
         {
             using var process=Process.Start(start) ?? throw new InvalidDataException("settings_apply_failed");
-            using var cancel=token.Register(()=>{try{process.Kill(true);}catch{}});
             var output=process.StandardOutput.BaseStream.CopyToAsync(Stream.Null,token);var errors=process.StandardError.BaseStream.CopyToAsync(Stream.Null,token);
-            await process.StandardInput.WriteLineAsync(script);process.StandardInput.Close();await process.WaitForExitAsync(token);await Task.WhenAll(output,errors);
+            await process.StandardInput.WriteLineAsync(script);process.StandardInput.Close();
+            // Do not kill PowerShell merely because the host request was
+            // canceled.  Killing it between Set-TimeZone and Set-WinSystemLocale
+            // bypasses the script's rollback catch and leaves Windows half
+            // changed.  A bounded, non-cancelable wait lets the transaction
+            // finish or roll back; only a hung process is terminated.
+            using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            try { await process.WaitForExitAsync(deadline.Token); }
+            catch (OperationCanceledException) { try { process.Kill(true); } catch {} throw new InvalidDataException("settings_apply_timeout"); }
+            await Task.WhenAll(output,errors);
             if(process.ExitCode!=0)throw new InvalidDataException("settings_apply_failed");
+            // Publish the browser configuration only after the OS transaction
+            // has committed.  If the relay is interrupted, the old config is
+            // retained and the next pending-start repair can safely retry it.
+            PublishConfig(configPath,System.Text.Encoding.UTF8.GetBytes(config.ToJsonString()));
         }
-        catch { PublishConfig(configPath,previous);throw; }
+        catch { throw; }
     }
 
     internal static string BrowserLanguage(JsonObject settings)

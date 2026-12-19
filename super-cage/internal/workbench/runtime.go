@@ -917,14 +917,25 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 			return errors.New(message)
 		}
 	}
+	windowsSettingsChanged := windowsGuestSettingsChanged(old, v.Config)
+	windowsSettingsApplied := false
 	if changed {
-		if s.windowsGuest != nil && wasReady && (old.Timezone != v.Config.Timezone || old.Locale != v.Config.Locale) {
+		if s.windowsGuest != nil && !s.windowsGuest.Remote() && windowsSettingsChanged {
+			// Keep a durable marker until the guest has acknowledged the exact
+			// host configuration.  It also lets a later cold start repair a
+			// guest that was interrupted halfway through the platform update.
+			if err := s.markWindowsSettingsPending(); err != nil {
+				return err
+			}
+		}
+		if s.windowsGuest != nil && wasReady && !s.windowsGuest.Remote() && windowsSettingsChanged {
 			if err := s.closeProxyGate("正在应用 Windows 系统设置，外网等待重新检查"); err != nil {
 				return err
 			}
 			if err := s.applyWindowsGuestSettings(s.operationContext(), v.Config); err != nil {
 				return err
 			}
+			windowsSettingsApplied = true
 		}
 		if err := s.resumeNetworkIntentAt(resumeVersion); err != nil {
 			return err
@@ -979,6 +990,11 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 			}
 			return fmt.Errorf("设置已保存，环境尚未恢复就绪。请核对客机状态后重试启动：%w", err)
 		}
+		if windowsSettingsApplied {
+			_ = s.clearWindowsSettingsPending()
+		}
+	} else if windowsSettingsApplied {
+		_ = s.clearWindowsSettingsPending()
 	}
 	return nil
 }

@@ -875,6 +875,7 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 	s.clientPresenceViewLocked(view)
 	if s.windowsGuest != nil {
 		view["guest_system"] = guestos.Windows11
+		view["windows_settings_pending"] = s.windowsSettingsPending()
 		if s.windowsGuest.Remote() {
 			view["guest_system"] = "windows-remote"
 			view["workspace"] = s.windowsState.Home

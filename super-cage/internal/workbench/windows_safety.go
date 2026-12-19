@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/sylvinus/agent-vm/internal/cage"
 	"github.com/sylvinus/agent-vm/internal/diagnostics"
@@ -153,7 +155,14 @@ func (s *Server) windowsBoundaryInput(root, private, shared, challenge string, i
 }
 
 func (s *Server) applyWindowsGuestSettings(ctx context.Context, cfg cage.Config) error {
-	cmd, err := guestos.WindowsRelayCommand(ctx, s.profile, "network-settings")
+	// The guest transaction has its own bounded lifetime.  Passing the job
+	// context directly would make exec.CommandContext kill the relay halfway
+	// through PowerShell, defeating its rollback block and leaving a partial
+	// Windows region.  The caller still observes ctx.Err() after this bounded
+	// operation and keeps the pending marker for a safe retry.
+	applyCtx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	cmd, err := guestos.WindowsRelayCommand(applyCtx, s.profile, "network-settings")
 	if err != nil {
 		return err
 	}
@@ -175,6 +184,33 @@ func (s *Server) applyWindowsGuestSettings(ctx context.Context, cfg cage.Config)
 		return errors.New("Windows 客机系统设置未得到完成确认")
 	}
 	return nil
+}
+
+const windowsSettingsPendingName = "windows-settings-pending.json"
+
+// The marker is deliberately separate from config.json.  config.json is the
+// host's desired state; this file records that a stopped or interrupted guest
+// still needs to acknowledge it.  A cold start consumes it only after the
+// authenticated relay reports success.
+func (s *Server) markWindowsSettingsPending() error {
+	return writePrivate(filepath.Join(s.profile, windowsSettingsPendingName), map[string]string{"state": "pending"})
+}
+
+func (s *Server) clearWindowsSettingsPending() error {
+	err := os.Remove(filepath.Join(s.profile, windowsSettingsPendingName))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	return err
+}
+
+func (s *Server) windowsSettingsPending() bool {
+	_, err := os.Stat(filepath.Join(s.profile, windowsSettingsPendingName))
+	return err == nil
+}
+
+func windowsGuestSettingsChanged(old, next cage.Config) bool {
+	return old.Timezone != next.Timezone || old.Locale != next.Locale || old.BrowserLanguage != next.BrowserLanguage
 }
 
 func windowsGuestSettingsInput(cfg cage.Config) map[string]string {

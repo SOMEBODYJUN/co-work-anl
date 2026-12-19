@@ -463,6 +463,14 @@ export function SettingsPanel({
                   <h3>时区与语言</h3>
                   <p>这些设置作用于 Codex Cage 内的系统、CLI 和浏览器。</p>
                 </div>
+                {status.windows_settings_pending && (
+                  <div className="inline-info" role="status">
+                    <Clock3 size={16} />
+                    <span>
+                      Windows 客机当前未运行；已保存的时区、系统区域和网页语言将在下次启动客机时同步并确认。
+                    </span>
+                  </div>
+                )}
                 {!draft.auto_timezone && !draft.auto_language && (
                   <p className="field-help">
                     时区和语言将使用下方手动选择的值。所有出口仍须查询国家或地区，确认不属于中国大陆；静态 IP 和不限地区也不能跳过此检查。
@@ -544,9 +552,9 @@ export function SettingsPanel({
                   </div>
                 )}
                 <label>
-                  系统语言
+                  系统区域与格式
                   <InlineSelect
-                    aria-label="系统语言"
+                    aria-label="系统区域与格式"
                     value={draft.locale}
                     disabled={draft.auto_language}
                     onValueChange={(next) => update("locale", next)}
@@ -610,7 +618,7 @@ export function SettingsPanel({
                   </InlineSelect>
                 </label>
                 <p className="footnote">
-                  网页仍可按自己的规则选择语言。工作台界面使用中文。
+                  此项修改客机的系统区域格式和进程区域，不会切换 Windows 壳的显示语言、键盘布局或输入法。网页语言单独由下方选项控制；工作台界面使用中文。
                 </p>
               </>
             )}

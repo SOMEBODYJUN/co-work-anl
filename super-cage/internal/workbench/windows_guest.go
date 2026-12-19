@@ -399,6 +399,18 @@ func (s *Server) startWindowsGuest() error {
 	if err != nil {
 		return err
 	}
+	// A region or browser-language edit made while the guest was stopped is
+	// durable on the host, but cannot be sent over the relay until this point.
+	// Apply it before opening the network gate so the first safety read observes
+	// the same timezone, locale and browser language as the saved config.
+	if !s.windowsGuest.Remote() && s.windowsSettingsPending() {
+		if err := s.applyWindowsGuestSettings(s.operationContext(), cfg); err != nil {
+			return err
+		}
+		if err := s.clearWindowsSettingsPending(); err != nil {
+			return err
+		}
+	}
 	proxy, err := managedproxy.Load(s.profile)
 	if err != nil {
 		return err
