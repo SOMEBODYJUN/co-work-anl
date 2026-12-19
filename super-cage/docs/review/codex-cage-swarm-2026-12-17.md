@@ -249,6 +249,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-REMOTE-WINDOWS-REGION-UNSUPPORTED-01`：区域设置页对远程 Windows 客机仍显示通用的时区和系统语言控件，但远程 Windows profile 明确禁止 `network-settings` 操作。用户保存后会得到失败提示，或者配置写入而客机实际区域没有变化，随后安全 gate 持续无法通过。证据在 `ui/src/settings.jsx:460-611`、`internal/workbench/runtime.go:920-928`、`internal/workbench/windows_safety.go:155-169`、`internal/guestos/windows_profile.go:124-133`。验收应让远程 Windows 入口明确显示不可用边界，或提供真实的远程区域设置路径。
 
+`UX-REMOTE-WINDOWS-TAILNET-UNSUPPORTED-01`：远程 Windows 浏览器对所有 `/tailnet` 操作直接返回“功能尚未接通”，但工作台仍暴露通用 Tailscale API 和入口，指南也没有标明远程 Windows 限制。用户会看到可操作的 Tailscale 面板，点击后只得到通用失败，无法判断是网络问题还是平台不支持。证据在 `scripts/guest-os/windows-remote-browser.mjs:41-46`、`internal/workbench/native_routes.go:21-26,33-36`、`docs/guide/tailscale.md:17`。验收应在远程 Windows 工作流中隐藏入口或明确显示平台能力边界。
+
 `UX-WINDOWS-SYSTEM-LANGUAGE-MISLABEL-01`：设置页把 locale 选项命名为“系统语言”，但 Windows 客机实现只修改时区、用户区域格式和 system locale，没有修改 Windows 壳的显示语言、Preferred UI Languages 或键盘布局。用户会以为 Windows 界面和输入法也会切换，实际只改变区域格式和部分进程区域。证据在 `ui/src/settings.jsx:546-577`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:17-33`。验收应改成明确的“系统区域/格式”语义，或实现完整的显示语言与输入法切换。
 
 `WIN-SETTINGS-PENDING-APPLY-01`：Windows 客机停止时修改时区或区域设置只写入主机配置，不会调用客机 `network-settings`，下次启动也没有补应用路径。安全探针会读到旧的 active timezone/locale，设置匹配失败并保持 gate 关闭，界面没有待应用提示。证据在 `internal/workbench/runtime.go:921-957`、`internal/workbench/windows_safety.go:155-169`、启动路径 `internal/workbench/windows_guest.go:359-416`。验收应覆盖客机已停止时编辑设置、下一次启动、检查失败和恢复，明确禁止编辑、保存为待应用或启动时先同步。
@@ -264,6 +266,40 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `ACCOUNT-DEFAULT-CACHE-EPOCH-01`：Agent、Codex 和 Claude 的默认登录探针缓存按 agent 和 20 秒 TTL 复用，却没有绑定账户 unlock epoch。账户锁定、重新解锁或切换默认身份后，普通面板读取可能继续显示旧 subject、email、套餐和额度，通用 Agent 列表也会把旧身份继续标成 detected。证据在 `internal/workbench/agent_accounts.go:375-393`、`internal/workbench/codex_accounts.go:220-250`、`internal/workbench/claude_accounts.go:62-89`、账户 epoch 取消在 `internal/workbench/account_store.go:220-232`。验收应覆盖锁定、重新解锁、切换默认登录和 20 秒内打开账号面板，确认缓存按 epoch 失效。
 
 `ACCOUNT-LOCK-ACTIVE-JOB-01`：账户锁定只取消账户 epoch 和清除密钥，没有取消 job manager 中已经运行的代理刷新、节点选择、订阅或其他账户相关长作业。代理 mutation 通过后台作业使用独立的 operation context，锁定后仍可能继续改写 managed proxy、订阅和 gate 状态，甚至在用户认为账户已锁定时重新打开外网。证据在 `internal/workbench/account_device.go:129-151`、`internal/workbench/account.go:159-160`、`internal/workbench/proxy.go:141-155,191`、`internal/workbench/jobs.go:121-147`、`internal/workbench/jobs_service.go:68-74`。验收应在代理作业各阶段锁定账户，确认作业取消、回滚或保持 gate closed，并且不会继续写入账户关联状态。
+
+`ACCOUNT-LOCK-TAILNET-ACCESS-01`：账户锁定只取消本地账户 epoch、清除密钥和浏览器 vault，不会停止已启用的 `cage-tailnet` 子进程、tsnet SSH listener、HTTP proxy 或已有 Tailnet 连接。工作台 API 会返回锁定状态，但直接的 Tailnet 对端仍可能通过已建立的 100.x 访问 SSH 或代理，锁定语义与远程可达性分裂。证据在 `internal/workbench/account_device.go:129-151`、`internal/workbench/account.go:159-160`、Tailscale 运行路径和 `server.go` 的账户门禁。验收应明确锁定是否撤销 Tailnet peer、listener、proxy 和已有连接，并在锁定后逐项做远端连接负对照。
+
+`TAILNET-LOGOUT-PERSIST-FAIL-01`：Tailscale logout 先完成远端 Logout 并设置 `Enabled=false`，随后保存设置；保存失败时直接返回，没有停止子进程、清理 SSH 配置或撤销 listener。内存中的连接仍可能继续运行，下一次浏览器重启还可能按旧设置自动启动。证据在 `tools/tailnet/main.go:284-300`。验收应注入持久化失败，确认 logout 仍然 fail-closed 地停止传输和清理本地访问配置。
+
+`TAILNET-KEY-REUSE-CROSS-ACCOUNT-01`：Tailscale logout 保留本地 SSH key 配置，重新连接另一 Tailscale 账号后，旧账号曾授权的外部 SSH key 仍可访问同一环境。这个便利行为没有清晰的账号切换提示，形成跨账号权限保留。证据在 `tools/tailnet/main.go:284-300`、`docs/guide/tailscale.md`。验收应覆盖退出账号、连接另一账号和旧 key 的访问，明确清理、重新确认或显著提示语义。
+
+`ORCA-RESET-IDENTITY-FAKE-SUCCESS-01`：Orca 身份重置调用 guest runtime 的 `serve reset-identity` 时忽略非零返回和异常，始终返回 `ok:true`，Go 层随即清空本地配对 ID 并回 200。服务端身份未重置而本机显示成功，后续配对、恢复和锁定行为会进入不一致状态。证据在 `internal/cage/agent-runtime.py:7801-7819`、`internal/workbench/orca.go:1179-1194`。验收应注入 reset 失败和服务不可用，确保本机状态与客机实际身份一致。
+
+`ORCA-RESET-STALE-HOST-ENV-01`：Orca 打开环境只按 endpoint 查找已有 host environment，没有校验 server identity 或 device ID。身份重置只清 config ID，旧的 Orca Desktop 环境和凭据仍可按相同 loopback endpoint 被复用，用户看到“重置后重新打开”却继续进入旧身份。证据在 `internal/workbench/orca.go:973-996`。验收应覆盖身份重置、同 endpoint 重建和旧配对凭据，确保 reset 后必须重新建立身份。
+
+`ORCA-STOP-RUNINTENT-LOSS-01`：Orca stop/uninstall 先清除持久 RunIntent，再执行客机停止。停止失败、端口错误或回执丢失时服务可能仍在运行，但重启和锁定恢复不会再恢复它。证据在 `internal/workbench/orca.go:890-908`。验收应覆盖 stop 失败、回执丢失、重启和锁定，保持运行意图直到停止结果明确。
+
+`T3-RUNINTENT-ERROR-STATE-01`：T3 Code guest stop 成功后，清除 RunIntent 写盘失败仍返回错误，服务已经停止但磁盘仍保留运行意图，下次恢复会误启动。Magpie 配置转换也存在先停服务、保存失败后旧 RunWorkspace 留在盘上的同类状态分裂。证据在 `internal/workbench/t3code.go:683-702` 及 Magpie 配置转换路径。验收应覆盖停机成功、持久化失败和下次恢复，确保运行状态与持久意图一致。
+
+`T3-EXTERNAL-URL-QUERY-01`：T3 external/direct URL 校验对带 query 的 URL 使用完整字符串补斜杠，`https://host/app?token=x` 会变成 `https://host/app?token=x/`，把路径分隔符写入 query，改变 token 或路径语义。证据在 `internal/workbench/t3code.go:72-90`。验收应覆盖带 query、fragment、端口和尾斜杠的受控外部 URL。
+
+`CLAUDE-DESKTOP-UNINSTALL-MISSING-01`：Claude Desktop 只有 install、update、start、stop 路径，没有卸载 endpoint 或 RemoveScript。用户无法从 Cage 完整移除已安装组件，升级失败或账号切换后会留下旧应用和旧状态。证据在 `internal/workbench/claude_desktop.go:77-80`。验收应覆盖安装、更新失败、停止、卸载和重新安装的完整生命周期。
+
+`ORCA-AUTO-TUNNEL-PORT-STALE-01`：Orca 自动隧道端口一旦分配就持久化，后续即使其他进程占用该端口，自动模式也不会重新选择端口，启动直接返回地址已占用。证据在 `internal/workbench/orca.go:242-253`。验收应覆盖进程占用旧端口、重启、force repair 和端口释放，自动模式应重新选择可用端口并更新状态。
+
+`ORCA-FORCE-REPAIR-DUPLICATE-01`：Orca force repair 忽略 `RemoveEnvironment` 错误后继续添加新环境，旧环境条目可能仍然存在，响应却报告成功，后续打开和配对会看到重复或陈旧的 host environment。证据在 `internal/workbench/orca.go:991-996`。验收应注入删除失败，确认修复失败可见且不会新增重复环境。
+
+`CLAUDE-DESKTOP-LAUNCH-RACE-01`：Claude Desktop deep-link helper 只检查 scheme 和 systemd active，未校验 keyring-ready、app.pid 或同一 service InvocationID。服务停止/重启竞争时可能启动第二个 Claude 实例，或连接到旧的未授权会话。证据在 `internal/cage/claude-desktop-open.sh:5-9`，对照 `chatgpt-desktop-open.sh:10-53`。验收应覆盖应用关闭、重启、旧实例残留和账号锁定。
+
+`TOOL-TAB-ORIGIN-REUSE-01`：T3 Code 和 Magpie 复用浏览器标签时只按 origin 判断，不验证配置的 base path 或具体应用身份。共享 origin 的不同外部 URL/应用可能激活错误的旧标签，用户看到工具入口切换成功却进入另一项目或另一应用。证据在 `internal/workbench/t3code.go:903-923`、`internal/workbench/magpie.go:871-874`。验收应覆盖同 origin 不同 path、不同工具和多个项目的标签复用。
+
+`T3-UNINSTALL-MISSING-01`：T3 Code 面板提供更新/重装入口，但 backend 只支持 config、install、open、start、stop、restart，没有卸载 endpoint 或清理脚本。用户无法完整移除组件、旧端口和旧运行状态，重装前只能依赖覆盖安装。证据在 `internal/workbench/agent_access.go` 的 T3 路由和 `internal/workbench/t3code.go` 生命周期路径。验收应覆盖安装、更新失败、停止、卸载、清理和重新安装。
+
+`TOOLS-UPDATE-RUNNING-BINARY-STALE-01`：T3 Code、Magpie 和 Orca 的更新/重装作业只替换磁盘 binary、脚本或 current symlink，没有停止或重启已经运行的 guest 进程。状态读取新版本文件，实际服务仍执行旧版本，UI 会同时显示“新版本 + Running”，兼容性修复也要等用户手动重启才生效。证据在 `internal/workbench/t3code.go`、`magpie.go`、`orca.go` 的 install/status 路径。验收应覆盖运行中更新、版本显示、进程路径和更新后的自动重启策略。
+
+`AGENT-SCHEDULER-STALE-SELECT-01`：Agent 调度池残留无效 `SelectedAccountID` 时，`chooseAgentAccount` 把找不到的索引强制变成 0，exhaust/manual 路径会静默从池首账号开始分配。用户移除或切换账号后，新终端可能被路由到未选择的账号，造成额度、登录身份和任务归属错误。证据在 `internal/workbench/agent_scheduler.go:520-604`、`internal/workbench/agent_accounts.go:1105`。验收应覆盖删除当前账号、恢复旧配置和新建终端，遇到陈旧选择应回退到明确默认策略或显示冲突。
+
+`AGENT-ACCOUNT-REMOVE-GUEST-SCHEDULE-STALE-01`：移除 Agent 账号后，主机 roster 立即删除并异步发布 guest schedule。guest 暂时不可达时发布失败没有重试，也不清理旧 manifest/shims，客机仍可能保留已移除 OAuth 账号的候选和凭据，后续 shell 自动调度继续使用旧账号。证据在 `internal/workbench/agent_accounts.go:1355-1379`、`internal/workbench/agent_launch.go:386-390`。验收应覆盖移除后客机断线、重启、重新连接和下一次自动启动，确认 guest 侧撤销最终收敛。
 
 `NATIVE-ACTION-PAGEHIDE-01`：原生 Agent 消费者在 `pagehide` 时只把 `stopped` 设为真并取消轮询计时器，已经进入 `executeAgentNative` 的操作没有取消信号。窗口关闭、导航或宿主切换后，选文件、上传、设备操作等副作用仍会继续执行并尝试提交完成回执，用户已经看不到结果，队列可能长期停在 running 或进入未知状态。证据在 `ui/src/agent-native.js:149-205`、`internal/workbench/agent_native.go:117-163`。验收应覆盖页面关闭、窗口崩溃和连接切换时的在途原生动作，明确取消、未知结果或可安全重试的状态。
 
@@ -354,6 +390,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `UX-REMOTE-KEYS-SWITCH-RELEASE-01`：Linux/Debian 客机远程输入控制器在隐藏、切换浏览器/Firefox/终端或销毁 RemoteView 时，`guest-keys.stop()` 只清空本地 `down` 状态和重复计时器，没有为仍按下的键发送 keyUp。按住 Ctrl、Shift 或 Alt 切走后，客机 X server 仍保留 key-down，回来后普通字符继续带着错误修饰键，直到显示连接重建。证据在 `ui/src/guest-keys.mjs:48-53`、`ui/src/views.jsx:90-101`。验收应覆盖按住修饰键切换 Chromium、Firefox、终端和隐藏后返回，确认每个仍按下的键都收到释放事件。
 
 `UX-AGENT-LOGIN-443-ROUTE-01`：终端登录链接正则允许 OAuth 主机显式写 `:443`，但 `isAgentLoginLink` 又把任何显式端口判为无效，于是同一个安全的 HTTPS 443 登录链接回退到 `window.open`。Windows WebView2 宿主的 NewWindowRequested 路径不会创建 Cage 标签，用户点击后看不到登录页。证据在 `ui/src/terminal-login-link.mjs:105-150`、`ui/src/views.jsx:422-470`、`desktop/windows/MainWindow.cs:253-260`。验收应覆盖带端口和不带端口的 Agent OAuth 链接，统一进入受控登录标签或显示明确失败状态。
+
+`WIN-BROWSER-LOGIN-TTL-01`：Windows 客机浏览器的临时登录 context 固定 15 分钟后直接关闭，没有给工作台发送过期状态或保留恢复入口。Google MFA、账号恢复或研究站点登录超过 15 分钟时，登录页和输入内容会消失，用户必须重新开始登录。证据在 `scripts/guest-os/windows-browser.mjs:1420-1426`、`internal/cage/browser-login.mjs:133-140`。验收应覆盖登录超过 TTL、MFA 等待、回到工作台和重新打开登录，显示即将过期或提供安全续期。
 
 `UX-TERMINAL-INACTIVE-KEEPALIVE-01`：工作台保持所有终端标签挂载，非活动终端仍按前台可见页面发送 25 秒 keepalive，直到隐藏 120 秒才暂停。watchdog 只看浏览器文档的 `visibilityState`，没有使用终端 pane 的 `visible` 状态。多个终端来回切换时，非活动流继续接收输出、写入 xterm 并占用带宽和 CPU。证据在 `ui/src/main.jsx:2510-2555`、`ui/src/views.jsx:537-550,651-703`。验收应覆盖多个终端、浏览器和编辑器切换，确认非活动终端进入有界暂停并在回到前台后可靠恢复。
 
