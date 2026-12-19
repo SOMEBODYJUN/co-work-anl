@@ -370,6 +370,12 @@ internal static class WindowsCliRpc
         var plain=Path.Combine(folder,".credentials.json");var encrypted=Path.Combine(folder,"credentials.dpapi");
         lock(Gate)
         {
+            // A killed relay cannot run Release.Dispose. Treat a plaintext
+            // file left by a previous process as stale before admitting a new
+            // lease, seal it again, and remove the cleartext. Active leases
+            // in this process are protected by the per-folder counter.
+            if (Active.GetValueOrDefault(folder)==0 && File.Exists(plain))
+                SealPlaintext(layout, account, plain, encrypted);
             if(!File.Exists(plain)&&File.Exists(encrypted))
             {
                 var restored=Pairing.Crypt(PrivateData(encrypted,layout.Sandbox),GuestContext.VM,GuestContext.SID+":cli:"+layout.Profile+":"+account,false);
@@ -377,7 +383,24 @@ internal static class WindowsCliRpc
             }
             Active[folder]=Active.GetValueOrDefault(folder)+1;
         }
-        return new Release(()=>{lock(Gate){if(--Active[folder]!=0)return;Active.Remove(folder);if(File.Exists(plain)){var bytes=PrivateData(plain,layout.Sandbox);try{var sealedBytes=Pairing.Crypt(bytes,GuestContext.VM,GuestContext.SID+":cli:"+layout.Profile+":"+account,true);var temporary=encrypted+"."+Guid.NewGuid().ToString("N");using(var file=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None)){file.Write(sealedBytes);file.Flush(true);}File.Move(temporary,encrypted,true);File.Delete(plain);}finally{CryptographicOperations.ZeroMemory(bytes);}}}});
+        return new Release(()=>{lock(Gate){if(--Active[folder]!=0)return;Active.Remove(folder);if(File.Exists(plain))SealPlaintext(layout, account, plain, encrypted);}});
+    }
+    private static void SealPlaintext(Layout layout,string account,string plain,string encrypted)
+    {
+        var bytes=PrivateData(plain,layout.Sandbox);
+        try
+        {
+            var sealedBytes=Pairing.Crypt(bytes,GuestContext.VM,GuestContext.SID+":cli:"+layout.Profile+":"+account,true);
+            var temporary=encrypted+"."+Guid.NewGuid().ToString("N");
+            try
+            {
+                using(var file=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None)){file.Write(sealedBytes);file.Flush(true);}
+                File.Move(temporary,encrypted,true);
+                File.Delete(plain);
+            }
+            finally { if(File.Exists(temporary))File.Delete(temporary); }
+        }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
     }
     private sealed class Release(Action action):IDisposable{private Action? close=action;public void Dispose()=>Interlocked.Exchange(ref close,null)?.Invoke();}
     private sealed class PrefixStream(Stream inner,byte[] prefix):Stream

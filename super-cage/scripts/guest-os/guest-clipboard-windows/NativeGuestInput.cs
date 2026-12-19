@@ -57,17 +57,17 @@ internal sealed class NativeInputCoordinator(Func<InputStroke, bool> inject)
             validate();
         }
     }
-    internal void Close(Lease lease) { lock(sync) { lease.Closed = true; Release(lease); } }
-    internal void Reset(Lease lease) { lock(sync) { lease.Resetting = true; Release(lease); } }
+    internal void Close(Lease lease) { lock(sync) { lease.Closed = true; Release(lease, force: true); } }
+    internal void Reset(Lease lease) { lock(sync) { lease.Resetting = true; Release(lease, force: true); } }
     internal void ReleaseInputs(Lease lease,InputStroke[] strokes){lock(sync){foreach(var stroke in strokes)if(lease.Pressed.ContainsKey(stroke.Press))lease.Releasing.Add(stroke.Press);Release(lease);}}
-    internal void Retry() { lock(sync) foreach(var lease in leases.Where(l => l.Closed || l.Resetting || l.Releasing.Count>0).ToArray()) Release(lease); }
-    internal void CloseAll() { lock(sync) foreach(var lease in leases.ToArray()) { lease.Closed = true; Release(lease); } }
-    private void Release(Lease lease)
+    internal void Retry() { lock(sync) foreach(var lease in leases.Where(l => l.Closed || l.Resetting || l.Releasing.Count>0).ToArray()) Release(lease, force: lease.Closed || lease.Resetting); }
+    internal void CloseAll() { lock(sync) foreach(var lease in leases.ToArray()) { lease.Closed = true; Release(lease, force: true); } }
+    private void Release(Lease lease, bool force = false)
     {
         foreach(var item in lease.Pressed.Where(item=>lease.Closed||lease.Resetting||lease.Releasing.Contains(item.Key)).ToArray())
         {
             if(owners[item.Key].Count > 1) { Forget(lease, item.Key); continue; }
-            try { if(item.Value() && inject(item.Key with { Up = true })) Forget(lease, item.Key); }
+            try { if((force || item.Value()) && inject(item.Key with { Up = true })) Forget(lease, item.Key); }
             catch { /* Keep the successful down until this GUI can release it. */ }
         }
         if(lease.Pressed.Count == 0)
@@ -91,6 +91,10 @@ internal static class NativeGuestInput
     internal static NativeInputCoordinator.Lease OpenLease() => State.Open();
     internal static void CloseLease(NativeInputCoordinator.Lease lease) => State.Close(lease);
     internal static void ResetLease(NativeInputCoordinator.Lease lease) => State.Reset(lease);
+    // Session lock, fast user switching, and sleep must release physical input
+    // immediately. The normal release predicate may reject a stale target, so
+    // this path forces key/button-up events before invalidating every lease.
+    internal static void ResetAll() => State.CloseAll();
     internal static void ReleaseInputs(NativeInputCoordinator.Lease lease,InputStroke[] strokes)=>State.ReleaseInputs(lease,strokes);
     internal static bool PressedKey(ushort key) => State.KeyHeld(key);
     internal static int PressedButtons(NativeInputCoordinator.Lease lease) => State.Buttons(lease);

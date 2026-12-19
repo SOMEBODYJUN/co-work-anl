@@ -55,7 +55,7 @@ internal sealed class ClipboardAgent : Control
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x031D) Tick(); // WM_CLIPBOARDUPDATE
-        if (m.Msg == 0x02B1) { Interlocked.Increment(ref sessionEpoch); Tick(); }
+        if (m.Msg == 0x02B1) { NativeGuestInput.ResetAll(); Interlocked.Increment(ref sessionEpoch); Tick(); }
         base.WndProc(ref m);
     }
     protected override void Dispose(bool disposing)
@@ -153,7 +153,11 @@ internal sealed class ClipboardAgent : Control
     {
         if (DateTime.UtcNow >= nextCacheCheck) { nextCacheCheck = DateTime.UtcNow.AddSeconds(1); CollectCopies(); }
         var available = SessionGuard.Available();
-        if (available != lastAvailable) { Interlocked.Increment(ref sessionEpoch); lastAvailable = available; Publish(Protocol.PublicHello(Hello())); }
+        if (available != lastAvailable)
+        {
+            if (!available) NativeGuestInput.ResetAll();
+            Interlocked.Increment(ref sessionEpoch); lastAvailable = available; Publish(Protocol.PublicHello(Hello()));
+        }
         if (!available) selectionCopy?.Cancel();
         if (!available || !seeded || subscriber == null || reading) return;
         var sequence = GetClipboardSequenceNumber();
