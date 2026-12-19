@@ -895,6 +895,24 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 	}
 	s.mu.Unlock()
 	changed := old != v.Config || oldPrefs.AutoTimezone != v.Preferences.AutoTimezone || oldPrefs.AutoLanguage != v.Preferences.AutoLanguage
+	var oldProxy *managedproxy.Store
+	if changed {
+		if proxy, proxyErr := managedproxy.Load(s.profile); proxyErr == nil {
+			oldProxy = &proxy
+		} else if old.RequireManagedProxy(s.profile) == nil {
+			return fmt.Errorf("无法保存代理配置回滚快照: %w", proxyErr)
+		}
+	}
+	stoppedForApply := false
+	rollbackAfterStop := func(cause error) error {
+		if !stoppedForApply {
+			return cause
+		}
+		if restoreErr := s.rollbackAppliedProfile(old, oldPrefs, oldProxy); restoreErr != nil {
+			return fmt.Errorf("%w；旧配置恢复失败，环境保持停止状态: %v", cause, restoreErr)
+		}
+		return fmt.Errorf("%w；旧配置已恢复，环境保持停止状态，请重新启动", cause)
+	}
 	if changed && validate && old.RequireManagedProxy(s.profile) == nil {
 		s.setMessage("正在验证新出口，现有环境保持运行…")
 		loc, e := probeEnvironmentLocation(s.operationContext(), v.Config, v.Preferences)
@@ -949,6 +967,7 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 		if err = s.stopEnvironment(); err != nil {
 			return err
 		}
+		stoppedForApply = true
 	}
 	// A project is a live directory grant in the same VM, never a lifecycle change.
 	if v.Preferences.Workspace != "" && s.vmRunning() {
@@ -963,11 +982,10 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 		err = writePrivate(s.configPath, v.Config)
 	}
 	if err != nil {
-		return err
+		return rollbackAfterStop(err)
 	}
 	if err = writePrivate(filepath.Join(s.profile, "workbench.json"), v.Preferences); err != nil {
-		_ = writePrivate(s.configPath, old)
-		return err
+		return rollbackAfterStop(err)
 	}
 	s.mu.Lock()
 	s.preferences = v.Preferences
@@ -997,6 +1015,30 @@ func (s *Server) apply(v savedProfile, validate bool) error {
 		_ = s.clearWindowsSettingsPending()
 	}
 	return nil
+}
+
+// rollbackAppliedProfile restores every persisted file changed by apply after
+// the environment was stopped. Leaving config, proxy state and preferences at
+// different generations would make the next start use a mixed profile. The
+// environment stays stopped when restoration fails so it cannot reopen with an
+// unverified combination.
+func (s *Server) rollbackAppliedProfile(old cage.Config, oldPrefs Preferences, oldProxy *managedproxy.Store) error {
+	var failures []error
+	if err := writePrivate(s.configPath, old); err != nil {
+		failures = append(failures, err)
+	}
+	if err := writePrivate(filepath.Join(s.profile, "workbench.json"), oldPrefs); err != nil {
+		failures = append(failures, err)
+	}
+	if oldProxy != nil {
+		if err := oldProxy.Save(s.profile); err != nil {
+			failures = append(failures, err)
+		}
+	}
+	s.mu.Lock()
+	s.preferences = oldPrefs
+	s.mu.Unlock()
+	return errors.Join(failures...)
 }
 
 // Interface recovery uses the ordinary cancellable job queue. Location changes

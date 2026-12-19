@@ -2,8 +2,12 @@ package workbench
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -55,6 +59,52 @@ func TestWorkbenchRestoreScopeKeepsUnstartedAndIndependentOrca(t *testing.T) {
 				t.Fatalf("cancelled or independent service touched: starts=%d status=%d port probe=%t", starts, statusCalls, checkedPort)
 			}
 		})
+	}
+}
+
+func TestRollbackAppliedProfileRestoresConfigProxyAndPreferences(t *testing.T) {
+	s := testServer(t)
+	oldConfig := cage.DefaultConfig()
+	oldPrefs := s.preferences
+	oldProxy := managedproxy.Store{
+		Version: 1, Port: 17896, Auth: strings.Repeat("a", 48), Revision: "old", Selected: "node-old",
+		Sources: []managedproxy.Source{{ID: "source-old", Nodes: []managedproxy.Node{{ID: "node-old"}}}},
+	}
+	if err := writePrivate(s.configPath, oldConfig); err != nil {
+		t.Fatal(err)
+	}
+	if err := writePrivate(filepath.Join(s.profile, "workbench.json"), oldPrefs); err != nil {
+		t.Fatal(err)
+	}
+	if err := oldProxy.Save(s.profile); err != nil {
+		t.Fatal(err)
+	}
+	if err := writePrivate(s.configPath, cage.Config{DNSURL: "https://changed.invalid"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writePrivate(filepath.Join(s.profile, "workbench.json"), Preferences{Workspace: "changed"}); err != nil {
+		t.Fatal(err)
+	}
+	changedProxy := oldProxy
+	changedProxy.Selected = "node-new"
+	if err := changedProxy.Save(s.profile); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.rollbackAppliedProfile(oldConfig, oldPrefs, &oldProxy); err != nil {
+		t.Fatal(err)
+	}
+	gotConfig, err := loadConfig(s.configPath)
+	if err != nil || !reflect.DeepEqual(gotConfig, oldConfig) {
+		t.Fatalf("config was not restored: err=%v got=%+v", err, gotConfig)
+	}
+	var gotPrefs Preferences
+	b, err := os.ReadFile(filepath.Join(s.profile, "workbench.json"))
+	if err != nil || json.Unmarshal(b, &gotPrefs) != nil || !reflect.DeepEqual(gotPrefs, oldPrefs) {
+		t.Fatalf("preferences were not restored: err=%v got=%+v", err, gotPrefs)
+	}
+	gotProxy, err := managedproxy.Load(s.profile)
+	if err != nil || !reflect.DeepEqual(gotProxy, oldProxy) {
+		t.Fatalf("proxy store was not restored: err=%v got=%+v", err, gotProxy)
 	}
 }
 
