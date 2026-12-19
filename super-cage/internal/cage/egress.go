@@ -53,6 +53,48 @@ func (e *Egress) Allows(network string, dst netip.AddrPort) bool {
 	return network == "tcp" && dst.Addr().Unmap().Is4() && e.public.Allows(network, dst)
 }
 
+// DialPublicContext is used by host-controlled subscription downloads. It
+// resolves a hostname through the same proxied DoH path, rejects private
+// answers, and then pins the connection to the checked IPv4 address. This
+// keeps a guest subscription URL from asking the upstream proxy to resolve a
+// private host on its behalf.
+func (e *Egress) DialPublicContext(ctx context.Context, network, addr string) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil || host == "" || port == "" {
+		return nil, errors.New("invalid public subscription address")
+	}
+	if literal, err := netip.ParseAddr(host); err == nil {
+		if !egressPublicIPv4(literal) {
+			return nil, errors.New("subscription destination must use a public IPv4 address")
+		}
+		return e.DialContext(ctx, network, net.JoinHostPort(literal.String(), port))
+	}
+	query := new(dns.Msg)
+	query.SetQuestion(dns.Fqdn(host), dns.TypeA)
+	answer, err := e.ExchangeDNS(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	for _, record := range answer.Answer {
+		a, ok := record.(*dns.A)
+		if !ok {
+			continue
+		}
+		ip, ok := netip.AddrFromSlice(a.A)
+		if !ok || !egressPublicIPv4(ip) {
+			continue
+		}
+		return e.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+	}
+	return nil, errors.New("subscription hostname has no public IPv4 address")
+}
+
+func egressPublicIPv4(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	return ip.Is4() && ip.IsGlobalUnicast() && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsLinkLocalUnicast() &&
+		!netip.MustParsePrefix("100.64.0.0/10").Contains(ip) && !netip.MustParsePrefix("198.18.0.0/15").Contains(ip)
+}
+
 type bufferedConn struct {
 	net.Conn
 	reader *bufio.Reader

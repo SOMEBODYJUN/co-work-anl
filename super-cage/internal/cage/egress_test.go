@@ -318,3 +318,24 @@ func TestProxyHostnameCannotUseHostResolver(t *testing.T) {
 		t.Fatal("proxy hostname must not trigger bootstrap DNS")
 	}
 }
+
+func TestDialPublicRejectsLiteralPrivateSubscriptionDestination(t *testing.T) {
+	var connections atomic.Int32
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		connections.Add(1)
+		http.Error(w, "unexpected private subscription", http.StatusBadGateway)
+	}))
+	defer proxy.Close()
+	cfg := DefaultConfig()
+	cfg.ProxyURL = proxy.URL
+	e, err := NewEgress(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.DialPublicContext(context.Background(), "tcp", "192.168.1.10:443"); err == nil {
+		t.Fatal("private subscription destination was accepted")
+	}
+	if connections.Load() != 0 {
+		t.Fatal("private subscription destination reached the proxy")
+	}
+}
