@@ -269,6 +269,33 @@ func TestCodexAccountLoadCombinesPhoneAndManagedService(t *testing.T) {
 	}
 }
 
+func TestCodexAccountRemovalRefreshesGuestPhoneSupervisor(t *testing.T) {
+	s, project, guest := newCodexFixture(t)
+	id := strings.Repeat("a", 24)
+	if err := s.saveCodexAccounts(codexAccountList{Accounts: []codexAccount{codexFixture(id, "a@example.test")}}); err != nil {
+		t.Fatal(err)
+	}
+	// The send RPC has returned, but the detached supervisor is already live
+	// in the guest. The host owner cache intentionally starts empty here to
+	// exercise the removal-time guest refresh.
+	guest.reply("discover", []any{map[string]any{
+		"thread_id": uuid.NewString(), "account": id, "connection": uuid.NewString(),
+		"workspace": guestPath(project), "running": true, "active": true, "owner": "phone",
+	}})
+	s.mobileCLI.codexOwner = nil
+	s.mobileCLI.catalog = nil
+	w := request(s, "POST", "/api/codex-accounts", s.origin, `{"action":"remove","id":"`+id+`"}`, true)
+	if w.Code != http.StatusConflict {
+		t.Fatalf("removed account while guest supervisor was live: %d %s", w.Code, w.Body.String())
+	}
+	if list, err := s.loadCodexAccounts(); err != nil || len(list.Accounts) != 1 {
+		t.Fatalf("account was removed after guest refresh: %+v %v", list, err)
+	}
+	if calls := guest.calls("discover"); len(calls) == 0 {
+		t.Fatal("account removal did not refresh guest Codex owners")
+	}
+}
+
 func TestCodexAccountPanelUpdatesAndRemoval(t *testing.T) {
 	s := testServer(t)
 	a := strings.Repeat("a", 24)

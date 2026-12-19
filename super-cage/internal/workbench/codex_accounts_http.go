@@ -351,6 +351,11 @@ func (m *codexAccountManager) resetGuestCaches() {
 	m.loginNotice = ""
 	m.launchPublished = ""
 	m.mu.Unlock()
+	m.launchMu.Lock()
+	// A guest restart or account lock invalidates the manifest acknowledgement.
+	// Keep the dirty bit until a fresh guest write succeeds.
+	m.launchDirty = true
+	m.launchMu.Unlock()
 }
 
 func (m *codexAccountManager) claim(id string) *claudeRefresh {
@@ -544,6 +549,40 @@ func (s *Server) runCodexRefresh(parent context.Context, id string, finished boo
 	return err
 }
 
+// refreshCodexPhoneLoadForRemoval re-reads the guest's connection state before
+// deleting an account. A detached phone supervisor starts after the send RPC
+// returns, so the host's in-memory owner map may still say idle. Discovery is
+// the guest-side admission view and observes that supervisor while remove holds
+// s.op, which prevents a new send from racing the deletion.
+func (s *Server) refreshCodexPhoneLoadForRemoval() error {
+	if !s.codexGuestSupported() {
+		return nil
+	}
+	s.mu.Lock()
+	ready := s.ready && !s.closing
+	s.mu.Unlock()
+	// An offline environment cannot answer the guest probe. Keep the existing
+	// offline behaviour and rely on the host reservations in that state.
+	if !ready {
+		return nil
+	}
+	paths, err := s.projectPaths()
+	if err != nil {
+		return errors.New("暂时无法核对运行中的 Codex 会话，请恢复环境后重试")
+	}
+	granted := make(map[string]bool, len(paths))
+	for _, path := range paths {
+		granted[path] = true
+	}
+	if _, err := s.mobileCLI.summaries(s.profile, granted, false); err != nil {
+		return errors.New("暂时无法核对运行中的 Codex 会话，请稍后重试")
+	}
+	if err := s.discoverCodexConversations(s.lifetimeContext(), paths); err != nil {
+		return errors.New("暂时无法核对运行中的 Codex 会话，请稍后重试")
+	}
+	return nil
+}
+
 // Terminal admission holds op through publication, so a removed account can
 // never receive a terminal that was already being prepared for it.
 func (s *Server) removeCodexAccount(id string) error {
@@ -554,6 +593,9 @@ func (s *Server) removeCodexAccount(id string) error {
 		return errors.New("环境正在处理其他操作，请稍后重试")
 	}
 	defer s.op.Unlock()
+	if err := s.refreshCodexPhoneLoadForRemoval(); err != nil {
+		return err
+	}
 	if s.activeServiceAccounts("codex")[id] > 0 || s.mobileCLI.codexPhoneLoad()[id] > 0 {
 		return errors.New("请先停止使用此账号的托管服务，再移除账号")
 	}
