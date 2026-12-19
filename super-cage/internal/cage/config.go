@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -75,8 +76,15 @@ func (c Config) Validate() error {
 		return errors.New("proxy must use http, https or socks5")
 	}
 	// The proxy endpoint itself must not require the host DNS resolver.
-	if net.ParseIP(u.Hostname()) == nil {
+	proxyIP, proxyErr := netip.ParseAddr(u.Hostname())
+	if proxyErr != nil {
 		return errors.New("proxy endpoint must be a numeric IP address; DNS bootstrap is not allowed")
+	}
+	// Cage guest data is deliberately IPv4-only. Keep the upstream control
+	// socket on the same measured address family so an IPv6 proxy cannot
+	// silently become an unobserved escape path during reconnect or renewal.
+	if !proxyIP.Unmap().Is4() {
+		return errors.New("proxy endpoint must use an IPv4 address")
 	}
 	p, err := strconv.Atoi(u.Port())
 	if err != nil || p < 1 || p > 65535 {

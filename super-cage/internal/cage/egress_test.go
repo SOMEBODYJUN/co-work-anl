@@ -319,6 +319,14 @@ func TestProxyHostnameCannotUseHostResolver(t *testing.T) {
 	}
 }
 
+func TestProxyIPv6EndpointIsRejectedByIPv4OnlyPolicy(t *testing.T) {
+	c := DefaultConfig()
+	c.ProxyURL = "socks5://[2001:db8::1]:1080"
+	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "IPv4") {
+		t.Fatalf("IPv6 proxy endpoint was accepted: %v", err)
+	}
+}
+
 func TestDialPublicRejectsLiteralPrivateSubscriptionDestination(t *testing.T) {
 	var connections atomic.Int32
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
