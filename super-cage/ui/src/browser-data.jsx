@@ -5,6 +5,7 @@ import { Modal } from "./modal";
 import { InlineSelect } from "./inline-select";
 import { EmptyState } from "./drawings";
 import { BrowserCookies } from "./browser-cookies";
+import { formatDateTime } from "./session-time.mjs";
 import { autoLine, builtInNote, categories, categoryMeta, formatBytes, formatCount, groupByDay, hostOf, isLoopbackSite, keptBy, keptCoverage, keptDomain, privateCategories, ranges, relativeVisit, resultLine, siteOfURL, sorts, timeLabel } from "./browser-data-state.mjs";
 import "./browser-data.css";
 
@@ -31,19 +32,24 @@ let capability = null;
 // error to show and retry, not a reason to switch screens.
 const legacyReasons = ["server", "update", "platform", "unavailable"];
 const usesLegacy = value => Boolean(value && !value.available && legacyReasons.includes(value.reason));
-async function loadCapability() {
-  if (capability && Date.now() - capability.at < 60_000) return capability.value;
+async function loadCapability(cacheKey) {
+  if (capability && capability.key === cacheKey && Date.now() - capability.at < 60_000) return capability.value;
   let value;
   try { value = await data({ mode: "capabilities" }); }
   catch (error) { value = { available: false, reason: error.status === 404 ? "server" : "error", message: error.message }; }
-  if (value.reason !== "error") capability = { value, at: Date.now() };
+  if (value.reason !== "error") capability = { key: cacheKey, value, at: Date.now() };
   return value;
 }
-function useCapability() {
-  const [value, setValue] = useState(capability && Date.now() - capability.at < 60_000 ? capability.value : null);
+function useCapability(cacheKey = "disconnected") {
+  const [value, setValue] = useState(capability && capability.key === cacheKey && Date.now() - capability.at < 60_000 ? capability.value : null);
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => { let live = true; loadCapability().then(next => { if (live) setValue(next); }); return () => { live = false; }; }, [attempt]);
-  return [value, () => { setValue(null); setAttempt(attempt + 1); }];
+  useEffect(() => {
+    let live = true;
+    setValue(null);
+    loadCapability(cacheKey).then(next => { if (live) setValue(next); });
+    return () => { live = false; };
+  }, [attempt, cacheKey]);
+  return [value, () => { setValue(null); setAttempt(previous => previous + 1); }];
 }
 
 function Unavailable({ value, onRetry, onClose }) {
@@ -185,7 +191,7 @@ const loopback = ["localhost", "127.0.0.1"];
 const loopbackWarning = "本机地址包含 Super Cage 内置页面，清除后文件编辑器用浏览器菜单的“恢复编辑器”重新进入，Claude Science 需要重新打开。";
 
 // ── One site's data: storage, cookies (the former cookie manager) ─────────
-function SiteDetail({ site, session = "normal", settings, onSettings, onBack, onCleared, compact = false }) {
+function SiteDetail({ site, session = "normal", settings, onSettings, onBack, onCleared, compact = false, timeZone }) {
   const [page, setPage] = useState(0), [query, setQuery] = useState(""), [revision, setRevision] = useState(0);
   const [detail, setDetail] = useState(null), [error, setError] = useState(""), [value, setValue] = useState(null);
   const [busy, setBusy] = useState(false), [confirm, setConfirm] = useState(false), [notice, setNotice] = useState("");
@@ -246,7 +252,7 @@ function SiteDetail({ site, session = "normal", settings, onSettings, onBack, on
           <button className="text-button" disabled={busy} onClick={() => value?.key === item.key ? setValue(null) : cookie(item.key, "value")}>{value?.key === item.key ? "隐藏值" : "查看值"}</button>
           <button className="icon-button" aria-label={`删除 Cookie ${item.name}`} disabled={busy || item.partitionKeyOpaque}
             title={item.partitionKeyOpaque ? "此分区 Cookie 不可单独删除，请清除此网站数据" : "删除此 Cookie"} onClick={() => cookie(item.key, "delete")}><Trash2 size={14} /></button></div>
-        <div className="bd-cookie-meta">{item.domain} · 路径 {item.path} · {formatBytes(item.size)} · {item.session ? "会话结束时过期" : `过期：${new Date(item.expires * 1000).toLocaleString("zh-CN")}`}
+        <div className="bd-cookie-meta">{item.domain} · 路径 {item.path} · {formatBytes(item.size)} · {item.session ? "会话结束时过期" : `过期：${formatDateTime(item.expires, timeZone)}`}
           {item.secure && " · Secure"}{item.httpOnly && " · HttpOnly"}{item.sameSite && ` · SameSite=${item.sameSite}`}
           {(item.partitionKey || item.partitionKeyOpaque) && ` · 分区：${item.partitionKey?.topLevelSite || "不透明"}`}</div>
         {value?.key === item.key && <pre className="bd-cookie-value">{value.value || "（空值）"}</pre>}
@@ -482,8 +488,8 @@ function ResetDialog({ onClose, onStarted }) {
 }
 
 // ── The settings section: 隐私与网站数据 ──────────────────────
-export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClose, timeZone }) {
-  const [available, retry] = useCapability();
+export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClose, timeZone, capabilityKey = "disconnected" }) {
+  const [available, retry] = useCapability(capabilityKey);
   const [view, setView] = useState(() => takePendingPrivacyView());
   const [site, setSite] = useState(null);
   const { settings, setSettings, error: settingsError, retry: retrySettings } = useSettings();
@@ -496,8 +502,8 @@ export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClo
   useEffect(() => { if (view === "kept") document.getElementById("bd-kept")?.scrollIntoView({ block: "start" }); }, [view, settings]);
   if (!available) return <p className="bd-loading">正在读取浏览器能力…</p>;
   if (!available.available && !usesLegacy(available)) return <Unavailable value={available} onRetry={retry} />;
-  if (!available.available) return <LegacyPrivacy tab={tab} tabs={tabs} onInternal={onInternal} onClose={onClose} reason={available.reason} />;
-  if (site) return <SiteDetail site={site.site} session={site.session} settings={settings} onSettings={setSettings} onBack={() => setSite(null)} />;
+  if (!available.available) return <LegacyPrivacy tab={tab} tabs={tabs} onInternal={onInternal} onClose={onClose} reason={available.reason} timeZone={timeZone} />;
+  if (site) return <SiteDetail site={site.site} session={site.session} settings={settings} onSettings={setSettings} onBack={() => setSite(null)} timeZone={timeZone} />;
   if (view === "sites") return <SiteList tabs={tabs} settings={settings} onSettings={setSettings} onOpen={(name, session) => setSite({ site: name, session })} onBack={() => setView("")} timeZone={timeZone} />;
   if (view === "history") return <HistoryView onOpenPage={onOpenPage} onBack={() => setView("")} timeZone={timeZone} />;
   return <div className="bd-privacy">
@@ -527,7 +533,7 @@ export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClo
 }
 
 // The earlier privacy section, for servers and guests without browser data.
-function LegacyPrivacy({ tab, tabs, onInternal, onClose, reason }) {
+function LegacyPrivacy({ tab, tabs, onInternal, onClose, reason, timeZone }) {
   const [session, setSession] = useState("normal");
   const privateTab = tabs.find(item => item.incognito && !item.login);
   const cookieTab = session === "private" && privateTab ? privateTab : tab;
@@ -535,7 +541,7 @@ function LegacyPrivacy({ tab, tabs, onInternal, onClose, reason }) {
     {reason === "update" && <p className="inline-info"><RefreshCw size={14} /><span>更新环境组件后，可在这里按时间清除浏览数据、管理网站数据和浏览记录。</span></p>}
     <div className="browser-setting-row"><div><h3>Cookie 与登录状态</h3><p>普通会话与无痕会话分别管理。</p></div>
       <InlineSelect aria-label="Cookie 浏览会话" value={session} onValueChange={setSession}><option value="normal">普通会话</option><option value="private" disabled={!privateTab}>无痕会话</option></InlineSelect></div>
-    <BrowserCookies key={cookieTab.id} tab={cookieTab} onClose={onClose} />
+    <BrowserCookies key={cookieTab.id} tab={cookieTab} onClose={onClose} timeZone={timeZone} />
     <div className="browser-settings-links"><button onClick={() => onInternal("permissions")}><ExternalLink size={15} />网站权限</button><button onClick={() => onInternal("clear")}><ExternalLink size={15} />清除普通会话浏览数据</button></div>
   </>;
 }
@@ -575,22 +581,22 @@ function SitePopover({ tab, anchor, onClose }) {
   </Modal>;
 }
 
-function SiteDialog({ tab, onClose }) {
-  const [available] = useCapability();
+function SiteDialog({ tab, onClose, capabilityKey = "disconnected", timeZone }) {
+  const [available] = useCapability(capabilityKey);
   const site = siteOfURL(tab?.url), session = tab?.incognito ? "private" : "normal";
   const [settings, setSettings] = useState(null);
   useEffect(() => { loadSettings().then(setSettings, () => {}); }, []);
   return <Modal title="Cookie 和网站数据" wide onClose={onClose} footer={<button className="compact" onClick={() => { onClose(); openBrowserData({ view: "privacy", section: "sites" }); }}>所有网站的数据<ChevronRight size={14} /></button>}>
     <div className="modal-body bd-site-dialog" data-browser-dialog>
-      {!available ? <p className="bd-loading">正在读取…</p> : !available.available ? <BrowserCookies tab={tab} onClose={onClose} /> :
-        <SiteDetail site={site} session={session} settings={settings} onSettings={setSettings} compact />}
+      {!available ? <p className="bd-loading">正在读取…</p> : !available.available ? <BrowserCookies tab={tab} onClose={onClose} timeZone={timeZone} /> :
+        <SiteDetail site={site} session={session} settings={settings} onSettings={setSettings} compact timeZone={timeZone} />}
     </div>
   </Modal>;
 }
 
 // Opened by the launcher with a request: clear, site, popover or reset.
-export default function BrowserDataApp({ request, onClose, tabs = [], onInternal, onVault, timeZone }) {
-  const [available, retry] = useCapability();
+export default function BrowserDataApp({ request, onClose, tabs = [], onInternal, onVault, timeZone, capabilityKey = "disconnected" }) {
+  const [available, retry] = useCapability(capabilityKey);
   const tab = request.tab;
   useEffect(() => {
     if (usesLegacy(available) && request.view === "clear") { onClose(); onInternal?.("clear"); }
@@ -599,7 +605,7 @@ export default function BrowserDataApp({ request, onClose, tabs = [], onInternal
     if (available?.available && (request.view === "site" || request.view === "popover") && !siteOfURL(tab?.url)) { onClose(); openBrowserData({ view: "privacy", section: "sites" }); }
   }, [available]);
   if (available && !available.available && !usesLegacy(available)) return <Unavailable value={available} onRetry={retry} onClose={onClose} />;
-  if (request.view === "site") return available && (siteOfURL(tab?.url) || !available.available) && !(request.fallback && !available.available) ? <SiteDialog tab={tab} onClose={onClose} /> : null;
+  if (request.view === "site") return available && (siteOfURL(tab?.url) || !available.available) && !(request.fallback && !available.available) ? <SiteDialog tab={tab} onClose={onClose} capabilityKey={capabilityKey} timeZone={timeZone} /> : null;
   if (!available?.available) return null;
   if (request.view === "clear") return <ClearDialog tab={tab} tabs={tabs} preset={request.preset} onClose={onClose} onInternal={onInternal} onVault={onVault} />;
   if (request.view === "popover" && siteOfURL(tab?.url)) return <SitePopover tab={tab} anchor={request.anchor} onClose={onClose} />;
