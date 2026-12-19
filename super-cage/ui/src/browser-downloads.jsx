@@ -26,6 +26,7 @@ export function useDownloadNotifications(
   downloads = [],
   onStatus,
   uploading = false,
+  canPrompt = true,
 ) {
   const previous = useRef(new Map());
   const mountedAt = useRef(Date.now());
@@ -55,6 +56,7 @@ export function useDownloadNotifications(
       if (
         nativeAvailable() &&
         !uploading &&
+        canPrompt &&
         observed.current.has(item.id) &&
         !prompted.current.has(item.id) &&
         (item.state === "saved" ||
@@ -69,7 +71,7 @@ export function useDownloadNotifications(
       }
     }
     previous.current = new Map(downloads.map((item) => [item.id, { state: item.state, openError: item.openError }]));
-  }, [downloads, uploading]);
+  }, [downloads, uploading, canPrompt]);
 }
 
 // With the Cage window hidden nobody can answer a file request, and polling

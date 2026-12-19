@@ -519,7 +519,11 @@ function App() {
   const desktopFiles = useDesktopFiles(Boolean(status?.ready && desktopAvailable), notify, desktopOpen && desktopApp !== "firefox" && !settingsOpen && !managementPage && !storageRecovery && windowVisible, windowVisible);
   const chatgptDirectoryOpen = desktopOpen && desktopApp === "chatgpt" && desktopFiles.uploads.some((request) => request.directory);
   const downloads = [...(browser.downloads || []), ...desktopFiles.downloads];
-  useDownloadNotifications(downloads, notify, Boolean(browser.uploads?.length || desktopFiles.uploads.length));
+  // A native Save As dialog is a user-visible focus change. Keep completed
+  // downloads queued while the user is in Firefox, ChatGPT, a terminal,
+  // settings, or a hidden Cage window, then prompt on return to a browser pane.
+  const canPromptDownload = browserShown && current?.kind !== "terminal" && windowVisible;
+  useDownloadNotifications(downloads, notify, Boolean(browser.uploads?.length || desktopFiles.uploads.length), canPromptDownload);
   const refreshSettings = async () => {
     const results = await Promise.allSettled([api("/settings"), api("/proxy")]);
     if (results[0].status === "fulfilled") setSettings(results[0].value);
