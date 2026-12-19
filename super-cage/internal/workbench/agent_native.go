@@ -15,6 +15,7 @@ type agentNativeItem struct {
 	Result     json.RawMessage `json:"result,omitempty"`
 	Error      string          `json:"error,omitempty"`
 	created    time.Time
+	updated    time.Time
 }
 type agentNativeWindowProof struct {
 	until      time.Time
@@ -26,6 +27,8 @@ type agentNativeQueue struct {
 	items   []*agentNativeItem
 	windows map[string]agentNativeWindowProof
 }
+
+const agentNativeRunningLease = 15 * time.Minute
 
 // This queue belongs to the window listener, not the selected workload. It
 // invokes the exact installed native bridge, including its platform checks.
@@ -82,6 +85,12 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 				item.Error = "Desktop did not claim this request in time. No native action was executed."
 				item.Request = nil
 			}
+			if item.Status == "running" && !item.updated.IsZero() && now.Sub(item.updated) > agentNativeRunningLease {
+				item.Status = "unknown"
+				item.Error = "Native action result is unknown because the desktop window stopped reporting progress. Inspect the external effect before retrying."
+				item.Request = nil
+				item.updated = now
+			}
 			if now.Sub(item.created) < 30*time.Minute {
 				kept = append(kept, item)
 			}
@@ -99,7 +108,7 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Read or finish outstanding native requests before submitting more", 409)
 			return
 		}
-		item := &agentNativeItem{ID: randomToken()[:24], Request: append(json.RawMessage(nil), in.Request...), Connection: in.Connection, Status: "pending", created: now}
+		item := &agentNativeItem{ID: randomToken()[:24], Request: append(json.RawMessage(nil), in.Request...), Connection: in.Connection, Status: "pending", created: now, updated: now}
 		q.items = append(q.items, item)
 		w.WriteHeader(http.StatusAccepted)
 		jsonReply(w, item)
@@ -132,6 +141,7 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 					continue
 				}
 				item.Status = "running"
+				item.updated = time.Now()
 				jsonReply(w, item)
 				return
 			}
@@ -146,8 +156,14 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 				item.Error = "Desktop did not claim this request in time. No native action was executed."
 				item.Request = nil
 			}
+			if item.Status == "running" && !item.updated.IsZero() && time.Since(item.updated) > agentNativeRunningLease {
+				item.Status = "unknown"
+				item.Error = "Native action result is unknown because the desktop window stopped reporting progress. Inspect the external effect before retrying."
+				item.Request = nil
+				item.updated = time.Now()
+			}
 			if r.Method == "POST" {
-				if item.Status == "completed" || item.Status == "failed" {
+				if item.Status == "completed" || item.Status == "failed" || item.Status == "unknown" {
 					jsonReply(w, map[string]bool{"ok": true})
 					return
 				}
@@ -169,6 +185,7 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 				if in.Error != "" {
 					item.Status = "failed"
 				}
+				item.updated = time.Now()
 				jsonReply(w, map[string]bool{"ok": true})
 				return
 			}

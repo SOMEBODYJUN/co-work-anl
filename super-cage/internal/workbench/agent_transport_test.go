@@ -344,3 +344,43 @@ func TestAgentNativeWindowProofBindsConnection(t *testing.T) {
 		t.Fatalf("wrong connection completed native request: %d %s", wrong.Code, wrong.Body.String())
 	}
 }
+
+func TestAgentNativeRunningRequestExpiresAsUnknown(t *testing.T) {
+	s := agentTestController(t)
+	proof := "native-running-proof"
+	now := time.Now()
+	item := &agentNativeItem{ID: "native-running", Connection: "local", Status: "running", created: now.Add(-agentNativeRunningLease - time.Minute), updated: now.Add(-agentNativeRunningLease - time.Minute)}
+	s.agentNativeQueue.mu.Lock()
+	s.agentNativeQueue.items = []*agentNativeItem{item}
+	s.agentNativeQueue.windows = map[string]agentNativeWindowProof{proof: {until: now.Add(time.Hour), connection: "local"}}
+	s.agentNativeQueue.mu.Unlock()
+
+	r := httptest.NewRequest("GET", s.origin+"/api/agent/native/"+item.ID, nil)
+	r.Header.Set("Origin", s.origin)
+	r.Header.Set(connectionHeader, "local")
+	r.Header.Set("X-Cage-Agent-Window", proof)
+	r.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+	w := httptest.NewRecorder()
+	s.handler().ServeHTTP(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("unknown native request status = %d, body = %s", w.Code, w.Body.String())
+	}
+	var got agentNativeItem
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Status != "unknown" || !strings.Contains(got.Error, "unknown") {
+		t.Fatalf("running request was not made explicitly unknown: %+v", got)
+	}
+	complete := httptest.NewRequest("POST", s.origin+"/api/agent/native/"+item.ID+"/complete", strings.NewReader(`{"result":{"late":true}}`))
+	complete.Header.Set("Origin", s.origin)
+	complete.Header.Set("Content-Type", "application/json")
+	complete.Header.Set(connectionHeader, "local")
+	complete.Header.Set("X-Cage-Agent-Window", proof)
+	complete.AddCookie(&http.Cookie{Name: s.cookieName(), Value: s.session})
+	late := httptest.NewRecorder()
+	s.handler().ServeHTTP(late, complete)
+	if late.Code != http.StatusOK {
+		t.Fatalf("late completion should be acknowledged without rewriting unknown: %d %s", late.Code, late.Body.String())
+	}
+}
