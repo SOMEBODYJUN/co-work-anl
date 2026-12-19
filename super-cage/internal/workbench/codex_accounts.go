@@ -196,6 +196,26 @@ func (r codexGuestSnapshot) subject() string {
 	return ""
 }
 
+// Identity-owned fields must never survive a logout or an identity change.
+// Keep the roster row and a user-provided label so the account can be signed
+// in again, while clearing values that belong to the old subject.
+func clearCodexIdentity(a *codexAccount) {
+	if a == nil {
+		return
+	}
+	if a.Label == a.Email {
+		a.Label = ""
+	}
+	a.Email = ""
+	a.Organization = ""
+	a.Plan = ""
+	a.Quota = nil
+	a.CheckedAt = 0
+	a.UsageCheckedAt = 0
+	a.UsageStatus = ""
+	a.UsageChecking = false
+}
+
 // Never attach a previous identity's quota to a new identity, and never let a
 // second account record count the same subscription twice.
 func (list codexAccountList) observe(id string, observed codexGuestSnapshot, now time.Time) error {
@@ -206,11 +226,13 @@ func (list codexAccountList) observe(id string, observed codexGuestSnapshot, now
 	a.CheckedAt = now.Unix()
 	email := observed.email()
 	if email == "" {
+		clearCodexIdentity(a)
 		a.Status = "signed_out"
 		return nil
 	}
 	organization := strings.TrimSpace(observed.Organization)
 	if a.Email != "" && (!strings.EqualFold(a.Email, email) || a.Organization != organization) {
+		clearCodexIdentity(a)
 		a.Status = "changed"
 		return nil
 	}

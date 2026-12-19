@@ -691,6 +691,7 @@ func (s *Server) checkCodexUsage(parent context.Context, id, subject string, aut
 		status = "error"
 	case status == "identity_changed" || reading.subject() != subject:
 		status = "identity_changed"
+		clearCodexIdentity(a)
 		a.Status = "changed"
 	case status == "reported" || status == "partial" || status == "cached":
 		a.mergeQuota(reading.Quota, now)

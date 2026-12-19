@@ -351,8 +351,8 @@ func TestCodexDeviceLoginAddsAccountOnce(t *testing.T) {
 	if err = s.refreshCodex(context.Background(), login.ID, false); err != nil {
 		t.Fatal(err)
 	}
-	if list, _ = s.loadCodexAccounts(); list.Accounts[0].Status != "signed_out" {
-		t.Fatal("signed-out account stayed ready", list.Accounts[0])
+	if list, _ = s.loadCodexAccounts(); list.Accounts[0].Status != "signed_out" || list.Accounts[0].Email != "" || list.Accounts[0].Plan != "" || list.Accounts[0].Quota != nil {
+		t.Fatal("signed-out account retained identity data", list.Accounts[0])
 	}
 	if _, err = s.selectCodexAccount("", false, ""); err == nil {
 		t.Fatal("signed-out roster fell back silently")
@@ -660,8 +660,8 @@ func TestCodexUsageRefreshRecordsQuotaAndIdentityChanges(t *testing.T) {
 	if w := request(s, "POST", "/api/codex-accounts", s.origin, `{"action":"refresh","id":"`+a+`"}`, true); w.Code != http.StatusOK {
 		t.Fatal(w.Code, w.Body)
 	}
-	if list, _ = s.loadCodexAccounts(); list.Accounts[0].Status != "changed" || list.Accounts[0].Quota.Primary.UsedPercentage != 42 {
-		t.Fatal("identity change not recorded or quota lost", list.Accounts[0])
+	if list, _ = s.loadCodexAccounts(); list.Accounts[0].Status != "changed" || list.Accounts[0].Quota != nil || list.Accounts[0].Email != "" || list.Accounts[0].Plan != "" {
+		t.Fatal("identity change retained stale identity data", list.Accounts[0])
 	}
 }
 

@@ -68,10 +68,10 @@ export const PHONE_OWNER_NOTICES = new Set([
 // What a click on a Codex row does: focus its live tab, open it (the server
 // reuses a terminal it already has), or show it read-only with the reason.
 export function codexSessionAction(session, tabs = []) {
-  const tab = tabs.find((item) => item.cli_session_id === session?.id && !item.closed);
-  if (tab) return { action: "focus", tabId: tab.id, reason: "" };
   const owner = sessionOwner(session);
   if (owner === "phone" || owner === "external") return { action: "readonly", tabId: "", reason: READONLY_REASONS[owner] };
+	const tab = tabs.find((item) => item.cli_session_id === session?.id && !item.closed);
+	if (tab) return { action: "focus", tabId: tab.id, reason: "" };
   return { action: "open", tabId: "", reason: "" };
 }
 

@@ -38,6 +38,7 @@ test("owner states map to labels and unknown owners fail closed", () => {
 test("clicking a Codex row focuses, opens or shows it read-only", () => {
   const tabs = [{ id: "t1", cli_session_id: "live" }, { id: "t2", cli_session_id: "ended", closed: true }];
   assert.deepEqual(codexSessionAction(codex("live", "desktop"), tabs), { action: "focus", tabId: "t1", reason: "" });
+  assert.equal(codexSessionAction(codex("live", "phone"), tabs).action, "readonly", "a stale local tab cannot override a remote owner");
   assert.equal(codexSessionAction(codex("ended"), tabs).action, "open");
   assert.equal(codexSessionAction(codex("other-window", "desktop"), tabs).action, "open", "the server reuses its terminal");
   const phone = codexSessionAction(codex("p", "phone"), tabs);
