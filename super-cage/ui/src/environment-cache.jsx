@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { api } from "./api";
+import { formatDateTime } from "./session-time.mjs";
 import "./environment-cache.css";
 
 function size(bytes) {
@@ -8,7 +9,7 @@ function size(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
-export function EnvironmentCache({ status, onConfirm }) {
+export function EnvironmentCache({ status, onConfirm, timeZone }) {
   const [inventory, setInventory] = useState(null);
   const [selected, setSelected] = useState([]);
   const [working, setWorking] = useState(false);
@@ -93,7 +94,7 @@ export function EnvironmentCache({ status, onConfirm }) {
         <p className="field-help">副本仍占用磁盘空间，不会自动删除。恢复不覆盖新生成的数据。</p>
         {!inventory.batches.length && <p className="field-help">暂无可恢复批次。</p>}
         {inventory.batches.map(batch => <div className="setting-summary-row" key={batch.id}>
-          <span>{new Date(batch.created_at * 1000).toLocaleString()} · {batch.count} 项缓存</span>
+          <span>{formatDateTime(batch.created_at, timeZone)} · {batch.count} 项缓存</span>
           <button disabled={disabled} onClick={() => mutate("restore", batch.id)}>恢复此批缓存</button>
         </div>)}
       </div>

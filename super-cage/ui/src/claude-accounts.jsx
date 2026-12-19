@@ -49,10 +49,12 @@ const statusLabels = {
   pending: "等待登录", ready: "已登录", signed_out: "需要登录",
   duplicate: "账号已在列表中", changed: "登录身份已改变",
 };
-const localTimestamp = new Intl.DateTimeFormat(undefined, {
-  month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
-});
-const timeLabel = (seconds) => localTimestamp.format(seconds * 1000);
+const timeLabel = (seconds, timeZone) => {
+  const options = { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" };
+  if (timeZone) options.timeZone = timeZone;
+  try { return new Intl.DateTimeFormat("zh-CN", options).format(seconds * 1000); }
+  catch { delete options.timeZone; return new Intl.DateTimeFormat("zh-CN", options).format(seconds * 1000); }
+};
 
 const usageUpdatedAt = (profile) => Math.max(profile.quota?.five_hour?.observed_at || 0,
   profile.quota?.seven_day?.observed_at || 0) || profile.usage_checked_at || 0;
@@ -144,7 +146,7 @@ export function useUsageCheck(profile, environment, perform, change) {
   return { state, check };
 }
 
-export function QuotaWindow({ label, snapshot, state }) {
+export function QuotaWindow({ label, snapshot, state, timeZone }) {
   const now = useContext(QuotaTime);
   const reset = snapshot?.resets_at;
   const remaining = reset ? reset - now : null;
@@ -162,37 +164,37 @@ export function QuotaWindow({ label, snapshot, state }) {
       ? <progress aria-label={label + " 已用额度"} value={snapshot.used_percentage} max={100} />
       : <span className="claude-quota-unknown" aria-hidden="true" />}
     <div className="claude-quota-reading">
-      {stale && <span className="claude-quota-stale" title={lastSeen ? `历史读数 · ${timeLabel(lastSeen)}` : "历史读数"}>历史读数</span>}
-      {known && <strong title={lastSeen ? `已用额度 · 读取于 ${timeLabel(lastSeen)}` : "已用额度"}>{snapshot.used_percentage}%</strong>}
-      <span className="claude-quota-reset" title={reset ? `${timeLabel(reset)} 重置` : "尚无重置时间"}>
+      {stale && <span className="claude-quota-stale" title={lastSeen ? `历史读数 · ${timeLabel(lastSeen, timeZone)}` : "历史读数"}>历史读数</span>}
+      {known && <strong title={lastSeen ? `已用额度 · 读取于 ${timeLabel(lastSeen, timeZone)}` : "已用额度"}>{snapshot.used_percentage}%</strong>}
+      <span className="claude-quota-reset" title={reset ? `${timeLabel(reset, timeZone)} 重置` : "尚无重置时间"}>
         {remaining > 0 && <Timer size={12} aria-hidden="true" />}{countdown}
       </span>
     </div>
     {hasReading && (expired || stale || state === "partial") && <small className="claude-quota-history">
       {expired && `上次 ${snapshot.used_percentage}% · `}
-      {lastSeen > 0 ? <>{!expired && "读取于 "}<time dateTime={new Date(lastSeen * 1000).toISOString()}>{timeLabel(lastSeen)}</time></> : "读数时间未知"}
+      {lastSeen > 0 ? <>{!expired && "读取于 "}<time dateTime={new Date(lastSeen * 1000).toISOString()}>{timeLabel(lastSeen, timeZone)}</time></> : "读数时间未知"}
     </small>}
   </div>;
 }
 
-function ProfileUsage({ quota, state }) {
+function ProfileUsage({ quota, state, timeZone }) {
   return <div className="claude-quota-grid">
-    <QuotaWindow label="5h" snapshot={quota?.five_hour} state={state} />
-    <QuotaWindow label="7d" snapshot={quota?.seven_day} state={state} />
+    <QuotaWindow label="5h" snapshot={quota?.five_hour} state={state} timeZone={timeZone} />
+    <QuotaWindow label="7d" snapshot={quota?.seven_day} state={state} timeZone={timeZone} />
   </div>;
 }
 
-export function UsageNote({ profile, state }) {
+export function UsageNote({ profile, state, timeZone }) {
   const now = useContext(QuotaTime);
   const updated = usageUpdatedAt(profile);
   return <small className="claude-quota-age">
     <span>{usageLabels[state] || "暂无额度信息"}</span>
-    {updated > 0 && <span>最近更新 <time dateTime={new Date(updated * 1000).toISOString()} title={timeLabel(updated)}>
+    {updated > 0 && <span>最近更新 <time dateTime={new Date(updated * 1000).toISOString()} title={timeLabel(updated, timeZone)}>
       {relativeTimeLabel(updated, now)}</time></span>}
   </small>;
 }
 
-function DetectedProfile({ profile, usageEnvironment, busy, join, perform, change }) {
+function DetectedProfile({ profile, usageEnvironment, busy, join, perform, change, timeZone }) {
   const usage = useUsageCheck(profile, usageEnvironment, perform, change);
   return <article className="claude-profile claude-detected" aria-label={profile.email}>
     <div className="claude-profile-heading">
@@ -208,8 +210,8 @@ function DetectedProfile({ profile, usageEnvironment, busy, join, perform, chang
         </div>
       </div>
       <div className="claude-profile-usage">
-        <ProfileUsage quota={profile.quota} state={usage.state} />
-        <UsageNote profile={profile} state={usage.state} />
+        <ProfileUsage quota={profile.quota} state={usage.state} timeZone={timeZone} />
+        <UsageNote profile={profile} state={usage.state} timeZone={timeZone} />
       </div>
       <div className="claude-profile-actions">
         <button className="quiet-button" disabled={busy} onClick={join}><Plus size={14} />加入调度</button>
@@ -220,7 +222,7 @@ function DetectedProfile({ profile, usageEnvironment, busy, join, perform, chang
   </article>;
 }
 
-function ProfileCard({ profile, environment, usageEnvironment, busy, active, defaultActive, perform, change, login, cancelDraft, handoffApi, preferred }) {
+function ProfileCard({ profile, environment, usageEnvironment, busy, active, defaultActive, perform, change, login, cancelDraft, handoffApi, preferred, timeZone }) {
   const [renaming, setRenaming] = useState(false);
   const [label, setLabel] = useState("");
   const [group, setGroup] = useState(profile.handoff_group || "");
@@ -258,8 +260,8 @@ function ProfileCard({ profile, environment, usageEnvironment, busy, active, def
         </div>
       </div>
       <div className="claude-profile-usage">
-        <ProfileUsage quota={profile.quota} state={usage.state} />
-        <UsageNote profile={profile} state={usage.state} />
+        <ProfileUsage quota={profile.quota} state={usage.state} timeZone={timeZone} />
+        <UsageNote profile={profile} state={usage.state} timeZone={timeZone} />
       </div>
       <div className="claude-profile-actions">
         <label className="check-line claude-participation">
@@ -300,7 +302,7 @@ function ProfileCard({ profile, environment, usageEnvironment, busy, active, def
   </article>;
 }
 
-export function ClaudeAccountsPanel({ store, running, environmentBusy, tabs, login, onConfirm }) {
+export function ClaudeAccountsPanel({ store, running, environmentBusy, tabs, login, onConfirm, timeZone }) {
   const windowVisible = useWindowVisibility();
   const { accounts, detected, detectionStatus, detectionError, loginNotice, usageRunning, usageUnavailable, load, error } = store;
   const [busy, setBusy] = useState(false);
@@ -428,10 +430,10 @@ export function ClaudeAccountsPanel({ store, running, environmentBusy, tabs, log
         尚无已加入调度的账号。加入第一个账号前，新终端沿用环境原有的登录。
       </EmptyState>}
       <QuotaClock accounts={visibleProfiles}>
-        {detected && <DetectedProfile key={detected.identity} profile={detected} usageEnvironment={usageEnvironment} busy={busy || environmentBusy || !!environment}
+        {detected && <DetectedProfile key={detected.identity} profile={detected} usageEnvironment={usageEnvironment} busy={busy || environmentBusy || !!environment} timeZone={timeZone}
           perform={perform} change={load}
           join={() => perform(joinDetected)} />}
-        {accounts?.map((profile) => <ProfileCard key={profile.id} profile={profile} environment={environment} usageEnvironment={usageEnvironment}
+        {accounts?.map((profile) => <ProfileCard key={profile.id} profile={profile} environment={environment} usageEnvironment={usageEnvironment} timeZone={timeZone}
           busy={busy || environmentBusy} perform={perform} change={load} login={login} cancelDraft={cancelDraft}
           active={activeCounts.get(profile.id)?.all || 0} defaultActive={activeCounts.get(profile.id)?.fromDefault || 0}
           handoffApi={store.handoff_api} preferred={store.scheduling.preferred === profile.id} />)}

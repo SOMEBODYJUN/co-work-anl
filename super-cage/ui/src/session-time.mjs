@@ -16,3 +16,24 @@ export function timestampDate(value) {
   const millis = timestampMillis(value);
   return Number.isFinite(millis) ? new Date(millis) : null;
 }
+
+export function formatDateTime(value, timeZone, locale = "zh-CN") {
+  const date = timestampDate(value);
+  if (!date) return "未知时间";
+  const options = {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  };
+  if (timeZone) options.timeZone = timeZone;
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  } catch {
+    delete options.timeZone;
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  }
+}

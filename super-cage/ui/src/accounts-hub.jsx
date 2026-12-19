@@ -28,6 +28,7 @@ export function AccountsHub({
   onLaunchAgent,
   onOpenSettings,
   onAgentChanged,
+  timeZone,
 }) {
   const tabListRef = useRef(null);
 
@@ -172,6 +173,7 @@ export function AccountsHub({
             running={running}
             environmentBusy={environmentBusy}
             login={onClaudeLogin}
+            timeZone={timeZone}
           />
         ) : currentTab.kind === "codex-native" ? (
           <CodexAccountsPanel
