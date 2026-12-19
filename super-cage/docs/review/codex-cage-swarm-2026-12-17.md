@@ -4,7 +4,7 @@
 分支：`codex-sandbox`  
 产品基线：`e3d9fc586a69e0111fbf2a63b7e229608c0d835e`
 
-审查保存提交：`64f73d8`
+审查保存提交：本轮审查提交（见当前 `HEAD`）
 
 本记录只保存审查结果。六个 6.3 Astra 方向均按只读方式复核，没有修改产品代码，也没有重复运行已完成的测试。
 
@@ -14,7 +14,7 @@
 
 ## 结论状态
 
-当前问题应按两类继续维护。
+当前问题按两类继续维护，两个类别中的每一条都按同等最高优先处理，不再用高、中、低或 P1/P2/P3 分层。
 
 1. 用户体验、操作归属和数据完成状态
 2. 网络、IP、代理和沙盒边界
@@ -25,7 +25,7 @@
 
 ## 一、用户体验、操作归属和数据完成状态
 
-### 仍未关闭的高优先级问题
+### 仍未关闭的问题（同等最高优先）
 
 | 编号 | 残留问题 | 主要证据 | 关闭条件 |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@
 | L-02 | Windows updater、工作台 catalog 和随包文档来源不一致 | `desktop/windows/AppUpdater.cs:13`、`internal/appupdate/catalog/catalog.go:18` | 统一发布来源、版本、哈希、签名和安装渠道 |
 | S-31 | 连续浏览器 reset 失败可能覆盖唯一恢复副本 | `internal/cage/browser-data-profile.mjs:65-66,91-134` | 当前结果与未恢复副本分开保存，只有成功或明确确认才解除保护 |
 
-### 仍未关闭的中低优先级问题
+### 同一收敛清单中的其他未关闭问题
 
 | 范围 | 编号 | 现象 |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 现行 `RELEASE-GATE.md` 和 `runtime-controls.md` 仍保留旧基线的 FAIL 行。它们应与当前 HEAD 状态并列保存，不能直接覆盖 `code-fixed-awaiting-target-evidence`。`PERSIST-TEMP-01`、五类 boundary contract 和 SBOX-B01～B06 也需要进入统一台账，否则会继续脱离两类总账单独存在。
 
-`RELEASE-GATE.md` 只覆盖旧的八组 P1，是发布闸门子集，不是全量问题表。它没有覆盖 S-05、S-08、S-31、PERSIST-TEMP-01、S-24～S-58、F-03～F-08、L-03～L-07、M 和 T 系列。`BOUNDARY-CONTRACTS.md` 的 25 个场景也是最低边界矩阵，不是整个产品的覆盖分母。
+`RELEASE-GATE.md` 只覆盖旧的八组发布闸门条目，是发布闸门子集，不是全量问题表。它没有覆盖 S-05、S-08、S-31、PERSIST-TEMP-01、S-24～S-58、F-03～F-08、L-03～L-07、M 和 T 系列。`BOUNDARY-CONTRACTS.md` 的 25 个场景也是最低边界矩阵，不是整个产品的覆盖分母。
 
 ### 新的待定候选
 
@@ -158,7 +158,7 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `FIREFOX-DNS-CANCEL-BACKGROUND`：gVisor DNS handler 对每个请求调用 `h.exchange(context.Background(), r)`，客户端取消、Firefox 放弃旧导航或页面切换不会把取消信号传入 Egress DNS 查询。`Egress.ExchangeDNS` 每次最多重试三次并可持续约 20 秒，代理抖动或多标签快速导航时，已无用的旧查询仍会占用代理连接和 goroutine，放大浏览器切换卡顿。证据在 `third_party/gvisor-tap-vsock/pkg/services/dns/dns.go:36-45`、`internal/cage/egress.go:189-214`。应把请求上下文传入 DNS exchange，并用快速取消/并发上限对照验证旧查询的释放时间。
 
-`UX-DESKTOP-EXCLUSIVE`：工作台把 Firefox、ChatGPT/Codex 桌面应用作为 `desktopOpen` 下的单一桌面视图，`ui/src/main.jsx:332,2428-2432` 只渲染当前桌面应用，普通浏览器与终端区域在 `:2448-2511` 明确受 `!desktopOpen` 限制；`ui/src/desktop-workspace.jsx:57-58` 也把另一个桌面应用面板隐藏。用户无法在同一个 Cage 窗口里保留 Firefox 研究页面，同时查看 Chromium 页面、终端或编辑器，必须整页切换，连续“查资料—写代码—回看资料”会丢失并行参照和操作上下文。此项是面向 Windows 宿主 + Debian 客机工作流的 P2 体验设计缺口，需要产品决策是否提供可控的桌面应用分屏/浮层，并验证切换时焦点、剪贴板和网络状态不会互相夺取。
+`UX-DESKTOP-EXCLUSIVE`：工作台把 Firefox、ChatGPT/Codex 桌面应用作为 `desktopOpen` 下的单一桌面视图，`ui/src/main.jsx:332,2428-2432` 只渲染当前桌面应用，普通浏览器与终端区域在 `:2448-2511` 明确受 `!desktopOpen` 限制；`ui/src/desktop-workspace.jsx:57-58` 也把另一个桌面应用面板隐藏。用户无法在同一个 Cage 窗口里保留 Firefox 研究页面，同时查看 Chromium 页面、终端或编辑器，必须整页切换，连续“查资料—写代码—回看资料”会丢失并行参照和操作上下文。此项需要产品决策是否提供可控的桌面应用分屏/浮层，并验证切换时焦点、剪贴板和网络状态不会互相夺取。
 
 `BROWSER-EVENT-HALFOPEN`：工作台的 `/browser/events` EventSource 只有 `onopen` 和 `onerror` 状态，`onopen` 后 `browserStreamReady` 一直保持为真；状态轮询在 `main.jsx:1387-1394` 只有事件流未就绪、尚未初始化或存在待登录页时才读取 `/browser/tabs`，而 `browser-agent.mjs:806-810` 的心跳只是 SSE 注释，没有被前端转成超时或重连信号。Windows 宿主、SSH 通道或中间代理出现半开连接时，连接可能既不触发 `onerror`，也不再传递标签事件，Firefox/浏览器标签、下载和焦点会长期停留在旧快照，用户只能重载整个工作台。应给事件流加心跳截止时间和主动重连，并在失联期间用有界快照轮询保留可用状态。
 
@@ -327,9 +327,11 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `AGENT-SCHEDULER-STALE-SELECT-01`：Agent 调度池残留无效 `SelectedAccountID` 时，`chooseAgentAccount` 把找不到的索引强制变成 0，exhaust/manual 路径会静默从池首账号开始分配。用户移除或切换账号后，新终端可能被路由到未选择的账号，造成额度、登录身份和任务归属错误。证据在 `internal/workbench/agent_scheduler.go:520-604`、`internal/workbench/agent_accounts.go:1105`。验收应覆盖删除当前账号、恢复旧配置和新建终端，遇到陈旧选择应回退到明确默认策略或显示冲突。
 
-`CODEX-MOBILE-ACCOUNT-REMOVE-RACE-01`：移动端新建 Codex 会话先选择账号，释放账号锁后才创建并写入 mobile record，没有与桌面移除账号共用 operation lock 或再次确认账号仍存在。并发移除时，会话可能持久化已删除的 CodexAccount ID/Subject，首条消息随后永久报账号已移除且没有恢复入口。证据在 `internal/workbench/codex_sessions.go:589-622`、`internal/workbench/codex_accounts_http.go:534-562`。验收应覆盖移动端创建与桌面删除账号并发，确保会话创建原子完成或回退到明确可用账号。
+`CODEX-MOBILE-ACCOUNT-REMOVE-RACE-01`：移动端新建 Codex 会话先选择账号，释放账号锁后才创建并写入 mobile record，没有与桌面移除账号共用 operation lock 或再次确认账号仍存在；已有手机 turn 运行时，移除接口也不检查 `mobileCLI.codexPhoneLoad()`。并发移除或移除正在运行的 pinned turn 时，会话可能持久化已删除的 CodexAccount ID/Subject，后续首条消息或接续永久报账号已移除且没有恢复入口。证据在 `internal/workbench/codex_sessions.go:493-509,550-570,589-622`、`internal/workbench/codex_accounts_http.go:534-562`。验收应覆盖移动端创建与桌面删除账号并发、已有手机 turn 删除和恢复，确保账号移除原子完成或转入明确可恢复状态。
 
 `CODEX-ALL-ACCOUNTS-DISABLED-01`：Codex 面板允许把 roster 中所有账号都取消参与分配，但只要 roster 仍有账号，后端仍启用调度，新终端会直接报“暂无可分配 Codex 账号”，不会回退环境默认 `~/.codex` 登录。UI 只显示启用调度数为 0，没有明确恢复或回退提示。证据在 `internal/workbench/account_scheduling.go:33`、`internal/workbench/codex_accounts.go:370`、`ui/src/codex-accounts.jsx:198-203,263-267`。验收应禁止无提示的全关闭，或明确手动恢复和默认账号回退语义。
+
+`CODEX-CREATE-PLACEHOLDER-GHOST-01`：创建 Codex 会话先持久化 mobile placeholder，再启动 PTY 并写入 `TerminalID`、lease 和 running 状态。`createProvider` 已写入记录后，`ensureCodexSessions` 失败、PTY 绑定写失败或后续写盘失败时只移除内存 terminal，不删除或标记已有 mobile record，结束回调也无法修复空 `TerminalID`；Codex 非零退出还可能只清内存 owner 而保留 `TerminalRunning`。下一次会话列表或环境恢复会保留不可恢复的 Ghost 行，甚至复活已崩溃会话。证据在 `internal/workbench/codex_terminal.go:278-320,413-440`、`internal/workbench/terminal_session.go:119`、`internal/workbench/mobile_cli_store.go:512-548`。验收应注入会话初始化失败、PTY 绑定写失败、非零退出、重启和会话列表刷新，确保 placeholder 原子回滚或进入明确失败状态，结束态始终回写。
 
 `AGENT-ACCOUNT-REMOVE-GUEST-SCHEDULE-STALE-01`：移除 Agent 账号后，主机 roster 立即删除并异步发布 guest schedule。guest 暂时不可达时发布失败没有重试，也不清理旧 manifest/shims，客机仍可能保留已移除 OAuth 账号的候选和凭据，后续 shell 自动调度继续使用旧账号。证据在 `internal/workbench/agent_accounts.go:1355-1379`、`internal/workbench/agent_launch.go:386-390`。验收应覆盖移除后客机断线、重启、重新连接和下一次自动启动，确认 guest 侧撤销最终收敛。
 
@@ -442,6 +444,48 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `MOBILE-FILE-VERSION-STALE`：手机项目文件读取只用 `size-mtime.UnixNano` 作为版本。分块读取的首尾检查在同大小文件被原子替换并恢复原修改时间时仍会得到相同版本，前后 chunk 可能来自不同内容，手机服务按同一 version 拼接后静默得到损坏文件。证据在 `internal/workbench/mobile_files.go:264-266,330-352`、`ui/src/mobile-cli/services.mjs:55-69`。版本需要包含不可伪造的 change token 或内容身份，冲突时拒绝继续拼接。复现是读取大文件首块后替换为同大小内容并恢复 mtime，再读取后续 chunk。
 
 `WIN-DL-FAILED-SOURCE-IMMORTAL`：Windows 桌面下载的空间回收把 failed 且非 Watching 记录视为可清理，但 `RemoveSource` 又无条件要求状态为 saved。失败下载因此永远无法删除 source 目录，反复失败下载会累积到 manifest 上限，后续新下载报 desktop_download_limit，同时长期占用主机磁盘。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsDesktopDownloads.cs:164-190`。需要为 failed source 建立按身份核对的清理分支，或在失败状态落盘明确的孤儿回收标记。复现是制造多个失败下载后观察 source 目录、manifest 上限和下一次下载的错误。
+
+### 本轮新增的 GPT-only 源码问题
+
+以下条目是本轮在 GPT/Codex、Chromium/Firefox、终端、文件和代理相关路径中新增的源码发现。它们都与现有问题同等最高优先；本轮没有扩展 Cloud Desktop 或 T3 Code 范围，也没有修改产品代码或重跑旧测试。
+
+`UX-CHATGPT-LOGIN-FOCUS-01`：后台终端触发 ChatGPT/Firefox 登录时，浏览器事件虽然广播 `focus=true`，前端 `focusLogin` 只接受同时带 `native_window` 和 `login` 的 tab。Chromium publicState 的普通登录 tab 没有 `native_window`，因此 `browserDismissed` 不会清除，工作台仍把 ChatGPT/Codex 桌面面板置于前台，登录页留在浏览器背后，用户看不到授权页。证据在 `ui/src/main.jsx:1597-1606`、`ui/src/main.jsx:517-524`、`internal/cage/browser-agent.mjs` 的 login-open/activate 广播路径。验收应从终端发起登录、工作台当前位于 ChatGPT/终端/Firefox 三种面板时验证焦点、active tab 与可见登录页一致。
+
+`UX-LOGIN-POPUP-RETURN-01`：登录终端只把初始授权页 ID 写入 `loginReturns`。OAuth provider 在同一 context 打开 popup 时，browser agent 会把 popup 标为 login 并自动激活，但前端没有把 popup ID 关联到原终端；初始页被回调导航或关闭后，popup 仍没有“返回登录终端”入口，用户只能手动寻找终端。证据在 `ui/src/main.jsx:724-736,2135-2138`、`internal/cage/browser-login.mjs:104-112`、`internal/cage/browser-agent.mjs:300-307,590-603`。验收应覆盖 ChatGPT 设备码/OAuth 弹窗、初始页回调关闭和多个并行登录，所有同一 login context 的 popup 都应保持可返回的终端关联。
+
+`FIREFOX-OAUTH-DUPLICATE-01`：Firefox 登录打开脚本每次都执行 `firefox-esr --new-tab`，没有按 URL 或登录任务去重；ChatGPT/Codex 重试同一授权请求时会产生多个相同 OAuth 页，用户完成其中一个后其余页面仍悬挂并干扰焦点、返回终端和登录状态。Chromium `LoginBrowser.open` 已按 login/request key 去重，Firefox 路径语义不一致。证据在 `scripts/guest-os/guest-open.sh:17-23`、`scripts/guest-os/firefox-control.sh:33-57`、对照 `internal/cage/browser-login.mjs:128-139`。验收应连续重试同一 URL、切换 Firefox/Chromium 和完成/取消回调，确保复用同一登录页或明确关闭旧任务。
+
+`UX-CHATGPT-TOOLBAR-PREFERENCE-LEAK-01`：ChatGPT Desktop 使用的 `DesktopToolbar` 把隐藏偏好写在全局 `cage-desktop-toolbar-hidden`，没有按应用或 Cage connection 区分。用户在一个 ChatGPT/Codex 桌面面板或远程 VM 隐藏工具栏后，切到另一个 GPT 面板或环境也一起隐藏，控件看似消失，只能寻找小箭头恢复。证据在 `ui/src/claude-desktop.jsx:48-57`、`ui/src/chatgpt-desktop.jsx:248-263`。验收应在同一环境的 ChatGPT/Codex 面板切换及远程环境切换后核对偏好隔离、恢复入口和持久化范围。
+
+`GPT-DESKTOP-DIRECTORY-CHOOSER-LEAK-01`：ChatGPT Desktop 的文件 hook 对带 `request.directory` 的原生目录选择直接跳过，不认领也不取消；Desktop 关闭、切到浏览器或选择器组件卸载时没有 cleanup。后端 directory chooser 没有与窗口失联绑定的 TTL，长时间使用后会永久占用 broker 请求槽和桌面请求列表，重新打开时还可能看到旧 modal。证据在 `ui/src/browser-downloads.jsx:104-109`、`ui/src/chatgpt-desktop.jsx:216`、`internal/cage/desktop-files.py:48-69,193-204`。验收应打开目录选择后切换/关闭 ChatGPT Desktop、重启和恢复，确认请求取消或有界过期，broker 槽位和 UI 列表最终收敛。
+
+`CODEX-OUTPUT-SEEN-UNBOUNDED-01`：Codex 终端头部的模块级 `outputSeen` Set 只按 session/tab ID 增加，从未在关闭、归档或 watcher 无引用时删除。用户长时间反复创建大量 Codex 会话时，旧随机 ID 和输出到达状态会在同一工作台页面永久累积，造成无界前端内存增长和后续判断负担。证据在 `ui/src/codex-terminal-header.jsx:15-25`。验收应创建、关闭、归档大量会话并观察 Set/heap，关闭后应清理或使用有界 LRU，当前活跃终端输出提示不能受影响。
+
+`CHATGPT-DESKTOP-STATUS-CACHE-UNBOUNDED-01`：ChatGPT Desktop 以 `connection_id` 为 key 把完整 desktop status 放进模块级 `chatgptStatus` Map，环境断开、切换或远程连接注销时没有删除旧 key。反复切换大量 Cage 环境后，旧 VM 状态对象和显示快照一直留在浏览器进程，长时间工作会形成无界内存和陈旧状态复用风险。证据在 `ui/src/chatgpt-desktop.jsx:17,43,62`。验收应反复连接、断开、切换远程环境并观察缓存键和 heap，连接销毁时应回收或有界保留，重新连接不能读取错误环境快照。
+
+`CODEX-MANUAL-SELECT-DISABLED-01`：Codex 调度为 `manual` 时，账号卡片仍允许把当前 `SelectedAccountID` 取消参与分配；前端只提交 `enabled:false`，不清理选中 ID，后端 `allocateCodexAccount` 随后把它视为不可用并让每个新 Codex 终端失败，面板没有冲突或回退提示。证据在 `ui/src/codex-accounts.jsx:119-124`、`ui/src/codex-accounts.jsx:235-244`、`internal/workbench/codex_accounts.go:397-420,470-476`。验收应覆盖暂停当前手动账号、切换到其他账号、恢复和新建终端，确保原子改选、清除 manual 或明确给出恢复动作。
+
+`CODEX-PANE-STALE-404-01`：Codex 会话页已有 transcript 后，`GET /cli/sessions/{id}` 返回 404/400 时只保留旧 `view`，不设置错误；首次加载即 404 则长期显示“正在读取会话”并轮询。归档、永久删除或服务端重启清除记录后，用户仍会看到旧内容并可点击停止/继续，界面与服务端分离。证据在 `ui/src/codex-session-pane.jsx:26-68`。验收应覆盖已打开会话随后归档、删除、重启和恢复，404 应转为终态并禁用动作，提供返回归档/重新读取入口。
+
+`LINUX-CLIPBOARD-COLLECT-GATE-01`：Debian shared-clipboard bridge 只有在每个 X11 worker 曾回报 `clipboard_files` 后才调用 `CacheRegistry.collect`。重启后若当前剪贴板始终为 text/PNG，没有 file URI 事件，旧 session 的文件目录、ownership 和 lock 记录会永久不进入回收，直到某个 worker 产生文件剪贴板事件。证据在 `internal/cage/shared-clipboard.py:562-571,642-645,685-700`。验收应预置旧 session cache 后重启 bridge，在 `:77/:78` 只使用 text/PNG，确认 worker-ready 或定时检查仍清理未引用内容并保留当前引用。
+
+`LINUX-CLIPBOARD-IMPORT-WORLD-READ-01`：Debian shared-clipboard 从 Windows 或另一图形会话导入的附件创建在 `/tmp/cage-clipboard-*` 下，但 `extract_files` 把根目录和子目录设为 `0755`、文件设为 `0644`。随机路径不能阻止同一客机内其他普通用户枚举并读取书籍、图片或代码文件，超出只允许 `cage`/`cage-browser` 共享的边界。证据在 `internal/cage/shared-clipboard.py:220-227,243-267`。验收应以第三个普通 guest UID 枚举和读取导入文件必须拒绝，同时两个受控 UID 仍能完成剪贴板共享；权限、回收和重启不能互相破坏。
+
+`WIN-CLIPBOARD-READ-RETRY-01`：Windows `ClipboardAgent` 第一次读取选区失败时把 `observed` 推进到失败 sequence，并发布错误；同一剪贴板序号后续不会再尝试读取，临时 sharing violation、provider busy 或图像解码竞争会让用户必须重新复制或重启 agent。证据在 `scripts/guest-os/guest-clipboard-windows/ClipboardAgent.cs:154-157,159-205`。验收应让文件/PNG provider 在首次读取短暂失败且 sequence 不变，确认退避重试并最终发布 payload，同一次失败错误提示去重。
+
+`FIREFOX-JOB-PREVIOUS-UNDEFINED-01`：Firefox 安装/启动 job 记录 `previous: currentJob?.id`，完成 effect 以 `currentJob?.id === job.previous` 作为等待条件。没有前一 job、控制器重启或状态快照暂时缺少 job 时两边都是 `undefined`，新 job 永不清除，Firefox 工具栏和登录操作永久 busy，只能重载工作台。证据在 `ui/src/firefox.jsx:53-63`。验收应覆盖无前序 job、轮询丢失 job、重启和失败回执，确保 unknown 状态能结束或提供重读/重试。
+
+`CHATGPT-JOB-PREVIOUS-UNDEFINED-01`：ChatGPT Desktop pending effect 同样在 `status.job?.id === pendingJob.previousID` 时直接等待。无前序 job 或状态快照暂时缺少 job 时 `undefined === undefined` 永远成立，pending 不清除，工具栏和打开/返回登录动作永久锁死。证据在 `ui/src/chatgpt-desktop.jsx:162-164`。验收应覆盖工作台重启、VM 状态短暂为空、job 成功/失败和新 job 替换，unknown 必须转为可恢复状态。
+
+`CODEX-ARCHIVE-STOP-RESULT-DROPPED-01`：Codex 归档先持久化 `Archived=true`、关闭本地终端，再调用 guest `runCodexSessions(..., "stop", ...)`；无论 stop 返回错误、`ok:false`、context 超时或账户 epoch 取消，函数都无条件返回成功，只有成功时才清 owner。用户看到归档完成，但手机或外部 turn 可能继续写入，恢复后仍会遇到旧运行状态。证据在 `internal/workbench/session_metadata.go:70-126`、`internal/workbench/codex_sessions.go:249-279`、`internal/cage/codex_sessions.py:1352-1386`。验收应分别注入停止失败、超时、锁定和迟到回执，归档结果必须表达 stop 未确认并保留可恢复动作。
+
+`CODEX-PURGE-EXTERNAL-RACE-01`：永久清除 Codex rollout 只在删除前一次检查 `foreign(path, thread, rollout_users(), set())`，随后调用外部 CLI `delete` 并无条件 `path.unlink()`；检查后外部 Codex 进程仍可恢复并写同一 rollout。竞争发生时可能删除活动或新写入的会话文件，造成 transcript 丢失。证据在 `internal/cage/codex_sessions.py:1399-1437`、`internal/cage/codex_sessions.py:471-483`。验收应在检查与删除之间启动外部 writer、让 delete 失败/超时并核对 inode/内容，删除必须持有租约或二次确认，不能无条件 unlink。
+
+`CODEX-SCHEDULE-REMOVE-STALE-01`：移除 Codex roster 后，主机只异步发布 guest `launch.json` 和 shims；`guestQuick` 或 `sync-auto-shims` 失败时直接返回，没有 dirty 标记或重试。期间客机仍保留已移除账号的调度候选，shell 自动调度可以继续选旧账号，而主机面板已经显示移除成功。证据在 `internal/workbench/codex_accounts_http.go:530-570`、`internal/workbench/agent_launch.go:42-120`。验收应在移除后断开客机、恢复、重启和下一次新终端时核对 guest manifest/shims，发布失败必须可见并最终收敛，不能继续使用旧账号。
+
+`WIN-FILE-CHOOSER-CROSS-TAB-CANCEL-01`：Windows 桌面文件轮询把同一个 chooser 暴露给多个工作台窗口。窗口 A 开始 `files-finish` 后进入 `Submitting` 并等待原生对话框时，窗口 B 的旧轮询处理失败可能无条件调用 `files-cancel`；`Cancel` 不检查 `Submitting`，会取消 A 的批次和临时文件，导致 A 交付失败或宿主收不到文件。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsDesktopFiles.cs:108-149,230-270`、`scripts/guest-os/guest-clipboard-windows/ClaudeWindowRpc.cs:278-282`。验收应让两个窗口同时轮询、A 提交而 B 处理旧状态，A 必须只完成一次，B 应得到已认领结果；只有持有同一操作租约的窗口才能取消。
+
+`TERMINAL-ATTACHMENT-DISCONNECT-COMMIT-01`：终端附件队列在上传/finish 返回后只检查 pane 可见和焦点，没有再次检查 terminal WebSocket 是否仍打开，就无条件 `terminal.paste(text)` 并报告“附件已保存到 Super Cage，路径已插入终端”。传输完成与粘贴之间若终端关闭、断线或重连，远端 shell 可能没有收到路径，附件却已落盘且 UI 误报成功。证据在 `ui/src/views.jsx:760-782`。验收应在 finish 与 paste 间断开/关闭终端，结果必须标为未交付并提供可重试路径；正常重连不得重复粘贴旧附件。
 
 ### Windows 一日大量文件专项
 
