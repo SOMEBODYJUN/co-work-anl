@@ -5,7 +5,7 @@
 当前稿的可承重核心只有两层。
 
 1. 对一个已经给定、满足完整量词的 proximal graph pair，距离剖面给出精确 secant 恒等式、两个互补补偿支和一个可实现的锐阈值。
-2. 对一个明确的非凸--非凹线性耦合鞍点类，可以从原始模型数据直接编译出完整近端覆盖、完整真残差界和一个保留 skew coupling 的严格步长优势。
+2. 对一个明确的全域非线性旋转 VI 类，可以从原始模型数据直接编译出完整近端覆盖、完整真残差界和一个保留 skew 正交项的严格收缩优势。
 
 这两层可以形成一篇条件明确的 SIOPT 理论稿。不能再把单步后端写成一般非单调 PPA 收敛理论，也不能用两个合成应用和数值表替代上游编译与同 oracle 比较。
 
@@ -13,7 +13,7 @@
 
 > **Sharp distance-profile certificates for a complete class of nonmonotone proximal steps**
 
-中文内部简称是“完整鞍点类上的距离剖面证书”。标题、摘要、引言和结论都必须重复以下范围边界。主定理是单步定理。全局 coverage 只对鞍点编译器成立。轨道结论只在单独写出的迭代合同下成立。本文不主张首次研究非单调 PPA、Hölder 误差界、last-iterate、有限长度、ADMM 或 Douglas--Rachford。
+中文内部简称是“完整非线性旋转 VI 上的距离剖面证书”。标题、摘要、引言和结论都必须重复以下范围边界。主定理是单步定理。全局 coverage 只对非线性旋转 VI 编译器成立。轨道结论只在单独写出的迭代合同下成立。本文不主张首次研究非单调 PPA、Hölder 误差界、last-iterate、有限长度、ADMM 或 Douglas--Rachford。
 
 ---
 
@@ -28,7 +28,7 @@
 | 强凹剖面的两支界 | 保留为唯一主定理 | 两支的极值问题和闭凸实现可以承重 |
 | 分段阈值 `T_kappa(L)` | 保留为主定理 corollary | 这是可审计的 sharp statement |
 | affine subspace 与 planar cone 取等 | 保留，但补维数和非空条件 | 不能把实现空间任意性藏在“attained”里 |
-| saddle application | 保留为唯一正面应用 | 有自然原始模型、全域 coverage 和可量化同 oracle 优势 |
+| nonlinear rotation VI application | 保留为唯一正面应用 | 有自然原始模型、全域 coverage 和可量化同 oracle 优势 |
 
 ### 1.2 移到附录或只留一句
 
@@ -42,7 +42,7 @@
 ### 1.3 从正文删除
 
 1. **Hölder application 整节删除。** 它是带状线性解集上的直接残差计算，没有提供 profile theorem 的新原始编译，也会把稿件带向“多应用大一统”的不可承重叙事。
-2. **“two applications are developed in full” 删除。** 正文只保留一个有完整 coverage 证书的鞍点应用。
+2. **“two applications are developed in full” 删除。** 正文只保留一个有完整 coverage 证书的非线性旋转 VI 应用。
 3. **“point convergence theorem” 的一般版本删除。** 不再声称任意 closed convex zero set 由 profile 自行产生点收敛。
 4. **“sharp constants are smallest global residual and angle constants” 降级。** 除非给出同一模型类的显式逼近序列和全部量词，否则只写“valid class constants”。
 5. **“the profile gives a common geometric property linking residual regularity and signed anchor monotonicity” 改成单步读数。** 不能暗示从原始算子自动得到 profile。
@@ -54,14 +54,14 @@
 
 推荐正文顺序如下。
 
-1. **Introduction.** 只提出单步问题、主定理和鞍点编译器，正面写出与已有 PPA、cohypomonotone、metric-subregular、KL/Fejér 理论的边界。
+1. **Introduction.** 只提出单步问题、主定理和非线性旋转 VI 编译器，正面写出与已有 PPA、cohypomonotone、metric-subregular、KL/Fejér 理论的边界。
 2. **Complete proximal graph and distance profile.** 先定义完整 `J_lambda(x)`，再定义 `q,H`。规定所有结论对每个 `y in J_lambda(x)` 成立。
 3. **Exact identity and sharp profile theorem.** 给出 Proposition 1、Theorem 1 和 Corollary 1。根式支只在闭凸几何或全轴强凹前件下使用。
-4. **Upstream compiler for skew-coupled saddle operators.** 只选一类原始数据，逐项推出 coverage、zero-set identity、true residual、angle bound 和 radius bound。
-5. **Strict same-oracle comparison.** 用同一个 `F`、同一个 `lambda`、同一个 graph query，比较 residual-only、angle-only 和 skew-coupled certificates。必须给出一个严格参数点。
+4. **Upstream compiler for a nonlinear rotation VI.** 只选非线性旋转 VI 这一类原始数据，逐项推出 coverage、zero-set identity、true residual、完整边 profile 和 radius bound。
+5. **Strict same-oracle comparison.** 用同一个 `F`、同一个 `lambda`、同一个 graph query，比较 strong-monotonicity scalar 和 skew-aware certificates。必须给出一个严格参数点。
 6. **Boundary counterexample.** 给出一个完整覆盖的标量非单调 map，说明临界 profile 只保证距离退化控制，不能自动推出物理有限长度。另给一句 `F=-I/lambda` 说明抽象 profile 不提供 coverage。
 7. **Limitations and relation to prior work.** 明确不含一般 coverage、变核、曲管、拓扑、ADMM/DR 和自动 stopping rule。
-8. **Appendix.** 放 cone equality construction、鞍点 degree argument 的细节和确定性脚本说明。
+8. **Appendix.** 放 cone equality construction、非线性旋转 VI 的径向 coverage 细节和确定性脚本说明。
 
 ---
 
@@ -83,7 +83,7 @@ this full-fiber quantifier by the existence of one favorable output.
 ```
 
 对多值 `F`，所有残差必须分开写为
-`r_F(y)=inf_{v in F(y)} ||v||`，所选步的 `||v||` 和输出关系的允许图值不能混用。当前主稿只保留单值鞍点应用，因此主定理可先写 graph pair 版本，应用段再写 `F` 单值导致 full fiber 等价于“每个根”。
+`r_F(y)=inf_{v in F(y)} ||v||`，所选步的 `||v||` 和输出关系的允许图值不能混用。当前主稿只保留单值非线性旋转 VI 应用，因此主定理可先写 graph pair 版本，应用段再写 `F` 单值导致 full fiber 等价于“每个根”。
 
 ### 3.2 有限维闭凸前件
 
@@ -209,171 +209,127 @@ budget fails to converge.
 
 ## 5. 必须新增的上游编译定理
 
-主稿现在只有一个直接的 radius estimate。SIOPT 版本必须把它升级为从原始鞍点数据到完整 profile 前件的逐项编译，而不是在应用段落里说“profile interpretation is immediate”。推荐只保留下面这个类。
+唯一正面应用建议采用仓库已有的“非线性旋转 VI”基线，而不是当前稿中参数更宽、但需要 degree 叙述和扰动逼近的 saddle family。它同时满足自然来源、全域完整 coverage、完整零集、真残差和严格同 oracle 优势，证明更短，量词更容易逐根审计。
 
-### 5.1 原始模型
+### 5.1 原始模型和全域覆盖
 
-令 `B` 为方阵，`sigma_min(B)>=beta>0`，并令
+在 `X=R^2` 取
 \[
- K=\begin{pmatrix}0&-B^\mathsf T\\ B&0\end{pmatrix},
- \qquad A=\alpha I+K,
- \qquad D=\sqrt{\alpha^2+\beta^2}.
+ R=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\qquad
+ \alpha(z)=\mu+\beta\|z\|^2,\qquad
+ F(z)=\alpha(z)z+\gamma Rz,
 \]
-令
+其中 `mu,beta,gamma>0`。这是 quartic radial regularization 加上 bilinear rotation block 的全域非线性 VI。零集为 `S={0}`，而且 `F` 是 `mu`-strongly monotone，因为
 \[
- E(u,v)=(\nabla\phi_1(u),\nabla\phi_2(v)),
- \qquad F(w)=Aw+E(w),
+ \langle F(z)-F(w),z-w\rangle
+ \ge \mu\|z-w\|^2.
 \]
-其中 `phi_i` 满足
-\[
- \phi_i(0)=0,\qquad \phi_i(z)\ge0,
- \qquad \|\nabla\phi_i(z)\|\le a\|z\|,
- \qquad 0<\alpha<a<D.
-\]
-为避免“可选根”问题，应用 theorem 必须写成单值 `F` 的完整 resolvent fiber。若需要唯一根，再把假设增强为
-\[
- \|\nabla\phi_i(z)-\nabla\phi_i(z')\|\le a\|z-z'\|.
-\]
-不应在未加这个差分条件时声称 `J_lambda` 唯一。
-
-### 5.2 可直接放入正文的 theorem
 
 ```latex
-\begin{theorem}[Complete saddle compiler]
-Let $F$ be the operator above and put $P=D^2-a^2>0$.
-For every $\lambda>0$ the map $G_\lambda=I+\lambda F$ is onto, and
-$\operatorname{zer}F=\{0\}$. Every root $y\in J_\lambda(x)$ satisfies
+\begin{proposition}[Complete nonlinear-rotation compiler]
+Let $F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz$ on $\mathbb R^2$,
+where $\mu,\beta,\gamma>0$. Then $F$ is $\mu$-strongly monotone,
+$\operatorname{zer}F=\{0\}$, and for every $\lambda>0$ the resolvent
+$J_\lambda=(I+\lambda F)^{-1}$ is single-valued and defined on all of
+$\mathbb R^2$.
+For $r=\|y\|$ and $g=\mu+\beta r^2$, every complete graph edge satisfies
 \[
- \|F(y)\|\ge(D-a)\|y\|,
+ x=\bigl((1+\lambda g)I+\lambda\gamma R\bigr)y,
  \qquad
- \|x\|\ge R(\lambda)\|y\|,
+ \|x\|=r\sqrt{(1+\lambda g)^2+(\lambda\gamma)^2}.
 \]
-where
-\[
- R(\lambda)=\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-a\lambda.
-\]
-Consequently, for every target ratio $0<r<1$, the complete fiber obeys
-$\|y\|\le r\|x\|$ whenever
-\[
- \lambda\ge\lambda_{\rm joint}(r):=
- \frac{a/r-\alpha+
- \sqrt{(a/r-\alpha)^2+P(r^{-2}-1)}}{P}.
-\]
+The map $r\mapsto r\sqrt{(1+\lambda(\mu+\beta r^2))^2+(\lambda\gamma)^2}$
+is strictly increasing from $0$ to $+\infty$.
+\end{proposition}
 ```
 
-### 5.3 证明中必须新增的 coverage 段落
-
-```latex
-For $w\neq0$, $\|Aw\|^2=\alpha^2\|w\|^2+\|Kw\|^2
-\ge D^2\|w\|^2$, hence $\|F(w)\|\ge(D-a)\|w\|$.
-Thus $\operatorname{zer}F=\{0\}$ and $G_\lambda$ is coercive.
-For $t\in[0,1]$ set
-$G_{\lambda,t}(w)=(I+\lambda A)w+t\lambda E(w)$.
-Since
+这同时给出完整 coverage 和实际可复现的近端求解器。对任意 `x`，先解唯一标量方程
 \[
- \|G_{\lambda,t}(w)\|
- \ge\left(\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}
-       -t\lambda a\right)\|w\|>0
+ r\sqrt{(1+\lambda(\mu+\beta r^2))^2+(\lambda\gamma)^2}=\|x\|,
 \]
-for $w\neq0$, the homotopy has no zero on a sufficiently large sphere.
-Its Brouwer degree equals that of the invertible linear map $I+\lambda A$,
-which is nonzero. Therefore $G_\lambda$ is onto. This proves coverage for
-every input and every root, before any contraction or branch selection.
-```
-
-这段比当前“Brouwer supplies existence”强得多，因为它说明 degree homotopy、coercive lower bound 和每个输入的覆盖。需要在附录中给出“足够大球半径可统一选取”的一句说明。
-
-### 5.4 编译到 profile 参数
-
-主稿必须逐项列出
+再使用
 \[
- S=\{0\},\qquad L=(D-a)^{-1},\qquad
- q_{y,v}(\tau)=\frac{\|y+\tau v\|^2}{\|v\|^2},
+ J_\lambda x=
+ \frac{(1+\lambda g)I-\lambda\gamma R}
+ {(1+\lambda g)^2+(\lambda\gamma)^2}x.
 \]
-因此 `H` 对 `tau` 是 affine，profile curvature 参数是 `kappa_profile=0`。这点必须明说。鞍点应用承载的是完整 coverage 和严格 skew comparison，不承载 `kappa_profile>0` 的 sharp geometry。
+这不是把管外关系设为空，也不依赖事后选择某个 graph branch。
 
-由 skew decomposition 给出
+### 5.2 从原始模型逐边编译到 profile
+
+对每个非驻定完整 graph edge，`v=F(y)=gy+gamma Ry`，于是
 \[
- \langle F(w),w\rangle\ge-\theta\|F(w)\|\|w\|,
+ q_{y,v}(\tau)=\frac{\|y+\tau v\|^2}{\|v\|^2}
+ =\tau^2+\frac{1+2g\tau}{g^2+\gamma^2},
  \qquad
- \theta=\frac{a\beta-\alpha\sqrt P}{D^2}.
+ H_{y,v}(\tau)=\frac{1+2g\tau}{g^2+\gamma^2}.
 \]
-应用段落不要写“smallest angle constant”，除非补出相应逼近构造。只写这是对该类有效的显式常数。
+因此所有完整 graph edges 都有 affine `H`，profile curvature 为 `kappa_profile=0`，并且
+\[
+ 0<H(0)\le(\mu^2+\gamma^2)^{-1},
+ \qquad H'_{y,v}=\frac{2g}{g^2+\gamma^2}>0.
+\]
+真残差不能被选中图值替代。这里 `F` 单值，所以
+\[
+ r_F(y)=\inf_{w\in F(y)}\|w\|=\|F(y)|
+ =\sqrt{g^2+\gamma^2}\,\|y\|,
+ \qquad
+ d(y,S)\le\gamma^{-1}r_F(y).
+\]
+这些式子对所有 `y in R^2` 成立，因而满足完整 output、完整 zero set 和评价窗量词。
 
 ---
 
 ## 6. 严格同 oracle 基线比较
 
-这是从“一个漂亮的 radius inequality”升级为 SIOPT 级应用的关键。三种证书必须在同一个 `F`、同一个图查询 `(y,F(y))`、同一个目标比率 `r` 下比较。它们不能使用不同 oracle 或不同输出支。
+主稿的严格优势应采用非线性旋转 VI 的同图比较。固定同一个 `F`、同一个 `lambda`、同一个完整 graph oracle 和同一个目标 `S={0}`。唯一改变的是证书保留的信息。
 
-令 `L=(D-a)^{-1}`，`theta` 如上，且 `0<r<1`。正文加入以下三行定义。
+### 6.1 Profile certificate
 
-### 6.1 三个可审计步长
-
-**Residual-only baseline.** 仅使用
-`||F(y)|| >= ||y||/L` 和反三角不等式。对 `lambda>=L`，
+对 `g=mu+beta||y||^2`，完整边的精确径向公式给出
 \[
- \|x\|\ge(\lambda/L-1)\|y\|,
+ \frac{\|y\|}{\|x\|}
+ =\frac1{\sqrt{(1+\lambda g)^2+(\lambda\gamma)^2}}
+ \le \rho_H,
  \qquad
- \lambda_{\rm res}(r)=L(1+r^{-1}).
+ \rho_H:=\frac1{\sqrt{(1+\lambda\mu)^2+(\lambda\gamma)^2}}<1.
 \]
+当 `y to 0` 时 `g to mu`，所以 `rho_H` 是这一模型类的 sharp supremum。它是由同一完整 graph edge 的 affine profile 和 skew 正交项直接编译出来的全域收缩因子。
 
-**Angle-only baseline.** 使用
-`<F(y),y> >= -theta ||F(y)|| ||y||` 和同一个 residual lower bound。若 `lambda/L >= theta`，函数 `u mapsto 1-2 theta lambda u+lambda^2u^2` 在 `u>=1/L` 上递增，故
+### 6.2 强单调标量基线
+
+若只保留 `mu`-strong monotonicity，标准 resolvent estimate 是
 \[
- \|x\|^2\ge
- \left(1-\frac{2\theta\lambda}{L}+\frac{\lambda^2}{L^2}\right)\|y\|^2.
+ \rho_{\mathrm{sc}}=\frac1{1+\lambda\mu}.
 \]
-因此
+因为 `gamma>0`，有严格不等式
 \[
- \lambda_{\rm ang}(r)=
- L\left(\theta+\sqrt{\theta^2+r^{-2}-1}\right).
+ \rho_H=\rho_{\mathrm{sc}}
+ \frac{1+\lambda\mu}
+ {\sqrt{(1+\lambda\mu)^2+(\lambda\gamma)^2}}
+ <\rho_{\mathrm{sc}}.
 \]
-正文需同时检查 `lambda_ang(r)/L >= theta`，不能省略这个区间条件。
+两者使用完全相同的图 oracle、根和步长。不能把这个结论夸成优于利用显式矩阵分解的所有模型专用谱估计。严格差异只相对于显示的强单调 scalar certificate 和不增 Fejér certificate。
 
-**Joint skew certificate.** 使用完整矩阵 `(I+lambda A)` 与 `E` 的分解，得到
+### 6.3 固定参数和可复现严格差异
+
+正文放入
 \[
- \lambda_{\rm joint}(r)=
- \frac{a/r-\alpha+
- \sqrt{(a/r-\alpha)^2+P(r^{-2}-1)}}{P}.
-\]
-
-### 6.2 必须放入的严格参数点
-
-固定
-\[
- (\alpha,a,\beta,r)=(1,5,7,1/2).
+ (\mu,\beta,\gamma,\lambda)=(1,1,3,1/2).
 \]
 此时
 \[
- D=5\sqrt2,\quad P=25,\quad
- L=\frac{1+\sqrt2}{5},\quad \theta=\frac35,
-\]
-并且
-\[
- \lambda_{\rm joint}=\frac{9+2\sqrt{39}}{25}
-       \approx0.859600,
-\]
-\[
- \lambda_{\rm ang}=L\left(\frac35+\sqrt{\frac{84}{25}}\right)
-       \approx1.174771,
+ \rho_{\mathrm{sc}}=2/3,
  \qquad
- \lambda_{\rm res}=3L\approx1.448528.
+ \rho_H=1/\sqrt{4.5}=0.4714045208\ldots.
 \]
-因此
+令 `||x^0||=2`、`epsilon=10^{-8}`。未取整的迭代上界由
 \[
- \lambda_{\rm joint}<\lambda_{\rm ang}<\lambda_{\rm res}.
+ N(\rho)=\log(\|x^0\|/\epsilon)/(-\log\rho)
 \]
-这是真正的严格差异，因为三种证书对同一个完整 `F` 和同一个目标比例给出不同的可证步长。不要把这写成普遍优于所有 PPA 的结论，只写成该原始类和该参数点上的 theorem-level strict improvement over the two displayed baselines。
+给出 `N_sc≈47.0`、`N_H≈25.0`，向上取整为 `48` 和 `26`。半径方程的二分脚本应报告实际 `26` 步，且观察到的最大比率小于 `rho_H` 并逼近它。脚本只是复现资产，严格优势由上面的全称公式证明。
 
-### 6.3 还需要的 attainability 说明
-
-最稳的写法是只声明“class-uniform certificate”，不要声称 `lambda_joint` 在所有非线性扰动上都可达到。若要保留 sharpness，给出一列 `phi_i` 的逼近族
-\[
- \phi_i^{(\omega)}(z)=a\omega^{-1}
- \left(1-\cos(\omega\|z\|^2/2)\right)
-\]
-并说明它只用于说明残差和角度常数的逼近，不用于 coverage 的必要性或全局最优性。所有根的结论仍来自上游 theorem，而不是由一个选中的振荡序列代替全纤维量词。
+这一区分满足 B5 的同对象要求。它不是把不同算法、不同 zero set 或不同 oracle 放在两边，也不是把线性退化例当成非线性应用。`beta>0` 必须保留。
 
 ---
 
@@ -385,7 +341,7 @@ every input and every root, before any contraction or branch selection.
 \[
  F(y)=-y/\lambda.
 \]
-此时 `I+lambda F=0`。非零输入没有 proximal root，零输入有整空间的 root。它说明任何只给 `H`、`L`、`sigma` 的 one-step theorem 都不能推出 coverage。鞍点 compiler 的 degree proof 正是为排除这一漏洞而新增的。不要把这个反例写成对主定理的反驳，因为主定理本来就是 conditional one-step theorem。
+此时 `I+lambda F=0`。非零输入没有 proximal root，零输入有整空间的 root。它说明任何只给 `H`、`L`、`sigma` 的 one-step theorem 都不能推出 coverage。非线性旋转 VI compiler 的 degree proof 正是为排除这一漏洞而新增的。不要把这个反例写成对主定理的反驳，因为主定理本来就是 conditional one-step theorem。
 
 ### 7.2 profile 下降不推出物理有限长度
 
@@ -439,12 +395,12 @@ finite-dimensional closed-convex distance profiles, with the ambient
 
 The profile theorem is a conditional one-step result. It does not provide
 proximal coverage or an orbit theorem by itself. We therefore prove a
-separate upstream compiler for a nonconvex--nonconcave skew-coupled saddle
-operator. The compiler establishes full resolvent coverage by a degree
-homotopy, identifies the complete zero set, and supplies a true residual
-bound for every proximal root. On one fixed parameter instance, the resulting
-skew-aware step certificate is strictly less conservative than both a
-residual-only and an angle-only certificate using the same graph oracle.
+separate upstream compiler for a nonlinear rotation VI with a quartic radial
+regularizer. The compiler establishes full resolvent coverage by a monotone
+radial equation, identifies the complete zero set, and supplies a true
+residual bound for every proximal root. On one fixed parameter instance, the
+resulting skew-aware contraction factor is strictly smaller than the standard
+strong-monotonicity scalar factor using the same graph oracle.
 A scalar complete-coverage example shows that distance convergence at the
 critical profile threshold need not imply finite physical path length.
 The paper is deliberately limited to these one-step and compiled results. It
@@ -488,13 +444,14 @@ a physical lifting estimate.
 
 ```latex
 To make the certificate algorithmically meaningful, we compile it from one
-natural source class. For a strongly regularized bilinear saddle operator
-with a bounded nonconvex perturbation, a degree homotopy gives coverage for
-every input and every proximal root. The same model supplies the residual
-and angle data used by standard scalar certificates. Keeping the skew block
-in the proximal matrix yields a strictly smaller certified step on an
-explicit parameter instance. The comparison uses the same operator, oracle,
-root quantifier, and target contraction ratio.
+natural source class. For a nonlinear rotation VI with a quartic radial
+regularizer, a monotone radial equation gives coverage for every input and
+the unique proximal root. The same model supplies the true residual and an
+affine profile on every graph edge. Keeping the skew block in the proximal
+matrix yields a strictly smaller certified contraction factor than the
+standard strong-monotonicity scalar estimate on an explicit parameter
+instance. The comparison uses the same operator, oracle, root quantifier,
+and target contraction ratio.
 ```
 
 ### 9.4 贡献列表
@@ -505,11 +462,12 @@ identity for complete graph pairs. Second, we solve the associated
 strongly-concave profile extremal problem and prove a sharp two-branch bound
 and piecewise threshold on finite-dimensional closed-convex distance
 profiles. Third, we give a coverage-preserving compiler for a
-skew-coupled nonconvex--nonconcave saddle class and prove a strict same-oracle
-step-size improvement over residual-only and angle-only certificates.
+nonlinear rotation VI class and prove a strict same-oracle
+contraction-factor improvement over the strong-monotonicity scalar
+certificate.
 Fourth, we give explicit boundary examples showing why the profile theorem
 alone cannot supply coverage or finite physical length. All orbit and
-lifting conclusions outside the compiled saddle class are intentionally left
+lifting conclusions outside the compiled VI class are intentionally left
 open.
 ```
 
@@ -534,7 +492,7 @@ Douglas--Rachford splitting.
 
 1. 距离剖面把 intercept、active slope 和 surplus 放进同一个精确恒等式。
 2. 强凹前件在明确的闭凸实现类中给出 sharp two-branch threshold。
-3. 鞍点 compiler 负责 coverage 和 true residual，skew block 产生同 oracle 的严格步长改进。
+3. 非线性旋转 VI compiler 负责 coverage 和 true residual，skew block 产生同 oracle 的严格收缩改进。
 4. 抽象 profile 不负责 coverage，临界 profile 不负责 physical finite length。
 5. 变核、一般曲管、非凸零集、自动 stopping rule、ADMM/DR 和拓扑后果均不在本文范围。
 
@@ -554,17 +512,17 @@ Douglas--Rachford splitting.
 
 ### B. 上游 compiler
 
-- [ ] `F(y)=Dy+E(y)` 的原始数据和所有参数约束写全。
-- [ ] degree homotopy 给出每个输入的 coverage，不能只说 Brouwer。
+- [ ] `F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz` 的原始数据和所有参数约束写全。
+- [ ] 径向方程严格单调并给出每个输入的 coverage，不能只说 Brouwer。
 - [ ] `zer F=S={0}` 由完整 residual lower bound 推出。
-- [ ] true residual、selected graph value 和 angle constant 的符号分开。
-- [ ] 未加差分 Lipschitz 时不声称 resolvent 唯一。
+- [ ] true residual、selected graph value 和 affine profile slope 的符号分开。
+- [ ] 用径向方程证明 resolvent 唯一，并报告完整 graph edge。
 
 ### C. 严格比较
 
-- [ ] residual-only、angle-only、joint 三个证书使用同一个图 oracle。
-- [ ] 三个步长公式和适用区间都给出。
-- [ ] `(alpha,a,beta,r)=(1,5,7,1/2)` 的数值或精确式逐项复算。
+- [ ] strong-monotonicity scalar 和 skew-aware 两个证书使用同一个图 oracle。
+- [ ] 两个收缩因子和适用区间都给出。
+- [ ] `(mu,beta,gamma,lambda)=(1,1,3,1/2)` 的数值或精确式逐项复算。
 - [ ] “strict improvement” 只对这个原始类和这个参数点表述。
 - [ ] 没有把常数比某个显示条件小写成比整个 PPA 文献更优。
 
@@ -587,7 +545,7 @@ Douglas--Rachford splitting.
 
 1. 先按第 1 节删除 CP、Hölder 和通用 projection theorem，不动数学核心。
 2. 按第 3、4 节重写完整 graph pair 定义和主定理前件。
-3. 按第 5 节把 saddle theorem 改成 degree-based complete compiler，并补 true residual 与 zero-set 量词。
+3. 按第 5 节把 nonlinear rotation VI theorem 改成基于显式径向方程的 complete compiler，并补 true residual 与 zero-set 量词。
 4. 按第 6 节加入三种同 oracle 步长公式和严格参数表。
 5. 按第 7 节加入两个边界反例。
 6. 用第 8、9 节替换摘要、引言和贡献表述。

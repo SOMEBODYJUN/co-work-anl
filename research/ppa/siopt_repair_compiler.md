@@ -240,7 +240,7 @@ This is the exact slope estimate needed below. From $t\ge\alpha\|y\|$ and $\|w\|
 \]
 which proves (C18).
 
-**(e) contraction, full selections and length.** Apply (C26) at every step. Iteration gives the first part of (C20) and the geometric bound in (C21). The second part follows from (C28) or the triangle estimate, and summing the geometric series gives the length bound. Since $\kappa<1$, $\overline B_R$ maps into $\overline B_R$ and each next input remains in the same global model domain. No selected branch is needed in any step.
+**(e) contraction, full selections and length.** Apply (C26) at every step. Iteration gives the first part of (C20) and the geometric bound in (C21). The second part follows from (C28) or the triangle estimate, and summing the geometric series gives the length bound. Since $\kappa<1$, $\overline B_R$ maps into $\overline B_R$ and each next input remains in the same global model domain. If the open-set budget in the theorem holds, each finite prefix has displacement below $\operatorname{dist}(x^0,X\setminus U)$ and therefore remains in $U$.  No selected branch is needed in any step.
 
 ## 3. Local model and explicit stay-in-domain condition
 
