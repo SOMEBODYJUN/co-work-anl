@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { categoryMeta, dayLabel, formatBytes, groupByDay, keptBy, keptDomain, relativeVisit, resultLine, siteOf, siteOfURL, autoLine, categories, isLoopbackSite, keptCoverage, momentLabel } from "./browser-data-state.mjs";
+import { categoryMeta, dayLabel, formatBytes, groupByDay, keptBy, keptDomain, relativeVisit, resultLine, siteOf, siteOfURL, autoLine, categories, isLoopbackSite, keptCoverage, momentLabel, timeLabel } from "./browser-data-state.mjs";
 
 test("sizes read like a browser's", () => {
   assert.equal(formatBytes(0), "0 B");
@@ -41,6 +41,16 @@ test("history groups by local day, newest first", () => {
   assert.equal(groups[0].end - groups[0].start, 86_400_000);
   assert.equal(dayLabel(new Date(2025, 0, 2).getTime(), now), "2025年1月2日 周四");
   assert.equal(relativeVisit(now - 3 * 3_600_000, now), "3 小时前访问");
+});
+
+test("history labels and groups follow the Cage timezone", () => {
+  const beforeMidnight = Date.parse("2026-11-21T23:30:00Z");
+  const afterMidnight = Date.parse("2026-11-22T00:30:00Z");
+  const now = Date.parse("2026-11-22T02:00:00Z");
+  assert.equal(timeLabel(beforeMidnight, "Asia/Shanghai"), "07:30");
+  assert.equal(dayLabel(beforeMidnight, now, "Asia/Shanghai"), "今天 · 11月22日");
+  assert.equal(relativeVisit(beforeMidnight, now, "Asia/Shanghai"), "3 小时前访问");
+  assert.equal(groupByDay([{ time: beforeMidnight }, { time: afterMidnight }], now, "Asia/Shanghai").length, 1);
 });
 
 test("sites and kept domains", () => {

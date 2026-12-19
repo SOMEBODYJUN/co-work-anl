@@ -263,7 +263,7 @@ function Pager({ page, total, size, busy, onPage }) {
 }
 
 // ── Sites with data ──────────────────────────────────────────
-function SiteList({ tabs, settings, onSettings, onOpen, onBack }) {
+function SiteList({ tabs, settings, onSettings, onOpen, onBack, timeZone }) {
   const canPrivate = privateOpen(tabs);
   const [session, setSession] = useState("normal"), [query, setQuery] = useState(""), [sort, setSort] = useState("size"), [page, setPage] = useState(0);
   const [list, setList] = useState(null), [error, setError] = useState(""), [revision, setRevision] = useState(0);
@@ -316,7 +316,7 @@ function SiteList({ tabs, settings, onSettings, onOpen, onBack }) {
             <input type="checkbox" aria-label={`选择 ${item.site}`} checked={selected.has(item.site)} onChange={() => choose(item.site)} />
             <button className="bd-site-open" onClick={() => onOpen(item.site, session)} aria-label={`${item.site} 详情`}>
               <span className="list-row-text"><span className="list-row-title">{item.site}{item.protected && <span className="chip">内置</span>}{kept && <span className="chip ok">保持登录</span>}</span>
-                <span className="list-row-meta">{[item.origins > 1 ? `${item.origins} 个地址` : "", relativeVisit(item.last)].filter(Boolean).join(" · ") || "没有访问记录"}</span></span>
+                <span className="list-row-meta">{[item.origins > 1 ? `${item.origins} 个地址` : "", relativeVisit(item.last, Date.now(), timeZone)].filter(Boolean).join(" · ") || "没有访问记录"}</span></span>
               <span className="bd-count">{formatCount(item.cookies)}</span><span className="bd-size">{formatBytes(item.bytes)}</span><ChevronRight size={15} />
             </button>
           </li>;
@@ -329,7 +329,7 @@ function SiteList({ tabs, settings, onSettings, onOpen, onBack }) {
 
 // ── History ──────────────────────────────────────────────────
 const historyCap = 1000;
-function HistoryView({ onOpenPage, onBack }) {
+function HistoryView({ onOpenPage, onBack, timeZone }) {
   const [query, setQuery] = useState(""), [items, setItems] = useState(null), [next, setNext] = useState(0);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0), [confirm, setConfirm] = useState(null);
   const generation = useRef(0);
@@ -360,7 +360,7 @@ function HistoryView({ onOpenPage, onBack }) {
     try { onOpenPage?.({ url: (await data({ mode: "history-url", id: item.id, time: item.time })).url }); }
     catch (failure) { setError(failure.message); }
   };
-  const groups = useMemo(() => groupByDay(items || []), [items]);
+  const groups = useMemo(() => groupByDay(items || [], Date.now(), timeZone), [items, timeZone]);
   return <section className="bd-history" aria-label="浏览记录">
     <header className="bd-view-head">
       {onBack && <button className="icon-button" aria-label="返回隐私与网站数据" onClick={onBack}><ArrowLeft size={16} /></button>}
@@ -378,7 +378,7 @@ function HistoryView({ onOpenPage, onBack }) {
         <ul className="list">{group.items.map(item => {
           const host = hostOf(item.url);
           return <li key={item.url + item.time} className="list-row bd-history-row">
-            <time className="bd-time">{timeLabel(item.time)}</time>
+            <time className="bd-time">{timeLabel(item.time, timeZone)}</time>
             <button className="bd-history-open" title={item.url + (item.truncated ? "…" : "")} onClick={() => open(item)}>
               <span className="list-row-text"><span className="list-row-title">{item.title || host}</span><span className="list-row-meta">{item.label ? `${item.label} · ` : ""}{host}</span></span></button>
             <button className="icon-button" aria-label={`删除 ${item.title || host} 的记录`} disabled={busy} onClick={() => remove(item.truncated ? { entries: [{ id: item.id, time: item.time }] } : { urls: [item.url] })}><X size={14} /></button>
@@ -482,7 +482,7 @@ function ResetDialog({ onClose, onStarted }) {
 }
 
 // ── The settings section: 隐私与网站数据 ──────────────────────
-export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClose }) {
+export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClose, timeZone }) {
   const [available, retry] = useCapability();
   const [view, setView] = useState(() => takePendingPrivacyView());
   const [site, setSite] = useState(null);
@@ -498,8 +498,8 @@ export function BrowserPrivacySection({ tab, tabs, onInternal, onOpenPage, onClo
   if (!available.available && !usesLegacy(available)) return <Unavailable value={available} onRetry={retry} />;
   if (!available.available) return <LegacyPrivacy tab={tab} tabs={tabs} onInternal={onInternal} onClose={onClose} reason={available.reason} />;
   if (site) return <SiteDetail site={site.site} session={site.session} settings={settings} onSettings={setSettings} onBack={() => setSite(null)} />;
-  if (view === "sites") return <SiteList tabs={tabs} settings={settings} onSettings={setSettings} onOpen={(name, session) => setSite({ site: name, session })} onBack={() => setView("")} />;
-  if (view === "history") return <HistoryView onOpenPage={onOpenPage} onBack={() => setView("")} />;
+  if (view === "sites") return <SiteList tabs={tabs} settings={settings} onSettings={setSettings} onOpen={(name, session) => setSite({ site: name, session })} onBack={() => setView("")} timeZone={timeZone} />;
+  if (view === "history") return <HistoryView onOpenPage={onOpenPage} onBack={() => setView("")} timeZone={timeZone} />;
   return <div className="bd-privacy">
     <div className="bd-entry-list">
       <button className="bd-entry" onClick={() => openBrowserData({ view: "clear" })}><Trash2 size={18} />
@@ -589,7 +589,7 @@ function SiteDialog({ tab, onClose }) {
 }
 
 // Opened by the launcher with a request: clear, site, popover or reset.
-export default function BrowserDataApp({ request, onClose, tabs = [], onInternal, onVault }) {
+export default function BrowserDataApp({ request, onClose, tabs = [], onInternal, onVault, timeZone }) {
   const [available, retry] = useCapability();
   const tab = request.tab;
   useEffect(() => {

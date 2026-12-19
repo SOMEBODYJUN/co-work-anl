@@ -32,7 +32,7 @@ const sections = [
   { id: 'extensions', title: '扩展', icon: Puzzle, search: '扩展 插件 管理 安装 导入 edge chrome' },
   { id: 'about', title: '关于浏览器', icon: Info, search: '关于 浏览器 chromium 版本' },
 ];
-export function BrowserSettingsPage({ tab, tabs, currentHome, layout, onLayoutChange, onSaved, onInternal, onOpenPage, onConfirm, onSectionChange }) {
+export function BrowserSettingsPage({ tab, tabs, currentHome, layout, timeZone, onLayoutChange, onSaved, onInternal, onOpenPage, onConfirm, onSectionChange }) {
   const [section, setSection] = useState(tab.url.split('#')[1] || 'general'), [query, setQuery] = useState('');
   const [home, setHome] = useState(currentHome || 'https://www.bing.com/'), [savedHome, setSavedHome] = useState(currentHome || 'https://www.bing.com/');
   const [saving, setSaving] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(false);
@@ -72,7 +72,7 @@ export function BrowserSettingsPage({ tab, tabs, currentHome, layout, onLayoutCh
           </form></>}
           {item.id === 'appearance' && <><p>调整网页与文件编辑器的标签栏。</p><div className="browser-setting-row"><div><h3>标签栏布局</h3><p>立即生效，保存在本机。</p></div><InlineSelect aria-label="标签栏布局" value={layout} onValueChange={onLayoutChange}><option value="horizontal">横排（顶部）</option><option value="vertical">竖排（左侧）</option></InlineSelect></div><p>浏览器设置页跟随 Super Cage 当前的字体与配色。</p></>}
           {item.id === 'privacy' && <><p>管理网站保存在当前浏览会话中的数据和访问权限。</p>
-            <Suspense fallback={null}><BrowserPrivacy tab={tab} tabs={tabs} onInternal={onInternal} onOpenPage={onOpenPage} onClose={() => changeSection('general')} /></Suspense>
+            <Suspense fallback={null}><BrowserPrivacy tab={tab} tabs={tabs} timeZone={timeZone} onInternal={onInternal} onOpenPage={onOpenPage} onClose={() => changeSection('general')} /></Suspense>
           </>}
           {item.id === 'extensions' && <><p>添加与管理 Super Cage 浏览器使用的扩展。</p><BrowserExtensions onInternal={onInternal} onOpenPage={onOpenPage} onConfirm={onConfirm} /></>}
           {item.id === 'about' && <><p>Super Cage 浏览器由环境内的 Chromium 承载。网页、扩展和网站数据随当前 Super Cage 环境保存。</p><div className="browser-setting-row"><div><h3>浏览器引擎</h3><p>{info?.product || (info?.error ? '版本信息暂时不可用' : '正在读取版本…')}</p></div></div><p>下载文件通过 Super Cage 保存到下载暂存目录，可从下载面板另存为。</p></>}

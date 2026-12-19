@@ -76,7 +76,40 @@ export function autoLine(auto, format = time => momentLabel(time)) {
 const dayMs = 86_400_000;
 const startOfDay = time => { const day = new Date(time); day.setHours(0, 0, 0, 0); return day.getTime(); };
 const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-export function dayLabel(time, now = Date.now()) {
+const zoneParts = (time, timeZone) => {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(time));
+  return Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+};
+const validZone = timeZone => {
+  if (!timeZone) return "";
+  try { new Intl.DateTimeFormat("en-US", { timeZone }).format(); return timeZone; } catch { return ""; }
+};
+const dateParts = (time, timeZone) => validZone(timeZone) ? zoneParts(time, timeZone) : null;
+const dayKey = (time, timeZone) => {
+  const parts = dateParts(time, timeZone);
+  return parts ? `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}` : "";
+};
+const previousDayKey = key => {
+  if (!key) return "";
+  const [year, month, day] = key.split("-").map(Number);
+  const previous = new Date(Date.UTC(year, month - 1, day - 1));
+  return `${previous.getUTCFullYear()}-${String(previous.getUTCMonth() + 1).padStart(2, "0")}-${String(previous.getUTCDate()).padStart(2, "0")}`;
+};
+const zoneDayStart = (time, timeZone) => {
+  const parts = dateParts(time, timeZone);
+  if (!parts) return startOfDay(time);
+  const guess = Date.UTC(parts.year, parts.month - 1, parts.day);
+  const observed = zoneParts(guess, timeZone);
+  return guess + (guess - Date.UTC(observed.year, observed.month - 1, observed.day, observed.hour, observed.minute));
+};
+export function dayLabel(time, now = Date.now(), timeZone) {
+  const zone = validZone(timeZone), parts = dateParts(time, zone), nowParts = dateParts(now, zone);
+  if (parts && nowParts) {
+    const key = dayKey(time, zone), today = dayKey(now, zone), text = `${parts.month}月${parts.day}日`;
+    if (key === today) return `今天 · ${text}`;
+    if (key === previousDayKey(today)) return `昨天 · ${text}`;
+    return parts.year !== nowParts.year ? `${parts.year}年${text}` : text;
+  }
   const day = startOfDay(time), today = startOfDay(now);
   const date = new Date(time), text = `${date.getMonth() + 1}月${date.getDate()}日`;
   if (day === today) return `今天 · ${text}`;
@@ -85,23 +118,31 @@ export function dayLabel(time, now = Date.now()) {
   return `${text} ${weekdays[date.getDay()]}`;
 }
 
-export const timeLabel = time => new Date(time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+export const timeLabel = (time, timeZone) => {
+  const zone = validZone(timeZone);
+  return new Date(time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, ...(zone ? { timeZone: zone } : {}) });
+};
 
 // A moment inside a sentence: 今天 14:04, 昨天 09:30, 11月20日 14:04, 2025年11月20日 14:04.
-export function momentLabel(time, now = Date.now()) {
+export function momentLabel(time, now = Date.now(), timeZone) {
+  const zone = validZone(timeZone), parts = dateParts(time, zone), nowParts = dateParts(now, zone);
+  if (parts && nowParts) {
+    const key = dayKey(time, zone), today = dayKey(now, zone), year = parts.year !== nowParts.year ? `${parts.year}年` : "";
+    return `${key === today ? "今天" : key === previousDayKey(today) ? "昨天" : `${year}${parts.month}月${parts.day}日`} ${timeLabel(time, zone)}`;
+  }
   const day = startOfDay(time), today = startOfDay(now), date = new Date(time);
   const year = date.getFullYear() !== new Date(now).getFullYear() ? `${date.getFullYear()}年` : "";
   return `${day === today ? "今天" : day === today - dayMs ? "昨天" : `${year}${date.getMonth() + 1}月${date.getDate()}日`} ${timeLabel(time)}`;
 }
 
 // Items arrive newest first; consecutive items of one day share a heading.
-export function groupByDay(items, now = Date.now()) {
+export function groupByDay(items, now = Date.now(), timeZone) {
   const groups = [];
   for (const item of items) {
-    const start = startOfDay(item.time);
+    const start = zoneDayStart(item.time, timeZone);
     let group = groups.at(-1);
     if (!group || group.start !== start) {
-      group = { start, end: start + dayMs, label: dayLabel(item.time, now), items: [] };
+      group = { start, end: start + dayMs, label: dayLabel(item.time, now, timeZone), items: [] };
       groups.push(group);
     }
     group.items.push(item);
@@ -109,14 +150,14 @@ export function groupByDay(items, now = Date.now()) {
   return groups;
 }
 
-export function relativeVisit(time, now = Date.now()) {
+export function relativeVisit(time, now = Date.now(), timeZone) {
   if (!time) return "";
   const minutes = Math.round((now - time) / 60_000);
   if (minutes < 1) return "刚刚访问";
   if (minutes < 60) return `${minutes} 分钟前访问`;
   if (minutes < 1440) return `${Math.round(minutes / 60)} 小时前访问`;
   if (minutes < 43200) return `${Math.round(minutes / 1440)} 天前访问`;
-  return `${new Date(time).toLocaleDateString("zh-CN")} 访问`;
+  return `${new Date(time).toLocaleDateString("zh-CN", validZone(timeZone) ? { timeZone: validZone(timeZone) } : undefined)} 访问`;
 }
 
 export function hostOf(url) {

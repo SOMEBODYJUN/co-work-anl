@@ -2240,7 +2240,7 @@ function App() {
   };
   const dialogs = (
     <>
-      <BrowserDataHost tabs={browserTabs} onSettings={openBrowserSettings} onInternal={openInternalPage} onVault={() => openSettings("vault")} />
+      <BrowserDataHost tabs={browserTabs} timeZone={settings.timezone} onSettings={openBrowserSettings} onInternal={openInternalPage} onVault={() => openSettings("vault")} />
       {dialog && (
         <Modal
           title={dialog.title}
@@ -2583,7 +2583,7 @@ function App() {
                       <Suspense fallback={null}>
                       {status.ready && liveBrowser?.kind === "browser-settings" && <BrowserSettingsPage
                         key={`${liveBrowser.id}:${browserSettingsRevision}`} tab={liveBrowser} tabs={tabs}
-                        currentHome={settings.browser_home_url} layout={browserTabLayout}
+                        currentHome={settings.browser_home_url} layout={browserTabLayout} timeZone={settings.timezone}
                         onLayoutChange={value => persist("cage-browser-tab-layout", value, setBrowserTabLayout)}
                         onSectionChange={openBrowserSettings}
                         onSaved={next => setSettings(previous => ({ ...previous, ...next }))}
