@@ -38,7 +38,8 @@ internal sealed class MainWindow : Form
     // the restart; a restart that works shows nothing.
     private readonly List<string> smokeShown = [];
     private readonly CancellationTokenSource lifetime = new();
-    private readonly Dictionary<string, (string[] Paths, DateTime Expires)> fileSelections = new();
+    private readonly Dictionary<string, (string[] Paths, DateTime Expires, string? Owner)> fileSelections = new();
+    private readonly object fileSelectionGate = new();
     // Claude Science host rendering: the switches this WebView was created
     // with (null: none, as always) and the frame support that needs them.
     private string? webArguments;
@@ -560,12 +561,20 @@ internal sealed class MainWindow : Form
                 throw new InvalidDataException("请选择普通文件，暂不支持文件夹或链接");
             if (file.Length > 2L * 1024 * 1024 * 1024) throw new InvalidDataException("每个文件不能超过 2 GB");
         }
-        var now = DateTime.UtcNow;
-        foreach (var key in fileSelections.Where(item => item.Value.Expires <= now).Select(item => item.Key).ToArray()) fileSelections.Remove(key);
-        if (fileSelections.Count >= 16) fileSelections.Remove(fileSelections.MinBy(item => item.Value.Expires).Key);
-        var selection = Guid.NewGuid().ToString();
-        fileSelections[selection] = (paths, now.AddMinutes(10));
-        return new { fileSelection = selection, count = paths.Length };
+        lock (fileSelectionGate)
+        {
+            var now = DateTime.UtcNow;
+            foreach (var key in fileSelections.Where(item => item.Value.Owner is null && item.Value.Expires <= now).Select(item => item.Key).ToArray()) fileSelections.Remove(key);
+            if (fileSelections.Count >= 16)
+            {
+                var evictable = fileSelections.Where(item => item.Value.Owner is null).MinBy(item => item.Value.Expires);
+                if (evictable.Key is null) throw new InvalidOperationException("文件选择正在传递，请稍候");
+                fileSelections.Remove(evictable.Key);
+            }
+            var selection = Guid.NewGuid().ToString();
+            fileSelections[selection] = (paths, now.AddMinutes(10), null);
+            return new { fileSelection = selection, count = paths.Length };
+        }
     }
 
     // The Claude Science pane's frame (ui/src/claude-science.jsx documents
@@ -770,14 +779,38 @@ internal sealed class MainWindow : Form
                     var target = request.Text("target");
                     var uploadID = request.Text("id");
                     if (target is not ("browser" or "desktop" or "terminal") || !(target == "terminal" ? System.Text.RegularExpressions.Regex.IsMatch(uploadID, "^[a-f0-9]{16}$") : Guid.TryParse(uploadID, out _))) throw new InvalidDataException("文件上传目标无效");
-                    if (!fileSelections.Remove(request.Text("selection"), out var selected) || selected.Expires <= DateTime.UtcNow)
-                        throw new InvalidDataException("文件选择已过期，请重新复制或选择文件");
+                    var selectionID = request.Text("selection");
                     var connection = request.Text("connection_id");
-                    var arguments = new List<string> { "upload-files", "--json", "--connection", string.IsNullOrEmpty(connection) ? "local" : connection, target, uploadID };
-                    arguments.AddRange(selected.Paths);
-                    var response = await Backend.Json(arguments.ToArray(), lifetime.Token, TimeSpan.FromMinutes(30));
-                    if (response.Exit != 0) throw new IOException(response.Data.Text("message"));
-                    result = response.Data;
+                    var owner = string.Join("\0", target, uploadID, string.IsNullOrEmpty(connection) ? "local" : connection);
+                    (string[] Paths, DateTime Expires, string? Owner) selected;
+                    lock (fileSelectionGate)
+                    {
+                        if (!fileSelections.TryGetValue(selectionID, out selected) || selected.Expires <= DateTime.UtcNow)
+                        {
+                            fileSelections.Remove(selectionID);
+                            throw new InvalidDataException("文件选择已过期，请重新复制或选择文件");
+                        }
+                        if (selected.Owner is not null) throw new InvalidOperationException("文件选择正在传递，请稍候");
+                        fileSelections[selectionID] = (selected.Paths, selected.Expires, owner);
+                    }
+                    try
+                    {
+                        var arguments = new List<string> { "upload-files", "--json", "--connection", string.IsNullOrEmpty(connection) ? "local" : connection, target, uploadID };
+                        arguments.AddRange(selected.Paths);
+                        var response = await Backend.Json(arguments.ToArray(), lifetime.Token, TimeSpan.FromMinutes(30));
+                        if (response.Exit != 0) throw new IOException(response.Data.Text("message"));
+                        lock (fileSelectionGate) fileSelections.Remove(selectionID);
+                        result = response.Data;
+                    }
+                    catch
+                    {
+                        lock (fileSelectionGate)
+                        {
+                            if (fileSelections.TryGetValue(selectionID, out var current) && current.Owner == owner)
+                                fileSelections[selectionID] = (current.Paths, current.Expires, null);
+                        }
+                        throw;
+                    }
                     break;
                 }
                 case "clipboardWrite":

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, uploadFile, native, nativeAvailable } from "./api";
+import { getClientContext } from "./client-context.mjs";
+import { retryableNativeSelection } from "./browser-upload-retry.mjs";
 import { Modal } from "./modal";
 
 export function BrowserUploads({ requests = [], onStatus }) {
@@ -8,6 +10,7 @@ export function BrowserUploads({ requests = [], onStatus }) {
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [percent, setPercent] = useState(0);
+  const [retrySelection, setRetrySelection] = useState(null);
   const transfer = useRef();
   useEffect(() => {
     setProgress("");
@@ -18,8 +21,13 @@ export function BrowserUploads({ requests = [], onStatus }) {
   const target = request.target || "browser";
   const action = (name) => target === "browser" ? `/browser/upload-${name}` : `/input/files/${name}`;
   const body = { id: request.id, ...(target === "browser" ? {} : { target }) };
+  const canRetryNativeSelection = nativeAvailable() && getClientContext().client_platform === "windows";
+  const reusableSelection = canRetryNativeSelection
+    ? retryableNativeSelection(retrySelection, request, getClientContext().client_platform)
+    : null;
   const cancel = () => {
     transfer.current?.abort();
+    setRetrySelection(null);
     setHidden(request.id);
     void api(action("cancel"), body).catch(() => {});
   };
@@ -67,16 +75,39 @@ export function BrowserUploads({ requests = [], onStatus }) {
   };
   const choose = async () => {
     setError("");
+    let selectionID = "", transferred = false;
     try {
       const selection = await native("chooseUploadFiles", { multiple: request.multiple });
       if (selection.canceled) { cancel(); return; }
-      setProgress("正在传递所选文件…");
-      await native("uploadHostFiles", { target, id: request.id, selection: selection.fileSelection });
+      selectionID = selection.fileSelection;
+      if (canRetryNativeSelection) setRetrySelection({ selection: selectionID, target, multiple: Boolean(request.multiple), requestId: request.id });
+      await native("uploadHostFiles", { target, id: request.id, selection: selectionID });
+      transferred = true;
       await api(action("finish"), body);
       setHidden(request.id);
+      setRetrySelection(null);
       onStatus("所选文件已交给应用，请在应用中确认上传结果");
     } catch (error) {
       setError(error.message); setProgress("");
+      if (transferred || !canRetryNativeSelection) setRetrySelection(null);
+      await api(action("cancel"), body).catch(() => {});
+      onStatus(`${error.message}；请重新点击上传按钮`);
+    }
+  };
+  const retry = async () => {
+    if (!reusableSelection) return;
+    setError("");
+    let transferred = false;
+    try {
+      await native("uploadHostFiles", { target, id: request.id, selection: reusableSelection.selection });
+      transferred = true;
+      await api(action("finish"), body);
+      setHidden(request.id);
+      setRetrySelection(null);
+      onStatus("所选文件已交给应用，请在应用中确认上传结果");
+    } catch (error) {
+      setError(error.message); setProgress("");
+      if (transferred || /过期/.test(error.message)) setRetrySelection(null);
       await api(action("cancel"), body).catch(() => {});
       onStatus(`${error.message}；请重新点击上传按钮`);
     }
@@ -92,7 +123,10 @@ export function BrowserUploads({ requests = [], onStatus }) {
           选择要上传的图片、视频或文档。仅传递所选文件，目标网页或应用负责处理附件。
         </p>
         <p className="field-help">支持的格式自动清理定位、时区等元数据。无法安全清理时，可在设置→通用中明确开启“允许未支持格式原样传递”；原样文件可能保留元数据。</p>
-        {nativeAvailable() ? <button className="primary" disabled={Boolean(progress)} onClick={() => void choose()}>选择本机文件</button> : <label className="field">
+        {nativeAvailable() ? <>
+          <button className="primary" disabled={Boolean(progress)} onClick={() => void choose()}>选择本机文件</button>
+          {reusableSelection && <button type="button" disabled={Boolean(progress)} onClick={() => void retry()}>重试上次所选文件</button>}
+        </> : <label className="field">
           选择本机文件
           <input
             type="file"
