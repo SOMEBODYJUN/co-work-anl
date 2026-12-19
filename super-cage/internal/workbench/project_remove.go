@@ -69,16 +69,16 @@ func (s *Server) removeProject(w http.ResponseWriter, r *http.Request) {
 		requestError(w, err)
 		return
 	}
-	if slices.Contains(folders, preferences.Workspace) {
-		// Preserve a legacy current grant before changing the selection. If a
-		// later write fails, a retry can still find and remove this project.
-		if !slices.Contains(saved.Paths, preferences.Workspace) {
-			saved.Paths = append(saved.Paths, preferences.Workspace)
-			if err = writePrivate(filename, saved); err != nil {
-				requestError(w, err)
-				return
-			}
-		}
+	// Keep a copy of the on-disk project state until both project files have
+	// been committed. Removing a project can also move the active workspace,
+	// so publishing one file before the other would leave a split state when
+	// the second write fails.
+	previousSaved := saved
+	previousSaved.Paths = append([]string(nil), saved.Paths...)
+	previousSaved.Groups = append([]projectGroup(nil), saved.Groups...)
+	workbenchFile := filepath.Join(s.profile, "workbench.json")
+	movingWorkspace := slices.Contains(folders, preferences.Workspace)
+	if movingWorkspace {
 		preferences.Workspace = ""
 		for _, project := range projects {
 			if !slices.Contains(folders, project) && !isClientMountPath(project) {
@@ -86,13 +86,6 @@ func (s *Server) removeProject(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 		}
-		if err = writePrivate(filepath.Join(s.profile, "workbench.json"), preferences); err != nil {
-			requestError(w, err)
-			return
-		}
-		s.mu.Lock()
-		s.preferences.Workspace = preferences.Workspace
-		s.mu.Unlock()
 	}
 	deleteProject := func(value string) bool { return slices.Contains(folders, value) }
 	saved.Paths = slices.DeleteFunc(saved.Paths, deleteProject)
@@ -100,6 +93,19 @@ func (s *Server) removeProject(w http.ResponseWriter, r *http.Request) {
 	if err = writePrivate(filename, saved); err != nil {
 		requestError(w, err)
 		return
+	}
+	if movingWorkspace {
+		if err = writePrivate(workbenchFile, preferences); err != nil {
+			// Restore the project file before reporting failure. If restoration
+			// itself fails, the caller still receives an error and can reconcile
+			// the two files instead of being told the removal succeeded.
+			_ = writePrivate(filename, previousSaved)
+			requestError(w, err)
+			return
+		}
+		s.mu.Lock()
+		s.preferences.Workspace = preferences.Workspace
+		s.mu.Unlock()
 	}
 	s.detachProjectFolders(folders)
 	jsonReply(w, map[string]string{"workspace": s.workspace()})
