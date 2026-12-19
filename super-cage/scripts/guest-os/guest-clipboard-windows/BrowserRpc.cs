@@ -460,6 +460,7 @@ internal static class BrowserRpc
         browser = Process.Start(start) ?? throw new InvalidDataException("browser_unavailable");
         var process = browser;
         packetMode = settings["networkMode"]?.GetValue<string>() == "packet";
+        if (packetMode) StartPacketMonitor(process);
         try { browserJob = new GuestProcessJob(process); }
         catch { Close(); throw new InvalidDataException("browser_process_unavailable"); }
         replies = new ReadAheadStream(process.StandardOutput.BaseStream);
@@ -474,7 +475,6 @@ internal static class BrowserRpc
             ["operation"] = "configure", ["input"] = settings,
         }, token);
         if (result?["ok"]?.GetValue<bool>() != true) { Close(); throw new InvalidDataException("browser_network_unavailable"); }
-        if (packetMode) StartPacketMonitor(process);
     }
 
     private static void StartPacketMonitor(Process process)
