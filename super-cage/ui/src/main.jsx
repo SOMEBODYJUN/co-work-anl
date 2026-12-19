@@ -202,6 +202,16 @@ function App() {
   const nativeGuestLabel = {macos: "macOS", "windows-11": "Windows", "windows-remote": "Windows 云端"}[system];
   const { active } = layout;
   const setActive = id => setLayout(previous => focusTab(previous, id));
+  const browserActivationEpoch = useRef(0);
+  const browserActivationPending = useRef(null);
+  const browserActivationChain = useRef(Promise.resolve());
+  const acceptBrowserActive = id => {
+    const pending = browserActivationPending.current;
+    if (pending && id && id !== pending.id) return false;
+    if (pending && id === pending.id) browserActivationPending.current = null;
+    if (id) setActive(id);
+    return true;
+  };
   const rememberTerminalFocus = value => {
     const request = sessionOpenRequest.current;
     if (request?.recovery) request.controller.abort();
@@ -572,23 +582,45 @@ function App() {
     setTailnetLogin(null);
     setManagementPage("");
     const tab = tabs.find((t) => t.id === id);
+    const intent = ++browserActivationEpoch.current;
+    const previousActive = activeRef.current;
+    const browserTarget = tab && tab.kind !== "terminal" && tab.kind !== "browser-settings";
+    browserActivationPending.current = browserTarget ? { epoch: intent, id } : null;
     rememberTerminalFocus(terminalFocusFor(tab));
     if (tab && tab.kind !== "terminal") browserDismissed.current = false;
     setDesktopOpen(false);
     setHome(false);
-    if (tab?.kind === "browser-settings") setLayout({ active: id });
-    else setActive(id);
-    if (!tab?.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
-    if (tab?.kind === "terminal") setSelectedProject(tab.workspace);
-    if (tab && tab.kind !== "terminal") {
+    if (tab?.kind === "browser-settings") {
+      setLayout({ active: id });
+      if (!tab.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
+    } else setActive(id);
+    if (tab?.kind === "terminal") {
+      browserActivationPending.current = null;
+      if (!tab.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
+      setSelectedProject(tab.workspace);
+    }
+    if (tab && tab.kind !== "terminal" && tab.kind !== "browser-settings") {
       const desktopRevision = desktopFocusRevision.current;
       try {
-        await api("/browser/activate", { id, mode });
-        if (activeRef.current === id && desktopRevision === desktopFocusRevision.current) {
+        const activation = browserActivationChain.current
+          .catch(() => {})
+          .then(() => api("/browser/activate", { id, mode }));
+        browserActivationChain.current = activation.catch(() => {});
+        await activation;
+        if (intent !== browserActivationEpoch.current || desktopRevision !== desktopFocusRevision.current) return;
+        if (activeRef.current === id) {
+          browserActivationPending.current = null;
           setBrowser(previous => ({ ...previous, active: id }));
+          if (!tab.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
           if (focusContent) remote.current?.focus();
         }
       } catch (e) {
+        if (intent !== browserActivationEpoch.current) return;
+        browserActivationPending.current = null;
+        if (tabs.some(item => item.id === previousActive)) {
+          setActive(previousActive);
+          setBrowser(previous => ({ ...previous, active: previousActive }));
+        }
         notify(e.message);
       }
     }
@@ -1488,7 +1520,7 @@ function App() {
             if (browserDismissed.current && !listed) setHome(true);
             // Let split reconciliation promote the remaining pane on close.
             if (!layoutRef.current.other || listed)
-              setActive(b.active || all[0]?.id || "");
+              acceptBrowserActive(b.active || all[0]?.id || "");
           }
           browserIds.current = new Set(b.tabs.map((item) => item.id));
           initialized.current = true;
@@ -1652,7 +1684,7 @@ function App() {
           (!layoutRef.current.other && !activeRef.current.startsWith("terminal:") &&
             !b.tabs.some(tab => tab.id === activeRef.current && tab.pendingLogin)))
       )
-        setActive(b.active);
+        acceptBrowserActive(b.active);
       browserIds.current = new Set(b.tabs.map((t) => t.id));
     };
     return () => {

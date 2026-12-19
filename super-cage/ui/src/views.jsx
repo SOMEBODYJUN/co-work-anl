@@ -175,8 +175,18 @@ export const RemoteView = forwardRef(function RemoteView(
             isActive: active,
             tabId: () => desktopPath,
             insertText: text => client.cagePasteText(text),
-            pasteContent: content => client.cagePasteContent(content,
-              () => Promise.reject(new Error("Firefox 目前支持粘贴文本，请复制文本后重试")), active),
+            pasteContent: (content, prepared) => client.cagePasteContent(content,
+              async payload => {
+                if (!active()) throw new Error("Firefox 输入目标已切换，请重新粘贴");
+                if (payload.files || payload.fileSelection) {
+                  await sendFiles(payload, "desktop", "", { valid: active });
+                } else if (payload.png) {
+                  await sendImage(payload, "desktop", "", { prepared });
+                } else {
+                  throw new Error("Firefox 只支持文字、图片或文件粘贴");
+                }
+                current.current.onStatus("附件已交给 Firefox，请确认页面已收到");
+              }, active),
             onStatus: text => current.current.onStatus(text),
             onFallback: () => current.current.onStatus("剪贴板传递未完成。请重新复制文本，点击 Firefox 中的输入框后使用粘贴快捷键。"),
           });
