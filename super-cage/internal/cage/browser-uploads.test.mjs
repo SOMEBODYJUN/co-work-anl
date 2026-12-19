@@ -106,6 +106,46 @@ test("drop coordinates follow page scrolling while the upload is being selected"
   assert.equal(drops[0][1].y, 30);
 });
 
+test("a navigation during drop setup cancels the pending request", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "cage-uploads-navigation-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  let manager;
+  manager = new UploadManager({
+    directory,
+    cdp: async () => {
+      manager.cancelTab("tab-1", false);
+      return { result: { value: { width: 100, height: 100, scrollX: 0, scrollY: 0 } } };
+    },
+  });
+  await assert.rejects(
+    manager.start("tab-1", "session-1", { kind: "drop", x: 0.5, y: 0.5 }),
+    /刷新或关闭/,
+  );
+  assert.deepEqual(manager.snapshot(), []);
+});
+
+test("paste refuses a changed focus target before dispatch", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "cage-uploads-focus-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const calls = [];
+  const manager = new UploadManager({
+    directory,
+    cdp: async (method, params) => {
+      calls.push([method, params]);
+      if (method === "Runtime.evaluate" && params.returnByValue === false)
+        return { result: { objectId: "focus-1" } };
+      if (method === "Runtime.callFunctionOn")
+        return { result: { result: { value: false } } };
+      return { result: { value: { width: 100, height: 100, scrollX: 0, scrollY: 0, x: 50, y: 50 } } };
+    },
+  });
+  const { id } = await manager.start("tab-1", "session-1", { kind: "paste" });
+  await manager.receive(id, "one.txt", Readable.from([Buffer.from("one")]));
+  await assert.rejects(manager.finish(id), /接收位置已改变/);
+  assert.equal(calls.some(([method]) => method === "Input.dispatchDragEvent"), false);
+  assert.equal(calls.at(-1)[0], "Runtime.releaseObject");
+});
+
 test("retained upload bytes expire and remain bounded per tab", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "cage-uploads-retained-"));
   t.after(() => rm(directory, { recursive: true, force: true }));

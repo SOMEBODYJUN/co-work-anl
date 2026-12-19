@@ -40,3 +40,9 @@ test("all-tabs result restores the search trigger focus", () => {
   assert.ok(result >= 0);
   assert.match(tabs.slice(result, result + 180), /requestAnimationFrame\(\(\) => trigger\.current\?\.focus\(\)\)/);
 });
+
+test("tab action menus focus their first action and restore the trigger", () => {
+  assert.match(tabs, /const panel = document\.querySelector\("\.workspace-tab-menu"\)/);
+  assert.match(tabs, /panel\?\.querySelector\("button:not\(\[disabled\]\)"\)/);
+  assert.match(tabs, /if \(trigger\.current\?\.isConnected\) trigger\.current\.focus\(\)/);
+});

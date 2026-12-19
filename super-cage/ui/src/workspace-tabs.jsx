@@ -300,6 +300,18 @@ export function WorkspaceTabs({
     };
   }, [menu, allOpen]);
   useEffect(() => {
+    if (!menu) return;
+    const panel = document.querySelector(".workspace-tab-menu");
+    const first = panel?.querySelector("button:not([disabled])");
+    first?.focus();
+    // Menu actions can open another dialog in the same update. Restore the
+    // tab trigger before that dialog's own focus effect runs, while still
+    // keeping Pin/Keep/Reorder keyboard work on the tab row.
+    return () => {
+      if (trigger.current?.isConnected) trigger.current.focus();
+    };
+  }, [menu]);
+  useEffect(() => {
     if (!allOpen) return;
     const panel = document.querySelector(".all-tabs-menu");
     if (!panel) return;

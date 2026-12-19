@@ -3,6 +3,12 @@ import { runtimeSocketURL } from "./client-context.mjs";
 
 const SAMPLE_RATE = 48_000;
 
+export function audioInputHeaderMatches(value) {
+  return Boolean(value && typeof value === "object" &&
+    value.format === "s16le" && value.sample_rate === SAMPLE_RATE &&
+    value.channels === 1 && value.kind === "microphone");
+}
+
 export function pcm16(input, inputRate) {
   const outputLength = Math.max(1, Math.floor(input.length * SAMPLE_RATE / inputRate));
   const output = new Int16Array(outputLength);
@@ -39,20 +45,47 @@ export class AudioInput {
       const socket = new WebSocket(runtimeSocketURL("/audio/input"));
       this.socket = socket;
       socket.binaryType = "arraybuffer";
+      let ready = false;
+      let failure = "";
       const source = context.createMediaStreamSource(stream);
       const processor = context.createScriptProcessor(4096, 1, 1);
       const silent = context.createGain(); silent.gain.value = 0;
       processor.onaudioprocess = event => {
-        if (generation !== this.generation || socket.readyState !== WebSocket.OPEN) return;
+        if (generation !== this.generation || !ready || socket.readyState !== WebSocket.OPEN) return;
         socket.send(pcm16(event.inputBuffer.getChannelData(0), context.sampleRate));
       };
       source.connect(processor); processor.connect(silent); silent.connect(context.destination);
       socket.onopen = () => {
         if (generation !== this.generation) { socket.close(); return; }
-        this.active = true; this.onState("active");
       };
-      socket.onerror = () => { if (generation === this.generation) this.onError("麦克风连接未能建立"); };
-      socket.onclose = () => { if (generation === this.generation) this.stop("麦克风连接已断开"); };
+      socket.onmessage = event => {
+        if (generation !== this.generation || ready) return;
+        if (typeof event.data !== "string") {
+          failure = "客机麦克风返回格式无效";
+          socket.close();
+          return;
+        }
+        let header;
+        try { header = JSON.parse(event.data); } catch {
+          failure = "客机麦克风返回格式无效";
+          socket.close();
+          return;
+        }
+        if (!audioInputHeaderMatches(header)) {
+          failure = "客机麦克风格式不兼容";
+          socket.close();
+          return;
+        }
+        ready = true;
+        this.active = true;
+        this.onState("active");
+      };
+      socket.onerror = () => {
+        if (generation === this.generation && !failure) failure = "麦克风连接未能建立";
+      };
+      socket.onclose = () => {
+        if (generation === this.generation) this.stop(failure || "麦克风连接已断开");
+      };
       this.source = source; this.processor = processor; this.silent = silent;
     } catch (error) {
       if (generation === this.generation) {

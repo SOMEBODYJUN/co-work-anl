@@ -49,9 +49,6 @@ func (s *Server) audioInput(w http.ResponseWriter, r *http.Request) {
 	defer ws.Close()
 	ws.SetReadLimit(128 << 10)
 	_ = ws.SetWriteDeadline(time.Now().Add(2 * time.Second))
-	if ws.WriteJSON(audioInputFormat) != nil {
-		return
-	}
 	command, err := s.linuxTemplate(audioInputCommand)
 	if err != nil {
 		return
@@ -72,6 +69,9 @@ func (s *Server) audioInput(w http.ResponseWriter, r *http.Request) {
 		_ = stdin.Close()
 		_ = cmd.Wait()
 	}()
+	if ws.WriteJSON(audioInputFormat) != nil {
+		return
+	}
 	for {
 		kind, data, err := ws.ReadMessage()
 		if err != nil {

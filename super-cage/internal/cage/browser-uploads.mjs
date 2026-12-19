@@ -79,23 +79,49 @@ export class UploadManager {
       throw new Error("拖入位置无效");
     this.cancelTab(tabId, false);
     const id = randomUUID();
-    let viewport = null;
-    if (kind === "drop") {
-      try {
-        const { result } = await this.cdp("Runtime.evaluate", {
-          expression: "({ width: innerWidth, height: innerHeight, scrollX, scrollY })",
-          returnByValue: true,
-        }, sessionId);
-        const value = result?.value;
-        if (value && [value.width, value.height, value.scrollX, value.scrollY].every(Number.isFinite))
-          viewport = value;
-      } catch {
-        // A later finish still has the normalized coordinates as a fallback.
-      }
-    }
-    this.requests.set(id, { id, tabId, sessionId, kind, x, y, viewport, multiple: true, files: [], busy: false });
+    const request = {
+      id, tabId, sessionId, kind, x, y, viewport: null, multiple: true, files: [], busy: false,
+      // Insert the pending request before the first CDP await. A top-level
+      // navigation can arrive during that await and must be able to cancel
+      // this request before it is published as a usable drop/paste target.
+      pending: true, focusObjectId: "",
+    };
+    this.requests.set(id, request);
     this.changed();
-    return { id };
+    let viewport = null;
+    try {
+      if (kind === "drop") {
+        try {
+          const { result } = await this.cdp("Runtime.evaluate", {
+            expression: "({ width: innerWidth, height: innerHeight, scrollX, scrollY })",
+            returnByValue: true,
+          }, sessionId);
+          const value = result?.value;
+          if (value && [value.width, value.height, value.scrollX, value.scrollY].every(Number.isFinite))
+            viewport = value;
+        } catch {
+          // A later finish still has the normalized coordinates as a fallback.
+        }
+      } else {
+        // A paste targets the element that was focused when the transfer
+        // began. Keep its remote object identity so a click in the meantime
+        // cannot redirect the bytes to another input on the same page.
+        const focus = await this.cdp("Runtime.evaluate", {
+          expression: "document.activeElement",
+          returnByValue: false,
+        }, sessionId);
+        request.focusObjectId = focus?.result?.objectId || "";
+      }
+      if (this.requests.get(id) !== request)
+        throw new Error("文件接收网页已刷新或关闭，请重新拖入文件");
+      request.viewport = viewport;
+      request.pending = false;
+      this.changed();
+      return { id };
+    } catch (error) {
+      if (this.requests.get(id) === request) this.cancel(id);
+      throw error;
+    }
   }
 
   request(id) {
@@ -141,13 +167,23 @@ export class UploadManager {
   async finish(id) {
     this.pruneRetained();
     const request = this.request(id);
-    if (request.busy || !request.files.length)
+    if (request.pending || request.busy || !request.files.length)
       throw new Error("请先选择并传递文件");
     request.busy = true;
     try {
       if (request.kind === "chooser") {
         await this.cdp("DOM.setFileInputFiles", { backendNodeId: request.node, files: request.files }, request.sessionId);
       } else {
+        if (request.kind === "paste") {
+          if (!request.focusObjectId) throw new Error("文件接收位置已失去焦点，请重新粘贴");
+          const focus = await this.cdp("Runtime.callFunctionOn", {
+            objectId: request.focusObjectId,
+            functionDeclaration: "function () { return this === document.activeElement; }",
+            returnByValue: true,
+          }, request.sessionId);
+          if (focus?.exceptionDetails || focus?.result?.result?.value !== true)
+            throw new Error("文件接收位置已改变，请重新粘贴");
+        }
         const { result, exceptionDetails } = await this.cdp("Runtime.evaluate", {
           expression: `(() => {
             const e = document.activeElement, r = e?.getBoundingClientRect();
@@ -188,11 +224,23 @@ export class UploadManager {
     } catch (error) {
       this.cancel(id);
       throw error;
+    } finally {
+      if (request.focusObjectId) {
+        await this.cdp("Runtime.releaseObject", { objectId: request.focusObjectId }, request.sessionId).catch(() => {});
+        request.focusObjectId = "";
+      }
     }
   }
 
   cancel(id) {
-    if (!this.requests.delete(id)) return;
+    const request = this.requests.get(id);
+    if (!request) return;
+    this.requests.delete(id);
+    if (request.focusObjectId) {
+      const objectId = request.focusObjectId;
+      request.focusObjectId = "";
+      void this.cdp("Runtime.releaseObject", { objectId }, request.sessionId).catch(() => {});
+    }
     void rm(join(this.directory, id), { recursive: true, force: true }).catch(
       () => {},
     );

@@ -442,7 +442,8 @@ chrome.stdio[4].on("data", (chunk) => {
     )) void refreshNavigation();
     if (uploadTab && event.method === "Page.fileChooserOpened")
       void uploads.opened(uploadTab, event.sessionId, p).catch(() => {});
-    if (uploadTab && event.method === "Page.frameNavigated" && !p.frame?.parentId)
+    if (uploadTab && (event.method === "Page.navigatedWithinDocument" ||
+        event.method === "Page.frameNavigated" && !p.frame?.parentId))
       uploads.cancelTab(uploadTab);
   }
 });
