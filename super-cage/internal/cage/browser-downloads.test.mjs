@@ -105,3 +105,16 @@ test("finding 1: clearing records keeps unsaved downloads with their staging cop
   assert.deepEqual(f.manager.snapshot().map(item => [item.name, item.state, item.retryable]), [["failed.txt", "failed", true]]);
   assert.deepEqual(f.manager.forget(0), { removed: 0, kept: 1 });
 });
+
+test("clearing records keeps records and source bytes when manifest publish fails", async t => {
+  const f = fixture(t, async (_id, name) => ({ ok: true, path: "/shared/Downloads/" + name, name }));
+  const id = f.begin("publish-failure.txt");
+  await completed(f.manager, id);
+  const source = join(f.directory, "Downloads", id);
+  const originalPersist = f.manager.persist.bind(f.manager);
+  f.manager.persist = () => false;
+  assert.throws(() => f.manager.forget(0), /无法清除下载记录/);
+  assert.equal(f.manager.snapshot()[0].id, id);
+  assert.ok(existsSync(source));
+  f.manager.persist = originalPersist;
+});

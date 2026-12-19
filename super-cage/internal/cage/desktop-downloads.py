@@ -172,8 +172,14 @@ class Downloads:
             item = self.records.get(key)
             if not item or item['state'] != 'failed' or not item['retryable']:
                 raise ValueError('完整下载源文件不可用，请重新下载')
+            previous = item.copy()
             item.update(state='saving', retryable=False)
-            self.persist()
+            try:
+                self.persist()
+            except Exception:
+                item.clear()
+                item.update(previous)
+                raise ValueError('无法开始重试下载，请检查客机可用空间后重试') from None
             threading.Thread(target=self.save, args=(item,), daemon=True).start()
         return {'ok': True}
 

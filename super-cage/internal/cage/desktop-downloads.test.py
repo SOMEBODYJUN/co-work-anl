@@ -108,6 +108,21 @@ class DesktopDownloadsTests(unittest.TestCase):
         self.assertFalse(interrupted.snapshot()[0]['retryable'])
         with self.assertRaises(ValueError): interrupted.retry(item['id'])
 
+    def test_retry_persistence_failure_restores_failed_state(self):
+        target = Path(self.manager.begin('retry-persist.mp4'))
+        target.write_bytes(b'retry source')
+        item = self.wait()
+        self.assertEqual(item['state'], 'saved')
+        record = self.manager.records[item['id']]
+        record.update(state='failed', complete=True, retryable=True)
+        original = self.manager.persist
+        self.manager.persist = lambda: (_ for _ in ()).throw(OSError('disk full'))
+        with self.assertRaisesRegex(ValueError, '无法开始重试'):
+            self.manager.retry(record['id'])
+        self.assertEqual(self.manager.records[record['id']]['state'], 'failed')
+        self.assertTrue(self.manager.records[record['id']]['retryable'])
+        self.manager.persist = original
+
     def test_invalid_names_and_symlinks_never_copy_arbitrary_files(self):
         for name in ['', '..', '../secret', 'a/b', 'a\\b', 'a\x00b', 'a\nb']:
             with self.assertRaises(ValueError): self.manager.begin(name)

@@ -188,14 +188,28 @@ export class DownloadManager {
   // file, so it can still be retried.
   forget(since = 0) {
     let removed = 0, kept = 0;
+    const removedRecords = [];
     for (const [id, record] of this.records) {
       if (!terminalStates.has(record.state) || !(Date.parse(record.updatedAt || 0) >= since)) continue;
       if (record.state === "failed" && record.retryable && this.sourceExists(id)) { kept++; continue; }
       this.records.delete(id);
-      try { unlinkSync(join(this.directory, "Downloads", id)); } catch {}
+      removedRecords.push([id, record]);
       removed++;
     }
-    if (removed) { this.persist(); this.changed(); }
+    if (removed) {
+      // Publish the new manifest before deleting staging bytes. If the
+      // manifest cannot be committed, restore the records and leave every
+      // source copy available for retry after the storage problem is fixed.
+      if (!this.persist()) {
+        for (const [id, record] of removedRecords) this.records.set(id, record);
+        this.changed();
+        throw new Error("无法清除下载记录，请检查客机可用空间后重试。");
+      }
+      for (const [id] of removedRecords) {
+        try { unlinkSync(join(this.directory, "Downloads", id)); } catch {}
+      }
+      this.changed();
+    }
     return { removed, kept };
   }
 
