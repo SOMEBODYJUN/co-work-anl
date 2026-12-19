@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -55,7 +57,10 @@ internal static class WindowsEditorServer
         var tokenFile = Path.Combine(profile, "connection-token");
         var portFile = Path.Combine(profile, "port");
         ushort port = 0;
-        if (File.Exists(portFile) && new FileInfo(portFile).Length <= 16) ushort.TryParse(await File.ReadAllTextAsync(portFile, token), out port);
+        if (File.Exists(portFile) && new FileInfo(portFile).Length <= 16 &&
+            ushort.TryParse(await File.ReadAllTextAsync(portFile, token), out var cachedPort) &&
+            cachedPort > 0 && CanReserveLoopbackPort(cachedPort))
+            port = cachedPort;
         var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
         await File.WriteAllTextAsync(tokenFile, secret, Protocol.Utf8, token);
         var start = new ProcessStartInfo(Path.Combine(root, "vscode-cli", "code.exe"))
@@ -79,13 +84,42 @@ internal static class WindowsEditorServer
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(TimeSpan.FromSeconds(20));
             var url = await address.Task.WaitAsync(timeout.Token);
             var endpoint = new Uri(url);
-            await File.WriteAllTextAsync(portFile, endpoint.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), Protocol.Utf8, token);
+            // The port file is only a hint for the next start. Write it after
+            // the new process announced its listener, and replace it in one
+            // rename so a crash cannot leave a truncated/stale value that the
+            // next recovery treats as authoritative.
+            var nextPortFile = portFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                await File.WriteAllTextAsync(nextPortFile, endpoint.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), Protocol.Utf8, token);
+                File.Move(nextPortFile, portFile, true);
+            }
+            finally { try { if (File.Exists(nextPortFile)) File.Delete(nextPortFile); } catch { } }
             editor.Connection = new Connection(Guid.NewGuid().ToString("N"), project, grant, folder, "http://" + project + ".cage-editor.localhost:" + endpoint.Port + "/?tkn=" + Uri.EscapeDataString(secret), trustDefault);
             if (ProjectRpc.Resolve(project, grant) != folder || process.HasExited) throw new InvalidDataException("project_grant_unavailable");
             if (!Editors.TryAdd(project, editor)) throw new InvalidDataException("editor_start_busy");
             return editor.Connection;
         }
         catch { editor.Dispose(); throw; }
+    }
+
+    private static bool CanReserveLoopbackPort(ushort port)
+    {
+        try
+        {
+            // A cached port may belong to a crashed editor, another project,
+            // or an unrelated local process. Never hand that listener to a
+            // fresh editor; only reuse a port we can reserve now. The short
+            // reservation closes before code.exe starts, so an occupied port
+            // deterministically falls back to --port 0 below.
+            using var listener = new TcpListener(IPAddress.Loopback, port);
+            listener.Server.ExclusiveAddressUse = true;
+            listener.Start();
+            listener.Stop();
+            return true;
+        }
+        catch (SocketException) { return false; }
+        catch (ArgumentOutOfRangeException) { return false; }
     }
 
     private static async Task Drain(StreamReader reader, TaskCompletionSource<string> listening)

@@ -131,3 +131,13 @@ test("F14: long-lived open terminal keeps its viewer identity across 100 other t
   assert.match(views, /retainTerminalViewer\s*\(\s*session\.id\s*\)/, "views.jsx must retain terminal viewer while mounted");
   assert.match(views, /releaseTerminalViewer\s*\(\s*session\.id\s*\)/, "views.jsx must release terminal viewer on unmount");
 });
+
+test("ordinary terminal links use the controlled Cage browser", () => {
+  const views = fs.readFileSync(path.join(srcDir, "views.jsx"), "utf8");
+  const start = views.indexOf("const openExternalTerminalLink");
+  const end = views.indexOf("let openingAuthorization", start);
+  assert.ok(start >= 0 && end > start, "terminal link handler must remain explicit");
+  const handler = views.slice(start, end);
+  assert.match(handler, /browserLinkRef\.current/, "ordinary links must use the Cage browser callback");
+  assert.doesNotMatch(handler, /window\.open\s*\(/, "ordinary links must not depend on WebView2 new-window handling");
+});

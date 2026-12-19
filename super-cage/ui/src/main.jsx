@@ -2629,6 +2629,7 @@ function App() {
                         onCodexDeviceLogin={nativeAvailable() && !isCloudWorkbench() && system === "debian-13"
                           ? url => openCodexDeviceLogin(tab.id, url) : undefined}
                         onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
+                        onOpenBrowserLink={url => openBrowserPage(url, false)}
                         onControls={(control) =>
                           control
                             ? terminalControls.current.set(tab.id, control)

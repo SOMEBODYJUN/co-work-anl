@@ -358,6 +358,7 @@ export function TerminalView({
   agentSpec = null,
   agentOAuthDomains = [],
   onStatus,
+  onOpenBrowserLink,
   onControls,
   onAccountChanged,
   onLoginTab,
@@ -400,6 +401,8 @@ export function TerminalView({
   outputRef.current = onOutput;
   const codexLoginRef = useRef(onCodexDeviceLogin);
   codexLoginRef.current = onCodexDeviceLogin;
+  const browserLinkRef = useRef(onOpenBrowserLink);
+  browserLinkRef.current = onOpenBrowserLink;
   const agentOptsRef = useRef(null);
   agentOptsRef.current = { agentConfig, agentOAuthDomains, sessionOAuthDomains: session.oauth_domains, agentID: session.agent_id };
   const domainsKey = [...new Set([...(session.oauth_domains || []), ...(agentOAuthDomains || [])])].sort().join(",");
@@ -424,9 +427,21 @@ export function TerminalView({
         return;
       }
       if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
-      if (window.confirm(`打开此终端链接？\n${uri}`)) {
-        window.open(uri, "_blank", "noopener,noreferrer");
+      if (!window.confirm(`打开此终端链接？\n${uri}`)) return;
+      // WebView2 consumes NewWindowRequested without creating a native
+      // window. Route terminal links through the Cage browser tab instead so
+      // documentation, research, and code links always have a visible target
+      // and use the same controlled proxy as the rest of the workbench.
+      const open = browserLinkRef.current;
+      if (!open) {
+        onStatus("浏览器标签尚未接通，链接未打开");
+        return;
       }
+      Promise.resolve(open(parsed.href)).then(result => {
+        if (!result && !disposed) onStatus("链接未能打开，请重试");
+      }).catch(error => {
+        if (!disposed) onStatus(error?.message || "链接未能打开，请重试");
+      });
     };
     let openingAuthorization = false;
     const usesFirefoxForLogin = uri => {
