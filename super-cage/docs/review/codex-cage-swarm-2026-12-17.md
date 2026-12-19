@@ -273,6 +273,14 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `TAILNET-KEY-REUSE-CROSS-ACCOUNT-01`：Tailscale logout 保留本地 SSH key 配置，重新连接另一 Tailscale 账号后，旧账号曾授权的外部 SSH key 仍可访问同一环境。这个便利行为没有清晰的账号切换提示，形成跨账号权限保留。证据在 `tools/tailnet/main.go:284-300`、`docs/guide/tailscale.md`。验收应覆盖退出账号、连接另一账号和旧 key 的访问，明确清理、重新确认或显著提示语义。
 
+`TAILNET-AUTOSTART-ERROR-SILENT-01`：Tailscale 节点启动和自动恢复失败时，启动错误可能被上层吞掉，持久设置仍显示 `Enabled=true`，UI 只显示 Stopped 或旧状态，没有明确重试和恢复入口。用户以为 Tailnet 已启用，远程入口实际不可用。证据在 `tools/tailnet/main.go` 的启动/自动恢复路径和工作台 Tailscale 状态映射。验收应注入启动失败、重启和浏览器重新打开，确保错误落盘并提供恢复动作。
+
+`TAILNET-CONNECT-ROLLBACK-01`：Tailscale connect/login 在 `start`、保存 Enabled 意图后，后续 `Status` 或交互登录失败时直接返回，没有停止已经启动的 tsnet、撤销 listener 或回滚 Enabled。进程、配置和 UI 状态可能分裂，重试又会复用半初始化节点。证据在 `tools/tailnet/main.go:260-300`。验收应覆盖登录失败、控制面超时和回调丢失，确认连接资源和持久意图一致。
+
+`TAILNET-DISCONNECT-ROLLBACK-01`：Tailscale disconnect/logout 保存 `Enabled=false` 失败时直接返回，已有 tsnet、SSH listener、forward 和连接不会停止，旧配置也继续保留。用户以为退出或断开失败只是提示，实际远程访问仍然存活。证据在 `tools/tailnet/main.go:300-330`。验收应注入 settings 写入失败，确认 fail-closed 地停止本地传输和远程入口。
+
+`TAILNET-KEY-PERSIST-ROLLBACK-01`：add-key/remove-key 先修改内存中的 key 列表，持久化失败时不恢复内存状态。当前进程可能继续接受已移除的 key，或显示已添加但重启后消失。证据在 `tools/tailnet/main.go:330-370`。验收应注入 key 保存失败、重启和已有连接，确保内存、磁盘和授权判断保持一致。
+
 `ORCA-RESET-IDENTITY-FAKE-SUCCESS-01`：Orca 身份重置调用 guest runtime 的 `serve reset-identity` 时忽略非零返回和异常，始终返回 `ok:true`，Go 层随即清空本地配对 ID 并回 200。服务端身份未重置而本机显示成功，后续配对、恢复和锁定行为会进入不一致状态。证据在 `internal/cage/agent-runtime.py:7801-7819`、`internal/workbench/orca.go:1179-1194`。验收应注入 reset 失败和服务不可用，确保本机状态与客机实际身份一致。
 
 `ORCA-RESET-STALE-HOST-ENV-01`：Orca 打开环境只按 endpoint 查找已有 host environment，没有校验 server identity 或 device ID。身份重置只清 config ID，旧的 Orca Desktop 环境和凭据仍可按相同 loopback endpoint 被复用，用户看到“重置后重新打开”却继续进入旧身份。证据在 `internal/workbench/orca.go:973-996`。验收应覆盖身份重置、同 endpoint 重建和旧配对凭据，确保 reset 后必须重新建立身份。
@@ -288,6 +296,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `ORCA-AUTO-TUNNEL-PORT-STALE-01`：Orca 自动隧道端口一旦分配就持久化，后续即使其他进程占用该端口，自动模式也不会重新选择端口，启动直接返回地址已占用。证据在 `internal/workbench/orca.go:242-253`。验收应覆盖进程占用旧端口、重启、force repair 和端口释放，自动模式应重新选择可用端口并更新状态。
 
 `ORCA-FORCE-REPAIR-DUPLICATE-01`：Orca force repair 忽略 `RemoveEnvironment` 错误后继续添加新环境，旧环境条目可能仍然存在，响应却报告成功，后续打开和配对会看到重复或陈旧的 host environment。证据在 `internal/workbench/orca.go:991-996`。验收应注入删除失败，确认修复失败可见且不会新增重复环境。
+
+`ORCA-PAIR-PERSIST-FAIL-01`：Orca 配对成功后保存 `PairedEnvID` 的错误被忽略。客户端已经新增环境，但本机配置仍可能没有配对 ID，下一次打开会重复查找、重复配对或误报未配对。证据在 `internal/workbench/orca.go:982-1030`。验收应注入配置写入失败，确保配对回滚或明确返回未完成状态。
+
+`ORCA-UNINSTALL-PERSIST-FAIL-01`：Orca uninstall/reset 修改 `Enabled` 和 `PairedEnvID` 后忽略保存错误，客机服务已经停止而配置仍显示启用或旧配对，下一次恢复会重新启动错误状态。证据在 `internal/workbench/orca.go:700-707,1189-1192`。验收应注入配置写入失败，确保运行状态和持久配置一致。
 
 `CLAUDE-DESKTOP-LAUNCH-RACE-01`：Claude Desktop deep-link helper 只检查 scheme 和 systemd active，未校验 keyring-ready、app.pid 或同一 service InvocationID。服务停止/重启竞争时可能启动第二个 Claude 实例，或连接到旧的未授权会话。证据在 `internal/cage/claude-desktop-open.sh:5-9`，对照 `chatgpt-desktop-open.sh:10-53`。验收应覆盖应用关闭、重启、旧实例残留和账号锁定。
 
