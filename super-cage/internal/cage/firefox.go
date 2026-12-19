@@ -49,7 +49,7 @@ OOMScoreAdjust=250
 OOMPolicy=continue
 KillMode=mixed
 EnvironmentFile=/etc/claude-cage/environment
-UnsetEnvironment=BROWSER PULSE_SERVER CAGE_LANGUAGE
+UnsetEnvironment=BROWSER PULSE_SERVER
 Environment=HOME=/var/lib/cage-firefox
 Environment=XDG_RUNTIME_DIR=/run/cage-firefox
 ExecStart=/usr/local/bin/cage-firefox-session

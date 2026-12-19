@@ -28,6 +28,27 @@ touch "$XAUTHORITY"
 xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 od -An -N4 -tx1 /dev/urandom | tr -d ' \n' > "$XDG_RUNTIME_DIR/password"
 tigervncpasswd -f < "$XDG_RUNTIME_DIR/password" > "$XDG_RUNTIME_DIR/vnc-password"
+firefox_profile_root="$HOME/.mozilla/firefox"
+firefox_profile=
+if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
+  firefox_profile_path=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print $2; exit}' "$firefox_profile_root/profiles.ini")
+  if [[ -n "$firefox_profile_path" ]]; then
+    if [[ "$firefox_profile_path" = /* ]]; then firefox_profile="$firefox_profile_path"; else firefox_profile="$firefox_profile_root/$firefox_profile_path"; fi
+  fi
+fi
+if [[ -z "$firefox_profile" ]]; then firefox_profile="$firefox_profile_root/cage.default"; fi
+mkdir -p "$firefox_profile"
+firefox_language="${CAGE_LANGUAGE:-en-US}"
+if [[ ! "$firefox_language" =~ ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$ ]]; then firefox_language=en-US; fi
+firefox_prefs="$firefox_profile/user.js"
+firefox_prefs_next="$firefox_prefs.next.$$"
+{
+  printf 'user_pref("intl.accept_languages", "%s");\n' "$firefox_language"
+  printf 'user_pref("intl.locale.requested", "%s");\n' "$firefox_language"
+  printf 'user_pref("intl.regional_prefs.use_os_locales", false);\n'
+} > "$firefox_prefs_next"
+chmod 0600 "$firefox_prefs_next"
+mv -f "$firefox_prefs_next" "$firefox_prefs"
 Xtigervnc "$DISPLAY" -geometry 1600x1000 -depth 24 -rfbport -1 \
   -rfbunixpath "$XDG_RUNTIME_DIR/vnc.sock" -rfbunixmode 0600 -nolisten tcp \
   -AcceptCutText=1 -SendCutText=1 \
@@ -41,7 +62,7 @@ done
 xdpyinfo >/dev/null
 openbox &
 wm_pid=$!
-/usr/bin/firefox-esr about:blank &
+/usr/bin/firefox-esr -profile "$firefox_profile" about:blank &
 browser_pid=$!
 printf '%s\n' "$browser_pid" > "$XDG_RUNTIME_DIR/browser.pid"
 # An unrelated X client can appear first. Match the same owner as ExecStop.
