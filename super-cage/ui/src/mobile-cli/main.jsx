@@ -471,6 +471,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const live = useRef(true);
   const latest = useRef(null);
   const submission = useRef(drafts.get(id)?.pending || null);
+  const stopRequest = useRef(null);
   const messageRequest = useRef(null);
   const actionBusy = useRef(false);
   const transcript = useRef(null);
@@ -480,7 +481,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
   const running = active(last?.status);
   const codex = session?.provider === "codex";
   const assistant = codex ? "Codex" : "Claude Code";
-  const attachments = useAttachments(session?.workspace || "");
+  const attachments = useAttachments(session?.workspace || "", drafts.get(id)?.attachments);
   const clearAttachments = attachments.clear;
   const autoSend = drafts.get(id)?.auto && !attachments.items.length;
   const [away, setAway] = useState(false);
@@ -500,11 +501,27 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       messageRequest.current?.abort();
     }
     if (current && snapshot.generation === current.generation && snapshot.revision < current.revision) return;
+    const stoppedRequest = stopRequest.current;
+    const stoppedTurn = stoppedRequest && snapshot.turns?.find((turn) => turn.id === stoppedRequest);
+    if (stoppedTurn && !active(stoppedTurn.status)) {
+      stopRequest.current = null;
+      setActionError("");
+    }
     latest.current = snapshot; setSession(snapshot); onSnapshot(snapshot);
     const pending = snapshot.turns?.at(-1)?.approval?.id;
     if (checkApproval.current && pending !== checkApproval.current.id) checkApproval.current = null;
     setApprovalFeedback((old) => old?.id === pending ? old : null);
   }, [id, drafts, onSnapshot, clearAttachments]);
+
+  // A browser `online` event updates the app catalog, but an uncertain send
+  // intentionally stops the normal transcript poll to avoid duplicate sends.
+  // Re-run its durable confirmation when the link comes back instead of
+  // leaving the composer frozen until the user presses retry.
+  useEffect(() => {
+    const reconnect = () => setReload(n => n + 1);
+    window.addEventListener("online", reconnect);
+    return () => window.removeEventListener("online", reconnect);
+  }, []);
   const fetchSession = useCallback(async (signal, incremental) => {
     const checking = checkApproval.current;
     const generation = latest.current?.generation;
@@ -583,7 +600,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
         } catch (error) {
           if (!controller.signal.aborted && [400, 413].includes(error.status)) {
             // The host rejected this payload. Keep the draft available for editing.
-            drafts.set(id, { text: drafts.get(id)?.text || "" });
+            drafts.set(id, { text: drafts.get(id)?.text || "", attachments: attachments.snapshot() });
             submission.current = null;
             setUncertain(false);
           }
@@ -598,7 +615,21 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       if (accessDenied(error)) onDenied(error); else if ([404,410].includes(error.status)) onMissing(); else setActionError(sessionFailureMessage(error));
     }).finally(() => { if (!controller.signal.aborted) { setConfirming(false); setSendProgress(""); } });
     return () => { controller.abort(); setConfirming(false); setSendProgress(""); };
-  }, [id, drafts, uncertain, visible, ready, accept, onDenied, onMissing, reload]);
+  }, [id, drafts, uncertain, visible, ready, accept, onDenied, onMissing, reload, refresh]);
+  useEffect(() => {
+    // Completed uploads belong to the session draft. This survives leaving
+    // the chat and makes returning to it deterministic. In-flight uploads are
+    // intentionally omitted because their request is cancelled on unmount.
+    if (!session?.workspace) return;
+    const current = drafts.get(id);
+    const snapshot = attachments.snapshot();
+    if (snapshot.length) drafts.set(id, { ...(current || {}), text: draft, attachments: snapshot });
+    else if (current?.attachments) {
+      const next = { ...current };
+      delete next.attachments;
+      drafts.set(id, next);
+    }
+  }, [id, drafts, draft, session?.workspace, attachments.items]);
   const needsConnection = ready && visible && session?.terminal_available && session.can_send === false;
   useEffect(() => {
     if (!needsConnection) { setConnectionError(""); setConnectionProgress(""); return; }
@@ -654,7 +685,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       if (!submission.current) {
         submission.current = { request_id: crypto.randomUUID(), text: (draft.trim() || "请查看附件。") + attachments.suffix() };
       }
-      drafts.set(id, {text:draft, pending:submission.current});
+      drafts.set(id, {text:draft, pending:submission.current, attachments:attachments.snapshot()});
       const snapshot = await requestSessionAction(sessionPath(id) + "/messages", { body: submission.current, signal: controller.signal });
       if (live.current) { accept(snapshot, generation); setReload(n => n + 1); }
     } catch (error) {
@@ -662,7 +693,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       if (accessDenied(error)) onDenied(error);
       else if (submission.current) {
         const unknown = retryableSessionError(error);
-        if (!unknown) {submission.current = null; drafts.set(id, {text:draft});}
+        if (!unknown) {submission.current = null; drafts.set(id, {text:draft, attachments:attachments.snapshot()});}
         setUncertain(unknown); setActionError(unknown ? "" : error.message);
         if (!unknown) setSendProgress("");
         if (unknown) setReload((n) => n + 1);
@@ -673,7 +704,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     // Only the original home submission was confirmed. Typing replaces its
     // draft below. Adding a file also cancels it, even if later removed.
     if (!drafts.get(id)?.auto) return;
-    if (attachments.items.length) { drafts.set(id, {text:draft}); return; }
+    if (attachments.items.length) { drafts.set(id, { ...(drafts.get(id) || {}), text:draft }); return; }
     if (!session || !ready || session.can_send === false || session.single_turn || running || confirming || uncertain || !draft.trim()) return;
     void send();
   });
@@ -682,6 +713,7 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     // guest again and checks the running ID before applying the interrupt.
     if (actionBusy.current || !["queued", "running"].includes(last?.status)) return;
     actionBusy.current = true; setBusy(true); setActionError("");
+    stopRequest.current = last.id;
     const generation = latest.current?.generation;
     try { accept(await requestSessionAction(sessionPath(id) + "/stop", { body: { request_id: last.id } }), generation); }
     catch (error) {
@@ -753,7 +785,12 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
       {!ready && <p className="note">环境没有运行。打开侧栏里的「环境」启动后即可继续。</p>}
       <Composer value={draft} placeholder={"给 " + assistant + " 发消息"} attachments={attachments}
         disabled={!session || session.single_turn || !ready || uncertain || busy}
-        onChange={(value) => { if (value) drafts.set(id, {text:value}); else drafts.delete(id); setDraft(value); }}
+        onChange={(value) => {
+          const current = drafts.get(id);
+          if (value || current?.attachments || current?.pending) drafts.set(id, { ...(current || {}), text:value });
+          else drafts.delete(id);
+          setDraft(value);
+        }}
         onSubmit={() => void send()} running={running} stopping={last?.status === "stopping"} onStop={stop} busy={busy}
         canSend={!(busy || uncertain || confirming || !!readProgress || !!readError || !ready || !session || session.single_turn || session.can_send === false || attachments.uploading || (!draft.trim() && !attachments.items.some(item => item.status === "done")))} />
     </div>

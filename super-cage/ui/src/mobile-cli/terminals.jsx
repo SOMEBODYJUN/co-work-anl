@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { ChevronRight, FolderOpen, LoaderCircle, SquareTerminal } from "lucide-react";
 import { ProviderMark } from "../provider-mark";
 import { Doodle } from "./doodles";
@@ -28,6 +28,8 @@ export function TerminalsView({ catalog, project, onProject, terminalID, onOpen,
   const [error, setError] = useState("");
   const [creating, setCreating] = useState("");
   const [tick, setTick] = useState(0);
+  const page = useRef(0);
+  useEffect(() => () => { page.current++; }, []);
   useEffect(() => {
     if (!visible || terminalID) return;
     const controller = new AbortController();
@@ -49,10 +51,19 @@ export function TerminalsView({ catalog, project, onProject, terminalID, onOpen,
     <TerminalScreen key={terminalID} id={terminalID} title={current?.title} kind={current?.kind} ready={catalog?.ready} visible={visible} onBack={onBack} onDenied={onDenied} />
   </Suspense>;
   const create = async (kind) => {
+    const expectedPage = page.current;
     setCreating(kind); setError("");
-    try { const t = await terminals.create(kind, projectFolder(project)); haptic("success"); onOpen(t.id); }
+    try {
+      const t = await terminals.create(kind, projectFolder(project));
+      // A slow create may finish after the user has opened a new chat or
+      // another tool. The host-created terminal remains in the list, but its
+      // late response must not steal the current navigation or its draft.
+      if (page.current === expectedPage && visible && !terminalID) {
+        haptic("success"); onOpen(t.id);
+      }
+    }
     catch (err) { if (accessDenied(err)) onDenied?.(err); else setError(err.message); }
-    finally { setCreating(""); setTick((n) => n + 1); }
+    finally { if (page.current === expectedPage) { setCreating(""); setTick((n) => n + 1); } }
   };
   const kinds = data?.kinds || ["shell"];
   const list = (data?.terminals || []).filter((t) => !t.closed).concat((data?.terminals || []).filter((t) => t.closed));

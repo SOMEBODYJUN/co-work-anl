@@ -11,19 +11,28 @@ const safeName = (name) => (name || "file").normalize("NFC").replace(/[\u0000-\u
 
 // Attachments are uploaded into the project so Claude Code or Codex can read
 // them by path; the message then lists the project-relative paths.
-export function useAttachments(project) {
+export function savedAttachments(items) {
+  return (Array.isArray(items) ? items : []).filter(item => item?.status === "done" && item.path)
+    .map(({ id, name, size, image, status, progress, path }) => ({ id, name, size, image, status, progress, path }));
+}
+
+export function useAttachments(project, persisted = []) {
   const [items, setItems] = useState([]);
   const controllers = useRef(new Map());
+  const loadedProject = useRef(null);
   // A project switch keeps the text draft, but relative paths only belong to
   // the old project. Retire its uploads before the new composer is usable.
   useLayoutEffect(() => {
-    setItems(old => old.length ? [] : old);
-    const pending = controllers.current;
-    return () => {
-      for (const controller of pending.values()) controller.abort();
-      pending.clear();
-    };
+    if (loadedProject.current === project) return;
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
+    loadedProject.current = project;
+    setItems(project ? savedAttachments(persisted).map(item => ({ ...item, status: "done", progress: 1 })) : []);
   }, [project]);
+  useEffect(() => () => {
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
+  }, []);
   const add = useCallback((list) => {
     if (!project) return;
     for (const file of list) {
@@ -53,7 +62,7 @@ export function useAttachments(project) {
     const done = items.filter((item) => item.status === "done");
     return done.length ? "\n\n附件（项目内路径）：\n" + done.map((item) => "- `" + item.path + "`").join("\n") : "";
   };
-  return { items, add, remove, clear, uploading, suffix, enabled: !!project };
+  return { items, add, remove, clear, uploading, suffix, enabled: !!project, snapshot: () => savedAttachments(items) };
 }
 
 export function AttachmentStrip({ attachments, disabled }) {
