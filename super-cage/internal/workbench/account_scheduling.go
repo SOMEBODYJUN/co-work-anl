@@ -161,8 +161,22 @@ func (s *Server) setAgentSchedulingAccount(agentID, id string) error {
 	if err != nil {
 		return err
 	}
-	if pool := pools[agentID]; pool == nil || pool.find(id) == nil {
+	pool := pools[agentID]
+	account := func() *agentAccount {
+		if pool == nil {
+			return nil
+		}
+		return pool.find(id)
+	}()
+	if account == nil {
 		return errSchedulingAccountMissing
+	}
+	// A stale window must not turn a disabled, signed-out, or otherwise
+	// unready account into the manual scheduling target. The allocator would
+	// reject it later, leaving the UI with a persisted policy that can never
+	// launch a terminal.
+	if !account.Enabled || account.Status != "ready" {
+		return manualSchedulingError("Agent")
 	}
 	next, pool := editAgentPool(pools, agentID)
 	pool.Scheduling.Mode = schedulingModeAfterSelect(pool.Scheduling.Mode)

@@ -950,6 +950,20 @@ func (s *Server) stopTerminalConversation(ctx context.Context, view mobileSessio
 	if err != nil {
 		return view, err
 	}
+	// Serialize the interrupt admission with a new send. Without the
+	// operation lock, a stop for turn A can enqueue Esc after A has already
+	// ended while turn B is being admitted, causing Esc to act on B's prompt.
+	// The lock is released before the follow-up RPC below, which takes it
+	// itself.
+	if !s.op.TryLock() {
+		return view, errTerminalBusy
+	}
+	stopOperationHeld := true
+	defer func() {
+		if stopOperationHeld {
+			s.op.Unlock()
+		}
+	}()
 	// The view was read from the guest for this request and shows turnID
 	// running. One Esc per turn: a repeated or concurrent Stop before the
 	// interrupt reaches the transcript sends none, since a second Esc on an
@@ -987,6 +1001,8 @@ func (s *Server) stopTerminalConversation(ctx context.Context, view mobileSessio
 		if view.Owner == "external" {
 			return view, errors.New("这一轮不在 Super Cage 的终端中运行，请在运行它的终端中停止")
 		}
+		s.op.Unlock()
+		stopOperationHeld = false
 		return s.terminalConversationAction(ctx, view.ID, map[string]any{"action": "stop", "request_id": turnID})
 	}
 	terminal := s.terminals.get(record.TerminalID)
@@ -996,5 +1012,7 @@ func (s *Server) stopTerminalConversation(ctx context.Context, view mobileSessio
 	if err := escape(terminal); err != nil {
 		return view, err
 	}
+	s.op.Unlock()
+	stopOperationHeld = false
 	return s.terminalConversationAction(ctx, view.ID, map[string]any{"action": "stop"})
 }

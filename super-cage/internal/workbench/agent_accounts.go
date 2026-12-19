@@ -1119,8 +1119,14 @@ func (s *Server) updateAgentScheduling(agentID string, in agentAccountMutation) 
 	if !sched.valid() {
 		return errors.New("请选择有效的调度模式与项目亲和时长")
 	}
-	if id := in.Scheduling.SelectedAccountID; id != nil && *id != "" && pool.find(*id) == nil {
-		return errSchedulingAccountMissing
+	if id := in.Scheduling.SelectedAccountID; id != nil && *id != "" {
+		account := pool.find(*id)
+		if account == nil {
+			return errSchedulingAccountMissing
+		}
+		if canonicalSchedulingMode(sched.Mode) == "manual" && (!account.Enabled || account.Status != "ready") {
+			return manualSchedulingError("Agent")
+		}
 	}
 	for workspace, target := range in.Scheduling.ProjectPins {
 		if !validAgentProjectPin(pool, workspace, target) {
@@ -1541,8 +1547,11 @@ func (s *Server) selectAgentAccountForServices(spec agentcatalog.AgentSpec, requ
 	recent := m.recent[spec.ID][workspace]
 	view := *pool
 	exhaust := unpinned && canonicalSchedulingMode(pool.Scheduling.Mode) == "exhaust"
-	if exhaust && guestCursor.matches(pool.Scheduling.SelectedAccountID, pool.Scheduling.SelectedAccountRevision) && pool.find(guestCursor.AccountID) != nil {
-		view.Scheduling.SelectedAccountID = guestCursor.AccountID
+	if exhaust && guestCursor.matches(pool.Scheduling.SelectedAccountID, pool.Scheduling.SelectedAccountRevision) {
+		cursorAccount := pool.find(guestCursor.AccountID)
+		if cursorAccount != nil && cursorAccount.Enabled && cursorAccount.Status == "ready" {
+			view.Scheduling.SelectedAccountID = guestCursor.AccountID
+		}
 	}
 	decision, index := chooseAgentAccount(view, active, logins, workspace, m.lastPick[spec.ID], recent.id, recent.at, now, false)
 	if index < 0 {

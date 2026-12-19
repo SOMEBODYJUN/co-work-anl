@@ -169,6 +169,44 @@ func TestAccountPolicyAgentSelectionAPIAndPins(t *testing.T) {
 	}
 }
 
+func TestAccountPolicyAgentRejectsStaleManualSelection(t *testing.T) {
+	s := testServer(t)
+	ids := []string{strings.Repeat("a", 24), strings.Repeat("b", 24)}
+	for _, account := range []agentAccount{
+		{ID: ids[0], Enabled: false, Status: "ready"},
+		{ID: ids[0], Enabled: true, Status: "signed_out"},
+	} {
+		s.agentCLIs.mu.Lock()
+		if err := s.saveAgentPoolsLocked(map[string]*agentAccountPool{
+			"opencode": {Scheduling: defaultAgentScheduling(), Accounts: []agentAccount{account}},
+		}); err != nil {
+			s.agentCLIs.mu.Unlock()
+			t.Fatal(err)
+		}
+		s.agentCLIs.mu.Unlock()
+		if err := s.setAgentSchedulingAccount("opencode", account.ID); err == nil || !strings.Contains(err.Error(), "手动调度锁定") {
+			t.Fatalf("stale agent account was selected: %+v, %v", account, err)
+		}
+	}
+	s.agentCLIs.mu.Lock()
+	if err := s.saveAgentPoolsLocked(map[string]*agentAccountPool{
+		"opencode": {Scheduling: defaultAgentScheduling(), Accounts: []agentAccount{{ID: ids[1], Enabled: true, Status: "ready"}}},
+	}); err != nil {
+		s.agentCLIs.mu.Unlock()
+		t.Fatal(err)
+	}
+	s.agentCLIs.mu.Unlock()
+	if err := s.setAgentSchedulingAccount("opencode", ids[1]); err != nil {
+		t.Fatalf("ready agent account was rejected: %v", err)
+	}
+	s.agentCLIs.mu.Lock()
+	pools, err := s.loadAgentPoolsLocked()
+	s.agentCLIs.mu.Unlock()
+	if err != nil || pools["opencode"].Scheduling.SelectedAccountID != ids[1] {
+		t.Fatalf("ready account selection was not persisted: %+v, %v", pools["opencode"].Scheduling, err)
+	}
+}
+
 func TestAccountPolicyManualEmptyDoesNotUseDefaultAndHistoryCanResume(t *testing.T) {
 	s := testServer(t)
 	if err := s.saveClaudeAccounts(claudeAccountList{Accounts: []claudeAccount{}, Scheduling: claudeScheduling{Mode: "manual"}}); err != nil {
