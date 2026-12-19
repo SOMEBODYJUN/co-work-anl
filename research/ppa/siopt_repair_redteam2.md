@@ -338,3 +338,31 @@ profile 是一个没有 anchor switching 的二次对象，结论必须退化为
 
 因此该候选可以关闭 B5 的一个收缩版本，前提是标题、摘要和比较表都限定为一个完整单值 VI 类及其 scalar-certificate baseline。它不能单独关闭“普适 H-profile 超越现有 PPA/VI/KL 理论”的版本。
 
+
+## 9. 当前上游编译器与旋转 VI 候选的接口攻击
+
+若上游编译器采用条件 \(\mathcal E(y)\subseteq\varepsilon\|y\|\mathbb B\)，则必须把它与严格应用的原始模型逐项对接。当前候选
+\[
+ F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz
+\]
+在 \(\beta>0\) 时可写成
+\[
+ D=\mu I+\gamma R,\qquad \mathcal E(z)=\beta\|z\|^2z.
+\]
+但 \(\|\mathcal E(z)\|/\|z\|=\beta\|z\|^2\) 在全空间无界。因此它不满足全域相对线性门
+\[
+ \mathcal E(z)\subseteq\varepsilon\|z\|\mathbb B
+\]
+的任何有限 \(\varepsilon\)。这不是记号问题，而是上游编译器与应用类不相交。
+
+若改成局部版本，必须选定半径 \(R\)，置 \(\varepsilon_R=\beta R^2\)，并逐项证明
+\[
+ \delta_R=\sigma_{\min}(D)-\varepsilon_R>0,\qquad
+ \alpha_R=\sigma_{\min}(I+\lambda D)-\lambda\varepsilon_R>1,
+\]
+同时把输入窗限制为 \(\|x\|\le\alpha_R R\)，核验所有完整 roots 留在该窗内。若应用仍声称全域 coverage 或全局收缩，则该接口验收失败。若应用独立使用强单调径向方程证明全域 coverage，就必须把它作为另一条编译器定理，不能说由相对线性编译器产生。
+
+还要检查主稿参数的身份。编译器 C13--C18 对 \(S=\{0\}\) 产生的是每个 graph pair 的 affine \(H_{y,w}\)，而 C12a 的 \(H_v(t)=\beta t\) 是物理步长包络。二者的自变量、单位和量词不同。任何把 C12a 直接代入主稿 sharp profile theorem 的证明都应判为 FAIL，除非补出明确的转换引理并证明它保留 \(q_{y,w}\)、真残差和全部根的前件。
+
+最后，编译器门 \(\alpha>1\) 已直接给出 \(\|y\|\le\alpha^{-1}\|x\|\)。若严格应用的最终收缩率仍是这一 raw singular-value 结果，profile theorem 只是伴随审计，不能计作严格优势来源。候选稿应在贡献表中分开列出 raw compiler、exact affine profile 和 scalar-baseline comparison，避免把三个不同层次的结果合并成一个“统一 profile 机制”。
+
