@@ -568,6 +568,7 @@ export function WorkspaceTabs({
                       onClick={() => {
                         setAllOpen(false);
                         onSelect(tab.id);
+                        requestAnimationFrame(() => trigger.current?.focus());
                       }}
                     >
                       <TabIcon kind={tab.isT3Code ? "t3code" : tab.isMagpie ? "magpie" : tab.kind} favicon={tab.favicon}

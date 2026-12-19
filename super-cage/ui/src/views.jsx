@@ -11,7 +11,7 @@ import { useAppearance } from "./appearance";
 import { terminalTheme, systemCodeFont } from "./appearance-state.mjs";
 import { Terminal } from "../.generated/xterm.mjs";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import { agentLoginLinkRegex, codexDeviceLink, isAgentLoginLink, isCodexAuthorizationLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
+import { agentLoginLinkRegex, isAgentLoginLink, isCodexAuthorizationLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { attachTouchScroll } from "./terminal-touch-scroll.mjs";
@@ -496,7 +496,6 @@ export function TerminalView({
     terminal.loadAddon(new Unicode11Addon());
     terminal.unicode.activeVersion = "11";
     // Use the guest Firefox for both explicit OSC links and printed URLs.
-    terminal.loadAddon(new WebLinksAddon(activateLogin, { urlRegex: codexDeviceLink }));
     terminal.open(box.current);
     instance.current = terminal;
     fit.current = fitter;
