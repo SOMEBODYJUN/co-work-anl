@@ -258,7 +258,11 @@ internal sealed class MainWindow : Form
             };
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.DownloadStarting += (_, e) => e.Cancel = true;
-            core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+            core.PermissionRequested += (_, e) => {
+                e.State = CoreWebView2PermissionState.Deny;
+                if (e.PermissionKind == CoreWebView2PermissionKind.Microphone && UpdatePolicy.IsWorkbench(e.Uri, expectedPort))
+                    e.State = CoreWebView2PermissionState.Allow;
+            };
             core.WebMessageReceived += Receive;
             core.ProcessFailed += (_, e) => {
                 if (!generation.IsCurrent(turn)) return;

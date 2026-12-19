@@ -20,7 +20,7 @@ func nativeWorkbenchRoute(path string) bool {
 		"/api/environment/storage/recover",
 		"/api/terminals", "/api/claude-accounts", "/api/codex-accounts", "/api/agent-clis", "/api/t3code", "/api/magpie", "/api/herdr", "/api/orca", "/api/cli/sessions", "/api/proxy", "/api/vault", "/api/vault/browser", "/api/client/browser-extensions",
 		"/api/input", "/api/input/text", "/api/input/image", "/api/input/paste/start", "/api/input/paste/cancel", "/api/input/files/start", "/api/input/files/finish", "/api/input/files/cancel", "/api/input/files/directory", "/api/input/files/download-retry",
-		"/api/vnc", "/api/vnc-credentials", "/api/audio", "/api/clipboard", "/api/clipboard/copy", "/api/clipboard/files",
+		"/api/vnc", "/api/vnc-credentials", "/api/audio", "/api/audio/input", "/api/clipboard", "/api/clipboard/copy", "/api/clipboard/files",
 		"/api/tailscale", "/api/mobile-pair", "/api/mobile/device", "/api/devices", "/api/safety/check", "/api/safety/close", "/api/safety/report",
 		"/api/mobile/environment", "/api/mobile/terminals":
 		return true

@@ -44,6 +44,7 @@ import { BrowserDataHost, openBrowserData } from "./browser-data-launcher";
 import { useDownloadNotifications, useDesktopFiles } from "./browser-downloads";
 import { BrowserUploads } from "./browser-uploads";
 import { AudioControls, useAudioOutput } from "./audio";
+import { useAudioInput } from "./audio-input";
 import { EnvironmentClock } from "./environment-clock";
 import {
   readLocal,
@@ -443,9 +444,11 @@ function App() {
     }
   }, [finishedAgentLogins, agentCatalog.refresh]);
   const audio = useAudioOutput(running && guestCapability(status, "audio") && !storageRecovery && !status?.environment_update_required && !connectionError);
+  const microphone = useAudioInput(running && system === "debian-13" && getClientContext().client_platform === "windows" && guestCapability(status, "audio") && !storageRecovery && !status?.environment_update_required && !connectionError);
   useEffect(() => {
     if (audio.error) setToast(audio.error);
-  }, [audio.error]);
+    if (microphone.error) setToast(microphone.error);
+  }, [audio.error, microphone.error]);
   const groups = projectGroups(status);
   const projects = groups.map(group => group.workspace);
   const selectedWorkspace = selectedProject || status?.workspace;
@@ -2738,7 +2741,7 @@ function App() {
               selected={proxy?.selected}
             />
             <span className="status-spacer" />
-            <AudioControls audio={audio} />
+            <AudioControls audio={audio} microphone={microphone} />
             <EnvironmentClock timezone={settings.timezone} clock12Hour={settings.clock_12_hour} />
             <span className="status-feedback" role="status">
               {/* The footer's own restart button sits beside this text. */}

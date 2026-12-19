@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { AudioOutput } from "./audio-output";
 
 function savedAudio() {
@@ -43,7 +43,7 @@ export function useAudioOutput(enabled) {
   } };
 }
 
-export function AudioControls({ audio }) {
+export function AudioControls({ audio, microphone }) {
   const [open, setOpen] = useState(false);
   const controls = useRef(null);
   const keyboardOpened = useRef(false);
@@ -69,6 +69,9 @@ export function AudioControls({ audio }) {
     <button onPointerDown={() => { pressingSpeaker.current = true; }} onPointerCancel={() => { pressingSpeaker.current = false; }} onClick={event => { pressingSpeaker.current = false; if (open) audio.toggle(); else { keyboardOpened.current = event.detail === 0; setOpen(true); } }} disabled={!audio.enabled} aria-label={label} title={status ? `${label}（${status}）` : label} aria-expanded={open} aria-pressed={open ? silent : undefined}>
       {silent ? <VolumeX size={15} /> : <Volume2 size={15} />}
     </button>
+    {microphone && <button type="button" onClick={() => microphone.toggle()} disabled={!microphone.enabled || microphone.state === "requesting"} aria-label={microphone.active ? "关闭麦克风" : "开启麦克风"} title={microphone.error || (microphone.active ? "关闭麦克风" : "开启麦克风")} aria-pressed={microphone.active}>
+      {microphone.active ? <Mic size={15} /> : <MicOff size={15} />}
+    </button>}
     {open && <div className="audio-volume-panel">
       <input type="range" aria-label="环境音量" title={`环境音量 ${Math.round(audio.volume * 100)}%`} min="0" max="100" step="1" value={Math.round(audio.volume * 100)} style={{ "--volume-level": `${Math.round(audio.volume * 100)}%` }} disabled={!audio.enabled} autoFocus={keyboardOpened.current} onChange={e => audio.volumeChange(Number(e.target.value) / 100)} onKeyDown={event => {
         const value = Math.round(audio.volume * 100);

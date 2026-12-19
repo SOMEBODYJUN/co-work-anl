@@ -137,6 +137,7 @@ type Server struct {
 	mobileConnectMu                                  sync.Mutex
 	mobileUploads                                    mobileUploads
 	audioClients                                     int
+	micInputClients                                  int
 	projectShares                                    map[string]*projectShare
 	projectErrors                                    []projectShareError
 	clientMounts                                     map[string]*guestClientMount
@@ -619,6 +620,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("GET /api/terminals", s.listTerminals)
 	mux.HandleFunc("GET /api/terminals/viewers", s.terminalViewers)
 	mux.HandleFunc("GET /api/audio", s.audio)
+	mux.HandleFunc("GET /api/audio/input", s.audioInput)
 	mux.HandleFunc("GET /api/clipboard", s.sharedClipboard)
 	mux.HandleFunc("POST /api/clipboard/copy", s.clipboardCopy)
 	mux.HandleFunc("POST /api/clipboard/files", s.clipboardArchive)
