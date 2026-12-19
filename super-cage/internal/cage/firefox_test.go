@@ -211,3 +211,19 @@ func TestFirefoxServiceUsesBrowserResourceBudget(t *testing.T) {
 		}
 	}
 }
+
+func TestFirefoxDisablesAndLocksTRRAtMachinePolicy(t *testing.T) {
+	components := firefoxComponents()
+	for _, want := range []string{
+		"distribution/policies.json",
+		`"DNSOverHTTPS":{"Enabled":false,"Locked":true}`,
+		`"network.trr.mode":{"Value":5,"Status":"locked"}`,
+		`"network.trr.uri":{"Value":"","Status":"locked"}`,
+		`"network.trr.bootstrapAddress":{"Value":"","Status":"locked"}`,
+	} {
+		if !strings.Contains(components, want) { t.Fatalf("Firefox policy missing %q", want) }
+	}
+	if !strings.Contains(FirefoxInstallScript, "cage_install_firefox_policy") {
+		t.Fatal("Firefox repair/install must reinstall its machine DNS policy")
+	}
+}

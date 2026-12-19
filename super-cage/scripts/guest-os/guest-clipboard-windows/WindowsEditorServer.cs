@@ -68,6 +68,10 @@ internal static class WindowsEditorServer
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
             RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder,
         };
+        // The editor is a workload process too; never let the interactive
+        // host's proxy/PAC or credential variables choose its network route.
+        start.Environment.Clear();
+        foreach (var pair in WindowsCliRpc.CleanEnvironment()) start.Environment[pair.Key] = pair.Value;
         foreach (var arg in new[] { "serve-web", "--host", "127.0.0.1", "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "--connection-token-file", tokenFile,
             "--default-folder", folder, "--server-data-dir", Path.Combine(home, "server"), "--cli-data-dir", runtime,
             "--commit-id", commit, "--disable-telemetry", "--accept-server-license-terms" }) start.ArgumentList.Add(arg);

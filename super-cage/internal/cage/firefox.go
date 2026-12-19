@@ -12,7 +12,7 @@ var firefoxControl string
 var firefoxInfo string
 
 func firefoxComponents() string {
-	return `
+	return firefoxPolicyScript + `
 if grep -qx 'ID=debian' /etc/os-release && grep -qx 'VERSION_ID="13"' /etc/os-release; then
   if ! id cage-firefox >/dev/null 2>&1; then
     sudo useradd --system --user-group --home-dir /var/lib/cage-firefox --shell /usr/sbin/nologin cage-firefox
@@ -56,6 +56,7 @@ TimeoutStartSec=35
 TimeoutStopSec=15
 ProtectHome=yes
 CAGE_FIREFOX_UNIT
+  cage_install_firefox_policy
   sudo tee /etc/systemd/system/cage-firefox-return.socket >/dev/null <<'CAGE_FIREFOX_SOCKET'
 [Socket]
 ListenStream=/run/cage-firefox-return.sock
@@ -96,6 +97,22 @@ CAGE_FIREFOX_SUDOERS
 fi
 `
 }
+
+// Firefox's UI DoH switch is user-editable. Install a machine policy next to
+// the actual ESR binary so TRR cannot be enabled by a profile preference or a
+// browser update. DNS remains owned by Cage's resolver/gate.
+const firefoxPolicyScript = `
+cage_install_firefox_policy() {
+  test -x /usr/bin/firefox-esr || return 0
+  local cage_firefox_root
+  cage_firefox_root=$(dirname "$(readlink -f /usr/bin/firefox-esr)")
+  sudo install -d -m 0755 "$cage_firefox_root/distribution"
+  sudo tee "$cage_firefox_root/distribution/policies.json" >/dev/null <<'CAGE_FIREFOX_POLICY'
+{"policies":{"DNSOverHTTPS":{"Enabled":false,"Locked":true},"Preferences":{"network.trr.mode":{"Value":5,"Status":"locked"},"network.trr.uri":{"Value":"","Status":"locked"},"network.trr.bootstrapAddress":{"Value":"","Status":"locked"}}}}
+CAGE_FIREFOX_POLICY
+  sudo chmod 0644 "$cage_firefox_root/distribution/policies.json"
+}
+`
 
 // The standalone browser can be installed before ChatGPT. Check the same
 // package set we install, including helpers needed for the first OAuth tab.
@@ -179,4 +196,4 @@ cage_prepare_desktop_packages() (
 )
 `
 
-const FirefoxInstallScript = desktopPackageLock + prepareDesktopPackages + "cage_prepare_desktop_packages firefox\n"
+const FirefoxInstallScript = desktopPackageLock + prepareDesktopPackages + firefoxPolicyScript + "cage_prepare_desktop_packages firefox\ncage_install_firefox_policy\n"

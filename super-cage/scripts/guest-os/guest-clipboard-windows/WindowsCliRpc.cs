@@ -153,10 +153,34 @@ internal static class WindowsCliRpc
     // Used by ordinary terminals as well as Claude, including before a new login.
     internal static Dictionary<string,string> ToolEnvironment()
     {
-        var env=Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().ToDictionary(x=>(string)x.Key,x=>(string)x.Value!,StringComparer.OrdinalIgnoreCase);
+        var env=CleanEnvironment();
         try { AddToolPath(env,LoadTools()); }
         catch(Exception error) when(error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException) { }
         return env;
+    }
+
+    // The relay process can be started from an interactive Windows session
+    // that has arbitrary proxy/PAC and credential variables.  Copying that
+    // environment into a Cage workload lets a user's HTTP stack bypass the
+    // packet gate (and can expose a host credential to a guest tool).  Keep a
+    // small OS/tooling allowlist instead.  Cage-owned variables are added by
+    // EnvironmentFor after this function returns.
+    internal static Dictionary<string,string> CleanEnvironment()
+    {
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ALLUSERSPROFILE", "APPDATA", "CommonProgramFiles", "CommonProgramFiles(x86)",
+            "CommonProgramW6432", "COMPUTERNAME", "ComSpec", "HOMEDRIVE", "HOMEPATH",
+            "LOCALAPPDATA", "LOGONSERVER", "NUMBER_OF_PROCESSORS", "OS", "Path", "PATHEXT",
+            "PROCESSOR_ARCHITECTURE", "PROCESSOR_IDENTIFIER", "PROCESSOR_LEVEL", "PROCESSOR_REVISION",
+            "ProgramData", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "PUBLIC",
+            "SystemDrive", "SystemRoot", "TEMP", "TMP", "USERDOMAIN", "USERNAME", "USERPROFILE",
+            "windir", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TERM_PROGRAM", "COLORTERM",
+            "HOME", "PYTHONUTF8", "PYTHONDONTWRITEBYTECODE", "GIT_OPTIONAL_LOCKS", "GIT_TERMINAL_PROMPT"
+        };
+        var current=Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>();
+        return current.Where(x=>allowed.Contains((string)x.Key))
+            .ToDictionary(x=>(string)x.Key,x=>x.Value?.ToString()??"",StringComparer.OrdinalIgnoreCase);
     }
     private static void AddToolPath(Dictionary<string,string> env,Tools tools)
     {
@@ -224,7 +248,7 @@ internal static class WindowsCliRpc
     }
     private static Dictionary<string,string> EnvironmentFor(Layout layout,string account)
     {
-        var env=layout.Sandbox?.WorkloadEnvironment()??Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().ToDictionary(x=>(string)x.Key,x=>x.Value?.ToString()??"",StringComparer.OrdinalIgnoreCase);
+        var env=layout.Sandbox?.WorkloadEnvironment()??CleanEnvironment();
         env["CAGE_CLI_BINARY"]=layout.Tools.Claude;env["CAGE_CLI_STATE_ROOT"]=layout.State;env["CAGE_CLI_ACCOUNT_ROOT"]=layout.Accounts;env["CAGE_CLI_SHARED_ROOT"]=layout.Shared;
         env["CAGE_CLI_ACCOUNT_HELPER"]=Path.Combine(layout.Code,"cage-claude-account.py");env["CLAUDE_CODE_GIT_BASH_PATH"]=layout.Tools.Bash;
         env["CAGE_CLI_IDENTITY_HELPER"]=Path.Combine(layout.Code,"mobile_cli_identity.py");

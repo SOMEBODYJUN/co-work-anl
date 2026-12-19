@@ -74,6 +74,10 @@ internal static class WindowsPhoneBrowser
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardInputEncoding = Protocol.Utf8, StandardOutputEncoding = Protocol.Utf8, StandardErrorEncoding = Protocol.Utf8,
         };
+        // This browser is a workload child, so it gets the same environment
+        // boundary as the desktop browser and CLI terminal.
+        start.Environment.Clear();
+        foreach (var pair in WindowsCliRpc.CleanEnvironment()) start.Environment[pair.Key] = pair.Value;
         start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "windows-phone-browser.mjs"));
         process = Process.Start(start) ?? throw new InvalidDataException("browser_unavailable");
         try

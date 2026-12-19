@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/containers/gvisor-tap-vsock/pkg/types"
 	"github.com/miekg/dns"
@@ -25,6 +26,10 @@ type upstreamResolver interface {
 
 type dnsHandler struct {
 	exchange  func(context.Context, *dns.Msg) (*dns.Msg, error)
+	// Exchange work is bounded even for UDP clients, whose transport has no
+	// disconnect signal. A TCP ResponseWriter may expose Context and lets a
+	// canceled navigation stop the in-flight DoH request immediately.
+	exchangeSlots chan struct{}
 	zones     []types.Zone
 	zonesLock sync.RWMutex
 	upstream  upstreamResolver
@@ -33,12 +38,39 @@ type dnsHandler struct {
 	answered func(name string, ips []net.IP)
 }
 
+const dnsOperationTimeout = 3 * time.Second
+
+type contextResponseWriter interface {
+	Context() context.Context
+}
+
+func requestContext(w dns.ResponseWriter) (context.Context, context.CancelFunc) {
+	base := context.Background()
+	if provider, ok := w.(contextResponseWriter); ok && provider.Context() != nil {
+		base = provider.Context()
+	}
+	return context.WithTimeout(base, dnsOperationTimeout)
+}
+
 func (h *dnsHandler) handle(w dns.ResponseWriter, r *dns.Msg, responseMessageSize int) {
 	m := new(dns.Msg)
 	m.SetReply(r)
 	m.RecursionAvailable = true
 	if h.exchange != nil {
-		answer, err := h.exchange(context.Background(), r)
+		ctx, cancel := requestContext(w)
+		defer cancel()
+		var release func()
+		if h.exchangeSlots != nil {
+			select {
+			case h.exchangeSlots <- struct{}{}:
+				release = func() { <-h.exchangeSlots }
+			case <-ctx.Done():
+				m.SetRcode(r, dns.RcodeServerFailure)
+				return
+			}
+			defer release()
+		}
+		answer, err := h.exchange(ctx, r)
 		if err != nil {
 			m.SetRcode(r, dns.RcodeServerFailure)
 		} else {
@@ -274,7 +306,7 @@ func New(udpConn net.PacketConn, tcpLn net.Listener, zones []types.Zone) (*Serve
 }
 
 func NewWithUpstreamResolver(udpConn net.PacketConn, tcpLn net.Listener, zones []types.Zone, upstream upstreamResolver) (*Server, error) {
-	handler := &dnsHandler{zones: zones, upstream: upstream}
+	handler := &dnsHandler{zones: zones, upstream: upstream, exchangeSlots: make(chan struct{}, 64)}
 	return &Server{udpConn: udpConn, tcpLn: tcpLn, handler: handler}, nil
 }
 

@@ -16,6 +16,9 @@ internal static class BrowserRpc
     private static GuestProcessJob? browserJob;
     private static Stream? replies;
     private static Task? errors;
+    private static CancellationTokenSource? packetMonitorCancel;
+    private static Task? packetMonitor;
+    private static bool packetMode;
     private static bool ready;
     private static bool wirePending;
     private static JsonObject? cachedPageFrame;
@@ -186,6 +189,14 @@ internal static class BrowserRpc
             }
             if(route=="/input"&&BrowserWindowCapture.ReleaseInput(lease,input))return new JsonObject { ["ok"] = true };
             await Start(timeout.Token);
+            // A packet browser is allowed to run only while the system-owned
+            // relay receipt is fresh.  The background monitor handles an idle
+            // tab; this check closes the race before every browser operation.
+            if (packetMode && !PacketReady())
+            {
+                Close();
+                throw new InvalidDataException("browser_network_unavailable");
+            }
             if (route == "/profile") return await Control(request, timeout.Token);
             if (pagePointerReleasePending) await ReleasePagePointer(timeout.Token);
             if (pagePointerOwner is not null && route is "/resize" or "/navigate" or "/new" or "/close" or "/activate" or "/split" or "/back" or "/forward" or "/reload" or "/paste" or "/cut" or "/copy" or "/select-all" or "/insert-text")
@@ -430,6 +441,11 @@ internal static class BrowserRpc
             RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = root,
             StandardInputEncoding = Protocol.Utf8, StandardOutputEncoding = Protocol.Utf8, StandardErrorEncoding = Protocol.Utf8,
         };
+        // Node and Chromium must not inherit the host's proxy/PAC or token
+        // variables. Packet mode is isolated by the system relay; proxy mode
+        // receives its endpoint through the authenticated configure message.
+        start.Environment.Clear();
+        foreach (var pair in WindowsCliRpc.CleanEnvironment()) start.Environment[pair.Key] = pair.Value;
         start.ArgumentList.Add(script);
         var tailnet = Path.Combine(AppContext.BaseDirectory, "cage-tailnet.exe");
         if (File.Exists(tailnet))
@@ -443,6 +459,7 @@ internal static class BrowserRpc
         }
         browser = Process.Start(start) ?? throw new InvalidDataException("browser_unavailable");
         var process = browser;
+        packetMode = settings["networkMode"]?.GetValue<string>() == "packet";
         try { browserJob = new GuestProcessJob(process); }
         catch { Close(); throw new InvalidDataException("browser_process_unavailable"); }
         replies = new ReadAheadStream(process.StandardOutput.BaseStream);
@@ -457,6 +474,31 @@ internal static class BrowserRpc
             ["operation"] = "configure", ["input"] = settings,
         }, token);
         if (result?["ok"]?.GetValue<bool>() != true) { Close(); throw new InvalidDataException("browser_network_unavailable"); }
+        if (packetMode) StartPacketMonitor(process);
+    }
+
+    private static void StartPacketMonitor(Process process)
+    {
+        var cancel = new CancellationTokenSource();
+        var previous = Interlocked.Exchange(ref packetMonitorCancel, cancel);
+        previous?.Cancel();
+        packetMonitor = Task.Run(async () =>
+        {
+            try
+            {
+                while (!cancel.IsCancellationRequested)
+                {
+                    await Task.Delay(500, cancel.Token);
+                    if (!PacketReady())
+                    {
+                        if (ReferenceEquals(browser, process)) Close();
+                        return;
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested) { }
+            finally { cancel.Dispose(); }
+        });
     }
 
     private static async Task<JsonObject> Control(JsonObject value, CancellationToken token)
@@ -525,6 +567,10 @@ internal static class BrowserRpc
 
     internal static void Close()
     {
+        packetMode = false;
+        var monitorCancel = Interlocked.Exchange(ref packetMonitorCancel, null);
+        monitorCancel?.Cancel();
+        packetMonitor = null;
         ready = false;
         wirePending = false;
         cachedPageFrame = null;
