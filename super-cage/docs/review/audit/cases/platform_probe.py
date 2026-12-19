@@ -77,6 +77,8 @@ def main():
     )
     about_repo = capture(r'(?:const|var) Repository = "([^"]+)"', catalog) if about_routes else None
     preview_update_repo = capture(r"\$updateRepository = '([^']+)'", build)
+    if "if ($env:CAGE_CODEX_SANDBOX_PREVIEW -eq '1') { $updateRepository = 'SOMEBODYJUN/co-work-anl' }" in build:
+        preview_update_repo = "SOMEBODYJUN/co-work-anl"
     preview_readme_rewrite = "Replace('github.com/sweetcornna/Super-Cage', 'github.com/SOMEBODYJUN/co-work-anl')" in build
     preview_distribution = bool(preview_marker and preview_update_repo and preview_readme_rewrite)
     if preview_distribution:
