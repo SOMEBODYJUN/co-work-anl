@@ -57,6 +57,15 @@ export function codexAccountName(account) {
   return account?.label || account?.email || "";
 }
 
+// The environment's ~/.codex probe and a roster row can describe the same
+// ChatGPT identity. Keep the comparison conservative because an empty email
+// is not enough evidence to merge two accounts.
+export function codexSameIdentity(left, right) {
+  const leftEmail = String(left?.email || "").trim().toLowerCase();
+  const rightEmail = String(right?.email || "").trim().toLowerCase();
+  return Boolean(leftEmail && rightEmail && leftEmail === rightEmail);
+}
+
 const isCodexTab = (tab) => tab?.terminalKind === "codex" || tab?.terminalKind === "codex-login";
 
 // Label shown on a Codex terminal's tab and header. Default terminals use the

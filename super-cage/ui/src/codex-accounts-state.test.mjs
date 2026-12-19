@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { codexDeviceLink, isClaudeLoginLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
 import { codexAccountName, codexActiveCounts, codexPresence, codexQuotaView, codexSurfaces, codexTerminalDetail, presenceReported,
-  codexTerminalLabel, codexTerminalSupported, codexWindowLabel } from "./codex-accounts-state.mjs";
+  codexSameIdentity, codexTerminalLabel, codexTerminalSupported, codexWindowLabel } from "./codex-accounts-state.mjs";
 import { SESSION_PROVIDERS } from "./session-provider.mjs";
 
 test("Codex terminals are offered only in Linux guests", () => {
@@ -86,6 +86,12 @@ test("terminal labels show the scheduled account or the default login", () => {
   assert.equal(codexTerminalDetail({ terminalKind: "codex" }, accounts), "Codex · 环境默认登录（~/.codex）");
   assert.equal(codexTerminalDetail({ terminalKind: "codex-login", codex_account_id: "a" }, accounts), "Codex 登录 · 工作");
   assert.equal(codexAccountName({ email: "x@example.test" }), "x@example.test");
+});
+
+test("default and roster identities only merge when email matches", () => {
+  assert.equal(codexSameIdentity({ email: "User@Example.com" }, { email: " user@example.com " }), true);
+  assert.equal(codexSameIdentity({ email: "user@example.com" }, { email: "other@example.com" }), false);
+  assert.equal(codexSameIdentity({ email: "" }, { email: "user@example.com" }), false);
 });
 
 test("active counts ignore closed and unmanaged terminals", () => {

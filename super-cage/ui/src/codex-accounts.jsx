@@ -6,7 +6,7 @@ import { api } from "./api";
 import { InlineSelect } from "./inline-select";
 import { LaunchAccountPolicy, launchModeLabel } from "./launch-account-policy";
 import { QuotaClock, QuotaWindow, UsageNote, useUsageCheck } from "./claude-accounts";
-import { codexAccountName, codexActiveCounts, codexQuotaView, codexWindowLabel } from "./codex-accounts-state.mjs";
+import { codexAccountName, codexActiveCounts, codexQuotaView, codexSameIdentity, codexWindowLabel } from "./codex-accounts-state.mjs";
 import { useWindowVisibility } from "./window-visibility";
 import "./claude-accounts.css";
 
@@ -154,7 +154,12 @@ export function CodexAccountsPanel({ store, running, environmentBusy, tabs, logi
   const usageEnvironment = environment === "unsupported" ? "blocked" : environment || (usageUnavailable ? "blocked" : "");
   const checking = !usageEnvironment && (usageRunning || accounts?.some((profile) => profile.usage_checking));
   const activeCounts = useMemo(() => codexActiveCounts(tabs), [tabs]);
-  const clockAccounts = useMemo(() => [detected, ...(accounts || [])].filter(Boolean).map(codexQuotaView), [accounts, detected]);
+  const defaultLogin = useMemo(() => {
+    if (!detected) return null;
+    const duplicate = (accounts || []).some((account) => codexSameIdentity(detected, account));
+    return duplicate ? null : detected;
+  }, [accounts, detected]);
+  const clockAccounts = useMemo(() => [defaultLogin, ...(accounts || [])].filter(Boolean).map(codexQuotaView), [accounts, defaultLogin]);
   useEffect(() => {
     let requested = false, mounted = true;
     const openPanel = () => {
@@ -240,7 +245,7 @@ export function CodexAccountsPanel({ store, running, environmentBusy, tabs, logi
         <span>尚无已加入调度的 Codex 账号。</span>加入第一个账号前，新建 Codex 终端沿用环境的 ~/.codex 登录。
       </EmptyState>}
       <QuotaClock accounts={clockAccounts}>
-        {detected && <DefaultLogin key={detected.identity} profile={detected} />}
+        {defaultLogin && <DefaultLogin key={defaultLogin.identity} profile={defaultLogin} />}
         {accounts?.map((profile) => <CodexProfileCard key={profile.id} profile={profile} environment={environment} usageEnvironment={usageEnvironment}
           busy={busy || environmentBusy} perform={perform} change={load} login={login} remove={remove}
           active={activeCounts.get(profile.id) || 0} />)}
