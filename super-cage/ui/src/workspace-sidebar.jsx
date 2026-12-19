@@ -292,7 +292,7 @@ export function WorkspaceSidebar({
           {guestSystem === "debian-13" && onFirefox && <button className={`sidebar-link ${desktopOpen && desktopApp === "firefox" ? "selected" : ""}`} onClick={onFirefox} disabled={!ready || busy}><Globe2 size={17} />独立 Firefox</button>}
         </div>
         <div className="sidebar-nav-group">
-          <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label="打开 Tailscale"><Network size={17} />Tailscale</button>
+          {guestSystem !== "windows-remote" && <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label="打开 Tailscale"><Network size={17} />Tailscale</button>}
           {getClientContext().virtual_machines && <button className="sidebar-link" aria-haspopup="dialog" onClick={() => setShowVirtualMachines(true)}><Monitor size={17} />虚拟机</button>}
           {ssh && <button className="sidebar-link ssh-navigation" onClick={ssh.open} aria-label="SSH 主机"><Server size={17} />SSH</button>}
           {/* 设备: the phones and computers that connect to this computer, and the computers this one joined. They reach this computer's workbench, so only a window on this computer shows it. */}

@@ -2497,7 +2497,9 @@ function App() {
               </header>
               <div className="management-content">
                 <Suspense fallback={quiet}>
-                {managementPage === "tailscale" ? <TailscalePanel status={status}
+                {managementPage === "tailscale" && status.guest_system === "windows-remote" ? (
+                  <p role="status">远程 Windows 客机暂不支持 Cage Tailscale。此入口已停用，请使用远程客机自身支持的网络工具。</p>
+                ) : managementPage === "tailscale" ? <TailscalePanel status={status}
                   onOpenBrowser={async url => Boolean(await openBrowserPage(url, false))}
                   onOpenLogin={async (value) => {
                     const tab = await openBrowserPage(value.auth_url, false);

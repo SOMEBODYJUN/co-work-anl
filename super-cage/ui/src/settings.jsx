@@ -149,6 +149,7 @@ export function SettingsPanel({
     Boolean(status.job?.running) || Boolean(status.storage_recovery?.required) || probing || submitting || Boolean(jobId);
   // Project folders of the other guest systems are always read directly.
   const linuxGuest = !/^(windows|macos)/.test(status.guest_system || "");
+  const remoteWindowsGuest = status.guest_system === "windows-remote";
   const update = (key, value) => {
     setDraft((p) => ({ ...p, [key]: value }));
     if (["dns_url"].includes(key)) setProbe(null);
@@ -471,6 +472,14 @@ export function SettingsPanel({
                     </span>
                   </div>
                 )}
+                {remoteWindowsGuest ? (
+                  <div className="inline-info" role="status">
+                    <Globe2 size={16} />
+                    <span>
+                      远程 Windows 客机不提供 Cage 的区域、时区和浏览器语言写入通道。这里不会显示可保存的本机选项；请在远程 Windows 客机内修改后重新连接，Cage 会在安全检查中核对实际状态。
+                    </span>
+                  </div>
+                ) : <>
                 {!draft.auto_timezone && !draft.auto_language && (
                   <p className="field-help">
                     时区和语言将使用下方手动选择的值。所有出口仍须查询国家或地区，确认不属于中国大陆；静态 IP 和不限地区也不能跳过此检查。
@@ -620,6 +629,7 @@ export function SettingsPanel({
                 <p className="footnote">
                   此项修改客机的系统区域格式和进程区域，不会切换 Windows 壳的显示语言、键盘布局或输入法。网页语言单独由下方选项控制；工作台界面使用中文。
                 </p>
+                </>}
               </>
             )}
             {section === "keyboard" && (
@@ -779,7 +789,7 @@ export function SettingsPanel({
                   切换项目只改变新终端和文件编辑器的起始位置；已有终端、网页和登录态会保留。
                 </p>
                 {!status.storage_recovery?.required && <EnvironmentVersions status={status} onConfirm={onConfirm} />}
-                {!status.storage_recovery?.required && <EnvironmentCache status={status} onConfirm={onConfirm} />}
+                {!status.storage_recovery?.required && linuxGuest && <EnvironmentCache status={status} onConfirm={onConfirm} />}
                 {status.guest_system === "macos" && <section aria-label="客机系统权限">
                   <h4>客机系统权限</h4>
                   <p className="field-help">在受限的客机系统设置窗口中完成授权，Codex Cage 会自动检查并重新连接项目。</p>
