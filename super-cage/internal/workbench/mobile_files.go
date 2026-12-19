@@ -262,7 +262,7 @@ func (s *Server) listProjectDirectory(project, rel string) ([]mobileFileEntry, b
 }
 
 func fileVersion(info fs.FileInfo) string {
-	return fmt.Sprintf("%x-%x", info.Size(), info.ModTime().UnixNano())
+	return fmt.Sprintf("%x-%x-%x", info.Size(), info.ModTime().UnixNano(), mobileFileIdentity(info))
 }
 
 // openProjectFile opens a regular file without following a link. O_NONBLOCK

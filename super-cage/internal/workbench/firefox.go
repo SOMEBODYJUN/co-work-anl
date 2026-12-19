@@ -170,6 +170,7 @@ func (s *Server) firefoxVNC(w http.ResponseWriter, r *http.Request) {
 	// Firefox has its own fixed-size display. Keep its stream on a pane switch
 	// without changing the visibility of the native ChatGPT window.
 	viewer := s.firefoxViews.join(r.Context(), func(bool) error { return nil }, nil)
+	viewer.closeWhenHidden()
 	defer viewer.close()
 	s.sshDisplay(w, r, "systemctl is-active --quiet cage-firefox.service && exec sudo -n -u cage-firefox /usr/local/bin/cage-firefox-control stream", viewer)
 }

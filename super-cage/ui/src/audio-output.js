@@ -84,7 +84,7 @@ export class AudioOutput {
     try {
       await this.prepare();
       const format = await api("/audio");
-      if (!live()) return;
+      if (!live()) { this.opening = false; return; }
       if (format.format !== "s16le" || format.sample_rate !== 48000 || format.channels !== 2) throw new Error("声音格式不兼容");
       this.onError("");
       const socket = new WebSocket(runtimeSocketURL("/audio"));
@@ -108,8 +108,11 @@ export class AudioOutput {
       socket.onerror = () => socket.close();
       this.opening = false;
     } catch (error) {
-      if (live()) this.onError(error.message || "声音连接未能建立，请重试");
-      reconnect();
+      this.opening = false;
+      if (live()) {
+        this.onError(error.message || "声音连接未能建立，请重试");
+        reconnect();
+      }
     }
   }
   close() {

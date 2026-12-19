@@ -116,6 +116,9 @@ func (s *Server) streamDisplay(w http.ResponseWriter, r *http.Request, reader io
 	defer ws.Close()
 	ws.SetReadLimit(4 << 20)
 	closeStreams := func() { _ = ws.Close(); closeRemote() }
+	if viewer != nil {
+		viewer.setHiddenCloser(closeStreams)
+	}
 	stop := context.AfterFunc(r.Context(), closeStreams)
 	done := make(chan struct{})
 	// A menu capture can briefly pause the guest while pointer events continue.

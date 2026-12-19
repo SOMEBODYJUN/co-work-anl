@@ -223,6 +223,17 @@ func TestHiddenViewerReleasesTheDisplayAndShowingRestoresIt(t *testing.T) {
 	}
 }
 
+func TestViewerWithoutGuestVisibilityControlClosesWhenHidden(t *testing.T) {
+	var demand displayViewDemand
+	viewer := demand.join(t.Context(), func(bool) error { return nil }, nil)
+	closed := make(chan struct{})
+	viewer.closeWhenHidden()
+	viewer.setHiddenCloser(func() { close(closed) })
+	viewer.setVisible(false)
+	receive(t, closed, time.Second, "the hidden stream to close")
+	viewer.close()
+}
+
 // One stream hidden and another shown: the display stays shown.
 func TestHiddenViewerDoesNotHideAnotherViewersDisplay(t *testing.T) {
 	var demand displayViewDemand

@@ -302,9 +302,9 @@ test("a joined computer's window remembers its connection and name; only a devic
   rememberDevice("device:h1:3", "家里的 Mac mini", storage);
   assert.equal(store.get(DEVICE_KEY), "device:h1:3");
   assert.equal(store.get(DEVICE_NAME_KEY), "家里的 Mac mini");
-  assert.equal(deviceIdOf("device:h1:3"), "h1");
-  assert.equal(deviceIdOf("device:a-b_c:12"), "a-b_c");
-  for (const other of ["", null, "local", "device:", "device:h1", "device:h1:x", "device:h/1:2", "xdevice:h1:2", "device:h1:2 "]) assert.equal(deviceIdOf(other), "", String(other));
+  assert.equal(deviceIdOf("device:h1:" + "a".repeat(64)), "h1");
+  assert.equal(deviceIdOf("device:a-b_c:" + "0123456789abcdef".repeat(4)), "a-b_c");
+  for (const other of ["", null, "local", "device:", "device:h1", "device:h1:x", "device:h1:3", "device:h/1:" + "a".repeat(64), "xdevice:h1:" + "a".repeat(64), "device:h1:" + "a".repeat(63), "device:h1:" + "a".repeat(64) + " "]) assert.equal(deviceIdOf(other), "", String(other));
 });
 
 // ── held reads on a fake clock ─────────────────────────────────────────────

@@ -11,7 +11,7 @@ import { DEVICE_KEY, DEVICE_NAME_KEY } from "./mobile-cli/device-link.mjs";
 export { DEVICE_KEY, DEVICE_NAME_KEY };
 
 // The id inside "device:<id>:<generation>", or "" for any other connection.
-export const deviceIdOf = (connection) => /^device:[^:/\s]+:\d+$/.test(String(connection || "")) ? String(connection).split(":")[1] : "";
+export const deviceIdOf = (connection) => /^device:[^:/\s]+:[0-9a-f]{64}$/.test(String(connection || "")) ? String(connection).split(":")[1] : "";
 
 export const DEVICE_LIMIT = 5;
 export const SHORT_LENGTH = 8;

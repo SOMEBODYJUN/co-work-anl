@@ -12,12 +12,14 @@ import "./codex-terminal-header.css";
 // "正在打开 Codex…": the TUI's own output is the progress, so the pane stays
 // blank unless nothing has arrived 1.5 s after it was shown (design 6.3).
 // Tabs whose terminal has written something, for this window's life.
-const outputSeen = new Set();
+const OUTPUT_SEEN_LIMIT = 512;
+const outputSeen = new Map();
 const outputWatchers = new Map();
 export const OPENING_HINT_MS = 1500;
 export function codexOutputArrived(id) {
   if (outputSeen.has(id)) return;
-  outputSeen.add(id);
+  outputSeen.set(id, true);
+  while (outputSeen.size > OUTPUT_SEEN_LIMIT) outputSeen.delete(outputSeen.keys().next().value);
   outputWatchers.get(id)?.();
 }
 export function CodexOpening({ id }) {

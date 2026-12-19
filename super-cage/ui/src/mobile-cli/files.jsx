@@ -45,6 +45,80 @@ export function FilesView({ catalog, project, onProject, path, onPath, onDenied,
   const [uploads, setUploads] = useState([]);
   const [mkdir, setMkdir] = useState(false);
   const picker = useRef(null);
+  const uploadQueue = useRef([]);
+  const uploadItems = useRef(new Map());
+  const uploadActive = useRef(0);
+  const uploadAlive = useRef(true);
+  const uploadTarget = useRef({ root, path });
+  const stopUploads = () => {
+    uploadQueue.current = [];
+    for (const item of uploadItems.current.values()) {
+      item.cancelled = true;
+      item.controller?.abort();
+    }
+    uploadItems.current.clear();
+    setUploads([]);
+  };
+  const updateUpload = (id, patch) => {
+    if (!uploadAlive.current) return;
+    setUploads((old) => old.map((u) => u.id === id ? { ...u, ...patch } : u));
+  };
+  const drainUploads = () => {
+    if (!uploadAlive.current) return;
+    while (uploadActive.current < 2 && uploadQueue.current.length) {
+      const item = uploadQueue.current.shift();
+      if (!item || item.cancelled) continue;
+      uploadActive.current++;
+      item.controller = new AbortController();
+      uploadItems.current.set(item.id, item);
+      updateUpload(item.id, { status: "uploading", controller: item.controller });
+      files.upload(item.root, item.path, item.file, { signal: item.controller.signal, onProgress: (done, total) => updateUpload(item.id, { progress: total ? done / total : 1 }) })
+        .then(() => { haptic("success"); setUploads((old) => old.filter((u) => u.id !== item.id)); })
+        .catch((err) => {
+          if (err?.name === "AbortError" || item.cancelled) return;
+          updateUpload(item.id, { status: "error", error: err.status === 409 ? "已有同名文件" : err.message });
+        })
+        .finally(() => {
+          uploadItems.current.delete(item.id);
+          uploadActive.current--;
+          if (uploadAlive.current) drainUploads();
+        });
+    }
+  };
+  const cancelUpload = (id) => {
+    const item = uploadItems.current.get(id) || uploadQueue.current.find((candidate) => candidate.id === id);
+    if (item) {
+      item.cancelled = true;
+      item.controller?.abort();
+    }
+    uploadQueue.current = uploadQueue.current.filter((candidate) => candidate.id !== id);
+    uploadItems.current.delete(id);
+    setUploads((old) => old.filter((u) => u.id !== id));
+  };
+  const retryUpload = (id) => {
+    const item = uploads.find((candidate) => candidate.id === id);
+    if (!item?.file) return;
+    const retry = { id, name: item.name, file: item.file, root: item.root, path: item.path, progress: 0, status: "queued", error: "", cancelled: false };
+    uploadItems.current.set(id, retry);
+    uploadQueue.current.push(retry);
+    updateUpload(id, { progress: 0, status: "queued", error: "" });
+    drainUploads();
+  };
+  useEffect(() => {
+    if (uploadTarget.current.root !== root || uploadTarget.current.path !== path) {
+      stopUploads();
+      uploadTarget.current = { root, path };
+    }
+  }, [root, path]);
+  useEffect(() => {
+    if (!visible) stopUploads();
+  }, [visible]);
+  useEffect(() => () => {
+    uploadAlive.current = false;
+    uploadQueue.current = [];
+    for (const item of uploadItems.current.values()) item.controller?.abort();
+    uploadItems.current.clear();
+  }, []);
   useEffect(() => {
     if (!visible || !root) return;
     const controller = new AbortController();
@@ -61,13 +135,10 @@ export function FilesView({ catalog, project, onProject, path, onPath, onDenied,
   }, [root, path, tick, visible, onDenied]);
   const crumbs = useMemo(() => path ? path.split("/") : [], [path]);
   const upload = (list) => {
-    for (const file of list) {
-      const id = crypto.randomUUID();
-      setUploads((old) => [...old, { id, name: file.name, progress: 0 }]);
-      files.upload(root, path, file, { onProgress: (done, total) => setUploads((old) => old.map((u) => u.id === id ? { ...u, progress: total ? done / total : 1 } : u)) })
-        .then(() => { haptic("success"); setUploads((old) => old.filter((u) => u.id !== id)); setTick((n) => n + 1); })
-        .catch((err) => setUploads((old) => old.map((u) => u.id === id ? { ...u, error: err.status === 409 ? "已有同名文件" : err.message } : u)));
-    }
+    const queued = list.map((file) => ({ id: crypto.randomUUID(), name: file.name, file, root, path, progress: 0, status: "queued", error: "", cancelled: false }));
+    setUploads((old) => [...old, ...queued]);
+    uploadQueue.current.push(...queued);
+    drainUploads();
   };
   if (!folders.length) return <section className="files page-scroll"><div className="empty-art"><Doodle name="folder" className="empty-doodle" /><p>还没有项目。先在电脑上打开一个项目。</p></div></section>;
   const projects = catalog?.projects || [];
@@ -88,8 +159,8 @@ export function FilesView({ catalog, project, onProject, path, onPath, onDenied,
     <div className="page-scroll files-body">
       {error && <div className="notice" role="alert">{error}<button type="button" className="action secondary" onClick={() => setTick((n) => n + 1)}><RefreshCw size={15} />重新读取</button></div>}
       {uploads.length > 0 && <ul className="upload-list">{uploads.map((u) => <li key={u.id} className={u.error ? "bad" : ""}>
-        <Upload size={15} /><span>{u.name}</span><small>{u.error || Math.round(u.progress * 100) + "%"}</small>
-        {u.error && <button type="button" className="link" onClick={() => setUploads((old) => old.filter((x) => x.id !== u.id))}>知道了</button>}
+        <Upload size={15} /><span>{u.name}</span><small>{u.error || (u.status === "queued" ? "排队中" : Math.round(u.progress * 100) + "%")}</small>
+        {u.error ? <><button type="button" className="link" onClick={() => retryUpload(u.id)}>重试</button><button type="button" className="link" onClick={() => setUploads((old) => old.filter((x) => x.id !== u.id))}>移除</button></> : <button type="button" className="link" onClick={() => cancelUpload(u.id)}>取消</button>}
       </li>)}</ul>}
       {!listing && loading && <p className="note center"><LoaderCircle size={16} className="spin" /> 正在读取…</p>}
       {listing && <ul className="file-list">

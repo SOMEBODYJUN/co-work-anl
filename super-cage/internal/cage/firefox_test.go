@@ -212,6 +212,15 @@ func TestFirefoxServiceUsesBrowserResourceBudget(t *testing.T) {
 	}
 }
 
+func TestFirefoxServiceRestartsWithABoundedBurst(t *testing.T) {
+	components := firefoxComponents()
+	for _, want := range []string{"Restart=on-failure", "RestartSec=2s", "StartLimitIntervalSec=60", "StartLimitBurst=3"} {
+		if !strings.Contains(components, want) {
+			t.Fatalf("Firefox service missing bounded restart policy %q", want)
+		}
+	}
+}
+
 func TestFirefoxDisablesAndLocksTRRAtMachinePolicy(t *testing.T) {
 	components := firefoxComponents()
 	for _, want := range []string{

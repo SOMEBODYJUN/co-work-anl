@@ -189,6 +189,8 @@ type displayViewer struct {
 	mu      sync.Mutex
 	visible bool
 	closed  bool
+	closeOnHide bool
+	hiddenClose func()
 }
 
 // join registers a shown stream. The guest is brought in line in the
@@ -238,7 +240,36 @@ func (v *displayViewer) setVisible(visible bool) {
 		d.settle(v.ctx, v.update, v.failed)
 	} else {
 		d.background(v.update)
+		v.mu.Lock()
+		var closeHidden func()
+		if v.closeOnHide { closeHidden = v.hiddenClose }
+		v.mu.Unlock()
+		if closeHidden != nil {
+			closeHidden()
+		}
 	}
+}
+
+// closeWhenHidden is used by a display with no guest-side visibility control.
+// Closing that stream lets the client reconnect when it is shown again and
+// prevents a hidden VNC source from consuming the host and guest indefinitely.
+func (v *displayViewer) closeWhenHidden() {
+	if v == nil { return }
+	v.mu.Lock()
+	v.closeOnHide = true
+	var closeHidden func()
+	if !v.visible { closeHidden = v.hiddenClose }
+	v.mu.Unlock()
+	if closeHidden != nil { closeHidden() }
+}
+
+func (v *displayViewer) setHiddenCloser(closeFunc func()) {
+	if v == nil { return }
+	v.mu.Lock()
+	v.hiddenClose = closeFunc
+	closeHidden := v.closeOnHide && !v.visible
+	v.mu.Unlock()
+	if closeHidden { closeFunc() }
 }
 
 func (v *displayViewer) isVisible() bool {
@@ -258,6 +289,7 @@ func (v *displayViewer) close() {
 	}
 	v.closed = true
 	visible := v.visible
+	v.hiddenClose = nil
 	v.mu.Unlock()
 	d := v.demand
 	d.mu.Lock()

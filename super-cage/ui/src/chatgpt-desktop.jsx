@@ -14,8 +14,14 @@ import "./claude-desktop.css";
 
 // Keep the last status for this workbench connection so a return to the pane
 // can reuse the existing display stream while the next status read completes.
+const CHATGPT_STATUS_LIMIT = 8;
 const chatgptStatus = new Map();
 const statusKey = () => getClientContext().connection_id || "";
+const cacheChatGPTStatus = (key, value) => {
+  chatgptStatus.delete(key);
+  chatgptStatus.set(key, value);
+  while (chatgptStatus.size > CHATGPT_STATUS_LIMIT) chatgptStatus.delete(chatgptStatus.keys().next().value);
+};
 
 export function ChatGPTDesktop({
   uploads = [],
@@ -59,7 +65,7 @@ export function ChatGPTDesktop({
   };
 
   const setDesktop = (value) => {
-    chatgptStatus.set(statusKey(), value);
+    cacheChatGPTStatus(statusKey(), value);
     if (value && !value.running) displaySessions.release(displayKey(true, "/chatgpt-desktop"));
     setDesktopState(value);
   };

@@ -31,6 +31,8 @@ Description=Independent Firefox ESR browser
 ConditionPathIsExecutable=/usr/bin/firefox-esr
 Requires=cage-firefox-return.socket
 After=cage-firefox-return.socket
+StartLimitIntervalSec=60
+StartLimitBurst=3
 [Service]
 Type=notify
 NotifyAccess=all
@@ -52,6 +54,8 @@ Environment=HOME=/var/lib/cage-firefox
 Environment=XDG_RUNTIME_DIR=/run/cage-firefox
 ExecStart=/usr/local/bin/cage-firefox-session
 ExecStop=/usr/local/bin/cage-firefox-control stop
+Restart=on-failure
+RestartSec=2s
 TimeoutStartSec=35
 TimeoutStopSec=15
 ProtectHome=yes
