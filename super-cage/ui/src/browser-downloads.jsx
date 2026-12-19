@@ -85,6 +85,7 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
   viewVisible.current = desktopVisible;
   const wake = useRef(null);
   const pause = useRef(null);
+  const uploaded = useRef(new Map());
   useEffect(() => {
     // A request raised while hidden or when opening Claude Desktop wakes at once.
     if (windowVisible) wake.current?.();
@@ -102,6 +103,11 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
       timer,
       failures = 0;
     const handled = new Set();
+    const processing = new Set();
+    // Uploading the selected files and finishing the broker request are two
+    // separate side effects. If the finish response is lost, retry only the
+    // finish call. Reopening the native picker would duplicate the files in
+    // the guest broker and can leave the request permanently busy.
     let polling = false;
     const poll = async () => {
       if (disposed || !windowShown.current) return;
@@ -116,31 +122,54 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
           });
         for (const request of value.uploads || []) {
           if (disposed || !viewVisible.current || !nativeAvailable()) break;
-          if (request.directory || (request.kind && request.kind !== "chooser") || handled.has(request.id)) continue;
+          if (request.directory || (request.kind && request.kind !== "chooser") || handled.has(request.id) || processing.has(request.id)) continue;
+          processing.add(request.id);
           const body = { target: "desktop", id: request.id };
+          let terminal = false;
           try {
             assertConnection(connection);
-            const selection = await native("chooseUploadFiles", { multiple: request.multiple });
-            assertConnection(connection);
-            if (selection.canceled) {
-              await api("/input/files/cancel", body);
-            } else {
-              await native("uploadHostFiles", { ...body, selection: selection.fileSelection });
+            let state = uploaded.current.get(request.id);
+            if (!state) {
+              const selection = await native("chooseUploadFiles", { multiple: request.multiple });
+              assertConnection(connection);
+              if (selection.canceled) {
+                await api("/input/files/cancel", body);
+                terminal = true;
+              } else {
+                await native("uploadHostFiles", { ...body, selection: selection.fileSelection });
+                state = { uploaded: true };
+                uploaded.current.set(request.id, state);
+              }
+            }
+            if (!terminal) {
+              assertConnection(connection);
               await api("/input/files/finish", body);
+              terminal = true;
+              uploaded.current.delete(request.id);
               status.current?.("所选文件已交给 Claude Desktop");
             }
           } catch (error) {
-            assertConnection(connection);
-            await api("/input/files/cancel", body);
-            status.current?.(error.message);
+            // A definitive missing/closed request will not become valid on a
+            // later poll. Transient failures remain owned by this hook and
+            // can retry without selecting or uploading the source again.
+            if (error.status === 404 || error.status === 409) {
+              terminal = true;
+              uploaded.current.delete(request.id);
+            }
+            if (!disposed) status.current?.(error.message);
+          } finally {
+            processing.delete(request.id);
+            if (terminal) handled.add(request.id);
           }
-          handled.add(request.id);
         }
         for (const request of value.opens || []) {
-          if (disposed || handled.has(request.id)) continue;
-          handled.add(request.id);
+          if (disposed || handled.has(request.id) || processing.has(request.id)) continue;
+          processing.add(request.id);
+          let terminal = false;
           if (request.expired) {
             status.current?.("本机文件打开请求已过期，请回到原应用重新打开文件");
+            processing.delete(request.id);
+            handled.add(request.id);
             continue;
           }
           try {
@@ -156,8 +185,13 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
               );
             }
             await native("desktopFileAction", { id: request.id });
+            terminal = true;
           } catch (error) {
             if (!disposed) status.current?.(error.message);
+            if (error.status === 404 || error.status === 409) terminal = true;
+          } finally {
+            processing.delete(request.id);
+            if (terminal) handled.add(request.id);
           }
         }
       } catch (error) {

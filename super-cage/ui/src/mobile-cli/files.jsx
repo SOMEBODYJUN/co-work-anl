@@ -44,6 +44,11 @@ export function FilesView({ catalog, project, onProject, path, onPath, onDenied,
   const [tick, setTick] = useState(0);
   const [preview, setPreview] = useState(null);
   const [uploads, setUploads] = useState([]);
+  // A response can still resolve after AbortController has been asked to
+  // cancel (for example when the controller replied from a different host).
+  // Keep a monotonically increasing lease so an old directory listing can
+  // never repaint the current directory.
+  const listingLease = useRef(0);
   const [mkdir, setMkdir] = useState(false);
   const picker = useRef(null);
   const uploadQueue = useRef([]);
@@ -122,18 +127,27 @@ export function FilesView({ catalog, project, onProject, path, onPath, onDenied,
   }, []);
   useEffect(() => {
     if (!visible || !root) return;
+    const lease = ++listingLease.current;
     const controller = new AbortController();
+    setListing(null);
     setLoading(true);
     files.list(root, path, { signal: controller.signal })
-      .then((next) => { setListing(next); setError(""); })
+      .then((next) => {
+        if (controller.signal.aborted || lease !== listingLease.current) return;
+        // The response is self-describing. Do not trust a late response from
+        // a previous project/path even if its transport was not abortable.
+        if (next?.project !== root || next?.path !== path) return;
+        setListing(next); setError("");
+      })
       .catch((err) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || lease !== listingLease.current) return;
         if (accessDenied(err)) onDenied?.(err);
         else setError(err.status === 404 && !path ? "电脑上的 Super Cage 版本较旧，暂不支持在手机上浏览文件。请先升级电脑端。" : err.message);
       })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => { if (!controller.signal.aborted && lease === listingLease.current) setLoading(false); });
     return () => controller.abort();
   }, [root, path, tick, visible, onDenied]);
+  useEffect(() => { setPreview(null); }, [root, path]);
   const crumbs = useMemo(() => path ? path.split("/") : [], [path]);
   const upload = (list) => {
     const queued = list.map((file) => ({ id: crypto.randomUUID(), name: file.name, file, root, path, progress: 0, status: "queued", error: "", cancelled: false }));
