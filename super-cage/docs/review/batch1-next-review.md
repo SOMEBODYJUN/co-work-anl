@@ -6,7 +6,17 @@
 
 ## 判定
 
-**NO-MERGE。** 当前快照没有可审查的 Batch 1 共享契约实现，也没有服务端 opaque account epoch adapter 或真实副作用入口。工作树中不存在 `operation_contract.go`、`operation_contract_test.go`，也没有 `GenerationLease`、`ResultProtocol`、`DurableJournal` 或 `AccountEpochSnapshot` 的实现。`internal/workbench/account_epoch.go` 仍只有现有的 `accountEpochKey` 标记类型。
+**NO-MERGE。** 施工工作树后来加入了部分 Batch 1 原语，并把 session metadata 写入接到三处检查，但仍没有足够证据安全合并。当前实现没有 durable journal、跨重启幂等或负向故障注入，且真实入口的 request identity 和结果核对仍有旁路。
+
+## 增量复核（施工代码出现后）
+
+以下新增文件和改动已做静态检查：
+
+- `operation_contract.go` 增加 `AccountEpochSnapshot`、generation presence、lease、in-memory request registry、`checkBatch1Operation` 和 `unknown` 结果类型。
+- `account_store.go` 在每次 `setKey()` 生成随机 `epochID`，并在 `lock()` 清除。`currentBatch1Operation` 同时比较 ID 和同一取消 context，证明了服务端 current snapshot 的基本形状。
+- `session_metadata.go` 的 `updateSessionMetadata` 现在在 admission、写入前和写入后的 result commit 前调用 `checkBatch1Operation`。写入后检查失败会返回 `OperationUnknown`，HTTP 适配会以 409 返回该结果。
+
+这三点是正向进展，但没有达到放行条件。新增的 `operation_contract_test.go` 覆盖了当前 epoch、内存 lease revoke、缺失 generation 和同一 context 内的重复 metadata 请求，但没有锁定在写入后、结果提交前的并发场景，也没有验证跨 HTTP 重试、进程重启、journal 恢复或 unknown 核对路径。
 
 因此不能证明以下三个条件已经成立：
 
@@ -16,13 +26,22 @@
 
 ## 证据
 
-- `git status --short --untracked-files=all` 只有工作区启动锁文件，没有 Batch1 产品代码或测试变更。
-- `find super-cage/internal/workbench -iname '*operation*contract*'` 没有结果。
-- `account_epoch.go` 仅定义 `accountEpochKey`。现有 `localAccount.epoch` 仍是可取消 `context.Context`，`vaultLease` 仍不是已接入所有授权入口的服务端 epoch adapter。
-- 项目、Codex/terminal、CLI、browser 和 guest 入口仍未引用一组共享的 admission/effect/result 检查。源码中没有可指向三次检查和 `unknown` 提交点的入口适配。
+- 当前 `git status` 显示 `account_store.go`、`server.go`、`session_metadata.go` 修改以及未跟踪的 `operation_contract.go`。这些施工改动尚未形成可审查的提交。
+- `account_epoch.go` 仍只定义旧的 `accountEpochKey`，新的服务端 ID 位于 `localAccount.epochID`。它没有持久化或 journal hash，且只在 session metadata 入口接线。
+- `session_metadata.go` 是目前唯一找到的真实 Batch1 入口。项目、Codex/terminal、CLI、browser 和 guest 的其他副作用仍未引用共享三次检查。
+- `operationRegistry` 仅为当前进程的内存 map。重启后 request 结果和撤销状态消失，无法证明同一 request 只执行一次或恢复后应为 `unknown`。
 - 当前仓库已有的 `batch1-round2-scope.md`、`batch1-round2-adversarial.md` 和 `batch1-round2-validation.md` 均把这些项目列为放行条件或阻断项。文档更新本身不能替代实现和负向故障注入。
 
 ## 必须补齐的最小证据
+
+### 当前代码仍阻断合并的具体问题
+
+- `operationRegistry` 的 key 是 `session id + request ID`，状态只在内存中保存。进程重启、结果 map 丢失或 effect 后崩溃时，无法恢复原结果，也无法把已发出的写入安全地标为 `unknown`。
+- mobile metadata 只有在请求带 `Idempotency-Key` 时才有稳定 request ID。缺失 header 时每次调用都会随机生成新 ID，重复点击会再次执行副作用。terminal metadata 传入 `nil` context，丢失请求取消和 Idempotency-Key，并自动采用当前 epoch，因而没有相同的重试语义。
+- registry key 没有绑定 epoch、payload/intent 摘要或 owner。相同 key 的请求可以在后续解锁周期命中旧进程内结果，且不同 payload 不会被拒绝。至少需要 epoch hash、intent digest 和明确的 stale/unknown 分支。
+- 当前代码没有可调用的持久化 journal、lease owner capability 或跨进程 revoke registry。`GenerationLease.revocation` 仍是进程内指针，JSON 恢复后不能撤销其他持有者。
+- 三次检查的入口已经存在，但没有故障注入证明锁定发生在写入后、result commit 前时一定返回 `unknown`，也没有证明 commit 失败或进程崩溃后不会重复写入。`json.Marshal`、`writePrivate` 和 catalog 更新也没有 durable commit point。
+- 代码变更尚未提交，且 `operation_contract.go` 使用未格式化的空格缩进。没有可运行的 focused compile/test 结果，不能把静态检查写成通过。
 
 ### 服务端 opaque epoch
 
@@ -49,5 +68,5 @@ HTTP handler 已进入、本地文件写成功、进程退出或 `ok:true` 都�
 
 ## 测试与合并条件
 
-本次没有运行 Go 测试，因为当前快照没有待审查的 Batch1 实现，且环境不提供可用的标准 Go toolchain。下一次复核至少需要新的契约级负向检查，覆盖旧 epoch、取消 context、重复 request、effect 后失联、result commit 前锁定、journal 缺失或损坏，以及真实入口的三处校验。满足这些条件并由独立反方复核后，才可重新评估合并。
+本次没有运行 Go 测试，因为环境中的 `/usr/bin/go` 不是可用的标准 Go toolchain（`go version` 返回 `Go: Unknown option: version`），也没有可用的 `gofmt`。已做 `git diff --check`。下一次复核至少需要新的契约级负向检查，覆盖旧 epoch、取消 context、跨请求重复 request、effect 后失联、result commit 前锁定、journal 缺失或损坏，以及真实入口的三处校验。满足这些条件并由独立反方复核后，才可重新评估合并。
 
