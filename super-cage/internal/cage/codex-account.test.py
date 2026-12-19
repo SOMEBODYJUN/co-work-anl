@@ -285,6 +285,32 @@ model_provider = "private-proxy"
         self.assertIn("AGENTS.md", result.stderr)
         self.assertEqual((account_home / "AGENTS.md").read_text(), "account instructions")
 
+    def test_shared_link_failure_keeps_the_account_file(self):
+        self.login()
+        common = self.home / ".codex"
+        common.mkdir(exist_ok=True)
+        (common / "AGENTS.md").write_text("shared instructions")
+        account_home = self.base() / "home"
+        account_home.mkdir(parents=True, exist_ok=True)
+        (account_home / "AGENTS.md").write_text("shared instructions")
+        with patch.object(helper.Path, "home", return_value=self.home), patch.object(Path, "symlink_to", side_effect=OSError("read-only")):
+            with self.assertRaises(OSError):
+                helper.share_resources(self.base(), account_home)
+        self.assertEqual((account_home / "AGENTS.md").read_text(), "shared instructions")
+
+    def test_removed_shared_skill_does_not_leave_a_broken_account_link(self):
+        self.login()
+        common = self.home / ".codex"
+        (common / "skills/my-skill").mkdir(parents=True)
+        account_home = self.base() / "home"
+        self.run_helper("run", FIRST)
+        link = account_home / "skills/my-skill"
+        self.assertTrue(link.is_symlink())
+        (common / "skills/my-skill").rmdir()
+        self.run_helper("run", FIRST)
+        self.assertFalse(link.exists())
+        self.assertFalse(link.is_symlink())
+
     def test_shared_config_keeps_credentials_private(self):
         self.login()
         common = self.home / ".codex"

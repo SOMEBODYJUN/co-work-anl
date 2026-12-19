@@ -686,8 +686,42 @@ def share_resources(base, home):
                 if not same_file(local, shared):
                     kept.append(local.name)
                     continue
-                local.unlink()
-            local.symlink_to(shared, target_is_directory=shared.is_dir())
+            # Install the link beside the old file and publish it with one
+            # rename.  Unlinking first made a transient write failure delete
+            # an account's private copy with no way to retry the launch.
+            temporary = local.with_name(f".{local.name}.cage-link-{os.getpid()}-{time.monotonic_ns()}")
+            try:
+                temporary.symlink_to(shared, target_is_directory=shared.is_dir())
+                os.replace(temporary, local)
+            except OSError:
+                try:
+                    temporary.unlink()
+                except OSError:
+                    pass
+                raise
+
+        # A shared Skill may have been removed between two launches.  The
+        # account-local entry is an application-managed link when its target
+        # is below ~/.codex/skills, so remove only that stale link.  Keep
+        # broken links to any other location because those can be user-owned.
+        local_skills = home / "skills"
+        if local_skills.is_dir() and not local_skills.is_symlink():
+            shared_root = (common / "skills").resolve()
+            for entry in sorted(local_skills.iterdir()):
+                if not entry.is_symlink():
+                    continue
+                try:
+                    target = entry.resolve(strict=False)
+                except OSError:
+                    continue
+                if target.exists() or shared_root not in target.parents:
+                    continue
+                try:
+                    entry.unlink()
+                except OSError:
+                    # Leave the entry visible for a later retry rather than
+                    # hiding a cleanup failure behind a successful launch.
+                    kept.append(f"skills/{entry.name}")
     return kept
 
 

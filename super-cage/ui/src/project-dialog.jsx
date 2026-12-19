@@ -1,5 +1,5 @@
 import { isWindows, isMac } from "./platform.mjs";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FolderMinus, FolderOpen, LoaderCircle, PencilLine, Plus } from "lucide-react";
 import { api, native, nativeAvailable } from "./api";
 import { SafetyMessage } from "./safety-message";
@@ -41,11 +41,18 @@ export function ProjectDialog({
   const [shares, setShares] = useState([]);
   const [writeAccess, setWriteAccess] = useState(false);
   const [sharing, setSharing] = useState(false);
+  // A project-share list read is only a snapshot.  A local share/revoke that
+  // finishes while that request is in flight must invalidate the snapshot so
+  // its late response cannot erase the newly selected project or resurrect a
+  // share the user just stopped.
+  const sharesRevision = useRef(0);
+  const invalidateShares = () => { sharesRevision.current += 1; };
   useEffect(() => {
     if (!canShare) return;
     let current = true;
+    const revision = sharesRevision.current;
     api("/client/project-shares").then(({ shares }) => {
-      if (current) {
+      if (current && revision === sharesRevision.current) {
         (shares || []).forEach(rememberClientProjectName);
         setShares(shares || []);
       }
@@ -63,8 +70,26 @@ export function ProjectDialog({
       // A failed open must not leave a guest mount and host permission behind.
       const result = await api("/projects/open", { workspace: item.guest_path, add: false, activate });
       rememberClientProjectName(item);
+      invalidateShares();
       setShares((old) => [...old.filter((s) => s.id !== item.id), item]);
       setPath(item.guest_path); setAdding(false); setSharing(false);
+      // The initial list request may have been invalidated by this share.
+      // Refresh from the server so pre-existing shares remain visible while
+      // retaining the just-published item if this follow-up is delayed.
+      const revision = sharesRevision.current;
+      void api("/client/project-shares").then(({ shares }) => {
+        if (revision === sharesRevision.current) {
+          (shares || []).forEach(rememberClientProjectName);
+          setShares((old) => {
+            const latest = shares || [];
+            // Keep the just-committed item if the list endpoint is briefly
+            // behind the open commit.  A later refresh can reconcile it.
+            return latest.some((share) => share.id === item.id)
+              ? latest
+              : [...latest, ...old.filter((share) => share.id === item.id)];
+          });
+        }
+      }).catch(() => {});
       try {
         await onOpened(result.workspace);
       } catch (deliveryError) {
@@ -74,6 +99,7 @@ export function ProjectDialog({
       }
     } catch (e) {
       if (item?.id) {
+        invalidateShares();
         try {
           await api("/client/project-shares/" + encodeURIComponent(item.id), undefined, "DELETE");
           setShares((old) => old.filter((s) => s.id !== item.id));
@@ -96,6 +122,7 @@ export function ProjectDialog({
     setSubmitting(true); setError("");
     try {
       await api("/client/project-shares/" + item.id, undefined, "DELETE");
+      invalidateShares();
       setShares((old) => old.filter((s) => s.id !== item.id));
       if (path === item.guest_path) setPath(status.workspace || "");
     } catch (e) { setError(e.message); }

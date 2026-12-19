@@ -237,11 +237,10 @@ func (e *app) setupCmd(ctx context.Context, args []string) int {
 	return e.buildBase(ctx, in, disk, memory, cpus)
 }
 
-// swapBase puts the finished build in the base's place: the old base and its
-// markers go, the build is cloned to the base's name and marked ready, last
-// the build goes. Under the base's lock, so that no start clones the base
-// meanwhile. Lima has no rename, so the disk is copied once more; the build
-// is kept if the copy cannot be made, and said.
+// swapBase puts the finished build in the base's place. Lima has no rename, so
+// an existing base is first copied to a temporary rollback VM. A failed copy
+// of the new base can then restore the old one instead of leaving a template
+// gap that prevents every subsequent project from starting.
 func (e *app) swapBase(ctx context.Context, b vm.Backend) bool {
 	w := e.io.Stderr
 	unlock, err := e.lockVM(ctx, vmname.Template)
@@ -253,29 +252,116 @@ func (e *app) swapBase(ctx context.Context, b vm.Backend) bool {
 	if !e.prepareVMDirectory(vmname.Template) {
 		return false
 	}
-	// Forgets the old base's markers with it: from here on, nothing says a
-	// base is ready.
+	const rollback = vmname.Template + "-previous"
+	old, oldErr := b.Get(ctx, vmname.Template)
+	if oldErr != nil && !errors.Is(oldErr, vm.ErrNotFound) {
+		fmt.Fprintf(w, "Error: could not inspect the existing base VM: %v\n", oldErr)
+		return false
+	}
+	hadOld := oldErr == nil && old != nil
+	if previous, previousErr := b.Get(ctx, rollback); previousErr == nil && previous != nil {
+		fmt.Fprintf(w, "Error: rollback VM '%s' already exists. Resolve it with 'agent-vm rm %s', then retry setup.\n", rollback, rollback)
+		return false
+	} else if previousErr != nil && !errors.Is(previousErr, vm.ErrNotFound) {
+		fmt.Fprintf(w, "Error: could not inspect rollback VM '%s': %v\n", rollback, previousErr)
+		return false
+	}
+
+	// deleteVM forgets the old markers. Keep their exact contents so an
+	// unsuccessful replacement restores the previous ready state as well as
+	// the previous disk.
+	type marker struct {
+		name   string
+		data   []byte
+		exists bool
+	}
+	markers := make([]marker, 0, 2)
+	for _, name := range []string{state.BaseBuiltBy, state.BaseVersion} {
+		data, readErr := os.ReadFile(e.state.Path(name))
+		if readErr != nil && !os.IsNotExist(readErr) {
+			fmt.Fprintf(w, "Error: could not read base marker %s: %v\n", name, readErr)
+			return false
+		}
+		markers = append(markers, marker{name: name, data: data, exists: readErr == nil})
+	}
+	restoreMarkers := func() bool {
+		ok := true
+		for _, item := range markers {
+			if item.exists {
+				if err := e.state.Write(item.name, item.data); err != nil {
+					fmt.Fprintf(w, "Error: could not restore base marker %s: %v\n", item.name, err)
+					ok = false
+				}
+			} else if err := os.Remove(e.state.Path(item.name)); err != nil && !os.IsNotExist(err) {
+				fmt.Fprintf(w, "Error: could not remove incomplete base marker %s: %v\n", item.name, err)
+				ok = false
+			}
+		}
+		return ok
+	}
+	removeCopiedRecord := func(name string) {
+		if err := os.Remove(filepath.Join(LimaHome(e.state), name, "cage-running.json")); err != nil && !os.IsNotExist(err) {
+			fmt.Fprintf(w, "Warning: could not remove copied running record from VM '%s': %v\n", name, err)
+		}
+	}
+	restoreOld := func() bool {
+		if !e.deleteVM(ctx, vmname.Template) {
+			fmt.Fprintf(w, "Error: could not remove the failed replacement VM. The rollback VM '%s' is preserved.\n", rollback)
+			return false
+		}
+		if err := b.Clone(ctx, rollback, vmname.Template); err != nil {
+			fmt.Fprintf(w, "Error: could not restore the previous base VM: %v\nThe rollback VM '%s' is preserved for recovery.\n", err, rollback)
+			return false
+		}
+		removeCopiedRecord(vmname.Template)
+		markersOK := restoreMarkers()
+		if !e.deleteVM(ctx, rollback) {
+			fmt.Fprintf(w, "Warning: the previous base was restored, but rollback VM '%s' stays: 'agent-vm rm %s' frees its disk.\n", rollback, rollback)
+			return false
+		}
+		return markersOK
+	}
+	if hadOld {
+		if err := b.Clone(ctx, vmname.Template, rollback); err != nil {
+			fmt.Fprintf(w, "Error: could not preserve the existing base VM for rollback: %v\n", err)
+			return false
+		}
+	}
+	// Forget the old base's markers with it only after the rollback copy is
+	// safe. From here on, no new VM may clone the old template.
 	if !e.deleteVM(ctx, vmname.Template) {
-		fmt.Fprintf(w, "Error: could not replace the base VM. The new one is VM '%s'; 'agent-vm setup' again builds another.\n", building)
+		fmt.Fprintf(w, "Error: could not replace the base VM. The rollback VM '%s' is preserved; retry setup after resolving the deletion error.\n", rollback)
 		return false
 	}
 	if err := b.Clone(ctx, building, vmname.Template); err != nil {
-		fmt.Fprintf(w, "Error: could not copy the new base VM to '%s': %v\nThere is no base now. The new one is VM '%s'; 'agent-vm setup' again builds another.\n", vmname.Template, err, building)
+		if hadOld {
+			restoreOld()
+		} else {
+			_ = e.deleteVM(ctx, vmname.Template)
+		}
+		fmt.Fprintf(w, "Error: could not copy the new base VM to '%s': %v\nThe previous base was restored when available. The new one is VM '%s'; 'agent-vm setup' again builds another.\n", vmname.Template, err, building)
 		return false
 	}
 	// The clone copies the build's running record. The base never runs, and a
 	// record whose PID is later reused would hold every configuration change.
-	if err := os.Remove(filepath.Join(LimaHome(e.state), vmname.Template, "cage-running.json")); err != nil && !os.IsNotExist(err) {
-		fmt.Fprintf(w, "Warning: could not remove the copied running record from the base VM: %v\n", err)
-	}
+	removeCopiedRecord(vmname.Template)
 	// The version last: it says the base can be cloned.
 	if err := e.state.Write(state.BaseBuiltBy, []byte(version.Version+"\n")); err != nil {
-		fmt.Fprintf(w, "Error: could not record the version that built the base: %v\nThe base VM is not marked ready: 'agent-vm setup' again.\n", err)
+		if hadOld {
+			restoreOld()
+		}
+		fmt.Fprintf(w, "Error: could not record the version that built the base: %v\nThe previous base was restored when available; run setup again if needed.\n", err)
 		return false
 	}
 	if err := e.state.Write(state.BaseVersion, []byte(strconv.FormatInt(time.Now().Unix(), 10)+"\n")); err != nil {
-		fmt.Fprintf(w, "Error: could not record when the base was built: %v\nThe base VM is not marked ready: 'agent-vm setup' again.\n", err)
+		if hadOld {
+			restoreOld()
+		}
+		fmt.Fprintf(w, "Error: could not record when the base was built: %v\nThe previous base was restored when available; run setup again if needed.\n", err)
 		return false
+	}
+	if hadOld && !e.deleteVM(ctx, rollback) {
+		fmt.Fprintf(w, "Warning: the base is ready, but rollback VM '%s' stays: 'agent-vm rm %s' frees its disk.\n", rollback, rollback)
 	}
 	if !e.deleteVM(ctx, building) {
 		fmt.Fprintf(w, "Warning: the base is ready, but VM '%s' stays: 'agent-vm rm %s' frees its disk.\n", building, building)

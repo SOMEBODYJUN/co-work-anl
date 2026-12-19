@@ -141,6 +141,10 @@ const (
 type stateRead struct {
 	records    string
 	generation uint64
+	// sequence is allocated when a read starts. Completion time is not a
+	// publication order: an older engine query can finish after a newer one.
+	// Keeping this number prevents that late result from rolling the cache back.
+	sequence   uint64
 	done       chan struct{} // closed when the read finishes
 	state      State
 	err        error
@@ -151,6 +155,7 @@ var stateCache struct {
 	sync.Mutex
 	reads       map[string]*stateRead
 	generations map[string]uint64
+	sequence    uint64
 	storage     map[string]storagePathRead
 }
 
@@ -232,10 +237,12 @@ func beginStateReadLocked(key, records string, shared bool) *stateRead {
 	if stateCache.reads == nil {
 		stateCache.reads = map[string]*stateRead{}
 	}
-	read := &stateRead{records: records, generation: stateCache.generations[key], done: make(chan struct{})}
-	if shared {
-		stateCache.reads[key] = read
-	}
+	stateCache.sequence++
+	read := &stateRead{records: records, generation: stateCache.generations[key], sequence: stateCache.sequence, done: make(chan struct{})}
+	// FreshState also publishes its in-flight read.  Without a current pointer,
+	// a newer forced query could finish first and then be overwritten when an
+	// older forced query finally returned.
+	stateCache.reads[key] = read
 	return read
 }
 
@@ -252,7 +259,7 @@ func (r *Runtime) finishStateRead(ctx context.Context, key string, read *stateRe
 	keep := err == nil && unchanged && read.generation == stateCache.generations[key]
 	current := stateCache.reads[key]
 	switch {
-	case keep && (current == nil || current == read || current.done == nil && !current.finished.After(read.finished)):
+	case keep && (current == nil || current == read || current.done == nil && current.sequence <= read.sequence):
 		stateCache.reads[key] = read
 	case current == read:
 		delete(stateCache.reads, key)
