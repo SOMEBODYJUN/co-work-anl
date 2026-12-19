@@ -100,7 +100,9 @@ backend profile is
 \[ H_v(t):=h_{\rm phys}(t,K_v(t))=\beta t,
    \qquad \Theta_v(t)=\frac{\beta t}{1-\kappa}. \tag{C12a} \]
 This is generated from the raw constants, rather than postulated for an
-observed orbit.
+observed orbit.  This direct-transfer certificate does not assume the
+abstract reflection condition G2.  The raw resolvent equation supplies the
+step bound itself.
 
 4. **原稿意义下的逐输出 $H$ profile。** 若 $w\ne0$，定义
    \[
