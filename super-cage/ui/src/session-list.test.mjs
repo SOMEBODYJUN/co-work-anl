@@ -45,6 +45,7 @@ test("held list: one request in flight, unchanged answers change nothing", async
   const list = createSessionList(h.env);
   let emits = 0;
   list.subscribe(() => emits++);
+  assert.equal(list.getSnapshot().loaded, false);
   list.start();
   await h.advance(0);
   assert.equal(h.calls.length, 1);
@@ -54,6 +55,7 @@ test("held list: one request in flight, unchanged answers change nothing", async
   assert.equal(emits, 1);
   const first = list.getSnapshot();
   assert.equal(first.held, true);
+  assert.equal(first.loaded, true);
   await h.advance(999);
   assert.equal(h.calls.length, 1, "never sooner than 1 s after the last start");
   await h.advance(1);

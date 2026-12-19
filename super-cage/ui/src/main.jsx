@@ -2690,6 +2690,7 @@ function App() {
                 sessions={numberSessions(list.sessions)}
                 sessionError={list.error}
                 sessionLoading={list.loading}
+                sessionLoaded={list.loaded}
                 onSessionRefresh={() => sessionList.refresh({ user: true })}
                 tabs={tabs}
                 openingSession={openingSession}

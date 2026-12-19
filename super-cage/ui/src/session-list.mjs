@@ -7,7 +7,7 @@ import { afterOutcome, initialPoll, LIST_INTERVAL_MS, pollQuery, requestDeadline
 import { reuseItems, sameValue } from "./poll-state.mjs";
 
 const idle = Object.freeze({ sessions: Object.freeze([]), error: "", loading: false,
-  capabilities: codexCapabilities(null), held: false });
+  capabilities: codexCapabilities(null), held: false, loaded: false });
 
 // A notice means the guest could not say which sessions run: none is shown
 // as running then, as before.
@@ -57,7 +57,7 @@ export function createSessionList({ request, now = () => Date.now(), setTimer = 
         // The local rows now differ from the server snapshot. A 204 for the old
         // revision would leave active jobs hidden even after the link recovers.
         poll = { ...poll, revision: "" };
-        publish({ error: error?.message || "会话列表暂未更新", loading: false,
+        publish({ error: error?.message || "会话列表暂未更新", loading: false, loaded: true,
           sessions: snapshot.sessions.some((session) => session.active || session.running)
             ? snapshot.sessions.map((session) => ({ ...session, active: false, running: false })) : snapshot.sessions });
       }
@@ -74,6 +74,7 @@ export function createSessionList({ request, now = () => Date.now(), setTimer = 
         loading: false,
         capabilities: sameValue(capabilities, snapshot.capabilities) ? snapshot.capabilities : capabilities,
         held: Boolean(answer.revision),
+        loaded: true,
       });
     } else if (outcome.status === 204 && snapshot.loading) publish({ loading: false });
     const next = afterOutcome(poll, outcome, { started, ended: now(), wait, interval });

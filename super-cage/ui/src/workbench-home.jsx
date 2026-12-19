@@ -50,7 +50,7 @@ export function WorkbenchHome({
   projectsAvailable, macGuest, editorAvailable, contentWorkspace, groups, projects, sessions, tabs,
   openingSession, onSessionOpen, onSettings, onDetails, onStop, onRetrySetup, onPrimary, primaryDisabled,
   onNewTerminal, onNewTerminalHere, onEditor, onOpenProject, terminalMenuAt,
-  sessionOpenError, sessionError, sessionLoading, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
+  sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
 }) {
   const { account } = useAccount();
   const hour = new Date().getHours();
@@ -231,7 +231,9 @@ export function WorkbenchHome({
           <div className="home-lists">
             <div className="home-section">
               <h2 className="section-label">最近会话</h2>
-              {sessionError && !recent.length ? (
+              {!sessionLoaded ? (
+                <p className="client-loading" role="status">正在读取会话…</p>
+              ) : sessionError && !recent.length ? (
                 <EmptyState compact drawing="cup" title="会话列表暂未更新">
                   <span>{sessionError}</span>{" "}
                   <button className="text-button" disabled={sessionLoading} onClick={onSessionRefresh}>
