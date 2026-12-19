@@ -242,6 +242,30 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `WIN-SETTINGS-PARTIAL-APPLY-01`：Windows 时区和语言设置先发布新的 `guest-config.json`，再由 PowerShell 分步修改系统时区、用户区域和系统区域。取消 token 会直接 Kill PowerShell，脚本的回滚 catch 没有机会执行，已完成的前几步可能留在系统中，而 catch 只恢复配置文件，造成配置与 Windows 实际区域设置分裂。证据在 `scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:22-44`。验收应覆盖锁屏、睡眠、桥重启、网络中断和进程终止，确保设置事务可回滚或明确处于待恢复状态。
 
+`WIN-BROWSER-LANGUAGE-STALE-01`：运行时配置变更把 `BrowserLanguage` 计入 `changed`，但只有时区或系统 locale 变化时才调用 Windows `network-settings`。用户只修改浏览器语言时，主机 `config.json` 已保存并触发重启，Windows 客机的 `guest-config.json` 没有同步，`BrowserRpc.ReadConfiguration` 继续读取旧语言或缺省值。之后 `navigator.language` 与主机设置分裂，安全检查可能反复关闭 gate，浏览器也可能静默使用错误语言。证据在 `internal/workbench/runtime.go:920-928`、`scripts/guest-os/complete-windows-guest.ps1:277`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:26-32`、`BrowserRpc.cs:413-415`。验收应覆盖只改浏览器语言、重启、登录和安全检查恢复。
+
+`WIN-REMOTE-LOCALE-PENDING-REBOOT-01`：远程 Windows 的系统语言应用调用 `Set-WinSystemLocale` 后没有安排远端客机重启，停止路径只撤销 broker grant。Windows 安全探针同时要求 active process/system locale 与新配置一致，注册表里待重启的 locale 不足以通过检查，用户改语言后重连和重检可能一直无法打开 gate，除非手工重启远程客机。证据在 `internal/workbench/windows_guest.go:418-431`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:33`、`scripts/guest-os/guest-clipboard-windows/remote-safety.ps1:58-75`、`internal/workbench/windows_safety.go:126-128`。验收应覆盖远程 Windows 改语言、断开、重连和安全重检，并明确自动重启或待重启状态。
+
+`UX-TIMEZONE-DISPLAY-SPLIT-01`：环境时钟按 Cage 设置的 `settings.timezone` 渲染，但会话首页、归档、Claude 额度、浏览器历史/下载和移动文件修改时间继续使用 Windows WebView 的本地时区与 locale。代理出口或客机时区与 Windows 主机不同时，跨午夜会出现互相矛盾的“今天/昨天”、文件时间和额度重置时间，长期研究和代码工作中容易误判事件顺序。证据在 `ui/src/environment-clock.jsx:4-25`、`ui/src/workbench-home.jsx:25-37,260`、`ui/src/cli-sessions.jsx:13,208-213`、`ui/src/claude-accounts.jsx:55-57,165-191`、`ui/src/browser-data-state.mjs:77-119`、`ui/src/mobile-cli/files.jsx:29,101`。这属于整体时间语义设计缺口，验收应统一显示时区或在每个时间点明确标注来源。
+
+`FIREFOX-BROWSER-LANGUAGE-SPLIT-01`：设置页把 `BrowserLanguage` 作为独立网页首选语言，但 Debian Firefox systemd 服务显式清除 `CAGE_LANGUAGE`，启动脚本没有设置 `intl.accept_languages` 或 `intl.locale.requested`。Chromium 会按配置注入语言，Firefox 的 Accept-Language、`navigator.language` 和 UI locale 继续跟系统 locale 走，用户单独设置网页语言时两个浏览器的行为不一致。证据在 `internal/cage/firefox.go:44,138-166`、`internal/cage/firefox-session.sh`。验收应覆盖系统语言与网页首选语言交叉组合，并统一两个浏览器的语言语义或明确区分。
+
+`WORKBENCH-HOME-TIME-01`：后端 Claude/Codex 会话的 `updated_at` 使用 Unix 秒数，桌面首页直接调用 `Date.parse`，数值会变成无效日期并省略“最近”时间；归档页用 `new Date` 把秒数当毫秒，显示到 1970 年。移动端已经单独做秒转毫秒归一化，桌面路径缺少同样处理。证据在 `internal/workbench/cli_channel.py:359`、`internal/workbench/codex_sessions.py:1079-1084`、`ui/src/workbench-home.jsx:25-37,260`、`ui/src/cli-sessions.jsx:13,208-213`、`ui/src/mobile-cli/main.jsx:47-52`。验收应覆盖首页、归档、跨时区和新旧会话时间显示。
+
+`ACCOUNT-MUTATION-AFTER-LOCK-01`：账号配置 mutation 在 HTTP 入口经过一次账户/epoch 准入后，多个路径直接等待 `s.op.Lock()` 并保存状态，没有在等待期间或保存前重新检查 request context、account epoch 或锁定状态。账户在排队期间锁定时，Agent/Claude/Codex 的调度、账号资料和 API key roster 仍可能提交，`addAgentAPIKeyAccount` 还可能先写入客机凭据，再在锁后保存本机 roster。证据在 `internal/workbench/agent_accounts.go:721-740,840-950,1170-1230,1450`、`internal/workbench/claude_accounts_http.go:83-170`、`internal/workbench/codex_accounts_http.go:90-123`。验收应在操作等待锁期间锁定账户，确认配置、roster 和客机凭据都停止或完整回滚。
+
+`ACCOUNT-DEFAULT-CACHE-EPOCH-01`：Agent、Codex 和 Claude 的默认登录探针缓存按 agent 和 20 秒 TTL 复用，却没有绑定账户 unlock epoch。账户锁定、重新解锁或切换默认身份后，普通面板读取可能继续显示旧 subject、email、套餐和额度，通用 Agent 列表也会把旧身份继续标成 detected。证据在 `internal/workbench/agent_accounts.go:375-393`、`internal/workbench/codex_accounts.go:220-250`、`internal/workbench/claude_accounts.go:62-89`、账户 epoch 取消在 `internal/workbench/account_store.go:220-232`。验收应覆盖锁定、重新解锁、切换默认登录和 20 秒内打开账号面板，确认缓存按 epoch 失效。
+
+`ACCOUNT-LOCK-ACTIVE-JOB-01`：账户锁定只取消账户 epoch 和清除密钥，没有取消 job manager 中已经运行的代理刷新、节点选择、订阅或其他账户相关长作业。代理 mutation 通过后台作业使用独立的 operation context，锁定后仍可能继续改写 managed proxy、订阅和 gate 状态，甚至在用户认为账户已锁定时重新打开外网。证据在 `internal/workbench/account_device.go:129-151`、`internal/workbench/account.go:159-160`、`internal/workbench/proxy.go:141-155,191`、`internal/workbench/jobs.go:121-147`、`internal/workbench/jobs_service.go:68-74`。验收应在代理作业各阶段锁定账户，确认作业取消、回滚或保持 gate closed，并且不会继续写入账户关联状态。
+
+`NATIVE-ACTION-PAGEHIDE-01`：原生 Agent 消费者在 `pagehide` 时只把 `stopped` 设为真并取消轮询计时器，已经进入 `executeAgentNative` 的操作没有取消信号。窗口关闭、导航或宿主切换后，选文件、上传、设备操作等副作用仍会继续执行并尝试提交完成回执，用户已经看不到结果，队列可能长期停在 running 或进入未知状态。证据在 `ui/src/agent-native.js:149-205`、`internal/workbench/agent_native.go:117-163`。验收应覆盖页面关闭、窗口崩溃和连接切换时的在途原生动作，明确取消、未知结果或可安全重试的状态。
+
+`NATIVE-ACTION-CROSS-GENERATION-01`：原生操作只在调用前后检查 `connection_id`，连接在宿主文件选择、打开或上传过程中切换时，旧连接动作仍可能执行最长数十分钟，完成结果随后因代次变化被丢弃。用户看不到副作用是否发生，重试可能重复打开、上传或写入文件。证据在 `ui/src/api.js:137-161`、`ui/src/agent-native.js:157-163`、`desktop/windows/MainWindow.cs:703-726,768-780`。验收应让 connection generation 持有可取消的 native action lease，切代时中止后端动作或明确记录 unknown 并禁止自动重试。
+
+`DIAGNOSTICS-LEGACY-EXPORT-DATA-LOSS-01`：控制器不可用时，诊断导出先调用 `ImportLegacy` 消费旧日志，再生成 ZIP。旧日志在单条追加成功与否没有完整回执，`Stream.flush` 吞掉 `appendEvents` 错误并清空 batch；`ImportLegacy` 随后删除旧文件。磁盘满、目标 ZIP 写入失败或追加失败时，旧的 control/proxy/setup 日志可能已经删除，诊断包又没有生成，导致故障证据不可恢复。证据在 `internal/workbench/diagnostics.go:146-161`、`internal/diagnostics/legacy.go:49-58`、`internal/diagnostics/stream.go:48-55`。验收应先复制到临时存储，只有导出成功后删除旧日志，并让每次追加失败向导出返回错误。
+
+`TERMINAL-RECOVERY-ENDED-STATE-01`：环境停止或重启时 `terminals.closeAll()` 只关闭 PTY，持久 mobile record 的 `TerminalRunning`/`TerminalClosed` 没有同步为已结束。恢复逻辑随后依据旧的 `wasTerminalRunning` 重新创建终端，已由用户结束或被停止的 Codex/Claude 终端可能被复活，侧栏和会话状态也会重新出现。证据在 `internal/workbench/runtime.go:857`、`internal/workbench/terminal_service.go:502-515`、`internal/workbench/terminal_recovery.go:30-39,160-181`、`internal/workbench/mobile_cli_store.go:579-592`。验收应区分环境停止、用户关闭、客机崩溃和正常终端退出，恢复前核对真实 CLI 活跃状态。
+
 `CANDIDATE-UX-26`：浏览数据能力检测使用模块级 60 秒缓存，只按时间判断有效，没有绑定当前 Cage connection/environment。用户在同一工作台切换环境后重新打开隐私/清理界面，可能继续使用上一环境的能力结果，显示错误的功能入口或把操作提交到不匹配的旧能力假设。证据在 `ui/src/browser-data.jsx:27-45`。缓存键应包含 connection/environment 代次，切换后立即失效。
 
 `CANDIDATE-UX-27`：收藏夹组件在挂载时和每次打开时都启动 `/favorites` 读取，没有请求代次或取消机制；初始读取、打开面板和收藏修改并发时，迟到的旧响应可以覆盖刚保存的列表，用户会看到收藏刚刚消失并可能再次重复保存。证据在 `ui/src/browser-favorites.jsx:43-49,63-70,105-108`。应按连接和请求代次只接受最新读取，或在 mutation 后使旧读取失效。
@@ -273,6 +297,22 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `RUNTIME-CONFIG-STOP-NONATOMIC-01`：运行中配置变更先停止环境，再写入 `config.json`、managed proxy node store 和 `workbench.json`。后续 `workbench.json` 写入失败时只回滚 `config.json`，不会恢复已停止的客机、`previous-profile` 或已持久化的 managed proxy ExitPolicy，下一次加载可能得到旧配置与新代理策略的分裂状态，环境也保持停止。证据在 `internal/workbench/runtime.go:920-960`、`internal/workbench/proxy_exit_policy.go:38-61`。验收应注入各文件写失败和停止后重启失败，确认跨文件提交具备回滚或恢复补偿。
 
 `BROWSER-DISPLAY-DENSITY-ROLLBACK-01`：浏览器显示密度设置在 `set()` 中先更新内存 `scale`，再写入 `.new` 文件并 rename。磁盘满、权限或瞬时 I/O 失败时文件仍保存旧 DPI，但内存已经等于新值，后续同一值重试会因 `value === scale` 直接返回，不再写文件或重启 xsettingsd。浏览器 API 返回失败后，重试又会显示已生效而 Chromium/XSETTINGS 继续使用旧密度，直到 agent 重启。证据在 `internal/cage/display-density.mjs:46-52`、调用在 `internal/cage/browser-agent.mjs:905`。验收应注入写入失败，确认内存、文件、重试和浏览器实际密度保持一致。
+
+`BROWSER-SETTINGS-DIRTY-DISCARD`：浏览器设置页修改新标签页地址后，未保存状态只存在该页组件内部，没有上提到工作台离开保护。切换设置分组、关闭 browser-settings 标签、Ctrl+W 或重新打开页面都会卸载组件并丢弃草稿，用户看不到确认或保存失败提示。证据在 `ui/src/browser-settings.jsx:36-72`、`ui/src/main.jsx:678-682`。验收应覆盖修改后切换分组、切换标签、关闭标签和重启浏览器，确保保存、取消和离开保护语义一致。
+
+`UX-BROWSER-DOWNLOAD-FOCUS-TRAP-01`：下载面板使用 `role="dialog"` 和 `data-browser-dialog`，打开时只聚焦第一个按钮，没有 `aria-modal`、Tab 循环或背景 inert。连续 Tab 会进入地址栏和工作区背景控件，屏幕阅读器仍把面板外内容当作可操作。证据在 `ui/src/browser-downloads.jsx:255,342-365`。验收应让焦点保持在下载面板，关闭后恢复触发按钮焦点。
+
+`UX-NETWORK-POPOVER-FOCUS-01`：网络状态说明弹层使用 `role="dialog"` 并把焦点放到容器，却没有 `aria-modal`、Tab 循环或背景 inert。用户通过键盘打开后可以 Tab 离开弹层并触发工作区背景动作。证据在 `ui/src/network-explanation.jsx:180-187`。该问题独立于已有的 Ctrl+W 误关闭标签问题，验收应覆盖键盘导航、重检、详情和资源入口。
+
+`UX-BROWSER-PRIVACY-INTERNAL-FOCUS-01`：浏览器隐私设置在网站数据、浏览记录和网站详情之间用条件渲染替换整段 DOM，进入子页或返回时没有把焦点移到新视图标题、返回按钮或原入口。键盘用户会落到 body，需要重新 Tab 扫描设置页。证据在 `ui/src/browser-data.jsx:317,366,500-510`。验收应覆盖进入网站数据、浏览记录、网站详情和返回路径的焦点连续性。
+
+`UX-MOBILE-SESSION-ACTIONS-KEYBOARD-01`：手机会话行的更多操作打开后，焦点仍回到主选择按钮，操作组位于主按钮之前；ArrowLeft 只关闭操作组而不恢复明确焦点。键盘正向 Tab 会跳过置顶、重命名和归档，屏幕阅读器无法按预期访问会话动作。证据在 `ui/src/mobile-cli/session-row.jsx:33-44,71-84`。验收应覆盖键盘打开、第一动作聚焦、动作完成和关闭后的焦点恢复。
+
+`UX-MOBILE-DRAWER-FOCUS-01`：移动端覆盖式 WorkspaceDrawer 打开时没有保存触发按钮焦点，关闭、返回、选择工具或边缘手势完成后也没有恢复焦点。`dialog.showModal()` 关闭后焦点落到 body 或页面起点，反复切换手机工作区会丢失当前位置。证据在 `ui/src/mobile-cli/workspace-drawer.jsx:73-99`、调用路径在 `ui/src/mobile-cli/main.jsx:154,314,339,348-365,383-390,437`。验收应覆盖展开、Escape、返回、选工具、选会话和 docked 模式。
+
+`UX-MOBILE-SHEET-FOCUS-01`：移动端通用 Sheet 打开时只把焦点放到内容容器，关闭时直接 `dialog.close()`，没有保存或恢复触发控件焦点。新建文件夹、文件预览、任务详情和环境节点等多个入口都会复用该组件，键盘用户关闭后会落到 body，Tab 从页面首控件重新开始。证据在 `ui/src/mobile-cli/sheet.jsx:6-23`、复用在 `ui/src/mobile-cli/files.jsx:114-134`、`ui/src/mobile-cli/task-views.jsx:65-80`。验收应覆盖所有打开、返回、Escape、遮罩点击和动作完成路径。
+
+`UX-ACCOUNT-MENU-KEYBOARD-01`：AccountMenu 挂载后只处理 ArrowUp/Down，没有 Tab 边界、Home/End 或统一的 closeTab/cage-close-modal 处理。打开账户菜单后 Tab 会离开 `role="menu"` 进入背景工作区，Ctrl+W 也可能穿透到工作台动作，屏幕阅读器的菜单路径中断。证据在 `ui/src/account.jsx:581-594,633-640`。验收应覆盖 Tab、Shift+Tab、Home/End、Ctrl+W、Escape、外部点击和动作完成后的焦点归属。
 
 `DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
 
