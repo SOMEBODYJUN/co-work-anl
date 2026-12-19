@@ -36,8 +36,12 @@ internal sealed class ClipboardAgent : Control
     readonly System.Windows.Forms.Timer timer = new() { Interval = 250 };
     Channel<JsonObject>? subscriber;
     uint observed;
+    uint retrySequence;
+    int retryAttempt;
+    DateTime nextRetry;
     bool seeded, reading, lastAvailable;
     CancellationTokenSource? selectionCopy;
+    const int ClipboardRetryLimit = 5;
     internal ClipboardAgent(string filesHelper)
     {
         Current = this;
@@ -154,6 +158,13 @@ internal sealed class ClipboardAgent : Control
         if (!available || !seeded || subscriber == null || reading) return;
         var sequence = GetClipboardSequenceNumber();
         if (sequence == observed) return;
+        if (sequence != retrySequence)
+        {
+            retrySequence = sequence;
+            retryAttempt = 0;
+            nextRetry = DateTime.MinValue;
+        }
+        if (DateTime.UtcNow < nextRetry) return;
         ReadSelection(sequence);
     }
     async void ReadSelection(uint sequence)
@@ -199,9 +210,26 @@ internal sealed class ClipboardAgent : Control
                 payload = new() { ["text"] = text };
             }
             if (!SessionGuard.Available() || GetClipboardSequenceNumber() != sequence) return;
-            observed = sequence; payload["source"] = "guest"; Publish(payload);
+            observed = sequence; retryAttempt = 0; nextRetry = DateTime.MinValue;
+            payload["source"] = "guest"; Publish(payload);
         }
-        catch { if (SessionGuard.Available()) { observed = sequence; Publish(new() { ["error"] = "clipboard_selection_unavailable" }); } }
+        catch
+        {
+            if (!SessionGuard.Available() || GetClipboardSequenceNumber() != sequence || subscriber != capturedSubscriber || SessionEpoch != capturedSession || !seeded)
+                return;
+            if (retryAttempt < ClipboardRetryLimit)
+            {
+                retryAttempt++;
+                var delay = Math.Min(4000, 250 * (1 << Math.Min(retryAttempt - 1, 4)));
+                nextRetry = DateTime.UtcNow.AddMilliseconds(delay);
+                return;
+            }
+            // After the bounded retry window the sequence is consumed and the
+            // caller receives a durable error. A later clipboard sequence can
+            // start a new read without replaying this failure forever.
+            observed = sequence; retryAttempt = 0; nextRetry = DateTime.MinValue;
+            Publish(new() { ["error"] = "clipboard_selection_unavailable" });
+        }
         finally { reading = false; }
     }
     internal Task<bool> Apply(JsonObject message) => GUI(() =>
