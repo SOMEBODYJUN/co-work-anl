@@ -83,6 +83,7 @@
 | NET-20 | Windows browser packet 模式显式使用 `--no-proxy-server`，安全性完全依赖外层 packet relay/Egress；当前没有证据证明 relay 崩溃、代理切换、租约撤销或浏览器已有长连接都会及时 fail-closed | `scripts/guest-os/guest-clipboard-windows/BrowserRpc.cs:405-414`、`scripts/guest-os/windows-browser.mjs:779,872-873`、`internal/workbench/windows_network.go:80-130` | 真实 Windows 长时间浏览、代理切换、relay crash、gate revoke、重连和已有 TCP/WebSocket 逐项观察进程、网卡、路由、DNS、IPv4/IPv6/UDP 与出口；不能把浏览器无代理参数当作独立隔离证明 |
 | NET-WIN-WINTUN-SEND-DROP-01 | Windows Wintun relay 向客机发送数据包时，`allocate` 返回空指针会直接丢弃该包，`send` 的返回值和错误也被忽略；relay 与 gate 仍保持 ready/open，宿客 TCP、DNS 或 ACK 可静默丢包，浏览器/Codex 只表现为卡顿或超时，隔离状态与真实可用状态不一致 | `scripts/guest-os/guest-clipboard-windows/NetworkRuntime.cs:264-269` | 在 Wintun ring/queue 满、session 异常和发送失败场景记录宿主到客机的 TCP/DNS/ACK 丢包、relay 状态、gate 状态、浏览器重试和最终恢复；发送失败应上抛并终止 relay，由上层关闭 gate 并触发恢复 |
 | NET-HOST-PUBLICIP-RESERVED-01 | 管理代理订阅的主机路由只用 `IsGlobalUnicast`、私有/回环/链路本地、CGNAT 和 benchmark 网段过滤地址，没有拒绝 `192.0.0.0/24`、文档网段、Class-E 等 RFC 6890 特殊前缀；DoH 返回这些地址时，主机维护面可能对特殊或本地路由目标建立固定 CONNECT，和 guest netguard 的保留地址策略不一致 | `internal/managedproxy/fetch.go:21-75,101-102,167`、`internal/netguard/netguard.go:121-156` | 通过被篡改订阅域名或显式数值 URL 返回每个特殊前缀，记录 DoH 解析、CONNECT 目标和主机出口；主机与客机应复用同一保留地址拒绝策略 |
+| NET-SUBSCRIPTION-EGRESS-PRIVATE-01 | 客机路径下载代理订阅时直接把 `cage.NewEgress(cfg).DialContext` 交给 HTTP transport，未调用 `Egress.Allows` 或其他 netguard 目标过滤；显式数值 URL 或重定向到 `127.0.0.1`、RFC1918、169.254/16、100.64/10 等地址时，订阅请求可经上游 CONNECT/SOCKS 触达私有目标，绕过 host BootstrapClient 的公网地址限制 | `internal/workbench/proxy.go:157-177,281-289`、`internal/cage/egress.go:88-94`、对照 `internal/managedproxy/fetch.go:49-59,101-103` | 对客机订阅 URL、DoH 解析和重定向逐项注入私有/保留地址，确认请求在代理握手前被拒绝且 gate 保持关闭；主机与客机订阅路径应共享同一目标地址策略 |
 
 ### 已有防护但缺真实边界证据
 
@@ -314,6 +315,10 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-ACCOUNT-MENU-KEYBOARD-01`：AccountMenu 挂载后只处理 ArrowUp/Down，没有 Tab 边界、Home/End 或统一的 closeTab/cage-close-modal 处理。打开账户菜单后 Tab 会离开 `role="menu"` 进入背景工作区，Ctrl+W 也可能穿透到工作台动作，屏幕阅读器的菜单路径中断。证据在 `ui/src/account.jsx:581-594,633-640`。验收应覆盖 Tab、Shift+Tab、Home/End、Ctrl+W、Escape、外部点击和动作完成后的焦点归属。
 
+`UX-SESSION-ACCOUNT-POPOVER-01`：终端会话账号切换面板只是条件渲染的普通 div，没有 Escape、外部点击、`role="dialog"` 或 `aria-controls` 语义。打开后按 Escape 或点击终端其他区域不会关闭，只能再次点击账号按钮，键盘用户无法得到明确的弹层边界。证据在 `ui/src/session-account.jsx:79-107`。验收应覆盖键盘打开、Escape、外部点击、切换账号和关闭后的焦点恢复。
+
+`UX-TAB-SEARCH-FOCUS-01`：标签搜索浮层只包含 `role="dialog"` 和自动聚焦输入，没有 `aria-modal` 或 Tab 循环。搜索时继续 Tab 会进入背景工作区，关闭后虽然尝试回焦触发按钮，但浮层期间的键盘路径已经离开当前任务。证据在 `ui/src/workspace-tabs.jsx:274-294,548-559`。验收应与 `UX-TAB-SEARCH-SHORTCUT-01` 一起覆盖焦点边界、Escape、Ctrl+W 和外部点击。
+
 `DEB-DL-DIRECT-PARTIAL`：Debian 客机的桌面下载监听器在最终文件首次写入后，只要看到一次 `IN_CLOSE_WRITE` 就把下载标记为完成并开始保存。分块写入采用“写一块、关闭、追加下一块”时，首块关闭会满足 `wrote_target` 条件，`save()` 只复制当时的前缀，后续追加不会再被监视，工作台却显示已保存。证据在 `internal/cage/desktop-downloads.py:125-135`。需要对最终路径做稳定大小和哈希二次确认，或只接受完整写入后的原子 rename。复现是 Debian 下载直接写最终名，首块写入后延迟追加剩余内容，再对照主机文件长度和 SHA-256。
 
 `DEB-DL-DIRECT-ZERO`：Debian 桌面下载监听器对直接导出创建最终文件、写入 0 字节后关闭的情况只看到 `IN_CREATE/IN_CLOSE_WRITE`，没有 `IN_MODIFY` 或原子 rename，因此不会调用 `save()`，请求会等待约 1800 秒后失败，空文件也不会保存。现有 `DEB-DL-DIRECT-PARTIAL` 只覆盖写入过首块后提前完成。证据在 `internal/cage/desktop-downloads.py:106-135`。验收应覆盖空文件直接导出和正常 Chromium 空文件 rename，分别确认空文件及时完成且不会把初始占位文件误判为完成。
@@ -325,6 +330,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `MOBILE-UPLOAD-CONCURRENCY-MEMORY-01`：手机文件页对一次选择的所有文件立即并发调用 `files.upload`，每个上传先把整个文件读入 `arrayBuffer`，再复制成 `Uint8Array` 并计算 SHA-256。一次选择多个接近 100 MiB 的文件会同时保留多份完整字节数组，移动端容易触发内存压力、页面被杀和整批上传失败。证据在 `ui/src/mobile-cli/files.jsx:63-70`、`ui/src/mobile-cli/services.mjs:71-87`。验收应限制并发或采用有界流式读取，覆盖多文件大批量上传的内存峰值、取消和重试。
 
 `MOBILE-UPLOAD-NO-CANCEL-01`：手机文件页启动上传时没有创建 `AbortController`、取消按钮或卸载清理。切换项目/目录、离开文件页或关闭手机页面后，已启动的上传仍继续读取整份文件并发送分块，组件已经不可见却继续占用带宽和客机临时空间，回调也只能落到旧组件状态。证据在 `ui/src/mobile-cli/files.jsx:63-70`、上传接口支持的 `signal` 在 `ui/src/mobile-cli/services.mjs:71-87`。验收应覆盖传输中离开页面、切换项目和主动取消，确认请求发送 abort、临时文件清理和可恢复提示。
+
+`UX-MOBILE-UPLOAD-ERROR-RETRY-01`：手机文件上传失败后只显示错误文字和“知道了”，点击后从队列移除，原始 `File` 引用也没有保留。网络短断、客机重启或磁盘临时错误后，用户必须重新打开系统文件选择器并重新定位文件，批量上传中的失败项尤其难恢复。证据在 `ui/src/mobile-cli/files.jsx:63-70,90-93`。验收应保留失败项并提供安全重试，覆盖网络恢复、部分批次失败和页面重开。
 
 `UX-ACCOUNT-PROFILE-STALE-01`：账户资料页只在挂载时把用户名和头像复制到本地表单。另一个窗口保存资料后，当前窗口只修改头像并提交时，会把旧用户名和新头像一起发送，后端 `updateProfile` 无字段版本或条件更新，静默覆盖另一窗口刚保存的用户名。证据在 `ui/src/account.jsx:675-693,733-742`、`internal/workbench/account_store.go:310-343`。验收应覆盖两个窗口交错修改用户名和头像，保存前刷新或按字段提交，并在冲突时给出明确提示。
 
