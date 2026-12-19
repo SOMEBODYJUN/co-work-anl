@@ -65,6 +65,38 @@ func awaitTerminalSignal(t *testing.T, done <-chan struct{}) {
 	}
 }
 
+func TestTerminalStartGateDelaysFinishedCallback(t *testing.T) {
+	var manager terminalManager
+	t.Cleanup(manager.close)
+	gate := make(chan struct{})
+	finished := make(chan struct{}, 1)
+	cmd := terminalChildCommand("echo")
+	session, err := manager.startSessionWithSetup(cmd, "/project", "codex", claudeSelection{}, func() {
+		finished <- struct{}{}
+	}, func() (terminalPTY, error) {
+		return startTerminal(cmd, 100, 30)
+	}, func(started *terminalSession, _ int) {
+		started.startGate = gate
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-finished:
+		t.Fatal("finished callback ran before terminal publication")
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(gate)
+	select {
+	case <-finished:
+	case <-time.After(5 * time.Second):
+		t.Fatal("finished callback did not run after publication")
+	}
+	if !session.summary()["closed"].(bool) {
+		t.Fatal("gated terminal did not finish")
+	}
+}
+
 func readTerminalUntil(t *testing.T, sub *terminalSubscription, needle string) string {
 	t.Helper()
 	text := string(sub.History)

@@ -291,12 +291,16 @@ func (s *Server) createCodexSessionLocked(input terminalRequest) (*terminalSessi
 			return nil, errMobileLocked
 		}
 	}
-	session, err := s.terminals.startCodexSessionWithSetup(cmd, workspace, "codex", selection, s.codexSessionFinished(record.ID, selection.ID), input.setupRecoveredTerminal)
-	if err == nil {
-		session.mu.Lock()
-		session.sharedID = record.ID
-		session.mu.Unlock()
+	// Do not let a fast-failing PTY invoke codexSessionFinished before the
+	// record has its TerminalID. The callback would otherwise miss the record,
+	// and the publication below could resurrect a dead terminal as running.
+	startGate := make(chan struct{})
+	setup := func(started *terminalSession, sequence int) {
+		input.setupRecoveredTerminal(started, sequence)
+		started.sharedID = record.ID
+		started.startGate = startGate
 	}
+	session, err := s.terminals.startCodexSessionWithSetup(cmd, workspace, "codex", selection, s.codexSessionFinished(record.ID, selection.ID), setup)
 	if input.requestContext != nil {
 		s.account.mu.Unlock()
 	}
@@ -323,6 +327,9 @@ func (s *Server) createCodexSessionLocked(input terminalRequest) (*terminalSessi
 		s.terminals.remove(session.id)
 		return nil, err
 	}
+	// Publication is complete. A worker that already exited now observes the
+	// correct TerminalID, while a live worker starts with a durable lease.
+	session.releaseStart()
 	if input.sharedID == "" && selection.ID != "" {
 		s.noteCodexSelection(selection.ID, workspace)
 	}

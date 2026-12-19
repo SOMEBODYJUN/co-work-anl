@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -178,12 +179,20 @@ func (s *Server) setSessionArchived(id string, archived bool, requestContext con
 	// so neither a phone message nor a desktop open can start a turn on the
 	// session meanwhile. The archive stands either way; a turn the guest
 	// could not stop finishes on its own and no new one can start.
-	if err := s.runCodexSessions(wait, "stop", map[string]any{"connection": connection, "reason": "archive"}, &result); err == nil && result.OK {
-		m.mu.Lock()
-		delete(m.codexOwner, id)
-		delete(m.codexLive, id)
-		m.mu.Unlock()
+	if err := s.runCodexSessions(wait, "stop", map[string]any{"connection": connection, "reason": "archive"}, &result); err != nil {
+		return fmt.Errorf("会话已归档，但无法确认电脑上的 Codex 已停止：%w", err)
 	}
+	if !result.OK {
+		message := strings.TrimSpace(result.Error)
+		if message == "" {
+			message = "电脑未确认 Codex 已停止"
+		}
+		return fmt.Errorf("会话已归档，但无法确认电脑上的 Codex 已停止：%s", message)
+	}
+	m.mu.Lock()
+	delete(m.codexOwner, id)
+	delete(m.codexLive, id)
+	m.mu.Unlock()
 	return nil
 }
 

@@ -1133,6 +1133,24 @@ func TestCodexArchiveStopsThePhoneTurnOutsideTheOperationLock(t *testing.T) {
 	}
 }
 
+func TestCodexArchiveReportsUnconfirmedGuestStop(t *testing.T) {
+	s, project, guest := newCodexFixture(t)
+	row := listedCodexSession(t, s, guest, project, "归档未确认")
+	record, _ := s.mobileCLI.record(s.profile, row.ID)
+	if err := s.codexConnection(record); err != nil {
+		t.Fatal(err)
+	}
+	guest.reply("stop", map[string]any{"error": "无法确认本轮在电脑上的进程"})
+	w := request(s, "POST", "/api/cli/sessions/"+row.ID+"/archive", s.origin, "{}", true)
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "无法确认电脑上的 Codex 已停止") {
+		t.Fatalf("archive stop failure was hidden: %d %s", w.Code, w.Body.String())
+	}
+	archived, err := s.mobileCLI.record(s.profile, row.ID)
+	if err != nil || !archived.Archived {
+		t.Fatalf("archive was not durable after an unconfirmed stop: %#v %v", archived, err)
+	}
+}
+
 // Session lists poll every 250 ms; the Codex accounts file is read again
 // only when it changed.
 func TestCodexAccountLabelsFollowTheFile(t *testing.T) {

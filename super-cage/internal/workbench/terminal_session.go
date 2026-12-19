@@ -68,6 +68,12 @@ type terminalSession struct {
 	inputSpace            chan struct{} // closed when the writer frees space for a waiting viewer; nil when none waits
 	stopping              chan struct{}
 	closeOnce             sync.Once
+	// startGate keeps a newly published, session-bound terminal from running
+	// its finished callback before the durable mobile record names its PTY.
+	// The creator releases it after publishing the record. stopPTY also
+	// releases it so an admission failure cannot strand the worker.
+	startGate             chan struct{}
+	startGateOnce         sync.Once
 	cliStartupDone        chan struct{}
 	sizing                terminalSizing // viewers and the size owner; guarded by mu
 	sizeMu                sync.Mutex     // serialises deciding and applying a size
@@ -210,6 +216,7 @@ func (t *terminalSession) finishCLIStartup() {
 
 func (t *terminalSession) stopPTY() {
 	t.closeOnce.Do(func() {
+		t.releaseStart()
 		t.mu.Lock()
 		t.closed = true
 		if t.sizing.grace != nil {
@@ -225,6 +232,14 @@ func (t *terminalSession) stopPTY() {
 			// the reader needs it to drain the final output and finish.
 			_ = t.file.Kill()
 			_ = t.file.Close()
+		}
+	})
+}
+
+func (t *terminalSession) releaseStart() {
+	t.startGateOnce.Do(func() {
+		if t.startGate != nil {
+			close(t.startGate)
 		}
 	})
 }

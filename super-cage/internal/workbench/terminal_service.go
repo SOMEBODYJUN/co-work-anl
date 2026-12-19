@@ -188,6 +188,9 @@ func (m *terminalManager) startSessionAdmitted(imported bool, cmd *exec.Cmd, wor
 				m.mu.Unlock()
 			}()
 		}
+		if session.startGate != nil {
+			<-session.startGate
+		}
 		session.run()
 		if finished != nil {
 			finished(session)
