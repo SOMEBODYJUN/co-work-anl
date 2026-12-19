@@ -362,11 +362,33 @@ func (t *terminalSession) writeInput() {
 			}
 			continue
 		}
-		if _, err := io.WriteString(t.file, input); err != nil {
+		if err := writeTerminalInput(t.file, input); err != nil {
 			t.stopPTY()
 			return
 		}
 	}
+}
+
+// writeTerminalInput handles PTYs and relay pipes that accept only a prefix
+// of a write. A nil error with a short count must not silently drop the rest
+// of a command or pasted source file.
+func writeTerminalInput(w io.Writer, input string) error {
+	for len(input) > 0 {
+		n, err := io.WriteString(w, input)
+		if n < 0 || n > len(input) {
+			return io.ErrShortWrite
+		}
+		if n > 0 {
+			input = input[n:]
+		}
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return io.ErrShortWrite
+		}
+	}
+	return nil
 }
 
 // terminalHistoryLimit is the output a session keeps for viewers that connect

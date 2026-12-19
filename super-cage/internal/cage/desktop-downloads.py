@@ -157,6 +157,8 @@ class Downloads:
                     # then writes .crdownload and renames it. Its initial close
                     # is not completion. A direct exporter must actually write.
                     if name == item['sourceName'] and (mask & 0x80 or (mask & 0x8 and wrote_target)):
+                        if not self._source_stable(item, require_nonempty=not bool(mask & 0x80)):
+                            continue
                         with self.lock:
                             item.update(complete=True, state='saving')
                             self.persist()
@@ -166,6 +168,26 @@ class Downloads:
             self.failed(item, error)
         finally:
             os.close(fd)
+
+    def _source_stable(self, item, samples=3, delay=.1, require_nonempty=True):
+        """Require a direct-final file to stay unchanged before publishing it.
+
+        Some exporters close the final path between chunks instead of using a
+        .crdownload rename. Waiting for repeated size and mtime samples avoids
+        copying the first prefix as a completed download.
+        """
+        previous = None
+        for _ in range(samples):
+            try:
+                info = self.source(item).stat()
+            except FileNotFoundError:
+                return False
+            current = (info.st_size, info.st_mtime_ns)
+            if current == previous and (info.st_size > 0 or not require_nonempty):
+                return True
+            previous = current
+            time.sleep(delay)
+        return False
 
     def failed(self, item, error):
         with self.lock:

@@ -172,8 +172,10 @@ internal static class WindowsDesktopDownloads
         // The kernel removes this exact open directory only when it is empty.
         // Unrecorded sibling files keep their directory and contents.
         byte removeDirectory = 1;
-        var removed = SetFileInformationByHandle(parent, 4, ref removeDirectory, 1);
-        if (item.State == "failed" && !removed) throw new IOException("desktop_download_cleanup_failed");
+        // The source file is the security boundary. The containing directory
+        // can remain when an unrecorded sibling exists, so a failed receipt
+        // must not become immortal merely because the directory is non-empty.
+        _ = SetFileInformationByHandle(parent, 4, ref removeDirectory, 1);
     }
 
     private static void MakeRoom()

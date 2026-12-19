@@ -71,6 +71,17 @@ class DesktopDownloadsTests(unittest.TestCase):
         self.assertEqual(self.manager.host_visible_path(str(target.parent)), str(Path(item['path']).parent))
         self.assertEqual(self.manager.host_visible_path('/etc/passwd'), '/etc/passwd')
 
+    def test_direct_export_waits_for_stable_size_between_closes(self):
+        target = Path(self.manager.begin('chunked.mp4'))
+        with target.open('wb') as output:
+            output.write(b'first')
+        self.assertFalse(self.finished.wait(.05))
+        with target.open('ab') as output:
+            output.write(b'-second')
+        item = self.wait()
+        self.assertEqual(item['state'], 'saved')
+        self.assertEqual(Path(item['path']).read_bytes(), b'first-second')
+
     def test_cancel_discards_partial_and_empty_download_completes_by_rename(self):
         target = Path(self.manager.begin('canceled.mp4'))
         temporary = target.with_name(target.name + '.crdownload')
