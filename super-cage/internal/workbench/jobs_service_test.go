@@ -138,3 +138,25 @@ func TestAcceptedJobOutlivesSubmittingHTTPRequest(t *testing.T) {
 		t.Fatalf("independent job failed: %+v", state)
 	}
 }
+
+func TestAccountLockCancelsAcceptedAccountScopedJob(t *testing.T) {
+	s := testServer(t)
+	started := make(chan struct{})
+	t.Cleanup(func() { s.jobs.close() })
+	if _, err := s.submitJob("proxy-update", func() error {
+		close(started)
+		ctx := s.operationContext()
+		<-ctx.Done()
+		return ctx.Err()
+	}); err != nil {
+		t.Fatal(err)
+	}
+	awaitJobSignal(t, started)
+	if err := s.account.lockAccess(false); err != nil {
+		t.Fatal(err)
+	}
+	state := awaitJobIdle(t, &s.jobs)
+	if !state.Canceled || state.Error != "" {
+		t.Fatalf("account lock did not cancel accepted job: %+v", state)
+	}
+}

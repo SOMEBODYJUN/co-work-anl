@@ -48,6 +48,13 @@ type jobManager struct {
 // afterSuccess may call this manager. afterSuccess must not acquire Server.mu:
 // submission can hold Server.mu while waiting for the manager's lock.
 func (m *jobManager) submit(operation sync.Locker, kind string, pauseVersion uint64, prepare func() error, afterSuccess func() error, run func() error) (Job, error) {
+	return m.submitWithEpoch(operation, kind, pauseVersion, nil, prepare, afterSuccess, run)
+}
+
+// submitWithEpoch binds a background job to the account unlock epoch that
+// admitted it. A lock cancels that epoch, so work that can touch account
+// scoped proxy state cannot continue after the account has been locked.
+func (m *jobManager) submitWithEpoch(operation sync.Locker, kind string, pauseVersion uint64, epoch context.Context, prepare func() error, afterSuccess func() error, run func() error) (Job, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.closed {
@@ -75,6 +82,10 @@ func (m *jobManager) submit(operation sync.Locker, kind string, pauseVersion uin
 		m.cancel()
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	stopEpoch := func() bool { return false }
+	if epoch != nil {
+		stopEpoch = context.AfterFunc(epoch, cancel)
+	}
 	m.cancel = cancel
 	m.afterSuccess = afterSuccess
 	m.state = Job{ID: randomToken()[:12], Kind: kind, Running: true, Message: "正在准备…"}
@@ -122,6 +133,7 @@ func (m *jobManager) submit(operation sync.Locker, kind string, pauseVersion uin
 	go func() {
 		defer m.workers.Done()
 		defer cancel()
+		defer stopEpoch()
 		operation.Lock()
 		defer operation.Unlock()
 		m.mu.Lock()

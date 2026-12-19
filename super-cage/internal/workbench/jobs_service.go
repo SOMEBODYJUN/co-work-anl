@@ -32,11 +32,15 @@ func (s *Server) submitJobLocked(kind string, run func() error) (job Job, intent
 		return Job{}, false, fmt.Errorf("环境存储待恢复，请在设置中恢复后继续。%s", s.storageRecoveryError)
 	}
 	var afterSuccess func() error
+	var accountEpoch context.Context
+	if s.account != nil {
+		accountEpoch, _ = s.account.access()
+	}
 	if kind == "logout" {
 		kind = "stop"
 		afterSuccess = func() error { return s.account.lockAccess(true) }
 	}
-	job, err = s.jobs.submit(&s.op, kind, s.safety.pauseVersion, func() error {
+	job, err = s.jobs.submitWithEpoch(&s.op, kind, s.safety.pauseVersion, accountEpoch, func() error {
 		if kind == "stop" {
 			s.cancelWorkbenchRuntimeRestoreLocked()
 		}
