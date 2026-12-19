@@ -251,6 +251,9 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 
 `UX-REMOTE-WINDOWS-TAILNET-UNSUPPORTED-01`：远程 Windows 浏览器对所有 `/tailnet` 操作直接返回“功能尚未接通”，但工作台仍暴露通用 Tailscale API 和入口，指南也没有标明远程 Windows 限制。用户会看到可操作的 Tailscale 面板，点击后只得到通用失败，无法判断是网络问题还是平台不支持。证据在 `scripts/guest-os/windows-remote-browser.mjs:41-46`、`internal/workbench/native_routes.go:21-26,33-36`、`docs/guide/tailscale.md:17`。验收应在远程 Windows 工作流中隐藏入口或明确显示平台能力边界。
 
+`UX-NATIVE-CACHE-MAINTENANCE-UNSUPPORTED-01`：设置页对 macOS 和 Windows 客机显示缓存盘点、清理和恢复入口，但 `nativeWorkbenchRoute` 白名单没有这些路径，原生客机会稳定收到“此功能尚未接入”错误。后端和 guest 侧已有 cache maintenance 实现，UI 能操作却永远失败。证据在 `internal/workbench/native_routes.go`、`ui/src/settings.jsx`、`internal/workbench/cache_maintenance.go`。验收应按客机能力隐藏入口或接通完整的 inventory/clean/restore 回执。
+
+
 `UX-WINDOWS-SYSTEM-LANGUAGE-MISLABEL-01`：设置页把 locale 选项命名为“系统语言”，但 Windows 客机实现只修改时区、用户区域格式和 system locale，没有修改 Windows 壳的显示语言、Preferred UI Languages 或键盘布局。用户会以为 Windows 界面和输入法也会切换，实际只改变区域格式和部分进程区域。证据在 `ui/src/settings.jsx:546-577`、`scripts/guest-os/guest-clipboard-windows/WindowsSystemSettings.cs:17-33`。验收应改成明确的“系统区域/格式”语义，或实现完整的显示语言与输入法切换。
 
 `WIN-SETTINGS-PENDING-APPLY-01`：Windows 客机停止时修改时区或区域设置只写入主机配置，不会调用客机 `network-settings`，下次启动也没有补应用路径。安全探针会读到旧的 active timezone/locale，设置匹配失败并保持 gate 关闭，界面没有待应用提示。证据在 `internal/workbench/runtime.go:921-957`、`internal/workbench/windows_safety.go:155-169`、启动路径 `internal/workbench/windows_guest.go:359-416`。验收应覆盖客机已停止时编辑设置、下一次启动、检查失败和恢复，明确禁止编辑、保存为待应用或启动时先同步。
@@ -292,6 +295,16 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `T3-EXTERNAL-URL-QUERY-01`：T3 external/direct URL 校验对带 query 的 URL 使用完整字符串补斜杠，`https://host/app?token=x` 会变成 `https://host/app?token=x/`，把路径分隔符写入 query，改变 token 或路径语义。证据在 `internal/workbench/t3code.go:72-90`。验收应覆盖带 query、fragment、端口和尾斜杠的受控外部 URL。
 
 `CLAUDE-DESKTOP-UNINSTALL-MISSING-01`：Claude Desktop 只有 install、update、start、stop 路径，没有卸载 endpoint 或 RemoveScript。用户无法从 Cage 完整移除已安装组件，升级失败或账号切换后会留下旧应用和旧状态。证据在 `internal/workbench/claude_desktop.go:77-80`。验收应覆盖安装、更新失败、停止、卸载和重新安装的完整生命周期。
+
+`CLAUDE-DESKTOP-JOB-REPLACED-STALE`：Claude Desktop 的完成 effect 只处理 `status.job.id === jobID`。如果提交的 job A 尚未进入状态流就被后续 job B 替换，effect 会持续忽略 B，`jobID` 永不清空，工具栏和桌面操作永久保持 busy。ChatGPT/Firefox 已有 job replacement 处理，Claude Desktop 路径缺失。证据在 `ui/src/claude-desktop.jsx:219-228`。验收应覆盖 job 被替换、状态延迟和失败回执，确保旧 job 结束后解除 busy 或显示可恢复错误。
+
+`SCIENCE-HOST-STATE-REMOTE-LEAK`：`GET /api/claude-science/host-render` 没有 `scienceWindowOnly` 门禁，普通认证请求包括远程配对端、手机和浏览器都能读取 `front.snapshot()`，其中包含登录状态、SignIn tab、错误、AuditHit、Violations 和 transport 信息。若这些状态只属于本机 Science 窗口，这会泄露本机登录/审计状态。证据在 Claude Science host-render handler 和 `scienceHostAvailability` snapshot 路径。验收应覆盖远程、手机、本机窗口和账户锁，确认只返回必要的裁剪状态。
+
+`APP-UPDATE-CHAIN-PERSIST-SPLIT-01`：应用更新把 `attempts.json` 和 `chain.json` 分开保存，没有跨文件事务。一个写成功、另一个失败时，磁盘中的更新阶段与真实环境状态分裂，恢复逻辑只标记 Attention 或 retire，不一定恢复被停止的环境；失败后还可能永久阻止同版本自动重试。证据在 `internal/workbench/app_update.go:699-707,729-735,930-981`。验收应覆盖停止后写盘失败、进程重启和同版本重试，确保更新阶段、环境运行状态和恢复意图一致。
+
+`MACOS-COMPONENT-MIGRATE-POSTCOMMIT-01`：macOS 维护脚本在发布新 manifest 后删除唯一备份，再执行 Claude Desktop migrate。迁移在权限、应用版本、签名或 rename 阶段失败时，旧应用无法回滚，维护流程可能留下无法启动的 Claude Desktop。证据在 `scripts/guest-os/maintain-macos-workbench.sh:185-194`、`scripts/guest-os/claude-desktop-macos.sh:117-142`。验收应把 migrate 成功作为提交点，失败时保留旧应用和备份。
+
+`MIGRATE-STATE-RENAME-MARKER-01`：VM 迁移成功改名后，状态文件 rename 失败只记录告警，整个迁移仍写入全局 migrated marker。下一次启动跳过迁移，物理 VM 已是新名而 markers、file mounts 和终端元数据仍指向旧名，项目共享和状态恢复会失效。证据在 `internal/cli/app.go:131-145`。验收应把状态 rename 失败视为迁移失败，禁止写完成 marker 并支持重试或补偿。
 
 `ORCA-AUTO-TUNNEL-PORT-STALE-01`：Orca 自动隧道端口一旦分配就持久化，后续即使其他进程占用该端口，自动模式也不会重新选择端口，启动直接返回地址已占用。证据在 `internal/workbench/orca.go:242-253`。验收应覆盖进程占用旧端口、重启、force repair 和端口释放，自动模式应重新选择可用端口并更新状态。
 
@@ -388,6 +401,8 @@ VM base builder `vmname.Template+"-building"` 使用 `cage.NewEgress` 而不是�
 `UX-MOBILE-UPLOAD-ERROR-RETRY-01`：手机文件上传失败后只显示错误文字和“知道了”，点击后从队列移除，原始 `File` 引用也没有保留。网络短断、客机重启或磁盘临时错误后，用户必须重新打开系统文件选择器并重新定位文件，批量上传中的失败项尤其难恢复。证据在 `ui/src/mobile-cli/files.jsx:63-70,90-93`。验收应保留失败项并提供安全重试，覆盖网络恢复、部分批次失败和页面重开。
 
 `HOST-FILE-SELECTION-CONSUME-01`：Windows 主机原生文件选择结果在 `uploadHostFiles` 开始时就从 `fileSelections` 删除，随后才调用后端上传。连接、客机或控制器在传输开始前瞬时失败时，选择 token 已经失效，界面只能要求用户重新打开系统文件选择器。Linux 桌面桥也采用相同的先消费后传递顺序。证据在 `desktop/windows/MainWindow.cs:768-783`、`desktop/linux/cage-desktop.c:972-986`、`ui/src/file-transfer.js:17-32`。验收应覆盖选择后立即断连、恢复后重试和重复提交，成功、明确取消或过期前保留一次性重试租约。
+
+`DEVICE-LINK-GENERATION-FORMAT-01`：后端设备连接回执使用 64 位十六进制 generation，生成 `device:<id>:<hex>`，但前端 `deviceIdOf` 只接受全数字 generation。设备 open 成功后，前端把真实连接判为无效，不保存连接也不导航到移动工作台，整条 Joined Computer 链路无法使用。证据在 `internal/workbench/device_links.go:731-778`、`ui/src/devices-state.mjs:13-15`、`ui/src/devices-open.mjs:7-13`。验收应覆盖加入、打开、重连、锁定和 generation 变化。
 
 `BROWSER-DROP-COORDINATE-DRIFT-01`：网页文件拖放在开始时记录 viewport 坐标，文件传输可能持续很久，完成时只校验 document/session，再用当前 viewport 重算并派发 drop。用户等待上传期间滚动页面、调整窗口或改变布局后，文件会落到错误区域或页面主体，且不会提示坐标已经失效。证据在 `ui/src/remote-input.js`、`ui/src/file-transfer.js:17-32`、`internal/cage/browser-uploads.mjs:78-96,108-120`。验收应覆盖大文件传输期间滚动、resize、分屏和页面布局变化，检测 geometry/scroll proof 变化并要求重新定位。
 
