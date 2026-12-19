@@ -122,7 +122,7 @@
    Q_{y,w}\ge Q_*:=\left(\frac\alpha M\right)^2.
    \tag{C17}
    \]
-   因而下列完全由模型数据给出的共同 slope budget 对所有完整输出成立：
+   对每个非驻定完整输出（$w\ne0$），下列完全由模型数据给出的共同 slope budget 成立：
    \[
    H'_{y,w,-}(\lambda)
    \ge-\frac{2\sigma Q_{y,w}}\lambda,
@@ -204,7 +204,7 @@
 \]
 而 $s=\|x-y\|\le t+\|y\|\le(1+\kappa)t$。故 (C11), (C12)。
 
-**(d) exact H profile and slope.** 展开 (C13) 即得 (C14)。由 (C27)，
+**(d) exact H profile and slope.** 对驻定输出 $w=0$，按第 4 项的约定使用零 profile，以下比值与 slope budget 无需定义。对每个非驻定输出，展开 (C13) 即得 (C14)。由 (C27)，
 \[
  H(0)=\frac{\|y\|^2}{\|w\|^2}\le\delta^{-2}.
 \tag{C29}
