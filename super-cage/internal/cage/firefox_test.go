@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -200,6 +201,37 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 				t.Fatalf("authorization was not forwarded exactly once as expected: %q %v", got, readErr)
 			}
 		})
+	}
+}
+
+func TestFirefoxAuthorizationControlReusesRecentOAuthRequest(t *testing.T) {
+	dir := t.TempDir()
+	launcher := filepath.Join(dir, "browser")
+	count := filepath.Join(dir, "count")
+	if err := os.WriteFile(filepath.Join(dir, "browser.pid"), []byte(strconv.Itoa(os.Getpid())+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(launcher, []byte("#!/bin/sh\ncount=${TEST_FIREFOX_COUNT}\nvalue=0; test -r \"$count\" && value=$(cat \"$count\"); value=$((value+1)); printf '%s\\n' \"$value\" > \"$count\"\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	control := strings.NewReplacer(
+		"/run/cage-firefox", dir,
+		"/usr/bin/timeout 12 /usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
+	).Replace(firefoxControl)
+	run := func() {
+		t.Helper()
+		cmd := exec.Command("bash", "-c", control, "control", "oauth")
+		cmd.Stdin = strings.NewReader("https://auth.openai.com/oauth/authorize?state=repeat\n")
+		cmd.Env = append(os.Environ(), "TEST_FIREFOX_BROWSER="+launcher, "TEST_FIREFOX_COUNT="+count)
+		if output, err := cmd.CombinedOutput(); err != nil || string(output) != "ok\n" {
+			t.Fatalf("oauth open failed: %v: %s", err, output)
+		}
+	}
+	run()
+	run()
+	got, err := os.ReadFile(count)
+	if err != nil || strings.TrimSpace(string(got)) != "1" {
+		t.Fatalf("repeated OAuth request created another tab: %q: %v", got, err)
 	}
 }
 

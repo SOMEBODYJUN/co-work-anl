@@ -53,8 +53,34 @@ case "${1:-}" in
         platform.openai.com/auth/login) ;;
         *) exit 2 ;;
       esac
+      # Repeated callbacks from a retrying CLI or an MFA handoff must reuse
+      # the same Firefox tab.  Serialize the check so two near-simultaneous
+      # requests cannot both create a duplicate authorization page.  The
+      # marker contains only a digest and a short expiry, never OAuth state.
+      lock="$runtime/oauth-open.lock"
+      for _ in {1..20}; do
+        if mkdir "$lock" 2>/dev/null; then break; fi
+        sleep .05
+      done
+      [[ -d "$lock" ]] || exit 1
+      trap 'rmdir "$lock" 2>/dev/null || true' EXIT
+      marker="$runtime/oauth-open.state"
+      digest=$(printf '%s' "$url" | /usr/bin/sha256sum | /usr/bin/awk '{print $1}')
+      now=$(/usr/bin/date +%s)
+      if [[ -r "$marker" ]] && read -r old_digest old_at < "$marker" &&
+         [[ "$old_digest" == "$digest" && "$old_at" =~ ^[0-9]+$ ]] &&
+         (( now >= old_at && now - old_at < 900 )) &&
+         [[ -s "$runtime/browser.pid" ]] && read -r browser_pid < "$runtime/browser.pid" &&
+         [[ "$browser_pid" =~ ^[1-9][0-9]*$ ]] && kill -0 "$browser_pid" 2>/dev/null; then
+        printf 'ok\n'
+        exit 0
+      fi
     fi
     /usr/bin/timeout 12 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1
+    if [[ "$url" != "file://$info_file" ]]; then
+      printf '%s %s\n' "$digest" "$now" > "$marker"
+      chmod 0600 "$marker"
+    fi
     printf 'ok\n'
     ;;
   return)
