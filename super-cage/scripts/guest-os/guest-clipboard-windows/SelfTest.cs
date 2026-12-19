@@ -18,7 +18,7 @@ internal static class SelfTest
             var library = NativeLibrary.Load(driver);
             try
             {
-                foreach (var symbol in new[] { "WintunCreateAdapter", "WintunCloseAdapter", "WintunGetAdapterLUID", "WintunStartSession", "WintunEndSession", "WintunReceivePacket", "WintunReleaseReceivePacket", "WintunAllocateSendPacket", "WintunSendPacket" })
+                foreach (var symbol in new[] { "WintunCreateAdapter", "WintunCloseAdapter", "WintunDeleteAdapter", "WintunGetAdapterLUID", "WintunStartSession", "WintunEndSession", "WintunReceivePacket", "WintunReleaseReceivePacket", "WintunAllocateSendPacket", "WintunSendPacket" })
                     Assert(NativeLibrary.GetExport(library, symbol) != IntPtr.Zero);
             }
             finally { NativeLibrary.Free(library); }

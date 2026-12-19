@@ -186,6 +186,7 @@ internal static class NetworkRuntime
     {
         [UnmanagedFunctionPointer(CallingConvention.Winapi,CharSet=CharSet.Unicode,SetLastError=true)] private delegate IntPtr Create(string name,string type,ref Guid id);
         [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Close(IntPtr handle);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi,SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] private delegate bool Delete(IntPtr handle);
         [UnmanagedFunctionPointer(CallingConvention.Winapi,SetLastError=true)] private delegate IntPtr Start(IntPtr adapter,uint capacity);
         [UnmanagedFunctionPointer(CallingConvention.Winapi,SetLastError=true)] private delegate IntPtr ReceivePacket(IntPtr session,out uint size);
         [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void ReleasePacket(IntPtr session,IntPtr packet);
@@ -197,7 +198,7 @@ internal static class NetworkRuntime
         // The session owns this event and closes it when the session ends.
         private readonly IntPtr readable;
         private readonly IntPtr library,adapter,session;
-        private readonly Close close,end; private readonly ReceivePacket receive; private readonly ReleasePacket release,send; private readonly AllocatePacket allocate;
+        private readonly Close close,end; private readonly Delete delete; private readonly ReceivePacket receive; private readonly ReleasePacket release,send; private readonly AllocatePacket allocate;
         internal string Name { get; }
         internal uint Index { get; }
         private T Load<T>(string name) where T:Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(library,name));
@@ -205,7 +206,7 @@ internal static class NetworkRuntime
         {
             Name = "Cage-"+vm.ToString("N")[..8];
             library = NativeLibrary.Load(Path.Combine(AppContext.BaseDirectory,"wintun.dll"));
-            close = Load<Close>("WintunCloseAdapter"); end = Load<Close>("WintunEndSession"); receive = Load<ReceivePacket>("WintunReceivePacket"); release = Load<ReleasePacket>("WintunReleaseReceivePacket"); send = Load<ReleasePacket>("WintunSendPacket"); allocate = Load<AllocatePacket>("WintunAllocateSendPacket");
+            close = Load<Close>("WintunCloseAdapter"); delete = Load<Delete>("WintunDeleteAdapter"); end = Load<Close>("WintunEndSession"); receive = Load<ReceivePacket>("WintunReceivePacket"); release = Load<ReleasePacket>("WintunReleaseReceivePacket"); send = Load<ReleasePacket>("WintunSendPacket"); allocate = Load<AllocatePacket>("WintunAllocateSendPacket");
             try
             {
                 adapter = Load<Create>("WintunCreateAdapter")(Name,"Cage",ref vm);
@@ -273,7 +274,7 @@ internal static class NetworkRuntime
             var pointer=allocate(session,(uint)data.Length);EnsureWintunAllocation(pointer);
             Marshal.Copy(data.ToArray(),0,pointer,data.Length);send(session,pointer);
         }
-        public void Dispose() { if(session!=IntPtr.Zero)end(session);if(adapter!=IntPtr.Zero)close(adapter);NativeLibrary.Free(library); }
+        public void Dispose() { if(session!=IntPtr.Zero)end(session);if(adapter!=IntPtr.Zero){if(!delete(adapter))close(adapter);}NativeLibrary.Free(library); }
     }
     private sealed class NetworkConfigurationFailure:Exception{internal NetworkConfigurationFailure(int hresult):base("network_configuration_failed"){HResult=hresult;}}
     private sealed class NetworkFailure:Exception{internal NetworkFailure(string stage,Exception error):base("network_stage_failed",error){Stage=stage;HResult=error.HResult;}internal string Stage{get;}}
