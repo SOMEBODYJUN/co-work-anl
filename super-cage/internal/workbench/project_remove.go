@@ -59,6 +59,13 @@ func (s *Server) removeProject(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}
+	// Preserve Codex transcripts from the removed project as read-only
+	// historical entries before dropping the project grant. This keeps the
+	// user's conversation ledger intact without retaining file access.
+	if err := s.mobileCLI.markHistorical(s.profile, folders); err != nil {
+		requestError(w, err)
+		return
+	}
 	var saved sharedProjects
 	filename := filepath.Join(s.profile, "projects.json")
 	data, err := os.ReadFile(filename)

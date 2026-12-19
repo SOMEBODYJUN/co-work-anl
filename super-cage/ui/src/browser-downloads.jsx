@@ -76,7 +76,7 @@ export function useDownloadNotifications(
 
 // With the Cage window hidden nobody can answer a file request, and polling
 // prevents the guest control SSH session from closing while idle. Pause while
-// hidden and poll slowly when Claude Desktop is closed, waking on show/open.
+// hidden and poll slowly when the Codex desktop app is closed, waking on show/open.
 export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible = true) {
   const connection = getClientContext().connection_id;
   const windowShown = useRef(windowVisible);
@@ -87,7 +87,7 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
   const pause = useRef(null);
   const uploaded = useRef(new Map());
   useEffect(() => {
-    // A request raised while hidden or when opening Claude Desktop wakes at once.
+    // A request raised while hidden or when opening the Codex desktop app wakes at once.
     if (windowVisible) wake.current?.();
     else pause.current?.();
   }, [windowVisible, desktopVisible]);
@@ -146,7 +146,7 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
               await api("/input/files/finish", body);
               terminal = true;
               uploaded.current.delete(request.id);
-              status.current?.("所选文件已交给 Claude Desktop");
+              status.current?.("所选文件已交给 Codex 桌面应用");
             }
           } catch (error) {
             // A definitive missing/closed request will not become valid on a
@@ -178,10 +178,10 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
               await api("/input/files/desktop/open", {
                 id: request.id,
                 stage: "complete",
-                error: "请在 Super Cage 桌面应用中打开文件",
+                error: "请在 Super Cage 的 Codex 桌面应用中打开文件",
               });
               throw new Error(
-                "请在 Super Cage 桌面应用中打开文件，或从下载列表保存文件",
+                "请在 Super Cage 的 Codex 桌面应用中打开文件，或从下载列表保存文件",
               );
             }
             await native("desktopFileAction", { id: request.id });

@@ -163,6 +163,20 @@ class FileBrokerTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertNotIn(retained, broker.requests)
 
+    def test_late_cancel_keeps_finished_delivery_source_until_expiry(self):
+        clock = [0]
+        broker = files.Broker(self.temp.name, self.broker.deliver, now=lambda: clock[0], request_ttl=10)
+        key = broker.start('chooser')['id']
+        broker.receive(key, 'delivered.txt', [b'keep me'])
+        broker.finish(key)
+        path = Path(self.delivered[-1][1][0])
+        self.assertEqual(broker.cancel(key), {'ok': True, 'retained': True})
+        self.assertTrue(path.exists())
+        self.assertEqual(path.read_bytes(), b'keep me')
+        clock[0] = 10
+        broker.snapshot()
+        self.assertFalse(path.exists())
+
 
 @unittest.skipUnless(sys.platform == 'linux' and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),
                      'requires an isolated Linux D-Bus session')

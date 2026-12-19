@@ -202,6 +202,10 @@ func (s *Server) mobileOpenTerminal(w http.ResponseWriter, r *http.Request) {
 // phones call /open on their own for Claude sessions only, and older desktop
 // UIs never list Codex rows; the phone route keeps refusing.
 func (s *Server) openCodexSession(w http.ResponseWriter, r *http.Request, view mobileSession, recoverTerminal string) {
+	if view.Historical {
+		http.Error(w, "原项目已移除，这段 Codex 历史仅供查看，无法打开终端", http.StatusGone)
+		return
+	}
 	if view.Archived {
 		http.Error(w, "此会话已归档，请先在设置中的已归档会话撤销归档", http.StatusGone)
 		return
@@ -776,7 +780,12 @@ func (s *Server) authorizedMobileSessionRecord(w http.ResponseWriter, r *http.Re
 		http.Error(w, "无法读取主机上的 CLI 会话记录", 500)
 		return view, false, false
 	}
-	if _, err := s.projectWorkspace(view.Workspace); err != nil {
+	if !view.Historical {
+		if _, err := s.projectWorkspace(view.Workspace); err != nil {
+			http.Error(w, "项目未授权或已不可用", 403)
+			return view, false, false
+		}
+	} else if view.Provider != codexProvider {
 		http.Error(w, "项目未授权或已不可用", 403)
 		return view, false, false
 	}

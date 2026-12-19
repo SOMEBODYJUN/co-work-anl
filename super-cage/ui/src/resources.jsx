@@ -22,13 +22,25 @@ export function ResourceSettings({ status, onConfirm, onDirtyChange }) {
     event.preventDefault();
     setStarting(true);
     setSaved(false);
+    setError("");
+    setReadError("");
     try {
       await api("/environment/resources", { allocation: draft });
-      const next = await api("/environment/resources");
-      setData(next);
-      setDraft(allocationFrom(next));
+      // The POST is the commit point. Reflect its accepted allocation before
+      // attempting the follow-up read, so a transient GET failure cannot turn
+      // a committed save into a false "failed" state or make the next click
+      // submit the same change again.
+      const committed = allocationFrom(draft);
+      setData((current) => current ? { ...current, ...committed } : current);
+      setDraft(committed);
       setSaved(true);
-      setError("");
+      try {
+        const next = await api("/environment/resources");
+        setData(next);
+        setDraft(allocationFrom(next));
+      } catch (e) {
+        setReadError(`已保存，但暂时无法读取最新资源状态，请稍后刷新确认。${e.message ? `（${e.message}）` : ""}`);
+      }
     } catch (e) { setError(e.message); }
     finally { setStarting(false); }
   };

@@ -241,11 +241,13 @@ class CodexSessionTests(unittest.TestCase):
         managed, _ = self.rollout(self.turn_rows("managed account", "ok"), home=self.home / ".local/share/cage/codex-accounts" / account / "home")
         found = sessions.discover({"accounts": ["default", account], "workspaces": [str(self.project)]})
         self.assertEqual(sorted((item["thread_id"], item["account"], item["title"]) for item in found),
-                         sorted([(thread, "default", "list me please"), (managed, account, "managed account")]))
+                         sorted([(thread, "default", "list me please"), (outside, "default", "elsewhere"),
+                                 (managed, account, "managed account")]))
+        self.assertTrue(next(item for item in found if item["thread_id"] == outside)["historical"])
         self.assertTrue(all(not item["running"] and not item["active"] and item["connection"] == "" for item in found))
         # The cached head answers later listings without re-reading rollouts.
         with patch.object(sessions, "head", side_effect=AssertionError("re-read")):
-            self.assertEqual(len(sessions.discover({"accounts": ["default", account], "workspaces": [str(self.project)]})), 2)
+            self.assertEqual(len(sessions.discover({"accounts": ["default", account], "workspaces": [str(self.project)]})), 3)
 
     def test_send_runs_detached_exec_and_keeps_request_ids(self):
         connection, first, second = (str(uuid.uuid4()) for _ in range(3))

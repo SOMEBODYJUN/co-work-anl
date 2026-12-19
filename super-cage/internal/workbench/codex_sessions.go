@@ -68,6 +68,9 @@ type codexConversation struct {
 	// helper cannot read but the Codex TUI resumes.
 	HistoryCompressed bool `json:"history_compressed"`
 	HistoryFound      bool `json:"history_found"`
+	// Historical rows belong to a project that is no longer in the current
+	// grant list. They remain viewable for continuity, but are read-only.
+	Historical         bool `json:"historical,omitempty"`
 }
 
 // codexCLICaps is what the guest's Codex CLI supports, from its own help.
@@ -343,7 +346,7 @@ func (s *Server) discoverCodexConversations(ctx context.Context, paths []string)
 				workspace, matched = path, guest
 			}
 		}
-		if workspace == "" || item.ThreadID != "" && !validCLIUUID(item.ThreadID) {
+		if item.ThreadID != "" && !validCLIUUID(item.ThreadID) {
 			continue
 		}
 		// The guest state a connection names is the session's own; a thread
@@ -351,6 +354,16 @@ func (s *Server) discoverCodexConversations(ctx context.Context, paths []string)
 		record := connections[item.Connection]
 		if record == nil {
 			record = threads[item.ThreadID]
+		}
+		historical := item.Historical
+		if workspace == "" && historical && record != nil && record.codex() && !record.Deleted && !record.Archived &&
+			(record.codexGuestAccount() == item.Account || item.Account == "") {
+			// Keep the host-side project path already recorded for this thread.
+			// The guest path is retained only for the read-only transcript lookup.
+			workspace = record.Workspace
+		}
+		if workspace == "" || item.ThreadID == "" && historical {
+			continue
 		}
 		if record != nil && (!record.codex() || record.Deleted || record.Archived || record.codexGuestAccount() != item.Account) {
 			continue
@@ -366,6 +379,7 @@ func (s *Server) discoverCodexConversations(ctx context.Context, paths []string)
 			}
 		}
 		before, _ := json.Marshal(record)
+		record.Historical = historical
 		if item.ThreadID != "" {
 			record.CLIID, record.Resume = item.ThreadID, true
 		}
@@ -400,8 +414,14 @@ func (s *Server) discoverCodexConversations(ctx context.Context, paths []string)
 func (s *Server) codexConversationView(ctx context.Context, record *mobileRecord) (mobileSession, error) {
 	id := record.ID
 	root := s.cliWorkspace(record.Workspace)
+	inputWorkspace := root
+	if record.Historical {
+		// Transcript reads are account-scoped and do not need the removed
+		// project's mount. Keep the old root out of the guest request.
+		inputWorkspace = ""
+	}
 	var current codexConversation
-	input := map[string]any{"thread": record.codexThread(), "account": record.codexGuestAccount(), "connection": record.Connection, "workspace": root}
+	input := map[string]any{"thread": record.codexThread(), "account": record.codexGuestAccount(), "connection": record.Connection, "workspace": inputWorkspace}
 	if err := s.runCodexSessions(ctx, "view", input, &current); err != nil {
 		return mobileSession{}, err
 	}
@@ -412,7 +432,7 @@ func (s *Server) codexConversationView(ctx context.Context, record *mobileRecord
 	if record.CodexAccount != "" {
 		label = s.codexAccountLabels()[record.CodexAccount]
 	}
-	if current.ThreadID != "" && !validCLIUUID(current.ThreadID) || current.Workspace != "" && !cliWorkspaceWithin(current.Workspace, root, false) {
+	if current.ThreadID != "" && !validCLIUUID(current.ThreadID) || !record.Historical && current.Workspace != "" && !cliWorkspaceWithin(current.Workspace, root, false) {
 		return mobileSession{}, errors.New("Codex 会话的项目已变化，请重新读取会话列表")
 	}
 	if current.AccountRefused && record.CodexAccount != "" {
@@ -452,9 +472,11 @@ func (s *Server) codexConversationView(ctx context.Context, record *mobileRecord
 	if bound != nil {
 		record.TerminalID = bound.id
 	}
-	canSend := current.CanSend && owner == ""
+	canSend := !record.Historical && current.CanSend && owner == ""
 	record.ConnectionNotice = current.ConnectionNotice
-	if owner == "desktop" {
+	if record.Historical {
+		record.ConnectionNotice = "原项目已移除，这段 Codex 历史仅供查看，无法继续发送。"
+	} else if owner == "desktop" {
 		record.ConnectionNotice = codexDesktopNotice
 	} else if owner == "external" && current.Owner == "desktop" {
 		record.ConnectionNotice = codexExternalNotice
@@ -491,6 +513,9 @@ func (s *Server) codexConversationView(ctx context.Context, record *mobileRecord
 // Caller holds the operation lock. The guest admits a message durably before
 // Codex reads it, so a retried request ID never starts a second turn.
 func (s *Server) codexConversationAction(ctx context.Context, record *mobileRecord, input map[string]any) error {
+	if record.Historical {
+		return errors.New("原项目已移除，这段 Codex 历史仅供查看，无法继续发送")
+	}
 	action, _ := input["action"].(string)
 	payload := map[string]any{"request_id": input["request_id"], "connection": record.Connection}
 	switch action {

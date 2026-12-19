@@ -56,6 +56,9 @@ type mobileSummary struct {
 	// CodexAccountID is the Codex account the session is pinned to; empty is
 	// the environment's own ~/.codex login.
 	CodexAccountID string `json:"codex_account_id,omitempty"`
+	// Historical keeps a read-only Codex transcript visible after its project
+	// grant is removed. It never grants the removed project back to actions.
+	Historical bool `json:"historical,omitempty"`
 	// placeholder marks a Codex session that never reached a thread;
 	// menuPlaceholder one that the desktop's menu made (its Codex closed
 	// before it made a thread, so there is nothing to show on either device).
@@ -501,7 +504,7 @@ func (m *mobileCLIStore) summaries(profile string, granted map[string]bool, arch
 		if !summary.Running {
 			summary.RunningTasks = 0 // nothing outlives its CLI process
 		}
-		if granted[summary.Workspace] && !summary.Deleted && summary.Archived == archived {
+		if (granted[summary.Workspace] || summary.Historical) && !summary.Deleted && summary.Archived == archived {
 			if summary.CustomTitle != "" {
 				summary.Title = summary.CustomTitle
 			}
@@ -516,6 +519,58 @@ func (m *mobileCLIStore) summaries(profile string, granted map[string]bool, arch
 	})
 	return list, nil
 }
+
+// markHistorical keeps Codex transcripts visible after their project grant is
+// removed. The records retain their original workspace for transcript lookup,
+// while action handlers reject the Historical flag as read-only.
+func (m *mobileCLIStore) markHistorical(profile string, folders []string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.catalog == nil {
+		entries, err := os.ReadDir(filepath.Join(profile, "mobile-cli-sessions"))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		m.catalog = make(map[string]mobileSummary, len(entries))
+		for _, entry := range entries {
+			id, ok := strings.CutSuffix(entry.Name(), ".json")
+			if !ok || !mobileID(id) {
+				continue
+			}
+			record, err := m.record(profile, id)
+			if err != nil {
+				return err
+			}
+			m.catalog[id] = record.summary()
+		}
+	}
+	for id, summary := range m.catalog {
+		if summary.Provider != codexProvider || summary.Historical || summary.Deleted {
+			continue
+		}
+		match := false
+		for _, folder := range folders {
+			if summary.Workspace == folder {
+				match = true
+				break
+			}
+		}
+		if !match {
+			continue
+		}
+		record, err := m.record(profile, id)
+		if err != nil {
+			return err
+		}
+		record.Historical = true
+		if err := writePrivate(mobileRecordPath(profile, id), record); err != nil {
+			return err
+		}
+		m.catalog[id] = record.summary()
+	}
+	return nil
+}
+
 func (m *mobileCLIStore) create(profile, workspace, id string) (mobileSession, error) {
 	return m.createProvider(profile, workspace, id, "", nil)
 }

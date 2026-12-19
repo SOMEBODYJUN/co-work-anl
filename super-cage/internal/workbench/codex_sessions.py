@@ -1169,9 +1169,15 @@ def discover(request):
                 meta = cached_head(path, index, fresh)
             except OSError:
                 continue
-            if not meta or meta["subagent"] or not any(within(meta["cwd"], root) for root in roots):
+            if not meta or meta["subagent"]:
                 continue
             thread = meta["id"]
+            matched_root = next((root for root in roots if within(meta["cwd"], root)), None)
+            # Keep an old conversation discoverable after its project is no
+            # longer in the current grant list. The host marks this row as
+            # historical and makes it read-only, so retaining the transcript
+            # does not restore access to the removed project files.
+            historical = matched_root is None
             connection = claimed.get((account, thread), "")
             # Never guess which connection owns a just-created rollout. Keep
             # its live placeholder until the CLI reports the thread ID.
@@ -1197,7 +1203,7 @@ def discover(request):
             sessions.append({"thread_id": thread, "account": account, "connection": connection, "workspace": meta["cwd"],
                              "title": meta.get("title") or "", "updated_at": max(mtime, float(run.get("started_at") or 0)),
                              "running": owner != "", "active": bool(ours or owner and tail_pending(path, holder, lease)),
-                             "owner": owner, "lease": lease.get("id", "")})
+                             "owner": owner, "lease": lease.get("id", ""), **({"historical": True} if historical else {})})
             listed.add(connection)
     # A new session's first turn, or a new desktop session's TUI, can run
     # before its rollout is listed.

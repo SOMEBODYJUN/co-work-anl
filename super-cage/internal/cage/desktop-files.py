@@ -241,6 +241,13 @@ class Broker:
 
     def cancel(self, key, respond=True):
         with self.lock:
+            request = self.requests.get(key)
+            # A finished request has already handed its paths to the
+            # consuming application. A late cancel is only a stale UI reply
+            # and must not remove the sole staged copy before the retention
+            # window (or an explicit delivery acknowledgement) ends.
+            if request and request.get('finished'):
+                return {'ok': True, 'retained': True}
             request = self.requests.pop(key, None)
         if request and respond and request['kind'] in ('chooser', 'save'):
             self.deliver(request, None)
