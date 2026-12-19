@@ -182,6 +182,14 @@ func (s *Server) accountAction(w http.ResponseWriter, r *http.Request) {
 	if action == "lock" || action == "suspend" || action == "recovery-reset" {
 		s.clearBrowserVault(vaultLease)
 	}
+	// Default profile probes and quota snapshots are account-epoch scoped. A
+	// successful lock or unlock must discard the previous identity immediately,
+	// before any subsequent account panel can reuse its short TTL.
+	if action == "lock" || action == "suspend" || action == "unlock" || action == "recovery-reset" {
+		s.agentCLIs.resetGuestCaches()
+		s.claudeAccounts.resetGuestCaches()
+		s.codexAccounts.resetGuestCaches()
+	}
 	if (action == "password" || action == "prepare-macos") && s.macosGuest != nil && s.vmRunning() {
 		// The account write already succeeded. A failed guest update remains a
 		// durable pending state, rather than reporting that the old Cage password works.

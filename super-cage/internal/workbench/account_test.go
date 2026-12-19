@@ -128,6 +128,17 @@ func TestLocalAccountCorruptionCannotBecomeFirstRun(t *testing.T) {
 
 func TestAccountLockBlocksRoutesAndCancelsAccess(t *testing.T) {
 	s := testServer(t)
+	s.agentCLIs.mu.Lock()
+	s.agentCLIs.defaultCache = map[string]*agentDefaultProbeEntry{
+		"claude": {checkedAt: time.Now(), snap: agentGuestSnapshot{LoggedIn: true, Email: "old@example.com"}},
+	}
+	s.agentCLIs.mu.Unlock()
+	s.claudeAccounts.mu.Lock()
+	s.claudeAccounts.defaultChecked = time.Now()
+	s.claudeAccounts.mu.Unlock()
+	s.codexAccounts.mu.Lock()
+	s.codexAccounts.defaultChecked = time.Now()
+	s.codexAccounts.mu.Unlock()
 	ctx, ok := s.account.access()
 	if !ok {
 		t.Fatal("fixture locked")
@@ -135,6 +146,18 @@ func TestAccountLockBlocksRoutesAndCancelsAccess(t *testing.T) {
 	w := request(s, "POST", "/api/account/lock", s.origin, "{}", true)
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
+	}
+	s.agentCLIs.mu.Lock()
+	agentCacheEmpty := len(s.agentCLIs.defaultCache) == 0
+	s.agentCLIs.mu.Unlock()
+	s.claudeAccounts.mu.Lock()
+	claudeCacheEmpty := s.claudeAccounts.defaultChecked.IsZero()
+	s.claudeAccounts.mu.Unlock()
+	s.codexAccounts.mu.Lock()
+	codexCacheEmpty := s.codexAccounts.defaultChecked.IsZero()
+	s.codexAccounts.mu.Unlock()
+	if !agentCacheEmpty || !claudeCacheEmpty || !codexCacheEmpty {
+		t.Fatalf("account lock retained identity caches: agent=%v claude=%v codex=%v", agentCacheEmpty, claudeCacheEmpty, codexCacheEmpty)
 	}
 	select {
 	case <-ctx.Done():
