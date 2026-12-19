@@ -374,6 +374,12 @@ func (s *Server) mobileUploadAbort(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "上传请求无效", http.StatusBadRequest)
 		return
 	}
+	// Aborting is a mutating mobile operation. Recheck the unlock that
+	// admitted the request so an old phone request cannot discard a newer
+	// upload after the account is locked or its device access is revoked.
+	if !s.mobileAllowed(w, r) {
+		return
+	}
 	if upload, ok := s.mobileUploads.take(in.ID); ok {
 		s.mobileUploads.end(in.ID, upload)
 		upload.mu.Unlock()

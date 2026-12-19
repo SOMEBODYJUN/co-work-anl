@@ -329,3 +329,18 @@ func TestMobileUploadLimitsAndExpiry(t *testing.T) {
 	s.account.lock()
 	startUpload(t, s, map[string]any{"project": project, "dir": "", "name": "locked", "size": 1, "overwrite": false}, 423)
 }
+
+func TestMobileUploadAbortRequiresCurrentMobileUnlock(t *testing.T) {
+	s, project := mobileFileProject(t)
+	t.Cleanup(s.mobileUploads.close)
+	id := startUpload(t, s, map[string]any{"project": project, "dir": "", "name": "locked-abort", "size": 1, "overwrite": false}, 200)
+	if len(uploadTemps(t, project)) != 1 {
+		t.Fatal("upload temporary file was not created")
+	}
+	s.account.lock()
+	postFiles(t, s, "upload/abort", map[string]any{"id": id}, 423)
+	if len(uploadTemps(t, project)) != 1 {
+		t.Fatal("locked mobile request discarded an upload")
+	}
+	// Shutdown remains responsible for cleaning the still-owned temporary file.
+}
