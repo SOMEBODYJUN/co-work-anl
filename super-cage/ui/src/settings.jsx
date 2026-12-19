@@ -467,7 +467,7 @@ export function SettingsPanel({
                   <div className="inline-info" role="status">
                     <Clock3 size={16} />
                     <span>
-                      Windows 客机当前未运行；已保存的时区、系统区域和网页语言将在下次启动客机时同步并确认。
+                      Windows 客机尚未确认已保存的时区、系统区域和网页语言；恢复或下次启动客机时会先同步并确认。
                     </span>
                   </div>
                 )}
