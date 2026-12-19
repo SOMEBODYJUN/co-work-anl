@@ -359,3 +359,41 @@ func waitDERP(t *testing.T, ctx context.Context, s *tsnet.Server) {
 		}
 	}
 }
+
+func TestLogoutPersistsDisabledIntent(t *testing.T) {
+	dir := t.TempDir()
+	n, err := newNode(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n.config.Enabled = true
+	if err := n.persistDisabledIntent(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "settings.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved settings
+	if err := json.Unmarshal(data, &saved); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Enabled {
+		t.Fatal("logout intent was persisted as enabled")
+	}
+}
+
+func TestSnapshotReportsAutostartFailure(t *testing.T) {
+	n, err := newNode(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	n.startupError = "tailnet unavailable"
+	out, err := n.snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Error != n.startupError || out.Backend != "Stopped" {
+		t.Fatalf("autostart failure was hidden: %+v", out)
+	}
+}

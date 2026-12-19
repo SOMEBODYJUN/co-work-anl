@@ -81,6 +81,7 @@ type node struct {
 	listener    net.Listener
 	connections map[net.Conn]bool
 	forwards    map[string]*tailnetForward
+	startupError string
 }
 
 func dataDir() string {
@@ -145,6 +146,7 @@ func (n *node) startServer(s *tsnet.Server) error {
 		return err
 	}
 	n.listener = listener
+	n.startupError = ""
 	sshServer, err := n.sshServer()
 	if err != nil {
 		n.stop()
@@ -154,6 +156,11 @@ func (n *node) startServer(s *tsnet.Server) error {
 	go func() { _ = sshServer.Serve(listener) }()
 	return nil
 }
+func (n *node) persistDisabledIntent() error {
+	n.config.Enabled = false
+	return n.save()
+}
+
 func (n *node) stop() {
 	n.closeForwards()
 	if n.ssh != nil {
@@ -175,7 +182,7 @@ func (n *node) stop() {
 }
 func (n *node) snapshot(ctx context.Context) (state, error) {
 	username := currentUser()
-	out := state{Installed: true, Version: version, Enabled: n.config.Enabled, Backend: "Stopped", IPs: []string{}, Peers: []peer{}, Keys: n.config.Keys, User: username, SSHPort: 22}
+	out := state{Installed: true, Version: version, Enabled: n.config.Enabled, Backend: "Stopped", IPs: []string{}, Peers: []peer{}, Keys: n.config.Keys, User: username, SSHPort: 22, Error: n.startupError}
 	if out.Keys == nil {
 		out.Keys = []string{}
 	}
@@ -275,13 +282,18 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 			return n.interactiveLogin(ctx)
 		}
 	case "disconnect":
-		n.config.Enabled = false
-		if err := n.save(); err != nil {
+		if err := n.persistDisabledIntent(); err != nil {
 			return state{}, err
 		}
 		n.stop()
 		_ = n.writeSSHConfig(nil)
 	case "logout":
+		// Persist the disabled intent before touching the external Tailscale
+		// state. A crash or failed Logout must never leave an enabled marker
+		// that silently starts the old identity on the next boot.
+		if err := n.persistDisabledIntent(); err != nil {
+			return state{}, err
+		}
 		if n.client == nil {
 			if err := n.start(); err != nil {
 				return state{}, err
@@ -289,12 +301,10 @@ func (n *node) run(ctx context.Context, r request) (state, error) {
 		}
 		if n.client != nil {
 			if err := n.client.Logout(ctx); err != nil {
+				n.stop()
+				_ = n.writeSSHConfig(nil)
 				return state{}, err
 			}
-		}
-		n.config.Enabled = false
-		if err := n.save(); err != nil {
-			return state{}, err
 		}
 		n.stop()
 		_ = n.writeSSHConfig(nil)
@@ -540,7 +550,9 @@ func main() {
 	}
 	defer lock.Close()
 	if n.config.Enabled {
-		_ = n.start()
+		if startErr := n.start(); startErr != nil {
+			n.startupError = startErr.Error()
+		}
 	}
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
