@@ -300,7 +300,11 @@ For $w\neq0$,
  \|G_t(w)\|\ge
  \left(\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-t\lambda a\right)\|w\|>0.
 \]
-On a sufficiently large sphere, uniformly in $t$, the homotopy has no zero. Its Brouwer degree equals the degree of the invertible linear map $G_0$, hence is nonzero. Therefore $G_1$ is onto, and every input has at least one root.
+Fix $x$ and choose a radius $R$ so large that
+\[
+ \left(\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-\lambda a\right)R>\|x\|.
+\]
+Then $G_t(w)-x$ has no zero on the boundary of the ball $B_R$, uniformly in $t$. The degree of $G_0-x$ is the nonzero degree of an invertible affine map. Homotopy invariance therefore gives $\deg(G_1-x,B_R,0)\ne0$, so $G_1(w)=x$ has a solution. Since $x$ was arbitrary, the complete resolvent is covered.
 
 For a proximal root, $x=[(1+\alpha\lambda)I+\lambda K]y+\lambda E(y)$. The reverse triangle inequality and the first display give the second estimate in \eqref{eq:compiler-eb}. Solving $R(\lambda)\ge r^{-1}$ gives \eqref{eq:compiler-step}. If $E$ is $a$-Lipschitz, the fixed-point map obtained by multiplying the proximal equation by $[(1+\alpha\lambda)I+\lambda K]^{-1}$ has Lipschitz constant at most $\lambda a/\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}<1$, which proves uniqueness.
 \end{proof}
