@@ -26,13 +26,21 @@ import { timestampMillis } from "./session-time.mjs";
 
 const RECENT_LIMIT = 5;
 
-export function greeting(date = new Date()) {
-  const hour = date.getHours();
+export function greeting(date = new Date(), timeZone) {
+  const hour = hourInZone(date, timeZone);
   return hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
 }
 
-const dayFormat = new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" });
-export function relativeTime(value, now = Date.now()) {
+function dayFormat(timeZone) {
+  try { return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", ...(timeZone ? { timeZone } : {}) }); }
+  catch { return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }); }
+}
+function hourInZone(date, timeZone) {
+  if (!timeZone) return date.getHours();
+  try { return Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(date)); }
+  catch { return date.getHours(); }
+}
+export function relativeTime(value, now = Date.now(), timeZone) {
   const time = timestampMillis(value);
   if (!Number.isFinite(time)) return "";
   const minutes = Math.floor((now - time) / 60000);
@@ -40,7 +48,7 @@ export function relativeTime(value, now = Date.now()) {
   if (minutes < 60) return minutes + " 分钟前";
   if (minutes < 24 * 60) return Math.floor(minutes / 60) + " 小时前";
   if (minutes < 48 * 60) return "昨天";
-  return dayFormat.format(time);
+  return dayFormat(timeZone).format(time);
 }
 
 // The workbench home (brand/design-language.md §6): a greeting, one calm
@@ -52,9 +60,11 @@ export function WorkbenchHome({
   openingSession, onSessionOpen, onSettings, onDetails, onStop, onRetrySetup, onPrimary, primaryDisabled,
   onNewTerminal, onNewTerminalHere, onEditor, onOpenProject, terminalMenuAt,
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
+  timezone,
 }) {
   const { account } = useAccount();
-  const hour = new Date().getHours();
+  const now = new Date();
+  const hour = hourInZone(now, timezone);
   const night = hour < 6 || hour >= 18;
   const ready = running && status.ready;
   const stopped = !busy && !running && !storageRecovery && !setupProgress;
@@ -110,7 +120,7 @@ export function WorkbenchHome({
     <div className="welcome">
       <div className="welcome-content">
         <header className="home-hero">
-          <p className="home-greeting">{greeting()}{account?.username ? "，" + account.username : ""}</p>
+          <p className="home-greeting">{greeting(now, timezone)}{account?.username ? "，" + account.username : ""}</p>
           <Drawing name={night ? "moon" : "sun"} className="home-daylight" />
           <Drawing name="squiggle" className="home-underline" />
         </header>
@@ -263,7 +273,7 @@ export function WorkbenchHome({
                           <span className="list-row-text">
                             <span className="list-row-title">{session.title}</span>
                             <span className="list-row-meta">
-                              {[projectName(session.workspace, groups), session.codexAccountLabel, relativeTime(session.updated_at)].filter(Boolean).join(" · ")}
+                              {[projectName(session.workspace, groups), session.codexAccountLabel, relativeTime(session.updated_at, Date.now(), timezone)].filter(Boolean).join(" · ")}
                             </span>
                           </span>
                           {opening ? <LoaderCircle size={14} className="spin" aria-hidden="true" />

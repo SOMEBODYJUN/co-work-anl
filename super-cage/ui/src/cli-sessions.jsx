@@ -11,7 +11,10 @@ import "./cli-sessions.css";
 
 export const desktopSessionRequest = (path, options = {}) => api("/cli" + path, options.body);
 export const sessionsChanged = () => window.dispatchEvent(new Event("cage-cli-sessions-changed"));
-const archiveDate = new Intl.DateTimeFormat("zh-CN", {year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const archiveDate = (timeZone) => {
+  try { return new Intl.DateTimeFormat("zh-CN", {year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false, ...(timeZone ? { timeZone } : {})}); }
+  catch { return new Intl.DateTimeFormat("zh-CN", {year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}); }
+};
 const projectLabel = path => path.replaceAll("\\", "/").split("/").filter(Boolean).at(-1) || path;
 const archiveFilters = {all:"全部会话",pinned:"已置顶",deleting:"删除未完成"};
 
@@ -68,7 +71,7 @@ export function SessionListView({ store, children }) {
   return children(useSessionSnapshot(store));
 }
 
-export function ArchivedSessions({ request = desktopSessionRequest, ready, onRestored, empty }) {
+export function ArchivedSessions({ request = desktopSessionRequest, ready, onRestored, empty, timezone }) {
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState("");
   const [readError, setReadError] = useState("");
@@ -211,7 +214,7 @@ export function ArchivedSessions({ request = desktopSessionRequest, ready, onRes
           <div className="archived-session-row">
             <ArchiveSelection items={[session]} selected={selected} onToggle={toggleSelection} disabled={busy} label={`选择会话 ${session.title || "新会话"}`} />
             <div className="archived-session-title"><h4>{isCodexSession(session) && <ProviderMark provider="codex" size={14} className="archived-provider" />}{session.title || "新会话"}</h4>
-              {date && <time dateTime={date.toISOString()}>{archiveDate.format(date)}</time>}
+              {date && <time dateTime={date.toISOString()}>{archiveDate(timezone).format(date)}</time>}
             </div>
             <div className="archived-session-actions">
               <button className="archive-icon-button" aria-label={session.deleting ? "重试删除" : "删除会话"} title={session.deleting ? "重试删除" : "删除会话"}

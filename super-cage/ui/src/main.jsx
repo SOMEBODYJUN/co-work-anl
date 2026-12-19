@@ -2691,6 +2691,7 @@ function App() {
                 sessionError={list.error}
                 sessionLoading={list.loading}
                 sessionLoaded={list.loaded}
+                timezone={settings.timezone}
                 onSessionRefresh={() => sessionList.refresh({ user: true })}
                 tabs={tabs}
                 openingSession={openingSession}
