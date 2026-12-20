@@ -32,7 +32,7 @@ The final two cases test the failure mode that motivates the H layer. They shoul
 
 ## 3. Online interfaces
 
-The host passes the current state, step (h), candidate root, sensing graph, work-ball radius (R), spectral-gap lower bound (g), and inner tolerance (	heta). The validator returns
+The host passes the current state, step (h), candidate root, sensing graph, work-ball radius (R), spectral-gap lower bound (g), and inner tolerance (\theta). The validator returns
 
 ```text
 accept, reject_branch, reduce_step, or fallback_host
@@ -59,7 +59,7 @@ Report paired metrics for every fixed trial seed.
 - Wrong-branch acceptance rate.
 - Number of disconnected episodes and total disconnected duration.
 - Solver retries, restarts, and host fallbacks.
-- Accepted-step ratio and maximum certified (h/h_{m safe}).
+- Accepted-step ratio and maximum certified (h/h_{\rm safe}).
 - Cumulative pose drift and minimum connectivity margin.
 - Inner linear solves and nonlinear iterations per accepted step.
 - CPU time, memory, and communication bytes per control cycle.
@@ -70,13 +70,13 @@ The primary comparison is branch safety at equal task success. The secondary com
 
 ## 5. Cost model
 
-Let (C_H) be the added validator cost per step and (C_{m recovery}) the cost of a branch-induced recovery, replan, communication restart, or manual intervention. If the baseline wrong-branch probability is (p_{m wrong}) and the H layer reduces it to (p_H), the expected net benefit condition is
+Let (C_H) be the added validator cost per step and (C_{\rm recovery}) the cost of a branch-induced recovery, replan, communication restart, or manual intervention. If the baseline wrong-branch probability is (p_{\rm wrong}) and the H layer reduces it to (p_H), the expected net benefit condition is
 
 [
- C_H < (p_{m wrong}-p_H)C_{m recovery}.
+ C_H < (p_{\rm wrong}-p_H)C_{\rm recovery}.
 ]
 
-For the finite-sensing model, the validator adds one graph/Laplacian pass and drift bookkeeping, approximately (O(|E|d+Nd)). The current deterministic witness establishes (p_{m wrong}=1) for residual-only acceptance on that constructed input and (p_H=0) under the branch certificate. Platform experiments must estimate these probabilities under noise, packet loss, and solver failures.
+For the finite-sensing model, the validator adds one graph/Laplacian pass and drift bookkeeping, approximately (O(|E|d+Nd)). The current deterministic witness establishes (p_{\rm wrong}=1) for residual-only acceptance on that constructed input and (p_H=0) under the branch certificate. Platform experiments must estimate these probabilities under noise, packet loss, and solver failures.
 
 ## 6. Baseline interpretation
 
