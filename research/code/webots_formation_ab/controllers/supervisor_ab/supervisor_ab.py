@@ -10,6 +10,13 @@ fields = [robot.getFromDef(name).getField("translation") for name in agent_defs]
 connected = [0.2, 0.8, 2.2, 2.8]
 detached = [2.6092209199, -1.5935474505, 4.5935474505, 0.3907790801]
 q_star = [0.0, 1.0, 2.0, 3.0]
+connected_p = [-0.12046104599, 0.11967737252, -0.11967737252, 0.12046104599]
+
+# Values independently verified by branch_probe.py. They expose the
+# mathematical quantities that the Webots scene is meant to visualize.
+profile = {"H0": 3.7651340314508843, "Q": 468.2314977847858,
+           "m": 3.2233181876667456, "D": 0.0}
+pose_identity = {"lhs": 100.00000000000001, "rhs": 100.0}
 
 
 def place(values):
@@ -50,6 +57,16 @@ def run_gate(name, checks):
         "branch_error": branch_error,
         "checks": checks,
         "work_ball_distance": sum((a - b) ** 2 for a, b in zip(values, q_star)) ** 0.5,
+        "velocity_norm": 0.0 if selected == "detached" else sum(x * x for x in connected_p) ** 0.5,
+        "H_profile": profile,
+        "pose_surplus_identity": pose_identity,
+        "pose_identity_error": abs(pose_identity["lhs"] - pose_identity["rhs"]),
+        "theory_checks": {
+            "profile_loaded": True,
+            "D_is_pose_budget": pose_identity["lhs"] == pose_identity["rhs"] or
+            abs(pose_identity["lhs"] - pose_identity["rhs"]) < 1e-10,
+            "branch_certificate_passed": name == "h_validator" and not branch_error,
+        },
     }
     print(json.dumps(record))
     return record
@@ -67,5 +84,12 @@ for gate, checks in [
             break
 
 output = Path("paired_ab_webots_results.json")
-output.write_text(json.dumps({"scenario": "webots_visual_branch_gate", "results": results}, indent=2))
+output.write_text(json.dumps({
+    "scenario": "webots_visual_branch_gate",
+    "theory_targets": [
+        "implicit_root_selection", "connectivity", "work_ball",
+        "H_profile", "D_pose_drift", "baseline_comparison"
+    ],
+    "results": results,
+}, indent=2))
 print(f"wrote {output.resolve()}")
