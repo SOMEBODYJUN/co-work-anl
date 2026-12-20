@@ -73,7 +73,7 @@ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D
 
 \[
 D\ge \delta\,Q,
-\qquad D\ge\delta\|p_x-p_y\|^2,
+\qquad \|v\|^2D\ge\delta\|p_x-p_y\|^2,
 \quad\text{或任何同类的严格正下界}.
 \]
 
