@@ -34,7 +34,13 @@ try {
   assert.equal(await page.title(), "Codex Cage");
   assert.equal(await page.getByRole("button", { name: /Claude/ }).count(), 0);
   const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
-  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
+  try {
+    await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
+  } catch (error) {
+    console.log("ChatGPT smoke buttons:", await page.locator("button").allTextContents());
+    console.log("ChatGPT smoke body:", (await page.locator("body").innerText()).slice(0, 4000));
+    throw error;
+  }
   await desktop.waitFor();
 
   const sendState = (event) => page.evaluate((snapshot) => {
