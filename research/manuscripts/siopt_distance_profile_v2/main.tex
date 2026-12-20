@@ -40,7 +40,7 @@ q(\tau)=\operatorname{dist}(y+\tau v,S)^2/\|v\|^2,
 \]
 An exact secant decomposition separates the residual intercept, the signed active-anchor slope, and a nonnegative anchor-switching surplus. Under a strong-concavity condition on $H$, we solve the resulting one-dimensional extremal problem and obtain a sharp two-branch bound and piecewise strict-decrease threshold. The two branches are attained by finite-dimensional closed-convex distance profiles, with the ambient dimensions stated explicitly.
 
-The profile theorem is a conditional one-step result. It does not provide proximal coverage or an orbit theorem by itself. We therefore prove a separate upstream compiler for a skew-coupled nonconvex--nonconcave saddle operator. A degree homotopy establishes full resolvent coverage, identifies the complete zero set, and supplies a true residual bound for every proximal root. On one fixed parameter instance, the skew-aware step certificate is strictly less conservative than residual-only and angle-only certificates using the same graph oracle. A scalar complete-coverage example shows that critical distance convergence need not imply finite physical path length. The paper is deliberately limited to these one-step and compiled results. It does not claim a general nonmonotone PPA theory, a universal finite-length principle, or an ADMM/Douglas--Rachford theorem.
+The profile theorem is a conditional one-step result. It does not provide proximal coverage or an orbit theorem by itself. We therefore prove a separate upstream compiler for a skew-coupled nonconvex--nonconcave saddle operator. A degree homotopy establishes full resolvent coverage, identifies the complete zero set, and supplies a true residual bound for every proximal root. On one fixed parameter instance, the skew-aware step certificate is strictly less conservative than residual-only and angle-only certificates using the same graph oracle. A scalar complete-coverage example shows that critical distance convergence need not imply finite physical path length. A nonisolated-zero-set witness shows that profile curvature can improve the certificate strictly over the corresponding scalar energy bound. The paper is deliberately limited to these one-step and compiled results. It does not claim a general nonmonotone PPA theory, a universal finite-length principle, or an ADMM/Douglas--Rachford theorem.
 \end{abstract}
 
 \noindent\textbf{Keywords:} proximal point method, nonmonotone variational inequalities, distance profile, metric subregularity, variational inequalities.
@@ -66,7 +66,7 @@ Our contributions are fourfold.
 \item We derive an exact secant--concavity identity for complete graph pairs.
 \item We solve the associated strongly-concave profile extremal problem and prove a sharp two-branch bound and piecewise threshold on finite-dimensional closed-convex distance profiles.
 \item We give a degree-based coverage-preserving compiler for a skew-coupled nonconvex--nonconcave saddle class and prove a strict same-oracle step-size improvement over residual-only and angle-only certificates.
-\item We give boundary examples showing that profile geometry alone does not imply coverage or finite physical length.
+\item We show on a nonisolated zero set that profile curvature is active, then give boundary examples showing that profile geometry alone does not imply coverage or finite physical length.
 \end{enumerate}
 
 The profile theorem is a one-step result with explicit complete-fiber quantifiers. It does not replace resolvent coverage, a true residual error bound, or a physical lifting estimate. Those properties are established only for the compiled saddle class below.
@@ -432,6 +432,64 @@ we obtain
 Starting from $\|x^0\|=2$ and targeting $10^{-8}$, the two certified iteration counts are $26$ and $48$, respectively. This is a certificate comparison, not a claim that a model-specific spectral proof cannot recover the exact rate.
 
 
+\section{A nontrivial zero set where profile curvature is active}\label{sec:curved-zero}
+
+The preceding nonlinear VI has an isolated zero and an affine profile. The next example keeps the full proximal fiber explicit but has a nonisolated zero set and nonzero profile curvature. Let
+\[
+ X=\mathbb R\times\mathbb R,
+ \qquad F(u,n)=(\gamma n,\mu n),
+ \qquad S=\mathbb R\times\{0\},
+\]
+with $\mu,\gamma>0$. For every $\lambda>0$, the complete proximal map is
+\[
+ J_\lambda(x_1,x_2)=\left(x_1-\frac{\lambda\gamma}{1+\lambda\mu}x_2,
+ \frac{x_2}{1+\lambda\mu}\right).
+\]
+Thus every input has a unique root and the distance to $S$ contracts by the exact factor $(1+\lambda\mu)^{-1}$.
+
+For a nonzero graph edge with output $(u,n)$, the profile is
+\begin{equation}\label{eq:nontrivial-profile}
+ q(\tau)=\frac{(1+\mu\tau)^2}{\mu^2+\gamma^2},
+ \qquad
+ H(\tau)=\frac{1+2\mu\tau-\gamma^2\tau^2}{\mu^2+\gamma^2},
+ \qquad
+ -\frac12H''=\frac{\gamma^2}{\mu^2+\gamma^2}.
+\end{equation}
+The curvature term is therefore positive and comes entirely from tangential motion along the nonisolated solution set. At $(\mu,\gamma,\lambda)=(1,1,1)$, one has $L=1/\sqrt2$, $\sigma=0$, and the curvature-aware energy branch of Theorem~\ref{thm:sharp} gives the exact factor $1/2$. Suppressing the profile curvature by forcing $\kappa=0$ gives only $1/\sqrt3$. This is a strict, nontrivial-zero-set witness that the curvature parameter is part of the certificate's information content rather than a relabeling of the scalar residual constant.
+
+
+\subsection{A triangular family with an explicit selection law}
+
+The nonisolated witness extends to a triangular family. Let $U=\mathbb R^p$, $V=\mathbb R^q$, $B\in\mathbb R^{p\times q}$, $K^{\mathsf T}=-K$, and
+\[
+ G(z)=(\mu I+K)z+\beta\|z\|^2z,
+ \qquad F(u,z)=(Bz,G(z)),
+ \qquad S=U\times\{0\}.
+\]
+Assume $\mu>0$ and $\|Kz\|\ge\gamma\|z\|$. The normal equation $z=\widehat z+\lambda G(\widehat z)$ is strongly monotone and coercive, hence has a unique solution for every $z$. The tangential component is then $\widehat u=u-\lambda B\widehat z$. Every complete proximal orbit therefore satisfies
+\[
+ \|z^{k+1}\|\le\rho_\lambda\|z^k\|,
+ \qquad
+ \rho_\lambda=\big((1+\lambda\mu)^2+\lambda^2\gamma^2\big)^{-1/2},
+\]
+and converges to one point $(u^\infty,0)\in S$ with the explicit selection law
+\[
+ u^\infty=u^0-\lambda B\sum_{j\ge1}z^j.
+\]
+
+For a nonstationary edge $y=(\widehat u,\widehat z)$, $v=F(y)$, the profile relative to $S$ is
+\[
+ H_y(\tau)=
+ \frac{\|\widehat z\|^2+2\tau\langle\widehat z,G(\widehat z)\rangle
+       -\tau^2\|B\widehat z\|^2}{\|F(y)\|^2},
+\]
+so
+\[
+ \|F(y)\|^2D_y=\lambda^2\|B\widehat z\|^2
+ =\|P_Sx-P_Sy\|^2.
+\]
+The anchor surplus is therefore exactly the tangential displacement energy. When $\beta=0$ and $C=\mu I+K$ is invertible, summing the linear normal orbit gives $u^\infty=u^0-BC^{-1}z^0$, which is independent of $\lambda$ and generally differs from $P_Sx^0$. In the scalar instance $F(u,z)=(z,z)$, $\lambda=1$, the step $(0,1)\mapsto(-1/2,1/2)$ increases squared distance to the solution point $(1,0)$ from $2$ to $5/2$, while the distance to $S$ contracts by one half and the orbit converges to $(-1,0)$. This gives a non-Fej\'er last-iterate and implicit-bias mechanism whose proof uses the normal profile contraction and the exact surplus identity.
+
 \section{Relation to prior work and limitations}\label{sec:discussion}
 
 Classical maximal-monotone PPA, cohypomonotone and hypomonotone proximal methods, metric-subregular error-bound analyses, submonotone PPA, and KL or quasi-Fejer arguments already provide broad convergence mechanisms \cite{Rockafellar1976,CombettesPennanen2004,LiMordukhovich2012,LukeTam2025,Evens2025,AttouchBolteSvaiter2013}. The present claim is narrower. The distance-profile theorem solves a sharp two-branch one-step extremal problem under explicit complete-fiber assumptions. The saddle compiler supplies coverage and true residual bounds for one source class. The nonlinear skew-coupled VI gives a directly solvable complete model in which the same-oracle comparison can be evaluated exactly.
@@ -440,7 +498,7 @@ The paper does not claim a general nonmonotone PPA theory. The profile theorem d
 
 \section{Conclusion}\label{sec:conclusion}
 
-The distance profile gives an exact one-step accounting of the residual intercept, active anchor slope, and anchor-switching surplus. Under a strong-concavity condition, its two-branch compensation bound and piecewise threshold are sharp on finite-dimensional closed-convex distance profiles. A separate degree-based compiler establishes complete coverage and true residual control for a skew-coupled saddle class. A nonlinear skew-coupled VI then gives an exact complete-resolvent rate and a strict same-oracle improvement over residual-only and scalar strong-monotonicity certificates on an explicit parameter instance.
+The distance profile gives an exact one-step accounting of the residual intercept, active anchor slope, and anchor-switching surplus. Under a strong-concavity condition, its two-branch compensation bound and piecewise threshold are sharp on finite-dimensional closed-convex distance profiles. A separate degree-based compiler establishes complete coverage and true residual control for a skew-coupled saddle class. A nonlinear skew-coupled VI then gives an exact complete-resolvent rate and a strict same-oracle improvement over residual-only and scalar strong-monotonicity certificates on an explicit parameter instance. A separate nonisolated-zero-set witness makes the curvature term itself active and sharp.
 
 The boundary examples show why these conclusions must remain separated. Profile geometry alone does not provide coverage, and critical distance convergence does not imply finite physical path length. Broader nonmonotone algorithms require new upstream compilers with their own complete-fiber and lifting proofs.
 

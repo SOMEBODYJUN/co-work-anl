@@ -23,6 +23,15 @@ def output_radius(x_radius: float) -> float:
             hi = mid
     return (lo + hi) / 2.0
 
+def curvature_witness():
+    mu = gamma = lam = 1.0
+    L = 1.0 / math.sqrt(mu * mu + gamma * gamma)
+    kappa = gamma * gamma / (mu * mu + gamma * gamma)
+    curvature_rate = L / math.sqrt(1.0 + kappa + L * L)
+    scalar_rate = L / math.sqrt(1.0 + L * L)
+    return {"curvature_rate": curvature_rate, "scalar_rate": scalar_rate}
+
+
 def run(r0=2.0, eps=1e-8):
     radius = r0
     ratios = []
@@ -44,10 +53,13 @@ def run(r0=2.0, eps=1e-8):
 
 if __name__ == "__main__":
     out = run()
+    out["nontrivial_zero_set"] = curvature_witness()
     assert out["rho_observed_max"] <= out["rho_H"] + 1e-12
     assert out["rho_H"] < out["rho_scalar"]
     assert out["steps_H_certificate"] == 26
     assert out["steps_scalar_certificate"] == 48
+    assert abs(out["nontrivial_zero_set"]["curvature_rate"] - 0.5) < 1e-12
+    assert out["nontrivial_zero_set"]["curvature_rate"] < out["nontrivial_zero_set"]["scalar_rate"]
     Path(__file__).with_name("results.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(out, indent=2))
     print("PASS: complete nonlinear resolvent and same-oracle rate checks")
