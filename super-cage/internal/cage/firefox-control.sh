@@ -78,9 +78,11 @@ case "${1:-}" in
     fi
     profile_args=()
     if [[ -r "$runtime/browser-profile-name" ]]; then
+      # The session registers this profile as the default. Let Firefox's
+      # remoting client select the running instance without an explicit
+      # profile argument, which avoids starting a second profile on ESR.
       profile_name=$(<"$runtime/browser-profile-name")
       [[ -n "$profile_name" && "$profile_name" != *$'\n'* ]] || exit 1
-      profile_args=(-P "$profile_name")
     elif [[ -r "$runtime/browser-profile" ]]; then
       profile=$(<"$runtime/browser-profile")
       [[ "$profile" == /* && "$profile" != *$'\n'* ]] || exit 1
