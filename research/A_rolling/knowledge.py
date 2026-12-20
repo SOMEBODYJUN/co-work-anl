@@ -285,6 +285,14 @@ def apply_legacy_category_map(c):
             c.execute("INSERT OR IGNORE INTO claim_categories VALUES(?,?,?)",(cid,current["version"],cat))
 def categories(c):
     return [dict(id=x["id"],**json.loads(x["detail"])) for x in records(c,"SELECT * FROM categories ORDER BY id")]
+def category_index(c):
+    """Return stable routing fields while keeping full category prose on demand."""
+    result=[]
+    for item in categories(c):
+        result.append({k:item.get(k) for k in
+                       ("id","name","definition","primary_question","parent","keywords")
+                       if item.get(k) is not None})
+    return result
 def status(c):
     return {"source_counts":records(c,"SELECT kind,count(*) AS n FROM sources GROUP BY kind"),
         "blocks":c.execute("SELECT count(*) FROM blocks").fetchone()[0],
@@ -385,6 +393,9 @@ def prepare_pilot(c,n,out,includes,prior=None,previous_run=None):
     save(out/"input.json",manifest)
     save(out/"input"/"manifest.json",manifest)
     save(out/"input"/"categories.json",category_snapshot)
+    save(out/"input"/"categories_index.json",[
+        {k:item.get(k) for k in ("id","name","definition","primary_question","parent","keywords")
+         if item.get(k) is not None} for item in category_snapshot])
     save(out/"input"/"claims.json",records(c,"SELECT id,version,title,summary,report_id,report_version FROM current_claims ORDER BY id"))
     if previous_control is not None:
         (out/"input"/"previous").mkdir()
@@ -504,6 +515,7 @@ def prepare_promotion(c,out,from_seq=1,to_seq=None):
     save(out/"input/current_claims.json",{"count":len(claims),"claims":claims})
     save(out/"input/claim_history.json",history)
     save(out/"input/categories.json",categories(c))
+    save(out/"input/categories_index.json",category_index(c))
     save(out/"input/report_manifest.json",{"current":records(c,"SELECT id,version,title,seq FROM current_reports ORDER BY id"),"history":history["reports"]})
     save(out/"input/validation_boundary.json",{"production_db":"production","validation_db":"research/A_rolling/validation/knowledge.sqlite","rule":"validation claims require explicit production evidence and are never copied implicitly"})
     return manifest

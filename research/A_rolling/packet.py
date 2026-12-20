@@ -15,7 +15,7 @@ from typing import Iterable
 
 MODULE_PATH = Path("research/A_rolling")
 CONTROL_NAMES = {
-    "categories.json", "previous.json", "last_article.json",
+    "categories.json", "categories_index.json", "previous.json", "last_article.json",
     "pilot_previous.json", "k0_semantic_records.json", "k0_claims.json",
     "k0_claim_reports_manifest.json", "k0_claim_history.json",
     "semantic_records.json", "current_claims.json", "claim_history.json",
@@ -210,12 +210,12 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         if stage == "promotion":
             required_reading = [
                 "1. 先读共同提示词、Claim 晋升角色任务、研究指南和 input.json。",
-                "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories.json、input/report_manifest.json 和 input/claim_history.json。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
+                "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories_index.json、input/report_manifest.json 和 input/claim_history.json。先用 categories_index.json 路由，再按具体记录展开 input/categories.json 中相关和相邻类别的完整条目。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
                 "3. 对每条 scoped semantic record 做一次且仅一次 disposition 审查。允许 new_claim、revise_claim、observation、keep_semantic、duplicate。必须写依据、范围、竞争解释和证据入口。",
                 "4. 先独立判断，再读取另一席的研究稿。历史 decision/handoff 只能作证据，不能作为当前答案或预设的 Claim 数量。",
             ]
         elif k0_snapshot.is_file():
-            required_reading.append("3. 完成独立首读后，打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。")
+            required_reading.append("3. 完成独立首读后，打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。分类先读 input/categories_index.json，再按 K0 记录涉及的类别展开 input/categories.json 完整条目。")
         if stage != "promotion" and k0_claims.is_file():
             required_reading.append("4. 在打开本轮 research.md 前，完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 和 input/k0_claim_history.json；它们提供现有正式 Claim、当前报告 ID/版本与历史版本索引。不要把所有报告正文一次性读入上下文，只有某个 Claim 与本篇问题相关时，才按其 report_ref 用 report ID@版本回读全文和原文依据。")
         if stage != "promotion":
@@ -231,12 +231,12 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         if stage == "promotion":
             required_reading = [
                 "1. 先读共同提示词、Claim 晋升角色任务、研究指南和 input.json。",
-                "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories.json、input/report_manifest.json 和 input/claim_history.json。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
+                "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories_index.json、input/report_manifest.json 和 input/claim_history.json。先用 categories_index.json 路由，再按具体记录展开 input/categories.json 中相关和相邻类别的完整条目。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
                 "3. 对每条 scoped semantic record 做一次且仅一次 disposition 审查。允许 new_claim、revise_claim、observation、keep_semantic、duplicate。必须写依据、范围、竞争解释和证据入口。",
                 "4. 历史 decision/handoff 只能作证据，不能作为当前答案或预设的 Claim 数量。",
             ]
         elif k0_snapshot.is_file():
-            required_reading.append("2. 本轮是 K0 后的首个正式轮。必须在形成判断前打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。研究稿须列出实际使用的 K0 record_id，并说明哪些仍是开放记录。")
+            required_reading.append("2. 本轮是 K0 后的首个正式轮。必须在形成判断前打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。分类先读 input/categories_index.json，再按 K0 记录涉及的类别展开 input/categories.json 完整条目。研究稿须列出实际使用的 K0 record_id，并说明哪些仍是开放记录。")
         if stage != "promotion" and k0_claims.is_file():
             required_reading.append("3. 完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 和 input/k0_claim_history.json；这些是已经存在的正式 Claim、当前报告 ID/版本与历史版本索引，先作为底座使用，不从269条语义重新生成一套Claim。报告正文按当前问题和 Claim ID/版本按需回读，不要一次性加载全部报告。")
         required_reading.extend([

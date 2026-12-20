@@ -89,6 +89,9 @@ class TestPacket(unittest.TestCase):
             formal = self.repo / "runs/formal"
             k.prepare_round(connection, formal)
         self.assertEqual(k.load(formal / "input.json")["thread"], "TEST-B")
+        category_index = k.load(formal / "input/categories_index.json")
+        self.assertEqual(len(category_index), 1)
+        self.assertEqual(set(category_index[0]), {"id", "name", "definition"})
         k0_snapshot = k.load(formal / "input/k0_semantic_records.json")
         self.assertEqual(k0_snapshot["count"], 1)
         self.assertEqual(k0_snapshot["records"][0]["record_id"], "fixture-k0")
@@ -101,6 +104,8 @@ class TestPacket(unittest.TestCase):
         self.assertIn(str(formal / "input/previous/research.md"), context)
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
         self.assertIn("必须在形成判断前打开并完整读取", context)
+        self.assertIn("input/categories_index.json", context)
+        self.assertIn("先用 categories_index.json 路由", context)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
             "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],
