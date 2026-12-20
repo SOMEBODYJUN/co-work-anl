@@ -18,6 +18,7 @@ AGENTS.md
 research/ppa/formation_simulation_setup.md
 research/ppa/formation_ab_experiment_protocol.md
 research/code/webots_formation_ab/README.md
+research/code/webots_formation_ab/VALIDATION_TARGETS.md
 ```
 
 ## 软件
@@ -80,6 +81,8 @@ research/code/webots_formation_ab/results/run_YYYYMMDD_HHMMSS/
 - branch_error
 - work-ball distance
 - H-validator 检查项
+- `H0`, `Q`, `m`, `D`
+- `pose_surplus_identity` 左右两端及误差
 - 数学基线与 Webots 结果是否一致
 - Webots 版本、操作系统和运行时间
 
