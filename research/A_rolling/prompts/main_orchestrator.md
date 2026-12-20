@@ -24,7 +24,7 @@
 1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。一次只处理一篇文章。
 2. 生成 research/formal packet，调用 Research。Research 必须先写带 `<!-- research-in-progress -->` 的首读检查点，再持续追加研究；只有将它替换为 `<!-- research-complete -->` 并完成 research.md、必要的 drafts/ 后，才算返回完成。
 3. 只有检查到 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 复核、深化和定稿，交付 review.md、decision.json 及实际引用的论文。
-4. 交付齐全后执行 round-commit，核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
+4. Review 返回完整交付后，先停止/中断本轮 Research 与 Review seat，确认它们不再写入运行目录，再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
 5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
 6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。
 
