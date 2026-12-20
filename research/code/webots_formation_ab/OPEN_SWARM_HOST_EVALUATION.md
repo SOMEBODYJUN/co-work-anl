@@ -75,6 +75,8 @@ task assignment / nominal planner
 
 The validator node receives, for every agent and tick, the candidate pose/velocity, the current sensing graph, the selected root and its proximal residual, and the work-tube/`D` budget. It publishes a certificate containing `accepted`, `reason`, `components`, `branch_error`, `residual`, `drift_budget`, and `recovery_action`. The host receives the same candidate and sensor sample in all A/B/C arms.
 
+The pinned CrazyChoir implementation gives a concrete relay boundary. `motor_ctrl_xyz.py` consumes `/{agent}/traj_params` (`trajectory_msgs/JointTrajectory`) and publishes `/{agent}/odom`. `motor_ctrl_fpqr.py` and `motor_ctrl_vel.py` consume `/{agent}/cmd_vel` (`geometry_msgs/Twist`) and also publish odometry. A minimally invasive adapter therefore subscribes to the original command topic, subscribes to `/{agent}/odom`, and publishes `/{agent}/validated_traj_params` or `/{agent}/validated_cmd_vel`. The Webots driver launch remaps the motor controller's input to the validated topic. This leaves the upstream guidance, controller, and firmware bindings unchanged in arm A, while arms B and C differ only in the relay's acceptance rule.
+
 ## Required experiment
 
 Generate the CrazyChoir launch/world from a fixed seed and an integer `N` in `{30, 50, 100}`. Keep the original 30-agent formation as a smoke test, then run the 50/100-agent benchmark headlessly. Use the same initial poses, obstacle map, packet-loss schedule, sensor noise, solver tolerance, and compute budget in each arm.
