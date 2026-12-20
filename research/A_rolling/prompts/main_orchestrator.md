@@ -19,6 +19,8 @@
 
 ## 正式文章与专题综合
 
+在继续文章队列前，必须完成一次 `phase=claim_promotion` 的 Claim 晋升轮。以后每轮都要保存 `promotion_audit`，对新 semantic record 逐条判断。Main 不得在派工时写入“保留 semantic、0 Claim”等预设结果。只有 Research 与 Review 完成实质审查后，才能提交该结果。
+
 1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。一次只处理一篇文章。
 2. 生成 research/formal packet，调用 Research 完整研究并交付 research.md、必要的 drafts/。
 3. Research 返回完成后，生成 review/formal packet，调用 Review 复核、深化和定稿，交付 review.md、decision.json 及实际引用的论文。

@@ -28,3 +28,7 @@
 research.md 保存完整阅读处置、主要研究、动态分类、实际检索比较、建议的知识变化与下轮交接。关键依据用 [src:块ID] 与 [report:报告ID@数字版本]。
 
 为值得新建或修订的认识撰写充分展开的论文草稿，保存 drafts/ 并在 research.md 指明。修订时继承仍有效的旧论据，解释新增证据改变了什么。报告结构由问题决定。若需要专题综合，提出具体问题和选定的报告版本。
+
+## 本轮必须完成的候选审查
+
+在 `research.md` 末尾建立“promotion audit 草案”。本轮每个新 semantic record 都要有唯一处置：`new_claim`、`revise_claim`、`observation`、`keep_semantic` 或 `duplicate`。记录证据入口、范围、竞争解释和下一步。不要先写“本轮不产生 Claim”再寻找理由。

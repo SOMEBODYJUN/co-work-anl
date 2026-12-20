@@ -257,6 +257,32 @@ def seed_legacy(c):
         c.execute("INSERT INTO claims VALUES(?,?,?,?,?,?,?)",(cid,v,title,summary,rid,v,-1))
         evidence(c,"report",rid,v, " ".join(f"[src:{a}]" for a in refs))
     c.execute("INSERT INTO meta VALUES(?,?)",("seed_description",json.dumps("Legacy A01 and mechanism cards; original source records retained")))
+    mapping=Path(__file__).resolve().parent/"foundation_audit/legacy_claim_categories.json"
+    if mapping.is_file():
+        c.execute("INSERT OR REPLACE INTO meta VALUES(?,?)",("legacy_claim_category_map",mapping.read_text(encoding="utf-8")))
+
+def apply_legacy_category_map(c):
+    """Apply the reviewed legacy Claim→category map after categories exist.
+
+    Legacy records predate the category table, so the mapping is staged in
+    meta during init and applied immediately after K0 categories are created.
+    It is idempotent and never invents a category or Claim.
+    """
+    raw=meta(c,"legacy_claim_category_map")
+    if not raw:return
+    mapping=json.loads(raw) if isinstance(raw,str) else raw
+    require(isinstance(mapping,dict),"Legacy Claim category map must be an object")
+    known={x["id"] for x in records(c,"SELECT DISTINCT id FROM claims")}
+    if not known:
+        return
+    for cid,cats in mapping.items():
+        if cid not in known:
+            continue
+        require(isinstance(cats,list),"Legacy category map categories must be arrays")
+        current=head(c,"claims",cid)
+        for cat in cats:
+            require(one(c,"SELECT id FROM categories WHERE id=?",(cat,)),"Legacy category map references unknown category: "+cat)
+            c.execute("INSERT OR IGNORE INTO claim_categories VALUES(?,?,?)",(cid,current["version"],cat))
 def categories(c):
     return [dict(id=x["id"],**json.loads(x["detail"])) for x in records(c,"SELECT * FROM categories ORDER BY id")]
 def status(c):
@@ -264,10 +290,20 @@ def status(c):
         "blocks":c.execute("SELECT count(*) FROM blocks").fetchone()[0],
         "legacy_records":c.execute("SELECT count(*) FROM legacy").fetchone()[0],
         "semantic_records":c.execute("SELECT count(*) FROM semantic_records").fetchone()[0] if has_table(c,"semantic_records") else 0,
+        "semantic_open":c.execute("SELECT count(*) FROM semantic_records WHERE seq>0").fetchone()[0] if has_table(c,"semantic_records") else 0,
         "schema_version":c.execute("PRAGMA user_version").fetchone()[0],
         "categories":c.execute("SELECT count(*) FROM categories").fetchone()[0],
         "current_claims":c.execute("SELECT count(*) FROM current_claims").fetchone()[0],
+        "claim_rows":c.execute("SELECT count(*) FROM claims").fetchone()[0],
+        "distinct_claims":c.execute("SELECT count(DISTINCT id) FROM claims").fetchone()[0],
+        "claim_category_links":c.execute("SELECT count(*) FROM claim_categories").fetchone()[0],
+        "report_rows":c.execute("SELECT count(*) FROM reports").fetchone()[0],
+        "distinct_reports":c.execute("SELECT count(DISTINCT id) FROM reports").fetchone()[0],
+        # Compatibility alias. This is explicitly a row count.
         "report_versions":c.execute("SELECT count(*) FROM reports").fetchone()[0],
+        "observations":c.execute("SELECT count(*) FROM observations").fetchone()[0],
+        "relations":c.execute("SELECT count(*) FROM relations").fetchone()[0],
+        "claim_promotion_seq":meta(c,"claim_promotion_seq"),
         "last_round":latest(c),
         "completed_articles":c.execute("SELECT count(*) FROM rounds WHERE kind='article'").fetchone()[0],
         "origin":meta(c,"origin"),"missing_legacy_files":meta(c,"missing_legacy_files")}
@@ -432,6 +468,46 @@ def require_foundation_gate(c):
     require(gate.get("status")=="accepted" and gate.get("formal_article_start_allowed") is True,
             "K0 foundation review is blocked; complete Astra/Walker foundation review before the first article")
 
+def require_claim_promotion_gate(c):
+    """Do not start a fresh formal queue before Claim promotion is committed."""
+    if c.execute("SELECT count(*) FROM sources WHERE kind='article'").fetchone()[0] < 1000:
+        return
+    key=meta(c,"claim_promotion_seq")
+    require(isinstance(key,int) and key>=1,
+            "Claim promotion is not committed; run prepare-promotion and complete its two-seat review before formal articles")
+
+def prepare_promotion(c,out,from_seq=1,to_seq=None):
+    """Prepare a claim-promotion pass while keeping report bodies on demand."""
+    base=latest(c); require(base>=0,"Complete pilot first")
+    out=Path(out); require(not out.exists(),"Use a new promotion directory")
+    if to_seq is None: to_seq=base
+    require(type(from_seq) is int and type(to_seq) is int and 0<=from_seq<=to_seq<=base,
+            "Promotion sequence range is invalid")
+    rows=records(c,"SELECT * FROM semantic_records WHERE seq BETWEEN ? AND ? ORDER BY seq,record_id",(from_seq,to_seq))
+    require(rows,"Promotion scope contains no semantic records")
+    for row in rows:
+        row["data"]=json.loads(row["data"]); row["links"]=semantic_links(c,row)
+    claims=[]
+    for row in records(c,"SELECT * FROM current_claims ORDER BY id"):
+        row["categories"]=[x["category"] for x in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",(row["id"],row["version"]))]
+        row["report_ref"]=f"{row['report_id']}@{row['report_version']}"
+        claims.append(row)
+    history={"claims":records(c,"SELECT id,version,title,summary,report_id,report_version,seq FROM claims ORDER BY id,version"),
+             "reports":records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version")}
+    out.mkdir(parents=True); (out/"input").mkdir()
+    manifest={"kind":"promotion","phase":"claim_promotion","base":base,"seq":base+1,
+              "thread":None,"question":"审查开放语义记录，建立可追溯的 Claim 接续",
+              "task":"claim-promotion","semantic_from_seq":from_seq,"semantic_to_seq":to_seq,
+              "semantic_count":len(rows),"current_claim_count":len(claims)}
+    save(out/"input.json",manifest)
+    save(out/"input/semantic_records.json",{"from_seq":from_seq,"to_seq":to_seq,"count":len(rows),"records":rows})
+    save(out/"input/current_claims.json",{"count":len(claims),"claims":claims})
+    save(out/"input/claim_history.json",history)
+    save(out/"input/categories.json",categories(c))
+    save(out/"input/report_manifest.json",{"current":records(c,"SELECT id,version,title,seq FROM current_reports ORDER BY id"),"history":history["reports"]})
+    save(out/"input/validation_boundary.json",{"production_db":"production","validation_db":"research/A_rolling/validation/knowledge.sqlite","rule":"validation claims require explicit production evidence and are never copied implicitly"})
+    return manifest
+
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
     out=Path(out)
@@ -451,6 +527,7 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         thread=row["id"];kind="article";task=thread
         if base==0:
             require_foundation_gate(c)
+            require_claim_promotion_gate(c)
     prior=round_data(c,base)
     restored={}
     for name,body in prior["artifacts"].items():
@@ -458,7 +535,8 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         require(relative not in restored or restored[relative]==body,"Conflicting archived artifact paths: "+relative)
         restored[relative]=body
     (out/"input").mkdir(parents=True)
-    manifest={"kind":kind,"base":base,"seq":base+1,"thread":thread,"question":question,"reports":refs,"task":task}
+    manifest={"kind":kind,"base":base,"seq":base+1,"thread":thread,"question":question,"reports":refs,"task":task,
+              "promotion_audit_required":True}
     save(out/"input.json",manifest)
     if thread:write_thread(c,thread,out/"input")
     else:
@@ -727,7 +805,7 @@ def commit(c,folder,pilot=False):
         require(isinstance(inp.get("threads"),list) and inp["threads"],"Pilot needs prepared sample threads")
         seq=0
     else:
-        require(inp.get("kind") in ("article","synthesis"),"Unknown formal round kind")
+        require(inp.get("kind") in ("article","synthesis","promotion"),"Unknown formal round kind")
         require(type(inp.get("seq")) is int and inp["base"]>=0 and inp["seq"]==inp["base"]+1,"Formal seq must equal base + 1")
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
@@ -735,6 +813,26 @@ def commit(c,folder,pilot=False):
     for field in ("categories","reports","claims","observations","semantic_records","relations"):
         values=decision.get(field,[])
         require(isinstance(values,list) and all(isinstance(x,dict) for x in values),field+" must be an array of objects")
+    production_scale=c.execute("SELECT count(*) FROM sources WHERE kind='article'").fetchone()[0] >= 1000
+    if not pilot and (inp.get("kind")=="promotion" or (inp.get("promotion_audit_required") and production_scale)):
+        audit=decision.get("promotion_audit")
+        require(isinstance(audit,list),"Every formal round needs promotion_audit, including an explicit empty audit")
+        allowed={"new_claim","revise_claim","observation","keep_semantic","duplicate"}
+        seen=set()
+        for item in audit:
+            require(isinstance(item,dict),"promotion_audit entries must be objects")
+            ids=item.get("semantic_ids",[])
+            require(isinstance(ids,list) and ids and all(isinstance(x,str) and x for x in ids),"Each promotion audit entry needs semantic_ids")
+            require(not seen.intersection(ids),"Each semantic record must have one promotion disposition")
+            seen.update(ids)
+            require(item.get("disposition") in allowed,"Unknown promotion disposition")
+            require(isinstance(item.get("rationale"),str) and item["rationale"].strip(),"Promotion audit rationale is required")
+            require(isinstance(item.get("evidence",[]),list),"Promotion audit evidence must be an array")
+            require(item.get("evidence"),"Promotion audit evidence is required")
+        if inp.get("kind")=="promotion":
+            scope=load(Path(folder)/"input/semantic_records.json")["records"]
+            required={f"{x['seq']}:{x['record_id']}" for x in scope}
+            require(seen==required,"Promotion audit must cover every scoped semantic record exactly once")
     digest=sha(json.dumps({"input":inp,"artifacts":artifacts},sort_keys=True,ensure_ascii=False).encode())
     aliases={}
     cats=decision.get("categories",[])
@@ -756,7 +854,7 @@ def commit(c,folder,pilot=False):
         require(x["id"] not in semantic_ids,"Repeated semantic record id: "+x["id"]);semantic_ids.add(x["id"])
         require(isinstance(x.get("kind"),str) and x["kind"],"Each semantic record needs a non-empty kind")
         require(isinstance(x.get("text"),str),"Each semantic record needs text")
-    changes={"seq":seq,"kind":inp["kind"],"aliases":aliases,"categories":[],"reports":[],"claims":[],"observations":len(obs)}
+    changes={"seq":seq,"kind":inp["kind"],"aliases":aliases,"categories":[],"reports":[],"claims":[],"observations":len(obs),"promotion_audit":decision.get("promotion_audit",[])}
     with c:
         c.execute("BEGIN IMMEDIATE")
         # Idempotency belongs inside the same write lock as the base check.
@@ -781,6 +879,9 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             require(next_row is not None,"All queued threads have already been committed")
             require(inp.get("thread")==next_row["id"],"Use next uncommitted article in queue: "+next_row["id"])
             require(inp.get("question") is None and not inp.get("reports"),"Article input cannot contain a synthesis task")
+        elif inp["kind"]=="promotion":
+            require(inp.get("thread") is None,"Promotion cannot mark an article completed")
+            require(inp.get("phase")=="claim_promotion","Promotion phase marker is required")
         else:
             require(inp.get("thread") is None,"Synthesis cannot mark an article completed")
             require(isinstance(inp.get("question"),str) and inp["question"].strip(),"Synthesis needs a question")
@@ -795,6 +896,10 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
         # Publish one coherent knowledge revision.
         c.execute("INSERT INTO rounds VALUES(?,?,?,?,?,?,?,?,?,?,?)",(seq,inp["kind"],inp.get("thread"),inp.get("task","pilot"),str(folder),json.dumps(inp,ensure_ascii=False),json.dumps(artifacts,ensure_ascii=False),json.dumps(changes,ensure_ascii=False),json.dumps(handoff,ensure_ascii=False),digest,datetime.datetime.now(datetime.timezone.utc).isoformat()))
         cat_write(c,cats,seq,aliases)
+        # Apply the reviewed legacy map once K0 categories exist. This makes
+        # future fresh imports and the current rolling database use the same
+        # explicit Claim-to-category contract.
+        apply_legacy_category_map(c)
         changes["categories"]=[resolve(x["ref"],aliases) for x in cats]
         pending=[]
         report_ids={resolve(x["ref"],aliases) for x in reps if x["ref"].startswith("@")}
@@ -834,9 +939,9 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             for ref in reference_list(x.get("claims",[]),"Observation claims"):
                 cid=resolve(ref,aliases);require(head(c,"claims",cid),"Unknown claim: "+cid)
                 c.execute("INSERT INTO observation_claims VALUES(?,?)",(oid,cid))
-        # Keep exploratory semantic records in a deliberately open JSON
-        # envelope. Stable tables can be populated later after repeated
-        # evidence makes a concept worth promoting.
+        # Open semantic records remain available for new discoveries. The
+        # promotion stage separately records an explicit disposition for each
+        # scoped record, so an open record cannot silently disappear.
         for x in semantic:
             rid=x["id"]
             payload={k:v for k,v in x.items() if k not in ("id","kind","text")}
@@ -848,6 +953,8 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             a=resolve(x["from"],aliases);b=resolve(x["to"],aliases)
             require(head(c,"claims",a) and head(c,"claims",b),"Unknown relation claim")
             c.execute("INSERT INTO relations VALUES(?,?,?,?,?)",(seq,a,b,x["type"],x.get("note","")))
+        if inp["kind"]=="promotion":
+            c.execute("INSERT OR REPLACE INTO meta VALUES(?,?)",("claim_promotion_seq",json.dumps(seq)))
         c.execute("UPDATE rounds SET changes=? WHERE seq=?",(json.dumps(changes,ensure_ascii=False),seq))
         return changes
 def trace(c,ref):
@@ -951,6 +1058,7 @@ def main():
     a=s.add_parser("init");g=a.add_mutually_exclusive_group(required=True);g.add_argument("--repo");g.add_argument("--snapshot")
     for name in ("status","categories"):s.add_parser(name)
     a=s.add_parser("prepare-pilot");a.add_argument("--n",type=int,default=24);a.add_argument("--out",required=True);a.add_argument("--include",action="append",default=[]);a.add_argument("--from-plan");a.add_argument("--previous-run",help="Carry the previous reviewed pilot's category changes and artifacts into this input")
+    a=s.add_parser("prepare-promotion");a.add_argument("--out",required=True);a.add_argument("--from-seq",type=int,default=1);a.add_argument("--to-seq",type=int)
     a=s.add_parser("prepare-round");a.add_argument("--out",required=True);a.add_argument("--thread");a.add_argument("--question");a.add_argument("--reports",nargs="+")
     for name in ("thread","block","legacy","claim","report","trace","observation"):
         a=s.add_parser(name);a.add_argument("id")
@@ -975,6 +1083,7 @@ def main():
         if a.cmd=="status":return status(c)
         if a.cmd=="categories":return categories(c)
         if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
+        if a.cmd=="prepare-promotion":return prepare_promotion(c,a.out,a.from_seq,a.to_seq)
         if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
         if a.cmd=="thread":
             parts=get_thread(c,a.id)
