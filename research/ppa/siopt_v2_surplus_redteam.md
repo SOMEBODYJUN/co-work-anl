@@ -160,3 +160,13 @@ S_\delta<e_{L,\kappa}(\sigma).
 以当前主稿的数学承重，最稳妥的 SIOpt 定位是：**闭凸 distance profiles 上的 sharp one-step performance-estimation 定理，加一个完整覆盖的 skew/triangular 编译器和一个非孤立零集的隐式选择 witness。** 该主线有条件的几何价值，但不能宣称建立了超越常规 PPA/VI/KL/Fejer 文献的普适理论。
 
 若坚持“surplus 是独立新 rate source”，路线 A 是不可省略的核心补强；若不补，路线 B 是最低可接受的收缩。只增加格式、更多线性例子或数值迭代数不能解决这一阻断项。
+
+## 7. 与既有 PPA/VI/KL/Fejér 后端的差异必须收窄
+
+非孤立三角例的“对某个零点不 Fejér”不能作为新的 Fejér 理论。以
+\[
+F(u,z)=(z,z),\quad S=\mathbb R\times\{0\}
+\]
+为例，\(\dist(\cdot,S)\) 每步正好减半，但相对选定零点 \((1,0)\) 的距离可以增加。这只是“到零集的 Fejér 性”和“到一个指定零点的 Fejér 性”不同的显式提醒；准 Fejér、集合值 Fejér、metric-subregular PPA 后端均不会由此自动被超越。该线性算子还不是单调算子，故不能把这个例子当作违反经典 maximal-monotone PPA 结论的反例。
+
+同样，triangular VI 的法向 geometric rate 是一个可直接求解的 resolvent recurrence。它没有 KL 结构，也没有证明 profile 证书能替代 KL/准 Fejér 所需的轨道可和性、函数下降或 cluster-point 论证。稿件必须把差异写成“one-step certificate plus a particular complete compiler”，不能写成统一收敛后端或 KL/Fejér replacement。若要主张超越现有 PPA/VI 文献，最低证据应是同一完整 oracle 和同一根量词下，对一个既有标量/metric-subregular 证书的严格 minimax 比较，而非与人为丢弃 \(\kappa\) 的基线比较。

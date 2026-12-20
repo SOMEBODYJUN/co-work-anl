@@ -690,6 +690,17 @@
 
 由显式 resolvent (NVI-T)，实际比率恒为 (1/2)，故该 surplus-paid branch 在这个完整模型族上取等。若只保留 (L) 而把 (D) 丢掉，得到的同一分支是 (1/\sqrt3)。这说明在至少一个 (S\ne\{0\}) 的全域 VI 上，anchor surplus 不是叙事性余项，而是一个可认证且达到真实比率的严格改进项。
 
+在不使用 (\kappa) 的标量 energy 分支上，(B-bound) 还把严格下降预算从
+
+\[
+ \sigma<\frac{1}{2L^2}
+ \quad\text{提升为}\quad
+ \sigma<\frac{1}{2L^2}+\frac{\delta}{2}.
+ \tag{B-threshold}
+\]
+
+这只是 surplus branch 的阈值；若同时保留 root branch 或 (\kappa)-energy branch，整体阈值仍需取所有有效分支的最小上界。
+
 ### 一条算子级的 affine sharpness family
 
 命题 B 的 sharpness 不必停留在一个数值点。归一化 (lambda=1)，取 (L>0)、(c\in(0,1))，令
