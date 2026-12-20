@@ -711,6 +711,8 @@
  \tag{B-sharp-op}
 \]
 
+Here (I+F) is triangular with diagonal entries (1) and (1+mu>0), so the complete (\lambda=1) resolvent is globally single-valued and covered. The full graph residual identity is (d_S(u,n)=L\|F(u,n)\|).
+
 取图输出 (y=(0,L))。此时
 
 \[
