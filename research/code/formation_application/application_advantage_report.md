@@ -4,21 +4,21 @@ The task is a 100-agent hazardous-zone inspection mission. The scheduler, format
 
 | scenario | arm | success | wrong root | disconnect steps | replans | recovery energy | total energy | H overhead | false rejects |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| open_field_unique_root | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 0.00 | 0.00 |
-| open_field_unique_root | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 0.00 | 0.00 |
-| open_field_unique_root | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 12.80 | 0.00 |
-| narrow_corridor_ambiguity | host_only | 0.500 | 0.500 | 14.00 | 1.00 | 21.00 | 134.62 | 0.00 | 0.00 |
-| narrow_corridor_ambiguity | host_residual | 0.500 | 0.500 | 14.00 | 1.00 | 21.00 | 134.62 | 0.00 | 0.00 |
-| narrow_corridor_ambiguity | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 12.80 | 0.00 |
-| temporary_link_loss | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 0.00 | 0.00 |
-| temporary_link_loss | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 0.00 | 0.00 |
-| temporary_link_loss | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 12.80 | 0.00 |
-| goal_change_unique_root | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 107.11 | 0.00 | 0.00 |
-| goal_change_unique_root | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 107.11 | 0.00 | 0.00 |
-| goal_change_unique_root | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 107.11 | 12.80 | 0.00 |
-| obstacle_detour_ambiguity | host_only | 0.500 | 0.500 | 7.00 | 0.50 | 10.50 | 124.12 | 0.00 | 0.00 |
-| obstacle_detour_ambiguity | host_residual | 0.500 | 0.500 | 7.00 | 0.50 | 10.50 | 124.12 | 0.00 | 0.00 |
-| obstacle_detour_ambiguity | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 113.62 | 12.80 | 0.00 |
+| open_field_unique_root | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| open_field_unique_root | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| open_field_unique_root | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 9.60 | 0.00 |
+| narrow_corridor_ambiguity | host_only | 0.500 | 0.500 | 14.00 | 1.00 | 21.00 | 105.82 | 0.00 | 0.00 |
+| narrow_corridor_ambiguity | host_residual | 0.500 | 0.500 | 14.00 | 1.00 | 21.00 | 105.82 | 0.00 | 0.00 |
+| narrow_corridor_ambiguity | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 9.60 | 0.00 |
+| temporary_link_loss | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| temporary_link_loss | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| temporary_link_loss | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 9.60 | 0.00 |
+| goal_change_unique_root | host_only | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| goal_change_unique_root | host_residual | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 0.00 | 0.00 |
+| goal_change_unique_root | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 9.60 | 0.00 |
+| obstacle_detour_ambiguity | host_only | 0.500 | 0.500 | 7.00 | 0.50 | 10.50 | 95.32 | 0.00 | 0.00 |
+| obstacle_detour_ambiguity | host_residual | 0.500 | 0.500 | 7.00 | 0.50 | 10.50 | 95.32 | 0.00 | 0.00 |
+| obstacle_detour_ambiguity | host_H | 1.000 | 0.000 | 0.00 | 0.00 | 0.00 | 84.82 | 9.60 | 0.00 |
 
 ## Interpretation
 
