@@ -181,3 +181,15 @@ The first milestone is therefore a host-level graph experiment, not a Webots vis
 - DARPA SubT virtual testbed, https://github.com/osrf/subt
 - SubT virtual ground truth, https://github.com/subtchallenge/virtual_ground_truth
 - SubT systems-final ground truth, https://github.com/subtchallenge/systems_finals_ground_truth
+
+## Comparison with the other leading applications
+
+SLAM is not the strongest first application on every criterion.
+
+| Candidate | Host-level failure already documented | Open reproducible host | H-specific risk | Recommended role |
+| --- | --- | --- | --- | --- |
+| AC power flow | Same balance equations admit high-voltage and low-voltage alternative roots. Ordinary residual checks do not identify the safe continuation branch. | MATPOWER, pandapower and VeraGrid, with IEEE cases and continuation references | The safe component must be defined before H can reject an alternative root. Simple voltage limits may solve easy cases. | Strongest first application for a crisp branch certificate and operational interpretation |
+| Pose-graph SLAM | False loop closures can corrupt a back-end graph despite a locally plausible edge and low local residual. | GTSAM, g2o, ORB-SLAM3, EuRoC, TUM-VI, KITTI and SubT assets | Candidate loop-edge streams and the incremental H insertion point require an explicit replay or injection protocol. Robust consistency methods are strong baselines. | Strongest NeurIPS-facing second application, especially when gauge quotient and map recovery are measured |
+| SubT underground exploration | Communication loss, stale maps and disconnected relay routes create mission-level failure costs. | OSRF SubT and SubT ground-truth repositories | Existing hosts expose task and communication decisions more readily than candidate-root data. The H event must be generated and logged without hand-written branches. | Mission-level extension after a host-level certificate is established |
+
+Therefore the SLAM paper should not claim that H is the best solution for all nonlinear systems. Its defensible value is narrower and sharper: **a gauge-aware, auditable branch certificate for ambiguous loop-closure updates whose local residual is acceptable but whose global map branch is unsafe**. AC power flow remains the cleaner primary validation of branch identity. SLAM provides the richer NeurIPS application when the controlled backend experiment demonstrates an incremental gain over the host's own consistency checks.
