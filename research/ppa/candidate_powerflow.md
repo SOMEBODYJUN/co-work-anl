@@ -105,7 +105,10 @@ alternative. A low-voltage operating point can trigger reactive support, load
 shedding, emergency redispatch or a false voltage-stability conclusion even though
 the equation residual is essentially zero.
 
-The witness can be reproduced without a simulator:
+The witness can be reproduced without a simulator. The repository includes an
+analytic Newton script at
+[`research/code/powerflow_branch/two_bus_branch_witness.py`](../code/powerflow_branch/two_bus_branch_witness.py),
+which prints both roots and their residuals:
 
 ```python
 import numpy as np
