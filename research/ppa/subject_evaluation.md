@@ -125,3 +125,7 @@ A new file `research/code/formation_application/swarm_mission_ab.py` was inspect
 The harness currently runs only ten seeds per parameter tuple, uses a repository-local nominal controller, and computes graph components with nested Python pair loops on every step. The attempted 480-trial sweep did not finish within 120 seconds on the review host. These are implementation defects, not evidence against the H mechanism, but the output must not be reported as a large-swarm engineering result until they are fixed.
 
 The public-host note selects CrazyChoir as the primary candidate because it provides a ROS 2/Webots path and a published 30-Crazyflie Webots precedent. That selection is a preparation step. It does not count as G2 until the repository pins a commit, launches the host, records its nominal commands and runs the same seed through host, residual-only and host-plus-H arms.
+
+### Public-host selection correction
+
+The CrazyChoir repository's documented Webots launch starts four Crazyflies and requires ROS 2 Foxy. Its workshop paper gives a 30-agent precedent, but that precedent is not a runnable 50/100-agent upstream baseline. Crazyswarm2 is a stronger public host when Webots is not a hard requirement: it is MIT-licensed, has a maintained ROS 2 simulation backend using the Crazyflie firmware in software-in-the-loop, and reads robot count and initial poses from `crazyflies.yaml`. Either choice must be pinned to a commit and executed before G2 can change status.
