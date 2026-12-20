@@ -28,7 +28,7 @@ touch "$XAUTHORITY"
 xauth -f "$XAUTHORITY" add "$DISPLAY" . "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 od -An -N4 -tx1 /dev/urandom | tr -d ' \n' > "$XDG_RUNTIME_DIR/password"
 tigervncpasswd -f < "$XDG_RUNTIME_DIR/password" > "$XDG_RUNTIME_DIR/vnc-password"
-firefox_profile_root="$HOME/.mozilla/firefox"
+firefox_profile_root="${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox"
 firefox_profile=
 firefox_profile_name=
 if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
