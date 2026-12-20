@@ -77,7 +77,11 @@ case "${1:-}" in
       fi
     fi
     profile_args=()
-    if [[ -r "$runtime/browser-profile" ]]; then
+    if [[ -r "$runtime/browser-profile-name" ]]; then
+      profile_name=$(<"$runtime/browser-profile-name")
+      [[ -n "$profile_name" && "$profile_name" != *$'\n'* ]] || exit 1
+      profile_args=(-P "$profile_name")
+    elif [[ -r "$runtime/browser-profile" ]]; then
       profile=$(<"$runtime/browser-profile")
       [[ "$profile" == /* && "$profile" != *$'\n'* ]] || exit 1
       profile_args=(-profile "$profile")

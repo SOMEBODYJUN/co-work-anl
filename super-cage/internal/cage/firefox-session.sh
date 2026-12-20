@@ -30,7 +30,9 @@ od -An -N4 -tx1 /dev/urandom | tr -d ' \n' > "$XDG_RUNTIME_DIR/password"
 tigervncpasswd -f < "$XDG_RUNTIME_DIR/password" > "$XDG_RUNTIME_DIR/vnc-password"
 firefox_profile_root="$HOME/.mozilla/firefox"
 firefox_profile=
+firefox_profile_name=
 if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
+  firefox_profile_name=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Name" {name=$2} selected && $1 == "Path" {print name; exit}' "$firefox_profile_root/profiles.ini")
   firefox_profile_path=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print $2; exit}' "$firefox_profile_root/profiles.ini")
   if [[ -n "$firefox_profile_path" ]]; then
     if [[ "$firefox_profile_path" = /* ]]; then firefox_profile="$firefox_profile_path"; else firefox_profile="$firefox_profile_root/$firefox_profile_path"; fi
@@ -40,6 +42,12 @@ if [[ -z "$firefox_profile" ]]; then firefox_profile="$firefox_profile_root/cage
 mkdir -p "$firefox_profile"
 printf '%s\n' "$firefox_profile" > "$XDG_RUNTIME_DIR/browser-profile"
 chmod 0600 "$XDG_RUNTIME_DIR/browser-profile"
+if [[ -n "$firefox_profile_name" && "$firefox_profile_name" != *$'\n'* ]]; then
+  printf '%s\n' "$firefox_profile_name" > "$XDG_RUNTIME_DIR/browser-profile-name"
+  chmod 0600 "$XDG_RUNTIME_DIR/browser-profile-name"
+else
+  rm -f "$XDG_RUNTIME_DIR/browser-profile-name"
+fi
 firefox_language="${CAGE_LANGUAGE:-en-US}"
 if [[ ! "$firefox_language" =~ ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$ ]]; then firefox_language=en-US; fi
 firefox_prefs="$firefox_profile/user.js"
