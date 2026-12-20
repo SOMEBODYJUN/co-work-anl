@@ -16,7 +16,9 @@ Let u,v ∈ Rᵈ, let B ∈ Rᵈˣᵈ be an empirical cross-covariance or cross-
 
 and choose a common bound a satisfying
 
-    ‖Σ_j w_ij d_ij d_ijᵀ‖ ≤ a       for i=1,2.
+    Σ_j w_ij ‖d_ij‖² ≤ a       for i=1,2.
+
+This sum bound controls the Hessian uniformly, including when the Fourier directions are not orthogonal. For the scalar or orthogonal-coordinate instance below it is attained exactly.
 
 Then φ_i(0)=0, φ_i≥0, ∇φ_i(0)=0, and
 
