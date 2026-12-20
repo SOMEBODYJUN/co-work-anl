@@ -163,7 +163,7 @@ T(\rho)=
 
 本文件中的主要外部事实来自 SIAM 或 INFORMS 官方页面、开放预印本和正式会议页面。仓库内的逐项对照仍见 `research/LITERATURE.md`、`research/novelty/DD1_PRIOR_ART_2026-11-20.md`、`research/audit/PPA_NEXT_STAGE_2026-11-17.md` 以及 `research/canonical/generalized_ppa_modulus.md`。内部 Claim 的 `derived-checked` 状态不等于外部首创性已认证。
 
-## v2 SIOPT 价值故事复核（2026-??）
+## v2 SIOPT 价值故事复核
 
 当前 `siopt_distance_profile_v2/main.tex` 的安全主张边界、`D\ge\delta Q` 与同 `\kappa` 分支的比较条件、以及 triangular VI 的 non-Fejér/selection-law 逐句建议，见 [`siopt_value_story_literature_review.md`](siopt_value_story_literature_review.md)。核心裁决如下。
 
