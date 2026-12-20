@@ -52,7 +52,10 @@ class TestPacket(unittest.TestCase):
         return run
 
     def write_artifacts(self, run, decision):
-        (run / "research.md").write_text(f"CURRENT_RESEARCH_SECRET::{run.name}", encoding="utf-8")
+        research = f"CURRENT_RESEARCH_SECRET::{run.name}"
+        if k.load(run / "input.json").get("kind") != "pilot":
+            research += "\n<!-- research-complete -->\n"
+        (run / "research.md").write_text(research, encoding="utf-8")
         (run / "review.md").write_text("Synthetic review fixture only", encoding="utf-8")
         k.save(run / "decision.json", decision)
 
@@ -238,6 +241,19 @@ class TestPacket(unittest.TestCase):
         inputs["base"] = 0
         k.save(run / "input.json", inputs)
         (run / "research.md").write_text("# checkpoint\n<!-- research-in-progress -->\n")
+        with self.assertRaisesRegex(ValueError, "still marked in-progress"):
+            self.build(run, "review", "formal")
+        self.assertFalse((run / "packets/review").exists())
+
+    def test_formal_review_rejects_both_research_markers(self):
+        run = self.prepare_pilot("formal-both-markers")
+        inputs = k.load(run / "input.json")
+        inputs["kind"] = "article"
+        inputs["base"] = 0
+        k.save(run / "input.json", inputs)
+        (run / "research.md").write_text(
+            "# checkpoint\n<!-- research-in-progress -->\nbody\n<!-- research-complete -->\n",
+            encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "still marked in-progress"):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())

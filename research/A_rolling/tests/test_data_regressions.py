@@ -40,7 +40,10 @@ class StorageRegressionTests(unittest.TestCase):
 
     def write(self,path,decision,files=None):
         for name in ("research.md","review.md"):
-            (path/name).write_text("SYNTHETIC STORAGE FIXTURE: "+name,encoding="utf-8")
+            body="SYNTHETIC STORAGE FIXTURE: "+name
+            if name=="research.md" and k.load(path/"input.json").get("kind")!="pilot":
+                body += "\n<!-- research-complete -->\n"
+            (path/name).write_text(body,encoding="utf-8")
         k.save(path/"decision.json",decision)
         for name,body in (files or {}).items():
             f=path/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")

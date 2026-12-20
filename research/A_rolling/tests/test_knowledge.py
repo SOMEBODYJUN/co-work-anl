@@ -5,7 +5,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import knowledge as k
 def write_run(path,decision,pilot=False,report_files=None):
     for f in ("research.md","review.md"):
-        p=path/f;p.parent.mkdir(parents=True,exist_ok=True);p.write_text("SYNTHETIC TEST ONLY: "+f,encoding="utf-8")
+        p=path/f;p.parent.mkdir(parents=True,exist_ok=True)
+        body="SYNTHETIC TEST ONLY: "+f
+        if f=="research.md" and not pilot:
+            body += "\n<!-- research-complete -->\n"
+        p.write_text(body,encoding="utf-8")
     k.save(path/"decision.json",decision)
     for name,text in (report_files or {}).items():
         p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding="utf-8")

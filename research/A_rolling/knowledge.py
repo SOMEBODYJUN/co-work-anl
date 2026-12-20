@@ -816,6 +816,14 @@ def read_artifacts(folder):
             normalized=artifact_name(folder,name)
             data[normalized]=(folder/normalized).read_text(encoding="utf-8")
     return data
+
+def validate_formal_research_marker(text):
+    """Formal rounds must have one terminal marker and no open checkpoint."""
+    require("<!-- research-in-progress -->" not in text,
+            "Research still contains an in-progress marker")
+    require(text.count("<!-- research-complete -->")==1,
+            "Research must contain exactly one research-complete marker")
+
 def commit(c,folder,pilot=False):
     folder=Path(folder).resolve();inp=load(folder/"input.json")
     require(isinstance(inp,dict),"input.json must contain an object")
@@ -830,6 +838,8 @@ def commit(c,folder,pilot=False):
         require(type(inp.get("seq")) is int and inp["base"]>=0 and inp["seq"]==inp["base"]+1,"Formal seq must equal base + 1")
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
+    if not pilot:
+        validate_formal_research_marker(artifacts["research.md"])
     decision=json.loads(artifacts["decision.json"])
     # A decision belongs to the prepared round.  Older agents occasionally
     # copied promotion metadata into an article decision, which made the

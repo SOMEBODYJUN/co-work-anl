@@ -1,0 +1,33 @@
+{
+  "round": "K000055",
+  "seat": "research",
+  "status": "stopped",
+  "canonical_file": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000055/research.md",
+  "marker_counts_observed": {
+    "research-in-progress": 1,
+    "research-complete": 1
+  },
+  "marker_lines_observed": {
+    "research-in-progress": [9],
+    "research-complete": [62]
+  },
+  "required_counts": {
+    "research-in-progress": 0,
+    "research-complete": 1
+  },
+  "failure": "Completion marker was appended while the in-progress marker was retained. The required replacement transition was not executed.",
+  "last_write_command": "cat >> .../K000055/research.md <<'EOF' ... <!-- research-complete --> ... EOF",
+  "last_inspection_command": "grep -n '<!-- research-' .../K000055/research.md && wc -l -c .../K000055/research.md && tail -n 20 .../K000055/research.md",
+  "diagnostic_scope": {
+    "research_md_modified": false,
+    "review_written": false,
+    "decision_written": false,
+    "database_changed": false,
+    "git_changed": false
+  },
+  "reason_completion_was_appended": "The final delivery used an append write and no subsequent replacement or marker-removal write was run.",
+  "artifacts": [
+    "diagnostics/marker_lifecycle.md",
+    "diagnostics/marker_lifecycle.json"
+  ]
+}

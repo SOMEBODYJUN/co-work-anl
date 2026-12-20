@@ -159,6 +159,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         research_text = read_text(research_artifact)
         if "<!-- research-in-progress -->" in research_text:
             raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
+        if research_text.count("<!-- research-complete -->") != 1:
+            raise ValueError("Research must contain exactly one <!-- research-complete --> marker before Review dispatch")
 
     common_prompt = module_root / "prompts/common.md"
     role_prompt = prompt_path(stage, role, module_root)
