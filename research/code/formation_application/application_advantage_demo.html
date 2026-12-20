@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>同一条任务，两个分支</title>
+<style>
+/*
+  Illustration plan
+  Place: a warm late-afternoon disaster zone, viewed as a clean editorial map.
+  Story: one hundred search-and-rescue agents enter through a narrow corridor,
+  find a survivor beacon, deliver medical supplies, then return as one connected
+  sensing graph. The left host accepts a locally plausible detached branch. The
+  right host adds H and rejects it before execution.
+  Palette: paper #f7f0df, deep ink #17324d, teal #2b7a70, coral #e97865,
+  gold #f2b84b, sage #9ac7ad, sky #d9e8e4, rose #f5d7d0.
+  Layers: paper, map grid, hazard blocks, corridor, route, agent swarm, beacon,
+  command labels, metric cards. Agents touch the route band and cast soft shadows.
+*/
+:root {
+  --paper: #f7f0df;
+  --ink: #17324d;
+  --muted: #6b7580;
+  --line: #d8cdb8;
+  --left: #df705f;
+  --left-deep: #a84f4b;
+  --right: #2b7a70;
+  --right-bright: #63aa8c;
+  --gold: #f2b84b;
+  --sky: #d9e8e4;
+  --rose: #f5d7d0;
+  --white: #fffdf7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.page { max-width: 1480px; margin: 0 auto; padding: 38px 42px 28px; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.brand { font: 700 13px/1.2 "IBM Plex Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+.issue { color: var(--muted); font: 600 12px/1.4 "IBM Plex Mono", monospace; letter-spacing: .08em; }
+h1 { margin: 20px 0 8px; max-width: 900px; font-size: clamp(32px, 5vw, 72px); line-height: .98; letter-spacing: -.055em; font-weight: 800; }
+.subtitle { margin: 0; max-width: 780px; color: #506071; font-size: 18px; line-height: 1.5; }
+.rule { height: 1px; background: var(--ink); opacity: .24; margin: 26px 0 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 18px; font-size: 13px; color: #4e5a65; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 11px; height: 11px; display: inline-block; border-radius: 50%; }
+.dot.left { background: var(--left); } .dot.right { background: var(--right); }
+.dot.gold { background: var(--gold); }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 28px rgba(23,50,77,.06); }
+.panel-head { padding: 17px 20px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+.panel h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.panel-kicker { font: 700 11px/1.2 "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+.panel.left .panel-kicker { color: var(--left-deep); } .panel.right .panel-kicker { color: var(--right); }
+.scene-wrap { position: relative; padding: 12px; }
+.scene { width: 100%; display: block; border-radius: 14px; background: var(--sky); }
+.scene text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.status { min-height: 51px; display: flex; align-items: center; gap: 12px; padding: 12px 20px 16px; font-size: 14px; line-height: 1.35; }
+.status-bullet { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+.panel.left .status-bullet { background: var(--left); } .panel.right .status-bullet { background: var(--right-bright); }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 20px 20px; }
+.metric { padding: 10px 10px 8px; background: #fbf8ef; border: 1px solid #e7ddca; border-radius: 11px; }
+.metric b { display: block; font: 700 18px/1.1 "IBM Plex Mono", monospace; }
+.metric small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.timeline { margin-top: 24px; padding: 17px 20px; background: rgba(255,253,247,.78); border: 1px solid var(--line); border-radius: 16px; }
+.timeline-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.timeline-title { font-weight: 750; font-size: 14px; }
+.timeline-note { color: var(--muted); font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin-top: 13px; }
+button { border: 1px solid var(--ink); background: var(--ink); color: white; border-radius: 999px; padding: 8px 16px; cursor: pointer; font: 700 13px/1 Inter, sans-serif; }
+button.secondary { background: transparent; color: var(--ink); }
+input[type=range] { accent-color: var(--right); min-width: 150px; }
+.stage-label { font: 700 11px/1 "IBM Plex Mono", monospace; letter-spacing: .11em; text-transform: uppercase; }
+.annotation { position: absolute; top: 22px; left: 24px; padding: 7px 10px; border-radius: 8px; background: rgba(255,253,247,.93); border: 1px solid rgba(23,50,77,.15); font-size: 12px; font-weight: 750; pointer-events: none; opacity: 0; transform: translateY(-5px); transition: opacity .2s ease, transform .2s ease; }
+.annotation.show { opacity: 1; transform: translateY(0); }
+.footer { margin-top: 24px; display: flex; justify-content: space-between; gap: 20px; color: #687581; font: 600 11px/1.4 "IBM Plex Mono", monospace; letter-spacing: .035em; }
+@media (max-width: 980px) { .page { padding: 24px 16px; } .panels { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div>
+      <div class="brand">FIELD LAB · RESCUE SYSTEMS</div>
+      <h1>同一条任务，两个分支。</h1>
+      <p class="subtitle">灾区生命搜索与医疗投送。调度器和编队控制器完全相同，只改变候选根的接受规则。</p>
+    </div>
+    <div class="issue">CASE 07<br>BRANCH CERTIFICATION<br>100 AGENTS</div>
+  </header>
+  <div class="rule"></div>
+  <div class="legend" aria-label="图例">
+    <span><i class="dot left"></i>原始 host · 局部残差通过就执行</span>
+    <span><i class="dot right"></i>host + H · 执行前检查全局分支</span>
+    <span><i class="dot gold"></i>救援信标 / 医疗物资</span>
+  </div>
+
+  <section class="panels" aria-label="任务对照动画">
+    <article class="panel left">
+      <div class="panel-head"><h2>原始 host</h2><div class="panel-kicker">LOCAL ACCEPTANCE</div></div>
+      <div class="scene-wrap">
+        <div class="annotation" id="leftAnnotation">同残差双根 · 选择了 detached branch</div>
+        <svg class="scene" id="leftScene" viewBox="0 0 640 420" role="img" aria-label="原始 host 的灾区搜索任务动画">
+          <defs>
+            <pattern id="gridL" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#c3d9d4" stroke-width="1" opacity=".55"/></pattern>
+            <filter id="shadowL" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+          <rect width="640" height="420" fill="#d9e8e4"/><rect width="640" height="420" fill="url(#gridL)"/>
+          <path d="M28 355 C172 332 188 240 304 224 S455 171 612 62" fill="none" stroke="#fffdf7" stroke-width="36" opacity=".72"/>
+          <path d="M28 355 C172 332 188 240 304 224 S455 171 612 62" fill="none" stroke="#f2b84b" stroke-width="2" stroke-dasharray="8 7"/>
+          <g fill="#f5d7d0" stroke="#a84f4b" stroke-width="2">
+            <rect x="226" y="56" width="86" height="92" rx="12"/><rect x="348" y="262" width="106" height="75" rx="12"/>
+          </g>
+          <g fill="#a84f4b" opacity=".18"><path d="M240 75h58v12h-58zM240 97h42v12h-42z"/><path d="M364 282h74v12h-74zM364 304h46v12h-46z"/></g>
+          <g id="leftLinks" fill="none" stroke="#df705f" stroke-width="1.4" opacity=".28"></g>
+          <g id="leftAgents"></g>
+          <g id="leftBeacon"><circle cx="548" cy="90" r="18" fill="#f2b84b" opacity=".2"/><circle cx="548" cy="90" r="8" fill="#f2b84b"/><path d="M548 67v-10M525 90h-10M571 90h10" stroke="#a86b2d" stroke-width="2"/><text x="565" y="85" fill="#a86b2d" font-size="11" font-weight="700">SURVIVOR</text></g>
+          <g id="leftPackage" opacity="0"><rect x="530" y="116" width="26" height="19" rx="4" fill="#df705f"/><path d="M530 125h26" stroke="#fffdf7" stroke-width="2"/></g>
+          <g transform="translate(26 28)"><rect width="146" height="26" rx="8" fill="#fffdf7" opacity=".92"/><text x="12" y="17" class="stage-label" fill="#a84f4b">MISSION · SEARCH / DROP</text></g>
+          <text id="leftStage" x="30" y="393" class="stage-label" fill="#a84f4b">TRANSIT TO SECTOR 01</text>
+        </svg>
+      </div>
+      <div class="status"><span class="status-bullet"></span><span id="leftStatus">编队沿走廊前进，等待进入搜索区。</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="leftConn">1</b><small>通信组件</small></div>
+        <div class="metric"><b id="leftCoverage">0%</b><small>搜索覆盖</small></div>
+        <div class="metric"><b id="leftReplan">0</b><small>重规划</small></div>
+        <div class="metric"><b id="leftEnergy">0</b><small>恢复能耗</small></div>
+      </div>
+    </article>
+
+    <article class="panel right">
+      <div class="panel-head"><h2>host + H 认证</h2><div class="panel-kicker">GLOBAL BRANCH CHECK</div></div>
+      <div class="scene-wrap">
+        <div class="annotation" id="rightAnnotation">H · REJECT DETACHED ROOT</div>
+        <svg class="scene" id="rightScene" viewBox="0 0 640 420" role="img" aria-label="host 加 H 认证的灾区搜索任务动画">
+          <defs>
+            <pattern id="gridR" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#c3d9d4" stroke-width="1" opacity=".55"/></pattern>
+            <filter id="shadowR" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+          <rect width="640" height="420" fill="#d9e8e4"/><rect width="640" height="420" fill="url(#gridR)"/>
+          <path d="M28 355 C172 332 188 240 304 224 S455 171 612 62" fill="none" stroke="#fffdf7" stroke-width="36" opacity=".72"/>
+          <path d="M28 355 C172 332 188 240 304 224 S455 171 612 62" fill="none" stroke="#f2b84b" stroke-width="2" stroke-dasharray="8 7"/>
+          <g fill="#f5d7d0" stroke="#a84f4b" stroke-width="2">
+            <rect x="226" y="56" width="86" height="92" rx="12"/><rect x="348" y="262" width="106" height="75" rx="12"/>
+          </g>
+          <g fill="#a84f4b" opacity=".18"><path d="M240 75h58v12h-58zM240 97h42v12h-42z"/><path d="M364 282h74v12h-74zM364 304h46v12h-46z"/></g>
+          <g id="rightLinks" fill="none" stroke="#2b7a70" stroke-width="1.4" opacity=".32"></g>
+          <g id="rightAgents"></g>
+          <g id="rightBeacon"><circle cx="548" cy="90" r="18" fill="#f2b84b" opacity=".2"/><circle cx="548" cy="90" r="8" fill="#f2b84b"/><path d="M548 67v-10M525 90h-10M571 90h10" stroke="#a86b2d" stroke-width="2"/><text x="565" y="85" fill="#a86b2d" font-size="11" font-weight="700">SURVIVOR</text></g>
+          <g id="rightPackage" opacity="0"><rect x="530" y="116" width="26" height="19" rx="4" fill="#2b7a70"/><path d="M530 125h26" stroke="#fffdf7" stroke-width="2"/></g>
+          <g id="hShield" opacity="0"><circle cx="300" cy="218" r="55" fill="#2b7a70" opacity=".08" stroke="#2b7a70" stroke-width="2" stroke-dasharray="5 6"/><text x="277" y="218" fill="#2b7a70" font-size="18" font-weight="800">H</text><text x="267" y="237" fill="#2b7a70" font-size="10" font-weight="700">CERTIFY</text></g>
+          <g transform="translate(26 28)"><rect width="176" height="26" rx="8" fill="#fffdf7" opacity=".92"/><text x="12" y="17" class="stage-label" fill="#2b7a70">MISSION · SEARCH / DROP</text></g>
+          <text id="rightStage" x="30" y="393" class="stage-label" fill="#2b7a70">TRANSIT TO SECTOR 01</text>
+        </svg>
+      </div>
+      <div class="status"><span class="status-bullet"></span><span id="rightStatus">编队沿走廊前进，等待进入搜索区。</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="rightConn">1</b><small>通信组件</small></div>
+        <div class="metric"><b id="rightCoverage">0%</b><small>搜索覆盖</small></div>
+        <div class="metric"><b id="rightReplan">0</b><small>重规划</small></div>
+        <div class="metric"><b id="rightEnergy">0</b><small>恢复能耗</small></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="timeline">
+    <div class="timeline-row"><div class="timeline-title">一条因果链</div><div class="timeline-note" id="timelineNote">同一 host · 同一任务 · 同一故障</div></div>
+    <div class="controls">
+      <button id="play">暂停</button><button class="secondary" id="restart">重新播放</button>
+      <label for="speed">速度</label><input id="speed" type="range" min="0.4" max="2.2" step="0.1" value="1" />
+      <span id="speedLabel">1.0×</span>
+    </div>
+  </section>
+  <footer class="footer"><span>FIELD LAB / APPLICATION PROOF</span><span>动画说明机制链，实验数值见配套报告</span></footer>
+</main>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const colors = { left: '#df705f', right: '#2b7a70', ink: '#17324d', white: '#fffdf7', gold: '#f2b84b' };
+  const count = 42;
+  const agents = [];
+  const make = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+    parent.appendChild(el);
+    return el;
+  };
+  const leftGroup = document.getElementById('leftAgents');
+  const rightGroup = document.getElementById('rightAgents');
+  const leftLinks = document.getElementById('leftLinks');
+  const rightLinks = document.getElementById('rightLinks');
+  for (let i = 0; i < count; i += 1) {
+    const row = Math.floor(i / 7), col = i % 7;
+    const base = { x: 38 + col * 14, y: 342 + row * 10 };
+    const left = make('g', {}, leftGroup);
+    const right = make('g', {}, rightGroup);
+    make('ellipse', { cx: 0, cy: 5, rx: 5.5, ry: 2.5, fill: '#17324d', opacity: .13, filter: 'url(#shadowL)' }, left);
+    make('circle', { cx: 0, cy: 0, r: 4.8, fill: colors.left, stroke: colors.white, 'stroke-width': 1.2 }, left);
+    make('path', { d: 'M-3-1L0-4L3-1', fill: 'none', stroke: colors.white, 'stroke-width': 1, opacity: .85 }, left);
+    make('ellipse', { cx: 0, cy: 5, rx: 5.5, ry: 2.5, fill: '#17324d', opacity: .13, filter: 'url(#shadowR)' }, right);
+    make('circle', { cx: 0, cy: 0, r: 4.8, fill: colors.right, stroke: colors.white, 'stroke-width': 1.2 }, right);
+    make('path', { d: 'M-3-1L0-4L3-1', fill: 'none', stroke: colors.white, 'stroke-width': 1, opacity: .85 }, right);
+    agents.push({ base, left, right });
+  }
+  const controls = {
+    leftStage: document.getElementById('leftStage'), rightStage: document.getElementById('rightStage'),
+    leftStatus: document.getElementById('leftStatus'), rightStatus: document.getElementById('rightStatus'),
+    leftConn: document.getElementById('leftConn'), rightConn: document.getElementById('rightConn'),
+    leftCoverage: document.getElementById('leftCoverage'), rightCoverage: document.getElementById('rightCoverage'),
+    leftReplan: document.getElementById('leftReplan'), rightReplan: document.getElementById('rightReplan'),
+    leftEnergy: document.getElementById('leftEnergy'), rightEnergy: document.getElementById('rightEnergy'),
+    leftPackage: document.getElementById('leftPackage'), rightPackage: document.getElementById('rightPackage'),
+    hShield: document.getElementById('hShield'), leftAnnotation: document.getElementById('leftAnnotation'), rightAnnotation: document.getElementById('rightAnnotation'),
+    timelineNote: document.getElementById('timelineNote')
+  };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const smooth = x => x * x * (3 - 2 * x);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function basePath(t, base) {
+    const u = smooth(clamp(t / .42, 0, 1));
+    const x = lerp(base.x, 272 + (base.x - 80) * .11, u);
+    const y = lerp(base.y, 230 + (base.y - 325) * .08, u);
+    return [x, y];
+  }
+  function survivorPath(t, base) {
+    const u = smooth(clamp((t - .54) / .46, 0, 1));
+    const start = basePath(.42, base);
+    const x = lerp(start[0], 525 + ((base.x % 28) - 14) * .7, u);
+    const y = lerp(start[1], 96 + ((base.y % 22) - 11) * .7, u);
+    return [x, y];
+  }
+  function updateLinks(group, points, color, broken) {
+    group.replaceChildren();
+    const step = 3;
+    for (let i = 0; i < points.length - step; i += step) {
+      const a = points[i], b = points[i + step];
+      const separated = broken && ((i < points.length / 2 && a[1] < 205) || (i >= points.length / 2 && a[1] > 250));
+      if (separated) continue;
+      make('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, 'stroke-width': 1.2, opacity: .28 }, group);
+    }
+  }
+  function setMetric(el, value) { el.textContent = value; }
+  function render(t) {
+    const event = t >= .34 && t < .54;
+    const failed = t >= .60;
+    const rightDone = t >= .78;
+    const leftPoints = [], rightPoints = [];
+    agents.forEach((agent, i) => {
+      const [bx, by] = basePath(t, agent.base);
+      let lx = bx, ly = by;
+      if (t >= .34) {
+        const s = smooth(clamp((t - .34) / .22, 0, 1));
+        const sign = i < count / 2 ? -1 : 1;
+        lx += sign * 108 * s;
+        ly += sign * 70 * s;
+      }
+      if (t >= .54) {
+        const u = smooth(clamp((t - .54) / .46, 0, 1));
+        lx = lerp(lx, 525 + ((agent.base.x % 28) - 14) * .7, u);
+        ly = lerp(ly, 96 + ((agent.base.y % 22) - 11) * .7, u);
+      }
+      const [rx, ry] = t < .54 ? [bx, by] : survivorPath(t, agent.base);
+      agent.left.setAttribute('transform', `translate(${lx.toFixed(2)} ${ly.toFixed(2)})`);
+      agent.right.setAttribute('transform', `translate(${rx.toFixed(2)} ${ry.toFixed(2)})`);
+      agent.left.style.opacity = failed && i % 5 === 0 ? .35 : 1;
+      agent.right.style.opacity = 1;
+      leftPoints.push([lx, ly]); rightPoints.push([rx, ry]);
+    });
+    updateLinks(leftLinks, leftPoints, colors.left, event || failed);
+    updateLinks(rightLinks, rightPoints, colors.right, false);
+    controls.leftPackage.style.opacity = failed ? 0 : (t > .72 ? 1 : 0);
+    controls.rightPackage.style.opacity = rightDone ? 1 : 0;
+    controls.hShield.style.opacity = event ? 1 : 0;
+    controls.leftAnnotation.classList.toggle('show', event);
+    controls.rightAnnotation.classList.toggle('show', event);
+    if (t < .34) {
+      controls.leftStage.textContent = controls.rightStage.textContent = 'TRANSIT TO SECTOR 01';
+      controls.leftStatus.textContent = controls.rightStatus.textContent = '同一 host 命令，编队沿走廊前进。';
+      controls.timelineNote.textContent = '同一 host · 同一任务 · 同一故障';
+    } else if (t < .54) {
+      controls.leftStage.textContent = 'LOCAL RESIDUAL PASSED';
+      controls.rightStage.textContent = 'H CHECKS GLOBAL BRANCH';
+      controls.leftStatus.textContent = '局部残差通过，detached branch 被执行。';
+      controls.rightStatus.textContent = 'H 拒绝 detached branch，回退到 connected root。';
+      controls.timelineNote.textContent = '关键瞬间 · 局部信息相同，全局分支不同';
+    } else if (t < .78) {
+      controls.leftStage.textContent = 'SEARCH GRAPH LOST';
+      controls.rightStage.textContent = 'SEARCH SECTOR 04';
+      controls.leftStatus.textContent = '编队分裂，救援信标失联，任务进入恢复。';
+      controls.rightStatus.textContent = '通信图保持连通，搜索队抵达生命信标。';
+      controls.timelineNote.textContent = '错误根造成任务后果 · H 阻止后果发生';
+    } else {
+      controls.leftStage.textContent = 'MISSION FAILED';
+      controls.rightStage.textContent = 'MEDICAL DROP COMPLETE';
+      controls.leftStatus.textContent = '目标区漏检，医疗投送失败。';
+      controls.rightStatus.textContent = '医疗物资已投送，编队保持一体返回。';
+      controls.timelineNote.textContent = '同一任务 · 两个结局';
+    }
+    setMetric(controls.leftConn, failed ? '2' : '1');
+    setMetric(controls.rightConn, '1');
+    setMetric(controls.leftCoverage, failed ? '62%' : `${Math.round(t * 48)}%`);
+    setMetric(controls.rightCoverage, rightDone ? '100%' : `${Math.round(t * 78)}%`);
+    setMetric(controls.leftReplan, failed ? '1' : '0');
+    setMetric(controls.rightReplan, '0');
+    setMetric(controls.leftEnergy, failed ? '21' : '0');
+    setMetric(controls.rightEnergy, '0');
+  }
+  let playing = true, phase = 0, last = performance.now(), speed = 1;
+  const play = document.getElementById('play');
+  const restart = document.getElementById('restart');
+  const speedInput = document.getElementById('speed');
+  const speedLabel = document.getElementById('speedLabel');
+  play.addEventListener('click', () => { playing = !playing; play.textContent = playing ? '暂停' : '播放'; });
+  restart.addEventListener('click', () => { phase = 0; playing = true; play.textContent = '暂停'; render(phase); });
+  speedInput.addEventListener('input', () => { speed = Number(speedInput.value); speedLabel.textContent = `${speed.toFixed(1)}×`; });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) playing = false;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    if (playing) { phase += dt / 24000 * speed; if (phase >= 1) phase = 0; }
+    render(phase); requestAnimationFrame(frame);
+  }
+  render(0); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
