@@ -32,6 +32,7 @@ https://github.com/cyberbotics/webots
 确认 Webots 能启动后，打开
 
 ```text
+research/code/webots_formation_ab/worlds/formation_ab_story.wbt
 research/code/webots_formation_ab/worlds/formation_ab.wbt
 ```
 
@@ -48,7 +49,11 @@ python research/code/siopt_distance_profile_v2/verify.py
 
 保存终端输出和 `research/code/formation_application/paired_ab_results.json`。
 
-## 再跑 Webots
+## 先跑三联屏故事场景
+
+先打开 `formation_ab_story.wbt`。这个场景必须同时展示三块面板。红色是 residual-only 错误根，绿色是 graph guard 连通根，蓝色是 H-validator 通过根。保存 `formation_story_results.json` 和截图。
+
+## 再跑 Webots 审计场景
 
 在 Webots 中运行 `formation_ab.wbt`。控制器目录已经在仓库中
 
