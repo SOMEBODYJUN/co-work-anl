@@ -39,6 +39,15 @@ if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
   fi
 fi
 if [[ -z "$firefox_profile" ]]; then firefox_profile="$firefox_profile_root/cage.default"; fi
+if [[ ! -r "$firefox_profile_root/profiles.ini" ]]; then
+  mkdir -p "$firefox_profile_root"
+  {
+    printf '[General]\nStartWithLastProfile=1\nVersion=2\n\n'
+    printf '[Profile0]\nName=cage\nIsRelative=0\nPath=%s\nDefault=1\n' "$firefox_profile"
+  } > "$firefox_profile_root/profiles.ini"
+  chmod 0600 "$firefox_profile_root/profiles.ini"
+  firefox_profile_name=cage
+fi
 mkdir -p "$firefox_profile"
 printf '%s\n' "$firefox_profile" > "$XDG_RUNTIME_DIR/browser-profile"
 chmod 0600 "$XDG_RUNTIME_DIR/browser-profile"
