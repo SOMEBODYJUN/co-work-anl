@@ -836,7 +836,7 @@ Here (I+F) is triangular with diagonal entries (1) and (1+mu>0), so the complete
 若
 
 \[
- 0<\sigma Q<1,\qquad r<1,\qquad L\le T,
+ 0\le\sigma Q<1,\qquad r<1,\qquad L\le T,
  \qquad p:=\frac{1-\sigma Q}{\sqrt Q}\le1,
 \]
 
