@@ -4,7 +4,7 @@ This is a strict gate review of the current formation application. The claim und
 
 ## Current verdict
 
-**Research mechanism passes. Commercial demonstration fails.** The current repository has a correct mathematical branch witness, a deterministic task-level cost simulation, and a moving four-agent Webots world. It does not yet contain a 50--100-agent experiment or a real open-source host controller.
+**Research mechanism and dependency-local task oracle pass. Commercial demonstration fails.** The current repository has a correct mathematical branch witness, a 64/100-agent moving task oracle, and a four-agent Webots world. It still does not contain an executed public host controller or a host-integrated simulator experiment.
 
 ## Hard gates
 
@@ -33,7 +33,7 @@ Required evidence
 
 Status
 
-**Fail.** The current Webots product world has four differential-drive agents. No large swarm world or scaling benchmark is implemented.
+**Partial.** `swarm_mission_ab.py` now runs a dependency-local moving task with 64 and 100 agents, finite communication, obstacles, 30 seeds, and A/B/C arms. It is a task oracle, not a Webots/ROS execution. The Webots product world still has four differential-drive agents, so the simulator-level G1 gate remains open.
 
 ### G2. Real host baseline
 
@@ -92,7 +92,7 @@ Required metrics
 
 Status
 
-**Fail.** The current deterministic sweep is a mechanism test. It does not provide the repeated host-controller scenario matrix.
+**Fail.** The local oracle reports 30 seeds across two packet-loss levels and three ambiguity margins with confidence intervals. It does not yet cover the required sensing-radius, noise, obstacle-corridor, edge-failure and goal-change families, and it lacks the complete host KPI schema.
 
 ### G5. Cost and product claim
 
@@ -118,11 +118,15 @@ The final figure should show one synchronized mission timeline for the three arm
 
 Until G1--G5 pass, the correct claim is “mathematical mechanism and deterministic integration prototype.” The stronger claim “engineering advantage over mature swarm workflows” remains unproven.
 
-## Red-team update on the untracked large-swarm harness
+## Red-team update on the pre-repair large-swarm harness
 
-A new file `research/code/formation_application/swarm_mission_ab.py` was inspected but is not accepted as G1 evidence. Its `pos` initial grid and `targets` grid are identical for both `n=64` and `n=100`, so the nominal command is identically zero before obstacle/separation perturbations. It therefore does not execute a transit, coverage or search mission. The check was run directly and returned zero displacement for every agent in both sizes.
+A pre-repair untracked version of `research/code/formation_application/swarm_mission_ab.py` was inspected and rejected. Its `pos` initial grid and `targets` grid were identical for both `n=64` and `n=100`, so the nominal command was identically zero before obstacle/separation perturbations.
 
-The harness currently runs only ten seeds per parameter tuple, uses a repository-local nominal controller, and computes graph components with nested Python pair loops on every step. The attempted 480-trial sweep did not finish within 120 seconds on the review host. These are implementation defects, not evidence against the H mechanism, but the output must not be reported as a large-swarm engineering result until they are fixed.
+That version also ran only ten seeds per parameter tuple and used slow nested graph loops. Those defects were fixed in commit `e6989c2228`, which adds the moving 64/100-agent oracle. The repaired output remains explicitly local and does not count as a public-host or Webots result.
+
+### Repaired oracle result
+
+The committed oracle uses 180 fixed-seed rows per arm and agent count. At both 64 and 100 agents, A/B have wrong-root rate 0.333 and mission success 0.667, while C has wrong-root rate 0 and mission success 1.0. Recovery energy drops from 6.0 to 0.0 in the aggregate. This is evidence for the branch-filter mechanism under the constructed task model. It does not establish performance of CrazyChoir, Crazyswarm2, a proprietary workflow or physical hardware.
 
 The public-host note selects CrazyChoir as the primary candidate because it provides a ROS 2/Webots path and a published 30-Crazyflie Webots precedent. That selection is a preparation step. It does not count as G2 until the repository pins a commit, launches the host, records its nominal commands and runs the same seed through host, residual-only and host-plus-H arms.
 
