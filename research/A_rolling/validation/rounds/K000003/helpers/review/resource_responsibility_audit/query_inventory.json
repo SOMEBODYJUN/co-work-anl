@@ -1,0 +1,260 @@
+{
+  "task_name": "/root/native_main_run/acceptance_article_03_review/resource_responsibility_audit",
+  "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+  "query_semantics": "字面子串，竖线为OR；搜索片段仅作候选筛选，不作全文回读",
+  "query_count": 5,
+  "queries": [
+    {
+      "id": "Q01",
+      "query": "借书|借给|借出|归还|还书",
+      "scope": "source",
+      "limit": 30,
+      "offset": 0,
+      "result_ids": [
+        "TI-0EB0E98B03#text:0001",
+        "XH-985B2E0D4E:comment-0015#text:0001",
+        "ZH-E3D4B25BB8#text:0012"
+      ],
+      "purpose": "寻找实物教材借出、归还及责任过程",
+      "assessment": "直接命中当前正文；另两项为奖助返还询问与终归还是的子串误中。没有其他教材交接过程候选。",
+      "literal_terms": [
+        "借书",
+        "借给",
+        "借出",
+        "归还",
+        "还书"
+      ],
+      "result_count": 3,
+      "command_argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "借书|借给|借出|归还|还书",
+        "--scope",
+        "source",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "pagination": {
+        "returned_count": 3,
+        "returned_less_than_limit": true,
+        "terminal_for_this_literal_query": true,
+        "next_page_requested": false,
+        "boundary_note": "offset 0 返回数小于 limit，该字面查询无后续结果页；不声称穷尽其他词项或未写明的过程。"
+      }
+    },
+    {
+      "id": "Q02",
+      "query": "损坏|弄坏|赔偿|保管|借用|还回来",
+      "scope": "source",
+      "limit": 30,
+      "offset": 0,
+      "result_ids": [
+        "TI-0EB0E98B03#text:0001",
+        "XH-9ABB562991#text:0001",
+        "ZH-0C85D16DDC#text:0002",
+        "ZH-148CF62139#text:0001",
+        "ZH-3A28CC3673#text:0001",
+        "ZH-412B80779C#text:0003",
+        "ZH-5BF16C9066#text:0002",
+        "ZH-6268A94A3E#text:0001",
+        "ZH-6FDA7955FD#text:0001",
+        "ZH-701715D033#text:0001",
+        "ZH-7E9383A1A9#text:0002",
+        "ZH-8A724643FF#text:0004",
+        "ZH-B493B82767#text:0002",
+        "ZH-B5F7E164E5#text:0001",
+        "ZH-B5F7E164E5#text:0002",
+        "ZH-BBDE9DDED9#text:0001",
+        "ZH-CDE7A7A7B5#text:0001",
+        "ZH-D4324F6D71#text:0003",
+        "ZH-E2416373FB#text:0002",
+        "ZH-EDC4FBF59C#text:0009",
+        "ZH-EE3DF3C136#text:0001",
+        "ZH-F8AA993C65#text:0012",
+        "ZH-F8DE9C3475#text:0002"
+      ],
+      "purpose": "寻找损坏、保管、实物借用后损失和赔偿处理",
+      "selected_for_full_read": [
+        "ZH-8A724643FF",
+        "ZH-6268A94A3E"
+      ],
+      "assessment": "多数为文字借用、物流保管、泛化赔偿等异题。两项选读分别为面试三脚架丢失与氮气实验费用赔偿转述，全文后均排除为本案机制证据。",
+      "literal_terms": [
+        "损坏",
+        "弄坏",
+        "赔偿",
+        "保管",
+        "借用",
+        "还回来"
+      ],
+      "result_count": 23,
+      "command_argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "损坏|弄坏|赔偿|保管|借用|还回来",
+        "--scope",
+        "source",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "pagination": {
+        "returned_count": 23,
+        "returned_less_than_limit": true,
+        "terminal_for_this_literal_query": true,
+        "next_page_requested": false,
+        "boundary_note": "offset 0 返回数小于 limit，该字面查询无后续结果页；不声称穷尽其他词项或未写明的过程。"
+      }
+    },
+    {
+      "id": "Q03",
+      "query": "借书|借出|借用|保管|损坏|赔偿|归还",
+      "scope": "semantic",
+      "limit": 20,
+      "offset": 0,
+      "result_ids": [],
+      "purpose": "检查已有开放记录是否保存实物借还、损坏与赔偿过程",
+      "assessment": "无字面匹配。",
+      "literal_terms": [
+        "借书",
+        "借出",
+        "借用",
+        "保管",
+        "损坏",
+        "赔偿",
+        "归还"
+      ],
+      "result_count": 0,
+      "command_argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "借书|借出|借用|保管|损坏|赔偿|归还",
+        "--scope",
+        "semantic",
+        "--limit",
+        "20",
+        "--offset",
+        "0"
+      ],
+      "pagination": {
+        "returned_count": 0,
+        "returned_less_than_limit": true,
+        "terminal_for_this_literal_query": true,
+        "next_page_requested": false,
+        "boundary_note": "offset 0 返回数小于 limit，该字面查询无后续结果页；不声称穷尽其他词项或未写明的过程。"
+      }
+    },
+    {
+      "id": "Q04",
+      "query": "借书|借出|借用|保管|损坏|赔偿|归还",
+      "scope": "report",
+      "limit": 20,
+      "offset": 0,
+      "result_ids": [],
+      "purpose": "检查已存报告是否有可回读的责任过程研究",
+      "assessment": "无字面匹配，没有旧报告可供本查询选读，没有采用报告版本。",
+      "literal_terms": [
+        "借书",
+        "借出",
+        "借用",
+        "保管",
+        "损坏",
+        "赔偿",
+        "归还"
+      ],
+      "result_count": 0,
+      "command_argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "借书|借出|借用|保管|损坏|赔偿|归还",
+        "--scope",
+        "report",
+        "--limit",
+        "20",
+        "--offset",
+        "0"
+      ],
+      "pagination": {
+        "returned_count": 0,
+        "returned_less_than_limit": true,
+        "terminal_for_this_literal_query": true,
+        "next_page_requested": false,
+        "boundary_note": "offset 0 返回数小于 limit，该字面查询无后续结果页；不声称穷尽其他词项或未写明的过程。"
+      }
+    },
+    {
+      "id": "Q05",
+      "query": "领书|发书|收书|赔书|书坏|负责老师|交还|借阅|损毁|丢书|组织者",
+      "scope": "source",
+      "limit": 20,
+      "offset": 0,
+      "result_ids": [
+        "TI-0EB0E98B03:comment-0001#text:0001",
+        "XH-8DD70761E8:comment-0004#text:0001",
+        "ZH-08A14567DB#text:0001",
+        "ZH-08F3B5825F#text:0001",
+        "ZH-26A20CC1EF#text:0001",
+        "ZH-35D6CE217A#text:0004",
+        "ZH-41037DCF0A#text:0003",
+        "ZH-B908A47C9F#text:0001",
+        "ZH-D815281523#text:0001",
+        "ZH-F6B6BECADE#text:0002",
+        "ZH-F8DA9D3F51#text:0001"
+      ],
+      "purpose": "检查领发收还、组织者处理与老师责任是否存在可定位过程",
+      "assessment": "当前评论以外的候选为不同活动负责教师、资料共享项目、泛称损毁、其他语境或子串命中；没有显示教材交接、验收或本营处理过程，不作全文证据。",
+      "literal_terms": [
+        "领书",
+        "发书",
+        "收书",
+        "赔书",
+        "书坏",
+        "负责老师",
+        "交还",
+        "借阅",
+        "损毁",
+        "丢书",
+        "组织者"
+      ],
+      "result_count": 11,
+      "command_argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "领书|发书|收书|赔书|书坏|负责老师|交还|借阅|损毁|丢书|组织者",
+        "--scope",
+        "source",
+        "--limit",
+        "20",
+        "--offset",
+        "0"
+      ],
+      "pagination": {
+        "returned_count": 11,
+        "returned_less_than_limit": true,
+        "terminal_for_this_literal_query": true,
+        "next_page_requested": false,
+        "boundary_note": "offset 0 返回数小于 limit，该字面查询无后续结果页；不声称穷尽其他词项或未写明的过程。"
+      }
+    }
+  ],
+  "adopted_report_versions": [],
+  "negative_result_scope": "本次5组实际字面查询与两份全文候选中，未取得当前教材的中间交接、损坏时点、组织者实际处理或赔偿的新证据。"
+}

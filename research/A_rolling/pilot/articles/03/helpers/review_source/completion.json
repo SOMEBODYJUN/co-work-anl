@@ -1,0 +1,237 @@
+{
+  "canonical_task_name": "/root/native_main_run/pilot_03_review/source_audit",
+  "status": "completed",
+  "completed_at_utc": "2026-12-19T15:43:11.025646+00:00",
+  "task_input_path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source_task.md",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source_task.md",
+      "bytes": 2881,
+      "sha256": "a4a56056a2e91aa72d36dc2bb5076091e4854a2f8fafecee182a4d3111a12c91"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/input/001/thread.md",
+      "bytes": 8188,
+      "sha256": "9283a5d0e758b5891866fdc226d7b00b605720ba475ac790d94de6c526c2a570"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/input/001/thread.json",
+      "bytes": 15112,
+      "sha256": "ee1b6ffc498e46da7d067144c88b7717e782156b06d5f003c2c8dad000126b5a"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/DATA_TOOLS.md",
+      "bytes": 18276,
+      "sha256": "fa12927fb810713f922e704c6bf52b919030c609176f197d721360bdf29e9f0b"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+      "bytes": 58658,
+      "sha256": "83f40d58698e3e38efb31257bad738aea34aea4c7c669da22c49f4180e62d7af"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+      "bytes": 28860416,
+      "sha256": "0c0bef57a1e2e6462b3400e439e0c5dcef56b553b3c86e3ad9efe50cdfb5a998"
+    }
+  ],
+  "reading": {
+    "current_thread": "ZH-C338F0902A",
+    "current_source_count": 14,
+    "current_article_count": 1,
+    "current_comment_count": 13,
+    "current_block_count": 15,
+    "all_unique_source_count": 21,
+    "all_unique_article_count": 4,
+    "all_unique_comment_count": 17,
+    "all_unique_block_count": 27,
+    "source_ids": [
+      "ZH-5CFE206816",
+      "ZH-5CFE206816:comment-0001",
+      "ZH-5CFE206816:comment-0002",
+      "ZH-5CFE206816:comment-0003",
+      "ZH-5CFE206816:comment-0004",
+      "ZH-67CA95262F",
+      "ZH-C338F0902A",
+      "ZH-C338F0902A:comment-0001",
+      "ZH-C338F0902A:comment-0002",
+      "ZH-C338F0902A:comment-0003",
+      "ZH-C338F0902A:comment-0004",
+      "ZH-C338F0902A:comment-0005",
+      "ZH-C338F0902A:comment-0006",
+      "ZH-C338F0902A:comment-0007",
+      "ZH-C338F0902A:comment-0008",
+      "ZH-C338F0902A:comment-0009",
+      "ZH-C338F0902A:comment-0010",
+      "ZH-C338F0902A:comment-0011",
+      "ZH-C338F0902A:comment-0012",
+      "ZH-C338F0902A:comment-0013",
+      "ZH-CF7E89645F"
+    ],
+    "author_query_hit_count": 4,
+    "all_actual_author_hits_full_read": true,
+    "read_without_truncation": true,
+    "data_tool_read_scope": "DATA_TOOLS.md全文；knowledge.py仅相关函数/字段模式查询，未称全文读工具代码",
+    "not_read": [
+      "本轮Research",
+      "本轮Review",
+      "本轮旧helper报告",
+      "其他研究报告或结论"
+    ],
+    "network_accessed": false,
+    "library_accessed": false
+  },
+  "query_records": [
+    {
+      "type": "author",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search '3358a3a5dc9e9ff1bc3b' --scope author --limit 500",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 2,
+      "purpose": "第一次实际发现候选；第二次保存完全相同的查询输出",
+      "exit_code": 0,
+      "result_count": 4,
+      "result_ids": [
+        "ZH-5CFE206816",
+        "ZH-67CA95262F",
+        "ZH-C338F0902A",
+        "ZH-CF7E89645F"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/author_search.json"
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-5CFE206816 --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-5CFE206816.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-67CA95262F --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-67CA95262F.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-C338F0902A --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-C338F0902A.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-CF7E89645F --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-CF7E89645F.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "sqlite_schema",
+      "mode": "ro",
+      "statements": [
+        "PRAGMA table_info(sources)",
+        "PRAGMA table_info(source_blocks)"
+      ],
+      "result": "sources有id/thread/kind/ordinal/raw字段；source_blocks不存在或无字段，未对其执行内容查询",
+      "output": "工具返回；当前结构核验结果归档至structure_audit.json"
+    },
+    {
+      "type": "sqlite_sources",
+      "mode": "ro",
+      "sql": "SELECT id,thread,kind,ordinal,raw FROM sources WHERE thread=? ORDER BY ordinal,id",
+      "parameters": [
+        "ZH-C338F0902A"
+      ],
+      "row_count": 14,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/current_database_sources.json",
+      "comparison_output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/structure_audit.json"
+    }
+  ],
+  "validation": {
+    "report_reference_occurrences": 60,
+    "report_distinct_referenced_blocks": 22,
+    "invalid_references": [],
+    "current_database_markdown_equals_prepared_markdown": true,
+    "all_current_sources_equal_database_raw": true,
+    "all_current_source_fields_equal_block_concatenation": true,
+    "current_announced_subcomment_count_sum": 8,
+    "captured_non_null_parent_comment_sources": 0
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/report.md",
+      "bytes": 19646,
+      "sha256": "597c01a42a13fe002010a7de389f4ca8800f8869238b8229063642a6bb851e95"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/author_search.json",
+      "bytes": 1661,
+      "sha256": "efa2a4f5354dd9183426ddc82d5ad82fe1e2fd367e509b7499421c197318fb3e"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-5CFE206816.md",
+      "bytes": 3556,
+      "sha256": "e3bb6e3a59c6b1e00cdc9c5a5afe6c8c1327d78ae13911521cd18cd16423855c"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-67CA95262F.md",
+      "bytes": 3205,
+      "sha256": "011178f7775a590780c2c44d78a80d4cfad43d00d65632706c1e7be4b115b06c"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-C338F0902A.md",
+      "bytes": 8188,
+      "sha256": "9283a5d0e758b5891866fdc226d7b00b605720ba475ac790d94de6c526c2a570"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-CF7E89645F.md",
+      "bytes": 4798,
+      "sha256": "9e012fc8bc095c2310285313de642b5490233bdd546d843c8952b99a4cbf795f"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/current_database_sources.json",
+      "bytes": 10058,
+      "sha256": "3ab4ae6f6ca61aab4421e003600c5006816288f9e6f0076e3822110d175fc4f1"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/structure_audit.json",
+      "bytes": 15427,
+      "sha256": "657fcfa6dbc0cf4dabb162919325a3d7bc21a46e6200e911550a45395beda824"
+    },
+    {
+      "path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/query_log.json",
+      "bytes": 4200,
+      "sha256": "affa0fae06b1a7a2b4b9832019f7c0d4705988c2f9331ce5a548bfba9a0093ae"
+    }
+  ],
+  "completion_path": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/completion.json",
+  "completion_self_hash_omitted": true,
+  "unfinished_tasks": [],
+  "evidence_limits": [
+    "完整题面公式及评论10图片无保存载荷",
+    "当前子回复仅有8条计数提示，无正文",
+    "评论03作者标记为null；前缀关联不足以声称显式作者认证",
+    "同作者4篇存在内容相容和机构差异，但当前回忆卷与上交面经未明确互指同场同卷",
+    "匿名预选拔学校只有评论猜测",
+    "当前卷学位类别、上交优营分数与权重、SIMIS录取结果未明示"
+  ],
+  "writes_confined_to": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source",
+  "database_write_or_commit_performed": false
+}

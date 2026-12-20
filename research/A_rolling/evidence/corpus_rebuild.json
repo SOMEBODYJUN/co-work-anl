@@ -1,0 +1,219 @@
+{
+  "verification": "corpus_and_initial_history_rebuild",
+  "created_utc": "2026-12-19T15:03:50.188823+00:00",
+  "production_database": "research/A_rolling/state/knowledge.sqlite",
+  "rebuilt_database_scope": "temporary .work/data_rebuild_verification/knowledge.sqlite; excluded from delivery package",
+  "production_access": "SQLite mode=ro, query_only=ON, one consistent read transaction",
+  "init_command": "python research/A_rolling/knowledge.py --db ../.work/data_rebuild_verification/knowledge.sqlite init --repo .",
+  "fingerprint_method": "For each stated SELECT in deterministic primary-key order, hash compact JSON array of all column values (ensure_ascii=False, separators=(comma,colon), UTF-8) plus one LF per row. Raw source/legacy JSON strings and all report/claim text are compared exactly, without normalization.",
+  "production_last_round_at_snapshot": -1,
+  "source_counts": {
+    "production": {
+      "article": 2234,
+      "comment": 6254
+    },
+    "rebuilt": {
+      "article": 2234,
+      "comment": 6254
+    },
+    "expected": {
+      "article": 2234,
+      "comment": 6254
+    }
+  },
+  "table_comparisons": {
+    "sources": {
+      "scope": "all imported source rows",
+      "columns": [
+        "id",
+        "thread",
+        "kind",
+        "ordinal",
+        "raw"
+      ],
+      "primary_key_order": [
+        "id"
+      ],
+      "production": {
+        "rows": 8488,
+        "sha256": "e887cc3155ea3b6e995a01459b65e88c0344f34c25ac8da1034e006ce8e747f9"
+      },
+      "rebuilt": {
+        "rows": 8488,
+        "sha256": "e887cc3155ea3b6e995a01459b65e88c0344f34c25ac8da1034e006ce8e747f9"
+      },
+      "exact_match": true
+    },
+    "blocks": {
+      "scope": "all imported source rows",
+      "columns": [
+        "id",
+        "source",
+        "field",
+        "ordinal",
+        "start",
+        "end",
+        "text"
+      ],
+      "primary_key_order": [
+        "id"
+      ],
+      "production": {
+        "rows": 13957,
+        "sha256": "06e83dc504b2848b6c0c35b00f3b71e147fe266813c16c823486555fdad86036"
+      },
+      "rebuilt": {
+        "rows": 13957,
+        "sha256": "06e83dc504b2848b6c0c35b00f3b71e147fe266813c16c823486555fdad86036"
+      },
+      "exact_match": true
+    },
+    "legacy": {
+      "scope": "all imported source rows",
+      "columns": [
+        "id",
+        "path",
+        "raw"
+      ],
+      "primary_key_order": [
+        "id"
+      ],
+      "production": {
+        "rows": 86,
+        "sha256": "a31a83a27ecaead36ee33d0a206566865832bf80b0cfaf61993804b62f839921"
+      },
+      "rebuilt": {
+        "rows": 86,
+        "sha256": "a31a83a27ecaead36ee33d0a206566865832bf80b0cfaf61993804b62f839921"
+      },
+      "exact_match": true
+    },
+    "claims": {
+      "scope": "initial historical knowledge only (seq < 0)",
+      "columns": [
+        "id",
+        "version",
+        "title",
+        "summary",
+        "report_id",
+        "report_version",
+        "seq"
+      ],
+      "primary_key_order": [
+        "id",
+        "version"
+      ],
+      "production": {
+        "rows": 86,
+        "sha256": "5f5df2c2ad3abeab983cd1a535304984452820c0586faf7fc3769880f42a2370"
+      },
+      "rebuilt": {
+        "rows": 86,
+        "sha256": "5f5df2c2ad3abeab983cd1a535304984452820c0586faf7fc3769880f42a2370"
+      },
+      "exact_match": true
+    },
+    "reports": {
+      "scope": "initial historical knowledge only (seq < 0)",
+      "columns": [
+        "id",
+        "version",
+        "title",
+        "body",
+        "seq"
+      ],
+      "primary_key_order": [
+        "id",
+        "version"
+      ],
+      "production": {
+        "rows": 86,
+        "sha256": "765c6c360ce54e6cdde16651aafa478043f35ef8f695ee26b79c16cdf543a177"
+      },
+      "rebuilt": {
+        "rows": 86,
+        "sha256": "765c6c360ce54e6cdde16651aafa478043f35ef8f695ee26b79c16cdf543a177"
+      },
+      "exact_match": true
+    },
+    "evidence": {
+      "scope": "initial historical knowledge only (seq < 0)",
+      "columns": [
+        "kind",
+        "id",
+        "version",
+        "block"
+      ],
+      "primary_key_order": [
+        "kind",
+        "id",
+        "version",
+        "block"
+      ],
+      "production": {
+        "rows": 510,
+        "sha256": "a40192c9a9b857befeada8d16d1372aaa734e1ae26575c1a5cb1366345396818"
+      },
+      "rebuilt": {
+        "rows": 510,
+        "sha256": "a40192c9a9b857befeada8d16d1372aaa734e1ae26575c1a5cb1366345396818"
+      },
+      "exact_match": true
+    }
+  },
+  "input_files": {
+    "data/sources/articles.jsonl": {
+      "bytes": 8367534,
+      "sha256": "1784b0a586faa0859c72f92facb5cf15afd493db559a804c3196bef89a60db3c"
+    },
+    "data/sources/comments.jsonl": {
+      "bytes": 2866725,
+      "sha256": "c448494f66d257736086ca6605cbbd90fd06006323c96b25df8f120a4e8b78ea"
+    },
+    "research/next_stage/A01/claims.jsonl": {
+      "bytes": 360945,
+      "sha256": "3d313afa1e1128dc64fab887e698485c4f7040e7461885e410c331b1a9821ca6"
+    },
+    "research/A/v5_p2/research/mechanism_cards.jsonl": {
+      "bytes": 45426,
+      "sha256": "ee6c64a24b419acf9299f6d25183e5f5a28e3e5d5cf3a345648271d10876bfb6"
+    }
+  },
+  "metadata_differences": {
+    "input_hashes": {
+      "production": {
+        "data/sources/articles.jsonl": "a7f7aa3dbdb5cea42fb825e6316002e785de5fc9739849f15092662e849346e5",
+        "data/sources/comments.jsonl": "362c43f6805b85f2e98fa268c1cdd2ce06fdf695f2ec1e341bf054eb6158e3ae",
+        "research/next_stage/A01/claims.jsonl": "3d313afa1e1128dc64fab887e698485c4f7040e7461885e410c331b1a9821ca6",
+        "research/A/v5_p2/research/mechanism_cards.jsonl": "ee6c64a24b419acf9299f6d25183e5f5a28e3e5d5cf3a345648271d10876bfb6"
+      },
+      "rebuilt": {
+        "data/sources/articles.jsonl": "1784b0a586faa0859c72f92facb5cf15afd493db559a804c3196bef89a60db3c",
+        "data/sources/comments.jsonl": "c448494f66d257736086ca6605cbbd90fd06006323c96b25df8f120a4e8b78ea",
+        "research/next_stage/A01/claims.jsonl": "3d313afa1e1128dc64fab887e698485c4f7040e7461885e410c331b1a9821ca6",
+        "research/A/v5_p2/research/mechanism_cards.jsonl": "ee6c64a24b419acf9299f6d25183e5f5a28e3e5d5cf3a345648271d10876bfb6"
+      }
+    },
+    "origin": {
+      "production": "/workspace/scratch/62ceebf04f1f/co-work-college",
+      "rebuilt": "/workspace/scratch/f6563645834d/A_Rolling_Ready"
+    }
+  },
+  "rebuilt_schema_version": 2,
+  "rebuilt_integrity_check": "ok",
+  "rebuilt_foreign_key_violations": [],
+  "rebuilt_missing_legacy_files": [],
+  "passed": true,
+  "conclusion": "PASS: all six initial asset tables match exactly: 2234 articles, 6254 comments, 13957 blocks, 86 legacy records, 86 historical claim versions, 86 historical report versions and 510 evidence links. No substantive data loss was found. Only origin and the two source JSONL file-level hashes differ; historical knowledge input-file hashes match.",
+  "metadata_interpretation": {
+    "changed_source_file_hashes": [
+      "data/sources/articles.jsonl",
+      "data/sources/comments.jsonl"
+    ],
+    "unchanged_legacy_file_hashes": [
+      "research/next_stage/A01/claims.jsonl",
+      "research/A/v5_p2/research/mechanism_cards.jsonl"
+    ],
+    "explanation": "origin reflects the new checkout path. The two source JSONL byte streams differ from original input-file hashes, while every imported source value, ordinal, raw JSON string and block matches exactly. Both historical knowledge input-file hashes remain unchanged."
+  }
+}

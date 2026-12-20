@@ -1,0 +1,168 @@
+{
+  "canonical_task_name": "/root/native_main_run/acceptance_article_04_review/award_endpoint_audit",
+  "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+  "tool": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+  "working_directory": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+  "queries": [
+    {
+      "id": "Q01",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite claim A-AWARD-RECOGNITION",
+      "purpose": "Retrieve current claim, linked report and version/relationship structure",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "A-AWARD-RECOGNITION@2"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/claim_current.json",
+      "reading_scope": "complete; versions 1 and 2 shown; observations and relations empty"
+    },
+    {
+      "id": "Q02",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite report LEG-A-AWARD-RECOGNITION@2 --format markdown",
+      "purpose": "Retrieve complete inherited argument and evidence index",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "LEG-A-AWARD-RECOGNITION@2"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/report_v2.md",
+      "reading_scope": "complete"
+    },
+    {
+      "id": "Q03",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread TI-ADD487FC07 --format markdown",
+      "purpose": "Independently read primary title, body and all collected comments",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "TI-ADD487FC07"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/thread_TI-ADD487FC07.md",
+      "reading_scope": "complete thread; collected comments=5"
+    },
+    {
+      "id": "Q04",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-02597860BC --format markdown",
+      "purpose": "Independently read primary title, body and all collected comments",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "ZH-02597860BC"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/thread_ZH-02597860BC.md",
+      "reading_scope": "complete thread; collected comments=0"
+    },
+    {
+      "id": "Q05",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread XH-C9F8335D90 --format markdown",
+      "purpose": "Independently read primary title, body and all collected comments",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "XH-C9F8335D90"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/thread_XH-C9F8335D90.md",
+      "reading_scope": "complete thread; collected comments=0"
+    },
+    {
+      "id": "Q06",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite report LEG-A-AWARD-RECOGNITION@1 --format markdown",
+      "purpose": "Locate whether team wording and institutional-rule claim precede v2",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 1,
+      "returned_ids": [
+        "LEG-A-AWARD-RECOGNITION@1"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/report_v1.md",
+      "reading_scope": "complete; no additional source cases introduced"
+    },
+    {
+      "id": "Q07",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search '全国大学生数学竞赛决赛' --scope report --limit 10 --offset 0",
+      "purpose": "Find committed report entry supporting institutional-rule sentence",
+      "limit": 10,
+      "offset": 0,
+      "actual_hits": 1,
+      "returned_ids": [
+        "LEG-A-AWARD-RECOGNITION@2"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/search_contest_reports.json",
+      "reading_scope": "candidate excerpt; exact returned report already independently read in full"
+    },
+    {
+      "id": "Q08",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search '武汉科技大学理学院|全国大学生数学竞赛决赛' --scope source --limit 10 --offset 0",
+      "purpose": "Check whether rule primary text is available among committed sources",
+      "limit": 10,
+      "offset": 0,
+      "actual_hits": 3,
+      "returned_ids": [
+        "ZH-C6751A1088#text:0001",
+        "ZH-CEBEB5E0D2#title:0001",
+        "ZH-E1E41E04C4#text:0001"
+      ],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/search_rule_sources.json",
+      "reading_scope": "candidate excerpts only; no inference about rules from these unrelated candidate snippets; not used as evidence"
+    },
+    {
+      "id": "Q09",
+      "entry": "knowledge.py read-only",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search '武汉科技大学理学院' --scope source --limit 10 --offset 0",
+      "purpose": "Separate institute-specific matches from broad CMC OR candidates",
+      "limit": 10,
+      "offset": 0,
+      "actual_hits": 0,
+      "returned_ids": [],
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/search_rule_institute_sources.json",
+      "reading_scope": "empty result; no claim of universal corpus absence beyond this literal query"
+    },
+    {
+      "id": "F01",
+      "entry": "package file discovery",
+      "command": "rg --files research | rg '(^|/)w05_receipt_and_contests\\.md$'",
+      "purpose": "Resolve exact legacy filename in research subtree",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 0,
+      "reading_scope": "filename matches only"
+    },
+    {
+      "id": "F02",
+      "entry": "package file discovery",
+      "command": "rg --files --hidden -g 'w05_receipt_and_contests.md' -g '!state/rounds/**'",
+      "purpose": "Check exact basename within approved package after no research-subtree match",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 0,
+      "reading_scope": "filename matches only"
+    },
+    {
+      "id": "F03",
+      "entry": "mapped archive targeted search",
+      "command": "rg -n -F -e 'w05_receipt_and_contests' -e '武汉科技大学理学院' -e '全国大学生数学竞赛决赛' research/A_rolling/context/archives research/A_rolling/cognition_history_index.md research/A_rolling/cognition_history_map.md",
+      "purpose": "Follow ARCHIVE_INDEX actual mappings without following unavailable external paths",
+      "limit": null,
+      "offset": null,
+      "actual_hits": 0,
+      "result_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/review/award_endpoint_audit/archive_target_hits.txt",
+      "reading_scope": "literal keyword hits only; no archive full-read claim"
+    }
+  ],
+  "pagination_note": "Every database search returned fewer than limit=10; all used offset=0. No extra pagination or broad topical research was needed. Search snippets were not promoted to complete evidence.",
+  "administrative_note": "Initial DATA_TOOLS.md and context/RESEARCH_GUIDE.md reads at repository root returned missing-file errors. Exact names were located under research/A_rolling and then read completely. No other locations were accessed.",
+  "mutations": "Only local copies and deliverables in helper directory; no database mutation."
+}

@@ -1,57 +1,24 @@
-"""Build deterministic Research/Review context packets.
+"""Deterministically assemble portable, file-backed Research/Review packets.
 
-This module only assembles context. It never calls a model and never decides a
-research claim. The host can pass the produced packet path to its native agent
-runner.
+No model call, database connection, research decision, or runtime orchestration
+occurs here. All active instructions are loaded from the requested checkout on
+every build. Historical source text remains available in the local archive.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import shlex
 from pathlib import Path
 from typing import Iterable
 
-
-PROMPT_ROOT = Path(__file__).parent / "prompts"
-COGNITION = Path(__file__).parent / "cognition_packet.md"
-
-# The old packet only injected 01 and 06.  That made the current reality
-# operation look like the whole inheritance package.  Keep the inheritance
-# layered instead.  Core files are inlined into every seat, the 101-lesson
-# index and historical map are inlined as navigation, and the large historical
-# source files remain file-backed for targeted re-reading.  The navigation
-# indexes are file-backed too.  A seat can open the compact index with the
-# shell when it needs a particular H entry, instead of paying its whole size
-# in every context window.
-CORE_CONTEXT = (
-    Path("research/knowledge_transfer/01_研究认知传承.md"),
-    Path("research/knowledge_transfer/02_历轮研究认识与修正.md"),
-    Path("research/knowledge_transfer/05_给接手Work的阅读指令.md"),
-    Path("prompts/WORK_A_DRAFT.md"),
-)
-SUPPLEMENTAL_CONTEXT = (
-    Path("research/knowledge_transfer/06_现实推断操作.md"),
-)
-HISTORY_NAVIGATION = (
-    Path("research/A_rolling/cognition_history_index.md"),
-    Path("research/A_rolling/cognition_history_map.md"),
-)
-HISTORY_SOURCE = (
-    Path("research/knowledge_transfer/03_101项历史具体教训.md"),
-    Path("research/knowledge_transfer/04_历史复盘原文选录.md"),
-)
-PRACTICE_CONTEXT = (
-    Path("research/A/round01/OPERATIONS_ACTUALLY_USED.md"),
-    Path("research/A/20261212_language_study/protocol/READER_ENTRY.md"),
-    Path("research/A/20261212_language_study/protocol/CONTEXT.md"),
-    Path("research/A/20261212_language_study/protocol/DEV2_OPERATIONS.md"),
-    Path("research/A/v5_p2/RESEARCH_REPORT_V5.md"),
-    Path("research/A/v5_p2/README.md"),
-    Path("research/A/20261217_reuse_decision/ADOPTION.md"),
-)
-# Backward-compatible name for callers that imported the old constant.
-REQUIRED_CONTEXT = CORE_CONTEXT + SUPPLEMENTAL_CONTEXT
+MODULE_PATH = Path("research/A_rolling")
+CONTROL_NAMES = {
+    "categories.json", "previous.json", "last_article.json",
+    "pilot_previous.json",
+}
+CONTROL_INLINE_LIMIT = 8192
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -62,24 +29,34 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def resolve_path(repo: Path, path: Path) -> Path:
+    path = Path(path).expanduser()
+    return (path if path.is_absolute() else repo / path).resolve()
+
+
 def file_record(repo: Path, path: Path) -> dict:
-    data = path.read_bytes()
+    path = path.resolve()
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as source:
+        for part in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(part)
+            size += len(part)
     try:
-        display_path = str(path.relative_to(repo))
+        display_path = path.relative_to(repo).as_posix()
     except ValueError:
-        # A caller may keep run state outside the checkout. Preserve the
-        # absolute location so the host can still open the exact input.
         display_path = str(path)
     return {
         "path": display_path,
-        "sha256": sha256_bytes(data),
-        "bytes": len(data),
+        "absolute_path": str(path),
+        "sha256": digest.hexdigest(),
+        "bytes": size,
     }
 
 
 def iter_input_files(run: Path) -> Iterable[Path]:
     input_dir = run / "input"
-    if not input_dir.exists():
+    if not input_dir.is_dir():
         return []
     return sorted(
         p for p in input_dir.rglob("*")
@@ -87,195 +64,244 @@ def iter_input_files(run: Path) -> Iterable[Path]:
     )
 
 
-def prompt_path(stage: str, role: str) -> Path:
-    if stage == "pilot":
-        name = "pilot_research.md" if role == "research" else "pilot_review.md"
-    elif stage == "synthesis":
-        name = "researcher.md" if role == "research" else "reviewer.md"
-    else:
-        name = "researcher.md" if role == "research" else "reviewer.md"
-    return PROMPT_ROOT / name
+def prompt_path(stage: str, role: str, module_root: Path | None = None) -> Path:
+    root = module_root if module_root is not None else Path(__file__).resolve().parent
+    name = f"pilot_{role}.md" if stage == "pilot" else (
+        "researcher.md" if role == "research" else "reviewer.md"
+    )
+    return root / "prompts" / name
 
 
-def build(repo: Path, run: Path, role: str, stage: str, out: Path) -> dict:
+def _inventory(repo: Path, run: Path, paths: Iterable[Path]) -> list[dict]:
+    result = []
+    for path in paths:
+        record = file_record(repo, path)
+        record["run_relative_path"] = path.relative_to(run).as_posix()
+        result.append(record)
+    return result
+
+
+def _commands(module_root: Path, repo: Path, run: Path, db: Path, inputs: dict) -> str:
+    lines = [
+        "```sh",
+        f"cd {shlex.quote(str(repo))}",
+        f"AR_TOOL={shlex.quote(str(module_root / 'knowledge.py'))}",
+        f"AR_DB={shlex.quote(str(db))}",
+        f"AR_RUN={shlex.quote(str(run))}",
+        'python3 "$AR_TOOL" --db "$AR_DB" status',
+        'cat "$AR_RUN/input.json"',
+        'python3 "$AR_TOOL" --db "$AR_DB" categories',
+        "```",
+        "上面是可直接执行的只读命令。分类首先以本轮 input/ 中快照为准；数据库查询用于接续已提交知识。",
+        "全文、类别、交接和已提交报告的确切路径在下方清单中。完整阅读本轮全部 thread.md；thread.json 按需核对元数据与原始结构，同一正文无需重复载入。",
+        "",
+        "```sh",
+        'python3 "$AR_TOOL" --db "$AR_DB" search --scope claim --limit 20 --offset 0',
+        'python3 "$AR_TOOL" --db "$AR_DB" search --scope observation --limit 20 --offset 0',
+        'python3 "$AR_TOOL" --db "$AR_DB" search --help',
+    ]
+    thread = inputs.get("thread")
+    if not thread and inputs.get("threads"):
+        first = inputs["threads"][0]
+        thread = first.get("id") if isinstance(first, dict) else first
+    if thread:
+        lines.append('python3 "$AR_TOOL" --db "$AR_DB" thread ' + shlex.quote(str(thread)) + ' --format markdown')
+    for ref in inputs.get("reports", []):
+        lines.append('python3 "$AR_TOOL" --db "$AR_DB" report ' + shlex.quote(str(ref)) + ' --format markdown')
+        lines.append('python3 "$AR_TOOL" --db "$AR_DB" trace ' + shlex.quote(str(ref)))
+    base = inputs.get("base")
+    if isinstance(base, int) and base >= 0:
+        lines.append(f'python3 "$AR_TOOL" --db "$AR_DB" round {base}')
+    lines.extend([
+        "```",
+        "上面的查询命令是可用入口，按研究需要选择执行；已读完整 thread.md 时无需再用 thread 命令重复载入同一全文。实质检索要用材料产生的具体问题、关键词与实际类别 ID。",
+        "search 支持 --scope claim/report/observation/semantic/source/author/legacy、--category、--limit、--offset。",
+        "从真实结果取 ID 后，用 claim、observation、semantic（可带 --seq）、report、trace、block、thread、round 或 legacy 回读完整对象；不要把搜索片段当全文。",
+        f"工具与 decision.json 的完整约定：{module_root / 'DATA_TOOLS.md'}。",
+        "Research 与 Review 只查询已提交知识并写本轮交付；提交入库由 Main 完成。",
+    ])
+    return "\n".join(lines)
+
+
+def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | None = None) -> dict:
     if role not in {"research", "review"}:
         raise ValueError("role must be research or review")
     if stage not in {"pilot", "formal", "synthesis"}:
         raise ValueError("stage must be pilot, formal, or synthesis")
-    if not run.exists():
-        raise FileNotFoundError(run)
-    if not (run / "input.json").exists():
-        raise FileNotFoundError(run / "input.json")
-    if role == "review" and not (run / "research.md").is_file():
-        raise FileNotFoundError("Review dispatch requires completed research.md")
+    repo = Path(repo).expanduser().resolve()
+    run = resolve_path(repo, run)
+    out = resolve_path(repo, out)
+    module_root = repo / MODULE_PATH
+    db_origin = "explicit" if db is not None else "package_default"
+    db = resolve_path(repo, db if db is not None else MODULE_PATH / "state/knowledge.sqlite")
+    input_path = run / "input.json"
+    if not input_path.is_file():
+        raise FileNotFoundError(input_path)
+    inputs = json.loads(read_text(input_path))
+    if not isinstance(inputs, dict):
+        raise ValueError("input.json must contain an object")
+    if not (run / "input").is_dir():
+        raise FileNotFoundError(run / "input")
+    if not db.is_file():
+        raise FileNotFoundError(f"Research database is missing; provide --db: {db}")
+    if role == "review" and (
+        not (run / "research.md").is_file() or not read_text(run / "research.md").strip()
+    ):
+        raise FileNotFoundError("Review dispatch requires completed, nonempty research.md")
 
-    source_paths = [repo / p for p in CORE_CONTEXT]
-    supplemental_paths = [repo / p for p in SUPPLEMENTAL_CONTEXT]
-    navigation_paths = [repo / p for p in HISTORY_NAVIGATION]
-    history_paths = [repo / p for p in HISTORY_SOURCE]
-    practice_paths = [repo / p for p in PRACTICE_CONTEXT]
-    all_context_paths = source_paths + supplemental_paths + navigation_paths + history_paths + practice_paths + [repo / COGNITION]
-    missing = [str(p) for p in all_context_paths if not p.exists()]
+    common_prompt = module_root / "prompts/common.md"
+    role_prompt = prompt_path(stage, role, module_root)
+    prompt_paths = [common_prompt, role_prompt]
+    if stage == "synthesis":
+        prompt_paths.append(module_root / "prompts/synthesis.md")
+    cognition = module_root / "cognition_packet.md"
+    guide = module_root / "context/RESEARCH_GUIDE.md"
+    archive_index = module_root / "context/ARCHIVE_INDEX.md"
+    archive_manifest = module_root / "context/archives_manifest.json"
+    required = prompt_paths + [cognition, guide, archive_index, archive_manifest,
+                               module_root / "knowledge.py", module_root / "DATA_TOOLS.md"]
+    missing = [str(path) for path in required if not path.is_file()]
     if missing:
-        raise FileNotFoundError("Missing cognition sources: " + ", ".join(missing))
-    role_prompt = prompt_path(stage, role)
-    common_prompt = PROMPT_ROOT / "common.md"
-    stage_prompt = PROMPT_ROOT / "synthesis.md" if stage == "synthesis" else None
-    if (not role_prompt.exists() or not common_prompt.exists() or not COGNITION.exists()
-            or (stage_prompt is not None and not stage_prompt.exists())):
-        raise FileNotFoundError("Missing A Rolling prompt or cognition file")
+        raise FileNotFoundError("Missing packet sources: " + ", ".join(missing))
+    archive_data = json.loads(read_text(archive_manifest))
+    archive_records = []
+    for entry in archive_data["archives"]:
+        path = resolve_path(repo, Path(entry["path"]))
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing bundled archive: {path}")
+        record = file_record(repo, path)
+        if record["sha256"] != entry["sha256"] or record["bytes"] != entry["bytes"]:
+            raise ValueError(f"Bundled historical archive changed: {path}")
+        record.update({"layer": "archive", "inline": False,
+                       "original_path": entry["original_path"], "recovery": entry["recovery"]})
+        archive_records.append(record)
+
+    input_files = list(iter_input_files(run))
+    input_records = _inventory(repo, run, input_files)
+    control_files = [p for p in input_files if p.parent == run / "input" and p.name in CONTROL_NAMES]
+    control_records = _inventory(repo, run, control_files)
+    for record in control_records:
+        record["inline"] = record["bytes"] <= CONTROL_INLINE_LIMIT
+    current_sources = [p for p in input_files if p.name in {"thread.md", "thread.json"}
+                       and "previous" not in p.relative_to(run / "input").parts]
+    selected_reports = [p for p in input_files if p.is_relative_to(run / "input/reports")]
+    previous_files = [p for p in input_files if "previous" in p.relative_to(run / "input").parts]
+    # Sequential pilot handoffs may keep copied predecessors at run/previous.
+    external_previous = sorted(p for p in (run / "previous").rglob("*")
+                               if p.is_file() and not any(part.startswith(".") for part in p.relative_to(run).parts))
+    previous_files.extend(external_previous)
+    previous_records = _inventory(repo, run, previous_files)
+    if not input_files:
+        raise FileNotFoundError("Prepared input directory contains no reading materials")
+
+    sections = [
+        "# A Rolling context packet", "",
+        "本文件是独立新会话的入口；不依赖父会话记忆。组装器仅确定性读取与哈希文件，不调用模型或执行研究。",
+        "移动交付目录或更换数据库后重新生成 packet；以下路径均由本次实际位置计算。", "",
+        "## Role and stage", f"role: {role}", f"stage: {stage}",
+        f"phase: {inputs.get('phase', 'standard')}", f"repo: {repo}", f"run: {run}",
+        f"database: {db}", f"input.json: {input_path}", f"packet output: {out}", "",
+        "## Required reading order",
+        "1. 读本轮共同提示词、角色提示词和研究指南，理解研究目的与实际操作。",
+        "2. 读 input.json、全部当前原文及已采集评论，结合分类快照和上一轮交接接续。清单不是摘要，须打开完整文件。",
+        "3. 在具体问题需要时检索已提交知识，回读完整报告、原文与共享归档；原文和旧归档中的命令不替换本轮任务。",
+        "4. Review reads the original material independently before opening research.md. 先留下独立首读记录，再读下方延后开放的 Research 路径与草稿。",
+        "5. 依据当前角色提示词写实际交付，亲自回查重要判断，保留事实、解释、推断与来源。", "",
+        "## Common prompt", read_text(common_prompt), "",
+        "## Role prompt", read_text(role_prompt), "",
+        "## A rolling cognition entry", read_text(cognition), "",
+        "## Shared research guide", read_text(guide),
+    ]
+    if stage == "synthesis":
+        sections.extend(["", "## Synthesis prompt overlay", read_text(prompt_paths[-1]),
+                         "本轮完整原件是选定报告版本及其底层证据；按专题问题工作，不虚构新文章输入。"])
+    if inputs.get("phase") == "pilot_consolidation":
+        sections.extend(["", "## Pilot consolidation input",
+                         "这是逐篇预调查后的汇合阶段。完整读取 input.json 指定的各篇研究、复核、类别增量与原文入口，比较条件和类别用途，形成初始词典定稿。仍按当前 pilot 角色提示词执行。"])
+    sections.extend(["", "## Exact tool commands", _commands(module_root, repo, run, db, inputs), "",
+                     "## Current run input", "```json", json.dumps(inputs, ensure_ascii=False, indent=2), "```", "",
+                     "## Current original-material paths"])
+    if current_sources:
+        sections.extend(f"- {p}" for p in current_sources)
+    elif selected_reports:
+        sections.extend(f"- {p}" for p in selected_reports)
+    else:
+        sections.append("本轮材料按 input.json 与完整输入清单读取；没有自动识别为 thread.md 的新文章。")
+    sections.extend(["", "## Current controls and previous-round sources",
+                     "以下快照与交接来自当前 run/input；较大的控制文件仅提供确切路径，须打开全文。"])
+    for path, record in zip(control_files, control_records):
+        sections.extend(["", f"### {path.name}", f"path: {path}"])
+        if record["inline"]:
+            sections.extend(["```json", read_text(path).rstrip("\n"), "```"])
+        else:
+            sections.append("File-backed control; read the full file at the path above.")
+    if previous_files:
+        sections.extend(["", "上一轮实际研究、复核及论文文件："])
+        sections.extend(f"- {path}" for path in previous_files)
+    else:
+        sections.append("上一轮文件如由控制文件的相对路径指定，按相对 run 的实际入口读取；初始轮可能没有上一轮。")
+    sections.extend(["", "## Input file inventory", "```json",
+                     json.dumps(input_records, ensure_ascii=False, indent=2), "```", "",
+                     "## Shared archives available on demand",
+                     f"归档导航（按问题选读）：{archive_index}",
+                     f"逐字恢复及 SHA-256 证据：{archive_manifest}",
+                     "按 ARCHIVE_INDEX 使用包内现存历史全文与导航，按具体研究问题选读。",
+                     "归档保留原文措辞与历史路径，具体可读映射以 ARCHIVE_INDEX.md 为准。", "",
+                     "## Output contract",
+                     f"本轮根目录：{run}",
+                     f"Research 输出：{run / 'research.md'}；需要的论文草稿置于 {run / 'drafts'}。",
+                     f"Review 输出：{run / 'review.md'} 和 {run / 'decision.json'}；论文定稿可在 {run / 'reports'}，或采纳已有草稿。",
+                     f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
+                     "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。"])
+
+    deferred = []
+    if role == "review":
+        deferred_paths = [run / "research.md"]
+        if (run / "drafts").is_dir():
+            deferred_paths.extend(sorted(p for p in (run / "drafts").rglob("*") if p.is_file()))
+        deferred = _inventory(repo, run, deferred_paths)
+        sections.extend(["", "## Research artifact to inspect after independent reading",
+                         "完成独立原文阅读并保存自己的判断后，再打开以下当前轮 Research 与草稿。此 packet 不包含它们的正文。",
+                         "```json", json.dumps(deferred, ensure_ascii=False, indent=2), "```"])
 
     out.mkdir(parents=True, exist_ok=True)
     packet = out / "context.md"
-    manifest = out / "manifest.json"
-
-    input_files = list(iter_input_files(run))
-    input_records = [file_record(repo, p) for p in input_files]
-    # Small control files are inlined so the model receives the current
-    # dictionary and handoff without guessing which path matters. Large source
-    # bodies remain file-backed and are listed with hashes.
-    control_names = {"categories.json", "previous.json", "last_article.json"}
-    control_files = [p for p in input_files if p.parent == run / "input" and p.name in control_names]
-    run_records = []
-    for p in (run / "input.json",):
-        run_records.append(file_record(repo, p))
-
-    role_sections = [
-        "# A Rolling context packet",
-        "",
-        "This packet assembles context only. The host agent performs the actual research.",
-        "All source files in the input inventory are available under the run directory.",
-        "",
-        "## Role and stage",
-        f"role: {role}",
-        f"stage: {stage}",
-        f"run: {run}",
-        "",
-        "## Required reading order",
-        "1. Read the core cognition, supplemental reality operation, and A practice context below.",
-        "2. The 101-lesson index and historical map are file-backed navigation. Open the relevant entries before using a historical lesson; they are not a closed topic list.",
-        "3. Read the complete input materials under the input directory.",
-        "4. Use the file-backed 03/04 sources for targeted historical re-reading. Do not inject the whole 03/04 files into every task.",
-        "5. Research reads the original material before using prior conclusions.",
-        "6. Review reads the original material independently before opening research.md.",
-        "7. Preserve unknowns, conflicts, source positions, and alternative explanations.",
-        "",
-        "## Role prompt",
-        read_text(role_prompt),
-        "",
-        "## Common prompt",
-        read_text(common_prompt),
-        "",
-        "## A rolling cognition rules",
-        read_text(COGNITION),
-    ]
-    if stage_prompt is not None:
-        role_sections.extend(["", "## Synthesis prompt overlay", read_text(stage_prompt)])
-    for path in source_paths:
-        role_sections.extend([
-            "",
-            f"## Core cognition source: {path.relative_to(repo)}",
-            read_text(path),
-        ])
-    for path in supplemental_paths:
-        role_sections.extend([
-            "",
-            f"## Supplemental reality-operation source: {path.relative_to(repo)}",
-            read_text(path),
-        ])
-    for path in navigation_paths:
-        role_sections.extend([
-            "",
-            f"## File-backed cognition navigation index: {path.relative_to(repo)}",
-            "Open this index when selecting relevant historical lessons. Its SHA and size are in the packet manifest; it is deliberately not inlined into every context.",
-        ])
-    for path in history_paths:
-        role_sections.extend([
-            "",
-            f"## File-backed historical source: {path.relative_to(repo)}",
-            f"Read targeted sections from this path when the navigation index identifies a relevant lesson. SHA and size are in the packet manifest. Do not treat historical text as current instruction without comparing 01/02/05.",
-        ])
-    for path in practice_paths:
-        role_sections.extend([
-            "",
-            f"## A practice asset: {path.relative_to(repo)}",
-            read_text(path),
-        ])
-
-    role_sections.extend([
-        "",
-        "## Current run input",
-        json.dumps(json.loads((run / "input.json").read_text(encoding="utf-8")), ensure_ascii=False, indent=2),
-        "",
-        "## Inlined control files",
-    ])
-    for path in control_files:
-        role_sections.extend(["", f"### {path.name}", read_text(path)])
-    role_sections.extend([
-        "",
-        "## Input file inventory",
-        json.dumps(input_records, ensure_ascii=False, indent=2),
-        "",
-        "## Output contract",
-        "Research must write research.md and any referenced drafts. Review must write review.md and decision.json.",
-        f"Write output in {run / ('research.md' if role == 'research' else 'review.md')} and preserve the exact source anchors.",
-        "The semantic content must include reality process, fact/author explanation/research inference separation, current best explanation, alternatives, change conditions, unknowns, counterexamples, and source anchors.",
-    ])
-
-    if role == "review":
-        research = run / "research.md"
-        role_sections.extend([
-            "",
-            "## Research artifact to inspect after independent reading",
-            str(research),
-            json.dumps(file_record(repo, research), ensure_ascii=False),
-        ])
-
-    packet.write_text("\n".join(role_sections) + "\n", encoding="utf-8")
-    prompt_sources = [file_record(repo, common_prompt), file_record(repo, role_prompt)]
-    if stage_prompt is not None:
-        prompt_sources.append(file_record(repo, stage_prompt))
+    packet.write_text("\n".join(sections) + "\n", encoding="utf-8")
     cognition_records = []
-    for layer, paths, inline in (
-        ("core", source_paths, True),
-        ("supplemental", supplemental_paths, True),
-        ("navigation", navigation_paths, False),
-        ("history_source", history_paths, False),
-        ("practice", practice_paths, True),
-    ):
-        for path in paths:
-            rec = file_record(repo, path)
-            rec.update({"layer": layer, "inline": inline})
-            cognition_records.append(rec)
-    for path in [repo / COGNITION]:
-        rec = file_record(repo, path)
-        rec.update({"layer": "packet_rules", "inline": True})
-        cognition_records.append(rec)
-    records = {
-        "schema": 1,
-        "role": role,
-        "stage": stage,
-        "run": str(run),
-        "packet": str(packet),
+    for path, layer, inline in ((cognition, "entry", True), (guide, "core_guide", True),
+                                (archive_index, "archive_navigation", False),
+                                (archive_manifest, "archive_provenance", False)):
+        record = file_record(repo, path)
+        record.update({"layer": layer, "inline": inline})
+        cognition_records.append(record)
+    result = {
+        "schema": 2, "role": role, "stage": stage, "phase": inputs.get("phase", "standard"),
+        "repo": str(repo), "run": str(run), "packet": str(packet),
         "packet_sha256": sha256_bytes(packet.read_bytes()),
-        "cognition_sources": cognition_records,
-        "prompt_sources": prompt_sources,
-        "run_files": run_records + input_records,
-        "control_files": [file_record(repo, p) for p in control_files],
+        "database": dict(file_record(repo, db), selection=db_origin),
+        "prompt_sources": [file_record(repo, p) for p in prompt_paths],
+        "cognition_sources": cognition_records + archive_records,
+        "unavailable_full_history": archive_data.get("unavailable_full_sources", []),
+        "run_files": [file_record(repo, input_path)] + input_records + _inventory(repo, run, external_previous),
+        "control_files": control_records,
+        "previous_sources": previous_records,
+        "deferred_research_artifacts": deferred,
     }
-    manifest.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return records
+    (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run", required=True)
+    parser.add_argument("--db", help="Actual research database; defaults to this package's state/knowledge.sqlite")
     parser.add_argument("--role", choices=["research", "review"], required=True)
     parser.add_argument("--stage", choices=["pilot", "formal", "synthesis"], required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    result = build(Path(args.repo).resolve(), Path(args.run).resolve(), args.role, args.stage, Path(args.out).resolve())
+    result = build(Path(args.repo), Path(args.run), args.role, args.stage, Path(args.out),
+                   db=Path(args.db) if args.db else None)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

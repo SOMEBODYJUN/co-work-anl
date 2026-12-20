@@ -1,0 +1,831 @@
+{
+  "categories": [
+    {
+      "ref": "@background_qualification",
+      "name": "申请背景、排名与推荐资格",
+      "definition": "申请者在某阶段拥有的本科背景、专业、成绩与排名、英语、竞赛科研经历，以及本校推荐资格的取得和约束。保存原始口径、阶段变化及对这些信息的疑问。",
+      "boundaries": "纳入6/35、六级480多分、无论文、无科研、已取得本校推免名额等自述；不把名次换算为GPA，不将晚期更新倒填早期。目标院校如何使用背景另联@selection_criteria或@signal_fit；考核成绩归@assessment_response。",
+      "examples": [
+        "四非应数6/35、六级480多分、数模国一、美赛H、五六项省奖、无论文，并已取得本校推免名额。[src:ZH-6EE06AADEA#text:0001]",
+        "合工大问答中作者称无科研、数学竞赛未获奖；与数模奖项不同。[src:ZH-6EE06AADEA#text:0003]",
+        "评论者追问6/35如何换算绩点，当前没有口径答复。[src:ZH-6EE06AADEA:comment-0006#text:0001]"
+      ],
+      "logic_use": "召回起点相近而项目或结果不同的申请者；比较排名的范围、分母、纯成绩/综测、观测阶段、专业和本校资格，避免由标签直接解释结局。",
+      "retrieval_terms": [
+        "四非",
+        "双非",
+        "排名",
+        "6/35",
+        "六级",
+        "国一",
+        "无论文",
+        "无科研",
+        "推免名额",
+        "rank"
+      ]
+    },
+    {
+      "ref": "@gate_opportunity",
+      "name": "筛选关卡与机会状态",
+      "definition": "人在具体项目中的报名、初审、获邀、实际考核、接收意愿、各类通知、候补、接收、退出和最终选择，以及这些状态的变化。",
+      "boundaries": "未参加不等申请被拒；导师愿收、优营、拟录取和最终选择不合并。明确结果即使缺学位或日期也保留；总述、分校细节和语境推断注明不同来源层级。相冲突陈述并存待解。",
+      "examples": [
+        "山威预推面试先被刷，后来回原导师并自报山大数学学院去向。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0004]",
+        "上大与合工大明确拟录取；哈威高名次但未接收。[src:ZH-6EE06AADEA#text:0003]"
+      ],
+      "logic_use": "比较先对齐具体关卡和结果效力；恢复机会如何取得、失效、恢复或放弃，防止只记最后成功或把所有失败当同一机制。",
+      "retrieval_terms": [
+        "过审",
+        "入面",
+        "参加",
+        "拟录取",
+        "愿意接收",
+        "被刷",
+        "候补",
+        "放弃",
+        "最终去向"
+      ]
+    },
+    {
+      "ref": "@advisor_authority",
+      "name": "导师及招生者的接触、表态与权限",
+      "definition": "申请前后导师、博士生、招生教师与申请者的沟通、推荐、试做、资源支持和承诺，以及各主体能够影响的评价或接收环节。",
+      "boundaries": "不预设正向评价均为承诺；条件性评估、资源支持、明确给名额、招生部门确认分别保存。学生安全感及随后的行动联@portfolio_exit。正式入学后的日常指导本身不纳入，除非用于理解前期选择。",
+      "examples": [
+        "山威导师邀作者参加每周两次组会，后续院系考核仍失败。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002]",
+        "西电老师先说等面试；哈威导师提供博士生交流入口，最后道歉并劝选别校。[src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]"
+      ],
+      "logic_use": "追问谁在何时承诺什么、仍需谁决定、是否还有考核和名额，以及学生如何理解。进组检索须加接收阶段，避免混入培养日常。",
+      "retrieval_terms": [
+        "进组",
+        "组会",
+        "导师",
+        "招生老师",
+        "等面试",
+        "给我一个名额",
+        "心有余而力不足",
+        "没多大问题",
+        "没办法",
+        "推荐"
+      ]
+    },
+    {
+      "ref": "@assessment_response",
+      "name": "考核内容、作答与现场反馈",
+      "definition": "真实考核中的题目、组件、展示要求、作答与未答、提示、思考时间、紧张等现场条件、教师反馈和成绩，以及由考核反馈形成的准备调整。",
+      "boundaries": "实际任务与一般备考建议分开；自评、具体作答、教师反馈和排名分开；考核名次不自动等于接收排序。学校或学科评级不是本类。",
+      "examples": [
+        "山威问微分定理、对角化，作者自述紧张答不出；重庆专业题不会，PPT展示后中等分。[src:ZH-6EE06AADEA#text:0002]",
+        "上大优化问题获提示；合工大问文献网站与曾遇到的专业题；哈威实变、数值分析及社团工作后自报3/35。[src:ZH-6EE06AADEA#text:0003]"
+      ],
+      "logic_use": "按学科、方向、关卡和作答条件召回准备对象；比较优势是否实际展示、失败发生在哪里，以及反馈怎样改变下一次准备。",
+      "retrieval_terms": [
+        "微分定理",
+        "对角化",
+        "实变",
+        "数值分析",
+        "优化",
+        "PPT",
+        "文献",
+        "提示",
+        "紧张",
+        "面试成绩"
+      ]
+    },
+    {
+      "ref": "@signal_fit",
+      "name": "经历与评价要求的匹配及其解释",
+      "definition": "经历、作品或能力如何在具体评价者和任务中成为认可、疑虑、补偿或不匹配的信号，包括当事人解释与有依据的研究判断。",
+      "boundaries": "纯履历归背景类，纯题目归考核类；本类须连上谁看、在何处看、据此判断什么。院校来源和排名的准入/排序规则交叉@selection_criteria。未证实解释可以分类，但须注明主体与依据，不把老师疑虑当作能力测量。",
+      "examples": [
+        "数模经历帮助接触山威相符导师；西电老师担心竞赛挤占基础训练。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002]",
+        "重庆PPT强调学习能力与中等分并存；展示补偿是待检验解释。[src:ZH-6EE06AADEA#text:0002]",
+        "2023西电卓越工程师学院直接问数模论文和工业应用，限定全校不认数模的外推。[src:ZH-67EB787AF1#text:0002]"
+      ],
+      "logic_use": "比较同一强项在不同导师、方向、任务和关卡中的使用位置；寻找明确反馈及有区分力的反例，不把同人多场面试当净效应实验。",
+      "retrieval_terms": [
+        "数模论文",
+        "竞赛上了",
+        "不问我竞赛",
+        "学习能力",
+        "基础",
+        "研究方向",
+        "作品",
+        "认可",
+        "不适合"
+      ]
+    },
+    {
+      "ref": "@selection_criteria",
+      "name": "背景准入、优先顺序与筛选解释",
+      "definition": "本科来源、排名、英语、资格等背景条件在项目准入、考核后排序或接收中的使用方式，以及关于这些使用方式的规则陈述、自述归因、转述和疑问。",
+      "boundaries": "类别不要求已核实因果或官方规则。逐条保留年份、校区、院系、学位、关卡、说话主体和证据性质；不由失败推出硬门槛，不由一个异项目成功否定本项目偏好。能力和作品的评价用途另联@signal_fit。",
+      "examples": [
+        "作者把哈威3/35仍未接收解释为211优先，并转述上一届学姐事例。[src:ZH-6EE06AADEA#text:0003]",
+        "末段称低绩点、卡双非排名与多校未过审相关，是作者归因。[src:ZH-6EE06AADEA#text:0004]",
+        "评论11听说hgd最低211，保存其未核传闻和求证性质。[src:ZH-6EE06AADEA:comment-0011#text:0001]"
+      ],
+      "logic_use": "把初筛资格、院校偏好、考核权重与后置排序分开检索；用同年同项目名单和反例检验机制，避免把所有背景问题淹没在泛泛匹配类中。",
+      "retrieval_terms": [
+        "卡双非",
+        "优先211",
+        "最低211",
+        "本科学校",
+        "背景",
+        "排名",
+        "只要985",
+        "初审",
+        "录取排序",
+        "资格"
+      ]
+    },
+    {
+      "ref": "@capacity_timing",
+      "name": "名额、批次、时点与竞争条件",
+      "definition": "接收容量、候选集合、招生批次、报名及回复期限、系统开放、等待窗口和这些条件的动态变化，包括申请者对它们的理解。",
+      "boundaries": "计划名额、报名、入围、群人数、到场、考核排名和接收数量分别保存；系统开放不等截止。返回原导师不自动等于新增名额；不同学位供需同时联培养路径。",
+      "examples": [
+        "山威据报一席、十几人面试；南师面试二三百为估计、录二十多为作者观察。[src:ZH-6EE06AADEA#text:0002]",
+        "9月15日距所称系统开放13天，哈威27日才面试；重庆专硕招不满是事后所闻。[src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]"
+      ],
+      "logic_use": "比较机会何时仍可用、哪些人实际进入竞争以及容量是否变化；日期要对应具体动作，不根据名次或人数概述计算未经支持的成功率。",
+      "retrieval_terms": [
+        "名额",
+        "招不满",
+        "批次",
+        "二三百",
+        "系统开放",
+        "截止",
+        "27号",
+        "候补",
+        "名单",
+        "到场"
+      ]
+    },
+    {
+      "ref": "@portfolio_exit",
+      "name": "投递组合、备选、退出与风险承担",
+      "definition": "学生选择申请目标、配置材料和准备投入、保留或退出可接受选项的行动，以及行动当时的信息、承诺、偏好、伦理顾虑和压力。",
+      "boundaries": "考研方向、复试机会、拟录取和仅觉得稳分别记；名义机会须核本人是否愿意接受。多联系不预设欺骗，快速退出也不必然源于更好offer。最终成功不消除此前风险，不据单例规定统一投递数量。",
+      "examples": [
+        "因导师认可放弃考研，自报15投；最初不愿多联系导师，后来转向海投。[src:ZH-6EE06AADEA#text:0001]",
+        "合工大因为在家门口被当保底。[src:ZH-6EE06AADEA#text:0003]",
+        "另一人描述单校填报四五小时，与考试及复习任务并行；这为申请成本提供直接材料。[src:ZH-8A724643FF#text:0002]"
+      ],
+      "logic_use": "比较退出时持有何种证据、选项是否可接受、期限与准备资源；解释多投怎样分散失效风险，同时识别资源约束及承诺成本。",
+      "retrieval_terms": [
+        "海投",
+        "保底",
+        "放弃考研",
+        "拒绝",
+        "没去",
+        "诚信",
+        "填系统",
+        "材料",
+        "四五个小时",
+        "压力",
+        "离家"
+      ]
+    },
+    {
+      "ref": "@program_degree",
+      "name": "专业、学位与培养路径选择",
+      "definition": "申请和愿意接受的院系、方向、跨专业通道、学硕、专硕、直博及培养安排，以及有关选择和信息需求。",
+      "boundaries": "本科专业归背景；目标入口归本类。收到直博通知不等本人选择直博；数学学院去向不自动等于学硕；学校标签不能替代实际专业或学位代码。",
+      "examples": [
+        "数学跨申重庆光电学院电子信息专硕图像处理方向。[src:ZH-6EE06AADEA#text:0002]",
+        "上大系统开放前通知选择直博，未见作者接受；评论者问哪些学校可保学硕。[src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA:comment-0002#text:0001]"
+      ],
+      "logic_use": "按培养目标比较真实机会和偏好，再与导师、任务和容量交叉；防止把另一学位或方向的接收条件移用。",
+      "retrieval_terms": [
+        "跨专业",
+        "图像处理",
+        "电子信息",
+        "专硕",
+        "学硕",
+        "直博",
+        "专业代码",
+        "计算数学"
+      ]
+    },
+    {
+      "ref": "@information_confirmation",
+      "name": "申请信息需求、渠道与确认",
+      "definition": "申请者或读者为行动寻找的具体信息、提问对象、查询渠道、确认行为、得到的答复与仍未解答的条件。",
+      "boundaries": "问句不直接作事实结论；正式考试出题归考核类。不能把所有评论自动归本类；须写明确切信息对象。平台回复未采集时只记未见，不补作者答案。",
+      "examples": [
+        "评论询问报名系统、6/35口径、学硕、没复试机会是否联系导师、导师身份、南航结果和准备。[src:ZH-6EE06AADEA:comment-0002#text:0001][src:ZH-6EE06AADEA:comment-0003#text:0001][src:ZH-6EE06AADEA:comment-0005#text:0001][src:ZH-6EE06AADEA:comment-0006#text:0001][src:ZH-6EE06AADEA:comment-0007#text:0001][src:ZH-6EE06AADEA:comment-0008#text:0001][src:ZH-6EE06AADEA:comment-0010#text:0001]",
+        "哈威招生老师先乐观，最终导师劝选其他学校；不同主体提供不同信息。[src:ZH-6EE06AADEA#text:0003]"
+      ],
+      "logic_use": "把下一项调查落在行动缺口：需要向谁确认什么、哪种回答会改写判断；与问题所属主题类联用。",
+      "retrieval_terms": [
+        "请问",
+        "怎么",
+        "还要",
+        "系统",
+        "哪个导师",
+        "学硕",
+        "确认",
+        "招生办",
+        "联系老师"
+      ]
+    }
+  ],
+  "semantic_records": [
+    {
+      "id": "p01-01-profile",
+      "kind": "阶段背景与推荐资格",
+      "text": "2021年元数据的作者自称四非院校数学与应用数学专业，成绩6/35、六级480多分、高教杯数模国一、美赛H及五六项省奖、无论文；已拿到本校推免名额后投递。6/35的专业/班级、成绩/综测、学期口径和GPA未知，本校资格产生时间及计分规则未披露。夏令营未参加是事实，“参加也没机会”只是作者反事实评价。[src:ZH-6EE06AADEA#title:0001][src:ZH-6EE06AADEA#text:0001]",
+      "categories": [
+        "@background_qualification",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#title:0001",
+        "ZH-6EE06AADEA#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者自述；时间年份取原始元数据"
+    },
+    {
+      "id": "p01-02-application-overview",
+      "kind": "总体投递与结果口径",
+      "text": "作者自报15校投递、约8校面试。开头七校为山威、西电、南师、上大、合工大、哈威、北京化工，分校段有重庆无北京化工，两者并集为8个具名考核对象。总述只有西电未拟录、其他愿收，但哈威细节明确未接收；保留总述及冲突，不能计作7个最终录取或可靠成功率。按阶段调和只是可能解释，原文未明说。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@gate_opportunity",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者总述、详细叙述及研究者口径比较"
+    },
+    {
+      "id": "p01-03-shandong-early-support",
+      "kind": "导师支持与行动改变",
+      "text": "8月30日联系的山大威海导师侧重数模，对作者满意，邀参加每周两次组会并频繁交流。作者认为后续面试只走形式，并明确说因此下决心放弃考研。支持先改变学生安全感与备选配置的作用链有原文直接依据；没有证据称作者当时已拒绝其他院校正式offer。[src:ZH-6EE06AADEA#text:0001]",
+      "categories": [
+        "@advisor_authority",
+        "@signal_fit",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者经历与其明确行动归因"
+    },
+    {
+      "id": "p01-04-shandong-first-rejection",
+      "kind": "预推免考核失败",
+      "text": "山大威海该场预推免据作者称只招1人、十几人面试且有本校生；实际问微分定理、对角化等基础，作者自述紧张头脑空白、没有展示竞赛强项，按面试成绩被刷，导师未能改变结果。9月15日时作者称无校可去。保存紧张影响作答的局部自我解释，不把此处误记为考研统考，也不将失败只归于背景。[src:ZH-6EE06AADEA#text:0002]",
+      "categories": [
+        "@assessment_response",
+        "@capacity_timing",
+        "@gate_opportunity",
+        "@advisor_authority"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0002"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者经历、当届人数报告及自我解释"
+    },
+    {
+      "id": "p01-05-shandong-return",
+      "kind": "已知结局与待补路径",
+      "text": "作者开头明确自报预推免到山东大学数学学院；山威段称最初导师为自己的老师，结尾说回到起点和当前导师，支持最后回到首位山威导师的语境连接。早期落选与最终去向同时保存。正式接收校区/学位、回归日期和程序未知，不能补成导师捞回、候补转正或新增名额。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0004]",
+      "categories": [
+        "@gate_opportunity",
+        "@advisor_authority",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0004"
+      ],
+      "status": "open",
+      "evidence_status": "明确最终学校自述；导师连接为上下文支持的推断"
+    },
+    {
+      "id": "p01-06-xidian",
+      "kind": "条件性评估与经历不匹配",
+      "text": "作者概括西电为导师决定制；实际老师明确说等面试再看，问基础专业课，并据作者报告担心竞赛投入挤占课本学习，最后未接收。偏理论是作者推测，“时间浪费在竞赛”的顾虑是报告的教师反馈，不能当真实基础能力受损的证明，也不属于无条件承诺被撤销。[src:ZH-6EE06AADEA#text:0002]",
+      "categories": [
+        "@advisor_authority",
+        "@assessment_response",
+        "@signal_fit",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0002"
+      ],
+      "status": "reviewed",
+      "evidence_status": "制度为作者概括；具体反馈为作者转述"
+    },
+    {
+      "id": "p01-07-nanjing-normal",
+      "kind": "本人机会与第三人传闻",
+      "text": "南京师范电话面试约半小时，教师对作者评价不错；本人被开头总述的接收意愿涵盖，通知形式、学位和正式效力未给。二三百人面试是作者感觉，录二十多人是其观察，不能计算可靠录取率。聊两个半小时仍被鸽是作者听来的另一人经历，评论4只是对此反应，不计新样本。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA:comment-0004#text:0001]",
+      "categories": [
+        "@gate_opportunity",
+        "@advisor_authority",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA:comment-0004#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "本人自述与第三人转述分别保留"
+    },
+    {
+      "id": "p01-08-chongqing",
+      "kind": "跨专业表现与接收意愿线索",
+      "text": "作者数学跨申重庆大学光电学院电子信息专硕图像处理，遥感图像、傅里叶变换应用等题自报不会，以PPT强调学习能力，获中等分。两清单并为8个面试对象，全文除西电外愿收的总述在语义上倾向覆盖重庆；保留这一接收意愿线索并标作语境推断，单校段没有独立拟录取通知。作者后来听说专硕招不满、高分者选学硕。展示补偿与供需容错可并存，尚缺评分和名额细节。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@program_degree",
+        "@assessment_response",
+        "@signal_fit",
+        "@capacity_timing",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "open",
+      "evidence_status": "中等分为自述；接收意愿为全文语境推断；机制待检验"
+    },
+    {
+      "id": "p01-09-shanghai",
+      "kind": "明确拟录取与直博邀请",
+      "text": "上海大学问优化基础，有未答出问题时教师提示，作者报告明确拟录取通知，系统开放前又被通知选择直博。拟录取学位属性未披露，直博通知不等本人已接受；作者最终去山大。交流好与拟录并存，教师因其谦虚自信、人品而愿收以及可用统考补足的说法是作者解释，不能写成已核选择原因。[src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA#text:0001]",
+      "categories": [
+        "@gate_opportunity",
+        "@program_degree",
+        "@assessment_response",
+        "@signal_fit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-6EE06AADEA#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "本人结果自述；动机另标作者解释"
+    },
+    {
+      "id": "p01-10-hefei",
+      "kind": "保底选择与评价任务",
+      "text": "合肥工业大学因离家近被作者当作保底；被问科研、数学竞赛、外文文献网站和专业问题，自述无科研、数学竞赛参加未获奖，知道此前985面试中遇到的专业题，最终获拟录取。数学竞赛未获奖不冲销数模国一；感到刁难及老师自觉过分是作者体验/归因，结束时道谢不是教师承认过分的证据。[src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@portfolio_exit",
+        "@background_qualification",
+        "@assessment_response",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者经历、明确结果与主观体验分别保存"
+    },
+    {
+      "id": "p01-11-hit-weihai-process",
+      "kind": "高考核名次未获接收",
+      "text": "作者较早联系哈工大威海导师，山威9月15日落选后获得加QQ和博士生交流入口，9月27日面试问实变、数值分析与社团工作，自报答出、获表扬，35人排第3、约半数211。招生老师此前说问题不大；系统开放时仍未接收，导师道歉并让选别校。院系、学位、名额和最终排序口径未给，不能用第3名直接推出录取资格。[src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@gate_opportunity",
+        "@advisor_authority",
+        "@assessment_response",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者自述表现、名次、沟通及结果"
+    },
+    {
+      "id": "p01-12-hit-selection-hypothesis",
+      "kind": "背景优先的可检验解释",
+      "text": "作者把哈威未接收解释为211优先，转述上届211学姐面试靠后仍录取；有依据保留为优先核查机制，未证全校硬门槛。容量不足、不同方向/学位子名单和背景偏好可能共同作用。同年211数学申请者过哈威初审后无实际复试消息，属于另一节点，不能证实或否定本场排序机制。应找本场有效名额、同一最终名单及招生者理由。[src:ZH-6EE06AADEA#text:0003][src:ZH-1339832528#text:0001][src:ZH-1339832528#text:0002][report:LEG-LEGACY-MC01@2]",
+      "categories": [
+        "@selection_criteria",
+        "@gate_opportunity",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-1339832528#text:0001",
+        "ZH-1339832528#text:0002"
+      ],
+      "reports": [
+        "LEG-LEGACY-MC01@2"
+      ],
+      "status": "open",
+      "evidence_status": "作者解释、往届传闻与研究者竞争解释"
+    },
+    {
+      "id": "p01-13-other-applications",
+      "kind": "稀疏项目事实与缺失属性",
+      "text": "北京化工在作者面试名单中且被总体愿接收陈述覆盖，保存面试和总述层级的接收意愿，具体通知、院系/学位未披露。南航出现于投递范围而无单校结果。末段报告北京科技、北京交通、天津大学等未过审/未获机会，并提出低绩点、卡双非排名等原因；这些原因是作者归因，区域江浙沪不能拆成虚构具名学校。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0004]",
+      "categories": [
+        "@gate_opportunity",
+        "@selection_criteria",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0004"
+      ],
+      "status": "reviewed",
+      "evidence_status": "作者概述结果；拒绝原因未独立核实"
+    },
+    {
+      "id": "p01-14-support-and-authority",
+      "kind": "导师支持先影响选择的机制",
+      "text": "山威组会与认可使作者放弃考研，随后正式面试失败；哈威提供博士生资源却不能兑现接收。北邮另一作者经两轮考核、三次确认后退出其他预推免，正式面试答2至3/5题后失去原机会；其成电导师另曾提供服务器和token报销，但据称因名额未接收。支持可以是真实投入而不等接收权限，须查剩余考核、决定者和容量。各经历分别计数，本篇不是旧MC02之外的新独立样本。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003][src:ZH-0BB66E87E6#text:0002][src:ZH-0BB66E87E6#text:0003][report:LEG-LEGACY-MC02@2]",
+      "categories": [
+        "@advisor_authority",
+        "@portfolio_exit",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-0BB66E87E6#text:0002",
+        "ZH-0BB66E87E6#text:0003"
+      ],
+      "reports": [
+        "LEG-LEGACY-MC02@2"
+      ],
+      "status": "reviewed",
+      "evidence_status": "跨过程的有依据机制判断；不判教师主观恶意"
+    },
+    {
+      "id": "p01-15-signal-conversion",
+      "kind": "强项的评价位置与含义",
+      "text": "数模强项在山威导师接触中起积极作用，正式面试却主要看基础，在西电引出投入不足疑虑；合工大继续区分科研、数学竞赛和检索能力。这表明优势须经过特定主体和任务才转为评价，不问不等此前无效，疑虑不等能力实际受损。2023双非信计作者在西电卓越工程师学院被问数模论文和工业应用、后主动放弃，限制的是西电普遍不认数模的外推。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003][src:ZH-67EB787AF1#text:0001][src:ZH-67EB787AF1#text:0002][report:LEG-LEGACY-MC03@1][report:LEG-A-AWARD@4]",
+      "categories": [
+        "@signal_fit",
+        "@assessment_response",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-67EB787AF1#text:0001",
+        "ZH-67EB787AF1#text:0002"
+      ],
+      "reports": [
+        "LEG-LEGACY-MC03@1",
+        "LEG-A-AWARD@4"
+      ],
+      "status": "reviewed",
+      "evidence_status": "自述对照支持的条件化机制"
+    },
+    {
+      "id": "p01-16-feedback-learning",
+      "kind": "面试经历与准备调整",
+      "text": "当前作者把哈威后期较好表现归于前面经验，并在合工大遇到先前场次出现的题；2022应数作者在几次面试碰壁后明确重新细致复习。重复暴露、反馈调整和紧张缓解是可以研究的学习路径，不能从跨院校前后结果差异估计多面试一次的净收益。后者无科研而获华师优营32并最终录取，只限制无科研无法获得任何优质数学机会的绝对命题。[src:ZH-6EE06AADEA#text:0003][src:ZH-8A724643FF#text:0001][src:ZH-8A724643FF#text:0005][src:ZH-8A724643FF#text:0006][report:LEG-LEGACY-MC03@1]",
+      "categories": [
+        "@assessment_response",
+        "@signal_fit",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-8A724643FF#text:0001",
+        "ZH-8A724643FF#text:0005",
+        "ZH-8A724643FF#text:0006"
+      ],
+      "reports": [
+        "LEG-LEGACY-MC03@1"
+      ],
+      "status": "reviewed",
+      "evidence_status": "当事人归因及具体准备动作；净效应未识别"
+    },
+    {
+      "id": "p01-17-portfolio-conditions",
+      "kind": "多投的选项作用与执行条件",
+      "text": "作者15投后获得上大、合工大等明确拟录取，选项不再只依赖首位导师或哈威一场考核；最终回山大未取消中间风险分散作用，也未证明海投导致最后回归。另一叙述主体会在零其他确定offer时快速拒绝不合意机会，并因专业代码不符退出；名义机会不都可作保底。8A作者报告单校填报四五小时、材料与考试复习叠加，显示扩大投递要考虑执行资源；不把这反推成本篇失败原因。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA#text:0004][src:ZH-729109FDD8#text:0005][src:ZH-8A724643FF#text:0002]",
+      "categories": [
+        "@portfolio_exit",
+        "@gate_opportunity",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-6EE06AADEA#text:0004",
+        "ZH-729109FDD8#text:0005",
+        "ZH-8A724643FF#text:0002"
+      ],
+      "status": "reviewed",
+      "evidence_status": "过程支持的机制与跨篇条件补充"
+    },
+    {
+      "id": "p01-18-ethics-and-exit",
+      "kind": "伦理顾虑、承诺与退出",
+      "text": "当前作者原先认为同时联系很多导师不道德，后来转向海投。8A作者不愿承诺后反悔且想冲更合意学校，放弃中农最后双选；729叙述者快速拒绝不合意机会以免妨碍招生。这些行动提示应区分探索联系、作出承诺、正式接受与退出时点，不能把多联系一概当欺骗或把海投理解为无限保留所有机会。[src:ZH-6EE06AADEA#text:0001][src:ZH-8A724643FF#text:0005][src:ZH-729109FDD8#text:0005]",
+      "categories": [
+        "@portfolio_exit",
+        "@advisor_authority",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-8A724643FF#text:0005",
+        "ZH-729109FDD8#text:0005"
+      ],
+      "status": "reviewed",
+      "evidence_status": "行动与自述动机；跨篇人物不合并"
+    },
+    {
+      "id": "p01-19-timing",
+      "kind": "系统开放前的时间位置",
+      "text": "作者说9月15日距系统开放13天，哈威27日才面试，据文内日期推算距其所称开放约一天。只支持考核结果确认接近开放的紧迫性，不等所有项目一天后截止；上大、合工大回复有效期未给。山威1席/十余人、南师估计人数、重庆专硕招不满分别是不同证据性质和分母，不据此计算院校录取率。[src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@capacity_timing",
+        "@gate_opportunity",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "reviewed",
+      "evidence_status": "文内相对时间推算；非官方日历核实"
+    },
+    {
+      "id": "p01-20-confirmation-content",
+      "kind": "向有权主体核实剩余条件",
+      "text": "本篇哈威招生老师先乐观，最后导师承认无办法；旧北邮学生三次确认后仍因正式考核失败失去机会。武理评论者称预录取后拒保底，西交医学部评论者在拒其他复试后才向招生办获知已录完无候补。可行动认识是确认剩余关卡、谁决定、名额与时间，而不只重复取得乐观评价；当前作者仅明确放弃考研，不能移植他人的拒offer行为。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0003][src:ZH-0BB66E87E6#text:0002][src:XH-C6B2C3E162:comment-0003#text:0001][src:XH-641CFEB883:comment-0018#text:0001][report:LEG-A-OFFER-CHECK@1]",
+      "categories": [
+        "@information_confirmation",
+        "@advisor_authority",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-0BB66E87E6#text:0002",
+        "XH-C6B2C3E162:comment-0003#text:0001",
+        "XH-641CFEB883:comment-0018#text:0001"
+      ],
+      "reports": [
+        "LEG-A-OFFER-CHECK@1"
+      ],
+      "status": "reviewed",
+      "evidence_status": "不同确认形式与退出动作的比较"
+    },
+    {
+      "id": "p01-21-pressure",
+      "kind": "申请压力及行动关联",
+      "text": "当前作者报告老师/学院压力、害怕无助、首场紧张和哈威结果落差；首场紧张影响作答是其明确自我解释，不因不能量化而删去。北邮另一作者报告等待期间复习不进去、信心受挫，同时记录伴侣安慰、学长朋友转发补录信息；可研究情绪、准备和社会信息支持的具体关系。暂作开放记录，不诊断心理疾病，也不凭情绪确认学校恶意。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003][src:ZH-0BB66E87E6#text:0001][src:ZH-0BB66E87E6#text:0003][src:ZH-0BB66E87E6#text:0004]",
+      "categories": [
+        "@portfolio_exit",
+        "@assessment_response",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-0BB66E87E6#text:0001",
+        "ZH-0BB66E87E6#text:0003",
+        "ZH-0BB66E87E6#text:0004"
+      ],
+      "status": "open",
+      "evidence_status": "本人体验及具体行动；无临床推断"
+    },
+    {
+      "id": "p01-22-comment-success",
+      "kind": "低细节独立主体成功自述",
+      "text": "评论1说同为双非保研到山大数学学院。保留这个评论者所报结果，不因年份、学位、校区和背景缺失而删除，也不当作主文作者补充履历。其是否与任何已知来源同人未核，不能据此推总体成功率。[src:ZH-6EE06AADEA:comment-0001#text:0001]",
+      "categories": [
+        "@background_qualification",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0001#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "另一评论者自述，细节不足"
+    },
+    {
+      "id": "p01-23-question-degree",
+      "kind": "待回答的学位通道问题",
+      "text": "评论2问哪些学校能保到学硕。主文重庆明确是电子信息专硕，上大另有直博通知，最终数学学院去向未给学位。问题有效且尚未回答；应查具体院系、届别和学位入口，不能把数学学院自动补成学硕。[src:ZH-6EE06AADEA:comment-0002#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@information_confirmation",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0002#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "open",
+      "evidence_status": "读者问题与当前已知项目属性"
+    },
+    {
+      "id": "p01-24-question-contact-before-entry",
+      "kind": "无复试机会时联系导师的作用",
+      "text": "评论3自述尚无复试机会，问是否仍要联系老师。当前作者已有多场考核，不能据此宣称导师联系必能绕过初筛；同年211数学申请者在哈威过初审后加老师却未获复试，说明沟通和实际考核发生也要区分。后续需找同一项目导师推荐能否改变入面资格及具体动作。[src:ZH-6EE06AADEA:comment-0003#text:0001][src:ZH-1339832528#text:0002]",
+      "categories": [
+        "@information_confirmation",
+        "@advisor_authority",
+        "@gate_opportunity"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0003#text:0001",
+        "ZH-1339832528#text:0002"
+      ],
+      "status": "open",
+      "evidence_status": "评论者问题；跨篇节点对照"
+    },
+    {
+      "id": "p01-25-question-registration",
+      "kind": "院校面试报名与全国系统关系",
+      "text": "评论5问九月多校面试是否通过推免系统填报。主文的9月15日、27日面试均在其所称系统开放之前，能够支持院校考核与后来全国系统动作并非同一步；本文没有各校报名网址、入口或手续，不补当前规则。[src:ZH-6EE06AADEA:comment-0005#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@information_confirmation",
+        "@gate_opportunity",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0005#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "open",
+      "evidence_status": "由本文时间线支持的有限回答，具体入口待补"
+    },
+    {
+      "id": "p01-26-question-rank",
+      "kind": "排名口径疑问",
+      "text": "评论6问6/35是什么意思以及如何换算绩点。当前可解释为自报名次及分母，但专业/班级、学业/综测、学期和GPA均未给，不存在可据本文建立的GPA换算。保留这一具体信息缺口。[src:ZH-6EE06AADEA:comment-0006#text:0001][src:ZH-6EE06AADEA#text:0001]",
+      "categories": [
+        "@information_confirmation",
+        "@background_qualification"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0006#text:0001",
+        "ZH-6EE06AADEA#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "原始数值与读者问题"
+    },
+    {
+      "id": "p01-27-question-advisor-match",
+      "kind": "数模强项与匹配导师身份",
+      "text": "评论7自称数模成绩突出、情况相近，问山威导师是谁。主文确有侧重数模的导师认可作者，但未给姓名；相近只是评论者自述，不补其完整履历或成功结果。未来有明确导师/方向资料时可补匹配关系，不猜具体人名。[src:ZH-6EE06AADEA:comment-0007#text:0001][src:ZH-6EE06AADEA#text:0001]",
+      "categories": [
+        "@information_confirmation",
+        "@advisor_authority",
+        "@signal_fit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0007#text:0001",
+        "ZH-6EE06AADEA#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "未答信息需求"
+    },
+    {
+      "id": "p01-28-question-nuaa",
+      "kind": "南航投递结果待补",
+      "text": "评论8自称四非、想保南航，追问作者是直接被拒还是其他情况。正文只把南航列入投递范围，没有专门结果；未过审的末段也未明确点名南航。不将留白编码成拒绝，后续需同一人续写或实际通知。[src:ZH-6EE06AADEA:comment-0008#text:0001][src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0004]",
+      "categories": [
+        "@information_confirmation",
+        "@gate_opportunity",
+        "@portfolio_exit"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0008#text:0001",
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0004"
+      ],
+      "status": "open",
+      "evidence_status": "投递线索与读者追问"
+    },
+    {
+      "id": "p01-29-question-preparation",
+      "kind": "历史题目与准备需求",
+      "text": "评论10询问面试准备和老师一般问什么。主文已有微分定理、对角化、优化、实变、数值分析、外文文献网站、科研/竞赛和跨专业问题，支持按具体项目准备的历史例证；不构成当前各校固定题库。下一篇可补真实准备动作、题目范围和反馈之间的联系。[src:ZH-6EE06AADEA:comment-0010#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@information_confirmation",
+        "@assessment_response"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0010#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "open",
+      "evidence_status": "未答问题与已提供历史任务"
+    },
+    {
+      "id": "p01-30-question-hit-threshold",
+      "kind": "背景门槛传闻",
+      "text": "评论11说听说hgd最低211并求证，未给校区、院系、届别或信息来源。它反映背景门槛认知的流传，不是主文作者归因的独立制度验证。与正文211优先解释同时保存，但不把两次表述累计为两个已核规则来源。[src:ZH-6EE06AADEA:comment-0011#text:0001][src:ZH-6EE06AADEA#text:0003]",
+      "categories": [
+        "@information_confirmation",
+        "@selection_criteria"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA:comment-0011#text:0001",
+        "ZH-6EE06AADEA#text:0003"
+      ],
+      "status": "open",
+      "evidence_status": "未核二手传闻和求证"
+    },
+    {
+      "id": "p01-31-narrative-and-coverage",
+      "kind": "叙述选择与阅读处置",
+      "text": "作者明说希望自己的努力被看见，标题强调成功985；分校面试详写而初筛失败多作概括，结果总述与哈威细节有张力。保存发帖动机和详略差异，不能从这篇成功自述算双非总体成功率。当前全部11条已采集评论读完；评论4只是正文传闻反应，评论9为鼓励，不增加申请事件。子评论计数字段不等实际回复正文，未补任何作者答复。[src:ZH-6EE06AADEA#title:0001][src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA#text:0004][src:ZH-6EE06AADEA:comment-0004#text:0001][src:ZH-6EE06AADEA:comment-0009#text:0001]",
+      "source_blocks": [
+        "ZH-6EE06AADEA#title:0001",
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-6EE06AADEA#text:0004",
+        "ZH-6EE06AADEA:comment-0004#text:0001",
+        "ZH-6EE06AADEA:comment-0009#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "叙述与采集范围观察；非总体偏差估计"
+    },
+    {
+      "id": "p01-32-author-candidates",
+      "kind": "同作者候选与人物边界",
+      "text": "author_key_hash=b870cda92c80d7191e8d实际召回四篇并均打开。2024数学科研短答无当前经历续写；2026导师权力议论自称海外PhD回国；2026计算机帖自报末211软件工程10/225，与当前四非应数6/35主体不相容，不能直接合并为同人生平或增加当前申请项目。转载、账号共用或元数据机制未明。精确内容查询只回当前篇，未找到所称另一篇吐槽，不声称全库绝无。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0003][src:ZH-2CEA612289#text:0001][src:ZH-4853318E68#text:0001][src:ZH-729109FDD8#text:0001]",
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-2CEA612289#text:0001",
+        "ZH-4853318E68#text:0001",
+        "ZH-729109FDD8#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "实际查询与正文身份比较；关联机制未知"
+    },
+    {
+      "id": "p01-33-extra-hit-comment",
+      "kind": "缺图评论的反例检索边界",
+      "text": "Review补读XH-5BB5AC26B9的全文与30条已采集评论。它是2024元数据的历年保研名场面合集，正文依赖未提供图片；评论5仅说哈工威还鸽211，没有个人、项目、年份、承诺和结果细节。保存为待核传播线索，不登记为确认的211拒绝案例，更不能用来推翻或证实本篇2021哈威机制。[src:XH-5BB5AC26B9#title:0001][src:XH-5BB5AC26B9#text:0001][src:XH-5BB5AC26B9:comment-0005#text:0001]",
+      "categories": [
+        "@selection_criteria",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "XH-5BB5AC26B9#title:0001",
+        "XH-5BB5AC26B9#text:0001",
+        "XH-5BB5AC26B9:comment-0005#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "二级反应材料；缺少被讨论图片和事件内容"
+    },
+    {
+      "id": "p01-34-history-inheritance",
+      "kind": "旧认识的接续与证据去重",
+      "text": "旧MC01/02/03已经直接用当前篇讨论招生关卡、导师支持与能力评价，本轮不是新增独立案例。保留旧机制方向，新增的是逐校结果与总述冲突、全部评论问题、同作者边界、系统开放不等截止，以及可接受选项和申请成本条件。当前山威回归只保存已知两端，不能升级成已核动态名额案例；旧北邮文章9月24日无校也不能掩盖最后南开接收。[src:ZH-6EE06AADEA#text:0001][src:ZH-6EE06AADEA#text:0002][src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA#text:0004][src:ZH-0BB66E87E6#text:0001][src:ZH-0BB66E87E6#text:0003][report:LEG-LEGACY-MC01@2][report:LEG-LEGACY-MC02@2][report:LEG-LEGACY-MC03@1][report:LEG-LEGACY-MC04@3]",
+      "categories": [
+        "@gate_opportunity",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-6EE06AADEA#text:0001",
+        "ZH-6EE06AADEA#text:0002",
+        "ZH-6EE06AADEA#text:0003",
+        "ZH-6EE06AADEA#text:0004",
+        "ZH-0BB66E87E6#text:0001",
+        "ZH-0BB66E87E6#text:0003"
+      ],
+      "reports": [
+        "LEG-LEGACY-MC01@2",
+        "LEG-LEGACY-MC02@2",
+        "LEG-LEGACY-MC03@1",
+        "LEG-LEGACY-MC04@3"
+      ],
+      "status": "reviewed",
+      "evidence_status": "完整报告及底层原文复核后的知识关系"
+    }
+  ],
+  "handoff": {
+    "research": "第01篇完成标题、4个正文块、11条已采集评论的完整研究。作者四非应数6/35、数模国一，先在山威获得导师认可并放弃考研，预推面试落选；后来明确获上大、合工大拟录取，哈威3/35仍未接收，最终自报山大数学学院并回原导师。导师支持先改变学生选择而不免除后续关卡，竞赛信号随评价主体和任务变换，背景优先是值得继续检验的具体解释。旧MC01/02/03已使用本篇，不能再计独立样本。",
+    "review": "先独立首读并保存review.md，再完整阅读Research及七份指定版本旧报告和关键原文。采纳主体过程；明确总述与哈威细节张力未被消除，重庆保留全文总述层级接收意愿线索并注明语境推断，北京化工保留概述结果，山大最终去向不能抹成未知。校正系统开放不等全部机会截止；补充可接受选项、执行资源和承诺时点。另读缺图的哈工威211评论候选，不能计制度反例。自纠首读一次将预推面试误写统考的术语错误。",
+    "next": "下一篇继承本decision的10类与34条开放/已复核语义记录。优先找本篇哈威同年同院系学位的有效名额和最终名单，区分背景排序、容量与子名单；补山威最初落选到最终回归的实际程序；沿数模经历查实际评价任务和导师方向。学硕入口、无复试机会时联系导师、院校报名与全国系统、排名口径、导师身份、南航结果、面试准备和hgd传闻均保留独立未答记录。同作者键只召回候选，四篇不得直接拼人生。",
+    "category_use": "沿用Research九个别名，新增@selection_criteria聚合背景准入和排序，@signal_fit聚焦能力信号。@gate_opportunity与@capacity_timing联用恢复状态及真实竞争分母；@advisor_authority与@portfolio_exit联用解释表态怎样改变行动；@information_confirmation按具体问题对象交叉其他类。事实、自述、传闻和待检验机制均可分类，证据地位在记录内说明。压力、叙述动机和身份冲突暂作开放记录，不因因果未证而删除。",
+    "read_scope": "Review完整读当前thread及全部评论、Research302行、39条观点快照、七份旧报告；完整回读ZH-1339832528、ZH-0BB66E87E6、ZH-8A724643FF、ZH-67EB787AF1、三个同作者候选及XH-5BB5AC26B9；定向读三条旧评论。无单独drafts。只写本轮review.md、decision.json并追加experience.md；未提交数据库、未改代码提示词、未读其它试跑目录。"
+  }
+}

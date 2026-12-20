@@ -1,0 +1,162 @@
+{
+  "canonical_task_name": "/root/native_main_run/acceptance_article_04_review",
+  "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+  "read_only": true,
+  "queries": [
+    {
+      "id": "q01",
+      "operation": "search",
+      "scope": "semantic",
+      "keyword": "ZH-32F7AE2FDF|全市一等奖|中考+10分|数奥班",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "hit_ids": [],
+      "file": "review_evidence/q01_comment_prior_records.json",
+      "purpose": "查新采用评论过程是否已有已提交记录",
+      "reading": "全部返回ID和片段；采用候选另回原文",
+      "pagination": "结果少于limit，未需继续翻页",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "ZH-32F7AE2FDF|全市一等奖|中考+10分|数奥班",
+        "--scope",
+        "semantic",
+        "--limit",
+        "200",
+        "--offset",
+        "0"
+      ]
+    },
+    {
+      "id": "q02",
+      "operation": "search",
+      "scope": "author",
+      "keyword": "7b7ba4bb252b85908207|a58f65184e4e8581|f4115f9a67386a1f|ae641b7d55ec9776|c4de4c30f665ce8d",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 10,
+      "hit_ids": [
+        "ZH-278C5EAEFA",
+        "ZH-32F7AE2FDF",
+        "ZH-32F7AE2FDF:comment-0063",
+        "ZH-32F7AE2FDF:comment-0083",
+        "ZH-32F7AE2FDF:comment-0084",
+        "ZH-32F7AE2FDF:comment-0085",
+        "ZH-32F7AE2FDF:comment-0087",
+        "ZH-32F7AE2FDF:comment-0089",
+        "ZH-73255529D3",
+        "ZH-A876843F31:comment-0054"
+      ],
+      "file": "review_evidence/q02_comment_author_candidates.json",
+      "purpose": "主帖及选定评论0083/0089/0084/0063昵称候选，核同年或续篇关系",
+      "reading": "全部返回ID和片段；采用候选另回原文",
+      "pagination": "结果少于limit，未需继续翻页",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "7b7ba4bb252b85908207|a58f65184e4e8581|f4115f9a67386a1f|ae641b7d55ec9776|c4de4c30f665ce8d",
+        "--scope",
+        "author",
+        "--limit",
+        "200",
+        "--offset",
+        "0"
+      ]
+    },
+    {
+      "id": "q03",
+      "operation": "search",
+      "scope": "author",
+      "keyword": "2aff234562818a9a",
+      "limit": 100,
+      "offset": 0,
+      "returned_count": 1,
+      "hit_ids": [
+        "ZH-32F7AE2FDF:comment-0090"
+      ],
+      "file": "review_evidence/q03_comment0090_author.json",
+      "purpose": "按0090自己的真实昵称补查，而非误用邻近0089昵称",
+      "reading": "全部返回ID和片段；采用候选另回原文",
+      "pagination": "结果少于limit，未需继续翻页",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "2aff234562818a9a",
+        "--scope",
+        "author",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ]
+    },
+    {
+      "id": "q04",
+      "operation": "thread",
+      "thread": "ZH-278C5EAEFA",
+      "format": "markdown",
+      "file": "review_evidence/source_ZH-278C5EAEFA.md",
+      "reading": "完整标题/正文，无采集评论",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-278C5EAEFA",
+        "--format",
+        "markdown"
+      ]
+    },
+    {
+      "id": "q05",
+      "operation": "thread",
+      "thread": "ZH-73255529D3",
+      "format": "markdown",
+      "file": "review_evidence/source_ZH-73255529D3.md",
+      "reading": "完整标题/全部正文，无采集评论",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-73255529D3",
+        "--format",
+        "markdown"
+      ]
+    },
+    {
+      "id": "q06",
+      "operation": "thread",
+      "thread": "ZH-A876843F31",
+      "format": "json",
+      "file": "review_evidence/source_ZH-A876843F31.json",
+      "reading": "只亲读完整主文与评论0054；JSON其余来源仅存盘",
+      "argv": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-A876843F31"
+      ]
+    }
+  ],
+  "knowledge_search_count": 3,
+  "knowledge_thread_count": 3,
+  "existing_output_reads": "已在research_evidence及helpers中存有完整查询原件，本席直接回读采用对象；不将这些旧输出算成本席新工具查询",
+  "helper_queries": "独立award_endpoint_audit另做3 search、3 file/归档定向查询及6对象读取，完整清单在其目录",
+  "scope_limit": "字面查询只限制命中范围；昵称与作者键前缀不独立建立人物同一关系",
+  "new_artifacts_only": "本轮review.md/decision.json/experience.md补记/reports及review_evidence；未写数据库"
+}

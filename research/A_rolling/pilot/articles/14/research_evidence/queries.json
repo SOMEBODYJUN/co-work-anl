@@ -1,0 +1,29 @@
+{
+  "reader": "/root/native_main_run/pilot_14_research",
+  "tool": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+  "database": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+  "parent_queries": [
+    {"command": "status", "result_used": {"last_round": -1, "categories": 0, "semantic_records": 0, "current_claims": 39, "report_versions": 86}, "effect": "采用本轮18类快照组织关键词，未以未提交alias做类别ID过滤。"},
+    {"command": "search", "scope": "claim", "query": "学费|学制|扩招|经费|就业", "limit": 50, "offset": 0, "returned": 1, "result": [{"id": "A-FUNDING-SCHEDULE", "version": 2, "report_id": "LEG-A-FUNDING-SCHEDULE", "report_version": 2}], "action": "亲读报告全文及两个采用底层。"},
+    {"command": "report", "ref": "LEG-A-FUNDING-SCHEDULE@2", "format": "markdown", "full_read": true},
+    {"command": "report", "ref": "LEG-A-PRACTICE-PERMISSION@3", "format": "markdown", "full_read": true, "entry": "helper真实查询给出ID，parent亲自回读"},
+    {"command": "thread", "id": "ZH-69B9CF5FC6", "format": "markdown", "full_read": true},
+    {"command": "thread", "id": "ZH-F07E2B78E5", "format": "markdown", "full_read": true},
+    {"command": "thread", "id": "XH-F8976A9E4F", "format": "markdown", "full_read": true},
+    {"command": "thread", "id": "XH-BB35794FEA", "format": "markdown", "full_read": true},
+    {"command": "rg", "query": "XH-BB35794FEA|XH-F8976A9E4F|A-FUNDING-SCHEDULE", "scope": "research/A_rolling/pilot/articles/01—13/decision.json", "matches": 0, "effect": "未找到这些精确词项的旧开放记录；BB持久旧报告仍保留同一事件身份。"},
+    {"command": "rg", "query": "ZH-7326210994", "scope": "research/A_rolling/pilot/articles/01—13/decision.json", "matches": 0, "effect": "复旦新比较记录未命中同ID旧开放记录。"}
+  ],
+  "helper_queries": {
+    "executor": "/root/native_main_run/pilot_14_research/source_chain_audit",
+    "raw_small_queries": "helpers/research/source_chain_audit/queries.json",
+    "raw_broad_source_query": "helpers/research/source_chain_audit/query_tuition_sources.json",
+    "scope_report": "helpers/research/source_chain_audit/report.md",
+    "parent_verified_author_result": {"query": "39293381f15575396dce", "scope": "author", "limit": 100, "offset": 0, "ids": ["ZH-44DAFA9FE6"]},
+    "candidate_limit": "较宽source查询仅首批100块，未分页穷尽；三篇采用对象均由parent亲读全文。",
+    "adopted_threads": ["XH-F8976A9E4F", "XH-BB35794FEA", "ZH-7326210994"],
+    "unadopted": "检索其他候选未当正文证据；未找到前篇不作全网不存在判断。"
+  },
+  "query_semantics": "知识工具为字面OR查询，结果片段只作入口；使用完整对象形成判断。所有工具查询显式指定同一只读数据库。",
+  "no_mutations": "未提交数据库、未运行prepare/init/backup/export等额外工作流，未改工具、提示词、输入或旧轮。"
+}

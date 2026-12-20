@@ -1,0 +1,200 @@
+{
+  "actor": "/root/native_main_run/acceptance_article_02_review",
+  "parent_queries": [
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "status"
+      ],
+      "output": "displayed in tool result",
+      "use": "confirm last_round=1, completed_articles=1"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "资格|单科|绩点",
+        "--scope",
+        "claim",
+        "--limit",
+        "50"
+      ],
+      "output": "displayed in tool result; 8 candidates",
+      "use": "keyword recall; candidate scope only"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "A-LOCAL-ELIGIBILITY@5"
+      ],
+      "output": "review_evidence/claim_local_eligibility.json",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-A-LOCAL-ELIGIBILITY@5",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/report_local_eligibility.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "R-000001@1",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/report_previous_cohort.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "semantic",
+        "p06-16-eligibility-conditions-and-substitute",
+        "--seq",
+        "0"
+      ],
+      "output": "review_evidence/semantic_p06_16.json",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "semantic",
+        "p06-20-conditional-score-comparison",
+        "--seq",
+        "0"
+      ],
+      "output": "review_evidence/semantic_p06_20.json",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "semantic",
+        "p07-08-credential-timing-limit",
+        "--seq",
+        "0"
+      ],
+      "output": "review_evidence/semantic_p07_08.json",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-9455D293E6",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_XH_9455D293E6.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-FA4C548C3A",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_XH_FA4C548C3A.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-C334CA21EF",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_ZH_C334CA21EF.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-000AFC6456",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_XH_000AFC6456.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-55CB1420B5",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_ZH_55CB1420B5.md",
+      "reading": "full"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-14EDD1589C",
+        "--format",
+        "markdown"
+      ],
+      "output": "review_evidence/thread_XH_14EDD1589C.md",
+      "reading": "full"
+    }
+  ],
+  "helper_queries": "helpers/review/course_rule_scope_audit/query_inventory.json",
+  "write_queries": []
+}

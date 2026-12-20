@@ -1,88 +1,226 @@
-"""Deterministic context assembly tests.
-
-These tests intentionally do not call a model. They verify that a host agent
-receives the complete cognition packet and the exact run input it must read.
-"""
+"""Packet delivery tests; synthetic fixtures make no semantic research claims."""
+import hashlib
 import json
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parents[1]
 sys.path.insert(0, str(ROOT))
+import knowledge as k
 import packet
 
 
 class TestPacket(unittest.TestCase):
-    def test_prompt_contract_requires_open_reality_inference(self):
-        common = (ROOT / "prompts/common.md").read_text(encoding="utf-8")
-        pilot = (ROOT / "prompts/pilot_research.md").read_text(encoding="utf-8")
-        review = (ROOT / "prompts/reviewer.md").read_text(encoding="utf-8")
-        self.assertIn("现实过程", common)
-        self.assertIn("开放语义", common)
-        self.assertIn("竞争解释", pilot)
-        self.assertIn("撤回", review)
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="packet-test-", dir=REPO)
+        self.addCleanup(self.temporary.cleanup)
+        self.work = Path(self.temporary.name)
+        self.repo = self.work / "checkout with spaces"
+        self.module = self.repo / "research/A_rolling"
+        self.module.mkdir(parents=True)
+        for name in ("context", "prompts"):
+            shutil.copytree(ROOT / name, self.module / name)
+        for name in ("packet.py", "knowledge.py", "schema.sql", "DATA_TOOLS.md",
+                     "cognition_packet.md", "cognition_history_index.md", "cognition_history_map.md"):
+            shutil.copy2(ROOT / name, self.module / name)
+        source = self.repo / "data/sources"
+        source.mkdir(parents=True)
+        articles = [dict(source_id=tid, thread_id=tid, kind="article", title="Synthetic fixture",
+                         text="Synthetic process only.\n\n第二段完整原文。", meta={}, sha="fixture")
+                    for tid in ("TEST-A", "TEST-B")]
+        comments = [dict(source_id="TEST-A:comment-1", thread_id="TEST-A", kind="comment",
+                         title="", text="Synthetic comment from a separate person.", meta={}, sha="fixture")]
+        for name, rows in (("articles", articles), ("comments", comments)):
+            (source / f"{name}.jsonl").write_text(
+                "\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8")
+        self.db = self.repo / "custom state/actual database.sqlite"
+        k.init(self.db, self.repo, None)
 
-    def test_research_packet_contains_full_cognition_and_input_inventory(self):
-        repo = ROOT.parents[1]
-        with tempfile.TemporaryDirectory() as tmp:
-            run = Path(tmp) / "pilot"
-            (run / "input" / "thread").mkdir(parents=True)
-            (run / "input.json").write_text(json.dumps({"kind": "pilot", "base": -1}, ensure_ascii=False), encoding="utf-8")
-            (run / "input" / "categories.json").write_text("[{\"name\":\"current category\"}]", encoding="utf-8")
-            (run / "input" / "previous.json").write_text("{\"handoff\":\"previous handoff\"}", encoding="utf-8")
-            (run / "input" / "thread" / "thread.md").write_text("真实样本", encoding="utf-8")
-            out = run / "packets" / "research"
-            result = packet.build(repo, run, "research", "pilot", out)
-            context = (out / "context.md").read_text(encoding="utf-8")
-            self.assertIn((repo / "research/knowledge_transfer/01_研究认知传承.md").read_text(encoding="utf-8"), context)
-            self.assertIn((repo / "research/knowledge_transfer/02_历轮研究认识与修正.md").read_text(encoding="utf-8"), context)
-            self.assertIn((repo / "research/knowledge_transfer/05_给接手Work的阅读指令.md").read_text(encoding="utf-8"), context)
-            self.assertIn((repo / "research/knowledge_transfer/06_现实推断操作.md").read_text(encoding="utf-8"), context)
-            self.assertIn((repo / "prompts/WORK_A_DRAFT.md").read_text(encoding="utf-8"), context)
-            self.assertIn("File-backed historical source: research/knowledge_transfer/03_101项历史具体教训.md", context)
-            self.assertIn("cognition_history_index.md", context)
-            self.assertIn("role: research", context)
-            self.assertIn("thread/thread.md", context)
-            self.assertIn("current category", context)
-            self.assertIn("previous handoff", context)
-            self.assertIn("research.md", context)
-            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["packet_sha256"], result["packet_sha256"])
-            layers = {(x["layer"], x["inline"]) for x in manifest["cognition_sources"]}
-            self.assertIn(("core", True), layers)
-            self.assertIn(("supplemental", True), layers)
-            self.assertIn(("history_source", False), layers)
-            self.assertIn(("navigation", False), layers)
-            self.assertIn(("practice", True), layers)
-            self.assertTrue(any(x["path"].endswith("input.json") for x in manifest["run_files"]))
-            self.assertEqual({x["path"].split("/")[-1] for x in manifest["control_files"]}, {"categories.json", "previous.json"})
+    def prepare_pilot(self, name="pilot"):
+        run = self.repo / "runs" / name
+        with k.connect(self.db) as connection:
+            k.prepare_pilot(connection, 0, run, ["TEST-A"])
+        return run
 
-    def test_review_packet_is_independent_and_synthesis_adds_overlay(self):
-        repo = ROOT.parents[1]
-        with tempfile.TemporaryDirectory() as tmp:
-            run = Path(tmp) / "formal"
-            (run / "input").mkdir(parents=True)
-            (run / "input.json").write_text("{}", encoding="utf-8")
-            (run / "research.md").write_text("Research artifact", encoding="utf-8")
-            out = run / "packets" / "review"
-            packet.build(repo, run, "review", "synthesis", out)
-            context = (out / "context.md").read_text(encoding="utf-8")
-            self.assertIn("Review reads the original material independently", context)
-            self.assertIn("Research artifact to inspect after independent reading", context)
-            self.assertIn("专题综合", context)
-            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(manifest["prompt_sources"]), 3)
+    def write_artifacts(self, run, decision):
+        (run / "research.md").write_text(f"CURRENT_RESEARCH_SECRET::{run.name}", encoding="utf-8")
+        (run / "review.md").write_text("Synthetic review fixture only", encoding="utf-8")
+        k.save(run / "decision.json", decision)
 
-    def test_review_requires_research_artifact(self):
-        repo = ROOT.parents[1]
-        with tempfile.TemporaryDirectory() as tmp:
-            run = Path(tmp) / "formal"
-            (run / "input").mkdir(parents=True)
-            (run / "input.json").write_text("{}", encoding="utf-8")
-            with self.assertRaises(FileNotFoundError):
-                packet.build(repo, run, "review", "formal", run / "packets/review")
+    def build(self, run, role="research", stage="pilot"):
+        out = run / "packets" / role
+        result = packet.build(self.repo, run, role, stage, out, db=self.db)
+        return result, (out / "context.md").read_text(encoding="utf-8")
+
+    def run_packet_commands(self, context):
+        section = context.split("## Exact tool commands\n", 1)[1].split("## Current run input", 1)[0]
+        commands = "\n".join(re.findall(r"```sh\n(.*?)\n```", section, flags=re.S))
+        result = subprocess.run(["bash", "-e", "-c", commands], cwd=self.work,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"source_counts"', result.stdout)
+
+    def test_real_prepare_flow_all_stages_and_commands(self):
+        """Use the actual preparation/commit/query code on an isolated fixture DB."""
+        pilot = self.prepare_pilot()
+        result, context = self.build(pilot)
+        self.assertEqual(Path(result["database"]["absolute_path"]), self.db)
+        self.assertIn("input/001/thread.md", context)
+        self.assertIn("input/001/thread.json", context)
+        self.assertIn("TEST-A:comment-1", (pilot / "input/001/thread.md").read_text())
+        self.run_packet_commands(context)
+        self.write_artifacts(pilot, {"categories": [{"name": "Fixture category", "definition": "Synthetic only"}],
+                                     "handoff": "Synthetic previous handoff"})
+        _, review_context = self.build(pilot, "review")
+        self.assertNotIn("CURRENT_RESEARCH_SECRET::pilot", review_context)
+        self.assertIn("Research artifact to inspect after independent reading", review_context)
+        with k.connect(self.db, True) as connection:
+            k.commit(connection, pilot, True)
+            formal = self.repo / "runs/formal"
+            k.prepare_round(connection, formal)
+        _, context = self.build(formal, stage="formal")
+        self.assertIn("Synthetic previous handoff", context)
+        self.assertIn(str(formal / "input/previous/research.md"), context)
+        self.run_packet_commands(context)
+        self.write_artifacts(formal, {
+            "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],
+            "claims": [{"ref": "@claim", "summary": "Synthetic finding", "report": "@paper"}],
+            "handoff": "Synthetic formal handoff",
+        })
+        self.build(formal, "review", "formal")
+        with k.connect(self.db, True) as connection:
+            receipt = k.commit(connection, formal)
+            report_ref = receipt["aliases"]["@paper"] + "@1"
+            synthesis = self.repo / "runs/synthesis"
+            k.prepare_round(connection, synthesis, question="Synthetic comparison only", reports=[report_ref])
+        result, context = self.build(synthesis, stage="synthesis")
+        self.assertEqual(len(result["prompt_sources"]), 3)
+        self.assertIn("Synthesis prompt overlay", context)
+        self.assertIn("Synthetic comparison only", context)
+        self.assertIn(str(synthesis / "input/reports/001.md"), context)
+        self.run_packet_commands(context)
+        self.write_artifacts(synthesis, {"handoff": "Synthetic synthesis only"})
+        _, review_context = self.build(synthesis, "review", "synthesis")
+        self.assertNotIn("CURRENT_RESEARCH_SECRET::synthesis", review_context)
+
+    def test_build_is_deterministic_and_does_not_change_database(self):
+        run = self.prepare_pilot()
+        before = hashlib.sha256(self.db.read_bytes()).hexdigest()
+        one, context_one = self.build(run)
+        manifest_one = (run / "packets/research/manifest.json").read_bytes()
+        two, context_two = self.build(run)
+        self.assertEqual(one, two)
+        self.assertEqual(context_one, context_two)
+        self.assertEqual(manifest_one, (run / "packets/research/manifest.json").read_bytes())
+        self.assertEqual(before, hashlib.sha256(self.db.read_bytes()).hexdigest())
+        self.assertEqual(len([r for r in one["cognition_sources"] if r["layer"] == "archive"]), 14)
+        self.assertLess(len((self.module / "context/RESEARCH_GUIDE.md").read_text()), 6000)
+        for record in one["cognition_sources"]:
+            if record["layer"] == "archive":
+                self.assertFalse(record["inline"])
+
+    def test_relocation_uses_moved_checkout_prompts_inputs_db_and_commands(self):
+        run = self.prepare_pilot()
+        _, old_context = self.build(run)
+        original_repo = self.repo
+        moved = self.work / "relocated package"
+        self.repo.rename(moved)
+        self.repo = moved
+        self.module = moved / "research/A_rolling"
+        self.db = moved / self.db.relative_to(original_repo)
+        run = moved / run.relative_to(original_repo)
+        common = self.module / "prompts/common.md"
+        common.write_text(common.read_text() + "\nMOVED_CURRENT_COMMON_SENTINEL\n")
+        _, context = self.build(run)
+        self.assertIn("MOVED_CURRENT_COMMON_SENTINEL", context)
+        self.assertNotIn(str(original_repo), context)
+        self.assertIn(str(original_repo), old_context)
+        self.assertIn(str(self.db), context)
+        self.run_packet_commands(context)
+        command = [sys.executable, str(self.module / "packet.py"), "--repo", str(moved),
+                   "--run", str(run), "--db", str(self.db), "--role", "research", "--stage", "pilot",
+                   "--out", str(run / "packets/direct_cli")]
+        result = subprocess.run(command, cwd=self.work, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["database"]["absolute_path"], str(self.db))
+
+    def test_knowledge_packet_cli_forwards_explicit_database(self):
+        run = self.prepare_pilot()
+        result = subprocess.run(
+            [sys.executable, str(self.module / "knowledge.py"), "--db", str(self.db), "packet",
+             "--repo", str(self.repo), "--run", str(run), "--role", "research", "--stage", "pilot",
+             "--out", str(run / "packets/knowledge_cli")],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["database"]["absolute_path"], str(self.db))
+
+    def test_review_requires_a_real_nonempty_research_file(self):
+        run = self.prepare_pilot()
+        for content in (None, "", "\n \n"):
+            if content is not None:
+                (run / "research.md").write_text(content)
+            with self.assertRaisesRegex(FileNotFoundError, "nonempty research.md"):
+                self.build(run, "review")
+            self.assertFalse((run / "packets/review").exists())
+
+    def test_review_keeps_current_research_and_drafts_deferred(self):
+        run = self.prepare_pilot()
+        (run / "research.md").write_text("PRIVATE_CURRENT_RESEARCH_SENTINEL")
+        (run / "drafts").mkdir()
+        (run / "drafts/paper.md").write_text("PRIVATE_CURRENT_DRAFT_SENTINEL")
+        result, context = self.build(run, "review")
+        self.assertNotIn("PRIVATE_CURRENT_RESEARCH_SENTINEL", context)
+        self.assertNotIn("PRIVATE_CURRENT_DRAFT_SENTINEL", context)
+        self.assertEqual({r["run_relative_path"] for r in result["deferred_research_artifacts"]},
+                         {"research.md", "drafts/paper.md"})
+        self.assertIn(str(run / "research.md"), context)
+        self.assertIn(str(run / "drafts/paper.md"), context)
+
+    def test_pilot_previous_controls_and_consolidation_phase(self):
+        run = self.prepare_pilot("consolidation")
+        control = run / "input/pilot_previous.json"
+        k.save(control, {"categories": ["Earlier category"], "handoff": "Earlier reviewed handoff",
+                         "previous": {"review": "previous/review.md"}})
+        (run / "previous").mkdir()
+        (run / "previous/review.md").write_text("Previously reviewed result")
+        inputs = k.load(run / "input.json")
+        inputs["phase"] = "pilot_consolidation"
+        k.save(run / "input.json", inputs)
+        result, context = self.build(run)
+        self.assertEqual(result["phase"], "pilot_consolidation")
+        self.assertIn("Earlier reviewed handoff", context)
+        self.assertIn("Pilot consolidation input", context)
+        self.assertIn("pilot_previous.json", context)
+        self.assertIn(str(run / "previous/review.md"), context)
+        self.assertTrue(any(r["run_relative_path"] == "previous/review.md" for r in result["previous_sources"]))
+        k.save(control, {"handoff": "LARGE_CONTROL_SENTINEL" + "x" * 10000})
+        result, context = self.build(run)
+        self.assertIn(str(control), context)
+        self.assertNotIn("LARGE_CONTROL_SENTINEL", context)
+        previous_control = next(r for r in result["control_files"]
+                                if r["run_relative_path"] == "input/pilot_previous.json")
+        self.assertFalse(previous_control["inline"])
+
+    def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
+        run = self.prepare_pilot()
+        with self.assertRaisesRegex(FileNotFoundError, "provide --db"):
+            packet.build(self.repo, run, "research", "pilot", run / "packets/missing_db",
+                         db=self.repo / "absent.sqlite")
+        provenance = k.load(self.module / "context/archives_manifest.json")
+        self.assertEqual(len(provenance["unavailable_full_sources"]), 2)
+        for missing in provenance["unavailable_full_sources"]:
+            self.assertFalse((self.repo / missing["path"]).exists())
+        archive = self.repo / provenance["archives"][0]["path"]
+        archive.write_text(archive.read_text() + "\nUNAUTHORIZED_ARCHIVAL_REWRITE\n")
+        with self.assertRaisesRegex(ValueError, "historical archive changed"):
+            self.build(run)
+        self.assertFalse((run / "packets/research").exists())
 
 
 if __name__ == "__main__":

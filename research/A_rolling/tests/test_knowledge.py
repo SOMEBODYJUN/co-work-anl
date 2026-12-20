@@ -18,7 +18,13 @@ class TestKnowledge(unittest.TestCase):
             nodes={n["id"]:n for n in g["nodes"]}
             self.assertEqual([n["id"] for n in g["nodes"] if n["kind"]=="agent"],["research","review"])
             self.assertIn(["research","review"],g["edges"])
-            self.assertIn(["review","publish"],g["edges"])
+            if stage=="pilot":
+                edges=[edge[:2] for edge in g["edges"]]
+                self.assertIn(["review","prepare"],edges)
+                self.assertIn(["review","consolidate"],edges)
+                self.assertIn(["consolidate","publish"],edges)
+                self.assertEqual(nodes["consolidate"]["order"],["Research","Review"])
+            else:self.assertIn(["review","publish"],g["edges"])
             self.assertNotIn(["prepare","review"],g["edges"])
             self.assertIn("research.md",nodes["review"]["reads"])
             for n in g["nodes"]:

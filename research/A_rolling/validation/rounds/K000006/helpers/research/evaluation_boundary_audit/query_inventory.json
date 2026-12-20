@@ -1,0 +1,867 @@
+{
+  "canonical_task_name": "/root/native_main_run/acceptance_synthesis_research/evaluation_boundary_audit",
+  "input_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/task.md",
+  "status": "completed",
+  "tool_contract": "所有knowledge.py命令均显式 --db research/A_rolling/state/knowledge.sqlite；仅claim/search/trace/thread/report只读命令。",
+  "operations": [
+    {
+      "name": "claim_mc03",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "LEG-LEGACY-MC03"
+      ],
+      "exit_code": 2,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03.json",
+      "structure": "",
+      "stderr": "DATA TOOL: Unknown claims reference: LEG-LEGACY-MC03\n",
+      "operation_id": "Q01",
+      "subcommand": "claim",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 0,
+      "count_unit": "returned_object",
+      "disposition": "报告ID误作观点ID，返回Unknown claims reference；未产生证据，随后search定位真实观点ID并成功回读。"
+    },
+    {
+      "name": "claim_award",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "LEG-A-AWARD-RECOGNITION"
+      ],
+      "exit_code": 2,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_award.json",
+      "structure": "",
+      "stderr": "DATA TOOL: Unknown claims reference: LEG-A-AWARD-RECOGNITION\n",
+      "operation_id": "Q02",
+      "subcommand": "claim",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_award.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 0,
+      "count_unit": "returned_object",
+      "disposition": "报告ID误作观点ID，返回Unknown claims reference；未产生证据，随后search定位真实观点ID并成功回读。"
+    },
+    {
+      "name": "trace_mc03",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "trace",
+        "LEG-LEGACY-MC03@1"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/trace_mc03.json",
+      "structure": [
+        "report",
+        "dependencies_including_root",
+        "original_blocks",
+        "note"
+      ],
+      "stderr": "",
+      "operation_id": "Q03",
+      "subcommand": "trace",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/trace_mc03.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "returned_object",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 10,
+      "dependency_count_including_root": 1
+    },
+    {
+      "name": "trace_award",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "trace",
+        "LEG-A-AWARD-RECOGNITION@3"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/trace_award.json",
+      "structure": [
+        "report",
+        "dependencies_including_root",
+        "original_blocks",
+        "note"
+      ],
+      "stderr": "",
+      "operation_id": "Q04",
+      "subcommand": "trace",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/trace_award.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "returned_object",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 10,
+      "dependency_count_including_root": 2
+    },
+    {
+      "name": "search_claims",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "考核与背景|竞赛在本校",
+        "--scope",
+        "claim",
+        "--limit",
+        "50",
+        "--offset",
+        "0"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_claims.json",
+      "chars": 758,
+      "lines": 18,
+      "stderr": "",
+      "operation_id": "Q05",
+      "subcommand": "search",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_claims.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": true,
+        "limit": 50,
+        "offset": 0,
+        "returned": 2,
+        "additional_pages_run": false,
+        "exhaustion_basis": "返回少于limit，当前查询无须继续分页。"
+      },
+      "result_count": 2,
+      "count_unit": "candidate_records",
+      "disposition": "完整阅读并用于本节点核查。",
+      "candidates": [
+        {
+          "id": "A-AWARD-RECOGNITION",
+          "version": 3,
+          "disposition": "selected_and_full_claim_read",
+          "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_award_actual.json"
+        },
+        {
+          "id": "LEGACY-MC03",
+          "version": 1,
+          "disposition": "selected_and_full_claim_read",
+          "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03_actual.json"
+        }
+      ]
+    },
+    {
+      "name": "thread_ZH-6EE06AADEA",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-6EE06AADEA",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-6EE06AADEA.md",
+      "chars": 8015,
+      "lines": 97,
+      "stderr": "",
+      "operation_id": "Q06",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-6EE06AADEA.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 16,
+      "comment_source_count": 11
+    },
+    {
+      "name": "thread_ZH-8A724643FF",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-8A724643FF",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-8A724643FF.md",
+      "chars": 7300,
+      "lines": 32,
+      "stderr": "",
+      "operation_id": "Q07",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-8A724643FF.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 9,
+      "comment_source_count": 0
+    },
+    {
+      "name": "thread_ZH-2515DC369B",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-2515DC369B",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-2515DC369B.md",
+      "chars": 8727,
+      "lines": 38,
+      "stderr": "",
+      "operation_id": "Q08",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-2515DC369B.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 11,
+      "comment_source_count": 0
+    },
+    {
+      "name": "thread_ZH-F000228C4B",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-F000228C4B",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-F000228C4B.md",
+      "chars": 3066,
+      "lines": 20,
+      "stderr": "",
+      "operation_id": "Q09",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-F000228C4B.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 5,
+      "comment_source_count": 0
+    },
+    {
+      "name": "thread_ZH-0BB66E87E6",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-0BB66E87E6",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-0BB66E87E6.md",
+      "chars": 3766,
+      "lines": 20,
+      "stderr": "",
+      "operation_id": "Q10",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-0BB66E87E6.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 5,
+      "comment_source_count": 0
+    },
+    {
+      "name": "thread_ZH-426B86F88C",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-426B86F88C",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-426B86F88C.md",
+      "chars": 1610,
+      "lines": 14,
+      "stderr": "",
+      "operation_id": "Q11",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-426B86F88C.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 3,
+      "comment_source_count": 0
+    },
+    {
+      "name": "claim_mc03_actual",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "LEGACY-MC03@1"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03_actual.json",
+      "chars": 1042,
+      "structure": [
+        "id",
+        "version",
+        "title",
+        "summary",
+        "report_id",
+        "report_version",
+        "seq",
+        "categories",
+        "observations",
+        "relations",
+        "versions"
+      ],
+      "stderr": "",
+      "operation_id": "Q12",
+      "subcommand": "claim",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03_actual.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "returned_object",
+      "disposition": "完整阅读并用于本节点核查。",
+      "embedded_observation_ids": [
+        7
+      ]
+    },
+    {
+      "name": "claim_award_actual",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "A-AWARD-RECOGNITION@3"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_award_actual.json",
+      "chars": 1882,
+      "structure": [
+        "id",
+        "version",
+        "title",
+        "summary",
+        "report_id",
+        "report_version",
+        "seq",
+        "categories",
+        "observations",
+        "relations",
+        "versions"
+      ],
+      "stderr": "",
+      "operation_id": "Q13",
+      "subcommand": "claim",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_award_actual.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "returned_object",
+      "disposition": "完整阅读并用于本节点核查。",
+      "embedded_observation_ids": [
+        5
+      ]
+    },
+    {
+      "name": "search_author_6ee",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "b870cda92c80d7191e8d",
+        "--scope",
+        "author",
+        "--limit",
+        "50",
+        "--offset",
+        "0"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_author_6ee.json",
+      "chars": 1339,
+      "structure": {
+        "items": 4
+      },
+      "stderr": "",
+      "operation_id": "Q14",
+      "subcommand": "search",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_author_6ee.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": true,
+        "limit": 50,
+        "offset": 0,
+        "returned": 4,
+        "additional_pages_run": false,
+        "exhaustion_basis": "返回少于limit，当前查询无须继续分页。"
+      },
+      "result_count": 4,
+      "count_unit": "candidate_records",
+      "disposition": "尝试补6EE自称另一篇哈威吐槽的原件；当前检索未取得经全文核实的续篇。",
+      "candidates": [
+        {
+          "id": "ZH-2CEA612289",
+          "thread": "ZH-2CEA612289",
+          "disposition": "not_expanded_not_used",
+          "reason": "同作者键仅给候选；检索片段未核实为所找哈威吐槽续篇。未展开原文，不据同键拼人/事件；父席要求收口后不为数量扩检。"
+        },
+        {
+          "id": "ZH-4853318E68",
+          "thread": "ZH-4853318E68",
+          "disposition": "not_expanded_not_used",
+          "reason": "同作者键仅给候选；检索片段未核实为所找哈威吐槽续篇。未展开原文，不据同键拼人/事件；父席要求收口后不为数量扩检。"
+        },
+        {
+          "id": "ZH-6EE06AADEA",
+          "thread": "ZH-6EE06AADEA",
+          "disposition": "already_full_thread_read",
+          "reason": "当前源本身。"
+        },
+        {
+          "id": "ZH-729109FDD8",
+          "thread": "ZH-729109FDD8",
+          "disposition": "not_expanded_not_used",
+          "reason": "同作者键仅给候选；检索片段未核实为所找哈威吐槽续篇。未展开原文，不据同键拼人/事件；父席要求收口后不为数量扩检。"
+        }
+      ]
+    },
+    {
+      "name": "search_category_005_observation",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000005",
+        "--scope",
+        "observation",
+        "--limit",
+        "50",
+        "--offset",
+        "0"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_category_005_observation.json",
+      "chars": 578,
+      "structure": {
+        "items": 1
+      },
+      "stderr": "",
+      "operation_id": "Q15",
+      "subcommand": "search",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_category_005_observation.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": true,
+        "limit": 50,
+        "offset": 0,
+        "returned": 1,
+        "additional_pages_run": false,
+        "exhaustion_basis": "返回少于limit，当前查询无须继续分页。"
+      },
+      "result_count": 1,
+      "count_unit": "candidate_records",
+      "disposition": "完整阅读并用于本节点核查。",
+      "candidates": [
+        {
+          "id": 7,
+          "seq": 5,
+          "disposition": "full_text_read_as_embedded_observation_in_claim",
+          "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/claim_mc03_actual.json",
+          "boundary": "205底层原文未由本节点重开。"
+        }
+      ]
+    },
+    {
+      "name": "search_category_005_semantic",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000005",
+        "--scope",
+        "semantic",
+        "--limit",
+        "50",
+        "--offset",
+        "0"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_category_005_semantic.json",
+      "chars": 11575,
+      "structure": {
+        "items": 15
+      },
+      "stderr": "",
+      "operation_id": "Q16",
+      "subcommand": "search",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/search_category_005_semantic.json",
+      "read_only": true,
+      "pagination": {
+        "applicable": true,
+        "limit": 50,
+        "offset": 0,
+        "returned": 15,
+        "additional_pages_run": false,
+        "exhaustion_basis": "返回少于limit，当前查询无须继续分页。"
+      },
+      "result_count": 15,
+      "count_unit": "candidate_records",
+      "disposition": "完整检查15项候选片段，以避免遗漏既有边界；不把search片段当完整记录或独立新增原文。",
+      "candidates": [
+        {
+          "record_id": "p01-03-shandong-early-support",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "已全文读同一原文6EE；不把开放记录作为新增独立证据。"
+        },
+        {
+          "record_id": "p01-06-xidian",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "已全文读同一原文6EE；教师顾虑边界按原文独立核查。"
+        },
+        {
+          "record_id": "p01-08-chongqing",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "已全文读同一原文6EE；语境性接收意愿与容量解释按原文保留。"
+        },
+        {
+          "record_id": "p01-09-shanghai",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "已全文读同一原文6EE；不重复计数。"
+        },
+        {
+          "record_id": "p01-15-signal-conversion",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "片段包含已读6EE和未读67；不采用未回读67作新增反例。"
+        },
+        {
+          "record_id": "p01-16-feedback-learning",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "已全文读6EE与8A；不把同人多次面试当净效应。"
+        },
+        {
+          "record_id": "p01-27-question-advisor-match",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "6EE评论7已读；无真实导师姓名，不推测。"
+        },
+        {
+          "record_id": "p02-06-fudan-interview",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "非本轮六篇核心及奖项报告的必要补证，未扩展。"
+        },
+        {
+          "record_id": "p02-07-recommender",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p02-10-hust",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p02-22-task-transfer",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p03-12-sjtu-language-choice",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p03-13-course-project-scope",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p03-21-attention-and-response",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "未扩展新原文，不采用片段作证据。"
+        },
+        {
+          "record_id": "p09-05-research-output-enters-evaluation",
+          "seq": 0,
+          "disposition": "search_excerpt_only_no_full_semantic_call",
+          "reason": "含已读8A与其他未读源；不把组合片段当全文或独立新证据。"
+        }
+      ]
+    },
+    {
+      "name": "thread_TI-ADD487FC07",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "TI-ADD487FC07",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_TI-ADD487FC07.md",
+      "chars": 2837,
+      "lines": 46,
+      "stderr": "",
+      "operation_id": "Q17",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_TI-ADD487FC07.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 7,
+      "comment_source_count": 5
+    },
+    {
+      "name": "thread_ZH-02597860BC",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-02597860BC",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-02597860BC.md",
+      "chars": 760,
+      "lines": 11,
+      "stderr": "",
+      "operation_id": "Q18",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_ZH-02597860BC.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 2,
+      "comment_source_count": 0
+    },
+    {
+      "name": "thread_XH-C9F8335D90",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-C9F8335D90",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_XH-C9F8335D90.md",
+      "chars": 1469,
+      "lines": 23,
+      "stderr": "",
+      "operation_id": "Q19",
+      "subcommand": "thread",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/thread_XH-C9F8335D90.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "full_thread",
+      "disposition": "完整阅读并用于本节点核查。",
+      "source_block_count": 4,
+      "comment_source_count": 0
+    },
+    {
+      "name": "report_award_v2",
+      "command": [
+        "python3",
+        "research/A_rolling/knowledge.py",
+        "--db",
+        "research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-A-AWARD-RECOGNITION@2",
+        "--format",
+        "markdown"
+      ],
+      "exit_code": 0,
+      "file": "research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/report_award_v2.md",
+      "chars": 3008,
+      "lines": 101,
+      "stderr": "",
+      "operation_id": "Q20",
+      "subcommand": "report",
+      "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+      "cwd": "/workspace/scratch/f6563645834d/.work/acceptance_checkout",
+      "output_path": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/report_award_v2.md",
+      "read_only": true,
+      "pagination": {
+        "applicable": false
+      },
+      "result_count": 1,
+      "count_unit": "returned_object",
+      "disposition": "完整阅读并用于本节点核查。"
+    }
+  ],
+  "local_snapshot_operations": [
+    {
+      "command": "python3：读取input/categories.json，输出全部20类id/name/definition/primary_question紧凑索引",
+      "result_count": 20,
+      "output": "终端输出，未另存紧凑索引",
+      "pagination": null
+    },
+    {
+      "command": "python3：从input/categories.json提取CAT-000004/000005/000006/000009/000017全部字段",
+      "result_count": 5,
+      "output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000006/helpers/research/evaluation_boundary_audit/queries/categories_selected.json",
+      "pagination": null
+    }
+  ],
+  "summary": {
+    "database_query_calls": 20,
+    "successful_calls": 18,
+    "failed_calls": 2,
+    "search_calls": 4,
+    "thread_calls": 9,
+    "additional_pages": 0
+  },
+  "not_executed": [
+    "网络或Library访问",
+    "数据库写入/提交",
+    "工具、提示词修改",
+    "未采用候选的全文扩展"
+  ]
+}

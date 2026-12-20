@@ -1,0 +1,178 @@
+{
+  "database": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+  "access": "read_only",
+  "queries": [
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "status"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/status.json",
+      "use": "read-only state, not a recheck"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "categories"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/categories.json",
+      "use": "empty persistent categories; use input draft definitions"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "187f4557ca03942fc1fe",
+        "--scope",
+        "author",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/author_current.json",
+      "use": "one result: current only"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "数学学科拔尖|鸡蛋教育|二次选拔",
+        "--scope",
+        "source",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/source_notice.json",
+      "use": "7 blocks, 4 threads; selected 179E complete"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "转专业|选课|报名|准备对象",
+        "--scope",
+        "claim",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/claim_route_query.json",
+      "use": "13 results; selected two reports"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "数学拔尖计划|tanlixia|2026级本科生选拔",
+        "--scope",
+        "source",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/source_notice_specific.json",
+      "use": "4 blocks, 3 threads; no new adopted source"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-B1.2.7@2",
+        "--format",
+        "markdown"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/report_B1_2_7_v2.md",
+      "use": "complete read"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-179E48ED69",
+        "--format",
+        "markdown"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/thread_ZH_179E48ED69.md",
+      "use": "complete read"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "ZH-FEB5FCF76E",
+        "--format",
+        "markdown"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/thread_ZH_FEB5FCF76E.md",
+      "use": "complete read"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-A-APPLICATION-RECEIPT@1",
+        "--format",
+        "markdown"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/report_application_receipt_v1.md",
+      "use": "complete read"
+    },
+    {
+      "args": [
+        "python3",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-CF0046A897",
+        "--format",
+        "markdown"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/13/research_evidence/thread_XH_CF0046A897.md",
+      "use": "complete read"
+    }
+  ],
+  "search_semantics": "literal substring OR with |; no category-id query because persistent categories empty",
+  "unexpanded_candidates_not_used": [
+    "TI-830330E7D6",
+    "ZH-86C22D868D",
+    "ZH-200841E968",
+    "ZH-FE72268ABC"
+  ],
+  "new_searches_in_this_inventory_step": 0
+}

@@ -1,0 +1,86 @@
+{
+  "database": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+  "queries": [
+    {
+      "type": "author",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search '3358a3a5dc9e9ff1bc3b' --scope author --limit 500",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 2,
+      "purpose": "第一次实际发现候选；第二次保存完全相同的查询输出",
+      "exit_code": 0,
+      "result_count": 4,
+      "result_ids": [
+        "ZH-5CFE206816",
+        "ZH-67CA95262F",
+        "ZH-C338F0902A",
+        "ZH-CF7E89645F"
+      ],
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/author_search.json"
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-5CFE206816 --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-5CFE206816.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-67CA95262F --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-67CA95262F.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-C338F0902A --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-C338F0902A.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "thread",
+      "command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite thread ZH-CF7E89645F --format markdown",
+      "working_directory": "/workspace/scratch/f6563645834d/A_Rolling_Ready",
+      "execution_count": 1,
+      "exit_code": 0,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/ZH-CF7E89645F.md",
+      "read_scope": "完整标题、全部正文、全部返回评论及其元数据",
+      "full_read_completed": true,
+      "truncated": false
+    },
+    {
+      "type": "sqlite_schema",
+      "mode": "ro",
+      "statements": [
+        "PRAGMA table_info(sources)",
+        "PRAGMA table_info(source_blocks)"
+      ],
+      "result": "sources有id/thread/kind/ordinal/raw字段；source_blocks不存在或无字段，未对其执行内容查询",
+      "output": "工具返回；当前结构核验结果归档至structure_audit.json"
+    },
+    {
+      "type": "sqlite_sources",
+      "mode": "ro",
+      "sql": "SELECT id,thread,kind,ordinal,raw FROM sources WHERE thread=? ORDER BY ordinal,id",
+      "parameters": [
+        "ZH-C338F0902A"
+      ],
+      "row_count": 14,
+      "output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/current_database_sources.json",
+      "comparison_output": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/03/helpers/review_source/structure_audit.json"
+    }
+  ]
+}

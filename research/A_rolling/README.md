@@ -1,18 +1,26 @@
-# College Analysis · A 滚雪球研究系统
+# A 滚雪球研究模块
 
-面向升学研究的连续知识生产流程。以文章及评论为研究单元，按篇继承知识，经过 Research 和 Review 后形成可回溯的观点、论文和证据。预调查建立初始分类，正式阶段持续滚动并开展专题综合。
+以一篇文章及全部已采集评论为研究单元，逐篇继承已提交知识。Main 使用宿主原生图编排，依次派发全新 Research 和 Review 会话，再将复核后的增量持久化。研究过程中可以插入有具体问题和报告版本的专题综合。
 
-## 入口
+**正式启动统一使用包根目录 [RUN_A.md](../../RUN_A.md)。** 先查询 `state/knowledge.sqlite`，已有 K0 时直接正式研究。本次目标为 2000 篇，进度以 `status.completed_articles` 为准。
 
-- `WORKER_A.md`：Worker A 的执行任务。
-- `START_WORK.md`：安装、数据库初始化、研究和恢复操作。
-- `DESIGN.md`：研究机制、分类用途、知识更新和论文综合。
-- `GRAPH.md` / `graph.json`：Main Agent 原生图编排及节点交接。
-- `DATA_TOOLS.md`：实际数据库查询、写入和导出接口。
-- `knowledge.py` / `schema.sql`：SQLite 数据工具，Python 3.10+ 标准库。
-- `packet.py` / `cognition_packet.md`：每轮 Research/Review 的分层认知上下文包。它注入01+02+05+WORK_A_DRAFT核心正文、06现实推断补充、03的101项导航索引路径、04的历史入口和A实际运行资产，不调用模型；03/04大原文及索引按需从文件回读。主机原生 Agent 读取生成的 `packets/<role>/context.md`。
-- `prompts/`：完整的七份角色提示词。
-- `WORKSPACE.md` / `WORKER_B_PAUSE.md`：项目接续和资产保留。
-- `TEST_REPORT.md` / `tests/`：工程验证与运行方法。
+## 操作入口
 
-`PROMPT_REVIEW.md` 是全套提示词合订本，供独立审阅。Main 在宿主原生子 Agent 工具上执行图；Python 负责资料准备、packet 组装、检索、知识持久化及导出。`semantic_records` 是开放语义的最小保存口，保留暂时不能归入稳定类别的事件、条件、关系和推断。
+| 文件 | 内容 |
+|---|---|
+| [START_WORK.md](START_WORK.md) | 实际命令、综合研究、保存、恢复与 K0 维护 |
+| [GRAPH.md](GRAPH.md) / [graph.json](graph.json) | 预调查和正式研究的节点顺序与交接 |
+| [DATA_TOOLS.md](DATA_TOOLS.md) | 查询、提交、语义增量、引用、快照与导出 |
+| [DESIGN.md](DESIGN.md) | 研究单元、分类用途、关联与知识增长 |
+| [WORKER_A.md](WORKER_A.md) | A 的执行任务 |
+| [WORKSPACE.md](WORKSPACE.md) | 生产、预调查、验证和历史资产的路径 |
+| [WORKER_B_PAUSE.md](WORKER_B_PAUSE.md) | B 的暂停安排 |
+| [prompts/](prompts/) | Main、共同认知及两席各阶段的七份提示词 |
+| [context/RESEARCH_GUIDE.md](context/RESEARCH_GUIDE.md) | 每个全新研究会话的首读指南 |
+| [context/ARCHIVE_INDEX.md](context/ARCHIVE_INDEX.md) | 包内完整历史认知原文及按需阅读映射 |
+
+`knowledge.py` 和 `schema.sql` 使用 Python 3.10+ 标准库完成材料导入、查询、轮次准备、事务提交、快照及导出。`packet.py` 确定性组装当前共同/角色提示词、认知入口、研究指南、输入与交接清单，并校验包内归档。各角色以新生成的 `packets/<role>/context.md` 为入口，按实际问题打开历史全文。
+
+K0 保存从逐篇预调查形成的分类词典、开放语义记录与交接。正式轮继续发展类别、观察、报告、观点及它们之间的关系。开放语义用 `semantic_records` 保存，支持按类别检索及按轮次回读完整记录。
+
+生产库与正式轮分别位于 `state/knowledge.sqlite`、`state/rounds/`。`validation/knowledge.sqlite` 与 `validation/rounds/` 用于隔离验证，正式启动始终使用生产路径。实际预调查与验证记录见包根目录 [PILOT_REPORT.md](../../PILOT_REPORT.md)，提示词合订本见 [PROMPTS.md](../../PROMPTS.md)。

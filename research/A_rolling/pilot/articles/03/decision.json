@@ -1,0 +1,652 @@
+{
+  "categories": [
+    {
+      "ref": "@assessment_response",
+      "definition": "具体考核中的科目、题目、题数、分值、时长、组件、展示要求、作答与未答、提示、思考时间、紧张、设备与传输等现场条件、教师反馈和成绩，以及由考核反馈形成的准备调整；包括针对该次考核的回忆、补充、勘误、疑问、异议与主观难度评价，并逐条标明其性质。",
+      "boundaries": "实际任务与一般备考建议分开；自评、具体作答、教师反馈和排名分开；考核名次不自动等于接收排序。学校或学科评级不是本类。 现场设备、上传与传输、补救和任务时间属于作答条件；发生故障不自动等于失败。回忆中的数学答法不直接作为标准答案，个别场次不推广为全校规则。 结构、适用卷别、个人作答和评价效力分开。题干残缺仍保留可读主题，不能凭熟悉题型补精确命题；评论给出的秩关系、trace异议或题解不是已核标准答案。一般高中生假设不编码为实际考生表现，受挫自评不代替评分。试卷身份联@program_degree，版本和缺失载荷联@source_production。",
+      "examples": [
+        "山威问微分定理、对角化，作者自述紧张答不出；重庆专业题不会，PPT展示后中等分。[src:ZH-6EE06AADEA#text:0002]",
+        "上大优化问题获提示；合工大问文献网站与曾遇到的专业题；哈威实变、数值分析及社团工作后自报3/35。[src:ZH-6EE06AADEA#text:0003]",
+        "复旦方程与分析组现场讲级数、常微分与复函数列思路，有跳题和提示；电脑麦克风故障后用二机位手机补救。[src:ZH-2C413BFE30#text:0002]",
+        "山大问泛函定义/定理/反例；华科由特征值项目和主动提到的蔡查罗求和展开追问。[src:ZH-52B17682D8#text:0001]",
+        "上交数院个人回忆卷报告两科各5题、每题10分、100分和3小时；现存公式不完整，第5题有符号勘误，第7/10题有数学异议，均保留各自证据地位。[src:ZH-C338F0902A#text:0001][src:ZH-C338F0902A:comment-0003#text:0001][src:ZH-C338F0902A:comment-0013#text:0001]",
+        "同来源上交面经先中文自介、再用英语选讲QR并板书、再用中文回答技术追问；作者因可用英语范围选例，后记明确中位数优营，但没有分项成绩。[src:ZH-CF7E89645F#text:0001][src:ZH-CF7E89645F#text:0002]"
+      ],
+      "retrieval_terms": [
+        "微分定理",
+        "对角化",
+        "实变",
+        "数值分析",
+        "优化",
+        "PPT",
+        "文献",
+        "提示",
+        "紧张",
+        "面试成绩",
+        "现场讲思路",
+        "举反例",
+        "追问",
+        "麦克风",
+        "上传",
+        "蔡查罗",
+        "回忆版",
+        "3小时",
+        "100分",
+        "对角占优",
+        "有理标准型",
+        "分部积分",
+        "trace",
+        "QR",
+        "英文板书",
+        "题干",
+        "主观难度"
+      ],
+      "logic_use": "按学科、方向、学位、年份、关卡和作答条件召回任务、争议与反馈；比较优势怎样被展示、准备错位发生在哪里，并区分主观表现、评分和接收结果。"
+    },
+    {
+      "ref": "@program_degree",
+      "definition": "申请和愿意接受的院系、专业、方向、跨专业通道、学硕、专硕、直博及培养安排，以及有关选择和信息需求；这些入口还用于确定营内类别、试卷与考核范围，保存实际报名、资料标签和推测的区别。",
+      "boundaries": "本科专业归背景；目标入口归本类。收到直博通知不等本人选择直博；数学学院去向不自动等于学硕；学校标签不能替代实际专业或学位代码。 初始报名学位、面试分组方向、最终学位、导师落实和后续考察分别记录。研究方向成熟度问题可分类，但没有个人选择陈述就不补选择行为。 同校同院不自动同卷；未具名专硕不补应用统计，评论猜当前为学硕不改为事实。前一天另一场硕士面试不证明本人学位；标题只写校名或数学时须读正文核是否同一升学阶段。培养中的工作地点和项目要求可以保存为问询内容，未见回答就不补学生已接受。",
+      "examples": [
+        "数学跨申重庆光电学院电子信息专硕图像处理方向。[src:ZH-6EE06AADEA#text:0002]",
+        "上大系统开放前通知选择直博，未见作者接受；评论者问哪些学校可保学硕。[src:ZH-6EE06AADEA#text:0003][src:ZH-6EE06AADEA:comment-0002#text:0001]",
+        "最终自报复旦基础数学直博、分析方向；面经明确选择调和分析并进入方程与分析组，评论仍问最初报直博还是学硕。[src:ZH-E74C77DB19#text:0001][src:ZH-2C413BFE30#text:0001][src:ZH-2C413BFE30:comment-0002#text:0001]",
+        "评论询问调和分析是否高度成熟、是否只剩难题；只是具体方向问题和听闻，不是学科事实或已发生的转方向。[src:ZH-E74C77DB19:comment-0004#text:0001]",
+        "评论者明确参加上交数院专硕，自称类别分卷，但对当前卷只说应该是学硕；船院改高数是另一评论者关于另一院系的转述。[src:ZH-C338F0902A:comment-0008#text:0001][src:ZH-C338F0902A:comment-0002#text:0001]",
+        "南科大统计系计科主帖与数学方向评论各有自身考核入口；复旦跨保AI标题下正文明确应统专硕，不能凭方向简称决定考纲。[src:XH-B7944BCD28#text:0001][src:XH-B7944BCD28:comment-0001#text:0001][src:XH-F53DC0FE51#text:0001]"
+      ],
+      "retrieval_terms": [
+        "跨专业",
+        "图像处理",
+        "电子信息",
+        "专硕",
+        "学硕",
+        "直博",
+        "专业代码",
+        "计算数学",
+        "基础数学",
+        "调和分析",
+        "方程与分析组",
+        "报名学位",
+        "研一考察",
+        "类别",
+        "分卷",
+        "学术营",
+        "船院",
+        "数学A",
+        "数学B",
+        "实际入口",
+        "升学阶段"
+      ],
+      "logic_use": "按实际培养入口、专业学位和考核阶段比较机会与准备范围，交叉考核、准备和来源类；同校检索结果须核正文对象，防止把异类别、异阶段题目移用。"
+    },
+    {
+      "ref": "@preparation_practice",
+      "boundaries": "纳入复习、刷题、口述思路练习、资料科目/知识点/题目/解析组织、设备与通知检查；不要求先证明效果。正式题目和当场回应主体归@assessment_response；销售/分享目的和来源关系联@source_production，获取问题联@information_confirmation。列出、取得、学习、应用和获益分开；回顾充分不倒填早期，目录不等固定考纲。 分开往年或旁场信息、本人预计题型、实际练习、当次任务与结果；知道经验不等已经练过，宣讲出现某话题不等承诺考该题。核资料适用对象、完整条件及勘误版本属于具体准备动作或待办。残缺题面可建立待核主题目录，完整原题练习和证明核验须取得所需条件。",
+      "examples": [
+        "浙大早期准备不足后，复旦笔试前半个月加强数分高代解题，面试通知后复习重点并补常微分。[src:ZH-52B17682D8#text:0002][src:ZH-2C413BFE30#text:0001]",
+        "当前六门资料声称本人使用归纳，但未见商品正文，评论还问是否含知识点；未公开列常微分不等商品缺课。[src:ZH-E74C77DB19#text:0001][src:ZH-E74C77DB19:comment-0002#text:0001]",
+        "8A作者几次面试碰壁后重新细致复习；中科大作者刷书、提前研究另一考点题目，后续还面对不同任务。[src:ZH-8A724643FF#text:0005][src:ZH-DBD4817EE5#text:0001][src:ZH-DBD4817EE5#text:0002]",
+        "报名方向核对、PPT项目和推荐信课程可能决定需要准备的追问对象。[src:ZH-F7ADA917BB#text:0001][src:ZH-2C413BFE30#text:0002]",
+        "上交作者听到旁场没有英语自介后少准备，自己的场次仍有英文专业解释；SIMIS作者据上年术语阐释经验未备三分钟英文自介，前晚实际学习的是高级数值分析。[src:ZH-CF7E89645F#text:0001][src:ZH-67CA95262F#text:0001][src:ZH-67CA95262F#text:0002]",
+        "当前第5/9题解法请求及缺式题面，应先找完整条件、图片和更正版本；不能只凭数分/高代两个科目名判定可整卷模拟。[src:ZH-C338F0902A#text:0001][src:ZH-C338F0902A:comment-0004#text:0001][src:ZH-C338F0902A:comment-0007#text:0001][src:ZH-C338F0902A:comment-0010#text:0001]"
+      ],
+      "retrieval_terms": [
+        "复习",
+        "准备不充分",
+        "加强",
+        "重点定理",
+        "补常微分",
+        "白皮书",
+        "讲思路",
+        "知识点",
+        "笔记",
+        "刷题",
+        "举反例",
+        "核报名方向",
+        "调试设备",
+        "往年经验",
+        "旁场",
+        "三分钟自我介绍",
+        "英文阐释",
+        "高级数值分析",
+        "勘误",
+        "题干完整",
+        "宣讲"
+      ],
+      "logic_use": "把资源名和题型信息连接到学习动作、时间、实际任务及使用条件，召回准备错位和调整；与考核、方向、时间、来源类联用，不把信息接触、实际练习和录取效果合并。"
+    },
+    {
+      "ref": "@information_confirmation",
+      "boundaries": "问句不直接作事实结论；正式考试出题归考核类。不能把所有评论自动归本类；须写明确切信息对象。平台回复未采集时只记未见，不补作者答案。 准备资料的内容属性、获取方式与通知是否收到也是具体行动缺口；询价、获取、交易和使用反馈分开。低细节明确行动/结果保留已知部分，不用缺属性取消整项。 纳入具体资料对应项目/类别、完整题面、版本及解法的确认；提问、答复、作者身份线索和确证分别保留。图片指示没有载荷不当已取得答案。问句指向不明就保存歧义；没有英语自介的信息不自动覆盖英语专业问答。",
+      "examples": [
+        "评论询问报名系统、6/35口径、学硕、没复试机会是否联系导师、导师身份、南航结果和准备。[src:ZH-6EE06AADEA:comment-0002#text:0001][src:ZH-6EE06AADEA:comment-0003#text:0001][src:ZH-6EE06AADEA:comment-0005#text:0001][src:ZH-6EE06AADEA:comment-0006#text:0001][src:ZH-6EE06AADEA:comment-0007#text:0001][src:ZH-6EE06AADEA:comment-0008#text:0001][src:ZH-6EE06AADEA:comment-0010#text:0001]",
+        "哈威招生老师先乐观，最终导师劝选其他学校；不同主体提供不同信息。[src:ZH-6EE06AADEA#text:0003]",
+        "当前评论问包含知识点嘛和怎么买；列课程目录不能替代内容结构答复，私信入口不证成交。[src:ZH-E74C77DB19:comment-0002#text:0001][src:ZH-E74C77DB19:comment-0003#text:0001][src:ZH-E74C77DB19#text:0001]",
+        "关联评论问最初报名直博/学硕、浙大时间与优营数、南师科目；目前仅浙大四月与最终直博得到有限补充。[src:ZH-2C413BFE30:comment-0002#text:0001][src:ZH-2C413BFE30:comment-0003#text:0001][src:ZH-52B17682D8:comment-0002#text:0001]",
+        "当前卷是否学硕、第5/9题怎么做、船院高数是否同难度及哪个学校等问题各有对象；最后一个问句可能问考试院校也可能问作者本科，现文不能选定指代。[src:ZH-C338F0902A:comment-0008#text:0001][src:ZH-C338F0902A:comment-0004#text:0001][src:ZH-C338F0902A:comment-0007#text:0001][src:ZH-C338F0902A:comment-0002#text:0001][src:ZH-C338F0902A:comment-0012#text:0001]",
+        "上交旁场消息影响本人准备，但其没有英语自介的信息没有说明本场是否要求英文讲专业方法；确认对象须具体到任务和场次。[src:ZH-CF7E89645F#text:0001]"
+      ],
+      "retrieval_terms": [
+        "请问",
+        "怎么",
+        "还要",
+        "系统",
+        "哪个导师",
+        "学硕",
+        "确认",
+        "招生办",
+        "联系老师",
+        "知识点",
+        "怎么买",
+        "怎么出",
+        "私信",
+        "邮箱",
+        "初始报名",
+        "哪个类别",
+        "应该是学硕",
+        "查看图片",
+        "勘误",
+        "前一天",
+        "往年经验",
+        "完整题面"
+      ],
+      "logic_use": "把调查落在明确行动缺口：向谁核哪个项目、任务、条件或版本，哪种回答会改写判断；与问题所属主题类联用，不用邻近场次的部分消息替代本场安排。"
+    },
+    {
+      "ref": "@source_production",
+      "definition": "材料由谁为哪些用途生产和传播，如何呈现成功、失败或经验；连载、同作者、转载、整理、售卖与交流之间的内容关系，回忆、转写、讲解和评论校正中的版本关系，以及文字、公式、图片和回复载荷与采集缺口对恢复现实过程的影响。保存可见生产目的、证据关系与去重依据。",
+      "boundaries": "纳入明示有偿/生活费、自用归纳、分享动机、亲历与销售目录差异、内容确认的人物/事件连接、同源去重、未采集子回复。作者键只给候选；收费不自动判假，无收费陈述不补售卖；标题或成功身份不证成效。学习行为联@preparation_practice，获取渠道和待答问题联@information_confirmation；证据可信程度逐记录说明，不由类别裁决。 回忆偏差声明、明确符号更正、待裁决数学异议和可用文本缺式分别保存；不能由缺式断言原卷错或原网页无式，也不能以解析标签认证正确。作者键、昵称前缀、内容相容、明确互指逐层说明；同来源、同人物、同项目、同场和同卷不是一项关系。主帖AI标注不自动属于独立评论，评论者明示经历仍按其自身内容保存；AI标注主张不凭格式吻合当独立事件核验。",
+      "examples": [
+        "短售帖突出四优营和复习充分，两篇同人经历补出二十多投、拒绝、早期准备不足和具体过程；只计一名申请者。[src:ZH-E74C77DB19#text:0001][src:ZH-2C413BFE30#text:0001][src:ZH-52B17682D8#text:0002]",
+        "同键八校/机构历年题目和30r是另一销售文本，不增加实际参加学校，也不证明是当前六门资料的价格。[src:ZH-746B4ED9A9#text:0001]",
+        "第01篇作者明说想让努力被看见；其同作者键还召回身份不相容的叙述，不能直接拼人生。[src:ZH-6EE06AADEA#text:0001][src:ZH-729109FDD8#text:0001]",
+        "8A有偿模板与详写失败共存；一周速通整理帖未明说收费，效果性标题不验证训练成效。[src:ZH-8A724643FF#text:0002][src:ZH-8A724643FF#text:0008][src:XH-4C77507B19#title:0001][src:XH-4C77507B19#text:0001]",
+        "未来同学与浙大很卷两条评论同昵称键，不能增计两名确认录取者；子回复计数不等已采集正文。[src:ZH-E74C77DB19:comment-0005#text:0001][src:ZH-52B17682D8:comment-0001#text:0001]",
+        "当前第5题符号勘误的昵称键仅与作者键前缀一致，is_author为空；另有图片指示而无图。第7题trace与第10题秩关系保留为异议和候选题面，不能据残文判原卷错。[src:ZH-C338F0902A:comment-0003#text:0001][src:ZH-C338F0902A:comment-0010#text:0001][src:ZH-C338F0902A:comment-0013#text:0001][src:ZH-C338F0902A:comment-0005#text:0001]",
+        "同键上交卷、上交面经、SIMIS面经和匿名预选拔形成来源族；数值代数兴趣相容，但未核当前卷与上交面经同场，SIMIS不继承上交优营。[src:ZH-C338F0902A#text:0001][src:ZH-CF7E89645F#text:0001][src:ZH-CF7E89645F#text:0002][src:ZH-67CA95262F#text:0001][src:ZH-5CFE206816#text:0001]",
+        "2025题解仍有漏项和无限维自反性异议；AI标注主帖的117/120主张不作当前分数线，其评论6的若干年前面试题是独立评论者的低细节经历。[src:ZH-40770816AF:comment-0003#text:0001][src:ZH-40770816AF:comment-0004#text:0001][src:XH-D41E989FC2#text:0001][src:XH-D41E989FC2#text:0006][src:XH-D41E989FC2:comment-0006#text:0001]"
+      ],
+      "retrieval_terms": [
+        "有偿",
+        "资料分享",
+        "生活费",
+        "心血",
+        "经历1",
+        "经历2",
+        "真题",
+        "30r",
+        "转载",
+        "同作者",
+        "author_key_hash",
+        "未来同学",
+        "必背",
+        "速通",
+        "子评论",
+        "回忆偏差",
+        "再勘误",
+        "加号打成减号",
+        "缺式",
+        "查看图片",
+        "AI生成",
+        "同卷",
+        "昵称前缀",
+        "版本",
+        "原图"
+      ],
+      "logic_use": "召回可互补来源、评论更正和载荷边界，比较人物、事件及版本关系，阻止同源重复计数；按具体生产过程和说话主体判断材料用途，保留明确行动结果及待核条件。"
+    }
+  ],
+  "semantic_records": [
+    {
+      "id": "p03-01-paper-structure",
+      "kind": "回忆卷结构与已知任务",
+      "text": "题名和正文明确为上海交通大学数学科学学院夏令营个人回忆卷，并提示可能回忆有偏差。数分、高代各5题，各题10分，总100分、3小时；各部分50分是分值相加，不是考生得分。现存文字可见数列/连续性/函数项级数、光滑边界与外法向量、对角占优、正定矩阵方程、有理标准型及多项式不同复根计数等对象，公式及条件不完整。元数据2024保留为来源标年，正文没有明确考试年、学位、本人分数、排名或结果；当前十题不计十次独立考核。[src:ZH-C338F0902A#title:0001][src:ZH-C338F0902A#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A#title:0001",
+        "ZH-C338F0902A#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "回忆自述与可见文字；数值结构明确、部分事件属性及公式未给"
+    },
+    {
+      "id": "p03-02-missing-payload",
+      "kind": "题面载荷与使用层级",
+      "text": "Review核当前JSON各source.text与text块拼接一致；现有字段没有独立公式、图片对象或图片网址，第5题另一版本只留查看图片提示。缺式已经存在于本包可用文字，不只是Markdown显示问题；尚不能定位原网页、采集或转换哪个环节造成。可用可读对象建立待核训练目录，不能补成完整题面、按残文完成整卷模拟或裁定数学对错。[src:ZH-C338F0902A#text:0001][src:ZH-C338F0902A:comment-0010#text:0001]",
+      "categories": [
+        "@source_production",
+        "@preparation_practice"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A#text:0001",
+        "ZH-C338F0902A:comment-0010#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "本包结构实查与用途判断；并未修复原题"
+    },
+    {
+      "id": "p03-03-degree-and-participant",
+      "kind": "专硕亲历、卷别推测与自评",
+      "text": "评论0008明确说自己去考了上交数院专硕，当时因贪玩尚未整理题目；自评专硕题容易、三小时难熬，并认为当前卷有趣。关于各类别试卷不同是该评论者的规则自述；这个应该是学硕只是对当前卷的猜测。参加事实与整理状态保留，当前卷学位、评论者专业代码/考试年/成绩/结果留缺，不用较早应统帖替其补专业。Review补查其昵称键仅回到本评论，未补到具体入口。[src:ZH-C338F0902A:comment-0008#text:0001]",
+      "categories": [
+        "@program_degree",
+        "@gate_opportunity",
+        "@assessment_response",
+        "@information_confirmation",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0008#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "同一评论的明确亲历、规则陈述、猜测与体验分层"
+    },
+    {
+      "id": "p03-04-q5-version",
+      "kind": "第五题符号更正与图片版本",
+      "text": "评论0003说再勘误第5题分部积分，加号打成减号。昵称哈希与文章作者键前16位相同、措辞相容，但is_author为空且键生成规则未知，保存疑似自勘误线索，不声称平台已确认作者。评论0010说没记错应该是另一图片版本，图片未采集。两条都未提供完整公式，不能判正式试卷错、正文已更新或两版本一致。[src:ZH-C338F0902A:comment-0003#text:0001][src:ZH-C338F0902A:comment-0010#text:0001][src:ZH-C338F0902A#text:0001]",
+      "categories": [
+        "@source_production",
+        "@assessment_response",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0003#text:0001",
+        "ZH-C338F0902A:comment-0010#text:0001",
+        "ZH-C338F0902A#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "明确更正陈述与版本线索；说话者身份和题面尚待核"
+    },
+    {
+      "id": "p03-05-q7-dispute",
+      "kind": "第七题数学异议",
+      "text": "评论0013断言T7错，并给出两边取trace后左为0右为正的理由。正文能看到正定矩阵、矩阵方程唯一解及解正定，却看不到完整方程和前提。保留该评论者的论断及核验方法，不据熟悉题型补方程或把评论裁成标准结论。其昵称前缀虽召回其他数学题解，未找到当前第7题的完整版本，也不由题解作者身份替代证明。[src:ZH-C338F0902A:comment-0013#text:0001][src:ZH-C338F0902A#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0013#text:0001",
+        "ZH-C338F0902A#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "未裁决异议；完整题面和同版本论证缺失"
+    },
+    {
+      "id": "p03-06-q10-dispute",
+      "kind": "第十题秩关系的候选表述",
+      "text": "评论0001称A²、B²、AB三个矩阵总等秩；评论0005给出r(A²)+r(B²)≥2r(AB)。分别保留为评论者论断和候选结论。正文原矩阵关系缺失，不能确认适用前提或官方更正；等秩与该不等式也不能仅凭字面判为互斥。Review精确检索未补出另一完整版本，亦未发现0005昵称键对应的其他文章。[src:ZH-C338F0902A:comment-0001#text:0001][src:ZH-C338F0902A:comment-0005#text:0001][src:ZH-C338F0902A#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0001#text:0001",
+        "ZH-C338F0902A:comment-0005#text:0001",
+        "ZH-C338F0902A#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "评论数学论断与候选题面；本轮不裁真伪"
+    },
+    {
+      "id": "p03-07-specific-questions",
+      "kind": "解法需求与歧义问句",
+      "text": "评论0004、0007分别问第9题、第5题如何做，当前已采集材料没有可归属答案；0007虽有子回复计数，未见正文不等平台无人回答。评论0012问哪个学校，未指明是考试院校还是作者本科；前者题名已给，后者未知。保存具体信息缺口与指代歧义，不替评论者决定问的是哪所学校。[src:ZH-C338F0902A:comment-0004#text:0001][src:ZH-C338F0902A:comment-0007#text:0001][src:ZH-C338F0902A:comment-0012#text:0001][src:ZH-C338F0902A#title:0001]",
+      "categories": [
+        "@information_confirmation",
+        "@preparation_practice",
+        "@assessment_response"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0004#text:0001",
+        "ZH-C338F0902A:comment-0007#text:0001",
+        "ZH-C338F0902A:comment-0012#text:0001",
+        "ZH-C338F0902A#title:0001"
+      ],
+      "status": "open",
+      "evidence_status": "已读问题与当前未见答复；问句指向部分未知"
+    },
+    {
+      "id": "p03-08-ship-course-change",
+      "kind": "另一院系科目变化的转述",
+      "text": "评论0002称今年上交船院夏令营把专业课改高数，并担心会否如数分一样难。评论年份、正式通知、具体专业均未给，也没有本人报名或参试陈述。保留另一院系的规则转述和难度求证，不并入数学学院卷别或替船院确定题型与难度。[src:ZH-C338F0902A:comment-0002#text:0001]",
+      "categories": [
+        "@program_degree",
+        "@assessment_response",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0002#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "评论者规则转述与问题；非已核通知或参试结果"
+    },
+    {
+      "id": "p03-09-difficulty-perception",
+      "kind": "不同身份和任务下的难度评价",
+      "text": "评论0008的简单评价有其自报专硕参试语境；评论0009假设未学数竞的高中生即使高考满分也做不出；评论0011只说似乎还行。后两条未说明本人考试或得分，不能作考生背景和成绩。三者评价对象、参照和经历程度不同，均无可比评分，不能据此排列学位难度或判断学硕与专硕总体水平。[src:ZH-C338F0902A:comment-0008#text:0001][src:ZH-C338F0902A:comment-0009#text:0001][src:ZH-C338F0902A:comment-0011#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@preparation_practice"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0008#text:0001",
+        "ZH-C338F0902A:comment-0009#text:0001",
+        "ZH-C338F0902A:comment-0011#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "个人体验、假设与低细节评价分开"
+    },
+    {
+      "id": "p03-10-discussion-coverage",
+      "kind": "已采集评论范围和互动处置",
+      "text": "当前14个part、15块包含标题、正文及13条已采集评论，全部读完。所有评论parent_comment_id、is_author、year为空；0007/0009/0010/0011/0012/0013的子评论计数合计8，当前没有可归属的子回复正文，不能计成已读21次发言或21名人物。0006捕神为互动短评，读过但不新增考试事实。[src:ZH-C338F0902A:comment-0006#text:0001][src:ZH-C338F0902A:comment-0007#text:0001][src:ZH-C338F0902A:comment-0009#text:0001][src:ZH-C338F0902A:comment-0010#text:0001][src:ZH-C338F0902A:comment-0011#text:0001][src:ZH-C338F0902A:comment-0012#text:0001][src:ZH-C338F0902A:comment-0013#text:0001]",
+      "categories": [
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0006#text:0001",
+        "ZH-C338F0902A:comment-0007#text:0001",
+        "ZH-C338F0902A:comment-0009#text:0001",
+        "ZH-C338F0902A:comment-0010#text:0001",
+        "ZH-C338F0902A:comment-0011#text:0001",
+        "ZH-C338F0902A:comment-0012#text:0001",
+        "ZH-C338F0902A:comment-0013#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "全文阅读与结构实查；采集数不等平台全量"
+    },
+    {
+      "id": "p03-11-author-family",
+      "kind": "同来源、同人物与同场边界",
+      "text": "实际完整作者键3358a3a5dc9e9ff1bc3b检索返回当前上交卷、上交面经、SIMIS面经和匿名预选拔卷四篇。两篇面经数值代数兴趣、语气与标年相容，可按同一叙述主体作工作连接，未实名核验；不把四篇计四名独立申请者。当前卷与上交面经同校同院夏营相容，但无明确互指同一场笔试；SIMIS为另一项目，匿名卷学校未核。A-ENGLISH@8将上交称另一位，后续应改为同键且内容相容的另一场叙述，保留原语言任务判断；本轮只记纠偏入口，不改已提交报告。[src:ZH-C338F0902A#text:0001][src:ZH-CF7E89645F#text:0001][src:ZH-67CA95262F#text:0001][src:ZH-5CFE206816#text:0001][report:LEG-A-ENGLISH@8]",
+      "categories": [
+        "@source_production",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A#text:0001",
+        "ZH-CF7E89645F#text:0001",
+        "ZH-67CA95262F#text:0001",
+        "ZH-5CFE206816#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "真实查询与内容相容连接；同场/同卷及完整人物身份未核",
+      "reports": [
+        "LEG-A-ENGLISH@8"
+      ]
+    },
+    {
+      "id": "p03-12-sjtu-language-choice",
+      "kind": "旁场信息、英语选例与连续追问",
+      "text": "上交面经作者说面试前一天7月1日是推免硕士面试，据消息提问随机、甚至无英语自介而没怎么准备。按相对日可推本人次日面试，年份和本人学位未明，不能由前场硕士反推本人。本人先中文自介提数值线性代数，老师用英文让选感兴趣问题及方法；他按英语可表达范围选矩阵特征值和QR，再被中文追问复杂度、收敛、加速、位移及Hessenberg化。局部信息—行动—任务链明确，支持把自介、专业英文解释、板书及中文技术追问分别准备；不证明英语单独导致多少失分。[src:ZH-CF7E89645F#text:0001][report:LEG-A-ENGLISH@8]",
+      "categories": [
+        "@assessment_response",
+        "@preparation_practice",
+        "@signal_fit",
+        "@information_confirmation",
+        "@capacity_timing"
+      ],
+      "source_blocks": [
+        "ZH-CF7E89645F#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "本人对信息使用和选例理由的明确叙述；得分效应未识别",
+      "reports": [
+        "LEG-A-ENGLISH@8"
+      ]
+    },
+    {
+      "id": "p03-13-course-project-scope",
+      "kind": "课程与项目完成程度进入评价",
+      "text": "上交面经中最优化实习、控制课和科研题名进入追问。作者自述强弱对偶混淆后经提醒反应过来，控制课主要讲Hamilton系统而没讲怎么算变分；科研题名虽含贪心神经网络算法，但本人说只做到PINNs部分、贪心尚未开始，并因上学期准备保研而未推进该部分。保留实际做到了哪里、自己给出的时间解释和现场回应，不由项目标题补全部能力，也不以未答取消项目。准备应覆盖材料声称范围与本人完成范围的差别；旧主动展示课程被追问的机制可承接。[src:ZH-CF7E89645F#text:0002][src:ZH-F7ADA917BB#text:0001][report:LEG-A-INTERVIEW-SCOPE@2]",
+      "categories": [
+        "@assessment_response",
+        "@signal_fit",
+        "@preparation_practice"
+      ],
+      "source_blocks": [
+        "ZH-CF7E89645F#text:0002",
+        "ZH-F7ADA917BB#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "互动和完成阶段为自述；能力与评分不由题名或自评补出",
+      "reports": [
+        "LEG-A-INTERVIEW-SCOPE@2"
+      ]
+    },
+    {
+      "id": "p03-14-sjtu-result",
+      "kind": "明确优营与笔试补偿解释",
+      "text": "同来源上交面经后记明确中位数优营；准确名次、分母、优营权益、本人学位及最终选择未给，未知属性不取消此结果。笔试救场是作者解释；无分项评分，不能把其灾难自评直接当客观低面试分。旧应统作者也曾自评中科院数学所多数回答很差而后收到通过通知，提供自评与结果须分开的实际对照，不证明两项目采用同一补偿机制。笔试补偿、本人低估面试表现、组间评价差异是待分项分数和规则区分的解释；当前卷尚未核同场，不用100分结构估其笔试成绩。[src:ZH-CF7E89645F#text:0002][src:ZH-5326252E3F#text:0002][report:LEG-B1.1.1@2]",
+      "categories": [
+        "@gate_opportunity",
+        "@assessment_response",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-CF7E89645F#text:0002",
+        "ZH-5326252E3F#text:0002"
+      ],
+      "status": "open",
+      "evidence_status": "结果直接自报；补偿为作者归因和有依据候选机制",
+      "reports": [
+        "LEG-B1.1.1@2"
+      ]
+    },
+    {
+      "id": "p03-15-simis-preparation",
+      "kind": "往年经验、实际突击和当次任务",
+      "text": "SIMIS面经明确申请计算数学的数值代数方向。作者根据上年术语英文阐释的经验没有准备当次三分钟英文自介，自述表达不顺；这不证明本人去年参营或当季练过术语解释。前一天宣讲提SVD/FFT等，他晚上实际学习高级数值分析，后来感叹这些突击内容未被问。实际还有高代概念、成绩单高分实变、编程与建模、复变板书、Gauss消去等任务。宣讲话题不是考题承诺，部分突击未出现不等整场准备无效；没有结果陈述，不继承上交优营，两场先后也未核。[src:ZH-67CA95262F#text:0001][src:ZH-67CA95262F#text:0002][report:LEG-A-ENGLISH@8]",
+      "categories": [
+        "@assessment_response",
+        "@preparation_practice",
+        "@information_confirmation",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-67CA95262F#text:0001",
+        "ZH-67CA95262F#text:0002"
+      ],
+      "status": "reviewed",
+      "evidence_status": "实际学习和回忆任务明确；旧经验来源、顺序及结果部分未知",
+      "reports": [
+        "LEG-A-ENGLISH@8"
+      ]
+    },
+    {
+      "id": "p03-16-unnamed-preselection",
+      "kind": "匿名预选拔及独立评论评价",
+      "text": "同键匿名夏营预选拔卷明确数分/高代各75分钟，每科5题、每题10分，作者末句自评数分血崩。题1仍有完整可读的有限覆盖证明任务，其余多缺式；学校、学位和结果未报，受挫不等淘汰。评论0002猜浙大，没有确证；0001说高考题，0003认为代数更难，0004联想到另一题，后两条同昵称键，不增计两名评价者。不能把它并为当前3小时上交卷。[src:ZH-5CFE206816#text:0001][src:ZH-5CFE206816:comment-0001#text:0001][src:ZH-5CFE206816:comment-0002#text:0001][src:ZH-5CFE206816:comment-0003#text:0001][src:ZH-5CFE206816:comment-0004#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "ZH-5CFE206816#text:0001",
+        "ZH-5CFE206816:comment-0001#text:0001",
+        "ZH-5CFE206816:comment-0002#text:0001",
+        "ZH-5CFE206816:comment-0003#text:0001",
+        "ZH-5CFE206816:comment-0004#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "同来源另次考试文本与主观表现；项目和结局未核"
+    },
+    {
+      "id": "p03-17-route-comparison",
+      "kind": "按真实入口使用考核资料",
+      "text": "同校数院问答有按所报专业查笔试科目的答复；2020标年上交应统作者明确参营且通过，称面试须快速回答且涉及数分高代、概率统计及成绩单专业课；其比例和80%估计不移用到当前卷。南科大计科主帖与数学方向评论任务不同；复旦跨保AI帖正文是应统专硕，笔试50题含数学10、统计20、计算机20，后报高位候补及9月20日候补成功；国科大整理帖按方向列数学A/B和专业内容。这些分别支持按院系、专业学位、方向、年份、阶段及形式核资料，不代当前卷确认身份。Review新查校名相同的ZH-6A5AF0115B实际讲插班生考试，排除同场。旧报告的入口与改纲认识可承接，不新建同义观点。[src:TI-C7D3630BAC#text:0001][src:TI-C7D3630BAC:comment-0001#text:0001][src:ZH-5326252E3F#text:0002][src:ZH-5326252E3F#text:0003][src:XH-B7944BCD28#text:0001][src:XH-B7944BCD28:comment-0001#text:0001][src:XH-F53DC0FE51#text:0001][src:XH-F53DC0FE51#text:0004][src:XH-F53DC0FE51#text:0005][src:XH-67155CCD66#text:0001][src:ZH-6A5AF0115B#text:0001][report:LEG-A-PROGRAM-EXAM-ROUTES@1][report:LEG-B2-M@4]",
+      "categories": [
+        "@program_degree",
+        "@assessment_response",
+        "@preparation_practice",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "TI-C7D3630BAC#text:0001",
+        "TI-C7D3630BAC:comment-0001#text:0001",
+        "ZH-5326252E3F#text:0002",
+        "ZH-5326252E3F#text:0003",
+        "XH-B7944BCD28#text:0001",
+        "XH-B7944BCD28:comment-0001#text:0001",
+        "XH-F53DC0FE51#text:0001",
+        "XH-F53DC0FE51#text:0004",
+        "XH-F53DC0FE51#text:0005",
+        "XH-67155CCD66#text:0001",
+        "ZH-6A5AF0115B#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "不同项目原文的条件对照；规则整理、自述和问答分别限定",
+      "reports": [
+        "LEG-A-PROGRAM-EXAM-ROUTES@1",
+        "LEG-B2-M@4"
+      ]
+    },
+    {
+      "id": "p03-18-explanation-and-errata",
+      "kind": "长题解的价值及勘误边界",
+      "text": "2025上交学术营题解作者明说展示思路并拓展，当前采集版仍缺大量公式。评论0001给第二题替代方法建议，0002作主观难度评价，0003指出第9题极限式漏f(0,0)，0004质疑无限维情形使用自反结论。各自为建议、评价和异议，不把评论自动当核定答案。B1.1.1@2的题型训练认识应加资源条件：可见主题/思路可用于待核目录，完整原题练习与证明核验需完整题面和修订版本；篇幅长或有解析不认证逐题正确。旧报告所称异年亦须区分来源标年与独立核实的考试年。[src:ZH-40770816AF#text:0001][src:ZH-40770816AF#text:0004][src:ZH-40770816AF#text:0006][src:ZH-40770816AF:comment-0001#text:0001][src:ZH-40770816AF:comment-0002#text:0001][src:ZH-40770816AF:comment-0003#text:0001][src:ZH-40770816AF:comment-0004#text:0001][report:LEG-B1.1.1@2]",
+      "categories": [
+        "@source_production",
+        "@preparation_practice",
+        "@assessment_response"
+      ],
+      "source_blocks": [
+        "ZH-40770816AF#text:0001",
+        "ZH-40770816AF#text:0004",
+        "ZH-40770816AF#text:0006",
+        "ZH-40770816AF:comment-0001#text:0001",
+        "ZH-40770816AF:comment-0002#text:0001",
+        "ZH-40770816AF:comment-0003#text:0001",
+        "ZH-40770816AF:comment-0004#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "作者用途陈述、评论异议及可用载荷的范围限定",
+      "reports": [
+        "LEG-B1.1.1@2"
+      ]
+    },
+    {
+      "id": "p03-19-ai-and-format",
+      "kind": "AI标注文本与卷式身份",
+      "text": "XH-D41E989FC2开头明示以下均为AI生成。正文有5道代数加5道分析、每题10分、8:30至11:30，并指路25年交大笔试，也写117总分和所谓120线；评论0003问是否满分200。保存标签和文本主张，不把结构相同当同卷或独立事件核验，不用117/120作当前卷阈值。当前回忆卷只具2024来源标年，2025题解明示学术营，匿名卷则各科75分钟；题数科目或校名都不能单独确定同场。主帖AI范围不自动扩到独立评论，评论另按自身语句处置。[src:XH-D41E989FC2#text:0001][src:XH-D41E989FC2#text:0004][src:XH-D41E989FC2#text:0006][src:XH-D41E989FC2:comment-0003#text:0001][src:ZH-C338F0902A#text:0001][src:ZH-40770816AF#title:0001][src:ZH-5CFE206816#text:0001]",
+      "categories": [
+        "@source_production",
+        "@assessment_response"
+      ],
+      "source_blocks": [
+        "XH-D41E989FC2#text:0001",
+        "XH-D41E989FC2#text:0004",
+        "XH-D41E989FC2#text:0006",
+        "XH-D41E989FC2:comment-0003#text:0001",
+        "ZH-C338F0902A#text:0001",
+        "ZH-40770816AF#title:0001",
+        "ZH-5CFE206816#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "文本有AI标注，事实基础未核；结构吻合只作检索线索"
+    },
+    {
+      "id": "p03-20-source-purpose-continuity",
+      "kind": "不同资料生产用途的接续",
+      "text": "第02篇有偿资料帖自称自用归纳、列六门，读者仍问是否含知识点；本篇是个人回忆卷并有勘误、异议和求解；2025对照提供思路与拓展。三种文本分别缺商品实物/使用结果、完整卷和卷别、可核完整证明及版本。收费或无收费不能单独裁真伪。继承p02-14/15/20/21已有认识，当前增加回忆及校正过程，不复制未改记录，也不把来源用途推为已证故意隐瞒或效果大小。[src:ZH-E74C77DB19#text:0001][src:ZH-E74C77DB19:comment-0002#text:0001][src:ZH-C338F0902A#text:0001][src:ZH-C338F0902A:comment-0003#text:0001][src:ZH-40770816AF#text:0001]",
+      "categories": [
+        "@source_production",
+        "@preparation_practice"
+      ],
+      "source_blocks": [
+        "ZH-E74C77DB19#text:0001",
+        "ZH-E74C77DB19:comment-0002#text:0001",
+        "ZH-C338F0902A#text:0001",
+        "ZH-C338F0902A:comment-0003#text:0001",
+        "ZH-40770816AF#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "已复核历史接续及当前用途比较"
+    },
+    {
+      "id": "p03-21-attention-and-response",
+      "kind": "现场被关注感与实际追问",
+      "text": "上交作者中文自介时感觉没人听、老师都在翻简历成绩单；紧接着老师明确复述你说感兴趣的是数值线性代数，并让选问题、选方法、板书和继续追问。因此该兴趣陈述实际进入了评价过程，不能把先前被忽视感升级为全体未听或自介不起作用。仍不知道每位老师的注意分配和权重；具体追问比表情或整体体验更能定位信息如何被使用。此补充沿用@signal_fit的内容进入评价边界，不证明获得正向评分。[src:ZH-CF7E89645F#text:0001]",
+      "categories": [
+        "@signal_fit",
+        "@assessment_response"
+      ],
+      "source_blocks": [
+        "ZH-CF7E89645F#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "感受与可见互动同源对照；局部使用明确，评分未知"
+    },
+    {
+      "id": "p03-22-mobility-question",
+      "kind": "面试中的工作方式适配问询",
+      "text": "SIMIS面经记录是否抗拒写大型项目，以及老师可能不固定地点办公、是否接受多地点跑。已知是面试者被询问的编程工作方式和地点适配议题，原文没有其回答、承诺、后续培养地点或录取结果。可作为准备了解项目日常和自身接受范围的具体入口，不能写成已接受迁移、导师已承诺安排或该要求导致淘汰。[src:ZH-67CA95262F#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@program_degree"
+      ],
+      "source_blocks": [
+        "ZH-67CA95262F#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "具体提问回忆；学生答复和实际安排未披露"
+    },
+    {
+      "id": "p03-23-comment-history",
+      "kind": "AI主帖下另一评论者的历史经历",
+      "text": "AI标注主帖下评论0006明确说若干年以前自己被问过面试题，列对偶空间、Lp空间何时为内积空间、一阶调和函数的刻画、黎曼可积勒贝格不可积的函数等原词。按低细节第一人称经历保存，不因主帖AI标注而删除；学校、院系、具体年份、当时题面是否转写准确、作答和结果均未给，不接成2025同场事实。评论0004另问能懂完备性却难说出的准备问题；二者分别提供历史任务和表达需求，不验证主帖分数线。[src:XH-D41E989FC2:comment-0006#text:0001][src:XH-D41E989FC2:comment-0004#text:0001][src:XH-D41E989FC2#text:0001]",
+      "categories": [
+        "@assessment_response",
+        "@preparation_practice",
+        "@information_confirmation",
+        "@source_production"
+      ],
+      "source_blocks": [
+        "XH-D41E989FC2:comment-0006#text:0001",
+        "XH-D41E989FC2:comment-0004#text:0001",
+        "XH-D41E989FC2#text:0001"
+      ],
+      "status": "open",
+      "evidence_status": "独立评论者已然自述及另一人的准备问题；主帖标签不跨主体传递"
+    },
+    {
+      "id": "p03-24-comment-candidate-audit",
+      "kind": "评论线索补查与未找到的证据",
+      "text": "Review用当前评论0008/0010/0005/0013的四个昵称前缀作author查询，得到10项；0008和0005仅回本串。0010前缀关联ZH-A91B4F3BF3高代考研复习帖候选，全文没有第5题图片；0013前缀关联ZH-0FFC2D8256、ZH-890E2B0923、ZH-97CE55B03E三篇题解及ZH-B68A9BC4A0南科大校评，全部全文及6评论已读，未见当前第7题完整方程或同场互指。键规则未核，不把前缀直接当实名，不由题解推出亲自参营，也不把校评大一身份回填当前评论者。以上只界定这些查询与候选，未称全库绝无图或完整题面。[src:ZH-C338F0902A:comment-0008#text:0001][src:ZH-C338F0902A:comment-0010#text:0001][src:ZH-C338F0902A:comment-0005#text:0001][src:ZH-C338F0902A:comment-0013#text:0001][src:ZH-A91B4F3BF3#text:0001][src:ZH-0FFC2D8256#text:0001][src:ZH-890E2B0923#text:0001][src:ZH-97CE55B03E#text:0001][src:ZH-B68A9BC4A0#text:0001]",
+      "categories": [
+        "@source_production",
+        "@information_confirmation"
+      ],
+      "source_blocks": [
+        "ZH-C338F0902A:comment-0008#text:0001",
+        "ZH-C338F0902A:comment-0010#text:0001",
+        "ZH-C338F0902A:comment-0005#text:0001",
+        "ZH-C338F0902A:comment-0013#text:0001",
+        "ZH-A91B4F3BF3#text:0001",
+        "ZH-0FFC2D8256#text:0001",
+        "ZH-890E2B0923#text:0001",
+        "ZH-97CE55B03E#text:0001",
+        "ZH-B68A9BC4A0#text:0001"
+      ],
+      "status": "reviewed",
+      "evidence_status": "真实查询及全文负向核查；身份候选与事件边界未越级"
+    }
+  ],
+  "handoff": {
+    "research": "本篇个人回忆卷与13评论给出100分、3小时、数分高代各5题，以及专硕参试者、分卷说法、勘误/异议和解法需求。同来源上交面经补中位数优营、语言选例与技术追问；SIMIS补往年信息与实际突击的区别。结果、解释与资料载荷分层保存。",
+    "review": "独立首读先落盘后打开Research。采纳其核心结论及五类修订方向，进一步保存自介兴趣确实被复述并触发评价、科研实际完成阶段、SIMIS工作地点问询、AI主帖下独立评论者的历史面试经历。补评论昵称前缀的真实检索与五候选全文，未补齐题面；新同校标题候选实际为插班生，排除同场。旧A-ENGLISH另一位可能引起人物重复计数，B1.1.1题型训练需资源条件，均给后续正式修订入口而未改库。",
+    "next": "优先找当前卷完整公式/第5题原图和修订时序、作者明示考试年/卷别及上交卷与面经同场互指；找专硕评论者专业/年份/试卷及结果。查上交分项评分、合分规则、排名口径和优营权益区分笔试补偿与主观低估。SIMIS待补实际答复、培养安排与结果，勿移用上交优营。前01哈威/山威、前02复旦最初学位、浙大人数和资料实物等未决项均未被本篇解决。",
+    "category_use": "累计12类；本篇只沿用@assessment_response、@program_degree、@preparation_practice、@information_confirmation、@source_production五个ref修订变化字段。examples和retrieval_terms含完整旧有效数组及新增项；其余七类及字段继承。考核+专业查卷别，来源+准备查勘误/缺式，准备+信息查旁场经验与实际任务，signal_fit承接自介被使用的新增记录，无需新建类别。",
+    "semantic_scope": "新增24条p03记录；无p01/p02记录在本轮被更新、撤回或复制。前02的33条增量及其Review已完整读取，前01其余未改记录仍按input/pilot_history.json中的原decision入口接续；最终汇合按id叠加有效最新版本。",
+    "read_scope": "Review本人完整读当前、三同键关联、八主要对照、第02篇原文、一个同校异阶段候选、五评论前缀候选，共19篇原文和44条已采集评论；五份指定版本旧报告全文、当前Research、前02 Review及33条语义/交接均全读。未全文重读前01和前02 Research，不把继承类别中的历史例证冒充本轮重新逐个核验。",
+    "history_access": "input/pilot_history.json路径以research/A_rolling模块为根。p01记录可回pilot/articles/01/decision.json，p02最终增量可回pilot/articles/02/decision.json或当前input/previous/decision.json；未改变记录不因本篇省略而消失。",
+    "database_scope": "只读state/knowledge.sqlite；本篇不提交数据库、不改研究提示词或数据工具。类别仍为输入草案@别名，正式持久ID未建立。",
+    "helper": "真实completed helper=/root/native_main_run/pilot_03_review/source_audit，fork_turns=none；输入helpers/review_source_task.md，报告helpers/review_source/report.md，完成元数据helpers/review_source/completion.json。父Review全文回读报告及四篇，另独立查询并核source与数据库raw一致；所有输入/产物SHA与字节数匹配，见helpers/review_source_verified.json。helper不代替Review。"
+  }
+}

@@ -1,23 +1,33 @@
 # Main Agent
 
-负责 A 的原生图编排、输入准备、真实子 Agent 调用、知识提交、checkpoint 与研究接续。开工前阅读 `GRAPH.md`、`graph.json`、`START_WORK.md` 和 `DATA_TOOLS.md`，通过宿主原生子 Agent 工具调度节点。
+按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
 
-## 职责边界
-Main 只管流程编排、数据准备与事务提交，不代替 Research/Review 阅读单篇正文细节、撰写研究结论或拍板语义增量。所有节点交接均以两席实际产出的文件为准。派发 Review 时提供 Research 的文件路径，安排其先阅读原始材料并形成自己的理解，再打开研究稿；无需把 Research 的结论预先放入 Review 的任务描述。
+## 开始与当前进度
 
-每次派发 Agent 前运行 `knowledge.py packet`。这是一个小型确定性上下文组装器，不是新的工作流框架。它将认知传承全文、共同提示词、角色提示词、当前轮输入、当前分类/上一轮交接的小型控制文件和其余输入的路径/哈希写入该席位的 `packets/<role>/context.md`。主机用这个文件调用原生 Agent。Research 完成并写出 `research.md` 后，才生成 Review packet。主机不把所有历史库全文塞进上下文，研究席位按判断需要使用只读查询工具。
+先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。
 
-## 预调查流程
-1. 运行 `prepare-pilot` 准备初始样本目录。
-2. 运行 `knowledge.py packet --role research --stage pilot`，调用 **Research** 使用生成的 `context.md`，产出 `research.md`。
-3. Research 完成后，运行 `knowledge.py packet --role review --stage pilot`，调用 **Review** 使用新的 `context.md`，先独立读原文再打开 `research.md`，产出 `review.md`、`decision.json`（实际运行经验可另存 `experience.md`）。
-4. 若调查中发现明确的样本题材缺口，使用 `prepare-pilot --from-plan ... --include ... --out ...` 在新的调查目录准备扩充样本，将已有研究和复核文件作为接续材料交给两席。Research 补充新增样本研究，Review 先读新增原文，再复核更新后的成果；在最终调查目录形成完整的 `research.md`、`review.md`、`decision.json`，实际运行经验自然汇入 `experience.md`（如有）。以扩充后的最终目录提交 K0。
-5. 运行 `pilot-commit` 提交初始分类词典（K0），保存 checkpoint 后进入正式研究。
+## 预调查
 
-## 正式研究与专题综合循环
-1. **单篇研究**：运行 `prepare-round` 生成当前轮 `input.json` 与 `input/`，为 Research 生成 `--stage formal` packet，调用 **Research** 使用该 packet，产出 `research.md` 及必要的 `drafts/`；随后为 Review 生成 packet，调用 **Review** 使用该 packet，产出 `review.md`、`decision.json` 及必要的 `reports/`。
-2. **知识提交**：确认交付齐全后运行 `round-commit` 提交本轮增量，核对 `status` 并保存 checkpoint。
-3. **路由下一轮**：阅读本轮交接（`handoff`）和 `receipt.json` 中的真实 ID 与版本。若提出有实质研究价值的专题综合问题，选定具体报告版本运行 `prepare-round --question ... --reports ...`，按同一两席流程执行（两席额外加载 `synthesis.md`）并 `round-commit`；综合完成后继续文章队列。
+需要建立 K0 时，按真实语料形态选定样本，逐篇运行：
 
-## 恢复与维护
-中断恢复时按 `status` 与当前轮已有文件接续：本轮已提交就进入下一轮；未提交但 Research 已完成并保存 `research.md`，从 Review 继续；Review 已完成并保存 `review.md` 与 `decision.json` 及其引用论文文件，则直接提交。尚未完成的节点从实际进度继续。使用工作区既有保存工具定期 checkpoint 与导出，真实记录进度；按真实研究反馈局部优化分类、工具和提示词。B 保持暂停。
+1. prepare-pilot --n 0 --include 实际文章ID，建立单篇 input/。第二篇起带 --previous-run 前篇目录，工具将已复核的类别增量合入当前草案，并准备 pilot_previous.json、previous/ 原稿和真实交接。在 input/pilot_history.json 列出所有更早已完成 Review 的原文、research.md、review.md 与 decision.json 入口，路径以模块根为基准，供两席按关联回读。
+2. 生成 Research packet，调用 Research，完成 research.md。
+3. Research 完成后生成 Review packet，调用 Review，完成 review.md、decision.json 和实际经验。派工提供原文和文件路径，由 Review 先独立阅读原文再打开 Research。
+4. 记录实际节点交付，将复核后的草案与发现交给下一篇。样本揭示确切题材缺口时补相应文章。
+
+完成样本后，准备一个 kind=pilot、phase=pilot_consolidation 的汇合目录，包含各篇成果和原文入口。按同样的 Research → Review 次序整合分类，最后 pilot-commit 建立 K0。保存数据库快照与预调查成果。
+
+## 正式文章与专题综合
+
+1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。一次只处理一篇文章。
+2. 生成 research/formal packet，调用 Research 完整研究并交付 research.md、必要的 drafts/。
+3. Research 返回完成后，生成 review/formal packet，调用 Review 复核、深化和定稿，交付 review.md、decision.json 及实际引用的论文。
+4. 交付齐全后执行 round-commit，核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
+5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
+6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。
+
+## 断点与保存
+
+依据 status 的已提交状态、宿主节点完成记录及当前文件接续。已提交轮直接进入下一轮；Research 已完成且 research.md 齐全时接 Review；Review 已完成且 review.md、decision.json 及引用的论文齐全时直接提交。仍在写入或中断的文件由原角色接续完成。
+
+每次提交后保存真实进度，定期及会话结束时执行 backup；未提交节点的现有目录随工作区一并保留。提交工具自动处理事务、版本、引用索引和重复提交。工具报告具体问题时修正对应数据或实现，并完成受影响节点的复核；研究成果以两席实际交付为准。

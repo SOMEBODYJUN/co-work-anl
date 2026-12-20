@@ -4,6 +4,8 @@ import argparse, hashlib, json, re, sqlite3, sys, tempfile, zipfile, os, datetim
 from pathlib import Path
 from collections import defaultdict
 
+SCHEMA_VERSION=2
+
 def dump(o):
     return json.dumps(o, ensure_ascii=False, indent=2)
 def load(p):
@@ -19,13 +21,41 @@ def records(c,q,a=()):
 def connect(db, write=False):
     p=Path(db).resolve()
     require(p.is_file(), "Database not found; run init first")
-    c=sqlite3.connect(p.as_uri()+("?mode=rw" if write else "?mode=ro"),uri=True)
+    c=sqlite3.connect(p.as_uri()+("?mode=rw" if write else "?mode=ro"),uri=True,timeout=30)
     c.row_factory=sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON")
+    if write:
+        try:migrate(c)
+        except Exception:c.close();raise
     return c
 def meta(c,k):
     r=c.execute("SELECT value FROM meta WHERE key=?",(k,)).fetchone()
     return json.loads(r[0]) if r else None
+
+def has_table(c,name):
+    return c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone() is not None
+
+def migrate(c):
+    """Add derived indexes to older databases without rewriting archival JSON."""
+    current=c.execute("PRAGMA user_version").fetchone()[0]
+    require(current<=SCHEMA_VERSION,"Database schema is newer than this tool")
+    if current==SCHEMA_VERSION:return
+    with c:
+        c.execute("BEGIN IMMEDIATE")
+        # Another writer may have completed the migration while this one waited.
+        if c.execute("PRAGMA user_version").fetchone()[0]==SCHEMA_VERSION:return
+        c.execute("CREATE TABLE IF NOT EXISTS semantic_records(seq INTEGER NOT NULL REFERENCES rounds(seq),record_id TEXT NOT NULL,kind TEXT NOT NULL,text TEXT NOT NULL,data TEXT NOT NULL,PRIMARY KEY(seq,record_id))")
+        c.execute("CREATE INDEX IF NOT EXISTS semantic_kind ON semantic_records(kind)")
+        c.execute("CREATE TABLE IF NOT EXISTS semantic_links(seq INTEGER NOT NULL,record_id TEXT NOT NULL,kind TEXT NOT NULL,target TEXT NOT NULL,version INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(seq,record_id,kind,target,version),FOREIGN KEY(seq,record_id) REFERENCES semantic_records(seq,record_id))")
+        c.execute("CREATE INDEX IF NOT EXISTS semantic_target ON semantic_links(kind,target,version)")
+        c.execute("CREATE INDEX IF NOT EXISTS claim_category ON claim_categories(category,id,version)")
+        c.execute("CREATE INDEX IF NOT EXISTS observation_category ON observation_categories(category,observation)")
+        c.execute("CREATE INDEX IF NOT EXISTS evidence_block ON evidence(block,kind,id,version)")
+        for x in records(c,"SELECT * FROM semantic_records ORDER BY seq,record_id"):
+            aliases=round_aliases(c,x["seq"])
+            links=semantic_references(c,x["seq"],x["text"],json.loads(x["data"]),aliases,strict=False)
+            write_semantic_links(c,x["seq"],x["record_id"],links)
+        c.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
 
 def chunks(t):
@@ -148,6 +178,9 @@ def pick(items,n):
 
 SRC=re.compile(r"\[src:([^\]\s]+)\]")
 REP=re.compile(r"\[report:([^\]@\s]+)@(\d+)\]")
+SRC_TOKEN=re.compile(r"\[src:([^\]]*)\]")
+REP_TOKEN=re.compile(r"\[report:([^\]]*)\]")
+LOCAL_REF=re.compile(r"@[\w.-]+\Z")
 def one(c,q,a=()):
     row=c.execute(q,a).fetchone()
     return dict(row) if row is not None else None
@@ -156,18 +189,35 @@ def latest(c):
 def head(c,table,id):
     return one(c,f"SELECT * FROM current_{table} WHERE id=?",(id,))
 def version(c,table,ref):
+    require(table in ("reports","claims"),"Unsupported versioned table")
+    require(isinstance(ref,str) and ref,"Reference must be a non-empty string")
     if "@" in ref:
         key,v=ref.rsplit("@",1)
+        require(key and v.isdigit() and int(v)>0,"Invalid versioned reference: "+ref)
         row=one(c,f"SELECT * FROM {table} WHERE id=? AND version=?",(key,int(v)))
     else: row=head(c,table,ref)
     require(row,"Unknown "+table+" reference: "+ref)
     return row
 def evidence(c,kind,id,v,text):
-    for block in dict.fromkeys(SRC.findall(text)):
+    for block in dict.fromkeys(SRC_TOKEN.findall(text)):
+        require(SRC.fullmatch("[src:"+block+"]"),"Invalid source citation: "+block)
+        require(one(c,"SELECT id FROM blocks WHERE id=?",(block,)),"Unknown source block: "+block)
         c.execute("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?)",(kind,str(id),v,block))
 def dependencies(c,id,v,body):
-    for dep,dv in dict.fromkeys(REP.findall(body)):
-        c.execute("INSERT OR IGNORE INTO report_dependencies VALUES(?,?,?,?)",(id,v,dep,int(dv)))
+    for ref in dict.fromkeys(REP_TOKEN.findall(body)):
+        require(REP.fullmatch("[report:"+ref+"]"),"Report citation needs an exact ID@version: "+ref)
+        dep=version(c,"reports",ref)
+        c.execute("INSERT OR IGNORE INTO report_dependencies VALUES(?,?,?,?)",(id,v,dep["id"],dep["version"]))
+def resolve_report_citations(text,aliases,report_ids):
+    def replace(m):
+        ref=m[1]
+        if ref.startswith("@"):
+            target=resolve(ref,aliases)
+            require(target in report_ids,"Unknown local report reference: "+ref)
+            return f"[report:{target}@1]"
+        require(REP.fullmatch(m[0]),"Report citation needs an exact ID@version: "+ref)
+        return m[0]
+    return REP_TOKEN.sub(replace,text)
 def old_evidence(c,row):
     anchors=list(row.get("evidence",[]) or [])
     for member in row.get("members",[]) or []:anchors.extend(member.get("evidence",[]) or [])
@@ -213,34 +263,83 @@ def status(c):
     return {"source_counts":records(c,"SELECT kind,count(*) AS n FROM sources GROUP BY kind"),
         "blocks":c.execute("SELECT count(*) FROM blocks").fetchone()[0],
         "legacy_records":c.execute("SELECT count(*) FROM legacy").fetchone()[0],
-        "semantic_records":c.execute("SELECT count(*) FROM semantic_records").fetchone()[0],
+        "semantic_records":c.execute("SELECT count(*) FROM semantic_records").fetchone()[0] if has_table(c,"semantic_records") else 0,
+        "schema_version":c.execute("PRAGMA user_version").fetchone()[0],
         "categories":c.execute("SELECT count(*) FROM categories").fetchone()[0],
         "current_claims":c.execute("SELECT count(*) FROM current_claims").fetchone()[0],
         "report_versions":c.execute("SELECT count(*) FROM reports").fetchone()[0],
         "last_round":latest(c),
         "completed_articles":c.execute("SELECT count(*) FROM rounds WHERE kind='article'").fetchone()[0],
         "origin":meta(c,"origin"),"missing_legacy_files":meta(c,"missing_legacy_files")}
+def thread_markdown(tid,parts):
+    """Render each original block once, retaining all non-text source metadata."""
+    lines=[f"# Thread {tid}\n"]
+    for p in parts:
+        s=p["source"]
+        md={k:v for k,v in s.items() if k not in ("title","text")}
+        lines.append("\n## "+s["source_id"]+"\n\nMetadata: "+json.dumps(md,ensure_ascii=False)+"\n")
+        for b in p["blocks"]:lines.append(f"\n[{b['id']}]\n{b['text']}\n")
+    return "".join(lines)
 def write_thread(c,tid,folder):
     parts=get_thread(c,tid)
     folder.mkdir(parents=True,exist_ok=True)
     save(folder/"thread.json",{"thread":tid,"parts":parts})
-    lines=[f"# Thread {tid}\n"]
-    for p in parts:
-        s=p["source"]
-        md={k:v for k,v in s.items() if k not in ("title","text","sha")}
-        lines.append("\n## "+s["source_id"]+"\n\nMetadata: "+json.dumps(md,ensure_ascii=False)+"\n")
-        for b in p["blocks"]:lines.append(f"\n[{b['id']}]\n{b['text']}\n")
-    (folder/"thread.md").write_text("".join(lines),encoding="utf-8")
+    (folder/"thread.md").write_text(thread_markdown(tid,parts),encoding="utf-8")
     return {"parts":len(parts),"blocks":sum(len(p["blocks"]) for p in parts)}
-def prepare_pilot(c,n,out,includes,prior=None):
+def merge_pilot_categories(snapshot,changes):
+    """Carry reviewed pilot definitions forward with shallow patches by alias."""
+    merged={}
+    for entries,label in ((snapshot,"Previous category snapshot"),(changes,"Previous category changes")):
+        require(isinstance(entries,list),label+" must be an array")
+        seen=set()
+        for patch in entries:
+            require(isinstance(patch,dict),label+" must contain objects")
+            ref=patch.get("ref")
+            require(isinstance(ref,str) and LOCAL_REF.fullmatch(ref),"Pilot category needs an @alias ref")
+            require(ref not in seen,"Repeated pilot category reference: "+ref);seen.add(ref)
+            category=dict(merged.get(ref,{}));category.update(patch)
+            require(isinstance(category.get("name"),str) and category["name"].strip(),"New pilot category needs a name: "+ref)
+            require(isinstance(category.get("definition"),str) and category["definition"].strip(),"New pilot category needs a definition: "+ref)
+            merged[ref]=category
+    return list(merged.values())
+
+def pilot_carryover(previous_run,out):
+    previous=Path(previous_run).resolve()
+    require(previous.is_dir(),"Previous pilot run directory not found")
+    decision=load(previous/artifact_name(previous,"decision.json"))
+    require(isinstance(decision,dict),"Previous decision.json must contain an object")
+    snapshot_path=previous/"input/categories.json"
+    snapshot=load(previous/artifact_name(previous,"input/categories.json")) if snapshot_path.is_file() else []
+    categories=merge_pilot_categories(snapshot,decision.get("categories",[]))
+    files={}
+    for name in ("research.md","review.md","decision.json","experience.md"):
+        if (previous/name).is_file():
+            files[name]=(previous/artifact_name(previous,name)).read_bytes()
+    previous_input_path=previous/"input.json"
+    previous_input=load(previous/artifact_name(previous,"input.json")) if previous_input_path.is_file() else {}
+    require(isinstance(previous_input,dict),"Previous input.json must contain an object")
+    thread_ids=[x["id"] for x in previous_input.get("threads",[]) if isinstance(x,dict) and isinstance(x.get("id"),str)]
+    task=previous_input.get("task") or previous_input.get("thread") or ", ".join(thread_ids) or previous.name
+    control={"kind":"pilot","task":task,"handoff":decision.get("handoff",decision.get("notes","")),
+             "previous_run":os.path.relpath(previous,Path(out).resolve()),
+             "categories":"input/categories.json",
+             "previous":{Path(name).stem:"input/previous/"+name for name in files},
+             "semantic_records":{"file":"input/previous/decision.json","field":"semantic_records"}}
+    return categories,files,control
+
+def prepare_pilot(c,n,out,includes,prior=None,previous_run=None):
     out=Path(out);require(not out.exists(),"Choose a new output directory")
     require(latest(c)==-1,"Initial dictionary has already been committed")
-    require(n>0,"Sample size must be positive")
+    require(n>=0,"Sample size must be non-negative")
     stats=sample_stats(c)
     ids=[x["id"] for x in load(prior)["threads"]] if prior else pick(stats,n)
     for t in includes:
         require(t in stats,"Unknown thread "+t)
         if t not in ids:ids.append(t)
+    require(ids,"Select at least one thread with --n or --include")
+    require(all(t in stats for t in ids),"Prior plan contains an unknown thread")
+    ids=list(dict.fromkeys(ids))
+    category_snapshot,previous_files,previous_control=pilot_carryover(previous_run,out) if previous_run is not None else ([],{},None)
     (out/"input").mkdir(parents=True)
     manifest={"kind":"pilot","base":-1,"threads":[]}
     for i,t in enumerate(ids,1):
@@ -249,29 +348,44 @@ def prepare_pilot(c,n,out,includes,prior=None):
         manifest["threads"].append(dict(stats[t],path=str(d.relative_to(out)),**counts))
     save(out/"input.json",manifest)
     save(out/"input"/"manifest.json",manifest)
+    save(out/"input"/"categories.json",category_snapshot)
     save(out/"input"/"claims.json",records(c,"SELECT id,version,title,summary,report_id,report_version FROM current_claims ORDER BY id"))
+    if previous_control is not None:
+        (out/"input"/"previous").mkdir()
+        for name,body in previous_files.items():(out/"input"/"previous"/name).write_bytes(body)
+        save(out/"input"/"pilot_previous.json",previous_control)
     return {"folder":str(out),"threads":len(ids)}
 def round_data(c,seq):
     row=one(c,"SELECT * FROM rounds WHERE seq=?",(seq,))
     require(row,"No such round")
     for k in ("input","artifacts","changes","handoff"):row[k]=json.loads(row[k])
     return row
+def next_article(c):
+    return one(c,"SELECT s.id FROM sources s WHERE s.kind='article' AND NOT EXISTS(SELECT 1 FROM rounds r WHERE r.kind='article' AND r.thread=s.id) ORDER BY s.ordinal,s.id LIMIT 1")
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
     out=Path(out)
     require(not out.exists(),"Use existing prepared directory to resume, or choose a new one")
+    require(not (question is not None and thread is not None),"Choose an article or a synthesis question")
+    require(question is not None or not reports,"Report selections require a synthesis question")
     refs=[]
-    if question:
+    if question is not None:
+        require(isinstance(question,str) and question.strip(),"Synthesis question must not be empty")
         require(reports,"Synthesis needs selected report references")
         refs=[f"{x['id']}@{x['version']}" for x in (version(c,"reports",v) for v in reports)]
         kind="synthesis";task=question;thread=None
     else:
-        row=one(c,"SELECT id FROM sources WHERE kind='article' AND id NOT IN (SELECT thread FROM rounds WHERE kind='article') ORDER BY ordinal LIMIT 1")
+        row=next_article(c)
         if row is None:return {"done":True,"message":"All queued threads committed"}
         require(thread is None or thread==row["id"],"Use next uncommitted article in queue: "+row["id"])
         thread=row["id"];kind="article";task=thread
-    (out/"input").mkdir(parents=True)
     prior=round_data(c,base)
+    restored={}
+    for name,body in prior["artifacts"].items():
+        relative=artifact_name(Path(prior["folder"]),name,legacy=True)
+        require(relative not in restored or restored[relative]==body,"Conflicting archived artifact paths: "+relative)
+        restored[relative]=body
+    (out/"input").mkdir(parents=True)
     manifest={"kind":kind,"base":base,"seq":base+1,"thread":thread,"question":question,"reports":refs,"task":task}
     save(out/"input.json",manifest)
     if thread:write_thread(c,thread,out/"input")
@@ -286,12 +400,16 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         for key in ("handoff","changes"):last_article[key]=json.loads(last_article[key])
         save(out/"input"/"last_article.json",last_article)
     # Make the preceding research and review directly available.
-    save(out/"input"/"previous.json",{"seq":base,"kind":prior["kind"],"task":prior["task"],"handoff":prior["handoff"],"changes":prior["changes"],"artifacts":list(prior["artifacts"])})
+    save(out/"input"/"previous.json",{"seq":base,"kind":prior["kind"],"task":prior["task"],"handoff":prior["handoff"],"changes":prior["changes"],"artifacts":list(restored)})
     (out/"input"/"previous").mkdir()
-    for name,body in prior["artifacts"].items():
-        f=out/"input"/"previous"/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
+    for relative,body in restored.items():
+        f=out/"input"/"previous"/relative
+        require(f.resolve().is_relative_to((out/"input"/"previous").resolve()),"Unsafe archived artifact path")
+        f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
     return {"folder":str(out),**manifest}
 def find(c,query,scope,category=None,limit=20,offset=0):
+    require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")
+    require(not category or scope in ("claim","report","observation","semantic"),"Category filtering is available for claim, report, observation and semantic scopes")
     terms=[x.strip() for x in query.split("|") if x.strip()]
     params=[];where=[]
     if scope=="source":
@@ -301,16 +419,31 @@ def find(c,query,scope,category=None,limit=20,offset=0):
     elif scope=="legacy":
         sql="SELECT id,path,raw AS content FROM legacy";col="raw"
     elif scope=="report":
-        sql="SELECT id,version,title,title||' '||body AS content FROM current_reports";col="title||' '||body"
+        sql="SELECT r.id,r.version,r.title,r.title||' '||r.body AS content FROM "+("reports" if category else "current_reports")+" r";col="r.title||' '||r.body"
         if category:
-            where.append("id IN (SELECT c.report_id FROM current_claims c JOIN claim_categories k ON k.id=c.id AND k.version=c.version WHERE k.category=? UNION SELECT c.report_id FROM current_claims c JOIN observation_claims k ON c.id=k.claim JOIN observation_categories o ON o.observation=k.observation WHERE o.category=?)");params.extend([category,category])
+            where.append("EXISTS(SELECT 1 FROM current_claims c WHERE c.report_id=r.id AND c.report_version=r.version AND (EXISTS(SELECT 1 FROM claim_categories k WHERE k.id=c.id AND k.version=c.version AND k.category=?) OR EXISTS(SELECT 1 FROM observation_claims k JOIN observation_categories o ON o.observation=k.observation WHERE k.claim=c.id AND o.category=?)))")
+            params.extend([category,category])
     elif scope=="observation":
         sql="SELECT o.id,o.seq,o.text AS content FROM observations o";col="o.text"
         if category:where.append("o.id IN (SELECT observation FROM observation_categories WHERE category=?)");params.append(category)
     elif scope=="semantic":
         # Semantic records retain open-ended discoveries as JSON. Search both
         # the human-readable text and the preserved structured payload.
-        sql="SELECT record_id,seq,kind,text||' '||data AS content FROM semantic_records";col="kind||' '||text||' '||data"
+        if not has_table(c,"semantic_records"):return []
+        sql="SELECT record_id,seq,kind,text||' '||data AS content FROM semantic_records s";col="kind||' '||text||' '||data"
+        if category:
+            if has_table(c,"semantic_links"):
+                where.append("EXISTS(SELECT 1 FROM semantic_links l WHERE l.seq=s.seq AND l.record_id=s.record_id AND l.kind='category' AND l.target=?)");params.append(category)
+            else:
+                # Read-only access to an older database still honors the filter.
+                matching=[]
+                for row in records(c,"SELECT * FROM semantic_records ORDER BY record_id,seq"):
+                    links=semantic_links(c,row)
+                    if not any(x["kind"]=="category" and x["target"]==category for x in links):continue
+                    content=row["text"]+" "+row["data"]
+                    if terms and not any(t.lower() in (row["kind"]+" "+content).lower() for t in terms):continue
+                    matching.append({"record_id":row["record_id"],"seq":row["seq"],"kind":row["kind"],"content":content})
+                return excerpts(matching[max(0,offset):max(0,offset)+max(1,min(limit,500))],terms)
     else:
         sql="SELECT c.id,c.version,c.title,c.summary AS content,c.report_id,c.report_version FROM current_claims c";col="c.title||' '||c.summary"
         if category:
@@ -321,8 +454,9 @@ def find(c,query,scope,category=None,limit=20,offset=0):
         where.append("("+" OR ".join("instr(lower("+col+"),lower(?))>0" for _ in terms)+")")
         params.extend(terms)
     if where:sql+=" WHERE "+" AND ".join(where)
-    sql+=" ORDER BY 1 LIMIT ? OFFSET ?";params.extend([max(1,min(limit,500)),max(0,offset)])
-    rows=records(c,sql,params)
+    sql+=" ORDER BY 1"+(" ,seq" if scope=="semantic" else ",version" if scope in ("claim","report") else "")+" LIMIT ? OFFSET ?";params.extend([max(1,min(limit,500)),max(0,offset)])
+    return excerpts(records(c,sql,params),terms)
+def excerpts(rows,terms):
     for x in rows:
         t=x.pop("content");hits=[t.lower().find(y.lower()) for y in terms]
         pos=min((i for i in hits if i>=0),default=0);x["excerpt"]=t[max(0,pos-100):pos+700]
@@ -346,20 +480,109 @@ def report_detail(c,ref):
     x["dependencies"]=records(c,"SELECT dep_id,dep_version FROM report_dependencies WHERE id=? AND version=?",(x["id"],x["version"]))
     x["evidence"]=records(c,"SELECT block FROM evidence WHERE kind='report' AND id=? AND version=?",(x["id"],x["version"]))
     return x
+def report_markdown(report):
+    """Present the complete selected version with its direct reference index."""
+    ref=f"{report['id']}@{report['version']}"
+    lines=[f"# 报告 {ref}\n\n标题：{report['title']}\n\n知识轮次：{report['seq']}\n"]
+    if report["dependencies"]:
+        lines.append("\n## 直接依赖报告\n")
+        for dep in sorted(report["dependencies"],key=lambda x:(x["dep_id"],x["dep_version"])):
+            lines.append(f"\n- [report:{dep['dep_id']}@{dep['dep_version']}]\n")
+    if report["evidence"]:
+        lines.append("\n## 直接来源块\n")
+        for source in sorted(report["evidence"],key=lambda x:x["block"]):
+            lines.append(f"\n- [src:{source['block']}]\n")
+    lines.append("\n---\n\n"+report["body"])
+    if not lines[-1].endswith("\n"):lines.append("\n")
+    return "".join(lines)
 def resolve(ref,aliases):return aliases.get(ref,ref)
+def reference_list(values,label):
+    require(isinstance(values,list) and all(isinstance(x,str) and x for x in values),label+" must be an array of references")
+    return list(dict.fromkeys(values))
+
+def resolve_version_ref(ref,aliases):
+    require(isinstance(ref,str) and ref,"Reference must be a non-empty string")
+    if ref in aliases:return aliases[ref]
+    if isinstance(ref,str) and "@" in ref:
+        key,v=ref.rsplit("@",1)
+        if key in aliases:return aliases[key]+"@"+v
+    return ref
+
+def round_aliases(c,seq):
+    row=one(c,"SELECT changes FROM rounds WHERE seq=?",(seq,))
+    return json.loads(row["changes"]).get("aliases",{}) if row else {}
+
+def semantic_references(c,seq,text,payload,aliases,strict=True):
+    """Derive optional links; every other payload field remains unconstrained."""
+    links=set()
+    def add(kind,ref):
+        try:
+            require(isinstance(ref,str) and ref,"Semantic links must be non-empty strings")
+            ref=resolve_version_ref(ref,aliases)
+            v=0
+            if kind=="source":
+                require(one(c,"SELECT id FROM blocks WHERE id=?",(ref,)),"Unknown semantic source block: "+ref)
+            elif kind=="category":
+                require(one(c,"SELECT id FROM categories WHERE id=?",(ref,)),"Unknown semantic category: "+ref)
+            elif kind=="claim":
+                row=version(c,"claims",ref)
+                if "@" in ref:v=row["version"]
+                ref=row["id"]
+            elif kind=="report":
+                if "@" in ref:row=version(c,"reports",ref)
+                else:
+                    row=one(c,"SELECT id,version FROM reports WHERE id=? AND seq<=? ORDER BY version DESC LIMIT 1",(ref,seq))
+                    require(row,"Unknown semantic report: "+ref)
+                ref=row["id"];v=row["version"]
+            links.add((kind,ref,v))
+        except ValueError:
+            if strict:raise
+    for field,kind in (("source_blocks","source"),("categories","category"),("claims","claim"),("reports","report")):
+        values=payload.get(field,[])
+        if values is None:continue
+        if not isinstance(values,list):
+            require(not strict,"Optional semantic field "+field+" must be an array when supplied")
+            continue
+        for ref in values:add(kind,ref)
+    for ref in SRC_TOKEN.findall(text):add("source",ref)
+    for ref in REP_TOKEN.findall(text):add("report",ref)
+    return sorted(links)
+
+def write_semantic_links(c,seq,rid,links):
+    c.executemany("INSERT OR IGNORE INTO semantic_links VALUES(?,?,?,?,?)",((seq,rid,kind,target,v) for kind,target,v in links))
+
+def semantic_links(c,row):
+    if has_table(c,"semantic_links"):
+        return records(c,"SELECT kind,target,version FROM semantic_links WHERE seq=? AND record_id=? ORDER BY kind,target,version",(row["seq"],row["record_id"]))
+    return [dict(kind=kind,target=target,version=v) for kind,target,v in semantic_references(c,row["seq"],row["text"],json.loads(row["data"]),round_aliases(c,row["seq"]),strict=False)]
+
+def semantic_detail(c,rid,seq=None):
+    require(has_table(c,"semantic_records"),"No semantic records have been stored")
+    rows=records(c,"SELECT * FROM semantic_records WHERE record_id=?"+(" AND seq=?" if seq is not None else "")+" ORDER BY seq",(rid,seq) if seq is not None else (rid,))
+    require(rows,"Unknown semantic record: "+rid)
+    require(len(rows)==1,"Semantic record ID appears in several rounds; supply --seq")
+    x=rows[0];x["links"]=semantic_links(c,x);x["data"]=json.loads(x["data"])
+    return x
+
 def allocate(c,items,table,prefix,aliases):
     # Assign persistent identifiers to locally named objects.
     existing={x[0] for x in c.execute(f"SELECT DISTINCT id FROM {table}")}
     i=max((int(x[len(prefix):]) for x in existing if x.startswith(prefix) and x[len(prefix):].isdigit()),default=0)
+    seen=set()
     for x in items:
         ref=x["ref"]
+        require(isinstance(ref,str) and ref,"Each change needs a non-empty ref")
+        require(ref not in seen,"Repeated "+table+" reference "+ref);seen.add(ref)
         if ref.startswith("@"):
+            require(LOCAL_REF.fullmatch(ref),"Invalid local reference "+ref)
             require(ref not in aliases,"Repeated local reference "+ref)
             i+=1;aliases[ref]=prefix+f"{i:06d}"
         else:require(ref in existing,"Unknown existing ID "+ref)
 def resolve_handoff(value,aliases):
     if isinstance(value,str):
-        return re.sub(r"@[A-Za-z0-9_.-]+",lambda m:aliases.get(m.group(0),m.group(0)),value)
+        if not aliases:return value
+        pattern=r"(?<![\w@])(?:"+"|".join(re.escape(x) for x in sorted(aliases,key=len,reverse=True))+r")(?![\w-]|\.[\w-])"
+        return re.sub(pattern,lambda m:aliases[m[0]],value)
     if isinstance(value,list):return [resolve_handoff(x,aliases) for x in value]
     if isinstance(value,dict):return {k:resolve_handoff(v,aliases) for k,v in value.items()}
     return value
@@ -371,48 +594,80 @@ def cat_write(c,items,seq,aliases):
         d.update({k:v for k,v in x.items() if k not in ("ref","id")})
         if isinstance(d.get("parent"),str):d["parent"]=resolve(d["parent"],aliases)
         name=d["name"];definition=d["definition"]
+        require(isinstance(name,str) and name.strip(),"Category name must be a non-empty string")
+        require(isinstance(definition,str) and definition.strip(),"Category definition must be a non-empty string")
         if old:
             c.execute("UPDATE categories SET name=?,definition=?,detail=?,seq=? WHERE id=?",(name,definition,json.dumps(d,ensure_ascii=False),seq,cid))
         else:c.execute("INSERT INTO categories VALUES(?,?,?,?,?)",(cid,name,definition,json.dumps(d,ensure_ascii=False),seq))
         c.execute("INSERT INTO category_history VALUES(?,?,?)",(cid,seq,json.dumps(d,ensure_ascii=False)))
+    parents={x["id"]:json.loads(x["detail"]).get("parent") for x in records(c,"SELECT id,detail FROM categories")}
+    for cid in (resolve(x["ref"],aliases) for x in items):
+        seen=set();node=cid
+        while node is not None:
+            require(node in parents,"Unknown category parent: "+str(node))
+            require(node not in seen,"Category parent cycle: "+cid);seen.add(node)
+            node=parents[node]
+            require(node is None or isinstance(node,str),"Category parent must be an ID or null")
+
+def artifact_name(folder,name,legacy=False):
+    require(isinstance(name,str) and name,"Artifact path must be a non-empty string")
+    base=folder.resolve();path=Path(name)
+    require(legacy or not path.is_absolute(),"Report file must be relative to this round")
+    resolved=(path if path.is_absolute() else base/path).resolve()
+    require(resolved.is_relative_to(base) and resolved!=base,"Artifact must stay inside this round: "+name)
+    return resolved.relative_to(base).as_posix()
+
 def read_artifacts(folder):
     files=["research.md","review.md","decision.json"]
     data={}
     for name in files:
-        p=folder/name
+        p=folder/artifact_name(folder,name)
         require(p.is_file(),"Missing deliverable: "+name)
         data[name]=p.read_text(encoding="utf-8")
     # Papers are written as ordinary Markdown documents.
     d=json.loads(data["decision.json"])
-    for report in d.get("reports",[]):
+    require(isinstance(d,dict),"decision.json must contain an object")
+    reports=d.get("reports",[])
+    require(isinstance(reports,list) and all(isinstance(x,dict) for x in reports),"reports must be an array of objects")
+    for report in reports:
         if "file" in report:
-            name=report["file"]
-            path=(folder/name).resolve()
-            require(path.is_relative_to(folder.resolve()),"Report file must be inside this round")
-            data[name]=path.read_text(encoding="utf-8")
+            name=artifact_name(folder,report["file"])
+            data[name]=(folder/name).read_text(encoding="utf-8")
     for draft in sorted((folder/"drafts").rglob("*.md")):
         if draft.is_file():
-            data[draft.relative_to(folder).as_posix()]=draft.read_text(encoding="utf-8")
+            name=artifact_name(folder,draft.relative_to(folder).as_posix())
+            data[name]=(folder/name).read_text(encoding="utf-8")
     for name in ("experience.md","run_log.md"):
-        if (folder/name).is_file():data[name]=(folder/name).read_text(encoding="utf-8")
+        if (folder/name).is_file():
+            normalized=artifact_name(folder,name)
+            data[normalized]=(folder/normalized).read_text(encoding="utf-8")
     return data
 def commit(c,folder,pilot=False):
     folder=Path(folder).resolve();inp=load(folder/"input.json")
+    require(isinstance(inp,dict),"input.json must contain an object")
+    require(pilot==(inp.get("kind")=="pilot"),"Wrong commit command")
+    require(type(inp.get("base")) is int,"Prepared input needs an integer base")
+    if pilot:
+        require(inp["base"]==-1 and inp.get("thread") is None,"Pilot must initialize K0")
+        require(isinstance(inp.get("threads"),list) and inp["threads"],"Pilot needs prepared sample threads")
+        seq=0
+    else:
+        require(inp.get("kind") in ("article","synthesis"),"Unknown formal round kind")
+        require(type(inp.get("seq")) is int and inp["base"]>=0 and inp["seq"]==inp["base"]+1,"Formal seq must equal base + 1")
+        seq=inp["seq"]
     artifacts=read_artifacts(folder)
     decision=json.loads(artifacts["decision.json"])
+    for field in ("categories","reports","claims","observations","semantic_records","relations"):
+        values=decision.get(field,[])
+        require(isinstance(values,list) and all(isinstance(x,dict) for x in values),field+" must be an array of objects")
     digest=sha(json.dumps({"input":inp,"artifacts":artifacts},sort_keys=True,ensure_ascii=False).encode())
-    seq=0 if pilot else inp["seq"]
-    prior=one(c,"SELECT digest,changes FROM rounds WHERE seq=?",(seq,))
-    if prior:
-        require(prior["digest"]==digest,"This round already exists with different artifacts; retain it")
-        receipt=json.loads(prior["changes"]);save(folder/"receipt.json",receipt);return receipt
     aliases={}
     cats=decision.get("categories",[])
     if pilot:
-        require(inp["kind"]=="pilot","Use pilot folder")
         # Assign keys to the initial dictionary.
         cats=[dict(x,ref=x.get("ref",f"@pilot{i}")) for i,x in enumerate(cats,1)]
         require(cats,"Pilot dictionary is empty")
+        require(not any(decision.get(key) for key in ("reports","claims","observations","relations")),"Pilot commits the initial dictionary and handoff; formal knowledge changes belong to article rounds")
     reps=decision.get("reports",[]) if not pilot else []
     claims=decision.get("claims",[]) if not pilot else []
     obs=decision.get("observations",[]) if not pilot else []
@@ -420,17 +675,44 @@ def commit(c,folder,pilot=False):
     # is only one output of pilot, and must not force the other observations
     # into a closed vocabulary.
     semantic=decision.get("semantic_records",[])
-    require(isinstance(semantic,list),"semantic_records must be an array")
+    semantic_ids=set()
     for x in semantic:
-        require(isinstance(x,dict),"Each semantic record must be an object")
         require(isinstance(x.get("id"),str) and x["id"],"Each semantic record needs a non-empty id")
+        require(x["id"] not in semantic_ids,"Repeated semantic record id: "+x["id"]);semantic_ids.add(x["id"])
         require(isinstance(x.get("kind"),str) and x["kind"],"Each semantic record needs a non-empty kind")
         require(isinstance(x.get("text"),str),"Each semantic record needs text")
     changes={"seq":seq,"kind":inp["kind"],"aliases":aliases,"categories":[],"reports":[],"claims":[],"observations":len(obs)}
     with c:
         c.execute("BEGIN IMMEDIATE")
+        # Idempotency belongs inside the same write lock as the base check.
+        # A second caller waits, then receives the already committed receipt.
+        prior=one(c,"SELECT digest,changes FROM rounds WHERE seq=?",(seq,))
+        if prior:
+            require(prior["digest"]==digest,"This round already exists with different artifacts; retain it")
+            receipt=json.loads(prior["changes"])
+        else:
+            receipt=commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,semantic,changes,aliases,digest)
+    # If writing this file fails after commit, rerunning reconstructs it from DB.
+    save(folder/"receipt.json",receipt)
+    return receipt
+
+def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,semantic,changes,aliases,digest):
         require(latest(c)==inp["base"],"Knowledge changed since preparation; do not overwrite committed knowledge")
-        require(pilot==(inp["kind"]=="pilot"),"Wrong commit command")
+        if pilot:
+            for sample in inp["threads"]:
+                require(isinstance(sample,dict) and one(c,"SELECT id FROM sources WHERE id=? AND kind='article'",(sample.get("id"),)),"Unknown pilot sample thread")
+        elif inp["kind"]=="article":
+            next_row=next_article(c)
+            require(next_row is not None,"All queued threads have already been committed")
+            require(inp.get("thread")==next_row["id"],"Use next uncommitted article in queue: "+next_row["id"])
+            require(inp.get("question") is None and not inp.get("reports"),"Article input cannot contain a synthesis task")
+        else:
+            require(inp.get("thread") is None,"Synthesis cannot mark an article completed")
+            require(isinstance(inp.get("question"),str) and inp["question"].strip(),"Synthesis needs a question")
+            require(isinstance(inp.get("reports"),list) and inp["reports"],"Synthesis needs prepared report references")
+            for ref in inp["reports"]:
+                require(isinstance(ref,str) and REP.fullmatch("[report:"+ref+"]"),"Prepared synthesis references need exact versions")
+                version(c,"reports",ref)
         allocate(c,cats,"categories","CAT-",aliases)
         allocate(c,reps,"reports","R-",aliases)
         allocate(c,claims,"claims","C-",aliases)
@@ -440,13 +722,15 @@ def commit(c,folder,pilot=False):
         cat_write(c,cats,seq,aliases)
         changes["categories"]=[resolve(x["ref"],aliases) for x in cats]
         pending=[]
+        report_ids={resolve(x["ref"],aliases) for x in reps if x["ref"].startswith("@")}
         for x in reps:
             rid=resolve(x["ref"],aliases);old=head(c,"reports",rid)
             v=old["version"]+1 if old else 1
-            title=x.get("title",old["title"] if old else rid);body=artifacts[x["file"]] if "file" in x else x["body"]
+            title=x.get("title",old["title"] if old else rid);body=artifacts[artifact_name(folder,x["file"])] if "file" in x else x["body"]
+            require(isinstance(title,str) and isinstance(body,str),"Report title and body must be strings")
             # Resolve local report references.
             # Resolve [report:@alias] to their version 1; existing report dependencies use exact version.
-            body=re.sub(r"\[report:(@[\w.-]+)\]",lambda m:f"[report:{resolve(m[1],aliases)}@1]",body)
+            body=resolve_report_citations(body,aliases,report_ids)
             c.execute("INSERT INTO reports VALUES(?,?,?,?,?)",(rid,v,title,body,seq))
             pending.append((rid,v,body));changes["reports"].append(f"{rid}@{v}")
         for rid,v,body in pending:
@@ -455,21 +739,24 @@ def commit(c,folder,pilot=False):
             cid=resolve(x["ref"],aliases);old=head(c,"claims",cid)
             title=x.get("title",old["title"] if old else cid)
             summary=x.get("summary",old["summary"] if old else "")
-            if "report" in x:rr=version(c,"reports",resolve(x["report"],aliases))
+            require(isinstance(title,str) and isinstance(summary,str),"Claim title and summary must be strings")
+            require(old or summary.strip(),"New claim needs a non-empty summary: "+cid)
+            if "report" in x:rr=version(c,"reports",resolve_version_ref(x["report"],aliases))
             elif old:rr=version(c,"reports",f"{old['report_id']}@{old['report_version']}")
             else:raise ValueError("New claim needs a report: "+cid)
             v=old["version"]+1 if old else 1
             c.execute("INSERT INTO claims VALUES(?,?,?,?,?,?,?)",(cid,v,title,summary,rr["id"],rr["version"],seq))
             cc=x.get("categories")
             if cc is None and old:cc=[y["category"] for y in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=?",(cid,old["version"]))]
-            for cat in dict.fromkeys(cc or []):
+            for cat in reference_list(cc if cc is not None else [],"Claim categories"):
                 c.execute("INSERT INTO claim_categories VALUES(?,?,?)",(cid,v,resolve(cat,aliases)))
             changes["claims"].append(f"{cid}@{v}")
         for x in obs:
+            require(isinstance(x.get("text"),str),"Observation needs text")
             oid=c.execute("INSERT INTO observations(seq,text) VALUES(?,?)",(seq,x["text"])).lastrowid
             evidence(c,"observation",oid,1,x["text"])
-            for cat in dict.fromkeys(x.get("categories",[])):c.execute("INSERT INTO observation_categories VALUES(?,?)",(oid,resolve(cat,aliases)))
-            for ref in dict.fromkeys(x.get("claims",[])):
+            for cat in reference_list(x.get("categories",[]),"Observation categories"):c.execute("INSERT INTO observation_categories VALUES(?,?)",(oid,resolve(cat,aliases)))
+            for ref in reference_list(x.get("claims",[]),"Observation claims"):
                 cid=resolve(ref,aliases);require(head(c,"claims",cid),"Unknown claim: "+cid)
                 c.execute("INSERT INTO observation_claims VALUES(?,?)",(oid,cid))
         # Keep exploratory semantic records in a deliberately open JSON
@@ -480,14 +767,14 @@ def commit(c,folder,pilot=False):
             payload={k:v for k,v in x.items() if k not in ("id","kind","text")}
             c.execute("INSERT INTO semantic_records VALUES(?,?,?,?,?)",
                       (seq,rid,x["kind"],x["text"],json.dumps(payload,ensure_ascii=False)))
+            write_semantic_links(c,seq,rid,semantic_references(c,seq,x["text"],payload,aliases))
         changes["semantic_records"]=[x["id"] for x in semantic]
         for x in decision.get("relations",[]) if not pilot else []:
             a=resolve(x["from"],aliases);b=resolve(x["to"],aliases)
             require(head(c,"claims",a) and head(c,"claims",b),"Unknown relation claim")
             c.execute("INSERT INTO relations VALUES(?,?,?,?,?)",(seq,a,b,x["type"],x.get("note","")))
         c.execute("UPDATE rounds SET changes=? WHERE seq=?",(json.dumps(changes,ensure_ascii=False),seq))
-    save(folder/"receipt.json",changes)
-    return changes
+        return changes
 def trace(c,ref):
     root=version(c,"reports",ref)
     q="""WITH RECURSIVE tree(id,v) AS (
@@ -499,14 +786,36 @@ def trace(c,ref):
     blocks=records(c,q+"SELECT DISTINCT e.block,b.source,s.thread FROM tree t JOIN evidence e ON e.kind='report' AND e.id=t.id AND e.version=t.v JOIN blocks b ON b.id=e.block JOIN sources s ON s.id=b.source ORDER BY e.block",args)
     return {"report":ref,"dependencies_including_root":reports,"original_blocks":blocks,"note":"Unique source blocks, not counts of independent persons or events."}
 def safe_name(s):return re.sub(r"[^a-zA-Z0-9_.-]","_",s)[:100]+"_"+sha(s.encode())[:10]
+def backup(c,out):
+    """Produce a consistent standalone SQLite snapshot, including WAL contents."""
+    out=Path(out).resolve()
+    require(not c.in_transaction,"Finish the active transaction before making a backup")
+    require(not out.exists(),"Refuse to overwrite an existing backup")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    fd,tmp=tempfile.mkstemp(prefix="knowledge_backup_",dir=out.parent);os.close(fd)
+    target=sqlite3.connect(tmp);target.row_factory=sqlite3.Row
+    try:
+        c.backup(target)
+        require(target.execute("PRAGMA integrity_check").fetchone()[0]=="ok","Backup failed integrity check")
+        summary=status(target)
+        target.close()
+        digest=hashlib.sha256()
+        with open(tmp,"rb") as f:
+            for part in iter(lambda:f.read(1024*1024),b""):digest.update(part)
+        os.link(tmp,out)
+    finally:
+        target.close();Path(tmp).unlink(missing_ok=True)
+    return {"backup":str(out),"sha256":digest.hexdigest(),"status":summary}
+
 def export(c,out):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     (out/"reports").mkdir(exist_ok=True);(out/"sources").mkdir(exist_ok=True);(out/"rounds").mkdir(exist_ok=True)
+    written_sources=set()
     def source_url(block):
         b=one(c,"SELECT * FROM blocks WHERE id=?",(block,))
         if not b:return "[unresolved source: "+block+"]"
         name=safe_name(b["source"])+".md";p=out/"sources"/name
-        if not p.exists():
+        if b["source"] not in written_sources:
             src=one(c,"SELECT * FROM sources WHERE id=?",(b["source"],))
             # Fetch the particular source directly, even on a comment-heavy thread.
             part={"source":json.loads(src["raw"]),"blocks":records(c,"SELECT * FROM blocks WHERE source=? ORDER BY CASE field WHEN 'title' THEN 0 ELSE 1 END,ordinal",(b["source"],))}
@@ -514,6 +823,7 @@ def export(c,out):
             lines=["# "+b["source"]+"\n\n"+dump(md)+"\n"]
             for bl in part["blocks"]:lines.append(f"\n<a id='{safe_name(bl['id'])}'></a>\n\n{bl['text']}\n")
             p.write_text("".join(lines),encoding="utf-8")
+            written_sources.add(b["source"])
         return f"[{block}](../sources/{name}#{safe_name(block)})"
     def report_url(m):
         ref=f"{m[1]}@{m[2]}";return f"[{ref}]({safe_name(ref)}.md)"
@@ -535,23 +845,49 @@ def export(c,out):
             lines.append(f"\n- K{o['seq']}: {text}\n")
     (out/"CLAIMS.md").write_text("".join(lines),encoding="utf-8")
     save(out/"claims.json",rows);save(out/"categories.json",categories(c))
+    observations=[observation_detail(c,x["id"]) for x in records(c,"SELECT id FROM observations ORDER BY seq,id")]
+    lines=["# 研究观察\n"]
+    for x in observations:
+        body=SRC.sub(lambda m:source_url(m[1]).replace("../sources/","sources/"),x["text"])
+        lines.append(f"\n## O{x['id']} · K{x['seq']}\n\n{body}\n\n类别：{', '.join(x['categories']) or '尚未归类'}\n\n关联观点：{', '.join(x['claims']) or '独立观察'}\n")
+    (out/"OBSERVATIONS.md").write_text("".join(lines),encoding="utf-8")
+    save(out/"observations.json",observations)
+    semantic=[];lines=["# 开放语义记录\n\n额外字段按原样保留；引用索引提供提交后的持久目标。\n"]
+    if has_table(c,"semantic_records"):
+        for row in records(c,"SELECT * FROM semantic_records ORDER BY seq,record_id"):
+            x=dict(row);x["links"]=semantic_links(c,row);x["data"]=json.loads(row["data"]);semantic.append(x)
+            body=SRC.sub(lambda m:source_url(m[1]).replace("../sources/","sources/"),x["text"])
+            lines.append(f"\n## K{x['seq']} / {x['record_id']} · {x['kind']}\n\n{body}\n\n```json\n{dump(x['data'])}\n```\n")
+            for link in x["links"]:
+                target=link["target"]
+                if link["kind"]=="source":label=source_url(target).replace("../sources/","sources/")
+                elif link["kind"]=="report":
+                    ref=f"{target}@{link['version']}";label=f"[{ref}](reports/{safe_name(ref)}.md)"
+                else:label=target+(f"@{link['version']}" if link["version"] else "")
+                lines.append(f"\n- {link['kind']}: {label}\n")
+    (out/"SEMANTIC.md").write_text("".join(lines),encoding="utf-8")
+    save(out/"semantic_records.json",semantic)
     for q in records(c,"SELECT seq FROM rounds ORDER BY seq"):
         item=round_data(c,q["seq"]);save(out/"rounds"/f"K{q['seq']:06d}.json",item)
-    return {"export":str(out),"claims":len(rows),"reports":c.execute("SELECT count(*) FROM reports").fetchone()[0]}
+    return {"export":str(out),"claims":len(rows),"reports":c.execute("SELECT count(*) FROM reports").fetchone()[0],"observations":len(observations),"semantic_records":len(semantic)}
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--db")
     s=p.add_subparsers(dest="cmd",required=True)
     a=s.add_parser("init");g=a.add_mutually_exclusive_group(required=True);g.add_argument("--repo");g.add_argument("--snapshot")
     for name in ("status","categories"):s.add_parser(name)
-    a=s.add_parser("prepare-pilot");a.add_argument("--n",type=int,default=24);a.add_argument("--out",required=True);a.add_argument("--include",action="append",default=[]);a.add_argument("--from-plan")
+    a=s.add_parser("prepare-pilot");a.add_argument("--n",type=int,default=24);a.add_argument("--out",required=True);a.add_argument("--include",action="append",default=[]);a.add_argument("--from-plan");a.add_argument("--previous-run",help="Carry the previous reviewed pilot's category changes and artifacts into this input")
     a=s.add_parser("prepare-round");a.add_argument("--out",required=True);a.add_argument("--thread");a.add_argument("--question");a.add_argument("--reports",nargs="+")
     for name in ("thread","block","legacy","claim","report","trace","observation"):
         a=s.add_parser(name);a.add_argument("id")
+        if name in ("thread","report"):
+            a.add_argument("--format",choices=["json","markdown"],default="json",help="Output format; markdown presents full readable text")
     a=s.add_parser("round");a.add_argument("seq",type=int)
+    a=s.add_parser("semantic");a.add_argument("id");a.add_argument("--seq",type=int)
     a=s.add_parser("search");a.add_argument("query",nargs="?",default="");a.add_argument("--scope",choices=["claim","report","observation","semantic","source","author","legacy"],default="claim");a.add_argument("--category");a.add_argument("--limit",type=int,default=20);a.add_argument("--offset",type=int,default=0)
     for name in ("pilot-commit","round-commit"):
         a=s.add_parser(name);a.add_argument("--run",required=True)
     a=s.add_parser("export");a.add_argument("--out",required=True)
+    a=s.add_parser("backup");a.add_argument("--out",required=True)
     a=s.add_parser("packet");a.add_argument("--repo",required=True);a.add_argument("--run",required=True);a.add_argument("--role",choices=["research","review"],required=True);a.add_argument("--stage",choices=["pilot","formal","synthesis"],required=True);a.add_argument("--out",required=True)
     a=p.parse_args()
     if a.cmd != "packet" and not a.db:
@@ -559,27 +895,38 @@ def main():
     if a.cmd=="init":return init(a.db,a.repo,a.snapshot)
     if a.cmd=="packet":
         from packet import build
-        return build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve())
+        return build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve(),db=Path(a.db).resolve() if a.db else None)
     with connect(a.db,a.cmd in ("pilot-commit","round-commit")) as c:
         if a.cmd=="status":return status(c)
         if a.cmd=="categories":return categories(c)
-        if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan)
+        if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
         if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
-        if a.cmd=="thread":return get_thread(c,a.id)
+        if a.cmd=="thread":
+            parts=get_thread(c,a.id)
+            return thread_markdown(a.id,parts) if a.format=="markdown" else parts
         if a.cmd=="block":
             x=one(c,"SELECT * FROM blocks WHERE id=?",(a.id,));require(x,"Unknown block");return x
         if a.cmd=="legacy":
             x=one(c,"SELECT * FROM legacy WHERE id=?",(a.id,));require(x,"Unknown legacy record");return dict(x,raw=json.loads(x["raw"]))
         if a.cmd=="claim":return claim_detail(c,a.id)
         if a.cmd=="observation":return observation_detail(c,a.id)
-        if a.cmd=="report":return report_detail(c,a.id)
+        if a.cmd=="semantic":return semantic_detail(c,a.id,a.seq)
+        if a.cmd=="report":
+            report=report_detail(c,a.id)
+            return report_markdown(report) if a.format=="markdown" else report
         if a.cmd=="trace":return trace(c,a.id)
         if a.cmd=="round":return round_data(c,a.seq)
         if a.cmd=="search":return find(c,a.query,a.scope,a.category,a.limit,a.offset)
         if a.cmd=="pilot-commit":return commit(c,a.run,True)
         if a.cmd=="round-commit":return commit(c,a.run)
         if a.cmd=="export":return export(c,a.out)
+        if a.cmd=="backup":return backup(c,a.out)
 if __name__=="__main__":
-    try:print(dump(main()))
+    try:
+        result=main()
+        if isinstance(result,str):
+            sys.stdout.write(result)
+            if not result.endswith("\n"):sys.stdout.write("\n")
+        else:print(dump(result))
     except (ValueError,KeyError,OSError,sqlite3.Error) as e:
         print("DATA TOOL:",e,file=sys.stderr);sys.exit(2)

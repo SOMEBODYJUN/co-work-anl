@@ -1,0 +1,40 @@
+test_all_data_cli_commands_on_a_synthetic_full_cycle (test_data_regressions.StorageRegressionTests.test_all_data_cli_commands_on_a_synthetic_full_cycle) ... ok
+test_backup_captures_wal_and_refuses_overwrite (test_data_regressions.StorageRegressionTests.test_backup_captures_wal_and_refuses_overwrite) ... ok
+test_category_report_search_keeps_the_claims_exact_version (test_data_regressions.StorageRegressionTests.test_category_report_search_keeps_the_claims_exact_version) ... ok
+test_duplicate_ids_and_invalid_category_parent_roll_back (test_data_regressions.StorageRegressionTests.test_duplicate_ids_and_invalid_category_parent_roll_back) ... ok
+test_exact_pilot_and_preserved_sample_queue (test_data_regressions.StorageRegressionTests.test_exact_pilot_and_preserved_sample_queue) ... ok
+test_manifest_invariants_and_old_null_row_do_not_end_queue (test_data_regressions.StorageRegressionTests.test_manifest_invariants_and_old_null_row_do_not_end_queue) ... ok
+test_open_semantic_payload_optional_links_and_full_retrieval (test_data_regressions.StorageRegressionTests.test_open_semantic_payload_optional_links_and_full_retrieval) ... ok
+test_paths_are_normalized_and_archived_absolute_keys_are_safe (test_data_regressions.StorageRegressionTests.test_paths_are_normalized_and_archived_absolute_keys_are_safe) ... ok
+test_pilot_previous_full_dictionary_compatibility_and_invalid_new_category (test_data_regressions.StorageRegressionTests.test_pilot_previous_full_dictionary_compatibility_and_invalid_new_category) ... ok
+test_pilot_previous_run_merges_three_articles_without_rewriting_sources (test_data_regressions.StorageRegressionTests.test_pilot_previous_run_merges_three_articles_without_rewriting_sources) ... ok
+test_readonly_old_schema_then_transactional_migration_preserves_json (test_data_regressions.StorageRegressionTests.test_readonly_old_schema_then_transactional_migration_preserves_json) ... ok
+test_receipt_recovery_and_concurrent_identical_submission (test_data_regressions.StorageRegressionTests.test_receipt_recovery_and_concurrent_identical_submission) ... ok
+test_report_markdown_preserves_full_selected_version_and_json (test_data_regressions.StorageRegressionTests.test_report_markdown_preserves_full_selected_version_and_json) ... ok
+test_report_references_fail_loudly_and_forward_aliases_work (test_data_regressions.StorageRegressionTests.test_report_references_fail_loudly_and_forward_aliases_work) ... ok
+test_schema_without_semantic_table_is_readable_and_upgradable (test_data_regressions.StorageRegressionTests.test_schema_without_semantic_table_is_readable_and_upgradable) ... ok
+test_thread_markdown_keeps_long_text_all_comments_metadata_and_json (test_data_regressions.StorageRegressionTests.test_thread_markdown_keeps_long_text_all_comments_metadata_and_json) ... ok
+test_graph (test_knowledge.TestKnowledge.test_graph) ... ok
+test_native_graph_data_cycle (test_knowledge.TestKnowledge.test_native_graph_data_cycle) ... ok
+test_archival_integrity_and_missing_database_fail_before_dispatch (test_packet.TestPacket.test_archival_integrity_and_missing_database_fail_before_dispatch) ... ok
+test_build_is_deterministic_and_does_not_change_database (test_packet.TestPacket.test_build_is_deterministic_and_does_not_change_database) ... ok
+test_knowledge_packet_cli_forwards_explicit_database (test_packet.TestPacket.test_knowledge_packet_cli_forwards_explicit_database) ... ok
+test_pilot_previous_controls_and_consolidation_phase (test_packet.TestPacket.test_pilot_previous_controls_and_consolidation_phase) ... FAIL
+test_real_prepare_flow_all_stages_and_commands (test_packet.TestPacket.test_real_prepare_flow_all_stages_and_commands)
+Use the actual preparation/commit/query code on an isolated fixture DB. ... ok
+test_relocation_uses_moved_checkout_prompts_inputs_db_and_commands (test_packet.TestPacket.test_relocation_uses_moved_checkout_prompts_inputs_db_and_commands) ... ok
+test_review_keeps_current_research_and_drafts_deferred (test_packet.TestPacket.test_review_keeps_current_research_and_drafts_deferred) ... ok
+test_review_requires_a_real_nonempty_research_file (test_packet.TestPacket.test_review_requires_a_real_nonempty_research_file) ... ok
+
+======================================================================
+FAIL: test_pilot_previous_controls_and_consolidation_phase (test_packet.TestPacket.test_pilot_previous_controls_and_consolidation_phase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/tests/test_packet.py", line 206, in test_pilot_previous_controls_and_consolidation_phase
+    self.assertFalse(result["control_files"][0]["inline"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 26 tests in 6.781s
+
+FAILED (failures=1)

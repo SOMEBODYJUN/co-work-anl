@@ -1,0 +1,365 @@
+[
+  {
+    "name": "author-current",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "search",
+      "e395e23ab62f2e44692d",
+      "--scope",
+      "author",
+      "--limit",
+      "100",
+      "--offset",
+      "0"
+    ],
+    "results": 1,
+    "file": "research/A_rolling/pilot/articles/08/research_evidence/author-current.json",
+    "rerun_for_raw_output_save": true
+  },
+  {
+    "name": "claim-choice",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "search",
+      "同一天|保底|方向|留本校",
+      "--scope",
+      "claim",
+      "--limit",
+      "50",
+      "--offset",
+      "0"
+    ],
+    "results": 16,
+    "file": "research/A_rolling/pilot/articles/08/research_evidence/claim-choice.json",
+    "rerun_for_raw_output_save": true
+  },
+  {
+    "name": "source-current-phrases",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "search",
+      "插画|专业还没过|没有很多钱|一直拖着不给我名额",
+      "--scope",
+      "source",
+      "--limit",
+      "50",
+      "--offset",
+      "0"
+    ],
+    "results": 2,
+    "file": "research/A_rolling/pilot/articles/08/research_evidence/source-current-phrases.json",
+    "rerun_for_raw_output_save": true
+  },
+  {
+    "name": "legacy-current",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "search",
+      "XH-E1FC2D65BA|至暗时刻|插画",
+      "--scope",
+      "legacy",
+      "--limit",
+      "50",
+      "--offset",
+      "0"
+    ],
+    "results": 0,
+    "file": "research/A_rolling/pilot/articles/08/research_evidence/legacy-current.json"
+  },
+  {
+    "name": "source-cost-conflicts",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "search",
+      "路费|差旅|同一天面试|面试冲突",
+      "--scope",
+      "source",
+      "--limit",
+      "30",
+      "--offset",
+      "0"
+    ],
+    "results": 19,
+    "file": "research/A_rolling/pilot/articles/08/research_evidence/source-cost-conflicts.json"
+  },
+  {
+    "name": "pilot-current-source-overlap",
+    "method": "rg",
+    "pattern": "XH-E1FC2D65BA|至暗时刻|插画",
+    "files": [
+      "research/A_rolling/pilot/articles/01/decision.json",
+      "research/A_rolling/pilot/articles/02/decision.json",
+      "research/A_rolling/pilot/articles/03/decision.json",
+      "research/A_rolling/pilot/articles/04/decision.json",
+      "research/A_rolling/pilot/articles/05/decision.json",
+      "research/A_rolling/pilot/articles/06/decision.json",
+      "research/A_rolling/pilot/articles/07/decision.json"
+    ],
+    "results": 0,
+    "exit_code": 1,
+    "note": "定向无匹配；不声称全文阅读七轮decision"
+  },
+  {
+    "name": "report-full-LEG-A-INTERVIEW-SCOPE@2",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-A-INTERVIEW-SCOPE@2",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-A-INTERVIEW-SCOPE_v2.md"
+  },
+  {
+    "name": "report-full-LEG-A-LOCAL-DESTINATION-CONDITION@1",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-A-LOCAL-DESTINATION-CONDITION@1",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-A-LOCAL-DESTINATION-CONDITION_v1.md"
+  },
+  {
+    "name": "report-full-LEG-A-OFFER-CHECK@1",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-A-OFFER-CHECK@1",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-A-OFFER-CHECK_v1.md"
+  },
+  {
+    "name": "report-full-LEG-A-SCHEDULE@2",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-A-SCHEDULE@2",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-A-SCHEDULE_v2.md"
+  },
+  {
+    "name": "report-full-LEG-LEGACY-MC04@3",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-LEGACY-MC04@3",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-LEGACY-MC04_v3.md"
+  },
+  {
+    "name": "report-full-LEG-LEGACY-MC05@2",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "report",
+      "LEG-LEGACY-MC05@2",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/reports/LEG-LEGACY-MC05_v2.md"
+  },
+  {
+    "name": "thread-full-XH-9455D293E6",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "XH-9455D293E6",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/XH-9455D293E6.md"
+  },
+  {
+    "name": "thread-full-ZH-0BB66E87E6",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-0BB66E87E6",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-0BB66E87E6.md"
+  },
+  {
+    "name": "thread-full-ZH-337C7F3FFA",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-337C7F3FFA",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-337C7F3FFA.md"
+  },
+  {
+    "name": "thread-full-ZH-6E9CA5F8A4",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-6E9CA5F8A4",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-6E9CA5F8A4.md"
+  },
+  {
+    "name": "thread-full-ZH-7D14C81412",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-7D14C81412",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-7D14C81412.md"
+  },
+  {
+    "name": "thread-full-ZH-9A2394B182",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-9A2394B182",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-9A2394B182.md"
+  },
+  {
+    "name": "thread-full-ZH-D0F494F9CA",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-D0F494F9CA",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-D0F494F9CA.md"
+  },
+  {
+    "name": "thread-full-ZH-D685DBC631",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-D685DBC631",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-D685DBC631.md"
+  },
+  {
+    "name": "thread-full-ZH-F000228C4B",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-F000228C4B",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-F000228C4B.md"
+  },
+  {
+    "name": "thread-full-ZH-F7ADA917BB",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "thread",
+      "ZH-F7ADA917BB",
+      "--format",
+      "markdown"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/threads/ZH-F7ADA917BB.md"
+  },
+  {
+    "name": "block-full-XH-C6B2C3E162:comment-0003#text:0001",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "block",
+      "XH-C6B2C3E162:comment-0003#text:0001"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/offer-check-comment-blocks.json"
+  },
+  {
+    "name": "block-full-XH-641CFEB883:comment-0018#text:0001",
+    "command": [
+      "python3",
+      "research/A_rolling/knowledge.py",
+      "--db",
+      "research/A_rolling/state/knowledge.sqlite",
+      "block",
+      "XH-641CFEB883:comment-0018#text:0001"
+    ],
+    "file": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/pilot/articles/08/research_evidence/offer-check-comment-blocks.json"
+  }
+]

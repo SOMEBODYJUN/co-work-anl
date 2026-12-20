@@ -1,0 +1,132 @@
+{
+  "database": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/state/knowledge.sqlite",
+  "tool": "/workspace/scratch/f6563645834d/A_Rolling_Ready/research/A_rolling/knowledge.py",
+  "record_type": "Actual query log with faithful result summaries; only files explicitly labelled raw_stdout are literal cached outputs.",
+  "entries": [
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "command": "status",
+      "result": {
+        "article_sources": 2234,
+        "comment_sources": 6254,
+        "blocks": 13957,
+        "legacy_records": 86,
+        "current_claims": 39,
+        "report_versions": 86,
+        "categories": 0,
+        "semantic_records": 0,
+        "last_round": -1,
+        "completed_articles": 0
+      },
+      "effect": "Use 18-category input draft; no persistent category IDs exist yet."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "question": "Does the teacher-linked student's own text add actual adoption, interruption or outcome information?",
+      "command": "search 'Deya|一战跨考浙计|2025考研数学数一145' --scope source --limit 30 --offset 0",
+      "returned_blocks": [
+        "ZH-158FB1EB3B#text:0002",
+        "ZH-158FB1EB3B#text:0008",
+        "ZH-158FB1EB3B#text:0043",
+        "ZH-158FB1EB3B#text:0050",
+        "ZH-158FB1EB3B#text:0051",
+        "ZH-158FB1EB3B#text:0060",
+        "ZH-2D766BD178#text:0001",
+        "ZH-2D766BD178#text:0002",
+        "ZH-2D766BD178#text:0006",
+        "ZH-2D766BD178#text:0007",
+        "ZH-2D766BD178#title:0001"
+      ],
+      "effect": "Opened the entire new student's thread; the 25 score-145 student's independent text was not obtained in this query."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "command": "thread ZH-2D766BD178 --format markdown",
+      "scope": "Entire title and seven text blocks; no collected comments",
+      "raw_stdout": "research_evidence/ZH-2D766BD178.md"
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "question": "Does the student's author key supply admissions or later results?",
+      "command": "search '3b5b080942a40c3d7acc' --scope author --limit 20 --offset 0",
+      "returned_sources": [
+        "ZH-2D766BD178"
+      ],
+      "raw_stdout": "research_evidence/student_author_search.json",
+      "effect": "No additional candidate in this exact local query; no global absence claim."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research/math_comparison",
+      "question": "Does the current teacher author's key supply another version or own later result?",
+      "command": "search 4e43b43adec4d8ad92e6 --scope author --limit 50",
+      "returned_sources": [
+        "ZH-158FB1EB3B"
+      ],
+      "evidence_file": "helpers/research/math_comparison/completion.json",
+      "parent_review": "Read the completed report and completion. Did not repeat query."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research/math_comparison",
+      "question": "Does existing preparation knowledge distinguish stable labels and changed coverage?",
+      "command": "search '改纲|覆盖|准备范围' --scope claim --limit 20",
+      "returned_candidates": [
+        "A-FUNDING-SCHEDULE@2",
+        "B2-I@3",
+        "B2-M@4"
+      ],
+      "selected": "LEG-B2-M@4",
+      "not_adopted": [
+        "A-FUNDING-SCHEDULE@2",
+        "B2-I@3"
+      ],
+      "evidence_file": "helpers/research/math_comparison/completion.json"
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "selection": "Selected B2-M from the fully read claim snapshot, with helper comparison as a reminder.",
+      "command": "report LEG-B2-M@4 --format markdown",
+      "scope": "Complete body, direct evidence index and original research JSON",
+      "raw_stdout": "research_evidence/LEG-B2-M_v4.md"
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "command": "thread ZH-E014A548FC --format markdown",
+      "scope": "Complete title and two text blocks; no collected comments",
+      "raw_stdout": "research_evidence/ZH-E014A548FC.md",
+      "adopted": "Author's second preparation encountered reported syllabus and book changes."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "command": "thread ZH-BE7317731E --format markdown",
+      "scope": "Complete title and five text blocks; no collected comments",
+      "raw_stdout": "research_evidence/ZH-BE7317731E.md",
+      "adopted": "Reported initial omission of bilinear space and late supplementation after changing target."
+    },
+    {
+      "actor": "/root/native_main_run/pilot_12_research",
+      "command": "block ZH-181FF875CA#text:0002",
+      "scope": "Complete block",
+      "adopted": "Original score structure, 2026 updates and explicit provisional admission."
+    }
+  ],
+  "filesystem_retrieval": [
+    {
+      "file": "../04/review.md",
+      "scope": "Complete 20,086 characters, read in two contiguous ranges [0,8500) and [8500,end)."
+    },
+    {
+      "file": "../04/decision.json",
+      "scope": "All 47 ID/type/opening navigation entries; eight complete selected records cached in research_evidence/p04_selected_records.json."
+    },
+    {
+      "file": "../04/input/001/thread.md",
+      "scope": "Four complete original blocks 0013,0027,0033,0034; block0002 separately read through DB."
+    }
+  ],
+  "limits": {
+    "network_used": false,
+    "library_used": false,
+    "db_read_only": true,
+    "unrelated_searches_extended": false
+  }
+}

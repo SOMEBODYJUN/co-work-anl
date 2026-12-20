@@ -45,3 +45,7 @@ python3 scripts/inspect_source.py ZH-6EE06AADEA --thread
 两份交接包的原始语料、数据库、历史对话、代码和实验资产均已恢复到本树。根说明、当前决策与清单按现状更新，原版本逐字节保存在 `verification/handoff_original/`。交接原件及平台快照的逐文件版本和 SHA 见 [FILE_MANIFEST.csv](FILE_MANIFEST.csv)。持续变化的个人 TASK/journal、RUN、登记和计算清单由 Git 与 RUN 的精确版本记录，不写入冻结资产清单。
 
 用户已明确授权这两个包的全部内容公开发布，见 [发布记录](verification/PUBLICATION.md)。分支保留上一轮建立的新根，本次沿现有提交追加。读完材料、导入文件和程序校验各有记录；这些不代表新研究者的阅读能力或新方法已通过迁移验证。完成实质阶段及时提交，继续研究从实际问题选择操作与验证方式。
+
+## A 正式滚雪球工作室
+
+正式 A 研究从 [RUN_A.md](RUN_A.md) 接续。生产起点是 `research/A_rolling/state/knowledge.sqlite` 中已经提交的 K0，验证库 `research/A_rolling/validation/knowledge.sqlite` 只用于验收。正式流程按单篇文章执行 Research → Review → `round-commit` → 下一篇，目标文章数与停止条件见 `RUN_A.md`。

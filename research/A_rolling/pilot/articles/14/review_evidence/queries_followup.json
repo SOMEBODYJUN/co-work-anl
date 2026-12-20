@@ -1,0 +1,45 @@
+{
+  "reader": "/root/native_main_run/pilot_14_review",
+  "database": "research/A_rolling/state/knowledge.sqlite",
+  "queries": [
+    {
+      "id": "new_source_report",
+      "command": "search ZH-96966155A1 --scope report --limit 50 --offset 0",
+      "exit_code": 0,
+      "result": []
+    },
+    {
+      "id": "pilot_history_exact",
+      "command": "rg -n 'ZH-96966155A1|XH-F8976A9E4F|XH-BB35794FEA|ZH-7326210994|A-FUNDING-SCHEDULE' research/A_rolling/pilot/articles/{01,02,03,04,05,06,07,08,09,10,11,12,13}/decision.json",
+      "exit_code": 1,
+      "result": ""
+    },
+    {
+      "id": "f897_author",
+      "command": "search 5f703a5169f0b27271be --scope author --limit 100 --offset 0",
+      "exit_code": 0,
+      "result": [
+        {
+          "id": "XH-F8976A9E4F",
+          "thread": "XH-F8976A9E4F",
+          "excerpt": "心力再高强度备考了，再不济沪区9校招应该也比现在本校的一些就业形势强。父母那边还是不支持读研，不管是原专业还是跨考之类的[微笑R]\", \"meta\": \"{\\\"author_key_hash\\\":\\\"5f703a5169f0b27271be\\\",\\\"platform\\\":\\\"xhs\\\"}\", \"sha\": \"0613ef60117136bcb894a4af52679e9296e65b5c36673b4cb5b205f5d022caa8\"}"
+        }
+      ]
+    },
+    {
+      "id": "8240_comment29",
+      "command": "block XH-8240A32266:comment-0029#text:0001",
+      "exit_code": 0,
+      "result": {
+        "id": "XH-8240A32266:comment-0029#text:0001",
+        "source": "XH-8240A32266:comment-0029",
+        "field": "text",
+        "ordinal": 1,
+        "start": 0,
+        "end": 171,
+        "text": "我也不想入学了，本来指望拿个研究生文凭并且练练技术更好进大厂。[捂脸R][捂脸R]但是保完研去实习了两个月，感觉受不了大厂那种氛围，觉得还是考公考编，有个压力没那么大且没辞退风险的工作适合我。但是这样的话，研究生文凭就没那么重要了就不想浪费三年时间了[捂脸R][捂脸R]但是保了研，就业推荐表什么的直接不给我，根本报不了名[捂脸R][捂脸R]"
+      }
+    }
+  ],
+  "interpretation": "rg exit_code 1 means no exact-word matches in the specified 01–13 decision files. No empty result is treated as proof of absence from the whole knowledge base."
+}

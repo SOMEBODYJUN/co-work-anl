@@ -1,0 +1,72 @@
+# 报告 LEG-A-COURSE-ACCESS@1
+
+标题：想学的进阶课程能否真正读到
+
+知识轮次：-1
+
+## 直接来源块
+
+- [src:ZH-DEDF9B5F91#text:0001]
+
+- [src:ZH-DEDF9B5F91:comment-0003#text:0001]
+
+---
+
+# 想学的进阶课程能否真正读到
+
+历史 A 原件的归档呈现（非本轮新论文）。
+
+一位数学与应用数学在读者回忆，研究生基础课可供本科生选并可认作专业学分，若干细方向则主要有讨论班、难开进阶课。他认为师资课务挤占排课空间。另一评论者称人数不足会影响教师工作量认定。
+
+[src:ZH-DEDF9B5F91#text:0001] [src:ZH-DEDF9B5F91:comment-0003#text:0001]
+
+## 原始研究记录
+
+```json
+{
+  "title": "想学的进阶课程能否真正读到",
+  "subject_scope": "南科大数学与应用数学一名 2022 级本科生对本校与一学期交流的回顾",
+  "stage": "比较院系、交换、选课和专业学分",
+  "conditions": "作者的实际经验和对教学资源的解释分别使用，具体课表及院系规则另核。",
+  "statement": "一位数学与应用数学在读者回忆，研究生基础课可供本科生选并可认作专业学分，若干细方向则主要有讨论班、难开进阶课。他认为师资课务挤占排课空间。另一评论者称人数不足会影响教师工作量认定。",
+  "action": "比较院系时除了教师研究方向，再查近几学期开出的进阶课、谁可选、学分怎样认、人数不足时用什么讨论班补足。",
+  "unresolved": "相关课程的实际人数、工作量规则和下一年度开课情况尚未核实，不推断学校总体培养差距。",
+  "reason": "具备方向师资、实际开课、学生可修和学分认可分别影响学习路径。",
+  "claim_id": "A-COURSE-ACCESS",
+  "status": "current",
+  "version": "1",
+  "parent_version": null,
+  "consumer_ids": [
+    "consumers/current_preparation.md"
+  ],
+  "evidence": [
+    {
+      "source_id": "ZH-DEDF9B5F91",
+      "field": "text",
+      "start": 240,
+      "end": 261,
+      "sha": "2c3fbbadadcfa7c470e194b0608376fda9187d485670c71538152f2003e189e1",
+      "quote": "向本科生全面开放并且可以认证本科的专业学分",
+      "role": "在读者报告基础课可修与认定"
+    },
+    {
+      "source_id": "ZH-DEDF9B5F91",
+      "field": "text",
+      "start": 289,
+      "end": 302,
+      "sha": "2c3fbbadadcfa7c470e194b0608376fda9187d485670c71538152f2003e189e1",
+      "quote": "最多以讨论班的形式组织学习",
+      "role": "在读者自述进阶课替代形态"
+    },
+    {
+      "source_id": "ZH-DEDF9B5F91:comment-0003",
+      "field": "text",
+      "start": 80,
+      "end": 89,
+      "sha": "4b8733603ab843d85ceafe5d6abf68f44fc4a21017d59f4083934c27bf27e3bd",
+      "quote": "老师的工作量减半计",
+      "role": "评论者对开课激励的解释"
+    }
+  ]
+}
+```

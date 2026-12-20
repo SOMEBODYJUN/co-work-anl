@@ -29,7 +29,8 @@
         ],
         "produces": [
           "research.md"
-        ]
+        ],
+        "fork_turns": "none"
       },
       {
         "id": "review",
@@ -52,6 +53,29 @@
         ],
         "optional": [
           "experience.md"
+        ],
+        "fork_turns": "none"
+      },
+      {
+        "id": "consolidate",
+        "kind": "subgraph",
+        "phase": "pilot_consolidation",
+        "roles": [
+          "Research",
+          "Review"
+        ],
+        "order": [
+          "Research",
+          "Review"
+        ],
+        "reads": [
+          "all reviewed pilot article artifacts",
+          "full original material entry points"
+        ],
+        "produces": [
+          "research.md",
+          "review.md",
+          "decision.json"
         ]
       },
       {
@@ -80,10 +104,26 @@
       ],
       [
         "review",
+        "prepare",
+        "remaining sample"
+      ],
+      [
+        "review",
+        "consolidate",
+        "samples complete"
+      ],
+      [
+        "consolidate",
         "publish"
       ]
     ],
-    "next": "formal.prepare"
+    "next": "formal.prepare",
+    "sample_unit": "one article with all collected comments",
+    "iteration": {
+      "after_review": "pass reviewed categories and handoff to next selected article",
+      "when_samples_complete": "consolidate with Research then Review",
+      "publish": "only consolidated dictionary is committed as K0"
+    }
   },
   "formal": {
     "entry": "prepare",
@@ -121,7 +161,8 @@
         ],
         "optional": [
           "drafts/*.md"
-        ]
+        ],
+        "fork_turns": "none"
       },
       {
         "id": "review",
@@ -150,7 +191,8 @@
         ],
         "optional": [
           "reports/*.md"
-        ]
+        ],
+        "fork_turns": "none"
       },
       {
         "id": "publish",
@@ -199,5 +241,10 @@
         "prepare"
       ]
     ]
+  },
+  "native_dispatch": {
+    "fresh_context": true,
+    "fork_turns": "none",
+    "research_then_review": true
   }
 }

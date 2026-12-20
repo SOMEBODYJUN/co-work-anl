@@ -1,0 +1,2476 @@
+{
+  "canonical_task_name": "/root/native_main_run/acceptance_article_04_research",
+  "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+  "read_only": true,
+  "search_problem_groups": 14,
+  "actual_search_invocations": 17,
+  "query_semantics": "字面子串，竖线OR；页长不是独立人物数。查询对象存盘与阅读范围分别列出。",
+  "exploratory_and_recovery_executions": [
+    {
+      "args": [
+        "search",
+        "--category",
+        "CAT-000012",
+        "--scope",
+        "claim",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "returned_count": 0,
+      "relation": "q01同问题初查，随后limit200复查并保存"
+    },
+    {
+      "args": [
+        "search",
+        "培训|广告|宣传|效果",
+        "--scope",
+        "report",
+        "--limit",
+        "100",
+        "--offset",
+        "0"
+      ],
+      "returned_count": 4,
+      "relation": "q11同问题初查，随后limit200复查并保存"
+    },
+    {
+      "args": [
+        "search",
+        "--category",
+        "CAT-000012",
+        "--scope",
+        "semantic",
+        "--limit",
+        "200",
+        "--offset",
+        "0"
+      ],
+      "relation": "q03首次直接输出超预算且JSON解析失败；同参数重跑保存完整文件118条。q03正式项为恢复结果，不重复计为新发现。"
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q01",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000012",
+        "--scope",
+        "claim"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000012' '--scope' 'claim' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q01.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中；转向semantic和关键词补检，不作无旧知识结论。"
+    },
+    {
+      "query_id": "q02",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000012",
+        "--scope",
+        "observation"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000012' '--scope' 'observation' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q02.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中；转向semantic和关键词补检。"
+    },
+    {
+      "query_id": "q03",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000012",
+        "--scope",
+        "semantic"
+      ],
+      "command": "python3 /workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py --db /workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite search --category CAT-000012 --scope semantic --limit 200 --offset 0",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 118,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q03.json",
+      "candidate_ids": [
+        {
+          "id": "k000001-source-family-and-coverage",
+          "version": null,
+          "seq": 1,
+          "title": null,
+          "kind": "来源关系、相对年份与采集边界"
+        },
+        {
+          "id": "k000002-course-gpa-rule-question",
+          "version": null,
+          "seq": 2,
+          "title": null,
+          "kind": "单科绩点条件问询、局部回答与泛化答复"
+        },
+        {
+          "id": "k000002-early-course-scores-and-outcomes",
+          "version": null,
+          "seq": 2,
+          "title": null,
+          "kind": "早期课程成绩、阶段回升与明确保研结果的跨帖比较"
+        },
+        {
+          "id": "k000003-camp-book-return-and-responsibility",
+          "version": null,
+          "seq": 3,
+          "title": null,
+          "kind": "营内教材借还损坏投诉及责任归属意见"
+        },
+        {
+          "id": "p01-31-narrative-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "叙述选择与阅读处置"
+        },
+        {
+          "id": "p01-32-author-candidates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同作者候选与人物边界"
+        },
+        {
+          "id": "p01-33-extra-hit-comment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "缺图评论的反例检索边界"
+        },
+        {
+          "id": "p01-34-history-inheritance",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旧认识的接续与证据去重"
+        },
+        {
+          "id": "p02-01-family",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同作者内容连接与去重"
+        },
+        {
+          "id": "p02-12-rejections",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "入营失利与最终成功并存"
+        },
+        {
+          "id": "p02-14-materials",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资料目录、实际使用与成效"
+        },
+        {
+          "id": "p02-15-demand",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "当前评论的内容与获取需求"
+        },
+        {
+          "id": "p02-17-social-identity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评论互动与身份去重"
+        },
+        {
+          "id": "p02-20-source-selection",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "写作目的与过程可见性"
+        },
+        {
+          "id": "p02-21-sale-list",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同键售题清单的适用边界"
+        },
+        {
+          "id": "p02-26-low-detail-response",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "已知备选条件下的回应自述"
+        },
+        {
+          "id": "p02-27-low-detail-success",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "匿名低细节结果自述"
+        },
+        {
+          "id": "p02-28-event-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "语料年份与事件年份"
+        },
+        {
+          "id": "p02-29-knowledge-continuity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旧认识补证与本轮实质修订"
+        },
+        {
+          "id": "p03-01-paper-structure",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "回忆卷结构与已知任务"
+        },
+        {
+          "id": "p03-02-missing-payload",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "题面载荷与使用层级"
+        },
+        {
+          "id": "p03-03-degree-and-participant",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "专硕亲历、卷别推测与自评"
+        },
+        {
+          "id": "p03-04-q5-version",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "第五题符号更正与图片版本"
+        },
+        {
+          "id": "p03-05-q7-dispute",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "第七题数学异议"
+        },
+        {
+          "id": "p03-06-q10-dispute",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "第十题秩关系的候选表述"
+        },
+        {
+          "id": "p03-10-discussion-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "已采集评论范围和互动处置"
+        },
+        {
+          "id": "p03-11-author-family",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同来源、同人物与同场边界"
+        },
+        {
+          "id": "p03-14-sjtu-result",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "明确优营与笔试补偿解释"
+        },
+        {
+          "id": "p03-16-unnamed-preselection",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "匿名预选拔及独立评论评价"
+        },
+        {
+          "id": "p03-17-route-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "按真实入口使用考核资料"
+        },
+        {
+          "id": "p03-18-explanation-and-errata",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "长题解的价值及勘误边界"
+        },
+        {
+          "id": "p03-19-ai-and-format",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "AI标注文本与卷式身份"
+        },
+        {
+          "id": "p03-20-source-purpose-continuity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "不同资料生产用途的接续"
+        },
+        {
+          "id": "p03-23-comment-history",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "AI主帖下另一评论者的历史经历"
+        },
+        {
+          "id": "p03-24-comment-candidate-audit",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评论线索补查与未找到的证据"
+        },
+        {
+          "id": "p04-01-temporal-layers",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "经历、更新与资源版本的时间层"
+        },
+        {
+          "id": "p04-02-background-scope",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本人起点和零基础的范围"
+        },
+        {
+          "id": "p04-06-actual-versus-route",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "实际题量与后来路线不能互换"
+        },
+        {
+          "id": "p04-08-loss-and-regret",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "失分回顾与未实施的反事实"
+        },
+        {
+          "id": "p04-10-single-subject-gate",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "总分过而单科未过的对照"
+        },
+        {
+          "id": "p04-17-input-and-output",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "听课完成不等独立输出"
+        },
+        {
+          "id": "p04-20-difficulty-diagnosis",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "难题投入须有独立诊断依据"
+        },
+        {
+          "id": "p04-21-practice-capacity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "题量增加挤占反馈处理"
+        },
+        {
+          "id": "p04-23-yang-version",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "杨威讲义的版本对象"
+        },
+        {
+          "id": "p04-24-stage-labels",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "阶段名、课程覆盖与切换"
+        },
+        {
+          "id": "p04-25-course-production",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "免费经历与收费教学并存"
+        },
+        {
+          "id": "p04-26-weekly-test-adjustment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "教师筛题及周测调整"
+        },
+        {
+          "id": "p04-27-selected-feedback",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "宣传效果与可观测载荷"
+        },
+        {
+          "id": "p04-28-scores-only-comments",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "成绩回报不自动含录取"
+        },
+        {
+          "id": "p04-29-explicit-admission-comments",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "独立评论的已报上岸"
+        },
+        {
+          "id": "p04-30-partial-stage-comments",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "阶段成果与正面感受"
+        },
+        {
+          "id": "p04-31-ambiguous-return",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "直接宣告与条件式还愿的区别"
+        },
+        {
+          "id": "p04-32-partial-adoption",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "沿路线但没有执行关键环节"
+        },
+        {
+          "id": "p04-34-author-living-state",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "居住与身心状态不因成功失去意义"
+        },
+        {
+          "id": "p04-35-support-and-continuation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "支持渠道与继续行动"
+        },
+        {
+          "id": "p04-37-reading-to-action",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "励志阅读的具体行动端点"
+        },
+        {
+          "id": "p04-38-aspiration-and-gates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "榜样故事进入选择而关卡被升格"
+        },
+        {
+          "id": "p04-40-learner-evaluations",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "师资感受与资源选择的证据层"
+        },
+        {
+          "id": "p04-41-training-choice-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "完成数量之外的决策困境"
+        },
+        {
+          "id": "p04-42-comment-identities",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评论键与重复经历边界"
+        },
+        {
+          "id": "p04-43-payload-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "完整已采集阅读与未见回复"
+        },
+        {
+          "id": "p04-44-author-continuation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同作者两篇的互补和重用"
+        },
+        {
+          "id": "p04-45-prior-knowledge",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资料认识的跨篇接续"
+        },
+        {
+          "id": "p04-46-comment-candidate-audit",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同昵称关联候选没有补出缺失结局"
+        },
+        {
+          "id": "p04-47-broad-author-key",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "大量同键候选要求重新核关系"
+        },
+        {
+          "id": "p05-01-main-process",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "熟人转述的博士培养过程"
+        },
+        {
+          "id": "p05-10-identity-stages",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本科毕设、研究生与在外地点的边界"
+        },
+        {
+          "id": "p05-11-csc-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "CSC路径问题和未实施计划"
+        },
+        {
+          "id": "p05-19-information-formation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "做过了解与当时形成的解释"
+        },
+        {
+          "id": "p05-20-competing-explanations",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "天花板主张的有限解释"
+        },
+        {
+          "id": "p05-21-current-source-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "完整已采集阅读与来源计数"
+        },
+        {
+          "id": "p05-22-legacy-reuse",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "当前证据在旧卡的复用"
+        },
+        {
+          "id": "p05-23-rhetorical-candidate",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "CSC检索候选的负核验"
+        },
+        {
+          "id": "p05-26-supervision-risk-belief",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "关于退出风险、指导责任和选人的评论解释"
+        },
+        {
+          "id": "p06-02-effort-attribution",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "失败归因与继续行动的自我动员"
+        },
+        {
+          "id": "p06-09-interview-attribution",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "追问体验、失败解释与另年发言"
+        },
+        {
+          "id": "p06-10-sparse-failure-dates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "低细节失败宣告的已知部分"
+        },
+        {
+          "id": "p06-11-pending-and-preparing",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "待定、进度相似与另届准备"
+        },
+        {
+          "id": "p06-12-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "背景指代与转考经验的信息需求"
+        },
+        {
+          "id": "p06-13-source-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "来源结构、负补链与完整阅读处置"
+        },
+        {
+          "id": "p06-14-recognition-and-relative-rank",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "成果认定与相对竞争的跨篇比较"
+        },
+        {
+          "id": "p06-21-peer-pools-and-unanswered-rules",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "名额分组、排名范围与未答规则"
+        },
+        {
+          "id": "p06-23-story-response-and-preparation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "成功经历的情绪作用与读者行动边界"
+        },
+        {
+          "id": "p06-24-qualification-terms-and-assessment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资格术语的主体定位与评分层级"
+        },
+        {
+          "id": "p07-06-pressure-and-success-narrative",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "高压下的持续行动与成功后的鼓励"
+        },
+        {
+          "id": "p07-09-source-relationship-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同键候选、叙述主体与重复阅读去重"
+        },
+        {
+          "id": "p08-06-referral-and-advice-delivery",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "介绍承诺、实际反馈与咨询信息的可用性"
+        },
+        {
+          "id": "p08-11-self-regulation-and-success-narrative",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "择校后自我调节与成功后的自立叙事"
+        },
+        {
+          "id": "p08-12-source-coverage-and-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "年份推断、缺图、评论身份与同源边界"
+        },
+        {
+          "id": "p09-08-series-and-coverage-boundaries",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "系列照应、同作者检索与缺失图片"
+        },
+        {
+          "id": "p10-01-liu-preemptive-defense",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "领先者的风险预期、社交防御与信息隐藏"
+        },
+        {
+          "id": "p10-03-fang-suspicion-complaint-and-aftermath",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "怀疑被监视、实际质疑、材料查看与关系后果"
+        },
+        {
+          "id": "p10-04-wang-award-and-defense",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评优前提、经验帖担忧与关系修复尝试"
+        },
+        {
+          "id": "p10-05-counselor-observations-and-reported-integrity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "教育工作者观察、次数口径与违规指控"
+        },
+        {
+          "id": "p10-07-relative-competition-and-peer-responses",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "相对竞争不是互害的充分条件"
+        },
+        {
+          "id": "p10-08-b4f-inspection-and-reader-attribution",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "检查处分自述与被顶名额猜测分开"
+        },
+        {
+          "id": "p10-09-b4f-comment-states-and-unanswered-conditions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "处分撤销、风险预期与不同评论者的结果"
+        },
+        {
+          "id": "p10-10-reporting-motives-and-generalization",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "规则维护理由、利益归因与必然互害解释的边界"
+        },
+        {
+          "id": "p10-11-story-reception-and-action",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "经历传播的恐惧、信心与实际行动层级"
+        },
+        {
+          "id": "p10-12-source-family-and-current-comments",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "多受访者文本、部分同文复现与当前评论覆盖"
+        },
+        {
+          "id": "p10-13-peer-outcome-and-self-evaluation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同伴去向引起自身选择重估及同键关系边界"
+        },
+        {
+          "id": "p12-01-temporal-roles-and-planned-updates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本人考试、模拟、指导观察与更新计划的时间层"
+        },
+        {
+          "id": "p12-06-version-hours-and-coverage-gap",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资源版本、阶段载体与学习缺口的不同解释"
+        },
+        {
+          "id": "p12-07-forecast-correction-and-planning",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "难度预测认错与求稳安排具有不同证据目标"
+        },
+        {
+          "id": "p12-08-conflicting-stage-and-mock-advice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "高分经验之间保留基础范围与模拟卷的真实分歧"
+        },
+        {
+          "id": "p12-09-linked-student-background-and-endpoint",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "师生文本互指补出一名学生的本人过程与单科结果"
+        },
+        {
+          "id": "p12-12-notes-transmission-and-self-promotion",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "学习工具的持续改写、分享与课程自荐"
+        },
+        {
+          "id": "p13-01-notice-object-and-source",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本科校内选拔的通知式文本与来源身份"
+        },
+        {
+          "id": "p13-07-cultivation-description",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "项目沿革、培养目标与待取得的实施方案"
+        },
+        {
+          "id": "p13-08-promotion-and-reported-rate",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "通知段后接资料、培训服务与总体通过率宣称"
+        },
+        {
+          "id": "p13-11-partner-course-and-selection",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "国际合作中的课程参与、后续选拔与未入选"
+        },
+        {
+          "id": "p14-01-opinion-scope-and-author-chain",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "解释性来源、身份自述与未找到的前篇"
+        },
+        {
+          "id": "p14-04-revenue-distribution-and-ranking-loop",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "组织收益分配、利益位置与国际类比"
+        },
+        {
+          "id": "p14-06-career-information-and-alternatives",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "职业回报信息变化、跨专业备选与身份边界"
+        },
+        {
+          "id": "p14-08-roommate-opportunity-and-exit",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "具体工作机会、职业体验与退出的可执行阶段"
+        },
+        {
+          "id": "p14-10-aid-coverage-and-cash-flow",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "名义学费、奖助覆盖与到账时点的旧知识接续"
+        },
+        {
+          "id": "p14-12-fudan-fee-and-return-explanation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "具期间的费用自报与预期职业溢价的竞争解释"
+        },
+        {
+          "id": "p14-13-cross-sectional-price-and-guide-boundaries",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "横向费用比较的分母、学制与指南泛化边界"
+        }
+      ],
+      "selection_and_reading": "完整看118项id/kind目录；全文回读p13-01、p13-02（另从q09召回）、p13-08、p04-27、p04-40；其他仅候选目录。"
+    },
+    {
+      "query_id": "q04",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000011",
+        "--scope",
+        "claim"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000011' '--scope' 'claim' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q04.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中；用开放记录及未分类旧报告补找。"
+    },
+    {
+      "query_id": "q05",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000011",
+        "--scope",
+        "observation"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000011' '--scope' 'observation' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q05.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中；用开放记录及未分类旧报告补找。"
+    },
+    {
+      "query_id": "q06",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000011",
+        "--scope",
+        "semantic"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000011' '--scope' 'semantic' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 84,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q06.json",
+      "candidate_ids": [
+        {
+          "id": "p01-16-feedback-learning",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "面试经历与准备调整"
+        },
+        {
+          "id": "p01-29-question-preparation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "历史题目与准备需求"
+        },
+        {
+          "id": "p02-04-zju",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "浙大直博笔试与未入面"
+        },
+        {
+          "id": "p02-05-fudan-written",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "复旦笔试的准备与作答"
+        },
+        {
+          "id": "p02-07-recommender",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "可见材料改变追问内容"
+        },
+        {
+          "id": "p02-14-materials",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资料目录、实际使用与成效"
+        },
+        {
+          "id": "p02-15-demand",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "当前评论的内容与获取需求"
+        },
+        {
+          "id": "p02-18-tech-window",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "通知、设备与准备窗口"
+        },
+        {
+          "id": "p02-19-pressure-support",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "压力、支持与后续作答体验"
+        },
+        {
+          "id": "p02-21-sale-list",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同键售题清单的适用边界"
+        },
+        {
+          "id": "p02-22-task-transfer",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "按任务与阶段组织准备"
+        },
+        {
+          "id": "p02-29-knowledge-continuity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旧认识补证与本轮实质修订"
+        },
+        {
+          "id": "p03-02-missing-payload",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "题面载荷与使用层级"
+        },
+        {
+          "id": "p03-07-specific-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "解法需求与歧义问句"
+        },
+        {
+          "id": "p03-12-sjtu-language-choice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旁场信息、英语选例与连续追问"
+        },
+        {
+          "id": "p03-13-course-project-scope",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "课程与项目完成程度进入评价"
+        },
+        {
+          "id": "p03-15-simis-preparation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "往年经验、实际突击和当次任务"
+        },
+        {
+          "id": "p03-17-route-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "按真实入口使用考核资料"
+        },
+        {
+          "id": "p03-18-explanation-and-errata",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "长题解的价值及勘误边界"
+        },
+        {
+          "id": "p03-20-source-purpose-continuity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "不同资料生产用途的接续"
+        },
+        {
+          "id": "p03-23-comment-history",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "AI主帖下另一评论者的历史经历"
+        },
+        {
+          "id": "p04-01-temporal-layers",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "经历、更新与资源版本的时间层"
+        },
+        {
+          "id": "p04-02-background-scope",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本人起点和零基础的范围"
+        },
+        {
+          "id": "p04-04-early-preparation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "接触课程、停学和遗忘的过程"
+        },
+        {
+          "id": "p04-05-math-feedback-sequence",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "逐卷补缺与表现改善"
+        },
+        {
+          "id": "p04-06-actual-versus-route",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "实际题量与后来路线不能互换"
+        },
+        {
+          "id": "p04-07-cs-bottleneck",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "408覆盖缺口与单科边缘"
+        },
+        {
+          "id": "p04-08-loss-and-regret",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "失分回顾与未实施的反事实"
+        },
+        {
+          "id": "p04-09-allocation-judgment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "跨科投入的可行判断"
+        },
+        {
+          "id": "p04-11-total-score-gate",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "单科过而总分不足的对照"
+        },
+        {
+          "id": "p04-13-anticipated-capacity-switch",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "缩招预期引发重排"
+        },
+        {
+          "id": "p04-14-switch-stages",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "科目切换的不同端点"
+        },
+        {
+          "id": "p04-15-scope-recheck",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "换目标与改纲的准备接续"
+        },
+        {
+          "id": "p04-16-proof-task-boundary",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "证明训练的任务边界"
+        },
+        {
+          "id": "p04-17-input-and-output",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "听课完成不等独立输出"
+        },
+        {
+          "id": "p04-18-review-actions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "复盘的可操作动作"
+        },
+        {
+          "id": "p04-19-mock-functions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "套卷的多种任务及压力训练边界"
+        },
+        {
+          "id": "p04-20-difficulty-diagnosis",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "难题投入须有独立诊断依据"
+        },
+        {
+          "id": "p04-21-practice-capacity",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "题量增加挤占反馈处理"
+        },
+        {
+          "id": "p04-22-feedback-resource-access",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "答案可得性与学习反馈"
+        },
+        {
+          "id": "p04-23-yang-version",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "杨威讲义的版本对象"
+        },
+        {
+          "id": "p04-24-stage-labels",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "阶段名、课程覆盖与切换"
+        },
+        {
+          "id": "p04-25-course-production",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "免费经历与收费教学并存"
+        },
+        {
+          "id": "p04-26-weekly-test-adjustment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "教师筛题及周测调整"
+        },
+        {
+          "id": "p04-27-selected-feedback",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "宣传效果与可观测载荷"
+        },
+        {
+          "id": "p04-32-partial-adoption",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "沿路线但没有执行关键环节"
+        },
+        {
+          "id": "p04-33-employed-failure",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "在职准备与复试后失利"
+        },
+        {
+          "id": "p04-36-environment-function",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "在家、脱产与实际环境功能"
+        },
+        {
+          "id": "p04-37-reading-to-action",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "励志阅读的具体行动端点"
+        },
+        {
+          "id": "p04-40-learner-evaluations",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "师资感受与资源选择的证据层"
+        },
+        {
+          "id": "p04-41-training-choice-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "完成数量之外的决策困境"
+        },
+        {
+          "id": "p04-44-author-continuation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同作者两篇的互补和重用"
+        },
+        {
+          "id": "p04-45-prior-knowledge",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资料认识的跨篇接续"
+        },
+        {
+          "id": "p04-47-broad-author-key",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "大量同键候选要求重新核关系"
+        },
+        {
+          "id": "p06-03-exam-plan-and-start",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "转考的已发生动作与目标"
+        },
+        {
+          "id": "p06-11-pending-and-preparing",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "待定、进度相似与另届准备"
+        },
+        {
+          "id": "p06-18-late-switch-starting-conditions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "短期转考的起点与实际可用准备"
+        },
+        {
+          "id": "p06-22-total-score-target-and-constraints",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "跨科目标、实际补偿与不同门槛"
+        },
+        {
+          "id": "p06-23-story-response-and-preparation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "成功经历的情绪作用与读者行动边界"
+        },
+        {
+          "id": "p07-02-overlap-and-remaining-window",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "最后窗口与累计积累、并行任务"
+        },
+        {
+          "id": "p07-04-support-at-different-steps",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "科研产出、复试准备与持续行动的支持"
+        },
+        {
+          "id": "p07-08-credential-timing-limit",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "替代凭证有效条件与采信时点的缺口"
+        },
+        {
+          "id": "p08-01-budget-and-attendance",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "广投、费用与实际参加条件"
+        },
+        {
+          "id": "p08-09-specific-background-and-preparation-query",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "具体背景下暂无offer与院校准备问询"
+        },
+        {
+          "id": "p09-03-relative-difficulty-and-specific-tasks",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "相对难度、可回查卡点与任务范围"
+        },
+        {
+          "id": "p09-04-professional-english-and-score-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "专业英语任务与语言成绩的阶段关系"
+        },
+        {
+          "id": "p09-05-research-output-enters-evaluation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "研究稿被评委注意并成为现场讲解对象"
+        },
+        {
+          "id": "p09-07-textbook-suggestions-and-preparation-question",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "教材关联、专业输出与未答备考问询"
+        },
+        {
+          "id": "p09-09-specific-applicants-and-program-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同校不同申请者的背景问询及未确定规则"
+        },
+        {
+          "id": "p11-03-fd947-ustc-and-practice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同伴升学消息的即时情绪与旧卷练习困难"
+        },
+        {
+          "id": "p12-01-temporal-roles-and-planned-updates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本人考试、模拟、指导观察与更新计划的时间层"
+        },
+        {
+          "id": "p12-02-foundation-diagnosis-and-repair",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "既有基础、首遍困难与补计算后的重做"
+        },
+        {
+          "id": "p12-03-workload-replanning",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "计划超时、试做反馈与为保留思考削减材料"
+        },
+        {
+          "id": "p12-04-interruption-and-recovery",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "长时低效率、暂停与已有积累上的九月恢复"
+        },
+        {
+          "id": "p12-05-diagnostic-outputs-and-repractice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "建议将掌握诊断前移到独立输出和做对但模糊的知识"
+        },
+        {
+          "id": "p12-06-version-hours-and-coverage-gap",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资源版本、阶段载体与学习缺口的不同解释"
+        },
+        {
+          "id": "p12-07-forecast-correction-and-planning",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "难度预测认错与求稳安排具有不同证据目标"
+        },
+        {
+          "id": "p12-08-conflicting-stage-and-mock-advice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "高分经验之间保留基础范围与模拟卷的真实分歧"
+        },
+        {
+          "id": "p12-10-support-entry-versus-participation",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "参加社群后仍不交流与后来实际互动的差异"
+        },
+        {
+          "id": "p12-11-student-training-and-subject-budget",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "学生实际训练、课程调整与多科时间预算"
+        },
+        {
+          "id": "p12-12-notes-transmission-and-self-promotion",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "学习工具的持续改写、分享与课程自荐"
+        },
+        {
+          "id": "p13-05-planned-assessment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本科校内不同入口的拟实施任务与准备范围"
+        },
+        {
+          "id": "p13-08-promotion-and-reported-rate",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "通知段后接资料、培训服务与总体通过率宣称"
+        },
+        {
+          "id": "p13-09-fudan-transfer-process",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "复旦普通转专业的两次尝试与另一二次选拔入口"
+        }
+      ],
+      "selection_and_reading": "完整看84项id/kind目录；选同上资源、宣传和体验记录全文。"
+    },
+    {
+      "query_id": "q07",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000007",
+        "--scope",
+        "claim"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000007' '--scope' 'claim' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 2,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q07.json",
+      "candidate_ids": [
+        {
+          "id": "C-000001",
+          "version": 1,
+          "seq": null,
+          "title": "学院保研率应沿入学来源、班型流动与结果端点解释",
+          "kind": null
+        },
+        {
+          "id": "LEGACY-MC05",
+          "version": 2,
+          "seq": null,
+          "title": "录取机会与可接受的培养机会：双选、方向与职业目标",
+          "kind": null
+        }
+      ],
+      "selection_and_reading": "读2条完整搜索片段；本科班型保研率和研究生培养选择不是当前营的同类结果，不打开全文作当前依据。"
+    },
+    {
+      "query_id": "q08",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000007",
+        "--scope",
+        "observation"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000007' '--scope' 'observation' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 3,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q08.json",
+      "candidate_ids": [
+        {
+          "id": 1,
+          "version": null,
+          "seq": 1,
+          "title": null,
+          "kind": null
+        },
+        {
+          "id": 2,
+          "version": null,
+          "seq": 1,
+          "title": null,
+          "kind": null
+        },
+        {
+          "id": 4,
+          "version": null,
+          "seq": 1,
+          "title": null,
+          "kind": null
+        }
+      ],
+      "selection_and_reading": "读3条搜索片段；不将已有本科保研率/培养选择观察当本营数量或结果，未打开observation对象。"
+    },
+    {
+      "query_id": "q09",
+      "operation": "search",
+      "args": [
+        "--category",
+        "CAT-000007",
+        "--scope",
+        "semantic"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '--category' 'CAT-000007' '--scope' 'semantic' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 54,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q09.json",
+      "candidate_ids": [
+        {
+          "id": "k000001-hua-class-rank-and-explicit-destination",
+          "version": null,
+          "seq": 1,
+          "title": null,
+          "kind": "班型内排名、人数变化与明确去向"
+        },
+        {
+          "id": "p01-04-shandong-first-rejection",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "预推免考核失败"
+        },
+        {
+          "id": "p01-05-shandong-return",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "已知结局与待补路径"
+        },
+        {
+          "id": "p01-07-nanjing-normal",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本人机会与第三人传闻"
+        },
+        {
+          "id": "p01-08-chongqing",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "跨专业表现与接收意愿线索"
+        },
+        {
+          "id": "p01-11-hit-weihai-process",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "高考核名次未获接收"
+        },
+        {
+          "id": "p01-12-hit-selection-hypothesis",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "背景优先的可检验解释"
+        },
+        {
+          "id": "p01-19-timing",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "系统开放前的时间位置"
+        },
+        {
+          "id": "p01-25-question-registration",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "院校面试报名与全国系统关系"
+        },
+        {
+          "id": "p01-34-history-inheritance",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旧认识的接续与证据去重"
+        },
+        {
+          "id": "p02-03-funnel",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "总体数量与项目状态口径"
+        },
+        {
+          "id": "p02-04-zju",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "浙大直博笔试与未入面"
+        },
+        {
+          "id": "p02-13-no-prepush",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "明确退出归因与未参加的原因边界"
+        },
+        {
+          "id": "p02-18-tech-window",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "通知、设备与准备窗口"
+        },
+        {
+          "id": "p02-25-linked-questions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "关联篇未答问题与有限回答"
+        },
+        {
+          "id": "p02-28-event-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "语料年份与事件年份"
+        },
+        {
+          "id": "p03-12-sjtu-language-choice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "旁场信息、英语选例与连续追问"
+        },
+        {
+          "id": "p04-13-anticipated-capacity-switch",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "缩招预期引发重排"
+        },
+        {
+          "id": "p06-04-local-ranking-sequence",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "校内排名版本与成果认定过程"
+        },
+        {
+          "id": "p06-05-remedy-and-offer-loss",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "争取资格、既有机会失效与转考"
+        },
+        {
+          "id": "p06-06-cross-major-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资格竞争的比较范围自述"
+        },
+        {
+          "id": "p06-08-pre-publication-switch",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "公示时点与备选启动分离"
+        },
+        {
+          "id": "p06-10-sparse-failure-dates",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "低细节失败宣告的已知部分"
+        },
+        {
+          "id": "p06-14-recognition-and-relative-rank",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "成果认定与相对竞争的跨篇比较"
+        },
+        {
+          "id": "p06-16-eligibility-conditions-and-substitute",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "排序与额外资格条件须分别核"
+        },
+        {
+          "id": "p06-17-remedy-capacity-authority",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "补救窗口与不同主体的容量边界"
+        },
+        {
+          "id": "p06-18-late-switch-starting-conditions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "短期转考的起点与实际可用准备"
+        },
+        {
+          "id": "p06-19-switch-trigger-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "主动放弃、失格后转向及提前启动"
+        },
+        {
+          "id": "p06-20-conditional-score-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "具体公式中的小分差与边界反转"
+        },
+        {
+          "id": "p06-21-peer-pools-and-unanswered-rules",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "名额分组、排名范围与未答规则"
+        },
+        {
+          "id": "p06-24-qualification-terms-and-assessment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "资格术语的主体定位与评分层级"
+        },
+        {
+          "id": "p07-02-overlap-and-remaining-window",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "最后窗口与累计积累、并行任务"
+        },
+        {
+          "id": "p07-03-later-ranking-and-degree-choice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "不同关卡名次与明确直博选择"
+        },
+        {
+          "id": "p07-07-language-stage-comparison",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "分阶段语言、导师名额与实际补救动作"
+        },
+        {
+          "id": "p07-08-credential-timing-limit",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "替代凭证有效条件与采信时点的缺口"
+        },
+        {
+          "id": "p08-02-direction-and-same-day-choice",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同日选择中本人方向把握与学校层次"
+        },
+        {
+          "id": "p08-04-backup-and-final-project",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "未具名口头保底与赴陕西项目的最终状态"
+        },
+        {
+          "id": "p08-05-direction-capacity-and-composition",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "总容量、方向容量及本外校结果构成"
+        },
+        {
+          "id": "p08-06-referral-and-advice-delivery",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "介绍承诺、实际反馈与咨询信息的可用性"
+        },
+        {
+          "id": "p08-07-retention-and-notification",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评论者保内压力、名额信息与公示自查"
+        },
+        {
+          "id": "p08-08-marginal-ranking-concern",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评论者资格边缘与在途考试"
+        },
+        {
+          "id": "p09-02-early-exploration-and-entry-judgment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "早期尝试申请与主观初筛判断"
+        },
+        {
+          "id": "p09-04-professional-english-and-score-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "专业英语任务与语言成绩的阶段关系"
+        },
+        {
+          "id": "p10-02-fang-ranking-and-goal",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "分差口径、相对位置与目标增强"
+        },
+        {
+          "id": "p10-04-wang-award-and-defense",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "评优前提、经验帖担忧与关系修复尝试"
+        },
+        {
+          "id": "p10-07-relative-competition-and-peer-responses",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "相对竞争不是互害的充分条件"
+        },
+        {
+          "id": "p13-02-routes-quota-transfer",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "分人群计划、准入条件与入选后的专业限制"
+        },
+        {
+          "id": "p13-03-cohort-rank-conditions",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "同名百分比在不同年级的成绩时点与算法"
+        },
+        {
+          "id": "p13-04-application-receipt",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "申请手续、材料递交与进入审核的不同状态"
+        },
+        {
+          "id": "p13-05-planned-assessment",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "本科校内不同入口的拟实施任务与准备范围"
+        },
+        {
+          "id": "p13-06-ranking-publication-and-time",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "拟录取依据、正式公布与成绩可用时点"
+        },
+        {
+          "id": "p13-09-fudan-transfer-process",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "复旦普通转专业的两次尝试与另一二次选拔入口"
+        },
+        {
+          "id": "p13-11-partner-course-and-selection",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "国际合作中的课程参与、后续选拔与未入选"
+        },
+        {
+          "id": "p14-03-demand-and-employment-explanations",
+          "version": null,
+          "seq": 0,
+          "title": null,
+          "kind": "量价并增与就业替代的竞争解释"
+        }
+      ],
+      "selection_and_reading": "完整看54项id/kind目录；选p13-02全文，其余题目为入口索引。"
+    },
+    {
+      "query_id": "q10",
+      "operation": "search",
+      "args": [
+        "竞赛|宣传|培训|效果",
+        "--scope",
+        "claim"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '竞赛|宣传|培训|效果' '--scope' 'claim' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 5,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q10.json",
+      "candidate_ids": [
+        {
+          "id": "A-AWARD",
+          "version": 4,
+          "seq": null,
+          "title": "作品在具体考核里怎样被使用",
+          "kind": null
+        },
+        {
+          "id": "A-AWARD-RECOGNITION",
+          "version": 2,
+          "seq": null,
+          "title": "竞赛在本校认定和面试准备中分别怎样看",
+          "kind": null
+        },
+        {
+          "id": "A-ENGLISH",
+          "version": 8,
+          "seq": null,
+          "title": "英文自我介绍之后还要准备什么",
+          "kind": null
+        },
+        {
+          "id": "A-LOCAL-ELIGIBILITY",
+          "version": 5,
+          "seq": null,
+          "title": "外校给了机会，本校资格还要核什么",
+          "kind": null
+        },
+        {
+          "id": "A-PROGRAM-EXAM-ROUTES",
+          "version": 1,
+          "seq": null,
+          "title": "数学跨申数据方向，怎样确认要考什么",
+          "kind": null
+        }
+      ],
+      "selection_and_reading": "读5条完整搜索片段；完整回读A-AWARD-RECOGNITION@2；其他是作品评价、英语、校内资格和跨专业考核，未以片段作当前论据。"
+    },
+    {
+      "query_id": "q11",
+      "operation": "search",
+      "args": [
+        "培训|广告|宣传|效果",
+        "--scope",
+        "report"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '培训|广告|宣传|效果' '--scope' 'report' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 4,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q11.json",
+      "candidate_ids": [
+        {
+          "id": "LEG-A-AWARD-RECOGNITION",
+          "version": 2,
+          "seq": null,
+          "title": "竞赛在本校认定和面试准备中分别怎样看",
+          "kind": null
+        },
+        {
+          "id": "LEG-A-GROUP-TRIAL",
+          "version": 2,
+          "seq": null,
+          "title": "做过组内项目后还要核对什么",
+          "kind": null
+        },
+        {
+          "id": "LEG-LEGACY-MC01",
+          "version": 2,
+          "seq": null,
+          "title": "招生关卡不是单一排序：哈工大跨校区、批次与学位的条件化研究",
+          "kind": null
+        },
+        {
+          "id": "LEG-LEGACY-MC05",
+          "version": 2,
+          "seq": null,
+          "title": "录取机会与可接受的培养机会：双选、方向与职业目标",
+          "kind": null
+        }
+      ],
+      "selection_and_reading": "读4条完整搜索片段；完整回读LEG-A-AWARD-RECOGNITION@2；其他report未全文采用。"
+    },
+    {
+      "query_id": "q12",
+      "operation": "search",
+      "args": [
+        "高中数学|竞赛夏令营|九章",
+        "--scope",
+        "semantic"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '高中数学|竞赛夏令营|九章' '--scope' 'semantic' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q12.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中只限字面词及semantic字段。"
+    },
+    {
+      "query_id": "q13",
+      "operation": "search",
+      "args": [
+        "高中数学|竞赛夏令营|九章",
+        "--scope",
+        "legacy"
+      ],
+      "command": "'python3' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py' '--db' '/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite' 'search' '高中数学|竞赛夏令营|九章' '--scope' 'legacy' '--limit' '200' '--offset' '0'",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 3,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q13.json",
+      "candidate_ids": [
+        {
+          "id": "A01:B2-T:21",
+          "version": null,
+          "seq": null,
+          "title": null,
+          "kind": null
+        },
+        {
+          "id": "A01:B2-T:22",
+          "version": null,
+          "seq": null,
+          "title": null,
+          "kind": null
+        },
+        {
+          "id": "A01:B2-T:23",
+          "version": null,
+          "seq": null,
+          "title": null,
+          "kind": null
+        }
+      ],
+      "selection_and_reading": "命中B2-T的v1/v2/v3原件；三份原件已查询存盘，合并输出中v1/v2未完整显示；实质采用的v3通过claim B2-T@3与完整report LEG-B2-T@3回读。"
+    },
+    {
+      "query_id": "q14",
+      "operation": "search",
+      "args": [
+        "ZH-32F7AE2FDF|数学小王子|2007年",
+        "--scope",
+        "semantic"
+      ],
+      "command": "python3 /workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py --db /workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite search 'ZH-32F7AE2FDF|数学小王子|2007年' --scope semantic --limit 200 --offset 0",
+      "limit": 200,
+      "offset": 0,
+      "returned_count": 0,
+      "pagination": "返回数小于limit，当前词项和范围未需续页",
+      "raw_output": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/q14.json",
+      "candidate_ids": [],
+      "selection_and_reading": "0命中；为选中的2007具体经历做有限开放记录去重，不表示全历史从未读过。"
+    }
+  ],
+  "retrievals": [
+    {
+      "operation": "semantic",
+      "id": "p13-01-notice-object-and-source",
+      "seq": 0,
+      "args": [
+        "semantic",
+        "p13-01-notice-object-and-source",
+        "--seq",
+        "0"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/semantic_p13-01-notice-object-and-source.json",
+      "reading": "完整对象含data与links"
+    },
+    {
+      "operation": "semantic",
+      "id": "p13-02-routes-quota-transfer",
+      "seq": 0,
+      "args": [
+        "semantic",
+        "p13-02-routes-quota-transfer",
+        "--seq",
+        "0"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/semantic_p13-02-routes-quota-transfer.json",
+      "reading": "完整对象含data与links"
+    },
+    {
+      "operation": "semantic",
+      "id": "p13-08-promotion-and-reported-rate",
+      "seq": 0,
+      "args": [
+        "semantic",
+        "p13-08-promotion-and-reported-rate",
+        "--seq",
+        "0"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/semantic_p13-08-promotion-and-reported-rate.json",
+      "reading": "完整对象含data与links"
+    },
+    {
+      "operation": "semantic",
+      "id": "p04-27-selected-feedback",
+      "seq": 0,
+      "args": [
+        "semantic",
+        "p04-27-selected-feedback",
+        "--seq",
+        "0"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/semantic_p04-27-selected-feedback.json",
+      "reading": "完整对象含data与links"
+    },
+    {
+      "operation": "semantic",
+      "id": "p04-40-learner-evaluations",
+      "seq": 0,
+      "args": [
+        "semantic",
+        "p04-40-learner-evaluations",
+        "--seq",
+        "0"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/semantic_p04-40-learner-evaluations.json",
+      "reading": "完整对象含data与links"
+    },
+    {
+      "operation": "claim",
+      "id": "B2-T@3",
+      "args": [
+        "claim",
+        "B2-T@3"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/claim_B2-T_v3.json",
+      "reading": "完整title/summary/report binding/versions；observations与relations另外完整回读为空"
+    },
+    {
+      "operation": "claim",
+      "id": "A-AWARD-RECOGNITION@2",
+      "args": [
+        "claim",
+        "A-AWARD-RECOGNITION@2"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/claim_A-AWARD-RECOGNITION_v2.json",
+      "reading": "完整title/summary/report binding/versions；observations与relations另外完整回读为空"
+    },
+    {
+      "operation": "report",
+      "id": "LEG-B2-T@3",
+      "args": [
+        "report",
+        "LEG-B2-T@3",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/report_LEG-B2-T_v3.md",
+      "reading": "完整报告含原始研究记录与直接来源索引"
+    },
+    {
+      "operation": "report",
+      "id": "LEG-A-AWARD-RECOGNITION@2",
+      "args": [
+        "report",
+        "LEG-A-AWARD-RECOGNITION@2",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/report_LEG-A-AWARD-RECOGNITION_v2.md",
+      "reading": "完整报告含原始研究记录与直接来源索引"
+    },
+    {
+      "operation": "thread",
+      "id": "ZH-426558A75B",
+      "args": [
+        "thread",
+        "ZH-426558A75B",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_ZH-426558A75B.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "thread",
+      "id": "TI-70DBCC23E5",
+      "args": [
+        "thread",
+        "TI-70DBCC23E5",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_TI-70DBCC23E5.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "thread",
+      "id": "TI-0EB0E98B03",
+      "args": [
+        "thread",
+        "TI-0EB0E98B03",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_TI-0EB0E98B03.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "thread",
+      "id": "TI-ADD487FC07",
+      "args": [
+        "thread",
+        "TI-ADD487FC07",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_TI-ADD487FC07.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "thread",
+      "id": "ZH-02597860BC",
+      "args": [
+        "thread",
+        "ZH-02597860BC",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_ZH-02597860BC.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "thread",
+      "id": "XH-C9F8335D90",
+      "args": [
+        "thread",
+        "XH-C9F8335D90",
+        "--format",
+        "markdown"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/source_XH-C9F8335D90.md",
+      "reading": "父Research完整标题/正文/全部已采集评论"
+    },
+    {
+      "operation": "block",
+      "id": "ZH-181FF875CA#text:0022",
+      "args": [
+        "block",
+        "ZH-181FF875CA#text:0022"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/block_ZH-181FF875CA_text_0022.json",
+      "reading": "完整原文块；不声称全文读ZH-181FF875CA全部正文及201评论"
+    },
+    {
+      "operation": "block",
+      "id": "ZH-181FF875CA#text:0025",
+      "args": [
+        "block",
+        "ZH-181FF875CA#text:0025"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/block_ZH-181FF875CA_text_0025.json",
+      "reading": "完整原文块；不声称全文读ZH-181FF875CA全部正文及201评论"
+    },
+    {
+      "operation": "block",
+      "id": "ZH-181FF875CA:comment-0037#text:0001",
+      "args": [
+        "block",
+        "ZH-181FF875CA:comment-0037#text:0001"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/block_ZH-181FF875CA_comment-0037_text_0001.json",
+      "reading": "完整原文块；不声称全文读ZH-181FF875CA全部正文及201评论"
+    },
+    {
+      "operation": "block",
+      "id": "ZH-181FF875CA:comment-0098#text:0001",
+      "args": [
+        "block",
+        "ZH-181FF875CA:comment-0098#text:0001"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/block_ZH-181FF875CA_comment-0098_text_0001.json",
+      "reading": "完整原文块；不声称全文读ZH-181FF875CA全部正文及201评论"
+    },
+    {
+      "operation": "legacy",
+      "id": "A01:B2-T:21",
+      "args": [
+        "legacy",
+        "A01:B2-T:21"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/legacy_A01_B2-T_21.json",
+      "reading": "查询与存盘；v1/v2合并输出未完整可读，v3内容随后以完整报告读取；不以未显示段落作论据"
+    },
+    {
+      "operation": "legacy",
+      "id": "A01:B2-T:22",
+      "args": [
+        "legacy",
+        "A01:B2-T:22"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/legacy_A01_B2-T_22.json",
+      "reading": "查询与存盘；v1/v2合并输出未完整可读，v3内容随后以完整报告读取；不以未显示段落作论据"
+    },
+    {
+      "operation": "legacy",
+      "id": "A01:B2-T:23",
+      "args": [
+        "legacy",
+        "A01:B2-T:23"
+      ],
+      "file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/research_evidence/legacy_A01_B2-T_23.json",
+      "reading": "查询与存盘；v1/v2合并输出未完整可读，v3内容随后以完整报告读取；不以未显示段落作论据"
+    }
+  ],
+  "helper_inventory": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000004/helpers/research/math_camp_link_audit/query_inventory.json",
+  "helper_parent_reading": "已读全部10次search的参数、命中ID、计数、分页及处置分类；4篇thread和4次block回查元数据。helper其余长候选片段未由父Research逐条重读。"
+}

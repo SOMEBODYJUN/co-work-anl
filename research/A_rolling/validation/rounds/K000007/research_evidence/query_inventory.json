@@ -1,0 +1,1252 @@
+{
+  "canonical_task_name": "/root/native_main_run/acceptance_article_06_research",
+  "database": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+  "parent_operations_count": 20,
+  "parent_search_count": 9,
+  "parent_object_round_trace_count": 10,
+  "status_count": 1,
+  "operations": [
+    {
+      "id": "status_initial",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "status"
+      ],
+      "operation": "status",
+      "read_only": true,
+      "output_file": null,
+      "output_location": "initial tool result retained in conversation",
+      "observed": {
+        "articles": 2234,
+        "comments": 6254,
+        "blocks": 13957,
+        "categories": 20,
+        "current_claims": 41,
+        "report_versions": 89,
+        "semantic_records": 284,
+        "last_round": 6,
+        "completed_articles": 5
+      }
+    },
+    {
+      "id": "q01_cat10_claim",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000010",
+        "--scope",
+        "claim",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q01_cat10_claim.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 1,
+      "limit": 30,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "C-000001",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "学院保研率应沿入学来源、班型流动与结果端点解释"
+        }
+      ],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Only C-000001@1 cohort-rate inference; current question not rate comparison, not opened.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "q02_cat10_observation",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000010",
+        "--scope",
+        "observation",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q02_cat10_observation.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 0,
+      "limit": 30,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [],
+      "full_objects_selected": [],
+      "reading_and_disposition": "No existing observation returned; proceed to semantic and keyword retrieval.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "q03_cat10_semantic",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000010",
+        "--scope",
+        "semantic",
+        "--limit",
+        "50",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q03_cat10_semantic.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 50,
+      "limit": 50,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "k000001-preentry-questions-and-cultivation-reports",
+          "version": null,
+          "seq": 1,
+          "title_or_kind": "高考前信息需求与课堂、方向评价"
+        },
+        {
+          "id": "k000002-course-gpa-rule-question",
+          "version": null,
+          "seq": 2,
+          "title_or_kind": "单科绩点条件问询、局部回答与泛化答复"
+        },
+        {
+          "id": "k000002-early-course-scores-and-outcomes",
+          "version": null,
+          "seq": 2,
+          "title_or_kind": "早期课程成绩、阶段回升与明确保研结果的跨帖比较"
+        },
+        {
+          "id": "k000005-huashui-course-access-and-planning",
+          "version": null,
+          "seq": 5,
+          "title_or_kind": "课程名额、选课技术条件与培养方案核对建议"
+        },
+        {
+          "id": "k000005-huashui-information-and-project-entry",
+          "version": null,
+          "seq": 5,
+          "title_or_kind": "主动查通知与接触项目的建议、实际确认的缺口"
+        },
+        {
+          "id": "k000005-huashui-recommendation-criteria",
+          "version": null,
+          "seq": 5,
+          "title_or_kind": "同专业三人保研转述、资格条件与计分建议"
+        },
+        {
+          "id": "k000005-huashui-transfer-entry-advice",
+          "version": null,
+          "seq": 5,
+          "title_or_kind": "本科转专业的经验门槛、准备建议与同校指南分歧"
+        },
+        {
+          "id": "p01-19-timing",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "系统开放前的时间位置"
+        },
+        {
+          "id": "p01-20-confirmation-content",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "向有权主体核实剩余条件"
+        },
+        {
+          "id": "p01-21-pressure",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "申请压力及行动关联"
+        },
+        {
+          "id": "p01-23-question-degree",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "待回答的学位通道问题"
+        },
+        {
+          "id": "p01-24-question-contact-before-entry",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "无复试机会时联系导师的作用"
+        },
+        {
+          "id": "p01-25-question-registration",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "院校面试报名与全国系统关系"
+        },
+        {
+          "id": "p01-26-question-rank",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "排名口径疑问"
+        },
+        {
+          "id": "p01-27-question-advisor-match",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "数模强项与匹配导师身份"
+        },
+        {
+          "id": "p01-28-question-nuaa",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "南航投递结果待补"
+        },
+        {
+          "id": "p01-29-question-preparation",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "历史题目与准备需求"
+        },
+        {
+          "id": "p01-30-question-hit-threshold",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "背景门槛传闻"
+        },
+        {
+          "id": "p01-33-extra-hit-comment",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "缺图评论的反例检索边界"
+        },
+        {
+          "id": "p02-08-intention",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "意愿询问、机会判断与承诺"
+        },
+        {
+          "id": "p02-11-nanjing-normal",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "南师保底、考试与科目缺口"
+        },
+        {
+          "id": "p02-15-demand",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "当前评论的内容与获取需求"
+        },
+        {
+          "id": "p02-16-field-question",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "方向成熟度的疑问与听闻"
+        },
+        {
+          "id": "p02-18-tech-window",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "通知、设备与准备窗口"
+        },
+        {
+          "id": "p02-21-sale-list",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "同键售题清单的适用边界"
+        },
+        {
+          "id": "p02-23-intention-comparison",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "意愿比较中的学生选择与机会确定性"
+        },
+        {
+          "id": "p02-24-starting-preferences",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "结果前的偏好与目标形成"
+        },
+        {
+          "id": "p02-25-linked-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "关联篇未答问题与有限回答"
+        },
+        {
+          "id": "p03-03-degree-and-participant",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "专硕亲历、卷别推测与自评"
+        },
+        {
+          "id": "p03-04-q5-version",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "第五题符号更正与图片版本"
+        },
+        {
+          "id": "p03-07-specific-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "解法需求与歧义问句"
+        },
+        {
+          "id": "p03-08-ship-course-change",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "另一院系科目变化的转述"
+        },
+        {
+          "id": "p03-12-sjtu-language-choice",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "旁场信息、英语选例与连续追问"
+        },
+        {
+          "id": "p03-15-simis-preparation",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "往年经验、实际突击和当次任务"
+        },
+        {
+          "id": "p03-23-comment-history",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "AI主帖下另一评论者的历史经历"
+        },
+        {
+          "id": "p03-24-comment-candidate-audit",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "评论线索补查与未找到的证据"
+        },
+        {
+          "id": "p04-10-single-subject-gate",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "总分过而单科未过的对照"
+        },
+        {
+          "id": "p04-12-target-score-switch",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "卷种选择要连目标分"
+        },
+        {
+          "id": "p04-15-scope-recheck",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "换目标与改纲的准备接续"
+        },
+        {
+          "id": "p04-17-input-and-output",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "听课完成不等独立输出"
+        },
+        {
+          "id": "p04-18-review-actions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "复盘的可操作动作"
+        },
+        {
+          "id": "p04-22-feedback-resource-access",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "答案可得性与学习反馈"
+        },
+        {
+          "id": "p04-23-yang-version",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "杨威讲义的版本对象"
+        },
+        {
+          "id": "p04-24-stage-labels",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "阶段名、课程覆盖与切换"
+        },
+        {
+          "id": "p04-39-interview-unanswered",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "复试、履历和住宿缺口仍在"
+        },
+        {
+          "id": "p04-40-learner-evaluations",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "师资感受与资源选择的证据层"
+        },
+        {
+          "id": "p04-41-training-choice-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "完成数量之外的决策困境"
+        },
+        {
+          "id": "p04-43-payload-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "完整已采集阅读与未见回复"
+        },
+        {
+          "id": "p04-45-prior-knowledge",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "资料认识的跨篇接续"
+        },
+        {
+          "id": "p04-46-comment-candidate-audit",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "同昵称关联候选没有补出缺失结局"
+        }
+      ],
+      "full_objects_selected": [
+        "k000005-huashui-information-and-project-entry --seq 5",
+        "p01-25-question-registration --seq 0"
+      ],
+      "reading_and_disposition": "Full compact id/seq/kind index; selected two records for continuity only, opened fully. Remaining records not adopted from snippets.",
+      "pagination": {
+        "next_page": "q06_cat10_semantic_p2",
+        "combined_returned": 89,
+        "exhausted_after_next_page": true
+      }
+    },
+    {
+      "id": "q04_cat9_claim",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000009",
+        "--scope",
+        "claim",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q04_cat9_claim.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 4,
+      "limit": 30,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "B1.2.7",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "选课后还能怎样试专业"
+        },
+        {
+          "id": "C-000001",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "学院保研率应沿入学来源、班型流动与结果端点解释"
+        },
+        {
+          "id": "C-000002",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "科研竞赛的跨环节作用取决于具体内容被谁使用"
+        },
+        {
+          "id": "LEGACY-MC05",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "录取机会与可接受的培养机会：双选、方向与职业目标"
+        }
+      ],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Four title/excerpt candidates; course choice, cohort rates, competition uses and acceptable training opportunities do not resolve current entry query, no full opens.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "q05_route_claim",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "夏令营|途径|信息",
+        "--scope",
+        "claim",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q05_route_claim.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 6,
+      "limit": 30,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "A-LOCAL-ELIGIBILITY",
+          "version": 5,
+          "seq": null,
+          "title_or_kind": "外校给了机会，本校资格还要核什么"
+        },
+        {
+          "id": "A-RANK-ENTRY",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "初轮没入营以后还查什么"
+        },
+        {
+          "id": "A-SCHEDULE",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "同一天考试和面试怎样看冲突"
+        },
+        {
+          "id": "A-SYSTEM-DEADLINES",
+          "version": 4,
+          "seq": null,
+          "title_or_kind": "系统开放后怎样核实候补和新报名"
+        },
+        {
+          "id": "B1.2.7",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "选课后还能怎样试专业"
+        },
+        {
+          "id": "LEGACY-MC06",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "阶段背景与硬性条件：同一个人的信息不能倒填"
+        }
+      ],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Six title/excerpt candidates mostly eligibility, rank entry, schedules, deadlines and stage background; no direct current-year link, no full opens from this query.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "q06_cat10_semantic_p2",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "--category",
+        "CAT-000010",
+        "--scope",
+        "semantic",
+        "--limit",
+        "50",
+        "--offset",
+        "50"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q06_cat10_semantic_p2.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 39,
+      "limit": 50,
+      "offset": 50,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "p05-11-csc-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "CSC路径问题和未实施计划"
+        },
+        {
+          "id": "p05-14-trial-choice",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "推荐、试做、院系考核与最终选择"
+        },
+        {
+          "id": "p05-18-intern-permission",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "实习许可的时长与项目条件"
+        },
+        {
+          "id": "p05-19-information-formation",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "做过了解与当时形成的解释"
+        },
+        {
+          "id": "p05-21-current-source-coverage",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "完整已采集阅读与来源计数"
+        },
+        {
+          "id": "p05-25-future-choice-line",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "尚未入学者的职业目标变化与材料障碍"
+        },
+        {
+          "id": "p06-03-exam-plan-and-start",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "转考的已发生动作与目标"
+        },
+        {
+          "id": "p06-05-remedy-and-offer-loss",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "争取资格、既有机会失效与转考"
+        },
+        {
+          "id": "p06-12-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "背景指代与转考经验的信息需求"
+        },
+        {
+          "id": "p06-13-source-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "来源结构、负补链与完整阅读处置"
+        },
+        {
+          "id": "p06-17-remedy-capacity-authority",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "补救窗口与不同主体的容量边界"
+        },
+        {
+          "id": "p06-21-peer-pools-and-unanswered-rules",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "名额分组、排名范围与未答规则"
+        },
+        {
+          "id": "p06-23-story-response-and-preparation",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "成功经历的情绪作用与读者行动边界"
+        },
+        {
+          "id": "p07-05-backup-planning-status",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "不同缺口触发的备选规划及其实际程度"
+        },
+        {
+          "id": "p07-08-credential-timing-limit",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "替代凭证有效条件与采信时点的缺口"
+        },
+        {
+          "id": "p07-09-source-relationship-and-coverage",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "同键候选、叙述主体与重复阅读去重"
+        },
+        {
+          "id": "p08-03-program-uncertainty-exit",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "项目状态信息引起已入面后的退出"
+        },
+        {
+          "id": "p08-06-referral-and-advice-delivery",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "介绍承诺、实际反馈与咨询信息的可用性"
+        },
+        {
+          "id": "p08-07-retention-and-notification",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "评论者保内压力、名额信息与公示自查"
+        },
+        {
+          "id": "p08-09-specific-background-and-preparation-query",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "具体背景下暂无offer与院校准备问询"
+        },
+        {
+          "id": "p08-12-source-coverage-and-time",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "年份推断、缺图、评论身份与同源边界"
+        },
+        {
+          "id": "p09-02-early-exploration-and-entry-judgment",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "早期尝试申请与主观初筛判断"
+        },
+        {
+          "id": "p09-04-professional-english-and-score-time",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "专业英语任务与语言成绩的阶段关系"
+        },
+        {
+          "id": "p09-06-advisor-and-funding-possibilities",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "教务告知导师申请与培养资助机会"
+        },
+        {
+          "id": "p09-07-textbook-suggestions-and-preparation-question",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "教材关联、专业输出与未答备考问询"
+        },
+        {
+          "id": "p09-08-series-and-coverage-boundaries",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "系列照应、同作者检索与缺失图片"
+        },
+        {
+          "id": "p09-09-specific-applicants-and-program-questions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "同校不同申请者的背景问询及未确定规则"
+        },
+        {
+          "id": "p10-06-evidence-availability-and-risk-targets",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "可见日常行为与隐蔽交易疑虑的不同证据条件"
+        },
+        {
+          "id": "p10-09-b4f-comment-states-and-unanswered-conditions",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "处分撤销、风险预期与不同评论者的结果"
+        },
+        {
+          "id": "p12-02-foundation-diagnosis-and-repair",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "既有基础、首遍困难与补计算后的重做"
+        },
+        {
+          "id": "p12-06-version-hours-and-coverage-gap",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "资源版本、阶段载体与学习缺口的不同解释"
+        },
+        {
+          "id": "p13-04-application-receipt",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "申请手续、材料递交与进入审核的不同状态"
+        },
+        {
+          "id": "p13-06-ranking-publication-and-time",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "拟录取依据、正式公布与成绩可用时点"
+        },
+        {
+          "id": "p13-07-cultivation-description",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "项目沿革、培养目标与待取得的实施方案"
+        },
+        {
+          "id": "p13-10-course-experience-and-direction",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "初始志向、课程体验与方向调整的条件比较"
+        },
+        {
+          "id": "p14-05-ecnu-retention-choice",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "已有升学机会、费用与重考风险下的继续就读决定"
+        },
+        {
+          "id": "p14-06-career-information-and-alternatives",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "职业回报信息变化、跨专业备选与身份边界"
+        },
+        {
+          "id": "p14-08-roommate-opportunity-and-exit",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "具体工作机会、职业体验与退出的可执行阶段"
+        },
+        {
+          "id": "p14-09-fee-period-household-and-rent",
+          "version": null,
+          "seq": 0,
+          "title_or_kind": "计费期间疑问与家庭、住宿负担的独立条件"
+        }
+      ],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Full compact id/seq/kind index for39 additional records; no closer candidate than selected first-page records.",
+      "pagination": {
+        "previous_page": "q03_cat10_semantic",
+        "combined_returned": 89,
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset50"
+      }
+    },
+    {
+      "id": "q07_entry_reports",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "夏令营|信息确认|接收途径|招生信息|信息渠道",
+        "--scope",
+        "report",
+        "--limit",
+        "30",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q07_entry_reports.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 17,
+      "limit": 30,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "LEG-A-ADVISOR",
+          "version": 6,
+          "seq": null,
+          "title_or_kind": "同一导师后续批次还有没有名额"
+        },
+        {
+          "id": "LEG-A-ENGLISH",
+          "version": 8,
+          "seq": null,
+          "title_or_kind": "英文自我介绍之后还要准备什么"
+        },
+        {
+          "id": "LEG-A-ENGLISH-SUBMISSION",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "英语成绩何时要能提交"
+        },
+        {
+          "id": "LEG-A-GROUP-TRIAL",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "做过组内项目后还要核对什么"
+        },
+        {
+          "id": "LEG-A-LOCAL-ELIGIBILITY",
+          "version": 5,
+          "seq": null,
+          "title_or_kind": "外校给了机会，本校资格还要核什么"
+        },
+        {
+          "id": "LEG-A-RANK-ENTRY",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "初轮没入营以后还查什么"
+        },
+        {
+          "id": "LEG-A-SCHEDULE",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "同一天考试和面试怎样看冲突"
+        },
+        {
+          "id": "LEG-A-SUMMER-RIGHTS",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "入营和优营各改变什么"
+        },
+        {
+          "id": "LEG-A-SYSTEM-DEADLINES",
+          "version": 4,
+          "seq": null,
+          "title_or_kind": "系统开放后怎样核实候补和新报名"
+        },
+        {
+          "id": "LEG-B1.1.1",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "上交数院学术营笔试怎样使用"
+        },
+        {
+          "id": "LEG-B1.3.5",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "数分题型训练与临场完成量"
+        },
+        {
+          "id": "LEG-B2-H",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "高代证明该怎么练"
+        },
+        {
+          "id": "LEG-B2-I",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "一本习题书能覆盖哪些关卡"
+        },
+        {
+          "id": "LEG-B2-T",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "数学营日程能否当报名通知"
+        },
+        {
+          "id": "LEG-LEGACY-MC01",
+          "version": 2,
+          "seq": null,
+          "title_or_kind": "招生关卡不是单一排序：哈工大跨校区、批次与学位的条件化研究"
+        },
+        {
+          "id": "LEG-LEGACY-MC04",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "机会与时间：批次效力、候补转正、动态名额"
+        },
+        {
+          "id": "LEG-LEGACY-MC06",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "阶段背景与硬性条件：同一个人的信息不能倒填"
+        }
+      ],
+      "full_objects_selected": [
+        "LEG-B2-T@3",
+        "LEG-A-SUMMER-RIGHTS@3"
+      ],
+      "reading_and_disposition": "17 title/excerpt candidates; selected current summer-rights and calendar reports; other report topics not used.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "o01_round5",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "round",
+        "5"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/o01_round5.json",
+      "operation": "round",
+      "read_only": true,
+      "reading_scope": "See reading_inventory round_reads; full embedded artifacts not read"
+    },
+    {
+      "id": "o02_report_calendar",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-B2-T@3",
+        "--format",
+        "markdown"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o02_report_calendar.md",
+      "chars": 14231,
+      "lines": 499,
+      "operation": "report",
+      "read_only": true,
+      "reading_scope": "full report, read in continuous character ranges 0:7400 and 7400:end; excluded as high-school-stage evidence"
+    },
+    {
+      "id": "o03_report_summer_rights",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "report",
+        "LEG-A-SUMMER-RIGHTS@3",
+        "--format",
+        "markdown"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o03_report_summer_rights.md",
+      "chars": 5143,
+      "lines": 153,
+      "operation": "report",
+      "read_only": true,
+      "reading_scope": "full report including preserved legacy record"
+    },
+    {
+      "id": "o04_claim_calendar",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "B2-T"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o04_claim_calendar.json",
+      "chars": 968,
+      "lines": 29,
+      "operation": "claim",
+      "read_only": true,
+      "reading_scope": "full current claim and version chain"
+    },
+    {
+      "id": "o05_claim_summer_rights",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "claim",
+        "A-SUMMER-RIGHTS"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o05_claim_summer_rights.json",
+      "chars": 1622,
+      "lines": 29,
+      "operation": "claim",
+      "read_only": true,
+      "reading_scope": "full current claim and version chain"
+    },
+    {
+      "id": "o06_semantic_info",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "semantic",
+        "k000005-huashui-information-and-project-entry",
+        "--seq",
+        "5"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o06_semantic_info.json",
+      "chars": 1499,
+      "lines": 55,
+      "operation": "semantic",
+      "read_only": true,
+      "reading_scope": "full text, data and links; underlying originals not reread this round, not new factual support"
+    },
+    {
+      "id": "o07_semantic_registration",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "semantic",
+        "p01-25-question-registration",
+        "--seq",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o07_semantic_registration.json",
+      "chars": 1410,
+      "lines": 57,
+      "operation": "semantic",
+      "read_only": true,
+      "reading_scope": "full text, data and links; underlying originals not reread this round, not new factual support"
+    },
+    {
+      "id": "q08_exchange_semantic",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "交流营|纯交流|XH-5E402C7220",
+        "--scope",
+        "semantic",
+        "--limit",
+        "20",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q08_exchange_semantic.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 0,
+      "limit": 20,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Zero exact-source/exchange keyword matches in semantic scope; does not claim absence of real event.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "q09_exchange_report",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "search",
+        "XH-5E402C7220|山大|山东大学",
+        "--scope",
+        "report",
+        "--limit",
+        "20",
+        "--offset",
+        "0"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/q09_exchange_report.json",
+      "operation": "search",
+      "read_only": true,
+      "returned_count": 4,
+      "limit": 20,
+      "offset": 0,
+      "tool_total_field_present": false,
+      "candidate_index": [
+        {
+          "id": "LEG-A-TRANSCRIPT-VERSIONS",
+          "version": 1,
+          "seq": null,
+          "title_or_kind": "成绩单要开到哪学期，材料没出齐时怎样提交"
+        },
+        {
+          "id": "LEG-B2-H",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "高代证明该怎么练"
+        },
+        {
+          "id": "LEG-B2-M",
+          "version": 4,
+          "seq": null,
+          "title_or_kind": "换学校、改方向或同一目标改纲时要重查什么"
+        },
+        {
+          "id": "LEG-LEGACY-MC04",
+          "version": 3,
+          "seq": null,
+          "title_or_kind": "机会与时间：批次效力、候补转正、动态名额"
+        }
+      ],
+      "full_objects_selected": [],
+      "reading_and_disposition": "Four report title/excerpt candidates do not contain adopted process record in relevant form; no full reads, no claim that school lacks route.",
+      "pagination": {
+        "exhausted": true,
+        "basis": "fewer_than_limit at offset0"
+      }
+    },
+    {
+      "id": "o08_round6",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "round",
+        "6"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/queries/o08_round6.json",
+      "operation": "round",
+      "read_only": true,
+      "reading_scope": "See reading_inventory round_reads; full embedded artifacts not read"
+    },
+    {
+      "id": "o09_summer_source",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "thread",
+        "XH-5E3B17F64A",
+        "--format",
+        "markdown"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o09_summer_source.md",
+      "operation": "thread",
+      "read_only": true,
+      "reading_scope": "Full selected thread and all collected comments"
+    },
+    {
+      "id": "o10_summer_trace",
+      "command": [
+        "python3",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/knowledge.sqlite",
+        "trace",
+        "LEG-A-SUMMER-RIGHTS@3"
+      ],
+      "output_file": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/research_evidence/objects/o10_summer_trace.json",
+      "operation": "trace",
+      "read_only": true,
+      "reading_scope": "full trace of six unique source blocks; only XH-5E3B17F64A reread this round"
+    }
+  ],
+  "author_search": "Not executed: current article author_key_hash=null; nickname hash was observed across two read comments but not substituted for actual author key.",
+  "helper_query_inventory": "/workspace/scratch/f6563645834d/.work/acceptance_checkout/research/A_rolling/state/rounds/K000007/helpers/research/shanda_route_evidence/query_inventory.json",
+  "helper_scope_summary": {
+    "canonical_task_name": "/root/native_main_run/acceptance_article_06_research/shanda_route_evidence",
+    "search_count": 5,
+    "thread_export_count": 7,
+    "fully_read_selected_threads": 6,
+    "retrieved_not_read": "ZH-61B0C666DA",
+    "broad_query_first_page_count": 100,
+    "broad_query_total": null,
+    "narrow_source_query_count": 69,
+    "parent_integration": "Parent inspected all12 operation metadata/counts/paging/boundaries and grouped dispositions; all6 adopted thread originals personally reread; no claim to have independently reread all raw search candidate excerpts."
+  },
+  "boundaries": [
+    "All commands read-only; no submit, prepare, export database mutation, or policy/tool changes.",
+    "Search returns are candidate locators; only full opened objects and personally read source files support substantive claims.",
+    "No web/Library access.",
+    "SHA/bytes and final package validation left to Main/Root."
+  ]
+}
