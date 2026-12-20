@@ -6,20 +6,20 @@
 
 ## 总判断
 
-当前 v2 有一个可发表潜力的窄核心，但还没有足够证据支持“发现了一个新的 PPA 机制”这一强叙事。最稳妥的定位是：
+当前 v2 已形成一个可发表的窄核心，并且新增的 surplus-paid 命题和非孤立零集见证使 anchor surplus 具备了条件性的机制地位。它仍没有足够证据支持“发现了一个对广泛 PPA 类普适的新机制”这一更强叙事。最稳妥的定位是：
 
 > **把一次完整 proximal secant 的最坏距离变化写成一个可实现的一维性能估计问题，并解出闭凸距离剖面的精确两支包络和相变阈值。**
 
-这个故事的数学价值来自三件事的组合：逐边的精确剖面恒等式、实际闭凸集合上的锐性实现、以及将 skew 信息保留在同一图查询中的定量比较。它目前更像一个 sharp certificate / performance-estimation 结果，尚未成为新的算法框架或普适的算子理论。
+这个故事的数学价值来自四件事的组合：逐边的精确剖面恒等式、实际闭凸集合上的锐性实现、由可验证 surplus 下界触发的严格 rate gain、以及将 skew 信息保留在同一图查询中的定量比较。它仍主要是一个 sharp certificate / performance-estimation 结果，尚未成为新的算法框架或普适的算子理论。
 
-原始 PPA 研究已经包含独立几何证书、真实残差复合、能量分支、有限长度接口和若干锐边界。`research/topics/common_structure/ppa_distance_profile.md` 也已经登记了同一 `H=q-\tau^2` 恒等式和两支阈值候选。因此，v2 的增量主要是把这些内容组织为一个完整的剖面对象，并将一项 skew-coupled VI 例子接到严格的同对象比较。若没有下面列出的新增结果，审稿人很容易把它判为精确重写和已知后端的重新包装。
+原始 PPA 研究已经包含独立几何证书、真实残差复合、能量分支、有限长度接口和若干锐边界。`research/topics/common_structure/ppa_distance_profile.md` 也已经登记了同一 `H=q-\tau^2` 恒等式和两支阈值候选。因此，v2 的增量现在包括完整剖面对象、严格 surplus-paid rate、非孤立零集上的曲率见证和 skew-coupled VI 的同对象比较。这些新增结果已明显降低“精确重写”的风险，但算子级 sharpness 与信息模型上的最优性仍未解决。
 
 ## 四个核心问题
 
 | 问题 | 当前判断 | 价值等级 | 需要怎样表述 |
 | --- | --- | --- | --- |
 | `H`-profile 是否足够新 | **部分新颖，独立定义不足以承重**。`q=d_S(y+\tau v)^2/\|v\|^2` 与 `H=q-\tau^2` 是自然的 secant 归一化。它把截距、支撑斜率和曲率放到一条函数上，确有统一读法。可是 `d_S^2` 的凸性、投影的 Bregman/Pythagorean 恒等式和原始 RLEB 的两支估计已经提供了大部分代数素材。 | 中等 | 说“sharp distance-profile performance estimation”，不要说“发现了一个普适的新 PPA 原理”。新颖性应落在锐的可实现极值定理和原始模型编译上。 |
-| anchor-switching surplus 是否是新机制 | **目前是有意义的解释，不是已证明的主机制**。`D=H(\lambda)-\lambda H'_-(\lambda)-H(0)` 的确等于 `\|y-p_x\|^2-d_S(y)^2`，并下界投影锚移动量。这给出了精确的账本项。可是主定理的两支界和阈值没有使用一个严格正的 `D` 下界，去掉 `D` 后仍可按支撑抛物线和 `q\ge0` 完成证明。因而当前稿只证明了“存在可解释的余量”，没有证明“锚切换产生新的收缩能力”。 | 偏低到中等 | 将其称为“anchor-motion surplus”或“exact surplus identity”。只有在新增严格增益定理后，才可称为 mechanism。 |
+| anchor-switching surplus 是否是新机制 | **已有条件性的机制证明，但不是普适机制**。`D=H(\lambda)-\lambda H'_-(\lambda)-H(0)` 的确等于 `\|y-p_x\|^2-d_S(y)^2`，并下界投影锚移动量。当前 v2 新增 `D\ge\delta Q` 时的 surplus-paid rate，且在 `S=\mathbb R\times\{0\}`、`F(u,n)=(n,n)` 上以 `\delta=1/4` 达到严格因子 `1/2`，而丢弃 `D` 只有 `1/\sqrt3`。因此 `D` 已从解释项升级为在可认证下界下的收缩贡献。限制是 `\delta` 仍是额外的原始模型假设，尚未证明对广泛算子类自动出现。 | 中等到较高 | 可以称为“surplus-paid rate mechanism”或“conditional anchor-motion mechanism”。不要写成所有 PPA 实例都自动获得的普适机制。 |
 | sharp threshold 是否改变理解 | **有清楚的几何解释，改变了最坏一步的分类，尚未改变算法理解**。阈值把 affine-subspace energy extremizer 与 cone/root extremizer 分开，并给出 `L=A/2` 的支切换。它说明单一标量估计不是 profile 类上的最坏界。`\kappa=0` 时它回到原始两支 RLEB/能量门，主要的新意在带切向曲率参数的统一相变图。 | 中等到较高 | 把它称为“uniform one-step phase transition”。不要把它写成某条轨道的必要收敛条件，也不要暗示它已经给出全局复杂度定律。 |
 | strict same-oracle rate 是否重要 | **对证书信息量有意义，对算法本身的意义有限**。`\rho_H<\rho_{sc}` 保留了 skew 正交项，且比较固定了同一个 `F,\lambda,S` 和图。可是非线性旋转 VI 的速率也可由直接矩阵范数恒等式得到，增益来自 skew 结构本身，不能归因于抽象 H 定理单独创造。26 对 48 是两个证明保证的迭代数，不是两个不同算法实际运行次数。 | 中等 | 说“same-oracle certificate improvement”或“information-preserving rate certificate”。若要主张现实收益，必须加入 oracle 成本、步长选择或内层求解成本的结果。 |
 
@@ -46,13 +46,13 @@ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D
 
 ### 当前不足
 
-`H` 的定义和恒等式本身属于低成本的自然构造。原始 PPA 已经有 `R01` 的平行四边形能量式、直接步长界和残差复合。当前 v2 没有证明以下任一件事：
+`H` 的定义和恒等式本身属于低成本的自然构造。原始 PPA 已经有 `R01` 的平行四边形能量式、直接步长界和残差复合。当前 v2 已在受控的三角退化族上把原始算子数据编译为正曲率和 `D/Q`，但仍没有证明以下更强的事实：
 
-- 从一个自然算子类的原始数据自动得到比已有证书更强的 `H` 曲率或斜率预算。
+- 对广泛自然算子类自动得到比已有证书更强的 `H` 曲率或斜率预算。
 - 由 `H` 计算出一个已有后端无法获得的可执行步长或停止规则。
 - 在相同信息预算下，`H` 的最坏包络严格优于最强的 scalar、weak-Minty 或 metric-subregular 证书。
 
-因此，H-profile 的发现性应放在“精确的几何坐标和可实现极值解”上，而不是放在符号本身。
+因此，H-profile 的发现性应放在“精确的几何坐标、可实现极值解和一个已编译的非孤立零集机制”上，而不是放在符号本身。
 
 ## 2. anchor-switching surplus 的判断
 
@@ -67,9 +67,9 @@ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D
 
 这确实记录了 proximal secant 两端最近锚的移动。它比只保留 `D\ge0` 更有解释力，尤其适合研究切向漂移和非孤立零集。对锥形 sharpness 见证，锚切换也是 root branch 达到等号的几何图像。
 
-### 为什么还不能称为新机制
+### 新增结果改变了判断
 
-当前 sharp theorem 的证明路径是支撑抛物线、`q\ge0`、截距界和斜率预算。它没有假设或利用
+当前 sharp theorem 的主两支包络仍可由支撑抛物线、`q\ge0`、截距界和斜率预算得到。新增命题进一步假设并利用
 
 \[
 D\ge \delta\,Q,
@@ -77,7 +77,7 @@ D\ge \delta\,Q,
 \quad\text{或任何同类的严格正下界}.
 \]
 
-因此，`D` 目前是一个精确解释项，不是造成严格改进的项。即使 `D=0` 的 affine 情形，主定理的大部分结论仍然成立。把“anchor switching surplus”放在标题或摘要中会超过现有证明承重能力。
+因此，`D` 现在确实能造成严格改进，但改进的适用范围由 `D\ge\delta Q` 的可认证性决定。非孤立零集见证和三角退化族表明该条件可以由原始算子几何编译出来，而非纯粹抽象假设。把“anchor switching surplus”写成条件性机制是有依据的，写成所有非单调 PPA 的自动收缩机制仍会超过现有证明承重能力。
 
 ## 3. sharp threshold 的价值
 
@@ -123,23 +123,23 @@ F(z)=(\mu+\beta\|z\|^2)z+\gamma Rz
 建议把全文核心故事压缩为以下四步。
 
 1. **问题**。标准 PPA 证书把 residual intercept、anchor slope 和 tangential movement 分别估计，导致 worst-case bound 过松，而且无法判断哪一种几何在临界处主导。
-2. **对象**。对一条完整 proximal secant 引入 `H`，得到无损的 secant decomposition。`D` 明确量化最近锚移动带来的 surplus。
+2. **对象**。对一条完整 proximal secant 引入 `H`，得到无损的 secant decomposition。`D` 明确量化最近锚移动带来的 surplus，并在 `D\ge\delta Q` 时转化为严格 rate gain。
 3. **答案**。在闭凸距离 profile 类上解出一个 sharp one-step performance-estimation problem。最坏情况有 energy branch 和 switching/root branch 两种极值，并在 `L=A/2` 发生相变。affine subspace 与 cone 构造证明这个包络不是代数松弛造成的。
-4. **验证**。在一个全域 nonlinear skew VI 上，原始模型数据可编译成完整 profile，保留 skew 正交信息后得到严格优于 scalar strong-monotonicity certificate 的收缩率。该应用说明 profile 是可承载方向信息的证书语言，未声称它替代所有模型专用分析。
+4. **验证**。在全域 nonlinear skew VI 和非孤立零集三角族上，原始模型数据可编译成完整 profile。保留 skew 或 anchor-motion 信息后得到严格优于 scalar strong-monotonicity certificate 的收缩率，并给出零集中的隐式选择律。该应用说明 profile 是可承载方向信息的证书语言，未声称它替代所有模型专用分析。
 
 这个故事能够吸引优化研究者的前提是把文章定位为“proximal performance estimation 与 sharp geometry”，并明确其输出是可审计的一步证书和证书比较。把它包装成统一非单调 PPA、自动覆盖或普适收敛机制，会削弱可信度。
 
 ## 6. 必须新增的数学结果
 
-### 硬性结果 A：让 anchor surplus 产生严格改进
+### 硬性结果 A：让 anchor surplus 产生严格改进（当前 v2 已部分完成）
 
-若保留“anchor-switching mechanism”作为核心词，必须证明一个带严格 surplus 的定理。一个可行目标是：给定共同 profile 类和一个可验证的
+若保留“anchor-switching mechanism”作为核心词，必须证明一个带严格 surplus 的定理。当前 v2 已给出一个可行版本：给定共同 profile 类和一个可验证的
 
 \[
 D\ge\delta Q \quad(\delta>0)
 \]
 
-或等价的锚移动下界，推导严格小于当前两支包络的距离比与新的 sharp threshold，并构造一个真实固定算子类达到该界。定理要说明 `\delta=0` 时退化为 v2 结果，`\delta>0` 时给出严格间隙。这会把解释项提升为机制。
+或等价的锚移动下界，surplus-paid 命题推导严格小于未记录 `D` 的 energy branch 的距离比，且非孤立零集 witness 达到该界。该结果说明 `\delta=0` 退化为旧 energy branch，`\delta>0` 给出严格间隙。仍建议把 `\delta` 的编译条件和适用算子类写成主定理，而不是只作为附录式附加命题。
 
 ### 硬性结果 B：把 sharpness 从剖面提升到原始算子类
 
@@ -164,9 +164,9 @@ D\ge\delta Q \quad(\delta>0)
 
 至少证明一个与实际算法相关的量，例如：在相同内层 resolvent 精度下，profile 证书允许的外层停止步数严格降低，或在固定目标精度下给出总图查询预算的严格下降。要计入获取 `F(y)`、求解 proximal 子问题、估计 `\mu,\gamma` 和误差容忍的成本。只有外层证书迭代数变化时，才可以把现实意义写成算法收益。
 
-### 建议结果 E：增加一个非径向自然模型
+### 建议结果 E：增加一个非径向自然模型（当前三角族已迈出一步）
 
-当前径向四次正则加旋转块是非常干净的验证例，但几何对称性使所有核心量都可直接展开。若要提升影响力，应增加一个非径向、非交换或受约束的 saddle/VI 类，其中 H-profile 编译仍能保留方向信息，而直接强单调/矩阵范数基线确实无法达到同一常数。该模型应给出解析定理，而不是只给数值实验。
+当前稿已加入带非孤立零集的三角族，并给出法向收缩、锚位移 surplus 和隐式选择律。这显著改善了非径向价值。若要进一步提升影响力，仍应增加一个非交换或受约束的 saddle/VI 类，其中 H-profile 编译保留方向信息，而直接强单调/矩阵范数基线确实无法达到同一常数。该模型应给出解析定理，而不是只给数值实验。
 
 ### 一个可直接检验的硬性 witness
 
@@ -193,9 +193,9 @@ H''(\tau)=-\frac{2\gamma^2}{M},
 在非单点零集上产生了 H-profile 独有的严格收益。它也会把当前只在
 `S=\{0\}` 上呈现的 skew 证书，连接到真正的 anchor/profile 几何。
 
-### 现有研究资产中的可回流路线
+### 当前主稿已经吸收的三角退化路线
 
-`research/ppa/deeper_discovery.md` 已提出一个可回流的三角退化 VI。它把
+当前主稿已吸收三角退化 VI。它把
 `S=\mathbb R^p\times\{0\}`、切向驱动 `Bz` 和正常 skew block 放在同一
 完整算子中，给出
 
@@ -208,8 +208,8 @@ H''(\tau)=-\frac{2\gamma^2}{M},
 隐式偏置。其标量特例 `F(u,n)=(\gamma n,\mu n)` 在
 `\mu=\gamma=\lambda=1` 时产生 `\kappa=1/2`、profile rate `1/2`，而
 丢弃曲率的同一 residual endpoint certificate 只有 `1/\sqrt3`。这正是
-把 `D` 从解释项提升为机制所需的方向。它目前尚未进入 v2 主稿，不能计入
-当前稿的已完成价值，只能作为最优先的回流候选。
+把 `D` 从解释项提升为条件机制的方向。需要注意，三角族仍是一个高度受控的
+模型，尚不能自动推广为一般算子类的机制。
 
 ## 7. 现实意义的准确边界
 
@@ -229,11 +229,11 @@ H''(\tau)=-\frac{2\gamma^2}{M},
 ### 当前不能承诺的结论
 
 - H-profile 已经是新的普适 PPA 机制。
-- anchor switching 已经导致了新的收敛能力。
+- anchor switching 对所有非单调 PPA 自动导致新的收敛能力。
 - `T_\kappa(L)` 是实际算法收敛的必要阈值。
 - 26 对 48 代表实际算法运行成本的改进。
 
 ### 建议裁决
 
-若按现稿范围投稿，价值判断应为 **有潜力的窄理论稿，需大修后重投**。最小可承重版本是把标题和主叙事改为 sharp proximal performance estimation，并完成硬性结果 A、B、C 中至少两项。若只能保留当前四层结果，则应删除“anchor-switching 新机制”和“超越常规 PPA”的表述，将论文定位为精确几何证书、锐性相变和一个 skew-aware sanity application。
+若按现稿范围投稿，价值判断应为 **有清晰窄核心、条件机制已成立，但仍需收紧算子级与信息级主张**。标题和主叙事应定位为 sharp proximal performance estimation with surplus-paid gains。硬性结果 A 已由当前 v2 部分完成，下一步最重要的是完成 B、C 中至少一项，最好给出自然算子类的 operator-level minimax sharpness 或固定信息模型下的 scalar-vs-profile minimax gap。若不补这些结果，应明确把 anchor switching 限定为可编译条件下的机制，把 same-oracle rate 限定为证书改进，而不是普适算法加速。
 
