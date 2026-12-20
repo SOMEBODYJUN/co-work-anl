@@ -310,10 +310,17 @@ async function mobileSessions() {
     creation = "owned";
     for (const edit of ["text", "attachment", "unchanged"]) {
       const before = messages.length;
+      const createdBefore = created.length;
+      const firstRead = page.waitForResponse(response => {
+        const id = created.at(-1)?.id;
+        return created.length > createdBefore && id && response.request().method() === "GET"
+          && new URL(response.url()).pathname.endsWith("/" + id);
+      });
       await page.getByRole("button", { name: "新对话", exact: true }).click();
       await composer.fill("等电脑退出后发送");
       await send.click();
       await reply.waitFor();
+      await firstRead;
       assert.ok(await send.isDisabled());
       if (edit === "text") await reply.fill("还在编辑的内容");
       else if (edit === "attachment") {
