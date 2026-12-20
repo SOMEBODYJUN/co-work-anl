@@ -176,7 +176,7 @@ The strict ordering is
 
     λ_H < λ_ang < λ_res.
 
-This is not an artificial isolated point. The Track 3 sharpness construction uses finite Fourier regularizers with the same fixed α,a,β and shows that the joint threshold is the worst-case threshold over the whole class. It also constructs graph edges approaching equality, so the gain is not a loose comparison caused by choosing an unusually easy orbit.
+This is not an artificial isolated point. The Track 3 sharpness construction for the broader gradient-bound class uses radial oscillatory penalties φ_i(s)=(a/ω_i)[1−cos(ω_i‖s‖²/2)] and constructs graph edges approaching equality. That construction certifies sharpness of the joint threshold for the broader class. The implementable linear-Fourier subclass used here does not need that sharpness claim for the strict same-oracle comparison, which already holds at the displayed parameter values.
 
 For a milder target r=0.9 on the same model, the thresholds are
 
@@ -217,7 +217,7 @@ A second reading is step-size safety. The H compiler certifies a 0.9 contraction
 - The affine H-profile is verified on every graph edge, rather than on one sampled orbit.
 - The skew-aware compiler gives a strict same-oracle step-size inequality against explicit residual-only and angle-only certificates.
 - The same proximal root solver has a strictly smaller contraction factor and therefore a lower certified inner oracle budget at the H step.
-- The Track 3 construction gives an independent sharpness route for the joint threshold over the finite-Fourier class.
+- The Track 3 radial-oscillatory construction gives an independent sharpness route for the joint threshold over the broader gradient-bound class.
 
 **Not established and should not be claimed**
 
