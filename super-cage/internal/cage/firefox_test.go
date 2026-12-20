@@ -157,7 +157,7 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 		}
 	}
 	control := strings.NewReplacer(
-		"/usr/bin/timeout 30 /usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
+		"/usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
 		"/usr/local/bin/cage-open", `"$TEST_FIREFOX_RETURN"`,
 		"/usr/local/share/cage-firefox/info.html", `"$TEST_FIREFOX_INFO"`,
 	).Replace(firefoxControl)
@@ -216,7 +216,7 @@ func TestFirefoxAuthorizationControlReusesRecentOAuthRequest(t *testing.T) {
 	}
 	control := strings.NewReplacer(
 		"/run/cage-firefox", dir,
-		"/usr/bin/timeout 30 /usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
+		"/usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
 	).Replace(firefoxControl)
 	run := func() {
 		t.Helper()

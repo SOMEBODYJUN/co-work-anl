@@ -76,7 +76,16 @@ case "${1:-}" in
         exit 0
       fi
     fi
-    /usr/bin/timeout 30 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1
+    /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1 &
+    opener_pid=$!
+    for _ in {1..20}; do
+      if ! kill -0 "$opener_pid" 2>/dev/null; then
+        if ! wait "$opener_pid"; then exit 1; fi
+        break
+      fi
+      sleep .05
+    done
+    disown "$opener_pid" 2>/dev/null || true
     if [[ "$url" != "file://$info_file" ]]; then
       printf '%s %s\n' "$digest" "$now" > "$marker"
       chmod 0600 "$marker"
