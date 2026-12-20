@@ -93,7 +93,7 @@ func TestDesktopCallbackFocusAfterHandoff(t *testing.T) {
 				}
 				// Use the socket listener's actual URL check. Only stand in for
 				// Firefox itself, so the desktop and listener must agree on routes.
-				receiver := strings.Replace(firefoxControl, "/usr/bin/timeout 12 /usr/bin/firefox-esr", `"$HOME/firefox"`, 1)
+				receiver := strings.Replace(firefoxControl, "/usr/bin/firefox-esr", `"$HOME/firefox"`, 1)
 				launcher := `#!/bin/sh
 test "$#" -eq 2 && test "$1" = --new-tab && test "$2" = "$CALLBACK_URL" && test "$FIREFOX_UNAVAILABLE" = false
 `

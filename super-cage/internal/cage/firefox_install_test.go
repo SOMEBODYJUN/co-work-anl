@@ -46,7 +46,7 @@ sudo() {
         *) exit 96 ;;
       esac ;;
     'APT_CONFIG=/test/apt.conf apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends --no-remove '*)
-      for package in firefox-esr firefox-esr-l10n-zh-cn dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat tigervnc-standalone-server tigervnc-tools openbox wmctrl libegl1; do
+      for package in firefox-esr firefox-esr-l10n-zh-cn dbus-x11 xdg-utils libglib2.0-bin x11-utils xauth socat tigervnc-standalone-server tigervnc-tools openbox wmctrl libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0; do
         [[ " $* " == *" $package "* ]] || { echo "missing $package"; exit 91; }
       done
       echo install

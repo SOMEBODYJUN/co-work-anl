@@ -470,19 +470,10 @@ if (!sessionStorage.getItem('refreshed')) {
                     try:
                         path, cookies = reports.get(timeout=25)
                     except queue.Empty:
-                        profile_paths = [str(path.parent) for path in browser_home.rglob('compatibility.ini')]
-                        profile_count = len(profile_paths)
-                        runtime_profiles = {}
-                        for name in ('browser-profile', 'browser-profile-name'):
-                            path = runtime / name
-                            if path.exists():
-                                runtime_profiles[name] = path.read_text().strip()
-                        profiles_ini = browser_home / '.mozilla/firefox/profiles.ini'
                         raise AssertionError(
-                            f'No JavaScript proof on {state} request. Initialized profiles={profile_count} {profile_paths}, '
+                            f'No JavaScript proof on {state} request. Initialized profiles={len(list(browser_home.rglob("compatibility.ini")))}, '
                             f'TLS outcomes={handshakes}, pending documents={documents.qsize()}, '
-                            f'session exit code={session.poll()}, runtime profiles={runtime_profiles}, '
-                            f'profiles.ini={profiles_ini.read_text() if profiles_ini.exists() else "missing"!r}') from None
+                            f'session exit code={session.poll()}') from None
                     initial = 'fresh' if state == 'first' else 'persisted'
                     assert path == f'/proof?secure=true&local=persisted&session=yes&state={state}&initial={initial}', path
                     assert 'fixture=kept' in cookies, cookies
