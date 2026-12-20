@@ -9,9 +9,11 @@
   Illustration plan
   Place: a fictional deep-space rescue corridor under a blue-black nebula.
   Time: one mission cycle, from launch to return-to-mothership.
-  Story: a 100-agent rescue swarm must disable three alien interference nodes
-  and restore an evacuation corridor. The original host accepts a detached
-  branch. H certifies the connected branch before command publication.
+  Story: alien interference buoys guard an evacuation corridor. They broadcast
+  spoofed clock ticks and delayed neighbor-state packets to nearby drones. The
+  resulting stale adjacency graph makes a detached candidate look locally valid.
+  The original host accepts that branch. H certifies the connected branch before
+  command publication and restores the rescue corridor.
   Palette: ink-black #050914, deep navy #0a1631, electric cyan #5ee7ff,
   coral #ff6b6b, violet #aa8cff, gold #ffd166, mint #57e3b1.
   Layers: starfield, nebula, 3D route grid, mothership, nodes, drones, beams,
@@ -27,7 +29,7 @@ body{overflow-x:hidden}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .brand{font:700 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
 h1{font-size:clamp(32px,5vw,74px);line-height:.94;letter-spacing:-.06em;margin:16px 0 10px;max-width:950px}
-.sub{max-width:800px;margin:0;color:#9fb6cc;line-height:1.5;font-size:16px}
+.sub{max-width:800px;margin:0;color:#9fb6cc;line-height:1.5;font-size:16px}.causal{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.causal span{border:1px solid #23476b;background:rgba(6,18,40,.75);color:#a9c5dd;border-radius:999px;padding:7px 10px;font:600 11px/1.2 "IBM Plex Mono",monospace}.causal b{color:#5ee7ff;margin-right:5px}
 .case{font:700 11px/1.5 "IBM Plex Mono",monospace;color:#6e8ca9;letter-spacing:.1em;text-align:right}
 .rule{height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:.45;margin:22px 0 18px}
 .stage{position:relative;border:1px solid #1c3b64;background:radial-gradient(circle at 50% 15%,#142b55 0,#071124 48%,#050914 100%);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45)}
@@ -51,7 +53,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
 <body>
 <main class="page">
 <header class="top">
-  <div><div class="brand">ORBITAL RESCUE SYSTEMS · FIELD LAB</div><h1>H-认证：让蜂群穿过星际干扰区。</h1><p class="sub">同一个 host、同一条航道、同一支救援蜂群。左侧接受局部可行但全局断裂的分支，右侧在执行前完成 H 认证，关闭三个干扰节点并返回母舰。</p></div>
+  <div><div class="brand">ORBITAL RESCUE SYSTEMS · FIELD LAB</div><h1>H-认证：穿过伪时钟干扰区。</h1><p class="sub">外星干扰浮标向邻近无人机广播伪造时钟和延迟邻居状态。编队看到的通信图变旧，host 可能接受一个局部残差合格、全局会断裂的候选根。H 在命令发布前检查这条分支。</p><div class="causal"><span><b>干扰源</b> 浮标广播伪时钟</span><span><b>受影响</b> 邻接图与候选根</span><span><b>任务后果</b> 航道失联与搜救失败</span></div></div>
   <div class="case">MISSION 09<br>FICTIONAL GAME DEMO<br>100 AGENTS</div>
 </header>
 <div class="rule"></div>
@@ -65,7 +67,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
     </div>
   </div>
 </section>
-<section class="bottom"><div class="controls"><button id="play">暂停</button><button id="restart">重新出击</button><label for="speed">速度</label><input id="speed" type="range" min=".4" max="2.4" step=".1" value="1"/><span class="speed" id="speedLabel">1.0×</span></div><div class="note">虚构游戏化展示。它表现的是“候选根 → 全局分支 → 任务后果”的机制链，不是现实武器控制界面。</div></section>
+<section class="bottom"><div class="controls"><button id="play">暂停</button><button id="restart">重新出击</button><label for="speed">速度</label><input id="speed" type="range" min=".4" max="2.4" step=".1" value="1"/><span class="speed" id="speedLabel">1.0×</span></div><div class="note">虚构游戏化展示。浮标只负责伪时钟与延迟包干扰，任务是恢复救援航道，不包含现实武器操作。</div></section>
 <footer class="footer"><span>ORBITAL RESCUE / BRANCH CERTIFICATION</span><span>THE HOST FLIES THE MISSION · H CERTIFIES THE BRANCH</span></footer>
 </main>
 <script>
@@ -98,7 +100,40 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
   function glowCircle(x,y,r,color,alpha=1) { const g=ctx.createRadialGradient(x,y,0,x,y,r*2.6);g.addColorStop(0,color);g.addColorStop(.28,color);g.addColorStop(1,'transparent');ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.6,0,Math.PI*2);ctx.fill();ctx.restore(); }
   function drawStarfield(t) { ctx.fillStyle='#050914';ctx.fillRect(0,0,W,H); const neb=ctx.createRadialGradient(W*.52,H*.2,20,W*.52,H*.2,650);neb.addColorStop(0,'rgba(74,126,216,.2)');neb.addColorStop(.45,'rgba(72,55,155,.08)');neb.addColorStop(1,'transparent');ctx.fillStyle=neb;ctx.fillRect(0,0,W,H); stars.forEach((s,i)=>{const x=(s.x+(t*9*s.z))%W;ctx.fillStyle=`rgba(180,224,255,${.2+s.z*.65})`;ctx.beginPath();ctx.arc(x,s.y,s.r,0,Math.PI*2);ctx.fill();}); }
   function drawGrid(side) { for(let z=0;z<=36;z+=4) projectLine({x:-11,y:-2,z:z},{x:11,y:-2,z:z},side,colors.grid,1,.35); for(let x=-12;x<=12;x+=4) projectLine({x,y:-2,z:0},{x,y:-2,z:36},side,colors.grid,1,.35); }
-  function drawMothership(side) { const p=perspective({x:0,y:0,z:-4},side), s=p.s*.035; ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.fillStyle='#b7d4ed';ctx.strokeStyle=colors.cyan;ctx.lineWidth=2/s;ctx.beginPath();ctx.moveTo(-150,0);ctx.lineTo(-40,-42);ctx.lineTo(120,-24);ctx.lineTo(165,0);ctx.lineTo(120,24);ctx.lineTo(-40,42);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#355a84';ctx.beginPath();ctx.moveTo(-35,-28);ctx.lineTo(65,-13);ctx.lineTo(85,0);ctx.lineTo(65,13);ctx.lineTo(-35,28);ctx.closePath();ctx.fill();ctx.strokeStyle=colors.gold;ctx.stroke();ctx.restore(); }
+  function drawMothership(side) {
+    const p = perspective({x:0,y:0,z:-4}, side), s = p.s * .035;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.scale(s,s);
+    ctx.shadowBlur = 22; ctx.shadowColor = colors.cyan;
+    ctx.fillStyle = '#c4e3f5'; ctx.strokeStyle = colors.cyan; ctx.lineWidth = 2/s;
+    ctx.beginPath(); ctx.moveTo(-150,0); ctx.lineTo(-40,-42); ctx.lineTo(120,-24); ctx.lineTo(165,0); ctx.lineTo(120,24); ctx.lineTo(-40,42); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#355a84';
+    ctx.beginPath(); ctx.moveTo(-35,-28); ctx.lineTo(65,-13); ctx.lineTo(85,0); ctx.lineTo(65,13); ctx.lineTo(-35,28); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = colors.gold; ctx.stroke();
+    [-115,-78].forEach((x, i) => { ctx.fillStyle = i ? '#7df1ff' : '#ffd166'; ctx.beginPath(); ctx.arc(x,0,8,0,Math.PI*2); ctx.fill(); });
+    ctx.fillStyle = '#1e4673'; ctx.beginPath(); ctx.moveTo(116,-20);ctx.lineTo(170,-10);ctx.lineTo(188,0);ctx.lineTo(170,10);ctx.lineTo(116,20);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.restore();
+  }
+  function drawInterferenceBuoy(node, side, t, mode) {
+    const active = mode === 'base' || t < .78;
+    const p = perspective({x:node.x, y:node.y + 3.2, z:node.z - .6}, side);
+    const r = Math.max(8, p.s * .24);
+    const tone = mode === 'base' ? colors.coral : colors.violet;
+    glowCircle(p.x, p.y, r, tone, active ? .5 : .18);
+    ctx.save(); ctx.translate(p.x,p.y); ctx.strokeStyle=tone; ctx.fillStyle='#111b3b'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,-r*1.3);ctx.lineTo(r*.78,0);ctx.lineTo(0,r*1.3);ctx.lineTo(-r*.78,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle=colors.gold; ctx.beginPath();ctx.moveTo(0,-r*1.3);ctx.lineTo(0,-r*2.0);ctx.stroke();
+    ctx.fillStyle=colors.gold;ctx.beginPath();ctx.arc(0,-r*2.05,r*.12,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=tone;ctx.globalAlpha=active?.5:.15;[1.5,2.15,2.8].forEach(k=>{ctx.beginPath();ctx.arc(0,0,r*k,-Math.PI*.88,-Math.PI*.12);ctx.stroke();});
+    ctx.fillStyle=active?colors.gold:'#8ba8c5';ctx.font=`700 ${Math.max(8,r*.48)}px IBM Plex Mono, monospace`;ctx.fillText('CLK',-r*.72,r*.18);ctx.restore();
+    if (active) {
+      for(let j=0;j<4;j++){const u=(t*2.2+j*.23)%1;const q=perspective({x:node.x+(u-.5)*2.2,y:node.y+1.8+(u*1.1),z:node.z-1.5-u*2},side);glowCircle(q.x,q.y,Math.max(2,q.s*.045),tone,.6);}
+    }
+  }
+  function drawInterferencePacketLabel(node, side, mode, t) {
+    if (t < .22 || t > .58) return;
+    const p = perspective({x:node.x+1.3,y:node.y+3.8,z:node.z-.8},side);
+    ctx.save();ctx.font='700 11px IBM Plex Mono, monospace';ctx.fillStyle=mode==='base'?colors.coral:colors.mint;ctx.fillText(mode==='base'?'CLOCK SPOOF + 180ms':'H CHECKS GRAPH AGE',p.x,p.y);ctx.restore();
+  }
   function drawNode(node,side,t,active) { const p=perspective(node,side), r=17*p.s/10; glowCircle(p.x,p.y,r,active?colors.coral:colors.mint,active?.62:.35); ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.35);ctx.fillStyle=active?'#ff536d':'#3fdfae';ctx.strokeStyle=active?colors.coral:colors.mint;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.72,0);ctx.lineTo(0,r);ctx.lineTo(-r*.72,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=active?'#ffd166':'#eaf6ff';ctx.beginPath();ctx.arc(0,0,r*.24,0,Math.PI*2);ctx.fill();ctx.restore(); }
   function drawBeam(a,b,side,color,alpha) { const pa=perspective(a,side),pb=perspective(b,side);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=5;ctx.shadowBlur=18;ctx.shadowColor=color;ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.restore(); }
   function drawDrone(p,side,color,dim=false) { const q=perspective(p,side), r=Math.max(2.8,q.s*.017);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(p.y,p.x+1)*.2);ctx.globalAlpha=dim?.24:1;ctx.shadowBlur=12;ctx.shadowColor=color;ctx.fillStyle=color;ctx.strokeStyle=colors.paper;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(r*1.5,0);ctx.lineTo(-r*.9,-r*.75);ctx.lineTo(-r*.55,0);ctx.lineTo(-r*.9,r*.75);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#c4f7ff';ctx.beginPath();ctx.arc(-r*.15,0,r*.2,0,Math.PI*2);ctx.fill();ctx.restore(); }
@@ -109,7 +144,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
     const center=routePoint(rootT,side);
     const pathColor=mode==='h'?colors.mint:colors.coral;
     const route=[{x:0,y:0,z:-4},{x:0,y:0,z:8},{x:2,y:1,z:19},{x:0,y:0,z:28}]; for(let i=0;i<route.length-1;i++)projectLine(route[i],route[i+1],side,pathColor,2,.45);
-    nodePositions.forEach((n,i)=>drawNode(n,side,t,(mode==='h'?!(complete&&i<3):!(t>.66&&i===0))));
+    nodePositions.forEach((n,i)=>{drawInterferenceBuoy(n,side,t,mode);drawInterferencePacketLabel(n,side,mode,t);drawNode(n,side,t,(mode==='h'?!(complete&&i<3):!(t>.66&&i===0)));});
     const pts=[];
     drones.forEach((d,i)=>{let p={x:center.x+d.x*.52,y:center.y+d.y*.45,z:center.z+d.z};if(mode==='base'&&ambiguity){const u=Math.min(1,Math.max(0,(t-.32)/.17));const sign=i<drones.length/2?-1:1;p.x+=sign*7*u;p.y+=sign*2.2*u;p.z+=sign*1.2*u;}if(mode==='base'&&failure){p.x+=(i<drones.length/2?-5:5);p.y+=(i<drones.length/2?1.4:-1.4);p.z-=Math.min(8,(t-.46)*24);}if(mode==='h'&&complete){const u=Math.min(1,Math.max(0,(t-.78)/.22));p.x*=1-u;p.y*=1-u;p.z=28*(1-u)+(-4)*u;}pts.push(p);drawDrone(p,side,mode==='h'?colors.cyan:colors.coral,mode==='base'&&failure&&i%7===0);});
     for(let i=0;i<pts.length-3;i+=3){if(mode==='base'&&failure&&i>pts.length/2)continue;projectLine(pts[i],pts[i+3],side,mode==='h'?colors.cyan:colors.coral,1,.25);}
