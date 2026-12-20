@@ -589,3 +589,104 @@
 
 这给出一个 (S\ne\{0\})、(H) 非 affine、曲率 surplus 真实支付切向 last-iterate 偏置的完整端到端见证。
 
+---
+
+## 9. Surplus 作为严格的一步改进，而非只作解释
+
+下面是一个直接从 secant 恒等式推出的附加命题。它不宣称所有 profile 都有正的 (delta)，只说明一旦原始模型能认证这个下界，(D) 就会严格改善原先丢弃 surplus 的 energy branch。
+
+### 命题 B（surplus-paid energy branch）
+
+在闭凸 (S) 上，设一个完整图边满足
+
+\[
+ d_S(y)\le \ell\|v\|,
+ \qquad
+ m=H'_{-}(\lambda)\ge-\frac{2\sigma Q}{\lambda},
+ \qquad
+ D\ge\delta Q,
+ \tag{B-data}
+\]
+
+其中 (Q=H(\lambda)+\lambda^2=t^2/\|v\|^2)，(sigma\ge0)、(delta\ge0)。令 (L=ell/\lambda)，并假设 profile 类非空。若 (1+2\sigma-\delta\ge0)，则每条这样的边满足
+
+\[
+ \boxed{
+ \frac{d_S(y)}{d_S(x)}
+ \le
+ L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}}.
+ }
+ \tag{B-bound}
+\]
+
+当 (delta>0) 时，该上界严格小于不记录 (D) 的同一 energy estimate
+
+\[
+ L\sqrt{\frac{1+2\sigma}{1+L^2}}.
+ \tag{B-baseline}
+\]
+
+若同时有 (H+\kappa\tau^2) 凹，则还可以取它与现有 energy branch 的最小值：
+
+\[
+ \frac{d_S(y)}{d_S(x)}
+ \le
+ Lmin\left{
+ \sqrt{\frac{1+2\sigma-\delta}{1+L^2}},
+ \sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}
+ \right\}.
+ \tag{B-combined}
+\]
+
+这里的 (delta) 是同一图边的真实 surplus 比率，不是另加一个抽象误差常数。原始模型若给出
+
+\[
+ D_y/Q_y
+ =\frac{\|P_Sx-P_Sy\|^2}{d_S(x)^2}
+ \ge\delta,
+ \tag{B-compile}
+\]
+
+就可以直接调用 (B-bound)。
+
+**证明。** 由精确分解
+
+\[
+ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D,
+ \qquad a=d_S(y),quad s=\lambda\|v\|,
+ \]
+
+和 (B-data)，有
+
+\[
+ t^2-a^2
+ \ge s^2-2\sigma t^2+\delta t^2.
+\]
+
+所以 (a^2+s^2\le(1+2\sigma-delta)t^2)。残差界 (a\le Ls) 给出
+
+\[
+ a^2+s^2\ge a^2(1+L^{-2}),
+ \]
+
+合并即得 (B-bound)。若 (delta>0)，根号中的分子严格下降。第二项由原强凹 profile 的 energy branch 直接给出，取最小即得 (B-combined)。证毕。
+
+### 单位退化 VI 中的 sharpness
+
+对第8节的单位例 (F(u,n)=(n,n))、(lambda=1)，每条非驻定边都有
+
+\[
+ \frac{D}{Q}
+ =\frac{\lambda^2\gamma^2}{(1+\lambda\mu)^2}
+ =\frac14,
+ \qquad L=\frac1{\sqrt2},qquad \sigma=0.
+\]
+
+因此 (B-bound) 给出
+
+\[
+ L\sqrt{\frac{1-1/4}{1+1/2}}=\frac12.
+\]
+
+由显式 resolvent (NVI-T)，实际比率恒为 (1/2)，故该 surplus-paid branch 在这个完整模型族上取等。若只保留 (L) 而把 (D) 丢掉，得到的同一分支是 (1/\sqrt3)。这说明在至少一个 (S\ne\{0\}) 的全域 VI 上，anchor surplus 不是叙事性余项，而是一个可认证且达到真实比率的严格改进项。
+
