@@ -105,7 +105,7 @@ class TestPacket(unittest.TestCase):
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
         self.assertIn("必须在形成判断前打开并完整读取", context)
         self.assertIn("input/categories_index.json", context)
-        self.assertIn("先用 categories_index.json 路由", context)
+        self.assertIn("完整打开 input/categories_index.json", context)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
             "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],
@@ -229,6 +229,17 @@ class TestPacket(unittest.TestCase):
         previous_control = next(r for r in result["control_files"]
                                 if r["run_relative_path"] == "input/pilot_previous.json")
         self.assertFalse(previous_control["inline"])
+
+    def test_formal_review_rejects_in_progress_research(self):
+        run = self.prepare_pilot("formal-progress")
+        inputs = k.load(run / "input.json")
+        inputs["kind"] = "article"
+        inputs["base"] = 0
+        k.save(run / "input.json", inputs)
+        (run / "research.md").write_text("# checkpoint\n<!-- research-in-progress -->\n")
+        with self.assertRaisesRegex(ValueError, "still marked in-progress"):
+            self.build(run, "review", "formal")
+        self.assertFalse((run / "packets/review").exists())
 
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()

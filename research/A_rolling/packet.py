@@ -150,10 +150,15 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         raise FileNotFoundError(run / "input")
     if not db.is_file():
         raise FileNotFoundError(f"Research database is missing; provide --db: {db}")
+    research_artifact = run / "research.md"
     if role == "review" and (
-        not (run / "research.md").is_file() or not read_text(run / "research.md").strip()
+        not research_artifact.is_file() or not read_text(research_artifact).strip()
     ):
         raise FileNotFoundError("Review dispatch requires completed, nonempty research.md")
+    if role == "review" and stage in {"formal", "synthesis"}:
+        research_text = read_text(research_artifact)
+        if "<!-- research-in-progress -->" in research_text:
+            raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
 
     common_prompt = module_root / "prompts/common.md"
     role_prompt = prompt_path(stage, role, module_root)

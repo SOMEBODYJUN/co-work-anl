@@ -557,6 +557,7 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
             rr=version(c,"reports",ref)
             (out/"input"/"reports"/f"{i:03d}.md").write_text(f"Report {ref}\n\n"+rr["body"],encoding="utf-8")
     save(out/"input"/"categories.json",categories(c))
+    save(out/"input"/"categories_index.json",category_index(c))
     last_article=one(c,"SELECT seq,thread,handoff,changes FROM rounds WHERE kind='article' ORDER BY seq DESC LIMIT 1")
     if last_article:
         for key in ("handoff","changes"):last_article[key]=json.loads(last_article[key])
