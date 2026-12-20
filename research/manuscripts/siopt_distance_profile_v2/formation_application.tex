@@ -110,7 +110,31 @@ The second baseline is a residual-only implicit solver. It accepts any candidate
 \]
 For the velocity-alignment model, the detached root has residual zero, so this rule accepts it whenever it accepts the connected root. For the compactly supported potential witness, the same input has two roots with residuals below $2.1\times10^{-16}$ and both roots have true operator residual zero. No stopping rule based only on the proximal-equation residual can distinguish these two roots. The additional work-ball, graph, and H-profile tests supply information that the scalar residual does not contain.
 
+Existing engineering controllers provide a different baseline. Distributed MPC combines formation objectives, obstacle constraints, and connectivity constraints through a finite-horizon optimization, and has been validated on quadcopters. Nonsmooth control-barrier designs use algebraic connectivity as a forward-invariance constraint for an optimization-based controller \cite{OngCapelliSabattiniCortes2023}. These methods return a feasible control input for the current state. The profile layer is complementary: it validates an implicit root after the controller or inner solver has produced it. The measurable comparison is therefore branch mis-selection rate, rejected or restarted inner solves, connected-work-tube occupancy, cumulative pose drift, and CPU or communication cost. The present manuscript proves the branch certificate and deterministic replay. It does not claim a hardware cost reduction before those metrics are measured on a robot platform.
+
 The comparison therefore identifies the concrete advantage. Explicit Euler pays a conservative one-step motion cap. Residual-only implicit solving pays no algebraic residual but has no physical branch guarantee. The profile certificate retains the implicit step while adding a verifiable connected-branch condition and a cumulative pose-drift budget. Companies may already implement variants of step clipping, graph repair, or continuation. The contribution here is a theorem-level interface that certifies when those choices preserve the intended branch and quantifies the position budget spent by each accepted step.
+
+\subsection{Integration with existing MPC and safety layers}\label{sec:formation-integration}
+
+The proposed certificate is intended as a low-intrusion root validator, not as a replacement for a production MPC or a control-barrier-function layer. Distributed MPC already supplies nominal velocities and can encode formation, obstacle, and connectivity constraints, including in real quadrotor experiments \cite{VargasBecerraHayet2022}. The profile layer receives the candidate produced by that controller and checks whether the candidate is the intended implicit root.
+
+The online interface is
+\[
+ (x^k,y^k,h,L(q^k),R,g,\theta)
+ \longmapsto
+ (\mathrm{accept/reject},\ r_{\rm prox},\ c_{\rm graph},\ \Delta_k,\ B_k),
+\]
+where $r_{\rm prox}$ is the velocity-equation residual, $c_{\rm graph}$ is the connectivity margin, $\Delta_k=h\|p^k\|$ is the position displacement, and $B_k$ is the accumulated drift budget. The candidate is accepted when it is in the work ball, the graph is connected, and
+\[
+ r_{\rm prox}\le\theta hg\|p^k\|,
+ \qquad
+ B_k+\Delta_k<R_{\rm margin}.
+\]
+The extra computation is one sparse graph/Laplacian scan and one drift update, with cost $O(|E|d+Nd)$ after the candidate has been produced. If the test fails, the existing stack can reduce $h$, warm-start a continuation solve from the previous accepted root, or invoke its original safety fallback.
+
+This integration creates an engineering comparison that can be measured without replacing the controller. On identical ROS/Gazebo or hardware runs, report accepted-step rate, detached-root rejection rate, solver retries, fallback or emergency-stop count, communication disconnects, maximum certified $h$, inner linear-solve count, cumulative pose drift, and CPU time. The economic value is a reduction in branch-induced restarts, manual recovery, conservative emergency stops, and unnecessary MPC re-solves. The present paper proves the certificate and deterministic replays. It does not claim a hardware cost reduction before this A/B experiment is run.
+
+The validator has a specific boundary. If a production MPC already includes an explicit branch identifier, a connected-component invariant, and an accumulated pose-drift constraint, then it already contains the information supplied by the profile layer. The gain applies to systems whose candidate solver enforces local feasibility or residual tolerance but does not certify which complete implicit root was selected.
 
 \subsection{A true-zero disconnected branch witness}\label{sec:formation-true-zero}
 
