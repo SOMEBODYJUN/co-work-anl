@@ -64,6 +64,14 @@ a^2+s^2\le (1+2\sigma-\delta)t^2,
 2. 在加上该约束后，新的 `D` 敏感常数仍是最坏值；
 3. affine-subspace 或 cone equality construction 能同时满足给定 `\delta`。
 
+需要把比较基线写清楚。当前命题的严格不等式是相对于丢弃 `D` 且取 `\kappa=0` 的标量 energy branch。若比较同一 `\kappa` 下主定理已有的 curvature-aware branch，则需要
+
+\[
+\delta>\frac{(1+2\sigma)\kappa}{1+\kappa+L^2}
+\]
+
+才有严格改进；未满足该条件时，surplus-paid branch 可能与 `e_{L,\kappa}(\sigma)` 相等。稿件中的 `F(u,n)=(n,n)` witness 恰好满足 `L^2=1/2`, `\sigma=0`, `\kappa=1/2`, `\delta=1/4`，两支都给出 `1/2`。因此这个 witness 证明了相对于 uncurved scalar certificate 的真实收益，但没有证明 surplus 超越同一 `H` profile 已经提供的 curvature-aware energy branch。
+
 所以摘要、标题、贡献列表中不要写 “sharp D-sensitive rate” 或 “optimal use of the surplus”。可以写：
 
 > A positive lower margin on the exact surplus yields an explicitly quantified strict improvement of the energy branch. The improvement is attained by the displayed nonisolated witness; sharpness over every fixed-surplus subclass is left outside the claim.
