@@ -1,0 +1,43 @@
+{
+  "run": "K000063",
+  "role": "research",
+  "stage": "formal",
+  "status": "stopped_for_diagnostics",
+  "repo": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "run_root": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063",
+  "packet_context": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/packets/research/context.md",
+  "packet_output": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/packets/research",
+  "database": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/knowledge.sqlite",
+  "initial_cwd": "/workspace/scratch/62ceebf04f1f",
+  "first_write_cwd": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "initial_research_state": {
+    "file": "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/research.md",
+    "bootstrap_marker_count": 1,
+    "complete_marker_count": 0,
+    "bootstrap_marker": "<!-- research-in-progress -->",
+    "bootstrap_text": "Main 已为本轮建立可恢复检查点。Research seat 仍需立即核对 packet、原文和输入，随后分阶段追加；当前任务：WE-16F7005FA8"
+  },
+  "first_write_command": ": > /workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/research.md; then cat >> the same absolute path with replacement stage text",
+  "first_write_effect": "Truncated the Main bootstrap checkpoint and appended text containing no status marker.",
+  "post_write_state_at_stop": {
+    "research_file_bytes": 751,
+    "research_file_lines": 9,
+    "in_progress_marker_count": 0,
+    "complete_marker_count": 0
+  },
+  "root_cause": "The checkpoint-preservation rule was violated by truncating research.md before staged appends. The in-progress marker was removed and no terminal marker was yet validly added.",
+  "impact": [
+    "The recoverable in-progress state was lost.",
+    "The file was markerless at stop.",
+    "No database, packet, or Git change was made by this trace."
+  ],
+  "non_modifications": [
+    "research/A_rolling/state/rounds/K000063/packets",
+    "research/A_rolling/state/knowledge.sqlite",
+    "Git history"
+  ],
+  "diagnostic_files": [
+    "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/diagnostics/root_cause.md",
+    "/workspace/scratch/62ceebf04f1f/co-work-college/research/A_rolling/state/rounds/K000063/diagnostics/root_cause.json"
+  ]
+}
