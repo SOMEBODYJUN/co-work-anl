@@ -1146,16 +1146,34 @@
       "thread": "WE-0E3B7AD77D",
       "seat": {
         "research_initial": "/root/main_70_runner/k61_research (stopped before checkpoint)",
-        "research_retry": "/root/main_70_runner/k61_research_retry (stopped: bootstrap-only no progress)",
-        "review": null
+        "research_retry": "/root/main_70_runner/k61_research_retry (stopped bootstrap-only)",
+        "research_fresh": "/root/main_70_runner/k61_research_fresh (stopped no-write)",
+        "research_direct": "/root/k61_research_direct",
+        "review_direct": "/root/main_70_runner/k61_review_direct"
       },
       "artifact": {
         "run": "research/A_rolling/state/rounds/K000061",
         "packet_research": "research/A_rolling/state/rounds/K000061/packets/research/context.md",
-        "bootstrap_research": {
+        "packet_review": "research/A_rolling/state/rounds/K000061/packets/review/context.md",
+        "research": {
           "file": "research/A_rolling/state/rounds/K000061/research.md",
-          "bytes": 228,
-          "sha256": "06e05a878974aa842468ab690b6fd3de77c28fefdfd4717fface0b89dd924b79"
+          "bytes": 15748,
+          "sha256": "13496295400df90fe03a1f966812bf984ade3583a04963579633624f292c841f"
+        },
+        "review": {
+          "file": "research/A_rolling/state/rounds/K000061/review.md",
+          "bytes": 12542,
+          "sha256": "645ded38637ba1bd9d9d4255fa8617f48600ded0fd1cf09e2158bbf6276909b6"
+        },
+        "decision": {
+          "file": "research/A_rolling/state/rounds/K000061/decision.json",
+          "bytes": 5858,
+          "sha256": "68f75a2db3b8212a3b78c12b70f591f91a280bc029d8b4612604eb16291dfb29"
+        },
+        "receipt": {
+          "file": "research/A_rolling/state/rounds/K000061/receipt.json",
+          "bytes": 2631,
+          "sha256": "481a18e50f3f35db5527f798c4c6b0537d4e8806007b78c26db8fd4e475d7f25"
         },
         "diagnostic_initial": {
           "file": "research/A_rolling/state/rounds/K000061/diagnostics/root_cause.md",
@@ -1167,25 +1185,36 @@
           "bytes": 1856,
           "sha256": "0cddab208fae248bc3b3c55e43f5eef1fcacecd94ff2951e2d1a50aa7c272b41"
         },
-        "diagnostic_retry_json": {
-          "file": "research/A_rolling/state/rounds/K000061/diagnostics/retry_no_progress.json",
-          "bytes": 649,
-          "sha256": "5eba9534dcaeed48839766cd9a924f245c7f2a8c67605501688139be54f0afa7"
+        "diagnostic_fresh": {
+          "file": "research/A_rolling/state/rounds/K000061/diagnostics/fresh_startup.md",
+          "bytes": 1104,
+          "sha256": "ab4845f760aa90f551222efd892d3fa1302005081812cd2eddbafb776e5bcb4d"
         }
       },
-      "status": "stopped_before_research",
-      "anomaly": "Initial seat delayed checkpoint and was stopped. Fresh retry had valid regenerated packet and Main bootstrap but produced no staged Research write for >=180s, so interrupted. No Review/decision/commit.",
+      "status": "committed_after_direct_retry",
+      "anomaly": "Three main-runner seats failed to produce Research output, including one valid-packet no-write startup failure. Root direct seat then produced substantive Research. Review and commit succeeded. All startup diagnostics preserved.",
       "metadata": {
         "kind": "article",
         "phase": "formal",
         "base": 60,
         "seq": 61,
-        "completed_articles": 59
+        "promotion_audit_exact": true,
+        "research_candidate_ids": [
+          "K000061-heu-network-discipline-report-and-recommendation-rumor-open"
+        ],
+        "audit_ids": [
+          "K000061-heu-network-discipline-report-and-recommendation-rumor-open"
+        ],
+        "marker_counts": {
+          "research_in_progress": 0,
+          "research_complete": 1
+        },
+        "completed_articles": 60
       },
-      "recorded_utc": "2026-12-20T22:54:48.548796+00:00"
+      "recorded_utc": "2026-12-20T23:07:52.984271+00:00"
     }
   ],
-  "last_seq": 60,
-  "completed_articles": 59,
-  "updated_utc": "2026-12-20T22:54:48.548810+00:00"
+  "last_seq": 61,
+  "completed_articles": 60,
+  "updated_utc": "2026-12-20T23:07:52.984307+00:00"
 }
