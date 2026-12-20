@@ -111,7 +111,7 @@ H(\tau)=\frac{1+2g\tau}{g^2+\gamma^2}.
 A_\lambda=((1+\lambda\mu)I+\lambda\gamma R),\qquad
 A_\lambda^{\mathsf T}A_\lambda=((1+\lambda\mu)^2+(\lambda\gamma)^2)I.
 \]
-所以 \(\rhoho_H=\|A_\lambda^{-1}\|\) 是一个两行线性代数计算，完全不需要 H-profile。\(\beta>0\) 时最坏常数在 \(\|y\|\downarrow0\) 处退化到同一个线性模型。若要保留该应用，应推广到非径向强凸项并控制 skew 与 Hessian 的交叉项，或证明 \(\beta\) 在一个实例族上带来严格的全局复杂度收益。
+所以 \(\rho_H=\|A_\lambda^{-1}\|\) 是一个两行线性代数计算，完全不需要 H-profile。\(\beta>0\) 时最坏常数在 \(\|y\|\downarrow0\) 处退化到同一个线性模型。若要保留该应用，应推广到非径向强凸项并控制 skew 与 Hessian 的交叉项，或证明 \(\beta\) 在一个实例族上带来严格的全局复杂度收益。
 
 此外，较小的 \(\lambda_{\rm joint}\) 本身不是优化收益。PPA 的收缩率可能随步长增大而改善，内层线性求解成本也可能随步长变化。必须比较达到同一误差所需的总 operator calls 或线性求解成本，而不能把“允许更小步长”直接称为加速。
 
@@ -248,3 +248,8 @@ d_S(x^{k+1})\le\rho_k d_S(x^k),
 ## 8. 最终编辑建议
 
 如果无法完成 6.1 至少一项和 6.3 或 6.4 其中一项，应把稿件定位为“proximal graph distance profiles 的几何引理”，删除 SIOPT 优化贡献叙事，并承认 skew 应用是独立的谱计算。若完成非平凡零集编译、标量 oracle lower bound 和一个可执行多步复杂度界，论文才有理由从“正确但增量”升级为“优化上可识别的新证书”。
+
+
+## Post-audit update
+
+The profile-level same-curvature blocker in §6 is now closed by the convex-cone witness in the SIOpt v2 manuscript. With \(L=3/20\), \(\kappa=7/16\), \(\sigma=5\), and \(\delta=295/64\), the surplus branch is \(3/8\), strictly below both the curvature-aware energy branch and the switching-anchor branch at the same positive \(\kappa\). This closes the profile-level information-gain objection. It does not establish a uniform operator-wide lower bound \(D\ge\delta Q\) for an entire fixed-surplus class, nor an end-to-end oracle-complexity theorem. Those remain explicit scope limits in the manuscript.
