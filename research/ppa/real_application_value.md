@@ -206,7 +206,7 @@ For an inner relative tolerance 10⁻⁶, the elementary contraction bound requi
 
 For an outer target d(x⁺,S)≤0.9d(x,S), reducing d₀=1 to 10⁻⁸ takes 175 certified outer steps for each front end. The skew-aware compiler therefore improves the oracle budget through the inner solves while retaining the same target outer factor. The nominal inner-call totals are 5425, 6125, and 6475 in this normalized calculation. They should be reported as an implementation implication of the contraction certificate, with initialization and tolerance stated, rather than as a universal complexity theorem.
 
-A second reading is step-size safety. The H compiler certifies a 0.9 contraction at λ≈0.389, where neither broad scalar front end can certify it. This matters when larger λ makes each proximal subproblem harder or when a system imposes a maximum regularization budget. The improvement is a lower safe step with a lower inner contraction factor, rather than a claim that arbitrarily large proximal steps are bad.
+A second reading is step-size safety. The H compiler certifies a 0.9 contraction at λ≈0.389, where neither broad scalar front end can certify it. Under a practical cap λ≤0.5, the H certificate therefore proves a ten-percent distance reduction while both scalar front ends remain silent. This matters when larger λ makes each proximal subproblem harder or when a system imposes a maximum regularization budget. The improvement is a lower safe step with a lower inner contraction factor, rather than a claim that arbitrarily large proximal steps are bad.
 
 ## 8. What this does and does not establish
 
