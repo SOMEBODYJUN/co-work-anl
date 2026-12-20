@@ -78,6 +78,21 @@ Run the following arms with identical payoff batches and seeds.
 
 The RPS rows are a sanity control. H should not claim a speedup there. The result should show that H preserves the standard solution and adds a branch-drift certificate without changing the host's policy on unique-root steps.
 
+For reproducibility, the first matrix is the duplicated-action RPS matrix
+
+\[
+ A_{\mathrm{dup}}=egin{bmatrix}
+ 0&0&-1&1\
+ 0&0&-1&1\
+ 1&1&0&-1\
+ -1&-1&1&0
+ \end{bmatrix}.
+\]
+
+If (x) and (y) are row and column strategies, the Nash set in the interior is
+\({x_1+x_2=x_3=x_4=1/3,\;y_1+y_2=y_3=y_4=1/3\}), with the two duplicate-action splits free. The Euclidean distance to this affine slice intersected with the simplex is an exact projection problem. This gives a non-isolated equilibrium set without hiding the distance oracle behind a learned classifier.
+
+
 ### Track B: nonconvex--nonconcave continuous game from the repository
 
 Use the finite-Fourier saddle family already specified in `research/ppa/real_application_value.md`:
