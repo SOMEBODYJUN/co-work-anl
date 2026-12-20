@@ -98,6 +98,12 @@ The preceding velocity-alignment model separates the proximal-equation residual 
 \]
 with $E=\{(0,1),(1,2),(2,3)\}$, $\ell=1$, $\rho=1.75$, and $F(q,p)=(-p,\nabla V_\rho(q)+p)$. The desired connected formation is $q_\star=(0,1,2,3)$ up to translation. Since the potential is zero outside sensing range, a separated configuration with $p=0$ and all active edges outside the range is also a true zero of $F$.
 
+For the general damped version $F(q,p)=(-p,\nabla V_\rho(q)+Ap)$ with $A+A^{\mathsf T}\succeq2\gamma I$, elimination of $q$ gives
+\[
+ \Psi_a(p)=(I+hA)p+h\nabla V_\rho(a+hp)=b.
+\]
+Compact support makes $\nabla V_\rho$ bounded, so $\Psi_a$ is a proper degree-one perturbation of the invertible linear map $I+hA$. This gives full proximal coverage. On a work tube with Hessian bound $L_{\mathcal W}$, the fixed-point map has constant at most $h^2\|(I+hA)^{-1}\|L_{\mathcal W}$, which gives a unique connected root whenever this quantity is below one. The branch witness below uses this local connected-root certificate together with the work-tube test.
+
 The deterministic script \texttt{branch\_probe.py} constructs one input $x$ and two exact roots of the same step with $h=20$. The connected root is
 \[
  q_{\rm conn}=(0.2,0.8,2.2,2.8),
