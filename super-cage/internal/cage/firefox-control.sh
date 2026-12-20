@@ -76,7 +76,13 @@ case "${1:-}" in
         exit 0
       fi
     fi
-    /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1 &
+    profile_args=()
+    if [[ -r "$runtime/browser-profile" ]]; then
+      profile=$(<"$runtime/browser-profile")
+      [[ "$profile" == /* && "$profile" != *$'\n'* ]] || exit 1
+      profile_args=(-profile "$profile")
+    fi
+    /usr/bin/firefox-esr "${profile_args[@]}" --new-tab "$url" >/dev/null 2>&1 &
     opener_pid=$!
     for _ in {1..20}; do
       if ! kill -0 "$opener_pid" 2>/dev/null; then

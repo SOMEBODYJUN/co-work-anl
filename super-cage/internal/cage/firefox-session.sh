@@ -38,6 +38,8 @@ if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
 fi
 if [[ -z "$firefox_profile" ]]; then firefox_profile="$firefox_profile_root/cage.default"; fi
 mkdir -p "$firefox_profile"
+printf '%s\n' "$firefox_profile" > "$XDG_RUNTIME_DIR/browser-profile"
+chmod 0600 "$XDG_RUNTIME_DIR/browser-profile"
 firefox_language="${CAGE_LANGUAGE:-en-US}"
 if [[ ! "$firefox_language" =~ ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$ ]]; then firefox_language=en-US; fi
 firefox_prefs="$firefox_profile/user.js"
