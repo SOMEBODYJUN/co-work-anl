@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>H-认证 · 星际救援航道</title>
+<style>
+/*
+  Illustration plan
+  Place: a fictional deep-space rescue corridor under a blue-black nebula.
+  Time: one mission cycle, from launch to return-to-mothership.
+  Story: a 100-agent rescue swarm must disable three alien interference nodes
+  and restore an evacuation corridor. The original host accepts a detached
+  branch. H certifies the connected branch before command publication.
+  Palette: ink-black #050914, deep navy #0a1631, electric cyan #5ee7ff,
+  coral #ff6b6b, violet #aa8cff, gold #ffd166, mint #57e3b1.
+  Layers: starfield, nebula, 3D route grid, mothership, nodes, drones, beams,
+  branch fracture, HUD and mission timeline.
+  Every drone sits on a projected 3D trajectory and has a soft glow/contact
+  shadow. This is a fictional game-like mechanism demo, not a real weapon UI.
+*/
+:root { --ink:#050914; --navy:#0a1631; --cyan:#5ee7ff; --coral:#ff6b6b; --violet:#aa8cff; --gold:#ffd166; --mint:#57e3b1; --paper:#eaf6ff; }
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow-x:hidden}
+.page{max-width:1600px;margin:0 auto;padding:24px 28px 26px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.brand{font:700 12px/1.3 "IBM Plex Mono",monospace;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,74px);line-height:.94;letter-spacing:-.06em;margin:16px 0 10px;max-width:950px}
+.sub{max-width:800px;margin:0;color:#9fb6cc;line-height:1.5;font-size:16px}
+.case{font:700 11px/1.5 "IBM Plex Mono",monospace;color:#6e8ca9;letter-spacing:.1em;text-align:right}
+.rule{height:1px;background:linear-gradient(90deg,var(--cyan),transparent);opacity:.45;margin:22px 0 18px}
+.stage{position:relative;border:1px solid #1c3b64;background:radial-gradient(circle at 50% 15%,#142b55 0,#071124 48%,#050914 100%);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.hud{position:absolute;inset:0;pointer-events:none;font:700 11px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em}
+.hud-top{position:absolute;left:22px;right:22px;top:18px;display:flex;justify-content:space-between;gap:12px}
+.pill{padding:7px 10px;border:1px solid rgba(94,231,255,.35);background:rgba(4,12,29,.78);border-radius:999px;color:var(--cyan);backdrop-filter:blur(8px)}
+.pill.red{color:var(--coral);border-color:rgba(255,107,107,.42)}
+.panels{position:absolute;left:22px;right:22px;bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{padding:13px 15px;border:1px solid rgba(154,190,220,.24);background:rgba(4,12,29,.74);border-radius:14px;backdrop-filter:blur(10px);min-width:0}
+.panel.left{border-color:rgba(255,107,107,.35)}.panel.right{border-color:rgba(87,227,177,.35)}
+.panel-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}.panel-title strong{font-size:13px}.panel-title span{color:#7e9ab4;font-size:10px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.readout{border-left:2px solid #244d72;padding-left:8px}.left .readout:first-child{border-color:var(--coral)}.right .readout:first-child{border-color:var(--mint)}.readout b{display:block;font-size:17px;line-height:1.1}.readout small{display:block;color:#7e9ab4;margin-top:4px;font-size:9px}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border:1px solid #163258;border-radius:14px;background:#081329}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.controls button{border:1px solid #346287;background:#0d2444;color:var(--paper);border-radius:999px;padding:9px 15px;font-weight:750;cursor:pointer}.controls button:hover{border-color:var(--cyan);color:var(--cyan)}.controls label{color:#7e9ab4;font-size:12px}.controls input{accent-color:var(--cyan);width:150px}.speed{color:var(--cyan);font:700 12px "IBM Plex Mono",monospace}.note{color:#7e9ab4;font-size:12px;text-align:right;max-width:430px;line-height:1.4}
+.footer{display:flex;justify-content:space-between;gap:20px;color:#62819e;font:600 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:.05em;margin-top:14px}
+@media(max-width:900px){.page{padding:16px}.hud-top{top:12px;left:12px;right:12px}.panels{left:12px;right:12px;bottom:12px}.readouts{grid-template-columns:repeat(2,1fr)}.bottom{align-items:flex-start;flex-direction:column}.note{text-align:left}}
+@media(prefers-reduced-motion:reduce){canvas{animation:none}.controls button{transition:none}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="top">
+  <div><div class="brand">ORBITAL RESCUE SYSTEMS · FIELD LAB</div><h1>H-认证：让蜂群穿过星际干扰区。</h1><p class="sub">同一个 host、同一条航道、同一支救援蜂群。左侧接受局部可行但全局断裂的分支，右侧在执行前完成 H 认证，关闭三个干扰节点并返回母舰。</p></div>
+  <div class="case">MISSION 09<br>FICTIONAL GAME DEMO<br>100 AGENTS</div>
+</header>
+<div class="rule"></div>
+<section class="stage" aria-label="星际救援三维任务动画">
+  <canvas id="space" width="1600" height="900"></canvas>
+  <div class="hud">
+    <div class="hud-top"><span class="pill" id="missionState">MISSION CLOCK · 00:00</span><span class="pill" id="eventState">FORMATION LINK STABLE</span></div>
+    <div class="panels">
+      <div class="panel left"><div class="panel-title"><strong>HOST · LOCAL ACCEPTANCE</strong><span>DETACHED BRANCH</span></div><div class="readouts"><div class="readout"><b id="leftObjective">0/3</b><small>干扰节点</small></div><div class="readout"><b id="leftComponents">1</b><small>通信组件</small></div><div class="readout"><b id="leftCoverage">0%</b><small>航道恢复</small></div><div class="readout"><b id="leftStatus">READY</b><small>任务状态</small></div></div></div>
+      <div class="panel right"><div class="panel-title"><strong>HOST + H · GLOBAL CERTIFICATION</strong><span>CONNECTED BRANCH</span></div><div class="readouts"><div class="readout"><b id="rightObjective">0/3</b><small>干扰节点</small></div><div class="readout"><b id="rightComponents">1</b><small>通信组件</small></div><div class="readout"><b id="rightCoverage">0%</b><small>航道恢复</small></div><div class="readout"><b id="rightStatus">READY</b><small>任务状态</small></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="bottom"><div class="controls"><button id="play">暂停</button><button id="restart">重新出击</button><label for="speed">速度</label><input id="speed" type="range" min=".4" max="2.4" step=".1" value="1"/><span class="speed" id="speedLabel">1.0×</span></div><div class="note">虚构游戏化展示。它表现的是“候选根 → 全局分支 → 任务后果”的机制链，不是现实武器控制界面。</div></section>
+<footer class="footer"><span>ORBITAL RESCUE / BRANCH CERTIFICATION</span><span>THE HOST FLIES THE MISSION · H CERTIFIES THE BRANCH</span></footer>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('space');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  const colors = {cyan:'#5ee7ff', coral:'#ff6b6b', violet:'#aa8cff', gold:'#ffd166', mint:'#57e3b1', paper:'#eaf6ff', grid:'#234a73'};
+  const stars = Array.from({length:190}, (_, i) => ({x:(i*97)%W,y:(i*53)%H*.78,z:.2+((i*37)%100)/100,r:.6+((i*11)%10)/10}));
+  const drones = Array.from({length:42}, (_, i) => ({i, x:(i%7)-3, y:((i/7)|0)-2.5, z:0, phase:(i%9)*.07}));
+  const nodePositions = [{x:-7,y:1,z:17},{x:0,y:-1,z:22},{x:7,y:2,z:28}];
+  let playing = true, phase = 0, speed = 1, last = performance.now();
+  const el = id => document.getElementById(id);
+  function perspective(p, side) {
+    const camera = {x:0,y:6,z:-18};
+    const z = Math.max(3, p.z-camera.z);
+    const scale = 420/z;
+    const cx = side === 'left' ? W*.25 : W*.75;
+    const cy = H*.47;
+    return {x:cx+(p.x-camera.x)*scale, y:cy-(p.y-camera.y)*scale*.82, s:scale};
+  }
+  function routePoint(t, side) {
+    const k = Math.min(1, Math.max(0, t));
+    if (k < .32) { const u=k/.32; return {x:0,y:0,z:-4+u*12}; }
+    if (k < .72) { const u=(k-.32)/.4; return {x:Math.sin(u*Math.PI)*4-2,y:1.2*Math.sin(u*Math.PI*2),z:8+u*20}; }
+    const u=(k-.72)/.28; return {x:(1-u)*2,y:1.4*(1-u),z:28-20*u};
+  }
+  function projectLine(a,b,side,style,width=1,alpha=.35) { const pa=perspective(a,side), pb=perspective(b,side); ctx.save();ctx.strokeStyle=style;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.restore(); }
+  function glowCircle(x,y,r,color,alpha=1) { const g=ctx.createRadialGradient(x,y,0,x,y,r*2.6);g.addColorStop(0,color);g.addColorStop(.28,color);g.addColorStop(1,'transparent');ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.6,0,Math.PI*2);ctx.fill();ctx.restore(); }
+  function drawStarfield(t) { ctx.fillStyle='#050914';ctx.fillRect(0,0,W,H); const neb=ctx.createRadialGradient(W*.52,H*.2,20,W*.52,H*.2,650);neb.addColorStop(0,'rgba(74,126,216,.2)');neb.addColorStop(.45,'rgba(72,55,155,.08)');neb.addColorStop(1,'transparent');ctx.fillStyle=neb;ctx.fillRect(0,0,W,H); stars.forEach((s,i)=>{const x=(s.x+(t*9*s.z))%W;ctx.fillStyle=`rgba(180,224,255,${.2+s.z*.65})`;ctx.beginPath();ctx.arc(x,s.y,s.r,0,Math.PI*2);ctx.fill();}); }
+  function drawGrid(side) { for(let z=0;z<=36;z+=4) projectLine({x:-11,y:-2,z:z},{x:11,y:-2,z:z},side,colors.grid,1,.35); for(let x=-12;x<=12;x+=4) projectLine({x,y:-2,z:0},{x,y:-2,z:36},side,colors.grid,1,.35); }
+  function drawMothership(side) { const p=perspective({x:0,y:0,z:-4},side), s=p.s*.035; ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);ctx.fillStyle='#b7d4ed';ctx.strokeStyle=colors.cyan;ctx.lineWidth=2/s;ctx.beginPath();ctx.moveTo(-150,0);ctx.lineTo(-40,-42);ctx.lineTo(120,-24);ctx.lineTo(165,0);ctx.lineTo(120,24);ctx.lineTo(-40,42);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#355a84';ctx.beginPath();ctx.moveTo(-35,-28);ctx.lineTo(65,-13);ctx.lineTo(85,0);ctx.lineTo(65,13);ctx.lineTo(-35,28);ctx.closePath();ctx.fill();ctx.strokeStyle=colors.gold;ctx.stroke();ctx.restore(); }
+  function drawNode(node,side,t,active) { const p=perspective(node,side), r=17*p.s/10; glowCircle(p.x,p.y,r,active?colors.coral:colors.mint,active?.62:.35); ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.35);ctx.fillStyle=active?'#ff536d':'#3fdfae';ctx.strokeStyle=active?colors.coral:colors.mint;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.72,0);ctx.lineTo(0,r);ctx.lineTo(-r*.72,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=active?'#ffd166':'#eaf6ff';ctx.beginPath();ctx.arc(0,0,r*.24,0,Math.PI*2);ctx.fill();ctx.restore(); }
+  function drawBeam(a,b,side,color,alpha) { const pa=perspective(a,side),pb=perspective(b,side);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=5;ctx.shadowBlur=18;ctx.shadowColor=color;ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.restore(); }
+  function drawDrone(p,side,color,dim=false) { const q=perspective(p,side), r=Math.max(2.8,q.s*.017);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(p.y,p.x+1)*.2);ctx.globalAlpha=dim?.24:1;ctx.shadowBlur=12;ctx.shadowColor=color;ctx.fillStyle=color;ctx.strokeStyle=colors.paper;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(r*1.5,0);ctx.lineTo(-r*.9,-r*.75);ctx.lineTo(-r*.55,0);ctx.lineTo(-r*.9,r*.75);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#c4f7ff';ctx.beginPath();ctx.arc(-r*.15,0,r*.2,0,Math.PI*2);ctx.fill();ctx.restore(); }
+  function drawArena(side,t,mode) {
+    drawGrid(side); drawMothership(side);
+    const ambiguity=t>=.32&&t<.46, failure=t>=.58, complete=t>=.78;
+    const rootT=Math.min(1,Math.max(0,(t-.08)/.72));
+    const center=routePoint(rootT,side);
+    const pathColor=mode==='h'?colors.mint:colors.coral;
+    const route=[{x:0,y:0,z:-4},{x:0,y:0,z:8},{x:2,y:1,z:19},{x:0,y:0,z:28}]; for(let i=0;i<route.length-1;i++)projectLine(route[i],route[i+1],side,pathColor,2,.45);
+    nodePositions.forEach((n,i)=>drawNode(n,side,t,(mode==='h'?!(complete&&i<3):!(t>.66&&i===0))));
+    const pts=[];
+    drones.forEach((d,i)=>{let p={x:center.x+d.x*.52,y:center.y+d.y*.45,z:center.z+d.z};if(mode==='base'&&ambiguity){const u=Math.min(1,Math.max(0,(t-.32)/.17));const sign=i<drones.length/2?-1:1;p.x+=sign*7*u;p.y+=sign*2.2*u;p.z+=sign*1.2*u;}if(mode==='base'&&failure){p.x+=(i<drones.length/2?-5:5);p.y+=(i<drones.length/2?1.4:-1.4);p.z-=Math.min(8,(t-.46)*24);}if(mode==='h'&&complete){const u=Math.min(1,Math.max(0,(t-.78)/.22));p.x*=1-u;p.y*=1-u;p.z=28*(1-u)+(-4)*u;}pts.push(p);drawDrone(p,side,mode==='h'?colors.cyan:colors.coral,mode==='base'&&failure&&i%7===0);});
+    for(let i=0;i<pts.length-3;i+=3){if(mode==='base'&&failure&&i>pts.length/2)continue;projectLine(pts[i],pts[i+3],side,mode==='h'?colors.cyan:colors.coral,1,.25);}
+    if(ambiguity){const a=perspective({x:0,y:0,z:15},side);glowCircle(a.x,a.y,34,mode==='h'?colors.mint:colors.coral,.25);ctx.save();ctx.strokeStyle=mode==='h'?colors.mint:colors.coral;ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x,a.y,32,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    if(mode==='h'&&ambiguity){const q=perspective({x:0,y:2,z:15},side);ctx.save();ctx.font='700 14px IBM Plex Mono, monospace';ctx.fillStyle=colors.mint;ctx.fillText('H  REJECT',q.x-42,q.y-42);ctx.restore();}
+    if(mode==='base'&&failure){const q=perspective({x:0,y:2,z:18},side);ctx.save();ctx.font='700 14px IBM Plex Mono, monospace';ctx.fillStyle=colors.coral;ctx.fillText('LINK LOST',q.x-40,q.y-42);ctx.restore();}
+  }
+  function updateHud(t){const ambiguity=t>=.32&&t<.46,failure=t>=.58,complete=t>=.78;el('missionState').textContent=`MISSION CLOCK · ${String(Math.floor(t*90)).padStart(2,'0')}:${String(Math.floor((t*900)%60)).padStart(2,'0')}`;el('eventState').textContent=ambiguity?'DUAL ROOT EVENT · SAME LOCAL RESIDUAL':failure?'BASE BRANCH SPLIT · RESCUE LINK LOST':'FORMATION LINK STABLE';el('eventState').className=ambiguity||failure?'pill red':'pill';el('leftObjective').textContent=failure?'0/3':complete?'1/3':'0/3';el('rightObjective').textContent=complete?'3/3':'0/3';el('leftComponents').textContent=failure?'2':'1';el('rightComponents').textContent='1';el('leftCoverage').textContent=failure?'41%':`${Math.round(t*46)}%`;el('rightCoverage').textContent=complete?'100%':`${Math.round(t*78)}%`;el('leftStatus').textContent=failure?'FAILED':'RUNNING';el('rightStatus').textContent=complete?'COMPLETE':'RUNNING';}
+  function render(t){drawStarfield(t);drawArena('left',t,'base');drawArena('right',t,'h');updateHud(t);}
+  el('play').addEventListener('click',()=>{playing=!playing;el('play').textContent=playing?'暂停':'播放';});el('restart').addEventListener('click',()=>{phase=0;playing=true;el('play').textContent='暂停';});el('speed').addEventListener('input',e=>{speed=Number(e.target.value);el('speedLabel').textContent=`${speed.toFixed(1)}×`;});if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)playing=false;
+  function frame(now){const dt=Math.min(50,now-last);last=now;if(playing){phase+=dt/26000*speed;if(phase>=1)phase=0;}render(phase);requestAnimationFrame(frame);}render(0);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
