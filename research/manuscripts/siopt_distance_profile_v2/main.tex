@@ -40,7 +40,7 @@ q(\tau)=\operatorname{dist}(y+\tau v,S)^2/\|v\|^2,
 \]
 An exact secant decomposition separates the residual intercept, the signed active-anchor slope, and a nonnegative anchor-switching surplus. Under a strong-concavity condition on $H$, we solve the resulting one-dimensional extremal problem and obtain a sharp two-branch bound and piecewise strict-decrease threshold. The two branches are attained by finite-dimensional closed-convex distance profiles, with the ambient dimensions stated explicitly.
 
-The profile theorem is a conditional one-step result. It does not provide proximal coverage or an orbit theorem by itself. We therefore prove a separate upstream compiler for a skew-coupled nonconvex--nonconcave saddle operator. A degree homotopy establishes full resolvent coverage, identifies the complete zero set, and supplies a true residual bound for every proximal root. On one fixed parameter instance, the skew-aware step certificate is strictly less conservative than residual-only and angle-only certificates using the same graph oracle. A scalar complete-coverage example shows that critical distance convergence need not imply finite physical path length. A nonisolated-zero-set witness shows that profile curvature can improve the certificate strictly over the corresponding scalar energy bound. The paper is deliberately limited to these one-step and compiled results. It does not claim a general nonmonotone PPA theory, a universal finite-length principle, or an ADMM/Douglas--Rachford theorem.
+The profile theorem is a conditional one-step result. It does not provide proximal coverage or an orbit theorem by itself. We therefore prove a separate upstream compiler for a skew-coupled nonconvex--nonconcave saddle operator. A degree homotopy establishes full resolvent coverage, identifies the complete zero set, and supplies a true residual bound for every proximal root. On one fixed parameter instance, the skew-aware step certificate is strictly less conservative than residual-only and angle-only certificates using the same graph oracle. A scalar complete-coverage example shows that critical distance convergence need not imply finite physical path length. A surplus-paid corollary makes a uniform lower bound on the concavity surplus improve the uncurved scalar certificate, and complete nonisolated families attain that bound. A planar convex-cone profile gives a strict improvement even at the same positive curvature parameter. A triangular nonisolated VI identifies the same surplus with tangential anchor displacement and gives an explicit initialization-dependent selection law, including a step that is not Fej\'er with respect to a chosen solution point. The paper is deliberately limited to these one-step and compiled results. It does not claim a general nonmonotone PPA theory, a universal finite-length principle, or an ADMM/Douglas--Rachford theorem.
 \end{abstract}
 
 \noindent\textbf{Keywords:} proximal point method, nonmonotone variational inequalities, distance profile, metric subregularity, variational inequalities.
@@ -51,7 +51,7 @@ The proximal point algorithm (PPA) seeks a zero of a set-valued operator $F$ by 
 \begin{equation}\label{eq:ppa}
  x-y\in\lambda F(y),\qquad \lambda>0.
 \end{equation}
-For monotone operators, the classical identity relative to any $p\in\operatorname{zer}F$ is Fejér-like and the maximal monotonicity assumption supplies global solvability \cite{Martinet1970,Rockafellar1976,BauschkeCombettes2017}. Nonmonotone proximal steps behave differently. A step can move away from one zero while decreasing the distance to the zero set, and an orbit can have infinite physical length while still converging to a point. Existing analyses use several related but distinct certificates, including local inverse regularity \cite{Pennanen2002}, cohypomonotonicity \cite{CombettesPennanen2004}, generalized monotonicity \cite{LukeTam2025}, preconditioned splitting conditions \cite{Evens2025}, and H\"older metric subregularity \cite{LiMordukhovich2012}.
+For monotone operators, the classical identity relative to any $p\in\operatorname{zer}F$ is Fejér-like and the maximal monotonicity assumption supplies global solvability \cite{Martinet1970,Rockafellar1976,BauschkeCombettes2017}. Nonmonotone proximal steps behave differently. A step can move away from one zero while decreasing the distance to the zero set, and an orbit can have infinite physical length while still converging to a point. Existing analyses use several related but distinct certificates, including local inverse regularity and nonmonotone PPA variants \cite{Pennanen2002,IusemPennanenSvaiter2003}, cohypomonotonicity \cite{CombettesPennanen2004}, generalized monotonicity \cite{LukeTam2025}, preconditioned splitting conditions \cite{Evens2025}, and H\"older metric subregularity \cite{LiMordukhovich2012}.
 
 This paper isolates the geometric object shared by the residual and anchor sides of these estimates. Let $S\subset\HH$ be a nonempty closed set, let $(y,v)\in\operatorname{gph}F$ with $v\ne0$, and follow the affine line $y+\tau v$. The distance profile $q_{y,v}$ records the squared distance to $S$, while $H_{y,v}=q_{y,v}-\tau^2$ removes the proximal quadratic. The point is not a change of notation. The three quantities that had previously appeared as separate assumptions are values of one function:
 \begin{itemize}[leftmargin=2em]
@@ -65,8 +65,8 @@ Our contributions are fourfold.
 \begin{enumerate}[leftmargin=2.3em]
 \item We derive an exact secant--concavity identity for complete graph pairs.
 \item We solve the associated strongly-concave profile extremal problem and prove a sharp two-branch bound and piecewise threshold on finite-dimensional closed-convex distance profiles.
-\item We give a degree-based coverage-preserving compiler for a skew-coupled nonconvex--nonconcave saddle class and prove a strict same-oracle step-size improvement over residual-only and angle-only certificates.
-\item We show on a nonisolated zero set that profile curvature is active, then give boundary examples showing that profile geometry alone does not imply coverage or finite physical length.
+\item We give a degree-based coverage-preserving compiler for a skew-coupled nonconvex--nonconcave saddle class and prove a strict same-oracle step-size improvement over the displayed residual-only and angle-only certificates, with the same operator, step, zero set, and complete graph oracle.
+\item We prove a surplus-paid rate corollary, attain it on a complete nonisolated linear VI family, and give a planar convex-cone profile that strictly improves both branches of Theorem~\ref{thm:sharp} at the same positive curvature parameter. In a triangular VI, we show that the same surplus is the tangential displacement energy behind a non-Fej\'er step relative to a selected zero and an explicit initialization-dependent selection law. Boundary examples show that profile geometry alone does not imply coverage or finite physical length.
 \end{enumerate}
 
 The profile theorem is a one-step result with explicit complete-fiber quantifiers. It does not replace resolvent coverage, a true residual error bound, or a physical lifting estimate. Those properties are established only for the compiled saddle class below.
@@ -245,6 +245,91 @@ Thus the parameter $\kappa$ measures the portion of the line direction that is t
 For closed convex $S$, the squared distance is convex and has a 1-Lipschitz gradient after the factor $1/2$, so $q$ is convex and 2-smooth along the line. Since $H=q-\tau^2$, the identity in \eqref{eq:curvature-split} follows. For an affine subspace, $P_S(y+\tau v)$ is affine in $\tau$, and direct differentiation gives the two orthogonal projection ratios. For a $C^2$ manifold in a tubular neighborhood, differentiating the projection introduces the inverse shape operator, so the affine formula is not used without a curvature correction.
 \end{proof}
 
+
+
+\begin{proposition}[A certified surplus-paid energy gain]\label{prop:surplus-gain}
+Assume the profile class of Theorem~\ref{thm:sharp}. Let $U$ be a complete proximal domain, and suppose that for every $x\in U$ and every $y\in J_\lambda(x)$ with $v=(x-y)/\lambda\ne0$, the corresponding profile satisfies
+\[
+ D=H(\lambda)-\lambda H'_{-}(\lambda)-H(0)\ge\delta Q
+\]
+for some $0\le\delta\le1+2\sigma$. Then, for every such edge with $t>0$,
+\begin{equation}\label{eq:surplus-gain}
+ \sqrt{\frac{H(0)}{Q}}
+ \le L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}},
+\end{equation}
+Denote the right-hand side by $S_\delta$.
+whenever the numerator is nonnegative. This is strictly smaller than the uncurved scalar energy branch $e_{L,0}(\sigma)$ whenever $\delta>0$. It is strictly smaller than the curvature-aware branch $e_{L,\kappa}(\sigma)$ under the exact additional condition
+\[
+ \delta>\frac{(1+2\sigma)\kappa}{1+\kappa+L^2}.
+\]
+\end{proposition}
+\begin{proof}
+The exact secant decomposition gives
+\[
+ t^2-a^2=s^2+\lambda\|v\|^2H'_{-}(\lambda)+\|v\|^2D
+ \ge s^2-(2\sigma-\delta)t^2.
+\]
+Thus $a^2+s^2\le(1+2\sigma-\delta)t^2$. Combining this with $a\le Ls$ proves \eqref{eq:surplus-gain}. Comparing its square with $e_{L,\kappa}(\sigma)^2$ gives the displayed condition.
+\end{proof}
+
+This proposition upgrades the surplus from an interpretation to a certifiable rate contribution. The comparison with $e_{L,0}$ is an uncurved baseline. It is separate from the curvature-aware branch and is not claimed to dominate that branch without the displayed condition. In the nonisolated witness $F(u,n)=(n,n)$ with $\lambda=1$, one has $L=1/\sqrt2$, $\sigma=0$, and $D/Q=1/4$. The surplus-paid bound gives the exact factor $1/2$, whereas discarding $D$ and using the uncurved baseline gives only $1/\sqrt3$.
+
+\begin{corollary}[Sharp affine nonisolated family]\label{cor:surplus-sharp}
+The surplus-paid estimate is attained by a complete nonisolated linear VI family. Let $\lambda=1$, choose $L>0$ and $c\in(0,1]$ with $\theta=1-c^2\ge Lc$, and set
+\[
+ S=\mathbb R\times\{0\},\qquad F(u,n)=(\gamma n,\mu n),\qquad
+ \mu=\frac cL,\quad \gamma=\frac{\sqrt\theta}{L}.
+\]
+For the graph output $y=(0,L)$, one has $\|v\|=1$, $a=L$, $t=L+c$, $\kappa=\theta$, $D=\theta$, and
+\[
+ Q=(L+c)^2,\qquad \delta=\frac{\theta}{(L+c)^2},\qquad
+ \sigma=\frac{\theta-Lc}{(L+c)^2}.
+\]
+Consequently both the surplus-paid bound and the curvature-aware branch attain the exact ratio
+\[
+ \frac{a}{t}=\frac{L}{L+c}.
+\]
+\end{corollary}
+\begin{proof}
+Here $v=(\sqrt\theta,c)$ and the profile is $H(\tau)=L^2+2Lc\tau-\theta\tau^2$. Substitution into the definitions gives the stated parameters and equality in both bounds.
+\end{proof}
+
+\begin{corollary}[Surplus enlarges the uncurved strict-decrease budget]\label{cor:surplus-budget}
+When $\kappa=0$ and the hypothesis of Proposition~\ref{prop:surplus-gain} holds uniformly, the surplus-paid branch is strictly below one whenever
+\[
+ \sigma<\frac{1}{2L^2}+\frac{\delta}{2}.
+\]
+Thus a uniform surplus margin $\delta$ enlarges the uncurved scalar defect budget by exactly $\delta/2$. For $\kappa>0$, the certified one-step factor is the minimum of this branch and the curvature-aware and switching-anchor branches in Theorem~\ref{thm:sharp}.
+\end{corollary}
+
+\begin{example}[Strict same-curvature cone witness]\label{ex:same-kappa-cone}
+The surplus-paid branch can be strictly better even when the positive curvature parameter is retained. Let $\lambda=1$, $y=(0,0)$, $v=(1,0)$, $T=1/5$, and let
+\[
+ S=(T,0)+\operatorname{cone}\left\{\left(-\frac{\sqrt7}{4},\frac34\right),
+ \left(\frac{\sqrt3}{2},\frac12\right)\right\}.
+\]
+Along the line $y+\tau v$, the normalized distance profile is
+\[
+ q(\tau)=
+ \begin{cases}
+ \frac{9}{16}(\tau-T)^2,&\tau<T,\\[2pt]
+ \frac14(\tau-T)^2,&\tau>T,
+ \end{cases}
+ \qquad H(\tau)=q(\tau)-\tau^2.
+\]
+It satisfies $H+\frac{7}{16}\tau^2$ concave. At $\lambda=1$,
+\[
+ L=\frac{3}{20},\quad Q=\frac4{25},\quad \kappa=\frac7{16},\quad
+ \sigma=5,\quad D=\frac{59}{80},\quad \delta=\frac{295}{64},
+\]
+and all profile inequalities used by Proposition~\ref{prop:surplus-gain} are equalities. The actual ratio is $a/t=3/8$, while
+\[
+ S_\delta=\frac38,\qquad
+ e_{L,\kappa}(\sigma)=\sqrt{\frac{99}{584}}>\frac38,\qquad
+ Lb_{\sigma,\kappa}=\frac{3(3+\sqrt{329})}{160}>\frac38.
+\]
+Thus the surplus-paid branch gives a strict improvement over both branches of Theorem~\ref{thm:sharp} at the same positive curvature parameter. This is a profile-level distance construction, not an assertion of a uniform operator theorem for every fixed-surplus subclass.
+\end{example}
 
 \section{A coverage-preserving compiler for a skew-coupled saddle class}\label{sec:compiler}
 
@@ -488,7 +573,7 @@ so
  \|F(y)\|^2D_y=\lambda^2\|B\widehat z\|^2
  =\|P_Sx-P_Sy\|^2.
 \]
-The anchor surplus is therefore exactly the tangential displacement energy. When $\beta=0$ and $C=\mu I+K$ is invertible, summing the linear normal orbit gives $u^\infty=u^0-BC^{-1}z^0$, which is independent of $\lambda$ and generally differs from $P_Sx^0$. In the scalar instance $F(u,z)=(z,z)$, $\lambda=1$, the step $(0,1)\mapsto(-1/2,1/2)$ increases squared distance to the solution point $(1,0)$ from $2$ to $5/2$, while the distance to $S$ contracts by one half and the orbit converges to $(-1,0)$. This gives a non-Fej\'er last-iterate and implicit-bias mechanism whose proof uses the normal profile contraction and the exact surplus identity.
+The anchor surplus is therefore exactly the tangential displacement energy. When $\beta=0$ and $C=\mu I+K$ is invertible, summing the linear normal orbit gives $u^\infty=u^0-BC^{-1}z^0$, which is independent of $\lambda$ and generally differs from $P_Sx^0$. In the scalar instance $F(u,z)=(z,z)$, $\lambda=1$, the step $(0,1)\mapsto(-1/2,1/2)$ increases squared distance to the solution point $(1,0)$ from $2$ to $5/2$, while the distance to $S$ contracts by one half and the orbit converges to $(-1,0)$. This orbit is not Fej\'er with respect to the whole solution set: for the fixed solution $(1,0)$, the first step increases the squared distance while $\operatorname{dist}(x^k,S)$ contracts. In the linear case, the displayed selection law is an explicit initialization-dependent limit formula. Its proof uses the normal profile contraction and the exact surplus identity.
 
 \section{Relation to prior work and limitations}\label{sec:discussion}
 
@@ -498,7 +583,7 @@ The paper does not claim a general nonmonotone PPA theory. The profile theorem d
 
 \section{Conclusion}\label{sec:conclusion}
 
-The distance profile gives an exact one-step accounting of the residual intercept, active anchor slope, and anchor-switching surplus. Under a strong-concavity condition, its two-branch compensation bound and piecewise threshold are sharp on finite-dimensional closed-convex distance profiles. A separate degree-based compiler establishes complete coverage and true residual control for a skew-coupled saddle class. A nonlinear skew-coupled VI then gives an exact complete-resolvent rate and a strict same-oracle improvement over residual-only and scalar strong-monotonicity certificates on an explicit parameter instance. A separate nonisolated-zero-set witness makes the curvature term itself active and sharp.
+The distance profile gives an exact one-step accounting of the residual intercept, active anchor slope, and anchor-switching surplus. Under a strong-concavity condition, its two-branch compensation bound and piecewise threshold are sharp on finite-dimensional closed-convex distance profiles. A separate degree-based compiler establishes complete coverage and true residual control for a skew-coupled saddle class. A nonlinear skew-coupled VI then gives an exact complete-resolvent rate and a strict same-oracle improvement over residual-only and scalar strong-monotonicity certificates on an explicit parameter instance. A separate nonisolated-zero-set witness makes the curvature term active and attains the displayed surplus-paid factor. Sharpness is asserted for the stated profile class, not for every fixed-surplus subclass.
 
 The boundary examples show why these conclusions must remain separated. Profile geometry alone does not provide coverage, and critical distance convergence does not imply finite physical path length. Broader nonmonotone algorithms require new upstream compilers with their own complete-fiber and lifting proofs.
 
