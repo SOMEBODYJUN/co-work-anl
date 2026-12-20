@@ -569,10 +569,28 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         f=out/"input"/"previous"/relative
         require(f.resolve().is_relative_to((out/"input"/"previous").resolve()),"Unsafe archived artifact path")
         f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
+    bootstrap_research_checkpoint(out)
     if base==0 and prior["kind"]=="pilot" and c.execute("SELECT count(*) FROM semantic_records WHERE seq=0").fetchone()[0]:
         write_k0_semantic_snapshot(c,out)
         write_k0_claim_foundation(c,out)
     return {"folder":str(out),**manifest}
+
+def bootstrap_research_checkpoint(folder):
+    """Create the canonical recoverable checkpoint before a Research seat starts."""
+    folder=Path(folder); inp=load(folder/"input.json")
+    require(isinstance(inp,dict),"Research bootstrap needs input.json")
+    require(inp.get("kind") in ("article","synthesis","promotion"),"Research bootstrap requires a formal round")
+    path=folder/"research.md"
+    if path.exists():
+        return {"created":False,"file":str(path)}
+    seq=inp.get("seq", "?")
+    task=inp.get("thread") or inp.get("task") or inp.get("question") or "current round"
+    text=(f"# K{int(seq):06d} Research\n\n"
+          "## 首读检查点\n\n"
+          f"Main 已为本轮建立可恢复检查点。Research seat 仍需立即核对 packet、原文和输入，随后分阶段追加；当前任务：{task}\n\n"
+          "<!-- research-in-progress -->\n")
+    path.write_text(text,encoding="utf-8")
+    return {"created":True,"file":str(path)}
 def find(c,query,scope,category=None,limit=20,offset=0):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")
     require(not category or scope in ("claim","report","observation","semantic"),"Category filtering is available for claim, report, observation and semantic scopes")
@@ -1113,6 +1131,7 @@ def main():
     a=s.add_parser("search");a.add_argument("query",nargs="?",default="");a.add_argument("--scope",choices=["claim","report","observation","semantic","source","author","legacy"],default="claim");a.add_argument("--category");a.add_argument("--limit",type=int,default=20);a.add_argument("--offset",type=int,default=0)
     for name in ("pilot-commit","round-commit"):
         a=s.add_parser(name);a.add_argument("--run",required=True)
+    a=s.add_parser("bootstrap-research");a.add_argument("--run",required=True)
     a=s.add_parser("export");a.add_argument("--out",required=True)
     a=s.add_parser("backup");a.add_argument("--out",required=True)
     a=s.add_parser("packet");a.add_argument("--repo",required=True);a.add_argument("--run",required=True);a.add_argument("--role",choices=["research","review"],required=True);a.add_argument("--stage",choices=["pilot","formal","synthesis"],required=True);a.add_argument("--out",required=True)
@@ -1129,6 +1148,7 @@ def main():
         if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
         if a.cmd=="prepare-promotion":return prepare_promotion(c,a.out,a.from_seq,a.to_seq)
         if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
+        if a.cmd=="bootstrap-research":return bootstrap_research_checkpoint(a.run)
         if a.cmd=="thread":
             parts=get_thread(c,a.id)
             return thread_markdown(a.id,parts) if a.format=="markdown" else parts

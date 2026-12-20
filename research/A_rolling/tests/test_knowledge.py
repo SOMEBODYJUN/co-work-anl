@@ -72,6 +72,7 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.status(c)["semantic_records"],1)
                 cat=first["categories"][0]
                 p1=d/"K1";self.assertEqual(k.prepare_round(c,p1)["thread"],"T-2")
+                self.assertIn("research-in-progress",(p1/"research.md").read_text())
                 block="T-0#text:0001"
                 dec={"reports":[{"ref":"@paper","title":"Fixture paper","file":"reports/paper.md"}],"claims":[{"ref":"@claim","title":"Fixture claim","summary":"Initial synthetic understanding","report":"@paper","categories":[cat]}],"observations":[{"text":"Synthetic observation [src:"+block+"]","categories":[cat],"claims":["@claim"]}],"handoff":{"research":"Initial knowledge","review":"fixture correction","next":"compare next"}}
                 write_run(p1,dec,report_files={"reports/paper.md":"Fixture paper [src:"+block+"] [src:T-0:comment-1#text:0001]","drafts/initial.md":"Synthetic research draft"})

@@ -1,0 +1,28 @@
+{
+  "seq": 61,
+  "status": "stopped",
+  "phase": "research",
+  "canonical_research_present": false,
+  "wrong_path_artifact_present": false,
+  "first_checkpoint_written": false,
+  "checkpoint_delay_seconds": ">=60",
+  "last_observed_action": "read-only semantic search for 处分",
+  "last_observed_command": "python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite search --scope semantic 处分 --limit 50",
+  "review_dispatched": false,
+  "review_present": false,
+  "decision_present": false,
+  "db_commit": false,
+  "git_commit": false,
+  "git_push": false,
+  "research_marker_counts": {
+    "in_progress": 0,
+    "complete": 0,
+    "reason": "canonical research.md was never created"
+  },
+  "root_cause": [
+    "mandatory run-root checkpoint was not executed before reading and searching",
+    "continued read-only investigation before establishing the canonical artifact"
+  ],
+  "interruption": "Main interrupted the Research seat after the checkpoint watchdog interval",
+  "recovery": "fresh Research seat must create the absolute run-root research.md as its first write"
+}

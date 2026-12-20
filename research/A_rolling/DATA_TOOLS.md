@@ -39,6 +39,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | `legacy ID` | 导入旧研究原件及其原始版本标签 |
 | `prepare-round --out 目录` | 按队列准备下一正式文章 |
 | `prepare-round --out 目录 --question 问题 --reports ID@版本 ...` | 准备具体专题与选定报告版本 |
+| `bootstrap-research --run 目录` | 在正式轮根目录建立可恢复的 Research in-progress checkpoint，恢复已有准备目录时使用 |
 | `prepare-pilot --n 0 --include 文章ID --out 目录` | 精确准备指定样本；`--include` 可重复 |
 | `prepare-pilot --n 0 --include 文章ID --previous-run 前篇目录 --out 目录` | 准备下一单篇，并自动接续前篇已复核的类别增量和成果 |
 | `prepare-pilot --from-plan input.json --include 文章ID --out 新目录` | 继承原计划并追加指定样本 |
