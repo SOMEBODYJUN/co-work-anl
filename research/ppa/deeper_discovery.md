@@ -597,7 +597,7 @@
 
 ### 命题 B（surplus-paid energy branch）
 
-在闭凸 (S) 上，设一个完整图边满足
+在闭凸 (S) 上，设 (J_\lambda(x)\ne\varnothing) 对每个输入 (x\in U) 成立。以下条件须对每个 (x\in U) 和每个**非驻定** (y\in J_\lambda(x)) 同时成立，其中 (v=(x-y)/\lambda\)、(t=d_S(x)>0)，并令 (Q=q_y(\lambda)=t^2/\|v\|^2)。若 (t=0)，需另行假设完整近端纤维驻定，即 (J_\lambda(x)=\{x\})，该情形的距离比定义为零。在这些量词下，每个完整图边满足
 
 \[
  d_S(y)\le \ell\|v\|,
@@ -608,7 +608,7 @@
  \tag{B-data}
 \]
 
-其中 (Q=H(\lambda)+\lambda^2=t^2/\|v\|^2)，(sigma\ge0)、(delta\ge0)。令 (L=ell/\lambda)，并假设 profile 类非空。若 (1+2\sigma-\delta\ge0)，则每条这样的边满足
+其中 (Q=H_y(\lambda)+\lambda^2=t^2/\|v\|^2)，(sigma\ge0)、(delta\ge0)。令 (L=\ell/\lambda)，并假设 profile 类非空。若 (1+2\sigma-\delta\ge0)，则每条这样的边满足
 
 \[
  \boxed{
