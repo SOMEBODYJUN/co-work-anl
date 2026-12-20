@@ -821,3 +821,59 @@ Here (I+F) is triangular with diagonal entries (1) and (1+mu>0), so the complete
 \]
 
 所以 surplus-paid branch 严格小于 curvature-aware energy branch 和 switching-anchor branch，且这不是相对于人为丢弃 \(\kappa\) 的弱基线的改进。这个锥形构造证明命题 B 在 profile 层面具有真正的新信息。若要把严格提升写成算子级全域结论，仍需额外构造一个对所有 proximal edges 统一满足该 \(\delta\) 的算子。现有 affine VI 已经提供全域 sharpness，但它在两条 energy 分支上同时取等。
+
+### 一般化的锥形 sharpness compiler（energy branch）
+
+上面的数值见证可以参数化。归一化 \(\lambda=1\)，给定 \(L,\sigma,\delta\) 并令
+
+\[
+ C=1+2\sigma-\delta>0,
+ \qquad Q=\frac{1+L^2}{C},
+ \qquad r=\frac{Q}{1-\sigma Q},
+ \qquad T=1-r.
+\]
+
+若
+
+\[
+ 0<\sigma Q<1,\qquad r<1,\qquad L\le T,
+ \qquad p:=\frac{1-\sigma Q}{\sqrt Q}\le1,
+\]
+
+则令 \(c=L/T\)，并取顶点 \((T,0)\) 与射线方向
+
+\[
+ (-\sqrt{1-c^2},c),\qquad (\sqrt{1-p^2},p).
+\]
+
+所得锥的水平线 profile 满足
+
+\[
+ q(0)=L^2,quad q(1)=Q,quad H'_-(1)=-2\sigma Q,quad
+ D=\delta Q.
+\]
+
+如果再取任意
+
+\[
+ 0\le\kappa\le1-\max\{c^2,p^2\},
+\]
+
+则 \(H+\kappa\tau^2\) 凹，故这是同一 \((L,\sigma,\kappa,\delta)\) profile 类中的真实闭凸实现，并且
+
+\[
+ \frac{d_S(y)}{d_S(x)}
+ =\frac{L}{\sqrt Q}
+ =L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}}.
+\]
+
+因此在上述显式可行域内，surplus-paid energy branch 不是仅有上界，而是 profile-level sharp。若同时满足
+
+\[
+ \delta>\frac{(1+2\sigma)\kappa}{1+\kappa+L^2},
+ \qquad
+ L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}}
+ <L b_{\sigma,\kappa},
+\]
+
+同一 profile 严格优于 curvature-aware energy branch 与 switching-anchor branch。前一个条件控制两条 energy 分支，后一个条件排除 root branch 抢先。\(L=3/20,\sigma=5,\delta=295/64\) 的锥形例正属于该可行域。
