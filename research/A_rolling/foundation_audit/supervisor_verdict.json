@@ -1,0 +1,39 @@
+{
+  "review_type": "supervisor_foundation_repair_gate",
+  "reviewed_at_utc": "2026-12-20T12:00:03.396170+00:00",
+  "production_db": "research/A_rolling/state/knowledge.sqlite",
+  "production_db_sha256_reviewed": "4be938f07e3d2d3c7ab6cadb5ead0d20b477aec023476956f413c5a918415839",
+  "proposal_db_sha256_before": "4be938f07e3d2d3c7ab6cadb5ead0d20b477aec023476956f413c5a918415839",
+  "production_db_modified_by_supervisor": false,
+  "formal_article_started_by_supervisor": false,
+  "round_commit_by_supervisor": false,
+  "verdict": "ACCEPT_APPLY",
+  "semantic_repairs_reviewed": 22,
+  "semantic_repairs_accepted": 22,
+  "source_evidence_coordinates_checked": 75,
+  "inherited_claim_registrations_reviewed": 13,
+  "errors": [],
+  "application_constraints": [
+    "Use one SQLite transaction against the production K0 DB.",
+    "For each of 22 seq=0 semantic_records, verify current data equals original_data, then add only data.evidence_status from proposed_data.",
+    "Preserve record_id, kind, text, status=open, source_blocks, consolidation_origin and all original fields.",
+    "Persist the 13 registrations as foundation-audit inheritance metadata with exact claim_id, current version, report_id@version, k0_semantic_link_count=0, inheritance_status=legacy_inherited_no_k0_link.",
+    "Do not create semantic_links, claims, reports, claim_categories, or rounds.",
+    "Do not load report bodies or 86 historical versions into article context. Keep body retrieval on demand by report ID/version."
+  ],
+  "post_application_required_checks": [
+    "Read back all 22 records and verify non-empty evidence_status, status=open, unchanged text/kind/source_blocks and unchanged count=269.",
+    "Read back all 13 claims and exact report_id/report_version references, and verify zero K0 semantic links.",
+    "Verify source block IDs and source coordinate excerpts still resolve.",
+    "Run SQLite integrity_check and foreign-key check.",
+    "Verify no new rounds and completed_articles remains 0 before explicit formal start.",
+    "Write an application receipt with DB hash before/after and all IDs.",
+    "Only after those checks, set foundation_gate.status=accepted and formal_article_start_allowed=true.",
+    "Do not prepare or start the first formal article in the same action as this supervisor review."
+  ],
+  "start_gate": {
+    "current": "blocked",
+    "after_application": "accepted only after readback receipt",
+    "first_article_now_allowed": false
+  }
+}
