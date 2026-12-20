@@ -39,6 +39,7 @@ try {
   } catch (error) {
     console.log("ChatGPT smoke buttons:", await page.locator("button").allTextContents());
     console.log("ChatGPT smoke body:", (await page.locator("body").innerText()).slice(0, 4000));
+    console.log("ChatGPT smoke page errors:", errors);
     throw error;
   }
   await desktop.waitFor();
