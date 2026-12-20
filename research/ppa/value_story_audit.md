@@ -193,6 +193,24 @@ H''(\tau)=-\frac{2\gamma^2}{M},
 在非单点零集上产生了 H-profile 独有的严格收益。它也会把当前只在
 `S=\{0\}` 上呈现的 skew 证书，连接到真正的 anchor/profile 几何。
 
+### 现有研究资产中的可回流路线
+
+`research/ppa/deeper_discovery.md` 已提出一个可回流的三角退化 VI。它把
+`S=\mathbb R^p\times\{0\}`、切向驱动 `Bz` 和正常 skew block 放在同一
+完整算子中，给出
+
+\[
+\|v\|^2D=\lambda^2\|Bz\|^2
+=\|P_Sx-P_Sy\|^2.
+\]
+
+该结果同时给出正常坐标的几何收缩、锚位移的可和预算和 last-iterate 的
+隐式偏置。其标量特例 `F(u,n)=(\gamma n,\mu n)` 在
+`\mu=\gamma=\lambda=1` 时产生 `\kappa=1/2`、profile rate `1/2`，而
+丢弃曲率的同一 residual endpoint certificate 只有 `1/\sqrt3`。这正是
+把 `D` 从解释项提升为机制所需的方向。它目前尚未进入 v2 主稿，不能计入
+当前稿的已完成价值，只能作为最优先的回流候选。
+
 ## 7. 最终出版价值裁决
 
 ### 现在可以承诺的结论
