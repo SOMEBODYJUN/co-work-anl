@@ -690,3 +690,66 @@
 
 由显式 resolvent (NVI-T)，实际比率恒为 (1/2)，故该 surplus-paid branch 在这个完整模型族上取等。若只保留 (L) 而把 (D) 丢掉，得到的同一分支是 (1/\sqrt3)。这说明在至少一个 (S\ne\{0\}) 的全域 VI 上，anchor surplus 不是叙事性余项，而是一个可认证且达到真实比率的严格改进项。
 
+### 一条算子级的 affine sharpness family
+
+命题 B 的 sharpness 不必停留在一个数值点。归一化 (lambda=1)，取 (L>0)、(c\in(0,1))，令
+
+\[
+ \theta=1-c^2,
+ \qquad \theta\ge Lc,
+ \qquad
+ \mu=\frac cL,
+ \qquad
+ \gamma=\frac{\sqrt\theta}{L},
+ \]
+
+并定义同一个全域线性 VI
+
+\[
+ F(u,n)=(\gamma n,\mu n),
+ \qquad S=\mathbb R\times\{0\}.
+ \tag{B-sharp-op}
+\]
+
+取图输出 (y=(0,L))。此时
+
+\[
+ v=F(y)=(\sqrt\theta,c),
+ \quad \|v\|=1,
+ \quad x=y+v,
+ \quad d_S(y)=L,
+ \quad d_S(x)=L+c,
+ \]
+
+而全图真残差界恰为 (d_S(w)\le L\|F(w)\|)。沿该边
+
+\[
+ q(\tau)=(L+c\tau)^2,
+ \qquad
+ H(\tau)=L^2+2Lc\tau-\theta\tau^2,
+ \]
+
+因此
+
+\[
+ Q=(L+c)^2,
+ \quad D=\theta,
+ \quad m=2Lc-2\theta,
+ \quad
+ \delta=\frac{\theta}{(L+c)^2},
+ \quad
+ \sigma=\frac{\theta-Lc}{(L+c)^2},
+ \quad
+ \kappa=\theta.
+ \]
+
+所有 B-data 等号同时成立。特别地，
+
+\[
+ \frac{d_S(y)}{d_S(x)}=\frac{L}{L+c}
+ =L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}}
+ =L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+ \]
+
+故 surplus branch 和 curvature-aware energy branch 在这条自然的全域线性 VI 族上同时 sharp。条件 (	heta\ge Lc) 正好保证 (sigma\ge0)。单位点 (L=c=1/\sqrt2) 回到 (F(u,n)=(n,n))、(delta=1/4) 和比率 (1/2)。
+
