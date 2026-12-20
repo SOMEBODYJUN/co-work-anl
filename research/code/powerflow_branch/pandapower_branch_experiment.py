@@ -69,6 +69,10 @@ def run_silently(net: Any, *, vm: float, va: float) -> dict[str, Any]:
         active_mismatch = [np.real(mismatch[active_indices])]
         if len(pq):
             active_mismatch.append(np.imag(mismatch[pq]))
+        # ``residual_pu`` is the infinity norm over the enforced equations.
+        # H's mathematical statements may use an Euclidean residual.  The
+        # report therefore labels this quantity explicitly as a host
+        # mismatch-infinity norm and does not identify it with an H bound.
         residual_pu = float(np.max(np.abs(np.concatenate(active_mismatch))))
         return {
             "converged": bool(net.converged),
@@ -283,11 +287,12 @@ def write_outputs(records: list[dict[str, Any]], output: Path) -> None:
     lines = [
         "# Real pandapower branch experiment",
         "",
-        f"pandapower {pp.__version__}; residual tolerance {TOL_MVA:g} MVA; work radius {WORK_RADIUS}.",
+        f"pandapower {pp.__version__}; enforced-equation mismatch infinity-norm tolerance {TOL_MVA:g} MVA; work radius {WORK_RADIUS}.",
         "",
         "This is a real package run. IEEE case14 and case30 are public stressed-load controls.",
         "The two-bus network is built through pandapower's public constructors and supplies the",
-        "actual two-root candidate event. Arm B uses only the pandapower AC residual. Arm C adds",
+        "actual two-root candidate event. Arm B uses only pandapower's enforced-equation",
+        "mismatch infinity norm. Arm C adds",
         "a predeclared safe-branch work tube around the high-voltage root.",
         "",
         "## IEEE controls",

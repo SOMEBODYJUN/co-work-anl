@@ -1,10 +1,10 @@
 # Real pandapower branch experiment
 
-pandapower 3.5.6; residual tolerance 1e-08 MVA; work radius 0.25.
+pandapower 3.5.6; enforced-equation mismatch infinity-norm tolerance 1e-08 MVA; work radius 0.25.
 
 This is a real package run. IEEE case14 and case30 are public stressed-load controls.
 The two-bus network is built through pandapower's public constructors and supplies the
-actual two-root candidate event. Arm B uses only the pandapower AC residual. Arm C adds
+actual two-root candidate event. Arm B uses only pandapower's enforced-equation mismatch infinity norm. Arm C adds
 a predeclared safe-branch work tube around the high-voltage root.
 
 ## IEEE controls
