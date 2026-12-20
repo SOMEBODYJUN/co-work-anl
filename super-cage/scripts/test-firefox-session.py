@@ -470,7 +470,8 @@ if (!sessionStorage.getItem('refreshed')) {
                     try:
                         path, cookies = reports.get(timeout=25)
                     except queue.Empty:
-                        profile_count = len(list(browser_home.rglob('compatibility.ini')))
+                        profile_paths = [str(path.parent) for path in browser_home.rglob('compatibility.ini')]
+                        profile_count = len(profile_paths)
                         runtime_profiles = {}
                         for name in ('browser-profile', 'browser-profile-name'):
                             path = runtime / name
@@ -478,7 +479,7 @@ if (!sessionStorage.getItem('refreshed')) {
                                 runtime_profiles[name] = path.read_text().strip()
                         profiles_ini = browser_home / '.mozilla/firefox/profiles.ini'
                         raise AssertionError(
-                            f'No JavaScript proof on {state} request. Initialized profiles={profile_count}, '
+                            f'No JavaScript proof on {state} request. Initialized profiles={profile_count} {profile_paths}, '
                             f'TLS outcomes={handshakes}, pending documents={documents.qsize()}, '
                             f'session exit code={session.poll()}, runtime profiles={runtime_profiles}, '
                             f'profiles.ini={profiles_ini.read_text() if profiles_ini.exists() else "missing"!r}') from None
