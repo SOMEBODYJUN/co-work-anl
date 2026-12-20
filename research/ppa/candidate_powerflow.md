@@ -64,6 +64,15 @@ This gives an externally documented version of the exact event H is designed to
 handle: two roots satisfy the local equation, while only one is the intended
 operating branch.
 
+The GMD study also supplies the important hard case for this application. In its
+2000-bus synthetic system, reducing the electric field after a failed 7.5 V/km
+solve produced a different branch at 7 V/km. Several buses on that alternative
+branch had apparently normal voltages. The paper reports an average voltage of
+about 0.913 pu, with values as high as 0.948 pu, among the buses flagged by the
+negative \(dV/dQ\) test. Thus a fixed \(V_{\min}\) rule is not enough to certify
+branch identity. This is the regime in which a continuation-linked work tube and
+profile budget can be tested against a sensitivity/Jacobian detector.
+
 ## Open-source host options
 
 | Host | What it already provides | Role in the experiment |
