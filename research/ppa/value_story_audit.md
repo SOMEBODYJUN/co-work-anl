@@ -141,14 +141,22 @@ D\ge\delta Q \quad(\delta>0)
 
 或等价的锚移动下界，surplus-paid 命题推导严格小于未记录 `D` 的 energy branch 的距离比，且非孤立零集 witness 达到该界。该结果说明 `\delta=0` 退化为旧 energy branch，`\delta>0` 给出严格间隙。仍建议把 `\delta` 的编译条件和适用算子类写成主定理，而不是只作为附录式附加命题。
 
-### 硬性结果 B：把 sharpness 从剖面提升到原始算子类
+### 硬性结果 B：把 sharpness 从剖面提升到原始算子类（surplus 分支已有候选）
 
-至少需要一项以下结果。
+当前研究资产 `deeper_discovery.md` 已给出一族全域线性 VI
+`F(u,n)=(\gamma n,\mu n)`、`S=\mathbb R\times\{0\}`，在参数归一化后使
+surplus-paid branch 与 curvature-aware energy branch 同时取等。这个族把
+`D\ge\delta Q`、真残差界、曲率和距离比全部放在同一固定算子上，已经是
+surplus 分支的算子级 sharpness 候选。要把它计入主稿价值，仍需将命题从研究
+资产回流到 v2 主文，并明确它 sharp 的是 surplus branch，而非整个
+`T_\kappa(L)` 阈值。
 
-- 对 affine-subspace 和 cone extremizer 构造固定 `F,S,\lambda`，使同一完整 resolvent 可重复实现等号边，得到算子类上的 minimax sharpness。
+完整的算子级结论仍需要以下至少一项：
+
+- 对 affine-subspace 和 cone extremizer 都构造固定 `F,S,\lambda`，使同一完整 resolvent 可重复实现两支等号边，得到完整算子类上的 minimax sharpness。
 - 或证明在一个明确的自然类上，`T_\kappa(L)` 是只使用所声明局部信息的最佳统一一步门，并给出任意大于阈值的反例族。
 
-仅有某条直线上的可实现 `q` 还不能回答优化研究者关心的算子级最坏问题。
+仅有某条 profile 直线上的可实现 `q` 还不能回答优化研究者关心的完整算子级最坏问题。
 
 ### 硬性结果 C：把同 oracle 优势升级为信息模型定理
 
@@ -235,5 +243,5 @@ H''(\tau)=-\frac{2\gamma^2}{M},
 
 ### 建议裁决
 
-若按现稿范围投稿，价值判断应为 **有清晰窄核心、条件机制已成立，但仍需收紧算子级与信息级主张**。标题和主叙事应定位为 sharp proximal performance estimation with surplus-paid gains。硬性结果 A 已由当前 v2 部分完成，下一步最重要的是完成 B、C 中至少一项，最好给出自然算子类的 operator-level minimax sharpness 或固定信息模型下的 scalar-vs-profile minimax gap。若不补这些结果，应明确把 anchor switching 限定为可编译条件下的机制，把 same-oracle rate 限定为证书改进，而不是普适算法加速。
+若按现稿范围投稿，价值判断应为 **有清晰窄核心、条件机制已成立，但仍需收紧算子级与信息级主张**。标题和主叙事应定位为 sharp proximal performance estimation with surplus-paid gains。硬性结果 A 已由当前 v2 部分完成，下一步最重要的是把已有 surplus 分支 sharpness 家族回流到主文，并完成 C。若要升级为完整的 profile 结论，还需给出自然算子类的 operator-level minimax sharpness 或固定信息模型下的 scalar-vs-profile minimax gap。若不补这些结果，应明确把 anchor switching 限定为可编译条件下的机制，把 same-oracle rate 限定为证书改进，而不是普适算法加速。
 
