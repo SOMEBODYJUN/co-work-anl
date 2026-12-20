@@ -7,6 +7,7 @@ const { browser, page, state, errors } = await createWorkbench({
   clientContext: { mode: "local", desktop_gateway: true, connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "connected" } },
   beforeNavigate: async (page, state) => {
     Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+    state.account.guest_system = "debian-13";
     page.on("request", request => {
       const path = new URL(request.url()).pathname;
       if (path.endsWith("/external-session-restore")) retiredRequests.push(path);
