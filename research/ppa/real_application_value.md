@@ -259,7 +259,12 @@ Inside a work ball where the communication skeleton has spectral gap g>0, every 
     ‖p⁺‖ ≤ ‖p‖/(1+h g),
     Σ_{j≥k} ‖q^{j+1}−q^j‖ ≤ ‖p^k‖/g.
 
-The H-profile is taken relative to S, so the distance is the physical relative velocity ‖p‖. The profile records both velocity decay and the tangential position displacement. A complete-coverage proof follows from invertibility of I+hL(q) and a Brouwer work-ball invariant. When the local Picard contraction gate holds, the root in the work ball is unique and is computed by a fixed-point solver.
+The H-profile is taken relative to S, so the distance is the physical relative velocity ‖p‖. For a graph edge with output (q⁺,p⁺), write w=L(q⁺)p⁺. Then
+
+    H(τ) = [‖p⁺‖² + 2τ⟨p⁺,w⟩ − τ²‖p⁺‖²]/[‖p⁺‖²+‖w‖²],
+    −H″(τ)/2 = ‖p⁺‖²/[‖p⁺‖²+‖w‖²].
+
+The curvature term is the velocity fraction of the graph edge, while the tangential component −p⁺ records physical position motion. A complete-coverage proof follows from invertibility of I+hL(q) and a Brouwer work-ball invariant. When the local Picard contraction gate holds, the root in the work ball is unique and is computed by a fixed-point solver.
 
 The strict application point is root semantics, rather than a new scalar factor. For a sensing threshold, the same implicit equation can have a disconnected continuation with p constant and L(q)p=0 after agents leave one another's sensing ranges. Its true graph residual is zero, so a residual-only stopping rule accepts that branch. The connected branch has the same input and step and is obtained by the work-ball continuation rule. H-profile plus the position-work-ball and cumulative-displacement budget certifies the connected branch and rejects the separated branch. This is an algorithmic distinction that a scalar residual, KL, or Fejér estimate cannot express because those estimates do not encode communication connectivity.
 
