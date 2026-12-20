@@ -219,7 +219,8 @@
 
 \[
  \sum_{k=0}^{\infty}\|P_Sx^{k+1}-P_Sx^k\|^2
- =\lambda^2\|B\|^2\sum_{k=0}^{\infty}\|z^{k+1}\|^2<\infty,
+ =\lambda^2\sum_{k=0}^{\infty}\|Bz^{k+1}\|^2
+ \le\lambda^2\|B\|^2\sum_{k=0}^{\infty}\|z^{k+1}\|^2<\infty,
  \tag{A4-surplus-sum}
 \]
 
