@@ -170,3 +170,20 @@ F(u,z)=(z,z),\quad S=\mathbb R\times\{0\}
 为例，\(\dist(\cdot,S)\) 每步正好减半，但相对选定零点 \((1,0)\) 的距离可以增加。这只是“到零集的 Fejér 性”和“到一个指定零点的 Fejér 性”不同的显式提醒；准 Fejér、集合值 Fejér、metric-subregular PPA 后端均不会由此自动被超越。该线性算子还不是单调算子，故不能把这个例子当作违反经典 maximal-monotone PPA 结论的反例。
 
 同样，triangular VI 的法向 geometric rate 是一个可直接求解的 resolvent recurrence。它没有 KL 结构，也没有证明 profile 证书能替代 KL/准 Fejér 所需的轨道可和性、函数下降或 cluster-point 论证。稿件必须把差异写成“one-step certificate plus a particular complete compiler”，不能写成统一收敛后端或 KL/Fejér replacement。若要主张超越现有 PPA/VI 文献，最低证据应是同一完整 oracle 和同一根量词下，对一个既有标量/metric-subregular 证书的严格 minimax 比较，而非与人为丢弃 \(\kappa\) 的基线比较。
+
+## 8. 后续修复：存在同 \(\kappa\) 严格 profile witness
+
+本审查完成后，在 profile 层面找到了一条路线 A 的严格见证。取 \(\lambda=1\)、锥顶点 \((1/5,0)\)，左右生成方向
+\[
+(-\sqrt7/4,3/4),\qquad (\sqrt3/2,1/2),
+\]
+并取水平图边 \(y=(0,0)\)、\(v=(1,0)\)。其 profile 满足
+\[
+L=3/20,\quad \kappa=7/16,\quad \sigma=5,
+\quad \delta=295/64,
+\]
+且
+\[
+S_\delta=3/8<\min\left\{e_{L,\kappa}(\sigma),L b_{\sigma,\kappa}\right\}.
+\]
+因此原报告关于“当前没有同 \(\kappa\) 严格 profile witness”的判断已被这条锥形构造修正。它证明 Proposition~B 在 profile 层面确有新信息，并可作为主稿中的显式例子。原报告的 operator-wide 警告仍然成立：该构造只是一条完整闭凸距离 profile，尚未给出对所有 proximal edges 统一满足同一 \(\delta\) 的非仿射算子编译器。因此最稳妥的主张仍是“conditional profile-level strict gain”，而非固定 surplus 子类的普适算法速率。
