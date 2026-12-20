@@ -32,6 +32,7 @@ systemctl() {
   esac
 }
 sudo() {
+	if [[ "$1" == install || "$1" == tee || "$1" == chmod ]]; then return 0; fi
   [[ "$1" == env && "$2" == DEBIAN_FRONTEND=noninteractive ]] || exit 90
   shift 2
   case "$*" in

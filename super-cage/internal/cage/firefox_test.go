@@ -157,6 +157,7 @@ printf '%s' "$1" > "$TEST_FIREFOX_CALL"
 		}
 	}
 	control := strings.NewReplacer(
+		"/run/cage-firefox", dir,
 		"/usr/bin/firefox-esr", `"$TEST_FIREFOX_BROWSER"`,
 		"/usr/local/bin/cage-open", `"$TEST_FIREFOX_RETURN"`,
 		"/usr/local/share/cage-firefox/info.html", `"$TEST_FIREFOX_INFO"`,
