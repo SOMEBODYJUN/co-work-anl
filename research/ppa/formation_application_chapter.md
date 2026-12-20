@@ -1,122 +1,162 @@
-# Finite-sensing velocity alignment as a complete H-profile application
+# Finite-sensing formation control as a branch-selection application
 
-This application uses a finite-range velocity-alignment model. Its certified physical requirement is preservation of a connected communication graph and bounded position drift. The model does not by itself prescribe a rigid shape, so the application is described as connectivity-safe formation motion rather than shape stabilization.
+This chapter instantiates the distance-profile theory in a finite-sensing formation model. The application target is branch certification. The controller must preserve a connected communication skeleton and control the final pose along a nonisolated formation manifold. A proximal residual alone cannot distinguish a connected desired formation from a disconnected zero branch created by finite sensing.
 
-## Model and implicit step
+## Model
 
-Let (P_0subset(mathbb R^d)^N) be the mean-zero velocity space. For a finite sensing graph, let (L(q)) be the weighted graph Laplacian, with continuous nonnegative edge weights that vanish outside sensing radius (R_s). On (P_0), (L(q)succeq0). Consider
+Let (q=(q_1,ldots,q_N)in(mathbb R^d)^N) be agent positions and (pin(mathbb R^d)^N) velocities. Fix a connected sensing graph (G_0=(V,E)) and a sensing radius (ho). Let
 
 \[
- F(q,p)=(-p,L(q)p).
+ V_\rho(q)=\sum_{(i,j)\in E}\phi_\rho(\|q_i-q_j\|),
 \]
 
-For an input (x=(a,b)) and step (h>0), a proximal root (y=(q,p)) solves
+where (phi_hoin C^2), (phi_ho'(r)=0) for (rge ho), and the target edge lengths (ell_{ij}<ho) satisfy (phi_ho'(ell_{ij})=0). Let (A=Gamma+K), with (Gamma=Gamma^{\mathsf T}\succeq\gamma I) and (K^{\mathsf T}=-K). Define
 
 \[
- x=y+hF(y),
+ F(q,p)=\bigl(-p,\nabla V_\rho(q)+Ap\bigr).
+\]
+
+The implicit step (x=y+hF(y)), (h>0), is
+
+\[
+ q_x=q_y-hp_y,
  \qquad
- q=a+hp,
+ p_x=p_y+h\nabla V_\rho(q_y)+hAp_y.
+\]
+
+For a fixed-orientation target formation (q_\star), the desired connected zero manifold is the affine set
+
+\[
+ S_{\rm conn}=\{(q_\star+\mathbf 1_N\otimes c,0):c\in\mathbb R^d\}.
+\]
+
+Its non-isolated direction is the global translation (c). A rotation-invariant controller can replace (S_{\rm conn}) by the local rigid-motion tube and use the same argument in quotient coordinates.
+
+The finite sensing model also contains erroneous zero branches. If every edge in (E) lies outside the sensing radius and (p=0), then (
+abla V_\rho(q)=0). Hence
+
+\[
+ S_{\rm disc}\subset \operatorname{zer}F,
+ \qquad S_{\rm disc}\cap S_{\rm conn}=\varnothing
+\]
+
+for separated configurations. These are physically invalid for a connected formation, even though their true operator residual is zero.
+
+## Complete proximal coverage
+
+For (x=(a,b)), eliminate (q_y) from (a=q_y-hp_y). A proximal root is equivalent to a solution of
+
+\[
+ \Psi_a(p)=b,
  \qquad
- b=(I+hL(q))p.
+ \Psi_a(p)=(I+hA)p+h\nabla V_\rho(a+hp).
 \]
 
-The proximal-equation residual is zero for every exact root. The physical velocity residual is (|F(y)|^2=|p|^2+|L(q)p|^2), so the two notions must be kept separate.
-
-## Connected-root theorem
-
-Fix a work ball (B_R(a_0)). Assume the initial communication skeleton remains connected in this ball and
+Because the sensing graph is finite and (phi_\rho') has compact support, (
+abla V_\rho) is bounded. The matrix (I+hA) is invertible because
 
 \[
- L(q)|_{P_0}succeq gI\qquad(q\in B_R(a_0)),
- \qquad |b_0|<gR.
+ z^{\mathsf T}(I+hA)z=\|z\|^2+h z^{\mathsf T}\Gamma z>0
 \]
 
-Then every proximal input generated from the work-ball root has a root in the ball satisfying
+for (z\ne0). Therefore (Psi_a) is a bounded perturbation of an invertible linear map and is proper with degree one at infinity. Every input (x) has at least one proximal root. This is the full-fiber coverage statement.
+
+On a work tube (mathcal W) around (S_{\rm conn}), assume the quotient Hessian satisfies
 
 \[
- |p_{k+1}|\le(1+hg)^{-1}|b_k\|,
- \qquad
- |q_{k+1}-a_k|\le \frac{h}{1+hg}|b_k\|,
+ \Pi\nabla^2V_\rho(q)\Pi\succeq \mu\Pi,
+ \qquad q\in\mathcal W,
 \]
 
-and the cumulative position drift obeys
+where (Pi) removes the translation mode. If the local Lipschitz bound (L_{\mathcal W}) obeys
 
 \[
- \sum_{j\ge k}|q_{j+1}-q_j\|le \frac{|b_k|}{g}.
+ h^2\|(I+hA)^{-1}\|L_{\mathcal W}<1,
 \]
 
-The invariant (g|q_k-a_0|+|b_k|le|b_0|) keeps the selected root inside the work ball. A Brouwer argument gives existence. If the Laplacian is Lipschitz on the ball and the corresponding Picard constant is below one, the work-ball root is unique and is computed by
+Picard iteration for (Psi_a(p)=b) is a contraction on the work tube. The proximal root in (mathcal W) is then unique. Other roots may exist outside (mathcal W), and the application deliberately keeps them in the complete-fiber quantifier.
+
+## Distance profile and physical meaning of the surplus
+
+For a graph edge (y=(q,p)), set (v=F(y)=(-p,g)), where (g=
+abla V_\rho(q)+Ap). Relative to (S_{\rm conn}),
 
 \[
- p^{(r+1)}=(I+hL(a+hp^{(r)}))^{-1}b.
+ q_y(\tau)=\frac{\operatorname{dist}(y+\tau v,S_{\rm conn})^2}{\|v\|^2},
+ \qquad H_y(\tau)=q_y(\tau)-\tau^2.
 \]
 
-## Disconnected exact roots
-
-Suppose (b) has distinct velocity classes. For a sufficiently large (h), the point
+The general profile identity gives
 
 \[
- q_{\rm det}=a+hb,
- \qquad p_{\rm det}=b
+ t^2-a^2=s^2+h\|v\|^2H'_{y,-}(h)+\|v\|^2D_y,
 \]
 
-places different velocity classes outside the sensing radius. Then (L(q_{\rm det})b=0), so ((q_{\rm det},p_{\rm det})) is another exact root of the same proximal equation. Its proximal solve residual is zero, but (p_k=b) does not decay and the communication graph remains split. The work-ball test rejects this root because (q_{\rm det}
-otin B_R(a_0)).
-
-Thus the same implicit equation and the same input can have a connected decaying root and a disconnected nondecaying root. A scalar proximal-equation residual cannot distinguish them.
-
-## Exact H-profile interpretation
-
-Take the zero set (S=P\times\{0\}). For a graph edge (y=(q,p)), (v=F(y)=(-p,L(q)p)), the distance profile is
+with
 
 \[
- q_y(\tau)=
- \frac{\|p+\tau L(q)p\|^2}
-      {\|p\|^2+\|L(q)p\|^2},
- \qquad
- H_y(\tau)=q_y(\tau)-\tau^2.
+ D_y=H_y(h)-hH'_{y,-}(h)-H_y(0)\ge0.
 \]
 
-The curvature and surplus are explicit,
+Since (S_{\rm conn}) is affine, (P_{S_{\rm conn}}) is explicit. The projection-drift estimate becomes
 
 \[
- -\frac12H_y''(\tau)=
- \frac{\|p\|^2}{\|p\|^2+\|L(q)p\|^2},
- \qquad
- \|v\|^2D_y=h^2\|p\|^2
- =\|P_Sx-P_Sy\|^2.
+ \|P_{S_{\rm conn}}x-P_{S_{\rm conn}}y\|^2
+ \le \|v\|^2D_y.
 \]
 
-The surplus is exactly the squared physical position displacement in one implicit step. The H-profile therefore certifies both normal velocity contraction and tangential position drift. The work-ball uses the resulting tail bound to preserve the connected branch.
+The left side is the squared change of the formation pose anchor. It measures centroid or global-pose drift while the normal distance measures formation-shape and velocity error. Thus (D_y) is a physical motion budget, not a formal remainder.
 
-## Implementable acceptance rule
+## Connected-branch certificate
 
-At each step, an inner solver returns (p^{(r)}) and (q=a+hp^{(r)}). Accept only if
+Choose (R>0) so that every configuration in the work tube satisfies
 
 \[
- q\in B_R(a_0),
- \qquad \operatorname{graph}(q)\text{ is connected},
+ \max_{(i,j)\in E}\|q_i-q_j\|\le \rho-\eta
 \]
 
-and
+for some (eta>0). For the target square with side length one, for example, (R) can be chosen from (max_{(i,j)\in E}\ell_{ij}+2R<ho). Every root in (mathcal W) therefore retains the original connected sensing graph.
+
+At each step, the solver accepts a root (y^k) only when
 
 \[
- \|(I+hL(q))p^{(r)}-b\|
- \le \theta hg\|p^{(r)}\|,
- \qquad 0\le\theta<1.
+ \|x^k-y^k-hF(y^k)\|\le\varepsilon_k,
+ \qquad y^k\in\mathcal W,
 \]
 
-The accepted root has the same estimates with (g) replaced by (g_{\rm eff}=(1-\theta)g). The rule is a branch certificate, not a heuristic preference for a favorable root.
+and the profile certificate gives (ho_k<1). The accepted root then satisfies
 
-## Deterministic replay
+\[
+ d_{S_{\rm conn}}(x^{k+1})le \rho_k d_{S_{\rm conn}}(x^k)+O(\varepsilon_k).
+\]
 
-The supplied replay script uses one path, one ring, and two grids. It constructs the same initial state and step size for a connected Picard root and a detached exact root.
+The same profile supplies the pose-drift budget
 
-| skeleton | (h/h_{\rm coarse}) | detached components | detached proximal residual | accepted residual | first solves | drift/budget |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| path 16 | 5.28 | 16 | (0) | (1.04\times10^{-11}) | 2 | 2.5% |
-| ring 32 | 7.38 | 32 | (0) | (8.26\times10^{-13}) | 2 | 0.3% |
-| grid 64 | 10.56 | 8 | (0) | (4.97\times10^{-16}) | 2 | 5.2% |
-| grid 144 | 15.84 | 12 | (0) | (3.71\times10^{-12}) | 1 | 3.4% |
+\[
+ \|P_{S_{\rm conn}}x^{k+1}-P_{S_{\rm conn}}x^k\|
+ \le \|v^k\|\sqrt{D_{y^k}}+O(\varepsilon_k).
+\]
 
-The replay is a deterministic discrete-model validation. Hardware sensing noise, continuous-time integration error, and communication packet loss require separate experiments.
+If the cumulative right-hand side is smaller than the work-tube margin, every accepted root remains in the connected branch. A root in (S_{\rm disc}) can have zero true residual but fails the work-tube and connected-edge checks, so it is rejected. The certificate therefore separates physical branch correctness from algebraic solvability.
+
+## Explicit four-agent witness
+
+Take (N=4), (d=2), and the cycle graph with target
+
+\[
+ q_\star=((0,0),(1,0),(1,1),(0,1)).
+\]
+
+Choose (ho=1.5), and a (C^2) finite-range edge potential with a strict local minimum at (r=1) and zero derivative for (r\ge1.5). The translated square family belongs to (S_{\rm conn}). The configuration
+
+\[
+ q_{\rm disc}=((0,0),(1,0),(10,0),(11,0)),
+ \qquad p=0,
+\]
+
+has all inter-cluster edges outside the sensing radius. The active within-cluster edges are at their target length, so (
+abla V_\rho(q_{\rm disc})=0). It is therefore a true zero of (F), while it is disconnected and outside any work tube around the target square.
+
+The experiment uses the same implicit equation for both branches. A residual-only solver accepts both with residual zero. The profile/work-tube solver accepts only the connected root and records the cumulative pose-drift budget. The reported quantities are connected-component count, true proximal residual, (d_{S_{\rm conn}}), cumulative anchor drift, and the fraction of the work-tube budget consumed.
+
+This is the application-level reason for the theory. The target is not merely a small operator residual. It is a connected physical formation together with a controlled final pose. The distance profile supplies the missing branch and drift information.
