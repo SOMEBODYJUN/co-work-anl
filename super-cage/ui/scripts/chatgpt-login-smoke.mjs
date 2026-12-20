@@ -34,7 +34,7 @@ try {
   assert.equal(await page.title(), "Codex Cage");
   assert.equal(await page.getByRole("button", { name: /Claude/ }).count(), 0);
   const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
-  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
   await desktop.waitFor();
 
   const sendState = (event) => page.evaluate((snapshot) => {
@@ -77,7 +77,7 @@ try {
   await retryHint.waitFor({ state: "hidden" });
   await sendState({ desktopFocus: true, desktopApp: "firefox", retryLogin: true });
   await retryHint.waitFor();
-  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
   await desktop.waitFor();
   await page.getByRole("tab", { name: "Firefox", exact: true }).click();
   await firefox.waitFor();
@@ -379,7 +379,7 @@ const brokenDesktop = await createWorkbench({
 });
 try {
   const page = brokenDesktop.page;
-  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
   await page.getByText("ChatGPT 的启动文件缺失或无法执行，请先修复安装。").waitFor();
   await Promise.all([
     page.waitForResponse("**/api/chatgpt-desktop/install"),
@@ -408,7 +408,7 @@ const reconnectingGuest = await createWorkbench({
 });
 try {
   const { page, state, errors } = reconnectingGuest;
-  await page.getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
+  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
   const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
   const open = desktop.getByRole("button", { name: "打开 ChatGPT / Codex", exact: true });
   await open.waitFor();
