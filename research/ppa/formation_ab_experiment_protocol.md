@@ -76,7 +76,7 @@ Let (C_H) be the added validator cost per step and (C_{\rm recovery}) the cost o
  C_H < (p_{\rm wrong}-p_H)C_{\rm recovery}.
 ]
 
-For the finite-sensing model, the validator adds one graph/Laplacian pass and drift bookkeeping, approximately (O(|E|d+Nd)). The current deterministic witness establishes (p_{\rm wrong}=1) for residual-only acceptance on that constructed input and (p_H=0) under the branch certificate. Platform experiments must estimate these probabilities under noise, packet loss, and solver failures.
+For the finite-sensing model, the validator adds one graph/Laplacian pass and drift bookkeeping, approximately (O(|E|d+Nd)). The current deterministic witness establishes a worst-case residual-only branch error on the constructed input and zero H-validator branch error. The paired replay tests both candidate orders and separately tests rejection when the cumulative drift budget is exceeded. Platform experiments must estimate these probabilities under noise, packet loss, and solver failures.
 
 ## 6. Baseline interpretation
 

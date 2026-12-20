@@ -16,3 +16,5 @@ The same implicit input has two exact proximal roots. The candidate order is int
 | `h_validator` | connected | no | graph scan, work-ball, drift update |
 
 The experiment measures branch correctness and validator overhead. It does not claim wall-clock or hardware performance. The next paired benchmark can wrap the same validator around an existing MPC, CBF-QP, ADMM, or ROS2 formation controller and add sensor noise, packet loss, obstacle motion, and solver-failure sweeps.
+
+The current replay tests both candidate orders, so residual-only is reported with a worst-case branch error rather than a single favorable ordering. It also includes a drift-budget unit test where the graph/work-ball gate accepts a connected candidate but the H-validator rejects a candidate whose cumulative drift exceeds the budget.
