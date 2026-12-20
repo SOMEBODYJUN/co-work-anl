@@ -72,7 +72,11 @@ done
 xdpyinfo >/dev/null
 openbox &
 wm_pid=$!
-/usr/bin/firefox-esr -profile "$firefox_profile" about:blank &
+profile_args=(-profile "$firefox_profile")
+if [[ -n "$firefox_profile_name" && "$firefox_profile_name" != *$'\n'* ]]; then
+  profile_args=(-P "$firefox_profile_name")
+fi
+/usr/bin/firefox-esr "${profile_args[@]}" about:blank &
 browser_pid=$!
 printf '%s\n' "$browser_pid" > "$XDG_RUNTIME_DIR/browser.pid"
 # An unrelated X client can appear first. Match the same owner as ExecStop.
@@ -90,7 +94,7 @@ for ((i=0; i<250; i++)); do
   if [[ -S "$XDG_RUNTIME_DIR/vnc.sock" ]] && browser_window_ready; then
     if [[ -z "$opener_pid" ]]; then
       # The caller closes its write side as soon as it sends the URL. Keep
-      # the reply path alive through the browser command's 12-second timeout.
+      # the reply path alive through the browser command's bounded wait.
       socat -t 35 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
         'EXEC:/usr/local/bin/cage-firefox-control oauth' &
       opener_pid=$!
