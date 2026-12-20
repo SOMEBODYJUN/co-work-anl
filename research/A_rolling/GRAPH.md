@@ -24,6 +24,8 @@ flowchart TD
 
 K0 保存 categories、semantic_records 和 handoff；生产库同时保留旧 A 导入的 current claims/reports，作为已经存在的正式观点底座。正式文章队列随后从未进入预调查的第一篇开始，K0 中的 14 个预调查样本自动排除，不重复研究。首个正式 packet 提供完整的 `input/k0_semantic_records.json`、现有 `input/k0_claims.json` 及报告 ID/版本索引，两席先读语义与 Claim 索引，再按本篇问题回读相关报告；不把269条语义机械转换成新 Claim，也不一次性加载全部报告。
 
+正式文章之前必须先有独立的 K0 地基 Research/Review 验收；`foundation_audit/foundation_gate.json` 为 `blocked` 时，Main 不得创建或派发第一篇正式 Research。
+
 ## 正式文章与专题综合
 
 ```mermaid

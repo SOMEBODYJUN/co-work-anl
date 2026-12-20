@@ -421,6 +421,17 @@ def write_k0_claim_foundation(c,out):
         "claims":[dict(x) for x in records(c,"SELECT id,version,title,report_id,report_version,seq FROM claims ORDER BY id,version")],
         "reports":[dict(x) for x in records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version")],
     })
+
+def require_foundation_gate(c):
+    """Block the real production K0 until its two-seat foundation review is accepted."""
+    if c.execute("SELECT count(*) FROM sources WHERE kind='article'").fetchone()[0] < 1000:
+        return
+    gate_path=Path(__file__).resolve().parent/"foundation_audit/foundation_gate.json"
+    require(gate_path.is_file(),"K0 foundation review gate is missing; do not start a formal article")
+    gate=load(gate_path)
+    require(gate.get("status")=="accepted" and gate.get("formal_article_start_allowed") is True,
+            "K0 foundation review is blocked; complete Astra/Walker foundation review before the first article")
+
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
     out=Path(out)
@@ -438,6 +449,8 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         if row is None:return {"done":True,"message":"All queued threads committed"}
         require(thread is None or thread==row["id"],"Use next uncommitted article in queue: "+row["id"])
         thread=row["id"];kind="article";task=thread
+        if base==0:
+            require_foundation_gate(c)
     prior=round_data(c,base)
     restored={}
     for name,body in prior["artifacts"].items():

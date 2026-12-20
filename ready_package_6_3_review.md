@@ -12,6 +12,8 @@
 
 修正后的生产库仍为 K0，`next_article()` 实测返回 `TI-04B392185D`，不属于 14 个预调查 ID；首轮语义快照实测 269 条。27 项回归测试、交付哈希审计、引用审计和文档链接审计通过。
 
+随后完成的 K0 地基双席审查保存在 [`research/A_rolling/foundation_audit/research.md`](research/A_rolling/foundation_audit/research.md) 和 [`research/A_rolling/foundation_audit/review.md`](research/A_rolling/foundation_audit/review.md)。Walker Review 明确把第一篇正式文章闸门置为 blocked：22 条 open 语义缺少 `evidence_status`，13 个继承 Claim 尚无显式 K0 语义接续登记。未完成这两项前，不得启动正式文章。
+
 有三项需要在接入时保持清楚的边界，均不是当前运行阻断：
 
 1. 生产数据库和历史证据中的 `origin`、`folder`、验收 checkout 记录保留了生成时的旧绝对路径。这些是历史来源/运行证据字段，工具不会用它们作为新 packet 的工作根。新 packet 从当前 `pwd -P` 计算所有派工路径。不要把历史绝对路径当作当前入口。
