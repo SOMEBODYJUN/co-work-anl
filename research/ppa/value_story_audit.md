@@ -72,7 +72,9 @@ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D
 当前 sharp theorem 的证明路径是支撑抛物线、`q\ge0`、截距界和斜率预算。它没有假设或利用
 
 \[
-D\ge \delta\,Q,\n\qquad D\ge\delta\|p_x-p_y\|^2,\n+\quad\text{或任何同类的严格正下界}.
+D\ge \delta\,Q,
+\qquad D\ge\delta\|p_x-p_y\|^2,
+\quad\text{或任何同类的严格正下界}.
 \]
 
 因此，`D` 目前是一个精确解释项，不是造成严格改进的项。即使 `D=0` 的 affine 情形，主定理的大部分结论仍然成立。把“anchor switching surplus”放在标题或摘要中会超过现有证明承重能力。
@@ -165,6 +167,31 @@ D\ge\delta Q \quad(\delta>0)
 ### 建议结果 E：增加一个非径向自然模型
 
 当前径向四次正则加旋转块是非常干净的验证例，但几何对称性使所有核心量都可直接展开。若要提升影响力，应增加一个非径向、非交换或受约束的 saddle/VI 类，其中 H-profile 编译仍能保留方向信息，而直接强单调/矩阵范数基线确实无法达到同一常数。该模型应给出解析定理，而不是只给数值实验。
+
+### 一个可直接检验的硬性 witness
+
+最小的非平凡零集测试可以取
+
+\[
+S=\mathbb R\times\{0\},\qquad F(u,n)=(\gamma n,\mu n),
+\qquad \mu,\gamma>0.
+\]
+
+此时 `S=zer F`，近端方程的法向分量为
+`n^+=n/(1+\lambda\mu)`。对任意非驻定图边，若
+`M=\mu^2+\gamma^2`，则
+
+\[
+q(\tau)=\frac{(1+\mu\tau)^2}{M},\qquad
+H''(\tau)=-\frac{2\gamma^2}{M},
+\qquad \kappa=\frac{\gamma^2}{M}.
+\]
+
+在 `\mu=\gamma=\lambda=1` 时，实际距离因子是 `1/2`，而同一
+`H(0)=1/2` 和 `L=1/\sqrt2` 下强行丢掉曲率的 `\kappa=0` 能量证书只有
+`1/\sqrt3`。把这个 family 作为完整定理写出，才能直接证明 `\kappa`
+在非单点零集上产生了 H-profile 独有的严格收益。它也会把当前只在
+`S=\{0\}` 上呈现的 skew 证书，连接到真正的 anchor/profile 几何。
 
 ## 7. 最终出版价值裁决
 
