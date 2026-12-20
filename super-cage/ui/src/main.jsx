@@ -2244,7 +2244,7 @@ function App() {
   };
   const dialogs = (
     <>
-      <BrowserDataHost tabs={browserTabs} timeZone={settings.timezone} capabilityKey={`${getClientContext().connection_id || "disconnected"}:${status.guest_system || ""}`} onSettings={openBrowserSettings} onInternal={openInternalPage} onVault={() => openSettings("vault")} />
+      <BrowserDataHost tabs={browserTabs} timeZone={settings?.timezone || "UTC"} capabilityKey={`${getClientContext().connection_id || "disconnected"}:${status?.guest_system || ""}`} onSettings={openBrowserSettings} onInternal={openInternalPage} onVault={() => openSettings("vault")} />
       {dialog && (
         <Modal
           title={dialog.title}
