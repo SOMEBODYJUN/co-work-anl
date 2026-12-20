@@ -164,6 +164,23 @@ reject it. The application therefore uses the **safe branch component**
 This is the key modeling condition and must be visible in the theorem-to-application
 translation.
 
+For a load or GMD sweep, the clean mathematical construction is to augment the
+state with the continuation parameter. If \(z=(\theta,V)\) and \(\ell\) is the
+loading parameter, define
+
+\[
+ S_{\mathrm{HV}}=\{(z_{\mathrm{HV}}(\ell),\ell):\ell\in I\},
+ \qquad
+ g(z_{\mathrm{HV}}(\ell))-\ell b=0,
+\]
+
+where the branch is seeded at a validated base point and traced only on the
+high-voltage component. A candidate \((z,\ell)\) at the same target loading has
+the same parameter coordinate as the certified branch but can be far away in
+voltage-angle coordinates. The H distance profile and work tube are then evaluated
+in this augmented state space. This avoids pretending that the union of all roots
+is a single safe set.
+
 ## Experimental design
 
 ### Host and cases
