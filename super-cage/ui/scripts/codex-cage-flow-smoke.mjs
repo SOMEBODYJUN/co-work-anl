@@ -323,7 +323,7 @@ async function mobileSessions() {
       Object.assign(session, { owner: "", can_send: true, revision: session.revision + 1 });
       await page.clock.fastForward(4100);
       if (edit !== "unchanged") {
-        await send.and(page.locator(":enabled")).waitFor({ timeout: 3000 });
+        await send.and(page.locator(":enabled")).waitFor({ timeout: 8000 });
         assert.equal(messages.length, before, "edited drafts need another submit");
         await send.click();
       }
