@@ -22,8 +22,8 @@
 在继续文章队列前，必须完成一次 `phase=claim_promotion` 的 Claim 晋升轮。以后每轮都要保存 `promotion_audit`，对新 semantic record 逐条判断。Main 不得在派工时写入“保留 semantic、0 Claim”等预设结果。只有 Research 与 Review 完成实质审查后，才能提交该结果。
 
 1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。一次只处理一篇文章。
-2. 生成 research/formal packet，调用 Research。Research 必须先写带 `<!-- research-in-progress -->` 的首读检查点，再持续追加研究；只有将它替换为 `<!-- research-complete -->` 并完成 research.md、必要的 drafts/ 后，才算返回完成。
-3. 只有检查到 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 复核、深化和定稿，交付 review.md、decision.json 及实际引用的论文。
+2. 生成 research/formal packet，调用 Research。Research 必须先在本轮根目录的绝对路径 `run/research.md` 写带 `<!-- research-in-progress -->` 的首读检查点，再持续追加研究；`run/packets/research/` 只读，若出现其中的 `research.md`，立即停止该席并记录路径错误，不能把它当作交付。只有将根目录标记替换为 `<!-- research-complete -->` 并完成 research.md、必要的 drafts/ 后，才算返回完成。
+3. 只有检查到根目录 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 必须把 `review.md`、`decision.json` 及实际引用的论文写在本轮根目录，不能写入 `run/packets/review/`。
 4. Review 返回完整交付后，先停止/中断本轮 Research 与 Review seat，确认它们不再写入运行目录，再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
 5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
 6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。

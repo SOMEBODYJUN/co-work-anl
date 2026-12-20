@@ -784,6 +784,14 @@ def artifact_name(folder,name,legacy=False):
     return resolved.relative_to(base).as_posix()
 
 def read_artifacts(folder):
+    # Packet directories contain read-only dispatch material. A nested
+    # deliverable means an agent wrote to packets instead of the round root.
+    packet_root=folder/"packets"
+    if packet_root.is_dir():
+        forbidden={"research.md","review.md","decision.json"}
+        misplaced=sorted(p.relative_to(folder).as_posix() for p in packet_root.rglob("*")
+                         if p.is_file() and p.name in forbidden)
+        require(not misplaced,"Deliverables must be in the round root, not packets/: "+", ".join(misplaced))
     files=["research.md","review.md","decision.json"]
     data={}
     for name in files:

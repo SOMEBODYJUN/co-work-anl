@@ -83,6 +83,13 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.round_data(c,1)["artifacts"]["research.md"],(p1/"research.md").read_text())
                 self.assertEqual(k.round_data(c,1)["artifacts"]["review.md"],(p1/"review.md").read_text())
                 self.assertEqual(k.find(c,"","claim",cat)[0]["id"],cid)
+                nested=(p2/"packets/research/research.md")
+                nested.parent.mkdir(parents=True)
+                nested.write_text("wrong output location",encoding="utf-8")
+                write_run(p2,{"handoff":"nested output must fail"})
+                with self.assertRaisesRegex(Exception,"not packets"):
+                    k.commit(c,p2)
+                nested.unlink()
                 bad={"observations":[{"text":"bad [src:no-such-block]","categories":[cat]}],"handoff":"bad"}
                 write_run(p2,bad)
                 with self.assertRaises(Exception):k.commit(c,p2)

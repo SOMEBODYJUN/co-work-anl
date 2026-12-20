@@ -106,6 +106,7 @@ class TestPacket(unittest.TestCase):
         self.assertIn("必须在形成判断前打开并完整读取", context)
         self.assertIn("input/categories_index.json", context)
         self.assertIn("完整打开 input/categories_index.json", context)
+        self.assertIn("禁止把交付写入", context)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
             "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],

@@ -305,8 +305,9 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                      "归档保留原文措辞与历史路径，具体可读映射以 ARCHIVE_INDEX.md 为准。", "",
                      "## Output contract",
                      f"本轮根目录：{run}",
-                     f"Research 输出：{run / 'research.md'}；需要的论文草稿置于 {run / 'drafts'}。",
-                     f"Review 输出：{run / 'review.md'} 和 {run / 'decision.json'}；论文定稿可在 {run / 'reports'}，或采纳已有草稿。",
+                     f"Research 输出必须写入：{run / 'research.md'}；需要的论文草稿只能置于 {run / 'drafts'}。",
+                     f"Review 输出必须写入：{run / 'review.md'} 和 {run / 'decision.json'}；论文定稿可在 {run / 'reports'}，或采纳已有草稿。",
+                     f"禁止把交付写入 {run / 'packets'} 或其子目录。packets 仅保存本次只读 context.md、manifest.json 和派工清单，绝不是工作目录。即使当前 shell 位于 packets 子目录，也必须使用上面的绝对路径写入本轮根目录。",
                      f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
                      "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。decision.json 的 kind/phase 若填写必须与本轮 input.json 一致，不能沿用上一轮或另一阶段的元数据。"])
 
