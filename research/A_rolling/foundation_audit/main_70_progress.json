@@ -1266,9 +1266,81 @@
         "completed_articles": 61
       },
       "recorded_utc": "2026-12-20T23:17:54.454481+00:00"
+    },
+    {
+      "seq": 63,
+      "thread": "WE-16F7005FA8",
+      "seat": {
+        "research_initial": "/root/main_70_runner/k63_research (stopped markerless overwrite)",
+        "research_retry": "/root/main_70_runner/k63_research_retry",
+        "review": "/root/main_70_runner/k63_review"
+      },
+      "artifact": {
+        "run": "research/A_rolling/state/rounds/K000063",
+        "packet_research": "research/A_rolling/state/rounds/K000063/packets/research/context.md",
+        "packet_review": "research/A_rolling/state/rounds/K000063/packets/review/context.md",
+        "research": {
+          "file": "research/A_rolling/state/rounds/K000063/research.md",
+          "bytes": 15436,
+          "sha256": "81b370cb4947e6dfc170def1de3cff2ef7c6365a8b7d356f699402496ebf736f"
+        },
+        "review": {
+          "file": "research/A_rolling/state/rounds/K000063/review.md",
+          "bytes": 5610,
+          "sha256": "dc5cb548eeb4fe51f7f3ae6d767aab7cd8941a9462c200abe0ad2049d32811c0"
+        },
+        "decision": {
+          "file": "research/A_rolling/state/rounds/K000063/decision.json",
+          "bytes": 5781,
+          "sha256": "8cd156961932e2eae9c069ec207755cb2a9cf77fd4f813c8323e39c814071f70"
+        },
+        "receipt": {
+          "file": "research/A_rolling/state/rounds/K000063/receipt.json",
+          "bytes": 2338,
+          "sha256": "8145eb56607292a6fc64f7288f606d0700ddf4fc124258a84d3e477b0b8cb422"
+        },
+        "diagnostic_root_cause": {
+          "file": "research/A_rolling/state/rounds/K000063/diagnostics/root_cause.md",
+          "bytes": 4838,
+          "sha256": "3b32a1f20696490c6b4ac6c65e3df8ddd1c1497195393d95bfc00fda245bde7d"
+        },
+        "diagnostic_root_cause_json": {
+          "file": "research/A_rolling/state/rounds/K000063/diagnostics/root_cause.json",
+          "bytes": 2490,
+          "sha256": "bd0ce12616a75cdaf41ea1b72cb47158f9c6620d3018105dadc553216a8ef52a"
+        },
+        "diagnostic_first_attempt": {
+          "file": "research/A_rolling/state/rounds/K000063/diagnostics/first_attempt_markerless_research.md",
+          "bytes": 751,
+          "sha256": "43797413707114aaf9680725cc0071d13e16a36dd523ead298cb8b0f0fd69089"
+        }
+      },
+      "status": "committed_after_retry",
+      "anomaly": "Initial Research seat truncated Main bootstrap and overwrote run-root research.md via `: >` + heredoc, leaving markerless 751-byte file. Seat stopped before Review. Root-cause diagnostics and first artifact preserved under diagnostics; bootstrap restored and fresh append-only Research retry completed with marker 0/1. Review and commit succeeded.",
+      "metadata": {
+        "kind": "article",
+        "phase": "formal",
+        "base": 62,
+        "seq": 63,
+        "promotion_audit_exact": true,
+        "research_candidate_ids": [
+          "K000063-late-switch-base-and-target-compression-open",
+          "K000063-exam-attrition-funnel-open"
+        ],
+        "audit_ids": [
+          "K000063-late-switch-base-and-target-compression-open",
+          "K000063-exam-attrition-funnel-open"
+        ],
+        "marker_counts": {
+          "research_in_progress": 0,
+          "research_complete": 1
+        },
+        "completed_articles": 62
+      },
+      "recorded_utc": "2026-12-20T23:35:42.803004+00:00"
     }
   ],
-  "last_seq": 62,
-  "completed_articles": 61,
-  "updated_utc": "2026-12-20T23:17:54.454502+00:00"
+  "last_seq": 63,
+  "completed_articles": 62,
+  "updated_utc": "2026-12-20T23:35:42.803022+00:00"
 }
