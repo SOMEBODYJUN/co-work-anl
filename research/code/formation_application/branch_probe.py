@@ -5,6 +5,8 @@ separate disconnected zero branch.  A single implicit proximal equation is
 constructed to have both roots.
 """
 from __future__ import annotations
+import json
+from pathlib import Path
 import numpy as np
 
 N = 4
@@ -114,3 +116,14 @@ print("proximal_residuals", res_conn, res_disc)
 print("components", sensing_components(q_conn), sensing_components(q_disc))
 print("connected_profile", {"H0": q0, "Q": q1, "m": m, "D": D})
 print("pose_surplus_identity", {"lhs": identity_lhs, "rhs": identity_rhs})
+
+result = {
+    "connected_root": {"q": q_conn.tolist(), "p": p_conn.tolist()},
+    "disconnected_root": {"q": q_disc.tolist(), "p": p_disc.tolist()},
+    "input": {"q": x_q.tolist(), "p": x_p.tolist()},
+    "proximal_residuals": {"connected": float(res_conn), "disconnected": float(res_disc)},
+    "components": {"connected": sensing_components(q_conn), "disconnected": sensing_components(q_disc)},
+    "connected_profile": {"H0": float(q0), "Q": float(q1), "m": float(m), "D": float(D)},
+    "pose_surplus_identity": {"lhs": float(identity_lhs), "rhs": float(identity_rhs)},
+}
+Path(__file__).with_name("branch_probe_results.json").write_text(json.dumps(result, indent=2))
