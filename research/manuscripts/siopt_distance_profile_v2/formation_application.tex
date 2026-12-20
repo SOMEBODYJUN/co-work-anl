@@ -88,6 +88,30 @@ Grid, $N=144$ & 15.84 & 12 & $3.71\times10^{-12}$ & 3.4\% \\
 \end{center}
 The detached construction has zero proximal-equation residual in every case and is rejected by the work-ball test. The connected candidate preserves one connected component for the first five steps. These deterministic replays are discrete-model validations. Hardware sensing noise, packet loss, and continuous-time integration error require separate experiments.
 
+\subsection{Comparison with the two standard baselines}\label{sec:formation-baselines}
+
+The comparison has two baselines that use the same graph data. The first is explicit Euler with a communication-safety step cap. When $0\preceq L(q)\preceq\Lambda I$ on the work ball, the explicit velocity update
+\[
+ p^{k+1}=(I-hL(q^k))p^k
+\]
+is nonexpansive only under the spectral restriction $h\le2/\Lambda$. Independently, preserving every sensing edge in one step requires
+\[
+ h\|p_i^k-p_j^k\|<\rho-\|q_i^k-q_j^k\|
+\]
+for every active edge. The replay uses the resulting position-displacement cap $h_{\rm safe}$ as the explicit baseline. The implicit certified branch uses the same initial state and satisfies
+\[
+ h/h_{\rm safe}=5.28,\ 7.38,\ 10.56,\ 15.84
+\]
+for the path, ring, and two grid instances, respectively, while retaining the connected component and drift checks in the preceding table. This is a certified admissible-step comparison. It is not a claim of equal wall-clock cost or equal physical-time accuracy.
+
+The second baseline is a residual-only implicit solver. It accepts any candidate satisfying
+\[
+ \|x-y-hF(y)\|\le\varepsilon.
+\]
+For the velocity-alignment model, the detached root has residual zero, so this rule accepts it whenever it accepts the connected root. For the compactly supported potential witness, the same input has two roots with residuals below $2.1\times10^{-16}$ and both roots have true operator residual zero. No stopping rule based only on the proximal-equation residual can distinguish these two roots. The additional work-ball, graph, and H-profile tests supply information that the scalar residual does not contain.
+
+The comparison therefore identifies the concrete advantage. Explicit Euler pays a conservative one-step motion cap. Residual-only implicit solving pays no algebraic residual but has no physical branch guarantee. The profile certificate retains the implicit step while adding a verifiable connected-branch condition and a cumulative pose-drift budget. Companies may already implement variants of step clipping, graph repair, or continuation. The contribution here is a theorem-level interface that certifies when those choices preserve the intended branch and quantifies the position budget spent by each accepted step.
+
 \subsection{A true-zero disconnected branch witness}\label{sec:formation-true-zero}
 
 The preceding velocity-alignment model separates the proximal-equation residual from the true operator residual. A compactly supported formation potential shows that the branch issue can also occur with two true operator zeros. For a one-dimensional chain, let
