@@ -279,7 +279,7 @@ def main():
 
     def user_command(*args, **options):
         return subprocess.run([*user_prefix(), *map(str, args)],
-                              env=env, check=True, timeout=15, **options)
+                              env=env, check=True, timeout=40, **options)
 
     def user_prefix():
         return ['runuser', '-u', account.pw_name, '--', '/usr/bin/env',

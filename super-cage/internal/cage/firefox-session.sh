@@ -81,7 +81,7 @@ for ((i=0; i<250; i++)); do
     if [[ -z "$opener_pid" ]]; then
       # The caller closes its write side as soon as it sends the URL. Keep
       # the reply path alive through the browser command's 12-second timeout.
-      socat -t 15 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
+      socat -t 35 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \
         'EXEC:/usr/local/bin/cage-firefox-control oauth' &
       opener_pid=$!
     elif [[ -S "$XDG_RUNTIME_DIR/oauth.sock" ]]; then

@@ -5,10 +5,10 @@ info_file=/usr/local/share/cage-firefox/info.html
 case "${1:-}" in
   password) test "$#" -eq 1; exec cat "$runtime/password" ;;
   stream) test "$#" -eq 1; exec /usr/bin/socat STDIO "UNIX-CONNECT:$runtime/vnc.sock" ;;
-  open) test "$#" -eq 1; exec /usr/bin/socat -t 15 STDIO "UNIX-CONNECT:$runtime/oauth.sock" ;;
+  open) test "$#" -eq 1; exec /usr/bin/socat -t 35 STDIO "UNIX-CONNECT:$runtime/oauth.sock" ;;
   info)
     test "$#" -eq 1
-    printf 'file://%s\n' "$info_file" | /usr/bin/socat -t 15 STDIO "UNIX-CONNECT:$runtime/oauth.sock"
+    printf 'file://%s\n' "$info_file" | /usr/bin/socat -t 35 STDIO "UNIX-CONNECT:$runtime/oauth.sock"
     ;;
   stop)
     # ExecStop only. Give Firefox time to flush its profile while X and
@@ -76,7 +76,7 @@ case "${1:-}" in
         exit 0
       fi
     fi
-    /usr/bin/timeout 12 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1
+    /usr/bin/timeout 30 /usr/bin/firefox-esr --new-tab "$url" >/dev/null 2>&1
     if [[ "$url" != "file://$info_file" ]]; then
       printf '%s %s\n' "$digest" "$now" > "$marker"
       chmod 0600 "$marker"
