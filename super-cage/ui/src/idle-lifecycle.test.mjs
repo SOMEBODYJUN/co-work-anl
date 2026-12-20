@@ -7,6 +7,7 @@ import { transformWithOxc } from "vite";
 import { agentAccountsPath, createAgentAccountsSequencer } from "./agent-accounts-state.mjs";
 import { vaultPollActive } from "./idle-poll.mjs";
 import { networkState } from "./safety-state.mjs";
+import { matchesPreviousJob } from "./job-previous.mjs";
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -215,6 +216,7 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     RemoteView: ComponentStub,
     useDesktopZoom: () => React.useState(1),
     getClientContext: () => ({ connection_id: "test-connection" }),
+    matchesPreviousJob,
     nativeAvailable,
     isCloudWorkbench,
     displayKey: () => "test-display",
@@ -698,6 +700,7 @@ test("ChatGPT offers a missing Firefox only on a local desktop and installs it o
           if (url === "/chatgpt-desktop") return { installed: true, running: true };
           if (url === "/firefox") return { installed };
           if (url === "/firefox/install") return { id: "browser" };
+          if (url === "/status") return { job: { id: "browser", kind: "firefox-install", running: true } };
           assert.fail("unexpected request " + url);
         },
       });

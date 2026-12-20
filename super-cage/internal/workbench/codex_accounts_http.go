@@ -79,7 +79,7 @@ func (s *Server) mutateCodexAccounts(w http.ResponseWriter, r *http.Request) {
 	var err error
 	switch input.Action {
 	case "remove", "cancel":
-		err = s.removeCodexAccount(input.ID)
+		err = s.removeCodexAccountContext(r.Context(), input.ID)
 	case "usage_panel":
 		view, list, viewErr := s.codexPanelView(r.Context())
 		if viewErr != nil {
@@ -96,7 +96,7 @@ func (s *Server) mutateCodexAccounts(w http.ResponseWriter, r *http.Request) {
 	case "refresh":
 		err = s.refreshCodexUsage(r.Context(), input.ID)
 	case "select":
-		err = s.setCodexSchedulingAccount(input.ID)
+		err = s.setCodexSchedulingAccountContext(r.Context(), input.ID)
 	case "update", "scheduling":
 		if err = s.validateAccountMutation(r.Context()); err != nil {
 			break
@@ -554,7 +554,7 @@ func (s *Server) runCodexRefresh(parent context.Context, id string, finished boo
 // returns, so the host's in-memory owner map may still say idle. Discovery is
 // the guest-side admission view and observes that supervisor while remove holds
 // s.op, which prevents a new send from racing the deletion.
-func (s *Server) refreshCodexPhoneLoadForRemoval() error {
+func (s *Server) refreshCodexPhoneLoadForRemoval(ctx context.Context) error {
 	if !s.codexGuestSupported() {
 		return nil
 	}
@@ -577,7 +577,7 @@ func (s *Server) refreshCodexPhoneLoadForRemoval() error {
 	if _, err := s.mobileCLI.summaries(s.profile, granted, false); err != nil {
 		return errors.New("暂时无法核对运行中的 Codex 会话，请稍后重试")
 	}
-	if err := s.discoverCodexConversations(s.lifetimeContext(), paths); err != nil {
+	if err := s.discoverCodexConversations(ctx, paths); err != nil {
 		return errors.New("暂时无法核对运行中的 Codex 会话，请稍后重试")
 	}
 	return nil
@@ -586,6 +586,13 @@ func (s *Server) refreshCodexPhoneLoadForRemoval() error {
 // Terminal admission holds op through publication, so a removed account can
 // never receive a terminal that was already being prepared for it.
 func (s *Server) removeCodexAccount(id string) error {
+	return s.removeCodexAccountContext(context.Background(), id)
+}
+
+func (s *Server) removeCodexAccountContext(ctx context.Context, id string) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	if !validClaudeID(id) {
 		return errors.New("未找到要移除的 Codex 账号")
 	}
@@ -593,7 +600,10 @@ func (s *Server) removeCodexAccount(id string) error {
 		return errors.New("环境正在处理其他操作，请稍后重试")
 	}
 	defer s.op.Unlock()
-	if err := s.refreshCodexPhoneLoadForRemoval(); err != nil {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
+	if err := s.refreshCodexPhoneLoadForRemoval(ctx); err != nil {
 		return err
 	}
 	if s.activeServiceAccounts("codex")[id] > 0 || s.mobileCLI.codexPhoneLoad()[id] > 0 {

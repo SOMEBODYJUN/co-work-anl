@@ -107,10 +107,10 @@ var errSchedulingAccountMissing = errors.New("未找到选中的账号，请刷�
 func (s *Server) selectSchedulingAccount(agentID, accountID string) error {
 	switch agentID {
 	case "claude":
-		return s.setClaudeSchedulingAccount(accountID)
+		return s.setClaudeSchedulingAccountContext(context.Background(), accountID)
 	case "codex":
 		if s.codexGuestSupported() {
-			err := s.setCodexSchedulingAccount(accountID)
+			err := s.setCodexSchedulingAccountContext(context.Background(), accountID)
 			if !errors.Is(err, errSchedulingAccountMissing) {
 				return err
 			}
@@ -120,8 +120,22 @@ func (s *Server) selectSchedulingAccount(agentID, accountID string) error {
 }
 
 func (s *Server) setClaudeSchedulingAccount(id string) error {
+	return s.setClaudeSchedulingAccountContext(context.Background(), id)
+}
+
+func (s *Server) setClaudeSchedulingAccountContext(ctx context.Context, id string) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
+	if !s.op.TryLock() {
+		return errors.New("环境正在处理其他操作，请稍后重试")
+	}
+	defer s.op.Unlock()
 	s.claudeAccounts.mu.Lock()
 	defer s.claudeAccounts.mu.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	list, err := s.loadClaudeAccounts()
 	if err != nil {
 		return err
@@ -129,13 +143,34 @@ func (s *Server) setClaudeSchedulingAccount(id string) error {
 	if list.find(id) == nil {
 		return errSchedulingAccountMissing
 	}
+	a := list.find(id)
+	if !a.Enabled || a.Status != "ready" || a.Email == "" {
+		return manualSchedulingError("Claude")
+	}
 	list.Scheduling.selectAccount(id)
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveClaudeAccounts(list)
 }
 
 func (s *Server) setCodexSchedulingAccount(id string) error {
+	return s.setCodexSchedulingAccountContext(context.Background(), id)
+}
+
+func (s *Server) setCodexSchedulingAccountContext(ctx context.Context, id string) error {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
+	if !s.op.TryLock() {
+		return errors.New("环境正在处理其他操作，请稍后重试")
+	}
+	defer s.op.Unlock()
 	s.codexAccounts.mu.Lock()
 	defer s.codexAccounts.mu.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	list, err := s.loadCodexAccounts()
 	if err != nil {
 		return err
@@ -151,6 +186,9 @@ func (s *Server) setCodexSchedulingAccount(id string) error {
 		return manualSchedulingError("Codex")
 	}
 	list.Scheduling.selectAccount(id)
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return err
+	}
 	return s.saveCodexAccounts(list)
 }
 
@@ -162,6 +200,10 @@ func (s *Server) setAgentSchedulingAccountContext(ctx context.Context, agentID, 
 	if err := s.validateAccountMutation(ctx); err != nil {
 		return err
 	}
+	if !s.op.TryLock() {
+		return errors.New("环境正在处理其他操作，请稍后重试")
+	}
+	defer s.op.Unlock()
 	s.agentCLIs.mu.Lock()
 	defer s.agentCLIs.mu.Unlock()
 	pools, err := s.loadAgentPoolsLocked()

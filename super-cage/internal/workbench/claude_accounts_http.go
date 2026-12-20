@@ -90,7 +90,7 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 	case "join":
 		err = s.joinClaudeDefault(r.Context(), input.Identity)
 	case "cancel":
-		_, err = s.cancelClaudeDraft(input.ID)
+		_, err = s.cancelClaudeDraft(r.Context(), input.ID)
 	case "usage_panel":
 		view, list, viewErr := s.claudePanelView(r.Context())
 		if viewErr != nil {
@@ -107,7 +107,7 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 	case "refresh", "refresh_default":
 		err = s.refreshClaudeUsage(r.Context(), input)
 	case "select":
-		err = s.setClaudeSchedulingAccount(input.ID)
+		err = s.setClaudeSchedulingAccountContext(r.Context(), input.ID)
 	case "update", "scheduling", "prefer":
 		if err = s.validateAccountMutation(r.Context()); err != nil {
 			break
@@ -183,7 +183,10 @@ func (s *Server) mutateClaudeAccounts(w http.ResponseWriter, r *http.Request) {
 
 // Terminal admission holds op through publication. Cancellation must not
 // remove a draft between selecting the login profile and publishing its PTY.
-func (s *Server) cancelClaudeDraft(id string) (claudeAccountList, error) {
+func (s *Server) cancelClaudeDraft(ctx context.Context, id string) (claudeAccountList, error) {
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return claudeAccountList{}, err
+	}
 	if !validClaudeID(id) {
 		return claudeAccountList{}, errors.New("未找到待撤销的账号")
 	}
@@ -191,6 +194,9 @@ func (s *Server) cancelClaudeDraft(id string) (claudeAccountList, error) {
 		return claudeAccountList{}, errors.New("环境正在处理其他操作，请稍后重试")
 	}
 	defer s.op.Unlock()
+	if err := s.validateAccountMutation(ctx); err != nil {
+		return claudeAccountList{}, err
+	}
 	m := &s.claudeAccounts
 	m.mu.Lock()
 	defer m.mu.Unlock()

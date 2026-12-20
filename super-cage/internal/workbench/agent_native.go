@@ -181,6 +181,10 @@ func (s *Server) agentNative(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, item := range q.items {
 		if item.ID == id {
+			if r.Method == "POST" && item.Connection != requestConnection(r) {
+				http.Error(w, "Native request belongs to another window connection", http.StatusConflict)
+				return
+			}
 			dirty := false
 			if item.Status == "pending" && time.Since(item.created) > 2*time.Minute {
 				item.Status = "failed"
