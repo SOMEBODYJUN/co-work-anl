@@ -1,0 +1,44 @@
+#VRML_SIM R2023b utf8
+WorldInfo {
+  basicTimeStep 100
+}
+Viewpoint {
+  orientation 0.57735 0.57735 0.57735 2.0944
+  position 0 5 7
+}
+TexturedBackground { }
+TexturedBackgroundLight { }
+Floor {
+  size 12 12
+}
+DEF A0 Robot {
+  translation -1.5 0.15 0
+  name "agent0"
+  children [
+    Shape { appearance PBRAppearance { baseColor 0.1 0.4 0.9 roughness 0.5 } geometry Box { size 0.35 0.3 0.35 } }
+  ]
+}
+DEF A1 Robot {
+  translation -0.5 0.15 0
+  name "agent1"
+  children [
+    Shape { appearance PBRAppearance { baseColor 0.1 0.8 0.3 roughness 0.5 } geometry Box { size 0.35 0.3 0.35 } }
+  ]
+}
+DEF A2 Robot {
+  translation 0.5 0.15 0
+  name "agent2"
+  children [
+    Shape { appearance PBRAppearance { baseColor 0.95 0.55 0.1 roughness 0.5 } geometry Box { size 0.35 0.3 0.35 } }
+  ]
+}
+DEF A3 Robot {
+  translation 1.5 0.15 0
+  name "agent3"
+  children [
+    Shape { appearance PBRAppearance { baseColor 0.8 0.1 0.2 roughness 0.5 } geometry Box { size 0.35 0.3 0.35 } }
+  ]
+}
+DEF SUPERVISOR Supervisor {
+  controller "supervisor_ab"
+}
