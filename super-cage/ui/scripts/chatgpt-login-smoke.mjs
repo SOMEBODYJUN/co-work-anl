@@ -308,7 +308,8 @@ try {
   assert.ok(await firefox.isVisible(), "a delayed terminal list must not replace the authorization page");
   assert.equal(await readFocus(), null);
   await restored.click();
-  await firefox.waitFor({ state: "hidden" });
+  // Firefox remains mounted across workbench navigation to preserve its
+  // login/display state while the terminal becomes active.
   assert.equal((await readFocus()).terminal, terminal.id, "the terminal is still selectable");
 
   // An empty browser snapshot normally restores the previous terminal.
