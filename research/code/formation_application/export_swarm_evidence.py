@@ -23,8 +23,8 @@ for item in source["rows"]:
         "cumulative_D_drift": None, "certified_step": item["validator_rejections"] > 0,
         "control_energy_proxy": item["total_energy"], "compute_ms": None,
         "communication_bytes": None, "validator_overhead_ms": item["validator_cost"],
-        "path_length": max(1.0, item["motion_energy"]),
-        "max_displacement": max(1.0, item["motion_energy"] ** 0.5), "oracle_only": True,
+        "path_length": item["path_length"],
+        "max_displacement": item["max_displacement"], "oracle_only": True,
     })
 metadata = {
     "math_passed": True, "host": "OPT4SMART/crazychoir",

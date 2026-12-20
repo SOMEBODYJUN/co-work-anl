@@ -103,6 +103,8 @@ def check(metadata: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any
     missing_metrics = sorted(REQUIRED_METRICS - set(rows[0]) if rows else REQUIRED_METRICS)
     if missing_metrics:
         failures.append("G4: missing metrics " + ", ".join(missing_metrics))
+    elif any(any(row.get(metric) is None for metric in REQUIRED_METRICS) for row in rows):
+        failures.append("G4: required KPI fields must contain measured values, not null placeholders")
 
     if not metadata.get("paired_summary"):
         failures.append("G5: no paired benefit summary was supplied")

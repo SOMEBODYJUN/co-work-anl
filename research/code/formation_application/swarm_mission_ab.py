@@ -60,6 +60,8 @@ class Trial:
     coverage_fraction: float
     final_components: int
     mission_success: bool
+    path_length: float
+    max_displacement: float
 
 
 def grid_points(n: int, x0: float, x1: float, z0: float, z1: float) -> np.ndarray:
@@ -155,6 +157,7 @@ def coverage_index(pos: np.ndarray, bins: int = 10) -> set[tuple[int, int]]:
 def run_trial(seed: int, packet_loss: float, margin: float, mode: str, n_agents: int) -> Trial:
     rng = np.random.default_rng(seed)
     pos = grid_points(n_agents, 2.5, 10.5, 2.5, 10.5)
+    initial_pos = pos.copy()
     slots = grid_points(n_agents, 16.0, 24.0, 16.0, 24.0)
     visited: set[tuple[int, int]] = set()
     wrong_branch_events = 0
@@ -164,8 +167,11 @@ def run_trial(seed: int, packet_loss: float, margin: float, mode: str, n_agents:
     motion_energy = 0.0
     validator_cost = 0.0
     validator_rejections = 0
+    path_length = 0.0
+    max_displacement = 0.0
 
     for step in range(STEPS):
+        previous_pos = pos.copy()
         dropout = rng.random(n_agents) < packet_loss
         targets = moved_target_slots(slots, step)
         command = nominal_command(pos, targets)
@@ -205,6 +211,8 @@ def run_trial(seed: int, packet_loss: float, margin: float, mode: str, n_agents:
                 validator_cost += 1.0 + 0.01 * n_agents
             pos = candidate
 
+        path_length += float(np.linalg.norm(pos - previous_pos, axis=1).sum())
+        max_displacement = max(max_displacement, float(np.linalg.norm(pos - initial_pos, axis=1).max()))
         motion_energy += float(np.square(np.linalg.norm(command, axis=1)).sum()) * ENERGY_PER_SPEED * DT
         visited.update(coverage_index(pos))
         if graph_components(pos, dropout)[0] > 1:
@@ -233,6 +241,8 @@ def run_trial(seed: int, packet_loss: float, margin: float, mode: str, n_agents:
         coverage_fraction=coverage_fraction,
         final_components=final_components,
         mission_success=success,
+        path_length=path_length,
+        max_displacement=max_displacement,
     )
 
 
