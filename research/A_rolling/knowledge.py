@@ -823,6 +823,19 @@ def commit(c,folder,pilot=False):
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
     decision=json.loads(artifacts["decision.json"])
+    # A decision belongs to the prepared round.  Older agents occasionally
+    # copied promotion metadata into an article decision, which made the
+    # durable artifact look like a different phase even though the DB input
+    # was an article.  Reject that cross-round contamination at the boundary.
+    declared_kind=decision.get("kind")
+    if declared_kind is not None:
+        require(declared_kind==inp.get("kind"),
+                "decision.json kind must match input.json kind")
+    declared_phase=decision.get("phase")
+    if declared_phase is not None:
+        expected_phase=inp.get("phase") or ("claim_promotion" if inp.get("kind")=="promotion" else "formal")
+        require(declared_phase==expected_phase,
+                "decision.json phase must match the prepared round")
     for field in ("categories","reports","claims","observations","semantic_records","relations"):
         values=decision.get(field,[])
         require(isinstance(values,list) and all(isinstance(x,dict) for x in values),field+" must be an array of objects")

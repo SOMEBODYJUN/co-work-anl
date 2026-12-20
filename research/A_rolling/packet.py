@@ -308,7 +308,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                      f"Research 输出：{run / 'research.md'}；需要的论文草稿置于 {run / 'drafts'}。",
                      f"Review 输出：{run / 'review.md'} 和 {run / 'decision.json'}；论文定稿可在 {run / 'reports'}，或采纳已有草稿。",
                      f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
-                     "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。"])
+                     "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。decision.json 的 kind/phase 若填写必须与本轮 input.json 一致，不能沿用上一轮或另一阶段的元数据。"])
 
     deferred = []
     if role == "review":
