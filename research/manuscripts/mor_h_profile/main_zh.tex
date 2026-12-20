@@ -1,0 +1,599 @@
+% !TeX program = xelatex
+% Source encoding: UTF-8
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[
+  BoldFont = FandolSong-Bold.otf,
+  ItalicFont = FandolKai-Regular.otf
+]{FandolSong-Regular.otf}
+\setCJKsansfont[BoldFont = FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKmonofont{FandolFang-Regular.otf}
+\usepackage[a4paper,margin=29mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{booktabs,array,enumitem}
+\usepackage[unicode,hidelinks]{hyperref}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\zer}{\operatorname{zer}}
+\newcommand{\gph}{\operatorname{gph}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Id}{I}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ds}{d_S}
+\newcommand{\res}{r_F}
+\newcommand{\J}{J_{\lambda F}}
+\newcommand{\Hprof}{H_{y,v}}
+\newcommand{\Q}{Q}
+\newcommand{\dd}{\,\mathrm d}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{assumption}[theorem]{假设}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\abstractname}{摘要}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={距离剖面与近端点算法收敛},pdfauthor={中文主稿重写版}}
+
+\begin{document}
+
+\title{距离剖面与近端点算法收敛}
+\author{中文主稿重写版}
+\date{}
+\maketitle
+
+\begin{abstract}
+近端点算法收敛理论长期围绕一个基本判定问题展开。能否在不直接计算完整迭代轨道的情况下，依据算子图和一个近端步判定该步是否具有收敛性？现有研究分别使用度量正则性、次单调性、逆次单调性以及真实残差误差界来回答这个问题。Luke--Tam 的非单调近端分析、周姜启钧整理的 RLEB 框架以及本文作者此前提出的 DD 定理，分别保留了其中一部分几何信息。DD 定理把阿波罗尼斯圆和二维几何用于近端边界，但这些条件之间的共同来源仍未被直接写出。
+
+本文从算子图和目标集构造一个统一的一维对象。对图点 $(y,v)\in\gph F$，令
+\[
+ q_{y,v}(\tau)=\frac{\dist(y+\tau v,S)^2}{\norm v^2},\qquad
+ H_{y,v}(\tau)=q_{y,v}(\tau)-\tau^2.
+\]
+第一节的后半部分定义该距离剖面并证明其凹性、割线分解和锚点漂移恒等式。第二节把这些量用于完整 PPA，给出距离收缩、根支位移和轨道尾界。第三节说明，正则性是剖面的零阶截距，次单调性是近端点处的一阶斜率，最近锚运动产生的凹性余量则是既有标量估计中被舍弃的几何量。第四节比较该对象与正则性、次单调性、RLEB 和 DD 路线的关系。第五节研究距离剖面的 sharp 结构。第六节给出覆盖失败、无限物理长度和指定零簇失配等边界例。第七节把剖面读数写成一个可核验的候选分支验证器。第八节把同一接口接入 AC 电网潮流模型，展示一个公开 Newton 主机在同一残差阈值下返回高、低两个电压根时，安全高压分支工作管如何拒绝低压替代根。
+
+本文的中心主张是一个结构性主张。正则性和次单调性并非两个需要并排拼接的假设，而是同一距离剖面的不同阶读数。本文同时给出这些读数何时能推出 PPA 收敛、何时不能推出覆盖和有限长度，以及它们如何被编译为一个应用层候选分支检查器。电网实验属于候选分支认证的 host-level 机制证据，完整 H-profile 证书要求主机计算真正的正则化隐式步。
+\end{abstract}
+
+\noindent\textbf{关键词：}近端点算法；距离剖面；度量正则性；次单调性；真实残差误差界；分支认证；AC 潮流。
+
+\section{引言}\label{sec:intro}
+
+给定集值算子 $F:\R^d\rightrightarrows\R^d$，近端点算法通过
+\begin{equation}\label{eq:ppa-intro}
+ x^{k+1}\in J_{\lambda F}(x^k),\qquad
+ J_{\lambda F}:=(\Id+\lambda F)^{-1},\qquad \lambda>0,
+\end{equation}
+求解包含式 $0\in F(x)$。在极大单调情形，预解式的全域存在性、单值性和 Fej\'er 型几何构成经典收敛理论。放松单调性以后，需要分别处理近端输出是否存在、输出是否仍在可验证区域内、到解集的距离是否下降以及原始物理位移是否可和。
+
+现有工作从不同角度处理这些问题。Leventhal 一类结果把度量正则性与单调结构结合，将残差转换为到零集的距离。Luke--Tam 一类结果用次单调性或广义单调性控制非单调近端方向。周姜启钧的 RLEB 工作把真实残差、零点锚、局部覆盖和物理位移预算放入一个逐输出框架。本文作者此前的 DD 定理用阿波罗尼斯圆和二维几何给出了一组近端边界。Manity 等关于广义单调结构的工作从另一个方向讨论了可用的方向条件。本文在这里按这些工作的数学角色组织比较，正式引用将在文献核对后加入。
+
+本文引入的对象来自一个非常直接的操作。固定一个近端边 $x=y+\lambda v$，沿着算子图方向 $v$ 观察目标集距离的平方，再剥离掉近端步本身的二次项。得到的函数 $H_{y,v}$ 同时保存三类信息。它在 $0$ 处的截距记录输出残差规模，在 $\lambda$ 处的左导数记录方向缺陷，支撑直线与真实剖面之间的差额记录最近锚运动产生的能量。后文先证明这些读数的精确关系，再把它们用于收敛和应用。
+
+本文的章节安排严格按照以下问题推进。
+\begin{enumerate}[leftmargin=2.4em]
+  \item 第一节的后半部分定义统一对象并证明后文需要的基本引理。
+  \item 第二节只处理 PPA 收敛，列出假设、收缩量、收敛阶、尾界和完整证明。
+  \item 第三节解释该对象为什么同时表达正则性和次单调性，并给出直接可核验的例子。
+  \item 第四节把本文的条件放回已有理论中，说明它们在共同量词下如何对应。
+  \item 第五节研究 profile class 上的 sharp 界和凹性余量。
+  \item 第六节列出不能从一步剖面自动推出的边界结论。
+  \item 第七节说明如何在有限维模型中计算这些量并形成验证器。
+  \item 第八节给出 AC 电网模型、算法流程、对照臂和当前 host 实验。
+\end{enumerate}
+
+\subsection{统一对象：距离剖面及其基本引理}\label{sec:profile}
+
+本节固定对象和符号。后文的收敛定理使用完整近端纤维，不能把一个被选择的图值误称为完整残差。
+
+\subsubsection{近端边与距离剖面}
+
+设 $S\subset\R^d$ 为非空闭集，$(y,v)\in\gph F$ 且 $v\ne0$。令
+\begin{equation}\label{eq:q-profile}
+ q_{y,v}(\tau):=\frac{\dist(y+\tau v,S)^2}{\norm v^2},qquad
+ H_{y,v}(\tau):=q_{y,v}(\tau)-\tau^2.
+\end{equation}
+对 $x=y+\lambda v$，记
+\begin{equation}\label{eq:ats}
+ a:=\dist(y,S),\qquad t:=\dist(x,S),\qquad s:=\lambda\norm v.
+\end{equation}
+函数 $q_{y,v}$ 记录沿算子方向前进时的距离平方。减去 $\tau^2$ 后，近端步本身的二次位移被单独拿出，剩下的曲线只记录目标集几何和方向之间的耦合。
+
+\subsubsection{凹性和下包络表示}
+
+\begin{lemma}[距离剖面的凹性]\label{lem:concavity}
+对任意非空闭集 $S$，函数 $H_{y,v}$ 在 $\R$ 上凹，并满足 $H_{y,v}(\tau)\ge-\tau^2$。更具体地，
+\begin{equation}\label{eq:H-inf-affine}
+ H_{y,v}(\tau)=\inf_{p\in S}
+ \frac{\norm{y-p}^2+2\tau\ip v{y-p}}{\norm v^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+展开距离平方并减去 $\tau^2$ 即得式 \eqref{eq:H-inf-affine}。右端是仿射函数的下包络，因此凹。最后一个不等式来自 $\dist(y+\tau v,S)^2\ge0$。
+\end{proof}
+
+\subsubsection{零阶、一阶和凹性余量}
+
+定义左导数和割线斜率
+\begin{equation}\label{eq:slope-def}
+ m:=H'_{y,v,-}(\lambda),\qquad
+ \bar m:=\frac{H_{y,v}(\lambda)-H_{y,v}(0)}{\lambda},
+\end{equation}
+以及凹性余量
+\begin{equation}\label{eq:D-def}
+ D:=H_{y,v}(\lambda)-\lambda m-H_{y,v}(0)\ge0.
+\end{equation}
+
+\begin{proposition}[精确割线--凹性分解]\label{prop:exact-decomp}
+对每一条 $v\ne0$ 的近端边 $x=y+\lambda v$，有
+\begin{align}
+ t^2-a^2
+ &=\norm v^2\lambda(\lambda+\bar m) \label{eq:secant-identity}\\
+ &=s^2+\lambda\norm v^2m+\norm v^2D. \label{eq:exact-decomp}
+\end{align}
+若 $S$ 为有限维非空闭凸集，则 $p_y=P_S(y)$ 和 $p_x=P_S(x)$ 唯一，且
+\begin{equation}\label{eq:D-anchor}
+ \norm v^2D=\norm{y-p_x}^2-a^2\ge\norm{p_x-p_y}^2.
+\end{equation}
+对一般闭集，$D$ 仍然是支撑线与凹剖面的差额，但本文不把它解释为投影漂移。
+\end{proposition}
+\begin{proof}
+第一式来自 $q(\lambda)=t^2/\norm v^2$、$q(0)=a^2/\norm v^2$ 以及 $H=q-\tau^2$。第二式只是在第一式中加上并减去 $\lambda\norm v^2m$。凹性给出 $D\ge0$。闭凸情形下，投影变分不等式为
+\[
+ \ip{y-p_y}{p_x-p_y}\le0.
+\]
+展开 $\norm{y-p_x}^2-a^2$ 即得最后一个不等式。
+\end{proof}
+
+\begin{remark}
+$H(0)=a^2/\norm v^2$ 是归一化平方距离的截距。$m$ 是近端点处的方向斜率。$D$ 是真实凹曲线相对于支撑线的凹性余量。在闭凸情形，它控制最近投影锚沿解集的运动，也允许最近锚在不同面之间切换。一般闭集只保留支撑余量的解释。因而在闭凸模型中，距离收缩和投影漂移消耗的是同一笔几何能量。
+\end{remark}
+
+\subsubsection{完整近端纤维和真实残差}
+
+对 $x\in\R^d$ 定义原始完整近端纤维
+\begin{equation}\label{eq:complete-fiber}
+ J^F_\lambda(x):=\{y\in\R^d:x-y\in\lambda F(y)\}.
+\end{equation}
+对集值算子定义真实残差
+\begin{equation}\label{eq:true-residual}
+ r_F(y):=\inf_{w\in F(y)}\norm w,\qquad \inf\varnothing:=+\infty.
+\end{equation}
+若 $x=y+\lambda v$ 是一条近端边，则 $v\in F(y)$，所以 $r_F(y)\le\norm v$。等号需要额外假设，不能从近端关系自动得到。
+
+\section{基于距离剖面的 PPA 收敛定理}\label{sec:convergence}
+
+本节给出本文的收敛定理。每个条件都承担一个独立任务。完整覆盖负责下一步存在，真实残差误差界负责把图值转成距离，方向预算负责控制非单调方向，曲率条件负责得到两支一步估计，留域条件负责继续使用局部假设。
+
+\subsection{假设}
+
+令 $U\subset\R^d$ 为开集，并令 $S=\zer F$ 为非空闭集。固定 $\lambda>0$。假设对每个 $x\in U$，$J^F_\lambda(x)\ne\varnothing$，并且每个 $y\in J^F_\lambda(x)$ 都属于 $U$。
+
+存在共同常数 $L>0$、$\sigma\ge0$ 和 $0\le\kappa<1$，使得对 $U$ 内每个 $x$、每个 $y\in J^F_\lambda(x)$、以及对应的 $v=(x-y)/\lambda$，以下条件同时成立。对每条近端边 $x=y+\lambda v$，写 $a=\dist(y,S)$、$t=\dist(x,S)$、$s=\lambda\norm v$，并假设
+\begin{enumerate}[label={(A\arabic*)},leftmargin=3em]
+  \item 真实残差误差界
+  \begin{equation}\label{eq:assumption-eb}
+  \dist(y,S)\le L\lambda r_F(y).
+  \end{equation}
+  因而 $a\le Ls$。
+  \item 方向预算
+  \begin{equation}\label{eq:assumption-slope}
+  m\ge-\frac{2\sigma Q}{\lambda},qquad
+  Q:=H_{y,v}(\lambda)+\lambda^2=\frac{t^2}{\norm v^2}.
+  \end{equation}
+  \item 能量支条件为 $H_{y,v}+\kappa\tau^2$ 在 $[0,\lambda]$ 上凹。若使用根支，令\[\tau_*:=\lambda-\frac{m+2\lambda}{2(1-\kappa)}.\] 还要求存在区间 $I_{\rm root}$，包含 $\lambda$、$0$ 和 $\tau_*$，使得对 $q=H_{y,v}+\tau^2$ 有\[q(\tau)\le Q+(m+2\lambda)(\tau-\lambda)+(1-\kappa)(\tau-\lambda)^2\quad(\tau\in I_{\rm root}).\] 这是根支需要的区间支撑条件。在该区间上由 $H+\kappa\tau^2$ 的凹性和 $q=H+\tau^2$ 可推出该形式。
+\end{enumerate}
+
+记 $A=\sqrt{1-\kappa}$，并定义
+\begin{equation}\label{eq:branch-constants}
+ b_{\sigma,\kappa}:=\frac{A+\sqrt{A^2+4\sigma}}2,qquad
+ e_{L,\kappa}(\sigma):=L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\end{equation}
+
+\subsection{一步估计}
+
+\begin{lemma}[两支一步估计]\label{lem:two-branch}
+在上述假设下，若 $t>0$，则能量支给出
+\begin{equation}\label{eq:energy-step}
+ \frac{a}{t}\le e_{L,\kappa}(\sigma).
+\end{equation}
+此外，在根支区间 $I_{\rm root}$ 的支撑条件成立时，
+\begin{equation}\label{eq:root-step}
+ s\le b_{\sigma,\kappa}t,\qquad a/t\le Lb_{\sigma,\kappa}.
+\end{equation}
+若 $t=0$，则不存在 $v\ne0$ 的近端边。唯一可能的边是 $v=0$，且 $x=y\in S$。
+\end{lemma}
+\begin{proof}
+令 $m=H'_{y,v,-}(\lambda)$。由 $H+\kappa\tau^2$ 的凹性，取 $0$ 处的支撑线，得到
+\[
+ H(0)\le H(\lambda)-\lambda m-\kappa\lambda^2.
+\]
+使用 $H(\lambda)=Q-\lambda^2$ 和式 \eqref{eq:assumption-slope}，再乘以 $\norm v^2$，得到
+\[
+ a^2+(1+\kappa)s^2\le(1+2\sigma)t^2.
+\]
+结合 $a\le Ls$ 即得能量支
+\[
+ \frac at\le L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\]
+
+在根支区间条件成立时，使用 $H(\tau)\ge-\tau^2$ 与强凹支撑抛物线。在其极小点处得到
+\[
+ |m+2\lambda|\le2A\sqrt Q.
+\]
+将此式与式 \eqref{eq:assumption-slope}、$s=\lambda\norm v$ 和 $Q=t^2/\norm v^2$ 合并，得到
+\[
+ s^2-Ats-\sigma t^2\le0.
+\]
+取正根得到式 \eqref{eq:root-step}，再用 $a\le Ls$ 得到补充的根支比值 $a/t\le Lb_{\sigma,\kappa}$。若 $t=0$ 且 $v\ne0$，则 $Q=0$，方向预算给出 $m\ge0$。支撑不等式给出
+\[
+ H(0)\le H(\lambda)-\lambda m-\kappa\lambda^2
+=-(1+\kappa)\lambda^2-\lambda m<0,
+\]
+与 $H(0)\ge0$ 矛盾。故只可能有 $v=0$，此时 $x=y\in S$。
+\end{proof}
+
+\subsection{完整 PPA 收敛}
+
+\begin{theorem}[距离剖面 PPA 收敛定理]\label{thm:ppa-convergence}
+在假设 $(\mathrm A1)$--$(\mathrm A3)$ 下，对任意 $x^0\in U$ 和任意选择规则
+\[
+ x^{k+1}\in J^F_\lambda(x^k),qquad k\ge0,
+\]
+都有
+\begin{equation}\label{eq:linear-distance-energy}
+ \dist(x^{k+1},S)\le e_{L,\kappa}(\sigma)\dist(x^k,S).
+\end{equation}
+如果还存在共同的根支区间 $I_{\rm root}$，使得假设 $(\mathrm A3)$ 的根支条件对 $U$ 内每一条完整近端边同时成立，并且
+\[
+ \rho:=\min\left\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\right\}<1,
+\]
+则进一步有
+\begin{equation}\label{eq:linear-distance-root}
+ \dist(x^{k+1},S)\le\rho\dist(x^k,S)
+\end{equation}
+以及
+\begin{equation}\label{eq:tail-bound}
+ \sum_{j=k}^{\infty}\norm{x^{j+1}-x^j}
+ \le\frac{b_{\sigma,\kappa}\rho^{k+1}}{1-\rho}\dist(x^0,S).
+\end{equation}
+在根支前件成立时，$(x^k)$ 是 Cauchy 列，并收敛到 $x^\infty\in S$。距离收缩本身只给出 $\dist(x^k,S)\to0$，不单独给出有限物理长度。
+\end{theorem}
+\begin{proof}
+固定任意有限前缀 $x^0,\ldots,x^N$。完整覆盖保证每一步存在输出，全纤维留域保证被选择输出仍在 $U$，所以所有假设能继续用于下一步。若 $\dist(x^k,S)=0$，引理的边界部分给出 $v=0$ 且 $x^{k+1}=x^k$。对其余满足 $\dist(x^k,S)>0$ 的 $k$，应用引理~\ref{lem:two-branch} 的能量支，得到
+\[
+ \dist(x^k,S)\le e_{L,\kappa}(\sigma)^k\dist(x^0,S).
+\]
+若根支前件同时成立，引理给出
+\[
+ \norm{x^{k+1}-x^k}\le b_{\sigma,\kappa}\dist(x^{k+1},S)
+ \le b_{\sigma,\kappa}\rho^{k+1}\dist(x^0,S).
+\]
+对有限前缀求和，再令 $N\to\infty$，得到式 \eqref{eq:tail-bound}。因此轨道为 Cauchy 列。距离函数连续，且距离趋于零，所以极限属于闭集 $S$。
+\end{proof}
+
+\begin{remark}
+定理的距离收缩和有限长度由不同条件承担。若只使用能量支，可以得到集合距离收缩，但不能自动得到原始物理轨道有限长。若完整覆盖只在一个局部子关系上成立，结论只针对该子关系的所有输出，不能自动推广到完整预解式的其他输出。
+\end{remark}
+
+\section{H-profile 与正则性、次单调性的本质关系}\label{sec:essential}
+
+第二节证明了收敛。现在解释为什么同一个对象能够同时表达两条看似不同的理论路线。
+
+\subsection{正则性是零阶读数}
+
+由定义
+\[
+ H_{y,v}(0)=\frac{\dist(y,S)^2}{\norm v^2}.
+\]
+沿近端边使用真实残差误差界 $\dist(y,S)\le L\lambda r_F(y)$，再利用 $r_F(y)\le\norm v$，得到
+\[
+ H_{y,v}(0)\le L^2\lambda^2.
+\]
+因此正则性控制的是剖面在 $0$ 处的截距。它把图值规模转换为输出到解集的距离。
+
+\subsection{次单调性是一阶斜率读数}
+
+近端点 $x=y+\lambda v$ 处的左导数为 $m=H'_{y,v,-}(\lambda)$。方向内积条件可以写成关于 $m$ 的下界。在相应图块和参数变换下，次单调性、逆次单调性和半单调性可以给出这一方向读数的预算。
+
+\subsection{旧标量估计遗漏的量}
+
+如果只保留 $H(0)$ 和 $m$，就会把真实凹曲线替换为一条支撑直线。精确分解中的
+\[
+ D=H(\lambda)-\lambda m-H(0)
+\]
+随之被扔掉。对闭凸集，$D$ 同时给出投影锚漂移的下界。单步收缩和切向漂移因此不是两笔独立的估计，而是同一个凹性余量的两个用途。
+
+\subsection{可核验例：仿射解集上的切向运动}
+
+取 $S=\{(u,0):u\in\R\}$，令 $n>0$、$y=(0,n)$、$v=(2n,n/4)$ 和 $\lambda=1$。则
+\[
+ q(\tau)=\frac{16}{65}\left(1+\frac{\tau}{4}\right)^2,qquad
+ H(\tau)=q(\tau)-\tau^2.
+\]
+此时 $\norm v=\sqrt{65}n/4$，可以取 $L=4/\sqrt{65}$。直接计算得到
+\[
+ H(0)=\frac{16}{65},\qquad D=\frac{64}{65},qquad
+ \frac{\dist(y,S)}{\dist(y+v,S)}=\frac45.
+\]
+这里 $D>0$ 来自最近锚沿横轴的连续切向移动，未要求发生离散分支切换。这个例子把正则性、斜率和切向余量全部变成了显式投影计算。
+
+\section{与既有收敛理论的比较}\label{sec:comparison}
+
+本节比较的是共同可比条件下的数学角色，不宣称把前人定理的全部假设自动包含进来。
+
+\subsection{正则性路线}
+
+正则性路线首先使用残差误差界将 $r_F(y)$ 转换为 $\dist(y,S)$。在本文记号中，这一步固定 $H(0)$ 的上界。若同时具有单调性或非负方向斜率，则 $m$ 的预算为零或为正，第三节的两支估计退化为更简单的距离收缩条件。
+
+\subsection{Luke--Tam 型次单调性路线}
+
+次单调性路线主要控制方向内积。沿近端边，它给出 $m$ 的下界。本文把这一量与 $H(0)$ 放在同一条剖面上，并额外保留 $D$。这样可以解释为什么相同的截距和相同的最坏斜率有时仍产生不同的实际收缩率。
+
+\subsection{RLEB 路线}
+
+RLEB 将真实残差、零点锚、局部覆盖和物理位移分别列为条件。本文的第三节保留同样的量词纪律。$r_F$ 仍然是完整纤维上的真实残差，图值 $\norm v$ 只用作上界。留域和根支位移仍然单独出现。区别在于，H-profile 把零阶残差信息、一阶方向信息和投影漂移放回一个共同对象。
+
+\subsection{DD 路线}
+
+DD 的阿波罗尼斯圆和二维几何可以看成对近端剖面的外包络。本文不把两者写成未经证明的等价定理，而是给出一个直接的剖面表示。剖面表示保留了二维圆图形中被标量化时容易消失的锚运动余量。
+
+\begin{table}[ht]
+\centering
+\caption{不同理论条件在距离剖面中的角色。}
+\label{tab:comparison}
+\begin{tabular}{p{0.24\textwidth}p{0.25\textwidth}p{0.38\textwidth}}
+\toprule
+理论路线 & $H$ 中的读数 & PPA 证明中的任务\\
+\midrule
+度量正则性 & $H(0)$ & 将真实残差转换为输出距离\\
+次单调性 & $H'_{-}(\lambda)$ & 控制非单调方向造成的扩距\\
+RLEB & $H(0)$、$H'_{-}(\lambda)$ 与留域/位移条件 & 保持真实残差、覆盖和物理长度的独立量词\\
+DD & 支撑线和二维外包络 & 给出近端边界的几何解释\\
+H-profile & 截距、斜率、$D$、曲率 & 统一记录距离收缩和锚漂移，$D$ 的定量使用需另加 surplus 条件\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{距离剖面的 sharp 理论}
+
+本小节研究对象 $H$ 自身的最坏界。它不提供近端覆盖，也不提供全轨道结论。
+固定 $\lambda>0$、$L>0$、$\sigma\ge0$ 和 $0\le\kappa<1$。令 $\mathcal P_\lambda(L,\sigma,\kappa)$ 表示所有有限维欧氏空间中的真实闭凸距离剖面 $H_{y,v}$，其中 $v\ne0$，满足
+\[
+ H(0)\le L^2\lambda^2,qquad H(\tau)\ge-\tau^2,qquad H+\kappa\tau^2\text{ 在所需区间上凹},
+\]
+以及 $m\ge-2\sigma Q/\lambda$。只在该类非空且相应主动分支参数区间非空时讨论 sharpness。
+
+\begin{theorem}[profile class 上的 sharp 两支界]\label{thm:sharp-profile}
+对 $\mathcal P_\lambda(L,\sigma,\kappa)$ 中每个 profile，且在根支区间条件成立时，
+\[
+ \frac{\dist(y,S)}{\dist(y+\lambda v,S)}
+ \le\min\left\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\right\}.
+\]
+能量支在其主动参数区间内可由仿射子空间的距离剖面取等，根支在其主动参数区间内可由二维闭凸锥的距离剖面取等。因而该界对共享参数 $L,\sigma,\kappa$ 的实际闭凸距离剖面类是 minimax sharp。这个 sharpness 不扩大为任意算子、任意闭集或完整 PPA 轨道的 sharpness。
+\end{theorem}
+\begin{proof}
+能量支和根支分别由引理~\ref{lem:two-branch} 的两步估计得到。仿射子空间的距离平方沿直线是二次函数，可使能量支支撑不等式取等。平面闭凸锥的射线穿过不同面时，距离平方由两段二次片段拼接，可使根支支撑抛物线取等。取等构造均在有限维闭凸集合中实现。
+\end{proof}
+
+令 $A=\sqrt{1-\kappa}$。在非空 profile class 上，共享参数的统一严格降距阈值为
+\[
+ T_\kappa(L)=
+ \begin{cases}
+ (1-LA)/L^2,&0<L<A/2,\\[1mm]
+ (1+\kappa)/(2L^2),&L\ge A/2.
+ \end{cases}
+\]
+这个阈值是整个共享参数类的统一阈值。某一条具体 profile 即使预算超过该阈值，也可能继续严格降距。
+
+对闭凸 $S$，$q$ 在直线上凸且 $2$-光滑，几乎处处满足
+\[
+ 0\le\frac12q''(\tau)\le1,qquad
+ -\frac12H''(\tau)+\frac12q''(\tau)=1.
+\]
+因此 $\kappa$ 描述的是 $H$ 的强凹性和切向能量下界，而不是一个脱离对象的调参常数。
+
+
+在归一化步长 $\lambda=1$ 下，可以把两个取等机制写得更具体。令 $A=\sqrt{1-\kappa}$，并置
+\[
+ z_R=\frac{2}{A+\sqrt{A^2+4\sigma}},\qquad
+ z_E=\sqrt{\frac{L^2+1+\kappa}{1+2\sigma}}.
+\]
+当 $z_E\ge z_R$ 时，取
+\[
+ q(\tau)=L^2+b\tau+A^2\tau^2,qquad
+ b=z_E^2-L^2-A^2.
+\]
+在可行参数区间 $|L-A|\le z_E\le L+A$ 内，这是一条非负二次距离剖面，三维仿射子空间可以实现其切向和法向分量。当 $z_R>z_E$ 且 $0<T=1-z_R/A<1$、$0<c=L/T\le1$ 时，取顶点为 $(T,0)$ 的平面闭凸锥，其两条生成方向为
+\[
+ (\sqrt{1-A^2},A),\qquad (-\sqrt{1-c^2},c).
+\]
+射线在步长区间内经过锥面切换，左右两段距离平方曲率分别为 $A^2$ 和 $c^2$。这些公式给出取等构造的参数域，也说明 sharpness 只对非空且主动分支可行的 profile class 量化。
+
+\begin{proposition}[凹性余量的定量收益]\label{prop:surplus-paid}
+在第三节的共同完整纤维假设下，若每条近端边满足
+\[
+ D\ge\delta Q,qquad 0\le\delta\le1+2\sigma,
+\]
+且 $t>0$，则
+\[
+ \frac{a}{t}\le S_\delta:=L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}}.
+\]
+当 $\delta>0$ 时，这个 surplus-paid 分支严格小于未使用曲率和 surplus 的标量能量支。若要比较曲率支 $e_{L,\kappa}(\sigma)$，还需要
+\[
+ \delta>\frac{(1+2\sigma)\kappa}{1+\kappa+L^2}.
+\]
+\end{proposition}
+\begin{proof}
+精确分解给出
+\[
+ t^2-a^2=s^2+\lambda\norm v^2m+\norm v^2D
+ \ge s^2-(2\sigma-\delta)t^2.
+\]
+因此 $a^2+s^2\le(1+2\sigma-\delta)t^2$。结合 $a\le Ls$ 即得结论。
+\end{proof}
+
+\begin{corollary}[非孤立仿射族的取等]
+令 $\lambda=1$，$S=\R\times\{0\}$，取 $L>0$、$c\in(0,1]$，并令 $\theta=1-c^2\ge Lc$。定义
+\[
+ F(u,n)=(\gamma n,\mu n),\qquad
+ \mu=\frac cL,\qquad \gamma=\frac{\sqrt\theta}{L}.
+\]
+在 $y=(0,L)$ 的近端边上，$\norm v=1$、$a=L$、$t=L+c$，并且
+\[
+ \kappa=\theta,\qquad D=\theta,qquad Q=(L+c)^2,
+\]
+\[
+ \delta=\frac{\theta}{(L+c)^2},qquad
+ \sigma=\frac{\theta-Lc}{(L+c)^2}.
+\]
+因此 surplus-paid 分支和曲率分支都取等，实际收缩率为 $L/(L+c)$。
+\end{corollary}
+\begin{proof}
+此时 $v=(\sqrt\theta,c)$，且 $H(\tau)=L^2+2Lc\tau-\theta\tau^2$。代入定义即可得到所有等式。
+\end{proof}
+
+\section{边界例与不能自动推出的结论}\label{sec:boundary}
+
+\subsection{局部一步估计不提供完整覆盖}
+
+令 $F(y)=-y/\lambda$。则 $I+\lambda F$ 在所有点上退化为零算子。某些输入没有近端输出，另一些输入有整个空间的近端输出。任何单条近端边的剖面估计都不能替代 $J^F_\lambda(x)\ne\varnothing$ 的完整覆盖假设。
+
+\subsection{距离收敛不自动提供有限物理长度}
+
+取 $c>0$、$S=\{0\}$ 和
+\[
+ F(y)=-2y-cy|y|.
+\]
+在 $\lambda=1$ 时，映射 $y\mapsto y+F(y)=-y-cy|y|$ 是 $\R$ 上的双射，因此 $J^F_1$ 处处有定义且单值。若 $t_k=|x^k|$，则
+\[
+ t_{k+1}+ct_{k+1}^2=t_k,qquad t_k\sim\frac1{ck}.
+\]
+符号交替并且
+\[
+ \norm{x^{k+1}-x^k}=t_{k+1}+t_k\sim\frac2{ck},
+\]
+所以距离收敛而总物理长度发散。这个完整覆盖例说明距离收缩和根支位移必须在定理中分别出现。
+
+\subsection{指定零簇必须包含实际驻点}
+
+若应用把安全目标写成 $S_{\rm safe}\subsetneq\zer F$，则可能存在 $y\in\zer F\setminus S_{\rm safe}$。此时 $v=0$ 的近端边停留在 $y$，但 $\dist(y,S_{\rm safe})>0$。因此第二节的收敛定理采用 $S=\zer F$。应用指定 $S_{\rm safe}$ 时，必须另外证明工作域内所有驻点都属于该安全分支，或者把安全分支认证作为独立应用层验证。
+
+\subsection{根支需要完整曲率区间}
+
+能量支只依赖 $[0,\lambda]$ 上的曲率。根支还需要支撑抛物线的极小点落在已验证的投影管内。若这个区间不能核验，根支必须从结论中删去。这个边界解释了为什么一个局部曲率计算不能自动给出全局步长阈值。
+
+\section{从剖面读数到可核验验证器}\label{sec:verifier}
+
+本节把数学对象写成一个应用接口。对一个候选更新，验证器需要输入目标分支 $S_{\mathrm{safe}}$、候选输出 $y$、近端边的输入 $x$、步长 $\lambda$ 和图方向 $v$。
+
+\subsection{理论接口}
+
+严格的 H-profile 接口要求主机计算
+\[
+ y\in J_{\lambda F_\ell}(x)
+ \quad\Longleftrightarrow\quad
+ x-y=\lambda F_\ell(y).
+\]
+此时 $v=(x-y)/\lambda\in F_\ell(y)$，可以计算 $H(0)$、$m$、$D$ 和曲率预算。验证器定义为
+\[
+ \operatorname{Cert}_H(x,y)
+ =\mathbf 1_{\mathrm{true\ operator\ residual}}
+  \mathbf 1_{\mathrm{profile}}
+  \mathbf 1_{\mathrm{branch}}
+  \mathbf 1_{\mathrm{domain}}.
+\]
+只有四项均通过时才提交候选。
+
+\subsection{有限维计算}
+
+在具有显式分支 chart 或可计算投影的模型中，逐候选计算以下量。
+\begin{enumerate}[leftmargin=2.4em]
+  \item 计算真实残差或其经过证明的上界。
+  \item 计算 $\dist(y,S_{\mathrm{safe}})$ 和 $\dist(x,S_{\mathrm{safe}})$。
+  \item 计算方向斜率 $m$ 或一个经过误差控制的下界。
+  \item 计算 $D$ 或一个经过误差控制的下界。
+  \item 检查曲率区间和留域条件。
+  \item 记录通过、拒绝、回退和额外计算量。
+\end{enumerate}
+若最近点投影只能通过全局优化得到，则该对象仍然是结构性分析工具，不能直接宣称为低成本在线检查器。数值实现必须报告投影误差、方向导数误差和阈值裕量。
+
+\section{AC 电网潮流中的应用建模与验证}\label{sec:grid}
+
+\subsection{网络和 AC 方程}
+
+考虑连通网络 $\mathcal G=(\mathcal N,\mathcal E)$，节点导纳矩阵为 $Y_{\mathrm{bus}}=G+\mathrm iB$。母线分为 slack、PV 和 PQ 三类。状态向量取为
+\[
+ z=(\theta_{\mathrm{PV}},\theta_{\mathrm{PQ}},V_{\mathrm{PQ}}).
+\]
+对母线 $i$，功率平衡方程为
+\begin{align}
+ P_i(z;\ell)&=V_i\sum_{j\in\mathcal N}V_j
+ [G_{ij}\cos(\theta_i-\theta_j)+B_{ij}\sin(\theta_i-\theta_j)]
+ -P_i^{\mathrm{spec}}(\ell)=0,\\
+ Q_i(z;\ell)&=V_i\sum_{j\in\mathcal N}V_j
+ [G_{ij}\sin(\theta_i-\theta_j)-B_{ij}\cos(\theta_i-\theta_j)]
+ -Q_i^{\mathrm{spec}}(\ell)=0.
+\end{align}
+令 $g(z;\ell)$ 为适用的 $P_i$ 和 $Q_i$ 方程的堆叠，并令
+\[
+ r_{\mathrm{AC},\infty}(z;\ell)=\norm{g(z;\ell)}_\infty,
+ \qquad r_{F_\ell}(z)=\norm{g(z;\ell)}_2.
+\]
+若方程维数为 $m$，则 $r_{F_\ell}(z)\le\sqrt m\,r_{\mathrm{AC},\infty}(z;\ell)$。前者是当前实验报告的 mismatch 指标，后者才是 Euclidean H-profile 接口中的 true operator residual。二者都不等同于近端方程残差 $\norm{x-y-\lambda F_\ell(y)}$。
+参数 $\ell$ 表示负荷、无功注入、线路参数或拓扑扰动。
+
+\subsection{安全高压分支}
+
+通过 continuation 得到高压运行分支
+\[
+ z_{\mathrm{HV}}:I\to\R^n,qquad
+ S_{\mathrm{HV}}(\ell)=\{z_{\mathrm{HV}}(\ell)\}.
+\]
+固定扰动参数 $\ell$ 后，候选到安全分支的距离在同一状态度量中计算。若把整条 continuation chart 当作目标集，则必须把 $\ell$ 增广到状态，否则投影可能落到另一个扰动参数上的高压点。
+
+理论 H-profile 编译定义 $F_\ell(z)=g(z;\ell)$，主机求正则化隐式步
+\[
+ y\in J_{\lambda F_\ell}(x)
+ \quad\Longleftrightarrow\quad
+ x=y+\lambda g(y;\ell).
+\]
+当前 pandapower 实验使用公开 Newton 主机。Newton 修正一般不等于 $F_\ell(y)$，所以该实验只实现高压工作管的 H-inspired guard。完整 H certificate 需要把主机改成上述隐式步接口。
+
+\subsection{算法和实验臂}
+
+候选分支验证流程如下。
+\begin{enumerate}[leftmargin=2.4em]
+  \item 生产型 Newton 主机生成候选根。
+  \item 计算 AC 节点残差。
+  \item 计算候选到固定参数高压分支的工作管距离。
+  \item 工作管通过则提交候选，失败则回退到高压参考解或调用 continuation。
+  \item 记录候选电压、残差、错误分支、回退和额外计算量。
+\end{enumerate}
+
+当前对照臂为 Host、Residual-only、H-inspired guard 和 continuation reference。三种线路电抗情形分别为 $10\Omega$、$25\Omega$ 和 $50\Omega$，每种使用 20 个配对初始化种子。Host 和 residual-only 的错误分支率均为 $0.350$，成功率为 $0.650$。H-inspired guard 的成功率为 $1.000$，回退率为 $0.350$。该比例来自初始化压力测试，不是现场事故概率。
+
+一个典型高压根为 $V=0.8341487$ pu，内部 AC mismatch 为 $1.61\times10^{-13}$。一个典型低压根为 $V=0.3227941$ pu，内部 AC mismatch 为 $1.67\times10^{-14}$。残差-only 会接受两个根，高压工作管会拒绝低压根并回退。这个结果把应用中的判定问题具体化为同一方程、同一残差阈值下的分支选择问题。
+
+\subsection{应用范围}
+
+当前实验已经验证公开 host 内的候选分支机制。要把它升级为完整 H certificate，需要运行 continuation 生成安全 chart，在 IEEE14、IEEE30、IEEE39 或更大系统上进行预注册扰动实验，并在理论隐式步接口下计算 $H'_{-}$、$\kappa$、$\sigma$ 和 $D$。这些工作属于应用扩展，不能在当前 host 结果上提前宣称。
+
+\section{结论}\label{sec:conclusion}
+
+本文围绕一个一维距离剖面组织 PPA 收敛分析。第一节定义 $H_{y,v}$ 并证明凹性和精确割线分解。第二节把截距、斜率、曲率和留域条件组合成完整近端纤维上的收敛定理。第三节说明正则性和次单调性是同一对象的零阶和一阶读数，凹性余量则控制最近锚运动。第四节把该对象放回既有理论，显示它们在共同量词下的对应关系。第五节给出 profile class 上的 sharp 结构。第六节保留覆盖、驻点、有限长度和曲率区间的边界。第七节给出可核验接口，第八节将其接入 AC 电网候选分支认证。
+
+当前稿的数学贡献是一个对象、一个完整纤维收敛定理和一个应用编译接口。应用层的 pandapower 结果支持高低电压根的分支判定机制。完整 H certificate、文献逐条核对和大规模电网对照仍需在下一稿中补齐。
+
+\end{document}
