@@ -102,7 +102,7 @@ To obtain a non-isolated equilibrium while retaining exact geometry, add redunda
 
 ### Track D: periodic zero-sum game and the stroboscopic certificate
 
-The strongest direct match to the theory is a phase-periodic game. Wrap a small OpenSpiel matrix game with a known phase (p_k\in\{0,\ldots,m-1\}) and use payoff matrix (A_{p_k}), with (A_{k+m}=A_k). This models seasonal competition, a periodically changing resource price, or a repeated opponent whose environment has a known cycle. The lifted state is \( (policy,p) \), and the object to certify is the (m)-step map from phase (p) back to phase (p).
+The strongest direct match to the theory is a phase-periodic game. Wrap a small OpenSpiel matrix game with a known phase $p_k\in\{0,\ldots,m-1\}$ and use payoff matrix $A_{p_k}$, with $A_{k+m}=A_k$. This models seasonal competition, a periodically changing resource price, or a repeated opponent whose environment has a known cycle. The lifted state is $(policy,p)$, and the object to certify is the $m$-step map from phase $p$ back to phase $p$.
 
 This is not an invented failure mode. The NeurIPS 2023 time-varying zero-sum study reports that, in periodic games, extragradient can converge while OGDA and momentum diverge. It therefore gives a public, high-quality negative control for the claim that all optimistic methods behave alike. H's stroboscopic/two-step theorem can be tested on the phase-lifted map: the raw policy path may have nonzero or infinite total length, while the phase-sampled policy sequence has finite drift and converges to one periodic policy cycle.
 
@@ -112,7 +112,7 @@ Report both quantities. A claim of ordinary last-iterate convergence would be fa
 
 Use OpenSpiel Kuhn/Leduc poker or another small imperfect-information zero-sum game as a policy-level proxy. The policy is represented in sequence form or a differentiable softmax chart. Compare current-policy exploitability/NashConv with average-policy exploitability, and log policy displacement after every update. The purpose of this track is external validity, not a theorem about every poker implementation.
 
-The paper must state the coordinate chart and how (d(\cdot,S)) is computed. For a small game, compute the Nash set by a linear program or a high-accuracy equilibrium polytope. For a larger game, use a certified lower/upper distance bound and label the result as empirical rather than exact.
+The paper must state the coordinate chart and how $d(\cdot,S)$ is computed. For a small game, compute the Nash set by a linear program or a high-accuracy equilibrium polytope. For a larger game, use a certified lower/upper distance bound and label the result as empirical rather than exact.
 
 PettingZoo can be a secondary host for a stochastic multi-agent RL check, but it should not be the first implementation. Stochastic policy-gradient noise makes the distance-to-Nash oracle and the H assumptions harder to audit. OpenSpiel gives exact exploitability utilities and is therefore the reproducibility anchor.
 
