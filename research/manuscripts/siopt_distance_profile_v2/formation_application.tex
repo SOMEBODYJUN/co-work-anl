@@ -1,0 +1,125 @@
+\section{Application: branch-safe finite-sensing formation motion}\label{sec:formation}
+
+We now instantiate the profile mechanism in a finite-sensing velocity-alignment model. The certified physical requirement is preservation of a connected communication graph together with a bound on position drift. The model is a connectivity-safe formation-motion model. It does not by itself prescribe a rigid shape.
+
+Let $P=(\mathbb R^d)^N$ be the position space and let $P_0=\{p\in P:\sum_i p_i=0\}$ be the relative-velocity space. For a configuration $q$, let $L(q):P_0\to P_0$ be a continuous symmetric positive semidefinite weighted graph Laplacian. Its edge weights vanish outside a sensing radius. On a work ball $\mathcal W_R$ around a connected reference configuration, assume
+\begin{equation}\label{eq:formation-gap}
+ L(q)\succeq gI\quad(q\in\mathcal W_R),\qquad g>0,
+\end{equation}
+and that $L$ is $K$-Lipschitz there. Consider
+\begin{equation}\label{eq:formation-op}
+ F(q,p)=(-p,L(q)p),\qquad (q,p)\in P\times P_0,
+\end{equation}
+and the implicit step $x=y+hF(y)$ with $h>0$. This model is translation invariant and has the nonisolated zero set
+\[
+ S=P\times\{0\}.
+\]
+Formation-control formulations similarly separate shape or connectivity from global pose because translation and rotation are symmetry directions \cite{AndersonHelmke2014,GarciaDeMarina2021}.
+
+Write $x=(a,b)$ and $y=(q,p)$. The proximal equation is
+\begin{equation}\label{eq:formation-root}
+ q=a+hp,\qquad b=(I+hL(q))p.
+\end{equation}
+If $q$ remains in $\mathcal W_R$, then
+\begin{equation}\label{eq:formation-speed}
+ \|p\|\le\frac{\|b\|}{1+hg}.
+\end{equation}
+Consequently, an orbit selected in the work ball satisfies
+\begin{equation}\label{eq:formation-drift}
+ \|b^{k+1}\|\le(1+hg)^{-1}\|b^k\|,
+ \qquad
+ \sum_{j\ge k}\|q^{j+1}-q^j\|\le\frac{\|b^k\|}{g}.
+\end{equation}
+Thus $\|b^0\|<gR$ and the tail bound keep the selected branch inside the work ball. The local Picard map
+\[
+ T_b(q)=a+h(I+hL(q))^{-1}b
+\]
+has Lipschitz constant at most $h^2K\|b\|/(1+hg)^2$. It is therefore a contraction whenever this quantity is below one, giving a unique connected work-ball root and an implementable inner solver.
+
+The same implicit equation can have a disconnected exact root. If distinct velocity classes in $b$ are separated beyond the sensing radius by $q_{\rm det}=a+hb$, then $L(q_{\rm det})b=0$ and
+\[
+ y_{\rm det}=(q_{\rm det},b)
+\]
+is an exact root of \eqref{eq:formation-root}. Its proximal-equation residual is zero, while its velocity does not decay and the communication graph remains split. The work-ball test rejects this root. The operator residual is $\|F(y_{\rm det})\|=\|b\|$ in general, so the application distinguishes the implicit-solve residual from the true operator residual.
+
+The distance profile is explicit on every graph edge. For $y=(q,p)$ and $v=F(y)=(-p,L(q)p)$,
+\begin{equation}\label{eq:formation-profile}
+ q_{y,v}(\tau)=
+ \frac{\|p+\tau L(q)p\|^2}{\|p\|^2+\|L(q)p\|^2},
+ \qquad H_{y,v}(\tau)=q_{y,v}(\tau)-\tau^2.
+\end{equation}
+Therefore
+\begin{equation}\label{eq:formation-curvature}
+ -\frac12H_{y,v}''(\tau)=
+ \frac{\|p\|^2}{\|p\|^2+\|L(q)p\|^2},
+ \qquad
+ \|v\|^2D=h^2\|p\|^2.
+\end{equation}
+Since $P_S(q,p)=(q,0)$ and $P_S(a,b)=(a,0)$, the surplus identity becomes
+\begin{equation}\label{eq:formation-surplus}
+ \|v\|^2D=\|P_Sx-P_Sy\|^2.
+\end{equation}
+The concavity surplus is exactly the squared physical position displacement of one implicit step. The profile theorem therefore controls normal velocity contraction and tangential position drift with the same quantity.
+
+An inner solver returns $(q,p)$ and is accepted only if
+\begin{equation}\label{eq:formation-stop}
+ q\in\mathcal W_R,\quad \operatorname{graph}(q)\text{ is connected},\quad
+ \|(I+hL(q))p-b\|\le\theta hg\|p\|,
+ \qquad 0\le\theta<1.
+\end{equation}
+The last test gives
+\[
+ \|p\|\le\frac{\|b\|}{1+(1-\theta)hg},
+\]
+so the work-ball and drift estimates remain valid with $g$ replaced by $(1-\theta)g$. This is a branch certificate. It verifies the physical branch selected by the implicit solve rather than accepting an arbitrary root with a small equation residual.
+
+The repository replay uses the same input and coarse step for a connected Picard root and a detached exact root on four finite-sensing graphs.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Skeleton & $h/h_{\rm coarse}$ & Detached components & Accepted residual & Drift/budget \\
+\midrule
+Path, $N=16$ & 5.28 & 16 & $1.04\times10^{-11}$ & 2.5\% \\
+Ring, $N=32$ & 7.38 & 32 & $8.26\times10^{-13}$ & 0.3\% \\
+Grid, $N=64$ & 10.56 & 8 & $4.97\times10^{-16}$ & 5.2\% \\
+Grid, $N=144$ & 15.84 & 12 & $3.71\times10^{-12}$ & 3.4\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+The detached construction has zero proximal-equation residual in every case and is rejected by the work-ball test. The connected candidate preserves one connected component for the first five steps. These deterministic replays are discrete-model validations. Hardware sensing noise, packet loss, and continuous-time integration error require separate experiments.
+
+\subsection{A true-zero disconnected branch witness}\label{sec:formation-true-zero}
+
+The preceding velocity-alignment model separates the proximal-equation residual from the true operator residual. A compactly supported formation potential shows that the branch issue can also occur with two true operator zeros. For a one-dimensional chain, let
+\[
+ V_\rho(q)=\sum_{(i,j)\in E}\frac12(d_{ij}-\ell)^2
+ \left(1-\frac{d_{ij}}\rho\right)_+^4,
+ \qquad d_{ij}=|q_j-q_i|,
+\]
+with $E=\{(0,1),(1,2),(2,3)\}$, $\ell=1$, $\rho=1.75$, and $F(q,p)=(-p,\nabla V_\rho(q)+p)$. The desired connected formation is $q_\star=(0,1,2,3)$ up to translation. Since the potential is zero outside sensing range, a separated configuration with $p=0$ and all active edges outside the range is also a true zero of $F$.
+
+The deterministic script \texttt{branch\_probe.py} constructs one input $x$ and two exact roots of the same step with $h=20$. The connected root is
+\[
+ q_{\rm conn}=(0.2,0.8,2.2,2.8),
+ \quad
+ p_{\rm conn}=(-0.120461,0.119677,-0.119677,0.120461),
+\]
+while the disconnected root is
+\[
+ q_{\rm disc}=(2.609221,-1.593547,4.593547,0.390779),
+ \quad p_{\rm disc}=0.
+\]
+Both proximal residuals are below $2.1\times10^{-16}$, the connected root has one sensing component, and the disconnected root has four. Moreover $\nabla V_\rho(q_{\rm disc})=0$, so the disconnected root has true operator residual zero. A residual-only implicit solver therefore accepts both physical branches. The work-tube and connected-graph tests select the connected root.
+
+On the connected edge the computed profile values are
+\[
+ H(0)=3.765134,qquad Q=468.231498,qquad D=0
+\]
+for the alternating shape mode. A separate pure-pose edge in the same model verifies the exact surplus identity
+\[
+ \|F(y)\|^2D=100.00000000000001
+ =h^2\|P_{T_S}p\|^2=100.0.
+\]
+Thus the application contains both mechanisms. The work-tube certificate rejects a true but physically invalid zero branch, while the profile surplus measures the pose displacement along the admissible nonisolated branch.
+
+This application gives the profile theorem an operational meaning. A scalar proximal-equation residual certifies that an implicit equation has been solved. The distance profile adds the information needed to certify which physical branch was selected and how much pose displacement has been spent. That distinction is essential when finite sensing and communication connectivity are part of the task specification.
