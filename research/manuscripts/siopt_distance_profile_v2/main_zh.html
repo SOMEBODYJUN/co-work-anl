@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>距离剖面与近端点算法收敛</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="/usr/share/javascript/mathjax/MathJax.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">距离剖面与近端点算法收敛</h1>
+</header>
+<h1 id="距离剖面与近端点算法收敛">距离剖面与近端点算法收敛</h1>
+<h2
+id="从正则性与次单调性的统一几何到电网分支认证">从正则性与次单调性的统一几何到电网分支认证</h2>
+<p><strong>中文主稿第一版。</strong></p>
+<p>本文先固定数学故事和章节职责。文献引用、英文翻译、排版细节和电网大规模复现实验在后续版本中补入。文中以“待补文献”标记的位置不承担任何未经核对的先行性判断。</p>
+<hr />
+<h2 id="摘要中文初稿">摘要（中文初稿）</h2>
+<p>近端点算法的一个基本目标，是在不直接求出完整迭代轨道的情况下，判断一个隐式更新是否具有收敛性质。经典
+PPA
+理论主要依靠单调性；在非单调情形，度量正则性、次单调性、逆次单调性以及近年来的
+RLEB 型条件，分别从残差、方向内积和局部图几何控制近端步。已有 DD
+工作进一步利用阿波罗尼斯圆与二维几何给出了一组边界，但这些条件之间的共同几何来源仍不清楚。</p>
+<p>本文从算子图和目标集直接构造一个一维距离剖面。对图点
+((y,v))，定义</p>
+<p><span class="math display">\[
+H_{y,v}(\tau)
+=\frac{d_S(y+\tau v)^2}{\|v\|^2}-\tau^2.
+\]</span></p>
+<p>该剖面的截距、左导数和凹性分别记录输出端的残差正则性、近端方向缺陷以及最近锚运动/切换产生的几何余量。我们先证明距离剖面的精确割线—凹性分解，并用它建立普通
+PPA
+的完整纤维收敛定理：在完整输入覆盖、真实残差误差界、方向预算和留域条件下，所有允许输出都具有距离收缩；在另有根支位移条件时，得到有限物理长度和显式尾界。随后我们解释正则性是剖面的零阶读数，次单调性是其一阶读数，而旧有标量估计遗漏了最近锚运动的二阶几何余量。最后再研究剖面自身的
+sharp 两分支极值结构，并给出仿射子空间和闭凸锥的取等机制。</p>
+<p>最后，我们把这一对象编译为一个可检查的分支验证器，并将其接入 AC
+电网潮流模型。真实 pandapower Newton
+主机实验显示：同一潮流方程可以产生两个都满足极小节点残差的候选根；残差-only
+规则接受低电压替代根，而当前实现的高压工作管 H-inspired guard
+能够拒绝该根并回退到已认证分支；完整 H certificate
+仍需第六章所述的理论隐式步接口。该应用结果被表述为候选分支认证，而不是对所有电网运行流程或停电风险的普遍承诺。</p>
+<p><strong>关键词：</strong>
+近端点算法；距离剖面；次单调性；度量正则性；真实残差误差界；分支认证；AC
+潮流。</p>
+<hr />
+<h1 id="第一章-引言">第一章 引言</h1>
+<p>给定集值算子 (F)，近端点算法通过隐式关系</p>
+<p><span class="math display">\[
+x^{k+1}\in J_{\lambda F}(x^k),
+\qquad
+J_{\lambda F}=(I+\lambda F)^{-1},
+\]</span></p>
+<p>求解包含式
+(0F(x))。在极大单调情形，近端映射的输入覆盖、单值性和非扩张性质构成了经典收敛理论的基础。真正困难的情形出现在算子非单调、解集非孤立、近端关系可能多值，或者算法需要在多个局部可接受候选之间选择一个物理上正确的分支时。</p>
+<p>这一方向已经形成几条重要路线。度量正则性把残差转换为到解集的距离；Leventhal
+等工作把正则性与单调结构结合起来研究近端收敛；Luke–Tam
+以及相关工作用次单调性或广义单调性控制非单调近端几何；Manity
+等关于相关广义单调结构的工作（作者与文献信息待核）从另一侧扩展了可用的方向条件；周姜启钧的
+RLEB
+工作把零点锚、真实残差误差界、局部覆盖和物理位移预算放入同一收敛框架；本文作者此前的
+DD
+工作使用阿波罗尼斯圆与二维几何给出了一组近端边界。上述研究分别回答了近端收敛中的重要问题，但它们通常把“到解集的距离”“方向缺陷”“最近解点的变化”和“轨道物理位移”写成不同的估计。</p>
+<p>本文要回答的问题是：</p>
+<blockquote>
+<p>是否存在一个直接由算子图和目标集生成的本质对象，使正则性、次单调性以及近端步中的换锚余量都成为同一个对象的不同读数？</p>
+</blockquote>
+<p>我们提出的对象是距离剖面
+(H_{y,v})。它不是为了给已有不等式换一个符号，而是沿着一条算子图方向记录距离平方曲线，并把近端二次项剥离出去。这样做有三个目的。</p>
+<p>第一，它把残差正则性和方向缺陷放在同一条一维曲线上，使收敛定理可以从该曲线的截距、斜率和曲率中直接读出。第二，它保留了标量估计经常舍弃的最近锚运动余量，从而解释为什么同样的残差和同样的方向缺陷有时会产生不同的真实收缩率。第三，它为应用提供了一个接口：现有求解器仍负责产生候选根，距离剖面负责检查候选是否仍属于预先认证的物理分支。</p>
+<p>本文的主要工作按以下顺序展开。</p>
+<ol type="1">
+<li>我们定义距离剖面并证明其凹性、精确割线分解和投影漂移身份。</li>
+<li>我们在完整输入覆盖、真实残差误差界、统一方向缺陷预算和留域条件下，证明所有允许
+PPA 输出的距离收缩；在根支位移条件下进一步给出有限长度和显式尾界。</li>
+<li>我们说明正则性是剖面的零阶信息，次单调性是剖面的一级信息，而换锚余量是旧有标量估计遗漏的几何信息。由此比较该定理与已有正则性和次单调性路线的关系。</li>
+<li>我们研究剖面本身的 sharp
+两分支极值结构，展示仿射子空间和闭凸锥取等，并说明该对象可以被独立验证。</li>
+<li>我们将剖面编译成一个 AC 潮流候选分支验证器，在真实 pandapower Newton
+主机中检验“同残差、不同分支”的事件。</li>
+</ol>
+<p>本文不把一次剖面收缩自动解释成完整 resolvent
+coverage，也不把集合距离收敛自动解释成原始轨道有限长度。每一个更强的结论都由单独的假设承担。文献引用将在中文主稿的数学结构稳定后统一补入。</p>
+<hr />
+<h1 id="第二章-统一对象距离剖面及其基本身份">第二章
+统一对象：距离剖面及其基本身份</h1>
+<h2 id="近端边与距离剖面">2.1 近端边与距离剖面</h2>
+<p>设 <span class="math inline">\(S\subset\mathbb R^d\)</span>
+为非空闭目标集，<span
+class="math inline">\((y,v)\in\operatorname{gph}F\)</span>，且 <span
+class="math inline">\(v\neq0\)</span>。定义</p>
+<p><span class="math display">\[
+q_{y,v}(\tau)
+=\frac{d_S(y+\tau v)^2}{\|v\|^2},
+\qquad
+H_{y,v}(\tau)=q_{y,v}(\tau)-\tau^2.
+\]</span></p>
+<p>当 <span class="math inline">\(x=y+\lambda v\)</span>
+是一个近端步时，记</p>
+<p><span class="math display">\[
+a=d_S(y),
+\qquad
+t=d_S(x),
+\qquad
+s=\lambda\|v\|.
+\]</span></p>
+<p>距离剖面记录了从输出 <span class="math inline">\(y\)</span>
+沿算子方向 <span class="math inline">\(v\)</span>
+继续移动时，目标集距离如何变化。减去 <span
+class="math inline">\(\tau^2\)</span>
+的目的，是把近端步自身的二次位移单独拿出来，使剩余部分只反映目标集几何和算子方向的相互作用。</p>
+<h2 id="剖面的凹性">2.2 剖面的凹性</h2>
+<p>对任意闭集 (S)，有</p>
+<p><span class="math display">\[
+H_{y,v}(\tau)
+=\inf_{p\in S}
+\frac{\|y-p\|^2+2\tau\langle v,y-p\rangle}{\|v\|^2}.
+\]</span></p>
+<p>因此 <span class="math inline">\(H_{y,v}\)</span>
+是仿射函数的下包络，从而在整个实轴上凹，并且</p>
+<p><span class="math display">\[
+H_{y,v}(\tau)\ge-\tau^2.
+\]</span></p>
+<p>这条凹曲线就是本文后续所有几何估计的共同对象。</p>
+<h2 id="精确割线凹性分解">2.3 精确割线—凹性分解</h2>
+<p>令</p>
+<p><span class="math display">\[
+m=H&#39;_{y,v,-}(\lambda),
+\qquad
+\bar m=\frac{H_{y,v}(\lambda)-H_{y,v}(0)}{\lambda},
+\]</span></p>
+<p>并定义凹性余量</p>
+<p><span class="math display">\[
+D=H_{y,v}(\lambda)-\lambda m-H_{y,v}(0)\ge0.
+\]</span></p>
+<p>则有精确恒等式</p>
+<p><span class="math display">\[
+t^2-a^2
+=\|v\|^2\lambda(\lambda+\bar m)
+=s^2+\lambda\|v\|^2m+\|v\|^2D.
+\]</span></p>
+<p>这不是放缩，而是一笔零损失的能量账。</p>
+<ul>
+<li><span class="math inline">\(H(0)\)</span> 是归一化平方距离 <span
+class="math inline">\(d_S(y)^2/\|v\|^2\)</span>
+的截距，因而承载残差正则性；</li>
+<li><span class="math inline">\(m\)</span>
+是近端方向的左斜率，因而承载次单调或方向缺陷信息；</li>
+<li><span class="math inline">\(D\)</span>
+是支撑直线和真实凹曲线之间的差额，因而承载最近锚运动时释放的能量。</li>
+</ul>
+<p>当 <span class="math inline">\(S\)</span> 为闭凸集时，若 <span
+class="math inline">\(p_y=P_S(y)\)</span>、<span
+class="math inline">\(p_x\in P_S(x)\)</span>，则</p>
+<p><span class="math display">\[
+\|v\|^2D
+=\|y-p_x\|^2-d_S(y)^2
+\ge\|p_x-p_y\|^2.
+\]</span></p>
+<p>所以同一个 <span class="math inline">\(D\)</span>
+同时控制距离收缩和投影锚漂移。这是本文把正则性、方向缺陷和切向漂移联系起来的基本身份。</p>
+<hr />
+<h1 id="第三章-基于距离剖面的-ppa-收敛定理">第三章 基于距离剖面的 PPA
+收敛定理</h1>
+<p>本章直接回答本文的第一个主要问题：在什么条件下，距离剖面可以给出完整的
+PPA
+收敛结论？本章的“完整”有四层含义：每个输入都有允许输出；结论对完整近端纤维中的每一个输出都成立；所用的是全算子纤维上的真实残差界；最后还要单独检查留域和物理位移，而不能把它们藏在一个距离不等式里。</p>
+<h2 id="假设和量词">3.1 假设和量词</h2>
+<p>设 <span class="math inline">\(U\subset\mathbb R^d\)</span>
+为开集，并令 <span class="math inline">\(S:=\operatorname{zer}F\)</span>
+为非空闭集。固定步长 <span
+class="math inline">\(\lambda&gt;0\)</span>。对每个 <span
+class="math inline">\(x\in U\)</span>，定义原始完整近端纤维</p>
+<p><span class="math display">\[
+J^{F}_\lambda(x):=\{y\in\mathbb R^d:x-y\in\lambda F(y)\}.
+\]</span></p>
+<p>我们假设：</p>
+<p><strong>(C) 完整输入覆盖。</strong> 对每个 <span
+class="math inline">\(x\in U\)</span>，原始完整纤维 <span
+class="math inline">\(J^{F}_\lambda(x)\neq\varnothing\)</span>。</p>
+<p><strong>(R) 全纤维真实残差误差界。</strong> 定义</p>
+<p><span class="math display">\[
+r_F(y):=\inf\{\|w\|:w\in F(y)\},
+\]</span></p>
+<p>并假设对每个 <span class="math inline">\(y\in U\)</span>，</p>
+<p><span class="math display">\[
+d_S(y)\le L\lambda\,r_F(y).
+\]</span></p>
+<p>对于任意近端边 <span class="math inline">\(x=y+\lambda
+v\)</span>，因为 <span class="math inline">\(v\in F(y)\)</span>，总有
+<span
+class="math inline">\(r_F(y)\le\|v\|\)</span>，故可使用但不冒充为真实残差的派生界
+<span class="math inline">\(d_S(y)\le L\lambda\|v\|=Ls\)</span>。</p>
+<p><strong><span class="math inline">\(D\)</span>
+全纤维方向预算。</strong> 对每一条 <span class="math inline">\(y\in
+J^{F}_\lambda(x)\)</span> 以及对应的 <span
+class="math inline">\(v=(x-y)/\lambda\neq0\)</span>，令</p>
+<p><span class="math display">\[
+Q:=H_{y,v}(\lambda)+\lambda^2=\frac{d_S(x)^2}{\|v\|^2},
+\qquad m:=H&#39;_{y,v,-}(\lambda).
+\]</span></p>
+<p>假设</p>
+<p><span class="math display">\[
+m\ge -\frac{2\sigma Q}{\lambda},\qquad \sigma\ge0.
+\]</span></p>
+<p><strong>(K) 曲率区间。</strong> 令 <span
+class="math inline">\(0\le\kappa&lt;1\)</span>。能量支只要求 <span
+class="math inline">\(H+\kappa\tau^2\)</span> 在 <span
+class="math inline">\([0,\lambda]\)</span>
+上凹；根支还要求同一强凹支撑估计在包含其极小点</p>
+<p><span class="math display">\[
+\tau_*:=\lambda-\frac{m+2\lambda}{2(1-\kappa)}
+\]</span></p>
+<p>的区间上有效。若无法证明该区间包含于模型的投影管内，只能使用能量支，不能宣称根支。</p>
+<p><strong>(I) 全纤维留域。</strong> 对每个 <span
+class="math inline">\(x\in U\)</span> 以及每个 <span
+class="math inline">\(y\in J^{F}_\lambda(x)\)</span>，都有 <span
+class="math inline">\(y\in
+U\)</span>。因此定理对原始完整纤维中的任意选择规则成立；若只能证明某个子纤维留域，则结论必须降级为该子纤维上的选择规则。</p>
+<h2 id="一步引理两个互补分支">3.2 一步引理：两个互补分支</h2>
+<h3 id="引理-3.1距离剖面的两支一步估计">引理
+3.1（距离剖面的两支一步估计）</h3>
+<p>在上述条件下，取一条 <span class="math inline">\(x=y+\lambda
+v\)</span> 的近端边。若 <span class="math inline">\(v=0\)</span>，则
+<span class="math inline">\(x=y\in S\)</span> 的情形单独处理；以下设
+<span class="math inline">\(v\neq0\)</span>，并记</p>
+<p><span class="math display">\[
+a=d_S(y),\qquad t=d_S(x),\qquad s=\lambda\|v\|,
+\qquad Q=H_{y,v}(\lambda)+\lambda^2.
+\]</span></p>
+<p>当 <span class="math inline">\(t&gt;0\)</span> 时有</p>
+<p><span class="math display">\[
+\frac{a}{t}\le
+\min\left\{Lb_{\sigma,\kappa},\ e_{L,\kappa}(\sigma)\right\},
+\]</span></p>
+<p>其中</p>
+<p><span class="math display">\[
+A=\sqrt{1-\kappa},\qquad
+b_{\sigma,\kappa}=\frac{A+\sqrt{A^2+4\sigma}}2,
+\qquad
+e_{L,\kappa}(\sigma)=L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\]</span></p>
+<p><strong>证明。</strong> 由 <span
+class="math inline">\(H+\kappa\tau^2\)</span> 在 <span
+class="math inline">\([0,\lambda]\)</span> 上凹，支撑线在 <span
+class="math inline">\(\tau=0\)</span> 给出</p>
+<p><span class="math display">\[
+H(0)\le H(\lambda)-\lambda m-(1+\kappa)\lambda^2.
+\]</span></p>
+<p>代入 <span class="math inline">\(H(0)=a^2/\|v\|^2\)</span>、<span
+class="math inline">\(Q=H(\lambda)+\lambda^2=t^2/\|v\|^2\)</span>
+以及方向预算，得到</p>
+<p><span class="math display">\[
+a^2+(1+\kappa)s^2\le (1+2\sigma)t^2. \tag{2.1}
+\]</span></p>
+<p>由 <span class="math inline">\(a\le L\lambda\|v\|=Ls\)</span>
+得到能量支</p>
+<p><span class="math display">\[
+\frac{a}{t}\le e_{L,\kappa}(\sigma).
+\]</span></p>
+<p>根支使用包含 <span class="math inline">\(\tau_*\)</span>
+的强凹支撑估计以及 <span
+class="math inline">\(H(\tau)\ge-\tau^2\)</span>。在 <span
+class="math inline">\(\tau_*\)</span> 处取最小值，得到</p>
+<p><span class="math display">\[
+|m+2\lambda|\le 2\sqrt{1-\kappa}\sqrt Q.
+\]</span></p>
+<p>将此式与 <span class="math inline">\(m\ge-2\sigma
+Q/\lambda\)</span>、<span class="math inline">\(s=\lambda\|v\|\)</span>
+和 <span class="math inline">\(Q=t^2/\|v\|^2\)</span> 合并并消去 <span
+class="math inline">\(\|v\|\)</span>，得到</p>
+<p><span class="math display">\[
+s^2-\sqrt{1-\kappa}\,ts-\sigma t^2\le0.
+\]</span></p>
+<p>取正根即得 <span class="math inline">\(s\le
+b_{\sigma,\kappa}t\)</span>，再用 <span class="math inline">\(a\le
+Ls\)</span> 得到 <span class="math inline">\(a/t\le
+Lb_{\sigma,\kappa}\)</span>。两支取较小者即得结论。证毕。</p>
+<p><strong>边界情形。</strong> 若 <span
+class="math inline">\(t=0\)</span>，则 <span class="math inline">\(x\in
+S\)</span>，从而 <span class="math inline">\(Q=0\)</span>。若存在 <span
+class="math inline">\(v\neq0\)</span> 的完整近端边，方向预算给出 <span
+class="math inline">\(m\ge0\)</span>，而曲率支撑不等式给出</p>
+<p><span class="math display">\[
+H(0)\le H(\lambda)-\lambda m-(1+\kappa)\lambda^2
+=-(2+\kappa)\lambda^2-\lambda m&lt;0,
+\]</span></p>
+<p>这与 <span class="math inline">\(H(0)=d_S(y)^2/\|v\|^2\ge0\)</span>
+矛盾。因此 <span class="math inline">\(t=0\)</span>
+时不存在非零方向边；唯一可能的边是 <span
+class="math inline">\(v=0\)</span>，此时 <span
+class="math inline">\(x=y\in
+S\)</span>，步长和物理位移均为零。后续比值只在 <span
+class="math inline">\(t&gt;0\)</span> 时使用。</p>
+<h3 id="备注-3.1量纲">备注 3.1（量纲）</h3>
+<p>本文将 <span class="math inline">\(L\)</span>
+定义为相对于无量纲步长长度 <span
+class="math inline">\(s=\lambda\|v\|\)</span> 的常数，因此真实误差界写成
+<span class="math inline">\(a\le L\lambda
+r_F(y)\)</span>。若代码使用的是对 <span
+class="math inline">\(\|v\|\)</span> 的系数，必须显式转换为 <span
+class="math inline">\(L\lambda\)</span>，不能把步长常数默默吸收进结论。</p>
+<h2 id="主定理完整-ppa-轨道">3.3 主定理：完整 PPA 轨道</h2>
+<h3 id="定理-3.2距离剖面-ppa-收敛定理">定理 3.2（距离剖面 PPA
+收敛定理）</h3>
+<p>若 <span class="math inline">\(C\)</span>、<span
+class="math inline">\(R\)</span>、<span
+class="math inline">\(D\)</span>、<span
+class="math inline">\(K\)</span>、<span class="math inline">\(I\)</span>
+对 (U) 内每条完整近端边成立，并且</p>
+<p><span class="math display">\[
+\rho:=\min\left\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\right\}&lt;1,
+\]</span></p>
+<p>则任意 <span class="math inline">\(x^0\in U\)</span> 以及任意选择规则
+<span class="math inline">\(x^{k+1}\in J^{F}_\lambda(x^k)\)</span>
+都满足</p>
+<p><span class="math display">\[
+d_S(x^{k+1})\le\rho\,d_S(x^k) \quad (k\ge0).
+\]</span></p>
+<p>如果每条被接受近端边还满足根支的步长估计，则</p>
+<p><span class="math display">\[
+\|x^{k+1}-x^k\|\le b_{\sigma,\kappa}\,d_S(x^{k+1}),
+\]</span></p>
+<p>并有显式尾界</p>
+<p><span class="math display">\[
+\sum_{j=k}^{\infty}\|x^{j+1}-x^j\|
+\le
+\frac{b_{\sigma,\kappa}\rho^{k+1}}{1-\rho}\,d_S(x^0).
+\]</span></p>
+<p>因此 <span class="math inline">\((x^k)\)</span> 是 Cauchy
+列，且其极限 <span class="math inline">\(x^\infty\in S\)</span>。</p>
+<p><strong>证明。</strong> 先固定任意有限前缀 <span
+class="math inline">\(x^0,x^1,\ldots,x^N\)</span>。由 (C)
+每一步都有完整近端输出；由 (I) 被选择的输出仍在 (U)，所以 (R)、<span
+class="math inline">\(D\)</span>、(K) 可以继续对下一步调用。对 <span
+class="math inline">\(k=0,\ldots,N-1\)</span>，引理 3.1 给出 <span
+class="math inline">\(d_S(x^{k+1})\le\rho
+d_S(x^k)\)</span>。有限归纳得到</p>
+<p><span class="math display">\[
+d_S(x^k)\le\rho^k d_S(x^0),\qquad 0\le k\le N.
+\]</span></p>
+<p>根支估计逐步给出</p>
+<p><span class="math display">\[
+\|x^{k+1}-x^k\|\le b_{\sigma,\kappa}d_S(x^{k+1})
+\le b_{\sigma,\kappa}\rho^{k+1}d_S(x^0).
+\]</span></p>
+<p>对 <span class="math inline">\(k=0,\ldots,N-1\)</span> 求和并令 <span
+class="math inline">\(N\to\infty\)</span>，得到尾界。右端有限，故 <span
+class="math inline">\((x^k)\)</span> 是 Cauchy 列。设其极限为 <span
+class="math inline">\(x^\infty\)</span>。距离函数连续，且 <span
+class="math inline">\(d_S(x^k)\to0\)</span>，于是 <span
+class="math inline">\(d_S(x^\infty)=0\)</span>。因为 <span
+class="math inline">\(S\)</span> 闭，<span
+class="math inline">\(x^\infty\in S\)</span>。证毕。</p>
+<h2 id="收敛阶变参数和不可省略的边界">3.4
+收敛阶、变参数和不可省略的边界</h2>
+<p>若 <span class="math inline">\(L,\sigma,\kappa\)</span> 随 <span
+class="math inline">\(k\)</span> 变化，令</p>
+<p><span class="math display">\[
+\rho_k=\min\{L_kb_{\sigma_k,\kappa_k},e_{L_k,\kappa_k}(\sigma_k)\},
+\]</span></p>
+<p>则</p>
+<p><span class="math display">\[
+d_S(x^k)\le\left(\prod_{j=0}^{k-1}\rho_j\right)d_S(x^0).
+\]</span></p>
+<p>这要求相应的根支步长包络满足可和条件；距离收缩本身不自动给出原始轨道有限长度。没有
+(C) 时，局部的一步剖面估计不能替代 resolvent 的完整输入覆盖；没有 (I)
+时，下一步可能已经离开所有局部假设成立的区域。</p>
+<h1 id="第四章-h-profile-与既有正则性次单调性的本质关系">第四章
+H-profile 与既有正则性、次单调性的本质关系</h1>
+<p>本章不再重复第二章的收敛证明，而是回答：为什么同一个对象能够同时承载正则性和次单调性？</p>
+<h2 id="正则性是剖面的零阶读数">4.1 正则性是剖面的零阶读数</h2>
+<p>因为</p>
+<p><span class="math display">\[
+H_{y,v}(0)=\frac{d_S(y)^2}{\|v\|^2},
+\]</span></p>
+<p>所以输出端的线性真实残差误差界</p>
+<p><span class="math display">\[
+d_S(y)\le L\lambda\,r_F(y)
+\]</span></p>
+<p>沿一条近端边的派生形式为 (aL|v|)，等价于</p>
+<p><span class="math display">\[
+H_{y,v}(0)\le L^2\lambda^2.
+\]</span></p>
+<p>这说明正则性不是剖面之外的额外对象，而是剖面在 <span
+class="math inline">\(\tau=0\)</span> 处的截距控制。</p>
+<h2 id="次单调性是剖面的一阶读数">4.2 次单调性是剖面的一阶读数</h2>
+<p>近端点 <span class="math inline">\(x=y+\lambda v\)</span>
+处的左导数满足</p>
+<p><span class="math display">\[
+m=H&#39;_{y,v,-}(\lambda).
+\]</span></p>
+<p>它记录了从输出 (y) 沿着算子方向前进时，目标集距离的方向变化。</p>
+<p>因此，次单调性、逆次单调性或半单调性中出现的方向内积，最终都可以翻译成
+<span class="math inline">\(H\)</span> 在 <span
+class="math inline">\(\lambda\)</span> 处的一阶斜率预算。</p>
+<h2 id="旧标量估计遗漏了什么">4.3 旧标量估计遗漏了什么</h2>
+<p>如果只保留 <span class="math inline">\(H(0)\)</span> 和 <span
+class="math inline">\(m\)</span>，就会把真实凹曲线替换成一条支撑直线。这样会丢掉</p>
+<p><span class="math display">\[
+D=H(\lambda)-\lambda H&#39;_{-}(\lambda)-H(0).
+\]</span></p>
+<p>当最近投影锚沿解集移动或发生切换时，<span
+class="math inline">\(D\)</span>
+正是额外返回的几何能量。它不只是一个证明中的余项，而是可以写成投影锚点的物理漂移下界。</p>
+<p>这解释了旧理论之间的关系：</p>
+<table>
+<thead>
+<tr class="header">
+<th>既有信息</th>
+<th>在 <span class="math inline">\(H\)</span> 中的读数</th>
+<th>收敛证明中的作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>真实残差正则性</td>
+<td><span class="math inline">\(H(0)\)</span></td>
+<td>把算子残差变成解集距离</td>
+</tr>
+<tr class="even">
+<td>次单调性/方向缺陷</td>
+<td>(H’_-<span class="math inline">\(\lambda\)</span>)</td>
+<td>控制错误方向造成的扩距</td>
+</tr>
+<tr class="odd">
+<td>最近锚运动/切换</td>
+<td><span class="math inline">\(D\)</span></td>
+<td>控制投影漂移并找回能量</td>
+</tr>
+<tr class="even">
+<td>曲率信息</td>
+<td>(-H’’/2)</td>
+<td>区分法向耗散和切向滑动</td>
+</tr>
+</tbody>
+</table>
+<p>因此，本文不是把正则性和次单调性并排放在一个定理里，而是说明它们本来就是同一个距离剖面的零阶和一阶投影。</p>
+<h2 id="与已有定理的关系">4.4 与已有定理的关系</h2>
+<p>在适当的图块、输入覆盖、真实残差窗口和零点锚条件下：</p>
+<ul>
+<li>Leventhal 型正则性—单调性收敛使用 <span
+class="math inline">\(H(0)\)</span> 和非负斜率的特殊情形；</li>
+<li>Luke–Tam 型次单调性收敛使用 <span
+class="math inline">\(H(0)\)</span> 与 (H’_-<span
+class="math inline">\(\lambda\)</span>) 的标量预算；</li>
+<li>RLEB
+型条件把真实残差、零点锚和有限位移预算分开写出，本文把它们重新放回同一
+<span class="math inline">\(H\)</span> 剖面；</li>
+<li>DD 的阿波罗尼斯圆界可以理解为对该剖面作二维投影后得到的外包络。</li>
+</ul>
+<p>这里的“统一”不是说本文自动包含所有前人定理的全部假设，而是说：在共同可比的图块和量词下，这些收敛条件都可以从
+<span class="math inline">\(H\)</span> 的不同读数中重新得到。</p>
+<h3 id="一个可直接核验的例子">4.5 一个可直接核验的例子</h3>
+<p>取 <span class="math inline">\(n&gt;0\)</span>、<span
+class="math inline">\(y=(0,n)\)</span>，目标集为横轴 <span
+class="math inline">\(S=\{(u,0):u\in\mathbb R\}\)</span>，图方向为 <span
+class="math inline">\(v=(2n,n/4)\)</span>，并先固定 <span
+class="math inline">\(\lambda=1\)</span>。沿 <span
+class="math inline">\(y+\tau v\)</span> 的距离平方为</p>
+<p><span class="math display">\[
+q(\tau)=\frac{16}{65}\left(1+\frac{\tau}{4}\right)^2,
+\qquad
+H(\tau)=q(\tau)-\tau^2.
+\]</span></p>
+<p>这里 <span class="math inline">\(a=n\)</span>、<span
+class="math inline">\(\|v\|=\sqrt{65}n/4\)</span>，所以可取 <span
+class="math inline">\(L=4/\sqrt{65}\)</span>；<span
+class="math inline">\(H(0)=16/65\)</span> 给出正则性读数，<span
+class="math inline">\(H&#39;(1)\)</span> 给出方向读数，而 <span
+class="math inline">\(D=64/65&gt;0\)</span>，因为最近投影锚沿解集发生连续切向移动。对一般步长，<span
+class="math inline">\(D=64\lambda^2/65\)</span>；在 <span
+class="math inline">\(\lambda=1\)</span> 时，<span
+class="math inline">\(d_S(y)/d_S(x)=4/5\)</span>。<span
+class="math inline">\(D\)</span>
+衡量的是凹性盈余/锚运动，不要求发生离散分支切换。旧的只保留最坏方向缺陷的
+DD 标量界可能无法达到该例的真实 <span class="math inline">\(4/5\)</span>
+收缩率；完整剖面保留了切向分量，直接恢复真实收缩。这个例子说明“更容易验证”不是一句口号：在仿射分支上，距离、斜率和
+<span class="math inline">\(D\)</span> 都可由显式投影计算。</p>
+<hr />
+<h1 id="第五章-距离剖面本身的-sharp-理论与可验证性">第五章
+距离剖面本身的 sharp 理论与可验证性</h1>
+<p>第三章已经使用剖面得出 PPA
+收敛。本章把视线从算法轨道移回对象本身，问：如果只知道截距、方向预算和曲率下界，最坏收缩率能否再改进？</p>
+<h2 id="sharp-两分支定理">5.1 sharp 两分支定理</h2>
+<h3 id="定理-5.1曲率约束下的精确两支上界">定理
+5.1（曲率约束下的精确两支上界）</h3>
+<p>固定 <span class="math inline">\(\lambda&gt;0\)</span>、<span
+class="math inline">\(L&gt;0\)</span>、<span
+class="math inline">\(\sigma\ge0\)</span>、<span
+class="math inline">\(0\le\kappa&lt;1\)</span>。令 <span
+class="math inline">\(\mathcal P_{\lambda}(L,\sigma,\kappa)\)</span>
+为所有真实闭凸距离剖面元组 <span
+class="math inline">\(S,y,v,H_{y,v}\)</span> 的集合，其中 <span
+class="math inline">\(S\)</span> 非空闭凸、<span
+class="math inline">\(v\neq0\)</span>、<span
+class="math inline">\(x=y+\lambda v\)</span>，且 <span
+class="math inline">\(H=H_{y,v}\)</span> 满足以下条件：</p>
+<ol type="1">
+<li><span class="math inline">\(H+\kappa\tau^2\)</span>
+在相关步长区间上凹；</li>
+<li><span class="math inline">\(H(\tau)\ge-\tau^2\)</span>；</li>
+<li><span class="math inline">\(H(0)\le L^2\lambda^2\)</span>；</li>
+<li><span class="math inline">\(H&#39;_{-}(\lambda)\ge-2\sigma
+Q/\lambda\)</span>，其中 <span
+class="math inline">\(Q=H(\lambda)+\lambda^2&gt;0\)</span>。</li>
+</ol>
+<p>则所有对应的近端边都满足</p>
+<p><span class="math display">\[
+\frac{d_S(y)}{d_S(x)}
+\le
+\min\left\{
+Lb_{\sigma,\kappa},
+e_{L,\kappa}(\sigma)
+\right\},
+\]</span></p>
+<p>其中</p>
+<p><span class="math display">\[
+b_{\sigma,\kappa}=\frac{\sqrt{1-\kappa}+\sqrt{1-\kappa+4\sigma}}2,
+\qquad
+e_{L,\kappa}(\sigma)=L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\]</span></p>
+<p>当 <span class="math inline">\(\mathcal
+P_{\lambda}(L,\sigma,\kappa)\)</span>
+非空且能量支的主动参数区间非空时，仿射子空间距离剖面可使能量支取等；当同一类中根支的曲率区间和换锚构造可行时，二维闭凸锥距离剖面可使根支取等。因此，对该实际闭凸距离剖面类的相应主动区域，只凭
+<span class="math inline">\(L,\sigma,\kappa\)</span>
+不能统一替换成更小的 minimax 常数。该 sharpness
+不宣称对任意闭集、任意算子或任意曲率区间都成立。</p>
+<p><strong>证明。</strong> 上界由引理 3.1
+给出。仿射子空间令最近投影锚在整个步长区间不变，距离平方为二次函数，恰好饱和能量支的支撑不等式。二维闭凸锥令射线在步长区间内穿越锥的不同面，最近锚发生一次切换；其距离平方剖面由二次片段拼接，饱和
+<span class="math inline">\(H\ge-\tau^2\)</span>
+与支撑抛物线约束，达到根支。因而两支都由真实闭凸距离剖面实现。证毕。</p>
+<h2 id="曲率的几何意义">5.2 曲率的几何意义</h2>
+<p>对闭凸集，沿直线的距离平方曲线满足</p>
+<p><span class="math display">\[
+0\le\frac12q&#39;&#39;(\tau)\le1,
+\qquad
+-\frac12H&#39;&#39;(\tau)+\frac12q&#39;&#39;(\tau)=1
+\]</span></p>
+<p>在几乎处处意义下成立。于是 <span
+class="math inline">\(-H&#39;&#39;/2\)</span>
+可解释为切向滑动份额，<span class="math inline">\(q&#39;&#39;/2\)</span>
+可解释为法向耗散份额。<span class="math inline">\(\kappa\)</span>
+不是为了凑常数临时添加的参数，而是对 <span
+class="math inline">\(H\)</span> 强凹性、也就是切向能量下界的描述。</p>
+<h2 id="什么时候容易验证是真的">5.3 什么时候“容易验证”是真的</h2>
+<p>距离剖面并不宣称任意模型都能便宜地求投影、左导数和 <span
+class="math inline">\(D\)</span>。可验证性必须写成模型条件：在有显式分支
+chart、可计算投影或可控近似误差的模型中，候选根验证器才可以逐候选计算距离、方向内积、工作管距离和
+surplus。数值实现还必须报告投影误差、方向导数误差、阈值裕量和失败时的
+fallback。若这些量只能由昂贵的全局优化得到，则 H
+是一个结构性分析对象，而不是低成本在线检查器。</p>
+<h1 id="第六章-从抽象剖面到可检查的分支验证器">第六章
+从抽象剖面到可检查的分支验证器</h1>
+<p>本章承担从数学对象到应用模型的过渡。关键是先写清楚 H
+定理要求的算子接口，再说明当前电网实验实现了哪一层。</p>
+<h2 id="合法的近端接口">6.1 合法的近端接口</h2>
+<p>令应用状态为 <span class="math inline">\(z\in\mathbb
+R^n\)</span>，安全目标集为 <span
+class="math inline">\(S_{\mathrm{safe}}\)</span>，并定义一个应用算子
+<span
+class="math inline">\(F_\ell\)</span>。若主机计算的是正则化隐式步</p>
+<p><span class="math display">\[
+y\in J_{\lambda F_\ell}(x)
+\quad\Longleftrightarrow\quad
+x-y\in\lambda F_\ell(y),
+\]</span></p>
+<p>则可以严格取 <span class="math inline">\(v=(x-y)/\lambda\in
+F_\ell(y)\)</span>，并把第三章的 H-profile
+直接用于候选认证。这是本文声称“由 H 定理给出证书”的唯一合法接口。</p>
+<p>若主机只解 <span class="math inline">\(g(z;\ell)=0\)</span> 的 Newton
+方程，Newton 修正 <span
+class="math inline">\(-J_g(z)^{-1}g(z;\ell)\)</span> 一般不等于 <span
+class="math inline">\(F_\ell(z)\)</span>，也不自动构成 proximal
+edge。此时不能把 Newton 候选直接称为 H 证书。当前实现因此分成两层：</p>
+<ul>
+<li><strong>理论层：</strong> 将生产主机改写为 <span
+class="math inline">\(y\in J_{\lambda
+F_\ell}(x)\)</span>，再调用第三章的 H 证书；</li>
+<li><strong>实验层：</strong> 对现有 pandapower Newton 输出只实施
+H-inspired/work-tube branch
+guard，用安全分支距离拒绝明显错误根，并明确它不是完整的 <span
+class="math inline">\(H^\prime\)</span>、<span
+class="math inline">\(\kappa\)</span>、<span
+class="math inline">\(\sigma\)</span>、<span
+class="math inline">\(D\)</span> 证书。</li>
+</ul>
+<p>这个区分避免把一个有价值的机制实验夸大成已经完成的算子编译。</p>
+<h2 id="验证器接口">6.2 验证器接口</h2>
+<p>对理论层，定义</p>
+<p><span class="math display">\[
+\operatorname{Cert}_H(x,y;\ell)
+=\mathbf 1\{\text{true residual pass}\}
+\mathbf 1\{\text{profile budget pass}\}
+\mathbf 1\{\text{safe-branch tube pass}\}
+\mathbf 1\{\text{留域 pass}\}.
+\]</span></p>
+<p>证书通过才提交候选；失败时调用
+fallback：保留上一认证状态、缩小隐式步长、重新初始化，或进入
+continuation。每次拒绝必须记录原因和额外计算量。</p>
+<h2 id="安全分支必须先定义">6.3 安全分支必须先定义</h2>
+<p>若目标集合取所有方程根的并集，错误根到目标集合的距离也是零，距离证书无法拒绝它。因此必须先给出经过批准的安全分支
+chart</p>
+<p><span class="math display">\[
+S_{\mathrm{safe}}(\ell)=\{z_{\mathrm{HV}}(\ell)\},
+\]</span></p>
+<p>它来自高电压 continuation
+path、已批准的运行轨迹或带物理约束的安全组件。安全分支不是 H
+自动生成的结论，而是应用方必须提供的建模输入。</p>
+<h1 id="第七章-ac-电网潮流中的分支认证模型">第七章 AC
+电网潮流中的分支认证模型</h1>
+<h2 id="网络母线和状态变量">7.1 网络、母线和状态变量</h2>
+<p>考虑连通网络 <span class="math inline">\(\mathcal G=(\mathcal
+N,\mathcal E)\)</span>，节点导纳矩阵为 <span
+class="math inline">\(Y_{\mathrm{bus}}=G+\mathrm iB\)</span>。母线分为
+slack、PV 和 PQ 三类。状态向量取为</p>
+<p><span class="math display">\[
+z=(\theta_{\mathrm{PV}},\theta_{\mathrm{PQ}},V_{\mathrm{PQ}}),
+\]</span></p>
+<p>slack 母线的电压幅值和相角固定，PV 母线的有功和电压幅值给定，PQ
+母线的有功和无功给定。对母线 (i)，交流功率平衡方程为</p>
+<p><span class="math display">\[
+P_i(z;\ell)=V_i\sum_{j\in\mathcal N}V_j
+\bigl(G_{ij}\cos(\theta_i-\theta_j)+B_{ij}\sin(\theta_i-\theta_j)\bigr)-P_i^{\mathrm{spec}}(\ell)=0,
+\]</span></p>
+<p><span class="math display">\[
+Q_i(z;\ell)=V_i\sum_{j\in\mathcal N}V_j
+\bigl(G_{ij}\sin(\theta_i-\theta_j)-B_{ij}\cos(\theta_i-\theta_j)\bigr)-Q_i^{\mathrm{spec}}(\ell)=0.
+\]</span></p>
+<p>将适用的 <span class="math inline">\(P_i,Q_i\)</span> 堆叠成</p>
+<p><span class="math display">\[
+g(z;\ell)=0,
+\qquad r_{\mathrm{AC}}(z;\ell)=\|g(z;\ell)\|_\infty.
+\]</span></p>
+<p>参数 <span class="math inline">\(\ell\)</span>
+表示负荷、有功/无功注入、线路参数或拓扑扰动。候选方向不能只写成“Newton
+方向”；必须说明采用哪一种算子接口。</p>
+<h2 id="高电压安全分支和合法-h-映射">7.2 高电压安全分支和合法 H
+映射</h2>
+<p>令 (I) 为负荷参数区间。通过 continuation 得到一条高电压安全 chart</p>
+<p><span class="math display">\[
+z_{\mathrm{HV}}:I\to\mathbb R^n,
+\qquad
+S_{\mathrm{HV}}(\ell)=\{z_{\mathrm{HV}}(\ell)\}.
+\]</span></p>
+<p>理论实现定义 <span
+class="math inline">\(F_\ell(z):=g(z;\ell)\)</span>，并让主机求正则化隐式步</p>
+<p><span class="math display">\[
+y\in J_{\lambda F_\ell}(x)
+\quad\Longleftrightarrow\quad
+x=y+\lambda g(y;\ell).
+\]</span></p>
+<p>此时 <span class="math inline">\(v=g(y;\ell)\)</span>，H-profile
+的距离对象是固定目标参数切片 <span
+class="math inline">\(S_{\mathrm{HV}}(\ell)\)</span>
+在状态空间中的距离；若要把整条 continuation chart 作为目标集，必须把
+<span class="math inline">\(\ell\)</span>
+增广进状态并在同一度量中计算距离。若生产主机仍仅运行 Newton <span
+class="math inline">\(g(z;\ell)=0\)</span>，则 Newton
+输出只进入第六章所说的 H-inspired/work-tube guard；它不能被记作完整
+H-profile 编译结果。未来的 continuation chart、投影、左导数和 <span
+class="math inline">\(D\)</span>
+必须在同一状态度量下实现，才能升级为理论证书。</p>
+<h2 id="逐候选算法">7.3 逐候选算法</h2>
+<p><strong>输入：</strong> 网络 <span
+class="math inline">\(Y_{\mathrm{bus}}\)</span>、母线类型、参数 <span
+class="math inline">\(\ell\)</span>、上一认证状态、主机、<span
+class="math inline">\(S_{\mathrm{HV}}\)</span> chart 和阈值。</p>
+<ol type="1">
+<li>主机由生产初始化生成候选 (y)；</li>
+<li>计算 <span
+class="math inline">\(r_{\mathrm{AC}}(y;\ell)\)</span>，先拒绝不满足功率平衡的候选；</li>
+<li>计算候选到 <span class="math inline">\(S_{\mathrm{HV}}\)</span>
+的距离或其带误差上界的 chart 近似；</li>
+<li>在理论隐式步接口下计算 <span
+class="math inline">\(H(0)\)</span>、方向预算和 <span
+class="math inline">\(D\)</span>，在当前 Newton
+实验中只计算工作管距离并标记为 H-inspired；</li>
+<li>证书通过则提交 (y)；失败则保留上一状态、缩小步长或调用
+continuation；</li>
+<li>记录根、残差、分支距离、拒绝原因、fallback 次数和额外开销。</li>
+</ol>
+<h1 id="第八章-电网实验与工程比较">第八章 电网实验与工程比较</h1>
+<h2 id="实验问题和场景协议">8.1 实验问题和场景协议</h2>
+<p>当前结果回答一个具体机制问题：同一个公开 AC Newton
+主机，是否会在相同残差阈值下返回高、低两个不同电压根，而一个安全分支
+guard 能否把低压根挡住？它不回答工业事故概率，也不替代 IEEE/GMD
+大规模评测。</p>
+<p>预注册场景生成协议为：三种线路电抗 <span
+class="math inline">\(x\in\{10,25,50\}\,\Omega\)</span>，固定 slack 与
+PQ 负荷，20 个配对种子；每个种子按同一随机流决定低压 (0.30,pu) 或高压
+(1.0,pu) 初值，host、residual-only 和 guard
+使用同一候选。该设计是初始化压力测试，不是从现场概率分布抽样。报告均值、错误分支率、任务成功率、fallback
+率和配对差异；当前 20
+个配对样本只用于机制演示，置信区间和更大样本留到下一版。</p>
+<h2 id="四个实验臂">8.2 四个实验臂</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>实验臂</th>
+<th>候选生成</th>
+<th>接受规则</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Host</td>
+<td>pandapower Newton</td>
+<td>主机收敛</td>
+<td>已运行</td>
+</tr>
+<tr class="even">
+<td>Residual-only</td>
+<td>同一候选</td>
+<td>只看 AC residual</td>
+<td>已运行</td>
+</tr>
+<tr class="odd">
+<td>H-inspired guard</td>
+<td>同一候选</td>
+<td>residual + 高压工作管</td>
+<td>已运行</td>
+</tr>
+<tr class="even">
+<td>Continuation reference</td>
+<td>continuation path</td>
+<td>高压参考分支</td>
+<td>当前脚本未运行，列为待完成对照</td>
+</tr>
+</tbody>
+</table>
+<h2 id="当前真实-pandapower-结果">8.3 当前真实 pandapower 结果</h2>
+<p>当前真实 host 实验使用 pandapower 3.5.6 的 Newton AC
+solver。每个线路情形有 20 个配对种子：</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>线路情形</th>
+<th style="text-align: right;">Host / residual-only 错分支率</th>
+<th style="text-align: right;">Host / residual-only 成功率</th>
+<th style="text-align: right;">H-inspired 成功率</th>
+<th style="text-align: right;">fallback 率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>light line</td>
+<td style="text-align: right;">0.350</td>
+<td style="text-align: right;">0.650</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr class="even">
+<td>nominal line</td>
+<td style="text-align: right;">0.350</td>
+<td style="text-align: right;">0.650</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr class="odd">
+<td>branch ambiguity</td>
+<td style="text-align: right;">0.350</td>
+<td style="text-align: right;">0.650</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+</tbody>
+</table>
+<p>典型高、低根都满足同一数量级的节点残差：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>根</th>
+<th style="text-align: right;">电压幅值</th>
+<th style="text-align: right;">相角</th>
+<th style="text-align: right;">AC residual</th>
+<th>residual-only</th>
+<th>H-inspired</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>高电压根</td>
+<td style="text-align: right;">0.8341487 pu</td>
+<td style="text-align: right;"><span
+class="math inline">\(-17.440^\circ\)</span></td>
+<td style="text-align: right;"><span
+class="math inline">\(1.61\times10^{-13}\)</span></td>
+<td>接受</td>
+<td>接受</td>
+</tr>
+<tr class="even">
+<td>低电压根</td>
+<td style="text-align: right;">0.3227941 pu</td>
+<td style="text-align: right;"><span
+class="math inline">\(-50.759^\circ\)</span></td>
+<td style="text-align: right;"><span
+class="math inline">\(1.67\times10^{-14}\)</span></td>
+<td>接受</td>
+<td>拒绝并回退</td>
+</tr>
+</tbody>
+</table>
+<p>这个结果证明了一个真实的 host-level
+机制：小残差只说明“满足方程”，不能说明“属于要运行的分支”；安全分支 guard
+在提交前识别了低压替代根。0.350
+是本初始化压力测试的样本比例，不是现实电网事故概率，也不是 H
+定理已经在工业系统上验证的比例。</p>
+<h2 id="仍需完成的强对照">8.4 仍需完成的强对照</h2>
+<p>要把应用章节升级为完整工程证据，还需要：</p>
+<ul>
+<li>运行 MATPOWER <code>runcpf</code> 或 VeraGrid continuation，生成实际
+<span class="math inline">\(S_{\mathrm{HV}}\)</span> chart；</li>
+<li>在 IEEE14、IEEE30、IEEE39 或更大系统上运行；</li>
+<li>引入预注册的无功注入、负荷和线路扰动，而不是只用初始化二分；</li>
+<li>至少 30 个配对种子并报告置信区间和 paired statistics；</li>
+<li>比较错误分支接受率、fallback、continuation steps、H/guard
+overhead、低压节点数及 redispatch/load-shedding 代理；</li>
+<li>在理论隐式步接口下真正计算 <span
+class="math inline">\(H^\prime\)</span>、<span
+class="math inline">\(\kappa\)</span>、<span
+class="math inline">\(\sigma\)</span>、<span
+class="math inline">\(D\)</span>，再把 H-inspired guard 升级为 H
+certificate。</li>
+</ul>
+<p>在这些实验完成前，本文把电网结果称为“公开 Newton
+主机上的候选分支认证证据”，不称为“已经解决所有电网运行问题”。</p>
+<h1 id="结论">结论</h1>
+<p>本文从一个近端边的距离剖面出发。该对象把正则性、方向缺陷和最近锚切换放在同一条凹曲线上。第三章说明，在完整覆盖、真实残差误差界和方向缺陷预算下，这条曲线可以直接给出
+PPA
+的距离收缩、有限长度和尾界。第四章解释既有正则性与次单调性为何是同一对象的零阶和一阶读数。第五章说明剖面本身具有
+sharp 的两分支极值结构。第六章把它编译成可检查的候选分支验证器。最后的
+AC 电网实验显示，公开 Newton
+主机可以返回两个都满足极小节点残差的电压根，而高压工作管的 H-inspired
+guard 可以在候选状态提交之前识别低电压替代分支。</p>
+<p>本文的核心不是声称一个公式替代所有 PPA
+理论，也不是声称一个小规模电网实验已经替代工业运行流程。核心是提出一个可从算子图和目标分支直接生成、能够同时表达残差、方向和切向漂移的数学对象，并展示它如何从理论收敛条件转化为实际候选分支认证。</p>
+</body>
+</html>
