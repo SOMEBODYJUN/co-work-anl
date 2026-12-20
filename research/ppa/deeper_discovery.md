@@ -305,7 +305,7 @@
  d_S(y+\tau v)^2=\|\widehat z+\tau G(\widehat z)\|^2.
  ]
 
-减掉 (	au^2)，得到 (A3-H)，再用 (H''=-2\|B\widehat z\|^2/\|v\|^2) 得
+减掉 (\tau^2)，得到 (A3-H)，再用 (H''=-2\|B\widehat z\|^2/\|v\|^2) 得
 
 \[
  D_y=-\int_0^\lambda \tau H_y''(\tau)\,d\tau
@@ -764,5 +764,60 @@ Here (I+F) is triangular with diagonal entries (1) and (1+mu>0), so the complete
  =L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
  \]
 
-故 surplus branch 和 curvature-aware energy branch 在这条自然的全域线性 VI 族上同时 sharp。条件 (	heta\ge Lc) 正好保证 (sigma\ge0)。单位点 (L=c=1/\sqrt2) 回到 (F(u,n)=(n,n))、(delta=1/4) 和比率 (1/2)。
+故 surplus branch 和 curvature-aware energy branch 在这条自然的全域线性 VI 族上同时 sharp。条件 (\theta\ge Lc) 正好保证 (sigma\ge0)。单位点 (L=c=1/\sqrt2) 回到 (F(u,n)=(n,n))、(delta=1/4) 和比率 (1/2)。
 
+
+### 同一个正曲率 \(\kappa\) 下的严格提升见证
+
+上面的 affine VI 族在 surplus branch 与 curvature-aware branch 同时取等，因而不能单独证明 surplus 严格优于已经保留 \(\kappa\) 的两分支界。下面的二维锥形 profile 消除这个疑问。令 \(\lambda=1\)，取水平线
+
+\[
+ y+\tau v=(\tau,0),\qquad y=(0,0),\quad v=(1,0),
+\]
+
+以及顶点为 \((T,0)\)、生成向量为
+
+\[
+ r_L=(-\sqrt7/4,3/4),\qquad r_R=(\sqrt3/2,1/2),\qquad T=1/5.
+\]
+
+令 \(S=(T,0)+\operatorname{cone}\{r_L,r_R\}\)。正交投影分别落在左、右射线上，所以完整距离 profile 为
+
+\[
+ q(\tau)=
+ \begin{cases}
+ \frac9{16}(\tau-\frac15)^2,&\tau<\frac15,\\
+ \frac14(\tau-\frac15)^2,&\tau>\frac15.
+ \end{cases}
+ \tag{B-cone-profile}
+\]
+
+因而 \(H=q-\tau^2\) 凹，且 \(H+\frac7{16}\tau^2\) 仍凹。取 \(\kappa=7/16\)、\(L=\sqrt{H(0)}=3/20\)，则
+
+\[
+ Q=q(1)=\frac4{25},\quad m=H'_-(1)=-\frac85,
+ \quad \sigma=5,
+\]
+
+\[
+ D=H(1)-m-H(0)=\frac{59}{80},
+ \qquad \delta=D/Q=\frac{295}{64}.
+\]
+
+所有 B-data 都取等号，且
+
+\[
+ 1+2\sigma-\delta=\frac{409}{64},\qquad
+ 1+L^2=\frac{409}{400},\qquad
+ S_\delta=\frac38=\frac{d_S(y)}{d_S(x)}.
+\]
+
+同一 \(\kappa\) 下，原两分支分别给出
+
+\[
+ e_{L,\kappa}^2=\frac{99}{584}>\frac9{64}=S_\delta^2,
+ \qquad
+ Lb_{\sigma,\kappa}=\frac{3(3+\sqrt{329})}{160}>\frac38.
+\]
+
+所以 surplus-paid branch 严格小于 curvature-aware energy branch 和 switching-anchor branch，且这不是相对于人为丢弃 \(\kappa\) 的弱基线的改进。这个锥形构造证明命题 B 在 profile 层面具有真正的新信息。若要把严格提升写成算子级全域结论，仍需额外构造一个对所有 proximal edges 统一满足该 \(\delta\) 的算子。现有 affine VI 已经提供全域 sharpness，但它在两条 energy 分支上同时取等。
