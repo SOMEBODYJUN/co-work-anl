@@ -100,6 +100,14 @@ Report this as a certificate/inner-solver cost reduction, not as a claim that no
 
 To obtain a non-isolated equilibrium while retaining exact geometry, add redundant Fourier coordinates or duplicate feature channels whose aggregate contribution is unchanged. The equilibrium set is then a known affine or product manifold. H measures the normal error and the tangent drift separately.
 
+### Track D: periodic zero-sum game and the stroboscopic certificate
+
+The strongest direct match to the theory is a phase-periodic game. Wrap a small OpenSpiel matrix game with a known phase (p_k\in\{0,\ldots,m-1\}) and use payoff matrix (A_{p_k}), with (A_{k+m}=A_k). This models seasonal competition, a periodically changing resource price, or a repeated opponent whose environment has a known cycle. The lifted state is \( (policy,p) \), and the object to certify is the (m)-step map from phase (p) back to phase (p).
+
+This is not an invented failure mode. The NeurIPS 2023 time-varying zero-sum study reports that, in periodic games, extragradient can converge while OGDA and momentum diverge. It therefore gives a public, high-quality negative control for the claim that all optimistic methods behave alike. H's stroboscopic/two-step theorem can be tested on the phase-lifted map: the raw policy path may have nonzero or infinite total length, while the phase-sampled policy sequence has finite drift and converges to one periodic policy cycle.
+
+Report both quantities. A claim of ordinary last-iterate convergence would be false when the true optimum is periodic. The honest application claim is that H certifies a stable **phase-aware policy cycle** and detects when a stationary-policy release is invalid. This gives a realistic deployment rule for systems whose opponent or demand has a known periodic schedule.
+
 ### Track C: public imperfect-information game proxy
 
 Use OpenSpiel Kuhn/Leduc poker or another small imperfect-information zero-sum game as a policy-level proxy. The policy is represented in sequence form or a differentiable softmax chart. Compare current-policy exploitability/NashConv with average-policy exploitability, and log policy displacement after every update. The purpose of this track is external validity, not a theorem about every poker implementation.
