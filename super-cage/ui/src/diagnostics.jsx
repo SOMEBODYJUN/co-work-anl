@@ -54,7 +54,6 @@ export class DiagnosticBoundary extends React.Component {
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch(error, info) {
     reportDiagnostic("react", new Error(`${error.message}\n${error.stack || ""}\n${info.componentStack || ""}`));
-    if (typeof window !== "undefined" && window.__CAGE_TEST_DIAGNOSTIC__) window.__cageReactError = error.message;
   }
   render() {
     if (!this.state.failed) return this.props.children;
