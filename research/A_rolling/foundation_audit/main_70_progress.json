@@ -1145,26 +1145,36 @@
       "seq": 61,
       "thread": "WE-0E3B7AD77D",
       "seat": {
-        "research": "/root/main_70_runner/k61_research (interrupted before checkpoint)",
+        "research_initial": "/root/main_70_runner/k61_research (stopped before checkpoint)",
+        "research_retry": "/root/main_70_runner/k61_research_retry (stopped: bootstrap-only no progress)",
         "review": null
       },
       "artifact": {
         "run": "research/A_rolling/state/rounds/K000061",
         "packet_research": "research/A_rolling/state/rounds/K000061/packets/research/context.md",
-        "research": null,
-        "diagnostic": {
+        "bootstrap_research": {
+          "file": "research/A_rolling/state/rounds/K000061/research.md",
+          "bytes": 228,
+          "sha256": "06e05a878974aa842468ab690b6fd3de77c28fefdfd4717fface0b89dd924b79"
+        },
+        "diagnostic_initial": {
           "file": "research/A_rolling/state/rounds/K000061/diagnostics/root_cause.md",
           "bytes": 3331,
           "sha256": "bd6f9e5ff7855ed324ada6a393de17ae93dad2f44a031a0c19c75b0cf471b341"
         },
-        "diagnostic_json": {
-          "file": "research/A_rolling/state/rounds/K000061/diagnostics/root_cause.json",
-          "bytes": 1111,
-          "sha256": "da9e4bdea88462a7cf0c35e8c1ccc105726bed2d69e1500b22b347a4f1c9fd2f"
+        "diagnostic_retry": {
+          "file": "research/A_rolling/state/rounds/K000061/diagnostics/retry_no_progress.md",
+          "bytes": 1856,
+          "sha256": "0cddab208fae248bc3b3c55e43f5eef1fcacecd94ff2951e2d1a50aa7c272b41"
+        },
+        "diagnostic_retry_json": {
+          "file": "research/A_rolling/state/rounds/K000061/diagnostics/retry_no_progress.json",
+          "bytes": 649,
+          "sha256": "5eba9534dcaeed48839766cd9a924f245c7f2a8c67605501688139be54f0afa7"
         }
       },
-      "status": "stopped_before_checkpoint",
-      "anomaly": "Research did not create canonical run-root checkpoint within watchdog interval, instead read context and ran semantic searches. Main interrupted. No Review/decision/commit. Root cause saved in diagnostics.",
+      "status": "stopped_before_research",
+      "anomaly": "Initial seat delayed checkpoint and was stopped. Fresh retry had valid regenerated packet and Main bootstrap but produced no staged Research write for >=180s, so interrupted. No Review/decision/commit.",
       "metadata": {
         "kind": "article",
         "phase": "formal",
@@ -1172,10 +1182,10 @@
         "seq": 61,
         "completed_articles": 59
       },
-      "recorded_utc": "2026-12-20T22:46:52.537067+00:00"
+      "recorded_utc": "2026-12-20T22:54:48.548796+00:00"
     }
   ],
   "last_seq": 60,
   "completed_articles": 59,
-  "updated_utc": "2026-12-20T22:46:52.537082+00:00"
+  "updated_utc": "2026-12-20T22:54:48.548810+00:00"
 }
