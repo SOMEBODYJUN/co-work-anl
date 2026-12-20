@@ -13,7 +13,10 @@ import math
 robot = Robot()
 step_ms = int(robot.getBasicTimeStep())
 dt = step_ms / 1000.0
-agent_id = int(robot.getCustomData() or "0")
+custom_data = robot.getCustomData() or "0|h_validator"
+parts = custom_data.split("|", 1)
+agent_id = int(parts[0])
+mode = parts[1] if len(parts) == 2 else "h_validator"
 left = robot.getDevice("left wheel motor")
 right = robot.getDevice("right wheel motor")
 for motor in (left, right):
@@ -144,8 +147,12 @@ while robot.step(step_ms) != -1:
     broadcast(qx, qz)
     receive()
     vx, vz = nominal_velocity(qx, qz)
-    vx, vz, ok = h_accept(qx, qz, vx, vz)
-    accepted += int(ok)
+    if mode == "h_validator":
+        vx, vz, ok = h_accept(qx, qz, vx, vz)
+        accepted += int(ok)
+    else:
+        ok = True
+        accepted += 1
     heading = yaw()
     body_v = math.cos(heading) * vx + math.sin(heading) * vz
     body_w = -math.sin(heading) * vx + math.cos(heading) * vz
@@ -155,5 +162,5 @@ while robot.step(step_ms) != -1:
     right.setVelocity(right_speed)
     if robot.getTime() % 2.0 < dt:
         print(json.dumps({"agent": agent_id, "connected_accepts": accepted,
-                          "H_rejects": rejects, "drift_budget": cumulative_drift,
+                          "mode": mode, "H_rejects": rejects, "drift_budget": cumulative_drift,
                           "neighbors": len(neighbors)}))
