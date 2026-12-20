@@ -106,6 +106,15 @@ H(\tau)=\frac{1+2g\tau}{g^2+\gamma^2}.
 
 需要一个信息论意义的下界。若 oracle 只返回残差范数、一个有符号角度和端点距离，必须构造两个具有相同 transcript 的模型，使任意这种标量方法都不能低于某个因子，而 profile oracle 能从 (D) 或 (kappa) 区分它们。没有这样的不可达性结果，strict comparison 仍可能只是选择了一个较弱的 baseline。
 
+还有一个直接的退化检验。取 \(eta=0\)，则 \(F=(\mu I+\gamma R)z\)，而
+\[
+A_\lambda=((1+\lambda\mu)I+\lambda\gamma R),\qquad
+A_\lambda^{\mathsf T}A_\lambda=((1+\lambda\mu)^2+(\lambda\gamma)^2)I.
+\]
+所以 \(ho_H=\|A_\lambda^{-1}\|\) 是一个两行线性代数计算，完全不需要 H-profile。\(eta>0\) 时最坏常数在 \(\|y\|\downarrow0\) 处退化到同一个线性模型。若要保留该应用，应推广到非径向强凸项并控制 skew 与 Hessian 的交叉项，或证明 \(eta\) 在一个实例族上带来严格的全局复杂度收益。
+
+此外，较小的 \(\lambda_{\rm joint}\) 本身不是优化收益。PPA 的收缩率可能随步长增大而改善，内层线性求解成本也可能随步长变化。必须比较达到同一误差所需的总 operator calls 或线性求解成本，而不能把“允许更小步长”直接称为加速。
+
 ## 5. 拒稿级阻断四  
 ## 优化影响尚未出现
 
