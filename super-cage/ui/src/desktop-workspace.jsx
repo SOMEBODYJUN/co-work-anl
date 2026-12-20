@@ -54,7 +54,7 @@ export function DesktopWorkspace({ active, visible = true, onSelect, onBrowser, 
       </div>
       <div className="desktop-workspace-commands" ref={setCommands}>
         {onBrowser && <button type="button" className="desktop-workspace-browser-link" onClick={onBrowser}
-          aria-label="打开浏览器" title="打开浏览器"><PanelTop size={15} aria-hidden="true" /><span>浏览器</span></button>}
+          aria-label="返回浏览器" title="返回浏览器"><PanelTop size={15} aria-hidden="true" /><span>浏览器</span></button>}
       </div>
     </header>
     {apps.map(({ id }) => <div key={id} id={`desktop-panel-${id}`} className="desktop-app-panel" role="tabpanel"
