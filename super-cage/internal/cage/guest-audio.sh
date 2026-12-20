@@ -5,6 +5,9 @@ if ! command -v pulseaudio >/dev/null || ! command -v parec >/dev/null; then
   sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 update </dev/null
   sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends pulseaudio pulseaudio-utils </dev/null
 fi
+if ! id cage >/dev/null 2>&1; then
+  sudo useradd --create-home --user-group --shell /bin/bash cage
+fi
 getent group cage-audio >/dev/null || sudo groupadd --system cage-audio
 sudo usermod -a -G cage-audio cage
 sudo usermod -a -G cage-audio cage-browser
