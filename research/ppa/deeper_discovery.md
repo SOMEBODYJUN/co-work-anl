@@ -466,3 +466,125 @@
 4. 若要进入正文，可把 A 定理作为“degenerate VI last-iterate compiler”应用，和当前二维旋转 VI 的 (S=\{0\}) 例并列。当前稿中的 profile theorem 仍只承担单步界。
 5. 不能把这里的三角 (F) 称为标准双线性 saddle operator。若要声称 saddle，需要额外处理反向块 (-B^{\mathsf T}u)，其零集和锚 surplus 会改变，必须另做完整 fiber 证明。
 
+---
+
+## 8. 非平凡零集上的直接 `H/q` 收益
+
+下面的标量实例把“曲率只是一种记账”这个疑问变成了一个可核验的严格收缩比较。它是定理 A 的 (p=q=1)、(B=\gamma)、(K=0)、(eta=0) 特例，但单独写出可直接接到当前 SIOPT 主稿的 profile theorem。
+
+取
+
+\[
+ F(u,n)=(\gamma n,\mu n),
+ \qquad \mu,\gamma>0,
+ \qquad S=\mathbb R\times\{0\}.
+ \tag{NVI}
+\]
+
+对任意 (x=(u,n))，完整 resolvent 是
+
+\[
+ T_\lambda(u,n)
+ =\left(u-\frac{\lambda\gamma}{1+\lambda\mu}n,
+         \frac{n}{1+\lambda\mu}\right).
+ \tag{NVI-T}
+\]
+
+因此真实距离收缩率为
+
+\[
+ \rho_{\rm exact}=\frac1{1+\lambda\mu}.
+ \tag{NVI-rho}
+\]
+
+对每条非驻定边 (y=(\widehat u,\widehat n))、(v=F(y))，令 (M=\mu^2+\gamma^2)。则
+
+\[
+ q(\tau)=\frac{(1+\mu\tau)^2}{M},
+ \qquad
+ H(\tau)=\frac{1+2\mu\tau-\gamma^2\tau^2}{M},
+ \tag{NVI-profile}
+\]
+
+从而
+
+\[
+ H''(\tau)=-2\frac{\gamma^2}{M},
+ \qquad
+ \kappa_*:=\frac{\gamma^2}{M}>0,
+ \qquad
+ H+\kappa_*\tau^2=\frac{1+2\mu\tau}{M}.
+ \tag{NVI-kappa}
+\]
+
+这里 (H) 非 affine，且 (kappa_*) 由原始算子的一对可观测块 ((\gamma,\mu)) 直接编译出来。它不是预先注入的自由预算。
+
+### 一个完全数值化的同 oracle 比较
+
+在
+
+\[
+ (\mu,\gamma,\lambda)=(1,1,1)
+ \tag{NVI-unit}
+\]
+
+处，(M=2)、(kappa_*=1/2)，真残差误差界为
+
+\[
+ d_S(y)=\frac1{\sqrt2}\,r_F(y),
+ \qquad L=\frac1{\sqrt2}.
+ \]
+
+而 (H'_-(1)=0)，故最小 slope budget 为 (sigma=0)。把这个同一个完整图边代入 sharp two-branch theorem，
+
+\[
+ b_{0,1/2}=\sqrt{1-\kappa_*}=\frac1{\sqrt2},
+ \qquad
+ e_{L,1/2}(0)
+ =\frac{1/\sqrt2}{\sqrt{1+1/2+1/2}}=\frac12.
+ \]
+
+两支都给出
+
+\[
+ \frac{d_S(T_1x)}{d_S(x)}\le\frac12,
+ \tag{NVI-profile-rate}
+\]
+
+且由 (NVI-T) 取等。若完全丢弃 profile 曲率而强行使用同一 (L) 的 (kappa=0) 标量 energy branch，只能得到
+
+\[
+ \frac{d_S(T_1x)}{d_S(x)}
+ \le \frac{L}{\sqrt{1+L^2}}
+ =\frac1{\sqrt3}
+ >\frac12.
+ \tag{NVI-scalar-rate}
+\]
+
+这不是把 quarter-turn 的矩阵逆范数与弱证书比较，而是同一个非平凡零集、同一完整 graph query、同一 residual endpoint 数据下，额外返回 active profile curvature (kappa_*=1/2) 所带来的严格改善。对任意 (d_0>\varepsilon>0)，相应的认证调用次数满足
+
+\[
+ N_{\rm prof}
+ =\left\lceil\frac{\log(d_0/\varepsilon)}{\log 2}\right\rceil,
+ \qquad
+ N_{\rm scalar}
+ =\left\lceil\frac{\log(d_0/\varepsilon)}{\tfrac12\log 3}\right\rceil,
+ \]
+
+故 (N_{\rm prof}<N_{\rm scalar}) 在所有不落在天花板相等的比值上成立。这个比较只针对声明的 scalar endpoint certificate，不能外推为优于所有保留算子矩阵的分析。
+
+在单位参数点，单步 surplus 也能直接读出。取输入法向量 (n=1)，则 (widehat n=1/2)，
+
+\[
+ H(0)=\frac12,quad H(1)=1,quad H'(1)=0,quad D=\frac12,quad
+ \|v\|^2=\frac12,
+\]
+
+故 (|v|^2D=1/4)，正好等于
+
+\[
+ \|P_Sx-P_ST_1x|^2=\left|0-\left(-\frac12\right)\right|^2=\frac14.
+\]
+
+这给出一个 (S\ne\{0\})、(H) 非 affine、曲率 surplus 真实支付切向 last-iterate 偏置的完整端到端见证。
+
