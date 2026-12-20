@@ -32,7 +32,7 @@ firefox_profile_root="$HOME/.mozilla/firefox"
 firefox_profile=
 firefox_profile_name=
 if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
-  firefox_profile_name=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Name" {name=$2} selected && $1 == "Path" {print name; exit}' "$firefox_profile_root/profiles.ini")
+  firefox_profile_name=$(awk -F= '/^\[Profile/{selected=0; name=""} $1 == "Name" {name=$2} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print name; exit}' "$firefox_profile_root/profiles.ini")
   firefox_profile_path=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print $2; exit}' "$firefox_profile_root/profiles.ini")
   if [[ -n "$firefox_profile_path" ]]; then
     if [[ "$firefox_profile_path" = /* ]]; then firefox_profile="$firefox_profile_path"; else firefox_profile="$firefox_profile_root/$firefox_profile_path"; fi
