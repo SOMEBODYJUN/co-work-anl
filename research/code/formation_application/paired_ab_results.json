@@ -1,0 +1,66 @@
+{
+  "scenario": "same_input_two_exact_roots",
+  "candidate_count": 2,
+  "same_input": true,
+  "same_step": true,
+  "threshold": 1e-12,
+  "work_radius": 1.0,
+  "modes": {
+    "residual_only": {
+      "selected_root": "detached",
+      "status": "accepted",
+      "branch_error": true,
+      "checks": {
+        "proximal_residual": true,
+        "graph_connected": null,
+        "work_ball": null,
+        "drift_budget": true
+      },
+      "extra_certificate_cost": {
+        "graph_scan": false,
+        "work_ball_norm": false,
+        "drift_update": false
+      }
+    },
+    "graph_guard": {
+      "selected_root": "connected",
+      "status": "accepted",
+      "branch_error": false,
+      "checks": {
+        "proximal_residual": true,
+        "graph_connected": true,
+        "work_ball": true,
+        "drift_budget": true
+      },
+      "extra_certificate_cost": {
+        "graph_scan": true,
+        "work_ball_norm": false,
+        "drift_update": false
+      }
+    },
+    "h_validator": {
+      "selected_root": "connected",
+      "status": "accepted",
+      "branch_error": false,
+      "checks": {
+        "proximal_residual": true,
+        "graph_connected": true,
+        "work_ball": true,
+        "drift_budget": true
+      },
+      "extra_certificate_cost": {
+        "graph_scan": true,
+        "work_ball_norm": true,
+        "drift_update": true
+      }
+    }
+  },
+  "summary": {
+    "residual_only_wrong_branch": true,
+    "graph_guard_wrong_branch": false,
+    "h_validator_wrong_branch": false,
+    "h_pose_identity_lhs": 100.00000000000001,
+    "h_pose_identity_rhs": 100.0,
+    "extra_online_work": "one graph scan, one work-ball norm, one drift update"
+  }
+}
