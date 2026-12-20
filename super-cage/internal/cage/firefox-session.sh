@@ -38,6 +38,14 @@ if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
     if [[ "$firefox_profile_path" = /* ]]; then firefox_profile="$firefox_profile_path"; else firefox_profile="$firefox_profile_root/$firefox_profile_path"; fi
   fi
 fi
+if [[ -z "$firefox_profile" ]]; then
+  for candidate in "$firefox_profile_root"/*; do
+    if [[ -f "$candidate/compatibility.ini" ]]; then
+      firefox_profile="$candidate"
+      break
+    fi
+  done
+fi
 if [[ -z "$firefox_profile" ]]; then firefox_profile="$firefox_profile_root/cage.default"; fi
 if [[ ! -r "$firefox_profile_root/profiles.ini" ]]; then
   mkdir -p "$firefox_profile_root"
@@ -46,6 +54,9 @@ if [[ ! -r "$firefox_profile_root/profiles.ini" ]]; then
     printf '[Profile0]\nName=cage\nIsRelative=0\nPath=%s\nDefault=1\n' "$firefox_profile"
   } > "$firefox_profile_root/profiles.ini"
   chmod 0600 "$firefox_profile_root/profiles.ini"
+  firefox_profile_name=cage
+fi
+if [[ -z "$firefox_profile_name" && "$firefox_profile" == "$firefox_profile_root"/* ]]; then
   firefox_profile_name=cage
 fi
 mkdir -p "$firefox_profile"
