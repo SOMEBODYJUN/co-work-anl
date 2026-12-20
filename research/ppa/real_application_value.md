@@ -238,3 +238,29 @@ To make the application publication-grade, add one theorem after the current com
 6. Keep the prior-art limitation explicit. The theorem compares against displayed broad scalar certificates, not every model-specific matrix analysis.
 
 This is the minimum addition needed to turn the current candidate into a real application value claim. The quartic radial VI in the manuscript can remain as a solvable sanity check. The finite-Fourier saddle should carry the application narrative because it closes the reviewer's request for a natural nonconvex model with complete coverage, a sharp full-class threshold, and a non-custom algorithmic consequence.
+
+## 10. More deployment-facing alternative: finite-sensing formation
+
+If the saddle application is judged too close to a synthetic local game, the repository contains a more physical route in `research/candidates/dd_application_classes.md`. Let q be positions and p be relative velocities of N mobile agents in the mean-zero subspace, and let L(q) be the Laplacian of a finite-sensing communication graph. The implicit damped formation model is
+
+    q̇ = p,       ṗ = −L(q)p,
+    F(q,p) = (−p, L(q)p),
+    S = { (q,0) }.
+
+A backward-Euler or proximal step with h>0 is the complete relation
+
+    q⁺ = q + h p⁺,
+    p⁺ = p + h L(q⁺)p⁺.
+
+This is a real VI/implicit integration problem for robot formation and consensus. The graph is not an artificial empty tube. The sensing law, graph connectivity, and Laplacian spectrum are data from the deployment.
+
+Inside a work ball where the communication skeleton has spectral gap g>0, every admissible output satisfies
+
+    ‖p⁺‖ ≤ ‖p‖/(1+h g),
+    Σ_{j≥k} ‖q^{j+1}−q^j‖ ≤ ‖p^k‖/g.
+
+The H-profile is taken relative to S, so the distance is the physical relative velocity ‖p‖. The profile records both velocity decay and the tangential position displacement. A complete-coverage proof follows from invertibility of I+hL(q) and a Brouwer work-ball invariant. When the local Picard contraction gate holds, the root in the work ball is unique and is computed by a fixed-point solver.
+
+The strict application point is root semantics, rather than a new scalar factor. For a sensing threshold, the same implicit equation can have a disconnected continuation with p constant and L(q)p=0 after agents leave one another's sensing ranges. Its true graph residual is zero, so a residual-only stopping rule accepts that branch. The connected branch has the same input and step and is obtained by the work-ball continuation rule. H-profile plus the position-work-ball and cumulative-displacement budget certifies the connected branch and rejects the separated branch. This is an algorithmic distinction that a scalar residual, KL, or Fejér estimate cannot express because those estimates do not encode communication connectivity.
+
+A concrete audit in the repository reports four deterministic finite recurrences on path, cycle, and grid skeletons. Large steps produce a separated zero-residual branch, while the certified Picard branch remains connected and consumes only a measured fraction of the displacement budget. The result is still an application candidate, not an external performance claim. To make it a theorem in the v2 paper, one must add the sensing law, graph-scope quantifier, work-ball invariant, full-root coverage, and an explicit accepted-output rule. The final comparison must report connected components, physical displacement, root-solve calls, and KKT or implicit-equation residuals on the same public formation data.
