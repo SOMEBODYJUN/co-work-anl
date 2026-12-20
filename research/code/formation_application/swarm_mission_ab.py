@@ -287,6 +287,28 @@ def main() -> None:
             f"{avg(group, 'coverage_fraction'):.3f} | {avg(group, 'mission_success'):.3f} | "
             f"{avg(group, 'validator_rejections'):.2f} |"
         )
+    def mean_ci(group: list[Trial], field: str) -> str:
+        values = np.asarray([float(getattr(row, field)) for row in group], dtype=float)
+        mean = float(values.mean())
+        if len(values) < 2:
+            return f"{mean:.3f}"
+        half = 1.96 * float(values.std(ddof=1)) / np.sqrt(len(values))
+        return f"{mean:.3f} [{mean - half:.3f}, {mean + half:.3f}]"
+
+    report += [
+        "",
+        "## Paired aggregate mean and 95% normal intervals",
+        "",
+        "The intervals below summarize the 360 fixed-seed rows per arm and agent count. They describe this deterministic oracle only.",
+        "",
+        "| agents | arm | wrong-root rate | mission success | total energy |",
+        "|---:|---|---:|---:|---:|",
+    ]
+    for (n_agents, mode), group in sorted(grouped.items()):
+        report.append(
+            f"| {n_agents} | {mode} | {mean_ci(group, 'wrong_branch')} | "
+            f"{mean_ci(group, 'mission_success')} | {mean_ci(group, 'total_energy')} |"
+        )
     detail_groups: dict[tuple[int, float, float, str], list[Trial]] = defaultdict(list)
     for row in rows:
         detail_groups[(row.n_agents, row.packet_loss, row.margin, row.mode)].append(row)
