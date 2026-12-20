@@ -704,7 +704,15 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
     // Only the original home submission was confirmed. Typing replaces its
     // draft below. Adding a file also cancels it, even if later removed.
     if (!drafts.get(id)?.auto) return;
-    if (attachments.items.length) { drafts.set(id, { ...(drafts.get(id) || {}), text:draft }); return; }
+    if (attachments.items.length) {
+      const current = drafts.get(id);
+      if (current?.auto) {
+        const manual = { ...current };
+        delete manual.auto;
+        drafts.set(id, { ...manual, text: draft });
+      }
+      return;
+    }
     if (!session || !ready || session.can_send === false || session.single_turn || running || confirming || uncertain || !draft.trim()) return;
     void send();
   });
@@ -787,7 +795,11 @@ function Chat({ id, drafts, ready, visible, refresh, onOpenWeb, onDenied, onMiss
         disabled={!session || session.single_turn || !ready || uncertain || busy}
         onChange={(value) => {
           const current = drafts.get(id);
-          if (value || current?.attachments || current?.pending) drafts.set(id, { ...(current || {}), text:value });
+          if (value || current?.attachments || current?.pending) {
+            const next = { ...(current || {}), text:value };
+            delete next.auto;
+            drafts.set(id, next);
+          }
           else drafts.delete(id);
           setDraft(value);
         }}
