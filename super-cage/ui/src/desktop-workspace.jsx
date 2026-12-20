@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Ellipsis, Globe2, Monitor } from "lucide-react";
+import { Ellipsis, Globe2, Monitor, PanelTop } from "lucide-react";
 import { ExpandSidebar } from "./pane-headers";
 import "./claude-desktop.css";
 
@@ -9,7 +9,7 @@ const apps = [
   { id: "firefox", name: "Firefox", Icon: Globe2 },
 ];
 
-export function DesktopWorkspace({ active, visible = true, onSelect, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
+export function DesktopWorkspace({ active, visible = true, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
   const [visited, setVisited] = useState(() => new Set([active]));
   const [commands, setCommands] = useState(null);
   const tablist = useRef(null);
@@ -52,7 +52,10 @@ export function DesktopWorkspace({ active, visible = true, onSelect, onFocusActi
           <Icon size={15} aria-hidden="true" /><span>{name}</span>
         </button>)}
       </div>
-      <div className="desktop-workspace-commands" ref={setCommands} />
+      <div className="desktop-workspace-commands" ref={setCommands}>
+        {onBrowser && <button type="button" className="desktop-workspace-browser-link" onClick={onBrowser}
+          aria-label="打开浏览器" title="打开浏览器"><PanelTop size={15} aria-hidden="true" /><span>浏览器</span></button>}
+      </div>
     </header>
     {apps.map(({ id }) => <div key={id} id={`desktop-panel-${id}`} className="desktop-app-panel" role="tabpanel"
       aria-labelledby={`desktop-tab-${id}`} hidden={id !== active}>
@@ -61,6 +64,24 @@ export function DesktopWorkspace({ active, visible = true, onSelect, onFocusActi
       </Suspense>}
     </div>)}
   </div>;
+}
+
+export function DesktopSurfaceSwitcher({ active = "", disabled = false, browserAvailable = true, onSelect }) {
+  const surfaces = [
+    { id: "chatgpt", label: "ChatGPT / Codex", Icon: Monitor },
+    { id: "firefox", label: "Firefox", Icon: Globe2 },
+    { id: "browser", label: "浏览器", Icon: PanelTop },
+  ];
+  return <nav className="desktop-surface-switcher" aria-label="工作区切换">
+    <span className="desktop-surface-switcher-label">快速切换</span>
+    <div className="desktop-surface-switcher-buttons" role="tablist" aria-label="工作区应用">
+      {surfaces.map(({ id, label, Icon }) => <button key={id} type="button" role="tab"
+        aria-selected={id === active} aria-label={`打开${label}`} title={`打开${label}`}
+        disabled={disabled || (id === "browser" && !browserAvailable)} onClick={() => onSelect(id)}>
+        <Icon size={15} aria-hidden="true" /><span>{label}</span>
+      </button>)}
+    </div>
+  </nav>;
 }
 
 export function DesktopCommands({ target, quick, children }) {

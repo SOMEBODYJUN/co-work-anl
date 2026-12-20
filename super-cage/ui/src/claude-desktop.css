@@ -20,6 +20,58 @@
   min-height: 0;
 }
 .desktop-workspace-host[hidden] { display: none; }
+.desktop-surface-switcher {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--toolbar);
+  color: var(--toolbar-ink);
+}
+.desktop-surface-switcher-label {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+.desktop-surface-switcher-buttons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.desktop-surface-switcher button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 29px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.desktop-surface-switcher button[aria-selected="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: inset 0 -2px var(--clay-ink);
+}
+.desktop-surface-switcher button:hover:not(:disabled),
+.desktop-surface-switcher button:focus-visible { background: var(--surface); }
+.desktop-surface-switcher button:disabled { cursor: wait; opacity: .55; }
+@media (max-width: 38em) {
+  .desktop-surface-switcher-label { display: none; }
+}
+@media (max-width: 29em) {
+  .desktop-surface-switcher { padding-inline: 6px; }
+  .desktop-surface-switcher button { padding-inline: 7px; }
+  .desktop-surface-switcher button span { display: none; }
+}
 .desktop-workspace-bar {
   display: flex;
   align-items: center;

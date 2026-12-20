@@ -68,7 +68,7 @@ import { AppUpdateButton, useAppUpdates } from "./app-updates";
 import "./appearance.css";
 import { stopAndExit } from "./quit";
 import { guestCapability } from "./guest-capabilities.mjs";
-import { DesktopWorkspace } from "./desktop-workspace";
+import { DesktopSurfaceSwitcher, DesktopWorkspace } from "./desktop-workspace";
 
 // Rarely used or heavy views load on first use (audit UI-3): the terminal
 // and remote display (xterm, noVNC) once the home has painted, the others
@@ -2347,6 +2347,15 @@ function App() {
       </>
     );
   const pairedDesktop = desktopApp === "firefox" || (system === "debian-13" && nativeAvailable() && !isCloudWorkbench());
+  const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && system === "debian-13" && nativeAvailable() && !isCloudWorkbench();
+  const surface = desktopOpen ? desktopApp : browserShown ? "browser" : "";
+  const selectSurface = (next) => {
+    if (next === "browser") {
+      openBrowser();
+      return;
+    }
+    showDesktop(next);
+  };
   const expandDesktopSidebar = () => persist("cage-sidebar-collapsed", false, setSidebarCollapsed);
   const openDesktopFromSidebar = (event, app) => {
     if (event?.detail > 0 && (app === "firefox" || pairedDesktop)) {
@@ -2461,6 +2470,7 @@ function App() {
         )}
         <div className="workbench-main">
           {!managementPage && showHome && terminalHeader(null)}
+          {showSurfaceSwitcher && !desktopOpen && <DesktopSurfaceSwitcher active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
           {!managementPage && status.ready && status.guest_system === "windows-remote" && !status.workload_ready && !connectionError && <div className="remote-capability-banner" role="status">
             <span>{browserAvailable
               ? `Windows 云端：隔离 PowerShell 和浏览器已接通，外网${guestCapability(status, "network") ? "已开放" : "尚未开放"}；桌面和外部项目仍在适配。`
@@ -2530,6 +2540,7 @@ function App() {
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
             {!storageRecovery && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
               active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
+              onBrowser={browserAvailable ? openBrowser : undefined}
               onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
               sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
               {desktopPane}
