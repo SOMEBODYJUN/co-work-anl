@@ -41,6 +41,9 @@ class TestPacket(unittest.TestCase):
                 "\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8")
         self.db = self.repo / "custom state/actual database.sqlite"
         k.init(self.db, self.repo, None)
+        with k.connect(self.db, True) as connection:
+            connection.execute("INSERT INTO reports VALUES(?,?,?,?,?)", ("LEG-FIXTURE", 1, "Fixture inherited report", "Inherited report body [src:TEST-A#text:0001]", -1))
+            connection.execute("INSERT INTO claims VALUES(?,?,?,?,?,?,?)", ("LEG-FIXTURE", 1, "Fixture inherited claim", "Inherited claim summary", "LEG-FIXTURE", 1, -1))
 
     def prepare_pilot(self, name="pilot"):
         run = self.repo / "runs" / name
@@ -89,6 +92,10 @@ class TestPacket(unittest.TestCase):
         k0_snapshot = k.load(formal / "input/k0_semantic_records.json")
         self.assertEqual(k0_snapshot["count"], 1)
         self.assertEqual(k0_snapshot["records"][0]["record_id"], "fixture-k0")
+        k0_claims = k.load(formal / "input/k0_claims.json")
+        self.assertEqual(k0_claims["count"], 1)
+        self.assertEqual(k0_claims["claims"][0]["id"], "LEG-FIXTURE")
+        self.assertEqual(len(list((formal / "input/k0_claim_reports").glob("*.md"))), 1)
         _, context = self.build(formal, stage="formal")
         self.assertIn("Synthetic previous handoff", context)
         self.assertIn(str(formal / "input/previous/research.md"), context)

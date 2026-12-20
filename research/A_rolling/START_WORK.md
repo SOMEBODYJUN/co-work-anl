@@ -27,6 +27,7 @@ Python 版本要求为 3.10 或更高。所有 `knowledge.py` 调用都把全局
 | `input/thread.md`、`input/thread.json` | 单篇完整标题、正文、评论、来源元数据与块 ID |
 | `input/categories.json` | 本轮现行分类快照 |
 | `input/k0_semantic_records.json` | K0 后首个正式轮的 269 条 Review 后语义基线；该文件出现时 Research、Review 必须完整读取 |
+| `input/k0_claims.json`、`input/k0_claim_reports/` | 已有的 39 个 current claims 及其当前报告；首轮作为正式观点底座完整读取，不重新从269条语义生成一套 Claim |
 | `input/previous.json`、`input/previous/` | 上轮交接、增量及两席原稿 |
 | `input/last_article.json` | 最近文章的线索；已有文章轮时生成 |
 | `packets/research/`、`packets/review/` | 本次实际路径生成的角色上下文和来源 manifest |

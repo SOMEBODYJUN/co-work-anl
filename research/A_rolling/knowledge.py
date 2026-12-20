@@ -391,6 +391,40 @@ def write_k0_semantic_snapshot(c,out):
         "count":len(rows),
         "records":rows,
     })
+
+def write_k0_claim_foundation(c,out):
+    """Expose inherited formal claims/reports in the first formal packet."""
+    claims=[]; report_map={}
+    for row in records(c,"SELECT * FROM current_claims ORDER BY id"):
+        item=dict(row)
+        item["categories"]=[x["category"] for x in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",(row["id"],row["version"]))]
+        item["report_ref"]=f"{row['report_id']}@{row['report_version']}"
+        claims.append(item)
+        report=version(c,"reports",item["report_ref"])
+        report_map[(report["id"],report["version"])] = report
+    if not claims:
+        return
+    root=Path(out)/"input/k0_claim_reports";root.mkdir(parents=True,exist_ok=True)
+    manifest=[]
+    for i,report in enumerate(report_map.values(),1):
+        rid=report["id"].replace("/","_").replace(":","_")
+        path=root/f"{i:03d}_{rid}_v{report['version']}.md"
+        path.write_text(f"# {report['title']}\n\nReport {report['id']}@{report['version']}\n\n{report['body']}\n",encoding="utf-8")
+        manifest.append({"id":report["id"],"version":report["version"],"path":str(path.relative_to(Path(out))),"claim_refs":[x["id"] for x in claims if x["report_id"]==report["id"] and x["report_version"]==report["version"]]})
+    save(Path(out)/"input/k0_claims.json",{
+        "seq":0,
+        "source":"current formal claims inherited from legacy A",
+        "count":len(claims),
+        "claims":claims,
+    })
+    save(Path(out)/"input/k0_claim_reports_manifest.json",{
+        "seq":0,"source":"current report version for each current claim","count":len(manifest),"reports":manifest,
+    })
+    save(Path(out)/"input/k0_claim_history.json",{
+        "seq":0,
+        "claims":[dict(x) for x in records(c,"SELECT id,version,title,report_id,report_version,seq FROM claims ORDER BY id,version")],
+        "reports":[dict(x) for x in records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version")],
+    })
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
     out=Path(out)
@@ -437,6 +471,7 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
     if base==0 and prior["kind"]=="pilot" and c.execute("SELECT count(*) FROM semantic_records WHERE seq=0").fetchone()[0]:
         write_k0_semantic_snapshot(c,out)
+        write_k0_claim_foundation(c,out)
     return {"folder":str(out),**manifest}
 def find(c,query,scope,category=None,limit=20,offset=0):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")

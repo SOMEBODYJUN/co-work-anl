@@ -22,7 +22,7 @@ flowchart TD
 
 逐篇 Research 先研究实际材料，再提出分类增改；Review 先独立首读，再研究、复核，只在 decision.categories 写本篇类别增量，未变内容由下次准备继承。本阶段逐篇成果保存在文件中，不逐篇提交 K0。完成选样和针对性补样后，Main 组织 `kind=pilot`、`phase=pilot_consolidation` 的汇合输入，接入最后完整草案与各篇成果。两个新的独立会话按 Research → Review 比较成果、回查原文，最后 Review 定稿完整词典。只有汇合目录执行 `pilot-commit`。
 
-K0 保存 categories、semantic_records 和 handoff；预调查中的开放认识可以检索和回读。正式文章队列随后从未进入预调查的第一篇开始，K0 中的 14 个预调查样本自动排除，不重复研究。首个正式 packet 另外提供完整的 `input/k0_semantic_records.json`，两席必须先读完这份 269 条 Review 后语义基线，再按本篇问题检索。
+K0 保存 categories、semantic_records 和 handoff；生产库同时保留旧 A 导入的 current claims/reports，作为已经存在的正式观点底座。正式文章队列随后从未进入预调查的第一篇开始，K0 中的 14 个预调查样本自动排除，不重复研究。首个正式 packet 提供完整的 `input/k0_semantic_records.json`、现有 `input/k0_claims.json` 及其当前报告，两席必须先读完这些底座，再按本篇问题检索；不把269条语义机械转换成新 Claim。
 
 ## 正式文章与专题综合
 
