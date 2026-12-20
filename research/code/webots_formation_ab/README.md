@@ -39,4 +39,4 @@ The Webots scene is the visual front end for the same deterministic witness. The
 
 ## Story world
 
-`worlds/formation_ab_story.wbt` is the presentation scene. It uses three colored panels. The red panel is the residual-only wrong branch, the green panel is the graph-guard connected branch, and the blue panel is the H-validator accepted branch. It is intended to make the theory-to-application advantage visible at a glance. `formation_ab.wbt` remains the audit scene.
+`worlds/formation_ab_story.wbt` is the presentation scene. It uses three colored panels and animates all three from the same initial formation. The red panel moves to the residual-only wrong branch, the green panel moves to the graph-guard connected branch, and the blue panel moves to the H-validator accepted branch. It is intended to make the theory-to-application advantage visible at a glance. `formation_ab.wbt` remains the audit scene.
