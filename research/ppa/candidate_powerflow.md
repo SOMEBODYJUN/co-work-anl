@@ -192,6 +192,25 @@ is a single safe set.
 
 ## Experimental design
 
+### First real pandapower run
+
+The repository now contains a real package integration at
+[`research/code/powerflow_branch/pandapower_branch_experiment.py`](../code/powerflow_branch/pandapower_branch_experiment.py).
+It ran with pandapower 3.5.6 and produced
+[`REPORT.md`](../code/powerflow_branch/results/pandapower_ieee_branch_run/REPORT.md),
+[`results.json`](../code/powerflow_branch/results/pandapower_ieee_branch_run/results.json)
+and [`results.csv`](../code/powerflow_branch/results/pandapower_ieee_branch_run/results.csv).
+
+The run has two honest parts. Public `case14` and `case30` were solved with stressed
+load scales and act as unique-root/no-regression controls. The two-bus network was
+constructed through pandapower's public API and yielded two actual `runpp` roots
+from different initializations. Both had residual below \(2\times10^{-13}\) MVA.
+Arm B accepted both roots using only residual. The H-inspired work-tube guard in arm
+C accepted the \(V=0.8341\) high-voltage root and rejected the \(V=0.3228\) root.
+The report labels this as an integration witness, not the final continuation-branch
+compiler. The next run must use a public continuation trace and a GMD-like reactive
+injection sweep.
+
 ### Host and cases
 
 Use MATPOWER first with `case9`, `case14`, `case30` and a stressed version of each
