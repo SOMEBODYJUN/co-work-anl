@@ -94,6 +94,12 @@ class StorageRegressionTests(unittest.TestCase):
         next_run=self.prepared()
         self.assertEqual(k.load(next_run/"input.json")["thread"],"T-0")
 
+    def test_formal_queue_excludes_a_pilot_sample(self):
+        path, _ = self.pilot()
+        next_run = self.prepared()
+        self.assertEqual(k.load(path / "input.json")["threads"][0]["id"], "T-0")
+        self.assertEqual(k.load(next_run / "input.json")["thread"], "T-1")
+
     def test_pilot_previous_run_merges_three_articles_without_rewriting_sources(self):
         def snapshot(path):
             return {f.relative_to(path).as_posix():f.read_bytes() for f in path.rglob("*") if f.is_file()}
@@ -178,7 +184,7 @@ class StorageRegressionTests(unittest.TestCase):
         k.commit(self.c,path)
         with self.c:self.c.execute("UPDATE rounds SET thread=NULL WHERE seq=1")
         next_run=self.prepared()
-        self.assertEqual(k.load(next_run/"input.json")["thread"],"T-0")
+        self.assertEqual(k.load(next_run/"input.json")["thread"],"T-1")
 
     def test_category_report_search_keeps_the_claims_exact_version(self):
         rid,cid=self.first_knowledge()

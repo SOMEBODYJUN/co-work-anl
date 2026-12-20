@@ -76,6 +76,7 @@ class TestPacket(unittest.TestCase):
         self.assertIn("TEST-A:comment-1", (pilot / "input/001/thread.md").read_text())
         self.run_packet_commands(context)
         self.write_artifacts(pilot, {"categories": [{"name": "Fixture category", "definition": "Synthetic only"}],
+                                     "semantic_records": [{"id": "fixture-k0", "kind": "fixture", "text": "K0 reviewed semantic fixture", "source_blocks": ["TEST-A#text:0001"], "evidence_status": "author_report"}],
                                      "handoff": "Synthetic previous handoff"})
         _, review_context = self.build(pilot, "review")
         self.assertNotIn("CURRENT_RESEARCH_SECRET::pilot", review_context)
@@ -84,16 +85,26 @@ class TestPacket(unittest.TestCase):
             k.commit(connection, pilot, True)
             formal = self.repo / "runs/formal"
             k.prepare_round(connection, formal)
+        self.assertEqual(k.load(formal / "input.json")["thread"], "TEST-B")
+        k0_snapshot = k.load(formal / "input/k0_semantic_records.json")
+        self.assertEqual(k0_snapshot["count"], 1)
+        self.assertEqual(k0_snapshot["records"][0]["record_id"], "fixture-k0")
         _, context = self.build(formal, stage="formal")
         self.assertIn("Synthetic previous handoff", context)
         self.assertIn(str(formal / "input/previous/research.md"), context)
+        self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
+        self.assertIn("必须在形成判断前打开并完整读取", context)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
             "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],
             "claims": [{"ref": "@claim", "summary": "Synthetic finding", "report": "@paper"}],
             "handoff": "Synthetic formal handoff",
         })
-        self.build(formal, "review", "formal")
+        _, formal_review_context = self.build(formal, "review", "formal")
+        self.assertLess(formal_review_context.index("先独立通读 input.json"),
+                        formal_review_context.index("input/k0_semantic_records.json"))
+        self.assertLess(formal_review_context.index("input/k0_semantic_records.json"),
+                        formal_review_context.index("Research artifact to inspect after independent reading"))
         with k.connect(self.db, True) as connection:
             receipt = k.commit(connection, formal)
             report_ref = receipt["aliases"]["@paper"] + "@1"

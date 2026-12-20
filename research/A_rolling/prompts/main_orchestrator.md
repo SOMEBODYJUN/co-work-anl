@@ -4,7 +4,7 @@
 
 ## 开始与当前进度
 
-先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。
+先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续；队列工具会排除已经用于 K0 的 14 个预调查样本。K0 后首个正式 packet 若包含 `input/k0_semantic_records.json`，Research 和 Review 都必须完整读取它，再开始本轮判断。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。
 
 ## 预调查
 

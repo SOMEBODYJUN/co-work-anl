@@ -1,6 +1,6 @@
 # 运行、恢复与维护
 
-正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本次 2000 篇目标、生产数据库和逐篇 Research → Review → 提交流程。交付已有 K0 时直接接续正式文章。
+正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本次 2000 篇新增正式文章目标、生产数据库和逐篇 Research → Review → 提交流程。交付已有 K0 时直接接续正式文章；K0 的 14 个预调查样本自动从正式队列排除。
 
 ## 路径与当前状态
 
@@ -26,6 +26,7 @@ Python 版本要求为 3.10 或更高。所有 `knowledge.py` 调用都把全局
 | `input.json` | 任务类型、基础知识轮、当前序号、文章或综合问题 |
 | `input/thread.md`、`input/thread.json` | 单篇完整标题、正文、评论、来源元数据与块 ID |
 | `input/categories.json` | 本轮现行分类快照 |
+| `input/k0_semantic_records.json` | K0 后首个正式轮的 269 条 Review 后语义基线；该文件出现时 Research、Review 必须完整读取 |
 | `input/previous.json`、`input/previous/` | 上轮交接、增量及两席原稿 |
 | `input/last_article.json` | 最近文章的线索；已有文章轮时生成 |
 | `packets/research/`、`packets/review/` | 本次实际路径生成的角色上下文和来源 manifest |
@@ -196,4 +197,4 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_BUILD_DB" status
 python3 "$AR_DIR/knowledge.py" --db "$AR_BUILD_DB" categories
 ```
 
-K0 提交至少有非空 categories，可以包含 semantic_records；不在预调查提交正式 reports、claims、observations 或 relations。相关研究过程完整保存在两席原稿中。K0 不消耗正式文章队列。新建库的后续用途按该维护任务安排，常规生产继续以根入口指定的数据库为准。
+K0 提交至少有非空 categories，可以包含 semantic_records；不在预调查提交正式 reports、claims、observations 或 relations。相关研究过程完整保存在两席原稿中。K0 不计入 `completed_articles`，但其中已完成的 14 个预调查样本会从正式文章队列排除，不再重复研究。新建库的后续用途按该维护任务安排，常规生产继续以根入口指定的数据库为准。

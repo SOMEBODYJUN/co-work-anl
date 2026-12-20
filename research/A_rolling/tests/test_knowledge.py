@@ -34,7 +34,7 @@ class TestKnowledge(unittest.TestCase):
     def test_native_graph_data_cycle(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp);repo=d/"repo";src=repo/"data/sources";src.mkdir(parents=True)
-            articles=[dict(source_id=f"T-{i}",thread_id=f"T-{i}",kind="article",title="Synthetic fixture",text=("Alpha sentence. 甲。\n\n"+"长文本。" * 300+"\r\n") if i==0 else "Beta 乙。",meta={"author_key_hash":"synthetic"},sha="fixture") for i in range(3)]
+            articles=[dict(source_id=f"T-{i}",thread_id=f"T-{i}",kind="article",title="Synthetic fixture",text=("Alpha sentence. 甲。\n\n"+"长文本。" * 300+"\r\n") if i==0 else "Beta 乙。",meta={"author_key_hash":"synthetic"},sha="fixture") for i in range(6)]
             comments=[dict(source_id="T-0:comment-1",thread_id="T-0",kind="comment",title="",text="Comment\n",meta={},sha="fixture")]
             for name,rows in (("articles",articles),("comments",comments)):
                 (src/f"{name}.jsonl").write_text("\n".join(json.dumps(x,ensure_ascii=False) for x in rows),encoding="utf-8")
@@ -67,7 +67,7 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.round_data(c,0)["artifacts"]["experience.md"],"Synthetic pilot experience")
                 self.assertEqual(k.status(c)["semantic_records"],1)
                 cat=first["categories"][0]
-                p1=d/"K1";self.assertEqual(k.prepare_round(c,p1)["thread"],"T-0")
+                p1=d/"K1";self.assertEqual(k.prepare_round(c,p1)["thread"],"T-2")
                 block="T-0#text:0001"
                 dec={"reports":[{"ref":"@paper","title":"Fixture paper","file":"reports/paper.md"}],"claims":[{"ref":"@claim","title":"Fixture claim","summary":"Initial synthetic understanding","report":"@paper","categories":[cat]}],"observations":[{"text":"Synthetic observation [src:"+block+"]","categories":[cat],"claims":["@claim"]}],"handoff":{"research":"Initial knowledge","review":"fixture correction","next":"compare next"}}
                 write_run(p1,dec,report_files={"reports/paper.md":"Fixture paper [src:"+block+"] [src:T-0:comment-1#text:0001]","drafts/initial.md":"Synthetic research draft"})
@@ -75,7 +75,7 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.commit(c,p1),rec1)
                 self.assertEqual(k.round_data(c,1)["artifacts"]["drafts/initial.md"],"Synthetic research draft")
                 self.assertEqual(k.observation_detail(c,1)["claims"],[cid])
-                p2=d/"K2";self.assertEqual(k.prepare_round(c,p2)["thread"],"T-1")
+                p2=d/"K2";self.assertEqual(k.prepare_round(c,p2)["thread"],"T-4")
                 previous=k.load(p2/"input/previous.json")
                 self.assertEqual(previous["handoff"]["review"],"fixture correction")
                 self.assertTrue((p2/"input/previous/research.md").is_file())
@@ -106,7 +106,7 @@ class TestKnowledge(unittest.TestCase):
                 trace=k.trace(c,syn)
                 self.assertEqual({x["block"] for x in trace["original_blocks"]},{block,"T-0:comment-1#text:0001","T-1#text:0001"})
                 self.assertEqual(k.status(c)["completed_articles"],2)
-                p4=d/"K4";self.assertEqual(k.prepare_round(c,p4)["thread"],"T-2")
+                p4=d/"K4";self.assertEqual(k.prepare_round(c,p4)["thread"],"T-5")
                 self.assertEqual(k.load(p4/"input/last_article.json")["seq"],2)
                 self.assertEqual(k.load(p4/"input/previous.json")["seq"],3)
                 out=d/"export";k.export(c,out)

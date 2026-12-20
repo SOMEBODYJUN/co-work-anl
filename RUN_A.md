@@ -29,7 +29,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | `completed_articles >= 2000` | 保存快照、导出并报告本次范围完成 |
 | 数据库缺失或 `last_round = -1` | 核对是否使用了完整包和正确生产路径；从空库建立 K0 的步骤见 `research/A_rolling/START_WORK.md` |
 
-已有 K0 时直接执行正式阶段，无需再运行 `init` 或预调查。预调查样本仍属于正式文章队列，正式阶段按语料导入顺序逐篇研究。
+已有 K0 时直接执行正式阶段，无需再运行 `init` 或预调查。K0 汇合中已完整读取、复核并提交的 14 个预调查样本已经作为初始认知使用，正式队列会自动排除这 14 个样本，不再重复研究。`completed_articles` 只统计 K0 之后新完成的正式文章；目标 2000 指新增正式文章数。首轮 `prepare-round` 还会生成 `input/k0_semantic_records.json`，Research 和 Review 必须完整读取其中的 269 条 K0 Review 后语义及其证据状态，再开始本轮判断。
 
 生产数据库固定为 `research/A_rolling/state/knowledge.sqlite`。`research/A_rolling/validation/knowledge.sqlite` 和 `validation/rounds/` 保存隔离验证成果，不作为本次生产起点，也不计入正式完成数。历史导入观点的数量同样不代表正式文章进度。
 

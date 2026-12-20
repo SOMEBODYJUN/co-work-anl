@@ -361,7 +361,36 @@ def round_data(c,seq):
     for k in ("input","artifacts","changes","handoff"):row[k]=json.loads(row[k])
     return row
 def next_article(c):
-    return one(c,"SELECT s.id FROM sources s WHERE s.kind='article' AND NOT EXISTS(SELECT 1 FROM rounds r WHERE r.kind='article' AND r.thread=s.id) ORDER BY s.ordinal,s.id LIMIT 1")
+    # Pilot samples are already read, reviewed and folded into K0. They remain
+    # source rows for provenance, but must not re-enter the formal queue.
+    pilot_ids=[]
+    for row in records(c,"SELECT input FROM rounds WHERE kind='pilot' ORDER BY seq"):
+        payload=json.loads(row["input"])
+        for sample in payload.get("threads",[]):
+            if isinstance(sample,dict) and isinstance(sample.get("id"),str):
+                pilot_ids.append(sample["id"])
+    excluded={row["thread"] for row in records(c,"SELECT thread FROM rounds WHERE kind='article'") if row["thread"]}
+    excluded.update(pilot_ids)
+    if excluded:
+        marks=",".join("?" for _ in excluded)
+        return one(c,f"SELECT s.id FROM sources s WHERE s.kind='article' AND s.id NOT IN ({marks}) ORDER BY s.ordinal,s.id LIMIT 1",tuple(sorted(excluded)))
+    return one(c,"SELECT s.id FROM sources s WHERE s.kind='article' ORDER BY s.ordinal,s.id LIMIT 1")
+
+def write_k0_semantic_snapshot(c,out):
+    """Write the reviewed K0 semantic baseline for the first formal packet."""
+    rows=[]
+    for row in records(c,"SELECT * FROM semantic_records WHERE seq=0 ORDER BY record_id"):
+        item=dict(row)
+        item["data"]=json.loads(item["data"])
+        item["links"]=semantic_links(c,row)
+        rows.append(item)
+    require(rows,"K0 has no semantic_records; cannot build the formal baseline packet")
+    save(Path(out)/"input/k0_semantic_records.json",{
+        "seq":0,
+        "source":"reviewed K0 semantic baseline",
+        "count":len(rows),
+        "records":rows,
+    })
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
     out=Path(out)
@@ -406,6 +435,8 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         f=out/"input"/"previous"/relative
         require(f.resolve().is_relative_to((out/"input"/"previous").resolve()),"Unsafe archived artifact path")
         f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
+    if base==0 and prior["kind"]=="pilot" and c.execute("SELECT count(*) FROM semantic_records WHERE seq=0").fetchone()[0]:
+        write_k0_semantic_snapshot(c,out)
     return {"folder":str(out),**manifest}
 def find(c,query,scope,category=None,limit=20,offset=0):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")

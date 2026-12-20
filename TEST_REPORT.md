@@ -8,7 +8,7 @@
 python3 -m unittest discover -s research/A_rolling/tests -v
 ```
 
-**26 项全部通过。** 测试使用隔离的合成数据库和临时文件，不向生产库写入模拟研究结论。完整标准输出见 [unit_tests.txt](research/A_rolling/evidence/unit_tests.txt)，执行时间、命令、退出码和被验证代码的 SHA-256 见 [unit_tests.json](research/A_rolling/evidence/unit_tests.json)。
+**27 项全部通过。** 测试使用隔离的合成数据库和临时文件，不向生产库写入模拟研究结论。完整标准输出见 [unit_tests.txt](research/A_rolling/evidence/unit_tests.txt)，执行时间、命令、退出码和被验证代码的 SHA-256 见 [unit_tests.json](research/A_rolling/evidence/unit_tests.json)。
 
 | 验证组 | 数量 | 实际覆盖 |
 |---|---:|---|
