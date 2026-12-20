@@ -72,9 +72,7 @@ t^2-a^2=s^2+\lambda\|v\|^2m+\|v\|^2D
 当前 sharp theorem 的证明路径是支撑抛物线、`q\ge0`、截距界和斜率预算。它没有假设或利用
 
 \[
-D\ge \delta\,Q,
-\qquad D\ge\delta\|p_x-p_y\|^2,
-\quad\text{或任何同类的严格正下界}.
+D\ge \delta\,Q,\n\qquad D\ge\delta\|p_x-p_y\|^2,\n+\quad\text{或任何同类的严格正下界}.
 \]
 
 因此，`D` 目前是一个精确解释项，不是造成严格改进的项。即使 `D=0` 的 affine 情形，主定理的大部分结论仍然成立。把“anchor switching surplus”放在标题或摘要中会超过现有证明承重能力。
