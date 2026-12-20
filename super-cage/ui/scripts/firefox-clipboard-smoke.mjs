@@ -123,7 +123,7 @@ try {
   await page.keyboard.press("Control+v");
   await until(() => readStarted);
   await page.keyboard.press("Enter");
-  const rejection = page.getByText("Firefox 目前支持粘贴文本，请复制文本后重试").waitFor();
+  const rejection = page.getByText(/独立 Firefox 当前只支持文字粘贴/).waitFor();
   finishRead({ png: "synthetic-image" });
   await rejection;
   pendingRead = null;
