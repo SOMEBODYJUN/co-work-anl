@@ -117,3 +117,11 @@ The minimum acceptable subject is a 50-agent Webots or ROS2/Gazebo warehouse/sea
 The final figure should show one synchronized mission timeline for the three arms. It must include the moment of root ambiguity, the candidate selected by each arm, graph connectivity, drift budget, recovery/fallback and energy proxy. A second figure should aggregate 30 paired seeds per scenario.
 
 Until G1--G5 pass, the correct claim is “mathematical mechanism and deterministic integration prototype.” The stronger claim “engineering advantage over mature swarm workflows” remains unproven.
+
+## Red-team update on the untracked large-swarm harness
+
+A new file `research/code/formation_application/swarm_mission_ab.py` was inspected but is not accepted as G1 evidence. Its `pos` initial grid and `targets` grid are identical for both `n=64` and `n=100`, so the nominal command is identically zero before obstacle/separation perturbations. It therefore does not execute a transit, coverage or search mission. The check was run directly and returned zero displacement for every agent in both sizes.
+
+The harness currently runs only ten seeds per parameter tuple, uses a repository-local nominal controller, and computes graph components with nested Python pair loops on every step. The attempted 480-trial sweep did not finish within 120 seconds on the review host. These are implementation defects, not evidence against the H mechanism, but the output must not be reported as a large-swarm engineering result until they are fixed.
+
+The public-host note selects CrazyChoir as the primary candidate because it provides a ROS 2/Webots path and a published 30-Crazyflie Webots precedent. That selection is a preparation step. It does not count as G2 until the repository pins a commit, launches the host, records its nominal commands and runs the same seed through host, residual-only and host-plus-H arms.
