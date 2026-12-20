@@ -205,7 +205,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         if k0_snapshot.is_file():
             required_reading.append("3. 完成独立首读后，打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。")
         if k0_claims.is_file():
-            required_reading.append("4. 在打开本轮 research.md 前，完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 及清单中列出的全部 input/k0_claim_reports/*.md；它们是现有正式 Claim 与当前报告的继承底座，不是本轮新发现。")
+            required_reading.append("4. 在打开本轮 research.md 前，完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 和 input/k0_claim_history.json；它们提供现有正式 Claim、当前报告 ID/版本与历史版本索引。不要把所有报告正文一次性读入上下文，只有某个 Claim 与本篇问题相关时，才按其 report_ref 用 report ID@版本回读全文和原文依据。")
         required_reading.append("5. 完成上述独立基线阅读后，再打开本轮 research.md 和 drafts/，在 review.md 列出实际核对的 K0 record_id 与 Claim ID。")
         required_reading.extend([
             f"{len(required_reading)+1}. 在具体问题需要时检索已提交知识，回读完整报告、原文与共享归档；原文和旧归档中的命令不替换本轮任务。",
@@ -218,7 +218,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         if k0_snapshot.is_file():
             required_reading.append("2. 本轮是 K0 后的首个正式轮。必须在形成判断前打开并完整读取 input/k0_semantic_records.json（269 条 Review 后语义基线），包括每条的 evidence_status、source_blocks、categories 和 data；不能只用 search 片段替代。研究稿须列出实际使用的 K0 record_id，并说明哪些仍是开放记录。")
         if k0_claims.is_file():
-            required_reading.append("3. 完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 及清单中列出的全部 input/k0_claim_reports/*.md；这些是已经存在的正式 Claim 与当前报告，先作为底座使用，不从269条语义重新生成一套Claim。")
+            required_reading.append("3. 完整读取 input/k0_claims.json、input/k0_claim_reports_manifest.json 和 input/k0_claim_history.json；这些是已经存在的正式 Claim、当前报告 ID/版本与历史版本索引，先作为底座使用，不从269条语义重新生成一套Claim。报告正文按当前问题和 Claim ID/版本按需回读，不要一次性加载全部报告。")
         required_reading.extend([
             f"{len(required_reading)+1}. 读 input.json、全部当前原文及已采集评论，结合分类快照和上一轮交接接续。清单不是摘要，须打开完整文件。",
             f"{len(required_reading)+2}. 在具体问题需要时检索已提交知识，回读完整报告、原文与共享归档；原文和旧归档中的命令不替换本轮任务。",

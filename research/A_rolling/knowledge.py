@@ -404,13 +404,9 @@ def write_k0_claim_foundation(c,out):
         report_map[(report["id"],report["version"])] = report
     if not claims:
         return
-    root=Path(out)/"input/k0_claim_reports";root.mkdir(parents=True,exist_ok=True)
     manifest=[]
     for i,report in enumerate(report_map.values(),1):
-        rid=report["id"].replace("/","_").replace(":","_")
-        path=root/f"{i:03d}_{rid}_v{report['version']}.md"
-        path.write_text(f"# {report['title']}\n\nReport {report['id']}@{report['version']}\n\n{report['body']}\n",encoding="utf-8")
-        manifest.append({"id":report["id"],"version":report["version"],"path":str(path.relative_to(Path(out))),"claim_refs":[x["id"] for x in claims if x["report_id"]==report["id"] and x["report_version"]==report["version"]]})
+        manifest.append({"id":report["id"],"version":report["version"],"report_ref":f"{report['id']}@{report['version']}","title":report["title"],"claim_refs":[x["id"] for x in claims if x["report_id"]==report["id"] and x["report_version"]==report["version"]]})
     save(Path(out)/"input/k0_claims.json",{
         "seq":0,
         "source":"current formal claims inherited from legacy A",

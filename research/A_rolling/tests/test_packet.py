@@ -95,7 +95,7 @@ class TestPacket(unittest.TestCase):
         k0_claims = k.load(formal / "input/k0_claims.json")
         self.assertEqual(k0_claims["count"], 1)
         self.assertEqual(k0_claims["claims"][0]["id"], "LEG-FIXTURE")
-        self.assertEqual(len(list((formal / "input/k0_claim_reports").glob("*.md"))), 1)
+        self.assertEqual(len(k.load(formal / "input/k0_claim_reports_manifest.json")["reports"]), 1)
         _, context = self.build(formal, stage="formal")
         self.assertIn("Synthetic previous handoff", context)
         self.assertIn(str(formal / "input/previous/research.md"), context)
