@@ -773,38 +773,77 @@
       "seq": 55,
       "thread": "TI-F5CFEC18D7",
       "seat": {
-        "research": "/root/main_70_runner/k55_research",
-        "review": null
+        "research_initial": "/root/main_70_runner/k55_research (stopped: double marker)",
+        "research_retry": "/root/main_70_runner/k55_research_retry",
+        "review_initial": null,
+        "review_retry": "/root/main_70_runner/k55_review_retry"
       },
       "artifact": {
         "run": "research/A_rolling/state/rounds/K000055",
         "packet_research": "research/A_rolling/state/rounds/K000055/packets/research/context.md",
+        "packet_review": "research/A_rolling/state/rounds/K000055/packets/review/context.md",
         "research": {
           "file": "research/A_rolling/state/rounds/K000055/research.md",
-          "bytes": 14510,
-          "sha256": "b357b4483872cfd443dd5b1484ce9a96281f0645bb16215f865a82afe583d257"
+          "bytes": 15867,
+          "sha256": "b91920f7f93fe0b87ec80601b9978f0c1a916476c6783502405cd8336f6fd6a3"
         },
-        "diagnostic": {
+        "review": {
+          "file": "research/A_rolling/state/rounds/K000055/review.md",
+          "bytes": 7346,
+          "sha256": "ee692abc6e29f60ddb2c3415e3f8cf47efbce2f1f6535dba7a015ccfb3643c9b"
+        },
+        "decision": {
+          "file": "research/A_rolling/state/rounds/K000055/decision.json",
+          "bytes": 5089,
+          "sha256": "45c9002fb1d95e470b8ecde60296258f8bf091b66a311c9de53645623fe842a4"
+        },
+        "receipt": {
+          "file": "research/A_rolling/state/rounds/K000055/receipt.json",
+          "bytes": 2632,
+          "sha256": "f23c37066270b48ee49127e29465b01cc760fedafe6b5db02e8f926ccbed577b"
+        },
+        "diagnostics_root": {
           "file": "research/A_rolling/state/rounds/K000055/diagnostics/root_cause.md",
           "bytes": 1839,
           "sha256": "6486922e7458200f3b17b7bee508613d17bcbb6c932894269cc9f7105fbfcdb9"
+        },
+        "diagnostics_marker": {
+          "file": "research/A_rolling/state/rounds/K000055/diagnostics/marker_lifecycle.md",
+          "bytes": 2103,
+          "sha256": "defe7684a571f026d6c204f4a7fbe0b3d09b91391479cd564d3f0373bac698c0"
+        },
+        "diagnostics_old_research": {
+          "file": "research/A_rolling/state/rounds/K000055/diagnostics/double_marker_research.md",
+          "bytes": 14510,
+          "sha256": "b357b4483872cfd443dd5b1484ce9a96281f0645bb16215f865a82afe583d257"
         }
       },
-      "status": "stopped_before_review",
-      "anomaly": "Research left both research-in-progress and research-complete markers. Review packet generation rejected the artifact. No manual repair, Review, or commit.",
+      "status": "committed_after_retry",
+      "anomaly": "Initial Research retained both markers, causing Review packet rejection. Old double-marker draft and lifecycle diagnostics preserved. Fresh Research replaced lifecycle correctly with zero in-progress and one terminal completion marker, then Review and commit succeeded.",
       "metadata": {
         "kind": "article",
         "phase": "formal",
         "base": 54,
         "seq": 55,
-        "research_in_progress_markers": 1,
-        "research_complete_markers": 1,
-        "completed_articles": 53
+        "promotion_audit_exact": true,
+        "research_candidate_ids": [
+          "K000055-shanda-pending-review-physics-alternative-comments-open",
+          "K000055-shanda-pending-review-status"
+        ],
+        "audit_ids": [
+          "K000055-shanda-pending-review-status",
+          "K000055-shanda-pending-review-physics-alternative-comments-open"
+        ],
+        "marker_counts": {
+          "research_in_progress": 0,
+          "research_complete": 1
+        },
+        "completed_articles": 54
       },
-      "recorded_utc": "2026-12-20T21:43:23.836828+00:00"
+      "recorded_utc": "2026-12-20T21:55:31.567555+00:00"
     }
   ],
-  "last_seq": 54,
-  "completed_articles": 53,
-  "updated_utc": "2026-12-20T21:43:23.836842+00:00"
+  "last_seq": 55,
+  "completed_articles": 54,
+  "updated_utc": "2026-12-20T21:55:31.567572+00:00"
 }
