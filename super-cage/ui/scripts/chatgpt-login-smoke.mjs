@@ -13,6 +13,7 @@ const { browser, page, state, errors } = await createWorkbench({
       if (path.endsWith("/external-session-restore")) retiredRequests.push(path);
     });
     await page.addInitScript(() => {
+      window.__CAGE_TEST_DIAGNOSTIC__ = true;
       window.EventSource = class extends EventTarget {
         constructor() { super(); window.desktopBrowserEvents = this; }
         close() {}
@@ -40,6 +41,7 @@ try {
     console.log("ChatGPT smoke buttons:", await page.locator("button").allTextContents());
     console.log("ChatGPT smoke body:", (await page.locator("body").innerText()).slice(0, 4000));
     console.log("ChatGPT smoke page errors:", errors);
+    console.log("ChatGPT smoke React error:", await page.evaluate(() => window.__cageReactError || ""));
     throw error;
   }
   await desktop.waitFor();
