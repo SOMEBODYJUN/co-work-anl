@@ -20,7 +20,7 @@
  U=\mathbb R^p,\qquad V=\mathbb R^q,\qquad X=U\times V,
 \]
 
-取任意矩阵 (B\in\mathbb R^{p\times q})，参数 (mu>0)、(eta\ge0)，以及 (K\in\mathbb R^{q\times q}) 满足
+取任意矩阵 (B\in\mathbb R^{p\times q})，参数 (mu>0)、(\beta\ge0)，以及 (K\in\mathbb R^{q\times q}) 满足
 
 \[
  K^{\mathsf T}=-K.
@@ -111,7 +111,7 @@
  \tag{A2'}
 \]
 
-当 (eta>0) 时，只要 (widehat z\ne0)，不等式在正的径向项处严格加强。若 (K=\gamma R) 且 (eta=0)，线性项达到等号。
+当 (\beta>0) 时，只要 (widehat z\ne0)，不等式在正的径向项处严格加强。若 (K=\gamma R) 且 (\beta=0)，线性项达到等号。
 
 **(A3) `H/q` profile 的曲率和锚 surplus 是精确的。** 对任意非零图边 (y=(\widehat u,\widehat z))、(v=F(y))，令
 
@@ -228,7 +228,7 @@
 
 ### 线性 corollary（偏置与步长无关）
 
-当 (eta=0) 且 (C:=\mu I+K) 时，令 (M=I+\lambda C)。有
+当 (\beta=0) 且 (C:=\mu I+K) 时，令 (M=I+\lambda C)。有
 
 \[
  z^k=M^{-k}z^0,
@@ -269,7 +269,7 @@
  \end{aligned}
  \]
 
-这里 (K) 的贡献为零，(eta\|w\|^2w) 的梯度是单调的。有限维强单调且 coercive 的连续映射是全射，并由上式单射。因此 (widehat z) 存在且唯一，随后 (widehat u=u-lambda Bwidehat z) 唯一。这个步骤承担完整 fiber coverage，不能由 profile 单步式替代。
+这里 (K) 的贡献为零，(\beta\|w\|^2w) 的梯度是单调的。有限维强单调且 coercive 的连续映射是全射，并由上式单射。因此 (widehat z) 存在且唯一，随后 (widehat u=u-lambda Bwidehat z) 唯一。这个步骤承担完整 fiber coverage，不能由 profile 单步式替代。
 
 ### 步骤 2：正常坐标的 skew-aware 收缩
 
@@ -312,7 +312,7 @@
      =\lambda^2\frac{\|B\widehat z\|^2}{\|v\|^2}.
  ]
 
-同时 (P_Sx-P_Sy=(u,0)-(\widehat u,0)=\lambda(B\widehat z,0))，从而得到 (A3-surplus)。这给出一个结构性分类：在本模型中 profile 曲率全部来自 (Bz) 的切向驱动，正常坐标的 (K) 和 (eta) 只改变 (q) 的法向部分。
+同时 (P_Sx-P_Sy=(u,0)-(\widehat u,0)=\lambda(B\widehat z,0))，从而得到 (A3-surplus)。这给出一个结构性分类：在本模型中 profile 曲率全部来自 (Bz) 的切向驱动，正常坐标的 (K) 和 (\beta) 只改变 (q) 的法向部分。
 
 ### 步骤 4：迭代、偏置和有限长度
 
@@ -343,7 +343,7 @@
 
 ### 步骤 5：线性偏置恒等式
 
-若 (eta=0)，则 (z^{k+1}=M^{-1}z^k)，故 (z^k=M^{-k}z^0)。由 (M-I=\lambda C)，
+若 (\beta=0)，则 (z^{k+1}=M^{-1}z^k)，故 (z^k=M^{-k}z^0)。由 (M-I=\lambda C)，
 
 \[
  \lambda\sum_{j=1}^{\infty}M^{-j}
@@ -406,7 +406,7 @@
  \tag{Bias}
 \]
 
-在 (eta=0) 时，(L) 把它化成 ( -BC^{-1}z^0)，不含步长。这个偏差由 profile 中的 (D_y) 逐步支付：每一步的平方支付为
+在 (\beta=0) 时，(L) 把它化成 ( -BC^{-1}z^0)，不含步长。这个偏差由 profile 中的 (D_y) 逐步支付：每一步的平方支付为
 
 \[
  \|P_Sx^k-P_Sx^{k+1}|^2=\|F(x^{k+1})\|^2D_{x^{k+1}}.
@@ -436,7 +436,7 @@
 
 两者之和恒为 (2)。因此 profile 的曲率分成正交的两块。
 
-* (q''/2) 是法向恢复占比，由 (mu,K,eta) 决定。
+* (q''/2) 是法向恢复占比，由 (mu,K,\beta) 决定。
 * (-H''/2) 是切向锚漂移占比，由 (B) 决定。
 * (D_y=\lambda^2(-H''/2)) 是在步长 (lambda) 上累计的切向占比。
 
@@ -444,7 +444,7 @@
 
 ### 6.2 非线性项的作用
 
-(eta>0) 不改变零集，也不破坏完整 coverage。它只增大径向系数 (1+\lambda(\mu+\beta r^2))，所以正常坐标实际收缩至少为 (A2')，远离零点时更快。偏置公式 (A4-bias) 仍成立，但不再一般地与 (lambda) 无关。标量 (K=0) 情况下还可从递推得到
+(\beta>0) 不改变零集，也不破坏完整 coverage。它只增大径向系数 (1+\lambda(\mu+\beta r^2))，所以正常坐标实际收缩至少为 (A2')，远离零点时更快。偏置公式 (A4-bias) 仍成立，但不再一般地与 (lambda) 无关。标量 (K=0) 情况下还可从递推得到
 
 \[
  \lambda\mu\sum_{j\ge1}z^j
@@ -471,7 +471,7 @@
 
 ## 8. 非平凡零集上的直接 `H/q` 收益
 
-下面的标量实例把“曲率只是一种记账”这个疑问变成了一个可核验的严格收缩比较。它是定理 A 的 (p=q=1)、(B=\gamma)、(K=0)、(eta=0) 特例，但单独写出可直接接到当前 SIOPT 主稿的 profile theorem。
+下面的标量实例把“曲率只是一种记账”这个疑问变成了一个可核验的严格收缩比较。它是定理 A 的 (p=q=1)、(B=\gamma)、(K=0)、(\beta=0) 特例，但单独写出可直接接到当前 SIOPT 主稿的 profile theorem。
 
 取
 
