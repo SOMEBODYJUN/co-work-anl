@@ -299,7 +299,7 @@ def main() -> None:
         "",
         "## Paired aggregate mean and 95% normal intervals",
         "",
-        "The intervals below summarize the 360 fixed-seed rows per arm and agent count. They describe this deterministic oracle only.",
+        "The intervals below summarize the 180 fixed-seed rows per arm and agent count. They describe this deterministic oracle only.",
         "",
         "| agents | arm | wrong-root rate | mission success | total energy |",
         "|---:|---|---:|---:|---:|",

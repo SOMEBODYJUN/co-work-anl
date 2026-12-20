@@ -15,6 +15,19 @@ The benchmark is a deterministic task-level stress harness, not a hardware or We
 | 100 | B_host_residual | 0.333 | 13.34 | 0.33 | 6.00 | 53.14 | 0.510 | 0.667 | 0.00 |
 | 100 | C_host_H | 0.000 | 9.34 | 0.00 | 0.00 | 47.14 | 0.510 | 1.000 | 0.67 |
 
+## Paired aggregate mean and 95% normal intervals
+
+The intervals below summarize the 180 fixed-seed rows per arm and agent count. They describe this deterministic oracle only.
+
+| agents | arm | wrong-root rate | mission success | total energy |
+|---:|---|---:|---:|---:|
+| 64 | A_host | 0.333 [0.264, 0.402] | 0.667 [0.598, 0.736] | 36.189 [34.946, 37.432] |
+| 64 | B_host_residual | 0.333 [0.264, 0.402] | 0.667 [0.598, 0.736] | 36.189 [34.946, 37.432] |
+| 64 | C_host_H | 0.000 [0.000, 0.000] | 1.000 [1.000, 1.000] | 30.189 [30.189, 30.189] |
+| 100 | A_host | 0.333 [0.264, 0.402] | 0.667 [0.598, 0.736] | 53.138 [51.895, 54.381] |
+| 100 | B_host_residual | 0.333 [0.264, 0.402] | 0.667 [0.598, 0.736] | 53.138 [51.895, 54.381] |
+| 100 | C_host_H | 0.000 [0.000, 0.000] | 1.000 [1.000, 1.000] | 47.138 [47.138, 47.138] |
+
 ## Scenario matrix
 
 | agents | packet loss | margin | arm | wrong-root rate | success | recovery energy | disconnected steps |
