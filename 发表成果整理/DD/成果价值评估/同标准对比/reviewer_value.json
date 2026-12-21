@@ -1,0 +1,68 @@
+{
+  "reviewer_focus": "reusable mathematical value",
+  "assessment_scope": "Exact supplied A and B texts and C DD TeX read in full; B appendix and all C proofs included. No earlier evaluations read. A publisher PDF consulted for decisive Theorem 2 wording. No absent H-profile theory credited.",
+  "weights": {"originality": 0.4, "mathematical_value": 0.4, "mathematical_support": 0.2, "prose": 0.0},
+  "scores": {
+    "A": {
+      "originality": 61,
+      "mathematical_value": 62,
+      "mathematical_support": 66,
+      "weighted_components": {"originality": 24.4, "mathematical_value": 24.8, "mathematical_support": 13.2},
+      "composite_unrounded": 62.4,
+      "headline": 62,
+      "contribution": "Submonotone graph/resolvent structure, inverse symmetry, and specialized local linear PPA convergence via metric subregularity.",
+      "reusable_tool": "Translate an original graph inequality into an almost-firmly-nonexpansive resolvent and use an error bound to obtain linear distance decrease and a summable tail.",
+      "demonstrated_classes": ["Maximal monotone metrically subregular operators", "Scalar examples separating submonotonicity from hypomonotonicity"],
+      "not_counted_as_demonstrated": ["Proposed sparse recovery modification", "Unworked Bregman and stochastic extensions"],
+      "limitations": ["Finite-dimensional, fixed-step, exact, local", "Requires local resolvent coverage, self-mapping, maximal submonotonicity and compatible constants", "Submonotonicity not stable under arbitrary positive scaling", "Substantial core inherited from acknowledged almost-averaged/subregularity framework"],
+      "support_findings": [
+        {"severity": "false localization claim in main theorem; mechanism repairable", "location": "Theorem 2, publisher pp. 2893-2894", "evidence": "F(s,t)=(-t/5,t), lambda=1, D=R^2, J_F(s,t)=(s+t/10,t/2). Global maximal submonotonicity tau=1/100, error modulus rho=1/sqrt(26/25), tau(1+rho)^2<1/2. But ||J_F||>1, so no same centered ball is invariant, contrary to the stated local resolvent-intersection assertion. All orbits still converge linearly."}
+      ]
+    },
+    "B": {
+      "originality": 74,
+      "mathematical_value": 81,
+      "mathematical_support": 80,
+      "weighted_components": {"originality": 29.6, "mathematical_value": 32.4, "mathematical_support": 16.0},
+      "composite_unrounded": 78.0,
+      "headline": 78,
+      "contribution": "Abstract point-rate transfer from target-set error bounds and algorithmic residual estimates, second-order error-bound verification, and Holder-Hessian regularized Newton convergence with controlled momentum.",
+      "reusable_tool": "Theorem 4.4 composes psi^{-1}, algorithmic beta, and a step-to-target estimate into a shrinking distance recursion; trapping and tails turn it into a point rate. Proposition 6.3 and Theorem 6.4 convert KL/landscape information into second-order target error bounds.",
+      "demonstrated_classes": ["Hadamard parametrized Lasso, subject to consistent regularization normalization", "Symmetric best rank-one approximation with positive simple largest eigenvalue for explicit metric subregularity", "Generalized phase retrieval with independent measurement vectors", "Gaussian phase retrieval under imported landscape and sample-size assumptions", "Degenerate scalar and ridge-function examples"],
+      "limitations": ["Admissible-function generalized subregularity already predates this work", "Superlinear order requires a sufficiently strong modulus, not merely polynomiality", "Global regularized subproblem solution and restricted momentum are required", "Bounded sublevels and surrounding regularity set are required", "Not every imported KL exponent and random-landscape theorem independently reproved"],
+      "support_findings": [
+        {"severity": "bounded repairable proof error", "location": "Example 6.8", "evidence": "Using d=a_i does not eliminate Hessian cross terms under mere linear independence; a dual vector orthogonal to the other measurements repairs the isolation."},
+        {"severity": "normalization error in application transfer", "location": "Equations (6.6)-(6.8)", "evidence": "inf_{u*v=x}(||u||^2+||v||^2)=2||x||_1, so the asserted equivalent Lasso regularization and strict-complementarity parameters need a factor-two correction."},
+        {"severity": "overbroad ancillary applicability remark", "location": "Remark 4.5", "evidence": "A generic nonconvex stationary saddle need not be fixed by a globally minimizing proximal step, so the surrogate step-to-stationary-set bound is not automatic without qualifications."}
+      ]
+    },
+    "C": {
+      "originality": 68,
+      "mathematical_value": 70,
+      "mathematical_support": 67,
+      "weighted_components": {"originality": 27.2, "mathematical_value": 28.0, "mathematical_support": 13.4},
+      "composite_unrounded": 68.6,
+      "headline": 69,
+      "contribution": "Nearest-zero directional/residual PPA geometry, complementary contraction estimates and parameter inversion, convex limiting-threshold projection control, nonconvex obstruction and two-step remedy, conditional nonlinear and existence results.",
+      "reusable_tool": "Use output residual control plus a nearest-input-zero directional bound; combine energy and diameter constraints. At a vanishing contraction margin, control projected motion through an integrable margin rather than assuming point convergence from set distance alone.",
+      "demonstrated_classes": ["Constructed multivalued line and ray operators", "Linear rotation-plus-negative-identity family", "Smooth strongly coupled nonconvex-nonconcave saddle family with smallest singular value of B at least 14"],
+      "limitations": ["Nearest-zero profiles can be difficult to verify from an original model", "Nonconvex Hilbert-space projection existence is a separate hypothesis", "Two-step condition is strong with no named model verification", "Saddle family is also covered by a weak-Minty bound", "No full theorem-level separation from all prior weak-Minty frameworks", "No absent H-profile theory counted"],
+      "support_findings": [
+        {"severity": "false auxiliary finite-length theorem", "location": "Theorem labelled thm:series", "evidence": "Missing monotonicity of B_Phi. Let S=R x {0}, t_k=2^{-(k^2+k sqrt(2))}, x^k=(k,t_k), Q(t)=t/2, B_Phi(t_k)=2, B_Phi(t)=t otherwise, Phi=t B_Phi-B_Phi^2. Each dyadic orbit meets at most one t_k, so the required series is finite for every t; all step/distance hypotheses hold, but x^k diverges with infinite length."},
+        {"severity": "missing origin hypothesis", "location": "Theorem labelled thm:general", "evidence": "Directional/residual hypotheses only cover d(x)>0, while the conclusion at d(x)=0 invokes the missing directional bound; Phi(0)=0 alone is insufficient."},
+        {"severity": "repairable localization gap", "location": "Theorem labelled thm:two-step proof", "evidence": "A nonincreasing two-step energy does not directly keep each distance below the maximum of the first two distances. A larger energy-controlled a priori R is needed in the margin argument."}
+      ]
+    }
+  },
+  "ordering": ["B", "C", "A"],
+  "missing_evidence": ["Exhaustive theorem-level prior-art separation for all three papers", "Independent reconstruction of every imported B KL exponent and random-landscape theorem", "Worked named-model verification of C's two-step and nonlinear profile criteria", "Substantial A application family with every Assumption 2 condition and constants checked"],
+  "primary_sources_consulted": [
+    {"url": "https://pubsonline.informs.org/doi/pdf/10.1287/moor.2025.0863", "use": "A decisive publisher Theorem 2 wording and proof"},
+    {"url": "https://epubs.siam.org/doi/10.1137/15M1016345", "use": "Existing admissible-function generalized metric subregularity; public abstract, not full theorem comparison"},
+    {"url": "https://arxiv.org/pdf/1801.09387", "use": "Prior quadratic cubic regularization under error bound to second-order set"},
+    {"url": "https://arxiv.org/pdf/1902.09827", "use": "Prior generalized monotone operator/resolvent correspondences"},
+    {"url": "https://ftp.esat.kuleuven.be/pub/SISTA/bevens/MP23_arxiv.pdf", "use": "Prior oblique weak-Minty condition relative to a subset of zeros"},
+    {"url": "https://web.maths.unsw.edu.au/~gyli/papers/lm-subreg12final.pdf", "use": "Earlier Holder error-bound PPA framework"}
+  ],
+  "notes": "Scores are independent initial reviewer judgments, not target-aligned. Mathematical value does not require industrial deployment, venue prestige, or prose quality. A false ancillary theorem does not automatically refute the valid core."
+}
