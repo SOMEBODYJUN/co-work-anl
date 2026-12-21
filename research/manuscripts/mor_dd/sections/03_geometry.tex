@@ -1,0 +1,123 @@
+\section{The geometric content of the two estimates}\label{sec:geometry}
+
+The proof of Theorem~\ref{thm:linear-forward} uses two bounds for the same proximal pair. The first is the energy bound in Lemma~\ref{lem:one-step}; the second is the residual bound combined with the step length. It is useful to record why these two bounds are related, and what is lost if the nearest point is discarded too early.
+
+Fix an allowed pair $x=y+\lambda v$, with $v\ne0$. Along the line $y+\tau v$ define
+\begin{equation}\label{eq:distance-profile}
+ q_{y,v}(\tau):=\frac{d(y+\tau v)^2}{\norm v^2},\qquad
+ H_{y,v}(\tau):=q_{y,v}(\tau)-\tau^2.
+\end{equation}
+The function $H_{y,v}$ is defined for every closed set $S$. Expanding the distance gives
+\begin{equation}\label{eq:profile-inf}
+ H_{y,v}(\tau)
+ =\inf_{p\in S}\frac{\norm{y-p}^2+2\tau\ip v{y-p}}{\norm v^2}.
+\end{equation}
+Thus $H_{y,v}$ is concave as the infimum of affine functions. Its value at zero is
+\[
+ H_{y,v}(0)=\frac{d(y)^2}{\norm v^2}.
+\]
+The value at $\lambda$ is $d(x)^2/\norm v^2-\lambda^2$. These two values contain the squared distances, while the slope of a supporting line contains the directional information.
+
+For a concave function, let $m=H'_{y,v,-}(\lambda)$ and let
+\[
+ \bar m=\frac{H_{y,v}(\lambda)-H_{y,v}(0)}{\lambda}.
+\]
+The supporting-line surplus is
+\begin{equation}\label{eq:profile-surplus}
+ \Delta=H_{y,v}(\lambda)-\lambda m-H_{y,v}(0)\ge0.
+\end{equation}
+Since $q_{y,v}(\lambda)=d(x)^2/\norm v^2$ and $q_{y,v}(0)=d(y)^2/\norm v^2$, while $H=q-\tau^2$, we have
+\[
+ d(x)^2-d(y)^2=\norm v^2\bigl(H(\lambda)-H(0)+\lambda^2\bigr).
+\]
+Using $H(\lambda)-H(0)=\lambda\bar m$ and
+$H(\lambda)-H(0)=\lambda m+\Delta$ gives the exact identity
+\begin{equation}\label{eq:profile-identity}
+ d(x)^2-d(y)^2
+ =\lambda\norm v^2\bigl(\lambda+\bar m\bigr)
+ =\lambda^2\norm v^2+\lambda\norm v^2m+\norm v^2\Delta.
+\end{equation}
+No monotonicity assumption is used. The first term is the proximal quadratic term, the second is the directional term and the third is the concavity surplus. The directional lower bound in \eqref{eq:direction-bound} controls the second term after choosing a supporting point. The residual error bound controls the distance at the output. The usual scalar proof keeps the first two terms and often drops $\Delta$.
+
+When $S$ is closed and convex, let $p_y=P_S(y)$ and $p_x=P_S(x)$. The projection inequality gives
+\begin{equation}\label{eq:projection-surplus}
+ \norm v^2\Delta
+ =\norm{y-p_x}^2-d(y)^2
+ \ge\norm{p_x-p_y}^2.
+\end{equation}
+Hence the same surplus that can improve a distance estimate also controls motion of the projection along the solution set. For a general closed set, a projection may be nonunique or absent, so only the concavity statement remains valid.
+
+The next observation explains the threshold in Theorem~\ref{thm:linear-forward}. If one uses only
+\[
+ d(y)^2+s^2\le t^2+2D(t),
+\]
+the energy branch gives $a\le e_L(\sigma)t$. If one combines $a\le Ls$ with the quadratic step bound, the step branch gives $a\le Lb_\sigma t$. The active branch changes at $L=1/2$. This is a geometric change in the proof, not a change in the operator assumption.
+
+\begin{proposition}\label{prop:profile-readings}
+Assume $P_S(x)\ne\varnothing$ and choose $p\in P_S(x)$ satisfying the directional bound in \eqref{eq:direction-bound}. Under the definitions above, the following statements hold.
+\begin{enumerate}[label=(\roman*)]
+\item The residual bound is a zero-order statement about the size of the output relative to the full value $F(y)$.
+\item The directional inequality is a first-order statement about a supporting slope of the distance profile.
+\item In the closed convex case, the surplus in \eqref{eq:profile-surplus} dominates the squared displacement of the nearest-point projection.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The first statement is exactly $d(y)\le\ell r_F(y)$. For the second, choose $p\in P_S(x)$ in the affine representation \eqref{eq:profile-inf}. The coefficient of $\tau$ is $2\ip v{y-p}/\norm v^2$, so a lower bound on $\ip{x-y}{y-p}=\lambda\ip v{y-p}$ is a slope bound at the proximal parameter. The third statement is \eqref{eq:projection-surplus}.
+\end{proof}
+
+The proposition does not assert that arbitrary regularity and arbitrary directional inequalities imply one another. They are independent assumptions for a general operator. What is unified is their appearance in one distance profile, and the fact that the two estimates use the same proximal pair and the same nearest point.
+
+\subsection{A nearest-zero-point example}
+
+Let $S=\R\times\{0\}$ and define on $\R^2$ the closed-graph operator
+\[
+ F(u,v)=
+ \begin{cases}
+ \{(0,v/2)\},&v\ne0,\\
+ \{(-3w/10,w):w\in\R\},&v=0.
+ \end{cases}
+\]
+For $\lambda=1$, the resolvent has the two outputs
+\[
+ T_1(\xi,\eta)=(\xi,2\eta/3),\qquad
+ T_2(\xi,\eta)=(\xi+3\eta/10,0).
+\]
+Both outputs satisfy the full residual bound $d(y)\le2r_F(y)$. The nearest point $p=(\xi,0)$ gives a directional defect no larger than $9\eta^2/100$ for both branches. Thus Theorem~\ref{thm:linear-forward} applies with $L=2$ and $\sigma=9/100$, because $T(2)=1/8$. The energy branch gives a contraction factor strictly below one, even though the step branch is not contracting.
+
+The condition is genuinely a nearest-point condition. Take $x=(0,t)$, $y=(3t/10,0)$ and another zero $w=(-8t/5,0)$. Then
+\[
+ \norm{x-w}^2=\frac{89}{25}t^2,\qquad
+ \norm{y-w}^2=\frac{361}{100}t^2,\qquad
+ \norm{x-y}^2=\frac{109}{100}t^2.
+\]
+The distance to $S$ drops to zero, but the distance to the selected zero $w$ increases. Requiring Fejér decrease with respect to every zero would exclude this step, although the set-distance conclusion is valid.
+
+\subsection{A ray example}
+
+The step branch can be active even when the energy branch is not. Let $S=\R_+e_1\subset\R^2$, $\lambda=1$ and $\ell=1/4$. Put
+\[
+ b=\frac{1+\sqrt{41}}2,\quad h=b-1,\quad a=b/4,\quad
+ c=\sqrt{h^2-a^2},\quad \bar y=(c,a),\quad \bar x=-\bar y/h.
+\]
+Define $F$ on the projection ray and on the ray $\{\tau\bar y:\tau>0\}$ by
+\[
+ F(z)=
+ \begin{cases}
+ \{(v_1,v_2):v_1\le0\},&z=0,\\
+ \{(0,v_2):v_2\in\R\},&z=\xi e_1,\ \xi>0,\\
+ \{\tau(\bar x-\bar y)\},&z=\tau\bar y,\ \tau>0,\\
+ \varnothing,&\text{otherwise}.
+ \end{cases}
+\]
+The projection branch is stationary for the distance. On the second branch,
+\[
+ d(\tau\bar x)=\tau,\qquad d(\tau\bar y)=a\tau,\qquad
+ \norm{\tau\bar x-\tau\bar y}=b\tau,
+\]
+and the directional term equals $-10\tau^2$. Therefore $\sigma=10$, while
+\[
+ T(1/4)=12,\qquad
+ \kappa_{1/4}(10)=\frac{1+\sqrt{41}}8<1.
+\]
+The linear theorem detects contraction on this branch. The construction illustrates attainability of the scalar estimates. It does not claim that a fixed-coefficient formula from another theorem is the strongest possible condition in that theorem.

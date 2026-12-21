@@ -1,0 +1,134 @@
+\section{Linear residual bounds}\label{sec:linear}
+
+We first assume a linear residual error bound and a quadratic lower bound on the proximal direction. The two assumptions are imposed on every allowed output in the fibre, and the nearest point may depend on the pair.
+
+\begin{assumption}\label{ass:linear}
+There are numbers $\ell>0$ and $R>0$ such that every allowed pair with $x\in U_R$ satisfies
+\begin{equation}\label{eq:linear-assumptions}
+ d(y)\le\ell r_F(y),\qquad
+ \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(d(x)).
+\end{equation}
+Let $\lambda>0$, $L:=\ell/\lambda$, and assume that $\mathcal J(x)\ne\varnothing$ for the inputs under consideration.
+\end{assumption}
+
+From \eqref{eq:residual-step} and \eqref{eq:linear-assumptions}, $a\le Ls$. Let
+\begin{equation}\label{eq:sigmaR}
+ \sigma_R:=\sup_{0<t\le R}\frac{D(t)}{t^2},
+\end{equation}
+where a supremum over an empty set is zero. The value $t=0$ is handled by a stationarity condition below.
+
+\begin{theorem}\label{thm:linear-forward}
+Suppose Assumption~\ref{ass:linear} holds and $\sigma_R<\infty$. For $\sigma\ge0$ define
+\begin{equation}\label{eq:linear-constants}
+ b_\sigma:=\frac{1+\sqrt{1+4\sigma}}2,\qquad
+ e_L(\sigma):=L\sqrt{\frac{1+2\sigma}{1+L^2}},\qquad
+ \kappa_L(\sigma):=\min\{Lb_\sigma,e_L(\sigma)\}.
+\end{equation}
+Every allowed pair with $0<t\le R$ satisfies
+\begin{equation}\label{eq:linear-bounds}
+ d(y)\le\min\{b_{\sigma_R},\kappa_L(\sigma_R)\}\,d(x),\qquad
+ \norm{x-y}\le b_{\sigma_R}d(x).
+\end{equation}
+The distance factor is strictly smaller than one precisely when
+\begin{equation}\label{eq:T}
+ \sigma_R<T(L),\qquad
+ T(L):=\begin{cases}
+ (1-L)/L^2,&0<L\le1/2,\\[2pt]
+ 1/(2L^2),&L\ge1/2.
+ \end{cases}
+\end{equation}
+If, in addition,
+\begin{equation}\label{eq:stationarity}
+ x\in U_R\cap S,\ y\in\mathcal J(x)\quad\Longrightarrow\quad y=x,
+\end{equation}
+then the same conclusion holds for $t=0$.
+\end{theorem}
+
+\begin{proof}
+Since $\Phi(t)\ge-\sigma_Rt^2$, Lemma~\ref{lem:one-step} gives $s,h\le b_{\sigma_R}t$. The residual bound gives $a\le Ls$, hence $a\le Lb_{\sigma_R}t$. The energy estimate also gives
+\[
+ a^2+s^2\le(1+2\sigma_R)t^2.
+\]
+Together with $a\le Ls$, this yields
+\[
+ (1+L^{-2})a^2\le(1+2\sigma_R)t^2,
+\]
+which is $a\le e_L(\sigma_R)t$. Combining the two bounds proves \eqref{eq:linear-bounds}.
+
+Because $b_\sigma\ge1$, strict distance decrease is equivalent to $Lb_\sigma<1$ or $e_L(\sigma)<1$. The first inequality is equivalent to
+\[
+ L(1+\sqrt{1+4\sigma})<2.
+\]
+If $L\ge1$, it is impossible. If $L<1$, the right side after isolating the square root is positive, and squaring gives
+\[
+ 1+4\sigma<4L^{-2}-4L^{-1}+1,
+\]
+which is $\sigma<(1-L)/L^2$. The second inequality is
+\[
+ L^2(1+2\sigma)<1+L^2,
+\]
+which is $\sigma<1/(2L^2)$. The two thresholds agree at $L=1/2$. Taking the smaller admissible defect gives \eqref{eq:T}. The case $t=0$ follows from \eqref{eq:stationarity}.
+\end{proof}
+
+For a prescribed contraction factor, define
+\begin{equation}\label{eq:SigmaE}
+ \Sigma_E(r):=\frac{(1+L^2)r^2-L^2}{2L^2},\qquad
+ \Sigma_B(r):=\frac{r(r-L)}{L^2}.
+\end{equation}
+
+\begin{theorem}\label{thm:linear-inverse}
+Assume the hypotheses of Theorem~\ref{thm:linear-forward} and let $0<r<1$. If $r\ge L/\sqrt{1+L^2}$ and
+\begin{equation}\label{eq:inverse-sigma}
+ \frac{D(t)}{t^2}\le\Sigma_L(r):=\begin{cases}
+ \Sigma_B(r),&0<L<1/2\text{ and }L/(1-L)<r<1,\\[2pt]
+ \Sigma_E(r),&\text{otherwise},
+ \end{cases}
+ \qquad 0<t\le R,
+\end{equation}
+then every allowed pair satisfies $d(y)\le r d(x)$. The two branches coincide at $r=L/(1-L)$ when this point belongs to $(0,1)$. In particular, if $D(t)\le\sigma t^2$ for $0<t\le R$, a uniform strict contraction exists whenever
+\begin{equation}\label{eq:inverse-threshold}
+ L<\Lambda(\sigma),\qquad
+ \Lambda(\sigma):=\begin{cases}
+ +\infty,&\sigma=0,\\[2pt]
+ 1/\sqrt{2\sigma},&0<\sigma\le2,\\[2pt]
+ 2/(1+\sqrt{1+4\sigma}),&\sigma\ge2.
+ \end{cases}
+\end{equation}
+This is equivalent to $\sigma<T(L)$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:linear-forward} gives $a/t\le\min\{Lb_\sigma,e_L(\sigma)\}$. The inequality $e_L(\sigma)\le r$ is exactly $\sigma\le\Sigma_E(r)$. If $r\ge L$, the inequality $Lb_\sigma\le r$ is exactly $\sigma\le\Sigma_B(r)$. If $r<L$, the step bound cannot imply $a\le rt$ and only the energy branch is available. Their difference is
+\[
+ \Sigma_B(r)-\Sigma_E(r)=\frac{((1+L)r-L)((1-L)r-L)}{2L^2}.
+\]
+The first factor is nonnegative for $r\ge L/\sqrt{1+L^2}$. The second factor changes sign inside $(0,1)$ precisely when $L<1/2$, and its zero is $L/(1-L)$. This proves \eqref{eq:inverse-sigma}. Rearranging $e_L(\sigma)<1$ gives $L<1/\sqrt{2\sigma}$, while rearranging $Lb_\sigma<1$ gives $L<2/(1+\sqrt{1+4\sigma})$. The two bounds exchange order at $\sigma=2$, which proves \eqref{eq:inverse-threshold}.
+\end{proof}
+
+\begin{theorem}\label{thm:linear-trajectory}
+Assume Theorem~\ref{thm:linear-forward}, the stationarity condition \eqref{eq:stationarity}, and $\sigma_R<T(L)$. Assume also that $\mathcal J(x)\ne\varnothing$ for every $x\in U_R$. Put
+\[
+ b=b_{\sigma_R},\qquad \kappa=\kappa_L(\sigma_R),\qquad C=\frac{b}{1-\kappa}.
+\]
+Let $x^{k+1}\in\mathcal J(x^k)$ be an infinite sequence with $x^k\in U_R$. Then
+\begin{equation}\label{eq:linear-tail}
+ d(x^k)\le\kappa^k d(x^0),\qquad
+ \sum_{j=k}^{\infty}\norm{x^{j+1}-x^j}\le C d(x^k),\qquad
+ \norm{x^k-x^\infty}\le C\kappa^k d(x^0)
+\end{equation}
+for some $x^\infty\in S$. If
+\begin{equation}\label{eq:linear-localization}
+ C d(x^0)<\dist(x^0,U^c),
+\end{equation}
+then every step can be chosen indefinitely and remains in $U_R$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:linear-forward} gives $d(x^{k+1})\le\kappa d(x^k)$ and $\norm{x^{k+1}-x^k}\le b d(x^k)$. Hence $d(x^k)\le\kappa^k d(x^0)$ and
+\[
+ \sum_{j=k}^{N}\norm{x^{j+1}-x^j}
+ \le b d(x^k)\sum_{i=0}^{N-k}\kappa^i
+ \le C d(x^k).
+\]
+The sequence is Cauchy. Its limit belongs to $S$ because $S$ is closed and $d(x^k)\to0$. Letting $N\to\infty$ gives the last estimate in \eqref{eq:linear-tail}. For localization, the same finite sum with $k=0$ gives $\norm{x^{k+1}-x^0}<\dist(x^0,U^c)$, so every finite prefix stays in $U$. The distance estimate keeps every iterate in $U_R$.
+\end{proof}

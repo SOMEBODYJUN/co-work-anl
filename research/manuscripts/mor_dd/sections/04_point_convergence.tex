@@ -1,0 +1,226 @@
+\section{Point convergence at a limiting threshold}\label{sec:point}
+
+A uniform contraction factor is sufficient for finite length, but it need not be available when the defect ratio approaches the threshold as $d(x)\downarrow0$. This section separates the convex and nonconvex cases.
+
+Let
+\begin{equation}\label{eq:margin}
+ g_R(u):=\inf_{u\le t\le R}\{T(L)-D(t)/t^2\},\qquad 0<u\le R.
+\end{equation}
+The function $g_R$ is nondecreasing. The condition $g_R(u)>0$ for every $u>0$ allows the margin to converge to zero at the solution set.
+
+\begin{theorem}\label{thm:convex-point}
+Assume that $S$ is closed and convex, $J_\lambda(x)\ne\varnothing$ for every $x\in\HH$, and that Assumption~\ref{ass:linear} holds for the full fibre $\mathcal J(x)=J_\lambda(x)$ with a finite function $\Phi:[0,\infty)\to\R$ and $\Phi(0)=0$. Suppose $g_R(u)>0$ for $0<u\le R$ and every $R>0$. If $L\ge1/2$, also suppose
+\[
+ \int_0^R\frac{\dd u}{\sqrt{g_R(u)}}<\infty\qquad(R>0).
+\]
+If $0<L<1/2$, assume in addition that $S$ contains a ball of positive radius relative to $\overline{\aff S}$. Then every sequence $x^{k+1}\in J_\lambda(x^k)$ converges to a point of $S$.
+
+If $L\ge1/2$, writing $t_k=d(x^k)$ and $p_k=P_S(x^k)$, one has
+\begin{equation}\label{eq:convex-tail}
+ \norm{x^k-x^\infty}
+ \le t_k+\frac{1+L^{-2}}{\sqrt2}
+ \int_0^{t_k}\frac{\dd u}{\sqrt{g_R(u)}}
+\end{equation}
+for every $R\ge t_0$. If $0<L<1/2$, the original orbit has finite length and converges at an $R$-linear rate.
+\end{theorem}
+
+\begin{proof}
+For an allowed pair write $t=d(x)$, $a=d(y)$, $s=\norm{x-y}$ and $h=\norm{y-p}$, where $p=P_S(x)$. Theorem~\ref{thm:linear-forward}, used with the local value of $D(t)/t^2$, gives
+\[
+ s^2+h^2\le(1+2T(L))t^2-2t^2g_R(t),\qquad s\ge L^{-1}a.
+\]
+When $S$ is convex, the projection inequality gives
+\[
+ h^2\ge a^2+\norm{P_S(y)-P_S(x)}^2.
+\]
+For $L\ge1/2$, combine the last two displays and use $s^2\ge L^{-2}a^2$ to obtain
+\[
+ \norm{P_S(y)-P_S(x)}^2+2t^2g_R(t)
+ \le(1+L^{-2})(t^2-a^2).
+\]
+Hence $a<t$ unless $t=0$. If $t_k\ge\delta>0$ for infinitely many $k$, the last inequality decreases the nonnegative quantity $t_k^2$ by at least $2\delta^2g_R(\delta)/(1+L^{-2})$ at each such index. This is impossible, so $t_k\downarrow0$. By the arithmetic--geometric mean inequality and $t+a\le2t$,
+\[
+ \norm{P_S(y)-P_S(x)}
+ \le\frac{1+L^{-2}}{\sqrt2}
+       \frac{t-a}{\sqrt{g_R(t)}}.
+\]
+Since $g_R$ is nondecreasing,
+\[
+ \frac{t-a}{\sqrt{g_R(t)}}
+ \le\int_a^t\frac{\dd u}{\sqrt{g_R(u)}}.
+\]
+The integral assumption makes the projection path Cauchy. Since $\norm{x^k-p_k}=t_k\to0$, $x^k$ converges to the same limit, and summing the tail gives \eqref{eq:convex-tail}.
+
+When $L<1/2$, put $\nu=L^{-1}>2$ and define
+\[
+ \delta_k:=x^{k+1}-x^k+\nu(x^k-p_k).
+\]
+Expanding the square and collecting the terms in $s_k=\norm{x^{k+1}-x^k}$ gives
+\[
+ s_k^2+\norm{x^{k+1}-p_k}^2
+ =(2-\nu^{-1})s_k^2+(1-\nu)t_k^2+\nu^{-1}\norm{\delta_k}^2.
+\]
+Using $\Phi(t_k)\ge-[T(L)-g_R(t_k)]t_k^2$ in the energy estimate and $T(L)=\nu(\nu-1)$ then yields
+\[
+ \frac1\nu\norm{\delta_k}^2
+ +2t_k^2g_R(t_k)
+ \le(2\nu^2-\nu)(t_k^2-t_{k+1}^2).
+\]
+If $t_k\ge\delta>0$ for infinitely many $k$, the right side cannot pay the positive decrement $2\delta^2g_R(\delta)$ infinitely often. Hence $t_k\downarrow0$.
+To make the tail estimate explicit, let $A=\overline{\aff S}$ and write
+$x^k=u_k+v_k$ with $u_k\in A$ and $v_k\perp A$. Since $S\subset A$, the normal component obeys
+\[
+ v_{k+1}=(1-\nu)v_k+\delta_k^\perp .
+\]
+For $m\le N$, put $B_{m,N}=\sum_{k=m}^Nt_k$ and
+$E_{m,N}=\sum_{k=m}^N\norm{\delta_k}$. The displayed energy inequality and Cauchy--Schwarz give
+\[
+ (\nu-2)\sum_{k=m}^N\norm{v_k}\le t_m+E_{m,N},qquad
+ E_{m,N}^2\le2\nu(2\nu^2-\nu)t_mB_{m,N}.
+\]
+If $S$ is a singleton, $t_k=\norm{v_k}$ and these two inequalities already give
+$B_{m,N}\le C t_m$ with a constant independent of $N$.
+
+Otherwise choose $z_\ast\in S$ and $R_\ast>0$ such that the relative ball
+$\overline B_A(z_\ast,R_\ast)$ is contained in $S$. Fix $c>\max\{\nu-2,2(2\nu^2-\nu)\}$. For $m$ large enough, $ct_m\le R_\ast$. Convexity then gives a ball of radius $ct_m$ in $S$ whose center lies on the segment from $p_m$ to $z_\ast$. The projection inequality applied to that ball yields
+\[
+ \norm{u_{k+1}-z_m}^2
+\le \norm{u_k-z_m}^2-\nu ct_m\norm{u_k-p_k}+2\norm{u_k-z_m}\norm{\delta_k^\parallel}+\norm{\delta_k^\parallel}^2.
+\]
+Summing this inequality and using
+$\norm{u_k-z_m}\le\norm{u_m-z_m}+E_{m,N}$ gives
+\[
+ \nu ct_m\sum_{k=m}^N\norm{u_k-p_k}
+ \le(\norm{u_m-z_m}+E_{m,N})^2.
+\]
+Combining the last three displays with $t_k\le\norm{u_k-p_k}+\norm{v_k}$ shows that
+$B_{m,N}/t_m$ is bounded independently of $N$. Letting $N\to\infty$ gives
+$\sum_{k\ge m}t_k\le C_Rt_m$. Lemma~\ref{lem:one-step} then gives finite length, and the tail inequality gives an $R$-linear rate. Only the convex projection inequality and the relative ball were used.
+\end{proof}
+
+The convexity assumption cannot be dropped from the one-step conclusion.
+
+\begin{proposition}\label{prop:nonconvex-obstruction}
+There are a closed set $S\subset\R$, a globally nonempty resolvent and a sequence $x^{k+1}\in J_\lambda(x^k)$ such that $d(x^k)\downarrow0$ while $x^k\to+\infty$, even though the linear residual bound and the margin condition in Theorem~\ref{thm:convex-point} hold.
+\end{proposition}
+
+\begin{proof}
+Set $x^0=0$, $t_k=1/(k+1)$ for $k\ge0$, and define
+\[
+ x^{k+1}=x^k+t_k+t_{k+1}, \qquad p_k=x^k+t_k, \qquad p_{-1}=-1.
+\]
+Then $x^k=(p_{k-1}+p_k)/2$ and $d(x^k)=t_k$ for the closed set
+\[
+ S=\{p_k:k\ge-1\}.
+\]
+The points of $S$ have no finite accumulation and tend to $+\infty$, so every point of $\mathbb R$ has a nearest point in $S$. Define a global set-valued relation
+\[
+ \widehat J(x):=P_S(x)\cup\{x^{k+1}:x=x^k, \ k\ge0\}
+\]
+and define
+\[
+ F(y):=\{x-y:x\in\mathbb R, \ y\in\widehat J(x)\}.
+\]
+Then $\widehat J=(I+F)^{-1}$, so the resolvent is nonempty everywhere. Since $y\in S$ implies $y\in\widehat J(y)$, while $y\notin S$ never belongs to $\widehat J(y)$, one has $\zer F=S$.
+
+For a projection output $y\in P_S(x)$, the value $0\in F(y)$ comes from $x=y$, hence $r_F(y)=0$ and the directional inequality holds with the nearest zero $p=y$. For the added output $y=x^{k+1}$, the only preimage is $x^k$, so
+\[
+ r_F(y)=t_k+t_{k+1},\qquad d(y)=t_{k+1},\qquad
+ \ip{x^k-x^{k+1}}{x^{k+1}-p_k}=-t_{k+1}(t_k+t_{k+1}).
+\]
+Thus the complete residual bound holds with $\ell=1/2$, because $t_{k+1}\le(t_k+t_{k+1})/2$. With $f(t)=t/(1+t)$, the directional bound holds with
+\[
+ \Phi(t)=-f(t)(t+f(t)),\qquad t>0.
+\]
+Because $f(t)=t/(1+t)$,
+\[
+ \frac{f(t)(t+f(t))}{t^2}=\frac{2+t}{(1+t)^2},
+ \qquad
+ T(1/2)-\frac{[-\Phi(t)]_+}{t^2}
+ =2-\frac{2+t}{(1+t)^2}=\frac{t(3+2t)}{(1+t)^2}>0.
+\]
+and the right side is positive for every $t>0$ and has a positive infimum on each interval $[u,R]$ with $u>0$. Hence the margin condition is satisfied. The added branch is an orbit of the resolvent, and the harmonic sum gives $x^k\to+\infty$ while $d(x^k)=t_k\downarrow0$.
+\end{proof}
+
+For a general closed solution set, a two-step condition can replace the projection inequality. Let $x$, $y\in J_\lambda(x)$ and $z\in J_\lambda(y)$, and put
+\[
+ t=d(x),\quad a_1=d(y),\quad a_2=d(z),\quad
+ s_1=\norm{x-y},\quad s_2=\norm{x-z}.
+\]
+
+\begin{theorem}\label{thm:two-step}
+Assume $J_\lambda(x)$ is nonempty for every $x$, and $d(y)\le\ell r_F(y)$ for every proximal pair. Fix $\eta>0$ and suppose that every two-step segment satisfies
+\begin{equation}\label{eq:two-step}
+ s_1^2+\max\{a_1^2,(s_1-t)^2\}+\eta(s_2^2+a_2^2)
+ \le(1+\eta)t^2+2D_\eta(t),
+\end{equation}
+where $D_\eta:[0,\infty)\to[0,\infty)$ is finite, $D_\eta(0)=0$, and $\sup_{0<t\le R}D_\eta(t)/t^2<\infty$ for every $R>0$. Let
+\[
+ g_{R,\eta}(u):=\inf_{u\le t\le R}
+ \left\{T(L)-\frac{D_\eta(t)}{t^2}\right\}.
+\]
+If $g_{R,\eta}(u)>0$ and
+\[
+ \int_0^R\frac{\dd u}{\sqrt{g_{R,\eta}(u)}}<\infty
+\]
+for every $R>0$, then every proximal orbit converges to a point of $S$ and
+\[
+ \sum_{k=0}^{\infty}\norm{x^{k+2}-x^k}<\infty.
+\]
+\end{theorem}
+
+\begin{proof}
+Set $\nu=L^{-1}$. The residual bound gives $s_1\ge\nu a_1$. If $\nu\le2$, then
+\[
+ s_1^2+a_1^2\ge(1+\nu^2)a_1^2.
+\]
+If $\nu>2$, completing the square in $s_1$ gives
+\[
+ s_1^2+(s_1-t)^2
+ =(2-\nu^{-1})s_1^2+(1-\nu)t^2+\nu^{-1}(s_1-\nu t)^2.
+\]
+In the two cases there is a constant
+\[
+ K=\begin{cases}1+\nu^2,&\nu\le2,\\2\nu^2-\nu,&\nu>2,\end{cases}
+\]
+such that the left side of \eqref{eq:two-step} dominates
+\[
+ Ka_1^2+\bigl(1+2T(L)-K\bigr)t^2+\eta(s_2^2+a_2^2).
+\]
+Consequently
+\[
+ \eta s_2^2+2t^2g_{R,\eta}(t)
+ \le(K+\eta)t^2-Ka_1^2-\eta a_2^2.
+\]
+Along an orbit define
+\[
+ E_k=(K+\eta)t_k^2+\eta t_{k+1}^2.
+\]
+The last inequality is $\eta s_k^2+2t_k^2g_{R,\eta}(t_k)\le E_k-E_{k+1}$, so $E_k$ decreases. If $t_k$ failed to converge to zero, the energy would decrease by a fixed positive amount infinitely often. Hence $t_k\to0$.
+
+Let $M=(K+\eta)^2/K$. Since $E_k-E_{k+1}\ge0$, we have
+$K t_{k+1}^2\le(K+\eta)t_k^2$. Therefore
+\[
+ E_k=(K+\eta)t_k^2+\eta t_{k+1}^2\le Mt_k^2,
+ \qquad w_k:=\sqrt{E_k/M}\le t_k.
+\]
+The decrease inequality, with $w_k\le t_k$ and the monotonicity of $g_{R,\eta}$, gives
+\[
+ M(w_k^2-w_{k+1}^2)
+ \ge\eta\norm{x^{k+2}-x^k}^2+2w_k^2g_{R,\eta}(w_k).
+\]
+The arithmetic--geometric mean inequality yields
+\[
+ \eta\norm{x^{k+2}-x^k}^2+2w_k^2g_{R,\eta}(w_k)
+ \ge2\sqrt{2\eta}\,w_k\norm{x^{k+2}-x^k}\sqrt{g_{R,\eta}(w_k)}.
+\]
+Since $w_k+w_{k+1}\le2w_k$, division gives
+\[
+ \norm{x^{k+2}-x^k}
+ \le\frac{M}{\sqrt{2\eta}}
+ \frac{w_k-w_{k+1}}{\sqrt{g_{R,\eta}(w_k)}}
+ \le\frac{M}{\sqrt{2\eta}}
+ \int_{w_{k+1}}^{w_k}\frac{\dd u}{\sqrt{g_{R,\eta}(u)}}.
+\]
+Summing proves the two-step finite-length assertion. The two-step assumption and the boundedness of $D_\eta(t)/t^2$ give $\norm{x^{k+1}-x^k}^2\le C_Rt_k^2$, so the one-step increments tend to zero. The odd and even subsequences therefore have the same limit. Closedness of $S$ and $t_k\to0$ put the common limit in $S$.
+\end{proof}

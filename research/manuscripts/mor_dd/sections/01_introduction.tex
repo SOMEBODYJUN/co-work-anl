@@ -1,0 +1,90 @@
+\section{Introduction and notation}\label{sec:intro}
+
+Let $F:\HH\rightrightarrows\HH$ be a set-valued operator on a real Hilbert space. We write $\gph F$ for its graph, $\ran A$ for the range of a mapping, $\aff S$ for the affine hull of a set, and $B(z,r)$ for the open ball with centre $z$ and radius $r$. The proximal point algorithm seeks a zero of $F$ by choosing
+\begin{equation}\label{eq:ppa}
+ x^{k+1}\in J_\lambda(x^k),\qquad
+ J_\lambda:=(\Id+\lambda F)^{-1},\qquad \lambda>0.
+\end{equation}
+For a maximally monotone operator, the classical theory of Martinet \citep{Martinet1970} and Rockafellar \citep{Rockafellar1976} combines resolvent existence with a Fejér estimate. The estimate changes as soon as monotonicity is weakened. A proximal output may exist without being Fejér with respect to every zero, and an error bound for one selected graph value need not be an error bound for the full value $F(y)$. Thus existence, distance decrease, point convergence and branch coverage have to be stated separately.
+
+Several lines of work address these issues. Local convergence without monotonicity was studied through inverse regularity by Pennanen \citep{Pennanen2002}. Cohypomonotonicity gives a different sufficient condition for proximal steps \citep{CombettesPennanen2004}, and averaged-resolvent characterizations of generalized monotonicity were developed by Bauschke, Moursi and Wang \citep{Bauschke2021}. Metric subregularity and Hölder error bounds have been used to obtain proximal rates by Li and Mordukhovich \citep{LiMordukhovich2012}; related variable-metric results appear in Rockafellar \citep{Rockafellar2023}. More recent analyses of nonmonotone proximal and splitting methods include Evens et al. \citep{Evens2025}. The purpose here is different. We keep the complete proximal fibre explicit and ask for a pair of local inequalities that gives a one-step distance estimate, a parameter rule and a point-convergence statement.
+
+The paper has three results. First, a linear residual bound and a quadratic lower bound on the proximal direction lead to two independent estimates for the same step. One estimate comes from the squared-distance identity and the other from the triangle inequality. Their minimum gives a piecewise threshold for the allowable directional defect. Second, the same geometry extends to a general residual bound and a prescribed target distance. The resulting criterion has three branches because the active obstruction changes from energy, to step length, to the positive directional margin. Third, a continuation argument supplies resolvent existence in finite dimensions when the directional bound is uniform over the whole homotopy interval. We also record the qualifications needed for local coverage and for variable parameters.
+
+We use standard notation throughout. Let $\zer F:=\{x:0\in F(x)\}$ and fix a nonempty closed set $S\subseteq\zer F$. Define
+\begin{equation}\label{eq:notation}
+ d(x):=\dist(x,S),\qquad
+ P_S(x):=\{p\in S:\norm{x-p}=d(x)\},\qquad
+ r_F(y):=\inf_{v\in F(y)}\norm v,
+\end{equation}
+with the conventions $\inf\varnothing=+\infty$ and $\dist(x,\varnothing)=+\infty$. For a closed nonconvex set, $P_S(x)$ may be empty. Whenever a proof uses a point $p\in P_S(x)$, its existence is part of the hypothesis. If $S$ is closed and convex, $P_S$ is single-valued.
+
+The full proximal fibre at $x$ is
+\begin{equation}\label{eq:fibre}
+ J_\lambda(x)=\{y:x-y\in\lambda F(y)\}.
+\end{equation}
+We may restrict the iteration to a subrelation $\mathcal J(x)\subseteq J_\lambda(x)$. Every conclusion below is quantified over every $y\in\mathcal J(x)$; nonemptiness of $\mathcal J(x)$ is stated separately whenever an infinite iteration is constructed. If $x=y+\lambda v$ with $v\in F(y)$, then
+\begin{equation}\label{eq:residual-step}
+ \lambda r_F(y)\le\lambda\norm v=\norm{x-y}.
+\end{equation}
+The inequality can be strict because $F(y)$ may contain a shorter value than the one selected by the proximal relation.
+
+Fix an open set $U\subseteq\HH$ and $R>0$, and write
+\begin{equation}\label{eq:UR}
+ U_R:=\{x\in U:d(x)\le R\}.
+\end{equation}
+For an allowed pair $(x,y)$ with $x\in U_R$ and $y\in\mathcal J(x)$, set
+\begin{equation}\label{eq:step-notation}
+ t=d(x),\qquad a=d(y),\qquad s=\norm{x-y},\qquad
+ \rho=r_F(y).
+\end{equation}
+When $p\in P_S(x)$ is selected, also set $h=\norm{y-p}$. The directional lower bound is represented by a finite function $\Phi:[0,R]\to\R$:
+\begin{equation}\label{eq:direction-bound}
+ \ip{x-y}{y-p}\ge\Phi(t).
+\end{equation}
+A residual error bound is represented by a finite function $\psi:D_\psi\to[0,\infty)$, where $0\in D_\psi\subseteq[0,\infty)$:
+\begin{equation}\label{eq:residual-bound}
+ \rho\in D_\psi,\qquad a\le\psi(\rho).
+\end{equation}
+No monotonicity of $\psi$ is imposed unless it is stated explicitly.
+
+The following elementary estimate is used in every subsequent section.
+
+\begin{lemma}\label{lem:one-step}
+Suppose that an allowed pair satisfies \eqref{eq:direction-bound} for some $p\in P_S(x)$. Then
+\begin{equation}\label{eq:one-step-energy}
+ a\le h,\qquad h\ge |s-t|,qquad s^2+h^2\le t^2-2\Phi(t).
+\end{equation}
+Consequently, whenever an allowed pair exists,
+\begin{equation}\label{eq:Bphi}
+ \Phi(t)\le\frac{t^2}{4},\qquad
+ s\le B_\Phi(t),\qquad h\le B_\Phi(t),
+\end{equation}
+where
+\begin{equation}\label{eq:Bphi-def}
+ B_\Phi(t):=\frac{t+\sqrt{t^2-4\Phi(t)}}2.
+\end{equation}
+If $t=0$, then $p=x$ and the directional inequality reads $-s^2\ge\Phi(0)$. In particular, $\Phi(0)\ge0$ implies $y=x$.
+\end{lemma}
+
+\begin{proof}
+The inequalities $a\le h$ and $h\ge|s-t|$ follow from $p\in S$ and the triangle inequality. Expanding $x-p=(x-y)+(y-p)$ and using \eqref{eq:direction-bound} gives the last inequality in \eqref{eq:one-step-energy}. Since $h\ge|s-t|$, we obtain
+\[
+ s^2+(s-t)^2\le t^2-2\Phi(t),
+\]
+which is equivalent to $s^2-ts+\Phi(t)\le0$. Interchanging $s$ and $h$ gives the same quadratic inequality for $h$. Its larger root is $B_\Phi(t)$, and the discriminant condition gives $\Phi(t)\le t^2/4$. When $t=0$, $p=x$ and $\ip{x-y}{y-p}=-s^2$.
+\end{proof}
+
+For later use define the nonnegative directional defect
+\begin{equation}\label{eq:defect}
+ D(t):=[-\Phi(t)]_+,qquad [u]_+:=\max\{u,0\}.
+\end{equation}
+The quantity $D$ is only the negative part of the directional lower bound. Positive values of $\Phi$ are retained in the general-function result.
+For the linear part, $\ell$ denotes the residual-bound constant and $L=\ell/\lambda$. We use
+\[
+ b_\sigma=\frac{1+\sqrt{1+4\sigma}}2,
+ \quad e_L(\sigma)=L\sqrt{\frac{1+2\sigma}{1+L^2}},
+ \quad \kappa_L(\sigma)=\min\{Lb_\sigma,e_L(\sigma)\}.
+\]
+The normalized defect on $(0,R]$ is $\sigma_R=\sup_{0<t\le R}D(t)/t^2$. The threshold $T(L)$ and its inverse are defined in Section~\ref{sec:linear}. For the general result, $\varphi$ is a prescribed target distance, $r(t)=\varphi(t)/t$, and $\psi$ is defined on $D_\psi$.
+The rest of the paper is organized as follows. Section~\ref{sec:linear} proves the linear result and its inverse form. Section~\ref{sec:geometry} explains the two estimates behind the piecewise threshold. Section~\ref{sec:point} treats point convergence at a threshold that may be approached at the solution set. Section~\ref{sec:general} gives the general residual criterion. Section~\ref{sec:existence} discusses resolvent existence and parameter choice. Section~\ref{sec:examples} collects examples and comparisons, and Section~\ref{sec:conclusion} concludes.

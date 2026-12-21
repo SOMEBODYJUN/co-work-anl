@@ -1,0 +1,148 @@
+\section{Resolvent existence and parameter selection}\label{sec:existence}
+
+The preceding results assume that the chosen proximal fibre is nonempty. In finite dimensions, a uniform directional bound along the whole homotopy interval gives a useful sufficient condition for surjectivity.
+
+Let $F:\R^n\rightrightarrows\R^n$, let $S\subseteq\zer F$ be nonempty and closed, and fix $c>0$. Assume that for every $0<\mu\le c$, every $(y,u)\in\gph F$ and every $p\in P_S(y+\mu u)$ there is a finite function $\Phi_\mu$ such that
+\begin{equation}\label{eq:global-defect}
+ \ip{\mu u}{y-p}\ge\Phi_\mu(d(y+\mu u)).
+\end{equation}
+For $r\ge0$ set
+\[
+ D_c(r):=\sup_{0<\mu\le c}\sup_{0\le t\le r}[-\Phi_\mu(t)]_+.
+\]
+Assume $D_c(r)<\infty$ for every $r$.
+
+\begin{lemma}\label{lem:surjectivity}
+Suppose that $F$ is lower semicontinuous with nonempty closed convex values, or upper semicontinuous with nonempty compact convex values. Under \eqref{eq:global-defect}, the map $\Id+cF$ is onto $\R^n$.
+\end{lemma}
+
+\begin{proof}
+Fix $b\in\R^n$ and $p_0\in S$. Put $q=b-p_0$ and
+\[
+ G(w):=q-cF(p_0+w).
+\]
+We seek $w\in G(w)$. For $0\le\tau\le1$ consider
+\[
+ w\in\tau G(w).
+\]
+If $w$ solves this inclusion with $\tau>0$, choose $u\in F(p_0+w)$ such that $w=\tau(q-cu)$. With
+\[
+ y=p_0+w,\qquad \mu=\tau c,\qquad z=p_0+\tau q=y+\mu u,
+\]
+we have $d(z)\le\norm q=:r$ and
+\[
+ z-y=\mu u,\qquad
+ \norm{z-y}\le \frac{d(z)+\sqrt{d(z)^2+4D_c(r)}}2
+ \le \frac{r+\sqrt{r^2+4D_c(r)}}2=:K_c(r).
+\]
+Thus every solution of the homotopy equation lies in the fixed ball
+\[
+ \norm w\le r+K_c(r).
+\]
+The bound is independent of $\tau$. In the lower semicontinuous closed-convex case, $G$ is lower semicontinuous with nonempty closed convex values. Michael's selection theorem gives a continuous selection on the closed ball of radius $r+K_c(r)+1$. Its image of that ball is relatively compact because the space is finite dimensional, and the uniform a priori bound is the boundary condition in Schaefer's continuation theorem. In the upper semicontinuous compact-convex case, $G$ is upper semicontinuous with nonempty compact convex values, and the same a priori bound excludes a homotopy solution on the boundary of the ball of radius $r+K_c(r)+1$. The multivalued Leray--Schauder theorem therefore yields a fixed point at $\tau=1$. In both cases $b\in y+cF(y)$.
+\end{proof}
+
+The uniformity in $\mu$ is essential. A bound only at $\mu=c$ does not control the continuation path. If a local subrelation is used,
+\[
+ \mathcal J_c(x):=\{y\in J_c(x):y\in V,\ (x-y)/c\in W\},
+\]
+its nonemptiness must be checked separately. A sufficient condition is
+\[
+ V\supset B(p_0,R_V),\qquad W\supset B(0,R_W),\qquad
+ r+K_c(r)<R_V,\qquad K_c(r)<cR_W,
+\]
+for inputs with $\norm{x-p_0}<r$.
+
+\subsection{An angle-based parameter rule}
+
+The following result gives a common parameter range without first reducing the angle condition to a quadratic defect.
+
+\begin{theorem}\label{thm:angle}
+Let $F:\R^n\to\R^n$ be continuous near $\overline B(p_0,R_0)$, with $p_0\in S$. Suppose that for some $\ell>0$ and $0\le\theta<1$,
+\begin{equation}\label{eq:angle}
+ d(y)\le\ell\norm{F(y)},\qquad
+ \ip{F(y)}{y-p}\ge-\theta\norm{F(y)}\norm{y-p}
+\end{equation}
+for all $y$ in the ball and $p\in S$ in the ball. Choose
+\[
+ 0<\delta<\min\{R_0/2,\sqrt{1-\theta^2}\,R_0\},\qquad
+ U=B(p_0,\delta).
+\]
+Then $J_\lambda(x)\cap B(p_0,R_0)$ is nonempty for every $x\in U$ and every $\lambda>0$.
+
+For $0<r<1$ define
+\begin{equation}\label{eq:lambda-star}
+ \lambda_*(r):=\ell
+ \begin{cases}
+ \theta+\sqrt{\theta^2+r^{-2}-1},
+ &\theta\le r/\sqrt{1+r^2},\\[4pt]
+ 1/(r\sqrt{1-\theta^2}),
+ &\theta>r/\sqrt{1+r^2}.
+ \end{cases}
+\end{equation}
+If $\lambda\ge\lambda_*(r)$, every allowed pair in $U$ satisfies
+\[
+ d(y)\le r d(x),\qquad
+ \norm{x-y}\le\frac{d(x)}{\sqrt{1-\theta^2}}.
+\]
+If
+\begin{equation}\label{eq:angle-localization}
+ \frac{d(x^0)}{(1-r)\sqrt{1-\theta^2}}<\dist(x^0,U^c),
+\end{equation}
+then any sequence satisfying $x^{k+1}\in J_{\lambda_k}(x^k)\cap B(p_0,R_0)$ and $\lambda_k\ge\lambda_*(r)$ converges to a point of $S\cap U$ and obeys
+\[
+ d(x^k)\le r^k d(x^0),\qquad
+ \sum_{j=k}^{\infty}\norm{x^{j+1}-x^j}
+ \le\frac{d(x^k)}{(1-r)\sqrt{1-\theta^2}}.
+\]
+\end{theorem}
+
+\begin{proof}
+For existence, let $H_\tau(y)=y+\tau\lambda F(y)$. On $\partial B(p_0,R_0)$, take $p=p_0$ and write $\zeta=\tau\lambda\norm{F(y)}$. The angle condition gives
+\[
+ \norm{H_\tau(y)-p_0}^2
+ \ge R_0^2+\zeta^2-2\theta R_0\zeta
+ \ge(1-\theta^2)R_0^2>\norm{x-p_0}^2.
+\]
+Thus $H_\tau-x$ has no zero on the boundary. Brouwer degree is invariant in $\tau$ and equals one at $\tau=0$, so $H_1(y)=x$ has a solution in the ball.
+
+For a proximal pair, set $t=d(x)$, $a=d(y)$ and $s=\norm{x-y}$. Since $x\in B(p_0,\delta)$ and $\delta<R_0/2$, every nearest point $p\in P_S(x)$ satisfies $\norm{p-p_0}\le2\delta<R_0$, so the angle condition applies to $p$. With $h=\norm{y-p}$, the angle condition gives
+\[
+ t^2\ge h^2+s^2-2\theta hs
+ =(h-\theta s)^2+(1-\theta^2)s^2.
+\]
+Hence $s\le t/\sqrt{1-\theta^2}$. If $a>0$, put $\xi=s/a$. Since $a\le\ell\norm{F(y)}$ and $s=\lambda\norm{F(y)}$, $\xi\ge\lambda/\ell$. Minimizing the preceding quadratic over $h/a\ge1$ gives
+\[
+ \frac{t^2}{a^2}\ge
+ \begin{cases}
+ 1+\xi^2-2\theta\xi,&\theta\xi\le1,\\
+ (1-\theta^2)\xi^2,&\theta\xi>1.
+ \end{cases}
+\]
+On the first branch, the equation $1+\xi^2-2\theta\xi=r^{-2}$ has the positive root $\xi=\theta+\sqrt{\theta^2+r^{-2}-1}$. On the second branch, $(1-\theta^2)\xi^2=r^{-2}$ gives $\xi=1/(r\sqrt{1-\theta^2})$. The branch condition is $\theta\le r/\sqrt{1+r^2}$. Thus \eqref{eq:lambda-star} gives $\lambda/\ell\ge\xi$ and hence $a\le rt$. The tail estimate follows by summing the uniform step bound. The localization condition keeps all finite prefixes in $U$, and closedness of $S$ gives the limit.
+\end{proof}
+
+If the continuity and angle conditions hold on all of $\mathbb R^n$, the ball radius may be chosen separately for each input. In that global case one may take $\mathcal J_{\lambda_k}=J_{\lambda_k}$, and the same conclusion holds from every initial point without the localization condition \eqref{eq:angle-localization}.
+
+\begin{example}\label{ex:saddle}
+Let $B\in\R^{n\times n}$ have smallest singular value at least $14$ and consider
+\[
+ \min_u\max_v\{g(u)-v^\top Bu-g(v)\},\qquad
+ g(u)=\frac12\norm u^2+5\sum_{j=1}^n(1-\cos u_j).
+\]
+The associated field is
+\[
+ F(u,v)=(\nabla g(u)-B^\top v,\ Bu+\nabla g(v)).
+\]
+The function $g$ is neither globally convex nor globally concave. Since
+\[
+ \norm{\nabla g(u)}\le6\norm u,\qquad
+ \norm{(B^\top v,-Bu)}\ge14\norm{(u,v)},
+\]
+we have $\norm{F(u,v)}\ge8\norm{(u,v)}$. Moreover
+\[
+ \ip{F(u,v)}{(u,v)}\ge-4\norm{(u,v)}^2
+ \ge-\frac12\norm{F(u,v)}\norm{(u,v)}.
+\]
+Thus \eqref{eq:angle} holds with $\ell=1/8$ and $\theta=1/2$, and for $r=1/2$ the parameter rule permits $\lambda\ge1/(2\sqrt3)$. Every allowed proximal output then satisfies $\norm{x^{k+1}}\le\frac12\norm{x^k}$.
+\end{example}

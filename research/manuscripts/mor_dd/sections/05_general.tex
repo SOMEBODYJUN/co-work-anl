@@ -1,0 +1,166 @@
+\section{General residual bounds}\label{sec:general}
+
+The linear theorem treats $\psi(\rho)=\ell\rho$ and a quadratic defect. We now allow an arbitrary residual bound and prescribe the desired output distance. Let $\varphi:[0,R]\to[0,R]$ satisfy
+\[
+ \varphi(0)=0,\qquad 0\le\varphi(t)<t\quad(0<t\le R).
+\]
+For $t>0$ put
+\begin{equation}\label{eq:general-rz}
+ r(t):=\frac{\varphi(t)}t,\qquad
+ z(t):=\frac{\lambda}{t}\inf\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\},
+\end{equation}
+where the infimum of the empty set is $+\infty$. The strict superlevel set is essential because the contradiction argument starts from $a>\varphi(t)$.
+
+\begin{definition}\label{def:general-sigma}
+For $0\le r<1$ and $z\ge0$, define
+\begin{equation}\label{eq:general-sigma}
+ \Sigma(r,z):=
+ \begin{cases}
+ (r^2+z^2-1)/2,&1-r\le z\le1+r,\\[2pt]
+ z(z-1),&z>1+r,\\[2pt]
+ r(r-1),&0\le z<1-r,\ r\ge1/2.
+ \end{cases}
+\end{equation}
+There is no value assigned in the region $r<1/2$ and $z<1-r$.
+\end{definition}
+
+\begin{theorem}\label{thm:general}
+Suppose every allowed pair with $0<t\le R$ satisfies
+\[
+ \rho\in D_\psi,\qquad a\le\psi(\rho),\qquad
+ \exists p\in P_S(x):\quad \ip{x-y}{y-p}\ge\Phi(t),
+\]
+with $\Phi(0)=0$. If $z(t)<\infty$, assume that $(r(t),z(t))$ lies in the domain of \eqref{eq:general-sigma} and
+\begin{equation}\label{eq:general-condition}
+ -\frac{\Phi(t)}{t^2}\le\Sigma(r(t),z(t)).
+\end{equation}
+If $z(t)=\infty$, impose no additional condition at that $t$. In the second branch $z(t)>1+r(t)$, the inequality in \eqref{eq:general-condition} must be strict when the finite infimum in \eqref{eq:general-rz} is attained by a point of the strict superlevel set. Then every allowed pair satisfies
+\begin{equation}\label{eq:general-conclusion}
+ d(y)\le\varphi(d(x)),\qquad
+ \norm{x-y}\le B_\Phi(d(x)).
+\end{equation}
+If $t=0$, every allowed pair is stationary.
+\end{theorem}
+
+\begin{proof}
+Fix $t>0$ and suppose, for contradiction, that $a>\varphi(t)=:c$. Then $a\le\psi(\rho)$ implies $\psi(\rho)>c$, so
+\[
+ s\ge\lambda\rho\ge\lambda\inf\{\rho:\psi(\rho)>c\}=tz(t).
+\]
+The one-step lemma gives
+\[
+ a^2+s^2\le t^2-2\Phi(t),\qquad s\le B_\Phi(t).
+\]
+There are three ways to obtain a contradiction.
+
+If $c\ge t/2$, then $a>c$ and $h\ge a$ imply $h>c$. The constraint $h\ge|s-t|$ gives $s\ge t-h$ when $h<t$, while $s\ge0$ when $h\ge t$. In the first case
+\[
+ h^2+s^2\ge h^2+(t-h)^2>c^2+(t-c)^2,
+\]
+because $h\mapsto h^2+(t-h)^2$ is increasing for $h\ge t/2$. In the second case $h^2+s^2\ge t^2\ge c^2+(t-c)^2$. Thus
+\[
+ h^2+s^2>c^2+(t-c)^2=t^2-2c(t-c),
+\]
+and $\Phi(t)\ge c(t-c)$ is sufficient.
+
+If $s\ge tz(t)$, then
+\[
+ a^2+s^2>c^2+t^2z(t)^2,
+\]
+so $\Phi(t)\ge(t^2-c^2-t^2z(t)^2)/2$ is sufficient.
+
+If $tz(t)\ge t/2$, then $s\ge tz(t)$ and the quadratic inequality $s^2-ts+\Phi(t)\le0$ are incompatible when
+\[
+ \Phi(t)>tz(t)(t-tz(t)).
+\]
+At equality, incompatibility still follows if the infimum is attained in the strict superlevel set, because then $s>tz(t)$.
+
+After division by $t^2$, the three lower bounds on $\Phi(t)$ become
+\[
+ r(1-r),\qquad \frac{1-r^2-z^2}{2},\qquad z(1-z).
+\]
+The first is usable for $z<1-r$ and $r\ge1/2$, the second for $1-r\le z\le1+r$, and the third for $z>1+r$. Comparing the branches gives exactly \eqref{eq:general-sigma}. Hence $a\le c$. The step estimate is Lemma~\ref{lem:one-step}. When $t=0$, $p=x$ and $\Phi(0)=0$ give $s=0$.
+\end{proof}
+
+The excluded region is not a technical omission. There the energy, step and positive-margin arguments all fail at the prescribed target, so no conclusion follows from these assumptions alone. When $\psi$ is continuous and strictly increasing, the infimum in \eqref{eq:general-rz} can be written as $\psi^{-1}(\varphi(t))$, but the theorem does not require monotonicity.
+
+A reverse statement is sometimes useful. Let $c=\varphi(t)$, $E=t^2-2\Phi(t)$ and $B=B_\Phi(t)$. If $(t-B)_+\le c<B$ and
+\begin{equation}\label{eq:reverse-general}
+ \psi(\rho)\le c
+\quad\text{whenever}\quad
+ \lambda\rho\le B,\quad \lambda\rho<\sqrt{E-c^2},
+\end{equation}
+then the target conclusion $a\le c$ follows. This assertion requires the complete graph coverage used to define $r_F$ and a residual neighborhood on which \eqref{eq:reverse-general} holds. It cannot be inferred from one selected proximal branch alone.
+
+\subsection{Finite length}
+
+A distance decrease does not by itself imply that the original orbit has finite length. Two useful sufficient mechanisms are recorded next.
+
+\begin{theorem}\label{thm:series}
+Suppose that every iterate satisfies
+\[
+ d(x^{k+1})\le Q(d(x^k)),\qquad
+ \norm{x^{k+1}-x^k}\le B_\Phi(d(x^k)),
+\]
+where $Q:[0,R]\to[0,R]$ is nondecreasing, $Q(0)=0$, $Q(t)<t$ for $t>0$, and $Q^{\circ k}(t)\to0$ for every $t\in[0,R]$. If
+\begin{equation}\label{eq:series}
+ \sum_{j=0}^{\infty}B_\Phi(Q^{\circ j}(t))<\infty
+ \qquad(0\le t\le R),
+\end{equation}
+then every orbit with $d(x^0)\le R$ has finite length and converges to a point of $S$.
+\end{theorem}
+
+\begin{proof}
+Iterating the distance inequality gives $d(x^k)\le Q^{\circ k}(d(x^0))$. Hence
+\[
+ \sum_{k=0}^{\infty}\norm{x^{k+1}-x^k}
+ \le\sum_{k=0}^{\infty}B_\Phi(Q^{\circ k}(d(x^0)))<\infty.
+\]
+The orbit is Cauchy, and its limit belongs to $S$ because the distance tends to zero.
+\end{proof}
+
+The next condition couples the distance drop and the step length in one inequality. Let $q:[0,R]\to[0,\infty)$ be nondecreasing, $q(0)=0$, and $q(u)>0$ for $u>0$. Assume that
+\begin{equation}\label{eq:coupled}
+ \norm{x-y}^2+2q(d(x))^2
+ \le C\bigl(d(x)^2-d(y)^2\bigr)
+\end{equation}
+for every allowed pair, with $C>0$. If
+\[
+ \int_0^R\frac{u\,\dd u}{q(u)}<\infty,
+\]
+then the orbit has finite length. Put $t=d(x)$, $a=d(y)$ and $s=\norm{x-y}$. From \eqref{eq:coupled},
+\[
+ s^2\le C(t^2-a^2)-2q(t)^2.
+\]
+The arithmetic--geometric mean inequality gives
+\[
+ 2s q(t)\le s^2+q(t)^2\le C(t^2-a^2).
+\]
+Since $q$ is nondecreasing, $q(u)\le q(t)$ for $a\le u\le t$, and hence
+\[
+ \int_a^t\frac{u\,\dd u}{q(u)}
+ \ge\frac{t^2-a^2}{2q(t)},
+ \qquad
+ s\le C\int_a^t\frac{u\,\dd u}{q(u)}.
+\]
+Summation telescopes the integral. This mechanism is independent of the comparison series and is useful when the latter diverges.
+
+For the power scale $\psi(\rho)=\rho^{1/m}$ and a quadratic target, the natural step scale is $q(t)\asymp t^m$. The integral criterion then becomes $m<2$. This example shows that the distance exponent and the finite-length exponent are separate pieces of information.
+
+\subsection{Parameter inversion}
+
+Assume in this subsection that $\Phi(t)\le0$ on $(0,R]$, so $D(t)=-\Phi(t)$. If $\psi$ and $\Phi$ are fixed while $\lambda$ varies, the general theorem can be inverted. Let
+\[
+ \alpha(t):=\inf\{\rho\in D_\psi:\psi(\rho)>\varphi(t)\},\qquad
+ D(t):=[-\Phi(t)]_+.
+\]
+For $t>0$ define
+\begin{equation}\label{eq:general-lambda-threshold}
+ H(t):=
+ \begin{cases}
+ \dfrac{\sqrt{t^2-\varphi(t)^2+2D(t)}}{\alpha(t)},
+ &D(t)\le\varphi(t)(t+\varphi(t)),\\[8pt]
+ \dfrac{B_\Phi(t)}{\alpha(t)},&D(t)>\varphi(t)(t+\varphi(t)).
+ \end{cases}
+\end{equation}
+If $\alpha(t)=0$, set $H(t)=+\infty$. If the strict superlevel set is empty, set $H(t)=0$. Then the condition of Theorem~\ref{thm:general} is equivalent to $\lambda\ge H(t)$, with a strict inequality on the second branch when the infimum is attained in that strict set. Therefore $\lambda>\sup_{0<t\le R}H(t)$ guarantees the target decrease on $[0,R]$.

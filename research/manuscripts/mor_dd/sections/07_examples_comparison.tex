@@ -1,0 +1,104 @@
+\section{Examples, comparison and scope}\label{sec:examples}
+
+This section records what the preceding conditions do and what they do not do. The comparison is made at the level of assumptions and quantified outputs. It is not a claim that one theorem contains the complete hypotheses of another.
+
+\subsection{A rotating field}
+
+Let $\Rot$ be the $90$ degree rotation on $\R^2$ and set
+\[
+ F=-\Id+2\Rot,\qquad S=\{0\}.
+\]
+For every $\lambda>0$,
+\[
+ \Id+\lambda F=(1-\lambda)\Id+2\lambda\Rot
+\]
+is invertible and
+\[
+ \norm{(\Id+\lambda F)y}^2
+ =(1-2\lambda+5\lambda^2)\norm y^2.
+\]
+Consequently,
+\[
+ \frac{d(J_\lambda x)}{d(x)}
+ =\frac1{\sqrt{1-2\lambda+5\lambda^2}}.
+\]
+The distance increases for $0<\lambda<2/5$, is unchanged at $\lambda=2/5$ and decreases for $\lambda>2/5$. This example separates resolvent existence from distance decrease. Every step is well defined, but a small parameter is not acceptable for the desired conclusion.
+
+\subsection{Comparison with standard conditions}
+
+The classical monotone theory obtains a Fejér inequality from
+\[
+ \ip{u-v}{x-y}\ge0,\qquad (x,u),(y,v)\in\gph F.
+\]
+A hypomonotone or cohypomonotone estimate replaces zero by a fixed quadratic term. Metric subregularity supplies an error bound from a residual to the solution set. The present assumptions are local and directional:
+\[
+ d(y)\le\ell r_F(y),\qquad
+ \exists p\in P_S(x):\ \ip{x-y}{y-p}\ge-\sigma d(x)^2.
+\]
+The first inequality is an error bound on the complete value $F(y)$, while the second concerns one nearest zero of the input. They are therefore weaker in one direction and stronger in another. In particular, the second inequality need not hold for every zero, and the first inequality cannot be verified from the selected value $(x-y)/\lambda$ unless a relation between that value and $r_F(y)$ is available.
+
+For reference, the scalar thresholds are
+\[
+ \sigma<\frac1{2L^2}
+ \quad\text{from the energy branch},\qquad
+ \sigma<\frac{1-L}{L^2}
+ \quad\text{from the step branch}.
+\]
+The second threshold is relevant only for $L<1$. Taking the smaller of the two produces $T(L)$. The formula is an explicit consequence of the two estimates and does not require a monotone comparison theorem.
+
+\begin{table}[t]
+\centering
+\caption{The role of the assumptions in several proximal analyses.}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}p{.31\linewidth}X@{}}
+\toprule
+Analysis & Main quantified condition & Conclusion used here\\
+\midrule
+Maximal monotonicity
+ & all pairs in $\gph F$
+ & resolvent existence and Fejér decrease\\
+Metric subregularity
+ & a residual bound near the zero set
+ & conversion of residual size into distance and rates\\
+Local nonmonotone proximal analysis
+ & a graph condition with a prescribed local modulus
+ & local convergence under the stated branch and coverage assumptions\\
+This paper
+ & every allowed proximal output, complete residual, and a nearest-zero-point directional bound
+ & explicit distance factor, inverse parameter rule, finite length under additional margin, and a two-step alternative\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The last row should be read literally. The results do not imply that a single selected branch controls all of $F(y)$, nor that distance convergence on a nonconvex solution set implies point convergence. Those failures are demonstrated above.
+
+\subsection{A Hölder-type graph condition}
+
+Suppose that for all graph points $(y,u)$ and $(p,v)$,
+\[
+ \norm{(y-p)-c(u-v)}
+ \le K\norm{(y-p)+c(u-v)}^\gamma,\qquad 0<\gamma<1,
+\]
+and that $(p,0)\in\gph F$ for $p\in S$. For a proximal point $x=y+cu$ and $p\in P_S(x)$, the parallelogram identity gives
+\[
+ 4\ip{cu}{y-p}
+ =\bigl\|x-p\bigr\|^2-\bigl\|(y-p)-cu\bigr\|^2
+ \ge d(x)^2-K^2d(x)^{2\gamma}.
+\]
+Thus a Hölder-type graph condition implies a directional lower bound
+\[
+ \ip{x-y}{y-p}\ge\frac{d(x)^2-K^2d(x)^{2\gamma}}4.
+\]
+The implication is one-way. The local DD conditions control a nearest zero for a proximal pair, whereas the Hölder condition controls all pairs of graph points. Moreover, for $\gamma<1$ the normalized defect is generally unbounded as $d(x)\downarrow0$, so it belongs to the general scale of Section~\ref{sec:general}, not to the finite-$\sigma_R$ linear scale without an additional restriction.
+
+\subsection{What the results do not assert}
+
+Three limitations are structural.
+
+First, a one-step estimate does not provide resolvent existence. Section~\ref{sec:existence} adds a continuation argument for that purpose.
+
+Second, distance convergence does not imply point convergence for an arbitrary closed set. Proposition~\ref{prop:nonconvex-obstruction} gives an unbounded orbit, and Theorem~\ref{thm:two-step} shows how a two-step condition can replace convexity.
+
+Third, a true residual is the infimum over the complete value $F(y)$. A numerical implementation that evaluates only the selected graph vector computes a branch residual. It can be used in the theorems only when the branch residual is known to equal or dominate the true residual in the required direction.
+
+These qualifications are part of the theorem statements, rather than post-processing checks.

@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25.4mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{booktabs,enumitem,tabularx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlist{itemsep=.2em,topsep=.4em}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Id}{I}
+\newcommand{\J}{\mathcal J}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\zer}{\operatorname{zer}}
+\newcommand{\gph}{\operatorname{gph}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Rot}{J_{\perp}}
+\DeclareMathOperator{\sgn}{sgn}
+\hypersetup{pdftitle={Distance and Residual Bounds for Nonmonotone Proximal Point Iterations},pdfauthor={Jiangqijun Zhou}}
+\title{Distance and Residual Bounds for Nonmonotone Proximal Point Iterations}
+\author{Jiangqijun Zhou}
+\date{}
+\begin{document}
+\onehalfspacing
+\maketitle
+\begin{abstract}
+We study proximal point iterations for set-valued operators without monotonicity. A linear residual error bound and a quadratic lower bound on the proximal direction yield two distance estimates and an explicit piecewise contraction threshold. We prove the inverse parameter rule, a local finite-length result, and point convergence at a limiting threshold. For a general residual bound and a prescribed distance target, we derive a three-branch criterion and two finite-length mechanisms. A finite-dimensional continuation argument gives resolvent existence when the directional bound is uniform over the whole homotopy interval. The statements quantify the complete proximal fibre, the true residual, the selected nearest zero and the localization region separately. Examples show why distance convergence on a nonconvex zero set does not imply point convergence, and why a condition for one nearest zero cannot be replaced by a Fejér condition for every zero.
+\end{abstract}
+\noindent\textbf{Keywords:} proximal point algorithm; nonmonotone operator; metric subregularity; submonotonicity; residual error bound; point convergence.
+\noindent\textbf{MSC 2020 subject classifications:} 47H05; 49M27; 65K15.\par
+\noindent\textbf{OR/MS subject classifications:} Mathematics; Programming; Nonlinear algorithms.\par
+
+\input{sections/01_introduction}
+\input{sections/02_linear}
+\input{sections/03_geometry}
+\input{sections/04_point_convergence}
+\input{sections/05_general}
+\input{sections/06_existence_parameters}
+\input{sections/07_examples_comparison}
+\input{sections/08_conclusion}
+\bibliographystyle{plainnat}
+\bibliography{../../../发表成果整理/DD/references}
+\end{document}
