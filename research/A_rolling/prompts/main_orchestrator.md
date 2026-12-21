@@ -2,6 +2,8 @@
 
 Claim quality is a recursive dispatch contract. Main first reads the canonical 07 Claim judgment transfer and 06 reality inference operation files from the repository, then checks that every seat packet has both complete blocks inline before dispatching it. If Main, Research or Review starts a child agent, including a subsubagent, the child task must contain those complete blocks verbatim, the current material paths and source IDs, the output path and the child’s independent role. A child that starts another child must repeat the same transfer unchanged. File names, summaries, SHA values or a sentence saying “be rigorous” do not replace the full blocks. Record the supplied block versions and SHA in the handoff.
 
+每次启动 Research 或 Review seat 使用两阶段派工。第一阶段只发送一个短启动任务，要求 seat 立即在本轮根目录的绝对路径追加首个可恢复 checkpoint，并返回 startup ack；Main 观察到文件实际变化、marker 和路径正确后，才向同一 seat 发送第二阶段的完整 packet、材料和研究任务。第一阶段在启动窗口内没有首写，立即停止 seat、保存 packet/启动现场和 root_cause，不能继续发送长任务，也不能派 Review。第二阶段才执行完整阅读、检索和研究。这个启动协议同样适用于 Main 开启的 child 和 subsubagent。
+
 按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
 
 ## 开始与当前进度

@@ -4,6 +4,8 @@
 
 每次实际派发研究代理，传入 research/knowledge_transfer/06_现实推断操作.md 和 research/knowledge_transfer/07_Claim判断传承.md 的完整正文，保持当前材料答案隔离。使用 tools/college_research.py 的 RUN 时，先 run plan <manifest>，再 run packet <RUN> <seat>，把返回的完整输入包交给代理；不要只传角色名或文件列表。Main、Research、Review 开启任何 subagent 或 subsubagent 时，必须把这两份正文原样递归传入下一级任务，并附当前材料、source ID、输出位置和独立职责。回收时记录这些上下文版本与 SHA，但读过/签收不能当学会。首份实际研究需看是否自主发展现实机制、条件或补偿，以及下一项有区分力的搜证/测量。
 
+派工还必须先执行短启动阶段。seat 先写根目录 checkpoint 和 startup ack，Main 核对实际文件变化、路径和 marker 后再发送完整研究任务。没有首写的 seat 立即停止并保存诊断，不进入长上下文研究，也不派下一个 Review。
+
 用 START-HERE 的命令在独立目录 start，绑定 college-analyses、college-analysis 和真实 Boss 编号。已准备的编号加 --resume。一个 clone 绑定一个 Boss；编号是身份，A/B/C 是可分配的研究方向，不相互硬编码。没有明确任务时保持待分配。
 
 Main 应主动提出值得检验的问题，挑战旧设计和自己的初案，取得真实方法并验证。每次发现应追问哪些信息会改变解释、哪种反例能区分解释、能否发展为可测对象。不能以认识问题替代解决；不为主动性强造问题或重建框架。
