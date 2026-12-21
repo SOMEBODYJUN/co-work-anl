@@ -3,6 +3,22 @@ import sys,tempfile,json,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import knowledge as k
+
+QUALITY={"strongest_judgment":"Fixture condition makes the outcome more likely","mechanism":"The condition changes the decision stage","decision_rule":"Check the condition before acting","ranked_competing_explanations":["Other fixture explanation"],"reversal_evidence":"Opposite fixture outcome under the condition","boundary":"Fixture only"}
+QUALITY_REPORT="""Fixture [src:T-0#text:0001] [src:T-0:comment-1#text:0001]
+## Strongest judgment
+Fixture condition makes the outcome more likely.
+## Mechanism
+The condition changes the decision stage.
+## Decision rule
+Check the condition before acting.
+## Ranked competing explanations
+Other fixture explanation is secondary.
+## Reversal evidence
+Opposite fixture outcome under the condition changes the judgment.
+## Boundary
+Fixture only.
+"""
 def write_run(path,decision,pilot=False,report_files=None):
     for f in ("research.md","review.md"):
         p=path/f;p.parent.mkdir(parents=True,exist_ok=True)
@@ -74,8 +90,8 @@ class TestKnowledge(unittest.TestCase):
                 p1=d/"K1";self.assertEqual(k.prepare_round(c,p1)["thread"],"T-2")
                 self.assertIn("research-in-progress",(p1/"research.md").read_text())
                 block="T-0#text:0001"
-                dec={"reports":[{"ref":"@paper","title":"Fixture paper","file":"reports/paper.md"}],"claims":[{"ref":"@claim","title":"Fixture claim","summary":"Initial synthetic understanding","report":"@paper","categories":[cat]}],"observations":[{"text":"Synthetic observation [src:"+block+"]","categories":[cat],"claims":["@claim"]}],"handoff":{"research":"Initial knowledge","review":"fixture correction","next":"compare next"}}
-                write_run(p1,dec,report_files={"reports/paper.md":"Fixture paper [src:"+block+"] [src:T-0:comment-1#text:0001]","drafts/initial.md":"Synthetic research draft"})
+                dec={"reports":[{"ref":"@paper","title":"Fixture paper","file":"reports/paper.md"}],"claims":[{"ref":"@claim","title":"Fixture claim","summary":"Fixture condition makes the outcome more likely","report":"@paper","categories":[cat],"quality":QUALITY}],"observations":[{"text":"Synthetic observation [src:"+block+"]","categories":[cat],"claims":["@claim"]}],"handoff":{"research":"Initial knowledge","review":"fixture correction","next":"compare next"}}
+                write_run(p1,dec,report_files={"reports/paper.md":QUALITY_REPORT,"drafts/initial.md":"Synthetic research draft"})
                 rec1=k.commit(c,p1);cid=rec1["aliases"]["@claim"];rid=rec1["aliases"]["@paper"]
                 self.assertEqual(k.commit(c,p1),rec1)
                 self.assertEqual(k.round_data(c,1)["artifacts"]["drafts/initial.md"],"Synthetic research draft")
@@ -99,7 +115,8 @@ class TestKnowledge(unittest.TestCase):
                 write_run(p2,bad)
                 with self.assertRaises(Exception):k.commit(c,p2)
                 self.assertEqual(k.latest(c),1)
-                dec2={"categories":[{"ref":"@new","name":"Another fixture category","definition":"New synthetic kind"}],"reports":[{"ref":rid,"body":"Revised fixture [report:"+rid+"@1] [src:T-1#text:0001]"}],"claims":[{"ref":cid,"summary":"Updated synthetic understanding","report":rid}],"observations":[{"text":"Added fixture observation [src:T-1#text:0001]","categories":["@new"],"claims":[cid,"OLD"]}],"semantic_records":[{"id":"event-unknown-1","kind":"unmodeled_condition","text":"A new condition remains open until another case is found","source_blocks":["T-1#text:0001"],"status":"open"}],"handoff":{"research":"same ID revised","review":"second fixture","next":"synthesize"}}
+                revised=QUALITY_REPORT.replace("[src:T-0#text:0001] [src:T-0:comment-1#text:0001]","Revised fixture [report:"+rid+"@1] [src:T-1#text:0001]")
+                dec2={"categories":[{"ref":"@new","name":"Another fixture category","definition":"New synthetic kind"}],"reports":[{"ref":rid,"body":revised}],"claims":[{"ref":cid,"summary":"Fixture condition makes the outcome more likely","report":rid,"quality":QUALITY}],"observations":[{"text":"Added fixture observation [src:T-1#text:0001]","categories":["@new"],"claims":[cid,"OLD"]}],"semantic_records":[{"id":"event-unknown-1","kind":"unmodeled_condition","text":"A new condition remains open until another case is found","source_blocks":["T-1#text:0001"],"status":"open"}],"handoff":{"research":"same ID revised","review":"second fixture","next":"synthesize"}}
                 write_run(p2,dec2);rec2=k.commit(c,p2)
                 self.assertEqual(k.claim_detail(c,cid)["version"],2)
                 self.assertEqual(k.claim_detail(c,cid)["report_version"],2)
@@ -107,13 +124,14 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.observation_detail(c,2)["evidence"],["T-1#text:0001"])
                 self.assertEqual(k.status(c)["semantic_records"],2)
                 self.assertEqual(k.find(c,"unmodeled","semantic")[0]["record_id"],"event-unknown-1")
-                self.assertEqual(k.claim_detail(c,cid)["summary"],"Updated synthetic understanding")
+                self.assertEqual(k.claim_detail(c,cid)["summary"],"Fixture condition makes the outcome more likely")
                 self.assertEqual(k.report_detail(c,rid)["version"],2)
                 newcat=rec2["aliases"]["@new"]
                 self.assertEqual({x["id"] for x in k.find(c,"","claim",newcat)},{cid,"OLD"})
                 self.assertEqual(len(k.find(c,"","observation",newcat)),1)
                 p3=d/"K3";k.prepare_round(c,p3,question="Synthetic comparison",reports=[rid+"@2","LEG-OLD@2"])
-                write_run(p3,{"reports":[{"ref":"@syn","title":"Synthetic synthesis","body":"Synthesis [report:"+rid+"@2] [report:LEG-OLD@2]"}],"claims":[{"ref":"@newclaim","summary":"Synthetic higher-level claim","report":"@syn","categories":[cat]}],"relations":[{"from":"@newclaim","to":cid,"type":"extends","note":"synthetic"}],"handoff":"Synthetic completed"})
+                syn_body=QUALITY_REPORT.replace("[src:T-0#text:0001] [src:T-0:comment-1#text:0001]","Synthesis [report:"+rid+"@2] [report:LEG-OLD@2]")
+                write_run(p3,{"reports":[{"ref":"@syn","title":"Synthetic synthesis","body":syn_body}],"claims":[{"ref":"@newclaim","summary":"Fixture condition makes the outcome more likely","report":"@syn","categories":[cat],"quality":QUALITY}],"relations":[{"from":"@newclaim","to":cid,"type":"extends","note":"synthetic"}],"handoff":"Synthetic completed"})
                 rec3=k.commit(c,p3);syn=rec3["aliases"]["@syn"]
                 trace=k.trace(c,syn)
                 self.assertEqual({x["block"] for x in trace["original_blocks"]},{block,"T-0:comment-1#text:0001","T-1#text:0001"})
@@ -122,7 +140,7 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual(k.load(p4/"input/last_article.json")["seq"],2)
                 self.assertEqual(k.load(p4/"input/previous.json")["seq"],3)
                 out=d/"export";k.export(c,out)
-                self.assertIn("Updated synthetic understanding",(out/"CLAIMS.md").read_text())
+                self.assertIn("Fixture condition makes the outcome more likely",(out/"CLAIMS.md").read_text())
                 self.assertTrue((out/"rounds/K000003.json").is_file())
                 self.assertGreater(len(list((out/"sources").glob("*.md"))),0)
                 for report in (out/"reports").glob("*.md"):

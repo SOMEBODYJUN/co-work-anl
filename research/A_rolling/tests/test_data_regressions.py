@@ -16,6 +16,41 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import knowledge as k
 
+QUALITY={
+    "strongest_judgment":"Synthetic condition makes the stated outcome more likely",
+    "mechanism":"The synthetic condition changes the relevant decision stage",
+    "decision_rule":"Check the synthetic condition before choosing the action",
+    "ranked_competing_explanations":["A competing synthetic explanation"],
+    "reversal_evidence":"A synthetic case with the condition and opposite outcome",
+    "boundary":"Synthetic fixture only",
+}
+QUALITY_REPORT="""Synthetic report [src:T-0#text:0001]
+
+## Strongest judgment
+
+Synthetic condition makes the stated outcome more likely.
+
+## Mechanism
+
+The synthetic condition changes the relevant decision stage.
+
+## Decision rule
+
+Check the synthetic condition before choosing the action.
+
+## Ranked competing explanations
+
+The competing synthetic explanation is secondary.
+
+## Reversal evidence
+
+A synthetic case with the condition and opposite outcome would change the judgment.
+
+## Boundary
+
+Synthetic fixture only.
+"""
+
 
 class StorageRegressionTests(unittest.TestCase):
     def setUp(self):
@@ -67,7 +102,7 @@ class StorageRegressionTests(unittest.TestCase):
     def first_knowledge(self):
         self.pilot()
         path=self.prepared()
-        decision={"reports":[{"ref":"@paper","body":"Synthetic first report [src:T-0#text:0001]"}],"claims":[{"ref":"@claim","summary":"Synthetic first claim","report":"@paper","categories":[self.cat]}],"handoff":"Synthetic next"}
+        decision={"reports":[{"ref":"@paper","body":QUALITY_REPORT}],"claims":[{"ref":"@claim","summary":"Synthetic condition makes the stated outcome more likely","report":"@paper","categories":[self.cat],"quality":QUALITY}],"handoff":"Synthetic next"}
         self.write(path,decision)
         rec=k.commit(self.c,path)
         return rec["aliases"]["@paper"],rec["aliases"]["@claim"]
@@ -88,6 +123,7 @@ class StorageRegressionTests(unittest.TestCase):
         path=self.root/"exact"
         k.prepare_pilot(self.c,0,path,["T-2","T-2"])
         self.assertEqual([x["id"] for x in k.load(path/"input.json")["threads"]],["T-2"])
+
         extended=self.root/"extended"
         k.prepare_pilot(self.c,0,extended,["T-1"],path/"input.json")
         self.assertEqual([x["id"] for x in k.load(extended/"input.json")["threads"]],["T-2","T-1"])
@@ -96,6 +132,11 @@ class StorageRegressionTests(unittest.TestCase):
         self.assertEqual(k.status(self.c)["completed_articles"],0)
         next_run=self.prepared()
         self.assertEqual(k.load(next_run/"input.json")["thread"],"T-0")
+
+    def test_claim_quality_gate_rejects_defensive_revision(self):
+        rid,cid=self.first_knowledge()
+        path=self.prepared()
+        self.assert_rejected(path,{"reports":[{"ref":rid,"body":"Only a boundary note [src:T-1#text:0001]"}],"claims":[{"ref":cid,"summary":"需要继续核对","report":rid}],"handoff":"quality gate"},"quality fields")
 
     def test_formal_queue_excludes_a_pilot_sample(self):
         path, _ = self.pilot()
@@ -249,7 +290,7 @@ class StorageRegressionTests(unittest.TestCase):
         self.pilot();path=self.prepared()
         extra={"condition":{"who":["one","two"],"unresolved":True},"original_wording":"保留未知自然语义"}
         item={"id":"same-record","kind":"unexpected_condition","text":"Synthetic open fact [src:T-0#text:0001] [report:@paper]","source_blocks":["T-0:comment-1#text:0001"],"categories":["@newcat"],"claims":["@claim"],"reports":["@paper"],**extra}
-        self.write(path,{"categories":[{"ref":"@newcat","name":"Semantic fixture class","definition":"Synthetic"}],"reports":[{"ref":"@paper","body":"Synthetic semantic report"}],"claims":[{"ref":"@claim","summary":"Synthetic associated claim","report":"@paper"}],"semantic_records":[item],"observations":[{"text":"Independent synthetic observation [src:T-0#text:0001]"}]})
+        self.write(path,{"categories":[{"ref":"@newcat","name":"Semantic fixture class","definition":"Synthetic"}],"reports":[{"ref":"@paper","body":QUALITY_REPORT}],"claims":[{"ref":"@claim","summary":"Synthetic condition makes the stated outcome more likely","report":"@paper","quality":QUALITY}],"semantic_records":[item],"observations":[{"text":"Independent synthetic observation [src:T-0#text:0001]"}]})
         rec=k.commit(self.c,path)
         row=k.semantic_detail(self.c,"same-record",1)
         self.assertEqual(row["data"],{key:value for key,value in item.items() if key not in ("id","kind","text")})
@@ -418,7 +459,7 @@ class StorageRegressionTests(unittest.TestCase):
         cat=pilot_receipt["categories"][0]
         path=self.root/"cli-round"
         cli("prepare-round","--out",path)
-        self.write(path,{"reports":[{"ref":"@r","body":"CLI fixture [src:T-0#text:0001]"}],"claims":[{"ref":"@c","summary":"CLI synthetic claim","report":"@r","categories":[cat]}],"observations":[{"text":"CLI observation [src:T-0#text:0001]","categories":[cat],"claims":["@c"]}],"semantic_records":[{"id":"cli-open","kind":"fixture","text":"CLI open fact","categories":[cat]}],"handoff":"Fixture"})
+        self.write(path,{"reports":[{"ref":"@r","body":QUALITY_REPORT.replace("[src:T-0#text:0001]","CLI fixture [src:T-0#text:0001]")}],"claims":[{"ref":"@c","summary":"Synthetic condition makes the stated outcome more likely","report":"@r","categories":[cat],"quality":QUALITY}],"observations":[{"text":"CLI observation [src:T-0#text:0001]","categories":[cat],"claims":["@c"]}],"semantic_records":[{"id":"cli-open","kind":"fixture","text":"CLI open fact","categories":[cat]}],"handoff":"Fixture"})
         receipt=cli("round-commit","--run",path)
         for args in (("status",),("categories",),("thread","T-0"),("block","T-0#text:0001"),("legacy","A01:OLD:1"),("claim",receipt["aliases"]["@c"]),("report",receipt["aliases"]["@r"]+"@1"),("trace",receipt["aliases"]["@r"]+"@1"),("observation",1),("semantic","cli-open","--seq",1),("round",1)):
             with self.subTest(command=args):cli(*args)

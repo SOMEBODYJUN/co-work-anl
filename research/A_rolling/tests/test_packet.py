@@ -15,6 +15,22 @@ sys.path.insert(0, str(ROOT))
 import knowledge as k
 import packet
 
+QUALITY={"strongest_judgment":"Fixture condition makes the outcome more likely","mechanism":"The condition changes the decision stage","decision_rule":"Check the condition before acting","ranked_competing_explanations":["Other fixture explanation"],"reversal_evidence":"Opposite fixture outcome under the condition","boundary":"Fixture only"}
+QUALITY_REPORT="""Fixture [src:TEST-A#text:0001]
+## Strongest judgment
+Fixture condition makes the outcome more likely.
+## Mechanism
+The condition changes the decision stage.
+## Decision rule
+Check the condition before acting.
+## Ranked competing explanations
+Other fixture explanation is secondary.
+## Reversal evidence
+Opposite fixture outcome changes the judgment.
+## Boundary
+Fixture only.
+"""
+
 
 class TestPacket(unittest.TestCase):
     def setUp(self):
@@ -112,8 +128,8 @@ class TestPacket(unittest.TestCase):
         self.assertIn("禁止把交付写入", context)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
-            "reports": [{"ref": "@paper", "title": "Synthetic report", "body": "Fixture [src:TEST-A#text:0001]"}],
-            "claims": [{"ref": "@claim", "summary": "Synthetic finding", "report": "@paper"}],
+            "reports": [{"ref": "@paper", "title": "Synthetic report", "body": QUALITY_REPORT}],
+            "claims": [{"ref": "@claim", "summary": "Fixture condition makes the outcome more likely", "report": "@paper", "quality": QUALITY}],
             "handoff": "Synthetic formal handoff",
         })
         _, formal_review_context = self.build(formal, "review", "formal")

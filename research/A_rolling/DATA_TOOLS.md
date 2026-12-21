@@ -247,6 +247,8 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
 
 新观点至少有非空 summary 并绑定 report。旧观点只写修改项，未写字段继承。报告修订后，若观点应采用该新版本，在该观点增量中明确写 `report` 为对应报告 ID；需要指定历史版本时用 `ID@版本`。仅增加支持材料且摘要仍准确时，新增观察并关联旧观点即可。
 
+新建或修订观点还必须在 decision 的 `quality` 中提供 `strongest_judgment`、`mechanism`、`decision_rule`、`ranked_competing_explanations`、`reversal_evidence` 和 `boundary`。对应报告必须按顺序包含 `Strongest judgment`、`Mechanism`、`Decision rule`、`Ranked competing explanations`、`Reversal evidence`、`Boundary` 六个段落。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。提交程序会拒绝缺少这些内容的新 Claim 和 Claim 修订。
+
 ### 观察、开放记录与关系
 
 observations 保存可复用事实、数值、陈述、条件、行为和有关推断；text 内用 `[src:块ID]` 保留来源。categories 关联类别，claims 可以关联零个或多个既有/本轮观点。观察 ID 由数据库分配，`observation` 查询使用实际数字 ID。

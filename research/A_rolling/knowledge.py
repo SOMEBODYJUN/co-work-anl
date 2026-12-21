@@ -16,6 +16,45 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 def require(ok, message):
     if not ok: raise ValueError(message)
+
+CLAIM_QUALITY_HEADINGS=(
+    "Strongest judgment",
+    "Mechanism",
+    "Decision rule",
+    "Ranked competing explanations",
+    "Reversal evidence",
+    "Boundary",
+)
+
+def validate_claim_quality(claim, report, report_seq):
+    """Require a directional, decision-usable report for new Claim revisions.
+
+    The old schema stores only title/summary/report_ref. Keep that schema, but
+    make the report-to-summary handoff explicit at commit time so a report with
+    useful cases cannot be reduced to a defensive summary silently.
+    """
+    quality=claim.get("quality")
+    require(isinstance(quality,dict),
+            "New or revised Claim needs quality fields: strongest_judgment, mechanism, decision_rule, ranked_competing_explanations, reversal_evidence, boundary")
+    for key in ("strongest_judgment","mechanism","decision_rule",
+                "ranked_competing_explanations","reversal_evidence","boundary"):
+        value=quality.get(key)
+        require(isinstance(value,(str,list,dict)) and bool(value),
+                "Claim quality field is empty: "+key)
+    require(report_seq is not None and report_seq>=0,
+            "Claim report must have a valid sequence")
+    for heading in CLAIM_QUALITY_HEADINGS:
+        pattern=r"(?im)^#{1,4}\s*"+re.escape(heading)+r"\s*$"
+        require(re.search(pattern,report),
+                "Claim report is missing required judgment section: "+heading)
+    judgment=str(quality["strongest_judgment"]).strip()
+    summary=str(claim.get("summary","")).strip()
+    require(judgment and summary,
+            "Claim summary and strongest_judgment must be non-empty")
+    # The summary is the index users read first. It must carry the judgment,
+    # rather than only point at a future verification task.
+    require(judgment[:12] in summary or summary[:12] in judgment,
+            "Claim summary must carry the report's strongest judgment")
 def records(c,q,a=()):
     return [dict(r) for r in c.execute(q,a)]
 def connect(db, write=False):
@@ -977,6 +1016,7 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             pending.append((rid,v,body));changes["reports"].append(f"{rid}@{v}")
         for rid,v,body in pending:
             evidence(c,"report",rid,v,body);dependencies(c,rid,v,body)
+        pending_reports={(rid,v):body for rid,v,body in pending}
         for x in claims:
             cid=resolve(x["ref"],aliases);old=head(c,"claims",cid)
             title=x.get("title",old["title"] if old else cid)
@@ -986,6 +1026,13 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             if "report" in x:rr=version(c,"reports",resolve_version_ref(x["report"],aliases))
             elif old:rr=version(c,"reports",f"{old['report_id']}@{old['report_version']}")
             else:raise ValueError("New claim needs a report: "+cid)
+            # Any new or revised Claim must be coupled to a fresh report that
+            # exposes the judgment and decision rule. Legacy rows remain
+            # readable, but future rewrites cannot silently preserve a weak
+            # summary while the report carries the real mechanism.
+            if old or x.get("ref","").startswith("@"):
+                report_body=pending_reports.get((rr["id"],rr["version"]),rr["body"])
+                validate_claim_quality(x,report_body,rr["seq"])
             v=old["version"]+1 if old else 1
             c.execute("INSERT INTO claims VALUES(?,?,?,?,?,?,?)",(cid,v,title,summary,rr["id"],rr["version"],seq))
             cc=x.get("categories")
