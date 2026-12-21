@@ -107,6 +107,34 @@ def validate_research_references(research_path: Path, db: Path) -> dict:
     return {"source_refs": len(source_refs), "report_refs": len(report_refs)}
 
 
+def validate_transfer_context(research_path: Path, repo: Path) -> dict:
+    """Require the Research handoff to name real, hash-matching transfer files."""
+    text = read_text(research_path)
+    line = next((x for x in text.splitlines() if x.lstrip().startswith("claim_transfer_context:")), "")
+    pairs = re.findall(r"path:\s*[\"']([^\"']+)[\"']\s*,\s*sha256:\s*[\"']([0-9a-f]{64})[\"']", line)
+    if not line:
+        return {"files": 0, "receipt": "absent (legacy artifact)"}
+    if not pairs:
+        raise ValueError("Research has an unparseable claim_transfer_context receipt")
+    if len(pairs) != 2:
+        raise ValueError("Research transfer context must contain exactly the 06 and 07 files")
+    errors = []
+    for raw_path, expected in pairs:
+        path = Path(raw_path)
+        path = path if path.is_absolute() else (repo / path)
+        if not path.is_file():
+            errors.append({"path": raw_path, "error": "missing"})
+            continue
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != expected:
+            errors.append({"path": raw_path, "expected": expected, "actual": actual})
+    if errors:
+        raise ValueError("Research transfer context has unresolved files: " + json.dumps(errors, ensure_ascii=False))
+    if line.count("full_text_passed: true") != 2:
+        raise ValueError("Research transfer context must record full_text_passed: true for both files")
+    return {"files": len(pairs)}
+
+
 def iter_input_files(run: Path) -> Iterable[Path]:
     input_dir = run / "input"
     if not input_dir.is_dir():
@@ -203,9 +231,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     research_artifact = run / "research.md"
     checkpoint_guard = None
     reference_guard = None
-    if stage in {"formal", "synthesis"} and research_artifact.is_file():
-        checkpoint_guard = validate_research_checkpoint_prefix(run)
-        reference_guard = validate_research_references(research_artifact, db)
+    transfer_guard = None
     if role == "review" and (
         not research_artifact.is_file() or not read_text(research_artifact).strip()
     ):
@@ -217,6 +243,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
             raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
         if research_text.count("<!-- research-complete -->") != 1:
             raise ValueError("Research must contain exactly one <!-- research-complete --> marker before Review dispatch")
+        reference_guard = validate_research_references(research_artifact, db)
+        transfer_guard = validate_transfer_context(research_artifact, repo)
 
     common_prompt = module_root / "prompts/common.md"
     role_prompt = prompt_path(stage, role, module_root)
@@ -376,6 +404,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                       "Research checkpoint guard metadata was not present for this packet; a fresh formal run should create research.checkpoint.json before dispatch."),
                      (f"Research reference guard: {json.dumps(reference_guard, ensure_ascii=False)}" if reference_guard else
                       "Research reference guard runs before Review dispatch."),
+                     (f"Research transfer guard: {json.dumps(transfer_guard, ensure_ascii=False)}" if transfer_guard else
+                      "Research transfer guard runs before Review dispatch."),
                      f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
                      "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。decision.json 的 kind/phase 若填写必须与本轮 input.json 一致，不能沿用上一轮或另一阶段的元数据。"])
 
@@ -417,6 +447,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "deferred_research_artifacts": deferred,
         "research_checkpoint_guard": checkpoint_guard,
         "research_reference_guard": reference_guard,
+        "research_transfer_guard": transfer_guard,
     }
     (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
