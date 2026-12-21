@@ -1,0 +1,595 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{2em}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,booktabs,enumitem,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\zer}{zer}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\argmin}{argmin}
+\DeclareMathOperator{\Proj}{P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\gph}{\operatorname{gph}}
+\newcommand{\dd}{\,\mathrm d}
+
+\title{Sharp Distance-Profile Certificates for Complete Proximal Steps}
+\author{Anonymous manuscript}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study one-step proximal geometry for complete proximal graph pairs. For a graph pair $x=y+\lambda v$ and a nonempty closed convex target set $S$, the squared distance along the affine line is encoded by
+\[
+q(\tau)=\operatorname{dist}(y+\tau v,S)^2/\|v\|^2,
+\qquad H(\tau)=q(\tau)-\tau^2.
+\]
+An exact secant decomposition separates the residual intercept, the signed active-anchor slope, and a nonnegative anchor-switching surplus. Under a strong-concavity condition on $H$, we solve the resulting one-dimensional extremal problem and obtain a sharp two-branch bound and piecewise strict-decrease threshold. The two branches are attained by finite-dimensional closed-convex distance profiles, with the ambient dimensions stated explicitly.
+
+The profile theorem is a conditional one-step result. It does not provide proximal coverage or an orbit theorem by itself. We therefore prove a separate upstream compiler for a skew-coupled nonconvex--nonconcave saddle operator. A degree homotopy establishes full resolvent coverage, identifies the complete zero set, and supplies a true residual bound for every proximal root. On one fixed parameter instance, the skew-aware step certificate is strictly less conservative than residual-only and angle-only certificates using the same graph oracle. A scalar complete-coverage example shows that critical distance convergence need not imply finite physical path length. A surplus-paid corollary makes a uniform lower bound on the concavity surplus improve the uncurved scalar certificate, and complete nonisolated families attain that bound. A planar convex-cone profile gives a strict improvement even at the same positive curvature parameter. A triangular nonisolated VI identifies the same surplus with tangential anchor displacement and gives an explicit initialization-dependent selection law, including a step that is not Fej\'er with respect to a chosen solution point. A finite-sensing formation application turns the same surplus into a position-drift and communication-branch certificate, with deterministic path, ring, and grid replays. The paper is deliberately limited to these one-step and compiled results. It does not claim a general nonmonotone PPA theory, a universal finite-length principle, or an ADMM/Douglas--Rachford theorem.
+\end{abstract}
+
+\noindent\textbf{Keywords:} proximal point method, nonmonotone variational inequalities, distance profile, metric subregularity, variational inequalities.
+
+\section{Introduction}\label{sec:intro}
+
+The proximal point algorithm (PPA) seeks a zero of a set-valued operator $F$ by selecting $y$ from
+\begin{equation}\label{eq:ppa}
+ x-y\in\lambda F(y),\qquad \lambda>0.
+\end{equation}
+For monotone operators, the classical identity relative to any $p\in\operatorname{zer}F$ is Fejér-like and the maximal monotonicity assumption supplies global solvability \cite{Martinet1970,Rockafellar1976,BauschkeCombettes2017}. Nonmonotone proximal steps behave differently. A step can move away from one zero while decreasing the distance to the zero set, and an orbit can have infinite physical length while still converging to a point. Existing analyses use several related but distinct certificates, including local inverse regularity and nonmonotone PPA variants \cite{Pennanen2002,IusemPennanenSvaiter2003}, cohypomonotonicity \cite{CombettesPennanen2004}, generalized monotonicity \cite{LukeTam2025}, preconditioned splitting conditions \cite{Evens2025}, and H\"older metric subregularity \cite{LiMordukhovich2012}.
+
+This paper isolates the geometric object shared by the residual and anchor sides of these estimates. Let $S\subset\HH$ be a nonempty closed set, let $(y,v)\in\operatorname{gph}F$ with $v\ne0$, and follow the affine line $y+\tau v$. The distance profile $q_{y,v}$ records the squared distance to $S$, while $H_{y,v}=q_{y,v}-\tau^2$ removes the proximal quadratic. The point is not a change of notation. The three quantities that had previously appeared as separate assumptions are values of one function:
+\begin{itemize}[leftmargin=2em]
+\item $H_{y,v}(0)=\operatorname{dist}(y,S)^2/\|v\|^2$ is the residual regularity intercept;
+\item $H'_{y,v,-}(\lambda)$ is the support slope generated by the nearest anchors at the proximal output $x=y+\lambda v$;
+\item $H_{y,v}(\lambda)-\lambda H'_{y,v,-}(\lambda)-H_{y,v}(0)$ is the concavity surplus, which equals the squared change of anchor measured from $y$.
+\end{itemize}
+The first two readings recover the usual scalar compensation estimates. The third reading is the term lost when one replaces the profile by a single supporting line. It is the same term that controls tangential projection drift for a closed convex zero set.
+
+Our contributions are fivefold.
+\begin{enumerate}[leftmargin=2.3em]
+\item We derive an exact secant--concavity identity for complete graph pairs.
+\item We solve the associated strongly-concave profile extremal problem and prove a sharp two-branch bound and piecewise threshold on finite-dimensional closed-convex distance profiles.
+\item We give a degree-based coverage-preserving compiler for a skew-coupled nonconvex--nonconcave saddle class and prove a strict same-oracle step-size improvement over the displayed residual-only and angle-only certificates, with the same operator, step, zero set, and complete graph oracle.
+\item We prove a surplus-paid rate corollary, attain it on a complete nonisolated linear VI family, and give a planar convex-cone profile that strictly improves both branches of Theorem~\ref{thm:sharp} at the same positive curvature parameter. In a triangular VI, we show that the same surplus is the tangential displacement energy behind a non-Fej\'er step relative to a selected zero and an explicit initialization-dependent selection law.
+\item We compile the profile into a finite-sensing formation-motion application. A work-ball, connected-graph test, and surplus-based drift budget select the connected implicit root among a second detached root, and deterministic path, ring, and grid replays exercise the certificate. Boundary examples show that profile geometry alone does not imply coverage or finite physical length.
+\end{enumerate}
+
+The profile theorem is a one-step result with explicit complete-fiber quantifiers. It does not replace resolvent coverage, a true residual error bound, or a physical lifting estimate. Those properties are established only for the compiled saddle and formation classes below.
+
+\section{Distance profiles and the exact common object}\label{sec:profile}
+
+For the sharpness and anchor statements, let $\HH=\mathbb R^d$ and let $S\subset\mathbb R^d$ be nonempty, closed, and convex. Write $d_S(z)=\operatorname{dist}(z,S)$. All bounds in the sharp theorem are pointwise for every output in the complete proximal fiber. For a general closed set, we use only the lower-envelope definition of $H$ and do not invoke a nearest point.
+For a fixed operator $F$ and $\lambda>0$, write
+\[J_\lambda(x):=\{y:x-y\in\lambda F(y)\}.\] A complete one-step statement on a set $U$ means that $J_\lambda(x)$ is nonempty for every $x\in U$ and that every $y\in J_\lambda(x)$ satisfies the displayed estimates. No favorable output is selected. For a set-valued operator, the true residual is $r_F(y)=\inf_{v\in F(y)}\|v\|$, which is kept distinct from the norm of the graph value used by one proximal edge.
+
+\begin{definition}[Distance profile]\label{def:profile}
+For $(y,v)\in\operatorname{gph}F$ with $v\ne0$, define
+\begin{equation}\label{eq:profile}
+ q(\tau)=\frac{d_S(y+\tau v)^2}{\|v\|^2},
+ \qquad H(\tau)=q(\tau)-\tau^2,\qquad \tau\in\mathbb R.
+\end{equation}
+For a proximal step $x=y+\lambda v$, set
+\[
+ a=d_S(y),\qquad t=d_S(x),\qquad s=\lambda\|v\|.
+\]
+\end{definition}
+
+\begin{lemma}[Concavity and conjugate representation]\label{lem:concavity}
+For every closed $S$, the function $H$ in \eqref{eq:profile} is finite and concave on $\mathbb R$, and $H(\tau)\ge-\tau^2$. If $f_S(z)=\frac12\|z\|^2+\iota_S(z)$, then
+\begin{equation}\label{eq:conjugate}
+ H(\tau)=\frac{\|y\|^2+2\tau\langle v,y\rangle-2f_S^*(y+\tau v)}{\|v\|^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding the distance gives
+\[
+ H(\tau)=\inf_{p\in S}\frac{\|y-p\|^2+2\tau\langle v,y-p\rangle}{\|v\|^2}.
+\]
+It is an infimum of affine functions and is therefore concave. Since $d_S^2\ge0$, $H\ge-\tau^2$. The conjugate identity follows from
+\[
+ f_S^*(z)=\sup_{p\in S}\left(\langle z,p\rangle-\frac12\|p\|^2\right)
+ =\frac12\|z\|^2-\frac12d_S(z)^2.
+\]
+\end{proof}
+
+\begin{proposition}[Exact secant and concavity decomposition]\label{prop:secant}
+Let $m=H'_-(\lambda)$, $\bar m=(H(\lambda)-H(0))/\lambda$, and
+\[
+ D=H(\lambda)-\lambda m-H(0)\ge0.
+\]
+Then
+\begin{align}
+ t^2-a^2&=\|v\|^2\lambda(\lambda+\bar m) \label{eq:secant}\\
+ &=s^2+\lambda\|v\|^2m+\|v\|^2D. \label{eq:decomp}
+\end{align}
+If $P_S(x)$ is nonempty and $p_x\in P_S(x)$ attains the left derivative, then
+\begin{equation}\label{eq:D-anchor}
+ \|v\|^2D=\|y-p_x\|^2-a^2.
+\end{equation}
+If $S$ is closed and convex, $p_y=P_S(y)$ is unique and
+\begin{equation}\label{eq:projection-drift}
+ \|v\|^2D\ge\|p_x-p_y\|^2.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The first identity is the definition of $q$ and $H$. The second follows by adding and subtracting $\lambda m$. Concavity gives $D\ge0$. For the derivative, the left derivative of an infimum of affine functions is the maximum of the active slopes, giving
+\[
+ m=\max_{p\in P_S(x)}\frac{2\langle v,y-p\rangle}{\|v\|^2}
+\]
+whenever the maximum is attained. Substitution and expansion yield \eqref{eq:D-anchor}. In the convex case, the projection variational inequality gives $\langle y-p_y,p_x-p_y\rangle\le0$, so
+\[
+ \|y-p_x\|^2-a^2
+ =\|p_x-p_y\|^2+2\langle y-p_y,p_y-p_x\rangle
+ \ge\|p_x-p_y\|^2.
+\]
+\end{proof}
+
+\begin{remark}
+Equation \eqref{eq:decomp} is a zero-loss identity. A residual error bound controls $H(0)$, a signed anchor condition controls $m$, and the term $D$ is the exact amount of energy returned by anchor switching. Dropping $D$ produces the familiar scalar estimates. Retaining it gives a common accounting for distance decrease and projection drift.
+\end{remark}
+
+\section{A sharp profile compensation theorem}\label{sec:sharp}
+
+We first state the result as a one-dimensional theorem. This separates the extremal calculation from any particular operator or algorithm.
+
+\begin{assumption}[Profile class]\label{ass:profile}
+Fix $\lambda>0$, $L>0$, $\sigma\ge0$, and $0\le\kappa<1$. Let $H:\mathbb R\to\mathbb R$ be finite and concave, let $Q=H(\lambda)+\lambda^2>0$, and assume
+\begin{equation}\label{eq:profile-assumptions}
+ H(\tau)+\kappa\tau^2\text{ is concave},\qquad H(\tau)\ge-\tau^2,\qquad H(0)\le\lambda^2L^2,
+\end{equation}
+and, with $m=H'_-(\lambda)$,
+\begin{equation}\label{eq:slope-budget}
+ m\ge-\frac{2\sigma Q}{\lambda}.
+\end{equation}
+When the profile comes from \eqref{eq:profile}, the first condition only needs to hold on $[0,\lambda]$ for the energy branch. The global root branch needs the corresponding support estimate up to the minimizing point of the supporting parabola.
+\end{assumption}
+
+Set $A=\sqrt{1-\kappa}$ and
+\begin{equation}\label{eq:branches}
+ b_{\sigma,\kappa}=\frac{A+\sqrt{A^2+4\sigma}}2,
+ \qquad e_{L,\kappa}(\sigma)=L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\end{equation}
+
+\begin{theorem}[Sharp two-branch profile compensation]\label{thm:sharp}
+Under Assumption~\ref{ass:profile}, assume additionally that the finite-dimensional closed-convex distance-profile class satisfying these conditions is nonempty. Every proximal profile satisfies
+\begin{equation}\label{eq:sharp-bound}
+ \sqrt{\frac{H(0)}{Q}}
+ \le \min\left\{L b_{\sigma,\kappa},e_{L,\kappa}(\sigma)\right\},
+\end{equation}
+whenever the right-hand side is at most one. The two branches are respectively the switching-anchor and energy branches. Over the generated finite-dimensional closed-convex profile class, the active branch is attainable in its corresponding parameter region, including the threshold where the ratio equals one. The energy-dominated equality construction uses an affine subspace in dimension at least three, while the root-dominated construction uses a planar cone. The theorem is one-step and contains no coverage or orbit conclusion.
+\end{theorem}
+\begin{proof}
+The strong concavity assumption gives the supporting-parabola estimate
+\begin{equation}\label{eq:support-parabola}
+ q(\tau)\le Q+(m+2\lambda)(\tau-\lambda)+A^2(\tau-\lambda)^2.
+\end{equation}
+At $\tau=0$, use \eqref{eq:slope-budget} and $Q=t^2/\|v\|^2$ to obtain
+\[
+ a^2+(1+\kappa)s^2\le(1+2\sigma)t^2.
+\]
+Since $a\le Ls$, this implies the energy branch in \eqref{eq:sharp-bound}.
+
+For the root branch, minimize the right-hand side of \eqref{eq:support-parabola} and use $q\ge0$. This gives
+\[
+ |m+2\lambda|\le2A\sqrt Q.
+\]
+Combining this inequality with \eqref{eq:slope-budget} and $s=\lambda\|v\|$ yields
+\[
+ s^2-Ats-\sigma t^2\le0.
+\]
+The positive root is $s\le b_{\sigma,\kappa}t$. Multiplying by $L$ gives the switching-anchor branch.
+
+For sharpness of the energy branch, take $S$ to be an affine subspace. Its distance profile is quadratic and can be chosen so that $H+\kappa\tau^2$ is affine, while the three quantities $H(0)$, $Q$, and $m$ attain the prescribed equalities. For the root branch, take a planar closed convex cone with two generating rays. The line $y+\tau v$ crosses the apex on the interval and the nearest anchor switches from one ray to the other. The two pieces of $q$ are quadratic with curvatures $A^2$ and the matching value at the switch. The resulting profile attains equality in the root estimate and satisfies the same slope budget. These constructions are contained in finite-dimensional Euclidean spaces and therefore are genuine distance profiles, not merely formal functions.
+\end{proof}
+
+For reference, the equality constructions can be written explicitly after the normalization $\lambda=1$. Put
+\[
+ z_R=\frac{2}{A+\sqrt{A^2+4\sigma}},\qquad
+ z_E=\sqrt{\frac{L^2+1+\kappa}{1+2\sigma}}.
+\]
+If $z_E\ge z_R$, take
+\[
+ q(\tau)=L^2+b\tau+A^2\tau^2,\qquad
+ b=z_E^2-L^2-A^2.
+\]
+The inequalities $|L-A|\le z_E\le L+A$ make this a nonnegative quadratic distance profile. An affine subspace in a three-dimensional Euclidean space realizes the prescribed tangential and normal components. If $z_R>z_E$, set $T=1-z_R/A$ and $c=L/T$. A planar cone with vertex $(T,0)$ and generating directions
+\[
+ (\sqrt{1-A^2},A),\qquad (-\sqrt{1-c^2},c)
+\]
+realizes the two quadratic pieces $q(\tau)=c^2(\tau-T)^2$ to the left of the vertex and $q(\tau)=A^2(\tau-T)^2$ to the right. The two pieces have matching value and slope at $T$, so $H+\kappa\tau^2$ is concave. These formulas also show directly that equality occurs at the shared values of $H(0)$, $Q$, and $m$.
+
+\begin{corollary}[Exact uniform threshold]\label{cor:threshold}
+For a nonempty admissible profile class, let $T_\kappa(L)$ be the largest defect budget for which every profile with shared $(L,\sigma)$ has strict distance decrease. Then
+\begin{equation}\label{eq:threshold}
+ T_\kappa(L)=
+ \begin{cases}
+ (1-L\sqrt{1-\kappa})/L^2,&0<L<\frac12\sqrt{1-\kappa},\\[2mm]
+ (1+\kappa)/(2L^2),&L\ge\frac12\sqrt{1-\kappa}.
+ \end{cases}
+\end{equation}
+The threshold is sharp in the profile class. A particular profile can still decrease strictly for a budget above this uniform threshold.
+\end{corollary}
+\begin{proof}
+The energy branch is less than one exactly when $\sigma<(1+\kappa)/(2L^2)$. The root branch is less than one exactly when $L<1/A$ and $\sigma<(1-LA)/L^2$. Comparing the two branches gives the crossing point $L=A/2$ and \eqref{eq:threshold}. Sharpness follows from Theorem~\ref{thm:sharp}.
+\end{proof}
+
+\begin{proposition}[The curvature surplus is the missing term]\label{prop:curvature}
+For a closed convex $S$, $q$ is convex and $2$-smooth along every line. Almost everywhere,
+\begin{equation}\label{eq:curvature-split}
+ 0\le\frac12q''(\tau)\le1,
+ \qquad -\frac12H''(\tau)+\frac12q''(\tau)=1.
+\end{equation}
+If $S$ is an affine subspace, then
+\[
+ -\frac12H''(\tau)=\frac{\|P_{T_S}v\|^2}{\|v\|^2},
+ \qquad \frac12q''(\tau)=\frac{\|P_{N_S}v\|^2}{\|v\|^2}.
+\]
+Thus the parameter $\kappa$ measures the portion of the line direction that is tangential to the zero set. For a smooth manifold, the same expression contains the usual shape-operator correction through the derivative of the nearest-point projection.
+\end{proposition}
+\begin{proof}
+For closed convex $S$, the squared distance is convex and has a 1-Lipschitz gradient after the factor $1/2$, so $q$ is convex and 2-smooth along the line. Since $H=q-\tau^2$, the identity in \eqref{eq:curvature-split} follows. For an affine subspace, $P_S(y+\tau v)$ is affine in $\tau$, and direct differentiation gives the two orthogonal projection ratios. For a $C^2$ manifold in a tubular neighborhood, differentiating the projection introduces the inverse shape operator, so the affine formula is not used without a curvature correction.
+\end{proof}
+
+
+
+\begin{proposition}[A certified surplus-paid energy gain]\label{prop:surplus-gain}
+Assume the profile class of Theorem~\ref{thm:sharp}. Let $U$ be a complete proximal domain, and suppose that for every $x\in U$ and every $y\in J_\lambda(x)$ with $v=(x-y)/\lambda\ne0$, the corresponding profile satisfies
+\[
+ D=H(\lambda)-\lambda H'_{-}(\lambda)-H(0)\ge\delta Q
+\]
+for some $0\le\delta\le1+2\sigma$. Then, for every such edge with $t>0$,
+\begin{equation}\label{eq:surplus-gain}
+ \sqrt{\frac{H(0)}{Q}}
+ \le L\sqrt{\frac{1+2\sigma-\delta}{1+L^2}},
+\end{equation}
+Denote the right-hand side by $S_\delta$.
+whenever the numerator is nonnegative. This is strictly smaller than the uncurved scalar energy branch $e_{L,0}(\sigma)$ whenever $\delta>0$. It is strictly smaller than the curvature-aware branch $e_{L,\kappa}(\sigma)$ under the exact additional condition
+\[
+ \delta>\frac{(1+2\sigma)\kappa}{1+\kappa+L^2}.
+\]
+\end{proposition}
+\begin{proof}
+The exact secant decomposition gives
+\[
+ t^2-a^2=s^2+\lambda\|v\|^2H'_{-}(\lambda)+\|v\|^2D
+ \ge s^2-(2\sigma-\delta)t^2.
+\]
+Thus $a^2+s^2\le(1+2\sigma-\delta)t^2$. Combining this with $a\le Ls$ proves \eqref{eq:surplus-gain}. Comparing its square with $e_{L,\kappa}(\sigma)^2$ gives the displayed condition.
+\end{proof}
+
+This proposition upgrades the surplus from an interpretation to a certifiable rate contribution. The comparison with $e_{L,0}$ is an uncurved baseline. It is separate from the curvature-aware branch and is not claimed to dominate that branch without the displayed condition. In the nonisolated witness $F(u,n)=(n,n)$ with $\lambda=1$, one has $L=1/\sqrt2$, $\sigma=0$, and $D/Q=1/4$. The surplus-paid bound gives the exact factor $1/2$, whereas discarding $D$ and using the uncurved baseline gives only $1/\sqrt3$.
+
+\begin{corollary}[Sharp affine nonisolated family]\label{cor:surplus-sharp}
+The surplus-paid estimate is attained by a complete nonisolated linear VI family. Let $\lambda=1$, choose $L>0$ and $c\in(0,1]$ with $\theta=1-c^2\ge Lc$, and set
+\[
+ S=\mathbb R\times\{0\},\qquad F(u,n)=(\gamma n,\mu n),\qquad
+ \mu=\frac cL,\quad \gamma=\frac{\sqrt\theta}{L}.
+\]
+For the graph output $y=(0,L)$, one has $\|v\|=1$, $a=L$, $t=L+c$, $\kappa=\theta$, $D=\theta$, and
+\[
+ Q=(L+c)^2,\qquad \delta=\frac{\theta}{(L+c)^2},\qquad
+ \sigma=\frac{\theta-Lc}{(L+c)^2}.
+\]
+Consequently both the surplus-paid bound and the curvature-aware branch attain the exact ratio
+\[
+ \frac{a}{t}=\frac{L}{L+c}.
+\]
+\end{corollary}
+\begin{proof}
+Here $v=(\sqrt\theta,c)$ and the profile is $H(\tau)=L^2+2Lc\tau-\theta\tau^2$. Substitution into the definitions gives the stated parameters and equality in both bounds.
+\end{proof}
+
+\begin{corollary}[Surplus enlarges the uncurved strict-decrease budget]\label{cor:surplus-budget}
+When $\kappa=0$ and the hypothesis of Proposition~\ref{prop:surplus-gain} holds uniformly, the surplus-paid branch is strictly below one whenever
+\[
+ \sigma<\frac{1}{2L^2}+\frac{\delta}{2}.
+\]
+Thus a uniform surplus margin $\delta$ enlarges the uncurved scalar defect budget by exactly $\delta/2$. For $\kappa>0$, the certified one-step factor is the minimum of this branch and the curvature-aware and switching-anchor branches in Theorem~\ref{thm:sharp}.
+\end{corollary}
+
+\begin{example}[Strict same-curvature cone witness]\label{ex:same-kappa-cone}
+The surplus-paid branch can be strictly better even when the positive curvature parameter is retained. Let $\lambda=1$, $y=(0,0)$, $v=(1,0)$, $T=1/5$, and let
+\[
+ S=(T,0)+\operatorname{cone}\left\{\left(-\frac{\sqrt7}{4},\frac34\right),
+ \left(\frac{\sqrt3}{2},\frac12\right)\right\}.
+\]
+Along the line $y+\tau v$, the normalized distance profile is
+\[
+ q(\tau)=
+ \begin{cases}
+ \frac{9}{16}(\tau-T)^2,&\tau<T,\\[2pt]
+ \frac14(\tau-T)^2,&\tau>T,
+ \end{cases}
+ \qquad H(\tau)=q(\tau)-\tau^2.
+\]
+It satisfies $H+\frac{7}{16}\tau^2$ concave. At $\lambda=1$,
+\[
+ L=\frac{3}{20},\quad Q=\frac4{25},\quad \kappa=\frac7{16},\quad
+ \sigma=5,\quad D=\frac{59}{80},\quad \delta=\frac{295}{64},
+\]
+and all profile inequalities used by Proposition~\ref{prop:surplus-gain} are equalities. The actual ratio is $a/t=3/8$, while
+\[
+ S_\delta=\frac38,\qquad
+ e_{L,\kappa}(\sigma)=\sqrt{\frac{99}{584}}>\frac38,\qquad
+ Lb_{\sigma,\kappa}=\frac{3(3+\sqrt{329})}{160}>\frac38.
+\]
+Thus the surplus-paid branch gives a strict improvement over both branches of Theorem~\ref{thm:sharp} at the same positive curvature parameter. This is a profile-level distance construction, not an assertion of a uniform operator theorem for every fixed-surplus subclass.
+\end{example}
+
+\section{A coverage-preserving compiler for a skew-coupled saddle class}\label{sec:compiler}
+
+The profile theorem is a one-step statement. This section supplies the missing upstream interface for one natural class. The compiler is stated for a single-valued operator, so a complete proximal fiber consists of all roots of one equation.
+
+Let $B\in\mathbb R^{n\times n}$ satisfy $\sigma_{\min}(B)\ge\beta>0$ and put
+\[
+ K=\begin{pmatrix}0&-B^{\mathsf T}\\ B&0\end{pmatrix},
+ \qquad D_0=\sqrt{\alpha^2+\beta^2}.
+\]
+For $w=(u,v)$ define
+\[
+ E(w)=(\nabla\phi_1(u),\nabla\phi_2(v)),
+ \qquad F(w)=(\alpha I+K)w+E(w),
+\]
+where $\phi_i\in C^1$ satisfy
+\begin{equation}\label{eq:compiler-assumptions}
+ \phi_i(z)\ge\phi_i(0)=0,
+ \qquad \|\nabla\phi_i(z)\|\le a\|z\|,
+ \qquad 0<\alpha<a<D_0.
+\end{equation}
+This is the saddle operator associated with a quadratically regularized bilinear coupling and two possibly nonconvex component perturbations.
+
+\begin{theorem}[Complete saddle compiler]\label{thm:compiler}
+Let $P=D_0^2-a^2>0$, fix $\lambda>0$, and let $0<r<1$. For every $x\in\mathbb R^{2n}$, the complete resolvent fiber
+\[
+ J_\lambda(x)=\{y:x-y\in\lambda F(y)\}
+\]
+is nonempty. Its zero set is $\operatorname{zer}F=\{0\}$. Every root satisfies
+\begin{equation}\label{eq:compiler-eb}
+ \|F(y)\|\ge(D_0-a)\|y\|,
+ \qquad
+ \|x\|\ge R(\lambda)\|y\|,
+ \quad R(\lambda)=\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-a\lambda.
+\end{equation}
+Consequently every root satisfies $\|y\|\le r\|x\|$ whenever $R(\lambda)\ge r^{-1}$. The smallest step certified by the joint skew estimate is
+\begin{equation}\label{eq:compiler-step}
+ \lambda_{\rm joint}(r)=
+ \frac{a/r-\alpha+\sqrt{(a/r-\alpha)^2+P(r^{-2}-1)}}{P}.
+\end{equation}
+If the gradients are $a$-Lipschitz, the fiber is a singleton.
+\end{theorem}
+\begin{proof}
+For $w\neq0$, skew symmetry gives
+\[
+ \| (\alpha I+K)w\|^2=\alpha^2\|w\|^2+\|Kw\|^2\ge D_0^2\|w\|^2.
+\]
+Thus $\|F(w)\|\ge(D_0-a)\|w\|$, which gives the residual bound and implies $\operatorname{zer}F=\{0\}$. To prove coverage for every input, define
+\[
+ G_t(w)=w+\lambda[(\alpha I+K)w+tE(w)],\qquad 0\le t\le1.
+\]
+For $w\neq0$,
+\[
+ \|G_t(w)\|\ge
+ \left(\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-t\lambda a\right)\|w\|>0.
+\]
+Fix $x$ and choose a radius $R$ so large that
+\[
+ \left(\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}-\lambda a\right)R>\|x\|.
+\]
+Then $G_t(w)-x$ has no zero on the boundary of the ball $B_R$, uniformly in $t$. The degree of $G_0-x$ is the nonzero degree of an invertible affine map. Homotopy invariance therefore gives $\deg(G_1-x,B_R,0)\ne0$, so $G_1(w)=x$ has a solution. Since $x$ was arbitrary, the complete resolvent is covered.
+
+For a proximal root, $x=[(1+\alpha\lambda)I+\lambda K]y+\lambda E(y)$. The reverse triangle inequality and the first display give the second estimate in \eqref{eq:compiler-eb}. Solving $R(\lambda)\ge r^{-1}$ gives \eqref{eq:compiler-step}. If $E$ is $a$-Lipschitz, the fixed-point map obtained by multiplying the proximal equation by $[(1+\alpha\lambda)I+\lambda K]^{-1}$ has Lipschitz constant at most $\lambda a/\sqrt{(1+\alpha\lambda)^2+\beta^2\lambda^2}<1$, which proves uniqueness.
+\end{proof}
+
+For every nonstationary compiler edge, the target is $S=\{0\}$ and the distance profile is affine. Writing $g(w)=\langle F(w),w\rangle/\|w\|^2$ and $v=F(w)$ gives
+\begin{equation}\label{eq:compiler-profile}
+ q_{w,v}(\tau)=\tau^2+\frac{1+2g(w)\tau}{\|F(w)\|^2/\|w\|^2},
+ \qquad
+ H_{w,v}(\tau)=\frac{1+2g(w)\tau}{\|F(w)\|^2/\|w\|^2}.
+\end{equation}
+Thus the compiler supplies complete coverage and true residual data, while the profile records the signed skew-aware slope on every complete graph edge. The two roles are separate. The profile theorem does not supply the degree argument, and the degree argument does not replace the sharp profile calculation.
+
+\section{A strict same-oracle comparison}\label{sec:comparison}
+
+We compare three certificates on the same operator class, with the same $F$, the same $\lambda$, the same complete graph oracle, and the same target ratio $r$. Let
+\[
+ L=(D_0-a)^{-1},
+ \qquad
+ \theta=\frac{a\beta-\alpha\sqrt P}{D_0^2}.
+\]
+The residual-only certificate uses $\|F(y)\|\ge L^{-1}\|y\|$ and gives
+\[
+ \lambda_{\rm res}(r)=L(1+r^{-1}).
+\]
+The angle-only certificate uses
+$\langle F(y),y\rangle\ge-\theta\|F(y)\|\|y\|$ together with the same residual bound. For $u=\lambda\|F(y)\|/\|y\|\ge\lambda/L$, the proximal identity gives $\|x\|^2/\|y\|^2\ge1-2\theta u+u^2$. When $\lambda/L\ge\theta$, this quadratic is increasing on the admissible range, and solving the target inequality gives
+\[
+ \lambda_{\rm ang}(r)=L\left(\theta+\sqrt{\theta^2+r^{-2}-1}\right).
+\]
+The joint certificate is \eqref{eq:compiler-step} and retains the skew block before applying a scalar lower bound.
+
+At
+\[
+ (\alpha,a,\beta,r)=(1,5,7,1/2),
+\]
+we have $D_0=5\sqrt2$, $P=25$, $L=(1+\sqrt2)/5$, and $\theta=3/5$. Direct substitution gives
+\begin{equation}\label{eq:strict-comparison}
+ \lambda_{\rm joint}=\frac{9+2\sqrt{39}}{25}\approx0.859600,
+ \qquad
+ \lambda_{\rm ang}\approx1.174771,
+ \qquad
+ \lambda_{\rm res}\approx1.448528.
+\end{equation}
+Therefore
+\[
+ \lambda_{\rm joint}<\lambda_{\rm ang}<\lambda_{\rm res}.
+\]
+This is a theorem-level strict improvement over the two displayed scalar certificates for one complete, globally covered operator class. It is an information comparison, rather than a claim that every model-specific spectral proof is weaker.
+
+The class contains explicit nonconvex--nonconcave examples. For $\omega>0$, take
+\[
+ \phi_i^{(\omega)}(z)=a\omega^{-1}\left(1-\cos(\omega\|z\|^2/2)\right).
+\]
+Then $\|\nabla\phi_i^{(\omega)}(z)\|\le a\|z\|$, while negative curvature below $-\alpha$ occurs on suitable level sets. The compiler remains valid for the complete graph and every proximal root. The oscillatory family is used only to show that the residual and angle constants cannot be improved uniformly from the stated component information.
+
+\section{Boundary examples}\label{sec:boundary}
+
+The preceding compiler makes explicit which conclusions come from the raw model. The profile theorem alone cannot replace those gates. First, if $F(y)=-y/\lambda$ then $I+\lambda F=0$. Nonzero inputs have no proximal root, while the zero input has an entire space of roots. A one-step profile calculation cannot imply coverage.
+
+Second, a critical profile need not imply finite physical length. Let $\lambda=1$, $c>0$, and
+\[
+ F(y)=-2y-cy|y|,\qquad S=\{0\}.
+\]
+The map $x=y+F(y)=-y-cy|y|$ is a bijection of $\mathbb R$, so the complete resolvent is globally single-valued. If $t_k=|x^k|$, then
+\[
+ t_{k+1}+ct_{k+1}^2=t_k,
+ \qquad
+ t_k\sim\frac1{ck}.
+\]
+The signs alternate, and
+\[
+ |x^{k+1}-x^k|=t_{k+1}+t_k\sim\frac2{ck},
+\]
+so the physical path length diverges although $x^k\to0$. This is a boundary example for the scope of the profile theorem. It does not contradict the one-step distance estimate.
+
+\section{A nonlinear skew-coupled VI with an exact resolvent rate}\label{sec:nonlinear-vi}
+
+The previous compiler is a uniform raw class. We now give a concrete nonlinear VI in which the complete resolvent and the profile are both directly computable. Let $R\in\mathbb R^{2\times2}$ be the quarter-turn matrix, $R^{\mathsf T}=-R$, and define
+\begin{equation}\label{eq:nonlinear-vi}
+ F(z)=\bigl(\mu+\beta\|z\|^2\bigr)z+\gamma Rz,
+ \qquad \mu,\beta,\gamma>0.
+\end{equation}
+This is the VI operator generated by a quartic regularizer and a skew bilinear coupling. Its zero set is $S=\{0\}$.
+
+\begin{proposition}[Complete nonlinear resolvent and exact profile rate]\label{prop:nonlinear-vi}
+For every $x\in\mathbb R^2$ and every $\lambda>0$, the proximal equation $x=y+\lambda F(y)$ has a unique solution. If $r=\|y\|$ and $g=\mu+\beta r^2$, then
+\begin{equation}\label{eq:radial-resolvent}
+ \|x\|=r\sqrt{(1+\lambda g)^2+(\lambda\gamma)^2},
+ \qquad
+ y=\frac{(1+\lambda g)I-\lambda\gamma R}{(1+\lambda g)^2+(\lambda\gamma)^2}x.
+\end{equation}
+Every nonzero graph edge has the exact affine profile
+\begin{equation}\label{eq:nonlinear-profile}
+ H_{y,F(y)}(\tau)=
+ \frac{1+2g\tau}{g^2+\gamma^2}.
+\end{equation}
+The complete resolvent satisfies the sharp uniform rate
+\begin{equation}\label{eq:rho-h}
+ \|J_{\lambda F}x\|\le\rho_H\|x\|,
+ \qquad
+ \rho_H=\frac1{\sqrt{(1+\lambda\mu)^2+(\lambda\gamma)^2}}.
+\end{equation}
+For the same operator, the standard scalar strong-monotonicity certificate gives only
+\begin{equation}\label{eq:rho-sc}
+ \|J_{\lambda F}x\|\le\rho_{\rm sc}\|x\|,
+ \qquad
+ \rho_{\rm sc}=\frac1{1+\lambda\mu}.
+\end{equation}
+Thus $\rho_H<\rho_{\rm sc}$ whenever $\gamma>0$. The inequality is sharp over the stated parameter class as $\|y\|\downarrow0$.
+\end{proposition}
+\begin{proof}
+The map $r\mapsto r\sqrt{(1+\lambda(\mu+\beta r^2))^2+(\lambda\gamma)^2}$ is continuous, strictly increasing from zero to infinity. This proves existence and uniqueness of the radius, and rotation invariance gives \eqref{eq:radial-resolvent}. Expanding $\|y+\tau F(y)\|^2$ and using $\langle y,Ry\rangle=0$ gives \eqref{eq:nonlinear-profile}. Since $g\ge\mu$, the ratio in \eqref{eq:radial-resolvent} is at most $\rho_H$, with equality in the limit $r\downarrow0$. Strong monotonicity follows from the strong convexity of $\mu\|z\|^2/2+\beta\|z\|^4/4$, and the usual scalar resolvent estimate gives \eqref{eq:rho-sc}. The strict inequality follows directly from $\gamma>0$.
+\end{proof}
+
+The comparison in Proposition~\ref{prop:nonlinear-vi} keeps the same $F$, $\lambda$, zero set, complete graph oracle, and root quantifier. The improvement is attributed to the skew-aware compiler identity, not to the abstract two-branch theorem alone. For
+\[
+ (\mu,\beta,\gamma,\lambda)=(1,1,3,1/2),
+\]
+we obtain
+\[
+ \rho_H=0.4714045208\ldots,
+ \qquad \rho_{\rm sc}=0.6666666667\ldots.
+\]
+Starting from $\|x^0\|=2$ and targeting $10^{-8}$, the two certified iteration counts are $26$ and $48$, respectively. This is a certificate comparison, not a claim that a model-specific spectral proof cannot recover the exact rate.
+
+
+\section{A nontrivial zero set where profile curvature is active}\label{sec:curved-zero}
+
+The preceding nonlinear VI has an isolated zero and an affine profile. The next example keeps the full proximal fiber explicit but has a nonisolated zero set and nonzero profile curvature. Let
+\[
+ X=\mathbb R\times\mathbb R,
+ \qquad F(u,n)=(\gamma n,\mu n),
+ \qquad S=\mathbb R\times\{0\},
+\]
+with $\mu,\gamma>0$. For every $\lambda>0$, the complete proximal map is
+\[
+ J_\lambda(x_1,x_2)=\left(x_1-\frac{\lambda\gamma}{1+\lambda\mu}x_2,
+ \frac{x_2}{1+\lambda\mu}\right).
+\]
+Thus every input has a unique root and the distance to $S$ contracts by the exact factor $(1+\lambda\mu)^{-1}$.
+
+For a nonzero graph edge with output $(u,n)$, the profile is
+\begin{equation}\label{eq:nontrivial-profile}
+ q(\tau)=\frac{(1+\mu\tau)^2}{\mu^2+\gamma^2},
+ \qquad
+ H(\tau)=\frac{1+2\mu\tau-\gamma^2\tau^2}{\mu^2+\gamma^2},
+ \qquad
+ -\frac12H''=\frac{\gamma^2}{\mu^2+\gamma^2}.
+\end{equation}
+The curvature term is therefore positive and comes entirely from tangential motion along the nonisolated solution set. At $(\mu,\gamma,\lambda)=(1,1,1)$, one has $L=1/\sqrt2$, $\sigma=0$, and the curvature-aware energy branch of Theorem~\ref{thm:sharp} gives the exact factor $1/2$. Suppressing the profile curvature by forcing $\kappa=0$ gives only $1/\sqrt3$. This is a strict, nontrivial-zero-set witness that the curvature parameter is part of the certificate's information content rather than a relabeling of the scalar residual constant.
+
+
+\subsection{A triangular family with an explicit selection law}
+
+The nonisolated witness extends to a triangular family. Let $U=\mathbb R^p$, $V=\mathbb R^q$, $B\in\mathbb R^{p\times q}$, $K^{\mathsf T}=-K$, and
+\[
+ G(z)=(\mu I+K)z+\beta\|z\|^2z,
+ \qquad F(u,z)=(Bz,G(z)),
+ \qquad S=U\times\{0\}.
+\]
+Assume $\mu>0$ and $\|Kz\|\ge\gamma\|z\|$. The normal equation $z=\widehat z+\lambda G(\widehat z)$ is strongly monotone and coercive, hence has a unique solution for every $z$. The tangential component is then $\widehat u=u-\lambda B\widehat z$. Every complete proximal orbit therefore satisfies
+\[
+ \|z^{k+1}\|\le\rho_\lambda\|z^k\|,
+ \qquad
+ \rho_\lambda=\big((1+\lambda\mu)^2+\lambda^2\gamma^2\big)^{-1/2},
+\]
+and converges to one point $(u^\infty,0)\in S$ with the explicit selection law
+\[
+ u^\infty=u^0-\lambda B\sum_{j\ge1}z^j.
+\]
+
+For a nonstationary edge $y=(\widehat u,\widehat z)$, $v=F(y)$, the profile relative to $S$ is
+\[
+ H_y(\tau)=
+ \frac{\|\widehat z\|^2+2\tau\langle\widehat z,G(\widehat z)\rangle
+       -\tau^2\|B\widehat z\|^2}{\|F(y)\|^2},
+\]
+so
+\[
+ \|F(y)\|^2D_y=\lambda^2\|B\widehat z\|^2
+ =\|P_Sx-P_Sy\|^2.
+\]
+The anchor surplus is therefore exactly the tangential displacement energy. When $\beta=0$ and $C=\mu I+K$ is invertible, summing the linear normal orbit gives $u^\infty=u^0-BC^{-1}z^0$, which is independent of $\lambda$ and generally differs from $P_Sx^0$. In the scalar instance $F(u,z)=(z,z)$, $\lambda=1$, the step $(0,1)\mapsto(-1/2,1/2)$ increases squared distance to the solution point $(1,0)$ from $2$ to $5/2$, while the distance to $S$ contracts by one half and the orbit converges to $(-1,0)$. This orbit is not Fej\'er with respect to the whole solution set: for the fixed solution $(1,0)$, the first step increases the squared distance while $\operatorname{dist}(x^k,S)$ contracts. In the linear case, the displayed selection law is an explicit initialization-dependent limit formula. Its proof uses the normal profile contraction and the exact surplus identity.
+
+\input{formation_application.tex}
+
+\section{Relation to prior work and limitations}\label{sec:discussion}
+
+Classical maximal-monotone PPA, cohypomonotone and hypomonotone proximal methods, metric-subregular error-bound analyses, submonotone PPA, and KL or quasi-Fejer arguments already provide broad convergence mechanisms \cite{Rockafellar1976,CombettesPennanen2004,LiMordukhovich2012,LukeTam2025,Evens2025,AttouchBolteSvaiter2013}. The present claim is narrower. The distance-profile theorem solves a sharp two-branch one-step extremal problem under explicit complete-fiber assumptions. The saddle compiler supplies coverage and true residual bounds for one source class. The nonlinear skew-coupled VI gives a directly solvable complete model in which the same-oracle comparison can be evaluated exactly.
+
+The paper does not claim a general nonmonotone PPA theory. The profile theorem does not establish resolvent coverage, a global orbit theorem, automatic stopping rules, or physical lifting. The saddle compiler is finite-dimensional and tied to its stated class. The formation application is a deterministic finite-sensing model validation. Its detached root has zero proximal-equation residual but generally nonzero true operator residual, and the reported replays are not hardware experiments. Moving metrics, arbitrary curved tubes, nonconvex target sets, ADMM, Douglas--Rachford, and topology are outside the theorem. The comparison in \eqref{eq:strict-comparison} is against the displayed residual-only and angle-only certificates. It does not claim superiority over every model-specific analysis that retains the full operator matrix.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The distance profile gives an exact one-step accounting of the residual intercept, active anchor slope, and anchor-switching surplus. Under a strong-concavity condition, its two-branch compensation bound and piecewise threshold are sharp on finite-dimensional closed-convex distance profiles. A separate degree-based compiler establishes complete coverage and true residual control for a skew-coupled saddle class. A nonlinear skew-coupled VI then gives an exact complete-resolvent rate and a strict same-oracle improvement over residual-only and scalar strong-monotonicity certificates on an explicit parameter instance. A separate nonisolated-zero-set witness makes the curvature term active and attains the displayed surplus-paid factor. The finite-sensing formation application turns the surplus into a physical position-drift budget and uses a work-ball/connected-graph test to reject a detached implicit root, with deterministic path, ring, and grid replays. Sharpness is asserted for the stated profile class, not for every fixed-surplus subclass.
+
+The boundary examples show why these conclusions must remain separated. Profile geometry alone does not provide coverage, and critical distance convergence does not imply finite physical path length. Broader nonmonotone algorithms require new upstream compilers with their own complete-fiber and lifting proofs.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
