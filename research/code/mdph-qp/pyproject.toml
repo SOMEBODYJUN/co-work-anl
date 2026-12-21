@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdph-qp"
+version = "0.1.0.dev0"
+description = "Metric distance profile experiments for large convex quadratic programs"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.13", "qdldl>=0.1.8"]
+
+[project.optional-dependencies]
+test = ["pytest>=8","psutil>=5","osqp>=1.0","scs>=3.2","highspy>=1.13","clarabel>=0.11","cvxpy>=1.10,<1.11","pybind11>=2.13"]
+
+[tool.setuptools]
+packages = ["mdph_qp"]

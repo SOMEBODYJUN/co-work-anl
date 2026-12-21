@@ -1,0 +1,19 @@
+# Place at .github/workflows/ci.yml in an independent repository.
+name: qp-check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-tested.txt && python -m pip install .
+      - run: python tools/build_profile.py
+      - run: python -m pytest -q
+      - run: cd /tmp && python -c "from mdph_qp import Solver"
+      - run: python -m benchmarks.run --cases p:500 --tols 1e-4 --names mdph-cert osqp --out results/ci.jsonl
+      - run: python -c "import json; r=list(map(json.loads,open('results/ci.jsonl'))); assert len(r)==2 and all(x['passed'] for x in r)"

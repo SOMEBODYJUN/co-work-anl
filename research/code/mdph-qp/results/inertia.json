@@ -1,0 +1,115 @@
+{
+  "n": 6000,
+  "seed": 714,
+  "positive_rank": 12,
+  "negative_update_rank": 2,
+  "equalities": 8,
+  "osqp_tolerance": 1e-10,
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "osqp": "1.1.3"
+  },
+  "cases": [
+    {
+      "case": "normal",
+      "route": "convex",
+      "negative_rayleigh": -0.02000000000001913,
+      "full_max": 1.02000000000002,
+      "tangent_max": 4.7411581187462616e-29,
+      "analysis_s": 0.0034940170000936632,
+      "mdph": {
+        "status": "solved",
+        "calls": 210,
+        "over2": 0,
+        "original_kkt": {
+          "primal_inf": 1.4708368011660592e-10,
+          "stationarity_inf": 2.089051533756686e-12,
+          "box_normal_inf": 1.4708368011660592e-10,
+          "complementarity_inf": 6.039267363133698e-14
+        },
+        "original_objective": -0.0002443190862553219,
+        "max_holdings_diff": 1.4708402682228886e-10
+      },
+      "variables": 12014,
+      "constraints": 12022,
+      "P_triu_nnz": 6015,
+      "A_nnz": 125264,
+      "lift_s": 0.009748567999963598,
+      "setup_s": 0.030323085999953037,
+      "solve_s": 0.1778388040000891,
+      "status": "solved",
+      "iterations": 225,
+      "original_kkt": {
+        "primal_inf": 2.9976021664879227e-15,
+        "stationarity_inf": 1.753805434212552e-15,
+        "box_normal_inf": 1.5277229130615776e-15,
+        "complementarity_inf": 8.424200603645225e-19
+      },
+      "objective": -0.00024431907586311413,
+      "objective_mismatch": 2.8796409701215e-16,
+      "lower_active": 1107,
+      "upper_active": 101
+    },
+    {
+      "case": "mixed",
+      "route": "convex",
+      "negative_rayleigh": -0.019999999999998037,
+      "full_max": 1.019999999999998,
+      "tangent_max": 0.2039999999999994,
+      "analysis_s": 0.0023399880000170015,
+      "mdph": {
+        "status": "solved",
+        "calls": 220,
+        "over2": 0,
+        "original_kkt": {
+          "primal_inf": 1.6455138084368608e-10,
+          "stationarity_inf": 5.048033117818068e-13,
+          "box_normal_inf": 1.7516855717672475e-10,
+          "complementarity_inf": 5.776254838374113e-14
+        },
+        "original_objective": -0.00023914838724846892,
+        "max_holdings_diff": 1.751678038730553e-10
+      },
+      "variables": 12014,
+      "constraints": 12022,
+      "P_triu_nnz": 6015,
+      "A_nnz": 125264,
+      "lift_s": 0.008088673999964158,
+      "setup_s": 0.03292281500000627,
+      "solve_s": 0.35084368200000426,
+      "status": "solved",
+      "iterations": 450,
+      "original_kkt": {
+        "primal_inf": 2.886579864025407e-15,
+        "stationarity_inf": 1.5673700943900915e-15,
+        "box_normal_inf": 1.376611498404845e-15,
+        "complementarity_inf": 6.532853936860554e-19
+      },
+      "objective": -0.00023914837504008098,
+      "objective_mismatch": 2.894819800536297e-16,
+      "lower_active": 1274,
+      "upper_active": 172
+    },
+    {
+      "case": "tangent",
+      "route": "tangent_negative",
+      "negative_rayleigh": -0.02000000000000292,
+      "full_max": 1.020000000000003,
+      "tangent_max": 1.020000000000003,
+      "analysis_s": 0.0014865809999946578,
+      "stationary_kkt": {
+        "primal_inf": 1.9984014443252818e-15,
+        "stationarity_inf": 0.0,
+        "box_normal_inf": 0.0,
+        "complementarity_inf": 0.0
+      },
+      "witness_tangency_inf": 4.996003610813204e-16,
+      "witness_curvature": -0.019999999999999178,
+      "step": 0.00272163424848168,
+      "objective_change": -7.407292982468166e-08,
+      "next_primal_inf": 4.163336342344337e-17
+    }
+  ]
+}
