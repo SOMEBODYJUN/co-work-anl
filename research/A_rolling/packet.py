@@ -131,7 +131,7 @@ def validate_research_literal_newlines(research_path: Path) -> dict:
 def validate_transfer_context(research_path: Path, repo: Path) -> dict:
     """Require the Research handoff to name real, hash-matching transfer files."""
     text = read_text(research_path)
-    line = next((x for x in text.splitlines() if x.lstrip().startswith("claim_transfer_context:")), "")
+    line = next((x for x in text.splitlines() if "claim_transfer_context:" in x), "")
     pairs = re.findall(r"path:\s*[\"']([^\"']+)[\"']\s*,\s*sha256:\s*[\"']([0-9a-f]{64})[\"']", line)
     if not line:
         return {"files": 0, "receipt": "absent (legacy artifact)"}
