@@ -132,7 +132,11 @@ def validate_transfer_context(research_path: Path, repo: Path) -> dict:
     """Require the Research handoff to name real, hash-matching transfer files."""
     text = read_text(research_path)
     line = next((x for x in text.splitlines() if "claim_transfer_context" in x), "")
-    pairs = re.findall(r"path:\s*[\"']([^\"']+)[\"']\s*,\s*sha256:\s*[\"']([0-9a-f]{64})[\"']", line)
+    pairs = re.findall(
+        r"[\"']?path[\"']?\s*:\s*[\"']([^\"']+)[\"']\s*,\s*"
+        r"[\"']?sha256[\"']?\s*:\s*[\"']([0-9a-f]{64})[\"']",
+        line,
+    )
     if not line:
         return {"files": 0, "receipt": "absent (legacy artifact)"}
     if not pairs:
@@ -151,7 +155,8 @@ def validate_transfer_context(research_path: Path, repo: Path) -> dict:
             errors.append({"path": raw_path, "expected": expected, "actual": actual})
     if errors:
         raise ValueError("Research transfer context has unresolved files: " + json.dumps(errors, ensure_ascii=False))
-    if line.count("full_text_passed: true") != 2:
+    full_text_flags = re.findall(r"[\"\']?full_text_passed[\"\']?\s*:\s*true", line, flags=re.IGNORECASE)
+    if len(full_text_flags) != 2:
         raise ValueError("Research transfer context must record full_text_passed: true for both files")
     return {"files": len(pairs)}
 

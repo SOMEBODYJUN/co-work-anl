@@ -314,6 +314,24 @@ class TestPacket(unittest.TestCase):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())
 
+    def test_transfer_context_accepts_fullwidth_colon_and_quoted_keys(self):
+        run = self.prepare_pilot("formal-transfer-fullwidth-quoted")
+        inputs = k.load(run / "input.json")
+        inputs["kind"] = "article"
+        inputs["base"] = 0
+        k.save(run / "input.json", inputs)
+        six = self.repo / "research/knowledge_transfer/06_现实推断操作.md"
+        seven = self.repo / "research/knowledge_transfer/07_Claim判断传承.md"
+        import hashlib
+        receipt = (
+            "claim_transfer_context：[{\"path\":\"research/knowledge_transfer/06_现实推断操作.md\","
+            f"\"sha256\":\"{hashlib.sha256(six.read_bytes()).hexdigest()}\",\"full_text_passed\":true}},"
+            "{\"path\":\"research/knowledge_transfer/07_Claim判断传承.md\","
+            f"\"sha256\":\"{hashlib.sha256(seven.read_bytes()).hexdigest()}\",\"full_text_passed\":true}}]"
+        )
+        (run / "research.md").write_text("# checkpoint\nBody\n" + receipt + "\n<!-- research-complete -->\n", encoding="utf-8")
+        self.assertEqual(packet.validate_transfer_context(run / "research.md", self.repo), {"files": 2})
+
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()
         with self.assertRaisesRegex(FileNotFoundError, "provide --db"):

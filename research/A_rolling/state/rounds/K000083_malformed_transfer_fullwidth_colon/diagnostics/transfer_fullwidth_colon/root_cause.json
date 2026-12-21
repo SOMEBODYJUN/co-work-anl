@@ -1,0 +1,18 @@
+{
+  "round": "K000083",
+  "type": "transfer_context_parser_mismatch",
+  "status": "stopped_before_review_and_commit",
+  "artifact": "research.md",
+  "observed": {
+    "raw_transfer_line": "claim_transfer_context：[...]",
+    "parser_result": {"files": 0, "receipt": "absent (legacy artifact)"},
+    "actual": "The Research seat supplied two relative 06/07 paths with matching SHA and full_text_passed=true, but used a full-width colon after claim_transfer_context."
+  },
+  "root_cause": "validate_transfer_context only searched for the ASCII claim_transfer_context colon and silently classified the formal receipt as absent instead of rejecting the malformed syntax.",
+  "impact": "The new formal Research handoff did not receive a positive transfer guard. Review and commit must not proceed.",
+  "fix_required": [
+    "Parse both ASCII and full-width colon delimiters for claim_transfer_context.",
+    "Add a regression test requiring a formal full-width-colon receipt to parse and verify exactly two files.",
+    "Avoid treating a formal article's malformed transfer line as legacy success. Cleanly re-prepare K83 from committed K82 after the fix."
+  ]
+}
