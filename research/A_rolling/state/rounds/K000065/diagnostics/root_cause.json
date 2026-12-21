@@ -1,0 +1,44 @@
+{
+  "seq": 65,
+  "thread": "WE-20251518B0",
+  "seat": "/root/main_70_runner/k65_research",
+  "status": "stopped_before_research",
+  "reason": "Research seat remained at Main bootstrap with no staged append for approximately 150 seconds, then was interrupted. No Review or commit occurred. Evidence preserved.",
+  "cwd": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "packet_role": "research",
+  "packet_stage": "formal",
+  "packet_phase": "standard",
+  "packet_sha256": "9fb273ebfe13390db80a2c64bcd607a8817321559532fd1bda46f765f36b184d",
+  "bootstrap": {
+    "file": "research/A_rolling/state/rounds/K000065/diagnostics/first_attempt_bootstrap_research.md",
+    "bytes": 228,
+    "sha256": "348a4635a3f0e6cedbcf00d7709488e1f0174396cd3c881f8bd0e322f2115628"
+  },
+  "packet_context": {
+    "file": "research/A_rolling/state/rounds/K000065/diagnostics/first_attempt_packet_context.md",
+    "bytes": 43842,
+    "sha256": "9fb273ebfe13390db80a2c64bcd607a8817321559532fd1bda46f765f36b184d"
+  },
+  "packet_manifest": {
+    "file": "research/A_rolling/state/rounds/K000065/diagnostics/first_attempt_packet_manifest.json",
+    "bytes": 18842,
+    "sha256": "8b7fa285d89598a4a442d96db9cb94e42527610c84a80a9febf93426f523993b"
+  },
+  "packet_log": {
+    "file": "research/A_rolling/state/rounds/K000065/diagnostics/first_attempt_packet.log",
+    "bytes": 18842,
+    "sha256": "8b7fa285d89598a4a442d96db9cb94e42527610c84a80a9febf93426f523993b"
+  },
+  "marker_counts": {
+    "research_in_progress": 1,
+    "research_complete": 0
+  },
+  "observed_timeline": [
+    "prepare-round/bootstrap created research.md 228B with one in-progress marker",
+    "Research seat dispatched with fork_turns=none",
+    "~150s watchdog observed no staged append or other root output",
+    "seat interrupted before Review"
+  ],
+  "permanent_fix": "Retain bootstrap and append-only marker-preserving writes. Investigate seat startup/dispatch failure before fresh retry. Do not treat bootstrap as research result.",
+  "recorded_utc": "2026-12-20T23:52:22.583345+00:00"
+}
