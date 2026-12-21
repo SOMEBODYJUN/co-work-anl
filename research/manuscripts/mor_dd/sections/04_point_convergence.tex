@@ -9,7 +9,7 @@ Let
 The function $g_R$ is nondecreasing. The condition $g_R(u)>0$ for every $u>0$ allows the margin to converge to zero at the solution set.
 
 \begin{theorem}\label{thm:convex-point}
-Assume that $S$ is closed and convex, $J_\lambda(x)\ne\varnothing$ for every $x\in\HH$, and that Assumption~\ref{ass:linear} holds for the full fibre $\mathcal J(x)=J_\lambda(x)$ with a finite function $\Phi:[0,\infty)\to\R$ and $\Phi(0)=0$. Suppose $g_R(u)>0$ for $0<u\le R$ and every $R>0$. If $L\ge1/2$, also suppose
+Assume that $S$ is closed and convex, $U=\HH$, $J_\lambda(x)\ne\varnothing$ for every $x\in\HH$, and that Assumption~\ref{ass:linear} holds globally for the full fibre $\mathcal J(x)=J_\lambda(x)$ with a finite function $\Phi:[0,\infty)\to\R$ and $\Phi(0)=0$. Suppose $g_R(u)>0$ for $0<u\le R$ and every $R>0$. If $L\ge1/2$, also suppose
 \[
  \int_0^R\frac{\dd u}{\sqrt{g_R(u)}}<\infty\qquad(R>0).
 \]
@@ -101,7 +101,7 @@ $\sum_{k\ge m}t_k\le C_Rt_m$. Lemma~\ref{lem:one-step} then gives finite length,
 The convexity assumption cannot be dropped from the one-step conclusion.
 
 \begin{proposition}\label{prop:nonconvex-obstruction}
-There are a closed set $S\subset\R$, a globally nonempty resolvent and a sequence $x^{k+1}\in J_\lambda(x^k)$ such that $d(x^k)\downarrow0$ while $x^k\to+\infty$, even though the linear residual bound and the margin condition in Theorem~\ref{thm:convex-point} hold.
+Take $\lambda=1$. There are a closed set $S\subset\R$, a globally nonempty resolvent and a sequence $x^{k+1}\in J_\lambda(x^k)$ such that $d(x^k)\downarrow0$ while $x^k\to+\infty$, even though the linear residual bound and the margin condition in Theorem~\ref{thm:convex-point} hold.
 \end{proposition}
 
 \begin{proof}
@@ -128,9 +128,9 @@ For a projection output $y\in P_S(x)$, the value $0\in F(y)$ comes from $x=y$, h
  r_F(y)=t_k+t_{k+1},\qquad d(y)=t_{k+1},\qquad
  \ip{x^k-x^{k+1}}{x^{k+1}-p_k}=-t_{k+1}(t_k+t_{k+1}).
 \]
-Thus the complete residual bound holds with $\ell=1/2$, because $t_{k+1}\le(t_k+t_{k+1})/2$. With $f(t)=t/(1+t)$, the directional bound holds with
+Thus the complete residual bound holds with $\ell=1/2$, because $t_{k+1}\le(t_k+t_{k+1})/2$. With $f(t)=t/(1+t)$, set $\Phi(0)=0$ and, for $t>0$, set
 \[
- \Phi(t)=-f(t)(t+f(t)),\qquad t>0.
+ \Phi(t)=-f(t)(t+f(t)).
 \]
 Because $f(t)=t/(1+t)$,
 \[
@@ -149,7 +149,7 @@ For a general closed solution set, a two-step condition can replace the projecti
 \]
 
 \begin{theorem}\label{thm:two-step}
-Assume $J_\lambda(x)$ is nonempty for every $x$, and $d(y)\le\ell r_F(y)$ for every proximal pair. Fix $\eta>0$ and suppose that every two-step segment satisfies
+Fix $\lambda>0$. Assume $J_\lambda(x)$ is nonempty for every $x$, and $d(y)\le\ell r_F(y)$ for every proximal pair. Fix $\eta>0$ and suppose that every two-step segment satisfies
 \begin{equation}\label{eq:two-step}
  s_1^2+\max\{a_1^2,(s_1-t)^2\}+\eta(s_2^2+a_2^2)
  \le(1+\eta)t^2+2D_\eta(t),
@@ -163,7 +163,7 @@ If $g_{R,\eta}(u)>0$ and
 \[
  \int_0^R\frac{\dd u}{\sqrt{g_{R,\eta}(u)}}<\infty
 \]
-for every $R>0$, then every proximal orbit converges to a point of $S$ and
+for every $R>0$, then, for every initial point $x^0$ and every sequence satisfying $x^{k+1}\in J_\lambda(x^k)$, the orbit converges to a point of $S$ and
 \[
  \sum_{k=0}^{\infty}\norm{x^{k+2}-x^k}<\infty.
 \]
@@ -222,5 +222,9 @@ Since $w_k+w_{k+1}\le2w_k$, division gives
  \le\frac{M}{\sqrt{2\eta}}
  \int_{w_{k+1}}^{w_k}\frac{\dd u}{\sqrt{g_{R,\eta}(u)}}.
 \]
-Summing proves the two-step finite-length assertion. The two-step assumption and the boundedness of $D_\eta(t)/t^2$ give $\norm{x^{k+1}-x^k}^2\le C_Rt_k^2$, so the one-step increments tend to zero. The odd and even subsequences therefore have the same limit. Closedness of $S$ and $t_k\to0$ put the common limit in $S$.
+If $w_k=0$, then $E_k=0$, so $t_k=t_{k+1}=0$ and the two-step inequality gives $x^{k+1}=x^k$. Otherwise the preceding division is valid. Summing proves the two-step finite-length assertion. If $M_R=\sup_{0<t\le R}D_\eta(t)/t^2$, then the two-step assumption gives explicitly
+\[
+ \norm{x^{k+1}-x^k}^2\le\frac{1+\eta+2M_R}{\eta}t_k^2.
+\]
+Thus the one-step increments tend to zero. The odd and even subsequences therefore have the same limit. Closedness of $S$ and $t_k\to0$ put the common limit in $S$.
 \end{proof}

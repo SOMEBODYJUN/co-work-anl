@@ -39,7 +39,7 @@ $H(\lambda)-H(0)=\lambda m+\Delta$ gives the exact identity
 \end{equation}
 No monotonicity assumption is used. The first term is the proximal quadratic term, the second is the directional term and the third is the concavity surplus. The directional lower bound in \eqref{eq:direction-bound} controls the second term after choosing a supporting point. The residual error bound controls the distance at the output. The usual scalar proof keeps the first two terms and often drops $\Delta$.
 
-When $S$ is closed and convex, let $p_y=P_S(y)$ and $p_x=P_S(x)$. The projection inequality gives
+When $S$ is closed and convex, the projections $p_y=P_S(y)$ and $p_x=P_S(x)$ are unique, so the affine function associated with $p_x$ is the active function at $\lambda$. The projection inequality gives
 \begin{equation}\label{eq:projection-surplus}
  \norm v^2\Delta
  =\norm{y-p_x}^2-d(y)^2
@@ -57,7 +57,7 @@ the energy branch gives $a\le e_L(\sigma)t$. If one combines $a\le Ls$ with the 
 Assume $P_S(x)\ne\varnothing$ and choose $p\in P_S(x)$ satisfying the directional bound in \eqref{eq:direction-bound}. Under the definitions above, the following statements hold.
 \begin{enumerate}[label=(\roman*)]
 \item The residual bound is a zero-order statement about the size of the output relative to the full value $F(y)$.
-\item The directional inequality is a first-order statement about a supporting slope of the distance profile.
+\item The directional inequality is a first-order bound on an affine coefficient in the distance profile. It is a supporting slope at $\lambda$ when the chosen nearest point is active there.
 \item In the closed convex case, the surplus in \eqref{eq:profile-surplus} dominates the squared displacement of the nearest-point projection.
 \end{enumerate}
 \end{proposition}

@@ -79,18 +79,32 @@ After division by $t^2$, the three lower bounds on $\Phi(t)$ become
 \[
  r(1-r),\qquad \frac{1-r^2-z^2}{2},\qquad z(1-z).
 \]
-The first is usable for $z<1-r$ and $r\ge1/2$, the second for $1-r\le z\le1+r$, and the third for $z>1+r$. Comparing the branches gives exactly \eqref{eq:general-sigma}. Hence $a\le c$. The step estimate is Lemma~\ref{lem:one-step}. When $t=0$, $p=x$ and $\Phi(0)=0$ give $s=0$.
+Write
+\[
+ A=r(1-r),\qquad E=\frac{1-r^2-z^2}{2},\qquad C=z(1-z).
+\]
+The branch differences are
+\[
+ A-E=\frac{z^2-(1-r)^2}{2},\qquad
+ C-E=\frac{r^2-(z-1)^2}{2}.
+\]
+Thus $E$ is the active bound on $1-r\le z\le1+r$. For $z>1+r$, the second difference is nonnegative and $C$ is the active bound. For $z<1-r$, the first difference is nonnegative and $A$ is active, but $A\ge0$ is compatible with a nonnegative defect only when $r\ge1/2$. These are exactly the three cases in \eqref{eq:general-sigma}. Hence $a\le c$. The step estimate is Lemma~\ref{lem:one-step}. When $t=0$, $p=x$ and $\Phi(0)=0$ give $s=0$.
 \end{proof}
 
 The excluded region is not a technical omission. There the energy, step and positive-margin arguments all fail at the prescribed target, so no conclusion follows from these assumptions alone. When $\psi$ is continuous and strictly increasing, the infimum in \eqref{eq:general-rz} can be written as $\psi^{-1}(\varphi(t))$, but the theorem does not require monotonicity.
 
-A reverse statement is sometimes useful. Let $c=\varphi(t)$, $E=t^2-2\Phi(t)$ and $B=B_\Phi(t)$. If $(t-B)_+\le c<B$ and
+\begin{proposition}\label{prop:reverse-general}
+Fix $t>0$, put $c=\varphi(t)$, $E=t^2-2\Phi(t)$ and $B=B_\Phi(t)$, and assume $(t-B)_+\le c<B$. Suppose the complete proximal fibre is covered and
 \begin{equation}\label{eq:reverse-general}
  \psi(\rho)\le c
-\quad\text{whenever}\quad
- \lambda\rho\le B,\quad \lambda\rho<\sqrt{E-c^2},
+ \quad\text{for every }\rho\in D_\psi\text{ with }\lambda\rho\le B\text{ and }\lambda\rho<\sqrt{E-c^2}.
 \end{equation}
-then the target conclusion $a\le c$ follows. This assertion requires the complete graph coverage used to define $r_F$ and a residual neighborhood on which \eqref{eq:reverse-general} holds. It cannot be inferred from one selected proximal branch alone.
+Then every allowed pair with input distance $t$ satisfies $d(y)\le c$.
+\end{proposition}
+
+\begin{proof}
+If $a>c$, the residual inequality gives $\psi(\rho)>c$. The hypothesis on $\psi$ then forces either $\lambda\rho>B$ or $\lambda\rho\ge\sqrt{E-c^2}$. The first alternative contradicts $s\le B$ from Lemma~\ref{lem:one-step}. The second contradicts $a^2+s^2\le E$ because $a>c$. Hence $a\le c$. The complete-fibre assumption is needed because $r_F$ is an infimum over all values of $F(y)$, not over one selected graph vector.
+\end{proof}
 
 \subsection{Finite length}
 
