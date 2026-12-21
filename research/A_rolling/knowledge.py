@@ -672,6 +672,23 @@ def validate_research_checkpoint_prefix(folder):
     require(actual==str(meta.get("prefix_sha256","")),
             "Research checkpoint prefix was overwritten; stop and diagnose before Review/commit")
     return {"checked": True, "prefix_bytes": size, "prefix_sha256": actual}
+
+def validate_research_immutable_after_review(folder):
+    """Reject a Review seat that rewrote the Research artifact after dispatch."""
+    manifest_path=Path(folder)/"packets"/"review"/"manifest.json"
+    if not manifest_path.is_file():
+        return {"checked": False, "reason": "review manifest missing"}
+    manifest=load(manifest_path)
+    for item in manifest.get("deferred_research_artifacts", []):
+        relative=item.get("run_relative_path") or item.get("path", "")
+        if relative == "research.md" or str(relative).endswith("/research.md"):
+            path=Path(folder)/"research.md"
+            expected=item.get("sha256")
+            actual=sha(path.read_bytes())
+            require(actual==expected,
+                    "Review modified research.md after dispatch; preserve Research and rerun the Research seat")
+            return {"checked": True, "sha256": actual}
+    return {"checked": False, "reason": "research artifact not present in review manifest"}
 def find(c,query,scope,category=None,limit=20,offset=0):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")
     require(not category or scope in ("claim","report","observation","semantic"),"Category filtering is available for claim, report, observation and semantic scopes")
@@ -948,6 +965,7 @@ def commit(c,folder,pilot=False):
     artifacts=read_artifacts(folder)
     if not pilot:
         validate_research_checkpoint_prefix(folder)
+        validate_research_immutable_after_review(folder)
         validate_formal_research_marker(artifacts["research.md"])
     decision=json.loads(artifacts["decision.json"])
     # A decision belongs to the prepared round.  Older agents occasionally
