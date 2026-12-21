@@ -125,9 +125,10 @@ class CollegeResearchControlTests(unittest.TestCase):
         root = self.root / "discovery"
         plane = cr.ControlPlane(root)
         plane.source_create("F2", ["S2"])
-        guide = root / cr.REASONING_GUIDE
-        guide.parent.mkdir(parents=True, exist_ok=True)
-        guide.write_text("Shared reasoning fixture: explain the generating process.\n", encoding="utf-8")
+        guides = [root / relative for relative in cr.REASONING_GUIDES]
+        for index, guide in enumerate(guides):
+            guide.parent.mkdir(parents=True, exist_ok=True)
+            guide.write_text(f"Shared reasoning fixture {index}: explain the generating process.\n", encoding="utf-8")
         manifest = {
             "schema": 1, "run_id": "D1", "mode": "discovery", "purpose": "development",
             "research_goal": "Understand this experience and discover useful relations",
@@ -149,8 +150,9 @@ class CollegeResearchControlTests(unittest.TestCase):
                                        "run", "packet", "D1", "main_reader"], capture_output=True, text=True)
         self.assertEqual(packet_result.returncode, 0, packet_result.stderr)
         packet = json.loads(packet_result.stdout)
-        self.assertEqual(packet["reasoning_context"]["text"], guide.read_text(encoding="utf-8"))
-        guide.write_text("A later revision must not silently replace a saved context.\n", encoding="utf-8")
+        self.assertIn("Shared reasoning fixture 0", packet["reasoning_context"]["text"])
+        self.assertIn("Shared reasoning fixture 1", packet["reasoning_context"]["text"])
+        guides[0].write_text("A later revision must not silently replace a saved context.\n", encoding="utf-8")
         self.assertEqual(cr.seat_packet(row, "main_reader", {})["reasoning_context"], packet["reasoning_context"])
         bad_seat = subprocess.run([sys.executable, str(script), "--root", str(root),
                                   "run", "record-seat", "D1", "undeclared",

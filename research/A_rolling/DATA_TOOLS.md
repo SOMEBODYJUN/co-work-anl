@@ -45,7 +45,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | `prepare-pilot --from-plan input.json --include 文章ID --out 新目录` | 继承原计划并追加指定样本 |
 | `pilot-commit --run 目录` | 提交最终汇合成果为 K0 |
 | `round-commit --run 目录` | 提交正式文章或综合轮 |
-| `packet --repo 包根 --run 目录 --role research或review --stage pilot或formal或synthesis --out 目录` | 组装本轮对应角色的 packet |
+| `packet --repo 包根 --run 目录 --role research或review --stage pilot或formal或synthesis或promotion --out 目录，并强制内联 06/07 共同传承正文` | 组装本轮对应角色的 packet |
 | `backup --out 新文件.sqlite` | SQLite 在线一致快照，拒绝覆盖已有文件 |
 | `export --out 目录` | 导出阅读用 Markdown、JSON、历史轮及所引原文 |
 | `init --repo 包根` | 从包内当前语料与历史记录建立新数据库 |

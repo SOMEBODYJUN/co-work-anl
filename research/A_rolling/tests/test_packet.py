@@ -42,6 +42,10 @@ class TestPacket(unittest.TestCase):
         self.module.mkdir(parents=True)
         for name in ("context", "prompts"):
             shutil.copytree(ROOT / name, self.module / name)
+        transfer = self.repo / "research/knowledge_transfer"
+        transfer.mkdir(parents=True)
+        for name in ("06_现实推断操作.md", "07_Claim判断传承.md"):
+            shutil.copy2(ROOT.parent / "knowledge_transfer" / name, transfer / name)
         for name in ("packet.py", "knowledge.py", "schema.sql", "DATA_TOOLS.md",
                      "cognition_packet.md", "cognition_history_index.md", "cognition_history_map.md"):
             shutil.copy2(ROOT / name, self.module / name)
@@ -118,7 +122,7 @@ class TestPacket(unittest.TestCase):
         self.assertEqual(k0_claims["count"], 1)
         self.assertEqual(k0_claims["claims"][0]["id"], "LEG-FIXTURE")
         self.assertEqual(len(k.load(formal / "input/k0_claim_reports_manifest.json")["reports"]), 1)
-        _, context = self.build(formal, stage="formal")
+        packet_result, context = self.build(formal, stage="formal")
         self.assertIn("Synthetic previous handoff", context)
         self.assertIn(str(formal / "input/previous/research.md"), context)
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
@@ -126,6 +130,11 @@ class TestPacket(unittest.TestCase):
         self.assertIn("input/categories_index.json", context)
         self.assertIn("完整打开 input/categories_index.json", context)
         self.assertIn("禁止把交付写入", context)
+        self.assertIn("Claim judgment transfer (mandatory shared contract)", context)
+        self.assertIn("把构念清单当成判断", context)
+        self.assertIn("把机制和行动写出来", context)
+        self.assertIn("Reality inference operation (mandatory shared contract)", context)
+        self.assertIn("claim_transfer", packet_result)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
             "reports": [{"ref": "@paper", "title": "Synthetic report", "body": QUALITY_REPORT}],

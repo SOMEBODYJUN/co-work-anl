@@ -26,6 +26,10 @@ class StudioTests(unittest.TestCase):
         self.problem = self.write('problem.md', '# Original problem\nFor every x in the full model.\n')
         self.spec = {'problem_id': 'exact-target', 'problem': self.problem,
                      'definitions': [], 'obstacles': [], 'seed_ids': []}
+        self.write('research/knowledge_transfer/06_现实推断操作.md',
+                   'Default reality inference fixture for every studio packet.\n')
+        self.write('research/knowledge_transfer/07_Claim判断传承.md',
+                   'Default Claim judgment fixture with bad and good examples.\n')
         self.write('spec.json', self.spec)
         self.initialized = studio.init(self.root, 'run', 'spec.json', expect_branch='research-test')
         self.home = 'research/runs/run'
@@ -186,16 +190,20 @@ class StudioTests(unittest.TestCase):
     def test_college_reasoning_background_reaches_both_profiles_without_sharing_answers(self):
         guide = self.write('research/knowledge_transfer/06_现实推断操作.md',
                            'Explain real generating processes; develop conditions and compensation.\n')
+        claim_guide = self.write('research/knowledge_transfer/07_Claim判断传承.md',
+                                 'A Claim must state a strongest judgment, mechanism, decision rule and reversal evidence.\n')
         packets = [runtime.packet(self.root, self.spec, profile) for profile in ('obstacle', 'full')]
         for packet in packets:
             shared = packet['shared_reasoning_context']
-            self.assertEqual(shared['sha256'], guide['sha256'])
+            self.assertEqual([x['path'] for x in shared['sources']], ['research/knowledge_transfer/06_现实推断操作.md', 'research/knowledge_transfer/07_Claim判断传承.md'])
+            self.assertNotEqual(shared['sha256'], guide['sha256'])
             self.assertIn('develop conditions and compensation', shared['text'])
+            self.assertIn('strongest judgment', shared['text'])
         self.assertNotIn('context', packets[0])
         self.assertEqual(packets[1]['context']['objects'], [])
         # Previously saved inputs keep the background they actually supplied.
         saved = self.read(self.home + '/packet-obstacle.json')
-        self.assertNotIn('shared_reasoning_context', saved)
+        self.assertIn('shared_reasoning_context', saved)
 
     def test_same_event_chain_preserves_feedback_and_marks_cross_session_recovery(self):
         first = self.run['solvers']['main']['latest_event']

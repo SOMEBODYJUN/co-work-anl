@@ -654,11 +654,12 @@ def packet(root, spec, profile, registry=REGISTRY):
               'limit': 'Context selection is not a file-system access-control boundary.'}
     # College Analysis shares research operations across independent readers,
     # while keeping selected prior results and current case answers isolated.
-    guide = _safe_path(root, 'research/knowledge_transfer/06_现实推断操作.md')
-    if guide.is_file():
-        from college_research import reasoning_context
-        result['shared_reasoning_context'] = reasoning_context(root)
-        result['launch']['instruction'] += ' Include the complete shared_reasoning_context text in the actual task; its SHA records supplied background, not demonstrated understanding.'
+    from college_research import reasoning_context, REASONING_GUIDES
+    missing=[str(_safe_path(root, path.as_posix())) for path in REASONING_GUIDES if not _safe_path(root, path.as_posix()).is_file()]
+    if missing:
+        raise ValueError('Missing mandatory reasoning transfer blocks: ' + ', '.join(missing))
+    result['shared_reasoning_context'] = reasoning_context(root)
+    result['launch']['instruction'] += ' Include the complete shared_reasoning_context text in the actual task; its SHA records supplied background, not demonstrated understanding. If this seat launches a child or subsubagent, pass the same complete text verbatim, together with the child material paths, source IDs, output path and independent role. A path, summary or SHA alone is insufficient, and this rule recurses to the deepest seat.'
     if 'collaboration_scope' in spec:
         result['collaboration_scope'] = _collaboration_scope(root, spec['problem']['path'], spec['collaboration_scope'])
     if profile == 'full':

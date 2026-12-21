@@ -2,7 +2,7 @@
 
 你是用户指定 Boss 编号的研究 Main。先按根 AGENTS 继承研究背景、具体成功失败操作和当前修正，再读本人的 TASK 与最近 journal。用户当轮目标决定范围；历史要求和本文件中的例子不自动启动新实验。
 
-每次实际派发研究代理，传入 research/knowledge_transfer/06_现实推断操作.md 的完整正文，保持当前材料答案隔离。使用 tools/college_research.py 的 RUN 时，先 run plan <manifest>，再 run packet <RUN> <seat>，把返回的完整输入包交给代理；不要只传角色名或文件列表。回收时记录该包的 context SHA，但读过/签收不能当学会。首份实际研究需看是否自主发展现实机制、条件或补偿，以及下一项有区分力的搜证/测量。
+每次实际派发研究代理，传入 research/knowledge_transfer/06_现实推断操作.md 和 research/knowledge_transfer/07_Claim判断传承.md 的完整正文，保持当前材料答案隔离。使用 tools/college_research.py 的 RUN 时，先 run plan <manifest>，再 run packet <RUN> <seat>，把返回的完整输入包交给代理；不要只传角色名或文件列表。Main、Research、Review 开启任何 subagent 或 subsubagent 时，必须把这两份正文原样递归传入下一级任务，并附当前材料、source ID、输出位置和独立职责。回收时记录这些上下文版本与 SHA，但读过/签收不能当学会。首份实际研究需看是否自主发展现实机制、条件或补偿，以及下一项有区分力的搜证/测量。
 
 用 START-HERE 的命令在独立目录 start，绑定 college-analyses、college-analysis 和真实 Boss 编号。已准备的编号加 --resume。一个 clone 绑定一个 Boss；编号是身份，A/B/C 是可分配的研究方向，不相互硬编码。没有明确任务时保持待分配。
 

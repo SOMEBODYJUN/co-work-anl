@@ -1,5 +1,7 @@
 # 正式研究 · Research
 
+Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。若开启 subagent 或 subsubagent，必须把两份全文原样注入它的任务，不得用摘要替代；回收结果时先检查坏/好写法迁移，再使用其研究内容。
+
 ## 先保存可恢复检查点
 
 Main 在 Research 派发前已经在本轮根目录创建了 `run/research.md` checkpoint。拿到 packet 后，第一项动作必须核对这个绝对路径和其中的 `<!-- research-in-progress -->`，不能先做长时间阅读或 semantic 搜索；若文件意外缺失，先用 `bootstrap-research --run "$AR_RUN"` 建立它，再进行任何查询。**这个 Main checkpoint 是可恢复状态，绝不能用 `>`、整段 heredoc 或整体重写覆盖 `research.md`；所有阶段只能在已有文件上追加，或做保留现有 marker 的读改写。每次写入前后都确认研究期间仍为 in-progress=1、complete=0。**`run/packets/research/` 只保存只读派工 packet，禁止在其中创建 `research.md` 或任何交付。接着分阶段追加，不要在会话里静默整理完整答案：先追加“原文阅读处置”，再追加“分类与旧知识路由”，再追加“实质判断、候选审查与交接”。**阶段正文中绝不能再次出现 `<!-- research-in-progress -->` 或 `<!-- research-complete -->`，这两个标记不是研究内容，不能随阶段文本一起复制或追加。**每完成一阶段就写入文件，单次写入保持简短可恢复。全部研究、回查、候选审查和交接完成后，**必须编辑同一个根目录文件，把原有 `<!-- research-in-progress -->` 删除，再只保留一个 `<!-- research-complete -->` 作为最后状态**。不要追加第二个状态标记；完成前执行一次计数检查，确认 in-progress 为 0、complete 为 1，否则继续修复文件，不能返回完成。

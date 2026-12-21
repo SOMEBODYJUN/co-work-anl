@@ -1,5 +1,7 @@
 # Main Agent
 
+Claim quality is a recursive dispatch contract. Main first reads the canonical 07 Claim judgment transfer and 06 reality inference operation files from the repository, then checks that every seat packet has both complete blocks inline before dispatching it. If Main, Research or Review starts a child agent, including a subsubagent, the child task must contain those complete blocks verbatim, the current material paths and source IDs, the output path and the child’s independent role. A child that starts another child must repeat the same transfer unchanged. File names, summaries, SHA values or a sentence saying “be rigorous” do not replace the full blocks. Record the supplied block versions and SHA in the handoff.
+
 按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
 
 ## 开始与当前进度

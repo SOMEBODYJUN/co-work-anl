@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Iterable
 
 MODULE_PATH = Path("research/A_rolling")
+REALITY_TRANSFER = Path("research/knowledge_transfer/06_现实推断操作.md")
+CLAIM_TRANSFER = Path("research/knowledge_transfer/07_Claim判断传承.md")
 CONTROL_NAMES = {
     "categories.json", "categories_index.json", "previous.json", "last_article.json",
     "pilot_previous.json", "k0_semantic_records.json", "k0_claims.json",
@@ -171,7 +173,10 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     guide = module_root / "context/RESEARCH_GUIDE.md"
     archive_index = module_root / "context/ARCHIVE_INDEX.md"
     archive_manifest = module_root / "context/archives_manifest.json"
+    reality_transfer = repo / REALITY_TRANSFER
+    claim_transfer = repo / CLAIM_TRANSFER
     required = prompt_paths + [cognition, guide, archive_index, archive_manifest,
+                               reality_transfer, claim_transfer,
                                module_root / "knowledge.py", module_root / "DATA_TOOLS.md"]
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
@@ -211,12 +216,12 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     k0_claims = run / "input/k0_claims.json"
     if role == "review":
         required_reading = [
-            "1. 读本轮共同提示词、角色提示词和研究指南，理解研究目的与实际操作。",
+            "1. 读本轮共同提示词、角色提示词、06 现实推断操作和 07 Claim 判断传承，理解研究目的与实际操作。",
             "2. 先独立通读 input.json、全部当前原文及已采集评论，在 review.md 留下首读理解；清单不是摘要，须打开完整文件。此步骤完成前不得打开本轮 research.md 或 drafts/。",
         ]
         if stage == "promotion":
             required_reading = [
-                "1. 先读共同提示词、Claim 晋升角色任务、研究指南和 input.json。",
+                "1. 先读共同提示词、Claim 晋升角色任务、06 现实推断操作、07 Claim 判断传承和 input.json。",
                 "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories_index.json、input/report_manifest.json 和 input/claim_history.json。先用 categories_index.json 路由，再按具体记录展开 input/categories.json 中相关和相邻类别的完整条目。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
                 "3. 对每条 scoped semantic record 做一次且仅一次 disposition 审查。允许 new_claim、revise_claim、observation、keep_semantic、duplicate。必须写依据、范围、竞争解释和证据入口。",
                 "4. 先独立判断，再读取另一席的研究稿。历史 decision/handoff 只能作证据，不能作为当前答案或预设的 Claim 数量。",
@@ -233,11 +238,11 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         ])
     else:
         required_reading = [
-            "1. 读本轮共同提示词、角色提示词和研究指南，理解研究目的与实际操作。",
+            "1. 读本轮共同提示词、角色提示词、06 现实推断操作和 07 Claim 判断传承，理解研究目的与实际操作。",
         ]
         if stage == "promotion":
             required_reading = [
-                "1. 先读共同提示词、Claim 晋升角色任务、研究指南和 input.json。",
+                "1. 先读共同提示词、Claim 晋升角色任务、06 现实推断操作、07 Claim 判断传承和 input.json。",
                 "2. 完整读取 input/semantic_records.json、input/current_claims.json、input/categories_index.json、input/report_manifest.json 和 input/claim_history.json。先用 categories_index.json 路由，再按具体记录展开 input/categories.json 中相关和相邻类别的完整条目。报告正文按 ID@版本定向回读，不能把所有历史正文一次性灌入上下文。",
                 "3. 对每条 scoped semantic record 做一次且仅一次 disposition 审查。允许 new_claim、revise_claim、observation、keep_semantic、duplicate。必须写依据、范围、竞争解释和证据入口。",
                 "4. 历史 decision/handoff 只能作证据，不能作为当前答案或预设的 Claim 数量。",
@@ -260,6 +265,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         f"database: {db}", f"input.json: {input_path}", f"packet output: {out}", "",
         "## Required reading order",
         *required_reading, "",
+        "## Claim judgment transfer (mandatory shared contract)", read_text(claim_transfer), "",
+        "## Reality inference operation (mandatory shared contract)", read_text(reality_transfer), "",
         "## Common prompt", read_text(common_prompt), "",
         "## Role prompt", read_text(role_prompt), "",
         "## A rolling cognition entry", read_text(cognition), "",
@@ -328,7 +335,9 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     packet = out / "context.md"
     packet.write_text("\n".join(sections) + "\n", encoding="utf-8")
     cognition_records = []
-    for path, layer, inline in ((cognition, "entry", True), (guide, "core_guide", True),
+    for path, layer, inline in ((claim_transfer, "claim_judgment_transfer", True),
+                                (reality_transfer, "reality_inference_transfer", True),
+                                (cognition, "entry", True), (guide, "core_guide", True),
                                 (archive_index, "archive_navigation", False),
                                 (archive_manifest, "archive_provenance", False)):
         record = file_record(repo, path)
@@ -341,6 +350,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "database": dict(file_record(repo, db), selection=db_origin),
         "prompt_sources": [file_record(repo, p) for p in prompt_paths],
         "cognition_sources": cognition_records + archive_records,
+        "claim_transfer": file_record(repo, claim_transfer),
+        "reality_transfer": file_record(repo, reality_transfer),
         "unavailable_full_history": archive_data.get("unavailable_full_sources", []),
         "run_files": [file_record(repo, input_path)] + input_records + _inventory(repo, run, external_previous),
         "control_files": control_records,

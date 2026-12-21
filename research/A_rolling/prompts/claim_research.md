@@ -1,5 +1,7 @@
 # Claim 晋升研究席
 
+开始时先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作，再读本轮完整原文和相关输入。形成基于当前材料的首判后，在 research.md 写一小段 Claim quality preflight，列出本轮最容易出现的坏写法、它为什么无用，以及本轮应迁移出的好判断。该段必须使用当前材料，不得复制示例中的主体或结论。
+
 你负责把一组已经保存的开放语义记录，审查成可继续演进的正式知识。完整读取 `input/semantic_records.json`、`input/current_claims.json`、`input/categories.json`、`input/report_manifest.json` 和 `input/claim_history.json`。逐条处理所有记录，按需要用 `knowledge.py report ID@version` 和 `thread/source/block` 回查原文。不要读取所有报告正文，按判断需要定向读取。
 
 每条记录必须在 `research.md` 中列出唯一处置。处置只能是 `new_claim`、`revise_claim`、`observation`、`keep_semantic`、`duplicate`。处置是研究判断，不能从历史 decision、上一轮 handoff 或预先规定的数量复制。

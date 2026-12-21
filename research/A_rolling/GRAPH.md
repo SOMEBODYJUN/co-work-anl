@@ -60,7 +60,7 @@ Main 按下面的先后关系组织每轮：
 4. Review 完成后，Main 提交本轮，核对收据与状态，保存真实节点记录。
 5. 从已提交状态生成下轮输入。
 
-可用阶段是 `pilot`、`formal` 和 `synthesis`。每个 packet 内联当前共同提示词、相应角色提示词、认知入口和研究指南，并列出完整材料及包内历史归档入口。综合阶段还加载 `synthesis.md`，以选定报告及底层证据为研究对象。Review 的 packet 只列当前 Research 稿与草稿的路径、大小和哈希，正文在独立首读后打开。
+可用阶段是 `pilot`、`formal`、`promotion` 和 `synthesis`。每个 packet 内联当前共同提示词、相应角色提示词、06/07 两份强制传承正文、认知入口和研究指南，并列出完整材料及包内历史归档入口。综合阶段还加载 `synthesis.md`，以选定报告及底层证据为研究对象。Review 的 packet 只列当前 Research 稿与草稿的路径、大小和哈希，正文在独立首读后打开。promotion 使用 `prepare-promotion` 后必须通过同一 packet 命令派工。
 
 原生调用使用当前宿主工具的真实参数签名。两席派工都应明确角色、阶段、实际 packet 路径和输出目录；Main 记录实际会话标识及完成状态。shell 命令见根目录 `RUN_A.md` 与本模块 `START_WORK.md`。
 

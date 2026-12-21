@@ -4,7 +4,7 @@
 
 从本包生产知识库的已提交状态接续 A 研究，将正式完成文章数推进到 **2000 篇**。包内共有 2234 篇可用文章；每个研究单元包含一篇标题、正文及全部已采集评论。以 `status.completed_articles` 作为进度和停止条件，专题综合与预调查不计入文章数。
 
-按 `research/A_rolling/graph.json` 和 `research/A_rolling/prompts/main_orchestrator.md` 使用宿主原生子 Agent 编排。每一轮依次执行 **准备 → Research → Review → 提交**。Research 和 Review 都新建会话；宿主提供 `fork_turns` 参数时传 `none`。每次派工只交付本轮角色、packet 的实际绝对路径和交付位置，背景由 packet 与包内入口读取。Research 完成后再派发 Review；当前轮成功提交后，再准备下一篇。B 保持暂停。
+按 `research/A_rolling/graph.json` 和 `research/A_rolling/prompts/main_orchestrator.md` 使用宿主原生子 Agent 编排。每一轮依次执行 **准备 → Research → Review → 提交**。Research 和 Review 都新建会话；宿主提供 `fork_turns` 参数时传 `none`。每次派工前，Main 还必须读取 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`，确认 packet 已内联这两份全文。Main、Research、Review 开启任何 subagent/subsubagent 时，必须把两份正文原样递归传入下一级任务，不能只交路径或摘要。每次派工只交付本轮角色、packet 的实际绝对路径和交付位置，背景由 packet 与包内入口读取。Research 完成后再派发 Review；当前轮成功提交后，再准备下一篇。B 保持暂停。
 
 Review 先独立阅读原始输入，在 `review.md` 留下关键理解，再打开 Research 稿及草稿，复核、深化并写出最终增量。Main 准备文件和提交成果，不代替两席作语义研究。
 

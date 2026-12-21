@@ -1181,7 +1181,7 @@ def main():
     a=s.add_parser("bootstrap-research");a.add_argument("--run",required=True)
     a=s.add_parser("export");a.add_argument("--out",required=True)
     a=s.add_parser("backup");a.add_argument("--out",required=True)
-    a=s.add_parser("packet");a.add_argument("--repo",required=True);a.add_argument("--run",required=True);a.add_argument("--role",choices=["research","review"],required=True);a.add_argument("--stage",choices=["pilot","formal","synthesis"],required=True);a.add_argument("--out",required=True)
+    a=s.add_parser("packet");a.add_argument("--repo",required=True);a.add_argument("--run",required=True);a.add_argument("--role",choices=["research","review"],required=True);a.add_argument("--stage",choices=["pilot","formal","synthesis","promotion"],required=True);a.add_argument("--out",required=True)
     a=p.parse_args()
     if a.cmd != "packet" and not a.db:
         p.error("--db is required for this command")

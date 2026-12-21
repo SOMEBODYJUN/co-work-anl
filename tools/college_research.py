@@ -21,7 +21,12 @@ SCHEMA = 1
 CONTROL_DIR = Path("research/college_control")
 EVENTS = CONTROL_DIR / "events.jsonl"
 SNAPSHOT = CONTROL_DIR / "projection.json"
-REASONING_GUIDE = Path("research/knowledge_transfer/06_现实推断操作.md")
+REASONING_GUIDES = (
+    Path("research/knowledge_transfer/06_现实推断操作.md"),
+    Path("research/knowledge_transfer/07_Claim判断传承.md"),
+)
+# Backward-compatible singular name for callers that inspect the control plane.
+REASONING_GUIDE = REASONING_GUIDES[0]
 
 SOURCE_STATES = {"pending", "reserved", "reading", "locked", "adjudicated", "consumed", "blocked", "reopened"}
 SOURCE_TRANSITIONS = {
@@ -452,11 +457,16 @@ def validate_consumer(data: dict) -> dict:
 
 
 def reasoning_context(root: Path) -> dict:
-    path = root / REASONING_GUIDE
-    body = path.read_text(encoding="utf-8")
-    require_text(body, "shared reasoning context")
-    return {"path": REASONING_GUIDE.as_posix(),
-            "sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(), "text": body}
+    parts=[]; records=[]
+    for relative in REASONING_GUIDES:
+        path=root / relative
+        body=path.read_text(encoding="utf-8")
+        require_text(body, "shared reasoning context")
+        parts.append(f"\n===== {relative.as_posix()} =====\n{body.rstrip()}\n")
+        records.append({"path":relative.as_posix(),"sha256":hashlib.sha256(body.encode("utf-8")).hexdigest()})
+    combined="".join(parts).lstrip("\n")
+    return {"paths":[x["path"] for x in records],"sources":records,
+            "sha256": hashlib.sha256(combined.encode("utf-8")).hexdigest(), "text": combined}
 
 
 def seat_packet(run: dict, seat: str, questions: dict) -> dict:

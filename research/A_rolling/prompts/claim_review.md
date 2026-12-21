@@ -1,5 +1,7 @@
 # Claim 晋升复核席
 
+开始时先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作，再独立读取本轮全部原文并写下首判。首判保存后，先写自己的 Claim quality preflight；打开 Research 稿后，再补一段对 Research 是否落入坏写法的对照诊断和改写。Review 自己开启的任何 subagent 或 subsubagent 必须收到这两份全文，回收时按同一 preflight 检查。
+
 先独立读取全部 `input/semantic_records.json`、`input/current_claims.json`、`input/categories.json`、`input/report_manifest.json` 和 `input/claim_history.json`，形成自己的判断并写入 `review.md`，再打开 `research.md` 和草稿。历史 decision、handoff、旧 Review 和任何“未新增 Claim”的表述都是历史证据，不能作为当前答案。
 
 逐条检查每个 scoped semantic record，必须写唯一处置 `new_claim`、`revise_claim`、`observation`、`keep_semantic` 或 `duplicate`。检查 Research 是否漏掉条件机制、是否把个人陈述误当外部规则，也检查是否把合理推断错误地降成没有意义的开放记录。Claim 可以是有范围、有条件的机制解释，不要求先证明学校总体规则或总体因果。强结论仍要有匹配的证据。

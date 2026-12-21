@@ -246,5 +246,90 @@
     "fresh_context": true,
     "fork_turns": "none",
     "research_then_review": true
+  },
+  "promotion": {
+    "entry": "prepare",
+    "nodes": [
+      {
+        "id": "prepare",
+        "kind": "data",
+        "command": "prepare-promotion",
+        "produces": [
+          "input.json",
+          "input/"
+        ]
+      },
+      {
+        "id": "research",
+        "kind": "agent",
+        "role": "Research",
+        "context_command": "knowledge.py packet --role research --stage promotion",
+        "prompts": [
+          "common.md",
+          "claim_research.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "research.md"
+        ],
+        "fork_turns": "none"
+      },
+      {
+        "id": "review",
+        "kind": "agent",
+        "role": "Review",
+        "context_command": "knowledge.py packet --role review --stage promotion",
+        "prompts": [
+          "common.md",
+          "claim_review.md"
+        ],
+        "reads": [
+          "input.json",
+          "input/",
+          "research.md",
+          "read-only knowledge tools"
+        ],
+        "produces": [
+          "review.md",
+          "decision.json"
+        ],
+        "fork_turns": "none"
+      },
+      {
+        "id": "publish",
+        "kind": "data",
+        "command": "round-commit",
+        "reads": [
+          "research.md",
+          "review.md",
+          "decision.json",
+          "referenced report files"
+        ],
+        "produces": [
+          "Claim versions",
+          "receipt.json"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "prepare",
+        "research"
+      ],
+      [
+        "research",
+        "review"
+      ],
+      [
+        "review",
+        "publish"
+      ]
+    ],
+    "next": "formal.prepare",
+    "purpose": "Versioned Claim quality pass must complete before the first formal article and after any explicit foundation repair."
   }
 }
