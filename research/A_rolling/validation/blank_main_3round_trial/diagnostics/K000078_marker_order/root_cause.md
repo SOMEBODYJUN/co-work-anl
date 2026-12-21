@@ -1,0 +1,7 @@
+# K000078 Research marker-order diagnostics
+
+K000078 Research was stopped before Review or commit. The run contained a substantive 16,923-byte Research file and a single terminal `research-complete` marker, but its order was invalid for the append-only startup protocol. `Strongest judgment` and the Claim preflight appear immediately after the title. Main's canonical checkpoint and the startup checkpoint appear later, followed by the staged reading and research sections. The in-progress marker was absent by the time the seat returned.
+
+This differs from K000077, where the canonical Main checkpoint and startup append were at the top before substantive sections. The evidence shows a Research seat rewrite or reconstruction of the root file rather than append-only stage writes. Marker-count and EOF validation alone did not catch the reordering, so no Review was dispatched and no database commit was attempted.
+
+Preserved files in this directory include the malformed research artifact, packet context/manifest/stdout, startup log, input, and thread. The malformed artifact is not eligible for submission. The fix is a source-level preserved-prefix guard. The bootstrap routine now records the canonical checkpoint prefix and its SHA in `research.bootstrap.json`; formal validation will require the final research artifact to begin with that exact prefix before accepting the terminal marker. A clean K000078 retry must regenerate the run and packet after this change, then use two-stage startup and append-only writes. Do not hand-reorder this artifact.

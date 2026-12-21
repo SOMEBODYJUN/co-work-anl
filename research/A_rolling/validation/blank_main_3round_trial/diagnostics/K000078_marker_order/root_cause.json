@@ -1,0 +1,19 @@
+{
+  "seq": 78,
+  "thread": "WE-9777351ADE",
+  "status": "stopped_before_review",
+  "research_bytes": 16923,
+  "research_sha256": "1cfbd5daebee66ce2bac3bdd1140d6c4a75c65ca78258ebb81a33a2bd1811eaf",
+  "marker_lines": [
+    [
+      83,
+      "<!-- research-complete -->"
+    ]
+  ],
+  "expected_protocol": "Main checkpoint and startup append must precede substantive Research, with in-progress marker preserved until terminal EOF complete marker",
+  "observed": "Strongest judgment and preflight begin at lines 3-18, before Main checkpoint and startup checkpoint at lines 20-30. This violates append-only root checkpoint ordering even though the terminal complete marker count and EOF checks pass.",
+  "prior_clean_reference": "K000077 had Main checkpoint and startup append before substantive sections.",
+  "root_cause": "Research seat rewrote/reconstructed research.md, placing generated substantive prose before the pre-existing bootstrap instead of append-only writing. Prompt text required append-only but lacked a machine-enforced preserved-prefix guard.",
+  "review_dispatched": false,
+  "commit_attempted": false
+}

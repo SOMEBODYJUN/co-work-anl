@@ -1,0 +1,5 @@
+# K000079 clean Research dispatch observation
+
+The clean K79 run was prepared from committed K78 with seq=79 and a valid checkpoint sidecar. The Research seat appended the required 351-byte startup acknowledgement, and the immutable 198-byte prefix and markers were correct. At an intermediate 140-second observation after the full-task follow-ups, no substantive append was visible, so the seat was interrupted and the observation was archived in `dispatch_observation_at_140s.json`. The seat completed its write in that same monitoring race before interruption took effect. The final run artifact is 10,711 bytes, has the prefix guard unchanged, marker counts in-progress=0 and complete=1 at EOF, and the reference guard passes for 8 source anchors and 0 report anchors.
+
+This is therefore a late-completion/monitoring race diagnostic, not a Research quality failure. The prior K79 invalid-source-reference failure remains separately preserved in `diagnostics/K000079_invalid_references/`. No Review was dispatched and no commit was attempted at the time of this observation.
