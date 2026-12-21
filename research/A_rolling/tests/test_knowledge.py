@@ -24,6 +24,11 @@ def write_run(path,decision,pilot=False,report_files=None):
         p=path/f;p.parent.mkdir(parents=True,exist_ok=True)
         body="SYNTHETIC TEST ONLY: "+f
         if f=="research.md" and not pilot:
+            checkpoint=path/"research.checkpoint.json"
+            if checkpoint.is_file():
+                meta=k.load(checkpoint)
+                prefix=(path/"research.md").read_bytes()[:int(meta["prefix_bytes"])].decode("utf-8")
+                body=prefix.replace("<!-- research-in-progress -->", "")+"\n"+body
             body += "\n<!-- research-complete -->\n"
         p.write_text(body,encoding="utf-8")
     k.save(path/"decision.json",decision)

@@ -6,6 +6,8 @@ Claim quality is a recursive dispatch contract. Main first reads the canonical 0
 
 按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
 
+每轮 Research 完成后，Main 必须在派 Review 前运行 packet/manifest 的 checkpoint-prefix guard；若 `research.checkpoint.json` 的 marker 前缀 SHA 不匹配，立即停止、归档诊断并修复派工，不能让 Review 或 round-commit 接收该稿。
+
 ## 开始与当前进度
 
 先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续；队列工具会排除已经用于 K0 的 14 个预调查样本。K0 后首个正式 packet 若包含 `input/k0_semantic_records.json`，Research 和 Review 都必须完整读取它，再开始本轮判断。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。

@@ -59,6 +59,30 @@ def file_record(repo: Path, path: Path) -> dict:
     }
 
 
+def validate_research_checkpoint_prefix(run: Path) -> dict | None:
+    """Reject a Research file whose Main-created checkpoint was overwritten."""
+    meta_path = run / "research.checkpoint.json"
+    if not meta_path.is_file():
+        # Historical runs predate the sidecar. New prepared runs always have it.
+        return
+    meta = json.loads(read_text(meta_path))
+    artifact = run / "research.md"
+    if not artifact.is_file():
+        raise FileNotFoundError(artifact)
+    size = int(meta.get("prefix_bytes", 0))
+    actual = sha256_bytes(artifact.read_bytes()[:size])
+    if actual != meta.get("prefix_sha256"):
+        raise ValueError(
+            "Research checkpoint prefix was overwritten; stop and diagnose before Review dispatch"
+        )
+    return {
+        "path": str(meta_path),
+        "research_path": str(artifact),
+        "prefix_bytes": size,
+        "prefix_sha256": str(meta.get("prefix_sha256")),
+    }
+
+
 def iter_input_files(run: Path) -> Iterable[Path]:
     input_dir = run / "input"
     if not input_dir.is_dir():
@@ -153,11 +177,15 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     if not db.is_file():
         raise FileNotFoundError(f"Research database is missing; provide --db: {db}")
     research_artifact = run / "research.md"
+    checkpoint_guard = None
+    if stage in {"formal", "synthesis"} and research_artifact.is_file():
+        checkpoint_guard = validate_research_checkpoint_prefix(run)
     if role == "review" and (
         not research_artifact.is_file() or not read_text(research_artifact).strip()
     ):
         raise FileNotFoundError("Review dispatch requires completed, nonempty research.md")
     if role == "review" and stage in {"formal", "synthesis"}:
+        checkpoint_guard = validate_research_checkpoint_prefix(run)
         research_text = read_text(research_artifact)
         if "<!-- research-in-progress -->" in research_text:
             raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
@@ -318,6 +346,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                      f"Review 输出必须写入：{run / 'review.md'} 和 {run / 'decision.json'}；论文定稿可在 {run / 'reports'}，或采纳已有草稿。",
                      f"禁止把交付写入 {run / 'packets'} 或其子目录。packets 仅保存本次只读 context.md、manifest.json 和派工清单，绝不是工作目录。即使当前 shell 位于 packets 子目录，也必须使用上面的绝对路径写入本轮根目录。",
                      "研究阶段的段落正文不得复制或追加 research-in-progress / research-complete 标记。根目录 research.md 的状态标记是另一层文件协议：Research 开始时必须有一个 in-progress，完成时必须在文件末尾留下且仅留下一个 complete。Review 和 Main 不得把这个合法的 EOF 状态标记当成正文错误或要求删除；只有标记出现在段落正文、数量错误或位置错误时才应停下修复。",
+                     (f"Research checkpoint guard: {json.dumps(checkpoint_guard, ensure_ascii=False)}" if checkpoint_guard else
+                      "Research checkpoint guard metadata was not present for this packet; a fresh formal run should create research.checkpoint.json before dispatch."),
                      f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
                      "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。decision.json 的 kind/phase 若填写必须与本轮 input.json 一致，不能沿用上一轮或另一阶段的元数据。"])
 
@@ -357,6 +387,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "control_files": control_records,
         "previous_sources": previous_records,
         "deferred_research_artifacts": deferred,
+        "research_checkpoint_guard": checkpoint_guard,
     }
     (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result

@@ -629,7 +629,34 @@ def bootstrap_research_checkpoint(folder):
           f"Main 已为本轮建立可恢复检查点。Research seat 仍需立即核对 packet、原文和输入，随后分阶段追加；当前任务：{task}\n\n"
           "<!-- research-in-progress -->\n")
     path.write_text(text,encoding="utf-8")
+    # Preserve the controller-created prefix as an append-only recovery
+    # boundary.  A seat that replaces research.md instead of appending must
+    # be stopped before Review or commit.
+    immutable_prefix=text.split("<!-- research-in-progress -->", 1)[0]
+    save(folder/"research.checkpoint.json", {
+        "schema": 1,
+        "path": str(path),
+        "prefix_bytes": len(immutable_prefix.encode("utf-8")),
+        "prefix_sha256": sha(immutable_prefix.encode("utf-8")),
+        "marker_transition": "research-in-progress -> research-complete",
+    })
     return {"created":True,"file":str(path)}
+
+def validate_research_checkpoint_prefix(folder):
+    """Require the Main-created Research checkpoint to remain the file prefix."""
+    folder=Path(folder)
+    meta_path=folder/"research.checkpoint.json"
+    if not meta_path.is_file():
+        return {"checked": False, "reason": "checkpoint metadata missing"}
+    meta=load(meta_path)
+    path=folder/"research.md"
+    require(path.is_file(), "Research checkpoint file is missing")
+    raw=path.read_bytes()
+    size=int(meta.get("prefix_bytes",0))
+    actual=sha(raw[:size])
+    require(actual==str(meta.get("prefix_sha256","")),
+            "Research checkpoint prefix was overwritten; stop and diagnose before Review/commit")
+    return {"checked": True, "prefix_bytes": size, "prefix_sha256": actual}
 def find(c,query,scope,category=None,limit=20,offset=0):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")
     require(not category or scope in ("claim","report","observation","semantic"),"Category filtering is available for claim, report, observation and semantic scopes")
@@ -896,6 +923,7 @@ def commit(c,folder,pilot=False):
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
     if not pilot:
+        validate_research_checkpoint_prefix(folder)
         validate_formal_research_marker(artifacts["research.md"])
     decision=json.loads(artifacts["decision.json"])
     # A decision belongs to the prepared round.  Older agents occasionally

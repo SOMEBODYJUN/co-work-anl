@@ -77,6 +77,12 @@ class StorageRegressionTests(unittest.TestCase):
         for name in ("research.md","review.md"):
             body="SYNTHETIC STORAGE FIXTURE: "+name
             if name=="research.md" and k.load(path/"input.json").get("kind")!="pilot":
+                checkpoint = path/"research.checkpoint.json"
+                if checkpoint.is_file():
+                    meta=k.load(checkpoint)
+                    prefix=(path/"research.md").read_bytes()[:int(meta["prefix_bytes"])].decode("utf-8")
+                    prefix=prefix.replace("<!-- research-in-progress -->", "")
+                    body = prefix + "\nSYNTHETIC STORAGE FIXTURE BODY\n"
                 body += "\n<!-- research-complete -->\n"
             (path/name).write_text(body,encoding="utf-8")
         k.save(path/"decision.json",decision)

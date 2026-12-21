@@ -74,6 +74,11 @@ class TestPacket(unittest.TestCase):
     def write_artifacts(self, run, decision):
         research = f"CURRENT_RESEARCH_SECRET::{run.name}"
         if k.load(run / "input.json").get("kind") != "pilot":
+            checkpoint = run / "research.checkpoint.json"
+            if checkpoint.is_file():
+                meta = k.load(checkpoint)
+                prefix = (run / "research.md").read_bytes()[:int(meta["prefix_bytes"])].decode("utf-8")
+                research = prefix.replace("<!-- research-in-progress -->", "") + "\n" + research
             research += "\n<!-- research-complete -->\n"
         (run / "research.md").write_text(research, encoding="utf-8")
         (run / "review.md").write_text("Synthetic review fixture only", encoding="utf-8")
