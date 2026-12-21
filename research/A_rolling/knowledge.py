@@ -561,6 +561,21 @@ def prepare_promotion(c,out,from_seq=1,to_seq=None):
 
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
+    current_status=status(c)
+    if current_status["completed_articles"] > 0 and current_status["completed_articles"] % 10 == 0:
+        refresh_dir=Path(__file__).resolve().parent / "state" / "refreshes"
+        valid=False
+        if refresh_dir.is_dir():
+            for refresh in sorted(refresh_dir.glob("*_main_refresh.json"), reverse=True):
+                try:
+                    data=load(refresh)
+                    if data.get("status",{}).get("completed_articles") == current_status["completed_articles"]:
+                        valid=True
+                        break
+                except (OSError, ValueError, TypeError):
+                    continue
+        require(valid,
+                f"Main cognition refresh required at completed_articles={current_status['completed_articles']} before preparing the next round")
     out=Path(out)
     require(not out.exists(),"Use existing prepared directory to resume, or choose a new one")
     require(not (question is not None and thread is not None),"Choose an article or a synthesis question")
