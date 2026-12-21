@@ -909,6 +909,8 @@ def validate_formal_research_marker(text):
             "Research still contains an in-progress marker")
     require(text.count("<!-- research-complete -->")==1,
             "Research must contain exactly one research-complete marker")
+    require(bool(re.search(r"(?m)^<!-- research-complete -->\s*$", text)),
+            "Research complete marker must occupy its own terminal line")
 
 def commit(c,folder,pilot=False):
     folder=Path(folder).resolve();inp=load(folder/"input.json")
