@@ -903,6 +903,8 @@ def read_artifacts(folder):
 
 def validate_formal_research_marker(text):
     """Formal rounds must have one terminal marker and no open checkpoint."""
+    require(not re.search(r"\\n#{1,6}\s", text),
+            "Research contains literal escaped newlines before headings")
     require("<!-- research-in-progress -->" not in text,
             "Research still contains an in-progress marker")
     require(text.count("<!-- research-complete -->")==1,

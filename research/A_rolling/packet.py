@@ -107,6 +107,27 @@ def validate_research_references(research_path: Path, db: Path) -> dict:
     return {"source_refs": len(source_refs), "report_refs": len(report_refs)}
 
 
+def validate_research_literal_newlines(research_path: Path) -> dict:
+    """Reject escaped ``\\n`` text that would collapse staged Markdown into one line."""
+    raw = research_path.read_bytes()
+    count = raw.count(b"\\n")
+    if count:
+        offsets = []
+        start = 0
+        needle = b"\\n"
+        while len(offsets) < 5:
+            offset = raw.find(needle, start)
+            if offset < 0:
+                break
+            offsets.append(offset)
+            start = offset + len(needle)
+        raise ValueError(
+            "Research contains literal backslash-n escapes; stop before Review: "
+            + json.dumps({"count": count, "first_offsets": offsets}, ensure_ascii=False)
+        )
+    return {"literal_backslash_n": 0}
+
+
 def validate_transfer_context(research_path: Path, repo: Path) -> dict:
     """Require the Research handoff to name real, hash-matching transfer files."""
     text = read_text(research_path)
@@ -243,6 +264,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
             raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
         if research_text.count("<!-- research-complete -->") != 1:
             raise ValueError("Research must contain exactly one <!-- research-complete --> marker before Review dispatch")
+        if re.search(r"\\n#{1,6}\s", research_text):
+            raise ValueError("Research contains literal escaped newlines before headings")
         reference_guard = validate_research_references(research_artifact, db)
         transfer_guard = validate_transfer_context(research_artifact, repo)
 
