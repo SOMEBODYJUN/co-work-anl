@@ -1,0 +1,305 @@
+\documentclass[UTF8,11pt]{ctexart}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\prox}{\operatorname{prox}}
+\title{距离剖面的五个低维例子}
+\author{Jiangqijun Zhou}
+\date{}
+\begin{document}
+\maketitle
+
+本节固定近端尺度为 $1$，写
+\[
+ M(x-y)=F(y),\qquad v=x-y,\qquad x^+=x+\alpha(y-x).
+\]
+对非空闭集 $S$ 和正定矩阵 $M$，记
+\[
+ d_{S,M}(z)^2=\inf_{s\in S}(z-s)^\top M(z-s),\quad
+ H^M_{y,v}(t)=\frac{d_{S,M}(y+tv)^2}{v^\top Mv}-t^2.
+\]
+并记 $q^M(t)=H^M(t)+t^2$；$M=I$ 时省略上标。
+以下只在 $v\ne0$ 时使用归一化剖面；固定点直接保持不动。
+若剖面在所用线段上满足 $-(H^M)''/2\ge\kappa$，令 $m=(H^M)'(1)$，则
+\begin{equation}\label{eq:relax}
+ d_{S,M}(x^+)^2\le d_{S,M}(x)^2
+ -\alpha\bigl[2+m-\alpha(1-\kappa)\bigr]\|v\|_M^2.
+\end{equation}
+这是将 $H^M(1-\alpha)\le H^M(1)-\alpha m-\kappa\alpha^2$
+代入距离定义所得。若 $H^M$ 是二次多项式且二阶系数为 $-\kappa$，则上式取等。
+在 $m>-2$、$\kappa<1$ 时，保留与舍去二阶项分别给出
+\[
+ 0<\alpha<\frac{2+m}{1-\kappa},\qquad 0<\alpha<2+m.
+\]
+下列目标集均闭凸，因而
+$m/2=\langle Mv,y-P_S^M x\rangle/\|v\|_M^2$。
+它的锚是输入点的度量投影，不自动等于固定解点上的 weak Minty 参数。
+
+\section{单位圆盘的切向步}
+取 $S=\{z\in\R^2:\|z\|\le1\}$、$M=I$、$y=(2,0)$ 和 $v=(0,1)$。
+方向 $v$ 在 $P_Sy=(1,0)$ 处与圆周相切。因为整条射线都在圆盘外，
+\[
+ P_S(y+tv)=\frac{(2,t)}{\sqrt{4+t^2}},\qquad
+ H(t)=5-2\sqrt{4+t^2},\qquad
+ -\frac12H''(t)=\frac4{(4+t^2)^{3/2}}.
+\]
+若需将其嵌入原算子，取 $J(a,b)=(-b,a)$、$F=J(I-P_S)$，
+则 $\operatorname{zer}F=S$ 且 $F(y)=v$，所以 $x=y+v$ 确为一条近端边。
+故在 $[-3/2,3/2]$ 上可取 $\kappa=32/125$，而中心读数为 $1/2$。
+
+该读数可由边界的 Weingarten 算子直接得到。对外法向 $\nu(p)=p$，取
+$W=-D\nu|_{T_p\partial S}=-I$ 的符号约定。写 $z=p+d\nu(p)$，
+沿射线求导、再取切向分量，得到
+\[
+ p'=(I-dW)^{-1}v_T=\frac{v_T}{1+d},\qquad
+ -\frac12H''=\langle p',v\rangle
+ =\frac{\|v_T\|^2}{1+d}=\frac4{(4+t^2)^{3/2}}.
+\]
+因此正读数来自投影的切向移动；圆周的弯曲通过 $1/(1+d)$ 改变它。
+它并不等于边界本身的主曲率。若改投到切线，同一切向方向的读数为 $1$。
+
+正曲率也不能代替斜率条件。取 $\alpha=5/2$，则 $x=(2,1)$、
+$x^+=(2,-3/2)$，并且
+\[
+ 2-\alpha(1-32/125)=7/50>0,\qquad m=-2/\sqrt5,
+\]
+但 $d_S(x)=\sqrt5-1<3/2=d_S(x^+)$。
+因此仅凭该线段上的正二阶下界，不能保证这一步严格降距。
+
+\section{交替度量下的非单调近端步}
+取
+\[
+ F(u,n)=n(1,1),\quad S=\R\times\{0\},\quad
+ M_{2j}=\operatorname{diag}(1,1),\quad
+ M_{2j+1}=\operatorname{diag}(1,3).
+\]
+在 $(-2,1)$ 处有 $\langle F(-2,1),(-2,1)\rangle=-1$，故 $F$ 非单调。
+简记 $M_k=\operatorname{diag}(1,b)$，其中 $b$ 仅依次取上述两个固定值。
+输入 $x=(u,n)$ 的唯一近端点与实际方向为
+\[
+ h=\frac b{b+1}n,\qquad y=(u-h,h),\qquad
+ v=M_k^{-1}F(y)=(h,h/b).
+\]
+由 $d_{S,M_k}(u,n)^2=bn^2$ 直接得到
+\[
+ H_k(t)=\frac b{b+1}(b+2t-t^2),\qquad
+ m_k=0,\qquad \kappa_k=\frac b{b+1}.
+\]
+因此同一步度量下，式 \eqref{eq:relax} 保证严格降距的范围为
+$0<\alpha<2(b+1)$；两种步共用的充分范围为 $(0,4)$，宽于舍去二阶项后的 $(0,2)$。
+
+固定 $\alpha=3$。实际递推为
+\[
+ (u,n)\longmapsto
+ \left(u-\frac{3b}{b+1}n,\frac{b-2}{b+1}n\right).
+\]
+令 $\delta_k=d_{S,M_k}(x^k)$，则
+\[
+ \delta_{2j+1}=\frac{\sqrt3}{2}\delta_{2j},\qquad
+ \delta_{2j+2}=\frac1{4\sqrt3}\delta_{2j+1}=\frac18\delta_{2j}.
+\]
+换度量后的两个比率也都小于 $1$。两步复合为
+$(u,n)\mapsto(u-3n/8,-n/8)$，故任意初值给出
+\[
+ x^k\longrightarrow(u_0-n_0/3,0).
+\]
+$(0,4)$ 是共同的单步降距范围。一般松弛参数的两步法向因子为
+$(1-\alpha/2)(1-\alpha/4)=(\alpha-3)^2/8-1/8$，其模小于 $1$ 的正参数恰为 $(0,6)$；
+此时切向增量也可和，故实际全初值收敛区间为 $(0,6)$，两者不应混同。
+
+Rockafellar 的变度量定理\cite{Rockafellar2023}要求单调性和使度量渐趋稳定的条件。
+本例的算子非单调，两个度量持续交替，因而不属于其假设范围。
+这里比较的是固定剖面斜率下的两种单步估计，而非同假设下对该定理的支配。
+
+\section{两原变量的近端增广拉格朗日法}
+考虑
+\[
+ \min_{u,n}\ -un+\frac34n^2\quad\text{满足}\quad n=0.
+\]
+目标 Hessian 行列式为 $-1$，可行线上目标恒为零。令 $p$ 为乘子，取
+\[
+ F(u,n,p)=(-n,p-u+3n/2,-n),\qquad
+ M=\operatorname{diag}(2,1,1),\qquad
+ S=\{(t,0,t):t\in\R\}.
+\]
+罚参数与近端尺度均为 $1$。真正的近端乘子步为
+\[
+ (U,N)=\arg\min_{a,b}\left\{
+ -ab+\frac34b^2+pb+\frac12b^2+(a-u)^2+\frac12(b-n)^2\right\},
+ \qquad P=p+N.
+\]
+子问题 Hessian 为 $\left(\begin{smallmatrix}2&-1\\-1&7/2\end{smallmatrix}\right)$，
+主子式 $2,6$ 均正，所以这是唯一的全局极小点。直接解得
+\[
+ N=\frac{n-p+u}{3},\qquad U=u+N/2,\qquad P=p+N.
+\]
+对 $y=(U,N,P)$ 有 $M(x-y)=F(y)$。
+以下对原始和对偶变量同时作外松弛。
+
+先在不变平面 $p-u=-n/2$ 上计算。此时 $N=n/2$、$P-U=-N/2$、
+$v=N(-1/2,1,-1)$。注意 $N$ 是输出的第二坐标。
+由
+\[
+ d_{S,M}(u,n,p)^2=n^2+\frac23(p-u)^2
+\]
+得到
+\[
+ \|v\|_M^2=\frac52N^2,\qquad
+ H^M(t)=\frac{7+14t-8t^2}{15},\qquad
+ \kappa=\frac8{15},\qquad m=-\frac2{15}.
+\]
+因此舍去曲率的范围为 $0<\alpha<28/15$，保留曲率则得到 $0<\alpha<4$。
+平面上实际误差因子恰为 $1-\alpha/2$，故该上界在此处是精确的。
+
+取 $\alpha=3$。对任意输入直接计算有
+\[
+ n^+=-(n+p-u),\qquad p^+-u^+=\frac12(n+p-u),\qquad
+ 2u^+-p^+=2u-p.
+\]
+故任意初值一步后进入上述平面，此后 $d_{S,M}(x^{k+1})=d_{S,M}(x^k)/2$。
+不变量 $2u-p$ 给出整列极限
+\[
+ x^k\longrightarrow(2u_0-p_0,0,2u_0-p_0).
+\]
+例如 $(0,2,-1)\mapsto(3/2,-1,2)\mapsto(3/4,1/2,1/2)\to(1,0,1)$。
+首步不必降距：$x=(0,1,1)$ 的距离平方增为 $14/5$ 倍。
+因此单步结论须注明平面条件，不能写成任意小邻域上的逐步收缩。
+
+本例不满足 Pennanen\cite{Pennanen2002}所用的逆算子单值局部化或强二阶充分条件。
+这里实现的是固定罚参数下原始与对偶同时外松弛 $3$；外松弛与罚参数不同，不能据此声称已经证明更小的罚参数阈值。
+
+\section{严格步长条件下的 PDHG}
+原始与对偶各取一维，取 $K=1/2$，两步长均为 $1$，并令
+\[
+ f(u)=-u^2/8,\qquad g^*(p)=p^2/2,\qquad
+ \mathcal L(u,p)=f(u)+pu/2-g^*(p)=-\frac12(p-u/2)^2.
+\]
+相应包含及度量为
+\[
+ F(u,p)=\binom{1/2}{1}(p-u/2),\quad
+ M=\begin{pmatrix}1&-1/2\\-1/2&1\end{pmatrix}\succ0,
+ \quad S=\{(a,a/2):a\in\R\}.
+\]
+有 $\langle F(1,0),(1,0)\rangle=-1/4$，故算子非单调。
+步长积为 $1/4<1$，$M$ 的特征值为 $1/2,3/2$。
+真正的先原始后对偶更新为
+\[
+ \bar u=\prox_f(u-p/2)=\frac43(u-p/2),\qquad
+ \bar p=\prox_{g^*}\bigl(p+(2\bar u-u)/2\bigr)
+ =\frac12(p+\bar u-u/2).
+\]
+两个子问题二阶导数为 $3/4,2$，全域唯一可解，且 $M(x-y)=F(y)$。
+写 $r=\bar p-\bar u/2$，则
+\[
+ v=r(4/3,5/3),\qquad \|v\|_M^2=7r^2/3,
+ \qquad d_{S,M}(u,p)=|p-u/2|.
+\]
+于是
+\[
+ H^M(t)=\frac{3+6t-4t^2}{7},\qquad
+ \kappa=\frac47,\quad m=-\frac27,\quad \eta_{\rm in}:=m/2=-\frac17.
+\]
+舍去曲率只给出 $0<\alpha<12/7$，保留曲率则精确给出 $0<\alpha<4$。
+取 $\alpha=3$，距离每步减半。令 $R(u,p)=p-u/2$、$h=(4/3,5/3)$，
+一步为 $x^+=x-\alpha R(x)h/2$，且 $R(h)=1$，故
+\[
+ x^\infty=x^0-R(x^0)h\in S,\qquad
+ x^k=x^\infty+(1-\alpha/2)^kR(x^0)h.
+\]
+对非固定初值，端点 $\alpha=4$ 为二周期，$\alpha>4$ 时发散。
+
+两项范围必须说明。第一，$\mathcal L$ 的驻点也是顺序 $\min_u\max_p$ 的最优对，
+但固定 $p$ 时 $\mathcal L(\cdot,p)$ 下无界，因此不存在双侧鞍点。
+第二，负的 $\eta_{\rm in}$ 不是文献的固定锚 weak Minty 参数。
+固定任一 $s=(a,a/2)$，取 $y=(b,b/2+1)$，则 $F(y)=(1/2,1)$ 恒定，
+而 $\langle F(y),y-s\rangle=b-a+1$ 无有限下界。
+这也排除了此表示上的有限矩阵斜弱 Minty 下界。
+因此本例展示真实 PDHG 的非单调驻点收敛，以及输入投影斜率下的曲率增益；
+它不能写成 Evens 等\cite{EvensCP2025}参数 $\bar\eta=-1/7$ 的同假设改进。
+
+\section{两个非单调算子的 DRS}
+取
+\[
+ A_1=\begin{pmatrix}-1&1\\-1&3\end{pmatrix},\quad
+ A_2=\begin{pmatrix}0&3\\1&-3\end{pmatrix},\quad
+ A_1+A_2=\begin{pmatrix}-1&4\\0&0\end{pmatrix}.
+\]
+两算子可逆、不交换，且均非单调。原解集为 $Z=\{(4p,p):p\in\R\}$。
+两个单位步长预解式处处单值，
+\[
+ J_1=\begin{pmatrix}4&-1\\1&0\end{pmatrix},\qquad
+ J_2=\frac15\begin{pmatrix}2&3\\1&-1\end{pmatrix}.
+\]
+实际 DRS 映射为
+\[
+ T=I-J_1+J_2(2J_1-I)=\begin{pmatrix}1&-2/5\\0&4/5\end{pmatrix}.
+\]
+这里剖面目标是 $S=\Fix T=\R\times\{0\}$，而非原包含的 $Z$；由 $J_1S=Z$ 恢复原解。
+由于 $T$ 可逆，可取 $F_{\rm DR}=T^{-1}-I=\left(\begin{smallmatrix}0&1/2\\0&1/4\end{smallmatrix}\right)$，
+将此步写成 $x-y=F_{\rm DR}(y)$。
+对 $x=(s,n)$、$y=Tx$、$v=x-y=n(2,1)/5$，有
+\[
+ q(t)=\frac{(4+t)^2}{5},\qquad
+ H(t)=4-\frac45(t-1)^2,\qquad m=0,\qquad\kappa=\frac45.
+\]
+故在固定欧氏度量与同一斜率下，舍去曲率的范围 $(0,2)$ 扩为精确范围 $(0,10)$。
+取 $\alpha=3$，实际距离比为 $2/5$。
+事实上 $s_k-2n_k=s_0-2n_0$、$n_k=(1-\alpha/5)^kn_0$，故
+\[
+ x^k\to(s_0-2n_0,0),\qquad
+ J_1x^k,\ J_2(2J_1-I)x^k\to(4c,c),\quad c=s_0-2n_0.
+\]
+原包含在第一影子 $J_1x^k$ 的真残差为 $|n_k|$，也每步缩为 $2/5$。
+对非固定初值，端点 $\alpha=10$ 是二周期，更大的正参数使距离发散。
+
+这一 DRS 步也具有 Bredies 等\cite{Bredies2022}使用的半正定提升表示。
+对 $\zeta=(a,b)\in\R^4$，取
+\[
+ Q\zeta=a-b,\quad P=Q^\top Q,\quad
+ G(a,b)=(A_1a+b,A_2^{-1}b-a).
+\]
+令 $x=Q\zeta$。若 $u=J_1x$、$w=J_2(2u-x)$，则提升近端点为
+$\Phi(x)=(u,2u-x-w)$，并且
+\[
+ G\Phi(x)=Q^\top v=P(\zeta-\Phi(x)),\qquad
+ Q\Phi(x)=Tx,\qquad Q(\operatorname{zer}G)=S.
+\]
+故 $P$ 半范数剖面在商空间上恰为上述 $H$。
+完整提升变量不必收敛：若 $\zeta^0=(e_1,e_1)\in\ker Q$，则
+$\zeta^{k+1}=(1-\alpha)\zeta^k$，在 $\alpha=3$ 时发散。
+商空间收敛不能省略核方向的恢复条件。
+
+若 $\zeta_*\in\operatorname{zer}G$、$Q\zeta_*=(p,0)$，则
+$\langle G\Phi(x),\Phi(x)-\zeta_*\rangle=2n(s-p)/5$。
+固定 $n=1$ 并令 $s\to-\infty$ 时，残差不变而内积无下界。
+故本例在标准提升上没有固定零点的有限斜弱 Minty 下界，不能直接调用
+Evens 等\cite{EvensDRS2025}相应定理。另一方面，换用
+$W=\left(\begin{smallmatrix}1&-2\\-2&5\end{smallmatrix}\right)$ 衡量同一 DRS 迭代，
+可得到 $\kappa_W=0$、$m_W/2=4$，仅一阶估计也给出 $(0,10)$。
+因此这里的二阶增益针对规定的度量和斜率；直接谱分析或其他度量也能验证收敛。
+
+\begin{thebibliography}{9}
+\bibitem{Rockafellar2023} R. T. Rockafellar.
+Generic linear convergence through metric subregularity in a variable-metric extension of the proximal point algorithm.
+Computational Optimization and Applications 86 (2023), 1327--1346.
+\url{https://doi.org/10.1007/s10589-023-00494-z}.
+\bibitem{Pennanen2002} T. Pennanen.
+Local convergence of the proximal point algorithm and multiplier methods without monotonicity.
+Mathematics of Operations Research 27 (2002), 170--191.
+\url{https://doi.org/10.1287/moor.27.1.170.331}.
+\bibitem{Bredies2022} K. Bredies, E. Chenchene, D. A. Lorenz, E. Naldi.
+Degenerate preconditioned proximal point algorithms.
+SIAM Journal on Optimization 32 (2022), 2376--2401.
+\url{https://doi.org/10.1137/21M1448112}.
+\bibitem{EvensCP2025} B. Evens, P. Latafat, P. Patrinos.
+Convergence of the Chambolle--Pock algorithm in the absence of monotonicity.
+Journal of Optimization Theory and Applications 206 (2025), article 7.
+\url{https://doi.org/10.1007/s10957-025-02680-x}.
+\bibitem{EvensDRS2025} B. Evens, P. Pas, P. Latafat, P. Patrinos.
+Convergence of the preconditioned proximal point method and Douglas--Rachford splitting in the absence of monotonicity.
+Mathematical Programming 214 (2025), 247--301.
+\url{https://doi.org/10.1007/s10107-024-02182-0}.
+\end{thebibliography}
+\end{document}

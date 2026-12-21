@@ -1,0 +1,225 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "sympy": "1.14.0"
+  },
+  "method": "Exact rational/symbolic identities; displayed decimals evaluated at 40 digits.",
+  "examples": {
+    "1_disk": {
+      "H": "5 - 2*sqrt(t**2 + 4)",
+      "curvature": "-(t**2/(t**2 + 4) - 1)/sqrt(t**2 + 4)",
+      "segment": [
+        "-3/2",
+        "3/2"
+      ],
+      "kappa_lower": {
+        "exact": "32/125",
+        "decimal": "0.2560000000000000000000000000000000000000"
+      },
+      "m": {
+        "exact": "-2*sqrt(5)/5",
+        "decimal": "-0.8944271909999158785636694674925104941762"
+      },
+      "alpha": {
+        "exact": "5/2",
+        "decimal": "2.500000000000000000000000000000000000000"
+      },
+      "support_inequality_slack": {
+        "exact": "-(-17 + 5*sqrt(5))/5",
+        "decimal": "1.163932022500210303590826331268723764559"
+      },
+      "input_distance": {
+        "exact": "-1 + sqrt(5)",
+        "decimal": "1.236067977499789696409173668731276235441"
+      },
+      "output_distance": {
+        "exact": "3/2",
+        "decimal": "1.500000000000000000000000000000000000000"
+      },
+      "positive_kappa_alone_does_not_contract": true
+    },
+    "2_variable_metric": {
+      "metrics": {
+        "1": {
+          "H": "-(t**2 - 2*t - 1)/2",
+          "kappa": {
+            "exact": "1/2",
+            "decimal": "0.5000000000000000000000000000000000000000"
+          },
+          "m": {
+            "exact": "0",
+            "decimal": "0"
+          },
+          "same_metric_alpha_upper": {
+            "exact": "4",
+            "decimal": "4.000000000000000000000000000000000000000"
+          },
+          "same_metric_distance_ratio": {
+            "exact": "1/2",
+            "decimal": "0.5000000000000000000000000000000000000000"
+          }
+        },
+        "3": {
+          "H": "-3*(t - 3)*(t + 1)/4",
+          "kappa": {
+            "exact": "3/4",
+            "decimal": "0.7500000000000000000000000000000000000000"
+          },
+          "m": {
+            "exact": "0",
+            "decimal": "0"
+          },
+          "same_metric_alpha_upper": {
+            "exact": "8",
+            "decimal": "8.000000000000000000000000000000000000000"
+          },
+          "same_metric_distance_ratio": {
+            "exact": "1/4",
+            "decimal": "0.2500000000000000000000000000000000000000"
+          }
+        }
+      },
+      "two_step_matrix": "Matrix([[1, -3/8], [0, -1/8]])",
+      "two_step_distance_ratio": {
+        "exact": "1/8",
+        "decimal": "0.1250000000000000000000000000000000000000"
+      },
+      "cross_metric_ratios": [
+        {
+          "exact": "sqrt(3)/2",
+          "decimal": "0.8660254037844386467637231707529361834714"
+        },
+        {
+          "exact": "sqrt(3)/12",
+          "decimal": "0.1443375672974064411272871951254893639119"
+        }
+      ],
+      "point_limit": "(u0-n0/3,0)",
+      "exact_trajectory_steps_checked": 1452,
+      "note": "Common same-step strict decrease range0<alpha<4; exact two-period convergence range0<alpha<6."
+    },
+    "3_proximal_ALM": {
+      "F": "Matrix([[0, -1, 0], [-1, 3/2, 1], [0, -1, 0]])",
+      "M": "Matrix([[2, 0, 0], [0, 1, 0], [0, 0, 1]])",
+      "subproblem_Hessian": "Matrix([[2, -1], [-1, 7/2]])",
+      "invariant_plane": "p-u=-n/2",
+      "H_on_plane": "-(8*t**2 - 14*t - 7)/15",
+      "kappa": {
+        "exact": "8/15",
+        "decimal": "0.5333333333333333333333333333333333333333"
+      },
+      "m": {
+        "exact": "-2/15",
+        "decimal": "-0.1333333333333333333333333333333333333333"
+      },
+      "kappa0_upper": {
+        "exact": "28/15",
+        "decimal": "1.866666666666666666666666666666666666667"
+      },
+      "curvature_upper": {
+        "exact": "4",
+        "decimal": "4.000000000000000000000000000000000000000"
+      },
+      "alpha3_ratio_after_first_step": {
+        "exact": "1/2",
+        "decimal": "0.5000000000000000000000000000000000000000"
+      },
+      "first_step_expansion_counterexample_squared_ratio": {
+        "exact": "14/5",
+        "decimal": "2.800000000000000000000000000000000000000"
+      },
+      "point_limit": "(2u0-p0,0,2u0-p0)"
+    },
+    "4_PDHG": {
+      "M_eigenvalues": [
+        {
+          "exact": "1/2",
+          "decimal": "0.5000000000000000000000000000000000000000"
+        },
+        {
+          "exact": "3/2",
+          "decimal": "1.500000000000000000000000000000000000000"
+        }
+      ],
+      "primal_step_times_dual_step_times_Knorm_squared": {
+        "exact": "1/4",
+        "decimal": "0.2500000000000000000000000000000000000000"
+      },
+      "proximal_subproblem_second_derivatives": [
+        "3/4",
+        "2"
+      ],
+      "H": "-(4*t**2 - 6*t - 3)/7",
+      "kappa": {
+        "exact": "4/7",
+        "decimal": "0.5714285714285714285714285714285714285714"
+      },
+      "eta_in": {
+        "exact": "-1/7",
+        "decimal": "-0.1428571428571428571428571428571428571429"
+      },
+      "eta_out": {
+        "exact": "3/7",
+        "decimal": "0.4285714285714285714285714285714285714286"
+      },
+      "kappa0_upper": {
+        "exact": "12/7",
+        "decimal": "1.714285714285714285714285714285714285714"
+      },
+      "curvature_upper": {
+        "exact": "4",
+        "decimal": "4.000000000000000000000000000000000000000"
+      },
+      "alpha3_distance_ratio": {
+        "exact": "1/2",
+        "decimal": "0.5000000000000000000000000000000000000000"
+      },
+      "classical_two_sided_saddle_exists": false,
+      "fixed_anchor_global_eta": "No finite bound",
+      "point_limit": "x0-(p0-u0/2)*(4/3,5/3)"
+    },
+    "5_DRS": {
+      "A1": "Matrix([[-1, 1], [-1, 3]])",
+      "A2": "Matrix([[0, 3], [1, -3]])",
+      "J1": "Matrix([[4, -1], [1, 0]])",
+      "J2": "Matrix([[2/5, 3/5], [1/5, -1/5]])",
+      "T": "Matrix([[1, -2/5], [0, 4/5]])",
+      "H": "-4*(t**2 - 2*t - 4)/5",
+      "kappa": {
+        "exact": "4/5",
+        "decimal": "0.8000000000000000000000000000000000000000"
+      },
+      "m": {
+        "exact": "0",
+        "decimal": "0"
+      },
+      "kappa0_upper": {
+        "exact": "2",
+        "decimal": "2.000000000000000000000000000000000000000"
+      },
+      "curvature_upper": {
+        "exact": "10",
+        "decimal": "10.00000000000000000000000000000000000000"
+      },
+      "alpha3_distance_and_shadow_residual_ratio": {
+        "exact": "2/5",
+        "decimal": "0.4000000000000000000000000000000000000000"
+      },
+      "fixed_point_limit": "(s0-2n0,0)",
+      "original_solution_limit": "(4*(s0-2n0),s0-2n0)",
+      "PSD_lift_rank": 2,
+      "PSD_lift_dimension": 4,
+      "kernel_update_factor": -2,
+      "alternate_metric": "Matrix([[1, -2], [-2, 5]])",
+      "alternate_metric_kappa": {
+        "exact": "0",
+        "decimal": "0"
+      },
+      "alternate_metric_eta_in": {
+        "exact": "4",
+        "decimal": "4.000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "all_checks_passed": true
+}
