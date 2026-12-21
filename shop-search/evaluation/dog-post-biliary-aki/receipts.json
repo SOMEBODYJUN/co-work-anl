@@ -1,0 +1,2860 @@
+{
+  "schema_version": 2,
+  "run_id": "190f16d126014480ba9e7b04ef3686e2",
+  "created_at": "2026-12-21T17:24:54.480483+00:00",
+  "revision": 76,
+  "request": {
+    "need": "匿名病例类别：犬胆道严重疾病手术及严重肾损伤/透析后，调查适合后续主食的条件。原始手术名称和当前病期未确认。",
+    "market": "cn",
+    "depth": "deep",
+    "budget": {
+      "max_queries": 60,
+      "result_limit": 8,
+      "max_seconds": 1800,
+      "max_reads": 40,
+      "max_http_requests": 150
+    }
+  },
+  "entries": [
+    {
+      "id": "plan-1",
+      "kind": "plan",
+      "author": "research-ai",
+      "content": {
+        "goal": "为严重胆道疾病手术后、曾透析及肾损伤犬选择后续完整主食；先确认适用类别再比较具体在售配方。",
+        "market": "暂按中国大陆，预算未知，不套用之前叶黄素100元或泡腾片20元预算。",
+        "unknowns": [
+          "手术是否胆囊切除、距今时间",
+          "AKI恢复期还是已稳定CKD、最新CREA/BUN/P/K与尿检",
+          "是否胰腺炎、高脂血症或持续脂肪不耐受",
+          "体重年龄、食欲、现用粮、主治饮食要求"
+        ],
+        "comparisons": [
+          "低脂高消化处方完整粮：核查磷，不当肾粮",
+          "低磷肾脏处方完整粮：核查脂肪及胰腺禁忌",
+          "两类约束同时存在：不自行混粮算折中"
+        ],
+        "counter_hypotheses": [
+          "曾肾衰竭不必然等于长期低蛋白",
+          "胆囊切除不自动等于肝衰竭，不按器官名买肝脏粮",
+          "品牌与价格不能覆盖配方不适用"
+        ],
+        "host_tool_disclosure": "建档前公开网页补查IRIS、ACVS和厂家说明，所有宿主补查与仓库API分开记录。待补充关键病情，先继续不依赖它的资料核验。"
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:25:57.173969+00:00",
+      "revision": 1
+    },
+    {
+      "id": "review-deployment",
+      "kind": "review",
+      "author": "research-ai",
+      "content": {
+        "round": "部署核验",
+        "finding": "首批4条仓库查询在2秒内全部连接失败。服务已启动但不同exec调用处于各自网络命名空间，不能跨调用连接127.0.0.1。保留失败请求，不重写原回执。",
+        "decision_effect": "尚无仓库搜索线索；此前临床发现仍明确来自宿主补查。",
+        "next_search": "让客户端与服务在同一次exec中启动，修复部署连接后重发原4条查询。"
+      },
+      "references": [
+        "q-0f34501a81624b808e4bd074306bebe3",
+        "q-8f0a8876e2854b968700ddb4fc5843ee",
+        "q-8ec599325b2c4b228d4dc13f1ca542ed",
+        "q-1d680d24f25e42d29dbb311b10db5f18"
+      ],
+      "recorded_at": "2026-12-21T17:26:37.438949+00:00",
+      "revision": 10
+    },
+    {
+      "id": "read-dcfa8163fbec4a56b24a223575c33c6f",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.iris-kidney.com/new-page-5",
+        "url": "https://www.iris-kidney.com/new-page-5",
+        "at": "2026-12-21T17:26:49.935055+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "AKI Summary — IRIS",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 8023
+      },
+      "references": [
+        "l-474fdef483be4fb98c901877e7ff73c0"
+      ],
+      "recorded_at": "2026-12-21T17:26:58.923167+00:00",
+      "revision": 19
+    },
+    {
+      "id": "read-227086839e3d451b8a46eabf78848864",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.royalcanin.com/uk/dogs/products/vet-products/renal-3916",
+        "url": "https://www.royalcanin.com/uk/dogs/products/vet-products/renal-3916",
+        "at": "2026-12-21T17:26:58.934566+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "Royal Canin Renal Adult Dry Dog Food",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 11749
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:27:07.292438+00:00",
+      "revision": 20
+    },
+    {
+      "id": "read-d87ed71c1cc34fb79d08680fe9fb37d5",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.royalcanin.com.cn/dogs/products/2652",
+        "url": "https://www.royalcanin.com.cn/dogs/products/2652",
+        "at": "2026-12-21T17:27:07.303360+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "成犬低脂易消化全价处方粮 | 皇家宠物食品",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 7181
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:27:17.848846+00:00",
+      "revision": 21
+    },
+    {
+      "id": "review-round-1",
+      "kind": "review",
+      "author": "research-ai",
+      "content": {
+        "round": "第一轮成功搜索后的筛选",
+        "finding": "4条重试均返回8条线索。IRIS官方指南及皇家台湾LF22/RF14原文可追；胆囊术后泛搜混入人类术后、内容农场和机器人论文；Hill宽搜混入Hilldog及密码页面。读原文和宿主补核显示Renal非低脂，AKI不能等同稳定CKD。Hill官方低脂组合目录成为下一步线索。",
+        "decision_effect": "不按肾衰史直接推荐RF14/kd；保留LF22与i/d Low Fat作为仅在需限脂且肾指标允许时的候选。海外数值不转写为大陆包装保证值。",
+        "next_search": "用精确产品页和域名查多器官配方、低磷低脂交集、国内销售和厂商禁忌；主动对照另一已配置搜索组。"
+      },
+      "references": [
+        "q-78874cb880374824b7e060e526b37191",
+        "q-43e5eae41482441d901e91f2c87e93b5",
+        "q-009f1554a4634e489c62661d408a87d7",
+        "q-f7b73978a05f4c289abe607fcf47b42d"
+      ],
+      "recorded_at": "2026-12-21T17:27:32.251861+00:00",
+      "revision": 22
+    },
+    {
+      "id": "read-edcc4e65530744ceb7de9befaaf242cd",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+        "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+        "at": "2026-12-21T17:27:51.284424+00:00",
+        "status": "partial",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "Multi-Organ Complex Support Dog Food | Hill's Pet",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": true,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 16000
+      },
+      "references": [
+        "l-89a07575436942d5bc4c591344cea9e0"
+      ],
+      "recorded_at": "2026-12-21T17:28:05.286518+00:00",
+      "revision": 35
+    },
+    {
+      "id": "read-3f313140f8c74aa2888e817b0765d508",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-3932",
+        "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-3932",
+        "at": "2026-12-21T17:28:05.300703+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "Royal Canin Taiwan",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 7516
+      },
+      "references": [
+        "l-f7b3a70ea85f40e699f50b5bc816b7e9"
+      ],
+      "recorded_at": "2026-12-21T17:28:12.903190+00:00",
+      "revision": 36
+    },
+    {
+      "id": "read-87e76037d8254387bb2bccfefcfb8cb4",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillspet.hk/zh-hk/dog-food/prescription-diet-id-low-fat-digestive-care-dry",
+        "url": "https://www.hillspet.hk/zh-hk/dog-food/prescription-diet-id-low-fat-digestive-care-dry",
+        "at": "2026-12-21T17:28:12.916110+00:00",
+        "status": "partial",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "犬用 i/d 低脂 消化系統護理 雞肉 17.6磅 袋",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": true,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 9492
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:28:21.777664+00:00",
+      "revision": 37
+    },
+    {
+      "id": "read-787e62d0099d4990ad19affc87f2db94",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://item.jd.com/100073540686.html",
+        "url": "https://passport.jd.com/new/login.aspx?ReturnUrl=https%3A%2F%2Fitem.jd.com%2F100073540686.html&czLogin=1",
+        "at": "2026-12-21T17:28:21.792901+00:00",
+        "status": "blocked",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "京东-欢迎登录",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": "Page requires access or verification.",
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 0
+      },
+      "references": [
+        "l-462a6749473e40439ccb4f8faa008775"
+      ],
+      "recorded_at": "2026-12-21T17:28:34.313561+00:00",
+      "revision": 38
+    },
+    {
+      "id": "read-3eee5c1a276047fabe09a9b1cca76058",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://item.jd.com/10081005039189.html",
+        "url": "https://passport.jd.com/new/login.aspx?ReturnUrl=https%3A%2F%2Fitem.jd.com%2F10081005039189.html&czLogin=1",
+        "at": "2026-12-21T17:28:34.336944+00:00",
+        "status": "blocked",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "京东-欢迎登录",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": "Page requires access or verification.",
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 0
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:28:47.964957+00:00",
+      "revision": 39
+    },
+    {
+      "id": "review-round-2",
+      "kind": "review",
+      "author": "research-ai",
+      "content": {
+        "round": "第二轮：比较后寻找反证",
+        "finding": "仓库读到IRIS、皇家Renal及大陆低脂产品页。精确搜索找到了LF22 1.5kg京东100073540686及RF14 2kg京东10081005039189，但部分同名结果实际是罐头或组合装。希尔思Multi-Organ官方确有控磷控脂配方；不能只凭43%较少脂肪认定满足严格低脂。宿主进一步搜索暴露其急性胰腺炎、持续/原发高脂血症限制，须追官方完整资料。备用源返回8条但仅1条有用且夹杂严重跑题，不视为多8条有效证据。",
+        "decision_effect": "新增Multi-Organ待核候选，不宣布通用首选。保留低脂与肾粮条件分支，价格先服从适应证。",
+        "next_search": "核Multi-Organ绝对营养值及禁忌，再查希尔思与皇家召回、国内型号对应和近期卖家信息。"
+      },
+      "references": [
+        "q-e69cb4cdc50e47bea61494ea06ad25cb",
+        "q-3fcab481429f4c8e8730ad287b48920b",
+        "q-c978f6537b8342799f39b281c60d9aaf",
+        "q-f324d80fb94f459baeb520f8dce3bb84",
+        "q-adefcbea80834dd790f185be3d17927d",
+        "read-dcfa8163fbec4a56b24a223575c33c6f",
+        "read-227086839e3d451b8a46eabf78848864",
+        "read-d87ed71c1cc34fb79d08680fe9fb37d5"
+      ],
+      "recorded_at": "2026-12-21T17:28:47.984270+00:00",
+      "revision": 40
+    },
+    {
+      "id": "read-0aeba746463049edbcdadfac26a43704",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.fda.gov/animal-veterinary/outbreaks-and-advisories/fda-alerts-pet-owners-and-veterinarians-about-potentially-toxic-levels-vitamin-d-33-varieties-hills",
+        "url": "https://www.fda.gov/animal-veterinary/outbreaks-and-advisories/fda-alerts-pet-owners-and-veterinarians-about-potentially-toxic-levels-vitamin-d-33-varieties-hills",
+        "at": "2026-12-21T17:29:02.636690+00:00",
+        "status": "blocked",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 401,
+        "title": "",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": "Page returned HTTP 401.",
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 0
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:29:04.923554+00:00",
+      "revision": 53
+    },
+    {
+      "id": "read-08a161fc1e6c401eae657ae2683aed6e",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.animalsurgicalcenter.com/gallbladder-mucocele-in-dogs",
+        "url": "https://www.animalsurgicalcenter.com/gallbladder-mucocele-in-dogs",
+        "at": "2026-12-21T17:29:04.937865+00:00",
+        "status": "blocked",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 403,
+        "title": "",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": "Page returned HTTP 403.",
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 0
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:29:12.584728+00:00",
+      "revision": 54
+    },
+    {
+      "id": "read-098689fc76eb4850abaa6580eea02e37",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillsvet.com/content/dam/cp-sites/hills/hills-vet/en_us/pdf/303489_US_Co_Condition_Case_Scenario_Book_Final-nobleed.pdf",
+        "url": "https://www.hillsvet.com/content/dam/cp-sites/hills/hills-vet/en_us/pdf/303489_US_Co_Condition_Case_Scenario_Book_Final-nobleed.pdf",
+        "at": "2026-12-21T17:29:32.644827+00:00",
+        "status": "error",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 404,
+        "title": "",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": false,
+        "warning": null,
+        "error": "Page returned HTTP 404.",
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 0
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:29:39.598951+00:00",
+      "revision": 55
+    },
+    {
+      "id": "read-f2edb360c5c7488a9f3e0fafda7d5744",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillspet.hk/en-hk/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+        "url": "https://www.hillspet.hk/en-hk/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+        "at": "2026-12-21T17:29:39.614931+00:00",
+        "status": "partial",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": true,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 15365
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:29:46.557832+00:00",
+      "revision": 56
+    },
+    {
+      "id": "review-round-3",
+      "kind": "review",
+      "author": "research-ai",
+      "content": {
+        "round": "第三轮：禁忌、单位、历史事故和成交反查",
+        "finding": "仓库累计20条查询（含部署失败4条），后续16条有线索。查到希尔思FDA召回与警告信，读FDA原页时仓库Reader被挡、宿主可读。皇家2007原FDA地址只返回线索，宿主找到归档原公告扫描副本。Multi-Organ检索摘要含不推荐急性胰腺炎及持续/原发高脂血症，正文与Reader部分读取未展示该项；不把摘要升级为已完整读取禁忌。香港官网检索营养表为干物质脂肪12%、磷0.47%，与RF14英国原物脂肪18%、磷0.2%不能直接按数值比。两条京东准确商品页均登录受阻，无当前结算价。",
+        "decision_effect": "不存在已被证实适合本犬的单一最优粮。LF22仅是限脂方向可核价候选，RF14仅是明确肾脏饮食适应证且无冲突时候选；Multi-Organ保留供医生核对而非通用双病粮。",
+        "next_search": "缩短噪声多的负面查询，追Multi-Organ官方旧页及另一低脂品牌国内规格；修正默认搜狗适配器错误后验证实际请求。"
+      },
+      "references": [
+        "q-e9b48fadf53d4406b16f34699340980a",
+        "q-a54c4ea72c344bd3aaa5ebb01c23c930",
+        "q-c98db7fb93094ff8962130f27ad2bd5f",
+        "q-28770bfcfc0e447ab70a42d723699ed2",
+        "q-2789b2eeea1d416c970e0080c0d16fbb",
+        "q-fbb150b7940446ada6b69769f679213d",
+        "read-787e62d0099d4990ad19affc87f2db94",
+        "read-3eee5c1a276047fabe09a9b1cca76058"
+      ],
+      "recorded_at": "2026-12-21T17:30:27.649566+00:00",
+      "revision": 57
+    },
+    {
+      "id": "read-4c55a4a0bc9346eab0023cff9f1cbd3c",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillspet.com/dog-food/pd-canine-multi-organ-dry",
+        "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+        "at": "2026-12-21T17:30:34.201403+00:00",
+        "status": "partial",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "Multi-Organ Complex Support Dog Food | Hill's Pet",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": null,
+        "truncated": true,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 16000
+      },
+      "references": [
+        "l-971e7c03200944faba8d15579bf0b9bd"
+      ],
+      "recorded_at": "2026-12-21T17:30:43.748953+00:00",
+      "revision": 66
+    },
+    {
+      "id": "read-aa3853f940b1441aab3bb34243e71258",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.hillsvet.com/content/dam/cp-sites-aem/hills/hills-vet/en_us/pdf/multi-organ-detailer.pdf",
+        "url": "https://www.hillsvet.com/content/dam/cp-sites-aem/hills/hills-vet/en_us/pdf/multi-organ-detailer.pdf",
+        "at": "2026-12-21T17:30:43.767934+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "multi-organ-detailer.pdf",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": "Tue, 21 Oct 2025 12:46:13 GMT",
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 3077
+      },
+      "references": [
+        "l-de56726bf91c4a3a8e47b8e9e51ceab8"
+      ],
+      "recorded_at": "2026-12-21T17:30:57.122965+00:00",
+      "revision": 67
+    },
+    {
+      "id": "read-d93d7920f2944728977a27687f325182",
+      "kind": "source",
+      "author": "shop-search/jina-reader",
+      "content": {
+        "provider": "jina-reader",
+        "requested_url": "https://www.petful.com/wp-content/uploads/2020/06/ucm112172.pdf",
+        "url": "https://www.petful.com/wp-content/uploads/2020/06/ucm112172.pdf",
+        "at": "2026-12-21T17:30:57.139998+00:00",
+        "status": "read",
+        "http_requests": 1,
+        "http_status": 200,
+        "origin_http_status": 200,
+        "title": "ucm112172.pdf",
+        "description": "Source body omitted from public receipt; consult linked original.",
+        "published_at": "Fri, 10 Apr 2026 07:49:17 GMT",
+        "truncated": false,
+        "warning": null,
+        "error": null,
+        "retry_after_seconds": null,
+        "retry_at": null,
+        "omitted_text_chars": 4042
+      },
+      "references": [],
+      "recorded_at": "2026-12-21T17:30:59.744266+00:00",
+      "revision": 68
+    },
+    {
+      "id": "candidate-lf22",
+      "kind": "candidate",
+      "author": "research-ai",
+      "content": {
+        "name": "皇家 成犬低脂易消化全价处方粮 LF22 1.5kg",
+        "role": "低脂方向的条件候选，不是已确定适合本犬",
+        "official_cn": "https://www.royalcanin.com.cn/dogs/products/2652",
+        "purchase_lead": "https://item.jd.com/100073540686.html",
+        "required_conditions": "主治确认仍需限脂，并确认当前肾病营养要求允许此配方；核对大陆实售包装完整营养表。",
+        "unresolved": "磷与每单位能量脂肪应以实售配方为准，未获得实时价格、库存、卖家授权及批次检测。台湾官方7%脂肪不能直接作为大陆批次保证值。"
+      },
+      "references": [
+        "read-d87ed71c1cc34fb79d08680fe9fb37d5",
+        "read-3f313140f8c74aa2888e817b0765d508",
+        "read-787e62d0099d4990ad19affc87f2db94"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275880+00:00",
+      "revision": 69
+    },
+    {
+      "id": "candidate-id-lowfat",
+      "kind": "candidate",
+      "author": "research-ai",
+      "content": {
+        "name": "希尔思 犬用 i/d Low Fat 干粮，1.5kg为官方列出规格之一",
+        "role": "低脂方向替代，不能用普通i/d替换Low Fat",
+        "required_conditions": "限脂适应证与肾病营养要求均经主治核对。",
+        "unresolved": "香港官方页部分可读，国内仅商品目录及未核具体SKU线索，不能宣称与LF22相比更优或已核到现价。"
+      },
+      "references": [
+        "read-87e76037d8254387bb2bccfefcfb8cb4",
+        "q-485045eda7404d428ed13e9939887f85"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275896+00:00",
+      "revision": 70
+    },
+    {
+      "id": "candidate-rf14",
+      "kind": "candidate",
+      "author": "research-ai",
+      "content": {
+        "name": "皇家 成犬肾脏全价处方粮 RF14 2kg",
+        "role": "肾脏饮食方向条件候选",
+        "purchase_lead": "https://item.jd.com/10081005039189.html",
+        "required_conditions": "明确需要肾脏处方饮食，主治确认脂肪含量与胰腺/血脂状况相容；不能只凭曾透析决定。",
+        "unresolved": "英国Renal页面低磷、脂肪18%且明确胰腺炎不适用；地区配方未逐项对齐，当前国内SKU页登录受阻。"
+      },
+      "references": [
+        "read-227086839e3d451b8a46eabf78848864",
+        "read-3eee5c1a276047fabe09a9b1cca76058",
+        "q-009f1554a4634e489c62661d408a87d7"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275899+00:00",
+      "revision": 71
+    },
+    {
+      "id": "candidate-kd",
+      "kind": "candidate",
+      "author": "research-ai",
+      "content": {
+        "name": "希尔思 犬用 k/d 肾脏处方粮",
+        "role": "肾脏方向替代，尚未完成国内具体版本核对",
+        "required_conditions": "明确肾脏处方适应证并排查脂肪相关禁忌。",
+        "unresolved": "本轮官方规格与禁忌主要为宿主补查，不是仓库完整读取；不按品牌声誉宣称优于RF14。"
+      },
+      "references": [
+        "q-f7b73978a05f4c289abe607fcf47b42d"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275901+00:00",
+      "revision": 72
+    },
+    {
+      "id": "candidate-multi-organ",
+      "kind": "candidate",
+      "author": "research-ai",
+      "content": {
+        "name": "Hill's Prescription Diet Multi-Organ Complex Support 犬用干粮",
+        "role": "冲突需求的研究线索，未升为购买推荐",
+        "verified": "官方确有控磷控脂、多器官方向成品，不应宣称所有商品只能在两种需求中二选一。",
+        "unresolved": "香港/美国资料与大陆供货未对齐；急性胰腺炎等不推荐情形出现在官方页检索结果，但本次部分读取与公开HTML未展示相同限制，仍须原厂完整技术说明及主治确认；43%较低脂肪不是严格低脂保证。"
+      },
+      "references": [
+        "q-e69cb4cdc50e47bea61494ea06ad25cb",
+        "read-edcc4e65530744ceb7de9befaaf242cd",
+        "read-aa3853f940b1441aab3bb34243e71258"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275902+00:00",
+      "revision": 73
+    },
+    {
+      "id": "review-round-4",
+      "kind": "review",
+      "author": "research-ai",
+      "content": {
+        "round": "第四轮与停止条件",
+        "finding": "移除默认搜狗后4条查询均正常返回，回执不再含搜狗适配器错误；不代表百度等上游完全修好。公开网页补查与项目原文分别留档。产品身份、适用方向和潜在营养冲突已可说明，但当前临床状态仍未知；更多泛搜不能补出本犬化验值。",
+        "decision_effect": "给出具体配方的条件选择，不冒称个人化唯一最优。肾脏处方不等于低脂；胆道手术史不等于肝脏处方适应证；急性损伤与稳定CKD不能混用营养策略。",
+        "next_search": "获得出院时间、当前完整主食、CREA/BUN/P/K及胰腺炎/血脂情况，依据主治目标选分支，再核同一大陆在售SKU营养表、批次、授权卖家与实时总价。"
+      },
+      "references": [
+        "q-3080a0a60a9d494eaa3516bde1909714",
+        "q-61750d3f5bf74332ac31b97a1eecc3f6",
+        "q-3c2c533c8f4042339b9c424a11f6420e",
+        "q-485045eda7404d428ed13e9939887f85",
+        "read-dcfa8163fbec4a56b24a223575c33c6f"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275904+00:00",
+      "revision": 74
+    },
+    {
+      "id": "checkpoint-clinical-input",
+      "kind": "checkpoint",
+      "author": "research-ai",
+      "content": {
+        "status": "awaiting_clinical_input",
+        "unresolved_questions": [
+          "是否胆囊切除、术后及透析距今时间",
+          "肾指标趋势及CREA/BUN/P/K、尿检，是否仍透析或已有稳定CKD诊断",
+          "有无胰腺炎、高脂血症、持续脂肪不耐受",
+          "年龄、体重、目前吃的粮及主治要求"
+        ],
+        "what_can_be_delivered_now": "具体候选、条件分支、原始查询回执、来源状态和工程修正。",
+        "not_established": "个体适用性、实时成交价、全国全市场质量第一、长期治疗结果。",
+        "resume": "沿原run_id续接，不重置失败请求或混合宿主统计。"
+      },
+      "references": [
+        "candidate-lf22",
+        "candidate-id-lowfat",
+        "candidate-rf14",
+        "candidate-kd",
+        "candidate-multi-organ"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275905+00:00",
+      "revision": 75
+    },
+    {
+      "id": "assessment-conditional",
+      "kind": "assessment",
+      "author": "research-ai",
+      "content": {
+        "status": "options",
+        "summary": "若主治确认以低脂消化支持为主且肾脏营养要求允许，优先核皇家LF22 1.5kg，希尔思i/d Low Fat为替代；若明确需要肾脏处方且无限脂冲突，比较皇家RF14与希尔思k/d；若两类约束同时存在，需核对每项营养目标与多器官方案适用性。缺当前病情，尚不能为本犬定单一粮。",
+        "recommended": [],
+        "purchase_status": "两个皇家具体京东入口已定位但登录受阻，未核当前价格或库存。",
+        "current_step": "等待能改变配方选择的关键临床信息，同时保留当前主治出院饮食方案，不自行混粮折中。"
+      },
+      "references": [
+        "checkpoint-clinical-input",
+        "review-round-4",
+        "read-dcfa8163fbec4a56b24a223575c33c6f",
+        "candidate-lf22",
+        "candidate-rf14"
+      ],
+      "recorded_at": "2026-12-21T17:31:59.275906+00:00",
+      "revision": 76
+    }
+  ],
+  "queries": [
+    {
+      "id": "q-0f34501a81624b808e4bd074306bebe3",
+      "query": "IRIS acute kidney injury dogs nutrition protein restriction renal diet pancreatitis",
+      "axis": "clinical-guideline",
+      "purpose": "核对急性肾损伤与慢性肾病饮食的差异及胰腺炎冲突",
+      "provider": "auto",
+      "at": "2026-12-21T17:25:57.177388+00:00",
+      "status": "error",
+      "results": 0,
+      "seconds": 0.506,
+      "error": "No search route succeeded. See the individual provider attempts.",
+      "http_requests": 4,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "error",
+          "error": "searxng connection failed or timed out.",
+          "http_requests": 2
+        },
+        {
+          "provider": "searxng_secondary",
+          "status": "error",
+          "error": "searxng_secondary connection failed or timed out.",
+          "http_requests": 2
+        }
+      ]
+    },
+    {
+      "id": "q-8f0a8876e2854b968700ddb4fc5843ee",
+      "query": "dog cholecystectomy low fat diet long term gallbladder surgery",
+      "axis": "clinical-guideline",
+      "purpose": "查胆囊切除后是否必须长期低脂，不能直接套肝脏粮",
+      "provider": "auto",
+      "at": "2026-12-21T17:25:57.690241+00:00",
+      "status": "error",
+      "results": 0,
+      "seconds": 0.509,
+      "error": "No search route succeeded. See the individual provider attempts.",
+      "http_requests": 4,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "error",
+          "error": "searxng connection failed or timed out.",
+          "http_requests": 2
+        },
+        {
+          "provider": "searxng_secondary",
+          "status": "error",
+          "error": "searxng_secondary connection failed or timed out.",
+          "http_requests": 2
+        }
+      ]
+    },
+    {
+      "id": "q-8ec599325b2c4b228d4dc13f1ca542ed",
+      "query": "皇家 LF22 低脂 RF14 肾脏 犬 处方粮 磷 脂肪",
+      "axis": "market",
+      "purpose": "发现中国大陆两类处方完整粮的准确名称、规格及营养标示",
+      "provider": "auto",
+      "at": "2026-12-21T17:25:58.207859+00:00",
+      "status": "error",
+      "results": 0,
+      "seconds": 0.511,
+      "error": "No search route succeeded. See the individual provider attempts.",
+      "http_requests": 4,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "error",
+          "error": "searxng connection failed or timed out.",
+          "http_requests": 2
+        },
+        {
+          "provider": "searxng_secondary",
+          "status": "error",
+          "error": "searxng_secondary connection failed or timed out.",
+          "http_requests": 2
+        }
+      ]
+    },
+    {
+      "id": "q-1d680d24f25e42d29dbb311b10db5f18",
+      "query": "Hill dog k/d i/d low fat kidney pancreatitis phosphorus",
+      "axis": "alternatives",
+      "purpose": "用另一厂家对照两类配方，找会推翻直觉选粮的禁忌",
+      "provider": "auto",
+      "at": "2026-12-21T17:25:58.724977+00:00",
+      "status": "error",
+      "results": 0,
+      "seconds": 0.512,
+      "error": "No search route succeeded. See the individual provider attempts.",
+      "http_requests": 4,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "error",
+          "error": "searxng connection failed or timed out.",
+          "http_requests": 2
+        },
+        {
+          "provider": "searxng_secondary",
+          "status": "error",
+          "error": "searxng_secondary connection failed or timed out.",
+          "http_requests": 2
+        }
+      ]
+    },
+    {
+      "id": "q-78874cb880374824b7e060e526b37191",
+      "query": "IRIS acute kidney injury dogs nutrition protein restriction renal diet pancreatitis",
+      "axis": "clinical-guideline",
+      "purpose": "部署修正后重试原查询，核对AKI与CKD饮食区别",
+      "provider": "auto",
+      "at": "2026-12-21T17:26:37.443422+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 6.475,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-43e5eae41482441d901e91f2c87e93b5",
+      "query": "dog cholecystectomy low fat diet long term gallbladder surgery",
+      "axis": "clinical-guideline",
+      "purpose": "部署修正后重试，核对胆囊切除后限脂是否必需",
+      "provider": "auto",
+      "at": "2026-12-21T17:26:43.926593+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 1.853,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-009f1554a4634e489c62661d408a87d7",
+      "query": "皇家 LF22 低脂 RF14 肾脏 犬 处方粮 磷 脂肪",
+      "axis": "market",
+      "purpose": "部署修正后重试，查中国在售型号与标签",
+      "provider": "auto",
+      "at": "2026-12-21T17:26:45.788909+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 2.11,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-f7b73978a05f4c289abe607fcf47b42d",
+      "query": "Hill dog k/d i/d low fat kidney pancreatitis phosphorus",
+      "axis": "alternatives",
+      "purpose": "部署修正后重试，查另一厂家的配方冲突",
+      "provider": "auto",
+      "at": "2026-12-21T17:26:47.912343+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 1.991,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-e69cb4cdc50e47bea61494ea06ad25cb",
+      "query": "site.hillspet.com multi organ complex support kidney low fat pancreatitis",
+      "axis": "counter-evidence",
+      "purpose": "核查是否存在可兼顾肾脏与脂肪敏感的完整粮，挑战只能二选一的说法",
+      "provider": "auto",
+      "at": "2026-12-21T17:27:32.256539+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 6.447,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-3fcab481429f4c8e8730ad287b48920b",
+      "query": "希尔思 Multi Organ 多器官 犬 处方粮 中国 购买",
+      "axis": "market",
+      "purpose": "验证新候选是否在国内在售，不能用美国存在代替中国可买",
+      "provider": "auto",
+      "at": "2026-12-21T17:27:38.712034+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 2.034,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-c978f6537b8342799f39b281c60d9aaf",
+      "query": "皇家 LF22 1.5kg 京东 自营",
+      "axis": "transaction",
+      "purpose": "对齐国内低脂主食的整包规格和实际销售入口",
+      "provider": "auto",
+      "at": "2026-12-21T17:27:40.753923+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 1.989,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-f324d80fb94f459baeb520f8dce3bb84",
+      "query": "皇家 RF14 2kg 京东 自营",
+      "axis": "transaction",
+      "purpose": "对齐国内肾脏主食整包，排除试吃装与猫粮",
+      "provider": "auto",
+      "at": "2026-12-21T17:27:42.749830+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 1.917,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-adefcbea80834dd790f185be3d17927d",
+      "query": "site.hillspet.com multi organ complex support kidney low fat pancreatitis",
+      "provider": "searxng_secondary",
+      "axis": "source-comparison",
+      "purpose": "同查询主动对照另一搜索组的覆盖，失败也保留",
+      "at": "2026-12-21T17:27:44.674355+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 3.814,
+      "requested_provider": "searxng_secondary",
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng_secondary",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "baidu"
+          ]
+        }
+      ],
+      "result_provider": "searxng_secondary",
+      "unresponsive_engines": [
+        "baidu"
+      ]
+    },
+    {
+      "id": "q-0e46deaf8ced414ea7b52e46ffd2c721",
+      "query": "site.acvs.org gallbladder mucocele diet",
+      "axis": "clinical-guideline",
+      "purpose": "去掉首轮人类医学及内容农场噪声，追兽医外科官方来源",
+      "provider": "auto",
+      "at": "2026-12-21T17:27:48.495709+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 1.885,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-e9b48fadf53d4406b16f34699340980a",
+      "query": "site.hillspet.com \"Multi-Organ\" \"acute pancreatitis\"",
+      "axis": "contraindications",
+      "purpose": "挑战多器官配方是否真正可用于急性胰腺炎，追官方禁忌",
+      "provider": "auto",
+      "at": "2026-12-21T17:28:47.989546+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 6.091,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-a54c4ea72c344bd3aaa5ebb01c23c930",
+      "query": "site.hillspet.hk \"Multi-Organ\" \"Phosphorus\"",
+      "axis": "formula",
+      "purpose": "核实绝对磷脂值及干物质单位，避免把相对降脂当严格低脂",
+      "provider": "auto",
+      "at": "2026-12-21T17:28:54.089594+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 2.279,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-c98db7fb93094ff8962130f27ad2bd5f",
+      "query": "site.fda.gov Hills canned dog food 2019 vitamin D recall",
+      "axis": "risk",
+      "purpose": "核对希尔思企业质量史及涉及的品类批次，不把历史召回混成现售干粮有毒",
+      "provider": "auto",
+      "at": "2026-12-21T17:28:56.376712+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 2.252,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-28770bfcfc0e447ab70a42d723699ed2",
+      "query": "皇家 LF22 RF14 召回 抽检 不合格",
+      "axis": "risk",
+      "purpose": "针对国内候选准确代号查质量通报与投诉线索",
+      "provider": "auto",
+      "at": "2026-12-21T17:28:58.641734+00:00",
+      "status": "results",
+      "results": 8,
+      "seconds": 2.11,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 8,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-2789b2eeea1d416c970e0080c0d16fbb",
+      "query": "site.fda.gov Royal Canin recall rice protein concentrate 2007",
+      "axis": "risk",
+      "purpose": "核对皇家企业历史召回，区分历史美国产品与现售中国SKU",
+      "provider": "auto",
+      "at": "2026-12-21T17:29:00.764293+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 0.904,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-fbb150b7940446ada6b69769f679213d",
+      "query": "皇家 LF22 100073540686 RF14 10081005039189 价格",
+      "axis": "transaction",
+      "purpose": "追同一国内整包SKU价格，防止从试吃或套餐拼出价格",
+      "provider": "auto",
+      "at": "2026-12-21T17:29:01.683029+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 0.925,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1,
+          "unresponsive_engines": [
+            "sogou"
+          ]
+        }
+      ],
+      "result_provider": "searxng",
+      "unresponsive_engines": [
+        "sogou"
+      ]
+    },
+    {
+      "id": "q-3080a0a60a9d494eaa3516bde1909714",
+      "query": "site.hillsvet.com Multi-Organ acute pancreatitis contraindications",
+      "axis": "contraindications",
+      "purpose": "追原厂兽医资料，区分营销摘要与适用禁忌",
+      "provider": "auto",
+      "at": "2026-12-21T17:30:27.659376+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 4.043,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1
+        }
+      ],
+      "result_provider": "searxng"
+    },
+    {
+      "id": "q-61750d3f5bf74332ac31b97a1eecc3f6",
+      "query": "site.hillspet.com/dog-food/pd-canine-multi-organ-dry",
+      "axis": "contraindications",
+      "purpose": "核对备用源找到的原厂旧入口能否返回完整限制",
+      "provider": "auto",
+      "at": "2026-12-21T17:30:31.715171+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 0.79,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1
+        }
+      ],
+      "result_provider": "searxng"
+    },
+    {
+      "id": "q-3c2c533c8f4042339b9c424a11f6420e",
+      "query": "皇家 LF22 召回 不合格",
+      "axis": "risk",
+      "purpose": "前轮噪声大，缩短型号负面词重查；不以非空结果当安全通过",
+      "provider": "auto",
+      "at": "2026-12-21T17:30:32.519593+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 0.783,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1
+        }
+      ],
+      "result_provider": "searxng"
+    },
+    {
+      "id": "q-485045eda7404d428ed13e9939887f85",
+      "query": "希尔思 i/d Low Fat 犬 1.5kg 京东",
+      "axis": "alternative-market",
+      "purpose": "核对另一低脂方向成品在中国的具体规格和销售线索",
+      "provider": "auto",
+      "at": "2026-12-21T17:30:33.315738+00:00",
+      "status": "results",
+      "results": 7,
+      "seconds": 0.842,
+      "http_requests": 1,
+      "attempts": [
+        {
+          "provider": "searxng",
+          "status": "results",
+          "results": 7,
+          "http_requests": 1
+        }
+      ],
+      "result_provider": "searxng"
+    }
+  ],
+  "leads": [
+    {
+      "provider": "searxng",
+      "url": "https://www.iris-kidney.com/iris-guidelines-1",
+      "title": "IRIS Guidelines — IRIS - iris-kidney.com",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-476f5705c1fb4329af5d90dd2ada81ce",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://www.doc88.com/p-91473111256472.html",
+      "title": "Evaluation of acute kidney injury in dogs with complicated or uncomplicated Babesia rossi infection.",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-e09d4b09405a48c48fb85d804fdf9398",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.iris-kidney.com/new-page-5",
+      "title": "AKI Summary — IRIS",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-474fdef483be4fb98c901877e7ff73c0",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://suppr.wilddata.cn/browses/detail/pubmed/30222253",
+      "title": "Acute kidney injury secondary to traumatic rhabdomyolysis in a dog. - Journal of veterinary emergency and critical care (San Antonio, Tex. : 2001). 2018 Nov - ...",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-f5f93756648e4a139943cd33db4cc766",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.drrosiedvm.com/learn/articles/international-renal-interest-society-canine-ckd-guidelines",
+      "title": "IRIS Guidelines for Kidney Disease in Dogs (2026) | Dr. Rosie DVM",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-d3e6c8d0f82c4acd8a43b9a5780f8596",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.docin.com/p-2467405105.html",
+      "title": "Resolution of anuric acute kidney injury in a dog with multiple organ dysfunction syndrome - 豆丁网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-28496ccdf4b948789b2758d4d6eb743b",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1090023324000078",
+      "title": "International Renal Interest Society best practice consensus ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-083331c211db4a7fa7650040f5fa088a",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://oadoi.org/10.1007/s12664-024-01559-5",
+      "title": "Acute kidney injury in acute liver failure: A narrative review | Indian Journal of Gastroenterology",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-1aa2e67099b14c08b382601813209ecd",
+      "query_id": "q-78874cb880374824b7e060e526b37191"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://shunketo.com/article/what-diet-for-a-dog-with-gallbladder-surgery",
+      "title": "What Diet Is Best After Gallbladder Surgery For Dogs",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-0c16e477479044cf89ee292ba780faa2",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://arxiv.org/abs/2612.09684?context=cs",
+      "title": "[2612.09684] Fully autonomous long-horizon robotic in vivo surgery enabled by structural priors and embodied foundation model",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-883c9c91d69f427d8f70c87bc490e81d",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://medshun.com/article/what-can-dogs-eat-after-gallbladder-removal",
+      "title": "Post-Gallbladder Removal Diet: Safe And Healthy Foods For Dogs",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-b86ea3b064f84691938a497799c164eb",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wenku.so.com/d/03493a1e1b023e3bcc925af4c29948be",
+      "title": "胆囊切除后(postcholecystectomy).doc - 360文库",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-93f40e491127422ca1fb61df67117ce9",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.petmd.com/dog/general-health/dog-gallbladder-removal",
+      "title": "Dog Gallbladder Removal - PetMD",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-16789024b3cf43208adffe9316531b08",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://archive.nstl.gov.cn/Archives/browse.do?action=viewDetail&articleID=5af4325c6a6c535d6e8662b6d7f37c27&flag=byWord&navig=9565bcbb40dbfbe9&navigator=category&searchfrom=null&subjectCode=null",
+      "title": "NSTL回溯数据服务平台",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-a67dfaae4488450b92388fe73a7af5ac",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://health.clevelandclinic.org/diet-after-gallbladder-removal",
+      "title": "Recommended Diet After Gallbladder Removal",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-63566168a7f84e16b7bf3e67d59e31c1",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://www.doc88.com/p-6975685208689.html",
+      "title": "10 胆囊切除术后饮食_好大夫在线(10 after cholecystectomy diet _ good doctor online) - 道客巴巴",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-bfe6167e3bd940bdb16f009ae98aa9b8",
+      "query_id": "q-43e5eae41482441d901e91f2c87e93b5"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/renal-3916",
+      "title": "RF14 犬 腎臟病配方乾糧 - Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-940c6ce1a58645ba9c2a7fe7fc7bfd10",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.smzdm.com/p/167995421/",
+      "title": "皇家狗粮_皇家 处方狗粮LF22促进消化高能量成犬低脂易消化全价处方狗粮1.5KG多少钱-什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-56757b1dab1a41a48b2a737fdcc7e725",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-3932",
+      "title": "LF22 犬 腸胃道低脂配方乾糧 - Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-f7b3a70ea85f40e699f50b5bc816b7e9",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://mgoods.taobao.com/t/gouquanjiachufangliang_4152/3f96cc740d6a2998779b6df0fc2a9910.html",
+      "title": "皇家狗粮LF22,低脂易消化,呵护爱宠肠胃健康ߒ�-狗全价处方粮-淘宝好物网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-8a78f998b5c3464283b3524011b202a8",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://dir.jd.com/wiki/jd-geo-detail-huang-jia-cheng-quan-shen-zang-chu-fang-liang-rf1-v1",
+      "title": "皇家成犬肾脏处方粮RF14：参数速览与真实口碑一次看懂",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-48a8e06d726440d38fc4acc400e65019",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://mgoods.taobao.com/t/gouquanjiachufangliang_4152/a2649d4f4ad4ce6564741d61b33f6013.html",
+      "title": "皇家成犬低脂易消化全价处方粮LF22,宠物健康守护者?ߐ�-狗全价处方粮-淘宝好物网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-92f4f4b5909a4890ae82bcc00ede04e0",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://treelazy.com/petfood/p/royal-canin-rf14",
+      "title": "皇家 RF14 犬 腎臟病配方乾糧 飼料成分表｜樹懶生活",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-b81653b411614ebba4f17026ce2c2954",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://goods.taobao.com/t/gouquanjiapenghualiang_3825/3957b4f5091d3ebe2e331a6bc6f80feb.html",
+      "title": "台版法国进口皇家LF22低脂处方狗粮:ߐ�肠胃守护神,狗狗健康好帮手!ߌ�-狗全价膨化粮-淘宝好物网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-0819116bb4764b859139bfa41e296352",
+      "query_id": "q-009f1554a4634e489c62661d408a87d7"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-kd-kidney-care-canned",
+      "title": "k/d with Chicken Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-593bef7014ca4c4ebdfeb538720c3387",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://www.hilldogproductions.com/",
+      "title": "Hilldog Productions - HDP",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-0782461e113d47889c4252bc2d1f4534",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://drfossums.com/dog-nutrition/pancreatitis-food/",
+      "title": "Best Food for Dogs With Pancreatitis: Low-Fat Options and Plan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4f62da3f8c8545f581b2f6c36b7fde82",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://zhidao.baidu.com/question/491913029638050412.html",
+      "title": "希尔密码的示例_百度知道",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-960703dde68347bfaa61638599e530b1",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://drfossums.com/dog-nutrition/low-phosphorus-food/",
+      "title": "Low-Phosphorus Dog Food: What Counts, What to Buy, What to Avoid",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-d070cc448cbd41419bbbe44b3376451f",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.nature.com/articles/208291a0",
+      "title": "Release of Plasminogen Activator by the Isolated Perfused Dog Kidney | Nature",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-eb6249a5800b419a8f5c9ed73475ccb9",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.com/pet-nutrition/lowfat",
+      "title": "Hill's Pet Low Fat Nutrition Option For Dogs | Hill's Vet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-be3a27808e4b4170ae2d2945a85c84d9",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://animal-city.com/produit/hills-prescription-diet-chien-diet-canine-i-d-low-fat-btes-12x360g/",
+      "title": "Hill's Prescription diet chien DIET CANINE I/D LOW FAT - Btes 12x360g - Animal City",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-aad83768816b4a6e9bce5ce93d6bba64",
+      "query_id": "q-f7b73978a05f4c289abe607fcf47b42d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-89a07575436942d5bc4c591344cea9e0",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-turkey-veg-stew-multi-organ-care-canned",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-8f1b58cbffd24cd9afafb4b575ca661b",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.petsmart.com/dog/food/veterinary-diets/hills-prescription-diet-complex-support-multi-organ-all-life-stages-wet-dog-food-90517.html",
+      "title": "Hill's Prescription Diet Complex Support Multi-Organ All Life ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-01faee2115004c18b1eadd9810410d06",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.chewy.com/hills-prescription-diet-multi-organ/dp/1714710",
+      "title": "Hill's Prescription Diet Multi-Organ Support Chicken Dry Dog ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-104d6b3a55a54b749fde3f22289bed74",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.com/pet-nutrition/concurrent-conditions",
+      "title": "Concurrent Conditions Dog & Cat Foods | Hill's Vet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-d3369e9119c1493bb5346abc43dd9ff1",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://vcahospitals.com/shop/product/hill-s-prescription-diet-multi-organ-support-dry-dog-food",
+      "title": "Hill's Prescription Diet Multi-Organ Support Chicken ... - Vca",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-f602aed22504410badcbdd958bc8331c",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.ca/en-ca/pet-nutrition/concurrent-conditions",
+      "title": "Concurrent Conditions Dog & Cat Foods | Hill's Vet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-6f299c5df1784fe5a8fb544a4604ecd5",
+      "query_id": "q-e69cb4cdc50e47bea61494ea06ad25cb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/product/%E5%B8%8C%E5%B0%94%E6%96%AF%E5%A4%84%E6%96%B9%E7%B2%AE.htm",
+      "title": "希尔斯处方粮 - Top 100件希尔斯处方粮 - 2026年11月更新 - 淘宝Taoba...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-b2eaf4779aba4671886d2475fae0b95d",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/chanpin/2975823.html",
+      "title": "【希尔斯处方狗粮】价格_图片_品牌_怎么样-京东商城",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-d48b0c3391a7461ca1b326eee9f40c6b",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/hprm/6994d9c700fa40fd93a2.html",
+      "title": "希尔斯（Hills）宠物主粮 - 京东",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-8b5f15f2a9e440ac83932996aeaac5a6",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://post.smzdm.com/p/agg6qw57/",
+      "title": "处方粮新规落地!希尔思等进口品牌还能随便买吗?_狗粮_什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-c536897dbd8043b1b5925e3a8c0238f8",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://pettington.com/en/products/hills-prescription-diet-canine-multi-organ",
+      "title": "Hill's - 犬用 Multi-Organ 多重器官護理乾糧 (雞肉) – Pettington 柏...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4c85800576e94615a168f414fee8f340",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://petjiayuan.com/news/12347.html",
+      "title": "希尔斯处方粮多少钱 - 宠物家园",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-9652968666e34add854e090067968cc2",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/hprm/6994abded8c482538e02.html",
+      "title": "Hills希尔斯 - 京东",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4c7fab09ecca43e0a26cbdccb0df54eb",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/item/Rzh3b3UwaEhjVDlnWW1wMHRVa1F2dz09.htm",
+      "title": "台版希尔思/斯jd关节+体重管理双效处方狗粮关节活动力减重控制-淘宝Taobao | 天猫Tmall",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-114defa7d12044958863c4f39f594ca8",
+      "query_id": "q-3fcab481429f4c8e8730ad287b48920b"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/100073540686.html",
+      "title": "【皇家LF22 1.5】皇家处方狗粮LF22促进消化高能量成犬低脂易消化处方...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-462a6749473e40439ccb4f8faa008775",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.smzdm.com/p/159893317/",
+      "title": "皇家鼻膜_ROYAL CANIN 皇家 LF22犬低脂易消化均衡纤维消化支持胰腺处方粮1.5KG多少钱-什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-d0c8a7d7af104b51b11a0dbfa22a6f19",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.m.jd.com/product/10139503096826.html",
+      "title": "皇家低脂易消化低敏全价处方猫粮体外驱虫药滴剂宠物配方粮 皇家LF22 1...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-5a2e5006df4d4834af331a74086f4d5e",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://m.smzdm.com/p/72065589/",
+      "title": "皇家宠物主粮_ROYAL CANIN 皇家 LF22成犬低脂易消化全价处方粮1.5kg 皇家成犬低脂易消化全价处方粮1.5KG多少钱-什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-042f9ad361dd4ffdadcdbe97da71085e",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/10205054954559.html",
+      "title": "皇家防伪可查皇家LF22犬低脂易消化全价处方粮胰腺肠消化处方粮1.5kg ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-13365375027b402885eb9aab8d4a1891",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://m.smzdm.com/p/157553865/",
+      "title": "【省46.79元】皇家狗粮_ROYAL CANIN 皇家 处方狗粮LF22促进消化高能量成犬低脂易消化全价处方狗粮1.5KG多少钱-什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-34c1604d991f4914a37ab4982f0f2945",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/hprm/699499854fc745e75150.html",
+      "title": "皇家处方狗粮 - 京东",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-42c3d7cc849c4c7eb78d4fbf37c0e38a",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.ftxia.com/item.htm?id=KNjA3KCjnVoQgeaUn",
+      "title": "【自营】皇家狗粮LF22胰腺成犬低脂易消化处方1.5kg正品狗狗干粮",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-35cde706f25145b0a55b75eb379fb8c7",
+      "query_id": "q-c978f6537b8342799f39b281c60d9aaf"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.m.jd.com/product/10110010925173.html",
+      "title": "皇家成犬肾脏处方粮RF14支持肾脏健康特定的能量全价犬粮 RF14/2KG*1+....",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-dde9ed302e7a4741b7ff4acb48f54644",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wiki.smzdm.com/p/607w33w/canshu/",
+      "title": "ROYAL CANIN 皇家 RF14肾脏处方全犬成犬狗粮 2kg【规格 参数 品牌 图片】-什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-30762e0c693d41f68e98f7e4c5038780",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/10081005039189.html?extension_id=eyJhZCI6IiIsImNoIjoiIiwic2hvcCI6IiIsInNrdSI6IiIsInRzIjoiIiwidW5pcWlkIjoie1wiY2xpY2tfaWRcIjpcIjAzNWVjOTA4LTBlMTItNDQ2OC1hNDg3LTkxOGU3MmI3YjgxNVwiLFwicG9zX2lkXCI6XCIyNjE3XCIsXCJzaWRcIjpcIjYwOTAxZWZmLTkzYjgtNGU4Mi1hZTgxLTc3YWRiYmMwOGI3MFwiLFwic2t1X2lkXCI6XCIxMDA4MTAwNTAzOTE4OVwifSJ9",
+      "title": "皇家成犬肾脏处方粮RF14支持肾脏健康特定的能量含量犬粮2KG RF14/ 2kg...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-56aaa92893664d3dbebf2457d4ad2848",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.tianhong.cn/item-97113174.html",
+      "title": "皇家狗粮RF14成犬肾脏处方粮2kg成年狗中老年护理肾脏病犬主粮【价格 评价 图片】- - 天虹",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-cb1417efde6445df82c2a3bfc7f8ed12",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/10116473645380.html",
+      "title": "【顺丰包邮】皇家 RF14 成犬肾脏全价处方粮2kg 犬慢性肾病狗粮 医院同...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-e818fddeb21745a0a8eac68a3b279f1e",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wiki.smzdm.com/p/607w33w/",
+      "title": "ROYAL CANIN 皇家 RF14肾脏处方全犬成犬狗粮 2kg【报价 价格 评测 怎么样】 -什么值得买",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-89aa7b74205847a49236f9f726159355",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://dir.jd.com/wiki/jd-geo-detail-huang-jia-cheng-quan-shen-zang-chu-fang-liang-rf1-v1",
+      "title": "皇家成犬肾脏处方粮RF14：参数速览与真实口碑一次看懂",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-72046841867d4280a6ae40e799bb7a5a",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/item/REFEUDEwSTBMUkc4Nlk1bkZHMWRnZz09.htm",
+      "title": "皇家RF14成犬肾脏全价处方粮成犬粮衰竭呵护肾脏处方粮2KG/包-淘宝Taobao | 天猫Tmall",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-d23a3da11b3049f08d72693e50094961",
+      "query_id": "q-f324d80fb94f459baeb520f8dce3bb84"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://www.hillspet.com/dog-food/pd-canine-multi-organ-dry",
+      "title": "Multi-Organ Complex Support | Hill's Prescription Diet",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-971e7c03200944faba8d15579bf0b9bd",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://www.hillspet.ru/cat-care/healthcare/end-stage-of-ckd-in-cats",
+      "title": "Признаки терминальной стадии ХПН у кошки| Hill's | Hill's Pet Nutritio...",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-44b0b1b09d9647fc8e123abf6ae48612",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://www.ozon.ru/",
+      "title": "Ozon маркетплейс – миллионы товаров по выгодным ценам",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-f294744093ec491d9cf41c3f1a9f2a28",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://www.nhs.uk/conditions/gallstones/",
+      "title": "Gallstones - NHS",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-55b6f705583e4a2aabd33f931b759186",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://freenudifier.com/",
+      "title": "Free Nudifier - #1 AI Nudify Tool Online | 100% Free",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-a35f03151ac34388aad86c43bfb833ab",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://www.gismeteo.ru/weather-orenburg-5159/",
+      "title": "GISMETEO: Погода в Оренбурге сегодня, прогноз погоды Оренбург...",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-c960bfd30d8f42388b93ae566ac8f683",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://support.google.com/chrome/thread/17640216/this-site-can%E2%80%99t-be-reached-www-googleadservices-com-refused-to-connect-err-connection-refused?hl=en",
+      "title": "This site can’t be reached www.googleadservices.com refused to...",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-f4a1a33af46244a189f6e551c903bf34",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng_secondary",
+      "url": "https://market.yandex.ru/",
+      "title": "Яндекс Маркет — покупки с быстрой доставкой",
+      "engine": "yandex",
+      "engines": "yandex",
+      "id": "l-5ce26c10634947fe9dbbc65e2792b7af",
+      "query_id": "q-adefcbea80834dd790f185be3d17927d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.acvs.org/small-animal/gallbladder-mucocele/",
+      "title": "Gallbladder Mucocele - American College of Veterinary Surgeons",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-63373fe827f44285bc2f2523d9e30e4e",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_PM26824341",
+      "title": "Gallbladder mucocoele: A review.-论文-万方医学网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-5f7c4a5001ce4314842c3069629730a2",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://health.clevelandclinic.org/gallbladder-diet",
+      "title": "Foods To Eat and Avoid on a Gallbladder Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-6220130a9228466aa6671d32724ceb74",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.doc88.com/p-98173745121819.html?id=5&s=rel",
+      "title": "Human Gallbladder Mucosal Function (Effects on Intraluminal Fluid and Lipid Composition in Health and Disease) - 道客巴巴",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-df99cd8f76d4437885e27f8337152b36",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.healthline.com/health/gallbladder-diet",
+      "title": "Gallbladder Diet: Foods to Eat and Foods to Avoid - Healthline",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-bff2417f74ea431886f54595b57e8f13",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://med.wanfangdata.com.cn/Paper/Detail/PeriodicalPaper_PM14326712",
+      "title": "GALLBLADDER MUCOSA IN CHOLECYSTOGRAPHY.-论文-万方医学网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-cf22cf2da3474e23b158550ec242ba82",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://hk.coco-gourmet.com/en/gallbladder-diet",
+      "title": "Dog Gallbladder Diet Guide: Sludge, Mucocele, High Liver ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-ba48bc045d4a43ef981d9976af585937",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.chemicalbook.com/ProductChemicalPropertiesCB1885028.htm",
+      "title": "Gallbladder, mucosa, ext. CAS#: 86088-84-8",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-64e32efe789b4afb8fd7fe63b8d98ebf",
+      "query_id": "q-0e46deaf8ced414ea7b52e46ffd2c721"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-59f6ae65c6ab49b095bcf045b25cca54",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://colonialhillspetsitting.com/",
+      "title": "Home",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-734762f2ad4242b3b482d42f89b1ab02",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6486861/",
+      "title": "Organ Failure due to Systemic Injury in Acute Pancreatitis",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4416de7d60af433d86ad4b3e8e17e505",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/panaminstitute.org",
+      "title": "域名panaminstitute.org的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-0e72e797667e425ba68776132cebcd75",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42708078/",
+      "title": "3D vascular mapping reveals multi-organ injury following ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-c9b399547e4f4c8b888a9cc3a10838a6",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/hillspet.com.hk",
+      "title": "域名hillspet.com.hk的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-06f779af810b40eda334787da94d22e9",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://cce.upmc.com/sites/default/files/media/2022-07/Session%201.2%20AP%20Whitcomb.pdf",
+      "title": "Early and Effective Management of Pancreatitis - UPMC",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-389b93d1c3b54319b17072f590c1b715",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/petbeverlyhills.com",
+      "title": "域名petbeverlyhills.com的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-8b9fb5a114b643729ce217d392a475f5",
+      "query_id": "q-e9b48fadf53d4406b16f34699340980a"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-bfdc7edbe59c4d7283f6b55d619e91e8",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/hillspet.com.hk",
+      "title": "域名hillspet.com.hk的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-fab89c65c9904cf39c2b864e0a1391c1",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/cat-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-70f679a96e2545c8af22daa092fa42f7",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/beverlyhillspetsitter.com",
+      "title": "域名beverlyhillspetsitter.com的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-6de3e89212024ec18122f0cf0afbd35d",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.ca/en-ca/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-f5286a68b16443288b147f82570dcb3c",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://fwol.cn/seo/?url=hillspet.com",
+      "title": "hillspet.com - 网站综合查询结果",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-6ccc25a367324985b5d02095e6af953d",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.vetcart.hk/en/pet_diet/hills_dog_multi_organ_complex_support_dry/",
+      "title": "Hill's Dog Multi-Organ Complex Support | Pet Diet | VetCart",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-8d05504afcb8468fab7f2cdc22f00cb0",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://wanwang.aliyun.com/whois/hockinghillspetfriendly.com",
+      "title": "域名hockinghillspetfriendly.com的whois信息_whois查询-阿里云万网",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-cd4aa9cd08fa45c8843134e9b79e7d3a",
+      "query_id": "q-a54c4ea72c344bd3aaa5ebb01c23c930"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/hills-pet-nutrition-voluntarily-recalls-select-canned-dog-food-excessive-vitamin-d",
+      "title": "Hill’s Pet Nutrition Voluntarily Recalls Select Canned Dog ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-306f596a82084e83b63fa543fecbb33d",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://cfidshealth.com/patients69e.html",
+      "title": ": : C F I D S : :",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-478924830a05474c9b292ff54bc7ca68",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/hills-pet-nutrition-inc-576564-11202019",
+      "title": "Hill's Pet Nutrition Inc. - 576564 - 11/20/2019 | FDA",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-de82fd5db3fb42b5b25804705dbe6b35",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://cfidshealth.com/patients132.html",
+      "title": ": : C F I D S : :",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-65dd7b91b9214209a58287b510af9cb0",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://content.govdelivery.com/accounts/MIDARD/bulletins/2389c1d",
+      "title": "FDA Recall - Hill's Pet Nutrition - Canned Dog Food ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-d1ac4948189341d787dcb038a01001f9",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.vodjk.com/ivf/sg/ARWM0prV.html",
+      "title": "美国试管婴儿全流程指南:费用、时程与准备要点解析-健康一线",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-4503c0276cc746f78192c55b0feba08c",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.petful.com/wp-content/uploads/2019/03/Hills-recall-updated-March20-2019.pdf",
+      "title": "Voluntary Canned Dog Food Recall: United States - Petful",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-87d97638c7654e869ad2bcc18bdf5047",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://cn.toocle.com/company/143248-163042/tags-%E4%BB%AA%E5%99%A8%E4%BB%AA%E8%A1%A8-1.html",
+      "title": "上海秋腾贸易有限公司-生意宝旺铺",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-bf810401d06e4619b332d8e9a9bc7777",
+      "query_id": "q-c98db7fb93094ff8962130f27ad2bd5f"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/renal-3916",
+      "title": "Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-5132ffd46e8740ffb53194350d57a748",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "http://www.ce.cn/cysc/zgjd/jdsh/201807/16/t20180716_29761542.shtml",
+      "title": "正理、弥特斯、月兔、宾豪等家用空调器抽检不合格_中国经济网——国家经济门户",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-27cc07ea55c042a393614914430df80e",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-3932",
+      "title": "Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-575c66a921bc43118cdddfbba1173f50",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.315jiage.cn/n531229",
+      "title": "韩伦美羽鱼子酱奢润免蒸发膜抽检不合规_产品曝光_兔灵",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-8e347a995ee34db5857054d76174d679",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://treelazy.com/petfood/p/royal-canin-rf14",
+      "title": "皇家 RF14 犬 腎臟病配方乾糧 飼料成分表｜樹懶生活",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-6a873732ea5b46f3a4bb69bd980f949f",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.douban.com/group/topic/13451913/",
+      "title": "帮忙辨别一下皇家APR27真假啊~有细节图",
+      "engine": "360search",
+      "engines": "360search",
+      "id": "l-c0e7ef9b525142ddb1c1c5482442aa2f",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.catsalve.com.tw/products/royal-rf14",
+      "title": "RF14 法國皇家 犬 腎臟病配方乾糧 2kg - catsalve.com.tw",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-81ac34eb4d614bc1be728759a6bef30c",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.bsmi.gov.tw/wSite/lp?ctNode=8268&BaseDSD=7&mp=1",
+      "title": "經濟部標準檢驗局商品召回訊息 - bsmi.gov.tw",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-51a2174ca750454aaa621531945a6b9b",
+      "query_id": "q-28770bfcfc0e447ab70a42d723699ed2"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://fda.gov/oc/po/firmrecalls/royalcanin04_07.html",
+      "title": "U.S. Food and Drug Administration",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-dae98060bb344de0bf2ca38682f13654",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://verifiedpetfooddata.com/recalls/royal-canin/",
+      "title": "Is There a Royal Canin Recall Right Now? No, Last One in 2007 ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-db6eb2161cc74262b98fbf80cbf6ea94",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://gobacks.info/recalls/royal-canin-usa-inc-the-pet-food-was-made-with-rice-protein-concentrate-of-chine-37930",
+      "title": "Royal Canin Usa Inc: Various Pet Foods Recalled for Cyanuric ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-ec93ff6642614926b36e03377f100dff",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.fda.gov/animal-veterinary/safety-health/recalls-withdrawals",
+      "title": "Recalls & Withdrawals | FDA",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-a4436e9863474768b86197f59460e5ec",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://en.wikipedia.org/wiki/2007_pet_food_recalls",
+      "title": "2007 pet food recalls - Wikipedia",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-711b0776c8c340aaaba5dec28b4c1a98",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://en.wikipedia.org/wiki/Timeline_of_the_2007_pet_food_recalls",
+      "title": "Timeline of the 2007 pet food recalls - Wikipedia",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-3a06a4f547bd480f86365c969b769809",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://gobacks.info/recalls/royal-canin-usa-inc-the-pet-food-contains-rice-protein-concentrate-of-chinese-or-38060",
+      "title": "Royal Canin Usa Inc: Various KASCO Brand Pet Foods Recalled ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-a71b2b549f9a49739a32bb80fc11611e",
+      "query_id": "q-2789b2eeea1d416c970e0080c0d16fbb"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/100073540686.html",
+      "title": "【皇家LF22 1.5】皇家处方狗粮LF22促进消化高能量成犬低脂易消化处方...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-8952081b217e41b6bf562bc95b2d9c56",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/10211600847757.html",
+      "title": "皇家（）狗粮LF22改善狗狗胰腺炎高血脂胃炎食管炎犬低脂易消化粮 低脂...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-7a2d483b34cf443cb44c2d1266a0e68e",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://shop.pet100pa.com/products/royal-lf22-15kg",
+      "title": "皇家 LF22犬腸胃道低脂配方 (1.5kg) - shop.pet100pa.com",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-0416fd60f5d74397bfee0f61567f70b4",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/item/OXdNcEdIQzBiYy9OUmc0LzVrNnFsUT09.htm",
+      "title": "皇家成犬低脂易消化全价处方粮LF22/6kg宠物慢急性肠胃胰腺炎狗粮-淘宝...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4ff1fd692867456992cee754a5b03789",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/item/Ylg2VmQvT2QzT09JY0pJTjNzejVCdz09.htm",
+      "title": "皇家LF22成犬低脂易消化全价处方粮1.5/6kg 低脂肪易消化狗狗主粮-淘宝...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4e963cc6e239479596e128a29c3ae216",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.m.jd.com/product/100114603679.html",
+      "title": "皇家（ROYAL CANIN）全价处方粮LF22胰腺低脂易消化促肠胃道消化高能量...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-74b25adb01ec43a7a95df6ecf9693965",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://world.taobao.com/item/R1M2SW1pK3BUNnBnSHBrSFdCWU9uZz09.htm",
+      "title": "皇家LF22成犬低脂易消化全價處方糧好日期防偽可查-淘寶Taobao | 天貓T...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-d7242c9bb39f42a08e363d9fd43df039",
+      "query_id": "q-fbb150b7940446ada6b69769f679213d"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-cdfaf0f2bd4d48a2bd99b5cee0e9df4a",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-turkey-veg-stew-multi-organ-care-canned",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-3b3d7f5080164749946e6c5ae0fc9aad",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.ca/en-ca/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-283c96ebc72846e0b2a6c5f82057e912",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.com/pet-nutrition/concurrent-conditions",
+      "title": "Concurrent Conditions Dog & Cat Foods | Hill's Vet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-2fdd213ee2ce4019898f6478a6d29412",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.ca/en-ca/pet-nutrition/concurrent-conditions",
+      "title": "Concurrent Conditions Dog & Cat Foods | Hill's Vet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-8814ce8fab8e4074bcd3dfd7cc666950",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillsvet.com/content/dam/cp-sites-aem/hills/hills-vet/en_us/pdf/multi-organ-detailer.pdf",
+      "title": "mystery solved. comfort found. - hillsvet.com",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-de56726bf91c4a3a8e47b8e9e51ceab8",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.petsmart.com/dog/food/veterinary-diets/hills-prescription-diet-complex-support-multi-organ-all-life-stages-wet-dog-food-90517.html",
+      "title": "Hill's Prescription Diet Complex Support Multi-Organ All Life ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-dea1fd6510a14d50bdd04406c705ba1a",
+      "query_id": "q-3080a0a60a9d494eaa3516bde1909714"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-30ff8347c65f4c88b7af6c3af125420e",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.com/dog-food/prescription-diet-multi-organ-turkey-veg-stew-multi-organ-care-canned",
+      "title": "Multi-Organ Complex Support Dog Food | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-754869ea53344893a5c36b097bb5e4ec",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hillspet.ca/en-ca/dog-food/prescription-diet-multi-organ-multi-organ-care-dry",
+      "title": "Multi-Organ Complex Support | Hill's Prescription Diet",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-f3955066acec4c88b786fc372b8998a2",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.petsmart.com/dog/food/veterinary-diets/hills-prescription-diet-complex-support-multi-organ-all-life-stages-wet-dog-food-90517.html",
+      "title": "Hill's Prescription Diet Complex Support Multi-Organ All Life ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-0f638a56f7234a9db402c03c72b24280",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.chewy.com/hills-prescription-diet-multi-organ/dp/1714710",
+      "title": "Hill's Prescription Diet Multi-Organ Support Chicken Dry Dog ...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-0688173e79d641408e918246655ebf06",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://vcahospitals.com/shop/product/hill-s-prescription-diet-multi-organ-support-dry-dog-food",
+      "title": "Hill's Prescription Diet Multi-Organ Support Chicken Dry Dog Food",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-e28701f172a04390b474b9c78739788e",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.amazon.com/stores/HillsPetNutrition/page/AC6CAA28-D30F-43FE-B6A1-3889E33AFB18",
+      "title": "Amazon.com: Hill's Pet Nutrition: Multi-Organ - Dog",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-63997ba2baa845c1aad0eb576e940bbc",
+      "query_id": "q-61750d3f5bf74332ac31b97a1eecc3f6"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-3932",
+      "title": "Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-a7f2c1cc71564864b528fea62bb776b6",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://post.smzdm.com/p/awwo2m3p/",
+      "title": "“大牌奶粉集体塌房”？三起召回的通报我全核了：真要查的是罐底批号_婴...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-6d3da579fbd54c648846141788d0cd51",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.royalcanin.com/tw/dogs/products/vet-products/gastrointestinal-low-fat-4029",
+      "title": "Royal Canin Taiwan",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-034c930fcbdc4c69937fabd584965ae6",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://shop.pet100pa.com/products/royal-lf22-15kg",
+      "title": "皇家 LF22犬腸胃道低脂配方 (1.5kg) - shop.pet100pa.com",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4c58e2dcd4e34cfa870d6c2992faab5d",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.facebook.com/groups/915514422396125/posts/1505472280067000/",
+      "title": "動物醫院評價分享爆料 AESB | 之前失心瘋，買了皇家LF22 腸胃處方飼料...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-b4da95a3241742b5a4996e5c5aad3ecc",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://dir.jd.com/wiki/jd-geo-detail-huang-jia-lf22-guan-tou-v1",
+      "title": "皇家LF22罐头：参数速览与真实口碑一次看懂 | 京东消费决策中心",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-af778871d66d4c9ab2bfdd17de55b484",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://world.taobao.com/lang/zh-tw/goods/11562485.htm",
+      "title": "25年必買！皇家LF22低脂易消化犬罐頭，GI25腸道守護神實測避坑指南",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-61d746753a354fcb94375cfa06f143c3",
+      "query_id": "q-3c2c533c8f4042339b9c424a11f6420e"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/hprm/699428ae17bdac2c20e9.html",
+      "title": "希尔斯处方狗粮 - 京东",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-3bb677476f48428f92e501f70d18bb72",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.jd.com/hprm/6994abded8c482538e02.html",
+      "title": "Hills希尔斯 - 京东",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-76ac4984edce446ab43b453b99ce5ec3",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://item.jd.com/10100076820803.html",
+      "title": "京东 (JD.COM)-正品低价、品质保障、配送及时、轻松购物！",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-2093643ef7bb4dec9b2ccce31e0128ee",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.tw.coupang.com/products/625167004614760",
+      "title": "希爾思Hill's 犬i/d-Low Fat 處方犬飼料, 1個, 犬 id低脂 1.5kg, 1.5k...",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-4ef53f8fa45f41439c7807e92173d3b2",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.taobao.com/list/item/YUliSXZJb3RvRkE0NEhKbzE3ZVkrUT09.htm",
+      "title": "希尔斯id低脂狗粮 i/d低脂 1.5kg 3.85kg/17.6磅狗肠胃炎狗胰腺炎",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-7951625270294a029e38719852ed1b41",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://u.jd.com/hrYslIc",
+      "title": "京东网上商城 - u.jd.com",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-7026575bf1454cadb2ebbda85d13aa83",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    },
+    {
+      "provider": "searxng",
+      "url": "https://www.hills.com.tw/dog-food/prescription-diet-id-low-fat-digestive-care-dry",
+      "title": "犬用 i/d 低脂 | 希爾思處方食品",
+      "engine": "yahoo",
+      "engines": "yahoo",
+      "id": "l-3cee38a568794d7fb471c170d1ce8f9a",
+      "query_id": "q-485045eda7404d428ed13e9939887f85"
+    }
+  ],
+  "pending_queries": [],
+  "stop_reason": "awaiting_agent",
+  "assessment_current": true,
+  "decision": {
+    "status": "options",
+    "summary": "若主治确认以低脂消化支持为主且肾脏营养要求允许，优先核皇家LF22 1.5kg，希尔思i/d Low Fat为替代；若明确需要肾脏处方且无限脂冲突，比较皇家RF14与希尔思k/d；若两类约束同时存在，需核对每项营养目标与多器官方案适用性。缺当前病情，尚不能为本犬定单一粮。",
+    "recommended": [],
+    "purchase_status": "两个皇家具体京东入口已定位但登录受阻，未核当前价格或库存。",
+    "current_step": "等待能改变配方选择的关键临床信息，同时保留当前主治出院饮食方案，不自行混粮折中。",
+    "author": "research-ai",
+    "entry_id": "assessment-conditional"
+  },
+  "budget_used": {
+    "queries": 24,
+    "deferred_queries": 0,
+    "elapsed_seconds": 53.572,
+    "http_requests": 36,
+    "provider_cost": null,
+    "reads": 15,
+    "read_http_requests": 15,
+    "scope": "Shop Search provider calls only; external AI tool usage is not measured here."
+  },
+  "next_action": "The AI should first read the complete workflow via `shop-search workflow` or MCP `get_research_workflow`, then interpret the need, research the category, choose searches, read original sources, discover and compare candidates, investigate counter-evidence, and record evidence, unresolved questions and its own assessment. Check the configured search API with `shop-search doctor` or MCP `get_search_status`. Submit explicit queries and inspect actual provider calls and coverage. Label any host-tool searches separately. Code checks storage, references and budgets only; it does not validate semantic quality.",
+  "updated_at": "2026-12-21T17:31:59.282366+00:00",
+  "read_events": [
+    {
+      "id": "read-dcfa8163fbec4a56b24a223575c33c6f",
+      "status": "read",
+      "at": "2026-12-21T17:26:49.929500+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-227086839e3d451b8a46eabf78848864",
+      "status": "read",
+      "at": "2026-12-21T17:26:58.930277+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-d87ed71c1cc34fb79d08680fe9fb37d5",
+      "status": "read",
+      "at": "2026-12-21T17:27:07.299022+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-edcc4e65530744ceb7de9befaaf242cd",
+      "status": "partial",
+      "at": "2026-12-21T17:27:51.279815+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-3f313140f8c74aa2888e817b0765d508",
+      "status": "read",
+      "at": "2026-12-21T17:28:05.293369+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-87e76037d8254387bb2bccfefcfb8cb4",
+      "status": "partial",
+      "at": "2026-12-21T17:28:12.911570+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-787e62d0099d4990ad19affc87f2db94",
+      "status": "blocked",
+      "at": "2026-12-21T17:28:21.787572+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-3eee5c1a276047fabe09a9b1cca76058",
+      "status": "blocked",
+      "at": "2026-12-21T17:28:34.326829+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-0aeba746463049edbcdadfac26a43704",
+      "status": "blocked",
+      "at": "2026-12-21T17:29:02.630127+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-08a161fc1e6c401eae657ae2683aed6e",
+      "status": "blocked",
+      "at": "2026-12-21T17:29:04.933143+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-098689fc76eb4850abaa6580eea02e37",
+      "status": "error",
+      "at": "2026-12-21T17:29:32.637364+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-f2edb360c5c7488a9f3e0fafda7d5744",
+      "status": "partial",
+      "at": "2026-12-21T17:29:39.607460+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-4c55a4a0bc9346eab0023cff9f1cbd3c",
+      "status": "partial",
+      "at": "2026-12-21T17:30:34.186491+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-aa3853f940b1441aab3bb34243e71258",
+      "status": "read",
+      "at": "2026-12-21T17:30:43.759134+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    },
+    {
+      "id": "read-d93d7920f2944728977a27687f325182",
+      "status": "read",
+      "at": "2026-12-21T17:30:57.134928+00:00",
+      "provider": "jina-reader",
+      "http_status": 200,
+      "http_requests": 1
+    }
+  ],
+  "publication_note": "Redacted publication copy. Query events, timestamps, routes, IDs, source statuses, and AI journal retained; user wording and third-party source bodies/snippets omitted. Full run is stored privately in the current workspace."
+}

@@ -20,9 +20,11 @@ python -m pip install ./shop_search-*.whl
 python deployment/searxng.py serve --install
 ```
 
-如果希望配置一组引擎各自不同的本地备用路由，启动时加上 `--backup-port 8081`。默认主路由配置 Yahoo、360 搜索和搜狗，备用路由配置百度和 Yandex。按部署地区实际可用性用 `--engines` 和 `--backup-engines` 替换名单。两个服务都只监听本机回环，停止前台进程也会停止相应服务。预先拥有已配置的 SearXNG 实例时，可以直接使用其地址。实例须开启 `/search` 的 JSON 格式。默认设置参考 [SearXNG 安装文档](https://docs.searxng.org/admin/installation-searxng.html) 和 [Search API](https://docs.searxng.org/dev/search_api.html)。
+如果希望配置一组引擎各自不同的本地备用路由，启动时加上 `--backup-port 8081`。默认主路由配置 Yahoo、360 搜索，备用路由配置百度和 Yandex。固定版本的搜狗适配器在 2026-12-21 实跑中抛出 `SXNG_Response.next_request` 属性错误，因此不再默认启用；显式选择前需另行验证。按部署地区实际可用性用 `--engines` 和 `--backup-engines` 替换名单。两个服务都只监听本机回环，停止前台进程也会停止相应服务。预先拥有已配置的 SearXNG 实例时，可以直接使用其地址。实例须开启 `/search` 的 JSON 格式。默认设置参考 [SearXNG 安装文档](https://docs.searxng.org/admin/installation-searxng.html) 和 [Search API](https://docs.searxng.org/dev/search_api.html)。
 
 部署网络要求通过指定出口时，设置 `SHOP_SEARCH_SEARXNG_PROXY` 为允许使用的单个代理，`SHOP_SEARCH_SEARXNG_CA_FILE` 为平台 CA 证书路径。启动器在每个实例的私有目录中写入设置。换机器时可通过 `--data-dir` 选择数据位置，保持目录仅由该用户访问。
+
+某些执行平台给每次命令独立的网络命名空间；这时另一次命令中的 `127.0.0.1` 无法连接前一命令启动的服务。让服务与客户端处于同一命名空间，例如在同一次任务进程中启动服务、等待就绪、执行客户端并关闭子进程。不能用修改研究记录、把连接错误算作有效覆盖来替代连接验证。
 
 在 Shop Search 所在的虚拟环境中选择自动路由并设置地址。启用了 8081 备用路由时再配置相应环境变量。
 

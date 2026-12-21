@@ -17,7 +17,9 @@ from time import sleep
 
 UPSTREAM = "https://github.com/searxng/searxng.git"
 REVISION = "44427d4a87d6d3d78170cc57b713df1766f08cba"
-PRIMARY = "yahoo,360search,sogou"
+# The pinned revision's Sogou adapter raises AttributeError on SXNG_Response
+# (next_request) in the live 2026-12-21 run. Keep it opt-in until verified.
+PRIMARY = "yahoo,360search"
 SECONDARY = "baidu,yandex"
 
 
