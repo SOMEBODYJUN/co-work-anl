@@ -288,6 +288,32 @@ class TestPacket(unittest.TestCase):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())
 
+    def test_formal_review_rejects_marker_embedded_in_prose(self):
+        run = self.prepare_pilot("formal-marker-contamination")
+        inputs = k.load(run / "input.json")
+        inputs["kind"] = "article"
+        inputs["base"] = 0
+        k.save(run / "input.json", inputs)
+        (run / "research.md").write_text(
+            "# checkpoint\nResearch paragraph <!-- research-in-progress -->\n",
+            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "occupy its own line"):
+            self.build(run, "review", "formal")
+        self.assertFalse((run / "packets/review").exists())
+
+    def test_formal_review_rejects_nonterminal_complete_marker(self):
+        run = self.prepare_pilot("formal-nonterminal-complete")
+        inputs = k.load(run / "input.json")
+        inputs["kind"] = "article"
+        inputs["base"] = 0
+        k.save(run / "input.json", inputs)
+        (run / "research.md").write_text(
+            "# checkpoint\nBody\n<!-- research-complete -->\nTrailing prose\n",
+            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "final line"):
+            self.build(run, "review", "formal")
+        self.assertFalse((run / "packets/review").exists())
+
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()
         with self.assertRaisesRegex(FileNotFoundError, "provide --db"):

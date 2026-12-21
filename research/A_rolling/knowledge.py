@@ -905,12 +905,17 @@ def validate_formal_research_marker(text):
     """Formal rounds must have one terminal marker and no open checkpoint."""
     require(not re.search(r"\\n#{1,6}\s", text),
             "Research contains literal escaped newlines before headings")
-    require("<!-- research-in-progress -->" not in text,
-            "Research still contains an in-progress marker")
+    if "<!-- research-in-progress -->" in text:
+        require(bool(re.search(r"(?m)^<!-- research-in-progress -->\s*$", text)),
+                "Research in-progress marker must occupy its own line")
+        require(False, "Research still contains an in-progress marker")
     require(text.count("<!-- research-complete -->")==1,
             "Research must contain exactly one research-complete marker")
-    require(bool(re.search(r"(?m)^<!-- research-complete -->\s*$", text)),
+    complete_text = text.rstrip()
+    require(bool(re.search(r"(?m)^<!-- research-complete -->\s*$", complete_text)),
             "Research complete marker must occupy its own terminal line")
+    require(complete_text.endswith("<!-- research-complete -->"),
+            "Research complete marker must be the final line")
 
 def commit(c,folder,pilot=False):
     folder=Path(folder).resolve();inp=load(folder/"input.json")

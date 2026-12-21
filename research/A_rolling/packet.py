@@ -261,9 +261,14 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         checkpoint_guard = validate_research_checkpoint_prefix(run)
         research_text = read_text(research_artifact)
         if "<!-- research-in-progress -->" in research_text:
+            if not re.search(r"(?m)^<!-- research-in-progress -->\s*$", research_text):
+                raise ValueError("Research in-progress marker must occupy its own line")
             raise ValueError("Research is still marked in-progress; wait for <!-- research-complete --> before Review dispatch")
         if research_text.count("<!-- research-complete -->") != 1:
             raise ValueError("Research must contain exactly one <!-- research-complete --> marker before Review dispatch")
+        complete_text = research_text.rstrip()
+        if not re.search(r"(?m)^<!-- research-complete -->\s*$", complete_text) or not complete_text.endswith("<!-- research-complete -->"):
+            raise ValueError("Research complete marker must occupy the final line before Review dispatch")
         if re.search(r"\\n#{1,6}\s", research_text):
             raise ValueError("Research contains literal escaped newlines before headings")
         reference_guard = validate_research_references(research_artifact, db)

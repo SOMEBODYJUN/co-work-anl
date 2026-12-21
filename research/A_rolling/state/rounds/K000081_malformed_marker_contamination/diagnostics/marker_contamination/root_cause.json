@@ -1,0 +1,19 @@
+{
+  "round": "K000081",
+  "type": "marker_contamination",
+  "status": "stopped_before_review_and_commit",
+  "artifact": "research.md",
+  "observed": {
+    "research_in_progress_count": 1,
+    "research_complete_count": 0,
+    "marker_line_standalone": false,
+    "evidence": "The research-in-progress marker was appended to the end of a prose paragraph instead of remaining on its own line."
+  },
+  "root_cause": "The Research seat appended an intermediate marker token inside prose. Existing prefix guard only protected immutable bytes before the marker and did not enforce marker line boundaries.",
+  "impact": "The staged Research artifact is malformed and cannot be dispatched to Review or committed.",
+  "fix_required": [
+    "Add an actual line-boundary marker guard to packet generation and round-commit.",
+    "Require research-in-progress to match a standalone line while active and research-complete to match exactly one standalone EOF line.",
+    "Cleanly re-prepare K81 from committed K80 without editing this malformed artifact."
+  ]
+}
