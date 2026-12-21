@@ -1,0 +1,41 @@
+{
+  "seq": 67,
+  "thread": "WE-2FCE575754",
+  "seat": "/root/main_70_runner/k67_research",
+  "status": "stopped_before_research",
+  "reason": "Research seat remained at 228-byte Main bootstrap for approximately 150 seconds with no staged append, then was interrupted. No Review or commit occurred.",
+  "cwd": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "packet_sha256": "61efcad4a703990034a20c9aff083e185f7c3313f6bf2e4b8cdfd5e2230cc850",
+  "bootstrap": {
+    "file": "research/A_rolling/state/rounds/K000067/diagnostics/first_attempt_bootstrap_research.md",
+    "bytes": 228,
+    "sha256": "4f8bec3573a44b465862ca051ee7d12303abff60f4817bc71bc68ed2ed966758"
+  },
+  "packet_context": {
+    "file": "research/A_rolling/state/rounds/K000067/diagnostics/first_attempt_packet_context.md",
+    "bytes": 39677,
+    "sha256": "61efcad4a703990034a20c9aff083e185f7c3313f6bf2e4b8cdfd5e2230cc850"
+  },
+  "packet_manifest": {
+    "file": "research/A_rolling/state/rounds/K000067/diagnostics/first_attempt_packet_manifest.json",
+    "bytes": 17881,
+    "sha256": "e2e2eb27a12c81c50de3a8f8d0d434d5cdc957c3e1caaa3eb24e675193f02c05"
+  },
+  "packet_log": {
+    "file": "research/A_rolling/state/rounds/K000067/diagnostics/first_attempt_packet.log",
+    "bytes": 17881,
+    "sha256": "e2e2eb27a12c81c50de3a8f8d0d434d5cdc957c3e1caaa3eb24e675193f02c05"
+  },
+  "marker_counts": {
+    "research_in_progress": 1,
+    "research_complete": 0
+  },
+  "observed_timeline": [
+    "prepare-round/bootstrap created research.md 228B with one in-progress marker",
+    "Research seat dispatched with fork_turns=none",
+    "~150s watchdog observed no staged append or root output",
+    "seat interrupted before Review"
+  ],
+  "permanent_fix": "Preserve bootstrap and append-only marker writes. Investigate seat startup/dispatch condition before fresh retry. Do not treat bootstrap as research result.",
+  "recorded_utc": "2026-12-21T00:19:47.755029+00:00"
+}
