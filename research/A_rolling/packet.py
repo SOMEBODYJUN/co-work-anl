@@ -10,6 +10,8 @@ import argparse
 import hashlib
 import json
 import shlex
+import re
+import sqlite3
 from pathlib import Path
 from typing import Iterable
 
@@ -81,6 +83,28 @@ def validate_research_checkpoint_prefix(run: Path) -> dict | None:
         "prefix_bytes": size,
         "prefix_sha256": str(meta.get("prefix_sha256")),
     }
+
+
+def validate_research_references(research_path: Path, db: Path) -> dict:
+    """Resolve source/report anchors before a Research draft reaches Review."""
+    text = read_text(research_path)
+    source_refs = re.findall(r"\[src:([^\]\n]+)\]", text)
+    report_refs = re.findall(r"\[report:([^\]\n]+)\]", text)
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        blocks = {row[0] for row in conn.execute("SELECT id FROM blocks")}
+        reports = {(row[0], int(row[1])) for row in conn.execute("SELECT id, version FROM reports")}
+    missing_sources = sorted({ref for ref in source_refs if ref not in blocks})
+    missing_reports = []
+    for ref in report_refs:
+        match = re.fullmatch(r"([^@]+)@(\d+)", ref)
+        if not match or (match.group(1), int(match.group(2))) not in reports:
+            missing_reports.append(ref)
+    if missing_sources or missing_reports:
+        raise ValueError(
+            "Research contains unresolved references; stop before Review: "
+            + json.dumps({"sources": missing_sources, "reports": sorted(set(missing_reports))}, ensure_ascii=False)
+        )
+    return {"source_refs": len(source_refs), "report_refs": len(report_refs)}
 
 
 def iter_input_files(run: Path) -> Iterable[Path]:
@@ -178,8 +202,10 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         raise FileNotFoundError(f"Research database is missing; provide --db: {db}")
     research_artifact = run / "research.md"
     checkpoint_guard = None
+    reference_guard = None
     if stage in {"formal", "synthesis"} and research_artifact.is_file():
         checkpoint_guard = validate_research_checkpoint_prefix(run)
+        reference_guard = validate_research_references(research_artifact, db)
     if role == "review" and (
         not research_artifact.is_file() or not read_text(research_artifact).strip()
     ):
@@ -348,6 +374,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                      "研究阶段的段落正文不得复制或追加 research-in-progress / research-complete 标记。根目录 research.md 的状态标记是另一层文件协议：Research 开始时必须有一个 in-progress，完成时必须在文件末尾留下且仅留下一个 complete。Review 和 Main 不得把这个合法的 EOF 状态标记当成正文错误或要求删除；只有标记出现在段落正文、数量错误或位置错误时才应停下修复。",
                      (f"Research checkpoint guard: {json.dumps(checkpoint_guard, ensure_ascii=False)}" if checkpoint_guard else
                       "Research checkpoint guard metadata was not present for this packet; a fresh formal run should create research.checkpoint.json before dispatch."),
+                     (f"Research reference guard: {json.dumps(reference_guard, ensure_ascii=False)}" if reference_guard else
+                      "Research reference guard runs before Review dispatch."),
                      f"引用与 decision.json 格式：{module_root / 'DATA_TOOLS.md'}。",
                      "结构由具体材料与研究问题决定；交付有依据的现实判断、知识变化、可追溯原文和下轮入口。decision.json 的 kind/phase 若填写必须与本轮 input.json 一致，不能沿用上一轮或另一阶段的元数据。"])
 
@@ -388,6 +416,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "previous_sources": previous_records,
         "deferred_research_artifacts": deferred,
         "research_checkpoint_guard": checkpoint_guard,
+        "research_reference_guard": reference_guard,
     }
     (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
