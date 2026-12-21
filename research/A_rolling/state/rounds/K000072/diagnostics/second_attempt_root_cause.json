@@ -1,0 +1,41 @@
+{
+  "seq": 72,
+  "thread": "WE-78ACD6EBDE",
+  "seat": "/root/main_70_runner/k72_research_retry",
+  "status": "stopped_before_research",
+  "reason": "Second fresh Research seat remained at restored 228-byte bootstrap for approximately 150 seconds with no staged append and was interrupted. No Review or commit. First attempt partial remains separately archived.",
+  "cwd": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "packet_sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7",
+  "second_bootstrap": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_bootstrap_research.md",
+    "bytes": 228,
+    "sha256": "390ae610582a0406d76630529fe233161776f2e1dd3a5ea9a3e1bca211e0551d"
+  },
+  "packet_context": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet_context.md",
+    "bytes": 40579,
+    "sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7"
+  },
+  "packet_manifest": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet_manifest.json",
+    "bytes": 17883,
+    "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+  },
+  "packet_log": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet.log",
+    "bytes": 17883,
+    "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+  },
+  "marker_counts": {
+    "research_in_progress": 1,
+    "research_complete": 0
+  },
+  "observed_timeline": [
+    "first partial archived and Main bootstrap restored to 228B",
+    "fresh retry dispatched",
+    "~150s no staged append, bootstrap unchanged",
+    "retry interrupted before Review"
+  ],
+  "permanent_fix": "Check host seat startup/dispatch path before third retry. Never treat bootstrap as research output and do not reuse first partial.",
+  "recorded_utc": "2026-12-21T01:11:05.343303+00:00"
+}

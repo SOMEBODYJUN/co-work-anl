@@ -1836,9 +1836,125 @@
         "completed_articles": 70
       },
       "recorded_utc": "2026-12-21T01:02:12.680152+00:00"
+    },
+    {
+      "seq": 72,
+      "thread": "WE-78ACD6EBDE",
+      "seat": {
+        "research_initial": "/root/main_70_runner/k72_research (stopped partial at stage1, marker1/0)",
+        "research_retry": "/root/main_70_runner/k72_research_retry (stopped bootstrap no-progress)",
+        "research_retry2": "/root/main_70_runner/k72_research_retry2",
+        "review": "/root/main_70_runner/k72_review"
+      },
+      "artifact": {
+        "run": "research/A_rolling/state/rounds/K000072",
+        "packet_research": "research/A_rolling/state/rounds/K000072/packets/research/context.md",
+        "packet_review": "research/A_rolling/state/rounds/K000072/packets/review/context.md",
+        "research": {
+          "file": "research/A_rolling/state/rounds/K000072/research.md",
+          "bytes": 6689,
+          "sha256": "bdc202dbef4f726661a303d8ea807d68bef3da521b68de011bfdabbfeaad7905"
+        },
+        "review": {
+          "file": "research/A_rolling/state/rounds/K000072/review.md",
+          "bytes": 6561,
+          "sha256": "cfeaede0a39535cedb4ad7a0d8c55b6c30f0341471afd6ce80b6d9e1a25def26"
+        },
+        "decision": {
+          "file": "research/A_rolling/state/rounds/K000072/decision.json",
+          "bytes": 4612,
+          "sha256": "63deab13d96ff084c507056858e06e4c859ed96fbccdc09ec0b0db369e01c2aa"
+        },
+        "receipt": {
+          "file": "research/A_rolling/state/rounds/K000072/receipt.json",
+          "bytes": 1771,
+          "sha256": "a9435f97805159a190955c10c521ec72cf77a9265b861ee1bb7675a285ce563b"
+        },
+        "diagnostic_root_cause": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/root_cause.md",
+          "bytes": 757,
+          "sha256": "abe66c8bcab862ab5641f5e75e5cf9c8baa4d493ec297e2e96bef73c44db6b6c"
+        },
+        "diagnostic_root_cause_json": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/root_cause.json",
+          "bytes": 2013,
+          "sha256": "d3c1cbcbb2f1017f9885f645a8226afd1961415d50b5fc317400f1e28a480511"
+        },
+        "diagnostic_first_attempt_research": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_research.md",
+          "bytes": 3244,
+          "sha256": "0656a7f238432c799e40434542277044fb5ac405f279bece4587bcca4be20b82"
+        },
+        "diagnostic_packet_context": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet_context.md",
+          "bytes": 40579,
+          "sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7"
+        },
+        "diagnostic_packet_manifest": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet_manifest.json",
+          "bytes": 17883,
+          "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+        },
+        "diagnostic_packet_log": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet.log",
+          "bytes": 17883,
+          "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+        },
+        "diagnostic_second_root_cause": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_root_cause.md",
+          "bytes": 604,
+          "sha256": "ef0149a8be79e6bda3323b453442d7e2cdd029c6634a9a6c728b5bc31616c52b"
+        },
+        "diagnostic_second_root_cause_json": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_root_cause.json",
+          "bytes": 1926,
+          "sha256": "8ad5f0c1179b6e206c2534d3f20ad28c86b6c82d8dea0602ae910508a0393711"
+        },
+        "diagnostic_second_bootstrap": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_bootstrap_research.md",
+          "bytes": 228,
+          "sha256": "390ae610582a0406d76630529fe233161776f2e1dd3a5ea9a3e1bca211e0551d"
+        },
+        "diagnostic_second_packet_context": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet_context.md",
+          "bytes": 40579,
+          "sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7"
+        },
+        "diagnostic_second_packet_manifest": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet_manifest.json",
+          "bytes": 17883,
+          "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+        },
+        "diagnostic_second_packet_log": {
+          "file": "research/A_rolling/state/rounds/K000072/diagnostics/second_attempt_packet.log",
+          "bytes": 17883,
+          "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+        }
+      },
+      "status": "committed_after_retry",
+      "anomaly": "K72 had two failed Research seats before the successful third retry. Initial seat was interrupted after a 3244-byte stage-1 partial marker1/0, archived. Main restored bootstrap. Second fresh retry remained at 228-byte bootstrap ~150s with no append, archived diagnostics. Third fresh Research retry completed append-only marker0/1; Review and commit succeeded.",
+      "metadata": {
+        "kind": "article",
+        "phase": "formal",
+        "base": 71,
+        "seq": 72,
+        "promotion_audit_exact": true,
+        "research_candidate_ids": [
+          "K000072-wanghong-recommendation-choice-open"
+        ],
+        "audit_ids": [
+          "K000072-wanghong-recommendation-choice-open"
+        ],
+        "marker_counts": {
+          "research_in_progress": 0,
+          "research_complete": 1
+        },
+        "completed_articles": 71
+      },
+      "recorded_utc": "2026-12-21T01:20:09.994390+00:00"
     }
   ],
-  "last_seq": 71,
-  "completed_articles": 70,
-  "updated_utc": "2026-12-21T01:02:12.680172+00:00"
+  "last_seq": 72,
+  "completed_articles": 71,
+  "updated_utc": "2026-12-21T01:20:09.994411+00:00"
 }

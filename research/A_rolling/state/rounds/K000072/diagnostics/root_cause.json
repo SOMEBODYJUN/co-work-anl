@@ -1,0 +1,41 @@
+{
+  "seq": 72,
+  "thread": "WE-78ACD6EBDE",
+  "seat": "/root/main_70_runner/k72_research",
+  "status": "stopped_before_review",
+  "reason": "Initial Research seat was interrupted before terminal completion after the bootstrap period; root artifact at stop was 3244B marker 1/0. It is preserved as first-attempt evidence, no Review or commit occurred.",
+  "cwd": "/workspace/scratch/62ceebf04f1f/co-work-college",
+  "packet_sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7",
+  "first_attempt_research": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_research.md",
+    "bytes": 3244,
+    "sha256": "0656a7f238432c799e40434542277044fb5ac405f279bece4587bcca4be20b82"
+  },
+  "packet_context": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet_context.md",
+    "bytes": 40579,
+    "sha256": "9e7e183c8ae445f5347dbbbaa7286368bf95a974b033b05d0dced4056bb065b7"
+  },
+  "packet_manifest": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet_manifest.json",
+    "bytes": 17883,
+    "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+  },
+  "packet_log": {
+    "file": "research/A_rolling/state/rounds/K000072/diagnostics/first_attempt_packet.log",
+    "bytes": 17883,
+    "sha256": "42c769ec1cff407d9a546a6eac7f793ee697a9cf48818725892f35c27f93b814"
+  },
+  "marker_counts_at_stop": {
+    "research_in_progress": 1,
+    "research_complete": 0
+  },
+  "observed_timeline": [
+    "prepare-round/bootstrap created research.md 228B with one in-progress marker",
+    "Research seat dispatched and read context",
+    "watchdog/seat interruption before terminalization",
+    "root artifact 3244B marker1/0 preserved under diagnostics"
+  ],
+  "permanent_fix": "Restore a fresh Main bootstrap before retry; do not treat an intermediate marker1/0 artifact as Research output. Append stages only, then terminalize at EOF.",
+  "recorded_utc": "2026-12-21T01:06:59.920313+00:00"
+}
