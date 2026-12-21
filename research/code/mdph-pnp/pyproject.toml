@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=70","wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdph-pnp"
+version = "0.1.0"
+description = "Metric distance profile scheduling and diagnostics for plug-and-play inverse imaging"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["torch>=2.6","numpy>=1.26","Pillow>=10.3","scikit-image>=0.24"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.60"]
+diffusion = ["diffusers>=0.36,<0.37", "huggingface-hub>=0.34,<1", "safetensors>=0.5"]
+bench = ["scipy>=1.13","torchvision>=0.21","lpips==0.1.4","nibabel>=5.3","h5py>=3.12","matplotlib>=3.9","psutil>=6"]
+test = ["pytest>=8"]
+
+[project.scripts]
+mdph-recon = "mdph_pnp.app.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mdph_pnp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

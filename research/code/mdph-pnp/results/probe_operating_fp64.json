@@ -1,0 +1,187 @@
+{
+  "torch": "2.16.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "threads": 1,
+  "margin": 0.001,
+  "sample": "photo:0",
+  "seed": 7301,
+  "rows": [
+    {
+      "name": "drunet",
+      "size": 64,
+      "sigma": 0.025,
+      "noise": 0.01,
+      "input_sha256": "23cf3a0790a22afbd64c27d19cea17bae968cb33d33f46059b8ce659ee33325d",
+      "jacobian": null,
+      "pairs": {
+        "min_slope": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 0.0017169299403259845,
+            "gain": 0.022436013027006277,
+            "firm_margin": 0.0012135552597779891
+          }
+        ],
+        "max_gain": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 2.3015254090507864,
+            "gain": 2.3209274298803746,
+            "firm_margin": -3.085178725720335
+          }
+        ],
+        "min_firm": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 2.301407734925135,
+            "gain": 2.320902769957341,
+            "firm_margin": -3.0851819326705217
+          }
+        ]
+      },
+      "conservative_pairs": {
+        "rayleigh": 0.0017169299403259845,
+        "gain": 2.3209274298803746,
+        "firm_margin": -3.0851819326705217
+      },
+      "violations": {
+        "monotone": false,
+        "nonexpansive": true,
+        "firmly_nonexpansive": true
+      }
+    },
+    {
+      "name": "ffdnet",
+      "size": 64,
+      "sigma": 0.025,
+      "noise": 0.01,
+      "input_sha256": "23cf3a0790a22afbd64c27d19cea17bae968cb33d33f46059b8ce659ee33325d",
+      "jacobian": null,
+      "pairs": {
+        "min_slope": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 0.0015210795020629525,
+            "gain": 0.029389235260026698,
+            "firm_margin": 0.0006573523528937559
+          }
+        ],
+        "max_gain": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 1.7639588855413193,
+            "gain": 1.7930762844129604,
+            "firm_margin": -1.4511636761828683
+          }
+        ],
+        "min_firm": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 1.7641103793695028,
+            "gain": 1.7938686448943173,
+            "firm_margin": -1.4538543357654714
+          }
+        ]
+      },
+      "conservative_pairs": {
+        "rayleigh": 0.0015210795020629525,
+        "gain": 1.7938686448943173,
+        "firm_margin": -1.4538543357654714
+      },
+      "violations": {
+        "monotone": false,
+        "nonexpansive": true,
+        "firmly_nonexpansive": true
+      }
+    },
+    {
+      "name": "ffdnet",
+      "size": 64,
+      "sigma": 0.035,
+      "noise": 0.01,
+      "input_sha256": "23cf3a0790a22afbd64c27d19cea17bae968cb33d33f46059b8ce659ee33325d",
+      "jacobian": null,
+      "pairs": {
+        "min_slope": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 0.0018526067981907135,
+            "gain": 0.024024282525157026,
+            "firm_margin": 0.0012754406473421483
+          }
+        ],
+        "max_gain": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 1.780342258620913,
+            "gain": 1.8075349074580247,
+            "firm_margin": -1.486840183058377
+          }
+        ],
+        "min_firm": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 1.779623779972281,
+            "gain": 1.8071580875028248,
+            "firm_margin": -1.486196573254586
+          }
+        ]
+      },
+      "conservative_pairs": {
+        "rayleigh": 0.0018526067981907135,
+        "gain": 1.8075349074580247,
+        "firm_margin": -1.486840183058377
+      },
+      "violations": {
+        "monotone": false,
+        "nonexpansive": true,
+        "firmly_nonexpansive": true
+      }
+    },
+    {
+      "name": "diffusion",
+      "size": 32,
+      "sigma": 0.04,
+      "noise": 0.01,
+      "input_sha256": "84cf1a2259e8023985c85f0d296319947d0212c0bb8f44e43e21701ed8db18bd",
+      "jacobian": null,
+      "pairs": {
+        "min_slope": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": -0.0939964152417772,
+            "gain": 0.10222673953123432,
+            "firm_margin": -0.10444672151696402
+          }
+        ],
+        "max_gain": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 2.6600791126992704,
+            "gain": 2.668124602973305,
+            "firm_margin": -4.458809784292185
+          }
+        ],
+        "min_firm": [
+          {
+            "radius_inf": 0.001,
+            "rayleigh": 2.6598777116080297,
+            "gain": 2.668104271374806,
+            "firm_margin": -4.458902691320457
+          }
+        ]
+      },
+      "conservative_pairs": {
+        "rayleigh": -0.0939964152417772,
+        "gain": 2.668124602973305,
+        "firm_margin": -4.458902691320457
+      },
+      "violations": {
+        "monotone": true,
+        "nonexpansive": true,
+        "firmly_nonexpansive": true
+      }
+    }
+  ]
+}

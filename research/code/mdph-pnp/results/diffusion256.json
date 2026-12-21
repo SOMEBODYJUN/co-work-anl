@@ -1,0 +1,251 @@
+{
+  "model": "google/ddpm-ema-celebahq-256",
+  "revision": "4cb6117472e6e4f45c5afe606b101858c27c3802",
+  "task": "blur",
+  "size": 256,
+  "noise": 0.01,
+  "seed": 102,
+  "photo_index": 2,
+  "device": "cpu",
+  "threads": 2,
+  "torch": "2.16.0+cpu",
+  "diffusers": "0.36.0",
+  "shared_warmup_nfe": 1,
+  "platform": "Linux",
+  "trials": [
+    {
+      "method": "dpir",
+      "nfe": 5,
+      "elapsed_ms": 32358.893896999914,
+      "status": "budget",
+      "history": [
+        {
+          "nfe": 1,
+          "alpha": null,
+          "residual": 14.857850074768066,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.19,
+          "lam": 1444.0,
+          "net_ms": 5206.031324000037,
+          "update_ms": 0.014380999914465065,
+          "elapsed_ms": 5208.247869999923
+        },
+        {
+          "nfe": 2,
+          "alpha": null,
+          "residual": 11.00656795501709,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.11976930085382659,
+          "lam": 573.787417080577,
+          "net_ms": 6324.515184999996,
+          "update_ms": 0.014280999948823592,
+          "elapsed_ms": 11534.275119999962
+        },
+        {
+          "nfe": 3,
+          "alpha": null,
+          "residual": 8.187163352966309,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.07549834435270751,
+          "lam": 228.00000000000006,
+          "net_ms": 6949.9049269999205,
+          "update_ms": 0.04268399993634375,
+          "elapsed_ms": 18486.84360499999
+        },
+        {
+          "nfe": 4,
+          "alpha": null,
+          "residual": 7.540212154388428,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.047591494309185384,
+          "lam": 90.59801322324898,
+          "net_ms": 7436.06816099998,
+          "update_ms": 0.014641999996456434,
+          "elapsed_ms": 25925.25873799991
+        },
+        {
+          "nfe": 5,
+          "alpha": null,
+          "residual": 5.686800956726074,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 36.0,
+          "net_ms": 6431.817604999992,
+          "update_ms": 0.04332499997872219,
+          "elapsed_ms": 32358.893896999914
+        }
+      ],
+      "psnr": 26.61036968231201,
+      "ssim": 0.8626075168897063,
+      "lpips": 0.11757785826921463
+    },
+    {
+      "method": "drs1.6",
+      "nfe": 5,
+      "elapsed_ms": 31061.05822899997,
+      "status": "budget",
+      "history": [
+        {
+          "nfe": 1,
+          "alpha": 1.6,
+          "residual": 6.447540283203125,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 6229.616133000036,
+          "update_ms": 0.07245899996632943,
+          "elapsed_ms": 6231.670495000003
+        },
+        {
+          "nfe": 2,
+          "alpha": 1.6,
+          "residual": 7.006865501403809,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 6468.235506999918,
+          "update_ms": 0.054361000024982786,
+          "elapsed_ms": 12701.814832999957
+        },
+        {
+          "nfe": 3,
+          "alpha": 1.6,
+          "residual": 7.394484043121338,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 6152.555220999943,
+          "update_ms": 0.055162999956337444,
+          "elapsed_ms": 18855.84344099993
+        },
+        {
+          "nfe": 4,
+          "alpha": 1.6,
+          "residual": 7.413692474365234,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 6446.216815999946,
+          "update_ms": 0.07131799998205679,
+          "elapsed_ms": 25304.11413799993
+        },
+        {
+          "nfe": 5,
+          "alpha": 1.6,
+          "residual": 7.4678826332092285,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 5754.718410999999,
+          "update_ms": 0.07091600002695486,
+          "elapsed_ms": 31061.05822899997
+        }
+      ],
+      "psnr": 25.00303030014038,
+      "ssim": 0.8481758876842381,
+      "lpips": 0.21062862873077393
+    },
+    {
+      "method": "mdph",
+      "nfe": 5,
+      "elapsed_ms": 64601.278063999984,
+      "status": "budget",
+      "history": [
+        {
+          "nfe": 1,
+          "alpha": 1.6,
+          "residual": 6.447540283203125,
+          "rejected": false,
+          "eta": null,
+          "ema": null,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 6843.6797610000895,
+          "update_ms": 0.09610399990833685,
+          "elapsed_ms": 6845.490465000012
+        },
+        {
+          "nfe": 2,
+          "alpha": 1.4064990855753423,
+          "residual": 7.006865501403809,
+          "rejected": false,
+          "eta": -0.23973022401332855,
+          "ema": -0.23973022401332855,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 8480.727795999996,
+          "update_ms": 64.04160500005673,
+          "elapsed_ms": 15407.577923999952
+        },
+        {
+          "nfe": 3,
+          "alpha": 1.3554282143712044,
+          "residual": 6.795727252960205,
+          "rejected": false,
+          "eta": -0.2857400178909302,
+          "ema": -0.2673361003398895,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 17404.106319999984,
+          "update_ms": 66.20792599994729,
+          "elapsed_ms": 33065.75514199994
+        },
+        {
+          "nfe": 4,
+          "alpha": 1.3032212403416634,
+          "residual": 6.640268325805664,
+          "rejected": false,
+          "eta": -0.31436941027641296,
+          "ema": -0.29555608630180363,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 18020.087868000017,
+          "update_ms": 72.10037900006228,
+          "elapsed_ms": 51379.632597999946
+        },
+        {
+          "nfe": 5,
+          "alpha": 1.2550825025439263,
+          "residual": 6.451131820678711,
+          "rejected": false,
+          "eta": -0.3389243185520172,
+          "ema": -0.3215770256519318,
+          "sigma": 0.03,
+          "lam": 4.0,
+          "net_ms": 13027.62842300001,
+          "update_ms": 0.2389890000813466,
+          "elapsed_ms": 64601.278063999984
+        }
+      ],
+      "psnr": 24.877634048461914,
+      "ssim": 0.8322619082756685,
+      "lpips": 0.17582982778549194
+    }
+  ],
+  "process_peak_rss_mib_before_metrics": 1803.6875,
+  "observation": {
+    "psnr": 22.95522689819336,
+    "ssim": 0.7617393654397037,
+    "lpips": 0.3281848132610321
+  }
+}
