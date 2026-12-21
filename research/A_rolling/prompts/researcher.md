@@ -1,6 +1,6 @@
 # 正式研究 · Research
 
-Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。若开启 subagent 或 subsubagent，必须把两份全文原样注入它的任务，不得用摘要替代；回收结果时先检查坏/好写法迁移，再使用其研究内容。
+Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。若开启 subagent 或 subsubagent，必须把两份全文原样注入它的任务，不得用摘要替代；回收结果时先检查坏/好写法迁移，再使用其研究内容。根目录 research.md 末尾的唯一 research-complete 是状态协议，必须保留；段落正文不能复制 marker。
 
 ## 先保存可恢复检查点
 

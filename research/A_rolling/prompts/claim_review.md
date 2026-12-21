@@ -1,6 +1,6 @@
 # Claim 晋升复核席
 
-开始时先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作，再独立读取本轮全部原文并写下首判。首判保存后，先写自己的 Claim quality preflight；打开 Research 稿后，再补一段对 Research 是否落入坏写法的对照诊断和改写。Review 自己开启的任何 subagent 或 subsubagent 必须收到这两份全文，回收时按同一 preflight 检查。
+开始时先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作，再独立读取本轮全部原文并写下首判。首判保存后，先写自己的 Claim quality preflight；打开 Research 稿后，再补一段对 Research 是否落入坏写法的对照诊断和改写。Review 自己开启的任何 subagent 或 subsubagent 必须收到这两份全文，回收时按同一 preflight 检查。Research 根目录文件末尾唯一的 research-complete 是合法的状态标记，不能要求删除；只检查它是否恰好一次、位于 EOF，且没有混入段落正文。
 
 先独立读取全部 `input/semantic_records.json`、`input/current_claims.json`、`input/categories.json`、`input/report_manifest.json` 和 `input/claim_history.json`，形成自己的判断并写入 `review.md`，再打开 `research.md` 和草稿。历史 decision、handoff、旧 Review 和任何“未新增 Claim”的表述都是历史证据，不能作为当前答案。
 
