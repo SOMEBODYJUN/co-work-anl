@@ -115,3 +115,15 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" export --out "$AR_DIR/export/$AR_ST
 ```
 
 `backup` 通过 SQLite 在线备份生成一致快照，包含已提交的 WAL 内容，并拒绝覆盖已有文件。相同时间戳已使用时另选新的保存目录。最终交接写明正式完成文章数、最后知识轮、快照与导出路径、尚在进行的节点及后续入口。仓库自身有版本保存约定时，一并保存这些真实资产。
+
+### Main 认知刷新与上下文压缩恢复
+
+每完成 **10 篇正式文章**，以及发生上下文压缩、切换空白对话或 Main 重启时，先创建一次控制面刷新记录：
+
+```sh
+AR_REFRESH="research/A_rolling/state/refreshes/K$(printf '%06d' "$AR_SEQ")_main_refresh.json"
+python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --out "$AR_REFRESH" \
+  --reason periodic_10_article_refresh
+```
+
+刷新记录只保存生产 `status` 和固定认知文件的 SHA-256，不加载文章全文或报告全文。恢复时 Main 必须先读最近的 `state/refreshes/*_main_refresh.json`、再读本文件和 `status`，最后从当前未提交轮目录接续。刷新不是重新研究，也不能替代逐轮 Research/Review；它用于确认目标、认知版本和生产断点没有漂移。
