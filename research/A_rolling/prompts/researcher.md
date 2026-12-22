@@ -2,13 +2,11 @@
 
 Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。若开启 subagent 或 subsubagent，必须把两份全文原样注入它的任务，不得用摘要替代；回收结果时先检查坏/好写法迁移，再使用其研究内容。根目录 research.md 末尾的唯一 research-complete 是状态协议，必须保留；段落正文不能复制 marker。
 
-## 先保存可恢复检查点
+## 首读到交接
 
-`research.checkpoint.json` 固定了 Main 检查点中 marker 之前的前缀字节与 SHA；任何写入后都必须保持该前缀不变。禁止使用 `>`、整段 heredoc、`Path.write_text` 或整体重写覆盖 `research.md`，只能在现有文件上追加；完成时只把 in-progress marker 替换为 EOF complete marker。
+启动时只在本轮根目录写 research.startup.json 并回报。正式续派后核对根目录 research.md 和 research.checkpoint.json。保留 marker 之前的原始前缀，在同一文件依次追加原文判断、对照旧知、研究与交接。只在结束时移走原有的 <!-- research-in-progress -->，在最后一行写唯一的 <!-- research-complete -->。草稿放 drafts/，packets/ 只读。
 
-完成前必须对根目录文件做真实计数而非凭记忆或自报字段：`research-in-progress` 的实际出现次数必须为 0，`research-complete` 必须恰为 1 且位于 EOF。若计数不符，先在同一 Research seat 对同一文件做原位 marker 替换，再重新计数；未满足 0/1 不得回报完成。
-
-Main 在 Research 派发前已经在本轮根目录创建了 `run/research.md` checkpoint。拿到 packet 后，第一项动作必须核对这个绝对路径和其中的 `<!-- research-in-progress -->`，不能先做长时间阅读或 semantic 搜索；若文件意外缺失，先用 `bootstrap-research --run "$AR_RUN"` 建立它，再进行任何查询。**这个 Main checkpoint 是可恢复状态，绝不能用 `>`、整段 heredoc 或整体重写覆盖 `research.md`；所有阶段只能在已有文件上追加，或做保留现有 marker 的读改写。每次写入前后都确认研究期间仍为 in-progress=1、complete=0。**`run/packets/research/` 只保存只读派工 packet，禁止在其中创建 `research.md` 或任何交付。接着分阶段追加，不要在会话里静默整理完整答案：先追加“原文阅读处置”，再追加“分类与旧知识路由”，再追加“实质判断、候选审查与交接”。**阶段正文中绝不能再次出现 `<!-- research-in-progress -->` 或 `<!-- research-complete -->`，这两个标记不是研究内容，不能随阶段文本一起复制或追加。**每完成一阶段就写入文件，单次写入保持简短可恢复。全部研究、回查、候选审查和交接完成后，**必须编辑同一个根目录文件，把原有 `<!-- research-in-progress -->` 删除，再只保留一个 `<!-- research-complete -->` 作为最后状态**。不要追加第二个状态标记；完成前执行一次计数检查，确认 in-progress 为 0、complete 为 1，否则继续修复文件，不能返回完成。
+独立首读先写入本篇值得成立的最强候选、最危险的误判及会改变行动的关键事实，然后再读交接与索引。列出实际搜索与打开的版本和底层证据，把旧判断、净增量、仍成立的竞争解释分清。若建议维持开放，先试写足够窄的正面判断，再解释它为什么已被覆盖或仍缺哪个不可替代的环节。不要用最终结果未知抹去过程发现。
 
 ## 接续与完整阅读
 

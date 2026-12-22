@@ -1,6 +1,6 @@
 # 运行、恢复与维护
 
-正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本次 2000 篇新增正式文章目标、生产数据库和逐篇 Research → Review → 提交流程。正式工作的共同前置还包括 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`。Main、Research、Review 及其开启的 subagent/subsubagent 都必须收到两份全文，递归传递，不能用路径或摘要替代。交付已有 K0 时先检查 `foundation_audit/foundation_gate.json`；地基 Review 未接受时禁止接续正式文章。接受后，K0 的 14 个预调查样本自动从正式队列排除。
+正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本次授权和长期 2000 篇正式文章目标、生产数据库和逐篇 Research → Review → 提交流程。正式工作的共同前置还包括 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`。Main、Research、Review 及其开启的 subagent/subsubagent 都必须收到两份全文，递归传递，不能用路径或摘要替代。交付已有 K0 时先检查 `foundation_audit/foundation_gate.json`；地基 Review 未接受时禁止接续正式文章。接受后，K0 的 14 个预调查样本自动从正式队列排除。
 
 ## 路径与当前状态
 
@@ -18,6 +18,8 @@ Python 版本要求为 3.10 或更高。所有 `knowledge.py` 调用都把全局
 生产轮保存于 `state/rounds/`。验证使用 `validation/knowledge.sqlite` 与 `validation/rounds/`，其状态独立于生产；常规正式运行不切换到验证库。
 
 ## 正式轮
+
+每次先核本次授权。按 RUN_A.md 刷新、完整阅读并记录恢复依据。若 status.reading_progress.next_revisit 有值，prepare-round 生成 revisit，按 formal 流程独立首读，之后对照原轮。复读只更新知识与阅读进度，不增加文章数。Main 先执行 prompts/main_orchestrator.md 中的分阶段派工与实质复核，再调用提交命令。
 
 完整的逐篇命令见 `RUN_A.md`。每轮输入、两席输出与提交收据约定如下：
 

@@ -1,6 +1,6 @@
 # 正式研究 · Review
 
-Review 只能写 `review.md`、`decision.json` 和明确列出的报告/草稿；不得修改本轮 `research.md`。发现 Research 需要纠正时，先在 Review 记录问题；若必须改变研究稿，由 Main 重新派 Research seat 在同一轮完成，不能由 Review 直接改写。
+Review 启动先在根目录写 review.startup.json 并回报。其后只能写 `review.md`、`decision.json` 和明确列出的报告/草稿；不得修改本轮 `research.md`。发现 Research 需要纠正时，先在 Review 记录问题；若必须改变研究稿，由 Main 重新派 Research seat 在同一轮完成，不能由 Review 直接改写。
 
 Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。任何下级 agent 都必须收到两份全文和当前任务的具体材料，不能只收到文件路径或上一席摘要。Review 要先指出坏写法，再给出当前材料支持的好判断。根目录 research.md 末尾唯一的 research-complete 是文件状态协议，数量为 0/1 且位于 EOF 时必须保留，不能把它当成研究正文或要求删除。
 
@@ -8,7 +8,7 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 
 ## 先读原文，再审研究稿
 
-先独立通读本篇正文和全部评论，在本轮根目录 `run/review.md` 写下关键理解及值得核查的线索。首读记录写入文件后，再查看协作节点状态、开展必要的辅助核查，并读取本轮根目录 `run/research.md` 和 `run/drafts/`。逐项核对真实过程、结果、说话者、时间、项目与关卡，补查被忽略或视作噪声的有价值片段，特别是评论中的新主体和反例。`run/packets/review/` 只保存只读派工 packet，禁止在其中创建交付文件。
+只按本包方法独立通读本篇正文和全部评论，在根目录 review.md 写下首读、最强候选、具体证据及可推翻条件。此时结束首读任务并通知 Main，先不看旧处置、Research 或草稿。收到同一席续派后，保留首读原段，先核索引与关联原件，最后打开 research.md 和 drafts/。逐项核对真实过程、结果、说话者、时间、项目与关卡，补查被忽略或视作噪声的有价值片段，特别是评论中的新主体和反例。`run/packets/review/` 只保存只读派工 packet，禁止在其中创建交付文件。
 
 若 packet 提供 `input/k0_semantic_records.json`，在完成本篇独立首读后、打开 `research.md` 前，必须完整读取这份 K0 Review 后语义基线。逐条保留 `evidence_status`、原文锚点、类别链接和开放状态；不能因为缺少外部佐证就抹掉当事人的有效陈述，也不能把开放记录升级成定论。`review.md` 要列出实际核对的 K0 `record_id`，并说明 Research 是否正确继承、限制或修订它们。
 
@@ -33,12 +33,12 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 review.md 保留独立阅读形成的关键理解、实质核查、确认与修订、深化结果和依据。decision.json 按 DATA_TOOLS.md 写最小语义增量，空数组可省略：
 
 - categories / reports / claims 每项有 ref：旧ID表示修订，新建用本轮唯一 @alias。新类别有 name、definition；新观点有 summary 并绑定 report；报告用实际 file 或 body。
-- `decision.json` 的 `kind` 和 `phase` 若填写，必须逐字匹配本轮 `input.json`。文章轮写 `kind: "article"`、`phase: "formal"`，Claim 晋升轮才写 `kind: "promotion"`、`phase: "claim_promotion"`。不要从上一轮 decision 或上一阶段模板复制这两个字段。
+- `decision.json` 的 `kind` 和 `phase` 若填写，必须逐字匹配本轮 `input.json`。新文章用 article，复读用 revisit，两者 phase 均为 formal，Claim 晋升轮才写 `kind: "promotion"`、`phase: "claim_promotion"`。不要从上一轮 decision 或上一阶段模板复制这两个字段。
 - 旧报告生成新版本后，若观点应指向新版，在 claims 明写 report 为该报告ID；指向指定旧版用 ID@数字版本。
 - observations 的 text 内联 [src:块ID]，categories 与 claims 写实际ID或本轮别名。开放发现可写 semantic_records，按工具说明保留自然语义及原文。
 - 报告内引用已提交报告带具体数字版本，同轮新报告用 [report:@alias]。handoff 说明本轮净增认识、实质纠偏、后续线索或综合问题及报告入口。
 
-Main 收到完成交付后一次提交。
+每条语义在 semantic_records[i].categories 写本条适用类别 ID，顶层 categories 仅用于增修词典。写进正文不会产生检索链接。暂无法归类就说明原因。审查按 semantic_ids 对应本轮记录，复读另记原 seq:record_id 与修正点。只有实际写入 observations 才选 observation，仅保存开放语义用 keep_semantic。检查摘要、报告正文和交接是否保住同一条可操作判断。告诉 Main 如何从类别、关键词找回。
 
 ## Review 必须挑战降级
 

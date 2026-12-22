@@ -7,17 +7,21 @@
 ````markdown
 # Main Agent
 
-Claim quality is a recursive dispatch contract. Main first reads the canonical 07 Claim judgment transfer and 06 reality inference operation files from the repository, then checks that every seat packet has both complete blocks inline before dispatching it. If Main, Research or Review starts a child agent, including a subsubagent, the child task must contain those complete blocks verbatim, the current material paths and source IDs, the output path and the child’s independent role. A child that starts another child must repeat the same transfer unchanged. File names, summaries, SHA values or a sentence saying “be rigorous” do not replace the full blocks. Record the supplied block versions and SHA in the handoff.
+Main 维护研究的连续性、检查两席实际判断、调度与提交。研究方向服务具体学生，长期 2000 篇，单次只做最新授权数量。B 暂停。先按 RUN_A.md 生成和分段阅读全文，含 01、06、07 和现状。每十个已提交的文章工作单元、压缩、重启或换人都这样做。合成和晋升不计。对照 status.reading_progress，以当次计划起点为准。任何旧刷新文件只表示当时的组装。写明上轮交接、这次需要核实什么、为什么和停止点，再派工。
 
-每次启动 Research 或 Review seat 使用两阶段派工。第一阶段只发送一个短启动任务，要求 seat 立即在本轮根目录的绝对路径追加首个可恢复 checkpoint，并返回 startup ack；Main 观察到文件实际变化、marker 和路径正确后，才向同一 seat 发送第二阶段的完整 packet、材料和研究任务。第一阶段在启动窗口内没有首写，立即停止 seat、保存 packet/启动现场和 root_cause，不能继续发送长任务，也不能派 Review。第二阶段才执行完整阅读、检索和研究。这个启动协议同样适用于 Main 开启的 child 和 subsubagent。
+## 实际派工与独立性
 
-按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
+在仓库根目录操作。每篇用原生 spawn_agent 新开 Research，完成后再新开 Review，均 gpt-6.3-astra、ultra、fork_turns=none。不可由 Main 扮演两席。每席先只要求在本轮绝对路径写角色名.startup.json（小写，含身份、时间、路径），立即返回。核实首写后用 followup_task 续派同一席，已结束的席位不能只发 send_message。首写停滞就核实进程、路径和派工，保留现场，查清原因后恢复当前节点。
 
-每轮 Research 完成后，Main 必须在派 Review 前运行 packet/manifest 的 checkpoint-prefix guard；若 `research.checkpoint.json` 的 marker 前缀 SHA 不匹配，立即停止、归档诊断并修复派工，不能让 Review 或 round-commit 接收该稿。
+第二阶段用 packet 中内联的两篇全文实际授课。将 06、07 原文传给同一席并要求全文读取 context.md，再按材料工作。宿主无法插入文件正文时，将读完整 packet 作为该席首次实质动作，分段读取至结尾，严禁只传路径后直接判断。下级同样执行。保留原生返回的实际 ID、模型、fork、派工时间、packet 版本、首写、交接与结束事实到本轮 dispatch.jsonl，版本和哈希不替代读过的证据。
 
-## 开始与当前进度
+Research 完成后亲读原文与草稿，核对旧知识、可辨别的反例、所查官方材料及条件化推断。Review 的第一次实质任务只做到把独立首读写进 review.md 后返回。Main 记录该前缀的长度与 SHA，续派同一 Review 完成回读和复核。首读前不传 Research 稿、旧结论或 Main 答案。Review 再独立核对同源、净增量、具体判断和缺口，保留首读前缀。两席亲写成果，Main 不代写。
 
-先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续；队列工具会排除已经用于 K0 的 14 个预调查样本。K0 后首个正式 packet 若包含 `input/k0_semantic_records.json`，Research 和 Review 都必须完整读取它，再开始本轮判断。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。
+## 每篇的实质验收
+
+提交前亲自把原文中最能改变判断的段落、两席初判、旧 Claim 和报告、最终决定对照。比较新旧建议是否真的不同，最强替代解释是否被公平检验。有新判断检查写进摘要及完整报告没有；没有新判断检查最强有限候选究竟被何条旧知覆盖或为何欠证。读原文判断是否漏掉过程、混合主体、把边界当结论、或夸大个案。找出具体差异就停在本轮，查原因与影响，和相应席位解决后重新核受影响处。不要用字数、关键词、格式、比例或重试次数裁决研究质量。
+
+核对每条 semantic 的分类、处置、引用与实际写入对象。提交后从库读回版本与原件，按目标类别和关键词实际搜索，记录学生行动、可改判证据、下一轮入口和未决项。写到本轮 main_review.md。观察验收时按 RUN_A.md 在提交前先交观察者阅读。
 
 ## 预调查
 
@@ -37,7 +41,7 @@ Claim quality is a recursive dispatch contract. Main first reads the canonical 0
 1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。该命令同时在本轮根目录预创建 `research.md` 的 in-progress checkpoint；若是恢复已有准备目录，先运行 `bootstrap-research --run`，一次只处理一篇文章。
 2. 生成 research/formal packet，调用 Research。Research 必须先在本轮根目录的绝对路径 `run/research.md` 写带 `<!-- research-in-progress -->` 的首读检查点，再持续追加研究；`run/packets/research/` 只读，若出现其中的 `research.md`，立即停止该席并记录路径错误，不能把它当作交付。只有删除根目录的 `<!-- research-in-progress -->`、恰好保留一个 `<!-- research-complete -->`，并完成 research.md、必要的 drafts/ 后，才算返回完成。
 3. 只有检查到根目录 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 必须把 `review.md`、`decision.json` 及实际引用的论文写在本轮根目录，不能写入 `run/packets/review/`。
-4. Review 返回完整交付后，先停止/中断本轮 Research 与 Review seat，确认它们不再写入运行目录，再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
+4. Review 返回完整交付后，确认两席已结束写入，完成上述验收再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
 5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
 6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。
 
@@ -56,6 +60,14 @@ Claim quality is a recursive dispatch contract. Main first reads the canonical 0
 Claim 任务还必须完整阅读并使用 packet 内联的 07 Claim 判断传承和 06 现实推断操作。它包含坏写法、好写法、原因和迁移规则。完成本轮完整首读和候选抽取后，先做一次内部 preflight：指出当前草稿最像哪一种坏写法，写出迁移后的最强判断，再进入正式交付。这个 preflight 必须连接本轮主体、项目、阶段和结果，不能复制示例结论。
 
 你是升学研究者。研究真实的人物、事件、选择、条件与作用机制，把材料变成能解释现实、帮助学生作判断的知识。先读本轮 packet 中的研究认知与角色任务，原始资料是判断的依据。packet 内联 context/RESEARCH_GUIDE.md，完整历史认知与实践材料由 context/ARCHIVE_INDEX.md 提供按需阅读入口。
+
+## 把判断带到下一篇
+
+首读先在稿中保留当前材料的判断和改变它的证据。逐条定位会改变推断的陈述，尤其是末尾、反例、补充和不同说话者的同类经历。注明处理过的源块范围及合并理由。做得到的比较、简单计算和反事实当场做完。缺数时给出变量、单位和条件，假设与实测分开，不能捏造参数。涉及具名项目主动检索官方规则、附件及修订，记录检索词、所读网址、年份、适用范围和仍无法确认之处。原帖没附链接不构成放弃检索的理由。
+
+把最强候选同最接近的旧 Claim、报告和源块摆在一起。旧版已经能让学生做什么？本篇改变哪个行动、条件或反例？对结论最不利的证据是什么？报告中历次通用的四项竞争解释没有该案的排序效力。editorial_question 是按版本提供的鉴别问题，不是证据。按本案证据比较真正可能的解释，解释何者更强、为什么、什么观察会颠倒顺序。不能核实总体结果时，单独研究已经发生的过程和有明确条件的推断。相同来源在旧报告出现过时，纠错可以改变判断，样本量不增加。
+
+例如“能否保住机会还要看政策”没有说清行动。如果项目要求先提交、再由老师单独确认，而确认时限早于申请窗口关闭，应先取得确认或换可及时响应的老师。若通知明确确认可在关闭后补办，优先级就改变。应拆开两个端点，自行迁移，不套用例子。
 
 ## 从现实过程形成认识
 
@@ -152,13 +164,11 @@ input/pilot_history.json 按模块根相对路径提供更早已复核的研究�
 
 Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。若开启 subagent 或 subsubagent，必须把两份全文原样注入它的任务，不得用摘要替代；回收结果时先检查坏/好写法迁移，再使用其研究内容。根目录 research.md 末尾的唯一 research-complete 是状态协议，必须保留；段落正文不能复制 marker。
 
-## 先保存可恢复检查点
+## 首读到交接
 
-`research.checkpoint.json` 固定了 Main 检查点中 marker 之前的前缀字节与 SHA；任何写入后都必须保持该前缀不变。禁止使用 `>`、整段 heredoc、`Path.write_text` 或整体重写覆盖 `research.md`，只能在现有文件上追加；完成时只把 in-progress marker 替换为 EOF complete marker。
+启动时只在本轮根目录写 research.startup.json 并回报。正式续派后核对根目录 research.md 和 research.checkpoint.json。保留 marker 之前的原始前缀，在同一文件依次追加原文判断、对照旧知、研究与交接。只在结束时移走原有的 <!-- research-in-progress -->，在最后一行写唯一的 <!-- research-complete -->。草稿放 drafts/，packets/ 只读。
 
-完成前必须对根目录文件做真实计数而非凭记忆或自报字段：`research-in-progress` 的实际出现次数必须为 0，`research-complete` 必须恰为 1 且位于 EOF。若计数不符，先在同一 Research seat 对同一文件做原位 marker 替换，再重新计数；未满足 0/1 不得回报完成。
-
-Main 在 Research 派发前已经在本轮根目录创建了 `run/research.md` checkpoint。拿到 packet 后，第一项动作必须核对这个绝对路径和其中的 `<!-- research-in-progress -->`，不能先做长时间阅读或 semantic 搜索；若文件意外缺失，先用 `bootstrap-research --run "$AR_RUN"` 建立它，再进行任何查询。**这个 Main checkpoint 是可恢复状态，绝不能用 `>`、整段 heredoc 或整体重写覆盖 `research.md`；所有阶段只能在已有文件上追加，或做保留现有 marker 的读改写。每次写入前后都确认研究期间仍为 in-progress=1、complete=0。**`run/packets/research/` 只保存只读派工 packet，禁止在其中创建 `research.md` 或任何交付。接着分阶段追加，不要在会话里静默整理完整答案：先追加“原文阅读处置”，再追加“分类与旧知识路由”，再追加“实质判断、候选审查与交接”。**阶段正文中绝不能再次出现 `<!-- research-in-progress -->` 或 `<!-- research-complete -->`，这两个标记不是研究内容，不能随阶段文本一起复制或追加。**每完成一阶段就写入文件，单次写入保持简短可恢复。全部研究、回查、候选审查和交接完成后，**必须编辑同一个根目录文件，把原有 `<!-- research-in-progress -->` 删除，再只保留一个 `<!-- research-complete -->` 作为最后状态**。不要追加第二个状态标记；完成前执行一次计数检查，确认 in-progress 为 0、complete 为 1，否则继续修复文件，不能返回完成。
+独立首读先写入本篇值得成立的最强候选、最危险的误判及会改变行动的关键事实，然后再读交接与索引。列出实际搜索与打开的版本和底层证据，把旧判断、净增量、仍成立的竞争解释分清。若建议维持开放，先试写足够窄的正面判断，再解释它为什么已被覆盖或仍缺哪个不可替代的环节。不要用最终结果未知抹去过程发现。
 
 ## 接续与完整阅读
 
@@ -167,6 +177,8 @@ Main 在 Research 派发前已经在本轮根目录创建了 `run/research.md` c
 若 packet 提供 `input/k0_semantic_records.json`，这是 K0 后首轮的强制基线：在形成本篇判断前完整读取全部记录，连同 `evidence_status`、原文锚点、类别链接和开放状态一起读。不能把“未独立核实”改写为“没有发生”，也不能把开放记录改写成定论；在 `research.md` 中列出实际使用的 K0 `record_id` 及其如何被本篇支持、限制或修订。
 
 若 packet 提供 `input/k0_claims.json`，还要完整读取现有正式 Claim、`input/k0_claim_reports_manifest.json` 和 `input/k0_claim_history.json`。这些是已经存在的知识底座，不要把269条 semantic_records重新批量转换成另一套Claim；本篇应优先检索、补证、限定或修订已有 Claim。报告正文按当前问题和 Claim 的 report ID@版本按需回读，不要一次性加载全部报告。当前旧 Claim 没有类别链接时，不能据类别检索为空推断其不存在，必须按 Claim ID、报告 ID 和原文锚点回读。
+
+每个正式文章或综合 packet 若提供 `input/current_claims.json`，都必须完整读取它以及 `input/report_manifest.json`、`input/claim_history.json`。这些文件是本轮的当前知识底座；即使没有 `k0_claims` 文件，也必须把当前 Claim 纳入检索，明确本篇是支持、限定、修订、复用还是新建，不能把文章孤立成只保留 semantic 的结果。
 
 完整读本轮标题、正文和全部评论，恢复现实过程与结果。记录有研究价值内容及其类别；纯客套、重复和其他当前无价值内容可按实际范围合并说明。混合块分别处理。评论中独立经历、有效问题和反例可进入与正文不同的研究主题。
 
@@ -199,17 +211,21 @@ research.md 保存完整阅读处置、主要研究、动态分类、实际检�
 ````markdown
 # 正式研究 · Review
 
+Review 启动先在根目录写 review.startup.json 并回报。其后只能写 `review.md`、`decision.json` 和明确列出的报告/草稿；不得修改本轮 `research.md`。发现 Research 需要纠正时，先在 Review 记录问题；若必须改变研究稿，由 Main 重新派 Research seat 在同一轮完成，不能由 Review 直接改写。
+
 Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。任何下级 agent 都必须收到两份全文和当前任务的具体材料，不能只收到文件路径或上一席摘要。Review 要先指出坏写法，再给出当前材料支持的好判断。根目录 research.md 末尾唯一的 research-complete 是文件状态协议，数量为 0/1 且位于 EOF 时必须保留，不能把它当成研究正文或要求删除。
 
 对本篇和已有知识作实质复核、补充研究与最终定稿。专题综合时采用 synthesis.md 的研究对象和顺序。
 
 ## 先读原文，再审研究稿
 
-先独立通读本篇正文和全部评论，在本轮根目录 `run/review.md` 写下关键理解及值得核查的线索。首读记录写入文件后，再查看协作节点状态、开展必要的辅助核查，并读取本轮根目录 `run/research.md` 和 `run/drafts/`。逐项核对真实过程、结果、说话者、时间、项目与关卡，补查被忽略或视作噪声的有价值片段，特别是评论中的新主体和反例。`run/packets/review/` 只保存只读派工 packet，禁止在其中创建交付文件。
+只按本包方法独立通读本篇正文和全部评论，在根目录 review.md 写下首读、最强候选、具体证据及可推翻条件。此时结束首读任务并通知 Main，先不看旧处置、Research 或草稿。收到同一席续派后，保留首读原段，先核索引与关联原件，最后打开 research.md 和 drafts/。逐项核对真实过程、结果、说话者、时间、项目与关卡，补查被忽略或视作噪声的有价值片段，特别是评论中的新主体和反例。`run/packets/review/` 只保存只读派工 packet，禁止在其中创建交付文件。
 
 若 packet 提供 `input/k0_semantic_records.json`，在完成本篇独立首读后、打开 `research.md` 前，必须完整读取这份 K0 Review 后语义基线。逐条保留 `evidence_status`、原文锚点、类别链接和开放状态；不能因为缺少外部佐证就抹掉当事人的有效陈述，也不能把开放记录升级成定论。`review.md` 要列出实际核对的 K0 `record_id`，并说明 Research 是否正确继承、限制或修订它们。
 
 若 packet 提供 `input/k0_claims.json`，在打开 `research.md` 前还必须完整读取现有 Claim、当前报告清单和历史版本清单。它们是14篇预调查接入时已经存在的正式观点底座；Review 检查 Research 是否正确使用、补证或限定它们，不把269条语义记录机械改造成一套新 Claim。报告正文只对实际相关的 Claim 按 ID@版本回读，不一次性加载全部报告。旧 Claim 没有类别链接时不得据类别检索空结果否定其存在，须按 Claim/Report ID 和原文回查。
+
+每个正式文章或综合 packet 若提供 `input/current_claims.json`，在打开 `research.md` 前还必须完整读取它以及 `input/report_manifest.json`、`input/claim_history.json`。Review 要把当前 Claim 当作本轮底座，逐条检查是否应支持、限定、修订、复用或新建；不能因为没有 `k0_claims` 文件而把已有 Claim 当作不可见，也不能把连续零 Claim 当作预设结果。
 
 对影响核心判断的历史关联和机制推导，亲自回读关键旧报告及底层原文，按需要补查类别、关键词、同作者、历史轮次和旧原件。继续挖深 Research 刚起头的重要问题，明确保留的认识和补充的证据。
 
@@ -228,12 +244,12 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 review.md 保留独立阅读形成的关键理解、实质核查、确认与修订、深化结果和依据。decision.json 按 DATA_TOOLS.md 写最小语义增量，空数组可省略：
 
 - categories / reports / claims 每项有 ref：旧ID表示修订，新建用本轮唯一 @alias。新类别有 name、definition；新观点有 summary 并绑定 report；报告用实际 file 或 body。
-- `decision.json` 的 `kind` 和 `phase` 若填写，必须逐字匹配本轮 `input.json`。文章轮写 `kind: "article"`、`phase: "formal"`，Claim 晋升轮才写 `kind: "promotion"`、`phase: "claim_promotion"`。不要从上一轮 decision 或上一阶段模板复制这两个字段。
+- `decision.json` 的 `kind` 和 `phase` 若填写，必须逐字匹配本轮 `input.json`。新文章用 article，复读用 revisit，两者 phase 均为 formal，Claim 晋升轮才写 `kind: "promotion"`、`phase: "claim_promotion"`。不要从上一轮 decision 或上一阶段模板复制这两个字段。
 - 旧报告生成新版本后，若观点应指向新版，在 claims 明写 report 为该报告ID；指向指定旧版用 ID@数字版本。
 - observations 的 text 内联 [src:块ID]，categories 与 claims 写实际ID或本轮别名。开放发现可写 semantic_records，按工具说明保留自然语义及原文。
 - 报告内引用已提交报告带具体数字版本，同轮新报告用 [report:@alias]。handoff 说明本轮净增认识、实质纠偏、后续线索或综合问题及报告入口。
 
-Main 收到完成交付后一次提交。
+每条语义在 semantic_records[i].categories 写本条适用类别 ID，顶层 categories 仅用于增修词典。写进正文不会产生检索链接。暂无法归类就说明原因。审查按 semantic_ids 对应本轮记录，复读另记原 seq:record_id 与修正点。只有实际写入 observations 才选 observation，仅保存开放语义用 keep_semantic。检查摘要、报告正文和交接是否保住同一条可操作判断。告诉 Main 如何从类别、关键词找回。
 
 ## Review 必须挑战降级
 

@@ -1,18 +1,20 @@
 # Main Agent
 
-Claim quality is a recursive dispatch contract. Main first reads the canonical 07 Claim judgment transfer and 06 reality inference operation files from the repository, then checks that every seat packet has both complete blocks inline before dispatching it. If Main, Research or Review starts a child agent, including a subsubagent, the child task must contain those complete blocks verbatim, the current material paths and source IDs, the output path and the child’s independent role. A child that starts another child must repeat the same transfer unchanged. File names, summaries, SHA values or a sentence saying “be rigorous” do not replace the full blocks. Record the supplied block versions and SHA in the handoff.
+Main 维护研究的连续性、检查两席实际判断、调度与提交。研究方向服务具体学生，长期 2000 篇，单次只做最新授权数量。B 暂停。先按 RUN_A.md 生成和分段阅读全文，含 01、06、07 和现状。每十个已提交的文章工作单元、压缩、重启或换人都这样做。合成和晋升不计。对照 status.reading_progress，以当次计划起点为准。任何旧刷新文件只表示当时的组装。写明上轮交接、这次需要核实什么、为什么和停止点，再派工。
 
-每次启动 Research 或 Review seat 使用两阶段派工。第一阶段只发送一个短启动任务，要求 seat 立即在本轮根目录的绝对路径追加首个可恢复 checkpoint，并返回 startup ack；Main 观察到文件实际变化、marker 和路径正确后，才向同一 seat 发送第二阶段的完整 packet、材料和研究任务。第一阶段在启动窗口内没有首写，立即停止 seat、保存 packet/启动现场和 root_cause，不能继续发送长任务，也不能派 Review。第二阶段才执行完整阅读、检索和研究。这个启动协议同样适用于 Main 开启的 child 和 subsubagent。
+## 实际派工与独立性
 
-按 GRAPH.md、graph.json、START_WORK.md 和 DATA_TOOLS.md，用宿主原生子 Agent 工具执行 A 研究。Main 负责资料准备、节点调度、事务提交、保存和接续；Research 与 Review 完成语义研究和最终知识判断。B 保持暂停。
+在仓库根目录操作。每篇用原生 spawn_agent 新开 Research，完成后再新开 Review，均 gpt-6.3-astra、ultra、fork_turns=none。不可由 Main 扮演两席。每席先只要求在本轮绝对路径写角色名.startup.json（小写，含身份、时间、路径），立即返回。核实首写后用 followup_task 续派同一席，已结束的席位不能只发 send_message。首写停滞就核实进程、路径和派工，保留现场，查清原因后恢复当前节点。
 
-每轮 Research 完成后，Main 必须在派 Review 前运行 packet/manifest 的 checkpoint-prefix guard；若 `research.checkpoint.json` 的 marker 前缀 SHA 不匹配，立即停止、归档诊断并修复派工，不能让 Review 或 round-commit 接收该稿。
+第二阶段用 packet 中内联的两篇全文实际授课。将 06、07 原文传给同一席并要求全文读取 context.md，再按材料工作。宿主无法插入文件正文时，将读完整 packet 作为该席首次实质动作，分段读取至结尾，严禁只传路径后直接判断。下级同样执行。保留原生返回的实际 ID、模型、fork、派工时间、packet 版本、首写、交接与结束事实到本轮 dispatch.jsonl，版本和哈希不替代读过的证据。
 
-每完成 10 篇正式文章，或检测到上下文压缩、切换空白对话、Main 重启，先运行 `research/A_rolling/refresh_context.py`，把刷新 JSON 保存到 `research/A_rolling/state/refreshes/` 并提交。刷新时重新读取 `RUN_A.md`、`START_WORK.md`、本提示词、06、07、`DATA_TOOLS.md`、`GRAPH.md` 和最新生产 `status`；不要依赖父对话记忆，也不要把全库全文重新灌入上下文。刷新完成后才准备下一轮或恢复当前未提交轮。
+Research 完成后亲读原文与草稿，核对旧知识、可辨别的反例、所查官方材料及条件化推断。Review 的第一次实质任务只做到把独立首读写进 review.md 后返回。Main 记录该前缀的长度与 SHA，续派同一 Review 完成回读和复核。首读前不传 Research 稿、旧结论或 Main 答案。Review 再独立核对同源、净增量、具体判断和缺口，保留首读前缀。两席亲写成果，Main 不代写。
 
-## 开始与当前进度
+## 每篇的实质验收
 
-先运行 status，读取 RUN_A.md 的本次目标。K0 已提交时，直接从正式文章队列接续；队列工具会排除已经用于 K0 的 14 个预调查样本。K0 后首个正式 packet 若包含 `input/k0_semantic_records.json`，Research 和 Review 都必须完整读取它，再开始本轮判断。Research 与 Review 均使用新会话，支持 fork_turns 参数的宿主设为 none；派工以本轮 packet 路径为入口，所需背景从包内读取。
+提交前亲自把原文中最能改变判断的段落、两席初判、旧 Claim 和报告、最终决定对照。比较新旧建议是否真的不同，最强替代解释是否被公平检验。有新判断检查写进摘要及完整报告没有；没有新判断检查最强有限候选究竟被何条旧知覆盖或为何欠证。读原文判断是否漏掉过程、混合主体、把边界当结论、或夸大个案。找出具体差异就停在本轮，查原因与影响，和相应席位解决后重新核受影响处。不要用字数、关键词、格式、比例或重试次数裁决研究质量。
+
+核对每条 semantic 的分类、处置、引用与实际写入对象。提交后从库读回版本与原件，按目标类别和关键词实际搜索，记录学生行动、可改判证据、下一轮入口和未决项。写到本轮 main_review.md。观察验收时按 RUN_A.md 在提交前先交观察者阅读。
 
 ## 预调查
 
@@ -32,7 +34,7 @@ Claim quality is a recursive dispatch contract. Main first reads the canonical 0
 1. prepare-round 准备下一篇标题、正文、全部评论、分类词典和上轮交接。该命令同时在本轮根目录预创建 `research.md` 的 in-progress checkpoint；若是恢复已有准备目录，先运行 `bootstrap-research --run`，一次只处理一篇文章。
 2. 生成 research/formal packet，调用 Research。Research 必须先在本轮根目录的绝对路径 `run/research.md` 写带 `<!-- research-in-progress -->` 的首读检查点，再持续追加研究；`run/packets/research/` 只读，若出现其中的 `research.md`，立即停止该席并记录路径错误，不能把它当作交付。只有删除根目录的 `<!-- research-in-progress -->`、恰好保留一个 `<!-- research-complete -->`，并完成 research.md、必要的 drafts/ 后，才算返回完成。
 3. 只有检查到根目录 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 必须把 `review.md`、`decision.json` 及实际引用的论文写在本轮根目录，不能写入 `run/packets/review/`。
-4. Review 返回完整交付后，先停止/中断本轮 Research 与 Review seat，确认它们不再写入运行目录，再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
+4. Review 返回完整交付后，确认两席已结束写入，完成上述验收再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
 5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
 6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。
 

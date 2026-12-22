@@ -1,22 +1,26 @@
 # 启动 A 正式研究
 
-## 当前接续状态（2026-12-22）
+## 当前执行范围
 
-已核实生产状态为 **K134 / 131 篇正式文章**。K85–K134 的 50 篇已逐篇入库；该批新增 50 条 semantic、1 条正式 observation，未新增或修订 Claim，未新增 report。文章数和文件完成标记不能代替研究质量与实际独立调度验收。
+本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。正式两席完成后 Main 写 main_review.md，向观察者回报并结束当前调用，等观察者续派提交同一轮。观察者负责 Git、最终快照和导出。禁止把旧稿、历史审计或观察者意见预先提供给两席。
 
-本轮发现的刷新时序、传承回执兼容放行、历史 packet 缺失及可推断关系遗漏，见 [接续核查](research/A_rolling/audit/resume_verification_20261222/README.md)。当前先完成根因修复、影响范围回查，再让空白 `gpt-6.3-astra / ultra` Main 自行开 Research/Review，做用户本轮要求的两轮真实验证；观察者不代做语义研究。修复和验证前不继续 K135。保留已有产物与数据库历史，用新版本纠正。这份状态说明和只读审阅均不算已修复或已通过两轮验证。
+## Main 首次启动、重启和每十篇重读
 
-下文保留长期目标与正常运行说明，接续顺序以上述当前状态为准。
+在包根执行下列命令。完整分段阅读 read_now 指向的 Markdown，含生产状态、当前 Claim 索引、最近变化和现行规范全文。切换工作目录后重新定位。先确认已读范围、当前任务和停止点，记录具体判断，随后按 prompts/main_orchestrator.md 实施。实际派工、原始阅读、独立首读、旧知对照、质量复核都由 Main 亲自跟进。旧日志不替代本次阅读。
 
-## 交给 Main 的任务
+```sh
+AR_REPO="$(pwd -P)"
+AR_DIR="$AR_REPO/research/A_rolling"
+AR_DB="$AR_DIR/state/knowledge.sqlite"
+python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
+python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --reason startup
+```
 
-从本包生产知识库的已提交状态接续 A 研究，将正式完成文章数推进到 **2000 篇**。包内共有 2234 篇可用文章；每个研究单元包含一篇标题、正文及全部已采集评论。以 `status.completed_articles` 作为进度和停止条件，专题综合与预调查不计入文章数。
+十篇以 reading_progress.units 为准，重读与新文章各算一个工作单元，综合与晋升不算。refresh_due 提醒先重读，十篇后用 --reason periodic，压缩或重启用 --reason resume。每次的 JSON 和同名 Markdown 按实际时间单独保存，不用旧库补记。重读完成后写下本批最值得延续的具体判断、证据缺口与下一篇入口。新 Main 不继承父对话中的答案。
 
-按 `research/A_rolling/graph.json` 和 `research/A_rolling/prompts/main_orchestrator.md` 使用宿主原生子 Agent 编排。每一轮依次执行 **准备 → Research → Review → 提交**。Research 和 Review 都新建会话；宿主提供 `fork_turns` 参数时传 `none`。每次派工前，Main 还必须读取 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`，确认 packet 已内联这两份全文。Main、Research、Review 开启任何 subagent/subsubagent 时，必须把两份正文原样递归传入下一级任务，不能只交路径或摘要。每次派工只交付本轮角色、packet 的实际绝对路径和交付位置，背景由 packet 与包内入口读取。Research 完成后再派发 Review；当前轮成功提交后，再准备下一篇。B 保持暂停。
+## 长期目标及方法
 
-Research 和 Review seat 都采用两阶段启动。先发短启动任务，让 seat 立即在根目录写首个 checkpoint 并回报 startup ack，Main 看到文件实际变化后再发完整 packet 和研究任务。启动窗口内无首写就停止、归档诊断并修派工时序，不能让 seat 长时间空转。
-
-Review 先独立阅读原始输入，在 `review.md` 留下关键理解，再打开 Research 稿及草稿，复核、深化并写出最终增量。Main 准备文件和提交成果，不代替两席作语义研究。
+面向数学本科生，在每一篇正文和全部评论中研究现实关系，修订能改变判断的知识，长期覆盖 2000 篇独立文章。每次按当前授权停止。生产库已有 K0、历史晋升和当前成果，按顺序重读受影响的文章后才接续尚未研究的文章。不要再运行 init、预调查或补跑晋升。B 继续暂停。
 
 ## 1. 确认生产起点
 
@@ -61,7 +65,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
   --out "$AR_RUN/packets/research"
 ```
 
-`prepare-round` 自动选择下一篇尚未正式提交的文章，并准备完整原文、当前分类、上一轮交接与原稿。`--thread` 仅可指定队列中的同一篇，不能用于跳过前面的文章。
+`prepare-round` 优先选定复读计划中尚未回读的文章，计划结束后选择下一篇未正式提交的文章，并准备完整原文、当前分类、上一轮交接与原稿。`--thread` 仅可指定队列中的同一篇，不能用于跳过前面的文章。
 
 通过宿主真实提供的原生调用接口启动 Research，将 `$AR_RUN/packets/research/context.md` 展开成实际绝对路径传入。要求读取 packet 和完整输入，写入本轮 `research.md` 及必要的 `drafts/`。原生工具的名称和参数依宿主签名填写；本包的 Python 命令负责数据节点。
 
@@ -89,7 +93,7 @@ cat "$AR_RUN/receipt.json"
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 ```
 
-核对本轮收据、知识轮次及 `completed_articles`。提交成功后回到第 2 节，重新计算序号、生成下一篇输入和 packet。相同已提交内容的重复提交会返回原收据；已提交成果有变化时，应保留原轮并在后续研究中修订知识。
+核对本轮收据、知识轮次及 `completed_articles`。达到授权数量即停。还有授权余量时回到第 2 节，重新计算序号、生成下一篇输入和 packet。相同已提交内容的重复提交会返回原收据；已提交成果有变化时，应保留原轮并在后续研究中修订知识。
 
 遇到具体输入、引用或工具错误，按错误所指对象修复并完成相关复核，再提交同一轮。尚未提交的文章保持当前任务，不能跳过后继续消耗队列。
 
@@ -106,7 +110,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | 轮次已提交 | 以数据库和收据为准进入下一轮 |
 | 输入已准备，两席尚未完成 | 在当前轮目录继续对应节点 |
 | Research 已完成，`research.md` 齐全 | 生成当前路径的 Review packet，启动新 Review 会话 |
-| Review 已完成，复核稿、增量和引用论文齐全 | 执行本轮 `round-commit` |
+| Review 已完成，复核稿、增量和引用论文齐全 | 完成 Main 及本次观察者验收后执行本轮 `round-commit` |
 | 节点中断或文件仍在写入 | 让相应角色根据已保存文件完成当前交付 |
 
 保留未提交轮目录及宿主节点记录。搬迁包、改变数据库路径或准备新的输入后，重新生成下一次派发所用 packet；已完成节点的原 packet 留作真实运行证据。
@@ -123,15 +127,3 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" export --out "$AR_DIR/export/$AR_ST
 ```
 
 `backup` 通过 SQLite 在线备份生成一致快照，包含已提交的 WAL 内容，并拒绝覆盖已有文件。相同时间戳已使用时另选新的保存目录。最终交接写明正式完成文章数、最后知识轮、快照与导出路径、尚在进行的节点及后续入口。仓库自身有版本保存约定时，一并保存这些真实资产。
-
-### Main 认知刷新与上下文压缩恢复
-
-每完成 **10 篇正式文章**，以及发生上下文压缩、切换空白对话或 Main 重启时，先创建一次控制面刷新记录：
-
-```sh
-AR_REFRESH="research/A_rolling/state/refreshes/K$(printf '%06d' "$AR_SEQ")_main_refresh.json"
-python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --out "$AR_REFRESH" \
-  --reason periodic_10_article_refresh
-```
-
-刷新记录只保存生产 `status` 和固定认知文件的 SHA-256，不加载文章全文或报告全文。恢复时 Main 必须先读最近的 `state/refreshes/*_main_refresh.json`、再读本文件和 `status`，最后从当前未提交轮目录接续。刷新不是重新研究，也不能替代逐轮 Research/Review；它用于确认目标、认知版本和生产断点没有漂移。

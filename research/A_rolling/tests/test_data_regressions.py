@@ -139,10 +139,42 @@ class StorageRegressionTests(unittest.TestCase):
         next_run=self.prepared()
         self.assertEqual(k.load(next_run/"input.json")["thread"],"T-0")
 
-    def test_claim_quality_gate_rejects_defensive_revision(self):
+    def test_quality_is_editorial_not_a_heading_or_prefix_test(self):
         rid,cid=self.first_knowledge()
         path=self.prepared()
-        self.assert_rejected(path,{"reports":[{"ref":rid,"body":"Only a boundary note [src:T-1#text:0001]"}],"claims":[{"ref":cid,"summary":"需要继续核对","report":rid}],"handoff":"quality gate"},"quality fields")
+        self.write(path,{"reports":[{"ref":rid,"body":"A different style [src:T-1#text:0001]"}],
+                         "claims":[{"ref":cid,"summary":"Independent paraphrase","report":rid}]})
+        k.commit(self.c,path)
+        self.assertEqual(k.claim_detail(self.c,cid)["summary"],"Independent paraphrase")
+
+    def test_revisit_recovery_and_no_double_count(self):
+        self.first_knowledge()
+        expected=k.next_article(self.c)
+        self.c.execute("INSERT INTO meta VALUES('reading_plan',?)",(json.dumps({"first":1,"last":1,"after":1}),))
+        self.c.commit()
+        path=self.prepared()
+        inp=k.load(path/"input.json")
+        self.assertEqual((inp["kind"],inp["revisit_of"],inp["thread"]),("revisit",1,"T-1"))
+        self.assertIn("T-1",(path/"input/thread.md").read_text())
+        self.write(path,{"semantic_records":[{"id":"e","kind":"test","text":"example"}],
+                         "promotion_audit":[{"semantic_ids":["e"],"categories":[self.cat]}]})
+        receipt=k.commit(self.c,path)
+        self.assertEqual(receipt,k.commit(self.c,path))
+        self.assertEqual(receipt["revisit_of"],1)
+        self.assertEqual(k.status(self.c)["completed_articles"],1)
+        self.assertEqual(k.find(self.c,"example","semantic",self.cat)[0]["seq"],2)
+        self.assertEqual(k.load(self.prepared()/"input.json")["thread"],expected["id"])
+        self.assertEqual(k.reading_progress(self.c)["units"],1)
+
+    def test_refresh_relative_to_plan_excludes_synthesis(self):
+        self.first_knowledge()
+        self.c.execute("INSERT INTO meta VALUES('reading_plan',?)",(json.dumps({"after":1}),))
+        for n in range(2,13):
+            self.c.execute("INSERT INTO rounds SELECT ?,?,thread,task,folder,input,artifacts,changes,handoff,digest,created FROM rounds WHERE seq=1",
+                (n,"synthesis" if n==5 else "revisit"))
+            self.assertEqual(k.reading_progress(self.c)["refresh_due"],n==12)
+        self.assertEqual(k.reading_progress(self.c)["units"],10)
+        self.assertEqual(k.load(self.prepared()/"input.json")["base"],12)
 
     def test_formal_queue_excludes_a_pilot_sample(self):
         path, _ = self.pilot()

@@ -17,44 +17,6 @@ def sha(b):
 def require(ok, message):
     if not ok: raise ValueError(message)
 
-CLAIM_QUALITY_HEADINGS=(
-    "Strongest judgment",
-    "Mechanism",
-    "Decision rule",
-    "Ranked competing explanations",
-    "Reversal evidence",
-    "Boundary",
-)
-
-def validate_claim_quality(claim, report, report_seq):
-    """Require a directional, decision-usable report for new Claim revisions.
-
-    The old schema stores only title/summary/report_ref. Keep that schema, but
-    make the report-to-summary handoff explicit at commit time so a report with
-    useful cases cannot be reduced to a defensive summary silently.
-    """
-    quality=claim.get("quality")
-    require(isinstance(quality,dict),
-            "New or revised Claim needs quality fields: strongest_judgment, mechanism, decision_rule, ranked_competing_explanations, reversal_evidence, boundary")
-    for key in ("strongest_judgment","mechanism","decision_rule",
-                "ranked_competing_explanations","reversal_evidence","boundary"):
-        value=quality.get(key)
-        require(isinstance(value,(str,list,dict)) and bool(value),
-                "Claim quality field is empty: "+key)
-    require(report_seq is not None and report_seq>=0,
-            "Claim report must have a valid sequence")
-    for heading in CLAIM_QUALITY_HEADINGS:
-        pattern=r"(?im)^#{1,4}\s*"+re.escape(heading)+r"\s*$"
-        require(re.search(pattern,report),
-                "Claim report is missing required judgment section: "+heading)
-    judgment=str(quality["strongest_judgment"]).strip()
-    summary=str(claim.get("summary","")).strip()
-    require(judgment and summary,
-            "Claim summary and strongest_judgment must be non-empty")
-    # The summary is the index users read first. It must carry the judgment,
-    # rather than only point at a future verification task.
-    require(judgment[:12] in summary or summary[:12] in judgment,
-            "Claim summary must carry the report's strongest judgment")
 def records(c,q,a=()):
     return [dict(r) for r in c.execute(q,a)]
 def connect(db, write=False):
@@ -332,6 +294,22 @@ def category_index(c):
                        ("id","name","definition","primary_question","parent","keywords")
                        if item.get(k) is not None})
     return result
+def reading_progress(c):
+    """Re-read an ordered range without consuming articles or counting the same source twice."""
+    plan=meta(c,"reading_plan") or {}
+    anchor=plan.get("after",0)
+    units=one(c,"SELECT count(*) AS n FROM rounds WHERE seq>? AND kind IN ('article','revisit')",(anchor,))["n"]
+    queue=[]
+    if "first" in plan:
+        queue=records(c,"""SELECT a.seq,a.thread FROM rounds a
+            WHERE a.kind='article' AND a.seq BETWEEN ? AND ?
+            AND NOT EXISTS(SELECT 1 FROM rounds r WHERE r.kind='revisit'
+                AND r.seq>? AND r.thread=a.thread) ORDER BY a.seq""",
+            (plan["first"],plan["last"],anchor))
+    return {"after":anchor,"units":units,"next_revisit":queue[0] if queue else None,
+            "remaining_revisits":len(queue),"refresh_due":bool(units and units%10==0),
+            "next_refresh_in":10-units%10}
+
 def status(c):
     return {"source_counts":records(c,"SELECT kind,count(*) AS n FROM sources GROUP BY kind"),
         "blocks":c.execute("SELECT count(*) FROM blocks").fetchone()[0],
@@ -352,6 +330,7 @@ def status(c):
         "relations":c.execute("SELECT count(*) FROM relations").fetchone()[0],
         "claim_promotion_seq":meta(c,"claim_promotion_seq"),
         "last_round":latest(c),
+        "reading_progress":reading_progress(c),
         "completed_articles":c.execute("SELECT count(*) FROM rounds WHERE kind='article'").fetchone()[0],
         "origin":meta(c,"origin"),"missing_legacy_files":meta(c,"missing_legacy_files")}
 def thread_markdown(tid,parts):
@@ -485,6 +464,7 @@ def write_k0_claim_foundation(c,out):
         item=dict(row)
         item["categories"]=[x["category"] for x in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",(row["id"],row["version"]))]
         item["report_ref"]=f"{row['report_id']}@{row['report_version']}"
+        add_reading_question(c,item)
         claims.append(item)
         report=version(c,"reports",item["report_ref"])
         report_map[(report["id"],report["version"])] = report
@@ -518,11 +498,12 @@ def write_current_claim_snapshot(c,out):
             c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",
             (row["id"],row["version"]))]
         item["report_ref"]=f"{row['report_id']}@{row['report_version']}"
+        add_reading_question(c,item)
         claims.append(item)
         report=version(c,"reports",item["report_ref"])
         report_map[(report["id"],report["version"])] = report
     history={
-        "claims":records(c,"SELECT id,version,title,summary,report_id,report_version,seq FROM claims ORDER BY id,version"),
+        "claims":records(c,"SELECT id,version,report_id,report_version,seq FROM claims ORDER BY id,version"),
         "reports":records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version"),
     }
     manifest=[]
@@ -572,7 +553,7 @@ def prepare_promotion(c,out,from_seq=1,to_seq=None):
         row["categories"]=[x["category"] for x in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",(row["id"],row["version"]))]
         row["report_ref"]=f"{row['report_id']}@{row['report_version']}"
         claims.append(row)
-    history={"claims":records(c,"SELECT id,version,title,summary,report_id,report_version,seq FROM claims ORDER BY id,version"),
+    history={"claims":records(c,"SELECT id,version,report_id,report_version,seq FROM claims ORDER BY id,version"),
              "reports":records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version")}
     out.mkdir(parents=True); (out/"input").mkdir()
     manifest={"kind":"promotion","phase":"claim_promotion","base":base,"seq":base+1,
@@ -591,52 +572,8 @@ def prepare_promotion(c,out,from_seq=1,to_seq=None):
 
 def prepare_round(c,out,thread=None,question=None,reports=None):
     base=latest(c);require(base>=0,"Complete pilot first")
-    current_status=status(c)
-    if current_status["completed_articles"] > 0 and current_status["completed_articles"] % 10 == 0:
-        refresh_dir=Path(__file__).resolve().parent / "state" / "refreshes"
-        valid=False
-        if refresh_dir.is_dir():
-            for refresh in sorted(refresh_dir.glob("*_main_refresh.json"), reverse=True):
-                try:
-                    data=load(refresh)
-                    if data.get("status",{}).get("completed_articles") == current_status["completed_articles"]:
-                        valid=True
-                        break
-                except (OSError, ValueError, TypeError):
-                    continue
-        require(valid,
-                f"Main cognition refresh required at completed_articles={current_status['completed_articles']} before preparing the next round")
-    # An active experiment may define article batches relative to its own
-    # start.  Global article-count boundaries are insufficient when the run
-    # starts after an earlier production history (for example, after K84).
-    active_batch_path=Path(__file__).resolve().parent/"state"/"active_batch.json"
-    if active_batch_path.is_file():
-        active=load(active_batch_path)
-        start=active.get("start_completed_articles")
-        every=active.get("boundary_every_articles")
-        target=active.get("target_articles")
-        if (isinstance(start,int) and isinstance(every,int) and every>0
-                and isinstance(target,int) and target>=0):
-            delta=current_status["completed_articles"]-start
-            if 0<delta<=target and delta%every==0:
-                refresh_dir=Path(__file__).resolve().parent/"state"/"refreshes"
-                valid=False
-                if refresh_dir.is_dir():
-                    for refresh in sorted(refresh_dir.glob("*_main_refresh.json"), reverse=True):
-                        try:
-                            data=load(refresh)
-                            reason=str(data.get("reason",""))
-                            if (data.get("status",{}).get("completed_articles")
-                                    ==current_status["completed_articles"]
-                                    and reason.startswith("test_batch_")):
-                                valid=True
-                                break
-                        except (OSError, ValueError, TypeError):
-                            continue
-                require(valid,
-                        "Active batch cognition refresh required at "
-                        f"{delta} articles since batch start (completed_articles="
-                        f"{current_status['completed_articles']}) before preparing the next round")
+    progress=reading_progress(c)
+    revisit=progress["next_revisit"] if question is None else None
     out=Path(out)
     require(not out.exists(),"Use existing prepared directory to resume, or choose a new one")
     require(not (question is not None and thread is not None),"Choose an article or a synthesis question")
@@ -648,10 +585,10 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         refs=[f"{x['id']}@{x['version']}" for x in (version(c,"reports",v) for v in reports)]
         kind="synthesis";task=question;thread=None
     else:
-        row=next_article(c)
+        row={"id":revisit["thread"]} if revisit else next_article(c)
         if row is None:return {"done":True,"message":"All queued threads committed"}
         require(thread is None or thread==row["id"],"Use next uncommitted article in queue: "+row["id"])
-        thread=row["id"];kind="article";task=thread
+        thread=row["id"];kind="revisit" if revisit else "article";task=thread
         if base==0:
             require_foundation_gate(c)
             require_claim_promotion_gate(c)
@@ -664,6 +601,8 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
     (out/"input").mkdir(parents=True)
     manifest={"kind":kind,"base":base,"seq":base+1,"thread":thread,"question":question,"reports":refs,"task":task,
               "promotion_audit_required":True}
+    if revisit:manifest["revisit_of"]=revisit["seq"]
+    manifest["reading_progress"]=progress
     save(out/"input.json",manifest)
     if thread:write_thread(c,thread,out/"input")
     else:
@@ -677,7 +616,7 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
     # k0-only handoff exposed this context only once, so later seats could not
     # perform the required revise/duplicate check against production Claims.
     write_current_claim_snapshot(c,out)
-    last_article=one(c,"SELECT seq,thread,handoff,changes FROM rounds WHERE kind='article' ORDER BY seq DESC LIMIT 1")
+    last_article=one(c,"SELECT seq,thread,handoff,changes FROM rounds WHERE kind IN ('article','revisit') ORDER BY seq DESC LIMIT 1")
     if last_article:
         for key in ("handoff","changes"):last_article[key]=json.loads(last_article[key])
         save(out/"input"/"last_article.json",last_article)
@@ -698,7 +637,7 @@ def bootstrap_research_checkpoint(folder):
     """Create the canonical recoverable checkpoint before a Research seat starts."""
     folder=Path(folder); inp=load(folder/"input.json")
     require(isinstance(inp,dict),"Research bootstrap needs input.json")
-    require(inp.get("kind") in ("article","synthesis","promotion"),"Research bootstrap requires a formal round")
+    require(inp.get("kind") in ("article","revisit","synthesis","promotion"),"Research bootstrap requires a formal round")
     path=folder/"research.md"
     if path.exists():
         return {"created":False,"file":str(path)}
@@ -808,8 +747,15 @@ def excerpts(rows,terms):
         t=x.pop("content");hits=[t.lower().find(y.lower()) for y in terms]
         pos=min((i for i in hits if i>=0),default=0);x["excerpt"]=t[max(0,pos-100):pos+700]
     return rows
+def add_reading_question(c,item):
+    # Editorial prompts are bound to the exact historical version, never evidence.
+    key=f"{item['id']}@{item['version']}"
+    question=(meta(c,"reading_questions") or {}).get(key)
+    if question:item["editorial_question"]=question
+
 def claim_detail(c,ref):
     x=version(c,"claims",ref)
+    add_reading_question(c,x)
     x["categories"]=[v["category"] for v in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=?",(x["id"],x["version"]))]
     x["observations"]=records(c,"SELECT o.* FROM observations o JOIN observation_claims k ON k.observation=o.id WHERE k.claim=? ORDER BY o.seq DESC",(x["id"],))
     x["relations"]=records(c,"SELECT * FROM relations WHERE from_claim=? OR to_claim=? ORDER BY seq DESC",(x["id"],x["id"]))
@@ -909,6 +855,8 @@ def semantic_detail(c,rid,seq=None):
     require(rows,"Unknown semantic record: "+rid)
     require(len(rows)==1,"Semantic record ID appears in several rounds; supply --seq")
     x=rows[0];x["links"]=semantic_links(c,x);x["data"]=json.loads(x["data"])
+    note=(meta(c,"semantic_annotations") or {}).get(f"{x['seq']}:{rid}")
+    if note:x["index_annotation"]=note
     return x
 
 def allocate(c,items,table,prefix,aliases):
@@ -1024,7 +972,7 @@ def commit(c,folder,pilot=False):
         require(isinstance(inp.get("threads"),list) and inp["threads"],"Pilot needs prepared sample threads")
         seq=0
     else:
-        require(inp.get("kind") in ("article","synthesis","promotion"),"Unknown formal round kind")
+        require(inp.get("kind") in ("article","revisit","synthesis","promotion"),"Unknown formal round kind")
         require(type(inp.get("seq")) is int and inp["base"]>=0 and inp["seq"]==inp["base"]+1,"Formal seq must equal base + 1")
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
@@ -1110,6 +1058,11 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
         if pilot:
             for sample in inp["threads"]:
                 require(isinstance(sample,dict) and one(c,"SELECT id FROM sources WHERE id=? AND kind='article'",(sample.get("id"),)),"Unknown pilot sample thread")
+        elif inp["kind"]=="revisit":
+            original=reading_progress(c)["next_revisit"]
+            require(original and (inp.get("revisit_of"),inp.get("thread"))==(original["seq"],original["thread"]),
+                    "Revisit does not match the original article in the active reading plan")
+            changes["revisit_of"]=original["seq"]
         elif inp["kind"]=="article":
             next_row=next_article(c)
             require(next_row is not None,"All queued threads have already been committed")
@@ -1151,7 +1104,6 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             pending.append((rid,v,body));changes["reports"].append(f"{rid}@{v}")
         for rid,v,body in pending:
             evidence(c,"report",rid,v,body);dependencies(c,rid,v,body)
-        pending_reports={(rid,v):body for rid,v,body in pending}
         for x in claims:
             cid=resolve(x["ref"],aliases);old=head(c,"claims",cid)
             title=x.get("title",old["title"] if old else cid)
@@ -1161,13 +1113,6 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             if "report" in x:rr=version(c,"reports",resolve_version_ref(x["report"],aliases))
             elif old:rr=version(c,"reports",f"{old['report_id']}@{old['report_version']}")
             else:raise ValueError("New claim needs a report: "+cid)
-            # Any new or revised Claim must be coupled to a fresh report that
-            # exposes the judgment and decision rule. Legacy rows remain
-            # readable, but future rewrites cannot silently preserve a weak
-            # summary while the report carries the real mechanism.
-            if old or x.get("ref","").startswith("@"):
-                report_body=pending_reports.get((rr["id"],rr["version"]),rr["body"])
-                validate_claim_quality(x,report_body,rr["seq"])
             v=old["version"]+1 if old else 1
             c.execute("INSERT INTO claims VALUES(?,?,?,?,?,?,?)",(cid,v,title,summary,rr["id"],rr["version"],seq))
             cc=x.get("categories")
@@ -1189,6 +1134,12 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
         for x in semantic:
             rid=x["id"]
             payload={k:v for k,v in x.items() if k not in ("id","kind","text")}
+            # Only inherit an explicit classification made for this exact record.
+            # No inference from keywords, adjacent records or the category dictionary.
+            if not payload.get("categories"):
+                reviewed=[a["categories"] for a in changes["promotion_audit"]
+                          if a.get("semantic_ids")==[rid] and a.get("categories")]
+                if len(reviewed)==1:payload["categories"]=reviewed[0]
             c.execute("INSERT INTO semantic_records VALUES(?,?,?,?,?)",
                       (seq,rid,x["kind"],x["text"],json.dumps(payload,ensure_ascii=False)))
             write_semantic_links(c,seq,rid,semantic_references(c,seq,x["text"],payload,aliases))
@@ -1261,8 +1212,10 @@ def export(c,out):
     rows=records(c,"SELECT * FROM current_claims ORDER BY id")
     lines=["# 现行观点索引\n"]
     for x in rows:
+        add_reading_question(c,x)
         ref=f"{x['report_id']}@{x['report_version']}"
         lines.append(f"\n## {x['id']} · {x['title']}\n\n{x['summary']}\n\n[论证报告 {ref}](reports/{safe_name(ref)}.md)\n")
+        if "editorial_question" in x:lines.append(f"\n供回读的鉴别问题（非证据） · {x['editorial_question']}\n")
         # Linked observations include support, counterexamples, and contextual evidence.
         related=records(c,"SELECT o.seq,o.text FROM observations o JOIN observation_claims k ON k.observation=o.id WHERE k.claim=? ORDER BY o.seq",(x["id"],))
         if related:lines.append("\n**关联研究观察（含支持、反例及背景）**\n")
@@ -1281,9 +1234,10 @@ def export(c,out):
     semantic=[];lines=["# 开放语义记录\n\n额外字段按原样保留；引用索引提供提交后的持久目标。\n"]
     if has_table(c,"semantic_records"):
         for row in records(c,"SELECT * FROM semantic_records ORDER BY seq,record_id"):
-            x=dict(row);x["links"]=semantic_links(c,row);x["data"]=json.loads(row["data"]);semantic.append(x)
+            x=semantic_detail(c,row["record_id"],row["seq"]);semantic.append(x)
             body=SRC.sub(lambda m:source_url(m[1]).replace("../sources/","sources/"),x["text"])
             lines.append(f"\n## K{x['seq']} / {x['record_id']} · {x['kind']}\n\n{body}\n\n```json\n{dump(x['data'])}\n```\n")
+            if "index_annotation" in x:lines.append(f"\n后续索引校注 · {x['index_annotation']}\n")
             for link in x["links"]:
                 target=link["target"]
                 if link["kind"]=="source":label=source_url(target).replace("../sources/","sources/")

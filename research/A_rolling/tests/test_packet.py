@@ -339,6 +339,14 @@ class TestPacket(unittest.TestCase):
         (run / "research.md").write_text("# checkpoint\nBody\n" + receipt + "\n<!-- research-complete -->\n", encoding="utf-8")
         self.assertEqual(packet.validate_transfer_context(run / "research.md", self.repo), {"files": 2})
 
+    def test_receipts_distinguish_unknown_from_reading(self):
+        run = self.prepare_pilot("missing-transfer")
+        path = run/"research.md"
+        path.write_text("No receipt")
+        self.assertEqual(packet.validate_transfer_context(path,self.repo)["receipt"],"unrecorded")
+        path.write_text("claim_transfer_context: []")
+        self.assertEqual(packet.validate_transfer_context(path,self.repo)["files"],0)
+
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()
         with self.assertRaisesRegex(FileNotFoundError, "provide --db"):

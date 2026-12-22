@@ -2,6 +2,12 @@
 
 `knowledge.py` 负责资料准备、查询、提交、SQLite 快照和阅读导出。`packet.py` 负责确定性组装上下文。语义研究由 Research 与 Review 完成；Main 负责准备和提交。
 
+## 复读与索引
+
+生产 status.reading_progress.next_revisit 存在时，prepare-round 自动取原轮完整串，input.kind 为 revisit、revisit_of 为原 K 序号，使用 formal packet。原文、旧决定与旧版本不改。正式文章计数不增，复读与新文章均计入本计划十篇重读节奏。首次阅读后用 round 原序号回看旧稿。同源材料只算一次，新的记录写清更正或净增量。
+
+例子中的 ID 应按本轮替换。单条语义用 `{"id":"发现一","kind":"过程","text":"…","categories":["CAT-000002"],"source_blocks":["实际块ID"]}`。顶层 categories 用于词典增修。若仅逐条审查里明确给了单一 semantic_id 对应的 categories，提交也会保留该分类。观察行与开放语义分开，只有写了 observations 才用 observation。类别检索使用 links，历史更正另见 index_annotation。editorial_question 为当前版本的查证问题，不能引用作证据。
+
 ## 调用与数据库
 
 在包根目录设置路径：
@@ -247,7 +253,7 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
 
 新观点至少有非空 summary 并绑定 report。旧观点只写修改项，未写字段继承。报告修订后，若观点应采用该新版本，在该观点增量中明确写 `report` 为对应报告 ID；需要指定历史版本时用 `ID@版本`。仅增加支持材料且摘要仍准确时，新增观察并关联旧观点即可。
 
-新建或修订观点还必须在 decision 的 `quality` 中提供 `strongest_judgment`、`mechanism`、`decision_rule`、`ranked_competing_explanations`、`reversal_evidence` 和 `boundary`。对应报告必须按顺序包含 `Strongest judgment`、`Mechanism`、`Decision rule`、`Ranked competing explanations`、`Reversal evidence`、`Boundary` 六个段落。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。提交程序会拒绝缺少这些内容的新 Claim 和 Claim 修订。
+新建或修订观点还必须在 decision 的 `quality` 中提供 `strongest_judgment`、`mechanism`、`decision_rule`、`ranked_competing_explanations`、`reversal_evidence` 和 `boundary`。对应报告必须按顺序包含 `Strongest judgment`、`Mechanism`、`Decision rule`、`Ranked competing explanations`、`Reversal evidence`、`Boundary` 六个段落。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。这些是写作与复核的指引。两席和 Main 通过原件审读内容，程序不以小标题、固定前缀或字段判定研究判断优劣。
 
 ### 观察、开放记录与关系
 
