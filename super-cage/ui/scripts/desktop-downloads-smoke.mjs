@@ -5,7 +5,18 @@ const id = "ef88f909-6ac3-4839-b45d-a9569f34d4ab";
 const manualID = "db622d95-3977-4d8a-9b38-15987db4eb2f";
 const destination = { id: manualID, name: "报告.pdf", path: "/Users/test/Downloads/报告.pdf" };
 let downloads = [], saved = [], calls = [];
-const fixture = await createWorkbench({ nativeRequest: async (body) => {
+const fixture = await createWorkbench({
+  beforeNavigate: async page => {
+    await page.addInitScript(() => {
+      window.testDownloadMessages = [];
+      new MutationObserver(() => {
+        const message = document.querySelector(".toast")?.textContent;
+        if (message && window.testDownloadMessages.at(-1) !== message)
+          window.testDownloadMessages.push(message);
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+  },
+  nativeRequest: async (body) => {
   if (["saveBrowserDownload", "browserDownloadAction"].includes(body.action)) calls.push(body);
   if (body.action === "saveBrowserDownload" && body.id === manualID) {
     saved = [destination];
@@ -67,6 +78,7 @@ try {
   const openError = "文件打开关联未能完成，请在 Cage 下载列表中打开文件。";
   downloads = [{ ...item, openError }];
   await dialog.getByText(openError, { exact: true }).waitFor();
+  await page.waitForFunction(error => window.testDownloadMessages.some(message => message.includes(error)), openError);
   assert.equal(await page.getByRole("button", { name: "浏览器下载", exact: true }).getAttribute("title"), "有下载需要处理，点击查看");
   await dialog.getByText(item.path, { exact: true }).waitFor();
   downloads = [item];
@@ -76,6 +88,9 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "打开浏览器", exact: true }).click();
   await page.getByRole("button", { name: "浏览器下载", exact: true }).click();
+  await dialog.getByText("共享目录暂时不可写", { exact: true }).waitFor();
+  assert.ok(!(await page.evaluate(() => window.testDownloadMessages))
+    .some(message => message.includes("共享目录暂时不可写")), "reopening historical failures must not interrupt the workbench");
   await dialog.getByRole("button", { name: "重试保存", exact: true }).click();
   await waitFor(() => retries === 1);
   assert.equal(await dialog.getByRole("button", { name: "另存为…", exact: true }).count(), 0);

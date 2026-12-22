@@ -238,3 +238,61 @@ test("the previous frame is letterboxed while the guest resizes, never stretched
   assert.equal(fixed.scale, 0.5);
   assert.equal(canvasFit({ frameWidth: 0, frameHeight: 10, boxWidth: 10, boxHeight: 10, ratio: 1 }), null);
 });
+
+test("split panes exchange width without changing font or pointer scale", () => {
+  for (const pixelRatio of [1, 1.25, 1.5, 2]) {
+    for (const standalone of [false, true]) {
+      const options = { desktop: true, standalone, live: true, pixelRatio, zoom: 1.25 };
+      const before = { width: 936.5, height: 729.75 };
+      const after = { width: 476.5, height: before.height };
+      const old = displayGeometry(before, options);
+      const next = displayGeometry(after, options);
+      const ratio = displayRatio(after, options);
+      assert.equal(next.width, Math.floor(after.width * (standalone ? 1 : pixelRatio)));
+      assert.equal(next.height, old.height);
+      assert.equal(next.scale, standalone ? undefined : pixelRatio * 1.25);
+      const preview = canvasFit({ boxWidth: after.width, boxHeight: after.height,
+        frameWidth: old.width, frameHeight: old.height, ratio, pixelRatio, preserveScale: true });
+      assert.equal(preview.scale, 1 / ratio);
+      assert.ok(preview.width > after.width);
+      assert.ok(Math.abs(preview.height - after.height) < 1);
+      assert.equal(Math.floor(400 / preview.scale), standalone ? 400 : 400 * pixelRatio);
+    }
+  }
+});
+
+test("short stacked panes and capped Firefox frames fit the actual CSS box", () => {
+  const check = (box, options, expected) => {
+    assert.deepEqual(displayGeometry(box, options), expected);
+    const fit = canvasFit({ boxWidth: box.width, boxHeight: box.height, frameWidth: expected.width,
+      frameHeight: expected.height, ratio: displayRatio(box, options) });
+    assert.equal(fit.width, box.width);
+    assert.equal(fit.height, box.height);
+  };
+  const firefox = { desktop: true, live: true, standalone: true };
+  check({ width: 640, height: 160 }, firefox, { width: 960, height: 240 });
+  check({ width: 640, height: 160 }, { desktop: true, live: true, pixelRatio: 1.5 }, { width: 1440, height: 360, scale: 1.5 });
+  check({ width: 5120, height: 2880 }, firefox, { width: 3840, height: 2160 });
+  assert.equal(displayGeometry({ width: 0, height: 160 }, firefox), null);
+  assert.equal(displayGeometry({ width: 750, height: 0 }, firefox), null);
+});
+
+test("continuous live drags send only the latest size per interval and one final size", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const requests = [];
+  const sync = displaySizeSync(async size => { requests.push(size.width); }, { delay: 100, live: true });
+  try {
+    sync.update({ width: 900, height: 700 });
+    t.mock.timers.tick(0);
+    await Promise.resolve();
+    for (let width = 800; width < 810; width++) {
+      sync.update({ width, height: 700 });
+      t.mock.timers.tick(25);
+      await Promise.resolve();
+    }
+    assert.deepEqual(requests, [900, 803, 807]);
+    t.mock.timers.tick(100);
+    await Promise.resolve();
+    assert.deepEqual(requests, [900, 803, 807, 809]);
+  } finally { sync.dispose(); }
+});

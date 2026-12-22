@@ -351,7 +351,7 @@ function App() {
   }, [agentCatalog.agents]);
   const totalReadyAccounts = (codexProfiles.accounts || []).filter(account => account.status === "ready" || account.ready).length;
   // A touch tablet held upright has the sidebar as a drawer (sidebar-drawer.mjs).
-  useSidebarDrawer(sidebarCollapsed, setSidebarCollapsed, clientStorageKey("cage-sidebar-collapsed"), [layout.active, managementPage, showHome, desktopOpen, settingsOpen]);
+  useSidebarDrawer(sidebarCollapsed, setSidebarCollapsed, clientStorageKey("cage-sidebar-collapsed"), [layout.active, managementPage, showHome, desktopOpen, desktopApp, settingsOpen]);
   useEffect(() => {
     if (storageRecovery) {
       setDesktopOpen(false);
@@ -1821,6 +1821,9 @@ function App() {
         }
         return;
       }
+      // Inside either desktop app even Ctrl+, belongs to the guest. The
+      // workbench settings shortcut remains available from its own chrome.
+      if (desktopOpen && event.target.closest?.(".remote-view")) return;
       if (k === "," && !projectDialog && !rename) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -1845,8 +1848,6 @@ function App() {
         }
         return;
       }
-      // Inside either desktop app, shortcuts belong to the guest window.
-      if (desktopOpen && event.target.closest?.(".remote-view")) return;
       // A focused terminal owns its modifier chords. Ctrl+L, Ctrl+D, and
       // Ctrl+W are shell commands there, so the workbench must not turn them
       // into address-bar, favorite, or tab-close actions.
@@ -2378,6 +2379,10 @@ function App() {
         {dialogs}
       </>
     );
+  const locationLabel = status.network_error ? "出口待确认" :
+    [status.safety?.exit_ip || status.location?.ip, status.location?.country, status.location?.city]
+      .filter(Boolean).join(" · ") || "指定代理出口";
+  const timezoneLabel = (settings.timezone || "") + (settings.auto_timezone ? " · 自动" : "");
   const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && pairedDesktop;
   const surface = desktopOpen ? desktopApp : browserShown ? "browser" : "";
   const changeDesktopSplit = (app, split) => {
@@ -2394,7 +2399,14 @@ function App() {
     }
     showDesktop(next);
   };
-  const expandDesktopSidebar = () => persist("cage-sidebar-collapsed", false, setSidebarCollapsed);
+  const toggleSidebar = (event, collapsed) => {
+    persist("cage-sidebar-collapsed", collapsed, setSidebarCollapsed);
+    // Toggling a docked sidebar removes the button under the pointer. Keep
+    // typing in the selected guest, including Firefox beside the GPT header.
+    if (event?.detail > 0 && pairedDesktop && desktopOpen && !settingsOpen && !managementPage && !sidebarDrawer())
+      desktopRemote.current?.focus();
+  };
+  const expandDesktopSidebar = event => toggleSidebar(event, false);
   const openDesktopFromSidebar = (event, app) => {
     if (event?.detail > 0 && (app === "firefox" || pairedDesktop)) {
       event.currentTarget.blur();
@@ -2503,9 +2515,7 @@ function App() {
             onAccountConfirm={confirm}
             onAccountStatus={notify}
             onSafety={() => setSafetyOpen(true)}
-            onCollapse={() =>
-              persist("cage-sidebar-collapsed", true, setSidebarCollapsed)
-            }
+            onCollapse={event => toggleSidebar(event, true)}
           />}</SessionListView>
         )}
         <div className="workbench-main">
@@ -2796,25 +2806,14 @@ function App() {
               canRecheck={Boolean(status.ready && status.safety?.gate && !busy)} onRechecked={() => refreshStatus.current?.()}
               onDetails={() => setSafetyOpen(true)} onResources={openResourceSettings} />
             <span className="status-divider" />
-            <button onClick={() => openSettings("network")}>
+            <button className="status-location" title={locationLabel} aria-label={locationLabel} onClick={() => openSettings("network")}>
               <MapPin size={12} />
-              <span className="status-label">
-                {status.network_error
-                  ? "出口待确认"
-                  : status.location || status.safety?.exit_ip
-                    ? [
-                        status.safety?.exit_ip || status.location?.ip,
-                        status.location?.country,
-                        status.location?.city,
-                      ].filter(Boolean).join(" · ")
-                    : "指定代理出口"}
-              </span>
+              <span className="status-label">{locationLabel}</span>
             </button>
             <span className="status-divider" />
-            <button onClick={() => openSettings("region")}>
+            <button className="status-timezone" title={timezoneLabel} aria-label={timezoneLabel || "时区"} onClick={() => openSettings("region")}>
               <Clock3 size={12} />
-              {settings.timezone}
-              {settings.auto_timezone ? " · 自动" : ""}
+              <span className="status-label">{timezoneLabel}</span>
             </button>
             <span className="status-divider" />
             <NetworkLatency
@@ -2847,6 +2846,7 @@ function App() {
             )}
             <button
               className="status-restart"
+              aria-label="重启环境"
               onClick={restartEnvironment}
               disabled={Boolean(startRequest) || !running || busy}
               title="停止并重新启动当前环境"
@@ -2855,6 +2855,8 @@ function App() {
               <span className="status-label">重启环境</span>
             </button>
             <button
+              className="status-stop"
+              aria-label="停止环境"
               onClick={stop}
               disabled={
                 Boolean(startRequest) || (!running && !busy) || (status?.job?.kind === "stop" && busy)

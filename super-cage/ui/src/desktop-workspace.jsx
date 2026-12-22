@@ -5,16 +5,13 @@ import { ExpandSidebar } from "./pane-headers";
 import { clientStorageKey } from "./client-context.mjs";
 import { hasFiles } from "./image-transfer";
 import { readLocal } from "./workspace-state.mjs";
+import { dividerSize, desktopSplitBounds, desktopFraction, desktopDragFraction } from "./desktop-split.mjs";
 import "./claude-desktop.css";
 
 const apps = [
   { id: "chatgpt", name: "ChatGPT / Codex", Icon: Monitor },
   { id: "firefox", name: "Firefox", Icon: Globe2 },
 ];
-
-const divider = 8;
-const minWidth = 360;
-const clamp = (value, min) => Math.min(1 - min, Math.max(min, value));
 
 function SplitButton({ disabled, onClick }) {
   const label = "并排显示 ChatGPT / Codex 和 Firefox";
@@ -24,71 +21,133 @@ function SplitButton({ disabled, onClick }) {
   </button>;
 }
 
-// Keep the preferred proportion when a smaller window forces a tighter limit.
-// Narrow windows stack the two live displays instead of squeezing the toolbars.
-function useDesktopDivider(host, enabled) {
-  const key = clientStorageKey("cage-desktop-fraction");
-  const [preferred, setPreferred] = useState(() => {
-    const value = readLocal(key, 0.5);
-    return Number.isFinite(value) ? clamp(value, 0.25) : 0.5;
-  });
-  const [bounds, setBounds] = useState({ width: 0, height: 0 });
+// Keep the hot path local. A drag only updates the separator and its grid,
+// without re-rendering the two live applications on every pointer sample.
+function DesktopDivider({ enabled, onFocusActive, onReleaseKeys }) {
+  const columnsKey = clientStorageKey("cage-desktop-fraction");
+  const rowsKey = clientStorageKey("cage-desktop-stacked-fraction");
+  const [preferred, setPreferred] = useState(() => ({
+    [columnsKey]: readLocal(columnsKey, 0.5),
+    [rowsKey]: readLocal(rowsKey, 0.5),
+  }));
+  const [bounds, setBounds] = useState({ width: 0, height: 0, headerHeight: 0 });
+  const [preview, setPreview] = useState(null);
+  const handle = useRef(null);
   const drag = useRef(null);
+  const cancel = () => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    cancelAnimationFrame(current.frame);
+    if (current.element.hasPointerCapture(current.id)) current.element.releasePointerCapture(current.id);
+    setPreview(null);
+  };
   useLayoutEffect(() => {
     if (!enabled) return;
-    const element = host.current;
-    const measure = () => setBounds({ width: element.clientWidth, height: element.clientHeight });
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    measure();
-    return () => {
-      drag.current = null;
-      observer.disconnect();
+    const host = handle.current.parentElement;
+    const header = host.querySelector(".desktop-workspace-bar");
+    let previous;
+    const measure = () => {
+      const { width, height } = host.getBoundingClientRect();
+      const headerHeight = header.getBoundingClientRect().height;
+      if (!width || !height || (previous?.width === width && previous.height === height && previous.headerHeight === headerHeight)) return;
+      // Snapping/restoring the window can change both the axis and origin.
+      // A pointer from the old geometry must not commit against the new one.
+      cancel();
+      previous = { width, height, headerHeight };
+      setBounds(previous);
     };
-  }, [enabled, host]);
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    observer.observe(header);
+    measure();
+    window.addEventListener("blur", cancel);
+    window.addEventListener("cage-window-deactivated", cancel);
+    return () => {
+      cancel();
+      observer.disconnect();
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("cage-window-deactivated", cancel);
+      host.style.removeProperty("--desktop-tracks");
+      delete host.dataset.stacked;
+    };
+  }, [enabled]);
 
-  const stacked = bounds.width < 2 * minWidth + divider;
-  const extent = Math.max(1, (stacked ? bounds.height : bounds.width) - divider);
-  const min = Math.min(0.5, Math.max(0.25, (stacked ? 200 : minWidth) / extent));
-  const fraction = clamp(preferred, min);
+  const { stacked, rowFloor, min, extent } = desktopSplitBounds(bounds);
+  const key = stacked ? rowsKey : columnsKey;
+  const fraction = desktopFraction(preview ?? preferred[key], min);
+  useLayoutEffect(() => {
+    if (!enabled || !bounds.width) return;
+    const host = handle.current.parentElement;
+    host.dataset.stacked = String(stacked);
+    const track = share => `minmax(${rowFloor}px, ${share}fr)`;
+    host.style.setProperty("--desktop-tracks", `${track(fraction)} ${dividerSize}px ${track(1 - fraction)}`);
+    if (stacked && bounds.height < 2 * rowFloor + dividerSize) {
+      // On entry or resize keep the selected app in view. Never scroll a
+      // pane on pointerdown: moving it then would change the click target.
+      host.scrollTop = handle.current.nextElementSibling.dataset.focused === "true" ? rowFloor + dividerSize : 0;
+    }
+  }, [enabled, bounds, stacked, rowFloor, fraction]);
+
+  if (!enabled) return null;
   const save = value => {
-    setPreferred(value);
+    setPreferred(last => ({ ...last, [key]: value }));
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Keep the in-memory layout. */ }
   };
   const position = event => stacked ? event.clientY : event.clientX;
-  const finish = event => {
-    if (drag.current?.id !== event.pointerId) return;
-    save(drag.current.value);
-    drag.current = null;
+  const cancelPointer = event => {
+    if (drag.current?.id === event.pointerId) cancel();
   };
-  const handle = <div className="desktop-divider" role="separator" tabIndex={0}
+  return <div ref={handle} className="desktop-divider" role="separator" tabIndex={0}
     aria-label={stacked ? "调整上下应用高度" : "调整左右应用宽度"} aria-controls="desktop-panel-chatgpt desktop-panel-firefox"
     aria-orientation={stacked ? "horizontal" : "vertical"} aria-valuemin={Math.round(min * 100)}
     aria-valuemax={Math.round((1 - min) * 100)} aria-valuenow={Math.round(fraction * 100)}
-    title="拖动或用方向键调整大小，双击恢复等分"
+    title="拖动或用方向键调整大小，双击或按 Enter 恢复等分，按 Esc 取消拖动"
     onPointerDown={event => {
-      if (event.button !== 0 || drag.current) return;
-      event.currentTarget.focus();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      drag.current = { id: event.pointerId, start: position(event), fraction, value: fraction };
+      if (event.button !== 0 || !event.isPrimary || drag.current) return;
+      event.preventDefault();
+      const element = event.currentTarget;
+      const restoreFocus = Boolean(document.activeElement?.closest(".remote-view"));
+      if (restoreFocus) onReleaseKeys();
+      element.focus({ preventScroll: true });
+      element.setPointerCapture(event.pointerId);
+      drag.current = { element, id: event.pointerId, start: position(event), fraction, extent, min, restoreFocus };
     }}
     onPointerMove={event => {
       const current = drag.current;
       if (current?.id !== event.pointerId) return;
-      current.value = clamp(current.fraction + (position(event) - current.start) / extent, min);
-      setPreferred(current.value);
+      current.value = desktopDragFraction(current, position(event));
+      if (current.frame == null) current.frame = requestAnimationFrame(() => {
+        current.frame = null;
+        setPreview(current.value);
+      });
     }}
-    onPointerUp={finish} onLostPointerCapture={finish} onDoubleClick={() => save(0.5)}
+    onPointerUp={event => {
+      const current = drag.current;
+      if (current?.id !== event.pointerId) return;
+      const value = desktopDragFraction(current, position(event));
+      cancel();
+      if (value !== current.fraction) save(value);
+      if (current.restoreFocus && document.activeElement === event.currentTarget) onFocusActive();
+    }}
+    onPointerCancel={cancelPointer} onLostPointerCapture={cancelPointer}
+    onDoubleClick={() => save(0.5)}
     onKeyDown={event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cancel();
+        onFocusActive();
+        return;
+      }
+      if (drag.current) return;
       const values = { [stacked ? "ArrowUp" : "ArrowLeft"]: fraction - 0.05,
         [stacked ? "ArrowDown" : "ArrowRight"]: fraction + 0.05, Home: min, End: 1 - min, Enter: 0.5 };
       if (!Object.hasOwn(values, event.key)) return;
       event.preventDefault();
-      save(clamp(values[event.key], min));
+      const value = desktopFraction(values[event.key], min);
+      if (value !== fraction || event.key === "Enter") save(value);
     }} />;
-  const tracks = `${fraction}fr ${divider}px ${1 - fraction}fr`;
-  return { handle, stacked, style: stacked ? { gridTemplateRows: tracks } : { gridTemplateColumns: tracks } };
 }
 
 export function DesktopWorkspace({ active, visible = true, split, onSplit, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
@@ -97,7 +156,6 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
   const [gptCommands, setGPTCommands] = useState(null);
   const [firefoxCommands, setFirefoxCommands] = useState(null);
   const host = useRef(null);
-  const { handle, stacked, style } = useDesktopDivider(host, visible && split);
   const [busyApp, setBusyApp] = useState("");
   const owner = useRef("");
   // The workbench publishes only its latest job. Claim synchronously before
@@ -125,11 +183,21 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
     const input = document.activeElement;
     if (host.current?.contains(input) && input.closest('.desktop-app-panel[data-focused="false"] .remote-view'))
       input.blur();
-  }, [active, visible]);
+    // A layout button disappears on maximize/restore. The running guest
+    // stays mounted, so a connection change won't return its keyboard.
+    if (visible && document.activeElement === document.body) onFocusActive();
+  }, [active, visible, split]);
 
   const switchWithKeyboard = (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onFocusActive();
+      return;
+    }
+    const vertical = host.current?.dataset.stacked === "true";
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) &&
+        !(vertical && ["ArrowUp", "ArrowDown"].includes(event.key))) return;
     event.preventDefault();
     const first = event.key === "Home" || (event.key !== "End" && active === "firefox");
     const next = apps[first ? 0 : 1].id;
@@ -149,11 +217,17 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
   const expand = sidebarCollapsed && <ExpandSidebar onClick={onExpand} />;
   const browser = onBrowser && <button type="button" className="desktop-workspace-browser-link" onClick={onBrowser}
     aria-label="返回浏览器" title="返回浏览器"><PanelTop size={15} aria-hidden="true" /><span>浏览器</span></button>;
+  const toggleFromTitleBar = (event, id) => {
+    // Double clicking commands, tabs or anything in a popup is never a
+    // layout gesture. Only unused title bar space acts as a window caption.
+    if (event.target === event.currentTarget || event.target.matches(".desktop-workspace-tabs, .desktop-workspace-commands"))
+      onSplit(id, !split);
+  };
   return <div className="desktop-workspace" hidden={!visible} ref={host} onKeyDownCapture={focusTabs}
-    data-split={split} data-stacked={split && stacked} style={split ? style : undefined}>
-    {!split && <header className="chrome desktop-workspace-bar">
+    data-split={split}>
+    {!split && <header className="chrome desktop-workspace-bar" onDoubleClick={event => toggleFromTitleBar(event, active)}>
       {expand}
-      <div className="desktop-workspace-tabs" role="tablist" aria-label="桌面应用" onKeyDown={switchWithKeyboard}>
+      <div className="desktop-workspace-tabs" role="tablist" aria-label="桌面应用" title="双击空白处恢复并排显示" onKeyDown={switchWithKeyboard}>
         {apps.map(({ id, name, Icon }) => <button key={id} id={`desktop-tab-${id}`} type="button" role="tab"
           aria-selected={id === active} aria-label={name} aria-controls={`desktop-panel-${id}`} tabIndex={id === active ? 0 : -1}
           aria-keyshortcuts="Control+Shift+F6" title={`${name}（Ctrl+Shift+F6 返回切换栏）`} onClick={event => {
@@ -188,19 +262,20 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
       const activate = event => {
         // Ignore portals such as the download dialog. The clicked pane must
         // own input before this event reaches its native noVNC/IME listeners.
-        if (!split || focused || !event.currentTarget.contains(event.target)) return;
+        if (!visible || !split || focused || !event.currentTarget.contains(event.target) ||
+          event.target.closest(".sidebar-expand, .desktop-workspace-browser-link")) return;
         if (event.type === "pointerdown") flushSync(() => onSelect(id));
         else onSelect(id);
       };
       return <React.Fragment key={id}>
-        {split && !first && handle}
+        {!first && <DesktopDivider enabled={visible && split} onFocusActive={onFocusActive} onReleaseKeys={onReleaseKeys} />}
         <div id={`desktop-panel-${id}`} className="desktop-app-panel" role={split ? "group" : "tabpanel"}
           aria-labelledby={`desktop-tab-${id}`} hidden={!shown} data-focused={focused}
           onPointerDownCapture={activate} onFocusCapture={activate}
           onDragOverCapture={acceptDrop} onDropCapture={acceptDrop}>
-          {split && <header className="chrome desktop-workspace-bar">
+          {split && <header className="chrome desktop-workspace-bar" onDoubleClick={event => toggleFromTitleBar(event, id)}>
             {first && expand}
-            <div className="desktop-workspace-tabs">
+            <div className="desktop-workspace-tabs" title={`双击空白处单独显示 ${name}`}>
               <button type="button" id={`desktop-tab-${id}`} aria-label={name} aria-pressed={focused} aria-keyshortcuts="Control+Shift+F6"
                 title={`${name}（Ctrl+Shift+F6 返回切换栏）`} onKeyDown={switchWithKeyboard} onClick={onFocusActive}>
                 <Icon size={15} aria-hidden="true" /><span>{name}</span>

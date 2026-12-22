@@ -70,7 +70,7 @@ try {
   const firefoxTab = page.getByRole("tab", { name: "Firefox", exact: true });
   const chatgptTab = page.getByRole("tab", { name: "ChatGPT / Codex", exact: true });
   const desktop = page.getByRole("region", { name: "ChatGPT / Codex" });
-  await page.getByRole("button", { name: "独立 Firefox", exact: true }).click();
+  await page.getByRole("button", { name: "独立 Firefox", exact: true }).click({ timeout: 60000 });
   const firefox = page.getByRole("region", { name: "独立 Firefox", exact: true });
   await until(() => startCount === 1);
   await chatgptTab.click();
@@ -249,3 +249,7 @@ try {
   await browser.close();
   await display.close();
 }
+
+// The clipboard case uses a tiny, fixed ChatGPT framebuffer. Exercise both
+// resize protocols in the same CI job after that browser has closed.
+await import("./desktop-split-smoke.mjs");

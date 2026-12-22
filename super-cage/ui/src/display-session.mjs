@@ -38,6 +38,7 @@ export function createDisplaySessions({ open, now = () => Date.now(), setTimer =
     const session = {
       key, options, state: "connecting", client: null, info: null, perf: null, sizeSync: null,
       host: createHost(), view: null, hidden: false, hiddenAt: 0, gateUntil: 0, fitRatio: undefined,
+      fitTarget: null, matchedFrame: false, preserveScale: false,
       // Replaced by the opener: places the canvas again after the ratio changed.
       refit() {},
       get holdable() {

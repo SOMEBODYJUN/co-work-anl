@@ -3,6 +3,7 @@ package workbench
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -257,6 +258,21 @@ func (s *Server) chatgptDesktopResize(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, reply)
 }
 
+//go:embed linux-chatgpt-window.py
+var linuxChatGPTWindow string
+
+// A companion to this stream can also fit a session already running on an
+// older guest. Only socat inherits the binary channel. The helper watches its
+// parent via a pidfd, so it cannot outlive the relay on an idle display.
+func chatgptDisplayCommand() string {
+	return `systemctl is-active --quiet cage-chatgpt-desktop.service || exit 1
+export DISPLAY=:78 XAUTHORITY=/run/cage-desktop/Xauthority
+/usr/bin/python3 -I - "$$" >/dev/null 2>&1 <<'CAGE_CHATGPT_WINDOW' &
+` + linuxChatGPTWindow + `
+CAGE_CHATGPT_WINDOW
+exec socat STDIO UNIX-CONNECT:/run/cage-desktop/vnc.sock`
+}
+
 func (s *Server) chatgptDesktopVNC(w http.ResponseWriter, r *http.Request) {
 	if !s.chatgptDesktopSupported(w) {
 		return
@@ -264,5 +280,7 @@ func (s *Server) chatgptDesktopVNC(w http.ResponseWriter, r *http.Request) {
 	if !s.chatgptDesktopRuntimeReady(w) {
 		return
 	}
-	s.linuxDesktopVNC(w, r, "cage-chatgpt-desktop.service")
+	viewer := s.joinDesktopView()
+	defer viewer.close()
+	s.sshDisplay(w, r, chatgptDisplayCommand(), viewer)
 }

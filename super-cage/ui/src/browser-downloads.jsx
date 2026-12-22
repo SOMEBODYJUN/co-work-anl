@@ -51,9 +51,10 @@ export function useDownloadNotifications(
   useEffect(() => {
     if (uploading || !canPrompt) pending.current.clear();
     for (const item of downloads) {
+      const prior = previous.current.get(item.id);
       if (["downloading", "saving"].includes(item.state) || Date.parse(item.startedAt) >= mountedAt.current)
         observed.current.add(item.id);
-      if (item.state === "failed" && previous.current.get(item.id)?.state !== "failed")
+      if (item.state === "failed" && prior?.state !== "failed" && (prior || observed.current.has(item.id)))
         onStatus(
           `“${item.name}”未能保存：${item.error || "请在下载列表中重试"}`,
         );
@@ -67,7 +68,7 @@ export function useDownloadNotifications(
         if (item.state === "saved")
           onStatus(`“${item.name}”已保存到下载暂存目录`);
       }
-      if (item.openError && previous.current.get(item.id)?.openError !== item.openError)
+      if (item.openError && prior?.openError !== item.openError && (prior || observed.current.has(item.id)))
         onStatus(`“${item.name}”${item.openError}`);
       if (
         nativeAvailable() &&

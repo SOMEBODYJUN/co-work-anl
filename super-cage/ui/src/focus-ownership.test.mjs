@@ -12,7 +12,8 @@ test("terminal input owns modifier chords before workbench shortcuts", () => {
   const desktopGuard = source.indexOf('if (desktopOpen && event.target.closest?.(".remote-view")) return;');
   const terminalGuard = source.indexOf('if (event.target.closest?.(".terminal-view")) return;');
   const shortcutDispatch = source.indexOf('if (k === "o") {', terminalGuard);
-  assert.ok(desktopGuard >= 0);
+  const settingsShortcut = source.indexOf('if (k === "," &&');
+  assert.ok(desktopGuard >= 0 && desktopGuard < settingsShortcut, "Ctrl+, inside a remote desktop belongs to the guest");
   assert.ok(terminalGuard > desktopGuard);
   assert.ok(shortcutDispatch > terminalGuard);
 });

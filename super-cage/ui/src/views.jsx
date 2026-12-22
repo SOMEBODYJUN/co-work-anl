@@ -94,6 +94,7 @@ export const RemoteView = forwardRef(function RemoteView(
     let disposed = false,
       resizeObserver,
       unwatchDensity,
+      fitTimer,
       reconnectTimer;
     // The stream outlives this pane: hiding it (or switching to a terminal)
     // keeps the stream when the server supports that, see display-session.mjs.
@@ -116,6 +117,8 @@ export const RemoteView = forwardRef(function RemoteView(
       resizeObserver = null;
       unwatchDensity?.();
       unwatchDensity = null;
+      clearTimeout(fitTimer);
+      session.preserveScale = false;
       session.info?.keys?.stop();
       displayResize.current = null;
       rfb.current = null;
@@ -127,16 +130,32 @@ export const RemoteView = forwardRef(function RemoteView(
         rfb.current = client;
         failures.current = 0;
         setConnection("connected");
+        const live = desktop && (desktopPath === "/chatgpt-desktop" || standalone);
         const resize = () => {
           if (disposed) return;
           const rect = container.getBoundingClientRect();
           const options = {
-            desktop, zoom: current.current.zoom, density: session.info.density,
+            desktop, standalone, live, zoom: current.current.zoom, density: session.info.density,
             pixelRatio: session.info.followScreen ? window.devicePixelRatio : undefined,
           };
+          const size = displayGeometry(rect, options);
           session.fitRatio = displayRatio(rect, options) ?? session.fitRatio;
+          if (live) {
+            clearTimeout(fitTimer);
+            session.fitTarget = size;
+            session.preserveScale = size && rect.width >= 320 && rect.height >= 240;
+            // Do not permanently crop a display that rejects the new size
+            // or never sends it. The next change gets another live preview.
+            if (session.preserveScale) fitTimer = setTimeout(() => {
+              session.preserveScale = false;
+              session.refit();
+            }, 1500);
+          }
           session.refit();
-          if (!standalone) session.sizeSync.update(displayGeometry(rect, options));
+          // noVNC can cache a box measurement on a previous frame's ACK
+          // before its ResizeObserver runs. Recheck after a warm attach too.
+          if (standalone) client._requestRemoteResize();
+          else session.sizeSync.update(size);
         };
         view.refresh = resize;
         // One size request queue per stream, so a short visit does not ask
@@ -150,7 +169,10 @@ export const RemoteView = forwardRef(function RemoteView(
               session.view?.refresh?.();
             }
           },
-          { onError: () => session.view?.sizeError(true), onSuccess: () => session.view?.sizeError(false) },
+          {
+            ...(live ? { live: true, delay: 100 } : {}),
+            onError: () => session.view?.sizeError(true), onSuccess: () => session.view?.sizeError(false),
+          },
         );
         displayResize.current = { update: resize, retry: () => session.sizeSync.retry() };
         resizeObserver = new ResizeObserver(resize);

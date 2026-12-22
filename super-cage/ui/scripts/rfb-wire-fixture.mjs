@@ -12,7 +12,9 @@ import { constants, inflateSync } from "node:zlib";
 // echoBinary: answer a client that offers the "binary" subprotocol with it,
 // as websockify does. Off, the server selects none, as Cage servers before
 // cage-display.v1 do; a browser then refuses a client that offered one.
-export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, resizePath, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
+// resizePath: an RFB-resizable display. A test may hold its reply in
+// onSetDesktopSize(size, apply) while the workbench continues to resize.
+export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, resizePath, onSetDesktopSize, incremental = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
   const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], pastedTexts: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
   stats.keysByPath = {};
   stats.resizes = [];
@@ -98,7 +100,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
     incrementalFrame.writeUInt16BE(24, 10);
     // A guest window: two halves of different colours. An empty desktop: one colour.
     const paint = (count) => {
-      if (frameSource) return frameSource(frame, { width, height, count, empty: Date.now() < emptyUntil });
+      if (frameSource) return frameSource(frame, { path, width, height, count, empty: Date.now() < emptyUntil });
       if (!control) return void frame.fill(count % 255, 16);
       const empty = Date.now() < emptyUntil;
       for (let y = 0; y < height; y++) {
@@ -115,7 +117,8 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
       send(payload, 8);
       socket.end();
     };
-    const resize = next => {
+    const resize = (next, target) => {
+      if (target && target !== path) return;
       ({ width, height } = next);
       const update = Buffer.alloc(16);
       update.writeUInt16BE(1, 2); update.writeUInt16BE(width, 8); update.writeUInt16BE(height, 10);
@@ -169,12 +172,13 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
             send(message); stats.frames++;
             return;
           }
-          if (path === resizePath && !fullFrame) {
+          if ((path === resizePath || incremental) && !fullFrame) {
             incrementalFrame.fill(stats.frames % 255, 16);
             send(incrementalFrame);
           } else {
-            paint(stats.frames);
-            send(frame);
+            // A frame source may supply its own encoded FramebufferUpdate.
+            const update = paint(stats.frames);
+            send(Buffer.isBuffer(update) ? update : frame);
             fullFrame = false;
           }
           stats.frames++;
@@ -198,7 +202,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         }
         if (!length) { socket.destroy(); return; }
         if (rfb.length < length) return;
-        if (type === 5) { stats.pointer = { x: rfb.readUInt16BE(2), y: rfb.readUInt16BE(4) }; stats.pointers.push({ ...stats.pointer, at: Date.now() }); }
+        if (type === 5) { stats.pointer = { x: rfb.readUInt16BE(2), y: rfb.readUInt16BE(4) }; stats.pointers.push({ ...stats.pointer, path, buttons: rfb[1], at: Date.now() }); }
         if (type === 3) { stats.requests.push({ incremental: Boolean(rfb[1]), at: Date.now() }); if (control || replay) asked = 1; }
         if (type === 4) {
           const key = { down: Boolean(rfb[1]), symbol: rfb.readUInt32BE(4) };
@@ -227,11 +231,15 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
           send(response);
         }
         if (type === 251 && path === resizePath) {
-          width = rfb.readUInt16BE(2);
-          height = rfb.readUInt16BE(4);
-          stats.resizes.push({ path, width, height });
-          extendedSize(1);
-          makeFrame();
+          const next = { path, width: rfb.readUInt16BE(2), height: rfb.readUInt16BE(4) };
+          stats.resizes.push(next);
+          const apply = () => {
+            ({ width, height } = next);
+            extendedSize(1);
+            makeFrame();
+          };
+          if (onSetDesktopSize) onSetDesktopSize(next, apply);
+          else apply();
         }
         rfb = rfb.subarray(length);
       }
@@ -286,7 +294,10 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
     sharedClipboard(value) { for (const write of sharedWriters) write(value); },
     terminalOutput(text) { for (const write of terminalWriters) write(text); },
     disconnectClipboard() { for (const socket of sharedSockets) socket.destroy(); },
-    resize(next) { size = next; for (const resize of displays) resize(next); },
+    resize(next, target) {
+      if (!target) size = next;
+      for (const resize of displays) resize(next, target);
+    },
     close: async () => {
       for (const socket of sockets) socket.destroy();
       server.closeAllConnections();

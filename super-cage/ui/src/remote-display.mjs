@@ -6,8 +6,19 @@
 // halves the pixels in each direction, but only on screens of density 2 or
 // more, where each guest pixel then covers exactly two by two screen pixels:
 // a whole-number enlargement keeps text sharp, a fractional one would blur it.
-function frameSize({ width, height }, { desktop = false, zoom = 1, density = 2, pixelRatio } = {}) {
-  if (width < (desktop ? 320 : 160) || height < 240) return null;
+function frameSize({ width, height }, { desktop = false, standalone = false, live = false, zoom = 1, density = 2, pixelRatio } = {}) {
+  if (!(width > 0 && height > 0)) return null;
+  // A short stacked pane still gets a fresh, reachable desktop. Only below
+  // the server's minimum, fit a proportionally larger workspace into it.
+  const expand = desktop && live ? Math.max(1, 320 / width, 240 / height) : 1;
+  if (expand === 1 && (width < (desktop ? 320 : 160) || height < 240)) return null;
+  // Firefox runs on a separate fixed-1x X server. SetDesktopSize takes
+  // framebuffer pixels, not host screen pixels. Use the same ratio for the
+  // request and the canvas, including when the pixel budget limits the size.
+  if (standalone) {
+    const ratio = Math.min(expand, 4096 / width, 4096 / height, Math.sqrt((3840 * 2160) / (width * height)));
+    return { width: Math.max(320, Math.floor(width * ratio)), height: Math.max(240, Math.floor(height * ratio)), ratio };
+  }
   const follow = pixelRatio > 0;
   const automatic = desktop && zoom === "auto" && !follow;
   const zoomFactor = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
@@ -20,10 +31,10 @@ function frameSize({ width, height }, { desktop = false, zoom = 1, density = 2, 
   }
   // Native Windows uses guest DPI; Linux follows the host screen density.
   // Only native automatic mode limits allocation to twelve million pixels.
-  const limit = Math.min(1, 8192 / (width * ratio), 8192 / (height * ratio),
-    automatic ? Math.sqrt(12_000_000 / (width * height * ratio * ratio)) : 1);
+  const limit = Math.min(expand, 8192 / (width * ratio), 8192 / (height * ratio),
+    automatic ? Math.sqrt(12_000_000 / (width * height * ratio * ratio)) : expand);
   // Chromium applies a density in steps of 1/64.
-  if (follow) scale = Math.round(Math.max(0.75, Math.min(4, ratio * limit * zoomFactor)) * 64) / 64;
+  if (follow) scale = Math.round(Math.max(0.75, Math.min(4, ratio * Math.min(limit, 1) * zoomFactor)) * 64) / 64;
   return {
     width: Math.max(desktop ? 320 : Math.ceil(160 * scale), Math.floor(width * ratio * limit)),
     height: Math.max(desktop ? 240 : Math.ceil(240 * scale), Math.floor(height * ratio * limit)),
@@ -49,18 +60,18 @@ export function displayRatio(box, options) {
 // canvasFit places a framebuffer of frameWidth x frameHeight in a box of CSS
 // pixels. The frame is drawn at its intended size, 1 / ratio CSS pixels per
 // framebuffer pixel, which is one screen pixel per framebuffer pixel for a
-// guest that follows the screen. A frame that does not fit, the previous size
-// while the guest is still resizing, is reduced uniformly: never stretched,
-// never distorted, and the rest of the box stays empty. pixelated marks a
+// guest that follows the screen. During a live resize the pane clips the old
+// frame at its lower and right edges. A fixed or unresponsive display falls
+// back to fitting the whole frame without distortion. pixelated marks a
 // whole-number enlargement, drawn without smoothing so that text stays sharp.
-export function canvasFit({ frameWidth, frameHeight, boxWidth, boxHeight, ratio, pixelRatio = 1 }) {
+export function canvasFit({ frameWidth, frameHeight, boxWidth, boxHeight, ratio, pixelRatio = 1, preserveScale = false }) {
   if (!(frameWidth > 0 && frameHeight > 0 && boxWidth > 0 && boxHeight > 0)) return null;
   const density = pixelRatio > 0 ? pixelRatio : 1;
   const preferred = ratio > 0 ? 1 / ratio : 1 / density;
   // One screen pixel of slack: the box itself is rarely a whole number.
   const fits = frameWidth * preferred * density <= boxWidth * density + 1 &&
     frameHeight * preferred * density <= boxHeight * density + 1;
-  const scale = fits ? preferred : Math.min(boxWidth / frameWidth, boxHeight / frameHeight);
+  const scale = preserveScale || fits ? preferred : Math.min(boxWidth / frameWidth, boxHeight / frameHeight);
   const screen = scale * density;
   const whole = Math.round(screen);
   const integral = whole >= 1 && Math.abs(screen - whole) < 1e-6;
@@ -94,16 +105,16 @@ export function watchPixelRatio(changed, view = window) {
 
 // Serialize guest changes: a slow old request must finish before the newest
 // size is applied. The first size goes out at once; after that a size is sent
-// once the box has kept it for delay, so a sidebar toggle or a split drag asks
-// the guest for one final size instead of every size on the way. Failed
-// changes get bounded retries even without another window resize. Disposing
-// never starts another request.
-export function displaySizeSync(resize, { onError = () => {}, onSuccess = () => {}, delay = 180 } = {}) {
-  let desired, applied = "", timer, busy = false, disposed = false, retries = 0;
+// once the box has kept it for delay. A live desktop instead takes the latest
+// size per interval so its layout keeps up with a long drag. Failed changes
+// get bounded retries even without another window resize.
+export function displaySizeSync(resize, { onError = () => {}, onSuccess = () => {}, delay = 180, live = false } = {}) {
+  let desired, applied = "", timer, retrying = false, busy = false, disposed = false, retries = 0;
   const key = (size) => size ? `${size.width}x${size.height}@${size.scale ?? ""}` : "";
   const schedule = (ms) => { clearTimeout(timer); timer = setTimeout(apply, ms); };
   async function apply() {
     timer = null;
+    retrying = false;
     if (disposed || busy || !desired || key(desired) === applied) return;
     const target = desired;
     let retryDelay;
@@ -123,7 +134,10 @@ export function displaySizeSync(resize, { onError = () => {}, onSuccess = () => 
       busy = false;
       if (!disposed) {
         if (key(desired) !== key(target)) schedule(delay);
-        else if (retryDelay !== undefined) schedule(retryDelay);
+        else if (retryDelay !== undefined) {
+          retrying = true;
+          schedule(retryDelay);
+        }
       }
     }
   }
@@ -135,7 +149,10 @@ export function displaySizeSync(resize, { onError = () => {}, onSuccess = () => 
       retries = 0;
       // A newer size replaces a pending one or a retry. A request in flight
       // schedules the newest size when it finishes.
-      if (!busy) schedule(first ? 0 : delay);
+      if (!busy && (!live || timer == null || retrying)) {
+        retrying = false;
+        schedule(first ? 0 : delay);
+      }
     },
     retry() { if (!disposed) { applied = ""; retries = 0; schedule(0); } },
     dispose() { disposed = true; clearTimeout(timer); },

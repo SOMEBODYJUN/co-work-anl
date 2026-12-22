@@ -11,17 +11,25 @@
   flex-direction: column;
   height: 100%;
   min-width: 0;
-  container-type: inline-size;
+  container-type: size;
 }
 .desktop-workspace[data-split="true"] {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: var(--desktop-tracks, minmax(0, 1fr) 10px minmax(0, 1fr));
+}
+.desktop-workspace[data-split="true"][data-stacked="true"] {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--desktop-tracks);
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
 }
 .desktop-workspace[hidden] { display: none; }
 .desktop-divider {
   display: grid;
   place-items: center;
+  min-width: 0;
+  min-height: 0;
   cursor: col-resize;
   touch-action: none;
   user-select: none;
@@ -29,15 +37,16 @@
 }
 .desktop-divider::after {
   content: "";
-  width: 2px;
+  width: 3px;
   height: 40px;
   background: var(--muted);
   border-radius: 2px;
 }
 .desktop-divider[aria-orientation="horizontal"] { cursor: row-resize; }
-.desktop-divider[aria-orientation="horizontal"]::after { width: 40px; height: 2px; }
+.desktop-divider[aria-orientation="horizontal"]::after { width: 40px; height: 3px; }
 .desktop-divider:is(:hover, :active, :focus-visible) { background: var(--clay-soft); }
 .desktop-divider:is(:hover, :active, :focus-visible)::after { background: var(--clay-ink); }
+.desktop-divider:focus-visible { outline-offset: -2px; }
 .desktop-workspace-host {
   height: 100%;
   min-width: 0;
@@ -45,6 +54,7 @@
 }
 .desktop-workspace-host[hidden] { display: none; }
 .desktop-surface-switcher {
+  container-type: inline-size;
   display: flex;
   flex: none;
   align-items: center;
@@ -93,13 +103,12 @@
   background: var(--clay-soft);
   color: var(--clay-ink);
 }
-@media (max-width: 38em) {
+@container (max-width: 38em) {
   .desktop-surface-switcher-label { display: none; }
   .desktop-surface-switcher-buttons button { padding-inline: 5px; }
   .desktop-surface-switcher-buttons button svg { display: none; }
 }
-@media (max-width: 30em) {
-  .desktop-surface-switcher { padding-inline: 6px; }
+@container (max-width: 26em) {
   .desktop-surface-switcher button { padding-inline: 7px; }
   .desktop-surface-switcher-buttons button svg { display: block; }
   .desktop-surface-switcher-buttons button span { display: none; }
@@ -113,6 +122,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--toolbar);
   color: var(--toolbar-ink);
+  user-select: none;
 }
 .desktop-app-panel {
   display: flex;
@@ -120,7 +130,7 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  container-type: inline-size;
+  container-type: size;
 }
 .desktop-app-panel[hidden] { display: none; }
 .desktop-panel-content {
@@ -133,6 +143,12 @@
   box-shadow: inset 0 -1px var(--clay-ink);
 }
 .desktop-app-panel .desktop-screen:has(> .desktop-empty) { overflow: auto; }
+/* Each framebuffer can still have the previous size during a live resize.
+   Neither its pixels nor scrollbars can extend into the adjoining pane. */
+.desktop-app-panel .desktop-screen:has(> .remote-view) {
+  min-width: 0;
+  overflow: hidden;
+}
 .desktop-workspace-commands > .browser-download-button { position: relative; }
 .desktop-workspace-tabs,
 .desktop-workspace-commands {
@@ -149,8 +165,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 32px;
+  min-height: 32px;
   padding: 2px 8px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
@@ -187,6 +203,9 @@
   display: grid;
   gap: 2px;
   min-width: 158px;
+  max-height: calc(100cqh - var(--workbench-header-height) - 8px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -198,7 +217,7 @@
 .desktop-workspace-more-items > label {
   justify-content: flex-start;
   padding: 4px 7px;
-  min-height: 28px;
+  min-height: 32px;
   white-space: nowrap;
 }
 .desktop-workspace-more-items > button {
@@ -225,9 +244,25 @@
     display: inline;
   }
 }
+@container (max-width: 24em) {
+  .desktop-workspace-commands > button.desktop-split-button span { display: none; }
+}
 @container (max-width: 22em) {
   .desktop-workspace-tabs button { padding-inline: 5px; }
   .desktop-workspace-tabs button span { display: none; }
+}
+@container (max-width: 20em) {
+  .desktop-workspace-bar { gap: 2px; padding-inline: 3px; }
+  .desktop-workspace-tabs button,
+  .desktop-workspace-commands > button,
+  .desktop-workspace-more > summary { min-width: 27px; padding-inline: 3px; }
+}
+@media (pointer: coarse) and (hover: none) {
+  .desktop-workspace-tabs button,
+  .desktop-workspace-commands > button,
+  .desktop-workspace-more > summary,
+  .desktop-workspace-more-items > button,
+  .desktop-surface-switcher button { min-height: 44px; }
 }
 .desktop-toolbar-reveal {
   position: absolute;

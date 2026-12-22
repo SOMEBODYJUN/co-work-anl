@@ -923,6 +923,8 @@
     color: var(--muted);
     font-size: var(--fs-caption);
     font-variant-numeric: tabular-nums;
+    min-width: 0;
+    container: workbench-status / inline-size;
   }
   .status-bar button {
     gap: 5px;
@@ -934,6 +936,7 @@
     color: inherit;
     font-size: var(--fs-caption);
     font-weight: 400;
+    min-width: 0;
   }
   .status-bar button:hover:not(:disabled) {
     background: var(--soft);
@@ -942,6 +945,19 @@
   .status-bar button > svg {
     width: 13px;
     height: 13px;
+    flex: none;
+  }
+  .status-bar .status-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .status-location {
+    max-width: 30%;
+  }
+  .status-timezone {
+    max-width: 22%;
   }
   .status-divider {
     width: 1px;
@@ -950,6 +966,7 @@
   }
   .status-spacer {
     flex: 1;
+    min-width: 0;
   }
   .status-latency,
   .status-clock {
@@ -980,6 +997,30 @@
   }
   .status-bar .audio-controls > button:last-child {
     padding: 0 6px;
+  }
+  @container workbench-status (max-width: 900px) {
+    .status-timezone > .status-label,
+    .status-restart > .status-label,
+    .status-stop > .status-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .status-bar .status-feedback { display: none; }
+  }
+  @container workbench-status (max-width: 600px) {
+    .status-location > .status-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .status-bar .status-divider,
+    .status-bar .status-latency { display: none; }
+  }
+  @container workbench-status (max-width: 360px) {
+    .status-bar .status-clock { display: none; }
   }
 
   /* ── Home ───────────────────────────────────────────────── */
@@ -1351,14 +1392,13 @@
 
   /* ── Narrow windows ─────────────────────────────────────── */
   @media (max-width: 1050px) {
-    :root {
+    .app {
       --sidebar-width: 17.7143rem;
     }
     .content-breadcrumb > button {
       max-width: 180px;
     }
-    .status-bar > .status-divider,
-    .status-bar > button:nth-of-type(3) {
+    .status-bar > .status-divider {
       display: none;
     }
     .welcome {
@@ -1375,7 +1415,7 @@
     }
   }
   @media (max-width: 720px) {
-    :root {
+    .app {
       --sidebar-width: 14.8571rem;
     }
     .workspace-sidebar {
@@ -1387,7 +1427,6 @@
     .content-breadcrumb > button {
       max-width: 145px;
     }
-    .status-bar > button:nth-of-type(2),
     .status-feedback,
     .status-feedback:has(.safety-checklist-link) {
       display: none;

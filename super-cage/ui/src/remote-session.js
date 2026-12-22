@@ -5,7 +5,7 @@ import { api } from "./api";
 import { runtimeSocketURL } from "./client-context.mjs";
 import { guestKeys } from "./guest-keys.mjs";
 import { installLocalCursorFallback } from "./remote-cursor.mjs";
-import { canvasFit } from "./remote-display.mjs";
+import { canvasFit, displayGeometry } from "./remote-display.mjs";
 import { cagePerf } from "./display-perf.mjs";
 import { createDisplaySessions, displayProtocols, uniformPixels } from "./display-session.mjs";
 
@@ -16,16 +16,20 @@ export function displayKey(desktop, desktopPath = "/claude-desktop") {
 function createHost() {
   const host = document.createElement("div");
   host.className = "remote-host";
+  host.style.minWidth = "0";
   return host;
 }
 
 // Places the canvas at its intended size in the top-left corner of the pane:
 // one screen pixel per framebuffer pixel when the guest follows the screen,
-// reduced uniformly only while an older, larger frame is still shown.
+// with the same scale for input and painting even during a divider drag.
 function installCanvasFit(client, session) {
   const display = client._display;
   const canvas = client._canvas;
   canvas.style.margin = "0";
+  // The noVNC screen is a flex container. A CSS-only shrink would leave
+  // absX/absY using a different scale from the drawn pixels.
+  canvas.style.flex = "none";
   client._screen.style.overflow = "hidden";
   display.autoscale = (boxWidth, boxHeight) => {
     // A detached pane measures nothing; keep the last placement.
@@ -37,9 +41,20 @@ function installCanvasFit(client, session) {
       canvas.style.height = "100%";
       return;
     }
+    // Firefox's _screenSize returns a capped RFB request. Fit against the
+    // actual CSS box even if it is larger or smaller than that request.
+    if (session.options.desktopPath === "/firefox") {
+      const box = client._screen.getBoundingClientRect();
+      boxWidth = box.width;
+      boxHeight = box.height;
+    }
+    const target = session.fitTarget;
+    if (target && target.width === display.width && target.height === display.height)
+      session.matchedFrame = true;
     const fit = canvasFit({
       frameWidth: display.width, frameHeight: display.height, boxWidth, boxHeight,
       ratio: session.fitRatio, pixelRatio: window.devicePixelRatio || 1,
+      preserveScale: Boolean(session.preserveScale && session.matchedFrame),
     });
     if (!fit) return;
     display._rescale(fit.scale);
@@ -140,10 +155,9 @@ function openRemote(session) {
         // pane instead of scaling down the entire original desktop.
         const screenSize = client._screenSize.bind(client);
         client._screenSize = () => {
-          const { w, h } = screenSize();
-          if (session.hidden || w < 320 || h < 240) return { w: client._fbWidth, h: client._fbHeight };
-          const scale = Math.min(1, 4096 / w, 4096 / h, Math.sqrt((3840 * 2160) / (w * h)));
-          return { w: Math.floor(w * scale), h: Math.floor(h * scale) };
+          const { w: width, h: height } = screenSize();
+          const size = !session.hidden && displayGeometry({ width, height }, { desktop, standalone: true, live: true });
+          return size ? { w: size.width, h: size.height } : { w: client._fbWidth, h: client._fbHeight };
         };
         client.resizeSession = true;
       }
