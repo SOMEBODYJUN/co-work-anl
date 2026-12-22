@@ -195,6 +195,7 @@
 
   /* ── Toast ──────────────────────────────────────────────── */
   .toast {
+    pointer-events: none;
     position: fixed;
     left: 50%;
     bottom: calc(var(--status-height) + 16px);
@@ -213,6 +214,9 @@
     line-height: 1.55;
     transform: translateX(-50%);
     animation: toast-in 180ms var(--ease-out);
+  }
+  .toast :is(button, a) {
+    pointer-events: auto;
   }
   .toast .toast-action {
     margin-left: 12px;

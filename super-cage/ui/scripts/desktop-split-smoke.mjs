@@ -92,13 +92,25 @@ async function until(predicate, reason) {
 
 const focusIn = id => page.waitForFunction(id =>
   document.activeElement?.closest(".remote-view")?.closest("#desktop-panel-" + id), id);
-async function clickEdge(canvas, path) {
+async function clickEdge(canvas, path, { underToast = false } = {}) {
   const { x, y, width, height } = await canvas.boundingBox();
   const point = { x: Math.floor(x + width - 12), y: Math.floor(y + height - 18) };
   const ratio = path === firefox ? 1 : dpr;
+  const hit = await canvas.evaluate((element, { x, y }) => {
+    const target = document.elementFromPoint(x, y);
+    const toast = document.querySelector("#split-test-toast")?.getBoundingClientRect();
+    return {
+      expected: target === element,
+      target: [target?.tagName, target?.className, target?.closest(".desktop-app-panel")?.id],
+      underToast: toast && x >= toast.left && x < toast.right && y >= toast.top && y < toast.bottom,
+    };
+  }, point);
+  const label = `${path} at (${point.x}, ${point.y}), hit ${JSON.stringify(hit.target)}`;
+  if (underToast) assert.ok(hit.underToast, `test point must overlap the notification: ${label}`);
   display.stats.pointers.length = 0;
   await page.mouse.click(point.x, point.y);
-  await until(() => display.stats.pointers.some(event => event.buttons & 1), "guest must receive the edge click");
+  assert.ok(hit.expected, `guest edge must be reachable: ${label}`);
+  await until(() => display.stats.pointers.some(event => event.buttons & 1), `guest must receive the edge click: ${label}`);
   const clicks = display.stats.pointers.filter(event => event.buttons & 1);
   assert.equal(clicks.length, 1);
   assert.equal(clicks[0].path, path);
@@ -151,7 +163,26 @@ try {
   await until(() => display.stats.keysByPath[firefox]?.some(key => !key.down && key.symbol === 0xffe1),
     "moving the divider must release Shift on the original guest");
   await page.keyboard.up("Shift");
-  await clickEdge(gpt, chatgpt);
+  // The first drag puts the bottom-right corner of ChatGPT under the
+  // workbench's transient notification. Reproduce that overlap even on
+  // slower hosts where the startup notification has already disappeared.
+  await page.locator(".app").evaluate(app => {
+    const toast = document.createElement("div");
+    toast.id = "split-test-toast";
+    toast.className = "toast";
+    toast.textContent = "声音格式不兼容";
+    const button = document.createElement("button");
+    button.className = "toast-action";
+    button.textContent = "查看提示";
+    button.onclick = () => button.remove();
+    toast.append(button);
+    app.append(toast);
+  });
+  const action = page.locator("#split-test-toast .toast-action");
+  await action.click();
+  assert.equal(await action.count(), 0, "a notification's action must still receive its own click");
+  await clickEdge(gpt, chatgpt, { underToast: true });
+  await page.locator("#split-test-toast").evaluate(toast => toast.remove());
   await dragBy(210);
   await focusIn("chatgpt");
   await clickEdge(ff, firefox);
