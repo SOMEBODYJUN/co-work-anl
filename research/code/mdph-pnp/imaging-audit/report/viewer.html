@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDPH-PnP ｜ 成像实验对照</title>
+<style>
+:root{--bg:#f3f5f4;--ink:#122d38;--muted:#516770;--line:#d7e1e0;--blue:#006d70;--pale:#def1ed;--gold:#af4c18;--roi:#76f8d3;--font:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font:14px/1.6 var(--font);color:var(--ink);font-variant-numeric:tabular-nums}main,header,footer{width:min(94%,1432px);margin:auto}header,nav,.flex,.top,.head,.legend,.tools,.panelhead,.seg,.name{display:flex;align-items:center;gap:12px}.top,.panelhead,.head,header,.tools,.legend{justify-content:space-between}header{min-height:65px;border-bottom:1px solid #baccc9}.brand{font-weight:750;letter-spacing:.03em;font-size:17px}.brand svg{width:33px;height:33px}.eyebrow{letter-spacing:.11em;font:600 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--blue)}nav a{padding:6px 0;color:var(--muted);font-size:13px;text-decoration:none}nav a:hover,a{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,43px);letter-spacing:-.045em;line-height:1.32}h2{font-size:21px;letter-spacing:-.015em}h3{font-size:16px}.top{padding:26px 0 20px;align-items:end;flex-wrap:wrap}.top p{color:var(--muted);margin-top:6px}.pills{display:flex;gap:8px;flex-wrap:wrap}.pills div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:116px}.pills b{display:block;font-size:23px;line-height:1.25}.pills small,.note,small{color:var(--muted);font-size:12px}button,select{font:inherit;color:var(--ink);background:#fff;cursor:pointer;border-radius:7px;border:1px solid var(--line);padding:6px 11px;min-height:34px;line-height:1.4}button:hover,select:hover{border-color:var(--blue);color:var(--blue)}:focus-visible{outline:3px solid #df8b3c;outline-offset:2px}button:disabled{opacity:.5;cursor:default}.tabs{display:flex;overflow:auto;gap:5px;scrollbar-width:thin;padding-bottom:11px}.tabs button{white-space:nowrap;flex:1 0 auto;padding:9px 10px;font-size:13px;font-weight:600;border-radius:7px}.tabs button.on,.seg .on{background:var(--ink);color:#fff;border-color:var(--ink)}.box{background:white;border:1px solid var(--line);border-radius:15px;padding:20px 24px;margin-bottom:17px}.head,.panelhead,.tools,.legend{flex-wrap:wrap}.head{margin-bottom:10px}#tag{margin-bottom:2px}.head .flex,.tools .flex,.panelhead .flex{flex-wrap:wrap;gap:8px}.head select{font-weight:600}.seg{gap:2px;padding:3px;background:#eef3f2;border-radius:8px}.seg button{min-height:28px;min-width:32px;border-radius:6px;padding:4px 10px;border:0;background:transparent;font-size:13px}.tools{font-size:13px;border-top:1px solid var(--line);padding:10px 0 7px;margin-top:13px}.inline{align-items:center;display:inline-flex;gap:6px}input{accent-color:var(--blue)}.scroll{overflow:auto;scrollbar-width:thin}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;min-width:950px;padding:3px 1px 6px}.cell{min-width:0}.cell .name{height:37px;justify-content:space-between;font-size:14px;font-weight:700;gap:4px}.cell .name select{font-weight:600;min-height:30px;font-size:13px;padding:3px;min-width:0;max-width:100%;flex:1}.letter{display:inline-grid;place-items:center;font:700 12px/1.3 ui-monospace,monospace;background:#e5ecea;border-radius:4px;width:20px;height:22px}.value{font-size:13px;height:31px;display:flex;align-items:center;color:var(--muted);white-space:nowrap}.value b{margin-right:5px;font-size:15px;color:var(--ink)}.hero .name,.hero b{color:var(--blue)}.hero .name{background:var(--pale);padding:0 8px;border-radius:6px}.cell canvas{width:100%;display:block;aspect-ratio:1;border-radius:5px;background:#132d39;image-rendering:pixelated}.cell canvas.view{cursor:crosshair;touch-action:none}.detail{margin-top:7px;position:relative}.detail>span{position:absolute;left:5px;top:5px;padding:1px 6px;color:#fff;background:#0d2635cf;font-size:11px;border-radius:4px;pointer-events:none}.key{font-size:12px;color:var(--muted);background:#edf2f1;border:1px solid #dbe6e3;padding:10px;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;gap:6px;border-radius:6px}.key strong{color:var(--ink);font-size:14px}.ramp{background:linear-gradient(90deg,#101e3f,#454585,#bd4279,#f97941,#ffda7b,#fff8d3);height:10px;border-radius:3px}.legend{font-size:12px;color:var(--muted);margin-top:9px;gap:6px}.notice{padding:9px 13px;background:#f0f7f6;font-size:13px;border-radius:6px;color:#28545a;line-height:1.7}.warn{color:var(--gold)}.dot{color:var(--blue)}.split{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}.panelhead{margin-bottom:14px}.side{padding:14px;border-radius:10px;background:#f4f7f6;color:var(--muted);font-size:13px}.side h3{color:var(--ink)}.side p{margin-top:8px}.side p+p{border-top:1px solid var(--line);padding-top:10px}.side svg{display:block;width:100%}.side .fit{height:auto}.side strong,.side b{color:var(--ink)}.chartkey{font-size:11px;display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap}.chartkey i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}table{border-spacing:0;width:100%;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:8px 9px;border-bottom:1px solid #e4ebea}th{font-size:12px;font-weight:600;color:var(--muted);background:#f3f7f6}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}th:first-child{background:#f3f7f6}tr.mark td{background:#e8f6f3;color:#075d60;font-weight:600}td.best{color:var(--blue);font-weight:700}.aux td{font-style:italic;color:var(--muted)}.rank{font:12px ui-monospace,monospace;color:#668082;display:inline-block;min-width:22px}.rankpick{min-height:23px;padding:2px 6px;font-size:11px;line-height:1.2;margin-left:3px}.rankpick.on{background:#284e5d;color:#fff}.footnote{margin-top:11px;font-size:12px;color:var(--muted)}.explain{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:10px;color:var(--muted);font-size:13px}.explain p{margin-top:4px}.explain h3{color:var(--ink)}footer{padding:4px 0 35px;font-size:12px;color:var(--muted)}details{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}summary{cursor:pointer;color:var(--blue);font-weight:600}details p{margin-top:8px}.probe{margin-top:10px}.banner{margin:8px 0 3px;color:var(--muted);font-size:13px}.banner b{color:var(--ink)}.muted{color:var(--muted)}.small{font-size:12px}.fit{width:100%;image-rendering:pixelated;margin-top:10px}#counts{white-space:nowrap}#download{font-size:12px}section{scroll-margin-top:14px}
+@media(max-width:1160px){.box{padding:16px}.split{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:22px}.top{padding:18px 0 14px}.grid{gap:7px}.pills div{padding:7px 12px}.pills b{font-size:19px}}
+@media(max-width:760px){.brand{font-size:15px}.brand svg{width:26px}nav{gap:10px}nav a{font-size:12px}header{min-height:54px}.brand span,.top .eyebrow{display:none}.top p{font-size:13px}.pills{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:5px}.pills div{min-width:0;padding:7px 8px}.pills b{font-size:17px}.pills small{font-size:11px}h2{font-size:18px}.box{padding:12px}.grid{min-width:1030px}.side,.explain{display:block}.explain>div+div{margin-top:16px}.top{gap:12px}.scroll{scroll-snap-type:x proximity}.cell{scroll-snap-align:start}.head,.panelhead{gap:9px}.head .flex{width:100%}.head select{max-width:100%}.tools .flex{gap:6px}.legend{line-height:1.5}.eyebrow{font-size:10px}#download{padding:4px 8px}nav a:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.box{break-inside:avoid}.grid{min-width:0}.scroll{overflow:visible}.tabs button:not(.on),nav,#download,.rankpick{display:none}.key{font-size:9px}.pills{display:none}body{font-size:11px}table,th{font-size:10px}th,td{padding:4px}.split{display:block}.cell .name,.value,.cell .name select{font-size:10px}.letter{display:none}}
+</style></head>
+<body>
+<header><div class="flex brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#0d3643"/><g stroke="#84ebcf" fill="none" stroke-width="1.6"><circle cx="17" cy="17" r="11"/><path d="M17 2v30M2 17h30"/><circle cx="17" cy="17" r="5"/></g></svg>MDPH-PnP <span class="eyebrow">/ IMAGING AUDIT</span></div><nav><a href="#viewer">图像</a><a href="#scores">排名</a><a href="#summary">汇总</a><a href="#protocol">读图说明</a></nav></header>
+<main>
+<div class="top"><div><h1>有限次调用，重建了什么？</h1><p>从相机去模糊到扇束 CT、雷达缺测恢复，在同一区域核对细节与误差。</p></div><div id="pills" class="pills"></div></div>
+<div id="tabs" class="tabs" aria-label="实验组"></div>
+<section id="viewer" class="box">
+<div class="head"><div><div id="tag" class="eyebrow"></div><h2 id="title"></h2></div><div class="flex"><label for="case" class="small muted">样本</label><select id="case"></select><span class="small muted">网络调用</span><div id="steps" class="seg"></div></div></div>
+<div id="notice" class="notice"></div>
+<div class="tools"><div class="flex"><span>同步放大</span><div class="seg" id="zoom"></div><button id="center">居中</button><span id="where" class="note"></span></div><div class="flex"><span class="note">点按或拖动任一整图定位</span><label class="inline"><input type="checkbox" id="error" checked>误差热图</label><label class="inline"><input type="checkbox" id="pixel" checked>最近邻放大</label></div></div>
+<div class="scroll" id="images"><div class="grid" id="grid"></div></div>
+<div class="legend"><span id="explain"></span><span>灰度窗固定为 [0, 1]　·　各列共用同一误差色标</span></div>
+<div class="banner" id="flag" aria-live="polite"></div>
+</section>
+<section id="scores" class="box">
+<div class="panelhead"><div><h2>同预算排名</h2><div class="note" id="counts"></div></div><div class="flex"><div class="seg" id="scope"></div><label class="inline"><span class="note">排序</span><select id="sort"></select></label><button id="download">导出本组 CSV ↓</button></div></div>
+<div class="split"><div style="min-width:0"><div class="scroll"><table id="rank"></table></div><p id="caption" class="footnote"></p></div><div class="side"><div><h3 id="chartname"></h3><div id="chart"></div><div id="chartkey" class="chartkey"></div></div><div id="reading"></div></div></div>
+</section>
+<section id="summary" class="box"><h2>放宽上限带来多少变化？</h2><p class="note">每组取最终预算，按测试样本等权平均。差值均为 MDPH 减去对应方法。点击实验名可切换图像。</p><div class="scroll" style="margin-top:12px"><table id="overview"></table></div><p class="footnote">PSNR 越高越好，实测 SAR 的 Gamma 损失越低越好。不同先验、尺寸或调用次数可能复用同一场景，不能把各行样本数相加作为独立样本量。</p></section>
+<section id="protocol" class="box"><h2>读图说明</h2><div class="explain">
+<div><h3>01 · 参考与误差</h3><p>去模糊使用 Levin 的清晰配对图，按核尺寸裁去边缘后计分。CT 以全角度滤波反投影（FBP）为代理参考，另用 13 个未输入视角核验投影误差。两组对 [0, 1] 裁剪后的输出计算 PSNR、SSIM，热图给出绝对灰度差。原始 RMSE 和越界比例保留裁剪前的信息。</p></div>
+<div><h3>02 · 雷达观测的边界</h3><p>雷达实测图没有无噪真值。每 16 列遮去中间 8 列，仅对缺带中央 4 列的留出观测计分。Gamma 损失为 I/Î − 1 − log(I/Î) 的均值，热图为绝对 dB 差。模拟组对强度做 4 × 4 均值再加入独立 Gamma 扰动，参考仍可能含斑点，按未经裁剪的归一化对数强度评估，峰值取 1。</p></div>
+<div><h3>03 · 有限预算</h3><p>每次去噪网络调用计一次 NFE，回退也占预算。中间结果沿用完整预算下的调度。灰度显示图与误差图各自从原始数组量化为 8 位，表内指标直接读取浮点实验记录。共享 CPU 计时只供复核。Restormer 是单次前向的专用去模糊对照，不同网络的调用成本不同。</p></div>
+<div><h3>04 · 比较范围</h3><p>MDPH 的松弛上限为 2.8，上限 2 版保留同一控制器。DRS 固定松弛系数，带回退的版本另行标明。AA5 使用最多五步 Anderson 历史。混合版的系数作用于组合更新。HQS 改变退火日程。各组未逐方法穷尽调参，排名仅覆盖本次实际运行的方法。</p></div>
+</div><details><summary>数据、模型与许可</summary>
+<p>去模糊数据由 Levin 等公开，使用 <a href="https://github.com/FWen/deblur-pmp/tree/master/Levin_data" target="_blank" rel="noopener">Levin_data</a> 的配对图。对观测作配准，按组选择中心裁块或保留原幅。模型来源包括 <a href="https://github.com/cszn/KAIR">KAIR</a> 和 <a href="https://github.com/swz30/Restormer">Restormer</a>。</p>
+<p>Alexander Meaney、Fernando Silva de Moura、Markus Juvonen、Samuli Siltanen，<a href="https://doi.org/10.5281/zenodo.8037380">HTC 2022</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。投影、降采样参考与重建图经节选、改编，依同一许可提供。</p>
+<p>实测 SAR 取自 <a href="https://github.com/quantau/SAR2SAR/tree/5abed5749a9aee00d1b8db5ea47a2cbe49c99513/SAR2SAR-GRD-test/test_data">SAR2SAR GRD 测试目录</a>，保留来源条款。等效视数 4.4 为假设值。实测与模拟分别使用不同位置的图块。</p></details></section>
+</main><footer>MDPH-PnP　／　成像对照实验　·　全部图像与表格可离线查看　·　仅供研究</footer>
+<script>
+"use strict";
+const groups=/*DATA*/;
+const $=id=>document.getElementById(id);
+const methods={adaptive:"MDPH",mdph:"MDPH",cap2:"上限 2","mdph@2":"上限 2",noguard:"MDPH 无回退","aa5-1.6":"AA5 · 1.6",aa5fixed:"AA5 · 1.6",aa5:"AA5 · 1",hybrid:"混合版",hybrid2:"混合上限 2","hybrid@2":"混合上限 2",hqs:"HQS",dpir:"HQS",restormer:"Restormer","diffpir-update":"DiffPIR 更新"};
+const label=m=>methods[m]||m.replace(/^drs/,"DRS ").replace(/^guard/,"回退 DRS ");
+const fields={psnr:["PSNR ↑"," dB",3],ssim:["SSIM ↑","",4],rmse_unclipped:["原始 RMSE ↓","",5],range_fraction:["越界率 ↓","%",2],held_rel:["留出投影 ↓","%",3],observed_rel:["输入投影 ↓","%",3],void_dice:["孔洞 Dice ↑","",4],gamma:["Gamma 损失 ↓","",6],mae_db:["MAE ↓"," dB",4],bias_db:["有符号偏差"," dB",4],center_psnr:["条带 PSNR ↑"," dB",3],rmse_db:["RMSE ↓"," dB",4],outside:["越界率 ↓","%",2]};
+function fmt(value,key,sign=false,short=false){
+ if(!Number.isFinite(value))return "—";
+ const [,unit,p]=fields[key],x=value*(unit==="%"?100:1);
+ return (sign&&x>0?"+":"")+x.toFixed(short?Math.max(p-1,2):p)+unit
+}
+const lower=k=>fields[k][0].includes("↓");
+const avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length;
+const col=(g)=>["sar","sim"].includes(g.kind)?["mdph","mdph@2","aa5fixed"]:["adaptive","cap2","aa5-1.6"];
+const opt=(names,sel,fn=x=>x)=>names.map(x=>`<option value="${x}" ${x===sel?"selected":""}>${fn(x)}</option>`).join("");
+function buttons(id,items,selected,onchange,fn=x=>x){
+ $(id).innerHTML=items.map(x=>`<button class="${x===selected?"on":""}" aria-pressed="${x===selected}">${fn(x)}</button>`).join("");
+ [...$(id).children].forEach((b,i)=>b.onclick=()=>onchange(items[i]))
+}
+function aggregate(group,nfe,scope,key){
+ const bins=new Map(),needed=scope?1:group.count;
+ for(const r of group.rows){
+  if(scope&&r.case!==scope)continue;
+  if(r.nfe!==nfe&&r.method!=="restormer")continue;
+  if(!bins.has(r.method))bins.set(r.method,[]);
+  bins.get(r.method).push(r)
+ }
+ const result=[];
+ for(const [method,list] of bins){
+  if(list.length!==needed)continue;
+  const out={method,nfe:list[0].nfe,rollback:list.reduce((s,r)=>s+r.rollback,0),high:list.some(r=>r.high==null)?null:list.reduce((s,r)=>s+r.high,0)};
+  for(const m of [...group.metrics,"ms"])out[m]=avg(list,m);
+  result.push(out)
+ }
+ return result.sort((a,b)=>(a.method==="restormer")-(b.method==="restormer")||(lower(key)?1:-1)*(a[key]-b[key]))
+}
+let g,c,name,nfe,md,cap,aa,sort,scope="整组",left,right,zoom=3,px=.5,py=.5,cache=[];
+function currentList(){return Object.keys(c.images).filter(k=>k.startsWith(nfe+":")||k==="1:restormer").map(k=>k.split(":")[1])}
+function selectGroup(i){
+ g=groups[i];[md,cap,aa]=col(g);sort=g.metrics[0];left=right=null;
+ buttons("tabs",groups.map((_,j)=>j),i,selectGroup,j=>groups[j].label);
+ $("tabs").scrollLeft=Math.max(0,$("tabs").children[i].offsetLeft-$("tabs").offsetLeft-40);
+ $("case").innerHTML=opt(Object.keys(g.cases),null);
+ $("case").onchange=()=>selectCase($("case").value);
+ $("sort").innerHTML=opt(g.metrics.filter(k=>k!=="bias_db"),sort,k=>fields[k][0]);
+ $("sort").onchange=()=>{sort=$("sort").value;rank()};
+ $("title").textContent=g.title;$("tag").textContent=g.tag;
+ selectCase($("case").value,true);
+}
+function selectCase(id,reset=false){
+ name=id;c=g.cases[id];px=py=.5;
+ if(reset||!c.steps.includes(nfe))nfe=c.steps.at(-1);
+ render()
+}
+function render(){
+ buttons("steps",c.steps,nfe,x=>{nfe=x;render()},x=>x+" 次");
+ const available=currentList(),first=(...v)=>v.find(m=>available.includes(m));
+ left=first(left,"drs2.5","drs2.2","guard2.5","guard2.2","drs1.8","drs1.6",...available);
+ right=first(right,"restormer","diffpir-update",aa,"aa5","hqs",...available);
+ const text={
+  motion:`${g.key==="low-lambda"?"扩展网格中四种方法均选中 λ = 3、σ = 0.025，省略上限 2 的同参数重复运行。":"配对清晰图用于评分。"}每边裁去 ${c.border} 像素，热图暗青色边框为未计分区。${available.includes("restormer")?"Restormer 仅运行一次，单列作跨模型对照。":""}${g.diff?"DiffPIR 更新复用 Google DDPM 权重，图表取种子 0。":""}`,
+  ct:"全角度 FBP 是同次扫描的代理参考。重建只输入 31 个视角，用另 13 个未输入视角核验。第二列为拟合圆盘初值，原始投影见排名旁。",
+  sar:"没有无噪真值。首列只显示评分条带中的留出观测，第二列只显示可见区域。暗青色表示未展示或不计分，损失越低越好。",
+  sim:"模拟组以 4 × 4 多视平均图为代理参考，加入独立 Gamma 斑点后遮去条带。PSNR 按全图归一化对数强度计算。"
+ };
+ $("notice").textContent=text[g.kind];
+ $("pills").innerHTML=[["当前图像",c.n+" × "+c.n],["本组评分样本",g.count],["同预算方法数",available.filter(m=>m!=="restormer").length]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("");
+ $("explain").textContent="整图 / 同步局部"+($("error").checked?" / 整图误差":"")+"　·　A、B 可切换方法"+(c.steps.length===1?"　·　此组仅保存终点图像":"");
+ gallery();rank()
+}
+const ramp=[[16,30,63],[69,69,133],[189,66,121],[249,121,65],[255,218,123],[255,248,211]];
+const heat=Array.from({length:256},(_,v)=>{let f=v/255*5,t=Math.min(4,Math.floor(f));return ramp[t].map((a,k)=>a+(ramp[t+1][k]-a)*(f-t))});
+function decode(raw,mask,error,w=c.n,h=c.n){
+ const src=atob(raw),msk=mask&&atob(mask),cn=document.createElement("canvas");cn.width=w;cn.height=h;
+ const ctx=cn.getContext("2d"),d=ctx.createImageData(w,h);
+ for(let j=0;j<src.length;j++){
+  const v=src.charCodeAt(j),rgb=msk&&!msk.charCodeAt(j)?[31,55,66]:error?heat[v]:[v,v,v];
+  d.data[4*j]=rgb[0];d.data[4*j+1]=rgb[1];d.data[4*j+2]=rgb[2];d.data[4*j+3]=255
+ }
+ ctx.putImageData(d,0,0);return cn
+}
+function keyBlock(){
+ return `<div class="key"><strong>${g.kind==="sar"?"留出绝对误差":"绝对误差"}</strong><div class="ramp"></div><div class="legend" style="margin:0"><span>0</span><span>≥ ${g.peak}${g.kind==="sar"?" dB":""}</span></div><div>越亮，差异越大</div></div>`
+}
+function setAB(id,m){
+ if(id==="A"){if(right===m)right=left;left=m}else{if(left===m)left=right;right=m}
+ gallery();rank()
+}
+function gallery(){
+ const available=currentList().sort((a,b)=>label(a).localeCompare(label(b))),real=g.kind==="sar",radar=real||g.kind==="sim";
+ const rows=g.rows.filter(r=>r.case===name&&(r.nfe===nfe||r.method==="restormer"));
+ const refname={motion:"清晰参考",ct:"全角度 FBP",sar:"留出观测",sim:"多视参考"}[g.kind];
+ const initial=radar?"缺测输入":g.kind==="ct"?"圆盘初值":"模糊观测";
+ const ids=["ref","start",left,right,cap,md],key=g.metrics[0],show=$("error").checked;
+ const selector=(slot,val)=>`<span class="letter">${slot}</span><select id="opt${slot}" aria-label="方法 ${slot}">${opt(available,val,m=>label(m)+(m==="restormer"?" · 1 次":""))}</select>`;
+ cache=[];$("grid").innerHTML=ids.map((id,i)=>{
+  const input=i===1,reference=i===0,rec=rows.find(r=>r.method===id),pair=c.images[input?"start":(id==="restormer"?1:nfe)+":"+id];
+  const pic=reference?decode(c.ref,real?c.mask:null):input&&radar?decode(c.observed,c.known):decode(pair[0]);
+  const err=!reference&&show&&decode(pair[1],c.mask,true);
+  cache.push({pic,err});
+  const heading=[refname,initial,selector("A",left),selector("B",right),"MDPH · 上限 2","MDPH · 上限 2.8"][i];
+  const val=reference?(real?"仅评分列":"图像参考"):input&&radar?"每 16 列遮 8 列":`<b>${fmt(input?c.base[key]:rec[key],key,false,true)}</b> ${real?"Gamma":"PSNR"}`;
+  const errorTag=input&&radar?"插值初值误差":"绝对误差";
+  return `<article class="cell ${i===5?"hero":""}"><div class="name">${heading}</div><div class="value">${val}</div><canvas class="view" tabindex="0" aria-label="${i<2?heading:label(id)}，用方向键平移放大区域"></canvas><div class="detail"><canvas class="crop"></canvas><span class="zoomtext"></span></div>${show?`<div class="detail">${reference?keyBlock():`<canvas class="err"></canvas><span>${errorTag}</span>`}</div>`:""}</article>`
+ }).join("");
+ for(const k of ["A","B"])$("opt"+k).onchange=e=>setAB(k,e.target.value);
+ [...$("grid").querySelectorAll(".cell")].forEach((node,i)=>{
+  const z=cache[i];z.view=node.querySelector(".view");z.crop=node.querySelector(".crop");z.errView=node.querySelector(".err");z.zoomText=node.querySelector(".zoomtext");
+  function move(e){const rect=z.view.getBoundingClientRect();px=(e.clientX-rect.left)/rect.width;py=(e.clientY-rect.top)/rect.height;draw()}
+  z.view.onpointerdown=e=>{z.view.setPointerCapture(e.pointerId);move(e)};
+  z.view.onpointermove=e=>{if(z.view.hasPointerCapture(e.pointerId))move(e)};
+  z.view.onkeydown=e=>{if(!e.key.startsWith("Arrow"))return;e.preventDefault();const d=(e.shiftKey?8:1)/c.n;px+=d*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));py+=d*((e.key==="ArrowDown")-(e.key==="ArrowUp"));draw()}
+ });
+ buttons("zoom",[2,3,4,6],zoom,v=>{zoom=v;gallery()},x=>x+"×");
+ draw();
+ const a=rows.find(r=>r.method===left),b=rows.find(r=>r.method===md),fixed=/^drs/.test(left);
+ const status=["diverged","nonfinite"].includes(a.status)?`<span class="warn">触发求解器停止条件（${a.status}）。</span>`:fixed?"本次未触发求解器发散停止条件。":"";
+ $("flag").innerHTML=`本图 MDPH 相对${radar?"插值初值":initial}的${real?" Gamma 损失":" PSNR"}变化为 <b>${fmt(b[key]-c.base[key],key,true)}</b>。A 列 ${label(left)} 相对同一基线变化为 <b>${fmt(a[key]-c.base[key],key,true)}</b>。${status}`+(radar&&show?"第二列底部显示插值初值的误差。":"")
+}
+function draw(){
+ const n=c.n,s=Math.round(n/zoom),clip=v=>Math.max(0,Math.min(n-s,Math.round(n*v-s/2))),x=clip(px),y=clip(py);
+ px=(x+s/2)/n;py=(y+s/2)/n;$("where").textContent=`左上 (${x}, ${y})　${s} × ${s} px`;
+ const paint=(cv,source,crop=false)=>{
+  const d=$("pixel").checked?(crop?s:c.n):512;if(cv.width!==d)cv.width=cv.height=d;cv.style.imageRendering=$("pixel").checked?"pixelated":"auto";
+  const ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=!$("pixel").checked;
+  if(crop)ctx.drawImage(source,x,y,s,s,0,0,d,d);else ctx.drawImage(source,0,0,d,d);return ctx
+ };
+ for(const it of cache){
+  const ctx=paint(it.view,it.pic);const ratio=it.view.width/n;ctx.lineWidth=Math.max(1,it.view.width/120);ctx.strokeStyle="#76f8d3";ctx.strokeRect(x*ratio,y*ratio,s*ratio,s*ratio);
+  paint(it.crop,it.pic,true);it.zoomText.textContent=zoom+"×";
+  if(it.err)paint(it.errView,it.err)
+ }
+}
+function rank(){
+ buttons("scope",["整组","当前图"],scope,x=>{scope=x;rank()});
+ const one=scope==="当前图",rows=aggregate(g,nfe,one?name:null,sort),qty=one?1:g.count;
+ const main=rows.find(r=>r.method===md),base=rows.find(r=>r.method===cap),a=rows.find(r=>r.method===aa),winner=rows[0];
+ $("counts").textContent=`${nfe} 次调用　·　${one?name:"共 "+qty+" 个测试样本，等权平均"}　·　${Object.keys(g.cases).length} 个样本可查图像`;
+ const pick=(m,k)=>`<button class="rankpick ${(k==="A"?left:right)===m?"on":""}" data-slot="${k}" data-method="${m}" aria-label="将 ${label(m)} 放入 ${k} 列">${k}</button>`;
+ const headers=["方法","图像",...g.metrics.map(k=>fields[k][0]),"回退","α > 2","耗时 ms"];
+ const normal=rows.filter(r=>r.method!=="restormer");
+ $("rank").innerHTML="<thead><tr>"+headers.map(k=>`<th>${k}</th>`).join("")+"</tr></thead><tbody>"+rows.map((r,i)=>{
+   const m=r.method,extra=m==="restormer";
+   const best=!extra&&r[sort]===winner[sort];
+   const place=normal.findIndex(z=>z[sort]===r[sort])+1;
+   return `<tr class="${extra?"aux":m===md?"mark":""}"><td><span class="rank">${extra?"—":place}</span>${label(m)}${extra?" · 1 次":""}</td><td>${currentList().includes(m)?pick(m,"A")+pick(m,"B"):"—"}</td>${g.metrics.map(k=>`<td class="${best&&sort===k?"best":""}">${fmt(r[k],k)}</td>`).join("")}<td>${extra?"—":r.rollback}</td><td>${r.high??"—"}</td><td>${Math.round(r.ms).toLocaleString("en-US")}</td></tr>`
+ }).join("")+"</tbody>";
+ $("rank").querySelectorAll("button").forEach(b=>b.onclick=()=>{setAB(b.dataset.slot,b.dataset.method);$("viewer").scrollIntoView({block:"start"})});
+ $("caption").textContent="回退和 α > 2 列为总次数。只统计已核查且被接受的单步松弛系数。耗时为累计毫秒的样本均值。"+(rows.some(r=>r.method==="restormer")?"斜体行不参与排名。":"")+" 表格横向滚动可查看全部指标。";
+ const since=(x,title)=>x?`<p>MDPH 相对 ${title} 的差值为 <b>${fmt(main[sort]-x[sort],sort,true)}</b>。</p>`:"";
+ let more="";
+ if(c.sino)more=`<p>当前试件的 31 × 140 输入投影，横轴为合并后的探测器，纵轴由 0° 到 90°。</p><div id="sino"></div>`;
+ if(g.diff){
+   const seeds=g.diff.filter(r=>r.nfe===nfe);
+   more=`<p>DiffPIR 更新使用 Google DDPM，未使用官方 FFHQ 权重。种子 ${seeds.map(r=>r.seed).join("、")} 的平均 PSNR 为 <b>${fmt(avg(seeds,"psnr"),"psnr")}</b>。排名仅取种子 0。</p>`
+ }
+ if(g.probe)more=`<p>另做方向性检查。在第二次调用处固定系数，缺带棋盘扰动幅度为 0.001 时，${g.probe.expanded}/${g.probe.n} 块扩张，距离比中位数为 ${g.probe.gain.toFixed(4)}。这一局部现象不能证明整条轨迹发散。</p>`;
+ $("reading").innerHTML=`<p>按 ${fields[sort][0]} 排序，<b>${label(winner.method)}</b> 取得 ${fmt(winner[sort],sort)}，MDPH 为 <b>${fmt(main[sort],sort)}</b>。</p>${since(base,"上限 2 版")}${since(a,"AA5 · 1.6")}${more}`;
+ if(c.sino){const cn=decode(c.sino,null,false,140,31);cn.className="fit";$("sino").append(cn)}
+ chart(one)
+}
+function chart(one){
+ const color=["#006f73","#ba561f","#4768a3","#9a4087"];
+ const methods=[...new Set([md,cap,left,right])].filter(m=>m!=="restormer");
+ const series=methods.map(m=>g.steps.map(k=>{const rs=g.rows.filter(r=>r.nfe===k&&r.method===m&&(!one||r.case===name));return {k,v:avg(rs,sort)}}).filter(p=>Number.isFinite(p.v)));
+ const values=series.flat().map(p=>p.v),low=Math.min(...values),top=Math.max(...values),dist=top-low||.0001;
+ const x=k=>74+(k-g.steps[0])/Math.max(1,g.steps.at(-1)-g.steps[0])*214,y=v=>143-(v-low)/dist*124;
+ const ticks=[0,.5,1].map(d=>`<path d="M74 ${143-124*d}H288" stroke="#cddad9"/><text x="68" y="${147-124*d}" text-anchor="end">${fmt(low+dist*d,sort,false,true).replace(" dB","")}</text>`).join("");
+ const letters=g.steps.map((k,i)=>g.steps.length<=10||i%2===1||k===1?`<text text-anchor="middle" x="${x(k)}" y="160">${k}</text>`:"").join("");
+ const lines=series.map((a,i)=>`<polyline points="${a.map(p=>x(p.k)+","+y(p.v)).join(" ")}" fill="none" stroke="${color[i]}" stroke-width="2" ${i===1?'stroke-dasharray="5 3"':""}/>${a.map(p=>`<circle cx="${x(p.k)}" cy="${y(p.v)}" r="${p.k===nfe?3.4:2}" fill="${color[i]}"><title>${label(methods[i])} · ${p.k} 次 · ${fmt(p.v,sort)}</title></circle>`).join("")}`).join("");
+ $("chartname").textContent=fields[sort][0]+" · 网络调用次数";
+ $("chart").innerHTML=`<svg viewBox="0 0 300 172" role="img" aria-label="不同调用次数下的指标走势" font-size="10" fill="#4b6370">${ticks}${letters}${lines}</svg>`;
+ $("chartkey").innerHTML=methods.map((m,i)=>`<span><i style="background:${color[i]}"></i>${label(m)}</span>`).join("")
+}
+function overview(){
+ const headers=["实验","样本","NFE","指标","MDPH","减上限 2","减 AA5 · 1.6","同预算最优","最优值"];
+ $("overview").innerHTML="<thead><tr>"+headers.map(k=>`<th>${k}</th>`).join("")+"</tr></thead><tbody>"+groups.map((group,index)=>{
+  const key=group.metrics[0],v=group.steps.at(-1),rs=aggregate(group,v,null,key),[m,b,a]=col(group),get=t=>rs.find(r=>r.method===t)?.[key],d=t=>fmt(get(m)-get(t),key,true);
+  return `<tr><td><button data-group="${index}">${group.label}</button></td><td>${group.count}</td><td>${v}</td><td>${fields[key][0]}</td><td>${fmt(get(m),key)}</td><td>${d(b)}</td><td>${d(a)}</td><td>${label(rs[0].method)}</td><td>${fmt(rs[0][key],key)}</td></tr>`
+ }).join("")+"</tbody>";
+ $("overview").querySelectorAll("button").forEach(b=>b.onclick=()=>{selectGroup(+b.dataset.group);$("tabs").scrollIntoView({block:"start"})})
+}
+$("download").onclick=()=>{
+ const columns=["case","method","nfe",...g.metrics,"rollback","high","ms","status","seed"];
+ const lines=[columns.join(","),...g.rows.map(r=>columns.map(k=>r[k]??"").join(","))];
+ const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="MDPH-"+g.key+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+};
+$("error").onchange=render;$("pixel").onchange=draw;$("center").onclick=()=>{px=py=.5;draw()};
+overview();selectGroup(0)
+</script></body></html>
