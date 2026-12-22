@@ -1,3 +1,9 @@
+# A 当前入口：流程梳理，研究暂停
+
+[WORKFLOW_MAP.md](research/A_rolling/WORKFLOW_MAP.md) 按当前源码展示逐篇研究、两席上下文、Review 定稿、落库、知识继承、重读与恢复的完整图和文件表。当前按用户要求先讨论流程，不自动继续旧的一轮验证或 2000 篇任务。
+
+---
+
 # 当前：后续任务已接收，工作区持续接续
 
 用户要求先理解并完整入库，留待之后执行。全部15工单、完整A/B指令、角色提示、教学、依赖和验收见 [下一阶段入口](plans/next_work_20261214/README.md)。先读 [CURRENT](plans/next_work_20261214/CURRENT.md) 和 [唯一活动任务表](plans/next_work_20261214/TASK_CLAIMS.csv)，再按 [Boss恢复入口](START-HERE.md) 接续。
