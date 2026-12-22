@@ -18,6 +18,8 @@ Main 在 Research 派发前已经在本轮根目录创建了 `run/research.md` c
 
 若 packet 提供 `input/k0_claims.json`，还要完整读取现有正式 Claim、`input/k0_claim_reports_manifest.json` 和 `input/k0_claim_history.json`。这些是已经存在的知识底座，不要把269条 semantic_records重新批量转换成另一套Claim；本篇应优先检索、补证、限定或修订已有 Claim。报告正文按当前问题和 Claim 的 report ID@版本按需回读，不要一次性加载全部报告。当前旧 Claim 没有类别链接时，不能据类别检索为空推断其不存在，必须按 Claim ID、报告 ID 和原文锚点回读。
 
+每个正式文章或综合 packet 若提供 `input/current_claims.json`，都必须完整读取它以及 `input/report_manifest.json`、`input/claim_history.json`。这些文件是本轮的当前知识底座；即使没有 `k0_claims` 文件，也必须把当前 Claim 纳入检索，明确本篇是支持、限定、修订、复用还是新建，不能把文章孤立成只保留 semantic 的结果。
+
 完整读本轮标题、正文和全部评论，恢复现实过程与结果。记录有研究价值内容及其类别；纯客套、重复和其他当前无价值内容可按实际范围合并说明。混合块分别处理。评论中独立经历、有效问题和反例可进入与正文不同的研究主题。
 
 ## 用分类找到旧知识并推进判断

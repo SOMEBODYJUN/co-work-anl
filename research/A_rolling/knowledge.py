@@ -508,6 +508,36 @@ def write_k0_claim_foundation(c,out):
         "reports":[dict(x) for x in records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version")],
     })
 
+def write_current_claim_snapshot(c,out):
+    """Expose the current Claim/report index to every formal round."""
+    out=Path(out)
+    claims=[]; report_map={}
+    for row in records(c,"SELECT * FROM current_claims ORDER BY id"):
+        item=dict(row)
+        item["categories"]=[x["category"] for x in records(
+            c,"SELECT category FROM claim_categories WHERE id=? AND version=? ORDER BY category",
+            (row["id"],row["version"]))]
+        item["report_ref"]=f"{row['report_id']}@{row['report_version']}"
+        claims.append(item)
+        report=version(c,"reports",item["report_ref"])
+        report_map[(report["id"],report["version"])] = report
+    history={
+        "claims":records(c,"SELECT id,version,title,summary,report_id,report_version,seq FROM claims ORDER BY id,version"),
+        "reports":records(c,"SELECT id,version,title,seq FROM reports ORDER BY id,version"),
+    }
+    manifest=[]
+    for report in report_map.values():
+        manifest.append({
+            "id":report["id"],"version":report["version"],
+            "report_ref":f"{report['id']}@{report['version']}",
+            "title":report["title"],
+            "claim_refs":[x["id"] for x in claims
+                           if x["report_id"]==report["id"] and x["report_version"]==report["version"]],
+        })
+    save(out/"input/current_claims.json",{"count":len(claims),"claims":claims})
+    save(out/"input/claim_history.json",history)
+    save(out/"input/report_manifest.json",{"current":manifest,"history":history["reports"]})
+
 def require_foundation_gate(c):
     """Block the real production K0 until its two-seat foundation review is accepted."""
     if c.execute("SELECT count(*) FROM sources WHERE kind='article'").fetchone()[0] < 1000:
@@ -612,6 +642,10 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
             (out/"input"/"reports"/f"{i:03d}.md").write_text(f"Report {ref}\n\n"+rr["body"],encoding="utf-8")
     save(out/"input"/"categories.json",categories(c))
     save(out/"input"/"categories_index.json",category_index(c))
+    # Every formal round needs the current Claim/report index. The old
+    # k0-only handoff exposed this context only once, so later seats could not
+    # perform the required revise/duplicate check against production Claims.
+    write_current_claim_snapshot(c,out)
     last_article=one(c,"SELECT seq,thread,handoff,changes FROM rounds WHERE kind='article' ORDER BY seq DESC LIMIT 1")
     if last_article:
         for key in ("handoff","changes"):last_article[key]=json.loads(last_article[key])

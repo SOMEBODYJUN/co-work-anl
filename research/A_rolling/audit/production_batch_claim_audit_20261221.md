@@ -35,6 +35,16 @@ K77–K83 的 `semantic_records` 均保留了源 block 和类别链接；没有�
 
 这个理由足以说明这些材料不能生成强 Claim，但不能把连续零 Claim 自动当作质量已经通过。现行 Claim 传承同时要求：已有 Claim 能表达新认识时应修订旧 ID；有范围、有条件的局部机制不要求先证明总体因果。K77、K78、K82 至少与现有 `C-000002`（组织者报道只能确认活动被安排，个人收益需要参与和结果链）存在候选复用关系，K80、K81 也包含可排序的条件机制。最近 7 轮没有把这些候选与 current Claim 做显式的 `revise_claim`/`duplicate` 对账，而是统一落成开放 `semantic`。这构成需要复核的**晋升覆盖缺口**，不是数据库损坏证据。
 
+## 已确认并修复的实现根因
+
+继续追代码后发现，缺口有一个明确的控制面原因：`prepare_round` 只在 K0 后的第一轮写入 `input/k0_claims.json`、报告清单和历史版本；从 K2 开始，正式文章 packet 没有稳定地写入 `current_claims.json`、`report_manifest.json`、`claim_history.json`。因此后续 Research/Review seat 在实际输入中看不到 current Claim，无法执行要求中的 `revise_claim`/`duplicate` 或按 Claim ID@版本定向回读。
+
+这里要区分“最早的架构缺口”和“这次未恢复的生产回归”：K2 是控制面缺口的首篇；K76 已经对 K1–K75 的 103 条 semantic 做过一次正式 Claim promotion，重新建立了 41 条 current Claim。因此不需要从 K2 重跑文章正文。K76 之后的第一篇正式文章 K77 又回到没有 current Claim 快照的 packet，K77 是本次连续零 Claim 的**首个未恢复轮**，K77–K83 是受影响的 7 轮。
+
+已修复为每个正式文章/综合轮都生成这三个 current Claim 控制文件，并让 Research/Review packet 在存在这些文件时强制完整读取。修复只影响后续新轮次，不改写 K77–K83 的历史判断；那 7 轮应从 K77 开始用一次新的 `prepare-promotion` 做针对性复核。
+
+修复验证：研究模块 33 项测试全部通过；用当前生产库做 K84 的只写控制面演练，下一篇正确解析为 `WE-BEEE5AC199` / `seq=84`，生成 `current_claims.count=41`，Research packet 明确要求读取 current Claim、报告清单和历史版本。
+
 ## 完整性与远端核对
 
 - `knowledge.py status`：`current_claims=41`、`semantic_records=379`、`observations=21`、`last_round=83`、`completed_articles=81`。

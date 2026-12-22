@@ -14,6 +14,8 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 
 若 packet 提供 `input/k0_claims.json`，在打开 `research.md` 前还必须完整读取现有 Claim、当前报告清单和历史版本清单。它们是14篇预调查接入时已经存在的正式观点底座；Review 检查 Research 是否正确使用、补证或限定它们，不把269条语义记录机械改造成一套新 Claim。报告正文只对实际相关的 Claim 按 ID@版本回读，不一次性加载全部报告。旧 Claim 没有类别链接时不得据类别检索空结果否定其存在，须按 Claim/Report ID 和原文回查。
 
+每个正式文章或综合 packet 若提供 `input/current_claims.json`，在打开 `research.md` 前还必须完整读取它以及 `input/report_manifest.json`、`input/claim_history.json`。Review 要把当前 Claim 当作本轮底座，逐条检查是否应支持、限定、修订、复用或新建；不能因为没有 `k0_claims` 文件而把已有 Claim 当作不可见，也不能把连续零 Claim 当作预设结果。
+
 对影响核心判断的历史关联和机制推导，亲自回读关键旧报告及底层原文，按需要补查类别、关键词、同作者、历史轮次和旧原件。继续挖深 Research 刚起头的重要问题，明确保留的认识和补充的证据。
 
 解释需要调整时，说清已知事实、原解释问题及修订后判断。缺少因果识别时保留有根据的条件化机制和行动含义；材料给出的结果及局部事实应完整保留。
