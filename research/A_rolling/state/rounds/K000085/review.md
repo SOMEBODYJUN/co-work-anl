@@ -47,7 +47,7 @@ Research 的实质判断与独立首读一致，但有两点需要在最终处�
 
 本轮仅有以下一个 semantic record，未提供 K0 record 文件，因此 `k0_record_ids` 为空，当前 Claim 和报告只作邻接核对：
 
-#### `gpa-core-course-improvement-opportunity-open`
+#### `85:gpa-core-course-improvement-opportunity-open`
 
 - **Disposition** `observation`。
 - **支持的事实**：机构微博以“最后刷绩点机会”“核心课程提分策略”和保研标签构造内容入口，正文仅重复标题并指向未采集的视频。[src:WE-BEEE5AC199#title:0001] [src:WE-BEEE5AC199#text:0001]
@@ -65,7 +65,7 @@ Research 的实质判断与独立首读一致，但有两点需要在最终处�
 
 ## 最终审计与交接
 
-- `promotion_audit` 覆盖唯一 semantic record，顺序与本轮处置一致。
+- `promotion_audit` 覆盖唯一 semantic record `85:gpa-core-course-improvement-opportunity-open`，顺序与本轮处置一致。
 - disposition 为 `observation`，没有足够证据新建或修订 Claim，也没有需要新报告、关系或正式 observation 的理由。
 - 两个 source blocks 均已引用，并明确它们属于同一文章，不增加样本或主体。
 - 已核对的当前 Claim 是 `C-000002@2`、`A-TRANSCRIPT-VERSIONS@3`、`B2-M@6`、`B1.3.5@4`、`LEGACY-MC03@3`、`LEGACY-MC06@3`。没有 K0 record，未虚构 K0 ID。
