@@ -14,9 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import knowledge  # noqa: E402
 
 CANONICAL = (
-    Path("RUN_A.md"), Path("research/knowledge_transfer/01_研究认知传承.md"), Path("research/A_rolling/START_WORK.md"),
-    Path("research/A_rolling/GRAPH.md"), Path("research/A_rolling/DATA_TOOLS.md"),
+    Path("RUN_A.md"),
+    Path("research/A_rolling/DATA_TOOLS.md"),
     Path("research/A_rolling/prompts/main_orchestrator.md"),
+    Path("research/A_rolling/prompts/common.md"),
+    Path("research/A_rolling/prompts/researcher.md"),
+    Path("research/A_rolling/prompts/reviewer.md"),
     Path("research/knowledge_transfer/06_现实推断操作.md"),
     Path("research/knowledge_transfer/07_Claim判断传承.md"),
     Path("research/A_rolling/cognition_packet.md"),
@@ -42,10 +45,8 @@ def main() -> int:
         connection.execute("BEGIN")
         status = knowledge.status(connection)
         latest = status["last_round"]
-        previous = knowledge.one(connection,"SELECT seq,kind,thread,handoff FROM rounds WHERE seq=?",(latest,))
-        if previous:
-            previous["handoff"]=json.loads(previous["handoff"])
-        index = knowledge.records(connection, "SELECT id,version,title,report_id,report_version FROM current_claims ORDER BY id")
+        previous = knowledge.one(connection,"SELECT seq,kind,thread FROM rounds WHERE seq=?",(latest,))
+        index = knowledge.records(connection, "SELECT id,version,title,summary,report_id,report_version FROM current_claims ORDER BY id")
         recent = knowledge.records(connection,"SELECT seq,kind,thread,changes FROM rounds ORDER BY seq DESC LIMIT 10")
         for row in recent:
             changes=json.loads(row.pop("changes"))
@@ -66,7 +67,7 @@ def main() -> int:
         "scope_rule": "This is a control-plane refresh; article/report bodies remain in SQLite and are read by ID on demand.",
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    parts=["# 本次 Main 必读材料", "组装不代表已读。先核接续范围、上轮交接和研究判断，再读下面的现行全文。", knowledge.dump(payload)]
+    parts=["# 本次 Main 必读材料", "组装不代表已读。先核接续范围、上轮已发布变更和研究判断，再读下面的现行全文。", knowledge.dump(payload)]
     for path in CANONICAL:
         parts.extend(["# "+str(path),(ROOT/path).read_text(encoding="utf-8")])
     reader.write_text("\n\n".join(parts),encoding="utf-8")

@@ -4,15 +4,15 @@ Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07
 
 ## 首读到交接
 
-启动时只在本轮根目录写 research.startup.json 并回报。正式续派后核对根目录 research.md 和 research.checkpoint.json。保留 marker 之前的原始前缀，在同一文件依次追加原文判断、对照旧知、研究与交接。只在结束时移走原有的 <!-- research-in-progress -->，在最后一行写唯一的 <!-- research-complete -->。草稿放 drafts/，packets/ 只读。
+首次实质任务按 first_read.md 把独立原读写入 research.first.md 后返回。再次续派后核对根目录 research.md 和 research.checkpoint.json。保留 marker 之前的原始前缀，检索日志由 read_ar 另存为 research.reads.jsonl。在同一文件依次追加原文判断、对照旧知、研究与交接。只在结束时移走原有的 <!-- research-in-progress -->，在最后一行写唯一的 <!-- research-complete -->。草稿放 drafts/，packets/ 只读。
 
-独立首读先写入本篇值得成立的最强候选、最危险的误判及会改变行动的关键事实，然后再读交接与索引。列出实际搜索与打开的版本和底层证据，把旧判断、净增量、仍成立的竞争解释分清。若建议维持开放，先试写足够窄的正面判断，再解释它为什么已被覆盖或仍缺哪个不可替代的环节。不要用最终结果未知抹去过程发现。
+独立首读先写入本篇值得成立的最强候选、最危险的误判及会改变行动的关键事实，先查全库原件形成独立判断，续派后再读现行知识索引。列出实际搜索与打开的版本和底层证据，把旧判断、净增量、仍成立的竞争解释分清。若建议维持开放，先试写足够窄的正面判断，再解释它为什么已被覆盖或仍缺哪个不可替代的环节。不要用最终结果未知抹去过程发现。
 
 ## 接续与完整阅读
 
-读取 input/previous.json 中上一轮的研究交接、复核纠偏与真实知识变化，需要时打开 input/previous/ 的全文。若上一轮是专题综合，再从 input/last_article.json 和 round N 接回文章线索。读取当前分类词典，带着具体问题进入材料。专题综合按 synthesis.md 指定的研究对象与顺序开展。
+按索引核对已发布成果，不打开旧轮文件。读取当前分类词典，带着具体问题进入材料。专题综合按 synthesis.md 指定的研究对象与顺序开展。
 
-若 packet 提供 `input/k0_semantic_records.json`，这是 K0 后首轮的强制基线：在形成本篇判断前完整读取全部记录，连同 `evidence_status`、原文锚点、类别链接和开放状态一起读。不能把“未独立核实”改写为“没有发生”，也不能把开放记录改写成定论；在 `research.md` 中列出实际使用的 K0 `record_id` 及其如何被本篇支持、限制或修订。
+若 packet 提供 `input/k0_semantic_records.json`，这是 K0 后首轮的强制基线：首读后、形成跨篇判断前完整读取全部记录，连同 `evidence_status`、原文锚点、类别链接和开放状态一起读。不能把“未独立核实”改写为“没有发生”，也不能把开放记录改写成定论；在 `research.md` 中列出实际使用的 K0 `record_id` 及其如何被本篇支持、限制或修订。
 
 若 packet 提供 `input/k0_claims.json`，还要完整读取现有正式 Claim、`input/k0_claim_reports_manifest.json` 和 `input/k0_claim_history.json`。这些是已经存在的知识底座，不要把269条 semantic_records重新批量转换成另一套Claim；本篇应优先检索、补证、限定或修订已有 Claim。报告正文按当前问题和 Claim 的 report ID@版本按需回读，不要一次性加载全部报告。当前旧 Claim 没有类别链接时，不能据类别检索为空推断其不存在，必须按 Claim ID、报告 ID 和原文锚点回读。
 
@@ -25,9 +25,9 @@ Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07
 按实际关联使用查询工具：
 
 - search --category 实际类别ID --scope claim / observation / semantic：找同类观点、观察和预调查保留的研究发现；
-- search 关键词 --scope claim / report / legacy / source / semantic：补找未分类旧知识和原件；
+- search 关键词 --scope claim / report /  source / semantic：补找未分类旧知识和原件；
 - search 实际作者标识 --scope author：找同作者跨帖，再打开 thread 核实具体经历和事件；
-- claim、report、trace、block、thread、round：回读完整论证、上下文和底层原文。
+- claim、report、trace、block、thread：回读完整论证、上下文和底层原文。
 
 把本篇事实和旧认识放在可比较的条件下研究。相同人物或同一事件的不同叙述联合还原；不同结局要找出改变结果的条件和过程；表面相似但项目、年份或关卡不同，说明哪些可以比较。新类别用真实信息类型、边界、例证和用途定义，来源性质与因果强度在具体论证中表达。
 
@@ -37,7 +37,7 @@ Claim 或报告写作涉及知识判断时，先完整阅读 packet 内联的 07
 
 research.md 保存完整阅读处置、主要研究、动态分类、实际检索比较、建议的知识变化与下轮交接。关键依据用 [src:块ID] 与 [report:报告ID@数字版本]。
 
-为值得新建或修订的认识撰写充分展开的论文草稿，保存 drafts/ 并在 research.md 指明。修订时继承仍有效的旧论据，解释新增证据改变了什么。报告结构由问题决定。若需要专题综合，提出具体问题和选定的报告版本。
+报告以读者需要决定的实际问题开篇。用各自有锚点的过程解释判断怎样推得，哪些结果无法由同一解释涵盖，何种条件让建议反转。再遇到佐证时指出它能补强哪一段，若改变了适用条件则发展原论证。为值得新建或修订的认识撰写充分展开的论文草稿，保存 drafts/ 并在 research.md 指明。修订时继承仍有效的旧论据，解释新增证据改变了什么。报告结构由问题决定。若需要专题综合，提出具体问题和选定的报告版本。
 
 ## 本轮必须完成的候选审查
 

@@ -22,7 +22,7 @@ CONTROL_NAMES = {
     "categories.json", "categories_index.json", "previous.json", "last_article.json",
     "pilot_previous.json", "k0_semantic_records.json", "k0_claims.json",
     "k0_claim_reports_manifest.json", "k0_claim_history.json",
-    "semantic_records.json", "current_claims.json", "claim_history.json",
+    "semantic_records.json", "semantic_index.json", "current_claims.json", "claim_history.json",
     "report_manifest.json", "validation_boundary.json",
 }
 CONTROL_INLINE_LIMIT = 8192
@@ -205,14 +205,11 @@ def _commands(module_root: Path, repo: Path, run: Path, db: Path, inputs: dict) 
     for ref in inputs.get("reports", []):
         lines.append('python3 "$AR_TOOL" --db "$AR_DB" report ' + shlex.quote(str(ref)) + ' --format markdown')
         lines.append('python3 "$AR_TOOL" --db "$AR_DB" trace ' + shlex.quote(str(ref)))
-    base = inputs.get("base")
-    if isinstance(base, int) and base >= 0:
-        lines.append(f'python3 "$AR_TOOL" --db "$AR_DB" round {base}')
     lines.extend([
         "```",
         "上面的查询命令是可用入口，按研究需要选择执行；已读完整 thread.md 时无需再用 thread 命令重复载入同一全文。实质检索要用材料产生的具体问题、关键词与实际类别 ID。",
-        "search 支持 --scope claim/report/observation/semantic/source/author/legacy、--category、--limit、--offset。",
-        "从真实结果取 ID 后，用 claim、observation、semantic（可带 --seq）、report、trace、block、thread、round 或 legacy 回读完整对象；不要把搜索片段当全文。",
+        "search 支持 --scope claim/report/observation/semantic/source/author、--category、--limit、--offset。",
+        "从真实结果取 ID 后，用 claim、observation、semantic（可带 --seq）、report、trace、block、thread 回读完整对象；不要把搜索片段当全文。",
         f"工具与 decision.json 的完整约定：{module_root / 'DATA_TOOLS.md'}。",
         "Research 与 Review 只查询已提交知识并写本轮交付；提交入库由 Main 完成。",
     ])
@@ -272,17 +269,19 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         prompt_paths.append(module_root / "prompts/synthesis.md")
     cognition = module_root / "cognition_packet.md"
     guide = module_root / "context/RESEARCH_GUIDE.md"
+    archived_stage = stage in {"pilot","promotion"}
     archive_index = module_root / "context/ARCHIVE_INDEX.md"
     archive_manifest = module_root / "context/archives_manifest.json"
     reality_transfer = repo / REALITY_TRANSFER
     claim_transfer = repo / CLAIM_TRANSFER
-    required = prompt_paths + [cognition, guide, archive_index, archive_manifest,
+    required = prompt_paths + [cognition, guide,
                                reality_transfer, claim_transfer,
                                module_root / "knowledge.py", module_root / "DATA_TOOLS.md"]
+    if archived_stage:required.extend([archive_index,archive_manifest])
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError("Missing packet sources: " + ", ".join(missing))
-    archive_data = json.loads(read_text(archive_manifest))
+    archive_data = json.loads(read_text(archive_manifest)) if archived_stage else {"archives":[]}
     archive_records = []
     for entry in archive_data["archives"]:
         path = resolve_path(repo, Path(entry["path"]))
@@ -296,12 +295,15 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         archive_records.append(record)
 
     input_files = list(iter_input_files(run))
+    if not archived_stage:
+        # Also isolate moved older preparations whose input tree included raw drafts.
+        input_files=[p for p in input_files if "previous" not in p.relative_to(run / "input").parts]
     input_records = _inventory(repo, run, input_files)
     control_files = [p for p in input_files if p.parent == run / "input" and p.name in CONTROL_NAMES]
     control_records = _inventory(repo, run, control_files)
     for record in control_records:
         record["inline"] = record["bytes"] <= CONTROL_INLINE_LIMIT
-        if inputs.get("kind") in {"article","revisit"} and role == "review":
+        if not archived_stage or role == "review" and inputs.get("kind") in {"article","revisit"}:
             record["inline"] = False
     current_sources = [p for p in input_files if p.name in {"thread.md", "thread.json"}
                        and "previous" not in p.relative_to(run / "input").parts]
@@ -310,6 +312,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     # Sequential pilot handoffs may keep copied predecessors at run/previous.
     external_previous = sorted(p for p in (run / "previous").rglob("*")
                                if p.is_file() and not any(part.startswith(".") for part in p.relative_to(run).parts))
+    if not archived_stage:external_previous=[]
     previous_files.extend(external_previous)
     previous_records = _inventory(repo, run, previous_files)
     if not input_files:
@@ -317,7 +320,21 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
 
     k0_snapshot = run / "input/k0_semantic_records.json"
     k0_claims = run / "input/k0_claims.json"
-    if role == "review":
+    article=stage=="formal" and inputs.get("kind") in {"article","revisit"}
+    if article:
+        required_reading=[
+            "1. 两席先独立通读 input.json、标题、正文和全部评论，按 first_read.md 留下首读后返回。此文件供续派使用。",
+            "2. 续派后必须在形成判断前打开并完整读取当前观点 input/current_claims.json、input/report_manifest.json、input/claim_history.json 和 input/categories_index.json。明确判断本轮是修订、复用还是新增。报告正文按问题回读。",
+            "3. 用 input/semantic_index.json 看各类与未分类线索，按问题查 semantic 全记录及原件。用日常说法、行动和相反结果在 source 全库找例，不能只查已处理文章。仅按已发布版本与原始证据核对。不要打开任何历史工作包、旧稿、旧决定或审计。",
+        ]
+        if k0_snapshot.is_file():
+            required_reading.append("K0 后首轮须完整读取 input/k0_semantic_records.json、input/k0_claims.json 和两份 K0 报告及版本索引。")
+        if inputs.get("kind")=="revisit":
+            required_reading.append("复读原文时独立重做，原序号仅供去重及标明本轮新判断对应的来源。")
+        if role=="review":
+            required_reading.append("独立搜证与判断写入 review.md 后才打开本轮 research.md 和 drafts/。核对各版本、原件和推断，定稿。")
+        required_reading.append("本轮实际查询使用下面的带日志入口。区分工具返回的候选、亲读的证据及采用理由。")
+    elif role == "review":
         required_reading = [
             "1. 读本轮共同提示词、角色提示词、06 现实推断操作和 07 Claim 判断传承，理解研究目的与实际操作。",
             "2. 先独立通读 input.json、全部当前原文及已采集评论，在 review.md 留下首读理解；清单不是摘要，须打开完整文件。此步骤完成前不得打开本轮 research.md 或 drafts/。",
@@ -365,19 +382,15 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         ])
     versions = [{"path": str(path), "sha256": sha256_bytes((repo/path).read_bytes())}
                 for path in (REALITY_TRANSFER, CLAIM_TRANSFER)]
-    if stage == "formal" and inputs.get("kind") in ("article", "revisit"):
-        required_reading.insert(1, "每席首读阶段只看本包方法、input.json 和原文全串。先落盘独立理解，随后读索引、交接和旧知识。复读时先独立形成候选再对照 revisit_of 对应的旧轮，不能把同一帖当成新增的独立样本。")
-        if role == "review":
-            required_reading.insert(2, "首次任务到独立首读落盘和回报为止。Main 读过首读记录、续派同一席后才执行索引和互审步骤。")
-    sections = [
+    header = [
         "# A Rolling context packet", "",
         "本文件是独立新会话的入口；不依赖父会话记忆。组装器仅确定性读取与哈希文件，不调用模型或执行研究。",
         "移动交付目录或更换数据库后重新生成 packet；以下路径均由本次实际位置计算。", "",
         "## Role and stage", f"role: {role}", f"stage: {stage}",
         f"phase: {inputs.get('phase', 'standard')}", f"repo: {repo}", f"run: {run}",
         f"database: {db}", f"input.json: {input_path}", f"packet output: {out}", "",
-        "## Required reading order",
-        *required_reading, "",
+    ]
+    teaching = [
         "## Claim judgment transfer (mandatory shared contract)", read_text(claim_transfer), "",
         "## Reality inference operation (mandatory shared contract)", read_text(reality_transfer), "",
         "## 本席传承版本", json.dumps(versions, ensure_ascii=False),
@@ -387,6 +400,30 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "## A rolling cognition entry", read_text(cognition), "",
         "## Shared research guide", read_text(guide),
     ]
+    sections = [*header, "## Required reading order", *required_reading, "", *teaching]
+    first_read=None
+    if article:
+        # Use the same live teaching texts, without predecessor conclusions, tool
+        # results, filenames under drafts/ or metadata about the other reader.
+        first_read=[*header,
+            "## 独立首读",
+            "本次读方法、input.json 与原文全串，再到 source 查关联原件。文末有本阶段写入与返回位置。后续步骤等 Main 续派。",
+            *teaching,
+            "## 本次独立任务",
+            f"完整读取 {input_path} 和 {run / 'input/thread.md'}，必要时核对 {run / 'input/thread.json'}。",
+            "写下原文直接支持什么、由此能提出哪个可被其他经历支持或推翻的判断、准备查谁做过什么及何种相反经历。不要提前裁定知识处置。",
+            f"先用文末 read_ar 在 source 找正反经历，读 block、thread，写出自己的跨篇推断。首读另存到 {run / (role+'.first.md')} 后立即返回。此时不打开旧知识、另一席文件或续派包。续派后将首读原文保留在 {role}.md 中。"
+        ]
+        lookup=["", "## 本席实际查询入口",
+            "每次新 shell 先执行这两行。实际检索和原文回读用本席 read_ar 命令。日志仅记录工具返回，不代表已经阅读。",
+            "```sh",
+            f"cd {shlex.quote(str(repo))}",
+            "read_ar() { python3 "+shlex.quote(str(module_root/'knowledge.py'))+" --db "+shlex.quote(str(db))+" --read-log "+shlex.quote(str(run/(role+'.reads.jsonl')))+' "$@"; }',
+            "```",
+            "如 read_ar search '词甲|同义词' --scope source --also '动作一|动作二'。组间在同一块内取交集，漏跨块内容时拆查、追完整串。用 read_ar block 块ID、read_ar report ID@版本 等定向回读。"]
+
+        first_read.extend(lookup)
+        sections.extend(lookup)
     if stage == "synthesis":
         sections.extend(["", "## Synthesis prompt overlay", read_text(prompt_paths[-1]),
                          "本轮完整原件是选定报告版本及其底层证据；按专题问题工作，不虚构新文章输入。"])
@@ -418,15 +455,11 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                          "以下上一轮 decision、handoff 和论文是历史证据，只能用于回查，不能决定本轮的 disposition、Claim 数量或结论。必须重新判断。",
                          "上一轮实际研究、复核及论文文件："])
         sections.extend(f"- {path}" for path in previous_files)
-    else:
-        sections.append("上一轮文件如由控制文件的相对路径指定，按相对 run 的实际入口读取；初始轮可能没有上一轮。")
-    sections.extend(["", "## Input file inventory", "```json",
-                     json.dumps(input_records, ensure_ascii=False, indent=2), "```", "",
-                     "## Shared archives available on demand",
-                     f"归档导航（按问题选读）：{archive_index}",
-                     f"逐字恢复及 SHA-256 证据：{archive_manifest}",
-                     "按 ARCHIVE_INDEX 使用包内现存历史全文与导航，按具体研究问题选读。",
-                     "归档保留原文措辞与历史路径，具体可读映射以 ARCHIVE_INDEX.md 为准。", "",
+
+    sections.extend(["", "## Input file inventory", "```json", json.dumps(input_records, ensure_ascii=False, indent=2), "```", ""])
+    if archived_stage:
+        sections.extend([f"归档导航：{archive_index}",f"历史来源：{archive_manifest}"])
+    sections.extend(["",
                      "## Output contract",
                      f"本轮根目录：{run}",
                      f"Research 输出必须写入：{run / 'research.md'}；需要的论文草稿只能置于 {run / 'drafts'}。",
@@ -453,6 +486,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                          "```json", json.dumps(deferred, ensure_ascii=False, indent=2), "```"])
 
     out.mkdir(parents=True, exist_ok=True)
+    if first_read is not None:
+        (out/"first_read.md").write_text("\n".join(first_read)+"\n",encoding="utf-8")
     packet = out / "context.md"
     packet.write_text("\n".join(sections) + "\n", encoding="utf-8")
     cognition_records = []
@@ -461,6 +496,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
                                 (cognition, "entry", True), (guide, "core_guide", True),
                                 (archive_index, "archive_navigation", False),
                                 (archive_manifest, "archive_provenance", False)):
+        if not archived_stage and not inline:continue
         record = file_record(repo, path)
         record.update({"layer": layer, "inline": inline})
         cognition_records.append(record)
@@ -483,6 +519,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "research_transfer_guard": transfer_guard,
         "inline_transfer_versions": versions,
     }
+    if first_read is not None:
+        result["first_read"]=file_record(repo,out/"first_read.md")
     (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
 

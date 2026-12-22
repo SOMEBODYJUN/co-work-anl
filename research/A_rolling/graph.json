@@ -162,7 +162,18 @@
         "optional": [
           "drafts/*.md"
         ],
-        "fork_turns": "none"
+        "fork_turns": "none",
+        "article_order": [
+          "first_read.md",
+          "research.first.md",
+          "same seat followup: context.md",
+          "independent source and knowledge retrieval",
+          "deliver"
+        ],
+        "article_evidence": [
+          "research.first.md",
+          "research.reads.jsonl"
+        ]
       },
       {
         "id": "review",
@@ -192,7 +203,34 @@
         "optional": [
           "reports/*.md"
         ],
-        "fork_turns": "none"
+        "fork_turns": "none",
+        "article_order": [
+          "first_read.md",
+          "review.first.md",
+          "same seat followup: context.md",
+          "independent source and knowledge retrieval",
+          "read research and drafts",
+          "deliver"
+        ],
+        "article_evidence": [
+          "review.first.md",
+          "review.reads.jsonl"
+        ]
+      },
+      {
+        "id": "main_review",
+        "kind": "main",
+        "reads": [
+          "originals",
+          "independent readings",
+          "retrieved evidence",
+          "old and proposed reports",
+          "decision.json"
+        ],
+        "produces": [
+          "main_review.md",
+          "dispatch.jsonl"
+        ]
       },
       {
         "id": "publish",
@@ -230,7 +268,12 @@
       ],
       [
         "review",
-        "publish"
+        "main_review"
+      ],
+      [
+        "main_review",
+        "publish",
+        "substantive review and current authorization"
       ],
       [
         "publish",

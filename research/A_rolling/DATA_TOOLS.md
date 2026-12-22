@@ -4,7 +4,7 @@
 
 ## 复读与索引
 
-生产 status.reading_progress.next_revisit 存在时，prepare-round 自动取原轮完整串，input.kind 为 revisit、revisit_of 为原 K 序号，使用 formal packet。原文、旧决定与旧版本不改。正式文章计数不增，复读与新文章均计入本计划十篇重读节奏。首次阅读后用 round 原序号回看旧稿。同源材料只算一次，新的记录写清更正或净增量。
+生产 status.reading_progress.next_revisit 存在时，prepare-round 自动取原轮完整串，input.kind 为 revisit、revisit_of 为原 K 序号，使用 formal packet。原文、旧决定与旧版本不改。正式文章计数不增，复读与新文章均计入本计划十篇重读节奏。生产两席不读取旧包、旧轮原稿、旧决定或审计。round、legacy 用于维护归档。同源材料只算一次，新的记录写清更正或净增量。
 
 例子中的 ID 应按本轮替换。单条语义用 `{"id":"发现一","kind":"过程","text":"…","categories":["CAT-000002"],"source_blocks":["实际块ID"]}`。顶层 categories 用于词典增修。若仅逐条审查里明确给了单一 semantic_id 对应的 categories，提交也会保留该分类。观察行与开放语义分开，只有写了 observations 才用 observation。类别检索使用 links，历史更正另见 index_annotation。editorial_question 为当前版本的查证问题，不能引用作证据。
 
@@ -60,6 +60,8 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 `init` 的两个来源参数互斥，且目标数据库必须不存在。日常生产接续从 `status` 开始，不需要初始化。命令参数可用各子命令的 `--help` 核对。
 
 ## 搜索与回读
+
+全局参数 `--read-log 本席路径.jsonl` 放在子命令前，从包内 read_ar 调用。只记成功返回的检索请求、定位信息与库轮次，不保存全文，不推断是否读懂。检索可反复使用 `--also '动作甲|动作乙'`，要求同一命中对象同时包含各组的至少一个词。source 按块检索，若叙述分散在不同块，拆开查再按 thread 回读。input/semantic_index.json 是全库语义定位表，含未分类记录及校注标识。report_manifest.json 的 current 保存观点绑定的精确版本，unbound 保存未被当前观点绑定的现行报告。status.semantic_open 只统计原始 data.status 明记 open 的记录，semantic_after_pilot 单列 K0 后记录数。
 
 `search` 采用字面子串匹配，竖线 `|` 分隔 OR 词项；它不是正则表达式搜索。无关键词时返回所选范围的候选列表。`--limit` 默认 20、最多 500；`--offset` 用于继续分页。正式 Research 先保存根目录检查点，再检索。semantic 的宽泛词项不要直接用 500 条导出文件，先结合类别、项目、人物或事件收窄，必要时按页读取；500 条适合明确的作者键或其他已知定位查询。结果包含定位 ID、版本或轮次及片段，实质研究继续回读完整对象。
 
@@ -253,7 +255,7 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
 
 新观点至少有非空 summary 并绑定 report。旧观点只写修改项，未写字段继承。报告修订后，若观点应采用该新版本，在该观点增量中明确写 `report` 为对应报告 ID；需要指定历史版本时用 `ID@版本`。仅增加支持材料且摘要仍准确时，新增观察并关联旧观点即可。
 
-新建或修订观点还必须在 decision 的 `quality` 中提供 `strongest_judgment`、`mechanism`、`decision_rule`、`ranked_competing_explanations`、`reversal_evidence` 和 `boundary`。对应报告必须按顺序包含 `Strongest judgment`、`Mechanism`、`Decision rule`、`Ranked competing explanations`、`Reversal evidence`、`Boundary` 六个段落。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。这些是写作与复核的指引。两席和 Main 通过原件审读内容，程序不以小标题、固定前缀或字段判定研究判断优劣。
+每个观点的报告按问题组织，用实际证据解释最强判断、机制、行动选择、竞争解释的次序、改判证据与边界。遇到新佐证，可在原观点下连观察。若新实例改变了论证或用法，沿用报告 ID 写新版并让观点明确指向新版。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。这些是写作与复核的指引。两席和 Main 通过原件审读内容，程序不以小标题、固定前缀或字段判定研究判断优劣。
 
 ### 观察、开放记录与关系
 

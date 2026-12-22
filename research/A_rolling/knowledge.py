@@ -306,6 +306,10 @@ def reading_progress(c):
             AND NOT EXISTS(SELECT 1 FROM rounds r WHERE r.kind='revisit'
                 AND r.seq>? AND r.thread=a.thread) ORDER BY a.seq""",
             (plan["first"],plan["last"],anchor))
+        # An explicitly selected verification article is read once. After that,
+        # resume chronological reading, excluding every already completed thread.
+        if plan.get("priority") is not None:
+            queue.sort(key=lambda x:x["seq"]!=plan["priority"])
     return {"after":anchor,"units":units,"next_revisit":queue[0] if queue else None,
             "remaining_revisits":len(queue),"refresh_due":bool(units and units%10==0),
             "next_refresh_in":10-units%10}
@@ -315,7 +319,8 @@ def status(c):
         "blocks":c.execute("SELECT count(*) FROM blocks").fetchone()[0],
         "legacy_records":c.execute("SELECT count(*) FROM legacy").fetchone()[0],
         "semantic_records":c.execute("SELECT count(*) FROM semantic_records").fetchone()[0] if has_table(c,"semantic_records") else 0,
-        "semantic_open":c.execute("SELECT count(*) FROM semantic_records WHERE seq>0").fetchone()[0] if has_table(c,"semantic_records") else 0,
+        "semantic_open":c.execute("SELECT count(*) FROM semantic_records WHERE json_extract(data,'$.status')='open'").fetchone()[0] if has_table(c,"semantic_records") else 0,
+        "semantic_after_pilot":c.execute("SELECT count(*) FROM semantic_records WHERE seq>0").fetchone()[0] if has_table(c,"semantic_records") else 0,
         "schema_version":c.execute("PRAGMA user_version").fetchone()[0],
         "categories":c.execute("SELECT count(*) FROM categories").fetchone()[0],
         "current_claims":c.execute("SELECT count(*) FROM current_claims").fetchone()[0],
@@ -517,7 +522,24 @@ def write_current_claim_snapshot(c,out):
         })
     save(out/"input/current_claims.json",{"count":len(claims),"claims":claims})
     save(out/"input/claim_history.json",history)
-    save(out/"input/report_manifest.json",{"current":manifest,"history":history["reports"]})
+    # Some valid reports have no current Claim, or advance ahead of their Claim.
+    # Keep exact Claim bindings and discoverable extra versions separate.
+    unbound=[r for r in records(c,"SELECT id,version,title,seq FROM current_reports ORDER BY id")
+             if (r["id"],r["version"]) not in report_map]
+    save(out/"input/report_manifest.json",{"current":manifest,"unbound":unbound,"history":history["reports"]})
+    if has_table(c,"semantic_records"):
+        topics=records(c,"""SELECT seq,record_id,kind,json_extract(data,'$.status') AS status
+                            FROM semantic_records ORDER BY seq,record_id""")
+        links=defaultdict(list)
+        if has_table(c,"semantic_links"):
+            for row in records(c,"SELECT seq,record_id,target FROM semantic_links WHERE kind='category' ORDER BY target"):
+                links[(row["seq"],row["record_id"])].append(row["target"])
+        annotated=meta(c,"semantic_annotations") or {}
+        for topic in topics:
+            key=(topic["seq"],topic["record_id"])
+            topic["categories"]=links[key]
+            if f"{key[0]}:{key[1]}" in annotated:topic["index_annotation"]=True
+        save(out/"input/semantic_index.json",{"count":len(topics),"records":topics})
 
 def require_foundation_gate(c):
     """Block the real production K0 until its two-seat foundation review is accepted."""
@@ -592,12 +614,13 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
         if base==0:
             require_foundation_gate(c)
             require_claim_promotion_gate(c)
-    prior=round_data(c,base)
-    restored={}
-    for name,body in prior["artifacts"].items():
-        relative=artifact_name(Path(prior["folder"]),name,legacy=True)
-        require(relative not in restored or restored[relative]==body,"Conflicting archived artifact paths: "+relative)
-        restored[relative]=body
+    # Pass references to published objects only. Drafts, decisions and free-form
+    # handoffs stay in the historical round and never become a new seat's inputs.
+    def published(row):
+        changes=json.loads(row.pop("changes"))
+        row["changes"]={key:changes[key] for key in ("claims","reports","categories","semantic_records","observations") if key in changes}
+        return row
+    prior=one(c,"SELECT seq,kind,thread,changes FROM rounds WHERE seq=?",(base,))
     (out/"input").mkdir(parents=True)
     manifest={"kind":kind,"base":base,"seq":base+1,"thread":thread,"question":question,"reports":refs,"task":task,
               "promotion_audit_required":True}
@@ -616,17 +639,9 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
     # k0-only handoff exposed this context only once, so later seats could not
     # perform the required revise/duplicate check against production Claims.
     write_current_claim_snapshot(c,out)
-    last_article=one(c,"SELECT seq,thread,handoff,changes FROM rounds WHERE kind IN ('article','revisit') ORDER BY seq DESC LIMIT 1")
-    if last_article:
-        for key in ("handoff","changes"):last_article[key]=json.loads(last_article[key])
-        save(out/"input"/"last_article.json",last_article)
-    # Make the preceding research and review directly available.
-    save(out/"input"/"previous.json",{"seq":base,"kind":prior["kind"],"task":prior["task"],"handoff":prior["handoff"],"changes":prior["changes"],"artifacts":list(restored)})
-    (out/"input"/"previous").mkdir()
-    for relative,body in restored.items():
-        f=out/"input"/"previous"/relative
-        require(f.resolve().is_relative_to((out/"input"/"previous").resolve()),"Unsafe archived artifact path")
-        f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
+    last_article=one(c,"SELECT seq,kind,thread,changes FROM rounds WHERE kind IN ('article','revisit') ORDER BY seq DESC LIMIT 1")
+    if last_article:save(out/"input/last_article.json",published(last_article))
+    save(out/"input/previous.json",published(prior))
     bootstrap_research_checkpoint(out)
     if base==0 and prior["kind"]=="pilot" and c.execute("SELECT count(*) FROM semantic_records WHERE seq=0").fetchone()[0]:
         write_k0_semantic_snapshot(c,out)
@@ -693,10 +708,12 @@ def validate_research_immutable_after_review(folder):
                     "Review modified research.md after dispatch; preserve Research and rerun the Research seat")
             return {"checked": True, "sha256": actual}
     return {"checked": False, "reason": "research artifact not present in review manifest"}
-def find(c,query,scope,category=None,limit=20,offset=0):
+def find(c,query,scope,category=None,limit=20,offset=0,also=()):
     require(scope in ("source","author","legacy","report","observation","semantic","claim"),"Unknown search scope")
     require(not category or scope in ("claim","report","observation","semantic"),"Category filtering is available for claim, report, observation and semantic scopes")
-    terms=[x.strip() for x in query.split("|") if x.strip()]
+    groups=[[x.strip() for x in group.split("|") if x.strip()] for group in (query,*also)]
+    groups=[g for g in groups if g]
+    terms=[term for group in groups for term in group]
     params=[];where=[]
     if scope=="source":
         sql="SELECT b.id,s.thread,b.text AS content FROM blocks b JOIN sources s ON s.id=b.source";col="b.text"
@@ -727,7 +744,7 @@ def find(c,query,scope,category=None,limit=20,offset=0):
                     links=semantic_links(c,row)
                     if not any(x["kind"]=="category" and x["target"]==category for x in links):continue
                     content=row["text"]+" "+row["data"]
-                    if terms and not any(t.lower() in (row["kind"]+" "+content).lower() for t in terms):continue
+                    if not all(any(t.lower() in (row["kind"]+" "+content).lower() for t in g) for g in groups):continue
                     matching.append({"record_id":row["record_id"],"seq":row["seq"],"kind":row["kind"],"content":content})
                 return excerpts(matching[max(0,offset):max(0,offset)+max(1,min(limit,500))],terms)
     else:
@@ -736,9 +753,9 @@ def find(c,query,scope,category=None,limit=20,offset=0):
             # New observations may associate a previously uncategorized legacy claim.
             where.append("(EXISTS(SELECT 1 FROM claim_categories k WHERE k.id=c.id AND k.version=c.version AND k.category=?) OR EXISTS(SELECT 1 FROM observation_claims oc JOIN observation_categories o ON o.observation=oc.observation WHERE oc.claim=c.id AND o.category=?))")
             params.extend([category,category])
-    if terms:
-        where.append("("+" OR ".join("instr(lower("+col+"),lower(?))>0" for _ in terms)+")")
-        params.extend(terms)
+    for group in groups:
+        where.append("("+" OR ".join("instr(lower("+col+"),lower(?))>0" for _ in group)+")")
+        params.extend(group)
     if where:sql+=" WHERE "+" AND ".join(where)
     sql+=" ORDER BY 1"+(" ,seq" if scope=="semantic" else ",version" if scope in ("claim","report") else "")+" LIMIT ? OFFSET ?";params.extend([max(1,min(limit,500)),max(0,offset)])
     return excerpts(records(c,sql,params),terms)
@@ -1252,6 +1269,7 @@ def export(c,out):
     return {"export":str(out),"claims":len(rows),"reports":c.execute("SELECT count(*) FROM reports").fetchone()[0],"observations":len(observations),"semantic_records":len(semantic)}
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--db")
+    p.add_argument("--read-log",type=Path,help="Append actual retrievals to this seat's JSONL, without recording source bodies")
     s=p.add_subparsers(dest="cmd",required=True)
     a=s.add_parser("init");g=a.add_mutually_exclusive_group(required=True);g.add_argument("--repo");g.add_argument("--snapshot")
     for name in ("status","categories"):s.add_parser(name)
@@ -1265,6 +1283,7 @@ def main():
     a=s.add_parser("round");a.add_argument("seq",type=int)
     a=s.add_parser("semantic");a.add_argument("id");a.add_argument("--seq",type=int)
     a=s.add_parser("search");a.add_argument("query",nargs="?",default="");a.add_argument("--scope",choices=["claim","report","observation","semantic","source","author","legacy"],default="claim");a.add_argument("--category");a.add_argument("--limit",type=int,default=20);a.add_argument("--offset",type=int,default=0)
+    a.add_argument("--also",action="append",default=[],help="Require another OR group within the same result. Repeatable.")
     for name in ("pilot-commit","round-commit"):
         a=s.add_parser(name);a.add_argument("--run",required=True)
     a=s.add_parser("bootstrap-research");a.add_argument("--run",required=True)
@@ -1279,32 +1298,45 @@ def main():
         from packet import build
         return build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve(),db=Path(a.db).resolve() if a.db else None)
     with connect(a.db,a.cmd in ("pilot-commit","round-commit")) as c:
-        if a.cmd=="status":return status(c)
-        if a.cmd=="categories":return categories(c)
-        if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
-        if a.cmd=="prepare-promotion":return prepare_promotion(c,a.out,a.from_seq,a.to_seq)
-        if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
-        if a.cmd=="bootstrap-research":return bootstrap_research_checkpoint(a.run)
-        if a.cmd=="thread":
-            parts=get_thread(c,a.id)
-            return thread_markdown(a.id,parts) if a.format=="markdown" else parts
-        if a.cmd=="block":
-            x=one(c,"SELECT * FROM blocks WHERE id=?",(a.id,));require(x,"Unknown block");return x
-        if a.cmd=="legacy":
-            x=one(c,"SELECT * FROM legacy WHERE id=?",(a.id,));require(x,"Unknown legacy record");return dict(x,raw=json.loads(x["raw"]))
-        if a.cmd=="claim":return claim_detail(c,a.id)
-        if a.cmd=="observation":return observation_detail(c,a.id)
-        if a.cmd=="semantic":return semantic_detail(c,a.id,a.seq)
-        if a.cmd=="report":
-            report=report_detail(c,a.id)
-            return report_markdown(report) if a.format=="markdown" else report
-        if a.cmd=="trace":return trace(c,a.id)
-        if a.cmd=="round":return round_data(c,a.seq)
-        if a.cmd=="search":return find(c,a.query,a.scope,a.category,a.limit,a.offset)
-        if a.cmd=="pilot-commit":return commit(c,a.run,True)
-        if a.cmd=="round-commit":return commit(c,a.run)
-        if a.cmd=="export":return export(c,a.out)
-        if a.cmd=="backup":return backup(c,a.out)
+        result=execute(c,a)
+        if a.read_log and a.cmd in {"search","thread","block","legacy","claim","observation","semantic","report","trace","round","categories"}:
+            record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"base":latest(c),
+                    "request":{k:v for k,v in vars(a).items() if k not in {"db","read_log"}}}
+            if a.cmd=="search":
+                record["matches"]=[{k:v for k,v in x.items() if k in {"id","seq","version","record_id","thread"}} for x in result]
+            elif isinstance(result,dict):
+                record["resolved"]={k:result[k] for k in ("id","seq","version","record_id","thread") if k in result}
+            with a.read_log.open("a",encoding="utf-8") as log:
+                log.write(json.dumps(record,ensure_ascii=False)+"\n")
+        return result
+
+def execute(c,a):
+    if a.cmd=="status":return status(c)
+    if a.cmd=="categories":return categories(c)
+    if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
+    if a.cmd=="prepare-promotion":return prepare_promotion(c,a.out,a.from_seq,a.to_seq)
+    if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
+    if a.cmd=="bootstrap-research":return bootstrap_research_checkpoint(a.run)
+    if a.cmd=="thread":
+        parts=get_thread(c,a.id)
+        return thread_markdown(a.id,parts) if a.format=="markdown" else parts
+    if a.cmd=="block":
+        x=one(c,"SELECT * FROM blocks WHERE id=?",(a.id,));require(x,"Unknown block");return x
+    if a.cmd=="legacy":
+        x=one(c,"SELECT * FROM legacy WHERE id=?",(a.id,));require(x,"Unknown legacy record");return dict(x,raw=json.loads(x["raw"]))
+    if a.cmd=="claim":return claim_detail(c,a.id)
+    if a.cmd=="observation":return observation_detail(c,a.id)
+    if a.cmd=="semantic":return semantic_detail(c,a.id,a.seq)
+    if a.cmd=="report":
+        report=report_detail(c,a.id)
+        return report_markdown(report) if a.format=="markdown" else report
+    if a.cmd=="trace":return trace(c,a.id)
+    if a.cmd=="round":return round_data(c,a.seq)
+    if a.cmd=="search":return find(c,a.query,a.scope,a.category,a.limit,a.offset,a.also)
+    if a.cmd=="pilot-commit":return commit(c,a.run,True)
+    if a.cmd=="round-commit":return commit(c,a.run)
+    if a.cmd=="export":return export(c,a.out)
+    if a.cmd=="backup":return backup(c,a.out)
 if __name__=="__main__":
     try:
         result=main()

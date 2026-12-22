@@ -166,6 +166,37 @@ class StorageRegressionTests(unittest.TestCase):
         self.assertEqual(k.load(self.prepared()/"input.json")["thread"],expected["id"])
         self.assertEqual(k.reading_progress(self.c)["units"],1)
 
+    def test_selected_revisit_then_chronological_recovery(self):
+        self.first_knowledge()
+        second=self.prepared()
+        self.write(second,{"reports":[{"ref":"@standalone","body":"independent"}]})
+        report=k.commit(self.c,second)["aliases"]["@standalone"]
+        self.c.execute("INSERT INTO meta VALUES('reading_plan',?)",
+                       (json.dumps({"first":1,"last":2,"priority":2,"after":2}),))
+        self.c.commit()
+        for old in (2,1):
+            replay=self.prepared()
+            self.assertEqual(k.load(replay/"input.json")["revisit_of"],old)
+            self.assertIn(report,[r["id"] for r in k.load(replay/"input/report_manifest.json")["unbound"]])
+            self.write(replay,{})
+            k.commit(self.c,replay)
+        self.assertEqual(k.status(self.c)["completed_articles"],2)
+        self.assertEqual(k.reading_progress(self.c)["remaining_revisits"],0)
+        self.assertEqual(k.load(self.prepared()/"input.json")["thread"],"T-3")
+
+    def test_semantic_index_includes_pilot_and_unclassified_and_counts_actual_status(self):
+        self.pilot([{"id":"a","text":"alpha","kind":"k","status":"open"}])
+        path=self.prepared()
+        self.write(path,{"semantic_records":[{"id":"b","text":"alpha beta","kind":"k","status":"reviewed","categories":[self.cat]},
+                                             {"id":"c","text":"alpha","kind":"k"}]})
+        k.commit(self.c,path)
+        status=k.status(self.c)
+        self.assertEqual((status["semantic_open"],status["semantic_after_pilot"]),(1,2))
+        index=k.load(self.prepared()/"input/semantic_index.json")
+        self.assertEqual([(r["record_id"],r["categories"]) for r in index["records"]],[("a",[]),("b",[self.cat]),("c",[])])
+        self.assertEqual([x["record_id"] for x in k.find(self.c,"alpha","semantic",self.cat,also=["beta|gamma"])],["b"])
+        self.assertFalse(k.find(self.c,"alpha","semantic",also=["beta","none"]))
+
     def test_refresh_relative_to_plan_excludes_synthesis(self):
         self.first_knowledge()
         self.c.execute("INSERT INTO meta VALUES('reading_plan',?)",(json.dumps({"after":1}),))
@@ -321,8 +352,9 @@ class StorageRegressionTests(unittest.TestCase):
         report.write_text("Do not overwrite this old file",encoding="utf-8")
         following=self.prepared()
         self.assertEqual(report.read_text(),"Do not overwrite this old file")
-        self.assertEqual((following/"input/previous/reports/paper.md").read_text(),body)
-        self.assertIn("reports/paper.md",k.load(following/"input/previous.json")["artifacts"])
+        self.assertFalse((following/"input/previous").exists())
+        self.assertNotIn("artifacts",k.load(following/"input/previous.json"))
+        self.assertEqual(k.round_data(self.c,1)["artifacts"][str(report)],body)
 
     def test_open_semantic_payload_optional_links_and_full_retrieval(self):
         self.pilot();path=self.prepared()

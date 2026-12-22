@@ -19,7 +19,7 @@ Python 版本要求为 3.10 或更高。所有 `knowledge.py` 调用都把全局
 
 ## 正式轮
 
-每次先核本次授权。按 RUN_A.md 刷新、完整阅读并记录恢复依据。若 status.reading_progress.next_revisit 有值，prepare-round 生成 revisit，按 formal 流程独立首读，之后对照原轮。复读只更新知识与阅读进度，不增加文章数。Main 先执行 prompts/main_orchestrator.md 中的分阶段派工与实质复核，再调用提交命令。
+每次先核本次授权。按 RUN_A.md 刷新、完整阅读并记录恢复依据。若 status.reading_progress.next_revisit 有值，prepare-round 生成 revisit，按 formal 流程独立首读，之后按现行知识与原件定稿。复读只更新知识与阅读进度，不增加文章数。Main 先执行 prompts/main_orchestrator.md 中的分阶段派工与实质复核，再调用提交命令。
 
 完整的逐篇命令见 `RUN_A.md`。每轮输入、两席输出与提交收据约定如下：
 
@@ -30,8 +30,9 @@ Python 版本要求为 3.10 或更高。所有 `knowledge.py` 调用都把全局
 | `input/categories.json` | 本轮现行分类快照 |
 | `input/k0_semantic_records.json` | K0 后首个正式轮的 269 条 Review 后语义基线；该文件出现时 Research、Review 必须完整读取 |
 | `input/k0_claims.json`、`input/k0_claim_reports_manifest.json`、`input/k0_claim_history.json` | 已有的 39 个 current claims、当前报告 ID/版本和历史版本索引；首轮完整读取索引，报告正文按问题按需回查，不重新从269条语义生成一套 Claim |
-| `input/previous.json`、`input/previous/` | 上轮交接、增量及两席原稿 |
+| `input/previous.json` | 上轮已发布对象索引，隔离历史草稿与处置 |
 | `input/last_article.json` | 最近文章的线索；已有文章轮时生成 |
+| `input/semantic_index.json`、`input/current_claims.json`、`input/report_manifest.json`、`input/claim_history.json` | 每轮重新生成的语义导航、现行观点与报告版本入口 |
 | `packets/research/`、`packets/review/` | 本次实际路径生成的角色上下文和来源 manifest |
 | `research.md`、`drafts/` | Research 研究稿与必要论文草稿 |
 | `review.md`、`decision.json`、`reports/` | Review 复核、最终增量与必要论文定稿 |
@@ -77,7 +78,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 
 ## 断点与保存
 
-恢复时先读取生产状态，并核对当前轮 `input.json`、节点完成记录和实际交付。已提交轮无需重做；Research 已完成时从 Review 接续；Review 完成且增量引用的文件齐全时直接提交。未完成稿由对应角色根据已保存内容继续写完。
+恢复时先读取生产状态，并核对当前轮 `input.json`、节点完成记录和实际交付。已提交轮无需重做；Research 已完成时从 Review 接续；Review 完成时接续 Main 与本次观察验收，核对实际判断和增量后提交。未完成稿由对应角色根据已保存内容继续写完。
 
 原样重试已提交轮会得到原收据。若数据库已提交而收据写入失败，再次运行同一提交命令可重建收据。已提交内容不能在原轮覆盖，后续变化通过新轮修订现有知识。
 
@@ -94,7 +95,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" export --out "$AR_DIR/export/$AR_ST
 
 `backup` 使用 SQLite 在线备份并核对数据库完整性，输出包含已提交 WAL 内容的一致快照和 SHA-256。目标文件必须尚不存在。轮目录和节点记录保存未提交工作；数据库快照保存已提交知识。仓库有自己的版本保存流程时，记录这些实际路径和已完成的保存动作。
 
-包搬迁后仍使用相同相对目录。重新设置绝对路径并生成待派发节点的 packet；数据库中的历史轮文件可通过 `round` 和导出读取，新的准备工具也会把上轮已提交原稿恢复到当前 `input/previous/`。
+包搬迁后仍使用相同相对目录。重新设置绝对路径并生成待派发节点的 packet；历史轮继续归档，正式准备不恢复旧稿。
 
 ## 维护：从空库另建 K0
 

@@ -49,7 +49,12 @@ class TestKnowledge(unittest.TestCase):
                 self.assertIn(["review","consolidate"],edges)
                 self.assertIn(["consolidate","publish"],edges)
                 self.assertEqual(nodes["consolidate"]["order"],["Research","Review"])
-            else:self.assertIn(["review","publish"],g["edges"])
+            else:
+                edges=[edge[:2] for edge in g["edges"]]
+                self.assertIn(["review","main_review"],edges)
+                self.assertIn(["main_review","publish"],edges)
+                self.assertNotIn(["review","publish"],edges)
+                self.assertEqual(nodes["main_review"]["kind"],"main")
             self.assertNotIn(["prepare","review"],g["edges"])
             self.assertIn("research.md",nodes["review"]["reads"])
             for n in g["nodes"]:
@@ -107,9 +112,9 @@ class TestKnowledge(unittest.TestCase):
                 self.assertEqual({x["id"] for x in current_claims["claims"]},{cid,"OLD"})
                 self.assertEqual(len(k.load(p2/"input/report_manifest.json")["current"]),2)
                 previous=k.load(p2/"input/previous.json")
-                self.assertEqual(previous["handoff"]["review"],"fixture correction")
-                self.assertTrue((p2/"input/previous/research.md").is_file())
-                self.assertTrue((p2/"input/previous/review.md").is_file())
+                self.assertNotIn("handoff",previous)
+                self.assertEqual(previous["changes"]["claims"],[cid+"@1"])
+                self.assertFalse((p2/"input/previous").exists())
                 self.assertEqual(k.round_data(c,1)["artifacts"]["research.md"],(p1/"research.md").read_text())
                 self.assertEqual(k.round_data(c,1)["artifacts"]["review.md"],(p1/"review.md").read_text())
                 self.assertEqual(k.find(c,"","claim",cat)[0]["id"],cid)

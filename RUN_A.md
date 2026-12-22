@@ -2,7 +2,7 @@
 
 ## 当前执行范围
 
-本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。正式两席完成后 Main 写 main_review.md，向观察者回报并结束当前调用，等观察者续派提交同一轮。观察者负责 Git、最终快照和导出。禁止把旧稿、历史审计或观察者意见预先提供给两席。
+本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。正式两席完成后 Main 写 main_review.md，向观察者回报并结束当前调用，等观察者续派提交同一轮。观察者负责 Git、最终快照和导出。两席不读旧包、其他轮次的稿件、历史审计与决定。先各自研究原件，再以现行语义、Claim 及对应报告核对净增量。Main 不传答案。
 
 ## Main 首次启动、重启和每十篇重读
 
@@ -43,7 +43,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | `completed_articles >= 2000` | 保存快照、导出并报告本次范围完成 |
 | 数据库缺失或 `last_round = -1` | 核对是否使用了完整包和正确生产路径；从空库建立 K0 的步骤见 `research/A_rolling/START_WORK.md` |
 
-已有 K0 时先完成 `research/A_rolling/foundation_audit/foundation_gate.json` 指定的地基验收；还必须完成一次可审计的 Claim 晋升轮，把正式文章轮次中的开放语义逐条判定为新 Claim、旧 Claim 修订、观察、继续开放或重复，并补齐现有 Claim 的类别链接。闸门为 blocked 时禁止准备第一篇正式文章。晋升轮接受后，才进入正式阶段，无需再运行 `init` 或预调查。K0 汇合中已完整读取、复核并提交的 14 个预调查样本已经作为初始认知使用，正式队列会自动排除这 14 个样本，不再重复研究。生产库同时保留旧 A 已有的 39 个 current claims 及其 39 份当前报告；晋升轮完成后以新版本接续，不把验证库悄悄混入生产。`completed_articles` 只统计 K0 之后新完成的正式文章；目标 2000 指新增正式文章数。首轮 `prepare-round` 会生成 `input/k0_semantic_records.json`、`input/k0_claims.json`、报告 ID/版本清单和历史版本清单；Research 和 Review 必须完整读取语义与 Claim 索引，报告正文按问题和 ID@版本按需回查，不一次性加载全部报告。
+K0 地基与历史晋升已完成。14 篇预调查原件不计入正式队列。复读独立计工作量，不重复增加正式文章数。
 
 生产数据库固定为 `research/A_rolling/state/knowledge.sqlite`。`research/A_rolling/validation/knowledge.sqlite` 和 `validation/rounds/` 保存隔离验证成果，不作为本次生产起点，也不计入正式完成数。历史导入观点的数量同样不代表正式文章进度。
 
@@ -65,9 +65,9 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
   --out "$AR_RUN/packets/research"
 ```
 
-`prepare-round` 优先选定复读计划中尚未回读的文章，计划结束后选择下一篇未正式提交的文章，并准备完整原文、当前分类、上一轮交接与原稿。`--thread` 仅可指定队列中的同一篇，不能用于跳过前面的文章。
+`prepare-round` 优先选定复读计划中尚未回读的文章，计划结束后选择下一篇未正式提交的文章，并准备完整原文、当前分类、现行观点、语义导航与已发布对象索引。`--thread` 仅可指定队列中的同一篇，不能用于跳过前面的文章。
 
-通过宿主真实提供的原生调用接口启动 Research，将 `$AR_RUN/packets/research/context.md` 展开成实际绝对路径传入。要求读取 packet 和完整输入，写入本轮 `research.md` 及必要的 `drafts/`。原生工具的名称和参数依宿主签名填写；本包的 Python 命令负责数据节点。
+文章与复读两席均按 prompts/main_orchestrator.md，先分段读本席 first_read.md、用全库原件独立研究，首读落盘并返回，最后同席续派读 context.md、独立查证。保留两次交付与查询日志。Research 的最后一次续派将 `$AR_RUN/packets/research/context.md` 展开成实际绝对路径传入。要求读取 packet 和完整输入，写入本轮 `research.md` 及必要的 `drafts/`。原生工具的名称和参数依宿主签名填写；本包的 Python 命令负责数据节点。
 
 ## 3. Research 完成后派发 Review
 
@@ -79,13 +79,13 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
   --out "$AR_RUN/packets/review"
 ```
 
-新建 Review 会话，同样使用 `fork_turns=none`，以 `$AR_RUN/packets/review/context.md` 的实际绝对路径为入口。Review 独立首读后，再按 packet 提供的路径打开 Research 稿。其交付为 `review.md`、`decision.json`，以及增量中实际引用的论文文件；论文可以采用已经完成的 `drafts/`，也可以定稿到 `reports/`。
+新建 Review 会话，同样使用 `fork_turns=none`，独立首读使用 `$AR_RUN/packets/review/first_read.md`。续派时才读 `$AR_RUN/packets/review/context.md`。先独立搜证并写下判断，随后才打开 Research 稿。其交付为 `review.md`、`decision.json`，以及增量中实际引用的论文文件；论文可以采用已经完成的 `drafts/`，也可以定稿到 `reports/`。
 
 Review packet 要求非空 `research.md` 已存在。packet 中列出 Research 稿的路径和哈希，不内联其正文；具体阅读次序由角色任务执行。每个节点的原生会话标识、packet 位置和实际完成状态应随运行记录保存。
 
 ## 4. 提交，再开始下一轮
 
-两席交付齐全并完成复核后执行：
+两席交付齐全，Main 已完成实质复核且本次观察者已续派提交时执行：
 
 ```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" round-commit --run "$AR_RUN"

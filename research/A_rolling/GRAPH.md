@@ -32,7 +32,8 @@ K0 保存 categories、semantic_records 和 handoff；生产库同时保留旧 A
 flowchart TD
     P["准备下一任务和已提交知识"] --> R["全新 Research"]
     R --> V["全新 Review"]
-    V --> C["round-commit"]
+    V --> M["Main 核对原件、判断和增量"]
+    M --> C["round-commit"]
     C --> N{"下一任务"}
     N -->|"下一篇文章"| P
     N -->|"具体问题与报告版本"| S["准备专题综合"]
@@ -57,10 +58,10 @@ Main 按下面的先后关系组织每轮：
 1. 准备当前输入；确定本轮生产或验证数据库的实际路径。
 2. 运行 `knowledge.py --db 数据库 packet --role research --stage 阶段 ...`。通过原生接口创建 Research，会话读取该 packet 并写本轮成果。
 3. Research 完成后生成 Review packet，通过原生接口创建新的 Review。派工交付原文和文件入口，由 Review 先独立阅读，再打开 Research 稿及草稿。
-4. Review 完成后，Main 提交本轮，核对收据与状态，保存真实节点记录。
+4. Review 完成后，Main 读取原件、判断及报告，复核后按本次授权提交本轮，核对收据与状态，保存真实节点记录。
 5. 从已提交状态生成下轮输入。
 
-可用阶段是 `pilot`、`formal`、`promotion` 和 `synthesis`。每个 packet 内联当前共同提示词、相应角色提示词、06/07 两份强制传承正文、认知入口和研究指南，并列出完整材料及包内历史归档入口。综合阶段还加载 `synthesis.md`，以选定报告及底层证据为研究对象。Review 的 packet 只列当前 Research 稿与草稿的路径、大小和哈希，正文在独立首读后打开。promotion 使用 `prepare-promotion` 后必须通过同一 packet 命令派工。
+可用阶段是 `pilot`、`formal`、`promotion` 和 `synthesis`。每个 packet 内联当前共同提示词、相应角色提示词、06/07 两份强制传承正文、认知入口和研究指南，并列出完整材料。文章和复读两席先读 first_read.md、就原件独立搜证，再读 context.md。历史工作包不参与正式派工。综合阶段还加载 `synthesis.md`，以选定报告及底层证据为研究对象。Review 的 packet 只列当前 Research 稿与草稿的路径、大小和哈希，正文在独立首读后打开。promotion 使用 `prepare-promotion` 后必须通过同一 packet 命令派工。
 
 原生调用使用当前宿主工具的真实参数签名。两席派工都应明确角色、阶段、实际 packet 路径和输出目录；Main 记录实际会话标识及完成状态。shell 命令见根目录 `RUN_A.md` 与本模块 `START_WORK.md`。
 
@@ -68,6 +69,6 @@ Main 按下面的先后关系组织每轮：
 
 长文和评论密集材料在同一角色任务内分段读完，保存连续阅读与研究进度。当前角色未完成时保留同一任务，待交付完成再进入下一个节点。
 
-恢复以数据库、实际文件及宿主节点记录共同定位：已提交轮进入下一轮；Research 完成则接 Review；Review 完成且文件齐全则提交。正在写入或中断的稿件由对应角色接续。搬迁后，重新生成即将派发节点的 packet，以本次实际路径读取材料；已完成节点的原 packet 随证据保留。
+恢复以数据库、实际文件及宿主节点记录共同定位：已提交轮进入下一轮；Research 完成则接 Review；Review 完成后接 Main 对原件、判断和实际落库对象的复核，按本次授权验收后提交。正在写入或中断的稿件由对应角色接续。搬迁后，重新生成即将派发节点的 packet，以本次实际路径读取材料；已完成节点的原 packet 随证据保留。
 
 正式阶段包含 article 和 revisit。后者按原轮全串复读，不消耗新文章。顺序为 Main 读取当前知识与规范、两席分阶段独立工作、Main 逐项审读、提交后回查。具体启动、重读和本次停止点见 [RUN_A.md](../../RUN_A.md)。宿主记录实际调用与首读前缀。生成文件不代表人已经读过。

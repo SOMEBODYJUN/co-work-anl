@@ -133,8 +133,8 @@ class TestPacket(unittest.TestCase):
         self.assertEqual(len(k.load(formal / "input/report_manifest.json")["current"]), 1)
         self.assertTrue(k.load(formal / "input/claim_history.json")["claims"])
         packet_result, context = self.build(formal, stage="formal")
-        self.assertIn("Synthetic previous handoff", context)
-        self.assertIn(str(formal / "input/previous/research.md"), context)
+        self.assertNotIn("Synthetic previous handoff", context)
+        self.assertNotIn(str(formal / "input/previous/research.md"), context)
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
         self.assertIn("必须在形成判断前打开并完整读取", context)
         self.assertIn("input/categories_index.json", context)
@@ -172,6 +172,38 @@ class TestPacket(unittest.TestCase):
         self.write_artifacts(synthesis, {"handoff": "Synthetic synthesis only"})
         _, review_context = self.build(synthesis, "review", "synthesis")
         self.assertNotIn("CURRENT_RESEARCH_SECRET::synthesis", review_context)
+
+    def test_article_first_read_is_independent_for_both_roles(self):
+        pilot=self.prepare_pilot()
+        self.write_artifacts(pilot,{"categories":[{"name":"A","definition":"cat"}],"handoff":"EARLIER_OPINION"})
+        with k.connect(self.db,True) as c:
+            k.commit(c,pilot,True)
+            run=self.repo/"formal"
+            k.prepare_round(c,run)
+        for role in ("research","review"):
+            if role=="review":
+                self.write_artifacts(run,{})
+                (run/"drafts").mkdir()
+                (run/"drafts/PROPOSED_CONCLUSION.md").write_text("PRIVATE_DRAFT")
+            result,full=self.build(run,role,"formal")
+            first=Path(result["first_read"]["absolute_path"]).read_text()
+            for name in ("06_现实推断操作.md","07_Claim判断传承.md"):
+                self.assertIn((self.repo/"research/knowledge_transfer"/name).read_text(),first)
+            for secret in ("EARLIER_OPINION","PROPOSED_CONCLUSION","PRIVATE_DRAFT","CURRENT_RESEARCH_SECRET","Inherited claim summary"):
+                self.assertNotIn(secret,first)
+            self.assertIn(str(run/"input/thread.md"),first)
+            self.assertIn(str(run/(role+".first.md")),first)
+            self.assertNotIn("EARLIER_OPINION",full)
+            self.assertNotIn("ARCHIVE_INDEX",full)
+            self.assertFalse(result["previous_sources"])
+            self.assertFalse(any(x["layer"].startswith("archive") for x in result["cognition_sources"]))
+            self.assertIn("input/semantic_index.json",full)
+            command=next(t for t in full.splitlines() if t.startswith("read_ar()"))
+            subprocess.run(["bash","-ec",command+"\nread_ar search 'second|第二段' --also 完整 --scope source"],
+                           capture_output=True,check=True)
+            actual=json.loads((run/(role+".reads.jsonl")).read_text())
+            self.assertEqual(actual["request"]["also"],["完整"])
+            self.assertEqual({m["thread"] for m in actual["matches"]},{"TEST-A","TEST-B"})
 
     def test_build_is_deterministic_and_does_not_change_database(self):
         run = self.prepare_pilot()
