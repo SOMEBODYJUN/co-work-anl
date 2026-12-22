@@ -123,6 +123,8 @@ def motion(folder):
     if not paths or folder.name in ("pilot", "diffpir"):
         return None
     records = read_jsonl(folder/"results.jsonl")
+    if {r["case"] for r in records} != {path.stem for path in paths}:
+        raise ValueError(f"Mismatch between image and metric cases in {folder}")
     first = records[0]
     n = int(first["size"])
     label = "原幅" if n == 255 else f"{n} 像素"
@@ -136,7 +138,7 @@ def motion(folder):
         label = "低 λ"
     model = f"核旋转 {degree:g}°" if degree else "核未旋转"
     group = dict(key=folder.name, kind="motion", label=f"去模糊 · {label}",
-                 title="手持相机运动去模糊", tag=f"Levin  /  {prior}  /  {model}",
+                 title="相机运动去模糊", tag=f"Levin  /  {prior}  /  {model}",
                  metrics=MOTION, cases={}, rows=[], peak=.20, horizon=int(first["budget"]))
     for path in paths:
         name = path.stem
@@ -149,7 +151,7 @@ def motion(folder):
         if folder.name == "low-lambda":
             # Same parameters won both grids, hence the explicit paired repeat is redundant.
             chosen = json.loads((folder/"selected.json").read_text())
-            assert all(chosen["adaptive"][v] == chosen["cap2"][v] for v in ("lam", "sigma"))
+            assert all(v["lam"] == 3.0 and v["sigma"] == .025 for v in chosen.values())
             for r in raw:
                 if r["arm"] == "adaptive-same-cap2":
                     repeat = next(u for u in raw if u["arm"] == "cap2" and u["nfe"] == r["nfe"])
@@ -163,6 +165,8 @@ def motion(folder):
             if folder.name == "diffusion" and (folder.parent/"diffpir"/path.name).exists():
                 extra = folder.parent/"diffpir"
                 diffusion = read_jsonl(extra/"results.jsonl")
+                assert {r["seed"] for r in diffusion} == {0, 13, 71}
+                assert {r["case"] for r in diffusion} == {name}
                 group["diff"] = diffusion
                 with np.load(extra/path.name, allow_pickle=False) as sample:
                     for key in ("input", "ref"):

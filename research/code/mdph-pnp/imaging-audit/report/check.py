@@ -7,7 +7,7 @@ def check():
     errors = []
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=environ.get("CHROMIUM"),args=['--no-sandbox'])
-        page=browser.new_page(viewport={"width":1460,"height":1290})
+        page=browser.new_page(viewport={"width":1460,"height":1246})
         page.on("pageerror",lambda exc: errors.append(str(exc)))
         page.goto(Path(__file__).with_name("MDPH-Imaging-Audit.html").resolve().as_uri())
         page.set_default_timeout(3000)
@@ -18,6 +18,10 @@ def check():
             page.locator("#tabs button").nth(i).click()
             print(page.locator("#title").inner_text(),page.locator("#steps").inner_text())
             assert page.locator("#grid .view").count()==6
+            assert page.evaluate("document.querySelector('#grid .key .legend span').getBoundingClientRect().left < document.querySelector('#grid .key .legend span:last-child').getBoundingClientRect().left")
+            assert "NaN" not in page.locator("body").inner_text()
+            page.locator("#pixel").uncheck()
+            page.locator("#pixel").check()
             page.locator("#steps button").first.click()
             page.locator("#grid .view").first.click(position={"x":34,"y":34})
             print(page.locator("#where").inner_text())
