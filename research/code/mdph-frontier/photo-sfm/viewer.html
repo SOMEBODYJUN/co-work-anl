@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转同步 · 从照片到三维</title>
+<style>
+:root{color-scheme:dark;--ink:#e9ece1;--muted:#a0aaa3;--line:#343e38;--bg:#171e1a;--green:#c9e3a7;--gold:#f6bc78;--red:#fa9a8f}
+*{box-sizing:border-box}body{background:var(--bg);margin:0;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1510px;margin:auto;padding:25px clamp(14px,3.5vw,56px) 48px}header{display:grid;grid-template-columns:1.5fr 1fr;align-items:end;gap:26px;border-top:1px solid #617261;padding:21px 0 16px}
+h1{margin:0;font-size:clamp(35px,4.6vw,66px);font-weight:610;letter-spacing:-.06em;line-height:1.07}h2{font-size:23px;margin:0 0 8px;font-weight:600;letter-spacing:-.025em}
+header p{margin:8px 0 0;color:#ccd2c9;max-width:55ch}.intro{align-self:end}
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0 18px;font-size:13px;color:var(--muted)}
+.flow span{border:1px solid var(--line);padding:4px 10px;border-radius:3px}.flow .here{background:#2b4636;color:var(--green);border-color:#597257}
+.photos{display:flex;gap:5px;padding:0 0 14px;overflow:auto}.photos button{position:relative;padding:0!important;flex:0 0 100px;aspect-ratio:1.55;overflow:hidden;background:#26312a}.photos img{width:100%;height:100%;object-fit:cover;display:block}.photos small{position:absolute;bottom:2px;left:5px;background:#1e2922e6;color:#dce5d5;padding:0 4px;font-size:10px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 13px}.spacer{flex:1}
+select,button{font:inherit;color:var(--ink);padding:5px 10px;border:1px solid #4b5d4e;border-radius:4px;background:#212c25}
+button,select,label{cursor:pointer}select:hover,button:hover,button[aria-pressed=true]{border-color:var(--green)}button[aria-pressed=true]{background:#385047;color:var(--green)}
+.toggle{display:inline-flex;align-items:center;gap:4px;color:#d0d9d2;font-size:13px;padding:2px 4px}
+.stage.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.card{border:1px solid #405046;background:#101a17;border-radius:4px;overflow:hidden;min-width:0}.card head{display:none}
+.title{height:45px;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #344139;background:#222d26;font-size:14px}
+.title strong{font-weight:600}.title .tag{font-size:11px;color:var(--muted);white-space:nowrap}.title .good,.ok{color:var(--green)}.title .warn,.bad{color:var(--gold)}
+.canvasbox{position:relative;aspect-ratio:1.22;overflow:hidden;background:radial-gradient(ellipse,#233228,#101714)}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;color:#d4ddc9;pointer-events:none}
+.metrics{display:flex;gap:6px;justify-content:space-around;border-top:1px solid var(--line);font-size:11px;color:var(--muted);padding:10px 7px;line-height:1.25}.metrics b{font:600 17px/1.4 ui-monospace,monospace;color:var(--ink);display:block}.caption{color:#a9b5aa;font-size:12px;margin:10px 0 22px}
+section.info{padding:21px 0;border-top:1px solid #516053}p{max-width:90ch}.tablewrap{overflow:auto}
+table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;padding-left:0}th{color:var(--muted);font-weight:500}
+.ledger{padding:14px 0 0;font-size:13px}.ledger summary{cursor:pointer;color:var(--green)}
+footer{padding-top:18px;border-top:1px solid #516053;color:var(--muted);font-size:12px}a{color:var(--green)}
+@media(max-width:900px){header{grid-template-columns:1fr}.stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.stage,.stage.duo{grid-template-columns:1fr}.canvasbox{aspect-ratio:1.5}.photos button{flex-basis:78px}}
+</style>
+<main>
+<header><div><h1>相机朝错了，<br>同一座喷泉会变成什么？</h1></div><p class="intro">用真实照片重建喷泉和教堂。三个视图共享轨迹尺度与观察视角。拖动任意一个视图即可一起转动。</p></header>
+<div class="flow" aria-label="重建流程"><span>标定后的真实照片</span> → <span>SIFT 匹配与双视图几何</span> → <span class="here">筛边、求旋转、验收</span> → <span>推算相机中心</span> → <span>COLMAP 三角化 / 双目稠密点</span></div>
+<div id="photos" class="photos"></div>
+<div class="tools">
+<label>场景 <select id="scene"><option value="fountain">Fountain-P11</option><option value="herzjesu">Herz-Jesu-P8</option></select></label>
+<label>观测 <select id="condition"><option value="none">原始照片图</option><option value="haar10">10% 随机错边</option><option value="haar30" selected>30% 随机错边</option><option value="alias">20% 近邻错配</option><option value="cut">自洽切分 · 照片证据独立</option><option value="records20">整条匹配记录被替换 · 20% 尝试</option><option value="records40">整条匹配记录被替换 · 40% 尝试</option><option value="shared_cut">自洽切分 · 见证也被污染</option></select></label>
+<label>点云 <select id="mode"><option value="native" selected>COLMAP 固定姿态三角化</option><option value="stock">完整 COLMAP + 束调整</option><option value="dense">双目准稠密</option><option value="sparse">同轨迹稀疏点</option></select></label>
+<span class="spacer"></span>
+<label class="toggle"><input id="edges" type=checkbox>匹配边</label>
+<label class="toggle"><input id="truth" type=checkbox>标定轨迹</label>
+<button id="home" type=button>重置视角</button>
+</div>
+<div id="cards" class="stage"></div>
+<p id="caption" class="caption"></p>
+<section class="info"><h2>同一批照片下的差异</h2><div class="tablewrap"><table><thead><tr><th>运行配置</th><th>捕获错边</th><th>原始边被筛掉</th><th>姿态误差 P95</th><th>相机中心 RMSE</th><th>认证用时</th></tr></thead><tbody id="compare"></tbody></table></div>
+<details class="ledger"><summary>查看保留图、基线设置和限制</summary><p>二维关键点和相机内参来自真实图像及公开标定。先从每对照片的主匹配估计相对位姿，再在互不重叠的匹配子集上独立估计核验旋转。可选的像素重查直接把候选相对位姿投回缓存对应点。加权鲁棒估计后，为保留边检验全局目标差。标定外参只用于事后对齐和评价。</p><p>随机错边注入在两视图几何之后。近邻错配从实际估计过的邻边复制旋转和方向。两种注入均保留原始像素对应。自洽切分在一组相机上协调修改观测，专门检测图内残差是否被欺骗。切分场景的点云来自共同下游，COLMAP 视图仅有已实跑的四组条件。</p>
+<p>三角化过渡视图使用固定相机姿态。双目准稠密仅处理相邻对，可能重影。三维点按相机标定对齐后展示，所有视图共享同一原点与比例。点数随可见性、重投影筛选、试验模式变化，不能直接比较表面质量。</p></details></section>
+<footer>照片来源 <a href="https://documents.epfl.ch/groups/c/cv/cvlab-unit/www/data/multiview/denseMVS.html">Strecha 等，CVPR 2008 多视角立体基准</a>。本页无需外部 JS、网络或安装。数据、生成脚本和基准设置见同包。</footer>
+</main>
+<script id="measurements" type="application/json">__RESULTS__</script>
+<script>
+async function boot(){
+const encoded=Uint8Array.from(atob(document.getElementById('measurements').textContent),c=>c.charCodeAt(0));
+const data=await new Response(new Blob([encoded]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+const qs=id=>document.getElementById(id);
+const modes={stock:'完整 COLMAP',screened:'像素核验后跑完整 COLMAP',raw:'未做鲁棒筛边',shonan:'GTSAM Shonan',cycle:'循环一致性 + 鲁棒拟合',hybrid:'照片核验 + 轨道认证',replay:'像素重查 + 轨道认证',COLMAP:'COLMAP 原生旋转后端',COLMAP_same_mask:'COLMAP · 同筛边图'};
+const subtract=(a,b)=>a.map((x,i)=>x-b[i]), add=(a,b)=>a.map((x,i)=>x+b[i]), multiply=(v,s)=>v.map(x=>s*x);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=x=>multiply(x,1/Math.max(1e-12,Math.hypot(...x)));
+const mean=a=>multiply(a.reduce(add,[0,0,0]),1/a.length);
+const column=(A,i)=>A.map(r=>r[i]);
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const floats=s=>new Float32Array(bytes(s).buffer);
+const format=(n,d=1)=>n==null?'—':Number(n).toFixed(d);
+let active=[],focus=-1, target=[0,0,0], up=[0,0,1], front=[1,0,0], right=[0,1,0],yaw=0,pitch=0,distance=1,scene,radius=1;
+function reset(){
+ const cloud=floats(scene.reference_cloud[0]);
+ const q=[[],[],[]];
+ for(let k=0;k<cloud.length;k+=3)for(let j=0;j<3;j++)q[j].push(cloud[k+j]);
+ target=q.map(a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)]);
+ up=unit(mean(scene.reference_rotation.map(r=>multiply(column(r,1),-1))));
+ const axis=subtract(mean(scene.reference),target);
+ front=unit(subtract(axis,multiply(up,dot(axis,up))));
+ right=unit(cross(up,front));
+ radius=Math.max(.27,...scene.reference.map(a=>Math.hypot(...subtract(a,target))));
+ distance=radius*1.62;yaw=.16;pitch=.08;draw();
+}
+function draw(){
+ const h=add(multiply(front,Math.cos(yaw)),multiply(right,Math.sin(yaw)));
+ const eye=add(target,multiply(add(multiply(h,Math.cos(pitch)),multiply(up,Math.sin(pitch))),distance));
+ active.forEach(view=>view(eye,target,up));
+}
+function makeCanvas(c,d,mode){
+ const canvas=c.querySelector('canvas');
+ const gl=canvas.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(!gl){c.querySelector('.empty').textContent='此浏览器禁用了 WebGL。可在本地 Edge 或 Chrome 打开本页。';return}
+ function shader(type,src){const out=gl.createShader(type);gl.shaderSource(out,src);gl.compileShader(out);
+  if(!gl.getShaderParameter(out,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(out));return out}
+ const program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec3 c;uniform vec3 eye;uniform vec3 u;uniform vec3 v;uniform vec3 w;uniform vec2 scale;uniform float pointSize;varying vec3 tint;uniform float farD;
+ void main(){vec3 x=p-eye; float z=dot(x,w);gl_Position=vec4(dot(x,u)*scale.x,dot(x,v)*scale.y,z*(1.0+0.02/farD)-0.02,z);
+ gl_PointSize=pointSize;tint=c;}`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 tint;uniform float points;
+ void main(){if(points>0.0 && length(gl_PointCoord-.5)>.51)discard;gl_FragColor=vec4(points>0.0 ? pow(tint,vec3(.82)) : tint,1.);}`));
+ gl.linkProgram(program); if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const P=gl.getAttribLocation(program,'p'),C=gl.getAttribLocation(program,'c');
+ const uniform=(name)=>gl.getUniformLocation(program,name);
+ const b0=gl.createBuffer(),b1=gl.createBuffer(),lineP=gl.createBuffer(),lineC=gl.createBuffer();
+ const a=d.graphics;
+ let px=new Float32Array(0),col=new Uint8Array(0);
+ if(a){const k=mode==='dense'?2:0;px=floats(a[k]);col=bytes(a[k+1]);}
+ gl.bindBuffer(gl.ARRAY_BUFFER,b0);gl.bufferData(gl.ARRAY_BUFFER,px,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,b1);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(.042,.065,.055,1);
+ function line(A,B,f){xyz.push(...A,...B);colors.push(...f,...f)}
+ let xyz=[],colors=[];
+ const green=[196,235,155], red=[242,114,88], grey=[116,137,127], steel=[101,200,217], yellow=[253,219,133];
+ function cameras(X,Rs,f,sel){
+  X.forEach((p,i)=>{
+   const q=add(p,multiply(column(Rs[i],2),.047));
+   const r=multiply(column(Rs[i],0),.029), b=multiply(column(Rs[i],1),.019);
+   const corners=[add(add(q,r),b),subtract(add(q,r),b),subtract(subtract(q,r),b),add(subtract(q,r),b)];
+   corners.forEach((z,j)=>{line(z,corners[(j+1)%4],i===sel?yellow:f);line(z,p,i===sel?yellow:f)});
+   if(i)line(X[i-1],p,f);
+  });
+ }
+ function bind(a,p,type,normalize){gl.bindBuffer(gl.ARRAY_BUFFER,a);gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,3,type,normalize,0,0)}
+ function refresh(E,T,U){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.round(canvas.clientWidth*dpr),H=Math.round(canvas.clientHeight*dpr);
+  if(W<2||H<2)return;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const forward=unit(subtract(T,E));const across=unit(cross(forward,U));const vertical=cross(across,forward);
+  gl.uniform3fv(uniform('eye'),E);gl.uniform3fv(uniform('u'),across);gl.uniform3fv(uniform('v'),vertical);gl.uniform3fv(uniform('w'),forward);
+  gl.uniform2fv(uniform('scale'),[1.62*H/W,1.62]);gl.uniform1f(uniform('farD'),60);
+  bind(b0,P,gl.FLOAT,false);bind(b1,C,gl.UNSIGNED_BYTE,true);
+  gl.uniform1f(uniform('pointSize'),(mode==='dense'?2.15:2.8)*dpr);gl.uniform1f(uniform('points'),1);
+  if(px.length)gl.drawArrays(gl.POINTS,0,px.length/3);
+  xyz=[];colors=[];
+  if(a && a[4]){
+   if(qs('edges').checked)scene.edges.forEach(([i,j],k)=>{
+    const state=d.edge_state?.[k];line(a[4][i],a[4][j],state==null?grey:(state%2===0?red:grey));
+   });
+   cameras(a[4],a[5],green,focus);
+  }
+  if(qs('truth').checked)cameras(scene.reference,scene.reference_rotation,steel,-1);
+  if(xyz.length){
+   gl.bindBuffer(gl.ARRAY_BUFFER,lineP);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(xyz),gl.DYNAMIC_DRAW);
+   gl.bindBuffer(gl.ARRAY_BUFFER,lineC);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(colors),gl.DYNAMIC_DRAW);
+   bind(lineP,P,gl.FLOAT,false);bind(lineC,C,gl.UNSIGNED_BYTE,true);gl.uniform1f(uniform('points'),0);gl.drawArrays(gl.LINES,0,xyz.length/3);
+  }
+ }
+ let pointer=null;
+ canvas.onpointerdown=e=>{pointer=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointerup=canvas.onpointercancel=()=>pointer=null;
+ canvas.onpointermove=e=>{if(!pointer)return;yaw+=(pointer[0]-e.clientX)*.009;pitch=Math.max(-1.38,Math.min(1.38,pitch+(e.clientY-pointer[1])*.008));pointer=[e.clientX,e.clientY];draw()};
+ canvas.onwheel=e=>{e.preventDefault();distance=Math.min(15,Math.max(.12,distance*Math.exp(e.deltaY*.0012)));draw()};
+ canvas.tabIndex=0;
+ canvas.onkeydown=e=>{if(e.key==='ArrowLeft')yaw-=.1;else if(e.key==='ArrowRight')yaw+=.1;else if(e.key==='ArrowUp')pitch=Math.min(1.38,pitch+.1);else if(e.key==='ArrowDown')pitch=Math.max(-1.38,pitch-.1);else return;e.preventDefault();draw()};
+ refresh.release=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
+ return refresh;
+}
+function update(restore){
+ const key=qs('condition').value,mode=qs('mode').value,prev=scene;
+ scene=data[qs('scene').value];let group=scene.frames[key]||{},native=scene.native[key],stock=scene.stock[key];
+ active.forEach(v=>v.release());active=[];qs('cards').replaceChildren();
+ let variants=stock&&mode==='stock'?['stock','screened']:mode==='native'&&native?['COLMAP','COLMAP_same_mask','replay']:['raw','shonan','replay'];
+ qs('cards').className=variants.length===2?'stage duo':'stage';
+ if(mode==='native'&&!native)variants=['raw','shonan','replay'];
+ const records=stock&&mode==='stock'?stock:mode==='native'&&native?native:group;
+ if(!records.replay && records.hybrid)records.replay=records.hybrid;
+ for(const name of variants){
+  const d=records[name]||group[name]||group.hybrid||{result:{status:'review'}};
+  const r=d.result,g=count=>Math.round(count||0);
+  const ok=r.status==='accepted',note=ok?'数值验收通过':r.status==='disconnected'?'断连 · 拒绝发布':r.certificate?'仅数学目标通过':'';
+  const card=document.createElement('article');card.className='card';
+  card.innerHTML='<div class="title"><strong>'+modes[name]+'</strong><span class="tag '+(ok?'good':'warn')+'">'+note+'</span></div><div class="canvasbox"><canvas aria-label="'+modes[name]+' 三维视图"></canvas><div class="empty">'+(d.graphics?'':(r.status==='disconnected'?'关键连接缺少可信边<br>拒绝输出完整地图':'该组合没有可显示的重建'))+'</div></div><div class="metrics"><span>姿态 P95<b>'+format(r.rotation_p95_deg??r.angular_p95,2)+'°</b></span><span>中心 RMSE<b>'+format(r.camera_rmse_pct??r.center_rmse_percent,2)+'%</b></span><span>显示点数<b>'+ (d.graphics? g((mode==='dense' ? bytes(d.graphics[3]).length : bytes(d.graphics[1]).length)/3).toLocaleString():'—')+'</b></span></div>';
+  qs('cards').append(card);
+  const view=makeCanvas(card,d,mode==='native'?'sparse':mode);
+  if(view)active.push(view);
+ }
+ if(restore||prev!==scene){focus=-1;reset()}else draw();
+ const map=Object.assign({},group,native?{COLMAP:native.COLMAP,COLMAP_same_mask:native.COLMAP_same_mask}:{},stock||{});
+ qs('compare').innerHTML=Object.entries(map).map(([k,d])=>{
+  const r=d.result,eligible=r.corrupt??group.raw?.result.corrupt??'—';
+  return '<tr><td>'+modes[k]+'</td><td>'+(r.caught??'—')+' / '+eligible+'</td><td>'+(r.false_reject??(r.pruned==null?'—':r.pruned-(r.caught||0)))+'</td><td>'+format(r.rotation_p95_deg??r.angular_p95,2)+'°</td><td>'+format(r.camera_rmse_pct??r.center_rmse_percent,2)+'%</td><td>'+format(r.cert_ms,2)+' ms</td></tr>'
+ }).join('');
+ qs('caption').textContent=(mode==='stock'&&stock?'标准 COLMAP 全局建图与束调整对照。两组均重新优化姿态和空间点。':mode==='native'&&native?'COLMAP 原生增量三角化，姿态固定。中间列直接复用右列保留的边，用于区分筛边与求解。':mode==='dense'?'固定姿态双目匹配，三列使用同一组像对。第三列未通过时留空。':'固定姿态，用同一组三视图及以上的像素轨迹三角化。')+' 相机中心 RMSE 按标定轨迹包围盒对角线归一化。';
+ qs('photos').replaceChildren();
+ scene.photos.forEach((src,i)=>{const b=document.createElement('button');b.type='button';b.title='高亮第 '+(i+1)+' 个相机';b.setAttribute('aria-pressed',String(focus===i));b.innerHTML='<img alt="第 '+(i+1)+' 张原始照片" src="'+src+'"><small>'+String(i+1).padStart(2,'0')+'</small>';b.onclick=()=>{focus=focus===i?-1:i;qs('photos').querySelectorAll('button').forEach((t,j)=>t.setAttribute('aria-pressed',String(focus===j)));draw()};qs('photos').append(b)});
+}
+['scene','condition','mode'].forEach(k=>qs(k).onchange=()=>{
+ if(k==='condition'&&qs('condition').value.startsWith('records'))qs('mode').value='stock';
+ if(k==='mode'&&qs('mode').value==='stock'&&!scene.stock[qs('condition').value])qs('condition').value='haar30';
+ if(k==='mode'&&qs('mode').value!=='stock'&&qs('condition').value.startsWith('records'))qs('condition').value='haar30';
+ update(k==='scene')
+});
+['edges','truth'].forEach(k=>qs(k).onchange=draw);
+qs('home').onclick=reset;window.onresize=draw;update(true);
+}
+boot().catch(e=>{console.error(e);document.getElementById("caption").textContent="浏览器无法加载离线数据。请用当前版本的 Chrome、Edge 或 Firefox。"});
+</script></html>
