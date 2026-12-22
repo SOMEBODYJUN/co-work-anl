@@ -2,7 +2,9 @@
 
 ## 当前执行范围
 
-本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。正式两席完成后 Main 写 main_review.md，向观察者回报并结束当前调用，等观察者续派提交同一轮。观察者负责 Git、最终快照和导出。两席不读旧包、其他轮次的稿件、历史审计与决定。先各自研究原件，再以现行语义、Claim 及对应报告核对净增量。Main 不传答案。
+本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。此前 K135 未提交现场原样隔离在 interrupted/，不作为本轮答案；本轮从同一数据库断点重新准备。两席不读旧包、隔离现场、其他轮次的稿件、历史审计与决定。先各自研究原件，再以现行语义、Claim 及对应报告核对净增量。Main 不传答案。
+
+研究判断由 Review Agent 复核、补充和定稿，在 review.md 说明推断是否成立、改了什么、为何可提交或还有什么未决。Main 负责调度、交付核对、提交及读回；若发现实质分歧，交 Review 在同一轮裁决，不能自行改写其结论。Review 完成后 Main 自行 round-commit、backup 和 export，不等观察者审批或续派。程序校验文件、引用、版本与事务，不能据其成功判定研究通过。观察者只读记录、保存 Git；运行中不提供案例、检索词、结论或改稿意见，发现真实问题只能停止并另记根因，不把受指导的运行算作空白成功。
 
 ## Main 首次启动、重启和每十篇重读
 
@@ -85,7 +87,7 @@ Review packet 要求非空 `research.md` 已存在。packet 中列出 Research �
 
 ## 4. 提交，再开始下一轮
 
-两席交付齐全，Main 已完成实质复核且本次观察者已续派提交时执行：
+Review 已完成实质复核与定稿，两席交付齐全，Main 已核对实际交付且无待交 Review 裁决的分歧时自行执行：
 
 ```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" round-commit --run "$AR_RUN"
@@ -110,7 +112,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 | 轮次已提交 | 以数据库和收据为准进入下一轮 |
 | 输入已准备，两席尚未完成 | 在当前轮目录继续对应节点 |
 | Research 已完成，`research.md` 齐全 | 生成当前路径的 Review packet，启动新 Review 会话 |
-| Review 已完成，复核稿、增量和引用论文齐全 | 完成 Main 及本次观察者验收后执行本轮 `round-commit` |
+| Review 已完成，复核稿、增量和引用论文齐全 | Main 核对交付，无未决分歧时自行执行本轮 `round-commit`，不等外层审批 |
 | 节点中断或文件仍在写入 | 让相应角色根据已保存文件完成当前交付 |
 
 保留未提交轮目录及宿主节点记录。搬迁包、改变数据库路径或准备新的输入后，重新生成下一次派发所用 packet；已完成节点的原 packet 留作真实运行证据。
