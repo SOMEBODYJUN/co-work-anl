@@ -26,3 +26,7 @@ The available collaboration seat did not execute the second-stage file-backed re
 - this archive
 
 The line `<!-- research-in-progress -->` remains until a fresh Research seat completes or the round is explicitly halted. No decision, Claim, or semantic disposition was fabricated during the stall.
+
+## Review seat follow-up
+
+A fresh Review seat `/root/ultra_main_recovery_and_50/promotion_review` completed its short startup phase and wrote `K000084/review_startup_ack.json` at 2026-12-22T11:13:40Z. After the second-stage packet task and a progress reminder, it produced no `review.md` or `decision.json` and was interrupted. This is recorded as a separate Review execution stall. The Research artifact was completed by fresh Research seat `/root/ultra_main_recovery_and_50/promotion_research3` and remains unchanged. No Review result is claimed from the stalled seat.
