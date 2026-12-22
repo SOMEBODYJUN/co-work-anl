@@ -1,0 +1,148 @@
+Python 3.12.16 | NumPy 2.3.5 | SymPy 1.14.0
+
+=== verify_m1.py ===
+PASS  SymPy 1.14.0  symbolic identities=23
+PASS  rational parameter grid (critical is a subset)  {'critical': 33, 'tie': 173, 'energy': 4877, 'ceiling': 6297, 'empty': 2353, 'strict-root': 129}
+PASS  short-segment rational grid inputs=18432,  {'empty': 893, 'G0': 3589, 'sigma=0 boundary subset': 7, 'Gmid': 2196, 'G1': 11083, 'cap subset': 6321, 'root': 671}
+PASS  slab nonzero edges=871, signed joins, both critical cycles
+PASS  orthant N=23038409/36000000, grid inputs=3375, exact equality steps=120
+PASS  Hilbert truncations=120, metric pairing, wedge tests=101, nonconvex anchors=61
+
+=== verify_m2.py ===
+symbolic identities: 17 passed (SymPy 1.14.0)
+same-ball ||Jx||^2 / delta^2: 5102779113/5050000000 = 1.0104513095049505
+remote branch: 3 -> 3/2 -> 3/4 -> 3/8 -> 3/16 -> 3
+critical shrinking cycles, L = 1/9 minimal tau = 72
+critical shrinking cycles, L = 1/4 minimal tau = 12
+critical shrinking cycles, L = 49/100 minimal tau = 5100/2401
+feasibility witnesses, affine = 450 slab = 450
+same graph, positive curvature: T0=8.282548476, tau=8.804448424, Tk=9.650969529, rho=0.9594579623
+nearest-anchor gamma boundary, L=1/4, kappa=3/4: 0.48275862069 0.766077341597 0.857142857143
+variable-step cases: 1200 passed
+integral p=1.5 N=4096 r_N=0.000244764463 tangential_drift=1.13089336
+integral p=2 N=4096 r_N=0.0110520104 tangential_drift=3.3427836
+integral p=3 N=4096 r_N=0.0882454541 tangential_drift=8.01172578
+strict p=1.5 kappa=0.25 N=25000 r_N=0.0001280533821 asymptotic_ratio=1.000417 drift=1.2754413
+zero p=2 kappa=0 N=25000 r_N=0.006319738785 asymptotic_ratio=0.99923844 drift=0
+strict p=2 kappa=0.5 N=25000 r_N=0.007296967656 asymptotic_ratio=0.99917845 drift=5.7401938
+critical p=2 kappa=0.5 N=2048 r_N=0.15
+slow p=2 kappa=0.5 N=25000 r_N=0.0260958308 asymptotic_ratio=0.99987406 drift=30.166764
+strict p=2.5 kappa=0.75 N=25000 r_N=0.03114726124 asymptotic_ratio=0.99716334 drift=12.228706
+M2 PASS
+
+=== verify_m3.py ===
+Exact DRS singular-value identity and coupled-shell extremal eigenvalues passed
+
+A. DRS, smooth quadratic + shifted weighted l1
+spec(B^T B), spec(H), s: [0.25   0.3025] [0.8 1.3] [0.535508637 0.6        ]
+delta=0.1304347826 K=1.0016167559 kappa=0.6400000000 eta=[-0.4927616179,-0.1718455376] L=0.7800000000 alpha_sep=2.8179910118 alpha_pair=3.5376034142
+alpha_R=3.5384615385 optimum_class=1.9979345023 q_class=0.1379947138
+spec of both smooth Hessian blocks: [-0.324635739 -0.221746768  0.891379485  1.178553021] [-0.55 -0.5   0.5   0.55]
+commutator norm: 0.4917558591144283
+alpha= 1.0 d_k 0:2.1433822 1:1.0470407 2:0.51290298 5:0.060969702 10:0.0017478989 20:1.2323274e-06
+alpha= 1.9 d_k 0:2.1433822 1:0.26334077 2:0.026630948 5:3.8688128e-05 10:6.8516834e-10 20:2.2342807e-16
+alpha= 2.0 d_k 0:2.1433822 1:0.28157113 2:0.032328205 5:5.4158326e-05 10:1.3749986e-09 20:2.4825342e-17
+alpha= 2.5 d_k 0:2.1433822 1:0.70786238 2:0.24537468 5:0.0087218014 10:3.271601e-05 20:4.1132578e-10
+alpha= 3.2 d_k 0:2.1433822 1:1.4606501 2:1.0707689 5:0.37507242 10:0.05279758 20:0.0011522368
+alpha= 3.7 d_k 0:2.1433822 1:2.0109088 2:1.987684 5:1.8999543 10:1.5908391 20:0.53818487
+alpha= 4.0 d_k 0:2.1433822 1:2.3425629 2:2.5907711 5:3.6635894 10:6.3597846 20:27.657451
+sample [kappa,eta] min/max: [ 0.640000047 -0.44694479 ] [ 0.713230499 -0.289624497]
+local spec(I-Q)/2: [0.516908213+0.057769376j 0.516908213-0.057769376j] local asymptotic boundary 3.821428571428572
+fixed-anchor ratios on the reachable graph
+h=1e-02 DR=-9.4635668 lift=-4.7317834
+h=1e-04 DR=-91.76094 lift=-45.88047
+h=1e-06 DR=-914.73467 lift=-457.36734
+h=1e-08 DR=-9144.4724 lift=-4572.2362
+
+A2. Same norm bound, opposite reflected signs
+t= 2.0 exact endpoint 3.0 optimal alpha 1.5
+alpha= 2.0 d6/d0=0.0013717421
+alpha= 2.5 d6/d0=0.087791495
+alpha= 3.0 d6/d0=1
+alpha= 3.1 d6/d0=1.4728969
+t= 0.5 exact endpoint 6.0 optimal alpha 3.0
+alpha= 2.0 d6/d0=0.0013717421
+alpha= 2.5 d6/d0=2.1433471e-05
+alpha= 3.0 d6/d0=2.7082191e-16
+alpha= 6.0 d6/d0=1
+alpha= 6.1 d6/d0=1.2174262
+
+A3. One operator attaining the worst one-step factor for every alpha
+K=1.25000000 alpha_sharp=2.1943573668 alpha_R=2.7586206897 alpha_opt=1.4137918918 q_opt=0.7755564145
+alpha=1.413791892 worst_d1=0.7755564145 d24=9.23311054e-06
+alpha=2.000000000 worst_d1=0.9 d24=4.754450611e-09
+alpha=2.194357367 worst_d1=1 d24=3.877053904e-06
+alpha=2.400000000 worst_d1=1.126691266 d24=0.0008839751847
+alpha=2.758620690 worst_d1=1.376347406 d24=1.240740502
+alpha=2.800000000 worst_d1=1.406576934 d24=2.524958215
+
+B. Two coupled anisotropic shells, dimensions 2+2
+spec(A), spec(W): [[0.75 1.  ]
+ [0.8  1.2 ]] [0.845491503 1.404508497]
+m=0.6000000000 U=1.3645751311 R=0.6666666667 B=0.7500000000 K=3.3708203932 ell=14.3108350560
+alpha_inf=8.5140340654 alpha_local_minimax=5.6521284017 eta_at_U=-0.1485965935
+radius=6.98771243e-05 xi=0.0056180340 D=4.4411726542 eps=0.0491191719 kappa=0.7508808281 eta=-0.2130657094 L=3.3314092705 algebraic_bound=6.3177336743 q5=0.9552551646
+extreme point spec(H), spec(sym DF): [1.110223025e-16 1.189262709e-16 8.354248689e-01 1.364575131e+00] [-0.843353811 -0.516320964  1.351745833  2.207928942]
+initial data-only test: Gamma=6.016983684e-05
+alpha=1.0000000 d1/d0=0.765105261 d_k 0:5e-05 1:3.8255263e-05 2:2.9269199e-05 5:1.3108825e-05 10:3.436706e-06
+alpha=2.0000000 d1/d0=0.530203934 d_k 0:5e-05 1:2.6510197e-05 2:1.4055605e-05 5:2.0948107e-06 10:8.7759305e-08
+alpha=5.0000000 d1/d0=0.174539579 d_k 0:5e-05 1:8.726979e-06 2:1.5231189e-06 5:8.0975707e-09 10:1.3110677e-12
+alpha=5.6521284 d1/d0=0.327741845 d_k 0:5e-05 1:1.6387092e-05 2:5.3702694e-06 5:1.890205e-07 10:7.1453949e-10
+alpha=6.0000000 d1/d0=0.409467260 d_k 0:5e-05 1:2.0473363e-05 2:8.3823167e-06 5:5.7534894e-07 10:6.6201804e-09
+alpha=8.4140341 d1/d0=0.976617831 d_k 0:5e-05 1:4.8830892e-05 2:4.7678649e-05 5:4.4401547e-05 10:3.942205e-05
+alpha=8.5140341 d1/d0=1.000112552 d_k 0:5e-05 1:5.0005628e-05 2:4.9999996e-05 5:5.000562e-05 10:4.9999982e-05
+alpha=8.6140341 d1/d0=1.023607338 d_k 0:5e-05 1:5.1180367e-05 2:5.2376509e-05 5:5.6161829e-05 10:6.306699e-05
+h=1e-03 edge ratio=1.0022428439 beyond=1.0258164020 anchor=-9.1860895
+h=1e-04 edge ratio=1.0002250606 beyond=1.0237240053 anchor=-29.216443
+h=1e-05 edge ratio=1.0000225138 beyond=1.0235139730 anchor=-92.595448
+h=1e-06 edge ratio=1.0000022513 beyond=1.0234929614 anchor=-293.02933
+cap=8.41403407 certified input radius=1.09183007e-06
+cap=8.50403407 certified input radius=1.36478758e-07
+cap=8.51303407 certified input radius=1.70598448e-08
+
+All deterministic checks passed.
+
+=== verify_m45.py ===
+A1–A3: symbolic certificates, spectra, exact ratios, and ADMM escape (2^20) passed
+Circle alpha=3.99: 20 steps, delta=0.00541882, unwrapped angle=-0.00187932, reciprocal-square gain=685.930718
+Circle alpha=4.0: 10000 steps, delta=0.00358556, unwrapped angle=-0.41428211, reciprocal-square gain=10.000676
+Circle alpha=4.02: 20 steps, delta=0.00730506, unwrapped angle=-0.00047280, reciprocal-square gain=-750.719888
+BB2 counterexample passed: estimate 4.8, accepted capped distance increase 1 -> 1.4–1.8
+MRI 4x: method, 16-NFE dB, successes, mean hit calls, seconds, paired-baseline calls and seconds
+drs1.0 26.331045 0
+aa5 26.547200 2 16.000 5.149242 13.000 3.927873
+drs1.6 26.801776 10 13.800 4.279430 13.800 4.279430
+drs1.8 26.923095 10 12.400 3.830610 13.800 4.279430
+drs2.2 27.088027 10 10.700 2.886554 13.800 4.279430
+cap2 26.939659 10 11.600 3.071018 13.800 4.279430
+mdph 26.976558 10 11.200 3.606320 13.800 4.279430
+guard_off 26.976558 10 11.200 3.061853 13.800 4.279430
+AA5 paired subjects: [5, 10]
+MRI mdph-cap2: NFE % -3.4482758620689724 time % 17.430744035195932 slower 9 network means [3.566406549499959, 3.0359062526000344, 3.0255458144999694] dB 0.03689908981323242 dB wins 10
+Blur: N=26, wins=21, mean=0.0198229, median=0.0121307, min=-0.0020957, max=0.1125169, percentile interval=[0.0110016  0.03050781]
+probes float32 11 6 7
+probe_fp64 float64 11 6 7
+probe_stress float32 5 5 5
+probe_stress_fp64 float64 5 5 5
+probe_operating float32 4 1 2
+probe_operating_fp64 float64 4 1 2
+probe_fp64 dncnn 0.0588 1.220705 min_firm 0.001
+probe_fp64 drunet 0.0588 1.937958 min_firm 0.001
+probe_fp64 fdncnn 0.0588 1.040098 min_firm 0.001
+probe_fp64 ffdnet 0.0588 1.133599 min_firm 0.001
+probe_fp64 dncnn2 0.0078 0.988195 min_slope 0.001
+probe_fp64 spectral 0.0078 0.949379 min_slope 0.001
+probe_fp64 realsn 0.0588 0.953983 min_slope 0.001
+probe_fp64 plaincnn 0.0588 2.018908 min_firm 0.001
+probe_fp64 realsn17 0.0588 1.163296 min_slope 0.001
+probe_fp64 plain17 0.0588 1.034102 min_slope 0.001
+probe_fp64 diffusion 0.0500 0.940713 min_slope 0.001
+probe_stress_fp64 fdncnn 0.1000 1.048891 min_firm 0.001
+probe_stress_fp64 fdncnn 0.2000 2.080211 min_firm 0.001
+probe_stress_fp64 diffusion 0.1000 1.234643 min_slope 0.001
+probe_stress_fp64 diffusion 0.2000 2.136340 min_firm 0.001
+probe_stress_fp64 diffusion 0.4000 1.634439 min_slope 0.001
+probe_operating_fp64 drunet 0.0250 1.335580 min_firm 0.001
+probe_operating_fp64 ffdnet 0.0250 0.998910 min_slope 0.001
+probe_operating_fp64 ffdnet 0.0350 0.998435 min_slope 0.001
+probe_operating_fp64 diffusion 0.0400 1.673029 min_firm 0.001

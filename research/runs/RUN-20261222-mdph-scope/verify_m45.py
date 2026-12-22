@@ -304,8 +304,7 @@ def reanalyze_probes(registry, output):
     if output:
         import csv
         with output.open("w",newline="") as file:
-            writer=csv.DictWriter(file,fieldnames=list(all_rows[0]),lineterminator="
-")
+            writer=csv.DictWriter(file,fieldnames=list(all_rows[0]),lineterminator='\n')
             writer.writeheader()
             writer.writerows(all_rows)
 
