@@ -133,6 +133,22 @@ Main 调用 `prepare-round --out 本轮目录`，进入 `knowledge.py:595` 的 `
 
 K0 首轮的特殊文件是 `k0_semantic_records.json`、`k0_claims.json`、`k0_claim_reports_manifest.json`、`k0_claim_history.json`。源码仅在 `base==0` 且上一轮为 pilot 等条件成立时生成它们；当前 K134 接续不是这个分支，不能声称每轮都注入了 269 条 K0 全文。
 
+### 从真实文件看 Claim、语义拆解和逐块记录
+
+| 想看的内容 | 仓库里的实例 | 打开能看到什么 |
+|---|---|---|
+| 两席要对照的现行 Claim | K135 的 [current_claims.json](state/rounds/K000135/input/current_claims.json) 和 [report_manifest.json](state/rounds/K000135/input/report_manifest.json) | 全部 41 条现行 Claim 的 ID、观点版本、摘要、类别及所绑定的报告版本。例如 `A-ADVISOR@8` 指向 `LEG-A-ADVISOR@7`，按该报告版本回读完整论证 |
+| Claim 怎样进入派工 | K135 已保存的 Research [context.md](state/rounds/K000135/packets/research/context.md) 和 [manifest.json](state/rounds/K000135/packets/research/manifest.json) | `prepare-round` 生成快照。packet 将其登记为独立文件，续派时要求完整读取。两席遵守同样顺序，先从原件形成独立判断，再对照现行 Claim，Review 随后才看本轮 Research 稿。K135 已保存的只有 Research 派工与首读，最终对照尚无交付 |
+| 按物理位置切出的原文 | K24 的 [thread.md](state/rounds/K000024/input/thread.md) 和 [thread.json](state/rounds/K000024/input/thread.json) | Markdown 有标题、正文与评论的块锚点，JSON 的 `blocks` 有字段、起止字符和原文 |
+| 人读出的一段里有几层意思 | K24 的 [research.md](state/rounds/K000024/research.md#1-逐块恢复) | 评论 0004 的一个原文块被拆成三条作用链，分别是校内推免计分、外部考核中被提及、奖学金评价。拆解写在 `逐块恢复` 一节 |
+| 一篇提交后的 Claim 变化 | K24 的 [decision.json](state/rounds/K000024/decision.json) 和 [receipt.json](state/rounds/K000024/receipt.json) | `claims` 修订 `A-AWARD-RECOGNITION` 和 `A-AWARD`，`reports` 指向两份报告正文。收据记录具体版本；`semantic_records` 为空，逐块拆解仍可在研究稿里读到 |
+| 独立的逐块处置文件 | [预调查第 4 篇的 reading_disposition.json](pilot/articles/04/research_evidence/reading_disposition.json) | 237 条记录对应 1 个标题块、35 个正文块和 201 个评论块。每条有 `source_block`、摘录、处置说明和阅读标记。正式轮的数据工具没有同名或等价文件作为固定交付 |
+| 正式入库的语义记录 | K134 的 [decision.json](state/rounds/K000134/decision.json) 和 [receipt.json](state/rounds/K000134/receipt.json) | 保存了 1 条语义并关联 3 个旧 Claim。`promotion_audit` 写了 `observation`，实际 `observations` 为空，收据也记 0 条。这条线索能经语义检索找回，Claim 的关联观察列表里看不到这一笔 |
+
+决定如何更新已有 Claim 时，用三个不同的落库动作。新证据支持原判断且无需改正文时，把观察写入 `observations` 并在 `claims` 字段关联原 Claim ID。证据改变解释或适用条件时，用原 Claim ID 修订并按需绑定报告新版。现有 Claim 表达不了新认识时，新增 Claim 并绑定完整报告。语义有单独的 `semantic_records` 和引用关系，保留语义与修订 Claim 可以同轮发生。
+
+仓库中还有各时期保存的额外文件。比如 K24 有 `node_status.json`、`drafts/`、`reports/`，K135 有 `dispatch.jsonl`、`research.first.md`、`research.reads.jsonl` 和 `main_review.md`。这些文件分别保存调用状态、草稿、论证、独立首读、检索记录和主控复核。按目录查某轮实物时，可以依次看 `input/`、`packets/`、两席研究交付和日志，再用 `decision.json` 与 `receipt.json` 区分本轮产物与实际入库对象。
+
 ## 5. 上下文到底怎样进入两个空白 Agent
 
 ### 5.1 组装器做的事
