@@ -15,18 +15,26 @@
 | Main → 两席方法 | 两席获得同一套共同方法、06/07 全文，各有角色任务 | 不能用“packet 有文件”证明实际首读和使用；旧版 Research 又优先忙于 marker 和上一轮交接 | `refresh_context.py` 组装现行全文供 Main 分段阅读；`packet.py` 的 first_read/context 共用实时 teaching；本轮观察实际调度和首读产物 |
 | 当前知识 → 每篇 | 继承现行 Claim，相关报告按版本回读 | K2–K83 的存档准备目录均缺 current 与 K0 Claim 快照；这说明准备缺口，不证明当时完全不能通过查询找到旧 Claim | `write_current_claim_snapshot` 每个正式轮提供 current、报告绑定、历史索引与语义导航；41 个当前 Claim 的报告绑定全部有效 |
 | 首读 → 独立判断 | Review 先独立理解，再看 Research；原件可全库搜证 | K77 Research 明记先读上一轮 Research、Review、decision；旧 packet 暴露这些内容 | 当前正式 packet 不提供旧轮草稿、处置及 archive 导航；两席先读方法、本篇和全库 source，首读落盘返回，再续派看现行知识。独立不等于只准研究当前主帖 |
-| 证据 → Claim/论文 | 跨人、跨项目比较实际作用条件，完整论证 | K77 回读五份报告，却因无法证明“同一机构视频的同一人/项目”停止研究资源作用；范围限制被错误扩大为研究停止条件 | 现行 common、指南和角色任务明确区分问题来源与论证来源；本轮检查不同过程是否改变 Claim 与报告，而不只列阅读清单 |
+| 证据 → Claim/论文 | 跨人、跨项目比较实际作用条件，完整论证 | K77 稿中列出五份回读报告，却因无法证明“同一机构视频的同一人/项目”停止研究资源作用；范围限制被错误扩大为研究停止条件 | 现行 common、指南和角色任务明确区分问题来源与论证来源；本轮检查不同过程是否改变 Claim 与报告，而不只列阅读清单 |
 | Research → Review | 先完整研究，后新席重想、纠错、补充并定稿 | K77 的 Review 只认同开放处置，没有完成应该继续的跨篇研究；两席一致未发现遗漏 | 本轮保留两份独立首读、各自查询与具体增补；由原文判断 Review 是否真正深化 |
 | Review → 写库 | 分类、语义、Claim、报告、观察分别形成真实对象与链接 | K94–K134 的 41 条语义曾没有 category 链；部分处置写 observation 却没有实际 observations | 当前该 41 条缺链数为 0；reviewer 明确逐条写 categories，处置与实际对象一致；本轮入库后再按类别/词查询、读 Claim/report/trace |
 | Main → 下一篇 | 亲查最强遗漏与反例，逐篇提交；恢复后重读 | K85–K134 已入 50 条语义，却 0 Claim 修订/新增、0 报告；当时没有在首个遗漏处处理 | 当前 Main 提示要求亲查其他经历，阅读论文、两席首读与决定；本次仅一轮，完成实质审阅后再提交，不扩量 |
 
 本轮基线复算见 [baseline_checks.json](baseline_checks.json)。SQLite integrity 为 ok，外键错误 0；现行 rolling 回归 39 项通过。这些支持数据和代码覆盖范围，不能单独验收研究深度。
 
+核对验证代码还发现一个范围陷阱：`audit/verify_references.py` 收集的是 pilot 与 validation/rounds，并不遍历 state/rounds；`verify_delivery.py` 则依赖它自己的历史 agent_calls 清单。它们的成功结果不能代替本次生产 K135 的调度、源块、报告引用与净增量核查。本次直接检查当前轮与生产库，不重写冻结的旧验收记录，也不把扩大脚本覆盖当成研究修复本身。
+
+## 本次实际修复的保存问题
+
+保存 K135 中间成果时，`work.py checkpoint` 因 `input/thread.md` 的原文行末空格失败。源文本不能为提交检查而被 trim。根 `.gitattributes` 现在只对生产轮 `input/thread.md` 和阅读导出 `sources/*.md` 这两种原文副本关闭空白报错。论文、提示词、代码继续使用正常规则，不改变身份、审批或引用检查。
+
+实际验证见 [whitespace_check.json](whitespace_check.json)：原文 Markdown 的 SHA 修改前后相同，真实暂存内容通过 `git diff --cached --check`；临时独立 Git index 中给报告放入行末空格仍返回 2。负例未创建或改动工作区报告。使用 Git 官方 [路径属性说明](https://git-scm.com/docs/gitattributes#_checking_whitespace_errors)，没有修改通用 checkpoint 工具或原始语料。
+
 ## K77 的证据使用错误
 
-旧 [Research](../../state/rounds/K000077/research.md) 在“分类与旧知识路由”中回读 `LEG-A-ADVISOR@7`、`LEG-LEGACY-MC01@3`、`LEG-LEGACY-MC02@3`、`LEG-LEGACY-MC04@4`、`LEG-LEGACY-MC05@3`，随后以不能证明机构视频指向同一学校、作者、项目或批次而不再发展报告。这一限制可阻止冒认同一事件、冒称广告效果；不能阻止用不同经历研究转介能改变哪一步、什么条件使帮助无法兑现。
+旧 [Research](../../state/rounds/K000077/research.md) 在“分类与旧知识路由”中列出已回读 `LEG-A-ADVISOR@7`、`LEG-LEGACY-MC01@3`、`LEG-LEGACY-MC02@3`、`LEG-LEGACY-MC04@4`、`LEG-LEGACY-MC05@3`，随后以不能证明机构视频指向同一学校、作者、项目或批次而不再发展报告。这一限制可阻止冒认同一事件、冒称广告效果；不能阻止用不同经历研究转介能改变哪一步、什么条件使帮助无法兑现。
 
-当时的 packet 已内联 06/07 与角色方法，因此不能把这个问题全部归因为“没有收到 Claim 教学”。旧版 07 的营销好例仍主要强调方案、本人使用与后续结果链，旧角色任务优先处理 checkpoint 和上轮交接；它们没有有效把工作带到主动全库对照和完整论文。当前入口已经修正这层工作安排。本次检验修正后实际行为，不把现行文字回填成旧时已经执行。
+当时保存的 packet 已内联 06/07 与角色方法，旧稿也列出相关引用；这些证明输入文件内容和文稿表述，不补造当时缺失的真实调用或逐项阅读轨迹，因此不能简单宣称当时没有准备 Claim 教学，也不能反向宣称所有材料已被正确使用。旧版 07 的营销好例仍主要强调方案、本人使用与后续结果链，旧角色任务优先处理 checkpoint 和上轮交接；最终稿仍未完成主动全库对照和完整论文。任务顺序和例子的引导可能参与了这一偏移，但本次没有分别操纵这些因素，不能把任一处措辞称为唯一因果。当前入口已经修正这层工作安排。本次检验修正后实际行为，不把现行文字回填成旧时已经执行。
 
 观察者本次另读了以下原件，用于检查两席产物，不向空白 Main 或两席传答案：
 
