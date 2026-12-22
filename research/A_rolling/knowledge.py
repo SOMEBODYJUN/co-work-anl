@@ -606,6 +606,37 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
                     continue
         require(valid,
                 f"Main cognition refresh required at completed_articles={current_status['completed_articles']} before preparing the next round")
+    # An active experiment may define article batches relative to its own
+    # start.  Global article-count boundaries are insufficient when the run
+    # starts after an earlier production history (for example, after K84).
+    active_batch_path=Path(__file__).resolve().parent/"state"/"active_batch.json"
+    if active_batch_path.is_file():
+        active=load(active_batch_path)
+        start=active.get("start_completed_articles")
+        every=active.get("boundary_every_articles")
+        target=active.get("target_articles")
+        if (isinstance(start,int) and isinstance(every,int) and every>0
+                and isinstance(target,int) and target>=0):
+            delta=current_status["completed_articles"]-start
+            if 0<delta<=target and delta%every==0:
+                refresh_dir=Path(__file__).resolve().parent/"state"/"refreshes"
+                valid=False
+                if refresh_dir.is_dir():
+                    for refresh in sorted(refresh_dir.glob("*_main_refresh.json"), reverse=True):
+                        try:
+                            data=load(refresh)
+                            reason=str(data.get("reason",""))
+                            if (data.get("status",{}).get("completed_articles")
+                                    ==current_status["completed_articles"]
+                                    and reason.startswith("test_batch_")):
+                                valid=True
+                                break
+                        except (OSError, ValueError, TypeError):
+                            continue
+                require(valid,
+                        "Active batch cognition refresh required at "
+                        f"{delta} articles since batch start (completed_articles="
+                        f"{current_status['completed_articles']}) before preparing the next round")
     out=Path(out)
     require(not out.exists(),"Use existing prepared directory to resume, or choose a new one")
     require(not (question is not None and thread is not None),"Choose an article or a synthesis question")
