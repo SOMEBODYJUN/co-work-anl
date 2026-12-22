@@ -20,9 +20,19 @@ func TestConfiguredGuestScripts(t *testing.T) {
 				t.Fatalf("%s retains %q", name, bad)
 			}
 		}
-		for _, want := range []string{`"-u", "alex", "/usr/local/bin/cage-native-input"`, `"-u", "alex", executable`, "sudo -H -u web xdg-mime", "User=web\n", "/home/alex", "--window-size=1280,720", "--disable-reading-from-canvas", "--disable-webgl", "browser-panes-" + p.ExtensionSuffix, `"name": "My Tab Layout"`, "set-default-source speaker123.monitor", "1920x1080"} {
+		for _, want := range []string{`"-u", "alex", "/usr/local/bin/cage-native-input"`, `"-u", "alex", executable`, "sudo -H -u web xdg-mime", "User=web\n", "/home/alex", "--window-size=1280,720", "--disable-reading-from-canvas", "--disable-webgl", "browser-panes-" + p.ExtensionSuffix, `"name": "My Tab Layout"`, "set-default-source cage_microphone", "1920x1080"} {
 			if !strings.Contains(script, want) {
 				t.Fatalf("%s misses %q", name, want)
+			}
+		}
+		for _, want := range []string{
+			"sudo useradd --create-home --home-dir /home/alex --shell /bin/bash alex\n",
+			"sudo useradd --create-home --home-dir /home/web --shell /bin/bash web\n",
+			"sudo install -d -m 0750 -o alex -g cage-audio /run/cage-audio /var/lib/cage-audio",
+			"sudo chown --reference=/var/lib/cage-audio /var/lib/cage-audio/microphone.pcm",
+		} {
+			if !strings.Contains(script, want) {
+				t.Fatalf("%s misses audio provisioning for the configured users: %q", name, want)
 			}
 		}
 		cmd := exec.Command("bash", "-n")

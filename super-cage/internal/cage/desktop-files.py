@@ -216,10 +216,15 @@ class Broker:
             with self.lock:
                 if self.requests.get(key) is not request:
                     raise ValueError('上传已取消')
-                request['finished'] = True
-                request['retained_at'] = self.now()
                 request['busy'] = False
-            # Applications can read files lazily. Keep bytes for this session.
+                if request.get('directory'):
+                    # A directory chooser hands over an existing project path.
+                    # No staged copy needs to occupy a request slot.
+                    del self.requests[key]
+                else:
+                    # Even zero-byte files need a live path for lazy readers.
+                    request['finished'] = True
+                    request['retained_at'] = self.now()
             return {'ok': True}
         except Exception:
             self.cancel(key)

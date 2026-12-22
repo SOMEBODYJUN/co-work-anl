@@ -59,8 +59,11 @@ const CLAUDE_HOSTS = new Set([
   "platform.anthropic.com",
 ]);
 
-const LOGIN_PATH_TOKENS = [
+// Match the whole path segments accepted by agentAuthorizationURLOnly.
+// A repository path such as /client/_client.py is an ordinary link.
+const LOGIN_PATH_TOKENS = new Set([
   "oauth",
+  "oauth2",
   "auth",
   "login",
   "device",
@@ -68,8 +71,11 @@ const LOGIN_PATH_TOKENS = [
   "sign-in",
   "authorize",
   "verify",
+  "verification",
   "cli",
-];
+  "cli-login",
+  "device-login",
+]);
 
 function normalizedHosts(extraHosts = []) {
   const set = new Set(BUILTIN_AGENT_LOGIN_HOSTS);
@@ -127,8 +133,12 @@ export function isAgentLoginLink(uri, extraHosts = []) {
   if (CLAUDE_HOSTS.has(host)) return false;
   const allowed = new Set(normalizedHosts(extraHosts));
   if (!allowed.has(host)) return false;
-  const lowerPath = parsed.pathname.toLowerCase().replace(/\/+$/, "");
-  return LOGIN_PATH_TOKENS.some((token) => lowerPath.includes(token));
+  try {
+    return decodeURIComponent(parsed.pathname).toLowerCase().split("/")
+      .some((segment) => LOGIN_PATH_TOKENS.has(segment));
+  } catch {
+    return false;
+  }
 }
 
 export function agentLoginLinkRegex(extraHosts = []) {

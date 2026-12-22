@@ -12,19 +12,17 @@ export function BrowserUploads({ requests = [], onStatus }) {
   const [percent, setPercent] = useState(0);
   const [retrySelection, setRetrySelection] = useState(null);
   const transfer = useRef();
+  const { client_platform: platform, connection_id: connectionId } = getClientContext();
   useEffect(() => {
     setProgress("");
     setError("");
     return () => transfer.current?.abort();
-  }, [request?.id]);
+  }, [request?.id, connectionId]);
   if (!request) return null;
   const target = request.target || "browser";
   const action = (name) => target === "browser" ? `/browser/upload-${name}` : `/input/files/${name}`;
   const body = { id: request.id, ...(target === "browser" ? {} : { target }) };
-  const canRetryNativeSelection = nativeAvailable() && getClientContext().client_platform === "windows";
-  const reusableSelection = canRetryNativeSelection
-    ? retryableNativeSelection(retrySelection, request, getClientContext().client_platform)
-    : null;
+  const reusableSelection = retryableNativeSelection(retrySelection, request, platform, connectionId);
   const cancel = async () => {
     transfer.current?.abort();
     setRetrySelection(null);
@@ -81,41 +79,42 @@ export function BrowserUploads({ requests = [], onStatus }) {
       }
     }
   };
-  const choose = async () => {
+  const choose = async (previous = null) => {
+    if (progress || getClientContext().connection_id !== connectionId) return;
+    const controller = new AbortController();
+    transfer.current = controller;
+    const active = () => !controller.signal.aborted && getClientContext().connection_id === connectionId;
     setError("");
-    let selectionID = "", transferred = false;
+    setRetrySelection(null);
+    setProgress("正在选择本机文件…");
+    let selection = previous;
     try {
-      const selection = await native("chooseUploadFiles", { multiple: request.multiple });
-      if (selection.canceled) { await cancel(); return; }
-      selectionID = selection.fileSelection;
-      if (canRetryNativeSelection) setRetrySelection({ selection: selectionID, target, multiple: Boolean(request.multiple), requestId: request.id });
-      await native("uploadHostFiles", { target, id: request.id, selection: selectionID });
-      transferred = true;
+      if (!selection) {
+        const picked = await native("chooseUploadFiles", { multiple: request.multiple });
+        if (!active()) return;
+        if (picked.canceled) { setProgress(""); await cancel(); return; }
+        selection = {
+          selection: picked.fileSelection, count: picked.count, connectionId,
+          tabId: request.tabId, chooserId: request.chooserId, target,
+          multiple: Boolean(request.multiple),
+        };
+      }
+      setProgress("正在传递所选文件…");
+      await native("uploadHostFiles", { target, id: request.id, selection: selection.selection });
+      // The host consumes the token on success. Never retry it if only the
+      // finish response is lost, or finish a canceled native transfer.
+      selection = null;
+      if (!active()) return;
+      setProgress("正在交给应用…");
       await api(action("finish"), body);
       setHidden(request.id);
-      setRetrySelection(null);
       onStatus("所选文件已交给应用，请在应用中确认上传结果");
     } catch (error) {
-      setError(error.message); setProgress("");
-      if (transferred || !canRetryNativeSelection) setRetrySelection(null);
-      await api(action("cancel"), body).catch(() => {});
-      onStatus(`${error.message}；请重新点击上传按钮`);
-    }
-  };
-  const retry = async () => {
-    if (!reusableSelection) return;
-    setError("");
-    let transferred = false;
-    try {
-      await native("uploadHostFiles", { target, id: request.id, selection: reusableSelection.selection });
-      transferred = true;
-      await api(action("finish"), body);
-      setHidden(request.id);
-      setRetrySelection(null);
-      onStatus("所选文件已交给应用，请在应用中确认上传结果");
-    } catch (error) {
-      setError(error.message); setProgress("");
-      if (transferred || /过期/.test(error.message)) setRetrySelection(null);
+      if (!active()) return;
+      setError(error.message);
+      setProgress("");
+      if (selection && platform === "windows" && request.chooserId && !/过期/.test(error.message))
+        setRetrySelection({ ...selection, requestId: request.id });
       await api(action("cancel"), body).catch(() => {});
       onStatus(`${error.message}；请重新点击上传按钮`);
     }
@@ -133,7 +132,11 @@ export function BrowserUploads({ requests = [], onStatus }) {
         <p className="field-help">支持的格式自动清理定位、时区等元数据。无法安全清理时，可在设置→通用中明确开启“允许未支持格式原样传递”；原样文件可能保留元数据。</p>
         {nativeAvailable() ? <>
           <button className="primary" disabled={Boolean(progress)} onClick={() => void choose()}>选择本机文件</button>
-          {reusableSelection && <button type="button" disabled={Boolean(progress)} onClick={() => void retry()}>重试上次所选文件</button>}
+          {reusableSelection && (
+            <button type="button" disabled={Boolean(progress)} onClick={() => void choose(reusableSelection)}>
+              {reusableSelection.count ? `重试上传上次选择的 ${reusableSelection.count} 个文件` : "重试上次所选文件"}
+            </button>
+          )}
         </> : <label className="field">
           选择本机文件
           <input

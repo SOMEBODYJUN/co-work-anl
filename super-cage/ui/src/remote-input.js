@@ -35,8 +35,10 @@ export function installRemoteInput(
     caretWait = caretPollFast,
     lastAction = Date.now(),
     caretPending = false,
+    focusRevision = 0,
     nativeOwner = "",
     nativeTarget = "",
+    nativeContext = "",
     nativeOwned = false,
     nativeFailed = false,
     focusHandoff = null,
@@ -59,6 +61,12 @@ export function installRemoteInput(
     isActive() &&
     (nativeOwned || container.contains(document.activeElement) ||
       document.activeElement === target);
+  // A pending transfer must not become valid again after leaving a pane
+  // and returning to it while the host is still reading the clipboard.
+  const captureFocus = () => {
+    const revision = focusRevision;
+    return () => !disposed && isActive() && revision === focusRevision;
+  };
   const macGuest = () => ["darwin", "macos"].includes(guestPlatform());
   const windowsGuest = () => ["windows", "windows-11"].includes(guestPlatform());
   const sharedClipboard = () => systemClipboard() && window.cageSharedClipboardActive;
@@ -95,6 +103,7 @@ export function installRemoteInput(
     nativeOwned = false;
     nativeOwner = "";
     nativeTarget = "";
+    nativeContext = "";
     if (!owner) return;
     if (composing) {
       queueComposition({ mode: "cancel" });
@@ -107,7 +116,7 @@ export function installRemoteInput(
     }).then((reply) => {
       if (!handoff || focusHandoff !== handoff) return;
       focusHandoff = null;
-      if (reply?.returnedFocus === true && !disposed && !nativeOwned && isActive() &&
+      if (reply?.returnedFocus === true && !disposed && !nativeOwner && isActive() &&
           handoff.tabId === getTargetId() && document.hasFocus() &&
           document.visibilityState !== "hidden" && target.isConnected) {
         target.focus({ preventScroll: true });
@@ -118,16 +127,20 @@ export function installRemoteInput(
   };
   const updateNative = (rect) => {
     if (nativeFailed || !window.cageNativeIMEAvailable || !nativeAvailable() || !focused()) return;
-    if (!nativeOwned && composing) return;
+    if (!nativeOwned && (nativeOwner || composing || !document.hasFocus())) return;
     const operation = nativeOwned ? "caret" : "activate";
-    if (!nativeOwned) { nativeOwner = crypto.randomUUID(); nativeTarget = getTargetId(); nativeOwned = true; }
+    if (!nativeOwned) {
+      nativeOwner = crypto.randomUUID();
+      nativeTarget = getTargetId();
+      nativeContext = caretState?.context || "";
+    }
     const owner = nativeOwner;
     void native("remoteInput", { operation, owner, ...rect }).then((accepted) => {
       if (owner !== nativeOwner) return;
-      if (!accepted || disposed) {
+      if (!accepted || disposed || !isActive() || nativeTarget !== getTargetId()) {
         deactivateNative();
         nativeFailed = !accepted;
-      }
+      } else nativeOwned = true;
     }).catch(() => { if (owner === nativeOwner) { deactivateNative(); nativeFailed = true; } });
   };
   const position = (x, y) => {
@@ -137,18 +150,21 @@ export function installRemoteInput(
   const syncCaret = async (cursorOnly = false) => {
     if (!caretRect || caretPending || disposed || !isActive()) return;
     caretPending = true;
-    const id = getTargetId();
-    if (nativeOwned && nativeTarget !== id) deactivateNative();
+    const id = getTargetId(), revision = focusRevision;
+    if (nativeOwner && nativeTarget !== id) deactivateNative();
     try {
       const value = await caretRect(compositionSession);
-      if (disposed || !isActive() || id !== getTargetId()) return;
+      if (disposed || !isActive() || id !== getTargetId() || revision !== focusRevision) return;
       if (["text", "pointer", "default"].includes(value?.cursor)) {
         const canvas = surface?.() || container.querySelector("canvas");
         canvas?.style?.setProperty("cursor", value.cursor, "important");
       }
       if (cursorOnly) return;
       caretState = value?.available ? { ...value, target: id, time: Date.now() } : null;
-      if (!value?.available) { deactivateNative(true); return; }
+      if (!value?.available || (nativeContext && nativeContext !== value.context)) {
+        if (nativeOwner) deactivateNative(true);
+        return;
+      }
       if (!value.rect || value.rect[3] <= 0) return;
       const canvas = surface?.() || container.querySelector("canvas");
       const width = value.width || canvas?.width, imageHeight = value.height || canvas?.height;
@@ -207,13 +223,17 @@ export function installRemoteInput(
     container,
     "pointerdown",
     (event) => {
+      if (!isActive()) return;
       acted();
-      // Cancel before noVNC queues a click into another remote field.
+      // Invalidate the old owner before noVNC queues a click into another
+      // remote field, including dictation that never started a composition.
+      focusRevision++;
+      caretState = null;
+      nativeFailed = false;
+      if (nativeOwner) deactivateNative(true);
       if (composing) {
         if (compositionSession) queueComposition({ mode: "cancel" });
         resetComposition();
-        const owner = nativeOwner;
-        if (owner) void native("remoteInput", { operation: "cancel", owner }).catch(() => {});
         target.blur();
       }
       position(event.clientX, event.clientY);
@@ -225,7 +245,7 @@ export function installRemoteInput(
     if (disposed || !isActive() || !text) return;
     // X0tigervnc cannot map arbitrary Unicode to its finite X11 keycode pool.
     // The browser inserts committed text directly, without clipboard mutation.
-    insertText(text).catch(() => {
+    insertText(text, nativeOwned ? nativeContext : "", captureFocus()).catch(() => {
       if (!disposed) onStatus("文字输入未完成，请重新连接画面后重试");
     });
   };
@@ -247,6 +267,7 @@ export function installRemoteInput(
     target.value = "";
   };
   const startComposition = () => {
+    if (composing || !isActive()) return;
     acted();
     composing = true;
     compositionTarget = getTargetId();
@@ -258,7 +279,12 @@ export function installRemoteInput(
     }
     void syncCaret();
   };
-  on(target, "compositionstart", startComposition);
+  on(target, "compositionstart", () => {
+    if (nativeOwned || document.activeElement !== target) return;
+    // A pending focus request must not take over a DOM composition.
+    if (nativeOwner) deactivateNative();
+    startComposition();
+  });
   on(target, "compositionupdate", () => {
     void syncCaret();
   });
@@ -270,9 +296,11 @@ export function installRemoteInput(
     resetComposition();
     void syncCaret();
   };
-  on(target, "compositionend", (event) => endComposition(event.data || ""));
+  on(target, "compositionend", (event) => {
+    if (!nativeOwned && composing) endComposition(event.data || "");
+  });
   on(target, "input", (event) => {
-    if (document.activeElement !== target) {
+    if (!isActive() || document.activeElement !== target || !document.hasFocus() || nativeOwned) {
       if (!composing) target.value = "";
       return;
     }
@@ -294,7 +322,8 @@ export function installRemoteInput(
         event.inputType,
       )
     )
-      commit(target.value);
+      commit(target.value || (["insertText", "insertReplacementText", "insertFromDictation"].includes(event.inputType)
+        ? event.data : ""));
     target.value = "";
   });
   on(target, "blur", () => {
@@ -304,29 +333,37 @@ export function installRemoteInput(
   });
   on(document, "focusin", (event) => {
     if (!container.contains(event.target)) cancelCopy();
-    if (nativeOwned && !container.contains(event.target)) deactivateNative();
+    if (nativeOwner && !container.contains(event.target)) deactivateNative();
   });
   on(document, "pointerdown", (event) => {
     focusHandoff = null;
-    if (!container.contains(event.target)) cancelCopy();
+    if (!container.contains(event.target)) {
+      cancelCopy();
+      if (nativeOwner) deactivateNative();
+    }
   }, true);
   on(document, "visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       focusHandoff = null;
       cancelCopy();
+      if (nativeOwner) deactivateNative();
     }
   });
   on(window, "cage-native-input", (event) => {
     const value = event.detail;
-    if (disposed || !value || value.owner !== nativeOwner) return;
+    if (disposed || !nativeOwner || !value || value.owner !== nativeOwner) return;
     if (value.kind === "deactivated") {
       nativeOwned = false;
       nativeOwner = "";
+      nativeTarget = "";
+      nativeContext = "";
       if (composing && compositionSession) queueComposition({ mode: "cancel" });
       resetComposition();
       return;
     }
-    if (!isActive() || nativeTarget !== getTargetId()) { deactivateNative(); return; }
+    if (!isActive() || nativeTarget !== getTargetId() || document.visibilityState === "hidden") { deactivateNative(); return; }
+    // A native event may arrive before the activation reply.
+    nativeOwned = true;
     if (value.kind === "compositionstart") startComposition();
     else if (value.kind === "compositionupdate" && composing) {
       queueComposition({ mode: "update", text: value.text, selectionStart: value.selectionStart, selectionEnd: value.selectionEnd });
@@ -435,11 +472,11 @@ export function installRemoteInput(
     waitForCopy();
   };
   const paste = (text) => {
-    if (disposed) return;
+    if (disposed || !isActive()) return;
     pending++;
     say("正在粘贴…");
     transport.focus();
-    transport.pasteText(text).then(
+    transport.pasteText(text, captureFocus()).then(
       () => {
         pending--;
         say(pending ? "正在粘贴…" : "已粘贴");
@@ -455,7 +492,7 @@ export function installRemoteInput(
     pending++;
     say("正在传递剪贴板内容…");
     transport.focus();
-    return pasteContent(content, preparation).then(
+    return pasteContent(content, preparation, captureFocus()).then(
       () => {
         pending--;
         say(pending ? "正在粘贴…" : "已传递到当前输入位置");
@@ -509,8 +546,27 @@ export function installRemoteInput(
     physical.clear();
     handled.clear();
   };
+  const releaseKeys = () => {
+    release();
+    // Reset the display keyboard too: it tracks keys sent directly by noVNC.
+    transport.setKeyboardTarget(target);
+  };
+  const suspend = () => {
+    // A split pane can stay connected while another pane owns the keyboard.
+    focusRevision++;
+    caretState = null;
+    nativeFailed = false;
+    deactivateNative();
+    if (compositionSession) queueComposition({ mode: "cancel" });
+    resetComposition();
+    releaseKeys();
+    if (document.activeElement === target) target.blur();
+  };
   on(window, "cage-input-interrupted", () => { focusHandoff = null; });
-  on(window, "cage-window-deactivated", () => { focusHandoff = null; });
+  on(window, "cage-window-deactivated", () => {
+    focusHandoff = null;
+    if (nativeOwner) deactivateNative();
+  });
   on(window, "blur", () => {
     // Moving between the native editor and WebView2 also raises DOM blur.
     if (!window.chrome?.webview) focusHandoff = null;
@@ -521,7 +577,10 @@ export function installRemoteInput(
     "keydown",
     (event) => {
       focusHandoff = null;
-      if (!focused()) return;
+      if (!focused()) {
+        if (event.target === target) event.stopImmediatePropagation();
+        return;
+      }
       acted();
       if ((event.isTrusted || event.cageNativeInput) && (!copyContext || ["Enter", " ", "Tab"].includes(event.key) ||
           event.ctrlKey || event.metaKey || event.altKey)) prepareCopy();
@@ -721,11 +780,8 @@ export function installRemoteInput(
     receiveCopy,
     readAndPaste,
     paste,
-    releaseKeys() {
-      release();
-      // Reset the display keyboard too: it tracks keys sent directly by noVNC.
-      transport.setKeyboardTarget(target);
-    },
+    releaseKeys,
+    suspend,
     text: () => lastText,
     edit(action) {
       if (composing) return false;

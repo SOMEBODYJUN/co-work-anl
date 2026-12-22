@@ -12,14 +12,16 @@ import { constants, inflateSync } from "node:zlib";
 // echoBinary: answer a client that offers the "binary" subprotocol with it,
 // as websockify does. Off, the server selects none, as Cage servers before
 // cage-display.v1 do; a browser then refuses a client that offered one.
-export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
+export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, resizePath, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
   const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], pastedTexts: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
+  stats.keysByPath = {};
+  stats.resizes = [];
   const sockets = new Set();
   const displays = new Set();
   const clipboardWriters = new Set();
   const sharedWriters = new Set(), sharedSockets = new Set();
   const terminalWriters = new Set();
-  let width = size.width, height = size.height, framesPaused = false;
+  let framesPaused = false;
   // replay: whole FramebufferUpdate messages sent in turn, one per request.
   let replay = null, replayIndex = 0;
   const server = http.createServer((req, res) => {
@@ -45,6 +47,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
     const selected = control ? "cage-display.v1" : echoBinary && offered.includes("binary") ? "binary" : "";
     stats.protocols.push(offered);
     const path = new URL(req.url, upstream).pathname;
+    let { width, height } = size;
     (stats.paths ||= {})[path] = (stats.paths[path] || 0) + 1;
     socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${key}\r\n${selected ? `Sec-WebSocket-Protocol: ${selected}\r\n` : ""}\r\n`);
     const send = (payload, opcode = 2) => {
@@ -80,13 +83,19 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
       send(message);
     };
     let wire = Buffer.alloc(0), rfb = Buffer.alloc(0), phase = 0, timer, frame, clipboardPending = false;
+    let fullFrame = true;
     // Held-stream state: outstanding update requests, the hide timer and the
     // moment the guest window is back after a show.
     let asked = 0, hidden = false, holdTimer, emptyUntil = 0;
     const makeFrame = () => {
+      fullFrame = true;
       frame = Buffer.alloc(16 + width * height * 4);
       frame.writeUInt16BE(1, 2); frame.writeUInt16BE(width, 8); frame.writeUInt16BE(height, 10);
     };
+    const incrementalFrame = Buffer.alloc(16 + 32 * 24 * 4);
+    incrementalFrame.writeUInt16BE(1, 2);
+    incrementalFrame.writeUInt16BE(32, 8);
+    incrementalFrame.writeUInt16BE(24, 10);
     // A guest window: two halves of different colours. An empty desktop: one colour.
     const paint = (count) => {
       if (frameSource) return frameSource(frame, { width, height, count, empty: Date.now() < emptyUntil });
@@ -106,12 +115,26 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
       send(payload, 8);
       socket.end();
     };
-    const resize = () => {
+    const resize = next => {
+      ({ width, height } = next);
       const update = Buffer.alloc(16);
       update.writeUInt16BE(1, 2); update.writeUInt16BE(width, 8); update.writeUInt16BE(height, 10);
       update.writeInt32BE(-223, 12); // RFB DesktopSize pseudo-encoding.
       send(update);
       makeFrame();
+    };
+    const extendedSize = reason => {
+      const update = Buffer.alloc(36);
+      update.writeUInt16BE(1, 2);
+      update.writeUInt16BE(reason, 4);
+      update.writeUInt16BE(width, 8);
+      update.writeUInt16BE(height, 10);
+      update.writeInt32BE(-308, 12);
+      update[16] = 1;
+      update.writeUInt32BE(1, 20);
+      update.writeUInt16BE(width, 28);
+      update.writeUInt16BE(height, 30);
+      send(update);
     };
     const consume = (data) => {
       rfb = Buffer.concat([rfb, data]);
@@ -133,6 +156,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         send(fence);
         if (extendedClipboard) clipboardAction(0x1f000001, Buffer.alloc(4));
         makeFrame();
+        if (path === resizePath) extendedSize(0);
         displays.add(resize);
         clipboardWriters.add(clipboard);
         timer = setInterval(() => {
@@ -145,8 +169,15 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
             send(message); stats.frames++;
             return;
           }
-          paint(stats.frames);
-          send(frame); stats.frames++;
+          if (path === resizePath && !fullFrame) {
+            incrementalFrame.fill(stats.frames % 255, 16);
+            send(incrementalFrame);
+          } else {
+            paint(stats.frames);
+            send(frame);
+            fullFrame = false;
+          }
+          stats.frames++;
         }, frameInterval);
       }
       while (phase === 3 && rfb.length) {
@@ -161,6 +192,9 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         } else if (type === 248) {
           if (rfb.length < 9) return;
           length = 9 + rfb[8];
+        } else if (type === 251) {
+          if (rfb.length < 8) return;
+          length = 8 + rfb[6] * 16;
         }
         if (!length) { socket.destroy(); return; }
         if (rfb.length < length) return;
@@ -169,6 +203,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
         if (type === 4) {
           const key = { down: Boolean(rfb[1]), symbol: rfb.readUInt32BE(4) };
           stats.keys.push(key);
+          (stats.keysByPath[path] ||= []).push(key);
           if (requestClipboardOnPaste && clipboardPending && key.down && key.symbol === 118) {
             clipboardPending = false;
             clipboardAction(0x02000001);
@@ -190,6 +225,13 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
           const response = Buffer.from(rfb.subarray(0, length));
           response.writeUInt32BE(rfb.readUInt32BE(4) & 3, 4);
           send(response);
+        }
+        if (type === 251 && path === resizePath) {
+          width = rfb.readUInt16BE(2);
+          height = rfb.readUInt16BE(4);
+          stats.resizes.push({ path, width, height });
+          extendedSize(1);
+          makeFrame();
         }
         rfb = rfb.subarray(length);
       }
@@ -244,7 +286,7 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
     sharedClipboard(value) { for (const write of sharedWriters) write(value); },
     terminalOutput(text) { for (const write of terminalWriters) write(text); },
     disconnectClipboard() { for (const socket of sharedSockets) socket.destroy(); },
-    resize(size) { width = size.width; height = size.height; for (const resize of displays) resize(); },
+    resize(next) { size = next; for (const resize of displays) resize(next); },
     close: async () => {
       for (const socket of sockets) socket.destroy();
       server.closeAllConnections();

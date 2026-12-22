@@ -21,6 +21,24 @@ async function fixture(t, multiple = true) {
   return { manager, directory, calls, id: manager.snapshot()[0].id };
 }
 
+test("a new chooser request retains its input identity only within one document", async (t) => {
+  const { manager } = await fixture(t);
+  const [first] = manager.snapshot();
+  const reopen = async (node) => {
+    await manager.opened("tab-1", "session-1", { backendNodeId: node, mode: "selectMultiple" });
+    return manager.snapshot()[0];
+  };
+  manager.cancel(first.id);
+  const retry = await reopen(42);
+  assert.ok(first.chooserId);
+  assert.equal(retry.chooserId, first.chooserId);
+  assert.notEqual(retry.id, first.id);
+  const changed = await reopen(43);
+  assert.notEqual(changed.chooserId, retry.chooserId);
+  manager.cancelTab("tab-1");
+  assert.notEqual((await reopen(43)).chooserId, changed.chooserId);
+});
+
 test("binary files retain their names and bytes, and only the original input receives them", async (t) => {
   const f = await fixture(t);
   const bytes = Buffer.from([0, 255, 27, 99, 0]);

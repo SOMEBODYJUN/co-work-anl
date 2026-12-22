@@ -17,6 +17,23 @@ test("Claude login link validation remains strict and backward compatible", () =
   assert.equal(isAgentLoginLink("https://claude.ai/chats"), false);
 });
 
+test("terminal login matching checks complete path segments, never a file name or query", () => {
+  for (const path of [
+    "openai/openai-python/blob/main/src/openai/_client.py",
+    "org/repo/tree/main/client",
+    "org/climate/docs/authors?next=/login#device",
+    "org/repo/blob/main/authorize.js",
+    "org/%ZZ/oauth",
+  ]) {
+    const url = `https://github.com/${path}`;
+    assert.equal(agentLoginLinkRegex().exec(url)?.[0], url);
+    assert.equal(isAgentLoginLink(url), false, path);
+  }
+  for (const path of ["OAuth2", "verification", "cli-login", "device-login", "%6Cogin", "cli"]) {
+    assert.equal(isAgentLoginLink(`https://github.com/${path}/?state=1`), true, path);
+  }
+});
+
 test("only official Codex authorization destinations use Firefox", () => {
   for (const address of [
     "https://auth.openai.com:443/oauth/authorize?state=private-fixture%2B42",

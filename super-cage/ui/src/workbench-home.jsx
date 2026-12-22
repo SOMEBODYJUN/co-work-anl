@@ -67,6 +67,7 @@ export function WorkbenchHome({
   const hour = hourInZone(now, timezone);
   const night = hour < 6 || hour >= 18;
   const ready = running && status.ready;
+  const needsComponentUpdate = running && status.environment_update_required;
   const stopped = !busy && !running && !storageRecovery && !setupProgress;
   const recent = useMemo(() => sessions
     // A newly-created or imported session can be persisted before its first
@@ -89,9 +90,11 @@ export function WorkbenchHome({
       : status.job.kind === "storage" ? "正在调整环境存储"
       : status.job.kind === "project" ? "正在打开项目"
       : "正在准备 Codex Cage 环境"
+    : needsComponentUpdate ? "环境组件需要更新"
     : running ? !status.ready ? "Codex Cage 环境正在连接" : network.mode === "closed" ? "Codex Cage 环境已就绪 · 外网暂停" : "Codex Cage 环境已就绪"
     : setupProxy ? "为 Codex 准备独立工作区" : "先启动 Codex Cage 环境";
   const subtitle = busy ? status.job.message
+    : needsComponentUpdate ? status.environment_update_error || "更新前请保存浏览器和编辑器中的修改。"
     : running ? !status.ready
       ? status.environment_update_error || "浏览器连接尚未就绪，可以恢复连接或继续使用终端。"
       : network.mode === "open"
@@ -100,12 +103,12 @@ export function WorkbenchHome({
     : setupProxy ? "先连接你的代理，再启动浏览器、终端和编辑器。无需安装额外的代理软件。"
     : "准备独立的浏览器和终端，完成网络检查后开始工作。";
   const PrimaryIcon = busy ? null : !running && setupProxy ? Globe2 : !running ? Power
-    : !status.ready ? RefreshCw : !workspace && projectsAvailable ? FolderOpen : TerminalSquare;
+    : needsComponentUpdate || !status.ready ? RefreshCw : !workspace && projectsAvailable ? FolderOpen : TerminalSquare;
   const primaryLabel = busy ? "正在处理…"
     : !running ? setupProxy ? "配置网络与代理"
       : guestSystem?.activate ? "打开工作台" : guestSystem?.pending ? "继续安装"
       : guestSystem && guestSystem.guest_system !== "debian-13" ? "安装客户机" : "启动 Codex Cage 环境"
-    : !status.ready ? "恢复浏览器" : !workspace && projectsAvailable ? "打开项目" : "新建终端";
+    : needsComponentUpdate ? "查看并更新" : !status.ready ? "恢复浏览器" : !workspace && projectsAvailable ? "打开项目" : "新建终端";
   // The server's explanation of a closed or uncertain gate (calm unless the
   // user must act); an older server sends none and the card stays as it was.
   const gateTone = running && !busy ? networkTone(network) : "";

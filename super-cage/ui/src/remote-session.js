@@ -135,7 +135,18 @@ function openRemote(session) {
       installLocalCursorFallback(client._cursor, !desktop && ["darwin", "macos"].includes(guestPlatform));
       installCanvasFit(client, session);
       client.scaleViewport = true;
-      client.resizeSession = false;
+      if (desktopPath === "/firefox") {
+        // Firefox has its own TigerVNC desktop. Let text reflow in a narrow
+        // pane instead of scaling down the entire original desktop.
+        const screenSize = client._screenSize.bind(client);
+        client._screenSize = () => {
+          const { w, h } = screenSize();
+          if (session.hidden || w < 320 || h < 240) return { w: client._fbWidth, h: client._fbHeight };
+          const scale = Math.min(1, 4096 / w, 4096 / h, Math.sqrt((3840 * 2160) / (w * h)));
+          return { w: Math.floor(w * scale), h: Math.floor(h * scale) };
+        };
+        client.resizeSession = true;
+      }
       // Bars around a frame of another size take the pane's own colour.
       client.background = "var(--paper)";
       client.qualityLevel = 8;

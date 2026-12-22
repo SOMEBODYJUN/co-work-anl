@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
 const inputs = [];
+const sentence = "请把报告发给小林，下午 3 点开会。🙂";
 const { browser, page, errors } = await createWorkbench({
   mockWebSockets: false,
   async beforeNavigate(page) {
@@ -20,18 +21,18 @@ const { browser, page, errors } = await createWorkbench({
   },
 });
 try {
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+  await page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true }).click();
   await page.getByRole("button", { name: "新建终端", exact: true }).first().click();
   await page.getByRole("menuitem", { name: "普通终端", exact: true }).click();
   await page.getByText("$", { exact: true }).first().waitFor();
   const textarea = page.locator(".xterm-helper-textarea");
   await textarea.focus();
-  await textarea.evaluate(async el => {
+  await textarea.evaluate(async (el, sentence) => {
     const key = (type, key, keyCode) => el.dispatchEvent(new KeyboardEvent(type, {
       key, keyCode, shiftKey: true, bubbles: true, cancelable: true, composed: true,
     }));
-    const commit = data => {
-      const init = { inputType: "insertText", data, bubbles: true, composed: true };
+    const commit = (data, inputType = "insertText") => {
+      const init = { inputType, data, bubbles: true, composed: true };
       el.dispatchEvent(new InputEvent("beforeinput", init));
       el.value += data;
       el.dispatchEvent(new InputEvent("input", init));
@@ -51,11 +52,15 @@ try {
       key("keyup", "Process", 229);
       key("keyup", "Shift", 16);
     }
-  });
+    // A speech IME can replace the current selection without a keyboard
+    // event. Consecutive identical sentences are independent commits.
+    commit(sentence, "insertReplacementText");
+    commit(sentence, "insertReplacementText");
+  }, sentence);
   await page.keyboard.press("a");
   await page.keyboard.press("Enter");
   await page.locator(".xterm-rows").getByText(/INPUT_DONE/).waitFor();
-  assert.deepEqual(inputs, ["（", "）", "？", "a", "\r"]);
+  assert.deepEqual(inputs, ["（", "）", "？", sentence, sentence, "a", "\r"]);
   assert.deepEqual(errors, []);
   console.log("IME direct commits and ordinary input reached the shell once per key.");
 } finally { await browser.close(); }

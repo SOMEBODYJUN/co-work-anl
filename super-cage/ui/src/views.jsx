@@ -69,6 +69,9 @@ export const RemoteView = forwardRef(function RemoteView(
     [sizeError, setSizeError] = useState(false);
   useEffect(() => { displayResize.current?.update(); }, [zoom]);
   useEffect(() => { input.current?.cancelCopy(); }, [copyScope]);
+  useLayoutEffect(() => {
+    if (!focused) input.current?.suspend();
+  }, [focused]);
   useImperativeHandle(ref, () => ({
     focus: () => rfb.current?.focus(),
     releaseKeys: () => input.current?.releaseKeys(),
@@ -165,7 +168,7 @@ export const RemoteView = forwardRef(function RemoteView(
             setKeyboardTarget: target => client.cageSetKeyboardTarget(target),
             sendKey: (...key) => client.sendKey(...key),
             focus: () => client.focus(),
-            pasteText: text => client.cagePasteText(text),
+            pasteText: (text, valid) => client.cagePasteContent({ text }, null, valid),
             runKeyAction: action => client.cageRunInput(action),
           }, container, {
             mode: () => current.current.keyboard,
@@ -174,14 +177,14 @@ export const RemoteView = forwardRef(function RemoteView(
             inputLabel: "Firefox 输入",
             isActive: active,
             tabId: () => desktopPath,
-            insertText: text => client.cagePasteText(text),
-            pasteContent: (content, prepared) => client.cagePasteContent(content,
+            insertText: (text, _context, valid) => client.cagePasteContent({ text }, null, valid),
+            pasteContent: (content, _prepared, valid) => client.cagePasteContent(content,
               async payload => {
-                if (!active()) throw new Error("Firefox 输入目标已切换，请重新粘贴");
+                if (!valid()) throw new Error("Firefox 输入目标已切换，请重新粘贴");
                 if (payload.files || payload.fileSelection || payload.png)
                   throw new Error("独立 Firefox 当前只支持文字粘贴；图片或文件请切换到 Chromium 标签，或直接使用 Firefox 页面自己的文件选择器");
                 throw new Error("独立 Firefox 当前只支持文字粘贴，请在输入框中重新粘贴文字");
-              }, active),
+              }, valid),
             onStatus: text => current.current.onStatus(text),
             onFallback: () => current.current.onStatus("剪贴板传递未完成。请重新复制文本，点击 Firefox 中的输入框后使用粘贴快捷键。"),
           });
@@ -241,24 +244,27 @@ export const RemoteView = forwardRef(function RemoteView(
                   : sendImage(payload, desktop ? "desktop" : "browser", id, { prepared });
               }, valid, !desktop && !current.current.systemClipboard ? text => prepared.send({ text }) : undefined);
           },
-          insertText: (text) => {
-            if (desktop) {
-              if (!window.cageSharedClipboardActive) return client.cagePasteText(text);
+          insertText: (text, context) => {
+            const id = desktop ? "desktop" : current.current.tabId;
+            const valid = () => !disposed && current.current.visible && (desktop || current.current.tabId === id);
+            if (desktop || context) {
+              if (!context && !window.cageSharedClipboardActive)
+                return client.cagePasteContent({ text }, null, valid);
               return client.cageRunInput(async () => {
-                const valid = () => !disposed && current.current.visible;
-                const state = await api("/input", { target: "desktop", id: "desktop", mode: "status" });
-                if (!state.available || !valid()) throw new Error("输入位置已失去焦点，请重新点击输入框");
+                // Bind a native direct edit to the same guest field as its
+                // caret probe. A delayed result must not follow a new focus.
+                const field = { target: desktop ? "desktop" : "browser", id };
+                const state = context ? { available: true, context } : await api("/input", { ...field, mode: "status" });
+                if (!state.available || !state.context || !valid()) throw new Error("输入位置已失去焦点，请重新点击输入框");
                 const session = crypto.randomUUID().replaceAll("-", "");
-                const begun = await api("/input", { target: "desktop", id: "desktop", mode: "begin", context: state.context, session, sequence: 0 });
+                const begun = await api("/input", { ...field, mode: "begin", context: state.context, session, sequence: 0 });
                 if (!begun.available || !valid()) throw new Error("输入位置已失去焦点，请重新点击输入框");
-                const result = await api("/input", { target: "desktop", id: "desktop", mode: "commit", session, sequence: 1, text });
+                const result = await api("/input", { ...field, mode: "commit", session, sequence: 1, text });
                 if (!result.available) throw new Error("文字输入未完成，请重新点击输入框");
               });
             }
-            const id = current.current.tabId;
             return client.cageRunInput(() => {
-              if (disposed || !current.current.visible || current.current.tabId !== id)
-                throw new Error("输入位置已切换，请重新输入");
+              if (!valid()) throw new Error("输入位置已切换，请重新输入");
               return api("/browser/insert-text", { id, text });
             });
           },

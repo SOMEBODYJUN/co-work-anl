@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 import { startDisplay } from "./rfb-wire-fixture.mjs";
 
+const firefoxPath = "/api/firefox/vnc";
+const chatgptPath = "/api/chatgpt-desktop/vnc";
 const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
   extendedClipboard: true, requestClipboardOnPaste: true, sharedClipboard: true, displayControl: true,
+  resizePath: firefoxPath,
   size: { width: 240, height: 160 },
 });
 let text = "synthetic-authorization-code-1234";
@@ -27,7 +30,8 @@ const { browser, page, state, errors } = await createWorkbench({
     return true;
   },
   async beforeNavigate(page, state) {
-    Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13", keyboard: "mac" });
+    // The Debian workbench status leaves the default guest system implicit.
+    Object.assign(state.status, { ready: true, vm_running: true, keyboard: "mac" });
     await page.addInitScript(() => {
       window.CustomEvent = class extends window.CustomEvent {
         constructor(type, options) {
@@ -142,7 +146,7 @@ try {
     (request.path === "/input" && request.body?.mode !== "status")
   )), []);
 
-  const paths = ["/api/firefox/vnc", "/api/chatgpt-desktop/vnc"];
+  const paths = [firefoxPath, chatgptPath];
   const originalConnections = paths.map(path => display.stats.paths[path]);
   assert.deepEqual(originalConnections, [1, 1]);
   statusDelay = Promise.withResolvers();
@@ -203,8 +207,42 @@ try {
   await more.click();
   await page.getByRole("button", { name: "浏览器信息", exact: true }).click();
   assert.equal((await infoRequest).method(), "POST");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox" }).click();
+  const split = page.locator('.desktop-workspace[data-split="true"]');
+  await split.waitFor();
+  const gptCanvas = desktop.locator("canvas");
+  const firefoxCanvas = firefox.locator("canvas");
+  await gptCanvas.waitFor();
+  await firefoxCanvas.waitFor();
+  const [left, right] = await Promise.all([desktop.boundingBox(), firefox.boundingBox()]);
+  assert.ok(left.width > 320 && right.width > 320 && left.x + left.width <= right.x);
+  await until(() => display.stats.resizes.some(size => size.path === firefoxPath && Math.abs(size.width - right.width) < 18));
+
+  const typeInto = async (canvas, letter, path, otherPath) => {
+    const otherCount = display.stats.keysByPath[otherPath]?.filter(key => key.symbol === letter.charCodeAt(0)).length || 0;
+    await canvas.click({ position: { x: 40, y: 40 } });
+    await page.keyboard.press(letter);
+    await until(() => display.stats.keysByPath[path]?.some(key => key.symbol === letter.charCodeAt(0) && !key.down));
+    assert.equal(display.stats.keysByPath[otherPath]?.filter(key => key.symbol === letter.charCodeAt(0)).length || 0, otherCount);
+  };
+  await typeInto(gptCanvas, "g", chatgptPath, firefoxPath);
+  await typeInto(firefoxCanvas, "f", firefoxPath, chatgptPath);
+  const divider = split.getByRole("separator");
+  const previousWidth = (await desktop.boundingBox()).width;
+  await divider.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.ok((await desktop.boundingBox()).width > previousWidth);
+  await split.getByRole("button", { name: "单独显示 Firefox" }).click();
+  await gptCanvas.waitFor({ state: "hidden" });
+  await firefoxCanvas.waitFor();
+  await page.getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox" }).click();
+  await gptCanvas.waitFor();
+  assert.ok((await desktop.boundingBox()).width > previousWidth, "returning to split must retain the divider position");
+  assert.deepEqual(paths.map(path => display.stats.paths[path]), originalConnections);
   assert.deepEqual(errors, []);
-  console.log("PASS: one-click Firefox start, clipboard, keyboard and 20 warm round trips between desktop apps");
+  console.log("PASS: Firefox startup and clipboard, concurrent browser panes, independent keyboard focus, and Firefox framebuffer resize");
 } finally {
   starting.resolve();
   statusDelay?.resolve();

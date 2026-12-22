@@ -23,6 +23,7 @@ export class UploadManager {
     this.retainedTtl = retainedTtl;
     this.retainedLimit = retainedLimit;
     this.requests = new Map();
+    this.choosers = new Map();
     this.retained = new Map();
     this.retainedAt = new Map();
     this.retentionTimer = setInterval(() => this.pruneRetained(), 60_000);
@@ -49,11 +50,20 @@ export class UploadManager {
   async opened(tabId, sessionId, event) {
     if (!event.backendNodeId) return;
     this.cancelTab(tabId, false);
+    // Keep only the latest input per live tab. A retry needs a fresh request
+    // for the same DOM input, without exposing a CDP session or node ID.
+    let chooser = this.choosers.get(tabId);
+    if (!chooser || chooser.sessionId !== sessionId || chooser.frame !== event.frameId ||
+        chooser.node !== event.backendNodeId) {
+      chooser = { id: randomUUID(), sessionId, frame: event.frameId, node: event.backendNodeId };
+      this.choosers.set(tabId, chooser);
+    }
     const id = randomUUID();
     this.requests.set(id, {
       id,
       tabId,
       sessionId,
+      chooserId: chooser.id,
       node: event.backendNodeId,
       multiple: event.mode === "selectMultiple",
       files: [],
@@ -65,9 +75,10 @@ export class UploadManager {
 
   snapshot() {
     this.pruneRetained();
-    return [...this.requests.values()].map(({ id, tabId, multiple, kind }) => ({
+    return [...this.requests.values()].map(({ id, tabId, multiple, kind, chooserId }) => ({
       id,
       tabId,
+      ...(chooserId ? { chooserId } : {}),
       multiple,
       kind,
     }));
@@ -251,6 +262,7 @@ export class UploadManager {
     for (const request of this.requests.values())
       if (request.tabId === tabId) this.cancel(request.id);
     if (removeRetained) {
+      this.choosers.delete(tabId);
       for (const id of this.retained.get(tabId) || [])
         void rm(join(this.directory, id), {
           recursive: true,

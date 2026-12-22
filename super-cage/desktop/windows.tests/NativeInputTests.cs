@@ -38,14 +38,64 @@ internal static class NativeInputTests
         host.Controls.Add(web);
         host.Controls.Add(input);
         var owner = Guid.NewGuid().ToString();
-        Check(input.ProcessRequest(JsonSerializer.SerializeToElement(new {
+        Check(!input.ProcessRequest(JsonSerializer.SerializeToElement(new {
             owner, operation = "activate", x = 0, y = 0, height = 24,
-        }), web, 1, out _), "native input activation rejected");
+        }), web, 1, out _), "an unfocusable editor must fall back to the WebView");
         Check(!host.Visible, "regression fixture must remain hidden");
+        input.Text = "尚未取得焦点";
+        Check(events.Count == 0 && input.TextLength == 0, "failed activation retained input");
 
+        // Exercise the callbacks after ownership is established without ever
+        // taking desktop focus from another process on the Windows runner.
+        typeof(NativeInput).GetField("owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(input, owner);
         var down = typeof(NativeInput).GetMethod("OnKeyDown", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var press = typeof(NativeInput).GetMethod("OnKeyPress", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var up = typeof(NativeInput).GetMethod("OnKeyUp", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var result = typeof(NativeInput).GetMethod("CommitResult", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        const int SetText = 0xc, ReplaceSelection = 0xc2, Start = 0x10d, End = 0x10e;
+        const string sentence = "请把报告发给小林，下午 3 点开会。🙂";
+        void Message(int message, string? text = null) => SendMessage(input.Handle, message, IntPtr.Zero, text);
+        void CheckText(int index, string kind, string text)
+        {
+            var value = events[index];
+            Check(Equals(value["owner"], owner) && Equals(value["kind"], kind) &&
+                Equals(value["text"], text), $"unexpected {kind} payload or owner");
+        }
+        Message(ReplaceSelection, sentence);
+        Message(ReplaceSelection, sentence);
+        Message(SetText, sentence);
+        down.Invoke(input, [new KeyEventArgs(Keys.Enter)]);
+        up.Invoke(input, [new KeyEventArgs(Keys.Enter)]);
+        Check(events.Count == 5 && input.TextLength == 0, "direct dictation repeated, dropped or retained text");
+        for (var index = 0; index < 3; index++) CheckText(index, "input", sentence);
+        Check(Equals(events[3]["key"], "Enter") && Equals(events[3]["kind"], "keydown"),
+            "Enter overtook direct text");
+
+        events.Clear();
+        result.Invoke(input, [sentence]); // IMM supplied a result without a start.
+        Message(End);
+        Message(Start);
+        Message(ReplaceSelection, "qing");
+        Check(events.Count == 2 && Equals(events[1]["kind"], "compositionstart"), "preedit escaped into direct input");
+        result.Invoke(input, [sentence]);
+        Message(End);
+        Check(events.Count == 3 && input.TextLength == 0, "the end message duplicated a committed result");
+        CheckText(0, "input", sentence);
+        CheckText(2, "compositionend", sentence);
+
+        events.Clear();
+        Message(Start);
+        Message(ReplaceSelection, "cancel");
+        Message(End);
+        Check(events.Count == 2 && input.TextLength == 0, "cancelled preedit became a commit");
+        CheckText(1, "compositionend", "");
+        events.Clear();
+        down.Invoke(input, [new KeyEventArgs(Keys.Packet)]);
+        foreach (var ch in "A🙂") press.Invoke(input, [new KeyPressEventArgs(ch)]);
+        up.Invoke(input, [new KeyEventArgs(Keys.Packet)]);
+        Check(events.Count == 2, "Unicode packets emitted extra key events");
+        CheckText(0, "input", "A");
+        CheckText(1, "input", "🙂");
         var original = new byte[256];
         if (!GetKeyboardState(original)) throw new Win32Exception(Marshal.GetLastWin32Error());
         try
@@ -116,16 +166,26 @@ internal static class NativeInputTests
             owner = Guid.NewGuid().ToString(), operation = "deactivate",
         }), web, 1, out var returnedFocus), "another owner must not release native input");
         Check(!returnedFocus, "a rejected release must not confirm focus return");
+        events.Clear();
+        Message(Start);
+        Message(ReplaceSelection, "pending");
         Check(input.ProcessRequest(JsonSerializer.SerializeToElement(new {
             owner, operation = "deactivate",
         }), web, 1, out returnedFocus), "matching owner release rejected");
         Check(!returnedFocus, "a hidden, unfocused control must not confirm focus return");
+        Message(ReplaceSelection, sentence);
+        result.Invoke(input, [sentence]);
+        Check(events.Count == 2 && input.TextLength == 0, "late results survived deactivation");
+        CheckText(1, "compositionend", "");
         Check(!input.ProcessRequest(JsonSerializer.SerializeToElement(new {
             owner, operation = "caret", x = 0, y = 0, height = 24,
         }), web, 1, out returnedFocus), "a released owner must not update native input");
         Check(!returnedFocus, "a stale owner must not confirm focus return");
-        Console.WriteLine($"Windows native input: {assertions} assertions passed; CapsLock on/off, Shift combinations, printable/command down/up, thread state restored.");
+        Console.WriteLine($"Windows native input: {assertions} assertions passed; direct edits, IME, focus loss, CapsLock, Shift and key pairs.");
     }
+
+    [DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, string? lParam);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

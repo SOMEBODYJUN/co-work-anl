@@ -39,6 +39,11 @@ function fixture(native = false, browserComposition = false, options = {}) {
     focus() {
       doc.activeElement = this;
     },
+    blur() {
+      if (doc.activeElement !== this) return;
+      doc.activeElement = doc.body;
+      this.dispatchEvent(new Event("blur"));
+    },
     remove() {},
   });
   doc.createElement = () => target;
@@ -121,9 +126,10 @@ function fixture(native = false, browserComposition = false, options = {}) {
       copyText: options.copyText,
       onStatus: (t) => statuses.push(t),
       onFallback() {},
-      isActive: () => true,
+      isActive: options.isActive || (() => true),
       setCopyContext: async (context, valid) => { if (valid()) copyContexts.push(context); },
-      insertText: async (text) => {
+      insertText: async (text, context) => {
+        options.onText?.(text, context);
         texts.push(text);
       },
       insertComposition: browserComposition ? async (id, value) => {
@@ -134,10 +140,10 @@ function fixture(native = false, browserComposition = false, options = {}) {
       caretRect: options.caretRect || (browserComposition ? async () => ({
         available: true, context: "a".repeat(32), rect: [240, 120, 0, 24],
       }) : null),
-      pasteContent: async (content) => {
+      pasteContent: options.pasteContent || (async (content) => {
         const value = await content;
         if (rfb.target) pastes.push(value.png || value.text);
-      },
+      }),
     },
   );
   const key = (type, key, code, extra = {}) => {
@@ -435,6 +441,157 @@ function fakeClock() {
     },
   };
 }
+
+const dictated = "请把报告发给小林，下午 3 点开会。🙂";
+function nativeFixture(options = {}) {
+  const clock = fakeClock();
+  const calls = [];
+  const f = fixture(true, true, {
+    ...clock,
+    surface: { width: 800, height: 600, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) },
+    ...options,
+    native: async (action, request) => {
+      if (action !== "remoteInput") return 1;
+      calls.push(request);
+      return options.accept?.(request) ?? true;
+    },
+  });
+  f.win.cageNativeIMEAvailable = true;
+  f.rfb.focus();
+  return {
+    ...f, calls, advance: clock.advance,
+    emit: (owner, kind = "input", text = dictated) => f.win.dispatchEvent(
+      new CustomEvent("cage-native-input", { detail: { owner, kind, text } })),
+  };
+}
+
+test("direct native edits preserve repeated sentences and the active field, without clipboard access", async () => {
+  const fields = [];
+  const f = nativeFixture({ onText: (_, context) => fields.push(context) });
+  try {
+    await f.advance(0);
+    const { owner } = f.calls[0];
+    f.emit(owner);
+    f.emit(owner);
+    assert.deepEqual(f.texts, [dictated, dictated]);
+    assert.deepEqual(fields, ["a".repeat(32), "a".repeat(32)]);
+    assert.deepEqual(f.compositions, []);
+    assert.equal(f.reads(), 0);
+    assert.deepEqual(f.writes, []);
+    assert.deepEqual(f.pastes, []);
+
+    f.armCopy(); // Another remote field inside the same surface.
+    f.emit(owner);
+    await f.advance(caretPollFast);
+    const next = f.calls.at(-1);
+    assert.equal(next.operation, "activate");
+    assert.notEqual(next.owner, owner);
+    f.emit(owner);
+    f.emit(next.owner);
+    assert.deepEqual(f.texts, [dictated, dictated, dictated]);
+  } finally { f.controller.dispose(); }
+});
+
+test("pending or failed Windows focus leaves direct DOM input available and retries on a click", async () => {
+  let decide;
+  const f = nativeFixture({ accept: ({ operation }) => operation === "activate" && !decide
+    ? new Promise(resolve => { decide = resolve; }) : true });
+  try {
+    await f.advance(0);
+    const { owner } = f.calls[0];
+    f.target.value = dictated;
+    inputEvent(f, "input", { inputType: "insertText", data: dictated });
+    decide(false);
+    await f.advance(caretPollFast);
+    f.emit(owner);
+    inputEvent(f, "input", { inputType: "insertReplacementText", data: dictated });
+    assert.deepEqual(f.texts, [dictated, dictated]);
+    assert.equal(f.target.value, "");
+    assert.equal(f.calls.at(-1).operation, "deactivate");
+    f.armCopy();
+    await f.advance(caretPollFast);
+    assert.equal(f.calls.at(-1).operation, "activate");
+    assert.notEqual(f.calls.at(-1).owner, owner);
+  } finally { f.controller.dispose(); }
+});
+
+test("suspending a visible split pane cancels preedit, releases held keys and rejects stale owners", async () => {
+  let active = true;
+  const f = nativeFixture({ isActive: () => active });
+  try {
+    await f.advance(0);
+    const { owner } = f.calls[0];
+    f.key("keydown", "Shift", "ShiftLeft", { shiftKey: true });
+    f.emit(owner, "compositionstart");
+    f.emit(owner, "compositionupdate", "qing");
+    active = false;
+    f.controller.suspend();
+    assert.equal(f.doc.activeElement, f.doc.body);
+    assert.deepEqual(f.keys.map(key => key.slice(1)), [["ShiftLeft", true], ["ShiftLeft", false]]);
+    assert.deepEqual(f.compositions.map(value => value.mode), ["begin", "update", "cancel"]);
+    assert.equal(f.calls.at(-1).operation, "deactivate");
+    f.emit(owner, "compositionend");
+    f.emit(owner);
+    f.emit("");
+    active = true;
+    f.rfb.focus();
+    await new Promise(resolve => setImmediate(resolve)); // The old caret read must not reacquire focus.
+    assert.equal(f.calls.at(-1).operation, "deactivate");
+    await f.advance(caretPollFast);
+    assert.notEqual(f.calls.at(-1).owner, owner);
+    f.emit(owner);
+    assert.deepEqual(f.texts, []);
+    f.emit(f.calls.at(-1).owner);
+    assert.deepEqual(f.texts, [dictated]);
+  } finally { f.controller.dispose(); }
+});
+
+test("standalone textarea accepts direct dictation and ignores a late edit after focus loss", () => {
+  const f = fixture();
+  try {
+    f.rfb.focus();
+    for (const type of ["insertReplacementText", "insertFromDictation"]) {
+      f.target.value = dictated;
+      inputEvent(f, "input", { inputType: type, data: dictated });
+      assert.equal(f.target.value, "");
+    }
+    f.target.blur();
+    f.target.value = dictated;
+    inputEvent(f, "input", { inputType: "insertText", data: dictated });
+    assert.deepEqual(f.texts, [dictated, dictated]);
+    assert.equal(f.target.value, "");
+  } finally { f.controller.dispose(); }
+});
+
+test("standalone delayed paste is invalid after switching away and back", async () => {
+  let active = true, finish;
+  const accepted = [];
+  const f = fixture(true, false, {
+    isActive: () => active,
+    pasteContent: async (content, _, valid) => {
+      const value = await content;
+      await new Promise(resolve => { finish = resolve; });
+      if (valid()) accepted.push(value.text);
+    },
+  });
+  try {
+    f.rfb.focus();
+    const pending = f.controller.readAndPaste();
+    await new Promise(resolve => setImmediate(resolve));
+    active = false;
+    f.controller.suspend();
+    active = true;
+    f.rfb.focus();
+    finish();
+    await pending;
+    assert.deepEqual(accepted, []);
+    const fresh = f.controller.readAndPaste();
+    await new Promise(resolve => setImmediate(resolve));
+    finish();
+    await fresh;
+    assert.deepEqual(accepted, ["中文🙂"]);
+  } finally { f.controller.dispose(); }
+});
 
 test("releasing native input cancels the active composition before its late end event", async () => {
   const clock = fakeClock();

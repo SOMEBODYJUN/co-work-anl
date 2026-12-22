@@ -138,6 +138,10 @@ function App() {
   // losing local focus state every time the user returns to a terminal.
   const [desktopMounted, setDesktopMounted] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
+  const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
+  const chatgptRemote = useRef(null);
+  const firefoxRemote = useRef(null);
+  const desktopRemote = desktopApp === "firefox" ? firefoxRemote : chatgptRemote;
   const desktopFocusRevision = useRef(0);
   const [firefoxLogin, setFirefoxLogin] = useState({ terminal: "", retry: false });
   const pendingDeviceLogin = useRef(null);
@@ -200,7 +204,16 @@ function App() {
   const status = clientStatus && startRequest
     ? { ...clientStatus, job: { running: true, kind: "start", message: "正在启动 Codex Cage 环境…" } }
     : clientStatus;
-  const system = status?.guest_system || account?.guest_system;
+  const system = status?.guest_system || account?.guest_system || guestSystem?.guest_system ||
+    (status && !status.guest_system_error ? "debian-13" : undefined);
+  const debianDesktop = system === "debian-13" && !status?.guest_system_error;
+  const pairedDesktop = debianDesktop && nativeAvailable() && !isCloudWorkbench();
+  useEffect(() => {
+    if (!debianDesktop || (desktopApp === "firefox" && !pairedDesktop)) {
+      setDesktopOpen(false);
+      setDesktopMounted(false);
+    }
+  }, [debianDesktop, pairedDesktop, desktopApp]);
   // Codex surfaces follow presence (choice C); unknown shows them as before.
   const codexUI = codexSurfaces(status, system, getClientContext());
   const codexProfiles = useCodexAccounts(codexUI.accounts);
@@ -460,7 +473,7 @@ function App() {
   const selectedWorkspace = selectedProject || status?.workspace;
   const workspace = groups.find(group => group.folders.includes(selectedWorkspace))?.workspace || selectedWorkspace;
   const contentWorkspace =
-    current?.kind === "editor" && current.workspace
+    !showHome && !desktopOpen && current?.kind === "editor" && current.workspace
       ? current.workspace
       : terminal && !showHome ? current.workspace : workspace;
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
@@ -539,6 +552,7 @@ function App() {
     setSettingsOpen(true);
   };
   const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id) => {
+    if (!debianDesktop || (app === "firefox" && !pairedDesktop)) return;
     if (app === "firefox" || app === "chatgpt") {
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
@@ -571,7 +585,7 @@ function App() {
       if (!result?.opened) throw new Error("未收到 Firefox 打开授权页的确认，请重试。");
     } catch (error) {
       if (pendingDeviceLogin.current !== request) return;
-      if (error.status !== 502 || !nativeAvailable() || isCloudWorkbench() || system !== "debian-13") {
+      if (error.status !== 502 || !pairedDesktop) {
         pendingDeviceLogin.current = null;
         throw error;
       }
@@ -675,6 +689,17 @@ function App() {
     }
   };
   const starting = useRef(false);
+  const updateEnvironment = async () => {
+    if (!await confirm({
+      title: "更新环境组件？",
+      body: ["macos", "windows-11"].includes(system)
+        ? "请先保存工作并结束正在运行的终端和 Codex 任务。更新会重启浏览器、编辑器和文件共享连接。项目文件和登录资料会保留。" +
+          (system === "windows-11" ? "请在系统提示中确认主机管理授权，并验证已绑定客机的管理员账户。" : "")
+        : "请先保存浏览器和编辑器中的内容。两者将短暂重启，编辑器内的终端可能结束。工作台终端、项目文件和登录状态会保留。",
+      confirm: "更新组件",
+    })) return;
+    if (await action("/environment/update", {})) refreshStatus.current?.();
+  };
   const startEnvironment = async (options = {}) => {
     if (starting.current) return;
     starting.current = true;
@@ -1663,7 +1688,11 @@ function App() {
       // matching HTTP reply can select Firefox or report a device-login retry.
       if (b.desktopFocus === true && (b.desktopApp !== "firefox" || (!isCloudWorkbench() && b.deviceLogin !== true))) {
         // Older guests omit deviceLogin, so keep their pending CLI return.
-        showDesktop(b.desktopApp, b.retryLogin === true, b.deviceLogin === false ? "" : undefined);
+        if (document.querySelector('[aria-modal="true"], .settings-page, [data-browser-dialog]')) {
+          notify(b.desktopApp === "firefox" ? "请在 Firefox 中继续授权。" : "请返回 ChatGPT / Codex 查看登录结果。");
+        } else {
+          showDesktop(b.desktopApp, b.retryLogin === true, b.deviceLogin === false ? "" : undefined);
+        }
       }
       const previousPair = browserSnapshot.current.split;
       const local = layoutRef.current;
@@ -1710,7 +1739,7 @@ function App() {
       browserStreamReady.current = false;
       stream.close();
     };
-  }, [status?.ready, browserAvailable, browserStreamEpoch]);
+  }, [status?.ready, browserAvailable, browserStreamEpoch, debianDesktop, pairedDesktop]);
   useEffect(() => {
     if (current && current.kind !== "terminal")
       lastBrowserTab.current = current.id;
@@ -1873,7 +1902,7 @@ function App() {
     };
     window.addEventListener("keydown", key, true);
     window.cageEditAction = (command) => {
-      if (document.querySelector(".mac-login-fullscreen")) return false;
+      if (document.querySelector(".mac-login-fullscreen, [data-browser-dialog]") || chatgptDirectoryOpen) return false;
       if (
         settingsOpen ||
         managementPage ||
@@ -1889,7 +1918,7 @@ function App() {
         return false;
       if (terminal)
         return terminalControls.current.get(current.id)?.edit(command) || false;
-      return remote.current?.edit(command) || false;
+      return (desktopOpen ? desktopRemote : remote).current?.edit(command) || false;
     };
     window.cageWorkbenchAction = async (command) => {
       window.dispatchEvent(new Event("cage-input-interrupted"));
@@ -2118,8 +2147,11 @@ function App() {
   const openedProject = async (path) => {
     await refreshSettings();
     await refreshStatus.current?.();
+    desktopFocusRevision.current++;
     setSelectedProject(path);
     setProjectDialog(null);
+    setManagementPage("");
+    setDesktopOpen(false);
     goHome();
   };
   useEffect(() => {
@@ -2346,10 +2378,16 @@ function App() {
         {dialogs}
       </>
     );
-  const pairedDesktop = desktopApp === "firefox" || (system === "debian-13" && nativeAvailable() && !isCloudWorkbench());
-  const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && system === "debian-13" && nativeAvailable() && !isCloudWorkbench();
+  const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && pairedDesktop;
   const surface = desktopOpen ? desktopApp : browserShown ? "browser" : "";
+  const changeDesktopSplit = (app, split) => {
+    setDesktopSplit(split);
+    try { localStorage.setItem(clientStorageKey("cage-desktop-split"), JSON.stringify(split)); }
+    catch { notify("未能保存桌面布局，当前窗口仍可继续使用。"); }
+    showDesktop(app);
+  };
   const selectSurface = (next) => {
+    if (next === "split") return changeDesktopSplit(desktopApp, true);
     if (next === "browser") {
       openBrowser();
       return;
@@ -2360,24 +2398,26 @@ function App() {
   const openDesktopFromSidebar = (event, app) => {
     if (event?.detail > 0 && (app === "firefox" || pairedDesktop)) {
       event.currentTarget.blur();
-      if (desktopOpen && desktopApp === app && !settingsOpen && !managementPage) remote.current?.focus();
+      if (desktopOpen && desktopApp === app && !settingsOpen && !managementPage) desktopRemote.current?.focus();
     }
     showDesktop(app, app === "firefox" ? false : undefined);
   };
-  const desktopPane = (app, paneActive, commands) => {
+  const desktopPane = (app, paneActive, commands, jobs) => {
     const visible = paneActive && !settingsOpen && !managementPage;
+    const focused = visible && app === desktopApp;
     if (app === "firefox") return <Firefox
-      status={status} active={paneActive} visible={visible} commands={commands}
-      remoteRef={remote} onStatus={notify} retryLogin={firefoxLogin.retry}
+      status={status} active={paneActive} visible={visible} focused={focused} split={desktopSplit} commands={commands} jobs={jobs}
+      remoteRef={firefoxRemote} onStatus={notify} retryLogin={firefoxLogin.retry}
       onReturn={firefoxReturn ? () => {
         setFirefoxLogin({ terminal: "", retry: false });
         void select(firefoxReturn.id);
       } : undefined}
     />;
     return <ChatGPTDesktop
-      uploads={desktopFiles.uploads} workspace={workspace} onProjectOpened={() => refreshStatus.current?.()}
+      uploads={desktopFiles.uploads} downloads={desktopFiles.downloads} workspace={workspace} onProjectOpened={() => refreshStatus.current?.()}
       status={status} active={paneActive} visible={visible} commands={commands} unifiedToolbar={pairedDesktop}
-      remoteRef={remote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message })}
+      focused={focused} split={pairedDesktop && desktopSplit} jobs={jobs}
+      remoteRef={chatgptRemote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message, desktop: true })}
       onConfirm={confirm} onDetails={() => setDetails(true)}
       sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}
     />;
@@ -2409,7 +2449,7 @@ function App() {
             tailscaleOpen={managementPage === "tailscale"}
             updateAction={<AppUpdateButton updates={appUpdates} />}
             workspace={selectedProject || status.workspace}
-            guestSystem={account?.guest_system || status.guest_system || guestSystem?.guest_system || "debian-13"}
+            guestSystem={status.guest_system_error && system === "debian-13" ? undefined : system}
             projects={projects}
             projectGroups={groups}
             tabs={displayTabs}
@@ -2457,7 +2497,7 @@ function App() {
             desktopOpen={!managementPage && desktopOpen}
             desktopApp={desktopApp}
             onChatGPTDesktop={event => openDesktopFromSidebar(event, "chatgpt")}
-            onFirefox={nativeAvailable() && !isCloudWorkbench() ? event => openDesktopFromSidebar(event, "firefox") : undefined}
+            onFirefox={pairedDesktop ? event => openDesktopFromSidebar(event, "firefox") : undefined}
             onEditor={openEditor}
             onSettings={openSettings}
             onAccountConfirm={confirm}
@@ -2471,6 +2511,10 @@ function App() {
         <div className="workbench-main">
           {!managementPage && showHome && terminalHeader(null)}
           {showSurfaceSwitcher && !desktopOpen && <DesktopSurfaceSwitcher active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
+          {status.guest_system_error && !connectionError && <div className="connection-banner" role="alert">
+            <span>无法确认客机系统。{status.guest_system_error}</span>
+            <button onClick={() => refreshStatus.current?.()}>重试</button>
+          </div>}
           {!managementPage && status.ready && status.guest_system === "windows-remote" && !status.workload_ready && !connectionError && <div className="remote-capability-banner" role="status">
             <span>{browserAvailable
               ? `Windows 云端：隔离 PowerShell 和浏览器已接通，外网${guestCapability(status, "network") ? "已开放" : "尚未开放"}；桌面和外部项目仍在适配。`
@@ -2538,19 +2582,20 @@ function App() {
           <main className={`workspace ${split ? "workspace-split" : ""}`} ref={workspaceBox} hidden={Boolean(managementPage)}
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
-            {!storageRecovery && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
+            {!storageRecovery && debianDesktop && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
               active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
+              split={desktopSplit} onSplit={changeDesktopSplit}
               onBrowser={browserAvailable ? openBrowser : undefined}
-              onFocusActive={() => remote.current?.focus()} onReleaseKeys={() => remote.current?.releaseKeys()} fallback={quiet}
+              onFocusActive={() => desktopRemote.current?.focus()} onReleaseKeys={() => desktopRemote.current?.releaseKeys()} fallback={quiet}
               sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
               {desktopPane}
             </DesktopWorkspace> : <div className="desktop-workspace-host" hidden={!desktopOpen}>
               <Suspense fallback={quiet}>{desktopPane(desktopApp, desktopOpen)}</Suspense>
             </div>)}
-            {status.environment_update_required && !busy && (
+            {!showHome && status.environment_update_required && !busy && (
               <div className="environment-update-banner" role="status">
                 <span>{status.environment_update_error || "环境组件需要更新。请先保存编辑器中的文件。"}</span>
-                <button onClick={() => openSettings("project")}>查看并更新</button>
+                <button onClick={updateEnvironment}>查看并更新</button>
               </div>
             )}
             {terminalRecoveryNotice && (
@@ -2660,7 +2705,7 @@ function App() {
                           setHerdrViews((previous) => ({ ...previous, [tab.id]: (previous[tab.id] || 0) + 1 }));
                         }}
                         onOutput={isCodexTab(tab) && tab.cli_session_id ? () => codexOutputArrived(tab.id) : undefined}
-                        onCodexDeviceLogin={nativeAvailable() && !isCloudWorkbench() && system === "debian-13"
+                        onCodexDeviceLogin={pairedDesktop
                           ? url => openCodexDeviceLogin(tab.id, url) : undefined}
                         onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
                         onOpenBrowserLink={url => openBrowserPage(url, false)}
@@ -2723,7 +2768,8 @@ function App() {
                 primaryDisabled={busy || Boolean(connectionError) || (!running && !setupProxy &&
                   ((!account?.guest_system && status.local_vm_storage && !isRemoteClient() && guestSystem === undefined) || !validGuestChoice(guestSystem)))}
                 onPrimary={(event) => {
-                  if (!running && guestSystem?.activate) {
+                  if (running && status.environment_update_required) void updateEnvironment();
+                  else if (!running && guestSystem?.activate) {
                     api("/environment/guest-systems/activate", {}).then(() => native("reconnect")).catch((e) => setToast(e.message));
                   } else if (!running && setupProxy) openSettings("network");
                   else if (!running || !status.ready)
@@ -2939,7 +2985,7 @@ function App() {
               <button
                 className="primary"
                 onClick={() => {
-                  remote.current?.pasteText(transfer.text);
+                  (transfer.desktop ? chatgptRemote : remote).current?.pasteText(transfer.text);
                   setTransfer(null);
                 }}
               >

@@ -2,15 +2,32 @@ import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
 const id = "ef88f909-6ac3-4839-b45d-a9569f34d4ab";
+const manualID = "db622d95-3977-4d8a-9b38-15987db4eb2f";
+const destination = { id: manualID, name: "报告.pdf", path: "/Users/test/Downloads/报告.pdf" };
 let downloads = [], saved = [], calls = [];
 const fixture = await createWorkbench({ nativeRequest: async (body) => {
   if (["saveBrowserDownload", "browserDownloadAction"].includes(body.action)) calls.push(body);
+  if (body.action === "saveBrowserDownload" && body.id === manualID) {
+    saved = [destination];
+    return destination;
+  }
   if (body.action === "saveBrowserDownload") return { canceled: true };
   return { ok: true };
 } });
 const { browser, page, state, errors } = fixture;
 await page.route("**/api/input/files/desktop/requests", (route) => route.fulfill({ json: { uploads: [], downloads } }));
-await page.route("**/api/browser/files/saved", (route) => route.fulfill({ json: saved }));
+let holdRead = false, pendingRead;
+await page.route("**/api/browser/files/saved", (route) => {
+  if (holdRead) {
+    holdRead = false;
+    pendingRead = route;
+    return;
+  }
+  return route.fulfill({ json: saved });
+});
+await page.route("**/api/chatgpt-desktop**", (route) => route.fulfill({
+  json: { installed: true, running: true, managed: true },
+}));
 let retries = 0;
 await page.route("**/api/input/files/download-retry", async (route) => {
   assert.deepEqual(route.request().postDataJSON(), { id, target: "desktop" });
@@ -18,7 +35,8 @@ await page.route("**/api/input/files/download-retry", async (route) => {
   await route.fulfill({ json: { ok: true } });
 });
 const waitFor = async (predicate) => {
-  for (let count = 0; count < 120; count++) {
+  // The desktop file broker polls every ten seconds while a browser is active.
+  for (let count = 0; count < 300; count++) {
     if (predicate()) return;
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
@@ -61,6 +79,31 @@ try {
   await dialog.getByRole("button", { name: "重试保存", exact: true }).click();
   await waitFor(() => retries === 1);
   assert.equal(await dialog.getByRole("button", { name: "另存为…", exact: true }).count(), 0);
+  await page.keyboard.press("Escape");
+
+  // Save a new desktop export directly, then deliver an older read out of
+  // order while the same panel remains open. Returning must not prompt again.
+  await page.getByTitle("安装或打开 ChatGPT / Codex Linux 应用").click();
+  const trigger = page.getByRole("button", { name: "ChatGPT / Codex 下载", exact: true });
+  await trigger.waitFor();
+  const staged = { ...item, id: manualID, name: "报告.pdf", path: "/Users/test/Cage/Downloads/报告.pdf",
+    startedAt: new Date().toISOString() };
+  downloads = [staged];
+  holdRead = true;
+  await trigger.click();
+  await waitFor(() => pendingRead);
+  await dialog.getByText(staged.path, { exact: true }).waitFor();
+  await dialog.getByRole("button", { name: "另存为…", exact: true }).click();
+  await dialog.getByText(destination.path, { exact: true }).waitFor();
+  await pendingRead.fulfill({ json: [] });
+  await pendingRead.request().response().then((response) => response.finished());
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await dialog.getByText(destination.path, { exact: true }).isVisible());
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "返回浏览器", exact: true }).click();
+  await page.getByRole("button", { name: "浏览器下载", exact: true }).click();
+  await dialog.getByText(destination.path, { exact: true }).waitFor();
+  assert.equal(calls.filter(call => call.action === "saveBrowserDownload" && call.id === manualID).length, 1);
   assert.deepEqual(errors, []);
-  console.log("PASS: Desktop instant export, native Save As cancel retains fallback, reveal, history does not reprompt, saved-file open warning and recovery, failed export uses Desktop retry");
+  console.log("PASS: desktop export, cancel, reveal, history, retry, ChatGPT Save As, late saved path and no duplicate prompt");
 } finally { await browser.close(); }

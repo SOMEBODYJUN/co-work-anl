@@ -5,11 +5,12 @@ if ! command -v pulseaudio >/dev/null || ! command -v parec >/dev/null; then
   sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 update </dev/null
   sudo env DEBIAN_FRONTEND=noninteractive APT_CONFIG="${CAGE_APT_CONFIG:-/dev/null}" apt-get -o DPkg::Lock::Timeout=60 install -y --no-install-recommends pulseaudio pulseaudio-utils </dev/null
 fi
-for account in cage cage-browser; do
-  if ! id "$account" >/dev/null 2>&1; then
-    sudo useradd --create-home --shell /bin/bash "$account"
-  fi
-done
+if ! id cage >/dev/null 2>&1; then
+  sudo useradd --create-home --home-dir /home/cage --shell /bin/bash cage
+fi
+if ! id cage-browser >/dev/null 2>&1; then
+  sudo useradd --create-home --home-dir /home/cage-browser --shell /bin/bash cage-browser
+fi
 getent group cage-audio >/dev/null || sudo groupadd --system cage-audio
 sudo usermod -a -G cage-audio cage
 sudo usermod -a -G cage-audio cage-browser
@@ -53,7 +54,7 @@ UNIT
 sudo install -d -m 0750 -o cage -g cage-audio /run/cage-audio /var/lib/cage-audio
 sudo rm -f /var/lib/cage-audio/microphone.pcm
 sudo mkfifo -m 0660 /var/lib/cage-audio/microphone.pcm
-sudo chown cage:cage-audio /var/lib/cage-audio/microphone.pcm
+sudo chown --reference=/var/lib/cage-audio /var/lib/cage-audio/microphone.pcm
 sudo chmod 0644 /etc/claude-cage/audio.pa /etc/pulse/client.conf.d/99-cage.conf /etc/systemd/system/cage-audio.service
 sudo systemctl daemon-reload
 sudo systemctl reset-failed cage-audio 2>/dev/null || true

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, Monitor, RefreshCw } from "lucide-react";
 import { BrowserUploads } from "./browser-uploads";
+import { BrowserDownloads } from "./browser-downloads";
 import { ProjectDialog } from "./project-dialog";
 import { api, nativeAvailable } from "./api";
 import { SafetyMessage } from "./safety-message";
@@ -26,6 +28,7 @@ const cacheChatGPTStatus = (key, value) => {
 
 export function ChatGPTDesktop({
   uploads = [],
+  downloads = [],
   status,
   workspace = "",
   onProjectOpened,
@@ -39,6 +42,9 @@ export function ChatGPTDesktop({
   sidebarCollapsed,
   unifiedToolbar = false,
   active = true,
+  focused = active,
+  split = false,
+  jobs,
   commands,
 }) {
   const [closedChooser, setClosedChooser] = useState("");
@@ -63,6 +69,7 @@ export function ChatGPTDesktop({
   const setPending = (job) => {
     jobRef.current = job;
     setPendingJob(job);
+    if (!job) jobs?.release();
   };
 
   const setDesktop = (value) => {
@@ -71,12 +78,12 @@ export function ChatGPTDesktop({
     setDesktopState(value);
   };
 
-  const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || status.job?.kind === "firefox-install";
-  const busy = !status.vm_running || Boolean(pendingJob || status.job?.running);
+  const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || !split && status.job?.kind === "firefox-install";
+  const busy = !status.vm_running || Boolean(pendingJob || status.job?.running || jobs?.blocked);
   const needsComponents = Boolean(status.environment_update_required);
   const actionsReady = status.ready && !needsComponents;
   const canStart = desktop?.installed && !desktop.repair_required;
-  const canPrepareFirefox = available && actionsReady && desktop?.running && nativeAvailable() && !isCloudWorkbench();
+  const canPrepareFirefox = !split && available && actionsReady && desktop?.running && nativeAvailable() && !isCloudWorkbench();
 
   useEffect(() => { if (!active) opened.current = false; }, [active]);
 
@@ -114,6 +121,7 @@ export function ChatGPTDesktop({
   const run = async (action) => {
     if (!available || !status.vm_running || jobRef.current) return;
     if (!actionsReady && action !== "stop" && action !== "remove") return;
+    if (jobs && !jobs.claim()) return;
     const submitting = { previousID: workbenchJobID.current, action };
     opened.current = true;
     statusRevision.current++;
@@ -139,9 +147,9 @@ export function ChatGPTDesktop({
     const poll = async () => {
       const value = await refresh(() => !disposed);
       if (disposed) return;
-      if (value && !opened.current && actionsReady) {
-        opened.current = true;
+      if (value && !opened.current && actionsReady && !jobs?.blocked) {
         if (value.installed && !value.repair_required && !value.running && !value.failed && !jobRef.current) await run("start");
+        else opened.current = true;
       }
       if (!disposed) timer = setTimeout(poll, 5000);
     };
@@ -150,7 +158,7 @@ export function ChatGPTDesktop({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [available, screenVisible, status.vm_running, status.job?.running, actionsReady]);
+  }, [available, screenVisible, status.vm_running, status.job?.running, actionsReady, jobs?.blocked]);
 
   useEffect(() => {
     if (!pendingJob) return;
@@ -220,7 +228,7 @@ export function ChatGPTDesktop({
   return (
     <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
       {!nativeAvailable() && <BrowserUploads requests={uploads} onStatus={onStatus} />}
-      {active && directoryRequest && <ProjectDialog
+      {focused && directoryRequest && createPortal(<ProjectDialog
         key={directoryRequest.id}
         formId={`chatgpt-open-project-${directoryRequest.id}`}
         status={status}
@@ -235,8 +243,9 @@ export function ChatGPTDesktop({
           setClosedChooser(directoryRequest.id);
           await onProjectOpened(workspace);
         }}
-      />}
-      {unifiedToolbar ? active && <DesktopCommands target={commands}>
+      />, document.body)}
+      {unifiedToolbar ? active && <DesktopCommands target={commands} label={split ? "ChatGPT / Codex 更多操作" : undefined}
+        quick={<BrowserDownloads desktop downloads={downloads} ready={status.ready} onStatus={onStatus} />}>
         <button disabled={busy || !available} onClick={() => refresh()}>刷新 ChatGPT 状态</button>
         {desktop?.running && <label className="desktop-workspace-zoom">
           显示大小
@@ -285,7 +294,7 @@ export function ChatGPTDesktop({
         {firefox.repair_required ? "独立 Firefox 的安装不完整，请修复后再发起登录。" : "首次登录前，请安装客机内的独立 Firefox。安装后即可在 ChatGPT 中发起登录。"}
         <button onClick={() => run("firefox-install")}>{firefox.repair_required ? "修复 Firefox" : "下载并安装 Firefox"}</button>
       </div>}
-      {busy && ownJob && <div className="desktop-progress" role="status">
+      {status.job?.running && ownJob && <div className="desktop-progress" role="status">
         <RefreshCw size={16} className="spin" />
         {status.job.message}
         <button className="text-button" onClick={onDetails}>查看进度</button>
@@ -304,6 +313,7 @@ export function ChatGPTDesktop({
             desktopPath="/chatgpt-desktop"
             zoom={zoom}
             visible={visible}
+            focused={focused}
             keyboard={status.keyboard}
             guestPlatform={status.guest_system}
             onStatus={onStatus}
@@ -312,9 +322,11 @@ export function ChatGPTDesktop({
         ) : (
           <div className="desktop-empty">
             <Monitor size={36} />
-            <h2>{desktop?.installed ? "ChatGPT / Codex" : "在 Codex Cage 中使用 ChatGPT / Codex"}</h2>
-            <p>这里运行 OpenAI 官方 ChatGPT Linux 应用，Codex 位于同一个官方工作区。项目文件来自已打开的文件夹。</p>
-            {!desktop?.installed && <p>首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。</p>}
+            <h2>ChatGPT / Codex</h2>
+            <p>在 OpenAI 官方 ChatGPT Linux 应用中使用 Codex。项目文件来自已打开的文件夹。</p>
+            {!desktop?.installed && <p>{split
+              ? "从 OpenAI 官方源下载安装。首次登录前请安装 Firefox，用它完成授权。"
+              : "首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。"}</p>}
             {desktop?.repair_required && <p>ChatGPT 的启动文件缺失或无法执行，请先修复安装。</p>}
             {status.vm_running && !status.ready && !needsComponents && <p role="status">等待客机连接就绪。</p>}
             <div className="desktop-actions">

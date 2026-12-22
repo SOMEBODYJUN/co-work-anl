@@ -32,8 +32,24 @@ export function useDownloadNotifications(
   const mountedAt = useRef(Date.now());
   const observed = useRef(new Set()),
     prompted = useRef(new Set()),
+    pending = useRef(new Map()),
     queue = useRef(Promise.resolve());
   useEffect(() => {
+    // A manual save from the desktop panel settles the same download that
+    // would otherwise prompt when the user returns to the browser.
+    const saved = ({ detail }) => {
+      if (!detail?.id || !detail.path) return;
+      pending.current.delete(detail.id);
+      prompted.current.add(detail.id);
+    };
+    window.addEventListener("cage-download-saved", saved);
+    return () => {
+      pending.current.clear();
+      window.removeEventListener("cage-download-saved", saved);
+    };
+  }, []);
+  useEffect(() => {
+    if (uploading || !canPrompt) pending.current.clear();
     for (const item of downloads) {
       if (["downloading", "saving"].includes(item.state) || Date.parse(item.startedAt) >= mountedAt.current)
         observed.current.add(item.id);
@@ -47,7 +63,7 @@ export function useDownloadNotifications(
         previous.current.get(item.id)?.state !== item.state
       ) {
         if (item.state === "downloading")
-          onStatus(`正在下载“${item.name}”，可在浏览器右上角的下载列表查看`);
+          onStatus(`正在下载“${item.name}”，可在工具栏的“下载”中查看`);
         if (item.state === "saved")
           onStatus(`“${item.name}”已保存到下载暂存目录`);
       }
@@ -59,14 +75,20 @@ export function useDownloadNotifications(
         canPrompt &&
         observed.current.has(item.id) &&
         !prompted.current.has(item.id) &&
+        !pending.current.has(item.id) &&
         (item.state === "saved" ||
           (item.target !== "desktop" &&
             item.state === "failed" &&
             item.retryable))
       ) {
-        prompted.current.add(item.id);
+        pending.current.set(item.id, item);
         queue.current = queue.current
-          .then(() => saveDownload(item, onStatus))
+          .then(() => {
+            if (pending.current.get(item.id) !== item) return;
+            pending.current.delete(item.id);
+            prompted.current.add(item.id);
+            return saveDownload(item, onStatus);
+          })
           .catch((error) => onStatus(error.message));
       }
     }
@@ -250,7 +272,7 @@ async function saveDownload(item, onStatus) {
   if (result?.warning) onStatus?.(result.warning);
   if (result?.path)
     window.dispatchEvent(
-      new CustomEvent("cage-download-saved", { detail: result }),
+      new CustomEvent("cage-download-saved", { detail: { ...result, id: item.id } }),
     );
   return result;
 }
@@ -260,6 +282,7 @@ export function BrowserDownloads({
   ready,
   onStatus,
   menu = false,
+  desktop = false,
   anchorRef,
 }) {
   const remote = isRemoteClient();
@@ -280,7 +303,7 @@ export function BrowserDownloads({
       anchor?.focus();
     };
     const position = () => {
-      const toolbar = anchor?.closest(".navigation-row");
+      const toolbar = anchor?.closest(".navigation-row, .desktop-workspace-commands");
       const bounds = toolbar?.getBoundingClientRect();
       const width = content.getBoundingClientRect().width;
       const top = Math.min(
@@ -320,13 +343,15 @@ export function BrowserDownloads({
     };
   }, [open, anchorRef]);
   useEffect(() => {
-    const generation = ++savedRequest.current;
-    const refresh = () =>
-      api("/browser/files/saved")
+    const refresh = () => {
+      // A Save As event can race the panel's initial read or another save.
+      const generation = ++savedRequest.current;
+      return api("/browser/files/saved")
         .then((value) => {
           if (generation === savedRequest.current) setSaved(Array.isArray(value) ? value : []);
         })
         .catch(() => {});
+    };
     refresh();
     window.addEventListener("cage-download-saved", refresh);
     return () => {
@@ -347,7 +372,9 @@ export function BrowserDownloads({
         }
       : item;
   });
-  for (const item of saved)
+  // Saved history spans both sources. In the desktop panel, merge local
+  // destinations only for downloads known to the desktop broker.
+  for (const item of desktop ? [] : saved)
     if (!items.some((entry) => entry.id === item.id))
       items.push({ ...item, localSaved: true, state: "saved" });
   const failed = items.some((item) => item.state === "failed" || item.openError);
@@ -365,10 +392,10 @@ export function BrowserDownloads({
         className={
           menu
             ? "browser-menu-item browser-download-button"
-            : "icon-button browser-download-button"
+            : desktop ? "browser-download-button" : "icon-button browser-download-button"
         }
         role={menu ? "menuitem" : undefined}
-        aria-label="浏览器下载"
+        aria-label={desktop ? "ChatGPT / Codex 下载" : "浏览器下载"}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
@@ -377,7 +404,7 @@ export function BrowserDownloads({
       >
         <ArrowDownToLine size={16} />
         {failed && !menu && <span className="browser-download-warning" aria-hidden="true" />}
-        {menu && <span>下载</span>}
+        {(menu || desktop) && <span>下载</span>}
       </button>
       {open &&
         createPortal(

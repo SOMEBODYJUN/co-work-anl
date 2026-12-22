@@ -32,8 +32,32 @@ firefox_profile_root="${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox"
 firefox_profile=
 firefox_profile_name=
 if [[ -r "$firefox_profile_root/profiles.ini" ]]; then
-  firefox_profile_name=$(awk -F= '/^\[Profile/{selected=0; name=""} $1 == "Name" {name=$2} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print name; exit}' "$firefox_profile_root/profiles.ini")
-  firefox_profile_path=$(awk -F= '/^\[Profile/{selected=0} $1 == "Default" && $2 == "1" {selected=1} selected && $1 == "Path" {print $2; exit}' "$firefox_profile_root/profiles.ini")
+  # ESR can associate its active profile with an installation entry while
+  # a different profile is marked Default=1. Read keys in any order.
+  mapfile -t firefox_registry < <(awk '
+    /^\[/ {
+      profile = $0 ~ /^\[Profile[0-9]+\]$/
+      install = $0 ~ /^\[Install[[:xdigit:]]+\]$/
+      if (profile) count++
+      next
+    }
+    /^Name=/ && profile { names[count] = substr($0, 6) }
+    /^Path=/ && profile { paths[count] = substr($0, 6) }
+    /^Default=1$/ && profile { defaults[count] = 1 }
+    /^Default=/ && install { installs[substr($0, 9)] = 1 }
+    END {
+      for (i = 1; i <= count; i++) {
+        if (paths[i] == "") continue
+        if (!first) first = i
+        if (defaults[i] && !preferred) preferred = i
+        if (paths[i] in installs) { installed = i; matches++ }
+      }
+      selected = matches == 1 ? installed : preferred ? preferred : first
+      if (selected) print paths[selected] "\n" names[selected]
+    }
+  ' "$firefox_profile_root/profiles.ini")
+  firefox_profile_path=${firefox_registry[0]:-}
+  firefox_profile_name=${firefox_registry[1]:-}
   if [[ -n "$firefox_profile_path" ]]; then
     if [[ "$firefox_profile_path" = /* ]]; then firefox_profile="$firefox_profile_path"; else firefox_profile="$firefox_profile_root/$firefox_profile_path"; fi
   fi
@@ -54,9 +78,6 @@ if [[ ! -r "$firefox_profile_root/profiles.ini" ]]; then
     printf '[Profile0]\nName=cage\nIsRelative=0\nPath=%s\nDefault=1\n' "$firefox_profile"
   } > "$firefox_profile_root/profiles.ini"
   chmod 0600 "$firefox_profile_root/profiles.ini"
-  firefox_profile_name=cage
-fi
-if [[ -z "$firefox_profile_name" && "$firefox_profile" == "$firefox_profile_root"/* ]]; then
   firefox_profile_name=cage
 fi
 mkdir -p "$firefox_profile"
@@ -100,9 +121,9 @@ fi
 browser_pid=$!
 printf '%s\n' "$browser_pid" > "$XDG_RUNTIME_DIR/browser.pid"
 # An unrelated X client can appear first. Match the same owner as ExecStop.
-browser_window_ready() {
+browser_window_id() {
   wmctrl -lp 2>/dev/null |
-    awk -v pid="$browser_pid" '$1 ~ /^0x[[:xdigit:]]+$/ && $3 == pid { found = 1 } END { exit !found }'
+    awk -v pid="$browser_pid" '$1 ~ /^0x[[:xdigit:]]+$/ && $3 == pid { print $1; exit }'
 }
 opener_pid=
 for ((i=0; i<250; i++)); do
@@ -111,8 +132,10 @@ for ((i=0; i<250; i++)); do
   kill -0 "$wm_pid"
   kill -0 "$browser_pid"
   if [[ -n "$opener_pid" ]]; then kill -0 "$opener_pid"; fi
-  if [[ -S "$XDG_RUNTIME_DIR/vnc.sock" ]] && browser_window_ready; then
+  window_id=$(browser_window_id || true)
+  if [[ -S "$XDG_RUNTIME_DIR/vnc.sock" && -n "$window_id" ]]; then
     if [[ -z "$opener_pid" ]]; then
+      wmctrl -ir "$window_id" -b add,maximized_vert,maximized_horz || true
       # The caller closes its write side as soon as it sends the URL. Keep
       # the reply path alive through the browser command's bounded wait.
       socat -t 35 "UNIX-LISTEN:$XDG_RUNTIME_DIR/oauth.sock,mode=0600,fork,max-children=4" \

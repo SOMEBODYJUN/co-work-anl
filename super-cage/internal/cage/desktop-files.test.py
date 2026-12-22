@@ -100,6 +100,20 @@ class FileBrokerTests(unittest.TestCase):
         key = self.broker.start('chooser')['id']
         with self.assertRaises(ValueError): self.broker.choose_directory(key, str(project))
 
+    def test_completed_directory_choosers_release_slots_without_removing_staged_files(self):
+        staged = self.broker.start('chooser')['id']
+        self.broker.receive(staged, 'empty.txt', [])
+        self.broker.finish(staged)
+        path = Path(self.delivered[-1][1][0])
+        for _ in range(33):
+            key = self.broker.start('chooser', multiple=False, directory=True)['id']
+            self.broker.choose_directory(key, self.temp.name)
+            self.assertNotIn(key, self.broker.requests)
+            self.broker.cancel(key)
+        self.assertEqual(len(self.delivered), 34)
+        self.assertEqual(self.broker.cancel(staged), {'ok': True, 'retained': True})
+        self.assertEqual(path.read_bytes(), b'')
+
     def test_local_file_uri_and_relative_folder_become_single_use_requests(self):
         document = Path(self.temp.name) / '报告 #+%.docx'
         document.write_bytes(b'document')

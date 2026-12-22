@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Cage.Windows;
 
 // A real Win32 edit control supplies TSF/IMM the caret while Cage owns no
-// remote document text. Only this control's transient composition is read.
+// remote document text. The buffer holds only preedit or one direct commit.
 internal sealed class NativeInput : TextBox
 {
     private readonly Action<Dictionary<string, object?>> publish;
@@ -22,9 +22,7 @@ internal sealed class NativeInput : TextBox
         this.publish = publish;
         BorderStyle = BorderStyle.None; Multiline = true; TabStop = false;
         ImeMode = ImeMode.On; Visible = false; Size = new Size(1, 24);
-        LostFocus += (_, _) => {
-            Cancel(); Emit("deactivated"); owner = ""; Visible = false;
-        };
+        LostFocus += (_, _) => ResetForHostLifecycle();
     }
 
     private void Emit(string kind, string? text = null, int start = 0, int end = 0)
@@ -40,12 +38,7 @@ internal sealed class NativeInput : TextBox
         var requestedOwner = value.Text("owner");
         if (!Guid.TryParse(requestedOwner, out _)) return false;
         var operation = value.Text("operation");
-        if (operation == "activate")
-        {
-            if (owner != requestedOwner) { Cancel(); owner = requestedOwner; }
-            Visible = true; BringToFront();
-        }
-        else if (owner != requestedOwner) return false;
+        if (operation != "activate" && owner != requestedOwner) return false;
         if (operation is "activate" or "caret")
         {
             if (!value.TryGetProperty("x", out var vx) || !vx.TryGetDouble(out var x) ||
@@ -55,8 +48,28 @@ internal sealed class NativeInput : TextBox
                 Math.Abs(x) > 32768 || Math.Abs(y) > 32768 || height <= 0 || height > 4096) return false;
             var scale = web.DeviceDpi / 96.0 * zoom;
             var point = Parent!.PointToClient(web.PointToScreen(new Point((int)(x * scale), (int)(y * scale))));
+            if (operation == "activate")
+            {
+                if (FindForm() != Form.ActiveForm) return false;
+                if (owner.Length > 0 && owner != requestedOwner)
+                {
+                    Cancel();
+                    Emit("deactivated");
+                    owner = "";
+                }
+                Visible = true;
+                BringToFront();
+            }
             Bounds = new Rectangle(point, new Size(1, Math.Max(1, (int)(height * scale))));
-            if (operation == "activate") Focus();
+            if (operation == "activate")
+            {
+                if (!Focus() || !Focused)
+                {
+                    ResetForHostLifecycle();
+                    return false; // Keep the WebView textarea as the input target.
+                }
+                owner = requestedOwner;
+            }
             PositionCandidates();
         }
         else if (operation == "cancel") Cancel();
@@ -77,20 +90,39 @@ internal sealed class NativeInput : TextBox
     internal void ResetForHostLifecycle()
     {
         Cancel();
+        Emit("deactivated");
         owner = "";
         Visible = false;
     }
 
+    private void ClearBuffer()
+    {
+        var previous = resetting;
+        resetting = true;
+        try
+        {
+            highSurrogate = null;
+            lastKey = Keys.None;
+            if (TextLength != 0) Clear();
+        }
+        finally { resetting = previous; }
+    }
+
     private void Cancel()
     {
+        if (resetting) return;
         if (composing) Emit("compositionend", "");
         composing = false; resetting = true;
-        if (IsHandleCreated)
+        try
         {
-            var context = ImmGetContext(Handle);
-            if (context != IntPtr.Zero) { ImmNotifyIME(context, 0x15, 4, 0); ImmReleaseContext(Handle, context); }
+            if (IsHandleCreated)
+            {
+                var context = ImmGetContext(Handle);
+                if (context != IntPtr.Zero) { ImmNotifyIME(context, 0x15, 4, 0); ImmReleaseContext(Handle, context); }
+            }
+            ClearBuffer();
         }
-        Clear(); highSurrogate = null; resetting = false;
+        finally { resetting = false; }
     }
 
     protected override bool IsInputKey(Keys keyData) => true;
@@ -111,25 +143,52 @@ internal sealed class NativeInput : TextBox
         { Key(e.KeyCode, true); e.Handled = true; }
     }
     protected override void OnKeyUp(KeyEventArgs e)
-    { Key(e.KeyCode, false); e.Handled = true; }
+    {
+        if (lastKey == e.KeyCode) lastKey = Keys.None;
+        if (e.KeyCode != Keys.Packet) Key(e.KeyCode, false);
+        e.Handled = true;
+    }
     protected override void OnKeyPress(KeyPressEventArgs e)
     {
         if (composing || resetting) return;
         e.Handled = true;
         if (char.IsHighSurrogate(e.KeyChar)) { highSurrogate = e.KeyChar; return; }
-        if (char.IsLowSurrogate(e.KeyChar) && highSurrogate is char first)
-        { Emit("input", new string([first, e.KeyChar])); highSurrogate = null; return; }
+        if (char.IsLowSurrogate(e.KeyChar))
+        {
+            if (highSurrogate is char first) Emit("input", new string([first, e.KeyChar]));
+            highSurrogate = null;
+            return;
+        }
         highSurrogate = null;
         if (!char.IsControl(e.KeyChar))
         {
-            if (e.KeyChar <= 127) Key(lastKey, true, e.KeyChar.ToString());
+            if (e.KeyChar <= 127 && lastKey is not (Keys.None or Keys.Packet)) Key(lastKey, true, e.KeyChar.ToString());
             else Emit("input", e.KeyChar.ToString());
         }
     }
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);
-        if (!composing && !resetting && Text.Length > 0) Clear();
+        DrainDirectEdit();
+    }
+
+    private void DrainDirectEdit()
+    {
+        // Text services can replace the selection directly, with no key or
+        // IMM composition. Drain synchronously so a following Enter can't pass
+        // the edit, and a second identical utterance is a new change.
+        if (composing || resetting || TextLength == 0) return;
+        Emit("input", Text);
+        ClearBuffer();
+    }
+
+    private void CommitResult(string text)
+    {
+        // Some IMEs send RESULTSTR alone. A compositionend without a matching
+        // start would be ignored, so deliver that case as a direct commit.
+        if (composing || text.Length > 0) Emit(composing ? "compositionend" : "input", text);
+        composing = false;
+        ClearBuffer();
     }
     private static bool IsCommand(Keys key) => key is Keys.Enter or Keys.Tab or Keys.Back or Keys.Delete or Keys.Escape or
         Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown or
@@ -198,7 +257,7 @@ internal sealed class NativeInput : TextBox
         if (message.Msg is 0x100 or 0x101 or 0x104 or 0x105) ReadKeyMessage(message);
         if (!resetting && owner.Length > 0)
         {
-            if (message.Msg == Start) { composing = true; Emit("compositionstart"); }
+            if (message.Msg == Start && !composing) { composing = true; Emit("compositionstart"); }
             if (message.Msg == Composition)
             {
                 var context = ImmGetContext(Handle);
@@ -207,9 +266,8 @@ internal sealed class NativeInput : TextBox
                     var flags = (int)message.LParam;
                     if ((flags & 0x800) != 0)
                     {
-                        Emit("compositionend", CompositionText(context, 0x800)); composing = false;
+                        CommitResult(CompositionText(context, 0x800));
                         committed = true;
-                        BeginInvoke(() => { if (!composing && !IsDisposed) Clear(); });
                     }
                     if ((flags & 8) != 0)
                     {
@@ -222,7 +280,6 @@ internal sealed class NativeInput : TextBox
                 }
                 PositionCandidates();
             }
-            if (message.Msg == End && composing) { composing = false; Emit("compositionend", ""); }
         }
         // Cage already delivered RESULTSTR. DefWindowProc would turn it into
         // WM_IME_CHAR/WM_CHAR and send a second copy through OnKeyPress.
@@ -230,6 +287,10 @@ internal sealed class NativeInput : TextBox
         // The control participates in native text services but paints no text.
         if (message.Msg == 0xf) { ValidateRect(Handle, IntPtr.Zero); message.Result = IntPtr.Zero; return; }
         base.WndProc(ref message);
+        // Keep the preedit guard set through the edit control's end processing.
+        if (message.Msg == End && composing && !resetting) CommitResult("");
+        // Multiline edits may receive WM_SETTEXT without EN_CHANGE.
+        if (message.Msg == 0xc) DrainDirectEdit();
         if (owner.Length > 0 && message.Msg is Start or Composition or 0x7 or 0x5 or 0x3)
             PositionCandidates();
         if (IsHandleCreated) HideCaret(Handle);

@@ -48,6 +48,7 @@ kill() {
 }
 xprop() { echo '_NET_CLIENT_LIST(WINDOW): window id # 0x4'; }
 wmctrl() {
+  if [[ "$*" == '-ir 0x011 -b add,maximized_vert,maximized_horz' ]]; then return; fi
   [[ "$*" == -lp ]] || exit 91
   echo "0x004 0 0 host unrelated window"
   if [[ "$scenario" != wrong-window ]] && (( ticks >= 1 )); then
@@ -72,6 +73,41 @@ systemd-notify() {
 			output, err := cmd.CombinedOutput()
 			if (err == nil) != (want == "ready") || string(output) != want+"\n" {
 				t.Fatalf("readiness: %v, output %q, want %q", err, output, want)
+			}
+		})
+	}
+}
+
+func TestFirefoxSessionSelectsRegisteredESRProfile(t *testing.T) {
+	_, selection, ok := strings.Cut(firefoxSession, "firefox_profile_root=")
+	if !ok {
+		t.Fatal("Firefox session no longer declares its profile root")
+	}
+	selection, _, ok = strings.Cut(selection, "firefox_language=")
+	if !ok {
+		t.Fatal("Firefox session no longer declares its language")
+	}
+	script := "set -euo pipefail\nfirefox_profile_root=" + selection + `printf '%s\n%s\n' "${firefox_profile##*/}" "$firefox_profile_name"`
+	for _, tc := range []struct{ name, registry, want string }{
+		{"first launch", "", "cage.default\ncage\n"},
+		{"default after path", "[Profile0]\nPath=work.default-esr\nName=default-esr\nDefault=1\n", "work.default-esr\ndefault-esr\n"},
+		{"registered ESR", "[Profile0]\nName=default\nPath=empty.default\nDefault=1\n[Profile1]\nName=default-esr\nPath=work.default-esr\n[InstallABCDEF]\nDefault=work.default-esr\n", "work.default-esr\ndefault-esr\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			profile := dir + "/mozilla/firefox"
+			if tc.registry != "" {
+				if err := os.MkdirAll(profile, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(profile+"/profiles.ini", []byte(tc.registry), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cmd := exec.CommandContext(t.Context(), "bash", "-c", script)
+			cmd.Env = append(os.Environ(), "XDG_CONFIG_HOME="+dir, "XDG_RUNTIME_DIR="+dir)
+			if out, err := cmd.CombinedOutput(); err != nil || string(out) != tc.want {
+				t.Fatalf("selected %q, want %q (%v)", out, tc.want, err)
 			}
 		})
 	}
