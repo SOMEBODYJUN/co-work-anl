@@ -6,7 +6,7 @@ import (
 )
 
 func TestGuestAudioProvisioningCreatesTheSessionUserBeforeOwnership(t *testing.T) {
-	user := "if ! id cage >/dev/null 2>&1; then\n  sudo useradd --create-home --user-group --shell /bin/bash cage\nfi"
+	user := "for account in cage cage-browser; do\n  if ! id \"$account\" >/dev/null 2>&1; then\n    sudo useradd --create-home --shell /bin/bash \"$account\"\n  fi\ndone"
 	group := "getent group cage-audio >/dev/null || sudo groupadd --system cage-audio"
 	chown := "sudo chown cage:cage-audio /var/lib/cage-audio/microphone.pcm"
 	userAt := strings.Index(guestAudio, user)
