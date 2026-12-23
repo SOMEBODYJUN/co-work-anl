@@ -1382,8 +1382,8 @@ function App() {
     restarting.current = true;
     try {
       await stopAndExit({
-        stop: () => api("/stop", {}),
-        readStatus: async () => withLeaseClock(await api("/status")),
+        stop: (signal) => api("/stop", {}, undefined, {}, { signal }),
+        readStatus: async (signal) => withLeaseClock(await api("/status", undefined, undefined, {}, { signal })),
         exit: () => startEnvironment(),
         isCancelled: () => false,
         onStatus: setStatus,
@@ -1404,8 +1404,8 @@ function App() {
     setQuitting({ error: "" });
     try {
       await stopAndExit({
-        stop: () => api("/stop", {}),
-        readStatus: async () => withLeaseClock(await api("/status")),
+        stop: (signal) => api("/stop", {}, undefined, {}, { signal }),
+        readStatus: async (signal) => withLeaseClock(await api("/status", undefined, undefined, {}, { signal })),
         exit: () => native("quitNow"),
         isCancelled: () => quitAfterStop.current !== request,
         onStatus: setStatus,
