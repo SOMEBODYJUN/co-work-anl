@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 const id = "34e399c1-78fe-4cf1-93b0-d7fef431b211";
 const chooser = "61c716bb-5e8f-4a32-b872-cfa099a695ef";
+const failedRequest = "77e0832a-f34e-43f0-8a3f-ff95998c1780";
+let cancellations = 0;
 const nativeCalls = [],
   uploads = [];
 let saved = [],
@@ -17,6 +19,10 @@ const download = {
 const fixture = await createWorkbench({
   nativeRequest: async (body) => {
     if (body.action === "chooseUploadFiles") { nativeCalls.push(body); return { fileSelection: "fixture-selection", count: 2 }; }
+    if (body.action === "uploadHostFiles" && body.id === failedRequest) {
+      nativeCalls.push(body);
+      throw new Error("file 2 failed");
+    }
     if (body.action === "uploadHostFiles") { nativeCalls.push(body); assert.equal(body.target, "browser"); assert.equal(body.id, chooser); assert.equal(body.selection, "fixture-selection"); return {ok:true}; }
     if (body.action === "saveBrowserDownload") {
       nativeCalls.push(body);
@@ -60,6 +66,8 @@ await page.route("**/api/browser/upload-finish", (route) => {
   return route.fulfill({ json: { ok: true } });
 });
 await page.route("**/api/browser/upload-cancel", (route) => {
+  if (route.request().postDataJSON().id === failedRequest && ++cancellations === 1)
+    return route.fulfill({ status: 503, body: "lost receipt" });
   selections = [];
   return route.fulfill({ json: { ok: true } });
 });
@@ -153,6 +161,17 @@ try {
       nativeCalls.filter((call) => call.action === "browserDownloadAction")
         .length === 3,
   );
+  await page.getByRole("button", { name: "关闭面板" }).click();
+  selections = [{ id: failedRequest, tabId: "tab-1", multiple: true }];
+  const upload = page.getByRole("dialog", { name: "上传本机文件" });
+  const select = upload.getByRole("button", { name: "选择本机文件", exact: true });
+  await select.click();
+  await upload.getByRole("alert").filter({ hasText: /取消上传未确认/ }).waitFor();
+  assert.equal(await select.isDisabled(), true);
+  await upload.getByRole("button", { name: "重试取消上传" }).click();
+  await upload.waitFor({ state: "hidden" });
+  assert.equal(cancellations, 2);
+  assert.equal(nativeCalls.filter(call => call.action === "uploadHostFiles" && call.id === failedRequest).length, 1);
   assert.deepEqual(errors, []);
   console.log(
     "PASS: workbench native picker with opaque selection handle, multiple files, cancel, deferred Save As, canceled Save As keeps fallback, saved path, Open/Reveal IDs",

@@ -12,33 +12,54 @@ export function BrowserUploads({ requests = [], onStatus }) {
   const [percent, setPercent] = useState(0);
   const [retrySelection, setRetrySelection] = useState(null);
   const transfer = useRef();
+  const cancellation = useRef();
+  const [cancelState, setCancelState] = useState("");
   const { client_platform: platform, connection_id: connectionId } = getClientContext();
   useEffect(() => {
     setProgress("");
     setError("");
-    return () => transfer.current?.abort();
+    setCancelState("");
+    return () => {
+      transfer.current?.abort();
+      cancellation.current = null;
+    };
   }, [request?.id, connectionId]);
   if (!request) return null;
   const target = request.target || "browser";
   const action = (name) => target === "browser" ? `/browser/upload-${name}` : `/input/files/${name}`;
   const body = { id: request.id, ...(target === "browser" ? {} : { target }) };
   const reusableSelection = retryableNativeSelection(retrySelection, request, platform, connectionId);
+  const blocked = Boolean(progress || cancelState);
   const cancel = async () => {
+    if (cancellation.current || getClientContext().connection_id !== connectionId) return false;
     transfer.current?.abort();
-    setRetrySelection(null);
+    setProgress("");
+    setCancelState("pending");
+    const attempt = {};
+    cancellation.current = attempt;
     try {
       await api(action("cancel"), body);
+      if (cancellation.current !== attempt) return false;
       setHidden(request.id);
-    } catch (error) {
-      // Keep the request visible when the cancellation receipt is unknown.
-      // The next render can retry the same cancellation instead of hiding a
-      // server-side upload that may still own temporary files.
-      setError(error.message || "取消上传未确认，请重试");
+      return true;
+    } catch {
+      if (cancellation.current !== attempt) return false;
+      // Files already staged for this ID may still be present. Never append
+      // another batch until a fresh request arrives.
+      setCancelState("failed");
+      setError("取消上传未确认，请重试取消，再从原页面重新上传。");
       onStatus("取消上传未确认，请重试");
+      return false;
+    } finally {
+      if (cancellation.current === attempt) cancellation.current = null;
     }
   };
+  const dismiss = () => {
+    if (!cancelState) setRetrySelection(null);
+    return cancel();
+  };
   const select = async (files) => {
-    if (!files.length) return;
+    if (blocked || !files.length || getClientContext().connection_id !== connectionId) return;
     if (
       files.length > (request.multiple ? 100 : 1) ||
       files.some((file) => file.size > 2 * 1024 ** 3)
@@ -66,21 +87,23 @@ export function BrowserUploads({ requests = [], onStatus }) {
           },
         );
       }
+      if (controller.signal.aborted) return;
       setProgress("正在交给应用…");
       await api(action("finish"), body);
+      if (controller.signal.aborted) return;
+      setHidden(request.id);
       onStatus("所选文件已交给应用，请在应用中确认上传结果");
     } catch (error) {
       if (!controller.signal.aborted) {
         setError(error.message);
         setProgress("");
         // A failed batch must not retain half of the selected files.
-        await api(action("cancel"), body).catch(() => {});
-        onStatus(`${error.message}；请重新点击上传按钮`);
+        if (await cancel()) onStatus(`${error.message}；请重新点击上传按钮`);
       }
     }
   };
   const choose = async (previous = null) => {
-    if (progress || getClientContext().connection_id !== connectionId) return;
+    if (blocked || getClientContext().connection_id !== connectionId) return;
     const controller = new AbortController();
     transfer.current = controller;
     const active = () => !controller.signal.aborted && getClientContext().connection_id === connectionId;
@@ -107,6 +130,7 @@ export function BrowserUploads({ requests = [], onStatus }) {
       if (!active()) return;
       setProgress("正在交给应用…");
       await api(action("finish"), body);
+      if (!active()) return;
       setHidden(request.id);
       onStatus("所选文件已交给应用，请在应用中确认上传结果");
     } catch (error) {
@@ -115,15 +139,16 @@ export function BrowserUploads({ requests = [], onStatus }) {
       setProgress("");
       if (selection && platform === "windows" && request.chooserId && !/过期/.test(error.message))
         setRetrySelection({ ...selection, requestId: request.id });
-      await api(action("cancel"), body).catch(() => {});
-      onStatus(`${error.message}；请重新点击上传按钮`);
+      if (await cancel()) onStatus(`${error.message}；请重新点击上传按钮`);
     }
   };
   return (
     <Modal
       title="上传本机文件"
-      onClose={cancel}
-      footer={<button onClick={cancel}>取消上传</button>}
+      onClose={dismiss}
+      footer={<button disabled={cancelState === "pending"} onClick={dismiss}>
+        {cancelState === "pending" ? "正在取消…" : cancelState === "failed" ? "重试取消上传" : "取消上传"}
+      </button>}
     >
       <div className="modal-body browser-upload-body">
         <p>
@@ -131,9 +156,9 @@ export function BrowserUploads({ requests = [], onStatus }) {
         </p>
         <p className="field-help">支持的格式自动清理定位、时区等元数据。无法安全清理时，可在设置→通用中明确开启“允许未支持格式原样传递”；原样文件可能保留元数据。</p>
         {nativeAvailable() ? <>
-          <button className="primary" disabled={Boolean(progress)} onClick={() => void choose()}>选择本机文件</button>
+          <button className="primary" disabled={blocked} onClick={() => void choose()}>选择本机文件</button>
           {reusableSelection && (
-            <button type="button" disabled={Boolean(progress)} onClick={() => void choose(reusableSelection)}>
+            <button type="button" disabled={blocked} onClick={() => void choose(reusableSelection)}>
               {reusableSelection.count ? `重试上传上次选择的 ${reusableSelection.count} 个文件` : "重试上次所选文件"}
             </button>
           )}
@@ -142,7 +167,7 @@ export function BrowserUploads({ requests = [], onStatus }) {
           <input
             type="file"
             multiple={request.multiple}
-            disabled={Boolean(progress)}
+            disabled={blocked}
             onChange={(event) =>
               void select(Array.from(event.target.files || []))
             }
