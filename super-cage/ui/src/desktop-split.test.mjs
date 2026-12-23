@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dividerSize, desktopSplitBounds, desktopFraction, desktopDragFraction } from "./desktop-split.mjs";
+import { dividerSize, desktopSplitBounds, desktopFraction, desktopLayout } from "./desktop-split.mjs";
 
 const layout = (width, height, headerHeight = 44) => desktopSplitBounds({ width, height, headerHeight });
 
@@ -37,16 +37,15 @@ test("short stacked windows scroll instead of rescaling both guests below their 
   assert.equal(layout(1024, 532).rowFloor, 0, "wide split tracks remain independent of the toolbar height");
 });
 
-test("dragging starts at the visible limit and resizing leaves the saved proportion intact", () => {
+test("clamping a pair of panels leaves the saved proportion intact", () => {
   const saved = 0.68;
-  const { min, extent } = layout(910, 800);
+  const { min } = layout(910, 800);
   const fraction = desktopFraction(saved, min);
   assert.ok(fraction < saved);
-  const drag = { start: 580, fraction, extent, min };
-  assert.equal(desktopDragFraction(drag, 581), fraction);
-  assert.equal(desktopDragFraction(drag, 900), fraction);
-  assert.equal(desktopDragFraction(drag, 535), fraction - 45 / extent);
-  assert.equal(desktopDragFraction(drag, -100), min);
+  const current = desktopLayout(saved, min);
+  assert.equal(current.chatgpt, fraction * 100);
+  assert.equal(current.chatgpt + current.firefox, 100);
+  assert.deepEqual(desktopLayout(null, min), { chatgpt: 50, firefox: 50 });
   assert.equal(desktopFraction(saved, layout(1680, 860).min), saved);
 });
 

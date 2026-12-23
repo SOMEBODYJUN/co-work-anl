@@ -20,10 +20,7 @@ export function desktopFraction(value, min) {
   return Number.isFinite(value) ? Math.min(1 - min, Math.max(min, value)) : 0.5;
 }
 
-// Pointer motion starts from what the user sees, not the unclamped saved
-// value. A click or a push against the limit must not replace that value.
-export function desktopDragFraction({ start, fraction, extent, min }, position) {
-  const delta = position - start;
-  if (Math.abs(delta) < 2) return fraction;
-  return desktopFraction(fraction + delta / extent, min);
+export function desktopLayout(value, min) {
+  const chatgpt = desktopFraction(value, min) * 100;
+  return { chatgpt, firefox: 100 - chatgpt };
 }

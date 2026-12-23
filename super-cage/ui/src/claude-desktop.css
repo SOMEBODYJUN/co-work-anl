@@ -13,14 +13,9 @@
   min-width: 0;
   container-type: size;
 }
-.desktop-workspace[data-split="true"] {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: var(--desktop-tracks, minmax(0, 1fr) 10px minmax(0, 1fr));
-}
+.desktop-workspace > [data-group] { flex: 1; min-width: 0; }
+.desktop-workspace > [data-group] > [data-panel][hidden] { display: none !important; }
 .desktop-workspace[data-split="true"][data-stacked="true"] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: var(--desktop-tracks);
   overflow: hidden auto;
   overscroll-behavior-y: contain;
 }

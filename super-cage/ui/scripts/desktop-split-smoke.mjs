@@ -208,6 +208,26 @@ try {
   await page.locator('.desktop-divider[aria-orientation="vertical"]').waitFor();
   await settled();
   assert.ok(Math.abs((await gpt.boundingBox()).width - preferred) < 1, "the horizontal split must survive stacking");
+  // Cancelling a real drag must also restore the saved column layout.
+  const handle = await divider.boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(handle.x - 70, handle.y + 120, { steps: 4 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await settled();
+  assert.ok(Math.abs((await gpt.boundingBox()).width - preferred) < 1, "Escape must roll back a drag");
+  await divider.press("Home");
+  await settled();
+  assert.ok(Math.abs((await gpt.boundingBox()).width - 320) < 1, "Home must keep the guest minimum");
+  await divider.press("Enter");
+  await settled();
+  assert.ok(Math.abs((await gpt.boundingBox()).width - (await ff.boundingBox()).width) < 1);
+  await divider.press("End");
+  await settled();
+  await divider.dblclick();
+  await settled();
+  assert.ok(Math.abs((await gpt.boundingBox()).width - (await ff.boundingBox()).width) < 1);
   assert.equal(display.stats.paths[chatgpt], 1);
   assert.equal(display.stats.paths[firefox], 1);
   assert.deepEqual(errors, []);
