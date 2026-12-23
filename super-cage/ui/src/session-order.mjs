@@ -1,19 +1,21 @@
+import { retainedShell } from "./terminal-focus.mjs";
+
 export const sessionKey = tab => tab.cli_session_id ? `session:${tab.cli_session_id}` : tab.id;
 
 export function projectSessionRows(tabs, sessions, saved, manualOrder, baseline) {
-  // A terminal that has ended is represented by its durable session row. A
+  // An ended CLI terminal is represented by its durable session row. A
   // closed tab whose session disappeared after archive/delete would otherwise
   // be re-added below as a clickable ghost row. The session store retains its
   // last successful snapshot during a read failure, so no stale-tab fallback
   // is needed here.
-  const live = tabs.filter(tab => !tab.closed);
+  const listed = tabs.filter(tab => !tab.closed || retainedShell(tab));
   const rows = [
-    ...sessions.map(session => live.find(tab => tab.cli_session_id === session.id) || ({
+    ...sessions.map(session => listed.find(tab => tab.cli_session_id === session.id) || ({
       id: `session:${session.id}`, kind: "terminal", workspace: session.workspace,
       title: session.title, cli_session_id: session.id, historySession: session,
       claudeAccountNumber: session.claudeAccountNumber,
     })),
-    ...live.filter(tab => !sessions.some(session => session.id === tab.cli_session_id)),
+    ...listed.filter(tab => !sessions.some(session => session.id === tab.cli_session_id)),
   ].map(tab => {
     const session = sessions.find(session => session.id === tab.cli_session_id);
     return { ...tab, claudeAccountNumber: session?.account_id ? session.claudeAccountNumber : tab.claudeAccountNumber,

@@ -32,3 +32,11 @@ test("only confirmed terminal and conversation IDs survive a page restart", (t) 
   writeTerminalFocus("local", null);
   assert.equal(readTerminalFocus("local"), null);
 });
+
+test("a retained shell can show its final output without replacing a CLI conversation", () => {
+  const shell = { id, kind: "shell", closed: true };
+  assert.deepEqual(terminalFocusAction({ terminal: id }, [shell]), { terminal: shell });
+  assert.deepEqual(terminalFocusAction({ terminal: id, conversation }, [shell]), { recover: conversation });
+  assert.deepEqual(terminalFocusAction({ terminal: id }, [{ ...shell, kind: "codex-login" }]), { missing: true });
+  assert.deepEqual(terminalFocusAction({ terminal: id }, [{ ...shell, cli_session_id: conversation }]), { missing: true });
+});

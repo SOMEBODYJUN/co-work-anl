@@ -46,6 +46,17 @@ const newTerminal = async () => {
   return sockets.at(-1).id;
 };
 try {
+  // Match controller IDs so restoring focus also runs on the closed shell.
+  await page.route("**/api/terminals", route => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const index = state.terminals.length + 1;
+    const tab = {
+      id: index.toString(16).padStart(16, "0"), title: "终端 " + index,
+      workspace: state.settings.workspace, kind: "shell",
+    };
+    state.terminals.push(tab);
+    return route.fulfill({ json: tab });
+  });
   await page.routeWebSocket("**/api/**", socket => {
     if (!socket.url().includes("/terminals/")) return socket.close();
     const url = new URL(socket.url());
@@ -69,7 +80,7 @@ try {
     }
   });
   await page.reload();
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+  await page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true }).click();
   const first = await newTerminal();
   emit(first, "LINE-A\r\n$ ");
   await until(async () => (await screen()).includes("LINE-A"), "first terminal output was not shown");
@@ -143,6 +154,8 @@ try {
   const before = of(second).length;
   await page.reload();
   await page.getByRole("tab", { name: "终端 2", exact: true }).first().waitFor();
+  await until(async () => (await screen()).includes("BYE"), "the selected closed shell lost its transcript after reload");
+  assert.equal(times(await screen(), "BYE"), 1);
   await new Promise(resolve => setTimeout(resolve, 500));
   await advance(125_000);
   assert.equal(of(second).length, before, "a terminal restored hidden must not connect before it is shown");

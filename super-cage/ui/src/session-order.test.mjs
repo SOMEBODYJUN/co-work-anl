@@ -43,3 +43,10 @@ test("manual order overrides activity and pinning, survives terminal ID changes"
   const rows = projectSessionRows([], [...sessions, { id: "new", active: true }], {}, manual, new Map());
   assert.deepEqual(keys(rows), [...manual, "session:new"]);
 });
+
+test("the sidebar keeps a stopped shell log but hides ended login tabs and archived sessions", () => {
+  const shell = { id: "terminal:build", kind: "terminal", terminalKind: "shell", closed: true };
+  const ended = [shell, { ...shell, id: "login", terminalKind: "codex-login" },
+    { ...shell, id: "archived", cli_session_id: "removed" }];
+  assert.deepEqual(keys(projectSessionRows(ended, [], {}, undefined, new Map())), [shell.id]);
+});
