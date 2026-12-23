@@ -84,3 +84,35 @@ test("cancelling automatic exit during a status request prevents app termination
   });
   assert.equal(result, false);
 });
+
+test("missing shutdown evidence and cancelled stops cannot authorize exit", () => {
+  const job = { id: "own", kind: "stop", running: false };
+  assert.equal(stopExitState({ job }, "own"), "waiting");
+  assert.equal(stopExitState({ job: { ...job, running: undefined }, vm_running: false }, "own"), "waiting");
+  assert.equal(stopExitState({ job: { ...job, canceled: true }, vm_running: false }, "own"), "failed");
+});
+
+test("a replacement after observing our stop unblocks the retry UI", async () => {
+  const queue = ["own", "other"];
+  await assert.rejects(stopAndExit({
+    stop: async () => ({ id: "own" }),
+    readStatus: async () => ({ job: { id: queue.shift(), kind: "stop", running: true } }),
+    isCancelled: () => false,
+    onStatus: () => {},
+    delay: async () => {},
+    exit: () => assert.fail("cannot exit on a different task"),
+  }), /停止任务已变更/);
+});
+
+for (const phase of ["stop", "readStatus"]) {
+  test("a stalled " + phase + " aborts and leaves the app open", async () => {
+    await assert.rejects(stopAndExit({
+      stop: async () => ({ id: "own" }),
+      [phase]: signal => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))),
+      timeout: 20,
+      isCancelled: () => false,
+      onStatus: () => {},
+      exit: () => assert.fail("cannot exit on timeout"),
+    }), /等待环境停止超时/);
+  });
+}
