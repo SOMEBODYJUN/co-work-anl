@@ -1927,7 +1927,15 @@ function App() {
         }
         return;
       }
-      // A focused terminal owns its modifier chords. Ctrl+L, Ctrl+D, and
+      // The native menu reserves this one chord even while xterm has
+      // focus. Never let its Enter reach a shell with an unfinished command.
+      if (k === "enter" && event.shiftKey && !event.altKey && !desktopOpen) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat && running && !busy) newTerminalHere();
+        return;
+      }
+      // A focused terminal owns its other modifier chords. Ctrl+L, Ctrl+D, and
       // Ctrl+W are shell commands there, so the workbench must not turn them
       // into address-bar, favorite, or tab-close actions.
       if (event.target.closest?.(".terminal-view")) return;
@@ -1947,7 +1955,6 @@ function App() {
       if (k === "n" && event.shiftKey) handle = () => openBrowserPage(undefined, true);
       if (k === "d") handle = () => document.dispatchEvent(new Event("cage-add-favorite"));
       if (event.shiftKey && (k === "backspace" || k === "delete") && browserAvailable && status?.ready && !busy && !terminal && !desktopOpen) handle = () => openBrowserData({ view: "clear", tab: liveBrowser });
-      if (k === "enter" && event.shiftKey) handle = newTerminalHere;
       if (k === "l")
         handle = () => {
           const input = [...document.querySelectorAll("[data-browser-tab]")].find(node => node.dataset.browserTab === active)?.querySelector(".address-bar input");
@@ -1981,7 +1988,6 @@ function App() {
         if (
           !busy &&
           (status?.ready ||
-            (running && k === "enter") ||
             (k === "w" && terminal))
         )
           void handle();

@@ -41,6 +41,9 @@ try {
       assert.equal(state.terminals[0].workspace, projectB);
       await checkHeader();
       await page.getByRole("button", { name: "收起侧栏" }).click();
+      // A fast connection may put the caret back in xterm before keydown.
+      // Force that ordering so the shortcut cannot accidentally submit input.
+      await page.locator(".terminal-lane:not([hidden]) textarea.xterm-helper-textarea").focus();
       await page.keyboard.press(`${modifier}+Shift+Enter`);
       await page.getByRole("menuitem", { name: "普通终端" }).click();
       await page.waitForFunction(() => document.querySelector("header.terminal-chrome .current-title")?.textContent === "终端 2");

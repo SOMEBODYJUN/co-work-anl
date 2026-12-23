@@ -215,6 +215,8 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
           onClick={event => openBrowserData({ view: "popover", tab, anchor: event.currentTarget, fallback: () => setCookiesOpen(true) })}>{tab.incognito ? <span className="browser-private-badge"><ScanEye size={13} />无痕</span> : <Globe2 size={13} />}</button>
           : tab.incognito ? <span className="browser-private-badge" title="关闭全部无痕标签后清理此会话"><ScanEye size={13} />无痕</span> : <Globe2 size={13} />}
         <input
+          ref={vertical ? triggerRef : undefined}
+          data-terminal-location={vertical ? location : undefined}
           aria-label="网页地址或搜索"
           value={address}
           onChange={(e) => {
@@ -224,7 +226,7 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
           onFocus={(e) => e.target.select()}
           placeholder={
             ready
-              ? "输入网址或搜索，在 Super Cage 内打开"
+              ? "输入网址或搜索，在 Codex Cage 内打开"
               : "启动环境后浏览网页"
           }
           disabled={!ready}
