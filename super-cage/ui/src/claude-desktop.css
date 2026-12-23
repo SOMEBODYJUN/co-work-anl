@@ -228,9 +228,11 @@
   gap: 8px;
   font-size: var(--fs-secondary);
 }
-@container (max-width: 40em) {
+@container (max-width: 52em) {
   .desktop-workspace-commands > button:not(.desktop-split-button) span:not(.browser-download-warning) { display: none; }
   .desktop-workspace-commands > button { padding-inline: 5px; }
+}
+@container (max-width: 40em) {
   .desktop-app-panel .desktop-empty { padding: 28px 18px; gap: 10px; }
 }
 @container (min-width: 26em) {
@@ -239,12 +241,12 @@
     display: inline;
   }
 }
-@container (max-width: 36em) {
+@container (max-width: 40em) {
   .desktop-workspace-commands > button.desktop-split-button span { display: none; }
 }
 /* Keep both app tabs fixed when Firefox adds Paste and Return to terminal.
    Reserve five 32px commands plus the menu only where tab titles can shrink. */
-@container (22em < width <= 36em) {
+@container (22em < width <= 40em) {
   .desktop-workspace > .desktop-workspace-bar .desktop-workspace-commands {
     min-width: calc(5 * (32px + 3px) + 36px);
     justify-content: flex-end;

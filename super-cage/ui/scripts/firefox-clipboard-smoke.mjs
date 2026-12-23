@@ -186,15 +186,21 @@ try {
   await focusIn("#desktop-panel-firefox .remote-view");
   statusDelay.resolve();
 
-  await page.setViewportSize({ width: 620, height: 720 });
   const toolbar = page.locator(".desktop-workspace-bar");
-  const narrowHeight = (await toolbar.boundingBox()).height;
-  const firefoxLeft = (await firefoxTab.boundingBox()).x;
-  assert.ok(narrowHeight <= 48);
-  await chatgptTab.click();
-  assert.equal((await toolbar.boundingBox()).height, narrowHeight, "switching panes must not move the picture at narrow widths");
-  assert.equal((await firefoxTab.boundingBox()).x, firefoxLeft, "selecting a different tab must not move the switch targets");
-  await firefoxTab.click();
+  const checkTabs = async width => {
+    await page.setViewportSize({ width, height: 720 });
+    const narrowHeight = (await toolbar.boundingBox()).height;
+    const firefoxLeft = (await firefoxTab.boundingBox()).x;
+    assert.ok(narrowHeight <= 48);
+    await chatgptTab.click();
+    assert.equal((await toolbar.boundingBox()).height, narrowHeight, "switching panes must not move the picture at narrow widths");
+    assert.equal((await firefoxTab.boundingBox()).x, firefoxLeft, "selecting a different tab must not move the switch targets at " + width);
+    await firefoxTab.click();
+  };
+  await checkTabs(620);
+  await page.getByRole("button", { name: "收起侧栏", exact: true }).click();
+  for (const width of [509, 561, 588, 620]) await checkTabs(width);
+  await page.getByRole("button", { name: "展开侧栏", exact: true }).click();
   const more = page.getByLabel("更多操作");
   await more.focus();
   await page.keyboard.press("Enter");
