@@ -519,3 +519,6 @@ await deviceLogin("printed");
 await deviceLogin("OSC 8");
 await deviceLogin("OAuth");
 console.log("PASS: mobile uses Codex, and Firefox device and OAuth login return to the original terminal");
+
+// Keep the Windows installer workflow's existing integration entry point.
+await import("./windows-workday-smoke.mjs");
