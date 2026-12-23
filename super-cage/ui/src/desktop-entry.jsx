@@ -11,6 +11,7 @@ import { installDiagnostics } from "./diagnostics.mjs";
 import { DiagnosticBoundary } from "./diagnostics.jsx";
 import { ClientRoot } from "./remote-hosts";
 import { native } from "./api";
+import { getClientContext } from "./client-context.mjs";
 import "./desktop-styles.js";
 import { IconHints } from "./icon-hints.jsx";
 
@@ -32,7 +33,20 @@ const Workbench = lazy(() =>
 
 installDiagnostics();
 // Keep the native menu usable while the workbench is loading or disconnected.
+window.cageWindowsQuit = () => {
+  const context = getClientContext();
+  if (context.mode === "remote" || context.client_only) {
+    window.cageNativeAction("quitKeepingEnvironment");
+    return "handled";
+  }
+  if (context.mode !== "local" || !window.cageWorkbenchCanQuit?.() ||
+      (context.desktop_gateway && context.connection?.state !== "connected")) return "fallback";
+  void window.cageWorkbenchAction("quit").catch((error) => window.alert("退出未完成，请重试。\n" + error.message));
+  return "handled";
+};
 window.cageNativeAction = (command) => {
+  if (command === "quitKeepingEnvironment")
+    return native("quitNow").catch((error) => window.alert("退出未完成，请重试。\n" + error.message));
   if (window.cageWorkbenchAction) return window.cageWorkbenchAction(command);
   if (command === "quit") return native("quitNow");
 };

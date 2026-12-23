@@ -11,6 +11,7 @@ const { page, browser, errors } = await createWorkbench({
   nativeRequest: async (request) => { calls.push(request); return null; },
 });
 const quit = () => page.evaluate(() => window.cageNativeAction("quit"));
+const windowsQuit = () => page.evaluate(() => window.cageWindowsQuit());
 const exits = () => calls.filter(({ action }) => action === "quitNow").length;
 const refused = (route) => route.abort("connectionrefused");
 const stops = [];
@@ -19,9 +20,21 @@ page.on("request", (request) => {
 });
 try {
   await page.exposeFunction("testDesktopExits", exits);
+  // An environment switch or its dialog must never swallow the Windows X.
+  await page.evaluate(() => {
+    const modal = document.createElement("section");
+    modal.dataset.environmentDialog = "";
+    document.body.appendChild(modal);
+  });
+  assert.equal(await windowsQuit(), "fallback");
+  await page.evaluate(() => document.querySelector("[data-environment-dialog]").remove());
+  assert.equal(exits(), 0);
+
   // Lose the gateway while the workbench still shows the previous environment.
   await page.route("**/api/**", refused);
   await page.locator(".connection-banner").waitFor();
+  assert.equal(await windowsQuit(), "fallback");
+  assert.equal(exits(), 0);
   await quit();
   const dialog = page.getByRole("dialog", { name: "退出 Codex Cage" });
   await dialog.getByRole("button", { name: "取消" }).click();
@@ -35,6 +48,8 @@ try {
   // Initial context cannot be loaded on reopening the page.
   await page.reload();
   await page.getByRole("alert").getByRole("button", { name: "重新连接" }).waitFor();
+  assert.equal(await windowsQuit(), "fallback");
+  assert.equal(exits(), 1);
   await quit();
   assert.equal(exits(), 2);
 
@@ -43,8 +58,15 @@ try {
   await page.unroute("**/api/**", refused);
   await page.reload();
   await page.getByRole("heading", { name: "重新连接本机工作台" }).waitFor();
-  await quit();
+  assert.equal(await windowsQuit(), "fallback");
+  assert.equal(exits(), 2);
+  await page.evaluate(() => window.cageNativeAction("quitKeepingEnvironment"));
   assert.equal(exits(), 3);
+  view.connection = { state: "connected" };
+  await page.reload();
+  await page.waitForFunction(() => window.cageWorkbenchCanQuit?.());
+  assert.equal(await windowsQuit(), "handled");
+  await page.waitForFunction(async () => (await window.testDesktopExits()) === 4);
   assert.equal(stops.length, 0);
   assert.deepEqual(errors, []);
 } finally {

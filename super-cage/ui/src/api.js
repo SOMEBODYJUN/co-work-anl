@@ -123,12 +123,13 @@ const lostLocalView = (context) =>
 async function suspendBeforeQuit(context) {
   if (context.mode !== "local" || context.client_only || lostLocalView(context)) return;
   try {
-    await api("/account/suspend", {});
+    await api("/account/suspend", {}, undefined, {}, { signal: AbortSignal.timeout(12_000) });
   } catch (error) {
     if (error.status === 423) return;
+    if (error.name === "TimeoutError") throw new Error("等待本机账户锁定超时，请重新连接后再退出。");
     // The first request after CLI shutdown can fail before the next context poll.
     if (context.desktop_gateway && [409, 502].includes(error.status)) {
-      const latest = await api("/client/context");
+      const latest = await api("/client/context", undefined, undefined, {}, { signal: AbortSignal.timeout(12_000) });
       if (latest.connection_id === context.connection_id && lostLocalView(latest)) return;
     }
     throw error;

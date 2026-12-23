@@ -16,7 +16,7 @@ internal sealed class MainWindow : Form
     private readonly NotifyIcon tray;
     private readonly AppUpdater updater;
     private int expectedPort;
-    private bool controllerNeedsUpdate, allowQuit, webFailed;
+    private bool controllerNeedsUpdate, allowQuit, webFailed, requestingQuit;
     // Which WebView a startup step belongs to (Initialize, Bootstrap).
     private readonly WebGeneration generation = new();
     // Every cage desktop --json of the window, one at a time (DesktopLaunch),
@@ -88,7 +88,12 @@ internal sealed class MainWindow : Form
         Resize += (_, _) => PublishVisibility(); VisibleChanged += (_, _) => PublishVisibility();
         FormClosing += (_, e) => {
             SaveWindowPlacement();
-            if (!allowQuit && e.CloseReason is not (CloseReason.WindowsShutDown or CloseReason.TaskManagerClosing)) { e.Cancel = true; Hide(); }
+            if (!allowQuit && e.CloseReason is not (CloseReason.WindowsShutDown or CloseReason.TaskManagerClosing))
+            {
+                e.Cancel = true;
+                // Do not re-enter Close from within WM_CLOSE.
+                if (!requestingQuit) BeginInvoke(RequestQuit);
+            }
         };
         FormClosed += (_, _) => { science?.EndForExit(); lifetime.Cancel(); updater.Dispose(); tray.Dispose(); trayMenu.Dispose(); web.Dispose(); };
     }
@@ -179,11 +184,42 @@ internal sealed class MainWindow : Form
     }
 
     public void RestoreWindow() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); PublishVisibility(); }
-    private void RequestQuit()
+    private async void RequestQuit()
     {
-        RestoreWindow();
-        if (web.Visible) Action("quit");
-        else { allowQuit = true; Close(); }
+        if (requestingQuit || allowQuit || IsDisposed) return;
+        requestingQuit = true;
+        try
+        {
+            RestoreWindow();
+            nativeInput.ResetForHostLifecycle();
+            bool hasPage = false;
+            if (web.Visible && !webFailed && web.CoreWebView2 != null)
+            {
+                try
+                {
+                    var route = await web.ExecuteScriptAsync("window.cageWindowsQuit?.()").WaitAsync(TimeSpan.FromSeconds(2));
+                    if (route == "\"handled\"") return;
+                    hasPage = route == "\"fallback\"";
+                }
+                catch (Exception error) when (error is InvalidOperationException or TimeoutException or System.Runtime.InteropServices.COMException) { }
+            }
+            if (IsDisposed || allowQuit) return;
+            var decision = Backend.ClientOnly ? DesktopQuit.Decision.KeepRunning : await DesktopQuit.Ask(this, lifetime.Token);
+            if (IsDisposed || allowQuit || decision == DesktopQuit.Decision.Stay) return;
+            if (decision == DesktopQuit.Decision.KeepRunning && hasPage && web.Visible && !webFailed)
+            {
+                // Preserve the page's account suspension and generation checks.
+                Action("quitKeepingEnvironment");
+                return;
+            }
+            allowQuit = true;
+            Close();
+        }
+        catch (Exception error)
+        {
+            if (!IsDisposed) MessageBox.Show(this, "退出未完成，请重试。\n" + error.Message, "Codex Cage");
+        }
+        finally { requestingQuit = false; }
     }
     private void Action(string name) => Script("window.cageNativeAction?.(" + JsonSerializer.Serialize(name) + ")");
     private void PublishVisibility() => Script($"window.cageWindowVisible = {(Visible && WindowState != FormWindowState.Minimized ? "true" : "false")}; window.dispatchEvent(new Event('cage-window-visibility'));");

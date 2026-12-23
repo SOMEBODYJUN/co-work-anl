@@ -87,8 +87,8 @@ LangString CageForeignDestination ${LANG_SIMPCHINESE} "所选文件夹里有不�
 
 LangString CageReleasing ${LANG_ENGLISH} "Waiting for the Codex Cage background service to end..."
 LangString CageReleasing ${LANG_SIMPCHINESE} "正在等待 Codex Cage 后台服务退出…"
-LangString CageWindowOpen ${LANG_ENGLISH} "Codex Cage is still open. Closing its window only hides it.$\r$\n$\r$\nRight-click the Codex Cage icon in the notification area, choose Quit Codex Cage, then retry. If it does not respond, restart Windows and run this program before opening Codex Cage."
-LangString CageWindowOpen ${LANG_SIMPCHINESE} "Codex Cage 仍在运行，关闭窗口只会把它隐藏到托盘。$\r$\n$\r$\n请右键任务栏托盘中的 Codex Cage 图标，选择“退出 Codex Cage…”，退出后点“重试”。如果没有响应，请重新启动 Windows，先不要打开 Codex Cage，直接运行本程序。"
+LangString CageWindowOpen ${LANG_ENGLISH} "Codex Cage is still open. Save your work before quitting.$\r$\n$\r$\nRight-click the Codex Cage icon in the notification area, choose Quit Codex Cage, then retry. If it does not respond, restart Windows and run this program before opening Codex Cage."
+LangString CageWindowOpen ${LANG_SIMPCHINESE} "Codex Cage 仍在运行，退出前请先保存工作。$\r$\n$\r$\n请右键任务栏托盘中的 Codex Cage 图标，选择“退出 Codex Cage…”，退出后点“重试”。如果没有响应，请重新启动 Windows，先不要打开 Codex Cage，直接运行本程序。"
 LangString CageEnvironmentRunning ${LANG_ENGLISH} "A Codex Cage environment is still running or busy in the background. $StopMessage$\r$\n$\r$\nOpen Codex Cage, save your work, stop the environment and quit (Stop environment and quit), then retry."
 LangString CageEnvironmentRunning ${LANG_SIMPCHINESE} "Codex Cage 环境仍在后台运行或执行任务。$StopMessage$\r$\n$\r$\n请打开 Codex Cage，保存工作后选择“停止环境并退出”，再点“重试”。"
 LangString CageBackgroundRefused ${LANG_ENGLISH} "The Codex Cage background service did not end:$\r$\n$StopMessage$\r$\n$\r$\nResolve this and retry. If it does not respond, restart Windows and run this program before opening Codex Cage."

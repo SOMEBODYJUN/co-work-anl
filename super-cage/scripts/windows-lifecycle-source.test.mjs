@@ -23,3 +23,16 @@ test('lifecycle transitions release native input before shutdown handoff', () =>
   assert.match(mainWindow, /Action\("quit"\)/);
   assert.match(nativeInput, /ResetForHostLifecycle\(\)/);
 });
+
+test('closing the window and tray exit both request a verified quit', () => {
+  const close = mainWindow.slice(mainWindow.indexOf('FormClosing +='), mainWindow.indexOf('FormClosed +='));
+  assert.match(close, /BeginInvoke\(RequestQuit\)/);
+  assert.doesNotMatch(close, /Hide\(/);
+  assert.match(mainWindow, /trayMenu\.Items\.Add\("退出 Codex Cage…".*RequestQuit\(\)/);
+  assert.match(mainWindow, /window\.cageWindowsQuit/);
+  assert.match(mainWindow, /await DesktopQuit\.Ask/);
+  const quit = fs.readFileSync('desktop/windows/DesktopQuit.cs', 'utf8');
+  assert.match(quit, /"desktop-quit", "--json", "--stop",\s*selected\.Text\("id"\), selected\.Text\("controller_id"\)/);
+  assert.match(quit, /exit != 0 \|\| data\.Text\("status"\) != "stopped"/);
+  assert.doesNotMatch(quit, /\.Kill\(/);
+});
