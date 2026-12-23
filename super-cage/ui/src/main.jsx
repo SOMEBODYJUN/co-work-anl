@@ -641,7 +641,18 @@ function App() {
     if (tab?.kind === "browser-settings") {
       setLayout({ active: id });
       if (!tab.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
-    } else setActive(id);
+    } else {
+      const source = sourceOf(tab);
+      setLayout(previous => {
+        const next = focusTab(previous, id);
+        // Follow the source only in a pair the user opened via 并排看日志.
+        // An independently arranged terminal must keep its own position.
+        if (!previous.followPreview || !next.other) return next;
+        if (source) return { ...next, other: source.id, followPreview: true };
+        if (id === previous.other || id === previous.active) return { ...next, followPreview: true };
+        return { ...next, followPreview: false };
+      });
+    }
     if (tab?.kind === "terminal") {
       browserActivationPending.current = null;
       if (!tab.incognito) localStorage.setItem(clientStorageKey("cage-active"), id);
@@ -2309,7 +2320,7 @@ function App() {
         ended: source.closed && !source.herdr_live,
         showTerminal: () => { void select(source.id); },
         showBoth: panes.includes(source) ? null : () => {
-          setLayout({ active: tab.id, other: source.id, side: "left" });
+          setLayout({ active: tab.id, other: source.id, side: "left", followPreview: true });
           void select(tab.id);
         },
       }}

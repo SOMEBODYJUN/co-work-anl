@@ -47,6 +47,12 @@ try {
   await source.getByText(/islands · 终端 1/).waitFor();
   await button("并排看日志").click();
   await page.locator(".terminal-lane:not([hidden]) .current-title").filter({hasText:"终端 1"}).waitFor();
+  const visibleLog = page.locator(".terminal-lane:not([hidden]) .current-title");
+  await page.getByRole("tab", { name: /orders ·/ }).first().click();
+  await source.getByText(/orders · 终端 2/).waitFor();
+  await visibleLog.filter({ hasText: "终端 2" }).waitFor();
+  await page.getByRole("tab", { name: /islands ·/ }).first().click();
+  await visibleLog.filter({ hasText: "终端 1" }).waitFor();
   await button("返回终端").click();
   await page.locator('.terminal-lane[data-focused="true"]:not([hidden])').waitFor();
   await page.locator(".browser-chrome .expand-pane").click();
