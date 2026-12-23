@@ -15,7 +15,7 @@ try {
       close() { if (window.testBrowserEvents === this) window.testBrowserEvents = null; }
     };
   });
-  await page.route("**/api/claude-desktop", (route) => route.fulfill({ json: {
+  await page.route("**/api/chatgpt-desktop", (route) => route.fulfill({ json: {
     installed: true, running: true, failed: false, managed: true, version: "fixture",
   } }));
   state.status.vm_running = true;
@@ -25,18 +25,20 @@ try {
   await page.waitForFunction(() => Boolean(window.testBrowserEvents?.onmessage));
   const notify = (desktopFocus) => page.evaluate((desktopFocus) => {
     window.testBrowserEvents.onmessage({ data: JSON.stringify({
-      tabs: [], active: "", downloads: [], uploads: [], desktopFocus,
+      tabs: [], active: "", downloads: [], uploads: [], desktopFocus, desktopApp: "chatgpt",
     }) });
   }, desktopFocus);
   await notify(true);
-  await page.getByRole("region", { name: "Claude Desktop", exact: true }).waitFor();
+  await page.getByRole("region", { name: "ChatGPT / Codex", exact: true }).waitFor();
+  await page.getByLabel("更多操作", { exact: true }).click();
   await page.getByRole("button", { name: "关闭应用", exact: true }).waitFor();
-  assert.equal(state.requests.some((r) => r.path === "/claude-desktop/start"), false);
+  await page.keyboard.press("Escape");
+  assert.equal(state.requests.some((r) => r.path === "/chatgpt-desktop/start"), false);
   await page.getByRole("button", { name: "打开浏览器", exact: true }).click();
   await notify(false);
-  await page.getByRole("region", { name: "Claude Desktop", exact: true }).waitFor({ state: "hidden" });
+  await page.getByRole("region", { name: "ChatGPT / Codex", exact: true }).waitFor({ state: "hidden" });
   await notify(true);
-  await page.getByRole("region", { name: "Claude Desktop", exact: true }).waitFor();
+  await page.getByRole("region", { name: "ChatGPT / Codex", exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS: callback switches to the running desktop; ordinary snapshots do not reopen it; repeated callbacks work.");
 } finally {

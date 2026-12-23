@@ -4,9 +4,9 @@ import { createServer } from "vite";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const vite = await createServer({ root, configFile: `${root}/vite.config.js`, server: { host: "127.0.0.1", port: 0 } });
-await vite.listen();
-const url = `http://127.0.0.1:${vite.httpServer.address().port}`;
+const vite = process.env.CAGE_UI_URL ? null : await createServer({ root, configFile: `${root}/vite.config.js`, server: { host: "127.0.0.1", port: 0 } });
+await vite?.listen();
+const url = process.env.CAGE_UI_URL || `http://127.0.0.1:${vite.httpServer.address().port}`;
 try {
   for (const [platform, navigatorPlatform, modifier] of [
     ["darwin", "MacIntel", "Meta"],
@@ -22,7 +22,7 @@ try {
       await page.addInitScript(value => Object.defineProperty(navigator, "platform", { value }), navigatorPlatform);
       const projectA = "/projects/alpha";
       const projectB = "/projects/beta";
-      Object.assign(state.status, { ready: true, vm_running: true, projects: [projectA, projectB], workspace: projectA });
+      Object.assign(state.status, { ready: true, vm_running: true, clients: ["codex"], projects: [projectA, projectB], workspace: projectA });
       state.settings.workspace = projectA;
       await page.reload();
       await page.getByRole("region", { name: "项目 beta" }).waitFor();
@@ -46,7 +46,7 @@ try {
       await page.waitForFunction(() => document.querySelector("header.terminal-chrome .current-title")?.textContent === "终端 2");
       assert.equal(state.terminals[1].workspace, projectB);
       await page.evaluate(() => window.cageNativeAction("newTerminal"));
-      await page.getByRole("menuitem", { name: "Claude 终端" }).waitFor();
+      await page.getByRole("menuitem", { name: /^Codex (会话|终端)$/ }).waitFor();
       await page.keyboard.press("Escape");
       assert.equal(await page.locator(":focus").getAttribute("title"), projectB);
       assert.deepEqual(errors, []);
@@ -56,5 +56,5 @@ try {
     }
   }
 } finally {
-  await vite.close();
+  await vite?.close();
 }

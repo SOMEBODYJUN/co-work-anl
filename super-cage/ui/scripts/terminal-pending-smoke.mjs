@@ -37,7 +37,7 @@ const newTerminal = async () => {
 };
 const waiting = page.getByRole("status").filter({ hasText: "正在准备终端…" });
 try {
-  await page.getByRole("button", { name: "启动 Super Cage 环境", exact: true }).click();
+  await page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true }).click();
 
   // The placeholder shows at once, survives a status poll and is replaced in place.
   hold = true;
