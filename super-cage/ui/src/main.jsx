@@ -234,11 +234,11 @@ function App() {
     if (id) setActive(id);
     return true;
   };
-  const rememberTerminalFocus = value => {
+  const rememberTerminalFocus = (value, { keepForReload = false } = {}) => {
     const request = sessionOpenRequest.current;
     if (request?.recovery) request.controller.abort();
     terminalFocus.current = value;
-    writeTerminalFocus(focusKey, value);
+    if (!keepForReload) writeTerminalFocus(focusKey, value);
     setTerminalRecoveryNotice("");
   };
   // A browser open can arrive three times: HTTP, the event stream, and
@@ -578,7 +578,7 @@ function App() {
     setSettingsSection(section);
     setSettingsOpen(true);
   };
-  const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id) => {
+  const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id, handoff = false) => {
     if (!debianDesktop || (app === "firefox" && !pairedDesktop)) return;
     if (app === "firefox" || app === "chatgpt") {
       // The login hint can arrive before the initial terminal list or during
@@ -587,7 +587,9 @@ function App() {
       // A pending browser action may also send a focus event or appear in a
       // poll before its HTTP reply. Explicit browser opens clear this flag.
       dismissBrowser();
-      rememberTerminalFocus(null);
+      // Looking up material in a desktop app suspends live recovery without
+      // losing our return point. A login handoff must clear it permanently.
+      rememberTerminalFocus(null, { keepForReload: !handoff && !returnTerminal });
       pendingDeviceLogin.current = null;
       setFirefoxLogin(previous => {
         if (app === "chatgpt") {
@@ -619,7 +621,7 @@ function App() {
       retry = true;
     }
     if (pendingDeviceLogin.current !== request || !readyRef.current || isCloudWorkbench()) return;
-    showDesktop("firefox", retry);
+    showDesktop("firefox", retry, undefined, true);
   };
   // 设置 → 环境与恢复, scrolled to 计算资源 (the gate's advice can point there).
   // The settings load on first use, so the section is looked for a little while.
@@ -1766,7 +1768,7 @@ function App() {
         if (document.querySelector('[aria-modal="true"], .settings-page, [data-browser-dialog]')) {
           notify(b.desktopApp === "firefox" ? "请在 Firefox 中继续授权。" : "请返回 ChatGPT / Codex 查看登录结果。");
         } else {
-          showDesktop(b.desktopApp, b.retryLogin === true, b.deviceLogin === false ? "" : undefined);
+          showDesktop(b.desktopApp, b.retryLogin === true, b.deviceLogin === false ? "" : undefined, true);
         }
       }
       const previousPair = browserSnapshot.current.split;
