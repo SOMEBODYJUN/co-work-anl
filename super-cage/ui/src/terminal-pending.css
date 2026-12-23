@@ -6,3 +6,22 @@
   display: grid;
   place-items: center;
 }
+.terminal-attachments {
+  flex: none;
+  max-height: 30%;
+  overflow: auto;
+  margin-bottom: 6px;
+  font-size: var(--fs-caption);
+  color: var(--ink);
+}
+.terminal-attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.terminal-attachment + .terminal-attachment { margin-top: 4px; }
+.terminal-attachment span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.terminal-attachment button { flex: none; color: var(--clay-ink); font-size: inherit; }

@@ -54,3 +54,35 @@ test("attachment paths preserve apostrophes in both PowerShell and POSIX shells"
   assert.equal(f.shellFilePaths(["C:\\Users\\Cage\\O'Brien.txt"]), "'C:\\Users\\Cage\\O''Brien.txt' ");
   assert.equal(f.shellFilePaths(["/home/cage/O'Brien.txt"]), "'/home/cage/O'\\''Brien.txt' ");
 });
+
+test("terminal retry keeps the confirmed prefix by position even for two same-named CSV files", async () => {
+  const calls = [], delivered = [], checked = [];
+  let fail = true;
+  const { sendFiles } = vm.runInNewContext(source + "\n({sendFiles})", {
+    URLSearchParams,
+    api: async (path, { id }) => {
+      checked.push([path, id]);
+      if (path.endsWith("/finish")) delivered.push(id);
+      return { id };
+    },
+    uploadFile: async (path, file) => {
+      calls.push(file.source);
+      if (file.source === "second" && fail) {
+        fail = false;
+        throw Error("disk full");
+      }
+      return { ok: true, path: "/guest/" + file.source + "/" + file.name };
+    },
+  });
+  const content = { files: ["first", "second"].map(source => ({ name: "分析.csv", size: 20, source })) };
+  const terminalBatch = { id: "a", content, paths: [], changed() {} };
+  const send = id => sendFiles(content, "terminal", id, { terminalBatch });
+  await assert.rejects(send("a"), /disk full/);
+  await assert.rejects(send("b"), /原终端/);
+  assert.deepEqual(delivered, []);
+  const result = await send("a");
+  assert.deepEqual(calls, ["first", "second", "second"]);
+  assert.deepEqual(result.paths, ["/guest/first/分析.csv", "/guest/second/分析.csv"]);
+  assert.deepEqual(delivered, ["a"]);
+  assert.ok(checked.every(([, id]) => id === "a"));
+});

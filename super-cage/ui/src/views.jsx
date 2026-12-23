@@ -17,7 +17,7 @@ import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { attachTouchScroll } from "./terminal-touch-scroll.mjs";
 import { answeredBytes, quietReplayAnswers } from "./terminal-replay-answers.mjs";
 import { api, writeClipboard, nativeAvailable } from "./api";
-import { runtimeSocketURL } from "./client-context.mjs";
+import { getClientContext, runtimeSocketURL } from "./client-context.mjs";
 import { readClipboardContent, transferFiles, hasFiles, imagePayload, prepareClipboardPaste, sendImage } from "./image-transfer";
 import { terminalClipboardText } from "./terminal-clipboard.mjs";
 import {
@@ -405,6 +405,7 @@ export function TerminalView({
     [notice, setNotice] = useState(false),
     [openingFirefoxLogin, setOpeningFirefoxLogin] = useState(false),
     [preparing, setPreparing] = useState(Boolean(session.cli_session_id && !session.closed));
+  const [attachments, setAttachments] = useState([]);
   const revealStartup = useRef();
   const reconnectNow = useRef();
   const closedRef = useRef(session.closed);
@@ -413,11 +414,11 @@ export function TerminalView({
   visibleRef.current = visible;
   const focusedRef = useRef(focused);
   focusedRef.current = focused;
-  // A login page can become visible through the browser stream before the
-  // HTTP reply. Leaving the terminal cancels only the requested focus change.
-  const loginFocusRevision = useRef(0);
+  // Leave in-flight work on its terminal. A later return to the same tab
+  // cannot restore a previous permission to paste or move focus.
+  const focusRevision = useRef(0);
   React.useLayoutEffect(() => {
-    if (!visible || !focused || session.closed) loginFocusRevision.current++;
+    if (!visible || !focused || session.closed) focusRevision.current++;
   }, [visible, focused, session.closed]);
   // Told of every output frame (main.jsx: "正在打开 Codex…" until the first).
   const outputRef = useRef(onOutput);
@@ -436,8 +437,8 @@ export function TerminalView({
       ...(agentOptsRef.current.sessionOAuthDomains || []),
       ...(agentOptsRef.current.agentOAuthDomains || []),
     ];
-    const enqueue = (action) => {
-      const result = inputChain.then(action);
+    const enqueue = (action, independent = false) => {
+      const result = inputChain.then(action, independent ? action : undefined);
       inputChain = result;
       const reset = () => { if (inputChain === result) inputChain = Promise.resolve(); };
       result.then(reset, reset);
@@ -491,10 +492,10 @@ export function TerminalView({
         openExternalTerminalLink(uri);
         return;
       }
-      const revision = ++loginFocusRevision.current;
+      const revision = ++focusRevision.current;
       try {
         const tab = await api(`/terminals/${session.id}/login-link`, { url: uri });
-        if (!disposed) onLoginTab?.(tab, revision === loginFocusRevision.current && !closedRef.current);
+        if (!disposed) onLoginTab?.(tab, revision === focusRevision.current && !closedRef.current);
       } catch (error) { if (!disposed) onStatus(error.message); }
     };
     activateLoginRef.current = activateLogin;
@@ -854,38 +855,96 @@ export function TerminalView({
       if (emittingPaste) send(data);
       else void enqueue(() => send(data)).catch(reportInputDrop);
     });
+    const paste = async text => {
+      // Honor xterm's bracketed-paste mode without enqueuing behind this job.
+      const receipt = crypto.randomUUID();
+      const accepted = waitForInputReceipt(receipt);
+      pasteReceipt = receipt;
+      emittingPaste = true;
+      try { terminal.paste(text); } catch (error) {
+        rejectInputReceipt(receipt, error);
+      } finally {
+        emittingPaste = false;
+        if (pasteReceipt === receipt) pasteReceipt = "";
+      }
+      await accepted;
+    };
+    const connection = getClientContext().connection_id;
+    const alive = () => !disposed && !ended && !closedRef.current && getClientContext().connection_id === connection;
+    const canPaste = revision => alive() && visibleRef.current && focusedRef.current && isOpen() &&
+      revision === focusRevision.current;
+    // Keep batches and partial receipts on their original terminal. Changing
+    // focus may delay inserting paths, but must never interrupt staging.
+    const batches = new Map();
+    setAttachments([]);
+    const refresh = () => {
+      if (!disposed) setAttachments(Array.from(batches.values(), batch => ({ ...batch })));
+    };
+    const stage = async (batch, revision) => {
+      if (!alive()) throw new Error("原终端已关闭或工作环境已切换");
+      batch.busy = true;
+      batch.error = "";
+      refresh();
+      try {
+        if (!batch.ready) {
+          await sendFiles(batch.content, "terminal", batch.id, { valid: alive, terminalBatch: batch });
+          batch.ready = true;
+        }
+        if (!canPaste(revision)) throw new Error("文件已传好，请在原终端插入路径");
+        await paste(shellFilePaths(batch.paths));
+        batches.delete(batch.key);
+        if (canPaste(revision)) onStatus("附件已送入终端输入缓冲，请确认路径出现在 Codex 中");
+      } catch (error) {
+        batch.error = error.message;
+        // Also discard any Enter queued behind an unconfirmed paste.
+        throw error;
+      } finally {
+        batch.busy = false;
+        refresh();
+      }
+    };
     const receive = (content) => {
+      const revision = focusRevision.current;
       // Attach rejection immediately, even while another image is in flight.
       const ready = Promise.resolve(content).then(value => ({ value }), error => ({ error }));
       onStatus("正在传递剪贴板内容…");
       void enqueue(async () => {
         const { value, error } = await ready;
         if (error) throw error;
-        if (disposed || !visibleRef.current || !focusedRef.current || !isOpen()) throw new Error("终端已切换或断开，请重新粘贴");
-        let text = value.text || "";
         if (value.files || value.fileSelection) {
-          const result = await sendFiles(value, "terminal", session.id, { valid: () => !disposed && visibleRef.current && focusedRef.current && isOpen() });
-          text = shellFilePaths(result.paths);
+          const key = crypto.randomUUID();
+          const batch = {
+            id: session.id, key, content: value, paths: [], changed: refresh,
+            dismiss() {
+              if (disposed || batch.busy) return;
+              batches.delete(key);
+              refresh();
+              terminal.focus();
+            },
+            resume() {
+              if (batch.busy || !batches.has(key) || !alive()) return;
+              const revision = focusRevision.current;
+              batch.busy = true;
+              refresh();
+              terminal.focus();
+              void enqueue(() => stage(batch, revision), true).catch(reportInputDrop);
+            },
+          };
+          batches.set(key, batch);
+          return stage(batch, revision);
         }
+        if (!canPaste(revision)) throw new Error("终端已切换或断开，请重新粘贴");
+        let text = value.text || "";
         if (value.png) {
-          const result = await sendImage(value, "terminal", session.id, { valid: () => !disposed && visibleRef.current && focusedRef.current && isOpen() });
+          const result = await sendImage(value, "terminal", session.id, { valid: () => canPaste(revision) });
           text = shellFilePaths([result.path]);
         }
-        if (disposed || !visibleRef.current || !focusedRef.current) throw new Error("终端已切换，请回到原终端重新粘贴");
-        // Honor xterm's bracketed-paste mode without enqueuing behind this job.
-        const receipt = crypto.randomUUID();
-        const accepted = waitForInputReceipt(receipt);
-        pasteReceipt = receipt;
-        emittingPaste = true;
-        try { terminal.paste(text); } finally {
-          emittingPaste = false;
-          if (pasteReceipt === receipt) pasteReceipt = "";
-        }
-        await accepted;
-        onStatus(value.png || value.files || value.fileSelection
+        if (!canPaste(revision)) throw new Error("终端已切换，请回到原终端重新粘贴");
+        await paste(text);
+        onStatus(value.png
           ? "附件已送入终端输入缓冲，请确认路径出现在 Codex 中"
           : "已送入终端输入缓冲");
-      }).catch((error) => { if (!disposed) onStatus(error.message); });
+      }, true).catch(error => { if (canPaste(revision)) onStatus(error.message); });
     };
     const host = box.current;
     const onPaste = (event) => {
@@ -1089,6 +1148,25 @@ export function TerminalView({
   // reason, the last line the launch printed.
   return (
     <div className={`terminal-view ${visible ? "" : "concealed"}`}>
+      {visible && !ended && attachments.length > 0 && (
+        <div className="terminal-attachments" aria-label="本终端附件" role="region">
+          {attachments.map(batch => {
+            const files = batch.content.files;
+            const count = batch.paths.length;
+            const name = files?.[count]?.name || files?.[0]?.name || "本机附件";
+            const detail = files?.map((file, index) => `${index < count ? "已收到" : "待传递"} · ${file.name}`).join("\n");
+            return <div key={batch.key} className="terminal-attachment">
+              <span role="status" title={detail || name}>
+                {files && `${count}/${files.length} · `}{name} · {batch.busy ? "正在传递…" : batch.error}
+              </span>
+              {!batch.busy && <>
+                <button disabled={link !== "open"} onClick={batch.resume}>{batch.ready ? "插入路径" : "继续传递"}</button>
+                <button onClick={batch.dismiss}>移除</button>
+              </>}
+            </div>;
+          })}
+        </div>
+      )}
       {openingFirefoxLogin && <p className="connection-banner" role="status">正在用 Firefox 打开授权页…</p>}
       {session.workspace_notice && <p className="connection-banner" role="status">{session.workspace_notice}</p>}
       {visible && session.cli_session_id && <SessionAccount id={session.cli_session_id} request={terminalAccountRequest} compact
