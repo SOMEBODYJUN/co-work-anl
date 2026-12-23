@@ -66,6 +66,7 @@ import { useWindowVisibility } from "./window-visibility";
 import { statusPollDelay } from "./idle-poll.mjs";
 import { AppUpdateButton, useAppUpdates } from "./app-updates";
 import "./appearance.css";
+import { previewLink, previewTerminal, rememberPreview, forgetClosedPreviews } from "./terminal-preview.mjs";
 import { stopAndExit } from "./quit";
 import { guestCapability } from "./guest-capabilities.mjs";
 import { DesktopSurfaceSwitcher, DesktopWorkspace } from "./desktop-workspace";
@@ -239,6 +240,7 @@ function App() {
     setTerminalRecoveryNotice("");
   };
   const goHome = () => {
+    desktopFocusRevision.current++;
     rememberTerminalFocus(null);
     setHome(true);
   };
@@ -468,14 +470,28 @@ function App() {
     if (audio.error) setToast(audio.error);
     if (microphone.error) setToast(microphone.error);
   }, [audio.error, microphone.error]);
+  const previewKey = clientStorageKey("cage-preview-sources");
+  const [previewLinks, setPreviewLinks] = useState(() => {
+    const links = readLocal(previewKey, {});
+    return links && typeof links === "object" && !Array.isArray(links) ? links : {};
+  });
+  const previousPreviewTabs = useRef(tabs);
+  useEffect(() => {
+    const previous = previousPreviewTabs.current;
+    previousPreviewTabs.current = tabs;
+    setPreviewLinks(links => forgetClosedPreviews(links, previous, tabs));
+  }, [tabs]);
+  useEffect(() => {
+    try { localStorage.setItem(previewKey, JSON.stringify(previewLinks)); } catch { /* Keep this window usable. */ }
+  }, [previewKey, previewLinks]);
+  const sourceOf = tab => previewTerminal(tab, previewLinks, tabs);
   const groups = projectGroups(status);
   const projects = groups.map(group => group.workspace);
   const selectedWorkspace = selectedProject || status?.workspace;
   const workspace = groups.find(group => group.folders.includes(selectedWorkspace))?.workspace || selectedWorkspace;
-  const contentWorkspace =
-    !showHome && !desktopOpen && current?.kind === "editor" && current.workspace
-      ? current.workspace
-      : terminal && !showHome ? current.workspace : workspace;
+  const contentWorkspace = !showHome && !desktopOpen
+    ? ((current?.kind === "editor" || terminal ? current.workspace : sourceOf(current)?.workspace) || workspace)
+    : workspace;
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const network = connectionError
     ? { mode: "unknown", label: "外网状态待确认" }
@@ -738,6 +754,12 @@ function App() {
       return null;
     }
     return openBrowserTab("/browser/new", { url, incognito }, { incognito, kind: "web", url, title: "新标签页" });
+  };
+  const openTerminalLink = async (tab, url) => {
+    const link = previewLink(tab, url);
+    const page = await openBrowserPage(url, false);
+    if (link && page?.id) setPreviewLinks(previous => rememberPreview(previous, page.id, link));
+    return page;
   };
   const newPage = () => openBrowserPage();
   const showBrowserResult = (result, focus = true) => {
@@ -1875,7 +1897,7 @@ function App() {
           input?.focus();
           input?.select();
         };
-      if (k === "w" && current && !desktopOpen) handle = () => closeTab(current);
+      if (k === "w" && current && !desktopOpen && !showHome) handle = () => closeTab(current);
       if (/^[1-9]$/.test(k)) {
         const tab = k === "9" ? switchTabs.at(-1) : switchTabs[Number(k) - 1];
         if (tab) handle = () => select(tab.id);
@@ -1984,7 +2006,7 @@ function App() {
           document.dispatchEvent(new Event("cage-close-modal"));
         else if (desktopOpen) setDesktopOpen(false);
         else if (macGuest && current && !terminal && !showHome) remote.current?.closeNativeTab?.();
-        else if (current) await closeTab(current);
+        else if (!showHome && current) await closeTab(current);
       }
       if (command === "quit") {
         if (quitAfterStop.current) return;
@@ -2045,6 +2067,7 @@ function App() {
     showHome,
     savedTabs,
     selectedProject,
+    previewLinks,
     macGuest,
     desktopOpen,
     desktopApp,
@@ -2063,6 +2086,8 @@ function App() {
     ...session, codexAccountLabel: codexSessionAccountLabel(session, codexProfiles.accounts),
   }));
   const displayTabs = orderedTabs(tabs, metadata).map((tab) => {
+    const source = sourceOf(tab);
+    if (source) return { ...tab, title: projectName(source.workspace, groups) + " · " + (tab.title || "本地预览") };
     const agentSpec = tab.agent_id ? agentCatalog.byId.get(tab.agent_id)?.spec : null;
     const isT3 = tab.kind !== "terminal" && isT3CodeTab(tab, t3code);
     const isMP = tab.kind !== "terminal" && !isT3 && isMagpieTab(tab, magpie);
@@ -2211,6 +2236,7 @@ function App() {
   const paneTabs = tab => !dualBrowser ? browserTabs : browserTabs.filter(item =>
     item.id === tab.id || (tab.id === leftId && item.id !== rightId));
   const browserHeader = tab => {
+    const source = sourceOf(tab);
     const isT3 = isT3CodeTab(tab, t3code);
     const isMP = !isT3 && isMagpieTab(tab, magpie);
     if (isT3 && t3code.focus_chrome !== false && !t3codeShowBrowserBar) {
@@ -2267,6 +2293,15 @@ function App() {
       onNew={newPage} onNavigate={address => navigate(tab.id, address)} onOpen={openBrowserPage}
       onNewPrivate={() => openBrowserPage(undefined, true)} onNewRegular={() => openBrowserPage(undefined, false)}
       onSettings={openBrowserSettings}
+      preview={source && {
+        project: projectName(source.workspace, groups), path: source.workspace, title: tabName(source, metadata),
+        ended: source.closed && !source.herdr_live,
+        showTerminal: () => { void select(source.id); },
+        showBoth: panes.includes(source) ? null : () => {
+          setLayout({ active: tab.id, other: source.id, side: "left" });
+          void select(tab.id);
+        },
+      }}
       onReturnToLogin={(() => {
         const terminal = loginReturnTerminal(loginReturns, tab.id, tabs);
         return terminal ? () => { void select(terminal.id); } : undefined;
@@ -2274,7 +2309,7 @@ function App() {
       onReload={() => tab.kind === "browser-settings" ? setBrowserSettingsRevision(value => value + 1) : action("/browser/reload", { id: tab.id })}
       onCloseBrowser={!dualBrowser || tab.id === rightId ? closeBrowser : undefined}
       downloads={downloads} onStatus={notify}
-      onEditor={() => openEditor(tab.workspace || workspace)} recoveringEditor={recoveringEditor}
+      onEditor={() => openEditor(tab.workspace || source?.workspace || workspace)} recoveringEditor={recoveringEditor}
       onRecover={() => recoverEditor(tab)} />;
   };
   const dialogs = (
@@ -2462,7 +2497,7 @@ function App() {
             onInstallAgents={() => openSettings("agents")}
             tailscaleOpen={managementPage === "tailscale"}
             updateAction={<AppUpdateButton updates={appUpdates} />}
-            workspace={selectedProject || status.workspace}
+            workspace={contentWorkspace}
             guestSystem={status.guest_system_error && system === "debian-13" ? undefined : system}
             projects={projects}
             projectGroups={groups}
@@ -2720,7 +2755,7 @@ function App() {
                         onCodexDeviceLogin={pairedDesktop
                           ? url => openCodexDeviceLogin(tab.id, url) : undefined}
                         onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
-                        onOpenBrowserLink={url => openBrowserPage(url, false)}
+                        onOpenBrowserLink={url => openTerminalLink(tab, url)}
                         onControls={(control) =>
                           control
                             ? terminalControls.current.set(tab.id, control)

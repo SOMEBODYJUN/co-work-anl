@@ -216,10 +216,10 @@ export const RemoteView = forwardRef(function RemoteView(
         // Back after a long hide: the guest has lowered its refresh rate, and
         // a request for the unchanged size restores it.
         if (resumed && hiddenFor >= displayRestoreAfterMs) session.sizeSync.retry();
-        const preparePaste = () => {
+        const preparePaste = valid => {
           const id = current.current.tabId;
           return prepareClipboardPaste(desktop ? "desktop" : "browser", id, {
-            valid: () => !disposed && current.current.visible && current.current.tabId === id,
+            valid: () => valid() && current.current.tabId === id,
           });
         };
         input.current = installRemoteInput({
@@ -227,9 +227,9 @@ export const RemoteView = forwardRef(function RemoteView(
           setKeyboardTarget: target => client.cageSetKeyboardTarget(target),
           sendKey: (...key) => client.sendKey(...key),
           focus: () => client.focus(),
-          pasteText: text => {
-            if (desktop || current.current.systemClipboard) return client.cagePasteText(text);
-            const prepared = preparePaste();
+          pasteText: (text, valid) => {
+            if (desktop || current.current.systemClipboard) return client.cagePasteContent({ text }, null, valid);
+            const prepared = preparePaste(valid);
             return client.cageRunInput(() => prepared.send({ text })).finally(() => prepared.dispose());
           },
           runKeyAction: action => client.cageRunInput(action),
@@ -255,9 +255,8 @@ export const RemoteView = forwardRef(function RemoteView(
             }
           }),
           preparePaste,
-          pasteContent: (content, prepared) => {
+          pasteContent: (content, prepared, valid) => {
             const id = current.current.tabId;
-            const valid = () => !disposed && current.current.visible && current.current.tabId === id;
             return client.cagePasteContent(content,
               (payload) => {
                 if (!valid()) throw new Error("输入目标已切换，请重新粘贴图片");
@@ -266,9 +265,8 @@ export const RemoteView = forwardRef(function RemoteView(
                   : sendImage(payload, desktop ? "desktop" : "browser", id, { prepared });
               }, valid, !desktop && !current.current.systemClipboard ? text => prepared.send({ text }) : undefined);
           },
-          insertText: (text, context) => {
+          insertText: (text, context, valid) => {
             const id = desktop ? "desktop" : current.current.tabId;
-            const valid = () => !disposed && current.current.visible && (desktop || current.current.tabId === id);
             if (desktop || context) {
               if (!context && !window.cageSharedClipboardActive)
                 return client.cagePasteContent({ text }, null, valid);
@@ -280,7 +278,10 @@ export const RemoteView = forwardRef(function RemoteView(
                 if (!state.available || !state.context || !valid()) throw new Error("输入位置已失去焦点，请重新点击输入框");
                 const session = crypto.randomUUID().replaceAll("-", "");
                 const begun = await api("/input", { ...field, mode: "begin", context: state.context, session, sequence: 0 });
-                if (!begun.available || !valid()) throw new Error("输入位置已失去焦点，请重新点击输入框");
+                if (!begun.available || !valid()) {
+                  if (begun.available) await api("/input", { ...field, mode: "cancel", session, sequence: 1 }).catch(() => {});
+                  throw new Error("输入位置已失去焦点，请重新点击输入框");
+                }
                 const result = await api("/input", { ...field, mode: "commit", session, sequence: 1, text });
                 if (!result.available) throw new Error("文字输入未完成，请重新点击输入框");
               });
@@ -1118,7 +1119,12 @@ export function TerminalView({
     const hosts = domainsKey ? domainsKey.split(",") : [];
     const addon = new WebLinksAddon(activateLogin, { urlRegex: agentLoginLinkRegex(hosts) });
     terminal.loadAddon(addon);
-    return () => { addon.dispose(); };
+    // The login provider only recognises selected authorization hosts.
+    // Use xterm's standard matcher for printed development and report URLs
+    // as well, keeping the same confirmation and guest-only opener as OSC 8.
+    const web = new WebLinksAddon(activateLogin);
+    terminal.loadAddon(web);
+    return () => { web.dispose(); addon.dispose(); };
   }, [domainsKey, session.id]);
   useEffect(() => {
     if (visible) renderer.current?.show();

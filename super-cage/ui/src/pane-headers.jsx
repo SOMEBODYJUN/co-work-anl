@@ -97,7 +97,7 @@ export function BrowserTabRail({ tabs, metadata, active, ready, busy, splitDrag,
 
 export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready, busy, focused, compact, triggerRef, vertical,
   sidebarButton, exitButton, splitDrag, agentsById, onFocusT3CodeChrome, onFocusMagpieChrome, onSelect, onClose, onRename, onPin, onReorder, onNew,
-  location, menu, back, forward, action, onNavigate, onOpen, onNewPrivate, onNewRegular, onCloseBrowser, onSettings, onReturnToLogin, onReload, downloads, onStatus, onEditor, onRecover, recoveringEditor }) {
+  location, menu, back, forward, action, onNavigate, onOpen, onNewPrivate, onNewRegular, onCloseBrowser, onSettings, onReturnToLogin, preview, onReload, downloads, onStatus, onEditor, onRecover, recoveringEditor }) {
   const [address, setAddress] = useState("");
   const [addressDirty, setAddressDirty] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -286,6 +286,11 @@ export function BrowserHeader({ vault, onManageVault, tab, tabs, metadata, ready
     </div>
     {cookiesOpen && <BrowserCookies key={`${tab.id}:${tab.url}`} tab={tab} onClose={() => { setCookiesOpen(false); toolsTrigger.current?.focus(); }} />}
     {tab.incognito && <p className="browser-private-note">无痕会话 · 关闭全部无痕标签后清理网站数据；下载和主动保存的收藏会保留。</p>}
+    {preview && <div className="browser-login-return preview-return" role="group" aria-label="预览来源">
+      <span title={preview.path}>{preview.project} · {preview.title}{preview.ended ? "（已结束）" : ""}</span>
+      <button type="button" onClick={preview.showTerminal}><SquareTerminal size={15} aria-hidden="true" />{preview.ended ? "查看终端记录" : "返回终端"}</button>
+      {preview.showBoth && <button type="button" onClick={preview.showBoth}>并排看日志</button>}
+    </div>}
     {onReturnToLogin && <div className="browser-login-return" role="note">
       <span>完成授权后，如页面给出授权码或凭证，复制后回到登录终端粘贴。</span>
       <button type="button" onClick={onReturnToLogin}><SquareTerminal size={15} aria-hidden="true" />回到登录终端</button>
