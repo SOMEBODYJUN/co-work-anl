@@ -192,4 +192,44 @@ for (const keep of [false, true]) {
     await browser.close();
   }
 }
-console.log("PASS: Windows quit handles disconnection, cancellation, timeout and retries only the failed step.");
+
+// Stop requests join the same controller job. A pending restart must not
+// re-launch the guest after the user has explicitly chosen stop and quit.
+{
+  const calls = [];
+  const { page, state, browser, errors } = await createWorkbench({
+    clientContext: { ...view, client_platform: "windows", server_platform: "windows" },
+    nativeRequest: async ({ action }) => { if (action === "quitNow") calls.push("quit"); return null; },
+    beforeNavigate: async (page, state) => {
+      await page.clock.install();
+      Object.assign(state.status, { vm_running: true, ready: true, guest_system: "debian-13" });
+      await page.route("**/api/start", route => {
+        calls.push("start");
+        return route.fulfill({ json: { id: "restart" } });
+      });
+      await page.route("**/api/stop", route => {
+        calls.push("stop");
+        state.status.job = { id: "joined-stop", kind: "stop", running: true };
+        return route.fulfill({ json: { id: "joined-stop" } });
+      });
+    },
+  });
+  try {
+    await page.getByRole("button", { name: "重启环境", exact: true }).click();
+    const restart = page.getByRole("dialog", { name: "重启环境？" }).getByRole("button", { name: "重启环境" });
+    await Promise.all([page.waitForResponse("**/api/stop"), restart.click()]);
+    await page.waitForResponse("**/api/status");
+    assert.equal(await page.evaluate(() => window.cageWindowsQuit()), "handled");
+    const stop = page.getByRole("button", { name: "停止环境并退出" });
+    await Promise.all([page.waitForResponse("**/api/stop"), stop.click()]);
+    await page.waitForResponse("**/api/status");
+    state.status.job.running = state.status.vm_running = state.status.ready = false;
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    await page.clock.fastForward(1000);
+    assert.deepEqual(calls, ["stop", "stop", "quit"]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+console.log("PASS: Windows quit handles disconnection, cancellation, timeout, retry and an interrupted restart.");
