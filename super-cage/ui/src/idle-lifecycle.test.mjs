@@ -807,3 +807,63 @@ test("ChatGPT Desktop resolves completed and interrupted installation jobs", asy
     });
   }
 });
+
+test("ChatGPT reattaches to a starting desktop and drops only stale launch errors", async t => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const posts = [];
+  let current = { installed: true, running: false, transition: "activating" };
+  const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    api: async (url, body) => {
+      if (body) {
+        posts.push(url);
+        throw new Error(url.endsWith("start") ? "late launch" : "failed repair");
+      }
+      assert.equal(url, "/chatgpt-desktop");
+      return current;
+    },
+  });
+  const alert = () => findNodes(harness.tree(), n => n.props?.role === "alert")[0];
+  const button = label => findNodes(harness.tree(), n => n.type === "button" && nodeText(n) === label)[0];
+  const view = () => findNodes(harness.tree(), n => n.props?.desktopPath === "/chatgpt-desktop");
+  const props = vm_running => ({ visible: true, status: { ready: vm_running, vm_running } });
+  harness.mount(ChatGPTDesktop, props(true));
+  await flush();
+  assert.match(nodeText(harness.tree()), /正在等待 ChatGPT 窗口/);
+  assert.deepEqual(posts, []);
+  current = { installed: true, running: false, failed: true, failure_reason: "timeout" };
+  t.mock.timers.tick(2100);
+  await flush();
+  assert.match(alert().props.children[0].props.message, /等待 ChatGPT 窗口超时/);
+  await button("打开 ChatGPT / Codex").props.onClick();
+  assert.deepEqual(posts, ["/chatgpt-desktop/start"]);
+  current = { installed: true, running: true, managed: true };
+  t.mock.timers.tick(5000);
+  await flush();
+  assert.equal(view().length, 1);
+  assert.equal(alert(), undefined);
+  harness.update(props(false));
+  assert.equal(view().length, 0);
+  current = { installed: true, running: false, failed: true };
+  harness.update(props(true));
+  assert.equal(view().length, 0, "a stopped guest must not restore an old frame");
+  await flush();
+  await button("修复安装").props.onClick();
+  current = { installed: true, running: true, managed: true };
+  t.mock.timers.tick(5000);
+  await flush();
+  assert.equal(alert().props.children[0].props.message, "failed repair");
+  harness.update(props(false));
+  current = { installed: true, running: false, transition: "deactivating" };
+  harness.update(props(true));
+  await flush();
+  assert.match(nodeText(harness.tree()), /正在关闭 ChatGPT/);
+  current = { installed: true, running: false };
+  t.mock.timers.tick(2100);
+  await flush();
+  assert.deepEqual(posts, ["/chatgpt-desktop/start", "/chatgpt-desktop/install"]);
+});

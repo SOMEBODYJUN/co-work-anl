@@ -26,6 +26,19 @@ const cacheChatGPTStatus = (key, value) => {
   while (chatgptStatus.size > CHATGPT_STATUS_LIMIT) chatgptStatus.delete(chatgptStatus.keys().next().value);
 };
 
+function desktopFailure(desktop) {
+  if (!desktop?.failed || desktop.running) return "";
+  switch (desktop.failure_reason) {
+    case "oom-kill": return "环境内存不足，ChatGPT 已被系统关闭。请在设置中检查计算资源后重新打开。";
+    case "resources": return "客机无法分配启动资源。请先关闭不用的应用，再打开 ChatGPT。";
+    case "timeout": return "等待 ChatGPT 窗口超时。请重试打开，仍超时可查看操作详情。";
+    case "start-limit-hit": return "ChatGPT 连续启动失败。请稍后重试，仍失败可修复安装。";
+    case "signal":
+    case "core-dump": return "ChatGPT 意外退出。请重新打开应用，若再次退出可查看操作详情。";
+    default: return "ChatGPT 未能启动，可重试打开或修复安装。";
+  }
+}
+
 export function ChatGPTDesktop({
   uploads = [],
   downloads = [],
@@ -53,8 +66,9 @@ export function ChatGPTDesktop({
   const [zoom, setZoom] = useDesktopZoom(false);
   const windowVisible = useWindowVisibility();
   const screenVisible = visible && windowVisible;
-  const [desktop, setDesktopState] = useState(() => chatgptStatus.get(statusKey()) ?? null);
-  const [error, setError] = useState("");
+  const connection = statusKey();
+  const [desktop, setDesktopState] = useState(() => status.vm_running ? chatgptStatus.get(connection) ?? null : null);
+  const [error, setError] = useState(null);
   const [statusError, setStatusError] = useState("");
   const [firefox, setFirefox] = useState(null);
   const [firefoxRead, setFirefoxRead] = useState(0);
@@ -73,19 +87,40 @@ export function ChatGPTDesktop({
   };
 
   const setDesktop = (value) => {
-    cacheChatGPTStatus(statusKey(), value);
-    if (value && !value.running) displaySessions.release(displayKey(true, "/chatgpt-desktop"));
+    cacheChatGPTStatus(connection, value);
+    // SSH can time out after the original session has already unlocked.
+    // A fresh running snapshot supersedes only the failed launch request.
+    if (value?.running && value.managed !== false)
+      setError(previous => previous?.action === "start" ? null : previous);
+    if (!value?.running) displaySessions.release(displayKey(true, "/chatgpt-desktop"));
     setDesktopState(value);
   };
 
   const ownJob = status.job?.kind?.startsWith("chatgpt-desktop-") || !split && status.job?.kind === "firefox-install";
-  const busy = !status.vm_running || Boolean(pendingJob || status.job?.running || jobs?.blocked);
+  const transitioning = desktop?.transition === "activating" || desktop?.transition === "deactivating";
+  const busy = !status.vm_running || Boolean(transitioning || pendingJob || status.job?.running || jobs?.blocked);
+  const opening = pendingJob?.action === "start" || status.job?.running && status.job.kind === "chatgpt-desktop-start";
+  const reason = opening || transitioning ? "" : desktopFailure(desktop);
+  const failure = (error?.action === "start" && desktop?.failure_reason && reason) || error?.message || statusError || reason;
   const needsComponents = Boolean(status.environment_update_required);
   const actionsReady = status.ready && !needsComponents;
   const canStart = desktop?.installed && !desktop.repair_required;
   const canPrepareFirefox = !split && available && actionsReady && desktop?.running && nativeAvailable() && !isCloudWorkbench();
 
   useEffect(() => { if (!active) opened.current = false; }, [active]);
+  useEffect(() => {
+    if (!status.vm_running) {
+      opened.current = false;
+      setDesktop(null);
+      setError(null);
+      setStatusError("");
+      setFirefox(null);
+    }
+    return () => {
+      statusRevision.current++;
+      statusRequest.current = null;
+    };
+  }, [status.vm_running, connection]);
 
   // Check before the first login so the browser can be installed without
   // holding an authorization URL or interrupting the running desktop app.
@@ -106,12 +141,12 @@ export function ChatGPTDesktop({
     const request = statusRequest.current ??= api("/chatgpt-desktop");
     try {
       const value = await request;
-      if (!valid() || revision !== statusRevision.current) return null;
+      if (!valid() || revision !== statusRevision.current || statusKey() !== connection) return null;
       setDesktop(value);
       setStatusError("");
       return value;
     } catch (failure) {
-      if (valid() && revision === statusRevision.current) setStatusError(failure.message);
+      if (valid() && revision === statusRevision.current && statusKey() === connection) setStatusError(failure.message);
       return null;
     } finally {
       if (statusRequest.current === request) statusRequest.current = null;
@@ -127,7 +162,7 @@ export function ChatGPTDesktop({
     statusRevision.current++;
     statusRequest.current = null;
     setPending(submitting);
-    setError("");
+    setError(null);
     try {
       const job = await api(action === "firefox-install" ? "/firefox/install" : `/chatgpt-desktop/${action}`, {});
       if (jobRef.current !== submitting) return;
@@ -136,7 +171,7 @@ export function ChatGPTDesktop({
     } catch (failure) {
       if (jobRef.current !== submitting) return;
       setPending(null);
-      setError(failure.message);
+      setError({ action, message: failure.message });
     }
   };
 
@@ -147,11 +182,14 @@ export function ChatGPTDesktop({
     const poll = async () => {
       const value = await refresh(() => !disposed);
       if (disposed) return;
-      if (value && !opened.current && actionsReady && !jobs?.blocked) {
+      // A reconnect can catch a close initiated by another view. Let that
+      // close finish without starting a replacement in the same pane.
+      if (value?.transition === "deactivating") opened.current = true;
+      if (value && !value.transition && !opened.current && actionsReady && !jobs?.blocked) {
         if (value.installed && !value.repair_required && !value.running && !value.failed && !jobRef.current) await run("start");
         else opened.current = true;
       }
-      if (!disposed) timer = setTimeout(poll, 5000);
+      if (!disposed) timer = setTimeout(poll, value?.transition ? 2100 : 5000);
     };
     poll();
     return () => {
@@ -172,11 +210,14 @@ export function ChatGPTDesktop({
       if (jobRef.current !== pendingJob) return;
       const matching = job?.id === pendingJob.id;
       if (matching && job.running) return;
+      statusRevision.current++;
+      statusRequest.current = null;
       setPending(null);
+      const action = pendingJob.action;
       if (!matching || job.canceled) {
-        setError(pendingJob.action === "firefox-install" ? "安装已中断，请核对 Firefox 状态后重试。" : "操作已中断，请核对 ChatGPT 状态后重试。");
+        setError({ action, message: action === "firefox-install" ? "安装已中断，请核对 Firefox 状态后重试。" : "操作已中断，请核对 ChatGPT 状态后重试。" });
       } else if (job.error) {
-        setError(job.error);
+        setError({ action, message: job.error });
       } else if (job.kind === "firefox-install") {
         setFirefox(null);
       } else if (["chatgpt-desktop-install", "chatgpt-desktop-update"].includes(job.kind)) {
@@ -277,10 +318,8 @@ export function ChatGPTDesktop({
       >
         {maintenance}
       </DesktopToolbar>}
-      {(error || statusError || desktop?.failed) && <div className="connection-banner" role="alert">
-        <SafetyMessage message={error || statusError || (desktop?.failure_reason === "oom-kill"
-          ? "环境内存不足，ChatGPT 已被系统关闭。请在设置中检查计算资源后重新打开。"
-          : "ChatGPT 未能启动，可重试打开或修复安装。")} />
+      {failure && <div className="connection-banner" role="alert">
+        <SafetyMessage message={failure} />
         <button onClick={onDetails}>操作详情</button>
       </div>}
       {desktop?.running && desktop.managed === false && !desktop.native_user_session && <div className="connection-banner" role="status">
@@ -305,6 +344,11 @@ export function ChatGPTDesktop({
             <Monitor size={36} />
             <h2>ChatGPT / Codex Linux 应用</h2>
             <p>当前版本的 Codex Cage 桌面集成需要 Debian 13 客机。</p>
+          </div>
+        ) : transitioning && status.vm_running ? (
+          <div className="desktop-empty" role="status">
+            <RefreshCw size={22} className="spin" />
+            {desktop.transition === "activating" ? "正在等待 ChatGPT 窗口…" : "正在关闭 ChatGPT…"}
           </div>
         ) : desktop?.running && status.vm_running ? (
           active && <RemoteView

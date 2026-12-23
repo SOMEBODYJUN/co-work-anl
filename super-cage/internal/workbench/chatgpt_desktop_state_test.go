@@ -89,3 +89,45 @@ func TestCodexCageChatGPTDesktopReportsBrokenLauncher(t *testing.T) {
 		})
 	}
 }
+
+func TestChatGPTDesktopTransitionsAndFailureReasons(t *testing.T) {
+	dir := t.TempDir()
+	for command, body := range map[string]string{
+		"dpkg-query": "printf 'install ok installed\\n1.2.3\\n'",
+		"systemctl":  `if [ "$1" = is-active ]; then echo "$STATE"; else echo "$RESULT"; fi`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, command), []byte("#!/bin/sh\n"+body+"\n"), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	script := strings.NewReplacer("/run/cage-desktop/keyring-ready", filepath.Join(dir, "ready"), "/usr/bin/chatgpt", "/bin/true").Replace(chatgptDesktopSnapshot)
+	for _, tc := range []struct {
+		state, result, transition, reason string
+		unlocked, running                 bool
+	}{
+		{"activating", "", "", "", false, false},
+		{"activating", "", "activating", "", true, false},
+		{"reloading", "", "", "", true, true},
+		{"deactivating", "", "deactivating", "", false, false},
+		{"failed", "timeout", "", "timeout", false, false},
+		{"failed", "oom-kill", "", "oom-kill", false, false},
+		{"failed", "unrecognized details", "", "", false, false},
+	} {
+		t.Run(tc.state+"-"+tc.result, func(t *testing.T) {
+			t.Setenv("STATE", tc.state)
+			t.Setenv("RESULT", tc.result)
+			if tc.unlocked {
+				if err := os.WriteFile(filepath.Join(dir, "ready"), nil, 0600); err != nil {
+					t.Fatal(err)
+				}
+				defer os.Remove(filepath.Join(dir, "ready"))
+			}
+			out, err := exec.CommandContext(t.Context(), "sh", "-c", script).CombinedOutput()
+			var state chatgptDesktopState
+			if err != nil || json.Unmarshal(out, &state) != nil || state.Running != tc.running || state.Managed != (tc.running && tc.unlocked) || state.Transition != tc.transition || state.FailureReason != tc.reason {
+				t.Fatalf("unexpected snapshot: %q %v", out, err)
+			}
+		})
+	}
+}

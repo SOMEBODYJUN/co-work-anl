@@ -24,6 +24,7 @@ type chatgptDesktopState struct {
 	Version           string  `json:"version"`
 	Running           bool    `json:"running"`
 	Failed            bool    `json:"failed"`
+	Transition        string  `json:"transition,omitempty"`
 	Managed           bool    `json:"managed"`
 	NativeUserSession bool    `json:"native_user_session,omitempty"`
 	DisplayScale      float64 `json:"display_scale,omitempty"`
@@ -41,7 +42,15 @@ launcher=Path('/usr/bin/chatgpt')
 repair_required=installed and not (launcher.is_file() and os.access(launcher, os.X_OK))
 state=run('systemctl','is-active','cage-chatgpt-desktop.service')
 result=run('systemctl','show','--property=Result','--value','cage-chatgpt-desktop.service') if state=='failed' else ''
-print(json.dumps({'installed':installed,'repair_required':repair_required,'version':package[1] if installed else '', 'running':state=='active','failed':state=='failed','managed':state=='active' and Path('/run/cage-desktop/keyring-ready').exists(),'failure_reason':'oom-kill' if result=='oom-kill' else ''}))
+running=state in ('active','reloading')
+unlocked=Path('/run/cage-desktop/keyring-ready').exists()
+# An interrupted activation before unlock can still be joined by desktop-start.
+# Once unlocked, wait for the original invocation to publish its window.
+transition=state if state=='deactivating' or (state=='activating' and unlocked) else ''
+reasons=('oom-kill','timeout','start-limit-hit','signal','core-dump','exit-code','resources')
+print(json.dumps({'installed':installed,'repair_required':repair_required,'version':package[1] if installed else '',
+                  'running':running,'failed':state=='failed','managed':running and unlocked,
+                  'transition':transition,'failure_reason':result if result in reasons else ''}))
 CAGE_DESKTOP_STATE`
 
 func (s *Server) chatgptDesktopSupported(w http.ResponseWriter) bool {
