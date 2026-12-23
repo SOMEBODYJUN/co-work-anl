@@ -28,8 +28,9 @@ func TestConfiguredGuestScripts(t *testing.T) {
 		for _, want := range []string{
 			"sudo useradd --create-home --home-dir /home/alex --shell /bin/bash alex\n",
 			"sudo useradd --create-home --home-dir /home/web --shell /bin/bash web\n",
-			"sudo install -d -m 0750 -o alex -g cage-audio /run/cage-audio /var/lib/cage-audio",
-			"sudo chown --reference=/var/lib/cage-audio /var/lib/cage-audio/microphone.pcm",
+			"sudo install -d -m 0710 -o alex -g cage-firefox /var/lib/cage-firefox-audio",
+			"sudo install -d -m 0750 -o alex -g cage-audio /run/cage-audio",
+			"sudo install -d -m 0700 -o alex -g cage-audio /var/lib/cage-audio",
 		} {
 			if !strings.Contains(script, want) {
 				t.Fatalf("%s misses audio provisioning for the configured users: %q", name, want)

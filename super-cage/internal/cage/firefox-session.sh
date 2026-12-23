@@ -2,6 +2,9 @@
 set -euo pipefail
 umask 077
 export MOZ_ENABLE_WAYLAND=0 PATH=/usr/bin:/bin
+# The generic session's Pulse socket is private to that session. Firefox has
+# its own group-authenticated endpoint and keeps normal site permissions.
+export PULSE_SERVER=unix:/var/lib/cage-firefox-audio/native
 export XDG_CONFIG_HOME="$HOME/.config" XDG_CURRENT_DESKTOP=CageFirefox:Openbox
 if (( $# == 0 )); then
   # dbus-daemon can signal READY=1 before either of our sockets exists.
