@@ -58,7 +58,7 @@ export function WorkbenchHome({
   nativeGuestLabel, guestSystem, onGuestSystem, account: guestAccount, connectionError, workspace,
   projectsAvailable, macGuest, editorAvailable, contentWorkspace, groups, projects, sessions, tabs,
   openingSession, onSessionOpen, onSettings, onDetails, onStop, onRetrySetup, onPrimary, primaryDisabled,
-  onNewTerminal, onNewTerminalHere, onEditor, onOpenProject, terminalMenuAt,
+  onNewTerminal, onNewTerminalHere, homeTerminalTrigger, onEditor, onOpenProject, terminalMenuAt,
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
   timezone,
 }) {
@@ -174,7 +174,7 @@ export function WorkbenchHome({
                   {statusLabel}
                 </span>
                 {terminalShortcut && (
-                  <button className="home-secondary" onClick={onNewTerminalHere} data-terminal-location="shortcuts"
+                  <button className="home-secondary" onClick={onNewTerminalHere} ref={homeTerminalTrigger} data-terminal-location="shortcuts"
                     aria-haspopup="menu" disabled={busy}>
                     <TerminalSquare size={16} />
                     新建终端
@@ -189,7 +189,7 @@ export function WorkbenchHome({
                   </button>
                 )}
                 <button className={stopped ? "clay large" : "primary"} data-terminal-location="start"
-                  disabled={primaryDisabled} onClick={onPrimary}>
+                  ref={terminalShortcut ? undefined : homeTerminalTrigger} disabled={primaryDisabled} onClick={onPrimary}>
                   {busy ? <LoaderCircle size={16} className="spin" /> : <PrimaryIcon size={16} />}
                   {primaryLabel}
                 </button>

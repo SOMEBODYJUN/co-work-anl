@@ -158,6 +158,7 @@ function App() {
     request?.controller.abort();
   }, []);
   const terminalTrigger = useRef(null);
+  const homeTerminalTrigger = useRef(null);
   const appUpdates = useAppUpdates();
   useEffect(preloadViews, []);
   const [recoveringEditor, setRecoveringEditor] = useState(false);
@@ -239,8 +240,16 @@ function App() {
     writeTerminalFocus(focusKey, value);
     setTerminalRecoveryNotice("");
   };
+  // A browser open can arrive three times: HTTP, the event stream, and
+  // fallback polling. Leaving the browser cancels activation on all three.
+  const dismissBrowser = () => {
+    browserDismissed.current = true;
+    browserActivationPending.current = null;
+    browserActivationEpoch.current++;
+  };
   const goHome = () => {
     desktopFocusRevision.current++;
+    dismissBrowser();
     rememberTerminalFocus(null);
     setHome(true);
   };
@@ -395,13 +404,14 @@ function App() {
   }, [browserVisible, layout, showHome, desktopOpen, selectedProject, tabs]);
   const closeBrowser = () => {
     const previous = viewBeforeBrowser.current;
-    browserDismissed.current = true;
+    dismissBrowser();
     const available = id => tabs.some(tab => tab.id === id);
     const restored = previous?.layout;
     const id = [restored?.active, restored?.other].find(available);
     setLayout(id ? { ...restored, active: id,
       other: restored.other !== id && available(restored.other) ? restored.other : undefined,
     } : { active });
+    rememberTerminalFocus(previous?.home || previous?.desktopOpen ? null : terminalFocusFor(tabs.find(tab => tab.id === id)));
     setHome(Boolean(previous?.home || !previous?.desktopOpen && !id));
     setDesktopOpen(Boolean(previous?.desktopOpen));
     if (previous?.selectedProject) setSelectedProject(previous.selectedProject);
@@ -575,7 +585,7 @@ function App() {
       desktopFocusRevision.current++;
       // A pending browser action may also send a focus event or appear in a
       // poll before its HTTP reply. Explicit browser opens clear this flag.
-      browserDismissed.current = true;
+      dismissBrowser();
       rememberTerminalFocus(null);
       pendingDeviceLogin.current = null;
       setFirefoxLogin(previous => {
@@ -635,7 +645,7 @@ function App() {
     const browserTarget = tab && tab.kind !== "terminal" && tab.kind !== "browser-settings";
     browserActivationPending.current = browserTarget ? { epoch: intent, id } : null;
     rememberTerminalFocus(terminalFocusFor(tab));
-    if (tab && tab.kind !== "terminal") browserDismissed.current = false;
+    if (tab) browserDismissed.current = tab.kind === "terminal";
     setDesktopOpen(false);
     setHome(false);
     if (tab?.kind === "browser-settings") {
@@ -673,9 +683,12 @@ function App() {
           if (focusContent) remote.current?.focus();
         }
       } catch (e) {
-        if (intent !== browserActivationEpoch.current) return;
+        if (intent !== browserActivationEpoch.current || navigationRevision !== desktopFocusRevision.current) return;
         browserActivationPending.current = null;
-        if (tabs.some(item => item.id === previousActive)) {
+        const restored = tabs.find(item => item.id === previousActive);
+        if (restored) {
+          browserDismissed.current = restored.kind === "terminal";
+          rememberTerminalFocus(terminalFocusFor(restored));
           setActive(previousActive);
           setBrowser(previous => ({ ...previous, active: previousActive }));
         }
@@ -742,12 +755,13 @@ function App() {
   const openBrowserTab = async (endpoint, body, initialTab) => {
     const desktopRevision = ++desktopFocusRevision.current;
     setTailnetLogin(null);
-    browserDismissed.current = false;
     const result = await action(endpoint, body);
     if (!result?.id) return result;
     // The browser stream may already have supplied a more complete tab.
     setTabs(list => list.some(tab => tab.id === result.id) ? list : [...list, { id: result.id, ...initialTab }]);
     if (desktopRevision === desktopFocusRevision.current) {
+      browserDismissed.current = false;
+      rememberTerminalFocus(null);
       setManagementPage("");
       setDesktopOpen(false);
       setHome(false);
@@ -780,6 +794,7 @@ function App() {
       : [...previous, result]);
     if (!focus) return;
     browserDismissed.current = false;
+    rememberTerminalFocus(null);
     setTailnetLogin(null);
     setManagementPage(""); setDesktopOpen(false); setHome(false);
     setLayout({ active: result.id });
@@ -1155,6 +1170,7 @@ function App() {
     // Keep it in the sidebar without interrupting the newer selection.
     setTabs((list) => [...list.filter((t) => t.id !== tab.id && (!tab.cli_session_id || t.cli_session_id !== tab.cli_session_id)), tab]);
     if (!focus) return;
+    dismissBrowser();
     rememberTerminalFocus(terminalFocusFor(tab));
     setTailnetLogin(null);
     setManagementPage("");
@@ -1164,6 +1180,7 @@ function App() {
     setActive(tab.id);
   };
   const showSessionPane = session => {
+    dismissBrowser();
     rememberTerminalFocus({ pane: session.id });
     setTailnetLogin(null);
     setManagementPage(sessionPanePrefix + session.id);
@@ -1258,7 +1275,7 @@ function App() {
   };
   const newTerminalHere = (event) =>
     newTerminal(contentWorkspace, event?.currentTarget?.tagName === "BUTTON"
-      ? event.currentTarget : terminalTrigger.current);
+      ? event.currentTarget : showHome ? homeTerminalTrigger.current : terminalTrigger.current);
   // In a terminal's heading the item opens that terminal; elsewhere a new
   // terminal in the menu's project.
   const localTerminalItem = (location) => {
@@ -1923,7 +1940,14 @@ function App() {
           input?.focus();
           input?.select();
         };
-      if (k === "w" && current && !desktopOpen && !showHome) handle = () => closeTab(current);
+      if (k === "w" && !desktopOpen) {
+        if (showHome) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        if (current) handle = () => closeTab(current);
+      }
       if (/^[1-9]$/.test(k)) {
         const tab = k === "9" ? switchTabs.at(-1) : switchTabs[Number(k) - 1];
         if (tab) handle = () => select(tab.id);
@@ -2612,7 +2636,7 @@ function App() {
               <CodexSessionPane key={sessionPane} id={sessionPane} store={sessionList} held={sessionsHeld} accounts={codexProfiles.accounts}
                 projectOf={(path) => projectName(path, groups)} titleId={managementPage + "-title"} sidebarButton={sidebarButton()}
                 busy={busy || Boolean(storageRecovery)} onContinue={openSessionTerminal} onArchive={(session, anchor) => archiveSession(session, anchor)}
-                onBack={() => { rememberTerminalFocus(null); setManagementPage(""); setHome(true); }}
+                onBack={() => { setManagementPage(""); goHome(); }}
                 onOpenWeb={(url) => openBrowserPage(url, false)} />
             </Suspense>
           )}
@@ -2853,6 +2877,7 @@ function App() {
                 }}
                 onNewTerminal={newTerminal}
                 onNewTerminalHere={newTerminalHere}
+                homeTerminalTrigger={homeTerminalTrigger}
                 onEditor={openEditor}
                 onOpenProject={(path) => setProjectDialog({ path })}
                 terminalMenuAt={terminalMenuAt}
