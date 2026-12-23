@@ -36,8 +36,7 @@ export function useDownloadNotifications(
     pending = useRef(new Map()),
     queue = useRef(Promise.resolve());
   useEffect(() => {
-    // A manual save from the desktop panel settles the same download that
-    // would otherwise prompt when the user returns to the browser.
+    // A manual save also settles any pending automatic browser dialog.
     const saved = ({ detail }) => {
       if (!detail?.id || !detail.path) return;
       pending.current.delete(detail.id);
@@ -67,21 +66,21 @@ export function useDownloadNotifications(
         if (item.state === "downloading")
           onStatus(`正在下载“${item.name}”，可在工具栏的“下载”中查看`);
         if (item.state === "saved")
-          onStatus(`“${item.name}”已保存到下载暂存目录`);
+          onStatus(`“${item.name}”已下载，在工具栏的“下载”中打开或另存为`);
       }
       if (item.openError && prior?.openError !== item.openError && (prior || observed.current.has(item.id)))
         onStatus(`“${item.name}”${item.openError}`);
       if (
+        // Desktop exports have their own persistent toolbar action. Never
+        // steal focus later when the user opens an unrelated browser tab.
+        item.target !== "desktop" &&
         nativeAvailable() &&
         !uploading &&
         canPrompt &&
         observed.current.has(item.id) &&
         !prompted.current.has(item.id) &&
         !pending.current.has(item.id) &&
-        (item.state === "saved" ||
-          (item.target !== "desktop" &&
-            item.state === "failed" &&
-            item.retryable))
+        (item.state === "saved" || (item.state === "failed" && item.retryable))
       ) {
         pending.current.set(item.id, item);
         queue.current = queue.current
@@ -279,6 +278,16 @@ export function BrowserDownloads({
     [retrying, setRetrying] = useState("");
   const [saved, setSaved] = useState([]);
   const savedRequest = useRef(0);
+  const viewed = useRef(new Set());
+  const mountedAt = useRef(Date.now());
+  useEffect(() => {
+    for (const item of downloads) {
+      if (item.state !== "saved") viewed.current.delete(item.id);
+      else if (open) viewed.current.add(item.id);
+    }
+  }, [downloads, open]);
+  const fresh = desktop && !open && downloads.some(item => item.state === "saved" &&
+    !viewed.current.has(item.id) && Date.parse(item.startedAt) >= mountedAt.current);
   useLayoutEffect(() => {
     if (!open) return;
     const content = panel.current;
@@ -385,11 +394,12 @@ export function BrowserDownloads({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        title={failed ? "有下载需要处理，点击查看" : "下载文件"}
+        title={failed ? "有下载需要处理，点击查看" : fresh ? "新下载已完成，点击打开或另存为" : "下载文件"}
         onClick={() => setOpen((value) => !value)}
       >
         <ArrowDownToLine size={16} />
         {failed && !menu && <span className="browser-download-warning" aria-hidden="true" />}
+        {fresh && !failed && <span className="browser-download-warning download-complete" aria-hidden="true" />}
         {(menu || desktop) && <span>下载</span>}
       </button>
       {open &&

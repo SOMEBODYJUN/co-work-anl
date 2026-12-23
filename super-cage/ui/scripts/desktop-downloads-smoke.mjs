@@ -64,10 +64,13 @@ try {
     startedAt: new Date(Date.now() + 5).toISOString(), path: "/Users/test/Cage/Downloads/桌面视频.mp4" };
   saved = [{ id, name: item.name, path: item.path }];
   downloads = [item];
-  await waitFor(() => calls.some((call) => call.action === "saveBrowserDownload"));
+  await page.waitForFunction(() => window.testDownloadMessages.some(text => text.includes("桌面视频.mp4")));
+  assert.equal(calls.length, 0, "a desktop export must not open an automatic browser dialog");
   await page.getByRole("button", { name: "浏览器下载", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "下载文件" });
   await dialog.getByText(item.path, { exact: true }).waitFor();
+  await dialog.getByRole("button", { name: "另存为…", exact: true }).click();
+  await waitFor(() => calls.some(call => call.action === "saveBrowserDownload"));
   await dialog.getByRole("button", { name: "在文件夹中显示", exact: true }).click();
   await waitFor(() => calls.some((call) => call.action === "browserDownloadAction" && call.id === id));
   await page.reload();
@@ -104,6 +107,8 @@ try {
   const staged = { ...item, id: manualID, name: "报告.pdf", path: "/Users/test/Cage/Downloads/报告.pdf",
     startedAt: new Date().toISOString() };
   downloads = [staged];
+  await page.getByTitle("新下载已完成，点击打开或另存为", { exact: true }).waitFor();
+  assert.equal(calls.filter(call => call.id === manualID).length, 0);
   holdRead = true;
   await trigger.click();
   await waitFor(() => pendingRead);
