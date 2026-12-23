@@ -52,6 +52,7 @@ import {
   focusTab,
   splitTab,
   projectName,
+  projectTabContext,
   projectGroups,
   tabName,
 } from "./workspace-state.mjs";
@@ -2142,7 +2143,11 @@ function App() {
   }));
   const displayTabs = orderedTabs(tabs, metadata).map((tab) => {
     const source = sourceOf(tab);
-    if (source) return { ...tab, title: projectName(source.workspace, groups) + " · " + (tab.title || "本地预览") };
+    if (tab.kind === "editor" && tab.workspace) return { ...tab, ...projectTabContext(tab.workspace, groups) };
+    if (source) {
+      const context = projectTabContext(source.workspace, groups);
+      return { ...tab, ...context, title: context.projectLabel + " · " + (tab.title || "本地预览") };
+    }
     const agentSpec = tab.agent_id ? agentCatalog.byId.get(tab.agent_id)?.spec : null;
     const isT3 = tab.kind !== "terminal" && isT3CodeTab(tab, t3code);
     const isMP = tab.kind !== "terminal" && !isT3 && isMagpieTab(tab, magpie);

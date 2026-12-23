@@ -29,24 +29,70 @@ export function rememberClientProjectName(share) {
 }
 
 export function projectGroups(status) {
-  return status?.project_groups || (status?.projects || []).map(path => ({ workspace: path, name: projectName(path), folders: [path] }));
+  const groups = status?.project_groups || (status?.projects || []).map(path => ({ workspace: path, name: projectName(path), folders: [path] }));
+  // Keep the saved group name intact for editing. Only collisions need a
+  // path qualifier. Include as little of the host path as distinguishes them.
+  const names = new Map();
+  for (const group of groups) {
+    const name = clientMount.test(group.workspace) ? projectName(group.workspace) : group.name || projectName(group.workspace);
+    const peers = names.get(name) || [];
+    peers.push(group);
+    names.set(name, peers);
+  }
+  const labels = new Map();
+  for (const [name, peers] of names) {
+    if (peers.length < 2) continue;
+    const paths = peers.map(({ workspace }) => {
+      if (clientMount.test(workspace)) return [];
+      const parts = workspace.split(/[\\/]/).filter(Boolean);
+      if (parts.at(-1) === name) parts.pop();
+      return parts;
+    });
+    paths.forEach((parts, i) => {
+      let suffix;
+      for (let n = 1; n <= parts.length; n++) {
+        const candidate = parts.slice(-n).join("/");
+        if (paths.every((path, j) => i === j || path.slice(-n).join("/") !== candidate)) {
+          suffix = candidate;
+          break;
+        }
+      }
+      labels.set(peers[i], name + " · " + (suffix || (i + 1)));
+    });
+  }
+  return labels.size ? groups.map(group => labels.has(group) ? { ...group, displayName: labels.get(group) } : group) : groups;
 }
 
 export function projectName(path, groups = []) {
+  const group = groups.find(item => item.workspace === path || item.folders.includes(path));
+  if (group?.displayName) return group.displayName;
   if (clientMount.test(path)) {
     try { return sessionStorage.getItem(path) || "本机共享项目"; }
     catch { return "本机共享项目"; }
   }
-  const group = groups.find(item => item.workspace === path || item.folders.includes(path));
-  if (group?.name) return group.name;
-  return folderName(path) || "新项目";
+  return group?.name || folderName(path) || "新项目";
+}
+
+export function projectTabContext(path, groups) {
+  const name = projectName(path, groups);
+  const folder = projectName(path);
+  const group = groups.find(item => item.folders.includes(path));
+  return {
+    projectLabel: group && group.workspace !== path && name !== folder ? name + " / " + folder : name,
+    projectPath: clientMount.test(path) ? "" : path,
+  };
+}
+
+export function tabMatches(tab, saved, query) {
+  return [tabName(tab, saved), tab.projectLabel, tab.projectPath, tab.url]
+    .filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase());
 }
 
 export function tabName(tab, saved, project) {
   return (tab.incognito ? "无痕 · " : "") + (
     saved[tab.id]?.title ||
     (tab.kind === "editor"
-      ? `文件 · ${tab.workspace ? projectName(tab.workspace) : project}`
+      ? `文件 · ${tab.projectLabel || (tab.workspace ? projectName(tab.workspace) : project)}`
       : tab.title) ||
     "新标签页"
   );

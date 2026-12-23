@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { EarlierPartsDialog } from "./earlier-parts-dialog";
-import { tabName } from "./workspace-state.mjs";
+import { tabMatches, tabName } from "./workspace-state.mjs";
 import { ProviderMark } from "./provider-mark";
 import { AgentIcon, harnessMarkId } from "./agent-icon";
 import { api } from "./api";
@@ -128,11 +128,7 @@ export function WorkspaceTabs({
   const tabWidth = (id) =>
     id === active ? activeWidth : Math.min(220, otherWidth);
   const scrolls = minTab > 0 && tabs.length * (minTab + gap) - gap > width;
-  const matchingTabs = tabs.filter((tab) =>
-    `${tabName(tab, saved)} ${tab.url || ""}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
+  const matchingTabs = tabs.filter(tab => tabMatches(tab, saved, query));
   const firstFocusable = tabs.findIndex(tab => tab.historySession
     ? !busy && openingSession !== tab.cli_session_id && !tab.sessionRunningElsewhere
     : ready || tab.kind === "terminal");
@@ -418,6 +414,9 @@ export function WorkspaceTabs({
       >
         {tabs.map((tab, index) => {
           const title = tabName(tab, saved);
+          const description = tab.projectLabel
+            ? [title, !title.includes(tab.projectLabel) && tab.projectLabel, tab.projectPath].filter(Boolean).join("\n")
+            : tab.url && title + "\n" + tab.url;
           const opening = Boolean(openingSession) && openingSession === tab.cli_session_id;
           const runningElsewhere = tab.sessionRunningElsewhere;
           const runningNotice = tab.sessionClaudeDesktop
@@ -479,7 +478,7 @@ export function WorkspaceTabs({
                     : -1
                 }
                 disabled={tab.historySession ? busy || opening || runningElsewhere : !ready && tab.kind !== "terminal"}
-                title={runningElsewhere ? `${title}\n${runningNotice}` : ownerChip ? `${title}\n${ownerChip.tooltip}` : tab.url ? `${title}\n${tab.url}` : [title, tab.claudeAccountNumber && `账号 ${tab.claudeAccountNumber}`, tab.claudeLabel].filter(Boolean).join(" · ")}
+                title={runningElsewhere ? `${title}\n${runningNotice}` : ownerChip ? `${title}\n${ownerChip.tooltip}` : description || [title, tab.claudeAccountNumber && `账号 ${tab.claudeAccountNumber}`, tab.claudeLabel].filter(Boolean).join(" · ")}
                 onClick={() => onSelect(tab.id)}
                 onContextMenu={(event) => showMenu(tab, event)}
                 onKeyDown={(event) => {
@@ -603,7 +602,7 @@ export function WorkspaceTabs({
                   {matchingTabs.map((tab) => (
                     <button
                       key={tab.id}
-                      title={tab.url}
+                      title={tab.projectPath || tab.projectLabel || tab.url}
                       onClick={() => {
                         setAllOpen(false);
                         onSelect(tab.id);

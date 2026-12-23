@@ -49,6 +49,31 @@ try {
       await page.getByRole("menuitem", { name: /^Codex (会话|终端)$/ }).waitFor();
       await page.keyboard.press("Escape");
       assert.equal(await page.locator(":focus").getAttribute("title"), projectB);
+      if (platform === "windows") {
+        const groups = [{ workspace: "C:\\沪\\报价", name: "上海" }, { workspace: "D:\\粤\\报价", name: "广州" }];
+        state.status.project_groups = groups.map(g => ({ ...g, folders: [g.workspace] }));
+        state.status.projects = groups.map(g => g.workspace);
+        state.status.workspace = state.settings.workspace = groups[0].workspace;
+        state.tabs = [];
+        state.terminals = [];
+        await page.reload();
+        const expand = page.getByRole("button", { name: "展开侧栏", exact: true }).first();
+        await expand.click();
+        for (const {name, workspace} of groups) {
+          await page.getByRole("button", { name: "打开 " + name + " 的编辑器" }).click();
+          await page.getByRole("tab", { name: "文件 · " + name, exact: true }).waitFor();
+          assert.equal(state.tabs.at(-1).workspace, workspace);
+        }
+        await page.getByRole("button", { name: "搜索标签页" }).click();
+        const input = page.getByLabel("搜索已打开的标签页");
+        const results = page.locator(".all-tabs-results button");
+        for (const [query, count] of [["上海", 1], ["广州", 1], ["报价", 2], ["沪", 1]]) {
+          await input.fill(query);
+          assert.equal(await results.count(), count);
+        }
+        await results.first().click();
+        await page.getByRole("tab", { name: "文件 · 上海", selected: true }).waitFor();
+      }
       assert.deepEqual(errors, []);
       console.log(`PASS ${platform}: 项目入口、标题栏和收起侧栏后的快捷键`);
     } finally {
