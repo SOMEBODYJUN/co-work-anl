@@ -14,6 +14,7 @@ const { browser, page, errors } = await createWorkbench({
       window.tracks = [];
       Object.defineProperty(navigator, "mediaDevices", { value: {
         async getUserMedia() {
+          if (window.denyMicrophone) throw new DOMException("Permission denied", "NotAllowedError");
           const audio = new AudioContext({ sampleRate: 48000 });
           const tone = audio.createOscillator(), target = audio.createMediaStreamDestination();
           tone.connect(target);
@@ -40,6 +41,10 @@ const wait = async condition => {
   assert.ok(condition(), "microphone state did not settle");
 };
 const button = name => page.getByRole("button", { name, exact: true });
+const setVisible = visible => page.evaluate(value => {
+  window.cageWindowVisible = value;
+  window.dispatchEvent(new Event("cage-window-visibility"));
+}, visible);
 const start = async () => {
   const count = connections.length;
   await button("开启麦克风").click();
@@ -56,22 +61,37 @@ page.setDefaultTimeout(8000);
 try {
   await button("开启麦克风").waitFor();
   assert.equal(await page.evaluate(() => window.tracks.length), 0);
+  await page.evaluate(() => { window.denyMicrophone = true; });
+  await button("开启麦克风").click();
+  await page.getByText(/麦克风权限未授予.*Windows/).waitFor();
+  assert.equal(connections.length, 0);
+  assert.equal(await page.evaluate(() => window.tracks.length), 0);
+  await page.evaluate(() => { window.denyMicrophone = false; });
   const pending = await start();
   await button("取消开启麦克风").click();
   await stopped(pending);
   assert.deepEqual(pending.frames, []);
-  for (const action of ["deactivate", "button"]) {
+  for (const action of ["deactivate", "minimize", "button"]) {
     const current = await start();
     assert.deepEqual(current.frames, []);
     current.socket.send(JSON.stringify({ format: "s16le", sample_rate: 48000, channels: 1, kind: "microphone" }));
     await button("关闭麦克风").waitFor();
     await wait(() => current.frames.some(data => Buffer.isBuffer(data) && data.length === 8192 && data.some(x => x !== 0)));
     if (action === "deactivate") await page.evaluate(() => window.dispatchEvent(new Event("cage-window-deactivated")));
+    else if (action === "minimize") await setVisible(false);
     else await button("关闭麦克风").click();
     await stopped(current);
+    if (action === "minimize") {
+      const count = connections.length;
+      // The DOM remains visible in this host-only minimize fixture.
+      await button("开启麦克风").click();
+      await setVisible(true);
+      await button("开启麦克风").waitFor();
+      assert.equal(connections.length, count, "restoring the window must not start another capture");
+    }
   }
   assert.deepEqual(errors, []);
-  console.log("PASS: generated audio stays local until ready, cancellation, window deactivation, retry and manual stop release the device");
+  console.log("PASS: microphone permission denial, retry, no audio before handshake, cancellation, deactivation, minimize, restore and manual stop");
 } catch (error) {
   console.error({ errors, panel: await page.getByRole("contentinfo").innerText().catch(() => "") });
   throw error;

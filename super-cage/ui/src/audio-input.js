@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getClientContext, runtimeSocketURL } from "./client-context.mjs";
+import { isWindowVisible, subscribeWindowVisibility } from "./window-visibility.js";
 
 const SAMPLE_RATE = 48_000;
 
@@ -103,7 +104,7 @@ export class AudioInput {
       if (generation === this.generation) {
         this.stop();
         this.onState("error");
-        this.onError(error?.name === "NotAllowedError" ? "麦克风权限未授予，请点击开启并允许本窗口使用麦克风" : "麦克风未能启动，请检查 Windows 输入设备");
+        this.onError(error?.name === "NotAllowedError" ? "麦克风权限未授予，请在 Windows 麦克风隐私设置中允许桌面应用访问后重试" : "麦克风未能启动，请检查 Windows 输入设备");
       }
     }
   }
@@ -132,13 +133,13 @@ export function useAudioInput(enabled) {
       if (value.active || value.starting) value.stop("已离开工作台，麦克风已关闭");
     };
     // WebView loses DOM focus when the native IME activates. Only a real
-    // host window deactivation or hidden document should stop dictation.
-    const hidden = () => { if (document.visibilityState === "hidden") interrupted(); };
+    // host window deactivation or hidden window should stop dictation.
+    // A minimized WebView can still report a visible document.
+    const unsubscribe = subscribeWindowVisibility(() => { if (!isWindowVisible()) interrupted(); });
     window.addEventListener("cage-window-deactivated", interrupted);
     window.addEventListener("pagehide", interrupted);
-    document.addEventListener("visibilitychange", hidden);
     return () => {
-      document.removeEventListener("visibilitychange", hidden);
+      unsubscribe();
       window.removeEventListener("cage-window-deactivated", interrupted);
       window.removeEventListener("pagehide", interrupted);
       value.close();
@@ -146,7 +147,7 @@ export function useAudioInput(enabled) {
     };
   }, []);
   useEffect(() => { if (!enabled) input.current?.stop(); }, [enabled]);
-  const start = () => { if (enabled && document.visibilityState !== "hidden") return input.current?.start(); };
+  const start = () => { if (enabled && isWindowVisible()) return input.current?.start(); };
   const stop = () => input.current?.stop();
   const toggle = () => input.current?.active || input.current?.starting ? stop() : start();
   return { enabled, state, error, active: state === "active", start, stop, toggle };
