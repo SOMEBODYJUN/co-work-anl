@@ -20,6 +20,7 @@ export function installRemoteInput(
   const listeners = [],
     handled = new Set(),
     physical = new Set(),
+    pressed = new Set(),
     remote = new Map();
   let lastText = "",
     copyRequested = false,
@@ -340,12 +341,14 @@ export function installRemoteInput(
   });
   on(target, "blur", () => {
     if (nativeOwned) return;
+    releaseHeldKeys();
     if (composing && compositionSession) queueComposition({ mode: "cancel", text: "", selectionStart: 0, selectionEnd: 0 });
     resetComposition();
   });
   on(document, "focusin", (event) => {
     if (container.contains(event.target)) return;
     focusRevision++;
+    releaseHeldKeys();
     cancelCopy();
     if (nativeOwner) deactivateNative();
   });
@@ -353,6 +356,7 @@ export function installRemoteInput(
     focusHandoff = null;
     if (!container.contains(event.target)) {
       focusRevision++;
+      releaseHeldKeys();
       cancelCopy();
       if (nativeOwner) deactivateNative();
     }
@@ -557,12 +561,19 @@ export function installRemoteInput(
     for (const [code, keysym] of remote) transport.sendKey(keysym, code, false);
     remote.clear();
     physical.clear();
+    pressed.clear();
     handled.clear();
   };
   const releaseKeys = () => {
     release();
     // Reset the display keyboard too: it tracks keys sent directly by noVNC.
     transport.setKeyboardTarget(target);
+  };
+  // noVNC watches window blur, but the workbench and guest share a
+  // window. A key released in the address bar never reaches its textarea.
+  // Ungrab before a tab click can route repeats to the next document.
+  const releaseHeldKeys = () => {
+    if (pressed.size || remote.size || physical.size) releaseKeys();
   };
   const interrupt = () => {
     // A WebView may keep its focused DOM element when its host deactivates.
@@ -629,6 +640,12 @@ export function installRemoteInput(
         key = malformedCommandLetter
           ? code[3].toLowerCase()
           : event.key.toLowerCase();
+      if (event.repeat && !pressed.has(code)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      pressed.add(code);
       if (["Shift", "Control", "Alt", "Meta"].includes(event.key)) physical.add(code);
       else if (!["AltGraph", "Unidentified"].includes(event.key)) chordAlt(event);
       if (event.key === "Shift") {
@@ -754,6 +771,7 @@ export function installRemoteInput(
         event.stopImmediatePropagation();
       }
       physical.delete(code);
+      pressed.delete(code);
       if (remote.has(code)) {
         transport.sendKey(remote.get(code), code, false);
         remote.delete(code);
@@ -811,6 +829,7 @@ export function installRemoteInput(
     readAndPaste,
     paste,
     releaseKeys,
+    releaseHeldKeys,
     suspend,
     text: () => lastText,
     edit(action) {

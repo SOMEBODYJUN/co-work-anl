@@ -2,6 +2,7 @@
 // Guest endpoints are controlled fixtures. No external account or device.
 await import("./project-actions-smoke.mjs");
 await import("./terminal-preview-smoke.mjs");
+await import("./preview-input-smoke.mjs");
 await import("./terminal-files-smoke.mjs");
 await import("./terminal-suspend-smoke.mjs");
 await import("./terminal-resume-smoke.mjs");

@@ -69,6 +69,7 @@ export const RemoteView = forwardRef(function RemoteView(
     [sizeError, setSizeError] = useState(false);
   useEffect(() => { displayResize.current?.update(); }, [zoom]);
   useEffect(() => { input.current?.cancelCopy(); }, [copyScope]);
+  useLayoutEffect(() => { input.current?.releaseHeldKeys(); }, [tabId]);
   useLayoutEffect(() => {
     if (!focused) input.current?.suspend();
   }, [focused]);
