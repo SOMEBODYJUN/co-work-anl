@@ -21,7 +21,7 @@ export const ExpandPane = ({ onClick }) => <button className="icon-button expand
   aria-label="退出分屏" title="在整个工作区显示此页" onClick={onClick}><Maximize2 size={14} /></button>;
 
 export function TerminalHeader({ tab, contentWorkspace, project, metadata, terminalDetail, terminalDetailHint,
-  onHome, busy, onClose, sidebarButton, exitButton, location, triggerRef, menu }) {
+  onHome, busy, onClose, sidebarButton, exitButton, receipts, location, triggerRef, menu }) {
   return <header className="chrome terminal-chrome">
     <div className="content-heading">
       {sidebarButton}
@@ -59,6 +59,7 @@ export function TerminalHeader({ tab, contentWorkspace, project, metadata, termi
         )}
       </div>
       <div className="heading-actions">
+        {receipts}
         {tab && (
           <button
             className="icon-button"

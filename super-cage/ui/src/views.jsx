@@ -383,6 +383,7 @@ export function TerminalView({
   agentOAuthDomains = [],
   onStatus,
   onOpenBrowserLink,
+  onFilesReceived,
   onControls,
   onAccountChanged,
   onLoginTab,
@@ -426,6 +427,8 @@ export function TerminalView({
   outputRef.current = onOutput;
   const codexLoginRef = useRef(onCodexDeviceLogin);
   codexLoginRef.current = onCodexDeviceLogin;
+  const filesReceived = useRef(onFilesReceived);
+  filesReceived.current = onFilesReceived;
   const browserLinkRef = useRef(onOpenBrowserLink);
   browserLinkRef.current = onOpenBrowserLink;
   const agentOptsRef = useRef(null);
@@ -873,7 +876,7 @@ export function TerminalView({
     const connection = getClientContext().connection_id;
     const alive = () => !disposed && !ended && !closedRef.current && getClientContext().connection_id === connection;
     const canPaste = revision => alive() && visibleRef.current && focusedRef.current && isOpen() &&
-      revision === focusRevision.current;
+      revision === focusRevision.current && !document.querySelector('[aria-modal="true"]');
     // Keep batches and partial receipts on their original terminal. Changing
     // focus may delay inserting paths, but must never interrupt staging.
     const batches = new Map();
@@ -890,6 +893,7 @@ export function TerminalView({
         if (!batch.ready) {
           await sendFiles(batch.content, "terminal", batch.id, { valid: alive, terminalBatch: batch });
           batch.ready = true;
+          if (alive()) filesReceived.current?.(batch.paths, batch.content.files);
         }
         if (!canPaste(revision)) throw new Error("文件已传好，请在原终端插入路径");
         await paste(shellFilePaths(batch.paths));

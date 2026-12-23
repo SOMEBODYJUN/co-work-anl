@@ -28,6 +28,7 @@ import { useCLISessions, sessionsChanged, SessionListView, useSessionSnapshot } 
 import { archiveCopy, codexMenuLabel, codexSessionAccountLabel, codexSessionAction, isCodexSession, isCodexTab, READONLY_REASONS } from "./session-provider.mjs";
 import { CodexOpening, CodexTerminalActions, CodexTerminalDetail, codexOutputArrived } from "./codex-terminal-header";
 import { NetworkStatusButton } from "./network-explanation";
+import { ReceiptButton, useTerminalReceipts } from "./terminal-receipts";
 import { TerminalMenu } from "./terminal-menu";
 import { InitializationGate } from "./initialization";
 import { CodexAccountsPanel, useCodexAccounts } from "./codex-accounts";
@@ -486,6 +487,7 @@ function App() {
     const links = readLocal(previewKey, {});
     return links && typeof links === "object" && !Array.isArray(links) ? links : {};
   });
+  const receipts = useTerminalReceipts(tabs);
   const previousPreviewTabs = useRef(tabs);
   useEffect(() => {
     const previous = previousPreviewTabs.current;
@@ -2279,6 +2281,7 @@ function App() {
     return <TerminalHeader tab={tab} project={projectName(path, groups)} metadata={metadata}
       contentWorkspace={path} terminalDetail={codexBound ? <CodexTerminalDetail store={sessionList} tab={tab}
         label={codexTerminalLabel(tab, codexProfiles.accounts)} /> : detail} terminalDetailHint={detail}
+      receipts={tab && <ReceiptButton key={tab.id} entries={receipts.forTab(tab)} clear={() => receipts.clear(tab)} />}
       busy={busy} onHome={goHome}
       sidebarButton={sidebarButton(paneSide(tab?.id))} exitButton={codexBound ? <>
         <CodexTerminalActions store={sessionList} tab={tab} pinned={Boolean(metadata[tab.id]?.pinned)} busy={busy}
@@ -2818,6 +2821,7 @@ function App() {
                           ? url => openCodexDeviceLogin(tab.id, url) : undefined}
                         onLoginTab={({ id }, focus) => showLoginTab(tab.id, id, focus)}
                         onOpenBrowserLink={url => openTerminalLink(tab, url)}
+                        onFilesReceived={(paths, files) => receipts.add(tab, paths, files)}
                         onControls={(control) =>
                           control
                             ? terminalControls.current.set(tab.id, control)

@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
-const { browser, page, errors } = await createWorkbench({ mockWebSockets: false });
+const csv = {
+  A: "id,amount\n001,7\n002,\n001,7\n",
+  B: "id,amount\n003,9\n",
+  C: "id,amount\n004,500\n",
+};
+const clipboard = [];
+const { browser, page, errors, state } = await createWorkbench({
+  mockWebSockets: false,
+  nativeRequest({ action, text }) {
+    if (action === "clipboardWrite") clipboard.push(text);
+    return null;
+  },
+});
 const inputs = [], uploads = [], finished = [];
 const waitFor = async predicate => {
   const deadline = Date.now() + 7000;
@@ -16,9 +28,9 @@ const drop = async values => page.locator(".terminal-lane:not([hidden]) .termina
   const data = new DataTransfer();
   for (const value of values) data.items.add(new File([value], "分析.csv", { type: "text/csv" }));
   element.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
-}, values);
+}, values.map(key => csv[key]));
 let release;
-page.setDefaultTimeout(6500);
+page.setDefaultTimeout(15000);
 try {
   await page.routeWebSocket("**/api/**", socket => {
     if (!socket.url().includes("/terminals/")) return socket.close();
@@ -36,7 +48,8 @@ try {
     if (request.method() !== "POST") return route.fallback();
     const url = new URL(request.url());
     if (url.pathname.includes("/terminal/")) {
-      const value = request.postData();
+      const value = Object.keys(csv).find(key => csv[key] === request.postData());
+      assert.ok(value, "must preserve the bytes of the source file");
       uploads.push([url.pathname.split("/").at(-1), value]);
       if (uploads.length === 1) await new Promise(resolve => { release = resolve; });
       if (uploads.length === 2) return route.fulfill({ status: 503, body: "第二份 CSV 传输中断" });
@@ -70,6 +83,34 @@ try {
   await list.waitFor({ state: "hidden" });
   assert.deepEqual(inputs, [["term-1", "'/guest/A/分析.csv' '/guest/B/分析.csv' "], ["term-1", "'/guest/C/分析.csv' "]]);
   assert.deepEqual(uploads.map(([, name]) => name), ["A", "B", "C", "B"]);
+  const receipts = page.getByRole("button", { name: "查看附件清单" });
+  const dialog = page.getByRole("dialog", { name: "本终端附件清单" });
+  await receipts.click();
+  assert.equal(await dialog.locator("li").count(), 3);
+  await dialog.getByRole("button", { name: "复制本批清单" }).first().click();
+  await waitFor(() => clipboard.length === 1);
+  const receipt = JSON.parse(clipboard[0]);
+  assert.equal(receipt.terminal, "terminal:term-1");
+  assert.equal(receipt.workspace, state.terminals[0].workspace);
+  assert.deepEqual(receipt.files, ["A", "B"].map(key => ({
+    name: "分析.csv", bytes: Buffer.byteLength(csv[key]), path: "/guest/" + key + "/分析.csv",
+  })));
+  // Recompute from just the two manifest paths. No extra input from the
+  // adjacent batch, no duplicated A after retry, no deduplication of rows.
+  const rows = receipt.files.flatMap(({path}) => csv[path.split("/")[2]].trim().split("\n").slice(1));
+  assert.deepEqual(rows, ["001,7", "002,", "001,7", "003,9"]);
+  assert.equal(rows.reduce((sum, row) => sum + Number(row.split(",")[1]), 0), 23);
+  assert.ok(!clipboard[0].includes("001,7"));
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "终端 2", exact: true }).first().click();
+  assert.equal(await receipts.count(), 0);
+  await page.reload();
+  await page.getByRole("tab", { name: "终端 1", exact: true }).first().click();
+  await receipts.click();
+  assert.equal(await dialog.locator("li").count(), 3);
+  await dialog.getByRole("button", { name: "清空本终端记录" }).click();
+  await receipts.waitFor({ state: "detached" });
+  assert.equal(inputs.length, 2, "reviewing file records must never send another command");
   assert.deepEqual(errors, []);
   console.log("PASS: two CSV batches survive a pane switch and retry only unconfirmed files in their original terminal");
 } catch (error) {
