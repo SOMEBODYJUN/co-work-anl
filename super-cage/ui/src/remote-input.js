@@ -65,8 +65,8 @@ export function installRemoteInput(
   // A pending transfer must not become valid again after leaving a pane
   // and returning to it while the host is still reading the clipboard.
   const captureFocus = () => {
-    const revision = focusRevision;
-    return () => !disposed && isActive() && revision === focusRevision;
+    const revision = focusRevision, id = getTargetId();
+    return () => !disposed && isActive() && revision === focusRevision && id === getTargetId();
   };
   const macGuest = () => ["darwin", "macos"].includes(guestPlatform());
   const windowsGuest = () => ["windows", "windows-11"].includes(guestPlatform());
@@ -256,8 +256,9 @@ export function installRemoteInput(
     if (disposed || !isActive() || !text) return;
     // X0tigervnc cannot map arbitrary Unicode to its finite X11 keycode pool.
     // The browser inserts committed text directly, without clipboard mutation.
-    insertText(text, nativeOwned ? nativeContext : "", captureFocus()).catch(() => {
-      if (!disposed) onStatus("文字输入未完成，请重新连接画面后重试");
+    const valid = captureFocus();
+    insertText(text, nativeOwned ? nativeContext : "", valid).catch(() => {
+      if (!disposed) onStatus(valid() ? "文字输入未完成，请重新点击输入框后重试" : "输入位置已切换，请核对原输入框中的文字");
     });
   };
   const queueComposition = (value) => {
@@ -343,18 +344,22 @@ export function installRemoteInput(
     resetComposition();
   });
   on(document, "focusin", (event) => {
-    if (!container.contains(event.target)) cancelCopy();
-    if (nativeOwner && !container.contains(event.target)) deactivateNative();
+    if (container.contains(event.target)) return;
+    focusRevision++;
+    cancelCopy();
+    if (nativeOwner) deactivateNative();
   });
   on(document, "pointerdown", (event) => {
     focusHandoff = null;
     if (!container.contains(event.target)) {
+      focusRevision++;
       cancelCopy();
       if (nativeOwner) deactivateNative();
     }
   }, true);
   on(document, "visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+      focusRevision++;
       focusHandoff = null;
       releaseKeys();
       if (nativeOwner) deactivateNative();
@@ -502,7 +507,7 @@ export function installRemoteInput(
       },
     );
   };
-  const receive = (content, preparation = preparePaste?.()) => {
+  const receive = (content, preparation = preparePaste?.(captureFocus())) => {
     if (disposed || !isActive()) { preparation?.dispose(); return; }
     pending++;
     say("正在传递剪贴板内容…");
@@ -528,13 +533,14 @@ export function installRemoteInput(
   const readAndPaste = () => {
     if (disposed || !isActive()) return;
     if (sharedClipboard()) {
-      const id = getTargetId();
+      const valid = captureFocus();
       say("正在粘贴…");
       return transport.runKeyAction(async sendKey => {
         const before = await caretRect?.();
+        if (!valid()) throw new Error("粘贴位置已切换，请回到原输入位置重试");
         await window.cageSyncClipboard();
         const after = await caretRect?.();
-        if (disposed || !isActive() || id !== getTargetId() ||
+        if (!valid() ||
             (before?.available && (!after?.available || before.context !== after.context))) {
           throw new Error("粘贴位置已切换，请回到原输入位置重试");
         }
@@ -542,7 +548,7 @@ export function installRemoteInput(
         say("已粘贴");
       }).catch(error => say(error.message || "剪贴板尚未同步，请重新复制后重试"));
     }
-    const preparation = preparePaste?.();
+    const preparation = preparePaste?.(captureFocus());
     return receive(readClipboardContent(), preparation);
   };
   on(transport.events, "clipboard", async (event) => {
@@ -579,6 +585,7 @@ export function installRemoteInput(
   };
   on(window, "cage-input-interrupted", () => { focusHandoff = null; });
   on(window, "cage-window-deactivated", () => {
+    focusRevision++;
     focusHandoff = null;
     releaseKeys();
     if (nativeOwner) deactivateNative();
@@ -776,7 +783,7 @@ export function installRemoteInput(
       event.stopImmediatePropagation();
       const files = transferFiles(event.clipboardData);
       if (files.length === 1 && files[0].type.startsWith("image/")) {
-        const preparation = preparePaste?.();
+        const preparation = preparePaste?.(captureFocus());
         receive(imagePayload(files[0]), preparation);
       } else if (files.length) {
         receive({ files, kind: "paste" });

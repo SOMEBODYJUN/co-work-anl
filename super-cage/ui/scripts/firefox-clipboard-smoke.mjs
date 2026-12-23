@@ -19,6 +19,7 @@ let startCount = 0;
 const starting = Promise.withResolvers();
 const { browser, page, state, errors } = await createWorkbench({
   url: display.url, mockWebSockets: false,
+  clientContext: { mode: "local", connection_id: "local", client_platform: "windows", server_platform: "windows" },
   nativeRequest: request => {
     if (request.action === "clipboardRevision") return 1;
     if (request.action === "clipboardSyncRead") return { text: "other desktop clipboard", revision: 1 };
@@ -229,6 +230,46 @@ try {
   };
   await typeInto(gptCanvas, "g", chatgptPath, firefoxPath);
   await typeInto(firefoxCanvas, "f", firefoxPath, chatgptPath);
+  // Repeat Windows host dictation on the real standalone Firefox transport.
+  const speech = "听写：下一轮跑游戏测试。";
+  const count = display.stats.pastedTexts.length;
+  for (let n = 0; n < 2; n++) {
+    await page.keyboard.press("AltLeft");
+    await page.keyboard.insertText(speech);
+  }
+  await until(() => display.stats.pastedTexts.length === count + 2);
+  assert.deepEqual(display.stats.pastedTexts.slice(count), [speech, speech]);
+  assert.ok(!display.stats.keysByPath[firefoxPath].some(key => key.symbol === 0xffe9));
+  await focusIn("#desktop-panel-firefox .remote-view");
+
+  // An IME begin can complete after the user has moved from one pane to
+  // another and back. Reject the stale commit even though the pane is active.
+  const release = Promise.withResolvers();
+  const messages = [];
+  await page.route("**/api/input", async route => {
+    const value = route.request().postDataJSON();
+    if (value.mode !== "status") messages.push(value);
+    if (value.mode === "begin") {
+      await release.promise;
+    }
+    return route.fulfill({ json: { available: true, context: "a".repeat(32), rect: [10, 20, 1, 24] } }).catch(() => {});
+  });
+  await gptCanvas.click({ position: { x: 50, y: 50 } });
+  await focusIn("#desktop-panel-chatgpt .remote-view");
+  await page.keyboard.insertText("旧位置听写");
+  await until(() => messages.some(item => item.mode === "begin"));
+  await firefoxCanvas.click({ position: { x: 60, y: 60 } });
+  await focusIn("#desktop-panel-firefox .remote-view");
+  await gptCanvas.click({ position: { x: 80, y: 70 } });
+  await focusIn("#desktop-panel-chatgpt .remote-view");
+  release.resolve();
+  await until(() => messages.length >= 2);
+  assert.deepEqual(messages.map(item => item.mode), ["begin", "cancel"]);
+  assert.equal(messages[0].session, messages[1].session);
+  await page.keyboard.insertText("新位置听写");
+  await until(() => messages.some(item => item.mode === "commit"));
+  assert.deepEqual(messages.filter(item => item.mode === "commit").map(item => item.text), ["新位置听写"]);
+  await firefoxCanvas.click({ position: { x: 40, y: 40 } });
   const divider = split.getByRole("separator");
   const previousWidth = (await desktop.boundingBox()).width;
   await divider.focus();
@@ -242,7 +283,7 @@ try {
   assert.ok((await desktop.boundingBox()).width > previousWidth, "returning to split must retain the divider position");
   assert.deepEqual(paths.map(path => display.stats.paths[path]), originalConnections);
   assert.deepEqual(errors, []);
-  console.log("PASS: Firefox startup and clipboard, concurrent browser panes, independent keyboard focus, and Firefox framebuffer resize");
+  console.log("PASS: Firefox startup and clipboard, concurrent panes, Alt dictation, interrupted input, independent keyboard focus and Firefox resize");
 } finally {
   starting.resolve();
   statusDelay?.resolve();
