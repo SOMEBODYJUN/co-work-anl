@@ -5,6 +5,7 @@ import asyncio
 from contextlib import suppress
 import ctypes
 import http.server
+import json
 import os
 from pathlib import Path
 import pwd
@@ -239,6 +240,38 @@ fetch('/flow/done' + location.search + '&sameTab=' + sameTab + '&httpOnly=' + hi
     request.wfile.write(body)
 
 
+def verify_download_picker(user_command, home):
+    # GI is a test driver only. Run the shipped picker on the same X display
+    # as Firefox, wait for a mapped GTK dialog and click the actual button.
+    driver = """
+import gi, runpy, sys
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+def press():
+    for window in Gtk.Window.list_toplevels():
+        if isinstance(window, Gtk.Dialog) and window.get_mapped() and window.get_title() == '取回 Firefox 下载':
+            window.get_widget_for_response(int(sys.argv[1])).clicked()
+            return False
+    return True
+GLib.timeout_add(100, press)
+runpy.run_path('/usr/local/share/cage-firefox/downloads.py', run_name='__main__')
+"""
+    downloads = home / 'Downloads'
+    user_command('mkdir', '-p', downloads)
+    payload = b'id,value\n001,7\n002,\n001,7\n'
+    name = '分析.csv'
+    user_command('tee', downloads / name, input=payload, stdout=subprocess.DEVNULL)
+    user_command('tee', downloads / 'newer.csv.part', input=b'partial', stdout=subprocess.DEVNULL)
+    def pick(response):
+        return user_command('/usr/bin/python3', '-I', '-X', 'utf8', '-c', driver, str(response),
+                            stdout=subprocess.PIPE).stdout
+    assert json.loads(pick(-6)) == {'canceled': True}, 'Cancel exposed a Firefox download'
+    header, body = pick(-3).split(b'\n', 1)
+    assert json.loads(header) == {'name': name, 'size': len(payload)} and body == payload
+    assert (downloads / name).read_bytes() == payload
+    print('PASS: Firefox GTK download cancel, selection, exact CSV bytes and source retention', flush=True)
+
+
 def main():
     if os.getuid() != 0 or not Path('/.dockerenv').exists():
         raise SystemExit('Run as root in the disposable Debian 13 test container.')
@@ -259,6 +292,9 @@ def main():
     info.parent.mkdir(parents=True, exist_ok=True)
     info.write_bytes((source / 'firefox-info.html').read_bytes())
     info.chmod(0o644)
+    picker = info.with_name('downloads.py')
+    picker.write_bytes((source / 'firefox-downloads.py').read_bytes())
+    picker.chmod(0o644)
     # Install the actual MIME handler from provisioning. The test receives its
     # callback through the same user-only socket used by systemd in a guest.
     provision = (source / 'firefox.go').read_text()
@@ -511,6 +547,8 @@ if (!sessionStorage.getItem('refreshed')) {
                 assert reports.get(timeout=15)[0] == '/proof?ready=true', 'Firefox input was not focused'
                 user_command('mkdir', '-m', '700', runtime / 'viewer-profile')
                 asyncio.run(verify_paste(runtime, user_prefix(), env, reports))
+
+                verify_download_picker(user_command, browser_home)
 
                 # Test the native handler separately from Firefox's user
                 # confirmation prompt, with the same synthetic state.
