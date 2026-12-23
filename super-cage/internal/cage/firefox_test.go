@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -263,9 +264,77 @@ func TestFirefoxDisablesAndLocksTRRAtMachinePolicy(t *testing.T) {
 		`"network.trr.uri":{"Value":"","Status":"locked"}`,
 		`"network.trr.bootstrapAddress":{"Value":"","Status":"locked"}`,
 	} {
-		if !strings.Contains(components, want) { t.Fatalf("Firefox policy missing %q", want) }
+		if !strings.Contains(components, want) {
+			t.Fatalf("Firefox policy missing %q", want)
+		}
 	}
 	if !strings.Contains(FirefoxInstallScript, "cage_install_firefox_policy") {
 		t.Fatal("Firefox repair/install must reinstall its machine DNS policy")
+	}
+}
+
+func TestFirefoxPickerExportsOnlyExplicitUnchangedFiles(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("Linux guest picker")
+	}
+	if !strings.Contains(firefoxComponents(), "/usr/local/bin/cage-firefox-control download\nCAGE_FIREFOX_SUDOERS") {
+		t.Fatal("missing fixed picker command")
+	}
+	cmd := exec.Command("bash", "-c", firefoxControl, "firefox-control", "download", "untrusted.csv")
+	if err := cmd.Run(); err == nil {
+		t.Fatal("accepted path outside picker")
+	}
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skip("Python unavailable")
+	}
+	cmd = exec.Command(python, "-I", "-c", `
+import io, json, sys
+from pathlib import Path
+script = sys.stdin.read()
+scope = {'__name__': 'fixture'}
+exec(script, scope)
+serve = scope['serve']
+root = Path.cwd()
+folder = root / 'Downloads'
+folder.mkdir()
+(root / 'private.csv').write_bytes(b'private')
+(folder / 'symlink.csv').symlink_to(root / 'private.csv')
+(folder / 'other').mkdir()
+for name in ['incomplete.csv.part','incomplete.csv','partial.crdownload','.hidden.txt']:
+    (folder / name).write_bytes(b'in transit')
+(folder / 'reserved.csv').touch()
+out = io.BytesIO()
+serve(folder, out, lambda _: 1/0)
+assert json.loads(out.getvalue()) == {'empty':True}
+chosen = folder / '分析.csv'
+chosen.write_bytes(b'001,3\n')
+other = folder / 'other.csv'
+other.write_bytes(b'002,4\n')
+out = io.BytesIO()
+serve(folder, out, lambda names: None)
+assert json.loads(out.getvalue()) == {'canceled':True}
+def select(names):
+    assert set(names) == {chosen.name,other.name}
+    return chosen.name
+out = io.BytesIO()
+serve(folder,out,select)
+header,data=out.getvalue().split(b'\n',1)
+assert json.loads(header) == dict(name=chosen.name,size=6)
+assert data == chosen.read_bytes()
+def replace(names):
+    other.replace(chosen)
+    return chosen.name
+out=io.BytesIO()
+try:
+    serve(folder,out,replace)
+    raise AssertionError('selected file was replaced')
+except ValueError:
+    assert not out.getvalue()
+`)
+	cmd.Dir = t.TempDir()
+	cmd.Stdin = strings.NewReader(firefoxDownloadPicker)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
 	}
 }

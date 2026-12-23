@@ -8,6 +8,9 @@ var firefoxSession string
 //go:embed firefox-control.sh
 var firefoxControl string
 
+//go:embed firefox-downloads.py
+var firefoxDownloadPicker string
+
 //go:embed firefox-info.html
 var firefoxInfo string
 
@@ -20,6 +23,8 @@ if grep -qx 'ID=debian' /etc/os-release && grep -qx 'VERSION_ID="13"' /etc/os-re
   sudo install -d -m 0755 /usr/local/share/applications /usr/local/share/cage-firefox
   sudo install -m 0644 -T /dev/stdin /usr/local/share/cage-firefox/info.html <<'CAGE_FIREFOX_INFO'
 ` + firefoxInfo + `CAGE_FIREFOX_INFO
+  sudo install -m 0644 -T /dev/stdin /usr/local/share/cage-firefox/downloads.py <<'CAGE_FIREFOX_DOWNLOADS'
+` + firefoxDownloadPicker + `CAGE_FIREFOX_DOWNLOADS
   sudo tee /usr/local/bin/cage-firefox-session >/dev/null <<'CAGE_FIREFOX_SESSION'
 ` + firefoxSession + `CAGE_FIREFOX_SESSION
   sudo tee /usr/local/bin/cage-firefox-control >/dev/null <<'CAGE_FIREFOX_CONTROL'
@@ -94,7 +99,7 @@ printf '%s\n' "$1" | /usr/bin/socat -t 15 STDIO UNIX-CONNECT:/run/cage-firefox-r
 CAGE_FIREFOX_RETURN
   sudo chmod 0755 /usr/local/bin/cage-firefox-return
   sudo tee /etc/sudoers.d/cage-firefox >/dev/null <<'CAGE_FIREFOX_SUDOERS'
-cage ALL=(cage-firefox) NOPASSWD: /usr/local/bin/cage-firefox-control password, /usr/local/bin/cage-firefox-control stream, /usr/local/bin/cage-firefox-control open, /usr/local/bin/cage-firefox-control info
+cage ALL=(cage-firefox) NOPASSWD: /usr/local/bin/cage-firefox-control password, /usr/local/bin/cage-firefox-control stream, /usr/local/bin/cage-firefox-control open, /usr/local/bin/cage-firefox-control info, /usr/local/bin/cage-firefox-control download
 CAGE_FIREFOX_SUDOERS
   sudo chmod 0440 /etc/sudoers.d/cage-firefox
   sudo systemctl daemon-reload

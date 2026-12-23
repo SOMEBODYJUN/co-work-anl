@@ -601,6 +601,7 @@ func (s *Server) handler() http.Handler {
 	mux.HandleFunc("GET /api/firefox/vnc-credentials", s.firefoxCredentials)
 	mux.HandleFunc("GET /api/firefox/vnc", s.firefoxVNC)
 	mux.HandleFunc("POST /api/firefox/codex-device", s.firefoxCodexDeviceLogin)
+	mux.HandleFunc("POST /api/firefox/download", s.firefoxDownload)
 	mux.HandleFunc("POST /api/firefox/{action}", s.firefoxAction)
 	mux.HandleFunc("GET /api/agents", s.agentsList)
 	mux.HandleFunc("POST /api/agents/cancel", agentsWindowOnly(s.agentsCancel))

@@ -6,6 +6,11 @@ case "${1:-}" in
   password) test "$#" -eq 1; exec cat "$runtime/password" ;;
   stream) test "$#" -eq 1; exec /usr/bin/socat STDIO "UNIX-CONNECT:$runtime/vnc.sock" ;;
   open) test "$#" -eq 1; exec /usr/bin/socat -t 35 STDIO "UNIX-CONNECT:$runtime/oauth.sock" ;;
+  download)
+    test "$#" -eq 1
+    export HOME=/var/lib/cage-firefox
+    exec /usr/bin/python3 -I -X utf8 /usr/local/share/cage-firefox/downloads.py
+    ;;
   info)
     test "$#" -eq 1
     printf 'file://%s\n' "$info_file" | /usr/bin/socat -t 35 STDIO "UNIX-CONNECT:$runtime/oauth.sock"

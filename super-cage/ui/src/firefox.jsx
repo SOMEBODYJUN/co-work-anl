@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Clipboard, Globe2 } from "lucide-react";
 import { api } from "./api";
+import { BrowserDownloads } from "./browser-downloads";
 import { DesktopCommands } from "./desktop-workspace";
 import { displayKey, displaySessions } from "./remote-session.js";
 import { RemoteView } from "./views";
@@ -16,6 +17,33 @@ export function Firefox({ status, active = true, focused = active, visible, spli
   const [statusError, setStatusError] = useState("");
   const [job, setJob] = useState(null);
   const [reading, setReading] = useState(0);
+  const [collecting, setCollecting] = useState(false);
+  const picker = useRef(null);
+  const collectDownload = async () => {
+    if (picker.current || !status.ready || !browser?.running) return;
+    const controller = new AbortController();
+    picker.current = controller;
+    setCollecting(true);
+    remoteRef.current?.focus();
+    try {
+      const result = await api("/firefox/download", {}, undefined, undefined, { signal: controller.signal });
+      if (controller.signal.aborted || result.canceled) return;
+      if (result.empty) {
+        onStatus("Firefox 的 Downloads 目录还没有可取回的文件，请等待下载完成。");
+        return;
+      }
+      if (!result.id || !result.path) throw new Error("未收到本机保存位置，请查看下载记录后重试。");
+      window.dispatchEvent(new CustomEvent("cage-download-saved", { detail: result }));
+      onStatus(`已取回“${result.name}”，在 Firefox 下载中打开或另存为`);
+    } catch (error) {
+      if (!controller.signal.aborted) onStatus(error.message);
+    } finally {
+      picker.current = null;
+      setCollecting(false);
+    }
+  };
+  // Switching panes must not abort a file already selected in Firefox.
+  useEffect(() => () => picker.current?.abort(), [status.ready, browser?.running]);
   const pending = useRef(false);
   const opened = useRef(false);
   const [submitting, setSubmitting] = useState(false);
@@ -109,6 +137,8 @@ export function Firefox({ status, active = true, focused = active, visible, spli
 
   return <section className="claude-desktop-view" aria-label="独立 Firefox">
     {active && <DesktopCommands target={commands} label={split ? "Firefox 更多操作" : undefined} quick={<>
+      <BrowserDownloads firefox={{ collect: collectDownload, busy: collecting }}
+        ready={Boolean(status.ready && browser?.running)} onStatus={onStatus} />
       {browser?.running && <button aria-label="粘贴文本" title="粘贴文本" disabled={!status.ready}
         onClick={() => remoteRef.current?.paste()}><Clipboard size={16} /></button>}
       {onReturn && <button aria-label="返回登录终端" title="返回登录终端" onClick={onReturn}>

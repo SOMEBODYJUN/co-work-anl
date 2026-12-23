@@ -125,6 +125,10 @@ func (s *Server) downloadInfo(ctx context.Context, id string) (browserDownloadIn
 		return browserDownloadInfo{}, errors.New("下载标识无效")
 	}
 	saved, savedErr := readSavedDownload(s.profile, id)
+	// Firefox exports are selected on demand and have no background catalog.
+	if savedErr == nil && saved.Target == "firefox" {
+		return browserDownloadInfo{ID: id, Target: "firefox", Name: saved.Name, Path: saved.Path, State: "saved"}, nil
+	}
 	s.mu.Lock()
 	ready, token := s.ready, s.credentials.Token
 	s.mu.Unlock()
@@ -392,6 +396,11 @@ func (s *Server) saveNativeDownload(ctx context.Context, item browserDownloadInf
 	if name != item.Name {
 		return errors.New("下载文件记录已变化，请刷新下载列表")
 	}
+	return s.publishDownload(ctx, item, size, source)
+}
+
+func (s *Server) publishDownload(ctx context.Context, item browserDownloadInfo, size int64, source io.Reader) error {
+	name := item.Name
 	workspace, err := validateWorkspace(s.environmentDir(), s.profile)
 	if err != nil {
 		return err
@@ -449,7 +458,7 @@ func (s *Server) saveNativeDownload(ctx context.Context, item browserDownloadInf
 		if err != nil {
 			return err
 		}
-		saved := SavedDownload{ID: item.ID, Name: candidate, Path: filepath.Join(workspace, "Downloads", candidate)}
+		saved := SavedDownload{ID: item.ID, Target: item.Target, Name: candidate, Path: filepath.Join(workspace, "Downloads", candidate)}
 		removePublished := func() {
 			if current, err := downloads.Lstat(candidate); err == nil && os.SameFile(written, current) {
 				_ = downloads.Remove(candidate)

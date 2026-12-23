@@ -268,6 +268,7 @@ export function BrowserDownloads({
   onStatus,
   menu = false,
   desktop = false,
+  firefox,
   anchorRef,
 }) {
   const remote = isRemoteClient();
@@ -367,10 +368,10 @@ export function BrowserDownloads({
         }
       : item;
   });
-  // Saved history spans both sources. In the desktop panel, merge local
-  // destinations only for downloads known to the desktop broker.
+  // Firefox has no catalog outside its private guest display. Only show
+  // host receipts for files the user has explicitly brought back.
   for (const item of desktop ? [] : saved)
-    if (!items.some((entry) => entry.id === item.id))
+    if ((!firefox || item.target === "firefox") && !items.some((entry) => entry.id === item.id))
       items.push({ ...item, localSaved: true, state: "saved" });
   const failed = items.some((item) => item.state === "failed" || item.openError);
   const labels = {
@@ -387,10 +388,10 @@ export function BrowserDownloads({
         className={
           menu
             ? "browser-menu-item browser-download-button"
-            : desktop ? "browser-download-button" : "icon-button browser-download-button"
+            : desktop || firefox ? "browser-download-button" : "icon-button browser-download-button"
         }
         role={menu ? "menuitem" : undefined}
-        aria-label={desktop ? "ChatGPT / Codex 下载" : "浏览器下载"}
+        aria-label={firefox ? "Firefox 下载" : desktop ? "ChatGPT / Codex 下载" : "浏览器下载"}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
@@ -400,7 +401,7 @@ export function BrowserDownloads({
         <ArrowDownToLine size={16} />
         {failed && !menu && <span className="browser-download-warning" aria-hidden="true" />}
         {fresh && !failed && <span className="browser-download-warning download-complete" aria-hidden="true" />}
-        {(menu || desktop) && <span>下载</span>}
+        {(menu || desktop || firefox) && <span>下载</span>}
       </button>
       {open &&
         createPortal(
@@ -413,7 +414,11 @@ export function BrowserDownloads({
             data-browser-dialog
           >
             <header className="browser-download-heading">
-              <h2>下载</h2>
+              <h2>{firefox ? "Firefox 下载" : "下载"}</h2>
+              {firefox && <button className="download-text-action" disabled={!ready || firefox.busy} onClick={() => {
+                setOpen(false);
+                firefox.collect();
+              }}>{firefox.busy ? "正在取回…" : "取回下载…"}</button>}
               <button
                 className="icon-button"
                 aria-label="关闭面板"
@@ -431,7 +436,7 @@ export function BrowserDownloads({
                 <div className="browser-download-empty">
                   <ArrowDownToLine size={28} />
                   <strong>暂无下载</strong>
-                  <p>下载的文件会显示在这里。</p>
+                  <p>{firefox ? "点“取回下载”，在 Firefox 窗口里选择已下载的文件。" : "下载的文件会显示在这里。"}</p>
                 </div>
               )}
               {items.map((item) => (

@@ -210,6 +210,7 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     launchModeLabel: mode => mode,
     SafetyMessage: ComponentStub,
     BrowserUploads: ComponentStub,
+    BrowserDownloads: ComponentStub,
     ProjectDialog: ComponentStub,
     DesktopToolbar: ComponentStub,
     DesktopCommands: ComponentStub,

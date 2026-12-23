@@ -17,6 +17,7 @@ func TestFirefoxDisplayRequiresTrustedLocalWorkbench(t *testing.T) {
 		{http.MethodGet, "/api/firefox/vnc-credentials"},
 		{http.MethodGet, "/api/firefox/vnc"},
 		{http.MethodPost, "/api/firefox/install"},
+		{http.MethodPost, "/api/firefox/download"},
 		{http.MethodPost, "/api/firefox/codex-device"},
 	} {
 		for _, mode := range []string{"untrusted", "remote", "agent"} {

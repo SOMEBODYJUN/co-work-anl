@@ -15,6 +15,7 @@ import (
 )
 
 type SavedDownload struct {
+	Target     string    `json:"target,omitempty"`
 	InstanceID string    `json:"instance_id,omitempty"`
 	ID         string    `json:"id"`
 	Name       string    `json:"name"`
@@ -152,7 +153,7 @@ func BrowserFileForConnection(configPath, connectionID, action, id, destination 
 		if err != nil || status != 200 {
 			return result, errors.New("下载文件不可用，请确认 Super Cage 已解锁且下载已完成")
 		}
-		result = SavedDownload{ID: id, Name: item.Name, Path: item.Path}
+		result = SavedDownload{ID: id, Name: item.Name, Path: item.Path, Target: item.Target}
 		if connection.Mode == "remote" {
 			result.Path = ""
 			result.InstanceID = connection.InstanceID
