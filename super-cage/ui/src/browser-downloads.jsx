@@ -20,6 +20,7 @@ import {
   isRemoteClient,
   runtimeURL,
 } from "./client-context.mjs";
+import { settleDesktopChooser } from "./desktop-chooser.mjs";
 import { desktopFilesPollDelay } from "./idle-poll.mjs";
 
 export function useDownloadNotifications(
@@ -108,7 +109,7 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
   viewVisible.current = desktopVisible;
   const wake = useRef(null);
   const pause = useRef(null);
-  const uploaded = useRef(new Map());
+  const chooserState = useRef();
   useEffect(() => {
     // A request raised while hidden or when opening the Codex desktop app wakes at once.
     if (windowVisible) wake.current?.();
@@ -125,12 +126,9 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
     let disposed = false,
       timer,
       failures = 0;
-    const handled = new Set();
-    const processing = new Set();
-    // Uploading the selected files and finishing the broker request are two
-    // separate side effects. If the finish response is lost, retry only the
-    // finish call. Reopening the native picker would duplicate the files in
-    // the guest broker and can leave the request permanently busy.
+    if (chooserState.current?.connection !== connection)
+      chooserState.current = { connection, pending: new Map(), processing: new Set(), handled: new Set() };
+    const { pending, processing, handled } = chooserState.current;
     let polling = false;
     const poll = async () => {
       if (disposed || !windowShown.current) return;
@@ -143,46 +141,33 @@ export function useDesktopFiles(ready, onStatus, desktopVisible, windowVisible =
             uploads: value.uploads || [],
             downloads: value.downloads || [],
           });
+        if (!disposed) {
+          const live = new Set((value.uploads || []).map(request => request.id));
+          for (const id of pending.keys()) if (!live.has(id) && !processing.has(id)) pending.delete(id);
+          for (const item of value.opens || []) live.add(item.id);
+          for (const id of handled) if (!live.has(id)) handled.delete(id);
+        }
         for (const request of value.uploads || []) {
-          if (disposed || !viewVisible.current || !nativeAvailable()) break;
+          if (disposed || !nativeAvailable()) break;
           if (request.directory || (request.kind && request.kind !== "chooser") || handled.has(request.id) || processing.has(request.id)) continue;
+          // Only a new picker needs focus. An already selected batch can
+          // settle on its original guest request while another pane is active.
+          if (!pending.has(request.id) && (!viewVisible.current || !windowShown.current)) continue;
           processing.add(request.id);
-          const body = { target: "desktop", id: request.id };
-          let terminal = false;
           try {
-            assertConnection(connection);
-            let state = uploaded.current.get(request.id);
-            if (!state) {
-              const selection = await native("chooseUploadFiles", { multiple: request.multiple });
-              assertConnection(connection);
-              if (selection.canceled) {
-                await api("/input/files/cancel", body);
-                terminal = true;
-              } else {
-                await native("uploadHostFiles", { ...body, selection: selection.fileSelection });
-                state = { uploaded: true };
-                uploaded.current.set(request.id, state);
-              }
-            }
-            if (!terminal) {
-              assertConnection(connection);
-              await api("/input/files/finish", body);
-              terminal = true;
-              uploaded.current.delete(request.id);
-              status.current?.("所选文件已交给 Codex 桌面应用");
-            }
+            await settleDesktopChooser(request, pending, {
+              api, native, check: () => assertConnection(connection),
+              notify: message => { if (!disposed) status.current?.(message); },
+            });
+            handled.add(request.id);
           } catch (error) {
-            // A definitive missing/closed request will not become valid on a
-            // later poll. Transient failures remain owned by this hook and
-            // can retry without selecting or uploading the source again.
             if (error.status === 404 || error.status === 409) {
-              terminal = true;
-              uploaded.current.delete(request.id);
+              handled.add(request.id);
+              pending.delete(request.id);
             }
             if (!disposed) status.current?.(error.message);
           } finally {
             processing.delete(request.id);
-            if (terminal) handled.add(request.id);
           }
         }
         for (const request of value.opens || []) {

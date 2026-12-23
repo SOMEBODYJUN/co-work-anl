@@ -9,7 +9,7 @@ const playwright = require(process.env.CAGE_PLAYWRIGHT_MODULE || "playwright");
 const vite = await createServer({ root: fileURLToPath(new URL("..", import.meta.url)), configFile: fileURLToPath(new URL("../vite.config.js", import.meta.url)), server: { host: "127.0.0.1", port: 0 } });
 await vite.listen();
 const origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
-const browser = await playwright[engine].launch({ headless: true });
+const browser = await playwright[engine].launch({ headless: true, executablePath: process.env.CAGE_TEST_BROWSER_PATH });
 const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==";
 const operations = [], errors = [];
@@ -106,6 +106,7 @@ try {
     assert.equal(body.id, chooser.id);
     assert.equal(body.target, "desktop");
     assert.equal(body.selection, "fixture-image");
+    if (chooser.multiple) throw new Error("第二个文件上传中断");
     return { ok: true };
   });
   await page.evaluate(() => { window.cageNativeBridge = { postMessage: window.chooserBridge }; });
@@ -117,6 +118,12 @@ try {
   assert.deepEqual(nativeCalls.map(call => call.action), ["chooseUploadFiles", "chooseUploadFiles", "uploadHostFiles"]);
   assert.equal(nativeCalls[0].multiple, false);
   assert.equal(operations.at(-1).body.id, "99999999-2222-4333-8444-333333333333");
+  chooser = { id: "99999999-2222-4333-8444-444444444444", multiple: true, target: "desktop" };
+  await waitForCount("cancel", 3);
+  assert.equal(operations.at(-1).body.id, "99999999-2222-4333-8444-444444444444");
+  assert.equal(operations.filter(item => item.action === "finish").length, 5);
+  assert.deepEqual(nativeCalls.slice(3).map(call => call.action), ["chooseUploadFiles", "uploadHostFiles"]);
+  await page.getByText(/本批文件未交付/).waitFor();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "PASS", engine, checks: ["attachment button", "file drop", "PNG paste", "failed upload cancels", "retry after failure", "HTML chooser fallback", "native chooser automatic open, cancel and select"], operations: operations.map(({ body, ...item }) => ({ ...item, ...(body ? { target: body.target, kind: body.kind } : {}) })) }));
 } finally { await browser.close(); await vite.close(); }
