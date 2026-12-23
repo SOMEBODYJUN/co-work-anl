@@ -28,3 +28,13 @@
   background: var(--paper); box-shadow: 0 1px 3px var(--scrim);
 }
 .audio-volume-panel input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 5px; }
+
+.status-bar .audio-microphone[aria-pressed="true"] {
+  color: var(--clay-ink);
+  background: var(--clay-soft);
+  font-weight: 600;
+}
+.audio-microphone span { white-space: nowrap; }
+@container workbench-status (max-width: 700px) {
+  .audio-microphone span { display: none; }
+}

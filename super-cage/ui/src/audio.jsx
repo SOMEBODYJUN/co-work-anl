@@ -59,6 +59,12 @@ export function AudioControls({ audio, microphone }) {
   useEffect(() => {
     if (!audio.enabled) setOpen(false);
   }, [audio.enabled]);
+  const requesting = microphone?.state === "requesting";
+  const micLabel = requesting ? "取消开启麦克风" : microphone?.active ? "关闭麦克风" : "开启麦克风";
+  const micHint = !microphone?.enabled ? "启动并更新 Debian 13 环境后，可在 Windows 工作台中开启麦克风"
+    : microphone.error || (requesting ? "正在连接客机麦克风，点击取消"
+      : microphone.active ? "麦克风已连接，请在 Firefox 中允许当前网站使用麦克风。点击关闭"
+        : "开启客机麦克风，供应用和已获授权的网站使用。Windows 输入法听写无需开启");
   const silent = audio.muted || audio.volume === 0;
   const label = !audio.enabled ? "环境声音：未启动" : !open ? "打开音量控制" : silent ? "取消静音" : "静音";
   const status = audio.error || (audio.state === "unsupported" ? "当前窗口不支持声音播放" : audio.state === "disconnected" ? "声音连接中断，正在重连" : "");
@@ -69,8 +75,10 @@ export function AudioControls({ audio, microphone }) {
     <button onPointerDown={() => { pressingSpeaker.current = true; }} onPointerCancel={() => { pressingSpeaker.current = false; }} onClick={event => { pressingSpeaker.current = false; if (open) audio.toggle(); else { keyboardOpened.current = event.detail === 0; setOpen(true); } }} disabled={!audio.enabled} aria-label={label} title={status ? `${label}（${status}）` : label} aria-expanded={open} aria-pressed={open ? silent : undefined}>
       {silent ? <VolumeX size={15} /> : <Volume2 size={15} />}
     </button>
-    {microphone && <button type="button" onClick={() => microphone.toggle()} disabled={!microphone.enabled || microphone.state === "requesting"} aria-label={microphone.active ? "关闭麦克风" : "开启麦克风"} title={microphone.error || (microphone.active ? "关闭麦克风" : "开启麦克风")} aria-pressed={microphone.active}>
+    {microphone && <button type="button" className="audio-microphone" onClick={microphone.toggle}
+        disabled={!microphone.enabled} aria-label={micLabel} title={micHint} aria-pressed={microphone.active}>
       {microphone.active ? <Mic size={15} /> : <MicOff size={15} />}
+      {(requesting || microphone.active) && <span>{requesting ? "连接中…" : "麦克风已开"}</span>}
     </button>}
     {open && <div className="audio-volume-panel">
       <input type="range" aria-label="环境音量" title={`环境音量 ${Math.round(audio.volume * 100)}%`} min="0" max="100" step="1" value={Math.round(audio.volume * 100)} style={{ "--volume-level": `${Math.round(audio.volume * 100)}%` }} disabled={!audio.enabled} autoFocus={keyboardOpened.current} onChange={e => audio.volumeChange(Number(e.target.value) / 100)} onKeyDown={event => {
