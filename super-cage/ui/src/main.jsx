@@ -746,7 +746,7 @@ function App() {
     setStartRequest({ id: null });
     try {
       const result = await action("/start", options);
-      setStartRequest(result ? { id: result.id } : null);
+      setStartRequest(result?.id ? { id: result.id, previous: status?.job?.id } : null);
       if (result) refreshStatus.current?.();
     } finally {
       starting.current = false;
@@ -1502,7 +1502,10 @@ function App() {
         // An event stream the browser closed for good (it answered with an
         // error while its controller restarted) is opened again.
         if (next.ready && browserStreamClosed.current) { browserStreamClosed.current = false; setBrowserStreamEpoch(epoch => epoch + 1); }
-        setStartRequest(pending => pending?.id && pending.id === next.job.id ? null : pending);
+        // Older polls can still report the previous job. A new stop job
+        // supersedes start, so waiting solely for the start ID can strand Home.
+        setStartRequest(pending => pending?.id && next.job.id &&
+          (pending.id === next.job.id || pending.previous !== next.job.id) ? null : pending);
         setConnectionError("");
         if (
           !next.job.running &&
