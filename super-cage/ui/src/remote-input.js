@@ -357,14 +357,6 @@ export function installRemoteInput(
       if (nativeOwner) deactivateNative();
     }
   }, true);
-  on(document, "visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      focusRevision++;
-      focusHandoff = null;
-      releaseKeys();
-      if (nativeOwner) deactivateNative();
-    }
-  });
   on(window, "cage-native-input", (event) => {
     const value = event.detail;
     if (disposed || !nativeOwner || !value || value.owner !== nativeOwner) return;
@@ -572,23 +564,27 @@ export function installRemoteInput(
     // Reset the display keyboard too: it tracks keys sent directly by noVNC.
     transport.setKeyboardTarget(target);
   };
-  const suspend = () => {
-    // A split pane can stay connected while another pane owns the keyboard.
+  const interrupt = () => {
+    // A WebView may keep its focused DOM element when its host deactivates.
+    // A trailing compositionend must not paste into that old field.
     focusRevision++;
+    focusHandoff = null;
     caretState = null;
     nativeFailed = false;
     deactivateNative();
     if (compositionSession) queueComposition({ mode: "cancel" });
     resetComposition();
     releaseKeys();
+  };
+  const suspend = () => {
+    // A split pane can stay connected while another pane owns the keyboard.
+    interrupt();
     if (document.activeElement === target) target.blur();
   };
   on(window, "cage-input-interrupted", () => { focusHandoff = null; });
-  on(window, "cage-window-deactivated", () => {
-    focusRevision++;
-    focusHandoff = null;
-    releaseKeys();
-    if (nativeOwner) deactivateNative();
+  on(window, "cage-window-deactivated", interrupt);
+  on(document, "visibilitychange", () => {
+    if (document.visibilityState === "hidden") interrupt();
   });
   on(window, "blur", () => {
     // Moving between the native editor and WebView2 also raises DOM blur.

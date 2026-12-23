@@ -239,8 +239,16 @@
     display: inline;
   }
 }
-@container (max-width: 24em) {
+@container (max-width: 36em) {
   .desktop-workspace-commands > button.desktop-split-button span { display: none; }
+}
+/* Keep both app tabs fixed when Firefox adds Paste and Return to terminal.
+   Reserve five 32px commands plus the menu only where tab titles can shrink. */
+@container (22em < width <= 36em) {
+  .desktop-workspace > .desktop-workspace-bar .desktop-workspace-commands {
+    min-width: calc(5 * (32px + 3px) + 36px);
+    justify-content: flex-end;
+  }
 }
 @container (max-width: 22em) {
   .desktop-workspace-tabs button { padding-inline: 5px; }

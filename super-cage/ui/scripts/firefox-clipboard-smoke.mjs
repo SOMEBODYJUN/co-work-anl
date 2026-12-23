@@ -242,6 +242,19 @@ try {
   assert.ok(!display.stats.keysByPath[firefoxPath].some(key => key.symbol === 0xffe9));
   await focusIn("#desktop-panel-firefox .remote-view");
 
+  // WebView2 may retain the same focused textarea across native window
+  // switches. Only the new composition may commit after activation.
+  await firefox.getByLabel("Firefox 输入").evaluate(element => {
+    const compose = (type, data = "") => element.dispatchEvent(new CompositionEvent(type, { data, bubbles: true }));
+    compose("compositionstart");
+    window.dispatchEvent(new Event("cage-window-deactivated"));
+    compose("compositionend", "旧窗口输入");
+    compose("compositionstart");
+    compose("compositionend", "切回后的输入");
+  });
+  await until(() => display.stats.pastedTexts.at(-1) === "切回后的输入");
+  assert.deepEqual(display.stats.pastedTexts.slice(count + 2), ["切回后的输入"]);
+
   // An IME begin can complete after the user has moved from one pane to
   // another and back. Reject the stale commit even though the pane is active.
   const release = Promise.withResolvers();
