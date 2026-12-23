@@ -121,4 +121,75 @@ for (const keep of [false, true]) {
     await browser.close();
   }
 }
-console.log("PASS: Windows quit keeps offline control, verifies shutdown and retries only the failed step.");
+// Stop can supersede an accepted start before the first matching status.
+// If the user stays, the retired start must not leave the Home button busy.
+{
+  const calls = [];
+  const { page, state, browser, errors } = await createWorkbench({
+    clientContext: { ...view, client_platform: "windows", server_platform: "windows" },
+    nativeRequest: async ({ action }) => { calls.push(action); return null; },
+    beforeNavigate: async (page, state) => {
+      state.status.job = { id: "previous", kind: "stop", running: false };
+      await page.route("**/api/start", route => route.fulfill({ json: { id: "start" } }));
+      await page.route("**/api/stop", route => {
+        state.status.job = { id: "replacement", kind: "stop", running: true };
+        return route.fulfill({ json: { id: "replacement" } });
+      });
+    },
+  });
+  try {
+    const start = page.getByRole("button", { name: "启动 Codex Cage 环境", exact: true });
+    await Promise.all([page.waitForResponse("**/api/start"), start.click()]);
+    await page.waitForResponse("**/api/status");
+    await page.getByRole("button", { name: "正在处理…", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.cageWindowsQuit()), "handled");
+    const stop = page.getByRole("button", { name: "停止环境并退出" });
+    await Promise.all([page.waitForResponse("**/api/stop"), stop.click()]);
+    await page.getByRole("button", { name: "取消自动退出" }).click();
+    state.status.job.running = false;
+    await start.waitFor({ timeout: 10000 });
+    assert.equal(await start.isEnabled(), true);
+    assert.equal(calls.includes("quitNow"), false);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+
+// A blocked status check cannot indefinitely trap the user in the modal.
+// Advance the page clock past the actual deadline, then allow a fresh stop.
+{
+  let attempts = 0, exits = 0;
+  const { page, browser, errors } = await createWorkbench({
+    clientContext: { ...view, client_platform: "windows", server_platform: "windows" },
+    nativeRequest: async ({ action }) => { if (action === "quitNow") exits++; return null; },
+    beforeNavigate: async (page, state) => {
+      await page.clock.install();
+      Object.assign(state.status, { vm_running: true, ready: true, guest_system: "debian-13" });
+      await page.route("**/api/stop", route => {
+        const id = "stop-" + ++attempts;
+        state.status.job = { id, kind: "stop", running: attempts === 1 };
+        if (attempts > 1) state.status.vm_running = state.status.ready = false;
+        return route.fulfill({ json: { id } });
+      });
+    },
+  });
+  try {
+    await page.waitForFunction(() => window.cageWorkbenchCanQuit?.());
+    assert.equal(await page.evaluate(() => window.cageWindowsQuit()), "handled");
+    const stop = page.getByRole("button", { name: "停止环境并退出" });
+    await Promise.all([page.waitForResponse("**/api/stop"), stop.click()]);
+    await page.waitForResponse("**/api/status");
+    await page.clock.fastForward(121000);
+    await page.getByText(/等待环境停止超时/).waitFor();
+    assert.equal(exits, 0);
+    await page.getByRole("button", { name: "重试停止并退出" }).click();
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    assert.equal(attempts, 2);
+    assert.equal(exits, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+console.log("PASS: Windows quit handles disconnection, cancellation, timeout and retries only the failed step.");
