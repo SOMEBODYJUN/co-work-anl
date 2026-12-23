@@ -489,6 +489,28 @@ func run() int {
 		}
 		return 0
 	}
+	if args[0] == "desktop-quit" {
+		ctx, cancel := context.WithTimeout(context.Background(), 150*time.Second)
+		defer cancel()
+		var result any
+		switch {
+		case len(args) == 2 && args[1] == "--json":
+			result, err = workbench.DesktopQuitTargets(ctx, path)
+		case len(args) == 5 && args[1] == "--json" && args[2] == "--stop":
+			err = workbench.StopDesktopQuitTarget(ctx, path, args[3], args[4])
+			result = map[string]string{"status": "stopped"}
+		default:
+			return fail(errors.New("desktop-quit --json [--stop VM_ID CONTROLLER_ID]"))
+		}
+		if err != nil {
+			_ = json.NewEncoder(os.Stdout).Encode(map[string]string{"message": err.Error()})
+			return 1
+		}
+		if err = json.NewEncoder(os.Stdout).Encode(result); err != nil {
+			return fail(err)
+		}
+		return 0
+	}
 	if args[0] == "prepare-update" {
 		stop, returnJSON := false, false
 		var update workbench.AppUpdateOptions

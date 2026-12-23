@@ -306,7 +306,7 @@ func (d *desktopGateway) discard(t *desktopTarget) {
 	}
 }
 
-func (d *desktopGateway) stopLocal(ctx context.Context, local DesktopLocalController, expected string) error {
+func stopConfirmedLocal(ctx context.Context, local DesktopLocalController, expected string) error {
 	if local == nil || expected == "" {
 		return errors.New("无法确认本机后台身份，请刷新本机状态")
 	}
@@ -338,7 +338,7 @@ func (d *desktopGateway) stopLocalCard(ctx context.Context, in switchRequest) er
 		resume := d.freezeView()
 		defer resume()
 	}
-	if err := d.stopLocal(ctx, local, in.LocalControllerID); err != nil {
+	if err := stopConfirmedLocal(ctx, local, in.LocalControllerID); err != nil {
 		return err
 	}
 	if selected {
@@ -378,7 +378,7 @@ func (d *desktopGateway) leaveLocal(ctx context.Context, in switchRequest, old *
 	}
 	switch in.LocalAction {
 	case "stop":
-		return d.stopLocal(ctx, local, in.LocalControllerID)
+		return stopConfirmedLocal(ctx, local, in.LocalControllerID)
 	case "keep":
 		if old != nil && old.mode == "local" {
 			return suspendLocalView(ctx, old)
