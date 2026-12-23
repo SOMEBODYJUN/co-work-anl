@@ -16,7 +16,15 @@ const { chromium } = await import(pathToFileURL(process.env.CAGE_BROWSER_TEST_PL
 const payload = Buffer.alloc(131089);
 for (let index = 0; index < payload.length; index++) payload[index] = index % 251;
 const server = http.createServer((request, response) => {
-  if (request.url === "/download") {
+  // Production proxies even loopback requests. Terminate only the two
+  // synthetic URLs in this process, without forwarding any other traffic.
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const url = new URL(request.url, origin);
+  if (url.origin !== origin || !["/", "/download"].includes(url.pathname)) {
+    response.writeHead(404).end();
+    return;
+  }
+  if (url.pathname === "/download") {
     response.setHeader("Content-Disposition", 'attachment; filename="native-download.bin"');
     response.end(payload);
     return;
@@ -35,7 +43,7 @@ const service = createNativeBrowserService({
   modules: { BrowserClipboard, UploadManager, DownloadManager, browserCookies, BrowserVault },
 });
 try {
-  await service.request({ operation: "configure", input: { proxy: "http://127.0.0.1:18501" } });
+  await service.request({ operation: "configure", input: { proxy: `http://127.0.0.1:${server.address().port}` } });
   await service.request({ method: "POST", path: "/new", input: { url: `http://127.0.0.1:${server.address().port}/` } });
   const page = browser.pages().find(item => item.url().startsWith("http://127.0.0.1:"));
   await page.getByRole("link", { name: "Download test file" }).click();
