@@ -1405,6 +1405,7 @@ function App() {
       notify(error.message);
     }
   };
+  const restarting = useRef(null);
   const stop = async () => {
     if (
       await confirm({
@@ -1413,12 +1414,13 @@ function App() {
         confirm: setupProgress ? "停止安装" : "停止环境",
         danger: true,
       })
-    )
+    ) {
+      restarting.current = null;
       await action("/stop");
+    }
   };
   // Stop, wait for the stop job, then start again: the one-click way out of
   // "needs an environment restart" errors.
-  const restarting = useRef(false);
   const restartEnvironment = async () => {
     if (restarting.current) return;
     if (
@@ -1429,19 +1431,20 @@ function App() {
       }))
     )
       return;
-    restarting.current = true;
+    const request = {};
+    restarting.current = request;
     try {
       await stopAndExit({
         stop: (signal) => api("/stop", {}, undefined, {}, { signal }),
         readStatus: async (signal) => withLeaseClock(await api("/status", undefined, undefined, {}, { signal })),
         exit: () => startEnvironment(),
-        isCancelled: () => false,
+        isCancelled: () => restarting.current !== request,
         onStatus: setStatus,
       });
     } catch (error) {
-      notify(error.message);
+      if (restarting.current === request) notify(error.message);
     } finally {
-      restarting.current = false;
+      if (restarting.current === request) restarting.current = null;
     }
   };
   const cancelAutomaticExit = () => {
@@ -1464,7 +1467,10 @@ function App() {
     }
   };
   const stopAndQuit = async () => {
-    const request = { id: null };
+    // A stop joins an existing stop job. Revoke the original caller's
+    // permission to restart before both waiters observe the VM stopping.
+    restarting.current = null;
+    const request = {};
     quitAfterStop.current = request;
     setQuitting({ error: "" });
     try {
