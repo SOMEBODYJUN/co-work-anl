@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   agentLoginLinkRegex,
+  terminalWebLinkRegex,
   claudeLoginLink,
   isAgentLoginLink,
   isClaudeLoginLink,
@@ -103,4 +104,15 @@ test("Mainstream and custom agent OAuth/device links are matched while untrusted
   for (const url of rejected) {
     assert.equal(isAgentLoginLink(url), false, `expected rejected: ${url}`);
   }
+});
+
+test("one xterm provider recognises printed previews without changing authorization classification", () => {
+  const links = terminalWebLinkRegex();
+  for (const url of ["http://localhost:5173/", "http://[::1]:8080/game", "http://127.0.0.1:8888/report?batch=1"]) {
+    assert.equal(links.exec("Open (" + url + ").")?.[0], url);
+    assert.equal(isAgentLoginLink(url), false);
+  }
+  const auth = "https://auth.openai.com/oauth/authorize?state=abc!123";
+  assert.equal(links.exec(auth)?.[0], auth);
+  assert.equal(links.exec("file:///home/user/a.txt"), null);
 });

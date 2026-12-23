@@ -145,3 +145,11 @@ export function agentLoginLinkRegex(extraHosts = []) {
   const hosts = [...CLAUDE_HOSTS, ...normalizedHosts(extraHosts)].map(escapeRegex);
   return new RegExp(`https:\\/\\/(?:${hosts.join("|")})(?::443)?\\/[^\\s"'<>\\\\\\x1b]+`, "i");
 }
+
+// Register one provider. Match the complete authorization URL first, since
+// its punctuation may be significant. Other printed URLs take the same
+// confirmed guest route as explicit OSC 8 links.
+export function terminalWebLinkRegex(extraHosts = []) {
+  const general = /https?:\/\/[^\s"'<>\\`\x00-\x1f]*[^\s"'<>\\`\x00-\x1f.,:;!?)}\]。，；！？）]/;
+  return new RegExp(agentLoginLinkRegex(extraHosts).source + "|" + general.source, "i");
+}

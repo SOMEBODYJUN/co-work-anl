@@ -30,8 +30,9 @@ test("address drafts survive an unsolicited URL update until submit", () => {
 
 test("terminal keeps one web-link provider as login domains change", () => {
   assert.doesNotMatch(views, /terminal\.loadAddon\(new WebLinksAddon\(activateLogin, \{ urlRegex: codexDeviceLink \}\)\)/);
-  const provider = views.indexOf("const addon = new WebLinksAddon(activateLogin, { urlRegex: agentLoginLinkRegex(hosts) });");
+  const provider = views.indexOf("const addon = new WebLinksAddon(activateLogin, { urlRegex: terminalWebLinkRegex(hosts) });");
   assert.ok(provider >= 0);
+  assert.equal(views.match(/new WebLinksAddon\(/g)?.length, 1);
   assert.ok(views.indexOf("return () => { addon.dispose(); };", provider) > provider);
 });
 

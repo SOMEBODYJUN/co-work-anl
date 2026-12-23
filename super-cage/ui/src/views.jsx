@@ -11,7 +11,7 @@ import { useAppearance } from "./appearance";
 import { terminalTheme, systemCodeFont } from "./appearance-state.mjs";
 import { Terminal } from "../.generated/xterm.mjs";
 import { WebLinksAddon } from "@xterm/addon-web-links";
-import { agentLoginLinkRegex, isAgentLoginLink, isCodexAuthorizationLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
+import { terminalWebLinkRegex, isAgentLoginLink, isCodexAuthorizationLink, isCodexDeviceLink } from "./terminal-login-link.mjs";
 import { FitAddon } from "@xterm/addon-fit";
 import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { attachTouchScroll } from "./terminal-touch-scroll.mjs";
@@ -1117,14 +1117,9 @@ export function TerminalView({
     const activateLogin = activateLoginRef.current;
     if (!terminal || !activateLogin) return;
     const hosts = domainsKey ? domainsKey.split(",") : [];
-    const addon = new WebLinksAddon(activateLogin, { urlRegex: agentLoginLinkRegex(hosts) });
+    const addon = new WebLinksAddon(activateLogin, { urlRegex: terminalWebLinkRegex(hosts) });
     terminal.loadAddon(addon);
-    // The login provider only recognises selected authorization hosts.
-    // Use xterm's standard matcher for printed development and report URLs
-    // as well, keeping the same confirmation and guest-only opener as OSC 8.
-    const web = new WebLinksAddon(activateLogin);
-    terminal.loadAddon(web);
-    return () => { web.dispose(); addon.dispose(); };
+    return () => { addon.dispose(); };
   }, [domainsKey, session.id]);
   useEffect(() => {
     if (visible) renderer.current?.show();
