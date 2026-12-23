@@ -26,6 +26,8 @@ try {
         import("/.generated/novnc/core/input/keyboard.js"),
         import("/src/remote-input.js"),
       ]);
+    const { setClientContext } = await import("/src/client-context.mjs");
+    setClientContext({ client_platform: "windows" });
     const container = document.querySelector("#remote");
     const rfb = new EventTarget();
     // Use production methods through the final wire encoder, without opening
@@ -177,6 +179,19 @@ try {
     await dispatch("compositionend", { data: text });
     await dispatch("input", { data: text, inputType: "insertFromComposition" });
   };
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press("AltLeft");
+    await page.keyboard.insertText("听写已完成");
+  }
+  assert.deepEqual(await keys(), [], "bare Alt must not activate the Firefox menu");
+  assert.deepEqual(await texts(), ["听写已完成", "听写已完成"]);
+  assert.equal(await target.evaluate(node => document.activeElement === node), true);
+  await clear();
+  await page.keyboard.press("AltLeft+ArrowLeft");
+  assert.deepEqual((await keys()).map(({ sym, down }) => [sym, down]), [
+    [0xffe9, 1], [0xff51, 1], [0xff51, 0], [0xffe9, 0],
+  ], "Alt+Left must still navigate the guest browser");
+  await clear();
   await page.keyboard.type("abc");
   assert.deepEqual(
     (await keys()).filter((k) => k.down).map((k) => k.sym),
@@ -370,6 +385,12 @@ try {
     const owner = probe.nativeRequests.find(value => value.operation === "activate").owner;
     for (const kind of ["keydown", "keyup"]) {
       window.dispatchEvent(new CustomEvent("cage-native-input", {
+        detail: { owner, kind, key: "Alt", code: "AltLeft", altKey: kind === "keydown" },
+      }));
+    }
+    window.dispatchEvent(new CustomEvent("cage-native-input", { detail: { owner, kind: "input", text: "豆包听写" } }));
+    for (const kind of ["keydown", "keyup"]) {
+      window.dispatchEvent(new CustomEvent("cage-native-input", {
         detail: { owner, kind, key: "Enter", code: "Enter", shiftKey: true },
       }));
     }
@@ -377,6 +398,7 @@ try {
   assert.deepEqual((await keys()).map(({ sym, down }) => [sym, down]), [
     [0xffe1, 1], [0xff0d, 1], [0xff0d, 0], [0xffe1, 0],
   ], "native Enter's shiftKey must survive without a preceding DOM Shift event");
+  assert.deepEqual(await texts(), ["豆包听写"]);
   await clear();
   await page.evaluate(() => {
     const owner = probe.nativeRequests.find(value => value.operation === "activate").owner;
@@ -417,6 +439,7 @@ try {
         checks: [
           "real noVNC keyboard and RFB encoding",
           "Shift+Enter and native modifier recovery",
+          "Windows standalone Alt, repeated dictation and Alt+Left",
           "English input",
           "fullwidth question mark and punctuation",
           "English question mark and modifier release",

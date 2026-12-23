@@ -1,5 +1,6 @@
 import { getKeycode, getKeysym } from "../.generated/novnc/core/input/util.js";
 import { api, writeClipboard, nativeAvailable, native } from "./api";
+import { getClientContext } from "./client-context.mjs";
 import { caretPollDelay, caretPollFast, caretFreshFor } from "./caret-poll.mjs";
 import {
   readClipboardContent,
@@ -195,6 +196,15 @@ export function installRemoteInput(
     caretWait = caretPollFast;
     caretTimer = setTimeout(pollCaret, caretWait);
   };
+  // A bare left Alt belongs to the Windows dictation hotkey. Even a
+  // down+up without text opens Firefox's menu, so defer the down until
+  // the user actually performs a chord. AltGr still goes through noVNC.
+  const hostAlt = getClientContext().client_platform === "windows";
+  const chordAlt = (event) => {
+    if (!hostAlt || !physical.has("AltLeft") || remote.has("AltLeft") || !event.altKey) return;
+    transport.sendKey(0xffe9, "AltLeft", true);
+    remote.set("AltLeft", 0xffe9);
+  };
   const bounds = container.getBoundingClientRect();
   position(bounds.left + 12, bounds.top + 12);
   let lastHoverProbe = -Infinity;
@@ -225,6 +235,7 @@ export function installRemoteInput(
     (event) => {
       if (!isActive()) return;
       acted();
+      chordAlt(event);
       // Invalidate the old owner before noVNC queues a click into another
       // remote field, including dictation that never started a composition.
       focusRevision++;
@@ -345,7 +356,7 @@ export function installRemoteInput(
   on(document, "visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       focusHandoff = null;
-      cancelCopy();
+      releaseKeys();
       if (nativeOwner) deactivateNative();
     }
   });
@@ -353,6 +364,7 @@ export function installRemoteInput(
     const value = event.detail;
     if (disposed || !nativeOwner || !value || value.owner !== nativeOwner) return;
     if (value.kind === "deactivated") {
+      releaseKeys();
       nativeOwned = false;
       nativeOwner = "";
       nativeTarget = "";
@@ -381,7 +393,10 @@ export function installRemoteInput(
     setTimeout(() => void syncCaret(), 50);
   });
   // Scrolling moves the caret without moving focus.
-  on(container, "wheel", acted, { capture: true, passive: true });
+  on(container, "wheel", event => {
+    if (isActive()) chordAlt(event);
+    acted();
+  }, { capture: true, passive: true });
   const say = (text) => {
     if (!disposed) onStatus(text);
   };
@@ -565,6 +580,7 @@ export function installRemoteInput(
   on(window, "cage-input-interrupted", () => { focusHandoff = null; });
   on(window, "cage-window-deactivated", () => {
     focusHandoff = null;
+    releaseKeys();
     if (nativeOwner) deactivateNative();
   });
   on(window, "blur", () => {
@@ -582,6 +598,12 @@ export function installRemoteInput(
         return;
       }
       acted();
+      if (hostAlt && event.key === "Alt" && getKeycode(event) === "AltLeft") {
+        physical.add("AltLeft");
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if ((event.isTrusted || event.cageNativeInput) && (!copyContext || ["Enter", " ", "Tab"].includes(event.key) ||
           event.ctrlKey || event.metaKey || event.altKey)) prepareCopy();
       if (
@@ -605,6 +627,7 @@ export function installRemoteInput(
           ? code[3].toLowerCase()
           : event.key.toLowerCase();
       if (["Shift", "Control", "Alt", "Meta"].includes(event.key)) physical.add(code);
+      else if (!["AltGraph", "Unidentified"].includes(event.key)) chordAlt(event);
       if (event.key === "Shift") {
         const sym = getKeysym(event);
         transport.sendKey(sym, code, true);
@@ -723,6 +746,10 @@ export function installRemoteInput(
       const code = getKeycode(event);
       // noVNC ignores releases for keys it never sent. Let keyup through so a
       // modifier pressed before composition can still be released normally.
+      if (hostAlt && code === "AltLeft" && physical.has(code)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
       physical.delete(code);
       if (remote.has(code)) {
         transport.sendKey(remote.get(code), code, false);

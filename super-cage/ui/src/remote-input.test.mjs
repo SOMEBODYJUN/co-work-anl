@@ -99,6 +99,7 @@ function fixture(native = false, browserComposition = false, options = {}) {
     imagePayload: async () => ({ png: "fixture-image" }),
     writeClipboard: async (text) => writes.push(text),
     nativeAvailable: () => native,
+    getClientContext: () => ({ client_platform: options.host }),
     getKeycode: (e) => e.code,
     getKeysym: (e) =>
       ({ Shift: e.code === "ShiftRight" ? 0xffe2 : 0xffe1, Control: 0xffe3, Alt: 0xffe9, Meta: 0xffeb, Enter: 0xff0d })[e.key] ??
@@ -1128,6 +1129,59 @@ for (const platform of ["linux", "darwin"]) {
       f.rfb.focus();
       await clock.advance(2500);
       assert.ok(readings > before);
+    } finally { f.controller.dispose(); }
+  });
+}
+
+test("Windows left Alt dictation never reaches the guest or requests the clipboard", () => {
+  const f = fixture(true, false, { host: "windows" });
+  try {
+    f.rfb.focus();
+    for (let i = 0; i < 2; i++) {
+      for (const repeat of [false, true]) {
+        assert.ok(f.key("keydown", "Alt", "AltLeft", { altKey: true, repeat, cageNativeInput: true }).defaultPrevented);
+      }
+      f.key("keydown", "Process", "KeyD", { isComposing: true, altKey: true });
+      assert.ok(f.key("keyup", "Alt", "AltLeft").defaultPrevented);
+      inputEvent(f, "input", { inputType: "insertFromDictation", data: dictated });
+    }
+    assert.deepEqual(f.keys, []);
+    assert.deepEqual(f.texts, [dictated, dictated]);
+    assert.deepEqual(f.copyContexts, []);
+    assert.equal(f.reads(), 0);
+    assert.equal(f.doc.activeElement, f.target);
+    assert.equal(f.key("keydown", "Alt", "AltRight", { altKey: true }).defaultPrevented, false);
+    f.key("keyup", "Alt", "AltRight");
+    f.doc.activeElement = f.local;
+    assert.equal(f.key("keydown", "Alt", "AltLeft", { altKey: true }).defaultPrevented, false);
+  } finally { f.controller.dispose(); }
+});
+
+for (const gesture of ["key", "pointerdown", "wheel"]) {
+  test("Windows deferred Alt is balanced for " + gesture + " and cleared on interruption", () => {
+    const f = fixture(true, false, { host: "windows" });
+    const alt = () => f.key("keydown", "Alt", "AltLeft", { altKey: true });
+    const use = () => {
+      if (gesture === "key") f.key("keydown", "ArrowLeft", "ArrowLeft", { altKey: true });
+      else f.container.dispatchEvent(Object.assign(new Event(gesture), { altKey: true, clientX: 1, clientY: 1 }));
+    };
+    try {
+      f.rfb.focus();
+      alt(); use(); use();
+      f.key("keyup", "Alt", "AltLeft");
+      assert.deepEqual(f.keys, [[0xffe9, "AltLeft", true], [0xffe9, "AltLeft", false]]);
+      for (const interruption of ["blur", "cage-window-deactivated", "suspend"]) {
+        for (const held of [false, true]) {
+          f.keys.length = 0;
+          alt();
+          if (held) use();
+          if (interruption === "suspend") f.controller.suspend();
+          else f.win.dispatchEvent(new Event(interruption));
+          f.rfb.focus();
+          use();
+          assert.deepEqual(f.keys, held ? [[0xffe9, "AltLeft", true], [0xffe9, "AltLeft", false]] : []);
+        }
+      }
     } finally { f.controller.dispose(); }
   });
 }
