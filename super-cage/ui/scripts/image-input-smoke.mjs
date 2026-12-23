@@ -35,8 +35,15 @@ await page.route("**/api/input/image", async (route) => {
   );
 });
 const messages = [];
+let acceptImage;
 await page.routeWebSocket("**/api/terminals/**", (socket) => {
-  socket.onMessage((data) => messages.push(JSON.parse(data)));
+  socket.onMessage((data) => {
+    const message = JSON.parse(data);
+    messages.push(message);
+    if (message.type === "input" && message.receipt) {
+      acceptImage = () => socket.send(JSON.stringify({ type: "input-accepted", receipt: message.receipt }));
+    }
+  });
   socket.send(Buffer.from("\x1b[?2004hImage input acceptance\r\n$ "));
 });
 const html = `<div id="remote" style="height:220px"></div><input id="local" aria-label="本机输入框"><div id="terminal" style="height:400px"></div><div id="status" role="status"></div>`;
@@ -207,6 +214,10 @@ try {
   await page.keyboard.press("Enter");
   assert.equal(messages.filter((m) => m.type === "input").length, 0);
   release();
+  await poll(() => Boolean(acceptImage));
+  assert.equal(messages.filter((m) => m.type === "input").length, 1,
+    "upload completion alone must not submit before the terminal accepts the path");
+  acceptImage();
   await poll(() => messages.filter((m) => m.type === "input").length === 2);
   assert.deepEqual(
     messages.filter((m) => m.type === "input").map((m) => m.data),

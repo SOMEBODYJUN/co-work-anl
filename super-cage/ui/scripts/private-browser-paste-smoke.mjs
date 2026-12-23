@@ -15,7 +15,9 @@ const { browser, page, state, errors } = await createWorkbench({
   },
   async beforeNavigate(page, state) {
     state.status.ready = state.status.vm_running = true;
-    state.status.guest_system = state.account.guest_system = "macos";
+    // Exercise RemoteView's Darwin keyboard mapping on the RFB fixture.
+    // The native "macos" guest uses MacOSAppWindow's separate frame stream.
+    state.status.guest_system = state.account.guest_system = "darwin";
     state.tabs = [
       { id: "input-one", kind: "web", title: "输入测试一", url: "https://one.example.test" },
       { id: "input-two", kind: "web", title: "输入测试二", url: "https://two.example.test" },
