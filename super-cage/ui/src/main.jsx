@@ -1420,6 +1420,21 @@ function App() {
     quitAfterStop.current = null;
     setQuitting(null);
   };
+  // Once stopping has succeeded, an account lock or native close failure
+  // must retry only the final handoff. The guest may already be stopped.
+  const closeWindow = async () => {
+    const request = {};
+    quitAfterStop.current = request;
+    setQuitting({ closing: true, error: "" });
+    try {
+      await native("quitNow");
+      setQuitting(null);
+    } catch (error) {
+      setQuitting({ closing: true, error: error.message });
+    } finally {
+      if (quitAfterStop.current === request) quitAfterStop.current = null;
+    }
+  };
   const stopAndQuit = async () => {
     const request = { id: null };
     quitAfterStop.current = request;
@@ -1428,7 +1443,7 @@ function App() {
       await stopAndExit({
         stop: (signal) => api("/stop", {}, undefined, {}, { signal }),
         readStatus: async (signal) => withLeaseClock(await api("/status", undefined, undefined, {}, { signal })),
-        exit: () => native("quitNow"),
+        exit: closeWindow,
         isCancelled: () => quitAfterStop.current !== request,
         onStatus: setStatus,
       });
@@ -2010,12 +2025,8 @@ function App() {
       }
       if (command === "quit") {
         if (quitAfterStop.current) return;
-        if (isRemoteClient()) {
-          await native("quitNow");
-          return;
-        }
-        if (status && !connectionError && !status.vm_running && !busy) {
-          await native("quitNow");
+        if (isRemoteClient() || (!connectionError && !fatal && status?.vm_running === false && !busy)) {
+          await closeWindow();
           return;
         }
         if (connectionError || fatal) {
@@ -2023,7 +2034,7 @@ function App() {
             title: "退出 Codex Cage",
             body: "工作台连接已中断，暂时无法确认环境状态。仍在运行的后台任务会继续。",
             confirm: "仅退出桌面应用",
-            resolve: (confirmed) => confirmed && native("quitNow"),
+            resolve: (confirmed) => confirmed && closeWindow(),
           });
           return;
         }
@@ -2034,7 +2045,7 @@ function App() {
           secondary: "保留运行并退出",
           resolve: async (result) => {
             if (result === "secondary") {
-              await native("quitNow");
+              await closeWindow();
             } else if (result) {
               await stopAndQuit();
             }
@@ -2342,16 +2353,16 @@ function App() {
       )}
       {quitting && (
         <Modal
-          title={quitting.error ? "未能完成退出" : "正在停止环境"}
-          onClose={cancelAutomaticExit}
-          footer={
+          title={quitting.error ? "未能完成退出" : quitting.closing ? "正在退出 Codex Cage" : "正在停止环境"}
+          onClose={quitting.closing && !quitting.error ? undefined : cancelAutomaticExit}
+          footer={(!quitting.closing || quitting.error) &&
             <>
               <button onClick={cancelAutomaticExit}>
                 {quitting.error ? "留在 Codex Cage" : "取消自动退出"}
               </button>
               {quitting.error && (
-                <button className="primary" onClick={stopAndQuit}>
-                  重试停止并退出
+                <button className="primary" onClick={quitting.closing ? closeWindow : stopAndQuit}>
+                  {quitting.closing ? "重试退出" : "重试停止并退出"}
                 </button>
               )}
             </>
@@ -2362,12 +2373,12 @@ function App() {
             role={quitting.error ? "alert" : "status"}
           >
             <p>
-              {quitting.error ||
+              {quitting.error || (quitting.closing && "正在锁定本机会话并关闭窗口…") ||
                 (connectionError
                   ? "正在恢复工作台连接，恢复后会继续确认停止结果。"
                   : "停止完成后 Codex Cage 会自动退出。取消自动退出只保留窗口，环境仍会停止。")}
             </p>
-            {!quitting.error && (
+            {!quitting.error && !quitting.closing && (
               <p>
                 <LoaderCircle size={16} className="spin" />{" "}
                 {status?.job?.running

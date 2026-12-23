@@ -72,3 +72,53 @@ try {
 } finally {
   await browser.close();
 }
+
+// One failed stop, then a successful stop followed by a failed account lock.
+// Retrying the close must not send another stop or quit an unverified VM.
+for (const keep of [false, true]) {
+  const calls = [];
+  let locks = 0, stops = 0;
+  const { page, browser, errors } = await createWorkbench({
+    clientContext: { ...view, client_platform: "windows", server_platform: "windows" },
+    nativeRequest: async ({ action }) => { calls.push(action); return null; },
+    beforeNavigate: async (page, state) => {
+      Object.assign(state.status, { ready: true, vm_running: true, guest_system: "debian-13" });
+      await page.route("**/api/stop", route => {
+        const id = "stop-" + ++stops;
+        state.status.job = { id, kind: "stop", running: false, error: stops === 1 ? "无法停止测试环境" : "" };
+        if (stops > 1) state.status.ready = state.status.vm_running = false;
+        return route.fulfill({ json: { id } });
+      });
+      await page.route("**/api/account/suspend", route => ++locks === 1
+        ? route.fulfill({ status: 500, body: "本机账户无法锁定" })
+        : route.fulfill({ json: {} }));
+    },
+  });
+  try {
+    await page.waitForFunction(() => window.cageWorkbenchCanQuit?.());
+    assert.equal(await page.evaluate(() => window.cageWindowsQuit()), "handled");
+    const dialog = page.getByRole("dialog", { name: "退出 Codex Cage" });
+    await dialog.getByRole("button", { name: keep ? "保留运行并退出" : "停止环境并退出" }).click();
+    const failed = page.getByRole("dialog", { name: "未能完成退出" });
+    if (!keep) {
+      await failed.getByText("无法停止测试环境").waitFor();
+      assert.equal(locks, 0);
+      assert.equal(calls.includes("quitNow"), false);
+      await failed.getByRole("button", { name: "重试停止并退出" }).click();
+    }
+    const retry = failed.getByRole("button", { name: "重试退出", exact: true });
+    await retry.waitFor();
+    assert.equal(locks, 1);
+    assert.equal(calls.includes("quitNow"), false);
+    await retry.click();
+    await failed.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    assert.equal(locks, 2);
+    assert.equal(stops, keep ? 0 : 2);
+    assert.equal(calls.filter(action => action === "quitNow").length, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+console.log("PASS: Windows quit keeps offline control, verifies shutdown and retries only the failed step.");
