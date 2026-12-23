@@ -1921,6 +1921,7 @@ function App() {
         return terminalControls.current.get(current.id)?.edit(command) || false;
       return (desktopOpen ? desktopRemote : remote).current?.edit(command) || false;
     };
+    window.cageWorkbenchCanQuit = () => Boolean(status && !connectionError && !fatal && !document.querySelector("[data-environment-dialog]"));
     window.cageWorkbenchAction = async (command) => {
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (document.querySelector(".mac-login-fullscreen")) {
@@ -2022,6 +2023,7 @@ function App() {
     return () => {
       window.removeEventListener("keydown", key, true);
       delete window.cageWorkbenchAction;
+      delete window.cageWorkbenchCanQuit;
       delete window.cageEditAction;
     };
   }, [
