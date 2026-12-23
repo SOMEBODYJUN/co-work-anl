@@ -19,7 +19,17 @@ try {
     });
     const { browser, page, state, errors } = fixture;
     try {
-      await page.addInitScript(value => Object.defineProperty(navigator, "platform", { value }), navigatorPlatform);
+      await page.addInitScript(value => {
+        Object.defineProperty(navigator, "platform", { value });
+        // The native window can wake during key dispatch. An earlier capture
+        // listener updates React before the workbench sees that same Enter.
+        window.addEventListener("keydown", event => {
+          if (event.key !== "Enter" || window.cageWindowVisible !== false) return;
+          window.testWakeKey = event;
+          window.cageWindowVisible = true;
+          window.dispatchEvent(new Event("cage-window-visibility"));
+        }, true);
+      }, navigatorPlatform);
       const projectA = "/projects/alpha";
       const projectB = "/projects/beta";
       Object.assign(state.status, { ready: true, vm_running: true, clients: ["codex"], projects: [projectA, projectB], workspace: projectA });
@@ -44,7 +54,13 @@ try {
       // A fast connection may put the caret back in xterm before keydown.
       // Force that ordering so the shortcut cannot accidentally submit input.
       await page.locator(".terminal-lane:not([hidden]) textarea.xterm-helper-textarea").focus();
+      await page.evaluate(() => {
+        window.cageWindowVisible = false;
+        window.dispatchEvent(new Event("cage-window-visibility"));
+      });
       await page.keyboard.press(`${modifier}+Shift+Enter`);
+      assert.equal(await page.evaluate(() => window.testWakeKey?.defaultPrevented), true,
+        "the workbench must consume Enter even when waking the window re-renders the controls");
       await page.getByRole("menuitem", { name: "普通终端" }).click();
       await page.waitForFunction(() => document.querySelector("header.terminal-chrome .current-title")?.textContent === "终端 2");
       assert.equal(state.terminals[1].workspace, projectB);
