@@ -1878,8 +1878,11 @@ function App() {
     document.addEventListener("cage-close-modal", close);
     return () => document.removeEventListener("cage-close-modal", close);
   }, [managementPageGroup]);
-  useEffect(() => {
-    const key = (event) => {
+  // Audio resume or a visibility change can commit a render in an earlier
+  // capture listener. Replacing ours mid-dispatch skips that keystroke. Keep
+  // one registration per window and read the latest committed pane and menu.
+  const onWorkbenchKey = React.useEffectEvent(
+    (event) => {
       // Workbench shortcuts can stop the event before remote input sees it.
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (document.querySelector("[data-environment-dialog]") || !primaryModifier(event)) return;
@@ -1992,8 +1995,14 @@ function App() {
         )
           void handle();
       }
-    };
+    },
+  );
+  useEffect(() => {
+    const key = event => onWorkbenchKey(event);
     window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, []);
+  useEffect(() => {
     window.cageEditAction = (command) => {
       if (document.querySelector(".mac-login-fullscreen, [data-browser-dialog]") || chatgptDirectoryOpen) return false;
       if (
@@ -2109,7 +2118,6 @@ function App() {
       }
     };
     return () => {
-      window.removeEventListener("keydown", key, true);
       delete window.cageWorkbenchAction;
       delete window.cageWorkbenchCanQuit;
       delete window.cageEditAction;
