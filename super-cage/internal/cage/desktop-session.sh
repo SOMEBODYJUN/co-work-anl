@@ -116,8 +116,10 @@ if command -v xsettingsd >/dev/null; then
   fi
   { printf 'Xft/DPI %s\nGdk/WindowScalingFactor 1\nGdk/UnscaledDPI %s\n' "$dpi" "$dpi"; cat "$XDG_RUNTIME_DIR/xsettings.fixed"; } > "$XDG_RUNTIME_DIR/xsettings.conf"
   xsettingsd --config="$XDG_RUNTIME_DIR/xsettings.conf" &
-  printf '%s\n' "$!" > "$XDG_RUNTIME_DIR/xsettings.pid"
-  /usr/bin/python3 - <<'CAGE_DESKTOP_DPI_READY'
+  settings_pid=$!
+  # A missing XSettings selection should have the same outcome as an
+  # unavailable xsettingsd binary. Keep the app's fixed density in that case.
+  if /usr/bin/python3 - <<'CAGE_DESKTOP_DPI_READY'
 import time
 from Xlib import display
 connection = display.Display()
@@ -130,7 +132,14 @@ else:
     raise RuntimeError('Desktop display settings unavailable')
 connection.close()
 CAGE_DESKTOP_DPI_READY
-  scale_args=()
+  then
+    printf '%s\n' "$settings_pid" > "$XDG_RUNTIME_DIR/xsettings.pid"
+    scale_args=()
+  else
+    kill "$settings_pid" 2>/dev/null || true
+    rm -f "$XDG_RUNTIME_DIR/xsettings.pid"
+    echo '动态显示设置不可用，继续使用固定显示大小。' >&2
+  fi
 fi
 /usr/local/bin/cage-desktop-files &
 files_pid=$!

@@ -38,7 +38,9 @@ if [[ "$state" == failed ]]; then sudo systemctl reset-failed "$unit"; fi
 # result to reach the workbench before its 55-second SSH deadline.
 deadline=$((SECONDS + 48))
 if [[ "$state" != activating ]]; then sudo systemctl start --no-block "$unit"; fi
-unlock_deadline=$((SECONDS + 15))
+# On a cold VM, display and desktop setup may take over 15 seconds. Give
+# the FIFO up to 30 seconds within the existing overall service deadline.
+unlock_deadline=$((SECONDS + 30))
 while (( SECONDS < unlock_deadline )); do
   # A retry after an SSH disconnect can join an already unlocked startup.
   if [[ -f /run/cage-desktop/keyring-ready || -p /run/cage-desktop/unlock ]]; then break; fi

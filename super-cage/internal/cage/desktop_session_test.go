@@ -32,9 +32,15 @@ gnome-keyring-daemon() {
   cmp -s - <(printf 'A%.0s' {1..43}) || { echo incomplete >&2; exit 97; }
 }
 gdbus() { echo false; }
-command() { [[ "$*" == "-v xsettingsd" ]] && return 1; builtin command "$@"; }
+command() { [[ "$*" == "-v xsettingsd" && "$scenario" != dpi-unavailable ]] && return 1; builtin command "$@"; }
+xsettingsd() { return 1; }
 files() { :; }
-input() { "$@"; }
+input() {
+  if [[ "$scenario" == dpi-unavailable ]]; then
+    [[ "$*" == *"--force-device-scale-factor=2"* && ! -f "$HOME/xsettings.pid" ]] || exit 98
+  fi
+  "$@"
+}
 kill() {
   [[ "$1" == -0 && -n "${input_pid:-}" ]] || return 0
   # Wait for the real inner launcher to publish the application PID.
@@ -88,13 +94,14 @@ wait() {
 		"/usr/local/bin/cage-display-governor", `"$HOME/governor"`,
 		"/usr/local/bin/cage-desktop-files", "files", "/usr/local/bin/cage-input-session", "input",
 		"/usr/bin/python3 -I /usr/local/bin/client_runtime.py", "/bin/true",
+		"/usr/bin/python3 - <<'CAGE_DESKTOP_DPI_READY'", "false <<'CAGE_DESKTOP_DPI_READY'",
 		`"/proc/$owner/status"`, `"$HOME/$owner.status"`,
 	).Replace(desktopSession)
 	for _, tc := range []struct {
 		scenario, output string
 		exit             int
 	}{
-		{"normal", "ready", 0}, {"slow", "ready", 0}, {"child-window", "ready", 0},
+		{"normal", "ready", 0}, {"slow", "ready", 0}, {"child-window", "ready", 0}, {"dpi-unavailable", "ready", 0},
 		{"no-browser-handler", "登录浏览器", 1},
 		{"wrong-window", "超时", 1}, {"no-display", "超时", 1}, {"lost-portal", "超时", 1},
 		{"display-exit", "dead", 1}, {"wm-exit", "dead", 1}, {"files-exit", "dead", 1}, {"input-exit", "dead", 1},
@@ -147,7 +154,8 @@ systemctl() {
         stopped-before-pipe)
           if (( SECONDS < 5 )); then echo activating; else echo inactive; fi
           return 3 ;;
-        late-pipe)
+        late-pipe|cold-pipe)
+          if [[ "$scenario" == cold-pipe ]] && (( SECONDS < 20 )); then echo activating; return 3; fi
           if (( SECONDS < 5 )); then echo inactive; return 3; fi
           if [[ ! -p "$HOME/unlock" ]]; then mkfifo "$HOME/unlock"; echo activating; return 3; fi ;;
         slow) if (( SECONDS < 40 )); then echo activating; return 3; fi ;;
@@ -167,7 +175,7 @@ sudo() {
   esac
   touch "$HOME/started"
   case "$scenario" in
-    no-pipe|stopped-before-pipe|late-pipe) ;;
+    no-pipe|stopped-before-pipe|late-pipe|cold-pipe) ;;
     *) mkfifo "$HOME/unlock" ;;
   esac
 }
@@ -193,7 +201,7 @@ sleep() { SECONDS=$((SECONDS + 5)); }
 		"slow": "", "active": "", "resume": "", "newline": "", "unmanaged": "请先保存", "failed": "未能启动", "timeout": "启动超时",
 		"stopping": "正在关闭", "no-status": "读取", "stopped": "解锁", "lost-pipe": "解锁",
 		"disconnected": "连接", "truncated": "连接", "invalid": "连接",
-		"restart": "", "resume-locked": "", "late-pipe": "", "stopped-before-pipe": "已停止",
+		"restart": "", "resume-locked": "", "late-pipe": "", "cold-pipe": "", "stopped-before-pipe": "已停止",
 		"no-pipe": "解锁通道超时", "no-reader": "解锁通道已关闭",
 	} {
 		t.Run(scenario, func(t *testing.T) {
