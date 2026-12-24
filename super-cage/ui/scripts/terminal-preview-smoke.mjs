@@ -54,10 +54,10 @@ try {
   const homeMenu = async () => {
     await page.keyboard.press("Control+Shift+Enter");
     await page.getByRole("menuitem", { name: "普通终端", exact: true }).waitFor();
-    assert.equal(await page.locator('[data-terminal-location="start"]').getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator('[data-terminal-location="developer-home"]').getAttribute("aria-expanded"), "true");
     await page.keyboard.press("Escape");
   };
-  await page.locator('[data-terminal-location="start"]:enabled').waitFor();
+  await page.locator('[data-terminal-location="developer-home"]:enabled').waitFor();
   await homeMenu();
   await run("islands", "localhost", gameURL);
   await page.reload();
