@@ -1,5 +1,6 @@
 import { shortcut, primaryModifier } from "./platform.mjs";
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Group, Panel, Separator } from "react-resizable-panels";
 import {
   Clock3,
   LoaderCircle,
@@ -8,6 +9,9 @@ import {
   Power,
   RefreshCw,
   RotateCcw,
+  Maximize2,
+  Plus,
+  TerminalSquare,
   X,
 } from "lucide-react";
 import { api, normalizeURL, native, nativeAvailable } from "./api";
@@ -72,6 +76,7 @@ import { previewLink, previewTerminal, rememberPreview, forgetClosedPreviews } f
 import { stopAndExit } from "./quit";
 import { guestCapability } from "./guest-capabilities.mjs";
 import { DesktopSurfaceSwitcher, DesktopWorkspace } from "./desktop-workspace";
+import { DeveloperToolbar } from "./developer-toolbar";
 
 // Rarely used or heavy views load on first use (audit UI-3): the terminal
 // and remote display (xterm, noVNC) once the home has painted, the others
@@ -142,6 +147,8 @@ function App() {
   const [desktopMounted, setDesktopMounted] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
   const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
+  const [desktopTerminal, setDesktopTerminal] = useState("");
+  const [desktopTerminalFocused, setDesktopTerminalFocused] = useState(false);
   const chatgptRemote = useRef(null);
   const firefoxRemote = useRef(null);
   const desktopRemote = desktopApp === "firefox" ? firefoxRemote : chatgptRemote;
@@ -505,6 +512,11 @@ function App() {
   const contentWorkspace = !showHome && !desktopOpen
     ? ((current?.kind === "editor" || terminal ? current.workspace : sourceOf(current)?.workspace) || workspace)
     : workspace;
+  const dockTab = desktopOpen && tabs.find(tab => tab.id === desktopTerminal && tab.kind === "terminal");
+  const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery);
+  const projectPaths = groups.find(group => group.workspace === contentWorkspace || group.folders.includes(contentWorkspace))?.folders || [contentWorkspace];
+  const projectTerminals = tabs.filter(tab => tab.kind === "terminal" &&
+    (tab.id === desktopTerminal || projectPaths.includes(tab.workspace)));
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const network = connectionError
     ? { mode: "unknown", label: "外网状态待确认" }
@@ -583,6 +595,7 @@ function App() {
   const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id, handoff = false) => {
     if (!debianDesktop || (app === "firefox" && !pairedDesktop)) return;
     if (app === "firefox" || app === "chatgpt") {
+      setDesktopTerminalFocused(false);
       // The login hint can arrive before the initial terminal list or during
       // session recovery. Drop the old focus without closing the terminal.
       desktopFocusRevision.current++;
@@ -877,7 +890,7 @@ function App() {
   };
   // Herdr tab id -> how many times it was attached again (its view's key).
   const [herdrViews, setHerdrViews] = useState({});
-  const createTerminal = async (path, kind, options, retrying) => {
+  const createTerminal = async (path, kind, options, retrying, inDock = false) => {
     const desktopRevision = ++desktopFocusRevision.current;
     setTerminalChoice(null);
     const codex = kind === "codex" || kind === "codex-login";
@@ -895,7 +908,12 @@ function App() {
       };
     }
     if (retrying) setTabs(list => markPendingTab(list, retrying.id, ""));
-    else if (pending) openTerminalTab(pending);
+    else if (pending) openTerminalTab(pending, !inDock);
+    if (inDock && pending) {
+      setDesktopTerminal(pending.id);
+      setDesktopTerminalFocused(true);
+      desktopRemote.current?.releaseKeys();
+    }
     let result;
     try {
       result = await api(kind === "codex" && sessionCapabilities.sessions ? "/terminals?providers=codex" : "/terminals", {
@@ -916,7 +934,8 @@ function App() {
       }).catch(() => {});
       return;
     }
-    showTerminal(result, { placeholder: pending?.id, focus: desktopRevision === desktopFocusRevision.current });
+    showTerminal(result, { placeholder: pending?.id, focus: !inDock && desktopRevision === desktopFocusRevision.current });
+    if (inDock) setDesktopTerminal(previous => previous === pending?.id ? "terminal:" + result.id : previous);
     sessionsChanged();
     if (codex && result.codex_account_id &&
         !codexProfiles.accounts?.some((profile) => profile.id === result.codex_account_id)) {
@@ -1932,10 +1951,13 @@ function App() {
       }
       // The native menu reserves this one chord even while xterm has
       // focus. Never let its Enter reach a shell with an unfinished command.
-      if (k === "enter" && event.shiftKey && !event.altKey && !desktopOpen) {
+      if (k === "enter" && event.shiftKey && !event.altKey && (!desktopOpen || dockOpen && desktopTerminalFocused)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (!event.repeat && running && !busy) newTerminalHere();
+        if (!event.repeat && running && !busy) {
+          if (desktopOpen) void createTerminal(contentWorkspace, "shell", undefined, undefined, true).catch(error => notify(error.message));
+          else newTerminalHere();
+        }
         return;
       }
       // A focused terminal owns its other modifier chords. Ctrl+L, Ctrl+D, and
@@ -2018,6 +2040,8 @@ function App() {
         showHome
       )
         return false;
+      if (dockOpen && desktopTerminalFocused)
+        return terminalControls.current.get(desktopTerminal)?.edit(command) || false;
       if (terminal)
         return terminalControls.current.get(current.id)?.edit(command) || false;
       return (desktopOpen ? desktopRemote : remote).current?.edit(command) || false;
@@ -2062,8 +2086,11 @@ function App() {
       )
         return;
       if (command === "newTab" && status?.ready) await newPage();
-      if (command === "newTerminal" && status?.vm_running)
-        await newTerminalHere();
+      if (command === "newTerminal" && status?.vm_running && !busy) {
+        if (desktopOpen && pairedDesktop && contentWorkspace)
+          await createTerminal(contentWorkspace, "shell", undefined, undefined, true);
+        else await newTerminalHere();
+      }
       if (command === "closeTab") {
         if (document.querySelector("[data-browser-dialog], .mac-login-fullscreen") || chatgptDirectoryOpen) {
           document.dispatchEvent(new Event("cage-close-modal"));
@@ -2083,6 +2110,10 @@ function App() {
           rename
         )
           document.dispatchEvent(new Event("cage-close-modal"));
+        else if (dockOpen && desktopTerminalFocused) {
+          setDesktopTerminal("");
+          setDesktopTerminalFocused(false);
+        }
         else if (desktopOpen) setDesktopOpen(false);
         else if (macGuest && current && !terminal && !showHome) remote.current?.closeNativeTab?.();
         else if (!showHome && current) await closeTab(current);
@@ -2145,6 +2176,9 @@ function App() {
     macGuest,
     desktopOpen,
     desktopApp,
+    desktopTerminal,
+    desktopTerminalFocused,
+    dockOpen,
     terminalChoice,
     chatgptDirectoryOpen,
   ]);
@@ -2284,6 +2318,11 @@ function App() {
     void select(tab.id);
   }} />;
   const focusHeader = tab => {
+    if (desktopOpen && tab?.id === desktopTerminal) {
+      setDesktopTerminalFocused(true);
+      desktopRemote.current?.releaseKeys();
+      return;
+    }
     if (tab && tab.id !== activeRef.current) void select(tab.id, false);
   };
   const terminalHeader = tab => {
@@ -2520,6 +2559,43 @@ function App() {
     if (entry === "browser") openBrowser();
     else changeDesktopSplit(entry === "firefox" ? "firefox" : "chatgpt", entry === "split");
   };
+  const focusDesktop = () => {
+    setDesktopTerminalFocused(false);
+    desktopRemote.current?.focus();
+  };
+  const hideDock = () => {
+    setDesktopTerminal("");
+    setDesktopTerminalFocused(false);
+    // Release terminal input before returning to a guest; commands keep running.
+    window.dispatchEvent(new Event("cage-input-interrupted"));
+    requestAnimationFrame(() => desktopRemote.current?.focus());
+  };
+  const openProjectTerminal = (forceNew = false) => {
+    if (!contentWorkspace) { setProjectDialog({ path: "" }); return; }
+    if (!desktopOpen) {
+      const existing = tabs.find(tab => tab.kind === "terminal" && !tab.closed && !tab.pending && (!tab.terminalKind || tab.terminalKind === "shell") && projectPaths.includes(tab.workspace));
+      if (!forceNew && existing) void select(existing.id);
+      else void createTerminal(contentWorkspace, "shell").catch(error => notify(error.message));
+      return;
+    }
+    if (!forceNew && dockOpen) { hideDock(); return; }
+    const existing = !forceNew && [...tabs].reverse().find(tab => tab.kind === "terminal" &&
+      !tab.closed && !tab.pending && (!tab.terminalKind || tab.terminalKind === "shell") && projectPaths.includes(tab.workspace));
+    if (existing) {
+      setDesktopTerminal(existing.id);
+      setDesktopTerminalFocused(true);
+      desktopRemote.current?.releaseKeys();
+    } else void createTerminal(contentWorkspace, "shell", undefined, undefined, true).catch(error => notify(error.message));
+  };
+  const chooseProject = path => {
+    if (path !== contentWorkspace) {
+      setDesktopTerminal("");
+      setDesktopTerminalFocused(false);
+      window.dispatchEvent(new Event("cage-input-interrupted"));
+    }
+    setSelectedProject(path);
+    if (!desktopOpen) goHome();
+  };
   const toggleSidebar = (event, collapsed) => {
     persist("cage-sidebar-collapsed", collapsed, setSidebarCollapsed);
     // Toggling a docked sidebar removes the button under the pointer. Keep
@@ -2537,7 +2613,7 @@ function App() {
   };
   const desktopPane = (app, paneActive, commands, jobs) => {
     const visible = paneActive && !settingsOpen && !managementPage;
-    const focused = visible && app === desktopApp;
+    const focused = visible && app === desktopApp && !(dockOpen && desktopTerminalFocused);
     if (app === "firefox") return <Firefox
       status={status} active={paneActive} visible={visible} focused={focused} split={desktopSplit} commands={commands} jobs={jobs}
       remoteRef={firefoxRemote} onStatus={notify} retryLogin={firefoxLogin.retry}
@@ -2552,6 +2628,7 @@ function App() {
       focused={focused} split={pairedDesktop && desktopSplit} jobs={jobs}
       remoteRef={chatgptRemote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message, desktop: true })}
       onConfirm={confirm} onDetails={() => setDetails(true)}
+      onUseFirefox={pairedDesktop ? () => changeDesktopSplit("firefox", false) : undefined}
       sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}
     />;
   };
@@ -2619,7 +2696,7 @@ function App() {
             onReorder={reorder}
             onSessionReorder={(path, order) => changeTabMetadata({ ...metadata,
               sessionOrder: { ...metadata.sessionOrder, [path]: order } })}
-            onProjectSelect={setSelectedProject}
+            onProjectSelect={chooseProject}
             onNewTerminal={newTerminal}
             terminalMenuAt={terminalMenuAt}
             onBrowser={openBrowser}
@@ -2640,7 +2717,15 @@ function App() {
           />}</SessionListView>
         )}
         <div className="workbench-main">
-          {!managementPage && showHome && terminalHeader(null)}
+          {pairedDesktop && running && !managementPage && !storageRecovery && <DeveloperToolbar
+            workspace={contentWorkspace} projects={projects} groups={groups} disabled={busy || !status.ready || Boolean(connectionError)}
+            terminalDisabled={busy || Boolean(connectionError)}
+            editorAvailable={editorAvailable} active={surface} terminalOpen={dockOpen || Boolean(terminal && !showHome)}
+            onHome={() => { setDesktopOpen(false); goHome(); }}
+            onProject={chooseProject}
+            onOpenProject={() => setProjectDialog({ path: "" })} onFiles={() => openEditor(contentWorkspace)}
+            onTerminal={() => openProjectTerminal()} onApp={app => showDesktop(app)} />}
+          {!managementPage && showHome && !(pairedDesktop && running) && terminalHeader(null)}
           {showSurfaceSwitcher && !desktopOpen && !(showHome && windowsDesktopHome) && <DesktopSurfaceSwitcher
             active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
           {status.guest_system_error && !connectionError && <div className="connection-banner" role="alert">
@@ -2714,16 +2799,23 @@ function App() {
           <main className={`workspace ${split ? "workspace-split" : ""}`} ref={workspaceBox} hidden={Boolean(managementPage)}
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
+            <Group orientation="vertical" className="developer-stage" disabled={!dockOpen}>
+            <Panel id="desktop-stage" hidden={!desktopOpen} defaultSize="65%" minSize="25%">
             {!storageRecovery && debianDesktop && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
               active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
+              externalFocus={dockOpen && desktopTerminalFocused}
               split={desktopSplit} onSplit={changeDesktopSplit}
               onBrowser={browserAvailable ? openBrowser : undefined}
-              onFocusActive={() => desktopRemote.current?.focus()} onReleaseKeys={() => desktopRemote.current?.releaseKeys()} fallback={quiet}
+              onFocusActive={focusDesktop} onReleaseKeys={() => desktopRemote.current?.releaseKeys()} fallback={quiet}
               sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}>
               {desktopPane}
             </DesktopWorkspace> : <div className="desktop-workspace-host" hidden={!desktopOpen}>
               <Suspense fallback={quiet}>{desktopPane(desktopApp, desktopOpen)}</Suspense>
             </div>)}
+            </Panel>
+            {dockOpen && <Separator className="developer-terminal-divider" aria-label="调整项目终端高度" title="拖动或用方向键调整终端高度" />}
+            <Panel id="project-stage" hidden={desktopOpen && !dockOpen} defaultSize="35%" minSize={dockOpen ? "20%" : "0%"}>
+            <div className={`developer-content ${split ? "workspace-split" : ""}`}>
             {!showHome && status.environment_update_required && !busy && (
               <div className="environment-update-banner" role="status">
                 <span>{status.environment_update_error || "环境组件需要更新。请先保存编辑器中的文件。"}</span>
@@ -2801,12 +2893,24 @@ function App() {
                   );
                 })()}
                 {tabs.filter(t => t.kind === "terminal").map(tab => {
-                  const visible = !desktopOpen && !showHome && panes.some(pane => pane.id === tab.id);
+                  const inDock = dockOpen && tab.id === desktopTerminal;
+                  const visible = inDock || !desktopOpen && !showHome && panes.some(pane => pane.id === tab.id);
                   const agentEntry = agentCatalog.byId.get(tab.agent_id || "codex");
                   return <section key={tab.id} className={`pane-lane terminal-lane split-${paneSide(tab.id)}`}
-                    data-focused={active === tab.id} hidden={!visible}
+                    data-focused={inDock ? desktopTerminalFocused : active === tab.id} hidden={!visible}
                     onPointerDownCapture={() => focusHeader(tab)} onFocusCapture={() => focusHeader(tab)}>
-                    {visible && terminalHeader(tab)}
+                    {inDock ? <header className="chrome developer-terminal-header">
+                      <TerminalSquare size={15} aria-hidden="true" />
+                      <select aria-label="面板终端" value={tab.id} title={tab.workspace}
+                        onChange={event => { setDesktopTerminal(event.target.value); setDesktopTerminalFocused(true); }}>
+                        {projectTerminals.map(item => <option key={item.id} value={item.id}>{tabName(item, metadata)} · {item.workspace}{item.closed ? " · 已结束" : ""}</option>)}
+                      </select>
+                      <div className="developer-terminal-actions">
+                        <button type="button" className="icon-button" aria-label="新建面板终端" title="在当前项目新建终端" disabled={busy} onClick={() => openProjectTerminal(true)}><Plus size={15} /></button>
+                        <button type="button" className="icon-button" aria-label="展开项目终端" title="单独显示当前终端" onClick={() => { void select(tab.id); }}><Maximize2 size={14} /></button>
+                        <button type="button" className="icon-button" aria-label="收起项目终端" title="收起面板，任务继续运行" onClick={hideDock}><X size={15} /></button>
+                      </div>
+                    </header> : visible && terminalHeader(tab)}
                     <div className="pane-body">
                       <Suspense fallback={null}>
                       {tab.pending && <TerminalPending error={tab.error}
@@ -2814,7 +2918,7 @@ function App() {
                           tab.workspace,
                           tab.terminalKind,
                           tab.agent_id ? { agent_id: tab.agent_id, ...(tab.account_id ? { account_id: tab.account_id } : {}) } : undefined,
-                          tab,
+                          tab, inDock,
                         )} />}
                       {!tab.pending && isCodexTab(tab) && tab.cli_session_id && !tab.closed && visible && <CodexOpening id={tab.id} />}
                       {!tab.pending && <TerminalView
@@ -2848,7 +2952,7 @@ function App() {
                             : terminalControls.current.delete(tab.id)
                         }
                         visible={visible && !settingsOpen && !managementPage}
-                        focused={active === tab.id}
+                        focused={inDock ? desktopTerminalFocused : active === tab.id}
                         onStatus={notify}
                         onAccountChanged={view => { if (view?.desktop_terminal_id && view.desktop_terminal_id !== tab.sessionId) void openSessionTerminal({id:tab.cli_session_id}); }}
                       />}
@@ -2925,6 +3029,9 @@ function App() {
                 terminalMenuAt={terminalMenuAt}
               />}</SessionListView>
             )}
+            </div>
+            </Panel>
+            </Group>
           </main>
           <footer className="status-bar">
             {sidebarCollapsed && <AppUpdateButton updates={appUpdates} />}

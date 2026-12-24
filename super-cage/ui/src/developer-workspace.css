@@ -1,0 +1,45 @@
+.developer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--toolbar);
+  color: var(--toolbar-ink);
+  container-type: inline-size;
+}
+.developer-project { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.developer-project > span { color: var(--muted); font-size: var(--fs-caption); white-space: nowrap; }
+.developer-project select { width: 100%; min-width: 0; max-width: 420px; font-size: var(--fs-secondary); }
+.developer-toolbar nav { display: flex; gap: 3px; flex: none; }
+.developer-toolbar nav + nav { padding-left: 6px; border-left: 1px solid var(--line); }
+.developer-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 4px 8px; font-size: var(--fs-secondary); background: transparent; border-color: transparent; white-space: nowrap; }
+.developer-toolbar button[aria-pressed="true"] { background: var(--selected); color: var(--ink); border-color: var(--line); }
+.developer-toolbar button:hover:not(:disabled) { background: var(--surface); }
+.developer-stage { height: 100%; min-width: 0; min-height: 0; }
+.developer-stage > [data-panel] { position: relative; min-width: 0; min-height: 0; }
+.developer-stage > [data-panel][hidden] { display: none !important; }
+/* Keep the ordinary lane DOM in place: showing the dock must never remount a
+   terminal, create a second connection, or interrupt its running command. */
+.developer-content { position: relative; height: 100%; min-height: 0; }
+.developer-terminal-divider { height: 6px; flex: none; cursor: row-resize; background: var(--soft); touch-action: none; }
+.developer-terminal-divider:is(:hover, :focus-visible, :active) { background: var(--clay-soft); outline-offset: -2px; }
+.developer-terminal-header { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 8px; border-bottom: 1px solid var(--line); background: var(--toolbar); }
+.developer-terminal-header > svg { flex: none; }
+.developer-terminal-header select { min-width: 0; flex: 1; max-width: 620px; font-size: var(--fs-secondary); }
+.developer-terminal-header .developer-terminal-actions { display: flex; margin-left: auto; gap: 3px; }
+.developer-terminal-header button { min-width: 28px; min-height: 28px; }
+.developer-content .pane-lane { min-height: 0; }
+.developer-content.workspace-split > .split-left { right: calc(100% - var(--split-left)); }
+.developer-content.workspace-split > .split-right { left: var(--split-left); }
+.developer-content.workspace-split > .pane-lane.split-right { border-left: 1px solid var(--line); }
+@container (max-width: 740px) {
+  .developer-project > span { display: none; }
+  .developer-apps button span { display: none; }
+}
+@container (max-width: 430px) {
+  .developer-toolbar nav button span { display: none; }
+  .developer-toolbar { gap: 2px; }
+  .developer-toolbar button { padding-inline: 5px; }
+}

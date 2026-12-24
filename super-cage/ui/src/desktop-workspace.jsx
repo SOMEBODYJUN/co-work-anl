@@ -150,7 +150,7 @@ function useDesktopPanels(host, enabled, onFocusActive, onReleaseKeys) {
   return { group, separator, stacked, minSize: String(min * 100) + "%" };
 }
 
-export function DesktopWorkspace({ active, visible = true, split, onSplit, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
+export function DesktopWorkspace({ active, visible = true, externalFocus = false, split, onSplit, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
   const [visited, setVisited] = useState(() => new Set([active]));
   const [commands, setCommands] = useState(null);
   const [gptCommands, setGPTCommands] = useState(null);
@@ -249,7 +249,7 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
     <Group {...panels.group}>
       {apps.map(({ id, name, Icon }) => {
         const shown = split || active === id;
-        const focused = visible && active === id;
+        const focused = visible && active === id && !externalFocus;
         const first = id === "chatgpt";
         const target = split ? (first ? gptCommands : firefoxCommands) : commands;
         const acceptDrop = event => {
@@ -264,7 +264,7 @@ export function DesktopWorkspace({ active, visible = true, split, onSplit, onSel
         const activate = event => {
           // Ignore portals such as the download dialog. The clicked pane must
           // own input before this event reaches its native noVNC/IME listeners.
-          if (!visible || !split || focused || !event.currentTarget.contains(event.target) ||
+          if (!visible || focused || !event.currentTarget.contains(event.target) ||
             event.target.closest(".sidebar-expand, .desktop-workspace-browser-link")) return;
           if (event.type === "pointerdown") flushSync(() => onSelect(id));
           else onSelect(id);

@@ -1,6 +1,7 @@
 // Run each scenario in a fresh Chromium context against the same built UI.
 // Guest endpoints are controlled fixtures. No external account or device.
 await import("./windows-home-smoke.mjs");
+await import("./developer-workspace-smoke.mjs");
 await import("./project-actions-smoke.mjs");
 await import("./terminal-preview-smoke.mjs");
 await import("./preview-input-smoke.mjs");

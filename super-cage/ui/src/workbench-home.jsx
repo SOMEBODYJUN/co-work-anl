@@ -271,7 +271,7 @@ export function WorkbenchHome({
         {ready && (
           <div className="home-lists">
             <div className="home-section">
-              <h2 className="section-label">最近会话</h2>
+              <h2 className="section-label">{onDesktopEntry ? "终端会话" : "最近会话"}</h2>
               {!sessionLoaded ? (
                 <p className="client-loading" role="status">正在读取会话…</p>
               ) : sessionError && !recent.length ? (
@@ -317,8 +317,8 @@ export function WorkbenchHome({
                   })}
                 </ul>
               ) : (
-                <EmptyState compact drawing="cup" title="还没有会话">
-                  新建一个 Codex 终端，对话会出现在这里，随时可以接着做。
+                <EmptyState compact drawing="cup" title={onDesktopEntry ? "还没有终端会话" : "还没有会话"}>
+                  {onDesktopEntry ? "这里保存命令行会话。应用内的对话和项目请在 ChatGPT / Codex 中继续。" : "新建一个 Codex 终端，对话会出现在这里，随时可以接着做。"}
                 </EmptyState>
               )}
             </div>
@@ -359,7 +359,7 @@ export function WorkbenchHome({
         )}
         {ready && (
           <p className="welcome-hint">
-            {status.guest_system === "windows-remote" ? "可以先用 PowerShell 和浏览器。" : <>打开项目后，在终端输入 <code>codex</code>，按提示登录你的账户。</>}
+            {onDesktopEntry ? "打开项目后，可从顶部打开文件和终端；应用内项目由 ChatGPT / Codex 管理。" : status.guest_system === "windows-remote" ? "可以先用 PowerShell 和浏览器。" : <>打开项目后，在终端输入 <code>codex</code>，按提示登录你的账户。</>}
             {" "}
             {status.guest_system === "windows-remote" ? "文件保存在云端隔离工作目录中，不会挂载你的本地文件夹。" : isCloudWorkbench() ? "打开的项目位于云端，编辑和删除会直接影响云端文件。" : "打开的项目与本机共享，编辑和删除文件会同步。"}
           </p>
