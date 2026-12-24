@@ -49,6 +49,9 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
     clientContext: { mode: "local", connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "disconnected" } },
     async beforeNavigate(page, state) {
       state.settings.workspace = game;
+      state.appearance.mode = "light";
+      // This fixture supplies display/terminal sockets, not an audio device.
+      await page.addInitScript(() => localStorage.setItem("cage.audio", JSON.stringify({ muted: true, volume: 1 })));
       state.terminals = structuredClone(terminals);
       Object.assign(state.status, { vm_running: running, ready: running, local_vm_storage: true,
         guest_system: "debian-13", projects: [game, analysis] });
@@ -112,28 +115,43 @@ async function rapidContinue(page) {
   await primary(page).evaluate(button => { button.click(); button.click(); });
 }
 
-async function reviewHome(page) {
+async function reviewHome(page, state) {
   const output = resolve(process.env.CAGE_PROJECT_HOME_CAPTURE || fileURLToPath(new URL("../_output/project-continue", import.meta.url)));
   await mkdir(output, { recursive: true });
-  await page.evaluate(() => document.fonts.ready);
-  for (const [width, height] of [[1440, 900], [1000, 760]]) {
-    await page.setViewportSize({ width, height });
-    await paint(page);
-    const png = await page.screenshot({ path: resolve(output, `project-home-${width}.png`), animations: "disabled", scale: "css" });
-    // CI logs survive independently of private runner files. Bounded chunks
-    // allow a reviewer to reconstruct these two actual built-UI screenshots.
-    if (process.env.CAGE_REVIEW_HOME_LOG !== "0") {
-      console.log(`REVIEW_HOME_${width}_BEGIN`);
-      const encoded = png.toString("base64");
-      for (let offset = 0; offset < encoded.length; offset += 8192) console.log(encoded.slice(offset, offset + 8192));
-      console.log(`REVIEW_HOME_${width}_END`);
+  await page.mouse.move(0, 0);
+  for (const mode of ["light", "dark"]) {
+    if (mode === "dark") {
+      state.appearance.mode = mode;
+      await page.reload();
+      await home(page).waitFor();
+      await home(page).getByRole("button", { name: "返回终端「游戏编译」", exact: true }).waitFor();
+    }
+    await page.waitForFunction(value => document.documentElement.dataset.theme === value, mode);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[1440, 900], [1000, 760]]) {
+      await page.setViewportSize({ width, height });
+      await paint(page);
+      const png = await page.screenshot({ path: resolve(output, `project-home-${mode}-${width}.png`), animations: "disabled", scale: "css" });
+      // CI logs survive independently of private runner files. Bounded chunks
+      // allow review of the actual built UI at both sizes and in both themes.
+      if (process.env.CAGE_REVIEW_HOME_LOG !== "0") {
+        const label = `REVIEW_HOME_${mode === "dark" ? "DARK_" : ""}${width}`;
+        console.log(`${label}_BEGIN`);
+        const encoded = png.toString("base64");
+        for (let offset = 0; offset < encoded.length; offset += 8192) console.log(encoded.slice(offset, offset + 8192));
+        console.log(`${label}_END`);
+      }
     }
   }
+  state.appearance.mode = "light";
+  await page.reload();
+  await home(page).waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 
 try {
-  await scenario({ held: true }, async ({ page, activity, release }) => {
+  await scenario({ held: true }, async ({ page, state, activity, release }) => {
     await until(() => activity.reads > 0, "ready must precede the held initial terminal list");
     await rapidContinue(page);
     await until(() => activity.reads >= 2, "Continue must ask for authoritative terminals");
@@ -150,7 +168,13 @@ try {
     await home(page).waitFor();
     await home(page).getByRole("button", { name: "返回终端「游戏编译」", exact: true }).waitFor();
     assert.equal(await toolbar(page).count(), 0, "Home must have a single set of project tools");
-    await reviewHome(page);
+    const connections = page.getByText("连接与设备", { exact: true });
+    const tailscale = page.getByRole("button", { name: "打开 Tailscale", exact: true });
+    assert.equal(await tailscale.isVisible(), false, "connection maintenance must yield space to daily projects");
+    await connections.click();
+    await tailscale.waitFor();
+    await connections.click();
+    await reviewHome(page, state);
     await chooseHomeProject(page, analysis);
     await page.waitForFunction(path => JSON.parse(localStorage.getItem("cage-project")) === path, analysis);
     await page.reload();
