@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { createWorkbench } from "./workbench-fixture.mjs";
 
+const guestProbe = Promise.withResolvers();
 const { browser, page, state, errors } = await createWorkbench({
   viewport: { width: 1366, height: 768 },
   clientContext: { mode: "local", connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "disconnected" } },
   async beforeNavigate(page, state) {
-    state.account.guest_system = "debian-13";
     state.settings.workspace = "D:\\项目\\游戏";
     Object.assign(state.status, {
       guest_system: "debian-13", local_vm_storage: true,
       projects: [state.settings.workspace, "D:\\项目\\分析"],
+    });
+    await page.route("**/api/environment/guest-systems", async route => {
+      await guestProbe.promise;
+      return route.fulfill({ json: { fresh: false, codex_only: true } });
     });
     await page.route("**/api/start", async route => {
       state.starts = (state.starts || 0) + 1;
@@ -38,6 +42,10 @@ try {
   const home = nav.getByRole("button", { name: "工作台", exact: true });
   const environment = page.locator(".home-environment");
   const start = environment.getByRole("button", { name: "启动 Codex Cage 环境", exact: true });
+  await environment.getByText("正在检查本机环境…", { exact: true }).waitFor();
+  assert.doesNotMatch(await environment.innerText(), /首次启动会下载/);
+  guestProbe.resolve();
+  await environment.getByText(/启动已安装的环境后/).waitFor();
   assert.match(await environment.innerText(), /启动已安装的环境/);
   assert.doesNotMatch(await environment.innerText(), /首次启动会下载/);
   assert.equal(await actions.count(), 0);

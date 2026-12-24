@@ -71,9 +71,10 @@ export function WorkbenchHome({
   const ready = running && status.ready;
   const needsComponentUpdate = running && status.environment_update_required;
   const canOpenDesktop = onDesktopEntry && ready && !busy && !needsComponentUpdate && !storageRecovery && !connectionError;
-  const installedDesktop = onDesktopEntry && (guestAccount?.guest_system === "debian-13" ||
-    status.local_vm_storage && guestSystem === null);
-  const showSetupGuide = !running && !nativeGuestLabel && !installedDesktop;
+  const checkingGuest = onDesktopEntry && !running && status.local_vm_storage &&
+    !guestAccount?.guest_system && guestSystem === undefined;
+  const installedDesktop = onDesktopEntry && status.local_vm_storage && guestSystem === null;
+  const showSetupGuide = !running && !nativeGuestLabel && !installedDesktop && !checkingGuest;
   const stopped = !busy && !running && !storageRecovery && !setupProgress;
   const recent = useMemo(() => sessions
     // A newly-created or imported session can be persisted before its first
@@ -107,6 +108,7 @@ export function WorkbenchHome({
         ? status.guest_system === "windows-remote" ? "环境已连接，网络检查通过。可以浏览网页或使用隔离 PowerShell。" : "环境已连接，网络检查通过。可以浏览网页或打开本地项目。"
         : `${network.label}。终端与${status.guest_system === "windows-remote" ? "隔离工作目录" : "本地文件"}仍可使用。`
     : setupProxy ? "先连接你的代理，再启动浏览器、终端和编辑器。无需安装额外的代理软件。"
+    : checkingGuest ? "正在检查本机环境…"
     : installedDesktop ? "启动已安装的环境后，即可打开 ChatGPT、Firefox 和项目终端。"
     : "准备独立的浏览器和终端，完成网络检查后开始工作。";
   const PrimaryIcon = busy ? null : !running && setupProxy ? Globe2 : !running ? Power
@@ -170,7 +172,7 @@ export function WorkbenchHome({
               {!canOpenDesktop && <p className="welcome-subtitle"><SafetyMessage message={subtitle} /></p>}
               {gateTone && <NetworkExplanation compact explanation={network.explanation} canRecheck={canRecheck}
                 onRechecked={onRechecked} onDetails={onNetworkDetails} onResources={onResources} />}
-              {!canOpenDesktop && !installedDesktop && <p className="home-environment-meta">
+              {!canOpenDesktop && !installedDesktop && !checkingGuest && <p className="home-environment-meta">
                 Codex Cage 隔离环境 · {running ? runtimeLabel
                   : setupProxy ? "自备代理订阅、YAML 配置或节点"
                   : nativeGuestLabel ? `${nativeGuestLabel} 客机已安装` : "代理已配置，首次启动会下载开发环境"}
