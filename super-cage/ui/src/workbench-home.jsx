@@ -1,17 +1,16 @@
 import React, { useMemo } from "react";
 import {
-  Columns2,
   FileCode2,
   FolderOpen,
   Globe2,
   LoaderCircle,
-  Monitor,
   Power,
   RefreshCw,
   TerminalSquare,
 } from "lucide-react";
 import { useAccount } from "./account";
 import { Drawing, EmptyState } from "./drawings";
+import { DeveloperHome } from "./developer-home";
 import { EnvironmentShield } from "./environment-shield";
 import { GuestSystemPicker } from "./guest-system-picker";
 import { MacOSLogin } from "./macos-login";
@@ -53,8 +52,8 @@ export function relativeTime(value, now = Date.now(), timeZone) {
   return dayFormat(timeZone).format(time);
 }
 
-// The workbench home (brand/design-language.md §6): a greeting, one calm
-// environment card with one primary action, then recent sessions and projects.
+// The generic client keeps its setup home. The native desktop uses the same
+// setup/recovery gates inside a project-centered developer home.
 export function WorkbenchHome({
   status, storageRecovery, setupProgress, busy, running, setupProxy, network, runtimeLabel,
   nativeGuestLabel, guestSystem, onGuestSystem, account: guestAccount, connectionError, workspace,
@@ -62,7 +61,8 @@ export function WorkbenchHome({
   openingSession, onSessionOpen, onSettings, onDetails, onStop, onRetrySetup, onPrimary, primaryDisabled,
   onNewTerminal, onNewTerminalHere, homeTerminalTrigger, onEditor, onOpenProject, terminalMenuAt,
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
-  timezone, onDesktopEntry, showDesktopAlternatives,
+  timezone, onDesktopEntry, showDesktopAlternatives, selectedProject,
+  onContinueWork, openingWork, resumeLabel, onTerminalOpen, onProjectSelect,
 }) {
   const { account } = useAccount();
   const now = new Date();
@@ -130,33 +130,16 @@ export function WorkbenchHome({
   // A terminal can still be opened when the browser is down or no project is chosen.
   const terminalShortcut = running && (!status.ready || (!workspace && projectsAvailable));
 
-  return (
-    <div className="welcome">
-      <div className={"welcome-content" + (onDesktopEntry ? " desktop-home" : "")}>
-        {onDesktopEntry ? <h1 className="desktop-home-title">工作台</h1> : <header className="home-hero">
-          <p className="home-greeting">{greeting(now, timezone)}{account?.username ? "，" + account.username : ""}</p>
-          <Drawing name={night ? "moon" : "sun"} className="home-daylight" />
-          <Drawing name="squiggle" className="home-underline" />
-        </header>}
+  const canContinueDesktop = Boolean(onContinueWork && !primaryDisabled && !setupProxy && !checkingGuest &&
+    !storageRecovery && !setupProgress && !needsComponentUpdate && (canOpenDesktop || installedDesktop));
 
-        {canOpenDesktop && <section className="desktop-home-actions" aria-label="打开工作区">
-          <button type="button" className="desktop-home-action primary" onClick={() => onDesktopEntry("chatgpt")}>
-            <Monitor size={22} aria-hidden="true" />
-            <strong>打开 ChatGPT / Codex</strong>
-          </button>
-          <button type="button" className="desktop-home-action" aria-label="并排显示 ChatGPT / Codex 和 Firefox"
-            onClick={() => onDesktopEntry("split")}>
-            <Columns2 size={22} aria-hidden="true" />
-            <span><strong>并排打开 ChatGPT 和 Firefox</strong><small>边查资料，边用 Codex</small></span>
-          </button>
-        </section>}
-
+  const environmentPanel = (
         <section className={"home-environment" + (stopped ? " nudge-card" : "") + (ready ? " is-ready" : "") + (canOpenDesktop ? " is-compact" : "")} aria-labelledby="home-environment-title">
-          {art && <Drawing name={art} className="home-environment-art" />}
+          {art && !onDesktopEntry && <Drawing name={art} className="home-environment-art" />}
           <div className="home-environment-body">
             <div className="home-environment-title">
               {ready && <EnvironmentShield healthy={status.ready && network.mode === "open"} size={20} />}
-              {onDesktopEntry ? <h2 id="home-environment-title">{canOpenDesktop ? "环境与项目" : title}</h2> : <h1 id="home-environment-title">{title}</h1>}
+              {onDesktopEntry ? <h2 id="home-environment-title">{canOpenDesktop ? "网络与环境" : title}</h2> : <h1 id="home-environment-title">{title}</h1>}
             </div>
             {storageRecovery ? <>
               <p className="welcome-subtitle"><SafetyMessage message={status.storage_recovery.error} /></p>
@@ -188,7 +171,7 @@ export function WorkbenchHome({
                 </ol>
               )}
               {!busy && !running && !guestAccount?.guest_system && status.local_vm_storage && !isRemoteClient() &&
-                <GuestSystemPicker system={guestSystem} onChange={onGuestSystem} />}
+                <GuestSystemPicker system={guestSystem} onChange={onGuestSystem} preserveOnUnmount={Boolean(onDesktopEntry)} />}
               {showSetupGuide && status.local_vm_storage && !isRemoteClient() &&
                 <button className="storage-entry text-button" disabled={busy} onClick={() => onSettings("project")}>选择环境存储位置</button>}
               <div className="start-project-footer">
@@ -196,7 +179,7 @@ export function WorkbenchHome({
                   <i className={`status-dot ${gateTone && gateTone !== "alarm" ? "network-" + gateTone : network.mode}`} />
                   {statusLabel}
                 </span>
-                {canOpenDesktop && showDesktopAlternatives && <>
+                {canOpenDesktop && showDesktopAlternatives && !onDesktopEntry && <>
                   <button className="home-secondary" type="button" onClick={() => onDesktopEntry("firefox")}>独立 Firefox</button>
                   <button className="home-secondary" type="button" onClick={() => onDesktopEntry("browser")}>内置浏览器</button>
                 </>}
@@ -207,7 +190,7 @@ export function WorkbenchHome({
                     新建终端
                   </button>
                 )}
-                {running && (
+                {running && (!onDesktopEntry || !canOpenDesktop) && (
                   <button className="home-secondary" onClick={() => onEditor(contentWorkspace)}
                     disabled={!status.ready || busy || !editorAvailable}
                     title={editorAvailable ? undefined : "当前环境尚未接通文件编辑器，可使用 PowerShell 管理隔离工作目录中的文件"}>
@@ -215,11 +198,11 @@ export function WorkbenchHome({
                     浏览文件
                   </button>
                 )}
-                <button className={canOpenDesktop ? "home-secondary" : stopped ? "clay large" : "primary"} data-terminal-location="start"
+                {(!onDesktopEntry || !canOpenDesktop) && <button className={canOpenDesktop ? "home-secondary" : stopped ? "clay large" : "primary"} data-terminal-location="start"
                   ref={terminalShortcut ? undefined : homeTerminalTrigger} disabled={primaryDisabled} onClick={onPrimary}>
                   {busy ? <LoaderCircle size={16} className="spin" /> : <PrimaryIcon size={16} />}
                   {primaryLabel}
-                </button>
+                </button>}
               </div>
               {terminalMenuAt("start")}
               {terminalMenuAt("shortcuts")}
@@ -227,7 +210,8 @@ export function WorkbenchHome({
             </>}
           </div>
         </section>
-
+  );
+  const notices = <>
         {showSetupGuide && !storageRecovery && !setupProgress && (
           <p className="welcome-hint">
             {setupProxy
@@ -267,6 +251,42 @@ export function WorkbenchHome({
         {!setupProgress && status.job?.log && (
           <button className="text-button details-link" onClick={onDetails}>查看操作详情</button>
         )}
+  </>;
+
+  if (onDesktopEntry) return (
+    <DeveloperHome
+      workspace={selectedProject || workspace || contentWorkspace}
+      groups={groups} projects={projectRows} tabs={tabs} sessions={sessions}
+      ready={ready} canOpenDesktop={canOpenDesktop} busy={busy}
+      canContinue={canContinueDesktop}
+      openingWork={openingWork} resumeLabel={resumeLabel}
+      onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={onTerminalOpen}
+      onDesktopEntry={onDesktopEntry} showDesktopAlternatives={showDesktopAlternatives}
+      onEditor={onEditor} editorAvailable={editorAvailable} onNewTerminal={onNewTerminal}
+      onNewTerminalHere={onNewTerminalHere} homeTerminalTrigger={homeTerminalTrigger}
+      onOpenProject={onOpenProject} projectsAvailable={projectsAvailable} terminalMenuAt={terminalMenuAt}
+      onSessionOpen={onSessionOpen} openingSession={openingSession} sessionOpenError={sessionOpenError}
+      sessionLoaded={sessionLoaded} sessionLoading={sessionLoading} sessionError={sessionError}
+      onSessionRefresh={onSessionRefresh} formatTime={value => relativeTime(value, Date.now(), timezone)}
+      statusLabel={statusLabel} networkMode={network.mode} runtimeLabel={runtimeLabel}
+      showMaintenance={!canOpenDesktop && !canContinueDesktop} environment={environmentPanel}
+      networkNotice={canOpenDesktop && gateTone && network.mode !== "open" ?
+        <NetworkExplanation compact explanation={network.explanation} canRecheck={canRecheck}
+          onRechecked={onRechecked} onDetails={onNetworkDetails} onResources={onResources} /> : null}
+      notices={notices} onSettings={onSettings} onDetails={onDetails} hasDetails={Boolean(status.job?.log)}
+    />
+  );
+
+  return (
+    <div className="welcome">
+      <div className="welcome-content">
+        <header className="home-hero">
+          <p className="home-greeting">{greeting(now, timezone)}{account?.username ? "，" + account.username : ""}</p>
+          <Drawing name={night ? "moon" : "sun"} className="home-daylight" />
+          <Drawing name="squiggle" className="home-underline" />
+        </header>
+        {environmentPanel}
+        {notices}
 
         {ready && (
           <div className="home-lists">
