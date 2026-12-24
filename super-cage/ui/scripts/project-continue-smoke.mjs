@@ -40,7 +40,7 @@ const returnHome = page => page.getByRole("navigation", { name: "主导航" }).g
 const dock = page => page.locator(".developer-terminal-header");
 const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
 
-async function scenario({ running = true, terminals = [shell, reportShell], held = false, startMode = "ready" } = {}, work) {
+async function scenario({ running = true, terminals = [shell, reportShell], held = false, startMode = "ready", savedSplit = false } = {}, work) {
   const release = Promise.withResolvers();
   const activity = { reads: 0, completed: 0, starts: 0, posts: [] };
   const fixture = await createWorkbench({
@@ -52,6 +52,7 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
       state.appearance.mode = "light";
       // This fixture supplies display/terminal sockets, not an audio device.
       await page.addInitScript(() => localStorage.setItem("cage.audio", JSON.stringify({ muted: true, volume: 1 })));
+      if (savedSplit) await page.addInitScript(() => localStorage.setItem("cage-desktop-split", "true"));
       state.terminals = structuredClone(terminals);
       Object.assign(state.status, { vm_running: running, ready: running, local_vm_storage: true,
         guest_system: "debian-13", projects: [game, analysis] });
@@ -151,7 +152,7 @@ async function reviewHome(page, state) {
 }
 
 try {
-  await scenario({ held: true }, async ({ page, state, activity, release }) => {
+  await scenario({ held: true, savedSplit: true }, async ({ page, state, activity, release }) => {
     await until(() => activity.reads > 0, "ready must precede the held initial terminal list");
     await rapidContinue(page);
     await until(() => activity.reads >= 2, "Continue must ask for authoritative terminals");
@@ -160,6 +161,9 @@ try {
     release();
     await dock(page).waitFor();
     await canvas(page).waitFor();
+    assert.equal(await page.locator('.desktop-workspace[data-split="false"]').count(), 1,
+      "project continuation must not inherit a separate two-app research layout");
+    assert.equal(await page.locator("#desktop-panel-firefox").isVisible(), false);
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + shell.id);
     assert.deepEqual(activity.posts, [], "two immediate Continue events must reuse the existing project shell");
     assert.equal(activity.starts, 0);

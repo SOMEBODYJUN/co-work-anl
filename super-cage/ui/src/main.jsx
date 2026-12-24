@@ -1019,6 +1019,11 @@ function App() {
       const shell = [...existing].reverse().find(item => !item.closed &&
         (!item.kind || item.kind === "shell") && request.folders.includes(item.workspace));
       setSelectedProject(request.path);
+      // Project work opens the app and its terminal. A previously saved
+      // two-app research layout must not add a third surface to this entry.
+      setDesktopSplit(false);
+      try { localStorage.setItem(clientStorageKey("cage-desktop-split"), "false"); }
+      catch { notify("当前项目布局已打开，但未能保存到下次启动。"); }
       showDesktop("chatgpt");
       if (shell) {
         showTerminal(shell, { focus: false });
