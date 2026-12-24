@@ -21,6 +21,15 @@ const until = async (predicate, message) => {
   assert.fail(message);
 };
 const paint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const refresh = async page => {
+  const response = page.waitForResponse(reply => new URL(reply.url()).pathname === "/api/status");
+  for (const visible of [false, true]) await page.evaluate(value => {
+    window.cageWindowVisible = value;
+    window.dispatchEvent(new Event("cage-window-visibility"));
+  }, visible);
+  await (await response).finished();
+  await paint(page);
+};
 const home = page => page.locator(".developer-home");
 const primary = page => home(page).locator(".developer-home-continue");
 const toolbar = page => page.getByRole("banner", { name: "项目工作区" });
@@ -28,7 +37,7 @@ const project = page => toolbar(page).getByRole("combobox", { name: "当前 Cage
 const dock = page => page.locator(".developer-terminal-header");
 const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
 
-async function scenario({ running = true, terminals = [shell, reportShell], held = false } = {}, work) {
+async function scenario({ running = true, terminals = [shell, reportShell], held = false, startMode = "ready" } = {}, work) {
   const release = Promise.withResolvers();
   const activity = { reads: 0, completed: 0, starts: 0, posts: [] };
   const fixture = await createWorkbench({
@@ -45,8 +54,9 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
         activity.starts++;
         // Preserve the configured project. The generic fixture deliberately
         // uses a default workspace and would mask selection regressions here.
-        Object.assign(state.status, { vm_running: true, ready: true,
-          job: { id: "continue-start", kind: "start", running: false } });
+        Object.assign(state.status, { vm_running: true, ready: startMode === "ready",
+          job: { id: "continue-start", kind: "start", running: startMode === "deferred",
+            message: startMode === "deferred" ? "正在连接项目环境…" : "项目环境已就绪" } });
         await route.fulfill({ json: { id: "continue-start" } });
       });
       await page.route("**/api/terminals", async route => {
@@ -159,7 +169,7 @@ try {
     assert.deepEqual(activity.posts, [], "starting an existing guest must reconnect its shell");
   });
 
-  for (const leave of ["project", "settings", "home"]) {
+  for (const leave of ["project", "settings", "home", "dialog"]) {
     await scenario({ held: true }, async ({ page, activity, release }) => {
       await until(() => activity.reads > 0, "initial list request did not arrive");
       await rapidContinue(page);
@@ -168,6 +178,9 @@ try {
       else if (leave === "settings") {
         await page.locator(".workspace-sidebar").getByRole("button", { name: "设置", exact: true }).click();
         await page.getByRole("region", { name: "设置", exact: true }).waitFor();
+      } else if (leave === "dialog") {
+        await toolbar(page).getByRole("button", { name: "打开项目文件夹", exact: true }).click();
+        await page.getByRole("dialog", { name: "打开项目", exact: true }).waitFor();
       } else {
         await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
         assert.equal(await primary(page).isEnabled(), true, "Home must cancel pending entry immediately, before a slow list returns");
@@ -179,10 +192,51 @@ try {
       assert.equal(await dock(page).isVisible(), false, `late Continue must not open a dock after leaving for ${leave}`);
       assert.equal(await canvas(page).isVisible(), false, `late Continue must not open ChatGPT after leaving for ${leave}`);
       assert.deepEqual(activity.posts, []);
+      if (leave === "dialog") {
+        const chooser = page.getByRole("dialog", { name: "打开项目", exact: true });
+        assert.equal(await chooser.isVisible(), true, "a late list must leave the project chooser in place");
+        await chooser.getByRole("button", { name: "取消", exact: true }).click();
+        await home(page).waitFor();
+        assert.equal(await dock(page).isVisible(), false, "canceling the chooser must return to Home without the old project's dock");
+        assert.equal(await canvas(page).isVisible(), false, "canceling the chooser must not reveal an unintended desktop");
+        assert.equal(await primary(page).isEnabled(), true);
+      }
       if (leave === "settings") assert.equal(await page.getByRole("region", { name: "设置", exact: true }).isVisible(), true);
       else {
         assert.equal(await home(page).isVisible(), true);
         assert.equal(await project(page).inputValue(), leave === "project" ? analysis : game);
+      }
+    });
+  }
+
+  for (const outcome of ["failure", "stop"]) {
+    await scenario({ running: false, startMode: "deferred" }, async ({ page, state, activity }) => {
+      await rapidContinue(page);
+      await until(() => activity.starts === 1, "Continue must submit the existing guest start");
+      await refresh(page);
+      await home(page).getByText("正在连接项目环境…", { exact: true }).waitFor();
+      assert.equal(await primary(page).isDisabled(), true);
+      if (outcome === "failure") {
+        // A live VM does not prove its browser/controller startup succeeded.
+        Object.assign(state.status, { vm_running: true, ready: false,
+          job: { id: "continue-start", kind: "start", running: false,
+            message: "项目环境恢复失败", error: "测试：图形控制通道未能恢复" } });
+      } else {
+        // A different client or the lifecycle controls can supersede start.
+        Object.assign(state.status, { vm_running: false, ready: false,
+          job: { id: "external-stop", kind: "stop", running: false, message: "环境已停止" } });
+      }
+      await refresh(page);
+      await until(() => primary(page).isEnabled(), `a completed ${outcome} must release project entry`);
+      assert.equal(await primary(page).innerText(), "继续工作");
+      assert.equal(await home(page).isVisible(), true);
+      assert.equal(await dock(page).isVisible(), false);
+      assert.equal(await canvas(page).isVisible(), false);
+      assert.deepEqual(activity.posts, []);
+      assert.equal(activity.starts, 1, "an interrupted entry must not restart itself");
+      if (outcome === "failure") {
+        assert.equal(state.status.vm_running, true);
+        await home(page).getByText("测试：图形控制通道未能恢复", { exact: true }).waitFor();
       }
     });
   }
