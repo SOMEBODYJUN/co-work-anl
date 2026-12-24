@@ -40,7 +40,7 @@ const returnHome = page => page.getByRole("navigation", { name: "主导航" }).g
 const dock = page => page.locator(".developer-terminal-header");
 const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
 
-async function scenario({ running = true, terminals = [shell, reportShell], held = false, startMode = "ready", savedSplit = false } = {}, work) {
+async function scenario({ running = true, terminals = [shell, reportShell], held = false, heldCreate = false, startMode = "ready", savedSplit = false } = {}, work) {
   const release = Promise.withResolvers();
   const activity = { reads: 0, completed: 0, starts: 0, posts: [] };
   const fixture = await createWorkbench({
@@ -78,6 +78,7 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
         assert.equal(request.method(), "POST");
         const body = request.postDataJSON();
         activity.posts.push(body);
+        if (heldCreate) await release.promise;
         const terminal = { id: (0xabc000 + activity.posts.length).toString(16).padStart(16, "0"),
           title: "项目 shell", workspace: body.workspace, kind: body.kind };
         state.terminals.push(terminal);
@@ -281,12 +282,17 @@ try {
     });
   }
 
-  await scenario({ terminals: [
+  await scenario({ heldCreate: true, terminals: [
     { ...shell, kind: "codex", title: "Codex 任务" },
     { ...shell, id: "234567890abcdef1", closed: true, title: "已结束编译" },
     reportShell,
-  ] }, async ({ page, activity, state }) => {
+  ] }, async ({ page, activity, state, release }) => {
     await rapidContinue(page);
+    await until(() => activity.posts.length === 1, "a new project must request its shell first");
+    await paint(page);
+    assert.equal(await page.locator(".desktop-workspace").count(), 0,
+      "the app must wait for terminal admission instead of competing for the environment operation lock");
+    release();
     await dock(page).waitFor();
     await canvas(page).waitFor();
     await until(() => activity.posts.length === 1 && state.terminals.length === 4, "a project without a live shell must create one");
@@ -294,7 +300,19 @@ try {
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + state.terminals.at(-1).id,
       "Continue must not reuse an agent, closed shell, or another project's shell");
   });
-  console.log("PASS: authoritative project continuation, one-action guest start, duplicate intent, navigation cancellation, validated project persistence and live-shell selection");
+  await scenario({ heldCreate: true, terminals: [reportShell] }, async ({ page, state, activity, release }) => {
+    await rapidContinue(page);
+    await until(() => activity.posts.length === 1, "new shell creation did not begin");
+    await chooseHomeProject(page, analysis);
+    const acknowledged = page.waitForResponse(reply => reply.request().method() === "POST" && new URL(reply.url()).pathname === "/api/terminals");
+    release();
+    await (await acknowledged).finished();
+    await paint(page);
+    assert.equal(await homeProject(page), analysis);
+    assert.equal(await page.locator(".desktop-workspace").count(), 0, "a late shell acknowledgement must not open an old project");
+    assert.equal(state.terminals.at(-1).workspace, game, "the accepted shell remains in its original project without stealing focus");
+  });
+  console.log("PASS: authoritative project continuation, one-action guest start, duplicate intent, navigation cancellation, validated project persistence, live-shell selection and ordered application startup");
 } finally {
   await display.close();
 }

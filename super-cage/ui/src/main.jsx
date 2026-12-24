@@ -1011,13 +1011,23 @@ function App() {
     if (request.entering) return;
     request.entering = true;
     const currentRequest = () => continueRequest.current === request && request.revision === desktopFocusRevision.current;
+    const canEnter = () => currentRequest() && continueContext.current.ready && continueContext.current.atHome && continueContext.current.workspace === request.path;
     try {
       // ready arrives before the initial terminal poll. Read the authoritative
       // list before deciding whether this project needs a new shell.
       const existing = await api("/terminals");
-      if (!currentRequest() || !continueContext.current.ready || !continueContext.current.atHome || continueContext.current.workspace !== request.path) return;
-      const shell = [...existing].reverse().find(item => !item.closed &&
+      if (!canEnter()) return;
+      let shell = [...existing].reverse().find(item => !item.closed &&
         (!item.kind || item.kind === "shell") && request.folders.includes(item.workspace));
+      if (!shell) {
+        // Terminal admission and application startup share the environment
+        // operation lock. Publish the shell before mounting the auto-starting
+        // app. A late acknowledgement only records its background process.
+        shell = await api("/terminals", { workspace: request.path, kind: "shell" });
+        showTerminal(shell, { focus: false });
+        sessionsChanged();
+        if (!canEnter()) return;
+      } else showTerminal(shell, { focus: false });
       setSelectedProject(request.path);
       // Project work opens the app and its terminal. A previously saved
       // two-app research layout must not add a third surface to this entry.
@@ -1025,16 +1035,9 @@ function App() {
       try { localStorage.setItem(clientStorageKey("cage-desktop-split"), "false"); }
       catch { notify("当前项目布局已打开，但未能保存到下次启动。"); }
       showDesktop("chatgpt");
-      if (shell) {
-        showTerminal(shell, { focus: false });
-        setDesktopTerminal("terminal:" + shell.id);
-        setDesktopTerminalFocused(true);
-        desktopRemote.current?.releaseKeys();
-      } else {
-        // Explicit dock creation avoids the toggle/old-view semantics of the
-        // toolbar shortcut. Late replies may settle a tab, never navigate.
-        void createTerminal(request.path, "shell", undefined, undefined, true).catch(error => notify(error.message));
-      }
+      setDesktopTerminal("terminal:" + shell.id);
+      setDesktopTerminalFocused(true);
+      desktopRemote.current?.releaseKeys();
     } catch (error) {
       if (currentRequest()) notify(error.message);
     } finally {
