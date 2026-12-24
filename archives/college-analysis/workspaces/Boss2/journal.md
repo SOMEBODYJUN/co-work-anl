@@ -71,3 +71,8 @@ Work B 仍在研究。已复核原文证据、各专题矩阵及模型输入。�
 ## B 单关作品证据继续扩量
 
 第一批（590e612）已推送，含 2,234 篇、6,254 条评论的可复现召回、34 串主控回读及第三至第五窗独立锁稿。实际使用 GPT-6.3 Astra / ultra，/root/fifth_blind、/root/prior_blind、/root/same_work、/root/a02_blind、/root/ranked_long、/root/ranked_second；后两席发生沙箱续接中断，其反馈未计为最终全读账。二次接上后按用户要求继续读新材料。A02 和三至五窗原文比较产生了 [七条国内作品观察](../../../../research/next_stage/G01_B/adjudicated_gate_expansion_20261217/RESULTS.md) 与 B03 重算，出产前保留实际资格、任务、作答、个人结果及项目结果层。正在继续回读中段和 A 的实际产物。
+
+
+## 2026-12-24：继续B实际关系研究
+
+按用户当前要求，从A现行41条Claim及B旧成果接续，完成35串303条来源的分读、114条路径/状态记录、112条主分析和482处原文引用。真实研究席为 /root/opportunity_measure_a、/root/opportunity_measure_b（Astra/ultra），独立讨论 /root/opportunity_research_review（Astra/xhigh）。17条候补编码起点在终点列只见6条项目offer，读过程有9条曾获机会；去掉3条由结果回溯的起点后14条中6条有记录，不能算总体转正率。同一人保底后退出4项、继续2项、终章3选1已经实算，另记录电科深、MAC与东南的不同进度退出。北邮在第二次确认后已放弃备选，第三次询问在后，旧MC02顺序错误已在B消费者纠正。研究、变量、矩阵、过程裁决及现行B知识在 research/B/20261224_opportunity_transitions/。A生产库仍只读；不将本轮定向研究说成全部2000篇完成。提交与远端状态以本轮checkpoint回执为准。

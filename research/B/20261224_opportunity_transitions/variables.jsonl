@@ -1,0 +1,10 @@
+{"id":"signal_type","definition":"在这一条人物-项目路径选定起点处实际报告的信号类型；这些类型没有跨项目通用高低顺序。","values":["encouragement","advisor_intent","group_seat","award","program_offer","other"],"source":"measurements/reader_a.json; measurements/reader_b.json"}
+{"id":"capacity_scope","definition":"名额或接收表态所针对的资源范围：导师组、项目、机构或未明。不能从同一人最终去向倒填起点。","values":["advisor_group","program","institution","unknown"]}
+{"id":"capacity_basis","definition":"口头分配、书面分配、双选、候补等具体依据；保留原稿capacity_at_signal但不把secured解释成不可撤销。"}
+{"id":"remaining_gate_at_signal","definition":"文中可以恢复的后续事项。考核、双选和本人确认分开，explicit_remaining_step只表示原文给出后续事项，不表示每一项都会淘汰。"}
+{"id":"initial_observation_basis","definition":"候补起点是否在结果外被独立叙述，还是从候补成功的回顾句倒得。","values":["separately_reported_waitlist","contextual_waitlist_inference","back_inferred_from_conversion"]}
+{"id":"ever_waitlist_conversion","definition":"在以候补为编码起点的路径中，是否有曾获得递补机会的明确过程证据；没有报告保留unreported，不填失败。","positive_ids":["B01","B02","B03","B28","B30","B56","B70","B71","B72"],"scope":"只用于capacity_basis=waitlist的17个编码起点，不是全部出现过候补的路径。"}
+{"id":"later_state","definition":"原文最后观察到的状态。获项目机会、确定个人去向、系统接受、入学、学生退出和提供者撤回分别保存；不是一列录取0/1。"}
+{"id":"decline_stage","definition":"主动退出发生在院系最终考核之前，还是在已经报告获得该项目机会之后。两者都不是拒绝，但不能都说向别人释放录取名额。","examples":{"B54":"已获电科深机会后邮件放弃","B55":"通过MAC实验室后不参加学院考核"}}
+{"id":"retained_option_policy","definition":"同一人获得可接受备选后，实际放弃哪些低优先级路径、仍参加哪些升级选项、最后是否仍选择备选；须以当时信息和偏好分析，不能用最终选择反推此前备选没价值。","source":"policy_paths.json"}
+{"id":"person_key","definition":"同一原文内分开的作者、评论者与第三方人物标签。跨串身份未全部解析，不能把标签数当独立申请人样本数。"}

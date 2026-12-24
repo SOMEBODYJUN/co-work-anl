@@ -1,0 +1,41 @@
+{
+  "status":"current_B_research_20261224",
+  "scope":"A现行知识引出的定向机会路径研究；数值是此语料内的观察计数，不是总体录取概率或行动因果效应。",
+  "claims":[
+    {
+      "id":"B-OPPORTUNITY-ACQUIRED-AND-CHOSEN","version":1,
+      "statement":"研究候补和接收机会时，必须同时恢复曾获机会和最终选择。最终退出或去了别处，可以发生在该机会已经提供真实备选之后。",
+      "new_measurement":"17条以候补为编码起点的路径中，6条末状态为项目offer，另有2条明确补到后主动放弃、1条第三方称候补去了；过程证据共9条。删除3条只从补到回溯候补的起点后，14条中6条有明确过程证据。",
+      "evidence_ids":["B01","B02","B03","B28","B30","B56","B70","B71","B72"],
+      "computation":"results/waitlist_measurement_comparison.json",
+      "implication":"重建训练和研究端点时，未最终选择不编码成未获机会；未报告的转换保留未知。",
+      "boundary":"定向选择、结果回顾和同人多项目限制推广。9条不是9个独立申请人，也不能将9/17称候补成功率。"
+    },
+    {
+      "id":"B-OPTION-ANCHOR-AND-UPGRADE","version":1,
+      "statement":"可接受备选可以作为继续争取更偏好选项的锚点。拿到备选后的实际策略可以是收缩部分路径并继续更想去的项目，保底最后被主动放弃不说明它此前没有价值。",
+      "new_measurement":"P1中科大双选后4项考核退出、2项面试继续，终章认真比较3项并最终选择浙软。P2电科深机会之后仍参加MAC和东南，东南结果后分别退出未完成院考的MAC路径和已获机会的电科深。P3清深offer后明确书面退出4项已入面路径。",
+      "evidence_ids":["P1","P2","P3"],
+      "computation":"results/policy_comparison.csv",
+      "implication":"对具体学生，先区分愿去且可办理的备选、仍值得争取的升级选项和已不值得投入的项目；据此给出继续、退出、集中准备的明确安排。",
+      "boundary":"这些是实际选择行为及支持的策略启发；没有比较同一人在不同策略下的结果，也没有测出最优保底数量、时间收益或零风险。"
+    },
+    {
+      "id":"B-SIGNAL-CONTROL-AND-STAGE","version":1,
+      "statement":"导师支持的用途要对应实际环节：可以改变面试形式、给出报名信息、触发推荐或双选。其实际收益和是否仍有独立考核、席位条件应共同记录。",
+      "evidence_ids":["A14","A31","A34","B54","B62","B65","B69","B70"],
+      "implication":"剩学院考核时集中准备该关并保留一条可用备选；已经获优营但待双选时及时处理导师及名额；已决定偏好时可退出低优先级路径。",
+      "boundary":"这条机制在A中已有认识，本轮新增的是分层测量与同人路径消费，不声称新发现联系导师的普遍效应。"
+    },
+    {
+      "id":"B-CORRECTION-MC02-BUPT-ORDER","version":1,
+      "statement":"北邮作者是在第二次确认后放弃其他预推，随后才第三次询问正式面试会否淘汰。旧MC02报告内嵌的原始JSON把该动作放到第三次之后，现B消费者使用更正顺序。",
+      "evidence_ids":["A14","P4"],
+      "computation":"results/source_correction.json",
+      "boundary":"修订的是决策当时已知信息的顺序；不能据此断言保留某校就一定能录取。"
+    }
+  ],
+  "source_correction_consumed_in":"policy_paths.json#P4; results/source_correction.json",
+  "review":"measurements/independent_review.md",
+  "report":"REPORT.md"
+}
