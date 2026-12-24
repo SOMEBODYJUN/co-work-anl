@@ -2500,6 +2500,7 @@ function App() {
       .filter(Boolean).join(" · ") || "指定代理出口";
   const timezoneLabel = (settings.timezone || "") + (settings.auto_timezone ? " · 自动" : "");
   const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && pairedDesktop;
+  const windowsDesktopHome = pairedDesktop && !isRemoteClient() && getClientContext().client_platform === "windows";
   const surface = desktopOpen ? desktopApp : browserShown ? "browser" : "";
   const changeDesktopSplit = (app, split) => {
     setDesktopSplit(split);
@@ -2514,6 +2515,10 @@ function App() {
       return;
     }
     showDesktop(next);
+  };
+  const openDesktopHomeEntry = (entry) => {
+    if (entry === "browser") openBrowser();
+    else changeDesktopSplit(entry === "firefox" ? "firefox" : "chatgpt", entry === "split");
   };
   const toggleSidebar = (event, collapsed) => {
     persist("cage-sidebar-collapsed", collapsed, setSidebarCollapsed);
@@ -2636,7 +2641,8 @@ function App() {
         )}
         <div className="workbench-main">
           {!managementPage && showHome && terminalHeader(null)}
-          {showSurfaceSwitcher && !desktopOpen && <DesktopSurfaceSwitcher active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
+          {showSurfaceSwitcher && !desktopOpen && !(showHome && windowsDesktopHome) && <DesktopSurfaceSwitcher
+            active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
           {status.guest_system_error && !connectionError && <div className="connection-banner" role="alert">
             <span>无法确认客机系统。{status.guest_system_error}</span>
             <button onClick={() => refreshStatus.current?.()}>重试</button>
@@ -2911,6 +2917,8 @@ function App() {
                 }}
                 onNewTerminal={newTerminal}
                 onNewTerminalHere={newTerminalHere}
+                onDesktopEntry={windowsDesktopHome ? openDesktopHomeEntry : undefined}
+                showDesktopAlternatives={sidebarCollapsed}
                 homeTerminalTrigger={homeTerminalTrigger}
                 onEditor={openEditor}
                 onOpenProject={(path) => setProjectDialog({ path })}

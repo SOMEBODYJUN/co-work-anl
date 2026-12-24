@@ -1037,6 +1037,58 @@
     padding: clamp(32px, 9vh, 88px) 0 48px;
     animation: fade 200ms var(--ease-out);
   }
+  .desktop-home {
+    padding-top: clamp(26px, 6vh, 54px);
+  }
+  .desktop-home-title {
+    margin: 0 0 22px;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: var(--fs-hero);
+    font-weight: 500;
+    line-height: var(--lh-title);
+  }
+  .desktop-home-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .desktop-home-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 78px;
+    padding: 14px 18px;
+    text-align: start;
+    white-space: normal;
+  }
+  .desktop-home-action > svg {
+    flex: none;
+  }
+  .desktop-home-action strong,
+  .desktop-home-action small {
+    display: block;
+  }
+  .desktop-home-action strong {
+    font-size: var(--fs-body);
+  }
+  .desktop-home-action small {
+    margin-top: 3px;
+    font-size: var(--fs-caption);
+    opacity: .8;
+  }
+  .home-environment.is-compact {
+    padding-block: 16px;
+  }
+  .home-environment.is-compact h2 {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+  }
+  .home-environment.is-compact .start-project-footer {
+    margin-top: 12px;
+  }
   .home-hero {
     position: relative;
     display: flex;
@@ -1093,7 +1145,7 @@
     align-items: center;
     gap: 8px;
   }
-  .home-environment h1 {
+  .home-environment-title :is(h1, h2) {
     margin: 0;
     color: var(--ink);
     font-family: var(--font-serif);

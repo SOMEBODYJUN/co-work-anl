@@ -1,9 +1,11 @@
 import React, { useMemo } from "react";
 import {
+  Columns2,
   FileCode2,
   FolderOpen,
   Globe2,
   LoaderCircle,
+  Monitor,
   Power,
   RefreshCw,
   TerminalSquare,
@@ -60,7 +62,7 @@ export function WorkbenchHome({
   openingSession, onSessionOpen, onSettings, onDetails, onStop, onRetrySetup, onPrimary, primaryDisabled,
   onNewTerminal, onNewTerminalHere, homeTerminalTrigger, onEditor, onOpenProject, terminalMenuAt,
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
-  timezone,
+  timezone, onDesktopEntry, showDesktopAlternatives,
 }) {
   const { account } = useAccount();
   const now = new Date();
@@ -68,6 +70,10 @@ export function WorkbenchHome({
   const night = hour < 6 || hour >= 18;
   const ready = running && status.ready;
   const needsComponentUpdate = running && status.environment_update_required;
+  const canOpenDesktop = onDesktopEntry && ready && !busy && !needsComponentUpdate && !storageRecovery && !connectionError;
+  const installedDesktop = onDesktopEntry && (guestAccount?.guest_system === "debian-13" ||
+    status.local_vm_storage && guestSystem === null);
+  const showSetupGuide = !running && !nativeGuestLabel && !installedDesktop;
   const stopped = !busy && !running && !storageRecovery && !setupProgress;
   const recent = useMemo(() => sessions
     // A newly-created or imported session can be persisted before its first
@@ -101,14 +107,17 @@ export function WorkbenchHome({
         ? status.guest_system === "windows-remote" ? "环境已连接，网络检查通过。可以浏览网页或使用隔离 PowerShell。" : "环境已连接，网络检查通过。可以浏览网页或打开本地项目。"
         : `${network.label}。终端与${status.guest_system === "windows-remote" ? "隔离工作目录" : "本地文件"}仍可使用。`
     : setupProxy ? "先连接你的代理，再启动浏览器、终端和编辑器。无需安装额外的代理软件。"
+    : installedDesktop ? "启动已安装的环境后，即可打开 ChatGPT、Firefox 和项目终端。"
     : "准备独立的浏览器和终端，完成网络检查后开始工作。";
   const PrimaryIcon = busy ? null : !running && setupProxy ? Globe2 : !running ? Power
     : needsComponentUpdate || !status.ready ? RefreshCw : !workspace && projectsAvailable ? FolderOpen : TerminalSquare;
+  const updateLabel = onDesktopEntry ? "更新环境组件" : "查看并更新";
   const primaryLabel = busy ? "正在处理…"
     : !running ? setupProxy ? "配置网络与代理"
       : guestSystem?.activate ? "打开工作台" : guestSystem?.pending ? "继续安装"
       : guestSystem && guestSystem.guest_system !== "debian-13" ? "安装客户机" : "启动 Codex Cage 环境"
-    : needsComponentUpdate ? "查看并更新" : !status.ready ? "恢复浏览器" : !workspace && projectsAvailable ? "打开项目" : "新建终端";
+    : needsComponentUpdate ? updateLabel
+      : !status.ready ? "恢复浏览器" : !workspace && projectsAvailable ? "打开项目" : "新建终端";
   // The server's explanation of a closed or uncertain gate (calm unless the
   // user must act); an older server sends none and the card stays as it was.
   const gateTone = running && !busy ? networkTone(network) : "";
@@ -121,19 +130,31 @@ export function WorkbenchHome({
 
   return (
     <div className="welcome">
-      <div className="welcome-content">
-        <header className="home-hero">
+      <div className={"welcome-content" + (onDesktopEntry ? " desktop-home" : "")}>
+        {onDesktopEntry ? <h1 className="desktop-home-title">工作台</h1> : <header className="home-hero">
           <p className="home-greeting">{greeting(now, timezone)}{account?.username ? "，" + account.username : ""}</p>
           <Drawing name={night ? "moon" : "sun"} className="home-daylight" />
           <Drawing name="squiggle" className="home-underline" />
-        </header>
+        </header>}
 
-        <section className={"home-environment" + (stopped ? " nudge-card" : "") + (ready ? " is-ready" : "")} aria-labelledby="home-environment-title">
+        {canOpenDesktop && <section className="desktop-home-actions" aria-label="打开工作区">
+          <button type="button" className="desktop-home-action primary" onClick={() => onDesktopEntry("chatgpt")}>
+            <Monitor size={22} aria-hidden="true" />
+            <strong>打开 ChatGPT / Codex</strong>
+          </button>
+          <button type="button" className="desktop-home-action" aria-label="并排显示 ChatGPT / Codex 和 Firefox"
+            onClick={() => onDesktopEntry("split")}>
+            <Columns2 size={22} aria-hidden="true" />
+            <span><strong>并排打开 ChatGPT 和 Firefox</strong><small>边查资料，边用 Codex</small></span>
+          </button>
+        </section>}
+
+        <section className={"home-environment" + (stopped ? " nudge-card" : "") + (ready ? " is-ready" : "") + (canOpenDesktop ? " is-compact" : "")} aria-labelledby="home-environment-title">
           {art && <Drawing name={art} className="home-environment-art" />}
           <div className="home-environment-body">
             <div className="home-environment-title">
               {ready && <EnvironmentShield healthy={status.ready && network.mode === "open"} size={20} />}
-              <h1 id="home-environment-title">{title}</h1>
+              {onDesktopEntry ? <h2 id="home-environment-title">{canOpenDesktop ? "环境与项目" : title}</h2> : <h1 id="home-environment-title">{title}</h1>}
             </div>
             {storageRecovery ? <>
               <p className="welcome-subtitle"><SafetyMessage message={status.storage_recovery.error} /></p>
@@ -146,15 +167,15 @@ export function WorkbenchHome({
               <SetupProgress job={status.job} onDetails={onDetails} onStop={onStop} onRetry={onRetrySetup}
                 disconnected={Boolean(connectionError)} />
             ) : <>
-              <p className="welcome-subtitle"><SafetyMessage message={subtitle} /></p>
+              {!canOpenDesktop && <p className="welcome-subtitle"><SafetyMessage message={subtitle} /></p>}
               {gateTone && <NetworkExplanation compact explanation={network.explanation} canRecheck={canRecheck}
                 onRechecked={onRechecked} onDetails={onNetworkDetails} onResources={onResources} />}
-              <p className="home-environment-meta">
+              {!canOpenDesktop && !installedDesktop && <p className="home-environment-meta">
                 Codex Cage 隔离环境 · {running ? runtimeLabel
                   : setupProxy ? "自备代理订阅、YAML 配置或节点"
                   : nativeGuestLabel ? `${nativeGuestLabel} 客机已安装` : "代理已配置，首次启动会下载开发环境"}
-              </p>
-              {!running && !nativeGuestLabel && (
+              </p>}
+              {showSetupGuide && (
                 <ol className="onboarding-steps" aria-label="开始使用 Codex Cage">
                   {["配置代理", "启动环境", "开始工作"].map((label, index) => (
                     <li key={label} aria-current={index === (setupProxy ? 0 : 1) ? "step" : undefined}>
@@ -166,13 +187,17 @@ export function WorkbenchHome({
               )}
               {!busy && !running && !guestAccount?.guest_system && status.local_vm_storage && !isRemoteClient() &&
                 <GuestSystemPicker system={guestSystem} onChange={onGuestSystem} />}
-              {!running && !nativeGuestLabel && status.local_vm_storage && !isRemoteClient() &&
+              {showSetupGuide && status.local_vm_storage && !isRemoteClient() &&
                 <button className="storage-entry text-button" disabled={busy} onClick={() => onSettings("project")}>选择环境存储位置</button>}
               <div className="start-project-footer">
                 <span className="home-status">
                   <i className={`status-dot ${gateTone && gateTone !== "alarm" ? "network-" + gateTone : network.mode}`} />
                   {statusLabel}
                 </span>
+                {canOpenDesktop && showDesktopAlternatives && <>
+                  <button className="home-secondary" type="button" onClick={() => onDesktopEntry("firefox")}>独立 Firefox</button>
+                  <button className="home-secondary" type="button" onClick={() => onDesktopEntry("browser")}>内置浏览器</button>
+                </>}
                 {terminalShortcut && (
                   <button className="home-secondary" onClick={onNewTerminalHere} ref={homeTerminalTrigger} data-terminal-location="shortcuts"
                     aria-haspopup="menu" disabled={busy}>
@@ -188,7 +213,7 @@ export function WorkbenchHome({
                     浏览文件
                   </button>
                 )}
-                <button className={stopped ? "clay large" : "primary"} data-terminal-location="start"
+                <button className={canOpenDesktop ? "home-secondary" : stopped ? "clay large" : "primary"} data-terminal-location="start"
                   ref={terminalShortcut ? undefined : homeTerminalTrigger} disabled={primaryDisabled} onClick={onPrimary}>
                   {busy ? <LoaderCircle size={16} className="spin" /> : <PrimaryIcon size={16} />}
                   {primaryLabel}
@@ -201,7 +226,7 @@ export function WorkbenchHome({
           </div>
         </section>
 
-        {!running && !nativeGuestLabel && !storageRecovery && !setupProgress && (
+        {showSetupGuide && !storageRecovery && !setupProgress && (
           <p className="welcome-hint">
             {setupProxy
               ? "连接代理并通过网络检查后，可以在 ChatGPT / Codex 中登录 OpenAI 账号。"
