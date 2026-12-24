@@ -4,6 +4,7 @@ import { developerProjectWork } from "./developer-home-state.mjs";
 import { isCodexSession, ownerState } from "./session-provider.mjs";
 import { projectName } from "./workspace-state.mjs";
 import { ProviderMark } from "./provider-mark";
+import { ExpandSidebar } from "./pane-headers";
 import "./developer-home.css";
 
 export function DeveloperHome({
@@ -14,6 +15,7 @@ export function DeveloperHome({
   onSessionOpen, openingSession, sessionOpenError, sessionLoaded, sessionLoading,
   sessionError, onSessionRefresh, formatTime, statusLabel, networkMode, runtimeLabel,
   showMaintenance, environment, networkNotice, notices, onSettings, onDetails, hasDetails,
+  showSidebarButton, onExpand,
 }) {
   const name = workspace ? projectName(workspace, groups) : "打开项目文件夹";
   const { terminals, recent } = useMemo(() => developerProjectWork(workspace, groups, tabs, sessions), [workspace, groups, tabs, sessions]);
@@ -24,7 +26,10 @@ export function DeveloperHome({
       <div className="developer-home-content">
         <header className="developer-home-heading">
           <div className="developer-home-project">
-            <p className="developer-home-kicker">工作台 <span>/ 当前项目</span></p>
+            <div className="developer-home-titlebar">
+              {showSidebarButton && <ExpandSidebar onClick={onExpand} />}
+              <p className="developer-home-kicker">工作台 <span>/ 当前项目</span></p>
+            </div>
             <h1><FolderOpen size={23} aria-hidden="true" />{name}</h1>
             <p className="developer-home-path" title={workspace || undefined}>{workspace || "选择你的代码或数据文件夹"}</p>
           </div>

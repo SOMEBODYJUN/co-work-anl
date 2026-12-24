@@ -62,7 +62,7 @@ export function WorkbenchHome({
   onNewTerminal, onNewTerminalHere, homeTerminalTrigger, onEditor, onOpenProject, terminalMenuAt,
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
   timezone, onDesktopEntry, showDesktopAlternatives, selectedProject,
-  onContinueWork, openingWork, resumeLabel, onTerminalOpen, onProjectSelect,
+  onContinueWork, openingWork, resumeLabel, onTerminalOpen, onProjectSelect, showSidebarButton, onExpand,
 }) {
   const { account } = useAccount();
   const now = new Date();
@@ -261,6 +261,7 @@ export function WorkbenchHome({
       canContinue={canContinueDesktop}
       openingWork={openingWork} resumeLabel={resumeLabel}
       onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={onTerminalOpen}
+      showSidebarButton={showSidebarButton} onExpand={onExpand}
       onDesktopEntry={onDesktopEntry} showDesktopAlternatives={showDesktopAlternatives}
       onEditor={onEditor} editorAvailable={editorAvailable} onNewTerminal={onNewTerminal}
       onNewTerminalHere={onNewTerminalHere} homeTerminalTrigger={homeTerminalTrigger}
