@@ -1,6 +1,7 @@
 import { shortcut } from "./platform.mjs";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ChevronDown,
   CircleAlert,
   ExternalLink,
   FlaskConical,
@@ -38,6 +39,7 @@ import { AgentIcon } from "./agent-icon";
 import { ProviderMark } from "./provider-mark";
 import { isMagpieDirectAvailable } from "./magpie-panel";
 import { isT3CodeDirectAvailable, isT3CodeManagedSupported } from "./t3code-panel";
+import "./workspace-sidebar-connections.css";
 
 const SESSION_PREVIEW_LIMIT = 5;
 
@@ -119,6 +121,13 @@ export function WorkspaceSidebar({
 }) {
   const ssh = useSSHNavigation();
   const [showVirtualMachines, setShowVirtualMachines] = useState(false);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
+  const client = getClientContext();
+  const compactConnections = guestSystem === "debian-13" && Boolean(onFirefox) &&
+    client.mode === "local" && client.client_platform === "windows" && !isCloudWorkbench();
+  useEffect(() => {
+    if (tailscaleOpen) setConnectionsOpen(true);
+  }, [tailscaleOpen]);
   const [collapsed, setCollapsed] = useState({});
   const [allSessionsShown, setAllSessionsShown] = useState({});
   const sessionBaseline = useRef(new Map());
@@ -130,6 +139,15 @@ export function WorkspaceSidebar({
   }, [active, activeWorkspace]);
   if (ssh?.expanded) return null;
   const healthy = ready && network.mode === "open";
+  const connectionControls = <>
+          {guestSystem !== "windows-remote" && <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label="打开 Tailscale"><Network size={17} />Tailscale</button>}
+          {client.virtual_machines && <button className="sidebar-link" aria-haspopup="dialog" onClick={() => setShowVirtualMachines(true)}><Monitor size={17} />虚拟机</button>}
+          {ssh && <button className="sidebar-link ssh-navigation" onClick={ssh.open} aria-label="SSH 主机"><Server size={17} />SSH</button>}
+          {/* 设备: the phones and computers that connect to this computer, and the computers this one joined. They reach this computer's workbench, so only a window on this computer shows it. */}
+          {!isRemoteClient() && !isCloudWorkbench() && <button className="sidebar-link" onClick={() => onSettings("devices")}><MonitorSmartphone size={17} />设备</button>}
+          {/* 本机终端 manages this computer's ssh access, so only a window on this computer shows it. */}
+          {!isRemoteClient() && !isCloudWorkbench() && <button className="sidebar-link" onClick={() => onSettings("local-terminal")}><SquareTerminal size={17} />本机终端</button>}
+  </>;
   return (
     <aside className="workspace-sidebar" aria-label="项目与终端">
       <div className="sidebar-top">
@@ -291,14 +309,14 @@ export function WorkspaceSidebar({
           {guestSystem === "debian-13" && <button className={`sidebar-link ${desktopOpen && desktopApp === "chatgpt" ? "selected" : ""}`} onClick={onChatGPTDesktop} disabled={!running || busy} title="安装或打开 ChatGPT / Codex Linux 应用"><Monitor size={17} />ChatGPT / Codex</button>}
           {guestSystem === "debian-13" && onFirefox && <button className={`sidebar-link ${desktopOpen && desktopApp === "firefox" ? "selected" : ""}`} onClick={onFirefox} disabled={!ready || busy}><Globe2 size={17} />独立 Firefox</button>}
         </div>
-        <div className="sidebar-nav-group">
-          {guestSystem !== "windows-remote" && <button className={`sidebar-link ${tailscaleOpen ? "selected" : ""}`} aria-current={tailscaleOpen ? "page" : undefined} onClick={onTailscale} aria-label="打开 Tailscale"><Network size={17} />Tailscale</button>}
-          {getClientContext().virtual_machines && <button className="sidebar-link" aria-haspopup="dialog" onClick={() => setShowVirtualMachines(true)}><Monitor size={17} />虚拟机</button>}
-          {ssh && <button className="sidebar-link ssh-navigation" onClick={ssh.open} aria-label="SSH 主机"><Server size={17} />SSH</button>}
-          {/* 设备: the phones and computers that connect to this computer, and the computers this one joined. They reach this computer's workbench, so only a window on this computer shows it. */}
-          {!isRemoteClient() && !isCloudWorkbench() && <button className="sidebar-link" onClick={() => onSettings("devices")}><MonitorSmartphone size={17} />设备</button>}
-          {/* 本机终端 manages this computer's ssh access, so only a window on this computer shows it. */}
-          {!isRemoteClient() && !isCloudWorkbench() && <button className="sidebar-link" onClick={() => onSettings("local-terminal")}><SquareTerminal size={17} />本机终端</button>}
+        <div className={"sidebar-nav-group" + (compactConnections ? " sidebar-connections" : "")}>
+          {compactConnections ? <>
+            <button type="button" className="sidebar-link sidebar-connections-toggle" aria-expanded={connectionsOpen}
+              aria-controls="sidebar-connection-controls" onClick={() => setConnectionsOpen(open => !open)}>
+              <Network size={17} /><span>连接与设备</span><ChevronDown size={14} className="sidebar-connections-chevron" />
+            </button>
+            {connectionsOpen && <div className="sidebar-connections-items" id="sidebar-connection-controls">{connectionControls}</div>}
+          </> : connectionControls}
         </div>
         <div className="sidebar-nav-group">
           <div className={`sidebar-browser-row ${accountsOpen ? "selected" : ""}`}>

@@ -1,0 +1,9 @@
+/* The native Windows developer sidebar keeps connection administration one
+   disclosure away, so the actual project tree stays close to the work surfaces. */
+.sidebar-connections-toggle > span { flex: 1; text-align: left; }
+.sidebar-connections-toggle > .sidebar-connections-chevron { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease-out); }
+.sidebar-connections-toggle[aria-expanded="false"] > .sidebar-connections-chevron { transform: rotate(-90deg); }
+.sidebar-connections-items { display: grid; gap: 1px; margin: 4px 0 2px 17px; padding-left: 8px; border-left: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-connections-toggle > .sidebar-connections-chevron { transition: none; }
+}
