@@ -4,12 +4,13 @@ import { startDisplay } from "./rfb-wire-fixture.mjs";
 
 // The shipped UI and noVNC communicate over real RFB sockets. Only the guest
 // applications and terminal process are fixtures; no account or live project.
+const input = [];
 const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
-  displayControl: true, resizePath: "/api/firefox/vnc", incremental: true,
+  displayControl: true, sharedClipboard: true, resizePath: "/api/firefox/vnc", incremental: true,
+  onTerminalMessage(message) { if (message.type === "input") input.push(message.data); },
 });
 const game = "D:\\项目\\游戏", analysis = "D:\\项目\\分析";
-const input = [];
-let streams = 0;
+const streamCount = () => Object.entries(display.stats.paths || {}).filter(([path]) => path.includes("/terminals/")).reduce((total, [, count]) => total + count, 0);
 let chatgpt = { installed: true, running: true, managed: true };
 const { browser, page, state, errors } = await createWorkbench({
   url: display.url, mockWebSockets: false, viewport: { width: 1440, height: 900 },
@@ -17,14 +18,6 @@ const { browser, page, state, errors } = await createWorkbench({
   async beforeNavigate(page, state) {
     state.settings.workspace = game;
     Object.assign(state.status, { vm_running: true, ready: true, guest_system: "debian-13", projects: [game, analysis] });
-    await page.routeWebSocket("**/api/terminals/*/stream**", socket => {
-      streams++;
-      socket.send(Buffer.from("Developer terminal ready\r\n$ "));
-      socket.onMessage(data => {
-        const message = JSON.parse(Buffer.from(data).toString());
-        if (message.type === "input") input.push(message.data);
-      });
-    });
     await page.route("**/api/chatgpt-desktop", route => route.fulfill({ json: chatgpt }));
     await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: true } }));
     for (const app of ["firefox", "chatgpt-desktop"]) {
@@ -54,6 +47,7 @@ const guestFocus = () => page.waitForFunction(() => Boolean(document.activeEleme
 try {
   await toolbar.getByRole("button", { name: "进入 ChatGPT / Codex", exact: true }).click();
   await canvas.waitFor();
+  await wait(() => display.stats.frames > 0);
   const project = toolbar.getByRole("combobox", { name: "当前 Cage 项目" });
   assert.equal(await project.inputValue(), game);
 
@@ -93,14 +87,14 @@ try {
   await terminalFocus();
   assert.ok((await dock.boundingBox()).y < initial.y - 30, "the terminal must resize without covering the app");
 
-  const connections = streams;
+  const connections = streamCount();
   await page.getByRole("button", { name: "收起项目终端", exact: true }).click();
   await dock.waitFor({ state: "hidden" });
   await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
   await dock.waitFor();
   await terminalFocus();
   assert.equal(state.terminals.length, 2, "reopening the panel must reuse its shell");
-  assert.equal(streams, connections, "hiding a terminal must retain its original stream");
+  assert.equal(streamCount(), connections, "hiding a terminal must retain its original stream");
   assert.equal(state.requests.filter(request => request.path.startsWith("/terminals/") && request.method === "DELETE").length, 0);
 
   await project.selectOption(analysis);
@@ -162,6 +156,10 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log("PASS: developer project context, concurrent terminal, native command, focus transfer, resizing, task retention, delayed replies, and app recovery");
+} catch (failure) {
+  console.error("Developer workspace failure", JSON.stringify({ errors, text: await page.locator(".workbench-main").innerText(),
+    panels: await page.locator(".developer-stage [data-panel]").evaluateAll(elements => elements.map(element => ({ id: element.id, hidden: element.hidden, height: element.getBoundingClientRect().height }))) }));
+  throw failure;
 } finally {
   await browser.close();
   await display.close();

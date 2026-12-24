@@ -14,7 +14,7 @@ import { constants, inflateSync } from "node:zlib";
 // cage-display.v1 do; a browser then refuses a client that offered one.
 // resizePath: an RFB-resizable display. A test may hold its reply in
 // onSetDesktopSize(size, apply) while the workbench continues to resize.
-export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, resizePath, onSetDesktopSize, incremental = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
+export async function startDisplay(upstream, { frameInterval = 50, sharedClipboard = false, onTerminalMessage, extendedClipboard = false, requestClipboardOnPaste = false, displayControl = false, resizePath, onSetDesktopSize, incremental = false, holdFor = 60_000, emptyFor = 0, frame: frameSource, echoBinary = false, size = { width: 640, height: 480 } } = {}) {
   const stats = { connections: 0, closed: 0, frames: 0, clipboardConnections: 0, clipboardUpdates: [], pastedTexts: [], keys: [], control: [], requests: [], protocols: [], closeCodes: [], pointers: [] };
   stats.keysByPath = {};
   stats.resizes = [];
@@ -274,6 +274,8 @@ export async function startDisplay(upstream, { frameInterval = 50, sharedClipboa
           const value = JSON.parse(payload.toString());
           stats.clipboardUpdates.push(value);
           sharedWrite({ ack: value.serial });
+        } else if (terminal && opcode === 1) {
+          onTerminalMessage?.(JSON.parse(payload.toString()), path);
         } else if (!terminal && (opcode === 1 || opcode === 2)) consume(payload);
       }
     });
