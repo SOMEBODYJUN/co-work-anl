@@ -152,6 +152,13 @@ function App() {
   const dockDivider = useRef(null);
   const dockResizeFocus = useRef(null);
   useEffect(() => {
+    // The panel library focuses the handle in document capture. Preserve
+    // the actual input in window capture, before that focus change occurs.
+    const start = event => {
+      if (event.target !== dockDivider.current || event.button || !event.isPrimary) return;
+      const input = document.activeElement;
+      dockResizeFocus.current = { pointer: event.pointerId, input: input?.closest(".remote-view, .terminal-view") ? input : null };
+    };
     const release = event => {
       const saved = dockResizeFocus.current;
       if (!saved || saved.pointer !== event.pointerId) return;
@@ -162,10 +169,12 @@ function App() {
       });
     };
     const cancel = () => { dockResizeFocus.current = null; };
+    window.addEventListener("pointerdown", start, true);
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", cancel);
     window.addEventListener("blur", cancel);
     return () => {
+      window.removeEventListener("pointerdown", start, true);
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("blur", cancel);
@@ -2835,11 +2844,7 @@ function App() {
               <Suspense fallback={quiet}>{desktopPane(desktopApp, desktopOpen)}</Suspense>
             </div>)}
             </Panel>
-            {dockOpen && <Separator elementRef={dockDivider} className="developer-terminal-divider" aria-label="调整项目终端高度" title="拖动或用方向键调整终端高度"
-              onPointerDownCapture={event => {
-                const input = document.activeElement;
-                dockResizeFocus.current = { pointer: event.pointerId, input: input?.closest(".remote-view, .terminal-view") ? input : null };
-              }} />}
+            {dockOpen && <Separator elementRef={dockDivider} className="developer-terminal-divider" aria-label="调整项目终端高度" title="拖动或用方向键调整终端高度" />}
             <Panel id="project-stage" hidden={desktopOpen && !dockOpen} defaultSize="35%" minSize={dockOpen ? "20%" : "0%"}>
             <div className={`developer-content ${split ? "workspace-split" : ""}`}>
             {!showHome && status.environment_update_required && !busy && (

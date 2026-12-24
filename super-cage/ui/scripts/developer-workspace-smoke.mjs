@@ -43,11 +43,17 @@ const wait = async predicate => {
 };
 const terminalFocus = () => page.waitForFunction(() => Boolean(document.activeElement?.closest(".terminal-view")));
 const guestFocus = () => page.waitForFunction(() => Boolean(document.activeElement?.closest("#desktop-panel-chatgpt .remote-view")));
+const singleFillsStage = () => page.evaluate(() => {
+  const stage = document.querySelector("#desktop-stage").getBoundingClientRect();
+  const app = document.querySelector("#desktop-panel-chatgpt").getBoundingClientRect();
+  return Math.abs(stage.bottom - app.bottom) < 1;
+});
 
 try {
   await toolbar.getByRole("button", { name: "进入 ChatGPT / Codex", exact: true }).click();
   await canvas.waitFor();
   await wait(() => display.stats.frames > 0);
+  assert.ok(await singleFillsStage(), "a single application must fill the available stage");
   const project = toolbar.getByRole("combobox", { name: "当前 Cage 项目" });
   assert.equal(await project.inputValue(), game);
 
@@ -77,6 +83,7 @@ try {
   await wait(() => state.terminals.length === 2);
   await terminalFocus();
   assert.ok(await canvas.isVisible());
+  assert.ok(await singleFillsStage(), "opening the dock must leave the app filling its own stage");
   const initial = await dock.boundingBox();
   const grip = page.getByRole("separator", { name: "调整项目终端高度" });
   const handle = await grip.boundingBox();
