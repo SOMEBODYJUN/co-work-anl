@@ -2614,9 +2614,9 @@ function App() {
       setDesktopTerminal("");
       setDesktopTerminalFocused(false);
       window.dispatchEvent(new Event("cage-input-interrupted"));
+      if (!desktopOpen) goHome();
     }
     setSelectedProject(path);
-    if (!desktopOpen) goHome();
   };
   const toggleSidebar = (event, collapsed) => {
     persist("cage-sidebar-collapsed", collapsed, setSidebarCollapsed);
