@@ -625,6 +625,13 @@ function App() {
   };
   const showDesktop = (app, retryLogin, returnTerminal = pendingDeviceLogin.current?.id, handoff = false) => {
     if (!debianDesktop || (app === "firefox" && !pairedDesktop)) return;
+    if (!desktopOpen) {
+      // Carry the editor/preview's project into Cage's desktop tools. The
+      // official application still owns its independent project chooser.
+      if (contentWorkspace) setSelectedProject(contentWorkspace);
+      const previousDock = tabs.find(tab => tab.id === desktopTerminal);
+      if (previousDock && !projectPaths.includes(previousDock.workspace)) setDesktopTerminal("");
+    }
     if (app === "firefox" || app === "chatgpt") {
       setDesktopTerminalFocused(false);
       // The login hint can arrive before the initial terminal list or during

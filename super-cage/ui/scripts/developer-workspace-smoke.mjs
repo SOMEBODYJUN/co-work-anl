@@ -104,7 +104,13 @@ try {
   assert.equal(streamCount(), connections, "hiding a terminal must retain its original stream");
   assert.equal(state.requests.filter(request => request.path.startsWith("/terminals/") && request.method === "DELETE").length, 0);
 
-  await project.selectOption(analysis);
+  // Opening B's editor directly does not select its sidebar heading. Carry
+  // that visible context back into desktop tools and hide A's retained dock.
+  await page.getByRole("button", { name: "打开 分析 的编辑器", exact: true }).click();
+  await page.getByRole("tab", { name: "文件 · 分析", exact: true }).waitFor();
+  assert.equal(await project.inputValue(), analysis);
+  await toolbar.getByRole("button", { name: "进入 ChatGPT / Codex", exact: true }).click();
+  assert.equal(await project.inputValue(), analysis, "entering a desktop app must preserve the visible editor's project");
   await dock.waitFor({ state: "hidden" });
   await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
   await dock.waitFor();
