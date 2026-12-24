@@ -90,7 +90,7 @@ try {
   assert.equal(await actions.getByRole("button", { name: "新建终端", exact: true }).isEnabled(), true);
   await page.getByRole("button", { name: "收起侧栏", exact: true }).click();
   await actions.getByRole("button", { name: "内置浏览器", exact: true }).waitFor();
-  await actions.getByRole("button", { name: "独立 Firefox", exact: true }).click();
+  await actions.getByRole("button", { name: "Firefox", exact: true }).click();
   await page.locator('.desktop-workspace[data-split="false"]').waitFor();
   await page.getByRole("region", { name: "独立 Firefox", exact: true }).waitFor();
   assert.deepEqual(errors, []);

@@ -564,7 +564,8 @@ function App() {
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const continueContext = useRef(null);
   continueContext.current = { ready: running && status?.ready && !busy && !connectionError && !storageRecovery && !status?.environment_update_required,
-    atHome: showHome && !desktopOpen && !settingsOpen && !managementPage, workspace };
+    atHome: showHome && !desktopOpen && !settingsOpen && !managementPage && !projectDialog && !dialog && !rename && !transfer && !details && !safetyOpen,
+    workspace };
   const network = connectionError
     ? { mode: "unknown", label: "外网状态待确认" }
     : networkState(status);
@@ -1043,7 +1044,7 @@ function App() {
     const folders = groups.find(group => group.workspace === path || group.folders.includes(path))?.folders;
     if (!folders) return;
     rememberTerminalFocus(null);
-    const request = { path, folders, revision: ++desktopFocusRevision.current };
+    const request = { path, folders, previousJob: serverStatus?.job?.id, revision: ++desktopFocusRevision.current };
     continueRequest.current = request;
     setContinuingWork(request);
     if (running && status.ready) return enterProjectWork(request);
@@ -1056,15 +1057,17 @@ function App() {
   const continueWhenReady = React.useEffectEvent(() => {
     const request = continueRequest.current;
     if (!request) return;
+    const job = serverStatus?.job;
+    const superseded = request.job && job?.id && job.id !== request.job && job.id !== request.previousJob;
     if (request.revision !== desktopFocusRevision.current || !continueContext.current.atHome || workspace !== request.path ||
       connectionError || storageRecovery || status?.environment_update_required ||
-      (request.job && serverStatus?.job?.id === request.job && !serverStatus.job.running && !running)) {
+      superseded || (request.job && job?.id === request.job && !job.running && (!running || job.error))) {
       finishContinue(request);
     } else if (continueContext.current.ready) void enterProjectWork(request);
   });
   useEffect(() => {
     continueWhenReady();
-  }, [serverStatus, startRequest, continuingWork, desktopOpen, home, selectedProject, managementPage, settingsOpen, connectionError, storageRecovery]);
+  }, [serverStatus, startRequest, continuingWork, desktopOpen, home, selectedProject, managementPage, settingsOpen, projectDialog, dialog, rename, transfer, details, safetyOpen, connectionError, storageRecovery]);
   const openAgentAccounts = () => setManagementPage("codex-accounts");
   const launchAgentTerminal = (_agentId, accountId = "", targetWorkspace = workspace) =>
     createTerminal(targetWorkspace || workspace, "codex", accountId || undefined);

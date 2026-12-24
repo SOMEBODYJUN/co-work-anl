@@ -63,7 +63,7 @@ export function DeveloperHome({
               <Columns2 size={16} />并排查资料
             </button>
             <button type="button" disabled={!canOpenDesktop} onClick={() => onDesktopEntry("firefox")}>
-              <Globe2 size={16} />独立 Firefox
+              <Globe2 size={16} />Firefox
             </button>
             {showDesktopAlternatives && <button type="button" disabled={!canOpenDesktop} onClick={() => onDesktopEntry("browser")}>内置浏览器</button>}
           </div>
