@@ -132,6 +132,9 @@ async function reviewHome(page, state) {
     for (const [width, height] of [[1440, 900], [1000, 760]]) {
       await page.setViewportSize({ width, height });
       await paint(page);
+      // Let real transient feedback expire; the capture must not hide it by
+      // changing DOM/styles or confuse fixture clipboard feedback with layout.
+      await page.locator(".toast").waitFor({ state: "hidden" });
       const png = await page.screenshot({ path: resolve(output, `project-home-${mode}-${width}.png`), animations: "disabled", scale: "css" });
       // CI logs survive independently of private runner files. Bounded chunks
       // allow review of the actual built UI at both sizes and in both themes.
@@ -168,8 +171,13 @@ try {
     assert.deepEqual(activity.posts, [], "two immediate Continue events must reuse the existing project shell");
     assert.equal(activity.starts, 0);
 
-    await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+    const back = toolbar(page).getByRole("button", { name: "返回工作台", exact: true });
+    await back.hover();
+    const hint = page.getByRole("tooltip").filter({ hasText: "返回工作台" });
+    await hint.waitFor();
+    await back.click();
     await home(page).waitFor();
+    await hint.waitFor({ state: "hidden" });
     await home(page).getByRole("button", { name: "返回终端「游戏编译」", exact: true }).waitFor();
     assert.equal(await toolbar(page).count(), 0, "Home must have a single set of project tools");
     const connections = page.getByText("连接与设备", { exact: true });

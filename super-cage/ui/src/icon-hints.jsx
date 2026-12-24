@@ -18,6 +18,14 @@ export function IconHints({ focusVisibleOnly = false } = {}) {
     let focused = null;
     let touchTimer;
     let longPressed = null;
+    // Removing a focused control does not emit focusout. Observe only while
+    // its hint is visible, so navigation cannot leave a detached tooltip.
+    const removal = new MutationObserver(() => {
+      if (!current || current.isConnected) return;
+      if (hovering === current) hovering = null;
+      if (focused === current) focused = null;
+      hide();
+    });
 
     const labelOf = (element) => element.getAttribute("title") || element.getAttribute("aria-label")
       || element.querySelector("img[alt]")?.getAttribute("alt") || element.querySelector(".status-label")?.textContent;
@@ -39,6 +47,7 @@ export function IconHints({ focusVisibleOnly = false } = {}) {
     }
 
     function hide() {
+      removal.disconnect();
       if (current && savedTitle !== null && !current.hasAttribute("title")) current.setAttribute("title", savedTitle);
       if (current && temporaryLabel && current.getAttribute("aria-label") === savedTitle) current.removeAttribute("aria-label");
       current = null;
@@ -65,6 +74,7 @@ export function IconHints({ focusVisibleOnly = false } = {}) {
       const top = box.bottom + 8 + tip.height <= window.innerHeight ? box.bottom + 8 : Math.max(8, box.top - tip.height - 8);
       hint.style.left = `${left}px`;
       hint.style.top = `${top}px`;
+      removal.observe(document.body, { childList: true, subtree: true });
     }
     function over(event) {
       if (event.pointerType === "touch") return;
