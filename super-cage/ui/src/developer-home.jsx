@@ -88,7 +88,7 @@ export function DeveloperHome({
             </div>
             {terminals.length > 0 && <ul className="developer-home-work-list">
               {terminals.map(tab => <li key={tab.id}>
-                <button type="button" className="developer-home-work-row" disabled={toolsDisabled || tab.pending || !onTerminalOpen}
+                <button type="button" className="developer-home-work-row" disabled={!running || busy || tab.pending || !onTerminalOpen}
                   onClick={() => onTerminalOpen?.(tab)} aria-label={`返回终端「${tab.custom_title || tab.title || "终端"}」`}>
                   <TerminalSquare size={17} className="developer-home-work-icon" />
                   <span className="developer-home-work-text"><strong>{tab.custom_title || tab.title || "终端"}</strong><small>{tab.workspace}</small></span>
