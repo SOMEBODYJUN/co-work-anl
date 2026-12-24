@@ -50,7 +50,7 @@ const singleFillsStage = () => page.evaluate(() => {
 });
 
 try {
-  await toolbar.getByRole("button", { name: "进入 ChatGPT / Codex", exact: true }).click();
+  await page.getByRole("region", { name: "工作区工具" }).getByRole("button", { name: "ChatGPT / Codex", exact: true }).click();
   await canvas.waitFor();
   await wait(() => display.stats.frames > 0);
   assert.ok(await singleFillsStage(), "a single application must fill the available stage");

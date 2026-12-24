@@ -2845,7 +2845,7 @@ function App() {
           />}</SessionListView>
         )}
         <div className="workbench-main">
-          {pairedDesktop && running && !managementPage && !storageRecovery && <DeveloperToolbar
+          {pairedDesktop && running && !managementPage && !storageRecovery && !(windowsDesktopHome && showHome) && <DeveloperToolbar
             workspace={contentWorkspace} projects={projects} groups={groups} disabled={busy || !status.ready || Boolean(connectionError)}
             terminalDisabled={busy || Boolean(connectionError)}
             editorAvailable={editorAvailable} active={current?.kind === "editor" && !desktopOpen && !showHome ? "files" : surface}
@@ -2855,7 +2855,7 @@ function App() {
             onProject={chooseProject}
             onOpenProject={() => setProjectDialog({ path: "" })} onFiles={() => openEditor(contentWorkspace)}
             onTerminal={() => openProjectTerminal()} onApp={app => showDesktop(app)} />}
-          {!managementPage && showHome && !(pairedDesktop && running) && terminalHeader(null)}
+          {!managementPage && showHome && !windowsDesktopHome && !(pairedDesktop && running) && terminalHeader(null)}
           {showSurfaceSwitcher && !desktopOpen && !windowsDesktopHome && <DesktopSurfaceSwitcher
             active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
           {status.guest_system_error && !connectionError && <div className="connection-banner" role="alert">
@@ -3158,6 +3158,8 @@ function App() {
                 onTerminalOpen={tab => select(tab.id)}
                 onProjectSelect={chooseProject}
                 showDesktopAlternatives={sidebarCollapsed}
+                showSidebarButton={sidebarCollapsed}
+                onExpand={expandDesktopSidebar}
                 homeTerminalTrigger={homeTerminalTrigger}
                 onEditor={openEditor}
                 onOpenProject={(path) => setProjectDialog({ path })}

@@ -34,6 +34,9 @@ const home = page => page.locator(".developer-home");
 const primary = page => home(page).locator(".developer-home-continue");
 const toolbar = page => page.getByRole("banner", { name: "项目工作区" });
 const project = page => toolbar(page).getByRole("combobox", { name: "当前 Cage 项目" });
+const homeProject = page => home(page).locator(".developer-home-path").getAttribute("title");
+const chooseHomeProject = (page, path) => home(page).locator(".developer-home-project-row").filter({ has: page.getByText(path, { exact: true }) }).click();
+const returnHome = page => page.getByRole("navigation", { name: "主导航" }).getByRole("button", { name: "工作台", exact: true }).click();
 const dock = page => page.locator(".developer-terminal-header");
 const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
 
@@ -146,16 +149,17 @@ try {
     await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
     await home(page).waitFor();
     await home(page).getByRole("button", { name: "返回终端「游戏编译」", exact: true }).waitFor();
+    assert.equal(await toolbar(page).count(), 0, "Home must have a single set of project tools");
     await reviewHome(page);
-    await project(page).selectOption(analysis);
+    await chooseHomeProject(page, analysis);
     await page.waitForFunction(path => JSON.parse(localStorage.getItem("cage-project")) === path, analysis);
     await page.reload();
     await home(page).waitFor();
-    assert.equal(await project(page).inputValue(), analysis, "reload must retain the selected authorized project");
+    assert.equal(await homeProject(page), analysis, "reload must retain the selected authorized project");
     await page.evaluate(() => localStorage.setItem("cage-project", JSON.stringify("Z:\\removed-project")));
     await page.reload();
     await home(page).waitFor();
-    assert.equal(await project(page).inputValue(), game, "a removed remembered project must fall back to the actual configured project");
+    assert.equal(await homeProject(page), game, "a removed remembered project must fall back to the actual configured project");
     assert.deepEqual(activity.posts, []);
   });
 
@@ -174,15 +178,15 @@ try {
       await until(() => activity.reads > 0, "initial list request did not arrive");
       await rapidContinue(page);
       await until(() => activity.reads >= 2, "Continue list request did not arrive");
-      if (leave === "project") await project(page).selectOption(analysis);
+      if (leave === "project") await chooseHomeProject(page, analysis);
       else if (leave === "settings") {
         await page.locator(".workspace-sidebar").getByRole("button", { name: "设置", exact: true }).click();
         await page.getByRole("region", { name: "设置", exact: true }).waitFor();
       } else if (leave === "dialog") {
-        await toolbar(page).getByRole("button", { name: "打开项目文件夹", exact: true }).click();
+        await home(page).getByRole("button", { name: "打开其他项目文件夹", exact: true }).click();
         await page.getByRole("dialog", { name: "打开项目", exact: true }).waitFor();
       } else {
-        await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+        await returnHome(page);
         assert.equal(await primary(page).isEnabled(), true, "Home must cancel pending entry immediately, before a slow list returns");
       }
       const waiting = activity.reads;
@@ -204,7 +208,7 @@ try {
       if (leave === "settings") assert.equal(await page.getByRole("region", { name: "设置", exact: true }).isVisible(), true);
       else {
         assert.equal(await home(page).isVisible(), true);
-        assert.equal(await project(page).inputValue(), leave === "project" ? analysis : game);
+        assert.equal(await homeProject(page), leave === "project" ? analysis : game);
       }
     });
   }
