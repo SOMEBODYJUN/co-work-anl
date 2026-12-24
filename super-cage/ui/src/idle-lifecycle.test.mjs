@@ -229,7 +229,7 @@ async function loadJSXExports(filename, { React, api, writeClipboard, useWindowV
     // Icons from lucide-react used in the tested modules:
     ...Object.fromEntries(
       [
-        "Activity", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "Check", "ChevronDown",
+        "Activity", "AlertCircle", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "Check", "ChevronDown",
         "CircleHelp", "Clipboard", "Copy", "Download", "ExternalLink", "Flame", "Globe2", "KeyRound", "Layers",
         "LoaderCircle", "LogIn", "Monitor", "Network", "Pencil", "Plus",
         "RefreshCw", "Route", "Search", "Server", "Settings", "ShieldAlert",
@@ -840,7 +840,7 @@ test("ChatGPT reattaches to a starting desktop and drops only stale launch error
   t.mock.timers.tick(2100);
   await flush();
   assert.match(alert().props.children[0].props.message, /等待 ChatGPT 窗口超时/);
-  await button("打开 ChatGPT / Codex").props.onClick();
+  await button("重试打开").props.onClick();
   assert.deepEqual(posts, ["/chatgpt-desktop/start"]);
   current = { installed: true, running: true, managed: true };
   t.mock.timers.tick(5000);
@@ -867,4 +867,43 @@ test("ChatGPT reattaches to a starting desktop and drops only stale launch error
   t.mock.timers.tick(2100);
   await flush();
   assert.deepEqual(posts, ["/chatgpt-desktop/start", "/chatgpt-desktop/install"]);
+});
+
+test("a failed ChatGPT pane keeps one recovery message and lets the user continue in Firefox", async t => {
+  const harness = createHooksHarness();
+  t.after(() => harness.unmount());
+  const posts = [];
+  let continued = 0;
+  let details = 0;
+  const { ChatGPTDesktop } = await loadJSXExports("chatgpt-desktop.jsx", {
+    React: harness.React,
+    useWindowVisibility: harness.useWindowVisibility,
+    api: async (url, body) => {
+      if (body) posts.push(url);
+      assert.equal(url, "/chatgpt-desktop");
+      return { installed: true, running: false, failed: true, failure_reason: "timeout" };
+    },
+  });
+  harness.mount(ChatGPTDesktop, {
+    visible: true,
+    split: true,
+    status: { ready: true, vm_running: true },
+    onUseFirefox: () => continued++,
+    onDetails: () => details++,
+  });
+  await settle();
+  const button = label => findNodes(harness.tree(), n => n.type === "button" && nodeText(n) === label)[0];
+  const alerts = findNodes(harness.tree(), n => n.props?.role === "alert");
+  assert.equal(alerts.length, 1, "the failed launch must have one actionable message");
+  assert.match(alerts[0].props.children[0].props.message, /等待 ChatGPT 窗口超时/);
+  assert.match(nodeText(harness.tree()), /ChatGPT 启动失败/);
+  assert.doesNotMatch(nodeText(harness.tree()), /项目文件来自已打开的文件夹/);
+  assert.equal(button("重试打开").props.disabled, false);
+  button("操作详情").props.onClick();
+  button("继续使用 Firefox").props.onClick();
+  assert.equal(details, 1);
+  assert.equal(continued, 1);
+  assert.deepEqual(posts, [], "moving to Firefox must not repair, start or stop either app");
+  assert.equal(findNodes(harness.tree(), n => n.props?.role === "alert").length, 1,
+    "the failure remains available when the user returns to the pane");
 });

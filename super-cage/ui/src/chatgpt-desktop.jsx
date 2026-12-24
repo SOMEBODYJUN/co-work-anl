@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, Monitor, RefreshCw } from "lucide-react";
+import { AlertCircle, Download, Globe2, Monitor, RefreshCw } from "lucide-react";
 import { BrowserUploads } from "./browser-uploads";
 import { BrowserDownloads } from "./browser-downloads";
 import { ProjectDialog } from "./project-dialog";
@@ -51,6 +51,7 @@ export function ChatGPTDesktop({
   onFallback,
   onConfirm,
   onDetails,
+  onUseFirefox,
   onExpand,
   sidebarCollapsed,
   unifiedToolbar = false,
@@ -265,6 +266,31 @@ export function ChatGPTDesktop({
     {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={update}>更新应用</button>}
     {desktop?.installed && <button className="quiet-button" disabled={busy} onClick={remove}>卸载应用</button>}
   </>;
+  const live = desktop?.running && status.vm_running && !transitioning;
+  const preparing = Boolean(pendingJob || status.job?.running && ownJob);
+  const recoveryFailure = preparing ? "" : failure;
+  const checking = !desktop && !recoveryFailure && status.vm_running;
+  const failedStart = Boolean(desktop?.failed || error?.action === "start");
+  const preparationTitle = {
+    install: "正在安装 ChatGPT…", update: "正在更新 ChatGPT…", remove: "正在卸载 ChatGPT…",
+    stop: "正在关闭 ChatGPT…", "firefox-install": "正在安装 Firefox…",
+  }[pendingJob?.action || status.job?.kind?.replace("chatgpt-desktop-", "")] || "正在处理应用…";
+  const recoveryTitle = !status.vm_running ? "工作环境已停止"
+    : needsComponents ? "先更新环境组件"
+    : opening ? "正在打开 ChatGPT…"
+    : preparing ? preparationTitle
+    : checking ? "正在读取 ChatGPT 状态…"
+    : recoveryFailure ? failedStart ? "ChatGPT 启动失败" : "ChatGPT 操作未完成"
+    : desktop?.repair_required ? "ChatGPT 需要修复"
+    : desktop?.installed ? "ChatGPT 已关闭" : "安装 ChatGPT / Codex";
+  const recoveryHelp = !status.vm_running ? "启动工作环境后，即可继续使用应用。"
+    : needsComponents ? "请先完成工作台提示的环境组件更新。"
+    : opening ? status.job?.running && ownJob ? status.job.message : "正在等待应用窗口。"
+    : preparing ? status.job?.running && ownJob ? status.job.message : "正在提交操作…"
+    : checking ? "正在连接客机内的应用。"
+    : desktop?.repair_required ? "ChatGPT 的启动文件缺失或无法执行，请先修复安装。"
+    : desktop?.installed ? "重新打开应用，继续上次的工作。"
+    : "从 OpenAI 官方软件源下载安装，使用官方应用中的 Codex。";
 
   return (
     <section className="claude-desktop-view" aria-label="ChatGPT / Codex">
@@ -318,7 +344,7 @@ export function ChatGPTDesktop({
       >
         {maintenance}
       </DesktopToolbar>}
-      {failure && <div className="connection-banner" role="alert">
+      {failure && live && <div className="connection-banner" role="alert">
         <SafetyMessage message={failure} />
         <button onClick={onDetails}>操作详情</button>
       </div>}
@@ -333,22 +359,23 @@ export function ChatGPTDesktop({
         {firefox.repair_required ? "独立 Firefox 的安装不完整，请修复后再发起登录。" : "首次登录前，请安装客机内的独立 Firefox。安装后即可在 ChatGPT 中发起登录。"}
         <button onClick={() => run("firefox-install")}>{firefox.repair_required ? "修复 Firefox" : "下载并安装 Firefox"}</button>
       </div>}
-      {status.job?.running && ownJob && <div className="desktop-progress" role="status">
+      {status.job?.running && ownJob && live && <div className="desktop-progress" role="status">
         <RefreshCw size={16} className="spin" />
         {status.job.message}
         <button className="text-button" onClick={onDetails}>查看进度</button>
       </div>}
       <div className="desktop-screen">
         {!available ? (
-          <div className="desktop-empty">
-            <Monitor size={36} />
-            <h2>ChatGPT / Codex Linux 应用</h2>
+          <div className="desktop-empty chatgpt-recovery">
+            <Monitor size={22} />
+            <h2>当前环境无法打开 ChatGPT</h2>
             <p>当前版本的 Codex Cage 桌面集成需要 Debian 13 客机。</p>
           </div>
         ) : transitioning && status.vm_running ? (
-          <div className="desktop-empty" role="status">
-            <RefreshCw size={22} className="spin" />
-            {desktop.transition === "activating" ? "正在等待 ChatGPT 窗口…" : "正在关闭 ChatGPT…"}
+          <div className="desktop-empty chatgpt-recovery" role="status">
+            <RefreshCw size={20} className="spin" />
+            <h2>{desktop.transition === "activating" ? "正在等待 ChatGPT 窗口…" : "正在关闭 ChatGPT…"}</h2>
+            {onDetails && <button className="quiet-button" onClick={onDetails}>查看进度</button>}
           </div>
         ) : desktop?.running && status.vm_running ? (
           active && <RemoteView
@@ -364,24 +391,30 @@ export function ChatGPTDesktop({
             onFallback={onFallback}
           />
         ) : (
-          <div className="desktop-empty">
-            <Monitor size={36} />
-            <h2>ChatGPT / Codex</h2>
-            <p>在 OpenAI 官方 ChatGPT Linux 应用中使用 Codex。项目文件来自已打开的文件夹。</p>
-            {!desktop?.installed && <p>{split
-              ? "从 OpenAI 官方源下载安装。首次登录前请安装 Firefox，用它完成授权。"
-              : "首次使用时从 OpenAI 官方源下载，安装包不会预置在 Codex Cage 中。"}</p>}
-            {desktop?.repair_required && <p>ChatGPT 的启动文件缺失或无法执行，请先修复安装。</p>}
+          <div className="desktop-empty chatgpt-recovery" data-failed={Boolean(recoveryFailure)}>
+            {preparing || checking ? <RefreshCw size={20} className="spin" />
+              : recoveryFailure ? <AlertCircle size={22} /> : <Monitor size={22} />}
+            <h2>{recoveryTitle}</h2>
+            {recoveryFailure ? <p className="chatgpt-recovery-error" role="alert"><SafetyMessage message={recoveryFailure} /></p>
+              : <p role={preparing || checking ? "status" : undefined}>{recoveryHelp}</p>}
             {status.vm_running && !status.ready && !needsComponents && <p role="status">等待客机连接就绪。</p>}
             <div className="desktop-actions">
               {desktop && <button className="primary" disabled={busy || !actionsReady} onClick={() => run(canStart ? "start" : "install")}>
                 {canStart ? <Monitor size={16} /> : <Download size={16} />}
-                {canStart ? "打开 ChatGPT / Codex" : desktop.repair_required ? "修复安装" : "下载并安装"}
+                {canStart ? failedStart ? "重试打开" : "打开 ChatGPT / Codex" : desktop.repair_required ? "修复安装" : "下载并安装"}
               </button>}
-              {canStart && <button className="quiet-button" disabled={busy || !actionsReady} onClick={() => run("install")}>修复安装</button>}
+              {recoveryFailure && onDetails && <button className="quiet-button" onClick={onDetails}>操作详情</button>}
+              {preparing && onDetails && <button className="quiet-button" onClick={onDetails}>查看进度</button>}
               {!desktop && <button className="quiet-button" disabled={busy} onClick={() => refresh()}>重新读取状态</button>}
             </div>
-            <p className="desktop-note">关闭应用后释放图形会话资源，登录状态保留在 Codex Cage 环境中。</p>
+            {recoveryFailure && onUseFirefox && <button className="chatgpt-recovery-continue quiet-button" onClick={onUseFirefox}>
+              <Globe2 size={15} />继续使用 Firefox
+            </button>}
+            {canStart && <details className="chatgpt-recovery-maintenance">
+              <summary>安装与修复</summary>
+              <button className="quiet-button" disabled={busy || !actionsReady} onClick={() => run("install")}>修复安装</button>
+              <p>重新安装应用，保留客机中的登录资料和项目文件。</p>
+            </details>}
           </div>
         )}
       </div>

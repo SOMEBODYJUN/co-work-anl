@@ -422,3 +422,52 @@
     overflow: auto;
   }
 }
+
+/* A stopped or failed app is a recovery task inside the workspace. Keep
+   its controls together and leave room for the rest of the project. */
+.desktop-empty.chatgpt-recovery {
+  align-items: flex-start;
+  max-width: 420px;
+  margin: 24px;
+  padding: 22px;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  text-align: left;
+}
+.desktop-empty.chatgpt-recovery h2 {
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.desktop-empty.chatgpt-recovery p {
+  font-size: var(--fs-secondary);
+  color: var(--muted);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.chatgpt-recovery[data-failed="true"] > svg,
+.desktop-empty.chatgpt-recovery .chatgpt-recovery-error { color: var(--ink); }
+.chatgpt-recovery .desktop-actions {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+}
+.chatgpt-recovery-continue { gap: 6px; }
+.chatgpt-recovery-maintenance {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+.chatgpt-recovery-maintenance summary { cursor: pointer; }
+.chatgpt-recovery-maintenance button { margin-block: 10px 6px; }
+.desktop-app-panel .desktop-screen:has(> .chatgpt-recovery) { overflow: auto; }
+@container (max-width: 440px) {
+  .desktop-empty.chatgpt-recovery { margin: 16px; padding: 18px; }
+}
