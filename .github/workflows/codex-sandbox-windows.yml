@@ -68,6 +68,13 @@ jobs:
           node scripts/codex-accounts-smoke.mjs
           node scripts/codex-sessions-smoke.mjs
           node scripts/browser-stream-reconnect-smoke.mjs
+      - name: Keep rendered workbench review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-ui-review
+          path: super-cage/ui/_output/project-continue/
+          retention-days: 7
       - name: Verify VM bootstrap, CLI installation and startup
         run: go test . ./internal/cli ./cmd/cage
       - name: Verify isolation of desktop authorization tabs
