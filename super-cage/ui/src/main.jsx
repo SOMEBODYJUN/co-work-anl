@@ -294,6 +294,10 @@ function App() {
   };
   const goHome = () => {
     desktopFocusRevision.current++;
+    // Home may already be visible while a list/start request is pending.
+    // Clear the intent now even when React has no other state to change.
+    continueRequest.current = null;
+    setContinuingWork(null);
     dismissBrowser();
     rememberTerminalFocus(null);
     setHome(true);
