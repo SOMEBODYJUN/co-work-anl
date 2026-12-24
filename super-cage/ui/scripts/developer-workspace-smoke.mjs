@@ -104,6 +104,35 @@ try {
   assert.equal(streamCount(), connections, "hiding a terminal must retain its original stream");
   assert.equal(state.requests.filter(request => request.path.startsWith("/terminals/") && request.method === "DELETE").length, 0);
 
+  // A login requested from a dock terminal may open in the background, but
+  // its slow reply must not take over after the user has left that terminal.
+  const authorization = Promise.withResolvers();
+  await page.route("**/api/firefox/codex-device", async route => {
+    await authorization.promise;
+    await route.fulfill({ json: { opened: true } });
+  });
+  display.terminalOutput("\r\nhttps://auth.openai.com/codex/device\r\n");
+  const link = page.locator(".terminal-lane:visible .xterm-rows > div").filter({ hasText: "auth.openai.com/codex/device" }).first();
+  await link.waitFor();
+  const location = await link.boundingBox();
+  await page.mouse.move(location.x + 250, location.y + location.height * 1.5);
+  await page.mouse.move(location.x + 20, location.y + location.height / 2);
+  await page.waitForFunction(() => Boolean(document.querySelector(".xterm-cursor-pointer")));
+  const loginRequest = page.waitForRequest("**/api/firefox/codex-device");
+  await page.mouse.down();
+  await page.mouse.up();
+  await loginRequest;
+  await page.getByRole("button", { name: "收起项目终端", exact: true }).click();
+  await dock.waitFor({ state: "hidden" });
+  const loginReply = page.waitForResponse("**/api/firefox/codex-device");
+  authorization.resolve();
+  await (await loginReply).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await canvas.isVisible(), "a late dock login must preserve the app the user returned to");
+  assert.equal(await page.locator("#desktop-panel-firefox").isVisible(), false);
+  await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
+  await dock.waitFor();
+
   // Opening B's editor directly does not select its sidebar heading. Carry
   // that visible context back into desktop tools and hide A's retained dock.
   await page.getByRole("button", { name: "打开 分析 的编辑器", exact: true }).click();

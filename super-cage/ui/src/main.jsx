@@ -330,7 +330,10 @@ function App() {
     showHome = storageRecovery || !desktopOpen && (home || !status?.vm_running || !current);
   // Home, Settings and account management can hide a terminal without
   // changing its tab ID. Leaving it cancels only the pending focus change.
-  const deviceLoginOrigin = status?.ready && terminal && !showHome && !settingsOpen && !managementPage ? active : "";
+  const focusedLoginTerminal = desktopOpen
+    ? desktopTerminalFocused && tabs.some(tab => tab.id === desktopTerminal && tab.kind === "terminal") ? desktopTerminal : ""
+    : terminal ? active : "";
+  const deviceLoginOrigin = status?.ready && !showHome && !settingsOpen && !managementPage ? focusedLoginTerminal : "";
   React.useLayoutEffect(() => () => { pendingDeviceLogin.current = null; }, [deviceLoginOrigin]);
   const firefoxReturn = firefoxLogin.terminal && tabs.find(tab => tab.id === firefoxLogin.terminal && tab.kind === "terminal");
   // An optional client's install, update or removal reports progress too (phase "agent"): it is no environment install.
