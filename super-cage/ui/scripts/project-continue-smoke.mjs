@@ -168,7 +168,10 @@ try {
       else if (leave === "settings") {
         await page.locator(".workspace-sidebar").getByRole("button", { name: "设置", exact: true }).click();
         await page.getByRole("region", { name: "设置", exact: true }).waitFor();
-      } else await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+      } else {
+        await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+        assert.equal(await primary(page).isEnabled(), true, "Home must cancel pending entry immediately, before a slow list returns");
+      }
       const waiting = activity.reads;
       release();
       await until(() => activity.completed >= waiting, "held terminal replies did not complete");
