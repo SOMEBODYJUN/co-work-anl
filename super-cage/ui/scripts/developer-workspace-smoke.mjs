@@ -20,7 +20,10 @@ const { browser, page, state, errors } = await createWorkbench({
     await page.routeWebSocket("**/api/terminals/*/stream**", socket => {
       streams++;
       socket.send(Buffer.from("Developer terminal ready\r\n$ "));
-      socket.onMessage(data => input.push(Buffer.from(data).toString()));
+      socket.onMessage(data => {
+        const message = JSON.parse(Buffer.from(data).toString());
+        if (message.type === "input") input.push(message.data);
+      });
     });
     await page.route("**/api/chatgpt-desktop", route => route.fulfill({ json: chatgpt }));
     await page.route("**/api/firefox", route => route.fulfill({ json: { installed: true, running: true } }));

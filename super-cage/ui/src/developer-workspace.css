@@ -20,6 +20,7 @@
 .developer-stage { height: 100%; min-width: 0; min-height: 0; }
 .developer-stage > [data-panel] { position: relative; min-width: 0; min-height: 0; }
 .developer-stage > [data-panel][hidden] { display: none !important; }
+.developer-stage[data-docked="false"] > [data-panel]:not([hidden]) { flex: 1 !important; }
 /* Keep the ordinary lane DOM in place: showing the dock must never remount a
    terminal, create a second connection, or interrupt its running command. */
 .developer-content { position: relative; height: 100%; min-height: 0; }

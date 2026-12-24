@@ -2821,7 +2821,7 @@ function App() {
           <main className={`workspace ${split ? "workspace-split" : ""}`} ref={workspaceBox} hidden={Boolean(managementPage)}
             style={{ "--split-left": `${100 * (dualBrowser && nativeSplit?.fraction || 0.5)}%` }}>
             {dropSide && <div aria-hidden="true" className={`split-drop split-${dropSide}`}>{dropSide === "left" ? "放到左侧" : "放到右侧"}</div>}
-            <Group orientation="vertical" className="developer-stage" disabled={!dockOpen}>
+            <Group orientation="vertical" className="developer-stage" data-docked={dockOpen} disabled={!dockOpen}>
             <Panel id="desktop-stage" hidden={!desktopOpen} defaultSize="65%" minSize="25%">
             {!storageRecovery && debianDesktop && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
               active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
