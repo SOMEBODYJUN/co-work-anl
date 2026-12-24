@@ -7,7 +7,7 @@ import { ProviderMark } from "./provider-mark";
 import "./developer-home.css";
 
 export function DeveloperHome({
-  workspace, groups, projects, tabs, sessions, ready, canOpenDesktop, busy, canContinue,
+  workspace, groups, projects, tabs, sessions, ready, running, canOpenDesktop, busy, canContinue,
   openingWork, resumeLabel, onContinueWork, onProjectSelect, onTerminalOpen,
   onDesktopEntry, showDesktopAlternatives, onEditor, editorAvailable, onNewTerminal,
   onNewTerminalHere, homeTerminalTrigger, onOpenProject, projectsAvailable, terminalMenuAt,
@@ -49,7 +49,7 @@ export function DeveloperHome({
             <button type="button" disabled={toolsDisabled || !editorAvailable || !workspace} onClick={() => onEditor(workspace)}>
               <FileCode2 size={16} />文件
             </button>
-            <button type="button" disabled={toolsDisabled} aria-haspopup="menu" data-terminal-location="developer-home"
+            <button type="button" disabled={!running || busy} aria-haspopup="menu" data-terminal-location="developer-home"
               ref={homeTerminalTrigger} onClick={event => workspace ? onNewTerminal(workspace, event.currentTarget) : onNewTerminalHere(event)}>
               <TerminalSquare size={16} />新建终端
             </button>

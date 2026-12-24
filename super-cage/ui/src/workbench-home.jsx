@@ -183,7 +183,7 @@ export function WorkbenchHome({
                   <button className="home-secondary" type="button" onClick={() => onDesktopEntry("firefox")}>独立 Firefox</button>
                   <button className="home-secondary" type="button" onClick={() => onDesktopEntry("browser")}>内置浏览器</button>
                 </>}
-                {terminalShortcut && (
+                {terminalShortcut && !onDesktopEntry && (
                   <button className="home-secondary" onClick={onNewTerminalHere} ref={homeTerminalTrigger} data-terminal-location="shortcuts"
                     aria-haspopup="menu" disabled={busy}>
                     <TerminalSquare size={16} />
@@ -199,7 +199,7 @@ export function WorkbenchHome({
                   </button>
                 )}
                 {(!onDesktopEntry || !canOpenDesktop) && <button className={canOpenDesktop ? "home-secondary" : stopped ? "clay large" : "primary"} data-terminal-location="start"
-                  ref={terminalShortcut ? undefined : homeTerminalTrigger} disabled={primaryDisabled} onClick={onPrimary}>
+                  ref={terminalShortcut || onDesktopEntry ? undefined : homeTerminalTrigger} disabled={primaryDisabled} onClick={onPrimary}>
                   {busy ? <LoaderCircle size={16} className="spin" /> : <PrimaryIcon size={16} />}
                   {primaryLabel}
                 </button>}
@@ -257,7 +257,7 @@ export function WorkbenchHome({
     <DeveloperHome
       workspace={selectedProject || workspace || contentWorkspace}
       groups={groups} projects={projectRows} tabs={tabs} sessions={sessions}
-      ready={ready} canOpenDesktop={canOpenDesktop} busy={busy}
+      ready={ready} running={running} canOpenDesktop={canOpenDesktop} busy={busy}
       canContinue={canContinueDesktop}
       openingWork={openingWork} resumeLabel={resumeLabel}
       onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={onTerminalOpen}
