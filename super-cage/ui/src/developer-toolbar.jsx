@@ -1,14 +1,16 @@
 import React from "react";
 import { FileCode2, FolderOpen, Globe2, House, Monitor, TerminalSquare } from "lucide-react";
 import { projectName } from "./workspace-state.mjs";
+import { ExpandSidebar } from "./pane-headers";
 import "./developer-workspace.css";
 
 // This selects Cage's file/terminal context. The official application owns its
 // own project chooser; changing this field must never imply an app handoff.
 export function DeveloperToolbar({ workspace, projects, groups, disabled, terminalDisabled = disabled, editorAvailable,
-  active, terminalOpen, onProject, onOpenProject, onFiles, onTerminal, onHome, onApp }) {
+  active, terminalOpen, showSidebarButton, onExpand, onProject, onOpenProject, onFiles, onTerminal, onHome, onApp }) {
   const paths = [...new Set([workspace, ...projects].filter(Boolean))];
   return <header className="chrome developer-toolbar" aria-label="项目工作区">
+    {showSidebarButton && <ExpandSidebar onClick={onExpand} />}
     <button type="button" className="icon-button" aria-label="返回工作台" title="返回工作台" onClick={onHome}><House size={16} /></button>
     <label className="developer-project">
       <span>Cage 项目</span>

@@ -2752,6 +2752,7 @@ function App() {
             workspace={contentWorkspace} projects={projects} groups={groups} disabled={busy || !status.ready || Boolean(connectionError)}
             terminalDisabled={busy || Boolean(connectionError)}
             editorAvailable={editorAvailable} active={surface} terminalOpen={dockOpen || Boolean(terminal && !showHome)}
+            showSidebarButton={showHome && sidebarCollapsed} onExpand={expandDesktopSidebar}
             onHome={() => { setDesktopOpen(false); goHome(); }}
             onProject={chooseProject}
             onOpenProject={() => setProjectDialog({ path: "" })} onFiles={() => openEditor(contentWorkspace)}
