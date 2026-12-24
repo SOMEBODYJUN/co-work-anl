@@ -167,7 +167,8 @@ try {
   assert.equal(await project.inputValue(), game);
   assert.equal(await dock.isVisible(), false, "a late terminal reply must not reclaim a project");
 
-  await toolbar.getByRole("button", { name: "进入 Firefox", exact: true }).click();
+  assert.equal(await toolbar.getByRole("navigation", { name: "应用入口" }).count(), 0, "desktop tabs own app switching while a desktop is open");
+  await page.getByRole("tab", { name: "Firefox", exact: true }).click();
   const split = page.getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox", exact: true });
   await split.click();
   await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
@@ -180,7 +181,7 @@ try {
   // claim the Firefox page is the official client, or discard the failure.
   chatgpt = { installed: true, running: false, failed: true, failure_reason: "exit-code" };
   await page.reload();
-  await page.getByRole("region", { name: "打开工作区" }).getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox", exact: true }).click();
+  await page.getByRole("region", { name: "工作区工具" }).getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox", exact: true }).click();
   await page.getByRole("heading", { name: "ChatGPT 启动失败", exact: true }).waitFor();
   await page.getByRole("button", { name: "继续使用 Firefox", exact: true }).click();
   await page.locator('.desktop-workspace[data-split="false"] #desktop-panel-firefox').waitFor();

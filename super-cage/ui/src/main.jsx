@@ -149,6 +149,8 @@ function App() {
   const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
   const [desktopTerminal, setDesktopTerminal] = useState("");
   const [desktopTerminalFocused, setDesktopTerminalFocused] = useState(false);
+  const [continuingWork, setContinuingWork] = useState(null);
+  const continueRequest = useRef(null);
   const dockDivider = useRef(null);
   const dockResizeFocus = useRef(null);
   useEffect(() => {
@@ -223,7 +225,10 @@ function App() {
     [browserTabLayout, setBrowserTabLayout] = useState(
       readLocal(clientStorageKey("cage-browser-tab-layout"), "horizontal"),
     ),
-    [selectedProject, setSelectedProject] = useState(""),
+    [selectedProject, setSelectedProject] = useState(() => {
+      const saved = readLocal(clientStorageKey("cage-project"), "");
+      return typeof saved === "string" ? saved : "";
+    }),
     [savedTabs, setSavedTabs] = useState(readLocal(clientStorageKey("cage-tab-layout"), {})),
     [privateTabMetadata, setPrivateTabMetadata] = useState({}),
     [projectDialog, setProjectDialog] = useState(null),
@@ -541,7 +546,8 @@ function App() {
   const sourceOf = tab => previewTerminal(tab, previewLinks, tabs);
   const groups = projectGroups(status);
   const projects = groups.map(group => group.workspace);
-  const selectedWorkspace = selectedProject || status?.workspace;
+  const selectedWorkspace = groups.some(group => group.workspace === selectedProject || group.folders.includes(selectedProject))
+    ? selectedProject : status?.workspace;
   const workspace = groups.find(group => group.folders.includes(selectedWorkspace))?.workspace || selectedWorkspace;
   const contentWorkspace = !showHome && !desktopOpen
     ? ((current?.kind === "editor" || terminal ? current.workspace : sourceOf(current)?.workspace) || workspace)
@@ -552,6 +558,9 @@ function App() {
   const projectTerminals = tabs.filter(tab => tab.kind === "terminal" &&
     (tab.id === desktopTerminal || projectPaths.includes(tab.workspace)));
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
+  const continueContext = useRef(null);
+  continueContext.current = { ready: running && status?.ready && !busy && !connectionError && !storageRecovery && !status?.environment_update_required,
+    atHome: showHome && !desktopOpen && !settingsOpen && !managementPage, workspace };
   const network = connectionError
     ? { mode: "unknown", label: "外网状态待确认" }
     : networkState(status);
@@ -807,6 +816,7 @@ function App() {
       const result = await action("/start", options);
       setStartRequest(result?.id ? { id: result.id, previous: status?.job?.id } : null);
       if (result) refreshStatus.current?.();
+      return result;
     } finally {
       starting.current = false;
     }
@@ -987,6 +997,70 @@ function App() {
     }
     return result;
   };
+  const finishContinue = request => {
+    if (continueRequest.current !== request) return;
+    continueRequest.current = null;
+    setContinuingWork(null);
+  };
+  const enterProjectWork = async request => {
+    if (request.entering) return;
+    request.entering = true;
+    const currentRequest = () => continueRequest.current === request && request.revision === desktopFocusRevision.current;
+    try {
+      // ready arrives before the initial terminal poll. Read the authoritative
+      // list before deciding whether this project needs a new shell.
+      const existing = await api("/terminals");
+      if (!currentRequest() || !continueContext.current.ready || !continueContext.current.atHome || continueContext.current.workspace !== request.path) return;
+      const shell = [...existing].reverse().find(item => !item.closed &&
+        (!item.kind || item.kind === "shell") && request.folders.includes(item.workspace));
+      setSelectedProject(request.path);
+      showDesktop("chatgpt");
+      if (shell) {
+        showTerminal(shell, { focus: false });
+        setDesktopTerminal("terminal:" + shell.id);
+        setDesktopTerminalFocused(true);
+        desktopRemote.current?.releaseKeys();
+      } else {
+        // Explicit dock creation avoids the toggle/old-view semantics of the
+        // toolbar shortcut. Late replies may settle a tab, never navigate.
+        void createTerminal(request.path, "shell", undefined, undefined, true).catch(error => notify(error.message));
+      }
+    } catch (error) {
+      if (currentRequest()) notify(error.message);
+    } finally {
+      finishContinue(request);
+    }
+  };
+  const continueProjectWork = async path => {
+    if (continueRequest.current?.revision === desktopFocusRevision.current) return;
+    if (!path) { setProjectDialog({ path: "" }); return; }
+    if (!pairedDesktop || busy || connectionError || storageRecovery || status.environment_update_required ||
+      (!running && (setupProxy || !status.local_vm_storage || guestSystem !== null))) return;
+    const folders = groups.find(group => group.workspace === path || group.folders.includes(path))?.folders;
+    if (!folders) return;
+    rememberTerminalFocus(null);
+    const request = { path, folders, revision: ++desktopFocusRevision.current };
+    continueRequest.current = request;
+    setContinuingWork(request);
+    if (running && status.ready) return enterProjectWork(request);
+    const result = await startEnvironment();
+    if (continueRequest.current !== request) return;
+    if (!result) return finishContinue(request);
+    request.job = result.id;
+    setContinuingWork({ ...request });
+  };
+  const continueWhenReady = React.useEffectEvent(() => {
+    const request = continueRequest.current;
+    if (!request) return;
+    if (request.revision !== desktopFocusRevision.current || !continueContext.current.atHome || workspace !== request.path ||
+      connectionError || storageRecovery || status?.environment_update_required ||
+      (request.job && serverStatus?.job?.id === request.job && !serverStatus.job.running && !running)) {
+      finishContinue(request);
+    } else if (continueContext.current.ready) void enterProjectWork(request);
+  });
+  useEffect(() => {
+    continueWhenReady();
+  }, [serverStatus, startRequest, continuingWork, desktopOpen, home, selectedProject, managementPage, settingsOpen, connectionError, storageRecovery]);
   const openAgentAccounts = () => setManagementPage("codex-accounts");
   const launchAgentTerminal = (_agentId, accountId = "", targetWorkspace = workspace) =>
     createTerminal(targetWorkspace || workspace, "codex", accountId || undefined);
@@ -2336,8 +2410,13 @@ function App() {
     goHome();
   };
   useEffect(() => {
-    if (status?.workspace) setSelectedProject(status.workspace);
-  }, [status?.workspace]);
+    if (!workspace) return;
+    // Validate a remembered project against the current environment before it
+    // can become the context for files or a newly started terminal.
+    setSelectedProject(workspace);
+    try { localStorage.setItem(clientStorageKey("cage-project"), JSON.stringify(workspace)); }
+    catch { /* Project selection remains usable in this window. */ }
+  }, [workspace]);
   const finishDialog = async (value) => {
     if (!dialog || dialog.pending) return;
     if (value === true && dialog.submit) {
@@ -2630,6 +2709,7 @@ function App() {
   };
   const chooseProject = path => {
     if (path !== contentWorkspace) {
+      desktopFocusRevision.current++;
       setDesktopTerminal("");
       setDesktopTerminalFocused(false);
       window.dispatchEvent(new Event("cage-input-interrupted"));
@@ -2761,14 +2841,15 @@ function App() {
           {pairedDesktop && running && !managementPage && !storageRecovery && <DeveloperToolbar
             workspace={contentWorkspace} projects={projects} groups={groups} disabled={busy || !status.ready || Boolean(connectionError)}
             terminalDisabled={busy || Boolean(connectionError)}
-            editorAvailable={editorAvailable} active={surface} terminalOpen={dockOpen || Boolean(terminal && !showHome)}
+            editorAvailable={editorAvailable} active={current?.kind === "editor" && !desktopOpen && !showHome ? "files" : surface}
+            appsHidden={desktopOpen} terminalOpen={dockOpen || Boolean(terminal && !showHome)}
             showSidebarButton={showHome && sidebarCollapsed} onExpand={expandDesktopSidebar}
             onHome={() => { setDesktopOpen(false); goHome(); }}
             onProject={chooseProject}
             onOpenProject={() => setProjectDialog({ path: "" })} onFiles={() => openEditor(contentWorkspace)}
             onTerminal={() => openProjectTerminal()} onApp={app => showDesktop(app)} />}
           {!managementPage && showHome && !(pairedDesktop && running) && terminalHeader(null)}
-          {showSurfaceSwitcher && !desktopOpen && !(showHome && windowsDesktopHome) && <DesktopSurfaceSwitcher
+          {showSurfaceSwitcher && !desktopOpen && !windowsDesktopHome && <DesktopSurfaceSwitcher
             active={surface} browserAvailable={browserAvailable} disabled={busy || !status.ready} onSelect={selectSurface} />}
           {status.guest_system_error && !connectionError && <div className="connection-banner" role="alert">
             <span>无法确认客机系统。{status.guest_system_error}</span>
@@ -3064,6 +3145,11 @@ function App() {
                 onNewTerminal={newTerminal}
                 onNewTerminalHere={newTerminalHere}
                 onDesktopEntry={windowsDesktopHome ? openDesktopHomeEntry : undefined}
+                selectedProject={workspace}
+                onContinueWork={continueProjectWork}
+                openingWork={Boolean(continuingWork)}
+                onTerminalOpen={tab => select(tab.id)}
+                onProjectSelect={chooseProject}
                 showDesktopAlternatives={sidebarCollapsed}
                 homeTerminalTrigger={homeTerminalTrigger}
                 onEditor={openEditor}
