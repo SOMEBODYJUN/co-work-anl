@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-23",
+  "upstream": "https://github.com/LeoTTTPhat/VeraDM",
+  "commit": "b7308755b9888cbe9231868575daf10648d2323d",
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "experiments/run_bike_sharing_case.py"
+  ],
+  "stdout": "Bike Sharing case: 22 accepted, 14 rejected, 36 total\n",
+  "stderr": "",
+  "exit_code": 0,
+  "summary": [
+    {
+      "accepted": "22",
+      "end_date": "2011-06-30",
+      "high_demand_rate": "0.21152941176470588",
+      "hypotheses": "36",
+      "n": "4250",
+      "rejected": "14",
+      "split": "discovery_2011H1",
+      "start_date": "2011-01-01"
+    },
+    {
+      "accepted": "22",
+      "end_date": "2011-12-31",
+      "high_demand_rate": "0.3353811149032992",
+      "hypotheses": "36",
+      "n": "4395",
+      "rejected": "14",
+      "split": "validation_2011H2",
+      "start_date": "2011-07-01"
+    },
+    {
+      "accepted": "22",
+      "end_date": "2012-12-31",
+      "high_demand_rate": "0.48580261048774903",
+      "hypotheses": "36",
+      "n": "8734",
+      "rejected": "14",
+      "split": "holdout_2012",
+      "start_date": "2012-01-01"
+    }
+  ],
+  "files": [
+    {
+      "file": "bike_sharing_case_summary.csv",
+      "sha256": "60ee0bba97323301b0531dff358b6dab5178049120dfa743041c2e021fb0d1a9",
+      "matches_upstream_saved_bytes": true
+    },
+    {
+      "file": "bike_sharing_evidence_cards.csv",
+      "sha256": "fa840f655bf8a39740f3a8e65c3636075242b80f589d0a21021656263d34c305",
+      "matches_upstream_saved_bytes": true
+    }
+  ],
+  "compiler_counterexamples": [
+    {
+      "input": "IF x0 != 1 THEN y = 1 increases",
+      "compiled": "feature0 = 1 -> P(y=1) increases"
+    },
+    {
+      "input": "IF x0 = 1 OR x1 = 1 THEN y = 1 increases",
+      "compiled": "feature0 = 1 -> P(y=1) increases"
+    },
+    {
+      "input": "IF x0 = 1 THEN y = 0 increases",
+      "compiled": "feature0 = 1 -> P(y=1) increases"
+    }
+  ],
+  "live_model_called": false,
+  "production_data_used": false,
+  "interpretation": "Original fixed-proposal real-data replay; not full LLM-study reproduction or College Analysis adoption."
+}
