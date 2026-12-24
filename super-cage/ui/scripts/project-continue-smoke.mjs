@@ -1,0 +1,203 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createWorkbench } from "./workbench-fixture.mjs";
+import { startDisplay } from "./rfb-wire-fixture.mjs";
+
+// Exercise the production React/noVNC path over real sockets. The guest,
+// project folders and processes are isolated fixtures, without live accounts.
+const display = await startDisplay(process.env.CAGE_UI_URL || "http://127.0.0.1:5198", {
+  displayControl: true, sharedClipboard: true, resizePath: "/api/chatgpt-desktop/vnc", incremental: true,
+});
+const game = "D:\\项目\\游戏", analysis = "D:\\项目\\分析";
+const shell = { id: "1234567890abcdef", title: "游戏编译", workspace: game, kind: "shell" };
+const reportShell = { id: "fedcba0987654321", title: "数据汇总", workspace: analysis, kind: "shell" };
+const until = async (predicate, message) => {
+  for (let n = 0; n < 300; n++) {
+    if (await predicate()) return;
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  assert.fail(message);
+};
+const paint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+const home = page => page.locator(".developer-home");
+const primary = page => home(page).locator(".developer-home-continue");
+const toolbar = page => page.getByRole("banner", { name: "项目工作区" });
+const project = page => toolbar(page).getByRole("combobox", { name: "当前 Cage 项目" });
+const dock = page => page.locator(".developer-terminal-header");
+const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
+
+async function scenario({ running = true, terminals = [shell, reportShell], held = false } = {}, work) {
+  const release = Promise.withResolvers();
+  const activity = { reads: 0, completed: 0, starts: 0, posts: [] };
+  const fixture = await createWorkbench({
+    url: display.url, mockWebSockets: false, waitForReady: false,
+    viewport: { width: 1440, height: 900 },
+    clientContext: { mode: "local", connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "disconnected" } },
+    async beforeNavigate(page, state) {
+      state.settings.workspace = game;
+      state.terminals = structuredClone(terminals);
+      Object.assign(state.status, { vm_running: running, ready: running, local_vm_storage: true,
+        guest_system: "debian-13", projects: [game, analysis] });
+      await page.route("**/api/environment/guest-systems", route => route.fulfill({ json: { fresh: false, codex_only: true } }));
+      await page.route("**/api/start", async route => {
+        activity.starts++;
+        // Preserve the configured project. The generic fixture deliberately
+        // uses a default workspace and would mask selection regressions here.
+        Object.assign(state.status, { vm_running: true, ready: true,
+          job: { id: "continue-start", kind: "start", running: false } });
+        await route.fulfill({ json: { id: "continue-start" } });
+      });
+      await page.route("**/api/terminals", async route => {
+        const request = route.request();
+        if (request.method() === "GET") {
+          activity.reads++;
+          if (held) await release.promise;
+          await route.fulfill({ json: state.terminals });
+          activity.completed++;
+          return;
+        }
+        assert.equal(request.method(), "POST");
+        const body = request.postDataJSON();
+        activity.posts.push(body);
+        const terminal = { id: (0xabc000 + activity.posts.length).toString(16).padStart(16, "0"),
+          title: "项目 shell", workspace: body.workspace, kind: body.kind };
+        state.terminals.push(terminal);
+        await route.fulfill({ json: terminal });
+      });
+      for (const app of ["firefox", "chatgpt-desktop"]) {
+        await page.route("**/api/" + app, route => route.fulfill({ json: { installed: true, running: true, managed: true } }));
+        await page.route("**/api/" + app + "/vnc-credentials", route => route.fulfill({ json: { password: "fixture", display_scale: 1 } }));
+      }
+      await page.route("**/api/chatgpt-desktop/resize", async route => {
+        const size = route.request().postDataJSON();
+        display.resize(size, "/api/chatgpt-desktop/vnc");
+        await route.fulfill({ json: { ok: true, scale: size.scale } });
+      });
+    },
+  });
+  fixture.page.setDefaultTimeout(12000);
+  try {
+    await home(fixture.page).waitFor();
+    await until(() => primary(fixture.page).isEnabled(), "the selected installed project must offer Continue");
+    await work({ ...fixture, activity, release: () => release.resolve() });
+    assert.deepEqual(fixture.errors, []);
+  } catch (error) {
+    console.error("Project continuation failure", JSON.stringify({ activity, errors: fixture.errors,
+      text: await fixture.page.locator(".workbench-main").innerText().catch(() => "page closed") }));
+    throw error;
+  } finally {
+    release.resolve();
+    await fixture.browser.close();
+  }
+}
+
+async function rapidContinue(page) {
+  // Same event turn catches duplicate intent before React can disable the
+  // button; a serialized Playwright click would miss that boundary.
+  await primary(page).evaluate(button => { button.click(); button.click(); });
+}
+
+async function reviewHome(page) {
+  const output = resolve(process.env.CAGE_PROJECT_HOME_CAPTURE || fileURLToPath(new URL("../_output/project-continue", import.meta.url)));
+  await mkdir(output, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[1440, 900], [1000, 760]]) {
+    await page.setViewportSize({ width, height });
+    await paint(page);
+    const png = await page.screenshot({ path: resolve(output, `project-home-${width}.png`), animations: "disabled", scale: "css" });
+    // CI logs survive independently of private runner files. Bounded chunks
+    // allow a reviewer to reconstruct these two actual built-UI screenshots.
+    if (process.env.CAGE_REVIEW_HOME_LOG !== "0") {
+      console.log(`REVIEW_HOME_${width}_BEGIN`);
+      const encoded = png.toString("base64");
+      for (let offset = 0; offset < encoded.length; offset += 8192) console.log(encoded.slice(offset, offset + 8192));
+      console.log(`REVIEW_HOME_${width}_END`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+try {
+  await scenario({ held: true }, async ({ page, activity, release }) => {
+    await until(() => activity.reads > 0, "ready must precede the held initial terminal list");
+    await rapidContinue(page);
+    await until(() => activity.reads >= 2, "Continue must ask for authoritative terminals");
+    assert.deepEqual(activity.posts, [], "an unread terminal list must not be treated as an empty project");
+    assert.equal(await dock(page).isVisible(), false);
+    release();
+    await dock(page).waitFor();
+    await canvas(page).waitFor();
+    assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + shell.id);
+    assert.deepEqual(activity.posts, [], "two immediate Continue events must reuse the existing project shell");
+    assert.equal(activity.starts, 0);
+
+    await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+    await home(page).waitFor();
+    await home(page).getByRole("button", { name: "返回终端「游戏编译」", exact: true }).waitFor();
+    await reviewHome(page);
+    await project(page).selectOption(analysis);
+    await page.waitForFunction(path => JSON.parse(localStorage.getItem("cage-project")) === path, analysis);
+    await page.reload();
+    await home(page).waitFor();
+    assert.equal(await project(page).inputValue(), analysis, "reload must retain the selected authorized project");
+    await page.evaluate(() => localStorage.setItem("cage-project", JSON.stringify("Z:\\removed-project")));
+    await page.reload();
+    await home(page).waitFor();
+    assert.equal(await project(page).inputValue(), game, "a removed remembered project must fall back to the actual configured project");
+    assert.deepEqual(activity.posts, []);
+  });
+
+  await scenario({ running: false }, async ({ page, activity }) => {
+    await rapidContinue(page);
+    await dock(page).waitFor();
+    await canvas(page).waitFor();
+    assert.equal(activity.starts, 1, "Continue must start the existing guest exactly once");
+    assert.equal(await project(page).inputValue(), game);
+    assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + shell.id);
+    assert.deepEqual(activity.posts, [], "starting an existing guest must reconnect its shell");
+  });
+
+  for (const leave of ["project", "settings", "home"]) {
+    await scenario({ held: true }, async ({ page, activity, release }) => {
+      await until(() => activity.reads > 0, "initial list request did not arrive");
+      await rapidContinue(page);
+      await until(() => activity.reads >= 2, "Continue list request did not arrive");
+      if (leave === "project") await project(page).selectOption(analysis);
+      else if (leave === "settings") {
+        await page.locator(".workspace-sidebar").getByRole("button", { name: "设置", exact: true }).click();
+        await page.getByRole("region", { name: "设置", exact: true }).waitFor();
+      } else await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+      const waiting = activity.reads;
+      release();
+      await until(() => activity.completed >= waiting, "held terminal replies did not complete");
+      await paint(page);
+      assert.equal(await dock(page).isVisible(), false, `late Continue must not open a dock after leaving for ${leave}`);
+      assert.equal(await canvas(page).isVisible(), false, `late Continue must not open ChatGPT after leaving for ${leave}`);
+      assert.deepEqual(activity.posts, []);
+      if (leave === "settings") assert.equal(await page.getByRole("region", { name: "设置", exact: true }).isVisible(), true);
+      else {
+        assert.equal(await home(page).isVisible(), true);
+        assert.equal(await project(page).inputValue(), leave === "project" ? analysis : game);
+      }
+    });
+  }
+
+  await scenario({ terminals: [
+    { ...shell, kind: "codex", title: "Codex 任务" },
+    { ...shell, id: "234567890abcdef1", closed: true, title: "已结束编译" },
+    reportShell,
+  ] }, async ({ page, activity, state }) => {
+    await rapidContinue(page);
+    await dock(page).waitFor();
+    await canvas(page).waitFor();
+    await until(() => activity.posts.length === 1 && state.terminals.length === 4, "a project without a live shell must create one");
+    assert.deepEqual(activity.posts, [{ workspace: game, kind: "shell" }]);
+    assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + state.terminals.at(-1).id,
+      "Continue must not reuse an agent, closed shell, or another project's shell");
+  });
+  console.log("PASS: authoritative project continuation, one-action guest start, duplicate intent, navigation cancellation, validated project persistence and live-shell selection");
+} finally {
+  await display.close();
+}
