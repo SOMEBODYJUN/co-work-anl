@@ -149,6 +149,28 @@ function App() {
   const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
   const [desktopTerminal, setDesktopTerminal] = useState("");
   const [desktopTerminalFocused, setDesktopTerminalFocused] = useState(false);
+  const dockDivider = useRef(null);
+  const dockResizeFocus = useRef(null);
+  useEffect(() => {
+    const release = event => {
+      const saved = dockResizeFocus.current;
+      if (!saved || saved.pointer !== event.pointerId) return;
+      dockResizeFocus.current = null;
+      requestAnimationFrame(() => {
+        if (saved.input?.isConnected && !saved.input.closest("[hidden], .concealed") &&
+          (document.activeElement === dockDivider.current || document.activeElement === document.body)) saved.input.focus();
+      });
+    };
+    const cancel = () => { dockResizeFocus.current = null; };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
   const chatgptRemote = useRef(null);
   const firefoxRemote = useRef(null);
   const desktopRemote = desktopApp === "firefox" ? firefoxRemote : chatgptRemote;
@@ -2813,7 +2835,11 @@ function App() {
               <Suspense fallback={quiet}>{desktopPane(desktopApp, desktopOpen)}</Suspense>
             </div>)}
             </Panel>
-            {dockOpen && <Separator className="developer-terminal-divider" aria-label="调整项目终端高度" title="拖动或用方向键调整终端高度" />}
+            {dockOpen && <Separator elementRef={dockDivider} className="developer-terminal-divider" aria-label="调整项目终端高度" title="拖动或用方向键调整终端高度"
+              onPointerDownCapture={event => {
+                const input = document.activeElement;
+                dockResizeFocus.current = { pointer: event.pointerId, input: input?.closest(".remote-view, .terminal-view") ? input : null };
+              }} />}
             <Panel id="project-stage" hidden={desktopOpen && !dockOpen} defaultSize="35%" minSize={dockOpen ? "20%" : "0%"}>
             <div className={`developer-content ${split ? "workspace-split" : ""}`}>
             {!showHome && status.environment_update_required && !busy && (

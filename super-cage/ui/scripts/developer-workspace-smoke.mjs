@@ -87,6 +87,7 @@ try {
   await page.mouse.down();
   await page.mouse.move(handle.x + handle.width / 2, handle.y - 70, { steps: 6 });
   await page.mouse.up();
+  await terminalFocus();
   assert.ok((await dock.boundingBox()).y < initial.y - 30, "the terminal must resize without covering the app");
 
   const connections = streams;
