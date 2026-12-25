@@ -130,8 +130,10 @@ export function WorkbenchHome({
   // A terminal can still be opened when the browser is down or no project is chosen.
   const terminalShortcut = running && (!status.ready || (!workspace && projectsAvailable));
 
-  const canContinueDesktop = Boolean(onContinueWork && !primaryDisabled && !setupProxy && !checkingGuest &&
+  const canContinueDesktop = Boolean(workspace && onContinueWork && !primaryDisabled && (running || !setupProxy) && !checkingGuest &&
     !storageRecovery && !setupProgress && !needsComponentUpdate && (canOpenDesktop || installedDesktop));
+  const canReturnTerminal = running && !storageRecovery && (!busy ||
+    ["chatgpt-desktop-start", "firefox-start"].includes(status.job?.kind));
 
   const environmentPanel = (
         <section className={"home-environment" + (stopped ? " nudge-card" : "") + (ready ? " is-ready" : "") + (canOpenDesktop ? " is-compact" : "")} aria-labelledby="home-environment-title">
@@ -260,7 +262,7 @@ export function WorkbenchHome({
       ready={ready} running={running} canOpenDesktop={canOpenDesktop} busy={busy}
       canContinue={canContinueDesktop}
       openingWork={openingWork} resumeLabel={resumeLabel}
-      onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={onTerminalOpen}
+      onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={canReturnTerminal ? onTerminalOpen : undefined}
       showSidebarButton={showSidebarButton} onExpand={onExpand}
       onDesktopEntry={onDesktopEntry} showDesktopAlternatives={showDesktopAlternatives}
       onEditor={onEditor} editorAvailable={editorAvailable} onNewTerminal={onNewTerminal}

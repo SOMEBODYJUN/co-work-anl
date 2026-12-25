@@ -1017,17 +1017,22 @@ function App() {
       // list before deciding whether this project needs a new shell.
       const existing = await api("/terminals");
       if (!canEnter()) return;
-      let shell = [...existing].reverse().find(item => !item.closed &&
-        (!item.kind || item.kind === "shell") && request.folders.includes(item.workspace));
-      if (!shell) {
+      const live = existing.filter(item => !item.closed && request.folders.includes(item.workspace));
+      const isShell = item => !item.kind || item.kind === "shell";
+      const isCodex = item => item.kind === "codex" || item.kind === "agent" && item.agent_id === "codex";
+      // Prefer the terminal already docked for this project, then a running
+      // Codex task. Login terminals and other projects are never work targets.
+      let task = live.find(item => "terminal:" + item.id === desktopTerminal && (isShell(item) || isCodex(item))) ??
+        live.findLast(isCodex) ?? live.findLast(isShell);
+      if (!task) {
         // Terminal admission and application startup share the environment
         // operation lock. Publish the shell before mounting the auto-starting
         // app. A late acknowledgement only records its background process.
-        shell = await api("/terminals", { workspace: request.path, kind: "shell" });
-        showTerminal(shell, { focus: false });
+        task = await api("/terminals", { workspace: request.path, kind: "shell" });
+        showTerminal(task, { focus: false });
         sessionsChanged();
         if (!canEnter()) return;
-      } else showTerminal(shell, { focus: false });
+      } else showTerminal(task, { focus: false });
       setSelectedProject(request.path);
       // Project work opens the app and its terminal. A previously saved
       // two-app research layout must not add a third surface to this entry.
@@ -1035,7 +1040,7 @@ function App() {
       try { localStorage.setItem(clientStorageKey("cage-desktop-split"), "false"); }
       catch { notify("当前项目布局已打开，但未能保存到下次启动。"); }
       showDesktop("chatgpt");
-      setDesktopTerminal("terminal:" + shell.id);
+      setDesktopTerminal("terminal:" + task.id);
       setDesktopTerminalFocused(true);
       desktopRemote.current?.releaseKeys();
     } catch (error) {

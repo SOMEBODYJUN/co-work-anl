@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { ArrowRight, Columns2, FileCode2, FolderOpen, Globe2, LoaderCircle, Monitor, Plus, Settings2, TerminalSquare } from "lucide-react";
 import { developerProjectWork } from "./developer-home-state.mjs";
-import { isCodexSession, ownerState } from "./session-provider.mjs";
+import { isCodexSession, isCodexTab, ownerState } from "./session-provider.mjs";
 import { projectName } from "./workspace-state.mjs";
 import { ProviderMark } from "./provider-mark";
 import { ExpandSidebar } from "./pane-headers";
@@ -33,20 +33,20 @@ export function DeveloperHome({
             <h1><FolderOpen size={23} aria-hidden="true" />{name}</h1>
             <p className="developer-home-path" title={workspace || undefined}>{workspace || "选择你的代码或数据文件夹"}</p>
           </div>
-          <div className="developer-home-entry">
-          {!workspace && projectsAvailable ? (
+          {workspace ? (
+            <div className="developer-home-entry">
+              <button type="button" className="primary developer-home-continue" disabled={!canContinue || opening}
+                onClick={() => onContinueWork?.(workspace)}>
+                {opening ? <LoaderCircle size={16} className="spin" /> : <ArrowRight size={16} />}
+                {opening ? "正在打开工作区…" : resumeLabel || "继续工作"}
+              </button>
+              <span>ChatGPT / Codex 与项目终端</span>
+            </div>
+          ) : ready && projectsAvailable && (
             <button type="button" className="primary developer-home-continue" disabled={busy} onClick={() => onOpenProject("")}>
               <FolderOpen size={16} />打开项目
             </button>
-          ) : (
-            <button type="button" className="primary developer-home-continue" disabled={!canContinue || opening}
-              onClick={() => onContinueWork?.(workspace)}>
-              {opening ? <LoaderCircle size={16} className="spin" /> : <ArrowRight size={16} />}
-              {opening ? "正在打开工作区…" : resumeLabel || "继续工作"}
-            </button>
           )}
-          {workspace && <span>ChatGPT / Codex 与项目终端</span>}
-          </div>
         </header>
 
         <section className="developer-home-tools" aria-label="工作区工具">
@@ -93,9 +93,11 @@ export function DeveloperHome({
             </div>
             {terminals.length > 0 && <ul className="developer-home-work-list">
               {terminals.map(tab => <li key={tab.id}>
-                <button type="button" className="developer-home-work-row" disabled={!running || busy || tab.pending || !onTerminalOpen}
+                <button type="button" className="developer-home-work-row" disabled={tab.pending || !onTerminalOpen || (busy && tab.herdr_detached)}
                   onClick={() => onTerminalOpen?.(tab)} aria-label={`返回终端「${tab.custom_title || tab.title || "终端"}」`}>
-                  <TerminalSquare size={17} className="developer-home-work-icon" />
+                  {isCodexTab(tab) || tab.terminalKind === "codex"
+                    ? <ProviderMark provider="codex" className="developer-home-work-icon" />
+                    : <TerminalSquare size={17} className="developer-home-work-icon" />}
                   <span className="developer-home-work-text"><strong>{tab.custom_title || tab.title || "终端"}</strong><small>{tab.workspace}</small></span>
                   {tab.pending ? <LoaderCircle size={14} className="spin" /> : <span className="developer-home-work-state"><i className="live-dot" />已打开</span>}
                   <ArrowRight size={14} className="developer-home-row-arrow" />
@@ -139,7 +141,7 @@ export function DeveloperHome({
 
           <section className="developer-home-projects" aria-labelledby="developer-project-list">
             <div className="developer-home-section-heading"><h2 id="developer-project-list">项目文件夹</h2>
-              {projectsAvailable && <button type="button" className="icon-button" aria-label="打开其他项目文件夹" disabled={busy} onClick={() => onOpenProject("")}><Plus size={16} /></button>}
+              {projectsAvailable && projects.length > 0 && <button type="button" className="icon-button" aria-label="打开其他项目文件夹" disabled={busy} onClick={() => onOpenProject("")}><Plus size={16} /></button>}
             </div>
             {projects.length ? <ul className="developer-home-project-list">{projects.map(project => <li key={project.path}>
               <button type="button" className="developer-home-project-row" aria-current={project.path === workspace ? "true" : undefined}
@@ -149,7 +151,7 @@ export function DeveloperHome({
                 {project.path === workspace && <span className="developer-home-selected">当前</span>}
               </button>
             </li>)}</ul> : <p className="developer-home-project-empty">打开本机文件夹，代码和数据会保留在原位置。</p>}
-            {projectsAvailable && <button type="button" className="text-button developer-home-add-project" disabled={busy} onClick={() => onOpenProject("")}><FolderOpen size={14} />打开其他文件夹…</button>}
+            {projectsAvailable && projects.length > 0 && <button type="button" className="text-button developer-home-add-project" disabled={busy} onClick={() => onOpenProject("")}><FolderOpen size={14} />打开其他文件夹…</button>}
           </section>
         </div>
         <p className="developer-home-file-note">项目与本机文件夹共享，编辑和删除会同步。</p>

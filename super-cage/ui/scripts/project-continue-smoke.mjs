@@ -40,7 +40,7 @@ const returnHome = page => page.getByRole("navigation", { name: "主导航" }).g
 const dock = page => page.locator(".developer-terminal-header");
 const canvas = page => page.locator("#desktop-panel-chatgpt canvas");
 
-async function scenario({ running = true, terminals = [shell, reportShell], held = false, heldCreate = false, startMode = "ready", savedSplit = false } = {}, work) {
+async function scenario({ running = true, terminals = [shell, reportShell], held = false, heldCreate = false, startMode = "ready", savedSplit = false, proxyConfigured = true, hasProject = true } = {}, work) {
   const release = Promise.withResolvers();
   const activity = { reads: 0, completed: 0, starts: 0, posts: [] };
   const fixture = await createWorkbench({
@@ -48,14 +48,15 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
     viewport: { width: 1440, height: 900 },
     clientContext: { mode: "local", connection_id: "local", client_platform: "windows", server_platform: "windows", connection: { state: "disconnected" } },
     async beforeNavigate(page, state) {
-      state.settings.workspace = game;
+      state.settings.workspace = hasProject ? game : "";
       state.appearance.mode = "light";
       // This fixture supplies display/terminal sockets, not an audio device.
       await page.addInitScript(() => localStorage.setItem("cage.audio", JSON.stringify({ muted: true, volume: 1 })));
       if (savedSplit) await page.addInitScript(() => localStorage.setItem("cage-desktop-split", "true"));
       state.terminals = structuredClone(terminals);
       Object.assign(state.status, { vm_running: running, ready: running, local_vm_storage: true,
-        guest_system: "debian-13", projects: [game, analysis] });
+        guest_system: "debian-13", projects: hasProject ? [game, analysis] : [] });
+      if (!proxyConfigured) await page.route("**/api/proxy", route => route.fulfill({ json: { active: false, selected: "", sources: [] } }));
       await page.route("**/api/environment/guest-systems", route => route.fulfill({ json: { fresh: false, codex_only: true } }));
       await page.route("**/api/start", async route => {
         activity.starts++;
@@ -98,7 +99,7 @@ async function scenario({ running = true, terminals = [shell, reportShell], held
   fixture.page.setDefaultTimeout(12000);
   try {
     await home(fixture.page).waitFor();
-    await until(() => primary(fixture.page).isEnabled(), "the selected installed project must offer Continue");
+    if (hasProject) await until(() => primary(fixture.page).isEnabled(), "the selected installed project must offer Continue");
     await work({ ...fixture, activity, release: () => release.resolve() });
     assert.deepEqual(fixture.errors, []);
   } catch (error) {
@@ -210,6 +211,16 @@ try {
     assert.deepEqual(activity.posts, [], "starting an existing guest must reconnect its shell");
   });
 
+  await scenario({ running: false, hasProject: false, terminals: [] }, async ({ page, activity }) => {
+    const open = home(page).getByRole("button", { name: "打开项目", exact: true });
+    assert.equal(await open.count(), 0, "an empty stopped workbench must offer a usable environment start first");
+    await home(page).getByRole("button", { name: "启动 Codex Cage 环境", exact: true }).click();
+    await open.click();
+    await page.getByRole("dialog", { name: "创建项目", exact: true }).waitFor();
+    assert.equal(activity.starts, 1);
+    assert.deepEqual(activity.posts, []);
+  });
+
   for (const leave of ["project", "settings", "home", "dialog"]) {
     await scenario({ held: true }, async ({ page, activity, release }) => {
       await until(() => activity.reads > 0, "initial list request did not arrive");
@@ -282,8 +293,28 @@ try {
     });
   }
 
+  const codexTask = { ...shell, id: "1234567890abcdee", kind: "codex", title: "Codex 任务" };
+  await scenario({ proxyConfigured: false, terminals: [shell, codexTask, reportShell] }, async ({ page, activity, state }) => {
+    await rapidContinue(page);
+    await dock(page).waitFor();
+    assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + codexTask.id,
+      "Continue must attach the project's active Codex task even when the running environment has no selected proxy");
+    assert.deepEqual(activity.posts, []);
+    assert.equal(activity.starts, 0);
+
+    // Desktop startup is a guest job, but does not affect an existing PTY.
+    state.status.job = { id: "app-start", kind: "chatgpt-desktop-start", running: true, message: "正在打开应用…" };
+    await refresh(page);
+    await toolbar(page).getByRole("button", { name: "返回工作台", exact: true }).click();
+    await home(page).getByText("正在打开应用…", { exact: true }).waitFor();
+    await home(page).getByRole("button", { name: "返回终端「Codex 任务」", exact: true }).click();
+    await page.locator(".terminal-lane:not([hidden]) .current-title").filter({ hasText: codexTask.title }).waitFor();
+    assert.deepEqual(activity.posts, []);
+    assert.equal(state.status.job.running, true);
+  });
+
   await scenario({ heldCreate: true, terminals: [
-    { ...shell, kind: "codex", title: "Codex 任务" },
+    { ...shell, kind: "codex-login", title: "正在登录 Codex" },
     { ...shell, id: "234567890abcdef1", closed: true, title: "已结束编译" },
     reportShell,
   ] }, async ({ page, activity, state, release }) => {
@@ -298,7 +329,7 @@ try {
     await until(() => activity.posts.length === 1 && state.terminals.length === 4, "a project without a live shell must create one");
     assert.deepEqual(activity.posts, [{ workspace: game, kind: "shell" }]);
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + state.terminals.at(-1).id,
-      "Continue must not reuse an agent, closed shell, or another project's shell");
+      "Continue must not reuse a login terminal, closed shell, or another project's shell");
   });
   await scenario({ heldCreate: true, terminals: [reportShell] }, async ({ page, state, activity, release }) => {
     await rapidContinue(page);
@@ -312,7 +343,7 @@ try {
     assert.equal(await page.locator(".desktop-workspace").count(), 0, "a late shell acknowledgement must not open an old project");
     assert.equal(state.terminals.at(-1).workspace, game, "the accepted shell remains in its original project without stealing focus");
   });
-  console.log("PASS: authoritative project continuation, one-action guest start, duplicate intent, navigation cancellation, validated project persistence, live-shell selection and ordered application startup");
+  console.log("PASS: project continuation, empty-project boot, live Codex reuse, offline terminal access during app startup, navigation cancellation, and ordered application startup");
 } finally {
   await display.close();
 }
