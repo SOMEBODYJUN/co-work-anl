@@ -564,9 +564,12 @@ function App() {
   const dockTab = desktopOpen && projectTerminals.find(tab => tab.id === desktopTerminal);
   const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery);
   const rememberProjectDock = (tab, visible) => {
-    if (!workspace || !tab || (visible && tab.pending)) return;
+    if (!workspace || !tab) return;
+    // A temporary authorization pane is not the project's working terminal.
+    const temporary = tab.pending || tab.terminalKind?.endsWith("-login");
+    if (visible && temporary) return;
     const previous = projectDocks.current.get(workspace);
-    const id = tab.pending ? previous?.id : tab.id;
+    const id = temporary ? previous?.id : tab.id;
     if (!id || (previous?.id === id && previous.visible === visible)) return;
     projectDocks.current.set(workspace, { id, visible });
     try { localStorage.setItem(projectDockKey, JSON.stringify(Object.fromEntries(projectDocks.current))); }
@@ -581,7 +584,8 @@ function App() {
     const record = projectDocks.current.get(group?.workspace || path);
     if (!record?.id || (visibleOnly && !record.visible)) return undefined;
     const folders = group?.folders || [path];
-    return tabs.find(tab => tab.kind === "terminal" && tab.id === record.id && folders.includes(tab.workspace));
+    return tabs.find(tab => tab.kind === "terminal" && tab.id === record.id &&
+      !tab.terminalKind?.endsWith("-login") && folders.includes(tab.workspace));
   };
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const continueContext = useRef(null);
@@ -669,7 +673,9 @@ function App() {
       // official application still owns its independent project chooser.
       if (contentWorkspace) setSelectedProject(contentWorkspace);
       const previousDock = projectTerminals.find(tab => tab.id === desktopTerminal);
-      if (!previousDock) setDesktopTerminal(recalledProjectDock(contentWorkspace, true)?.id || "");
+      if (!previousDock || previousDock.terminalKind?.endsWith("-login")) {
+        setDesktopTerminal(recalledProjectDock(contentWorkspace, true)?.id || "");
+      }
     }
     if (app === "firefox" || app === "chatgpt") {
       setDesktopTerminalFocused(false);

@@ -295,7 +295,8 @@ try {
 
   const codexTask = { ...shell, id: "1234567890abcdee", kind: "codex", title: "Codex 任务" };
   const priorTask = { ...codexTask, id: "1234567890abcdec", title: "先前的 Codex 任务" };
-  await scenario({ proxyConfigured: false, terminals: [shell, priorTask, codexTask, reportShell] }, async ({ page, activity, state }) => {
+  const auth = { ...codexTask, id: "1234567890abcdeb", kind: "codex-login", title: "Codex 登录" };
+  await scenario({ proxyConfigured: false, terminals: [shell, priorTask, codexTask, auth, reportShell] }, async ({ page, activity, state }) => {
     await rapidContinue(page);
     await dock(page).waitFor();
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + codexTask.id,
@@ -304,11 +305,14 @@ try {
     assert.equal(activity.starts, 0);
 
     await dock(page).getByRole("combobox").selectOption("terminal:" + priorTask.id);
+    await dock(page).getByRole("combobox").selectOption("terminal:" + auth.id);
+    const preference = await page.evaluate(path => JSON.parse(localStorage.getItem("cage-project-docks"))[path], game);
+    assert.equal(preference.id, "terminal:" + priorTask.id, "a temporary login terminal must not replace the saved task");
     await page.reload();
     await primary(page).click();
     await dock(page).waitFor();
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + priorTask.id,
-      "continuing after reload must select the terminal the user was working in");
+      "continuing after reload must select the last working terminal and leave login state alone");
     assert.deepEqual(activity.posts, []);
 
     // Desktop startup is a guest job, but does not affect an existing PTY.
