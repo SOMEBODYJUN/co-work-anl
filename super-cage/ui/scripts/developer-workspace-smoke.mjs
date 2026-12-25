@@ -60,6 +60,7 @@ try {
   await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
   await dock.waitFor();
   await terminalFocus();
+  const firstGameTerminal = await dock.getByRole("combobox").inputValue();
   assert.ok(await canvas.isVisible(), "Codex must remain visible while a project command runs");
   await wait(() => state.terminals.length === 1);
   assert.equal(state.terminals[0].workspace, game);
@@ -94,12 +95,15 @@ try {
   await terminalFocus();
   assert.ok((await dock.boundingBox()).y < initial.y - 30, "the terminal must resize without covering the app");
 
+  await dock.getByRole("combobox").selectOption(firstGameTerminal);
+  await terminalFocus();
   const connections = streamCount();
   await page.getByRole("button", { name: "收起项目终端", exact: true }).click();
   await dock.waitFor({ state: "hidden" });
   await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
   await dock.waitFor();
   await terminalFocus();
+  assert.equal(await dock.getByRole("combobox").inputValue(), firstGameTerminal, "the dock toggle must reopen the exact selected terminal");
   assert.equal(state.terminals.length, 2, "reopening the panel must reuse its shell");
   assert.equal(streamCount(), connections, "hiding a terminal must retain its original stream");
   assert.equal(state.requests.filter(request => request.path.startsWith("/terminals/") && request.method === "DELETE").length, 0);
@@ -165,14 +169,14 @@ try {
   await wait(() => state.terminals.length === 4);
   await page.unroute("**/api/terminals", holdTerminal);
   assert.equal(await project.inputValue(), game);
-  assert.equal(await dock.isVisible(), false, "a late terminal reply must not reclaim a project");
+  assert.equal(await dock.getByRole("combobox").inputValue(), firstGameTerminal, "returning to the game restores its dock and ignores the late reply from analysis");
 
   assert.equal(await toolbar.getByRole("navigation", { name: "应用入口" }).count(), 0, "desktop tabs own app switching while a desktop is open");
   await page.getByRole("tab", { name: "Firefox", exact: true }).click();
   const split = page.getByRole("button", { name: "并排显示 ChatGPT / Codex 和 Firefox", exact: true });
   await split.click();
-  await toolbar.getByRole("button", { name: "项目终端", exact: true }).click();
   await dock.waitFor();
+  await page.locator(".terminal-lane:visible .terminal-view").click();
   await terminalFocus();
   await canvas.click();
   await guestFocus();

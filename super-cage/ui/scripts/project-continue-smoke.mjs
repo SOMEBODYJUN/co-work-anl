@@ -294,13 +294,22 @@ try {
   }
 
   const codexTask = { ...shell, id: "1234567890abcdee", kind: "codex", title: "Codex 任务" };
-  await scenario({ proxyConfigured: false, terminals: [shell, codexTask, reportShell] }, async ({ page, activity, state }) => {
+  const priorTask = { ...codexTask, id: "1234567890abcdec", title: "先前的 Codex 任务" };
+  await scenario({ proxyConfigured: false, terminals: [shell, priorTask, codexTask, reportShell] }, async ({ page, activity, state }) => {
     await rapidContinue(page);
     await dock(page).waitFor();
     assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + codexTask.id,
       "Continue must attach the project's active Codex task even when the running environment has no selected proxy");
     assert.deepEqual(activity.posts, []);
     assert.equal(activity.starts, 0);
+
+    await dock(page).getByRole("combobox").selectOption("terminal:" + priorTask.id);
+    await page.reload();
+    await primary(page).click();
+    await dock(page).waitFor();
+    assert.equal(await dock(page).getByRole("combobox").inputValue(), "terminal:" + priorTask.id,
+      "continuing after reload must select the terminal the user was working in");
+    assert.deepEqual(activity.posts, []);
 
     // Desktop startup is a guest job, but does not affect an existing PTY.
     state.status.job = { id: "app-start", kind: "chatgpt-desktop-start", running: true, message: "正在打开应用…" };

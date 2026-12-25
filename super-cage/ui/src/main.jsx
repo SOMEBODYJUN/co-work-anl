@@ -149,6 +149,9 @@ function App() {
   const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
   const [desktopTerminal, setDesktopTerminal] = useState("");
   const [desktopTerminalFocused, setDesktopTerminalFocused] = useState(false);
+  const projectDockKey = clientStorageKey("cage-project-docks");
+  const projectDocks = useRef(null);
+  if (!projectDocks.current) projectDocks.current = new Map(Object.entries(readLocal(projectDockKey, {})));
   const [continuingWork, setContinuingWork] = useState(null);
   const continueRequest = useRef(null);
   const dockDivider = useRef(null);
@@ -556,11 +559,30 @@ function App() {
   const contentWorkspace = !showHome && !desktopOpen
     ? ((current?.kind === "editor" || terminal ? current.workspace : sourceOf(current)?.workspace) || workspace)
     : workspace;
-  const dockTab = desktopOpen && tabs.find(tab => tab.id === desktopTerminal && tab.kind === "terminal");
-  const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery);
   const projectPaths = groups.find(group => group.workspace === contentWorkspace || group.folders.includes(contentWorkspace))?.folders || [contentWorkspace];
-  const projectTerminals = tabs.filter(tab => tab.kind === "terminal" &&
-    (tab.id === desktopTerminal || projectPaths.includes(tab.workspace)));
+  const projectTerminals = tabs.filter(tab => tab.kind === "terminal" && projectPaths.includes(tab.workspace));
+  const dockTab = desktopOpen && projectTerminals.find(tab => tab.id === desktopTerminal);
+  const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery);
+  const rememberProjectDock = (tab, visible) => {
+    if (!workspace || !tab || (visible && tab.pending)) return;
+    const previous = projectDocks.current.get(workspace);
+    const id = tab.pending ? previous?.id : tab.id;
+    if (!id || (previous?.id === id && previous.visible === visible)) return;
+    projectDocks.current.set(workspace, { id, visible });
+    try { localStorage.setItem(projectDockKey, JSON.stringify(Object.fromEntries(projectDocks.current))); }
+    catch { /* This window still remembers its panels. */ }
+  };
+  const saveVisibleDock = React.useEffectEvent(() => {
+    if (dockOpen) rememberProjectDock(dockTab, true);
+  });
+  React.useLayoutEffect(() => { saveVisibleDock(); }, [dockOpen, dockTab, workspace]);
+  const recalledProjectDock = (path, visibleOnly = false) => {
+    const group = groups.find(item => item.workspace === path || item.folders.includes(path));
+    const record = projectDocks.current.get(group?.workspace || path);
+    if (!record?.id || (visibleOnly && !record.visible)) return undefined;
+    const folders = group?.folders || [path];
+    return tabs.find(tab => tab.kind === "terminal" && tab.id === record.id && folders.includes(tab.workspace));
+  };
   const setupProxy = !nativeGuestLabel && needsProxySetup(settings, status, proxy);
   const continueContext = useRef(null);
   continueContext.current = { ready: running && status?.ready && !busy && !connectionError && !storageRecovery && !status?.environment_update_required,
@@ -646,8 +668,8 @@ function App() {
       // Carry the editor/preview's project into Cage's desktop tools. The
       // official application still owns its independent project chooser.
       if (contentWorkspace) setSelectedProject(contentWorkspace);
-      const previousDock = tabs.find(tab => tab.id === desktopTerminal);
-      if (previousDock && !projectPaths.includes(previousDock.workspace)) setDesktopTerminal("");
+      const previousDock = projectTerminals.find(tab => tab.id === desktopTerminal);
+      if (!previousDock) setDesktopTerminal(recalledProjectDock(contentWorkspace, true)?.id || "");
     }
     if (app === "firefox" || app === "chatgpt") {
       setDesktopTerminalFocused(false);
@@ -1022,7 +1044,9 @@ function App() {
       const isCodex = item => item.kind === "codex" || item.kind === "agent" && item.agent_id === "codex";
       // Prefer the terminal already docked for this project, then a running
       // Codex task. Login terminals and other projects are never work targets.
-      let task = live.find(item => "terminal:" + item.id === desktopTerminal && (isShell(item) || isCodex(item))) ??
+      const lastDock = projectDocks.current.get(request.path)?.id || desktopTerminal;
+      let task = live.find(item => "terminal:" + item.id === lastDock &&
+        (isShell(item) || isCodex(item))) ??
         live.findLast(isCodex) ?? live.findLast(isShell);
       if (!task) {
         // Terminal admission and application startup share the environment
@@ -2245,10 +2269,7 @@ function App() {
           rename
         )
           document.dispatchEvent(new Event("cage-close-modal"));
-        else if (dockOpen && desktopTerminalFocused) {
-          setDesktopTerminal("");
-          setDesktopTerminalFocused(false);
-        }
+        else if (dockOpen && desktopTerminalFocused) hideDock();
         else if (desktopOpen) setDesktopOpen(false);
         else if (macGuest && current && !terminal && !showHome) remote.current?.closeNativeTab?.();
         else if (!showHome && current) await closeTab(current);
@@ -2704,6 +2725,7 @@ function App() {
     desktopRemote.current?.focus();
   };
   const hideDock = () => {
+    rememberProjectDock(dockTab, false);
     setDesktopTerminal("");
     setDesktopTerminalFocused(false);
     // Release terminal input before returning to a guest; commands keep running.
@@ -2719,8 +2741,8 @@ function App() {
       return;
     }
     if (!forceNew && dockOpen) { hideDock(); return; }
-    const existing = !forceNew && [...tabs].reverse().find(tab => tab.kind === "terminal" &&
-      !tab.closed && !tab.pending && (!tab.terminalKind || tab.terminalKind === "shell") && projectPaths.includes(tab.workspace));
+    const existing = !forceNew && (recalledProjectDock(contentWorkspace) || projectTerminals.findLast(tab =>
+      !tab.closed && !tab.pending && (!tab.terminalKind || tab.terminalKind === "shell" || tab.terminalKind === "codex")));
     if (existing) {
       setDesktopTerminal(existing.id);
       setDesktopTerminalFocused(true);
@@ -2730,7 +2752,7 @@ function App() {
   const chooseProject = path => {
     if (path !== contentWorkspace) {
       desktopFocusRevision.current++;
-      setDesktopTerminal("");
+      setDesktopTerminal(desktopOpen ? recalledProjectDock(path, true)?.id || "" : "");
       setDesktopTerminalFocused(false);
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (!desktopOpen) goHome();

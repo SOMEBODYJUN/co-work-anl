@@ -13,7 +13,7 @@ export function DeveloperToolbar({ workspace, projects, groups, disabled, termin
     {showSidebarButton && <ExpandSidebar onClick={onExpand} />}
     <button type="button" className="icon-button" aria-label="返回工作台" title="返回工作台" onClick={onHome}><House size={16} /></button>
     <label className="developer-project">
-      <span>项目</span>
+      <span>Cage 项目</span>
       <select aria-label="当前 Cage 项目" title={workspace || "选择项目文件夹"} value={workspace || ""}
         disabled={disabled} onChange={event => onProject(event.target.value)}>
         {!workspace && <option value="">选择项目文件夹</option>}
