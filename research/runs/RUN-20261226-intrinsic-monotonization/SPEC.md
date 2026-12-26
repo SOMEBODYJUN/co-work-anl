@@ -12,6 +12,8 @@ Test first: planar rotations, nonnormal/rotational hypomonotone linear fields, b
 
 Desired outcomes: (i) a genuinely curved existence construction or class theorem; (ii) sharp metric-independent spectral/periodic/topological obstructions; (iii) convergence or failure statements for the actual exponential/logarithmic Riemannian PPA, with its existence and selected solutions made explicit. An obstruction to monotonization alone does not imply failure of every root-finding algorithm. No unsupported claim that all flat algorithms fail.
 
+Continuation: the author additionally requests a precise boundary between complete flat coordinate geometries and genuinely curved metrics, an obstruction invariant extending beyond rotation-symmetric toy classes, and primary-source comparison with Lohmiller–Slotine. Reuse this RUN and its reports. Distinguish a new theorem from an existing example or a direct reformulation of contraction theory; deliver actual definitions, proofs and 2D/3D separators in the answer.
+
 ## Independent seats
 
 1. Constructor: curved metric existence; explicit 2D/3D fields; prove curvature and monotonicity; assess how far the construction advances the original inverse problem.

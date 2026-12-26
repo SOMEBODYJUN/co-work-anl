@@ -1036,3 +1036,14 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - Chicone–Liu，*Asymptotic phase revisited*，[JDE DOI](https://doi.org/10.1016/j.jde.2004.03.011)，作者 2003-12-23 稿 Remark 3.4、第 17 页已有有限阶回归时间导数消失与渐近相位的判据；Guillamon–Huguet，[2009 原文](https://web.mat.upc.edu/gemma.huguet/papers/GuillamonHuguet09.pdf)，第 1008 页明确转述。C534 独立证明与全方向光滑单调度量、双侧符号及完备曲度量存在性的等价；该组合的外部优先性仍未确定。
 
 C533–C536 的数学支持与新颖性分开。[规范正文](topics/intrinsic_monotonization/README.md)有完整解析证明、准确域、反例、算法后果和复核范围；当前查新不能证明全球首次性，也没有所有平坦方法失败的结论。
+
+### 本轮收窄：原始例、收缩矩阵与局部常数
+
+- [Lohmiller–Slotine，1998 原稿](https://www.mit.edu/~nsl/preprints/contraction.pdf)，§§3.4–3.5 Definition 2、Theorem 2、式 (10)–(12)：取 f=−F、时不变 M=g，矩阵半收缩条件正是 −2S_g(F)≼0。逆向构造以欧氏变分的统一指数估计为前提，允许时间依赖度量。不能把该微分对象本身或一般收缩理论列为新理论。[逐项范围](runs/RUN-20261226-intrinsic-monotonization/reports/translator.md#contraction-and-flat-prior)核对 C533 与原定理的不同量词。
+- [2006 JGO 期刊原文](https://files.cercomp.ufg.br/weby/up/328/o/ConvMonTrans_2006.pdf?1332018765=)，§3.2 式 (12)–(13)、Theorem 1、Proposition 3，及 pp.65–66 Problem 4.4，有完整 Hadamard PPA、等距变换与真正负曲率单调化。原场零线法向谱 e⁻ˣ 随位置变，故变化法向谱的曲几何容许性也不能单列为首次发现。
+- [2005 JGO 作者原文](https://files.cercomp.ufg.br/weby/up/328/o/SingMonExtraGrad_2005.pdf?1332019309=)，pp.142–143 Example 6.1 的 Y=(p₂sinh p₁,1−cosh p₁) 在普通欧氏上半平面满足 sym DY=diag(p₂cosh p₁,0)≽0。本文直接计算与原文“非单调”的文字相反；所印 1/p₂ 度量也与其双曲 Christoffel 所需 1/p₂² 不同。拉回普通欧氏上半平面得到同一早期场的不完备平坦单调度量。[原式、坐标与完备性计算](topics/intrinsic_monotonization/flat_curved_boundary.md#jgo-original-examples)单列，不能据该文字扩大曲几何结论。
+- [Haase–Kunstmann–Vogt，arXiv:1603.08862v2](https://arxiv.org/pdf/1603.08862)，pp.2–3 Lemma 2 (2.2)，引用 Liskevich–Perelmuter (1995) Lemma 2.2。取复幂指数 p=2m+2，经典精确扇形给出 m²b²≤(2m+1)a²；√3 不是本项目新常数。[Cima–Gasull–Mañosa，2015 年 3 月稿](https://upcommons.upc.edu/server/api/core/bitstreams/90e886cd-c02a-4f47-801e-dd1b44bf0501/content)，p.15 式 (16) 已在等时流使用 Bochner 平均。C540 仅保留任意未知度量的流首项上界与非对称临界可达性这一完整组合，优先性未确认。
+- [Yakovenko，AIF 43 (1993)](https://aif.centre-mersenne.org/item/10.5802/aif.1360.pdf)，§6 pp.901–902 已列高重数回归/时间正规形的推广及证明提纲。C534 的有限阶正例在此正规形中只需短的应变计算，也得到平坦控制；不可将回归时间低阶系数或曲度量裸存在单列为原创。[准确条件及直接推导](runs/RUN-20261226-intrinsic-monotonization/reports/translator.md#periodic-normal-form-prior)保留原文仅为末节证明提纲的限制。
+- [C539](topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature)的积分条件亦可由经典第二变分指标型比较 I(x)≥I(qx)，再取 x=φ/√(1−q²) 得出。第二变分法本身无优先性主张。需独立比对的是点态 Riccati 约束、实际近端的显式步长势、完备零线排除与锐性组合；本轮有界查新没有确认外部首次性。
+
+[C537–C540](topics/intrinsic_monotonization/README.md)的解析证明和独立重构已保存。它们不解决任意光滑场的全局充要分类，也不产生所有平坦算法失败或黑箱复杂度结论。

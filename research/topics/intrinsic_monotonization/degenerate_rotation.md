@@ -28,4 +28,42 @@
 例如 \(F=|x|^2x+(1+b|x|^2)Jx\) 对每个 \(b\in\mathbb R\) 都有 \(-F\) 的 GAS 平衡点，且 \(DF(0)=J\) 均半单。其单调化的充要条件为 \(|b|\le\sqrt3\)。故仅靠 GAS 和虚轴谱半单，不能处理一般非双曲情形。该判别尚未覆盖平坦到无穷阶的径向系数、角向依赖的一般扰动、多值图或度量全域一致可比要求。临界等号处的高阶余量和截面拼接已另由算法席独立重构；外部文献中是否已有相同判别尚未确定。
 
 
-**下一义务（open）。** 对不具旋转对称性的平面场，研究有限阶焦点正规形中哪些项约束局部单调度量，核对平均、余项及全域延拓是否仍成立。此处未对该类场作出判定。
+**非对称方向。** 一般非对称有限阶椭圆焦点的局部充要判据和锐渐近下界已见 [C540](focus_flow_invariant.md#focus-first-jet)。其一般全域延拓、多值图及无限阶分类仍开放。
+
+
+<a id="complete-flat-rotation"></a>
+
+## 同一旋转类也有完备平坦度量
+
+**定理。** 沿用 [本页定理](#degenerate-rotation) 的 \(A(s)=s^m a(s),\ s=r^2,\ m\ge1,\ a(s)>0\)，旋转速度为 \(B(s)\)。其判据
+\[
+ B(s)=B(0)+s^m b(s),\qquad
+ |m b(0)|\le \sqrt{2m+1}\,a(0)
+\]
+也等价于全域完备平坦单调度量存在。这里不需双向流完备。必要性直接用该定理的局部条件。
+
+为证充分性，设 \(P(r)=rA(r^2)\)，则 \(\dot r=P(r)\)，\(\dot\theta=B(r^2)\)。记 \(C(s)=(1+2m)a(s)+2sa'(s)\)，有 \(P'(r)=s^m C(s)\)。取 \(0\le\chi(s)\le1\) 光滑，原点附近恒为 1，支撑在 \(C>0\) 的充分小区间中。令
+\[
+ q=\frac{m b(0)}{\sqrt{2m+1}\,a(0)},\qquad
+ \widehat B(0)=B(0),\qquad
+ \widehat B'(s)=q\chi(s)s^{m-1}\sqrt{a(s)C(s)}
+\]
+并在支撑外令该导数为零。于是 \(\widehat B(s)-B(s)=O(s^{m+1})\)。取
+\[
+ \psi(s)=\int_0^s\frac{\widehat B(u)-B(u)}{2u A(u)}\,du .
+\]
+分子光滑且消失到 \(m+1\) 阶，故被积函数光滑。令 \(\phi=\theta+\psi(r^2)\)，沿原场 \(\dot\phi=\widehat B(r^2)\)。
+
+再选光滑 \(k(r)\ge0\)，在包含整个角速度变化区间的原点邻域恒零，其他地方使 \(P'+kP\ge0\)。这可令 \(k\) 在 \(P'>0\) 的小区间内从零过渡到 \(1+(P'/P)^2\)，以后保持后者。取
+\[
+ R(r)=\int_0^r \exp\!\left(\int_0^u k(v)\,dv\right)du .
+\]
+则 \(R=r\) 于角速度变化区间，\(R'\ge1\)，所以 \((r,\theta)\mapsto(R,\phi)\) 给出整个平面的光滑微分同胚，中心由光滑旋转矩阵 \(e^{\psi(|x|^2)J}\) 保证正则。拉回 \(dR^2+R^2d\phi^2\) 得完备平坦度量。在 \(R=r\) 且 \(C>0\) 的内区，欧氏正交极标架下应变为
+\[
+ \begin{pmatrix}s^m C(s)&s\widehat B'(s)\\s\widehat B'(s)&s^m a(s)\end{pmatrix},
+ \qquad\det=s^{2m}a(s)C(s)(1-q^2\chi(s)^2)\ge0 .
+\]
+外区角速度为常数，故应变的两个特征值为 \(\partial_R(R'P)=P'+kP\ge0\) 和 \(R'P/R>0\)。中心连续延拓即可。该构造包括临界等号，未断言全域一致可比。
+
+
+[独立复核](../../runs/RUN-20261226-intrinsic-monotonization/reports/adversary.md#flat-rotation-reconstruction)核对中心光滑性、角速度支撑、径向过渡与临界等号。因此这整个有限阶旋转类不能用作曲率不可替代的例子。阈值的数值常数已有复幂扇形先例，见[一般焦点正文](focus_flow_invariant.md#focus-first-jet)。

@@ -4756,4 +4756,32 @@
 - **Exact Statement**：平面场 F=A(s)x+B(s)Jx，s=|x|²，J 为直角旋转，A(s)=sᵐa(s)，m≥1 整数，a、B 光滑于 [0,∞)，a>0。原点某邻域存在任意光滑正定普通单调度量，当且仅当 B(s)=B(0)+sᵐb(s)、b 光滑，且 m²b(0)²≤(2m+1)a(0)²。也等价于对每个 κ>0，存在全域完备常曲率 −κ² 的单调度量。
 - **Definitions / Dependencies**：[内禀定义](research/topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition)；[C533 正文的局部 Poincaré 因子及径向构造](research/topics/intrinsic_monotonization/complete_curved_metrics.md#complete-negative-curvature)，这里重新核 c=0 的使用条件，不调用其 c>0 的全定理到非双曲点。
 - **Evidence / Objections**：[完整证明及 |b|≤√3 的原场](research/topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation)、[算法席独立复核](research/runs/RUN-20261226-intrinsic-monotonization/reports/translator.md)、[径向角向矩阵符号验证](research/code/intrinsic_monotonization/verify_geometry.output.txt)。
-- **Scope**：原点局部必要性不要求完备或曲率；充分性给全域指定常负曲率。全局渐近稳定和虚轴谱半单均不足以消除此障碍。未覆盖一般角向依赖扰动、无限阶径向退化、多值图或全域一致欧氏可比性。
+- **Scope**：原点局部必要性不要求完备或曲率；充分性给全域指定常负曲率，亦给[完备平坦度量](research/topics/intrinsic_monotonization/degenerate_rotation.md#complete-flat-rotation)，角扭转和径向拼接已独立复核。全局渐近稳定和虚轴谱半单均不足以消除此障碍。未覆盖一般角向依赖扰动、无限阶径向退化、多值图或全域一致欧氏可比性。
+
+<a id="c537"></a>
+## C537-v1 · 标量法向纤维的完备平坦/曲几何充要边界
+
+- **Status**：`derived-checked`。算法席独立重构横向积分坐标、全域覆盖、双曲构造、零超平面凸性与横向谱刚性；外部优先性 open。
+- **Exact Statement / Evidence**：[完整证明](research/topics/intrinsic_monotonization/flat_curved_boundary.md#vertical-flat-boundary)。Rᵈ×R 上光滑 F=H(s,t)∂t，H 仅在 t=0 取零、a(s)=H_t(s,0)>0，F 双向流完备。全部这样的场容许完备常截面曲率 −1 的单调度量；容许完备平坦单调度量 iff a 恒定。显式二维全局 Lipschitz 族还容许 I≤g≤2I 的非平坦单调度量。
+- **Scope**：固定原场、整个同域及时间。排除任意完备平坦度量，不排除不完备平坦度量。2003 年已有变化法向谱的曲单调化例，裸存在例不是原创；全类判别组合优先性未定。
+
+<a id="c538"></a>
+## C538-v1 · 唯一零点旋转场的整周期平坦障碍
+
+- **Status**：`derived-checked`。算法席独立重构三维应变、双曲完备性、整周期固定平面与法向乘子；符号复算通过。
+- **Exact Statement / Evidence**：[完整证明](research/topics/intrinsic_monotonization/flat_curved_boundary.md#single-zero-rotation-separation)。R³ 上 F(y,z)=(Jy,z[1+ε|y|²/((1+|y|²)(1+z²))])，0<ε≤1/2，J 直角旋转。F 光滑全域 Lipschitz、唯一零点、DF(0)=J⊕1。存在完备常曲率 −1 的单调度量；任何完备平坦度量均不能单调化。
+- **Scope**：障碍由负流时间 2π 映射的固定平面及变化法向乘子给出，适用于原场孤立零点。不排除不完备平坦几何，不推出所有平坦算法失败。固定平面的凸性和投影保留本身已有先例；组合优先性 open。
+
+<a id="c539"></a>
+## C539-v1 · 零线谱变化的连续与固定步长锐曲率预算
+
+- **Status**：`derived-checked`。反驳席独立重构测地性、完整弧长、Fermi 展开、Riccati 符号、固定步长端点二阶项及两种系数锐性。
+- **Exact Statement / Evidence**：[完整定理与证明](research/topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature)。完备曲面、闭嵌入零线、光滑原场正法向商谱 a>0，邻域单调化必要地给 ∫[K+¼((log a)′)²]φ²≤∫|φ′|²。若仅要求某一个固定 λ>0 的局部实际指数近端逆在每个零点附近两点非扩张，则必要势换为 ((log a)′/(2+λa))²。导数按 g 弧长，φ 为任意实光滑紧支撑函数。两个系数均锐。
+- **Scope**：a 非恒定强迫任意相应完备度量在零线某处负曲率；无长度归一化时不存在固定数值曲率下界。一般积分必要条件未证充分；不从局部逆推远支、全域覆盖或全类算法不收敛。明确双曲竖向模型另有连续与固定步长全域 iff。
+
+<a id="c540"></a>
+## C540-v1 · 非对称椭圆零点的流首项与局部任意度量锐界
+
+- **Status**：`derived-checked`。构造席独立重构任意度量的拉回积分上界、平均坐标、偶阶消项、临界核修正及无限阶反例。
+- **Exact Statement / Evidence**：[完整证明](research/topics/intrinsic_monotonization/focus_flow_invariant.md#focus-first-jet)。平面光滑 F，DF(p) 谱 ±iω。设固定时间 T=2π/ω 的 +F 流与恒等映射之差有首个非零齐次项 H_d。它必为 H_d/T=|x|_Q^{2m}(ax+bJx)，d=2m+1。固定中心内积 Q 后，任意局部度量的最优渐近最小应变系数为 Λ=(m+1)a−m√(a²+b²)；局部任意度量单调化 iff Λ≥0。每个指定常曲率 −κ²（κ≥0）都达到，临界等号亦可去心严格单调。
+- **Scope**：不假定旋转对称；仅有限阶流首项，不要求局部度量完备。Q 缩放使系数同阶缩放，符号内在。齐次项扇形常数和 Bochner 平均均有先例，完整组合优先性 open。另有全部 Taylor 数据相同、双向完备且负流 GAS，却仅一场可单调化的光滑对照，排除全 Taylor 数据分类的一般充分性。

@@ -18,9 +18,11 @@
 
 **当前问题。** 对原始向量场直接寻找非零曲率 g，使 Levi-Civita 协变导数的 g-对称部半正定。明确空间、域、完备性和度量可比性；纳入非标量与旋转结构。三席分别研究曲度量存在性、任意度量下的内在障碍、黎曼 PPA 与最接近先例。先做用户指定的具体二维/三维场，再决定能否形成非平凡类定理。不得把非单调化障碍偷换为所有算法的失败。
 
-**内禀研究的当前成果。** [C533–C536 的规范正文](research/topics/intrinsic_monotonization/README.md)已完成独立重构：指定强单调率与完备常负曲率的全域判别、平面有限阶周期回归/时间判据、真实黎曼 PPA 的固定步长谱界，以及非双曲旋转场的局部任意度量障碍。C533 包括非标量与旋转线性化；C536 的 |b|≤√3 例说明全域渐近稳定加半单虚轴谱仍不够。旋转、鞍点、Hopf、Van der Pol 和三维例均有准确域与符号。[两个复算程序](research/code/intrinsic_monotonization/README.md)已运行。外部优先性仍开放，不能沿用“完全空白”的原判断。
+**内禀研究的当前成果。** [C533–C540 的规范正文](research/topics/intrinsic_monotonization/README.md)给出完备指定负曲率的存在性、非双曲与周期障碍、真实黎曼 PPA，以及本轮新增的四项结果：[完备平坦/曲几何的整类充要边界和唯一零点三维分离](research/topics/intrinsic_monotonization/flat_curved_boundary.md)、[横向谱变化的连续/固定步长锐曲率预算](research/topics/intrinsic_monotonization/curvature_budget.md)、[一般非对称焦点的流首项与局部任意度量充要条件](research/topics/intrinsic_monotonization/focus_flow_invariant.md)。解析证明完成独立重构，具体符号复算已运行。有限阶旋转类还能全局平坦化，已补全这一能力对照。
 
-**下一义务。** 一般非旋转对称非双曲场、无限阶回归芽与多值图仍未分类；非对称平面焦点的有限阶正规形只在 RUN 留有 open 问题。实际算法方面，需研究可从原始场信息认证和计算的度量及近端子问题成本。不可单调化不等于所有算法失败，[C535](research/topics/intrinsic_monotonization/riemannian_ppa.md#critical-rotation)给出直接反例；所有平坦方法失败或 oracle 优势均未建立。矩阵族多值推论和周期环上的新增近端推论只留 RUN 候选。
+**文献边界。** Lohmiller–Slotine 的矩阵收缩条件、2003 年真正负曲率单调化与黎曼 PPA、复幂扇形常数和 Bochner 平均已有一手先例。2005 年上半平面例子的普通欧氏单调性已直接重算，不能沿用原文相反的断言。新增组合的外部优先性仍开放；不沿用“完全空白”的原判断。
+
+**下一义务。** 任意光滑场的全局半正定分类、非恒等无限阶回归芽、多值图及有限查询度量设计仍开放。全部 Taylor 数据亦不足以判定一般光滑单调化；已给同全部 Taylor 数据、同全域稳定性而结论相反的双向完备场。曲率预算目前是一般必要条件，未证明其普遍充分性。实际 PPA 的非扩张障碍不等于所有算法失败，所有平坦方法失败或 oracle 优势均未建立。RUN 的强单调全局平坦推广和其它未复核候选不进入规范结论。
 
 ## 前阶段原协议验收记录
 

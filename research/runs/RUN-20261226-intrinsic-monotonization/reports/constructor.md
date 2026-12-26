@@ -211,3 +211,228 @@ C1-v1 给出的 Hadamard 度量使每个 \(\lambda>0\) 的完整方程 \(x=\exp_
 
 
 **下一义务（open）。** 对不具旋转对称性的平面场，研究有限阶焦点正规形中哪些项约束局部单调度量，核对平均、余项及全域延拓是否仍成立。此处未对该类场作出判定。
+
+<a id="flat-curved-separation"></a>
+
+## CF1-v1　同一全平面光滑场可在完备曲度量下单调，却不容任何完备平坦度量（candidate）
+
+平坦指截面曲率恒为零。所有度量光滑正定，单调指 \(S_g(F)=\tfrac12\mathcal L_Fg\succeq0\)。保持原切向量场及其时间参数。令 \(U=\mathbb R^2\)，坐标为 \((s,t)\)，取 \(0<|\varepsilon|<2/3\)，记
+\[
+ D=1+t^2,\qquad E=1+2t^2,\qquad
+ H(s,t)=t\left(1+\frac{\varepsilon\sin s}{D}\right),\qquad
+ F=H\partial_t .
+\]
+该场全域 Lipschitz，欧氏不单调。它同时容许下列两种完备单调度量，且**不存在任何完备平坦单调度量**。
+\[
+ g_1=dt^2+\frac{E}{D}ds^2,\qquad
+ g_2=dt^2+\cosh^2(t)\,ds^2 .
+\]
+\(g_1\) 与欧氏度量全域一致可比，零线上高斯曲率为 \(-1\)。\(g_2\) 为全平面完备常曲率 \(-1\) 度量，无全局欧氏一致上界。此断言不排除不完备平坦度量。
+
+**曲度量的直接验证。** 令 \(e=|\varepsilon|\)，则
+\[
+ H_s=\frac{\varepsilon t\cos s}{D},\qquad
+ H_t=1+\frac{\varepsilon(1-t^2)\sin s}{D^2}\ge1-e.
+\]
+二者有界，故场全域 Lipschitz。欧氏应变的行列式为 \(-H_s^2/4\)，在 \(s=0,\ t\ne0\) 时严格负。对 \(g=dt^2+W(t)^2ds^2\)，按 \((s,t)\) 的坐标顺序，
+\[
+ S_g(F)=\begin{pmatrix} H W W' &H_s/2\\ H_s/2&H_t\end{pmatrix},\qquad
+ \det S_g(F)= t\!\left(1+\frac{\varepsilon\sin s}{D}\right)WW'
+ \left(1+\frac{\varepsilon(1-t^2)\sin s}{D^2}\right)
+ -\frac{\varepsilon^2 t^2\cos^2 s}{4D^2}.
+\]
+两种选择分别给 \(WW'=t/D^2\) 和 \(WW'=\sinh t\cosh t\)，均有 \(tWW'\ge t^2/D^2\)。因此
+\[
+ \det S_g(F)\ge \frac{t^2}{D^2}\left[(1-e)^2-e^2/4\right]\ge0.
+\]
+结合 \(H_t>0\) 得到全部方向单调，离开零线后严格正定。两度量均不小于欧氏度量，故完备，且 \(g_1\le 2I\)。由 \(K=-W''/W\) 得
+\[
+ K_{g_1}=\frac{6t^4+2t^2-1}{D^2 E^2},\qquad K_{g_2}=-1.
+\]
+
+**排除每一种完备平坦几何。** 反设存在完备平坦单调度量 \(g\)。由单连通、完备及零曲率，存在到整个欧氏平面的光滑等距微分同胚 \(\Phi\)。具体地，取一点的正交标架，以该点指数映射作全域参数，Cartan–Hadamard 给其为微分同胚，零曲率 Jacobi 场公式给其微分为平行移动。故 \(Y=\Phi_*F\) 在整个欧氏平面上满足 \(\operatorname{sym}DY\succeq0\)，沿直线积分得两点单调。
+
+\(Y\) 的零集恰为 \(\Phi(\mathbb R\times\{0\})\)。它是闭的一维无边界嵌入子流形且凸。为证凸性，对任意两零点的凸组合 \(z\)，将单调性不等式作同一凸组合可得 \(\langle Y(x),x-z\rangle\ge0\) 对所有 \(x\) 成立。代入 \(x=z\pm h v\)，令 \(h\downarrow0\) 即得 \(Y(z)=0\)。该零集若含三个不共线点就包含实心三角形，违背维数，故在一直线内。又在该直线内既开又闭，因而是整条直线。作欧氏刚体变换将之写为 \(\{(u,0)\}\)。
+
+任取 \((u,v)\)，与任意零点 \((a,0)\) 比较得
+\[
+ (u-a)Y_1(u,v)+vY_2(u,v)\ge0\qquad(\forall a\in\mathbb R).
+\]
+令 \(a\) 趋向两个无穷端，知 \(Y_1\equiv0\)。此时 \(\det(\operatorname{sym}DY)=-(\partial_uY_2)^2/4\ge0\)，故 \(Y=(0,h(v))\)。因此零线上 \(DY\) 的特征值恒为 \(0,h'(0)\)。然而在每个原零点 \(p=(s,0)\)，
+\[
+ DY(\Phi(p))=D\Phi(p)\,DF(p)\,D\Phi(p)^{-1},
+ \qquad \sigma(DF(s,0))=\{0,1+\varepsilon\sin s\}.
+\]
+相似关系来自求导时含 \(D^2\Phi\) 的一项被 \(F(p)=0\) 消去。横向特征值非常数，矛盾。证毕。
+
+此例的全域、完备性与同一切向量场均已固定。零集有正维，故无法要求强单调。原场对每一零点 \(p=(a,0)\) 甚至满足 \(\langle F(x),x-p\rangle\ge\|F(x)\|_2^2/(1+e)\)。上述分离只涉及单调化，不蕴含所有平坦算法失败。
+
+
+<a id="vertical-flat-boundary"></a>
+
+## CF2-v1　单一法向纤维上的全域充要边界（candidate）
+
+令 \(d\ge1\)，\(U=\mathbb R^d_s\times\mathbb R_t\)，\(F=H(s,t)\partial_t\)。假设 \(H\) 光滑，\(H(s,t)=0\) 当且仅当 \(t=0\)，\(\lambda(s)=\partial_t H(s,0)>0\)，且 \(F\) 的双向流完备。全域 Lipschitz 是最后一项的充分条件。则
+
+1. 每一个这样的场都容许完备的常截面曲率 \(-1\) 单调度量。
+2. 存在完备平坦单调度量，当且仅当 \(\lambda\) 为常数。
+
+两者均在整个原空间上检验 \(S_g(F)\succeq0\)，不要求全域欧氏一致可比。不主张对有限时间逃逸场也有同一判据。
+
+**横向坐标。** 由 \(H(s,t)=tA(s,t)\)，\(A(s,t)=\int_0^1\partial_t H(s,ut)\,du\)，得 \(A\) 光滑且处处正。设
+\[
+ v(s,t)=t\exp\!\left[\int_0^t \left(\frac{\lambda(s)}{H(s,\tau)}-\frac1{\tau}\right)d\tau\right].
+\]
+被积函数为 \((\lambda(s)-A(s,\tau))/(\tau A(s,\tau))\)，在 \(\tau=0\) 有光滑延拓。因而 \(v_t(s,0)=1\)，其他点 \(v_t=\lambda(s)v/H>0\)。沿原场 \(Fv=\lambda(s)v\)。对每个固定 \(s\)，从正、负两个半轴各取一点，随原场正时间趋于无穷，\(v\) 分别趋于正、负无穷。正时间完备性保证两段都存在。于是 \((s,t)\mapsto(s,v)\) 为全域光滑微分同胚，原场在此坐标下是 \(\lambda(s)v\partial_v\)。若 \(\lambda\) 恒定，直接拉回欧氏度量 \(dv^2+|ds|^2\)，即得完备平坦单调度量。
+
+**曲度量。** 先在底空间 \(\mathbb R^d\) 上取标准双曲空间的指数坐标度量
+\[
+ h_0=dr^2+\sinh^2 r\,d\Omega^2
+\]
+（\(d=1\) 时取欧氏直线），故 \(h_0\succeq I\)。取光滑非降 \(\alpha:[0,\infty)\to[1,\infty)\) 使 \(2\alpha(|s|^2)\ge|\nabla\log\lambda(s)|_2\)，由紧球上取累积上界并提前一段平滑升阶即可。映射 \(P(s)=\alpha(|s|^2)s\) 的最小奇异值至少为 \(\alpha(|s|^2)\)，沿射线严格递增并覆盖全径，故为全域微分同胚。于是 \(h=P^*h_0\) 满足 \(|d\log\lambda|_h\le2\)，这里微分用对偶范数。取
+\[
+ g=dv^2+\cosh^2 v\,h .
+\]
+该度量与整张 \(\mathbb H^{d+1}_{-1}\) 等距。在双曲面模型中将底面点记为 \(p\in\mathbb H^d_{-1}\)，映射 \((p,v)\mapsto(\cosh v\,p,\sinh v)\) 是到整张上叶的微分同胚，拉回 Lorentz 内积正是上式。这同时给出完备性与常负曲率。
+
+在 \((\xi,b)\in T_s\mathbb R^d\times\mathbb R\) 上的应变为
+\[
+ S_g(F)((\xi,b),(\xi,b))=
+ \lambda v\sinh v\cosh v\,|\xi|_h^2+
+ vb\,d\lambda(\xi)+\lambda b^2
+ \ge \lambda(|v|\,|\xi|_h-|b|)^2 .
+\]
+最后一步使用 \(v\sinh v\cosh v\ge v^2\) 和 \(|d\lambda|_h\le2\lambda\)。通过上述横向坐标拉回，得到原场的全域完备负曲率单调度量。
+
+**平坦必要性。** 由 CF1-v1 的全平坦坐标和凸性论证，零集的像为闭凸无边界嵌入超曲面。它的仿射包维数至少为 \(d\)，否则无法包含其 \(d\) 维切空间的平移。若维数为 \(d+1\)，由凸性将含满维单形，矛盾。故像在某仿射超平面中，且相对该超平面开闭，于是等于整个超平面。将其写为 \(\{(u,0)\}\)。逐一与 \((u+a,0)\) 比较，任意 \(a\in\mathbb R^d\) 迫使场的水平分量恒为零。应变矩阵的各水平对角元均为零，正半定性使对应的整行均零。因此竖向分量只依赖高度。沿整个超平面法向特征值为常数，零点处导数的相似不变性即要求 \(\lambda(s)\) 恒定。证毕。
+
+<a id="single-zero-rotation-separation"></a>
+
+## CF3-v1　三维唯一零点的完备曲度量与完备平坦度量分离（candidate）
+
+在 \(U=\mathbb R^2_y\times\mathbb R_z\) 上取 \(J(y_1,y_2)=(-y_2,y_1)\)，令
+\[
+ 0<\varepsilon\le\tfrac12,\qquad
+ f(y)=\frac{|y|^2}{1+|y|^2},\qquad
+ H(y,z)=z\left(1+\frac{\varepsilon f(y)}{1+z^2}\right),\qquad
+ F(y,z)=(Jy,H(y,z)).
+\]
+该场光滑、全局 Lipschitz 且仅有原点一个零点。它在整张三维双曲空间度量下单调，却在 \(\mathbb R^3\) 上的任何完备平坦度量下都不能单调化。
+
+**正向构造。** 写 \(r=|y|\)，取
+\[
+ h=dr^2+\sinh^2r\,d\theta^2,\qquad
+ g=dz^2+\cosh^2 z\,h .
+\]
+\(h\) 的球心按指数坐标光滑延拓，\(h\succeq I\)。由 CF2-v1 中的双曲面等距映射，\(g\) 完备且所有截面曲率均为 \(-1\)，无欧氏全域一致上界。平面旋转是该度量的等距群，故 \((Jy,0)\) 应变恒零。令 \(D=1+z^2\)，直接求导有
+\[
+  |df|_h\le|\nabla f|_2=\frac{2r}{(1+r^2)^2}\le1,\qquad
+ d_y H=\frac{\varepsilon z}{D}\,df,\qquad
+ H_z=1+\frac{\varepsilon f(y)(1-z^2)}{D^2}\ge1-\varepsilon.
+\]
+这些导数有界，给出场的欧氏全局 Lipschitz 性及双向完备性。对任意水平向量 \(\xi\) 和竖直速度 \(b\)，
+\[
+ \begin{aligned}
+ S_g(F)((\xi,b),(\xi,b))
+   &=H\sinh z\cosh z\,|\xi|_h^2+b\,d_yH(\xi)+H_z b^2\\
+   &\ge z^2|\xi|_h^2-\varepsilon |z|\,|\xi|_h |b|+(1-\varepsilon)b^2\ge0 .
+ \end{aligned}
+\]
+最后一个二元二次型的行列式为 \(1-\varepsilon-\varepsilon^2/4>0\)。欧氏应变的水平块为零，混合块在 \(r>0,z\ne0\) 时非零，因此欧氏不单调。
+
+**任意完备平坦度量的障碍。** 设 \(Q\) 为 \(-F\) 流的时间 \(T=2\pi\) 映射。水平分量整圈回到原位，若 \(z\ne0\)，则 \(|z|\) 严格下降，故
+\[
+ \operatorname{Fix}Q=\mathbb R^2\times\{0\},\qquad
+ DQ(y,0)=\operatorname{diag}\!\left(I_2,e^{-T(1+\varepsilon f(y))}\right).
+\]
+导数公式来自沿零高度轨道的竖向变分方程，因 \(d_yH(y,0)=0\) 且 \(f\) 在旋转下恒定。特别地，横向乘子随半径变化。
+
+若有完备平坦单调度量，以其全域欧氏等距坐标 \(\Phi\) 表示，则 \(N=\Phi Q\Phi^{-1}\) 在整个欧氏三维空间非扩张。确实 \(-F\) 的流微分不增长，取连接曲线长度下确界即可。欧氏非扩张映射的固定集闭且凸。两个固定点间线段上的任一点，其像到两端的距离均不增加，三角不等式只能取等，故像等于该点。由 CF2-v1 的维数论证，\(\Phi(\operatorname{Fix}Q)\) 为整张仿射平面。作刚体变换把它写为 \(\{(u,0):u\in\mathbb R^2\}\)。
+
+记 \(N(u,w)=(B(u,w),C(u,w))\)。与任意固定点 \((a,0)\) 比较有
+\[
+ |B(u,w)-a|^2+|C(u,w)|^2\le |u-a|^2+w^2
+ \qquad(\forall a\in\mathbb R^2).
+\]
+一次项迫使 \(B(u,w)=u\)。再比较任意两个同高点 \((u,w),(u',w)\)，水平方向已经用尽原距离，因此 \(C(u,w)=C(u',w)\)。于是 \(N=(u,c(w))\) 的导数在整个固定平面上恒为 \(\operatorname{diag}(I_2,c'(0))\)。固定点处 \(DN(\Phi(p))=D\Phi(p)DQ(p)D\Phi(p)^{-1}\)，与原横向乘子变化矛盾。证毕。
+
+CF3-v1 的原点线性化为 \(J\oplus1\)，满足半单虚轴谱条件。这里用的是整周期固定点集的全域结构，原场零点没有正维分支。该证明不适用于所有不完备平坦度量，也没有推出所有平坦算法失败。
+
+
+<a id="flat-controls"></a>
+
+## CF4-v1　哪些已有类不能用作曲率分离（candidate）
+
+**双向流完备的 C533-v1。** 沿用 [C533-v1 的对象与记号](../../../topics/intrinsic_monotonization/complete_curved_metrics.md#complete-negative-curvature)。额外假设 \(+F\) 也正向完备。则对给定 \(c>0\)，C533-v1 的三个条件还等价于存在完备平坦度量满足 \(S_g(F)\succeq cg\)。有双曲零点时，普通单调性的同一推论也成立。不要求一致欧氏可比。
+
+只证由条件 2 构造平坦度量。先按 C533-v1 第二步消去慢块二次项。写当前局部坐标为 \(x=(x_s,x_f)\)，\(r=|x|\)，慢块输出的三次齐次项为 \(Q_3\)。若有慢块，给定 \(K>0\)，再作 \(y=x+(H_3(x),0)\)，其中
+\[
+ H_3(x)=-\int_0^\infty e^{tB}\big[Q_3(e^{-tA}x)-
+        K|e^{-tA}x|^2(e^{-tA}x)_s\big]\,dt .
+\]
+系数为 \(O(e^{-2ct})\) 可积。与原二次消去同样微分，得到 \(DH_3(x)Ax-BH_3(x)=-Q_3(x)+K|x|^2x_s\)。坐标变化不改变二次项，故新场 \(Y\) 的慢块输出为 \(B y_s+K|y|^2y_s+O_K(|y|^4)\)。令 \(r=|y|\)。慢块的对称导数至少为 \((c+Kr^2-O_K(r^3))I\)，快块至少为 \((c+\epsilon/2)I\)，交叉块范数至多 \(Lr+O_K(r^2)\)，其中 \(L\) 只依赖不变的二次项。取 \(K>4(L+1)^2/\epsilon+2\)，再缩小球使交叉块范数不超过 \((L+1)r\)。由
+\[
+ 2(L+1)r |v_s||v_f|
+ \le \tfrac{\epsilon}4|v_f|^2+\tfrac{4(L+1)^2}{\epsilon}r^2|v_s|^2
+\]
+得某 \(\eta>0\) 使 \(\operatorname{sym}DY\succeq(c+\eta r^2)I\)。纯慢块取任意 \(K>0\) 后缩球，纯快块直接用严格谱余量。
+
+在此球内以 \([\delta,2\delta]\) 为过渡环带，构造 \(Z=(1-\chi)Y+\chi\lambda y\)，球外取 \(\lambda y\)。由慢快块下界，环带上原场有至少 \(\eta\delta^2\) 的严格余量。取 \(|Y|\le Mr\)，则截断额外的应变下界为 \(-\chi'M^2r/(4\lambda)\)，故选 \(\lambda\) 充分大得到全域 \(\operatorname{sym}DZ\succeq cI\)。\(Z\) 双向完备且负流趋零。原场双向完备，故 C533-v1 的截面拼接直接取 \(\beta\equiv1\)，得到全域微分同胚 \(\Psi:U\to\mathbb R^n\) 使 \(\Psi_*F=Z\)。拉回欧氏度量即证。若 \(+F\) 可有限时逃逸，这个证明在双向流配对处中断，此处不作平坦判定。
+
+**C536-v1 的整个有限阶旋转类。** 沿用 [C536-v1](../../../topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation) 的 \(A(s)=s^m a(s),\ s=r^2,\ m\ge1,\ a(s)>0\)，旋转速度为 \(B(s)\)。其判据
+\[
+ B(s)=B(0)+s^m b(s),\qquad
+ |m b(0)|\le \sqrt{2m+1}\,a(0)
+\]
+也等价于全域完备平坦单调度量存在。这里不需双向流完备。必要性直接用该定理的局部条件。
+
+为证充分性，设 \(P(r)=rA(r^2)\)，则 \(\dot r=P(r)\)，\(\dot\theta=B(r^2)\)。记 \(C(s)=(1+2m)a(s)+2sa'(s)\)，有 \(P'(r)=s^m C(s)\)。取 \(0\le\chi(s)\le1\) 光滑，原点附近恒为 1，支撑在 \(C>0\) 的充分小区间中。令
+\[
+ q=\frac{m b(0)}{\sqrt{2m+1}\,a(0)},\qquad
+ \widehat B(0)=B(0),\qquad
+ \widehat B'(s)=q\chi(s)s^{m-1}\sqrt{a(s)C(s)}
+\]
+并在支撑外令该导数为零。于是 \(\widehat B(s)-B(s)=O(s^{m+1})\)。取
+\[
+ \psi(s)=\int_0^s\frac{\widehat B(u)-B(u)}{2u A(u)}\,du .
+\]
+分子光滑且消失到 \(m+1\) 阶，故被积函数光滑。令 \(\phi=\theta+\psi(r^2)\)，沿原场 \(\dot\phi=\widehat B(r^2)\)。
+
+再选光滑 \(k(r)\ge0\)，在包含整个角速度变化区间的原点邻域恒零，其他地方使 \(P'+kP\ge0\)。这可令 \(k\) 在 \(P'>0\) 的小区间内从零过渡到 \(1+(P'/P)^2\)，以后保持后者。取
+\[
+ R(r)=\int_0^r \exp\!\left(\int_0^u k(v)\,dv\right)du .
+\]
+则 \(R=r\) 于角速度变化区间，\(R'\ge1\)，所以 \((r,\theta)\mapsto(R,\phi)\) 给出整个平面的光滑微分同胚，中心由光滑旋转矩阵 \(e^{\psi(|x|^2)J}\) 保证正则。拉回 \(dR^2+R^2d\phi^2\) 得完备平坦度量。在 \(R=r\) 且 \(C>0\) 的内区，欧氏正交极标架下应变为
+\[
+ \begin{pmatrix}s^m C(s)&s\widehat B'(s)\\s\widehat B'(s)&s^m a(s)\end{pmatrix},
+ \qquad\det=s^{2m}a(s)C(s)(1-q^2\chi(s)^2)\ge0 .
+\]
+外区角速度为常数，故应变的两个特征值为 \(\partial_R(R'P)=P'+kP\ge0\) 和 \(R'P/R>0\)。中心连续延拓即可。该构造包括临界等号，未断言全域一致可比。
+
+**其他检验。** 非正规线性剪切及虚轴半单的旋转场由 C533-v1 的线性判别直接取常内积；真鞍点在原点的负谱已排除所有度量。Hopf 开单位圆盘 \(F=(1-r^2)x+\omega Jx\) 在 \(R=r/\sqrt{1-r^2}\) 下为 \(R\partial_R+\omega\partial_\theta\)，直接拉回 \(dR^2+R^2d\theta^2\) 即给完备平坦强单调度量。若包含整个吸引周期圈，横向收缩乘子排除一切单调度量。一般非单连通开域即使允许完备平坦度量，也未必有一个覆盖整张欧氏空间的单张等距坐标，CF1–CF3 的反证均在单连通全空间内进行。此处没有对平面环带上 C534-v1 的一般回归芽作平坦分类。
+
+### CF1–CF4 的已知边界及先例
+
+- [da Cruz Neto、Ferreira、Lucambio Pérez、Németh，2003 年稿](https://optimization-online.org/wp-content/uploads/2003/08/709.pdf)，§4.1 Problem 4.4、式 (12) 及其后，已在完备 \(K=-1\) 度量下单调化场 \(X=(e^{p_1}(\cosh p_2-1),e^{-p_1}\sinh p_2)\)。直接求导可见 \(X\) 零线上横向特征值为 \(e^{-p_1}\)，故 CF1 的平坦障碍也适用于这个已有例子。CF1 给出全域 Lipschitz 的显式场及另一张一致欧氏可比的非平坦度量。不能把在曲度量下允许变化的横向特征值本身当作首次发现。
+- [Li、López、Martín-Márquez、Wang，推论 3](https://www.researchgate.net/publication/227033665_Resolvents_of_Set-Valued_Monotone_Vector_Fields_in_Hadamard_Manifolds) 已在 Hadamard 流形上对单调场、在其定义域与某个正步长的预解定义域交集闭凸时，给出零集闭凸性。[Bauschke、Ouyang、Wang，2020 年稿，Fact 2.13(i)](https://cmps-people.ok.ubc.ca/bauschke/Research/126.pdf) 明载对闭仿射子空间 Fejér 单调的序列在该空间上的投影恒定。CF3 的水平投影保留也是这一初等事实的应用。本文已直接证明所需部分。
+- [Duvall、Sontag，CDC 2024](https://sontaglab.org/FTPDIR/2024_cdc_nonexpansive_final.pdf)，引理 8、定理 1，研究严格凸范数下、存在有界轨道的非扩张系统，分析不变凸集上的等距作用与极限集的线性描述。CF3 检验整周期固定平面的**横向导数**，平面内动力学本来就是线性等距旋转。
+- [Eldering、Kvalheim、Revzen，2018 年稿](https://arxiv.org/pdf/1711.03646)，定理 2 以紧致无边界的正规吸引不变流形、稳定丛正则性及局部可线性化为假设，给出全域纤维线性化。CF2 底空间非紧，标量横向坐标直接由积分得到，不依赖该定理。CF4 的截面法先例见前文 Kvalheim–Sontag 定理 2。
+
+以上为范围比对。零集凸性、仿射投影不变性和纤维线性化均有先例。CF1–CF4 的组合命题尚未核定外部优先性。这些结论比较的是原向量场的单调度量存在性，未涉及任何欧氏预解式的共轭判据。
+
+
+**分离例复算。** 在仓库根目录运行 `python3 research/code/intrinsic_monotonization/verify_separation.py`。Python 3.12.16、SymPy 1.14.0，两组精确恒等式均通过，无浮点容差或随机种子。CF1 从度量和原场直接求李导数、行列式、两种高斯曲率及零线上的 Jacobian。CF3 核对旋转的 Killing 性、应变分块、径向梯度上界的平方和分解及横向速率。完备性、全域固定集与排除所有完备平坦度量均由解析论证承担。
+
+<a id="focus-reconstruction"></a>
+
+## 对反驳席定理 2 的独立重算
+
+复核 [平面焦点首个非零齐次项与临界等号](adversary.md#focus-first-jet) 的式 (8)–(16)，含非旋转对称及无限阶反例。以下 \(d,m,a,b,Q,\Lambda_Q\) 均按该节。未发现影响结论的缺口。
+
+**任意度量下的上界。** 先取 \(Q=I\)。由 \(\phi_t\phi_T=\phi_T\phi_t\) 和 \(D\phi_T(0)=I\)，两次 Taylor 展开保留 \(d\) 阶项给 \(e^{tA}H_d(x)=H_d(e^{tA}x)\)，半圈旋转排除偶数阶，单位圆等变性给出 (8)。对 \(g_0=I\)，\(\phi_T^*g-g=DH_d+DH_d^\top+O(r^d)\)。基点改变量为 \(O(r^d)\)，度量非恒定项乘导数扰动为 \(O(r^d)\)，后者的平方为 \(O(r^{2d-2})\)。将任意严格小于归一化下极限的 \(c\) 作为局部应变下界系数时，沿 \(0\le t\le T\) 的距离为 \(r+O(r^2)\)，拉回的度量为 \(I+O(r)\)，均一致。因此除以 \(Tr^{2m}\) 后的积分下界趋于 \(cI\)，对负 \(c\) 也成立。左侧极限即矩阵 \(M\)，其半迹为 \((m+1)a\)，半谱差为 \(m\sqrt{a^2+b^2}\)。若下极限为负无穷则上界自动成立。任意可行度量在中心的对称导数相对度量迹为零，故二次型为零，中心内积只剩常数倍。缩放 \(Q\mapsto\rho Q\) 使首项系数与归一化上界同时乘 \(\rho^{-m}\)。
+
+**可达性和临界核。** 对 \(e^{-tA}\phi_t(x)\) 求时间导数积分，边界项恰为 \(\phi_T(x)-x\)，所得平均坐标的一阶导数在中心为恒等。令 \(V_t=e^{-tA}U(e^{tA}y)\)，因 \(U\) 为偶数次齐次，有 \(V_{t+T/2}=-V_t\)。故 \(-T^{-1}\int_0^Tt\,\partial_t V_t\,dt=-U(y)\)，给出消项符号。共形因子 \(u=-\log(1-\kappa^2r^2/4)\) 满足 \(-e^{-2u}\Delta u=-\kappa^2\)，且 \(Y(u)=(\kappa^2/2)a r^{2m+2}+O(r^{2m+4})\)。在所有指定的 \(\kappa\ge0\) 下，距离与 \(r\) 之比趋于 1，最小相对应变的首项都达到 \(\Lambda_Q\)。
+
+临界时扭转 \(w=e^{\ell r^2J}z\) 附加角速度 \(2\ell z\cdot Y\)。按 \(s=r^2\)，该项首项为 \(2\ell a s^{m+1}\)，故新增的对称混合项为 \(2(m+1)\ell a s^{m+1}\)。以 \(n=(1,-mb/a)\) 代入，式 (15) 的可调核向系数为 \(-4m(m+1)\ell b\ne0\)（取 \(\ell\ne0\)）。固定符号和大小后，单位核向上的正余量为二阶，正交补保持固定正下界，故交叉项的 Schur 补损失至多四阶。\(O(r^3)\) 的余项也不影响充分小去心邻域上的正定性。该论证只给出局部度量。
+
+**压力检验。** 非对称例在正横轴上，五次项的导数除以 \(r^4\) 等于 \(\left(\begin{smallmatrix}5/2&-1\\5&-1/2\end{smallmatrix}\right)\)，在 \((1,-\sqrt3)\) 上的二次型正是 \(1-4\sqrt3\)。对无限阶例，\(sE_q'=q E_q/s\) 在 \(s>0\) 有界。全阶导数在零点一致，逐阶变分方程即给固定时间映射的全阶一致。\(j=0\) 的径向、角向应变分别由径向速度导数和扭曲因子对数导数乘径向速度得到，均非负。\(j=1\) 的可行度量若存在，旋转平均仍可行。归一化后的误差为 \(O(s\|DV\|+r|V|)\)，因 \(\|DV\|=O(E_{1/2}/s)\)、\(|V|=O(rE_{1/2})\)，除以 \(E_{1/2}/s\) 后为 \(O(s)\)。对角项趋零而非对角项趋 \(1/2\)，出现负特征值 \(-1/2\)，矛盾。

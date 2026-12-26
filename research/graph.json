@@ -6122,6 +6122,30 @@
       "label": "C536 非双曲旋转场的有限阶障碍",
       "file": "topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "INTRINSIC-FLAT-CURVED",
+      "label": "C537 标量法向纤维的完备平坦/曲几何边界",
+      "file": "topics/intrinsic_monotonization/flat_curved_boundary.md#vertical-flat-boundary",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "INTRINSIC-ROTATION-FLAT-OBSTRUCTION",
+      "label": "C538 唯一零点旋转场的整周期平坦障碍",
+      "file": "topics/intrinsic_monotonization/flat_curved_boundary.md#single-zero-rotation-separation",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "INTRINSIC-CURVATURE-BUDGET",
+      "label": "C539 零线横向谱的连续/固定步长锐曲率预算",
+      "file": "topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "INTRINSIC-FOCUS-FLOW-INVARIANT",
+      "label": "C540 非对称平面焦点的流首项锐界",
+      "file": "topics/intrinsic_monotonization/focus_flow_invariant.md#focus-first-jet",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15890,7 +15914,51 @@
       ],
       "output": "INTRINSIC-DEGENERATE-ROTATION",
       "relation": "conditional",
-      "scope": "C536-v1：平面 F=sᵐa(s)x+B(s)Jx，s=|x|²，m≥1，a,B 光滑且 a>0。原点局部任意单调度量 iff B=B(0)+sᵐb，m²b(0)²≤(2m+1)a(0)²；同条件可取全域完备指定常负曲率。没有一般非旋转对称或无限阶分类。",
+      "scope": "C536-v1：平面 F=sᵐa(s)x+B(s)Jx，s=|x|²，m≥1，a,B 光滑且 a>0。原点局部任意单调度量 iff B=B(0)+sᵐb，m²b(0)²≤(2m+1)a(0)²；同条件可取全域完备指定常负曲率，亦有完备平坦度量。没有一般非旋转对称或无限阶分类。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E850",
+      "topic": "内禀黎曼单调化与真实近端几何",
+      "inputs": [
+        "D-INTRINSIC-MONOTONIZATION"
+      ],
+      "output": "INTRINSIC-FLAT-CURVED",
+      "relation": "conditional",
+      "scope": "C537-v1：Rᵈ×R 光滑标量法向场，零超平面、正法向谱、双向流完备。全部可用完备常负曲率度量；完备平坦可行 iff 法向谱恒定。不排除不完备平坦几何。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E851",
+      "topic": "内禀黎曼单调化与真实近端几何",
+      "inputs": [
+        "D-INTRINSIC-MONOTONIZATION"
+      ],
+      "output": "INTRINSIC-ROTATION-FLAT-OBSTRUCTION",
+      "relation": "conditional",
+      "scope": "C538-v1：明确全局 Lipschitz 三维唯一零点旋转族，在完备 H³ 度量下单调，任何完备平坦度量不可单调化。整周期固定平面的法向乘子变化给出障碍，不推出所有平坦算法失败。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E852",
+      "topic": "内禀黎曼单调化与真实近端几何",
+      "inputs": [
+        "D-INTRINSIC-MONOTONIZATION"
+      ],
+      "output": "INTRINSIC-CURVATURE-BUDGET",
+      "relation": "conditional",
+      "scope": "C539-v1：完备曲面、闭嵌入零线、正法向谱 a，邻域单调必要 ∫[K+¼((log a)′)²]φ²≤∫|φ′|²；固定 λ 实际近端逆邻域非扩张的必要势为 ((log a)′/(2+λa))²。系数锐，一般充分性未建立。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E853",
+      "topic": "内禀黎曼单调化与真实近端几何",
+      "inputs": [
+        "D-INTRINSIC-MONOTONIZATION"
+      ],
+      "output": "INTRINSIC-FOCUS-FLOW-INVARIANT",
+      "relation": "conditional",
+      "scope": "C540-v1：DF(p) 谱 ±iω，固定线性周期的流首个非零项 H_d，d=2m+1，H_d/T=|x|_Q^{2m}(ax+bJx)。局部任意度量最优渐近应变 Λ=(m+1)a−m√(a²+b²)，可单调化 iff Λ≥0，指定常非正曲率同样可达。有限阶、局部，不是全局分类。",
       "status": "derived-checked"
     }
   ]

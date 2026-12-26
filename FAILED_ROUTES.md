@@ -1316,3 +1316,13 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F187 · 用全局渐近稳定和虚轴半单谱判定一般单调化
 
 [C536](research/topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation) 的 F=|x|²x+(1+b|x|²)Jx 对每个 b 都有 −F 的全局渐近稳定零点，DF(0)=J 均为半单纯虚谱，但任何原点邻域的任意光滑度量单调化恰需 |b|≤√3。线性必要谱条件和全域吸引不足以处理非双曲情形；这不反驳 C533 的正强单调率或双曲零点结论。
+
+<a id="f188"></a>
+## F188 · 用全部零点 Taylor 数据与全局渐近稳定判定一般光滑单调化
+
+[C540 的无限阶对照](research/topics/intrinsic_monotonization/focus_flow_invariant.md#focus-first-jet)给 F_j=Jx+e^{-1/s}x+j e^{-1/(2s)}Jx，s=|x|²，j=0,1，指数项零点取零。两场全域 Lipschitz、双向完备、负流全局渐近稳定，原场与每个固定时间流在零点的全部 Taylor 数据相同。j=0 有完备平坦及负曲率单调度量；j=1 在任何零点邻域均无光滑单调度量。旋转平均后的应变首项有严格负特征值。因此仅由全部 Taylor 数据、稳定性和无周期轨道无法完成光滑类分类。此结论不否定包含完整函数芽信息的可能不变量。
+
+<a id="f189"></a>
+## F189 · 将有限阶旋转障碍通过理解为曲率必要
+
+[C536 的全域平坦构造](research/topics/intrinsic_monotonization/degenerate_rotation.md#complete-flat-rotation)对同一完整旋转类给出：局部任意度量障碍通过时，也有全域完备平坦度量。曲率不可替代须另证；[C537–C538](research/topics/intrinsic_monotonization/flat_curved_boundary.md)在同一 R²/R³ 上排除所有完备平坦度量，[C539](research/topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature)还强迫零线某点负曲率。完备性不可删，且单调化/非扩张障碍不意味着算法不收敛。

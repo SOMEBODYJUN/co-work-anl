@@ -4,7 +4,7 @@
 
 **目标一的当前研究。** 作者已终止双步长欧氏预解共轭分支。当前直接研究真正非零曲率下的 Levi-Civita 单调化、谱与周期轨道等内在障碍，以及几何自身诱导的黎曼 PPA。具体压力测试包括二维/三维旋转、鞍点、Hopf、Van der Pol 和 hypomonotone 场。旧共轭材料只保留为历史数学结果，不再推进其谱推广或共振旁线。
 
-[内禀研究正文 C533–C536](research/topics/intrinsic_monotonization/README.md)给出完备指定常负曲率的存在性判别、有限阶周期轨道的回归时间障碍、非双曲旋转场的锐局部界及实际黎曼 PPA 的谱与收敛结论。四项完成独立重构，外部优先性未定；任意光滑场的全局分类与可实施度量设计仍开放。
+[内禀研究正文 C533–C540](research/topics/intrinsic_monotonization/README.md)现含同域完备平坦/常负曲率的严格分离、唯一零点旋转场的整周期障碍、零线横向谱的锐曲率预算及实际黎曼 PPA 条件，并将一般非对称焦点的有限阶局部问题化为精确判别。完整证明已独立重构；外部优先性未定，任意光滑场的全局分类与可实施度量设计仍开放。
 
 **前阶段论文升级清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
 
