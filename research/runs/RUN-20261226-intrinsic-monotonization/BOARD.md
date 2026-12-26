@@ -1,0 +1,11 @@
+# Published findings
+
+| Time | Seat | Object | Version | Status | Evidence | Open obligation | Next action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | BOSS | Intrinsic curved-metric question | 1 | open | [SPEC.md](SPEC.md) | Genuine curved existence, sharp obstructions and actual Riemannian PPA payoff | Three independent Astra Max reports, then cross-check |
+| 2026-12-26 | Constructor | C1: complete strong monotonization at a prescribed rate and prescribed constant negative curvature | 1 | candidate | [constructor.md](reports/constructor.md) | Independent reconstruction of endpoint normalization and global metric construction; external priority | Adversary reconstructs C1 |
+| 2026-12-26 | Adversary | Finite-order planar return-map/return-time criterion; disk and spectral obstructions | 1 | candidate | [adversary.md](reports/adversary.md) | Independent reconstruction of necessity, smooth gluing and completeness; comparison with asymptotic-phase theory | Translator reconstructs Theorem 1 |
+| 2026-12-26 | Translator | Actual Riemannian PPA, fixed-step linear spectral criterion and critical rotation | 1 | candidate | [translator.md](reports/translator.md) | Independent reconstruction of all-branch coverage, curvature and rates; flat controls retained | Constructor reconstructs T1–T3 |
+| 2026-12-26 | BOSS | C533–C535 canonical proofs | 1 | derived-checked | [Canonical topic](../../topics/intrinsic_monotonization/README.md), independent reconstructions in the three reports | External priority, full inverse problem and implementation cost remain open | Continue from the exact remaining classes |
+| 2026-12-26 | Constructor / Translator | C536 finite-order nonhyperbolic rotation criterion | 1 | derived-checked | [Canonical proof](../../topics/intrinsic_monotonization/degenerate_rotation.md), translator's appended C2 reconstruction and exact-file read | General angular perturbations and flat degeneracy remain open | Preserve finite-order, rotational scope |
+| 2026-12-26 | BOSS | Symbolic geometry and critical-rotation checks | 1 | derived-checked | [Programs and recorded output](../../code/intrinsic_monotonization/README.md) | Finite computations do not establish global existence or novelty | Analytic proofs remain authoritative |

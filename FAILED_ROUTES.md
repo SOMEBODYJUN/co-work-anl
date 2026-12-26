@@ -1306,3 +1306,13 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 目标一 RUN 的 T1-v1 曾尝试由单零点、光滑双 Lipschitz 坐标及全部正步长的完整输出共轭推出该坐标仿射。此精确版本被反例否定：取完整关系 F=A=N_{\{0\}}，所有预解均恒等于零；任意固定零点的非仿射光滑双 Lipschitz 坐标，例如 h(x)=x+sin(x₁)e₁/2，都满足完整输出共轭。输出的整个集合相等不能自动固定每个图值在不同步长下的对应。该反例否定给定坐标的刚性，没有否定仿射见证本身的存在。
 
 [原断言和修订版 T2](research/runs/RUN-20261226-metric-geometry-direction/reports/translator.md)、[构造席独立核验](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)及[反驳席范围审查](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)保留精确合同。T2 增加逐图值条件后是新的研究对象，暂留 RUN，不把修补版偷换为原多值断言。主线规范 C530–C532 限定全域单值原场。
+
+<a id="f186"></a>
+## F186 · 从不可单调化推出所有近端法失败，或从曲例推出曲率必要
+
+[C535](research/topics/intrinsic_monotonization/riemannian_ppa.md#critical-rotation) 对同一场 F=−I+J、同一步长 λ=1，给出任意光滑度量都不能单调化，却在双曲度量下有全域唯一、从任意初值收敛的实际黎曼 PPA。普通欧氏步为四周期。另一个保持原 F 的完备平坦扭转度量也恢复收敛。因此任意度量单调化的障碍只限制相应的单调机制；单个欧氏步失败不等于所有平坦方法失败，曲度量成功也不证明曲率不可替代。
+
+<a id="f187"></a>
+## F187 · 用全局渐近稳定和虚轴半单谱判定一般单调化
+
+[C536](research/topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation) 的 F=|x|²x+(1+b|x|²)Jx 对每个 b 都有 −F 的全局渐近稳定零点，DF(0)=J 均为半单纯虚谱，但任何原点邻域的任意光滑度量单调化恰需 |b|≤√3。线性必要谱条件和全域吸引不足以处理非双曲情形；这不反驳 C533 的正强单调率或双曲零点结论。

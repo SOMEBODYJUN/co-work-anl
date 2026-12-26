@@ -1024,3 +1024,15 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 - 加权函数方程的不动点唯一性、二阶回缩的零加速度判据及适用的退化方程先例，连同不适用的条件均列于核验报告。通用证明工具不作为本轮原创对象。
 
 **有界新颖性判断。** [本轮规范结果](topics/metric_geometry/README.md)固定一个原始场，反求同一未知坐标与同一未知极大单调目标在两个原步长上的兼容性，并对平面族给出二阶近似障碍。上述已核定理没有直接给出这些反向断言。此判断支持可行方向筛选，世界首创性仍开放，尤其需继续反查受限 Jensen 方程、同时共轭及单方向退化方程的唯一性文献。
+
+
+<a id="lit-intrinsic-monotonization"></a>
+## 内禀单调化、收缩度量和真实黎曼 PPA
+
+- Németh，*Monotone vector fields*，[原文](https://publi.math.unideb.hu/paper/519/download/)，定理 3.5、3.7–3.8：李导数半正定、扩张流与测地单调性的联系已有系统理论。Simpson-Porco–Bullo，[2014 年原文](https://www.control.utoronto.ca/~jwsimpson/papers/2012za/)，定义 2.1、定理 2.3、命题 4.1，明确联系内禀收缩与单调场；本主题取其动力场 X=−F。
+- da Cruz Neto–Ferreira–Lucambio Pérez–Németh，[2003-07-25 稿](https://optimization-online.org/wp-content/uploads/2003/08/709.pdf)，§4.1 Problem 4.4 已在全平面用完备 K=−1 度量单调化欧氏非单调场；§4.4 另有非平坦 SPD 流形例。§5.2 式 (20)–(21)、引理 3、定理 2 给出单调场的实际黎曼 PPA 良定性与收敛，其 λ 参数与本文步长互为倒数。故“先前只有一维平坦玩具例”不成立。
+- Giesl–Hafstein–Mehrabinezhad，[arXiv:1909.10334v1](https://arxiv.org/pdf/1909.10334)，定理 2.8 和式 (2.3) 给出所引逆收缩度量定理：指数稳定平衡的吸引域上有正定矩阵方程解。规范正文逐项说明该原陈述与指定强单调率、完备性、指定常截面曲率的区别。Giesl 2015 期刊页在本轮只核摘要，未把其未取得的正文作为推导依据。
+- Li–López–Martín-Márquez–Wang，[DOI 10.1007/s11228-010-0169-1](https://doi.org/10.1007/s11228-010-0169-1)，定理 4(i)–(ii) 涉及给定单调场与牢固非扩张预解及全域/极大性；一般 Hadamard 上的单调近端机制已有先例。C535 另考察固定步长逐步全部输出严格降距，不以此宣称一般逆单调理论首创。
+- Chicone–Liu，*Asymptotic phase revisited*，[JDE DOI](https://doi.org/10.1016/j.jde.2004.03.011)，作者 2003-12-23 稿 Remark 3.4、第 17 页已有有限阶回归时间导数消失与渐近相位的判据；Guillamon–Huguet，[2009 原文](https://web.mat.upc.edu/gemma.huguet/papers/GuillamonHuguet09.pdf)，第 1008 页明确转述。C534 独立证明与全方向光滑单调度量、双侧符号及完备曲度量存在性的等价；该组合的外部优先性仍未确定。
+
+C533–C536 的数学支持与新颖性分开。[规范正文](topics/intrinsic_monotonization/README.md)有完整解析证明、准确域、反例、算法后果和复核范围；当前查新不能证明全球首次性，也没有所有平坦方法失败的结论。

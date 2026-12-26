@@ -4721,3 +4721,39 @@
 - **Definitions / Dependencies**：D01、[C531-v1](#c531) 的场及常内积阈值；[完整陈述与证明](research/topics/metric_geometry/README.md#metric-second-order-obstruction)。
 - **Evidence / Objections**：[独立重构及显式上界复核](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)、[最终规范签收](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)、[验证脚本和精度](research/runs/RUN-20261226-metric-geometry-direction/artifacts/adversary_checks.py)。核未知多值目标被迫单值、每个点同一趋零序列及 Fourier 方程的原点唯一性，不用全局一致的小 o 假设。
 - **Scope**：比较变换后坐标中的输出；h 和 G 都固定，未声称上界常数最优。没有排除步长依赖坐标或目标、非平坦几何近似、一般分裂算法及其他 oracle 资源合同。
+
+<a id="c533"></a>
+## C533-v1 · 完备强单调度量与指定常负曲率的充要条件
+
+- **Status**：`derived-checked`。反驳席独立重构端点二次正规化、全域拼接、角向余量、径向方程和完备性，并复读规范正文与低维例；外部优先性仍为 open。
+- **Exact Statement**：连通开集 U⊂Rⁿ，n≥2，F 光滑，c>0、κ>0 固定。存在完备度量满足 g(∇ᵍ_vF,v)≥c g(v,v)，当且仅当 −F 有全局渐近稳定零点 p（含全域正向存在），且 Re σ(DF(p))≥c、实部恰为 c 的特征值半单。同一条件下可要求 (U,g) 等距于整张常曲率 −κ² 的实双曲空间。若已知有双曲零点，则完备普通单调度量存在亦等价于 −F 对该点全局渐近稳定。
+- **Definitions / Dependencies**：[同一切向场及 Levi-Civita 应变](research/topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition)。不改变 F，也不假定 F 正向完备；不要求原欧氏度量全域一致可比。
+- **Evidence / Objections**：[完整解析证明与旋转、三维、Hopf、Van der Pol 检验](research/topics/intrinsic_monotonization/complete_curved_metrics.md#complete-negative-curvature)、[反驳席独立重构和规范末读](research/runs/RUN-20261226-intrinsic-monotonization/reports/adversary.md)、[精确符号验证](research/code/intrinsic_monotonization/verify_geometry.output.txt)。验证不替代全域解析证明。
+- **Scope**：可指定强单调率及常负曲率，包括非标量线性化。Hadamard PPA 处处唯一并有 (1+λc)⁻¹ 两点收缩；构造可使用未知平衡点和全域流，未给有限查询实现、成本优势或一般非双曲分类。一般收缩度量存在性和给定单调场的 PPA 收敛已有先例。
+
+<a id="c534"></a>
+## C534-v1 · 平面有限阶周期轨道的内禀单调化判据
+
+- **Status**：`derived-checked`。算法席独立重构整圈矩阵、时间换截面、充分性拼接和完备化，并复读规范稿。回归时间与渐近相位的消失阶已有先例；度量等价组合的优先性未定。
+- **Exact Statement**：平面光滑场的非静止周期轨道，+F 首次回归芽 P(z)=z+czᵐ+O(zᵐ⁺¹)、c≠0、m≥1，首次回归时间 τ(0)=T，P′(0)>0。某双侧开环带存在光滑正定单调度量，当且仅当 m 奇、c>0、τ−T=O(zᵐ)。可同时取完备度量并在某点负曲率。P≡id 时恰需 τ≡T。无限阶平坦非恒等芽不在有限阶结论内。
+- **Definitions / Dependencies**：[同一场与时间方向](research/topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition)，正半定为所有切方向，不是仅横向收缩。
+- **Evidence / Objections**：[完整证明、同线性回归的相反例及无限阶反例](research/topics/intrinsic_monotonization/periodic_orbits.md#periodic-monotonization)、[独立复核](research/runs/RUN-20261226-intrinsic-monotonization/reports/translator.md)。填入整个内盘的孤立周期轨道有另证的任意度量障碍。
+- **Scope**：局部环带可缩小；完备化不保持全域欧氏一致可比。非空周期轨道不提供零点，未由此推出求零点算法收敛或全局 Hadamard 结构。一般光滑无限阶芽和高维全局分类开放。
+
+<a id="c535"></a>
+## C535-v1 · 真正黎曼 PPA 的固定步长谱判据与临界旋转
+
+- **Status**：`derived-checked`。构造席独立重构 T1–T3、同伦度覆盖、全部纤维、曲率和精确临界常数，末读规范稿；两组数值/符号验算已运行。
+- **Exact Statement**：n≥2，F(y)=Ay、λ>0，M=I+λA。某光滑度量下原点附近每个非零输出满足 d_g(0,y)<d_g(0,expᵍ_y(λAy))，当且仅当 A 可逆、M 的谱模至少为 1、单位圆谱半单。充分性可取全域完备、一致欧氏可比、处处负曲率度量；每个输入的近端纤维非空紧，任意选支趋零且真残差 O(k⁻¹ᐟ²)。对 F=ay+bJy、b≠0 的常负曲率平面，m²=(1+λa)²+(λb)²≥1 时近端全域唯一；m=1 时非零轨道半径渐近为 √[3/(2κ²(λb)²k)]，m>1 时至少以因子 1/m 收缩。
+- **Definitions / Dependencies**：[指数近端方程、完整输出与真残差](research/topics/intrinsic_monotonization/riemannian_ppa.md#intrinsic-proximal-definition)，保持原 F 和原物理步长；不把 F 换为 g⁻¹F。
+- **Evidence / Objections**：[完整证明与谱边界](research/topics/intrinsic_monotonization/riemannian_ppa.md#fixed-step-spectrum)、[独立重算](research/runs/RUN-20261226-intrinsic-monotonization/reports/constructor.md)、[4096 步与直接双曲面指数复算](research/code/intrinsic_monotonization/verify_critical_rotation.output.txt)。同一 F=−I+J、λ=1，普通欧氏步四周期，双曲步收敛。
+- **Scope**：必要性针对逐步全部输出严格降距，不是任意算法收敛的必要条件。该旋转场在任意度量下均不可单调化，仍有收敛黎曼 PPA；平坦非线性度量也可稳定它。没有所有平坦方法失败、一般矩阵输出唯一、多值推广或查询复杂度结论。
+
+<a id="c536"></a>
+## C536-v1 · 非双曲旋转场的有限阶单调化障碍
+
+- **Status**：`derived-checked`。算法席独立重构旋转平均、首阶必要性、临界等号的高阶修正及无指数衰减的全域拼接，并核对规范文件和 C533 构造的使用范围。外部优先性未定。
+- **Exact Statement**：平面场 F=A(s)x+B(s)Jx，s=|x|²，J 为直角旋转，A(s)=sᵐa(s)，m≥1 整数，a、B 光滑于 [0,∞)，a>0。原点某邻域存在任意光滑正定普通单调度量，当且仅当 B(s)=B(0)+sᵐb(s)、b 光滑，且 m²b(0)²≤(2m+1)a(0)²。也等价于对每个 κ>0，存在全域完备常曲率 −κ² 的单调度量。
+- **Definitions / Dependencies**：[内禀定义](research/topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition)；[C533 正文的局部 Poincaré 因子及径向构造](research/topics/intrinsic_monotonization/complete_curved_metrics.md#complete-negative-curvature)，这里重新核 c=0 的使用条件，不调用其 c>0 的全定理到非双曲点。
+- **Evidence / Objections**：[完整证明及 |b|≤√3 的原场](research/topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation)、[算法席独立复核](research/runs/RUN-20261226-intrinsic-monotonization/reports/translator.md)、[径向角向矩阵符号验证](research/code/intrinsic_monotonization/verify_geometry.output.txt)。
+- **Scope**：原点局部必要性不要求完备或曲率；充分性给全域指定常负曲率。全局渐近稳定和虚轴谱半单均不足以消除此障碍。未覆盖一般角向依赖扰动、无限阶径向退化、多值图或全域一致欧氏可比性。

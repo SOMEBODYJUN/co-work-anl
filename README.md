@@ -4,6 +4,8 @@
 
 **目标一的当前研究。** 作者已终止双步长欧氏预解共轭分支。当前直接研究真正非零曲率下的 Levi-Civita 单调化、谱与周期轨道等内在障碍，以及几何自身诱导的黎曼 PPA。具体压力测试包括二维/三维旋转、鞍点、Hopf、Van der Pol 和 hypomonotone 场。旧共轭材料只保留为历史数学结果，不再推进其谱推广或共振旁线。
 
+[内禀研究正文 C533–C536](research/topics/intrinsic_monotonization/README.md)给出完备指定常负曲率的存在性判别、有限阶周期轨道的回归时间障碍、非双曲旋转场的锐局部界及实际黎曼 PPA 的谱与收敛结论。四项完成独立重构，外部优先性未定；任意光滑场的全局分类与可实施度量设计仍开放。
+
 **前阶段论文升级清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
 
 **DD1 何时一步足够。** [C522–C523](research/topics/dd2/one_step_point_convergence.md) 保留原真残差、方向缺陷和两段阈值。闭凸解集上，能量支的平方根余量积分保证点收敛并允许无限实际长度，步长根支只需正环带余量即有限长且 R 线性。一般闭解集上，同一输入的原 DD1 标量可同时对应收敛图和逃逸图。

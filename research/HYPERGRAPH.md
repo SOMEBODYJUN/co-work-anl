@@ -1670,6 +1670,15 @@
 | E844 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [METRIC-TWO-STEP-RIGIDITY · C530 同一单调目标的双步长仿射刚性](topics/metric_geometry/README.md#metric-two-step-rigidity) | conditional → [METRIC-SHARP-SEPARATION · C531 几何与单步、双步共同表示的精确分离](topics/metric_geometry/README.md#metric-sharp-separation) | C531-v1：显式平面族 F_a=x+a‖x‖²/(1+‖x‖²)Rx 的全部实参数。几何强单调化、单个固定步长共轭和全域原 PPA 收敛均成立；共同坐标与共同极大单调目标兼容任意两个步长恰当且仅当 \|a\|≤4。逐步唯一性及乘积界由正文另证，单步存在本身有一般先例。；**derived-checked** |
 | E845 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [METRIC-SHARP-SEPARATION · C531 几何与单步、双步共同表示的精确分离](topics/metric_geometry/README.md#metric-sharp-separation) | conditional → [METRIC-SECOND-ORDER-OBSTRUCTION · C532 固定坐标与固定目标的二阶近似障碍](topics/metric_geometry/README.md#metric-second-order-obstruction) | C532-v1：对 C531 同一平面族，固定全局 C² 坐标与固定极大单调目标在同一趋零正序列上对每个输入的预解误差为 o(t²)，恰当且仅当 \|a\|≤4。全参数下显式 h₀,G=I 有定量 O(t²/(1+t)²)‖p‖ 上界。未限制步长依赖目标或一般曲率解释。；**derived-checked** |
 
+## 内禀黎曼单调化与真实近端几何
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E846 | [D-INTRINSIC-MONOTONIZATION · 同一切向场的 Levi-Civita 单调性](topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition) | conditional → [INTRINSIC-COMPLETE-CURVATURE · C533 完备强单调化与指定常负曲率](topics/intrinsic_monotonization/complete_curved_metrics.md#complete-negative-curvature) | C533-v1：连通开域 U⊂Rⁿ，n≥2，光滑原场，c,κ>0。完备 c-强单调度量存在 iff −F 全局渐近稳定且 DF(p) 谱实部≥c、边界谱半单；可同时指定整张双曲空间的常负曲率 −κ²。不要求全域欧氏一致可比。；**derived-checked** |
+| E847 | [D-INTRINSIC-MONOTONIZATION · 同一切向场的 Levi-Civita 单调性](topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition) | conditional → [INTRINSIC-PERIODIC-CRITERION · C534 有限阶周期轨道的单调化判据](topics/intrinsic_monotonization/periodic_orbits.md#periodic-monotonization) | C534-v1：平面非静止周期轨道，+F 的光滑回归芽 P=z+czᵐ+O(zᵐ⁺¹)，c≠0、m≥1，回归时间 τ(0)=T。双侧环带单调度量存在 iff m 奇、c>0、τ−T=O(zᵐ)，可完备并某处负曲率。恒等芽恰需等时，非恒等无限阶芽不在此判别内。；**derived-checked** |
+| E848 | [D-INTRINSIC-PPA · 指数近端方程、完整输出与真残差](topics/intrinsic_monotonization/riemannian_ppa.md#intrinsic-proximal-definition) | conditional → [INTRINSIC-PPA-SPECTRUM · C535 真正黎曼 PPA 的固定步长谱判据](topics/intrinsic_monotonization/riemannian_ppa.md#fixed-step-spectrum) | C535-v1：F=Ax，n≥2，固定 λ>0。局部任意光滑几何中全部非零输出严格降距 iff A 可逆且 I+λA 谱模≥1、边界谱半单。充分性取完备、一致欧氏可比、处处负曲率度量，全域非空紧纤维，任意选支收敛。不推出一般矩阵单值或曲率不可替代。；**derived-checked** |
+| E849 | [D-INTRINSIC-MONOTONIZATION · 同一切向场的 Levi-Civita 单调性](topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition) | conditional → [INTRINSIC-DEGENERATE-ROTATION · C536 非双曲旋转场的有限阶障碍](topics/intrinsic_monotonization/degenerate_rotation.md#degenerate-rotation) | C536-v1：平面 F=sᵐa(s)x+B(s)Jx，s=\|x\|²，m≥1，a,B 光滑且 a>0。原点局部任意单调度量 iff B=B(0)+sᵐb，m²b(0)²≤(2m+1)a(0)²；同条件可取全域完备指定常负曲率。没有一般非旋转对称或无限阶分类。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。
