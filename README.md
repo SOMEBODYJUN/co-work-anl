@@ -2,7 +2,7 @@
 
 **当前最高研究目标（2026-12-26）。** [三个基础研究目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)固定非单调性的度量本质与障碍、Post-Minty 充要刻画与非单调对偶、Weak Minty 加速与复杂度相变。三项并列最高优先级，各自续接研究 RUN、反例与未闭义务，直到分别完成。原始任务文本、验收标准、待核验文献判断及研究与计算工作流的实际边界均在该入口。
 
-**目标一的当前可行方向。** [共同坐标与共同单调目标的双步长刚性](research/topics/metric_geometry/README.md)区分向量场几何单调化、单独一个原近端步的共轭与两个步长的共同表示。正文给出明确算子类的充要判据、非线性参数族的准确边界及逐输入二阶近似障碍。[本轮裁决](research/runs/RUN-20261226-metric-geometry-direction/DECISION.md)分别记录新颖性和非平凡推进的证据。共同目标是关键前件，一般逆度量问题继续开放。
+**目标一的当前研究。** 作者已终止双步长欧氏预解共轭分支。当前直接研究真正非零曲率下的 Levi-Civita 单调化、谱与周期轨道等内在障碍，以及几何自身诱导的黎曼 PPA。具体压力测试包括二维/三维旋转、鞍点、Hopf、Van der Pol 和 hypomonotone 场。旧共轭材料只保留为历史数学结果，不再推进其谱推广或共振旁线。
 
 **前阶段论文升级清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
 
