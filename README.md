@@ -1,10 +1,12 @@
 # PPA 研究地图：数学节点与真实超边
 
-**本阶段研究清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
+**当前最高研究目标（2026-12-26）。** [三个基础研究目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)固定非单调性的度量本质与障碍、Post-Minty 充要刻画与非单调对偶、Weak Minty 加速与复杂度相变。三项并列最高优先级，各自续接研究 RUN、反例与未闭义务，直到分别完成。原始任务文本、验收标准、待核验文献判断及研究与计算工作流的实际边界均在该入口。
+
+**前阶段论文升级清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
 
 **DD1 何时一步足够。** [C522–C523](research/topics/dd2/one_step_point_convergence.md) 保留原真残差、方向缺陷和两段阈值。闭凸解集上，能量支的平方根余量积分保证点收敛并允许无限实际长度，步长根支只需正环带余量即有限长且 R 线性。一般闭解集上，同一输入的原 DD1 标量可同时对应收敛图和逃逸图。
 
-**当前研究目标：深化 DD 本身的补偿机制。** [C521](research/topics/dd2/two_edge_index.md) 固定原正则指数，以同一输入最近锚重算相邻两步的次单调指数。原 DD1 两段阈值容许余量按尺度下降，在合法轨道范围内严格扩大点收敛保证并允许实际总路长无限。一般函数反演与局部自动续接待核。[C520](research/topics/dd2/local_distance_excess.md) 的附近全解点检验留作独立充分条件。[C518](research/topics/dd2/polyhedral_point_convergence.md)、[C519](research/topics/dd2/matrix_point_convergence.md) 分别保留原几何与模型限制。
+**前阶段研究目标：深化 DD 本身的补偿机制。** [C521](research/topics/dd2/two_edge_index.md) 固定原正则指数，以同一输入最近锚重算相邻两步的次单调指数。原 DD1 两段阈值容许余量按尺度下降，在合法轨道范围内严格扩大点收敛保证并允许实际总路长无限。一般函数反演与局部自动续接待核。[C520](research/topics/dd2/local_distance_excess.md) 的附近全解点检验留作独立充分条件。[C518](research/topics/dd2/polyhedral_point_convergence.md)、[C519](research/topics/dd2/matrix_point_convergence.md) 分别保留原几何与模型限制。
 
 
 **DD 原创探索的目标。** 从 [DD1、DD2 的补偿几何](research/topics/dd2/core.md#dd2-main-theorem)和 [DD3 的近端存在性](research/topics/dd2/global_proximal_solvability.md#dd3-global-coverage) 出发，发展能改变重要优化问题求解方式的数学机制。可从可观测的方向与真残差、联合容错、近端关系的覆盖或原图结构切入，也允许超出 PPA。应用验证须说明机制在什么自然问题族上改变可证保证、计算量或实际求解成本，并逐项对照最强适用先例。
@@ -49,7 +51,7 @@
 
 **价值裁决与真正前沿。** 该预算比 C275 的分离估计和 C406 的 I13 部分系数更宽，但 UI4–UI6 已有通用消元，零缺陷线性和已验证模型均被 C283 覆盖；一般零缺陷收紧至多 25%，不改变已有 Hölder 锐阈值。因此尚无世界范围优势、实际应用或总成本严格改进的证明。[五包设计任务](research/manuscripts/dd2/DD2_outline_and_pro_handoff.md#dd2-design-task-packages)仍保留 17 项身份，E01–E03 只获明确子类进展，不整体勾选。下一步须在同一原图与内层 oracle 上越过已有基线，或证明消失余量的新精度边界；完整 DD1 的点收敛本身不是缺口。
 
-**原协议长期主任务**是按[作者原版协议](research/topics/dd2/DD2_FINAL_ACCEPTANCE_PROTOCOL.md)完成 [DD1–DD2 全量验收清单](research/audit/DD2_ACCEPTANCE_CHECKLIST.md)。新会话先读 [GPT Pro 开工提示词](research/audit/DD2_PRO_START_HERE.md)，核清一般 \(\Phi\)、一般 \(\psi\) 和指定下降目标 \(\varphi\) 的角色，再从第一项未勾任务恢复。逐项证明、复核、提交并推送后继续下一项。清单本身就是交回作者的完整答卷。[历史审计入口](research/audit/DD2_FINAL_ACCEPTANCE.md)提供既有证据。
+**前阶段原协议验收任务**是按[作者原版协议](research/topics/dd2/DD2_FINAL_ACCEPTANCE_PROTOCOL.md)完成 [DD1–DD2 全量验收清单](research/audit/DD2_ACCEPTANCE_CHECKLIST.md)。恢复该验收任务时先读 [GPT Pro 开工提示词](research/audit/DD2_PRO_START_HERE.md)，核清一般 \(\Phi\)、一般 \(\psi\) 和指定下降目标 \(\varphi\) 的角色，再从第一项未勾任务恢复。逐项证明、复核、提交并推送后继续下一项。清单本身就是交回作者的完整答卷。[历史审计入口](research/audit/DD2_FINAL_ACCEPTANCE.md)提供既有证据。
 
 
 ## 2026-11-21 最终协议验收入口

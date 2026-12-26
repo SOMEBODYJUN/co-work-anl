@@ -1,4 +1,21 @@
-# 原协议验收进度
+# PPA 当前研究状态
+
+## 作者指定的三个最高研究目标（2026-12-26）
+
+[权威目标与原始任务文本](research/ppa-studio/FOUNDATIONAL_GOALS.md)是当前研究启动入口。
+
+| 目标 | 状态 | 下一次研究动作 |
+| --- | --- | --- |
+| 非单调性的度量本质与障碍 | `open` | 开始独立 RUN，明确几何改变与算法等价的原题量词，核对最近一手先例 |
+| Post-Minty 充要刻画与非单调对偶 | `open` | 开始独立 RUN，固定收敛类与表示对象的原题量词，核对已有充要结果 |
+| Weak Minty 加速、下界与多步结构 | `open` | 开始独立 RUN，核对平方残差速率，固定共同 oracle 与精度合同 |
+
+三项并列最高优先级，分别记录进展和未闭义务。入库阶段已完成目标保存与研究入口接续，数学问题均保持开放。作者提供的文献空白和开放性判断登记为待核验依据。后续 RUN 按现有研究协议独立探索、反驳、核验与保存。
+
+前阶段 MDPH、成像、DD2 和论文升级记录继续作为已有证据。当前普通研究由上述三个目标调度。
+
+## 前阶段原协议验收记录
+
 
 **§9 已完成逐项核验。** [约化表示的定义域与图量词](research/audit/FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-reduced-domain-audit)连接闭值域分解、物理 lift、完整残差、局部覆盖和定理接口。[原文版本和公式位置](research/audit/FINAL_PROTOCOL_S9_S17_2026-11-21.md#dd2-alcantara-source-acceptance)固定 Alcantara v1；二次模已逐式恢复，原物理影子的恢复条件进入下一节验收。
 
@@ -8,7 +25,7 @@
 
 **统一本质 1。** [C529](research/topics/common_structure/ppa_distance_profile.md) 用沿原图方向的一维距离剖面表示真残差、最近锚缺陷与换锚盈余。已核曲率版两段降距门、闭凸距离剖面取等、区间曲率适用域和剪切例。开篇候选为割线恒等式与两段锐利补偿。可由原模型统一核验的结构性 M、完整算子类上的最坏轨道和外部优先性仍需各自论证。
 
-**Task A 待作者验收。** [C528-v1](research/topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical) 用处处单值的连续预解式复现两种端点。线性余量时原轨道范数收敛、总路长发散且无 R 线性速率。二次余量时有界原轨道到零集的距离趋零，却无弱极限。该构造的真残差估计对完整原像取下确界。队列停在 [Task A](research/TOP_TIER_ROADMAP.md#task-a) 的作者验收。[5.1 已取消并归档](research/TOP_TIER_ROADMAP.md#track-5-1)。[紧凸盒反例与三层临界余量判据](research/topics/dd2/hilbert_critical_margin.md) 是本阶段基准。
+**Task A 待作者验收。** [C528-v1](research/topics/dd2/single_valued_critical_resolvent.md#dd1-single-valued-critical) 用处处单值的连续预解式复现两种端点。线性余量时原轨道范数收敛、总路长发散且无 R 线性速率。二次余量时有界原轨道到零集的距离趋零，却无弱极限。该构造的真残差估计对完整原像取下确界。前阶段队列停在 [Task A](research/TOP_TIER_ROADMAP.md#task-a) 的作者验收。[5.1 已取消并归档](research/TOP_TIER_ROADMAP.md#track-5-1)。[紧凸盒反例与三层临界余量判据](research/topics/dd2/hilbert_critical_margin.md) 是本阶段基准。
 
 **顶刊路线图 4.1。** [定理对比表](research/comparisons/DD_TOP_TIER_THEOREM_COMPARISON.md#track-4-1) 核对各文献的锚定条件、误差界、实际长度、零集、分裂算法及变参数范围。三次旋转例验证已有严格松弛结果可以覆盖有负缺陷的无限长轨道。DD 的临界 CP 例在同一分解和单位参数下证明原始、对偶变量点收敛，并达到对照定理严格余量的边界。[路线图](research/TOP_TIER_ROADMAP.md)
 
