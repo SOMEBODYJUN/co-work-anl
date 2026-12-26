@@ -97,6 +97,12 @@ try {
     await expectOriginal(page);
     assert.equal(requests.starts, 0);
     assert.equal(requests.appStarts, 0);
+    const tools = page.locator(".desktop-compact-bar");
+    await tools.getByRole("button", { name: "打开音量控制", exact: true }).click();
+    const volume = await tools.getByRole("slider", { name: "环境音量", exact: true }).boundingBox();
+    const toolbar = await tools.boundingBox();
+    assert.ok(volume && toolbar && volume.y >= toolbar.y + toolbar.height,
+      "the volume control moved from the footer must open below the compact toolbar");
     await screen(page).click();
     await page.waitForFunction(() => document.activeElement?.closest(".remote-view"));
     const shortcut = {
