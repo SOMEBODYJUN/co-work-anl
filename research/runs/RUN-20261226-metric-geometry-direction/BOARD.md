@@ -12,3 +12,8 @@
 | 2026-12-26 | 主代理 | 先例席 T1-v1 被反例否定，T2-v2 另立逐图值分类 | v2 | candidate；T1-v1 refuted | [translator.md](reports/translator.md) | 多值完整输出不能自动识别同一个图值，T2 的更强合同须单独审查 | 反驳席核验 T2-v2；不把修补版当原命题 |
 | 2026-12-26 | 主代理 | 构造席完成 A1/A2 及 T2-v2 独立重构，A5 传达版亦已重构 | v1 | RUN 内部核验报告 | [cross_constructor.md](reports/cross_constructor.md) | A5 须与实际正文指纹对齐，外部先行性未认证，CT-X 另为 candidate | 冻结交叉证据，独立查最近先例 |
 | 2026-12-26 | 主代理，转录先例席最新查新 | Kvalheim–Revzen 全局线性化覆盖固定单步与平坦存在 | v1 | source-report | arXiv:1911.11996v4 命题 2；先例席正在写准确条件映射 | 不再将 A2 的单步存在和纯几何存在本身作为新颖性证据 | 集中审核固定 F 的同一坐标、同一未知目标在两个步长或二阶近似下的障碍 |
+| 2026-12-26 | 主代理 | 先例席最终范围裁决 | v1 | 已核范围保留；全球优先性 open | [cross_prior_art.md](reports/cross_prior_art.md) | 固定单步、平坦存在及通用工具已有先例；固定场双步必要性与二阶未知目标障碍未被所读原文直接吸收 | 持续反查受限函数方程与单方向退化方程 |
+| 2026-12-26 | 主代理 | 验证器实际执行 | v1 | 所列有限检查通过 | [脚本](artifacts/adversary_checks.py)、[输出](artifacts/adversary_checks.output.txt) | 有限检验不代替全称证明 | 与完整证明及独立重构并列保存 |
+| 2026-12-26 | 主代理，转录反驳席最终签收 | 规范 C530–C532 | v1 | derived-checked | [规范正文](../../topics/metric_geometry/README.md)，SHA a580a86ed1a9cf340b7fb8f2d6295c971fd9660497854870ba49a85cac6aa1ad；[签收 §5](reports/cross_adversary.md) | 共同目标必须固定，一般逆度量及复杂度结论未证 | 登记 Claim、图关系和研究断点，运行仓库检查 |
+| 2026-12-26 | 主代理 | 本轮可行方向裁决 | v1 | direction-selected；目标一 open | [DECISION](DECISION.md) | 非标量线性化及共振、步长依赖目标的共同几何仍待下一轮 | 从实际已核证明和未闭义务续接 |
+| 2026-12-26 | 主代理 | 规范登记与机械完整性 | v1 | 图及三个视图构建通过；全库校验失败且相对基线新增问题为零 | [差分校验记录](artifacts/repository_validation.json)，C530–C532，1082 节点/841 合取边 | 既存历史来源缺失、断链及控制字节不在本轮修复范围；全球新颖性仍开放 | 提交、推送并核远端，从 DECISION 续接 |

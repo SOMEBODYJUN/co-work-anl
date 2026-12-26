@@ -1299,3 +1299,10 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F184 · 给任意闭解集仅重画原 DD1 单步标量曲线
 
 [C523](research/topics/dd2/one_step_point_convergence.md#dd1-one-step-indistinguishability) 在同一闭 S 上给逐输入同标量的两张完整闭图。一图全部点收敛且有实际无限长轨道，并通过论文的两步门，另一图存在逃逸选择。任意 L,D 下由原两支许可的非可和下降距离列都有逃逸实现，故仅改两标量控制量的关系无法在该类同时给点收敛与无限实际长度。闭凸类见 [C522](research/topics/dd2/one_step_point_convergence.md#dd1-one-step-convex)。
+
+<a id="f185"></a>
+## F185 · 从多值完整输出共轭断言给定坐标仿射
+
+目标一 RUN 的 T1-v1 曾尝试由单零点、光滑双 Lipschitz 坐标及全部正步长的完整输出共轭推出该坐标仿射。此精确版本被反例否定：取完整关系 F=A=N_{\{0\}}，所有预解均恒等于零；任意固定零点的非仿射光滑双 Lipschitz 坐标，例如 h(x)=x+sin(x₁)e₁/2，都满足完整输出共轭。输出的整个集合相等不能自动固定每个图值在不同步长下的对应。该反例否定给定坐标的刚性，没有否定仿射见证本身的存在。
+
+[原断言和修订版 T2](research/runs/RUN-20261226-metric-geometry-direction/reports/translator.md)、[构造席独立核验](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)及[反驳席范围审查](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)保留精确合同。T2 增加逐图值条件后是新的研究对象，暂留 RUN，不把修补版偷换为原多值断言。主线规范 C530–C532 限定全域单值原场。

@@ -6070,6 +6070,24 @@
       "label": "C529 近端步的距离剖面与曲率补偿",
       "file": "topics/common_structure/ppa_distance_profile.md#ppa-profile-sharp-threshold",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "METRIC-TWO-STEP-RIGIDITY",
+      "label": "C530 同一单调目标的双步长仿射刚性",
+      "file": "topics/metric_geometry/README.md#metric-two-step-rigidity",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "METRIC-SHARP-SEPARATION",
+      "label": "C531 几何与单步、双步共同表示的精确分离",
+      "file": "topics/metric_geometry/README.md#metric-sharp-separation",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "METRIC-SECOND-ORDER-OBSTRUCTION",
+      "label": "C532 固定坐标与固定目标的二阶近似障碍",
+      "file": "topics/metric_geometry/README.md#metric-second-order-obstruction",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15760,6 +15778,41 @@
       "output": "PPA-DISTANCE-PROFILE",
       "relation": "conditional",
       "scope": "C529-v1：同一近端边上的真线性误差界、斜率缺陷预算和移位凹性推出曲率依赖的两段降距率。一般闭集用全轴条件，闭凸目标用步长段条件即可。闭凸剖面证明几何锐性，不对全轨道作锐性断言。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E843",
+      "topic": "原近端算法的共同几何与跨步相容性",
+      "inputs": [
+        "D01"
+      ],
+      "output": "METRIC-TWO-STEP-RIGIDITY",
+      "relation": "conditional",
+      "scope": "C530-v1：有限维全域连续单值 F，F(0)=0、DF(0)=cI、c>0 且全域强 Minty 正下界。任意两个不同正步长的完整预解若由同一全局光滑坐标共轭到同一个极大单调目标，则坐标仿射；可行性等价于某常正定内积下单调。目标及物理步长固定。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E844",
+      "topic": "原近端算法的共同几何与跨步相容性",
+      "inputs": [
+        "D01",
+        "METRIC-TWO-STEP-RIGIDITY"
+      ],
+      "output": "METRIC-SHARP-SEPARATION",
+      "relation": "conditional",
+      "scope": "C531-v1：显式平面族 F_a=x+a‖x‖²/(1+‖x‖²)Rx 的全部实参数。几何强单调化、单个固定步长共轭和全域原 PPA 收敛均成立；共同坐标与共同极大单调目标兼容任意两个步长恰当且仅当 |a|≤4。逐步唯一性及乘积界由正文另证，单步存在本身有一般先例。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E845",
+      "topic": "原近端算法的共同几何与跨步相容性",
+      "inputs": [
+        "D01",
+        "METRIC-SHARP-SEPARATION"
+      ],
+      "output": "METRIC-SECOND-ORDER-OBSTRUCTION",
+      "relation": "conditional",
+      "scope": "C532-v1：对 C531 同一平面族，固定全局 C² 坐标与固定极大单调目标在同一趋零正序列上对每个输入的预解误差为 o(t²)，恰当且仅当 |a|≤4。全参数下显式 h₀,G=I 有定量 O(t²/(1+t)²)‖p‖ 上界。未限制步长依赖目标或一般曲率解释。",
       "status": "derived-checked"
     }
   ]

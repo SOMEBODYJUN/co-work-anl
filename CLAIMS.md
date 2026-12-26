@@ -4694,3 +4694,30 @@
 - **Status**：`derived-checked`。两路独立推导核对割线恒等式、曲率范围、局部支撑、最坏率和取等几何。
 - **Exact Statement / Evidence**：[剖面与锚定读数](research/topics/common_structure/ppa_distance_profile.md#ppa-distance-profile)、[锐利两段补偿](research/topics/common_structure/ppa_distance_profile.md#ppa-profile-sharp-threshold)。固定非空闭目标、实 Hilbert 空间、同一近端边和正输入距离。若归一化剖面给截距上界、最近锚缺陷上界以及移位凹性，则有带曲率的两段距离率。一般闭集使用全轴移位凹性，闭凸目标只需步长段上的移位凹性。闭凸剖面给出严格临界门的取等，扩距区的完整最坏距比另含 Lipschitz 约束。
 - **Scope**：锐性是共享数据的几何层结论。真误差界须核完整输出纤维，单边结果不自动给出近端覆盖、统一留域、点收敛或完整算子类的轨道锐性。与 C381 的锚恒等式相容，C496 的固定目标芽分类另有其量词。
+
+<a id="c530"></a>
+## C530-v1 · 原近端族共同坐标的双步长仿射刚性
+
+- **Status**：`derived-checked`。构造席独立重构 A1，反驳席复读规范正文 SHA-256 a580a86ed1a9cf340b7fb8f2d6295c971fd9660497854870ba49a85cac6aa1ad 全部 222 行，未留致命数学异议；公开优先性另为 open。
+- **Exact Statement**：有限维全域连续单值 F，F(0)=0，DF(0)=cI、c>0，且有 m>0 使 ⟨x,F(x)⟩≥m‖x‖²。任意两个固定不同正步长的全部原预解输出能由同一个全局光滑微分同胚共轭到同一个欧氏极大单调目标的相同步长预解，当且仅当原 F 在某个常正定内积下单调。每个这样的坐标都仿射；可行时线性坐标兼容全部正步长。
+- **Definitions / Dependencies**：[D01](research/foundations.md#d01) 完整关系及[共同坐标合同和自足预解满射证明](research/topics/metric_geometry/README.md)。
+- **Evidence / Objections**：[完整证明](research/topics/metric_geometry/README.md#metric-two-step-rigidity)、[独立重构](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)、[规范最终版签收](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)。核满射、任意原像、光滑平坦余项及共同目标的消去；非标量线性化不在此版本内。
+- **Scope**：全初值、全纤维、同一物理步长、同一坐标和同一目标；不预先指定目标为向量场的微分推前。不判定一般度量单调化，不排除步长依赖目标或共同降距。
+
+<a id="c531"></a>
+## C531-v1 · 几何单调化与双步长共同表示的精确分离
+
+- **Status**：`derived-checked`。原证明、构造席独立重构及反驳席的同一规范指纹签收均完成；符号和数值压力测试通过。
+- **Exact Statement**：平面上 F_a(x)=x+a‖x‖²(1+‖x‖²)⁻¹Rx，R 为直角旋转，a 任意实数。每个参数均有完备、平坦、一致椭圆的光滑度量使原场 1-强单调；每个单独正步长的完整预解可光滑共轭到强单调预解，正逆坐标均有统一上界 1+4|a|。任意含两个不同正步长的集合可共用一个坐标和一个极大单调目标，当且仅当 |a|≤4。所有参数的原 PPA 每步唯一，范数满足乘积界 ∏(1+t_j)⁻¹；在 ∑log(1+t_j)=∞ 时收敛到零，固定正步长全域线性收敛。
+- **Definitions / Dependencies**：[C530-v1](#c530)、D01；几何与离散合同分别固定于[规范正文](research/topics/metric_geometry/README.md#metric-sharp-separation)。
+- **Evidence / Objections**：正文完整构造、阈值含等号的证明、[独立重构](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)、[最终签收](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)及[实跑输出](research/runs/RUN-20261226-metric-geometry-direction/artifacts/adversary_checks.output.txt)。
+- **Scope**：这是同一非线性参数族上不同合同的精确分离。单步和平坦存在本身已被一般全局线性化先例覆盖，见[文献边界](research/LITERATURE.md#lit-metric-original-resolvents)。共同目标受阻时原 PPA 仍收敛，未声称算法失败或复杂度下界。
+
+<a id="c532"></a>
+## C532-v1 · 固定坐标与固定目标的二阶预解近似障碍
+
+- **Status**：`derived-checked`。构造席独立重构 A5 并核显式上界，反驳席签收最终规范全文，六十五位十进制的系数检验通过。
+- **Exact Statement**：对 C531 的同一平面族，存在一个固定全局 C² 微分同胚 h、一个固定欧氏极大单调关系 G 及同一正序列 t_j↓0，使每个固定输入 p 都有 h(J_{t_jF_a}p)−J_{t_jG}(h(p))=o(t_j²)，当且仅当 |a|≤4。对全部 a，显式同一坐标 h₀ 与 G=I 均有误差上界 C_a t²(1+t)⁻²‖p‖，C_a=(3|a|+a²)(1+a²)/2。阈值外大 O 二阶可达，逐输入同时小 o 二阶不可达。
+- **Definitions / Dependencies**：D01、[C531-v1](#c531) 的场及常内积阈值；[完整陈述与证明](research/topics/metric_geometry/README.md#metric-second-order-obstruction)。
+- **Evidence / Objections**：[独立重构及显式上界复核](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_constructor.md)、[最终规范签收](research/runs/RUN-20261226-metric-geometry-direction/reports/cross_adversary.md)、[验证脚本和精度](research/runs/RUN-20261226-metric-geometry-direction/artifacts/adversary_checks.py)。核未知多值目标被迫单值、每个点同一趋零序列及 Fourier 方程的原点唯一性，不用全局一致的小 o 假设。
+- **Scope**：比较变换后坐标中的输出；h 和 G 都固定，未声称上界常数最优。没有排除步长依赖坐标或目标、非平坦几何近似、一般分裂算法及其他 oracle 资源合同。

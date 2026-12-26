@@ -1012,3 +1012,15 @@ ho/\lambda\)。 | 一步包含式配三角不等式的输出到输入传递属�
 [Kohlenbach–Pinto, Fejér monotone sequences revisited](https://www2.mathematik.tu-darmstadt.de/~kohlenbach/fejer-revisited.pdf)，作者版 2024-11-04，Definition 2.3、Theorems 2.5/3.4，给局部相对化 Fejér 及有正则模的定量收敛。该假设控制任意未来下标；本项目 [C520](topics/dd2/local_distance_excess.md) 从固定倍数比较球中的每条原图边推出尾部控制。基础局部 Fejér 思想有明确先例。论文最终刊物页面列 J. Convex Analysis 33 (2026), 75–90；本次逐行数学比对采用作者版，不假定两个版本每行一致。
 
 **本次范围。** C520 自证有限前缀刷新估计、完整旧 DD1 与 DD2 主要长度前提的逐版映射和三维原图严格见证。圆例到固定非极限解点的距离和平方距离均有不可和正增量，排除所列固定欧氏全目标准 Fejér 的直接使用；不排除变度量、改目标子集、lift 或其它证明。最接近先例的完整优先比较及自然模型的廉价证书演算仍开放。
+
+<a id="lit-metric-original-resolvents"></a>
+## LIT-METRIC-ORIGINAL-RESOLVENTS · 几何单调化与原预解的共同坐标
+
+**已读一手结果的映射。** [本轮逐项核验](runs/RUN-20261226-metric-geometry-direction/reports/cross_prior_art.md)记录所读版本、页码、条件和内部去重。
+
+- [Kvalheim–Revzen，arXiv:1911.11996v4](https://arxiv.org/pdf/1911.11996v4)，定义 1–2（p.6）、命题 2（p.11），对双曲吸引不动点的整个吸引域给出满足谱展宽与非共振条件的全局光滑线性化。本轮平面族的每个固定预解及完备连续流均直接满足这些条件。单步光滑共轭和平坦度量存在本身已有一般先例。
+- [Sipoş，arXiv:2006.02167v3](https://arxiv.org/pdf/2006.02167v3)，定理 3.3（pp.4–5），联系预解恒等式、非扩张和联合牢固非扩张。共同目标带有跨步相容约束，不能只看各步分别可行。
+- [McLachlan 等，arXiv:1409.1019v2](https://arxiv.org/pdf/1409.1019v2)，定义 2.1–2.3、定理 2.4（pp.4–6），以及 [McLachlan–Stern，arXiv:2111.10042v2](https://arxiv.org/pdf/2111.10042v2)，定义 2.4、§2.2（pp.3–5），已研究数值积分的仿射及非线性等变性。该方向和相关概念本身不能声称首次提出。[Stern–Viviani，arXiv:2411.12634v2](https://arxiv.org/pdf/2411.12634v2)，定义 2.7、定理 2.9（pp.7–8），另刻画二次可投影的 Runge–Kutta 格式。
+- 加权函数方程的不动点唯一性、二阶回缩的零加速度判据及适用的退化方程先例，连同不适用的条件均列于核验报告。通用证明工具不作为本轮原创对象。
+
+**有界新颖性判断。** [本轮规范结果](topics/metric_geometry/README.md)固定一个原始场，反求同一未知坐标与同一未知极大单调目标在两个原步长上的兼容性，并对平面族给出二阶近似障碍。上述已核定理没有直接给出这些反向断言。此判断支持可行方向筛选，世界首创性仍开放，尤其需继续反查受限 Jensen 方程、同时共轭及单方向退化方程的唯一性文献。

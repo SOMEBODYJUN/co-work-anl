@@ -1662,6 +1662,14 @@
 | --- | --- | --- | --- |
 | E842 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [D04 · 真实 EB 与 gauge](foundations.md#d04) | conditional → [PPA-DISTANCE-PROFILE · C529 近端步的距离剖面与曲率补偿](topics/common_structure/ppa_distance_profile.md#ppa-profile-sharp-threshold) | C529-v1：同一近端边上的真线性误差界、斜率缺陷预算和移位凹性推出曲率依赖的两段降距率。一般闭集用全轴条件，闭凸目标用步长段条件即可。闭凸剖面证明几何锐性，不对全轨道作锐性断言。；**derived-checked** |
 
+## 原近端算法的共同几何与跨步相容性
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E843 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) | conditional → [METRIC-TWO-STEP-RIGIDITY · C530 同一单调目标的双步长仿射刚性](topics/metric_geometry/README.md#metric-two-step-rigidity) | C530-v1：有限维全域连续单值 F，F(0)=0、DF(0)=cI、c>0 且全域强 Minty 正下界。任意两个不同正步长的完整预解若由同一全局光滑坐标共轭到同一个极大单调目标，则坐标仿射；可行性等价于某常正定内积下单调。目标及物理步长固定。；**derived-checked** |
+| E844 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [METRIC-TWO-STEP-RIGIDITY · C530 同一单调目标的双步长仿射刚性](topics/metric_geometry/README.md#metric-two-step-rigidity) | conditional → [METRIC-SHARP-SEPARATION · C531 几何与单步、双步共同表示的精确分离](topics/metric_geometry/README.md#metric-sharp-separation) | C531-v1：显式平面族 F_a=x+a‖x‖²/(1+‖x‖²)Rx 的全部实参数。几何强单调化、单个固定步长共轭和全域原 PPA 收敛均成立；共同坐标与共同极大单调目标兼容任意两个步长恰当且仅当 \|a\|≤4。逐步唯一性及乘积界由正文另证，单步存在本身有一般先例。；**derived-checked** |
+| E845 | [D01 · 完整图、真残差与图剪切](foundations.md#d01) ∧ [METRIC-SHARP-SEPARATION · C531 几何与单步、双步共同表示的精确分离](topics/metric_geometry/README.md#metric-sharp-separation) | conditional → [METRIC-SECOND-ORDER-OBSTRUCTION · C532 固定坐标与固定目标的二阶近似障碍](topics/metric_geometry/README.md#metric-second-order-obstruction) | C532-v1：对 C531 同一平面族，固定全局 C² 坐标与固定极大单调目标在同一趋零正序列上对每个输入的预解误差为 o(t²)，恰当且仅当 \|a\|≤4。全参数下显式 h₀,G=I 有定量 O(t²/(1+t)²)‖p‖ 上界。未限制步长依赖目标或一般曲率解释。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

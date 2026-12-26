@@ -53,7 +53,7 @@
 - **研究状态**为 `open`。
 - **问题**为给定原算子，刻画可由适当几何消除的非单调性、不可消除的精确障碍，以及分类对近端和分裂法的限制。
 - **验收**要求明确允许的度量与几何等价关系，给出一般存在性或充要刻画、锐障碍、完整证明和实际算法后果。原始单值与多值问题都需要去向记录。研究中收紧范围时明示所剩义务。
-- **当前断点**为作者要求集中攻击目标一，已启动 [RUN-20261226-metric-geometry-direction](../runs/RUN-20261226-metric-geometry-direction/SPEC.md)。三个 6.3 Astra Max 席位独立寻找可行方向，并对新颖性与非平凡原问题推进分别验收。主代理统筹派工、证据和交叉反驳。当前证据见 [BOARD](../runs/RUN-20261226-metric-geometry-direction/BOARD.md)。
+- **当前断点**为作者集中攻击目标一的 [RUN-20261226-metric-geometry-direction](../runs/RUN-20261226-metric-geometry-direction/SPEC.md)。三个 6.3 Astra Max 席位已形成[双步长共同表示及二阶近似障碍](../topics/metric_geometry/README.md)的可行方向，主代理统筹派工、复算、证据与交叉反驳。[裁决](../runs/RUN-20261226-metric-geometry-direction/DECISION.md)分别记录新颖性和非平凡推进：已核范围内保留候选新意，世界首创性开放；在明确的共同坐标、共同目标合同内形成实质结果。下一步核对非标量线性化的共振例外与步长依赖目标的共同几何，整体目标继续开放。完整过程见 [BOARD](../runs/RUN-20261226-metric-geometry-direction/BOARD.md)。
 
 ### 作者原始任务文本
 
