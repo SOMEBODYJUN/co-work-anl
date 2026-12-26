@@ -9,6 +9,14 @@ import {
   imagePayload,
 } from "./image-transfer";
 
+const hostShortcuts = new Map([
+  ["openProject", ["o", false, "KeyO"]],
+  ["newTab", ["t", false, "KeyT"]],
+  ["newTerminal", ["Enter", true, "Enter"]],
+  ["closeTab", ["w", false, "KeyW"]],
+  ["settings", [",", false, "Comma"]],
+]);
+
 // A user gesture starts every host clipboard access. Fences and serialization
 // in the shared RFB patch ensure that repeated pastes are processed in order.
 export function installRemoteInput(
@@ -401,16 +409,18 @@ export function installRemoteInput(
   const say = (text) => {
     if (!disposed) onStatus(text);
   };
-  const shortcutKeys = (key, shift = false) => {
+  const shortcutKeys = (key, shift = false, code = "Key" + key.toUpperCase()) => {
     const modifier = shortcutModifier();
+    const shiftKey = physical.has("ShiftRight") ? [0xffe2, "ShiftRight"] : [0xffe1, "ShiftLeft"];
+    const keysym = getKeysym({ key, code });
     const keys = [[...modifier, true]];
-    if (shift) keys.push([0xffe1, "ShiftLeft", true]);
-    keys.push([key.charCodeAt(0), "Key" + key.toUpperCase(), true], [key.charCodeAt(0), "Key" + key.toUpperCase(), false]);
-    if (shift && !physical.has("ShiftLeft")) keys.push([0xffe1, "ShiftLeft", false]);
+    if (shift) keys.push([...shiftKey, true]);
+    keys.push([keysym, code, true], [keysym, code, false]);
+    if (shift && !physical.has(shiftKey[1])) keys.push([...shiftKey, false]);
     if (!physical.has(modifier[1])) keys.push([...modifier, false]);
     return keys;
   };
-  const chord = (key, shift = false) => shortcutKeys(key, shift).forEach(value => transport.sendKey(...value));
+  const chord = (key, shift, code) => shortcutKeys(key, shift, code).forEach(value => transport.sendKey(...value));
   const receiveCopy = async ({ id, text, clipboard, context, document: sourceDocument, error }) => {
     if (sharedClipboard()) return;
     const valid = () => !disposed && Boolean(copyContext) && context === copyContext && id === getTargetId() && focused() &&
@@ -832,6 +842,15 @@ export function installRemoteInput(
     releaseHeldKeys,
     suspend,
     text: () => lastText,
+    forwardHostShortcut(command) {
+      const shortcut = hostShortcuts.get(command);
+      if (!shortcut || disposed || composing || !focused() ||
+          document.visibilityState === "hidden" || (!nativeOwned && !document.hasFocus())) return false;
+      // Windows consumed the original key in the native host window.
+      acted();
+      chord(...shortcut);
+      return true;
+    },
     edit(action) {
       if (composing) return false;
       if (action === "copy") copy();

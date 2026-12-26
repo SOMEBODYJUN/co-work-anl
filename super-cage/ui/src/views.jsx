@@ -76,6 +76,7 @@ export const RemoteView = forwardRef(function RemoteView(
   useImperativeHandle(ref, () => ({
     focus: () => rfb.current?.focus(),
     releaseKeys: () => input.current?.releaseKeys(),
+    forwardHostShortcut: (command) => input.current?.forwardHostShortcut(command) ?? false,
     edit: (action) =>
       input.current?.focused()
         ? input.current?.edit(action)

@@ -195,6 +195,47 @@ function fixture(native = false, browserComposition = false, options = {}) {
     reads: () => reads,
   };
 }
+
+test("reserved Windows shortcuts send complete chords to the focused guest", () => {
+  let active = true;
+  const f = fixture(false, false, { host: "windows", isActive: () => active });
+  try {
+    for (const [command, sym, code, shift] of [
+      ["openProject", 0x6f, "KeyO"],
+      ["newTab", 0x74, "KeyT"],
+      ["newTerminal", 0xff0d, "Enter", true],
+      ["closeTab", 0x77, "KeyW"],
+      ["settings", 0x2c, "Comma"],
+    ]) {
+      assert.equal(f.controller.forwardHostShortcut(command), true);
+      assert.deepEqual(f.keys.splice(0), [
+        [0xffe3, "ControlLeft", true],
+        ...(shift ? [[0xffe1, "ShiftLeft", true]] : []),
+        [sym, code, true],
+        [sym, code, false],
+        ...(shift ? [[0xffe1, "ShiftLeft", false]] : []),
+        [0xffe3, "ControlLeft", false],
+      ]);
+    }
+    assert.equal(f.controller.forwardHostShortcut("quit"), false);
+    active = false;
+    assert.equal(f.controller.forwardHostShortcut("closeTab"), false);
+    active = true;
+    f.doc.activeElement = f.local;
+    assert.equal(f.controller.forwardHostShortcut("openProject"), false);
+    f.rfb.focus();
+    f.doc.hasFocus = () => false;
+    assert.equal(f.controller.forwardHostShortcut("settings"), false);
+    f.doc.hasFocus = () => true;
+    inputEvent(f, "compositionstart");
+    assert.equal(f.controller.forwardHostShortcut("newTerminal"), false);
+    inputEvent(f, "compositionend", { data: "你好" });
+    assert.deepEqual(f.keys, []);
+    assert.deepEqual(f.texts, ["你好"]);
+  } finally { f.controller.dispose(); }
+  assert.equal(f.controller.forwardHostShortcut("newTab"), false);
+});
+
 for (const guest of ["linux", "windows", "darwin"]) {
   test(`${guest}: Shift+Enter restores a modifier missed during focus changes`, () => {
     const f = fixture();
