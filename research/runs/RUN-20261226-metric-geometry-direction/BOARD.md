@@ -9,3 +9,6 @@
 | 2026-12-26 | 主代理，转录先例席查新 | 原题已有一般理论的交叉覆盖 | v1 | source-report | 已报告读取 Ferreira 等 2005、Han 1710.07953、Giesl 2015 及增量稳定性逆定理 | 各原始定理的准确覆盖仍由席位逐项成文 | 将“无人研究”的假设收窄到候选精确定理 |
 | 2026-12-26 | 主代理 | 构造席 CT-1 v1 已落盘 | v1 | candidate | [constructor.md](reports/constructor.md) | 运输判据与最近先例的增量、完整覆盖的严格见证待交叉核验 | 先例席审查，保留强度与几何合同 |
 | 2026-12-26 | 主代理 | 反驳席 A1–A4 v1 已落盘 | v1 | candidate | [adversary.md](reports/adversary.md) | 双步长刚性、单步可行构造、jet 泛型及多值范围待交叉核验 | 构造席逐行重构 A1/A2，先例席查重 |
+| 2026-12-26 | 主代理 | 先例席 T1-v1 被反例否定，T2-v2 另立逐图值分类 | v2 | candidate；T1-v1 refuted | [translator.md](reports/translator.md) | 多值完整输出不能自动识别同一个图值，T2 的更强合同须单独审查 | 反驳席核验 T2-v2；不把修补版当原命题 |
+| 2026-12-26 | 主代理 | 构造席完成 A1/A2 及 T2-v2 独立重构，A5 传达版亦已重构 | v1 | RUN 内部核验报告 | [cross_constructor.md](reports/cross_constructor.md) | A5 须与实际正文指纹对齐，外部先行性未认证，CT-X 另为 candidate | 冻结交叉证据，独立查最近先例 |
+| 2026-12-26 | 主代理，转录先例席最新查新 | Kvalheim–Revzen 全局线性化覆盖固定单步与平坦存在 | v1 | source-report | arXiv:1911.11996v4 命题 2；先例席正在写准确条件映射 | 不再将 A2 的单步存在和纯几何存在本身作为新颖性证据 | 集中审核固定 F 的同一坐标、同一未知目标在两个步长或二阶近似下的障碍 |
