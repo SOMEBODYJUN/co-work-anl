@@ -120,6 +120,24 @@
   color: var(--toolbar-ink);
   user-select: none;
 }
+.desktop-compact-bar { min-height: 32px; }
+.desktop-compact-bar > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 7px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  white-space: nowrap;
+  font-size: var(--fs-secondary);
+}
+.desktop-compact-bar > button:is(:hover, :focus-visible) { background: var(--surface); }
+.desktop-workspace > .desktop-compact-bar .desktop-workspace-commands {
+  margin-left: auto;
+  min-width: 0;
+}
 .desktop-app-panel {
   display: flex;
   flex-direction: column;
@@ -248,7 +266,7 @@
 /* Keep both app tabs fixed when Firefox adds Paste and Return to terminal.
    Reserve five 32px commands plus the menu only where tab titles can shrink. */
 @container (22em < width <= 40em) {
-  .desktop-workspace > .desktop-workspace-bar .desktop-workspace-commands {
+  .desktop-workspace > .desktop-workspace-bar:not(.desktop-compact-bar) .desktop-workspace-commands {
     min-width: calc(5 * (32px + 3px) + 36px);
     justify-content: flex-end;
   }

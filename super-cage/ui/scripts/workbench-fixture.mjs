@@ -16,6 +16,7 @@ export async function createWorkbench({
   clientRequest,
   cliRequest,
   beforeNavigate,
+  windowsCageTools = true,
   launchOptions = {},
   // Extra browser-context options (a touch tablet: hasTouch, isMobile).
   contextOptions = {},
@@ -36,6 +37,13 @@ export async function createWorkbench({
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // The existing workbench scenarios exercise the optional Cage tools.
+  // The direct-entry scenario leaves the preference unset, as on first use.
+  if (windowsCageTools && clientContext.mode === "local" && clientContext.client_platform === "windows") {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("cage-home-mode") === null) sessionStorage.setItem("cage-home-mode", "tools");
+    });
+  }
   const state = {
     appearance: structuredClone(defaultAppearance),
     codexAppearance: {

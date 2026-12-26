@@ -10,7 +10,7 @@ import "./developer-home.css";
 export function DeveloperHome({
   workspace, groups, projects, tabs, sessions, ready, running, canOpenDesktop, busy, canContinue,
   openingWork, resumeLabel, onContinueWork, onProjectSelect, onTerminalOpen,
-  onDesktopEntry, showDesktopAlternatives, onEditor, editorAvailable, onNewTerminal,
+  onDesktopEntry, showDesktopAlternatives, onCodexHome, onEditor, editorAvailable, onNewTerminal,
   onNewTerminalHere, homeTerminalTrigger, onOpenProject, projectsAvailable, terminalMenuAt,
   onSessionOpen, openingSession, sessionOpenError, sessionLoaded, sessionLoading,
   sessionError, onSessionRefresh, formatTime, statusLabel, networkMode, runtimeLabel,
@@ -71,6 +71,7 @@ export function DeveloperHome({
               <Globe2 size={16} />Firefox
             </button>
             {showDesktopAlternatives && <button type="button" disabled={!canOpenDesktop} onClick={() => onDesktopEntry("browser")}>内置浏览器</button>}
+            {onCodexHome && <button type="button" onClick={onCodexHome}>原版 Codex</button>}
           </div>
         </section>
 

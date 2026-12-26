@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import {
+  ArrowRight,
   FileCode2,
   FolderOpen,
   Globe2,
@@ -24,6 +25,7 @@ import { SetupProgress } from "./setup-progress";
 import { isCloudWorkbench, isRemoteClient } from "./client-context.mjs";
 import { projectName } from "./workspace-state.mjs";
 import { timestampMillis } from "./session-time.mjs";
+import "./codex-entry-home.css";
 
 const RECENT_LIMIT = 5;
 
@@ -52,8 +54,7 @@ export function relativeTime(value, now = Date.now(), timeZone) {
   return dayFormat(timeZone).format(time);
 }
 
-// The generic client keeps its setup home. The native desktop uses the same
-// setup/recovery gates inside a project-centered developer home.
+// The native Codex entry and the project workbench share the existing environment setup and recovery.
 export function WorkbenchHome({
   status, storageRecovery, setupProgress, busy, running, setupProxy, network, runtimeLabel,
   nativeGuestLabel, guestSystem, onGuestSystem, account: guestAccount, connectionError, workspace,
@@ -63,6 +64,7 @@ export function WorkbenchHome({
   sessionOpenError, sessionError, sessionLoading, sessionLoaded, onSessionRefresh, canRecheck, onRechecked, onNetworkDetails, onResources,
   timezone, onDesktopEntry, showDesktopAlternatives, selectedProject,
   onContinueWork, openingWork, resumeLabel, onTerminalOpen, onProjectSelect, showSidebarButton, onExpand,
+  originalHome, onOpenOriginal, onCageTools, onCodexHome,
 }) {
   const { account } = useAccount();
   const now = new Date();
@@ -132,6 +134,8 @@ export function WorkbenchHome({
 
   const canContinueDesktop = Boolean(workspace && onContinueWork && !primaryDisabled && (running || !setupProxy) && !checkingGuest &&
     !storageRecovery && !setupProgress && !needsComponentUpdate && (canOpenDesktop || installedDesktop));
+  const canStartInstalled = stopped && installedDesktop && !primaryDisabled && !setupProxy && !checkingGuest && !connectionError;
+  const canOpenOriginal = canOpenDesktop || canStartInstalled;
   const canReturnTerminal = running && !storageRecovery && (!busy ||
     ["chatgpt-desktop-start", "firefox-start"].includes(status.job?.kind));
 
@@ -213,15 +217,66 @@ export function WorkbenchHome({
           </div>
         </section>
   );
-  const notices = <>
-        {showSetupGuide && !storageRecovery && !setupProgress && (
-          <p className="welcome-hint">
-            {setupProxy
-              ? "连接代理并通过网络检查后，可以在 ChatGPT / Codex 中登录 OpenAI 账号。"
-              : "首次安装时可在操作详情中查看下载和配置进度；中断后可以继续安装。"}
-          </p>
-        )}
+  const setupHint = showSetupGuide && !storageRecovery && !setupProgress && (
+    <p className="welcome-hint">
+      {setupProxy
+        ? "连接代理并通过网络检查后，可以在 ChatGPT / Codex 中登录 OpenAI 账号。"
+        : "首次安装时可在操作详情中查看下载和配置进度；中断后可以继续安装。"}
+    </p>
+  );
+  const operationError = !storageRecovery && !setupProgress && status.job?.error && (
+    <div className="start-error" role="alert">
+      <strong>{status.job.message || "本次操作未完成"}</strong>
+      <p><SafetyMessage message={status.job.error} /></p>
+      {status.can_restore && (
+        <button className="text-button" onClick={() => onSettings("project")}>查看恢复选项</button>
+      )}
+    </div>
+  );
+  const detailsButton = !setupProgress && status.job?.log && (
+    <button className="text-button details-link" onClick={onDetails}>查看操作详情</button>
+  );
 
+  if (originalHome && onOpenOriginal && onCageTools) {
+    const showEnvironment = !canOpenOriginal && (
+      !openingWork || needsComponentUpdate || storageRecovery || setupProgress || connectionError
+    );
+    return (
+      <div className="welcome codex-entry-home">
+        <div className="codex-entry-content">
+          <header className="codex-entry-header">
+            <h1>Codex</h1>
+            <button type="button" className="text-button" onClick={onCageTools}>Cage 工具</button>
+          </header>
+          {!showEnvironment && (
+            <div className="codex-entry-action">
+              <button type="button" className="primary" disabled={openingWork} aria-busy={openingWork || undefined}
+                onClick={onOpenOriginal}>
+                {openingWork ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+                {openingWork ? "正在打开 Codex…" : "打开 Codex"}
+              </button>
+            </div>
+          )}
+          {showEnvironment && environmentPanel}
+          {showEnvironment && setupHint}
+          {!showEnvironment && running && network.mode !== "open" && (
+            gateTone
+              ? <NetworkExplanation compact explanation={network.explanation} canRecheck={canRecheck}
+                onRechecked={onRechecked} onDetails={onNetworkDetails} onResources={onResources} />
+              : <div className="codex-entry-network">
+                <span>{network.label}</span>
+                {onNetworkDetails && <button type="button" className="text-button" onClick={onNetworkDetails}>查看检查详情</button>}
+              </div>
+          )}
+          {operationError}
+          {(busy || operationError) && detailsButton}
+        </div>
+      </div>
+    );
+  }
+
+  const notices = <>
+        {setupHint}
         {status.project_error && (
           <div className="start-error" role="alert">
             <strong>部分项目文件夹尚未连接</strong>
@@ -241,18 +296,8 @@ export function WorkbenchHome({
             ) : <p>{status.project_error}</p>}
           </div>
         )}
-        {!storageRecovery && !setupProgress && status.job?.error && (
-          <div className="start-error" role="alert">
-            <strong>{status.job.message || "本次操作未完成"}</strong>
-            <p><SafetyMessage message={status.job.error} /></p>
-            {status.can_restore && (
-              <button className="text-button" onClick={() => onSettings("project")}>查看恢复选项</button>
-            )}
-          </div>
-        )}
-        {!setupProgress && status.job?.log && (
-          <button className="text-button details-link" onClick={onDetails}>查看操作详情</button>
-        )}
+        {operationError}
+        {detailsButton}
   </>;
 
   if (onDesktopEntry) return (
@@ -265,6 +310,7 @@ export function WorkbenchHome({
       onContinueWork={onContinueWork} onProjectSelect={onProjectSelect} onTerminalOpen={canReturnTerminal ? onTerminalOpen : undefined}
       showSidebarButton={showSidebarButton} onExpand={onExpand}
       onDesktopEntry={onDesktopEntry} showDesktopAlternatives={showDesktopAlternatives}
+      onCodexHome={onCodexHome}
       onEditor={onEditor} editorAvailable={editorAvailable} onNewTerminal={onNewTerminal}
       onNewTerminalHere={onNewTerminalHere} homeTerminalTrigger={homeTerminalTrigger}
       onOpenProject={onOpenProject} projectsAvailable={projectsAvailable} terminalMenuAt={terminalMenuAt}

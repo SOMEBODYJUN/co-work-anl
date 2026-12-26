@@ -140,13 +140,19 @@ function App() {
   const [managementPage, setManagementPage] = useState(() => savedTerminalFocus?.pane ? sessionPanePrefix + savedTerminalFocus.pane : "");
   const [tailnetLogin, setTailnetLogin] = useState(null);
   const [desktopOpen, setDesktopOpen] = useState(false);
+  const [originalDesktop, setOriginalDesktop] = useState(false);
+  const [cageToolsHome, setCageToolsHome] = useState(() => {
+    try { return sessionStorage.getItem(clientStorageKey("cage-home-mode")) === "tools"; }
+    catch { return false; }
+  });
   // Keep a visited desktop mounted across ordinary workbench navigation. The
   // display session already has a warm retention path, and keeping the React
   // owner alive prevents Firefox/ChatGPT from rebuilding their toolbar and
   // losing local focus state every time the user returns to a terminal.
   const [desktopMounted, setDesktopMounted] = useState(false);
   const [desktopApp, setDesktopApp] = useState("chatgpt");
-  const [desktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
+  const [preferredDesktopSplit, setDesktopSplit] = useState(() => readLocal(clientStorageKey("cage-desktop-split"), false) === true);
+  const desktopSplit = !originalDesktop && preferredDesktopSplit;
   const [desktopTerminal, setDesktopTerminal] = useState("");
   const [desktopTerminalFocused, setDesktopTerminalFocused] = useState(false);
   const projectDockKey = clientStorageKey("cage-project-docks");
@@ -258,10 +264,12 @@ function App() {
     (status && !status.guest_system_error ? "debian-13" : undefined);
   const debianDesktop = system === "debian-13" && !status?.guest_system_error;
   const pairedDesktop = debianDesktop && nativeAvailable() && !isCloudWorkbench();
+  const windowsDesktopHome = pairedDesktop && !isRemoteClient() && getClientContext().client_platform === "windows";
   useEffect(() => {
     if (!debianDesktop || (desktopApp === "firefox" && !pairedDesktop)) {
       setDesktopOpen(false);
       setDesktopMounted(false);
+      setOriginalDesktop(false);
     }
   }, [debianDesktop, pairedDesktop, desktopApp]);
   // Codex surfaces follow presence (choice C); unknown shows them as before.
@@ -340,6 +348,8 @@ function App() {
     terminal = !desktopOpen && current?.kind === "terminal",
     busy = Boolean(status?.job?.running),
     showHome = storageRecovery || !desktopOpen && (home || !status?.vm_running || !current);
+  const originalHome = windowsDesktopHome && showHome && !cageToolsHome && !managementPage;
+  const originalWindow = originalDesktop && desktopOpen;
   // Home, Settings and account management can hide a terminal without
   // changing its tab ID. Leaving it cancels only the pending focus change.
   const focusedLoginTerminal = desktopOpen
@@ -562,7 +572,7 @@ function App() {
   const projectPaths = groups.find(group => group.workspace === contentWorkspace || group.folders.includes(contentWorkspace))?.folders || [contentWorkspace];
   const projectTerminals = tabs.filter(tab => tab.kind === "terminal" && projectPaths.includes(tab.workspace));
   const dockTab = desktopOpen && projectTerminals.find(tab => tab.id === desktopTerminal);
-  const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery);
+  const dockOpen = Boolean(pairedDesktop && dockTab && running && !storageRecovery && !originalWindow);
   const rememberProjectDock = (tab, visible) => {
     if (!workspace || !tab) return;
     // A temporary authorization pane is not the project's working terminal.
@@ -1039,8 +1049,15 @@ function App() {
     if (request.entering) return;
     request.entering = true;
     const currentRequest = () => continueRequest.current === request && request.revision === desktopFocusRevision.current;
-    const canEnter = () => currentRequest() && continueContext.current.ready && continueContext.current.atHome && continueContext.current.workspace === request.path;
+    const canEnter = () => currentRequest() && continueContext.current.ready && continueContext.current.atHome &&
+      (request.original || continueContext.current.workspace === request.path);
     try {
+      if (request.original) {
+        if (!canEnter()) return;
+        setOriginalDesktop(true);
+        showDesktop("chatgpt");
+        return;
+      }
       // ready arrives before the initial terminal poll. Read the authoritative
       // list before deciding whether this project needs a new shell.
       const existing = await api("/terminals");
@@ -1064,6 +1081,7 @@ function App() {
         if (!canEnter()) return;
       } else showTerminal(task, { focus: false });
       setSelectedProject(request.path);
+      setOriginalDesktop(false);
       // Project work opens the app and its terminal. A previously saved
       // two-app research layout must not add a third surface to this entry.
       setDesktopSplit(false);
@@ -1079,30 +1097,40 @@ function App() {
       finishContinue(request);
     }
   };
-  const continueProjectWork = async path => {
+  const requestWork = async (target) => {
     if (continueRequest.current?.revision === desktopFocusRevision.current) return;
-    if (!path) { setProjectDialog({ path: "" }); return; }
     if (!pairedDesktop || busy || connectionError || storageRecovery || status.environment_update_required ||
       (!running && (setupProxy || !status.local_vm_storage || guestSystem !== null))) return;
-    const folders = groups.find(group => group.workspace === path || group.folders.includes(path))?.folders;
-    if (!folders) return;
     rememberTerminalFocus(null);
-    const request = { path, folders, previousJob: serverStatus?.job?.id, revision: ++desktopFocusRevision.current };
+    const request = { ...target, previousJob: serverStatus?.job?.id, revision: ++desktopFocusRevision.current };
     continueRequest.current = request;
     setContinuingWork(request);
     if (running && status.ready) return enterProjectWork(request);
     const result = await startEnvironment();
     if (continueRequest.current !== request) return;
-    if (!result) return finishContinue(request);
+    if (!result?.id) return finishContinue(request);
     request.job = result.id;
     setContinuingWork({ ...request });
+  };
+  const continueProjectWork = path => {
+    if (!path) { setProjectDialog({ path: "" }); return; }
+    const folders = groups.find(group => group.workspace === path || group.folders.includes(path))?.folders;
+    if (folders) void requestWork({ path, folders });
+  };
+  const switchHomeMode = tools => {
+    setCageToolsHome(tools);
+    try { sessionStorage.setItem(clientStorageKey("cage-home-mode"), tools ? "tools" : "codex"); }
+    catch { /* The current window can still switch views. */ }
+    setOriginalDesktop(false);
+    setDesktopOpen(false);
+    goHome();
   };
   const continueWhenReady = React.useEffectEvent(() => {
     const request = continueRequest.current;
     if (!request) return;
     const job = serverStatus?.job;
     const superseded = request.job && job?.id && job.id !== request.job && job.id !== request.previousJob;
-    if (request.revision !== desktopFocusRevision.current || !continueContext.current.atHome || workspace !== request.path ||
+    if (request.revision !== desktopFocusRevision.current || !continueContext.current.atHome || (!request.original && workspace !== request.path) ||
       connectionError || storageRecovery || status?.environment_update_required ||
       superseded || (request.job && job?.id === request.job && !job.running && (!running || job.error))) {
       finishContinue(request);
@@ -2067,6 +2095,8 @@ function App() {
   // one registration per window and read the latest committed pane and menu.
   const onWorkbenchKey = React.useEffectEvent(
     (event) => {
+      if (originalWindow && event.target.closest?.(".remote-view") && !settingsOpen && !managementPage &&
+        !chatgptDirectoryOpen && !document.querySelector("[data-browser-dialog], [data-environment-dialog]")) return;
       // Workbench shortcuts can stop the event before remote input sees it.
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (document.querySelector("[data-environment-dialog]") || !primaryModifier(event)) return;
@@ -2213,6 +2243,12 @@ function App() {
     };
     window.cageWorkbenchCanQuit = () => Boolean(status && !connectionError && !fatal && !document.querySelector("[data-environment-dialog]"));
     window.cageWorkbenchAction = async (command) => {
+      if (originalWindow && !settingsOpen && !managementPage && !chatgptDirectoryOpen &&
+        !document.querySelector("[data-browser-dialog], [data-environment-dialog]") &&
+        ["openProject", "newTab", "newTerminal", "closeTab", "settings"].includes(command)) {
+        desktopRemote.current?.forwardHostShortcut(command);
+        return;
+      }
       window.dispatchEvent(new Event("cage-input-interrupted"));
       if (document.querySelector(".mac-login-fullscreen")) {
         if (command === "closeTab" || command === "quit") document.dispatchEvent(new Event("cage-close-modal"));
@@ -2337,6 +2373,7 @@ function App() {
     previewLinks,
     macGuest,
     desktopOpen,
+    originalWindow,
     desktopApp,
     desktopTerminal,
     desktopTerminalFocused,
@@ -2706,7 +2743,7 @@ function App() {
       .filter(Boolean).join(" · ") || "指定代理出口";
   const timezoneLabel = (settings.timezone || "") + (settings.auto_timezone ? " · 自动" : "");
   const showSurfaceSwitcher = !managementPage && !settingsOpen && !storageRecovery && pairedDesktop;
-  const windowsDesktopHome = pairedDesktop && !isRemoteClient() && getClientContext().client_platform === "windows";
+  const hideCageChrome = originalHome || originalWindow;
   const surface = desktopOpen ? desktopApp : browserShown ? "browser" : "";
   const changeDesktopSplit = (app, split) => {
     setDesktopSplit(split);
@@ -2797,7 +2834,7 @@ function App() {
       focused={focused} split={pairedDesktop && desktopSplit} jobs={jobs}
       remoteRef={chatgptRemote} onStatus={notify} onFallback={(text, message) => setTransfer({ text, message, desktop: true })}
       onConfirm={confirm} onDetails={() => setDetails(true)}
-      onUseFirefox={pairedDesktop ? () => changeDesktopSplit("firefox", false) : undefined}
+      onUseFirefox={pairedDesktop ? () => originalWindow ? showDesktop("firefox") : changeDesktopSplit("firefox", false) : undefined}
       sidebarCollapsed={sidebarCollapsed} onExpand={expandDesktopSidebar}
     />;
   };
@@ -2805,12 +2842,12 @@ function App() {
   return (
     <SafetyChecklistContext.Provider value={() => setSafetyOpen(true)}>
     <EnvironmentRestartContext.Provider value={running && !busy && !startRequest ? restartEnvironment : null}>
-    <div className={`app ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+    <div className={`app ${sidebarCollapsed || hideCageChrome ? "sidebar-collapsed" : ""}`}>
       <div
         className="workbench-shell"
         inert={settingsOpen || undefined}
       >
-        {!sidebarCollapsed && (
+        {!sidebarCollapsed && !hideCageChrome && (
           <SessionListView store={sessionList}>{(list) => <WorkspaceSidebar
             onAccounts={() => { if (!isAccountsPage) openAgentAccounts(); }}
             accountsOpen={isAccountsPage}
@@ -2886,7 +2923,7 @@ function App() {
           />}</SessionListView>
         )}
         <div className="workbench-main">
-          {pairedDesktop && running && !managementPage && !storageRecovery && !(windowsDesktopHome && showHome) && <DeveloperToolbar
+          {pairedDesktop && running && !managementPage && !storageRecovery && !hideCageChrome && !(windowsDesktopHome && showHome) && <DeveloperToolbar
             workspace={contentWorkspace} projects={projects} groups={groups} disabled={busy || !status.ready || Boolean(connectionError)}
             terminalDisabled={busy || Boolean(connectionError)}
             editorAvailable={editorAvailable} active={current?.kind === "editor" && !desktopOpen && !showHome ? "files" : surface}
@@ -2910,7 +2947,7 @@ function App() {
             {browserAvailable && <button disabled={!status.ready || busy} onClick={() => openBrowser()}>打开浏览器</button>}
             <button disabled={!status.ready || busy} onClick={() => createTerminal(status.workspace || "", "shell").catch(e => notify(e.message))}>打开 PowerShell</button>
           </div>}
-          {browserAvailable && browserError && running && !connectionError && <div className="connection-banner" role="status">
+          {browserAvailable && browserError && running && !connectionError && !hideCageChrome && <div className="connection-banner" role="status">
             <span>客机浏览器暂时无法连接。{browserError}</span>
             <button onClick={() => refreshStatus.current?.()}>重试</button>
           </div>}
@@ -2974,6 +3011,8 @@ function App() {
             <Panel id="desktop-stage" hidden={!desktopOpen} defaultSize="65%" minSize="25%">
             {!storageRecovery && debianDesktop && (desktopOpen || desktopMounted) && (pairedDesktop ? <DesktopWorkspace
               active={desktopApp} visible={desktopOpen} onSelect={app => showDesktop(app)}
+              compact={originalWindow} onTools={() => switchHomeMode(true)}
+              compactControls={originalWindow && <AudioControls audio={audio} microphone={microphone} />}
               externalFocus={dockOpen && desktopTerminalFocused}
               split={desktopSplit} onSplit={changeDesktopSplit}
               onBrowser={browserAvailable ? openBrowser : undefined}
@@ -3193,6 +3232,10 @@ function App() {
                 onNewTerminal={newTerminal}
                 onNewTerminalHere={newTerminalHere}
                 onDesktopEntry={windowsDesktopHome ? openDesktopHomeEntry : undefined}
+                originalHome={originalHome}
+                onOpenOriginal={windowsDesktopHome ? () => void requestWork({ original: true }) : undefined}
+                onCageTools={windowsDesktopHome ? () => switchHomeMode(true) : undefined}
+                onCodexHome={windowsDesktopHome ? () => switchHomeMode(false) : undefined}
                 selectedProject={workspace}
                 onContinueWork={continueProjectWork}
                 openingWork={Boolean(continuingWork)}
@@ -3211,7 +3254,7 @@ function App() {
             </Panel>
             </Group>
           </main>
-          <footer className="status-bar">
+          {!hideCageChrome && <footer className="status-bar">
             {sidebarCollapsed && <AppUpdateButton updates={appUpdates} />}
             <NetworkStatusButton network={network} running={running} healthy={status.ready && network.mode === "open"}
               canRecheck={Boolean(status.ready && status.safety?.gate && !busy)} onRechecked={() => refreshStatus.current?.()}
@@ -3277,7 +3320,7 @@ function App() {
               <Power size={12} />
               <span className="status-label">停止环境</span>
             </button>
-          </footer>
+          </footer>}
         </div>
       </div>
       <BrowserUploads requests={status.ready ? browser.uploads : []} onStatus={notify} />

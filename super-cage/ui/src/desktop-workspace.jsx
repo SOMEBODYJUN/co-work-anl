@@ -150,7 +150,7 @@ function useDesktopPanels(host, enabled, onFocusActive, onReleaseKeys) {
   return { group, separator, stacked, minSize: String(min * 100) + "%" };
 }
 
-export function DesktopWorkspace({ active, visible = true, externalFocus = false, split, onSplit, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
+export function DesktopWorkspace({ active, visible = true, externalFocus = false, split, compact = false, onTools, compactControls, onSplit, onSelect, onBrowser, onFocusActive, onReleaseKeys, sidebarCollapsed, onExpand, fallback, children }) {
   const [visited, setVisited] = useState(() => new Set([active]));
   const [commands, setCommands] = useState(null);
   const [gptCommands, setGPTCommands] = useState(null);
@@ -207,7 +207,7 @@ export function DesktopWorkspace({ active, visible = true, externalFocus = false
   };
 
   const focusTabs = (event) => {
-    if (event.code !== "F6" || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey ||
+    if (compact || event.code !== "F6" || !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey ||
       event.nativeEvent.isComposing || !event.target.closest(".remote-view")) return;
     event.preventDefault();
     event.stopPropagation();
@@ -226,7 +226,11 @@ export function DesktopWorkspace({ active, visible = true, externalFocus = false
   };
   return <div className="desktop-workspace" hidden={!visible} ref={host} onKeyDownCapture={focusTabs}
     data-split={split} data-stacked={panels.stacked}>
-    {!split && <header className="chrome desktop-workspace-bar" onDoubleClick={event => toggleFromTitleBar(event, active)}>
+    {compact ? <header className="chrome desktop-workspace-bar desktop-compact-bar" aria-label="Cage 辅助工具">
+      {active === "firefox" && <button type="button" onClick={() => onSelect("chatgpt")}><Monitor size={15} />返回 Codex</button>}
+      <button type="button" onClick={onTools}>Cage 工具</button>
+      <div className="desktop-workspace-commands" ref={setCommands}>{compactControls}</div>
+    </header> : !split && <header className="chrome desktop-workspace-bar" onDoubleClick={event => toggleFromTitleBar(event, active)}>
       {expand}
       <div className="desktop-workspace-tabs" role="tablist" aria-label="桌面应用" title="双击空白处恢复并排显示" onKeyDown={switchWithKeyboard}>
         {apps.map(({ id, name, Icon }) => <button key={id} id={`desktop-tab-${id}`} type="button" role="tab"
@@ -272,8 +276,8 @@ export function DesktopWorkspace({ active, visible = true, externalFocus = false
         return <React.Fragment key={id}>
           {!first && panels.separator}
           <Panel id={id} hidden={!shown} minSize={panels.minSize} style={{ display: "flex", overflow: "hidden" }}>
-            <div id={`desktop-panel-${id}`} className="desktop-app-panel" role={split ? "group" : "tabpanel"}
-              aria-labelledby={`desktop-tab-${id}`} hidden={!shown} data-focused={focused}
+            <div id={`desktop-panel-${id}`} className="desktop-app-panel" role={split || compact ? "group" : "tabpanel"}
+              aria-label={compact ? name : undefined} aria-labelledby={compact ? undefined : `desktop-tab-${id}`} hidden={!shown} data-focused={focused}
               onPointerDownCapture={activate} onFocusCapture={activate}
               onDragOverCapture={acceptDrop} onDropCapture={acceptDrop}>
               {split && <header className="chrome desktop-workspace-bar" onDoubleClick={event => toggleFromTitleBar(event, id)}>
