@@ -241,3 +241,9 @@ C271另用同目录rail_verify.py，seed271、Fraction与Decimal80；1035真实�
 ## C520：局部距离增量的精确二次域复算
 
 [dd_local_excess/README.md](code/dd_local_excess/README.md)给标准库命令及范围。Fraction 与精确有序 Q(√2) 反算三维圆例旋转、原图锚积和真残差平方、DD2 中支、4,533 个局部比较点及应当拒绝的远点；80 个非周期余弦递推另核。环境、计数及脚本 SHA256 在 results.json。全部完整纤维、原前提包含、留域、收敛与无限时间由规范正文证明，有限样本不代替全称。
+
+## C548–C550：有限记忆、真实四方向ADMM与有理证书
+
+[复算入口](code/multidimensional_mdph/README.md)登记四个扩展验证器。[unified_calculus/verify.py](code/multidimensional_mdph/unified_calculus/verify.py)用SymPy精确核多滞后势、预测/含误差Halpern、原生PDHG、Schur–Cohn及离散Lyapunov无限和；其[四列输入](code/multidimensional_mdph/unified_calculus/lag4.json)与[证书](code/multidimensional_mdph/unified_calculus/lag4.certificate.json)还可由标准库验证−3001/2400最优距离势差。[pressure_test/verify.py](code/multidimensional_mdph/pressure_test/verify.py)核有符号频率极值、谱因子及中心化非负势。[four_dimensional/verify.py](code/multidimensional_mdph/four_dimensional/verify.py)核16顶点、32三维面顶点、三坐标过程边际、共同rank4／rank≤3、固定SPD障碍及42组原始prox/KKT回代和等参全局端点。
+
+[certifier](code/multidimensional_mdph/certifier/README.md)仅对给定有限几何搜索LP候选，再精确验证原始/对偶、Farkas或无界射线；verify不依赖优化器。测试含15个非法/篡改拒绝、二进制float拒绝及十进制词法保全。K的全窗有效性和真实算子图必须另证。实际执行版本、命令与输出见[本轮记录](runs/RUN-20261227-multidimensional-mdph/artifacts/extension_checks.json)。

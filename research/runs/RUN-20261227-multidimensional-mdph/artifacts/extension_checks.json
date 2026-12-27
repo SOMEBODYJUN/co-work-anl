@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-27",
+  "base_commit": "4d06e3b9f615e1d513bb04626743d575ef9e7732",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "packages": {
+    "sympy": "1.14.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "checks": [
+    {
+      "command": [
+        "python",
+        "research/code/multidimensional_mdph/unified_calculus/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "m=1 B=0 T=0 rank(W)=1 identity=exact\nm=1 B=1/3 T=1 rank(W)=2 identity=exact\nm=2 B=25/77 T=907/676 rank(W)=3 identity=exact\nm=3 B=13/60 T=1549/2209 rank(W)=4 identity=exact\nm=3 B=47/180 T=1 rank(W)=4 identity=exact\nm=5 B=223/880 T=227483/143883 rank(W)=4 identity=exact\nEG+, OGDA+, Halpern quadratic balances=exact\nPDHG nu=1/10 omega=1/20 infinite sum/bound=0.884822002828\nPDHG nu=1/10 omega=1/100 infinite sum/bound=0.979048190443\nPDHG nu=1/10 omega=1/1000 infinite sum/bound=0.997967885183\nPDHG nu=1/5 omega=1/1000 exterior root=certified\nPDHG nu=0 omega=1/1000 stable fixed problem at class boundary\n4D PPA physical LP witness: exact distance balance=-3001/2400\n",
+      "stderr": "",
+      "source_sha256": {
+        "research/code/multidimensional_mdph/unified_calculus/verify.py": "66edfce273f523effce2494f2c9de8536de882456526a5adef0769b59e6c085d"
+      }
+    },
+    {
+      "command": [
+        "python",
+        "research/code/multidimensional_mdph/pressure_test/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Python 3.12.16 SymPy 1.14.0\nT = 1/9 + 2*sqrt(7)/9 | maximizing cos = 3/4 - sqrt(7)/4\nFR and telescoping identities exact | det(P) < 0 | centered det = 1/48\nTwo-node slope = 1 | chosen anchors [0,2] | all anchors (0,2)\n",
+      "stderr": "",
+      "source_sha256": {
+        "research/code/multidimensional_mdph/pressure_test/verify.py": "d7915fa2b2de0bf27d7cbe08b0993bc329ecd57b361fdc280934b445a9238e6b"
+      }
+    },
+    {
+      "command": [
+        "python",
+        "research/code/multidimensional_mdph/four_dimensional/verify.py"
+      ],
+      "exit_code": 0,
+      "stdout": "16 vertices, delta=7/25, singular = 6\n32 triple sections, delta=3/10, max product = 15577/14560\nfour triple marginals identical, odd product = 391/364\nbad limiting ratios = 43/42 305/301\ntangent Gram ranks = 3 4\nconstant SPD test = (-3/8, 27/56) lower/upper = 36/49 9/14\nsimplex exact rank gap > 1/10000 vs allowed < 1/12500\nfourth vertex discarded off-diagonal = 781499288183113467/2212656250000000000\nexact original proximal and KKT checks = 42\nscalar endpoint 1/2, r=2*sqrt(5) in mean subspace: r_next = 0\n",
+      "stderr": "",
+      "source_sha256": {
+        "research/code/multidimensional_mdph/four_dimensional/verify.py": "4bcd9f6447406eb35031d250fd24c9826dc350f11b5d899a2e9560a511ec6e78"
+      }
+    },
+    {
+      "command": [
+        "python",
+        "research/code/multidimensional_mdph/certifier/check.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"checks\": [\n    {\n      \"case\": \"simplex_2d\",\n      \"verified\": true,\n      \"kind\": \"finite_bound\",\n      \"upper\": \"5/18\",\n      \"exact_lp_optimum\": true\n    },\n    {\n      \"case\": \"simplex_3d\",\n      \"verified\": true,\n      \"kind\": \"finite_bound\",\n      \"upper\": \"51/160\",\n      \"exact_lp_optimum\": true\n    },\n    {\n      \"case\": \"simplex_4d\",\n      \"verified\": true,\n      \"kind\": \"finite_bound\",\n      \"upper\": \"46/125\",\n      \"exact_lp_optimum\": true\n    },\n    {\n      \"case\": \"slope_bound\",\n      \"verified\": true,\n      \"kind\": \"finite_bound\",\n      \"upper\": \"5/2\",\n      \"exact_lp_optimum\": true\n    },\n    {\n      \"case\": \"unbounded\",\n      \"verified\": true,\n      \"kind\": \"unbounded\",\n      \"scope\": \"Unbounded finite geometry model; no algorithmic impossibility is implied\"\n    },\n    {\n      \"case\": \"infeasible\",\n      \"verified\": true,\n      \"kind\": \"infeasible\"\n    }\n  ],\n  \"tamper_rejections\": 15,\n  \"binary_float_input_rejected\": true,\n  \"decimal_tokens_preserved\": true,\n  \"standard_library_verifier\": true\n}\n",
+      "stderr": "",
+      "source_sha256": {
+        "research/code/multidimensional_mdph/certifier/check.py": "6265d1e859c3c1ecdc3429722610d854fcd656e667d5d747d15a315fd8cda2e3"
+      }
+    },
+    {
+      "command": [
+        "python",
+        "-S",
+        "research/code/multidimensional_mdph/certifier/mdph_certify.py",
+        "verify",
+        "research/code/multidimensional_mdph/unified_calculus/lag4.json",
+        "research/code/multidimensional_mdph/unified_calculus/lag4.certificate.json"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"verified\": true,\n  \"kind\": \"finite_bound\",\n  \"upper\": \"-3001/2400\",\n  \"exact_lp_optimum\": true\n}\n",
+      "stderr": "",
+      "source_sha256": {
+        "research/code/multidimensional_mdph/certifier/mdph_certify.py": "8115c9303c007d41d83ba993fbd1149e9177b234264b9cace251166f2c7d0e32",
+        "research/code/multidimensional_mdph/unified_calculus/lag4.json": "b6fa8205f20bee80de03e67503fb273499063f41b76b7ceca4c571ec05d968b1",
+        "research/code/multidimensional_mdph/unified_calculus/lag4.certificate.json": "82da41fc4edf1b5da9fcf4620d754aee137ef0cfeb371572192c602d3bc37421"
+      }
+    }
+  ],
+  "scope": "Finite symbolic/instance verification. Common-window, all-time, and probability statements are proved analytically; no random sampling is used. SciPy proposes LP candidates; exact rational witnesses are checked independently."
+}

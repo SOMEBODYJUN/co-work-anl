@@ -6204,6 +6204,24 @@
       "label": "C547 三算子相关松弛与非连通步长窗",
       "file": "topics/multidimensional_mdph/three_operator.md#three-operator-profile",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-FINITE-MEMORY",
+      "label": "C548 任意滞后、临界阶与原生PDHG",
+      "file": "topics/multidimensional_mdph/finite_memory.md#lags",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-SIGNED-MEMORY",
+      "label": "C549 有符号频率门与固定递推最优常数",
+      "file": "topics/multidimensional_mdph/signed_memory.md#signed",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-FOUR-BLOCK-ADMM",
+      "label": "C550 真四方向ADMM与同三重边际分离",
+      "file": "topics/multidimensional_mdph/four_block_admm.md#admm-four",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -16110,6 +16128,42 @@
       "output": "MDPH-THREE-OPERATOR",
       "relation": "conditional",
       "scope": "C547-v1：明确非凸非交换原生DY及真三块松弛，局部全环严格门0≺symΛ(I+bJ)≺2I，立方锐半径.30694；同边际异相关路径一收一离管。内步长同原变量尺度有两段局部窗，原prox和原变量恢复均证。不是一般PDHG/ADMM或胜过任意方向一维的结果。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E862",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH",
+        "MDPH-SIMPLEX-TRANSPORT"
+      ],
+      "output": "MDPH-FINITE-MEMORY",
+      "relation": "conditional",
+      "scope": "C548-v1：非负有限滞后B=Σiβi<1，同旧点最近锚与conv{0,−ei,h}矩阵曲率。显式非负势给ΔE≤−(a−T)||G||²−trWK；常历史平方和系数(1−B)/(a−T)锐。正惯性临界固定锚最佳平方残差O(N^-1/2)，PPA及凸双线性PDHG跨问题同阶。两原prox/白化/真残差明确；一般弱凸不提供图锚条件。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E863",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH"
+      ],
+      "output": "MDPH-SIGNED-MEMORY",
+      "relation": "conditional",
+      "scope": "C549-v1：实有符号历史、1−B(z)闭单位盘无零，固定算法常历史和单零锚闭图。频率T确定最小统一平方和及最佳迭代系数c/(a−T)，a≤T无统一O(1/N)常数。下界为完整预解三维图，非跨算法oracle下界；非单点最近锚在ξ，不可直接换成当前x。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E864",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH",
+        "MDPH-SIMPLEX-TRANSPORT",
+        "MDPH-CURVATURE-OBSTRUCTION"
+      ],
+      "output": "MDPH-FOUR-BLOCK-ADMM",
+      "relation": "conditional",
+      "scope": "C550-v1：原生两变量非凸ADMM四组约束坐标松弛，两prox全域唯一，真实KKT残差与图恢复。模型局部LMI及盒锐半径7/25；任意三坐标全过程同律可一收一离管。共同rank4证书限非共线角域，全环共线可K=0。全局等参驻点门≤1/2与局部门<3/2分开。",
       "status": "derived-checked"
     }
   ]

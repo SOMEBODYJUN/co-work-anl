@@ -1090,3 +1090,19 @@ LT1/LT2 已有普通 Minty、正星余强制、唯一零点变体和随机任意
 | [Alcantara–Lee–Takeda，2025-03-21，Remark3.6(3.37)、Prop3.15、Thm3.18](https://optimization-online.org/wp-content/uploads/2024/06/splitting.pdf) | 同顺序所需全局步长α<1/(Lf+Lh)≤1/2不覆盖本例α=1；本库为全环局部结论，量词不同，不声称全球严格包含。 |
 
 本轮真正分离的是同一算法／实际Gram／真实最近锚数据下的固定信息证书，以及明确原始非凸DY模型的多参数局部窗。任意方向1D、直接法向线性化、变度量EG及经典局部稳定性均未被排除；相关矩阵和按实现积分本身不单列原创。原始映射、证明和复核定位见 [Paper #3正文](topics/multidimensional_mdph/README.md)及 [RUN报告](runs/RUN-20261227-multidimensional-mdph/BOARD.md)。
+
+<a id="lit-multidimensional-extension"></a>
+## 多维MDPH：有限记忆、四参数与证明压缩的先例边界
+
+[C548原文逐式映射](topics/multidimensional_mdph/finite_memory.md#sources)和[C550模型对照](topics/multidimensional_mdph/four_block_admm.md#admm-four)记录各源版本及假设；以下为结论定位，不是全球优先认证。
+
+| 一手来源 | 已有内容与本轮精确比较 |
+| --- | --- |
+| Taylor–Hendrickx–Glineur 1512.07516v4，Prop2.6、Def2.11、Thm3.3(7)；Bousselmi等2302.08781v3，Thm3.1、4.8；Lessard等1408.3595v7，Thm4(3.11) | 有限凸插值、Gram/PEP与多IQC组合已有。M2的线性凸插值约束可直接变量替换；额外距离工作是固定余维一真紧集／择锚实现。不能把自动LP/SDP本身认作新方法。 |
+| Böhm 2201.12247v3，AppendixA.1 TheoremA.1(11)与(9)–(16) | C548保全部参数，已用Lipschitz支付及一平方恢复原均方界，省重复交叉估计；原参数区间非新。原WM锚在合法参数下的零点性由压缩方程补证。 |
+| Chan–Ma–Yang，Optimization Online4533，Alg10、Thm3.3(3.11)；Maulén等2210.03791v4，(17)–(18)、(29) | 原生单惯性PDHG与准非扩张惯性门已有。常历史同修正尺度下，本轮的最优平方和常数给出更小显式最佳迭代上界；临界点与非负多滞后另证。未重做全部变参数定理。 |
+| Iyiola–Shehu 2207.09668v1，(16)–(17)、Alg1/4、Thm3.2/3.4；Evens等2312.06540v3，Thm2.1、Lemma3.2 | 二滞后近端与PDHG、非单调预条件桥已有。C549的有符号频率门与同一递推参数例另证，不把白化本身认作创新，也不把单锚闭图最佳迭代下界移入原生PDHG。 |
+| Alacaoglu–Kim–Wright 2402.05071v3，Lemma2.5、(A.3)–(A.10) | 同误差假设、同精确预解残差，C548恒等式合并交叉项并保留更小有限步扣减。原FBF实现、误差日程和总调用成本不由此替代。 |
+| Boyd等§3.4.2–3.4.3；Themelis–Patrinos 1709.05747v4 Thm4.1/4.3/4.4；Simões2112.03790v1 ThmIII.3 | 标量／矩阵松弛及非凸DRS–ADMM连接已有。C550两原prox不改罚项；指定模型全局端点≤1/2、局部<3/2、四参数盒7/25和同三重过程边际分离另证。非扩张固定集凸性与矩阵变化条件不满足，未排除全部局部谱法。 |
+
+Dong等MiKM（2019）与Combettes–Glaudin仿射轨道近例的完整参数比较未完成。当前不能宣称所有多步或所有固定点先例均不覆盖本轮结果。方法正确性、可压缩性、指定同假设定量改进与全球首次性分别登记。

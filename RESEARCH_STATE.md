@@ -2,11 +2,11 @@
 
 ## 当前唯一首要主线：Paper #3 多维／k-单纯形MDPH（2026-12-27）
 
-**当前写作断点。** 作者已授权先将成果写文章入库并标记。[第三篇唯一当前中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已保存，规范数学身份仍为C544–C547；[稿件状态与范围](research/manuscripts/multidimensional_mdph/README.md)保存写作检查与待补义务。任意k主式已具备，具体算法按其独立物理方向及历史状态嵌入；k不表示算法数量，也不等于环境维数。第二篇Weak Minty已保存[最终研究答复](research/runs/RUN-20261226-weak-minty-acceleration/DECISION.md)，整篇尚未成稿；[论文编号表](research/manuscripts/PAPER_INDEX.md)分开登记，不把另一对话未收到的答复当已取得。
+**当前断点：四维与有限记忆扩展已完成。** 作者继续要求把框架做成能证明、能出界的工具。新增[C548任意非负滞后与原生PDHG](research/topics/multidimensional_mdph/finite_memory.md#lags)、[C549有符号频率门](research/topics/multidimensional_mdph/signed_memory.md#signed)、[C550四坐标松弛ADMM](research/topics/multidimensional_mdph/four_block_admm.md#admm-four)，与原C544–C547接续。四维由三滞后及真正四参数模型分别实现，不再标为未试做。任意m主式、锐平方和、正惯性临界阶、同三重边际路径分离以及原始prox/真残差均有完整证明和交叉重构。[第三篇唯一当前稿](research/manuscripts/multidimensional_mdph/main_zh.md)已同步扩展；[Gemini复核入口](research/manuscripts/multidimensional_mdph/GEMINI_HANDOFF.md)说明精确范围和可执行材料。第二篇不续。
 
 作者已切换任务。当前 [规范主题](research/topics/multidimensional_mdph/README.md)、[SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列历史队列。C544–C547 已完成独立重构：单纯形／流量与精确距离插值LP、满维曲率刚性、四算法二维共同模板及球面惯性分离、原生非凸DY的相关松弛和非连通真实步长窗。四个验证器已由主代理运行，数学全称结论由解析证明承担。
 
-**价值与未闭边界。** 完整矩阵相对固定轴／同列对角或一个共同rank1有严格收益；任意方向的一维最优弦信息可逐项支配。惯性例只在给定开初态锥验证当前旧点最近锚条件，不是原固定零锚WMVI全类的新阈值。DY结论限原始模型的局部全环，未建立一般PDHG／ADMM三维定理或排除全部局部谱方法。下一步聚焦一手先例完整比较、自然模型中矩阵证书的取得、把当前统一变成可实施选参，不能将多维表示本身认作全球新理论。
+**价值与未闭边界。** [同假设逐篇比较](research/topics/multidimensional_mdph/finite_memory.md#sources)区分OGDA+/Halpern的实质推导压缩、惯性PDHG定量界与CEG+本已很短的原证明。完整矩阵相对固定轴／共同秩受限证书严格有用，任意方向最优1D信息仍可逐弦恢复。signed最佳迭代最优性只在固定递推单锚闭图类，不是全算法oracle下界；ADMM正定K限非共线角域，局部与全局门分开。已给条件明确的非凸PDHG通式，未声称任意弱凸模型自动满足锚条件。MiKM等近例全文参数比较、自然模型在线取得K和一般多块分裂仍需后续处理。
 
 Weak Minty的C543-v2/C542、内禀几何、DD等成果保留，当前不续旧任务或启动旧文成稿。下列研究状态是保留断点，由Paper #3优先级覆盖。
 

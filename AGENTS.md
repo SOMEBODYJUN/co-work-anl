@@ -6,6 +6,8 @@
 
 **作者后续写作授权。** 当前已进入先写文章并保存的阶段；[Paper #3唯一当前中文初稿](research/manuscripts/multidimensional_mdph/main_zh.md)与[两篇编号状态](research/manuscripts/PAPER_INDEX.md)为写作入口。保存稿件不自动提高数学Claim状态，不宣告大一统或投稿完成。后续修改沿同一稿继续，不新增重复章稿；初稿内不填未知作者元数据。此授权允许第三篇成稿保存，旧Weak Minty整篇仍按当前指定范围衔接。
 
+**作者继续研究后的断点。** 四维和任意有限记忆已接续完成[C548–C550](research/topics/multidimensional_mdph/README.md)：非负/有符号多滞后、原生PDHG、两变量ADMM四组坐标松弛、同三重边际路径分离与有理有限证书器。当前稿已扩展，读[Gemini复核入口](research/manuscripts/multidimensional_mdph/GEMINI_HANDOFF.md)及RESEARCH_STATE后继续，不能回到“只已成稿、四维未做”的旧断点。下一工作以具体复核发现、近例全文比较或自然模型在线证书为准，不因任意k定义成立就宣称所有算法统一完毕。
+
 此前 [基础三目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)及 [Weak Minty C543-v2/C542](research/topics/weak_minty_complexity/README.md)、[内禀几何](research/topics/intrinsic_monotonization/README.md)、DD与成像成果保留。它们当前作为可引用资产，不继续旧研究任务，也不启动LaTeX成稿。欧氏双步长共轭A1/A2/A5、TP4及四维共振分支继续停止。新目标的全局价值与新颖性由实际结果和一手比较决定，不把作者愿景当作已证事实。
 
 ## 探索性 BOSS 研究工作室
