@@ -4792,7 +4792,7 @@
 
 - **Status**：`derived-checked`。构造/反驳席独立得到全域链，交叉复核唯一零点、全局 Lipschitz、光滑上确界和移位谱；两席重构 U2 修正势的非负性与下降，四条符号恒等式余项为零。
 - **Exact Statement / Evidence**：[完整定义、算法与证明](research/topics/weak_minty_complexity/explicit_phase.md#wm-span-phase)。L,R>0，τ=−ρL≥0，全域 L-Lipschitz F，有 WMVI 零锚 x*、初值距≤R。N≥1 次精确点查询，自适应确定性线性跨度算法，查询后可返回整个已有跨度中任意未查询点，维数允许随 N 增长。minimax 真平方残差 M_N 在 τ<1 时介于 L²R²/[4(N+1)] 与 L²R² min{1,27/[4(1−τ)²N]}；τ≥1 时精确等于 L²R²。有限预算 τ≥cos(π/(N+1)) 同样平台。固定 τ<1 的阶为 Θτ(1/N)，故不存在全类 O(N⁻ᵖ)、p>1。
-- **Dependencies / Scope**：单调用 OGDA+ 的含负项势在合法查询约束下可配方为非负；原递推最后查询不由均值界自动获得同速率。最好/末次已查点下界用 d=N，额外跨度输出用 d=N+1。困难例甚至满足 <F(x),x−x*>≥||F(x)||²/L、唯一零点，光滑类用上确界极限。下界对随机跨度系数逐路径成立，不是任意点随机模型结果。临界参数与 N 的联合精确常数、最弱加速几何未解。方法与基本上界有 Böhm/ICLR 2025 先例；外部首次性未确认。
+- **Dependencies / Scope**：单调用 OGDA+ 的含负项势在合法查询约束下可配方为非负；原递推最后查询不由均值界自动获得同速率。最好/末次已查点下界用 d=N，额外跨度输出用 d=N+1。困难例甚至满足 <F(x),x−x*>≥||F(x)||²/L、唯一零点，光滑类用上确界极限。下界对随机跨度系数逐路径成立，不是任意点随机模型结果。临界参数与 N 的联合阶由 C543 进一步闭合，锐常数及最弱加速几何仍未解。方法与基本上界有 Böhm/ICLR 2025 先例；外部首次性未确认。
 
 <a id="c542"></a>
 ## C542-v1 · Weak Minty 精确预解的步长预算复杂度与实现代价
@@ -4801,3 +4801,10 @@
 - **Exact Statement / Evidence**：[完整证明](research/topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget)。同 L,R,τ 类，τ<1，至多 N 次确定性混合精确点查询/完整 J_{λF} 查询，步长平方和≤B≥0。最坏最佳真平方残差阶为 Θτ(R²/(B+N/L²))。下界 R²/[(√B+π√N/(2L))²+hπ²/(4L²)]，h=0 只查询输出、h=1 还含任意额外输出，对任意点确定性算法有效，维数≥2(N+h)；跨度算法只需维数 N+h。全局 Minty 困难族每个正步长预解均全域唯一；光滑类经上确界得到同下界。
 - **Algorithmic Consequences**：固定 λ=Λ>−ρ 的最佳查询平方残差仍为 Θ(1/N)（覆盖为前提）。无界精确步长下，一次 λ=−ρ+R/ε 即保证每一输出 ||F||≤ε；τ<1 自动有覆盖。若 BL²/N→∞，归一化 minimax B·residual²/R²→1。保证大步端点误差≤αR 的点查询实现，α≥0，必要 N+1≥4[1+(λL)²]/[π²(1+α)²]，即 Ω((λL)²) 次。
 - **Scope**：调用数与步长资源分别计，完整预解返回任意一支。τ<1 时全域 Lipschitz 类任意步长覆盖；τ≥1 且 λ>−ρ 时需锚点可微来保证统一覆盖，一般 Lipschitz 类可失败。不是任意点随机算法下界、固定维数定理、一般多值包含或大步实现的充分算法。标准 PPA 展开与无界步长单次估计已有机制；整组预算分类的外部优先性未确认。
+
+<a id="c543"></a>
+## C543-v1 · Weak Minty 临界参数与点查询的联合 minimax 阶
+
+- **Status**：`derived-checked`。反驳席及主代理独立重构完整下界：有理圆弧、Blaschke 消极点、有限实凸包、矩消失、加权全域 Lipschitz、逐块 WMVI、跨度延迟、任意历史系数及额外未查输出。上界公开点值源与独立三项恒等式、投影降距、整数预算均已核。
+- **Exact Statement / Evidence**：[完整定理与证明](research/topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)。L,R>0，δ=1−τ∈(0,1]，N≥1；全域 L-Lipschitz、未知 WMVI 零锚初距≤R、精确点查询、自适应确定性线性跨度及额外跨度输出，维数可增长。minimax 平方残差介于 L²R²/[2500²(1+64δN)] 与 L²R² min{1,18761/(δN)}，故统一阶 Θ(L²R²/(1+δN))。过渡预算 δ⁻¹，长预算幂次 p=1；常数非锐。
+- **Dependencies / Scope**：δ≥1/64 下界调用 C541 的全域链；小 δ 用全域唯一零点非线性门控块。LongTails 固定提交 6dca893 的公开点值 Halpern 分块支给上界，非本库新算法。m≤24 的八组 Gaussian-rational 见证与9,408对精确双点检查、三个符号恒等式已由主代理复算；全称由正文证明承担。未导入光滑子类、固定维数、一般随机任意点模型或完整预解模型。最近先例和区别见 [对比表](research/topics/weak_minty_complexity/prior_comparison.md#wm-prior-comparison)，全球优先性仍未认证。

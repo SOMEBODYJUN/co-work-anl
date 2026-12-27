@@ -1063,8 +1063,10 @@ C533–C536 的数学支持与新颖性分开。[规范正文](topics/intrinsic_
 | Pethick–Mavrothalassitis–Cevher，ICLR 2025，[期刊会议原文](https://proceedings.iclr.cc/paper_files/paper/2025/file/7f44f98e5e70dea605d0c5baca231c58-Paper-Conference.pdf)，Table 1 脚注、Theorem 6.1、Corollary 6.3 | 全 τ<1 上 O(1/ε) 的实际 F 求值，其中 ε 是平方 tangent residual 容差；A=0 时为本文真残差。允许每个外步常数个、依 τ 的内部求值。§8 下界是 rPPA 的特定松弛更新，不能直接导入一般 minimax 门槛。C541 另有自足一调用记忆势证明。 |
 | Tran-Dinh–Nguyen-Trung，[arXiv:2501.04585v2](https://arxiv.org/html/2501.04585v2)，§2.1(a)、Theorem 4.1(i)(35) | 主要加速结论使用全点对 co-hypomonotonicity，所报 O(1/k) 是残差范数，平方即 O(1/k²)。其 p.7 所列 open question 是向 past-extragradient 等方法扩展，不能用作一般 WMVI 下界尚未建立的证明。 |
 
-[LongTails 公开结果页](https://k3nfalt.github.io/longtails/results/EuclideanWeakMintyLowerBound/)及[可见 Lean 定理入口](https://github.com/k3nfalt/longtails/blob/main/LongTails/Theorems/EuclideanWeakMintyLowerBound.lean)声明任意点随机查询/输出的期望残差范数下界 Ω(min{(LR/ε)²,d^{1/3}})，困难例可满足普通 Minty。入口调用 MintyChainLowerBound.exists_failure，题设 0≤τ≤1/20。本轮只读到入口、setup 和公开声明，未重跑 Lean 或完成核心证明、公理依赖核验；故记录为公开未认证先例，不作为 C541/C542 的证明前提。不能基于这些线索宣称首次解决世界开放问题。
+**固定先例已完成核验。** [精确对比表](topics/weak_minty_complexity/prior_comparison.md#wm-prior-comparison)列出 LongTails LT1–LT4、十一篇相邻原文及 GMRES 经典先例的假设、输出、维数、oracle 和步长。固定源码为 2026-12-25 提交 6dca8930d0e0a61bbcc6306d0057fef1ea514d0a，首次提交日期分别追溯至11月17日、21日、25日、26日。LT1–LT4 的58个递归仓内模块实际以指定 Lean 4.35.0-rc2 和固定 Mathlib 编译，十项公理依赖只列标准三项；没有声称整个项目或译文推论形式化。详细命令、输出、源码 SHA 和限制均在 [取证记录](runs/RUN-20261226-weak-minty-acceleration/artifacts/longtails-v2.json)。原“未取得核心、未跑内核”的状态已由本次证据更新。
 
-[C541 的全局截断链](topics/weak_minty_complexity/explicit_phase.md#wm-span-hard-chain)更强地保持单锚正不等式及唯一零点；[C542 的球面链](topics/weak_minty_complexity/resolvent_budget.md#wm-budget-chain)保持每个步长完整预解单值满定义，并量化步长平方预算。两者都在本文直接证明，不需要有限图 Lipschitz/WMVI 插值假设。固定参数的 minimax 阶、未闭的联合临界常数和外部优先性分别记录。
+LT1/LT2 已有普通 Minty、正星余强制、唯一零点变体和随机任意点下界。LT3 已有全 τ<1 的负残差记忆势；LT4 点值分支进一步给 O(L²R²/[(1−τ)N])。C541 的移位精确平台由 Duintjer Tebbens–Meurant–Sadok–Strakoš (2014) 命题10的 GMRES 完全停滞构造及谱换算直接得到，(12) 大步近似成本的二次阶也为点查询先例的推论。这些不再列作独立原创结论。
+
+本轮 [C543](topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)补出与LT4匹配的全域门控块下界；[C542](topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget)另需完整预解的三角单值满定义、按历史选饱和阈值、历史重放和平方预算结算。已核集合未给这两套完整定理。多项式/最大模/凸分离、球面遮蔽或一次大步各自均有先例，外部全球首次性未认证。
 
 补充的相邻基线：[Gorbunov–Loizou–Gidel，AISTATS 2022](https://proceedings.mlr.press/v151/gorbunov22a/gorbunov22a.pdf)，Definition 2.1、Theorem 2.1 已定义单锚 star-cocoercivity 并给 GD 的最佳/随机平方残差 O(1/K)。C541 困难链满足该已有条件；条件命名、GD 上界和锚定比两点条件弱均不作新颖性主张。

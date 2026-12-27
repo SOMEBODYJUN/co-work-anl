@@ -6163,6 +6163,12 @@
       "label": "C542 完整预解步长预算与实现代价",
       "file": "topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "WMVI-JOINT-MINIMAX",
+      "label": "C543 Weak Minty 临界参数联合 minimax 阶",
+      "file": "topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15998,6 +16004,18 @@
       "output": "WMVI-RESOLVENT-BUDGET",
       "relation": "conditional",
       "scope": "C542-v1：τ<1，确定性混合精确点/完整预解查询≤N，∑λ²≤B，最佳平方残差 minimax Θτ(R²/(B+N/L²))。球面困难族的全部预解全域唯一，任意点确定性下界维数≥2(N+h)，跨度只需N+h。大步近似需Ω((λL)²)点查询。覆盖、固定/增长步长与额外输出分别量化；未给随机或固定维结论。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E856",
+      "topic": "Weak Minty 加速极限与 oracle 相图",
+      "inputs": [
+        "D-WMVI-ORACLE",
+        "WMVI-SPAN-PHASE"
+      ],
+      "output": "WMVI-JOINT-MINIMAX",
+      "relation": "conditional",
+      "scope": "C543-v1：全域L-Lipschitz、未知WMVI零锚初距≤R，δ=1−τ∈(0,1]。N次精确点查询，自适应确定性跨度及额外输出，维数可增长。统一平方残差minimax Θ(L²R²/(1+δN))；下界1/[2500²(1+64δN)]，公开点值Halpern上界min{1,18761/(δN)}。仅阶最优，无锐常数、光滑或固定维数/任意点随机推广。",
       "status": "derived-checked"
     }
   ]

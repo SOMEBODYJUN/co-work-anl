@@ -217,3 +217,301 @@
 - [迁移席 v1](translator.md) 第 I–IV 节已另行复核。其 \(\tau<1\) 的同伦下界由 \(\lambda^2-2\lambda t\ge-t^2\) 给出。对 \(\lambda>t\)，\(\|u\|\le\|h\|+\lambda\|f\|\le(2\lambda-t)\|h\|/(\lambda-t)\)，足以排除另一锚原像，并在锚点可微时给非零局部度。不可微漏解例成立。旋转取等验证了固定松弛的边界。随预算放大步长须另计资源。球面递推中首列导数与余列正交，余列同乘首角正弦，故删末维后范数仍至多 1。逐坐标的预解方程左边斜率下界为 1（差商意义），满射且单值。第 \(i\) 步的第 \(i\) 个坐标至多 \(\lambda_i\delta\)，令后续权重全零，补充后续方向不改变任何既有回答。公用 \(\delta\) 仅依赖预给预算，方向约束在 \(d\ge2(N+h)\) 时均可满足。由此核得固定步长阶、可增长步长的单次保证及 \(B=0\) 的 \(4/\pi^2\) 下界。后者常数优于 WM-L1，截断变体另具有唯一零点和更强的锚点条件。
 
 下一复核重点为 \(\tau\uparrow1\) 的统一上、下界间隙以及 WM-U2 与后续同类方法的精确比较。这里未宣称任何全球首创性。
+
+<a id="wm-joint-upper-v2"></a>
+
+## 联合上界与一步记忆法的限制
+
+沿用 (1) 前的问题、零点和归一化，记 \(\delta=1-\tau\in(0,1]\)。在 \(N\) 次确定性跨度查询中，最佳已查点满足如下可达上界，因而同一上界也适用于允许额外跨度输出的 minimax 值。
+\[
+ \boxed{\ \min_{j<N}\|F(x^j)\|^2
+ \le L^2R^2\min\left\{1,\frac{18761}{\delta N}\right\}.\ } \tag{5}
+\]
+这里 \(x^j\) 指下述分块算法的全部已查点。若要求最后一次查询也达到保证，\(N\ge2\) 时保留一次调用重查前 \(N-1\) 次中的最佳点，(5) 以 \(N-1\) 代 \(N\)。\(N=1\) 查初点。下文给出更直接的取整界与另一个适用于指定容差的停止规则。
+
+**先例与范围。** (5) 是 [LongTails 固定版本](https://github.com/k3nfalt/longtails/tree/6dca8930d0e0a61bbcc6306d0057fef1ea514d0a/LongTails) 中点值分支的直接推论。具体为 Algorithms/FullRangeWeakMintyHalpern.lean 的 values，Proofs/FullRangeWeakMintyHalpernResidual.lean 的 energy_step、relative_error，Geometry 同系列文件的 moderate、large、project_progress，Execution 的 block、certified、value_accurate 及 Budget 的 value_margin_bound。原文 \(\rho_{\rm LT}=2\tau/L\)，故 \(1-\rho_{\rm LT}L/2=\delta\)。顶层 Theorems 的混合结果使用二阶模型。所取子引理 value_accurate（Execution 第 128 行起）仅要求 Lipschitz、锚点不等式、初距与参数范围。其辅助通道可令 \(J\equiv0\)，算法只用第一通道，既不接收导数，也不使用 \(x_*\)。假设 \(F(x_*)=0\) 在 (5) 只用于平凡上界。对上述两个点值分支及其递归导入的仓库文件作源码检查，未发现额外公理声明或未证占位。未在本机运行 Lean 内核或打印公理依赖。下面独立重构实数算术中的证明。
+
+### 每块算法与相对误差
+
+置 \(t=\delta^{1/4}\)，\(K=\lceil 2+32/\sqrt\delta\rceil\)，\(B=2K+3\)。给定中心 \(c\)，从 \(p_0=c\) 做
+\[
+ p_{j+1}=c-\frac{j+1}{j+2}G(p_j),\qquad 0\le j<K.
+\]
+一次内循环返回 \(p_K,G(p_K)\)，含端点共计 \(K+1\) 次点查询。每块从 \(w\) 开始，第一块 \(w=x_0\)。
+
+1. 查 \(b=G(w)\)。在 \(c=w-b/2\) 运行一次内循环，得 \(y,v=G(y)\)。
+2. 若 \(t\|v\|\le\|b\|\)，取 \((p,g)=(y,v)\)。否则在 \(m=(w+2y)/3\) 再运行一次内循环，取 \((p,g)=(u,f)\)，其中 \(u\) 为第二个端点，\(f=G(u)\)。
+3. 对所取的非零 \(g\)，令
+   \[
+   d(p,g)=\langle g,w-p\rangle/\|g\|-(1-\delta)\|g\|,
+   \qquad w^+=w-d(p,g)g/\|g\|.
+   \]
+   任一已查零值可直接返回。所有运算只作仿射组合或使用已见回答，保持跨度。每块至多 \(B\) 次调用。
+
+内循环无需假设预解单值或求得精确解。记 \(h_j=p_j-c,\ v_j=G(p_j),\ r_j=h_j+v_j\)，以及
+\[
+ E_j=\tfrac j2\|r_j\|^2+\langle r_j,h_j\rangle .
+\]
+代入 \(h_{j+1}=-(j+1)v_j/(j+2)\)，展开内积得
+\[
+ (j+2)E_{j+1}-(j+1)E_j
+ =\tfrac{(j+1)(j+2)}2
+ \big(\|v_{j+1}-v_j\|^2-\|h_{j+1}-h_j\|^2\big)\le0 .
+\]
+由 \(E_0=0\)，有 \((K/2+1)\|r_K\|^2\le\langle r_K,v_K\rangle\)。从而
+\[
+ \|r_K\|\le\tfrac{2}{K+2}\|v_K\|\le t^2\|v_K\|/16.
+ \tag{6}
+\]
+
+### 两个端点的几何估计
+
+证明每块均有 \(d(p,g)\ge t\|b\|/16\)。置 \(r=y-c+v\)，\(\mathcal L(p,g;q,h)=\|p-q\|^2-\|g-h\|^2\)，对所用两个图点有 \(\mathcal L\ge0\)。
+
+若 \(t\|v\|\le\|b\|\)，直接代入 \(y-w=r-v-b/2\) 得
+\[
+ d(y,v)\|v\|=\delta\|v\|^2+\tfrac18\|b\|^2
+ -\tfrac23\langle v,r\rangle+\tfrac16\langle b,r\rangle
+ -\tfrac16\|r\|^2+\tfrac16\mathcal L(y,v;w,b).
+\]
+由 (6)，\(\|r\|\le t\|b\|/16\) 且 \(\|v\|\|r\|\le\|b\|^2/16\)。故右侧至少为
+\((1/8-5/96-1/1536)\|b\|^2\ge t\|b\|\|v\|/16\)。
+
+若 \(\|b\|<t\|v\|\)，记 \(s=u-m+f\)。代入 \(u-w=s-f+2(y-w)/3\) 得
+\[
+\begin{aligned}
+ d(u,f)\|f\|={}&\delta\|f\|^2+\tfrac16\|b\|^2+\tfrac13\|v\|^2
+ -\tfrac19\|y-w\|^2-\tfrac12\|s\|^2-\tfrac23\langle f,r\rangle\\
+ &+\tfrac16\mathcal L(u,f;w,b)+\tfrac13\mathcal L(u,f;y,v).
+\end{aligned}
+\]
+有 \(\|y-w\|\le25\|v\|/16\)。由 (6) 分别控制 \(r,s\)，记 \(X=t^2\|f\|,\ V=\|v\|\)，右侧至少为
+\[
+ \frac{511}{512}X^2+\frac{143}{2304}V^2-\frac{XV}{24}
+ \ge \frac{X^2}2+\frac{V^2}{32}-\frac{XV}{24}
+ \ge\frac{XV}{16}\ge\frac{t\|b\|\|f\|}{16}.
+\]
+这就给出所需的统一深度。
+
+由锚点不等式，\(\langle g,w-x_*\rangle\ge d(p,g)\|g\|\)。因此
+\[
+ \|w^+-x_*\|^2\le\|w-x_*\|^2-d(p,g)^2
+ \le\|w-x_*\|^2-\frac{\sqrt\delta}{256}\|G(w)\|^2.
+ \tag{7}
+\]
+在固定 \(N\) 下，不设正容差的算法可完成 \(M=\lfloor N/B\rfloor\) 块，余数可重查最佳点。若 \(M\ge1\)，累加 (7) 给出 \(256L^2R^2/(M\sqrt\delta)\)。因 \(B\le73/\sqrt\delta\)，当 \(\delta N>18761\) 时该界至多为
+\[
+ \frac{18688L^2R^2}{\delta N-73\sqrt\delta}
+ \le \frac{18761L^2R^2}{\delta N}.
+\]
+更短预算取初点即得 (5)。若采用原文停止规则，遇到范数不超过 \(\epsilon>0\) 的块首或内循环端点就停，未停的每块降距严格大于 \(\sqrt\delta\,\epsilon^2/(256L^2)\)。因而在
+\[
+ (2K+3)\left(1+\left\lfloor
+ \frac{256 L^2R^2}{\sqrt\delta\,\epsilon^2}\right\rfloor\right)
+\]
+次点调用内必有已查合格点，剩余调用重复该点。两种输出保证都未声称原始未停递推的最后查询同速率。
+
+### 一步记忆算法的已查点障碍
+
+[同一 LongTails 版本](https://github.com/k3nfalt/longtails/blob/6dca8930d0e0a61bbcc6306d0057fef1ea514d0a/LongTails/Proofs/FullRangeWeakMintyFirstOrder.lean) 的 value_execute_accurate 另给 \(8/(\delta^2 N)\) 量级。其步长 \(a=1-\delta/4,\ s=\delta/4\) 和势
+\(\|z_k-x_*\|^2+\|g_k-g_{k-1}\|^2-2as\|g_{k-1}\|^2\)
+已有相邻差、负历史项和合法状态配方。式 (3) 的参数和权重不同。下列同类下界说明对这类查询点单独优化势函数的局限。
+
+考虑 (1) 的变参数版本，即每次以 \(a_k,s_k\) 代 \(a,s\)，系数可依赖历史。只要
+\(1-\delta\le a_k\le1,\ 0\le s_k\le2\delta\)，存在二维全域光滑实例，使所有 \(N\) 个已查点均有
+\[
+ \|F(y_k)\|^2\ge \frac{L^2R^2}{8192}
+     \min\{1,1/(\delta^2N)\}. \tag{8}
+\]
+若放宽为 \(0\le a_k\le1\)，包括任意时刻取 \(a_k=0\) 清空记忆、保留中心 \(z_k\)，则 (8) 右侧的最小值中再加入 \(1/\sqrt{\delta N}\)，在 \(N\ge\delta^{-3}\) 时仍为原界。
+
+**证明。** 把实平面视作复数，令 \(x_*=0,\ x_0=R,\ G(y)=\mu y\)，其中 \(|\mu|=r\le1/32,\ \Re\mu=-(1-\delta)r^2\)。这使锚点条件恒取等。置 \(u_k=g_k/z_k\)，则
+\[
+ u_0=\mu,\qquad u_k=\mu-\frac{a_k\mu u_{k-1}}{1-s_{k-1}u_{k-1}},
+ \qquad z_{k+1}=(1-s_ku_k)z_k .
+\]
+归纳中 \(|u_{k-1}|\le2r\) 使分母模至少 \(7/8\)，进而 \(|u_k-\mu|\le3r^2\)，\(r/2\le|u_k|\le2r\)。故所有比值良定。
+
+先取 \(a_k\ge1-\delta\)，用 \(\bar u=\mu/(1+\mu)=\mu-\mu\bar u\) 比较。因
+\[
+ \left|1-\frac{a_k}{1-s_{k-1}u_{k-1}}\right|
+ \le \frac{(1+4r)\delta}{1-4r}\le\tfrac32\delta ,
+\]
+有 \(|u_k-\bar u|\le r|u_{k-1}-\bar u|+3\delta r^2\)。
+初差至多 \(2r^2\)，而 \(\Re\bar u=\delta r^2/|1+\mu|^2\le2\delta r^2\)，所以
+\(\Re u_k\le6\delta r^2+2^{1-k}r^2\)。
+取 \(r^2=\min\{1,1/(\delta^2N)\}/1024\)。逐项用
+\(|1-s_k u_k|^2\ge1-24\delta^2r^2-8\delta r^2 2^{-k}\)，各项扣减总和至多 \(40/1024\)，故 \(|z_k|^2\ge R^2/2\)。再用 \(|u_k|\ge r/2\) 即得 (8)。
+
+若 \(a_k\) 可低至 0，令 \(a_0=0\)（不影响初值）。上面的分母界和 \(|u_k-\mu|\le3r^2\) 给出
+\[
+ |u_k-\mu+a_k\mu^2|\le8r^3,\qquad
+ \left|\frac{u_k}{1-s_k u_k}-\mu-(s_k-a_k)\mu^2\right|\le64r^3 .
+\]
+第一式直接代回递推，界为 \((3+4)r^3/(1-4r)\)。第二式展开为 \(u_k+s_ku_k^2+s_k^2u_k^3/(1-s_ku_k)\)，误差至多 \((8+18+32/(1-4r))r^3\)。因
+\(\Re\mu^2\ge-r^2,\ |\Re\mu^3|\le3r^4\)，再代回递推得 \(\Re u_k\le\delta r^2+70r^4\)。改取
+\[
+ r^2=\min\{1,1/(\delta^2N),1/\sqrt{\delta N}\}/1024 .
+\]
+此时各因子扣减总和至多 \(4N\delta^2r^2+280N\delta r^4<1/2\)，同理得证。
+
+此障碍只约束所列递推的已查点。在该平面，两个不共线的回答即可张满空间，不能用 (8) 约束额外跨度输出，更不能用它代替 (5) 对应的全算法下界。
+
+### 与 (5) 匹配的全域分块下界
+
+以下沿用 (5) 的问题类，包括 \(N\) 次查询后的额外跨度输出。令 \(\mathfrak M_N(\tau)\) 为这一输出合同的最坏平方残差 minimax 值。本节给出
+\[
+ \boxed{\quad
+ \frac{L^2R^2}{2500^2(1+64\delta N)}
+ \ \le\ \mathfrak M_N(1-\delta)
+ \ \le\ L^2R^2\min\{1,18761/(\delta N)\}\quad}
+ \qquad (0<\delta\le1,\ N\ge1). \tag{9}
+\]
+因此联合阶为 \(\Theta(L^2R^2\min\{1,1/(\delta N)\})\)，比较常数与 \(N,\delta\) 无关。没有给出锐乘法常数。构造先用一段圆弧上的多项式估计得到单个块，块间仅通过一个截断标量耦合。关键是同一个块既能使线性跨度延迟增长，又保留足够的 Lipschitz 余量。以下只构造全域 Lipschitz 算子，未声称分块下界也适用于光滑子类。
+
+若 \(\delta\ge1/64\)，[WM-L1](#wm-min-chain) 取 \(d=N+1\) 已给下界。以下令
+\[
+ 0<\delta\le1/64,\quad m=\lfloor (64\delta)^{-1}\rfloor,\quad
+ \alpha=3/4,\quad H=1/(4\sqrt\delta),\qquad
+ \Gamma=\left\{\lambda=\frac1{\alpha+i v}-1:\ |v|\le H\right\}.
+\]
+圆弧上有
+\[
+ \begin{aligned}
+ D_\lambda=1-|\lambda|^2&=\tfrac12|1+\lambda|^2>0,\qquad
+ |\lambda|\ge 1/3,\\
+ \Re\lambda+(1-\delta)|\lambda|^2
+ &=\frac{1-\alpha}{\alpha^2+v^2}-\delta|\lambda|^2\ge0 .
+ \end{aligned} \tag{10}
+\]
+第一行用 \(\Re(1+\lambda)=\alpha|1+\lambda|^2\) 与 \(|1+\lambda|\le4/3\)，第二行用 \(\delta(\alpha^2+H^2)\le9/1024+1/16<1/4\)。
+
+**圆弧估计。** 对任意次数至多 \(m\) 的多项式 \(p\) 有
+\[
+ \max_{|\lambda|\le1/10}|p(\lambda)|
+ \le4\max_{\lambda\in\Gamma}|(1+\lambda)^2p(\lambda)|.
+ \tag{11}
+\]
+置 \(Q(\lambda)=(1+\lambda)^2p(\lambda)\)，\(n=m+2\)。考虑
+\[
+ s(w)=\alpha+(H/2)(w^{-1}-w),\qquad
+ B(w)=\frac{w-w_0}{1-w_0w},
+\]
+其中 \(w_0\in(-1,0)\) 为 \(s(w_0)=0\) 的根。另一根为 \(-1/w_0>1\)。函数
+\(B(w)^nQ(1/s(w)-1)\) 在闭单位盘上解析，因 \(w_0\) 处至多 \(n\) 阶极点已抵消，\(1/s\) 在零点可解析延拓。圆周上 \(|B|=1\)，且 \(s(w)\in\alpha+i[-H,H]\)。由最大模原理，盘内函数模至多 \(\max_\Gamma|Q|\)。
+
+对 \(|\lambda|\le1/10\)，令 \(s=1/(1+\lambda)\)，则 \(|s-\alpha|\le1/9+1/4<3/8\)，\(\Re s>\alpha\)。方程 \(s(w)=s\) 的两根乘积为 \(-1\)，均不在圆周上，取盘内根。由 \(\Re(s-\alpha)=(H/2)(|w|^{-2}-1)\Re w\) 知 \(\Re w>0\)。所以
+\[
+ 1-|w|^2\le|1-w^2|\le2|s-\alpha|/H,\quad
+ 1-w_0^2\le2\alpha/H,\quad |1-w_0w|\ge1 .
+\]
+因此
+\[
+ 1-|B(w)|^2=\frac{(1-|w|^2)(1-w_0^2)}{|1-w_0w|^2}
+ \le18\delta<1/2 .
+\]
+用 \(-\log(1-u)\le2u\)（\(0\le u\le1/2\)）得
+\(|B(w)|^{-n}\le\exp(18\delta n)\le\exp(54/64)<3\)。最后除以 \(|1+\lambda|^2\ge81/100\) 即得 (11)。
+
+**单块与不可见方向。** 取 \(\sigma=1/1024\)。将 (11) 用于实系数多项式。对每个 \(x\in[0,\sigma]\) 用半径 \(1/20\) 的 Cauchy 导数估计，再沿实线段积分，有
+\[
+ \left|\frac{p(0)-p(\sigma)}{\sigma}\right|
+ \le 80\max_{\Gamma}|(1+\lambda)^2 p(\lambda)|.
+\]
+于是存在有限个 \(\lambda_j\in\Gamma,\ \omega_j\in\mathbb C,\ \sum_j|\omega_j|\le80\)，使
+\[
+ \frac{p(0)-p(\sigma)}{\sigma}
+ =\Re\sum_j \omega_j(1+\lambda_j)^2p(\lambda_j)
+ \qquad(\deg p\le m). \tag{12}
+\]
+事实上，在次数至多 \(m\) 的实多项式空间的对偶中，取
+\(p\mapsto\Re[\xi(1+\lambda)^2p(\lambda)]\)，\(|\xi|=1,\ \lambda\in\Gamma\) 生成的凸包。它是紧集，因为任一凸组合有超过 \(m+2\) 项时可用仿射相关性消去一项，直至至多 \(m+2\) 项。若 (12) 左侧的泛函除以 80 不在该凸包，严格分离提供一个违反导数界的实多项式。故可取至多 \(m+2\) 个节点。
+
+把复平面当作实二维内积空间，内积为 \(\Re(\bar u v)\)。设 \(A_h=\operatorname{diag}(\lambda_j)\)，\(D_h=I-A_h^\top A_h\)。选择 \(z_h,q_h\) 使
+\[
+ \overline{q_{h,j}}z_{h,j}=\omega_j(1+\lambda_j)^2,\qquad
+ |q_{h,j}|=|z_{h,j}|=\sqrt{|\omega_j|}|1+\lambda_j|.
+\]
+由 (10) 及权重和，两个向量的范数都小于 12，乘 \(D_h^{-1/2}\) 后的范数平方都至多 160。在直和中增添一个实坐标，取
+\[
+ A=\operatorname{diag}(\sigma,A_h),\qquad
+ z=(1,z_h/2048),\quad q=(1,2q_h),\qquad D=I-A^\top A .
+\]
+由 (12)，
+\[
+ \langle q,p(A)z\rangle=p(0),\quad
+ \langle q,z\rangle=1,\quad
+ \langle q,A^kz\rangle=0\quad(1\le k\le m). \tag{13}
+\]
+此外 \(D\succ0\)，\(A\) 可逆，\(\langle Au,u\rangle\ge-(1-\delta)\|Au\|^2\) 对所有 \(u\) 成立。令
+\[
+ c=\langle Az,z\rangle,\qquad b=A^\top z/c .
+\]
+以下常数也约束所有节点数和维数。由直和和 (10)，
+\[
+ \begin{aligned}
+ c&\ge1/1024-144/2048^2>1/1100,\qquad \|z\|\le11/10,\\
+ \|D^{-1/2}q\|^2&\le1/(1-\sigma^2)+640<26^2,\qquad
+ \|A^{-\top}q\|^2\le1024^2+36\cdot144<1100^2,\\
+ \|D^{-1/2}Az\|^2&=\|D^{-1/2}A^\top z\|^2
+ \le 1/(1024^2-1)+160/2048^2<1/150^2.
+ \end{aligned} \tag{14}
+\]
+特别地，\(\|D^{-1/2}b\|<8\)。因 \(A\) 在各平面为复数乘法且与 \(D\) 可交换，\(\|D^{-1/2}A^\top Az\|\) 和 \(\|Az\|\) 也均小于 \(1/150\)。
+
+**全域拼接。** 取 \(J=1+\lfloor N/(m+1)\rfloor\le1+64\delta N\)，以 \(x_i\) 表示第 \(i\) 个实向量块，\(Z=(z,\ldots,z)\)。记 \([u]_a^b=\min\{b,\max\{a,u\}\}\)。定义
+\[
+ \begin{aligned}
+ h_1&=0,\qquad h_i=[1-2\langle q,x_{i-1}\rangle]_0^1\quad(i>1),\\
+ t_i&=\langle b,x_i-z\rangle,\qquad s_i=[t_i]_{-h_i}^{h_i},\\
+ \mathcal G_i(x)&=A(x_i-z-s_i z).
+ \end{aligned} \tag{15}
+\]
+显然 \(\mathcal G(Z)=0\)。写 \(u_i=x_i-z-s_i z\)，因 \(\langle b,z\rangle=1\)，有
+\[
+ \langle \mathcal G_i(x),x_i-z\rangle+(1-\delta)\|\mathcal G_i(x)\|^2
+ =\langle Au_i,u_i\rangle+(1-\delta)\|Au_i\|^2+c s_i(t_i-s_i)\ge0 .
+\]
+末项非负来自对称截断。逐块相加即全域锚点条件。
+
+任取两点，记变化为 \(\Delta\)，\(W^2=\sum_i\|D^{1/2}\Delta x_i\|^2\)。截断分别对输入、半宽均为 1-Lipschitz，故由 (14) 及三角不等式，
+\[
+ \|\Delta s\|_{\ell^2}\le\|\Delta t\|_{\ell^2}+\|\Delta h\|_{\ell^2}
+ \le(8+2\cdot26)W=60W .
+\]
+展开块平方和，用 \(\langle A\Delta x_i,Az\rangle=
+\langle D^{1/2}\Delta x_i,D^{-1/2}A^\top Az\rangle\)，得
+\[
+ \|\Delta\mathcal G\|^2
+ \le\|\Delta x\|^2-W^2+
+   2W\|\Delta s\|_{\ell^2}/150+\|\Delta s\|_{\ell^2}^2/150^2
+ \le\|\Delta x\|^2-W^2/25 .
+\]
+所以 (15) 在整个直和空间上非扩张。验证不需把有限回答表延拓成算子。
+
+**查询归纳。** 记 \(E_\ell=\{0\}\)（\(\ell\le0\)），\(E_\ell=\operatorname{span}\{Az,\ldots,A^\ell z\}\)（\(1\le\ell\le m\)），并在 \(\ell>m\) 时令 \(E_\ell\) 为整个单块空间。从零初点开始，\(j\) 次查询后回答所张成空间中任一点的第 \(i\) 块均在
+\[
+ E_{j-(i-1)(m+1)}. \tag{16}
+\]
+初始显然。假定 (16) 对 \(j\) 成立，第 \(j+1\) 次查询点在这个空间中。若 \(\ell=j-(i-1)(m+1)\ge0\)，由 \(A x_i-(1+s_i)Az\) 的形式，新回答在 \(E_{\ell+1}\)。若 \(\ell<0\)，必有 \(i>1\)，该块 \(x_i=0\)，前块在 \(E_{\ell+m+1}\subseteq E_m\)。由 (13) 得 \(h_i=1,\ t_i=s_i=-1\)，新回答该块仍为零。结合空间嵌套即得归纳。
+
+取 \(j=N\)，末块的下标 \(N-(J-1)(m+1)\le m\)，故任一允许输出均有 \(\langle q,x_J\rangle=0\)。取首个 \(\langle q,x_i\rangle<1/2\) 的块，则 \(h_i=0\)，由 (14) 得
+\[
+ \tfrac12<|\langle q,x_i-z\rangle|
+ =|\langle A^{-\top}q,\mathcal G_i(x)\rangle|
+ \le1100\|\mathcal G_i(x)\|.
+\]
+最后令 \(r=R/(\sqrt J\|z\|)\)，在原尺度取 \(x_0=0,\ F(x)=Lr\mathcal G(x/r)\)，零点 \(r Z\) 与初点距离为 \(R\)。缩放保持 (16) 的线性空间，且 \(\|F(x)\|\ge LR/(2500\sqrt J)\)。这给出 (9)。总实维数至多 \(J(2m+5)\)。同一算子同时限制全部已查点和额外跨度输出，对自适应系数没有大小限制。
+
+### 有限实例与恒等式复算
+
+从仓库根运行下列命令，环境为 Python 3.12.16、SymPy 1.14.0、NumPy 2.3.5，无随机采样。
+
+```sh
+python3 research/code/weak_minty_acceleration/joint_upper/verify_gate.py
+python3 research/code/weak_minty_acceleration/joint_upper/verify_halpern.py
+```
+
+[分块脚本](../../../code/weak_minty_acceleration/joint_upper/verify_gate.py)对 \(m=1,2,4,8,12,16,20,24,\ \delta=1/(64m)\) 取 \(v_j=(2j-m)/m\)，用 Lagrange 基求 (12) 的高斯有理数权重。为保持有理运算，脚本将每个乘积拆为两个模可不同的因子，直接检查 (13)–(14)。[输出](../../../code/weak_minty_acceleration/joint_upper/gate.txt)中各例权重绝对值和严格小于 \(4,3,3,5,8,19,33,67\)。前 \(m\) 次幂的内积精确为零，第 \(m+1\) 次非零。每例另以 49 个两块输入检查锚点条件及 1176 对全域 Lipschitz 估计，一共 9408 对。有限例的节点选择没有用于一般存在性证明。
+
+[上界脚本](../../../code/weak_minty_acceleration/joint_upper/verify_halpern.py)逐坐标符号展开能量式和两条几何恒等式，余项均为零。取 \(L=R=1,\ 1/\delta=1,16,256,4096\)，对 (8) 所用旋转型算子（另取模 \(1,1/4\)）和 16 维有符号截断链各运行 8 个完整块。浮点比较以 \(2\cdot10^{-10}\) 为绝对容差，内循环误差和深度分别再按 \(1+\|c\|\)、\(1+\|v\|\) 放大。[输出](../../../code/weak_minty_acceleration/joint_upper/halpern.txt)同时给出两条分支和端点调用数，合计每例在 288 至 32824 次之间。数值回归只检查有限轨道。

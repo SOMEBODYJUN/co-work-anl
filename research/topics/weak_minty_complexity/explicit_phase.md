@@ -219,4 +219,4 @@ python3 research/code/weak_minty_acceleration/lower_pep/verify_global_chains.py
 
 [ICLR 2025，Pethick–Mavrothalassitis–Cevher](https://proceedings.iclr.cc/paper_files/paper/2025/file/7f44f98e5e70dea605d0c5baca231c58-Paper-Conference.pdf)，Theorem 6.1、Corollary 6.3 已给全 \(\tau<1\) 的 \(O(1/\epsilon)\) 真正算子调用数，其中 \(\epsilon\) 为平方残差容差。其 \(A=0\) 特例属于本页问题。上界阶和这一区间不是本轮首次发现。
 
-[LongTails 公开结果页](https://k3nfalt.github.io/longtails/results/EuclideanWeakMintyLowerBound/)另声明任意点随机算法的 Minty 下界；可见 Lean 定理入口委托给 MintyChainLowerBound.exists_failure。本轮未重跑 Lean、未取得核心文件和公理依赖的完整核验，故记录为公开未认证先例，不作为以上证明的前提。当前外部优先性未定，不能沿用“此前无下界”的题设断言。
+**先例核验更新。** [精确对比](prior_comparison.md#wm-prior-comparison)已核 LongTails 固定核心源码和 LT1–LT4 的 Lean 依赖。普通 Minty/星余强制下界及全参数记忆势已有先例，移位平台由 GMRES 完全停滞构造直接推得。以上数学正文保留；原核验“未取得核心文件、未运行内核”的证据状态已被更新。临界参数的联合阶另由 [C543](joint_regime.md#wm-joint-minimax)闭合为 Θ(L²R²/[1+(1−τ)N])，锐常数仍开放。

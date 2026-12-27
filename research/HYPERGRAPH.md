@@ -1689,6 +1689,7 @@
 | --- | --- | --- | --- |
 | E854 | [D-WMVI-ORACLE · WMVI、平方残差与显式/完整预解资源](topics/weak_minty_complexity/README.md#weak-minty-complexity) | conditional → [WMVI-SPAN-PHASE · C541 显式跨度查询的两段 minimax 相图](topics/weak_minty_complexity/explicit_phase.md#wm-span-phase) | C541-v1：全域 L-Lipschitz、WMVI 锚初距≤R，τ=−ρL≥0。N 次精确 F 查询，自适应确定性线性跨度、额外跨度输出，维数随预算增加。固定 τ<1 平方残差 minimax Θτ(L²R²/N)，τ≥1 精确平台 L²R²。全局链、光滑上确界及已修复记忆势证明；未给临界联合最优常数或任意点随机模型。；**derived-checked** |
 | E855 | [D-WMVI-ORACLE · WMVI、平方残差与显式/完整预解资源](topics/weak_minty_complexity/README.md#weak-minty-complexity) | conditional → [WMVI-RESOLVENT-BUDGET · C542 完整预解步长预算与实现代价](topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget) | C542-v1：τ<1，确定性混合精确点/完整预解查询≤N，∑λ²≤B，最佳平方残差 minimax Θτ(R²/(B+N/L²))。球面困难族的全部预解全域唯一，任意点确定性下界维数≥2(N+h)，跨度只需N+h。大步近似需Ω((λL)²)点查询。覆盖、固定/增长步长与额外输出分别量化；未给随机或固定维结论。；**derived-checked** |
+| E856 | [D-WMVI-ORACLE · WMVI、平方残差与显式/完整预解资源](topics/weak_minty_complexity/README.md#weak-minty-complexity) ∧ [WMVI-SPAN-PHASE · C541 显式跨度查询的两段 minimax 相图](topics/weak_minty_complexity/explicit_phase.md#wm-span-phase) | conditional → [WMVI-JOINT-MINIMAX · C543 Weak Minty 临界参数联合 minimax 阶](topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax) | C543-v1：全域L-Lipschitz、未知WMVI零锚初距≤R，δ=1−τ∈(0,1]。N次精确点查询，自适应确定性跨度及额外输出，维数可增长。统一平方残差minimax Θ(L²R²/(1+δN))；下界1/[2500²(1+64δN)]，公开点值Halpern上界min{1,18761/(δN)}。仅阶最优，无锐常数、光滑或固定维数/任意点随机推广。；**derived-checked** |
 
 ## 不蕴含关系
 

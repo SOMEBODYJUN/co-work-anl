@@ -1339,3 +1339,8 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 [C542](research/topics/weak_minty_complexity/resolvent_budget.md#wm-budget-rate)表明精确预解无界步长单次即可达任意残差精度，而以 F 查询近似该端点已需 Ω((λL)²)；不固定步长资源时，单说 PPA 的 1/N 与 1/N² 相变不成立。一般 Lipschitz WMVI 在临界点外还可能漏掉完整预解输入，不能默许 oracle 处处存在。
 
 C541 记忆势早期非负性曾使用 z_k=y_{k−1}+(a−s)g_{k−1}，漏去 −a(g_{k−1}−g_{k−2})。一维 G(y)=y 即反驳该恒等式。正式证明已改为当前合法状态的精确平方分解，不再调用被否定的历史式；四条符号恒等式已复算。
+
+<a id="f192"></a>
+## F192 · 把单块临界停滞与普通零链相乘，或误认 δ⁻² 为信息论代价
+
+正交移位/上 Hessenberg 单块可以把常残差区延至 N≈δ⁻¹，但 (1−δ/2)^N 与旧 1/N 下界只能取最大值，不能直接相乘。仅把每块首行换成门也会使后块出现 −Aε+τε² 的负 WMVI 余量；重复足够多块即破坏全域锚条件。[明确反例](research/runs/RUN-20261226-weak-minty-acceleration/reports/adversary.md#wm-joint-lower-v2)已给全链论证。[C543](research/topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)改用正规块的 D=I−AᵀA 余量支付门宽变化，并由对称截断保留逐块非负 WMVI。公开点值上界 δ⁻¹/N 还表明 C541 的 δ⁻² 只属于该充分证书，不是全算法 minimax 下界。

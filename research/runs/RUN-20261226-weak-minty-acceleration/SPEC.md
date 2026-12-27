@@ -15,3 +15,12 @@ Targets: an algorithm breaking squared-residual O(1/N), a matching lower bound a
 Initial independent seats (all gpt-6.3-astra, max): constructor—explicit upper bounds and multistep invariants; adversary—resisting oracle/lower bound/PEP with runnable computation; translator—exact PPA contrast and primary frontier. Each writes only its report and assigned code directory, does not read unpublished other reports. Root coordinates. Root publishes findings before cross-review. No bare priority or solved-open-problem claim without proof and independent reconstruction.
 
 No additional hypotheses silently enter the original class. Stop a failed route once a counterexample is explicit, retain the valid narrower result and exact missing proof obligation. Deliver direct mathematical statements, proofs, reproducible data and primary literature comparisons.
+
+
+## v2 — author-locked precision closure
+
+The author formally locks explicit_phase.md and resolvent_budget.md at commit 90245cb0fcbbfa1fb430acae1382cdf4f9a199a4 as the core paper skeleton. Work only on (1) exact prior-art boundaries, including actual LongTails core Lean proofs and 2023–2026 Minty/star-cocoercive/WMVI oracle lower bounds; (2) joint minimax dependence on N and δ=1−τ as τ↑1. No unrelated geometric conditions, models, applications, or old conjugacy branch.
+
+Preserve the v1 oracle, normalization and output conventions. A weaker-model, per-method, or dimension-dependent bound is not the original minimax result. Existing lower bounds are 1/[4(N+1)] and the exact plateau for τ≥cos(π/(N+1)); current best upper bound is min{1,27/[4δ²N]}. Investigate cyclic-shift blocks with m≈δ⁻¹ᐟ² and zero chains, and any genuine matching improvement. A guessed exponent or small-N fit stays open. If no matching theorem is proved, give the strongest rigorous two-sided joint bounds and the exact remaining gap.
+
+Three independent seats: prior-art forensic/source comparison; lower-bound construction and adversarial review; upper-bound optimization/restart and invariants. Read no unpublished continuation reports until root publishes results. Write only assigned appended report sections and assigned code, keep the two locked canonical files intact until root integrates checked changes. A no-hit literature search never proves complete originality. Distinguish a prior theorem, a direct consequence, a new proof/constant/model, and an unverified source. User requests direct exact comparison and full proofs, not progress bureaucracy.
