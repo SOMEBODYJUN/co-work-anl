@@ -4,9 +4,8 @@
 
 ## 当前研究目标
 
-作者当前将 [Paper #3：多维／k-单纯形MDPH](../research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)设为全仓唯一首要主线。先读取该SPEC与BOARD，沿主不等式、二维四算法统一与新界、三维分裂和真实曲面例推进。三个全新6.3 Astra Max/max席位，主代理协调。必须同时检验压缩统一与实际算法增益；报告直接给数学，不根据名称或愿景升级状态。
+作者当前将[1D MDPH 高维母体对象探索](../research/runs/RUN-20261227-mdph-mother-object/SPEC.md)设为唯一首要主线。三席 gpt-6.3-astra/max 独立提出共 3–5 个对象，主代理只协调；读原 1D 理论及 M3/M4 完整证明，先反例再正向静态算法定理，最后交叉反驳。全部五门通过才称幸存，允许零个。不得把旧共同矩阵相对固定轴或秩受限证书的优势包装成超越全部 1D。旧 Paper #2、内禀几何、欧氏双步长共轭不启动。
 
-[此前基础三目标](../research/ppa-studio/FOUNDATIONAL_GOALS.md)、Weak Minty、内禀几何与DD结果保留，但不是当前继续任务。已停欧氏双步长共轭分支继续停止。
 ## 每次启动
 
 先读取 `AGENTS.md`、`research/ppa-studio/FOUNDATIONAL_GOALS.md`、`research/ppa-studio/README.md`、`RESEARCH_STATE.md`、`RESEARCH_PROTOCOL.md`，再读取 RUN 的 `SPEC.md` 和上一条 `BOARD.md`。确认当前分支、RUN 编号、定义版本和未完成动作。恢复时沿已有状态继续，不重建已经发布的结论。

@@ -1,14 +1,14 @@
 # PPA 当前研究状态
 
-## 当前唯一首要主线：Paper #3 多维／k-单纯形MDPH（2026-12-27）
+## 当前唯一首要主线：1D MDPH 的高维母体对象（2026-12-27）
 
-**当前断点：四维与有限记忆扩展已完成。** 作者继续要求把框架做成能证明、能出界的工具。新增[C548任意非负滞后与原生PDHG](research/topics/multidimensional_mdph/finite_memory.md#lags)、[C549有符号频率门](research/topics/multidimensional_mdph/signed_memory.md#signed)、[C550四坐标松弛ADMM](research/topics/multidimensional_mdph/four_block_admm.md#admm-four)，与原C544–C547接续。四维由三滞后及真正四参数模型分别实现，不再标为未试做。任意m主式、锐平方和、正惯性临界阶、同三重边际路径分离以及原始prox/真残差均有完整证明和交叉重构。[第三篇唯一当前稿](research/manuscripts/multidimensional_mdph/main_zh.md)已同步扩展；[Gemini复核入口](research/manuscripts/multidimensional_mdph/GEMINI_HANDOFF.md)说明精确范围和可执行材料。第二篇不续。
+作者已明确切换到[开放探索任务](research/runs/RUN-20261227-mdph-mother-object/SPEC.md)。三席 gpt-6.3-astra/max 独立提出 3–5 个不同对象，先构造最危险反例，再证明静态充分条件和具体算法收益。主代理协调，不预设对象。五条铁律必须全部过关；“有希望”与“已幸存”分开，允许零幸存。
 
-作者已切换任务。当前 [规范主题](research/topics/multidimensional_mdph/README.md)、[SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列历史队列。C544–C547 已完成独立重构：单纯形／流量与精确距离插值LP、满维曲率刚性、四算法二维共同模板及球面惯性分离、原生非凸DY的相关松弛和非连通真实步长窗。四个验证器已由主代理运行，数学全称结论由解析证明承担。
+**已有障碍。** C545 的 M3 给满维开窗全部常数 PSD 曲率，球面等无公共平移方向时只有零矩阵；M4 给所有最优实际弦 1D 信息对共同 K 的逐项支配。这不是提高切片维数能解决的缺口。只有证明简短、重新命名 Asplund/PEP/IQC/Bregman 或给事后轨迹余项，均不满足新任务。
 
-**价值与未闭边界。** [同假设逐篇比较](research/topics/multidimensional_mdph/finite_memory.md#sources)区分OGDA+/Halpern的实质推导压缩、惯性PDHG定量界与CEG+本已很短的原证明。完整矩阵相对固定轴／共同秩受限证书严格有用，任意方向最优1D信息仍可逐弦恢复。signed最佳迭代最优性只在固定递推单锚闭图类，不是全算法oracle下界；ADMM正定K限非共线角域，局部与全局门分开。已给条件明确的非凸PDHG通式，未声称任意弱凸模型自动满足锚条件。MiKM等近例全文参数比较、自然模型在线取得K和一般多块分裂仍需后续处理。
+**旧资产范围。** [C544–C550](research/topics/multidimensional_mdph/README.md)已做有限正/负记忆、原生 PDHG、四坐标松弛 ADMM；[唯一当前稿](research/manuscripts/multidimensional_mdph/main_zh.md)和[复核包](research/manuscripts/multidimensional_mdph/GEMINI_HANDOFF.md)保留，不声称已经通过新任务五门。受限固定轴/共同秩证书分离仍有效，但不等于超越全部 1D 或最强既有算法理论。Paper #2、内禀几何和停掉的双步长共轭不启动。
 
-Weak Minty的C543-v2/C542、内禀几何、DD等成果保留，当前不续旧任务或启动旧文成稿。下列研究状态是保留断点，由Paper #3优先级覆盖。
+**当前待决。** 独立探索报告 → 具体反例/前向算法定理 → 跨席反驳 → 严格逐门裁决。结果以本轮 RUN 公开报告及收束决定为准，未产生验收结论前不新增已核 Claim。
 
 ## 保留的三个基础研究目标（2026-12-26）
 

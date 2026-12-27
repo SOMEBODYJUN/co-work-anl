@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**当前唯一首要主线（2026-12-27）。** [Paper #3：多维／k-单纯形MDPH](research/topics/multidimensional_mdph/README.md)：从同一矩阵曲率距离轮廓建立k=2,3单纯形主不等式，统一EG+、OGDA+、惯性／锚定PPA，再检验PDHG/ADMM/三算子分裂。必须同时获得高压缩比统一与真实弯曲几何带来的算法新界。
+**当前唯一首要主线（2026-12-27）。** [寻找 1D MDPH 的高维母体对象](research/runs/RUN-20261227-mdph-mother-object/SPEC.md)：三席独立提出 3–5 个不同对象，先证伪再选择。常数矩阵切片受 M3/M4 限制，不作为预定答案。验收同时要求静态可核条件、显式算法收益、无损经典恢复、超越全部实际弦 1D 的真正多点增量；允许没有对象全部过关。
 
 **当前文章入口。** [Paper #3 中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已按作者要求保存；[稿件说明](research/manuscripts/multidimensional_mdph/README.md)区分任意k主式、已证二维／三维实例及待补算法桥。[论文编号与状态](research/manuscripts/PAPER_INDEX.md)将第二篇Weak Minty的最终研究答复与第三篇当前初稿分开标记。初稿尚非投稿定稿。
 
