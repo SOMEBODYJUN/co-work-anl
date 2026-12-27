@@ -2,7 +2,7 @@
 
 <a id="multidimensional-mdph"></a>
 
-作者当前唯一首要主线。非空闭 \(S\subset\mathbb R^n\)、\(V=[v_1,\ldots,v_k]\)，令
+本目录为已保存的常数矩阵切片资产。作者当前优先[寻找1D背后的母体对象](../../runs/RUN-20261227-mdph-mother-object/SPEC.md)，本轮[四候选五门零幸存](../../runs/RUN-20261227-mdph-mother-object/DECISION.md)不改变下列既有结果的精确范围，也不把它们自动认证为新任务答案。非空闭 \(S\subset\mathbb R^n\)、\(V=[v_1,\ldots,v_k]\)，令
 \[
  q(t)=d_S(y+Vt)^2,\qquad G=V^\top V,\qquad H(t)=q(t)-t^\top Gt.
 \]

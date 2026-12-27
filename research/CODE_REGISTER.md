@@ -1,5 +1,9 @@
 # 历史代码到规范命题的登记
 
+## 1D MDPH 高维母体探索
+
+[复算入口](code/mdph_mother_object/README.md)登记四候选的实际算法、反例及定量子结果；[本轮范围](runs/RUN-20261227-mdph-mother-object/DECISION.md)明确全部五门零幸存。四个主代理复跑程序分别验证双圆与提升、独立有理PolyakBundle、符号运输及CAA、130位实际Gram算法。它们不自动提升规范Claim或证明全球新颖性。
+
 ## 盒校准的方向复用与正则性
 
 [复算入口](code/calibration_tube/README.md)包含 C509–C511 的边界复算、Covertype 盒校准的同精度试验，以及冻结矩阵上窄管正则性的整数和有理数审核。时耗原始记录与可运行 CPU 代码同目录保存。

@@ -2,6 +2,8 @@
 
 **当前唯一首要主线（2026-12-27）。** [寻找 1D MDPH 的高维母体对象](research/runs/RUN-20261227-mdph-mother-object/SPEC.md)：三席独立提出 3–5 个不同对象，先证伪再选择。常数矩阵切片受 M3/M4 限制，不作为预定答案。验收同时要求静态可核条件、显式算法收益、无损经典恢复、超越全部实际弦 1D 的真正多点增量；允许没有对象全部过关。
 
+**本轮答复。** [四候选的定理、反例及淘汰原因](research/runs/RUN-20261227-mdph-mother-object/DECISION.md)：五门零幸存，保留CAA同条件显示系数改进和固定PolyakBundle的定量界。母体存在性仍开放，不以这些子结果替代全部验收。
+
 **当前文章入口。** [Paper #3 中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已按作者要求保存；[稿件说明](research/manuscripts/multidimensional_mdph/README.md)区分任意k主式、已证二维／三维实例及待补算法桥。[论文编号与状态](research/manuscripts/PAPER_INDEX.md)将第二篇Weak Minty的最终研究答复与第三篇当前初稿分开标记。初稿尚非投稿定稿。
 
 **已接续四维。** [C548任意有限滞后／原生PDHG](research/topics/multidimensional_mdph/finite_memory.md#lags)、[C549有符号频率门](research/topics/multidimensional_mdph/signed_memory.md#signed)、[C550真四参数ADMM](research/topics/multidimensional_mdph/four_block_admm.md#admm-four)已整合；[有限证书工具](research/code/multidimensional_mdph/certifier/README.md)与[Gemini独立复核入口](research/manuscripts/multidimensional_mdph/GEMINI_HANDOFF.md)供实际验算。统一任意有限记忆与全部非单调算法是不同命题，精确边界见正文。
