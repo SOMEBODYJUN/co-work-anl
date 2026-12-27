@@ -2,6 +2,8 @@
 
 ## 当前唯一首要主线：Paper #3 多维／k-单纯形MDPH（2026-12-27）
 
+**当前写作断点。** 作者已授权先将成果写文章入库并标记。[第三篇唯一当前中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已保存，规范数学身份仍为C544–C547；[稿件状态与范围](research/manuscripts/multidimensional_mdph/README.md)保存写作检查与待补义务。任意k主式已具备，具体算法按其独立物理方向及历史状态嵌入；k不表示算法数量，也不等于环境维数。第二篇Weak Minty已保存[最终研究答复](research/runs/RUN-20261226-weak-minty-acceleration/DECISION.md)，整篇尚未成稿；[论文编号表](research/manuscripts/PAPER_INDEX.md)分开登记，不把另一对话未收到的答复当已取得。
+
 作者已切换任务。当前 [规范主题](research/topics/multidimensional_mdph/README.md)、[SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列历史队列。C544–C547 已完成独立重构：单纯形／流量与精确距离插值LP、满维曲率刚性、四算法二维共同模板及球面惯性分离、原生非凸DY的相关松弛和非连通真实步长窗。四个验证器已由主代理运行，数学全称结论由解析证明承担。
 
 **价值与未闭边界。** 完整矩阵相对固定轴／同列对角或一个共同rank1有严格收益；任意方向的一维最优弦信息可逐项支配。惯性例只在给定开初态锥验证当前旧点最近锚条件，不是原固定零锚WMVI全类的新阈值。DY结论限原始模型的局部全环，未建立一般PDHG／ADMM三维定理或排除全部局部谱方法。下一步聚焦一手先例完整比较、自然模型中矩阵证书的取得、把当前统一变成可实施选参，不能将多维表示本身认作全球新理论。

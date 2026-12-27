@@ -8,6 +8,8 @@
 \]
 \(H\) 全域凹是经典Asplund恒等式的直接推论。本框架另用明确凸窗内的 \(H+t^\top Kt\) 凹，\(K\succeq0\)。求距节点均在同一受检窗口，所用最近锚均来自同一S；锚本身可以位于切片之外。\(G-K\) 不预设半正定，避免不必要的曲率上界。固定正定物理度量可先白化；半正定度量的像闭性与原变量恢复未由本页自动解决。
 
+[Paper #3中文研究初稿](../../manuscripts/multidimensional_mdph/main_zh.md)已将下列四项组织为一篇文章；[稿件说明](../../manuscripts/multidimensional_mdph/README.md)标记初稿身份、权威来源与尚未闭合的统一范围。规范数学身份仍以下列正文为准。
+
 | 结果 | 已证范围 | 正文 |
 | --- | --- | --- |
 | C544 单纯形与精确势差 | 任意k的Jensen、单侧支持和带历史的流量模板；余维至少1、有界窗、零总质量势差及有限线性斜率信息下，最坏值精确等于LP；可行且上界有限时由真实紧集达到 | [simplex_master.md](simplex_master.md#simplex-master) |

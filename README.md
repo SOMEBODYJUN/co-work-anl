@@ -2,6 +2,8 @@
 
 **当前唯一首要主线（2026-12-27）。** [Paper #3：多维／k-单纯形MDPH](research/topics/multidimensional_mdph/README.md)：从同一矩阵曲率距离轮廓建立k=2,3单纯形主不等式，统一EG+、OGDA+、惯性／锚定PPA，再检验PDHG/ADMM/三算子分裂。必须同时获得高压缩比统一与真实弯曲几何带来的算法新界。
 
+**当前文章入口。** [Paper #3 中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已按作者要求保存；[稿件说明](research/manuscripts/multidimensional_mdph/README.md)区分任意k主式、已证二维／三维实例及待补算法桥。[论文编号与状态](research/manuscripts/PAPER_INDEX.md)将第二篇Weak Minty的最终研究答复与第三篇当前初稿分开标记。初稿尚非投稿定稿。
+
 [Weak Minty已保存结果](research/topics/weak_minty_complexity/README.md)包括C543-v2的光滑任意点黑盒联合阶与C542的确定性自适应完整预解预算；当前不继续该线或启动其论文成稿。[此前基础三目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)作为保留研究资产，当前优先级由Paper #3覆盖。
 
 [已保存的内禀研究正文 C533–C540](research/topics/intrinsic_monotonization/README.md)现含同域完备平坦/常负曲率的严格分离、唯一零点旋转场的整周期障碍、零线横向谱的锐曲率预算及实际黎曼 PPA 条件，并将一般非对称焦点的有限阶局部问题化为精确判别。完整证明已独立重构；外部优先性未定，任意光滑场的全局分类与可实施度量设计仍开放。

@@ -4,6 +4,8 @@
 
 **Paper #3：多维／k-单纯形 Metric Distance Profiles 是仓库当前唯一首要研究主线。** 启动先读 [当前任务与精确目标](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)。研究H_{y,V}(τ)=d_S(y+Vτ)²−||Vτ||²与窗口内矩阵强凹性，建立k=2,3单纯形主不等式；二维统一EG+、OGDA+、惯性PPA、Halpern锚定PPA，并以真实弯曲解集验证严格参数增益；三维试探PDHG/ADMM/三算子分裂。必须同时有高压缩比统一与真新界，不能只做表示改写或切向解耦。三个全新gpt-6.3-astra/max席位并行探索与交叉反驳，主代理协调。报告直接给定理、证明与算例。
 
+**作者后续写作授权。** 当前已进入先写文章并保存的阶段；[Paper #3唯一当前中文初稿](research/manuscripts/multidimensional_mdph/main_zh.md)与[两篇编号状态](research/manuscripts/PAPER_INDEX.md)为写作入口。保存稿件不自动提高数学Claim状态，不宣告大一统或投稿完成。后续修改沿同一稿继续，不新增重复章稿；初稿内不填未知作者元数据。此授权允许第三篇成稿保存，旧Weak Minty整篇仍按当前指定范围衔接。
+
 此前 [基础三目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)及 [Weak Minty C543-v2/C542](research/topics/weak_minty_complexity/README.md)、[内禀几何](research/topics/intrinsic_monotonization/README.md)、DD与成像成果保留。它们当前作为可引用资产，不继续旧研究任务，也不启动LaTeX成稿。欧氏双步长共轭A1/A2/A5、TP4及四维共振分支继续停止。新目标的全局价值与新颖性由实际结果和一手比较决定，不把作者愿景当作已证事实。
 
 ## 探索性 BOSS 研究工作室
