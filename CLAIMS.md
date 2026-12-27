@@ -4807,4 +4807,11 @@
 
 - **Status**：`derived-checked`。反驳席及主代理独立重构完整下界：有理圆弧、Blaschke 消极点、有限实凸包、矩消失、加权全域 Lipschitz、逐块 WMVI、跨度延迟、任意历史系数及额外未查输出。上界公开点值源与独立三项恒等式、投影降距、整数预算均已核。
 - **Exact Statement / Evidence**：[完整定理与证明](research/topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)。L,R>0，δ=1−τ∈(0,1]，N≥1；全域 L-Lipschitz、未知 WMVI 零锚初距≤R、精确点查询、自适应确定性线性跨度及额外跨度输出，维数可增长。minimax 平方残差介于 L²R²/[2500²(1+64δN)] 与 L²R² min{1,18761/(δN)}，故统一阶 Θ(L²R²/(1+δN))。过渡预算 δ⁻¹，长预算幂次 p=1；常数非锐。
-- **Dependencies / Scope**：δ≥1/64 下界调用 C541 的全域链；小 δ 用全域唯一零点非线性门控块。LongTails 固定提交 6dca893 的公开点值 Halpern 分块支给上界，非本库新算法。m≤24 的八组 Gaussian-rational 见证与9,408对精确双点检查、三个符号恒等式已由主代理复算；全称由正文证明承担。未导入光滑子类、固定维数、一般随机任意点模型或完整预解模型。最近先例和区别见 [对比表](research/topics/weak_minty_complexity/prior_comparison.md#wm-prior-comparison)，全球优先性仍未认证。
+- **Dependencies / Scope**：δ≥1/64 下界调用 C541 的全域链；小 δ 用全域唯一零点非线性门控块。LongTails 固定提交 6dca893 的公开点值 Halpern 分块支给上界，非本库新算法。m≤24 的八组 Gaussian-rational 见证与9,408对精确双点检查、三个符号恒等式已由主代理复算；全称由正文证明承担。v1未导入光滑子类、固定维数、一般随机任意点模型或完整预解模型；光滑及任意点随机扩展已由v2另证，固定维数及完整预解扩展仍不在其中。最近先例和区别见 [对比表](research/topics/weak_minty_complexity/prior_comparison.md#wm-prior-comparison)，全球优先性仍未认证。
+
+<a id="c543-v2"></a>
+## C543-v2 · 光滑任意点确定性／随机黑盒的联合 minimax 阶
+
+- **Status**：`derived-checked`。构造者完整证明，反驳席、平滑席及主代理分别重构加权单块、光滑径向门、双点余量、条件Haar揭示、投影一阶矩、精确耦合、独立种子量词与确定性延拓。规范末读修正一条相对链接并明确光滑类使用≤R、无唯一零点要求。
+- **Exact Statement / Evidence**：[完整定理与升级证明](research/topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint)。L,R>0，δ=1−τ∈(0,1]，N≥1。对全部确定性及联合可测随机精确F点值算法，任意有限查询范数、任意最终输出，存在全域C∞、L-Lipschitz、唯一零点、初距恰R、同系数WMVI的固定实例，使所有查询点及额外输出的最小真平方残差V_N以概率≥15/16不小于L²R²/(2323²J)，J≤1+64δN。该实例独立于实际种子，故E V_N>L²R²/[2400²(1+64δN)]。维数可统一取O((N+1)³)，与δ无关。与v1公开点值上界合成光滑及Lipschitz完整黑盒模型的统一阶Θ(L²R²/(1+δN))。
+- **Dependencies / Scope**：v1圆弧/有限矩估计以更紧质量24重用，改用谱副本、光滑径向收缩、归一化死区门，未对整个场卷积。模拟保留精确回答的所有信息，不以近似耦合限制不连续算法；对好事件不预先条件化。任意确定性规则还可用逐步正交延拓免去可测性。随机算法须可测以定义概率。未给固定维数、导数oracle、锐常数、τ≥1完整模型的精确平台，未将本结论迁移至C542随机预解预算。CDHS及重复谱先例另列，外部优先性不由此认证。

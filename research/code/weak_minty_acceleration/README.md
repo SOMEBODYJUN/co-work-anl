@@ -25,3 +25,13 @@ python3 research/code/weak_minty_acceleration/joint_lower/verify_hessenberg.py
 - `joint_upper/verify_gate.py`: Python 3.12.16 / SymPy 1.14.0, exact Gaussian-rational finite moment witnesses at m=1,2,4,8,12,16,20,24 and δ=1/(64m). All moments through m vanish; m+1 is visible. Spectrum, weighted slack, anchor inequality and 9,408 point-pair gate/Lipschitz inequalities checked exactly. [Output](joint_upper/gate.txt). Uniform constants and continuum-node existence are proved in [C543](../../topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax), not inferred from this sample.
 - `joint_upper/verify_halpern.py`: SymPy verifies the three energy/geometry identities exactly, all remainders zero. NumPy 2.3.5 checks twelve deterministic eight-block examples at δ=1,1/16,1/256,1/4096, both geometry branches, 288–32824 actual calls; scaled tolerance 2e-10. [Output](joint_upper/halpern.txt). This reconstructs LongTails' public value-only algorithm; it is not claimed as a new upper method.
 - `joint_lower/verify_hessenberg.py`: NumPy 2.3.5 / SciPy 1.17.0, deterministic float64 matrix-free checks through dimension10001. [Output](joint_lower/hessenberg.txt). Checks an independently proved constant-residual transition; the exponential lower alone is insufficient for the matching long-budget bound.
+
+Smooth arbitrary-point black-box checks:
+
+```sh
+python3 research/code/weak_minty_acceleration/blackbox_constructor/verify_copies.py
+python3 research/code/weak_minty_acceleration/blackbox_adversary/verify_exposure.py
+python3 research/code/weak_minty_acceleration/blackbox_smoothing/check_margins.py
+```
+
+Python 3.12.16, SymPy 1.14.0 and exact rational/Gaussian-rational arithmetic. No random sampling or SDP. The first script uses seven actual core examples, 63 normalized predecessor checks with amplitudes through 10^120, 189 anchored checks, 126 residual tests and 1071 weighted Lipschitz pairs ([copies.txt](blackbox_constructor/copies.txt)). The second verifies 95 finite projection trace averages and 24 WMVI identities/normalized gate tests through 10^±150 ([exposure.txt](blackbox_adversary/exposure.txt)). The last checks the exact scalar margins and 2400 constant ([margins.txt](blackbox_smoothing/margins.txt)). These checks do not prove the conditional Haar law; the complete [C543-v2 proof](../../topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint) proves the global and all-algorithm statements analytically.

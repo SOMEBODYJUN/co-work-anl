@@ -1344,3 +1344,8 @@ C541 记忆势早期非负性曾使用 z_k=y_{k−1}+(a−s)g_{k−1}，漏去 �
 ## F192 · 把单块临界停滞与普通零链相乘，或误认 δ⁻² 为信息论代价
 
 正交移位/上 Hessenberg 单块可以把常残差区延至 N≈δ⁻¹，但 (1−δ/2)^N 与旧 1/N 下界只能取最大值，不能直接相乘。仅把每块首行换成门也会使后块出现 −Aε+τε² 的负 WMVI 余量；重复足够多块即破坏全域锚条件。[明确反例](research/runs/RUN-20261226-weak-minty-acceleration/reports/adversary.md#wm-joint-lower-v2)已给全链论证。[C543](research/topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)改用正规块的 D=I−AᵀA 余量支付门宽变化，并由对称截断保留逐块非负 WMVI。公开点值上界 δ⁻¹/N 还表明 C541 的 δ⁻² 只属于该充分证书，不是全算法 minimax 下界。
+
+<a id="f193"></a>
+## F193 · 从正交不变性直接推出任意点随机下界，或删除精确小泄漏
+
+单纯旋转C543-v1不足：无界查询可放大隐藏投影，未激活块仍返回非零线性信息；精确oracle下任意算法可重标度或不连续利用该信息。把原截断强制为s=−1还产生−ε(1−ε)c+τε²||Az||²<0的逐块WMVI余量，足够多相同块可破坏全域锚条件。[独立反例及条件揭示](research/runs/RUN-20261226-weak-minty-acceleration/reports/adversary.md#wm-blackbox-adversary-v3)已给完整断点。[C543-v2](research/topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint)保留副本等变映射的全部值，每次新增逆像的整行空间均纳入揭示，再以归一化门精确关闭后继信息；不以小范数误差冒充相同历史，也不让实例依赖算法实际种子。

@@ -1070,3 +1070,6 @@ LT1/LT2 已有普通 Minty、正星余强制、唯一零点变体和随机任意
 本轮 [C543](topics/weak_minty_complexity/joint_regime.md#wm-joint-minimax)补出与LT4匹配的全域门控块下界；[C542](topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget)另需完整预解的三角单值满定义、按历史选饱和阈值、历史重放和平方预算结算。已核集合未给这两套完整定理。多项式/最大模/凸分离、球面遮蔽或一次大步各自均有先例，外部全球首次性未认证。
 
 补充的相邻基线：[Gorbunov–Loizou–Gidel，AISTATS 2022](https://proceedings.mlr.press/v151/gorbunov22a/gorbunov22a.pdf)，Definition 2.1、Theorem 2.1 已定义单锚 star-cocoercivity 并给 GD 的最佳/随机平方残差 O(1/K)。C541 困难链满足该已有条件；条件命名、GD 上界和锚定比两点条件弱均不作新颖性主张。
+
+
+**CDHS 与完整黑盒升级。** Carmon–Duchi–Hinder–Sidford (2020) 定义4、引理4–5和§5.2给标量稳健零链、条件旋转及软投影处理无界查询。近期矩阵下界也有重复谱与增强Krylov模拟；这些方法思想不单列为本库原创。[原文定位与边界](runs/RUN-20261226-weak-minty-acceleration/reports/translator.md#wm-blackbox-smoothing-v3)已按一手PDF核对。[C543-v2](topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint)不直接套用这些定理：另核同一WMVI系数下的全域光滑、Lipschitz余量和非线性张量空间闭合，给精确F点值随机oracle的参数统一下界。论文未要求高阶导数统一界，未升级到局部全导数oracle。
