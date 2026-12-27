@@ -4,9 +4,9 @@
 
 | 研究目标 | 要解决的根本问题 | 当前状态 |
 | --- | --- | --- |
-| [非单调性的度量本质与障碍](#metric-geometry) | 何种非单调性可由允许的几何改变消除，何种障碍使其不可消除，以及这种分类的算法后果 | `open`，作者当前集中任务，[内禀黎曼研究 RUN](../runs/RUN-20261226-intrinsic-monotonization/SPEC.md) |
+| [非单调性的度量本质与障碍](#metric-geometry) | 何种非单调性可由允许的几何改变消除，何种障碍使其不可消除，以及这种分类的算法后果 | `open`，阶段成果保留，[内禀黎曼研究 RUN](../runs/RUN-20261226-intrinsic-monotonization/SPEC.md) |
 | [Post-Minty 充要刻画与非单调对偶](#post-minty) | 预解动力收敛的准确几何或变分刻画，以及直接支持算法结论的非单调变分表示 | `open`，待开展原问题定义与一手文献核验 |
-| [Weak Minty 加速与复杂度相变](#weak-minty-complexity) | 平方残差的可达最优阶、匹配下界与可能的临界条件，以及承载它们的多步或轨道层结构 | `open`，待开展 oracle 合同与一手文献核验 |
+| [Weak Minty 加速与复杂度相变](#weak-minty-complexity) | 平方残差的可达最优阶、匹配下界与可能的临界条件，以及承载它们的多步或轨道层结构 | `open`，作者当前集中任务，[加速极限 RUN](../runs/RUN-20261226-weak-minty-acceleration/SPEC.md) |
 
 ## 为什么保存在研究入口
 
@@ -111,7 +111,7 @@ STRICT INSTRUCTIONS FOR SELF-DRIVEN DISCOVERY:
 - **研究状态**为 `open`。
 - **问题**为 Weak Minty 及更宽非单调类中，平方残差能否达到 \(O(k^{-2})\)，或存在匹配下界与相变，以及决定这些结论的多步、轨道层结构。
 - **验收**要求精确问题类、共同 oracle 模型、新加速机制或匹配 minimax 下界、完整证明和紧常数。上界与下界各自接受 resisting oracle 和低维反例攻击，多步结构须直接支撑所声称的收敛与复杂度结论。
-- **当前断点**为已完成目标登记，待核对既有速率和下界，固定可比较的原始问题与 oracle 合同。
+- **当前断点**为 [C541–C542](../topics/weak_minty_complexity/README.md)：显式跨度固定参数 minimax 阶与 ρL=−1 平台、完整预解步长平方预算和大步实现代价已独立重构；N 与临界参数的联合最优常数、最弱额外加速条件及外部优先性仍开放。
 
 ### 作者原始任务文本
 

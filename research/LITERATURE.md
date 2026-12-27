@@ -1047,3 +1047,24 @@ C533–C536 的数学支持与新颖性分开。[规范正文](topics/intrinsic_
 - [C539](topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature)的积分条件亦可由经典第二变分指标型比较 I(x)≥I(qx)，再取 x=φ/√(1−q²) 得出。第二变分法本身无优先性主张。需独立比对的是点态 Riccati 约束、实际近端的显式步长势、完备零线排除与锐性组合；本轮有界查新没有确认外部首次性。
 
 [C537–C540](topics/intrinsic_monotonization/README.md)的解析证明和独立重构已保存。它们不解决任意光滑场的全局充要分类，也不产生所有平坦算法失败或黑箱复杂度结论。
+
+
+<a id="lit-weak-minty-complexity"></a>
+## Weak Minty 残差复杂度、全点对加速和精确预解
+
+共同约定为本文 ρ≤0、t=−ρ、τ=tL、目标为平方真残差、点查询按实际 F 求值计数。不能把范数 O(1/k) 记成平方残差 O(1/k)，也不能把 rPPA 特定更新下界推广为全部一阶算法下界。
+
+| 一手原文与定位 | 已有数学内容及本轮映射 |
+| --- | --- |
+| Lee–Kim，NeurIPS 2021，[arXiv:2106.02326v3](https://arxiv.org/pdf/2106.02326)，Theorem 4.1(3) | 全局两两 ρ-共单调，ρ>−1/(2L)，FEG 末次平方残差≤4R²/[(1/L+2ρ)²k²]。条件量化到每对点，不是只量化到某一零锚。 |
+| Diakonikolas 等，AISTATS 2021，[原文](https://proceedings.mlr.press/v130/diakonikolas21a/diakonikolas21a.pdf)，Assumption 1、Theorem 3.2 | 原正参数是本页 2t，EG+ 的范围 τ<1/8，均值/最佳平方残差界 8L²R²/[(1−8τ)(k+1)]。迭代与调用数还需计算每轮两次求值。 |
+| Böhm，TMLR，[arXiv:2201.12247v3](https://arxiv.org/pdf/2201.12247)，Assumption 1、Theorem A.1 (11)，pp.1、16 | 参数以 −ρ_B/2 定义，ρ_B=2t。OGDA+ 方法已有先例。把其 a_B=a/L、γ=s/a、λγ=1+τ/a 代入，可覆盖 C541 正势的基本全 τ<1 参数。初始化不同。式 (12) 的 λ 因子与算法不一致，独立代数改正后再推 (13)；不能据排印式省掉证明。其主文 Thm3.1 显示的更窄范围不等于附录全部范围。 |
+| CEG+，[arXiv:2302.09831](https://arxiv.org/pdf/2302.09831)，Corollary 3.2 (3.3)、Theorem 3.4 | 前者取 γ=1/L、δ=−t、α=(1−2τ)/2，τ<1/2 下最佳平方残差≤4L²R²/[(1−2τ)²(m+1)]。后者是指定 EG+ 更新的界，不是所有自适应跨度算法的下界。 |
+| Pethick–Mavrothalassitis–Cevher，ICLR 2025，[期刊会议原文](https://proceedings.iclr.cc/paper_files/paper/2025/file/7f44f98e5e70dea605d0c5baca231c58-Paper-Conference.pdf)，Table 1 脚注、Theorem 6.1、Corollary 6.3 | 全 τ<1 上 O(1/ε) 的实际 F 求值，其中 ε 是平方 tangent residual 容差；A=0 时为本文真残差。允许每个外步常数个、依 τ 的内部求值。§8 下界是 rPPA 的特定松弛更新，不能直接导入一般 minimax 门槛。C541 另有自足一调用记忆势证明。 |
+| Tran-Dinh–Nguyen-Trung，[arXiv:2501.04585v2](https://arxiv.org/html/2501.04585v2)，§2.1(a)、Theorem 4.1(i)(35) | 主要加速结论使用全点对 co-hypomonotonicity，所报 O(1/k) 是残差范数，平方即 O(1/k²)。其 p.7 所列 open question 是向 past-extragradient 等方法扩展，不能用作一般 WMVI 下界尚未建立的证明。 |
+
+[LongTails 公开结果页](https://k3nfalt.github.io/longtails/results/EuclideanWeakMintyLowerBound/)及[可见 Lean 定理入口](https://github.com/k3nfalt/longtails/blob/main/LongTails/Theorems/EuclideanWeakMintyLowerBound.lean)声明任意点随机查询/输出的期望残差范数下界 Ω(min{(LR/ε)²,d^{1/3}})，困难例可满足普通 Minty。入口调用 MintyChainLowerBound.exists_failure，题设 0≤τ≤1/20。本轮只读到入口、setup 和公开声明，未重跑 Lean 或完成核心证明、公理依赖核验；故记录为公开未认证先例，不作为 C541/C542 的证明前提。不能基于这些线索宣称首次解决世界开放问题。
+
+[C541 的全局截断链](topics/weak_minty_complexity/explicit_phase.md#wm-span-hard-chain)更强地保持单锚正不等式及唯一零点；[C542 的球面链](topics/weak_minty_complexity/resolvent_budget.md#wm-budget-chain)保持每个步长完整预解单值满定义，并量化步长平方预算。两者都在本文直接证明，不需要有限图 Lipschitz/WMVI 插值假设。固定参数的 minimax 阶、未闭的联合临界常数和外部优先性分别记录。
+
+补充的相邻基线：[Gorbunov–Loizou–Gidel，AISTATS 2022](https://proceedings.mlr.press/v151/gorbunov22a/gorbunov22a.pdf)，Definition 2.1、Theorem 2.1 已定义单锚 star-cocoercivity 并给 GD 的最佳/随机平方残差 O(1/K)。C541 困难链满足该已有条件；条件命名、GD 上界和锚定比两点条件弱均不作新颖性主张。

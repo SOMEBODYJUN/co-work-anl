@@ -1326,3 +1326,16 @@ C366 的几何部分在逐点任意缩小原值后保持不变，真实残差可
 ## F189 · 将有限阶旋转障碍通过理解为曲率必要
 
 [C536 的全域平坦构造](research/topics/intrinsic_monotonization/degenerate_rotation.md#complete-flat-rotation)对同一完整旋转类给出：局部任意度量障碍通过时，也有全域完备平坦度量。曲率不可替代须另证；[C537–C538](research/topics/intrinsic_monotonization/flat_curved_boundary.md)在同一 R²/R³ 上排除所有完备平坦度量，[C539](research/topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature)还强迫零线某点负曲率。完备性不可删，且单调化/非扩张障碍不意味着算法不收敛。
+
+
+<a id="f190"></a>
+## F190 · 从更强零锚不等式推全类加速，或用有限图 SDP 代替全域 oracle
+
+[C541](research/topics/weak_minty_complexity/explicit_phase.md#wm-span-hard-chain)的唯一零点困难链甚至满足 <F(x),x−x*>≥||F(x)||²/L，却给全部自适应跨度输出 Ω(1/N) 平方残差。故增强到此正锚常数仍不能替代两点几何。有限图上的 Lipschitz/锚条件不自动给全域同时插值；本轮用直接全局算子实现下界，小 N 网格不承担渐近推断。固定算法的 SDP 最坏界也不是全部算法的 minimax 下界。
+
+<a id="f191"></a>
+## F191 · 把任意大精确预解当成等成本点查询，或遗漏势中的历史差项
+
+[C542](research/topics/weak_minty_complexity/resolvent_budget.md#wm-budget-rate)表明精确预解无界步长单次即可达任意残差精度，而以 F 查询近似该端点已需 Ω((λL)²)；不固定步长资源时，单说 PPA 的 1/N 与 1/N² 相变不成立。一般 Lipschitz WMVI 在临界点外还可能漏掉完整预解输入，不能默许 oracle 处处存在。
+
+C541 记忆势早期非负性曾使用 z_k=y_{k−1}+(a−s)g_{k−1}，漏去 −a(g_{k−1}−g_{k−2})。一维 G(y)=y 即反驳该恒等式。正式证明已改为当前合法状态的精确平方分解，不再调用被否定的历史式；四条符号恒等式已复算。

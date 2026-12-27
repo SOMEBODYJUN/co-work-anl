@@ -2,9 +2,11 @@
 
 **当前最高研究目标（2026-12-26）。** [三个基础研究目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)固定非单调性的度量本质与障碍、Post-Minty 充要刻画与非单调对偶、Weak Minty 加速与复杂度相变。三项并列最高优先级，各自续接研究 RUN、反例与未闭义务，直到分别完成。原始任务文本、验收标准、待核验文献判断及研究与计算工作流的实际边界均在该入口。
 
-**目标一的当前研究。** 作者已终止双步长欧氏预解共轭分支。当前直接研究真正非零曲率下的 Levi-Civita 单调化、谱与周期轨道等内在障碍，以及几何自身诱导的黎曼 PPA。具体压力测试包括二维/三维旋转、鞍点、Hopf、Van der Pol 和 hypomonotone 场。旧共轭材料只保留为历史数学结果，不再推进其谱推广或共振旁线。
+**作者当前任务。** [Weak Minty 加速极限](research/topics/weak_minty_complexity/README.md)：固定线性跨度点查询模型，构造全域困难算子与单调用多步势，核平方残差的 minimax 阶和 ρL 临界点；完整预解另计步长预算。此前内禀曲率成果保留，欧氏双步长共轭分支继续停止。
 
-[内禀研究正文 C533–C540](research/topics/intrinsic_monotonization/README.md)现含同域完备平坦/常负曲率的严格分离、唯一零点旋转场的整周期障碍、零线横向谱的锐曲率预算及实际黎曼 PPA 条件，并将一般非对称焦点的有限阶局部问题化为精确判别。完整证明已独立重构；外部优先性未定，任意光滑场的全局分类与可实施度量设计仍开放。
+[当前结果 C541–C542](research/topics/weak_minty_complexity/README.md)给出固定 −1<ρL≤0 时显式跨度平方残差 Θ(1/N)、ρL≤−1 时精确常数平台，以及混合精确预解的 Θ(R²/(B+N/L²)) 预算界。维数允许随预算增长，临界参数联合最优常数及外部优先性仍未确认。
+
+[已保存的内禀研究正文 C533–C540](research/topics/intrinsic_monotonization/README.md)现含同域完备平坦/常负曲率的严格分离、唯一零点旋转场的整周期障碍、零线横向谱的锐曲率预算及实际黎曼 PPA 条件，并将一般非对称焦点的有限阶局部问题化为精确判别。完整证明已独立重构；外部优先性未定，任意光滑场的全局分类与可实施度量设计仍开放。
 
 **前阶段论文升级清单。** [顶刊研究路线图](research/TOP_TIER_ROADMAP.md)按自由权重比较、预条件与分裂、结构化应用、文献对照的顺序验收。[GitHub 任务 #1](https://github.com/SOMEBODYJUN/co-work-anl/issues/1)
 

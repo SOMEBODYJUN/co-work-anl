@@ -1683,6 +1683,13 @@
 | E852 | [D-INTRINSIC-MONOTONIZATION · 同一切向场的 Levi-Civita 单调性](topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition) | conditional → [INTRINSIC-CURVATURE-BUDGET · C539 零线横向谱的连续/固定步长锐曲率预算](topics/intrinsic_monotonization/curvature_budget.md#zero-line-curvature) | C539-v1：完备曲面、闭嵌入零线、正法向谱 a，邻域单调必要 ∫[K+¼((log a)′)²]φ²≤∫\|φ′\|²；固定 λ 实际近端逆邻域非扩张的必要势为 ((log a)′/(2+λa))²。系数锐，一般充分性未建立。；**derived-checked** |
 | E853 | [D-INTRINSIC-MONOTONIZATION · 同一切向场的 Levi-Civita 单调性](topics/intrinsic_monotonization/README.md#intrinsic-monotonization-definition) | conditional → [INTRINSIC-FOCUS-FLOW-INVARIANT · C540 非对称平面焦点的流首项锐界](topics/intrinsic_monotonization/focus_flow_invariant.md#focus-first-jet) | C540-v1：DF(p) 谱 ±iω，固定线性周期的流首个非零项 H_d，d=2m+1，H_d/T=\|x\|_Q^{2m}(ax+bJx)。局部任意度量最优渐近应变 Λ=(m+1)a−m√(a²+b²)，可单调化 iff Λ≥0，指定常非正曲率同样可达。有限阶、局部，不是全局分类。；**derived-checked** |
 
+## Weak Minty 加速极限与 oracle 相图
+
+| 边 | 联合输入 | 关系 → 输出 | 精确范围与证据 |
+| --- | --- | --- | --- |
+| E854 | [D-WMVI-ORACLE · WMVI、平方残差与显式/完整预解资源](topics/weak_minty_complexity/README.md#weak-minty-complexity) | conditional → [WMVI-SPAN-PHASE · C541 显式跨度查询的两段 minimax 相图](topics/weak_minty_complexity/explicit_phase.md#wm-span-phase) | C541-v1：全域 L-Lipschitz、WMVI 锚初距≤R，τ=−ρL≥0。N 次精确 F 查询，自适应确定性线性跨度、额外跨度输出，维数随预算增加。固定 τ<1 平方残差 minimax Θτ(L²R²/N)，τ≥1 精确平台 L²R²。全局链、光滑上确界及已修复记忆势证明；未给临界联合最优常数或任意点随机模型。；**derived-checked** |
+| E855 | [D-WMVI-ORACLE · WMVI、平方残差与显式/完整预解资源](topics/weak_minty_complexity/README.md#weak-minty-complexity) | conditional → [WMVI-RESOLVENT-BUDGET · C542 完整预解步长预算与实现代价](topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget) | C542-v1：τ<1，确定性混合精确点/完整预解查询≤N，∑λ²≤B，最佳平方残差 minimax Θτ(R²/(B+N/L²))。球面困难族的全部预解全域唯一，任意点确定性下界维数≥2(N+h)，跨度只需N+h。大步近似需Ω((λL)²)点查询。覆盖、固定/增长步长与额外输出分别量化；未给随机或固定维结论。；**derived-checked** |
+
 ## 不蕴含关系
 
 - 局部单值 J_G 不推出完整 J_F 单值；见 [解选择反例](solution_selection.md)。

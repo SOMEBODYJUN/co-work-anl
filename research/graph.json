@@ -6146,6 +6146,23 @@
       "label": "C540 非对称平面焦点的流首项锐界",
       "file": "topics/intrinsic_monotonization/focus_flow_invariant.md#focus-first-jet",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "D-WMVI-ORACLE",
+      "label": "WMVI、平方残差与显式/完整预解资源",
+      "file": "topics/weak_minty_complexity/README.md#weak-minty-complexity"
+    },
+    {
+      "id": "WMVI-SPAN-PHASE",
+      "label": "C541 显式跨度查询的两段 minimax 相图",
+      "file": "topics/weak_minty_complexity/explicit_phase.md#wm-span-phase",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "WMVI-RESOLVENT-BUDGET",
+      "label": "C542 完整预解步长预算与实现代价",
+      "file": "topics/weak_minty_complexity/resolvent_budget.md#wm-resolvent-budget",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -15959,6 +15976,28 @@
       "output": "INTRINSIC-FOCUS-FLOW-INVARIANT",
       "relation": "conditional",
       "scope": "C540-v1：DF(p) 谱 ±iω，固定线性周期的流首个非零项 H_d，d=2m+1，H_d/T=|x|_Q^{2m}(ax+bJx)。局部任意度量最优渐近应变 Λ=(m+1)a−m√(a²+b²)，可单调化 iff Λ≥0，指定常非正曲率同样可达。有限阶、局部，不是全局分类。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E854",
+      "topic": "Weak Minty 加速极限与 oracle 相图",
+      "inputs": [
+        "D-WMVI-ORACLE"
+      ],
+      "output": "WMVI-SPAN-PHASE",
+      "relation": "conditional",
+      "scope": "C541-v1：全域 L-Lipschitz、WMVI 锚初距≤R，τ=−ρL≥0。N 次精确 F 查询，自适应确定性线性跨度、额外跨度输出，维数随预算增加。固定 τ<1 平方残差 minimax Θτ(L²R²/N)，τ≥1 精确平台 L²R²。全局链、光滑上确界及已修复记忆势证明；未给临界联合最优常数或任意点随机模型。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E855",
+      "topic": "Weak Minty 加速极限与 oracle 相图",
+      "inputs": [
+        "D-WMVI-ORACLE"
+      ],
+      "output": "WMVI-RESOLVENT-BUDGET",
+      "relation": "conditional",
+      "scope": "C542-v1：τ<1，确定性混合精确点/完整预解查询≤N，∑λ²≤B，最佳平方残差 minimax Θτ(R²/(B+N/L²))。球面困难族的全部预解全域唯一，任意点确定性下界维数≥2(N+h)，跨度只需N+h。大步近似需Ω((λL)²)点查询。覆盖、固定/增长步长与额外输出分别量化；未给随机或固定维结论。",
       "status": "derived-checked"
     }
   ]

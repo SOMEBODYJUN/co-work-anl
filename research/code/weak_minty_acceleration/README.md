@@ -1,0 +1,15 @@
+# Weak Minty complexity checks
+
+Run from the repository root:
+
+```sh
+python3 research/code/weak_minty_acceleration/lower_pep/verify_global_chains.py
+python3 research/code/weak_minty_acceleration/lower_pep/verify_ogda_identities.py
+python3 research/code/weak_minty_acceleration/implicit/check_spherical.py
+```
+
+- `verify_global_chains.py`: Python 3.12.16 integer/rational checks at N=2,3,4,5, seven values per known coordinate and an exactly zero last coordinate. Verifies global-hard-instance residual floors, anchored inequality and attaining trajectories on this finite grid. Cosine thresholds are displayed to nine decimal places. No randomness or SDP solver. [Output](lower_pep/global_chains.txt).
+- `verify_ogda_identities.py`: Python 3.12.16 / SymPy 1.14.0, four exact zero remainders for the two descent identities and two equivalent completions of the corrected potential. Also reproduces the withdrawn earlier formula's counterexample. [Output](lower_pep/ogda_identities.txt).
+- `check_spherical.py`: Python 3.12.16 / NumPy 2.3.5 float64. L=1.7, R=1.25, step cap=1.6, N=2,3,4,5 and h=0,1. Seed 20261226, 512 sampled Jacobians per case, finite-difference scale equal to the transition width times 1e-5, absolute tolerance 2e-13 and finite-difference tolerance 1e-8. Checks triangular exact-resolvent equations, residual norm, hidden-coordinate support, root distance, budget, anchored inner product and derivative. [Output](implicit/spherical_checks.txt). Maximum implicit-equation error was 5.088e-16; maximum derivative finite-difference error was 1.158e-10. The non-smooth clip boundary is avoided by these derivative probes.
+
+These are finite formula/regression checks. The canonical [explicit proof](../../topics/weak_minty_complexity/explicit_phase.md) and [implicit proof](../../topics/weak_minty_complexity/resolvent_budget.md) establish all inputs, global Lipschitz conditions, arbitrary algorithm coefficients and resisting-oracle consistency. There is no finite SDP interpolation claim and no extrapolation of an asymptotic rate from the four numerical rows.
