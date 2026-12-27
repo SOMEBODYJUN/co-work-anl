@@ -1073,3 +1073,20 @@ LT1/LT2 已有普通 Minty、正星余强制、唯一零点变体和随机任意
 
 
 **CDHS 与完整黑盒升级。** Carmon–Duchi–Hinder–Sidford (2020) 定义4、引理4–5和§5.2给标量稳健零链、条件旋转及软投影处理无界查询。近期矩阵下界也有重复谱与增强Krylov模拟；这些方法思想不单列为本库原创。[原文定位与边界](runs/RUN-20261226-weak-minty-acceleration/reports/translator.md#wm-blackbox-smoothing-v3)已按一手PDF核对。[C543-v2](topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint)不直接套用这些定理：另核同一WMVI系数下的全域光滑、Lipschitz余量和非线性张量空间闭合，给精确F点值随机oracle的参数统一下界。论文未要求高阶导数统一界，未升级到局部全导数oracle。
+
+
+<a id="lit-multidimensional-mdph"></a>
+## 多维距离轮廓：经典骨架与本轮参数范围
+
+[Asplund函数及投影关系](https://link.springer.com/article/10.1007/s00208-022-02546-x)的凸性、仿射下包络、Jensen和有限LP对偶属于已有骨架。多方向H凹性不是本轮新定理。C544另写清距离／所选锚在余维窗口中的精确可实现性、有限势差LP和无斜率凸序边界；其全球首次性未认证。
+
+| 一手版本与位置 | 实际比较 |
+| --- | --- |
+| [Pethick等，ICLR2022，Cor3.2式(3.3)](https://openreview.net/pdf/2b1d67d765bf24cb72760db6f0bcaff4cefc8032.pdf)；[Böhm，TMLR2023，Algorithm1/Thm3.1](https://openreview.net/pdf?id=Gp0pHyUyrb) | C546的共同二维式恢复无约束EG+和OGDA+的对应基本参数；修正负项势另覆盖单锚全τ<1范围。未声称所有已有最优常数均统一恢复。 |
+| [Maulén–Fierro–Peypouquet，2210.03791v4，HypA/B、Thm4、(29)](https://arxiv.org/pdf/2210.03791v4) | 常参数零曲率惯性门a>β(1+β)/(1−β)²相同；映射为θ=1/(1+a)，只在严格正a侧使用。新球面例以当前旧点最近锚和满矩阵比较，不冒充全固定点准非扩张。 |
+| [Alacaoglu–Kim–Wright，2402.05071v3，(1.3)–(1.4)、§2–3](https://arxiv.org/pdf/2402.05071v3) | Halpern加速的两点条件不等于单锚弱Minty。C546仅在新增两点前提下给末次平方N⁻²，否则只给已证单锚N⁻¹。 |
+| [Davis–Yin，cam15-13，Algorithm1](https://ww3.math.ucla.edu/camreport/cam15-13.pdf) | C547等参支是原算法，三个松弛量为实际分块扩展。原单调／余强单调前提在明确非凸分裂下失效。 |
+| [Dao–Pham–Tung，2405.08485v2，Assump3.4、(5)、Thm3.8](https://arxiv.org/pdf/2405.08485) | 同一prox顺序、η=θ=1的充分多项式门在γ=1失败；不是所有可能重写或所有局部方法的排除。 |
+| [Alcantara–Lee–Takeda，2025-03-21，Remark3.6(3.37)、Prop3.15、Thm3.18](https://optimization-online.org/wp-content/uploads/2024/06/splitting.pdf) | 同顺序所需全局步长α<1/(Lf+Lh)≤1/2不覆盖本例α=1；本库为全环局部结论，量词不同，不声称全球严格包含。 |
+
+本轮真正分离的是同一算法／实际Gram／真实最近锚数据下的固定信息证书，以及明确原始非凸DY模型的多参数局部窗。任意方向1D、直接法向线性化、变度量EG及经典局部稳定性均未被排除；相关矩阵和按实现积分本身不单列原创。原始映射、证明和复核定位见 [Paper #3正文](topics/multidimensional_mdph/README.md)及 [RUN报告](runs/RUN-20261227-multidimensional-mdph/BOARD.md)。

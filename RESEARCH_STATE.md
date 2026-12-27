@@ -2,11 +2,13 @@
 
 ## 当前唯一首要主线：Paper #3 多维／k-单纯形MDPH（2026-12-27）
 
-作者已切换任务。当前 [SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列全部历史队列。目标是矩阵曲率单纯形主不等式、二维四算法统一与严格新界、三维分裂和真实弯曲解集验证。三个全新6.3 Astra Max/max席位并行，主代理协调与独立核验。初始状态open，不能仅凭多维写法宣称新理论。
+作者已切换任务。当前 [规范主题](research/topics/multidimensional_mdph/README.md)、[SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列历史队列。C544–C547 已完成独立重构：单纯形／流量与精确距离插值LP、满维曲率刚性、四算法二维共同模板及球面惯性分离、原生非凸DY的相关松弛和非连通真实步长窗。四个验证器已由主代理运行，数学全称结论由解析证明承担。
+
+**价值与未闭边界。** 完整矩阵相对固定轴／同列对角或一个共同rank1有严格收益；任意方向的一维最优弦信息可逐项支配。惯性例只在给定开初态锥验证当前旧点最近锚条件，不是原固定零锚WMVI全类的新阈值。DY结论限原始模型的局部全环，未建立一般PDHG／ADMM三维定理或排除全部局部谱方法。下一步聚焦一手先例完整比较、自然模型中矩阵证书的取得、把当前统一变成可实施选参，不能将多维表示本身认作全球新理论。
 
 Weak Minty的C543-v2/C542、内禀几何、DD等成果保留，当前不续旧任务或启动旧文成稿。下列研究状态是保留断点，由Paper #3优先级覆盖。
 
-## 作者指定的三个最高研究目标（2026-12-26）
+## 保留的三个基础研究目标（2026-12-26）
 
 [权威目标与原始任务文本](research/ppa-studio/FOUNDATIONAL_GOALS.md)是当前研究启动入口。
 

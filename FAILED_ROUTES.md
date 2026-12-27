@@ -1349,3 +1349,8 @@ C541 记忆势早期非负性曾使用 z_k=y_{k−1}+(a−s)g_{k−1}，漏去 �
 ## F193 · 从正交不变性直接推出任意点随机下界，或删除精确小泄漏
 
 单纯旋转C543-v1不足：无界查询可放大隐藏投影，未激活块仍返回非零线性信息；精确oracle下任意算法可重标度或不连续利用该信息。把原截断强制为s=−1还产生−ε(1−ε)c+τε²||Az||²<0的逐块WMVI余量，足够多相同块可破坏全域锚条件。[独立反例及条件揭示](research/runs/RUN-20261226-weak-minty-acceleration/reports/adversary.md#wm-blackbox-adversary-v3)已给完整断点。[C543-v2](research/topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint)保留副本等变映射的全部值，每次新增逆像的整行空间均纳入揭示，再以归一化门精确关闭后继信息；不以小范数误差冒充相同历史，也不让实例依赖算法实际种子。
+
+<a id="f194"></a>
+## F194 · 反用单纯形Jensen、硬设满维正曲率，或宣称胜过全部一维信息
+
+[C544](research/topics/multidimensional_mdph/simplex_master.md#simplex-master)的Jensen在重心给距离下界，非上界；S={−1,1}即排除反向。外推必须用非负重心反解顶点，或使用单侧支持／平衡流量。[C545](research/topics/multidimensional_mdph/curvature_obstructions.md#curvature-obstructions)又表明满维开放窗上K必须杀掉全部活动法向；普通弯曲曲线／曲面没有公共平移方向时K=0。不能把2D圆周或3D球面上的满秩K≻0作为算例。最后，任意方向最优标量信息可逐弦支配统一矩阵；本轮严格分离针对固定物理轴、同列对角或一个共同秩一证书。EG+双曲面例亦可由已知变度量理论覆盖，不登记为世界新算法门。惯性当前旧点最近锚条件不能替换成预测输入锚或原固定零锚WMVI。

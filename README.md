@@ -1,6 +1,6 @@
 # PPA 研究地图：数学节点与真实超边
 
-**当前唯一首要主线（2026-12-27）。** [Paper #3：多维／k-单纯形MDPH](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)：从同一矩阵曲率距离轮廓建立k=2,3单纯形主不等式，统一EG+、OGDA+、惯性／锚定PPA，再检验PDHG/ADMM/三算子分裂。必须同时获得高压缩比统一与真实弯曲几何带来的算法新界。
+**当前唯一首要主线（2026-12-27）。** [Paper #3：多维／k-单纯形MDPH](research/topics/multidimensional_mdph/README.md)：从同一矩阵曲率距离轮廓建立k=2,3单纯形主不等式，统一EG+、OGDA+、惯性／锚定PPA，再检验PDHG/ADMM/三算子分裂。必须同时获得高压缩比统一与真实弯曲几何带来的算法新界。
 
 [Weak Minty已保存结果](research/topics/weak_minty_complexity/README.md)包括C543-v2的光滑任意点黑盒联合阶与C542的确定性自适应完整预解预算；当前不继续该线或启动其论文成稿。[此前基础三目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)作为保留研究资产，当前优先级由Paper #3覆盖。
 

@@ -6175,6 +6175,35 @@
       "label": "C543-v2 光滑任意点黑盒联合 minimax 阶",
       "file": "topics/weak_minty_complexity/blackbox_joint.md#wm-blackbox-joint",
       "evidence_status": "derived-checked"
+    },
+    {
+      "id": "D-MULTIDIMENSIONAL-MDPH",
+      "label": "Paper #3 多维距离轮廓与窗口矩阵曲率",
+      "file": "topics/multidimensional_mdph/README.md#multidimensional-mdph"
+    },
+    {
+      "id": "MDPH-SIMPLEX-TRANSPORT",
+      "label": "C544 单纯形主式与精确势差LP",
+      "file": "topics/multidimensional_mdph/simplex_master.md#simplex-master",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-CURVATURE-OBSTRUCTION",
+      "label": "C545 满维刚性与方向信息边界",
+      "file": "topics/multidimensional_mdph/curvature_obstructions.md#curvature-obstructions",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-INERTIAL-PLANE",
+      "label": "C546 四算法二维模板与惯性曲率收益",
+      "file": "topics/multidimensional_mdph/plane_algorithms.md#plane-algorithms",
+      "evidence_status": "derived-checked"
+    },
+    {
+      "id": "MDPH-THREE-OPERATOR",
+      "label": "C547 三算子相关松弛与非连通步长窗",
+      "file": "topics/multidimensional_mdph/three_operator.md#three-operator-profile",
+      "evidence_status": "derived-checked"
     }
   ],
   "edges": [
@@ -16034,6 +16063,53 @@
       "output": "WMVI-BLACKBOX-JOINT",
       "relation": "conditional",
       "scope": "C543-v2：重用v1的圆弧有限矩引理并以谱副本、光滑向量门和条件Haar揭示证明更强量词。全域C∞且L-Lipschitz，δ∈(0,1]，N次任意点精确F查询和额外输出。固定唯一零点实例与实际种子独立，E最小平方残差≥L²R²/[2400²(1+64δN)]；维数O((N+1)³)。结合公开上界闭合完整随机黑盒统一阶，无查询范数限制。不是固定维数或随机完整预解定理。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E858",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH"
+      ],
+      "output": "MDPH-SIMPLEX-TRANSPORT",
+      "relation": "conditional",
+      "scope": "C544-v1：同一闭集与凸窗矩阵强凹，Jensen／非负流量主式。余维≥1、有界窗、零总质量势差和有限线性斜率约束下精确LP及紧集取等；不是全算子图插值。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E859",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH",
+        "MDPH-SIMPLEX-TRANSPORT"
+      ],
+      "output": "MDPH-CURVATURE-OBSTRUCTION",
+      "relation": "conditional",
+      "scope": "C545-v1：满维开窗全部K恰0≼K≼P_W，W为活动法向共同正交空间；一般有效rankK≤dim_H S。所有方向一维证书可支配矩阵，固定轴或单共同rank1不能；不能混称高斯曲率。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E860",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH",
+        "MDPH-SIMPLEX-TRANSPORT"
+      ],
+      "output": "MDPH-INERTIAL-PLANE",
+      "relation": "conditional",
+      "scope": "C546-v1：当前最近锚(W)下四种更新同支撑模板。β=.45球面F全域Lip<1且预解唯一，指定开初态锥K=.999Gram、ρ=1.06、ΔE≤−.07||G||²；同Gram下对角和任一共同rank1证书失败。不是全输入固定零锚WMVI结论。",
+      "status": "derived-checked"
+    },
+    {
+      "id": "E861",
+      "topic": "多维／单纯形 Metric Distance Profiles",
+      "inputs": [
+        "D-MULTIDIMENSIONAL-MDPH",
+        "MDPH-SIMPLEX-TRANSPORT"
+      ],
+      "output": "MDPH-THREE-OPERATOR",
+      "relation": "conditional",
+      "scope": "C547-v1：明确非凸非交换原生DY及真三块松弛，局部全环严格门0≺symΛ(I+bJ)≺2I，立方锐半径.30694；同边际异相关路径一收一离管。内步长同原变量尺度有两段局部窗，原prox和原变量恢复均证。不是一般PDHG/ADMM或胜过任意方向一维的结果。",
       "status": "derived-checked"
     }
   ]
