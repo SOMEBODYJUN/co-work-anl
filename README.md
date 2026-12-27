@@ -1,10 +1,8 @@
 # PPA 研究地图：数学节点与真实超边
 
-**当前最高研究目标（2026-12-26）。** [三个基础研究目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)固定非单调性的度量本质与障碍、Post-Minty 充要刻画与非单调对偶、Weak Minty 加速与复杂度相变。三项并列最高优先级，各自续接研究 RUN、反例与未闭义务，直到分别完成。原始任务文本、验收标准、待核验文献判断及研究与计算工作流的实际边界均在该入口。
+**当前唯一首要主线（2026-12-27）。** [Paper #3：多维／k-单纯形MDPH](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)：从同一矩阵曲率距离轮廓建立k=2,3单纯形主不等式，统一EG+、OGDA+、惯性／锚定PPA，再检验PDHG/ADMM/三算子分裂。必须同时获得高压缩比统一与真实弯曲几何带来的算法新界。
 
-**作者当前任务。** [Weak Minty 加速极限](research/topics/weak_minty_complexity/README.md)：固定线性跨度点查询模型，构造全域困难算子与单调用多步势，核平方残差的 minimax 阶和 ρL 临界点；完整预解另计步长预算。此前内禀曲率成果保留，欧氏双步长共轭分支继续停止。
-
-[当前结果 C541–C542](research/topics/weak_minty_complexity/README.md)给出固定 −1<ρL≤0 时显式跨度平方残差 Θ(1/N)、ρL≤−1 时精确常数平台，以及混合精确预解的 Θ(R²/(B+N/L²)) 预算界。维数允许随预算增长，临界参数联合最优常数及外部优先性仍未确认。
+[Weak Minty已保存结果](research/topics/weak_minty_complexity/README.md)包括C543-v2的光滑任意点黑盒联合阶与C542的确定性自适应完整预解预算；当前不继续该线或启动其论文成稿。[此前基础三目标](research/ppa-studio/FOUNDATIONAL_GOALS.md)作为保留研究资产，当前优先级由Paper #3覆盖。
 
 [已保存的内禀研究正文 C533–C540](research/topics/intrinsic_monotonization/README.md)现含同域完备平坦/常负曲率的严格分离、唯一零点旋转场的整周期障碍、零线横向谱的锐曲率预算及实际黎曼 PPA 条件，并将一般非对称焦点的有限阶局部问题化为精确判别。完整证明已独立重构；外部优先性未定，任意光滑场的全局分类与可实施度量设计仍开放。
 

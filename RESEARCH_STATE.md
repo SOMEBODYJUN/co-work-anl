@@ -1,5 +1,11 @@
 # PPA 当前研究状态
 
+## 当前唯一首要主线：Paper #3 多维／k-单纯形MDPH（2026-12-27）
+
+作者已切换任务。当前 [SPEC](research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)与[公屏](research/runs/RUN-20261227-multidimensional-mdph/BOARD.md)优先于下列全部历史队列。目标是矩阵曲率单纯形主不等式、二维四算法统一与严格新界、三维分裂和真实弯曲解集验证。三个全新6.3 Astra Max/max席位并行，主代理协调与独立核验。初始状态open，不能仅凭多维写法宣称新理论。
+
+Weak Minty的C543-v2/C542、内禀几何、DD等成果保留，当前不续旧任务或启动旧文成稿。下列研究状态是保留断点，由Paper #3优先级覆盖。
+
 ## 作者指定的三个最高研究目标（2026-12-26）
 
 [权威目标与原始任务文本](research/ppa-studio/FOUNDATIONAL_GOALS.md)是当前研究启动入口。

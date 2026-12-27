@@ -1,4 +1,6 @@
-# PPA 的三个最高优先级研究目标
+# PPA 研究目标与当前Paper #3
+
+**当前优先级覆盖（2026-12-27）。** 作者现将 [Paper #3：多维／k-单纯形MDPH](../runs/RUN-20261227-multidimensional-mdph/SPEC.md)设为全仓当前唯一首要主线。下列三个目标保留其定义、证明与未闭义务，当前不并行恢复其旧任务。
 
 作者于 2026-12-26 指定以下三个根本问题为 PPA 研究线的并列最高目标。状态均为 `open`。本文件是当前研究目标的权威入口，原始任务文本保存在各目标末尾。
 
@@ -6,7 +8,7 @@
 | --- | --- | --- |
 | [非单调性的度量本质与障碍](#metric-geometry) | 何种非单调性可由允许的几何改变消除，何种障碍使其不可消除，以及这种分类的算法后果 | `open`，阶段成果保留，[内禀黎曼研究 RUN](../runs/RUN-20261226-intrinsic-monotonization/SPEC.md) |
 | [Post-Minty 充要刻画与非单调对偶](#post-minty) | 预解动力收敛的准确几何或变分刻画，以及直接支持算法结论的非单调变分表示 | `open`，待开展原问题定义与一手文献核验 |
-| [Weak Minty 加速与复杂度相变](#weak-minty-complexity) | 平方残差的可达最优阶、匹配下界与可能的临界条件，以及承载它们的多步或轨道层结构 | `open`，作者当前集中任务，[加速极限 RUN](../runs/RUN-20261226-weak-minty-acceleration/SPEC.md) |
+| [Weak Minty 加速与复杂度相变](#weak-minty-complexity) | 平方残差的可达最优阶、匹配下界与可能的临界条件，以及承载它们的多步或轨道层结构 | `open`，阶段成果保留，[加速极限 RUN](../runs/RUN-20261226-weak-minty-acceleration/SPEC.md) |
 
 ## 为什么保存在研究入口
 

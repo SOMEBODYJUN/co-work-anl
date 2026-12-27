@@ -4,10 +4,9 @@
 
 ## 当前研究目标
 
-作者已将 [三个基础研究目标](../research/ppa-studio/FOUNDATIONAL_GOALS.md)设为 PPA 的并列最高优先级。启动首先读取完整目标、原始任务文本和当前断点。三个目标分别建立 RUN，资源允许时并行推进，完成一项后继续其余目标。具体研究对象与方法从原始问题、已有证据和反例中产生。
+作者当前将 [Paper #3：多维／k-单纯形MDPH](../research/runs/RUN-20261227-multidimensional-mdph/SPEC.md)设为全仓唯一首要主线。先读取该SPEC与BOARD，沿主不等式、二维四算法统一与新界、三维分裂和真实曲面例推进。三个全新6.3 Astra Max/max席位，主代理协调。必须同时检验压缩统一与实际算法增益；报告直接给数学，不根据名称或愿景升级状态。
 
-每轮写明所推进的目标、实际问题版本、已付义务和未闭义务。文献中的空白、最优速率及开放性判断核对一手原文后再作研究依据。当前目标优先于旧 DD 验收和论文升级队列。
-
+[此前基础三目标](../research/ppa-studio/FOUNDATIONAL_GOALS.md)、Weak Minty、内禀几何与DD结果保留，但不是当前继续任务。已停欧氏双步长共轭分支继续停止。
 ## 每次启动
 
 先读取 `AGENTS.md`、`research/ppa-studio/FOUNDATIONAL_GOALS.md`、`research/ppa-studio/README.md`、`RESEARCH_STATE.md`、`RESEARCH_PROTOCOL.md`，再读取 RUN 的 `SPEC.md` 和上一条 `BOARD.md`。确认当前分支、RUN 编号、定义版本和未完成动作。恢复时沿已有状态继续，不重建已经发布的结论。
