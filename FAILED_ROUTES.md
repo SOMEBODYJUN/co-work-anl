@@ -1,5 +1,11 @@
 # Failed Routes / Obstructions
 
+## MDPH 母体的原定义保真仍不足以保证算法价值
+
+- **共同锚 Gram 标量化。** 对任意权矩阵，关于同一解锚的二次标量化只剩一个加权中心距离、一个支撑函数或最远点问题；更大矩阵没有自动增量。[第二轮 A §1](research/runs/RUN-20261227-mdph-mother-object/round2/reports/a.md)给完整配方。该反驳针对标量化，不排除保留同时接触约束。
+- **所有逆像剖面编码原图。** 零层原样保留整条MDPH仍不够；十调用的未知平移弯曲模型算法可以直接消元，统一系数由464降至123；同条件七调用中心差分为72。不能把定义写进证明当作必要性。[第二轮 C §5](research/runs/RUN-20261227-mdph-mother-object/round2/reports/c.md)。
+- **删掉测距校准条件。** 原图只有双侧误差界不保证探针把范数当距离后仍收缩。对 \(F(q)=2d_S(q)e_1\) 的单点解例，误用精确校准随机算法可使极限距比为3。多值图的首个选值范数也不能换成初始真残差，已有无平局反例。[A §6](research/runs/RUN-20261227-mdph-mother-object/round2/reports/a.md)与[C §9](research/runs/RUN-20261227-mdph-mother-object/round2/reports/c.md)。这些失败不否定带明确静态校准的正向定理。
+
 ## 统一次单调 PPA 的已定位边界
 
 - 同一步先分别取最坏距离和最坏步长，会错误重配不同分支；C278的完整 F={y,y³} 排所有独立尾和门，联合势精确给总长。进一步，完整两步终止半代数图排所有仅距离长度势；须保跨步原生状态，不能再把 distance-only 完备性列为开放。[自足反例](research/canonical/unified_ppa_joint_certificates.md#ujc-distance-state)。

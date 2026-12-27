@@ -4,6 +4,8 @@
 
 [复算入口](code/mdph_mother_object/README.md)登记四候选的实际算法、反例及定量子结果；[本轮范围](runs/RUN-20261227-mdph-mother-object/DECISION.md)明确全部五门零幸存。四个主代理复跑程序分别验证双圆与提升、独立有理PolyakBundle、符号运输及CAA、130位实际Gram算法。它们不自动提升规范Claim或证明全球新颖性。
 
+[原定义保真的第二轮复算](code/mdph_mother_object/round2/README.md)对应[接触关系与查询预算](runs/RUN-20261227-mdph-mother-object/round2/DECISION.md)。A 程序用固定种子和155位精度，B用有理数/90位Decimal，C用100位mpmath；三份主席复跑退出码为0。共同锚、近似校准原图、PPA/实际ADMM、尖角与换锚、直接法击败逆像候选均列明。精确风险与全类最优值依赖完整证明，不由有限试验推断。
+
 ## 盒校准的方向复用与正则性
 
 [复算入口](code/calibration_tube/README.md)包含 C509–C511 的边界复算、Covertype 盒校准的同精度试验，以及冻结矩阵上窄管正则性的整数和有理数审核。时耗原始记录与可运行 CPU 代码同目录保存。

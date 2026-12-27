@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "research/build_graph.py"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/workspace/scratch/b28a6d7e0a79/co-work-anl/research/build_graph.py\", line 13, in <module>\n    assert (ROOT / file).is_file(), n\n           ^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'id': 'OPT-WEAK-DATA', 'label': 'C248 临界弱凸box优化的完整对象', 'file': '../发表成果整理/非Lipschitz近端例独立比较.md#engineered-optimization', 'evidence_status': 'derived-checked'}\n"
+    },
+    {
+      "command": [
+        "python3",
+        "visualization/cosmos/build.py"
+      ],
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "python3: can't open file '/workspace/scratch/b28a6d7e0a79/co-work-anl/visualization/cosmos/build.py': [Errno 2] No such file or directory\n"
+    },
+    {
+      "command": [
+        "python3",
+        "visualization/xianxia/build.py"
+      ],
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "python3: can't open file '/workspace/scratch/b28a6d7e0a79/co-work-anl/visualization/xianxia/build.py': [Errno 2] No such file or directory\n"
+    },
+    {
+      "command": [
+        "python3",
+        "research/validate_assets.py"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/workspace/scratch/b28a6d7e0a79/co-work-anl/research/validate_assets.py\", line 341, in <module>\n    page = (ROOT / relative).read_text(encoding=\"utf-8\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/b28a6d7e0a79/co-work-anl/visualization/cosmos/index.html'\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "new_markdown_relative_links_checked": 38,
+  "broken_links": [],
+  "original_definition_old_manuscript_graph_and_generated_map_unchanged": true,
+  "scope": "RUN-only research checkpoint. Sparse checkout cannot pass the repository-wide source/archive/view audit; see individual command errors. No canonical Claim or graph changes."
+}

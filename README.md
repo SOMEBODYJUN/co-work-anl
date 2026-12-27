@@ -2,7 +2,9 @@
 
 **当前唯一首要主线（2026-12-27）。** [寻找 1D MDPH 的高维母体对象](research/runs/RUN-20261227-mdph-mother-object/SPEC.md)：三席独立提出 3–5 个不同对象，先证伪再选择。常数矩阵切片受 M3/M4 限制，不作为预定答案。验收同时要求静态可核条件、显式算法收益、无损经典恢复、超越全部实际弦 1D 的真正多点增量；允许没有对象全部过关。
 
-**本轮答复。** [四候选的定理、反例及淘汰原因](research/runs/RUN-20261227-mdph-mother-object/DECISION.md)：五门零幸存，保留CAA同条件显示系数改进和固定PolyakBundle的定量界。母体存在性仍开放，不以这些子结果替代全部验收。
+**前轮结果。** [四候选的定理、反例及淘汰原因](research/runs/RUN-20261227-mdph-mother-object/DECISION.md)：五门零幸存，保留CAA同条件显示系数改进和固定PolyakBundle的定量界。母体存在性仍开放，不以这些子结果替代全部验收。
+
+**当前结果：定义保真的接触关系。** [完整定理、证明及先例边界](research/runs/RUN-20261227-mdph-mother-object/round2/DECISION.md)保留原H整函数和真实锚，得到单纯形锐收缩、同预算全部已询问弦输出的严格分离，以及精确范数校准下随机查询平方风险 \(1-m/n\)。三席交叉重构、三个程序主席复跑。接触表示已有先例；原图范数校准与任意探针是额外条件，尚未通过全部五门，不宣告一般算法大一统。后续从原生多点算法及一般静态原图条件的缺口继续；[作者定义保真要求](research/runs/RUN-20261227-mdph-mother-object/round2/SPEC.md)不变。
 
 **当前文章入口。** [Paper #3 中文研究初稿](research/manuscripts/multidimensional_mdph/main_zh.md)已按作者要求保存；[稿件说明](research/manuscripts/multidimensional_mdph/README.md)区分任意k主式、已证二维／三维实例及待补算法桥。[论文编号与状态](research/manuscripts/PAPER_INDEX.md)将第二篇Weak Minty的最终研究答复与第三篇当前初稿分开标记。初稿尚非投稿定稿。
 
