@@ -1,5 +1,9 @@
 # 历史代码到规范命题的登记
 
+## 对偶测地线 Bregman MDPH
+
+[C551–C557复算入口](code/bregman_mdph/README.md)含六个90/100位验证器；`run_all.py`保留每个源码SHA256、真实输出和退出码。核心等式、Taylor截断、不等式与有限Jensen样本分列。完整证明在[主题目录](topics/bregman_mdph/README.md)，机器通过不认证全球新颖性。
+
 ## 1D MDPH 高维母体探索
 
 [复算入口](code/mdph_mother_object/README.md)登记四候选的实际算法、反例及定量子结果；[本轮范围](runs/RUN-20261227-mdph-mother-object/DECISION.md)明确全部五门零幸存。四个主代理复跑程序分别验证双圆与提升、独立有理PolyakBundle、符号运输及CAA、130位实际Gram算法。它们不自动提升规范Claim或证明全球新颖性。

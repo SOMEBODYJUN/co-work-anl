@@ -2,7 +2,7 @@
 
 ## 当前主线：对偶测地线 Bregman MDPH（2026-12-29）
 
-[任务与精确验收](research/runs/RUN-20261229-bregman-mdph/SPEC.md)固定作者指定的B/R剖面、三核验证及同量词文献比较。三席独立研究正在进行；计算已保存，未完成独立核验的结论不升格为规范Claim。此前自由母体探索作为历史资产保留。
+[C551–C557主题入口](research/topics/bregman_mdph/README.md)及[同量词综合表](research/runs/RUN-20261229-bregman-mdph/DECISION.md)已保存B/R微积分、非欧双支、PPA与博弈的精确改进、三核原生模型、分裂恢复及反例。[六份复算](research/code/bregman_mdph/README.md)已运行；单点和HG实际弦均无正曲率，一般非凸Bregman分裂的大一统仍开放。此前自由母体探索作为历史资产保留。
 
 **前轮主线（2026-12-27）。** [寻找 1D MDPH 的高维母体对象](research/runs/RUN-20261227-mdph-mother-object/SPEC.md)：三席独立提出 3–5 个不同对象，先证伪再选择。常数矩阵切片受 M3/M4 限制，不作为预定答案。验收同时要求静态可核条件、显式算法收益、无损经典恢复、超越全部实际弦 1D 的真正多点增量；允许没有对象全部过关。
 

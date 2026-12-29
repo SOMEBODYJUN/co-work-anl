@@ -28,7 +28,7 @@ H(\tau)=\frac{\|y\|^2+2\tau\langle v,y\rangle-2 f_S^*(y+\tau v)}{\|v\|^2}.
 \[
 \|v\|^2D=\|y-p_x\|^2-a^2.
 \]
-闭凸时，设 \(p_y=P_S(y)\)，则 \(\|v\|^2D\ge\|p_x-p_y\|^2\)，因为 \(\langle y-p_y,p_x-p_y\rangle\le0\)。由 \(\nabla f_S^*=P_S\) 亦得 \(\|v\|^2D=2[f_S^*(y)-f_S^*(x)-\langle p_x,y-x\rangle]\)，即共轭势的 Bregman 差的两倍。这保留了 [C381](two_anchor_angle_inverse.md) 的双锚几何，并给出了它在一维剖面中的表达。对一般无最近点的 Hilbert 闭集，(1) 仍成立，但须保留单侧斜率的定义。
+闭凸时，设 \(p_y=P_S(y)\)，则 \(\|v\|^2D\ge\|p_x-p_y\|^2\)，因为 \(\langle y-p_y,p_x-p_y\rangle\le0\)。由 \(\nabla f_S^*=P_S\) 亦得 \(\|v\|^2D=2[f_S^*(y)-f_S^*(x)-\langle p_x,y-x\rangle]\)，即共轭势的 Bregman 差的两倍。这保留了 [C381](../../two_anchor_angle_inverse.md) 的双锚几何，并给出了它在一维剖面中的表达。对一般无最近点的 Hilbert 闭集，(1) 仍成立，但须保留单侧斜率的定义。
 
 ### DD 与 RLEB 的读数
 

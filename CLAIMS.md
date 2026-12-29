@@ -4867,3 +4867,59 @@
 - **Exact Statement / Evidence**：[完整模型及证明](research/topics/multidimensional_mdph/four_block_admm.md#admm-four)。u,v∈(R^m)^4，m≥2，P为块均值投影，A=a(I−2P)、F=I−A、B=I+A，0<a,η<1；f(v)=vᵀAv/2，g(u)=η(uᵀFu−1)²/4−f(u)，约束u=v，罚1。两次prox对全部输入唯一，四参数Λ只松弛约束坐标，不改增广项。一步后乘子落d=Av；w=F^1/2v坐标下，任意紧参数集的全椭球局部统一严格降距门恰0≺c(Λ−AΛA)≺2(1−a²)B，c=2η/(1+2η)。a=3/4、η=1/4时独立盒锐半径7/25；偏差3/10时每个固定一坐标为1的三维面均可收缩，完整四维盒可扩张。
 - **Actual four-way behavior**：条件于四个冻结符号之积为−1或+1，再加同分布的小独立抖动，两律任意三个固定坐标的整个时间过程同分布。负积律逐路径局部收敛；正积律从同一开初态族以至少1/8概率有限步离管。非共线开角域可用整个[0,2]^4上的共同K≻0；另有参数单纯形能由同一秩四证书同时认证，而任一共同秩≤3证书和同列对角信息失败。较小盒δ=1/4上，任意固定SPD的同锚K=0支撑不能覆盖全环。
 - **Scope / Comparisons**：四块为两个原变量的四组物理坐标，非四次prox的多块ADMM；环境维数至少8，非R⁴满维正曲率。共线输入可使整窗K=0，全环门由真实径向式另证。等参ℓ的局部门0<ℓ<3/2，全初值驻点收敛范围0<ℓ≤1/2；端点可落非极小驻点，超过1/2有大半径发散。相同的是三坐标边际，非任意三维线性投影；符号跨时间冻结，未给逐步重抽的同概率结论。矩阵松弛、DRS连接、谱法、奇偶边际性质各有先例；不声称排除所有局部方法或所有一维弦证书。
+
+
+<a id="c551"></a>
+## C551-v1 · Bregman剖面的合法微积分、静态曲率与双支极值
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：有限维闭真Legendre核，左射线在int dom h*，S闭且与dom h相交；右侧另要S∩U非空、候选限核内部、y+tv∈U。B/R在合法域凹；左取到与紧性给max/min单侧导，右无紧性用ε活跃。漂移精确分解；静态核界、真误差界和可行切向/加速度界给κ=mθ²/(M+NK)。对所有满足同窗误差界、端点斜率和B+κG在含[0,λ]的合法区间凹的合法BPP边，A3给非欧energy/root两支和超松弛式。A4固定整个一元射线代价g，允许变化核/维度/闭凸集：非空且max(q_E,q_R)≥L²的一步类给双支取等，非收缩区用式(12)，临界见式(10)。 完整证明见[正文](research/topics/bregman_mdph/calculus.md#bregman-calculus)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：原欧氏H按2B/||v||²精确恢复；奇异M在像/商空间。κ<1为选定下界，Q沿对偶射线未必凸。右未取到、单点κ=0、纯法向和Burg域外有反例。跨核一步锐性不外推为给定原图整轨锐性。
+
+
+<a id="c552"></a>
+## C552-v1 · 同量词BPP弱MVI有限步改进与强MVI锐平方率
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：保持Lee–Kim2105.15042v3 Assumptions2–4相应合取、原精确BPP、全局m强凸L光滑、m>γ。弱ρL<1的原k步最小d_i界分母可加C_k：ρ>0为ρL/max(1,2γ/m)，ρ=0且k≥2为(m−γ)²m/(4L³)，ρ=0且k1为0。强MVIμ≥0给E_k≤(1+μ/L)^(-2k)E0，二次核F=μI每步取等。 完整证明见[正文](research/topics/bregman_mdph/ppa.md#bregman-ppa)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：弱界仍1/k且C未证最优。k1ρ0法锥取等针对步量非真残差。ρL=1旋转不收敛，不含端点。强μ>0零集单点、剖面κ=0，改进来自保留三点式步量；不以曲率或全球首创归因。
+
+
+<a id="c553"></a>
+## C553-v1 · 各向异性PPA的等高散度比阈值与聚点恢复
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：φ满域严格凸可微超强制、∇φ(0)=0，h=φ*，A=T^-1+ρ∇h极大单调，0≤ρ<1、δ=1−ρ。原更新vk∈T(zk),zk=xk−∇h(vk),xk+1=xk−λ∇h(vk)。β=inf等高异点D_h(v,w)/D_h(w,v)。限定λ>0，对全部此类T/初值，U(vk)=D_h(vk,0)非增当且仅当0<λ≤δ(1+β)。严格门或端点下确界不取到时，相邻值差趋0；若x有聚点则vk→0且每聚点为零，无须预设S非空；T强制给有界。d≥2的h=Σvi⁴/4有β=2−√3且下确界不取到。 完整证明见[正文](research/topics/bregman_mdph/ppa.md#bregman-ppa)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：阈值锐性仅为通用对偶非增，超门可构造真实两次预解增能，非断言每个指定图发散。原始算法非标准BPP，λ>1为同更新延伸，若限原文需取交。聚点与多解点收敛区别保留；单点对偶剖面κ=0。
+
+
+<a id="c554"></a>
+## C554-v1 · 调和博弈零曲率障碍与乐观法充分步长
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：HG2610.18560v1 Theorem4.1同全部假设、初始化、步长比、Q_M选点及D_Q末次输出。WMEQ_M在匹配权重几何中所有可达对偶弦剖面仿射。原EGFTRL在ηL√κ_M<1、OFTRL在ηL√κ_M<1/2可得同选点和实例依赖指数线性形式，前因子分别κ_M和≤2κ_M。对每固定严格小于端点的上界可统一指数常数。 完整证明见[正文](research/topics/bregman_mdph/splitting_games.md#bregman-games-splitting)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：充分步长比原显示880LBωκ_M门宽，但未比较未知指数大小。无权EGFTRL端点1有匹配硬币局部反例，OFTRL1/2仅充分。收益为已有乐观镜像能量和精确输出转换，κ=0；目标限WMEQ及匹配权重，非所有NE或任意权重。
+
+
+<a id="c555"></a>
+## C555-v1 · Burg与径向四次原生BPP的α=3静态窗
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：b=1/5，λ1。Burg F=(1−1/y1,b(1−1/y1))，z=q1+1，|z|≤.2,c=q2−bq1∈[−1.2,−.9]。径向四次h=||x||⁴/4+||x||²/2，F=(q1,bq1)，z=q1，|q1|≤.2,c∈[1,1.2]。原真实BPP和对偶松弛均唯一，zplus=(1−α/2)z，α3静态散度因子≤9/16及.70691015158，整段κ≥.0120706621及.0137310111。 完整证明见[正文](research/topics/bregman_mdph/models.md#bregman-models)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：Burg S相对闭且投影显式，局部对偶窗合法。两个原图在任意解的全维邻域内无任何有限固定锚弱MVI常数，但不排除其他分析。三角对偶可直接消元，不称自然应用最优或全球首创。α4仅非解二周期，解固定。
+
+
+<a id="c556"></a>
+## C556-v1 · 四人非调和熵博弈的静态正曲率与原生EGFTRL
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：真实四人二行动有限博弈，r为两核心均值、f为两跟随者，J反对称，k(f)=1+δ(f1+f2)，原损失系数(kJr,cJr)。NE={r0}×[-1,1]²，真实两查询熵EGFTRL。G9给预先子水平集与显式步长条件下线性收敛；G10有限前缀留域加G11给统一κ版本。c2,δ1/16,η1/8、E0=logcosh(1e−4)、M0=1/8、||ψ0||∞≤1/24给κ≥.7478970347，统一ρ≤.9989557732。 完整证明见[正文](research/topics/bregman_mdph/splitting_games.md#bregman-games-splitting)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：直接切向下界与放松为标量κ的版本用不同A_low/A_uni，不能混用。较大窗只用精确漂移率，不沿轨采样反推统一κ。冻结最近锚的真实变化可正；但直接消去跟随距离亦可证明，未排除全部既有能量法。此图无正权WMEQ，非HG假设类内曲率收益。
+
+
+<a id="c557"></a>
+## C557-v1 · 分裂原量词、凸BDRS显式恢复与距离障碍
+
+- **Status**：`derived-checked`。三席相应主链和主代理独立重构；交叉复核范围与修订见正文末节。此状态为内部证明核验，不含外部首创性。
+- **Exact Statement / Evidence**：保持TP2020原近端/松弛/像函数，S1–S4重算包络与真驻点残差常数，区分v4及2020作者全文。原生对偶反射BDRS(S5)的凸函数、有界次梯度G、σ强凸核及合法域/预解条件下，S6以E0=E(z1)给最佳目标误差≤[E0+(4G²/σ)Σγ²−Σ(Γ+D)]/Σγ，γk1/√k恢复O(log n/√n)。欧氏四次非凸TP例和倾斜例分别给到固定点集、到唯一极小点的增距。 完整证明见[正文](research/topics/bregman_mdph/splitting_games.md#bregman-games-splitting)，实际复算见[程序与输出](research/code/bregman_mdph/README.md)。
+- **Scope / Objections**：S6无静态余量下界不称严格加速，不适用于硬约束熵输运的无界次梯度。TP至ADMM只有像收敛不能无条件恢复核方向。Wang型块近端BADMM、Tan–Guo非二次罚项和(S5)不同；一般非凸Bregman分裂统一改进开放。

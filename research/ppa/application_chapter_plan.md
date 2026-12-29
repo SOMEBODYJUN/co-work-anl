@@ -30,7 +30,7 @@ Do not present a static robot picture as the application result. The primary art
 
 ### 1. Mission and host interface
 
-Define the agent configuration (q), velocity (p), finite sensing radius (ho), communication graph (G(q)), connected target manifold (S_{m conn}), and the disconnected zero branch (S_{m disc}). State the exact host interface
+Define the agent configuration (q), velocity (p), finite sensing radius (\rho), communication graph (G(q)), connected target manifold (S_{\rm conn}), and the disconnected zero branch (S_{\rm disc}). State the exact host interface
 
 \[
 \text{mission/host controller}
@@ -62,7 +62,7 @@ This section establishes that the host's local solve is meaningful and that the 
 
 ### 3. H certificate as an online acceptance layer
 
-Introduce the profile identity for (y=(q,p)), (v=F(y)), and (S=S_{m conn}).
+Introduce the profile identity for (y=(q,p)), (v=F(y)), and (S=S_{\rm conn}).
 
 \[
 \|v\|^2D_y=\|P_Sx-P_Sy\|^2.

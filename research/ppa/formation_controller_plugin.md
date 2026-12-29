@@ -12,7 +12,7 @@ q_k=a_k+h p_k,
 b_k=(I+hL(q_k))p_k+r_k.
 \]
 
-The plugin receives the sensing graph, radius (ho), a work-ball (\mathcal W_R), a spectral-gap certificate (g) on that ball, and a relative inner tolerance (0\le\theta<1). It returns `accept`, `fallback`, or `reduce_step`, together with the connectivity margin, proximal residual, contraction ratio, and cumulative drift budget.
+The plugin receives the sensing graph, radius (\rho), a work-ball (\mathcal W_R), a spectral-gap certificate (g) on that ball, and a relative inner tolerance (0\le\theta<1). It returns `accept`, `fallback`, or `reduce_step`, together with the connectivity margin, proximal residual, contraction ratio, and cumulative drift budget.
 
 ## Online certificate
 

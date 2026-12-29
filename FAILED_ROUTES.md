@@ -1,5 +1,11 @@
 # Failed Routes / Obstructions
 
+## Bregman MDPH 的本轮失败断言（2026-12-29）
+
+完整反例见[微积分](research/topics/bregman_mdph/calculus.md)、[博弈/分裂](research/topics/bregman_mdph/splitting_games.md)及[三核](research/topics/bregman_mdph/models.md)。原直线左剖面在Shannon/Burg单点已严格凸；Burg对偶射线并非整轴，超松弛可出域；闭S不足以保证右投影紧取到或用活动锚求导。单点B/R必仿射，非单点调和WMEQ集在匹配几何的所有实际弦仍仿射。球面纯法向无正曲率。一般Bregman平方根不满足三角不等式，Q沿对偶线即使S凸也未必凸。所有这些断言各保留具体数值/解析证据。
+
+原TP包络下降不能替换成到DRS固定点集或全局极小集的逐步距离下降；非凸倾斜四次例两者均增距。anisotropic位移核、标准BPP核差、块正则BADMM、非二次罚项与对偶反射BDRS不是同一更新。解图真残差、所选图值、可行性残差和KKT残差不互换。未有静态下界的换锚余项只保留为精确公式，不叫新的统一加速条件。
+
 ## MDPH 母体的原定义保真仍不足以保证算法价值
 
 - **共同锚 Gram 标量化。** 对任意权矩阵，关于同一解锚的二次标量化只剩一个加权中心距离、一个支撑函数或最远点问题；更大矩阵没有自动增量。[第二轮 A §1](research/runs/RUN-20261227-mdph-mother-object/round2/reports/a.md)给完整配方。该反驳针对标量化，不排除保留同时接触约束。

@@ -52,7 +52,6 @@ for k in kernels:
     def RS(t):return D(add(y,v,t),singleton)-D(add(y,v,t),y)
     singleton_second=max(abs(mp.diff(BS,M('.37'),2)),abs(mp.diff(RS,M('.37'),2)))
     errs.append(singleton_second)
-    dual=kernels[0] if False else None
     # Legendre twin D_h(a,b)=D_h*(grad h(b),grad h(a)) via conjugate evaluation.
     def hc(q):z=k.inv(q);return dot(q,z)-k.h(z)
     def Dc(a,b):return hc(a)-hc(b)-dot(k.inv(b),add(a,b,-1))
@@ -83,6 +82,7 @@ for i in range(31):
     es.append(abs(simpB(tau)-(KL(pt,y)-tau*dot(eta,add(pt,y,-1)))))
     es.append(abs(mp.diff(simpB,tau,2)+conc_curv(tau)))
 assert max(es)<M('1e-70')
+largest=max(largest,max(es))
 pt=proj(soft(1));gap=KL(pt,y)-KL(p0,y)
 res['Shannon-simplex']={'identity_max_abs_error':mp.nstr(max(es),8),'drift_gap':mp.nstr(gap,14),'minus_B_second_at_zero':mp.nstr(conc_curv(0),14),'g_second_at_zero':mp.nstr(mp.diff(g,0,2),14),'pointwise_curvature_ratio_at_zero':mp.nstr(conc_curv(0)/mp.diff(g,0,2),14),'caveat':'profile geometry test; not a theorem for MWU/OMWU dynamics'}
 # Convex S with Burg kernel: S={1} x (0,infty), P(x)=(1,x2).
@@ -94,6 +94,7 @@ es=[]
 for i in range(31):
     tau=M(i)/30;es.append(abs(mp.diff(burgB,tau,2)+eta[1]**2*bx(tau)[1]**2))
 assert max(es)<M('1e-70')
+largest=max(largest,max(es))
 res['Burg-convex-manifold']={'identity_max_abs_error':mp.nstr(max(es),8),'minus_B_second_at_zero':mp.nstr(eta[1]**2*y[1]**2,14),'pointwise_curvature_ratio_at_zero':mp.nstr(eta[1]**2*y[1]**2/sum(a*a*z*z for a,z in zip(eta,y)),14),'positive_dual_domain_right_endpoint':mp.nstr(-p[0]/eta[0],14)}
 # Quartic radial kernel and genuinely curved NONCONVEX circle.
 k=kernels[2];y=[M('1.2'),M('.4')];eta=[M('.4'),M('1')];p=k.grad(y);radius=M(1)
@@ -105,6 +106,7 @@ es=[]
 for i in range(31):
     tau=M(i)/30;es.append(abs(mp.diff(QB,tau,2)+cq(tau)))
 assert max(es)<M('1e-70')
+largest=max(largest,max(es))
 eta_normal=p[:]
 def nrB(t):z=k.inv(add(p,eta_normal,t));q=[u/norm(z) for u in z];return k.D(q,z)-k.D(y,z)
 normal_second=abs(mp.diff(nrB,M('.3'),2))
@@ -119,6 +121,6 @@ res['Burg-metric-counterexample']={'sqrt_D_10_0.1':mp.nstr(mp.sqrt(k.D(a,c)),14)
 lamb=M(1);alpha=M('2.5');x=M('.1');y=(1+lamb)*x/(1+lamb*x);w=1-1/y;pplus=-1/x-alpha*lamb*w
 assert pplus>0
 res['Burg-overrelaxation-domain-failure']={'lambda':str(lamb),'alpha':str(alpha),'x':str(x),'y':mp.nstr(y,15),'next_dual':mp.nstr(pplus,15),'dual_domain':'(-infinity,0)','admissible':False}
-res['overall_max_identity_abs_error']=mp.nstr(max(largest,max(es)),8)
+res['overall_max_identity_abs_error']=mp.nstr(largest,8)
 out=Path(__file__).with_name('kernels_results.json');out.write_text(json.dumps(res,indent=2,ensure_ascii=False)+'\n')
 print(json.dumps(res,indent=2,ensure_ascii=False));print('ALL ASSERTIONS PASSED')

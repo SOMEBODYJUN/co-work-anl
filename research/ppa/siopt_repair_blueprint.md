@@ -295,7 +295,7 @@ and the residual error bound is the true full-fiber bound
 \]
 因此 raw data 直接给出
 \[
- H'_{y,w,-}(\lambda)\ge-rac{2\sigma Q_{y,w}}\lambda,
+ H'_{y,w,-}(\lambda)\ge-\frac{2\sigma Q_{y,w}}\lambda,
  \qquad
  \sigma=\frac{\lambda M^2}{\delta\alpha^2}.
 \]

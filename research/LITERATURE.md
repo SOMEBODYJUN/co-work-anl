@@ -1,5 +1,22 @@
 # 一手文献事实与本项目的定理导入
 
+## Bregman MDPH 的定向一手核对（2026-12-29）
+
+[完整逐量词比较](topics/bregman_mdph/ppa.md)与[分裂/博弈版本核对](topics/bregman_mdph/splitting_games.md)是本轮导入位置。以下source事实与本库独立推导分开，不由有限检索认证全球首创。
+
+| 一手版本和位置 | 已核的源事实 | 本库推导边界 |
+| --- | --- | --- |
+| [Lee–Kim2105.15042v3](https://arxiv.org/html/2105.15042v3)，Ass.2–4、Lem4.2、Thm4.3/4.4 | 全局强凸光滑核、极大弱单调原图；弱门严格ρL<1；强显示率(1+2μ/L)^−k | C552独立保留步量得平方率及有限步修正，不以κ归因 |
+| [Laude–Patrinos2312.09834v4](https://arxiv.org/pdf/2312.09834v4)，(2.1)、Def3.6/3.7、Cor3.10、Thm4.19/Cor4.20 | 位移型anisotropic PPA及对偶U；Thm4.19单列未要求零点，证明取了零点 | C553以闭图移位和Cesàro消除额外零点前提，等高β控制更大非增门；原变量全序列多解收敛未证明 |
+| [Lazarsfeld等2610.18560v1](https://arxiv.org/html/2610.18560v1)，Ass.1–5、Thm4.1/4.5、附录H–J | 加权等式解、可达集、相对Legendre、正则性及实例依赖末次线性率 | C554仅扩大充分步长并保同选点/率形式，不比较原未知指数；原几何κ0 |
+| [TP1709.05747v4](https://arxiv.org/pdf/1709.05747v4)及[2020作者全文](https://www.researchgate.net/publication/338491995_Douglas--Rachford_Splitting_and_ADMM_for_Nonconvex_Optimization_Tight_Convergence_Results)，Ass.I/II、Thm4.1/4.3、5.5/5.6 | 欧氏DRS包络及原问题ADMM像桥；两版本有显示常数差异 | C557独立展开S4校常数；期刊页面正文未取得，不把作者版逐行视作期刊排印版 |
+| [Wang–Xu–Xu1410.8625v3](https://arxiv.org/pdf/1410.8625v3)，(5)–(7)、Ass1/2、ThmIII.4/III.8 | Bregman块近端项，二次增广罚保留；有界序列前提与次解析性 | 未导入为一般非单调算子收敛，未声称改进其有限长度 |
+| [Tan–Guo JNVA2025](https://jnva.biemdas.com/issues/JNVA2025-2-2.pdf)，(1.4)/(1.5)、AssA、Thm3.1/3.2 | 真非二次罚项及梯度型对偶增量；局部核光滑常数和额外收敛条件 | 首页LI TAN与运行页眉TIAN不一致，以首页为准；本轮未采用KL路线 |
+| [Ma–Xiao–Zhao2509.08739v1](https://arxiv.org/pdf/2509.08739v1)，(3.1)/(3.5)、Thm3.1、AppB | 对偶反射型BDRS与特定凸对偶ADMM；单纯形有界次梯度情形 | C557重证S6显式4G²/σ最佳目标界；无静态Γ下界不称严格加速 |
+| [Ma2026-09-28](https://optimization-online.org/wp-content/uploads/2026/09/BDRS-counterexample.pdf)，Thm3.2/5.1 | 正矩阵缩放与输运的显式六周期反例 | 仅导入为外推警示；并未在本轮复跑其大矩阵，不用作本库独立证明前提 |
+| [Laude–Ochs–Cremers1907.04306v3](https://arxiv.org/pdf/1907.04306)，§3；[Bauschke等综述](https://cmps-people.ok.ubc.ca/bauschke/Research/c13.pdf)，Lem1.2.1 | 左/右Bregman距离、共轭孪生、相对prox-regularity已有一手先例 | 不把B/R基本表示或孪生本身包装为首次发现 |
+
+
 顶刊路线图的[定理对比表](comparisons/DD_TOP_TIER_THEOREM_COMPARISON.md#track-4-1) 逐项定位 Luke–Tam、Evens 等两篇论文、Alcantara v2 与 Brito–Lara–Yuan 的定理，并给出严格松弛下的无限长轨道以及同参数临界 CP 的比较证明。
 
 <a id="lit-dd-retraction-priority"></a>
