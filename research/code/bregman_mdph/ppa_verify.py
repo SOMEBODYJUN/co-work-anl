@@ -249,4 +249,3 @@ if __name__ == "__main__":
               "LK": lee_kim(), "LP": laude_patrinos()}
     result.update(equality_checks=checks, positive_checks=strict, max_abs_error=nstr(max_error))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-
