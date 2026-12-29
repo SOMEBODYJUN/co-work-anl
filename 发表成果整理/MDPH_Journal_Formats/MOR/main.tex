@@ -1,0 +1,1274 @@
+% Author-approved journal-format comparison edition.
+\RequirePackage{fix-cm}
+\documentclass[moor,sglanonrev]{informs4}
+\usepackage{newtxtext,newtxmath,bm}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{mathtools,booktabs,tabularx,enumitem,adjustbox,microtype}
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\OneAndAHalfSpacedXI
+\EquationsNumberedThrough
+\TheoremsNumberedBySection
+\makeatletter
+\let\c@lemma\c@theorem \let\c@proposition\c@theorem
+\let\c@corollary\c@theorem \let\c@definition\c@theorem
+\let\c@assumption\c@theorem \let\c@remark\c@theorem \let\c@example\c@theorem
+\makeatother
+\MANUSCRIPTNO{}
+\RUNAUTHOR{Zhou}
+\RUNTITLE{Metric Distance Profiles}
+\TITLE{Metric Distance Profiles with Applications to Nonmonotone Proximal and Splitting Algorithms}
+\ARTICLEAUTHORS{\AUTHOR{Jiangqijun Zhou}\AFF{Yunnan University, \EMAIL{zhoujiangqijun@gmail.com}}}
+\renewcommand{\MSCCLASSname}{{\it MSC subject classification}:\enskip}
+
+% Signed comparison copy: retain the journal class and omit sample issue data
+% and the template's red explanatory sidebar. No publication status is implied.
+\RRHSecondLine{\textit{Mathematics of Operations Research}}
+\LRHSecondLine{\textit{Mathematics of Operations Research}}
+\makeatletter
+\long\def\theARTICLETOP{%
+ \vspace*{-45pt}\noindent
+ \hbox to\textwidth{\includegraphics[width=65pt]{informs_Logo.pdf}\hfill
+ {\sffamily\bfseries\fontsize{10}{12}\selectfont MATHEMATICS OF OPERATIONS RESEARCH}}\par
+ \vspace{12pt}}
+\long\def\theARTICLEABSTRACT{%
+ \vspace{12pt}{\ABSfont\noindent\theABSTRACT\par\vspace{5pt}
+ \theKEYWORDS\theMSCCLASS\par}\vspace{12pt}}
+\makeatother
+
+% Compatibility with the manuscript's section-numbered appendix.
+\providecommand{\appendix}{\par\setcounter{section}{0}\setcounter{subsection}{0}\setcounter{nowappendix}{1}\renewcommand{\thesection}{\Alph{section}}}
+
+% Numeric reference configuration supplied by the official author template.
+\bibpunct[, ]{[}{]}{,}{n}{}{,}
+\def\bibfont{\small}
+\def\bibsep{\smallskipamount}
+\def\bibhang{24pt}
+\def\newblock{\ }
+\def\BIBand{and}
+\hyphenation{pre-con-di-tion-ing pre-con-di-tioned}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\left\langle #1,\,#2\right\rangle}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\zer}{zer}
+\DeclareMathOperator{\gph}{gph}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\proj}{proj}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\Cert}{Cert}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\dom}{dom}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\paperfigure}[1]{\includegraphics[width=\linewidth]{figures/#1.pdf}}
+\setlength{\emergencystretch}{4em}
+\hypersetup{pdftitle={Metric Distance Profiles with Applications to Nonmonotone Proximal and Splitting Algorithms},pdfauthor={Jiangqijun Zhou},hypertexnames=false}
+
+\begin{document}
+\ABSTRACT{This paper pursues a twofold goal. First, we introduce and study the \emph{metric distance profile} of a set-valued mapping relative to its solution set and a symmetric positive semidefinite preconditioning matrix. Normalizing the Asplund function along a preconditioned resolvent ray, this concave function encodes metric subregularity, anchor-relative generalized monotonicity, projection drift on $r$-prox-regular sets, and second-order curvature. We establish its one-sided differential calculus, a curvature decomposition showing why global monotonicity on affine solution sets forces zero curvature, and sharp two-branch contraction bounds over closed convex profiles, together with global linear attainment on the energy branch and realizability limits on the root branch. Second, we develop a unified convergence theory for relaxed preconditioned proximal point schemes under general nonlinear moduli, including a necessary and sufficient finite-length integral criterion, and apply it to proximal point, variable-metric, augmented Lagrangian, primal--dual hybrid gradient, Douglas--Rachford, and alternating direction methods. Under matched quantifiers, the theory sharpens monotone and H\"older rates, enlarges submonotonicity thresholds, certifies over-relaxation past two on nonmonotone models, and is illustrated on plug-and-play imaging.}
+\KEYWORDS{Variational analysis and optimization, metric distance profile, proximal point algorithm, operator splitting, metric subregularity, hypomonotonicity, prox-regular sets, plug-and-play imaging}
+\MSCCLASS{49J53, 47H05, 65K10, 90C25, 90C30}
+\maketitle
+\section{Introduction}\label{sec1}
+
+It has been well recognized, especially in recent years, that concepts and tools of modern variational analysis play a decisive role in the design and convergence justification of numerical algorithms in optimization and equilibrium modeling. A central task in this direction is establishing convergence and quantitative convergence rates for proximal point and operator-splitting methods solving the generalized equation
+\begin{equation}\tag{1}\label{eq1}
+ 0\in F(x),
+\end{equation}
+directly from structural properties of the set-valued mapping $F:\R^d\rightrightarrows\R^d$ around its solution set $S:=\zer F:=\{x\in\R^d:0\in F(x)\}$. Given a step size $\lambda>0$, a relaxation parameter $\alpha>0$, and a symmetric positive semidefinite preconditioning matrix $M\succeq 0$, the relaxed preconditioned proximal point scheme takes the form
+\begin{equation}\tag{2}\label{eq2}
+ M(x^k-y^k)\in\lambda F(y^k),\qquad
+ x^{k+1}=(1-\alpha)x^k+\alpha y^k.
+\end{equation}
+When $M=I$ and $\alpha=1$,~\eqref{eq2} reduces to the classical proximal point algorithm (PPA) $x^{k+1}\in J_{\lambda F}(x^k):=(I+\lambda F)^{-1}(x^k)$ introduced by Martinet~\cite{ref16} and developed by Rockafellar~\cite{ref19}. Under suitable product-space operators and positive definite or degenerate metrics $M\succeq 0$, the inclusion~\eqref{eq2} encompasses variable-metric PPA~\cite{ref20}, proximal augmented Lagrangian methods (ALM)~\cite{ref18}, the Chambolle--Pock primal--dual hybrid gradient algorithm (PDHG)~\cite{ref6}, proximal and alternating direction splitting, and Douglas--Rachford splitting (DRS)~\cite{ref8,ref5}.
+
+Under global maximal monotonicity, firm nonexpansiveness of the resolvent yields a complete convergence theory: Rockafellar~\cite{ref19} established local linear convergence under Lipschitz continuity of $F^{-1}$ at the origin, and Li and Mordukhovich~\cite{ref14} extended quantitative linear, sublinear, and superlinear rate estimates to nonisolated solutions via H\"older metric subregularity. Outside global monotonicity, however, existing convergence analyses have followed largely separate directions. One line relaxes monotonicity to submonotonicity~\cite{ref23}, local inverse regularity~\cite{ref18,ref12}, or local hypomonotonicity coupled with metric subregularity, obtaining explicit PPA convergence thresholds in Luke and Tam~\cite{ref15} and Alcantara~\cite{ref1}. A second line studies over-relaxation under cohypomonotonicity~\cite{ref7} or fixed-anchor oblique weak Minty conditions~\cite{ref10,ref9}, where certifying relaxation parameters $\alpha>2$ requires positive comonotonicity relative to a fixed solution anchor. A third line unifies monotone splitting schemes via degenerate preconditioning~\cite{ref5}, while remaining confined to monotone operators and relaxation parameters below two. Although these frameworks are well established in their respective regimes, measuring regularity and generalized monotonicity relative to a fixed anchor neglects projection movement along the solution set and second-order curvature along the resolvent ray.
+
+In this paper, we introduce and investigate the \emph{metric distance profile} associated with $(F,S,M)$, a one-dimensional concave function obtained by normalizing the classical Asplund function along a preconditioned resolvent ray. Studied first independently of iterative algorithms, this function encodes metric subregularity at the origin, anchor-relative generalized monotonicity through its one-sided derivative, projection drift on convex and nonconvex $r$-prox-regular sets through its concavity surplus, and second-order curvature along the ray. We establish a second-order curvature decomposition showing that global monotonicity on an affine solution set forces zero curvature, and we derive sharp two-branch single-step contraction bounds over closed convex profiles. On the energy branch, the worst-case bound is attained simultaneously at every non-solution point and along complete orbits of a global single-valued linear proximal operator; on the root branch, we exhibit a globally Lipschitz resolvent realizing single-step equality and critical two-cycles while proving that no nonempty proper closed convex solution set permits simultaneous global attainment at all non-solution points.
+
+Using this variational geometry, we develop a unified convergence theory for~\eqref{eq2} under general nonlinear regularity moduli, including a necessary and sufficient finite-length integral criterion, and apply it to proximal point, variable-metric, and operator-splitting methods. Across these algorithm families, the moving-anchor profile formulation weakens classical monotonicity and fixed-anchor hypotheses (covering a priori verifiable nonconvex manifold and bilinearly coupled splitting models where every fixed-anchor condition fails locally) and enlarges admissible parameter ranges and rate constants even under matched classical quantifiers. In particular, we recover and sharpen the H\"older rate constants of~\cite{ref14}, strictly enlarge the submonotonicity thresholds of~\cite{ref15,ref1}, certify convergent over-relaxation past $\alpha=2$ without comonotonicity, and isolate the primal-escape boundary of degenerate alternating direction splitting. We also illustrate the nonmonotone Douglas--Rachford analysis on plug-and-play imaging with pretrained neural denoisers, testing classical monotonicity and residual-contraction hypotheses in double precision and evaluating a safeguarded adaptive over-relaxation heuristic on accelerated brain magnetic resonance imaging and motion deblurring.
+
+\paragraph{Organization.}
+The remainder of the paper is organized as follows. Section~\ref{sec2} recalls standard notation from variational analysis, introduces the metric distance profile together with its exact Asplund representation, and establishes its basic one-sided derivative, secant, $r$-prox-regular projection-drift, and localization lemmas. Section~\ref{sec3} studies the metric distance profile independently of iterative schemes, presenting elementary geometric examples, a second-order curvature decomposition and monotonicity obstruction, sharp two-branch contraction bounds with realizability and impossibility results, and logical independence. Section~\ref{sec4} develops the unified convergence framework under general nonlinear and linear moduli, translates classical regularity and generalized monotonicity into profile parameters, and specializes the theory to proximal point, variable-metric, and operator-splitting methods, including a priori verifiable nonconvex models and the degenerate ADMM boundary. Section~\ref{sec5} illustrates the nonmonotone Douglas--Rachford theory on plug-and-play imaging. Section~\ref{sec6} summarizes the main conclusions and open problems, while technical proofs of some auxiliary results are collected in the Appendix.
+
+\section{Preliminaries and the Metric Distance Profile}\label{sec2}
+
+Notation and terminology throughout this paper are standard in variational analysis and optimization; see, e.g.,~\cite{ref4,ref17,ref21}. We work in $\R^d$ equipped with the standard Euclidean inner product $\ip{\cdot}{\cdot}$, norm $\norm{\cdot}$, induced matrix operator norm $\norm{\cdot}_{\mathrm{op}}$, and open ball $B(x,r):=\{z\in\R^d:\norm{z-x}<r\}$. For a symmetric positive semidefinite matrix $M\succeq 0$ on $\R^d$, let $A:=M^{1/2}$ denote its unique symmetric positive semidefinite square root with range $\ran A$. The induced semi-inner product and seminorm on $\R^d$ are defined by
+\[
+ \ip{u}{w}_M:=\ip{Mu}{w}=\ip{Au}{Aw},\qquad
+ \norm{u}_M:=\norm{Au}.
+\]
+For a nonempty closed set $S\subset\R^d$, the $M$-distance and $M$-projection are given by
+\[
+ d_{S,M}(z):=\inf_{p\in S}\norm{z-p}_M,\qquad
+ P_{S,M}(z):=\{p\in S:\norm{z-p}_M=d_{S,M}(z)\}.
+\]
+When $M=I$, we omit the subscript $M$ and write $d_S(z)$ and $P_S(z)$. If $M\succ 0$, then $P_{S,M}(z)$ is nonempty and compact for every $z\in\R^d$. Whenever $M\succeq 0$ is singular, we assume throughout that the image $C_M:=AS\subset\ran A$ is closed; then $d_{S,M}(z)=d_{C_M}(Az)$ and $A(P_{S,M}(z))=P_{C_M}(Az)$ is nonempty and compact for every $z\in\R^d$, so $P_{S,M}(z)$ is nonempty modulo $\ker M$.
+
+For a set-valued mapping $F:\R^d\rightrightarrows\R^d$, we denote its graph by $\gph F:=\{(y,w)\in\R^d\times\R^d:w\in F(y)\}$, its solution set by $\zer F:=\{x\in\R^d:0\in F(x)\}$, and its minimal residual norm at $y$ by $r_F(y):=\inf_{w\in F(y)}\norm{w}$. Note that in the preconditioned proximal step~\eqref{eq2}, the ray direction $v:=(x-y)/\lambda$ satisfies the preconditioned graph inclusion $Mv\in F(y)$, so that $\ip{v}{y-p}_M=\ip{Mv}{y-p}$; we distinguish the ray direction $v$ from the operator value $Mv\in F(y)$ whenever $M\ne I$. For a proper lower semicontinuous function $f:\R^d\to(-\infty,+\infty]$, $\partial f$ denotes the limiting (Mordukhovich) subdifferential~\cite{ref17,ref21}. The convex cone generated by a nonempty set $C$ is $\cone C$, the convex hull is $\operatorname{co}C$, the interior is $\operatorname{int} C$, and the orthogonal projection onto a linear subspace $V$ is $\proj_V$. A sequence of nonnegative numbers $\{d_k\}$ converges $Q$-linearly to $0$ if it either terminates at $0$ in finitely many steps or satisfies $d_k>0$ for all $k$ and $\limsup_{k\to\infty}d_{k+1}/d_k<1$; it converges $R$-linearly to $0$ if $d_k\le C\rho^k$ for some $C>0$ and $\rho\in(0,1)$.
+
+We recall the classical monotonicity, regularity, and prox-regularity notions used throughout the paper.
+
+\begin{definition}\label{thm2.1}
+Let $F:\R^d\rightrightarrows\R^d$ be a set-valued mapping with nonempty closed solution set $S=\zer F$, and let $M\succeq0$ be such that $C_M=AS$ is closed.
+\begin{enumerate}
+\item $F$ is \emph{monotone} if $\ip{u^*-w^*}{u-w}\ge 0$ for all $(u,u^*),(w,w^*)\in\gph F$, and \emph{maximal monotone} if $\gph F$ admits no proper monotone enlargement.
+\item On a given subset of $\gph F$, $F$ is \emph{$\gamma$-hypomonotone} ($\gamma\ge 0$) if $\ip{u^*-w^*}{u-w}\ge -\gamma\norm{u-w}^2$, and \emph{$\mu$-cohypomonotone} ($\mu\ge 0$) if $\ip{u^*-w^*}{u-w}\ge -\mu\norm{u^*-w^*}^2$. Relative to $S$ and $M$, a preconditioned edge $x=y+\lambda v$ with $Mv\in F(y)$ satisfies an \emph{anchor-relative weak Minty condition} with parameter $\eta\in\R$ if there exists $p\in P_{S,M}(x)$ such that $\ip{Mv}{y-p}=\ip{v}{y-p}_M\ge\eta\norm{v}_M^2$.
+\item $F$ is \emph{H\"older metrically subregular} of order $q>0$ with modulus $\ell>0$ near $S$ if $d_S(y)\le\ell\,r_F(y)^q$ on a neighborhood of $S$. When $q=1$, $F$ is \emph{metrically subregular}, and for a fixed step size $\lambda>0$ we write $L:=\ell/\lambda$.
+\item Given $r\in(0,+\infty]$, a nonempty closed set $S\subset\R^d$ is \emph{$r$-prox-regular} with respect to $M\succeq 0$ if for every $z\in\R^d$ with $d_{S,M}(z)<r$, the projection $P_{S,M}(z)$ is unique modulo $\ker M$ (with representative $p_z$) and satisfies
+\begin{equation}\tag{3}\label{eq3}
+ \ip{z-p_z}{p-p_z}_M\le \frac{d_{S,M}(z)}{2r}\,\norm{p-p_z}_M^2\qquad\text{for all }p\in S.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+When $r=+\infty$, condition~\eqref{eq3} reduces to the variational inequality $\ip{z-p_z}{p-p_z}_M\le 0$ characterizing closed convex images $C_M$. Every smooth compact submanifold of $\R^d$ is $r$-prox-regular in the Euclidean metric for some $r>0$~\cite{ref13}, which allows us to treat smooth nonconvex equilibrium manifolds directly.
+
+We now introduce the main variational object of this paper.
+
+\begin{definition}\label{thm2.2}
+Let $S\subset\R^d$ be nonempty and closed, and let $M\succeq0$ be such that $C_M=AS$ is closed. For any $y\in\R^d$ and any $v\in\R^d$ with $\norm{v}_M>0$, define the \emph{metric distance profile} $H^M_{y,v}:\R\to\R$ by
+\begin{equation}\tag{4}\label{eq4}
+ H^M_{y,v}(\tau):=\frac{d_{S,M}(y+\tau v)^2}{\norm{v}_M^2}-\tau^2,\qquad \tau\in\R.
+\end{equation}
+When $M=I$, we omit the superscript and write $H_{y,v}(\tau)$.
+\end{definition}
+
+Expanding $\norm{y+\tau v-p}_M^2=\norm{y-p}_M^2+2\tau\ip{v}{y-p}_M+\tau^2\norm{v}_M^2$, dividing by $\norm{v}_M^2$, and taking the infimum over $p\in S$ yields the affine lower-envelope representation
+\begin{equation}\tag{5}\label{eq5}
+ H^M_{y,v}(\tau)=\inf_{p\in S}\left(\frac{\norm{y-p}_M^2}{\norm{v}_M^2}+\frac{2\ip{v}{y-p}_M}{\norm{v}_M^2}\,\tau\right).
+\end{equation}
+As the pointwise infimum of a family of affine functions bounded below by $-\tau^2$, the function $H^M_{y,v}$ is finite, continuous, and concave on $\R$. Writing $x:=y+\lambda v$, we read directly from~\eqref{eq4} that
+\begin{equation}\tag{6}\label{eq6}
+ H^M_{y,v}(0)=\frac{d_{S,M}(y)^2}{\norm{v}_M^2},\qquad
+ H^M_{y,v}(\lambda)+\lambda^2=\frac{d_{S,M}(x)^2}{\norm{v}_M^2}.
+\end{equation}
+Setting $z:=Ay$ and $w:=Av\ne0$, the profile $H^M_{y,v}$ is also tied by an exact algebraic identity to the classical Asplund function $\Phi_{C_M}(\xi):=\frac12(\norm{\xi}^2-d_{C_M}(\xi)^2)$~\cite{ref2,ref24}: expanding $\norm{z+\tau w}^2-d_{C_M}(z+\tau w)^2$ gives
+\begin{equation}\tag{7}\label{eq7}
+ H^M_{y,v}(\tau)=\frac{\norm{z}^2+2\tau\ip{z}{w}-2\Phi_{C_M}(z+\tau w)}{\norm{w}^2},\qquad \tau\in\R.
+\end{equation}
+Thus $H^M_{y,v}$ may be viewed as a normalized one-dimensional slice of the Asplund function along the preconditioned resolvent ray.
+
+The next two lemmas establish the basic differential and secant identities for $H^M_{y,v}$ needed in Sections~\ref{sec3} and~\ref{sec4}. First, we express the one-sided derivatives of $H^M_{y,v}$ in terms of $P_{S,M}$ without assuming single-valuedness of the projection.
+
+\begin{lemma}\label{thm2.3}
+Let $S\subset\R^d$ be nonempty and closed, let $M\succeq 0$ be such that $C_M:=AS$ is closed, and let $y,v\in\R^d$ with $\norm{v}_M>0$. Then $H^M_{y,v}$ admits finite one-sided derivatives at every $\tau\in\R$, given by
+\begin{equation}\tag{8}\label{eq8}
+\begin{aligned}
+ (H^M_{y,v})'_-(\tau)&=\max_{p\in P_{S,M}(y+\tau v)}\frac{2\ip{v}{y-p}_M}{\norm{v}_M^2},\\
+ (H^M_{y,v})'_+(\tau)&=\min_{p\in P_{S,M}(y+\tau v)}\frac{2\ip{v}{y-p}_M}{\norm{v}_M^2}.
+\end{aligned}
+\end{equation}
+In particular, for $x=y+\lambda v$, there exists $p_x\in P_{S,M}(x)$ such that
+\begin{equation}\tag{9}\label{eq9}
+ \ip{x-y}{y-p_x}_M=\frac{\lambda\norm{v}_M^2}{2}\,(H^M_{y,v})'_-(\lambda).
+\end{equation}
+\end{lemma}
+
+\begin{proof}{Proof.}
+Since $C_M=AS\subset\ran A$ is nonempty and closed in $\R^d$, $d_{S,M}(z)=d_{C_M}(Az)$ and $P_{C_M}(Az)=A(P_{S,M}(z))$ is nonempty and compact for every $z\in\R^d$. Fix $\tau\in\R$. For any $p\in P_{S,M}(y+\tau v)$, the infimum in~\eqref{eq5} is attained at $p$ at the point $\tau$, so for every $\delta\in\R$,
+\begin{equation}\tag{10}\label{eq10}
+ H^M_{y,v}(\tau+\delta)-H^M_{y,v}(\tau)
+ \le \frac{2\delta\ip{v}{y-p}_M}{\norm{v}_M^2}.
+\end{equation}
+Dividing~\eqref{eq10} by $\delta<0$ and letting $\delta\uparrow 0$ gives
+\[
+ (H^M_{y,v})'_-(\tau)\ge \frac{2\ip{v}{y-p}_M}{\norm{v}_M^2}\qquad\text{for all }p\in P_{S,M}(y+\tau v).
+\]
+For the reverse inequality, let $\delta_k\uparrow 0$ and select $p_k\in P_{S,M}(y+(\tau+\delta_k)v)$ for each $k$. By the triangle inequality,
+\[
+\begin{aligned}
+ \norm{Ap_k-A(y+\tau v)}&\le \norm{Ap_k-A(y+(\tau+\delta_k)v)}+|\delta_k|\norm{Av}\\
+ &=d_{C_M}(A(y+(\tau+\delta_k)v))+|\delta_k|\norm{Av},
+\end{aligned}
+\]
+so $\{Ap_k\}\subset C_M$ is bounded. Passing to a subsequence if necessary, we find $\bar p\in S$ such that $Ap_k\to A\bar p\in C_M$. By continuity of $d_{C_M}$, we have $\bar p\in P_{S,M}(y+\tau v)$. Applying~\eqref{eq5} at $\tau$ with $p=p_k$ yields
+\[
+ H^M_{y,v}(\tau)-H^M_{y,v}(\tau+\delta_k)
+ \le -\frac{2\delta_k\ip{Av}{A(y-p_k)}}{\norm{Av}^2}.
+\]
+Dividing by $-\delta_k>0$ and letting $k\to\infty$ gives
+\[
+\begin{aligned}
+ (H^M_{y,v})'_-(\tau)&=\lim_{k\to\infty}\frac{H^M_{y,v}(\tau+\delta_k)-H^M_{y,v}(\tau)}{\delta_k}\\
+ &\le \lim_{k\to\infty}\frac{2\ip{Av}{A(y-p_k)}}{\norm{Av}^2}=\frac{2\ip{v}{y-\bar p}_M}{\norm{v}_M^2}.
+\end{aligned}
+\]
+Combining both inequalities proves the left-derivative formula in~\eqref{eq8}; the right-derivative formula follows by the same argument as $\delta\downarrow 0$. Finally, compactness of $P_{C_M}(Ax)$ guarantees attainment of the maximum at $\tau=\lambda$ at some $p_x\in P_{S,M}(x)$, and multiplying by $\frac{1}{2}\lambda\norm{v}_M^2$ yields~\eqref{eq9}.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm2.4}
+Identity~\eqref{eq7} and Lemma~\ref{thm2.3} connect $H^M_{y,v}$ directly to classical variational notions. At $\tau=0$, the value $H^M_{y,v}(0)=d_{S,M}(y)^2/\norm{v}_M^2$ records the error-bound ratio along the step: when $M=I$ and $v\in F(y)$, the metric subregularity bound $d_S(y)\le L\lambda\norm{v}$ is equivalent to $H_{y,v}(0)\le L^2\lambda^2$. At $\tau=\lambda$,~\eqref{eq9} shows that $(H^M_{y,v})'_-(\lambda)$ encodes generalized monotonicity along the preconditioned edge $Mv\in F(y)$ without requiring single-valued projections: monotonicity of $F$ implies $\ip{v}{y-p}_M=\ip{Mv}{y-p}\ge0$ for every $p\in S$, hence $(H^M_{y,v})'_-(\lambda)\ge0$, while an anchor-relative weak Minty condition $\ip{Mv}{y-p}\ge\eta\norm{v}_M^2$ for some $p\in P_{S,M}(x)$ implies $(H^M_{y,v})'_-(\lambda)\ge2\eta$. Quantitative translations for hypomonotonicity and cohypomonotonicity are established in Proposition~\ref{thm4.5}. Notice also that in finite dimensions $\partial\Phi_{C_M}(\xi)=\operatorname{co}P_{C_M}(\xi)$~\cite{ref24}, so~\eqref{eq8} agrees with the directional derivative formula for $\Phi_{C_M}$.
+\end{remark}
+
+Next, we record the exact distance-change identity along the ray $y+\tau v$ and derive a lower bound on the concavity surplus when $S$ is $r$-prox-regular.
+
+\begin{lemma}\label{thm2.5}
+Under the assumptions of Lemma~\ref{thm2.3}, let $x=y+\lambda v$ with $\norm{v}_M>0$, and define the concavity surplus
+\begin{equation}\tag{11}\label{eq11}
+ D_M:=H^M_{y,v}(\lambda)-\lambda(H^M_{y,v})'_-(\lambda)-H^M_{y,v}(0)\ge 0.
+\end{equation}
+Then the following assertions hold:
+\begin{enumerate}
+\item[(i)] The squared $M$-distances at $x$ and $y$ satisfy the exact identity
+\begin{equation}\tag{12}\label{eq12}
+ d_{S,M}(x)^2-d_{S,M}(y)^2
+ =\lambda^2\norm{v}_M^2+\lambda\norm{v}_M^2(H^M_{y,v})'_-(\lambda)+\norm{v}_M^2 D_M.
+\end{equation}
+\item[(ii)] If $p_x\in P_{S,M}(x)$ attains the maximum in~\eqref{eq9}, then
+\begin{equation}\tag{13}\label{eq13}
+\begin{aligned}
+ \norm{v}_M^2 D_M&=\norm{y-p_x}_M^2-d_{S,M}(y)^2\\
+ &=2\Bigl[\Phi_{C_M}(Ay)-\Phi_{C_M}(Ax)-\ip{Ap_x}{Ay-Ax}\Bigr].
+\end{aligned}
+\end{equation}
+\item[(iii)] If $S$ is $r$-prox-regular with respect to $M$ ($r\in(0,+\infty]$) and $d_{S,M}(y)<r$, then for $p_y\in P_{S,M}(y)$,
+\begin{equation}\tag{14}\label{eq14}
+ \norm{v}_M^2 D_M\ge\left(1-\frac{d_{S,M}(y)}{r}\right)\norm{p_x-p_y}_M^2.
+\end{equation}
+In particular, when $C_M$ is closed and convex ($r=+\infty$), one has $\norm{v}_M^2 D_M\ge\norm{p_x-p_y}_M^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}{Proof.}
+Because $H^M_{y,v}$ is concave on $\R$, the tangent line at $\lambda$ with slope $(H^M_{y,v})'_-(\lambda)$ lies above $H^M_{y,v}(0)$, so $D_M\ge 0$. Substituting~\eqref{eq6} into~\eqref{eq11} gives
+\[
+ D_M=\frac{d_{S,M}(x)^2}{\norm{v}_M^2}-\lambda^2-\lambda(H^M_{y,v})'_-(\lambda)-\frac{d_{S,M}(y)^2}{\norm{v}_M^2}.
+\]
+Multiplying by $\norm{v}_M^2$ and rearranging yields~\eqref{eq12}, proving~(i).
+
+For~(ii), let $p_x\in P_{S,M}(x)$ satisfy~\eqref{eq9}. Expanding
+\[
+ d_{S,M}(x)^2=\norm{(x-y)+(y-p_x)}_M^2
+\]
+ and substituting~\eqref{eq9} gives
+\[
+\begin{aligned}
+ d_{S,M}(x)^2&=\lambda^2\norm{v}_M^2+2\ip{x-y}{y-p_x}_M+\norm{y-p_x}_M^2\\
+ &=\lambda^2\norm{v}_M^2+\lambda\norm{v}_M^2(H^M_{y,v})'_-(\lambda)+\norm{y-p_x}_M^2.
+\end{aligned}
+\]
+Comparing with~\eqref{eq12} gives $\norm{v}_M^2 D_M=\norm{y-p_x}_M^2-d_{S,M}(y)^2$. Moreover, since $2\Phi_{C_M}(Ax)=\norm{Ax}^2-\norm{Ax-Ap_x}^2=2\ip{Ap_x}{Ax}-\norm{Ap_x}^2$, subtracting $2\Phi_{C_M}(Ay)=\norm{Ay}^2-d_{S,M}(y)^2$ yields the Bregman identity in~\eqref{eq13}.
+
+For~(iii), suppose $S$ is $r$-prox-regular with respect to $M$ and $d_{S,M}(y)<r$. Applying~\eqref{eq3} at $z=y$ and $p=p_x$ yields
+\begin{align*}
+ \norm{y-p_x}_M^2
+ &=\norm{y-p_y}_M^2+\norm{p_x-p_y}_M^2-2\ip{y-p_y}{p_x-p_y}_M \\
+ &\ge d_{S,M}(y)^2+\left(1-\frac{d_{S,M}(y)}{r}\right)\norm{p_x-p_y}_M^2.
+\end{align*}
+Subtracting $d_{S,M}(y)^2$ and using~\eqref{eq13} establishes~\eqref{eq14}.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm2.6}
+In classical proximal proofs, expanding $\norm{x-p_x}_M^2$ produces the nonnegative remainder $\norm{y-p_x}_M^2-d_{S,M}(y)^2$, which is immediately discarded. Lemma~\ref{thm2.5} identifies this remainder with $\norm{v}_M^2 D_M$ (twice the Bregman remainder of $\Phi_{C_M}$ at the chosen projection) and shows via~\eqref{eq14} that projection movement ($Ap_x\ne Ap_y$) creates strictly positive concavity surplus both on convex sets ($r=+\infty$) and inside the tubular neighborhood $\{z:d_{S,M}(z)<r\}$ of any nonconvex $r$-prox-regular set.
+\end{remark}
+
+We conclude this section with a standard localization lemma used in Section~\ref{sec4} to keep iterates inside an open region $U$ without assuming forward invariance a priori.
+
+\begin{lemma}\label{thm2.7}
+Let $M\succ 0$, let $U\subset\R^d$ be open, and let $\{x^k\}_{k=0}^N$ satisfy $x^k\in U$, $d_{S,M}(x^{k+1})\le\rho\,d_{S,M}(x^k)$, and $\norm{x^{k+1}-x^k}_M\le b\,d_{S,M}(x^k)$ for $0\le k\le N-1$, where $\rho\in(0,1)$ and $b>0$. If
+\begin{equation}\tag{15}\label{eq15}
+ \frac{b}{1-\rho}\,d_{S,M}(x^0)<\dist_M(x^0,\R^d\setminus U):=\inf_{z\notin U}\norm{x^0-z}_M
+\end{equation}
+and $\norm{x^{N+1}-x^N}_M\le b\,d_{S,M}(x^N)$, then $x^{N+1}\in U$.
+\end{lemma}
+
+\begin{proof}{Proof.}
+By the triangle inequality for $\norm{\cdot}_M$ and geometric summation,
+\[
+\begin{aligned}
+ \norm{x^{N+1}-x^0}_M&\le\sum_{k=0}^{N}\norm{x^{k+1}-x^k}_M\\
+ &\le b\sum_{k=0}^{N}\rho^k d_{S,M}(x^0)<\frac{b}{1-\rho}\,d_{S,M}(x^0)\\
+ &<\dist_M(x^0,\R^d\setminus U),
+\end{aligned}
+\]
+which implies $x^{N+1}\in U$.
+\Halmos\end{proof}
+
+\section{Variational Geometry and Sharp Single-Step Bounds}\label{sec3}
+
+In this section, we study the metric distance profile $H^M_{y,v}$ independently of iterative algorithms. We examine its elementary geometric behavior, derive a second-order curvature decomposition and a monotonicity obstruction on affine solution sets, and establish sharp two-branch single-step contraction bounds together with their operator realizability and logical independence.
+
+\subsection{Elementary Explicit Profiles}\label{sec3.1}
+
+We begin with four elementary configurations illustrating how the shape of the solution set $S$ and the orientation of the ray $y+\tau v$ determine the curvature of $H^M_{y,v}$; Figure~\ref{fig:profile-geometry} depicts the three principal geometric regimes.
+
+\begin{example}\label{thm3.1}
+Let $S=\R\times\{0\}\subset\R^2$ and $M=I$. For $y=(u,n)$ with $n\ne0$ and $v=(n,n)$ (so $\norm{v}^2=2n^2$), the ray $y+\tau v=(u+\tau n,(1+\tau)n)$ satisfies $d_S(y+\tau v)^2=(1+\tau)^2n^2$, whence
+\[
+ H_{y,v}(\tau)=\frac{(1+\tau)^2}{2}-\tau^2=\frac12+\tau-\frac12\tau^2.
+\]
+Here $H_{y,v}$ is strictly concave with constant curvature $-\frac12 H''_{y,v}\equiv\frac12$, and $H'_{y,v}(1)=0$. Notice that $P_S(y+\tau v)=(u+\tau n,0)$ moves linearly with $\tau$, so $p_x\ne p_y$.
+\end{example}
+
+\begin{example}\label{thm3.2}
+Let $S=\{0\}\subset\R^2$, $M=I$, and consider the $90^\circ$ rotation $F(y)=(-y_2,y_1)$. For $y\ne0$ and $v=F(y)$, we have $\ip{y}{v}=0$ and $\norm{v}=\norm{y}$, so $d_S(y+\tau v)^2=\norm{y}^2+\tau^2\norm{v}^2$ and hence $H_{y,v}(\tau)\equiv1$ is constant with zero curvature ($\kappa=0$). Because $S$ is a singleton, the projection never moves ($p_x=p_y=0$).
+\end{example}
+
+\begin{example}\label{thm3.3}
+Let $S=\{(u_1,u_2)\in\R^2:u_1\le0,\;u_2\le0\}$, $M=I$, $y=(-1/2,1)$, and $v=(1,0)$. For $\tau\le1/2$, $P_S(y+\tau v)=(-1/2+\tau,0)$ slides along the horizontal boundary ray and $H_{y,v}(\tau)=1-\tau^2$ ($\kappa=1$). For $\tau\ge1/2$, the projection remains fixed at the apex $(0,0)$, giving $d_S(y+\tau v)^2=(\tau-1/2)^2+1$ and $H_{y,v}(\tau)=\frac54-\tau$ ($\kappa=0$). Thus $H_{y,v}$ is $C^1$ on $\R$ and switches from positive curvature to affine behavior across $\tau_{\mathrm{sw}}=1/2$.
+\end{example}
+
+\begin{figure}[!tbp]
+ \centering
+ \begin{minipage}[b]{.98\linewidth}\paperfigure{figure1}\end{minipage}
+ \caption{Three geometric regimes of the metric distance profile $H_{y,v}(\tau)$. Top row: solution set $S$, resolvent ray $y+\tau v$, and moving projections $p_y,p_x$. Bottom row: corresponding concave profiles $H_{y,v}(\tau)$ showing (a) constant positive curvature on an affine subspace, (b) smoothly varying curvature along a curved convex boundary, and (c) piecewise-quadratic cone switching where the projection remains fixed at the apex for $\tau\ge\tau_{\mathrm{sw}}$.}
+ \label{fig:profile-geometry}
+\end{figure}
+
+\begin{example}\label{thm3.4}
+On $\R^2$, let $S=\{(t,0):t\in\R\}$, $M=\operatorname{diag}(1,0)$, $y=(1,2)$, and $v=(1,5)$. Then $C_M=AS=\R\times\{0\}$ is closed, $\norm{v}_M=1$, and $d_{S,M}(y+\tau v)=0$ for all $\tau\in\R$, so $H^M_{y,v}(\tau)=-\tau^2$ with $\kappa=1$. On the other hand, if $S=\{(0,t):t\in\R\}$, then $d_{S,M}(y+\tau v)^2=(1+\tau)^2$ and $H^M_{y,v}(\tau)=1+2\tau$ is affine with $\kappa=0$.
+\end{example}
+
+\subsection{Second-Order Curvature and Monotonicity Obstruction}\label{sec3.2}
+
+The next proposition expresses the second derivative of $H^M_{y,v}$ explicitly in terms of the tangential component of $Av$ and the shape operator of $\partial C_M$.
+
+\begin{proposition}\label{thm3.5}
+Let $S\subset\R^d$ be nonempty and closed, let $M\succeq0$ have closed image $C_M=AS$, and let $y,v\in\R^d$ satisfy $\norm{v}_M>0$. Write $z(\tau):=A(y+\tau v)$ and $w:=Av\ne0$.
+\begin{enumerate}
+\item[(i)] If $C_M=p_0+V$ is an affine subspace with linear part $V\subset\ran A$, then $H^M_{y,v}$ is quadratic on $\R$ with constant curvature
+\begin{equation}\tag{16}\label{eq16}
+ -\frac12(H^M_{y,v})''(\tau)\equiv\frac{\norm{\proj_V w}^2}{\norm{w}^2}\in[0,1].
+\end{equation}
+\item[(ii)] If $P_{C_M}$ is differentiable at $z(\tau)$, then $H^M_{y,v}$ is twice differentiable at $\tau$ with
+\begin{equation}\tag{17}\label{eq17}
+ -\frac12(H^M_{y,v})''(\tau)=\frac{\ip{w}{DP_{C_M}(z(\tau))w}}{\norm{w}^2}.
+\end{equation}
+In particular, if $C_M$ is closed and convex and its boundary is a $C^2$ hypersurface near $p:=P_{C_M}(z(\tau))$ with outward unit normal $\nu$, shape operator $\mathcal{S}_p:T_p\partial C_M\to T_p\partial C_M$ (positive semidefinite on $T_p\partial C_M$), and distance $\delta:=d_{C_M}(z(\tau))>0$, then decomposing $w=w_{\mathrm{tan}}+\ip{w}{\nu}\nu$ yields
+\begin{equation}\tag{18}\label{eq18}
+ -\frac12(H^M_{y,v})''(\tau)=\frac{\ip{w_{\mathrm{tan}}}{(I+\delta\mathcal{S}_p)^{-1}w_{\mathrm{tan}}}}{\norm{w}^2}
+ \in\left[0,\,\frac{\norm{w_{\mathrm{tan}}}^2}{\norm{w}^2}\right].
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}{Proof.}
+For~(i), orthogonal decomposition relative to $V$ gives
+\[
+ d_{C_M}(z(\tau))^2=\norm{\proj_{V^\perp}(Ay-p_0)+\tau\proj_{V^\perp}w}^2.
+\]
+Differentiating twice yields $(d_{C_M}(z(\tau))^2)''=2\norm{\proj_{V^\perp}w}^2$, so
+\[
+ -\frac12(H^M_{y,v})''(\tau)=1-\frac{\norm{\proj_{V^\perp}w}^2}{\norm{w}^2}=\frac{\norm{\proj_V w}^2}{\norm{w}^2}.
+\]
+For~(ii), recall from~\eqref{eq7} that $\nabla\Phi_{C_M}(\xi)=P_{C_M}(\xi)$ wherever $P_{C_M}$ is single-valued and continuous. Differentiating~\eqref{eq7} twice at $\tau$ gives
+\[
+ (H^M_{y,v})''(\tau)=-\frac{2\ip{w}{DP_{C_M}(z(\tau))w}}{\norm{w}^2},
+\]
+which is~\eqref{eq17}. When $\partial C_M$ is a $C^2$ convex hypersurface near $p$, differentiating the normal-bundle map $(q,t)\mapsto q+t\nu(q)$ at $(p,\delta)$ yields $DP_{C_M}(z(\tau))\nu=0$ and $DP_{C_M}(z(\tau))u=(I+\delta\mathcal{S}_p)^{-1}u$ for $u\in T_p\partial C_M$. Substituting into~\eqref{eq17} proves~\eqref{eq18}, and $\mathcal{S}_p\succeq0$ gives the upper bound.
+\Halmos\end{proof}
+
+\begin{example}\label{thm3.6}
+Let $S=\{u\in\R^2:\norm{u}\le1\}$, $M=I$, $y=(0,r)$ with $r>1$, and $v=(1,0)$. Then $P_S(y+\tau v)=(y+\tau v)/\sqrt{r^2+\tau^2}$, $\delta=r-1$, and $\mathcal{S}_p=1$ on $T_p\partial S$, so~\eqref{eq18} gives $-\frac12 H''_{y,v}(0)=(1+\delta)^{-1}=1/r\in(0,1)$ and $-\frac12 H''_{y,v}(\tau)=r^2/(r^2+\tau^2)^{3/2}>0$.
+\end{example}
+
+Proposition~\ref{thm3.5}(i) implies that globally monotone operators on affine solution sets always have zero profile curvature.
+
+\begin{corollary}\label{thm3.7}
+Let $F:\R^d\rightrightarrows\R^d$ be globally monotone with a nonempty affine solution set $S=p_0+V$. Then for every $(y,w)\in\gph F$, one has $\proj_V w=0$. Consequently, when $M=I$, every nontrivial ray $y+\tau v$ with $v\in F(y)$ satisfies $-\frac12 H''_{y,v}\equiv0$.
+\end{corollary}
+
+\begin{proof}{Proof.}
+Fix $(y,w)\in\gph F$ and any $u\in V$. For every $t\in\R$, $p_t:=p_0+tu\in S=\zer F$, so monotonicity gives $0\le\ip{w-0}{y-p_t}=\ip{w}{y-p_0}-t\ip{w}{u}$. Because this holds for all $t\in\R$, we must have $\ip{w}{u}=0$. Since $u\in V$ is arbitrary, $\proj_V w=0$, and Proposition~\ref{thm3.5}(i) yields $-\frac12 H''_{y,v}\equiv0$.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm3.8}
+Corollary~\ref{thm3.7} shows that under global monotonicity on an affine solution set $S=p_0+V$, every operator value is orthogonal to $V$, so the tangential component vanishes and the profile curvature reduces to $\kappa=0$. Conversely, nonmonotone operators admit nontrivial tangential components $\proj_V v\ne0$ (as in Example~\ref{thm3.1} and Section~\ref{sec4}), producing strictly positive curvature $\kappa>0$ that yields tighter contraction factors and wider relaxation intervals.
+\end{remark}
+
+\subsection{Sharp Two-Branch Contraction Bounds and Realizability}\label{sec3.3}
+
+We now derive the two-branch single-step contraction bound from strong concavity of $H^M_{y,v}$ together with a first-order slope condition, prove its exactness over closed convex profiles, and examine when equality can be realized by proximal operators along trajectories.
+
+\begin{lemma}\label{thm3.9}
+Let $S\subset\R^d$ be nonempty and closed, let $M\succeq0$ have closed image $C_M=AS$, and let $x=y+\lambda v$ ($\lambda>0$, $\norm{v}_M>0$) satisfy $H^M_{y,v}(0)\le L^2\lambda^2$ ($L>0$) and, for constants $\sigma\ge0$ and $0\le\kappa<1$,
+\begin{equation}\tag{19}\label{eq19}
+ (H^M_{y,v})'_-(\lambda)\ge -\frac{2\sigma}{\lambda}\,\frac{d_{S,M}(x)^2}{\norm{v}_M^2}.
+\end{equation}
+Define
+\begin{equation}\tag{20}\label{eq20}
+ b_{\sigma,\kappa}:=\frac{\sqrt{1-\kappa}+\sqrt{1-\kappa+4\sigma}}{2},\qquad
+ e_{L,\kappa}(\sigma):=L\sqrt{\frac{1+2\sigma}{1+\kappa+L^2}}.
+\end{equation}
+\begin{enumerate}
+\item[(i)] If $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ is concave on $[0,\lambda]$, then $d_{S,M}(x)>0$ and
+\begin{equation}\tag{21}\label{eq21}
+ d_{S,M}(y)^2+(1+\kappa)\lambda^2\norm{v}_M^2\le(1+2\sigma)d_{S,M}(x)^2,\qquad
+ \frac{d_{S,M}(y)}{d_{S,M}(x)}\le e_{L,\kappa}(\sigma).
+\end{equation}
+\item[(ii)] If $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ is concave on a closed interval containing $\lambda$ and $\tau_*:=\lambda-\frac{(H^M_{y,v})'_-(\lambda)+2\lambda}{2(1-\kappa)}$ (and, when $\tau_*>\lambda$, also concave across $\lambda$ so that $(H^M_{y,v})'_-(\lambda)\ge(H^M_{y,v})'_+(\lambda)$ gives a valid upper support), then $d_{S,M}(x)>0$ and
+\begin{equation}\tag{22}\label{eq22}
+ \norm{x-y}_M\le b_{\sigma,\kappa}\,d_{S,M}(x),\qquad
+ \frac{d_{S,M}(y)}{d_{S,M}(x)}\le L\,b_{\sigma,\kappa}.
+\end{equation}
+\item[(iii)] When both~(i) and~(ii) hold, one has $\frac{d_{S,M}(y)}{d_{S,M}(x)}\le\min\{L b_{\sigma,\kappa},e_{L,\kappa}(\sigma)\}$, which is strictly less than $1$ if and only if $\sigma<T_\kappa(L)$, where
+\begin{equation}\tag{23}\label{eq23}
+ T_\kappa(L):=
+ \begin{cases}
+  \dfrac{1-L\sqrt{1-\kappa}}{L^2}, & 0<L<\dfrac{\sqrt{1-\kappa}}{2},\\[10pt]
+  \dfrac{1+\kappa}{2L^2}, & L\ge\dfrac{\sqrt{1-\kappa}}{2}.
+ \end{cases}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}{Proof.}
+Set $\phi(\tau):=H^M_{y,v}(\tau)+\kappa\tau^2$. Then $\phi'_-(\lambda)=(H^M_{y,v})'_-(\lambda)+2\kappa\lambda$.
+
+For~(i), concavity of $\phi$ on $[0,\lambda]$ gives $\phi(0)\le\phi(\lambda)-\lambda\phi'_-(\lambda)$, which rearranges via~\eqref{eq6} to
+\begin{equation}\tag{24}\label{eq24}
+ H^M_{y,v}(0)\le \frac{d_{S,M}(x)^2}{\norm{v}_M^2}-\lambda(H^M_{y,v})'_-(\lambda)-(1+\kappa)\lambda^2.
+\end{equation}
+If $d_{S,M}(x)=0$, then~\eqref{eq19} forces $(H^M_{y,v})'_-(\lambda)\ge 0$, so~\eqref{eq24} yields $H^M_{y,v}(0)\le-(1+\kappa)\lambda^2<0$, contradicting $H^M_{y,v}(0)\ge 0$. Hence $d_{S,M}(x)>0$. Inserting~\eqref{eq19} into~\eqref{eq24} and multiplying by $\norm{v}_M^2$ yields the first inequality in~\eqref{eq21}. Using $d_{S,M}(y)\le L\lambda\norm{v}_M$ to bound $\lambda^2\norm{v}_M^2\ge L^{-2}d_{S,M}(y)^2$ gives $(1+(1+\kappa)/L^2)d_{S,M}(y)^2\le(1+2\sigma)d_{S,M}(x)^2$, which rearranges to the second inequality in~\eqref{eq21}.
+
+For~(ii), concavity of $\phi$ gives $\phi(\tau)\le\phi(\lambda)+\phi'_-(\lambda)(\tau-\lambda)$ on the stated interval (including $\tau>\lambda$, since $\phi'_-(\lambda)\ge\phi'_+(\lambda)$ for concave functions). Adding $(1-\kappa)\tau^2$ to both sides yields
+\begin{equation}\tag{25}\label{eq25}
+ \frac{d_{S,M}(y+\tau v)^2}{\norm{v}_M^2}\le\frac{d_{S,M}(x)^2}{\norm{v}_M^2}
+ +\bigl((H^M_{y,v})'_-(\lambda)+2\lambda\bigr)(\tau-\lambda)+(1-\kappa)(\tau-\lambda)^2.
+\end{equation}
+Evaluating~\eqref{eq25} at the minimizer $\tau=\tau_*$ of the right-hand side and using $d_{S,M}(y+\tau_* v)^2\ge0$ yields
+\[
+ 0\le\frac{d_{S,M}(x)^2}{\norm{v}_M^2}
+ -\frac{\bigl((H^M_{y,v})'_-(\lambda)+2\lambda\bigr)^2}{4(1-\kappa)},
+\]
+and therefore the two-sided vertex inequality
+\begin{equation}\tag{26}\label{eq26}
+ \bigl|(H^M_{y,v})'_-(\lambda)+2\lambda\bigr|
+ \le 2\sqrt{1-\kappa}\,\frac{d_{S,M}(x)}{\norm{v}_M}.
+\end{equation}
+In particular, $2\lambda\le -(H^M_{y,v})'_-(\lambda)+2\sqrt{1-\kappa}\,d_{S,M}(x)/\norm{v}_M$. If $d_{S,M}(x)=0$, then~\eqref{eq19} forces $2\lambda\le -(H^M_{y,v})'_-(\lambda)\le0$, which is impossible; thus $d_{S,M}(x)>0$. Substituting~\eqref{eq19} into the upper bound on $2\lambda$ and multiplying by $\frac12\lambda\norm{v}_M^2$ (recalling $\lambda\norm{v}_M=\norm{x-y}_M$) yields
+\[
+ \norm{x-y}_M^2-\sqrt{1-\kappa}\,d_{S,M}(x)\norm{x-y}_M-\sigma d_{S,M}(x)^2\le0.
+\]
+Its positive root bound gives $\norm{x-y}_M\le b_{\sigma,\kappa}\,d_{S,M}(x)$, and multiplying by $L$ via $d_{S,M}(y)\le L\norm{x-y}_M$ yields~\eqref{eq22}.
+
+For~(iii), direct algebra gives $e_{L,\kappa}(\sigma)<1$ if and only if $\sigma<(1+\kappa)/(2L^2)$, while $Lb_{\sigma,\kappa}<1$ holds if and only if $L\sqrt{1-\kappa}<2$ and $\sigma<(1-L\sqrt{1-\kappa})/L^2$. Comparing the two thresholds gives
+\[
+ \frac{1-L\sqrt{1-\kappa}}{L^2}-\frac{1+\kappa}{2L^2}
+ =\frac{\sqrt{1-\kappa}\bigl(\sqrt{1-\kappa}-2L\bigr)}{2L^2},
+\]
+which is positive for $0<L<\sqrt{1-\kappa}/2$ and nonpositive for $L\ge\sqrt{1-\kappa}/2$, yielding~\eqref{eq23}.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm3.10}
+Lemma~\ref{thm3.9} exhibits two contraction regimes separated at the critical threshold $L=\sqrt{1-\kappa}/2$: for small $L$ ($0<L<\sqrt{1-\kappa}/2$), the root-branch step-length bound $Lb_{\sigma,\kappa}$ governs the larger admissible range $\sigma<(1-L\sqrt{1-\kappa})/L^2$, whereas for $L\ge\sqrt{1-\kappa}/2$, the energy bound $e_{L,\kappa}(\sigma)$ governs contraction up to $\sigma<(1+\kappa)/(2L^2)$. Increasing $\kappa\in[0,1)$ strictly enlarges $T_\kappa(L)$ in both regimes.
+\end{remark}
+
+We next prove that the two-branch bound in Lemma~\ref{thm3.9}(iii) is sharp over all nonempty closed convex profiles; the complete proof is given in the Appendix.
+
+\begin{theorem}\label{thm3.11}
+Fix $\lambda>0$, $L>0$, $\sigma\ge0$, and $0\le\kappa<1$. Let $\mathcal P_\lambda(L,\sigma,\kappa)$ denote the collection of triples $(S,y,v)$ consisting of a nonempty closed convex set $S\subset\R^d$ ($d\ge1$) and a nonzero edge $x=y+\lambda v$ such that $\tau\mapsto H_{y,v}(\tau)+\kappa\tau^2$ is concave on $\R$, $H_{y,v}(0)\le L^2\lambda^2$, and $(H_{y,v})'_-(\lambda)\ge-\frac{2\sigma}{\lambda}\,d_S(x)^2/\norm{v}^2$ with $d_S(x)>0$. Then $\mathcal P_\lambda(L,\sigma,\kappa)$ is nonempty if and only if $b_{\sigma,\kappa}^{-1}\le L+\sqrt{1-\kappa}$. Whenever $\mathcal P_\lambda(L,\sigma,\kappa)$ is nonempty and $\min\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\}\le1$, one has
+\begin{equation}\tag{27}\label{eq27}
+ \sup_{(S,y,v)\in\mathcal P_\lambda(L,\sigma,\kappa)}\frac{d_S(y)}{d_S(x)}
+ =\min\bigl\{Lb_{\sigma,\kappa},\; e_{L,\kappa}(\sigma)\bigr\}.
+\end{equation}
+Specifically, every such parameter tuple falls into one of two exhaustive extremal geometries:
+\begin{enumerate}
+\item[(i)] When $e_{L,\kappa}(\sigma)\le Lb_{\sigma,\kappa}$, the supremum in~\eqref{eq27} is attained by an affine subspace in $\R^3$ (and already on a compact closed convex segment in $\R^3$).
+\item[(ii)] When $Lb_{\sigma,\kappa}<e_{L,\kappa}(\sigma)$, one automatically has $\sigma>\frac{\kappa}{1-\kappa}$ and the supremum in~\eqref{eq27} is attained by a translated closed convex cone in $\R^2$.
+\end{enumerate}
+Consequently, $T_\kappa(L)$ in~\eqref{eq23} is the largest uniform threshold on $\sigma$ guaranteeing strict contraction over $\mathcal P_\lambda(L,\sigma,\kappa)$.
+\end{theorem}
+
+Moreover, the energy-branch bound in Theorem~\ref{thm3.11}(i) is attained simultaneously at every non-solution point and along complete trajectories of a single global linear proximal operator.
+
+\begin{corollary}\label{thm3.12}
+Fix $\lambda>0$, $L>0$, $0\le\kappa<1$, and $\sigma\ge0$ in the energy-branch regime of Theorem~\ref{thm3.11}(i) with $\rho:=e_{L,\kappa}(\sigma)\in(0,1]$. Then there exists a linear operator $F:\R^4\to\R^4$ with solution set $S:=\zer F=\R^2\times\{0\}$ and globally single-valued linear resolvent $T:=J_{\lambda F}$ such that every nontrivial edge $x=(u,n)\notin S$ with $y=Tx$ and $v=(x-y)/\lambda$ attains equality in $d_S(y)=L\norm{x-y}$, $(H_{y,v})'_-(\lambda)=-\frac{2\sigma}{\lambda}\,d_S(x)^2/\norm{v}^2$, and $-\frac12H''_{y,v}\equiv\kappa$, and the proximal point iterates satisfy $d_S(x^k)=\rho^kd_S(x^0)$ for all $k\ge0$. In particular, when $L\ge\sqrt{1-\kappa}/2$ and $\sigma=(1+\kappa)/(2L^2)$, we have $\rho=1$ and $d_S(x^k)=d_S(x^0)$ for every $x^0\notin S$.
+\end{corollary}
+
+\begin{proof}{Proof.}
+By the parameter exhaustion in the proof of Theorem~\ref{thm3.11}(i) (Appendix), the energy-branch condition $e_{L,\kappa}(\sigma)\le\min\{Lb_{\sigma,\kappa},1\}$ automatically implies $|L-\sqrt{1-\kappa}|\le\sqrt{(L^2+1+\kappa)/(1+2\sigma)}\le L+\sqrt{1-\kappa}$, which is equivalent to $|1-\rho|\le\sqrt{1-\kappa}\,\rho/L\le1+\rho$. Hence there exists a planar rotation $R\in SO(2)$ such that $\norm{I-\rho R}_{\mathrm{op}}=\sqrt{1-\kappa}\,\rho/L$, and since $I-\rho R$ is a scaled rotation, $\norm{(I-\rho R)n}=\sqrt{1-\kappa}\,(\rho/L)\norm{n}$ for every $n\in\R^2$. Setting $B:=\sqrt{\kappa/(1-\kappa)}\,(I-\rho R)$ and defining
+\[
+ T(u,n):=(u-Bn,\,\rho Rn),\qquad F:=\lambda^{-1}(T^{-1}-I),
+\]
+yields an invertible linear resolvent $T=J_{\lambda F}$ with $\Fix T=S=\R^2\times\{0\}$ (when $\rho=1$, the chord length $\sqrt{1-\kappa}/L>0$ ensures $I-R$ is invertible). For any $x=(u,n)$ with $n\ne0$ and $y=Tx$, we have $d_S(x)=\norm{n}$, $d_S(y)=\rho\norm{n}$, and $x-y=(Bn,(I-\rho R)n)$, so
+\[
+\begin{aligned}
+ \norm{(x-y)_{\mathrm{tan}}}^2&=\norm{Bn}^2=\frac{\kappa}{1-\kappa}\norm{(I-\rho R)n}^2=\kappa\norm{x-y}^2,\\
+ \norm{x-y}&=\frac{\rho\norm{n}}{L}=\frac{d_S(y)}{L}.
+\end{aligned}
+\]
+By Proposition~\ref{thm3.5}(i), $-\frac12 H''_{y,v}\equiv\kappa$. Moreover, since $P_S(x)=(u,0)$,
+\begin{align*}
+ 2\ip{x-y}{y-P_S(x)}&=d_S(x)^2-d_S(y)^2-(1+\kappa)\norm{x-y}^2\\
+ &=\left(1-\rho^2-\frac{(1+\kappa)\rho^2}{L^2}\right)d_S(x)^2=-2\sigma\,d_S(x)^2,
+\end{align*}
+which gives $(H_{y,v})'_-(\lambda)=-\frac{2\sigma}{\lambda}\,d_S(x)^2/\norm{v}^2$ by Lemma~\ref{thm2.3}. Inducting on $d_S(Tx)=\rho\,d_S(x)$ yields $d_S(x^k)=\rho^kd_S(x^0)$ for all $k\ge0$.
+\Halmos\end{proof}
+
+A natural question is whether the root-branch cone-switching bound in Theorem~\ref{thm3.11}(ii) admits a similar global operator realization. The next proposition addresses this question: single-step attainment and critical two-cycles are realizable by a globally Lipschitz resolvent in $\R^2$, whereas simultaneous global attainment at every $x\notin S$ is impossible.
+
+\begin{proposition}\label{thm3.13}
+Let $\lambda=1$, $L>0$, $0\le\kappa<1$, and $\sigma>\frac{\kappa}{1-\kappa}$ satisfy $Lb_{\sigma,\kappa}<e_{L,\kappa}(\sigma)$ and $\rho:=Lb_{\sigma,\kappa}\le1$. Set $a:=\sqrt{1-\kappa}$ and $s:=b_{\sigma,\kappa}^{-1}\in(0,a)$.
+\begin{enumerate}
+\item[(i)] There exists a globally Lipschitz, single-valued resolvent $T=J_F:\R^2\to\R^2$ with closed convex fixed-point set $S=\Fix T$ that attains the root-branch equality $d_S(Tx)=\rho\,d_S(x)$ at a prescribed non-solution point $x^0\notin S$. Moreover, when $\rho=1$ (i.e., $L=s<a/2$ and $\sigma=T_\kappa(L)$), $T$ can be chosen so that $x^0$ generates a critical $2$-cycle with $d_S(x^k)=d_S(x^0)$ for all $k\ge0$.
+\item[(ii)] Conversely, no nonempty proper closed convex set $S\subset\R^d$ ($d\ge1$) admits a map $T:\R^d\to\R^d$ with $\Fix T=S$ such that every $x\notin S$ attains strict root-branch equality in $\mathcal P_1(L,\sigma,\kappa)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}{Proof.}
+For~(i), let $S=(\tau_0,0)+\cone\{e_1,e_2\}\subset\R^2$ be the translated closed convex cone from Theorem~\ref{thm3.11}(ii) attaining equality at $x^0=(1,0)$ and $y^0=(0,0)$, where $\tau_0=1-s/a\in(0,1)$, $d_S(x^0)=s$, and $d_S(y^0)=L$. Define the globally Lipschitz cutoff $\chi_1(x):=\max\{0,\,1-\norm{x-x^0}/s\}$ and set
+\[
+ T(x):=P_S(x)+\chi_1(x)\bigl(y^0-P_S(x^0)\bigr).
+\]
+Then $T$ is globally Lipschitz and $T(x^0)=y^0$. For every $x\in S$, $\norm{x-x^0}\ge d_S(x^0)=s$ implies $\chi_1(x)=0$ and hence $T(x)=x$. Conversely, if $x\notin S$ satisfies $\chi_1(x)=0$, then $T(x)=P_S(x)\ne x$; if $\chi_1(x)>0$, then $x\in B(x^0,s)$, so its first coordinate satisfies $x_1>1-s\ge1-s/a=\tau_0$ and therefore $P_S(x)$ lies on the right boundary ray $(\tau_0,0)+\R_+e_2$ (with $e_2=(\sqrt{\kappa},a)$), yielding $(x-P_S(x))_1>0$. Since $(y^0-P_S(x^0))_1=-(\tau_0+(1-\tau_0)\kappa)<0$, we have $T(x)\ne x$ on $B(x^0,s)$ as well, proving $\Fix T=S$. When $\rho=1$ (so $L=s<a/2\le1/2$), the balls $B(x^0,s)$ and $B(y^0,s)$ are disjoint because $2s<1=\norm{x^0-y^0}$. Defining $\chi_2(x):=\max\{0,\,1-\norm{x-y^0}/s\}$ and
+\[
+ T(x):=P_S(x)+\chi_1(x)\bigl(y^0-P_S(x^0)\bigr)+\chi_2(x)\bigl(x^0-P_S(y^0)\bigr)
+\]
+gives $T(x^0)=y^0$ and $T(y^0)=x^0$, while on $B(y^0,s)$ we have $x_1<s<1/2<\tau_0$, so $(x-P_S(x))_1<0<(x^0-P_S(y^0))_1$ and again $\Fix T=S$.
+
+For~(ii), recall from the proof of Theorem~\ref{thm3.11}(ii) that $Lb_{\sigma,\kappa}<e_{L,\kappa}(\sigma)$ implies $L<a-s$, and attaining root-branch equality at $x\notin S$ with $y=Tx$ and $v=x-y$ requires equality in Lemma~\ref{thm3.9}(ii) at $\tau_0=1-s/a\in(0,1)$, so $z_0:=y+\tau_0 v\in S$ with $d_S(x)=s\norm{v}$, $d_S(y)=L\norm{v}$, and $\norm{x-z_0}=(s/a)\norm{v}=d_S(x)/a$. Suppose for contradiction that every $x\notin S$ attains this equality. We consider two cases.
+\begin{itemize}
+\item If $\operatorname{int} S\ne\emptyset$, choose a boundary point $p\in\partial S$ at which $\partial S$ admits a unique unit outward normal $\nu$ (which exists because $\partial S$ is locally the graph of a convex function), and set $x_n:=p+\varepsilon_n\nu$ with $\varepsilon_n\downarrow0$. Let $y_n:=Tx_n$, $v_n:=x_n-y_n$, and $z_n:=y_n+\tau_0v_n\in S$. Since $S\subset\{u:\ip{u-p}{\nu}\le0\}$, we have $\ip{x_n-z_n}{\nu}=\varepsilon_n-\ip{z_n-p}{\nu}\ge\varepsilon_n=a\norm{x_n-z_n}$, so $\ip{v_n/\norm{v_n}}{\nu}\ge a>0$ uniformly in $n$, while $\norm{z_n-p}\le\norm{z_n-x_n}+\varepsilon_n=(a^{-1}+1)\varepsilon_n$ and $\norm{y_n-z_n}=\tau_0\norm{v_n}=\frac{\tau_0}{s}\varepsilon_n$. Because $\partial S$ is differentiable at $p$ with outward normal $\nu$, the uniformly inward step $y_n=z_n-\tau_0 v_n$ enters $\operatorname{int} S$ for all sufficiently large $n$, contradicting $d_S(y_n)=L\norm{v_n}>0$.
+\item If $\operatorname{int} S=\emptyset$, then $S$ lies in a hyperplane $H=\{u\in\R^d:\ip{u-p}{\nu}=0\}$ for some $p\in S$ and unit vector $\nu$. Taking $x:=p+\nu\notin S$ gives $d_S(x)=1$ and $z_0\in S\subset H$, so $\ip{x-z_0}{\nu}=1$. Since $y=z_0-\frac{\tau_0}{1-\tau_0}(x-z_0)$, we obtain
+\[
+\begin{aligned}
+ L\norm{v}&=d_S(y)\ge d_H(y)=|\ip{y-p}{\nu}|=\frac{\tau_0}{1-\tau_0}\\
+ &=\frac{\tau_0}{s/a}\,d_S(x)=a\tau_0\norm{v}=(a-s)\norm{v},
+\end{aligned}
+\]
+which contradicts $L<a-s$.
+\end{itemize}
+In both cases we reach a contradiction, completing the proof.
+\Halmos\end{proof}
+
+\subsection{Logical Independence}\label{sec3.4}
+
+Two scalar examples confirm that single-step profile bounds alone imply neither nonemptiness of the resolvent nor finite trajectory length under sublinear decay:
+\begin{enumerate}
+\item On $\R$, define $F(y):=\{y\}$ for $y\ge0$ and $F(y):=\varnothing$ for $y<0$, with $\lambda=1$ and $S=\{0\}$. Every existing graph edge $(y,y)$ ($y>0$) has $x=2y$, $L=1$, and $\sigma=\kappa=0$, yet $J_F(x)=\varnothing$ for every $x<0$.
+\item On $\R$, taking $\lambda=1$, $c>0$, and $F(y)=-2y-cy|y|$ ($S=\{0\}$) yields the bijection $x=y+F(y)=-y-cy|y|$. Starting from any $x^0\ne0$, the recursion $|x^{k+1}|+c|x^{k+1}|^2=|x^k|$ and the Stolz--Ces\`aro theorem give $|x^k|\sim(ck)^{-1}\to0$, while alternating signs yield $\norm{x^{k+1}-x^k}\sim2(ck)^{-1}$ and hence $\sum_{k=0}^{\infty}\norm{x^{k+1}-x^k}=+\infty$.
+\end{enumerate}
+
+\section{Convergence Analysis of Nonmonotone Proximal and Splitting Algorithms}\label{sec4}
+
+We now apply the variational geometry of Sections~\ref{sec2} and~\ref{sec3} to the relaxed preconditioned proximal point scheme~\eqref{eq2}. Subsection~\ref{sec4.1} establishes the convergence framework under general nonlinear regularity moduli and linear profile bounds, followed by a translation proposition relating classical regularity and generalized monotonicity to profile parameters. Subsections~\ref{sec4.2} and~\ref{sec4.3} then specialize these results to proximal point, variable-metric, and operator-splitting families, relaxing classical monotonicity and fixed-anchor hypotheses while sharpening admissible parameter ranges and convergence constants.
+
+\subsection{Unified Convergence Framework}\label{sec4.1}
+
+Throughout this section, let $F:\R^d\rightrightarrows\R^d$ have nonempty closed solution set $S:=\zer F$, and let $M\succeq 0$ have closed image $C_M:=AS$ ($A=M^{1/2}$). For any iterate $x^k\in\R^d$ and proximal update $y^k\in\R^d$ satisfying $M(x^k-y^k)\in\lambda F(y^k)$, we write $v^k:=(x^k-y^k)/\lambda$. Whenever $\norm{v^k}_M=0$, we have $Mv^k=0$, so $0\in F(y^k)$ and $d_{S,M}(x^{k+1})=d_{S,M}(x^k)=0$; in what follows, non-degenerate steps refer to iterations with $\norm{v^k}_M>0$, with finite termination handled directly whenever $\norm{v^k}_M=0$.
+
+We begin with a general nonlinear regularity modulus $\psi:[0,\infty)\to[0,\infty)$ that is continuous, strictly increasing, and satisfies $\psi(0)=0$. Along a non-degenerate step $x=y+\lambda v$, replacing the linear error bound $d_{S,M}(y)\le L\lambda\norm{v}_M$ by the nonlinear modulus bound
+\begin{equation}\tag{28}\label{eq28}
+ \psi\bigl(d_{S,M}(y)\bigr)\le \lambda\norm{v}_M
+\end{equation}
+and allowing a distance-dependent slope deficit $\sigma:[0,\infty)\to[0,\infty)$ via
+\begin{equation}\tag{29}\label{eq29}
+ (H^M_{y,v})'_-(\lambda)\ge -\frac{2\sigma\bigl(d_{S,M}(x)\bigr)}{\lambda}\,\frac{d_{S,M}(x)^2}{\norm{v}_M^2}
+\end{equation}
+yields the unified nonlinear convergence theorem below.
+
+\begin{theorem}\label{thm4.1}
+Let $M\succeq 0$ have closed image $C_M=AS$, let $U\subset\R^d$ be open with $S\cap U\ne\emptyset$, and let $\psi:[0,\infty)\to[0,\infty)$ be continuous and strictly increasing with $\psi(0)=0$. Suppose that for every step $x=y+\lambda v$ of~\eqref{eq2} with $\alpha=1$, $x\in U$, and $\norm{v}_M>0$, the profile $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ ($0\le\kappa<1$) is concave on $[0,\lambda]$ and~\eqref{eq28}--\eqref{eq29} hold.
+\begin{enumerate}[label=(\roman*)]
+\item Every such step satisfies the nonlinear energy dissipation bound
+\begin{equation}\tag{30}\label{eq30}
+ d_{S,M}(y)^2+(1+\kappa)\psi\bigl(d_{S,M}(y)\bigr)^2
+ \le \bigl(1+2\sigma(d_{S,M}(x))\bigr)d_{S,M}(x)^2.
+\end{equation}
+
+\item Assume further that there exist $\bar r>0$ and $\theta\in(0,1)$ such that
+\begin{equation}\tag{31}\label{eq31}
+ 2\sigma(r)\,r^2\le \theta\,(1+\kappa)\psi(r)^2
+ \qquad\text{for all } r\in(0,\bar r].
+\end{equation}
+Then for any sequence $\{x^k\}\subset U$ generated by~\eqref{eq2} with $\alpha=1$ and $d_{S,M}(x^0)\le\bar r$, the distance sequence $\{d_{S,M}(x^k)\}$ decreases strictly to $0$ (or terminates in finitely many steps).
+
+\item Under the hypotheses of (ii) with $M\succ 0$, suppose in addition that $\psi(r)\le c_0r$ on $(0,\bar r]$ for some $c_0>0$, that there exist $\rho_0\in(0,1)$ and $\eta\in(\sqrt\theta,1)$ with $\psi(\rho_0r)\ge\eta\psi(r)$ on $(0,\bar r]$, and that the finite-length integral condition holds:
+\begin{equation}\tag{32}\label{eq32}
+ \int_0^{\bar r}\frac{t}{\psi(t)}\,dt<\infty.
+\end{equation}
+Then whenever $x^0$ is initialized sufficiently close to $S\cap U$ so that the total step bound lies inside $U$, the sequence $\{x^k\}$ remains in $U$, has finite length $\sum_{k=0}^\infty\norm{x^{k+1}-x^k}_M<\infty$, and converges to a point $x^\infty\in S\cap U$. Conversely, if~\eqref{eq32} fails, there exists a continuous operator in $\R^2$ satisfying all single-step hypotheses of (ii) with $\kappa=\sigma=0$ for which $d_S(x^k)\to 0$ yet $\norm{x^k}\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}{Proof.}
+Part (i) follows immediately from~\eqref{eq24} in Lemma~\ref{thm3.9}(i) upon inserting~\eqref{eq28} and~\eqref{eq29}. For (ii), set $r_k:=d_{S,M}(x^k)$. If $r_{k+1}\ge r_k>0$, monotonicity of $\psi$ and~\eqref{eq31} in~\eqref{eq30} give $r_k^2+(1+\kappa)\psi(r_k)^2\le r_k^2+\theta(1+\kappa)\psi(r_k)^2$, a contradiction. Thus $r_{k+1}<r_k\le\bar r$ inductively, and summing~\eqref{eq30} over $k=0,\ldots,N$ yields $(1-\theta)(1+\kappa)\sum_{k=1}^N\psi(r_k)^2\le r_0^2+\theta(1+\kappa)\psi(r_0)^2$, which forces $\psi(r_k)\to 0$ and hence $r_k\to 0$.
+
+For (iii), set $t_k:=\norm{x^{k+1}-x^k}_M=\lambda\norm{v^k}_M$. From Lemma~\ref{thm3.9}(i) and~\eqref{eq31}, every step satisfies
+\begin{equation}\tag{33}\label{eq33}
+ r_{k+1}^2+(1+\kappa)t_k^2\le r_k^2+\theta(1+\kappa)\psi(r_k)^2.
+\end{equation}
+Since $\psi(r_k)\le c_0r_k$,~\eqref{eq33} gives $t_k\le C_0r_k$ with $C_0:=\sqrt{(1+\theta(1+\kappa)c_0^2)/(1+\kappa)}$. We split the index set into two cases:
+\begin{itemize}
+\item If $r_{k+1}\le\rho_0r_k$, then $r_k\le(1-\rho_0)^{-1}(r_k-r_{k+1})$, so $t_k\le\frac{C_0}{1-\rho_0}(r_k-r_{k+1})$.
+\item If $r_{k+1}>\rho_0r_k$, then $t_k\ge\psi(r_{k+1})\ge\psi(\rho_0r_k)\ge\eta\psi(r_k)$, so $\psi(r_k)^2\le\eta^{-2}t_k^2$. Substituting this into~\eqref{eq33} yields $r_k^2-r_{k+1}^2\ge c_\theta t_k^2$ with $c_\theta:=(1-\theta/\eta^2)(1+\kappa)>0$. Using $r_k+r_{k+1}\le 2r_k<2\rho_0^{-1}r_{k+1}$ and $t_k\ge\eta\psi(r_k)$, we obtain
+\[
+ t_k\le\frac{r_k^2-r_{k+1}^2}{c_\theta t_k}
+ \le\frac{2}{\rho_0c_\theta\eta}\,\frac{r_{k+1}(r_k-r_{k+1})}{\psi(r_k)}
+ \le\frac{2}{\rho_0c_\theta\eta}\int_{r_{k+1}}^{r_k}\frac{t}{\psi(t)}\,dt,
+\]
+where the last inequality uses $t\ge r_{k+1}$ and $\psi(t)\le\psi(r_k)$ on $[r_{k+1},r_k]$.
+\end{itemize}
+Summing both cases over all $k\ge 0$ gives
+\[
+ \sum_{k=0}^{\infty}t_k\le\frac{C_0}{1-\rho_0}\,r_0
+ +\frac{2}{\rho_0c_\theta\eta}\int_0^{r_0}\frac{t}{\psi(t)}\,dt<\infty.
+\]
+For $x^0$ sufficiently close to $S\cap U$ so that this total step bound is strictly less than $\dist_M(x^0,\R^d\setminus U)$, induction keeps $\{x^k\}\subset U$ and finite length yields Cauchy convergence $x^k\to x^\infty\in S\cap U$. The converse construction when $\int_0^{\bar r}\frac{t}{\psi(t)}\,dt=\infty$ is given in the Appendix (Proposition~\ref{thmA.1}).
+\Halmos\end{proof}
+
+We now specialize to linear metric subregularity ($H^M_{y,v}(0)\le L^2\lambda^2$) for both unrelaxed ($\alpha=1$) and relaxed ($\alpha>0$) preconditioned proximal updates.
+
+\begin{theorem}\label{thm4.2}
+Let $M\succeq 0$ have closed image $C_M=AS$, let $U\subset\R^d$ be open with $S\cap U\ne\emptyset$, and let $\lambda>0$, $L>0$, $\sigma\ge 0$, and $0\le\kappa<1$. Suppose that for every step $x=y+\lambda v$ of~\eqref{eq2} with $\alpha=1$, $x\in U$, and $\norm{v}_M>0$, we have $H^M_{y,v}(0)\le L^2\lambda^2$, $(H^M_{y,v})'_-(\lambda)\ge-\frac{2\sigma}{\lambda}\,d_{S,M}(x)^2/\norm{v}_M^2$, and concavity of $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ on $[0,\lambda]$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\sigma<\frac{1+\kappa}{2L^2}$, set $\rho:=e_{L,\kappa}(\sigma)<1$ and $b:=\sqrt{(1+2\sigma)/(1+\kappa)}$. Then every sequence $\{x^k\}\subset U$ generated by~\eqref{eq2} with $\alpha=1$ satisfies $d_{S,M}(x^{k+1})\le \rho\,d_{S,M}(x^k)$ and $\norm{x^{k+1}-x^k}_M\le b\,d_{S,M}(x^k)$ at every step. If $M\succ 0$ and $x^0\in U$ satisfies~\eqref{eq15}, then $\{x^k\}$ stays in $U$, $\{d_{S,M}(x^k)\}$ converges $Q$-linearly to $0$, and $\{x^k\}$ converges $R$-linearly to a point $x^\infty\in S\cap U$.
+\item If, moreover, $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ is concave on the interval joining $\lambda$ and $\tau_*$ in Lemma~\ref{thm3.9}(ii), then the conclusion of (i) holds on the strictly larger regime $\sigma<T_\kappa(L)$ with $\rho:=\min\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\}<1$ and $b:=b_{\sigma,\kappa}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}{Proof.}
+In (i), Lemma~\ref{thm3.9}(i) gives $d_{S,M}(x^{k+1})\le e_{L,\kappa}(\sigma)d_{S,M}(x^k)$ and $(1+\kappa)\norm{x^{k+1}-x^k}_M^2\le(1+2\sigma)d_{S,M}(x^k)^2$ (trivially valid when $\norm{v^k}_M=0$). Notice that energy-branch contraction alone already supplies the step-length bound $b=\sqrt{(1+2\sigma)/(1+\kappa)}$ without needing root-branch concavity. When $M\succ 0$ and~\eqref{eq15} holds, induction via Lemma~\ref{thm2.7} keeps $\{x^k\}\subset U$, yielding $Q$-linear convergence of $\{d_{S,M}(x^k)\}$ and $R$-linear convergence of $\{x^k\}$ to some $x^\infty\in S\cap U$. Part (ii) follows identically using Lemma~\ref{thm3.9}(ii)--(iii).
+\Halmos\end{proof}
+
+Next, we derive the relaxed convergence theorem governing over-relaxation $\alpha>2$.
+
+\begin{theorem}\label{thm4.3}
+Let $M\succeq 0$ have closed image $C_M=AS$, let $U\subset\R^d$ be open with $S\cap U\ne\emptyset$, and let $\lambda>0$, $\alpha>0$, $L>0$, $\eta\in\R$, and $0\le\kappa<1$. Suppose that for every non-degenerate step $x=y+\lambda v$ of~\eqref{eq2} with $x\in U$, we have $d_{S,M}(y)\le L\lambda\norm{v}_M$, $(H^M_{y,v})'_-(\lambda)\ge 2\eta$ with $1+\eta/\lambda>0$, and concavity of $\tau\mapsto H^M_{y,v}(\tau)+\kappa\tau^2$ on the closed interval joining $\lambda$ and $(1-\alpha)\lambda$. Define
+\begin{equation}\tag{34}\label{eq34}
+ c_\alpha:=\alpha\Bigl[2\bigl(1+\eta/\lambda\bigr)-\alpha(1-\kappa)\Bigr].
+\end{equation}
+If
+\begin{equation}\tag{35}\label{eq35}
+ 0<\alpha<\frac{2(1+\eta/\lambda)}{1-\kappa},
+\end{equation}
+then $c_\alpha>0$, and every step of~\eqref{eq2} from $x\in U$ satisfies
+\begin{equation}\tag{36}\label{eq36}
+ d_{S,M}(x^+)^2+c_\alpha\norm{x-y}_M^2\le d_{S,M}(x)^2.
+\end{equation}
+Consequently, along any sequence $\{x^k\}\subset U$, $\{d_{S,M}(x^k)\}$ converges $Q$-linearly to $0$ with factor at most $\rho_\alpha:=\sqrt{1-c_\alpha/(1+L)^2}<1$. When $M\succ 0$ and $x^0\in U$ satisfies~\eqref{eq15} with $\rho=\rho_\alpha$ and $b=\alpha/\sqrt{c_\alpha}$, the sequence $\{x^k\}$ stays in $U$ and converges $R$-linearly to a point $x^\infty\in S\cap U$.
+\end{theorem}
+
+\begin{proof}{Proof.}
+Set $\phi(\tau):=H^M_{y,v}(\tau)+\kappa\tau^2$ and $\tau_\alpha:=(1-\alpha)\lambda$. Note that $x^+=y+\tau_\alpha v$, so $\tau_\alpha-\lambda=-\alpha\lambda$. Concavity of $\phi$ on the interval joining $\lambda$ and $\tau_\alpha$ gives $\phi(\tau_\alpha)\le\phi(\lambda)+\phi'_-(\lambda)(\tau_\alpha-\lambda)$. Expanding via~\eqref{eq4} and $\phi'_-(\lambda)=(H^M_{y,v})'_-(\lambda)+2\kappa\lambda$ yields
+\[
+ \frac{d_{S,M}(x^+)^2}{\norm{v}_M^2}-\frac{d_{S,M}(x)^2}{\norm{v}_M^2}
+ \le (1-\kappa)(\tau_\alpha^2-\lambda^2)-\alpha\lambda\bigl((H^M_{y,v})'_-(\lambda)+2\kappa\lambda\bigr).
+\]
+Since $\tau_\alpha^2-\lambda^2=\lambda^2(\alpha^2-2\alpha)$ and $(H^M_{y,v})'_-(\lambda)\ge 2\eta$, multiplying by $\norm{v}_M^2$ gives
+\[
+ d_{S,M}(x^+)^2-d_{S,M}(x)^2
+ \le-\alpha\bigl[2(1+\eta/\lambda)-\alpha(1-\kappa)\bigr]\lambda^2\norm{v}_M^2
+ =-c_\alpha\norm{x-y}_M^2,
+\]
+which is~\eqref{eq36}. The triangle inequality $d_{S,M}(x)\le d_{S,M}(y)+\norm{x-y}_M\le (1+L)\norm{x-y}_M$ yields $d_{S,M}(x^+)^2\le(1-c_\alpha/(1+L)^2)d_{S,M}(x)^2$, while~\eqref{eq36} also gives $\norm{x^+-x}_M=\alpha\norm{x-y}_M\le(\alpha/\sqrt{c_\alpha})d_{S,M}(x)$. Applying Lemma~\ref{thm2.7} when $M\succ 0$ completes the proof.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.4}
+Condition~\eqref{eq35} shows that the admissible relaxation interval extends strictly past $\alpha=2$ whenever $\eta/\lambda+\kappa>0$, including nonmonotone regimes with $-\kappa<\eta/\lambda\le 0$. Note also that while $c_\alpha>0$ guarantees strict descent at $\alpha>2$, maximizing the dissipation coefficient $c_\alpha$ gives $\alpha_{\mathrm{opt}}=(1+\eta/\lambda)/(1-\kappa)$, which exceeds $2$ when $1+\eta/\lambda>2(1-\kappa)$.
+\end{remark}
+
+To connect Theorems~\ref{thm4.1}--\ref{thm4.3} directly to classical regularity and generalized monotonicity hypotheses in Subsections~\ref{sec4.2} and~\ref{sec4.3}, we conclude Subsection~\ref{sec4.1} with a translation proposition that keeps the anchor-relative submonotonicity deficit $\sigma$ strictly separated from the classical hypomonotonicity modulus $\gamma$.
+
+\begin{proposition}\label{thm4.5}
+Let $S=\zer F\subset\R^d$ be nonempty and closed, let $M\succeq 0$ have closed image $C_M=AS$, and let $x=y+\lambda v$ ($\lambda>0$, $\norm{v}_M>0$) satisfy $Mv\in F(y)$.
+\begin{enumerate}[label=(\roman*)]
+\item If $F$ satisfies $d_S(y)\le \ell\norm{v}$ ($M=I$), then $H_{y,v}(0)\le L^2\lambda^2$ with $L:=\ell/\lambda$. More generally, if $F$ is H\"older metrically subregular of order $q\in(0,1]$ with modulus $\ell>0$, then~\eqref{eq28} holds with $\psi(t)=\lambda(t/\ell)^{1/q}$.
+
+\item If $x=y+\lambda v$ satisfies the anchor-relative submonotonicity bound $\ip{Mv}{y-p_x}\ge-\sigma d_{S,M}(x)^2/\lambda$ for some $p_x\in P_{S,M}(x)$, then $(H^M_{y,v})'_-(\lambda)\ge-\frac{2\sigma}{\lambda}\,d_{S,M}(x)^2/\norm{v}_M^2$.
+
+\item Let $M=I$ and suppose $F$ is $\gamma$-hypomonotone relative to $p_x\in P_S(x)$ ($\ip{v}{y-p_x}\ge -\gamma\norm{y-p_x}^2$) with $g:=\lambda\gamma\in[0,1)$. Then $d_S(x)\ge(1-g)\norm{y-p_x}$ and hence~\eqref{eq19} holds with
+\begin{equation}\tag{37}\label{eq37}
+ \sigma=\frac{g}{(1-g)^2}.
+\end{equation}
+Moreover, when $\tau\mapsto H_{y,v}(\tau)+\kappa\tau^2$ is concave on $[0,\lambda]$ and $d_S(y)\le L\lambda\norm{v}$, combining Lemma~\ref{thm2.5}(ii) with $\ip{v}{y-p_x}\ge-\gamma\norm{y-p_x}^2$ yields the direct closest-point hypomonotonicity contraction threshold
+\begin{equation}\tag{38}\label{eq38}
+ \lambda\gamma<G_\kappa(L):=\min\left\{\frac12,\;\frac{1+\kappa}{2(L^2+\kappa)}\right\}
+ \quad\text{on the energy branch}
+\end{equation}
+(and $g/(1-g)^2<T_\kappa(L)$ whenever the root-branch interval holds).
+
+\item If $F$ is $\mu$-cohypomonotone relative to $p_x\in P_S(x)$ ($\ip{v}{y-p_x}\ge-\mu\norm{v}^2$ with $M=I$), then $(H_{y,v})'_-(\lambda)\ge-2\mu$, so Theorem~\ref{thm4.3} applies with $\eta=-\mu$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}{Proof.}
+Parts (i), (ii), and (iv) follow immediately from~\eqref{eq6} and Lemma~\ref{thm2.3}. For (iii), expanding $d_S(x)^2=\norm{x-p_x}^2=\norm{x-y}^2+2\lambda\ip{v}{y-p_x}+\norm{y-p_x}^2$ and substituting $\ip{v}{y-p_x}\ge-\gamma\norm{y-p_x}^2$ gives
+\[
+ d_S(x)^2\ge\lambda^2\norm{v}^2+(1-2g)\norm{y-p_x}^2.
+\]
+Alternatively, Cauchy--Schwarz gives
+\[
+ \norm{y-p_x}^2-\lambda\gamma\norm{y-p_x}^2\le\ip{y-p_x+\lambda v}{y-p_x}\le d_S(x)\norm{y-p_x}
+\]
+, so $(1-g)\norm{y-p_x}\le d_S(x)$ for every $g\in[0,1)$. Hence $\lambda\ip{v}{y-p_x}\ge-g\norm{y-p_x}^2\ge-\frac{g}{(1-g)^2}d_S(x)^2$, proving~\eqref{eq37}. For~\eqref{eq38}, since $g<1/2$ implies $1-2g>0$, inserting $\norm{y-p_x}^2=d_S(y)^2+\norm{v}^2 D_I\ge d_S(y)^2+\kappa\lambda^2\norm{v}^2$ (from~\eqref{eq13} and concavity of $H_{y,v}(\tau)+\kappa\tau^2$ on $[0,\lambda]$) into $d_S(x)^2\ge\lambda^2\norm{v}^2+(1-2g)\norm{y-p_x}^2$ gives
+\[
+ d_S(x)^2\ge(1-2g)d_S(y)^2+\bigl(1+(1-2g)\kappa\bigr)\lambda^2\norm{v}^2
+ \ge \left(1-2g+\frac{1+(1-2g)\kappa}{L^2}\right)d_S(y)^2.
+\]
+The bracket strictly exceeds $1$ precisely when $2g(L^2+\kappa)<1+\kappa$, which holds under~\eqref{eq38}.
+\Halmos\end{proof}
+
+\subsection{Proximal Point and Variable-Metric Algorithms}\label{sec4.2}
+
+We now specialize Theorems~\ref{thm4.1}--\ref{thm4.3} to standard, over-relaxed, and variable-metric proximal point algorithms, and compare the resulting hypotheses, parameter ranges, and convergence rates with existing analyses.
+
+\paragraph{1. Standard Proximal Point Algorithm.}
+Setting $M=I$ and $\alpha=1$ in Theorems~\ref{thm4.1} and~\ref{thm4.2} yields the convergence theory for $x^{k+1}\in J_{\lambda F}(x^k)$.
+
+\begin{corollary}\label{thm4.6}
+Let $S=\zer F\subset\R^d$ be nonempty and closed, let $U\subset\R^d$ be open with $S\cap U\ne\emptyset$, and let $\{x^k\}$ be generated by $x^{k+1}\in J_{\lambda F}(x^k)$.
+\begin{enumerate}[label=(\roman*)]
+\item Under the hypotheses of Theorem~\ref{thm4.2}(ii) with $M=I$, if $\sigma<T_\kappa(L)$ and $x^0\in U$ satisfies~\eqref{eq15}, then $\{x^k\}\subset U$, $\{d_S(x^k)\}$ converges $Q$-linearly to $0$ with factor at most $\min\{Lb_{\sigma,\kappa},e_{L,\kappa}(\sigma)\}$, and $\{x^k\}$ converges $R$-linearly to a point in $S\cap U$.
+\item Suppose $F$ is H\"older metrically subregular of order $q\in(0,1)$ with modulus $\ell>0$ on $U$, $\tau\mapsto H_{y^k,v^k}(\tau)+\kappa\tau^2$ ($0\le\kappa<1$) is concave on $[0,\lambda]$, and~\eqref{eq29} holds with $\Theta:=\limsup_{r\downarrow 0}\frac{2\sigma(r)\ell^{2/q}}{(1+\kappa)\lambda^2 r^{2/q-2}}<1$. Setting $p:=1/q>1$, whenever $q>1/2$ (so $\int_0^{\bar r}t^{1-p}\,dt<\infty$) and $x^0$ is initialized close to $S\cap U$, $\{x^k\}$ converges to a point in $S\cap U$ with explicit rate
+\begin{equation}\tag{39}\label{eq39}
+ d_S(x^k)\le C\,\bigl((1-\Theta)(1+\kappa)\bigr)^{-\frac{q}{2(1-q)}}\,k^{-\frac{q}{2(1-q)}}.
+\end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}{Proof.}
+Part (i) is immediate from Theorem~\ref{thm4.2}(ii). For (ii), substituting $\psi(t)=\lambda(t/\ell)^p$ into~\eqref{eq30} gives $r_{k+1}^2+(1-\tilde\Theta)(1+\kappa)\lambda^2\ell^{-2p}r_{k+1}^{2p}\le r_k^2$ for any $\tilde\Theta\in(\Theta,1)$ and all sufficiently small $r_k$. Applying the standard discrete comparison estimate to $r_k^2-r_{k+1}^2\ge c\,r_{k+1}^{2p}$ (cf.~\cite{ref14}) yields $r_k=O\bigl((ck)^{-1/(2(p-1))}\bigr)$, which gives~\eqref{eq39} since $1/(2(p-1))=q/(2(1-q))$. Because $t/\psi(t)\propto t^{1-p}$, the finite-length integral~\eqref{eq32} converges if and only if $p<2$, i.e., $q>1/2$, proving point convergence by Theorem~\ref{thm4.1}(iii).
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.7}
+Corollary~\ref{thm4.6} directly recovers and sharpens three benchmark PPA theories under matched quantifiers:
+\begin{itemize}
+\item \emph{Li and Mordukhovich~\cite{ref14}:} When $F$ is maximal monotone ($\sigma=0$, $\kappa=0$), Corollary~\ref{thm4.6}(i) yields the exact linear factor $e_{L,0}(0)=L/\sqrt{1+L^2}=\ell/\sqrt{\lambda^2+\ell^2}$ of~\cite{ref19,ref14}, while Corollary~\ref{thm4.6}(ii) recovers the H\"older rate $O(k^{-q/(2(1-q))})$ and sharp $q=1/2$ point-convergence threshold, improving the asymptotic constant by the curvature factor $(1+\kappa)^{-q/(2(1-q))}$ whenever $\kappa>0$. The rate order $k^{-q/(2(1-q))}$ is tight, as verified on $\R$ by $F(y)=\operatorname{sgn}(y)|y|^{1/q}$.
+\item \emph{Luke and Tam~\cite{ref15}:} Under the exact local two-ball quantifiers of~\cite[Assumption~2, Theorem~2]{ref15} (where $\lambda F$ is $\tau$-submonotone on a local graph neighborhood and metrically subregular with modulus $L=\ell/\lambda$, with local resolvent selection inside the ball so distant branches are excluded), setting $\sigma=\tau$ and $\kappa=0$ in Corollary~\ref{thm4.6}(i) strictly enlarges the admissible threshold from $\frac{1}{2(1+L)^2}$ in~\cite{ref15} to $\frac{1}{2L^2}\le T_0(L)$ for every $L>0$.
+\item \emph{Alcantara~\cite{ref1}:} Under the matched quantifiers of~\cite[Proposition~3.4(b), Remark~3.5]{ref1} (with forward step size $1$, $\varepsilon=\sigma$, $\widehat\chi=L$), our zero-curvature threshold $T_0(L)$ matches $\frac{1}{2L^2}$ for $L\ge 1/2$ and strictly extends the explicitly stated threshold to $\frac{1-L}{L^2}$ for $0<L<1/2$, while positive curvature $\kappa>0$ strictly enlarges the threshold on all $L>0$ (illustrated in Example~\ref{thm4.10} below).
+\end{itemize}
+\end{remark}
+
+We illustrate Corollary~\ref{thm4.6} with four concrete examples covering nonisolated and saddle-point nonmonotone operators, a positive-curvature separation over $T_0(L)$ under identical full-graph quantifiers, and an a priori verifiable nonconvex manifold model.
+
+\begin{example}\label{thm4.8}
+Let $F(u,n)=(n,n)$ on $\R^2$ with $S=\R\times\{0\}$ and $\lambda=1$ (Example~\ref{thm3.1}). Here $F$ is nonmonotone ($\ip{F(-2,1)}{(-2,1)}=-1$), $H'_{y,v}(1)=0$ ($\sigma=0$), $L=1/\sqrt{2}$, and $\kappa=1/2$. The zero-curvature bound gives $e_{L,0}(0)=1/\sqrt{3}\approx 0.577$, whereas Corollary~\ref{thm4.6}(i) gives $e_{L,1/2}(0)=1/2$, which is the exact contraction ratio $d_S(J_F(u,n))=\frac12 d_S(u,n)$.
+\end{example}
+
+\begin{example}\label{thm4.9}
+On $\R^2$, let $E:\R^2\to\R$ be $C^1$ with $\nabla E(0)=0$ and $\norm{\nabla E(y)}\le\mu_E\norm{y}$, and define $F(y):=(\omega I+\beta R)y+\nabla E(y)$ where $R$ is the $90^\circ$ rotation, $\omega<0$, $\beta>0$, and $\mu_E<\sqrt{\omega^2+\beta^2}$. Then $S=\{0\}$ and $F$ is nonmonotone near $0$. If $\lambda>0$ satisfies $D_0:=\sqrt{(1+\lambda\omega)^2+\lambda^2\beta^2}>\lambda\mu_E$, then the homotopy $(1-s)(I+\lambda(\omega I+\beta R))+s(I+\lambda F)$ never vanishes on spheres $\norm{y}=r>0$, so by Brouwer degree theory $J_{\lambda F}$ is globally nonempty. Setting $\ell:=(\sqrt{\omega^2+\beta^2}-\mu_E)^{-1}$ gives $d_S(y)\le\ell\norm{v}$ ($L=\ell/\lambda$), and every $\lambda>\lambda_{\mathrm{res}}:=\inf\{\lambda>0:D_0-\lambda\mu_E>1\}$ is directly certified by Corollary~\ref{thm4.6}(i) beyond the classical hypomonotonicity bound.
+\end{example}
+
+\begin{example}\label{thm4.10}
+To isolate the effect of positive curvature $\kappa>0$ over the zero-curvature threshold $T_0(L)$ under identical full-graph quantifiers, apply Corollary~\ref{thm3.12} with $\lambda=1$, $L=1$, $\kappa=3/5$, and $\sigma=3/5$. Here $T_0(1)=1/2<\sigma=3/5<T_{3/5}(1)=4/5$. The resulting global single-valued linear operator $F$ on $\R^4$ satisfies the exact uniform parameters $(L,\sigma)=(1,3/5)$ at every non-solution point, where every zero-curvature bound fails ($e_{1,0}(3/5)=\sqrt{11/10}>1$ and $Lb_{3/5,0}>1$), whereas Corollary~\ref{thm4.6}(i) certifies exact global $Q$-linear convergence with factor $\rho=e_{1,3/5}(3/5)=\sqrt{11/13}<1$.
+\end{example}
+
+We next present an a priori verifiable nonconvex manifold PPA class whose curvature and over-relaxation interval follow directly from problem data.
+
+\begin{proposition}\label{thm4.11}
+On $\R^d$ ($d\ge 3$), let $q(x):=\frac12\ip{x}{Ax}$ with $A\succ 0$, let $b>0$, and define the smooth compact ellipsoid $\mathcal M:=\{x\in\R^d:q(x)=b\}$ with potential $\Phi(x):=\frac12(q(x)-b)^2$. Let $\Omega=-\Omega^\top\in\R^{d\times d}$ be skew-symmetric with $\beta>0$, and consider the nonmonotone operator
+\[
+ F(x):=(I+\beta\Omega)\nabla\Phi(x)=(q(x)-b)(I+\beta\Omega)Ax,
+\]
+whose solution set contains $\mathcal M$ (and $0$). Let $0<c_1\le\lambda_{\min}(A)\le\lambda_{\max}(A)\le c_2$, let $\lambda>0$ be the step size, and let $B_0$ bound $\norm{DF(x)}_{\mathrm{op}}$ on a tubular neighborhood $\mathcal T_e:=\{x:|q(x)-b|\le e\}$ of $\mathcal M$. If $\lambda B_0<1$, then $J_{\lambda F}$ is single-valued on $\mathcal T_e$, and there exist explicit constants $\kappa\in[0,1)$ (strictly positive whenever $\Omega$ is nonsingular or on compact subsets of $\mathcal M$ disjoint from $A^{-1}\ker\Omega$), $\eta_0\in\R$, $L>0$, and $\Lambda>0$ computed directly from $(c_1,c_2,b,\beta\norm{\Omega}_{\mathrm{op}},\lambda,e)$ such that:
+\begin{enumerate}[label=(\roman*)]
+\item For every fixed anchor $p\in\mathcal M$ with $\Omega Ap\ne 0$, the local fixed-anchor weak Minty quotient $\ip{F(y)}{y-p}/\norm{F(y)}^2$ diverges to $-\infty$ along trajectories $y\to p$, so every fixed-anchor weak Minty condition fails locally near $\mathcal M$.
+\item Whenever $x^0$ satisfies the solution-free entry test $|q(x^0)-b|\le e/\Lambda$, the relaxed proximal point iterates $y^k=J_{\lambda F}(x^k)$, $x^{k+1}=(1-\alpha)x^k+\alpha y^k$ remain in $\mathcal T_e$ and converge $R$-linearly to a point on $\mathcal M$ for every $\alpha\in(0,A(\lambda,e)]$, where $A(\lambda,e)\to\alpha_*:=2\bigl(1+1/(\lambda U)\bigr)>2$ as $e\downarrow 0$, with $U:=\max_{p\in\mathcal M}\norm{Ap}^2=2b\lambda_{\max}(A)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}{Proof.}
+For (i), fix $p\in\mathcal M$ with $\Omega Ap\ne 0$. Because $\Omega$ is skew-symmetric, $\ip{\Omega Ap}{Ap}=0$, so $u_{\mathrm{tan}}:=\Omega Ap$ is a nonzero tangent vector in $T_p\mathcal M=(Ap)^\perp$. Setting $\nu_p:=Ap$ and approaching $p$ along $y_h:=p-\sqrt h\,u_{\mathrm{tan}}+h\,\nu_p$ ($h\downarrow 0$), Taylor expansion gives $q(y_h)-b=h\bigl(\norm{Ap}^2+\frac12\ip{u_{\mathrm{tan}}}{Au_{\mathrm{tan}}}\bigr)+O(h^{3/2})=:c_q h+O(h^{3/2})$ with $c_q>0$. Hence $\norm{F(y_h)}=c_q h\norm{(I+\beta\Omega)Ap}+O(h^{3/2})$ and $\ip{F(y_h)}{y_h-p}=-c_q\beta\norm{u_{\mathrm{tan}}}^2h^{3/2}+O(h^2)$, so $\ip{F(y_h)}{y_h-p}/\norm{F(y_h)}^2=-\Theta(h^{-1/2})\to-\infty$.
+
+For (ii), on $\mathcal T_e$ the Jacobian $DF(x)=(I+\beta\Omega)(Ax(Ax)^\top+(q(x)-b)A)$ satisfies $\norm{\lambda DF(x)}_{\mathrm{op}}\le\lambda B_0<1$, so $I+\lambda F$ is a local diffeomorphism with unique inverse $J_{\lambda F}$ on $\mathcal T_e$. For $e$ below the reach of the compact smooth manifold $\mathcal M$, $P_{\mathcal M}$ is $C^2$ on $\mathcal T_e$~\cite{ref13} and $|q(y)-b|$ is uniformly equivalent to $d_{\mathcal M}(y)$ with constants determined by $(c_1,c_2,b)$. At $y\in\mathcal T_e$ near $p=P_{\mathcal M}(y)$ with $\varepsilon:=q(y)-b$, we have $v=F(y)=\varepsilon(Ap+\beta\Omega Ap)+O(\varepsilon^2)$ with $Ap\perp\Omega Ap$, so the normal fraction of $\norm{v}^2$ approaches $1-\kappa(p):=\norm{Ap}^2/(\norm{Ap}^2+\beta^2\norm{\Omega Ap}^2)$ and $d_{\mathcal M}(y+\tau v)=\varepsilon\norm{Ap}(\tau+\norm{Ap}^{-2})+O(\varepsilon^2)$. Differentiating $H_{y,v}(\tau)$ at $\tau=\lambda$ gives $1+\eta/\lambda=(1-\kappa(p))\bigl(1+1/(\lambda\norm{Ap}^2)\bigr)+O(e)$, whence the factor $1-\kappa(p)$ cancels in $2(1+\eta/\lambda)/(1-\kappa(p))=2(1+1/(\lambda\norm{Ap}^2))+O(e)\ge 2(1+1/(\lambda U))+O(e)$. Applying Theorem~\ref{thm4.3} and Lemma~\ref{thm2.7} under $|q(x^0)-b|\le e/\Lambda$ yields forward invariance in $\mathcal T_e$ and $R$-linear convergence to $\mathcal M$.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.12}
+On $\R^3$ with $A=\operatorname{diag}(1,2,3)$, $b=1$, $\beta=2$, $\lambda=0.05$, and standard skew-symmetric $\Omega$, we have $U=2b\lambda_{\max}(A)=6$ and the first-order endpoint in Proposition~\ref{thm4.11}(ii) is $\alpha_*=2(1+1/0.3)=26/3\approx 8.67$. At $\alpha=5>2$, the relaxed proximal iterates reach $d_{\mathcal M}(x^{10})=1.31\times 10^{-12}$.
+\end{remark}
+
+\paragraph{2. Relaxed Proximal Point Algorithm.}
+Setting $M=I$ in Theorem~\ref{thm4.3} yields the convergence range for relaxed updates $y^k\in J_{\lambda F}(x^k)$, $x^{k+1}=(1-\alpha)x^k+\alpha y^k$.
+
+\begin{corollary}\label{thm4.13}
+Let $S=\zer F$ be nonempty and closed, let $U\subset\R^d$ be open with $S\cap U\ne\emptyset$, and let $\{x^k\}$ be generated by $y^k\in J_{\lambda F}(x^k)$ and $x^{k+1}=(1-\alpha)x^k+\alpha y^k$ ($\alpha>0$). Suppose that along every non-degenerate step from $x^k\in U$, we have $d_S(y^k)\le L\norm{x^k-y^k}$, $(H_{y^k,v^k})'_-(\lambda)\ge 2\eta$ ($1+\eta/\lambda>0$), and concavity of $\tau\mapsto H_{y^k,v^k}(\tau)+\kappa\tau^2$ ($0\le\kappa<1$) on the closed interval joining $\lambda$ and $(1-\alpha)\lambda$. If
+\begin{equation}\tag{40}\label{eq40}
+ 0<\alpha<\frac{2(1+\eta/\lambda)}{1-\kappa},
+\end{equation}
+and $x^0\in U$ satisfies~\eqref{eq15}, then $\{x^k\}\subset U$, $\{d_S(x^k)\}$ converges $Q$-linearly to $0$, and $\{x^k\}$ converges $R$-linearly to a point in $S\cap U$.
+\end{corollary}
+
+\begin{remark}\label{thm4.14}
+In Combettes and Pennanen~\cite{ref7} (under cohypomonotonicity) and Evens et al.~\cite{ref10} (under fixed-anchor oblique weak Minty bounds), the scalar relaxation limit is $0<\alpha<2(1+\eta_{\mathrm{fix}}/\lambda)$, which exceeds $2$ only when the fixed-anchor modulus $\eta_{\mathrm{fix}}$ is strictly positive. Corollary~\ref{thm4.13} strengthens these results in two respects: it replaces fixed-anchor moduli by moving-anchor profile slopes $(H_{y,v})'_-(\lambda)\ge 2\eta$, covering nonmonotone operators where every fixed-anchor condition fails locally, and even when $\eta$ matches a classical fixed-anchor modulus, positive curvature $\kappa>0$ multiplies the upper bound by $(1-\kappa)^{-1}$, certifying $\alpha>2$ even when $\eta\le 0$.
+\end{remark}
+
+\begin{example}\label{thm4.15}
+Consider $S=\R\times\{0\}$ and $F(u,n)=(n,n)$ from Example~\ref{thm3.1}. For any fixed zero $p^*=(u^*,0)\in S$, taking $y=(u,n)$ with $n\ne 0$ gives $\ip{F(y)}{y-p^*}/\norm{F(y)}^2=\frac{u-u^*+n}{2n}\to-\infty$ as $u\to-\infty$ (and even locally as $n\downarrow 0$, $u=u^*-\sqrt n$), ruling out every fixed-anchor weak Minty or cohypomonotonicity condition in~\cite{ref7,ref10}. Along the resolvent step $x=(u+\lambda n,(1+\lambda)n)$, the exact moving-anchor slope is $\eta_{\mathrm{exact}}=(1-\lambda)/2$ and $\kappa=1/2$. At $\lambda=1$, we have $\eta_{\mathrm{exact}}=0$, so without curvature the bound stops at $(0,2)$, whereas Corollary~\ref{thm4.13} yields the exact interval $(0,4)$ and at $\alpha=3>2$ gives $d_S(x^+)=\frac12d_S(x)$. Taking $\lambda=3/2$ gives strictly negative slope $\eta_{\mathrm{exact}}=-1/4$ ($\eta/\lambda=-1/6$), where zero-curvature bounds stop at $(0,5/3)$ while Corollary~\ref{thm4.13} enlarges the interval to $(0,10/3)$ and at $\alpha=3>2$ gives $d_S(x^+)=\frac45d_S(x)$.
+\end{example}
+
+\begin{example}\label{thm4.16}
+On $\R^2$, let $R(z_1,z_2)=(-z_2,z_1)$ be the $90^\circ$ rotation and define $F(y):=\frac12(\norm{y}^2-1)(I+R)y$ with $\lambda=1$. Then $S:=\zer F=\{0\}\cup\mathbb S^1$. At any $p\in\mathbb S^1$, the Jacobian $DF(p)$ in the frame $\{p,Rp\}$ is $\bigl(\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\bigr)$, whose symmetric part has eigenvalues $(1\pm\sqrt 2)/2$, so $F$ is nonmonotone in every neighborhood of $\mathbb S^1$. Writing $y=tp$ ($t\ge 0$), $(I+F)(y)=\bigl[\frac{t^2+1}{2}I+\frac{t^2-1}{2}R\bigr]y$ is a global bijection with single-valued resolvent $J_F$. As $t\to 1$, setting $v=F(y)$ and $x=y+v$ gives $\frac12 H'_{y,v}(1)\to 0$, $d_S(y)/\norm{v}\to 1/\sqrt{2}$, and $-\frac12 H''_{y,v}(\tau)\to 1/2$ uniformly on compact $\tau$-intervals. Hence, for every fixed $\alpha\in(0,4)$, there exists an $\alpha$-dependent tubular neighborhood $U_\alpha$ of $\mathbb S^1$ on which Corollary~\ref{thm4.13} certifies $Q$-linear convergence of $\{d_S(x^k)\}$ and $R$-linear convergence of $\{x^k\}$ to a point on $\mathbb S^1$. At the critical endpoint $\alpha=4$, radial expansion gives $d_S(x^{k+1})=d_S(x^k)-c\,d_S(x^k)^3+O(d_S(x^k)^4)$ with $c>0$. Consequently, $d_S(x^k)=\Theta(k^{-1/2})$ decays only sublinearly with persistent angular drift along $\mathbb S^1$, so the interval $(0,4)$ is exact.
+\end{example}
+
+\paragraph{3. Variable-Metric Proximal Point Algorithm.}
+Consider the variable-metric relaxed scheme
+\begin{equation}\tag{41}\label{eq41}
+ M_k(x^k-y^k)\in\lambda_k F(y^k),\qquad
+ x^{k+1}=(1-\alpha)x^k+\alpha y^k,
+\end{equation}
+where $\{M_k\}$ is a sequence of symmetric positive definite matrices satisfying $\underline\mu I\preceq M_k\preceq\overline\mu I$ ($0<\underline\mu\le\overline\mu$) and $\lambda_k>0$.
+
+\begin{proposition}\label{thm4.17}
+Let $\{x^k\}$ be generated by~\eqref{eq41}. Suppose that at every non-degenerate step $v^k:=(x^k-y^k)/\lambda_k$, we have $d_{S,M_k}(y^k)\le L_k\norm{x^k-y^k}_{M_k}$, $(H^{M_k}_{y^k,v^k})'_-(\lambda_k)\ge 2\eta_k$ ($1+\eta_k/\lambda_k>0$), and concavity of $\tau\mapsto H^{M_k}_{y^k,v^k}(\tau)+\kappa_k\tau^2$ ($0\le\kappa_k<1$) on the closed interval joining $\lambda_k$ and $(1-\alpha)\lambda_k$. If
+\begin{equation}\tag{42}\label{eq42}
+ 0<\alpha<\inf_{k\ge 0}\frac{2(1+\eta_k/\lambda_k)}{1-\kappa_k},
+\end{equation}
+then $c_{\alpha,k}:=\alpha[2(1+\eta_k/\lambda_k)-\alpha(1-\kappa_k)]>0$ and every step satisfies
+\begin{equation}\tag{43}\label{eq43}
+ d_{S,M_k}(x^{k+1})^2+c_{\alpha,k}\norm{x^k-y^k}_{M_k}^2\le d_{S,M_k}(x^k)^2.
+\end{equation}
+Suppose $M_{k+1}\preceq(1+\nu_k)M_k$ ($\nu_k\ge 0$) and set $q_k:=(1+\nu_k)\bigl(1-c_{\alpha,k}/(1+L_k)^2\bigr)$. If either:
+\begin{enumerate}[label=(\roman*)]
+\item $\sum_{k=0}^\infty\nu_k<\infty$ and $\inf_k c_{\alpha,k}/(1+L_k)^2>0$, or
+\item $\inf_k c_{\alpha,k}>0$ and there exist an integer $m\ge 1$ and $\bar q\in(0,1)$ such that the $m$-step product satisfies $\prod_{j=0}^{m-1}q_{k+j}\le\bar q$ for all sufficiently large $k$,
+\end{enumerate}
+then $\{d_S(x^k)\}$ converges $R$-linearly to $0$ and $\{x^k\}$ converges $R$-linearly to a point in $S$ (with $\{d_{S,M_k}(x^k)\}$ converging $Q$-linearly to $0$ in case (i)).
+\end{proposition}
+
+\begin{proof}{Proof.}
+Applying Theorem~\ref{thm4.3} at step $k$ with $M=M_k$ and $\lambda=\lambda_k$ yields~\eqref{eq43} and $d_{S,M_k}(x^{k+1})^2\le (1-c_{\alpha,k}/(1+L_k)^2)d_{S,M_k}(x^k)^2$. Using $M_{k+1}\preceq(1+\nu_k)M_k$ gives $d_{S,M_{k+1}}(x^{k+1})^2\le q_k d_{S,M_k}(x^k)^2$. Under (i), $\nu_k\to 0$ implies $\limsup_{k\to\infty}q_k<1$, giving $Q$-linear convergence of $\{d_{S,M_k}(x^k)\}$. Under (ii), grouping steps in blocks of length $m$ yields $d_{S,M_{k+m}}(x^{k+m})^2\le\bar q\,d_{S,M_k}(x^k)^2$, hence $R$-linear decay of $\{d_{S,M_k}(x^k)\}$. In both cases, uniform equivalence $\underline\mu^{1/2}d_S\le d_{S,M_k}\le\overline\mu^{1/2}d_S$ and $\norm{x^{k+1}-x^k}_{M_k}\le(\alpha/\sqrt{c_{\alpha,k}})d_{S,M_k}(x^k)$ yield $R$-linear convergence of $\{d_S(x^k)\}$ and $\{x^k\}$ to a point in $S$.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.18}
+Rockafellar~\cite{ref20} analyzes unrelaxed ($\alpha=1$) variable-metric PPA under local monotonicity and stabilizing metrics (note that $\sum\nu_k<\infty$ forces $M_k$ to converge to a limiting metric). Proposition~\ref{thm4.17} extends this analysis by covering nonmonotone operators and non-converging oscillating metric sequences via condition (ii), while~\eqref{eq42} enlarges the relaxation interval past $\alpha=2$ even when $M_k$ stabilizes.
+\end{remark}
+
+\begin{example}\label{thm4.19}
+On $\R^2$, let $F(u,n)=(n,n)$, $S=\R\times\{0\}$, $\lambda_k\equiv 1$, and alternate $M_{2j}=\operatorname{diag}(1,1)$ with $M_{2j+1}=\operatorname{diag}(1,3)$. Here $F$ is nonmonotone and $\{M_k\}$ oscillates without converging ($\nu_{2j}=2$, $\nu_{2j+1}=0$, violating $\sum\nu_k<\infty$ and~\cite{ref20}). Writing $M_k=\operatorname{diag}(1,b)$ ($b\in\{1,3\}$), the unique proximal step gives $H^{M_k}_{y,v}(\tau)=\frac{b}{b+1}(b+2\tau-\tau^2)$, $(H^{M_k}_{y,v})'(1)=0$, and $\kappa_k=\frac{b}{b+1}\in\{\frac12,\frac34\}$, enlarging the common interval from $(0,2)$ without curvature to $(0,4)$. At $\alpha=3$, direct computation gives $\delta_{2j+1}=\frac{\sqrt{3}}{2}\delta_{2j}$ and $\delta_{2j+2}=\frac{1}{4\sqrt{3}}\delta_{2j+1}=\frac18\delta_{2j}$ (where $\delta_k:=d_{S,M_k}(x^k)$), so Proposition~\ref{thm4.17}(ii) with $m=2$ certifies $R$-linear convergence to $(u_0-n_0/3,0)\in S$.
+\end{example}
+
+\subsection{Operator-Splitting Methods}\label{sec4.3}
+
+We next specialize Theorem~\ref{thm4.3} to proximal ALM, PDHG, and Douglas--Rachford splitting (together with the exact boundary for nonconvex ADMM).
+
+\paragraph{1. Proximal Augmented Lagrangian Method.}
+Consider $\min_{u\in\R^n}\{f(u):Gu=0\}$ where $f:\R^n\to\R$ is $C^1$ and $G\in\R^{m\times n}$. Given $c>0$ and $Q\succ 0$, the relaxed proximal ALM updates
+\begin{equation}\tag{44}\label{eq44}
+ \bar u\in\arg\min_{w\in\R^n}\left\{f(w)+\ip{p}{Gw}+\frac{c}{2}\norm{Gw}^2+\frac{1}{2}\norm{w-u}_Q^2\right\},\qquad
+ \bar p=p+c G\bar u,
+\end{equation}
+followed by $(u^+,p^+)=(1-\alpha)(u,p)+\alpha(\bar u,\bar p)$.
+
+\begin{proposition}\label{thm4.20}
+In~\eqref{eq44}, set $F(u,p):=(\nabla f(u)+G^\top p,\,-Gu)$, $S:=\zer F$, and $M:=\operatorname{diag}(Q,c^{-1}I)\succ 0$. Every executable step $y=(\bar u,\bar p)$ from $x=(u,p)$ satisfies $M(x-y)=F(y)$. Consequently, along any forward-invariant region where~\eqref{eq44} admits solutions, $d_{S,M}(y^k)\le L\norm{x^k-y^k}_M$, $(H^M_{y^k,v^k})'_-(1)\ge 2\eta$ ($1+\eta>0$), and $\tau\mapsto H^M_{y^k,v^k}(\tau)+\kappa\tau^2$ ($0\le\kappa<1$) is concave on the closed interval joining $1$ and $1-\alpha$, the relaxed proximal ALM sequence converges $R$-linearly to a KKT point in $S$ whenever $0<\alpha<2(1+\eta)/(1-\kappa)$.
+\end{proposition}
+
+\begin{proof}{Proof.}
+First-order optimality of the primal subproblem gives $\nabla f(\bar u)+G^\top(p+cG\bar u)+Q(\bar u-u)=0$. Substituting $\bar p=p+cG\bar u$ yields $Q(u-\bar u)=\nabla f(\bar u)+G^\top\bar p$ and $c^{-1}(p-\bar p)=-G\bar u$, i.e., $M(x-y)=F(y)$. Applying Theorem~\ref{thm4.3} with $\lambda=1$ yields the claim.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.21}
+Pennanen~\cite{ref18} proves local convergence of unrelaxed ($\alpha=1$) ALM under strong second-order sufficient conditions (SOSC) and single-valued inverse localization. Proposition~\ref{thm4.20} removes both requirements (accommodating vanishing tangential second-order forms and nonisolated KKT manifolds) and widens the relaxation interval past $\alpha=2$ via curvature $\kappa>0$.
+\end{remark}
+
+\begin{example}\label{thm4.22}
+Consider $\min_{u,n}\{-un+\frac34n^2:n=0\}$, whose feasible tangent space is $\ker G=\R\times\{0\}$; along $(1,0)\in\ker G$, the Lagrangian Hessian quadratic form vanishes identically, violating tangential SOSC in~\cite{ref18}, and the KKT set is the line $S=\{(t,0,t):t\in\R\}$. Taking $Q=\operatorname{diag}(2,1)$ and $c=1$ makes the primal subproblem globally strongly convex with unique update $\bar n=(n-p+u)/3$, $\bar u=u+\bar n/2$, $\bar p=p+\bar n$. In the reduced normal coordinates $(n,p-u)$, the unrelaxed update matrix has eigenvalues $1/2$ and $2/3$, so the relaxed iteration is globally $R$-linearly convergent on all of $\R^3$ for every $\alpha\in(0,4)$ (strictly beyond the zero-curvature bound $28/15$ on the invariant plane $p-u=-n/2$, where $\kappa=8/15$ and $\eta=-1/15$). At $\alpha=3$, any $x^0\in\R^3$ lands on $p-u=-n/2$ in one step and halves $d_{S,M}$ thereafter, converging to $(2u_0-p_0,0,2u_0-p_0)\in S$.
+\end{example}
+
+\paragraph{2. Primal--Dual Hybrid Gradient (PDHG).}
+For composite problems $\min_u f(u)+g(Ku)$ with proper lower semicontinuous $f,g$, Fenchel conjugate $g^*$, proximal mapping $\prox_{sf}(z):=\arg\min_w\{f(w)+\frac{1}{2s}\norm{w-z}^2\}$, and step sizes $s,t>0$, relaxed Chambolle--Pock PDHG~\cite{ref6} computes
+\begin{equation}\tag{45}\label{eq45}
+ \bar u\in\prox_{sf}(u-sK^\top p),\qquad
+ \bar p\in\prox_{tg^*}\bigl(p+tK(2\bar u-u)\bigr),
+\end{equation}
+followed by $(u^+,p^+)=(1-\alpha)(u,p)+\alpha(\bar u,\bar p)$.
+
+\begin{proposition}\label{thm4.23}
+In~\eqref{eq45}, let $\mathcal A(u,p):=(\partial f(u)+K^\top p,\;\partial g^*(p)-Ku)$ (using the limiting subdifferential $\partial$), set $S:=\zer\mathcal A$, and put
+\begin{equation}\tag{46}\label{eq46}
+ M:=\begin{pmatrix}s^{-1}I & -K^\top\\ -K & t^{-1}I\end{pmatrix}.
+\end{equation}
+Then every proximal step $y=(\bar u,\bar p)$ from $x=(u,p)$ satisfies $M(x-y)\in\mathcal A(y)$. Moreover, $M\succeq 0$ if and only if $st\norm{K}^2\le 1$, and $M\succ 0$ if and only if $st\norm{K}^2<1$. Whenever $st\norm{K}^2\le 1$, $C_M=AS$ is closed, and the profile hypotheses of Theorem~\ref{thm4.3} hold with $\lambda=1$ and $0<\alpha<2(1+\eta)/(1-\kappa)$, $\{d_{S,M}(x^k)\}$ converges $Q$-linearly to $0$, and $\{x^k\}$ converges $R$-linearly to a point in $S$ whenever $st\norm{K}^2<1$.
+\end{proposition}
+
+\begin{proof}{Proof.}
+By the Fermat rule for limiting subdifferentials~\cite{ref17,ref21}, optimality of the two proximal subproblems in~\eqref{eq45} implies $s^{-1}(u-\bar u)-K^\top(p-\bar p)\in\partial f(\bar u)+K^\top\bar p$ and $-K(u-\bar u)+t^{-1}(p-\bar p)\in\partial g^*(\bar p)-K\bar u$, which is $M(x-y)\in\mathcal A(y)$. The Schur complement $t^{-1}I-sKK^\top$ characterizes $M\succeq 0$ and $M\succ 0$, and Theorem~\ref{thm4.3} with $\lambda=1$ completes the proof.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.24}
+Proposition~\ref{thm4.23} extends Chambolle and Pock~\cite{ref6} and Bredies et al.~\cite{ref5} beyond monotone operators and $\alpha\in(0,2)$, and covers nonmonotone saddle-point problems violating the fixed-anchor oblique weak Minty condition of Evens, Latafat, and Patrinos~\cite{ref9} even on the resolvent-reachable graph region.
+\end{remark}
+
+\begin{example}\label{thm4.25}
+Take scalar variables with $K=1/2$, $s=t=1$ ($st\norm{K}^2=1/4<1$), $f(u)=-u^2/8$, and $g^*(p)=p^2/2$. Both proximal subproblems in~\eqref{eq45} are strongly convex, $M=\bigl(\begin{smallmatrix}1&-1/2\\-1/2&1\end{smallmatrix}\bigr)\succ 0$, $\mathcal A(u,p)=(1/2,1)^\top(p-u/2)$, and $S=\{(a,a/2):a\in\R\}$. Since $M$ is invertible and the proximal subproblems are globally strongly convex, every $y_h=(a-\sqrt h,(a-\sqrt h)/2+h)$ is reachable via $x_h=y_h+M^{-1}\mathcal A(y_h)$. For any fixed $z^*=(a,a/2)\in S$, $\ip{\mathcal A(y_h)}{y_h-z^*}/\norm{\mathcal A(y_h)}^2=\frac45(1-h^{-1/2})\to-\infty$ as $h\downarrow 0$, ruling out every fixed-anchor oblique weak Minty bound in~\cite{ref9} even locally on the reachable graph. Direct computation gives $H^M_{y,v}(\tau)=(3+6\tau-4\tau^2)/7$, $\kappa=4/7$, and $(H^M_{y,v})'(1)=-2/7$: without curvature the first-order bound stops at $(0,12/7)$, whereas Proposition~\ref{thm4.23} gives the exact range $(0,4)$, and at $\alpha=3$, $d_{S,M}$ halves at every step.
+\end{example}
+
+\paragraph{3. Douglas--Rachford Splitting and the Degenerate ADMM Boundary.}
+For $0\in A_1z+A_2z$ with single-valued unit-step resolvents $J_1=(I+A_1)^{-1}$ and $J_2=(I+A_2)^{-1}$, relaxed DRS updates
+\begin{equation}\tag{47}\label{eq47}
+ y^k=Tx^k,\qquad x^{k+1}=(1-\alpha)x^k+\alpha y^k,\qquad T:=I-J_1+J_2(2J_1-I).
+\end{equation}
+
+\begin{proposition}\label{thm4.26}
+Suppose $J_1,J_2$ are single-valued on $\R^d$ with $J_1$ continuous, set $F_{\mathrm{DR}}:=T^{-1}-I$, and assume $S:=\Fix T=\zer F_{\mathrm{DR}}$ is nonempty and closed (so $J_1S=\zer(A_1+A_2)$). If along every non-degenerate step $v^k:=x^k-y^k$ of~\eqref{eq47} we have $d_S(y^k)\le L\norm{v^k}$, $(H_{y^k,v^k})'_-(1)\ge 2\eta$ ($1+\eta>0$), and concavity of $\tau\mapsto H_{y^k,v^k}(\tau)+\kappa\tau^2$ ($0\le\kappa<1$) on the closed interval joining $1$ and $1-\alpha$, then for every $0<\alpha<2(1+\eta)/(1-\kappa)$, $\{d_S(x^k)\}$ converges $Q$-linearly to $0$, $\{x^k\}$ converges $R$-linearly to $x^\infty\in S$, and $J_1x^k\to J_1x^\infty\in\zer(A_1+A_2)$. Equivalently, in the lifted representation $\Phi(x):=(J_1x,J_1x-Tx)$, $Q(a,b):=a-b$, $P:=Q^\top Q\succeq 0$, and $G(a,b):=(A_1a+b,A_2^{-1}b-a)$ of~\cite{ref5}, one has $Q(\zer G)=\Fix T$, $Q\Phi(x)=Tx$, and $Q^\top(x-Tx)\in G\Phi(x)$, yielding the identical contraction on $\ran Q$.
+\end{proposition}
+
+\begin{proof}{Proof.}
+Since $y^k=Tx^k\iff x^k-y^k\in F_{\mathrm{DR}}(y^k)$, Theorem~\ref{thm4.3} with $M=I$ and $\lambda=1$ yields $Q$-linear convergence of $\{d_S(x^k)\}$, $R$-linear convergence $x^k\to x^\infty\in S$, and $J_1x^k\to J_1x^\infty$ by continuity of $J_1$. For the lift algebra, $(a,b)\in\zer G\iff -b\in A_1a$ and $a\in A_2^{-1}b\iff a=J_1(a-b)$ and $b\in A_2(a)$ (equivalently $a=J_2(2a-(a-b))$), i.e., $x:=a-b\in\Fix T$ with $a=J_1x$ and $b=J_1x-x$; hence $Q(\zer G)=\Fix T$. Setting $(a,b)=\Phi(x)=(J_1x,J_1x-Tx)$ gives $Q\Phi(x)=Tx$, $x-J_1x\in A_1(J_1x)$ (so $A_1a+b\ni x-Tx$), and $2J_1x-x-J_2(2J_1x-x)\in A_2(J_2(2J_1x-x))=A_2(Tx-x+J_1x)$, which rearranges to $a-b=Tx$ and $Tx-x\in A_2^{-1}b-a$, proving $Q^\top(x-Tx)\in G\Phi(x)$.
+\Halmos\end{proof}
+
+\begin{remark}\label{thm4.27}
+Compared with Eckstein and Bertsekas~\cite{ref8} and Bredies et al.~\cite{ref5} (monotone $A_1,A_2$ and $\alpha\in(0,2)$) and Evens et al.~\cite{ref10} (fixed-anchor oblique weak Minty bounds), Proposition~\ref{thm4.26} certifies over-relaxation well past $\alpha=2$ even when both $A_1$ and $A_2$ are nonmonotone and fixed-anchor bounds fail locally in the lifted space.
+\end{remark}
+
+\begin{example}\label{thm4.28}
+On $\R^2$, let $A_1=\bigl(\begin{smallmatrix}-1&1\\-1&3\end{smallmatrix}\bigr)$ and $A_2=\bigl(\begin{smallmatrix}0&3\\1&-3\end{smallmatrix}\bigr)$, so $Z=\zer(A_1+A_2)=\{(4p,p):p\in\R\}$. Both $A_1$ and $A_2$ are nonmonotone, $T=\bigl(\begin{smallmatrix}1&-2/5\\0&4/5\end{smallmatrix}\bigr)$, $S=\Fix T=\R\times\{0\}$, and $H_{y,v}(\tau)=4-\frac45(\tau-1)^2$, giving $H'_{y,v}(1)=0$ and $\kappa=4/5$. Proposition~\ref{thm4.26} widens the relaxation interval from $(0,2)$ to the exact range $(0,10)$, with $\alpha=3$ contracting $d_S(x^k)$ by $2/5$ per step. In the lifted representation at any fixed zero $\zeta_*=((4p,p),(3p,p))\in\zer G$, choosing $u=p-\sqrt n$ with $n\downarrow 0$ yields $\ip{G\Phi(x)}{\Phi(x)-\zeta_*}/\norm{G\Phi(x)}^2=\Theta(-n^{-1/2})\to-\infty$. Hence the fixed-anchor condition of~\cite{ref10} fails locally.
+\end{example}
+
+We next analyze a class of nonlinear nonconvex Douglas--Rachford splitting problems whose curvature and over-relaxation threshold past $\alpha=2$ are verified a priori from problem data.
+
+\begin{proposition}\label{thm4.29}
+On $\R^{n_1}\times\R^{n_2}$, consider a bilinearly coupled splitting inducing the smooth resolvent $T(u,n)=(u-B^\top\nabla\phi(n),\,n-\nabla\phi(n))$, where $B\in\R^{n_2\times n_1}$ has full row rank with $0<s_-:=\lambda_{\min}(BB^\top)\le s_+:=\lambda_{\max}(BB^\top)$, and $\phi\in C^2(\R^{n_2})$ satisfies $\phi(0)=0$, $\nabla\phi(0)=0$, and $mI\preceq\nabla^2\phi(n)\preceq L_\phi I$ on $\R^{n_2}$ with $0<m\le L_\phi$. Then $S=\Fix T=\R^{n_1}\times\{0\}$ and:
+\begin{enumerate}[label=(\roman*)]
+\item For every fixed anchor $p^*=(u^*,0)\in S$, the local fixed-anchor weak Minty quotient
+\[
+ \frac{\ip{x-Tx}{Tx-p^*}}{\norm{x-Tx}^2}
+\]
+diverges to $-\infty$ along $x_h=(u^*-\sqrt h\,B^\top\tilde n,\,h\tilde n)$ ($\tilde n\ne 0$) as $h\downarrow 0$.
+
+\item Proposition~\ref{thm4.26} certifies global $Q$-linear convergence of $\{d_S(x^k)\}$ and $R$-linear convergence of $\{x^k\}$ to a point in $S$ for every
+\begin{equation}\tag{48}\label{eq48}
+ 0<\alpha<\alpha_\sharp:=\frac{2(1+s_-)}{L_\phi(1+s_+)},
+\end{equation}
+which strictly exceeds $2$ whenever $L_\phi<(1+s_-)/(1+s_+)$ (while the exact normal-block contraction interval is $0<\alpha<2/L_\phi$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}{Proof.}
+Since $\nabla\phi(n)=0\iff n=0$ by strong convexity of $\phi$, we have $S=\Fix T=\R^{n_1}\times\{0\}$. Writing $g:=\nabla\phi(n)$ for $x=(u,n)\notin S$ and $y=Tx$, the step $v=x-y=(B^\top g,g)$ satisfies $(1+s_-)\norm{g}^2\le\norm{v}^2\le(1+s_+)\norm{g}^2$. Along $x_h=(u^*-\sqrt h\,B^\top\tilde n,\,h\tilde n)$ with $\tilde n\ne 0$, we have $g_h=h\nabla^2\phi(0)\tilde n+O(h^2)$, so $\norm{v_h}^2=\Theta(h^2)$ while $\ip{v_h}{y_h-(u^*,0)}=-\sqrt h\ip{B^\top g_h}{B^\top\tilde n}+O(h^2)=-\Theta(h^{3/2})$ because $\nabla^2\phi(0)\succeq mI$ and $BB^\top\succeq s_-I$. Hence the fixed-anchor quotient scales as $-\Theta(h^{-1/2})\to-\infty$, proving (i).
+
+For (ii), by Proposition~\ref{thm3.5}(i) the profile curvature along $v=(B^\top g,g)$ is bounded below uniformly by
+\[
+ -\frac12 H''_{y,v}(\tau)=\frac{\norm{B^\top g}^2}{\norm{B^\top g}^2+\norm{g}^2}
+ \ge\frac{s_-}{1+s_-}=:\kappa\in(0,1),
+\]
+so $1-\kappa=1/(1+s_-)$. Moreover, $d_S(y+\tau v)^2=\norm{n-(1-\tau)g}^2$, giving
+\[
+ 1+\frac12 H'_{y,v}(1)=\frac{\ip{n}{g}}{\norm{v}^2}
+ \ge\frac{\norm{g}^2}{L_\phi\norm{v}^2}
+ \ge\frac{1}{L_\phi(1+s_+)},
+\]
+where the first inequality uses $1/L_\phi$-cocoercivity of $\nabla\phi$ ($\ip{n-0}{\nabla\phi(n)-\nabla\phi(0)}\ge\frac{1}{L_\phi}\norm{\nabla\phi(n)}^2$). Setting $\eta:=\frac{1}{L_\phi(1+s_+)}-1$ in Proposition~\ref{thm4.26} yields $2(1+\eta)/(1-\kappa)=\frac{2(1+s_-)}{L_\phi(1+s_+)}=\alpha_\sharp$, establishing~\eqref{eq48}. Finally, the normal-block recursion $n^{k+1}=n^k-\alpha\nabla\phi(n^k)$ is a contraction precisely on $0<\alpha<2/L_\phi$.
+\Halmos\end{proof}
+
+\looseness=1\relax{}Finally, we clarify the precise boundary between proximal ADMM and degenerate standard ADMM ($M\succeq 0$) on nonconvex problems $\min_{u,w}\{f(u)+g(w):A_1u+A_2w=b\}$. When proximal terms make the preconditioning matrix strictly positive definite ($M\succ 0$), Proposition~\ref{thm4.23} applies directly and yields full primal--dual $R$-linear convergence. For unregularized standard ADMM ($M\succeq 0$), however, infimal postcomposition reduces the dual/quotient update to Douglas--Rachford splitting on $\ran Q$, where $d_{S,M}(x^k)\to 0$ controls only the quotient component and does not prevent escape along $\ker M$, as the next smooth counterexample demonstrates.
+
+\begin{example}\label{thm4.30}
+On $\R^3$ with coordinates $(u,w,p)$, consider the smooth degenerate preconditioned inclusion $M(x-y)=F(y)$ with $M=\operatorname{diag}(1,0,1)\succeq 0$ and $F(u,w,p)=(u,\,0,\,p)$ (corresponding to an unregularized block with vanishing primal penalty along $w$, where $S=\{(0,w,0):w\in\R\}$ and $C_M=\{(0,0,0)\}$ is closed). Every proximal step halves $(u,p)$ ($u^{k+1}=u^k/2$, $p^{k+1}=p^k/2$), so the quotient distance $d_{S,M}(x^k)=\sqrt{(u^k)^2+(p^k)^2}$ contracts at the exact linear rate $1/2$. Yet along the smooth selection $w_{k+1}=2^{k+1}/t_0$ ($t_0>0$), which remains a valid solution of the degenerate inclusion at every step, the primal coordinate escapes exponentially ($w_k\to\infty$). Thus full primal convergence for standard nonconvex ADMM requires an explicit primal-recovery hypothesis (such as positive definiteness of the subproblem or coercivity along $\ker M$) in addition to quotient contraction.
+\end{example}
+
+
+\section{Application to Nonmonotone Plug-and-Play Imaging}\label{sec5}
+To illustrate the nonmonotone operator-splitting theory of Section~\ref{sec4} on a large-scale inverse problem, we consider linear inverse problems in computational imaging solved by plug-and-play (PnP) Douglas--Rachford splitting~\cite{ref22,ref26,ref11}. In accelerated magnetic resonance imaging (MRI) and motion deblurring, each iteration pairs an exact fast Fourier transform (FFT) data-fidelity resolvent with a single evaluation of a pretrained neural denoiser. Subsection~\ref{sec5.1} casts PnP Douglas--Rachford splitting into Proposition~\ref{thm4.26} and tests classical monotonicity, nonexpansiveness, and residual-contraction hypotheses across pretrained neural denoisers. Subsection~\ref{sec5.2} presents a safeguarded adaptive over-relaxation heuristic motivated by Proposition~\ref{thm5.1}. Subsection~\ref{sec5.3} reports exploratory numerical illustrations on accelerated brain MRI and motion deblurring.\footnote{While the numerical illustrations below clearly reflect the theoretical phenomena analyzed in Section~\ref{sec4}, extensive benchmarking across broader imaging modalities, noise regimes, and neural architectures lies beyond the scope of this theoretical paper and is left for separate study.}
+
+\subsection{Nonmonotone Plug-and-Play Splitting and Hypothesis Breakdown}\label{sec5.1}
+Consider $b=Ax+\varepsilon$ in a finite-dimensional real inner-product space (identifying complex $k$-space data with their real and imaginary parts), where $f(x):=\frac12\norm{Ax-b}^2$ and $A^*A$ is diagonalized by the discrete Fourier transform, so $J_{\lambda\nabla f}(z)=(I+\lambda A^*A)^{-1}(z+\lambda A^*b)$ is evaluated exactly in $O(n\log n)$ operations. Given $\lambda>0$, noise level $\sigma>0$, and a single-valued pretrained denoiser $D_\sigma$, one step of relaxed PnP-DRS reads
+\begin{equation}\label{eq49}\tag{49}
+ u^k=J_{\lambda\nabla f}(z^k),\qquad w^k=D_\sigma(2u^k-z^k),
+\end{equation}
+\begin{equation}\label{eq50}\tag{50}
+ r(z^k):=u^k-w^k,\qquad T_{\mathrm{PnP}}(z^k):=z^k-r(z^k),\qquad z^{k+1}=z^k-\alpha_k r(z^k).
+\end{equation}
+Setting $s^k:=z^k-u^k$ and $\bar w^k:=(1-\alpha_k)u^k+\alpha_kw^k$ recovers the algebraic equivalence with over-relaxed PnP-ADMM once initialized at $u^0=J_{\lambda\nabla f}(z^0)$ and $s^0=z^0-u^0$. Writing $B_\sigma:=D_\sigma^{-1}-I$, the fixed-point set $S:=\Fix T_{\mathrm{PnP}}$ maps via $u=J_{\lambda\nabla f}(z)$ to solutions of $0\in\lambda\nabla f(u)+B_\sigma(u)$, embedding~\eqref{eq49}--\eqref{eq50} directly into Proposition~\ref{thm4.26} with $J_1=J_{\lambda\nabla f}$ and $J_2=D_\sigma$.
+
+Existing global convergence theories for PnP-DRS and PnP-ADMM impose global monotonicity, nonexpansiveness ($\norm{D_\sigma(x)-D_\sigma(y)}\le\norm{x-y}$), firm nonexpansiveness, or residual contraction ($\norm{(I-D_\sigma)(x)-(I-D_\sigma)(y)}\le e\norm{x-y}$ with $e<1$, as in~\cite{ref22}), or require retraining under spectral-norm or gradient-step parameterizations~\cite{ref11,ref26}, while confining relaxation to $\alpha\in(0,2)$. To test these assumptions directly on eleven frozen pretrained architectures, we evaluate two-point forward probes $p:=x_+-x_-\ne0$, $q:=D_\sigma(x_+)-D_\sigma(x_-)$ in double precision, measuring on each matched pair $(x_+,x_-)$ the monotonicity slope, Lipschitz gain, firm-nonexpansiveness defect, and Ryu residual gain
+\begin{equation}\label{eq51}\tag{51}
+\begin{aligned}
+ a&:=\frac{\ip{p}{q}}{\norm p^2},\quad g:=\frac{\norm q}{\norm p},\quad \beta:=a-g^2,\\
+ e&:=\frac{\norm{(I-D_\sigma)(x_+)-(I-D_\sigma)(x_-)}}{\norm p}=\sqrt{1-2a+g^2}.
+\end{aligned}
+\end{equation}
+Candidate directions are extracted from Krylov subspaces of the symmetric part and Gram matrix of $J_{D_\sigma}(x)$ (recording the projected asymmetry $c:=\max_{i,j}|B_{ij}-B_{ji}|$) and verified by direct double-precision forward passes across $h\in\{2\times10^{-3},10^{-3},5\times10^{-4}\}$. Across all eleven tested architectures, $11/11$ violate both nonexpansiveness ($g>1$) and firm nonexpansiveness ($\beta<0$), $7/11$ directly violate the Ryu residual-contraction condition ($e\ge1$) on matched pairs, and $6/11$ exhibit strictly negative monotonicity slopes ($a<0$, down to $-0.6302$ at higher noise levels). Table~\ref{tab:denoisers} reports six representative architectures.
+
+\begin{table}[!htbp]
+\centering
+\caption{Double-precision two-point violations of monotonicity ($a<0$), nonexpansiveness ($g>1$), firm nonexpansiveness ($\beta<0$), and matched-pair residual contraction ($e\ge1$) for six representative pretrained denoisers (out of eleven tested).}\label{tab:denoisers}
+\small\renewcommand{\arraystretch}{1.20}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Pretrained denoiser & $\sigma$ & Asymmetry $c$ & Min $a$ & Max $g$ & Min $\beta$ & Max matched $e$ \\\midrule
+DnCNN (nominal)&$0.0588$&$0.0452$&$-0.1112$&$2.2043$&$-2.6712$&$>1.00$\\
+DRUNet (nominal)&$0.0588$&$0.2307$&$-0.0286$&$2.8151$&$-5.2701$&$>1.00$\\
+FFDNet (nominal)&$0.0588$&$0.1373$&$-0.0076$&$1.9905$&$-2.1187$&$>1.00$\\
+FDnCNN (high noise)&$0.2000$&$0.0950$&$-0.1235$&$3.0514$&$-6.3178$&$>1.00$\\
+RealSN (4-layer)&$0.0588$&$0.0032$&$+0.0463$&$1.0593$&$-0.0647$&$<1.00$\\
+DDPM (CIFAR-10, high noise)&$0.2000$&$0.1009$&$-0.4172$&$3.1205$&$-6.6489$&$>1.00$\\\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Applying Proposition~\ref{thm4.26} to $T_{\mathrm{PnP}}$ yields the following conditional dissipation bound without monotonicity or nonexpansiveness of $D_\sigma$.
+
+\begin{proposition}\label{thm5.1}
+Let $S:=\Fix T_{\mathrm{PnP}}\ne\emptyset$ be closed for~\eqref{eq49}--\eqref{eq50}, and let $z^{k+1}=z^k-\alpha_k r(z^k)$ with $y^k:=T_{\mathrm{PnP}}(z^k)$ and $v^k:=r(z^k)$. Suppose there exist $\kappa\in[0,1)$ and $\eta>-1$ such that, at each step with $v^k\ne0$, $H_{y^k,v^k}(\tau)+\kappa\tau^2$ is concave on $[1-\alpha_k,1]$ and $(H_{y^k,v^k})'_-(1)\ge2\eta$. Then
+\begin{equation}\label{eq52}\tag{52}
+ d_S(z^{k+1})^2+\alpha_k\big[2(1+\eta)-\alpha_k(1-\kappa)\big]\norm{r(z^k)}^2\le d_S(z^k)^2.
+\end{equation}
+Hence strict Fej\'er-type dissipation holds whenever $0<\alpha_k<\frac{2(1+\eta)}{1-\kappa}$ (which exceeds $2$ whenever $\eta+\kappa>0$). If in addition $\alpha_k\in[\underline\alpha,\overline\alpha]\subset\big(0,\frac{2(1+\eta)}{1-\kappa}\big)$ and $d_S(z^k)\le C\norm{r(z^k)}$, then $\{d_S(z^k)\}$ converges $Q$-linearly to $0$ with factor at most $\sqrt{1-\delta/C^2}$, where $\delta:=\inf_k\alpha_k[2(1+\eta)-\alpha_k(1-\kappa)]>0$.
+\end{proposition}
+\begin{proof}{Proof.}
+Immediate from Proposition~\ref{thm4.26} applied to $F_{\mathrm{PnP}}:=T_{\mathrm{PnP}}^{-1}-I$ with $M=I$ and $\lambda=1$.
+\Halmos\end{proof}
+
+\subsection{Adaptive Safeguarded Over-Relaxation Heuristic}\label{sec5.2}
+Proposition~\ref{thm5.1} clarifies two practical aspects of over-relaxation in nonmonotone PnP-DRS. First, when the joint condition $\eta+\kappa>0$ holds, relaxation parameters past $2$ remain strictly dissipative (with the dissipation coefficient maximized at $\alpha_{\mathrm{opt}}=(1+\eta)/(1-\kappa)$, which exceeds $2$ when $1+\eta>2(1-\kappa)$). Second, because neural denoisers are nonmonotone and expansive, fixing a large $\alpha>2$ violates the admissible bound whenever $\alpha\ge2(1+\eta)/(1-\kappa)$, triggering oscillation or divergence.
+
+Since $S$ and $(\eta,\kappa)$ are unknown during reconstruction, we construct a safeguarded adaptive heuristic (\texttt{MDPH}) driven purely by observable iterates. From consecutive retained states with $\Delta z^k:=z^k-z^{k-1}$ and $\Delta r^k:=r(z^k)-r(z^{k-1})\ne0$, compute the secant step estimate
+\begin{equation}\label{eq53}\tag{53}
+ \widehat\alpha_k:=\frac{\ip{\Delta r^k}{\Delta z^k}}{\norm{\Delta r^k}^2}.
+\end{equation}
+At iteration $k$,~\eqref{eq53} is clipped to $[1.2,2.8]$ and exponentially smoothed under an active ceiling $\alpha_{\max}\in[1.6,2.8]$ to form $\alpha_k$. Whenever $\alpha_k>1.8$, a conservative backup $z^{k+1}_{\mathrm{bak}}:=z^k-1.2\,r(z^k)$ is stored alongside the trial state $z^{k+1}_{\mathrm{try}}:=z^k-\alpha_kr(z^k)$. If $\norm{r(z^{k+1}_{\mathrm{try}})}$ is nonfinite or exceeds $1.18$ times the maximum of the three most recent retained residual norms, the trial step is rejected, the iterate rolls back to $z^{k+1}_{\mathrm{bak}}$, and $\alpha_{\max}$ is cooled to $1.6$. Every evaluation, including rollback checks, is counted toward the total network-evaluation (NFE) budget. We also test a safeguarded hybrid (\texttt{MDPH+AA}) combining the heuristic with regularized Anderson acceleration ($m=5$).
+
+\begin{remark}\label{thm5.2}
+Algebraically,~\eqref{eq53} coincides with the second Barzilai--Borwein (BB2) step size~\cite{ref3} applied to the residual mapping $r$ (in contrast to spectral adaptive relaxed ADMM rules such as~\cite{ref25}, which estimate primal--dual subgradient curvatures rather than the splitting residual). We emphasize that \texttt{MDPH} is a practical heuristic inspired by Proposition~\ref{thm5.1}: the difference quotient~\eqref{eq53} estimates an effective inverse residual slope rather than the exact anchor quantity $\ip{r(z)}{z-p_z}/\norm{r(z)}^2$ or global curvature $\kappa$, and monitoring residual growth guarantees observable residual stability rather than monotone decrease of the unknown distance $d_S(z^k)$ at every step.
+\end{remark}
+
+\subsection{Exploratory Numerical Illustrations on MRI and Deblurring}\label{sec5.3}
+We compare \texttt{MDPH} and \texttt{MDPH+AA} against fixed-relaxation PnP-DRS ($\alpha\in\{1.0,1.6,1.8,2.2,2.5\}$), Anderson-accelerated PnP-DRS (\texttt{AA5}, $m=5$), and annealed half-quadratic splitting (\texttt{HQS}~\cite{ref26}), using frozen pretrained \texttt{FFDNet} weights and exact FFT resolvents (controller overhead $<1\%$ of denoiser time for \texttt{MDPH}, $2.0\%$ for \texttt{MDPH+AA}).
+
+Table~\ref{tab:stability} summarizes trajectory stability across all exact-FFT imaging suites (note that trajectory counts differ across methods because extreme fixed-$\alpha$ runs were terminated on unstable subsets). Fixed $\alpha\in\{1.6,1.8\}$ stay stable, whereas fixed $\alpha=2.2$ suffers $>3\,$dB collapses on $10/50$ trajectories ($20.0\%$) and fixed $\alpha=2.5$ suffers $7$ divergences and $23$ collapses across $53$ trajectories ($56.6\%$ combined). Safeguarded \texttt{MDPH} executes $456$ steps with $\alpha_k>2$ across $88$ trajectories with $3$ rollbacks and zero failures or collapses; \texttt{MDPH+AA} executes $442$ steps with $\alpha_k>2$ across $50$ trajectories with $7$ rollbacks and zero failures or collapses.
+
+\begin{table}[!htbp]
+\centering
+\caption{Aggregate trajectory stability across PnP-DRS relaxation strategies (divergences and $>3\,$dB collapses are mutually exclusive counts; trajectory totals reflect the suites evaluated for each strategy).}\label{tab:stability}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Method & Trajectories & Divergences & $>3\,$dB collapses & $\alpha_k>2$ steps & Rollbacks \\
+\midrule
+DRS ($\alpha=1.6$) & $88$ & $0$ & $0$ & $0$ & $0$ \\
+DRS ($\alpha=1.8$) & $80$ & $0$ & $0$ & $0$ & $0$ \\
+DRS ($\alpha=2.2$, fixed) & $50$ & $0$ & $10$ & $1{,}770$ & $0$ \\
+DRS ($\alpha=2.5$, fixed) & $53$ & $7$ & $23$ & $1{,}806$ & $0$ \\
+\textbf{MDPH (safeguarded)} & $\mathbf{88}$ & $\mathbf{0}$ & $\mathbf{0}$ & $\mathbf{456}$ & $\mathbf{3}$ \\
+\textbf{MDPH + AA (safeguarded)} & $\mathbf{50}$ & $\mathbf{0}$ & $\mathbf{0}$ & $\mathbf{442}$ & $\mathbf{7}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Figure~\ref{fig:traces} shows representative trajectories on motion deblurring and $4\times$ accelerated Cartesian brain MRI: the safeguarded schedules cross $\alpha=2$ during the transient phase and taper smoothly near convergence, whereas fixed $\alpha=2.5$ oscillates or collapses.
+
+\begin{figure}[!htbp]\centering
+\paperfigure{figure2}
+\caption{Representative iteration trajectories on motion deblurring (top) and $4\times$ accelerated Cartesian brain MRI (bottom) with pretrained \texttt{FFDNet}. Left: adaptive relaxation $\alpha_k$ crossing $\alpha=2$ (dotted line). Center: splitting residual $\norm{u^k-w^k}$ (log scale). Right: reconstruction PSNR (dB) versus network evaluations.}\label{fig:traces}
+\end{figure}
+
+Table~\ref{tab:quantitative} reports quantitative results on ten $256\times256$ IXI brain MRI slices ($4\times$ variable-density Cartesian undersampling, $\sigma_{\mathrm{obs}}=0.01$; Panel~A, visualized in Figure~\ref{fig:mri}), twenty-six held-out $128\times128$ CBSD68 motion-deblurring images (Panel~B), and a controlled 12-NFE ablation isolating $\alpha>2$ (Panel~C). Because wall-clock CPU timings exhibit run-to-run system load variance (for instance, \texttt{MDPH} with $\alpha\le2.8$ uses fewer evaluations than $\alpha\le2.0$ in Panel~A ($11.2$ vs.\ $11.6$ NFE) despite a higher wall-clock measurement of $3.61\,$s vs.\ $3.07\,$s), hardware-independent network evaluations (NFE) provide the primary cost metric. On MRI, \texttt{MDPH} reaches the target on $10/10$ subjects in $11.2$ NFE versus $13.8$ NFE for \texttt{DRS 1.6} ($18.8\%$ NFE reduction); on CBSD68 deblurring at a reduced 12-NFE budget, \texttt{MDPH+AA} matches or slightly exceeds 16-NFE \texttt{DRS 1.6} while saving $25.0\%$ NFE, and lifting the ceiling from $\alpha\le2.0$ to $\alpha\le2.8$ yields a consistent $+0.020\,$dB mean gain across $21/26$ images.
+
+\begin{figure}[!htbp]\centering
+\paperfigure{figure3}
+\caption{Visual comparison on $4\times$ accelerated $256\times256$ Cartesian brain MRI (IXI slice, 16 network evaluations, \texttt{FFDNet}). Top: reference, zero-filled initialization, and reconstructions. Bottom: absolute error maps on a common $[0,0.2]$ scale with PSNR values.}\label{fig:mri}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Quantitative results on $4\times$ accelerated $256\times256$ IXI brain MRI (Panel~A), 26 held-out CBSD68 motion-deblurring images (Panel~B), and controlled 12-NFE ablation isolating $\alpha>2$ (Panel~C). In Panel~A, \texttt{AA5} percentage figures are computed on the $2/10$ paired target-hitting subjects rather than the full 10-subject denominator.}\label{tab:quantitative}
+\small
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\linewidth}{!}{%
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Panel A: $4\times$ Accelerated Brain MRI (10 IXI subjects, $256\times 256$, FFDNet; target $=$ DRS 1.6@16 $-$ 0.2\,dB)}} \\
+\midrule
+Method & Fixed 16-NFE PSNR & Target hit & Avg.\ NFE to target & Avg.\ time (s) & NFE / time saved \\
+\midrule
+DRS ($\alpha=1.0$) & $26.331\,$dB & $0/10$ & --- & --- & --- \\
+AA5 ($m=5$)$^\dagger$ & $26.547\,$dB & $2/10$ & $16.0$ & $5.15$ & $-23.1\%$ / $-31.1\%$ \\
+DRS ($\alpha=1.6$) & $26.802\,$dB & $10/10$ & $13.8$ & $4.28$ & $0.0\%$ / $0.0\%$ \\
+DRS ($\alpha=1.8$) & $26.923\,$dB & $10/10$ & $12.4$ & $3.83$ & $+10.1\%$ / $+10.5\%$ \\
+MDPH ($\alpha\le 2.0$ cap) & $26.940\,$dB & $10/10$ & $11.6$ & $3.07$ & $+15.9\%$ / $+28.2\%$ \\
+\textbf{MDPH ($\alpha\le 2.8$)} & $\mathbf{26.977\,}$\textbf{dB} & $\mathbf{10/10}$ & $\mathbf{11.2}$ & $\mathbf{3.61}$ & $\mathbf{+18.8\%}$ / $\mathbf{+15.7\%}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel B: Held-Out Motion Deblurring (26 unseen CBSD68 images, $128\times 128$, FFDNet)}} \\
+\midrule
+Method & NFE budget & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & CPU time (ms) \\
+\midrule
+DRS ($\alpha=1.6$) & $16$ & $28.321$ & $0.8246$ & $0.2314$ & $733$ \\
+DRS ($\alpha=1.8$) & $16$ & $28.382$ & $0.8263$ & $0.2318$ & $740$ \\
+AA5 ($m=5$) & $16$ & $28.397$ & $0.8277$ & $0.2293$ & $740$ \\
+HQS (annealed) & $16$ & $28.792$ & $0.8336$ & $0.2534$ & $741$ \\
+MDPH (standalone) & $12$ & $28.283$ & $0.8232$ & $0.2328$ & $558$ \\
+\textbf{MDPH + AA} & $\mathbf{12}$ & $\mathbf{28.351}$ & $\mathbf{0.8260}$ & $\mathbf{0.2296}$ & $\mathbf{556}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel C: Controlled 12-NFE Ablation Isolating $\alpha>2$ (same 26 held-out CBSD68 images)}} \\
+\midrule
+Method (all 12 NFE) & Max $\alpha$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & \multicolumn{2}{c}{Gain vs.\ $\alpha\le 2.0$ cap} \\
+\midrule
+AA5 (fixed $\alpha=1.6$) & $1.6$ & $28.314$ & $0.8250$ & \multicolumn{2}{c}{---} \\
+MDPH + AA ($\alpha\le 2.0$ cap) & $2.0$ & $28.331$ & $0.8255$ & \multicolumn{2}{c}{baseline} \\
+\textbf{MDPH + AA ($\alpha\le 2.8$)} & $\mathbf{2.8}$ & $\mathbf{28.351}$ & $\mathbf{0.8260}$ & \multicolumn{2}{c}{$\mathbf{+0.020\,}$\textbf{dB} ($21/26$ images improved)} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\dagger$Computed on the $2/10$ paired target-hitting subjects.} \\
+\end{tabular}
+\end{adjustbox}%
+}
+\end{table}
+
+\section{Concluding Remarks}\label{sec6}
+The main contributions of this paper are summarized as follows.
+\begin{itemize}
+\item We introduced and studied the metric distance profile $H^M_{y,v}(\tau)$ as a normalized slice of the classical Asplund function along preconditioned resolvent rays ($M\succeq0$ with closed $C_M=AS$). Its independent variational analysis established one-sided derivative and Bregman/prox-regular projection-drift identities, a second-order curvature decomposition with a global-monotonicity obstruction on affine solution sets, and sharp two-branch contraction bounds over closed convex profiles, distinguishing full-orbit global linear attainment on the energy branch from single-step realizability and global orbit impossibility on the root branch.
+\item We established a unified convergence framework for preconditioned proximal updates under general nonlinear regularity moduli, including a necessary and sufficient finite-length integral criterion, and specialized it across standard, relaxed, and variable-metric PPA as well as proximal ALM, PDHG, DRS, and proximal/standard ADMM. Under matched quantifiers, the theory recovers and sharpens monotone and H\"older rates, strictly enlarges anchor-relative submonotonicity thresholds, certifies convergent over-relaxation past $\alpha=2$ on a priori verifiable nonconvex manifold and bilinearly coupled splitting models, and isolates the primal-escape boundary of degenerate ADMM.
+\item We illustrated the nonmonotone Douglas--Rachford theory on plug-and-play imaging, verifying double-precision violations of classical monotonicity, nonexpansiveness, and residual-contraction hypotheses across eleven pretrained neural denoisers and evaluating a safeguarded adaptive over-relaxation heuristic on accelerated MRI and motion deblurring.
+\end{itemize}
+
+Several directions remain open for future investigation. Extending profile-based curvature analysis to explicit and multi-point methods (such as forward--backward, extragradient, and optimistic gradient schemes) requires developing two-dimensional or multi-step distance profiles, while replacing the squared Euclidean distance by Bregman divergences or geodesic distances on Riemannian manifolds offers natural generalizations beyond Euclidean spaces.
+
+
+\appendix
+\section{Proofs of Technical Lemmas}\label{secA}
+
+This appendix contains the complete parameter-exhaustion proof of Theorem~\ref{thm3.11} and the divergent-integral counterexample completing Theorem~\ref{thm4.1}(iii).
+
+\begin{proof}{Proof of Theorem~\ref{thm3.11}.}
+By positive homogeneity, assume $\lambda=1$. Set $a:=\sqrt{1-\kappa}\in(0,1]$, $s:=b_{\sigma,\kappa}^{-1}>0$, and $W:=\sqrt{(L^2+1+\kappa)/(1+2\sigma)}>0$. Note that $b_{\sigma,\kappa}^2-ab_{\sigma,\kappa}-\sigma=0$ is equivalent to $as+\sigma s^2=1$, and direct expansion gives
+\begin{equation}\tag{54}\label{eq54}
+ (1+2\sigma)(W^2-s^2)=L^2-(s-a)^2.
+\end{equation}
+For any $(S,y,v)\in\mathcal P_1(L,\sigma,\kappa)$, let $g(\tau):=d_S(y+\tau v)/\norm{v}\ge 0$. Because $g(\tau)^2-a^2\tau^2=H_{y,v}(\tau)+\kappa\tau^2$ is concave on $\R$, the two-sided vertex inequality~\eqref{eq26} holds at every $\tau\in\R$, giving $|(g^2)'_\pm(\tau)|\le 2a\,g(\tau)$. Regularizing $g_\varepsilon:=\sqrt{g^2+\varepsilon}$ and letting $\varepsilon\downarrow 0$ shows that $g$ is $a$-Lipschitz on $\R$. Since $g(0)\le L$ and $g(1)\ge s$ by Lemma~\ref{thm3.9}(ii), we obtain $s\le g(1)\le g(0)+a\le L+a$. Conversely, when $s\le L+a$, the explicit constructions below show that $\mathcal P_1(L,\sigma,\kappa)$ is nonempty.
+
+Assume now that $s\le L+a$ and $\min\{L/s,L/W\}\le 1$. Lemma~\ref{thm3.9}(iii) establishes the upper bound in~\eqref{eq27}; we verify that Cases (i) and (ii) exhaust all parameter tuples and attain equality.
+
+\emph{Case (i): $e_{L,\kappa}(\sigma)\le Lb_{\sigma,\kappa}$, i.e., $W\ge s$.} By~\eqref{eq54}, $W\ge s$ implies $L\ge |s-a|$, so $s\ge a-L$. Since $L/W\le 1$ gives $W\ge L$, we have $W\ge\max\{L,s\}\ge |L-a|$. For the upper bound $W\le L+a$, compute
+\[
+ (1+2\sigma)(L+a)^2-(L^2+1+\kappa)=2\bigl[a(L+a)+\sigma(L+a)^2-1\bigr]\ge 2(as+\sigma s^2-1)=0,
+\]
+using $L+a\ge s$. Hence $|L-a|\le W\le L+a$ holds automatically without extra assumptions. In $\R^3$, let $S:=\R\times\{(0,0)\}$ (or a sufficiently long compact segment $[-R,R]\times\{(0,0)\}$ when concavity is required only on a bounded $\tau$-interval), $v:=(\sqrt\kappa,a,0)$, and $y:=(0,y_2,y_3)$ with
+\[
+ y_2:=\frac{W^2-L^2-a^2}{2a},\qquad y_3:=\sqrt{L^2-y_2^2}.
+\]
+Because $|L-a|\le W\le L+a$, we have $|y_2|\le L$, so $y_3\ge 0$ is well defined. Direct expansion yields $d_S(y+\tau v)^2/\norm{v}^2=L^2+2ay_2\tau+a^2\tau^2$, so $H_{y,v}(\tau)+\kappa\tau^2=L^2+2ay_2\tau$ is affine on $\R$, $H_{y,v}(0)=L^2$, $d_S(x)^2/\norm{v}^2=W^2$, and $H'_{y,v}(1)=2ay_2-2\kappa=W^2-L^2-1-\kappa=-2\sigma W^2$. Thus $(S,y,v)\in\mathcal P_1(L,\sigma,\kappa)$ and $d_S(y)/d_S(x)=L/W=e_{L,\kappa}(\sigma)$.
+
+\emph{Case (ii): $Lb_{\sigma,\kappa}<e_{L,\kappa}(\sigma)$, i.e., $W<s$.} By~\eqref{eq54}, $W<s$ implies $L<|s-a|$. Combined with $s\le L+a$, this forces $s<a$ and $L<a-s$. Since $s=b_{\sigma,\kappa}^{-1}<a$, we have $1=as+\sigma s^2<a^2+\sigma a^2=(1-\kappa)(1+\sigma)$, so $\sigma>\kappa/(1-\kappa)$ holds automatically. Set $\tau_0:=1-s/a\in(0,1)$. Then $L/\tau_0=aL/(a-s)<a$ strictly. In $\R^2$, let $y:=(0,0)$, $v:=(1,0)$, and define the translated closed convex cone
+\[
+ S:=(\tau_0,0)+\cone\Bigl\{\bigl(-\sqrt{1-(L/\tau_0)^2},\,L/\tau_0\bigr),\;\bigl(\sqrt\kappa,\,a\bigr)\Bigr\}.
+\]
+Computing the distance from $(\tau,0)$ to the two boundary rays of $S$ yields
+\[
+ \frac{d_S(y+\tau v)^2}{\norm{v}^2}=
+ \begin{cases}
+ (L/\tau_0)^2(\tau-\tau_0)^2,&\tau\le\tau_0,\\
+ a^2(\tau-\tau_0)^2,&\tau\ge\tau_0.
+ \end{cases}
+\]
+Because $(L/\tau_0)^2<a^2$ and both pieces vanish with zero derivative at $\tau_0$, $H_{y,v}(\tau)+\kappa\tau^2$ is concave on $\R$. Moreover, $H_{y,v}(0)=L^2$, $d_S(x)^2/\norm{v}^2=a^2(1-\tau_0)^2=s^2=b_{\sigma,\kappa}^{-2}$, and $H'_{y,v}(1)=2a^2(1-\tau_0)-2=2as-2=-2\sigma s^2=-2\sigma d_S(x)^2/\norm{v}^2$. Hence $(S,y,v)\in\mathcal P_1(L,\sigma,\kappa)$ and $d_S(y)/d_S(x)=L/s=Lb_{\sigma,\kappa}$.
+
+Finally, at $\sigma=T_\kappa(L)$, Case (i) attains $\rho=1$ for $L\ge a/2$ (with $W=L$) and Case (ii) attains $\rho=1$ for $0<L<a/2$ (with $s=L$); any $\sigma>T_\kappa(L)$ still admits this critical configuration, so $T_\kappa(L)$ is the exact uniform threshold.
+\Halmos\end{proof}
+
+\begin{proposition}\label{thmA.1}
+Let $\psi:[0,\infty)\to[0,\infty)$ be continuous and strictly increasing with $\psi(0)=0$, $\psi(t)\le t$ on $(0,\bar r]$, and $\int_0^{\bar r}\frac{t}{\psi(t)}\,dt=\infty$. Then there exists a continuous single-valued operator $F:\R^2\to\R^2$ with $S=\zer F=\R\times\{0\}$ whose unrelaxed proximal iterates $x^k-x^{k+1}=F(x^{k+1})$ satisfy all single-step hypotheses of Theorem~\ref{thm4.1}(ii) with $\kappa=\sigma=0$ while $d_S(x^k)\to 0$ monotonically and $\norm{x^k}\to\infty$.
+\end{proposition}
+
+\begin{proof}{Proof.}
+For $r\ge 0$, let $R(r):=\frac12\bigl(r+\sqrt{r^2+4\psi(r)^2}\bigr)$, which is the unique nonnegative solution of $R(R-r)=\psi(r)^2$ and is strictly increasing and continuous on $[0,\infty)$ with $R(0)=0$. Define $F:\R^2\to\R^2$ by
+\[
+ F(u,r):=\Bigl(-\sqrt{|r|\bigl(R(|r|)-|r|\bigr)},\;\sgn(r)\bigl(R(|r|)-|r|\bigr)\Bigr).
+\]
+Then $F$ is continuous on $\R^2$ with $\zer F=\R\times\{0\}=S$. For any $y=(u,r)$ with $r>0$, setting $v:=F(y)$ and $x:=y+v$ gives $x=(u-h,R(r))$ where $h:=\sqrt{r(R(r)-r)}$. Direct computation yields
+\[
+ \norm{v}^2=h^2+(R(r)-r)^2=R(r)\bigl(R(r)-r\bigr)=\psi(r)^2=\psi(d_S(y))^2
+\]
+and, since $P_S(x)=(u-h,0)$,
+\[
+ \ip{v}{y-P_S(x)}=\ip{(-h,\,R(r)-r)}{(h,\,r)}=-h^2+r\bigl(R(r)-r\bigr)=0,
+\]
+so $H'_{y,v}(1)=0$ (i.e., $\sigma=0$) by Lemma~\ref{thm2.3}, while convexity of $S$ gives $\kappa=0$ concavity on $\R$.
+
+Starting from $x^0=(0,r_0)$ with $r_0\in(0,\bar r]$, the recursion $R(r_{k+1})=r_k$ uniquely defines a strictly decreasing sequence $r_k\downarrow 0$, and $x^{k+1}=(u_{k+1},r_{k+1})$ with $u_{k+1}=u_k+h_k$ ($h_k:=\sqrt{r_{k+1}(r_k-r_{k+1})}$) satisfies $x^k-x^{k+1}=F(x^{k+1})$ at every step. Because $\psi(r_{k+1})\le r_{k+1}$, we have $r_k(r_k-r_{k+1})=\psi(r_{k+1})^2\le r_{k+1}^2$, which implies $r_k<2r_{k+1}$. Using $h_k\le\norm{v^k}=\psi(r_{k+1})$ and $t\le r_k<2r_{k+1}$ together with $\psi(t)\ge\psi(r_{k+1})$ on $[r_{k+1},r_k]$, we obtain
+\[
+ h_k=\frac{r_{k+1}(r_k-r_{k+1})}{h_k}
+ \ge\frac{r_{k+1}(r_k-r_{k+1})}{\psi(r_{k+1})}
+ \ge\frac12\int_{r_{k+1}}^{r_k}\frac{t}{\psi(t)}\,dt.
+\]
+Summing over $k\ge 0$ gives $u_k=\sum_{j=0}^{k-1}h_j\to+\infty$ as $\int_0^{r_0}\frac{t}{\psi(t)}\,dt=\infty$, hence $\norm{x^k}\to\infty$ while $d_S(x^k)=r_k\downarrow 0$.
+\Halmos\end{proof}
+
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{ref1}
+J.~H. Alcantara, Degenerate preconditioned proximal point algorithms as forward methods for nonmonotone inclusions, arXiv:2611.20523v2, 2026.
+
+\bibitem{ref2}
+E.~Asplund, Chebyshev sets in Hilbert space, \emph{Trans. Amer. Math. Soc.} 144 (1969), 235--240.
+
+\bibitem{ref3}
+J.~Barzilai and J.~M. Borwein, Two-point step size gradient methods, \emph{IMA J. Numer. Anal.} 8 (1988), no.~1, 141--148.
+
+\bibitem{ref4}
+H.~H. Bauschke and P.~L. Combettes, \emph{Convex Analysis and Monotone Operator Theory in Hilbert Spaces}, 2nd ed., Springer, Cham, 2017.
+
+\bibitem{ref5}
+K.~Bredies, E.~Chenchene, D.~A. Lorenz, and E.~Naldi, Degenerate preconditioned proximal point algorithms, \emph{SIAM J. Optim.} 32 (2022), no.~3, 2376--2401.
+
+\bibitem{ref6}
+A.~Chambolle and T.~Pock, A first-order primal-dual algorithm for convex problems with applications to imaging, \emph{J. Math. Imaging Vision} 40 (2011), no.~1, 120--145.
+
+\bibitem{ref7}
+P.~L. Combettes and T.~Pennanen, Proximal methods for cohypomonotone operators, \emph{SIAM J. Control Optim.} 43 (2004), no.~2, 731--742.
+
+\bibitem{ref8}
+J.~Eckstein and D.~P. Bertsekas, On the Douglas--Rachford splitting method and the proximal point algorithm for maximal monotone operators, \emph{Math. Program.} 55 (1992), 293--318.
+
+\bibitem{ref9}
+B.~Evens, P.~Latafat, and P.~Patrinos, Convergence of the Chambolle--Pock algorithm in the absence of monotonicity, \emph{J. Optim. Theory Appl.} 206 (2025), no.~1, 1--45.
+
+\bibitem{ref10}
+B.~Evens, P.~Pas, P.~Latafat, and P.~Patrinos, Convergence of the preconditioned proximal point method and Douglas--Rachford splitting in the absence of monotonicity, \emph{Math. Program.} 214 (2025), 247--301.
+
+\bibitem{ref11}
+S.~Hurault, A.~Leclaire, and N.~Papadakis, Gradient step denoiser for convergent plug-and-play, in \emph{Proceedings of the International Conference on Learning Representations (ICLR)}, 2022.
+
+\bibitem{ref12}
+A.~N. Iusem, T.~Pennanen, and B.~F. Svaiter, Inexact variants of the proximal point algorithm without monotonicity, \emph{SIAM J. Optim.} 13 (2003), no.~4, 1080--1097.
+
+\bibitem{ref13}
+G.~Leobacher and A.~Steinicke, Existence, uniqueness and regularity of the projection onto differentiable manifolds, \emph{Ann. Global Anal. Geom.} 60 (2021), no.~3, 559--587.
+
+\bibitem{ref14}
+G.~Li and B.~S. Mordukhovich, H\"older metric subregularity with applications to proximal point method, \emph{SIAM J. Optim.} 22 (2012), no.~4, 1655--1684.
+
+\bibitem{ref15}
+D.~R. Luke and M.~K. Tam, Generalized monotonicity and the proximal point algorithm, \emph{Math. Oper. Res.} 51 (2026), no.~4, 2885--2897.
+
+\bibitem{ref16}
+B.~Martinet, Br\`eve communication. R\'egularisation d'in\'equations variationnelles par approximations successives, \emph{Rev. Fran\c{c}aise Informat. Recherche Op\'erationnelle} 4 (1970), no.~R3, 154--158.
+
+\bibitem{ref17}
+B.~S. Mordukhovich, \emph{Variational Analysis and Applications}, Springer, Cham, 2018.
+
+\bibitem{ref18}
+T.~Pennanen, Local convergence of the proximal point algorithm and multiplier methods without monotonicity, \emph{Math. Oper. Res.} 27 (2002), no.~1, 170--191.
+
+\bibitem{ref19}
+R.~T. Rockafellar, Monotone operators and the proximal point algorithm, \emph{SIAM J. Control Optim.} 14 (1976), no.~5, 877--898.
+
+\bibitem{ref20}
+R.~T. Rockafellar, Generic linear convergence through metric subregularity in a variable-metric extension of the proximal point algorithm, \emph{Comput. Optim. Appl.} 86 (2023), no.~3, 1327--1346.
+
+\bibitem{ref21}
+R.~T. Rockafellar and R.~J.-B. Wets, \emph{Variational Analysis}, Springer, Berlin, 1998.
+
+\bibitem{ref22}
+E.~K. Ryu, J.~Liu, S.~Wang, X.~Chen, Z.~Wang, and W.~Yin, Plug-and-play methods provably converge with properly trained denoisers, in \emph{Proceedings of the 36th International Conference on Machine Learning (ICML)}, PMLR~97, 2019, pp.~5546--5557.
+
+\bibitem{ref23}
+J.~E. Spingarn, Submonotone mappings and the proximal point algorithm, \emph{Numer. Funct. Anal. Optim.} 4 (1982), 123--150.
+
+\bibitem{ref24}
+T.~Str\"omberg, On the Asplund function and metric projections, \emph{Math. Ann.} 386 (2023), 1075--1098.
+
+\bibitem{ref25}
+Z.~Xu, M.~A.~T. Figueiredo, and T.~Goldstein, Adaptive ADMM with spectral penalty parameter selection, in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017, pp.~4686--4694.
+
+\bibitem{ref26}
+K.~Zhang, Y.~Li, W.~Zuo, L.~Zhang, L.~Van~Gool, and R.~Timofte, Plug-and-play image restoration with deep denoiser prior, \emph{IEEE Trans. Pattern Anal. Mach. Intell.} 44 (2022), no.~10, 6360--6376.
+
+\end{thebibliography}
+}
+
+\end{document}
