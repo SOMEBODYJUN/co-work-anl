@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-29",
+  "method": "Extract the complete ZIP into a fresh directory; verify every SHA256SUMS entry; rebuild both editions with three pdfLaTeX passes each; run strict PDF text comparison and figure validation from the extracted directory. No repository files were used to resolve manuscript or figure input paths.",
+  "tested_payload_files": 40,
+  "compile_results": {
+    "engine": "pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)",
+    "builds": [
+      {
+        "edition": "redesigned",
+        "pdf": "metric_distance_profile.pdf",
+        "bytes": 1358685,
+        "sha256": "4f45d05bd3a95583b1078e9ea4c521dec8376414fc498c1efd77b2a928efcb18",
+        "passes": 3,
+        "fatal_or_undefined_reference_messages": [],
+        "overfull_boxes": [],
+        "underfull_hbox_count": 2
+      },
+      {
+        "edition": "original",
+        "pdf": "metric_distance_profile_original_figures.pdf",
+        "bytes": 1400665,
+        "sha256": "f660ffc341cd23ef08325de1e965e6010f3c7b3bd94e624675e016cc6634d668",
+        "passes": 3,
+        "fatal_or_undefined_reference_messages": [],
+        "overfull_boxes": [],
+        "underfull_hbox_count": 2
+      }
+    ]
+  },
+  "pages_per_edition": 37,
+  "strict_ordered_text_equal_both_editions": true,
+  "reference_glyphs_excluding_figure_objects_and_page_numbers": 76466,
+  "figure_check_passed": true,
+  "visual_review": "Rendered all 37 final redesigned pages; reviewed full-page figures on pages 9 and 32 and the final table on page 33. No cropped text, missing figures or overlapping labels found.",
+  "scope": "Transcription and compilation verification, not a new audit of mathematical claims or experimental validity."
+}

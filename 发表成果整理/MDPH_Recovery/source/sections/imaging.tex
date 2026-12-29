@@ -1,0 +1,150 @@
+\section{Application to Nonmonotone Plug-and-Play Imaging}\label{sec5}
+To illustrate the nonmonotone operator-splitting theory of Section~\ref{sec4} on a large-scale inverse problem, we consider linear inverse problems in computational imaging solved by plug-and-play (PnP) Douglas--Rachford splitting~\cite{ref22,ref26,ref11}. In accelerated magnetic resonance imaging (MRI) and motion deblurring, each iteration pairs an exact fast Fourier transform (FFT) data-fidelity resolvent with a single evaluation of a pretrained neural denoiser. Subsection~\ref{sec5.1} casts PnP Douglas--Rachford splitting into Proposition~\ref{thm4.26} and tests classical monotonicity, nonexpansiveness, and residual-contraction hypotheses across pretrained neural denoisers. Subsection~\ref{sec5.2} presents a safeguarded adaptive over-relaxation heuristic motivated by Proposition~\ref{thm5.1}. Subsection~\ref{sec5.3} reports exploratory numerical illustrations on accelerated brain MRI and motion deblurring.\footnote{While the numerical illustrations below clearly reflect the theoretical phenomena analyzed in Section~\ref{sec4}, extensive benchmarking across broader imaging modalities, noise regimes, and neural architectures lies beyond the scope of this theoretical paper and is left for separate study.}
+
+\subsection{Nonmonotone Plug-and-Play Splitting and Hypothesis Breakdown}\label{sec5.1}
+Consider $b=Ax+\varepsilon$ in a finite-dimensional real inner-product space (identifying complex $k$-space data with their real and imaginary parts), where $f(x):=\frac12\norm{Ax-b}^2$ and $A^*A$ is diagonalized by the discrete Fourier transform, so $J_{\lambda\nabla f}(z)=(I+\lambda A^*A)^{-1}(z+\lambda A^*b)$ is evaluated exactly in $O(n\log n)$ operations. Given $\lambda>0$, noise level $\sigma>0$, and a single-valued pretrained denoiser $D_\sigma$, one step of relaxed PnP-DRS reads
+\begin{equation}\label{eq49}\tag{49}
+ u^k=J_{\lambda\nabla f}(z^k),\qquad w^k=D_\sigma(2u^k-z^k),
+\end{equation}
+\begin{equation}\label{eq50}\tag{50}
+ r(z^k):=u^k-w^k,\qquad T_{\mathrm{PnP}}(z^k):=z^k-r(z^k),\qquad z^{k+1}=z^k-\alpha_k r(z^k).
+\end{equation}
+Setting $s^k:=z^k-u^k$ and $\bar w^k:=(1-\alpha_k)u^k+\alpha_kw^k$ recovers the algebraic equivalence with over-relaxed PnP-ADMM once initialized at $u^0=J_{\lambda\nabla f}(z^0)$ and $s^0=z^0-u^0$. Writing $B_\sigma:=D_\sigma^{-1}-I$, the fixed-point set $S:=\Fix T_{\mathrm{PnP}}$ maps via $u=J_{\lambda\nabla f}(z)$ to solutions of $0\in\lambda\nabla f(u)+B_\sigma(u)$, embedding~\eqref{eq49}--\eqref{eq50} directly into Proposition~\ref{thm4.26} with $J_1=J_{\lambda\nabla f}$ and $J_2=D_\sigma$.
+
+Existing global convergence theories for PnP-DRS and PnP-ADMM impose global monotonicity, nonexpansiveness ($\norm{D_\sigma(x)-D_\sigma(y)}\le\norm{x-y}$), firm nonexpansiveness, or residual contraction ($\norm{(I-D_\sigma)(x)-(I-D_\sigma)(y)}\le e\norm{x-y}$ with $e<1$, as in~\cite{ref22}), or require retraining under spectral-norm or gradient-step parameterizations~\cite{ref11,ref26}, while confining relaxation to $\alpha\in(0,2)$. To test these assumptions directly on eleven frozen pretrained architectures, we evaluate two-point forward probes $p:=x_+-x_-\ne0$, $q:=D_\sigma(x_+)-D_\sigma(x_-)$ in double precision, measuring on each matched pair $(x_+,x_-)$ the monotonicity slope, Lipschitz gain, firm-nonexpansiveness defect, and Ryu residual gain
+\begin{equation}\label{eq51}\tag{51}
+ a:=\frac{\ip{p}{q}}{\norm p^2},\quad g:=\frac{\norm q}{\norm p},\quad \beta:=a-g^2,\quad e:=\frac{\norm{(I-D_\sigma)(x_+)-(I-D_\sigma)(x_-)}}{\norm p}=\sqrt{1-2a+g^2}.
+\end{equation}
+Candidate directions are extracted from Krylov subspaces of the symmetric part and Gram matrix of $J_{D_\sigma}(x)$ (recording the projected asymmetry $c:=\max_{i,j}|B_{ij}-B_{ji}|$) and verified by direct double-precision forward passes across $h\in\{2\times10^{-3},10^{-3},5\times10^{-4}\}$. Across all eleven tested architectures, $11/11$ violate both nonexpansiveness ($g>1$) and firm nonexpansiveness ($\beta<0$), $7/11$ directly violate the Ryu residual-contraction condition ($e\ge1$) on matched pairs, and $6/11$ exhibit strictly negative monotonicity slopes ($a<0$, down to $-0.6302$ at higher noise levels). Table~\ref{tab:denoisers} reports six representative architectures.
+
+\begin{table}[!htbp]
+\centering
+\caption{Double-precision two-point violations of monotonicity ($a<0$), nonexpansiveness ($g>1$), firm nonexpansiveness ($\beta<0$), and matched-pair residual contraction ($e\ge1$) for six representative pretrained denoisers (out of eleven tested).}\label{tab:denoisers}
+\small\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Pretrained denoiser & $\sigma$ & Asymmetry $c$ & Min $a$ & Max $g$ & Min $\beta$ & Max matched $e$ \\\midrule
+DnCNN (nominal)&$0.0588$&$0.0452$&$-0.1112$&$2.2043$&$-2.6712$&$>1.00$\\
+DRUNet (nominal)&$0.0588$&$0.2307$&$-0.0286$&$2.8151$&$-5.2701$&$>1.00$\\
+FFDNet (nominal)&$0.0588$&$0.1373$&$-0.0076$&$1.9905$&$-2.1187$&$>1.00$\\
+FDnCNN (high noise)&$0.2000$&$0.0950$&$-0.1235$&$3.0514$&$-6.3178$&$>1.00$\\
+RealSN (4-layer)&$0.0588$&$0.0032$&$+0.0463$&$1.0593$&$-0.0647$&$<1.00$\\
+DDPM (CIFAR-10, high noise)&$0.2000$&$0.1009$&$-0.4172$&$3.1205$&$-6.6489$&$>1.00$\\\bottomrule
+\end{tabular}
+\end{table}
+Applying Proposition~\ref{thm4.26} to $T_{\mathrm{PnP}}$ yields the following conditional dissipation bound without monotonicity or nonexpansiveness of $D_\sigma$.
+
+\begin{proposition}\label{thm5.1}
+Let $S:=\Fix T_{\mathrm{PnP}}\ne\emptyset$ be closed for~\eqref{eq49}--\eqref{eq50}, and let $z^{k+1}=z^k-\alpha_k r(z^k)$ with $y^k:=T_{\mathrm{PnP}}(z^k)$ and $v^k:=r(z^k)$. Suppose there exist $\kappa\in[0,1)$ and $\eta>-1$ such that, at each step with $v^k\ne0$, $H_{y^k,v^k}(\tau)+\kappa\tau^2$ is concave on $[1-\alpha_k,1]$ and $(H_{y^k,v^k})'_-(1)\ge2\eta$. Then
+\begin{equation}\label{eq52}\tag{52}
+ d_S(z^{k+1})^2+\alpha_k\big[2(1+\eta)-\alpha_k(1-\kappa)\big]\norm{r(z^k)}^2\le d_S(z^k)^2.
+\end{equation}
+Hence strict Fej\'er-type dissipation holds whenever $0<\alpha_k<\frac{2(1+\eta)}{1-\kappa}$ (which exceeds $2$ whenever $\eta+\kappa>0$). If in addition $\alpha_k\in[\underline\alpha,\overline\alpha]\subset\big(0,\frac{2(1+\eta)}{1-\kappa}\big)$ and $d_S(z^k)\le C\norm{r(z^k)}$, then $\{d_S(z^k)\}$ converges $Q$-linearly to $0$ with factor at most $\sqrt{1-\delta/C^2}$, where $\delta:=\inf_k\alpha_k[2(1+\eta)-\alpha_k(1-\kappa)]>0$.
+\end{proposition}
+\begin{proof}
+Immediate from Proposition~\ref{thm4.26} applied to $F_{\mathrm{PnP}}:=T_{\mathrm{PnP}}^{-1}-I$ with $M=I$ and $\lambda=1$.
+\end{proof}
+
+\subsection{Adaptive Safeguarded Over-Relaxation Heuristic}\label{sec5.2}
+Proposition~\ref{thm5.1} clarifies two practical aspects of over-relaxation in nonmonotone PnP-DRS. First, when the joint condition $\eta+\kappa>0$ holds, relaxation parameters past $2$ remain strictly dissipative (with the dissipation coefficient maximized at $\alpha_{\mathrm{opt}}=(1+\eta)/(1-\kappa)$, which exceeds $2$ when $1+\eta>2(1-\kappa)$). Second, because neural denoisers are nonmonotone and expansive, fixing a large $\alpha>2$ violates the admissible bound whenever $\alpha\ge2(1+\eta)/(1-\kappa)$, triggering oscillation or divergence.
+
+Since $S$ and $(\eta,\kappa)$ are unknown during reconstruction, we construct a safeguarded adaptive heuristic (\texttt{MDPH}) driven purely by observable iterates. From consecutive retained states with $\Delta z^k:=z^k-z^{k-1}$ and $\Delta r^k:=r(z^k)-r(z^{k-1})\ne0$, compute the secant step estimate
+\begin{equation}\label{eq53}\tag{53}
+ \widehat\alpha_k:=\frac{\ip{\Delta r^k}{\Delta z^k}}{\norm{\Delta r^k}^2}.
+\end{equation}
+At iteration $k$,~\eqref{eq53} is clipped to $[1.2,2.8]$ and exponentially smoothed under an active ceiling $\alpha_{\max}\in[1.6,2.8]$ to form $\alpha_k$. Whenever $\alpha_k>1.8$, a conservative backup $z^{k+1}_{\mathrm{bak}}:=z^k-1.2\,r(z^k)$ is stored alongside the trial state $z^{k+1}_{\mathrm{try}}:=z^k-\alpha_kr(z^k)$. If $\norm{r(z^{k+1}_{\mathrm{try}})}$ is nonfinite or exceeds $1.18$ times the maximum of the three most recent retained residual norms, the trial step is rejected, the iterate rolls back to $z^{k+1}_{\mathrm{bak}}$, and $\alpha_{\max}$ is cooled to $1.6$. Every evaluation, including rollback checks, is counted toward the total network-evaluation (NFE) budget. We also test a safeguarded hybrid (\texttt{MDPH+AA}) combining the heuristic with regularized Anderson acceleration ($m=5$).
+
+\begin{remark}\label{thm5.2}
+Algebraically,~\eqref{eq53} coincides with the second Barzilai--Borwein (BB2) step size~\cite{ref3} applied to the residual mapping $r$ (in contrast to spectral adaptive relaxed ADMM rules such as~\cite{ref25}, which estimate primal--dual subgradient curvatures rather than the splitting residual). We emphasize that \texttt{MDPH} is a practical heuristic inspired by Proposition~\ref{thm5.1}: the difference quotient~\eqref{eq53} estimates an effective inverse residual slope rather than the exact anchor quantity $\ip{r(z)}{z-p_z}/\norm{r(z)}^2$ or global curvature $\kappa$, and monitoring residual growth guarantees observable residual stability rather than monotone decrease of the unknown distance $d_S(z^k)$ at every step.
+\end{remark}
+
+\subsection{Exploratory Numerical Illustrations on MRI and Deblurring}\label{sec5.3}
+We compare \texttt{MDPH} and \texttt{MDPH+AA} against fixed-relaxation PnP-DRS ($\alpha\in\{1.0,1.6,1.8,2.2,2.5\}$), Anderson-accelerated PnP-DRS (\texttt{AA5}, $m=5$), and annealed half-quadratic splitting (\texttt{HQS}~\cite{ref26}), using frozen pretrained \texttt{FFDNet} weights and exact FFT resolvents (controller overhead $<1\%$ of denoiser time for \texttt{MDPH}, $2.0\%$ for \texttt{MDPH+AA}).
+
+Table~\ref{tab:stability} summarizes trajectory stability across all exact-FFT imaging suites (note that trajectory counts differ across methods because extreme fixed-$\alpha$ runs were terminated on unstable subsets). Fixed $\alpha\in\{1.6,1.8\}$ stay stable, whereas fixed $\alpha=2.2$ suffers $>3\,$dB collapses on $10/50$ trajectories ($20.0\%$) and fixed $\alpha=2.5$ suffers $7$ divergences and $23$ collapses across $53$ trajectories ($56.6\%$ combined). Safeguarded \texttt{MDPH} executes $456$ steps with $\alpha_k>2$ across $88$ trajectories with $3$ rollbacks and zero failures or collapses; \texttt{MDPH+AA} executes $442$ steps with $\alpha_k>2$ across $50$ trajectories with $7$ rollbacks and zero failures or collapses.
+
+\begin{table}[!htbp]
+\centering
+\caption{Aggregate trajectory stability across PnP-DRS relaxation strategies (divergences and $>3\,$dB collapses are mutually exclusive counts; trajectory totals reflect the suites evaluated for each strategy).}\label{tab:stability}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Method & Trajectories & Divergences & $>3\,$dB collapses & $\alpha_k>2$ steps & Rollbacks \\
+\midrule
+DRS ($\alpha=1.6$) & $88$ & $0$ & $0$ & $0$ & $0$ \\
+DRS ($\alpha=1.8$) & $80$ & $0$ & $0$ & $0$ & $0$ \\
+DRS ($\alpha=2.2$, fixed) & $50$ & $0$ & $10$ & $1{,}770$ & $0$ \\
+DRS ($\alpha=2.5$, fixed) & $53$ & $7$ & $23$ & $1{,}806$ & $0$ \\
+\textbf{MDPH (safeguarded)} & $\mathbf{88}$ & $\mathbf{0}$ & $\mathbf{0}$ & $\mathbf{456}$ & $\mathbf{3}$ \\
+\textbf{MDPH + AA (safeguarded)} & $\mathbf{50}$ & $\mathbf{0}$ & $\mathbf{0}$ & $\mathbf{442}$ & $\mathbf{7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:traces} shows representative trajectories on motion deblurring and $4\times$ accelerated Cartesian brain MRI: the safeguarded schedules cross $\alpha=2$ during the transient phase and taper smoothly near convergence, whereas fixed $\alpha=2.5$ oscillates or collapses.
+
+\begin{figure}[!htbp]\centering
+\paperfigure{figure2}
+\caption{Representative iteration trajectories on motion deblurring (top) and $4\times$ accelerated Cartesian brain MRI (bottom) with pretrained \texttt{FFDNet}. Left: adaptive relaxation $\alpha_k$ crossing $\alpha=2$ (dotted line). Center: splitting residual $\norm{u^k-w^k}$ (log scale). Right: reconstruction PSNR (dB) versus network evaluations.}\label{fig:traces}
+\end{figure}
+
+Table~\ref{tab:quantitative} reports quantitative results on ten $256\times256$ IXI brain MRI slices ($4\times$ variable-density Cartesian undersampling, $\sigma_{\mathrm{obs}}=0.01$; Panel~A, visualized in Figure~\ref{fig:mri}), twenty-six held-out $128\times128$ CBSD68 motion-deblurring images (Panel~B), and a controlled 12-NFE ablation isolating $\alpha>2$ (Panel~C). Because wall-clock CPU timings exhibit run-to-run system load variance (for instance, \texttt{MDPH} with $\alpha\le2.8$ uses fewer evaluations than $\alpha\le2.0$ in Panel~A ($11.2$ vs.\ $11.6$ NFE) despite a higher wall-clock measurement of $3.61\,$s vs.\ $3.07\,$s), hardware-independent network evaluations (NFE) provide the primary cost metric. On MRI, \texttt{MDPH} reaches the target on $10/10$ subjects in $11.2$ NFE versus $13.8$ NFE for \texttt{DRS 1.6} ($18.8\%$ NFE reduction); on CBSD68 deblurring at a reduced 12-NFE budget, \texttt{MDPH+AA} matches or slightly exceeds 16-NFE \texttt{DRS 1.6} while saving $25.0\%$ NFE, and lifting the ceiling from $\alpha\le2.0$ to $\alpha\le2.8$ yields a consistent $+0.020\,$dB mean gain across $21/26$ images.
+
+\begin{figure}[!htbp]\centering
+\paperfigure{figure3}
+\caption{Visual comparison on $4\times$ accelerated $256\times256$ Cartesian brain MRI (IXI slice, 16 network evaluations, \texttt{FFDNet}). Top: reference, zero-filled initialization, and reconstructions. Bottom: absolute error maps on a common $[0,0.2]$ scale with PSNR values.}\label{fig:mri}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Quantitative results on $4\times$ accelerated $256\times256$ IXI brain MRI (Panel~A), 26 held-out CBSD68 motion-deblurring images (Panel~B), and controlled 12-NFE ablation isolating $\alpha>2$ (Panel~C). In Panel~A, \texttt{AA5} percentage figures are computed on the $2/10$ paired target-hitting subjects rather than the full 10-subject denominator.}\label{tab:quantitative}
+\small
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Panel A: $4\times$ Accelerated Brain MRI (10 IXI subjects, $256\times 256$, FFDNet; target $=$ DRS 1.6@16 $-$ 0.2\,dB)}} \\
+\midrule
+Method & Fixed 16-NFE PSNR & Target hit & Avg.\ NFE to target & Avg.\ time (s) & NFE / time saved \\
+\midrule
+DRS ($\alpha=1.0$) & $26.331\,$dB & $0/10$ & --- & --- & --- \\
+AA5 ($m=5$)$^\dagger$ & $26.547\,$dB & $2/10$ & $16.0$ & $5.15$ & $-23.1\%$ / $-31.1\%$ \\
+DRS ($\alpha=1.6$) & $26.802\,$dB & $10/10$ & $13.8$ & $4.28$ & $0.0\%$ / $0.0\%$ \\
+DRS ($\alpha=1.8$) & $26.923\,$dB & $10/10$ & $12.4$ & $3.83$ & $+10.1\%$ / $+10.5\%$ \\
+MDPH ($\alpha\le 2.0$ cap) & $26.940\,$dB & $10/10$ & $11.6$ & $3.07$ & $+15.9\%$ / $+28.2\%$ \\
+\textbf{MDPH ($\alpha\le 2.8$)} & $\mathbf{26.977\,}$\textbf{dB} & $\mathbf{10/10}$ & $\mathbf{11.2}$ & $\mathbf{3.61}$ & $\mathbf{+18.8\%}$ / $\mathbf{+15.7\%}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel B: Held-Out Motion Deblurring (26 unseen CBSD68 images, $128\times 128$, FFDNet)}} \\
+\midrule
+Method & NFE budget & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & CPU time (ms) \\
+\midrule
+DRS ($\alpha=1.6$) & $16$ & $28.321$ & $0.8246$ & $0.2314$ & $733$ \\
+DRS ($\alpha=1.8$) & $16$ & $28.382$ & $0.8263$ & $0.2318$ & $740$ \\
+AA5 ($m=5$) & $16$ & $28.397$ & $0.8277$ & $0.2293$ & $740$ \\
+HQS (annealed) & $16$ & $28.792$ & $0.8336$ & $0.2534$ & $741$ \\
+MDPH (standalone) & $12$ & $28.283$ & $0.8232$ & $0.2328$ & $558$ \\
+\textbf{MDPH + AA} & $\mathbf{12}$ & $\mathbf{28.351}$ & $\mathbf{0.8260}$ & $\mathbf{0.2296}$ & $\mathbf{556}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel C: Controlled 12-NFE Ablation Isolating $\alpha>2$ (same 26 held-out CBSD68 images)}} \\
+\midrule
+Method (all 12 NFE) & Max $\alpha$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ & \multicolumn{2}{c}{Gain vs.\ $\alpha\le 2.0$ cap} \\
+\midrule
+AA5 (fixed $\alpha=1.6$) & $1.6$ & $28.314$ & $0.8250$ & \multicolumn{2}{c}{---} \\
+MDPH + AA ($\alpha\le 2.0$ cap) & $2.0$ & $28.331$ & $0.8255$ & \multicolumn{2}{c}{baseline} \\
+\textbf{MDPH + AA ($\alpha\le 2.8$)} & $\mathbf{2.8}$ & $\mathbf{28.351}$ & $\mathbf{0.8260}$ & \multicolumn{2}{c}{$\mathbf{+0.020\,}$\textbf{dB} ($21/26$ images improved)} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\dagger$Computed on the $2/10$ paired target-hitting subjects.} \\
+\end{tabular}%
+}
+\end{table}
+
+\section{Concluding Remarks}\label{sec6}
+The main contributions of this paper are summarized as follows.
+\begin{itemize}
+\item We introduced and studied the metric distance profile $H^M_{y,v}(\tau)$ as a normalized slice of the classical Asplund function along preconditioned resolvent rays ($M\succeq0$ with closed $C_M=AS$). Its independent variational analysis established one-sided derivative and Bregman/prox-regular projection-drift identities, a second-order curvature decomposition with a global-monotonicity obstruction on affine solution sets, and sharp two-branch contraction bounds over closed convex profiles, distinguishing full-orbit global linear attainment on the energy branch from single-step realizability and global orbit impossibility on the root branch.
+\item We established a unified convergence framework for preconditioned proximal updates under general nonlinear regularity moduli, including a necessary and sufficient finite-length integral criterion, and specialized it across standard, relaxed, and variable-metric PPA as well as proximal ALM, PDHG, DRS, and proximal/standard ADMM. Under matched quantifiers, the theory recovers and sharpens monotone and H\"older rates, strictly enlarges anchor-relative submonotonicity thresholds, certifies convergent over-relaxation past $\alpha=2$ on a priori verifiable nonconvex manifold and bilinearly coupled splitting models, and isolates the primal-escape boundary of degenerate ADMM.
+\item We illustrated the nonmonotone Douglas--Rachford theory on plug-and-play imaging, verifying double-precision violations of classical monotonicity, nonexpansiveness, and residual-contraction hypotheses across eleven pretrained neural denoisers and evaluating a safeguarded adaptive over-relaxation heuristic on accelerated MRI and motion deblurring.
+\end{itemize}
+
+Several directions remain open for future investigation. Extending profile-based curvature analysis to explicit and multi-point methods (such as forward--backward, extragradient, and optimistic gradient schemes) requires developing two-dimensional or multi-step distance profiles, while replacing the squared Euclidean distance by Bregman divergences or geodesic distances on Riemannian manifolds offers natural generalizations beyond Euclidean spaces.
