@@ -1,20 +1,16 @@
-# 当前暂停：先查看完整流程
+# A本地全量运行与断点接续
 
-用户最新要求暂停文章推进，先按仓库源码展示程序、提示词、文件与 Agent 怎样传递，以及从第 n 篇到下一篇和 2000 篇的完整关系。先读 [WORKFLOW_MAP.md](research/A_rolling/WORKFLOW_MAP.md) 并讨论。当前不启动/续派两席，也不提交新知识轮；下方“一轮”属于前次范围，不自动执行。保留 K134 生产状态与 K135 未完成文件，恢复推进以用户后续指令为准。
+更新于2026年12月29日。用户要求先修好A提示词与质量问题，随后由本地豆包执行A全部材料。本次云端维护只改方法、工具和验证，不推进生产知识轮。本地收到启动指令后按本文件执行全库任务，旧“暂停讨论”“只做一轮”“到2000篇停止”均为历史范围，不再作为本地全量运行的停止条件。B不随之启动。
 
----
+## 目标与实际断点
 
-# 启动 A 正式研究
+生产库固定为 `research/A_rolling/state/knowledge.sqlite`，验证库不是起点。先查实时status，不初始化、不重建K0、不重复历史晋升。截至本次修复前，生产是K134，正式完成131篇，预调查14篇，待复读130篇，剩余新文章2089篇。它们是不同计数。预调查已覆盖原文且排除在正式新篇队列之外，不重复计篇。
 
-## 当前执行范围
+全量完成以 `status.coverage.done == true` 为准，也就是剩余新文章和待复读都为0。2234是当前文章原件数，6254是已采评论数，评论随所属串完整阅读。若来源变动，按真实ID去重的coverage更新，不硬编码2234或2000。综合不增加文章计数。只读查过的关联篇不自动计为正式完成。
 
-本次只做一轮。空白 Main 自行开独立 Research 与 Review，按数据库 reading_progress.next_revisit 选一篇原文重读，真实入库后停止，不准备第二篇。已有 K134、131 篇，读过的原件不重复计篇。此前 K135 未提交现场原样隔离在 interrupted/，不作为本轮答案；本轮从同一数据库断点重新准备。两席不读旧包、隔离现场、其他轮次的稿件、历史审计与决定。先各自研究原件，再以现行语义、Claim 及对应报告核对净增量。Main 不传答案。
+## 首次、恢复和定期重读
 
-研究判断由 Review Agent 复核、补充和定稿，在 review.md 说明推断是否成立、改了什么、为何可提交或还有什么未决。Main 负责调度、交付核对、提交及读回；若发现实质分歧，交 Review 在同一轮裁决，不能自行改写其结论。Review 完成后 Main 自行 round-commit、backup 和 export，不等观察者审批或续派。程序校验文件、引用、版本与事务，不能据其成功判定研究通过。观察者只读记录、保存 Git；运行中不提供案例、检索词、结论或改稿意见，发现真实问题只能停止并另记根因，不把受指导的运行算作空白成功。
-
-## Main 首次启动、重启和每十篇重读
-
-在包根执行下列命令。完整分段阅读 read_now 指向的 Markdown，含生产状态、当前 Claim 索引、最近变化和现行规范全文。切换工作目录后重新定位。先确认已读范围、当前任务和停止点，记录具体判断，随后按 prompts/main_orchestrator.md 实施。实际派工、原始阅读、独立首读、旧知对照、质量复核都由 Main 亲自跟进。旧日志不替代本次阅读。
+在仓库根目录执行，每次换shell先恢复实际路径：
 
 ```sh
 AR_REPO="$(pwd -P)"
@@ -24,62 +20,48 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --reason startup
 ```
 
-十篇以 reading_progress.units 为准，重读与新文章各算一个工作单元，综合与晋升不算。refresh_due 提醒先重读，十篇后用 --reason periodic，压缩或重启用 --reason resume。每次的 JSON 和同名 Markdown 按实际时间单独保存，不用旧库补记。重读完成后写下本批最值得延续的具体判断、证据缺口与下一篇入口。新 Main 不继承父对话中的答案。
+完整分段阅读返回的read_now文件。它包含现行方法、两席任务、06/07、实际状态和索引。每10个已提交文章/复读工作单元、会话压缩、重启或换人时重新生成并阅读，periodic与resume写实际reason。阅读回执不是研究质量证明。
 
-## 长期目标及方法
+Main使用宿主真实可用的模型和独立会话能力，本地豆包无需伪装成某个OpenAI模型。Research和Review可使用同一模型，但必须是互相隔离的新上下文。按实际宿主签名调用或启动独立本地会话，记录模型、会话标识、输入版本、开始/结束及交付状态。没有独立会话能力时不能由同一上下文换角色冒称独立复核。Python只处理数据，不会自动调模型或运行graph.json。
 
-面向数学本科生，在每一篇正文和全部评论中研究现实关系，修订能改变判断的知识，长期覆盖 2000 篇独立文章。每次按当前授权停止。生产库已有 K0、历史晋升和当前成果，按顺序重读受影响的文章后才接续尚未研究的文章。不要再运行 init、预调查或补跑晋升。B 继续暂停。
+## 接续已有未完成轮
 
-## 1. 确认生产起点
+K135的实际目录是 `research/A_rolling/state/rounds/K000135/`，已有首读、检索和未完成续派文件，不在interrupted目录。完整保留这些文件，不能重写成已完成，也不能把旧会话ID当作仍在线。
 
-在包含本文件的包根目录执行：
+本地Main先核对DB和目录。已完成并提交的轮按DB进入下一项；只有Research完成且文件符合当前协议才派Review。恢复未完节点时读取其真实检查点。搬迁或更新方法后，先将旧packet完整留存到未占用的版本目录，再生成将要派发的包；不得用示例--out覆盖旧包。Research的新包也可输出到新的版本路径。本次Review包必须放回标准packets/review/，因为提交程序从此处读取Research稿的校验清单；如已有旧Review包，先整体归档再生成。dispatch记录新旧路径和实际使用版本。记录新会话与旧首读的关系，不能称同一会话或新的盲测。
 
-```sh
-AR_REPO="$(pwd -P)"
-AR_DIR="$AR_REPO/research/A_rolling"
-AR_DB="$AR_DIR/state/knowledge.sqlite"
-AR_TARGET_ARTICLES=2000
-python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
-```
+若旧未完成稿不宜按新方法直接续接，保留原目录，另选如 `K000135_attempt2` 的新目录，用相同生产base与队列对象重新prepare-round。旧稿不作为新首读输入，只有一个尝试可成为该K的正式提交。不要覆盖原输入、稿件或原packet。AR_RUN始终指实际接续尝试目录，不凭K编号猜路径。旧首读仅代表当时的旧方法，续接后重新核新方法，不能倒算旧首读读过新版。这里不要求重做已提交的131篇；已存在的130篇复读队列按程序顺序处理。
 
-接手时生产库应已提交 K0。按实际返回接续：
+## 准备当前一项
 
-| 状态 | Main 的下一步 |
-|---|---|
-| `last_round = 0`、`completed_articles = 0` | 从第一篇正式文章开始 |
-| `last_round > 0`、`completed_articles < 2000` | 先核对已有轮目录，再从当前断点接续 |
-| `completed_articles >= 2000` | 保存快照、导出并报告本次范围完成 |
-| 数据库缺失或 `last_round = -1` | 核对是否使用了完整包和正确生产路径；从空库建立 K0 的步骤见 `research/A_rolling/START_WORK.md` |
-
-K0 地基与历史晋升已完成。14 篇预调查原件不计入正式队列。复读独立计工作量，不重复增加正式文章数。
-
-生产数据库固定为 `research/A_rolling/state/knowledge.sqlite`。`research/A_rolling/validation/knowledge.sqlite` 和 `validation/rounds/` 保存隔离验证成果，不作为本次生产起点，也不计入正式完成数。历史导入观点的数量同样不代表正式文章进度。
-
-## 2. 准备当前正式文章
-
-当 `completed_articles < 2000` 时，计算下一知识轮的目录。K 序号包含文章轮和综合轮，因此单独使用文章计数判断目标是否完成。
+只在coverage未完成、且已处理当前未完成目录之后准备下一项：
 
 ```sh
 AR_SEQ="$(python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status | python3 -c 'import json,sys; print(json.load(sys.stdin)["last_round"] + 1)')"
 AR_RUN="$AR_DIR/state/rounds/$(printf 'K%06d' "$AR_SEQ")"
 ```
 
-若该目录已存在，先按下方“断点接续”处理。只有新轮目录尚未建立时执行：
+若目录已存在，先按上节恢复，不能覆盖。新目录才执行：
 
 ```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" prepare-round --out "$AR_RUN"
+```
+
+prepare-round优先取待复读，之后按原件顺序取下一未完成新篇，不能跳过。若返回done=true，不再生成packet，转到最终保存。现有基线总共还需处理130篇复读和2089篇新篇，复读不重复增加正式篇数。
+
+## 两席实际研究
+
+Research入口：
+
+```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
   --repo "$AR_REPO" --run "$AR_RUN" --role research --stage formal \
   --out "$AR_RUN/packets/research"
 ```
 
-`prepare-round` 优先选定复读计划中尚未回读的文章，计划结束后选择下一篇未正式提交的文章，并准备完整原文、当前分类、现行观点、语义导航与已发布对象索引。`--thread` 仅可指定队列中的同一篇，不能用于跳过前面的文章。
+新Research先分段读first_read.md，完整读原串和全部评论，只查原件形成独立判断，写research.first.md后返回。Main保留首读及哈希，再续派同一席读context.md，对照当前知识、搜反证、形成research.md与必要草稿。真实支持什么就写什么，不强造Claim、阈值或行动。research.md保留Main创建的检查点前缀，完成时移除in-progress并只在末行保留一个complete标记。packet目录只读。
 
-文章与复读两席均按 prompts/main_orchestrator.md，先分段读本席 first_read.md、用全库原件独立研究，首读落盘并返回，最后同席续派读 context.md、独立查证。保留两次交付与查询日志。Research 的最后一次续派将 `$AR_RUN/packets/research/context.md` 展开成实际绝对路径传入。要求读取 packet 和完整输入，写入本轮 `research.md` 及必要的 `drafts/`。原生工具的名称和参数依宿主签名填写；本包的 Python 命令负责数据节点。
-
-## 3. Research 完成后派发 Review
-
-确认 Research 已完成交付，再生成 Review packet：
+Research完整交付、退出写入后，Main生成Review入口：
 
 ```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
@@ -87,13 +69,9 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
   --out "$AR_RUN/packets/review"
 ```
 
-新建 Review 会话，同样使用 `fork_turns=none`，独立首读使用 `$AR_RUN/packets/review/first_read.md`。续派时才读 `$AR_RUN/packets/review/context.md`。先独立搜证并写下判断，随后才打开 Research 稿。其交付为 `review.md`、`decision.json`，以及增量中实际引用的论文文件；论文可以采用已经完成的 `drafts/`，也可以定稿到 `reports/`。
+新Review先读first_read.md，独立原读和搜原件，写review.first.md返回。续派后读context.md，先形成自己的知识对照，再看Research稿。Review双向检查遗漏和越界，亲读关键原文及报告，写review.md、decision.json和最终论文。所有新增语义的处置必须对应真实结构化产物，格式见DATA_TOOLS.md。不能将“降级错误”变成“必须晋升”，也不能以0 Claim作为默认结果。
 
-Review packet 要求非空 `research.md` 已存在。packet 中列出 Research 稿的路径和哈希，不内联其正文；具体阅读次序由角色任务执行。每个节点的原生会话标识、packet 位置和实际完成状态应随运行记录保存。
-
-## 4. 提交，再开始下一轮
-
-Review 已完成实质复核与定稿，两席交付齐全，Main 已核对实际交付且无待交 Review 裁决的分歧时自行执行：
+Main亲读原串、两份首读、关键支持和反证、最终论文与decision，核对覆盖和落库对应。存在实质分歧就交Review查证裁决，Main不代写其结论。复核完成且无未决分歧时自行提交，不等待外层审批：
 
 ```sh
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" round-commit --run "$AR_RUN"
@@ -101,29 +79,17 @@ cat "$AR_RUN/receipt.json"
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 ```
 
-核对本轮收据、知识轮次及 `completed_articles`。达到授权数量即停。还有授权余量时回到第 2 节，重新计算序号、生成下一篇输入和 packet。相同已提交内容的重复提交会返回原收据；已提交成果有变化时，应保留原轮并在后续研究中修订知识。
+按收据读取实际Claim/报告版本、observation_ids或observation_refs、语义与类别查询，确认研究内容真实可检索。只有本轮完成，下一项才能读取新知识。结构校验不证明推断正确，必须有两席实质判断。
 
-遇到具体输入、引用或工具错误，按错误所指对象修复并完成相关复核，再提交同一轮。尚未提交的文章保持当前任务，不能跳过后继续消耗队列。
+## 专题与覆盖检查
 
-## 5. 在实质问题出现时插入专题综合
+有明确跨篇问题时可以用 `prepare-round --question ... --reports ID@版本 ...` 插入综合，使用synthesis packet及同样的两席流程。选定报告是入口，继续检索未引用原文、未分类语义、相反和未知结果，不只拼接旧摘要。综合不增加文章数，不为产量定期强凑综合。
 
-当交接提出明确的跨论文研究问题时，查询并选定具体报告版本，用 `prepare-round --question ... --reports ...` 准备综合轮。两席依次使用 `--stage synthesis` 的 packet，完成研究、复核和 `round-commit`，随后回到文章队列。命令和材料要求见 `research/A_rolling/START_WORK.md`。
+完整过程和未进入主论点的有用事实均须留可回查入口，正文/评论来源不能混合人物。A保留B可重新测量的人物、项目、阶段、先后、原值/单位和证据性质，但不预设全部统计字段，不启动B。
 
-综合轮消耗一个 K 序号，但不增加 `completed_articles`。不要以固定轮数、固定比例或只有宽泛主题的任务代替具体研究问题。
+## 保存与完成
 
-## 6. 断点接续与保存
-
-| 当前实际状态 | 接续位置 |
-|---|---|
-| 轮次已提交 | 以数据库和收据为准进入下一轮 |
-| 输入已准备，两席尚未完成 | 在当前轮目录继续对应节点 |
-| Research 已完成，`research.md` 齐全 | 生成当前路径的 Review packet，启动新 Review 会话 |
-| Review 已完成，复核稿、增量和引用论文齐全 | Main 核对交付，无未决分歧时自行执行本轮 `round-commit`，不等外层审批 |
-| 节点中断或文件仍在写入 | 让相应角色根据已保存文件完成当前交付 |
-
-保留未提交轮目录及宿主节点记录。搬迁包、改变数据库路径或准备新的输入后，重新生成下一次派发所用 packet；已完成节点的原 packet 留作真实运行证据。
-
-每次提交后保存进度；定期、会话结束以及达到目标时，建立在线快照和阅读导出：
+每轮提交保存真实进度，定期、会话结束及全量完成时执行：
 
 ```sh
 AR_STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -134,4 +100,6 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status > "$AR_SAVE/status.json"
 python3 "$AR_DIR/knowledge.py" --db "$AR_DB" export --out "$AR_DIR/export/$AR_STAMP"
 ```
 
-`backup` 通过 SQLite 在线备份生成一致快照，包含已提交的 WAL 内容，并拒绝覆盖已有文件。相同时间戳已使用时另选新的保存目录。最终交接写明正式完成文章数、最后知识轮、快照与导出路径、尚在进行的节点及后续入口。仓库自身有版本保存约定时，一并保存这些真实资产。
+不覆盖已有快照。同一写库者顺序提交；遇到输入、引用或工具错误修对应节点，不能跳篇或用空增量冲进度。宿主额度或上下文中断就保留当前节点、会话记录、已完成覆盖和剩余数量，下一会话接续，不能把中断称全库完成。
+
+全量结束须报告coverage、最后K、实际提交尝试、快照和导出位置及仍未解决的研究边界。全量阅读完成不等于所有问题已识别因果，也不自动授权启动B。

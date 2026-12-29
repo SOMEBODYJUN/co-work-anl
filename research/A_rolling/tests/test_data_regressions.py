@@ -85,6 +85,13 @@ class StorageRegressionTests(unittest.TestCase):
                     body = prefix + "\nSYNTHETIC STORAGE FIXTURE BODY\n"
                 body += "\n<!-- research-complete -->\n"
             (path/name).write_text(body,encoding="utf-8")
+        # These are storage fixtures; their default keeps synthetic records open.
+        if k.load(path/"input.json").get("kind")!="pilot" and isinstance(decision,dict) and "promotion_audit" not in decision:
+            decision=dict(decision,promotion_audit=[{
+                "semantic_ids":[x["id"]],"disposition":"keep_semantic",
+                "rationale":"Synthetic storage fixture only",
+                "evidence":x.get("source_blocks") or ["T-0#text:0001"]
+            } for x in decision.get("semantic_records",[]) if isinstance(x.get("id"),str) and x["id"]])
         k.save(path/"decision.json",decision)
         for name,body in (files or {}).items():
             f=path/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(body,encoding="utf-8")
@@ -156,8 +163,8 @@ class StorageRegressionTests(unittest.TestCase):
         inp=k.load(path/"input.json")
         self.assertEqual((inp["kind"],inp["revisit_of"],inp["thread"]),("revisit",1,"T-1"))
         self.assertIn("T-1",(path/"input/thread.md").read_text())
-        self.write(path,{"semantic_records":[{"id":"e","kind":"test","text":"example"}],
-                         "promotion_audit":[{"semantic_ids":["e"],"categories":[self.cat]}]})
+        self.write(path,{"semantic_records":[{"id":"e","kind":"test","text":"example","source_blocks":["T-0#text:0001"]}],
+                         "promotion_audit":[{"semantic_ids":["e"],"categories":[self.cat],"disposition":"keep_semantic","rationale":"Synthetic revisit fixture","evidence":["T-0#text:0001"]}]})
         receipt=k.commit(self.c,path)
         self.assertEqual(receipt,k.commit(self.c,path))
         self.assertEqual(receipt["revisit_of"],1)
@@ -187,8 +194,8 @@ class StorageRegressionTests(unittest.TestCase):
     def test_semantic_index_includes_pilot_and_unclassified_and_counts_actual_status(self):
         self.pilot([{"id":"a","text":"alpha","kind":"k","status":"open"}])
         path=self.prepared()
-        self.write(path,{"semantic_records":[{"id":"b","text":"alpha beta","kind":"k","status":"reviewed","categories":[self.cat]},
-                                             {"id":"c","text":"alpha","kind":"k"}]})
+        self.write(path,{"semantic_records":[{"id":"b","text":"alpha beta","kind":"k","status":"reviewed","categories":[self.cat],"source_blocks":["T-0#text:0001"]},
+                                             {"id":"c","text":"alpha","kind":"k","source_blocks":["T-0#text:0001"]}]})
         k.commit(self.c,path)
         status=k.status(self.c)
         self.assertEqual((status["semantic_open"],status["semantic_after_pilot"]),(1,2))
@@ -373,10 +380,10 @@ class StorageRegressionTests(unittest.TestCase):
         for field,value in (("source_blocks","not-a-block"),("categories","@missing"),("claims","C-missing"),("reports","R-missing@1")):
             with self.subTest(field=field):
                 self.assert_rejected(following,{"semantic_records":[{"id":"bad","kind":"fixture","text":"Fixture",field:[value]}]})
-        self.write(following,{"semantic_records":[{"id":"same-record","kind":"second","text":"Second synthetic record",**extra}]})
+        self.write(following,{"semantic_records":[{"id":"same-record","kind":"second","text":"Second synthetic record","source_blocks":["T-0#text:0001"],**extra}]})
         k.commit(self.c,following)
         with self.assertRaisesRegex(ValueError,"--seq"):k.semantic_detail(self.c,"same-record")
-        self.assertEqual(k.semantic_detail(self.c,"same-record",2)["data"],extra)
+        self.assertEqual(k.semantic_detail(self.c,"same-record",2)["data"],dict(extra,source_blocks=["T-0#text:0001"]))
         out=self.root/"export";k.export(self.c,out)
         self.assertIn("Independent synthetic observation",(out/"OBSERVATIONS.md").read_text())
         self.assertIn("保留未知自然语义",(out/"SEMANTIC.md").read_text())
@@ -529,7 +536,7 @@ class StorageRegressionTests(unittest.TestCase):
         cat=pilot_receipt["categories"][0]
         path=self.root/"cli-round"
         cli("prepare-round","--out",path)
-        self.write(path,{"reports":[{"ref":"@r","body":QUALITY_REPORT.replace("[src:T-0#text:0001]","CLI fixture [src:T-0#text:0001]")}],"claims":[{"ref":"@c","summary":"Synthetic condition makes the stated outcome more likely","report":"@r","categories":[cat],"quality":QUALITY}],"observations":[{"text":"CLI observation [src:T-0#text:0001]","categories":[cat],"claims":["@c"]}],"semantic_records":[{"id":"cli-open","kind":"fixture","text":"CLI open fact","categories":[cat]}],"handoff":"Fixture"})
+        self.write(path,{"reports":[{"ref":"@r","body":QUALITY_REPORT.replace("[src:T-0#text:0001]","CLI fixture [src:T-0#text:0001]")}],"claims":[{"ref":"@c","summary":"Synthetic condition makes the stated outcome more likely","report":"@r","categories":[cat],"quality":QUALITY}],"observations":[{"text":"CLI observation [src:T-0#text:0001]","categories":[cat],"claims":["@c"]}],"semantic_records":[{"id":"cli-open","kind":"fixture","text":"CLI open fact","categories":[cat],"source_blocks":["T-0#text:0001"]}],"handoff":"Fixture"})
         receipt=cli("round-commit","--run",path)
         for args in (("status",),("categories",),("thread","T-0"),("block","T-0#text:0001"),("legacy","A01:OLD:1"),("claim",receipt["aliases"]["@c"]),("report",receipt["aliases"]["@r"]+"@1"),("trace",receipt["aliases"]["@r"]+"@1"),("observation",1),("semantic","cli-open","--seq",1),("round",1)):
             with self.subTest(command=args):cli(*args)

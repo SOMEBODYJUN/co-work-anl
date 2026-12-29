@@ -336,6 +336,7 @@ def status(c):
         "claim_promotion_seq":meta(c,"claim_promotion_seq"),
         "last_round":latest(c),
         "reading_progress":reading_progress(c),
+        "coverage":article_coverage(c),
         "completed_articles":c.execute("SELECT count(*) FROM rounds WHERE kind='article'").fetchone()[0],
         "origin":meta(c,"origin"),"missing_legacy_files":meta(c,"missing_legacy_files")}
 def thread_markdown(tid,parts):
@@ -430,21 +431,30 @@ def round_data(c,seq):
     require(row,"No such round")
     for k in ("input","artifacts","changes","handoff"):row[k]=json.loads(row[k])
     return row
-def next_article(c):
-    # Pilot samples are already read, reviewed and folded into K0. They remain
-    # source rows for provenance, but must not re-enter the formal queue.
-    pilot_ids=[]
+def article_coverage(c):
+    """Count actual source IDs once; do not stop an all-corpus run at 2,000."""
+    articles=[x["id"] for x in records(c,"SELECT id FROM sources WHERE kind='article' ORDER BY ordinal,id")]
+    source_ids=set(articles)
+    pilot_ids=set()
     for row in records(c,"SELECT input FROM rounds WHERE kind='pilot' ORDER BY seq"):
         payload=json.loads(row["input"])
         for sample in payload.get("threads",[]):
             if isinstance(sample,dict) and isinstance(sample.get("id"),str):
-                pilot_ids.append(sample["id"])
-    excluded={row["thread"] for row in records(c,"SELECT thread FROM rounds WHERE kind='article'") if row["thread"]}
-    excluded.update(pilot_ids)
-    if excluded:
-        marks=",".join("?" for _ in excluded)
-        return one(c,f"SELECT s.id FROM sources s WHERE s.kind='article' AND s.id NOT IN ({marks}) ORDER BY s.ordinal,s.id LIMIT 1",tuple(sorted(excluded)))
-    return one(c,"SELECT s.id FROM sources s WHERE s.kind='article' ORDER BY s.ordinal,s.id LIMIT 1")
+                pilot_ids.add(sample["id"])
+    completed={x["thread"] for x in records(c,"SELECT thread FROM rounds WHERE kind='article'") if x["thread"]}
+    covered=source_ids & (pilot_ids | completed)
+    pending=[tid for tid in articles if tid not in covered]
+    revisits=reading_progress(c)["remaining_revisits"]
+    return {"total_articles":len(articles),"pilot_articles":len(source_ids & pilot_ids),
+            "formal_articles":len(source_ids & completed),"covered_articles":len(covered),
+            "remaining_articles":len(pending),"next_article":pending[0] if pending else None,
+            "remaining_revisits":revisits,"done":not pending and not revisits}
+
+def next_article(c):
+    # A Python set avoids SQLite's platform-dependent bound-variable limit
+    # once more than 999 articles have been completed.
+    tid=article_coverage(c)["next_article"]
+    return {"id":tid} if tid is not None else None
 
 def write_k0_semantic_snapshot(c,out):
     """Write the reviewed K0 semantic baseline for the first formal packet."""
@@ -965,8 +975,6 @@ def read_artifacts(folder):
 
 def validate_formal_research_marker(text):
     """Formal rounds must have one terminal marker and no open checkpoint."""
-    require(not re.search(r"\\n#{1,6}\s", text),
-            "Research contains literal escaped newlines before headings")
     if "<!-- research-in-progress -->" in text:
         require(bool(re.search(r"(?m)^<!-- research-in-progress -->\s*$", text)),
                 "Research in-progress marker must occupy its own line")
@@ -978,6 +986,77 @@ def validate_formal_research_marker(text):
             "Research complete marker must occupy its own terminal line")
     require(complete_text.endswith("<!-- research-complete -->"),
             "Research complete marker must be the final line")
+
+def validate_formal_dispositions(c,decision):
+    """Check output correspondence, never whether an inference is convincing."""
+    audit=decision.get("promotion_audit")
+    require(isinstance(audit,list),"Every new formal round needs promotion_audit (use [] when no new semantic records)")
+    semantic=decision.get("semantic_records",[])
+    semantic_ids=[x.get("id") for x in semantic]
+    require(all(isinstance(x,str) and x for x in semantic_ids),"Each semantic record needs a non-empty id")
+    require(len(semantic_ids)==len(set(semantic_ids)),"Repeated semantic record id")
+    required=set(semantic_ids)
+    seen=set()
+    claim_items=decision.get("claims",[])
+    require(all(isinstance(x.get("ref"),str) and x["ref"] for x in claim_items),"Each claim change needs a non-empty ref")
+    claims={x["ref"]:x for x in claim_items}
+    observations=decision.get("observations",[])
+    observation_refs={}
+    other_refs={x["ref"] for name in ("categories","reports","claims") for x in decision.get(name,[]) if isinstance(x.get("ref"),str)}
+    for index,item in enumerate(observations):
+        ref=item.get("ref")
+        if ref is not None:
+            require(isinstance(ref,str) and LOCAL_REF.fullmatch(ref),"Observation ref must be a local @alias")
+            require(ref not in observation_refs and ref not in other_refs,"Repeated observation ref: "+str(ref))
+            observation_refs[ref]=index
+    for item in audit:
+        require(isinstance(item,dict),"promotion_audit entries must be objects")
+        ids=item.get("semantic_ids")
+        require(isinstance(ids,list) and ids and all(isinstance(x,str) and x for x in ids),"Each promotion audit entry needs semantic_ids")
+        require(len(ids)==len(set(ids)) and not seen.intersection(ids),"Each semantic record must have one promotion disposition")
+        seen.update(ids)
+        disposition=item.get("disposition")
+        require(disposition in {"new_claim","revise_claim","observation","keep_semantic","duplicate"},"Unknown promotion disposition")
+        require(isinstance(item.get("rationale"),str) and item["rationale"].strip(),"Promotion audit rationale is required")
+        evidence_items=item.get("evidence")
+        require(isinstance(evidence_items,list) and evidence_items and
+                all(isinstance(e,str) and e.strip() for e in evidence_items),
+                "Promotion audit evidence must contain nonempty strings")
+        for text in evidence_items:
+            for ref in SRC_TOKEN.findall(text):
+                require(one(c,"SELECT id FROM blocks WHERE id=?",(ref,)),"Unknown audit source block: "+ref)
+            for ref in REP_TOKEN.findall(text):
+                if ref.startswith("@"):
+                    require(ref in {r.get("ref") for r in decision.get("reports",[])},"Unknown audit report alias: "+ref)
+                else:version(c,"reports",ref)
+        if disposition in {"new_claim","revise_claim"}:
+            refs=reference_list(item.get("claim_refs",[]),"Promotion audit claim_refs")
+            require(refs,"Claim disposition needs claim_refs pointing to actual claims in this decision")
+            for ref in refs:
+                require(ref in claims,"Promotion audit claim_refs must point to this round's claims: "+ref)
+                if disposition=="new_claim":
+                    require(ref.startswith("@"),"new_claim must point to a new local claim ref")
+                else:
+                    require(not ref.startswith("@") and head(c,"claims",ref),"revise_claim must point to an existing claim updated in this round")
+        elif disposition=="observation":
+            require(("observation_refs" in item) != ("observation_indices" in item),
+                    "Observation disposition needs exactly one of observation_refs or zero-based observation_indices")
+            if "observation_refs" in item:
+                refs=reference_list(item["observation_refs"],"Promotion audit observation_refs")
+                require(refs and all(ref in observation_refs for ref in refs),"Observation disposition must point to actual observations in this decision")
+            else:
+                indices=item["observation_indices"]
+                require(isinstance(indices,list) and indices and all(type(i) is int and 0<=i<len(observations) for i in indices),
+                        "observation_indices must be nonempty zero-based integer positions in this decision")
+        elif disposition=="duplicate":
+            targets=reference_list(item.get("duplicate_of",[]),"Promotion audit duplicate_of")
+            require(targets,"Duplicate disposition needs existing semantic targets in seq:record_id form")
+            for target in targets:
+                seq,sep,rid=target.partition(":")
+                require(sep and seq.isdigit() and len(seq)<=19 and 0<=int(seq)<=latest(c) and rid and
+                        one(c,"SELECT 1 FROM semantic_records WHERE seq=? AND record_id=?",(int(seq),rid)),
+                        "Unknown duplicate semantic target: "+target)
+    require(seen==required,"Promotion audit must cover every new semantic record exactly once; no missing or unknown IDs")
 
 def commit(c,folder,pilot=False):
     folder=Path(folder).resolve();inp=load(folder/"input.json")
@@ -993,11 +1072,21 @@ def commit(c,folder,pilot=False):
         require(type(inp.get("seq")) is int and inp["base"]>=0 and inp["seq"]==inp["base"]+1,"Formal seq must equal base + 1")
         seq=inp["seq"]
     artifacts=read_artifacts(folder)
+    decision=json.loads(artifacts["decision.json"])
+    require(isinstance(decision,dict),"decision.json must contain an object")
+    digest=sha(json.dumps({"input":inp,"artifacts":artifacts},sort_keys=True,ensure_ascii=False).encode())
+    # Committed history remains replayable under its original contract. The
+    # transaction below repeats this check for racing first-time callers.
+    prior=one(c,"SELECT digest,changes FROM rounds WHERE seq=?",(seq,))
+    if prior:
+        require(prior["digest"]==digest,"This round already exists with different artifacts; retain it")
+        receipt=json.loads(prior["changes"])
+        save(folder/"receipt.json",receipt)
+        return receipt
     if not pilot:
         validate_research_checkpoint_prefix(folder)
         validate_research_immutable_after_review(folder)
         validate_formal_research_marker(artifacts["research.md"])
-    decision=json.loads(artifacts["decision.json"])
     # A decision belongs to the prepared round.  Older agents occasionally
     # copied promotion metadata into an article decision, which made the
     # durable artifact look like a different phase even though the DB input
@@ -1008,14 +1097,16 @@ def commit(c,folder,pilot=False):
                 "decision.json kind must match input.json kind")
     declared_phase=decision.get("phase")
     if declared_phase is not None:
-        expected_phase=inp.get("phase") or ("claim_promotion" if inp.get("kind")=="promotion" else "formal")
+        expected_phase=inp.get("phase") or ("claim_promotion" if inp.get("kind")=="promotion" else
+                                           "pilot" if pilot else "formal")
         require(declared_phase==expected_phase,
                 "decision.json phase must match the prepared round")
     for field in ("categories","reports","claims","observations","semantic_records","relations"):
         values=decision.get(field,[])
         require(isinstance(values,list) and all(isinstance(x,dict) for x in values),field+" must be an array of objects")
-    production_scale=c.execute("SELECT count(*) FROM sources WHERE kind='article'").fetchone()[0] >= 1000
-    if not pilot and (inp.get("kind")=="promotion" or (inp.get("promotion_audit_required") and production_scale)):
+    if not pilot and inp.get("kind") in {"article","revisit","synthesis"}:
+        validate_formal_dispositions(c,decision)
+    if not pilot and inp.get("kind")=="promotion":
         audit=decision.get("promotion_audit")
         require(isinstance(audit,list),"Every formal round needs promotion_audit, including an explicit empty audit")
         allowed={"new_claim","revise_claim","observation","keep_semantic","duplicate"}
@@ -1024,7 +1115,7 @@ def commit(c,folder,pilot=False):
             require(isinstance(item,dict),"promotion_audit entries must be objects")
             ids=item.get("semantic_ids",[])
             require(isinstance(ids,list) and ids and all(isinstance(x,str) and x for x in ids),"Each promotion audit entry needs semantic_ids")
-            require(not seen.intersection(ids),"Each semantic record must have one promotion disposition")
+            require(len(ids)==len(set(ids)) and not seen.intersection(ids),"Each semantic record must have one promotion disposition")
             seen.update(ids)
             require(item.get("disposition") in allowed,"Unknown promotion disposition")
             require(isinstance(item.get("rationale"),str) and item["rationale"].strip(),"Promotion audit rationale is required")
@@ -1034,7 +1125,6 @@ def commit(c,folder,pilot=False):
             scope=load(Path(folder)/"input/semantic_records.json")["records"]
             required={f"{x['seq']}:{x['record_id']}" for x in scope}
             require(seen==required,"Promotion audit must cover every scoped semantic record exactly once")
-    digest=sha(json.dumps({"input":inp,"artifacts":artifacts},sort_keys=True,ensure_ascii=False).encode())
     aliases={}
     cats=decision.get("categories",[])
     if pilot:
@@ -1054,7 +1144,7 @@ def commit(c,folder,pilot=False):
         require(isinstance(x.get("id"),str) and x["id"],"Each semantic record needs a non-empty id")
         require(x["id"] not in semantic_ids,"Repeated semantic record id: "+x["id"]);semantic_ids.add(x["id"])
         require(isinstance(x.get("kind"),str) and x["kind"],"Each semantic record needs a non-empty kind")
-        require(isinstance(x.get("text"),str),"Each semantic record needs text")
+        require(isinstance(x.get("text"),str) and x["text"].strip(),"Each semantic record needs nonempty text")
     changes={"seq":seq,"kind":inp["kind"],"aliases":aliases,"categories":[],"reports":[],"claims":[],"observations":len(obs),"promotion_audit":decision.get("promotion_audit",[])}
     with c:
         c.execute("BEGIN IMMEDIATE")
@@ -1081,6 +1171,7 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
                     "Revisit does not match the original article in the active reading plan")
             changes["revisit_of"]=original["seq"]
         elif inp["kind"]=="article":
+            require(reading_progress(c)["next_revisit"] is None,"Finish the active revisit queue before submitting a new article")
             next_row=next_article(c)
             require(next_row is not None,"All queued threads have already been committed")
             require(inp.get("thread")==next_row["id"],"Use next uncommitted article in queue: "+next_row["id"])
@@ -1114,6 +1205,7 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             v=old["version"]+1 if old else 1
             title=x.get("title",old["title"] if old else rid);body=artifacts[artifact_name(folder,x["file"])] if "file" in x else x["body"]
             require(isinstance(title,str) and isinstance(body,str),"Report title and body must be strings")
+            require(body.strip(),"Report body must be nonempty")
             # Resolve local report references.
             # Resolve [report:@alias] to their version 1; existing report dependencies use exact version.
             body=resolve_report_citations(body,aliases,report_ids)
@@ -1126,7 +1218,7 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             title=x.get("title",old["title"] if old else cid)
             summary=x.get("summary",old["summary"] if old else "")
             require(isinstance(title,str) and isinstance(summary,str),"Claim title and summary must be strings")
-            require(old or summary.strip(),"New claim needs a non-empty summary: "+cid)
+            require(summary.strip(),"Claim needs a non-empty summary: "+cid)
             if "report" in x:rr=version(c,"reports",resolve_version_ref(x["report"],aliases))
             elif old:rr=version(c,"reports",f"{old['report_id']}@{old['report_version']}")
             else:raise ValueError("New claim needs a report: "+cid)
@@ -1137,9 +1229,13 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
             for cat in reference_list(cc if cc is not None else [],"Claim categories"):
                 c.execute("INSERT INTO claim_categories VALUES(?,?,?)",(cid,v,resolve(cat,aliases)))
             changes["claims"].append(f"{cid}@{v}")
+        changes["observation_ids"]=[]
+        changes["observation_refs"]={}
         for x in obs:
-            require(isinstance(x.get("text"),str),"Observation needs text")
+            require(isinstance(x.get("text"),str) and x["text"].strip(),"Observation needs nonempty text")
             oid=c.execute("INSERT INTO observations(seq,text) VALUES(?,?)",(seq,x["text"])).lastrowid
+            changes["observation_ids"].append(oid)
+            if x.get("ref") is not None:changes["observation_refs"][x["ref"]]=oid
             evidence(c,"observation",oid,1,x["text"])
             for cat in reference_list(x.get("categories",[]),"Observation categories"):c.execute("INSERT INTO observation_categories VALUES(?,?)",(oid,resolve(cat,aliases)))
             for ref in reference_list(x.get("claims",[]),"Observation claims"):
@@ -1157,9 +1253,16 @@ def commit_new(c,folder,inp,artifacts,decision,seq,pilot,cats,reps,claims,obs,se
                 reviewed=[a["categories"] for a in changes["promotion_audit"]
                           if a.get("semantic_ids")==[rid] and a.get("categories")]
                 if len(reviewed)==1:payload["categories"]=reviewed[0]
+            links=semantic_references(c,seq,x["text"],payload,aliases)
+            if not pilot:
+                urls=payload.get("evidence_urls",[])
+                require(isinstance(urls,list) and all(isinstance(url,str) and re.fullmatch(r"https?://[^\s]+",url) for url in urls),
+                        "Semantic evidence_urls must be an array of HTTP(S) URLs")
+                require(any(link[0] in {"source","report","claim"} for link in links) or urls,
+                        "New semantic record needs a source/report/claim anchor or explicit evidence_urls")
             c.execute("INSERT INTO semantic_records VALUES(?,?,?,?,?)",
                       (seq,rid,x["kind"],x["text"],json.dumps(payload,ensure_ascii=False)))
-            write_semantic_links(c,seq,rid,semantic_references(c,seq,x["text"],payload,aliases))
+            write_semantic_links(c,seq,rid,links)
         changes["semantic_records"]=[x["id"] for x in semantic]
         for x in decision.get("relations",[]) if not pilot else []:
             a=resolve(x["from"],aliases);b=resolve(x["to"],aliases)

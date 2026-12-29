@@ -82,6 +82,11 @@ class TestPacket(unittest.TestCase):
             research += "\n<!-- research-complete -->\n"
         (run / "research.md").write_text(research, encoding="utf-8")
         (run / "review.md").write_text("Synthetic review fixture only", encoding="utf-8")
+        if k.load(run / "input.json").get("kind") != "pilot" and "promotion_audit" not in decision:
+            decision=dict(decision,promotion_audit=[{
+                "semantic_ids":[x["id"]],"disposition":"keep_semantic",
+                "rationale":"Synthetic packet fixture only","evidence":["TEST-A#text:0001"]
+            } for x in decision.get("semantic_records",[])])
         k.save(run / "decision.json", decision)
 
     def build(self, run, role="research", stage="pilot"):
@@ -133,13 +138,15 @@ class TestPacket(unittest.TestCase):
         self.assertEqual(len(k.load(formal / "input/report_manifest.json")["current"]), 1)
         self.assertTrue(k.load(formal / "input/claim_history.json")["claims"])
         packet_result, context = self.build(formal, stage="formal")
+        self.assertEqual(packet_result['phase'],'formal')
+        self.assertIn('phase: formal',context)
         self.assertNotIn("Synthetic previous handoff", context)
         self.assertNotIn(str(formal / "input/previous/research.md"), context)
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
-        self.assertIn("必须在形成判断前打开并完整读取", context)
+        self.assertIn("首读判断已锁定后，续派再完整读取", context)
         self.assertIn("input/categories_index.json", context)
         self.assertIn("input/current_claims.json", context)
-        self.assertIn("明确判断本轮是修订、复用还是新增", context)
+        self.assertIn("对照独立判断，决定修订、复用或新增", context)
         self.assertIn("完整打开 input/categories_index.json", context)
         self.assertIn("禁止把交付写入", context)
         self.assertIn("Claim judgment transfer (mandatory shared contract)", context)
@@ -168,6 +175,8 @@ class TestPacket(unittest.TestCase):
         self.assertIn("Synthesis prompt overlay", context)
         self.assertIn("Synthetic comparison only", context)
         self.assertIn(str(synthesis / "input/reports/001.md"), context)
+        self.assertIn('没有待通读的新文章或K0基线',context)
+        self.assertIn('read_ar report',context)
         self.run_packet_commands(context)
         self.write_artifacts(synthesis, {"handoff": "Synthetic synthesis only"})
         _, review_context = self.build(synthesis, "review", "synthesis")
@@ -193,6 +202,9 @@ class TestPacket(unittest.TestCase):
                 self.assertNotIn(secret,first)
             self.assertIn(str(run/"input/thread.md"),first)
             self.assertIn(str(run/(role+".first.md")),first)
+            original_lookup=first.split("## 本席实际查询入口",1)[1]
+            self.assertNotIn("read_ar report",original_lookup)
+            self.assertNotIn("read_ar categories",original_lookup)
             self.assertNotIn("EARLIER_OPINION",full)
             self.assertNotIn("ARCHIVE_INDEX",full)
             self.assertFalse(result["previous_sources"])
@@ -352,6 +364,16 @@ class TestPacket(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "final line"):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())
+
+    def test_quoted_source_escape_does_not_break_valid_completion_protocol(self):
+        run=self.prepare_pilot('literal-source-escape')
+        inputs=k.load(run/'input.json');inputs.update(kind='article',base=0)
+        k.save(run/'input.json',inputs)
+        text='# Research\nSource quotes `\\n# heading` literally.\n<!-- research-complete -->\n'
+        (run/'research.md').write_text(text,encoding='utf-8')
+        k.validate_formal_research_marker(text)
+        result,_=self.build(run,'review','formal')
+        self.assertEqual(result['phase'],'formal')
 
     def test_transfer_context_accepts_fullwidth_colon_and_quoted_keys(self):
         run = self.prepare_pilot("formal-transfer-fullwidth-quoted")

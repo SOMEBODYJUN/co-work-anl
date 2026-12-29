@@ -2,7 +2,7 @@
 
 以一篇文章及全部已采集评论为研究单元，逐篇继承已提交知识。Main 使用宿主原生图编排，依次派发全新 Research 和 Review 会话，再将复核后的增量持久化。研究过程中可以插入有具体问题和报告版本的专题综合。
 
-**正式启动统一使用包根目录 [RUN_A.md](../../RUN_A.md)。** 先查询 `state/knowledge.sqlite`，已有 K0 时直接正式研究。本次目标为 2000 篇，进度以 `status.completed_articles` 为准。
+**正式启动统一使用包根目录 [RUN_A.md](../../RUN_A.md)。** 先查询 `state/knowledge.sqlite`，已有 K0 时直接正式研究。本地全量运行按`status.coverage.done`判断结束，新篇和待复读都须耗尽，旧2000篇上限不适用。
 
 ## 操作入口
 
@@ -19,7 +19,7 @@
 | [context/RESEARCH_GUIDE.md](context/RESEARCH_GUIDE.md) | 每个全新研究会话的首读指南 |
 | [context/ARCHIVE_INDEX.md](context/ARCHIVE_INDEX.md) | 包内完整历史认知原文及按需阅读映射 |
 
-`knowledge.py` 和 `schema.sql` 使用 Python 3.10+ 标准库完成材料导入、查询、轮次准备、事务提交、快照及导出。`packet.py` 确定性组装当前共同/角色提示词、认知入口、研究指南、输入与交接清单，并校验包内归档。各角色以新生成的 `packets/<role>/context.md` 为入口，按实际问题打开历史全文。
+`knowledge.py` 和 `schema.sql` 使用 Python 3.10+ 标准库完成材料导入、查询、轮次准备、事务提交、快照及导出。`packet.py` 确定性组装当前共同/角色提示词、认知入口、研究指南、输入与交接清单，并校验包内归档。文章两席先用新生成的`packets/<role>/first_read.md`独立原读，返回后续派读context.md对照知识。只回读现行知识指定版本及原件，不把历史稿件或审计作为本轮答案。
 
 K0 保存从逐篇预调查形成的分类词典、开放语义记录与交接。正式轮继续发展类别、观察、报告、观点及它们之间的关系。开放语义用 `semantic_records` 保存，支持按类别检索及按轮次回读完整记录。
 

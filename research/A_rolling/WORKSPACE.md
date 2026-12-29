@@ -37,12 +37,12 @@
 | `research/A_rolling/context/archives_manifest.json` | 历史归档的来源、大小和 SHA-256 |
 | `research/A_rolling/context/archives/` | 现存完整历史认知与实践原文 |
 
-`init --repo` 只用于另建新库时导入上述语料与旧研究。现有生产库从状态接续。旧研究保留原始标识、版本标签和记录，研究者可通过 legacy、claim、report 以及原文查询回读。历史归档中的旧目录和命令保留其原文含义；当前可用入口由归档索引和新 packet 给出。
+`init --repo` 只用于另建新库时导入上述语料与旧研究。现有生产库从状态接续。旧研究保留原始标识和版本。当前研究席按packet回读现行Claim/报告指定版本及原件；legacy和旧轮归档供维护追溯，不作为独立首读输入。历史归档中的旧目录和命令保留其原文含义；当前可用入口由归档索引和新 packet 给出。
 
 ## 搬迁与交接
 
 保留整包相对布局。Main 在目标位置重新设置 `AR_REPO`、`AR_DIR` 和 `AR_DB`，以显式数据库生成即将派发角色的 packet。新的 packet 从当前位置读取实际提示词、指南与输入，生成当前绝对路径。已完成节点的 packet 与 manifest 作为原始运行记录保留。
 
-提交后的上轮材料可以由准备工具从数据库归档恢复到新轮 `input/previous/`；检索和回读使用当前包的 `knowledge.py`。当前执行不需要外部脚本或其他历史工作目录。
+正式prepare-round只交已发布对象变化，不复制旧稿到input/previous。该目录仅用于历史预调查接续。检索与回读使用当前knowledge.py。当前执行不需要外部脚本或其他历史工作目录。
 
 定期及结束时运行 `backup --out` 保存一致快照，并保存 status、当前节点、实际轮目录和导出位置。仓库自身有版本管理约定时遵循其保存方式，记录真实完成状态。A 的活动任务入口为根 `RUN_A.md`，B 的暂停安排见 `WORKER_B_PAUSE.md`。

@@ -31,6 +31,13 @@ def write_run(path,decision,pilot=False,report_files=None):
                 body=prefix.replace("<!-- research-in-progress -->", "")+"\n"+body
             body += "\n<!-- research-complete -->\n"
         p.write_text(body,encoding="utf-8")
+    # These are storage fixtures; their default keeps synthetic records open.
+    if not pilot and isinstance(decision,dict) and "promotion_audit" not in decision:
+        decision=dict(decision,promotion_audit=[{
+            "semantic_ids":[x["id"]],"disposition":"keep_semantic",
+            "rationale":"Synthetic storage fixture only",
+            "evidence":x.get("source_blocks") or ["T-0#text:0001"]
+        } for x in decision.get("semantic_records",[]) if isinstance(x.get("id"),str) and x["id"]])
     k.save(path/"decision.json",decision)
     for name,text in (report_files or {}).items():
         p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding="utf-8")

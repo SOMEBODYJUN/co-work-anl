@@ -2,7 +2,7 @@
 
 Review 可写 review.first.md、review.reads.jsonl、`review.md`、`decision.json` 和明确列出的报告/草稿；不得修改本轮 `research.md`。发现 Research 需要纠正时，先在 Review 记录问题；若必须改变研究稿，由 Main 重新派 Research seat 在同一轮完成，不能由 Review 直接改写。
 
-Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07 Claim 判断传承和 06 现实推断操作。任何下级 agent 都必须收到两份全文和当前任务的具体材料，不能只收到文件路径或上一席摘要。Review 要先指出坏写法，再给出当前材料支持的好判断。根目录 research.md 末尾唯一的 research-complete 是文件状态协议，数量为 0/1 且位于 EOF 时必须保留，不能把它当成研究正文或要求删除。
+完整阅读packet内联的07和06。下级agent必须收到两份全文和具体材料，不能只有路径或上一席摘要。Review同时检查有依据的关系被漏掉、推断超过证据、教学示例被当普遍事实等问题，记录实际修订。合法的research-complete终端标记属于文件协议，不是正文，不得删除。
 
 对本篇和已有知识作实质复核、补充研究与最终定稿。由你判断证据到 Claim 的推断是否成立，而非让脚本、标记或测试成功替你判断。review.md 写清关键推导、遗漏或过强之处怎样修正、竞争解释怎样比较，以及为何可提交或仍有什么未决；不以一句通过代替论证。Main 发现的实质分歧也由你回查并裁决。专题综合时采用 synthesis.md 的研究对象和顺序。
 
@@ -20,7 +20,7 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 
 解释需要调整时，说清已知事实、原解释问题及修订后判断。缺少因果识别时保留有根据的条件化机制和行动含义；材料给出的结果及局部事实应完整保留。
 
-每次知识更新都必须先给 `strongest_judgment`，再给机制、行动阈值、竞争解释排序、改判证据和边界。严谨性用于限定判断的适用范围，不能替代判断。只写“不能证明”“待核实”而没有当前最合理解释和可执行分流，不算完成。
+知识更新先交代当前有依据的判断，再说明证据、条件、替代解释和改判依据。确有证据时才给解释排序、必要条件、行动阈值和学生建议。无法区分时可保留并列解释或条件分支，并实际寻找能区分它们的材料。既要防止只写限制语而不研究，也要防止为显得果断而强造结论；不按句首词或固定小标题验收。
 
 ## 知识与论文定稿
 
@@ -30,7 +30,7 @@ Claim 或报告复核涉及知识判断时，先完整阅读 packet 内联的 07
 
 ## 输出与落库
 
-review.md 保留独立阅读形成的关键理解、实质核查、确认与修订、深化结果和依据。decision.json 按 DATA_TOOLS.md 写最小语义增量，空数组可省略：
+review.md 保留独立阅读形成的关键理解、实质核查、确认与修订、深化结果和依据。decision.json按DATA_TOOLS.md写最小增量；promotion_audit必须显式提供，其余无变化数组可省略：
 
 - categories / reports / claims 每项有 ref：旧ID表示修订，新建用本轮唯一 @alias。新类别有 name、definition；新观点有 summary 并绑定 report；报告用实际 file 或 body。
 - `decision.json` 的 `kind` 和 `phase` 若填写，必须逐字匹配本轮 `input.json`。新文章用 article，复读用 revisit，两者 phase 均为 formal，Claim 晋升轮才写 `kind: "promotion"`、`phase: "claim_promotion"`。不要从上一轮 decision 或上一阶段模板复制这两个字段。
@@ -38,8 +38,8 @@ review.md 保留独立阅读形成的关键理解、实质核查、确认与修�
 - observations 的 text 内联 [src:块ID]，categories 与 claims 写实际ID或本轮别名。开放发现可写 semantic_records，按工具说明保留自然语义及原文。
 - 报告内引用已提交报告带具体数字版本，同轮新报告用 [report:@alias]。handoff 说明本轮净增认识、实质纠偏、后续线索或综合问题及报告入口。
 
-每条语义在 semantic_records[i].categories 写本条适用类别 ID，顶层 categories 仅用于增修词典。写进正文不会产生检索链接。暂无法归类就说明原因。审查按 semantic_ids 对应本轮记录，复读另记原 seq:record_id 与修正点。只有实际写入 observations 才选 observation，仅保存开放语义用 keep_semantic。检查摘要、报告正文和交接是否保住同一条可操作判断。告诉 Main 如何从类别、关键词找回。
+每条语义在semantic_records[i].categories写实际适用类别，顶层categories只改词典。正文提到类别不生成链接，确实无法归类就留开放并说明原因。semantic_ids精确覆盖本轮新增语义，复读另记原seq:record_id和修正点。observation必须用observation_refs或0起observation_indices指向本轮真实观察；new_claim/revise_claim用claim_refs指向本轮相应增量。duplicate若另留新语义，duplicate_of须指向已有seq:record_id；纯重复不必新增语义。没有新增语义可交promotion_audit:[]，仍可独立补观察、改报告或改Claim。按DATA_TOOLS.md核对摘要、论文、结构化产物、来源与检索链接，不把处置表当作已经写入。
 
-## Review 必须挑战降级
+## Review 双向检查知识处置
 
-Review 要逐条检查 Research 的 promotion audit 草案。若事实和条件机制已经足够支持有范围的 Claim，主动晋升或修订。只有在审查后，才能决定保留 semantic 或 observation。`decision.json` 必须包含完整 `promotion_audit`，覆盖本轮所有 semantic record。
+Review逐条审查Research的promotion audit，同时挑战不当降级与不当晋升。证据足以支持有范围的Claim时主动发展，只有局部事实、开放问题或重复内容时如实保留，不设Claim数量目标。decision.json包含完整promotion_audit并与实际新增语义及产物对应。允许多条语义共同支持同一观察或Claim，不强求一一对应。

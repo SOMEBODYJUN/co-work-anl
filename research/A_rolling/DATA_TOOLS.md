@@ -23,13 +23,15 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" status
 
 除 `packet` 可默认选择指定包内 `state/knowledge.sqlite` 外，其余命令均要求 `--db`。正式入口始终显式传入。`init` 创建新库；`pilot-commit` 和 `round-commit` 事务写入已有库。查询、prepare、export 和 backup 以只读方式连接源库，后几者把相应产物写入输出目录。
 
+正式提交使用的Review packet须输出到本轮标准`packets/review/`，提交程序从该目录的manifest.json核验Research稿未被Review改写。重派或搬迁时先完整归档旧包再生成，不覆盖历史清单；Research可另选版本输出路径。具体断点见RUN_A.md。
+
 ## 命令总览
 
 下表是接在 `python3 "$AR_DIR/knowledge.py" --db "$AR_DB"` 后的命令。
 
 | 命令与参数 | 用途与约定 |
 |---|---|
-| `status` | 来源数量、分类、开放记录、观点、报告版本、最后 K 序号和正式文章数 |
+| `status` | 来源、知识对象、最后K、正式文章数及coverage；全量停止以coverage.done为准，复读和新篇均耗尽才完成 |
 | `categories` | 现行分类词典及完整定义字段 |
 | `search [关键词] --scope 范围 --category 类别ID --limit 20 --offset 0` | 检索候选；关键词、类别与分页按需要填写 |
 | `claim ID` / `claim ID@版本` | 观点全文、所指报告版本、关联观察、关系及版本链 |
@@ -148,7 +150,7 @@ python3 "$AR_DIR/knowledge.py" --db "$AR_DB" packet \
 
 `pilot` 加载预调查角色；`formal` 加载正式角色；`synthesis` 在正式角色基础上额外加载 `synthesis.md`。共同提示词、认知入口和当前研究指南每次从指定包重新读取。原文、控制文件、上一轮交接和按需历史归档具有确切路径与哈希；小控制文件内联，大文件保持完整文件入口。
 
-Review 组装要求当前 `research.md` 已存在且非空。其 packet 只提供 Research 稿及草稿的路径、大小和哈希，供独立首读后打开。组装器只读文件和哈希，不调用模型、不执行语义研究，也不连接或提交数据库。搬迁包或切换数据库后重新生成即将派发的 packet。
+Review组装要求Research完整交付。packet延后提供研究稿及草稿路径、大小和哈希，首读不内联其正文。组装器不调用模型、不执行语义研究或写库；Review派发前会只读连接数据库核原文和已提交报告引用。搬迁包或切换数据库后重新生成即将派发的packet，原packet保留真实版本。
 
 ## 预调查增量与 K0
 
@@ -222,6 +224,7 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
   ],
   "observations": [
     {
+      "ref": "@fact",
       "text": "具体事实、观察或推断 [src:SOURCE_ID#text:0001]",
       "categories": ["@newcat"],
       "claims": ["@claim"]
@@ -235,6 +238,14 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
       "categories": ["@newcat"],
       "reports": ["@paper"],
       "status": "open"
+    }
+  ],
+  "promotion_audit": [
+    {
+      "semantic_ids": ["open-1"],
+      "disposition": "keep_semantic",
+      "rationale": "本条仍是待发展的有来源问题，不提高结论强度",
+      "evidence": ["[src:SOURCE_ID#text:0001]"]
     }
   ],
   "handoff": {
@@ -255,13 +266,31 @@ K0 必须包含非空 categories，可以包含 semantic_records 和 handoff。�
 
 新观点至少有非空 summary 并绑定 report。旧观点只写修改项，未写字段继承。报告修订后，若观点应采用该新版本，在该观点增量中明确写 `report` 为对应报告 ID；需要指定历史版本时用 `ID@版本`。仅增加支持材料且摘要仍准确时，新增观察并关联旧观点即可。
 
-每个观点的报告按问题组织，用实际证据解释最强判断、机制、行动选择、竞争解释的次序、改判证据与边界。遇到新佐证，可在原观点下连观察。若新实例改变了论证或用法，沿用报告 ID 写新版并让观点明确指向新版。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。这些是写作与复核的指引。两席和 Main 通过原件审读内容，程序不以小标题、固定前缀或字段判定研究判断优劣。
+每个观点的报告按问题组织，用实际证据说明判断、条件、替代解释、改判依据与边界；确有证据时再给行动和解释排序。遇到新佐证，可在原观点下连观察。若新实例改变了论证或用法，沿用报告 ID 写新版并让观点明确指向新版。summary 要直接写出带方向的判断，不能只写“不能证明”“待核实”或核查清单。这些是写作与复核的指引。两席和 Main 通过原件审读内容，程序不以小标题、固定前缀或字段判定研究判断优劣。
 
 ### 观察、开放记录与关系
 
 observations 保存可复用事实、数值、陈述、条件、行为和有关推断；text 内用 `[src:块ID]` 保留来源。categories 关联类别，claims 可以关联零个或多个既有/本轮观点。观察 ID 由数据库分配，`observation` 查询使用实际数字 ID。
 
-semantic_records 每项需要本轮唯一非空 id、非空 kind 和自然语言 text。其余字段按原始 JSON 保留。可选 `source_blocks`、`categories`、`claims`、`reports` 应为引用数组；这些字段和 text 中的引用会在提交时解析、校验并建立持久 links。类别和观点可引用本轮别名；报告引用会保存具体版本。其他开放字段不要求统一枚举或新增数据库表。
+观察可选本轮唯一ref:"@别名"供处置对应，不能与类别、报告、观点别名冲突。收据observation_ids给实际数字ID，observation_refs给别名映射，提交后据此读回。仅在报告里写“保留观察”不会创建观察行。
+
+### 新正式轮的逐条处置对应
+
+article、revisit和synthesis的新提交都必须有promotion_audit，不按数据库大小决定。semantic_ids精确覆盖本轮semantic_records的id，每项只出现一次，同一行也不重复。没有新增语义时交[]，仍可单独增观察、报告或改观点。纯重复在review/handoff注明已有ID和去重理由，不必凑新语义。
+
+每行需要semantic_ids、disposition、非空rationale与非空字符串数组evidence。显式src/report引用必须存在，本轮报告别名须在reports中声明。对应字段如下：
+
+| disposition | 对应字段 |
+|---|---|
+| new_claim | claim_refs数组，指向本轮claims中的新@别名 |
+| revise_claim | claim_refs数组，指向本轮claims中实际更新的旧ID |
+| observation | observation_refs指向本轮观察ref；或observation_indices指向observations的0起位置。两者只选一，不能空、负数或用布尔值 |
+| keep_semantic | 本条实际保存于semantic_records，不强造其他产物 |
+| duplicate | 若还保存本条新语义，duplicate_of数组指向已存在的seq:record_id，并说明重复范围 |
+
+允许多条语义支持一条观察或Claim，不要求来源块一一相等。程序只核对象对应，证据是否支持、来源是否独立由两席判断。旧已提交轮按原digest幂等返回，不套新规则改历史。历史promotion专轮沿用scoped格式，日常运行不重启晋升。
+
+semantic_records 每项需要本轮唯一非空 id、非空 kind 和自然语言 text。其余字段按原始 JSON 保留。可选 `source_blocks`、`categories`、`claims`、`reports` 应为引用数组；这些字段和 text 中的引用会在提交时解析、校验并建立持久 links。类别和观点可引用本轮别名；报告引用会保存具体版本。新增正式语义须有真实source/report/claim引用之一，或显式evidence_urls（HTTP(S)来源数组）。URL仅作回查入口，不表示程序已读取或验证内容。未适用类别保留未归类理由，不从关键词自动猜类。处置的claim_refs不自动成为语义链接，适用claims/reports须另写在该语义中。其他开放字段不强制统一枚举或新增数据库表。
 
 开放记录先让发现可检索、可回读。后续有充分材料和稳定用途时，再在新轮将相应认识发展为观察、类别或观点，保留原记录和来源。
 

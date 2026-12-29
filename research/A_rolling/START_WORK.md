@@ -1,6 +1,6 @@
 # 运行、恢复与维护
 
-正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本次授权和长期 2000 篇正式文章目标、生产数据库和逐篇 Research → Review → 提交流程。正式工作的共同前置还包括 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`。Main、Research、Review 及其开启的 subagent/subsubagent 都必须收到两份全文，递归传递，不能用路径或摘要替代。交付已有 K0 时先检查 `foundation_audit/foundation_gate.json`；地基 Review 未接受时禁止接续正式文章。接受后，K0 的 14 个预调查样本自动从正式队列排除。
+正式启动先读包根目录 [RUN_A.md](../../RUN_A.md)。该入口规定本地全量范围、生产数据库、coverage停止条件与逐篇两席流程。正式工作的共同前置还包括 `research/knowledge_transfer/06_现实推断操作.md` 和 `research/knowledge_transfer/07_Claim判断传承.md`。Main、Research、Review 及其开启的 subagent/subsubagent 都必须收到两份全文，递归传递，不能用路径或摘要替代。现有K134直接从断点接续，不重启地基检查或晋升。只有另建空库及base=0维护才检查历史地基条件。K0已覆盖的预调查样本从正式新篇队列排除。
 
 ## 路径与当前状态
 

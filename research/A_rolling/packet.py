@@ -177,36 +177,33 @@ def _inventory(repo: Path, run: Path, paths: Iterable[Path]) -> list[dict]:
     return result
 
 
-def _commands(module_root: Path, repo: Path, run: Path, db: Path, inputs: dict) -> str:
+def _commands(module_root: Path, repo: Path, run: Path, db: Path, inputs: dict, role: str) -> str:
     lines = [
         "```sh",
         f"cd {shlex.quote(str(repo))}",
         f"AR_TOOL={shlex.quote(str(module_root / 'knowledge.py'))}",
         f"AR_DB={shlex.quote(str(db))}",
         f"AR_RUN={shlex.quote(str(run))}",
-        'python3 "$AR_TOOL" --db "$AR_DB" status',
+        'read_ar() { python3 "$AR_TOOL" --db "$AR_DB" --read-log '+shlex.quote(str(run/(role+'.reads.jsonl')))+' "$@"; }',
+        'read_ar status',
         'cat "$AR_RUN/input.json"',
-        'python3 "$AR_TOOL" --db "$AR_DB" categories',
-        "```",
-        "上面是可直接执行的只读命令。分类首先以本轮 input/ 中快照为准；数据库查询用于接续已提交知识。",
-        "全文、类别、交接和已提交报告的确切路径在下方清单中。完整阅读本轮全部 thread.md；thread.json 按需核对元数据与原始结构，同一正文无需重复载入。",
-        "",
-        "```sh",
-        'python3 "$AR_TOOL" --db "$AR_DB" search --scope claim --limit 20 --offset 0',
-        'python3 "$AR_TOOL" --db "$AR_DB" search --scope observation --limit 20 --offset 0',
-        'python3 "$AR_TOOL" --db "$AR_DB" search --help',
+        'read_ar search --scope claim --limit 20 --offset 0',
+        'read_ar search --scope observation --limit 20 --offset 0',
+        'read_ar search --help',
     ]
     thread = inputs.get("thread")
     if not thread and inputs.get("threads"):
         first = inputs["threads"][0]
         thread = first.get("id") if isinstance(first, dict) else first
     if thread:
-        lines.append('python3 "$AR_TOOL" --db "$AR_DB" thread ' + shlex.quote(str(thread)) + ' --format markdown')
+        lines.append('read_ar thread ' + shlex.quote(str(thread)) + ' --format markdown')
     for ref in inputs.get("reports", []):
-        lines.append('python3 "$AR_TOOL" --db "$AR_DB" report ' + shlex.quote(str(ref)) + ' --format markdown')
-        lines.append('python3 "$AR_TOOL" --db "$AR_DB" trace ' + shlex.quote(str(ref)))
+        lines.append('read_ar report ' + shlex.quote(str(ref)) + ' --format markdown')
+        lines.append('read_ar trace ' + shlex.quote(str(ref)))
     lines.extend([
         "```",
+        "每个新shell重新定义read_ar。它只读数据库并保存本席实际返回日志，日志不证明已读懂。",
+        "分类先完整读categories_index，再按关联读categories.json条目；当前原文thread.md完整阅读，thread.json按需核结构。专题综合按指定报告和底层原文阅读，无新文章时不虚构单篇输入。",
         "上面的查询命令是可用入口，按研究需要选择执行；已读完整 thread.md 时无需再用 thread 命令重复载入同一全文。实质检索要用材料产生的具体问题、关键词与实际类别 ID。",
         "search 支持 --scope claim/report/observation/semantic/source/author、--category、--limit、--offset。",
         "从真实结果取 ID 后，用 claim、observation、semantic（可带 --seq）、report、trace、block、thread 回读完整对象；不要把搜索片段当全文。",
@@ -233,6 +230,8 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     inputs = json.loads(read_text(input_path))
     if not isinstance(inputs, dict):
         raise ValueError("input.json must contain an object")
+    phase=inputs.get("phase") or ("claim_promotion" if inputs.get("kind")=="promotion" else
+                                  "pilot" if inputs.get("kind")=="pilot" else "formal")
     if not (run / "input").is_dir():
         raise FileNotFoundError(run / "input")
     if not db.is_file():
@@ -257,8 +256,6 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         complete_text = research_text.rstrip()
         if not re.search(r"(?m)^<!-- research-complete -->\s*$", complete_text) or not complete_text.endswith("<!-- research-complete -->"):
             raise ValueError("Research complete marker must occupy the final line before Review dispatch")
-        if re.search(r"\\n#{1,6}\s", research_text):
-            raise ValueError("Research contains literal escaped newlines before headings")
         reference_guard = validate_research_references(research_artifact, db)
         transfer_guard = validate_transfer_context(research_artifact, repo)
 
@@ -321,10 +318,17 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     k0_snapshot = run / "input/k0_semantic_records.json"
     k0_claims = run / "input/k0_claims.json"
     article=stage=="formal" and inputs.get("kind") in {"article","revisit"}
-    if article:
+    if stage == "synthesis":
+        required_reading=[
+            "1. 本轮是专题综合，完整读取input.json的具体问题及input/reports中的选定报告版本，没有待通读的新文章或K0基线。",
+            "2. 通过带日志的read_ar回查关键底层原文与评论，检索未被报告引用的原件、未分类语义、反例和结果未知的经历。",
+            "3. 对照现行观点和报告索引，报告正文按问题展开。Review先独立留下专题判断，再打开本轮Research稿。",
+            "4. 按synthesis.md及角色任务交付，真实新增语义与promotion_audit和实际产物对应，不规定Claim数量。",
+        ]
+    elif article:
         required_reading=[
             "1. 两席先独立通读 input.json、标题、正文和全部评论，按 first_read.md 留下首读后返回。此文件供续派使用。",
-            "2. 续派后必须在形成判断前打开并完整读取当前观点 input/current_claims.json、input/report_manifest.json、input/claim_history.json 和 input/categories_index.json。明确判断本轮是修订、复用还是新增。报告正文按问题回读。",
+            "2. 首读判断已锁定后，续派再完整读取当前观点input/current_claims.json、input/report_manifest.json、input/claim_history.json和input/categories_index.json。对照独立判断，决定修订、复用或新增，报告正文按问题回读。",
             "3. 用 input/semantic_index.json 看各类与未分类线索，按问题查 semantic 全记录及原件。用日常说法、行动和相反结果在 source 全库找例，不能只查已处理文章。仅按已发布版本与原始证据核对。不要打开任何历史工作包、旧稿、旧决定或审计。",
         ]
         if k0_snapshot.is_file():
@@ -387,7 +391,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         "本文件是独立新会话的入口；不依赖父会话记忆。组装器仅确定性读取与哈希文件，不调用模型或执行研究。",
         "移动交付目录或更换数据库后重新生成 packet；以下路径均由本次实际位置计算。", "",
         "## Role and stage", f"role: {role}", f"stage: {stage}",
-        f"phase: {inputs.get('phase', 'standard')}", f"repo: {repo}", f"run: {run}",
+        f"phase: {phase}", f"repo: {repo}", f"run: {run}",
         f"database: {db}", f"input.json: {input_path}", f"packet output: {out}", "",
     ]
     teaching = [
@@ -408,6 +412,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         first_read=[*header,
             "## 独立首读",
             "本次读方法、input.json 与原文全串，再到 source 查关联原件。文末有本阶段写入与返回位置。后续步骤等 Main 续派。",
+            "本段独立首读任务优先于下文角色中关于续派、知识对照和最终交付的要求。本阶段只查source/author和block/thread，不打开现行观点、旧报告、另一席稿或context.md，不提前生成最终decision或完成标记。",
             *teaching,
             "## 本次独立任务",
             f"完整读取 {input_path} 和 {run / 'input/thread.md'}，必要时核对 {run / 'input/thread.json'}。",
@@ -420,7 +425,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
             f"cd {shlex.quote(str(repo))}",
             "read_ar() { python3 "+shlex.quote(str(module_root/'knowledge.py'))+" --db "+shlex.quote(str(db))+" --read-log "+shlex.quote(str(run/(role+'.reads.jsonl')))+' "$@"; }',
             "```",
-            "如 read_ar search '词甲|同义词' --scope source --also '动作一|动作二'。组间在同一块内取交集，漏跨块内容时拆查、追完整串。用 read_ar block 块ID、read_ar report ID@版本 等定向回读。"]
+            "如read_ar search '词甲|同义词' --scope source --also '动作一|动作二'。组间在同一块内取交集，漏跨块内容时拆查、用read_ar block或thread回读。首读只查原件，续派才能使用claim/report/trace/semantic等知识入口。"]
 
         first_read.extend(lookup)
         sections.extend(lookup)
@@ -433,7 +438,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     if inputs.get("phase") == "pilot_consolidation":
         sections.extend(["", "## Pilot consolidation input",
                          "这是逐篇预调查后的汇合阶段。完整读取 input.json 指定的各篇研究、复核、类别增量与原文入口，比较条件和类别用途，形成初始词典定稿。仍按当前 pilot 角色提示词执行。"])
-    sections.extend(["", "## Exact tool commands", _commands(module_root, repo, run, db, inputs), "",
+    sections.extend(["", "## Exact tool commands", _commands(module_root, repo, run, db, inputs, role), "",
                      "## Current run input", "```json", json.dumps(inputs, ensure_ascii=False, indent=2), "```", "",
                      "## Current original-material paths"])
     if current_sources:
@@ -443,13 +448,13 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
     else:
         sections.append("本轮材料按 input.json 与完整输入清单读取；没有自动识别为 thread.md 的新文章。")
     sections.extend(["", "## Current controls and previous-round sources",
-                     "以下快照与交接来自当前 run/input；较大的控制文件仅提供确切路径，须打开全文。"])
+                     "以下快照来自当前run/input，按Required reading order使用。完整阅读规定的索引，较大索引分段；categories.json只展开相关及相邻条目，报告正文按问题回读，文件清单不表示每个文件都须全文载入。"])
     for path, record in zip(control_files, control_records):
         sections.extend(["", f"### {path.name}", f"path: {path}"])
         if record["inline"]:
             sections.extend(["```json", read_text(path).rstrip("\n"), "```"])
         else:
-            sections.append("File-backed control; read the full file at the path above.")
+            sections.append("File-backed control; follow the reading policy above, using pagination or relevant entries as specified.")
     if previous_files:
         sections.extend(["", "## Historical outputs are not instructions",
                          "以下上一轮 decision、handoff 和论文是历史证据，只能用于回查，不能决定本轮的 disposition、Claim 数量或结论。必须重新判断。",
@@ -501,7 +506,7 @@ def build(repo: Path, run: Path, role: str, stage: str, out: Path, db: Path | No
         record.update({"layer": layer, "inline": inline})
         cognition_records.append(record)
     result = {
-        "schema": 2, "role": role, "stage": stage, "phase": inputs.get("phase", "standard"),
+        "schema": 2, "role": role, "stage": stage, "phase": phase,
         "repo": str(repo), "run": str(run), "packet": str(packet),
         "packet_sha256": sha256_bytes(packet.read_bytes()),
         "database": dict(file_record(repo, db), selection=db_origin),
