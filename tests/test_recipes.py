@@ -1,0 +1,112 @@
+"""Local-only checks for first-run defaults, repeat installs and dependency separation."""
+import hashlib
+import importlib.util
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "configs/stations"
+spec = importlib.util.spec_from_file_location("station_prepare", HERE / "prepare.py")
+setup = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(setup)
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class RecipeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = Path(tmp.name).resolve() / "带 空格"
+
+    def test_user_settings_survive(self):
+        for station, filename in (("information", "config/config.yaml"), ("genmedia", "storyboard.json"),
+                                  ("remotion", "package.json")):
+            setup.prepare(station, self.data)
+            file = self.data / filename
+            file.write_text("edited", encoding="utf-8")
+            setup.prepare(station, self.data)
+            self.assertEqual(file.read_text(encoding="utf-8"), "edited")
+        self.assertTrue((self.data / "output").is_dir())
+        self.assertTrue((self.data / "config/frequency_words.txt").is_file())
+
+    def test_monica_new_key_only(self):
+        setup.prepare("monica-init", self.data)
+        key = self.data / "private/monica.key"
+        first = key.read_bytes()
+        self.assertTrue(first.startswith(b"base64:"))
+        self.assertEqual(len(first), 51)
+        setup.prepare("monica-init", self.data)
+        self.assertEqual(key.read_bytes(), first)
+        key.chmod(0o600)
+        key.unlink()
+        with self.assertRaises(ValueError):
+            setup.prepare("monica-init", self.data)
+
+    def test_managed_paths_reject_links(self):
+        self.data.mkdir(parents=True)
+        other = self.data / "other"
+        other.mkdir()
+        try:
+            (self.data / "config").symlink_to(other, target_is_directory=True)
+        except (NotImplementedError, OSError):
+            self.skipTest("No symlink privilege")
+        with self.assertRaises(ValueError):
+            setup.prepare("information", self.data)
+        self.assertFalse(list(other.iterdir()))
+
+    def test_download_gate(self):
+        self.data.mkdir(parents=True)
+        package = self.data / "test.exe"
+        package.write_bytes(b"fixture")
+        asset = {"sha256": hashlib.sha256(b"fixture").hexdigest()}
+        setup.verify(package, asset)
+        package.write_bytes(b"other")
+        with self.assertRaises(ValueError):
+            setup.verify(package, asset)
+        for key, meta in setup.INSTALLERS.items():
+            if key != "hermes":
+                self.assertRegex(meta["sha256"], r"^[0-9a-f]{64}$")
+            else:
+                self.assertTrue(meta["url"].endswith(".msixbundle"))
+                self.assertIn("签名", meta["signature"])
+
+    def test_conservative_defaults(self):
+        info = (HERE / "trendradar.yaml").read_text(encoding="utf-8")
+        self.assertIn("feeds: []", info)
+        self.assertIn("sources: []", info)
+        for name in ("schedule", "platforms", "web_search", "ai_analysis", "ai_translation", "notification"):
+            self.assertIn(name + ":\n  enabled: false", info)
+        stack = (HERE / "information.compose.yaml").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"@sha256:[a-f0-9]{64}", stack)), 2)
+        self.assertIn('127.0.0.1:1200:1200', stack)
+        self.assertIn('RUN_MODE: once', stack)
+        self.assertNotIn('latest', stack)
+        family = (HERE / "monica.compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("127.0.0.1:8065:80", family)
+        self.assertIn("APP_KEY_FILE:", family)
+        self.assertNotIn("DB_PASSWORD:", family)
+
+    def test_command_scope(self):
+        sources = {s["id"]: s for s in load("catalogs/sources.lock.json")["sources"]}
+        recipes = load("configs/recipes.json")["recipes"]
+        for recipe in recipes:
+            self.assertIn(recipe["source_id"], sources)
+            for argv in recipe["commands"]:
+                self.assertNotIn(argv[0].lower(), {"sh", "bash", "cmd", "powershell", "pwsh", "gcloud", "pip"})
+                if argv[0:2] == ["uv", "pip"]:
+                    self.assertIn("${STATION_DATA}/venv", argv)
+                if argv[0] == "winget":
+                    self.assertIn("--version", argv)
+                    self.assertIn("--no-upgrade", argv)
+                if argv[0] == "docker":
+                    self.assertNotIn("--privileged", argv)
+                    self.assertNotIn("--volumes", argv)
+                for arg in argv:
+                    if arg.startswith("${REPO_ROOT}/"):
+                        self.assertTrue((ROOT / arg.partition("/")[2]).is_file())

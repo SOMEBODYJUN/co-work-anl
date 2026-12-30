@@ -1,0 +1,963 @@
+{
+  "schema_version": 1,
+  "recipes": [
+    {
+      "id": "hermes-check",
+      "source_id": "hermes",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "hermes",
+          "doctor"
+        ]
+      ],
+      "notes": "先安装官方发行版。仅运行诊断，无登录、充值或模型调用。",
+      "requires": [
+        "hermes"
+      ]
+    },
+    {
+      "id": "obsidian-agy",
+      "source_id": "obsidian-skills",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "agy",
+          "plugin",
+          "install",
+          "obsidian@antigravity-plugins-partners"
+        ]
+      ],
+      "notes": "安装 Antigravity 官方市场版。市场版本与 Git 源码锁分开核对。",
+      "requires": [
+        "agy"
+      ]
+    },
+    {
+      "id": "obsidian-hermes",
+      "source_id": "obsidian-skills",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "hermes",
+          "plugins",
+          "install",
+          "obsidian"
+        ]
+      ],
+      "notes": "在 Hermes 官方市场安装 Obsidian，按需选择客户端，注意市场版本另行维护。",
+      "requires": [
+        "hermes"
+      ]
+    },
+    {
+      "id": "bookkeeping-check",
+      "source_id": "bookkeeping",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "scripts/bookkeeping.py",
+          "--db",
+          "${STATION_DATA}/bookkeeping.db",
+          "db-path"
+        ]
+      ],
+      "notes": "先确认账本位置。此步骤不初始化数据库、不读取账单。",
+      "requires": []
+    },
+    {
+      "id": "hermes-windows",
+      "source_id": "hermes",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "hermes",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "仅下载 Windows x64 官方 v1.1.2 MSIX，约 1.78 GB。已知长度不证明完整性，须通过 Windows 安装界面验签及核实发布者，登录另行完成。",
+      "requires": []
+    },
+    {
+      "id": "gopeed-windows",
+      "source_id": "gopeed",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "gopeed",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "仅下载官方 Windows x64 安装包并比对发布清单中的 SHA-256。校验通过后由用户交互安装。",
+      "requires": []
+    },
+    {
+      "id": "syncclipboard-windows",
+      "source_id": "syncclipboard",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "syncclipboard",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "仅下载官方 Windows x64 安装包并比对发布清单中的 SHA-256。校验通过后由用户交互安装。",
+      "requires": []
+    },
+    {
+      "id": "pdf4qt-windows",
+      "source_id": "pdf4qt",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "pdf4qt",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "仅下载官方 Windows x64 安装包并比对发布清单中的 SHA-256。校验通过后由用户交互安装。",
+      "requires": []
+    },
+    {
+      "id": "localsend-windows",
+      "source_id": "localsend",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "LocalSend.LocalSend",
+          "--version",
+          "1.19.1",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "localsend-cli-windows",
+      "source_id": "localsend",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "LocalSend.LocalSend.CLI",
+          "--version",
+          "1.19.1",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "rclone-windows",
+      "source_id": "rclone",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "Rclone.Rclone",
+          "--version",
+          "1.76.1",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "officecli-windows",
+      "source_id": "officecli",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "iOfficeAI.OfficeCLI",
+          "--version",
+          "1.0.169",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "pandoc-windows",
+      "source_id": "pandoc",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "JohnMacFarlane.Pandoc",
+          "--version",
+          "3.15",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "obsidian-windows",
+      "source_id": "obsidian-skills",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "Obsidian.Obsidian",
+          "--version",
+          "1.16.2",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "duckdb-cli-windows",
+      "source_id": "duckdb",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "DuckDB.cli",
+          "--version",
+          "2.0.1",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "scrcpy-windows",
+      "source_id": "adb-mirror",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "winget",
+          "install",
+          "--exact",
+          "--id",
+          "Genymobile.scrcpy",
+          "--version",
+          "5.1",
+          "--source",
+          "winget",
+          "--no-upgrade",
+          "--disable-interactivity"
+        ]
+      ],
+      "notes": "使用微软 WinGet 的固定清单。缺少条款确认或需管理员交互时在本机完成，不强制升级已有安装。",
+      "requires": [
+        "winget"
+      ]
+    },
+    {
+      "id": "harnesskit-build",
+      "source_id": "harnesskit",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/integrations/prepare.py",
+          "harnesskit",
+          "--tools-root",
+          "${TOOLS_ROOT}",
+          "--sources",
+          "${TOOLS_ROOT}/packages",
+          "--build",
+          "native"
+        ]
+      ],
+      "notes": "在独立目录应用补丁并构建。先准备 Tauri 2 的平台依赖。需 cargo install tauri-cli --version ^2 --locked。",
+      "requires": [
+        "npm",
+        "node",
+        "cargo",
+        "cargo-tauri"
+      ]
+    },
+    {
+      "id": "skill-dock-build",
+      "source_id": "skill-dock",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/integrations/prepare.py",
+          "skill-dock",
+          "--tools-root",
+          "${TOOLS_ROOT}",
+          "--sources",
+          "${TOOLS_ROOT}/packages",
+          "--build",
+          "frontend"
+        ]
+      ],
+      "notes": "在独立目录应用补丁并构建。不自动安装到宿主。",
+      "requires": [
+        "npm",
+        "node"
+      ]
+    },
+    {
+      "id": "maodie-build",
+      "source_id": "maodie",
+      "platforms": [
+        "windows"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/integrations/prepare.py",
+          "maodie",
+          "--tools-root",
+          "${TOOLS_ROOT}",
+          "--sources",
+          "${TOOLS_ROOT}/packages",
+          "--build",
+          "native"
+        ]
+      ],
+      "notes": "在独立目录应用补丁并构建。先准备 Tauri 2 的平台依赖。",
+      "requires": [
+        "pnpm",
+        "node",
+        "cargo"
+      ]
+    },
+    {
+      "id": "skill-dock-install",
+      "source_id": "skill-dock",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/integrations/prepare.py",
+          "skill-dock",
+          "--tools-root",
+          "${TOOLS_ROOT}",
+          "--sources",
+          "${TOOLS_ROOT}/packages",
+          "--build",
+          "frontend",
+          "--install-dock"
+        ]
+      ],
+      "notes": "安装已改造的插件到空位置，保留既有目录。先确认当前用户就是目标宿主的运行用户。",
+      "requires": [
+        "node",
+        "npm"
+      ]
+    },
+    {
+      "id": "trendradar-prepare",
+      "source_id": "trendradar",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "information",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "只创建缺失的配置副本。默认无订阅，无关键词限制，不发通知，不调用模型。",
+      "requires": []
+    },
+    {
+      "id": "rsshub-up",
+      "source_id": "rsshub",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "information",
+          "${AIOS_ROOT}/state/trendradar"
+        ],
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${AIOS_ROOT}/state/trendradar",
+          "-f",
+          "${REPO_ROOT}/configs/stations/information.compose.yaml",
+          "up",
+          "-d",
+          "--wait",
+          "rsshub"
+        ]
+      ],
+      "notes": "可选 Docker Compose v2，启动仅监听 127.0.0.1:1200 的轻量 RSSHub。",
+      "requires": [
+        "docker"
+      ]
+    },
+    {
+      "id": "trendradar-once",
+      "source_id": "trendradar",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "information",
+          "${STATION_DATA}"
+        ],
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${AIOS_ROOT}/state/trendradar",
+          "-f",
+          "${REPO_ROOT}/configs/stations/information.compose.yaml",
+          "run",
+          "--rm",
+          "--no-deps",
+          "-T",
+          "trendradar"
+        ]
+      ],
+      "notes": "可选 Docker Compose v2。按当前配置运行一次，需要转换路由时先启动 RSSHub。",
+      "requires": [
+        "docker"
+      ]
+    },
+    {
+      "id": "information-stop",
+      "source_id": "trendradar",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${AIOS_ROOT}/state/trendradar",
+          "-f",
+          "${REPO_ROOT}/configs/stations/information.compose.yaml",
+          "stop"
+        ]
+      ],
+      "notes": "停止本工程信息站容器，保留订阅、缓存文件及输出。",
+      "requires": [
+        "docker"
+      ]
+    },
+    {
+      "id": "monica-init",
+      "source_id": "monica",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "monica-init",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "仅在全新安装时调用，在状态目录生成独立密钥。迁移请先恢复密钥及数据卷。",
+      "requires": []
+    },
+    {
+      "id": "monica-up",
+      "source_id": "monica",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${STATION_DATA}",
+          "-f",
+          "${REPO_ROOT}/configs/stations/monica.compose.yaml",
+          "config",
+          "--quiet"
+        ],
+        [
+          "docker",
+          "build",
+          "--file",
+          "resources/docker/apache/Dockerfile",
+          "--tag",
+          "personal-monica:330b2ba37cb0",
+          "."
+        ],
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${STATION_DATA}",
+          "-f",
+          "${REPO_ROOT}/configs/stations/monica.compose.yaml",
+          "up",
+          "-d",
+          "--wait",
+          "--pull",
+          "never"
+        ]
+      ],
+      "notes": "需先初始化密钥。可选 Docker，按上游 Dockerfile 构建，单机 SQLite，仅监听回环地址。",
+      "requires": [
+        "docker"
+      ]
+    },
+    {
+      "id": "monica-stop",
+      "source_id": "monica",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "docker",
+          "compose",
+          "--project-directory",
+          "${STATION_DATA}",
+          "-f",
+          "${REPO_ROOT}/configs/stations/monica.compose.yaml",
+          "stop"
+        ]
+      ],
+      "notes": "只停服务，保留数据卷及密钥。",
+      "requires": [
+        "docker"
+      ]
+    },
+    {
+      "id": "duckdb-env",
+      "source_id": "duckdb",
+      "platforms": [
+        "windows",
+        "linux"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "uv",
+          "venv",
+          "--allow-existing",
+          "--python",
+          "3.11",
+          "${STATION_DATA}/venv"
+        ],
+        [
+          "uv",
+          "pip",
+          "install",
+          "--python",
+          "${STATION_DATA}/venv",
+          "duckdb==2.0.1"
+        ],
+        [
+          "uv",
+          "pip",
+          "check",
+          "--python",
+          "${STATION_DATA}/venv"
+        ]
+      ],
+      "notes": "每个站使用独立 Python 3.11 虚拟环境。Python 绑定与独立 CLI 可按项目需要选其一。",
+      "requires": [
+        "uv"
+      ]
+    },
+    {
+      "id": "pygwalker-env",
+      "source_id": "pygwalker",
+      "platforms": [
+        "windows",
+        "linux"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "uv",
+          "venv",
+          "--allow-existing",
+          "--python",
+          "3.11",
+          "${STATION_DATA}/venv"
+        ],
+        [
+          "uv",
+          "pip",
+          "install",
+          "--python",
+          "${STATION_DATA}/venv",
+          "pygwalker==0.5.0.5",
+          "pandas==2.3.3"
+        ],
+        [
+          "uv",
+          "pip",
+          "check",
+          "--python",
+          "${STATION_DATA}/venv"
+        ]
+      ],
+      "notes": "每个站使用独立 Python 3.11 虚拟环境。仅安装依赖，不启动网络服务。",
+      "requires": [
+        "uv"
+      ]
+    },
+    {
+      "id": "qlib-env",
+      "source_id": "qlib",
+      "platforms": [
+        "windows",
+        "linux"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "uv",
+          "venv",
+          "--allow-existing",
+          "--python",
+          "3.11",
+          "${STATION_DATA}/venv"
+        ],
+        [
+          "uv",
+          "pip",
+          "install",
+          "--python",
+          "${STATION_DATA}/venv",
+          "pyqlib==0.9.7"
+        ],
+        [
+          "uv",
+          "pip",
+          "check",
+          "--python",
+          "${STATION_DATA}/venv"
+        ]
+      ],
+      "notes": "每个站使用独立 Python 3.11 虚拟环境。仅安装库，不下载市场数据。",
+      "requires": [
+        "uv"
+      ]
+    },
+    {
+      "id": "paddleocr-env",
+      "source_id": "paddleocr",
+      "platforms": [
+        "windows",
+        "linux"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "uv",
+          "venv",
+          "--allow-existing",
+          "--python",
+          "3.11",
+          "${STATION_DATA}/venv"
+        ],
+        [
+          "uv",
+          "pip",
+          "install",
+          "--python",
+          "${STATION_DATA}/venv",
+          "paddlepaddle==3.3.1",
+          "paddleocr[doc-parser]==3.8.0"
+        ],
+        [
+          "uv",
+          "pip",
+          "check",
+          "--python",
+          "${STATION_DATA}/venv"
+        ]
+      ],
+      "notes": "每个站使用独立 Python 3.11 虚拟环境。CPU 版，首次使用时另行下载模型。",
+      "requires": [
+        "uv"
+      ]
+    },
+    {
+      "id": "genmedia-prepare",
+      "source_id": "genmedia",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "genmedia",
+          "${STATION_DATA}"
+        ]
+      ],
+      "notes": "只准备本地分镜模板，不连接云项目或开通服务。",
+      "requires": []
+    },
+    {
+      "id": "remotion-prepare",
+      "source_id": "remotion",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "remotion",
+          "${STATION_DATA}"
+        ],
+        [
+          "npm",
+          "install",
+          "--prefix",
+          "${STATION_DATA}",
+          "--ignore-scripts",
+          "--no-fund",
+          "--no-audit"
+        ]
+      ],
+      "notes": "只安装本地项目的固定直接依赖，不执行第三方安装脚本。未启动渲染。",
+      "requires": [
+        "npm",
+        "node"
+      ]
+    },
+    {
+      "id": "orchestra-check",
+      "source_id": "orchestra",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "git",
+          "ls-files",
+          "--error-unmatch",
+          "20-ml-paper-writing/ml-paper-writing/SKILL.md",
+          "21-research-ideation/brainstorming-research-ideas/SKILL.md"
+        ]
+      ],
+      "notes": "获取并核对锁定的论文与选题技能。按需导入对应文件夹，无全局插件安装。",
+      "requires": [
+        "git"
+      ]
+    },
+    {
+      "id": "bookkeeping-init",
+      "source_id": "bookkeeping",
+      "platforms": [
+        "windows",
+        "linux",
+        "darwin"
+      ],
+      "cwd": ".",
+      "commands": [
+        [
+          "${PYTHON}",
+          "-I",
+          "scripts/bookkeeping.py",
+          "--db",
+          "${STATION_DATA}/bookkeeping.db",
+          "init-db"
+        ]
+      ],
+      "notes": "确认账本目标和备份后才执行。仅创建或初始化本机数据库，不导入交易。",
+      "requires": []
+    }
+  ]
+}

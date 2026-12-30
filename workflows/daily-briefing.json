@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "daily-briefing",
+  "name": "用户自选的信息摘要",
+  "execution": "host-agent",
+  "sources": [
+    "trendradar",
+    "rsshub"
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "instruction": "读取用户选择的订阅，来源空时待选择",
+      "status": "pending"
+    },
+    {
+      "id": "S2",
+      "instruction": "RSSHub/TrendRadar 做一次采集，记录失败项",
+      "status": "pending"
+    },
+    {
+      "id": "S3",
+      "instruction": "已有授权模型摘要，保留URL、时间与观点区分",
+      "status": "pending"
+    },
+    {
+      "id": "S4",
+      "instruction": "保存到指定草稿位置后退出",
+      "status": "pending"
+    }
+  ],
+  "completion": "Observable evidence required; real account and device checks remain pending-local until tested."
+}

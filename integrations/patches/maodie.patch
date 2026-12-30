@@ -1,0 +1,532 @@
+diff --git a/src-tauri/capabilities/default.json b/src-tauri/capabilities/default.json
+index 58c9417..d062715 100644
+--- a/src-tauri/capabilities/default.json
++++ b/src-tauri/capabilities/default.json
+@@ -6,4 +6,5 @@
+   "permissions": [
+     "core:default",
++    "core:window:allow-hide",
+     "core:window:allow-start-dragging",
+     "core:window:allow-set-position",
+diff --git a/src-tauri/src/commands/llm.rs b/src-tauri/src/commands/llm.rs
+index 38a2b41..34fab26 100644
+--- a/src-tauri/src/commands/llm.rs
++++ b/src-tauri/src/commands/llm.rs
+@@ -40,4 +40,5 @@ pub struct ChatMessage {
+ #[serde(rename_all = "camelCase")]
+ pub struct ChatRequest {
++    request_id: String,
+     messages: Vec<ChatMessage>,
+     config: PublicProviderConfig,
+@@ -70,5 +71,10 @@ fn validate_public_config(config: &PublicProviderConfig) -> Result<Url, AppError
+     let base = Url::parse(&config.base_url)
+         .map_err(|_| AppError::new("invalid_base_url", "Base URL 格式无效"))?;
+-    if base.scheme() != "https" && !(cfg!(debug_assertions) && base.scheme() == "http") {
++    if base.scheme() != "https"
++        || !base.username().is_empty()
++        || base.password().is_some()
++        || base.query().is_some()
++        || base.fragment().is_some()
++    {
+         return Err(AppError::new(
+             "insecure_base_url",
+@@ -88,4 +94,7 @@ fn validate_public_config(config: &PublicProviderConfig) -> Result<Url, AppError
+         ));
+     }
++    if config.api_key_ref.as_deref() != Some(config.base_url.as_str()) {
++        return Err(AppError::new("api_key_missing", "请为当前接口重新保存密钥"));
++    }
+     Ok(base)
+ }
+@@ -185,5 +194,5 @@ async fn run_stream(
+         }
+         let mut stream = response.bytes_stream();
+-        let mut buffer = String::new();
++        let mut buffer = Vec::<u8>::new();
+         loop {
+             tokio::select! {
+@@ -195,9 +204,11 @@ async fn run_stream(
+                     let Some(chunk) = chunk else { break };
+                     let bytes = chunk.map_err(|_| AppError::new("stream_error", "流式响应中断"))?;
+-                    buffer.push_str(&String::from_utf8_lossy(&bytes));
+-                    while let Some(boundary) = buffer.find("\n\n") {
+-                        let event = buffer[..boundary].to_owned();
+-                        buffer.drain(..boundary + 2);
+-                        for line in event.lines().filter_map(|line| line.strip_prefix("data: ")) {
++                    // Hold partial UTF-8 codepoints until a complete SSE line is received.
++                    buffer.extend_from_slice(&bytes);
++                    while let Some(boundary) = buffer.iter().position(|byte| *byte == b'\n') {
++                        let event: Vec<_> = buffer.drain(..=boundary).collect();
++                        let event = String::from_utf8_lossy(&event);
++                        if let Some(data) = event.strip_prefix("data:") {
++                            let line = data.trim();
+                             if line == "[DONE]" {
+                                 emit(&app, "chat://complete", &request_id, None, None);
+@@ -234,5 +245,11 @@ pub async fn start_chat_stream(
+         return Err(AppError::new("invalid_messages", "对话消息数量无效"));
+     }
+-    let request_id = uuid::Uuid::new_v4().to_string();
++    if request.messages.iter().any(|message| !matches!(message.role.as_str(), "user" | "assistant")) {
++        return Err(AppError::new("invalid_role", "仅支持用户与助手的文本消息"));
++    }
++    // Correlate events before the IPC response so fast failures cannot get lost.
++    let request_id = uuid::Uuid::parse_str(&request.request_id)
++        .map_err(|_| AppError::new("invalid_request_id", "请求标识无效"))?
++        .to_string();
+     let token = CancellationToken::new();
+     let owned_state = state.inner().clone();
+@@ -275,5 +292,5 @@ mod tests {
+             max_output_tokens: 100,
+             timeout_ms: 10_000,
+-            api_key_ref: None,
++            api_key_ref: Some("https://example.com/v1".into()),
+         }
+     }
+@@ -288,10 +305,8 @@ mod tests {
+         let mut value = config();
+         value.base_url = "http://example.com/v1".into();
+-        if !cfg!(debug_assertions) {
+-            assert_eq!(
+-                validate_public_config(&value).unwrap_err().code,
+-                "insecure_base_url"
+-            );
+-        }
++        assert_eq!(validate_public_config(&value).unwrap_err().code, "insecure_base_url");
++        value.base_url = "https://other.example/v1".into();
++        assert_eq!(validate_public_config(&value).unwrap_err().code, "api_key_missing");
++        value = config();
+         value.temperature = 4.0;
+         assert_eq!(
+diff --git a/src-tauri/src/commands/mod.rs b/src-tauri/src/commands/mod.rs
+index b1e624a..5492309 100644
+--- a/src-tauri/src/commands/mod.rs
++++ b/src-tauri/src/commands/mod.rs
+@@ -1,3 +1,2 @@
+ pub mod llm;
+ pub mod secrets;
+-pub mod trash;
+diff --git a/src-tauri/src/commands/secrets.rs b/src-tauri/src/commands/secrets.rs
+index 70a7cdf..b0a6fbe 100644
+--- a/src-tauri/src/commands/secrets.rs
++++ b/src-tauri/src/commands/secrets.rs
+@@ -1,8 +1,8 @@
+ use crate::error::AppError;
+
+-const SERVICE: &str = "maodie-desktop-pet";
++const SERVICE: &str = "maodie-personal-proxy";
+
+ fn entry(provider_id: &str) -> Result<keyring::Entry, AppError> {
+-    if provider_id.trim().is_empty() || provider_id.len() > 64 {
++    if provider_id.trim().is_empty() || provider_id.len() > 512 {
+         return Err(AppError::new("invalid_provider", "Provider 标识无效"));
+     }
+diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
+index 763df27..5ce7a49 100644
+--- a/src-tauri/src/lib.rs
++++ b/src-tauri/src/lib.rs
+@@ -4,5 +4,4 @@ mod error;
+ use commands::llm::{cancel_chat_stream, start_chat_stream, validate_llm_config, ChatState};
+ use commands::secrets::{delete_api_key, save_api_key};
+-use commands::trash::move_paths_to_trash;
+ use tauri::menu::{CheckMenuItem, Menu, MenuItem};
+ use tauri::tray::TrayIconBuilder;
+@@ -83,5 +82,4 @@ pub fn run() {
+         })
+         .invoke_handler(tauri::generate_handler![
+-            move_paths_to_trash,
+             save_api_key,
+             delete_api_key,
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 93dd059..8651c42 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -3,5 +3,5 @@
+   "productName": "圆头耄耋",
+   "version": "0.1.1",
+-  "identifier": "com.maodie.desktop-pet",
++  "identifier": "com.maodie.personal-proxy",
+   "build": {
+     "beforeDevCommand": "pnpm dev",
+@@ -71,5 +71,5 @@
+     "category": "Utility",
+     "shortDescription": "一只有点不服气的圆头橘猫桌宠",
+-    "longDescription": "支持随机动画、文件投喂和实时大模型对话的跨平台桌宠。",
++    "longDescription": "快捷问答桌宠，仅使用文字对话。",
+     "copyright": "Reference character imagery belongs to its respective rights holder."
+   }
+diff --git a/src/app/ChatApp.tsx b/src/app/ChatApp.tsx
+index 02d6032..d982762 100644
+--- a/src/app/ChatApp.tsx
++++ b/src/app/ChatApp.tsx
+@@ -1,4 +1,4 @@
+ import { invoke } from "@tauri-apps/api/core";
+-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
++import { listen } from "@tauri-apps/api/event";
+ import { getCurrentWindow } from "@tauri-apps/api/window";
+ import { useCallback, useEffect, useRef, useState } from "react";
+@@ -19,44 +19,58 @@ export function ChatApp() {
+   const [requestId, setRequestId] = useState<string>();
+   const [error, setError] = useState("");
++  const endpoint = useRef("");
+   const assistantId = useRef<string | undefined>(undefined);
+   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+   useEffect(() => {
++    const subscription = listen<AppSettings>("settings://changed", ({ payload }) => {
++      const address = payload.chat.providerConfig.baseUrl;
++      if (address !== endpoint.current) {
++        if (assistantId.current) void invoke("cancel_chat_stream", { requestId: assistantId.current });
++        assistantId.current = undefined;
++        setRequestId(undefined);
++        setMessages([]);
++        setInput("");
++        clearChatHistory();
++      }
++      endpoint.current = address;
++      setSettings(payload);
++      if (!payload.chat.saveHistory) clearChatHistory();
++    });
+     void loadSettings().then((loaded) => {
++      endpoint.current = loaded.chat.providerConfig.baseUrl;
+       setSettings(loaded);
+       setMessages(loaded.chat.saveHistory ? loadChatHistory(loaded.chat.maxMessages) : []);
+       requestAnimationFrame(() => inputRef.current?.focus());
+     });
++    return () => { void subscription.then((off) => off()); };
+   }, []);
+
+   useEffect(() => {
+-    const unlisteners: UnlistenFn[] = [];
+-    const register = async () => {
+-      unlisteners.push(
+-        await listen<ChatStreamEvent>("chat://delta", ({ payload }) => {
+-          if (!assistantId.current || payload.requestId !== requestId) return;
+-          setMessages((current) => appendDelta(current, assistantId.current!, payload.delta ?? ""));
+-        }),
+-        await listen<ChatStreamEvent>("chat://complete", ({ payload }) => {
+-          if (!assistantId.current || payload.requestId !== requestId) return;
+-          setMessages((current) => finishStream(current, assistantId.current!, "complete"));
+-          setRequestId(undefined);
+-        }),
+-        await listen<ChatStreamEvent>("chat://cancelled", ({ payload }) => {
+-          if (!assistantId.current || payload.requestId !== requestId) return;
+-          setMessages((current) => finishStream(current, assistantId.current!, "stopped"));
+-          setRequestId(undefined);
+-        }),
+-        await listen<ChatStreamEvent>("chat://error", ({ payload }) => {
+-          if (!assistantId.current || payload.requestId !== requestId) return;
+-          setError(payload.message ?? "请求失败");
+-          setMessages((current) => finishStream(current, assistantId.current!, "error"));
+-          setRequestId(undefined);
+-        }),
+-      );
++    let disposed = false;
++    const register = (name: string, status?: "complete" | "stopped" | "error") =>
++      listen<ChatStreamEvent>(name, ({ payload }) => {
++        const key = assistantId.current;
++        if (disposed || !key || key !== payload.requestId) return;
++        if (!status) {
++          setMessages((current) => appendDelta(current, key, payload.delta ?? ""));
++          return;
++        }
++        if (status === "error") setError(payload.message ?? "请求失败");
++        setMessages((current) => finishStream(current, key, status));
++        assistantId.current = undefined;
++        setRequestId(undefined);
++      });
++    const subscriptions = [
++      register("chat://delta"),
++      register("chat://complete", "complete"),
++      register("chat://cancelled", "stopped"),
++      register("chat://error", "error"),
++    ];
++    return () => {
++      disposed = true;
++      subscriptions.forEach((pending) => void pending.then((off) => off()));
+     };
+-    void register();
+-    return () => unlisteners.forEach((unlisten) => unlisten());
+-  }, [requestId]);
++  }, []);
+
+   useEffect(() => {
+@@ -66,7 +80,7 @@ export function ChatApp() {
+   const send = useCallback(async () => {
+     const content = input.trim();
+-    if (!content || requestId) return;
+-    if (!settings.chat.providerConfig.apiKeyRef) {
+-      setError("请先在设置中保存 API Key");
++    if (!content || requestId || assistantId.current) return;
++    if (!settings.chat.providerConfig.apiKeyRef || !settings.chat.providerConfig.model.trim()) {
++      setError("请先点齿轮，保存 HTTPS 地址、模型和 API Key");
+       return;
+     }
+@@ -82,9 +96,11 @@ export function ChatApp() {
+     };
+     assistantId.current = assistant.id;
++    setRequestId(assistant.id);
+     const next = [...messages, user, assistant].slice(-settings.chat.maxMessages);
+     setMessages(next);
+     try {
+-      const started = await invoke<string>("start_chat_stream", {
++      await invoke<string>("start_chat_stream", {
+         request: {
++          requestId: assistant.id,
+           messages: next
+             .filter((message) => message.id !== assistant.id)
+@@ -93,7 +109,9 @@ export function ChatApp() {
+         },
+       });
+-      setRequestId(started);
+     } catch (reason) {
+-      setError(String(reason));
++      if (assistantId.current !== assistant.id) return;
++      assistantId.current = undefined;
++      setRequestId(undefined);
++      setError((reason as { message?: string })?.message ?? "启动对话失败，请检查设置");
+       setMessages((current) => finishStream(current, assistant.id, "error"));
+     }
+@@ -123,5 +141,5 @@ export function ChatApp() {
+         <div>
+           <strong>圆头耄耋</strong>
+-          <span>{requestId ? "正在琢磨…" : "嘴硬但能聊"}</span>
++          <span>{requestId ? "正在琢磨…" : "快捷问答 · 仅聊天"}</span>
+         </div>
+         <nav>
+@@ -138,5 +156,5 @@ export function ChatApp() {
+           onChange={(event) => setInput(event.target.value)}
+           onKeyDown={(event) => {
+-            if (event.key === "Enter" && !event.shiftKey) {
++            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+               event.preventDefault();
+               void send();
+diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
+index 6bae416..3d3ca47 100644
+--- a/src/app/PetApp.tsx
++++ b/src/app/PetApp.tsx
+@@ -1,5 +1,4 @@
+ import { invoke } from "@tauri-apps/api/core";
+ import { listen } from "@tauri-apps/api/event";
+-import { getCurrentWebview } from "@tauri-apps/api/webview";
+ import {
+   LogicalPosition,
+@@ -11,12 +10,6 @@ import {
+ } from "@tauri-apps/api/window";
+ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+-import { DropOverlay } from "../components/DropOverlay";
+ import { PetSprite } from "../components/PetSprite";
+ import { classifyGesture, type PointerSample } from "../pet/clickGesture";
+-import {
+-  deduplicatePaths,
+-  summarizeTrashResult,
+-  type TrashBatchResult,
+-} from "../pet/fileDropController";
+ import { IdleScheduler } from "../pet/idleScheduler";
+ import { startWalking } from "../pet/movementController";
+@@ -37,5 +30,4 @@ export function PetApp() {
+     INITIAL_PET_STATE,
+   );
+-  const [toast, setToast] = useState("");
+   const [direction, setDirection] = useState<"left" | "right">("right");
+   const pointerStart = useRef<PointerSample | undefined>(undefined);
+@@ -109,48 +101,4 @@ export function PetApp() {
+   }, [machine.direction, machine.mode, machine.visual, settings]);
+
+-  useEffect(() => {
+-    let unlisten: (() => void) | undefined;
+-    void getCurrentWebview()
+-      .onDragDropEvent((event) => {
+-        const payload = event.payload;
+-        if (payload.type === "enter") {
+-          scheduler.cancel();
+-          dispatch({ type: "FILE_DRAG_ENTER", paths: payload.paths });
+-        } else if (payload.type === "leave") {
+-          dispatch({ type: "FILE_DRAG_LEAVE" });
+-        } else if (payload.type === "drop") {
+-          const paths = deduplicatePaths(payload.paths);
+-          dispatch({ type: "FILE_DROP", paths });
+-          void invoke<TrashBatchResult>("move_paths_to_trash", { paths })
+-            .then((result) => {
+-              setToast(summarizeTrashResult(result));
+-              dispatch(
+-                result.succeeded > 0
+-                  ? { type: "FILE_TRASH_SUCCESS", count: result.succeeded }
+-                  : {
+-                      type: "FILE_TRASH_FAILURE",
+-                      message: result.errors[0]?.message ?? "投喂失败",
+-                    },
+-              );
+-            })
+-            .catch((error) => {
+-              setToast(`投喂失败：${String(error)}`);
+-              dispatch({ type: "FILE_TRASH_FAILURE", message: String(error) });
+-            });
+-        }
+-      })
+-      .then((dispose) => {
+-        unlisten = dispose;
+-      })
+-      .catch(() => undefined);
+-    return () => unlisten?.();
+-  }, [dispatch, scheduler]);
+-
+-  useEffect(() => {
+-    if (!toast) return;
+-    const timer = window.setTimeout(() => setToast(""), 4_000);
+-    return () => window.clearTimeout(timer);
+-  }, [toast]);
+-
+   useEffect(() => {
+     if (machine.mode !== "chat_open") return;
+@@ -249,5 +197,5 @@ export function PetApp() {
+   return (
+     <main
+-      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
++      className="pet-window"
+       onPointerDown={onPointerDown}
+       onPointerMove={onPointerMove}
+@@ -261,6 +209,4 @@ export function PetApp() {
+         onComplete={(state) => dispatch({ type: "ANIMATION_COMPLETE", state })}
+       />
+-      <DropOverlay visible={machine.mode === "file_drag_hover" && settings.appearance.showFeedHint} />
+-      {toast && <div className="toast">{toast}</div>}
+     </main>
+   );
+diff --git a/src/app/SettingsApp.tsx b/src/app/SettingsApp.tsx
+index e2e26e2..9e1c504 100644
+--- a/src/app/SettingsApp.tsx
++++ b/src/app/SettingsApp.tsx
+@@ -18,12 +18,23 @@ export function SettingsApp() {
+
+   const save = async () => {
++    const endpoint = settings.chat.providerConfig.baseUrl;
++    if (apiKey.trim() || endpoint) {
++      try {
++        const url = new URL(endpoint);
++        if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
++            !settings.chat.providerConfig.model.trim() || endpoint !== endpoint.trim()) throw new Error();
++      } catch {
++        setStatus("请输入不含凭据和查询串的 HTTPS 地址及模型名");
++        return;
++      }
++    }
+     let next = settings;
+     if (apiKey.trim()) {
+-      await invoke("save_api_key", { providerId: "openai-compatible", apiKey: apiKey.trim() });
++      await invoke("save_api_key", { providerId: endpoint, apiKey: apiKey.trim() });
+       next = {
+         ...settings,
+         chat: {
+           ...settings.chat,
+-          providerConfig: { ...settings.chat.providerConfig, apiKeyRef: "openai-compatible" },
++          providerConfig: { ...settings.chat.providerConfig, apiKeyRef: endpoint },
+         },
+       };
+@@ -49,5 +60,5 @@ export function SettingsApp() {
+       setStatus(result.message);
+     } catch (error) {
+-      setStatus(String(error));
++      setStatus((error as { message?: string })?.message ?? "测试失败，请检查接口配置");
+     }
+   };
+@@ -64,9 +75,18 @@ export function SettingsApp() {
+         <button className="text-button" onClick={() => void test()}>测试连接</button>
+         <button className="text-button danger" onClick={async () => {
+-          await invoke("delete_api_key", { providerId: "openai-compatible" });
+-          setSettings({ ...settings, chat: { ...settings.chat, providerConfig: { ...settings.chat.providerConfig, apiKeyRef: undefined } } });
+-          setStatus("API Key 已清除");
++          const saved = await loadSettings();
++          const endpoint = saved.chat.providerConfig.apiKeyRef;
++          if (!endpoint) { setStatus("尚未保存 Key"); return; }
++          try {
++            await invoke("delete_api_key", { providerId: endpoint });
++            setApiKey("");
++            const next = { ...saved, chat: { ...saved.chat, providerConfig: { ...saved.chat.providerConfig, apiKeyRef: undefined } } };
++            setSettings(next);
++            await saveSettings(next);
++            await emit("settings://changed", next);
++            setStatus("已清除上次保存的接口密钥");
++          } catch { setStatus("清除失败，请检查系统凭据存储"); }
+         }}>清除 Key</button>
+-        <button className="primary-button" onClick={() => void save()}>保存</button>
++        <button className="primary-button" onClick={() => void save().catch(() => setStatus("保存失败，请检查系统凭据服务"))}>保存</button>
+       </footer>
+     </main>
+diff --git a/src/components/MessageList.tsx b/src/components/MessageList.tsx
+index 734463e..d58f860 100644
+--- a/src/components/MessageList.tsx
++++ b/src/components/MessageList.tsx
+@@ -8,5 +8,5 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
+         <div className="chat-empty">
+           <span>圆头耄耋</span>
+-          <p>有事快说，没事也可以摸两下。</p>
++          <p>可直接提问。首次使用请点齿轮设置接口与模型。</p>
+         </div>
+       )}
+@@ -14,5 +14,5 @@ export function MessageList({ messages }: { messages: ChatMessage[] }) {
+         <article key={message.id} className={`message message-${message.role}`}>
+           <header>{message.role === "user" ? "你" : "耄耋"}</header>
+-          <ReactMarkdown>{message.content || (message.status === "streaming" ? "…" : "")}</ReactMarkdown>
++          <ReactMarkdown skipHtml disallowedElements={["a", "img"]} unwrapDisallowed>{message.content || (message.status === "streaming" ? "…" : "")}</ReactMarkdown>
+           {message.status === "stopped" && <small>已停止</small>}
+           {message.status === "error" && <small>生成失败</small>}
+diff --git a/src/components/SettingsForm.tsx b/src/components/SettingsForm.tsx
+index 445c433..c237e4f 100644
+--- a/src/components/SettingsForm.tsx
++++ b/src/components/SettingsForm.tsx
+@@ -28,5 +28,4 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+         <label className="check"><input type="checkbox" checked={value.pet.alwaysOnTop} onChange={(event) => patch("pet", { alwaysOnTop: event.target.checked })} /> 始终置顶</label>
+         <label className="check"><input type="checkbox" checked={value.pet.showOnStartup} onChange={(event) => patch("pet", { showOnStartup: event.target.checked })} /> 启动时显示</label>
+-        <label className="check"><input type="checkbox" checked={value.appearance.showFeedHint} onChange={(event) => patch("appearance", { showFeedHint: event.target.checked })} /> 显示投喂提示</label>
+         <label>对话主题
+           <select value={value.appearance.theme} onChange={(event) => patch("appearance", { theme: event.target.value as AppSettings["appearance"]["theme"] })}>
+@@ -48,6 +47,7 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+       </section>
+       <section>
+-        <h2>模型</h2>
+-        <label>Base URL<input value={value.chat.providerConfig.baseUrl} onChange={(event) => patch("chat", { providerConfig: { ...value.chat.providerConfig, baseUrl: event.target.value } })} /></label>
++        <h2>快捷问答 · 纯文字</h2>
++        <p className="muted">请输入可信的 HTTPS 接口与模型，保存后再测试。对话会发至该服务，费用以接口账户为准。</p>
++        <label>Base URL<input value={value.chat.providerConfig.baseUrl} onChange={(event) => patch("chat", { providerConfig: { ...value.chat.providerConfig, baseUrl: event.target.value, apiKeyRef: undefined } })} /></label>
+         <label>Model<input value={value.chat.providerConfig.model} onChange={(event) => patch("chat", { providerConfig: { ...value.chat.providerConfig, model: event.target.value } })} /></label>
+         <label>API Key<input type="password" autoComplete="off" value={apiKey} placeholder={value.chat.providerConfig.apiKeyRef ? "已安全保存（输入可更新）" : "sk-…"} onChange={(event) => onApiKey(event.target.value)} /></label>
+diff --git a/src/settings/defaults.ts b/src/settings/defaults.ts
+index 4dde827..a3c913e 100644
+--- a/src/settings/defaults.ts
++++ b/src/settings/defaults.ts
+@@ -11,5 +11,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
+   appearance: {
+     animationFpsMultiplier: 1,
+-    showFeedHint: true,
++    showFeedHint: false,
+     theme: "system",
+   },
+@@ -31,10 +31,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
+   },
+   chat: {
+-    saveHistory: true,
++    saveHistory: false,
+     maxMessages: 50,
+     providerConfig: {
+       provider: "openai-compatible",
+-      baseUrl: "https://api.openai.com/v1",
+-      model: "gpt-4.1-mini",
++      baseUrl: "",
++      model: "",
+       temperature: 0.8,
+       maxOutputTokens: 800,
+diff --git a/src/skills/maodie.system.md b/src/skills/maodie.system.md
+index 5c6d21a..1a174c0 100644
+--- a/src/skills/maodie.system.md
++++ b/src/skills/maodie.system.md
+@@ -13,8 +13,7 @@
+ - 不要声称自己真的看到了用户屏幕、文件内容或现实环境，除非系统上下文明示提供了该事件。
+
+-# 桌宠事件
++# 快捷问答
+
+-系统可能提供用户抚摸、哈气、投喂文件、叫醒或长时间未互动等结构化事件。可以自然回应，
+-但不要编造文件名称、内容或删除结果。
++这里只接收文字，不连接工具或 MCP，不操作文件、设备和账户。需要执行任务时，说明应交给哪个工作站。
+
+ # 能力边界

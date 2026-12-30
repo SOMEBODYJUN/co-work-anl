@@ -1,0 +1,26 @@
+name: personal-information
+services:
+  rsshub:
+    image: diygod/rsshub@sha256:31793e619100a6e0e2493934f6ed55e9b870153f8490a23a8ebc11871096adfe
+    ports:
+      - "127.0.0.1:1200:1200"
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: memory
+    mem_limit: 640m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:1200/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  trendradar:
+    image: wantcat/trendradar@sha256:ea0bab47bca4b8fd1d3673abbc2a021152ff101fb905e154f9a89889c35571b9
+    environment:
+      TZ: Asia/Shanghai
+      RUN_MODE: once
+      AI_ANALYSIS_ENABLED: "false"
+      AI_TRANSLATION_ENABLED: "false"
+    volumes:
+      - ./config:/app/config:ro
+      - ./output:/app/output
+    mem_limit: 1g

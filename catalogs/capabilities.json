@@ -1,0 +1,1537 @@
+{
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "id": "pp-hermes",
+      "name": "贾维斯",
+      "description": "整理日常事务、核对授权，把专业工作交给对应项目。",
+      "type": "agent",
+      "category": "生活",
+      "tags": [
+        "私人管家",
+        "Jarvis",
+        "记忆",
+        "家庭",
+        "日程",
+        "手机",
+        "事务"
+      ],
+      "source_id": "hermes",
+      "path": "skills/pp-hermes/SKILL.md",
+      "entrypoints": {
+        "human": "官方 Hermes Desktop → Settings → Providers → Accounts",
+        "agent": "hermes doctor 后核对 hermes tools 与模型授权。"
+      },
+      "actions": [
+        {
+          "id": "intake",
+          "label": "整理待办",
+          "description": "分出待办、日程、灵感和待核实事实。",
+          "prompt": "按我的原话归类这次输入，注明时间、对象与缺失字段。先给出可核对的草稿，未经授权不写日历、不联系他人。"
+        },
+        {
+          "id": "handoff",
+          "label": "交给专业项目",
+          "description": "制作去除私人内容的交接单。",
+          "prompt": "提取专业任务目标、项目路径、已批准输入、限制和验收方法。只在指定工作区交给 Antigravity，回传成果路径与未决项。"
+        },
+        {
+          "id": "memory",
+          "label": "审阅记忆",
+          "description": "筛选需要长期保存的个人偏好。",
+          "prompt": "把稳定偏好与临时决定分开，列出拟保留、改写和移除的项。变更长期记忆前逐项核对，不把凭据写进记忆。"
+        }
+      ]
+    },
+    {
+      "id": "pp-antigravity",
+      "name": "Antigravity",
+      "description": "在指定工作区组织项目所需的 Agent、Skill、MCP 与工作流。",
+      "type": "agent",
+      "category": "专业执行",
+      "tags": [
+        "工程",
+        "项目",
+        "专业执行",
+        "Google",
+        "设计"
+      ],
+      "path": "skills/pp-antigravity/SKILL.md",
+      "entrypoints": {
+        "human": "https://antigravity.google/",
+        "agent": "从工作项目启动 agy，按项目载入能力。"
+      },
+      "actions": [
+        {
+          "id": "plan",
+          "label": "建立项目范围",
+          "description": "识别输入、可写目录与交付标准。",
+          "prompt": "读取当前项目说明与最近进展，明确可写范围、已有工具和验收命令。先复用已配置能力，缺少时再查找。"
+        },
+        {
+          "id": "review",
+          "label": "验收与交接",
+          "description": "把运行结果映射回需求。",
+          "prompt": "用项目原生检查重现关键结果，分别列出通过、失败和只能本机验收的项目。把可复查文件和下一步交给原任务入口。"
+        }
+      ]
+    },
+    {
+      "id": "pp-harnesskit",
+      "name": "HarnessKit 外部管理",
+      "description": "从外部检查能力来源、重复安装和更新影响。",
+      "type": "desktop",
+      "category": "能力管理",
+      "tags": [
+        "能力管理",
+        "安装更新",
+        "共享目录",
+        "安全审计",
+        "MCP"
+      ],
+      "source_id": "harnesskit",
+      "path": "skills/pp-harnesskit/SKILL.md",
+      "entrypoints": {
+        "human": "HarnessKit 桌面版 → Agent Paths",
+        "agent": "外部审计、来源和更新管理，按当前客户端能力写入。"
+      },
+      "actions": [
+        {
+          "id": "audit",
+          "label": "检查重复能力",
+          "description": "检查技能路径和覆盖关系。",
+          "prompt": "在 HarnessKit 及共享目录比对项目、用户、内置三种来源，标记重名、过期和重复激活。先报告路径和哈希差异，保留用户改动。"
+        },
+        {
+          "id": "update",
+          "label": "评估更新",
+          "description": "核对版本、权限与回滚方式。",
+          "prompt": "对选中组件比较锁定提交、官方版本和本机修改。给出备份、补丁复测和回退步骤，不批量覆写两个入口的配置。"
+        }
+      ]
+    },
+    {
+      "id": "pp-skill-dock",
+      "name": "Skill Dock 内部面板",
+      "description": "在当前专业项目挂载所需能力并检查回写差异。",
+      "type": "plugin",
+      "category": "能力管理",
+      "tags": [
+        "Antigravity",
+        "内部插件",
+        "面板",
+        "组合拖拽",
+        "工作流"
+      ],
+      "source_id": "skill-dock",
+      "path": "skills/pp-skill-dock/SKILL.md",
+      "entrypoints": {
+        "human": "Antigravity 侧栏 → Skill Dock",
+        "agent": "用 /skill-dock 检查分层、项目开关及回写差异。"
+      },
+      "actions": [
+        {
+          "id": "compose",
+          "label": "组合子动作",
+          "description": "先选输入再定义动作顺序。",
+          "prompt": "在 Skill Dock 中只展开与当前任务有关的卡片，依序选取子动作并列出中间产物与各自验收点。附入当前对话前检查敏感路径。"
+        },
+        {
+          "id": "diff",
+          "label": "检查项目副本",
+          "description": "比较本地库与项目改动。",
+          "prompt": "对工作区与总库做逐文件比较，区分项目特例和可共享改进。回写前保留不冲突的旧版本，出现并发更新时暂停写入。"
+        }
+      ]
+    },
+    {
+      "id": "pp-maodie",
+      "name": "桌面快捷问答",
+      "description": "只做快捷聊天，接口和历史与两个 Agent 隔离。",
+      "type": "desktop",
+      "category": "快捷聊天",
+      "tags": [
+        "Chat",
+        "SSE",
+        "快捷问答",
+        "桌宠",
+        "流式"
+      ],
+      "source_id": "maodie",
+      "path": "skills/pp-maodie/SKILL.md",
+      "entrypoints": {
+        "human": "右键桌宠 → 聊天 → 设置",
+        "agent": "独立 HTTPS Chat Completions 流式接口，无执行权限。"
+      },
+      "actions": [
+        {
+          "id": "connect",
+          "label": "核对服务",
+          "description": "检查 HTTPS 地址与接口协议。",
+          "prompt": "按服务商文档核验 Base URL、模型名、计费、/models 和流式 /chat/completions 支持。只由用户在系统凭据界面录入独立 Key。"
+        },
+        {
+          "id": "chat",
+          "label": "快速回答",
+          "description": "给出简明文字答复。",
+          "prompt": "只依据我输入的内容回答。遇到需要查文件、运行命令或代我操作的请求，请写出可交给专业宿主的简短文字，保留我原来的限制。"
+        }
+      ]
+    },
+    {
+      "id": "pp-information",
+      "name": "信息站",
+      "description": "用自选订阅及关键词整理可回溯的晨报。",
+      "type": "workflow",
+      "category": "信息订阅",
+      "tags": [
+        "晨报",
+        "RSS",
+        "热点",
+        "新闻",
+        "信息源",
+        "订阅",
+        "追踪",
+        "TrendRadar",
+        "RSSHub"
+      ],
+      "source_id": "trendradar",
+      "path": "skills/pp-information/SKILL.md",
+      "entrypoints": {
+        "human": "本地查看 TrendRadar output 下报告，订阅地址由本人维护。",
+        "agent": "同机向 RSSHub 请求经核验的路由，再由 TrendRadar 读取订阅。"
+      },
+      "actions": [
+        {
+          "id": "sources",
+          "label": "核验订阅",
+          "description": "测试用户指定的 Feed 与路由。",
+          "prompt": "分别验证原站 Feed 和 RSSHub 路由的状态、标题、时间与文章链接。提出对 config/config.yaml 副本的最小更改，不自行扩展订阅。"
+        },
+        {
+          "id": "brief",
+          "label": "生成晨报",
+          "description": "按当天主题去重并回链。",
+          "prompt": "只读取指定日期的本地 TrendRadar 报告，按我的主题合并重复消息。列出原文链接、发布时间、来源及有分歧的说法，无可核实信息时留空。"
+        },
+        {
+          "id": "gaps",
+          "label": "排查缺报",
+          "description": "区分无新增、抓取失败与筛选排除。",
+          "prompt": "比较本地最新报告、已选源和频率词表。逐项标注路由授权、时区、新鲜度和关键词影响，不把采集失败写成无新闻。"
+        }
+      ]
+    },
+    {
+      "id": "pp-obsidian",
+      "name": "Obsidian 笔记",
+      "description": "校订指定库的笔记，用官方 Skills 维护 Markdown、Bases 和画布。",
+      "type": "plugin",
+      "category": "知识管理",
+      "tags": [
+        "笔记",
+        "校订",
+        "语病",
+        "排版",
+        "错别字",
+        "Markdown",
+        "Bases",
+        "Canvas"
+      ],
+      "source_id": "obsidian-skills",
+      "path": "skills/pp-obsidian/SKILL.md",
+      "entrypoints": {
+        "human": "https://obsidian.md/download",
+        "agent": "通过官方插件读取指定库的副本，校订时先展示差异。"
+      },
+      "actions": [
+        {
+          "id": "proof",
+          "label": "校订表达",
+          "description": "标注改字、术语疑点与原义。",
+          "prompt": "对所选笔记副本逐段给出原文、建议、理由和置信度。保护专名、引用、双链、属性、公式与代码，风格修改单独列出，保留原稿。"
+        },
+        {
+          "id": "layout",
+          "label": "组织页面",
+          "description": "调整层级、段落、列表和引用。",
+          "prompt": "用库内现有风格整理标题层级、段落节奏、提示块和索引。检查悬空链接、图片路径及公式预览，给出可撤销的差异。"
+        },
+        {
+          "id": "canvas",
+          "label": "组织知识图谱",
+          "description": "维护 Canvas 关系或 Bases 视图。",
+          "prompt": "选取我指定的笔记建立 Canvas 或 Bases 草稿。逐条核对节点文件、筛选字段和边的依据，对推断关系单独标注。"
+        }
+      ]
+    },
+    {
+      "id": "pp-notebooklm",
+      "name": "NotebookLM",
+      "description": "在选定笔记本内提问、比对资料和检查引文。",
+      "type": "web",
+      "category": "学习",
+      "tags": [
+        "NotebookLM",
+        "教材",
+        "文献",
+        "学习",
+        "来源",
+        "问答"
+      ],
+      "path": "skills/pp-notebooklm/SKILL.md",
+      "entrypoints": {
+        "human": "https://notebooklm.google.com/",
+        "agent": "使用本人已选材料在官方界面做来源问答。"
+      },
+      "actions": [
+        {
+          "id": "ask",
+          "label": "据文作答",
+          "description": "保留页码与上下文。",
+          "prompt": "只依据已选来源回答问题。逐结论给出材料名、页码或可回跳段落，缺失依据的部分明确留空。"
+        },
+        {
+          "id": "compare",
+          "label": "比较来源",
+          "description": "找出一致观点与分歧条件。",
+          "prompt": "对所选材料制作观点与证据对照表，标注样本、定义、时期和冲突出处，并给出下一次需要向原文核对的问题。"
+        }
+      ]
+    },
+    {
+      "id": "pp-gemini-live",
+      "name": "Gemini Live",
+      "description": "通过官方 Live 入口进行口语练习与日常语音交流。",
+      "type": "web",
+      "category": "学习",
+      "tags": [
+        "英语",
+        "口语",
+        "语音",
+        "实时",
+        "对话",
+        "多模态"
+      ],
+      "path": "skills/pp-gemini-live/SKILL.md",
+      "entrypoints": {
+        "human": "https://gemini.google.com/",
+        "agent": "实时口语与多模态问答使用官方 Live 入口，以本账户端侧功能为准。"
+      },
+      "actions": [
+        {
+          "id": "speak",
+          "label": "情境对话",
+          "description": "按所选场景练习多个来回。",
+          "prompt": "围绕我指定的实际场景，用适配我的节奏进行英文对话。每次只问一个问题并等我回答，不在话说到一半时集中纠错。"
+        },
+        {
+          "id": "feedback",
+          "label": "回看表达",
+          "description": "给出处境适合的改写。",
+          "prompt": "只对我提供的原句标出影响理解的用词和语法，附更自然的说法与复述提示。没有音频时不判断发音。"
+        }
+      ]
+    },
+    {
+      "id": "pp-bookkeeping",
+      "name": "记账",
+      "description": "用上游账本导入导出流水、排查重复并核账。",
+      "type": "cli",
+      "category": "生活",
+      "tags": [
+        "记账",
+        "账单",
+        "微信",
+        "支付宝",
+        "银行",
+        "SQLite",
+        "去重"
+      ],
+      "source_id": "bookkeeping",
+      "path": "skills/pp-bookkeeping/SKILL.md",
+      "entrypoints": {
+        "human": "本地 Bookkeeping Dashboard",
+        "agent": "本地 CLI 读取标准账单副本，避免将原始流水送入模型。"
+      },
+      "actions": [
+        {
+          "id": "preview",
+          "label": "预检导入",
+          "description": "比对字段、时间、币种与候选重复。",
+          "prompt": "对主动导出的账单副本生成只读预检。列出格式差异、转账配对和重复候选，保留原始交易号，冲突待人工确认。"
+        },
+        {
+          "id": "balance",
+          "label": "核对收支",
+          "description": "将月度汇总与账户余额复算。",
+          "prompt": "通过 Bookkeeping 的本地查询与看板复核期初、收入、支出、转账及期末余额。指出未分类项和误差，不改余额或删除重复项。"
+        }
+      ]
+    },
+    {
+      "id": "pp-officecli",
+      "name": "Office 文件",
+      "description": "借助 OfficeCLI 读取或编辑 Office 文件副本。",
+      "type": "cli",
+      "category": "文档",
+      "tags": [
+        "Office",
+        "Word",
+        "Excel",
+        "PowerPoint",
+        "文档",
+        "幻灯片",
+        "表格"
+      ],
+      "source_id": "officecli",
+      "path": "skills/pp-officecli/SKILL.md",
+      "entrypoints": {
+        "human": "在工作文件副本上预览编辑结果。",
+        "agent": "officecli 使用本地文件路径，仅操作工作副本。"
+      },
+      "actions": [
+        {
+          "id": "inspect",
+          "label": "检查文档",
+          "description": "定位内容、样式和公式依赖。",
+          "prompt": "使用 OfficeCLI 只读查看目标文件结构，列出匹配位置、原值、样式与潜在依赖，保护批注、修订和公式。"
+        },
+        {
+          "id": "edit",
+          "label": "制作工作副本",
+          "description": "按位置修改并复查渲染。",
+          "prompt": "仅在副本中执行已确定的编辑。重新打开并核对页数、表格合计、公式、图层和字体，交付变更摘要与保留的原件位置。"
+        }
+      ]
+    },
+    {
+      "id": "pp-monica",
+      "name": "家庭与联系人",
+      "description": "在本机 Monica 维护经批准的联系人与往来。",
+      "type": "desktop",
+      "category": "生活",
+      "tags": [
+        "家庭",
+        "联系人",
+        "关系",
+        "纪念日",
+        "CRM"
+      ],
+      "source_id": "monica",
+      "path": "skills/pp-monica/SKILL.md",
+      "entrypoints": {
+        "human": "http://127.0.0.1:8065",
+        "agent": "先读取本机 /docs/api 与 /docs/mcp，按最小权限接入。"
+      },
+      "actions": [
+        {
+          "id": "lookup",
+          "label": "查找联系人",
+          "description": "用最少字段区分同名人员。",
+          "prompt": "只按指定姓名或关系查询本地 Monica，列出识别对象所需的最少字段。同名先核对，避免披露无关联系人信息。"
+        },
+        {
+          "id": "journal",
+          "label": "起草往来记录",
+          "description": "提取日期、对象与约定。",
+          "prompt": "从我给的文字中提取已确认的日期、事件、参与人和待办，分别列明推断项与拟写入联系人记录，写入前先复核。"
+        }
+      ]
+    },
+    {
+      "id": "pp-orchestra",
+      "name": "科研技能",
+      "description": "按题目选择研究构思、证据审查和论文表达技能。",
+      "type": "skill",
+      "category": "科研",
+      "tags": [
+        "科研",
+        "论文",
+        "选题",
+        "写作",
+        "证据",
+        "Orchestra"
+      ],
+      "source_id": "orchestra",
+      "path": "skills/pp-orchestra/SKILL.md",
+      "entrypoints": {
+        "human": "在能力库选择所需的研究技能。",
+        "agent": "仅挂载当前项目需要的 SKILL.md 和对应依赖。"
+      },
+      "actions": [
+        {
+          "id": "question",
+          "label": "梳理研究问题",
+          "description": "定义问题、假设和反例。",
+          "prompt": "基于已选资料区分已知结论与开放问题，写出范围、可检验假设、反例条件及缺失证据，保留原文定位。"
+        },
+        {
+          "id": "audit",
+          "label": "审阅论证",
+          "description": "追溯主张、数据与局限。",
+          "prompt": "按 scientific-critical-thinking 检查证据质量、统计前提、偏倚和替代解释，制作主张与证据对应表。没有找到的文献不要补写。"
+        },
+        {
+          "id": "writing",
+          "label": "修订论文",
+          "description": "按目标读者标记表达问题。",
+          "prompt": "采用合适的写作 Skill 检查章节、图表与主张能否相互支撑。将措辞建议和还需补实验或引用的部分分开。"
+        }
+      ]
+    },
+    {
+      "id": "pp-qlib",
+      "name": "量化研究",
+      "description": "在隔离环境中核实量化样本与离线实验。",
+      "type": "cli",
+      "category": "数据",
+      "tags": [
+        "量化",
+        "金融",
+        "数据",
+        "回测",
+        "Qlib"
+      ],
+      "source_id": "qlib",
+      "path": "skills/pp-qlib/SKILL.md",
+      "entrypoints": {
+        "human": "隔离环境中的研究笔记本",
+        "agent": "使用 pyqlib 和合法本地样本做离线回测。"
+      },
+      "actions": [
+        {
+          "id": "data",
+          "label": "核对数据",
+          "description": "检查频率、复权和时间边界。",
+          "prompt": "列出样本来源、授权范围、交易日、复权口径与缺失值，检查特征可得时间，标记会造成未来信息泄漏的字段。"
+        },
+        {
+          "id": "backtest",
+          "label": "离线复现",
+          "description": "固定区间、参数与费用假设。",
+          "prompt": "按选定实验复现训练和验证分段，记录配置版本、随机种子、基准、交易成本和指标变化。只报告离线结果与局限。"
+        }
+      ]
+    },
+    {
+      "id": "pp-genmedia",
+      "name": "艺术工作站",
+      "description": "从脚本到镜头安排，按授权素材制定制作与剪辑计划。",
+      "type": "workflow",
+      "category": "创作",
+      "tags": [
+        "艺术工作站",
+        "Flow",
+        "视频",
+        "短剧",
+        "剧本",
+        "角色",
+        "音乐",
+        "图片",
+        "Remotion"
+      ],
+      "source_id": "genmedia",
+      "path": "skills/pp-genmedia/SKILL.md",
+      "entrypoints": {
+        "human": "https://labs.google/fx/tools/flow",
+        "agent": "优先使用已有官方权益。GenMedia 仅准备本地清单。"
+      },
+      "actions": [
+        {
+          "id": "story",
+          "label": "编排分镜",
+          "description": "说明每镜叙事任务。",
+          "prompt": "按题材与总时长拆出镜头号、景别、画面、对白和时长，登记素材授权与角色连续性。"
+        },
+        {
+          "id": "estimate",
+          "label": "核算资源",
+          "description": "区分生成、重试与导出。",
+          "prompt": "分工具列出每镜工作量、重试假设、已有权益和额外费用。未核实额度留空，不发起云请求。"
+        },
+        {
+          "id": "edit",
+          "label": "制作剪辑表",
+          "description": "建立资产和时间线对应。",
+          "prompt": "用已授权素材制定 Remotion 本地剪辑计划，逐镜核对帧率、声音权利、字幕与转场。"
+        }
+      ]
+    },
+    {
+      "id": "pp-1panel",
+      "name": "Linux 服务器",
+      "description": "检查授权 Linux 服务器上的 1Panel。",
+      "type": "web",
+      "category": "运维",
+      "tags": [
+        "Linux",
+        "服务器",
+        "容器",
+        "运维",
+        "备份"
+      ],
+      "source_id": "1panel",
+      "path": "skills/pp-1panel/SKILL.md",
+      "entrypoints": {
+        "human": "https://1panel.cn/",
+        "agent": "仅利用用户指定的服务器及其已授权面板。"
+      },
+      "actions": [
+        {
+          "id": "audit",
+          "label": "只读盘点",
+          "description": "确认主机角色和服务状态。",
+          "prompt": "只读查看指定面板，汇总系统资源、应用健康、证书期限和备份状态，隐藏公网入口与凭据。"
+        },
+        {
+          "id": "restore",
+          "label": "制定恢复方案",
+          "description": "区分文件、数据库与配置。",
+          "prompt": "列出备份版本、离线恢复位置、恢复次序与成功条件。在隔离环境验证前不覆盖线上卷。"
+        }
+      ]
+    },
+    {
+      "id": "pp-gemini-agent",
+      "name": "Gemini Agent",
+      "description": "查看 Google 原生能力及云端事务授权范围。",
+      "type": "agent",
+      "category": "生活",
+      "tags": [
+        "Google",
+        "助手",
+        "原生服务",
+        "托管",
+        "账户"
+      ],
+      "path": "skills/pp-gemini-agent/SKILL.md",
+      "entrypoints": {
+        "human": "https://gemini.google.com/",
+        "agent": "仅使用个人账户已开放的原生功能，不能假定能控制本机。"
+      },
+      "actions": [
+        {
+          "id": "check",
+          "label": "查看开放范围",
+          "description": "核对账户入口。",
+          "prompt": "在官方界面只读核对 Agent 和可访问的服务，区分未开通、缺授权与环境限制。"
+        },
+        {
+          "id": "draft",
+          "label": "起草云端任务",
+          "description": "保留范围、截止时间与审批点。",
+          "prompt": "整理可粘贴到原生 Agent 的任务文本，明确可用资料、时间、交付方式及需确认的外部动作，不自行启用后台任务。"
+        }
+      ]
+    },
+    {
+      "id": "pp-workspace",
+      "name": "Google Workspace",
+      "description": "通过官方 gwscli 处理任务、日历、邮件与云盘。",
+      "type": "cli",
+      "category": "日程",
+      "tags": [
+        "Gmail",
+        "Tasks",
+        "Calendar",
+        "Drive",
+        "Google",
+        "日历",
+        "日程",
+        "待办",
+        "灵感",
+        "邮件"
+      ],
+      "path": "skills/pp-workspace/SKILL.md",
+      "entrypoints": {
+        "human": "https://developers.google.com/workspace/guides/workspace-cli",
+        "agent": "用官方 gwscli 逐项授权 Tasks、Calendar、Drive、Gmail。"
+      },
+      "actions": [
+        {
+          "id": "tasks",
+          "label": "整理待办和灵感",
+          "description": "制作 Google Tasks 草稿。",
+          "prompt": "把行动项、随手灵感与长期计划分开。待办和灵感先整理为 Tasks 草稿，保留原话与明确日期，长期计划附笔记索引。"
+        },
+        {
+          "id": "calendar",
+          "label": "核对日程",
+          "description": "检查冲突、时区与余量。",
+          "prompt": "只读查询所选日程，标出重叠、时区及路上时间。提出调整方案，不自行重排或邀请。"
+        },
+        {
+          "id": "mail",
+          "label": "起草邮件",
+          "description": "关联已选 Drive 材料。",
+          "prompt": "仅据指定邮件线程和文件准备回复，确认收件人、附件和共享权限，发送与共享须明确授权。"
+        }
+      ]
+    },
+    {
+      "id": "pp-wechat",
+      "name": "微信",
+      "description": "通过本人主动导出或官方授权入口整理信息与拟稿。",
+      "type": "desktop",
+      "category": "生活",
+      "tags": [
+        "微信",
+        "官方",
+        "授权",
+        "消息",
+        "短视频"
+      ],
+      "source_id": "weixin",
+      "path": "skills/pp-wechat/SKILL.md",
+      "entrypoints": {
+        "human": "微信官方客户端",
+        "agent": "只处理主动导出或官方授权的内容，发送前预览确认。"
+      },
+      "actions": [
+        {
+          "id": "digest",
+          "label": "整理选段",
+          "description": "提取事项与时间。",
+          "prompt": "只据我主动提供的选段或授权链接，保留发言时间、上下文和行动项，隐藏他人身份。不可见的短视频标为未读取。"
+        },
+        {
+          "id": "reply",
+          "label": "准备回复",
+          "description": "排查收件人和附件错误。",
+          "prompt": "针对指定对象及语境起草回复，核对人名、时间与附件。只有通过官方入口并取得明确授权才可发送。"
+        }
+      ]
+    },
+    {
+      "id": "pp-colab",
+      "name": "Colab",
+      "description": "在 Google Colab 运行筛选后的研究笔记本。",
+      "type": "web",
+      "category": "科研",
+      "tags": [
+        "Colab",
+        "GPU",
+        "TPU",
+        "Notebook",
+        "算力",
+        "资源"
+      ],
+      "path": "skills/pp-colab/SKILL.md",
+      "entrypoints": {
+        "human": "https://colab.research.google.com/",
+        "agent": "仅将已选项目和公开样本带入笔记本。"
+      },
+      "actions": [
+        {
+          "id": "prepare",
+          "label": "整理笔记本",
+          "description": "筛查路径、权限与依赖。",
+          "prompt": "列出必需的包、数据与输出，排查隐藏凭据与全盘挂载，给出最小公开样本。"
+        },
+        {
+          "id": "replay",
+          "label": "验证复现",
+          "description": "检查单元顺序与结果。",
+          "prompt": "在获准的新 CPU 会话中运行目标单元，记录环境与失败点。核对导出，结束测试会话。"
+        }
+      ]
+    },
+    {
+      "id": "pp-data",
+      "name": "数据分析",
+      "description": "用 DuckDB 检查本地表，在 PyGWalker 探索结果。",
+      "type": "workflow",
+      "category": "数据",
+      "tags": [
+        "分析",
+        "DuckDB",
+        "PyGWalker",
+        "CSV",
+        "Parquet",
+        "可视化"
+      ],
+      "source_id": "duckdb",
+      "path": "skills/pp-data/SKILL.md",
+      "entrypoints": {
+        "human": "本地分析 Notebook 与 DuckDB 查询",
+        "agent": "使用隔离 Python 环境读取获准的本地表。"
+      },
+      "actions": [
+        {
+          "id": "query",
+          "label": "核对数据质量",
+          "description": "检查类型、行数与缺失值。",
+          "prompt": "通过只读 DuckDB 查询检查列类型、重复、空值和异常，保存可重放 SQL 与统计口径。"
+        },
+        {
+          "id": "plot",
+          "label": "探索图表",
+          "description": "比较分组与原始结果。",
+          "prompt": "将脱敏结果交给本机 PyGWalker，选择维度与图形并复核聚合、单位与汇总，不对外发布。"
+        }
+      ]
+    },
+    {
+      "id": "pp-documents",
+      "name": "文档转换与 PDF",
+      "description": "用 PDF4QT 处理页面，借助 Pandoc 转换文档。",
+      "type": "desktop",
+      "category": "文档",
+      "tags": [
+        "PDF4QT",
+        "Pandoc",
+        "电子书",
+        "转换",
+        "PDF",
+        "页面"
+      ],
+      "source_id": "pdf4qt",
+      "path": "skills/pp-documents/SKILL.md",
+      "entrypoints": {
+        "human": "PDF4QT 编辑器",
+        "agent": "Pandoc 转换副本，核对公式、脚注、目录。"
+      },
+      "actions": [
+        {
+          "id": "pages",
+          "label": "调整 PDF 页面",
+          "description": "拆分、重排或合并副本。",
+          "prompt": "按指定页码创建映射，核对页签、方向和书签。使用 PDF4QT 输出新文件，复查页数。"
+        },
+        {
+          "id": "convert",
+          "label": "转换文档",
+          "description": "保留结构与引用。",
+          "prompt": "核对 Pandoc 支持的输入输出格式，处理相对路径资源，检查公式、脚注、引用和图片，报告样式丢失。"
+        }
+      ]
+    },
+    {
+      "id": "pp-math-ocr",
+      "name": "数学公式识别",
+      "description": "区分公式转写、文档解析与图示理解。",
+      "type": "workflow",
+      "category": "文档",
+      "tags": [
+        "公式",
+        "OCR",
+        "LaTeX",
+        "PaddleOCR",
+        "识图",
+        "手写",
+        "教材",
+        "Gemini"
+      ],
+      "source_id": "paddleocr",
+      "path": "skills/pp-math-ocr/SKILL.md",
+      "entrypoints": {
+        "human": "本地 PP-FormulaNet 或 https://console.cloud.google.com/ai/document-ai",
+        "agent": "清晰公式交本地流水线，语义和手写图示交授权多模态入口。"
+      },
+      "actions": [
+        {
+          "id": "formula",
+          "label": "识别公式",
+          "description": "提取并核对 LaTeX。",
+          "prompt": "用 PaddleOCR 公式流水线识别选中区域，返回页码、原图位置、LaTeX 与渲染预览。重点核对上下标、负号、范围和矩阵。"
+        },
+        {
+          "id": "context",
+          "label": "理解手写图示",
+          "description": "保留图示和推导顺序。",
+          "prompt": "对获准的笔记用多模态入口分别转写、描述图示和表达推断，对缺字与连接关系标明不确定性，保留原图索引。"
+        }
+      ]
+    },
+    {
+      "id": "pp-graphics",
+      "name": "专业绘图",
+      "description": "按数据结构选择图形，交付可编辑源文件。",
+      "type": "mcp",
+      "category": "创作",
+      "tags": [
+        "draw.io",
+        "AntV",
+        "流程图",
+        "绘图",
+        "关系图"
+      ],
+      "source_id": "drawio-mcp",
+      "path": "skills/pp-graphics/SKILL.md",
+      "entrypoints": {
+        "human": "draw.io 编辑器与 AntV",
+        "agent": "在专业项目中选用图表与可编辑图源。"
+      },
+      "actions": [
+        {
+          "id": "diagram",
+          "label": "关系图",
+          "description": "输出 draw.io 可编辑源。",
+          "prompt": "从输入提取实体、方向和关系类型，标出不明确的连线，用 draw.io 生成可编辑图并重新打开核对。"
+        },
+        {
+          "id": "chart",
+          "label": "数据图表",
+          "description": "选取合适的 AntV 图形。",
+          "prompt": "根据比较、分布或趋势选择 AntV 图表，核对单位、轴范围、缺失值与图例，交付数据口径。"
+        }
+      ]
+    },
+    {
+      "id": "pp-web",
+      "name": "网站运营",
+      "description": "按需使用 Marketing Skills 规划网站运营。",
+      "type": "skill",
+      "category": "运维",
+      "tags": [
+        "网站",
+        "运营",
+        "SEO",
+        "主页",
+        "营销",
+        "文案",
+        "内容"
+      ],
+      "source_id": "marketing",
+      "path": "skills/pp-web/SKILL.md",
+      "entrypoints": {
+        "human": "按项目选择运营子技能。",
+        "agent": "先做本地草稿与 SEO 检查，不自动发布。"
+      },
+      "actions": [
+        {
+          "id": "seo",
+          "label": "页面审查",
+          "description": "审核站点结构与检索。",
+          "prompt": "从已给页面检查标题层级、摘要、导航、索引和链接，列出能复现的问题与优先修复项。"
+        },
+        {
+          "id": "content",
+          "label": "内容规划",
+          "description": "按受众拆分主题。",
+          "prompt": "为我指定的受众规划内容清单，注明每项的读者问题、事实来源、预期结果和复核方式。"
+        },
+        {
+          "id": "copy",
+          "label": "撰写页面",
+          "description": "交付有依据的草稿。",
+          "prompt": "依据现有材料改写所选页面，给出主标题、摘要与正文，单独标出未核实的承诺。"
+        },
+        {
+          "id": "analytics",
+          "label": "流量分析",
+          "description": "解释指标口径。",
+          "prompt": "只用获准的聚合报表复核渠道、转化和趋势，指出采样或追踪变化，不直接推定因果。"
+        }
+      ]
+    },
+    {
+      "id": "pp-downloads",
+      "name": "互联网下载",
+      "description": "通过 Gopeed 管理授权下载、暂停及文件核验。",
+      "type": "desktop",
+      "category": "文件",
+      "tags": [
+        "Gopeed",
+        "下载",
+        "管理",
+        "暂停",
+        "续传"
+      ],
+      "source_id": "gopeed",
+      "path": "skills/pp-downloads/SKILL.md",
+      "entrypoints": {
+        "human": "Gopeed 桌面版",
+        "agent": "只使用已授权的公开链接或用户指定下载地址。"
+      },
+      "actions": [
+        {
+          "id": "queue",
+          "label": "准备下载队列",
+          "description": "核对容量与重名。",
+          "prompt": "按给定资源逐项核实来源、预期大小、磁盘余量和重名冲突，确定保存路径后再提交给 Gopeed。"
+        },
+        {
+          "id": "verify",
+          "label": "检查下载",
+          "description": "定位失败与完整性。",
+          "prompt": "核对任务状态、已完成大小和发布者提供的校验值，区分暂停、网络中断与文件不匹配。"
+        }
+      ]
+    },
+    {
+      "id": "pp-transfer",
+      "name": "局域网直传",
+      "description": "在同网授权终端之间直接传文件。",
+      "type": "desktop",
+      "category": "文件",
+      "tags": [
+        "LocalSend",
+        "局域网",
+        "文件",
+        "传输",
+        "手机",
+        "电脑"
+      ],
+      "source_id": "localsend",
+      "path": "skills/pp-transfer/SKILL.md",
+      "entrypoints": {
+        "human": "LocalSend 电脑和移动客户端",
+        "agent": "先确认设备身份再发起传输。"
+      },
+      "actions": [
+        {
+          "id": "send",
+          "label": "局域网直传",
+          "description": "预览选中文件和设备。",
+          "prompt": "列出目标设备、文件名和大小，确认接收方后通过 LocalSend 传输，完成时核对文件数量与摘要。"
+        },
+        {
+          "id": "diagnose",
+          "label": "检查发现问题",
+          "description": "定位设备不可见原因。",
+          "prompt": "核对同网状态、客户端权限、防火墙允许范围和接收端在线状态。仅报告必要改动，不关闭安全防护。"
+        }
+      ]
+    },
+    {
+      "id": "pp-cloud-files",
+      "name": "跨网与云盘传输",
+      "description": "通过 Rclone 预览和核对单向复制。",
+      "type": "cli",
+      "category": "文件",
+      "tags": [
+        "Rclone",
+        "Drive",
+        "云盘",
+        "大文件",
+        "跨网",
+        "上传",
+        "下载"
+      ],
+      "source_id": "rclone",
+      "path": "skills/pp-cloud-files/SKILL.md",
+      "entrypoints": {
+        "human": "Rclone 配置与传输进度",
+        "agent": "首次仅用 rclone copy --dry-run，核对远端与目标目录。"
+      },
+      "actions": [
+        {
+          "id": "preview",
+          "label": "预览复制",
+          "description": "核对方向与冲突。",
+          "prompt": "以 rclone copy --dry-run 核对源和目标、文件量、预计流量及冲突，说明源和目标各自会保留的内容。"
+        },
+        {
+          "id": "check",
+          "label": "核验已传文件",
+          "description": "检查遗漏或不一致。",
+          "prompt": "用 rclone check 或远端可用校验方式比对本次选择的文件，区分缺失、大小差异和不支持校验。"
+        }
+      ]
+    },
+    {
+      "id": "pp-clipboard",
+      "name": "跨设备剪贴板",
+      "description": "检查跨设备剪贴板端点与敏感内容隔离。",
+      "type": "desktop",
+      "category": "文件",
+      "tags": [
+        "SyncClipboard",
+        "跨设备",
+        "文字",
+        "剪贴板"
+      ],
+      "source_id": "syncclipboard",
+      "path": "skills/pp-clipboard/SKILL.md",
+      "entrypoints": {
+        "human": "SyncClipboard 设置",
+        "agent": "仅在已授权终端间使用，不同步口令、令牌或验证码。"
+      },
+      "actions": [
+        {
+          "id": "pair",
+          "label": "验证同步",
+          "description": "用无敏感内容的测试文字。",
+          "prompt": "核对两端地址与信任范围，用自造测试文本验证双向同步和延迟，不采集真实历史记录。"
+        },
+        {
+          "id": "pause",
+          "label": "检查暂停状态",
+          "description": "避免凭据外传。",
+          "prompt": "在处理密码、验证码或隐私信息前核对两端暂停状态，用第二段测试文字确认停止，完成后按本人要求恢复。"
+        }
+      ]
+    },
+    {
+      "id": "pp-desktop-control",
+      "name": "电脑操作",
+      "description": "为桌面任务选择可验证的操作方式。",
+      "type": "desktop",
+      "category": "设备",
+      "tags": [
+        "电脑",
+        "设备",
+        "桌面",
+        "Cua",
+        "Driver",
+        "HCU",
+        "鼠标"
+      ],
+      "source_id": "cua",
+      "path": "skills/pp-desktop-control/SKILL.md",
+      "entrypoints": {
+        "human": "在测试桌面检查实际驱动及权限。",
+        "agent": "简单任务先用接口，界面交互仅覆盖已指定窗口。"
+      },
+      "actions": [
+        {
+          "id": "scope",
+          "label": "确定目标窗口",
+          "description": "明确前台或后台约束。",
+          "prompt": "先核对目标应用、窗口、允许读写范围及停止方式，检测已有接口或可用驱动。无法后台运行时说明对当前操作的影响。"
+        },
+        {
+          "id": "test",
+          "label": "验证无损动作",
+          "description": "检查目标窗口和回退。",
+          "prompt": "在授权的测试窗口完成一次可撤销的无敏感输入，验证焦点、输入结果、回退和紧急停止，记录实际可用模式。"
+        }
+      ]
+    },
+    {
+      "id": "pp-android",
+      "name": "手机操作",
+      "description": "在已授权 Android 设备上投屏和执行受限操作。",
+      "type": "mcp",
+      "category": "设备",
+      "tags": [
+        "手机",
+        "Android",
+        "ADB",
+        "scrcpy",
+        "Mobile",
+        "MCP"
+      ],
+      "source_id": "adb-mirror",
+      "path": "skills/pp-android/SKILL.md",
+      "entrypoints": {
+        "human": "手机确认 USB 调试后使用 scrcpy。",
+        "agent": "adb devices 只读核对，再按需挂载 Mobile MCP。"
+      },
+      "actions": [
+        {
+          "id": "mirror",
+          "label": "投屏",
+          "description": "核对已授权设备。",
+          "prompt": "用 adb devices 确认目标设备，隐藏序列号。确认手机上的 USB 授权后，用 scrcpy 进入手动投屏。"
+        },
+        {
+          "id": "mobile",
+          "label": "检查移动界面",
+          "description": "在普通页面验证结构。",
+          "prompt": "在本人指定的非敏感页面用 Mobile MCP 读取结构或执行测试操作，核实结果后断开会话，报告权限范围。"
+        }
+      ]
+    },
+    {
+      "id": "pp-discovery",
+      "name": "能力发现",
+      "description": "先查本地能力，再查外部可信候选。",
+      "type": "skill",
+      "category": "能力管理",
+      "tags": [
+        "自然语言",
+        "搜索",
+        "查找",
+        "发现",
+        "插件",
+        "MCP",
+        "Skills",
+        "hf-discover"
+      ],
+      "source_id": "vercel-skills",
+      "path": "skills/pp-discovery/SKILL.md",
+      "entrypoints": {
+        "human": "通过共享库查找现有工具。",
+        "agent": "先用 find-skills 或 hf-discover 做外部发现，不自动安装。"
+      },
+      "actions": [
+        {
+          "id": "local",
+          "label": "本地检索",
+          "description": "把原话拆成用途与同义词。",
+          "prompt": "保留我的原始请求，将用途、输入输出和限制提炼为多个关键词，分别调用 find_skills，再用 get_skill 查看匹配项及子动作。说明哪些已有能力足够。"
+        },
+        {
+          "id": "external",
+          "label": "发现外部方案",
+          "description": "核实真实来源与成本。",
+          "prompt": "本地有缺口时读取 Vercel 的 skills/find-skills，必要时用 hf-discover 搜索技能与 MCP。对候选核对原始仓库、许可、平台、权限、费用和安装步骤，不直接安装。"
+        }
+      ]
+    },
+    {
+      "id": "pp-intent",
+      "name": "意图与执行边界",
+      "description": "保存原始消息、短修正和逐项验收依据。",
+      "type": "workflow",
+      "category": "能力管理",
+      "tags": [
+        "意图保真",
+        "原话",
+        "纠正",
+        "短句",
+        "Goal",
+        "Watchdog",
+        "持续执行"
+      ],
+      "source_id": "goal-skills",
+      "path": "skills/pp-intent/SKILL.md",
+      "entrypoints": {
+        "human": "人工预览目标、范围、限制和完成条件。",
+        "agent": "用原话映射和后续短修正复核产物，按需审阅 Goal 与 Watchdog。"
+      },
+      "actions": [
+        {
+          "id": "map",
+          "label": "建立原话映射",
+          "description": "区分目标、边界与例子。",
+          "prompt": "保持原句和消息顺序。每个要求引用逐字片段，单列解释、禁止事项和验收方式。不得把我的举例升级成硬约束。"
+        },
+        {
+          "id": "amend",
+          "label": "合并短修正",
+          "description": "只替代被纠正的一项。",
+          "prompt": "把新的短句作为独立消息追加。指出它具体替代的要求编号，将其他仍有效的要求原样保留，列出因此需要重测的步骤。"
+        },
+        {
+          "id": "verify",
+          "label": "审计交付",
+          "description": "检查生效需求是否逐一覆盖。",
+          "prompt": "将每个生效要求对应到步骤、证据、消息版本和结果。复核原句与产物的实际含义，区分未通过、未验证和仅限实机验证，避免把结构检查当成语义保证。"
+        }
+      ]
+    },
+    {
+      "id": "pp-engineering",
+      "name": "专业开发与评估",
+      "description": "按现有工程约束组织专业设计、实现与质量回归。",
+      "type": "workflow",
+      "category": "专业执行",
+      "tags": [
+        "设计",
+        "专业执行",
+        "Agent",
+        "Engineering",
+        "上下文",
+        "工作流",
+        "Superpowers",
+        "测试"
+      ],
+      "source_id": "superpowers",
+      "path": "skills/pp-engineering/SKILL.md",
+      "entrypoints": {
+        "human": "项目内选择设计、构建与评估工具。",
+        "agent": "按需挂载官方 Skills，以合成样本做质量回归。"
+      },
+      "actions": [
+        {
+          "id": "design",
+          "label": "设计 Agent",
+          "description": "明确职责、工具与边界。",
+          "prompt": "选择 Context Engineering 与 Google Agents 技能，定义目标、最小工具集、输入输出、失败处理和人工交接点。现有 Agent 足够时直接复用。"
+        },
+        {
+          "id": "build",
+          "label": "执行工程",
+          "description": "使用已有工程和测试框架。",
+          "prompt": "按 Superpowers 的适用方法先复现目标行为，完成最小改动，运行对应测试和构建。新项目才考虑 Tauri 模板。"
+        },
+        {
+          "id": "quality",
+          "label": "比较质量",
+          "description": "用一致的验收样例验证。",
+          "prompt": "对正常、歧义和短修正样例建立期待结果，使用原项目测试或 Promptfoo 本地用例比较新旧表现，报告失败原文与证据。"
+        }
+      ]
+    },
+    {
+      "id": "pp-health",
+      "name": "健康与证据",
+      "description": "整理小米官方导出，按医学问题核对原始证据。",
+      "type": "workflow",
+      "category": "生活",
+      "tags": [
+        "小米",
+        "手环",
+        "Mi",
+        "Fitness",
+        "健康",
+        "运动",
+        "营养",
+        "药品",
+        "宠物",
+        "医学",
+        "PubMed"
+      ],
+      "source_id": "scientific-skills",
+      "path": "skills/pp-health/SKILL.md",
+      "entrypoints": {
+        "human": "https://www.mi.com/sg/support/article/KA-11566/",
+        "agent": "使用小米官方导出副本，医疗资料单独按问题检索。"
+      },
+      "actions": [
+        {
+          "id": "import",
+          "label": "预检健康数据",
+          "description": "检查记录口径与缺失。",
+          "prompt": "核对本人导出的文件、记录时区、单位和设备，区分真实零值、缺测及重复。只读汇总趋势和异常区间，不上传原始记录。"
+        },
+        {
+          "id": "evidence",
+          "label": "检查医学证据",
+          "description": "检索指南与研究原文。",
+          "prompt": "将问题拆为人群、影响因素与结局，在 PubMed、主管部门和学会查原始研究、指南与更新日期，说明适用范围、研究限制和就诊时可询问的问题。"
+        },
+        {
+          "id": "medicine",
+          "label": "核对用药资料",
+          "description": "区分人用与兽用说明。",
+          "prompt": "先核对物种、药品通用名、剂型和司法辖区，查看对应官方说明书与监管通知，列出需交医生、药师或兽医核对之处，不自行换算或更改用药。"
+        }
+      ]
+    },
+    {
+      "id": "pp-cognition",
+      "name": "个人认知",
+      "description": "把零散想法组织为有依据、可修订的个人观点。",
+      "type": "skill",
+      "category": "知识管理",
+      "tags": [
+        "认知",
+        "笔记",
+        "知识库",
+        "个人观点",
+        "Obsidian",
+        "灵感"
+      ],
+      "source_id": "obsidian-skills",
+      "path": "skills/pp-cognition/SKILL.md",
+      "entrypoints": {
+        "human": "Obsidian → Cognition",
+        "agent": "从已选笔记抽取观点与依据。"
+      },
+      "actions": [
+        {
+          "id": "extract",
+          "label": "提炼观点",
+          "description": "保留出处和语气。",
+          "prompt": "从指定笔记抽取观点、事实依据、疑问与反例，保留原句、日期和文件内位置，不把一次想法写成稳定偏好。"
+        },
+        {
+          "id": "revise",
+          "label": "追踪修订",
+          "description": "比较不同时期的记录。",
+          "prompt": "逐条比较新旧观点与证据，标出相容、修订、冲突和待验证项。在副本中建立双向引用并保留旧版本。"
+        }
+      ]
+    },
+    {
+      "id": "pp-study",
+      "name": "自有学习方法",
+      "description": "原样引入本人已有的学习 Skill，保留所选学习入口。",
+      "type": "skill",
+      "category": "学习",
+      "tags": [
+        "个人",
+        "Skill",
+        "学习方法",
+        "教材",
+        "课程",
+        "导入",
+        "方法论"
+      ],
+      "path": "skills/pp-study/SKILL.md",
+      "entrypoints": {
+        "human": "我已有的 SKILL.md 或课程资料",
+        "agent": "按已选方法在合适的学习界面使用。"
+      },
+      "actions": [
+        {
+          "id": "import",
+          "label": "导入已有方法",
+          "description": "核对目录、来源和标识。",
+          "prompt": "检查我指定的 SKILL.md 及配套资源，排除私钥与凭据。用 scripts/registry.py import-skill 在本机导入，重名时保留旧目录，不自动同步到所有宿主。"
+        },
+        {
+          "id": "apply",
+          "label": "按原方法学习",
+          "description": "复核方法和本次材料。",
+          "prompt": "先找到我的实际学习 Skill，按原文顺序处理选定材料，标明调用了哪一条方法。缺少原文时说明缺失，保留材料入口，不自行补造教学规则。"
+        }
+      ]
+    },
+    {
+      "id": "pp-research",
+      "name": "专业搜索",
+      "description": "先澄清检索对象与语义，再查可核验的一手材料。",
+      "type": "workflow",
+      "category": "科研",
+      "tags": [
+        "专业搜索",
+        "权威",
+        "原文",
+        "论文",
+        "引用",
+        "事实核查"
+      ],
+      "source_id": "scientific-skills",
+      "path": "skills/pp-research/SKILL.md",
+      "entrypoints": {
+        "human": "原始文档、论文、官方数据库",
+        "agent": "明确语义后核实权威原始来源。"
+      },
+      "actions": [
+        {
+          "id": "query",
+          "label": "设计检索",
+          "description": "明确关键词与反证。",
+          "prompt": "从我的问题提取关键定义、时间、地区、语种和可能反例，给出中英文查询、首选学术库或官方来源与排除标准。"
+        },
+        {
+          "id": "check",
+          "label": "核实结论",
+          "description": "将结论对应到原始证据。",
+          "prompt": "打开来源正文，核对作者、版本、日期和具体段落。区分事件时间与报道日期，列出一致、冲突和证据不足之处，保留可复查链接。"
+        }
+      ]
+    },
+    {
+      "id": "pp-resources",
+      "name": "资源与额度",
+      "description": "仅按请求刷新指定账户的额度、权益与计费边界。",
+      "type": "web",
+      "category": "运维",
+      "tags": [
+        "额度",
+        "权益",
+        "订阅",
+        "积分",
+        "成本",
+        "Ultra",
+        "API",
+        "Cloud",
+        "Colab",
+        "GitHub",
+        "学生"
+      ],
+      "path": "skills/pp-resources/SKILL.md",
+      "entrypoints": {
+        "human": "https://aistudio.google.com/",
+        "agent": "按请求查询官方页面或已授权的只读接口。"
+      },
+      "actions": [
+        {
+          "id": "refresh",
+          "label": "手动刷新",
+          "description": "区分套餐额度与项目账单。",
+          "prompt": "只读检查我指定的官方权益入口，分开记录 Antigravity、第三方推理、Gemini API、Cloud 赠金、Flow 和 Colab。注明来源、单位、有效期与时间，查询后退出。"
+        },
+        {
+          "id": "budget",
+          "label": "估计任务成本",
+          "description": "检查计费项目和额外开销。",
+          "prompt": "以指定任务计算最低用量、重试和存储费用，核对适用的已领取抵扣。额度未知或存在自费风险时停在估算，不自动升级套餐、转付费接口或开机。"
+        }
+      ]
+    },
+    {
+      "id": "pp-life",
+      "name": "日常服务与校园",
+      "description": "按授权范围核对日常服务、会员权益、物流和校园事项。",
+      "type": "workflow",
+      "category": "生活",
+      "tags": [
+        "美团",
+        "滴滴",
+        "飞猪",
+        "麦当劳",
+        "会员",
+        "物流",
+        "快递",
+        "校园",
+        "学校",
+        "教务",
+        "课表"
+      ],
+      "path": "skills/pp-life/SKILL.md",
+      "entrypoints": {
+        "human": "对应服务官方 App 或本人学校官网",
+        "agent": "读取本人指定的授权页面或导出副本。"
+      },
+      "actions": [
+        {
+          "id": "benefits",
+          "label": "核对餐饮权益",
+          "description": "检查会员与优惠适用条件。",
+          "prompt": "在美团或麦当劳官方入口核对我指定的会员等级、门店、时段、券门槛、叠加和有效期，列出实际应付构成，不领券、不付款。"
+        },
+        {
+          "id": "travel",
+          "label": "比较出行",
+          "description": "核对时间与退改条件。",
+          "prompt": "按指定起终点与时段核对滴滴或飞猪可选方案，比较总价、换乘、余量及取消政策，标出价格时间，不下单。"
+        },
+        {
+          "id": "delivery",
+          "label": "核对物流",
+          "description": "整理在途状态。",
+          "prompt": "使用本人提供的授权物流信息，按时间列出最新节点、预计到达与异常，隐藏运单号和地址，不自动签收或联系他人。"
+        },
+        {
+          "id": "campus",
+          "label": "检查校园事项",
+          "description": "核对通知与个人课表。",
+          "prompt": "只从本人指定的学校、学院或教务入口查找日期、地点、办理材料与期限。标出官方链接和冲突，生成待办草稿，不代提交。"
+        }
+      ]
+    },
+    {
+      "id": "pp-handbook",
+      "name": "工作站使用手册",
+      "description": "按任务给出真实的人工入口、命令及验收方法。",
+      "type": "skill",
+      "category": "能力管理",
+      "tags": [
+        "Handbook",
+        "教程",
+        "安装",
+        "帮助",
+        "故障",
+        "恢复",
+        "验收"
+      ],
+      "path": "skills/pp-handbook/SKILL.md",
+      "entrypoints": {
+        "human": "docs/installation.md",
+        "agent": "从本机目录查真实入口、配方和验收。"
+      },
+      "actions": [
+        {
+          "id": "guide",
+          "label": "查使用教程",
+          "description": "从用途定位最短操作路径。",
+          "prompt": "通过 list_stations 和 get_skill 定位我指定的功能。说明人工入口、可用子动作、所需权限、本机验收和回退方式，命令先预览。"
+        },
+        {
+          "id": "trouble",
+          "label": "诊断故障",
+          "description": "根据实际证据定位失败阶段。",
+          "prompt": "按目录校验、环境预检、源码、构建、授权及终端运行划分故障。只索取脱敏错误摘要，给出可逆检查步骤与复验标准。"
+        }
+      ]
+    }
+  ]
+}

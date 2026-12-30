@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "wechat-digest",
+  "name": "微信授权导出消化",
+  "execution": "host-agent",
+  "sources": [
+    "weixin"
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "instruction": "用户主动提供文章、收藏、聊天导出或视频",
+      "status": "pending"
+    },
+    {
+      "id": "S2",
+      "instruction": "用inbox.py保留原始文件并去重",
+      "status": "pending"
+    },
+    {
+      "id": "S3",
+      "instruction": "多模态理解视频，正文缺失时注明，不读加密数据库",
+      "status": "pending"
+    },
+    {
+      "id": "S4",
+      "instruction": "区分事实、观点、待办并保存可定位草稿",
+      "status": "pending"
+    }
+  ],
+  "completion": "Observable evidence required; real account and device checks remain pending-local until tested."
+}

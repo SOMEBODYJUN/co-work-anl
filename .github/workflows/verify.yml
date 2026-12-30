@@ -1,0 +1,50 @@
+name: Workstation verification
+on:
+  push:
+    branches: [work/ai-workstation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: workstation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate checked-in contracts
+        run: python scripts/workstation.py validate --json
+      - name: Run functional tests
+        run: python -m unittest discover -s tests -v
+      - name: Reproducible local deployment
+        run: |
+          python scripts/workstation.py init --state-root .state/acceptance --json
+          python scripts/workstation.py init --state-root .state/acceptance --json
+          python .state/acceptance/AIOS/workstation/scripts/workstation.py validate --json
+      - name: Windows PowerShell 5.1 entry point
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./scripts/bootstrap.ps1 validate --json
+  upstream-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install build package manager
+        run: npm install --global pnpm@10
+      - name: Build three locked upstream frontends
+        run: python integrations/prepare.py all --dest .state/desktop --build frontend
+      - name: Test shared cards and adapted clients
+        run: |
+          node --test tests/test_integrations_cards.mjs
+          npm test --prefix .state/desktop/skill-dock
+          pnpm --dir .state/desktop/maodie test

@@ -1,0 +1,95 @@
+diff --git a/server/index.mjs b/server/index.mjs
+index 2c62606..a1ace06 100644
+--- a/server/index.mjs
++++ b/server/index.mjs
+@@ -9,4 +9,5 @@
+
+ import fs from "node:fs";
++import workstation from "./personal-proxy-root.json";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -150,4 +151,21 @@ async function main() {
+   };
+
++  // This app-only adapter accepts no arguments, filesystem path or executable.
++  registerAppTool(server, "pp_catalog", {
++    title: "个人能力库",
++    description: "Read the local Personal Proxy catalog for the panel.",
++    inputSchema: {},
++    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
++    _meta: { ui: { visibility: ["app"] } },
++  }, async () => {
++    try {
++      const root = workstation.root;
++      const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalogs", "capabilities.json"), "utf8"));
++      return okResult("已读取本地能力库", { root, catalog });
++    } catch {
++      return errResult(new Error("请检查工作站目录和 JSON 格式。"));
++    }
++  });
++
+   // 1. Register single-file HTML MCP App UI resource
+   registerAppResource(
+diff --git a/tests/core.test.mjs b/tests/core.test.mjs
+index 43ef779..37df9a5 100644
+--- a/tests/core.test.mjs
++++ b/tests/core.test.mjs
+@@ -1393,5 +1393,12 @@ test("MCP server tools/list declares all 4 standard annotations, drops CSRF toke
+     const listRes = await rpc(2, "tools/list", {});
+     const tools = listRes.result?.tools || [];
+-    assert.equal(tools.length, 27);
++    assert.equal(tools.length, 28);
++    const proxy = tools.find(t => t.name === "pp_catalog");
++    assert.deepEqual(proxy._meta.ui.visibility, ["app"]);
++    assert.equal(proxy.annotations.readOnlyHint, true);
++    assert.deepEqual(Object.keys(proxy.inputSchema.properties), []);
++    const catalog = await rpc(4, "tools/call", { name: "pp_catalog", arguments: {} });
++    assert.equal(catalog.result.structuredContent.catalog.schema_version, 1);
++    assert.ok(Array.isArray(catalog.result.structuredContent.catalog.capabilities));
+     for (const t of tools) {
+       assert.ok(t.annotations, `Missing annotations on ${t.name}`);
+diff --git a/ui/index.html b/ui/index.html
+index d880939..0f42191 100644
+--- a/ui/index.html
++++ b/ui/index.html
+@@ -31,4 +31,5 @@
+         </div>
+         <span class="spacer"></span>
++        <button id="pp-open" type="button" class="btn btn-xs">个人能力库</button>
+         <div class="more-menu-wrap">
+           <button
+@@ -219,4 +220,12 @@
+
+   <!-- Native Modal 1: Single Skill Diff & Sync -->
++  <dialog id="pp-dialog" aria-label="个人能力库">
++    <div class="dialog-header">
++      <strong>Personal Proxy</strong>
++      <form method="dialog"><button type="submit" class="btn btn-xs" aria-label="关闭">关闭</button></form>
++    </div>
++    <div id="pp-cards" class="dialog-body"></div>
++  </dialog>
++
+   <dialog id="diff-dialog" aria-labelledby="diff-title">
+     <div class="dialog-header">
+diff --git a/ui/src/app.js b/ui/src/app.js
+index 7be13f1..febf474 100644
+--- a/ui/src/app.js
++++ b/ui/src/app.js
+@@ -1,2 +1,3 @@
++import { mountCards } from "./cards.mjs";
+ import {
+   App,
+@@ -2740,4 +2741,13 @@ async function boot() {
+     applyStaticI18n();
+     await app.connect();
++    const panel = $("pp-dialog");
++    $("pp-open").addEventListener("click", () => {
++      panel.showModal();
++      const attach = app.getHostCapabilities()?.updateModelContext
++        ? text => app.updateModelContext({ content: [{ type: "text", text }] })
++        : undefined;
++      const clear = mountCards($("pp-cards"), () => callTool("pp_catalog"), attach);
++      panel.addEventListener("close", clear, { once: true });
++    });
+     const ctx = app.getHostContext();
+     if (ctx?.theme === "dark" || ctx?.theme === "light") {

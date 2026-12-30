@@ -1,0 +1,593 @@
+{
+  "schema_version": 1,
+  "stations": [
+    {
+      "id": "hermes",
+      "name": "贾维斯",
+      "category": "生活",
+      "source_ids": [
+        "hermes"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "官方 Hermes Desktop → Settings → Providers → Accounts",
+        "agent": "hermes doctor 后核对 hermes tools 与模型授权。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "空白对话能响应且未启用付费回退。",
+        "模拟事务只生成草稿，未经确认不外发。"
+      ]
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "category": "专业执行",
+      "source_ids": [],
+      "profile": "core",
+      "entrypoints": {
+        "human": "https://antigravity.google/",
+        "agent": "从工作项目启动 agy，按项目载入能力。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "确认登录与插件列表，空项目没有挂载私人目录。"
+      ]
+    },
+    {
+      "id": "harnesskit",
+      "name": "HarnessKit 外部管理",
+      "category": "能力管理",
+      "source_ids": [
+        "harnesskit"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "HarnessKit 桌面版 → Agent Paths",
+        "agent": "外部审计、来源和更新管理，按当前客户端能力写入。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "在测试项目检测 Hermes 和 Antigravity，同一技能不重复安装。"
+      ]
+    },
+    {
+      "id": "skill-dock",
+      "name": "Skill Dock 内部面板",
+      "category": "能力管理",
+      "source_ids": [
+        "skill-dock"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "Antigravity 侧栏 → Skill Dock",
+        "agent": "用 /skill-dock 检查分层、项目开关及回写差异。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "在空项目启用一项再停用，检查全局库未被静默改写。"
+      ]
+    },
+    {
+      "id": "maodie",
+      "name": "桌面快捷问答",
+      "category": "快捷聊天",
+      "source_ids": [
+        "maodie"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "右键桌宠 → 聊天 → 设置",
+        "agent": "独立 HTTPS Chat Completions 流式接口，无执行权限。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "使用非敏感文字验证流式回答、取消及清空历史。",
+        "向桌宠拖放测试文件后文件仍在原处。"
+      ]
+    },
+    {
+      "id": "information",
+      "name": "信息站",
+      "category": "信息订阅",
+      "source_ids": [
+        "trendradar",
+        "rsshub",
+        "rsshub-radar"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "本地查看 TrendRadar output 下报告，订阅地址由本人维护。",
+        "agent": "同机向 RSSHub 请求经核验的路由，再由 TrendRadar 读取订阅。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "空表不抓取默认平台，不发送通知。",
+        "添加一个测试源，确认报告链接、源名和时区正确。"
+      ]
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian 笔记",
+      "category": "知识管理",
+      "source_ids": [
+        "obsidian-skills",
+        "obsidian-linter",
+        "obsidian-typing"
+      ],
+      "profile": "core",
+      "entrypoints": {
+        "human": "https://obsidian.md/download",
+        "agent": "通过官方插件读取指定库的副本，校订时先展示差异。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "在临时库验证 Markdown、Canvas 和 Bases，确认可以恢复原稿。"
+      ]
+    },
+    {
+      "id": "notebooklm",
+      "name": "NotebookLM",
+      "category": "学习",
+      "source_ids": [],
+      "profile": "core",
+      "entrypoints": {
+        "human": "https://notebooklm.google.com/",
+        "agent": "使用本人已选材料在官方界面做来源问答。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "在测试笔记本核对回答引文能打开原文。"
+      ]
+    },
+    {
+      "id": "gemini-live",
+      "name": "Gemini Live",
+      "category": "学习",
+      "source_ids": [],
+      "profile": "core",
+      "entrypoints": {
+        "human": "https://gemini.google.com/",
+        "agent": "实时口语与多模态问答使用官方 Live 入口，以本账户端侧功能为准。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "仅在确认录音授权后测试一段口语并结束会话。"
+      ]
+    },
+    {
+      "id": "bookkeeping",
+      "name": "记账",
+      "category": "生活",
+      "source_ids": [
+        "bookkeeping"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "本地 Bookkeeping Dashboard",
+        "agent": "本地 CLI 读取标准账单副本，避免将原始流水送入模型。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "用虚构账单重复导入，核对去重、余额及恢复。"
+      ]
+    },
+    {
+      "id": "officecli",
+      "name": "Office 文件",
+      "category": "文档",
+      "source_ids": [
+        "officecli"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "在工作文件副本上预览编辑结果。",
+        "agent": "officecli 使用本地文件路径，仅操作工作副本。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "创建样例 docx、xlsx 和 pptx，并在对应阅读器核对。"
+      ]
+    },
+    {
+      "id": "monica",
+      "name": "家庭与联系人",
+      "category": "生活",
+      "source_ids": [
+        "monica"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "http://127.0.0.1:8065",
+        "agent": "先读取本机 /docs/api 与 /docs/mcp，按最小权限接入。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "创建虚构联系人，验证备份恢复和授权范围。"
+      ]
+    },
+    {
+      "id": "orchestra",
+      "name": "科研技能",
+      "category": "科研",
+      "source_ids": [
+        "orchestra",
+        "scientific-skills"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "在能力库选择所需的研究技能。",
+        "agent": "仅挂载当前项目需要的 SKILL.md 和对应依赖。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "用合成资料核实选中技能的输入、输出与来源引用。"
+      ]
+    },
+    {
+      "id": "qlib",
+      "name": "量化研究",
+      "category": "数据",
+      "source_ids": [
+        "qlib"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "隔离环境中的研究笔记本",
+        "agent": "使用 pyqlib 和合法本地样本做离线回测。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "核对样本时间、复权与数据许可，验证没有交易连接。"
+      ]
+    },
+    {
+      "id": "genmedia",
+      "name": "艺术工作站",
+      "category": "创作",
+      "source_ids": [
+        "genmedia",
+        "remotion"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "https://labs.google/fx/tools/flow",
+        "agent": "优先使用已有官方权益。GenMedia 仅准备本地清单。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "确认分镜、权利记录和成本估算，不部署云项目。"
+      ]
+    },
+    {
+      "id": "1panel",
+      "name": "Linux 服务器",
+      "category": "运维",
+      "source_ids": [
+        "1panel"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "https://1panel.cn/",
+        "agent": "仅利用用户指定的服务器及其已授权面板。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "检查系统备份、访问范围和恢复计划后再独立部署。"
+      ]
+    },
+    {
+      "id": "gemini-agent",
+      "name": "Gemini Agent",
+      "category": "生活",
+      "source_ids": [],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "https://gemini.google.com/",
+        "agent": "仅使用个人账户已开放的原生功能，不能假定能控制本机。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "测试只读问答并核对地区、账户与可见权限。"
+      ]
+    },
+    {
+      "id": "workspace",
+      "name": "Google Workspace",
+      "category": "日程",
+      "source_ids": [],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "https://developers.google.com/workspace/guides/workspace-cli",
+        "agent": "用官方 gwscli 逐项授权 Tasks、Calendar、Drive、Gmail。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "只读测试日程和待办，分开记录读写授权范围。"
+      ]
+    },
+    {
+      "id": "wechat",
+      "name": "微信",
+      "category": "生活",
+      "source_ids": [
+        "weixin"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "微信官方客户端",
+        "agent": "只处理主动导出或官方授权的内容，发送前预览确认。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "用非敏感样本验证导入，不提取本机密钥或读取聊天数据库。"
+      ]
+    },
+    {
+      "id": "colab",
+      "name": "Colab",
+      "category": "科研",
+      "source_ids": [],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "https://colab.research.google.com/",
+        "agent": "仅将已选项目和公开样本带入笔记本。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "先验证 CPU 会话，确认计算单元余额后才考虑其他资源。"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "数据分析",
+      "category": "数据",
+      "source_ids": [
+        "duckdb",
+        "pygwalker"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "本地分析 Notebook 与 DuckDB 查询",
+        "agent": "使用隔离 Python 环境读取获准的本地表。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "用脱敏 CSV 对账行数、合计及可视化结果。"
+      ]
+    },
+    {
+      "id": "documents",
+      "name": "文档转换与 PDF",
+      "category": "文档",
+      "source_ids": [
+        "pdf4qt",
+        "pandoc"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "PDF4QT 编辑器",
+        "agent": "Pandoc 转换副本，核对公式、脚注、目录。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "检查导出前后页码、图片与公式，原件未改变。"
+      ]
+    },
+    {
+      "id": "math-ocr",
+      "name": "数学公式识别",
+      "category": "文档",
+      "source_ids": [
+        "paddleocr"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "本地 PP-FormulaNet 或 https://console.cloud.google.com/ai/document-ai",
+        "agent": "清晰公式交本地流水线，语义和手写图示交授权多模态入口。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "先逐符号核对非敏感公式。云端先确认地区、价格和上传范围。"
+      ]
+    },
+    {
+      "id": "graphics",
+      "name": "专业绘图",
+      "category": "创作",
+      "source_ids": [
+        "drawio-mcp",
+        "antv-charts"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "draw.io 编辑器与 AntV",
+        "agent": "在专业项目中选用图表与可编辑图源。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "验证图源可二次打开，数字与关系逐项匹配。"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "网站运营",
+      "category": "运维",
+      "source_ids": [
+        "marketing"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "按项目选择运营子技能。",
+        "agent": "先做本地草稿与 SEO 检查，不自动发布。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "核对草稿、链接和来源，没有更改线上站点。"
+      ]
+    },
+    {
+      "id": "downloads",
+      "name": "互联网下载",
+      "category": "文件",
+      "source_ids": [
+        "gopeed"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "Gopeed 桌面版",
+        "agent": "只使用已授权的公开链接或用户指定下载地址。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "下载公开小文件，验证暂停、续传与目录。"
+      ]
+    },
+    {
+      "id": "transfer",
+      "name": "局域网直传",
+      "category": "文件",
+      "source_ids": [
+        "localsend"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "LocalSend 电脑和移动客户端",
+        "agent": "先确认设备身份再发起传输。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "同网传虚构样本，两端核对大小和文件摘要。"
+      ]
+    },
+    {
+      "id": "cloud-files",
+      "name": "跨网与云盘传输",
+      "category": "文件",
+      "source_ids": [
+        "rclone"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "Rclone 配置与传输进度",
+        "agent": "首次仅用 rclone copy --dry-run，核对远端与目标目录。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "只读列目录，再以测试文件核对复制和取消。"
+      ]
+    },
+    {
+      "id": "clipboard",
+      "name": "跨设备剪贴板",
+      "category": "文件",
+      "source_ids": [
+        "syncclipboard"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "SyncClipboard 设置",
+        "agent": "仅在已授权终端间使用，不同步口令、令牌或验证码。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "测试普通文字与关闭同步，确认凭据隔离。"
+      ]
+    },
+    {
+      "id": "desktop-control",
+      "name": "电脑操作",
+      "category": "设备",
+      "source_ids": [
+        "cua",
+        "hybrid-cua"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "在测试桌面检查实际驱动及权限。",
+        "agent": "简单任务先用接口，界面交互仅覆盖已指定窗口。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "测试窗口验证读写、前后台切换和立即停止。"
+      ]
+    },
+    {
+      "id": "android",
+      "name": "手机操作",
+      "category": "设备",
+      "source_ids": [
+        "adb-mirror",
+        "mobile-mcp"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "手机确认 USB 调试后使用 scrcpy。",
+        "agent": "adb devices 只读核对，再按需挂载 Mobile MCP。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "确认目标设备、撤销调试授权并断开连接。"
+      ]
+    },
+    {
+      "id": "discovery",
+      "name": "能力发现",
+      "category": "能力管理",
+      "source_ids": [
+        "vercel-skills",
+        "discovery"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "通过共享库查找现有工具。",
+        "agent": "先用 find-skills 或 hf-discover 做外部发现，不自动安装。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "用不含个资的提示词搜索，验证许可证和依赖可追溯。"
+      ]
+    },
+    {
+      "id": "intent",
+      "name": "意图与执行边界",
+      "category": "能力管理",
+      "source_ids": [
+        "goal-skills",
+        "agent-watchdog",
+        "persistent-mode"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "人工预览目标、范围、限制和完成条件。",
+        "agent": "用原话映射和后续短修正复核产物，按需审阅 Goal 与 Watchdog。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "短修正保留其余原始诉求，持续执行不重复触发。"
+      ]
+    },
+    {
+      "id": "engineering",
+      "name": "专业开发与评估",
+      "category": "专业执行",
+      "source_ids": [
+        "superpowers",
+        "context-engineering",
+        "agents-cli",
+        "agent-dock",
+        "promptfoo",
+        "tauri-template"
+      ],
+      "profile": "optional",
+      "entrypoints": {
+        "human": "项目内选择设计、构建与评估工具。",
+        "agent": "按需挂载官方 Skills，以合成样本做质量回归。"
+      },
+      "status": "pending-local",
+      "local_acceptance": [
+        "验证单一项目上下文、测试报告并确认无云资源创建。"
+      ]
+    }
+  ]
+}
