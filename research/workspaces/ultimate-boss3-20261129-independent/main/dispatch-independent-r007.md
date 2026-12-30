@@ -1,3 +1,0 @@
-# independent actual round 007
-
-Actual fresh agent /root/boss3_independent_r007, gpt-6.2-astra/max/none. Task: Attack rational nef nonvanishing on the irregularity-zero residual factor, starting numerical dimension n-2; obstacle-only inputs. The preceding own manuscript is a candidate awaiting distinct nonauthor review. Use the fixed original mission and exact allowed profile; only the independent line uses obstacle-only isolation. No arbitrary-dimensional abundance or minimal-model result is silently assumed. Keep real versus rational and actual effective versus rational-hull cones exact. Full A+B+C remains OPEN. Write only this line's round manuscript and journal, with final SHA and honest scope. Main handles runtime/Git/registration.

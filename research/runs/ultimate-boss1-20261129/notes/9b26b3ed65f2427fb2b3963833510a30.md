@@ -1,3 +1,0 @@
-# Fresh informed-b round029
-
-Continue returned B28 event 7de37419d983446286e57b350e667961. Read the complete [task](../main/informed_b_round029_task.md), SHA256 70d8866c78b44f98c7c1b46ca3d97cc4e7f8bf68cfe572d00fc0b3864782d6a7, both exact completed B28 sources and original mission/definitions. Exhaust actual weak and connected regular targets of the smooth sixfold diagonal quotient over fixed S_(0,1) and S_(1,0), retaining Picard twists, original labels, marked section algebras and ramified target actions. Main has proposed a concrete product-section-algebra route and is a coauthor if that argument is used. Incoming journal 72,652 bytes SHA256 d46370211f35dd14a5ed2edd7ed7022436a6cb3df0f30ba8b4013009e1e45994. No hold; full parent OPEN.

@@ -1,3 +1,0 @@
-# Actual fresh substantive A25
-
-Actually spawned gpt-6.2-astra/max/fork none after A24's completed mathematical and publication reviews. Preserve the70832-byte own journal prefix SHA86b04e79e380248b9076d434be21b9058ea5c4ca4b442933b0e27e9ae294235f. Read the approved exact A23 V2 and its limitations. Main's new notes on boundary-assisted local walls, nonzero-boundary cubic norm, norm-derivative facet contractions and canonical/Chern invariants are unreviewed author proposals, not part of the approved publication. Challenge them and seek a genuine new family theorem or failed gate. Retain exact Cartier spaces, actual group action, source singularity/Chern conventions and all dimensional restrictions. No completed round is counted by launch; Main owns publication.

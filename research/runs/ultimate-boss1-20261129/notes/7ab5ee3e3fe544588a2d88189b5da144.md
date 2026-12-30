@@ -1,5 +1,0 @@
-# Informed-a25 dispatch
-
-Fresh gpt-6.2-astra maximum-reasoning continuation in the same RUN. Fully challenge the exact independent25 reduced-first-curve exclusion package at revisionc8c2e075089fedb1bf9b96916947ecd474c5cf3d07e0853814bb8f677ea6f2c7, then make a concrete original rank-two fourfold numerical-dimension-two prime/conductor/section-lifting attempt. The new common-axis proof is separately under informed-b25 review and must remain an explicit dependency. Compare the already source-reviewed I23/I24 complete publications if the mathematical return permits, counting these comparisons as zero additional rounds. Send no feedback to the isolated independent26 line.
-
-Preserve the incoming52,131-byte informed-a journal, SHA256 8681278fdfcb94a3126a562e78158d0bdc661a6636ab359707e4146c9f3c0340. Write one final Round025 block. Main owns Git/studio/registry/publication. Actual groups, original models and the arbitrary-dimensional absolute/relative ordinary A+B+C goal remain unchanged and open.

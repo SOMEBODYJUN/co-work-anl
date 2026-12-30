@@ -1,5 +1,0 @@
-# Informed-b25 dispatch
-
-Fresh maximum-reasoning gpt-6.2-astra continuation in RUN ultimate-boss1-20261129. First reconstruct the entire frozen actual-fivefold-slot/common-fourfold-axis candidate, revision385b9197122bba86ef0e9899a46ee12dad011e2a1d0d0eb548cbf9cab16641fc, and give a full different-author bearing report. Then continue the own-line ordinary quartic centre: recompute the reduced-total-transform direct-image correction from H²(P²,O(−3)), its connecting map and the actual nonbig pencil obstruction, with a separate ample quartic comparison if useful. Both are concrete work in this one dispatch; no extra count for review substeps.
-
-Preserve the complete55,583-byte incoming informed-b journal, SHA256 fc4b3e97e655373df92c2ce43010932656b561f2ac138c123b91fa057c534984, and append one completed Round025 block. Main owns Git, studio, registry and publication. All new candidate conclusions need their exact model and remaining conditions; the full unrestricted ordinary absolute/relative A+B+C remains open.

@@ -1,5 +1,0 @@
-# Scoped R002 rank-one release
-
-This homogeneous established batch proposes exactly two proved local theorem objects: the two-hypothesis relative rank-one/W_v=0 result and the explicit simultaneous universal-biquadratic family. Canonical manuscripts are exact byte copies of the R002 proof bodies independently audited by the actual R003 nonauthor. The original projective, connected, Q-factorial and klt hypotheses, all-real actual effective cones, full faithful numerical groups, and original unmarked target equivalences remain explicit. The absolute specialization is Picard rank one. The separate subgroup comparison is not a counterexample to the full conjecture.
-
-Original proof author: /root/boss2_ideas_r002. Publication metadata editor: /root. Full mathematical nonauthor reviewer: /root/boss2_execution_r003. A final-byte metadata/freeze check is requested from that existing reviewer and does not count as another mathematical audit, author, dispatch or completed round. No original A/B/C goal is discharged. The registration batch and every material are hash-bound in the freeze.

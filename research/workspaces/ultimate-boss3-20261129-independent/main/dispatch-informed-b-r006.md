@@ -1,3 +1,0 @@
-# informed-b actual round 006
-
-Actual fresh agent /root/boss3_relative_r006, gpt-6.2-astra/max/none. Task: Generalize the real nef tangent-lattice effectivity mechanism to arbitrary dimension, then pursue actual boundary coverage. The preceding own manuscript is a candidate awaiting distinct nonauthor review. Use the fixed original mission and exact allowed profile; only the independent line uses obstacle-only isolation. No arbitrary-dimensional abundance or minimal-model result is silently assumed. Keep real versus rational and actual effective versus rational-hull cones exact. Full A+B+C remains OPEN. Write only this line's round manuscript and journal, with final SHA and honest scope. Main handles runtime/Git/registration.

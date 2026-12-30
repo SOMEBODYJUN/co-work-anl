@@ -1,3 +1,0 @@
-# Informed-a round 028 dispatch
-
-Fresh researcher `/root/mkc_irregular_conductor_and_elliptic_scroll_audit_r28`, model `gpt-6.2-astra`, reasoning `max`, fork `none`. Read the complete [task](../main/informed_a_round028_task.md). Continue the original (2,2,3,3) conductor with positive irregularity by testing the Main finite-product and actual line-bundle descent argument, then calculate the next zero-augmented-irregularity case. Separately perform the full bearing review of frozen B27 original elliptic-scroll models, without importing B28 claims. Incoming journal 64641 bytes SHA256 5814e353406173c058492e885091e9f16f1964bd33c1fc2c02b0b4ce6a5559ac; previous completion 4481203746e34f92adeb0e61ee0d3672. One dispatch; parent OPEN.

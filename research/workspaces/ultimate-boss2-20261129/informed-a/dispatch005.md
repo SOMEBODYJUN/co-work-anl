@@ -1,7 +1,0 @@
-# Informed-a dispatch 005
-
-Fresh actual researcher `/root/boss2_ideas_r005`, `gpt-6.2-astra`, `max`, `fork_turns=none`. All three lines have four actual completed returns. Main snapshotted the prior journal and froze all R004 mathematical files before advancing author identity. Original A/B/C remain OPEN.
-
-Perform full nonauthor reviews of the exact R004 independent Albanese-polarization/Stein descent and coupled four-elliptic-factor example freezes. Check every ordered content reference and all necessary R003 and R001 proof dependencies. In particular pay the proper-trace, Picard-kernel module, common rational centre, real boundary range, finite-base group and ordinary-domain claims. Preserve the conditional status of the original pointed orbit cover and ample rank criterion; the explicit example is a fivefold, not a universal proof.
-
-Then attack the terminal absolute K-trivial, numerical-dimension-one, full-nef-dimension rigid effective axis in dimension greater than five. Read the pending normalized-jet/source audit with its unpaid two-slot generation and ordinary/generalized model assumptions. Prove an actual canonical-geometric bridge or diagnose a concrete failure with repaired scope. No unverified companion main theorem is an input. Only new line files and the append-only journal may be written; Main serializes program, registry and Git. Do not send informed results to the isolated independent line.

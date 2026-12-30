@@ -1,7 +1,0 @@
-# Exact field-norm publication copy for nonauthor review
-
-Main prepared the full canonical paper and three-object registration batch from A23 V2, whose exact correction was approved by A24. This publication note is author metadata, not an independent review or full MKC result. The batch in records/field-norm-publication-registration.json and its complete canonical body are bound through publication_refs. The copy manifest records one relative-link relocation and the explicit historical/status header, with no mathematical deletion or new consequence.
-
-The three scopes are: actual fixed-degree regular group realization and the ample-vertex criterion; ordinary effective domains and original unmarked targets for the field-norm/coordinate-face absolute subclass; and a separately conditional arithmetic-fibre cover with finite geometric numerical kernel. The full arbitrary-dimensional absolute and relative conjecture remains OPEN. No new edge is fabricated where there is no proved general implication.
-
-Authors of the mathematics are /root/boss3_idea_r023 and /root. Main prepared this publication copy. The actual nonauthor reviewer is /root/boss3_review_r024 and is not an author. The V1 changes-required finding is retained, and the approved V2 Cartier-slice repair and all source hypotheses are explicit. The exact canonical/batch bytes now need the same nonauthor's copy and scope ruling before promotion.

@@ -1,7 +1,0 @@
-# Independent dispatch 004
-
-Actual fresh agent `/root/boss2_independent_r004`, model `gpt-6.2-astra`, effort `max`, `fork_turns=none`. Three actual completed isolated returns; this is a new launch. Parent A/B/C all OPEN.
-
-Inputs: original obstacle packet, this isolated line's own completed R001–R003 history, and public primary sources only. Do not read other lines, Main mathematical notes, peer Boss work, registry, frontier or reviews. Earlier frozen bodies remain immutable. Write new manuscripts and checks in this directory; append journal; Main serializes program and Git mutations.
-
-Resolve the higher-rank original-base ordinary-domain descent gap. Begin with the R003 proposed actual fourfold fiber power of the specified rational elliptic surface, small Q-factorialization, projection to the first two factors and their deck-swap quotient. Determine full actual numerical groups, effective cones and the coupled translation pencil, especially rank-one symmetric directions vv^T including v=(1,1). Prove rather than assume boundary range and positive pairing conditions. If the example gives a general argument, extend to arbitrary ineffective defect with every real effective boundary; otherwise give the precise rigorous geometric result and first remaining equation. Keep all original base and group quantifiers; no replacement by a weak rational-hull statement. A full nontrivial mathematical return, not an administrative operation, adds one round.
