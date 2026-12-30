@@ -34,3 +34,11 @@
 - 站点实装已完成：公式OCR以 `tokenizers==0.22.2` 修复真实推理；账本初始化不迁移已有数据；Monica启动前检查密钥与孤立数据卷；Compose固定项目名。
 - 上游的账本预检会迁移库，未知转账重复导入可能保留多笔，已写入Skill、卡片和Handbook，未把此上游边界记成通过。
 - 第三轮新代理正在从ZIP下载者角度核对说明、入口和流程；最新完整验收证据在 `docs/ACCEPTANCE.md`。下一步重跑Windows并处理真实失败，完成最终交接。
+
+## 2026-12-30 · 第三轮交付路径与账本收口
+
+- `f0cf33b` 已推送且 [全部CI成功](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52777517854)：Windows64项、Linux63项加1项平台跳过、三前端、Windows桌宠8项Rust测试和HarnessKit原生检查。
+- 第三轮独立代理完成无Git ZIP、中文空格根目录、重复部署0写入、77条文档链接、35配方预览、真实MCP与私人Skill导入/冲突保护实测，修正手册命令。文件为 README.md、docs/installation.md、docs/HANDBOOK.md。
+- 新增 `scripts/bookkeeping_import.py`，绕过上游按时间金额模糊去重与未知转账重复的路径；整文件回执、流水和余额同事务，保留真实相似交易，预检不写盘。由第二位审查者再修正摘要、列名、外币借贷、旧账户和WAL边界。13项离线与真实锁定上游均通过。
+- 主代理本地全量77项：76通过、1项Windows专用留给CI；`.github/workflows/verify.yml` 新增两平台真实账本测试。
+- 新增 `tests/smoke_containers.py`，仅供专用GitHub托管Linux作业，沿用实际配方和锁定版本，实际测试RSSHub、TrendRadar及Monica，清理仅限测试项目。下一步读取远端容器结果，修复实际失败并完成交接。

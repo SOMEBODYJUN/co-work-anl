@@ -4,7 +4,7 @@
 
 ## Windows 上首次运行
 
-Windows PowerShell 5.1 可以直接启动宿主 Python。下面的路径与原环境基线一致。如果宿主解释器位置改变，只需修改第一行。
+Windows PowerShell 5.1 可以直接启动宿主 Python。以下示例需要可写的 D 盘，没有 D 盘时直接使用下一节的隔离试装命令。如果宿主解释器位置改变，修改第一行。
 
 ```powershell
 $Python = "C:\Python314\python.exe"
@@ -23,13 +23,29 @@ $Python = "C:\Python314\python.exe"
 | `D:\AIOS\skills\pp-*` | 随仓库部署的共享 Skills |
 | `D:\AIOS\inventory\pp-managed-v1.json` | 受管文件名与已写入内容的摘要 |
 | `D:\AIOS\handbook\pp-installation.md` | 本文的本机副本 |
-| `D:\Tools\bin\pp.cmd` | Windows 快捷入口 |
+| `D:\Tools\bin\pp.cmd`、`pp.ps1` | Windows 命令行和 PowerShell 快捷入口 |
 | `D:\Tools\packages\<source-id>` | 显式拉取的固定版本源码 |
 | `D:\Personal` 和 `D:\Sandbox` | 新资料的分类目录与临时项目空间，仅补建缺失目录 |
 
 `doctor` 检查本次运行的解释器、工具路径和目录存在性。空值表示此命令当前未找到。应用登录、设备配对、网络、付费权益和图形界面均需实机核验。报告会列出本机路径，分享前请去掉个人信息。
 
+后文和各 Skill 中的 `pp` 代表已部署的快捷入口。PowerShell 中先定义 `$PP = 'D:\Tools\bin\pp.cmd'`，再用 `& $PP doctor` 这样的形式调用。脚本策略允许时也可以用同目录的 `pp.ps1`。遇到路径包含空格、中文或特殊符号时，使用 `pp.ps1` 或通过 Python 直接运行部署后的 `scripts\workstation.py`。
+
 ## 在任意系统隔离试装
+
+没有 D 盘或希望先体验时，在解压目录或仓库根目录选择下面一组命令。PowerShell 示例使用当前用户目录下的独立文件夹。试装后继续使用本节的 `$PP`，不要直接照抄其他示例的 D 盘路径。
+
+```powershell
+$Python = 'C:\Python314\python.exe'
+$Trial = Join-Path $HOME 'Personal Proxy Trial'
+& $Python -I -X utf8 .\scripts\workstation.py validate --json
+& $Python -I -X utf8 .\scripts\workstation.py init --state-root $Trial --json
+$PP = Join-Path $Trial 'Tools\bin\pp.cmd'
+& $PP doctor
+& $PP search '账单'
+```
+
+Linux 和 macOS 可在终端执行以下命令。
 
 ```sh
 sh scripts/bootstrap.sh validate
@@ -61,7 +77,9 @@ $PP = "D:\Tools\bin\pp.cmd"
 
 ## 重复部署和故障处理
 
-在原始检出目录更新代码，再以相同参数执行 `validate` 和 `init`。安装器按上次保存的摘要更新未被修改的受管文件，不移除已经不再分发的文件。已有同名非受管文件和用户改动会保留，并在 `preserved` 列出。需要比较新旧版时可用另一处空目录试装，合并个人改动。受管清单丢失时已有文件仍按个人文件保留。
+在原始检出目录更新代码，或将新版 ZIP 解压到另一个空目录，再以相同参数执行 `validate` 和 `init`。安装器按上次保存的摘要更新未被修改的受管文件，不移除已经不再分发的文件。已有同名非受管文件和用户改动会保留，并在 `preserved` 列出。受管清单丢失时已有文件仍按个人文件保留。
+
+只在 `AIOS\workstation` 部署副本中导入私人 Skill。导入会更新 `catalogs\capabilities.json`，下次初始化可能返回 `conflict` 和退出码 2。先检查 `preserved` 中的每一项。如果只有这份目录冲突，先备份个人目录文件和相应的 `skills` 子目录，在空目录试装新版，按卡片 ID 对比并合并变更。进入已部署的工作站目录，运行 `& $PP validate --json` 和 `& $Python -I -X utf8 scripts/registry.py search 'my-study'` 核对合并结果，查询词换成自己的卡片 ID。不要为消除冲突直接删除原目录或受管清单。
 
 每个子命令均支持 `--json`。成功退出码为 0，校验、拉取或运行失败为 1，参数错误、部署冲突或缺少目录表为 2。若来源地址、提交或工作区与锁不符，使用新的空包目录，或先自行保存现有改动。安装器不会自动重置或清除已有源码。链接和 Windows 重解析点会拦截部署，避免写入其他位置。
 

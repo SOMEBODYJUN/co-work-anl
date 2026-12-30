@@ -57,7 +57,7 @@ $PP = 'D:\Tools\bin\pp.cmd'
 | 工作站 | 入口与注意事项 |
 | --- | --- |
 | Monica | 先确认 Docker 指向本机。全新状态下运行 `monica-init`，生成密钥前会查询是否有同名数据卷。核查 Windows 私有目录 ACL，再用 `monica-up` 构建上游 Apache 镜像并验证 http://127.0.0.1:8065/up 。单机 SQLite 和同步队列，未开启计划任务。停止用 `monica-stop`。 |
-| 记账 | `bookkeeping-check` 确认目标，`bookkeeping-init` 只新建缺失账本。上游 `import-check` 也会运行数据库迁移，预检和看板请用 `--db` 指定临时库或备份副本，见[手册](HANDBOOK.md)。未知对方的转账可能重复，需要人工核对。 |
+| 记账 | `bookkeeping-check` 确认目标，`bookkeeping-init` 只新建缺失账本。按[手册](HANDBOOK.md)用 `scripts/bookkeeping_import.py` 预检与导入。相同字节的文件在同一账本只导入一次，保留相似交易。不同文件的重叠需单独核对。上游 `import-check` 和看板可能迁移数据库，只在备份副本上用。 |
 | 日历、待办、邮件与云盘 | [Google 正式 Workspace CLI](https://developers.google.com/workspace/guides/workspace-cli) 为 `gwscli`，Node 22+ 可用 `npm install -g @googleworkspace/gwscli`。按服务配置个人 OAuth，先考虑只读范围。仅在实际任务需要时增加写权限。 |
 | 微信、手机与健康 | 微信仅处理主动导出或官方授权内容。不安装第三方聊天数据库读取器。ADB 仅限本人授权设备。健康数据使用[小米官方导出](https://www.mi.com/sg/support/article/KA-11566/)，医学证据核对 [PubMed 原文索引](https://pubmed.ncbi.nlm.nih.gov/help/)及权威指南。 |
 | 设备与传输 | `gopeed-windows`、`syncclipboard-windows` 只下载并比对 SHA-256，分别负责网络下载和剪贴板。`localsend-windows`、`localsend-cli-windows` 用于同网传输。`rclone-windows` 用于跨网复制。`scrcpy-windows` 用于本人手机投屏。 |

@@ -8,7 +8,7 @@
 
 ## 从 GitHub 下载后开始
 
-下载本分支 ZIP 或检出本分支，解压到独立目录。在该目录打开 PowerShell。若 Python 路径与示例不同，替换第一行即可。
+下载本分支 ZIP 并解压到独立目录，或检出本分支。在含 `scripts` 的根目录打开 PowerShell。以下命令需要 Python 3.10 以上版本和可写的 D 盘。若 Python 路径不同，替换第一行。没有 D 盘或只想试装时，先按[安装说明](docs/installation.md)中的隔离试装步骤指定其他位置，后续示例都要换成实际路径。
 
 ```powershell
 $Python = 'C:\Python314\python.exe'
@@ -17,7 +17,7 @@ $Python = 'C:\Python314\python.exe'
 & $Python -I -X utf8 'D:\AIOS\workstation\scripts\workstation.py' doctor --json
 ```
 
-这会创建 `D:\Personal`、`D:\AIOS`、`D:\Tools` 的约定目录，把管理工程部署到 `D:\AIOS\workstation`，并生成 `D:\Tools\bin\pp.cmd`。它保留既有资料和用户修改，不会自动启动一批后台服务。根目录可以通过 `--personal-root`、`--aios-root`、`--tools-root` 调整。先做隔离体验可用 `init --state-root '.state\trial'`。
+默认创建 `D:\Personal`、`D:\AIOS`、`D:\Tools`、`D:\Sandbox` 的约定目录，把管理工程部署到 `D:\AIOS\workstation`，并生成 `D:\Tools\bin\pp.cmd` 和 `pp.ps1`。安装器保留既有资料和用户修改，不会自动启动后台服务。
 
 **后续操作使用部署后的副本。** 私人 Skill、账户快照与运行记录无需回传 GitHub。
 
@@ -29,7 +29,7 @@ $PP = 'D:\Tools\bin\pp.cmd'
 & $PP run-recipe bookkeeping-init
 ```
 
-最后一条只显示配方；确认当前选的工作站后，加 `--apply` 执行。每个配方先校验平台与依赖，然后取得锁定源码。完整步骤见 [安装与部署](docs/installation.md)。
+最后一条只显示配方。核对平台、路径和缺失工具后，加 `--apply` 执行。执行配方需要 Git，首次获取上游需要联网。完整步骤见 [安装与部署](docs/installation.md)。
 
 ## 常用入口
 
