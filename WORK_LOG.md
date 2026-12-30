@@ -42,3 +42,13 @@
 - 新增 `scripts/bookkeeping_import.py`，绕过上游按时间金额模糊去重与未知转账重复的路径；整文件回执、流水和余额同事务，保留真实相似交易，预检不写盘。由第二位审查者再修正摘要、列名、外币借贷、旧账户和WAL边界。13项离线与真实锁定上游均通过。
 - 主代理本地全量77项：76通过、1项Windows专用留给CI；`.github/workflows/verify.yml` 新增两平台真实账本测试。
 - 新增 `tests/smoke_containers.py`，仅供专用GitHub托管Linux作业，沿用实际配方和锁定版本，实际测试RSSHub、TrendRadar及Monica，清理仅限测试项目。下一步读取远端容器结果，修复实际失败并完成交接。
+
+## 2026-12-30 · 第3～5步工程交付完成
+
+- 代码基准 `b71f88e15a424bcff0f734d396acf5737edb86a4` 已推送，[六个GitHub作业全部成功](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52780737830)。本次收尾提交只更新文档，运行代码保持该验收版本。
+- Windows功能77/77，Linux76通过加1项Windows跳过；两平台各另跑真实锁定账本13/13。三前端构建、共享组件及宿主测试通过；Windows桌宠8项Rust测试和HarnessKit原生检查通过。
+- 实际信息站：RSSHub健康接口200，一条合成RSS精确进入SQLite与HTML。实际Monica：固定源码构建成功，健康和登录页200、独立密钥挂载与SQLite迁移通过。两套测试资源已分别清理。
+- 交付为47来源、34工作站、35配方、41中文卡片/Skills、95子动作、6工作流模板，根目录入口README与完整docs/HANDBOOK.md。安装入口 scripts/workstation.py，桌面装配 integrations/prepare.py，共享MCP adapters/pp_mcp.py，财务适配 scripts/bookkeeping_import.py。
+- 本轮7名GPT-6.3 Astra / xhigh代理参与三轮交叉工作及缺陷回修。104文件提交内容扫描没有发现提供的凭据或PAT格式密钥。
+- 下一阶段在用户Windows完成：README中的validate/init/doctor，按需运行配方、构建或安装桌面入口，再登录Hermes/Antigravity与授权模型、选RSS来源、选择Obsidian Vault、配对手机并用真实资料验收。用户已有软件/资料和私人Skills继续保留。
+- 具体已执行、失败后修复、仍需本机账户设备的边界均见docs/ACCEPTANCE.md。接续者先读本日志、AGENTS.md、README，检查本机状态，不从头重做选型或把工程通过当成用户账号业务通过。

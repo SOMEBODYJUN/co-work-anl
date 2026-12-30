@@ -6,6 +6,8 @@
 
 工作分支：[work/ai-workstation](https://github.com/SOMEBODYJUN/co-work-anl/tree/work/ai-workstation)。本次施工范围是第 3 步专业复核、第 4 步基础设施与共享能力库、第 5 步各工作站装配与必要改造。账户登录、手机配对、真实模型和个人数据的接通须在用户本机完成。
 
+**工程验收已完成。** Windows/Linux 功能、三个前端、Windows 原生 Rust、真实账本导入，以及信息站和 Monica 容器均已通过；具体版本、次数和本机接入项目见 [验收记录](docs/ACCEPTANCE.md)。
+
 ## 从 GitHub 下载后开始
 
 下载本分支 ZIP 并解压到独立目录，或检出本分支。在含 `scripts` 的根目录打开 PowerShell。以下命令需要 Python 3.10 以上版本和可写的 D 盘。若 Python 路径不同，替换第一行。没有 D 盘或只想试装时，先按[安装说明](docs/installation.md)中的隔离试装步骤指定其他位置，后续示例都要换成实际路径。
