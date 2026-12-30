@@ -38,7 +38,7 @@ python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.
 python3 research/A_rolling/refresh_context.py --db research/A_rolling/state/knowledge.sqlite --mode startup
 ```
 
-主控读取返回的read_now文件，再按RUN_A准备和调度当前项。Python工具使用3.10或更新版本的标准库，模型由Agent宿主真实调用。原文、评论和已提交知识都在数据库内。已有未完成研究在state/rounds中，搬迁后重新生成需要派发的输入包。
+主控读取返回的read_now文件，再按RUN_A准备和调度当前项。Python工具使用3.10或更新版本的标准库，模型由Agent宿主真实调用。原文、评论和已提交知识都在数据库内。刷新结果给出未完成研究的实际目录；搬迁后在该目录重新生成需要派发的输入包。
 """
 
 AGENTS = """# 研究运行包
