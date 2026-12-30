@@ -28,15 +28,7 @@ def digest(path):
 
 
 def pending_runs(db, base):
-    result = []
-    for p in sorted((db.parent / "rounds").glob("*/input.json")):
-        try:
-            value = knowledge.load(p)
-        except (OSError, ValueError):
-            continue
-        if value.get("base") == base and value.get("seq") == base + 1:
-            result.append(str(p.parent))
-    return result
+    return knowledge.pending_runs(db, base)
 
 
 def main():

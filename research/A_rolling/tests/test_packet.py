@@ -415,6 +415,26 @@ class TestPacket(unittest.TestCase):
         self.assertNotIn("run_files",brief)
         self.assertNotIn("sha256",json.dumps(brief))
 
+    def test_prepared_custom_location_is_discovered_after_relocation(self):
+        pilot=self.prepare_pilot("recover-base")
+        self.write_artifacts(pilot,{"categories":[{"name":"A","definition":"fixture"}]})
+        with k.connect(self.db,True) as c:
+            k.commit(c,pilot,True)
+            run=self.repo/"freely chosen runs"/"current"
+            k.prepare_round(c,run)
+            self.assertIn(str(run),k.status(c)["pending_runs"])
+        index=self.db.parent/".pending_runs.json"
+        self.assertTrue(index.is_file())
+        self.assertTrue(all(not Path(x).is_absolute() for x in k.load(index)))
+        moved=self.work/"moved package"
+        shutil.copytree(self.repo,moved)
+        new_db=moved/self.db.relative_to(self.repo)
+        new_run=moved/run.relative_to(self.repo)
+        with k.connect(new_db) as c:
+            actual=k.status(c)["pending_runs"]
+        self.assertIn(str(new_run),actual)
+        self.assertNotIn(str(run),actual)
+
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()
         with self.assertRaisesRegex(FileNotFoundError, "provide --db"):

@@ -1,11 +1,10 @@
-# A生产包交付
+# 可搬迁研究包
 
-`build_production_package.py`只打包当前生产接续必需文件，不运行模型、不提交知识轮、不修改生产库或K135。现行交付是A_Run_20261229_K134.zip，替代上一版带完整历史工作目录的大包。
+build_production_package.py按运行依赖白名单打包现行A/B技能、工具和指定数据库，并从实时base发现未完成目录。原文与已提交知识直接保留在原数据库内；当前未完成研究只带实际输入、稿件和交付，不带旧packet、过去工作目录、审计、测试或重复备份。可用--quant加入已完成且能独立复算的量化目录。
 
 ```sh
-python research/A_rolling/delivery/build_production_package.py --out /实际输出目录/A_Run_20261229_K134.zip
+python research/A_rolling/delivery/build_production_package.py --out /输出目录/Research_Run.zip \
+  --database /已核对的数据库 --quant /已复核的量化包目录
 ```
 
-包内仅含三份Python运行工具、现行RUN_A/两席及主控方法/06与07/指南/数据格式约定、一个生产数据库和K135未完成目录。原文、评论、旧研究及已提交轮归档已经完整嵌入数据库，不重复携带JSONL或历史工作目录。不打包pilot、旧轮文件、备份、旧导出、实验、审计、测试、构建脚本或仓库历史入口。PACKAGE_MANIFEST记录来源提交、真实进度和文件哈希；不包含Git目录和凭据。
-
-交付前解压到带空格的新路径，校验全部文件哈希和数据库完整性；逐条核数据库原文与原始JSONL一致；实际测试status、来源与知识查询、Main刷新、当前及新轮packet、专题packet、backup/export，以及在解压库副本上合成提交一轮并准备下一项。测试与校验产物留仓库，不塞进生产包。开始生产后manifest不用于判定合法增量是否损坏。
+--name指定解压根目录。PACKAGE_MANIFEST保存来源提交、实时进度及文件哈希，START_HERE提供开工入口。构建与验证在隔离位置完成，产物哈希和复算记录留在evaluation中。旧日期命名交付的验证脚本与记录保留为历史，不作为现行包的固定文件数或轮号要求。

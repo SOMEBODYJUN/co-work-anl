@@ -335,6 +335,7 @@ def status(c):
         "relations":c.execute("SELECT count(*) FROM relations").fetchone()[0],
         "claim_promotion_seq":meta(c,"claim_promotion_seq"),
         "last_round":latest(c),
+        "pending_runs":pending_runs(database_path(c),latest(c)),
         "reading_progress":reading_progress(c),
         "coverage":article_coverage(c),
         "completed_articles":c.execute("SELECT count(*) FROM rounds WHERE kind='article'").fetchone()[0],
@@ -656,7 +657,45 @@ def prepare_round(c,out,thread=None,question=None,reports=None):
     if base==0 and prior["kind"]=="pilot" and c.execute("SELECT count(*) FROM semantic_records WHERE seq=0").fetchone()[0]:
         write_k0_semantic_snapshot(c,out)
         write_k0_claim_foundation(c,out)
+    register_prepared(c,out)
     return {"folder":str(out),**manifest}
+
+def database_path(c):
+    row=next((x for x in c.execute("PRAGMA database_list") if x[1]=="main"),None)
+    return Path(row[2]).resolve() if row and row[2] else None
+
+def pending_runs(db,base):
+    """Resolve actual prepared locations, including legacy canonical folders."""
+    if db is None:return []
+    db=Path(db).resolve()
+    index=db.parent/".pending_runs.json"
+    candidates=set((db.parent/"rounds").glob("*/input.json"))
+    if index.is_file():
+        for relative in load(index):
+            candidates.add((db.parent/relative/"input.json").resolve())
+    result=[]
+    for p in sorted(candidates):
+        if not p.is_file():continue
+        value=load(p)
+        if value.get("base")==base and value.get("seq")==base+1:
+            result.append(str(p.parent))
+    return result
+
+def register_prepared(c,folder):
+    """Persist portable run locations next to this DB without changing its bytes."""
+    db=database_path(c)
+    if db is None:return
+    base=latest(c)
+    locations=set(pending_runs(db,base))
+    locations.add(str(Path(folder).resolve()))
+    index=db.parent/".pending_runs.json"
+    fd,tmp=tempfile.mkstemp(prefix="pending_",suffix=".json",dir=db.parent)
+    os.close(fd)
+    try:
+        save(tmp,[os.path.relpath(path,db.parent) for path in sorted(locations)])
+        os.replace(tmp,index)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 def bootstrap_research_checkpoint(folder):
     """Create the canonical recoverable checkpoint before a Research seat starts."""

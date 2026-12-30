@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package only the files needed to run and resume the current production A."""
+"""Build a portable research runtime with an optional reproducible quant study."""
 import argparse
 import hashlib
 import json
@@ -14,48 +14,38 @@ REPO = Path(__file__).resolve().parents[3]
 MODULE = REPO / "research/A_rolling"
 sys.path.insert(0, str(MODULE))
 import knowledge as k
+from refresh_context import pending_runs
 
-# Explicit runtime dependencies: do not recursively include historical assets.
 RUNTIME_FILES = (
-    "RUN_A.md",
-    "research/A_rolling/knowledge.py",
-    "research/A_rolling/packet.py",
-    "research/A_rolling/refresh_context.py",
-    "research/A_rolling/DATA_TOOLS.md",
-    "research/A_rolling/cognition_packet.md",
-    "research/A_rolling/context/RESEARCH_GUIDE.md",
-    "research/A_rolling/prompts/main_orchestrator.md",
-    "research/A_rolling/prompts/common.md",
-    "research/A_rolling/prompts/researcher.md",
-    "research/A_rolling/prompts/reviewer.md",
-    "research/A_rolling/prompts/synthesis.md",
-    "research/knowledge_transfer/06_现实推断操作.md",
-    "research/knowledge_transfer/07_Claim判断传承.md",
-    "research/A_rolling/state/knowledge.sqlite",
+    "RUN_A.md", "research/A_rolling/SKILL.md", "research/A_rolling/knowledge.py",
+    "research/A_rolling/packet.py", "research/A_rolling/refresh_context.py",
+    "research/A_rolling/DATA_TOOLS.md", "research/A_rolling/context/RESEARCH_GUIDE.md",
+    "research/A_rolling/prompts/main_orchestrator.md", "research/A_rolling/prompts/common.md",
+    "research/A_rolling/prompts/researcher.md", "research/A_rolling/prompts/reviewer.md",
+    "research/A_rolling/prompts/synthesis.md", "research/knowledge_transfer/06_现实推断操作.md",
+    "research/knowledge_transfer/07_Claim判断传承.md", "research/quant_workflow/SKILL.md",
+    "research/quant_workflow/prepare.py",
 )
 
-ENTRY = """# 直接交给本地豆包开工
+ENTRY = """# 开工入口
 
-完整解压后，把含本文件、AGENTS.md与RUN_A.md的这一层作为工作目录，向本地主控发：
+完整解压，将含本文件的目录交给本地Agent主控。A研究从research/A_rolling/SKILL.md及RUN_A.md接续；量化研究从research/quant_workflow/SKILL.md开始。使用宿主实际可用的独立研究和复核会话，配置与范围由当前任务给定。
 
-> 读取AGENTS.md和RUN_A.md，马上从现有生产断点接续方向A。先查status并运行refresh_context.py，分段读完返回的read_now文件，然后按RUN_A实际调度独立Research/Review会话，逐轮研究、复核、提交、读回和保存，直到status.coverage.done为true。不要重新建库、重做K0或按2000篇停止。先核对K135未完成现场，旧包保留，新packet按本地路径重建。中断时保存真实断点后继续，不启动B。
+先查实时状态：
 
-环境：Python 3.10或更新版本，只用标准库；独立模型会话由本地豆包/Agent宿主提供。Python工具本身不调用模型。RUN_A的shell示例可在Bash/WSL执行，或按实际宿主转换等价命令。
+```sh
+python3 research/A_rolling/knowledge.py --db research/A_rolling/state/knowledge.sqlite status
+python3 research/A_rolling/refresh_context.py --db research/A_rolling/state/knowledge.sqlite --mode startup
+```
 
-生产库：research/A_rolling/state/knowledge.sqlite。它已经包含全部2234篇文章、6254条评论、分类、语义、观点、报告和已提交轮归档，因此不再另带原文JSONL和旧轮文件副本。
-
-交付断点：K134，K135未完成目录原样保留；剩余130篇复读与2089篇新文章，以实时status为准。本包没有预调查过程、旧轮工作目录、重复备份、旧导出、实验、审计或测试材料。直接使用这个包，不需要旧的57MB包。
+主控读取返回的read_now文件，再按RUN_A准备和调度当前项。Python工具使用3.10或更新版本的标准库，模型由Agent宿主真实调用。原文、评论和已提交知识都在数据库内。已有未完成研究在state/rounds中，搬迁后重新生成需要派发的输入包。
 """
 
-AGENTS = """# 方向A：当前生产接续
+AGENTS = """# 研究运行包
 
-用户已要求本地直接开工并完成A真实剩余队列。先读START_HERE.md、RUN_A.md；按RUN_A查生产status，生成并分段阅读现行Main方法。本次制包/云端维护已结束，文档中的维护暂停不限制当前本地生产。B不启动。
+按用户当前任务选择A语义研究或量化研究。各自SKILL指向现行方法与操作入口；实时数据库与实际未完成目录给出接续位置。主控使用宿主真实的独立会话组织研究和复核，记录具体交付和修订。原件与历史版本保留，新认识按版本机制写入。
 
-数据库固定为research/A_rolling/state/knowledge.sqlite，现有未完成轮为state/rounds/K000135/。保留现场并按RUN_A恢复，移动后重新生成当前路径的packet；Review本次清单使用标准packets/review/。不初始化、不重建K0、不重复历史晋升、不把旧会话ID当在线。来源、现行知识及全部已提交归档均在数据库中，通过knowledge.py查询，不为包外历史文件停工。
-
-Research/Review使用宿主真实独立上下文，两席首读先看原文并锁定判断，再读取当前知识，Review最后看Research稿。完整阅读正文与全部已采评论，区分主体、阶段、时间、事实声称与推断，主动找支持和反证，同时检查遗漏与越界。实际模型、会话、派工和交付如实记录。不能用同一上下文换角色冒称独立复核。
-
-Main实质核查后顺序提交并读回，每次只一人写库。按RUN_A定期刷新现行方法、保存快照与导出。只在status.coverage.done为true时报告全量完成；额度或宿主中断要保留具体节点与剩余量，后续接续。本包没有Git工作区，按宿主实际方式保存，不要求GitHub Token。
+本包将方法、运行手册和数据协议分别保存，现有文章与评论通过knowledge.py查询。研究成果和断点在当前工作区持续保存。
 """
 
 
@@ -64,51 +54,69 @@ def sha(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--name", default="A_Run_20261229_K134")
-    args = parser.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--name", default="Research_Run")
+    p.add_argument("--database", type=Path, default=MODULE / "state/knowledge.sqlite")
+    p.add_argument("--quant", type=Path, help="Completed standalone quantitative study directory")
+    args = p.parse_args()
     destination = args.out.resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
-        raise SystemExit("Choose a new output filename; refusing to overwrite")
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO).decode().strip()
-    with k.connect(MODULE / "state/knowledge.sqlite") as c:
+        raise SystemExit("Choose an unused output path")
+    db = args.database.resolve()
+    with k.connect(db) as c:
         status = k.status(c)
         assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-    assert status["last_round"] == 134, "Review the current unfinished round before building a later snapshot"
-    unfinished = MODULE / "state/rounds/K000135"
-    selected = [Path(name) for name in RUNTIME_FILES]
-    selected.extend(p.relative_to(REPO) for p in sorted(unfinished.rglob("*")) if p.is_file())
-    assert unfinished.is_dir()
-    assert all((REPO / name).is_file() for name in selected)
-    source_hashes = {str(name): sha(REPO / name) for name in selected}
-    with tempfile.TemporaryDirectory(prefix="a-runtime-build-", dir=destination.parent) as temporary:
-        staging = Path(temporary) / args.name
-        staging.mkdir()
-        for name in selected:
-            target = staging / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO / name, target)
-            assert sha(target) == source_hashes[str(name)]
-        for name, text in {"START_HERE.md": ENTRY, "AGENTS.md": AGENTS}.items():
-            (staging / name).write_text(text, encoding="utf-8")
-        payload = sorted(p for p in staging.rglob("*") if p.is_file())
-        manifest = {"runtime_source_commit": head, "production_status": status,
-                    "originals_and_committed_history": "Embedded in the unchanged production SQLite database",
-                    "files": [{"path": p.relative_to(staging).as_posix(),
-                               "bytes": p.stat().st_size, "sha256": sha(p)} for p in payload]}
-        (staging / "PACKAGE_MANIFEST.json").write_text(k.dump(manifest) + "\n", encoding="utf-8")
+    mapping = [(REPO / name, Path(name)) for name in RUNTIME_FILES]
+    mapping.append((db, Path("research/A_rolling/state/knowledge.sqlite")))
+    for folder_name in pending_runs(db, status["last_round"]):
+        folder = Path(folder_name)
+        for source in sorted(folder.rglob("*")):
+            if not source.is_file():
+                continue
+            relative = source.relative_to(folder)
+            # Old input packages are regenerated at the destination. Keep only
+            # the active research, its inputs and proposed report artifacts.
+            if "packets" in relative.parts or "__pycache__" in relative.parts:
+                continue
+            if relative.parts[0] in {"input", "drafts", "reports"} or source.name in {
+                "input.json", "research.md", "research.first.md", "review.md", "review.first.md",
+                "decision.json", "research.checkpoint.json", "dispatch.jsonl", "main_review.md"}:
+                mapping.append((source, Path("research/A_rolling/state/rounds") / folder.name / relative))
+    if args.quant:
+        quant = args.quant.resolve()
+        if not quant.is_dir():
+            raise SystemExit("Quant study directory not found")
+        for source in sorted(quant.rglob("*")):
+            if source.is_file() and not any(x in {"__pycache__", ".git"} for x in source.relative_to(quant).parts) and source.suffix != ".pyc":
+                mapping.append((source, Path("quant_package") / source.relative_to(quant)))
+    assert all(source.is_file() for source, _ in mapping)
+    versions = {str(target): sha(source) for source, target in mapping}
+    with tempfile.TemporaryDirectory(prefix="research-package-", dir=destination.parent) as temporary:
+        root = Path(temporary) / args.name
+        root.mkdir()
+        for source, target in mapping:
+            path = root / target
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, path)
+            assert sha(path) == versions[str(target)]
+        entry = ENTRY + ("\n本次量化成果位于quant_package/，按其中的复算说明运行。\n" if args.quant else "")
+        (root / "START_HERE.md").write_text(entry, encoding="utf-8")
+        (root / "AGENTS.md").write_text(AGENTS, encoding="utf-8")
+        files = sorted(x for x in root.rglob("*") if x.is_file())
+        manifest = {"source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO).decode().strip(),
+                    "production_status": status, "files": [
+                        {"path": x.relative_to(root).as_posix(), "bytes": x.stat().st_size, "sha256": sha(x)} for x in files]}
+        (root / "PACKAGE_MANIFEST.json").write_text(k.dump(manifest) + "\n", encoding="utf-8")
         with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-            for p in sorted(staging.rglob("*")):
-                if p.is_file():
-                    archive.write(p, args.name + "/" + p.relative_to(staging).as_posix())
-    assert all(sha(REPO / name) == source_hashes[str(name)] for name in selected)
+            for file in sorted(x for x in root.rglob("*") if x.is_file()):
+                archive.write(file, args.name + "/" + file.relative_to(root).as_posix())
     with zipfile.ZipFile(destination) as archive:
         assert archive.testzip() is None
     print(json.dumps({"zip": str(destination), "bytes": destination.stat().st_size,
-                      "sha256": sha(destination), "files": len(manifest["files"]) + 1,
-                      "production_K": status["last_round"], "coverage": status["coverage"]}, ensure_ascii=False))
+                      "sha256": sha(destination), "files": len(files) + 1,
+                      "last_round": status["last_round"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
