@@ -1,11 +1,11 @@
 # A生产包交付
 
-`build_production_package.py`从当前仓库现行资产构建可搬迁的生产接续ZIP，不运行模型、不提交知识轮、不修改生产库或K135。
+`build_production_package.py`只打包当前生产接续必需文件，不运行模型、不提交知识轮、不修改生产库或K135。现行交付是A_Run_20261229_K134.zip，替代上一版带完整历史工作目录的大包。
 
 ```sh
-python research/A_rolling/delivery/build_production_package.py --out /实际输出目录/A_Production_20261229_K134.zip
+python research/A_rolling/delivery/build_production_package.py --out /实际输出目录/A_Run_20261229_K134.zip
 ```
 
-包内包含全部生产state与pilot、原始文章和评论、当前工具/提示词/认知原文、旧研究导入依赖及质量修复记录；排除独立validation、对比实验、重复checkpoints和旧export。包根入口专用于本地生产，仓库原版入口转存package_provenance/repository。源文件逐一校验不改字节。PACKAGE_INFO记录真实来源提交和生产状态，PACKAGE_MANIFEST记录全部交付文件哈希；不包含Git目录和凭据。
+包内仅含三份Python运行工具、现行RUN_A/两席及主控方法/06与07/指南/数据格式约定、一个生产数据库和K135未完成目录。原文、评论、旧研究及已提交轮归档已经完整嵌入数据库，不重复携带JSONL或历史工作目录。不打包pilot、旧轮文件、备份、旧导出、实验、审计、测试、构建脚本或仓库历史入口。PACKAGE_MANIFEST记录来源提交、真实进度和文件哈希；不包含Git目录和凭据。
 
-交付前解压到带空格的新路径，运行verify_package及完整工具测试，并在解压库上只读准备临时下一轮、生成新路径Research packet和Main方法；不假装已跑豆包。通过后保存校验结果与ZIP哈希。开始生产后manifest不用于判定合法增量是否损坏。
+交付前解压到带空格的新路径，校验全部文件哈希和数据库完整性；逐条核数据库原文与原始JSONL一致；实际测试status、来源与知识查询、Main刷新、当前及新轮packet、专题packet、backup/export，以及在解压库副本上合成提交一轮并准备下一项。测试与校验产物留仓库，不塞进生产包。开始生产后manifest不用于判定合法增量是否损坏。
