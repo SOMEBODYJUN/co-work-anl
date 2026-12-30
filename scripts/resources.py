@@ -32,6 +32,8 @@ def query_argv(provider, remote=None):
 
 
 def refresh(provider, output, remote=None):
+    if provider == 'colab' and sys.platform == 'win32':
+        raise RegistryError('The official Colab CLI supports Linux/macOS. Run colab usage inside your configured WSL2 environment, or use the official Colab page.')
     no_links(output.absolute())
     check_private_output(output)
     argv = query_argv(provider, remote)

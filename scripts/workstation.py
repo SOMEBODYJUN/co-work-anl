@@ -232,24 +232,44 @@ def package_files(roots):
                     yield here / name
 
 
+def windows_launchers(py, entry):
+    # Keep the exact interpreter and entry paths, including separate volumes.
+    # Windows PowerShell 5.1 needs a BOM to recognize UTF-8 script literals.
+    bootstrap = ROOT / "scripts/bootstrap.ps1"
+    no_links(bootstrap)
+    _, marker, native = bootstrap.read_text(encoding="utf-8-sig").partition("# Native Python invocation")
+    check(marker and native.strip(), "缺少 PowerShell 参数转发脚本")
+    ps = ('$ErrorActionPreference = "Stop"\n'
+          + "$python = '" + py.replace("'", "''") + "'\n"
+          + "$entry = '" + str(entry).replace("'", "''") + "'\n"
+          + marker + native)
+    yield "tools", "bin/pp.ps1", ps.encode("utf-8-sig")
+
+    # A noninteractive cmd.exe may have no console for chcp. Keep Unicode
+    # installation paths out of batch source, using the Unicode %~dp0 instead.
+    target = str(entry).replace("%", "%%")
+    if not target.isascii():
+        relay = f"import runpy\nrunpy.run_path({ascii(str(entry))}, run_name='__main__')\n"
+        yield "tools", "bin/pp-entry.py", relay.encode("ascii")
+        target = r"%~dp0pp-entry.py"
+    batch = '@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
+    if not py.isascii():
+        batch += ('set "pp_cp="\r\n'
+                  'for /f "tokens=2 delims=:" %%i in (\'chcp\') do set "pp_cp=%%i"\r\n'
+                  'if defined pp_cp chcp 65001 >nul\r\n')
+    batch += f'"{py.replace("%", "%%")}" -I -X utf8 "{target}" %*\r\n'
+    batch += 'set "pp_result=%errorlevel%"\r\n'
+    if not py.isascii():
+        batch += 'if defined pp_cp chcp %pp_cp% >nul\r\n'
+    batch += 'exit /b %pp_result%\r\n'
+    yield "tools", "bin/pp.cmd", batch.encode("utf-8")
+
+
 def payload(roots):
     entry = roots["aios"] / "workstation/scripts/workstation.py"
     py = sys.executable
     if os.name == "nt":
-        pair = (py.replace("%", "%%"), str(entry).replace("%", "%%"))
-        # cmd.exe decodes each line with the current console code page. Keep
-        # the preamble ASCII, switch before reading user paths, then restore.
-        wrapper = (
-            '@echo off\r\n'
-            'setlocal DisableDelayedExpansion\r\n'
-            'set "pp_cp="\r\n'
-            'for /f "tokens=2 delims=:" %%i in (\'chcp\') do set "pp_cp=%%i"\r\n'
-            'if defined pp_cp chcp 65001 >nul\r\n'
-            f'"{pair[0]}" -I -X utf8 "{pair[1]}" %*\r\n'
-            'set "pp_result=%errorlevel%"\r\n'
-            'if defined pp_cp chcp %pp_cp% >nul\r\n'
-            'exit /b %pp_result%\r\n')
-        yield "tools", "bin/pp.cmd", wrapper.encode("utf-8")
+        yield from windows_launchers(py, entry)
     else:
         wrapper = f'#!/bin/sh\nexec {shlex.quote(py)} -I -X utf8 {shlex.quote(str(entry))} "$@"\n'
         yield "tools", "bin/pp", wrapper.encode()

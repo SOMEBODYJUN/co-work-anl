@@ -40,8 +40,11 @@ class VisibleText(HTMLParser):
             self.parts.append(data.strip())
 
 
-def fingerprint(st):
-    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+def fingerprint(st, *, cross_api=False):
+    common = st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+    # CPython gh-157671: on Windows lstat may report creation time while
+    # fstat reports change time. Compare ctime only within the same API there.
+    return common if cross_api and os.name == "nt" else (*common, st.st_ctime_ns)
 
 
 def digest(source, copy=None):
@@ -50,14 +53,17 @@ def digest(source, copy=None):
     check(stat.S_ISREG(initial.st_mode), "仅接受单个普通文件")
     sha = hashlib.sha256()
     with source.open("rb") as stream:
-        check(fingerprint(initial) == fingerprint(os.fstat(stream.fileno())), "源文件已变化")
+        opened = os.fstat(stream.fileno())
+        check(stat.S_ISREG(opened.st_mode)
+              and fingerprint(initial, cross_api=True) == fingerprint(opened, cross_api=True),
+              "源文件已变化")
         while block := stream.read(1024 * 1024):
             if copy:
                 if copy.tell() == 0:
                     check(not block.startswith(b"SQLite format 3\x00"), "请使用导出文件，不能导入数据库")
                 copy.write(block)
             sha.update(block)
-        check(fingerprint(initial) == fingerprint(os.fstat(stream.fileno())), "处理期间源文件已变化")
+        check(fingerprint(opened) == fingerprint(os.fstat(stream.fileno())), "处理期间源文件已变化")
     no_links(source)
     check(fingerprint(initial) == fingerprint(source.lstat()), "处理期间源文件已变化")
     return sha.hexdigest()

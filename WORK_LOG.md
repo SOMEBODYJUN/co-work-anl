@@ -17,3 +17,20 @@
 - 施工代理实际构建了 HarnessKit、Skill Dock、Maodie 前端；原生 Windows、Keyring 和用户模型尚未验证。
 - 第二轮已更换为独立运行时审查与桌面审查代理。发现 `connect.py/resources.py` 的隔离导入及 Windows 启动编码问题，已派发修复并补回归。
 - 新增 GitHub Actions：Linux/Windows 离线验证、重复部署、三套上游前端构建与测试。远端结果待记录。
+
+## 2026-12-30 · 第 2 轮独立复核
+
+- 三名新的 GPT-6.3 Astra / xhigh 代理分别审查运行时、桌面补丁与各工作站配方，发现实际问题后直接修复并重验。
+- 0286533 已推送：完整41卡片、41Skills、95子动作、6个模板与中文手册；修复隔离启动、中文路径、数据保护与桌宠流式/历史问题。
+- 本地57项功能测试：56通过，1项Windows专用测试留给CI；MCP真实进程193条消息覆盖完整目录。
+- 远端运行52775264533：Linux离线和三套前端通过；Windows离线测试发现平台差异，正在读取日志修复。Windows Rust原生任务在执行中。
+- 站点独立复核实装了DuckDB、PyGWalker、Qlib和Paddle；发现Paddle实际推理的tokenizers兼容问题，正在固定实测版本。不是仅凭依赖解析宣布可用。
+
+## 2026-12-30 · Windows 实测反馈修复
+
+- `0286533` 的 [GitHub 运行](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52775264533) 已完成：Linux 与三套前端通过，Windows 原生桌宠 8 项测试及 HarnessKit Cargo 检查通过。
+- 同次 Windows 离线任务失败。已修复 `inbox.py` 对 Windows 路径/句柄时间戳差异的误判，以及 PowerShell 5.1 的含空格参数转发；保留真实变更检测，补充 UTF-8 BOM 的 `pp.ps1` 与中文路径入口回归。
+- 本地全量 `python -B -I -X utf8 -m unittest discover -s tests -q`：64项，63通过，1项Windows专用留给新CI。
+- 站点实装已完成：公式OCR以 `tokenizers==0.22.2` 修复真实推理；账本初始化不迁移已有数据；Monica启动前检查密钥与孤立数据卷；Compose固定项目名。
+- 上游的账本预检会迁移库，未知转账重复导入可能保留多笔，已写入Skill、卡片和Handbook，未把此上游边界记成通过。
+- 第三轮新代理正在从ZIP下载者角度核对说明、入口和流程；最新完整验收证据在 `docs/ACCEPTANCE.md`。下一步重跑Windows并处理真实失败，完成最终交接。

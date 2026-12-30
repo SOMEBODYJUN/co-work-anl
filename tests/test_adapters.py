@@ -58,6 +58,12 @@ class AdapterTests(unittest.TestCase):
         self.assertFalse(output.exists())
         with self.assertRaises(registry.RegistryError):resources.query_argv('drive','--config=bad')
 
+    def test_colab_windows_does_not_start_an_unsupported_cli(self):
+        with patch('resources.sys.platform','win32'), patch('resources.subprocess.run') as run:
+            with self.assertRaisesRegex(registry.RegistryError, 'WSL2'):
+                resources.refresh('colab',self.root/'colab.json')
+            run.assert_not_called()
+
     def test_isolated_generated_entry_and_resource_preview(self):
         python = [sys.executable, "-I", "-X", "utf8"]
         def cli(script, *args):

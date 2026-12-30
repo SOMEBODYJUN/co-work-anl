@@ -41,7 +41,7 @@ $PP = 'D:\Tools\bin\pp.cmd'
 
 报告时区默认沿用现有环境的 `America/Los_Angeles`。Docker 仅为容器和报告设置时区，不修改 Windows 或 WSL 系统时区。需要按其他地区统计时，运行配方前可在当前终端临时设置 `$env:PP_REPORT_TZ` 为 IANA 时区名。原生运行使用副本中 `app.timezone`。
 
-普通 RSS 直接使用原站地址。需要转换时，在 RSSHub Radar 或官方路由文档中核对路由和站点授权。选用 Docker Compose v2 的同一项目网络时，TrendRadar 内填 `http://rsshub:1200/<实际路由>`，浏览器在宿主机访问 `http://127.0.0.1:1200/healthz`。轻量配置使用内存缓存，不启用 Redis 或独立浏览器，依赖登录或额外渲染的源可能不可用。保留空频率词表会展示所有入选源的标题，可在副本 `frequency_words.txt` 中按空行分组填写主题。
+普通 RSS 直接使用原站地址。需要转换时，在 RSSHub Radar 或官方路由文档中核对路由和站点授权。选用 Docker Compose v2 的同一项目网络时，TrendRadar 内填 `http://rsshub:1200/<实际路由>`，浏览器在宿主机访问 `http://127.0.0.1:1200/healthz`。轻量配置使用内存缓存，不启用 Redis 或独立浏览器，依赖登录或额外渲染的源可能不可用。空频率词表不按关键词过滤，默认仍有一天的新鲜度限制，可在副本 `frequency_words.txt` 中按空行分组填写主题。
 
 ```powershell
 # 只有订阅使用 RSSHub 才需要第一步
@@ -56,8 +56,8 @@ $PP = 'D:\Tools\bin\pp.cmd'
 
 | 工作站 | 入口与注意事项 |
 | --- | --- |
-| Monica | 在全新状态目录只运行一次 `monica-init`。核查 Windows 私有目录 ACL，再用 `monica-up` 构建上游 Apache 镜像并验证 http://127.0.0.1:8065/up 。单机 SQLite 和同步队列，未开启计划任务。停止用 `monica-stop`。 |
-| 记账 | `bookkeeping-check` 确认目标，`bookkeeping-init` 仅初始化指定状态目录的账本。调用上游 `scripts/bookkeeping.py` 时始终显式使用 `--db D:\AIOS\state\bookkeeping\bookkeeping.db`。先对虚构账单测试两次导入，再使用本人导出的副本。 |
+| Monica | 先确认 Docker 指向本机。全新状态下运行 `monica-init`，生成密钥前会查询是否有同名数据卷。核查 Windows 私有目录 ACL，再用 `monica-up` 构建上游 Apache 镜像并验证 http://127.0.0.1:8065/up 。单机 SQLite 和同步队列，未开启计划任务。停止用 `monica-stop`。 |
+| 记账 | `bookkeeping-check` 确认目标，`bookkeeping-init` 只新建缺失账本。上游 `import-check` 也会运行数据库迁移，预检和看板请用 `--db` 指定临时库或备份副本，见[手册](HANDBOOK.md)。未知对方的转账可能重复，需要人工核对。 |
 | 日历、待办、邮件与云盘 | [Google 正式 Workspace CLI](https://developers.google.com/workspace/guides/workspace-cli) 为 `gwscli`，Node 22+ 可用 `npm install -g @googleworkspace/gwscli`。按服务配置个人 OAuth，先考虑只读范围。仅在实际任务需要时增加写权限。 |
 | 微信、手机与健康 | 微信仅处理主动导出或官方授权内容。不安装第三方聊天数据库读取器。ADB 仅限本人授权设备。健康数据使用[小米官方导出](https://www.mi.com/sg/support/article/KA-11566/)，医学证据核对 [PubMed 原文索引](https://pubmed.ncbi.nlm.nih.gov/help/)及权威指南。 |
 | 设备与传输 | `gopeed-windows`、`syncclipboard-windows` 只下载并比对 SHA-256，分别负责网络下载和剪贴板。`localsend-windows`、`localsend-cli-windows` 用于同网传输。`rclone-windows` 用于跨网复制。`scrcpy-windows` 用于本人手机投屏。 |
@@ -84,5 +84,5 @@ WinGet 的确切版本列在配方，入口是[微软社区包清单](https://gi
 
 - 通过 Git 查询真实来源和完整提交。桌面补丁绑定相同的源码提交，更新时同步检查补丁和版本。
 - 运行上游 TrendRadar 6.13.0 配置加载与单次分析，空源未尝试联网。模拟源仅允许本机访问，成功将一条虚构标题保存至 SQLite 和最新 HTML。没有测试实际账号、远端站点或 Docker 网络。
-- 四个独立 Python 配方已使用 uv 按 Windows x64、Python 3.11 目标解析依赖。当前执行环境仅验证解析，未跑模型、回测或跨平台 UI。
+- 四个独立 Python 配方已使用 uv 按 Windows x64、Python 3.11 目标解析依赖。Linux x64 实装后进行了 DuckDB 查询、PyGWalker 离线 HTML 生成、Qlib 合成收益分析和 PP-FormulaNet_plus-S 单公式识别。Windows 未实装，详见[独立站点复核](ACCEPTANCE.md)。
 - 用 `python -m unittest discover -s tests -p "test_recipes*.py" -v` 复查模板重跑、密钥保留、链接拒绝、安装包校验和命令范围。Windows 安装、Docker、云端授权与设备配对须另行验收。

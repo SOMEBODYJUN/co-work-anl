@@ -6,6 +6,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "configs/stations"
@@ -47,6 +48,55 @@ class RecipeTests(unittest.TestCase):
         key.unlink()
         with self.assertRaises(ValueError):
             setup.prepare("monica-init", self.data)
+
+    def test_monica_rejects_orphan_volume_or_invalid_secret(self):
+        with patch.object(setup.subprocess, "run") as docker:
+            docker.return_value.stdout = b"personal-monica_storage\r\n"
+            with self.assertRaises(ValueError):
+                setup.prepare("monica-init", self.data, check_volume=True)
+            self.assertFalse((self.data / "private").exists())
+            docker.return_value.stdout = b""
+            setup.prepare("monica-init", self.data, check_volume=True)
+        setup.prepare("monica-check", self.data)
+        key = self.data / "private/monica.key"
+        key.chmod(0o600)
+        for content in [b"", b"base64:" + b"!" * 44]:
+            key.write_bytes(content)
+            with self.assertRaises(ValueError):
+                setup.prepare("monica-check", self.data)
+            self.assertEqual(key.read_bytes(), content)
+
+    def test_bookkeeping_never_migrates_existing_data(self):
+        def init(argv, **options):
+            self.assertEqual(argv[-1], "init-db")
+            staged = Path(argv[-2])
+            self.assertNotEqual(staged.parent, self.data)
+            staged.write_bytes(b"fixture")
+
+        with patch.object(setup.subprocess, "run", side_effect=init) as run:
+            setup.prepare("bookkeeping-init", self.data)
+            db = self.data / "bookkeeping.db"
+            self.assertEqual(db.read_bytes(), b"fixture")
+            db.write_bytes(b"existing data")
+            setup.prepare("bookkeeping-init", self.data)
+            self.assertEqual(db.read_bytes(), b"existing data")
+            db.unlink()
+            (self.data / "bookkeeping.db-wal").touch()
+            with self.assertRaises(ValueError):
+                setup.prepare("bookkeeping-init", self.data)
+            run.assert_called_once()
+
+    def test_station_preconditions(self):
+        recipes = {r["id"]: r for r in load("configs/recipes.json")["recipes"]}
+        self.assertIn("monica-check", recipes["monica-up"]["commands"][0])
+        self.assertIn("--check-volume", recipes["monica-init"]["commands"][0])
+        self.assertIn("bookkeeping-init", recipes["bookkeeping-init"]["commands"][0])
+        self.assertIn("tokenizers==0.22.2", recipes["paddleocr-env"]["commands"][1])
+        for recipe in recipes.values():
+            for cmd in recipe["commands"]:
+                if cmd[:2] == ["docker", "compose"]:
+                    expected = "personal-monica" if recipe["source_id"] == "monica" else "personal-information"
+                    self.assertEqual(cmd[2:4], ["--project-name", expected])
 
     def test_managed_paths_reject_links(self):
         self.data.mkdir(parents=True)

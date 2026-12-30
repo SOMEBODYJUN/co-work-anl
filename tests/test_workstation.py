@@ -31,6 +31,7 @@ class WorkstationTests(unittest.TestCase):
         (self.src / "scripts").mkdir()
         shutil.copy(SCRIPT, self.src / "scripts")
         shutil.copy(SCRIPT.with_name("registry.py"), self.src / "scripts")
+        shutil.copy(SCRIPT.with_name("bootstrap.ps1"), self.src / "scripts")
         self.tables = {
             "sources": [{"id": "demo", "repo": "https://github.com/example/test", "name": "Demo",
                          "license": "MIT", "revision": "a" * 40, "proof_urls": ["https://example.org/"]}],
@@ -124,21 +125,40 @@ class WorkstationTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt", "Windows PowerShell 5.1 and cmd.exe")
     def test_powershell_and_cmd_with_custom_unicode_roots(self):
-        shutil.copy(SCRIPT.with_name("bootstrap.ps1"), self.src / "scripts")
         roots = {k: self.root / f"中文 分盘 {k}" for k in pp.ROOT_NAMES}
         shell = [str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"),
                  "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned"]
         custom = [f"--{k}-root={v}" for k, v in roots.items()]
-        subprocess.run([*shell, "-File", self.src / "scripts/bootstrap.ps1", "init", "--json", *custom],
-                       check=True, timeout=30, stdout=subprocess.PIPE)
-        wrapper = roots["tools"] / "bin/pp.cmd"
-        env = dict(os.environ, PP_WRAPPER=str(wrapper), PYTHONIOENCODING="cp1252")
-        for command, code in (("doctor", 0), ("fetch invalid-id", 1)):
-            result = subprocess.run([*shell, "-Command", f"& $env:PP_WRAPPER {command} --json; exit $LASTEXITCODE"],
-                                    env=env, timeout=30, stdout=subprocess.PIPE)
-            self.assertEqual(result.returncode, code)
-            if code == 0:
-                self.assertEqual(json.loads(result.stdout)["roots"]["aios"]["path"], str(roots["aios"]))
+        result = subprocess.run([*shell, "-File", self.src / "scripts/bootstrap.ps1", "init", "--json", *custom],
+                                check=True, timeout=30, stdout=subprocess.PIPE)
+        self.assertEqual(json.loads(result.stdout)["roots"], {k: str(v) for k, v in roots.items()})
+        for name in ("pp.cmd", "pp.ps1"):
+            wrapper = roots["tools"] / "bin" / name
+            env = dict(os.environ, PP_WRAPPER=str(wrapper), PYTHONIOENCODING="cp1252")
+            for command, code in (("doctor", 0), ("fetch invalid-id", 1)):
+                with self.subTest(wrapper=name, command=command):
+                    result = subprocess.run(
+                        [*shell, "-Command", f"& $env:PP_WRAPPER {command} --json; exit $LASTEXITCODE"],
+                        env=env, timeout=30, stdout=subprocess.PIPE)
+                    self.assertEqual(result.returncode, code)
+                    if code == 0:
+                        report = json.loads(result.stdout)["roots"]
+                        self.assertEqual({k: v["path"] for k, v in report.items()}, {k: str(v) for k, v in roots.items()})
+        override = str(self.root / "另 一 根") + "\\"
+        result = subprocess.check_output([*shell, "-File", roots["tools"] / "bin/pp.ps1", "doctor",
+                                          "--json", "--state-root=" + override], timeout=30)
+        self.assertEqual(json.loads(result)["roots"]["tools"]["path"], str(Path(override) / "Tools"))
+
+    def test_windows_launcher_handles_non_ascii_paths_without_console(self):
+        entry = self.src / "scripts" / "workstation.py"
+        launchers = {name: body for _, name, body in pp.windows_launchers("C:/Python/python.exe", entry)}
+        self.assertTrue(launchers["bin/pp.cmd"].isascii())
+        self.assertIn(b"%~dp0pp-entry.py", launchers["bin/pp.cmd"])
+        self.assertTrue(launchers["bin/pp.ps1"].startswith(b"\xef\xbb\xbf"))
+        relay = self.root / "pp-entry.py"
+        relay.write_bytes(launchers["bin/pp-entry.py"])
+        output = subprocess.check_output([sys.executable, "-I", "-X", "utf8", relay, "validate", "--json"])
+        self.assertEqual(json.loads(output)["status"], "valid")
 
 
     def test_conflicts_before_install_are_not_owned(self):

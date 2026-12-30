@@ -78,6 +78,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "scripts/bookkeeping.py",
           "--db",
           "${STATION_DATA}/bookkeeping.db",
@@ -98,6 +100,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "hermes",
           "${STATION_DATA}"
@@ -117,6 +121,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "gopeed",
           "${STATION_DATA}"
@@ -136,6 +142,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "syncclipboard",
           "${STATION_DATA}"
@@ -155,6 +163,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "pdf4qt",
           "${STATION_DATA}"
@@ -508,6 +518,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "information",
           "${STATION_DATA}"
@@ -529,6 +541,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "information",
           "${AIOS_ROOT}/state/trendradar"
@@ -536,6 +550,8 @@
         [
           "docker",
           "compose",
+          "--project-name",
+          "personal-information",
           "--project-directory",
           "${AIOS_ROOT}/state/trendradar",
           "-f",
@@ -564,6 +580,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "information",
           "${STATION_DATA}"
@@ -571,6 +589,8 @@
         [
           "docker",
           "compose",
+          "--project-name",
+          "personal-information",
           "--project-directory",
           "${AIOS_ROOT}/state/trendradar",
           "-f",
@@ -600,6 +620,8 @@
         [
           "docker",
           "compose",
+          "--project-name",
+          "personal-information",
           "--project-directory",
           "${AIOS_ROOT}/state/trendradar",
           "-f",
@@ -625,13 +647,18 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "monica-init",
-          "${STATION_DATA}"
+          "${STATION_DATA}",
+          "--check-volume"
         ]
       ],
-      "notes": "仅在全新安装时调用，在状态目录生成独立密钥。迁移请先恢复密钥及数据卷。",
-      "requires": []
+      "notes": "全新安装前检查当前 Docker 是否已有同名数据卷。旧卷缺密钥时停止，恢复配套备份后再启动。",
+      "requires": [
+        "docker"
+      ]
     },
     {
       "id": "monica-up",
@@ -644,8 +671,19 @@
       "cwd": ".",
       "commands": [
         [
+          "${PYTHON}",
+          "-I",
+          "-X",
+          "utf8",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "monica-check",
+          "${STATION_DATA}"
+        ],
+        [
           "docker",
           "compose",
+          "--project-name",
+          "personal-monica",
           "--project-directory",
           "${STATION_DATA}",
           "-f",
@@ -665,6 +703,8 @@
         [
           "docker",
           "compose",
+          "--project-name",
+          "personal-monica",
           "--project-directory",
           "${STATION_DATA}",
           "-f",
@@ -676,7 +716,7 @@
           "never"
         ]
       ],
-      "notes": "需先初始化密钥。可选 Docker，按上游 Dockerfile 构建，单机 SQLite，仅监听回环地址。",
+      "notes": "先检查密钥。需本地 Docker，按上游 Dockerfile 构建，单机 SQLite，仅监听回环地址。",
       "requires": [
         "docker"
       ]
@@ -694,6 +734,8 @@
         [
           "docker",
           "compose",
+          "--project-name",
+          "personal-monica",
           "--project-directory",
           "${STATION_DATA}",
           "-f",
@@ -845,7 +887,8 @@
           "--python",
           "${STATION_DATA}/venv",
           "paddlepaddle==3.3.1",
-          "paddleocr[doc-parser]==3.8.0"
+          "paddleocr[doc-parser]==3.8.0",
+          "tokenizers==0.22.2"
         ],
         [
           "uv",
@@ -855,7 +898,7 @@
           "${STATION_DATA}/venv"
         ]
       ],
-      "notes": "每个站使用独立 Python 3.11 虚拟环境。CPU 版，首次使用时另行下载模型。",
+      "notes": "独立 Python 3.11 CPU 环境。固定 tokenizers 保留公式解码接口。首次推理另行下载模型。",
       "requires": [
         "uv"
       ]
@@ -873,6 +916,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "genmedia",
           "${STATION_DATA}"
@@ -894,6 +939,8 @@
         [
           "${PYTHON}",
           "-I",
+          "-X",
+          "utf8",
           "${REPO_ROOT}/configs/stations/prepare.py",
           "remotion",
           "${STATION_DATA}"
@@ -950,13 +997,14 @@
         [
           "${PYTHON}",
           "-I",
-          "scripts/bookkeeping.py",
-          "--db",
-          "${STATION_DATA}/bookkeeping.db",
-          "init-db"
+          "-X",
+          "utf8",
+          "${REPO_ROOT}/configs/stations/prepare.py",
+          "bookkeeping-init",
+          "${STATION_DATA}"
         ]
       ],
-      "notes": "确认账本目标和备份后才执行。仅创建或初始化本机数据库，不导入交易。",
+      "notes": "只为缺失的账本新建数据库。已存在的非空文件保留原样，不迁移、不校验数据或导入交易。",
       "requires": []
     }
   ]

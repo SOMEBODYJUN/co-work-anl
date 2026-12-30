@@ -7,6 +7,7 @@ import sys
 from pp_test_paths import private_temp
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/inbox.py"
@@ -78,6 +79,36 @@ class InboxTests(unittest.TestCase):
             self.source.write_bytes(b"updated")
             return "copy"
         with patch.object(inbox, "extract", change), self.assertRaises(inbox.Problem):
+            inbox.ingest(self.source, self.dest, "note")
+        self.assertFalse(list(self.dest.iterdir()))
+
+    def test_windows_cross_api_ctime_difference_and_handle_change(self):
+        initial = self.source.lstat()
+        fields = {name: getattr(initial, name) for name in (
+            "st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")}
+        opened = SimpleNamespace(**dict(fields, st_ctime_ns=initial.st_ctime_ns + 1))
+        with patch.object(inbox, "os") as windows:
+            windows.name = "nt"
+            windows.fstat.side_effect = [opened, opened]
+            self.assertEqual(inbox.digest(self.source), hashlib.sha256(self.source.read_bytes()).hexdigest())
+            changed = SimpleNamespace(**dict(fields, st_ctime_ns=initial.st_ctime_ns + 2))
+            windows.fstat.side_effect = [opened, changed]
+            with self.assertRaises(inbox.Problem):
+                inbox.digest(self.source)
+            for name in ("st_dev", "st_ino", "st_size", "st_mtime_ns"):
+                with self.subTest(field=name):
+                    other = SimpleNamespace(**{**fields, name: fields[name] + 1})
+                    windows.fstat.side_effect = [other, other]
+                    with self.assertRaises(inbox.Problem):
+                        inbox.digest(self.source)
+
+    def test_replaced_source_with_identical_content_is_rejected(self):
+        def replace(*args):
+            other = self.root / "replacement.html"
+            other.write_bytes(self.source.read_bytes())
+            other.replace(self.source)
+            return "copy"
+        with patch.object(inbox, "extract", replace), self.assertRaises(inbox.Problem):
             inbox.ingest(self.source, self.dest, "note")
         self.assertFalse(list(self.dest.iterdir()))
 
