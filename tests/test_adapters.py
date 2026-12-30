@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
+from pp_test_paths import private_temp
 import unittest
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ mcp=importlib.util.module_from_spec(spec);spec.loader.exec_module(mcp)
 
 class AdapterTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
+        self.tmp=private_temp();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
         self.card={'id':'pp-demo','name':'中文卡片','description':'读资料','category':'学习','type':'skill','tags':['中文'],'path':'skills/pp-demo/SKILL.md','actions':[{'id':'read','label':'阅读','description':'读取原文','prompt':'保留用户原话。'}]}
         registry.atomic_json(self.root/'catalogs/capabilities.json',{'schema_version':1,'capabilities':[self.card]})
         registry.atomic_json(self.root/'catalogs/stations.json',{'schema_version':1,'stations':[]})
@@ -57,5 +57,60 @@ class AdapterTests(unittest.TestCase):
             with self.assertRaises(registry.RegistryError):resources.refresh('projects',output)
         self.assertFalse(output.exists())
         with self.assertRaises(registry.RegistryError):resources.query_argv('drive','--config=bad')
+
+    def test_isolated_generated_entry_and_resource_preview(self):
+        python = [sys.executable, "-I", "-X", "utf8"]
+        def cli(script, *args):
+            return json.loads(subprocess.check_output(
+                [*python, ROOT / "scripts" / script, *args], cwd=self.root, timeout=15))
+
+        preview = cli("resources.py", "projects")
+        self.assertEqual(preview["argv"][:3], ["gcloud", "projects", "list"])
+        server = cli("connect.py")["mcpServers"]["personal-proxy"]
+        self.assertEqual(server["args"][:3], ["-I", "-X", "utf8"])
+        argv = cli("connect.py", "--host", "hermes")["argv"]
+        self.assertEqual(argv[argv.index("--args") + 1:], server["args"])
+        init = {"jsonrpc": "2.0", "id": "hello", "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                           "clientInfo": {"name": "test", "version": "1"}}}
+        output = subprocess.check_output([server["command"], *server["args"]], cwd=self.root,
+                                         input=json.dumps(init).encode() + b"\n", timeout=15)
+        self.assertEqual(json.loads(output)["result"]["protocolVersion"], "2025-06-18")
+
+    def test_configuration_preview_no_writes_or_silent_overwrites(self):
+        path = self.root / "新 目录" / "mcp.json"
+        connect.merge(path, connect.entry())
+        self.assertFalse(path.parent.exists())
+        path.parent.mkdir()
+        for raw in ('{"mcpServers":{"personal-proxy":null}}',
+                    '{"mcpServers":{},"mcpServers":{}}',
+                    '{"unrelated":{"a":1,"a":2}}'):
+            path.write_text(raw, encoding="utf-8")
+            with self.assertRaises(registry.RegistryError):
+                connect.merge(path, connect.entry(), apply=True)
+            self.assertEqual(path.read_text(encoding="utf-8"), raw)
+
+    def test_wrong_framing_and_invalid_numbers_do_not_end_stdio(self):
+        data = (b'{"jsonrpc":"2.0","id":NaN,"method":"ping"}\n'
+                + b"[" * 2048 + b"]" * 2048 + b"\n"
+                + b'{"jsonrpc":"2.0","id":true,"method":"ping"}\n'
+                + b'{"jsonrpc":"2.0","id":4,"method":"ping"}\n')
+        output = subprocess.check_output(
+            [sys.executable, "-I", "-X", "utf8", ROOT / "adapters/pp_mcp.py"],
+            cwd=self.root, input=data, timeout=15)
+        replies = [json.loads(line) for line in output.splitlines()]
+        self.assertEqual(replies[0]["error"]["code"], -32700)
+        # Python versions have different JSON nesting limits.
+        self.assertIn(replies[1]["error"]["code"], (-32700, -32600))
+        self.assertEqual(replies[2]["error"]["code"], -32600)
+        self.assertIsNone(replies[2]["id"])
+        self.assertEqual(replies[3]["result"], {})
+
+    def test_workflow_template_never_returns_private_ledger(self):
+        path = self.root / "workflows/task.json"
+        registry.atomic_json(path, {"schema_version": 1, "messages": [{"text": "private fixture"}], "steps": []})
+        response = self.server().call_tool("workflow_template", {"id": "task"})
+        self.assertTrue(response["isError"])
+        self.assertNotIn("private fixture", str(response))
 
 if __name__=='__main__':unittest.main()

@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registry import RegistryError, atomic_json, locked, read_json
+from workstation import Problem, check_private_output, no_links
 
 STATUSES = ("passed", "failed", "blocked", "pending-local")
 GROUPS = {"messages": "M", "requirements": "R", "steps": "S", "records": "E"}
@@ -50,6 +51,8 @@ def index(data):
         check(text(item.get("meaning")), f"{key} 缺少含义")
         supersedes = item.get("supersedes", [])
         check(subset(supersedes, active, True), f"{key} 只能替代已有生效需求")
+        check(all(int(msg[1:]) > int(groups["requirements"][old]["message"][1:])
+                  for old in supersedes), f"{key} 需要更新的消息才能取代旧需求")
         active.difference_update(supersedes)
         active.add(key)
 
@@ -155,11 +158,12 @@ def main(argv=None):
     args = parser().parse_args(argv)
     path = args.file.expanduser().absolute()
     try:
-        check(not any(p.is_symlink() for p in (path, *path.parents)), "记录路径不能经过符号链接")
+        no_links(path)
         if args.action == "verify":
             report = verify(read_json(path))
             print(json.dumps(report, ensure_ascii=False))
             return 0 if report["complete"] else 1
+        check_private_output(path)
         with locked(path):
             if args.action == "init":
                 check(not path.exists(), "指定文件已经存在，不能重复初始化")
@@ -171,8 +175,8 @@ def main(argv=None):
         response = {"id": key, "version": data["messages"][-1]["id"], "status": "saved"}
         print(json.dumps(response, ensure_ascii=False))
         return 0
-    except (RegistryError, OSError) as exc:
-        reason = str(exc) if isinstance(exc, RegistryError) else type(exc).__name__
+    except (Problem, RegistryError, OSError) as exc:
+        reason = str(exc) if isinstance(exc, (Problem, RegistryError)) else type(exc).__name__
         print(json.dumps({"status": "error", "error": reason}, ensure_ascii=False), file=sys.stderr)
         return 2
 

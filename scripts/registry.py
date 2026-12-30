@@ -13,6 +13,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from workstation import Problem, check_private_output, no_links
+
 IDENTIFIER = re.compile(r"[a-z][a-z0-9-]{0,79}\Z")
 TYPES = {"skill", "mcp", "cli", "plugin", "workflow", "agent", "web", "desktop"}
 
@@ -21,17 +24,24 @@ class RegistryError(ValueError):
     pass
 
 
+def regular_path(path):
+    try:
+        no_links(Path(path).absolute())
+    except Problem as exc:
+        raise RegistryError(str(exc)) from None
+
+
 def read_json(path):
+    regular_path(path)
     try:
         return json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise RegistryError(f"Cannot read JSON: {Path(path).name}: {type(exc).__name__}") from exc
 
 
 def atomic_json(path, value):
     path = Path(path)
-    if path.is_symlink():
-        raise RegistryError("Refusing to replace a symbolic link")
+    regular_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".pp-", suffix=".tmp", dir=path.parent)
     try:
@@ -48,6 +58,7 @@ def atomic_json(path, value):
 
 @contextlib.contextmanager
 def locked(path):
+    regular_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     lock = path.with_name(path.name + ".lock")
     try:
@@ -69,13 +80,16 @@ def validate_card(card):
     for field in ("name", "description", "category"):
         if not isinstance(card.get(field), str) or not card[field].strip():
             raise RegistryError(f"Card requires {field}")
-    if card.get("type") not in TYPES:
+    if not isinstance(card.get("type"), str) or card["type"] not in TYPES:
         raise RegistryError("Invalid card type")
     if not isinstance(card.get("tags", []), list) or any(not isinstance(x, str) for x in card.get("tags", [])):
         raise RegistryError("tags must be an array of strings")
     path = card.get("path", "")
-    if not isinstance(path, str) or (path and (Path(path).is_absolute() or ".." in path.replace("\\", "/").split("/") or ":" in path)):
-        raise RegistryError("Card path must be relative to the workstation")
+    if not isinstance(path, str) or (path and (
+        re.search(r"[:\\\x00-\x1f]", path) or
+        any(not part or part.startswith(".") or part.endswith((".", " ")) for part in path.split("/"))
+    )):
+        raise RegistryError("Use a relative public document path with forward slashes")
     actions = card.get("actions", [])
     if not isinstance(actions, list):
         raise RegistryError("actions must be an array")
@@ -142,13 +156,15 @@ def register(path, card, replace=False):
 
 
 def inspect_skill(source):
+    regular_path(source)
     source = source.resolve(strict=True)
     if source.is_file():
         if source.name != "SKILL.md":
             raise RegistryError("Select a skill folder or its SKILL.md")
         source = source.parent
     skill_file = source / "SKILL.md"
-    if skill_file.is_symlink() or not skill_file.is_file():
+    regular_path(skill_file)
+    if not skill_file.is_file():
         raise RegistryError("Skill requires a regular SKILL.md")
     text = skill_file.read_text(encoding="utf-8-sig")
     fields = {}
@@ -160,13 +176,24 @@ def inspect_skill(source):
                 if match and match[2] not in ("|", ">", "|-", ">-"):
                     fields[match[1]] = match[2].strip("\"'")
     files = []
-    for item in source.rglob("*"):
-        if item.is_symlink():
-            raise RegistryError("Import regular files only; copy symbolic links explicitly first")
-        if any(part in {".git", "node_modules", ".venv", "__pycache__"} for part in item.relative_to(source).parts):
-            continue
-        if item.is_file():
-            if item.name in {".env", "credentials.json", "token.txt", "githubtoken.txt"} or item.suffix in {".pem", ".key"}:
+
+    def fail(exc):
+        raise exc
+
+    skip = {".git", "node_modules", ".venv", "__pycache__", ".local", ".state"}
+    for folder, dirs, names in os.walk(source, onerror=fail):
+        dirs[:] = sorted(d for d in dirs if d.casefold() not in skip)
+        for name in dirs:
+            regular_path(Path(folder) / name)
+        for name in sorted(names):
+            item = Path(folder) / name
+            regular_path(item)
+            if not item.is_file():
+                raise RegistryError("Import regular files only")
+            lower = name.casefold()
+            if (lower in {".env", ".npmrc", ".netrc", "credentials.json", "id_rsa", "id_ed25519"}
+                    or lower.startswith((".env.", "service-account"))
+                    or lower.endswith((".pem", ".key", ".p12", ".pfx", "token.txt", "token.json"))):
                 raise RegistryError("Remove credentials from the skill before importing")
             files.append(item)
     return source, fields, files
@@ -179,6 +206,7 @@ def import_skill(registry, source, skill_id=None):
         raise RegistryError("Use --id with a lowercase skill identifier")
     root = registry.resolve().parent.parent
     target = root / "skills" / skill_id
+    regular_path(target)
     card = {"id": skill_id, "name": fields.get("name", skill_id), "description": fields.get("description", "用户导入的本地 Skill"),
             "type": "skill", "category": "自有学习与技能", "tags": ["用户导入"], "path": f"skills/{skill_id}/SKILL.md",
             "actions": [{"id": "use", "label": "使用此技能", "description": "读取原始 Skill 再按任务使用", "prompt": f"先读取 skills/{skill_id}/SKILL.md，按我的当前任务应用此技能。"}],
@@ -217,8 +245,8 @@ def sync_skills(registry, target, destination):
     data = load_registry(registry)
     root = registry.resolve().parent.parent
     destination = destination.absolute()
-    if destination.is_symlink():
-        raise RegistryError("Destination must not be a symbolic link")
+    regular_path(destination)
+    check_private_output(destination)
     destination.mkdir(parents=True, exist_ok=True)
     manifest = destination / ".personal-proxy-sync.json"
     with locked(manifest):
@@ -238,7 +266,9 @@ def sync_skills(registry, target, destination):
             for file in files:
                 name = str(Path(card["id"]) / file.relative_to(source))
                 dest = destination / name
-                if any(parent.is_symlink() for parent in [dest, *dest.parents]):
+                try:
+                    regular_path(dest)
+                except RegistryError:
                     conflicts.append(name)
                     continue
                 body = file.read_bytes()
@@ -249,7 +279,7 @@ def sync_skills(registry, target, destination):
                         continue
                     actual = hashlib.sha256(dest.read_bytes()).hexdigest()
                     if actual == digest:
-                        managed[name] = digest
+                        # Matching content does not transfer ownership of an existing host file.
                         continue
                     if actual != managed.get(name):
                         conflicts.append(name)
@@ -281,7 +311,7 @@ def markdown(data):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--registry", type=Path, default=ROOT / "catalogs/capabilities.json")
+    parser.add_argument("--registry", type=Path, help="Explicit catalogue path, including intentional source edits")
     sub = parser.add_subparsers(dest="operation", required=True)
     imp = sub.add_parser("import-skill")
     imp.add_argument("source", type=Path)
@@ -300,6 +330,11 @@ def main(argv=None):
     sync.add_argument("--dest", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.registry is None:
+            if args.operation in {"import-skill", "register"} and (ROOT / ".git").exists():
+                raise RegistryError("请用已部署包 AIOS/workstation/scripts/registry.py 管理个人能力。"
+                                    "有意编辑发布目录时显式传入 --registry 路径。")
+            args.registry = ROOT / "catalogs/capabilities.json"
         if args.operation == "import-skill":
             result = import_skill(args.registry, args.source, args.id)
         elif args.operation == "register":
@@ -317,7 +352,7 @@ def main(argv=None):
                 result = data
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 1 if isinstance(result, dict) and result.get("conflicts") else 0
-    except (RegistryError, OSError) as exc:
+    except (Problem, ValueError, OSError) as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
 

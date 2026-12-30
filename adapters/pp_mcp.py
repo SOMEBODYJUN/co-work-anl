@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from registry import RegistryError, load_registry, read_json, search_cards
+from registry import RegistryError, load_registry, read_json, regular_path, search_cards
 
 PROTOCOLS = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
 LATEST = "2025-11-25"
@@ -44,6 +44,7 @@ class Server:
         return load_registry(self.root / "catalogs/capabilities.json")
 
     def bounded_text(self, relative):
+        regular_path(self.root / relative)
         path = (self.root / relative).resolve()
         if not path.is_relative_to(self.root) or not path.is_file() or path.stat().st_size > 2 * MAX_MESSAGE:
             raise RegistryError("Registered local document is unavailable")
@@ -82,8 +83,10 @@ class Server:
                 if not IDENTIFIER.fullmatch(identifier):
                     raise RegistryError("Invalid workflow id")
                 result = json.loads(self.bounded_text(f"workflows/{identifier}.json"))
+                if not isinstance(result, dict) or result.get("id") != identifier or not isinstance(result.get("steps"), list):
+                    raise RegistryError("Invalid workflow template")
             return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}], "isError": False}
-        except (RegistryError, OSError, ValueError):
+        except (RegistryError, OSError, ValueError, RecursionError):
             return {"content": [{"type": "text", "text": "Local resource unavailable or invalid; run workstation validate and inspect the selected id."}], "isError": True}
 
     def dispatch(self, method, params):
@@ -152,18 +155,27 @@ class Server:
             if not isinstance(message, dict) or message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str):
                 raise RpcError(-32600, "Invalid request")
             if "id" in message and (isinstance(request_id, bool) or not isinstance(request_id, (str, int))):
+                request_id = None
                 raise RpcError(-32600, "Invalid id")
+            if "id" not in message and not message["method"].startswith("notifications/"):
+                return None
+            if "id" in message and message["method"].startswith("notifications/"):
+                raise RpcError(-32600, "Notifications must not carry an id")
             result = self.dispatch(message["method"], message.get("params", {}))
             if "id" not in message:
                 return None
             return {"jsonrpc": "2.0", "id": request_id, "result": result}
         except RpcError as exc:
             error = {"code": exc.code, "message": exc.message}
-        except (RegistryError, OSError, ValueError, TypeError):
+        except (RegistryError, OSError, ValueError, TypeError, RecursionError):
             error = {"code": -32603, "message": "Local configuration unavailable; run workstation validate"}
         if isinstance(message, dict) and "id" not in message and message.get("jsonrpc") == "2.0" and isinstance(message.get("method"), str):
             return None
         return {"jsonrpc": "2.0", "id": request_id, "error": error}
+
+
+def invalid_constant(_):
+    raise ValueError("Non-JSON numeric constant")
 
 
 def main():
@@ -171,7 +183,7 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     server = Server(args.root)
     while True:
         raw = sys.stdin.buffer.readline(MAX_MESSAGE + 1)
@@ -181,8 +193,8 @@ def main():
             print(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Message exceeds limit"}}), flush=True)
             return 2
         try:
-            message = json.loads(raw)
-        except (ValueError, UnicodeDecodeError):
+            message = json.loads(raw.decode("utf-8"), parse_constant=invalid_constant)
+        except (ValueError, RecursionError):
             result = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON"}}
         else:
             result = server.handle(message)

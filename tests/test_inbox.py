@@ -4,7 +4,7 @@ import importlib.util
 import json
 import subprocess
 import sys
-import tempfile
+from pp_test_paths import private_temp
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -17,7 +17,7 @@ SPEC.loader.exec_module(inbox)
 
 class InboxTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        temp = private_temp()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
         self.source = self.root / "示例 文件.html"

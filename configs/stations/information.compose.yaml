@@ -16,7 +16,8 @@ services:
   trendradar:
     image: wantcat/trendradar@sha256:ea0bab47bca4b8fd1d3673abbc2a021152ff101fb905e154f9a89889c35571b9
     environment:
-      TZ: Asia/Shanghai
+      TZ: "${PP_REPORT_TZ:-America/Los_Angeles}"
+      TIMEZONE: "${PP_REPORT_TZ:-America/Los_Angeles}"
       RUN_MODE: once
       AI_ANALYSIS_ENABLED: "false"
       AI_TRANSLATION_ENABLED: "false"

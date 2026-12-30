@@ -6,7 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
+from pp_test_paths import private_temp
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -20,7 +20,7 @@ SPEC.loader.exec_module(pp)
 
 class WorkstationTests(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(prefix="pp test 中文 ")
+        tmp = private_temp(prefix="pp test 中文 ")
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.state = self.root / "安装 状态"
@@ -30,6 +30,7 @@ class WorkstationTests(unittest.TestCase):
         self.skill.write_text("original", encoding="utf-8")
         (self.src / "scripts").mkdir()
         shutil.copy(SCRIPT, self.src / "scripts")
+        shutil.copy(SCRIPT.with_name("registry.py"), self.src / "scripts")
         self.tables = {
             "sources": [{"id": "demo", "repo": "https://github.com/example/test", "name": "Demo",
                          "license": "MIT", "revision": "a" * 40, "proof_urls": ["https://example.org/"]}],
@@ -41,6 +42,8 @@ class WorkstationTests(unittest.TestCase):
                               "$" + "{STATION_DATA}", "a b && echo other"]], "requires": []}],
         }
         self.save()
+        (self.src / "catalogs/capabilities.json").write_text(
+            json.dumps({"schema_version": 1, "capabilities": []}), encoding="utf-8")
         current = patch.object(pp, "ROOT", self.src)
         current.start()
         self.addCleanup(current.stop)
@@ -82,8 +85,11 @@ class WorkstationTests(unittest.TestCase):
         self.assertFalse((installed / "scripts/token.txt").exists())
         self.assertFalse((installed / "scripts/.env").exists())
         self.assertTrue((self.roots["personal"] / "Life/Health").is_dir())
+        self.assertEqual(result["argv"][1:4], ["-I", "-X", "utf8"])
         cmd = [*result["argv"], "doctor", "--json"]
-        self.assertEqual(json.loads(subprocess.check_output(cmd))["roots"]["tools"]["path"],
+        with patch.dict(os.environ, {"PYTHONIOENCODING": "cp1252"}):
+            reply = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(reply["roots"]["tools"]["path"],
                          str(self.roots["tools"]))
         if os.name != "nt":
             cmd = [self.roots["tools"] / "bin/pp", "validate", "--json"]
@@ -99,6 +105,40 @@ class WorkstationTests(unittest.TestCase):
         self.assertIn("aios/skills/pp-demo/SKILL.md", info["preserved"])
         self.assertEqual(local.read_text(), "personal edits")
         self.assertEqual(self.call("init")["written"], 0)
+
+    def test_missing_catalogue_stops_before_deployment(self):
+        (self.src / "catalogs/capabilities.json").unlink()
+        with self.assertRaises(pp.Problem):
+            self.call("validate")
+        self.assertEqual(self.call("init")["missing"], ["catalogs/capabilities.json"])
+        self.assertFalse(self.state.exists())
+
+    def test_checkout_blocks_publishable_state(self):
+        (self.src / ".git").mkdir()
+        args = pp.parser().parse_args(["init", "--state-root", str(self.src / "export")])
+        with self.assertRaises(pp.Problem):
+            pp.execute(args)
+        self.assertFalse((self.src / "export").exists())
+        args.state_root = str(self.src / ".state" / "demo")
+        self.assertEqual(pp.execute(args)["status"], "ready")
+
+    @unittest.skipUnless(os.name == "nt", "Windows PowerShell 5.1 and cmd.exe")
+    def test_powershell_and_cmd_with_custom_unicode_roots(self):
+        shutil.copy(SCRIPT.with_name("bootstrap.ps1"), self.src / "scripts")
+        roots = {k: self.root / f"中文 分盘 {k}" for k in pp.ROOT_NAMES}
+        shell = [str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"),
+                 "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned"]
+        custom = [f"--{k}-root={v}" for k, v in roots.items()]
+        subprocess.run([*shell, "-File", self.src / "scripts/bootstrap.ps1", "init", "--json", *custom],
+                       check=True, timeout=30, stdout=subprocess.PIPE)
+        wrapper = roots["tools"] / "bin/pp.cmd"
+        env = dict(os.environ, PP_WRAPPER=str(wrapper), PYTHONIOENCODING="cp1252")
+        for command, code in (("doctor", 0), ("fetch invalid-id", 1)):
+            result = subprocess.run([*shell, "-Command", f"& $env:PP_WRAPPER {command} --json; exit $LASTEXITCODE"],
+                                    env=env, timeout=30, stdout=subprocess.PIPE)
+            self.assertEqual(result.returncode, code)
+            if code == 0:
+                self.assertEqual(json.loads(result.stdout)["roots"]["aios"]["path"], str(roots["aios"]))
 
 
     def test_conflicts_before_install_are_not_owned(self):

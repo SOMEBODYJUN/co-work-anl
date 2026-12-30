@@ -18,12 +18,13 @@
 $Python = "C:\Python314\python.exe"
 $Adapter = "D:\AIOS\workstation\integrations\prepare.py"
 $Packages = "D:\Tools\packages"
+$Desktop = Join-Path $Packages "desktop"
 $PP = "D:\Tools\bin\pp.cmd"
 
 & $PP fetch skill-dock
 & $PP fetch harnesskit
 & $PP fetch maodie
-& $Python -I -X utf8 $Adapter all --sources $Packages
+& $Python -I -X utf8 $Adapter all --sources $Packages --dest $Desktop
 ```
 
 这一步只从已取回的上游读取固定提交，在 `D:\Tools\packages\desktop\<id>` 生成独立工作副本并应用补丁。省略 `--sources` 时会从 GitHub 获取上游。可用 `--tools-root` 改工具根目录，或用 `--dest` 直接指定三个副本的父目录。非默认部署可用 `--workstation` 指向含 `catalogs` 的目录。脚本默认使用自身所在的工作站包。
@@ -31,9 +32,9 @@ $PP = "D:\Tools\bin\pp.cmd"
 以下三条命令可分别执行。每条都会安装该源码锁定的前端依赖并运行上游构建工具，需要网络和可信的本地工具链。
 
 ```powershell
-& $Python -I -X utf8 $Adapter skill-dock --sources $Packages --build frontend --install-dock
-& $Python -I -X utf8 $Adapter harnesskit --sources $Packages --build native
-& $Python -I -X utf8 $Adapter maodie --sources $Packages --build native
+& $Python -I -X utf8 $Adapter skill-dock --sources $Packages --dest $Desktop --build frontend --install-dock
+& $Python -I -X utf8 $Adapter harnesskit --sources $Packages --dest $Desktop --build native
+& $Python -I -X utf8 $Adapter maodie --sources $Packages --dest $Desktop --build native
 ```
 
 - **Skill Dock** 的 `--install-dock` 会把构建结果放到当前用户的 `%USERPROFILE%\.gemini\config\plugins\skill-dock`。脚本保留已有插件，发现同名目录就停止。升级前退出宿主并把原插件备份到插件目录之外。需要先审阅时去掉该选项，检查 `plugin.json`、`mcp_config.json` 和 `hooks.json`。安装后重新加载插件，在宿主中启用。MCP 服务绑定本机 Node，原生钩子仍需要宿主能找到 `node`。不修改 Antigravity 可执行文件或内置规则。
@@ -52,7 +53,9 @@ $PP = "D:\Tools\bin\pp.cmd"
 
 设置中填写可信服务的 HTTPS Base URL、模型名和 API Key，先保存，再测试。地址应为服务根路径，例如 `https://example.com/v1`，不含查询串或密钥。测试访问 `/models`，对话使用 OpenAI 兼容的 `/chat/completions` 流式接口。有些兼容服务没有模型列表接口，请按供应商说明核对。接口调用可能计费。
 
-默认空白接口和模型，关闭聊天历史持久化。API Key 由系统凭据存储按接口地址保管，与原版桌宠的凭据隔离。更换地址前先在旧地址下清除不再使用的 Key。保存新地址时聊天窗会停止旧请求并清空会话。清除凭据不会撤销服务商的 API Key。
+接口和模型默认留空，API Key 由系统凭据存储按完整接口地址分别保管，与原版桌宠的凭据隔离。修改地址会清空尚未保存的密钥输入。更换地址前先在旧地址下清除不再使用的 Key。清除凭据不会撤销服务商的 API Key。测试和对话均不跟随 HTTP 重定向，遇到 3xx 时请向服务商确认最终的 HTTPS 地址。
+
+默认不保存聊天历史。开启“保存最近一次会话”后，桌宠会在本机存储最近的聊天文字，重新启动时只会恢复与当前接口地址完全匹配的记录。切换地址会停止旧请求并清空会话。停止、服务报错或输出长度受限时会保留已经显示的文字，不会把未完成的助手回答放进下一次请求。流式接口需要发送 `[DONE]` 结束标记，连接提前关闭时会提示回答可能不完整。停止无法撤回已发出的请求或取消已产生的费用。
 
 ## 验收与回退
 
@@ -65,7 +68,7 @@ $PP = "D:\Tools\bin\pp.cmd"
 
 在仓库根目录运行 `python -m unittest discover -s tests -p "test_integrations*.py"` 和 `node --test tests/test_integrations_cards.mjs`。构建两个管理器后，可运行 `node tests/test_integrations_ui.mjs "D:\Tools\packages\desktop"`，用临时用户目录启动本地 Skill Dock 服务，核对二者绑定的工作站及组件，模拟检索、刷新和拖出子动作。测试不会改写真实目录。
 
-可在两个管理器副本内分别运行 `npm test`，在桌宠副本运行 `pnpm test`、`pnpm lint`，在桌宠的 `src-tauri` 内运行 `cargo test`。Windows 实机、宿主版本、系统钥匙串和用户接口需单独验收。
+可在两个管理器副本内分别运行 `npm test`。在桌宠副本运行 `pnpm test`、`pnpm lint`，检查历史隔离、重启和未完成回答的处理。在桌宠的 `src-tauri` 内运行 `cargo test --locked`，检查凭据标识、拒绝重定向、取消、分段中文、服务报错和截断。原生测试用本机回环端口模拟重定向，无需模型账户。Windows 实机、宿主版本、系统钥匙串和用户接口需单独验收。
 
 ## 修改与授权
 

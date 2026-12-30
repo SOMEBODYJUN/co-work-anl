@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from workstation import Problem, check, no_links
+from workstation import Problem, check, check_private_output, no_links
 
 KINDS = ("wechat", "health", "note", "document", "finance")
 LIMIT = 2 * 1024 * 1024
@@ -120,6 +120,7 @@ def ingest(source, dest, kind, title=None):
     source, dest = [Path(p).expanduser().absolute() for p in (source, dest)]
     no_links(source)
     no_links(dest)
+    check_private_output(dest)
     check(source.is_file() and not source.name.startswith("."), "需要单个普通导出文件")
     check(source.suffix.lower() not in {".sqlite", ".sqlite3", ".db", ".db3", ".mdb", ".accdb", ".key", ".pem"}
           and not source.name.lower().endswith(("-wal", "-shm", "-journal")), "请先在应用内导出文件")

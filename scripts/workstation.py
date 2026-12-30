@@ -40,7 +40,7 @@ def check(test, message):
 def read_json(path):
     try:
         return json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         raise Problem(f"无法读取或解析 {path.name}") from None
 
 
@@ -120,23 +120,29 @@ def load_tables():
 
 
 def validate():
-    summary = {"status": "valid", **{k: len(rows) for k, rows in load_tables().items()}}
+    data = load_tables()
+    summary = {"status": "valid", **{k: len(rows) for k, rows in data.items()}}
     cards = ROOT / "catalogs/capabilities.json"
-    if cards.exists():
-        spec = importlib.util.spec_from_file_location("pp_registry", ROOT / "scripts/registry.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        try:
-            items = module.load_registry(cards)["capabilities"]
-        except module.RegistryError:
-            raise Problem("能力目录格式不合法或含重复 ID") from None
-        for card in items:
-            if card.get("path"):
-                file = ROOT / card["path"]
-                no_links(file)
-                check(file.is_file() and file.resolve().is_relative_to(ROOT),
-                      f"找不到能力 {card['id']} 引用的本地文件")
-        summary["capabilities"] = len(items)
+    registry = ROOT / "scripts/registry.py"
+    no_links(registry)
+    check(registry.is_file() and cards.is_file(), "缺少能力注册脚本或能力目录")
+    spec = importlib.util.spec_from_file_location("pp_registry", registry)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    try:
+        items = module.load_registry(cards)["capabilities"]
+    except module.RegistryError:
+        raise Problem("能力目录格式不合法或含重复 ID") from None
+    for card in items:
+        source = card.get("source_id")
+        check(source is None or (safe_id(source) and source in data["sources"]),
+              f"能力 {card['id']} 引用了未知源码")
+        if card.get("path"):
+            file = ROOT / card["path"]
+            no_links(file)
+            check(file.is_file() and file.resolve().is_relative_to(ROOT),
+                  f"找不到能力 {card['id']} 引用的本地文件")
+    summary["capabilities"] = len(items)
     return summary
 
 
@@ -175,7 +181,18 @@ def roots_for(args):
                                                 if key != k), "各根目录必须独立，且不能是盘符根目录")
         no_links(path)
         check(not path.exists() or path.is_dir(), f"{key} 已有同名文件")
+        check_private_output(path)
     return roots
+
+
+def check_private_output(path):
+    """Keep state out of the distributable checkout, including when called via installed scripts."""
+    path = Path(os.path.abspath(path))
+    for parent in (path, *path.parents):
+        if ((parent / ".git").exists() and (parent / "scripts/workstation.py").is_file()
+                and (parent / "catalogs/sources.lock.json").is_file()):
+            check(path.relative_to(parent).parts[:1] in {(".state",), (".local",)},
+                  "请将个人数据放在工作站仓库外，或使用已忽略的 .state、.local 目录")
 
 
 PERSONAL = """
@@ -194,7 +211,7 @@ EXTENSIONS = set(".py .js .mjs .cjs .mts .ts .tsx .jsx .json .md .yaml .yml .ps1
 
 def package_files(roots):
     excluded = set(roots.values())
-    for name in ("README.md", "AGENTS.md", "LICENSE", "pyproject.toml"):
+    for name in ("README.md", "AGENTS.md", "WORK_LOG.md", "LICENSE", "pyproject.toml"):
         if (ROOT / name).is_file():
             yield ROOT / name
     for entry in sorted(INCLUDE):
@@ -220,10 +237,21 @@ def payload(roots):
     py = sys.executable
     if os.name == "nt":
         pair = (py.replace("%", "%%"), str(entry).replace("%", "%%"))
-        wrapper = '@echo off\r\nsetlocal DisableDelayedExpansion\r\n"%s" "%s" %%*\r\n' % pair
+        # cmd.exe decodes each line with the current console code page. Keep
+        # the preamble ASCII, switch before reading user paths, then restore.
+        wrapper = (
+            '@echo off\r\n'
+            'setlocal DisableDelayedExpansion\r\n'
+            'set "pp_cp="\r\n'
+            'for /f "tokens=2 delims=:" %%i in (\'chcp\') do set "pp_cp=%%i"\r\n'
+            'if defined pp_cp chcp 65001 >nul\r\n'
+            f'"{pair[0]}" -I -X utf8 "{pair[1]}" %*\r\n'
+            'set "pp_result=%errorlevel%"\r\n'
+            'if defined pp_cp chcp %pp_cp% >nul\r\n'
+            'exit /b %pp_result%\r\n')
         yield "tools", "bin/pp.cmd", wrapper.encode("utf-8")
     else:
-        wrapper = f'#!/bin/sh\nexec {shlex.quote(py)} {shlex.quote(str(entry))} "$@"\n'
+        wrapper = f'#!/bin/sh\nexec {shlex.quote(py)} -I -X utf8 {shlex.quote(str(entry))} "$@"\n'
         yield "tools", "bin/pp", wrapper.encode()
     yield "aios", "workstation/.pp-roots.json", json.dumps(roots, default=str).encode()
     for file in package_files(roots):
@@ -301,7 +329,7 @@ def init(roots):
         atomic_write(ledger, json.dumps(manifest, indent=2, sort_keys=True).encode())
     entry = roots["aios"] / "workstation/scripts/workstation.py"
     return {"status": "conflict" if conflicts else "ready", "entry": str(entry),
-            "argv": [sys.executable, str(entry)], "roots": roots,
+            "argv": [sys.executable, "-I", "-X", "utf8", str(entry)], "roots": roots,
             "written": len(changed), "preserved": conflicts, "manifest": str(ledger)}
 
 
@@ -472,13 +500,12 @@ def execute(args):
     if action == "doctor":
         return doctor(roots_for(args))
     if action == "init":
-        missing = [f for f in TABLES.values() if not (ROOT / f).is_file()]
-        if not missing:
-            validate()
-        result = init(roots_for(args))
+        required = [*TABLES.values(), "catalogs/capabilities.json", "scripts/registry.py"]
+        missing = [f for f in required if not (ROOT / f).is_file()]
         if missing:
-            result.update(status="partial", missing=missing)
-        return result
+            return {"status": "partial", "missing": missing, "written": 0}
+        validate()
+        return init(roots_for(args))
     if action == "validate":
         return validate()
     data = load_tables()

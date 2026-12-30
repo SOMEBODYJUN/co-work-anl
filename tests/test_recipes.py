@@ -110,3 +110,28 @@ class RecipeTests(unittest.TestCase):
                 for arg in argv:
                     if arg.startswith("${REPO_ROOT}/"):
                         self.assertTrue((ROOT / arg.partition("/")[2]).is_file())
+
+    def test_every_station_has_a_matching_skill(self):
+        stations = load("catalogs/stations.json")["stations"]
+        sources = {s["id"] for s in load("catalogs/sources.lock.json")["sources"]}
+        cards = {c["id"]: c for c in load("catalogs/capabilities.json")["capabilities"]}
+        for station in stations:
+            self.assertIn("pp-" + station["id"], cards)
+        for key, card in cards.items():
+            if not key.startswith("pp-"):
+                continue
+            if card.get("source_id"):
+                self.assertIn(card["source_id"], sources)
+            doc = (ROOT / card["path"]).read_text(encoding="utf-8")
+            self.assertIn("name: " + key + "\n", doc)
+            self.assertGreaterEqual(len(set(a["prompt"] for a in card["actions"])), 2)
+            for action in card["actions"]:
+                self.assertIn(action["prompt"], doc)
+            for workflow in re.findall(r"workflows/[a-z-]+\.json", doc):
+                self.assertTrue((ROOT / workflow).is_file(), workflow)
+
+    def test_report_timezone_is_local_and_overridable(self):
+        stack = (HERE / "information.compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("${PP_REPORT_TZ:-America/Los_Angeles}", stack)
+        info = (HERE / "trendradar.yaml").read_text(encoding="utf-8")
+        self.assertIn("timezone: America/Los_Angeles", info)

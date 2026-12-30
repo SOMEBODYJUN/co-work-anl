@@ -9,7 +9,9 @@ import re
 import shutil
 import subprocess
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registry import RegistryError, atomic_json
+from workstation import Problem, check_private_output, no_links
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,7 +23,7 @@ def query_argv(provider, remote=None):
         'colab':['colab','usage'],
     }
     if provider == 'drive':
-        if not remote or not re.fullmatch(r'[A-Za-z0-9_-]+:', remote):
+        if not remote or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_-]*:', remote):
             raise RegistryError('Use an existing rclone remote name such as drive:')
         return ['rclone','about',remote,'--json']
     if provider not in commands:
@@ -30,6 +32,8 @@ def query_argv(provider, remote=None):
 
 
 def refresh(provider, output, remote=None):
+    no_links(output.absolute())
+    check_private_output(output)
     argv = query_argv(provider, remote)
     executable = shutil.which(argv[0])
     if not executable:
@@ -62,7 +66,7 @@ def main(argv=None):
         else:
             result={'argv':query_argv(args.provider,args.remote),'output':str(output),'note':'Add --refresh to run this one-off read-only query. No timer or background polling is created.'}
         print(json.dumps(result,ensure_ascii=False,indent=2));return 0
-    except (RegistryError,OSError,subprocess.TimeoutExpired) as exc:
+    except (Problem,ValueError,OSError,subprocess.TimeoutExpired,RecursionError) as exc:
         print(json.dumps({'error':str(exc)},ensure_ascii=False),file=sys.stderr);return 2
 
 if __name__=='__main__':

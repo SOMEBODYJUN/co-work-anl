@@ -2,7 +2,7 @@
 import importlib.util
 import io
 import json
-import tempfile
+from pp_test_paths import private_temp
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -15,7 +15,7 @@ SPEC.loader.exec_module(wf)
 
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        temp = private_temp()
         self.addCleanup(temp.cleanup)
         self.file = Path(temp.name).resolve() / "本地记录.json"
         self.original = "  整理文件。\n仅预览，不删除！  "
@@ -105,6 +105,21 @@ class WorkflowTests(unittest.TestCase):
         data["records"][0]["evidence"] = " "
         self.file.write_text(json.dumps(data), encoding="utf-8")
         self.call("verify", code=2)
+
+    def test_one_word_correction_cannot_be_overruled_by_an_older_quote(self):
+        self.req("删除")
+        self.call("step", "--title", "演练", "--requires", "R1")
+        self.record()
+        self.assertTrue(self.call("verify")["complete"])
+        self.call("amend", "--text", "不")
+        pending = self.call("verify", code=1)
+        self.assertEqual(pending["unmapped_messages"], ["M2"])
+        self.assertEqual(pending["unresolved"][0]["status"], "needs-review")
+        self.req("不", "M2", "--supersedes", "R1")
+        before = self.file.read_bytes()
+        self.req("删除", "M1", "--supersedes", "R2", code=2)
+        self.assertEqual(self.file.read_bytes(), before)
+        self.assertFalse(self.call("verify", code=1)["complete"])
 
 
 if __name__ == "__main__":

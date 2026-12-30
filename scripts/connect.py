@@ -6,30 +6,48 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registry import RegistryError, atomic_json, locked
+from workstation import Problem, check_private_output, no_links
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def entry(python=None, root=ROOT):
-    return {'command': str(Path(python or sys.executable).resolve()), 'args': [str((root / 'adapters/pp_mcp.py').resolve()), '--root', str(root.resolve())]}
+    return {'command': str(Path(python or sys.executable).absolute()),
+            'args': ['-I', '-X', 'utf8', str((root / 'adapters/pp_mcp.py').resolve()), '--root', str(root.resolve())]}
+
+
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise RegistryError('Duplicate JSON keys in host configuration. Resolve them before merging.')
+    return result
 
 
 def merge(config, server, apply=False):
-    if config.is_symlink():
+    no_links(config.absolute())
+    if config.exists() and not config.is_file():
         raise RegistryError('Config must be a regular file')
-    with locked(config):
+
+    def prepare():
         raw = config.read_text(encoding='utf-8-sig') if config.exists() else ''
-        data = json.loads(raw) if raw.strip() else {}
+        data = json.loads(raw, object_pairs_hook=unique_object) if raw.strip() else {}
         if not isinstance(data, dict) or not isinstance(data.get('mcpServers', {}), dict):
             raise RegistryError('Expected a JSON object with mcpServers')
         servers = data.setdefault('mcpServers', {})
-        existing = servers.get('personal-proxy')
-        if existing is not None and existing != server:
+        exists = 'personal-proxy' in servers
+        if exists and servers['personal-proxy'] != server:
             raise RegistryError('personal-proxy already has a different entry; inspect it before replacing')
         servers['personal-proxy'] = server
-        if apply:
+        if apply and not exists:
             atomic_json(config, data)
         return {'status': 'written' if apply else 'planned', 'config': str(config), 'server_names': sorted(servers), 'entry': server}
+
+    if not apply:
+        return prepare()
+    check_private_output(config)
+    with locked(config):
+        return prepare()
 
 
 def main(argv=None):
@@ -56,7 +74,7 @@ def main(argv=None):
             result = {'mcpServers':{'personal-proxy':server}}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except (ValueError, OSError) as exc:
+    except (Problem, ValueError, OSError, RecursionError) as exc:
         print(json.dumps({'error':str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
 
