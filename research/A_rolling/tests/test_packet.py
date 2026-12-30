@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -434,6 +435,28 @@ class TestPacket(unittest.TestCase):
             actual=k.status(c)["pending_runs"]
         self.assertIn(str(new_run),actual)
         self.assertNotIn(str(run),actual)
+
+    def test_bundle_preserves_recovered_research_relative_paths(self):
+        pilot=self.prepare_pilot("package-base")
+        self.write_artifacts(pilot,{"categories":[{"name":"A","definition":"fixture"}]})
+        with k.connect(self.db,True) as c:
+            k.commit(c,pilot,True)
+            run=self.repo/"freely chosen runs"/"current"
+            k.prepare_round(c,run)
+        archive=self.work/"standalone.zip"
+        result=subprocess.run([sys.executable,str(ROOT/"delivery/build_production_package.py"),
+            "--database",str(self.db),"--workspace",str(self.repo),"--out",str(archive),
+            "--name","Portable"],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        with zipfile.ZipFile(archive) as z:
+            self.assertIn("Portable/freely chosen runs/current/input/thread.md",z.namelist())
+            z.extractall(self.work/"fresh location")
+        root=self.work/"fresh location/Portable"
+        db=root/"research/A_rolling/state/knowledge.sqlite"
+        result=subprocess.run([sys.executable,str(root/"research/A_rolling/knowledge.py"),
+            "--db",str(db),"status"],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn(str(root/"freely chosen runs/current"),json.loads(result.stdout)["pending_runs"])
 
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()

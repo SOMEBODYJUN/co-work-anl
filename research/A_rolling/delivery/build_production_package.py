@@ -58,6 +58,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--name", default="Research_Run")
     p.add_argument("--database", type=Path, default=MODULE / "state/knowledge.sqlite")
+    p.add_argument("--workspace", type=Path, help="Source workspace for preserving unfinished relative paths")
     p.add_argument("--quant", type=Path, help="Completed standalone quantitative study directory")
     args = p.parse_args()
     destination = args.out.resolve()
@@ -65,13 +66,21 @@ def main():
     if destination.exists():
         raise SystemExit("Choose an unused output path")
     db = args.database.resolve()
+    workspace = args.workspace.resolve() if args.workspace else next(
+        (p for p in db.parents if (p / "RUN_A.md").is_file()), REPO)
     with k.connect(db) as c:
         status = k.status(c)
         assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     mapping = [(REPO / name, Path(name)) for name in RUNTIME_FILES]
     mapping.append((db, Path("research/A_rolling/state/knowledge.sqlite")))
+    pending_targets = []
     for folder_name in pending_runs(db, status["last_round"]):
         folder = Path(folder_name)
+        try:
+            target_folder = folder.relative_to(workspace)
+        except ValueError:
+            raise SystemExit("Prepared run lies outside the source workspace; specify its containing --workspace")
+        pending_targets.append(target_folder)
         for source in sorted(folder.rglob("*")):
             if not source.is_file():
                 continue
@@ -83,7 +92,7 @@ def main():
             if relative.parts[0] in {"input", "drafts", "reports"} or source.name in {
                 "input.json", "research.md", "research.first.md", "review.md", "review.first.md",
                 "decision.json", "research.checkpoint.json", "dispatch.jsonl", "main_review.md"}:
-                mapping.append((source, Path("research/A_rolling/state/rounds") / folder.name / relative))
+                mapping.append((source, target_folder / relative))
     if args.quant:
         quant = args.quant.resolve()
         if not quant.is_dir():
@@ -101,6 +110,9 @@ def main():
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, path)
             assert sha(path) == versions[str(target)]
+        with k.connect(root / "research/A_rolling/state/knowledge.sqlite") as c:
+            for relative in pending_targets:
+                k.register_prepared(c, root / relative)
         entry = ENTRY + ("\n本次量化成果位于quant_package/，按其中的复算说明运行。\n" if args.quant else "")
         (root / "START_HERE.md").write_text(entry, encoding="utf-8")
         (root / "AGENTS.md").write_text(AGENTS, encoding="utf-8")
