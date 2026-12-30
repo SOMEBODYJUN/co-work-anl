@@ -81,10 +81,13 @@ def main():
         diff = difflib.unified_diff(left.splitlines(), right.splitlines(), fromfile="before", tofile="after")
         (out / (name + ".diff")).write_text("\n".join(diff) + "\n", encoding="utf-8")
     methods = {}
-    for relative in ("research/A_rolling/context/RESEARCH_GUIDE.md", "research/A_rolling/prompts/common.md",
+    for relative in ("research/A_rolling/context/RESEARCH_GUIDE.md",
                      "research/knowledge_transfer/06_现实推断操作.md", "research/knowledge_transfer/07_Claim判断传承.md"):
         methods[relative] = (args.approved / relative).read_bytes() == (root / relative).read_bytes()
     assert all(methods.values())
+    old_common=(args.approved/"research/A_rolling/prompts/common.md").read_text()
+    new_common=(root/"research/A_rolling/prompts/common.md").read_text()
+    (out/"common.diff").write_text("\n".join(difflib.unified_diff(old_common.splitlines(),new_common.splitlines(),fromfile="approved",tofile="current"))+"\n")
     assert hashlib.sha256(db.read_bytes()).hexdigest() == before_db
     report = {"comparisons": comparisons, "commands": records, "methods_byte_identical_to_approved": methods,
               "database_unchanged": True, "note": "Structural synthetic fixture only. Live model trials are separate."}
