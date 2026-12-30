@@ -702,6 +702,21 @@ def validate_research_checkpoint_prefix(folder):
             "Research checkpoint prefix was overwritten; stop and diagnose before Review/commit")
     return {"checked": True, "prefix_bytes": size, "prefix_sha256": actual}
 
+def finish_research(folder):
+    """Translate a completed artifact into the durable handoff state."""
+    folder=Path(folder)
+    path=folder/"research.md"
+    validate_research_checkpoint_prefix(folder)
+    text=path.read_text(encoding="utf-8")
+    clean=re.sub(r"(?m)^<!-- research-(?:in-progress|complete) -->[ \t]*\n?","",text).rstrip()
+    checkpoint=load(folder/"research.checkpoint.json") if (folder/"research.checkpoint.json").is_file() else {}
+    prefix_bytes=int(checkpoint.get("prefix_bytes",0))
+    require(clean.encode("utf-8")[prefix_bytes:].strip(),"Research body is empty; complete the research artifact before handoff")
+    text=clean+"\n\n<!-- research-complete -->\n"
+    validate_formal_research_marker(text)
+    path.write_text(text,encoding="utf-8")
+    return {"file":str(path.resolve()),"state":"research_complete"}
+
 def validate_research_immutable_after_review(folder):
     """Reject a Review seat that rewrote the Research artifact after dispatch."""
     manifest_path=Path(folder)/"packets"/"review"/"manifest.json"
@@ -1390,6 +1405,7 @@ def main():
     for name in ("pilot-commit","round-commit"):
         a=s.add_parser(name);a.add_argument("--run",required=True)
     a=s.add_parser("bootstrap-research");a.add_argument("--run",required=True)
+    a=s.add_parser("finish-research");a.add_argument("--run",required=True)
     a=s.add_parser("export");a.add_argument("--out",required=True)
     a=s.add_parser("backup");a.add_argument("--out",required=True)
     a=s.add_parser("packet");a.add_argument("--repo",required=True);a.add_argument("--run",required=True);a.add_argument("--role",choices=["research","review"],required=True);a.add_argument("--stage",choices=["pilot","formal","synthesis","promotion"],required=True);a.add_argument("--out",required=True)
@@ -1398,8 +1414,8 @@ def main():
         p.error("--db is required for this command")
     if a.cmd=="init":return init(a.db,a.repo,a.snapshot)
     if a.cmd=="packet":
-        from packet import build
-        return build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve(),db=Path(a.db).resolve() if a.db else None)
+        from packet import build,delivery
+        return delivery(build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve(),db=Path(a.db).resolve() if a.db else None))
     with connect(a.db,a.cmd in ("pilot-commit","round-commit")) as c:
         result=execute(c,a)
         if a.read_log and a.cmd in {"search","thread","block","legacy","claim","observation","semantic","report","trace","round","categories"}:
@@ -1420,6 +1436,7 @@ def execute(c,a):
     if a.cmd=="prepare-promotion":return prepare_promotion(c,a.out,a.from_seq,a.to_seq)
     if a.cmd=="prepare-round":return prepare_round(c,a.out,a.thread,a.question,a.reports)
     if a.cmd=="bootstrap-research":return bootstrap_research_checkpoint(a.run)
+    if a.cmd=="finish-research":return finish_research(a.run)
     if a.cmd=="thread":
         parts=get_thread(c,a.id)
         return thread_markdown(a.id,parts) if a.format=="markdown" else parts

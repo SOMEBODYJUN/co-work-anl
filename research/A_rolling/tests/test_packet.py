@@ -46,7 +46,7 @@ class TestPacket(unittest.TestCase):
         transfer.mkdir(parents=True)
         for name in ("06_现实推断操作.md", "07_Claim判断传承.md"):
             shutil.copy2(ROOT.parent / "knowledge_transfer" / name, transfer / name)
-        for name in ("packet.py", "knowledge.py", "schema.sql", "DATA_TOOLS.md",
+        for name in ("packet.py", "knowledge.py", "refresh_context.py", "schema.sql", "DATA_TOOLS.md",
                      "cognition_packet.md", "cognition_history_index.md", "cognition_history_map.md"):
             shutil.copy2(ROOT / name, self.module / name)
         source = self.repo / "data/sources"
@@ -95,8 +95,9 @@ class TestPacket(unittest.TestCase):
         return result, (out / "context.md").read_text(encoding="utf-8")
 
     def run_packet_commands(self, context):
-        section = context.split("## Exact tool commands\n", 1)[1].split("## Current run input", 1)[0]
+        section = context.split("## Exact tool commands\n", 1)[1].split("\n\n## ", 1)[0]
         commands = "\n".join(re.findall(r"```sh\n(.*?)\n```", section, flags=re.S))
+        commands += "\nread_ar status"
         result = subprocess.run(["bash", "-e", "-c", commands], cwd=self.work,
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -143,16 +144,14 @@ class TestPacket(unittest.TestCase):
         self.assertNotIn("Synthetic previous handoff", context)
         self.assertNotIn(str(formal / "input/previous/research.md"), context)
         self.assertIn(str(formal / "input/k0_semantic_records.json"), context)
-        self.assertIn("首读判断已锁定后，续派再完整读取", context)
         self.assertIn("input/categories_index.json", context)
         self.assertIn("input/current_claims.json", context)
-        self.assertIn("对照独立判断，决定修订、复用或新增", context)
-        self.assertIn("完整打开 input/categories_index.json", context)
-        self.assertIn("禁止把交付写入", context)
-        self.assertIn("Claim judgment transfer (mandatory shared contract)", context)
-        self.assertIn("把构念清单当成判断", context)
-        self.assertIn("把机制和行动写出来", context)
-        self.assertIn("Reality inference operation (mandatory shared contract)", context)
+        first=Path(packet_result['first_read']['absolute_path']).read_text()
+        for name in ('06_现实推断操作.md','07_Claim判断传承.md'):
+            method=(self.repo/'research/knowledge_transfer'/name).read_text()
+            self.assertEqual(first.count(method),1)
+            self.assertNotIn(method,context)
+        self.assertEqual(context.count('read_ar()'),1)
         self.assertIn("claim_transfer", packet_result)
         self.run_packet_commands(context)
         self.write_artifacts(formal, {
@@ -161,8 +160,6 @@ class TestPacket(unittest.TestCase):
             "handoff": "Synthetic formal handoff",
         })
         _, formal_review_context = self.build(formal, "review", "formal")
-        self.assertLess(formal_review_context.index("先独立通读 input.json"),
-                        formal_review_context.index("input/k0_semantic_records.json"))
         self.assertLess(formal_review_context.index("input/k0_semantic_records.json"),
                         formal_review_context.index("Research artifact to inspect after independent reading"))
         with k.connect(self.db, True) as connection:
@@ -175,8 +172,7 @@ class TestPacket(unittest.TestCase):
         self.assertIn("Synthesis prompt overlay", context)
         self.assertIn("Synthetic comparison only", context)
         self.assertIn(str(synthesis / "input/reports/001.md"), context)
-        self.assertIn('没有待通读的新文章或K0基线',context)
-        self.assertIn('read_ar report',context)
+        self.assertNotIn('first_read.md',context)
         self.run_packet_commands(context)
         self.write_artifacts(synthesis, {"handoff": "Synthetic synthesis only"})
         _, review_context = self.build(synthesis, "review", "synthesis")
@@ -202,7 +198,7 @@ class TestPacket(unittest.TestCase):
                 self.assertNotIn(secret,first)
             self.assertIn(str(run/"input/thread.md"),first)
             self.assertIn(str(run/(role+".first.md")),first)
-            original_lookup=first.split("## 本席实际查询入口",1)[1]
+            original_lookup=first.split("## Exact tool commands",1)[1]
             self.assertNotIn("read_ar report",original_lookup)
             self.assertNotIn("read_ar categories",original_lookup)
             self.assertNotIn("EARLIER_OPINION",full)
@@ -228,7 +224,6 @@ class TestPacket(unittest.TestCase):
         self.assertEqual(manifest_one, (run / "packets/research/manifest.json").read_bytes())
         self.assertEqual(before, hashlib.sha256(self.db.read_bytes()).hexdigest())
         self.assertEqual(len([r for r in one["cognition_sources"] if r["layer"] == "archive"]), 14)
-        self.assertLess(len((self.module / "context/RESEARCH_GUIDE.md").read_text()), 6000)
         for record in one["cognition_sources"]:
             if record["layer"] == "archive":
                 self.assertFalse(record["inline"])
@@ -322,7 +317,7 @@ class TestPacket(unittest.TestCase):
         inputs["base"] = 0
         k.save(run / "input.json", inputs)
         (run / "research.md").write_text("# checkpoint\n<!-- research-in-progress -->\n")
-        with self.assertRaisesRegex(ValueError, "still marked in-progress"):
+        with self.assertRaisesRegex(ValueError, "in-progress"):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())
 
@@ -335,7 +330,7 @@ class TestPacket(unittest.TestCase):
         (run / "research.md").write_text(
             "# checkpoint\n<!-- research-in-progress -->\nbody\n<!-- research-complete -->\n",
             encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "still marked in-progress"):
+        with self.assertRaisesRegex(ValueError, "in-progress"):
             self.build(run, "review", "formal")
         self.assertFalse((run / "packets/review").exists())
 
@@ -375,31 +370,50 @@ class TestPacket(unittest.TestCase):
         result,_=self.build(run,'review','formal')
         self.assertEqual(result['phase'],'formal')
 
-    def test_transfer_context_accepts_fullwidth_colon_and_quoted_keys(self):
-        run = self.prepare_pilot("formal-transfer-fullwidth-quoted")
-        inputs = k.load(run / "input.json")
-        inputs["kind"] = "article"
-        inputs["base"] = 0
-        k.save(run / "input.json", inputs)
-        six = self.repo / "research/knowledge_transfer/06_现实推断操作.md"
-        seven = self.repo / "research/knowledge_transfer/07_Claim判断传承.md"
-        import hashlib
-        receipt = (
-            "claim_transfer_context：[{\"path\":\"research/knowledge_transfer/06_现实推断操作.md\","
-            f"\"sha256\":\"{hashlib.sha256(six.read_bytes()).hexdigest()}\",\"full_text_passed\":true}},"
-            "{\"path\":\"research/knowledge_transfer/07_Claim判断传承.md\","
-            f"\"sha256\":\"{hashlib.sha256(seven.read_bytes()).hexdigest()}\",\"full_text_passed\":true}}]"
-        )
-        (run / "research.md").write_text("# checkpoint\nBody\n" + receipt + "\n<!-- research-complete -->\n", encoding="utf-8")
-        self.assertEqual(packet.validate_transfer_context(run / "research.md", self.repo), {"files": 2})
+    def test_finish_research_owns_completion_state_and_is_idempotent(self):
+        run=self.prepare_pilot("finish-research")
+        inputs=k.load(run/"input.json");inputs.update(kind="article",base=0,seq=1)
+        k.save(run/"input.json",inputs)
+        k.bootstrap_research_checkpoint(run)
+        with self.assertRaisesRegex(ValueError,"empty"):
+            k.finish_research(run)
+        with (run/"research.md").open("a") as f:
+            f.write("\nReal fixture body; no reading declaration.\n")
+        self.assertEqual(k.finish_research(run)["state"],"research_complete")
+        before=(run/"research.md").read_bytes()
+        k.finish_research(run)
+        self.assertEqual(before,(run/"research.md").read_bytes())
+        result,_=self.build(run,"review","formal")
+        self.assertEqual(result["phase"],"formal")
 
-    def test_receipts_distinguish_unknown_from_reading(self):
-        run = self.prepare_pilot("missing-transfer")
-        path = run/"research.md"
-        path.write_text("No receipt")
-        self.assertEqual(packet.validate_transfer_context(path,self.repo)["receipt"],"unrecorded")
-        path.write_text("claim_transfer_context: []")
-        self.assertEqual(packet.validate_transfer_context(path,self.repo)["files"],0)
+    def test_refresh_modes_separate_methods_from_dynamic_state(self):
+        outputs={}
+        for mode in ("startup","periodic"):
+            path=self.repo/(mode+".json")
+            result=subprocess.run([sys.executable,str(self.module/"refresh_context.py"),
+                "--db",str(self.db),"--mode",mode,"--out",str(path)],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            outputs[mode]=path.with_suffix(".md").read_text()
+            self.assertEqual(k.load(path)["mode"],mode)
+        for name in ("06_现实推断操作.md","07_Claim判断传承.md"):
+            text=(self.repo/"research/knowledge_transfer"/name).read_text()
+            self.assertEqual(outputs["startup"].count(text),1)
+            self.assertNotIn(text,outputs["periodic"])
+        self.assertIn("LEG-FIXTURE",outputs["startup"])
+        self.assertIn("LEG-FIXTURE",outputs["periodic"])
+        self.assertNotIn("sha256",outputs["startup"])
+        self.assertNotIn("Review：独立深化",outputs["startup"])
+        self.assertLess(len(outputs["periodic"]),len(outputs["startup"]))
+
+    def test_model_facing_delivery_is_entry_points_only(self):
+        run=self.prepare_pilot("small-stdout")
+        manifest,_=self.build(run)
+        brief=packet.delivery(manifest)
+        self.assertTrue(Path(brief["packet"]).is_file())
+        self.assertTrue(Path(brief["manifest"]).is_file())
+        self.assertNotIn("cognition_sources",brief)
+        self.assertNotIn("run_files",brief)
+        self.assertNotIn("sha256",json.dumps(brief))
 
     def test_archival_integrity_and_missing_database_fail_before_dispatch(self):
         run = self.prepare_pilot()

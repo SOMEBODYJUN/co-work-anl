@@ -1,0 +1,188 @@
+{
+  "comparisons": {
+    "startup": {
+      "before": {
+        "chars": 62753,
+        "lines": 1557,
+        "bytes": 127461
+      },
+      "after": {
+        "chars": 18320,
+        "lines": 477,
+        "bytes": 45192
+      }
+    },
+    "periodic": {
+      "before": {
+        "chars": 21434,
+        "lines": 660,
+        "bytes": 35396
+      },
+      "after": {
+        "chars": 4736,
+        "lines": 161,
+        "bytes": 7270
+      }
+    },
+    "research_first_read": {
+      "before": {
+        "chars": 18609,
+        "lines": 389,
+        "bytes": 47184
+      },
+      "after": {
+        "chars": 14475,
+        "lines": 333,
+        "bytes": 38273
+      }
+    },
+    "research_context": {
+      "before": {
+        "chars": 11636,
+        "lines": 196,
+        "bytes": 13852
+      },
+      "after": {
+        "chars": 2830,
+        "lines": 58,
+        "bytes": 3808
+      }
+    },
+    "review_first_read": {
+      "before": {
+        "chars": 19310,
+        "lines": 390,
+        "bytes": 48201
+      },
+      "after": {
+        "chars": 14469,
+        "lines": 333,
+        "bytes": 38267
+      }
+    },
+    "review_context": {
+      "before": {
+        "chars": 12004,
+        "lines": 210,
+        "bytes": 14364
+      },
+      "after": {
+        "chars": 2712,
+        "lines": 52,
+        "bytes": 3806
+      }
+    }
+  },
+  "commands": [
+    {
+      "label": "startup",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/refresh_context.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "--mode",
+        "startup",
+        "--out",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/startup.json"
+      ],
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "periodic",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/refresh_context.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "--mode",
+        "periodic",
+        "--out",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/periodic.json"
+      ],
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "prepare",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "prepare-round",
+        "--out",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue"
+      ],
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "research",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "packet",
+        "--repo",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01",
+        "--run",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue",
+        "--role",
+        "research",
+        "--stage",
+        "formal",
+        "--out",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue/packets/research"
+      ],
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "finish",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "finish-research",
+        "--run",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue"
+      ],
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "review",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/knowledge.py",
+        "--db",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/knowledge.sqlite",
+        "packet",
+        "--repo",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01",
+        "--run",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue",
+        "--role",
+        "review",
+        "--stage",
+        "formal",
+        "--out",
+        "/workspace/scratch/a830e1757ff6/a_iteration_20261229/structure_iteration01/research/A_rolling/state/bench_queue/packets/review"
+      ],
+      "exit": 0,
+      "expected": 0
+    }
+  ],
+  "methods_byte_identical_to_approved": {
+    "research/A_rolling/context/RESEARCH_GUIDE.md": true,
+    "research/A_rolling/prompts/common.md": true,
+    "research/knowledge_transfer/06_现实推断操作.md": true,
+    "research/knowledge_transfer/07_Claim判断传承.md": true
+  },
+  "database_unchanged": true,
+  "note": "Structural synthetic fixture only. Live model trials are separate."
+}
