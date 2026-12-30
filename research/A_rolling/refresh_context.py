@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--mode", choices=("startup", "periodic", "resume"))
-    parser.add_argument("--reason", default="startup", help="Compatibility label; prefer --mode")
+    parser.add_argument("--reason", help="Optional compatibility label; defaults to the effective mode")
     parser.add_argument("--since", type=int, help="Show revisions after this committed round")
     args = parser.parse_args()
     mode = args.mode or ("periodic" if args.reason in {"periodic", "periodic_10_article_refresh"} else
@@ -56,7 +56,7 @@ def main():
     out = args.out or db.parent / "refreshes" / f"K{latest:06d}_{now:%Y%m%dT%H%M%S%fZ}_{mode}.json"
     out = out if out.is_absolute() else ROOT / out
     reader = out.with_suffix(".md")
-    metadata = {"schema": 3, "mode": mode, "reason": args.reason, "last_round": latest,
+    metadata = {"schema": 3, "mode": mode, "reason": args.reason or mode, "last_round": latest,
                 "production_db": str(db), "status": status, "since": since,
                 "pending_runs": pending_runs(db, latest), "current_index": claims,
                 "current_categories": categories, "revisions": recent,

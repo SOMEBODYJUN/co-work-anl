@@ -406,6 +406,22 @@ class TestPacket(unittest.TestCase):
         self.assertNotIn("Review：独立深化",outputs["startup"])
         self.assertLess(len(outputs["periodic"]),len(outputs["startup"]))
 
+    def test_refresh_reason_defaults_to_effective_mode_and_preserves_explicit_label(self):
+        cases = [([], "startup", "startup"),
+                 (["--mode", "periodic"], "periodic", "periodic"),
+                 (["--mode", "resume"], "resume", "resume"),
+                 (["--reason", "periodic_10_article_refresh"], "periodic", "periodic_10_article_refresh"),
+                 (["--mode", "resume", "--reason", "host_recovery"], "resume", "host_recovery")]
+        for index, (arguments, mode, reason) in enumerate(cases):
+            with self.subTest(arguments=arguments):
+                path=self.repo/f"reason-{index}.json"
+                result=subprocess.run([sys.executable,str(self.module/"refresh_context.py"),
+                    "--db",str(self.db),"--out",str(path),*arguments],capture_output=True,text=True)
+                self.assertEqual(result.returncode,0,result.stderr)
+                metadata=k.load(path)
+                self.assertEqual(metadata["mode"],mode)
+                self.assertEqual(metadata["reason"],reason)
+
     def test_model_facing_delivery_is_entry_points_only(self):
         run=self.prepare_pilot("small-stdout")
         manifest,_=self.build(run)
