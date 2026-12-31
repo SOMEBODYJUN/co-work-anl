@@ -1,0 +1,10 @@
+mod end_to_end;
+mod install_plan;
+mod manifest;
+mod migration_v5;
+mod paths;
+mod project_summary;
+mod service;
+mod source_resolver;
+mod store_crud;
+mod zip_io;

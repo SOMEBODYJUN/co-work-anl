@@ -1,0 +1,64 @@
+name: Workstation native desktop
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - .github/workflows/native.yml
+      - native/HarnessKit/**
+      - native/package.py
+      - native/windows-smoke.cjs
+      - native/windows-smoke.ps1
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/work/ai-workstation'
+    runs-on: windows-2025
+    timeout-minutes: 48
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: native/HarnessKit
+      - name: Build the embedded React application
+        working-directory: native/HarnessKit
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          npm run build
+      - name: Build and test the portable Tauri app
+        working-directory: native/HarnessKit
+        run: |
+          cargo build --locked --release --package hk-desktop --features custom-protocol
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cargo test --locked --release --package hk-desktop --features custom-protocol
+      - name: Package desktop with third-party notices
+        run: python native/package.py hk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-windows
+          path: native/out/HarnessKit-*.zip
+          if-no-files-found: error
+      - name: Open original Gopeed from the assembled desktop
+        run: ./native/windows-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-windows-smoke
+          path: native/smoke/*.png
+          if-no-files-found: warn

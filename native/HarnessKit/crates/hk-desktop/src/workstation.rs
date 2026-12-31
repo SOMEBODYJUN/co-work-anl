@@ -1,0 +1,118 @@
+// Modified for the Windows workstation edition. See NOTICE.md.
+// Windows launcher for the local workstation edition. The webview sends only a
+// fixed ID and verb. It never supplies an executable, script, URL or arguments.
+use serde::{Deserialize, Serialize};
+use std::{collections::BTreeMap, path::{Path,PathBuf}, fs};
+
+#[derive(Clone,Debug,Deserialize,Serialize,Default)]
+pub struct Installed {
+    path: String,
+    #[serde(default)] version: String,
+    #[serde(skip_deserializing)] ready: bool
+}
+type Inventory=BTreeMap<String,Installed>;
+const STATIONS:&[&str]=&["monica","bookkeeping","trendradar","ocr","pygwalker","art"];
+
+fn expected(id:&str)->Option<&'static str>{
+    Some(match id {
+        "gopeed"=>"gopeed.exe", "localsend"=>"localsend_app.exe", "syncclipboard"=>"SyncClipboard.exe",
+        "everything"=>"Everything.exe", "es"=>"es.exe", "obsidian"=>"Obsidian.exe",
+        "ripgrep"=>"rg.exe", "rclone"=>"rclone.exe", "station"=>"launch.ps1",
+        _=>return None,
+    })
+}
+fn valid_id(id:&str,value:&str)->bool {
+    if id=="hermes" {
+        return value.strip_prefix(r"shell:AppsFolder\NousResearch.HermesBundled_")
+            .and_then(|s|s.strip_suffix("!HermesBundled"))
+            .is_some_and(|issuer|issuer.len()==13 && issuer.bytes().all(|c|c.is_ascii_alphanumeric()));
+    }
+    let Some(name)=expected(id) else{return false};
+    let path=Path::new(value);
+    if !path.is_absolute() || value.starts_with(r"\\") || value.contains(['\n','\r','\0']) ||
+        !path.file_name().is_some_and(|s|s.to_string_lossy().eq_ignore_ascii_case(name)) ||
+        !path.is_file() {return false}
+    if id=="station" && !path.parent().and_then(Path::file_name)
+        .is_some_and(|s|s.to_string_lossy().eq_ignore_ascii_case("scripts")){return false}
+    true
+}
+
+#[tauri::command]
+pub async fn tool_inventory()->Result<Inventory,String> {
+    let root=dirs::data_local_dir().ok_or("未找到本机应用数据目录")?;
+    let file=root.join("PersonalProxy").join("launch.json");
+    if !file.exists(){return Ok(Inventory::new())}
+    let data=fs::read_to_string(file).map_err(|e|e.to_string())?;
+    let mut items:Inventory=serde_json::from_str(data.trim_start_matches('\u{feff}')).map_err(|e|e.to_string())?;
+    items.retain(|id,_|id=="hermes"||expected(id).is_some());
+    for (id,item) in &mut items {item.ready=valid_id(id,&item.path);}
+    Ok(items)
+}
+
+#[tauri::command]
+pub async fn launch_tool(id:String, action:String)->Result<String,String> {
+    let station=STATIONS.contains(&id.as_str());
+    if id=="station" || (action!="open" && !(station && action=="stop")) {
+        return Err("不支持此操作".into())
+    }
+    let inventory=tool_inventory().await?;
+    let lookup=if station{"station"}else{&id};
+    let entry=inventory.get(lookup).filter(|item|item.ready).ok_or("请先通过装配入口检查安装位置")?;
+    let target=entry.path.clone();
+    tauri::async_runtime::spawn_blocking(move||run(&id,&target,&action,station))
+        .await.map_err(|e|e.to_string())?
+}
+fn run(id:&str,target:&str,action:&str,station:bool)->Result<String,String> {
+    let system=PathBuf::from(std::env::var_os("SystemRoot").ok_or("未找到 Windows 目录")?);
+    if station {
+        let mut cmd=hk_core::command(system.join(r"System32\WindowsPowerShell\v1.0\powershell.exe"));
+        cmd.args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",target,"-Id",id,"-Action",action]);
+        let status=cmd.status().map_err(|e|e.to_string())?;
+        if !status.success(){return Err(format!("工作站操作失败，请检查装配结果（{}）",status))}
+        return Ok(String::new())
+    }
+    if ["rclone","es","ripgrep"].contains(&id) {
+        let arg=match id{"rclone"=>"help","es"=>"-help",_=>"--help"};
+        let out=hk_core::command(target).arg(arg).output().map_err(|e|e.to_string())?;
+        let data=if out.stdout.is_empty(){out.stderr}else{out.stdout};
+        if data.is_empty(){return Err("程序没有返回命令帮助".into())}
+        return Ok(String::from_utf8_lossy(&data).chars().take(80000).collect())
+    }
+    if id=="hermes" {
+        hk_core::command(system.join("explorer.exe")).arg(target).spawn().map_err(|e|e.to_string())?;
+    } else {
+        let mut cmd=hk_core::command(target);
+        if let Some(dir)=Path::new(target).parent(){cmd.current_dir(dir);}
+        cmd.spawn().map_err(|e|e.to_string())?;
+    }
+    Ok(String::new())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ids_and_resolved_executables_must_match(){
+        let tmp=tempfile::tempdir().unwrap();
+        let path=tmp.path().join("测试 入口").join("Gopeed.exe");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path,b"").unwrap();
+        let path=path.to_str().unwrap();
+        assert!(valid_id("gopeed",path));assert!(!valid_id("syncclipboard",path));
+        assert!(!valid_id("other",path));assert!(!valid_id("station",path));
+        assert!(!valid_id("gopeed","gopeed.exe"));
+        assert!(!valid_id("hermes","shell:AppsFolder\\not-a-hermes-app"));
+        assert!(valid_id("hermes",r"shell:AppsFolder\NousResearch.HermesBundled_abcdefghijklm!HermesBundled"));
+    }
+    #[cfg(windows)]
+    #[test]
+    fn windows_can_spawn_and_get_output_with_spaces(){
+        let tmp=tempfile::tempdir().unwrap();
+        let path=tmp.path().join("外部 入口").join("rg.exe");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join(r"System32\where.exe"),&path).unwrap();
+        let path=path.to_str().unwrap();
+        assert!(valid_id("ripgrep",path));
+        assert!(!run("ripgrep",path,"open",false).unwrap().is_empty());
+    }
+}
