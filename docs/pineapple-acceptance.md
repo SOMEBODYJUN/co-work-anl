@@ -39,3 +39,4 @@
 - 从 `ea98f9c` 续做独立桌宠。复查 10 张参考照片和 48 帧，深浅底合成未见明显彩边，足底 y=476–478。独立目录按锁定上游和本库补丁重建，资源检测、前端 28 项测试、类型检查、lint 和生产构建通过。
 - [运行 52961037819](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52961037819) 安装后确认 2 个配置文件和单进程，但 WebView2 没有收到调试参数。按[微软文档](https://learn.microsoft.com/microsoft-edge/webview2/concepts/security)修正一次性测试机上管理员进程忽略用户级选项的问题，仅为桌宠启动设置临时选项，退出步骤前移除。安装包和用户配置不变。另增保存行为偏好后的合成接口和模型保留检查。
 - 下一步查看此提交的 Windows 运行及已安装窗口截图。尚无用户 Windows 执行连接，未在用户电脑上安装。
+- [运行 52962479383](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962479383) 确认 WebView2 158 在 Windows 会话 2 收到测试参数，连接成功，启动时只暴露一个 Tauri 页面。改按桌宠、右键聊天、齿轮设置的实际顺序附加窗口，逐步采图，并核对加载的模型与地址。

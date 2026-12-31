@@ -6,38 +6,52 @@ import { chromium } from "playwright-core";
 
 assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
-// connectOverCDP fails immediately on ECONNREFUSED. Wait for all three actual
-// pages, including the two hidden windows, before Playwright attaches.
+// An initially hidden WebView may not navigate until the user opens its window.
 const endpoint = "http://127.0.0.1:9222";
-async function waitForWebViews() {
+function windowLabel(url) {
+  const parsed = URL.parse(url);
+  if (parsed?.hostname !== "tauri.localhost") return;
+  return parsed.searchParams.get("window") || "pet";
+}
+async function waitForWebView() {
   const deadline = Date.now() + 30000;
   let status;
   while (Date.now() < deadline) {
     try {
       const response = await fetch(endpoint + "/json/list", { signal: AbortSignal.timeout(1500) });
       const targets = await response.json();
-      const app = targets.filter(t => t.type === "page" && /^https?:\/\/tauri\.localhost\//.test(t.url));
-      if (app.length >= 3) return;
-      status = `Found ${app.length} Tauri windows`;
+      status = targets.map(t => [t.type, windowLabel(t.url) ?? "other"].join("/")).join(", ");
+      if (targets.some(t => windowLabel(t.url))) {
+        console.log("Initial WebView targets:", status);
+        return;
+      }
     } catch (error) {
       status = error.cause?.code ?? error.message;
     }
     await delay(300);
   }
-  throw new Error("WebView2 did not expose all three app pages within 30 s. " + status);
+  throw new Error("WebView2 did not expose a Tauri page within 30 s. " + status);
 }
-await waitForWebViews();
+await waitForWebView();
 const browser = await chromium.connectOverCDP(endpoint, { timeout: 15000 });
 try {
-  const windows = {};
-  for (const page of browser.contexts().flatMap(context => context.pages())) {
-    const url = new URL(page.url());
-    if (url.hostname !== "tauri.localhost") continue;
-    windows[url.searchParams.get("window") || "pet"] = page;
-    page.setDefaultTimeout(18000);
+  async function appWindow(label) {
+    const deadline = Date.now() + 18000;
+    while (Date.now() < deadline) {
+      const pages = browser.contexts().flatMap(context => context.pages());
+      const page = pages.find(p => windowLabel(p.url()) === label);
+      if (page) {
+        page.setDefaultTimeout(18000);
+        await page.waitForFunction(label =>
+          window.__TAURI_INTERNALS__?.metadata.currentWindow.label === label, label);
+        console.log("Connected to", label);
+        return page;
+      }
+      await delay(100);
+    }
+    throw new Error("WebView missing after opening " + label);
   }
-  const { pet, chat, settings } = windows;
-  assert.ok(pet && chat && settings, "All three Tauri windows must be loaded");
+  const pet = await appWindow("pet");
   const surface = pet.locator(".pet-window");
   const sprite = state => pet.locator('.pet-sprite[data-state="' + state + '"]');
   const capture = async state => {
@@ -71,12 +85,17 @@ try {
   await sprite("sitting").waitFor();
 
   await surface.click({ button: "right" });
+  const chat = await appWindow("chat");
   await visible(chat, "chat", true);
   await chat.locator(".chat-window textarea").waitFor();
   assert.equal(await chat.locator(".dialog-titlebar strong").innerText(), "菠萝之王");
   await chat.screenshot({ path: "captures/chat.png" });
   await chat.locator('[title="设置"]').click();
+  const settings = await appWindow("settings");
   await visible(settings, "settings", true);
+  assert.equal(await settings.getByLabel("Base URL").inputValue(), "https://example.invalid/v1");
+  assert.equal(await settings.getByLabel("Model").inputValue(), "pineapple-ci");
+  await settings.screenshot({ path: "captures/settings.png" });
   await settings.locator('input[type="range"][max="1"]').press("End");
   await settings.locator(".settings-actions .primary-button").click();
   await settings.getByText("设置已保存").waitFor();
