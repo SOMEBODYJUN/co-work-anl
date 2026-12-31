@@ -40,3 +40,19 @@
 - [运行 52961037819](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52961037819) 安装后确认 2 个配置文件和单进程，但 WebView2 没有收到调试参数。按[微软文档](https://learn.microsoft.com/microsoft-edge/webview2/concepts/security)修正一次性测试机上管理员进程忽略用户级选项的问题，仅为桌宠启动设置临时选项，退出步骤前移除。安装包和用户配置不变。另增保存行为偏好后的合成接口和模型保留检查。
 - 下一步查看此提交的 Windows 运行及已安装窗口截图。尚无用户 Windows 执行连接，未在用户电脑上安装。
 - [运行 52962479383](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962479383) 确认 WebView2 158 在 Windows 会话 2 收到测试参数，连接成功，启动时只暴露一个 Tauri 页面。改按桌宠、右键聊天、齿轮设置的实际顺序附加窗口，逐步采图，并核对加载的模型与地址。
+
+### 菠萝之王 · 已安装 Windows 界面核验
+
+- [959dc08c5 的 Windows 运行 52962943595](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962943595) 成功。复用已核验的同一 0.1.2 安装包，在临时机新装，核对 2 份配置、卸载项和唯一进程。WebView2 实测透明背景、无边框、行走、睡眠、长按开心、坐姿、轻抚、右键聊天、设置保存和短叫。核对模型与接口原值留存。[8 张安装后窗口截图](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962943595/artifacts/18328468093) 已下载逐张复看。旧名样本升级证据仍见 52959625915。
+- 单独在 Chromium 158 上用模拟窗口接口播放生产前端，向右行走 3 圈，00–07 顺序完整，实测平均约 12 帧/秒。07→00 后腿深浅交替，按默认 256 像素看没有整身跳位，保留原始 8 帧。
+- 新增面向解压目录的更新入口和中文说明，继续在一次性 Windows 上复验中文带空格目录、模拟下载标记及无凭据的聊天错误恢复。用户 Windows 和个人模型仍未连接。
+
+### 菠萝之王 · 一键更新与流式聊天回归
+
+- [d9f7c29fd 的 Windows 验收 52963503310](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52963503310) 成功。将打包内容放入含空格的中文目录，为更新脚本添加下载区域标记 ZoneId=3，从 `pineapple-update.cmd` 启动 Windows PowerShell 5.1。验证脚本摘要后仅解除该文件的下载标记，新装、2 个配置文件、唯一进程、六动作、右键聊天和设置保存通过。[8 张截图](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52963503310/artifacts/18327889259)。已下载并解压核对安装包、更新器哈希、许可证、说明和 UTF-8 BOM。说明改用“指定仓库”，后续说明变更自动同步打包。
+- 已安装程序向合成接口配置发送测试文字，Windows 凭据不存在，原生后端在联网前返回缺少密钥，前端显示错误并可清空恢复。独立 Chromium 生产前端结合模拟 Tauri 事件验证中文分段回复、停止、丢弃迟到片段、下一轮排除未完成回答及清空。另在隔离 Rust 工程中直接引用锁定配方产出的 `stream.rs` 和 `error.rs`，依赖版本与校验值均来自原 Cargo.lock，3 项原生测试及其离线复测全部通过，覆盖 UTF-8 逐字节重组、异常响应和取消请求。未向个人模型发送请求。
+- 用户 Windows 尚未连接。下一步在用户账户下退出旧桌宠，完整解压[指定成功构建](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation)的 `pineapple-king-windows-x64.zip`，双击 `pineapple-update.cmd`。按[本机验收说明](pineapple-windows.md)核对旧程序卸载、配置保留、单进程、透明拖动和个人服务。
+
+### 0.1.2 最终交付
+
+[Windows 运行 52964162276](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52964162276) 已通过。修正了慢启动时测试参数在聊天和设置窗口加载前提前清理的问题，清理仍在临时机的 finally 中执行。用户安装器保持原摘要。已下载[一键更新 ZIP](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52964162276/artifacts/18329147089)，核对 6 个文件，压缩包为 13,099,909 字节，SHA-256 为 `c4c7ef3ae6bceee77ff5164f16745c72d2fb346c5c79e4ba904b706fb3571ac6`。[安装后 8 张截图](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52964162276/artifacts/18328309793)。仍须连接用户 Windows，在原账户执行解压后的 `pineapple-update.cmd`，验收原配置、流式服务和桌面拖动。
