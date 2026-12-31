@@ -30,7 +30,7 @@ try {
   const visible = (page, label, expected) => page.waitForFunction(
     async ([label, expected]) =>
       await window.__TAURI_INTERNALS__.invoke("plugin:window|is_visible", { label }) === expected,
-    [label, expected],
+    [label, expected], { polling: 100 },
   );
   await visible(pet, "pet", true);
   const decorated = await pet.evaluate(() =>

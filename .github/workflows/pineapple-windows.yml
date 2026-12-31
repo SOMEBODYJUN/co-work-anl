@@ -9,6 +9,7 @@ on:
       - 'integrations/prepare.py'
       - 'scripts/pineapple-*.ps1'
       - 'scripts/pineapple-smoke.mjs'
+      - 'tests/pineapple-assets.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,8 @@ jobs:
           npm install --global pnpm@10.14.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           rustup show
+      - name: Check 48 PNG alpha channels and ground alignment
+        run: node --test tests/pineapple-assets.test.mjs
       - name: Apply workstation patches and build native NSIS
         run: python -I -X utf8 integrations/prepare.py maodie --dest .state/desktop --build native
       - name: Stage installer, digest and updater

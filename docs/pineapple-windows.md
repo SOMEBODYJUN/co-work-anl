@@ -1,0 +1,39 @@
+# 菠萝之王 · Windows x64 更新
+
+本次更新沿用工作站的流式聊天、系统凭据服务和配置标识 com.maodie.personal-proxy。请在当前 Windows 用户下使用 64 位 PowerShell。先在旧桌宠的托盘菜单点“退出”。若进程仍在，脚本会尝试正常关闭，最多等 60 秒，超时停止安装。
+
+## 安装本分支的构建包
+
+在 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 选择相应提交的成功运行，下载并完整解压 `pineapple-king-windows-x64`。在解压目录下核对安装包的 SHA-256 与该次运行摘要相符，再执行同目录的更新脚本。不要直接双击安装包跨产品名升级，否则可能留下旧卸载项。
+
+```powershell
+Get-FileHash .\*-setup.exe -Algorithm SHA256
+.\pineapple-windows.ps1
+```
+
+脚本检查包名、版本、摘要及当前用户下的安装记录。核实旧版 0.1.1 位于 `%LOCALAPPDATA%\圆头耄耋` 后，执行其已登记的卸载器，仅传静默参数 /S。安装 0.1.2 后检查旧文件和旧卸载项已移除、新卸载项正确、运行的 maodie-desktop-pet.exe 只有一个，且来自 `%LOCALAPPDATA%\菠萝之王`。
+
+## 从完整工作站源码构建并更新
+
+将本分支解压至新的目录，在含 scripts 的仓库根目录运行下列命令。需要 Git、Python 3.10+、Node.js 22.12+、pnpm 10、Rust、MSVC C++ 工具链、Windows SDK 与 WebView2。若 Python 不在 PATH，将参数换成其绝对路径。
+
+```powershell
+.\scripts\pineapple-windows.ps1 -Build -Python 'C:\Python314\python.exe'
+```
+
+无需执行工作站初始化。脚本在 `D:\maodie-dog-build` 下生成独立的随机子目录，调用 `integrations/prepare.py maodie --dest <子目录> --build native`。配方取锁定上游 4ce34b1，应用工作站补丁和狗的资源，再运行锁定依赖安装及 pnpm tauri build。安装包路径为子目录下的 `maodie\src-tauri\target\release\bundle\nsis`。构建失败时不会卸载旧版。
+
+## 保护数据与恢复
+
+旧版退出后，脚本在内存中暂存 `%APPDATA%\com.maodie.personal-proxy` 下的完整目录和文件，不向 Git 或 CI 写入个人资料。安装器不会收到删除应用数据的参数。安装过程结束时即使发生错误也会尝试补回缺失文件，并比对原有文件内容。遇到被并发修改的文件会保留当前内容并报告冲突。不会重写系统凭据。
+
+若旧版卸载完成后安装失败，保留报错指明的安装包。排除权限、磁盘或 WebView2 问题后可重新执行更新脚本。若首次安装中断导致新程序存在但未登记，确认旧版已移除后，运行保留的安装包完成修复。若脚本提示非预期安装路径、同名进程或卸载记录，应先核对其来源，不要手工删除配置或注册表。
+
+## 本机验收与清理
+
+1. 检查桌宠周围透出桌面、没有标题栏或矩形底色，拖到另一位置后松手，确认不会卡在拖动状态。
+2. 开启随机行为，观察坐姿、行走与睡眠。轻点触发抚摸，长按半秒以上原地松手触发开心。将短叫概率暂调到 100% 并保存，再轻点检查短叫动作，测完恢复原值。
+3. 右击打开“菠萝之王”对话框，检查设置中的原接口与模型。若已有可用服务，可用非敏感文字确认流式回复与停止，调用可能计费。
+4. 在系统“已安装的应用”中检查仅剩“菠萝之王”，任务管理器中只运行一个桌宠。若用本地构建，核对以上项目后输入 OK 仅清理这次生成的子目录，尚未通过则回车保留。
+
+CI 随安装包提供独立的 `pineapple-king-windows-screenshots` 截图产物。只在 GitHub 托管的临时 Windows 环境使用测试配置并采集已安装程序的 WebView2 页面。此检查不接入个人模型，不能替代用户机器的桌面合成、拖动、原配置与旧版迁移验收。
