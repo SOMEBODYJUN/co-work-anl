@@ -8,7 +8,7 @@ Windows 11 x64 / WSL 的原生个人工作站。**3.3.0 已通过实际发行包
 
 [发行页](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/personal-proxy-v3.3.0) · [安装步骤](docs/handbook/install.md) · [中文手册](docs/handbook/index.md) · [从起床到入睡](docs/handbook/day.md)
 
-下载 `PersonalProxy-3.3.0-Start.zip`，完整解压，双击 `Start.cmd`。同一个入口取得并校验本版所需的成套资源，再装配到 D 盘。中断后重新运行即可接续；普通安装不需要你另找软件、克隆上游、准备 Python 或编译桌面应用。
+下载 [PersonalProxy-3.3.0-Start.zip](https://github.com/SOMEBODYJUN/co-work-anl/releases/download/personal-proxy-v3.3.0/PersonalProxy-3.3.0-Start.zip)，完整解压，双击 `Start.cmd`。同一个入口取得并校验本版所需的成套资源，再装配到 D 盘。中断后重新运行即可接续；普通安装不需要你另找软件、克隆上游、准备 Python 或编译桌面应用。
 
 Hermes、Docker 和缺失的 Obsidian 按锁定来源、版本、摘要和签名从官方接续；模型授权、Google 登录、手机配对及 Windows 本机能力在对应原生界面完成。常用工具可以各自使用，不要求后台同时启动全部工作站。
 
