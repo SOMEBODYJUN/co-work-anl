@@ -1,6 +1,6 @@
 # Personal Proxy · 个人 AI 工作站
 
-Windows 11 x64 / WSL 的原生个人工作站。**当前发行候选正在完成整套安装验收，正式成品以发行页为准。**
+Windows 11 x64 / WSL 的原生个人工作站。**3.3.0 已通过实际发行包的 Windows 装配与独立业务验收。**
 
 下载、查文件、记账、个人档案、读信息、识别公式和剪视频都有可以自己打开的界面。Hermes 负责本地日常事务，Antigravity 调用完整专业方法，云端任务与资料通过明确选择的交接区协作。
 
@@ -53,6 +53,12 @@ Hermes、Docker 和缺失的 Obsidian 按锁定来源、版本、摘要和签名
 .\pp.cmd -Id art
 .\pp.cmd -Id handbook
 ```
+
+## 验收与本机接续
+
+[验收报告](docs/ACCEPTANCE.md)列明各工作站的实际业务与设备边界。[Windows 总装](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52974578638)直接使用 GitHub 上的真实 Start 与 49 件资源，在中文目录安装、复装恢复，实际打开并停止 OCR、数据页和账本，接续生成可编辑 Word。常规资源约 2.91 GB，官方接续项另按是否已有兼容安装取得。
+
+本人模型与 Google 授权、手机配对、Docker 首次启动及 WSL/虚拟化以本机为准。通过的测试不代表已经替本人登录或消耗 Flow 积分。
 
 ## 维护和接续
 
