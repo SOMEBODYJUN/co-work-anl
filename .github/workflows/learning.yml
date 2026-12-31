@@ -1,0 +1,79 @@
+name: Learning station release test
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - .github/workflows/learning.yml
+      - delivery/learning.json
+      - stations/learning/**
+      - stations/ocr/**
+      - stations/data/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.repository == 'SOMEBODYJUN/co-work-anl' && github.ref == 'refs/heads/work/ai-workstation'
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    # Draft releases require push access. Only the download step receives the job token.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /delivery/native-packages.json
+            /delivery/learning.json
+            /scripts/professional.py
+            /stations/learning/
+            /stations/ocr/
+            /stations/data/
+      - name: Download pinned files from this repository's release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $items = (Get-Content delivery/learning.json -Raw | ConvertFrom-Json).files | Where-Object { !$_.online }
+          if ($IsWindows) {
+            $items += (Get-Content delivery/native-packages.json -Raw | ConvertFrom-Json).packages | Where-Object { $_.id -in 'python','node' }
+          } else {
+            $items = $items | Where-Object { $_.id -eq 'colab' }
+          }
+          New-Item -ItemType Directory payloads | Out-Null
+          foreach ($p in $items) {
+            $file = Join-Path payloads $p.file
+            for ($i = 0; $i -lt 6; $i++) {
+              gh release download personal-proxy-v3.3.0 --pattern $p.file --dir payloads --clobber
+              if ($LASTEXITCODE -eq 0 -and (Get-FileHash $file -Algorithm SHA256).Hash -eq $p.sha256) { break }
+              if ($i -eq 5) { throw "Missing or damaged release file $($p.file)" }
+              Start-Sleep 25
+            }
+            if ($p.id -in 'python','node') {
+              tar -xf $file
+              if ($LASTEXITCODE -or (Get-FileHash $p.entry -Algorithm SHA256).Hash -ne $p.entrySha256) { throw 'Bad runtime' }
+            }
+          }
+      - name: Assemble and use Windows release via the bundled Python and Edge
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./python/python.exe -I -X utf8 stations/learning/windows_check.py
+      - name: Install actual Colab CLI offline and validate notebook without account access
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          unzip -q payloads/learning-colab-cp312.zip -d wheels
+          /usr/bin/python3.12 -I stations/learning/environment.py wheels --help
+          lab="$HOME/.local/share/personal-proxy/colab-0.8.1/bin"
+          "$lab/colab" usage --help
+          "$lab/colab" exec --help
+          "$lab/python" -c "import nbformat; nbformat.validate(nbformat.read('stations/learning/bootstrap_mean.ipynb',as_version=4))"
+          "$lab/python" stations/learning/bootstrap_mean.py

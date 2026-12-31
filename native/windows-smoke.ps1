@@ -1,4 +1,4 @@
-# Ephemeral GitHub Windows runner only. Use the actual portable archive.
+﻿# Ephemeral GitHub Windows runner only. Use the actual portable archive.
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted CI only' }
 Set-Location $PSScriptRoot

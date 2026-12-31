@@ -1,0 +1,16 @@
+% Synthetic fixtures for single-formula OCR. Shipped images were typeset by KaTeX 0.16.33 in Chromium.
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\pagestyle{empty}
+\newcommand{\sample}[1]{%
+  \setbox0=\hbox{\LARGE$\displaystyle #1$}%
+  \pdfpagewidth=\dimexpr\wd0+32pt\relax
+  \pdfpageheight=\dimexpr\ht0+\dp0+32pt\relax
+  \hoffset=\dimexpr-1in+16pt\relax
+  \voffset=\dimexpr-1in+16pt\relax
+  \shipout\box0}
+\begin{document}
+\sample{\frac{x^2+1}{x-1}}
+\sample{\begin{pmatrix}1&2\\3&4\end{pmatrix}}
+\sample{\int_0^1 x^2\,dx=\frac{1}{3}}
+\end{document}

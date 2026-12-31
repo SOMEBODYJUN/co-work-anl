@@ -1,0 +1,3 @@
+# Skill Dock · Workstation edition
+
+Derived from [gjellerup1857/antigravity-skill-dock 1.1.1](https://github.com/gjellerup1857/antigravity-skill-dock/tree/914e56617666b12a98cda1bd21b34da87297e9e6), MIT. The upstream author retains copyright. This independent modification changes the default locale, manifest discovery, Chinese search, task selection and MCP server identifier. It includes a bundled server, two bundled hooks, a self-contained MCP App and the original assistant skill. Runtime dependency notices are included in the archive. The installer resolves Node on the user's computer. No signing or endorsement by the author or Google is implied.

@@ -138,7 +138,7 @@ export function ToolRows({
                   {row.type}
                 </span>
                 <span className="w-20 text-xs text-muted-foreground">
-                  {row.purpose}
+                  {methodLabel(row)[1] || row.purpose}
                 </span>
                 <span className="flex w-20 items-center justify-end gap-1 text-xs font-medium text-primary">
                   {pending === row.id ? "处理中…" : action}

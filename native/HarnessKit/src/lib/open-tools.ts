@@ -1,5 +1,6 @@
 // Modified for the Windows workstation edition. See NOTICE.md.
 // Launch targets are not deployable extensions. Only compiled destinations are accepted.
+import methodLock from "../../../../delivery/professional.json";
 export const surfaces = ["桌面应用", "工作站", "云服务", "工作流"] as const;
 export type Surface = (typeof surfaces)[number];
 export type Tool = {
@@ -17,6 +18,27 @@ export type Tool = {
 };
 export type Detection = { path: string; version: string; ready: boolean };
 export type Installations = Record<string, Detection>;
+// Installation metadata is labeled as the suite pin, never a claim about
+// the current file contents or the version enabled inside a running agent.
+export function describeReference(row: Tool): Tool {
+  if (row.type !== "skill" || !row.path) return row;
+  const path = row.path.replaceAll("\\", "/").split("/");
+  const pos = path.lastIndexOf("upstream");
+  if (pos < 0) return row;
+  const source = methodLock.sources.find((s) => s.id === path[pos + 1]);
+  const rel = path.slice(pos + 2, -1).join("/") || ".";
+  if (
+    !source?.skills.some(
+      (s) => s.selected && s.path === rel && s.name === row.name,
+    )
+  )
+    return row;
+  return {
+    ...row,
+    source: source.repo,
+    access: `${source.title} · ${source.repo.slice(19)} · 套件锁定 ${source.commit.slice(0, 9)}。 ${row.access}`,
+  };
+}
 const app = (
   id: string,
   name: string,
@@ -90,6 +112,36 @@ export const tools: Tool[] = [
     "贾维斯 助手",
   ),
   app(
+    "pdf4qt",
+    "PDF4QT",
+    "阅读与批注 PDF",
+    "桌面应用",
+    "文档办公",
+    "本机文档。仅处理自己打开的文件",
+    "https://github.com/JakubMelka/PDF4QT",
+    "扫描件 PDF 阅读",
+  ),
+  app(
+    "officecli",
+    "OfficeCLI",
+    "处理 Office 文件",
+    "CLI",
+    "文档办公",
+    "本机 Word、Excel 和 PowerPoint 文件",
+    "https://github.com/iOfficeAI/OfficeCLI",
+    "文档 表格 演示",
+  ),
+  app(
+    "pandoc",
+    "Pandoc",
+    "转换文档格式",
+    "CLI",
+    "文档办公",
+    "本机选定的输入与输出文件",
+    "https://pandoc.org/",
+    "格式转换 Markdown",
+  ),
+  app(
     "monica",
     "Monica",
     "管理联系人与档案",
@@ -120,12 +172,12 @@ export const tools: Tool[] = [
   ),
   app(
     "ocr",
-    "Math OCR",
+    "Texo",
     "识别数学公式",
-    "工作站",
+    "桌面应用",
     "学习科研",
-    "仅处理选定的图片或文档",
-    "https://github.com/SOMEBODYJUN/co-work-anl/tree/work/ai-workstation",
+    "从选定区域或图片提取公式，核对后再引用",
+    "https://github.com/alephpi/Texo",
     "手写 公式 LaTeX",
   ),
   app(
@@ -170,6 +222,16 @@ export const tools: Tool[] = [
   ),
   app(
     "colab",
+    "Google Colab CLI",
+    "查看云端笔记本命令",
+    "CLI",
+    "学习科研",
+    "本机命令说明。实际使用须登录，并在运行前核对计算单元",
+    "https://github.com/googlecolab/google-colab-cli",
+    "实验 Python 远程 算力",
+  ),
+  app(
+    "colab-web",
     "Google Colab",
     "运行云端笔记本",
     "云服务",
