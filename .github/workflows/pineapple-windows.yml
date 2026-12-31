@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pineapple-windows-${{ github.ref }}
+  group: pineapple-upgrade-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -59,23 +59,50 @@ jobs:
           name: pineapple-king-windows-x64
           path: .state/package/
           if-no-files-found: error
-      - name: Install and start on a disposable Windows runner
+      - name: Prepare WebView2 smoke test
+        run: |
+          npm install --prefix .state/smoke --no-audit --ignore-scripts --no-fund playwright-core@1.56.1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item scripts/pineapple-smoke.mjs .state/smoke/
+      - name: Seed a real per-user NSIS registration under the previous product name
+        working-directory: .state/desktop/maodie
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          # Re-bundle the same dog binary for this VM only. This exercises NSIS
+          # uninstall and registry migration without importing an older app or any cat assets.
+          $fixture = Join-Path $env:RUNNER_TEMP 'previous-product.json'
+          '{"productName":"圆头耄耋","version":"0.1.1"}' | Set-Content -Encoding utf8 $fixture
+          pnpm tauri bundle --bundles nsis --config $fixture
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $previous = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/*-setup.exe' -File |
+            Where-Object { $_.VersionInfo.ProductName -eq '圆头耄耋' -and $_.VersionInfo.ProductVersion -eq '0.1.1' })
+          if ($previous.Count -ne 1) { throw 'Expected a single previous-product fixture' }
+          $install = Start-Process -FilePath $previous[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Fixture failed to install: $($install.ExitCode)" }
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\圆头耄耋')) {
+            throw 'Previous product registration was not created'
+          }
+      - name: Upgrade, start and exercise the app on a disposable Windows runner
+        timeout-minutes: 4
         shell: powershell
-        env:
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
           $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
           New-Item -ItemType Directory -Path $config | Out-Null
           $json = '{"settings":{"interaction":{"hissProbability":0},"idleScheduler":{"minDelayMs":3000,"maxDelayMs":3000,"weights":{"sitting":0,"walking":1,"sleeping":1}}}}'
           [IO.File]::WriteAllText((Join-Path $config 'maodie.settings.json'), $json)
+          $nested = New-Item -ItemType Directory -Path (Join-Path $config '验收样本')
+          $sentinel = Join-Path $nested.FullName 'history.txt'
+          [IO.File]::WriteAllText($sentinel, '菠萝，早安！')
+          # Keep the app and Playwright in one process tree on the disposable VM.
+          # No debugging argument is included in the installer or in the updater.
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'pet-smoke-profile'
           ./.state/package/pineapple-windows.ps1
-      - name: Exercise the installed WebView2 UI and capture app windows
-        timeout-minutes: 3
-        run: |
-          npm install --prefix .state/smoke --no-audit --ignore-scripts --no-fund playwright-core@1.56.1
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item scripts/pineapple-smoke.mjs .state/smoke/
+          if ([IO.File]::ReadAllText($sentinel) -cne '菠萝，早安！') { throw 'Nested configuration changed' }
+          $webviews = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'")
+          $debugging = @($webviews | Where-Object { $_.CommandLine -match '--remote-debugging-port=9222' })
+          Write-Host "WebView2 processes: $($webviews.Count), with CDP flag: $($debugging.Count)"
           node .state/smoke/pineapple-smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
