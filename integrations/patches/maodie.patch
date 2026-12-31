@@ -20,25 +20,25 @@ index 3b4a155..97d76f1 100644
    </head>
    <body>
 diff --git a/package.json b/package.json
-index 68964a4..92bff39 100644
+index 68964a4..28c6569 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,5 +2,5 @@
    "name": "maodie-desktop-pet",
    "private": true,
 -  "version": "0.1.1",
-+  "version": "0.1.2",
++  "version": "0.1.3",
    "type": "module",
    "scripts": {
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 9637801..61ec366 100644
+index 9637801..5d0094f 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -1775,5 +1775,5 @@ checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
  [[package]]
  name = "maodie-desktop-pet"
 -version = "0.1.1"
-+version = "0.1.2"
++version = "0.1.3"
  dependencies = [
   "dirs",
 @@ -1783,4 +1783,5 @@ dependencies = [
@@ -48,7 +48,7 @@ index 9637801..61ec366 100644
   "tauri",
   "tauri-build",
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 7a14d0e..288bc1b 100644
+index 7a14d0e..f354399 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
@@ -56,7 +56,7 @@ index 7a14d0e..288bc1b 100644
  name = "maodie-desktop-pet"
 -version = "0.1.1"
 -description = "圆头耄耋跨平台桌宠"
-+version = "0.1.2"
++version = "0.1.3"
 +description = "菠萝之王跨平台桌宠"
  authors = ["Maodie contributors"]
  edition = "2021"
@@ -532,7 +532,7 @@ index 763df27..2eef44c 100644
              save_api_key,
              delete_api_key,
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 93dd059..02ffb6c 100644
+index 93dd059..15e0c5d 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -542,7 +542,7 @@ index 93dd059..02ffb6c 100644
 -  "version": "0.1.1",
 -  "identifier": "com.maodie.desktop-pet",
 +  "productName": "菠萝之王",
-+  "version": "0.1.2",
++  "version": "0.1.3",
 +  "identifier": "com.maodie.personal-proxy",
    "build": {
      "beforeDevCommand": "pnpm dev",
@@ -1244,7 +1244,7 @@ index 64a5d10..22db832 100644
      />
    );
 diff --git a/src/components/SettingsForm.tsx b/src/components/SettingsForm.tsx
-index 445c433..4fb1d48 100644
+index 445c433..9d2a885 100644
 --- a/src/components/SettingsForm.tsx
 +++ b/src/components/SettingsForm.tsx
 @@ -28,5 +28,4 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
@@ -1284,7 +1284,7 @@ index 445c433..4fb1d48 100644
          <h2>关于</h2>
 -        <p>圆头耄耋桌宠 0.1.0</p>
 -        <p className="muted">程序代码采用 MIT 许可证。角色参考素材版权归原始权利人，仅供获得授权的个人使用。</p>
-+        <p>菠萝之王桌宠 0.1.2</p>
++        <p>菠萝之王桌宠 0.1.3</p>
 +        <p className="muted">程序代码采用 MIT 许可证。桌宠形象以菠萝的照片为原型。</p>
        </section>
      </div>

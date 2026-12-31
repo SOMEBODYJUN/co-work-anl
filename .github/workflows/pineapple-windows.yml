@@ -83,7 +83,7 @@ jobs:
           $packages = @(Get-ChildItem -LiteralPath $bundle -File -Filter '*-setup.exe')
           if ($packages.Count -ne 1) { throw "Expected one installer, got $($packages.Count)" }
           $setup = $packages[0]
-          if ($setup.VersionInfo.ProductName -ne '菠萝之王' -or $setup.VersionInfo.ProductVersion -ne '0.1.2') {
+          if ($setup.VersionInfo.ProductName -ne '菠萝之王' -or $setup.VersionInfo.ProductVersion -ne '0.1.3') {
             throw 'Unexpected installer product or version'
           }
           New-Item -ItemType Directory .state/package | Out-Null
@@ -181,6 +181,7 @@ jobs:
             $debugging = @($webviews | Where-Object { $_.CommandLine -match '--remote-debugging-port=9222' })
             Write-Host "WebView2 processes: $($webviews.Count), with CDP flag: $($debugging.Count)"
             Get-Process -Name maodie-desktop-pet | Select-Object Id, MainWindowTitle, Responding | Format-List
+            $env:PINEAPPLE_WALKING_07_SHA256 = (Get-FileHash 'integrations/pineapple/src/assets/pet/walking/07.png' -Algorithm SHA256).Hash
             node .state/smoke/pineapple-smoke.mjs
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             $saved = [IO.File]::ReadAllText((Join-Path $config 'maodie.settings.json')) | ConvertFrom-Json
@@ -192,6 +193,40 @@ jobs:
             Write-Host 'The app saved new behavior and retained the original test endpoint and model.'
           } finally {
             foreach ($entry in $created) { Remove-ItemProperty @entry }
+          }
+      - name: Upgrade 菠萝之王 0.1.2 and reinstall 0.1.3 with the packaged updater
+        if: steps.reuse.outputs.bundle == ''
+        working-directory: .state/desktop/maodie
+        timeout-minutes: 5
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          # Keep the same executable. Only the local NSIS fixture gets the previous version.
+          $fixture = Join-Path $env:RUNNER_TEMP 'previous-pineapple.json'
+          '{"version":"0.1.2"}' | Set-Content -Encoding utf8 $fixture
+          pnpm tauri bundle --bundles nsis --config $fixture
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $previous = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/*-setup.exe' -File |
+            Where-Object { $_.VersionInfo.ProductName -eq '菠萝之王' -and $_.VersionInfo.ProductVersion -eq '0.1.2' })
+          if ($previous.Count -ne 1) { throw 'Expected a single 0.1.2 fixture' }
+          $pet = Get-Process -Name maodie-desktop-pet
+          if (-not $pet.CloseMainWindow() -or -not $pet.WaitForExit(15000)) { throw 'Test app did not exit' }
+          $install = Start-Process -FilePath $previous[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Fixture failed to install: $($install.ExitCode)" }
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\菠萝之王'
+          $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
+          foreach ($from in @('0.1.2', '0.1.3')) {
+            if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne $from) { throw "Expected installed $from" }
+            & (Join-Path $env:RUNNER_TEMP '菠萝 Windows\pineapple-update.cmd') --no-pause
+            if ($LASTEXITCODE) { throw "Update from $from failed: $LASTEXITCODE" }
+            $saved = Get-Content -Raw -LiteralPath (Join-Path $config 'maodie.settings.json') | ConvertFrom-Json
+            if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '0.1.3' -or
+                [IO.File]::ReadAllText((Join-Path $config '验收样本\history.txt')) -cne '菠萝，早安！' -or
+                $saved.settings.chat.providerConfig.baseUrl -cne 'https://example.invalid/v1' -or
+                $saved.settings.chat.providerConfig.model -cne 'pineapple-ci' -or
+                $saved.settings.interaction.hissProbability -ne 1) {
+              throw "Version or saved configuration check failed after updating from $from"
+            }
+            Write-Host "Verified 菠萝之王 $from -> 0.1.3 with saved settings and nested configuration."
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
