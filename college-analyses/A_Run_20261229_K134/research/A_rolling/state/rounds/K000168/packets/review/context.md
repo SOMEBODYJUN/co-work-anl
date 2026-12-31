@@ -203,7 +203,7 @@ Research reference guard: {"source_refs": 20, "report_refs": 0}
   {
     "path": "research/A_rolling/state/rounds/K000168/research.md",
     "absolute_path": "/workspace/scratch/d0530470c7bf/co-work-anl/college-analyses/A_Run_20261229_K134/research/A_rolling/state/rounds/K000168/research.md",
-    "bytes": 33980,
+    "bytes": 34976,
     "run_relative_path": "research.md"
   }
 ]
