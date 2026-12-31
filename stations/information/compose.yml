@@ -1,0 +1,45 @@
+name: pp33-information
+services:
+  rsshub:
+    image: pp33/rsshub:45a6c9d
+    pull_policy: never
+    restart: "no"
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: memory
+      LOGGER_LEVEL: warn
+      DISALLOW_ROBOT: "true"
+      ALLOW_USER_SUPPLY_UNSAFE_DOMAIN: "false"
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1200/healthz').then(r=>process.exit(+!r.ok)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 35
+    # Only the short-lived collector can reach this service. No host port.
+  collect:
+    image: pp33/trendradar-mcp:5.0.0
+    pull_policy: never
+    restart: "no"
+    command: ["python", "-m", "trendradar"]
+    mem_limit: 768m
+    environment:
+      TZ: Asia/Shanghai
+      AI_ANALYSIS_ENABLED: "false"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - "${STATION_DATA:?}/config:/app/config:ro"
+      - "${STATION_DATA:?}/output:/app/output"
+  query:
+    image: pp33/trendradar-mcp:5.0.0
+    pull_policy: never
+    restart: "no"
+    command: ["python", "-m", "mcp_server.server", "--transport", "stdio"]
+    mem_limit: 768m
+    network_mode: none
+    environment:
+      TZ: Asia/Shanghai
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - "${STATION_DATA:?}/config:/app/config:ro"
+      - "${STATION_DATA:?}/output:/app/output:ro"

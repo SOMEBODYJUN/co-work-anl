@@ -1,0 +1,50 @@
+# Start only on demand. Named volumes outlive "down". No database port is published.
+name: pp33-monica
+services:
+  database:
+    image: pp33/mariadb:10.11.20
+    pull_policy: never
+    restart: "no"
+    command: ["--innodb-buffer-pool-size=64M", "--max-connections=30"]
+    environment:
+      MARIADB_DATABASE: monica
+      MARIADB_USER: monica
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 60s
+      interval: 5s
+      timeout: 5s
+      retries: 18
+    mem_limit: 448m
+    volumes: ["database:/var/lib/mysql"]
+  app:
+    image: pp33/monica:4.1.2
+    pull_policy: never
+    restart: "no"
+    depends_on:
+      database:
+        condition: service_healthy
+    ports: ["127.0.0.1:18065:80"]
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:18065
+      APP_KEY: ${APP_KEY:?}
+      HASH_SALT: ${HASH_SALT:?}
+      APP_DISABLE_SIGNUP: "true"
+      APP_SIGNUP_DOUBLE_OPTIN: "false"
+      MAIL_MAILER: array
+      CHECK_VERSION: "false"
+      DB_HOST: database
+      DB_DATABASE: monica
+      DB_USERNAME: monica
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: file
+    mem_limit: 768m
+    volumes: ["storage:/var/www/html/storage"]
+volumes:
+  database:
+  storage:

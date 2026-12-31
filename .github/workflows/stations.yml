@@ -1,0 +1,75 @@
+name: Native life stations
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - .github/workflows/stations.yml
+      - stations/monica/check_browser.py
+      - stations/information/check_browser.py
+      - stations/monica/compose.yml
+      - stations/information/compose.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.ref == 'refs/heads/work/ai-workstation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [monica, information]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .runtime
+          .runtime/bin/python -m pip install playwright==1.55.0
+          .runtime/bin/playwright install chromium
+          .runtime/bin/python -X utf8 stations/${{ matrix.module }}/check_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.module }}
+          path: evidence/*.png
+          retention-days: 7
+  images:
+    if: github.ref == 'refs/heads/work/ai-workstation' && github.repository == 'SOMEBODYJUN/co-work-anl'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    concurrency: export-station-images
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export, reimport and verify pinned Docker images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=personal-proxy-v3.3.0
+          test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
+          mkdir -p export
+          for name in monica mariadb rsshub trendradar-mcp; do
+            sidecar="export/$name.json"
+            if gh release download "$tag" -p "$name.json" -D export >/dev/null 2>&1; then
+              jq -e --arg name "$name" --slurpfile row "$sidecar" '.images[]|select(.id==$name)|.source == $row[0].source' delivery/stations.json
+              test "$(gh release view "$tag" --json assets -q ".assets[]|select(.name==\"$(jq -r .file "$sidecar")\")|.size")" = "$(jq -r .bytes "$sidecar")"
+              cat "$sidecar"
+              continue
+            fi
+            python3 stations/monica/oci.py "$name"
+            gh release upload "$tag" "export/$(jq -r .file "$sidecar")"
+            gh release upload "$tag" "$sidecar"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-image-lock
+          path: export/*.json
+          retention-days: 7
