@@ -40,7 +40,7 @@ new、plan、ingest、build、render 和 folder 支持 --no-open。孤立解释�
 
 ## 实测与复现
 
-[原生编辑界面截图](../../docs/handbook/images/art-shotcut.png)显示 3 个时间线片段、3 条可编辑中文字幕，定位在 5.5 秒。使用的是官方 Linux 同版应用及隔离配置。远端无本机显示设备，通过仅测试使用的 Qt 通用插件在 offscreen 软件渲染下重发已初始化的场景图通知、打开字幕面板、定位并截窗。中央硬件视频预览区在该环境为空，时间线缩略图和字幕来自真实工程。测试插件不随产品发行。成片另用原生 MLT 离线渲染。
+[原生编辑界面截图](../../docs/handbook/images/art-shotcut.png)显示 3 个时间线片段、3 条可编辑中文字幕，定位在 5.5 秒。使用的是官方 Linux 同版应用及隔离配置。远端无本机显示设备，通过仅测试使用的 Qt 通用插件在 offscreen 软件渲染下重发已初始化的场景图通知、打开字幕面板、定位并截窗。远端软件截窗不包含中央视频叠层，另从同一实例的 QVideoSink 直接保存[第 132 帧预览](../../docs/handbook/images/art-shotcut-preview.png)，可核对画面和字幕。测试插件不随产品发行。成片另用原生 MLT 离线渲染。
 
 [两版成片对照](../../docs/handbook/images/art-versions.jpg)从 1.5、5.5、9.5 秒各抽一帧。首版三条 A，复查版更换 S020 为 B 并改第一句字幕。两次均为 288 帧，1280×720，24 fps，H.264，无音频流。[测量](https://github.com/SOMEBODYJUN/co-work-anl/blob/work/ai-workstation/stations/art/proof/measurement.json)比较解码后 320×180 RGB 画面上 140 行的平均绝对差和 150–167 行的字幕区差。换镜前后主体差依次为 0、33.349、0。还实际校验两次解包保留修改、重号、出点越界、选片目录越界、中文空格路径及重复收取。以上属于本地后期证据，个人账号、地区、资金来源和积分扣减需在 [Flow 活动](https://support.google.com/flow/answer/16526234?hl=en) 另验。
 

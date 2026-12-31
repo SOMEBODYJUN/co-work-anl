@@ -8,6 +8,8 @@ on:
       - native/skill-dock/**
       - native/install-dock.ps1
       - native/dock-smoke.ps1
+      - native/windows-hooks.cjs
+      - native/install-webview.ps1
       - delivery/professional.json
       - native/package.py
       - native/windows-smoke.cjs
@@ -39,6 +41,7 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: native/HarnessKit
+          cache-on-failure: true
       - name: Build the embedded React application
         working-directory: native/HarnessKit
         run: |
@@ -64,7 +67,7 @@ jobs:
         if: always()
         with:
           name: native-windows-smoke
-          path: native/smoke/*.png
+          path: native/smoke/
           if-no-files-found: warn
   dock:
     if: github.ref == 'refs/heads/work/ai-workstation'
@@ -93,3 +96,12 @@ jobs:
       - name: Install twice and exercise actual cmd.exe hooks
         shell: powershell
         run: ./native/dock-smoke.ps1
+      - name: Verify unmodified Microsoft offline runtime and Authenticode
+        shell: powershell
+        run: |
+          . ./native/install-webview.ps1
+          $package = ([IO.File]::ReadAllText($script:WebViewCatalog) | ConvertFrom-Json).files | Where-Object id -eq 'webview2'
+          $file = Join-Path $env:RUNNER_TEMP $package.file
+          curl.exe -fsSL --retry 3 --output $file $package.url
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Test-WorkstationWebViewPackage -PayloadDir $env:RUNNER_TEMP

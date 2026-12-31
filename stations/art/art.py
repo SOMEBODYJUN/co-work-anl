@@ -185,19 +185,23 @@ def stop(packages):
     ps = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
     subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command", r"""
 $ErrorActionPreference='Stop'
+$profileArg = '(?:^|\s)--appdata\s+"?' + [regex]::Escape($env:ART_PROFILE) + '"?(?:$|\s)'
 $apps = @(Get-CimInstance Win32_Process -Filter "Name='shotcut.exe'" | Where-Object {
   $_.ExecutablePath -eq $env:ART_BINARY -and $_.CommandLine -and
-  $_.CommandLine.Contains('--appdata') -and $_.CommandLine.Contains($env:ART_PROFILE)
+  $_.CommandLine.Replace('/','\') -match $profileArg
 })
+$count=0
 foreach ($app in $apps) {
   $p = Get-Process -Id $app.ProcessId -ErrorAction SilentlyContinue
   if ($p -and $p.Path -eq $env:ART_BINARY -and $p.MainWindowHandle -ne 0) {
-    if (-not $p.CloseMainWindow()) { Write-Warning 'Check the editor for an active dialog.' }
+    if ($p.CloseMainWindow()) { $count++ }
+    else { Write-Warning 'Check the editor for an active dialog.' }
   }
 }
+Write-Host "Shotcut close requests: $count"
 """], check=True, env=dict(os.environ, ART_BINARY=str(editor(packages)/"shotcut.exe"),
                              ART_PROFILE=str(packages/"Art"/"profile")))
-    print("已向本工作站的剪辑窗口请求关闭。若有未保存修改，请在 Shotcut 中处理。浏览器保留。")
+    print("仅对本工作站的剪辑窗口请求关闭。若有未保存修改，请在 Shotcut 中处理。浏览器保留。")
 
 
 def main():

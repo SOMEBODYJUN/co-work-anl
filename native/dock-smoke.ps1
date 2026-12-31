@@ -24,25 +24,7 @@ $hooks = [IO.File]::ReadAllText((Join-Path $plugin 'hooks.json')) | ConvertFrom-
 $env:PLUGIN_DATA = Join-Path $dir '插件数据'
 $env:PLUGIN_ROOT = $plugin
 [void][IO.Directory]::CreateDirectory($env:PLUGIN_DATA)
-foreach ($event in @('SessionStart','PreInvocation')) {
-    $command = $hooks.'skill-dock-sync-reminder'.$event[0].command
-    $start = New-Object Diagnostics.ProcessStartInfo
-    $start.FileName = Join-Path $env:SystemRoot 'System32/cmd.exe'
-    $start.Arguments = '/d /s /c "' + $command + '"'
-    $start.WorkingDirectory = $plugin
-    $start.UseShellExecute = $false
-    $start.RedirectStandardInput = $true
-    $start.RedirectStandardOutput = $true
-    $proc = [Diagnostics.Process]::Start($start)
-    $payload = @{workspacePaths=@($dir)} | ConvertTo-Json -Compress
-    $bytes = [Text.Encoding]::UTF8.GetBytes($payload)
-    $proc.StandardInput.BaseStream.Write($bytes,0,$bytes.Length)
-    $proc.StandardInput.Close()
-    if (!$proc.WaitForExit(10000)) { $proc.Kill(); throw "Timeout $event" }
-    $result = $proc.StandardOutput.ReadToEnd().Trim()
-    $scriptState = [IO.File]::ReadAllText((Join-Path $env:PLUGIN_DATA 'active-workspace.json')) | ConvertFrom-Json
-    if ($proc.ExitCode -ne 0 -or $scriptState.workspace -ne $dir -or $scriptState.hookEvent -ne $event -or $result -ne '{}') { throw "Hook failed $event" }
-    Write-Host "Verified $event"
-}
+& $node ./windows-hooks.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Native command hook failed' }
 & $node --check (Join-Path $plugin 'dist/server.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Server syntax error' }
