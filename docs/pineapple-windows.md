@@ -6,7 +6,7 @@
 
 完整解压 `pineapple-king-windows-x64.zip`，以当前 Windows 用户双击 `pineapple-update.cmd`。出现“已核对新版安装、卸载项及单个运行进程”后检查桌面上的菠萝。不要直接双击安装包跨产品名升级，否则可能留下旧卸载项。
 
-下载入口为 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 的成功运行。请只使用该私有仓库提供的包，安装前可用下方命令核对安装包 SHA-256 与该次运行摘要。命令文件会验证同目录更新脚本的 SHA-256，仅对验证通过的 `pineapple-windows.ps1` 移除下载区域标记。RemoteSigned 只对这一次 PowerShell 进程生效，电脑上的策略保持原样。
+下载入口为 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 的成功运行。请只使用指定仓库提供的包，安装前可用下方命令核对安装包 SHA-256 与该次运行摘要。命令文件会验证同目录更新脚本的 SHA-256，仅对验证通过的 `pineapple-windows.ps1` 移除下载区域标记。RemoteSigned 只对这一次 PowerShell 进程生效，电脑上的策略保持原样。
 
 ```powershell
 Get-FileHash .\*-setup.exe -Algorithm SHA256
