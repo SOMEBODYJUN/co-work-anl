@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import tempfile
 import sys
+import subprocess
 from types import SimpleNamespace
 from playwright.sync_api import sync_playwright
 
@@ -34,11 +35,22 @@ def test(payloads, browser, out):
                 page.get_by_text('打包下载 config.zip', exact=True).click()
             pending.value.save_as(target)
             client.close()
-        reader.import_subscriptions(data, app, target)
-        import yaml
-        settings = yaml.safe_load((data / 'config/config.yaml').read_bytes())
-        assert {f['id'] for f in settings['rss']['feeds']} == {'selected', 'hackernews'}
-        assert not any(settings[k]['enabled'] for k in ('notification', 'platforms', 'ai_analysis', 'ai_translation'))
+        # A Windows process keeps imported .pyd files mapped until it exits. Exercise
+        # the real import in a child, then release its package before deleting the fixture.
+        code = '''
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import reader
+data, app, target = map(Path, sys.argv[2:])
+reader.import_subscriptions(data, app, target)
+import yaml
+settings = yaml.safe_load((data / 'config/config.yaml').read_bytes())
+assert {f['id'] for f in settings['rss']['feeds']} == {'selected', 'hackernews'}
+assert not any(settings[k]['enabled'] for k in ('notification', 'platforms', 'ai_analysis', 'ai_translation'))
+'''
+        subprocess.run([sys.executable, '-X', 'utf8', '-c', code,
+                        str(Path(__file__).resolve().parent), str(data), str(app), str(target)], check=True)
         print('Native editor, RSS add, ZIP export, local selection and disabled external APIs passed.')
 
 

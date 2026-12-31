@@ -139,8 +139,17 @@ function Expand-NativePortable {
         # Use Windows 11's built-in bsdtar. It handles paths longer than Expand-Archive on PS 5.1.
         $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
         if (-not [IO.File]::Exists($tar)) { throw 'Windows tar.exe is required.' }
-        & $tar '-xf' $Archive '-C' $stage
-        if ($LASTEXITCODE -ne 0) { throw "Extraction failed for $Archive" }
+        # Windows inbox bsdtar can misdecode non-ASCII argv under a legacy code page.
+        # CreateProcessW still sets a Unicode working directory correctly. Pass only an
+        # ASCII relative archive name; .NET handles both original and staging paths.
+        $localArchive = '.pp-input-' + [guid]::NewGuid().ToString('N') + '.archive'
+        [IO.File]::Copy($Archive, (Join-Path $stage $localArchive), $false)
+        Push-Location -LiteralPath $stage
+        try {
+            & $tar '-xf' $localArchive
+            if ($LASTEXITCODE -ne 0) { throw "Extraction failed for $Archive" }
+        } finally { Pop-Location }
+        [IO.File]::Delete((Join-Path $stage $localArchive))
         $entry = Join-Path $stage $Package.entry
         if (-not (Test-NativeFile $entry 0 $Package.entrySha256)) { throw "Invalid installed executable: $entry" }
         [IO.File]::WriteAllText((Join-Path $stage '.personal-proxy.sha256'), $Package.sha256)

@@ -1,6 +1,11 @@
 // Modified for the Windows workstation edition. See NOTICE.md.
 import { ToolRows, useInstallations } from "@/components/extensions/tool-rows";
-import { tools, type Tool, type Surface } from "@/lib/open-tools";
+import {
+  describeReference,
+  tools,
+  type Tool,
+  type Surface,
+} from "@/lib/open-tools";
 import { isDesktop, transport } from "@/lib/transport";
 import { findTerms, methodLabel, purposes } from "@/lib/purpose";
 import { ArrowDownCircle, Plus, RefreshCw } from "lucide-react";
@@ -57,7 +62,7 @@ export default function ExtensionsPage() {
     if (!isDesktop()) return;
     const read = () =>
       transport<Tool[]>("antigravity_references")
-        .then(setRefs)
+        .then((rows) => setRefs(rows.map(describeReference)))
         .catch((e) => toast.error(String(e)));
     read();
     window.addEventListener("focus", read);
@@ -160,7 +165,9 @@ export default function ExtensionsPage() {
   // reference, so this follows the store.
   const allGroups = useExtensionStore((s) => s.grouped());
   const scopedRows = [
-    ...(scope.type === "project" || agentFilter ? [] : tools),
+    ...(scope.type === "project" || agentFilter
+      ? []
+      : tools.filter((t) => t.id !== "colab" || inventory.colab?.ready)),
     ...refs.filter(
       (r) =>
         (!agentFilter || agentFilter === "antigravity") &&
