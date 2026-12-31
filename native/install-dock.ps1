@@ -25,14 +25,43 @@ function Install-SkillDock {
     $source = 'https://github.com/gjellerup1857/antigravity-skill-dock'
     $marker = '.workstation-install.json'
     $utf8 = New-Object System.Text.UTF8Encoding($false)
+    # The plugin name and upstream URL alone do not establish ownership.
+    # Enumerate one directory at a time, rejecting junctions before descent.
+    function Get-DockFiles([string]$Root) {
+        $pending = New-Object 'System.Collections.Generic.Stack[string]'
+        $pending.Push($Root)
+        while ($pending.Count) {
+            $nextFolder = $pending.Pop()
+            foreach ($item in Get-ChildItem -LiteralPath $nextFolder -Force) {
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    throw "保留含链接的 Skill Dock 目录，请核对 $($item.FullName)"
+                }
+                $name = $item.FullName.Substring($Root.Length + 1)
+                if ($item.PSIsContainer) {
+                    $pending.Push($item.FullName)
+                    "dir $name"
+                } elseif ($name -ne $marker) {
+                    $hash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+                    "$hash $name"
+                }
+            }
+        }
+    }
+    $target = [IO.Path]::GetFullPath($target)
+    $stage = [IO.Path]::GetFullPath($stage)
     $existing = Test-Path -LiteralPath $target
     if ($existing) {
-        $old = Join-Path $target 'plugin.json'
-        if (((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or ![IO.File]::Exists($old)) {
-            throw "保留原有目录，请核对 $target"
+        $receipt = Join-Path $target $marker
+        if (((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or ![IO.File]::Exists($receipt)) {
+            throw "未接管现有 Skill Dock，请核对 $target 的插件来源和个人文件。"
         }
-        $previous = [IO.File]::ReadAllText($old) | ConvertFrom-Json
-        if ($previous.name -ne 'skill-dock' -or $previous.repository -ne $source) { throw "另一个插件占用了 $target，未修改。" }
+        $actual = @(Get-DockFiles $target | Sort-Object)
+        $old = [IO.File]::ReadAllText((Join-Path $target 'plugin.json')) | ConvertFrom-Json
+        if ($old.name -ne 'skill-dock' -or $old.repository -ne $source) { throw "保留本机插件，请核对 $target" }
+        $previous = [IO.File]::ReadAllText($receipt) | ConvertFrom-Json
+        if (!$previous.files -or ($previous.files -join "`n") -cne ($actual -join "`n")) {
+            throw "保留本机新增或修改的 Skill Dock 文件，请核对 $target 后再装配。"
+        }
     }
     try {
         [void][IO.Directory]::CreateDirectory($stage)
@@ -53,21 +82,21 @@ function Install-SkillDock {
         $hook.SessionStart[0].command = '"' + $Node + '" ./scripts/session-check.mjs'
         $hook.PreInvocation[0].command = '"' + $Node + '" ./scripts/track-workspace.mjs'
         [IO.File]::WriteAllText($hooksFile, ($hooks | ConvertTo-Json -Depth 15), $utf8)
-        $stamp = [ordered]@{ archive = (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash; node = $Node; version = $version }
+        $files = @(Get-DockFiles $stage | Sort-Object)
+        $stamp = [ordered]@{ archive = (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash; node = $Node; version = $version; files = $files }
         [IO.File]::WriteAllText((Join-Path $stage $marker), ($stamp | ConvertTo-Json), $utf8)
         if ($existing) {
-            $same = $true
-            foreach ($file in (Get-ChildItem -LiteralPath $stage -File -Recurse -Force)) {
-                $prior = Join-Path $target $file.FullName.Substring($stage.Length + 1)
-                if (![IO.File]::Exists($prior) -or (Get-FileHash -LiteralPath $prior).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {
-                    $same = $false
-                    break
-                }
+            if ($previous.archive -eq $stamp.archive -and ($actual -join "`n") -ceq ($files -join "`n")) {
+                return $target
             }
-            if ($same) { return $target }
             [IO.Directory]::Move($target, $backup)
         }
-        try { [IO.Directory]::Move($stage, $target) }
+        try {
+            if ($existing -and (@(Get-DockFiles $backup | Sort-Object) -join "`n") -cne ($actual -join "`n")) {
+                throw "插件在装配期间发生变化，已保留原目录。"
+            }
+            [IO.Directory]::Move($stage, $target)
+        }
         catch {
             if ($existing -and ![IO.Directory]::Exists($target)) { [IO.Directory]::Move($backup, $target) }
             throw

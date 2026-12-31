@@ -28,3 +28,23 @@ $env:PLUGIN_ROOT = $plugin
 if ($LASTEXITCODE -ne 0) { throw 'Native command hook failed' }
 & $node --check (Join-Path $plugin 'dist/server.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Server syntax error' }
+# The installer must not replace a directory with private files or local changes.
+function Assert-DockPreserved([string]$File) {
+    $beforeChange = (Get-FileHash -LiteralPath $File).Hash
+    $refused = $false
+    try { [void](Install-SkillDock -Archive $zip -Node $node -ConfigRoot $cfg) }
+    catch { $refused = $_.Exception.Message -match '保留本机|未接管' }
+    if (!$refused -or $beforeChange -ne (Get-FileHash -LiteralPath $File).Hash) {
+        throw 'Local plugin edits were not protected'
+    }
+}
+$private = Join-Path $plugin 'skills/本机资料.txt'
+[IO.File]::WriteAllText($private, 'test note')
+Assert-DockPreserved $private
+[IO.File]::Delete($private)
+$changed = Join-Path $plugin 'mcp_config.json'
+[IO.File]::WriteAllText($changed,'{"private_setting":true}')
+Assert-DockPreserved $changed
+[IO.File]::Delete((Join-Path $plugin '.workstation-install.json'))
+Assert-DockPreserved $changed
+Write-Host 'Verified added files, local modifications and unmanaged plugin preservation'

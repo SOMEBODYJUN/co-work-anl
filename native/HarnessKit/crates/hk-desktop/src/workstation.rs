@@ -33,6 +33,7 @@ const STATIONS: &[&str] = &[
 fn expected(id: &str) -> Option<&'static str> {
     Some(match id {
         "gopeed" => "gopeed.exe",
+        "scrcpy" => "scrcpy.exe",
         "localsend" => "localsend_app.exe",
         "syncclipboard" => "SyncClipboard.exe",
         "everything" => "Everything.exe",
@@ -118,6 +119,27 @@ pub async fn launch_tool(id: String, action: String) -> Result<String, String> {
         .await
         .map_err(|e| e.to_string())?
 }
+// Keep the user's Android SDK and the server it already runs. Override ADB
+// only for this child, never change the system PATH or authorize a device.
+fn existing_adb() -> Option<PathBuf> {
+    let sdk = ["ANDROID_HOME", "ANDROID_SDK_ROOT"]
+        .into_iter()
+        .filter_map(std::env::var_os)
+        .map(PathBuf::from)
+        .chain(dirs::data_local_dir().map(|p| p.join("Android").join("Sdk")))
+        .map(|p| p.join("platform-tools").join("adb.exe"));
+    std::env::var_os("ADB")
+        .map(PathBuf::from)
+        .into_iter()
+        .chain(sdk)
+        .find(|path| {
+            path.is_absolute()
+                && !path.to_string_lossy().starts_with(r"\\")
+                && path.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("adb.exe"))
+                && path.is_file()
+        })
+}
+
 fn run(id: &str, target: &str, action: &str, station: bool) -> Result<String, String> {
     let system = PathBuf::from(std::env::var_os("SystemRoot").ok_or("未找到 Windows 目录")?);
     if station {
@@ -176,6 +198,20 @@ fn run(id: &str, target: &str, action: &str, station: bool) -> Result<String, St
         }
         return Ok(String::from_utf8_lossy(&data).chars().take(80000).collect());
     }
+    if id == "scrcpy" {
+        // Preserve the official diagnostics when USB debugging is disabled,
+        // permission is pending or no device is connected.
+        let mut cmd = std::process::Command::new(target);
+        cmd.arg("--pause-on-exit=if-error");
+        if let Some(dir) = Path::new(target).parent() {
+            cmd.current_dir(dir);
+        }
+        if let Some(adb) = existing_adb() {
+            cmd.env("ADB", adb);
+        }
+        cmd.spawn().map_err(|e| e.to_string())?;
+        return Ok(String::new());
+    }
     if id == "hermes" {
         hk_core::command(system.join("explorer.exe"))
             .arg(target)
@@ -202,6 +238,13 @@ mod tests {
         fs::write(&path, b"").unwrap();
         let path = path.to_str().unwrap();
         assert!(valid_id("gopeed", path));
+        assert!(!valid_id("scrcpy", path));
+        let phone = tmp.path().join("手机 投屏").join("Scrcpy.EXE");
+        fs::create_dir_all(phone.parent().unwrap()).unwrap();
+        assert!(!valid_id("scrcpy", phone.to_str().unwrap()));
+        fs::write(&phone, b"").unwrap();
+        assert!(valid_id("scrcpy", phone.to_str().unwrap()));
+        assert!(!can_stop("scrcpy"));
         assert!(!valid_id("syncclipboard", path));
         assert!(!valid_id("other", path));
         assert!(!valid_id("station", path));

@@ -72,6 +72,16 @@ export const tools: Tool[] = [
     "手机 电脑 传输 照片",
   ),
   app(
+    "scrcpy",
+    "scrcpy",
+    "手机投屏",
+    "桌面应用",
+    "文件设备",
+    "通过 ADB 投屏并操控自己的 Android 手机。连接设备后，在手机上核对并允许本机 USB 调试。",
+    "https://github.com/Genymobile/scrcpy/releases",
+    "安卓 Android 手机 屏幕 镜像 投射 控制 USB 无线 ADB",
+  ),
+  app(
     "syncclipboard",
     "SyncClipboard",
     "同步剪贴板",
