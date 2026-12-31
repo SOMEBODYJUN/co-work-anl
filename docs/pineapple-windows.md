@@ -4,11 +4,12 @@
 
 ## 安装本分支的构建包
 
-在 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 选择相应提交的成功运行，下载并完整解压 `pineapple-king-windows-x64`。在解压目录下核对安装包的 SHA-256 与该次运行摘要相符，再执行同目录的更新脚本。不要直接双击安装包跨产品名升级，否则可能留下旧卸载项。
+完整解压 `pineapple-king-windows-x64.zip`，以当前 Windows 用户双击 `pineapple-update.cmd`。出现“已核对新版安装、卸载项及单个运行进程”后检查桌面上的菠萝。不要直接双击安装包跨产品名升级，否则可能留下旧卸载项。
+
+下载入口为 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 的成功运行。请只使用该私有仓库提供的包，安装前可用下方命令核对安装包 SHA-256 与该次运行摘要。命令文件会验证同目录更新脚本的 SHA-256，仅对验证通过的 `pineapple-windows.ps1` 移除下载区域标记。RemoteSigned 只对这一次 PowerShell 进程生效，电脑上的策略保持原样。
 
 ```powershell
 Get-FileHash .\*-setup.exe -Algorithm SHA256
-.\pineapple-windows.ps1
 ```
 
 脚本检查包名、版本、摘要及当前用户下的安装记录。升级时，先核实旧版 0.1.1 位于 `%LOCALAPPDATA%\圆头耄耋`，程序和卸载器均存在，且安装目录与这两个文件都没有指向其他位置。只给已登记的旧版卸载器传入静默参数 /S。首次安装或重装同版本时，若没有旧猫，就跳过卸旧步骤。

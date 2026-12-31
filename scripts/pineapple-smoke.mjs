@@ -90,6 +90,16 @@ try {
   await chat.locator(".chat-window textarea").waitFor();
   assert.equal(await chat.locator(".dialog-titlebar strong").innerText(), "菠萝之王");
   await chat.screenshot({ path: "captures/chat.png" });
+  // A test endpoint with no saved credential exercises frontend -> Rust -> Windows
+  // keyring -> chat error event without sending a model request.
+  await chat.locator(".chat-window textarea").fill("菠萝，早安！");
+  await chat.locator(".chat-window textarea").press("Enter");
+  await chat.locator(".error-banner").waitFor();
+  assert.equal(await chat.locator(".error-banner").innerText(), "尚未配置 API Key");
+  await chat.getByText("生成失败", { exact: true }).waitFor();
+  await chat.getByRole("button", { name: "清空" }).click();
+  await chat.locator(".chat-empty").waitFor();
+  console.log("Native chat rejected a missing Windows credential and recovered after clearing.");
   await chat.locator('[title="设置"]').click();
   const settings = await appWindow("settings");
   await visible(settings, "settings", true);

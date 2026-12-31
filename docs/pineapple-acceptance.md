@@ -40,3 +40,9 @@
 - [运行 52961037819](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52961037819) 安装后确认 2 个配置文件和单进程，但 WebView2 没有收到调试参数。按[微软文档](https://learn.microsoft.com/microsoft-edge/webview2/concepts/security)修正一次性测试机上管理员进程忽略用户级选项的问题，仅为桌宠启动设置临时选项，退出步骤前移除。安装包和用户配置不变。另增保存行为偏好后的合成接口和模型保留检查。
 - 下一步查看此提交的 Windows 运行及已安装窗口截图。尚无用户 Windows 执行连接，未在用户电脑上安装。
 - [运行 52962479383](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962479383) 确认 WebView2 158 在 Windows 会话 2 收到测试参数，连接成功，启动时只暴露一个 Tauri 页面。改按桌宠、右键聊天、齿轮设置的实际顺序附加窗口，逐步采图，并核对加载的模型与地址。
+
+### 菠萝之王 · 已安装 Windows 界面核验
+
+- [959dc08c5 的 Windows 运行 52962943595](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962943595) 成功。复用已核验的同一 0.1.2 安装包，在临时机新装，核对 2 份配置、卸载项和唯一进程。WebView2 实测透明背景、无边框、行走、睡眠、长按开心、坐姿、轻抚、右键聊天、设置保存和短叫。核对模型与接口原值留存。[8 张安装后窗口截图](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962943595/artifacts/18328468093) 已下载逐张复看。旧名样本升级证据仍见 52959625915。
+- 单独在 Chromium 158 上用模拟窗口接口播放生产前端，向右行走 3 圈，00–07 顺序完整，实测平均约 12 帧/秒。07→00 后腿深浅交替，按默认 256 像素看没有整身跳位，保留原始 8 帧。
+- 新增面向解压目录的更新入口和中文说明，继续在一次性 Windows 上复验中文带空格目录、模拟下载标记及无凭据的聊天错误恢复。用户 Windows 和个人模型仍未连接。

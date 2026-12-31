@@ -8,6 +8,7 @@ on:
       - 'integrations/patches/maodie.patch'
       - 'integrations/prepare.py'
       - 'scripts/pineapple-*.ps1'
+      - 'scripts/pineapple-update.cmd'
       - 'scripts/pineapple-smoke.mjs'
       - 'tests/pineapple-assets.test.mjs'
   workflow_dispatch:
@@ -86,6 +87,10 @@ jobs:
           }
           New-Item -ItemType Directory .state/package | Out-Null
           Copy-Item -LiteralPath $setup.FullName, 'scripts/pineapple-windows.ps1', 'integrations/Maodie-LICENSE.txt' -Destination .state/package
+          $scriptHash = (Get-FileHash .state/package/pineapple-windows.ps1 -Algorithm SHA256).Hash
+          (Get-Content scripts/pineapple-update.cmd) -replace '__UPDATER_SHA256__', $scriptHash |
+            Set-Content .state/package/pineapple-update.cmd -Encoding ascii
+          Get-Content docs/pineapple-windows.md | Set-Content .state/package/更新说明.txt -Encoding utf8BOM
           $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup.FullName).Hash
           if ($env:RETEST -and $digest -ne (Get-Content -Raw .state/retest/installer.sha256).Trim()) {
             throw 'Retest installer digest mismatch'
@@ -128,7 +133,7 @@ jobs:
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
           $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
           New-Item -ItemType Directory -Path $config | Out-Null
-          $json = '{"settings":{"chat":{"providerConfig":{"baseUrl":"https://example.invalid/v1","model":"pineapple-ci"}},"interaction":{"hissProbability":0},"idleScheduler":{"minDelayMs":3000,"maxDelayMs":3000,"weights":{"sitting":0,"walking":1,"sleeping":1}}}}'
+          $json = '{"settings":{"chat":{"providerConfig":{"baseUrl":"https://example.invalid/v1","model":"pineapple-ci","apiKeyRef":"https://example.invalid/v1"}},"interaction":{"hissProbability":0},"idleScheduler":{"minDelayMs":3000,"maxDelayMs":3000,"weights":{"sitting":0,"walking":1,"sleeping":1}}}}'
           [IO.File]::WriteAllText((Join-Path $config 'maodie.settings.json'), $json)
           $nested = New-Item -ItemType Directory -Path (Join-Path $config '验收样本')
           $sentinel = Join-Path $nested.FullName 'history.txt'
@@ -155,7 +160,16 @@ jobs:
                 $created += @{ LiteralPath = $path; Name = $app }
               }
             }
-            ./.state/package/pineapple-windows.ps1
+            # Reproduce an Explorer-extracted download in a Chinese directory with a space.
+            $folder = Join-Path $env:RUNNER_TEMP '菠萝 Windows'
+            Copy-Item -LiteralPath '.state/package' -Destination $folder -Recurse
+            $updater = Join-Path $folder 'pineapple-windows.ps1'
+            Set-Content -LiteralPath $updater -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" -Encoding ascii
+            & (Join-Path $folder 'pineapple-update.cmd') --no-pause
+            if ($LASTEXITCODE) { throw "Update launcher failed: $LASTEXITCODE" }
+            if (Get-Item -LiteralPath $updater -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+              throw 'Verified update script still marked as downloaded'
+            }
           } finally {
             foreach ($entry in $created) { Remove-ItemProperty @entry }
           }
