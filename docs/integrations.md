@@ -1,18 +1,20 @@
 # 两个能力入口与快捷问答
 
-在 [初始化工作站](installation.md) 后构建。两个管理器的“个人能力库”读取同一份 `D:\AIOS\workstation\catalogs\capabilities.json`。桌宠只连接用户选择的聊天接口。
+更新桌宠请先读[菠萝之王 Windows 更新说明](pineapple-windows.md)，可单独安装。两个管理器在[初始化工作站](installation.md)后构建，共用一份 `D:\AIOS\workstation\catalogs\capabilities.json`。桌宠只连接用户选择的聊天接口。
 
 | 入口 | 在哪里打开 | 这里做了什么 |
 | --- | --- | --- |
 | [HarnessKit 1.19.0](https://github.com/RealZST/HarnessKit/tree/1573269b3e572d3891db726ab53fcc6bba2384d7) | 桌面版左侧“个人能力库” | 在原有侧栏加一页，Rust 命令读取固定目录。保留原管理器的安装、更新、项目切换功能。浏览器服务器模式不提供此页。 |
 | [Skill Dock 1.1.1](https://github.com/gjellerup1857/antigravity-skill-dock/tree/914e56617666b12a98cda1bd21b34da87297e9e6) | Antigravity 右侧“+” → Skill Dock → 顶部“个人能力库” | 在原 MCP App 加面板。新接口 `pp_catalog` 只供面板读取，无可选路径、程序名或其他参数。保留原插件的项目挂载、差异同步与钩子。 |
-| [耄耋桌宠 0.1.1](https://github.com/LiYuuuuy/maodie-desktop-pet/tree/4ce34b1ca20b10f1b20a3955a742a1c5d3381e0c) | 右击桌宠打开对话，齿轮进入设置 | 沿用 Rust、Tauri 2、React 和原来的流式聊天。移除文件投喂的前端事件与 Rust 命令注册，聊天只传文字，不接入 MCP、命令、文件或工作站目录。 |
+| 菠萝之王 0.1.2（[上游 0.1.1](https://github.com/LiYuuuuy/maodie-desktop-pet/tree/4ce34b1ca20b10f1b20a3955a742a1c5d3381e0c)） | 右击桌宠打开对话，齿轮进入设置 | 以菠萝的照片为原型，沿用 Rust、Tauri 2、React 和工作站的流式聊天。聊天只传文字，不接入 MCP、命令、文件或工作站目录。 |
 
 ## 构建与安装
 
 准备 Python 3.10+、Git、Node.js 22.12+ 与 npm。桌宠还用 pnpm 10。构建桌面应用需要当前稳定版 Rust 和 [Tauri 2 平台依赖](https://v2.tauri.app/start/prerequisites/)，Windows 需要 MSVC C++ 构建工具、Windows SDK 与 WebView2。HarnessKit 使用 Cargo 的 Tauri CLI 2，缺少时执行 `cargo install tauri-cli --version "^2" --locked`。桌宠由项目的 pnpm 依赖提供 CLI。
 
-在 PowerShell 中执行以下命令。替换实际 Python 路径和自定义根目录，保持工作站目录固定。GitHub ZIP 解压后先按安装文档初始化，无需为本仓库创建 Git 历史。
+桌宠从源码升级时，在新解压的仓库根目录执行 `.\scripts\pineapple-windows.ps1 -Build`。脚本在 `D:\maodie-dog-build` 下新建独立目录，将 `integrations/patches/maodie.patch` 与 `integrations/pineapple` 应用到锁定的上游，再构建和安装。原来的配置标识 `com.maodie.personal-proxy` 保持不变。跨产品名升级请勿直接双击安装包。
+
+两个能力面板使用以下 PowerShell 命令。替换实际 Python 路径和自定义根目录，保持工作站目录固定。GitHub ZIP 解压后先按安装文档初始化，无需为本仓库创建 Git 历史。
 
 ```powershell
 $Python = "C:\Python314\python.exe"
@@ -23,22 +25,15 @@ $PP = "D:\Tools\bin\pp.cmd"
 
 & $PP fetch skill-dock
 & $PP fetch harnesskit
-& $PP fetch maodie
-& $Python -I -X utf8 $Adapter all --sources $Packages --dest $Desktop
-```
 
-这一步只从已取回的上游读取固定提交，在 `D:\Tools\packages\desktop\<id>` 生成独立工作副本并应用补丁。省略 `--sources` 时会从 GitHub 获取上游。可用 `--tools-root` 改工具根目录，或用 `--dest` 直接指定三个副本的父目录。非默认部署可用 `--workstation` 指向含 `catalogs` 的目录。脚本默认使用自身所在的工作站包。
-
-以下三条命令可分别执行。每条都会安装该源码锁定的前端依赖并运行上游构建工具，需要网络和可信的本地工具链。
-
-```powershell
 & $Python -I -X utf8 $Adapter skill-dock --sources $Packages --dest $Desktop --build frontend --install-dock
 & $Python -I -X utf8 $Adapter harnesskit --sources $Packages --dest $Desktop --build native
-& $Python -I -X utf8 $Adapter maodie --sources $Packages --dest $Desktop --build native
 ```
 
+两条构建命令可以分别执行。在 `D:\Tools\packages\desktop\<id>` 下生成独立副本，应用补丁并安装锁定依赖。省略 `--sources` 时会从 GitHub 获取上游。可用 `--tools-root` 改工具根目录，或用 `--dest` 直接指定副本的父目录。非默认部署可用 `--workstation` 指向含 `catalogs` 的目录。脚本默认使用自身所在的工作站包。
+
 - **Skill Dock** 的 `--install-dock` 会把构建结果放到当前用户的 `%USERPROFILE%\.gemini\config\plugins\skill-dock`。脚本保留已有插件，发现同名目录就停止。升级前退出宿主并把原插件备份到插件目录之外。需要先审阅时去掉该选项，检查 `plugin.json`、`mcp_config.json` 和 `hooks.json`。安装后重新加载插件，在宿主中启用。MCP 服务绑定本机 Node，原生钩子仍需要宿主能找到 `node`。不修改 Antigravity 可执行文件或内置规则。
-- **HarnessKit** 的 Windows 安装包位于 `desktop\harnesskit\target\release\bundle`，桌宠位于 `desktop\maodie\src-tauri\target\release\bundle`。自行运行所需安装包。HarnessKit 本机构建关闭上游更新签名产物，保留上游应用标识。已有安装请先备份，直接升级为上游发行版会丢失此页。
+- **HarnessKit** 的 Windows 安装包位于 `desktop\harnesskit\target\release\bundle`。HarnessKit 本机构建关闭上游更新签名产物，保留上游应用标识。已有安装请先备份，直接升级为上游发行版会丢失此页。
 - **仅测试前端** 可以用 `--build frontend`。两个桌面项目都需要 `--build native` 才能验证原生窗口、凭据和拖放。只准备源码时，Skill Dock 上游自带的 `dist` 仍是旧版，务必完成构建。
 - **重复运行** 会检查已处理提交、补丁、生成文件和本地编辑。上游变更、适配代码变更或工作站移动后，选择新的 `--dest` 重新构建，保留原副本供回滚。单独更新能力卡片只需在两个入口分别点“刷新”。
 
@@ -50,6 +45,8 @@ $PP = "D:\Tools\bin\pp.cmd"
 4. 卡片“复制获取源码命令”只会生成对应上游的获取指令。它不会安装软件。两个管理器各自的原生项目副本、开关、搜索索引仍由原产品维护。需要复制共享 Skill 到指定项目时，使用 `scripts\registry.py sync` 并先确认目标目录。
 
 ## 桌宠首用
+
+轻点菠萝通常会得到一次歪头回应，偶尔会短叫。原地按住半秒再松手，它会开心地摇尾巴。按住移动可拖动。启用随机行为时，菠萝会坐着、散步或趴下休息。关闭随机行为可让它留在原地。
 
 设置中填写可信服务的 HTTPS Base URL、模型名和 API Key，先保存，再测试。地址应为服务根路径，例如 `https://example.com/v1`，不含查询串或密钥。测试访问 `/models`，对话使用 OpenAI 兼容的 `/chat/completions` 流式接口。有些兼容服务没有模型列表接口，请按供应商说明核对。接口调用可能计费。
 

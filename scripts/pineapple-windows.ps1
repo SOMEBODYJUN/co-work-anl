@@ -25,6 +25,18 @@ function Get-PetProcesses {
     Get-Process -Name 'maodie-desktop-pet' -ErrorAction SilentlyContinue
 }
 
+function Assert-PetInstallPath($Directory) {
+    foreach ($path in @($Directory, (Join-Path $Directory $binary), (Join-Path $Directory 'uninstall.exe'))) {
+        if (Test-Path -LiteralPath $path) {
+            $item = Get-Item -Force -LiteralPath $path
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint -or
+                $item.PSIsContainer -ne ($path -eq $Directory)) {
+                throw "安装路径是链接或文件类型不符，停止更新 $path"
+            }
+        }
+    }
+}
+
 function Get-PetRegistration($Product) {
     $key = Join-Path $registry $Product
     if (Test-Path -LiteralPath $key) {
@@ -51,7 +63,8 @@ if ($Build) {
     $adapter = Join-Path (Split-Path $PSScriptRoot -Parent) 'integrations\prepare.py'
     if (-not (Test-Path -LiteralPath $adapter -PathType Leaf)) { throw '本地构建需要本分支完整源码。' }
     $root = 'D:\maodie-dog-build'
-    if (-not (Test-Path -LiteralPath $root)) { New-Item -ItemType Directory -Path $root | Out-Null }
+    $createdRoot = -not (Test-Path -LiteralPath $root)
+    if ($createdRoot) { New-Item -ItemType Directory -Path $root | Out-Null }
     if ((Get-Item -LiteralPath $root).Attributes -band [IO.FileAttributes]::ReparsePoint) {
         throw '构建目录不能是链接。'
     }
@@ -77,10 +90,13 @@ if (-not $Build -and $hash -ne (Get-Content -Raw -LiteralPath (Join-Path $bundle
 }
 Write-Host "$name $version   SHA-256 $hash"
 
+Assert-PetInstallPath $oldFolder
+Assert-PetInstallPath $newFolder
 $old = Get-PetRegistration $oldName
 $current = Get-PetRegistration $name
 $uninstaller = Join-Path $oldFolder 'uninstall.exe'
 if ($old -and ($old.DisplayVersion -ne '0.1.1' -or
+    -not (Test-Path -LiteralPath $oldExe -PathType Leaf) -or
     -not (Test-Path -LiteralPath $uninstaller -PathType Leaf))) {
     throw '旧版版本号或卸载程序不符合预期。'
 }
@@ -143,7 +159,10 @@ function Restore-PetConfig {
     if ($conflicts) { throw "检测到 $conflicts 个配置文件有并发改动，保留当前内容，未启动桌宠。" }
     Write-Host "已核对原配置目录，$($snapshot.Count) 个文件。"
 }
-if (Test-Path -LiteralPath $settings -PathType Container) { Save-PetConfig $settings }
+if (Test-Path -LiteralPath $settings) {
+    if (-not (Test-Path -LiteralPath $settings -PathType Container)) { throw "配置目录无效 $settings" }
+    Save-PetConfig $settings
+}
 try {
     if ($old) {
         Invoke-PetInstaller $uninstaller
@@ -158,9 +177,11 @@ try {
 } finally {
     Restore-PetConfig
 }
+Assert-PetInstallPath $newFolder
 $installed = Get-PetRegistration $name
 if ($installed.DisplayVersion -ne $version -or (Get-PetRegistration $oldName) -or
-    (Test-Path -LiteralPath $oldExe) -or -not (Test-Path -LiteralPath $newExe -PathType Leaf)) {
+    (Test-Path -LiteralPath $oldExe) -or -not (Test-Path -LiteralPath $newExe -PathType Leaf) -or
+    -not (Test-Path -LiteralPath (Join-Path $newFolder 'uninstall.exe') -PathType Leaf)) {
     throw '安装后进程文件或卸载项检查失败。'
 }
 if (-not (Get-PetProcesses)) { Start-Process -FilePath $newExe }
@@ -172,8 +193,28 @@ Write-Host '请实测透明无边框、单击、长按、拖动、待机六种�
 if ($Build) {
     $answer = Read-Host "全部验收通过后输入 OK 清理本次构建目录，其他输入保留 $dest"
     if ($answer -ceq 'OK') {
-        # Remove this checkout and its pnpm links without following their targets.
-        & $Python -I -X utf8 -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' $dest
+        foreach ($directory in @($root, $dest)) {
+            if ((Get-Item -Force -LiteralPath $directory).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "构建目录已变成链接，停止清理 $directory"
+            }
+        }
+        # Windows Git objects can be read-only. Never chmod pnpm links or their targets.
+        $cleanup = @'
+import os, shutil, stat, sys
+def retry_readonly(remove, path, error):
+    info = os.lstat(path)
+    if not (isinstance(error[1], PermissionError) and stat.S_ISREG(info.st_mode)
+            and info.st_nlink == 1 and not info.st_mode & stat.S_IWRITE):
+        raise error[1]
+    os.chmod(path, stat.S_IWRITE)
+    remove(path)
+shutil.rmtree(sys.argv[1], onerror=retry_readonly)
+'@
+        & $Python -I -X utf8 -c $cleanup $dest
         if ($LASTEXITCODE -ne 0) { throw "未能清理 $dest" }
+        if ($createdRoot -and -not (Get-ChildItem -Force -LiteralPath $root)) {
+            [IO.Directory]::Delete($root, $false)
+        }
+        Write-Host "已清理本次构建目录 $dest"
     }
 }

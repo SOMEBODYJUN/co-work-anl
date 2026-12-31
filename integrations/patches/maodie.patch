@@ -822,7 +822,7 @@ index 02d6032..961d9da 100644
                发送
              </button>
 diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
-index 6bae416..ad0c6cd 100644
+index 6bae416..4db68dc 100644
 --- a/src/app/PetApp.tsx
 +++ b/src/app/PetApp.tsx
 @@ -1,5 +1,4 @@
@@ -831,10 +831,12 @@ index 6bae416..ad0c6cd 100644
 -import { getCurrentWebview } from "@tauri-apps/api/webview";
  import {
    LogicalPosition,
-@@ -11,16 +10,10 @@ import {
+@@ -10,17 +9,11 @@ import {
+   getCurrentWindow,
  } from "@tauri-apps/api/window";
- import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 -import { DropOverlay } from "../components/DropOverlay";
++import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
  import { PetSprite } from "../components/PetSprite";
  import { classifyGesture, type PointerSample } from "../pet/clickGesture";
 -import {
@@ -872,14 +874,21 @@ index 6bae416..ad0c6cd 100644
 +    void appWindow.listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
        (dispose) => (unlistenChat = dispose),
      );
-@@ -101,5 +98,5 @@ export function PetApp() {
+@@ -101,56 +98,16 @@ export function PetApp() {
      if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) scheduleIdle();
      return () => scheduler.cancel();
 -  }, [machine.mode, machine.visual, scheduleIdle, scheduler]);
 +  }, [machine, scheduleIdle, scheduler]);
 
    useEffect(() => {
-@@ -109,48 +106,4 @@ export function PetApp() {
+-    if (machine.visual !== "walking" || machine.mode) return;
++    if (!settings.idleScheduler.enabled) dispatch({ type: "IDLE_DISABLED" });
++  }, [dispatch, settings.idleScheduler.enabled]);
++
++  useLayoutEffect(() => {
++    if (!settings.idleScheduler.enabled || machine.visual !== "walking" || machine.mode) return;
+     setDirection(machine.direction);
+     return startWalking(machine.direction, settings, setDirection);
    }, [machine.direction, machine.mode, machine.visual, settings]);
 
 -  useEffect(() => {
@@ -928,14 +937,14 @@ index 6bae416..ad0c6cd 100644
 -
    useEffect(() => {
      if (machine.mode !== "chat_open") return;
-@@ -210,5 +163,5 @@ export function PetApp() {
+@@ -210,5 +167,5 @@ export function PetApp() {
    const onPointerDown = (event: React.PointerEvent) => {
      if (event.button !== 0) return;
 -    pointerStart.current = { x: event.clientX, y: event.clientY, time: performance.now() };
 +    pointerStart.current = { x: event.screenX, y: event.screenY, time: performance.now() };
      dragStarted.current = false;
      event.currentTarget.setPointerCapture(event.pointerId);
-@@ -217,22 +170,17 @@ export function PetApp() {
+@@ -217,22 +174,17 @@ export function PetApp() {
    const onPointerMove = (event: React.PointerEvent) => {
      if (!pointerStart.current || dragStarted.current) return;
 -    const end = { x: event.clientX, y: event.clientY, time: performance.now() };
@@ -961,7 +970,7 @@ index 6bae416..ad0c6cd 100644
 -      dispatch({ type: "LEFT_CLICK", random: Math.random() });
      }
      pointerStart.current = undefined;
-@@ -240,4 +188,15 @@ export function PetApp() {
+@@ -240,4 +192,15 @@ export function PetApp() {
    };
 
 +  const onPointerUp = (event: React.PointerEvent) => {
@@ -977,7 +986,7 @@ index 6bae416..ad0c6cd 100644
 +
    const onContextMenu = (event: React.MouseEvent) => {
      event.preventDefault();
-@@ -249,18 +208,19 @@ export function PetApp() {
+@@ -249,18 +212,19 @@ export function PetApp() {
    return (
      <main
 -      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
@@ -1002,12 +1011,20 @@ index 6bae416..ad0c6cd 100644
      </main>
    );
 diff --git a/src/app/SettingsApp.tsx b/src/app/SettingsApp.tsx
-index e2e26e2..75fa6db 100644
+index e2e26e2..f6a4da6 100644
 --- a/src/app/SettingsApp.tsx
 +++ b/src/app/SettingsApp.tsx
-@@ -18,12 +18,23 @@ export function SettingsApp() {
+@@ -4,5 +4,5 @@ import { LogicalSize, getAllWindows, getCurrentWindow } from "@tauri-apps/api/wi
+ import { useEffect, useState } from "react";
+ import { SettingsForm } from "../components/SettingsForm";
+-import { DEFAULT_SETTINGS } from "../settings/defaults";
++import { DEFAULT_SETTINGS, migrateSettings } from "../settings/defaults";
+ import { loadSettings, saveSettings } from "../settings/settingsStore";
+ import type { AppSettings } from "../settings/schema";
+@@ -18,17 +18,28 @@ export function SettingsApp() {
 
    const save = async () => {
+-    let next = settings;
 +    const endpoint = settings.chat.providerConfig.baseUrl;
 +    if (apiKey.trim() || endpoint) {
 +      try {
@@ -1019,18 +1036,25 @@ index e2e26e2..75fa6db 100644
 +        return;
 +      }
 +    }
-     let next = settings;
++    let next = migrateSettings(settings);
      if (apiKey.trim()) {
 -      await invoke("save_api_key", { providerId: "openai-compatible", apiKey: apiKey.trim() });
 +      await invoke("save_api_key", { providerId: endpoint, apiKey: apiKey.trim() });
        next = {
-         ...settings,
+-        ...settings,
++        ...next,
          chat: {
            ...settings.chat,
 -          providerConfig: { ...settings.chat.providerConfig, apiKeyRef: "openai-compatible" },
 +          providerConfig: { ...settings.chat.providerConfig, apiKeyRef: endpoint },
          },
        };
+-      setSettings(next);
+       setApiKey("");
+     }
++    setSettings(next);
+     await saveSettings(next);
+     await emit("settings://changed", next);
 @@ -49,5 +60,5 @@ export function SettingsApp() {
        setStatus(result.message);
      } catch (error) {
@@ -1333,23 +1357,35 @@ index b89b8a0..3e5c0ba 100644
    };
    requestAnimationFrame(tick);
 diff --git a/src/pet/petMachine.ts b/src/pet/petMachine.ts
-index 1f30d3e..f2e746b 100644
+index 1f30d3e..0b7f673 100644
 --- a/src/pet/petMachine.ts
 +++ b/src/pet/petMachine.ts
-@@ -46,4 +46,7 @@ export function reducePet(
+@@ -46,4 +46,11 @@ export function reducePet(
        return { ...state, visual, direction: visual === "walking" && Math.random() < 0.5 ? "left" : "right" };
      }
++    case "IDLE_DISABLED":
++      return state.visual === "walking" || state.visual === "sleeping"
++        ? { ...state, visual: "sitting" }
++        : state;
 +    case "LONG_PRESS":
 +      // The chat-only build has no file-feeding interaction to trigger happy.
 +      return state.mode || isBusy(state) ? state : { ...state, visual: "happy" };
      case "LEFT_CLICK":
        if (state.mode || isBusy(state)) return state;
+@@ -53,5 +60,6 @@ export function reducePet(
+       };
+     case "PET_DRAG_START":
+-      return isBusy(state) ? state : { ...state, visual: "sitting", mode: "dragging_pet" };
++      // Native dragging must not forget a chat window that is still visible.
++      return state.mode || isBusy(state) ? state : { ...state, visual: "sitting", mode: "dragging_pet" };
+     case "PET_DRAG_END":
+       return state.mode === "dragging_pet" ? { ...state, mode: null } : state;
 diff --git a/src/pet/playFrames.ts b/src/pet/playFrames.ts
 new file mode 100644
-index 0000000..3e1b82f
+index 0000000..310fb16
 --- /dev/null
 +++ b/src/pet/playFrames.ts
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,35 @@
 +import { ANIMATION_CONFIG, type VisualState } from "./types";
 +
 +// Keep timer side effects outside React state updaters, which may run twice.
@@ -1360,40 +1396,62 @@ index 0000000..3e1b82f
 +  show: (frame: number) => void,
 +  onComplete: (finished: VisualState) => void,
 +) {
-+  const { fps, loop, durationMs } = ANIMATION_CONFIG[state];
++  const { fps, loop, durationMs, restMs = 0 } = ANIMATION_CONFIG[state];
++  const rate = Math.max(1, fps * fpsMultiplier);
 +  let frame = 0;
-+  show(frame);
-+  const timer = setInterval(() => {
-+    frame += 1;
++  let timer: ReturnType<typeof setTimeout>;
++  const advance = () => {
 +    if (frame === frameCount && !loop) {
-+      clearInterval(timer);
 +      onComplete(state);
 +      return;
 +    }
 +    frame %= frameCount;
-+    show(frame);
-+  }, 1_000 / Math.max(1, fps * fpsMultiplier));
++    show(frame++);
++    // A blink is brief. Rest on the neutral last pose before tilting again.
++    const hold = frame === frameCount ? restMs : 0;
++    timer = setTimeout(advance, (1_000 + fps * hold) / rate);
++  };
++  advance();
 +  const deadline = durationMs && setTimeout(() => {
-+    clearInterval(timer);
++    clearTimeout(timer);
 +    onComplete(state);
 +  }, durationMs);
 +  return () => {
-+    clearInterval(timer);
++    clearTimeout(timer);
 +    if (deadline) clearTimeout(deadline);
 +  };
 +}
 diff --git a/src/pet/types.ts b/src/pet/types.ts
-index 39bb58e..de9b3b6 100644
+index 39bb58e..bd17b6c 100644
 --- a/src/pet/types.ts
 +++ b/src/pet/types.ts
-@@ -11,4 +11,5 @@ export type PetEvent =
+@@ -10,5 +10,7 @@ export type SystemMode = "dragging_pet" | "file_drag_hover" | "chat_open" | "hid
+ export type PetEvent =
    | { type: "IDLE_TIMEOUT"; random?: number }
++  | { type: "IDLE_DISABLED" }
    | { type: "LEFT_CLICK"; random: number }
 +  | { type: "LONG_PRESS" }
    | { type: "PET_DRAG_START" }
    | { type: "PET_DRAG_END" }
+@@ -31,11 +33,11 @@ export type PetMachineState = {
+ export const ANIMATION_CONFIG: Record<
+   VisualState,
+-  { fps: number; loop: boolean; durationMs?: number }
++  { fps: number; loop: boolean; durationMs?: number; restMs?: number }
+ > = {
+-  sitting: { fps: 8, loop: true },
++  sitting: { fps: 8, loop: true, restMs: 3_200 },
+   walking: { fps: 12, loop: true },
+-  sleeping: { fps: 6, loop: true },
+-  happy: { fps: 12, loop: true, durationMs: 2_000 },
+-  petting: { fps: 12, loop: false },
++  sleeping: { fps: 3, loop: true, restMs: 650 },
++  happy: { fps: 8, loop: true, durationMs: 2_000 },
++  petting: { fps: 8, loop: false },
+   hissing: { fps: 12, loop: false },
+ };
 diff --git a/src/settings/defaults.ts b/src/settings/defaults.ts
-index 4dde827..a3c913e 100644
+index 4dde827..93a9a6c 100644
 --- a/src/settings/defaults.ts
 +++ b/src/settings/defaults.ts
 @@ -11,5 +11,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
@@ -1417,6 +1475,18 @@ index 4dde827..a3c913e 100644
 +      model: "",
        temperature: 0.8,
        maxOutputTokens: 800,
+@@ -77,4 +77,11 @@ export function migrateSettings(value: unknown): AppSettings {
+     Math.max(0, Number(merged.interaction.hissProbability) || 0),
+   );
++  // Empty fields become 0, and browser timers overflow above a signed 32-bit delay.
++  for (const key of ["minDelayMs", "maxDelayMs"] as const) {
++    const delay = Number(merged.idleScheduler[key]);
++    merged.idleScheduler[key] = Number.isFinite(delay)
++      ? Math.max(1_000, Math.min(2_147_483_647, delay))
++      : DEFAULT_SETTINGS.idleScheduler[key];
++  }
+   if (merged.idleScheduler.minDelayMs > merged.idleScheduler.maxDelayMs) {
+     [merged.idleScheduler.minDelayMs, merged.idleScheduler.maxDelayMs] = [
 diff --git a/src/skills/maodie.system.md b/src/skills/maodie.system.md
 index 5c6d21a..883f0a5 100644
 --- a/src/skills/maodie.system.md
@@ -1509,14 +1579,14 @@ index 0000000..7ee2fe9
 +});
 diff --git a/tests/dogAnimation.test.ts b/tests/dogAnimation.test.ts
 new file mode 100644
-index 0000000..e10380a
+index 0000000..ade87bb
 --- /dev/null
 +++ b/tests/dogAnimation.test.ts
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,86 @@
 +import { afterEach, expect, it, vi } from "vitest";
 +import { playFrames } from "../src/pet/playFrames";
 +import { INITIAL_PET_STATE, reducePet } from "../src/pet/petMachine";
-+import { DEFAULT_SETTINGS } from "../src/settings/defaults";
++import { DEFAULT_SETTINGS, migrateSettings } from "../src/settings/defaults";
 +
 +afterEach(() => { vi.useRealTimers(); });
 +
@@ -1551,13 +1621,15 @@ index 0000000..e10380a
 +  expect(vi.getTimerCount()).toBe(0);
 +});
 +
-+it.each([["walking", 12], ["sitting", 8], ["sleeping", 6]] as const)(
-+  "%s loops at its configured rate and can be interrupted", (state, fps) => {
++it.each([["walking", 12, 0], ["sitting", 8, 3_200], ["sleeping", 3, 650]] as const)(
++  "%s pauses only at the end of each cycle and can be interrupted", (state, fps, restMs) => {
 +    vi.useFakeTimers();
 +    const frames: number[] = [];
 +    const complete = vi.fn();
 +    const stop = playFrames(state, 8, 1, (frame) => frames.push(frame), complete);
-+    vi.advanceTimersByTime(Math.ceil(8000 / fps));
++    vi.advanceTimersByTime(Math.floor(1_000 / fps) * 8 + restMs - 1);
++    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
++    vi.advanceTimersByTime(1);
 +    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0]);
 +    stop();
 +    expect(vi.getTimerCount()).toBe(0);
@@ -1575,6 +1647,28 @@ index 0000000..e10380a
 +    expect(reducePet(busy, { type: "ANIMATION_COMPLETE", state: stale }, DEFAULT_SETTINGS)).toBe(busy);
 +  },
 +);
++
++it("keeps the chat window and machine in sync when the pet is dragged", () => {
++  const chat = reducePet(INITIAL_PET_STATE, { type: "RIGHT_CLICK" }, DEFAULT_SETTINGS);
++  const drag = reducePet(chat, { type: "PET_DRAG_START" }, DEFAULT_SETTINGS);
++  const drop = reducePet(drag, { type: "PET_DRAG_END" }, DEFAULT_SETTINGS);
++  expect(drop.mode).toBe("chat_open");
++  expect(reducePet(drop, { type: "RIGHT_CLICK" }, DEFAULT_SETTINGS).mode).toBeNull();
++});
++
++it("stops automatic movement when disabled, without interrupting a gesture", () => {
++  for (const visual of ["walking", "sleeping", "happy", "petting", "hissing"] as const) {
++    const state = { ...INITIAL_PET_STATE, visual };
++    const next = reducePet(state, { type: "IDLE_DISABLED" }, DEFAULT_SETTINGS);
++    expect(next.visual).toBe(visual === "walking" || visual === "sleeping" ? "sitting" : visual);
++  }
++});
++
++it("guards against rapid switching when the delay input was cleared or overflowed", () => {
++  const idle = migrateSettings({ idleScheduler: { minDelayMs: 0, maxDelayMs: 3e9 } }).idleScheduler;
++  expect(idle.minDelayMs).toBe(1_000);
++  expect(idle.maxDelayMs).toBeLessThanOrEqual(2_147_483_647);
++});
 diff --git a/tests/dogMovement.test.ts b/tests/dogMovement.test.ts
 new file mode 100644
 index 0000000..3b34af1

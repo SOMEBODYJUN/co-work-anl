@@ -40,6 +40,7 @@ $PP = 'D:\Tools\bin\pp.cmd'
 | 看懂所有工作站和日常流程 | [中文 Handbook](docs/HANDBOOK.md) |
 | 安装、目录、自检与故障恢复 | [安装说明](docs/installation.md) |
 | 两个中文能力面板、桌宠构建 | [桌面集成](docs/integrations.md) |
+| 从圆头耄耋更新到菠萝之王 | [Windows 安装、保留配置与验收](docs/pineapple-windows.md) |
 | 了解已确认选型和施工边界 | [设计基线](docs/DESIGN.md) |
 | 查真实来源、许可证和各站准备方式 | [上游与配方](docs/upstreams.md) |
 | 查看测试证据及本机待验项目 | [验收报告](docs/ACCEPTANCE.md) |
@@ -47,13 +48,14 @@ $PP = 'D:\Tools\bin\pp.cmd'
 
 ## 两个能力面板和桌宠
 
-在部署后的目录运行，分别构建所需组件：
+只想把桌宠换成菠萝时，请按[菠萝之王 Windows 更新说明](docs/pineapple-windows.md)使用安装包内的 `pineapple-windows.ps1`。脚本核对安装包和原安装记录，保留原工作站版的配置。产品名已变，直接双击新安装包可能留下两个卸载项。单独更新桌宠无需初始化整个工作站。
+
+两个能力面板可在部署后的目录分别构建。
 
 ```powershell
 $Adapter = 'D:\AIOS\workstation\integrations\prepare.py'
 & $Python -I -X utf8 $Adapter skill-dock --build frontend --install-dock
 & $Python -I -X utf8 $Adapter harnesskit --build native
-& $Python -I -X utf8 $Adapter maodie --build native
 ```
 
 前端需要 Node/npm，桌宠另需 pnpm；原生桌面构建需要 Rust、Tauri 平台依赖，HarnessKit 还需 Cargo Tauri CLI。详见桌面集成文档。也可以先用 `--build frontend` 验证界面。
