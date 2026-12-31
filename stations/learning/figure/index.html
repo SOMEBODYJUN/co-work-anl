@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="四个合成观测的有放回抽样实验。调整样本量，查看所有可能均值的精确概率。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:">
+<title>四个数，多少种均值？ · 重抽样实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.75 system-ui,sans-serif;color:#183849;background:#fafbf8}main{max-width:920px;padding:6vh 4vw;margin:auto}header{display:flex;justify-content:space-between;font-size:.85rem;letter-spacing:.04em;color:#426062;border-bottom:1px solid #b7c7c4;padding-bottom:10px}h1{font-size:clamp(24px,4vw,42px);margin:32px 0 4px;line-height:1.25}p{margin:10px 0}section{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:24px 0}output{font-weight:650;color:#0c7568}input{accent-color:#127568;width:180px}#chart{height:355px}footer{margin-top:18px;border-top:1px solid #b7c7c4;padding-top:12px;font-size:.9rem}a{color:#196d67}
+</style>
+</head>
+<body>
+<main>
+<header><strong>统计实验室</strong><span>01　经验分布</span></header>
+<h1>四个数，多少种均值？</h1>
+<p>从 2、3、6、9 中等概率抽一个数，每次放回。把一次实验中的所有数相加，再除以抽取次数。每个点表示一种可能的均值，点越高，出现的机会越大。</p>
+<section><label for="size">每次抽取 <strong id="n">4</strong> 个数</label><input id="size" type="range" min="1" max="7" step="1" value="4"><output aria-live="polite"></output></section>
+<div id="chart" role="img" aria-label="各个重抽均值的出现概率"></div>
+<footer>只有抽取次数等于 4 时，才对应配套 Notebook 中与原样本等大的普通自举实验。改变次数是为了观察均值的波动随样本量如何变化。<p><a href="https://doi.org/10.1214/aos/1176344552" rel="noreferrer">Efron（1979） · 原始论文</a></p></footer>
+</main>
+<script src="vendor/g2.min.js"></script>
+<script src="distribution.js"></script>
+</body>
+</html>

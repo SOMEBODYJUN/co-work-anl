@@ -1,0 +1,559 @@
+diff --git a/app/app.config.ts b/app/app.config.ts
+index 842a928..45a8f72 100644
+--- a/app/app.config.ts
++++ b/app/app.config.ts
+@@ -1,7 +1,7 @@
+ export default defineAppConfig({
+   ui: {
+     colors: {
+-      primary: 'green',
++      primary: 'emerald',
+       neutral: 'slate'
+     },
+     button: {
+diff --git a/app/app.vue b/app/app.vue
+index 7206972..aab3141 100644
+--- a/app/app.vue
++++ b/app/app.vue
+@@ -13,7 +13,7 @@ useHead({
+     { rel: 'icon', href: '/favicon.ico' }
+   ],
+   htmlAttrs: {
+-    lang: 'en'
++    lang: 'zh-CN'
+   }
+ })
+ 
+@@ -36,7 +36,7 @@ useSeoMeta({
+ 
+ <template>
+   <UApp>
+-    <NuxtPwaManifest />
++
+     <AppHeader />
+     <UMain>
+       <NuxtPage />
+@@ -47,7 +47,7 @@ useSeoMeta({
+     <UFooter>
+       <template #left>
+         <p class="text-sm text-muted">
+-          Powered by Nuxt
++          <a href="/source.zip" download>源码与许可证 · AGPLv3</a>
+         </p>
+       </template>
+ 
+diff --git a/app/components/AppHeader.vue b/app/components/AppHeader.vue
+index 2fb954a..2eb04ee 100644
+--- a/app/components/AppHeader.vue
++++ b/app/components/AppHeader.vue
+@@ -9,10 +9,6 @@ const items = computed<NavigationMenuItem[]>(() => [{
+   label: t('recognize'),
+   to: '/ocr',
+   active: route.path.startsWith('/ocr')
+-}, {
+-  label: t('comment'),
+-  to: '/comment',
+-  active: route.path.startsWith('/comment')
+ }
+ ])
+ </script>
+@@ -20,7 +16,7 @@ const items = computed<NavigationMenuItem[]>(() => [{
+ <template>
+   <UHeader>
+     <template #left>
+-      <NuxtLink to="/">
++      <NuxtLink to="/ocr">
+         <AppLogoText class="w-auto h-6 shrink-0" />
+       </NuxtLink>
+     </template>
+@@ -66,10 +62,7 @@ const items = computed<NavigationMenuItem[]>(() => [{
+         class="text-[#ff6699] hover:text-[#ff8cb0] hover:bg-color-[#ff8cb0]"
+         variant="ghost"
+       />
+-      <img
+-        alt="GitHub Repo stars"
+-        src="https://img.shields.io/github/stars/alephpi/texo?style=plastic"
+-      >
++
+     </template>
+   </UHeader>
+ </template>
+diff --git a/app/components/PdfSelection.vue b/app/components/PdfSelection.vue
+new file mode 100644
+index 0000000..9fb78c3
+--- /dev/null
++++ b/app/components/PdfSelection.vue
+@@ -0,0 +1,143 @@
++<!-- Personal Proxy, 2026-12-31. Render only the chosen PDF page, wholly in this browser. -->
++<script setup lang="ts">
++const emit = defineEmits<{ image: [file: File] }>()
++const file = ref<HTMLInputElement>()
++const dialog = ref<HTMLDialogElement>()
++const page = ref<HTMLCanvasElement>()
++const overlay = ref<HTMLCanvasElement>()
++const number = ref(1), count = ref(0), drawn = ref(0), busy = ref(false)
++const message = ref('')
++let doc: any, loading: any, renderTask: any
++let origin: number[] | undefined
++let box: number[] | undefined
++let sequence = 0
++
++function release() {
++  ++sequence
++  renderTask?.cancel()
++  void loading?.destroy()
++  doc = loading = renderTask = undefined
++  number.value = 1
++  drawn.value = count.value = 0
++  busy.value = false
++  if (page.value) page.value.width = 0
++  if (overlay.value) overlay.value.width = 0
++  if (file.value) file.value.value = ''
++}
++async function choose() {
++  const pdf = file.value?.files?.[0]
++  if (!pdf) return
++  dialog.value!.showModal()
++  const id = ++sequence
++  message.value = ''
++  busy.value = true
++  try {
++    const url = '/pdfjs/build/pdf.min.mjs'
++    const pdfjs = await import(/* @vite-ignore */ url)
++    pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/build/pdf.worker.min.mjs'
++    const data = await pdf.arrayBuffer()
++    if (id !== sequence) return
++    loading = pdfjs.getDocument({
++      data, isEvalSupported: false, disableAutoFetch: true,
++      cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, wasmUrl: '/pdfjs/wasm/',
++      standardFontDataUrl: '/pdfjs/standard_fonts/', iccUrl: '/pdfjs/iccs/'
++    })
++    const loaded = await loading.promise
++    if (id !== sequence) return
++    doc = loaded
++    count.value = doc.numPages
++    await draw()
++  } catch (err) {
++    if (id === sequence) message.value = '无法打开，请先检查文档是否受保护或损坏。' + String(err)
++  } finally {
++    if (id === sequence) busy.value = false
++  }
++}
++async function draw() {
++  if (!doc || !Number.isInteger(number.value) || number.value < 1 || number.value > count.value) {
++    message.value = '请填写有效页码'
++    return
++  }
++  const id = sequence
++  busy.value = true
++  message.value = ''
++  drawn.value = 0
++  origin = box = undefined
++  try {
++    const p = await doc.getPage(number.value)
++    if (id !== sequence) return
++    const canvas = page.value!
++    const normal = p.getViewport({ scale: 1 })
++    const scale = Math.min(3, 2600 / Math.max(normal.width, normal.height))
++    const viewport = p.getViewport({ scale })
++    canvas.width = overlay.value!.width = Math.ceil(viewport.width)
++    canvas.height = overlay.value!.height = Math.ceil(viewport.height)
++    renderTask = p.render({ canvas, viewport })
++    await renderTask.promise
++    if (id === sequence) drawn.value = number.value
++    p.cleanup()
++  } catch (err) {
++    if (id === sequence) message.value = '页面渲染失败。' + String(err)
++  } finally { if (id === sequence) busy.value = false }
++}
++
++function position(ev: PointerEvent) {
++  const c = overlay.value!, r = c.getBoundingClientRect()
++  return [Math.round((ev.clientX-r.left)*c.width/r.width), Math.round((ev.clientY-r.top)*c.height/r.height)]
++}
++function start(ev: PointerEvent) {
++  if (!drawn.value || busy.value) return
++  overlay.value!.setPointerCapture(ev.pointerId)
++  origin = position(ev)
++  box = undefined
++  move(ev)
++}
++function move(ev: PointerEvent) {
++  if (!origin) return
++  const c = overlay.value!, ctx = c.getContext('2d')!
++  const [x,y] = position(ev), [u,v] = origin
++  const left = Math.max(0, Math.min(x,u)), top = Math.max(0, Math.min(y,v))
++  const w = Math.min(c.width, Math.max(x,u)) - left, h = Math.min(c.height, Math.max(y,v)) - top
++  ctx.clearRect(0,0,c.width,c.height)
++  if (w < 4 || h < 4) { box = undefined; return }
++  box = [left,top,w,h]
++  ctx.fillStyle = 'rgba(12,29,46,.4)'
++  ctx.fillRect(0,0,c.width,c.height)
++  ctx.clearRect(left,top,w,h)
++  ctx.strokeStyle = '#06a676'
++  ctx.lineWidth = 3
++  ctx.strokeRect(left,top,w,h)
++}
++async function useSelection() {
++  if (!drawn.value || number.value !== drawn.value || busy.value) return
++  const c = page.value!, id = sequence
++  const [x,y,w,h] = box || [0,0,c.width,c.height]
++  const cropped = document.createElement('canvas')
++  cropped.width = w
++  cropped.height = h
++  cropped.getContext('2d')!.drawImage(c,x,y,w,h,0,0,w,h)
++  cropped.toBlob(blob => {
++    if (!blob || id !== sequence) return
++    emit('image', new File([blob], 'page-'+drawn.value+'.png', {type: 'image/png'}))
++    dialog.value!.close()
++  })
++}
++onBeforeUnmount(release)
++</script>
++<template>
++  <input ref="file" data-pdf type="file" accept="application/pdf,.pdf" hidden @change="choose">
++  <UButton color="neutral" variant="outline" @click="file?.click()">PDF 选页</UButton>
++  <dialog ref="dialog" class="m-auto rounded-xl bg-default text-default max-w-[92vw] max-h-[93vh] shadow-xl backdrop:bg-black/50" @close="release">
++    <div class="sticky top-0 z-10 bg-default p-4 flex items-center gap-3 flex-wrap">
++      <label>页码 <input v-model.number="number" data-page class="border border-gray-400 rounded p-1 w-20" type="number" min="1" :max="count" :disabled="busy" @keydown.enter="draw"> / {{ count }}</label>
++      <UButton :disabled="busy || !count" variant="outline" @click="draw">转到</UButton>
++      <UButton data-crop :disabled="busy || !drawn || number !== drawn" @click="useSelection">识别选区</UButton>
++      <UButton variant="ghost" color="neutral" @click="dialog?.close()">关闭</UButton>
++      <p class="basis-full text-sm">{{ message || (busy ? '正在读取页面…' : '在页面上拖出一个公式框。未框选时识别整页，适合单公式文档。') }}</p>
++    </div>
++    <div class="relative mx-auto" style="width:min(78vw,950px)">
++      <canvas ref="page" class="w-full block" />
++      <canvas ref="overlay" class="absolute inset-0 w-full touch-none cursor-crosshair" @pointerdown="start" @pointermove="move" @pointerup="origin=undefined" @pointercancel="origin=undefined" />
++    </div>
++  </dialog>
++</template>
+diff --git a/app/composables/OCR.ts b/app/composables/OCR.ts
+index 451c2e5..f391a22 100644
+--- a/app/composables/OCR.ts
++++ b/app/composables/OCR.ts
+@@ -25,7 +25,8 @@ export class OCR extends WorkerProxy<OCRResult> {
+       signal?: AbortSignal
+     }
+   ) {
+-    return new Promise<WorkerReadyEvent>((resolve) => {
++    return new Promise<WorkerReadyEvent>((resolve, reject) => {
++      this.on(WorkerStatus.Error, { handler: data => reject(data?.error ?? 'ONNX') })
+       if (this.ready) {
+         return resolve({
+           status: WorkerStatus.Ready
+diff --git a/app/composables/useSource.ts b/app/composables/useSource.ts
+index 0b9b7d1..a66e2f3 100644
+--- a/app/composables/useSource.ts
++++ b/app/composables/useSource.ts
+@@ -1,36 +1,7 @@
+-import { ModelList } from './constants'
+-
++// Personal Proxy: same-origin model files exclusively; no external network lookups.
+ export type Region = 'cn' | 'global'
+-
+-export const useSource = async () => {
+-  // check if cache is available
+-  const model_config = await checkCache()
+-  if (model_config) {
+-    console.log('model cached, no need to load from remote')
+-    return model_config
+-  }
+-  let source = ''
+-  try {
+-    source = RemoteSource['global'].base! + ModelList[0]
+-    const response = await fetch(source)
+-    if (response.ok) {
+-      console.log(`model loading source set to ${source}`)
+-      return RemoteSource['global']
+-    }
+-  } catch (error) {
+-    console.warn('Global source failed:', error)
+-  }
+-
+-  try {
+-    source = RemoteSource['cn'].base! + ModelList[0]
+-    const response = await fetch(source)
+-    if (response.ok) {
+-      console.log(`model loading source set to ${source}`)
+-      return RemoteSource['cn']
+-    }
+-  } catch (error) {
+-    console.warn('CN source failed:', error)
+-  }
+-
+-  throw new Error('No remote source available, please report this issue to the developer.')
+-}
++export const useSource = async () => ({
++  modelName: 'model',
++  env_config: { remoteHost: location.origin + '/', remotePathTemplate: 'models/{model}/' },
++  base: location.origin + '/models/model/'
++})
+diff --git a/app/composables/workers/ocr.ts b/app/composables/workers/ocr.ts
+index 93a0a91..c884174 100644
+--- a/app/composables/workers/ocr.ts
++++ b/app/composables/workers/ocr.ts
+@@ -15,7 +15,10 @@ import {
+ } from '../types'
+ 
+ env.allowLocalModels = false
+-env.backends.onnx.wasm!.proxy = true
++env.useBrowserCache = false
++env.backends.onnx.wasm!.proxy = false
++env.backends.onnx.wasm!.numThreads = 1
++env.backends.onnx.wasm!.wasmPaths = self.location.origin + '/ort/'
+ 
+ let model: VisionEncoderDecoderModel
+ let tokenizer: PreTrainedTokenizer
+diff --git a/app/pages/ocr.vue b/app/pages/ocr.vue
+index 48ab480..1caae5b 100644
+--- a/app/pages/ocr.vue
++++ b/app/pages/ocr.vue
+@@ -8,6 +8,29 @@ const { t } = useI18n()
+ const toast = useToast()
+ 
+ const latexCode = ref('')
++const modelState = ref('loading')
++const resultState = ref('empty')
++const ready = computed(() => modelState.value === 'ready' && resultState.value !== 'busy')
++let previewURL = ''
++async function saveTex() {
++  const suggestedName = (imageFile.value?.name || 'formula').replace(/\.[^.]+$/, '') + '.tex'
++  try {
++    if ('showSaveFilePicker' in window) {
++      const handle = await window.showSaveFilePicker({ suggestedName })
++      const stream = await handle.createWritable()
++      await stream.write(latexCode.value)
++      await stream.close()
++    } else {
++      const a = document.createElement('a')
++      a.href = URL.createObjectURL(new Blob([latexCode.value], { type: 'text/plain' }))
++      a.download = suggestedName
++      a.click()
++      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
++    }
++  } catch (e) {
++    if (e.name !== 'AbortError') toast.add({title: '保存失败', description: String(e), color:'error'})
++  }
++}
+ const renderedLatex = computed(() => {
+   if (!latexCode.value) {
+     return { renderResult: '', errorMessage: '' }
+@@ -50,7 +73,7 @@ const wrap_format_menu: DropdownMenuItem[] = wrap_format_options.map(
+ 
+ async function copy(wrap_format: string | null = null) {
+   try {
+-    const wrappedCode = wrapCode(latexCode.value, wrap_format)
++    const wrappedCode = wrap_format ? wrap_format.replace('...', () => latexCode.value) : latexCode.value
+     await navigator.clipboard.writeText(wrappedCode)
+ 
+     toast?.add({
+@@ -125,15 +148,28 @@ const imageFile = ref<File | null>(null)
+ const imgHolder = ref(null)
+ 
+ function createObjectURL(file: File) {
+-  return URL.createObjectURL(file)
++  if (previewURL) URL.revokeObjectURL(previewURL)
++  return previewURL = URL.createObjectURL(file)
+ }
+ 
+ async function onFileChange(newFile: File | null | undefined) {
++  if (!ready.value) return
+   if (newFile) {
++    resultState.value = 'busy'
+     imageFile.value = newFile
+-    await runOCR(imageFile.value)
+-    format()
+-    if (auto_copy_value.value) {
++    latexCode.value = ''
++    try {
++      await runOCR(imageFile.value)
++      format()
++      if (!latexCode.value.trim()) throw new Error('请尝试更清晰的单个公式')
++      resultState.value = 'done'
++    } catch (e) {
++      resultState.value = 'error'
++      toast.clear()
++      toast.add({ title: '识别失败', description: String(e), color: 'error' })
++      return
++    }
++    if (auto_copy_value.value !== '关闭') {
+       switch (auto_copy_value.value) {
+         case 'typst':
+           await copyAsTypst()
+@@ -215,8 +251,8 @@ const preview_items = ref<TabsItem[]>([
+ const preview_item = ref<'KaTeX' | 'Mathlive'>('KaTeX')
+ 
+ // auto copy
+-const auto_copy_items = ref(['latex', 'typst', 'mathml', ...wrap_format_options])
+-const auto_copy_value = ref('latex')
++const auto_copy_items = ref(['关闭', 'latex', 'typst', 'mathml', ...wrap_format_options])
++const auto_copy_value = ref('关闭')
+ 
+ let load: (model_config: ModelConfig) => Promise<void>
+ let runOCR: (imageFile: File) => Promise<void>
+@@ -273,18 +309,26 @@ onMounted(async () => {
+ 
+   const model_config = await useSource()
+   useModelLoadingToast(t, model_config, progress, isReady)
+-  await load(model_config)
++  try {
++    await load(model_config)
++    modelState.value = 'ready'
++  } catch (e) {
++    modelState.value = 'error'
++    toast.clear()
++    toast.add({ title: '请检查本地模型文件', description: String(e), color: 'error', duration: 0 })
++  }
+ })
+ 
+ onBeforeUnmount(() => {
++  if (previewURL) URL.revokeObjectURL(previewURL)
+   window.removeEventListener('paste', handlePaste)
+ })
+ </script>
+ 
+ <template>
+   <UPage>
+-    <UPageBody class="p-10">
+-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
++    <UPageBody class="p-5" :data-model="modelState" :data-result="resultState">
++      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+         <!-- 左侧栏 -->
+         <div class="space-y-4">
+           <!-- <UCard>
+@@ -321,15 +365,16 @@ onBeforeUnmount(() => {
+             <div class="p-4 flex items-center justify-center text-center rounded-lg">
+               <div
+                 id="image-uploader"
+-                class="w-96 h-96"
++                class="w-full max-w-96 h-80"
+               >
+                 <UFileUpload
+                   v-model="imageFile"
++                  :disabled="!ready"
+                   icon="i-lucide-image"
+                   highlight
+                   accept="image/*"
+                   :label="t('uploader_label')"
+-                  :ui="{ base: 'w-96 h-96 flex-auto' }"
++                  :ui="{ base: 'w-full h-80 flex-auto' }"
+                   @update:model-value="onFileChange"
+                 >
+                   <template #description>
+@@ -352,8 +397,9 @@ onBeforeUnmount(() => {
+                 </UFileUpload>
+               </div>
+             </div>
+-            <div class="flex justify-center items-center">
+-              <UButton
++            <div class="flex justify-center items-center gap-2">
++              <PdfSelection v-if="ready" @image="onFileChange" />
++              <UButton :disabled="!ready"
+                 :label="t('upload_example')"
+                 color="secondary"
+                 @click="loadTestImage()"
+@@ -383,11 +429,11 @@ onBeforeUnmount(() => {
+               </div>
+             </template>
+ 
+-            <div class="flex items-center justify-center min-h-[200px] p-6 bg-white dark:bg-gray-800 rounded-lg overflow-x-auto">
+-              <div v-show="preview_item==='KaTeX'">
++            <div class="flex items-center justify-start min-h-[164px] p-5 bg-white dark:bg-gray-800 rounded-lg overflow-x-auto">
++              <div class="mx-auto" v-show="preview_item==='KaTeX'">
+                 <div
+                   v-if="latexCode"
+-                  class="text-sm"
++                  class="text-2xl"
+                   v-html="renderedLatex['renderResult']"
+                 />
+                 <p
+@@ -400,7 +446,7 @@ onBeforeUnmount(() => {
+                 <div
+                   v-if="renderedLatex['errorMessage']"
+                   class="mt-2 text-sm text-red-700"
+-                  v-html="renderedLatex['errorMessage']"
++                  v-text="renderedLatex['errorMessage']"
+                 />
+               </div>
+               <div
+@@ -424,14 +470,15 @@ onBeforeUnmount(() => {
+             </template>
+             <UTextarea
+               v-model="latexCode"
+-              :rows="8"
++              :rows="5"
+               :placeholder="t('edit_placeholder')"
+               autoresize
+               class="font-mono w-full"
+             />
+             <template #footer>
+-              <div class="flex justify-between items-center">
+-                <div class="flex gap-2">
++              <div class="flex flex-wrap justify-between items-center gap-3">
++                <div class="flex flex-wrap gap-2">
++                  <UButton :disabled="!latexCode" variant="outline" size="sm" @click="saveTex">保存 .tex</UButton>
+                   <UFieldGroup>
+                     <UButton
+                       :disabled="!latexCode"
+diff --git a/i18n/locales/zh-CN.json b/i18n/locales/zh-CN.json
+index efdd0b6..2d954e5 100644
+--- a/i18n/locales/zh-CN.json
++++ b/i18n/locales/zh-CN.json
+@@ -24,8 +24,8 @@
+   "recognize": "识别",
+   "comment": "留言",
+   "model_title": "模型",
+-  "upload_title": "上传",
+-  "uploader_label": "粘贴、拖拽或点击上传公式图片",
++  "upload_title": "本地公式识别",
++  "uploader_label": "粘贴、拖拽或选择公式图片",
+   "uploader_description": "分辨率不小于384×384\n边缘尽可能少\n长宽比过于悬殊可能使模型产生幻觉",
+   "upload_button": "点击上传",
+   "upload_example": "示例图片",
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index 712cfff..cb6fe27 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -11,15 +11,19 @@ export default defineNuxtConfig({
+   modules: [
+     '@nuxt/eslint',
+     '@nuxt/ui',
+-    '@nuxtjs/i18n',
+-    '@vite-pwa/nuxt'
++    '@nuxtjs/i18n'
+   ],
+ 
+-  ssr: true,
++  ssr: false,
++  ui: { fonts: false },
++  icon: { provider: 'none', clientBundle: { scan: true, icons: [
++      'lucide:menu', 'lucide:sun', 'lucide:moon', 'lucide:x', 'lucide:check', 'lucide:circle-x',
++      'lucide:chevron-down', 'lucide:trash', 'lucide:chevron-right', 'lucide:loader-circle'
++    ] } },
+   components: true,
+ 
+   devtools: {
+-    enabled: true
++    enabled: false
+   },
+ 
+   css: ['~/assets/css/main.css', '~/assets/scss/katex.scss'],
+@@ -74,7 +78,8 @@ export default defineNuxtConfig({
+       { code: 'zh-CN', name: '中文', file: 'zh-CN.json' },
+       { code: 'en', name: 'English', file: 'en.json' }
+     ],
+-    defaultLocale: 'en',
++    defaultLocale: 'zh-CN',
++    detectBrowserLanguage: false,
+     langDir: 'locales',
+     strategy: 'no_prefix'
+   },
+@@ -112,7 +117,7 @@ export default defineNuxtConfig({
+       periodicSyncForUpdates: 60 * 60 * 24 // per day
+     },
+     devOptions: {
+-      enabled: true,
++      enabled: false,
+       type: 'module'
+     }
+   }
