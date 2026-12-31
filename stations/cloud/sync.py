@@ -150,7 +150,9 @@ class Rclone:
     def __init__(self, program, conf=None, folder=None):
         if not program.is_absolute() or not program.is_file():
             raise Halt("请使用装配好的 rclone 绝对路径。")
-        self.argv = [str(program), "--config", str(conf or os.devnull),
+        # Rclone documents an empty config as memory-only on every platform.
+        # Python's lower-case Windows "nul" is not Go's case-sensitive "NUL".
+        self.argv = [str(program), "--config", str(conf) if conf else "",
                      "--ask-password=false", "--retries=1", "--timeout=45s",
                      "--contimeout=15s", "--drive-skip-shortcuts", "--drive-skip-gdocs",
                      "--log-level=ERROR"]

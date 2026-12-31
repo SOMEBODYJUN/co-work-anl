@@ -11,11 +11,14 @@ import os from "node:os";
 import crypto from "node:crypto";
 
 async function main() {
+  // UTF-8 characters may straddle pipe chunks. Some Windows writers
+  // also prepend a BOM before the first JSON token.
+  process.stdin.setEncoding("utf8");
   let raw = "";
   for await (const chunk of process.stdin) raw += chunk;
   let payload = {};
   try {
-    payload = raw.trim() ? JSON.parse(raw) : {};
+    payload = raw.trim() ? JSON.parse(raw.trim()) : {};
   } catch {
     process.stdout.write("{}\n");
     return;
