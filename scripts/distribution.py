@@ -77,7 +77,7 @@ def build(payloads, output):
                 'pause\r\nexit /b %PP_RESULT%\r\n').encode('ascii')
     readme = ('Personal Proxy 3.3\n\n解压本包，双击 Start.cmd。默认将资源校验下载到 D:\\AIOS\\packages，'
               '然后装配工作站。不要以管理员身份运行。\n需要改目录或网络路线时，打开 PowerShell 运行：\n'
-              '.\\Get-Workstation.ps1 -PayloadDir D:\\AIOS\\packages -NetworkRoute System\n'
+              '.\\Start.cmd -PayloadDir D:\\AIOS\\packages -NetworkRoute System\n'
               '离线复用资源：加 -Offline。仅下载校验：加 -NoInstall。\n'
               '详细说明：https://github.com/SOMEBODYJUN/co-work-anl/blob/work/ai-workstation/docs/handbook/install.md\n'
               '无需 GitHub Token，不会使用电脑中其他项目的 Python 或 Node。\n').encode('utf-8-sig')

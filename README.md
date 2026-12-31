@@ -1,18 +1,59 @@
-# Personal Proxy · 原生个人工作站
+# Personal Proxy · 个人 AI 工作站
 
-依据 [v3.3 施工合同](docs/CONTRACT-v3.3.md) 重建。**当前是施工检查点，不是可安装发行版。** 实际完成后提供发行入口、统一装配命令、验收和中文手册。
+Windows 11 x64 / WSL 的原生个人工作站。**当前发行候选正在完成整套安装验收，正式成品以发行页为准。**
 
-自己点击使用成熟原生软件；Hermes 是本地贾维斯；Antigravity 使用真实专业能力；HarnessKit 与 Skill Dock 利用各自原生机制管理和选择能力；Flow 使用实际授权积分。桌面程序、在线服务和 AI 能力使用各自合适的交互。
+下载、查文件、记账、个人档案、读信息、识别公式和剪视频都有可以自己打开的界面。Hermes 负责本地日常事务，Antigravity 调用完整专业方法，云端任务与资料通过明确选择的交接区协作。
 
-## 正在建设
+## 取得成品
 
-- 原版 HarnessKit、Skill Dock 模型研究及真实界面改良。
-- Hermes、Gopeed、LocalSend、SyncClipboard 等官方实物及依赖。
-- 核心工作站、完整上游 Skills/Plugins/MCP、云本协作与按需能力。
-- 独立产品督导检查体验、业务结果和可装配程度。
+[发行页](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/personal-proxy-v3.3.0) · [安装步骤](docs/handbook/install.md) · [中文手册](docs/handbook/index.md) · [从起床到入睡](docs/handbook/day.md)
 
-失败的占位卡片、pp-* Skills、专属只读 MCP 和旧工作站配方已撤下。现有独立桌宠及其必要构建依赖保持原样，不属于新发行。
+下载 `PersonalProxy-3.3.0-Start.zip`，完整解压，双击 `Start.cmd`。同一个入口取得并校验本版所需的成套资源，再装配到 D 盘。中断后重新运行即可接续；普通安装不需要你另找软件、克隆上游、准备 Python 或编译桌面应用。
 
-## 接续施工
+Hermes、Docker 和缺失的 Obsidian 按锁定来源、版本、摘要和签名从官方接续；模型授权、Google 登录、手机配对及 Windows 本机能力在对应原生界面完成。常用工具可以各自使用，不要求后台同时启动全部工作站。
 
-阅读 [AGENTS.md](AGENTS.md)、完整合同及 [WORK_LOG.md](WORK_LOG.md)。仅在指定分支工作。安装资源以配套发行资产交付，凭据和私人数据不提交。
+## 你会打开哪些东西
+
+| 想做的事 | 实际产品与入口 |
+| --- | --- |
+| 找应用和专业方法 | **HarnessKit 1.19.0** 的「应用与扩展」、原生 Kits；按实际类型打开应用、查看完整方法和工作流 |
+| 在当前任务选择方法 | **Skill Dock 1.1.1** 原生 MCP App、原文预览、多选和复制请求；宿主原生 `/skills` 和动态工作流 |
+| 个人管家 | **Hermes 1.1.2** 官方 Desktop / CLI，实际模型授权及本人设备 |
+| 下载、搜索、跨设备 | **Gopeed、Everything / ES、ripgrep、LocalSend、SyncClipboard、scrcpy** 原版程序 |
+| 生活与信息 | **Monica、Bookkeeping、AutoAccounting、TrendRadar + RSSHub**；原生界面、真实数据与接口 |
+| 阅读、认知与研究 | **Gemini Notebook / NotebookLM、Obsidian、Colab**，完整上游研究与认知方法，私人方法按原路径接入 |
+| 交互数据与量化 | **DuckDB、PyGWalker、Qlib**；本机样例、实际查询与按需环境 |
+| 数学公式 OCR | **Texo** 原生界面及随包模型，图片/PDF 识别、预览、复制 LaTeX |
+| 文档和图表 | **OfficeCLI、Pandoc、PDF4QT、draw.io、AntV、Python 绘图**；可编辑 Word、PDF 和图表样例 |
+| 艺术工作站 | **Flow** 官方积分与 Agent 路径，**Shotcut** 原生后期；随包完整静音示例工程、素材和成片 |
+| 云本协作 | **Gemini Task、Drive、Rclone** 专用交接区；选择性同步、冲突保留及登录后补跑 |
+
+专业方法发行包含 **10 个上游来源、45 个默认方法**，保留作者原文、脚本、参考资料和许可。私人学习 Skills 独立导入。[专业方法与私人接入](docs/handbook/professional.md)解释原生发现机制；[真实资料处理任务](docs/handbook/methods-evidence.md)可以接续复算并导出可编辑讲义。
+
+## 本机的常用位置
+
+| 位置 | 内容 |
+| --- | --- |
+| `D:\AIOS\PersonalProxy` | 入口、安装维护脚本、配置与离线中文手册 |
+| `D:\AIOS\packages` | 校验过的发行资源、源码、模型、依赖和容器 |
+| `D:\Tools\packages` | 独立解释器、便携软件及按需运行环境 |
+| `D:\AIOS\Skills` | 完整上游方法及原生发现清单 |
+| `D:\Personal` | 按需产生的学习、生活、艺术成果和云端交接 |
+
+自定义目录见安装页。原有私人 Vault、研究项目、Python 环境和桌宠继续独立使用；工作站不更改系统 PATH、代理或时区。
+
+安装后，在工作站目录可以直接运行：
+
+```powershell
+.\pp.cmd
+.\pp.cmd -Id status
+.\pp.cmd -Id gopeed
+.\pp.cmd -Id bookkeeping
+.\pp.cmd -Id ocr
+.\pp.cmd -Id art
+.\pp.cmd -Id handbook
+```
+
+## 维护和接续
+
+[施工合同](docs/CONTRACT-v3.3.md)定义产品范围，[工作记录](WORK_LOG.md)记录真实进度。源代码位于 `work/ai-workstation`，大型安装资源位于配套 Release。修改前阅读 [AGENTS.md](AGENTS.md)，使用独立工作目录，保留私人数据与其他研究分支。独立桌宠不参与本套件构建、测试或打包。
