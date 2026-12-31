@@ -42,3 +42,12 @@
 - 现有 TaijiBridge、隧道或自启未被本轮停止/更改。确认新版原生连接后再按其实际归属清理。
 
 本轮未用附件 JWT 或本人模型请求真实网站，CI 只使用合成存储和模拟服务。安装路径与 identifier 继续为 `%LOCALAPPDATA%\菠萝之王\maodie-desktop-pet.exe`、`com.maodie.personal-proxy`；OpenAI 原配置、密钥引用和历史保留，太极旧会话不自动重新绑定到另一账号。
+
+## 正式交付
+
+[pineapple-king-windows-x64.zip](https://github.com/SOMEBODYJUN/co-work-anl/releases/download/pineapple-king-v0.1.5/pineapple-king-windows-x64.zip) · [摘要文件](https://github.com/SOMEBODYJUN/co-work-anl/releases/download/pineapple-king-v0.1.5/pineapple-king-windows-x64.zip.sha256) · [发行页](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.1.5)
+
+- ZIP 28,337,888 字节，SHA-256 `a53f93584314c7dcbd8f86b29b0e18965d7ffd9bd76d1605c0ca38f782a550fb`，共六件文件，ZIP CRC 完整。
+- 发行标签 `pineapple-king-v0.1.5` 指向 `0559b6aa075a4c85e15f95c2858d9a1d1bd5d112`；与 CI 候选的实现和构建输入一致，仅验收记录和最终说明更新。未把本发行标为全仓 Latest。
+- 安装器、入口与固定摘要脚本保持 CI 通过的原字节；ZIP 中只将中文说明改为验收后的版本。
+- GitHub 服务器摘要一致，另经不带登录凭据的 HTTP 200 完整读取核对大小与 SHA-256。用户不需要取得源码或本地编译，完整解压后双击命令入口。
