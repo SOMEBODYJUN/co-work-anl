@@ -24,7 +24,7 @@ Host 查询系统版本、可用内存、C/D 盘空间和内存占用前五的�
 
 在 HarnessKit 的「应用与扩展」或开始菜单点 **手机投屏 scrcpy**，打开的是官方原生窗口。首次在自己的 Android 手机上启用开发者选项和 USB 调试，接好数据线，在手机上核对这台电脑并授权。用鼠标、键盘操作手机，关掉投屏窗口即停止会话。需要的程序和 DLL 已随包提供，无需再安装一套 Android SDK；优先使用环境变量或标准位置中的已有 ADB。Android 的受保护画面、厂商权限和 USB 驱动支持取决于本机设备，程序不会代替本人授权。另见随包完整源码和[官方 Windows 用法](https://github.com/Genymobile/scrcpy/blob/v5.2/doc/windows.md)。
 
-只想查看、不向手机输入时，可以在工作站目录运行以下第一条。添加 `-Control` 才允许这条 CLI 启动的窗口输入。音频默认关闭。
+开始菜单、HarnessKit 和 `pp.cmd -Id scrcpy` 均打开可控制手机的原生窗口。只想查看、不向手机输入时，可以在工作站目录运行以下第一条直接查询命令，它默认只读且关闭音频；添加 `-Control` 后恢复原生控制和音频。
 
 ```powershell
 .\scripts\devices.ps1 -Action Mirror

@@ -23,8 +23,7 @@ def read_json(path: Path, default=None):
     return json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else default
 
 
-def atomic_json(path: Path, value) -> None:
-    data = (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+def atomic_bytes(path: Path, data: bytes) -> None:
     if path.is_file() and path.read_bytes() == data:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -37,6 +36,10 @@ def atomic_json(path: Path, value) -> None:
         os.replace(pending, path)
     finally:
         pending.unlink(missing_ok=True)
+
+
+def atomic_json(path: Path, value) -> None:
+    atomic_bytes(path, (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
 def verify_tree(root: Path, hashes: dict[str, str], *, reject_extra=False) -> None:
@@ -164,8 +167,6 @@ def has_obsidian_plugin(config: Path) -> bool:
 def configure(skills_root: Path, config: Path) -> dict:
     paths = selected(skills_root, obsidian_plugin=has_obsidian_plugin(config))
     manifest = skills_root / 'antigravity.json'
-    atomic_json(manifest, {'entries': [{'path': str(p)} for p in paths]})
-    merge_entry(config / 'skills.json', 'inherits', {'path': str(manifest.resolve())})
     rule = skills_root / 'workstation-principles.md'
     content = ('---\ntrigger: always_on\n---\n'
                '# 个人工作站协作原则\n\n'
@@ -177,8 +178,26 @@ def configure(skills_root: Path, config: Path) -> dict:
                '上游专业方法和私人方法保持原文，只有明确授权才改写。私人方法按需读取，不复制进项目仓库。\n'
                '本机已装工具的绝对路径从 %LOCALAPPDATA%\\PersonalProxy\\install.json 的 paths 读取。使用套件隔离 Python/Node；OfficeCLI、Skills CLI 等先查已装版本，不因原作者文档的首次安装示例重复安装。\n'
                f'完整方法的原生发现清单：{manifest.resolve()}。使用 /skills 查看当前宿主实际加载情况。\n')
-    if not rule.exists() or rule.read_text(encoding='utf-8') != content:
-        rule.write_text(content, encoding='utf-8')
+    generated = {
+        manifest: (json.dumps({'entries': [{'path': str(p)} for p in paths]}, ensure_ascii=False, indent=2) + '\n').encode('utf-8'),
+        rule: content.encode('utf-8'),
+    }
+    receipt = skills_root / '.personal-proxy-discovery.json'
+    previous = read_json(receipt, {})
+    if not isinstance(previous, dict):
+        raise ValueError(f'保留现有非标准登记记录：{receipt}')
+    # Check every destination before changing any discovery or host configuration.
+    # A managed, unchanged file can upgrade; a personal edit is never overwritten.
+    for path, data in generated.items():
+        if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
+            raise ValueError(f'保留现有链接，请选择独立的方法目录：{path}')
+        if path.exists() and (not path.is_file() or
+                (path.read_bytes() != data and digest(path) != previous.get(path.name))):
+            raise ValueError(f'保留现有自定义配置，请核对或选择独立的方法目录：{path}')
+    for path, data in generated.items():
+        atomic_bytes(path, data)
+    atomic_json(receipt, {p.name: hashlib.sha256(data).hexdigest() for p, data in generated.items()})
+    merge_entry(config / 'skills.json', 'inherits', {'path': str(manifest.resolve())})
     merge_entry(config / 'rules.json', 'entries', {'path': str(rule.resolve())})
     return {'registered': len(paths), 'manifest': str(manifest), 'validation': '已登记原生发现；实际会话加载以宿主 /skills 为准'}
 

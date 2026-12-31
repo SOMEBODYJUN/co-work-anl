@@ -65,8 +65,8 @@ if ($Action -in @('Phone','Mirror')) {
         $previous = $env:ADB
         try {
             $env:ADB = $AdbPath
-            $arguments = @('--no-audio','--pause-on-exit=if-error')
-            if (-not $Control) { $arguments += '--no-control' }
+            $arguments = @('--pause-on-exit=if-error')
+            if (-not $Control) { $arguments += @('--no-control','--no-audio') }
             Start-Process -FilePath $scrcpy -ArgumentList $arguments -WorkingDirectory (Split-Path $scrcpy) | Out-Null
         } finally { $env:ADB = $previous }
         return

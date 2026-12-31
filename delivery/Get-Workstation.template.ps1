@@ -26,7 +26,13 @@ function Test-Asset {
 
 function Move-VerifiedAsset {
     param([string]$Part, [string]$Target)
-    if ([IO.File]::Exists($Target)) { [IO.File]::Replace($Part, $Target, $null) }
+    if ([IO.File]::Exists($Target)) {
+        # PowerShell 5.1 binds a null string as an empty backup filename.
+        # Use an explicit sibling during the atomic replacement, then remove it.
+        $backup = $Target + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
+        [IO.File]::Replace($Part, $Target, $backup)
+        [IO.File]::Delete($backup)
+    }
     else { [IO.File]::Move($Part, $Target) }
 }
 

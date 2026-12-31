@@ -64,7 +64,7 @@ switch ($Id) {
         Start-Process -FilePath $paths.HarnessKit -WorkingDirectory (Split-Path $paths.HarnessKit)
     }
     'scrcpy' {
-        & (Join-Path $paths.Root 'scripts\devices.ps1') -Action Mirror -PackagesDir $paths.Packages
+        & (Join-Path $paths.Root 'scripts\devices.ps1') -Action Mirror -Control -PackagesDir $paths.Packages
     }
     'hermes' { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $entry.path }
     { $_ -in @('es','ripgrep','rclone') } {
