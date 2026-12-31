@@ -137,6 +137,25 @@ foreach ($id in @('officecli','pandoc')) {
     Test-Exit "$id help"
     if (($help | Out-String).Length -lt 40) { throw "Empty $id output" }
 }
+# Use the installed interpreter, notebook, Pandoc and OfficeCLI to complete
+# the same two-step document task a user runs, after all staging has gone.
+$review = Join-Path $root 'scripts\workflows\bootstrap_review.py'
+$result = Join-Path $personal 'Study\Bootstrap-CI\cpu.json'
+$word = Join-Path $personal 'Study\Bootstrap-CI\复算表.docx'
+& $python -I -B -X utf8 $review --case CI --compute-only
+Test-Exit 'Bootstrap CPU computation'
+if (-not [IO.File]::Exists($result) -or [IO.File]::Exists($word) -or
+    (Read-Local $result).stdout -notmatch 'resamples=256\s+mean=5\.000') { throw 'Invalid compute-only output' }
+$originalTime = [IO.File]::GetLastWriteTimeUtc($result)
+$originalHash = (Get-FileHash -LiteralPath $result).Hash
+& $python -I -B -X utf8 $review --case CI
+Test-Exit 'Resume Bootstrap document'
+if ([IO.File]::GetLastWriteTimeUtc($result) -ne $originalTime -or
+    (Get-FileHash -LiteralPath $result).Hash -ne $originalHash) { throw 'Rewrote a verified CPU result' }
+if (-not [IO.File]::Exists($word)) { throw 'Word review not generated' }
+& $state.paths.OfficeCli validate $word
+Test-Exit 'OfficeCLI validation of generated Word document'
+Write-Host 'Verified compute-only, unchanged CPU output on resume and generated Word document.'
 try {
     Test-App 'ocr'
     Test-App 'pygwalker'

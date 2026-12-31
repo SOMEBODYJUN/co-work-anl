@@ -128,7 +128,7 @@ figcaption { color:var(--muted); font-size:13px; }
 li { margin:7px 0; }
 hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
 .book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
-@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} th,td,td:first-child{min-width:150px;} h2{font-size:22px;} }
 @media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
 </style>
 </head>
@@ -162,6 +162,11 @@ Python。关掉正在更新的工作站窗口再进行升级。</li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$ps</span> <span class="op">=</span> <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">SystemRoot</span><span class="st">\System32\WindowsPowerShell\v1.0\powershell.exe&quot;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$ps</span> <span class="op">-</span>NoProfile <span class="op">-</span>ExecutionPolicy Bypass <span class="op">-</span>File <span class="st">&#39;D:\下载\PersonalProxy-3.3.0-Start\Get-Workstation.ps1&#39;</span></span></code></pre></div>
+<p>日常优先用开始菜单或 <code>pp.cmd</code>。手册里需要直接运行
+<code>.ps1</code> 时，若 Windows
+提示当前会话禁止脚本，核对这是已安装的工作站目录后，在这个 PowerShell
+窗口执行
+<code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code>，再运行对应命令。该设置只作用于当前进程，关闭窗口即结束，不更改用户或机器的持久策略。</p>
 <p>如果只想先取全套发行资源，在命令末尾加
 <code>-NoInstall</code>。网络中断后重跑同一命令，已核验的文件会复用。<code>-Offline -SkipOfficial</code>
 用于已缓存整套资源的离线装配，仅复用现有 Hermes、Docker Desktop 与

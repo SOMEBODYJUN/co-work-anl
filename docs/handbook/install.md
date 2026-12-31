@@ -11,6 +11,8 @@ $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 & $ps -NoProfile -ExecutionPolicy Bypass -File 'D:\下载\PersonalProxy-3.3.0-Start\Get-Workstation.ps1'
 ```
 
+日常优先用开始菜单或 `pp.cmd`。手册里需要直接运行 `.ps1` 时，若 Windows 提示当前会话禁止脚本，核对这是已安装的工作站目录后，在这个 PowerShell 窗口执行 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`，再运行对应命令。该设置只作用于当前进程，关闭窗口即结束，不更改用户或机器的持久策略。
+
 如果只想先取全套发行资源，在命令末尾加 `-NoInstall`。网络中断后重跑同一命令，已核验的文件会复用。`-Offline -SkipOfficial` 用于已缓存整套资源的离线装配，仅复用现有 Hermes、Docker Desktop 与 Obsidian，不向这些厂商取包。只加 `-Offline` 时还会尝试使用已核验的本机官方安装包，缺包的组件会单独报错。网络默认沿用系统配置，仅在本机策略允许时才对支持的下载使用 `-NetworkRoute Direct`。此选项不会切换全局代理或 TUN。
 
 | 默认位置 | 放什么 |
