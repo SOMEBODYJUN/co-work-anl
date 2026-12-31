@@ -1,0 +1,63 @@
+{"id": "MA-23-001", "verdict": "confirm", "reason": "分离f(0)后的核积分为atan(1/t)，左右极限异号；连续条件f(0)=0准确，保留端点集中。"}
+{"id": "MA-23-002", "verdict": "confirm", "reason": "外层2t项、内端x±t两项和-2t显含参数项均必要，保留嵌套Leibniz代表。"}
+{"id": "MA-23-003", "verdict": "confirm", "reason": "求导后tan代换得到π/(1+x)，I(1)=0确定常数；保留该有理核代表。"}
+{"id": "MA-23-004", "verdict": "confirm", "reason": "对参数求导为π/√(1-α²)，或先嵌入积分再对称换序；π/2处补值不可省。"}
+{"id": "MA-23-005", "verdict": "confirm", "reason": "实算θ全导数恰为t乘参数导数核，周期端点相消；t=0连续补齐。"}
+{"id": "MA-23-006", "verdict": "revise", "reason": "实读10-055，同一原积分且keep记录已合并参数自引用抵消法；此处不再留独立任务。", "replacement": {"id": "MA-23-006", "method": "参数积分的自引用闭合", "solution_outline": "令I(α)=∫0¹log(1+αx)/(1+x²)dx，算I′后从0到1积分，右端含-I(1)，移项得I=πlog2/8。", "comparison": "题目在上册已出现；此处真正新增自引用积分抵消，需全局合并为同题另法，不保留两次重复作业。", "parts": [{"part": "whole", "status": "duplicate", "reason": "同题及参数另法已并入10-055。", "representative": "MA-10-055#whole"}], "subparts": []}}
+{"id": "MA-23-007", "verdict": "confirm", "reason": "半角后两个系数为1±θ，缩放003直接得到公式，无新增边界或求导责任。"}
+{"id": "MA-23-008", "verdict": "confirm", "reason": "t=x处内积分为零，其余仅上限x²求导；002完整含这一嵌套变限子情形。"}
+{"id": "MA-23-009", "verdict": "confirm", "reason": "开矩形端点不能直接紧性；有界性控制两端小条，内部紧矩形一致连续，确有条件意识。"}
+{"id": "MA-23-010", "verdict": "confirm", "reason": "半角系数(R±a)²均正，003缩放公式使结果4πlogR；确为同核代入。"}
+{"id": "MA-23-011", "verdict": "confirm", "reason": "幂差/logx嵌入u积分，再Laplace正弦核积分得atan差；入口有别于003。"}
+{"id": "MA-23-012", "verdict": "confirm", "reason": "先以原函数去掉f的平移再求导，仅需连续性；二阶有限差分准确。"}
+{"id": "MA-23-013", "verdict": "confirm", "reason": "缩放u=tx令f′+g′消去，t=0及无穷给常数和Gaussian积分；保留常量组合。"}
+{"id": "MA-23-014", "verdict": "confirm", "reason": "x sin(x²)有有界原函数，余权≤1/x；或Abel，重组确为必要。"}
+{"id": "MA-23-015", "verdict": "confirm", "reason": "正α下界给统一尾界；无下界用正半周期并令α≈1/logR得到固定下界，两域保留。"}
+{"id": "MA-23-016", "verdict": "confirm", "reason": "p≥p0用幂log控制，p≈1/|logδ|使瑕端尾积分不消失，两域机制清楚。"}
+{"id": "MA-23-017", "verdict": "confirm", "reason": "在[R,2R]取t=1/R并缩放，尾积分趋∫1²sin u/u du>0，a²固定不影响尺度；保留小频率反例代表。"}
+{"id": "MA-23-018", "verdict": "confirm", "reason": "逐问核算：1/4/7为M或Abel特化，3/6/10尺度逃逸，9正半周期；2频率下界、5平移峰、8优化α得Ct^-2、11三瑕点新增，细分合理。"}
+{"id": "MA-23-019", "verdict": "confirm", "reason": "0端用x^a f乘x^(λ-a)，无穷端用x^b f乘x^(λ-b)，各乘子单调≤1；两端基准不同须留。"}
+{"id": "MA-23-020", "verdict": "confirm", "reason": "尾部精确e^-xR，取x=1/R即统一Cauchy反例，保留代表。"}
+{"id": "MA-23-021", "verdict": "confirm", "reason": "分部前核实两端(e^-αx²-1)/x消失，α=0另列，结果-√(πα)正确。"}
+{"id": "MA-23-022", "verdict": "confirm", "reason": "固定α0>2取α≥2+ε控制无穷尾，0端有界性；保留参数局部化代表。"}
+{"id": "MA-23-023", "verdict": "confirm", "reason": "1-e^-at随t单调≤1，Abel统一尾界处理a=0；正a局部指数界求导，半对数式准确。"}
+{"id": "MA-23-024", "verdict": "confirm", "reason": "023已算导数和由F(0)定常数，同一F求值应合并。"}
+{"id": "MA-23-025", "verdict": "confirm", "reason": "有限截断导数在x0连续且统一尾界，配合一点收敛推出可导；题给局部一致条件有效。"}
+{"id": "MA-23-026", "verdict": "confirm", "reason": "c=1-α²的Dirichlet值为πsgn(c)/2，零频取0，临界两点真间断。"}
+{"id": "MA-23-027", "verdict": "revise", "reason": "不一致反例同017，但新增全正参数连续：Dirichlet值π/4展示连续不要求全域一致，017不含这一判断。", "replacement": {"id": "MA-23-027", "method": "同一频率尾部的平方变量特化", "solution_outline": "u=x²化为(1/2)∫0∞sin(αu)/u du，α>0恒π/4所以连续；α随R^-2选取给尾段不消失。", "comparison": "017覆盖尾部反证，本题新增同一函数族全域连续与不一致并存的证明。", "parts": [{"part": "whole", "status": "keep", "reason": "新增连续但非全域一致的条件比较。", "representative": null}], "subparts": []}}
+{"id": "MA-23-028", "verdict": "confirm", "reason": "正x局部指数控制；0端分y≤1/x与余尾给xlog(1/x)+O(x)，非直接代导数核。"}
+{"id": "MA-23-029", "verdict": "confirm", "reason": "sin在两端各消一阶，内闭参数段产生可积幂；018(11)多瑕点加022局部化同法。"}
+{"id": "MA-23-030", "verdict": "confirm", "reason": "y近1给(3/2)e^-x²/4控制，极限Gaussian；022局部尾界换极限覆盖。"}
+{"id": "MA-23-031", "verdict": "confirm", "reason": "四问分别分部、sin³三角分解、参数导数和配方平移，四种归约保留；数值正确。"}
+{"id": "MA-23-032", "verdict": "confirm", "reason": "1指数阻尼经Laplace求导及Abel边界同023，2双二次核同003，3与028完全同式，删除合理。"}
+{"id": "MA-23-033", "verdict": "confirm", "reason": "1嵌入arctan参数换序与004同入口；2有理核指数表示再Gaussian Fourier且核α=0，保留。"}
+{"id": "MA-23-034", "verdict": "confirm", "reason": "内部由003缩放，端点需-2logcosθ可积控制；细分保留新增延拓责任。"}
+{"id": "MA-23-035", "verdict": "confirm", "reason": "I′经x方向分部闭合为-2yI，Gaussian局部导数界有效；保留ODE闭合。"}
+{"id": "MA-23-036", "verdict": "confirm", "reason": "依次积z和y=(1-x)t得到ΓaΓbΓc/Γ(a+b+c+1)，单纯形任意幂代表可复用。"}
+{"id": "MA-23-037", "verdict": "confirm", "reason": "非正指数沿对应无穷方向发散；全正时指数表示给Σ倒数<1及Gamma乘积，判域求值新增。"}
+{"id": "MA-23-038", "verdict": "revise", "reason": "实读12-036(2)，其一般a,b版本keep且已合入本题ODE闭合与倒数配对；这里只a=1,b=t。", "replacement": {"id": "MA-23-038", "method": "倒数对称Gaussian与参数ODE", "solution_outline": "对t求导后令x=t/u，导数回到-2I(t)，t→0用e^-x²控制得初值√π/2；另法用x→t/x配对，使1+t/x²恰为d(x-t/x)，得到同值√π e^-2t/2。", "comparison": "同题上册已出现，需要全局合并，但此处两条高迁移的闭合/配对方法均应保住。", "parts": [{"part": "whole", "status": "duplicate", "reason": "12-036(2)覆盖一般尺度、零参数及本题ODE另法。", "representative": "MA-12-036#e1.2"}], "subparts": []}}
+{"id": "MA-23-039", "verdict": "confirm", "reason": "几何级数非负换序严格成立，近0阶x^(s-2)给s>1；避开原解错误的统一级数断言。"}
+{"id": "MA-23-040", "verdict": "confirm", "reason": "x=e^-t后正好039的s=2核，符号负；训练重复。"}
+{"id": "MA-23-041", "verdict": "revise", "reason": "实读22-044与081：前者线性高度，后者同Viviani域却被删；无keep同域代表。保留球高根式与柱投影交域并修正纲要。", "replacement": {"id": "MA-23-041", "method": "Viviani高度幂的Beta应用", "solution_outline": "柱坐标x=r cosθ,y=r sinθ，0≤θ≤π，0≤r≤a sinθ；积z得2r(a²-r²)^((p+1)/2)。径向后I=2a^(p+3)/(p+3)[π-B(1/2,(p+4)/2)]。须对称处理|cosθ|^(p+3)。", "comparison": "22-044上界z=x，本题球高度与交域责任新增；22-081同域未keep，故此处建立代表。", "parts": [{"part": "whole", "status": "keep", "reason": "球体与偏心圆柱交域有新增根式高度，22-044不能覆盖。", "representative": null}], "subparts": []}}
+{"id": "MA-23-042", "verdict": "confirm", "reason": "1对数换元成Γ(1/2)缩放，2无穷Beta核并递推反射；入口不同且数值正确。"}
+{"id": "MA-23-043", "verdict": "confirm", "reason": "1平方三角换元兼核两端|α|<1保留；2仿射缩放到Beta定义，036已包含。"}
+{"id": "MA-23-044", "verdict": "confirm", "reason": "046保留Beta-Gamma联系，再标准Γ递推即得，无新积分责任。"}
+{"id": "MA-23-045", "verdict": "confirm", "reason": "Hölder作用于Gamma核幂，取log得凸性；可迁移结构，应保留。"}
+{"id": "MA-23-046", "verdict": "confirm", "reason": "平方换元、正域耗尽、四分圆夹正方形和极坐标分离构成证明链；p,q>0控制边界。"}
+{"id": "MA-23-047", "verdict": "confirm", "reason": "两次t导数给f(x,t)及f_x端点差，与a²u_xx抵消；未假定f_t，最小正则性有价值。"}
+{"id": "MA-23-048", "verdict": "revise", "reason": "算子核为(x²cos²φ-n²)cosθ+xsinφsinθ，恰等于-∂φ[(n+xcosφ)sinθ]；整数n给边界零。由积分导出ODE可迁移。", "replacement": {"id": "MA-23-048", "method": "Bessel专属微分方程的边界抵消", "solution_outline": "设θ=nφ-x sinφ，二阶x算子后的核等于-∂φ[(n+x cosφ)sinθ]；φ=0,π因n整数边界为0。", "comparison": "005仅一阶求导得常量，本题须构造二阶算子与φ全导数并利用整数n。", "parts": [{"part": "whole", "status": "keep", "reason": "新增二阶参数算子识别另一变量全导数，整数边界起实质作用。", "representative": null}], "subparts": []}}
+{"id": "MA-23-049", "verdict": "confirm", "reason": "先分部把奇核转给f′，f(0)=0除边界；换序用Beta(1/2,1/2)=π反演，链条有效。"}
+{"id": "MA-23-050", "verdict": "confirm", "reason": "第二中值控制近端误差，远端BV振荡消失，保留有符号振荡核局部化。"}
+{"id": "MA-23-051", "verdict": "confirm", "reason": "减α后紧段乘t趋0、远段由核总质量≤1控制；采样无穷端不同于001。"}
+{"id": "MA-23-052", "verdict": "confirm", "reason": "第一问L²平移用紧段一致连续加L²尾；第二问g未定义，保留待核对正确。"}
+{"id": "MA-23-053", "verdict": "confirm", "reason": "1无穷多kπ瑕点用指数和控制，2移动瑕点小段统一O(√δ)；固定瑕点代表不覆盖。"}
+{"id": "MA-23-054", "verdict": "confirm", "reason": "球坐标r³上界，径向分离同22-048；余下三角有理积分不新增空间构造。"}
+{"id": "MA-23-055", "verdict": "confirm", "reason": "幂坐标化单纯形，质量与x矩只改变u幂，036任意幂公式两次代入。"}
+{"id": "MA-23-056", "verdict": "confirm", "reason": "根式坐标把星形线化单纯形，y²改变权幂，036配对称即得21πR⁴/512。"}
+{"id": "MA-23-057", "verdict": "confirm", "reason": "减f(0)后的近远分割和核总质量极限同001；正Gaussian核无新增符号分支。"}
+{"id": "MA-23-058", "verdict": "confirm", "reason": "原积分收敛控制尾原函数差，单调≤1指数乘子用Abel得统一尾界；014已覆盖。"}
+{"id": "MA-23-059", "verdict": "confirm", "reason": "换t=x^p后t^(s-1)cos t，指数阻尼换序再Abel去阻尼；条件收敛与Gamma相接须留。"}
+{"id": "MA-23-060", "verdict": "revise", "reason": "反射式取log后x↔1-x配对，以Γ(1+x)/x核0端可积；保留反射配对代表。", "replacement": {"id": "MA-23-060", "method": "Gamma反射式的一个专门平均值", "solution_outline": "Gamma(x)Gamma(1-x)=π/sinπx，取log并积分、对称x→1-x，得2I=logπ+log2，I=log(2π)/2；原点以Γ(x)=Γ(1+x)/x核可积。", "comparison": "063(3)同一反射配对，只在有限网格乘积并引用其自身正弦积。", "parts": [{"part": "whole", "status": "keep", "reason": "保留反射配对及logΓ端点核查，063(3)不重复。", "representative": null}], "subparts": []}}
+{"id": "MA-23-061", "verdict": "confirm", "reason": "I_k对a递推绝对可控，J_1对b求导需正下界Dirichlet尾界；保留结构免高阶展开。"}
+{"id": "MA-23-062", "verdict": "revise", "reason": "单项1/(k+x)不是O(k^-2)，须先减调和项。L_n′=(log n-H_n)-1/x+Σ[1/k-1/(k+x)]，最后差在1邻域一致O(k^-2)，可合法换导，应保留。", "replacement": {"id": "MA-23-062", "method": "Gamma导数与Euler常数的专题关系", "solution_outline": "Gauss公式取log得L_n=xlog n-logx-Σlog(1+x/k)。L_n′=(log n-H_n)-1/x+Σ[1/k-1/(k+x)]，x近1时差≤C/k²；导数一致收敛及一点L_n收敛允许换导。x=1时L_n′=log n-H_(n+1)，Γ(1)=1，故Γ′(1)=-γ。", "comparison": "045的Hölder凸性不覆盖归一化抵消发散项后的统一换导。", "parts": [{"part": "whole", "status": "keep", "reason": "无限乘积对数分离发散调和项，再统一收敛换导有独立价值。", "representative": null}], "subparts": []}}
+{"id": "MA-23-063", "verdict": "revise", "reason": "前两问单位根取模得到三角积保留；第三问Γ(k/n)与Γ(1-k/n)配对，用(2)取正根，与060反射配对同法。", "replacement": {"id": "MA-23-063", "method": "单位根三角积与Gamma网格值", "solution_outline": "(1)由x^n-1的所有根分解并除x-1；(2)令x=1取模，|1-e^(2πik/n)|=2sin(kπ/n)，得正弦乘积；(3)反射公式逐k配对，利用(2)再取正平方根得到Gamma乘积。", "comparison": "(1)(2)保留单位根取模三角积；(3)同060反射配对，有限网格不增加构造。", "parts": [{"part": "e1.1", "status": "keep", "reason": "保留复根因式分解的前置短推演。", "representative": null}, {"part": "e1.2", "status": "keep", "reason": "保留单位根取模得到三角积的连接。", "representative": null}, {"part": "e1.3", "status": "duplicate", "reason": "060已保留Γ反射式配对；本问只在k/n网格同样配对，再代本题保留的正弦积。", "representative": "MA-23-060#whole"}], "subparts": []}}

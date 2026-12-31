@@ -31,7 +31,8 @@ def tex_label(value):
     # Human labels are prose, not arbitrary executable TeX.
     substitutions={'\\':r'\textbackslash{}','{':r'\{','}':r'\}',
         '#':r'\#','$':r'\$','%':r'\%','&':r'\&','_':r'\_',
-        '^':r'\textasciicircum{}','~':r'\textasciitilde{}'}
+        '^':r'\textasciicircum{}','~':r'\textasciitilde{}',
+        'α':r'\ensuremath{\alpha}'}
     return ''.join(substitutions.get(c,c) for c in value)
 
 
@@ -77,7 +78,7 @@ def analysis(build,rows,reviews,chapters):
 '''
     main=main.replace(r'\begin{document}',macro+'\n'+r'\begin{document}')
     main=re.sub(r'\\noindent\\TrainingMark\{A\}.*?\\tableofcontents',
-        lambda m:r'\noindent 红圈R：保留主练；橙色问号：待核对。部分保留的题在原题前列出具体小问；点击圈记可查看取舍理由。无圈题免重复训练，原题全部保留。'+ '\n'+r'\tableofcontents',main,flags=re.S)
+        lambda m:r'\noindent 红圈R：保留主练；橙色问号：待核对。部分保留的题在原题前列出具体小问；点击圈记可查看取舍理由。无标记题不列入本轮主练，原题全部保留。圈记由本次清洗生成。'+ '\n'+r'\tableofcontents',main,flags=re.S)
     for n in range(1,27):
         if n not in chapters:main=main.replace(r'\input{chapters/ch'+f'{n:02d}'+'}', '')
     main=main.replace('个人精选标记版','逐题方法清洗版')
@@ -132,7 +133,7 @@ def annotate_pdf(path,rows,reviews):
 
 def algebra(rows,reviews):
     output=['# 高等代数｜全量逐题清洗版','',
-        '🔴 保留主练；🟠 题面或解法待核对。原题全部保留。取舍说明可展开，解法纲要另行展开。','']
+        '🔴 保留主练；🟠 题面或解法待核对；无标记题不列入本轮主练。原题全部保留。取舍说明可展开，解法纲要另行展开。','']
     for row in rows:
         review=reviews.get(row['id'])
         p=choices(row,review)['whole']
@@ -163,13 +164,16 @@ y_1&y_2&\cdots&y_n&z
         output += [body,'']
         if review:
             reason='；'.join(x.get('label','')+'：'+x['reason'] for x in subs) if subs else p['reason']
-            output+=['<details><summary>查看取舍说明</summary>','',reason,'','</details>','',
-                '<details><summary>需要时查看解法纲要</summary>','',review['solution_outline'],'','</details>','']
+            output+=['<details><summary>查看取舍说明</summary>','',
+                '<pre class="review-prose">'+html.escape(reason)+'</pre>','','</details>','',
+                '<details><summary>需要时查看解法纲要</summary>','',
+                '<pre class="review-prose">'+html.escape(review['solution_outline'])+'</pre>','','</details>','']
         else:output+=['尚未完成逐题复核。','']
     md='\n'.join(line.rstrip() for line in '\n'.join(output).splitlines())+'\n'
     f=ROOT/'阅读版/高代_全量清洗原题.md'
     f.write_text(md)
     css='''body{max-width:980px;margin:3rem auto;padding:0 1.3rem;font:17px/1.8 system-ui,serif;color:#243b47;background:#fffdf7}h1,h2{line-height:1.4}h2{margin-top:3rem;border-top:1px solid #d6d9d4;padding-top:1rem}details{margin:.7rem 0;padding:.45rem .8rem;background:#f0f3ef;border-radius:5px}summary{cursor:pointer;color:#45675e}math[display=block]{overflow:auto;padding:.7rem}a{color:#396d7a}'''
+    css+='pre.review-prose{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere;margin:.5rem 0}'
     temp=f.parent/'reader-style.html'
     temp.write_text('<style>'+css+'</style>')
     out=f.with_suffix('.html')

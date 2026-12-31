@@ -1,0 +1,96 @@
+{"id": "LA-01-001", "verdict": "confirm", "reason": "逐轮由下向上相邻行差，Pascal恒等式降阶，三角对角1；离散差分代表成立。"}
+{"id": "LA-01-002", "verdict": "confirm", "reason": "第j列先提j，再从右向左列差，首行仅首元1、尾块三角对角1，值n!，缩放识别新增。"}
+{"id": "LA-01-003", "verdict": "confirm", "reason": "比值ai/bi把核化min型，相邻差分得a1 bn∏(ai b(i-1)-a(i-1)bi)；零bi须多项式延拓。"}
+{"id": "LA-01-004", "verdict": "confirm", "reason": "消首行非首列需a2...an非零，Schur值正确，保留可逆尾块代表。"}
+{"id": "LA-01-005", "verdict": "confirm", "reason": "对角加秩一列展开仅零次一次存活，乘开可延拓零参数，保留。"}
+{"id": "LA-01-006", "verdict": "confirm", "reason": "同步换行列隔离首末2阶块，不除a，得a^(n-2)(a²-1)，零a有效。"}
+{"id": "LA-01-007", "verdict": "confirm", "reason": "边框det=zdetA-yTadj(A)x，源式Aij xi yj指标准确，奇异主块亦有效。"}
+{"id": "LA-01-008", "verdict": "confirm", "reason": "韦达根和0使全1向量在核；保留代数条件转相关性。"}
+{"id": "LA-01-009", "verdict": "confirm", "reason": "B=A(J-I)，全1方向及和零子空间特征值n-1和-1；固定右乘新增。"}
+{"id": "LA-01-010", "verdict": "confirm", "reason": "恰为009已计算的J-I，同一固定矩阵，删除合理。"}
+{"id": "LA-01-011", "verdict": "confirm", "reason": "005取所有对角参数相同得b^(n-1)(b+Σai)，零b延拓亦已覆盖。"}
+{"id": "LA-01-012", "verdict": "confirm", "reason": "循环矩阵单位根基，非1根处p(ω)=-n/(1-ω)，乘积(1-ω)=n，保留。"}
+{"id": "LA-01-013", "verdict": "confirm", "reason": "末行及非对角余子式再展开给三对角递推和初值，首个代表。"}
+{"id": "LA-01-014", "verdict": "confirm", "reason": "由013还须区分异根重根求解，重根(n+1)r^n正确，新增保留。"}
+{"id": "LA-01-015", "verdict": "confirm", "reason": "同014二阶递推，cos(nx)满足同初值，余弦加法不增责任。"}
+{"id": "LA-01-016", "verdict": "confirm", "reason": "相邻行差稀疏化得上下两常元积差除y-z，退化需乘开极限，不被秩一覆盖。"}
+{"id": "LA-01-017", "verdict": "confirm", "reason": "递推后令相邻D差变一阶乘积再累加，差分降阶新增。"}
+{"id": "LA-01-018", "verdict": "confirm", "reason": "清分母后对a、b交错，次数迫Vandermonde积，比较系数1；ai+bj非零是定义域。"}
+{"id": "LA-01-019", "verdict": "confirm", "reason": "倒数形式未声明ai非零，零ai时不可定义；归纳可给无分母版，待核对。"}
+{"id": "LA-01-020", "verdict": "confirm", "reason": "3阶±1行差给4整除，Leibniz界6改进到4；固定3行Laplace推广，方法可迁移。"}
+{"id": "LA-01-021", "verdict": "confirm", "reason": "排列有限和逐项求导按所导列汇总，单列替换公式保留。"}
+{"id": "LA-01-022", "verdict": "confirm", "reason": "A+tJ逐列展开，两全1替换列相同使高次项消失；奇异A亦成立，新增余子式系数。"}
+{"id": "LA-01-023", "verdict": "confirm", "reason": "016令所有xi=a，b=c退化已处理，纯特化。"}
+{"id": "LA-01-024", "verdict": "confirm", "reason": "评价阵n×(n-1)乘系数阵，秩≤n-1，保留评价到低秩分解。"}
+{"id": "LA-01-025", "verdict": "confirm", "reason": "I+aaT两替换列成比例即消，005/022同秩一展开，值得1+Σai²。"}
+{"id": "LA-01-026", "verdict": "confirm", "reason": "bi非零齐次Vandermonde，零bi由多项式延拓，乘积(ai bj-aj bi)方向正确。"}
+{"id": "LA-01-027", "verdict": "confirm", "reason": "首一逐阶多项式系数阵对角1三角，换基不改值，区别024低秩。"}
+{"id": "LA-01-028", "verdict": "confirm", "reason": "cos(kθ)递推化cosθ多项式并核首项2^(k-1)，三角识别新入口。"}
+{"id": "LA-01-029", "verdict": "confirm", "reason": "提sinθ后U递推同028，零sinθ恒等式有效，无新增分支。"}
+{"id": "LA-01-030", "verdict": "confirm", "reason": "不同根构造可逆Vandermonde乘系数=0，反推零多项式，评价可逆代表。"}
+{"id": "LA-01-031", "verdict": "revise", "reason": "缺次幂由032、秩一展开由022覆盖，汇总V[2∏xi-∏(xi-1)]无新构造，改重复。", "replacement": {"id": "LA-01-031", "method": "常数列扰动与缺次幂行列式", "solution_outline": "各列为x^j列加全1列，022使两个替换列项消失。纯项V e_n，第j列替换项(-1)^(j-1)V e_(n-j)由032，和为V[2∏xi-∏(xi-1)]。", "comparison": "032保留缺次幂推导，022保留秩一多次替换消失；此题只把已证项相加。", "parts": [{"part": "whole", "status": "duplicate", "reason": "032已系统证明缺次幂式；本题022式展开仅零次一次存活，再代入汇总。", "representative": "LA-01-032#whole"}], "subparts": []}}
+{"id": "LA-01-032", "verdict": "confirm", "reason": "添变量t一行，沿行展开与V∏(t-xj)比较系数，系统缺次幂证明保留。"}
+{"id": "LA-01-033", "verdict": "confirm", "reason": "对角-2ai加a1T+1aT，分块消元化2阶更新，秩二新增。"}
+{"id": "LA-01-034", "verdict": "confirm", "reason": "视xn为变量，n-1根及最高系数Dn-1归纳，独立证明Vandermonde基础。"}
+{"id": "LA-01-035", "verdict": "revise", "reason": "初审把1-x²误成x²，x=1即反例；两次稀疏展开及符号计算修正，重复归宿不变。", "replacement": {"id": "LA-01-035", "method": "相同行片段相减后稀疏展开", "solution_outline": "R2-R1仅第2元1-x²，R4-R3仅第4元4-x²，展开余det[[1,2],[2,1]]=-3，故-3(1-x²)(4-x²)。", "comparison": "002相邻差分制造稀疏再展开的固定4阶练习，无新条件判断。", "parts": [{"part": "whole", "status": "duplicate", "reason": "002相邻差分制造稀疏再展开的固定4阶练习，无新条件判断。", "representative": "LA-01-002#whole"}], "subparts": []}}
+{"id": "LA-01-036", "verdict": "confirm", "reason": "四±1字符向量共同基，四线性特征值相乘；两个交换置换不同于单循环。"}
+{"id": "LA-01-037", "verdict": "confirm", "reason": "diag(x,-x,y,-y)+J倒数相消，005乘开延拓得x²y²，重复。"}
+{"id": "LA-01-038", "verdict": "confirm", "reason": "转置后对角加秩一，005无分母式代入，平方参数不增方法。"}
+{"id": "LA-01-039", "verdict": "confirm", "reason": "非零元少于n故有零行，计数到退化入口保留。"}
+{"id": "LA-01-040", "verdict": "confirm", "reason": "只有恒等置换贡献x^n和x^(n-1)，后者为-迹，高次项来源判断保留。"}
+{"id": "LA-01-041", "verdict": "confirm", "reason": "共轭保持有限和乘，Leibniz整数系数式逐项共轭，复域相容性代表保留。"}
+{"id": "LA-01-042", "verdict": "confirm", "reason": "A=dB且B整数，1=d^(n-1)detB迫整数d=±1，缩放与单位元判断新增。"}
+{"id": "LA-01-043", "verdict": "confirm", "reason": "转置不变、负号按阶数提出，奇n给det=-det；非特征2域结论有效。"}
+{"id": "LA-01-044", "verdict": "confirm", "reason": "重复两行组的4阶det=0，前两行Laplace六项成对得三项子式关系，构造可复用。"}
+{"id": "LA-01-045", "verdict": "confirm", "reason": "表格丢具体行列连接，不能判反序或分块，待核对准确。"}
+{"id": "LA-01-046", "verdict": "confirm", "reason": "先选A列再按所选列Laplace，逐阶汇总A子式与B互补余子式，全部混合阶数新增。"}
+{"id": "LA-01-047", "verdict": "confirm", "reason": "k=0、1同040；高阶由单位列强制同指标主子式，符号(-1)^k，细分保新内容。"}
+{"id": "LA-01-048", "verdict": "confirm", "reason": "对角x²-2xai加全1乘a²行，005无分母式直接代入，零对角已覆盖。"}
+{"id": "LA-01-049", "verdict": "confirm", "reason": "末列展开后各余子式经列差逆累加恢复，连接全部余子式总和，区别单行替换。"}
+{"id": "LA-01-050", "verdict": "confirm", "reason": "多线性展开标准基，重复基列项交错性消失，排列符号由f(I)=1定；四条是条件。"}
+{"id": "LA-01-051", "verdict": "confirm", "reason": "a bT内维1秩≤1，024低秩因子机制直接覆盖。"}
+{"id": "LA-01-052", "verdict": "confirm", "reason": "xR+1vT中R反序det1且vT1=0，005给x^4，零x已延拓。"}
+{"id": "LA-01-053", "verdict": "confirm", "reason": "026的n=4齐次Vandermonde，零yi亦同一处理。"}
+{"id": "LA-01-054", "verdict": "confirm", "reason": "行列各提bi得c∏bi²，003已练行列因子，零bi零行无需新分支。"}
+{"id": "LA-01-055", "verdict": "confirm", "reason": "C3-2C1、C1-C2再提100，结果2000，002缩放差分同法。"}
+{"id": "LA-01-056", "verdict": "confirm", "reason": "末列线性给2×2-3=1，050公理展开覆盖。"}
+{"id": "LA-01-057", "verdict": "confirm", "reason": "全1替换首行余子式和2-x=1，x=1后原det为1不必求y，保留条件利用。"}
+{"id": "LA-01-058", "verdict": "confirm", "reason": "末行换全1，首行减末行只末元1，展开得-3；057同替换与消元。"}
+{"id": "LA-01-059", "verdict": "confirm", "reason": "末列拆β+γ，两列置换均偶得a+b，050直接组合。"}
+{"id": "LA-01-060", "verdict": "confirm", "reason": "首列移末需n-1相邻交换，(-1)^(n-1)c，050机制覆盖。"}
+{"id": "LA-01-061", "verdict": "confirm", "reason": "n列提-1得(-1)^n c，050齐次性应用。"}
+{"id": "LA-01-062", "verdict": "confirm", "reason": "行列各反序同符号相消，006同步置换覆盖。"}
+{"id": "LA-01-063", "verdict": "confirm", "reason": "行列各提符号，总指数n(n+1)偶，003因子分离覆盖。"}
+{"id": "LA-01-064", "verdict": "confirm", "reason": "行乘b^i列乘b^-j总指数0，b非零合法，003同法。"}
+{"id": "LA-01-065", "verdict": "confirm", "reason": "同时操作为A(I+P)，非逐次保持值；det(I+P)=1-(-1)^n，新增操作区别。"}
+{"id": "LA-01-066", "verdict": "confirm", "reason": "R3-R1-R2仅末元x-3，008结构相关性覆盖。"}
+{"id": "LA-01-067", "verdict": "confirm", "reason": "x仅在(1,2)，系数为余子式-1，021微分列替换覆盖。"}
+{"id": "LA-01-068", "verdict": "confirm", "reason": "反序唯一排列逆序数n(n-1)/2，保留一般阶数符号计数。"}
+{"id": "LA-01-069", "verdict": "confirm", "reason": "两个显式块乘为-abdf，006块求积覆盖。"}
+{"id": "LA-01-070", "verdict": "confirm", "reason": "交换n、m列组有mn交叉，符号(-1)^mn，不等维块交换新增。"}
+{"id": "LA-01-071", "verdict": "confirm", "reason": "首行外减首行提出2^(n-1)，020同整除机制的弱结论。"}
+{"id": "LA-01-072", "verdict": "confirm", "reason": "四行反序符号正，节点2、3、4、5差积12，034特例。"}
+{"id": "LA-01-073", "verdict": "confirm", "reason": "同步换2、3行列成两块，006同法。"}
+{"id": "LA-01-074", "verdict": "confirm", "reason": "提出3、2、-1再换首末行负号相消得6d，050组合。"}
+{"id": "LA-01-075", "verdict": "confirm", "reason": "系数det=12-6b，b≠2才唯一解，保留判据转方程组应用。"}
+{"id": "LA-01-076", "verdict": "confirm", "reason": "A定义、B缩放、C转置相等反例I、D双交换分别已有007/003/043/006覆盖。"}
+{"id": "LA-01-077", "verdict": "confirm", "reason": "A应2^n倍、C对角乘积、D单位阵反例已有覆盖；B奇异不等于解全0，相容性与自由度反例须留。"}
+{"id": "LA-01-078", "verdict": "confirm", "reason": "差分得-(x²-4)(x²-1)，根±1±2；002同法。"}
+{"id": "LA-01-079", "verdict": "confirm", "reason": "比例行差得5x(x-1)，符号计算亦核对，根0、1，002覆盖。"}
+{"id": "LA-01-080", "verdict": "confirm", "reason": "014重根r=1直接给n+1，无新递推。"}
+{"id": "LA-01-081", "verdict": "confirm", "reason": "只有1、2、n及零元片段，非零位置不能恢复，待核对正确。"}
+{"id": "LA-01-082", "verdict": "confirm", "reason": "070取5阶块，(-1)^25×2×3=-6，完全特例。"}
+{"id": "LA-01-083", "verdict": "confirm", "reason": "固定节点差非零，034含x因子迫x=ai，同求根机制。"}
+{"id": "LA-01-084", "verdict": "confirm", "reason": "转置Vandermonde可逆对给定右端唯一，030节点评价可逆覆盖。"}
+{"id": "LA-01-085", "verdict": "confirm", "reason": "首一逐阶多项式行变换，027转置版本同法。"}
+{"id": "LA-01-086", "verdict": "confirm", "reason": "行减首行后对角-x至n-2-x，005乘开版已含零对角，删除合理。"}
+{"id": "LA-01-087", "verdict": "confirm", "reason": "删i行j列i<j后前j-1列仅j-2行可非零，相关；余子式三角方向新增。"}
+{"id": "LA-01-088", "verdict": "confirm", "reason": "首行递推K=a1K尾+K次尾，取比得连分数，在嵌套分母有定义处有效；递推转比值新增。"}
+{"id": "LA-01-089", "verdict": "confirm", "reason": "特征根a、b且a≠b，014异根式直接代入。"}
+{"id": "LA-01-090", "verdict": "revise", "reason": "亲读显示矩阵每个非零位置完整，只边框破损，可确定aI+bP；改为012循环结构的重复。", "replacement": {"id": "LA-01-090", "method": "循环双对角排版核对", "solution_outline": "n阶矩阵对角全a，上副对角全b，(n,1)=b，其余零，边框错误不影响定位。写aI+bP，用012单位根基得∏(a+bω)=a^n+(-1)^(n-1)b^n；排列定义也只留恒等与整循环。", "comparison": "不同于045/081丢失元素位置，本题可确定循环结构；012方法覆盖，退化参数用多项式恒等式。", "parts": [{"part": "whole", "status": "duplicate", "reason": "非零位置及n阶明确，破损仅边框；aI+bP由012循环单位根法直接计算。", "representative": "LA-01-012#whole"}], "subparts": []}}
+{"id": "LA-01-091", "verdict": "confirm", "reason": "边框破损但非零元均可定位，减首行得a0∏(x-ai)，005无分母版覆盖。"}
+{"id": "LA-01-092", "verdict": "confirm", "reason": "016令y=a,z=-a,xi=x得[(x+a)^n+(x-a)^n]/2，a=0延拓已覆盖。"}
+{"id": "LA-01-093", "verdict": "confirm", "reason": "003取ai=1,bi=i恰max核，值(-1)^(n-1)n，直接特例。"}
+{"id": "LA-01-094", "verdict": "confirm", "reason": "绝对值分段核行列双差分变爪型，得(-1)^(n-1)2^(n-2)(n-1)，局部化入口新增。"}
+{"id": "LA-01-095", "verdict": "confirm", "reason": "展开x^j(x-a)仅缺次幂项存活，032给V[e(n-1)-ae(n-2)+…]，无新条件。"}
+{"id": "LA-01-096", "verdict": "confirm", "reason": "004可逆尾块不能直接除零，本注乘开或两次Laplace补零分支，独立责任保留。"}

@@ -72,7 +72,7 @@
 {"id": "MA-02-072", "verdict": "confirm", "reason": "0<a_n<1递减趋0，倒数增量恰1/(1-a_n)趋1，选倒数的线性化确新增。"}
 {"id": "MA-02-073", "verdict": "confirm", "reason": "k与n+1-k的双端有限坏项都必须去掉，中段两误差均小，卷积三角阵证明有效。"}
 {"id": "MA-02-074", "verdict": "confirm", "reason": "固定次数AM-GM等时最优，次数增加仅趋e，有限操作未取到e；增值上确界e-1，非金额e，正确。"}
-{"id": "MA-02-075", "verdict": "confirm", "reason": "F(t)=tlog(a/t)单峰在a/e，整数须比较两邻整数；a6.74的二份优于三份而三份更近e，确反驳字面最近e，待核对适当。"}
+{"id": "MA-02-075", "verdict": "revise", "reason": "F(t)=tlog(a/t)单峰在a/e，整数须比较两邻整数；a6.74的二份优于三份而三份更近e，确反驳字面最近e，待核对适当。 末轮与08-036逐字比较为同一主问，拆开有效优化题与附文错误最近e断言；主问合并，错误附文保持可见提示。", "replacement": {"id": "MA-02-075", "method": "固定和分割乘积的整数最优化", "solution_outline": "固定n用AM-GM得(a/n)^n；连续化取对数F(t)=t log(a/t)，F在t=a/e两侧增后减，整数最大值比较floor(a/e)、ceil(a/e)及n≥1。教材称每部分最接近e即最大并不精确：a=6.74时两部分乘积11.3569胜三部分，但三部分大小更近e。", "comparison": "最优分割问题本身有效，与08-036完全同题并在那里练习；附文错误断言单独标出，不把有效主问整个悬置。", "parts": [{"part": "whole", "status": "uncertain", "reason": "需核对原文“最接近e”是否仅为近似说明；整数比较不是距离比较", "representative": null}], "subparts": [{"label": "最优分割主问", "status": "duplicate", "reason": "与08-036是同一完整优化题，正确的整数候选比较在那里统一保留。", "representative": "MA-08-036#whole"}, {"label": "附文“每份最接近e”断言", "status": "uncertain", "reason": "字面断言有a=6.74的反例；需核对来源表述，不能拿距离最近替代两候选乘积比较。", "representative": null}]}}
 {"id": "MA-02-076", "verdict": "confirm", "reason": "b_n=n^n/n!的相邻比恰(1+1/n)^n，069给根值e，与原目标完全一致。"}
 {"id": "MA-02-077", "verdict": "confirm", "reason": "045已同式合入c2n-cn+log2精确值，未把存在性重复当完整精确求值训练。"}
 {"id": "MA-02-078", "verdict": "confirm", "reason": "负增量重编、偶下标固定开根、非整n/2奇偶夹逼、外幂∞及对数小量均核实；(5)与(6)同双对数界，代表keep。"}
@@ -120,8 +120,8 @@
 {"id": "MA-02-120", "verdict": "confirm", "reason": "总和守恒a+b+c且两两差均-1/2倍，消差配守恒反构共同均值，三分量责任独立。"}
 {"id": "MA-02-121", "verdict": "confirm", "reason": "调和均值与几何夹紧同046；初值的a=m tan(π/m)、b=m sin(π/m)半角递推实算相符，π部分是可迁移几何识别。"}
 {"id": "MA-02-122", "verdict": "confirm", "reason": "内层Tk,n≤k+1的反向归纳，因下一层≤k+2而sqrt(2k+2)≤k+1(k≥1)，末层也满足；加深根增，≤2成立。"}
-{"id": "MA-02-123", "verdict": "confirm", "reason": "乘积Bernoulli给∏(1-j/n)≥1-Σj/n，乘1/k!后误差总和<e/(2n)，包含k0、1无误差，界正确。"}
-{"id": "MA-02-124", "verdict": "confirm", "reason": "n!e整数前缀被正弦周期消掉，余Rn的n倍趋1给2π；此特殊常数整数化编码与三角周期绑定，孤立理由具体且常规尾估已有。"}
+{"id": "MA-02-123", "verdict": "revise", "reason": "乘积Bernoulli给∏(1-j/n)≥1-Σj/n，乘1/k!后误差总和<e/(2n)，包含k0、1无误差，界正确。 末轮已亲读14-096与14-095及实际保留代表，把固定参数特例和同题另法统一，引用指精确保留片段。", "replacement": {"id": "MA-02-123", "method": "二项系数与指数级数的累计误差", "solution_outline": "C(n,k)n^{-k}=1/k!∏_{j=0}^{k-1}(1-j/n)≥[1-k(k-1)/(2n)]/k!；逐项求和后Σk(k-1)/k!=Σ1/(k-2)!<e，得到差<e/(2n)。", "comparison": "同一Bernoulli乘积系数误差，统一留14-096的任意非零实x代表；x1的有限截断不再单练。", "parts": [{"part": "whole", "status": "duplicate", "reason": "14-096非零x版本统一保留误差系数比较；取x1得到对全指数和的更强误差界，从而覆盖本有限截断命题。", "representative": "MA-14-096#sub:非零x：系数误差与绝对值界"}], "subparts": []}}
+{"id": "MA-02-124", "verdict": "revise", "reason": "末轮重新比较后恢复保留：整数周期必须精确剥离，大相位不能先作等价替换；补出R_n的双界及nR_n→1，独立技术并未被普通阶乘尾估覆盖。", "replacement": {"id": "MA-02-124", "method": "精确周期剥离后对小相位余项夹逼", "solution_outline": "令A_n=n!Σ_{k=0}^n1/k!为整数，R_n=n!e-A_n=Σ_{j≥1}1/[(n+1)…(n+j)]。有1/(n+1)≤R_n≤(n+2)/(n+1)²，故R_n→0且nR_n→1。先用正弦周期精确写sin(2πn!e)=sin(2πR_n)，再用小相位正弦比，极限为2π。", "comparison": "大相位n!e本身不能任意换为渐近等价量再代正弦；必须精确剥离整数周期，剩余小相位才可用等价与夹逼。该顺序与误差控制有独立迁移价值，恢复保留。", "parts": [{"part": "whole", "status": "keep", "reason": "大相位n!e本身不能任意换为渐近等价量再代正弦；必须精确剥离整数周期，剩余小相位才可用等价与夹逼。该顺序与误差控制有独立迁移价值，恢复保留。", "representative": null}], "subparts": []}}
 {"id": "MA-02-125", "verdict": "confirm", "reason": "最小过阈值误差∈[0,1/K)趋0，调和对数常数反演logKn=n-γ+o1，再相邻差取指数e，实际须保留逆下标误差。"}
 {"id": "MA-02-126", "verdict": "confirm", "reason": "L_n双阶乘对数恒等及ΔL=nlog(n+1)-log n!核对，076给阶乘log渐近后Stolz得1/2，保留双层消去。"}
 {"id": "MA-02-127", "verdict": "confirm", "reason": "算术均值2^n/(n+1)，几何均值的log根L_n/[n(n+1)]直接由126得1/2；没有额外估计。"}
@@ -164,3 +164,4 @@
 {"id": "MA-02-164", "verdict": "confirm", "reason": "原0型Stolz的尾差分正权累加与132补全的有限尾/无限尾版本相同；±∞用单侧阈值，代表真实覆盖。"}
 {"id": "MA-02-165", "verdict": "confirm", "reason": "122的双下标嵌套原题完全相同，逆向统一界仍≤2，重复正确。"}
 {"id": "MA-02-extra-001", "verdict": "confirm", "reason": "正文任务与064逐字同一有向无穷Cesaro，固定头部/n与尾部2M阈值证明一致，负向对取负数列，删重正确。"}
+{"id": "MA-02-extra-002", "verdict": "confirm", "reason": "回读源473行前S为调和和，倍增差有2^n项各≥2^{-(n+1)}，归纳每步加1/2；029代表已完整使用同一分块下界，正文不另练。"}

@@ -16,7 +16,7 @@
 {"id": "LA-09-016", "verdict": "confirm", "reason": "LA08-067同一半定Hadamard及奇异等号，零向量与对角Gram准确对应。"}
 {"id": "LA-09-017", "verdict": "confirm", "reason": "PSD Hadamard直接代列Gram，detA²和对角列范数对应正确。"}
 {"id": "LA-09-018", "verdict": "confirm", "reason": "有限维正交补基保证双反，和的补分别测试，交的补取双反，极端0与V均覆盖。"}
-{"id": "LA-09-019", "verdict": "confirm", "reason": "Sperp=(spanS)perp再018双反，空集也成立，不新增。"}
+{"id": "LA-09-019", "verdict": "revise", "reason": "Sperp=(spanS)perp再018双反，空集也成立，不新增。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-09-019", "method": "子集正交补等于张成空间的正交补", "solution_outline": "正交约束在向量线性组合下保持，所以Sperp是子空间且等于(spanS)perp；再用有限维双反得spanS。", "comparison": "9.18已给正交补的线性测试与双反，换任意S只需先张成。", "parts": [{"part": "whole", "status": "duplicate", "reason": "9.18已给正交补的线性测试与双反，换任意S只需先张成。", "representative": "LA-09-018#sub:(1)"}], "subparts": []}}
 {"id": "LA-09-020", "verdict": "confirm", "reason": "核的正交补是行空间；基础解矩阵N给N转置y0即所求方程，需与LA03-098实源比对。"}
 {"id": "LA-09-021", "verdict": "confirm", "reason": "像包含左核正交补还需维数相同才得可解充分性，完整。"}
 {"id": "LA-09-022", "verdict": "confirm", "reason": "对称与斜对称的代数直和旧，但Frobenius迹配对正交性是新增。"}
@@ -90,7 +90,7 @@
 {"id": "LA-09-090", "verdict": "confirm", "reason": "实Schur上块由089消耦合，二阶正规非实谱迫c=-b,a=d，分类正确。"}
 {"id": "LA-09-091", "verdict": "confirm", "reason": "正向两范数相等，反向Hermitian差的全零二次型用复极化，新增充分性。"}
 {"id": "LA-09-092", "verdict": "confirm", "reason": "反向公共特征线的正交补同时约化且性质递归继承，酉特征基归纳有效。"}
-{"id": "LA-09-093", "verdict": "confirm", "reason": "092伴随特征条件加027核像正交对偶的直接等价。"}
+{"id": "LA-09-093", "verdict": "revise", "reason": "092伴随特征条件加027核像正交对偶的直接等价。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-09-093", "method": "核像正交的正规标准", "solution_outline": "正规给ker(φ-λ)=ker(φ*-conjλ)，与9.27合用得像恰为核的正交补。反向正交使λ特征向量也被φ*-conjλ杀掉，套9.92。", "comparison": "9.92伴随特征标准和9.27核像对偶的直接等价。", "parts": [{"part": "whole", "status": "duplicate", "reason": "9.92伴随特征标准和9.27核像对偶的直接等价。", "representative": "LA-09-092#sub:充分性"}], "subparts": []}}
 {"id": "LA-09-094", "verdict": "confirm", "reason": "展开φφ*-φ*φ=-2i[H,K]，自伴随实虚部不交换项必须保留。"}
 {"id": "LA-09-095", "verdict": "confirm", "reason": "复系数插值映λ到共轭λ，由106更强实系数构造覆盖，待核其共轭节点处理。"}
 {"id": "LA-09-096", "verdict": "confirm", "reason": "谱相位与幅度分解零谱可任取相位1，交换保证正规，零分支重要。"}
@@ -98,10 +98,10 @@
 {"id": "LA-09-098", "verdict": "confirm", "reason": "Dε的j-i正幂压上三角，不改对角，下界极限可达但inf未必取到。"}
 {"id": "LA-09-099", "verdict": "confirm", "reason": "097等号加实谱正常块只剩一阶，故对称，同法。"}
 {"id": "LA-09-100", "verdict": "confirm", "reason": "Anormal和Bnormal分别换AA*与BB*才得两乘积F范数同；同char后等号传递使BA正规。"}
-{"id": "LA-09-101", "verdict": "confirm", "reason": "斜Hermitian使正规和纯虚谱，092酉谱机制的直接限制。"}
+{"id": "LA-09-101", "verdict": "revise", "reason": "斜Hermitian使正规和纯虚谱，092酉谱机制的直接限制。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-09-101", "method": "斜Hermitian正规谱", "solution_outline": "A*=-A使A正规、酉可对角，特征配对给conjλ=-λ，故纯虚或0。", "comparison": "9.92已给正规与酉特征基的路径，斜Hermitian只直接限制其谱。", "parts": [{"part": "whole", "status": "duplicate", "reason": "9.92已给正规与酉特征基的路径，斜Hermitian只直接限制其谱。", "representative": "LA-09-092#sub:充分性"}], "subparts": []}}
 {"id": "LA-09-102", "verdict": "confirm", "reason": "Cayley需三核：I+A可逆、目标酉且I+B可逆、逆代回；各因子同一矩阵函数可交换，合法。"}
 {"id": "LA-09-103", "verdict": "confirm", "reason": "091相同范数极化判据，实域测试更少。"}
-{"id": "LA-09-104", "verdict": "confirm", "reason": "α+iβ复化对应a+ib特征向量，伴随共轭值展开正好两式，092同法。"}
+{"id": "LA-09-104", "verdict": "revise", "reason": "α+iβ复化对应a+ib特征向量，伴随共轭值展开正好两式，092同法。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-09-104", "method": "实二维方程的复化", "solution_outline": "z=α+iβ使给定两式等价复化φ的(a+ib)特征向量式；伴随两式等价共轭特征值式。实矩阵正规iff复化正规，套9.92。", "comparison": "9.92充要标准的实虚展开，不形成新结构。", "parts": [{"part": "whole", "status": "duplicate", "reason": "9.92充要标准的实虚展开，不形成新结构。", "representative": "LA-09-092#sub:充分性"}], "subparts": []}}
 {"id": "LA-09-105", "verdict": "confirm", "reason": "094以K=-iS换记号，同一非交换分解展开。"}
 {"id": "LA-09-106", "verdict": "confirm", "reason": "实谱集合共轭封闭才可将复插值系数平均成实；CRT二次余式2a-x正确。记录同时包含095复插值基础，非以实命题域直接代复域。"}
 {"id": "LA-09-107", "verdict": "confirm", "reason": "096相位幅度分解用实旋转块表达，零谱分支相同。"}

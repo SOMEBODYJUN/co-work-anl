@@ -4,7 +4,7 @@ from pathlib import Path
 from collections import Counter
 import html,json,sys
 from urllib.parse import quote
-from validate_reviews import load,ROOT
+from validate_reviews import load,validate,ROOT
 NAMES={'keep':'保留主练','duplicate':'免重复','isolated':'额外专题','uncertain':'待核对'}
 def esc(x):return html.escape(str(x))
 def units(r):return r.get('subparts') or r['parts']
@@ -37,7 +37,9 @@ def main():
   audit_text=('独立复核：'+check['reason']) if check else '尚未完成独立复核。'
   cards.append('<article id="'+key+'" data-book="'+row['book']+'" data-status="'+' '.join(sorted(statuses))+'"><h2>'+esc(title)+'</h2><p class="source"><a href="'+url+'">原题 '+esc(src)+' · '+str(row['line'])+'行</a> · '+esc(row.get('section',''))+'</p><ul>'+''.join(detail)+'</ul><p>'+esc(r['comparison'])+'</p><details><summary>需要时查看方法与解法纲要</summary><h3>'+esc(r['method'])+'</h3><p>'+esc(r['solution_outline'])+'</p></details><details><summary>查看独立复核</summary><p>'+esc(audit_text)+'</p></details></article>')
  (ROOT/'研究记录/最终取舍.jsonl').write_text(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in entries))
- state='已完成全量独立复核' if len(entries)==len(source)==len(audit) else '工作中：部分任务尚待完成或独立复核'
+ checks=validate()
+ complete=(len(entries)==len(source)==len(audit) and not checks['errors'])
+ state='已完成全量独立复核并通过结构与引用校验' if complete else '工作中：覆盖、独立复核或引用校验尚待完成'
  summary=dict(state=state,provided_parents=len(source),reviewed_parents=len(entries),independent_parents=len(audit),parents_by_book=dict(parents),effective_units_by_status=dict(counts),uncertain_units=len(uncertain))
  (ROOT/'研究记录/交付统计.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
  head='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数分高代逐题取舍</title><style>

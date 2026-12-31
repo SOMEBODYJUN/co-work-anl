@@ -1,0 +1,125 @@
+{"id": "LA-02-001", "verdict": "confirm", "reason": "基向量确为循环移位，但显示两竖拼矩阵缺水平分块括号、维数不能按乘法配合，保留条件性路径待核对。"}
+{"id": "LA-02-002", "verdict": "confirm", "reason": "Aej=e(j-1)且Ae1=0，k次截断后恰第k上副对角；循环与截断不同，保留。"}
+{"id": "LA-02-003", "verdict": "confirm", "reason": "xI-C沿列递推展开，逐项恢复首一多项式，友阵编码新结构。"}
+{"id": "LA-02-004", "verdict": "confirm", "reason": "ei测试对角、ei+ej测试2aij，对称性必要，保留恢复系数代表。"}
+{"id": "LA-02-005", "verdict": "confirm", "reason": "一般A只看见对称部分，004逼(A+AT)/2=0；不是推出A=0，保留条件差别。"}
+{"id": "LA-02-006", "verdict": "confirm", "reason": "非零乘积指标路径必须严格递增，k次至少跨k列，n次无路；不同于002单链。"}
+{"id": "LA-02-007", "verdict": "confirm", "reason": "AB零行若A该行有正元，非负和零迫B相应行全零，无抵消条件重要。"}
+{"id": "LA-02-008", "verdict": "confirm", "reason": "乘积指标支撑及回代求逆新增，幂/多项式直接归纳，伴随由01-087余子式方向覆盖；细分合理。"}
+{"id": "LA-02-009", "verdict": "confirm", "reason": "实数看行平方和，复数必须看模平方和；共轭使正性成立，两个域条件保留。"}
+{"id": "LA-02-010", "verdict": "confirm", "reason": "005已实作对称/反对称分解，原式直接重现。"}
+{"id": "LA-02-011", "verdict": "confirm", "reason": "选Eii迫对角，选Eij迫等对角，利用全称条件的测试矩阵入口保留。"}
+{"id": "LA-02-012", "verdict": "confirm", "reason": "1交换二项式按N³=0截断，a=0及小k不写负幂；2外积收缩vTu=17，两种结构保留。"}
+{"id": "LA-02-013", "verdict": "revise", "reason": "补全最小非零系数再施幂的通用链独立证明，非未经证明引用；二维上界迫指数≤2，且能作为04-008实际覆盖代表。", "replacement": {"id": "LA-02-013", "method": "幂零链长度受维数约束", "solution_outline": "取最小幂零指数s，若s≥3，选v使A^(s-1)v≠0。若Σ_{j=0}^{s-1}cj A^j v=0，取最小非零系数指标j0，左乘A^(s-1-j0)后仅cj0 A^(s-1)v非零，矛盾。因此s个链向量独立，二维迫s≤2，故A²=0。", "comparison": "新增从维数限制幂零指数，不等同006已知三角形。", "parts": [{"part": "whole", "status": "keep", "reason": "新增从维数限制幂零指数，不等同006已知三角形。", "representative": null}], "subparts": []}}
+{"id": "LA-02-014", "verdict": "confirm", "reason": "循环阵写P多项式，乘积用P^n=I降次数，生成元闭包新增。"}
+{"id": "LA-02-015", "verdict": "confirm", "reason": "A1=c1即可幂迭代；逆阵先证c非零再乘逆，条件分支有意义。"}
+{"id": "LA-02-016", "verdict": "confirm", "reason": "J²=nJ，逆取uI+vJ得-I+J/(n-1)，n=1无逆另列，二维代数构逆新增。"}
+{"id": "LA-02-017", "verdict": "confirm", "reason": "AA*=detA I结合A*=AT，奇异时AA^T=0由009迫A=0矛盾，正性识别新增。"}
+{"id": "LA-02-018", "verdict": "confirm", "reason": "正交及正行列式给detA=1，det(I-A)=(-1)^n det(I-A)由奇n迫零，构造有效。"}
+{"id": "LA-02-019", "verdict": "confirm", "reason": "A(A+B)=(A+B)B不需AB交换，detA=-detB非零使det(A+B)=0，交织方法新增。"}
+{"id": "LA-02-020", "verdict": "confirm", "reason": "A(3I-A)=2I和(A+I)(4I-A)=6I同多项式逆机制，后一重复；另一零因子须假设可逆消去，不可直接拆零。"}
+{"id": "LA-02-021", "verdict": "confirm", "reason": "(I-A)(I-B)=I使方阵右逆亦左逆，再反向展开得BA=AB，保留单侧逆入口。"}
+{"id": "LA-02-022", "verdict": "confirm", "reason": "X=(AB-I)B^-1，Y=X^-1B^-1A^-1，因子顺序均准确，两矩阵关系保留。"}
+{"id": "LA-02-023", "verdict": "confirm", "reason": "矩形A、B两个不同单位维数，候选I-B(I+AB)^-1A相乘消项，核法亦有效，保留。"}
+{"id": "LA-02-024", "verdict": "revise", "reason": "与025直接逐符号匹配：m=n、更新B=D=I、C取本题B；条件S与公式全同，不新增构造，改重复。", "replacement": {"id": "LA-02-024", "method": "逆的和与和的逆", "solution_outline": "S=A^-1(A+B)B^-1，故A+B可逆；S^-1=B(A+B)^-1A，代回右端并合并为(A+B)^-1。", "comparison": "025为相同更新公式的完整一般维数代表；本题更新外因子I不增加夹乘或条件论证。", "parts": [{"part": "whole", "status": "duplicate", "reason": "025取更新两外因子均I、内矩阵C为此处B，S=B^-1+A^-1，恰得全部条件和本题公式。", "representative": "LA-02-025#whole"}], "subparts": []}}
+{"id": "LA-02-025", "verdict": "confirm", "reason": "S=C^-1+DA^-1B，候选相乘以DA^-1B=S-C^-1消项；内外维不同、更新逆结构保留。"}
+{"id": "LA-02-026", "verdict": "confirm", "reason": "逆差B^-1(A-B)A^-1，022第二矩阵已有同序因子夹乘，取逆展开无新条件。"}
+{"id": "LA-02-027", "verdict": "confirm", "reason": "025取m=1,C=1,B=α,D=βT，条件和公式完全对应。"}
+{"id": "LA-02-028", "verdict": "confirm", "reason": "奇异核向量装入B一列，非零B一列反推核向量，核与零因子转化保留。"}
+{"id": "LA-02-029", "verdict": "confirm", "reason": "028已经使用并建立非零核准则，此题是其前提重现。"}
+{"id": "LA-02-030", "verdict": "confirm", "reason": "实反对称使xTAx=0，(I-A)x=0迫||x||²=0，正性与核准则组合新增。"}
+{"id": "LA-02-031", "verdict": "revise", "reason": "实算四剪切乘积为diag(t,t^-1)，补齐不能偷用单行缩放的构造；主元可用行加制造，n=1也无例外。", "replacement": {"id": "LA-02-031", "method": "纯加倍行操作生成定行列式标准形", "solution_outline": "行加法先制造非零主元并消至可逆三角，再消上方。二维令U(c)=I+cE12,L(c)=I+cE21，则diag(t,t^-1)=U(t-1)L(1)U(t^-1-1)L(-t)，全为第三类变换。将前n-1个对角依次调1，末个由det保持定为detA；n=1本身已是目标。", "comparison": "保留受限操作下的构造；不能偷用交换、单行缩放。", "parts": [{"part": "whole", "status": "keep", "reason": "保留受限操作下的构造；不能偷用交换、单行缩放。", "representative": null}], "subparts": []}}
+{"id": "LA-02-032", "verdict": "confirm", "reason": "一般阵行列消元到diag(Ir,0)，剪切与对角I+cEii生成，零对角用I-Eii，奇异生成元较031新增。"}
+{"id": "LA-02-033", "verdict": "confirm", "reason": "025底阵diag(ai)、一维全1更新，S=1+Σ1/ai；已给全部非零条件，纯代入。"}
+{"id": "LA-02-034", "verdict": "confirm", "reason": "01-012单位根谱非恒定模态逆-(1-ω)/n，常模态补2J/[n²(n+1)]，投影补偿逆构造新增。"}
+{"id": "LA-02-035", "verdict": "confirm", "reason": "A^m=I先可逆且(detA)^m=1，adjA=detA A^-1代入，伴随有限阶代表保留。"}
+{"id": "LA-02-036", "verdict": "confirm", "reason": "可逆时用det和逆的反序，一般A,B用A+tI、B+sI的多项式延拓，奇异责任新增。"}
+{"id": "LA-02-037", "verdict": "revise", "reason": "1余子式索引转置、2按n-1阶提因子保留；3已由036反序对AA^-1=I立即推出，应免重复。", "replacement": {"id": "LA-02-037", "method": "伴随的转置、齐次与取逆", "solution_outline": "(1)对应删行列互换使余子式转置；(2)每个n-1阶余子式提出c^(n-1)；(3)用detA A^-1计算逆并比较adj(A^-1)。", "comparison": "前两问分别新增余子式转置指标与n-1阶齐次次数；第三问由036乘法公式直接应用于互逆阵，无新结构。", "parts": [{"part": "whole", "status": "keep", "reason": "三个性质的关键操作不同，分别保留，不把公式数量当重复。", "representative": null}], "subparts": [{"label": "(1)", "status": "keep", "reason": "余子式索引转置", "representative": null}, {"label": "(2)", "status": "keep", "reason": "余子式阶数决定齐次次数", "representative": null}, {"label": "(3)", "status": "duplicate", "reason": "036的伴随乘积反序用于AA^-1=I与A^-1A=I，直接得adjA和adj(A^-1)互逆。", "representative": "LA-02-036#whole"}]}}
+{"id": "LA-02-038", "verdict": "confirm", "reason": "可逆时det(adjA)=(detA)^n/detA，奇异用多项式延拓；次数与奇异边界均须核实，保留。"}
+{"id": "LA-02-039", "verdict": "confirm", "reason": "二重伴随用038及逆得到(detA)^(n-2)A，再多项式延拓；保留迭代次数与零det条件。"}
+{"id": "LA-02-040", "verdict": "confirm", "reason": "对角分块的伴随含交叉detB、detA，非简单各块伴随；可逆推导再延拓有效。"}
+{"id": "LA-02-041", "verdict": "confirm", "reason": "给定K的det=4，detA=±2，二重伴随给A=±adjK/2并回验，新增反向恢复与符号支。"}
+{"id": "LA-02-042", "verdict": "confirm", "reason": "回代A^-1 1：n>1末坐标1、中间0、首-1/2，总和1/2乘det2得1；n=1伴随也1，逆配对方法保留。"}
+{"id": "LA-02-043", "verdict": "confirm", "reason": "前三问按对角求和；第四双指标交换得trAB=trBA，分别给基本运算与循环性，保留。"}
+{"id": "LA-02-044", "verdict": "confirm", "reason": "取迹左0右nk非零，矩阵等式选择不变量制造矛盾的代表保留。"}
+{"id": "LA-02-045", "verdict": "confirm", "reason": "043循环性直接移P^-1至末位消PP^-1，无新分支。"}
+{"id": "LA-02-046", "verdict": "confirm", "reason": "实平方和和复模平方和恰009中对角正性汇总，两问对应准确。"}
+{"id": "LA-02-047", "verdict": "confirm", "reason": "先用实对称Ai²=AiAiT，再取迹为所有元素平方和；不能无条件拆平方和零，保留条件识别。"}
+{"id": "LA-02-048", "verdict": "confirm", "reason": "1由030的I-A可逆逐列排B；2复反Hermitian二次式纯虚，与x*x实正对比，新增取实部。"}
+{"id": "LA-02-049", "verdict": "confirm", "reason": "迹差等于半个Σ(aij-aji)²，等号恰对称，配平方和识别等号新增。"}
+{"id": "LA-02-050", "verdict": "confirm", "reason": "迹循环后tr((AB-BA)C)=0，C取各Eji恢复矩阵，区别只证明迹零。"}
+{"id": "LA-02-051", "verdict": "confirm", "reason": "Eii/Eij乘积给非对角f=0、对角值相同，f(I)=n定1，再线性展开；公理识别迹新增。"}
+{"id": "LA-02-052", "verdict": "confirm", "reason": "A=11T+xyT内维2<n，01-024低内维因子机制覆盖。"}
+{"id": "LA-02-053", "verdict": "confirm", "reason": "二项展开成两侧Vandermonde及中间二项系数对角、反序矩阵；双评价分解新增。"}
+{"id": "LA-02-054", "verdict": "confirm", "reason": "幂和Hankel阵=VTV，行列式为节点差平方积；实数非负已由显式平方，细分合理。"}
+{"id": "LA-02-055", "verdict": "confirm", "reason": "AA^T=qI先得det平方=q^4，多项式整环迫正负两固定支，代单位点定正q²；不是任取平方根。"}
+{"id": "LA-02-056", "verdict": "confirm", "reason": "01-012已实际构造一般循环单位根特征向量后代等差系数，本题只重复一般步骤。"}
+{"id": "LA-02-057", "verdict": "confirm", "reason": "循环谱已由01-012覆盖，cos系数化指数几何和，特殊角度有限和有效，无新骨架。"}
+{"id": "LA-02-058", "verdict": "confirm", "reason": "cos差分解为cosαcosβ+sinαsinβ，低秩入口的三角分离识别不同于显式外积，保留。"}
+{"id": "LA-02-059", "verdict": "confirm", "reason": "主子阵=RRT，Binet给同阶子式平方和，行数大于列数秩不足另列；主子阵与尺寸分支保留。"}
+{"id": "LA-02-060", "verdict": "confirm", "reason": "059中RRT=Ir，Binet右端平方和即1，直接特例。"}
+{"id": "LA-02-061", "verdict": "confirm", "reason": "每个主子式Binet后对I,J双求和，交换指标为BA主子式总和；不同不变量的指标汇总新增。"}
+{"id": "LA-02-062", "verdict": "confirm", "reason": "两行R的Gram行列式按059的r=2平方和展开，正好Lagrange，无新增结构。"}
+{"id": "LA-02-063", "verdict": "confirm", "reason": "同059的r=2Gram非负移项即Cauchy-Schwarz，不另练弱结论。"}
+{"id": "LA-02-064", "verdict": "confirm", "reason": "把m列子式列为向量，Binet将三行列式化两模平方及内积，再Cauchy；m>n全0，尺寸和外幂向量新增。"}
+{"id": "LA-02-065", "verdict": "confirm", "reason": "01-007一般加边式在A可逆时化detA乘标量Schur，判非零无新方法。"}
+{"id": "LA-02-066", "verdict": "confirm", "reason": "1单位下三角块消C保留；2同步换块行列复用1；3比较同一det表达式，无独立消元。"}
+{"id": "LA-02-067", "verdict": "confirm", "reason": "写-I+aaT+11T，01-033秩二更新化2阶det已覆盖，本题底阵更简单。"}
+{"id": "LA-02-068", "verdict": "confirm", "reason": "(J-I)diag(1,...,n)，01-009已算J-I，得(-1)^(n-1)(n-1)n!，纯代入。"}
+{"id": "LA-02-069", "verdict": "confirm", "reason": "用[[I,I],[I,-I]]标量块基对角化，无需AB交换；非交换块的可复用构造保留。"}
+{"id": "LA-02-070", "verdict": "confirm", "reason": "按2×2大块两层复用069，增加块数不加条件或构造。"}
+{"id": "LA-02-071", "verdict": "confirm", "reason": "复系数块基(x,±ix)对角化为A±iB，无需交换；实形式经复空间拆分入口保留。"}
+{"id": "LA-02-072", "verdict": "confirm", "reason": "071后乘(A+iB)(A-iB)，只有AB=BA才消交叉项；条件起实质作用保留。"}
+{"id": "LA-02-073", "verdict": "confirm", "reason": "实A,B使det(A-iB)为共轭，乘积模平方，保留实数域非负条件识别。"}
+{"id": "LA-02-074", "verdict": "confirm", "reason": "解块乘积得上右-A^-1BD^-1，双向相乘准确；块逆次序代表保留。"}
+{"id": "LA-02-075", "verdict": "confirm", "reason": "det(tI+A)首一非零多项式仅有限正根，取最小正根以下；A奇异仍有效，扰动存在性保留。"}
+{"id": "LA-02-076", "verdict": "confirm", "reason": "A可逆用Schur，AC交换使左乘A得到AD-CB；一般A+tI保留交换再多项式延拓，只需局部交换条件。"}
+{"id": "LA-02-077", "verdict": "confirm", "reason": "末列展开det=1-2a，a=1/2；01-075非零det可逆判据覆盖。"}
+{"id": "LA-02-078", "verdict": "confirm", "reason": "2阶I+N幂I+nN，另标量块2^n、3^n；012(1)及块闭包覆盖。"}
+{"id": "LA-02-079", "verdict": "confirm", "reason": "det(2adjA B^-1)=2^n 2^(n-1)/(-3)，038伴随det公式直接运算。"}
+{"id": "LA-02-080", "verdict": "revise", "reason": "值-16/27准确；037(3)本轮已并入036，改指实际keep的035，其中已明写伴随转逆关系，避免引用被删代表。", "replacement": {"id": "LA-02-080", "method": "把伴随统一换成逆阵", "solution_outline": "A*=detA A^-1=A^-1/2，故(3A)^-1-2A*=-(2/3)A^-1，取三阶行列式得-16/27。", "comparison": "037第三问已建立逆与伴随关系，此处仅数值系数运算。", "parts": [{"part": "whole", "status": "duplicate", "reason": "035保留adjA=detA A^-1的可逆关系，当前只替换detA=1/2并算三阶缩放。", "representative": "LA-02-035#whole"}], "subparts": []}}
+{"id": "LA-02-081", "verdict": "confirm", "reason": "008求逆已含对角均非零的必要充分条件及回代构造，直接重复。"}
+{"id": "LA-02-082", "verdict": "confirm", "reason": "066(1)令上右零块，detM=detA detC=0，纯特例。"}
+{"id": "LA-02-083", "verdict": "confirm", "reason": "三角加法先证RθRφ=R(θ+φ)，再幂迭代；参数加法的表示入口保留。"}
+{"id": "LA-02-084", "verdict": "confirm", "reason": "权值矩阵拆diag(ai)P，逆序取P^-1diag(1/ai)，下副对角和右上回卷准确，新增结构识别。"}
+{"id": "LA-02-085", "verdict": "confirm", "reason": "权值乘置换的块版本，逆上右B^-1下左A^-1，084相同反序机制。"}
+{"id": "LA-02-086", "verdict": "confirm", "reason": "各块按排列支撑取积，01-006已实际隔离独立块，不因块多重练。"}
+{"id": "LA-02-087", "verdict": "confirm", "reason": "I+aN且N³=0，012(1)截断二项式换标量角色，完全覆盖。"}
+{"id": "LA-02-088", "verdict": "confirm", "reason": "只与一个Jordan块交换留下[[p,q],[0,p]]，不同于011全体交换纯量，保留量词差别。"}
+{"id": "LA-02-089", "verdict": "confirm", "reason": "上三角回代逐列给[[1,2],[1,-1]]，008求逆回代已覆盖。"}
+{"id": "LA-02-090", "verdict": "confirm", "reason": "011中心证明先取Eii已迫对角；对角彼此交换，前置步骤重现。"}
+{"id": "LA-02-091", "verdict": "confirm", "reason": "074相同分块上三角逆只换B/C块名。"}
+{"id": "LA-02-092", "verdict": "revise", "reason": "A/B的零列与零行对照保留；C、D均因一般BA未定义，同一尺寸反例只留C，删D重复。", "replacement": {"id": "LA-02-092", "method": "矩阵乘法列与尺寸辨析", "solution_outline": "AB第j列=A乘B的零列，故0；第j行不必零，BA在一般m≠t时甚至未定义。", "comparison": "A反驳零列推出零行，B证明按列相乘；C与D为完全同一BA尺寸不配合，仅保留C。", "parts": [{"part": "whole", "status": "keep", "reason": "保留先核尺寸再用列作用的基础判断；不是增加数值乘法题。", "representative": null}], "subparts": [{"label": "(A)", "status": "keep", "reason": "零列不推出零行，可取1×2矩阵反例", "representative": null}, {"label": "(B)", "status": "keep", "reason": "按列相乘直接证明", "representative": null}, {"label": "(C)", "status": "keep", "reason": "一般BA尺寸不配合，不能讨论该行", "representative": null}, {"label": "(D)", "status": "duplicate", "reason": "(C)已实际检查BA在m≠t时无定义，(D)同一尺寸障碍，无需再造反例。", "representative": "LA-02-092#sub:(C)"}]}}
+{"id": "LA-02-093", "verdict": "confirm", "reason": "A有限Neumann和显逆新增；B取I、C取diag(1,0)、D取交换阵，分别区分可逆、奇异、零对角与特征1，反例保留。"}
+{"id": "LA-02-094", "verdict": "confirm", "reason": "A左乘逆消去正确，B可逆非全体交换由011区分，C/D非零奇异可有零因子由028构造，重复有据。"}
+{"id": "LA-02-095", "verdict": "confirm", "reason": "A初等积可逆、D消元生成已有031/032；B互负可逆和为0、C两剪切积非单个初等，两个反例新增。"}
+{"id": "LA-02-096", "verdict": "confirm", "reason": "A互补奇异阵和I新增；B同095互负反例，C/D由零det乘法及可逆因子不修复奇异，已有覆盖。"}
+{"id": "LA-02-097", "verdict": "confirm", "reason": "A逆定义、C纯量中心已覆盖，B非等对角与剪切、D095两剪切倒序不同同一构造，删理由具体。"}
+{"id": "LA-02-098", "verdict": "confirm", "reason": "A右零因子、D零标量使输出0，032允许零对角已区分退化；B可逆因子积、C互负反例已有代表。"}
+{"id": "LA-02-099", "verdict": "confirm", "reason": "初等因子det非零使奇异性同时，缩放或行加能改值和矩阵；已有050/031/032覆盖。"}
+{"id": "LA-02-100", "verdict": "revise", "reason": "n=1使B/C失效，初审待核对正确；A改指036伴随乘积反序，避免037(3)改重复后断引用，D由038次数公式核对。", "replacement": {"id": "LA-02-100", "method": "伴随可逆判据的阶数例外", "solution_outline": "n>1时detadjA=(detA)^(n-1)，A/B/C成立，D应为det(AA*)=(detA)^n；但n=1的adj恒为[1]，B/C失效且D成立。", "comparison": "题目未排除n=1，会有不同错误选项，需核对原题阶数条件。", "parts": [{"part": "whole", "status": "uncertain", "reason": "题目未排除n=1，会有不同错误选项，需核对原题阶数条件。", "representative": null}], "subparts": [{"label": "(A)", "status": "duplicate", "reason": "036用于AA^-1与A^-1A给adjA与adj(A^-1)互逆，直接证明伴随可逆。", "representative": "LA-02-036#whole"}, {"label": "(B)", "status": "uncertain", "reason": "n=1且A=0时反例", "representative": null}, {"label": "(C)", "status": "uncertain", "reason": "n=1伴随非零不推出A可逆", "representative": null}, {"label": "(D)", "status": "duplicate", "reason": "伴随恒等式的行列式次数", "representative": "LA-02-038#whole"}]}}
+{"id": "LA-02-101", "verdict": "revise", "reason": "A非方因子积尺寸不合，改精确引用032的同阶方阵生成；B可逆、C重复行、D消元det0均核算，与原取舍一致。", "replacement": {"id": "LA-02-101", "method": "初等矩阵积必须为可逆方阵", "solution_outline": "A非方不可；B上三角det=-2非零可；C两行相同不可；D直接行消元det=0不可。", "comparison": "032可逆矩阵生成与092尺寸核查已覆盖。", "parts": [{"part": "whole", "status": "duplicate", "reason": "032可逆矩阵生成与092尺寸核查已覆盖。", "representative": "LA-02-032#whole"}], "subparts": [{"label": "(A)", "status": "duplicate", "reason": "032中生成元全部为同阶n×n方阵，其积仍同阶方阵，当前2×3矩阵不可能。", "representative": "LA-02-032#whole"}, {"label": "(B)", "status": "duplicate", "reason": "可逆生成", "representative": "LA-02-032#whole"}, {"label": "(C)", "status": "duplicate", "reason": "行相关导致奇异", "representative": "LA-02-028#whole"}, {"label": "(D)", "status": "duplicate", "reason": "消元判奇异", "representative": "LA-02-032#whole"}]}}
+{"id": "LA-02-102", "verdict": "revise", "reason": "B不能直接沿用095(B)的-I（n>1通常不是初等阵）；现用两个明确初等单行缩放阵之和奇异，新增条件反例须保留。", "replacement": {"id": "LA-02-102", "method": "初等阵性质的重复辨析", "solution_outline": "A正确；B取diag(2,1,...)与diag(-2,1,...)两次单行缩放阵之和为奇异阵；C交换阵det=-1；D取095两种剪切积反驳。", "comparison": "B新增限制两个加数都必须初等，需满足更强条件的反例，不被仅两个可逆阵互负覆盖；其余选项仍重复。", "parts": [{"part": "whole", "status": "keep", "reason": "保留(B)初等矩阵自身加法不封闭的新反例，其余性质已有覆盖。", "representative": null}], "subparts": [{"label": "(A)", "status": "duplicate", "reason": "031使用可逆初等因子及其逆，已覆盖初等矩阵可逆", "representative": "LA-02-031#whole"}, {"label": "(B)", "status": "keep", "reason": "095(B)的I与-I一般不是两个初等阵；需另选diag(2,1,...)与diag(-2,1,...)各为单行缩放初等阵，其和奇异。", "representative": null}, {"label": "(C)", "status": "duplicate", "reason": "交换改变符号", "representative": "LA-01-068#whole"}, {"label": "(D)", "status": "duplicate", "reason": "两个剪切积反例", "representative": "LA-02-095#sub:(C)"}]}}
+{"id": "LA-02-103", "verdict": "confirm", "reason": "B为cofactor阵即(adjA)T=adj(AT)，037(1)给C正确；A通常二重伴随带比例039，选项逐项有覆盖。"}
+{"id": "LA-02-104", "verdict": "confirm", "reason": "040已完整得到伴随对角块交叉det因子，四选项全直接比较。"}
+{"id": "LA-02-105", "verdict": "confirm", "reason": "换列反号且不等迫detA非零；和有重复列、差有相反列，050/008结构覆盖。"}
+{"id": "LA-02-106", "verdict": "revise", "reason": "逆和因式分解准确；024本轮合并至025，改指025且写清代入，避免重复代表链。", "replacement": {"id": "LA-02-106", "method": "逆和的有序因式分解", "solution_outline": "A^-1+B^-1=B^-1(A+B)A^-1，取逆得A(A+B)^-1B；也等于B(A+B)^-1A。", "comparison": "024已改为025的直接特例，本题仍由025实际保留公式精确代入并有序因子化。", "parts": [{"part": "whole", "status": "duplicate", "reason": "025以底阵A^-1、内更新B^-1及两个外因子I给A-A(A+B)^-1A，再因子化为A(A+B)^-1B。", "representative": "LA-02-025#whole"}], "subparts": []}}
+{"id": "LA-02-107", "verdict": "confirm", "reason": "A(-A-I)=I，020的常数项非零多项式显逆同法换系数。"}
+{"id": "LA-02-108", "verdict": "confirm", "reason": "(I-2A)²=I，020按多项式关系降幂构逆已覆盖。"}
+{"id": "LA-02-109", "verdict": "confirm", "reason": "原式A³-2A²+2A=0，(I-A)(A²-A+I)=I，020同多项式求逆骨架。"}
+{"id": "LA-02-110", "verdict": "confirm", "reason": "左右乘A的算子彼此交换，迭代B=AB+BA至2m-1次，每项一边指数≥m，Am=0全消；新算子提升保留。"}
+{"id": "LA-02-111", "verdict": "confirm", "reason": "给定密上三角识别为I+aN+…+a^nN^n，望远镜逆I-aN；093从幂零构和反向入口不同，留具体识别代表。"}
+{"id": "LA-02-112", "verdict": "confirm", "reason": "Fx=y首行先给xn=-y1/an，再逐行xi-1=yi+a_(n-i+1)xn，稀疏耦合反向恢复坐标新增。"}
+{"id": "LA-02-113", "verdict": "confirm", "reason": "前n列=W VT，W为0至n次评价，末列v(x)；取块因子后全Vandermonde得节点差平方乘∏(x-xi)，加边组合新增。"}
+{"id": "LA-02-114", "verdict": "confirm", "reason": "I+aaT与01-025完全同题，统一01-022同秩一展开代表，不另重复。"}
+{"id": "LA-02-115", "verdict": "revise", "reason": "低秩只在n≥3迫零，原题无此下界；n=1和2有非零显式值，为新增尺寸退化，人工细分留边界分支。", "replacement": {"id": "LA-02-115", "method": "差核秩二与小阶边界", "solution_outline": "A=a1T-1bT，n≥3时秩≤2故det0；n=1值a1-b1，n=2值(a1-a2)(b1-b2)。", "comparison": "052明确n≥3，本题无阶数下界，必须区别临界1、2阶；只免n≥3部分。", "parts": [{"part": "whole", "status": "keep", "reason": "n≥3的低秩证明重复，但未限制阶数时n=1、2能非零，保留尺寸临界分支。", "representative": null}], "subparts": [{"label": "n≥3", "status": "duplicate", "representative": "LA-01-024#whole", "reason": "内维2小于阶数，01-024低维分解同法。"}, {"label": "n=1、2", "status": "keep", "representative": null, "reason": "低秩不足以迫零：一阶a1-b1，二阶(a1-a2)(b1-b2)，新增临界维数判断。"}]}}
+{"id": "LA-02-116", "verdict": "confirm", "reason": "左乘AT右乘BT得ABT=cI+ATB，两边迹内积相同迫cn=0，不假设AB交换，夹乘选取新增。"}
+{"id": "LA-02-117", "verdict": "confirm", "reason": "C=AB且CT=BA，049连等号判据直接代换，等号恰AB=BA，无新证明骨架。"}
+{"id": "LA-02-118", "verdict": "confirm", "reason": "可逆B用逆阵交换，奇异B以B+tI保持交换再对adj多项式延拓，必须补奇异责任，保留。"}
+{"id": "LA-02-119", "verdict": "confirm", "reason": "加权移位P^n=bI，1降幂同014，2向量(1,λ,...,λ^(n-1))在λ^n=b处仍为特征向量，b非零保证根异，012同谱路线。"}
+{"id": "LA-02-120", "verdict": "confirm", "reason": "双侧全1核，低秩时adj=0，秩n-1时adj列行分别在一维左右核，得c11T，双核限定伴随新增。"}
+{"id": "LA-02-121", "verdict": "confirm", "reason": "极化f保范为双线性迹配对不变，S=PTP移迹后由050迫S与每个B交换，011给cI且可逆使c非零，三步连接新增。"}
+{"id": "LA-02-122", "verdict": "confirm", "reason": "逐项核算δij、基向量取行列、夹取单元素和坐标恢复；012外积、011基测试、050迹配对均已实际使用这些步骤。"}
+{"id": "LA-02-123", "verdict": "confirm", "reason": "EijEkl=δjkEil，按单位阵展开A，左右复制行列及夹乘取ajk；012收缩、051基展开、011测试具体覆盖六问。"}
+{"id": "LA-02-124", "verdict": "confirm", "reason": "第一式Woodbury取底阵A^-1更新B^-1，第二式通过有序夹乘、改号和取逆互推，025/022已覆盖。"}
+{"id": "LA-02-125", "verdict": "confirm", "reason": "实数版本用030的I-A非异逐列迫零，复数用048(2)纯虚二次式取实部排核，均为同一既练证明。"}

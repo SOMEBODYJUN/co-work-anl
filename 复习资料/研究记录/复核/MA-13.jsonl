@@ -29,12 +29,12 @@
 {"id": "MA-13-029", "verdict": "revise", "reason": "逐对007的正项乘积有界比较和变号平方反例，参数p只改变同一有界因子，不构成新入口，改重复并保留实幂定义域说明。", "replacement": {"id": "MA-13-029", "method": "正项幂与变号幂差异", "solution_outline": "正项收敛则a_n<1最终，a_n^p≤a_n；变号取a_n=(-1)^n/√n,p=2使平方调和发散（非整数幂须实值定义）。", "comparison": "实际核007的正项乘积证明和(-1)^n/√n平方反例，覆盖本题两方向；参数p不是新的训练路径。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-13-007#whole", "reason": "007正项积以最终有界乘子比较、变号平方反例均已保留；一般p>1仅换乘子a^(p-1)，非整数负底无定义属直接条件说明。"}], "subparts": []}}
 {"id": "MA-13-030", "verdict": "confirm", "reason": "d_n=a_n-a_(n+1)>0且由二阶差严格降，Σd=a1，单调可和给Nd_n→0，分部求和Σnb_n=Σd-Nd_(N+1)→a1，合法。"}
 {"id": "MA-13-031", "verdict": "confirm", "reason": "父项小于两子项使每层和严格增加且≥a1，层不交覆盖正整数，所有层累加发散，二叉索引构造正确。"}
-{"id": "MA-13-032", "verdict": "confirm", "reason": "P_n-P_(n-1)=x^nP_(n-1)，倒数差正好通项，P_n↑使倒数极限存在，和1-lim倒数，恒等精确。"}
+{"id": "MA-13-032", "verdict": "revise", "reason": "读到073的一般证明后合并同一精确望远镜；本题x^n仅代入，改指实际保留的073。", "replacement": {"id": "MA-13-032", "method": "乘积分母的望远镜", "solution_outline": "P_n=∏₁ⁿ(1+x^k)，x^n/P_n=1/P_(n-1)-1/P_n，总和1-lim1/P_n存在。", "comparison": "20是估计望远镜，此处精确代数相消。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-13-073#whole", "reason": "073的第一证明对任意正a_n建立同一倒数乘积差及级数收敛，取a_n=x^n就是本问，无新条件。"}], "subparts": []}}
 {"id": "MA-13-033", "verdict": "confirm", "reason": "先排x=2^m的零因子有限和，其余最终正因子log=-(lnx)/k+O(k^-2)，通项最终同号且大小~Cn^-lnx，故x>e可和，余参数发散，分支完整。"}
 {"id": "MA-13-034", "verdict": "confirm", "reason": "Stolz第一分母差~1/n给Raabe值，第二分子须减log(1+1/n)，分母差~1/(nlnn)恢复Bertrand修正；不同临界抵消确有新增责任。"}
 {"id": "MA-13-035", "verdict": "confirm", "reason": "按模k拆k条序列，每条自身比值趋l，l<1几何可和l>1通项不零，有限子列覆盖与非临界判别正确。"}
 {"id": "MA-13-036", "verdict": "revise", "reason": "初审p>0统一用同一积分比较时p>1方向反了；补0<p<1的矩形比较及p≥1的有界余项乘子比较，第一发散结论用乘积对数严证。", "replacement": {"id": "MA-13-036", "method": "Dini余项归一化", "solution_outline": "令q_n=a_n/R_(n-1)=1-R_n/R_(n-1)∈(0,1)。余项比的乘积=R_N/R0→0，若Σq可和则Σlog(1-q)有限矛盾，故Σq发散。0<p<1时t^(p-1)递减，a_n R_(n-1)^(p-1)≤∫Rn^Rprev t^(p-1)dt，求和≤R0^p/p。p≥1不能沿用该矩形不等式，改用Rprev^(p-1)≤R0^(p-1)，直接比较Σa有限。", "comparison": "20部分和向∞，本题余项向0且幂阈值方向相反。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留余项作自变量的两种边界。"}], "subparts": []}}
-{"id": "MA-13-037", "verdict": "revise", "reason": "实际读MA08-010原题正是同一递推且已证明√(3/n)；本题只将已知等价取p次幂再套016，无新入口，改重复。", "replacement": {"id": "MA-13-037", "method": "递推正弦的幂级数敛散", "solution_outline": "a_n↓0，1/a_(n+1)²-1/a_n²→1/3，Stolz得a_n~√(3/n)，故p>2收敛。", "comparison": "初审未对照题面明确指向的8.1.10，实际该渐近是整题原结论，不必重复倒幂线性化。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-08-010#whole", "reason": "008章原例正是相同正弦迭代并已求a_n~√(3/n)，本问随后套p级数仅机械阈值p>2。"}], "subparts": []}}
+{"id": "MA-13-037", "verdict": "revise", "reason": "010已合并一般108；实读108题面及方法后，正弦只代k3和A，改指真实保留者。", "replacement": {"id": "MA-13-037", "method": "递推正弦的幂级数敛散", "solution_outline": "a_n↓0，1/a_(n+1)²-1/a_n²→1/3，Stolz得a_n~√(3/n)，故p>2收敛。", "comparison": "实际核108一般递推原题，逆(k-1)次幂的相邻差法在正弦上只代k3和系数，再套已保留幂级数。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-08-108#whole", "reason": "一般108取k3,A=-1/6给a_n~√(3/n)，先用sinx<x验证趋零，随后p级数比较；010特例本身已合并108。"}], "subparts": []}}
 {"id": "MA-13-038", "verdict": "confirm", "reason": "有理化后两通项差恒正、分母~2n^1.5，是可和n^-1.5而非源解的1/n；两者确均条件收敛，原初审已正确勘误。"}
 {"id": "MA-13-039", "verdict": "confirm", "reason": "排有限截断后系数最终交错、大小相邻比1-(α+1)/n，log二阶可和得非零常数乘n^-α-1；α>0绝对，-1<α<0条件，α≤-1通项非零，分类正确。"}
 {"id": "MA-13-040", "verdict": "confirm", "reason": "x非π整数确保sin与cos2x部分和均有界，Dirichlet后用|sin|≥sin²=(1-cos2nx)/2迫绝对发散，频率排除条件使用完整。"}
@@ -46,3 +46,71 @@
 {"id": "MA-13-046", "verdict": "confirm", "reason": "(1)正负幂不同以较慢一侧为主，只有双方>1绝对或同幂≤1条件；(2)相邻幅值比1+(p-q)/n+O(n^-2)在q>p时最终下降，给三阈值，初审条件充分。"}
 {"id": "MA-13-047", "verdict": "confirm", "reason": "|x|<1通项趋1，x1调和，x-1去首个零分母后(-1)^n/n+O(n^-2)，|x|>1几何可和；可能有限零分母按原授权去掉，参数分支无遗漏。"}
 {"id": "MA-13-048", "verdict": "confirm", "reason": "递减趋0的a为正，平均u_n≥a_(n+1)给u_(n+1)≤u_n，Cesàro给u→0，Leibniz可用；先证明新幅度单调提供实际新增步骤。"}
+{"id": "MA-13-049", "verdict": "revise", "reason": "实对照048发现原列应是1/n而非H_n，满足所有条件；H_n/(2n-1)仅多单减有界正因子，原保留理由的条件差异不存在，改重复。", "replacement": {"id": "MA-13-049", "method": "调和块幅度的单调性", "solution_outline": "u_n=H_n/(2n-1)，交叉相减验证u_(n+1)<u_n，且u_n~ln n/(2n)→0，Leibniz。", "comparison": "初审将H_n当作048的原列称其不趋0，实际048的原列是1/n，H_n正是累计和，条件完全满足。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-13-048#whole", "reason": "048取a_n=1/n已给H_n/n单减趋0，再乘单减正因子n/(2n-1)，即本幅度；同一Leibniz路径。"}], "subparts": []}}
+{"id": "MA-13-050", "verdict": "confirm", "reason": "有限变差使a_n有有限极限，Abel分部边a_NB_N有极限，差分乘有界B绝对可和，正确而不需a→0。"}
+{"id": "MA-13-051", "verdict": "confirm", "reason": "与050比较确放宽B有界同时新增a→0，边项因此归零，差分项绝对可和，补偿条件有独立训练责任。"}
+{"id": "MA-13-052", "verdict": "confirm", "reason": "逆乘子n/(n+1)单调有界且有限变差，若加权级数收敛则050使原级数收敛，逆否有效，不能把乘子趋1当普通等价。"}
+{"id": "MA-13-053", "verdict": "confirm", "reason": "卷积第n层有n+1份q^n，|q|<1保绝对双和和交换，和(1-q)^-2；区分逐项积与Cauchy积的代表完整。"}
+{"id": "MA-13-054", "verdict": "confirm", "reason": "卷积幅度Σ1/[(k+1)(n-k+1)]=2H_(n+1)/(n+2)，最终单减趋0故交错收敛；源两条件收敛因子不满足Mertens直接条件，显式处理有新增入口。"}
+{"id": "MA-13-055", "verdict": "confirm", "reason": "固定x两阶乘级数绝对收敛，奇偶卷积的二项式和2^(2n)给2SC与S2x同系数，未先偷用sin已知恒等式，正确。"}
+{"id": "MA-13-056", "verdict": "confirm", "reason": "u→0使分母1+u最终离0，非线性差-u²/(1+u)绝对可和，前有限项由题设排零；对任意条件收敛列的一般二阶稳定入口有效。"}
+{"id": "MA-13-057", "verdict": "revise", "reason": "初审只说“写出化简”没有实际系数，补两个具体有理形式和AB=(1-3z/4)^-1，得到几何卷积及和4，严格区别形式恒等与发散求和。", "replacement": {"id": "MA-13-057", "method": "发散Cauchy因子的代数抵消", "solution_outline": "用形式变量z而非给发散和赋值：A(z)=(1-3z)/(1-3z/2)，B(z)=1+2z/(1-3z)+(z/4)/(1-3z/4)=(1-3z/2)/[(1-3z)(1-3z/4)]。形式乘积AB=1/(1-3z/4)，因每阶卷积有限，逐系数得c_n=(3/4)^n，绝对收敛且和4；两原因子通项均不趋0。", "comparison": "53默认两因子收敛，本题需靠形式卷积证明。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留发散因子仍可卷积及形式恒等式。"}], "subparts": []}}
+{"id": "MA-13-058", "verdict": "confirm", "reason": "有限多项式1-z卷积常数列给有限和，与1卷积常数列给发散，反例均匹配；正项情形一份固定正系数乘发散部分和已足下界，不能抵消。"}
+{"id": "MA-13-059", "verdict": "confirm", "reason": "039已用相同归一化log乘积得到非零渐近常数，改写为相邻比1+O(n^-2)无新估计，删除有效。"}
+{"id": "MA-13-060", "verdict": "confirm", "reason": "下降比b∈[0,1)，若不趋0其无限大子列直接迫乘积零且Σb发散；否则-log(1-b)~b，非零/零边界完全对应，判据正确。"}
+{"id": "MA-13-061", "verdict": "confirm", "reason": "有限三角多项式的根因式分解后取φ=x/(2n+1)，固定前m根趋kπ，尾有Σk^-2统一界；不仅证明乘积存在，还识别为sin，保留新构造。"}
+{"id": "MA-13-062", "verdict": "confirm", "reason": "原文单因子展开x(x-1)/(2n²)正确，Euler-Gauss有限乘积及位移递推、Euler常数补偿与正弦反射均有具体关联，特殊函数名不构成孤立。"}
+{"id": "MA-13-063", "verdict": "confirm", "reason": "逐核六项和060实际判据：倒数部分乘积可化单减正列，log~n^-2两项均其直接应用；零极限、负参数零因子和条件乘积三个新增边界保留正确。"}
+{"id": "MA-13-064", "verdict": "confirm", "reason": "log一阶(a-b)/k、二阶可和给常数乘n^(a-b)，故0/∞/1；与033缓变乘积完全同一累积构造，删除可覆盖。"}
+{"id": "MA-13-065", "verdict": "confirm", "reason": "非零乘积先迫单因子cos a→1，原角范围(0,π/2)再得a→0，之后-logcos~a²/2双向判定；不预设趋零的前提责任真实。"}
+{"id": "MA-13-066", "verdict": "confirm", "reason": "034第一问r>0给log(1/a)/lnn→r而a→0，源比值同时使最终下降，Leibniz直接补结论；同判据应用，删除有效。"}
+{"id": "MA-13-067", "verdict": "confirm", "reason": "n0排符号后log主项(α+β-γ-1)/n，平衡时余O(n^-2)，不平衡0或∞；033已保留相同临界一阶抵消与二阶可和，纯系数替换。"}
+{"id": "MA-13-068", "verdict": "confirm", "reason": "1+x^n=(1-x2n)/(1-xn)，所有log绝对和因|x|<1有限，故可重排消偶因子；无限因子消去的合法性独立于有限代数，正确。"}
+{"id": "MA-13-069", "verdict": "confirm", "reason": "整数x1使所有n项0，a_n=1/(n!)²在非整数x通项=(-1)^n乘非零有限正弦乘积极限，绝不趋0，明确原缺收敛点限制，待核成立。"}
+{"id": "MA-13-070", "verdict": "confirm", "reason": "u_n趋非零Gamma而相邻比1+O(n^-2)，u及倒数最终同号有界且变差可和，050双向乘子保条件收敛；只用等价不够，此额外BV检查确必要。"}
+{"id": "MA-13-071", "verdict": "revise", "reason": "初审把u_n重命名为题设b_n易混且未精简相邻比，改明确u=na及误差O(|b|)，可和log比确保非零常数而非仅0极限。", "replacement": {"id": "MA-13-071", "method": "Gauss临界比值的可和误差", "solution_outline": "为避免与题给b_n混淆，令u_n=n a_n。则u_n/u_(n+1)=[n/(n+1)](1+1/n+O(b_n))=1+O(|b_n|)。因Σ|b_n|有限，最终log相邻比绝对可和，u_n有有限正非零极限C，故a_n~C/n，原正项级数发散。", "comparison": "39同归一化log乘积，但此处误差仅绝对可和不限定O(n^-2)。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留更弱误差条件下的临界判别。"}], "subparts": []}}
+{"id": "MA-13-072", "verdict": "revise", "reason": "实际变量对照11-093：log(n!e^n/n^(n+1/2))就是其s_n，相邻差及Wallis常数均一致；指数书写不能成为新入口，改重复代表含更细误差的093。", "replacement": {"id": "MA-13-072", "method": "Stirling常数的无穷乘积证法", "solution_outline": "u_n=n!e^n/n^(n+1/2)，log相邻比=O(n^-2)得非零极限；代入Wallis比确定极限√2π。", "comparison": "不是独立“乘积法”：取log后对象和相邻差完全相同，只把修正量和式指数化为乘积；093还保留更精细尾误差。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-11-093#whole", "reason": "u_n的log正是093的Stirling修正量s_n；以相邻log差可和证明非零极限并用Wallis定常数，与093所沿原证明是同一路径。"}], "subparts": []}}
+{"id": "MA-13-073", "verdict": "confirm", "reason": "倒数乘积差证明实际给级数可和再得通项0；第二法P有界则因子趋1使a→0，P∞则a/P≤1/Pprev→0，两法均完整，也能代表032。"}
+{"id": "MA-13-074", "verdict": "revise", "reason": "已实际对照12-039的倍增尾方法，和与积分互换仅floor端点机械离散化；反例另有028，不能因换章节再留同构练习，改重复。", "replacement": {"id": "MA-13-074", "method": "单调可和的na_n趋零", "solution_outline": "(n/2)a_n≤Σ_(floor(n/2))^n a_k→0；去单调用28稀疏峰值反例。", "comparison": "离散化只需floor端点，不引入新的条件或证明入口；反例职责由028覆盖。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-12-039#whole", "reason": "012章039已保留在倍增区间以单调尾积分压xf的方法，本问换成对应整数尾和，构造完全相同；去单调反例028另已保留。"}], "subparts": []}}
+{"id": "MA-13-075", "verdict": "confirm", "reason": "加权列a_n/√n本身单减，074给n·a_n/√n=√n a_n→0，最终a_n²≤C a_n/√n，可和比较闭合正确。"}
+{"id": "MA-13-076", "verdict": "revise", "reason": "原第二问仅去掉单调，初审交错反例擅改正项条件；换028严格正稀疏峰且检查加权差通项趋1。第一问补正项双和恒等，两个方向无边项循环。", "replacement": {"id": "MA-13-076", "method": "部分求和与单调性必要", "solution_outline": "(1)d_n=a_n-a_(n+1)≥0，a_k=Σj≥k d_j，正项换序给Σk a_k=Σj j d_j（允许+∞），直接同敛散且和同；有限求和分部加074也可。(2)只去掉单调不能去掉正性，取028正项例：a_(2^k)=2^-k，其他a_n=2^-n，原和有限且a→0；在n=2^k处n(a_n-a_(n+1))→1，不趋0，所以加权差级数发散。", "comparison": "74衰减作为连接，本题是求和分部的充要应用。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留边项及去单调的反例责任。"}], "subparts": [{"label": "(1)", "status": "keep", "representative": null, "reason": "加权差分与部分和的边项必须用单调可和消去。"}, {"label": "(2)", "status": "keep", "representative": null, "reason": "正性仍须保留；取028稀疏正峰原和收敛而加权差通项不零，修正初审越改条件的交错反例。"}]}}
+{"id": "MA-13-077", "verdict": "confirm", "reason": "三相邻差分别O(n^-2)、O(n^-1.5)、O(1/(n²lnn))，都是绝对可和；只保第一套差分证明其余替换函数，删除代表实际覆盖同路线。"}
+{"id": "MA-13-078", "verdict": "confirm", "reason": "第一问即11-073并有初始差f1给极限范围，第二h=1/x为12-002的同一网格，逐小问删除各指正确一般代表。"}
+{"id": "MA-13-079", "verdict": "confirm", "reason": "仅f″0存在仍有Peano二阶展开；绝对可和先迫f0=0，再一阶若非零与1/n等价，反向O(n^-2)足够，充要条件正确。"}
+{"id": "MA-13-080", "verdict": "confirm", "reason": "第一问单纯望远镜，077保留同一序列极限与差级数关系；第二f″负使f′正递减，整数点值≤前格导数积分，总增量有限，新增条件作用明确。"}
+{"id": "MA-13-081", "verdict": "confirm", "reason": "矩形有限和上确界双向取极限，正性使每列和≤总行和且可交换，无须先假设列收敛；二层和的合法性完整。"}
+{"id": "MA-13-082", "verdict": "confirm", "reason": "换序后内几何和n^-2/(1-1/n)=1/[n(n-1)]，外望远镜1；识别可计算方向是首次具体构造，非只复述081。"}
+{"id": "MA-13-083", "verdict": "confirm", "reason": "Σk≤n(a_k-a_n)=Σj<n j(a_j-a_(j+1))，有界非负部分和给加权差可和，076逆向直接恢复原可和，删除有效。"}
+{"id": "MA-13-084", "verdict": "confirm", "reason": "d_n严格减且a→0迫d_n>0；后续a_(n+j)≥max(a_n-jd_n,0)，尾和≥连续三角面积a_n²/(2d_n)，从而倒数增量≥1/(2尾和)→∞，构造正确。"}
+{"id": "MA-13-085", "verdict": "revise", "reason": "初审只报[n,n²]未把结论转回所有n；改直接用[ceil√n,n]，先排b_n递增，再以半log长度远尾夹b_n，避免空泛凝聚表述。", "replacement": {"id": "MA-13-085", "method": "单调na_n的对数衰减", "solution_outline": "令b_n=n a_n。若单调增加，则b_n≥b1>0，Σa≥b1Σ1/n矛盾，故b递减。对m=ceil√n，Σk=m^n a_k=Σb_k/k≥b_nΣk=m^n1/k~(b_n/2)lnn；左边为可和级数远尾趋0，故b_n lnn→0。", "comparison": "MA12-44同对数尺度，但离散乘n单调须额外区间求和。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留对数区段的加权尾控制。"}], "subparts": []}}
+{"id": "MA-13-086", "verdict": "confirm", "reason": "a_(n+2)≥2a_n给倒数奇偶子列统一几何界，035 proof的k2分组正是所需，即使不另算比值极限也完全同法，删除成立。"}
+{"id": "MA-13-087", "verdict": "revise", "reason": "实读108虽k整数，但证明只用逆正实幂与1处展开，此递推损失x^(p+1)直接同法，补具体差极限并指保留108。", "replacement": {"id": "MA-13-087", "method": "非线性递推的幂渐近", "solution_outline": "a_n↓0，a_(n+1)^-p-a_n^-p→p，Stolz得a_n~(pn)^-1/p；p<1故1/p>1可和。", "comparison": "已核108原题及其逆幂证明；这里k=p+1非整数，但未使用0点整数阶导数，只在1处展开(1+u)^p，方法和证明责任均同构，非仅按引用链压平。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-08-108#whole", "reason": "实际按108证明取逆p次幂：f(x)=x-x^(p+1)+o(x^(p+1))，a_(n+1)^-p-a_n^-p→p。108虽题面k整数，其证明只用正实k-1及在1处的二项一阶展开，实指数p无额外正则步骤。"}], "subparts": []}}
+{"id": "MA-13-088", "verdict": "confirm", "reason": "Cauchy把目标压两平方和，p>.5正好2p>1；临界取n≥2的a=1/(nln²n)使目标1/(nlnn)发散，严格阈值反例有效。"}
+{"id": "MA-13-089", "verdict": "confirm", "reason": "若sin相位趋0则e^(2i相位)趋1，一次或两次相邻商分别迫e2i=1或e4i=1，均不成立；二次相位的额外差分有实质。"}
+{"id": "MA-13-090", "verdict": "confirm", "reason": "四问逐核反例：a1时(1)可和、a1/n时发散；(2)2幂稀疏高峰变为2^-k可和，底部极小也可和；(3)min(a,1)必发散；(4)a=n²与1/n两反例成立。"}
+{"id": "MA-13-091", "verdict": "confirm", "reason": "T_n=nS_n-Σk<n S_k，Cesàro给T_n/n→0；第二有限换序精确S_N-T_N/(N+1)，条件收敛不作非法无限换序，和确S。"}
+{"id": "MA-13-092", "verdict": "confirm", "reason": "位移界同时保证m-N前原项全进入新前m且无原指标>m+N，差至多2N个尾项，各趋0，能证明新和存在且同原和，代表014有效。"}
+{"id": "MA-13-093", "verdict": "confirm", "reason": "a_n/S_n²≤1/Sprev-1/Sn，乘n²求和分部后余权(2n+1)/Sn由021可和，负边项可舍，整个正和统一有界，综合证明有效。"}
+{"id": "MA-13-094", "verdict": "confirm", "reason": "020同非等距区间t^-p右矩形比较，加入初始a只换积分下限、p3/2给精确2/√a，无新方法，删除代表正确。"}
+{"id": "MA-13-095", "verdict": "confirm", "reason": "j∈[ceil(n/2),n]时原条件给a_n≤Ma_j，半段尾和压na_n，前后索引反向调用合法。"}
+{"id": "MA-13-096", "verdict": "revise", "reason": "补可执行递归高h、长L、低ℓ，逐块保证两列下降、各自发散和最小值和有限，替代只有方向的构造。", "replacement": {"id": "MA-13-096", "method": "交替平台的反例构造", "solution_outline": "上一块末值A,B>0。第j块若轮到a高，取h=A/2、L=ceil(1/h)，令a=h、b=ℓ=min(B/2,h/2,2^-j/L)；轮到b高时交换角色。跨块两列均下降，块内常数；每个高块质量≥1，两列各无穷次高故均发散，min每块质量≤2^-j故可和。", "comparison": "8仅一般反例，本题同时要求两列单调，需递归平台。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留兼顾单调与交替主导的构造。"}], "subparts": []}}
+{"id": "MA-13-097", "verdict": "confirm", "reason": "取log将λ还原Raabe指数-logλ，0和∞以任意有限指数单侧比较，034累计相邻比判据已覆盖。"}
+{"id": "MA-13-098", "verdict": "confirm", "reason": "p<1时指数换元大段积分≤q原段积分迫有界；p>1若可和则尾e^R≥q尾R违包含关系，跨尺度自比较有效。"}
+{"id": "MA-13-099", "verdict": "confirm", "reason": "按高度计数的逐项二进几何尾与a_k夹常数倍，正项换序即结论；早期空集合按项数0不影响尾，值域分层确有新入口。"}
+{"id": "MA-13-100", "verdict": "revise", "reason": "第二问已推得精确阶乘有限恒等式，Stirling证极限e；按特定块权专配的孤立技巧排除，不以未解或题名判断，第一问保留。", "replacement": {"id": "MA-13-100", "method": "两个趋e的乘积", "solution_outline": "(1)P_N=∏a_(n+1)/[(n+1)a_n]=a_(N+1)/(N+1)!=Σk0^N1/k!→e。(2)记P_m含末指数2^-m，N=2^m。每个偶奇块写双阶乘比并汇总加权log，精确得lnP_m=(m+1+1/N)ln2+(2/N)[ln((N/2)!)-ln(N!)]。Stirling代入ln(N!)/N=lnN-1+o(1)及相同半尺度式，得lnP_m→1。", "comparison": "第一问递推直接变阶乘部分和有迁移；第二问已给精确恒等式，按一次性块权技巧排除而非未解待核。", "parts": [{"part": "e1.1", "status": "keep", "representative": null, "reason": "保留阶乘归一化连接指数级数。"}, {"part": "e1.2", "status": "isolated", "representative": null, "reason": "已解出有限恒等式；新增是为这组二进块及2^-m权量身设计的双阶乘汇总，通用log乘积与Stirling已有保留，不另追加该特殊乘积。"}], "subparts": []}}
+{"id": "MA-13-101", "verdict": "confirm", "reason": "对数相位固定正窗口对应指数长整数块，p1质量有正下界、p<1更大，违尾Cauchy，慢相位论证正确。"}
+{"id": "MA-13-102", "verdict": "confirm", "reason": "c_m=ma_m尾Cauchy配权1-k/m，其总变差≤1，Abel给统一2倍尾上确界；每k收敛及k∞极限均成立。"}
+{"id": "MA-13-103", "verdict": "confirm", "reason": "按绝对质量选第j块≥j，块内b=sgna/j趋0而非负乘积块和≥1，反证满足全部量词。"}
+{"id": "MA-13-104", "verdict": "revise", "reason": "补先证明a有界，解决原Abel边项可能不消的缺口；任意零部分和列生成收敛b，再用103推出BV必要性。", "replacement": {"id": "MA-13-104", "method": "收敛级数乘子的必要BV", "solution_outline": "先证a有界：否则取n_j使|a_nj|≥j³，设b_nj=sgn(a_nj)/j²、其余0，Σ|b|有限但乘积通项不趋0，矛盾。对任意B_n→0令B0=0,b_n=B_n-B_(n-1)，则Σb收敛。Abel式Σ1^N a_nb_n=a_NB_N+Σ1^N-1(a_n-a_(n+1))B_n，a有界使边项0，故差分乘任意零列均可和，由103得Σ|差分|有限。", "comparison": "103只零列测试，本题需在部分和层面构造收敛级数。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留有界变差的必要性与滑动块。"}], "subparts": []}}
+{"id": "MA-13-105", "verdict": "confirm", "reason": "三项(c,c,-2c)，c=k^-1/3使原块和0且块内偏移趋0；立方块和-6/k发散，奇幂反例成立。"}
+{"id": "MA-13-106", "verdict": "confirm", "reason": "每格误差绝对≤∫格|f′|，整数截点差可和；非整数短段可由总变差使f有极限且任一收敛迫极限0而消失，结论正确。"}
+{"id": "MA-13-107", "verdict": "confirm", "reason": "n^-p凸使差分d正单减，S=(1+交错差分和)/2且后和正，得强下界1/2；原首项后的负尾给严格上界1。"}
+{"id": "MA-13-108", "verdict": "revise", "reason": "补b最终零分支及确切2ε尾界，避免未证的倒数定义和条件尾绝对和，保留一般Kronecker证明。", "replacement": {"id": "MA-13-108", "method": "Kronecker型引理", "solution_outline": "b若最终0结论显然，否则全正。设c_k=a_kb_k且Σc收敛。固定前N项乘b_n趋0；尾C_j=Σk=N+1^j c_k满足sup|C_j|≤ε。Abel对递增权1/b_k给|b_nΣk=N+1^n c_k/b_k|≤b_n ε[1/b_n+(1/b_n-1/b_(N+1))]≤2ε，先n∞再ε0。", "comparison": "91是幂权特例，本题一般递减趋0尺度。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留先固定初段再统一尾部的Abel证明。"}], "subparts": []}}
+{"id": "MA-13-109", "verdict": "confirm", "reason": "108直接b=n^-p，原乘积和与输出均逐字对应，无新估计，删除正确。"}
+{"id": "MA-13-110", "verdict": "confirm", "reason": "初段除n消、尾均近S证正则性，1-1交替均值1/2给逆向反例，普通和与新定义区分清楚。"}
+{"id": "MA-13-111", "verdict": "confirm", "reason": "S_n/n由两邻σ差趋0，再邻S差给a_n/n0，两次差分不误推出a_n0，正确。"}
+{"id": "MA-13-112", "verdict": "confirm", "reason": "四问分别1/2、不可、2/3、cot(x/2)/2，2π整倍时0；前三同110或111直接应用，第四正弦和平均有新表达。"}
+{"id": "MA-13-113", "verdict": "confirm", "reason": "na_n→0使Σk a_k/n→0，114直接给Cesàro到普通收敛，另一向110已有，删除覆盖完整。"}
+{"id": "MA-13-114", "verdict": "confirm", "reason": "T_n/n=S_n-(n-1)σ_(n-1)/n，在σ收敛前提下该边项0等价S趋同一极限，双向正确。"}
+{"id": "MA-13-extra-001", "verdict": "confirm", "reason": "两前N积相乘确为(N+1)/(2N+1)，偶分母双阶乘比趋2/π，解得奇积π/4；先验非零收敛及有限层消去正确。"}
+{"id": "MA-13-extra-002", "verdict": "confirm", "reason": "实际回读371及13.14全文：p≤0的p级数通项不趋0；其余用2^k凝聚，第一对数层变C/k^p，再嵌套逐层降同阈值p>1，固定实p各尾项最终单调可用凝聚。13.14第二式n9..15的lnlnln n为负，任意实p的幂确需正起点至少16，未擅改有限项。"}

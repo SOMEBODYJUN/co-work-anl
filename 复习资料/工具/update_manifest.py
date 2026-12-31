@@ -9,6 +9,13 @@ with p.open(encoding='utf-8-sig',newline='') as f:
     reader=csv.DictReader(f)
     fields=reader.fieldnames
     rows=[r for r in reader if not r['path'].startswith('复习资料/')]
+for row in rows:
+    if row['path']=='.gitattributes':
+        attributes=ROOT/'.gitattributes'
+        row.update(bytes=str(attributes.stat().st_size),
+            sha256=hashlib.sha256(attributes.read_bytes()).hexdigest(),
+            source_version='2026-12-31 追加用户上传原题的空白保留范围',
+            purpose='仅冻结原文副本豁免空白检查；编写文件保持常规检查')
 for f in sorted((ROOT/'复习资料').rglob('*')):
     if not f.is_file() or '__pycache__' in f.parts:
         continue

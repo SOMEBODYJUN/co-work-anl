@@ -12,7 +12,7 @@
 {"id": "LA-07-012", "verdict": "confirm", "reason": "首次相关后算子反复作用封闭，保证前r个迭代向量为基。"}
 {"id": "LA-07-013", "verdict": "confirm", "reason": "友阵列关系和反向首向量生成均明确，桥接保留。"}
 {"id": "LA-07-014", "verdict": "confirm", "reason": "最大不变因子与乘积相等锁定唯一非平凡因子，循环和各主块等价链成立。"}
-{"id": "LA-07-015", "verdict": "confirm", "reason": "同根集加n个不同根迫次数n，直接特例。"}
+{"id": "LA-07-015", "verdict": "revise", "reason": "同根集加n个不同根迫次数n，直接特例。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-07-015", "method": "简单谱的极小多项式", "solution_outline": "m 的根恰为全部特征值，n 个互异根迫使 deg m≥n；又 m|f、degf=n，首一故相等。", "comparison": "LA-06-080 已证明 m 与 f 同根，次数夹逼是立即应用，无新条件分支。", "parts": [{"part": "whole", "status": "duplicate", "reason": "LA-06-080 已证明 m 与 f 同根，次数夹逼是立即应用，无新条件分支。", "representative": "LA-06-007#whole"}], "subparts": []}}
 {"id": "LA-07-016", "verdict": "confirm", "reason": "char0可分性加014循环判据合用，实域不可约不等于复域不可分。"}
 {"id": "LA-07-017", "verdict": "confirm", "reason": "真因子在循环商模型生成真子空间，反向特征因子整除排真不变空间。"}
 {"id": "LA-07-018", "verdict": "confirm", "reason": "扩域向量空间选基正向；q(φ)v非零被p杀给反向，极小性使用正确。"}
@@ -62,7 +62,7 @@
 {"id": "LA-07-062", "verdict": "confirm", "reason": "各核商分别挑顶向量，三阶两条、二阶一条、一阶一条，是089一般算法指定维数。"}
 {"id": "LA-07-063", "verdict": "confirm", "reason": "分主分量后两条二阶链，059已覆盖链构造，094已覆盖不同谱独立。"}
 {"id": "LA-07-064", "verdict": "confirm", "reason": "Aij乘法表反构vi=Ai1v，同一基下全部矩阵单位，线性独立用A1j抽系数。"}
-{"id": "LA-07-065", "verdict": "confirm", "reason": "实查LA04-035 Fitting核像直和即本题，不另练。"}
+{"id": "LA-07-065", "verdict": "revise", "reason": "实查LA04-035 Fitting核像直和即本题，不另练。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-07-065", "method": "Fitting 核像分解", "solution_outline": "取 k≥n，V=kerA^k⊕ImA^k，两者 A 不变；前者 A 幂零，后者 A 单射且有限维故可逆，适应两者的基给块对角式。", "comparison": "LA-04-035 已建立同一 Fitting 分解与稳定核像，换成矩阵语言无新构造。", "parts": [{"part": "whole", "status": "duplicate", "reason": "LA-04-035 已建立同一 Fitting 分解与稳定核像，换成矩阵语言无新构造。", "representative": "LA-04-035#sub:直和分解"}], "subparts": []}}
 {"id": "LA-07-066", "verdict": "confirm", "reason": "052逐块秩公式直接读严格下降与稳定值n-m。"}
 {"id": "LA-07-067", "verdict": "confirm", "reason": "每个长度≥2链首属于像，040已逐块计算同一核像交。"}
 {"id": "LA-07-068", "verdict": "confirm", "reason": "秩A=秩A²给像核直和，双边零乘使B只作用零块，确比幂等条件宽。"}
@@ -84,13 +84,13 @@
 {"id": "LA-07-084", "verdict": "confirm", "reason": "三角化后无限级数对角极限给e^trace，确认分析换极限。"}
 {"id": "LA-07-085", "verdict": "confirm", "reason": "080取B=-A直接逆，也可084非零行列式。"}
 {"id": "LA-07-086", "verdict": "confirm", "reason": "逐块核单位圆衰减、1半单、其他单位谱振荡及大谱，极限谱投影正确。"}
-{"id": "LA-07-087", "verdict": "confirm", "reason": "特征与最小指数核相同须主分量可逆/湮灭；限制最小式lcm锁指数，两个新增问保留。"}
-{"id": "LA-07-088", "verdict": "confirm", "reason": "094互素因子核直和在线性复因子情形直接特例。"}
+{"id": "LA-07-087", "verdict": "revise", "reason": "特征与最小指数核相同须主分量可逆/湮灭；限制最小式lcm锁指数，两个新增问保留。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-07-087", "method": "准素分解中指数与限制极小多项式", "solution_outline": "互素的 P_i^{r_i} 由 Bezout/CRT 给直和核分解；也用 m 的幂指数分解，或在其他主分量上 P_i 可逆、在本分量上指数到 s_i 即杀零，得 Ui=Vi。块对角特征多项式相乘与根类互异给限制 char=P_i^{r_i}；限制 m_i 只能是 P_i 的幂，全空间 m=lcm(m_i) 强制指数恰为 s_i。", "comparison": "LA-06-094 已覆盖核主分解和限制特征多项式；此处新增用 lcm 读出限制极小指数以及两个指数截取同空间。", "parts": [{"part": "whole", "status": "keep", "reason": "LA-06-094 已覆盖核主分解和限制特征多项式；此处新增用 lcm 读出限制极小指数以及两个指数截取同空间。", "representative": null}], "subparts": [{"label": "(1)中 Ui=Vi", "status": "keep", "reason": "从特征指数改用最小指数，需在各主分量比较可逆/幂零而非只说两者都是核。", "representative": null}, {"label": "(1)中直和分解", "status": "duplicate", "reason": "互素湮灭因子的 Bezout 核直和已完整覆盖。", "representative": "LA-05-078#whole"}, {"label": "(2)中特征多项式与维数", "status": "duplicate", "reason": "限制块特征多项式由整体乘积与互素根类确定。", "representative": "LA-06-094#sub:(3)"}, {"label": "(2)中极小多项式", "status": "keep", "reason": "各限制最小式的 lcm 等于总体最小式，互素性分别固定最大指数。", "representative": null}]}}
+{"id": "LA-07-088", "verdict": "revise", "reason": "094互素因子核直和在线性复因子情形直接特例。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-07-088", "method": "线性因子的主分解", "solution_outline": "在复数域 P_i=λ-λi，特征多项式的互素幂因子直接套 Bezout 核直和。", "comparison": "与 LA-06-094 相同，只把不可约因子写成复域线性因子。", "parts": [{"part": "whole", "status": "duplicate", "reason": "与 LA-06-094 相同，只把不可约因子写成复域线性因子。", "representative": "LA-05-078#whole"}], "subparts": []}}
 {"id": "LA-07-089", "verdict": "confirm", "reason": "嵌套核商排除长链中间向量，再作用最高幂证独立，确为完整一般算法。"}
 {"id": "LA-07-090", "verdict": "confirm", "reason": "旧微分算子最高次数向量反复微分就是归一化单Jordan链，原方法同构。"}
 {"id": "LA-07-091", "verdict": "confirm", "reason": "循环商的理想逆像和PID穷尽不变子空间，比只列核实质更强。"}
 {"id": "LA-07-092", "verdict": "confirm", "reason": "零谱块一阶等价核像交0，040局部结论加维数直和。"}
-{"id": "LA-07-093", "verdict": "confirm", "reason": "Fitting分解在K上原本成立，不是从复域额外下降。"}
+{"id": "LA-07-093", "verdict": "revise", "reason": "Fitting分解在K上原本成立，不是从复域额外下降。 末轮按真实已留片段细化引用；07-015与06-081仅需特征向量谱映射的正向，已改007。", "replacement": {"id": "LA-07-093", "method": "Fitting 分解在原数域内成立", "solution_outline": "取 n 次稳定的核与像，二者均在 K 上定义、均不变，前者幂零、后者可逆；用 K 上的基给块对角。", "comparison": "LA-04-035 的证明本来不需代数闭包，7.65 又重复复域表述；此处换回 K 不增新条件。", "parts": [{"part": "whole", "status": "duplicate", "reason": "LA-04-035 的证明本来不需代数闭包，7.65 又重复复域表述；此处换回 K 不增新条件。", "representative": "LA-04-035#sub:直和分解"}], "subparts": []}}
 {"id": "LA-07-094", "verdict": "confirm", "reason": "第一种块由可分友阵分根后形成长度e链；C_m确未定义，第二问条件性证明不能冒充确定。"}
 {"id": "LA-07-095", "verdict": "confirm", "reason": "第一问逐块并初等因子，第二依赖同一缺定义，不擅补。"}
 {"id": "LA-07-096", "verdict": "confirm", "reason": "共轭链实虚部成实基；替代块的超对角交错b,1均非零，循环判据有效。"}
