@@ -1,0 +1,61 @@
+name: Art station - native Shotcut
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - stations/art/**
+      - delivery/art.json
+      - .github/workflows/art.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/work/ai-workstation'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare pinned Shotcut and original silent footage
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $pkg=(Get-Content -Raw -Encoding UTF8 delivery/art.json | ConvertFrom-Json).files[0]
+          New-Item -ItemType Directory -Path assets, verify | Out-Null
+          $zip=Join-Path assets $pkg.file
+          Invoke-WebRequest -UseBasicParsing $pkg.source -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $pkg.sha256) {throw 'Shotcut archive digest mismatch'}
+          python -m zipfile -e $zip editor
+          if ($LASTEXITCODE -ne 0) {throw 'zip'}
+          npm install --no-fund --no-audit --ignore-scripts --no-save playwright@1.56.1
+          if ($LASTEXITCODE -ne 0) {throw 'build-only browser tooling'}
+          node stations/art/demo/capture.cjs originals (Resolve-Path editor/Shotcut/ffmpeg.exe).Path "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          if ($LASTEXITCODE -ne 0) {throw 'original film capture'}
+      - name: Assemble twice and compare captions and replacement frames
+        run: python -u stations/art/bundle.py --ci --assets assets --work verify --originals originals
+      - name: Open the saved cut in the actual desktop editor and request close
+        shell: powershell
+        run: ./stations/art/windows-proof.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-windows-proof
+          path: |
+            verify/test-result.json
+            verify/native.png
+            verify/创作 作品/白礁港/cuts/r002/cut.mlt
+            verify/创作 作品/白礁港/cuts/r002/captions.srt
+            verify/创作 作品/白礁港/cuts/r002/review.mp4
+          if-no-files-found: warn

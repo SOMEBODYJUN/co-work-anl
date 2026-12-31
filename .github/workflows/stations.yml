@@ -4,11 +4,16 @@ on:
     branches: [work/ai-workstation]
     paths:
       - .github/workflows/stations.yml
-      - stations/monica/check_browser.py
-      - stations/information/check_browser.py
-      - stations/monica/compose.yml
-      - stations/information/compose.yml
+      - delivery/stations.json
+      - stations/monica/**
+      - stations/finance/**
+      - stations/information/**
   workflow_dispatch:
+    inputs:
+      export_images:
+        description: Rebuild the pinned Docker release assets
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -36,7 +41,7 @@ jobs:
           path: evidence/*.png
           retention-days: 7
   images:
-    if: github.ref == 'refs/heads/work/ai-workstation' && github.repository == 'SOMEBODYJUN/co-work-anl'
+    if: github.event_name == 'workflow_dispatch' && inputs.export_images && github.ref == 'refs/heads/work/ai-workstation' && github.repository == 'SOMEBODYJUN/co-work-anl'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
