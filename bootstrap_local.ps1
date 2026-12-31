@@ -49,6 +49,18 @@ foreach ($key in @('InstallRoot','PayloadDir','PackagesDir','SkillsRoot','Person
     Set-Variable -Name $key -Value $value
 }
 $PayloadDir = (Resolve-Path -LiteralPath $PayloadDir).ProviderPath
+# The outer entry verifies the whole archive. Recheck the bootstrap's
+# dependencies as well, including when resuming from the installed copy.
+$indexPath = Join-Path $PSScriptRoot 'delivery\core-files.json'
+$index = [IO.File]::ReadAllText($indexPath) | ConvertFrom-Json
+foreach ($required in @('bootstrap_local.ps1','scripts/lib/native.ps1','scripts/lib/runtime.ps1',
+                        'scripts/deploy.py','scripts/professional.py','delivery/native-packages.json')) {
+    $entry = Join-Path $PSScriptRoot $required
+    if ($index.schema -ne 1 -or -not $index.files.$required -or
+        (Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash -ne $index.files.$required) {
+        throw "装配文件不完整。请从同一版 Start 包恢复 $required"
+    }
+}
 . (Join-Path $PSScriptRoot 'scripts\lib\native.ps1')
 . (Join-Path $PSScriptRoot 'scripts\lib\runtime.ps1')
 $report = New-Object Collections.Generic.List[object]
@@ -158,6 +170,7 @@ function Install-Menu {
     if ($issues.Count) { throw ($issues -join ' / ') }
 }
 
+$before = Get-LaunchEnvironment
 $lock = [IO.File]::Open((Join-Path $stateDir 'assembly.lock'),'OpenOrCreate','ReadWrite','None')
 try {
     $env:NODE_OPTIONS = $null
@@ -205,6 +218,8 @@ try {
         $paths.SkillDock = Install-SkillDock -Archive $zip -Node $paths.Node -ConfigRoot $ConfigRoot
     } '已配置原生插件、MCP 和钩子。重启 Antigravity 后核对加载。'
     Step '专业方法' {
+        $methods = [IO.File]::ReadAllText((Join-Path $InstallRoot 'delivery\professional.json')) | ConvertFrom-Json
+        [void](Assert-Asset $methods)
         Run-Python @((Join-Path $InstallRoot 'scripts\professional.py'),'install','--skills-root',$SkillsRoot,
             '--payloads',$PayloadDir,'--config-root',$ConfigRoot)
         $paths.SkillsCli = Join-Path $SkillsRoot 'runtime\node_modules\skills\bin\cli.mjs'
@@ -273,6 +288,8 @@ try {
             -Rclone $inventory.rclone.path -Exchange (Join-Path $PersonalRoot 'Inbox\CloudExchange')
     } '本机配置已核对。首次需本人选择 OAuth 客户端并授权。'
     Save-Assembly 'bundled'
+    # Publish working local applications before the multi-GB publisher steps.
+    try { Install-Menu } catch { Write-Warning $_.Exception.Message }
     # A slow publisher download cannot prevent local tools being used.
     Step 'Obsidian' {
         $params = @($deploy, 'obsidian', '--payloads', $PayloadDir)
@@ -354,4 +371,7 @@ try {
         exit 2
     }
     exit 0
-} finally { $lock.Dispose() }
+} finally {
+    $lock.Dispose()
+    Restore-LaunchEnvironment $before
+}

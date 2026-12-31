@@ -83,5 +83,44 @@ async function connect(url) {
     await send("Input.dispatchMouseEvent",{type:"mouseReleased",...point,button:"left",buttons:0,clickCount:1});
     await sleep(1200);await snapshot("after-click");
     console.log("Pointer clicked visible Gopeed row",point);
+    // Exercise the desktop-only manifest bridge, native filter and preview
+    // with an externally installed method, not an in-project copy.
+    async function clickVisible(selector) {
+      let p;
+      for(let i=0;i<40&&!p;i++) {
+        p=await evaluate(`(() => {
+          const el=document.querySelector(${JSON.stringify(selector)});
+          if(!el) return null;
+          el.scrollIntoView({block:"center"});
+          const r=el.getBoundingClientRect();
+          const x=r.left+r.width/2,y=r.top+r.height/2;
+          return el.contains(document.elementFromPoint(x,y)) ? {x,y} : null;
+        })()`);
+        if(!p)await sleep(200);
+      }
+      assert.ok(p,"Missing visible "+selector);
+      await send("Input.dispatchMouseEvent",{type:"mouseMoved",...p});
+      await send("Input.dispatchMouseEvent",{type:"mousePressed",...p,button:"left",buttons:1,clickCount:1});
+      await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p,button:"left",buttons:0,clickCount:1});
+      await sleep(300);
+    }
+    try {
+      await clickVisible('input[placeholder="搜索名称或用途"]');
+      await send("Input.insertText",{text:"调查"});
+      await sleep(400);
+      assert.equal(await evaluate('document.querySelector(\'input[placeholder="搜索名称或用途"]\').value'),"调查");
+      await clickVisible('button[aria-label="查看 comprehensive-search"]');
+      await clickVisible('button[aria-label="预览原文 comprehensive-search"]');
+      let raw;
+      for (let i=0;i<40&&!raw;i++) {
+        raw=await evaluate('document.querySelector(\'pre[aria-label="技能原文"]\')?.textContent');
+        if(!raw)await sleep(200);
+      }
+      assert.ok(raw,"Desktop skill preview did not load");
+      const hash=require("node:crypto").createHash("sha256").update(raw).digest("hex");
+      assert.equal(hash,process.env.EXPECTED_SKILL_DIGEST.toLowerCase());
+      console.log("Verified desktop inherited Skill discovery, Chinese search and exact source preview",hash);
+    } finally { await snapshot("skill-reference") }
+
   } finally { close() }
 })().catch(err=>{console.error(err);process.exit(1)});

@@ -49,6 +49,10 @@ export function ToolRows({
 }) {
   const [detail, setDetail] = useState("");
   const [help, setHelp] = useState("");
+  const [preview, setPreview] = useState<{ id: string; text: string } | null>(
+    null,
+  );
+  useEffect(() => setPreview(null), [detail]);
   const [pending, setPending] = useState("");
   const [all, setAll] = useState(false);
   const visible = compact && !all ? rows.slice(0, 4) : rows;
@@ -198,6 +202,29 @@ export function ToolRows({
                       {web ? "官网" : "来源与更新"} ↗
                     </button>
                   )}
+                  {isDesktop() && row.type === "skill" && row.path && (
+                    <button
+                      className="text-primary hover:underline"
+                      aria-label={"预览原文 " + row.name}
+                      onClick={async () => {
+                        if (preview?.id === row.id) {
+                          setPreview(null);
+                          return;
+                        }
+                        try {
+                          const text = await transport<string>(
+                            "preview_antigravity_skill",
+                            { id: row.id },
+                          );
+                          setPreview({ id: row.id, text });
+                        } catch (error) {
+                          toast.error(String(error));
+                        }
+                      }}
+                    >
+                      {preview?.id === row.id ? "收起原文" : "预览原文"}
+                    </button>
+                  )}
                   {isDesktop() && row.path && (
                     <button
                       className="text-primary hover:underline"
@@ -220,6 +247,14 @@ export function ToolRows({
                     </button>
                   )}
                 </div>
+                {preview?.id === row.id && (
+                  <pre
+                    aria-label="技能原文"
+                    className="max-h-64 select-text overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-card p-3 text-foreground"
+                  >
+                    {preview.text}
+                  </pre>
+                )}
                 {row.type === "CLI" && help && (
                   <pre className="max-h-64 overflow-auto text-[11px]">
                     {help}

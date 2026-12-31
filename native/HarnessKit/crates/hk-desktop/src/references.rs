@@ -233,6 +233,11 @@ fn collect(config: &Path, scope: Option<&str>, home: &Path, rows: &mut Vec<Value
                     else {
                         continue;
                     };
+                    let desc = if matches!(desc.as_str(), ">" | ">-" | "|" | "|-") {
+                        String::new()
+                    } else {
+                        desc
+                    };
                     (path, label, desc, String::new(), String::new())
                 };
                 let matches_filter =
@@ -296,6 +301,33 @@ pub async fn antigravity_references(
     .await
     .map_err(|e| e.to_string())
 }
+// The panel passes back the registered row id, never a free-form file
+// parameter. Re-scan now to respect removals or changed manifest filters.
+fn read_skill(rows: &[Value], id: &str) -> Result<String, String> {
+    let path = rows.iter()
+        .find(|row| row["id"] == id && row["type"] == "skill")
+        .and_then(|row| row["path"].as_str())
+        .map(Path::new)
+        .ok_or("原文件已取消登记，请刷新")?;
+    let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+    if !meta.is_file() || meta.len() > 1_048_576 ||
+        path.file_name().and_then(|s| s.to_str()) != Some("SKILL.md") {
+        return Err("无法预览链接或超过 1 MB 的文件，请定位原文件查看".into());
+    }
+    fs::read_to_string(path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn preview_antigravity_skill(
+    state: tauri::State<'_, AppState>,
+    id: String,
+) -> Result<String, String> {
+    let rows = antigravity_references(state).await?;
+    tauri::async_runtime::spawn_blocking(move || read_skill(&rows, &id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,6 +355,9 @@ mod tests {
         collect(&cfg, None, root, &mut rows);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0]["name"], "selected");
+        let id = rows[0]["id"].as_str().unwrap();
+        assert!(read_skill(&rows, id).unwrap().contains("name: selected"));
+        assert!(read_skill(&rows, "skill:unknown").is_err());
         assert!(!cfg.join("skills").exists());
         fs::write(
             root.join("skills/SKILL.md"),

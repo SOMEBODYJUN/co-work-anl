@@ -27,13 +27,26 @@ function Get-WorkstationState {
     if (-not [IO.File]::Exists($path)) { throw '请先运行 bootstrap_local.ps1 完成本机装配。' }
     $state = [IO.File]::ReadAllText($path) | ConvertFrom-Json
     if ($state.schema -ne 1) { throw '不兼容的本机装配状态。' }
-    foreach ($key in @('Root','Python','Node','Packages','Payloads','Personal')) {
+    foreach ($key in @('Root','Python','Packages','Payloads','Personal')) {
         if ($state.paths.$key -notmatch '^[A-Za-z]:[\\/]') { throw "安装路径无效：$key" }
     }
     if (-not [IO.File]::Exists($state.paths.Python)) { throw '宿主 Python 已移动，请重新运行装配。' }
     return $state
 }
 
+function Get-LaunchEnvironment {
+    $before = @{}
+    foreach ($key in @('PP_DOCKER_EXE','PP_DOCKER_DESKTOP','PYTHONUTF8','PYTHONNOUSERSITE',
+                         'PYTHONDONTWRITEBYTECODE','NODE_OPTIONS','NODE_PATH','PATH')) {
+        $before[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    }
+    return $before
+}
+function Restore-LaunchEnvironment($Before) {
+    foreach ($key in $Before.Keys) {
+        [Environment]::SetEnvironmentVariable($key, $Before[$key], 'Process')
+    }
+}
 function Set-WorkstationProcessEnvironment($Paths) {
     # Only the launcher process and its children see these values.
     $env:PP_DOCKER_EXE = $Paths.DockerCli

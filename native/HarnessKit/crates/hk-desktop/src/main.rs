@@ -38,6 +38,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::list_extensions,
             references::antigravity_references,
+            references::preview_antigravity_skill,
             workstation::tool_inventory,
             workstation::launch_tool,
             commands::list_agents,

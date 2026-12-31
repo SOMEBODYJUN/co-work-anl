@@ -95,15 +95,17 @@ pub async fn tool_inventory() -> Result<Inventory, String> {
     Ok(items)
 }
 
+fn can_stop(id: &str) -> bool {
+    matches!(
+        id,
+        "monica" | "bookkeeping" | "trendradar" | "ocr" | "pygwalker" | "art"
+    )
+}
+
 #[tauri::command]
 pub async fn launch_tool(id: String, action: String) -> Result<String, String> {
     let station = STATIONS.contains(&id.as_str());
-    if id == "station"
-        || (action != "open"
-            && !(station
-                && action == "stop"
-                && !["ocr", "pdf4qt", "officecli", "pandoc", "colab"].contains(&id.as_str())))
-    {
+    if id == "station" || (action != "open" && !(action == "stop" && can_stop(&id))) {
         return Err("不支持此操作".into());
     }
     let inventory = tool_inventory().await?;
@@ -209,6 +211,9 @@ mod tests {
         fs::write(&script, b"").unwrap();
         let script = script.to_str().unwrap();
         assert!(valid_id("monica", script));
+        assert!(valid_id("ocr", script) && can_stop("ocr"));
+        assert!(!can_stop("pdf4qt") && !can_stop("officecli"));
+        assert!(!can_stop("gopeed") && !can_stop("station"));
         assert!(!valid_id("station", script));
         assert!(!valid_id("bookkeeping", path));
         assert!(!valid_id("hermes", "shell:AppsFolder\\not-a-hermes-app"));

@@ -122,7 +122,10 @@ def verify_desktop(folder):
 
 
 def desktop(source, payloads, packages):
-    row = next(x for x in read_json(source / 'delivery/native-ui.json')['files'] if x['id'] == 'harnesskit')
+    rows = [x for x in read_json(source / 'delivery/native-ui.json')['files'] if x['id'] == 'harnesskit']
+    if len(rows) != 1:
+        raise ValueError('发行清单缺失或重复登记了 HarnessKit。请取得完整的 Windows 发行版。')
+    row = rows[0]
     archive = safe_path(payloads, row.get('file') or row['filename'])
     if archive.stat().st_size != row['bytes'] or digest(archive) != row['sha256']:
         raise ValueError('HarnessKit package does not match the release')

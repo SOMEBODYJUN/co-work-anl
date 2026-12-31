@@ -24,6 +24,14 @@
 
 `Install-SkillDock -Archive $zip -Node $node` 将签收后的独立插件装入个人插件目录，分别写入 MCP 与两个钩子的 Node 绝对路径。未使用全局 MCP、钩子或其他插件配置作为写入目标。重装相同包保持原目录，升级时只暂存回滚目录；替换成功即删除旧插件，不留下历史副本。私人总库位于插件目录外的 `~/.skill-dock`，原样保留。遇到其他插件占位会终止。Node 由统一装配入口提供。
 
+## Windows 运行环境
+
+装配时，先检查 [Microsoft WebView2 运行时登记](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution)。本机已有有效版本时沿用现有运行时。缺失时，核对随包提供的微软完整离线安装程序的长度、SHA-256 和 Authenticode 发布者，再调用原安装程序。安装后仍未检测到运行时会给出明确错误。Evergreen 运行时后续由微软更新。
+
+Skill Dock 的两个钩子均从标准输入读取 UTF-8 JSON，接受文件开头的字节顺序标记。切换到另一个项目后，打开面板核对项目目录。若没有切换，请核对 Antigravity 的插件启用状态与项目受信任状态，以及钩子记录的 `active-workspace.json`。请勿将自己的工作区记录提交到代码库。
+
+验收脚本只在临时 GitHub Windows 测试机上运行。它们检查原生窗口、WebView2 页面、真实指针点击和子进程路径。微软对[提权宿主的调试参数](https://learn.microsoft.com/microsoft-edge/webview2/concepts/security)有限制，因此仅在提权测试机中临时设置 HarnessKit 专属浏览器参数，测试结束即还原。用户安装脚本和正式应用不会开启调试端口。
+
 ## 从源码复测
 
 使用完整仓库的 `delivery/professional.json` 和 `native/HarnessKit/src/lib/labels.json`。两件产品共享这两份资料，前者为来源与版本锁，后者为中文检索词。更换锁中的选定方法后同时重建两件产品。上游许可与修改范围见各目录的 LICENSE 和 NOTICE.md。原 HarnessKit 保留权利的图稿已剔除。

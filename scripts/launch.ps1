@@ -55,6 +55,8 @@ function Invoke-Station([string[]]$Parameters) {
     & $paths.Python -I -B -X utf8 @Parameters
     if ($LASTEXITCODE -ne 0) { throw "工作站 $Id 操作未完成，退出码 $LASTEXITCODE。" }
 }
+$before = Get-LaunchEnvironment
+try {
 Set-WorkstationProcessEnvironment $paths
 switch ($Id) {
     'harnesskit' {
@@ -90,7 +92,7 @@ switch ($Id) {
     }
     { $_ -in @('officecli','pandoc','pdf4qt','colab','qlib') } {
         $params = @((Join-Path $paths.Root 'stations\learning\entry.py'), '--home', (Join-Path $paths.Personal 'Study'),
-            '--assets', $paths.Payloads, '--node', $paths.Node, '--packages', $paths.Packages,
+            '--assets', $paths.Payloads, '--packages', $paths.Packages,
             '--config-root', $paths.Config, $Id)
         if ($Id -eq 'colab' -and $paths.Distro) {
             $params = @($params[0], '--distro', $paths.Distro) + $params[1..($params.Length-1)]
@@ -100,3 +102,4 @@ switch ($Id) {
     }
     default { Start-Process -FilePath $entry.path -WorkingDirectory (Split-Path $entry.path) }
 }
+} finally { Restore-LaunchEnvironment $before }

@@ -32,6 +32,24 @@ $proc = $null
 $started = @()
 $flags = '--remote-debugging-port=9394 --lang=zh-CN'
 $env:HARNESSKIT_HOME = $dir
+# Feed the exact, hash-pinned investigation method through the same separate
+# manifest and personal "inherits" pointer as the real installation.
+$config = Join-Path $dir '.gemini/config'
+$methods = Join-Path $dir '研究 资料'
+$skill = Join-Path $methods 'upstream/comprehensive-search'
+[void][IO.Directory]::CreateDirectory($config)
+[void][IO.Directory]::CreateDirectory($skill)
+$upstream = (Get-Content ../delivery/professional.json -Raw | ConvertFrom-Json).sources | Where-Object id -eq 'comprehensive-search'
+$expected = ($upstream.skills | Where-Object name -eq 'comprehensive-search').sha256
+$source = 'https://raw.githubusercontent.com/ziyue085/comprehensive-search/' + $upstream.commit + '/SKILL.md'
+$file = Join-Path $skill 'SKILL.md'
+Invoke-WebRequest -Uri $source -OutFile $file -MaximumRetryCount 2
+if ((Get-FileHash -LiteralPath $file).Hash -ne $expected) { throw 'Study reference checksum mismatch' }
+$env:EXPECTED_SKILL_DIGEST = $expected
+$manifest = Join-Path $methods 'antigravity.json'
+@{entries=@(@{path=$skill})} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifest -Encoding utf8
+@{inherits=@(@{path=$manifest})} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$config/skills.json" -Encoding utf8
+
 $env:WEBVIEW2_USER_DATA_FOLDER = "$dir/Webview2"
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $flags
 try {
