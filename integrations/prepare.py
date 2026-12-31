@@ -22,29 +22,37 @@ PINS = {
 }
 MARKER = ".git/pp-adapter.json"
 PET_ACTIONS = ("sitting", "walking", "sleeping", "happy", "petting", "hissing")
+PET_STYLES = ("pet", "pet-skins/realistic", "pet-skins/pixel")
 PET_ICONS = ("32x32.png", "64x64.png", "128x128.png", "128x128@2x.png",
              "icon.png", "icon.ico", "icon.icns")
 
 
 def pineapple_files():
-    """Only accept the six complete sequences and the desktop icons."""
+    """Accept exactly three complete sets of six animations and the desktop icons."""
     root = HERE / "pineapple"
+    frames = [f"src/assets/{style}/{action}/{i:02}.png"
+              for style in PET_STYLES for action in PET_ACTIONS for i in range(8)]
+    icons = ["src-tauri/icons/" + icon for icon in PET_ICONS]
+    expected = set(frames + icons)
+    actual = set()
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"桌宠资源不能使用链接 {path}")
+        if path.is_file():
+            actual.add(path.relative_to(root).as_posix())
+    if expected - actual:
+        raise ValueError(f"缺少桌宠资源 {min(expected - actual)} 等 {len(expected - actual)} 个文件")
+    if actual - expected:
+        raise ValueError(f"发现额外桌宠资源 {min(actual - expected)}")
     files = {}
-    for action in PET_ACTIONS:
-        directory = root / "src/assets/pet" / action
-        expected = [f"{i:02}.png" for i in range(8)]
-        if sorted(p.name for p in directory.iterdir()) != expected:
-            raise ValueError(f"{directory} 必须仅包含 00.png 至 07.png")
-        for name in expected:
-            path = directory / name
-            data = path.read_bytes()
-            if data[:26] != bytes.fromhex("89504e470d0a1a0a0000000d4948445200000200000002000806"):
-                raise ValueError(f"{path} 应为 512×512 的 8 位 RGBA PNG")
-            files[path.relative_to(root).as_posix()] = data
+    for relative in frames:
+        data = (root / relative).read_bytes()
+        if data[:29] != bytes.fromhex("89504e470d0a1a0a0000000d4948445200000200000002000806000000"):
+            raise ValueError(f"{relative} 应为 512×512 的 8 位非交错 RGBA PNG")
+        files[relative] = data
     if len(set(files.values())) != len(files):
         raise ValueError("菠萝之王的动作中有重复帧")
-    for name in PET_ICONS:
-        relative = "src-tauri/icons/" + name
+    for relative in icons:
         files[relative] = (root / relative).read_bytes()
     return files
 

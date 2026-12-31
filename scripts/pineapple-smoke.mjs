@@ -2,11 +2,29 @@
 // Capture the installed app's pages. Never capture the desktop or a personal session.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 
 assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
+const digest = bytes => createHash("sha256").update(bytes).digest("hex");
+const sourceRoot = "integrations/pineapple/src/assets";
+const skins = { illustrated: "pet", realistic: "pet-skins/realistic", pixel: "pet-skins/pixel" };
+const dist = ".state/desktop/maodie/dist/assets";
+const builtPNGs = new Set(readdirSync(dist).filter(file => file.endsWith(".png"))
+  .map(file => digest(readFileSync(join(dist, file)))));
+for (const folder of Object.values(skins)) {
+  const root = join(sourceRoot, folder);
+  const frames = readdirSync(root, { recursive: true }).filter(file => file.endsWith(".png"));
+  assert.equal(frames.length, 48, folder);
+  for (const file of frames) {
+    const path = join(root, file);
+    assert.ok(builtPNGs.has(digest(readFileSync(path))), "Production build omitted " + path);
+  }
+}
+console.log("Found all 144 reviewed frames in the production frontend.");
 // An initially hidden WebView may not navigate until the user opens its window.
 const endpoint = "http://127.0.0.1:9222";
 function windowLabel(url) {
@@ -55,15 +73,34 @@ try {
   const pet = await appWindow("pet");
   const surface = pet.locator(".pet-window");
   const sprite = state => pet.locator('.pet-sprite[data-state="' + state + '"]');
-  const capture = async state => {
-    await pet.waitForFunction(expected => {
+  async function capture(skin, state, lastFrame = false) {
+    const frame = await pet.waitForFunction(([skin, state, lastFrame]) => {
       const dog = document.querySelector(".pet-sprite");
-      return dog?.dataset.state === expected && dog.complete && dog.naturalWidth === 512
-        && Number(dog.dataset.frame) >= 2 && Number(dog.dataset.frame) <= 4;
-    }, state, { polling: 25 });
-    await pet.screenshot({ path: "captures/" + state + ".png", omitBackground: true });
-    console.log("Captured", state);
-  };
+      if (dog?.dataset.skin !== skin || dog.dataset.state !== state || !dog.complete ||
+          dog.naturalWidth !== 512 || dog.currentSrc !== dog.src) return false;
+      const index = Number(dog.dataset.frame);
+      if (lastFrame ? index !== 7 : (index < 2 || index > 4)) return false;
+      return { index, url: dog.currentSrc, rendering: getComputedStyle(dog).imageRendering };
+    }, [skin, state, lastFrame], { polling: 10 });
+    const { index, url, rendering } = await frame.jsonValue();
+    if (!lastFrame || state === "sitting") {
+      const name = lastFrame ? "style-" + skin : (skin === "illustrated" ? state : skin + "-" + state);
+      await pet.screenshot({ path: "captures/" + name + ".png", omitBackground: true });
+    }
+    assert.equal(rendering, skin === "pixel" ? "pixelated" : "auto");
+    const hash = await pet.evaluate(async url => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Could not read the installed frame");
+      const bytes = await crypto.subtle.digest("SHA-256", await response.arrayBuffer());
+      return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+    }, url);
+    const source = join(sourceRoot, skins[skin], state, "0" + index + ".png");
+    assert.equal(hash, digest(readFileSync(source)), source);
+    if (skin === "illustrated" && state === "walking" && index === 7) {
+      assert.equal(hash, process.env.PINEAPPLE_WALKING_07_SHA256?.toLowerCase());
+    }
+    console.log("Installed image matches the reviewed source:", source);
+  }
   const visible = (page, label, expected) => page.waitForFunction(
     async ([label, expected]) =>
       await window.__TAURI_INTERNALS__.invoke("plugin:window|is_visible", { label }) === expected,
@@ -76,28 +113,18 @@ try {
   assert.equal(await surface.evaluate(node => getComputedStyle(node).backgroundColor), "rgba(0, 0, 0, 0)");
 
   // The fixture shortens idle delays and alternates the two non-sitting states.
-  await capture("walking");
-  const loopEnd = await pet.waitForFunction(() => {
-    const dog = document.querySelector(".pet-sprite");
-    return dog?.dataset.state === "walking" && dog.dataset.frame === "7"
-      && dog.complete ? dog.currentSrc : false;
-  }, undefined, { polling: 10 });
-  const loopEndBytes = await pet.evaluate(async url => {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Could not read the installed walking frame");
-    return Array.from(new Uint8Array(await response.arrayBuffer()));
-  }, await loopEnd.jsonValue());
-  assert.match(process.env.PINEAPPLE_WALKING_07_SHA256 ?? "", /^[a-f0-9]{64}$/i);
-  assert.equal(createHash("sha256").update(Buffer.from(loopEndBytes)).digest("hex"),
-    process.env.PINEAPPLE_WALKING_07_SHA256.toLowerCase());
-  console.log("Installed walking/07.png matches the reviewed source frame.");
-  await capture("sleeping");
-  await surface.click({ delay: 650 });
-  await capture("happy");
-  await capture("sitting");
-  await surface.click();
-  await capture("petting");
-  await sprite("sitting").waitFor();
+  async function exercise(skin) {
+    await capture(skin, "walking");
+    if (skin === "illustrated") await capture(skin, "walking", true);
+    await capture(skin, "sleeping");
+    await surface.click({ delay: 650 });
+    await capture(skin, "happy");
+    await capture(skin, "sitting");
+    await surface.click();
+    await capture(skin, "petting");
+    await sprite("sitting").waitFor();
+  }
+  await exercise("illustrated");
 
   await surface.click({ button: "right" });
   await visible(pet, "chat", true);
@@ -116,22 +143,63 @@ try {
   await chat.getByRole("button", { name: "清空" }).click();
   await chat.locator(".chat-empty").waitFor();
   console.log("Native chat rejected a missing Windows credential and recovered after clearing.");
+  await chat.locator(".chat-window textarea").fill("切换形象时保留草稿");
   await chat.locator('[title="设置"]').click();
   await visible(chat, "settings", true);
   const settings = await appWindow("settings");
   await visible(settings, "settings", true);
   assert.equal(await settings.getByLabel("Base URL").inputValue(), "https://example.invalid/v1");
   assert.equal(await settings.getByLabel("Model").inputValue(), "pineapple-ci");
+  const style = settings.getByLabel("形象风格");
+  assert.deepEqual(await style.locator("option").allTextContents(), ["经典插画", "写实菠萝", "像素菠萝"]);
+  assert.equal(await style.inputValue(), "illustrated");
   await settings.screenshot({ path: "captures/settings.png" });
-  await settings.locator('input[type="range"][max="1"]').press("End");
-  await settings.locator(".settings-actions .primary-button").click();
-  await settings.getByText("设置已保存").waitFor();
-  await settings.locator(".dialog-titlebar button").click();
-  await chat.locator('[title="关闭"]').click();
-  await visible(chat, "chat", false);
-  await surface.click();
-  await capture("hissing");
-  await sprite("sitting").waitFor();
+  const prefs = join(process.env.APPDATA, "com.maodie.personal-proxy", "maodie.settings.json");
+  async function openPreferences() {
+    await surface.click({ button: "right" });
+    await visible(pet, "chat", true);
+    await chat.locator('[title="设置"]').click();
+    await visible(chat, "settings", true);
+  }
+  async function savePreferences(skin, bark) {
+    await settings.locator('input[type="range"][max="1"]').press(bark ? "End" : "Home");
+    await style.selectOption(skin);
+    await settings.locator(".settings-actions .primary-button").click();
+    await settings.getByText("设置已保存").waitFor();
+    const { settings: saved } = JSON.parse(readFileSync(prefs, "utf8"));
+    assert.equal(saved.appearance.skin, skin);
+    assert.equal(saved.chat.providerConfig.baseUrl, "https://example.invalid/v1");
+    assert.equal(saved.chat.providerConfig.apiKeyRef, "https://example.invalid/v1");
+    assert.equal(saved.chat.providerConfig.model, "pineapple-ci");
+    assert.equal(saved.interaction.hissProbability, bark ? 1 : 0);
+    assert.equal(await chat.locator(".chat-window textarea").inputValue(), "切换形象时保留草稿");
+    // An open chat holds the dog sitting. Verify the same neutral pose on every style change.
+    if (!bark || skin === "illustrated") await capture(skin, "sitting", true);
+    await settings.locator(".dialog-titlebar button").click();
+    await visible(chat, "settings", false);
+    await chat.locator('[title="关闭"]').click();
+    await visible(pet, "chat", false);
+  }
+  for (const skin of ["realistic", "illustrated", "pixel"]) {
+    // The initial illustrated run above has already covered its five non-bark actions.
+    if (skin !== "realistic") await openPreferences();
+    await savePreferences(skin, skin === "illustrated");
+    if (skin !== "illustrated") {
+      await exercise(skin);
+      await openPreferences();
+      await savePreferences(skin, true);
+    }
+    await surface.click();
+    await capture(skin, "hissing");
+    await sprite("sitting").waitFor();
+  }
+  // Cold-start the pet view without a settings event. The last non-default style must survive.
+  await pet.reload();
+  await pet.waitForFunction(() => {
+    const dog = document.querySelector('.pet-sprite[data-skin="pixel"]');
+    return dog?.complete && dog.naturalWidth === 512;
+  });
+  console.log("Reloaded the pet with the persisted pixel style.");
 } finally {
   await browser.close();
 }
