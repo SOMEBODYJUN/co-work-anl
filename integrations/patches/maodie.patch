@@ -20,25 +20,25 @@ index 3b4a155..97d76f1 100644
    </head>
    <body>
 diff --git a/package.json b/package.json
-index 68964a4..c4251ef 100644
+index 68964a4..f3cb334 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,5 +2,5 @@
    "name": "maodie-desktop-pet",
    "private": true,
 -  "version": "0.1.1",
-+  "version": "0.1.4",
++  "version": "0.1.5",
    "type": "module",
    "scripts": {
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 9637801..33097de 100644
+index 9637801..6e366d4 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -1775,5 +1775,5 @@ checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
  [[package]]
  name = "maodie-desktop-pet"
 -version = "0.1.1"
-+version = "0.1.4"
++version = "0.1.5"
  dependencies = [
   "dirs",
 @@ -1783,4 +1783,5 @@ dependencies = [
@@ -48,7 +48,7 @@ index 9637801..33097de 100644
   "tauri",
   "tauri-build",
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 7a14d0e..fd1e4a5 100644
+index 7a14d0e..7f3f5d1 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
@@ -56,7 +56,7 @@ index 7a14d0e..fd1e4a5 100644
  name = "maodie-desktop-pet"
 -version = "0.1.1"
 -description = "圆头耄耋跨平台桌宠"
-+version = "0.1.4"
++version = "0.1.5"
 +description = "菠萝之王跨平台桌宠"
  authors = ["Maodie contributors"]
  edition = "2021"
@@ -532,7 +532,7 @@ index 763df27..2eef44c 100644
              save_api_key,
              delete_api_key,
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 93dd059..6d4ab73 100644
+index 93dd059..f241b89 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -542,7 +542,7 @@ index 93dd059..6d4ab73 100644
 -  "version": "0.1.1",
 -  "identifier": "com.maodie.desktop-pet",
 +  "productName": "菠萝之王",
-+  "version": "0.1.4",
++  "version": "0.1.5",
 +  "identifier": "com.maodie.personal-proxy",
    "build": {
      "beforeDevCommand": "pnpm dev",
@@ -822,7 +822,7 @@ index 02d6032..961d9da 100644
                发送
              </button>
 diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
-index 6bae416..7484865 100644
+index 6bae416..44fe93a 100644
 --- a/src/app/PetApp.tsx
 +++ b/src/app/PetApp.tsx
 @@ -1,5 +1,4 @@
@@ -831,12 +831,12 @@ index 6bae416..7484865 100644
 -import { getCurrentWebview } from "@tauri-apps/api/webview";
  import {
    LogicalPosition,
-@@ -10,17 +9,11 @@ import {
+@@ -10,17 +9,8 @@ import {
    getCurrentWindow,
  } from "@tauri-apps/api/window";
 -import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 -import { DropOverlay } from "../components/DropOverlay";
-+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
++import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
  import { PetSprite } from "../components/PetSprite";
  import { classifyGesture, type PointerSample } from "../pet/clickGesture";
 -import {
@@ -844,54 +844,103 @@ index 6bae416..7484865 100644
 -  summarizeTrashResult,
 -  type TrashBatchResult,
 -} from "../pet/fileDropController";
- import { IdleScheduler } from "../pet/idleScheduler";
- import { startWalking } from "../pet/movementController";
- import { INITIAL_PET_STATE, reducePet } from "../pet/petMachine";
+-import { IdleScheduler } from "../pet/idleScheduler";
+-import { startWalking } from "../pet/movementController";
+-import { INITIAL_PET_STATE, reducePet } from "../pet/petMachine";
 -import type { PetEvent } from "../pet/types";
-+import type { PetEvent, VisualState } from "../pet/types";
++import { PetPlayer } from "../pet/playFrames";
  import { DEFAULT_SETTINGS } from "../settings/defaults";
  import {
-@@ -37,5 +30,4 @@ export function PetApp() {
-     INITIAL_PET_STATE,
-   );
+@@ -33,22 +23,18 @@ import type { AppSettings } from "../settings/schema";
+ export function PetApp() {
+   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+-  const [machine, rawDispatch] = useReducer(
+-    (state: typeof INITIAL_PET_STATE, event: PetEvent) => reducePet(state, event, settings),
+-    INITIAL_PET_STATE,
+-  );
 -  const [toast, setToast] = useState("");
-   const [direction, setDirection] = useState<"left" | "right">("right");
+-  const [direction, setDirection] = useState<"left" | "right">("right");
++  const [player] = useState(() => new PetPlayer(DEFAULT_SETTINGS));
++  const { machine, cursor, skin } = useSyncExternalStore(player.subscribe, player.read);
++  const { dispatch } = player;
    const pointerStart = useRef<PointerSample | undefined>(undefined);
-@@ -45,7 +37,8 @@ export function PetApp() {
-   const dispatch = useCallback((event: PetEvent) => rawDispatch(event), []);
-
+   const dragStarted = useRef(false);
+-  const scheduler = useMemo(() => new IdleScheduler(), []);
+   const appWindow = useMemo(() => getCurrentWindow(), []);
+-  const dispatch = useCallback((event: PetEvent) => rawDispatch(event), []);
+-
 -  const scheduleIdle = useCallback(() => {
 -    scheduler.schedule(settings.idleScheduler, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
 -  }, [dispatch, scheduler, settings.idleScheduler]);
-+  const onComplete = useCallback(
-+    (state: VisualState) => dispatch({ type: "ANIMATION_COMPLETE", state }),
-+    [dispatch],
-+  );
++  useLayoutEffect(() => player.start(), [player]);
++  useLayoutEffect(() => player.configure(settings), [player, settings]);
 
    useEffect(() => {
-@@ -87,5 +80,5 @@ export function PetApp() {
-       (dispose) => (unlistenSettings = dispose),
-     );
++    let disposed = false;
++    let changed = false;
+     void loadSettings().then(async (loaded) => {
++      if (disposed || changed) return;
+       setSettings(loaded);
+       await appWindow.setAlwaysOnTop(loaded.pet.alwaysOnTop);
+@@ -56,8 +42,8 @@ export function PetApp() {
+       if (loaded.pet.savePosition) {
+         const position = await loadPetPosition();
+-        if (position) {
++        if (position && !disposed && !changed) {
+           const monitors = await availableMonitors();
+           const monitor = monitors.find((item) => item.name === position.monitorId) ?? monitors[0];
+-          if (monitor) {
++          if (monitor && !disposed && !changed && !dragStarted.current) {
+             const scale = monitor.scaleFactor;
+             const minX = monitor.workArea.position.x / scale;
+@@ -79,84 +65,44 @@ export function PetApp() {
+       }
+     });
++    const updateSettings = (value: AppSettings) => {
++      if (!disposed) {
++        changed = true;
++        setSettings(value);
++      }
++    };
+     const handleSettings = (event: Event) =>
+-      setSettings((event as CustomEvent<AppSettings>).detail);
++      updateSettings((event as CustomEvent<AppSettings>).detail);
+     window.addEventListener("maodie:settings", handleSettings);
+-    let unlistenSettings: (() => void) | undefined;
+-    let unlistenChat: (() => void) | undefined;
+-    void listen<AppSettings>("settings://changed", ({ payload }) => setSettings(payload)).then(
+-      (dispose) => (unlistenSettings = dispose),
+-    );
 -    void listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
-+    void appWindow.listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
-       (dispose) => (unlistenChat = dispose),
-     );
-@@ -97,59 +90,24 @@ export function PetApp() {
+-      (dispose) => (unlistenChat = dispose),
+-    );
++    const listeners = [
++      listen<AppSettings>("settings://changed", ({ payload }) => updateSettings(payload)),
++      appWindow.listen("chat://closed", () => {
++        if (!disposed) dispatch({ type: "CHAT_CLOSE" });
++      }),
++    ];
+     return () => {
++      disposed = true;
+       window.removeEventListener("maodie:settings", handleSettings);
+-      unlistenSettings?.();
+-      unlistenChat?.();
++      for (const dispose of listeners) void dispose.then((unlisten) => unlisten());
+     };
    }, [appWindow, dispatch]);
 
-+  // A style-only save must not restart the idle timer or reverse an ongoing walk.
-+  const { enabled, minDelayMs, maxDelayMs } = settings.idleScheduler;
++  // Serialize requests against the native singleton. A double click during
++  // wake-up must not open a second window or reposition a closed one.
++  const chatQueue = useRef(Promise.resolve());
++  const chatOpen = machine.mode === "chat_open";
++  const previousChatOpen = useRef(false);
    useEffect(() => {
 -    scheduler.cancel();
 -    if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) scheduleIdle();
-+    if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) {
-+      scheduler.schedule({ enabled, minDelayMs, maxDelayMs }, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
-+    }
-     return () => scheduler.cancel();
+-    return () => scheduler.cancel();
 -  }, [machine.mode, machine.visual, scheduleIdle, scheduler]);
-+  }, [dispatch, enabled, machine, maxDelayMs, minDelayMs, scheduler]);
-
-   useEffect(() => {
+-
+-  useEffect(() => {
 -    if (machine.visual !== "walking" || machine.mode) return;
 -    setDirection(machine.direction);
 -    return startWalking(machine.direction, settings, setDirection);
@@ -934,38 +983,61 @@ index 6bae416..7484865 100644
 -      .catch(() => undefined);
 -    return () => unlisten?.();
 -  }, [dispatch, scheduler]);
-+    if (!enabled) dispatch({ type: "IDLE_DISABLED" });
-+  }, [dispatch, enabled]);
-
+-
 -  useEffect(() => {
 -    if (!toast) return;
 -    const timer = window.setTimeout(() => setToast(""), 4_000);
 -    return () => window.clearTimeout(timer);
 -  }, [toast]);
-+  const { minSpeed, maxSpeed } = settings.movement;
-+  const { scale } = settings.pet;
-+  useLayoutEffect(() => {
-+    if (!enabled || machine.visual !== "walking" || machine.mode) return;
-+    setDirection(machine.direction);
-+    return startWalking(machine.direction, { movement: { minSpeed, maxSpeed }, pet: { scale } }, setDirection);
-+  }, [enabled, machine.direction, machine.mode, machine.visual, maxSpeed, minSpeed, scale]);
+-
+-  useEffect(() => {
+-    if (machine.mode !== "chat_open") return;
+-    void invoke("toggle_chat_window")
++    if (previousChatOpen.current === chatOpen) return;
++    previousChatOpen.current = chatOpen;
++    let current = true;
++    chatQueue.current = chatQueue.current
+       .then(async () => {
++        if (!current) return;
+         const chat = (await getAllWindows()).find((window) => window.label === "chat");
+-        if (!chat) return;
++        if (!chat || !current) return;
++        const visible = await chat.isVisible();
++        if (!current) return;
++        if (chatOpen !== visible) await invoke("toggle_chat_window");
++        if (!current || !chatOpen) return;
+         const [position, size, chatSize, scaleFactor, monitors] = await Promise.all([
+           appWindow.outerPosition(),
+@@ -174,5 +120,5 @@ export function PetApp() {
+               position.y < item.workArea.position.y + item.workArea.size.height,
+           ) ?? monitors[0];
+-        if (!monitor) return;
++        if (!current || !monitor) return;
+         const work = monitor.workArea;
+         let x = (position.x + size.width + 12 * scaleFactor) / scaleFactor;
+@@ -188,5 +134,6 @@ export function PetApp() {
+       })
+       .catch(() => undefined);
+-  }, [appWindow, machine.mode]);
++    return () => { current = false; };
++  }, [appWindow, chatOpen]);
 
-   useEffect(() => {
-@@ -210,5 +168,5 @@ export function PetApp() {
+   const savePosition = useCallback(async () => {
+@@ -210,5 +157,5 @@ export function PetApp() {
    const onPointerDown = (event: React.PointerEvent) => {
      if (event.button !== 0) return;
 -    pointerStart.current = { x: event.clientX, y: event.clientY, time: performance.now() };
 +    pointerStart.current = { x: event.screenX, y: event.screenY, time: performance.now() };
      dragStarted.current = false;
      event.currentTarget.setPointerCapture(event.pointerId);
-@@ -217,22 +175,17 @@ export function PetApp() {
+@@ -217,22 +164,16 @@ export function PetApp() {
    const onPointerMove = (event: React.PointerEvent) => {
      if (!pointerStart.current || dragStarted.current) return;
 -    const end = { x: event.clientX, y: event.clientY, time: performance.now() };
 +    const end = { x: event.screenX, y: event.screenY, time: performance.now() };
      if (classifyGesture(pointerStart.current, end) === "drag") {
        dragStarted.current = true;
-       scheduler.cancel();
+-      scheduler.cancel();
        dispatch({ type: "PET_DRAG_START" });
 -      void appWindow.startDragging();
 +      void appWindow.startDragging().catch(cancelPointer);
@@ -984,7 +1056,7 @@ index 6bae416..7484865 100644
 -      dispatch({ type: "LEFT_CLICK", random: Math.random() });
      }
      pointerStart.current = undefined;
-@@ -240,4 +193,15 @@ export function PetApp() {
+@@ -240,8 +181,16 @@ export function PetApp() {
    };
 
 +  const onPointerUp = (event: React.PointerEvent) => {
@@ -992,7 +1064,6 @@ index 6bae416..7484865 100644
 +    const end = { x: event.screenX, y: event.screenY, time: performance.now() };
 +    const gesture = classifyGesture(pointerStart.current, end);
 +    if (!dragStarted.current && gesture !== "drag") {
-+      scheduler.cancel();
 +      dispatch(gesture === "long-press" ? { type: "LONG_PRESS" } : { type: "LEFT_CLICK", random: Math.random() });
 +    }
 +    cancelPointer();
@@ -1000,7 +1071,11 @@ index 6bae416..7484865 100644
 +
    const onContextMenu = (event: React.MouseEvent) => {
      event.preventDefault();
-@@ -249,18 +213,20 @@ export function PetApp() {
+-    scheduler.cancel();
+-    if (machine.mode === "chat_open") void invoke("toggle_chat_window");
+     dispatch({ type: "RIGHT_CLICK" });
+   };
+@@ -249,18 +198,13 @@ export function PetApp() {
    return (
      <main
 -      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
@@ -1012,17 +1087,15 @@ index 6bae416..7484865 100644
 +      onLostPointerCapture={cancelPointer}
        onContextMenu={onContextMenu}
      >
-       <PetSprite
-+        key={machine.visual}
-         state={machine.visual}
-+        skin={settings.appearance.skin}
-         direction={direction}
-         fpsMultiplier={settings.appearance.animationFpsMultiplier}
+-      <PetSprite
+-        state={machine.visual}
+-        direction={direction}
+-        fpsMultiplier={settings.appearance.animationFpsMultiplier}
 -        onComplete={(state) => dispatch({ type: "ANIMATION_COMPLETE", state })}
-+        onComplete={onComplete}
-       />
+-      />
 -      <DropOverlay visible={machine.mode === "file_drag_hover" && settings.appearance.showFeedHint} />
 -      {toast && <div className="toast">{toast}</div>}
++      <PetSprite cursor={cursor} skin={skin} target={machine.visual} />
      </main>
    );
 diff --git a/src/app/SettingsApp.tsx b/src/app/SettingsApp.tsx
@@ -1213,19 +1286,23 @@ index 734463e..c12ba30 100644
            {message.status === "stopped" && <small>已停止</small>}
            {message.status === "error" && <small>生成失败</small>}
 diff --git a/src/components/PetSprite.tsx b/src/components/PetSprite.tsx
-index 64a5d10..42bf0bc 100644
+index 64a5d10..2c54509 100644
 --- a/src/components/PetSprite.tsx
 +++ b/src/components/PetSprite.tsx
-@@ -1,20 +1,16 @@
+@@ -1,58 +1,56 @@
 -import { useEffect, useMemo, useState } from "react";
 -import { ANIMATION_CONFIG, type VisualState } from "../pet/types";
-+import { useEffect, useState } from "react";
++import { useEffect } from "react";
++import { displayState, motion, type Cursor } from "../pet/motion";
 +import type { VisualState } from "../pet/types";
-+import { playFrames } from "../pet/playFrames";
 +import type { PetSkin } from "../settings/schema";
 
 -const frameModules = import.meta.glob<string>("../assets/pet/*/*.png", {
-+const frameModules = import.meta.glob<string>(["../assets/pet/*/*.png", "../assets/pet-skins/*/*/*.png"], {
++const frameModules = import.meta.glob<string>([
++  "../assets/pet/*/*.png",
++  "../assets/pet-skins/*/*/*.png",
++  "../assets/pet-motion/*/*/*.png",
++], {
    eager: true,
 -  query: "?url",
 +  query: "?url&no-inline",
@@ -1237,25 +1314,30 @@ index 64a5d10..42bf0bc 100644
 -    .filter(([path]) => path.includes(`/pet/${state}/`))
 -    .sort(([left], [right]) => left.localeCompare(right))
 -    .map(([, url]) => url);
--}
--
++function frameURL(file: string) {
++  const src = frameModules[`../assets/${file}`];
++  if (!src) throw new Error(`缺少桌宠动画帧 ${file}`);
++  return src;
+ }
+
  type Props = {
-   state: VisualState;
+-  state: VisualState;
+-  direction: "left" | "right";
+-  fpsMultiplier?: number;
+-  onComplete: (state: VisualState) => void;
++  cursor: Cursor;
 +  skin: PetSkin;
-   direction: "left" | "right";
-   fpsMultiplier?: number;
-@@ -22,37 +18,27 @@ type Props = {
++  target: VisualState;
  };
 
 -export function PetSprite({ state, direction, fpsMultiplier = 1, onComplete }: Props) {
 -  const frames = useMemo(() => framesFor(state), [state]);
-+export function PetSprite({ state, skin, direction, fpsMultiplier = 1, onComplete }: Props) {
-   const [frame, setFrame] = useState(0);
-+  const folder = skin === "illustrated" ? "pet" : `pet-skins/${skin}`;
-+  const path = `../assets/${folder}/${state}/0${frame}.png`;
-+  const src = frameModules[path];
-
--  useEffect(() => {
+-  const [frame, setFrame] = useState(0);
+-
++export function PetSprite({ cursor, skin, target }: Props) {
++  const clip = motion[skin][cursor.clip];
++  const frame = clip.frames[cursor.index];
+   useEffect(() => {
 -    setFrame(0);
 -    const config = ANIMATION_CONFIG[state];
 -    const startedAt = performance.now();
@@ -1276,25 +1358,31 @@ index 64a5d10..42bf0bc 100644
 -    }, 1_000 / Math.max(1, config.fps * fpsMultiplier));
 -    return () => window.clearInterval(interval);
 -  }, [fpsMultiplier, frames.length, onComplete, state]);
-+  // Every style has the same eight poses. Changing only the source keeps the frame and deadline.
-+  useEffect(
-+    () => playFrames(state, 8, fpsMultiplier, setFrame, onComplete),
-+    [fpsMultiplier, onComplete, state],
-+  );
++    // Keep only this clip warm. Loading every skin at once would decode
++    // hundreds of transparent 512px images in a desktop companion.
++    const images = clip.frames.map(({ file }) => {
++      const image = new Image();
++      image.src = frameURL(file);
++      return image;
++    });
++    return () => { images.length = 0; };
++  }, [clip]);
 
-+  if (!src) throw new Error(`缺少桌宠动画帧 ${path}`);
    return (
      <img
        className="pet-sprite"
 -      src={frames[frame] ?? frames[0]}
 +      data-skin={skin}
-+      data-state={state}
-+      data-frame={frame}
-+      src={src}
++      data-state={displayState(cursor.clip)}
++      data-target={target}
++      data-clip={cursor.clip}
++      data-frame={cursor.index}
++      data-phase={frame.phase}
++      data-direction={clip.direction}
++      src={frameURL(frame.file)}
        alt=""
        draggable={false}
 -      style={{ transform: direction === "left" ? "scaleX(-1)" : undefined }}
-+      style={{ transform: state === "walking" && direction === "left" ? "scaleX(-1)" : undefined }}
      />
    );
 diff --git a/src/components/SettingsForm.tsx b/src/components/SettingsForm.tsx
@@ -1369,10 +1457,21 @@ index 6fe7389..3a97d32 100644
    if (result.succeeded === 0) return `投喂失败：${result.errors[0]?.message ?? "文件没有移动"}`;
    return `成功吃掉 ${result.succeeded} 个，${result.failed} 个失败`;
 diff --git a/src/pet/idleScheduler.ts b/src/pet/idleScheduler.ts
-index 2faebc2..367e653 100644
+index 2faebc2..76df5d3 100644
 --- a/src/pet/idleScheduler.ts
 +++ b/src/pet/idleScheduler.ts
-@@ -14,5 +14,8 @@ export class IdleScheduler {
+@@ -7,17 +7,27 @@ export type Clock = {
+
+ export class IdleScheduler {
++  private generation = 0;
++  private deadline = 0;
++  private remaining?: number;
+   private timer?: ReturnType<typeof setTimeout>;
+
+   constructor(
+-    private readonly clock: Clock = window,
++    private readonly clock: Clock = globalThis,
+     private readonly random: () => number = Math.random,
    ) {}
 
 -  schedule(config: AppSettings["idleScheduler"], callback: (random: number) => void): void {
@@ -1380,168 +1479,591 @@ index 2faebc2..367e653 100644
 +    config: Pick<AppSettings["idleScheduler"], "enabled" | "minDelayMs" | "maxDelayMs">,
 +    callback: (random: number) => void,
 +  ): void {
++    const resume = this.remaining;
      this.cancel();
      if (!config.enabled) return;
+     const span = Math.max(0, config.maxDelayMs - config.minDelayMs);
+-    const delay = config.minDelayMs + this.random() * span;
++    const delay = resume ?? config.minDelayMs + this.random() * span;
++    this.deadline = performance.now() + delay;
++    const generation = this.generation;
+     this.timer = this.clock.setTimeout(() => {
++      if (generation !== this.generation) return;
+       this.timer = undefined;
+       callback(this.random());
+@@ -25,5 +35,16 @@ export class IdleScheduler {
+   }
+
++  // On a small screen, turns may be closer together than minDelayMs.
++  // Resume the same walk's budget after a turn so it can still end.
++  pause(): void {
++    if (this.timer === undefined) return;
++    const remaining = Math.max(0, this.deadline - performance.now());
++    this.cancel();
++    this.remaining = remaining;
++  }
++
+   cancel(): void {
++    this.generation++;
++    this.remaining = undefined;
+     if (this.timer !== undefined) this.clock.clearTimeout(this.timer);
+     this.timer = undefined;
+diff --git a/src/pet/motion.ts b/src/pet/motion.ts
+new file mode 100644
+index 0000000..0f1feb9
+--- /dev/null
++++ b/src/pet/motion.ts
+@@ -0,0 +1,94 @@
++import manifest from "../assets/pet-motion/manifest.json";
++import type { PetSkin } from "../settings/schema";
++import type { Direction, PetMachineState, VisualState } from "./types";
++
++export type Pose = "sit" | "sleep" | "stand" | Direction;
++export type ClipId = VisualState | "walkingLeft"
++  | "sitStand" | "standSit" | "standLeft" | "leftStand"
++  | "standRight" | "rightStand" | "sitSleep" | "sleepSit";
++
++export type Frame = {
++  file: string;
++  phase: string;
++  anchor: number[];
++  /** Forward distance to the next support sample in 512px source coordinates. */
++  dx: number;
++};
++
++export type Clip = {
++  from: Pose;
++  to: Pose;
++  direction: Direction | "front";
++  fps: number;
++  durationMs: number;
++  frames: Frame[];
++};
++
++export type Clips = Record<ClipId, Clip>;
++export const motion = manifest.skins as Record<PetSkin, Clips>;
++export type Cursor = { clip: ClipId; index: number };
++
++export function destination({ visual, direction }: PetMachineState): ClipId {
++  return visual === "walking" && direction === "left" ? "walkingLeft" : visual;
++}
++
++export function isWalk(clip: ClipId) {
++  return clip === "walking" || clip === "walkingLeft";
++}
++
++export function displayState(clip: ClipId): VisualState | "transition" {
++  if (clip === "walkingLeft") return "walking";
++  if (clip === "walking" || clip === "sitting" || clip === "sleeping"
++    || clip === "happy" || clip === "petting" || clip === "hissing") return clip;
++  return "transition";
++}
++
++// The only branching poses are sitting and front-standing. Decide just one
++// edge at a time so no queued route can outlive a click, turn or settings save.
++function nextClip(pose: Pose, target: ClipId, clips: Clips): ClipId {
++  const goal = clips[target].from;
++  if (goal === pose) return target;
++  switch (pose) {
++    case "sleep": return "sleepSit";
++    case "sit": return goal === "sleep" ? "sitSleep" : "sitStand";
++    case "left": return "leftStand";
++    case "right": return "rightStand";
++    case "stand":
++      if (goal === "left") return "standLeft";
++      if (goal === "right") return "standRight";
++      return "standSit";
++  }
++}
++
++export function redirect(cursor: Cursor, target: ClipId, clips: Clips): Cursor {
++  if (cursor.clip === target) return cursor;
++  const { from, to, frames } = clips[cursor.clip];
++  const current = frames[cursor.index];
++  if (from !== to) {
++    // Reverse an interrupted move at the very same drawing, even halfway
++    // through sitting down. If the reverse is separately drawn, finish
++    // the current edge before selecting a fresh route at its endpoint.
++    if (nextClip(from, target, clips) === cursor.clip) return cursor;
++    const reverse = nextClip(to, target, clips);
++    const index = clips[reverse].frames.findIndex(({ file }) => file === current.file);
++    if (clips[reverse].to !== from || index < 0) return cursor;
++    return { clip: reverse, index };
++  }
++  if (isWalk(cursor.clip) && current.phase !== "plant") return cursor;
++  return { clip: nextClip(to, target, clips), index: 0 };
++}
++
++export function nextFrame(cursor: Cursor, target: ClipId, clips: Clips): Cursor {
++  const { frames, from, to } = clips[cursor.clip];
++  const index = cursor.index + 1;
++  if (index < frames.length || isWalk(cursor.clip)) {
++    const next = { clip: cursor.clip, index: index % frames.length };
++    return isWalk(cursor.clip) ? redirect(next, target, clips) : next;
++  }
++  const clip = nextClip(to, target, clips);
++  // Adjacent transition clips share the actual endpoint PNG. Give it one
++  // exposure rather than a second pause between stopping and sitting.
++  const shared = from !== to && clips[clip].from !== clips[clip].to &&
++    frames.at(-1)!.file === clips[clip].frames[0].file;
++  return { clip, index: shared ? 1 : 0 };
++}
 diff --git a/src/pet/movementController.ts b/src/pet/movementController.ts
-index b89b8a0..3e63192 100644
+index b89b8a0..b35d8e4 100644
 --- a/src/pet/movementController.ts
 +++ b/src/pet/movementController.ts
-@@ -1,8 +1,11 @@
+@@ -1,60 +1,80 @@
 -import { LogicalPosition, availableMonitors, getCurrentWindow } from "@tauri-apps/api/window";
+-import type { AppSettings } from "../settings/schema";
 +import { PhysicalPosition, availableMonitors, getCurrentWindow } from "@tauri-apps/api/window";
- import type { AppSettings } from "../settings/schema";
++import type { Clip } from "./motion";
++import type { Direction } from "./types";
 
- export function startWalking(
-   direction: "left" | "right",
+-export function startWalking(
+-  direction: "left" | "right",
 -  settings: AppSettings,
-+  settings: {
-+    movement: Pick<AppSettings["movement"], "minSpeed" | "maxSpeed">;
-+    pet: Pick<AppSettings["pet"], "scale">;
-+  },
-   onDirection: (direction: "left" | "right") => void,
- ): () => void {
-@@ -13,4 +16,5 @@ export function startWalking(
-     Math.random() * Math.max(0, settings.movement.maxSpeed - settings.movement.minSpeed);
-   let last = performance.now();
-+  let fraction = 0;
-   const appWindow = getCurrentWindow();
+-  onDirection: (direction: "left" | "right") => void,
+-): () => void {
+-  let active = true;
+-  let currentDirection = direction;
+-  const speed =
+-    settings.movement.minSpeed +
+-    Math.random() * Math.max(0, settings.movement.maxSpeed - settings.movement.minSpeed);
+-  let last = performance.now();
+-  const appWindow = getCurrentWindow();
++export type Stride = {
++  direction: Direction;
++  distance: number;
++  /** Reserve room through the next valid stop so the dog never walks into a wall. */
++  forward: number;
++  backward: number;
++  canStop: boolean;
++};
 
-@@ -25,4 +29,6 @@ export function startWalking(
+-  const tick = async (now: number) => {
+-    if (!active) return;
+-    const elapsed = Math.min(0.1, (now - last) / 1_000);
+-    last = now;
++function toPlant(frames: Clip["frames"], index: number) {
++  let dx = 0;
++  for (let i = 0; i < frames.length; i++) {
++    const frame = frames[(index + i) % frames.length];
++    if (i && frame.phase === "plant") break;
++    dx += frame.dx;
++  }
++  return dx;
++}
++
++export function planStride(clip: Clip, opposite: Clip, index: number, scale: number): Stride {
++  if (clip.direction === "front") throw new Error("步行动作缺少朝向");
++  const unit = 256 * scale / 512;
++  const frame = clip.frames[index];
++  return {
++    direction: clip.direction,
++    distance: frame.dx * unit,
++    forward: toPlant(clip.frames, index) * unit,
++    backward: toPlant(opposite.frames, 0) * unit,
++    canStop: frame.phase === "plant",
++  };
++}
++
++export class MovementController {
++  private remainder = 0;
++
++  // The player requests one displacement per new drawing. There is no second
++  // RAF loop that could drift past a planted foot or keep going during a turn.
++  async step(stride: Stride, active: () => boolean) {
+     try {
+-      const [position, scaleFactor, monitors] = await Promise.all([
++      const appWindow = getCurrentWindow();
++      const [position, size, scale, monitors] = await Promise.all([
+         appWindow.outerPosition(),
++        appWindow.outerSize(),
+         appWindow.scaleFactor(),
          availableMonitors(),
        ]);
-+      // A press or drag can stop the walk while the native queries are in flight.
-+      if (!active) return;
-       const monitor =
-         monitors.find((item) => {
-@@ -37,20 +43,25 @@ export function startWalking(
-         }) ?? monitors[0];
-       if (monitor) {
+-      const monitor =
+-        monitors.find((item) => {
+-          const left = item.position.x;
+-          const top = item.position.y;
+-          return (
+-            position.x >= left &&
+-            position.x < left + item.size.width &&
+-            position.y >= top &&
+-            position.y < top + item.size.height
+-          );
+-        }) ?? monitors[0];
+-      if (monitor) {
 -        const minX = monitor.workArea.position.x / scaleFactor;
 -        const maxX =
 -          (monitor.workArea.position.x + monitor.workArea.size.width) / scaleFactor -
 -          256 * settings.pet.scale;
 -        let x = position.x / scaleFactor + (currentDirection === "right" ? 1 : -1) * speed * elapsed;
 -        if (x <= minX || x >= maxX) {
-+        const minX = monitor.workArea.position.x;
-+        const maxX = Math.max(minX, minX + monitor.workArea.size.width -
-+          Math.round(256 * settings.pet.scale * scaleFactor));
-+        // Native positions are integral. Carry the remainder across frames so
-+        // low speeds still move at 120/144 Hz and do not jitter at an edge.
-+        const delta = fraction + (currentDirection === "right" ? 1 : -1) * speed * elapsed * scaleFactor;
-+        const pixels = Math.trunc(delta);
-+        fraction = delta - pixels;
-+        const x = Math.min(maxX, Math.max(minX, position.x + pixels));
-+        if (maxX > minX && ((x === minX && currentDirection === "left") ||
-+            (x === maxX && currentDirection === "right"))) {
-           currentDirection = currentDirection === "right" ? "left" : "right";
-+          fraction = 0;
-           onDirection(currentDirection);
+-          currentDirection = currentDirection === "right" ? "left" : "right";
+-          onDirection(currentDirection);
 -          x = Math.min(maxX, Math.max(minX, x));
-         }
+-        }
 -        await appWindow.setPosition(new LogicalPosition(x, position.y / scaleFactor));
-+        if (x !== position.x) await appWindow.setPosition(new PhysicalPosition(x, position.y));
++      if (!active()) return;
++      const cx = position.x + size.width / 2;
++      const cy = position.y + size.height / 2;
++      const monitor = monitors.find(({ position: p, size: s }) =>
++        cx >= p.x && cx < p.x + s.width && cy >= p.y && cy < p.y + s.height,
++      ) ?? monitors[0];
++      if (!monitor) return;
++      const work = monitor.workArea;
++      const minX = work.position.x;
++      const maxX = Math.max(minX, minX + work.size.width - size.width);
++      const right = stride.direction === "right";
++      const ahead = right ? maxX - position.x : position.x - minX;
++      const behind = right ? position.x - minX : maxX - position.x;
++      if (stride.canStop && ahead < Math.ceil(stride.forward * scale)) {
++        this.remainder = 0;
++        // Neither direction has room for a full step on a narrow work area.
++        if (behind < Math.ceil(stride.backward * scale)) return "sit";
++        return right ? "left" : "right";
        }
++      // Keep subpixel motion at non-integral display DPI and pet sizes.
++      const distance = this.remainder + (right ? 1 : -1) * stride.distance * scale;
++      const pixels = Math.round(distance);
++      const x = Math.min(maxX, Math.max(minX, position.x + pixels));
++      if (x !== position.x) await appWindow.setPosition(new PhysicalPosition(x, position.y));
++      if (active()) this.remainder = x === position.x + pixels ? distance - pixels : 0;
      } catch {
-       // Browser preview and transient monitor changes simply pause one frame.
+-      // Browser preview and transient monitor changes simply pause one frame.
++      // A temporary monitor change or browser preview can have no window.
      }
 -    requestAnimationFrame(tick);
-+    if (active) requestAnimationFrame(tick);
-   };
-   requestAnimationFrame(tick);
+-  };
+-  requestAnimationFrame(tick);
+-  return () => {
+-    active = false;
+-  };
++  }
+ }
 diff --git a/src/pet/petMachine.ts b/src/pet/petMachine.ts
-index 1f30d3e..0b7f673 100644
+index 1f30d3e..c05d05a 100644
 --- a/src/pet/petMachine.ts
 +++ b/src/pet/petMachine.ts
-@@ -46,4 +46,11 @@ export function reducePet(
-       return { ...state, visual, direction: visual === "walking" && Math.random() < 0.5 ? "left" : "right" };
+@@ -36,16 +36,31 @@ export function reducePet(
+   event: PetEvent,
+   settings: AppSettings,
++  approaching = false,
+ ): PetMachineState {
++  // A gesture that has not started yet can still be replaced on the way to sitting.
++  const interacting = isBusy(state) && !approaching;
+   switch (event.type) {
+     case "IDLE_TIMEOUT": {
+-      if (state.mode || isBusy(state) || !settings.idleScheduler.enabled) return state;
++      if (state.mode || approaching || isBusy(state) || !settings.idleScheduler.enabled) return state;
+       const current = IDLE_STATES.includes(state.visual as IdleState)
+         ? (state.visual as IdleState)
+         : "sitting";
+       const visual = chooseIdleState(current, event.random ?? Math.random(), settings.idleScheduler);
+-      return { ...state, visual, direction: visual === "walking" && Math.random() < 0.5 ? "left" : "right" };
++      return { ...state, visual, direction: visual === "walking" ? event.direction ?? state.direction : state.direction };
      }
++    case "WALK_BOUNDARY":
++      if (state.mode || state.visual !== "walking") return state;
++      return event.direction
++        ? { ...state, direction: event.direction }
++        : { ...state, visual: "sitting" };
 +    case "IDLE_DISABLED":
 +      return state.visual === "walking" || state.visual === "sleeping"
 +        ? { ...state, visual: "sitting" }
 +        : state;
 +    case "LONG_PRESS":
 +      // The chat-only build has no file-feeding interaction to trigger happy.
-+      return state.mode || isBusy(state) ? state : { ...state, visual: "happy" };
++      return state.mode || interacting ? state : { ...state, visual: "happy" };
      case "LEFT_CLICK":
-       if (state.mode || isBusy(state)) return state;
-@@ -53,5 +60,6 @@ export function reducePet(
+-      if (state.mode || isBusy(state)) return state;
++      if (state.mode || interacting) return state;
+       return {
+         ...state,
+@@ -53,5 +68,6 @@ export function reducePet(
        };
      case "PET_DRAG_START":
 -      return isBusy(state) ? state : { ...state, visual: "sitting", mode: "dragging_pet" };
 +      // Native dragging must not forget a chat window that is still visible.
-+      return state.mode || isBusy(state) ? state : { ...state, visual: "sitting", mode: "dragging_pet" };
++      return state.mode ? state : { ...state, mode: "dragging_pet" };
      case "PET_DRAG_END":
        return state.mode === "dragging_pet" ? { ...state, mode: null } : state;
+@@ -65,11 +81,13 @@ export function reducePet(
+       return { ...state, visual: "sitting", mode: null };
+     case "RIGHT_CLICK":
+-      return isBusy(state)
+-        ? { ...state, pendingChat: true }
++      if (state.mode === "dragging_pet") return state;
++      return interacting
++        ? (state.pendingChat ? state : { ...state, pendingChat: true })
+         : { ...state, visual: "sitting", mode: state.mode === "chat_open" ? null : "chat_open" };
+     case "CHAT_CLOSE":
++      if (state.mode !== "chat_open") return state;
+       return { ...state, visual: "sitting", mode: null, pendingChat: false };
+     case "ANIMATION_COMPLETE":
+-      if (state.visual !== event.state || !isBusy(state)) return state;
++      if (state.visual !== event.state || !interacting) return state;
+       return {
+         ...state,
 diff --git a/src/pet/playFrames.ts b/src/pet/playFrames.ts
 new file mode 100644
-index 0000000..310fb16
+index 0000000..a13334c
 --- /dev/null
 +++ b/src/pet/playFrames.ts
-@@ -0,0 +1,35 @@
-+import { ANIMATION_CONFIG, type VisualState } from "./types";
+@@ -0,0 +1,212 @@
++import type { AppSettings, PetSkin } from "../settings/schema";
++import { IdleScheduler } from "./idleScheduler";
++import { destination, isWalk, motion, nextFrame, redirect, type Cursor } from "./motion";
++import { MovementController, planStride } from "./movementController";
++import { INITIAL_PET_STATE, reducePet } from "./petMachine";
++import { IDLE_STATES, type PetEvent, type PetMachineState } from "./types";
 +
-+// Keep timer side effects outside React state updaters, which may run twice.
-+export function playFrames(
-+  state: VisualState,
-+  frameCount: number,
-+  fpsMultiplier: number,
-+  show: (frame: number) => void,
-+  onComplete: (finished: VisualState) => void,
-+) {
-+  const { fps, loop, durationMs, restMs = 0 } = ANIMATION_CONFIG[state];
-+  const rate = Math.max(1, fps * fpsMultiplier);
-+  let frame = 0;
-+  let timer: ReturnType<typeof setTimeout>;
-+  const advance = () => {
-+    if (frame === frameCount && !loop) {
-+      onComplete(state);
-+      return;
++type Snapshot = {
++  machine: PetMachineState;
++  skin: PetSkin;
++  cursor: Cursor;
++  grabbed: boolean;
++};
++
++const happyDuration = 2_000;
++
++function duration(snapshot: Snapshot, settings: AppSettings, pace: number) {
++  const { cursor, skin, machine } = snapshot;
++  const clip = motion[skin][cursor.clip];
++  const multiplier = Math.max(0.25, Math.min(3, Number(settings.appearance.animationFpsMultiplier) || 1));
++  const prompted = machine.mode === "chat_open" || !settings.idleScheduler.enabled ||
++    !IDLE_STATES.some((state) => state === machine.visual);
++  if (isWalk(cursor.clip)) {
++    // Legacy speed preferences were 35–75 logical px/s with an unrelated
++    // animation clock. Map them to 8–10 fps. The measured stride, size and
++    // monitor DPI now determine distance. Finish a requested stop promptly.
++    const { minSpeed, maxSpeed } = settings.movement;
++    const speed = minSpeed + pace * Math.max(0, maxSpeed - minSpeed);
++    const cadence = (8 + ((Number(speed) || 35) - 35) / 20) * multiplier;
++    return 1_000 / (destination(machine) === cursor.clip
++      ? Math.max(6, Math.min(clip.fps, cadence)) : clip.fps * (prompted ? 1.5 : 1));
++  }
++  let ms = clip.durationMs / clip.frames.length;
++  if (cursor.index === clip.frames.length - 1) {
++    if (cursor.clip === "sitting") ms += 3_200;
++    if (cursor.clip === "sleeping") ms += 650;
++  }
++  return ms / multiplier / (prompted && clip.from !== clip.to ? 1.5 : 1);
++}
++
++// One clock owns both the visible pose and native movement. Each wake-up
++// has a generation, including across the asynchronous window queries.
++export class PetPlayer {
++  private snapshot: Snapshot;
++  private timer?: ReturnType<typeof setTimeout>;
++  private generation = 0;
++  private started = 0;
++  private elapsed = 0;
++  private happyElapsed = 0;
++  private pace = 0.5;
++  private finishStride = false;
++  private enabled = false;
++  private readonly subscribers = new Set<() => void>();
++
++  constructor(
++    private settings: AppSettings,
++    private readonly movement: Pick<MovementController, "step"> = new MovementController(),
++    private readonly idle = new IdleScheduler(),
++  ) {
++    this.snapshot = {
++      machine: INITIAL_PET_STATE,
++      skin: settings.appearance.skin,
++      cursor: { clip: "sitting", index: 0 },
++      grabbed: false,
++    };
++  }
++
++  read = () => this.snapshot;
++
++  subscribe = (listener: () => void) => {
++    this.subscribers.add(listener);
++    return () => { this.subscribers.delete(listener); };
++  };
++
++  start = () => {
++    this.enabled = true;
++    this.schedule();
++    return () => {
++      this.enabled = false;
++      this.freeze();
++      this.idle.cancel();
++    };
++  };
++
++  configure(settings: AppSettings) {
++    const old = this.settings;
++    if (old === settings) return;
++    const { skin, cursor } = this.snapshot;
++    const before = old.idleScheduler;
++    const after = settings.idleScheduler;
++    if (before.enabled !== after.enabled || before.minDelayMs !== after.minDelayMs ||
++        before.maxDelayMs !== after.maxDelayMs) this.idle.cancel();
++    const newSkin = settings.appearance.skin;
++    if (skin !== newSkin || before.enabled !== after.enabled || old.pet.scale !== settings.pet.scale ||
++        old.appearance.animationFpsMultiplier !== settings.appearance.animationFpsMultiplier ||
++        old.movement.minSpeed !== settings.movement.minSpeed ||
++        old.movement.maxSpeed !== settings.movement.maxSpeed) {
++      this.freeze();
++      // Map normalized time within the active clip, including the fraction
++      // already spent on this frame. Changing a skin never starts a new walk.
++      const fraction = Math.min(0.999999, this.elapsed / duration(this.snapshot, old, this.pace));
++      const oldLength = motion[skin][cursor.clip].frames.length;
++      const length = motion[newSkin][cursor.clip].frames.length;
++      const position = oldLength === length ? cursor.index + fraction :
++        (cursor.index + fraction) / oldLength * length;
++      const index = Math.floor(position);
++      this.snapshot = { ...this.snapshot, skin: newSkin, cursor: { clip: cursor.clip, index } };
++      this.elapsed = (position - index) * duration(this.snapshot, settings, this.pace);
++      this.notify();
 +    }
-+    frame %= frameCount;
-+    show(frame++);
-+    // A blink is brief. Rest on the neutral last pose before tilting again.
-+    const hold = frame === frameCount ? restMs : 0;
-+    timer = setTimeout(advance, (1_000 + fps * hold) / rate);
++    this.settings = settings;
++    if (!after.enabled) this.dispatch({ type: "IDLE_DISABLED" });
++    this.schedule();
++  }
++
++  dispatch = (event: PetEvent) => {
++    const previous = this.snapshot;
++    const { cursor, skin } = previous;
++    if (previous.grabbed && !["PET_DRAG_END", "IDLE_DISABLED", "CHAT_CLOSE"].includes(event.type)) return;
++    const grabbed = event.type === "PET_DRAG_START" ||
++      (event.type !== "PET_DRAG_END" && previous.grabbed);
++    const machine = reducePet(previous.machine, event, this.settings,
++      cursor.clip !== destination(previous.machine));
++    if (machine === previous.machine && grabbed === previous.grabbed) return;
++    if (machine.visual !== previous.machine.visual || event.type === "IDLE_TIMEOUT") this.idle.cancel();
++    // An automatic change of activity completes the stride. Manual input
++    // stops the window immediately, even if chat closes before the next plant.
++    if (event.type === "IDLE_TIMEOUT" && machine !== previous.machine) {
++      this.finishStride = isWalk(cursor.clip);
++    } else if (event.type !== "PET_DRAG_END") {
++      this.finishStride = false;
++    }
++    this.freeze();
++    const next = grabbed ? cursor : redirect(cursor, destination(machine), motion[skin]);
++    this.commit({ machine, cursor: next, skin, grabbed });
 +  };
-+  advance();
-+  const deadline = durationMs && setTimeout(() => {
-+    clearTimeout(timer);
-+    onComplete(state);
-+  }, durationMs);
-+  return () => {
-+    clearTimeout(timer);
-+    if (deadline) clearTimeout(deadline);
-+  };
++
++  private commit(next: Snapshot) {
++    const { cursor } = this.snapshot;
++    if (next.cursor !== cursor) this.elapsed = 0;
++    if (next.cursor.clip !== cursor.clip) {
++      this.happyElapsed = 0;
++      if (isWalk(next.cursor.clip)) this.pace = Math.random();
++    }
++    this.snapshot = next;
++    this.notify();
++    this.schedule();
++  }
++
++  private notify() {
++    this.subscribers.forEach((listener) => listener());
++  }
++
++  private freeze() {
++    this.generation++;
++    if (this.timer === undefined) return;
++    clearTimeout(this.timer);
++    this.timer = undefined;
++    const time = Math.max(0, performance.now() - this.started);
++    this.elapsed += time;
++    if (this.snapshot.cursor.clip === "happy") this.happyElapsed += time;
++  }
++
++  private schedule() {
++    const { machine, cursor, grabbed } = this.snapshot;
++    if (!this.enabled) return;
++    if ((machine.mode && machine.mode !== "dragging_pet") ||
++        !IDLE_STATES.some((state) => state === machine.visual)) {
++      this.idle.cancel();
++    } else if (grabbed || cursor.clip !== destination(machine)) {
++      this.idle.pause();
++    } else if (!this.idle.active && this.settings.idleScheduler.enabled) {
++      this.idle.schedule(this.settings.idleScheduler, (random) =>
++        this.dispatch({ type: "IDLE_TIMEOUT", random, direction: Math.random() < 0.5 ? "left" : "right" }));
++    }
++    if (grabbed || this.timer !== undefined) return;
++    let delay = duration(this.snapshot, this.settings, this.pace) - this.elapsed;
++    if (cursor.clip === "happy") delay = Math.min(delay, happyDuration - this.happyElapsed);
++    const generation = this.generation;
++    this.started = performance.now();
++    this.timer = setTimeout(() => void this.advance(generation), Math.max(0, Math.round(delay)));
++  }
++
++  private async advance(generation: number) {
++    const active = () => generation === this.generation;
++    if (!active()) return;
++    const { cursor, skin, machine } = this.snapshot;
++    const clips = motion[skin];
++    const clip = clips[cursor.clip];
++    if (isWalk(cursor.clip) && !machine.mode && this.settings.idleScheduler.enabled &&
++        (machine.visual === "walking" || this.finishStride)) {
++      const opposite = cursor.clip === "walking" ? clips.walkingLeft : clips.walking;
++      const stride = planStride(clip, opposite, cursor.index, this.settings.pet.scale);
++      const result = await this.movement.step(stride, active);
++      if (!active()) return;
++      if (result && machine.visual === "walking") {
++        this.dispatch({ type: "WALK_BOUNDARY", direction: result === "sit" ? null : result });
++        return;
++      }
++    }
++
++    this.freeze();
++    const finished = cursor.clip === "happy" ? this.happyElapsed >= happyDuration - 0.5 :
++      (cursor.clip === "petting" || cursor.clip === "hissing") && cursor.index === clip.frames.length - 1;
++    const goal = finished
++      ? reducePet(machine, { type: "ANIMATION_COMPLETE", state: machine.visual }, this.settings)
++      : machine;
++    this.commit({ ...this.snapshot, machine: goal,
++      cursor: finished ? redirect(cursor, destination(goal), clips) :
++        nextFrame(cursor, destination(goal), clips) });
++  }
 +}
 diff --git a/src/pet/types.ts b/src/pet/types.ts
-index 39bb58e..bd17b6c 100644
+index 39bb58e..f7c6cd2 100644
 --- a/src/pet/types.ts
 +++ b/src/pet/types.ts
-@@ -10,5 +10,7 @@ export type SystemMode = "dragging_pet" | "file_drag_hover" | "chat_open" | "hid
+@@ -8,7 +8,12 @@ export type VisualState = (typeof VISUAL_STATES)[number];
+ export type SystemMode = "dragging_pet" | "file_drag_hover" | "chat_open" | "hidden" | null;
+
++export type Direction = "left" | "right";
++
  export type PetEvent =
-   | { type: "IDLE_TIMEOUT"; random?: number }
+-  | { type: "IDLE_TIMEOUT"; random?: number }
++  | { type: "IDLE_TIMEOUT"; random?: number; direction?: Direction }
++  | { type: "WALK_BOUNDARY"; direction: Direction | null }
 +  | { type: "IDLE_DISABLED" }
    | { type: "LEFT_CLICK"; random: number }
 +  | { type: "LONG_PRESS" }
    | { type: "PET_DRAG_START" }
    | { type: "PET_DRAG_END" }
-@@ -31,11 +33,11 @@ export type PetMachineState = {
- export const ANIMATION_CONFIG: Record<
-   VisualState,
+@@ -23,19 +28,8 @@ export type PetEvent =
+
+ export type PetMachineState = {
++  /** Semantic goal. The visible clip and its cursor live in the player. */
+   visual: VisualState;
+   mode: SystemMode;
+-  direction: "left" | "right";
++  direction: Direction;
+   pendingChat: boolean;
+ };
+-
+-export const ANIMATION_CONFIG: Record<
+-  VisualState,
 -  { fps: number; loop: boolean; durationMs?: number }
-+  { fps: number; loop: boolean; durationMs?: number; restMs?: number }
- > = {
+-> = {
 -  sitting: { fps: 8, loop: true },
-+  sitting: { fps: 8, loop: true, restMs: 3_200 },
-   walking: { fps: 12, loop: true },
+-  walking: { fps: 12, loop: true },
 -  sleeping: { fps: 6, loop: true },
 -  happy: { fps: 12, loop: true, durationMs: 2_000 },
 -  petting: { fps: 12, loop: false },
-+  sleeping: { fps: 3, loop: true, restMs: 650 },
-+  happy: { fps: 8, loop: true, durationMs: 2_000 },
-+  petting: { fps: 8, loop: false },
-   hissing: { fps: 12, loop: false },
- };
+-  hissing: { fps: 12, loop: false },
+-};
 diff --git a/src/settings/defaults.ts b/src/settings/defaults.ts
 index 4dde827..ca89b7a 100644
 --- a/src/settings/defaults.ts
@@ -1723,63 +2245,39 @@ index 0000000..7ee2fe9
 +});
 diff --git a/tests/dogAnimation.test.ts b/tests/dogAnimation.test.ts
 new file mode 100644
-index 0000000..ade87bb
+index 0000000..f49e9f1
 --- /dev/null
 +++ b/tests/dogAnimation.test.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,62 @@
 +import { afterEach, expect, it, vi } from "vitest";
-+import { playFrames } from "../src/pet/playFrames";
++import { PetPlayer } from "../src/pet/playFrames";
 +import { INITIAL_PET_STATE, reducePet } from "../src/pet/petMachine";
 +import { DEFAULT_SETTINGS, migrateSettings } from "../src/settings/defaults";
 +
 +afterEach(() => { vi.useRealTimers(); });
 +
-+it("reaches happy without files and defers chat until the two-second animation ends", () => {
-+  vi.useFakeTimers();
-+  const happy = reducePet(INITIAL_PET_STATE, { type: "LONG_PRESS" }, DEFAULT_SETTINGS);
-+  expect(happy.visual).toBe("happy");
-+  const queued = reducePet(happy, { type: "RIGHT_CLICK" }, DEFAULT_SETTINGS);
-+  expect(queued.pendingChat).toBe(true);
-+  expect(reducePet(queued, { type: "LONG_PRESS" }, DEFAULT_SETTINGS)).toBe(queued);
-+  const complete = vi.fn();
-+  const stop = playFrames(happy.visual, 8, 1.5, vi.fn(), complete);
-+  vi.advanceTimersByTime(1999);
-+  expect(complete).not.toHaveBeenCalled();
++it("reaches happy without files and defers chat until two active seconds elapse", () => {
++  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
++  const settings = structuredClone(DEFAULT_SETTINGS);
++  settings.appearance.animationFpsMultiplier = 1.5;
++  const player = new PetPlayer(settings);
++  const stop = player.start();
++  player.dispatch({ type: "LONG_PRESS" });
++  player.dispatch({ type: "RIGHT_CLICK" });
++  player.dispatch({ type: "RIGHT_CLICK" });
++  expect(player.read().machine).toMatchObject({ visual: "happy", pendingChat: true });
++  vi.advanceTimersByTime(760);
++  player.configure({ ...settings, appearance: { ...settings.appearance, skin: "pixel" } });
++  player.dispatch({ type: "PET_DRAG_START" });
++  vi.advanceTimersByTime(8_000);
++  player.dispatch({ type: "PET_DRAG_END" });
++  vi.advanceTimersByTime(1_239);
++  expect(player.read().machine.mode).toBeNull();
 +  vi.advanceTimersByTime(1);
-+  expect(complete).toHaveBeenCalledExactlyOnceWith("happy");
-+  const next = reducePet(queued, { type: "ANIMATION_COMPLETE", state: "happy" }, DEFAULT_SETTINGS);
-+  expect(next).toMatchObject({ mode: "chat_open", visual: "sitting", pendingChat: false });
-+  expect(reducePet(next, { type: "LONG_PRESS" }, DEFAULT_SETTINGS)).toBe(next);
++  expect(player.read().machine).toMatchObject({ mode: "chat_open", visual: "sitting", pendingChat: false });
 +  stop();
 +  expect(vi.getTimerCount()).toBe(0);
 +});
-+
-+it.each(["petting", "hissing"] as const)("%s shows all frames once, then completes once", (state) => {
-+  vi.useFakeTimers();
-+  const frames: number[] = [];
-+  const complete = vi.fn();
-+  playFrames(state, 8, 1, (frame) => frames.push(frame), complete);
-+  vi.advanceTimersByTime(2_000);
-+  expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-+  expect(complete).toHaveBeenCalledExactlyOnceWith(state);
-+  expect(vi.getTimerCount()).toBe(0);
-+});
-+
-+it.each([["walking", 12, 0], ["sitting", 8, 3_200], ["sleeping", 3, 650]] as const)(
-+  "%s pauses only at the end of each cycle and can be interrupted", (state, fps, restMs) => {
-+    vi.useFakeTimers();
-+    const frames: number[] = [];
-+    const complete = vi.fn();
-+    const stop = playFrames(state, 8, 1, (frame) => frames.push(frame), complete);
-+    vi.advanceTimersByTime(Math.floor(1_000 / fps) * 8 + restMs - 1);
-+    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-+    vi.advanceTimersByTime(1);
-+    expect(frames).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0]);
-+    stop();
-+    expect(vi.getTimerCount()).toBe(0);
-+    expect(complete).not.toHaveBeenCalled();
-+  },
-+);
 +
 +it.each(["happy", "petting", "hissing"] as const)(
 +  "debounces further presses and ignores stale completions during %s", (visual) => {
@@ -1815,64 +2313,389 @@ index 0000000..ade87bb
 +});
 diff --git a/tests/dogMovement.test.ts b/tests/dogMovement.test.ts
 new file mode 100644
-index 0000000..3b34af1
+index 0000000..c42d567
 --- /dev/null
 +++ b/tests/dogMovement.test.ts
-@@ -0,0 +1,55 @@
-+import { afterEach, expect, it, vi } from "vitest";
-+import { startWalking } from "../src/pet/movementController";
-+import { DEFAULT_SETTINGS } from "../src/settings/defaults";
+@@ -0,0 +1,69 @@
++import { beforeEach, expect, it, vi } from "vitest";
++import { MovementController, planStride } from "../src/pet/movementController";
++import { motion } from "../src/pet/motion";
 +
-+const desktop = vi.hoisted(() => ({ x: 0, y: 15 }));
++const desktop = vi.hoisted(() => ({ x: 0, y: 15, width: 256, dpi: 1 }));
 +vi.mock("@tauri-apps/api/window", () => ({
 +  getCurrentWindow: () => ({
 +    outerPosition: async () => ({ ...desktop }),
-+    scaleFactor: async () => 1,
++    outerSize: async () => ({ width: desktop.width, height: desktop.width }),
++    scaleFactor: async () => desktop.dpi,
 +    setPosition: async ({ x, y }: typeof desktop) => Object.assign(desktop, { x, y }),
 +  }),
 +  PhysicalPosition: class {
 +    constructor(public x: number, public y: number) {}
 +  },
 +  availableMonitors: async () => {
-+    const area = { position: { x: 0, y: 0 }, size: { width: 800, height: 600 } };
++    const area = { position: { x: 0, y: 0 }, size: { width: 800, height: 900 } };
 +    return [{ ...area, workArea: area }];
 +  },
 +}));
 +
-+afterEach(() => {
-+  vi.restoreAllMocks();
-+  vi.unstubAllGlobals();
++beforeEach(() => {
++  Object.assign(desktop, { x: 120, width: 256, dpi: 1 });
 +});
 +
-+function setup(x: number) {
-+  desktop.x = x;
-+  vi.spyOn(performance, "now").mockReturnValue(0);
-+  let tick: (now: number) => Promise<void>;
-+  vi.stubGlobal("requestAnimationFrame", (callback: typeof tick) => { tick = callback; });
-+  const turn = vi.fn();
-+  const stop = startWalking("right", {
-+    ...DEFAULT_SETTINGS,
-+    movement: { ...DEFAULT_SETTINGS.movement, minSpeed: 40, maxSpeed: 40 },
-+  }, turn);
-+  return { step: (now: number) => tick(now), turn, stop };
++const stride = { direction: "right" as const, distance: 11.25, forward: 80, backward: 80, canStop: true };
++
++it("carries fractions at high DPI and only reserves room for the current gait", async () => {
++  const movement = new MovementController();
++  desktop.dpi = 1.5;
++  desktop.width = 384;
++  for (let i = 0; i < 8; i++) await movement.step(stride, () => true);
++  expect(desktop.x).toBe(120 + 8 * stride.distance * desktop.dpi);
++  expect(desktop.y).toBe(15);
++  desktop.x = 400;
++  expect(await movement.step(stride, () => true)).toBe("left");
++  expect(desktop.x).toBe(400);
++  expect(await movement.step({ ...stride, direction: "left" }, () => true)).toBeUndefined();
++  expect(desktop.x).toBe(383);
++});
++
++it("stops at a support pose rather than spinning around in a narrow work area", async () => {
++  const movement = new MovementController();
++  desktop.width = 720;
++  desktop.x = 40;
++  expect(await movement.step(stride, () => true)).toBe("sit");
++  expect(desktop.x).toBe(40);
++});
++
++it("does not move after a drag interrupts an outstanding native query", async () => {
++  let active = true;
++  const pending = new MovementController().step(stride, () => active);
++  active = false;
++  expect(await pending).toBeUndefined();
++  expect(desktop.x).toBe(120);
++});
++
++it.each(Object.values(motion))("uses real support deltas for both directions", (clips) => {
++  for (const [clip, opposite] of [[clips.walking, clips.walkingLeft], [clips.walkingLeft, clips.walking]]) {
++    const unit = 1.25 / 2;
++    const stride = planStride(clip, opposite, 0, 1.25);
++    expect(stride.distance).toBeCloseTo(clip.frames[0].dx * unit);
++    expect(stride.forward).toBeCloseTo(clip.frames.reduce((sum, f) => sum + f.dx, 0) * unit);
++    expect(stride.backward).toBeCloseTo(opposite.frames.reduce((sum, f) => sum + f.dx, 0) * unit);
++    expect(stride.direction).toBe(clip.direction);
++    expect(stride.canStop).toBe(true);
++    expect(planStride(clip, opposite, 1, 1.25).canStop).toBe(false);
++  }
++});
+diff --git a/tests/idleScheduler.test.ts b/tests/idleScheduler.test.ts
+index c5dc505..ce4c168 100644
+--- a/tests/idleScheduler.test.ts
++++ b/tests/idleScheduler.test.ts
+@@ -23,2 +23,19 @@ it("maintains exactly one timer", () => {
+   expect(scheduler.active).toBe(false);
+ });
++
++it("discards a queued callback even if the old clock delivers it after cancel", () => {
++  const callbacks: (() => void)[] = [];
++  const clock: Clock = {
++    setTimeout: ((fn: () => void) => callbacks.push(fn)) as unknown as Clock["setTimeout"],
++    clearTimeout: () => undefined,
++  };
++  const scheduler = new IdleScheduler(clock);
++  const seen: number[] = [];
++  scheduler.schedule(DEFAULT_SETTINGS.idleScheduler, () => seen.push(1));
++  scheduler.pause();
++  scheduler.schedule(DEFAULT_SETTINGS.idleScheduler, () => seen.push(2));
++  callbacks[0]();
++  expect(scheduler.active).toBe(true);
++  callbacks[1]();
++  expect(seen).toEqual([2]);
++});
+diff --git a/tests/petMotion.test.ts b/tests/petMotion.test.ts
+new file mode 100644
+index 0000000..fde09f8
+--- /dev/null
++++ b/tests/petMotion.test.ts
+@@ -0,0 +1,281 @@
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import { IdleScheduler } from "../src/pet/idleScheduler";
++import { motion, type ClipId, type Cursor } from "../src/pet/motion";
++import { PetPlayer } from "../src/pet/playFrames";
++import type { Direction, IdleState } from "../src/pet/types";
++import { DEFAULT_SETTINGS } from "../src/settings/defaults";
++import { PET_SKINS, type PetSkin } from "../src/settings/schema";
++
++beforeEach(() => {
++  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
++});
++afterEach(() => {
++  vi.clearAllTimers();
++  vi.useRealTimers();
++});
++
++function setup(skin: PetSkin = "illustrated") {
++  const settings = structuredClone(DEFAULT_SETTINGS);
++  settings.appearance.skin = skin;
++  settings.idleScheduler.minDelayMs = settings.idleScheduler.maxDelayMs = 60_000;
++  const idle = new IdleScheduler();
++  const step = vi.fn<() => Promise<"left" | "right" | "sit" | undefined>>(async () => undefined);
++  const player = new PetPlayer(settings, { step }, idle);
++  const trace: ClipId[] = [];
++  const frames: Cursor[] = [];
++  player.subscribe(() => {
++    const { cursor } = player.read();
++    if (trace.at(-1) !== cursor.clip) trace.push(cursor.clip);
++    if (frames.at(-1) !== cursor) frames.push(cursor);
++  });
++  const stop = player.start();
++  const idleTo = (state: IdleState, direction: Direction = "right") => {
++    const current = player.read().machine.visual;
++    const random = state === "sleeping" || (current === "sleeping" && state === "walking") ? 0.999 : 0;
++    player.dispatch({ type: "IDLE_TIMEOUT", direction, random });
++    expect(player.read().machine.visual).toBe(state);
++  };
++  async function seek(clip: ClipId, index?: number) {
++    for (let n = 0; n < 100; n++) {
++      const c = player.read().cursor;
++      if (c.clip === clip && (index === undefined || c.index === index)) return;
++      await vi.advanceTimersToNextTimerAsync();
++    }
++    throw new Error(`Did not reach ${clip}[${index}] via ${trace.join(",")}`);
++  }
++  return { player, settings, stop, idle, step, idleTo, trace, frames, seek };
 +}
 +
-+it("carries fractions at 125 Hz and turns once at the work area boundary", async () => {
-+  const { step, turn, stop } = setup(540);
-+  for (let i = 1; i <= 25; i++) await step(8 * i);
-+  expect(turn).toHaveBeenCalledExactlyOnceWith("left");
-+  expect(desktop.x).toBe(541);
-+  expect(desktop.y).toBe(15);
++it.each(Object.keys(PET_SKINS) as PetSkin[])("connects walking, sleep and wake in %s", async (skin) => {
++  const { idleTo, trace, frames, seek, step, idle, stop } = setup(skin);
++  idleTo("walking", "left");
++  expect(idle.active).toBe(false);
++  await seek("walkingLeft", 2);
++  expect(idle.active).toBe(true);
++  idleTo("sleeping");
++  expect(idle.active).toBe(false);
++  await seek("sleeping");
++  expect(trace).toEqual(["sitStand", "standLeft", "walkingLeft", "leftStand", "standSit", "sitSleep", "sleeping"]);
++  expect(frames.filter((c) => c.clip === "walkingLeft").map((c) => c.index))
++    .toEqual(motion[skin].walkingLeft.frames.map((_, i) => i));
++  expect(step).toHaveBeenCalledTimes(motion[skin].walkingLeft.frames.length);
++  expect(idle.active).toBe(true);
++  idleTo("walking", "right");
++  await seek("walking");
++  expect(trace.slice(-4)).toEqual(["sleepSit", "sitStand", "standRight", "walking"]);
++  idleTo("sitting");
++  await seek("sitting");
++  expect(trace.slice(-3)).toEqual(["rightStand", "standSit", "sitting"]);
++  idleTo("sleeping");
++  await seek("sleeping");
++  idleTo("sitting");
++  await seek("sitting");
++  expect(trace.slice(-4)).toEqual(["sitSleep", "sleeping", "sleepSit", "sitting"]);
++  stop();
++  expect(vi.getTimerCount()).toBe(0);
++});
++
++it("uses the boundary decision for both the visible turn and the next stop", async () => {
++  const { player, idleTo, trace, seek, step, settings, idle, stop } = setup();
++  idleTo("walking");
++  await seek("walking");
++  step.mockResolvedValueOnce("left");
++  await seek("rightStand");
++  expect(idle.active).toBe(false);
++  expect(player.read().machine.direction).toBe("left");
++  await seek("standLeft");
++  player.configure({ ...settings, appearance: { ...settings.appearance, skin: "pixel" } });
++  await seek("walkingLeft");
++  expect(trace.slice(-4)).toEqual(["walking", "rightStand", "standLeft", "walkingLeft"]);
++  expect(step).toHaveBeenCalledOnce();
++  expect(idle.active).toBe(true);
++  idleTo("sitting");
++  await seek("sitting");
++  expect(trace.slice(-3)).toEqual(["leftStand", "standSit", "sitting"]);
 +  stop();
 +});
 +
-+it("does not move the window after a drag interrupts pending monitor queries", async () => {
-+  const { step, turn, stop } = setup(542);
-+  const pending = step(100);
++it("has no old target or delayed movement after a native query is interrupted", async () => {
++  const { player, idleTo, seek, step, trace, stop } = setup();
++  idleTo("walking");
++  await seek("walking");
++  let resolve!: (turn: "left") => void;
++  step.mockImplementationOnce(() => new Promise((finish) => { resolve = finish; }));
++  await vi.advanceTimersByTimeAsync(200);
++  player.dispatch({ type: "PET_DRAG_START" });
++  resolve("left");
++  await vi.advanceTimersByTimeAsync(1_500);
++  expect(player.read().cursor).toEqual({ clip: "walking", index: 0 });
++  player.dispatch({ type: "PET_DRAG_END" });
++  player.dispatch({ type: "LEFT_CLICK", random: 1 });
++  await seek("petting");
++  expect(trace.slice(-3)).toEqual(["rightStand", "standSit", "petting"]);
++  expect(step).toHaveBeenCalledOnce();
++  expect(player.read().machine.direction).toBe("right");
 +  stop();
-+  await pending;
-+  expect(turn).not.toHaveBeenCalled();
-+  expect(desktop.x).toBe(542);
++});
++
++it("allows a replacement gesture during wake-up and defers chat only during its playback", async () => {
++  const { player, idleTo, trace, seek, idle, stop } = setup();
++  idleTo("sleeping");
++  await seek("sleeping");
++  player.dispatch({ type: "LONG_PRESS" });
++  await seek("sleepSit", 2);
++  player.dispatch({ type: "LEFT_CLICK", random: 0 });
++  await seek("hissing");
++  player.dispatch({ type: "LONG_PRESS" });
++  player.dispatch({ type: "RIGHT_CLICK" });
++  player.dispatch({ type: "RIGHT_CLICK" });
++  expect(player.read().machine.pendingChat).toBe(true);
++  await seek("sitting");
++  expect(player.read().machine.mode).toBe("chat_open");
++  expect(idle.active).toBe(false);
++  expect(trace.slice(-3)).toEqual(["sleepSit", "hissing", "sitting"]);
++  player.dispatch({ type: "CHAT_CLOSE" });
++  expect(idle.active).toBe(true);
++  stop();
++});
++
++it.each(["petting", "hissing"] as const)("%s shows each drawing once, then completes once", async (clip) => {
++  const { player, frames, seek, stop } = setup();
++  player.dispatch({ type: "LEFT_CLICK", random: clip === "petting" ? 1 : 0 });
++  await seek("sitting");
++  const sequence = frames.filter((c) => c.clip === clip).map((c) => c.index);
++  expect(sequence).toEqual(motion.illustrated[clip].frames.map((_, i) => i));
++  stop();
++  expect(vi.getTimerCount()).toBe(0);
++});
++
++it.each(["sitting", "sleeping"] as const)("retains %s rest and idle deadline across style saves", async (clip) => {
++  const { player, stop, settings, seek, idleTo } = setup();
++  const interim = 123;
++  if (clip === "sleeping") idleTo("sleeping");
++  await seek(clip, 0);
++  const frames = motion.illustrated[clip].frames.length;
++  const period = Math.round(motion.illustrated[clip].durationMs / frames);
++  const cycle = period * frames + (clip === "sitting" ? 3_200 : 650);
++  await vi.advanceTimersByTimeAsync(cycle - interim);
++  player.configure({ ...settings, appearance: { ...settings.appearance, skin: "pixel" } });
++  await vi.advanceTimersByTimeAsync(interim - 1);
++  expect(player.read().cursor.index).toBe(frames - 1);
++  await vi.advanceTimersByTimeAsync(1);
++  expect(player.read().cursor.index).toBe(0);
++  await vi.advanceTimersByTimeAsync(60_000 - cycle - 1);
++  expect(player.read().cursor.clip).toBe(clip);
++  await vi.advanceTimersByTimeAsync(1);
++  expect(player.read().cursor.clip).not.toBe(clip);
++  stop();
++});
++
++const transitions = ["sitStand", "standSit", "standLeft", "standRight",
++  "leftStand", "rightStand", "sitSleep", "sleepSit"] as const;
++
++async function atTransition(clip: (typeof transitions)[number], index: number) {
++  const app = setup();
++  const { idleTo, seek } = app;
++  if (clip === "sitSleep" || clip === "sleepSit") {
++    idleTo("sleeping");
++    if (clip === "sleepSit") {
++      await seek("sleeping");
++      idleTo("walking");
++    }
++  } else {
++    const left = clip === "standLeft" || clip === "leftStand";
++    idleTo("walking", left ? "left" : "right");
++    if (clip === "standSit" || clip === "leftStand" || clip === "rightStand") {
++      await seek(left ? "walkingLeft" : "walking");
++      idleTo("sleeping");
++    }
++  }
++  await seek(clip, index);
++  return app;
++}
++
++it.each(transitions)("handles early, middle and late input during %s", async (clip) => {
++  const count = motion.illustrated[clip].frames.length;
++  // The first drawing is shared at joins, so second edges begin at 1.
++  const first = ["standSit", "standLeft", "standRight"].includes(clip) ? 1 : 0;
++  for (const index of [first, Math.floor(count / 2), count - 1]) {
++    for (const command of ["drag", "chat", "disable", "repeat", "skin"]) {
++      const { player, settings, idle, seek, step, stop } = await atTransition(clip, index);
++      expect(idle.active).toBe(false);
++      const before = player.read();
++      const moves = step.mock.calls.length;
++      if (command === "drag") {
++        player.dispatch({ type: "PET_DRAG_START" });
++        await vi.advanceTimersByTimeAsync(65_000);
++        expect(player.read().cursor).toEqual(before.cursor);
++        expect(vi.getTimerCount()).toBe(0);
++        player.dispatch({ type: "PET_DRAG_END" });
++        expect(player.read().cursor).toEqual(before.cursor);
++      } else if (command === "skin") {
++        player.configure({ ...settings, appearance: { ...settings.appearance, skin: "realistic" } });
++        const updated = player.read();
++        expect(updated.machine).toEqual(before.machine);
++        expect(updated.cursor.clip).toBe(clip);
++        expect(updated.cursor.index).toBe(Math.floor(index / count * motion.realistic[clip].frames.length));
++      } else if (command === "chat") {
++        player.dispatch({ type: "RIGHT_CLICK" });
++        await seek("sitting");
++        expect(player.read().machine.mode).toBe("chat_open");
++        expect(idle.active).toBe(false);
++      } else if (command === "disable") {
++        player.configure({ ...settings, idleScheduler: { ...settings.idleScheduler, enabled: false } });
++        await seek("sitting");
++        expect(idle.active).toBe(false);
++      } else {
++        player.dispatch({ type: "LONG_PRESS" });
++        player.dispatch({ type: "LEFT_CLICK", random: 1 });
++        await seek("petting");
++        await seek("sitting");
++        expect(idle.active).toBe(true);
++      }
++      if (command === "drag" || command === "skin") {
++        const target = before.machine.visual === "walking" && before.machine.direction === "left"
++          ? "walkingLeft" : before.machine.visual;
++        await seek(target);
++        expect(idle.active).toBe(true);
++      }
++      expect(step.mock.calls.length).toBe(moves);
++      stop();
++      expect(vi.getTimerCount()).toBe(0);
++    }
++  }
++});
++
++it("keeps native motion stopped after an immediate chat open and close mid-step", async () => {
++  const { idleTo, seek, step, player, stop } = setup();
++  idleTo("walking");
++  await seek("walking", 2);
++  const moved = step.mock.calls.length;
++  player.dispatch({ type: "RIGHT_CLICK" });
++  player.dispatch({ type: "RIGHT_CLICK" });
++  await seek("sitting");
++  expect(step).toHaveBeenCalledTimes(moved);
++  expect(player.read().machine.mode).toBeNull();
++  stop();
++});
++
++it("counts time walking across edge turns, excluding time spent turning", async () => {
++  const { idleTo, seek, player, step, settings, stop } = setup();
++  player.configure({ ...settings, idleScheduler: {
++    ...settings.idleScheduler, minDelayMs: 1_500, maxDelayMs: 1_500,
++    weights: { walking: 1, sitting: 0, sleeping: 1 },
++  } });
++  idleTo("walking");
++  await seek("walking");
++  const start = performance.now();
++  const length = motion.illustrated.walking.frames.length;
++  for (let i = 0; i < length; i++) step.mockResolvedValueOnce(undefined);
++  step.mockResolvedValueOnce("left");
++  await seek("rightStand");
++  const remaining = 1_500 - (performance.now() - start);
++  expect(remaining).toBeGreaterThan(0);
++  await seek("walkingLeft");
++  await vi.advanceTimersByTimeAsync(remaining - 1);
++  expect(player.read().machine.visual).toBe("walking");
++  await vi.advanceTimersByTimeAsync(1);
++  expect(player.read().machine.visual).toBe("sleeping");
++  await seek("sleeping");
++  stop();
 +});
 diff --git a/tests/settings.test.ts b/tests/settings.test.ts
 index 7bed4f5..75f12eb 100644
@@ -1903,3 +2726,13 @@ index 7bed4f5..75f12eb 100644
 +
    it("migrates partial values and clamps risky ranges", () => {
      const settings = migrateSettings({
+diff --git a/vite.config.ts b/vite.config.ts
+index 20ab7f0..15439b0 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -12,4 +12,5 @@ export default defineConfig({
+   envPrefix: ["VITE_", "TAURI_"],
+   build: {
++    assetsInlineLimit: 0,
+     target: process.env.TAURI_ENV_PLATFORM === "windows" ? "chrome105" : "safari13",
+     minify: process.env.TAURI_ENV_DEBUG ? false : "esbuild",

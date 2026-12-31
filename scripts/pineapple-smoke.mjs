@@ -12,19 +12,17 @@ assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const sourceRoot = "integrations/pineapple/src/assets";
 const skins = { illustrated: "pet", realistic: "pet-skins/realistic", pixel: "pet-skins/pixel" };
+const manifest = JSON.parse(readFileSync(join(sourceRoot, "pet-motion/manifest.json"), "utf8"));
 const dist = ".state/desktop/maodie/dist/assets";
 const builtPNGs = new Set(readdirSync(dist).filter(file => file.endsWith(".png"))
   .map(file => digest(readFileSync(join(dist, file)))));
-for (const folder of Object.values(skins)) {
-  const root = join(sourceRoot, folder);
-  const frames = readdirSync(root, { recursive: true }).filter(file => file.endsWith(".png"));
-  assert.equal(frames.length, 48, folder);
-  for (const file of frames) {
-    const path = join(root, file);
-    assert.ok(builtPNGs.has(digest(readFileSync(path))), "Production build omitted " + path);
-  }
+const declared = new Set(Object.values(manifest.skins).flatMap(clips =>
+  Object.values(clips).flatMap(clip => clip.frames.map(frame => frame.file))));
+for (const file of declared) {
+  const path = join(sourceRoot, file);
+  assert.ok(builtPNGs.has(digest(readFileSync(path))), "Production build omitted " + path);
 }
-console.log("Found all 144 reviewed frames in the production frontend.");
+console.log("Found all", declared.size, "declared motion frames in the production frontend.");
 // An initially hidden WebView may not navigate until the user opens its window.
 const endpoint = "http://127.0.0.1:9222";
 function windowLabel(url) {
@@ -71,35 +69,55 @@ try {
     throw new Error("WebView missing after opening " + label);
   }
   const pet = await appWindow("pet");
+  pet.setDefaultTimeout(45000);
+  await pet.evaluate(() => {
+    window.pineappleObservedClips = {};
+    const observe = () => {
+      const dog = document.querySelector(".pet-sprite");
+      if (!dog?.dataset.skin || !dog.dataset.clip) return;
+      const key = dog.dataset.skin;
+      const clips = window.pineappleObservedClips[key] ??= [];
+      if (!clips.includes(dog.dataset.clip)) clips.push(dog.dataset.clip);
+    };
+    new MutationObserver(observe).observe(document.body, {
+      attributes: true, childList: true, subtree: true, attributeFilter: ["data-clip", "data-frame"],
+    });
+    observe();
+  });
   const surface = pet.locator(".pet-window");
   const sprite = state => pet.locator('.pet-sprite[data-state="' + state + '"]');
-  async function capture(skin, state, lastFrame = false) {
-    const frame = await pet.waitForFunction(([skin, state, lastFrame]) => {
+  async function capture(skin, state, lastFrame = false, requiredDirection) {
+    const frame = await pet.waitForFunction(([skin, state, lastFrame, requiredDirection]) => {
       const dog = document.querySelector(".pet-sprite");
       if (dog?.dataset.skin !== skin || dog.dataset.state !== state || !dog.complete ||
-          dog.naturalWidth !== 512 || dog.currentSrc !== dog.src) return false;
+          dog.naturalWidth !== 512 || dog.currentSrc !== dog.src ||
+          (requiredDirection && dog.dataset.direction !== requiredDirection)) return false;
       const index = Number(dog.dataset.frame);
       if (lastFrame ? index !== 7 : (index < 2 || index > 4)) return false;
-      return { index, url: dog.currentSrc, rendering: getComputedStyle(dog).imageRendering };
-    }, [skin, state, lastFrame], { polling: 10 });
-    const { index, url, rendering } = await frame.jsonValue();
+      return { index, clip: dog.dataset.clip, direction: dog.dataset.direction,
+        url: dog.currentSrc, rendering: getComputedStyle(dog).imageRendering,
+        transform: getComputedStyle(dog).transform };
+    }, [skin, state, lastFrame, requiredDirection], { polling: 10 });
+    const { index, clip, direction, url, rendering, transform } = await frame.jsonValue();
     if (!lastFrame || state === "sitting") {
-      const name = lastFrame ? "style-" + skin : (skin === "illustrated" ? state : skin + "-" + state);
+      const name = lastFrame ? "style-" + skin : skin + "-" + state + (state === "walking" ? "-" + direction : "");
       await pet.screenshot({ path: "captures/" + name + ".png", omitBackground: true });
     }
     assert.equal(rendering, skin === "pixel" ? "pixelated" : "auto");
+    assert.ok(!/^matrix\(-/.test(transform), "Installed pet mirrored the whole asymmetric dog");
     const hash = await pet.evaluate(async url => {
       const response = await fetch(url);
       if (!response.ok) throw new Error("Could not read the installed frame");
       const bytes = await crypto.subtle.digest("SHA-256", await response.arrayBuffer());
       return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
     }, url);
-    const source = join(sourceRoot, skins[skin], state, "0" + index + ".png");
+    const source = join(sourceRoot, manifest.skins[skin][clip].frames[index].file);
     assert.equal(hash, digest(readFileSync(source)), source);
-    if (skin === "illustrated" && state === "walking" && index === 7) {
+    if (skin === "illustrated" && clip === "walking" && index === 7) {
       assert.equal(hash, process.env.PINEAPPLE_WALKING_07_SHA256?.toLowerCase());
     }
     console.log("Installed image matches the reviewed source:", source);
+    return direction;
   }
   const visible = (page, label, expected) => page.waitForFunction(
     async ([label, expected]) =>
@@ -114,8 +132,24 @@ try {
 
   // The fixture shortens idle delays and alternates the two non-sitting states.
   async function exercise(skin) {
-    await capture(skin, "walking");
-    if (skin === "illustrated") await capture(skin, "walking", true);
+    let direction = await capture(skin, "walking");
+    // Move the real native window to its current screen edge, then allow the
+    // controller to collect the support phase and actually turn the dog twice.
+    for (let turn = 0; turn < 2; turn++) {
+      await pet.evaluate(async direction => {
+        const invoke = (name, args) => window.__TAURI_INTERNALS__.invoke("plugin:window|" + name, args);
+        const [monitor, size, position] = await Promise.all([
+          invoke("current_monitor"), invoke("outer_size", { label: "pet" }),
+          invoke("outer_position", { label: "pet" }),
+        ]);
+        if (!monitor) throw new Error("The disposable Windows session has no current monitor");
+        const area = monitor.workArea;
+        const x = direction === "right" ? area.position.x + area.size.width - size.width : area.position.x;
+        await invoke("set_position", { label: "pet", value: { Physical: { x, y: position.y } } });
+      }, direction);
+      direction = direction === "right" ? "left" : "right";
+      await capture(skin, "walking", false, direction);
+    }
     await capture(skin, "sleeping");
     await surface.click({ delay: 650 });
     await capture(skin, "happy");
@@ -123,6 +157,13 @@ try {
     await surface.click();
     await capture(skin, "petting");
     await sprite("sitting").waitFor();
+    // Also see a fresh neutral-to-walk path after the interaction.
+    await capture(skin, "walking");
+    const observed = await pet.evaluate(skin => window.pineappleObservedClips[skin], skin);
+    for (const clip of ["sitStand", "standSit", "standRight", "rightStand", "standLeft", "leftStand", "sitSleep", "sleepSit"]) {
+      assert.ok(observed.includes(clip), skin + " never played " + clip + " in the installed application: " + observed.join(","));
+    }
+    console.log("Installed", skin, "played all eight directed transitions and both walking sides.");
   }
   await exercise("illustrated");
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -25,15 +26,98 @@ PET_ACTIONS = ("sitting", "walking", "sleeping", "happy", "petting", "hissing")
 PET_STYLES = ("pet", "pet-skins/realistic", "pet-skins/pixel")
 PET_ICONS = ("32x32.png", "64x64.png", "128x128.png", "128x128@2x.png",
              "icon.png", "icon.ico", "icon.icns")
+PET_MOTION_MANIFEST = "src/assets/pet-motion/manifest.json"
+PET_MOTION_CLIPS = {
+    "sitting": ("sit", "sit", "front"),
+    "walking": ("right", "right", "right"),
+    "walkingLeft": ("left", "left", "left"),
+    "sleeping": ("sleep", "sleep", "front"),
+    "happy": ("sit", "sit", "front"),
+    "petting": ("sit", "sit", "front"),
+    "hissing": ("sit", "sit", "front"),
+    "sitStand": ("sit", "stand", "front"),
+    "standSit": ("stand", "sit", "front"),
+    "standRight": ("stand", "right", "right"),
+    "rightStand": ("right", "stand", "right"),
+    "standLeft": ("stand", "left", "left"),
+    "leftStand": ("left", "stand", "left"),
+    "sitSleep": ("sit", "sleep", "front"),
+    "sleepSit": ("sleep", "sit", "front"),
+}
+
+
+def motion_files(root):
+    """Validate the actual directed clips, including per-frame movement metadata."""
+    manifest = json.loads((root / PET_MOTION_MANIFEST).read_text(encoding="utf-8"))
+    styles = dict(zip(("illustrated", "realistic", "pixel"), PET_STYLES))
+    if (not isinstance(manifest, dict) or type(manifest.get("schemaVersion")) is not int
+            or manifest["schemaVersion"] != 1 or not isinstance(manifest.get("skins"), dict)
+            or set(manifest["skins"]) != set(styles)):
+        raise ValueError("桌宠动作清单版本或三套形象不完整")
+    paths = set()
+
+    def number(value, lower, upper):
+        return (type(value) in (int, float) and math.isfinite(value)
+                and lower <= value <= upper)
+
+    for style, base in styles.items():
+        clips = manifest["skins"][style]
+        if not isinstance(clips, dict) or set(PET_MOTION_CLIPS) - set(clips):
+            raise ValueError(f"{style} 缺少左右行走或连接片段")
+        for name, clip in clips.items():
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name) or not isinstance(clip, dict):
+                raise ValueError(f"{style} 动作标识或内容无效")
+            label = f"{style}/{name}"
+            if name in PET_MOTION_CLIPS and tuple(clip.get(k) for k in ("from", "to", "direction")) != PET_MOTION_CLIPS[name]:
+                raise ValueError(f"{label} 的入出姿态或方向不符")
+            frames = clip.get("frames")
+            fps, duration = clip.get("fps"), clip.get("durationMs")
+            if not isinstance(frames, list) or not 2 <= len(frames) <= 120 or not number(fps, 1, 60):
+                raise ValueError(f"{label} 帧数或帧率无效")
+            if name in (*PET_ACTIONS, "walkingLeft") and len(frames) != 8:
+                raise ValueError(f"{label} 应保留八帧行为循环")
+            if (clip.get("from") not in ("sit", "stand", "sleep", "left", "right")
+                    or clip.get("to") not in ("sit", "stand", "sleep", "left", "right")
+                    or clip.get("direction") not in ("front", "left", "right")):
+                raise ValueError(f"{label} 入出姿态或方向无效")
+            if not number(duration, 1, 120000) or abs(duration - len(frames) * 1000 / fps) > 1:
+                raise ValueError(f"{label} 时长与帧率不一致")
+            for index, frame in enumerate(frames):
+                if not isinstance(frame, dict):
+                    raise ValueError(f"{label}/{index} 帧元数据无效")
+                file = frame.get("file", "")
+                if not isinstance(file, str) or not re.fullmatch(r"[A-Za-z0-9_/-]+\.png", file):
+                    raise ValueError(f"{label}/{index} 资源路径无效")
+                if not (file.startswith(base + "/") or file.startswith(f"pet-motion/{style}/")):
+                    raise ValueError(f"{label}/{index} 引用了其他形象的资源")
+                anchor = frame.get("anchor")
+                if (not isinstance(anchor, list) or len(anchor) != 2
+                        or not all(number(value, 0, 511) for value in anchor)):
+                    raise ValueError(f"{label}/{index} 缺少有效支撑锚点")
+                if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}", str(frame.get("phase", ""))):
+                    raise ValueError(f"{label}/{index} 缺少支撑相位")
+                dx = frame.get("dx")
+                if not number(dx, 0, 128) or (name not in ("walking", "walkingLeft") and dx != 0):
+                    raise ValueError(f"{label}/{index} 移动距离无效")
+                paths.add("src/assets/" + file)
+            if name in ("walking", "walkingLeft"):
+                if frames[0]["phase"] != "plant" or not any(frame["dx"] > 0 for frame in frames):
+                    raise ValueError(f"{label} 缺少可收步相位或真实步长")
+        right = {frame["file"] for frame in clips["walking"]["frames"]}
+        left = {frame["file"] for frame in clips["walkingLeft"]["frames"]}
+        if right & left:
+            raise ValueError(f"{style} 左右行走必须使用独立分侧素材")
+    return paths
 
 
 def pineapple_files():
-    """Accept exactly three complete sets of six animations and the desktop icons."""
+    """Stage all declared motion frames and icons; reject undeclared or missing assets."""
     root = HERE / "pineapple"
     frames = [f"src/assets/{style}/{action}/{i:02}.png"
               for style in PET_STYLES for action in PET_ACTIONS for i in range(8)]
     icons = ["src-tauri/icons/" + icon for icon in PET_ICONS]
-    expected = set(frames + icons)
+    frames = sorted(set(frames) | motion_files(root))
+    expected = set(frames + icons + [PET_MOTION_MANIFEST])
     actual = set()
     for path in root.rglob("*"):
         if path.is_symlink():
@@ -50,8 +134,9 @@ def pineapple_files():
         if data[:29] != bytes.fromhex("89504e470d0a1a0a0000000d4948445200000200000002000806000000"):
             raise ValueError(f"{relative} 应为 512×512 的 8 位非交错 RGBA PNG")
         files[relative] = data
-    if len(set(files.values())) != len(files):
-        raise ValueError("菠萝之王的动作中有重复帧")
+    # A clip can reuse an endpoint, reverse another directed clip, or hold a pose.
+    # The manifest defines those references; byte uniqueness is not a frame count.
+    files[PET_MOTION_MANIFEST] = (root / PET_MOTION_MANIFEST).read_bytes()
     for relative in icons:
         files[relative] = (root / relative).read_bytes()
     return files

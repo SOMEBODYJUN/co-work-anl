@@ -12,7 +12,7 @@ if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) {
 
 $name = '菠萝之王'
 $oldName = '圆头耄耋'
-$version = '0.1.4'
+$version = '0.1.5'
 $binary = 'maodie-desktop-pet.exe'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $oldFolder = Join-Path $env:LOCALAPPDATA $oldName
@@ -102,7 +102,7 @@ if ($old -and ($old.DisplayVersion -ne '0.1.1' -or
 }
 if ((-not $old -and (Test-Path -LiteralPath $oldExe)) -or
     (-not $current -and (Test-Path -LiteralPath $newExe)) -or
-    ($current -and $current.DisplayVersion -notin @('0.1.2', '0.1.3', $version))) {
+    ($current -and $current.DisplayVersion -notin @('0.1.2', '0.1.3', '0.1.4', $version))) {
     throw '发现未登记的桌宠或其他版本，保留现状。'
 }
 
@@ -189,7 +189,7 @@ Start-Sleep -Seconds 5
 $active = @(Get-PetProcesses)
 if ($active.Count -ne 1 -or $active[0].Path -ne $newExe) { throw '桌宠未成功启动或有重复进程。' }
 Write-Host "已核对新版安装、卸载项及单个运行进程，PID $($active[0].Id)。"
-Write-Host '请在设置中切换三种形象并保存，检查透明无边框、单击、长按、拖动、六种动作，以及右键聊天和原配置。'
+Write-Host '请切换三种形象，检查左右耳色、停步转身与起卧衔接、拖动和聊天；太极登录请用本人 Chrome 核实。现有桥和自启未改动。'
 if ($Build) {
     $answer = Read-Host "全部验收通过后输入 OK 清理本次构建目录，其他输入保留 $dest"
     if ($answer -ceq 'OK') {
