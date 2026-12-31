@@ -174,10 +174,10 @@ export const tools: Tool[] = [
     "ocr",
     "Texo",
     "识别数学公式",
-    "桌面应用",
+    "工作站",
     "学习科研",
     "从选定区域或图片提取公式，核对后再引用",
-    "https://github.com/alephpi/Texo",
+    "https://github.com/alephpi/Texo-web",
     "手写 公式 LaTeX",
   ),
   app(
@@ -192,12 +192,12 @@ export const tools: Tool[] = [
   ),
   app(
     "art",
-    "Remotion",
+    "Shotcut",
     "合成与导出影片",
     "工作站",
     "设计创作",
     "使用已获授权的本地素材",
-    "https://github.com/remotion-dev/remotion",
+    "https://github.com/mltframework/shotcut",
     "后期 剪辑 视频",
   ),
   app(
