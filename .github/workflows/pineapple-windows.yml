@@ -1,0 +1,82 @@
+name: Pineapple King Windows
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - '.github/workflows/pineapple-windows.yml'
+      - 'integrations/pineapple/**'
+      - 'integrations/patches/maodie.patch'
+      - 'integrations/prepare.py'
+      - 'scripts/pineapple-*.ps1'
+      - 'scripts/pineapple-smoke.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: pineapple-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nsis:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install pinned pnpm and check Rust
+        run: |
+          npm install --global pnpm@10.14.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup show
+      - name: Apply workstation patches and build native NSIS
+        run: python -I -X utf8 integrations/prepare.py maodie --dest .state/desktop --build native
+      - name: Stage installer, digest and updater
+        run: |
+          $bundle = '.state/desktop/maodie/src-tauri/target/release/bundle/nsis'
+          $packages = @(Get-ChildItem -LiteralPath $bundle -File -Filter '*-setup.exe')
+          if ($packages.Count -ne 1) { throw "Expected one installer, got $($packages.Count)" }
+          $setup = $packages[0]
+          if ($setup.VersionInfo.ProductName -ne '菠萝之王' -or $setup.VersionInfo.ProductVersion -ne '0.1.2') {
+            throw 'Unexpected installer product or version'
+          }
+          New-Item -ItemType Directory .state/package | Out-Null
+          Copy-Item -LiteralPath $setup.FullName, 'scripts/pineapple-windows.ps1', 'integrations/Maodie-LICENSE.txt' -Destination .state/package
+          $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup.FullName).Hash
+          $digest | Set-Content .state/package/installer.sha256 -Encoding ascii
+          "NSIS SHA-256: $digest" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pineapple-king-windows-x64
+          path: .state/package/
+          if-no-files-found: error
+      - name: Install and start on a disposable Windows runner
+        shell: powershell
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
+          New-Item -ItemType Directory -Path $config | Out-Null
+          $json = '{"settings":{"interaction":{"hissProbability":0},"idleScheduler":{"minDelayMs":3000,"maxDelayMs":3000,"weights":{"sitting":0,"walking":1,"sleeping":1}}}}'
+          [IO.File]::WriteAllText((Join-Path $config 'maodie.settings.json'), $json)
+          ./.state/package/pineapple-windows.ps1
+      - name: Exercise the installed WebView2 UI and capture app windows
+        timeout-minutes: 3
+        run: |
+          npm install --prefix .state/smoke --no-audit --ignore-scripts --no-fund playwright-core@1.56.1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item scripts/pineapple-smoke.mjs .state/smoke/
+          node .state/smoke/pineapple-smoke.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pineapple-king-windows-screenshots
+          path: captures/
+          if-no-files-found: warn

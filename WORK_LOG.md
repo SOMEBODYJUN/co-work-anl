@@ -52,3 +52,10 @@
 - 本轮7名GPT-6.3 Astra / xhigh代理参与三轮交叉工作及缺陷回修。104文件提交内容扫描没有发现提供的凭据或PAT格式密钥。
 - 下一阶段在用户Windows完成：README中的validate/init/doctor，按需运行配方、构建或安装桌面入口，再登录Hermes/Antigravity与授权模型、选RSS来源、选择Obsidian Vault、配对手机并用真实资料验收。用户已有软件/资料和私人Skills继续保留。
 - 具体已执行、失败后修复、仍需本机账户设备的边界均见docs/ACCEPTANCE.md。接续者先读本日志、AGENTS.md、README，检查本机状态，不从头重做选型或把工程通过当成用户账号业务通过。
+
+## 菠萝之王 0.1.2 · 资源和安装流水线
+
+- 从 `3d52c70` 继续，用 `integrations/prepare.py` 固定 4ce34b1 并应用原定制聊天补丁。新增 `integrations/pineapple` 六组各 8 帧的透明素材与狗图标，保留 `com.maodie.personal-proxy`，新建副本不留猫素材。原始照片和本机数据均不入库。
+- 原版禁用投喂后 happy 无法触发，现用原地长按松手，短按保留抚摸或短叫。修复了重复触发与动作切换时的陈旧计时器问题。
+- 本地已通过 25 项前端测试、类型与 lint 检查、隔离部署及生产前端构建。本地 Linux 运行原生构建到 cargo metadata 时缺少 Cargo。新工作流在独立 Windows 环境按相同配方运行 pnpm tauri build、NSIS 安装和 WebView2 截图。
+- 下一步核实本次 Windows 构建结果与安装截图。尚无用户 Windows 执行连接，没有改动用户的安装或配置。升级脚本只在安装包核验和正常退出后卸旧，保留整个配置目录。

@@ -21,6 +21,32 @@ PINS = {
     "maodie": ("LiYuuuuy/maodie-desktop-pet", "4ce34b1ca20b10f1b20a3955a742a1c5d3381e0c"),
 }
 MARKER = ".git/pp-adapter.json"
+PET_ACTIONS = ("sitting", "walking", "sleeping", "happy", "petting", "hissing")
+PET_ICONS = ("32x32.png", "64x64.png", "128x128.png", "128x128@2x.png",
+             "icon.png", "icon.ico", "icon.icns")
+
+
+def pineapple_files():
+    """Only accept the six complete sequences and the desktop icons."""
+    root = HERE / "pineapple"
+    files = {}
+    for action in PET_ACTIONS:
+        directory = root / "src/assets/pet" / action
+        expected = [f"{i:02}.png" for i in range(8)]
+        if sorted(p.name for p in directory.iterdir()) != expected:
+            raise ValueError(f"{directory} 必须仅包含 00.png 至 07.png")
+        for name in expected:
+            path = directory / name
+            data = path.read_bytes()
+            if data[:26] != bytes.fromhex("89504e470d0a1a0a0000000d4948445200000200000002000806"):
+                raise ValueError(f"{path} 应为 512×512 的 8 位 RGBA PNG")
+            files[path.relative_to(root).as_posix()] = data
+    if len(set(files.values())) != len(files):
+        raise ValueError("菠萝之王的动作中有重复帧")
+    for name in PET_ICONS:
+        relative = "src-tauri/icons/" + name
+        files[relative] = (root / relative).read_bytes()
+    return files
 
 
 def run(directory, *args, data=None, capture=False):
@@ -79,6 +105,8 @@ def prepare(key, dest, sources, root):
     elif key == "skill-dock":
         files["ui/src/cards.mjs"] = (HERE / "shared/cards.mjs").read_bytes()
         files["server/personal-proxy-root.json"] = json.dumps({"root": str(root)}).encode()
+    elif key == "maodie":
+        files = pineapple_files()
     identity = hashlib.sha256(patch)
     for name, data in files.items():
         identity.update(name.encode())
@@ -112,7 +140,13 @@ def prepare(key, dest, sources, root):
             raise ValueError(f"{key} 上游校验失败")
         run(staging, "git", "apply", "--check", "-", data=patch)
         run(staging, "git", "apply", "-", data=patch)
+        if key == "maodie":
+            # Only in the newly staged pinned tree. Never delete from an existing checkout.
+            for folder in ("src/assets/pet", "src-tauri/icons", "artifacts/asset-work/source-sheets",
+                           "reference/picture"):
+                shutil.rmtree(staging / folder)
         for name, data in files.items():
+            (staging / name).parent.mkdir(parents=True, exist_ok=True)
             (staging / name).write_bytes(data)
         # Stage owned changes in this disposable checkout to detect later user edits.
         run(staging, "git", "add", "-A")

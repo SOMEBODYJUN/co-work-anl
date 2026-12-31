@@ -228,7 +228,10 @@ def package_files(roots):
             for name in sorted(files):
                 if name.startswith(".") or re.search(r"(?i)token|password|credentials|\.local\.", name):
                     continue
-                if Path(name).suffix.lower() in EXTENSIONS:
+                suffix = Path(name).suffix.lower()
+                pet_asset = (here.is_relative_to(ROOT / "integrations/pineapple")
+                             and suffix in {".png", ".ico", ".icns"})
+                if suffix in EXTENSIONS or pet_asset:
                     yield here / name
 
 
