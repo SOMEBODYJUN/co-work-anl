@@ -85,6 +85,7 @@ try {
   await sprite("sitting").waitFor();
 
   await surface.click({ button: "right" });
+  await visible(pet, "chat", true);
   const chat = await appWindow("chat");
   await visible(chat, "chat", true);
   await chat.locator(".chat-window textarea").waitFor();
@@ -101,6 +102,7 @@ try {
   await chat.locator(".chat-empty").waitFor();
   console.log("Native chat rejected a missing Windows credential and recovered after clearing.");
   await chat.locator('[title="设置"]').click();
+  await visible(chat, "settings", true);
   const settings = await appWindow("settings");
   await visible(settings, "settings", true);
   assert.equal(await settings.getByLabel("Base URL").inputValue(), "https://example.invalid/v1");
