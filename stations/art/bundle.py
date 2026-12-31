@@ -1,15 +1,13 @@
 """Maintainer build and offline acceptance. Reuses the official platform binaries."""
 import argparse
-import csv
 import json
 from pathlib import Path
 import shutil
 import sys
-import tempfile
 import zipfile
 
 from art import EXAMPLE, HERE, MANIFEST, VERSION, ensure_editor, install
-from timeline import (assemble, digest, ffmpeg, latest, probe, read_board, review, run, write, require)
+from timeline import (assemble, digest, ingest, latest, probe, read_board, review, run, write, require)
 
 
 def pin(release, checksum, assets):
@@ -151,6 +149,10 @@ def main():
     saved=digest(board)
     install(assets,packages,projects,specs)
     require(digest(board)==saved,"二次装配覆盖了本地修改")
+    for _ in range(2):
+        candidates=ingest(example,binary,"S020",args.originals.resolve()/"S020-B.mp4")
+    require(len(list(candidates.glob("S020-??????????.mp4")))==1,"重复收取产生了第二份文件")
+    require(len(list(candidates.glob("S020-??????????.jpg")))==1,"候选四格图缺失")
     second=exercise(binary,example)
     print(second,flush=True)
     (work/"test-result.json").write_text(json.dumps({"original":first, "replacement":second},indent=2),encoding="utf-8")

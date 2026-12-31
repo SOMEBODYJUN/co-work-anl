@@ -5,9 +5,9 @@ $work=(Resolve-Path verify).Path
 $tools=Join-Path $work '独立 工具'
 $projects=Join-Path $work '创作 作品'
 $art=Join-Path $PSScriptRoot 'art.py'
-$spec=(Get-Content -Raw -Encoding UTF8 delivery/art.json | ConvertFrom-Json).files[0]
-$exe=Join-Path $tools ("Art\Shotcut-"+$spec.version+"\shotcut.exe")
 $base=@('--packages',$tools,'--projects',$projects)
+$exe=python -I -X utf8 $art location @base
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $exe)) { throw 'Shotcut location' }
 python -I -X utf8 $art plan @base --no-open
 if ($LASTEXITCODE -ne 0) { throw 'Planning' }
 python -I -X utf8 $art new @base --no-open

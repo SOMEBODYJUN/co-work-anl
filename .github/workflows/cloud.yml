@@ -1,0 +1,39 @@
+name: Selective Drive exchange
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - stations/cloud/**
+      - tests/cloud/**
+      - .github/workflows/cloud.yml
+      - delivery/native-packages.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/work/ai-workstation'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify pinned Windows rclone and test two isolated folders
+        shell: powershell
+        run: |
+          $pkg = (Get-Content -LiteralPath delivery/native-packages.json -Encoding UTF8 -Raw | ConvertFrom-Json).packages |
+            Where-Object { $_.id -eq 'rclone' }
+          $zip = Join-Path $env:RUNNER_TEMP $pkg.file
+          $dir = Join-Path $env:RUNNER_TEMP 'rclone verification'
+          curl.exe --retry 4 --fail --location --output $zip $pkg.url
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne $pkg.sha256) { throw 'Archive verification failed' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          $env:PP_TEST_RCLONE = Join-Path $dir $pkg.entry
+          if ((Get-FileHash $env:PP_TEST_RCLONE -Algorithm SHA256).Hash -ne $pkg.entrySha256) { throw 'Executable verification failed' }
+          python -I -X utf8 tests/cloud/test_exchange.py
+          if ($LASTEXITCODE -ne 0) { throw 'Selective sync failed' }
+          .\tests\cloud\schedule-smoke.ps1 -Python (Get-Command python.exe).Source -Rclone $env:PP_TEST_RCLONE

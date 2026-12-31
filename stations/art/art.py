@@ -1,6 +1,7 @@
 """Offline Shotcut assembly for Flow. Python 3.12+, stdlib only. No cloud API."""
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,7 +20,7 @@ MANIFEST = HERE.parents[1] / "delivery" / "art.json"
 VERSION = "26.11.15"
 FLOW = "https://flow.google.com/"
 EXAMPLE = "白礁港"
-ACTIONS = ["install", "open", "edit", "stop", "new", "plan", "ingest", "build", "render", "folder"]
+ACTIONS = ["install", "open", "edit", "stop", "new", "plan", "ingest", "build", "render", "folder", "location"]
 HEADER = "@echo off\r\nrem Personal Proxy art 1\r\n"
 
 
@@ -42,7 +43,15 @@ def unpack(asset, spec, destination, members, *, nested=None):
 
 
 def editor(packages):
-    return packages / "Art" / ("Shotcut-"+VERSION)
+    # Windows MLT 7.43 uses GetModuleFileNameA to locate DLLs. Keep user paths Unicode,
+    # but give the untouched portable binaries an ASCII location even on non-UTF8 hosts.
+    base = packages / "Art"
+    if os.name == "nt" and not str(base).isascii():
+        user = Path(os.environ["LOCALAPPDATA"]) / "PersonalProxy"
+        parent = user if str(user).isascii() else Path(r"D:\Tools\packages\Art")
+        suffix = hashlib.sha256(str(packages).casefold().encode("utf-8")).hexdigest()[:12]
+        base = parent / ("shotcut-runtime-"+suffix)
+    return base / ("Shotcut-"+VERSION)
 
 
 def ensure_editor(assets, packages, spec):
@@ -84,7 +93,8 @@ def shortcuts(project, packages):
 
 
 def install(assets, packages, projects, specs):
-    ensure_editor(assets, packages, specs["shotcut"])
+    tools = ensure_editor(assets, packages, specs["shotcut"])
+    (packages/"Art").mkdir(parents=True, exist_ok=True)
     spec = specs["art-harbor"]
     demo = projects / EXAMPLE
     if not demo.exists():
@@ -94,7 +104,7 @@ def install(assets, packages, projects, specs):
     shortcuts(demo, packages)
     new = projects / "新建短片.cmd"
     managed_script(new, "new", packages)
-    print("Shotcut", VERSION, "与示例工程就绪", demo)
+    print("Shotcut", VERSION, tools, "与示例工程就绪", demo)
 
 
 def new_project(path, packages):
@@ -163,7 +173,7 @@ def use_shotcut(project, packages, cut=None):
     binary = editor(packages) / "shotcut.exe"
     require(binary.exists(), "请先用统一入口装配艺术工作站")
     config = packages / "Art" / "profile"
-    config.mkdir(exist_ok=True)
+    config.mkdir(exist_ok=True, parents=True)
     subprocess.Popen([str(binary), "--appdata", str(config), str(cut/"cut.mlt")],
                      cwd=binary.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL)
@@ -202,6 +212,9 @@ def main():
     ap.add_argument("--no-open", action="store_true", help="组接、出稿或导出后不启动窗口")
     args = ap.parse_args()
     packages = args.packages.resolve()
+    if args.action == "location":
+        print(editor(packages)/"shotcut.exe")
+        return
     projects = args.projects.resolve()
     project = args.project.resolve() if args.project else current(projects, packages)
     cmd = args.action

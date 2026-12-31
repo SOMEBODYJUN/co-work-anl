@@ -9,7 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / 'stations/learning'
 node = next(ROOT.glob('node-v*-win-x64/node.exe'))
-os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+# PDF4QT's Windows distribution ships qwindows.dll only.
+os.environ['QT_QPA_PLATFORM'] = 'windows'
 os.environ['OPENBLAS_NUM_THREADS'] = '2'
 
 with tempfile.TemporaryDirectory(prefix='学习 空格-') as folder:
@@ -21,7 +22,9 @@ with tempfile.TemporaryDirectory(prefix='学习 空格-') as folder:
         cmd = [sys.executable, '-I', '-X', 'utf8', HERE / 'entry.py', '--home', base / 'study',
                '--assets', ROOT / 'payloads', '--packages', base / 'pkg',
                '--config-root', config, '--node', node, '--no-obsidian', *arguments]
-        output = subprocess.check_output(cmd, timeout=480).decode('utf-8', 'replace')
+        print('Running', *arguments, flush=True)
+        timeout = 480 if arguments[0] in ('install', 'qlib') else 200 if arguments[0] == 'ocr' else 90
+        output = subprocess.check_output(cmd, timeout=timeout).decode('utf-8', 'replace')
         print(*arguments, output[:1500], flush=True)
         return output
     action('check')
@@ -40,7 +43,9 @@ with tempfile.TemporaryDirectory(prefix='学习 空格-') as folder:
     action('officecli', 'validate', report)
     examples = ROOT / 'stations/ocr/examples'
     info = action('pdftool', 'info', examples / 'examples.pdf')
-    assert '3' in info
+    assert '3' in info and 'Page count' in info
+    subprocess.run([sys.executable, '-I', '-X', 'utf8', examples.parent / 'document_ai.py',
+                    examples / 'examples.pdf', '--page', '2'], check=True)
     assert 'frac' in action('ocr', examples / 'formula-1.png')
     assert 'int_' in action('ocr', examples / 'examples.pdf', '--page', '3')
     assert '1.050486' in action('qlib')
