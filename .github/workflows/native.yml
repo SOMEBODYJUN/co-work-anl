@@ -50,10 +50,17 @@ jobs:
           npm run build
       - name: Build and test the portable Tauri app
         working-directory: native/HarnessKit
+        env:
+          # Keep the executable self-contained on machines without MSVC tools.
+          # An explicit target leaves build scripts and proc macros on host CRT.
+          RUSTFLAGS: '-C target-feature=+crt-static'
         run: |
-          cargo build --locked --release --package hk-desktop --features custom-protocol
+          cargo build --locked --release --target x86_64-pc-windows-msvc --package hk-desktop --features custom-protocol
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          cargo test --locked --release --package hk-desktop --features custom-protocol
+          cargo test --locked --release --target x86_64-pc-windows-msvc --package hk-desktop --features custom-protocol
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -Type Directory -Force target/release | Out-Null
+          Copy-Item -LiteralPath target/x86_64-pc-windows-msvc/release/hk-desktop.exe -Destination target/release/hk-desktop.exe -Force
       - name: Package desktop with third-party notices
         run: python native/package.py hk
       - uses: actions/upload-artifact@v4

@@ -172,8 +172,10 @@ def configure(skills_root: Path, config: Path) -> dict:
                '以当前用户原话和最新修正为准，保留目标、限制、排除项与未决问题；不要把以前的建议当作用户批准。\n'
                '先按任务检索实际可用方法，读取完整方法与必要引用，再执行；普通应用通过原生界面或真实 CLI 操作。\n'
                '已明确授权的本任务工程继续完成，不重复请求普通实施确认；费用、账户授权与任务范围依用户实际指令。\n'
+               '使用 Superpowers 等方法时，按用户的实际授权判断设计和计划审批是否已经满足；已满足则保留专业设计、计划及审查过程并接着执行，不能只因方法默认要求确认而重复停工。\n'
                '任务中断时保留已验证结果、失败、下一步和成果位置；新约束及时落实到正在做的工作。\n'
                '上游专业方法和私人方法保持原文，只有明确授权才改写。私人方法按需读取，不复制进项目仓库。\n'
+               '本机已装工具的绝对路径从 %LOCALAPPDATA%\\PersonalProxy\\install.json 的 paths 读取。使用套件隔离 Python/Node；OfficeCLI、Skills CLI 等先查已装版本，不因原作者文档的首次安装示例重复安装。\n'
                f'完整方法的原生发现清单：{manifest.resolve()}。使用 /skills 查看当前宿主实际加载情况。\n')
     if not rule.exists() or rule.read_text(encoding='utf-8') != content:
         rule.write_text(content, encoding='utf-8')

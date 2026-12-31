@@ -151,7 +151,7 @@ class ExchangeTest(unittest.TestCase):
                                 new=cloud.digest(b"after"), backup=backup)
         cloud.write(self.state, state)
         saved = self.peer / backup / self.b.name
-        subprocess.run([RCLONE, "--config", os.devnull, "moveto", self.b, saved], check=True)
+        subprocess.run([RCLONE, "--config", "", "moveto", self.b, saved], check=True)
         self.cli("preview")
         self.assertFalse(self.b.exists())
         self.assertEqual(saved.read_bytes(), b"before")

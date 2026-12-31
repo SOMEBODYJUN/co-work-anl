@@ -1,0 +1,78 @@
+name: Workstation Windows assembly
+on:
+  push:
+    branches: [work/ai-workstation]
+    paths:
+      - '.github/workflows/assembly.yml'
+      - 'tests/assembly/**'
+      - 'bootstrap_local.ps1'
+      - 'pp.cmd'
+      - 'scripts/launch.ps1'
+      - 'scripts/lib/runtime.ps1'
+      - 'scripts/lib/native.ps1'
+      - 'scripts/deploy.py'
+      - 'scripts/build_core.py'
+      - 'scripts/distribution.py'
+      - 'delivery/*.json'
+      - 'delivery/Get-Workstation.template.ps1'
+      - 'native/install-*.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.repository == 'SOMEBODYJUN/co-work-anl' && github.ref == 'refs/heads/work/ai-workstation'
+    runs-on: windows-2025
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /bootstrap_local.ps1
+            /pp.cmd
+            /scripts/
+            !/scripts/pineapple*
+            /native/install-*.ps1
+            /delivery/
+            /docs/handbook/
+            /stations/
+            /tests/assembly/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Package a clean release and verify safe upgrades
+        shell: powershell
+        run: |
+          python -I -B -X utf8 tests/assembly/test_core.py
+          if ($LASTEXITCODE) { throw 'Core checks failed' }
+          python -I -B -X utf8 scripts/build_core.py --zip "$env:RUNNER_TEMP/assets/PersonalProxy-3.3.0-core.zip"
+          if ($LASTEXITCODE) { throw 'Core packaging failed' }
+          python -I -B -X utf8 scripts/distribution.py --payloads "$env:RUNNER_TEMP/assets" --output "$env:RUNNER_TEMP/Starter"
+          if ($LASTEXITCODE) { throw 'Starter packaging failed' }
+      - name: Fetch and verify complete release payloads
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'assets'
+          $catalog = Get-Content "$env:RUNNER_TEMP/Starter/distribution.json" -Raw | ConvertFrom-Json
+          foreach ($item in $catalog.files) {
+            if ($item.file -eq $catalog.core) { continue }
+            $path = Join-Path $dir $item.file
+            for ($i = 1; $i -le 5; $i++) {
+              gh release download $catalog.tag --pattern $item.file --dir $dir --clobber
+              if ($LASTEXITCODE -eq 0 -and (Get-FileHash -LiteralPath $path).Hash -eq $item.sha256) { break }
+              if ($i -eq 5) { throw "Missing or mismatched release file $($item.file)" }
+              Start-Sleep 15
+            }
+            Write-Host "Verified $($item.file)"
+          }
+      - name: Assemble with Windows PowerShell 5.1 and exercise the installed copy
+        shell: powershell
+        run: |
+          .\tests\assembly\windows.ps1 -Base $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { throw 'Offline assembly verification failed' }
