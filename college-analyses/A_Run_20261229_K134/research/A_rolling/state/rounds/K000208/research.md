@@ -1,0 +1,7 @@
+# K000208 Research
+
+## 首读检查点
+
+Main 已为本轮建立可恢复检查点。Research seat 仍需立即核对 packet、原文和输入，随后分阶段追加；当前任务：WE-8A0C8B6EA6
+
+<!-- research-in-progress -->
