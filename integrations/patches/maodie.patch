@@ -20,25 +20,25 @@ index 3b4a155..97d76f1 100644
    </head>
    <body>
 diff --git a/package.json b/package.json
-index 68964a4..28c6569 100644
+index 68964a4..c4251ef 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,5 +2,5 @@
    "name": "maodie-desktop-pet",
    "private": true,
 -  "version": "0.1.1",
-+  "version": "0.1.3",
++  "version": "0.1.4",
    "type": "module",
    "scripts": {
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 9637801..5d0094f 100644
+index 9637801..33097de 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -1775,5 +1775,5 @@ checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
  [[package]]
  name = "maodie-desktop-pet"
 -version = "0.1.1"
-+version = "0.1.3"
++version = "0.1.4"
  dependencies = [
   "dirs",
 @@ -1783,4 +1783,5 @@ dependencies = [
@@ -48,7 +48,7 @@ index 9637801..5d0094f 100644
   "tauri",
   "tauri-build",
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 7a14d0e..f354399 100644
+index 7a14d0e..fd1e4a5 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
@@ -56,7 +56,7 @@ index 7a14d0e..f354399 100644
  name = "maodie-desktop-pet"
 -version = "0.1.1"
 -description = "圆头耄耋跨平台桌宠"
-+version = "0.1.3"
++version = "0.1.4"
 +description = "菠萝之王跨平台桌宠"
  authors = ["Maodie contributors"]
  edition = "2021"
@@ -532,7 +532,7 @@ index 763df27..2eef44c 100644
              save_api_key,
              delete_api_key,
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 93dd059..15e0c5d 100644
+index 93dd059..6d4ab73 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -542,7 +542,7 @@ index 93dd059..15e0c5d 100644
 -  "version": "0.1.1",
 -  "identifier": "com.maodie.desktop-pet",
 +  "productName": "菠萝之王",
-+  "version": "0.1.3",
++  "version": "0.1.4",
 +  "identifier": "com.maodie.personal-proxy",
    "build": {
      "beforeDevCommand": "pnpm dev",
@@ -822,7 +822,7 @@ index 02d6032..961d9da 100644
                发送
              </button>
 diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
-index 6bae416..4db68dc 100644
+index 6bae416..7484865 100644
 --- a/src/app/PetApp.tsx
 +++ b/src/app/PetApp.tsx
 @@ -1,5 +1,4 @@
@@ -857,40 +857,46 @@ index 6bae416..4db68dc 100644
 -  const [toast, setToast] = useState("");
    const [direction, setDirection] = useState<"left" | "right">("right");
    const pointerStart = useRef<PointerSample | undefined>(undefined);
-@@ -45,4 +37,9 @@ export function PetApp() {
+@@ -45,7 +37,8 @@ export function PetApp() {
    const dispatch = useCallback((event: PetEvent) => rawDispatch(event), []);
 
+-  const scheduleIdle = useCallback(() => {
+-    scheduler.schedule(settings.idleScheduler, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
+-  }, [dispatch, scheduler, settings.idleScheduler]);
 +  const onComplete = useCallback(
 +    (state: VisualState) => dispatch({ type: "ANIMATION_COMPLETE", state }),
 +    [dispatch],
 +  );
-+
-   const scheduleIdle = useCallback(() => {
-     scheduler.schedule(settings.idleScheduler, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
-@@ -87,5 +84,5 @@ export function PetApp() {
+
+   useEffect(() => {
+@@ -87,5 +80,5 @@ export function PetApp() {
        (dispose) => (unlistenSettings = dispose),
      );
 -    void listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
 +    void appWindow.listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
        (dispose) => (unlistenChat = dispose),
      );
-@@ -101,56 +98,16 @@ export function PetApp() {
-     if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) scheduleIdle();
+@@ -97,59 +90,24 @@ export function PetApp() {
+   }, [appWindow, dispatch]);
+
++  // A style-only save must not restart the idle timer or reverse an ongoing walk.
++  const { enabled, minDelayMs, maxDelayMs } = settings.idleScheduler;
+   useEffect(() => {
+-    scheduler.cancel();
+-    if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) scheduleIdle();
++    if (!machine.mode && ["sitting", "walking", "sleeping"].includes(machine.visual)) {
++      scheduler.schedule({ enabled, minDelayMs, maxDelayMs }, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
++    }
      return () => scheduler.cancel();
 -  }, [machine.mode, machine.visual, scheduleIdle, scheduler]);
-+  }, [machine, scheduleIdle, scheduler]);
++  }, [dispatch, enabled, machine, maxDelayMs, minDelayMs, scheduler]);
 
    useEffect(() => {
 -    if (machine.visual !== "walking" || machine.mode) return;
-+    if (!settings.idleScheduler.enabled) dispatch({ type: "IDLE_DISABLED" });
-+  }, [dispatch, settings.idleScheduler.enabled]);
-+
-+  useLayoutEffect(() => {
-+    if (!settings.idleScheduler.enabled || machine.visual !== "walking" || machine.mode) return;
-     setDirection(machine.direction);
-     return startWalking(machine.direction, settings, setDirection);
-   }, [machine.direction, machine.mode, machine.visual, settings]);
-
+-    setDirection(machine.direction);
+-    return startWalking(machine.direction, settings, setDirection);
+-  }, [machine.direction, machine.mode, machine.visual, settings]);
+-
 -  useEffect(() => {
 -    let unlisten: (() => void) | undefined;
 -    void getCurrentWebview()
@@ -928,23 +934,31 @@ index 6bae416..4db68dc 100644
 -      .catch(() => undefined);
 -    return () => unlisten?.();
 -  }, [dispatch, scheduler]);
--
++    if (!enabled) dispatch({ type: "IDLE_DISABLED" });
++  }, [dispatch, enabled]);
+
 -  useEffect(() => {
 -    if (!toast) return;
 -    const timer = window.setTimeout(() => setToast(""), 4_000);
 -    return () => window.clearTimeout(timer);
 -  }, [toast]);
--
++  const { minSpeed, maxSpeed } = settings.movement;
++  const { scale } = settings.pet;
++  useLayoutEffect(() => {
++    if (!enabled || machine.visual !== "walking" || machine.mode) return;
++    setDirection(machine.direction);
++    return startWalking(machine.direction, { movement: { minSpeed, maxSpeed }, pet: { scale } }, setDirection);
++  }, [enabled, machine.direction, machine.mode, machine.visual, maxSpeed, minSpeed, scale]);
+
    useEffect(() => {
-     if (machine.mode !== "chat_open") return;
-@@ -210,5 +167,5 @@ export function PetApp() {
+@@ -210,5 +168,5 @@ export function PetApp() {
    const onPointerDown = (event: React.PointerEvent) => {
      if (event.button !== 0) return;
 -    pointerStart.current = { x: event.clientX, y: event.clientY, time: performance.now() };
 +    pointerStart.current = { x: event.screenX, y: event.screenY, time: performance.now() };
      dragStarted.current = false;
      event.currentTarget.setPointerCapture(event.pointerId);
-@@ -217,22 +174,17 @@ export function PetApp() {
+@@ -217,22 +175,17 @@ export function PetApp() {
    const onPointerMove = (event: React.PointerEvent) => {
      if (!pointerStart.current || dragStarted.current) return;
 -    const end = { x: event.clientX, y: event.clientY, time: performance.now() };
@@ -970,7 +984,7 @@ index 6bae416..4db68dc 100644
 -      dispatch({ type: "LEFT_CLICK", random: Math.random() });
      }
      pointerStart.current = undefined;
-@@ -240,4 +192,15 @@ export function PetApp() {
+@@ -240,4 +193,15 @@ export function PetApp() {
    };
 
 +  const onPointerUp = (event: React.PointerEvent) => {
@@ -986,7 +1000,7 @@ index 6bae416..4db68dc 100644
 +
    const onContextMenu = (event: React.MouseEvent) => {
      event.preventDefault();
-@@ -249,18 +212,19 @@ export function PetApp() {
+@@ -249,18 +213,20 @@ export function PetApp() {
    return (
      <main
 -      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
@@ -1001,6 +1015,7 @@ index 6bae416..4db68dc 100644
        <PetSprite
 +        key={machine.visual}
          state={machine.visual}
++        skin={settings.appearance.skin}
          direction={direction}
          fpsMultiplier={settings.appearance.animationFpsMultiplier}
 -        onComplete={(state) => dispatch({ type: "ANIMATION_COMPLETE", state })}
@@ -1011,7 +1026,7 @@ index 6bae416..4db68dc 100644
      </main>
    );
 diff --git a/src/app/SettingsApp.tsx b/src/app/SettingsApp.tsx
-index e2e26e2..f6a4da6 100644
+index e2e26e2..c0b75b3 100644
 --- a/src/app/SettingsApp.tsx
 +++ b/src/app/SettingsApp.tsx
 @@ -4,5 +4,5 @@ import { LogicalSize, getAllWindows, getCurrentWindow } from "@tauri-apps/api/wi
@@ -1062,14 +1077,20 @@ index e2e26e2..f6a4da6 100644
 +      setStatus((error as { message?: string })?.message ?? "测试失败，请检查接口配置");
      }
    };
-@@ -56,5 +67,5 @@ export function SettingsApp() {
+@@ -56,17 +67,29 @@ export function SettingsApp() {
      <main className="dialog-window settings-window">
        <header className="dialog-titlebar" data-tauri-drag-region>
 -        <div><strong>耄耋设置</strong><span>别乱调，调坏了我可不管。</span></div>
 +        <div><strong>菠萝之王设置</strong><span>外观、互动与快捷问答</span></div>
          <button onClick={() => void getCurrentWindow().hide()}>×</button>
        </header>
-@@ -64,9 +75,18 @@ export function SettingsApp() {
+-      <SettingsForm value={settings} apiKey={apiKey} onApiKey={setApiKey} onChange={setSettings} />
++      <SettingsForm value={settings} apiKey={apiKey} onApiKey={setApiKey} onChange={(value) => {
++        setSettings(value);
++        setStatus("");
++      }} />
+       <footer className="settings-actions">
+         <span>{status}</span>
          <button className="text-button" onClick={() => void test()}>测试连接</button>
          <button className="text-button danger" onClick={async () => {
 -          await invoke("delete_api_key", { providerId: "openai-compatible" });
@@ -1192,18 +1213,47 @@ index 734463e..c12ba30 100644
            {message.status === "stopped" && <small>已停止</small>}
            {message.status === "error" && <small>生成失败</small>}
 diff --git a/src/components/PetSprite.tsx b/src/components/PetSprite.tsx
-index 64a5d10..22db832 100644
+index 64a5d10..42bf0bc 100644
 --- a/src/components/PetSprite.tsx
 +++ b/src/components/PetSprite.tsx
-@@ -1,4 +1,5 @@
- import { useEffect, useMemo, useState } from "react";
+@@ -1,20 +1,16 @@
+-import { useEffect, useMemo, useState } from "react";
 -import { ANIMATION_CONFIG, type VisualState } from "../pet/types";
++import { useEffect, useState } from "react";
 +import type { VisualState } from "../pet/types";
 +import { playFrames } from "../pet/playFrames";
++import type { PetSkin } from "../settings/schema";
 
- const frameModules = import.meta.glob<string>("../assets/pet/*/*.png", {
-@@ -26,33 +27,18 @@ export function PetSprite({ state, direction, fpsMultiplier = 1, onComplete }: P
+-const frameModules = import.meta.glob<string>("../assets/pet/*/*.png", {
++const frameModules = import.meta.glob<string>(["../assets/pet/*/*.png", "../assets/pet-skins/*/*/*.png"], {
+   eager: true,
+-  query: "?url",
++  query: "?url&no-inline",
+   import: "default",
+ });
+
+-function framesFor(state: VisualState): string[] {
+-  return Object.entries(frameModules)
+-    .filter(([path]) => path.includes(`/pet/${state}/`))
+-    .sort(([left], [right]) => left.localeCompare(right))
+-    .map(([, url]) => url);
+-}
+-
+ type Props = {
+   state: VisualState;
++  skin: PetSkin;
+   direction: "left" | "right";
+   fpsMultiplier?: number;
+@@ -22,37 +18,27 @@ type Props = {
+ };
+
+-export function PetSprite({ state, direction, fpsMultiplier = 1, onComplete }: Props) {
+-  const frames = useMemo(() => framesFor(state), [state]);
++export function PetSprite({ state, skin, direction, fpsMultiplier = 1, onComplete }: Props) {
    const [frame, setFrame] = useState(0);
++  const folder = skin === "illustrated" ? "pet" : `pet-skins/${skin}`;
++  const path = `../assets/${folder}/${state}/0${frame}.png`;
++  const src = frameModules[path];
 
 -  useEffect(() => {
 -    setFrame(0);
@@ -1226,17 +1276,21 @@ index 64a5d10..22db832 100644
 -    }, 1_000 / Math.max(1, config.fps * fpsMultiplier));
 -    return () => window.clearInterval(interval);
 -  }, [fpsMultiplier, frames.length, onComplete, state]);
++  // Every style has the same eight poses. Changing only the source keeps the frame and deadline.
 +  useEffect(
-+    () => playFrames(state, frames.length, fpsMultiplier, setFrame, onComplete),
-+    [fpsMultiplier, frames.length, onComplete, state],
++    () => playFrames(state, 8, fpsMultiplier, setFrame, onComplete),
++    [fpsMultiplier, onComplete, state],
 +  );
 
++  if (!src) throw new Error(`缺少桌宠动画帧 ${path}`);
    return (
      <img
        className="pet-sprite"
+-      src={frames[frame] ?? frames[0]}
++      data-skin={skin}
 +      data-state={state}
 +      data-frame={frame}
-       src={frames[frame] ?? frames[0]}
++      src={src}
        alt=""
        draggable={false}
 -      style={{ transform: direction === "left" ? "scaleX(-1)" : undefined }}
@@ -1244,29 +1298,44 @@ index 64a5d10..22db832 100644
      />
    );
 diff --git a/src/components/SettingsForm.tsx b/src/components/SettingsForm.tsx
-index 445c433..9d2a885 100644
+index 445c433..97493f0 100644
 --- a/src/components/SettingsForm.tsx
 +++ b/src/components/SettingsForm.tsx
-@@ -28,5 +28,4 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+@@ -1,3 +1,3 @@
+-import type { AppSettings } from "../settings/schema";
++import { PET_SKINS, type AppSettings, type PetSkin } from "../settings/schema";
+
+ type Props = {
+@@ -15,4 +15,9 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+       <section>
+         <h2>外观</h2>
++        <label>形象风格
++          <select value={value.appearance.skin} onChange={(event) => patch("appearance", { skin: event.target.value as PetSkin })}>
++            {Object.entries(PET_SKINS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
++          </select>
++        </label>
+         <label>
+           桌宠缩放 <output>{Math.round(value.pet.scale * 100)}%</output>
+@@ -28,5 +33,4 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
          <label className="check"><input type="checkbox" checked={value.pet.alwaysOnTop} onChange={(event) => patch("pet", { alwaysOnTop: event.target.checked })} /> 始终置顶</label>
          <label className="check"><input type="checkbox" checked={value.pet.showOnStartup} onChange={(event) => patch("pet", { showOnStartup: event.target.checked })} /> 启动时显示</label>
 -        <label className="check"><input type="checkbox" checked={value.appearance.showFeedHint} onChange={(event) => patch("appearance", { showFeedHint: event.target.checked })} /> 显示投喂提示</label>
          <label>对话主题
            <select value={value.appearance.theme} onChange={(event) => patch("appearance", { theme: event.target.value as AppSettings["appearance"]["theme"] })}>
-@@ -37,4 +36,5 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+@@ -37,4 +41,5 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
        <section>
          <h2>行为</h2>
 +        <p className="muted">轻点抚摸，偶尔会短叫一声。按住半秒再松开，它会开心地摇尾巴。拖动可换位置，右键打开对话。</p>
          <label className="check"><input type="checkbox" checked={value.idleScheduler.enabled} onChange={(event) => patch("idleScheduler", { enabled: event.target.checked })} /> 启用随机行为</label>
          <div className="two-columns">
-@@ -42,5 +42,5 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+@@ -42,5 +47,5 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
            <label>最长等待（秒）<input type="number" min="1" value={value.idleScheduler.maxDelayMs / 1000} onChange={(event) => patch("idleScheduler", { maxDelayMs: Number(event.target.value) * 1000 })} /></label>
          </div>
 -        <label>哈气概率 <output>{Math.round(value.interaction.hissProbability * 100)}%</output>
 +        <label>短叫概率 <output>{Math.round(value.interaction.hissProbability * 100)}%</output>
            <input type="range" min="0" max="1" step="0.01" value={value.interaction.hissProbability} onChange={(event) => patch("interaction", { hissProbability: Number(event.target.value) })} />
          </label>
-@@ -48,6 +48,10 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+@@ -48,6 +53,10 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
        </section>
        <section>
 -        <h2>模型</h2>
@@ -1279,12 +1348,12 @@ index 445c433..9d2a885 100644
 +        }} /></label>
          <label>Model<input value={value.chat.providerConfig.model} onChange={(event) => patch("chat", { providerConfig: { ...value.chat.providerConfig, model: event.target.value } })} /></label>
          <label>API Key<input type="password" autoComplete="off" value={apiKey} placeholder={value.chat.providerConfig.apiKeyRef ? "已安全保存（输入可更新）" : "sk-…"} onChange={(event) => onApiKey(event.target.value)} /></label>
-@@ -60,6 +64,6 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
+@@ -60,6 +69,6 @@ export function SettingsForm({ value, apiKey, onApiKey, onChange }: Props) {
        <section>
          <h2>关于</h2>
 -        <p>圆头耄耋桌宠 0.1.0</p>
 -        <p className="muted">程序代码采用 MIT 许可证。角色参考素材版权归原始权利人，仅供获得授权的个人使用。</p>
-+        <p>菠萝之王桌宠 0.1.3</p>
++        <p>菠萝之王桌宠 0.1.4</p>
 +        <p className="muted">程序代码采用 MIT 许可证。桌宠形象以菠萝的照片为原型。</p>
        </section>
      </div>
@@ -1299,29 +1368,52 @@ index 6fe7389..3a97d32 100644
 +  if (result.failed === 0) return `菠萝之王吃掉了 ${result.succeeded} 个文件，可在回收站恢复`;
    if (result.succeeded === 0) return `投喂失败：${result.errors[0]?.message ?? "文件没有移动"}`;
    return `成功吃掉 ${result.succeeded} 个，${result.failed} 个失败`;
+diff --git a/src/pet/idleScheduler.ts b/src/pet/idleScheduler.ts
+index 2faebc2..367e653 100644
+--- a/src/pet/idleScheduler.ts
++++ b/src/pet/idleScheduler.ts
+@@ -14,5 +14,8 @@ export class IdleScheduler {
+   ) {}
+
+-  schedule(config: AppSettings["idleScheduler"], callback: (random: number) => void): void {
++  schedule(
++    config: Pick<AppSettings["idleScheduler"], "enabled" | "minDelayMs" | "maxDelayMs">,
++    callback: (random: number) => void,
++  ): void {
+     this.cancel();
+     if (!config.enabled) return;
 diff --git a/src/pet/movementController.ts b/src/pet/movementController.ts
-index b89b8a0..3e5c0ba 100644
+index b89b8a0..3e63192 100644
 --- a/src/pet/movementController.ts
 +++ b/src/pet/movementController.ts
-@@ -1,3 +1,3 @@
+@@ -1,8 +1,11 @@
 -import { LogicalPosition, availableMonitors, getCurrentWindow } from "@tauri-apps/api/window";
 +import { PhysicalPosition, availableMonitors, getCurrentWindow } from "@tauri-apps/api/window";
  import type { AppSettings } from "../settings/schema";
 
-@@ -13,4 +13,5 @@ export function startWalking(
+ export function startWalking(
+   direction: "left" | "right",
+-  settings: AppSettings,
++  settings: {
++    movement: Pick<AppSettings["movement"], "minSpeed" | "maxSpeed">;
++    pet: Pick<AppSettings["pet"], "scale">;
++  },
+   onDirection: (direction: "left" | "right") => void,
+ ): () => void {
+@@ -13,4 +16,5 @@ export function startWalking(
      Math.random() * Math.max(0, settings.movement.maxSpeed - settings.movement.minSpeed);
    let last = performance.now();
 +  let fraction = 0;
    const appWindow = getCurrentWindow();
 
-@@ -25,4 +26,6 @@ export function startWalking(
+@@ -25,4 +29,6 @@ export function startWalking(
          availableMonitors(),
        ]);
 +      // A press or drag can stop the walk while the native queries are in flight.
 +      if (!active) return;
        const monitor =
          monitors.find((item) => {
-@@ -37,20 +40,25 @@ export function startWalking(
+@@ -37,20 +43,25 @@ export function startWalking(
          }) ?? monitors[0];
        if (monitor) {
 -        const minX = monitor.workArea.position.x / scaleFactor;
@@ -1451,17 +1543,24 @@ index 39bb58e..bd17b6c 100644
    hissing: { fps: 12, loop: false },
  };
 diff --git a/src/settings/defaults.ts b/src/settings/defaults.ts
-index 4dde827..93a9a6c 100644
+index 4dde827..ca89b7a 100644
 --- a/src/settings/defaults.ts
 +++ b/src/settings/defaults.ts
-@@ -11,5 +11,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
+@@ -1,3 +1,3 @@
+-import type { AppSettings } from "./schema";
++import { PET_SKINS, type AppSettings } from "./schema";
+
+ export const DEFAULT_SETTINGS: AppSettings = {
+@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
+   },
    appearance: {
++    skin: "illustrated",
      animationFpsMultiplier: 1,
 -    showFeedHint: true,
 +    showFeedHint: false,
      theme: "system",
    },
-@@ -31,10 +31,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
+@@ -31,10 +32,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
    },
    chat: {
 -    saveHistory: true,
@@ -1475,7 +1574,16 @@ index 4dde827..93a9a6c 100644
 +      model: "",
        temperature: 0.8,
        maxOutputTokens: 800,
-@@ -77,4 +77,11 @@ export function migrateSettings(value: unknown): AppSettings {
+@@ -72,4 +73,8 @@ export function migrateSettings(value: unknown): AppSettings {
+     version: 1 as const,
+   };
++  const skin = merged.appearance.skin;
++  if (typeof skin !== "string" || !Object.hasOwn(PET_SKINS, skin)) {
++    merged.appearance.skin = DEFAULT_SETTINGS.appearance.skin;
++  }
+   merged.pet.scale = Math.min(2, Math.max(0.5, Number(merged.pet.scale) || 1));
+   merged.interaction.hissProbability = Math.min(
+@@ -77,4 +82,11 @@ export function migrateSettings(value: unknown): AppSettings {
      Math.max(0, Number(merged.interaction.hissProbability) || 0),
    );
 +  // Empty fields become 0, and browser timers overflow above a signed 32-bit delay.
@@ -1487,6 +1595,28 @@ index 4dde827..93a9a6c 100644
 +  }
    if (merged.idleScheduler.minDelayMs > merged.idleScheduler.maxDelayMs) {
      [merged.idleScheduler.minDelayMs, merged.idleScheduler.maxDelayMs] = [
+diff --git a/src/settings/schema.ts b/src/settings/schema.ts
+index 8ff62d5..30f7bec 100644
+--- a/src/settings/schema.ts
++++ b/src/settings/schema.ts
+@@ -9,4 +9,11 @@ export type ProviderConfig = {
+ };
+
++export const PET_SKINS = {
++  illustrated: "经典插画",
++  realistic: "写实菠萝",
++  pixel: "像素菠萝",
++} as const;
++export type PetSkin = keyof typeof PET_SKINS;
++
+ export type AppSettings = {
+   version: 1;
+@@ -18,4 +25,5 @@ export type AppSettings = {
+   };
+   appearance: {
++    skin: PetSkin;
+     animationFpsMultiplier: number;
+     showFeedHint: boolean;
 diff --git a/src/skills/maodie.system.md b/src/skills/maodie.system.md
 index 5c6d21a..883f0a5 100644
 --- a/src/skills/maodie.system.md
@@ -1517,6 +1647,20 @@ index 5c6d21a..883f0a5 100644
 +这里只接收文字，不连接工具或 MCP，不操作文件、设备和账户。需要执行任务时，说明应交给哪个工作站。
 
  # 能力边界
+diff --git a/src/styles.css b/src/styles.css
+index 8256b56..c50f288 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -31,4 +31,9 @@ button { cursor: pointer; }
+ }
+
++.pet-sprite[data-skin="pixel"] {
++  image-rendering: pixelated;
++  filter: none;
++}
++
+ .pet-window.is-drop-target .pet-sprite {
+   filter: drop-shadow(0 0 10px #f4ca65) saturate(1.1);
 diff --git a/tests/chatSession.test.ts b/tests/chatSession.test.ts
 new file mode 100644
 index 0000000..7ee2fe9
@@ -1730,3 +1874,32 @@ index 0000000..3b34af1
 +  expect(turn).not.toHaveBeenCalled();
 +  expect(desktop.x).toBe(542);
 +});
+diff --git a/tests/settings.test.ts b/tests/settings.test.ts
+index 7bed4f5..75f12eb 100644
+--- a/tests/settings.test.ts
++++ b/tests/settings.test.ts
+@@ -6,4 +6,24 @@ describe("settings", () => {
+   });
+
++  it("defaults old settings and unsupported styles to the original illustration", () => {
++    expect(migrateSettings({ appearance: { theme: "dark" } }).appearance)
++      .toMatchObject({ skin: "illustrated", theme: "dark" });
++    for (const skin of ["unknown", "constructor", null, ["pixel"], 0]) {
++      expect(migrateSettings({ appearance: { skin } }).appearance.skin).toBe("illustrated");
++    }
++  });
++
++  it("round-trips each style while preserving the chat provider and interaction preferences", () => {
++    const current = migrateSettings({
++      appearance: { theme: "light", animationFpsMultiplier: 1.5 },
++      interaction: { hissProbability: 0.7 },
++      chat: { providerConfig: { baseUrl: "https://example.invalid/v1", model: "test", apiKeyRef: "ref" } },
++    });
++    for (const skin of ["realistic", "pixel", "illustrated"]) {
++      const next = { ...current, appearance: { ...current.appearance, skin } };
++      expect(migrateSettings(JSON.parse(JSON.stringify(next)))).toEqual(next);
++    }
++  });
++
+   it("migrates partial values and clamps risky ranges", () => {
+     const settings = migrateSettings({
