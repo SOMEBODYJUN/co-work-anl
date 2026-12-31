@@ -8,7 +8,9 @@
       "tag": "pp33/monica:4.1.2",
       "file": "station-monica-4.1.2-amd64.tar.gz",
       "license": "AGPL-3.0",
-      "platform": "linux/amd64"
+      "platform": "linux/amd64",
+      "sha256": "bd399d1630b91bcac18a1fecd7151f49a5dcb21f330d2f9ac51fa99ae960b3a3",
+      "bytes": 237093276
     },
     {
       "id": "mariadb",
@@ -17,7 +19,9 @@
       "tag": "pp33/mariadb:10.11.20",
       "file": "station-mariadb-10.11.20-amd64.tar.gz",
       "license": "GPL-2.0",
-      "platform": "linux/amd64"
+      "platform": "linux/amd64",
+      "sha256": "58c76cc34bcb365f88a7ab17f37b27afbe1b45c288a20e5e1e03d2eef504f2c2",
+      "bytes": 108954238
     },
     {
       "id": "rsshub",
@@ -26,7 +30,9 @@
       "tag": "pp33/rsshub:45a6c9d",
       "file": "station-rsshub-45a6c9d-amd64.tar.gz",
       "license": "AGPL-3.0",
-      "platform": "linux/amd64"
+      "platform": "linux/amd64",
+      "sha256": "3378ef931f24a7692965d211cc1694c2ce3610a8d11ee91644b3e6191dd13485",
+      "bytes": 155234323
     },
     {
       "id": "trendradar-mcp",
@@ -35,7 +41,9 @@
       "tag": "pp33/trendradar-mcp:5.0.0",
       "file": "station-trendradar-mcp-5.0.0-amd64.tar.gz",
       "license": "GPL-3.0",
-      "platform": "linux/amd64"
+      "platform": "linux/amd64",
+      "sha256": "f811938c1febcad79dce7f67ba23a1312d8219b01edea738a657f07308adbe66",
+      "bytes": 171986234
     }
   ],
   "files": [
@@ -123,9 +131,15 @@
       "source": "https://github.com/sansan0/TrendRadar/tree/93c400e791d70cade2d1be46f4f9aace9e6efac2",
       "version": "6.13.0",
       "license": "GPL-3.0",
-      "sha256": "2493bcfb56ad184ca75d2d4bb55df338f7abe24194480599f922415b081b4140",
-      "bytes": 1299540,
-      "build": "editor/npm ci --ignore-scripts && npm run build:single"
+      "sha256": "7d1a7374a6ea52e56b1495513af2bec25f5004addad8a4da2a918f85233864c8",
+      "bytes": 1443026,
+      "wheels": [
+        {
+          "url": "https://files.pythonhosted.org/packages/86/bf/899e81e4cce32febab4fb42bb97dcdf66bc135272882d1987881a4b519e9/pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+          "sha256": "5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b"
+        }
+      ],
+      "build": "Apply stations/information/editor_defaults.py in upstream source then cd editor && npm ci --ignore-scripts && npm run build:single"
     }
   ]
 }

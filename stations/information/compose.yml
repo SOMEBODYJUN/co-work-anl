@@ -22,6 +22,7 @@ services:
     pull_policy: never
     restart: "no"
     command: ["python", "-m", "trendradar"]
+    user: "${COLLECT_USER:-0:0}"
     mem_limit: 768m
     environment:
       TZ: Asia/Shanghai
@@ -30,6 +31,8 @@ services:
     volumes:
       - "${STATION_DATA:?}/config:/app/config:ro"
       - "${STATION_DATA:?}/output:/app/output"
+      # The upstream exporter also writes /app/index.html for GitHub Pages.
+      - "${STATION_DATA:?}/output/.root-index.html:/app/index.html"
   query:
     image: pp33/trendradar-mcp:5.0.0
     pull_policy: never

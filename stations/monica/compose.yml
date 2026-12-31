@@ -28,7 +28,9 @@ services:
         condition: service_healthy
     ports: ["127.0.0.1:18065:80"]
     environment:
-      APP_ENV: production
+      # v4.1.2 forces https redirects in production. Loopback HTTP uses upstream local mode.
+      APP_ENV: local
+      APP_FORCE_URL: "true"
       APP_DEBUG: "false"
       APP_URL: http://127.0.0.1:18065
       APP_KEY: ${APP_KEY:?}

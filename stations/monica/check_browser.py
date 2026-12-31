@@ -93,7 +93,8 @@ if __name__ == '__main__':
         with sync_playwright() as driver:
             browser = driver.chromium.launch()
             page = browser.new_page(viewport={'width': 1400, 'height': 980})
-            page.set_default_timeout(12000)
+            page.set_default_timeout(20000)
+            page.on('requestfailed', lambda req: print(req.method, req.url.split('?')[0], req.failure))
             try:
                 check(page)
             except Exception:

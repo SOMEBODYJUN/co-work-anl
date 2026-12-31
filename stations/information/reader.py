@@ -36,6 +36,8 @@ def configure(path, feeds):
 
 def command(data):
     os.environ['STATION_DATA'] = str(data.resolve())
+    if hasattr(os, 'getuid'):
+        os.environ['COLLECT_USER'] = f'{os.getuid()}:{os.getgid()}'
     return ['docker', 'compose', '-f', str(COMPOSE)]
 
 
@@ -55,6 +57,7 @@ def latest(output):
 
 def collect(data):
     output = data / 'output'
+    (output / '.root-index.html').touch(exist_ok=True)
     report = output / 'index.html'
     previous = report.stat().st_mtime_ns if report.is_file() else None
     cmd = command(data)
@@ -75,3 +78,59 @@ def collect(data):
 
 def mcp(data):
     return command(data) + ['run', '--rm', '--no-deps', '-T', 'query']
+
+
+def import_subscriptions(data, app, path):
+    """Accept only the editor's feed and keyword choices, never its .env or delivery credentials."""
+    import re
+    import sys
+    import zipfile
+    import urllib.parse
+    sys.path.insert(0, str(app / 'lib'))
+    import yaml
+    frequency = None
+    if path.suffix.lower() == '.zip':
+        with zipfile.ZipFile(path) as archive:
+            name = 'config/config.yaml'
+            words = 'config/frequency_words.txt'
+            if archive.namelist().count(name) != 1 or archive.getinfo(name).file_size > 1_000_000:
+                raise ValueError('请选择原版编辑器导出的 config.zip')
+            content = archive.read(name)
+            if words in archive.namelist():
+                if archive.getinfo(words).file_size > 1_000_000:
+                    raise ValueError('词表过大')
+                frequency = archive.read(words).decode('utf-8-sig')
+    elif path.suffix.lower() in ('.yaml', '.yml') and path.stat().st_size <= 1_000_000:
+        content = path.read_bytes()
+    else:
+        raise ValueError('请选择原版编辑器导出的 config.zip 或 config.yaml')
+    rss = yaml.safe_load(content)['rss']
+    selected, identifiers = [], set()
+    for feed in rss['feeds']:
+        key = feed['id']
+        if not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}', key) or key in identifiers:
+            raise ValueError('订阅 ID 需唯一，只支持英文、数字、短横线和下划线')
+        identifiers.add(key)
+        url = urllib.parse.urlsplit(feed['url'])
+        if (url.username or url.password or not url.hostname or
+                (url.scheme != 'https' and (url.scheme, url.netloc) != ('http', 'rsshub:1200'))):
+            raise ValueError('请使用无凭证的 HTTPS 订阅，或 http://rsshub:1200/ 开头的本机路由')
+        if not isinstance(feed.get('enabled', True), bool) or not str(feed['name']).strip():
+            raise ValueError('订阅名或启用状态无效')
+        selected.append({k: feed[k] for k in ('id', 'name', 'url', 'enabled', 'max_age_days', 'max_items') if k in feed})
+    if not rss.get('enabled') or not any(f.get('enabled', True) for f in selected):
+        raise ValueError('至少选择一个启用的 RSS 订阅源')
+    active = data / 'config/config.yaml'
+    current = yaml.safe_load(active.read_bytes())
+    current['rss']['feeds'] = selected
+    if 'freshness_filter' in rss:
+        current['rss']['freshness_filter'] = rss['freshness_filter']
+    update = {active: yaml.safe_dump(current, allow_unicode=True, sort_keys=False)}
+    if frequency is not None:
+        update[active.with_name('frequency_words.txt')] = frequency
+    for filename, text in update.items():
+        temp = filename.with_suffix('.next')
+        temp.write_text(text, encoding='utf-8')
+        filename.with_suffix(filename.suffix + '.previous').write_bytes(filename.read_bytes())
+        temp.replace(filename)
+    print(f'已更新 {len(selected)} 个订阅源。保持原有通知、AI 和存储设置。')
