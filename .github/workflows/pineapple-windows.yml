@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: pineapple-upgrade-${{ github.ref }}
   cancel-in-progress: true
@@ -28,10 +29,40 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 32
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
+      - name: Retest an existing installer only when all release inputs match
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/pineapple-windows.yml/runs?event=push&branch=$env:GITHUB_REF_NAME&status=completed&per_page=5" | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prior = $runs.workflow_runs | Where-Object {
+            $_.head_branch -eq $env:GITHUB_REF_NAME -and $_.head_repository.full_name -eq $env:GITHUB_REPOSITORY
+          } | Select-Object -First 1
+          if (-not $prior) { exit 0 }
+          $source = $prior.head_sha
+          git merge-base --is-ancestor $source HEAD
+          if ($LASTEXITCODE) { exit 0 }
+          $inputs = @('catalogs/sources.lock.json', 'integrations/prepare.py', 'integrations/patches/maodie.patch',
+            'integrations/pineapple', 'integrations/Maodie-LICENSE.txt', 'scripts/pineapple-windows.ps1',
+            'tests/pineapple-assets.test.mjs')
+          git diff --quiet $source HEAD -- @inputs
+          if ($LASTEXITCODE) { exit 0 }
+          $artifacts = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$($prior.id)/artifacts" | ConvertFrom-Json
+          $package = $artifacts.artifacts | Where-Object { $_.name -eq 'pineapple-king-windows-x64' -and -not $_.expired }
+          if (-not $package) { exit 0 }
+          gh run download $prior.id -n $package.name -D .state/retest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "bundle=.state/retest" >> $env:GITHUB_OUTPUT
+          "Fresh install of the unchanged package from $($prior.html_url) at $source" >> $env:GITHUB_STEP_SUMMARY
+          Write-Host "Retesting NSIS from $($prior.id) at $source"
       - name: Install pinned pnpm and check Rust
+        if: steps.reuse.outputs.bundle == ''
         run: |
           npm install --global pnpm@10.14.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -39,10 +70,14 @@ jobs:
       - name: Check 48 PNG alpha channels and ground alignment
         run: node --test tests/pineapple-assets.test.mjs
       - name: Apply workstation patches and build native NSIS
+        if: steps.reuse.outputs.bundle == ''
         run: python -I -X utf8 integrations/prepare.py maodie --dest .state/desktop --build native
       - name: Stage installer, digest and updater
+        env:
+          RETEST: ${{ steps.reuse.outputs.bundle }}
         run: |
           $bundle = '.state/desktop/maodie/src-tauri/target/release/bundle/nsis'
+          if ($env:RETEST) { $bundle = $env:RETEST }
           $packages = @(Get-ChildItem -LiteralPath $bundle -File -Filter '*-setup.exe')
           if ($packages.Count -ne 1) { throw "Expected one installer, got $($packages.Count)" }
           $setup = $packages[0]
@@ -52,6 +87,9 @@ jobs:
           New-Item -ItemType Directory .state/package | Out-Null
           Copy-Item -LiteralPath $setup.FullName, 'scripts/pineapple-windows.ps1', 'integrations/Maodie-LICENSE.txt' -Destination .state/package
           $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $setup.FullName).Hash
+          if ($env:RETEST -and $digest -ne (Get-Content -Raw .state/retest/installer.sha256).Trim()) {
+            throw 'Retest installer digest mismatch'
+          }
           $digest | Set-Content .state/package/installer.sha256 -Encoding ascii
           "NSIS SHA-256: $digest" | Out-File $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -65,6 +103,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item scripts/pineapple-smoke.mjs .state/smoke/
       - name: Seed a real per-user NSIS registration under the previous product name
+        if: steps.reuse.outputs.bundle == ''
         working-directory: .state/desktop/maodie
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
@@ -82,7 +121,7 @@ jobs:
           if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\圆头耄耋')) {
             throw 'Previous product registration was not created'
           }
-      - name: Upgrade, start and exercise the app on a disposable Windows runner
+      - name: Install or upgrade and exercise the app on a disposable Windows runner
         timeout-minutes: 4
         shell: powershell
         run: |
@@ -94,15 +133,32 @@ jobs:
           $nested = New-Item -ItemType Directory -Path (Join-Path $config '验收样本')
           $sentinel = Join-Path $nested.FullName 'history.txt'
           [IO.File]::WriteAllText($sentinel, '菠萝，早安！')
-          # Keep the app and Playwright in one process tree on the disposable VM.
-          # No debugging argument is included in the installer or in the updater.
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
-          $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:RUNNER_TEMP 'pet-smoke-profile'
-          ./.state/package/pineapple-windows.ps1
+          # On this disposable runner the release WebView2 processes did not inherit
+          # environment switches. Use Microsoft's per-app options only during startup.
+          $key = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2'
+          $options = @{
+            AdditionalBrowserArguments = '--remote-debugging-port=9222'
+            UserDataFolder = (Join-Path $env:RUNNER_TEMP 'pet-smoke-profile')
+          }
+          $created = @()
+          try {
+            foreach ($option in $options.Keys) {
+              $path = Join-Path $key $option
+              if (-not (Test-Path -LiteralPath $path)) { New-Item -Path $path -Force | Out-Null }
+              foreach ($app in @('com.maodie.personal-proxy', 'maodie-desktop-pet.exe')) {
+                New-ItemProperty -LiteralPath $path -Name $app -PropertyType String -Value $options[$option] | Out-Null
+                $created += @{ LiteralPath = $path; Name = $app }
+              }
+            }
+            ./.state/package/pineapple-windows.ps1
+          } finally {
+            foreach ($entry in $created) { Remove-ItemProperty @entry }
+          }
           if ([IO.File]::ReadAllText($sentinel) -cne '菠萝，早安！') { throw 'Nested configuration changed' }
           $webviews = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'")
           $debugging = @($webviews | Where-Object { $_.CommandLine -match '--remote-debugging-port=9222' })
           Write-Host "WebView2 processes: $($webviews.Count), with CDP flag: $($debugging.Count)"
+          Get-Process -Name maodie-desktop-pet | Select-Object Id, MainWindowTitle, Responding | Format-List
           node .state/smoke/pineapple-smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
