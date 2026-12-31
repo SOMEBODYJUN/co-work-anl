@@ -100,9 +100,13 @@ def review(case, compute_only, phase, log):
         pandoc = Path(paths['Pandoc'])
     if not pandoc.is_absolute() or not pandoc.is_file():
         raise ValueError(f'未找到 Pandoc。保留 CPU 结果，修复学习与文档模块后可接续：{result}')
-    data = subprocess.check_output([str(pandoc), '--sandbox', '-f', 'markdown', '-t', 'docx'],
-                                   input=text.encode('utf-8'))
-    save_new(report, data)
+    # Explicit output is required by Windows Pandoc for a binary DOCX target.
+    # Publish only a complete generated file, without replacing a user's document.
+    with tempfile.TemporaryDirectory(prefix='docx-', dir=out) as temporary:
+        generated = Path(temporary) / 'review.docx'
+        subprocess.run([str(pandoc), '--sandbox', '-f', 'markdown', '-t', 'docx',
+                        '--output', str(generated)], input=text.encode('utf-8'), check=True)
+        save_new(report, generated.read_bytes())
     log('已生成', str(report))
 
 
