@@ -137,6 +137,26 @@ foreach ($id in @('officecli','pandoc')) {
     Test-Exit "$id help"
     if (($help | Out-String).Length -lt 40) { throw "Empty $id output" }
 }
+# Let every independent native station report its own result in one run.
+$failedStations = @()
+foreach ($id in @('ocr','pygwalker','bookkeeping')) {
+    try {
+        if ($id -eq 'bookkeeping') {
+            & $cmd -Id bookkeeping -Headless
+            Test-Exit 'Bookkeeping start'
+            if (-not [IO.File]::Exists((Join-Path $personal 'Life\Bookkeeping\bookkeeping.db'))) { throw 'Wrong database location' }
+            & $cmd -Id bookkeeping -Action stop
+            Test-Exit 'Bookkeeping stop'
+            Write-Host 'Bookkeeping service, database and shutdown verified.'
+        } else { Test-App $id }
+    } catch {
+        $failedStations += $id
+        Write-Warning "$id failed: $($_.Exception.Message)"
+    } finally {
+        & $cmd -Id $id -Action stop
+        if ($LASTEXITCODE) { $failedStations += "$id stop" }
+    }
+}
 # Use the installed interpreter, notebook, Pandoc and OfficeCLI to complete
 # the same two-step document task a user runs, after all staging has gone.
 $review = Join-Path $root 'scripts\workflows\bootstrap_review.py'
@@ -156,15 +176,5 @@ if (-not [IO.File]::Exists($word)) { throw 'Word review not generated' }
 & $state.paths.OfficeCli validate $word
 Test-Exit 'OfficeCLI validation of generated Word document'
 Write-Host 'Verified compute-only, unchanged CPU output on resume and generated Word document.'
-try {
-    Test-App 'ocr'
-    Test-App 'pygwalker'
-    & $cmd -Id bookkeeping -Headless
-    Test-Exit 'Bookkeeping start'
-    if (-not [IO.File]::Exists((Join-Path $personal 'Life\Bookkeeping\bookkeeping.db'))) { throw 'Wrong database location' }
-    & $cmd -Id bookkeeping -Action stop
-    Test-Exit 'Bookkeeping stop'
-} finally {
-    foreach ($id in @('ocr','pygwalker','bookkeeping')) { & $cmd -Id $id -Action stop }
-}
+if ($failedStations.Count) { throw "Failed stations: $($failedStations -join ', ')" }
 Write-Host 'Verified installed Windows runtime, receipt, original files, settings, shortcuts and independent recovery.'
