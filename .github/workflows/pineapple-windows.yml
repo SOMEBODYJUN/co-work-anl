@@ -64,7 +64,6 @@ jobs:
           "Fresh install of the unchanged package from $($prior.html_url) at $source" >> $env:GITHUB_STEP_SUMMARY
           Write-Host "Retesting NSIS from $($prior.id) at $source"
       - name: Install pinned pnpm and check Rust
-        if: steps.reuse.outputs.bundle == ''
         run: |
           npm install --global pnpm@10.14.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -74,6 +73,9 @@ jobs:
       - name: Apply workstation patches and build native NSIS
         if: steps.reuse.outputs.bundle == ''
         run: python -I -X utf8 integrations/prepare.py maodie --dest .state/desktop --build native
+      - name: Prepare the pinned fixture project without recompiling the reused binary
+        if: steps.reuse.outputs.bundle != ''
+        run: python -I -X utf8 integrations/prepare.py maodie --dest .state/desktop --build frontend
       - name: Stage installer, digest and updater
         env:
           RETEST: ${{ steps.reuse.outputs.bundle }}
@@ -128,8 +130,10 @@ jobs:
             throw 'Previous product registration was not created'
           }
       - name: Install or upgrade and exercise the app on a disposable Windows runner
+        id: smoke
         timeout-minutes: 4
-        shell: powershell
+        # Parse the workflow's UTF-8 literals in pwsh. The launcher still uses Windows PowerShell 5.1.
+        shell: pwsh
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
           $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
@@ -166,7 +170,9 @@ jobs:
             Copy-Item -LiteralPath '.state/package' -Destination $folder -Recurse
             $updater = Join-Path $folder 'pineapple-windows.ps1'
             Set-Content -LiteralPath $updater -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" -Encoding ascii
-            & (Join-Path $folder 'pineapple-update.cmd') --no-pause
+            $launcher = (Get-Item -LiteralPath (Join-Path $folder 'pineapple-update.cmd')).FullName
+            "launcher=$launcher" >> $env:GITHUB_OUTPUT
+            & $launcher --no-pause
             if ($LASTEXITCODE) { throw "Update launcher failed: $LASTEXITCODE" }
             if (Get-Item -LiteralPath $updater -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
               throw 'Verified update script still marked as downloaded'
@@ -195,11 +201,23 @@ jobs:
             foreach ($entry in $created) { Remove-ItemProperty @entry }
           }
       - name: Upgrade 菠萝之王 0.1.2 and reinstall 0.1.3 with the packaged updater
-        if: steps.reuse.outputs.bundle == ''
+        env:
+          LAUNCHER: ${{ steps.smoke.outputs.launcher }}
+          RETEST: ${{ steps.reuse.outputs.bundle }}
         working-directory: .state/desktop/maodie
         timeout-minutes: 5
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
+          if ((Get-Item -LiteralPath $env:LAUNCHER).Directory.Name -cne '菠萝 Windows') {
+            throw 'The extracted package path did not retain its Chinese characters'
+          }
+          $pet = Get-Process -Name maodie-desktop-pet
+          $exe = $pet.Path
+          if (-not $pet.CloseMainWindow() -or -not $pet.WaitForExit(15000)) { throw 'Test app did not exit' }
+          if ($env:RETEST) {
+            $release = New-Item -ItemType Directory -Path 'src-tauri/target/release' -Force
+            Copy-Item -LiteralPath $exe -Destination $release.FullName
+          }
           # Keep the same executable. Only the local NSIS fixture gets the previous version.
           $fixture = Join-Path $env:RUNNER_TEMP 'previous-pineapple.json'
           '{"version":"0.1.2"}' | Set-Content -Encoding utf8 $fixture
@@ -208,15 +226,13 @@ jobs:
           $previous = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/*-setup.exe' -File |
             Where-Object { $_.VersionInfo.ProductName -eq '菠萝之王' -and $_.VersionInfo.ProductVersion -eq '0.1.2' })
           if ($previous.Count -ne 1) { throw 'Expected a single 0.1.2 fixture' }
-          $pet = Get-Process -Name maodie-desktop-pet
-          if (-not $pet.CloseMainWindow() -or -not $pet.WaitForExit(15000)) { throw 'Test app did not exit' }
           $install = Start-Process -FilePath $previous[0].FullName -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Fixture failed to install: $($install.ExitCode)" }
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\菠萝之王'
           $config = Join-Path $env:APPDATA 'com.maodie.personal-proxy'
           foreach ($from in @('0.1.2', '0.1.3')) {
             if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne $from) { throw "Expected installed $from" }
-            & (Join-Path $env:RUNNER_TEMP '菠萝 Windows\pineapple-update.cmd') --no-pause
+            & $env:LAUNCHER --no-pause
             if ($LASTEXITCODE) { throw "Update from $from failed: $LASTEXITCODE" }
             $saved = Get-Content -Raw -LiteralPath (Join-Path $config 'maodie.settings.json') | ConvertFrom-Json
             if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '0.1.3' -or

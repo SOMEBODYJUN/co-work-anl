@@ -1,5 +1,7 @@
 @echo off
 setlocal
+rem Let Windows PowerShell 5.1 discover its own modules when launched from pwsh.
+set "PSModulePath="
 rem Release staging pins the exact updater bytes. Never unblock other files.
 set "ps=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if exist "%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe" set "ps=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
