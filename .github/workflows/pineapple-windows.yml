@@ -180,6 +180,16 @@ jobs:
             "launcher=$launcher" >> $env:GITHUB_OUTPUT
             & $launcher --no-pause
             if ($LASTEXITCODE) { throw "Update launcher failed: $LASTEXITCODE" }
+            $first = @(Get-Process -Name maodie-desktop-pet)
+            if ($first.Count -ne 1) { throw 'Expected one desktop pet before second launch' }
+            $second = Start-Process -FilePath $first[0].Path -PassThru
+            if (-not $second.WaitForExit(15000)) { throw 'Second app instance did not exit' }
+            if ($second.ExitCode -ne 0) { throw "Second launch failed: $($second.ExitCode)" }
+            $after = @(Get-Process -Name maodie-desktop-pet)
+            if ($after.Count -ne 1 -or $after[0].Id -ne $first[0].Id) {
+              throw 'Second launch created a duplicate or replaced the original process'
+            }
+            Write-Host 'A second icon launch reused the original pet process.'
             if (Get-Item -LiteralPath $updater -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
               throw 'Verified update script still marked as downloaded'
             }

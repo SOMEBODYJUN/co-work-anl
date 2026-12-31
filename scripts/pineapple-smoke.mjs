@@ -11,7 +11,6 @@ assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const sourceRoot = "integrations/pineapple/src/assets";
-const skins = { illustrated: "pet", realistic: "pet-skins/realistic", pixel: "pet-skins/pixel" };
 const manifest = JSON.parse(readFileSync(join(sourceRoot, "pet-motion/manifest.json"), "utf8"));
 const dist = ".state/desktop/maodie/dist/assets";
 const builtPNGs = new Set(readdirSync(dist).filter(file => file.endsWith(".png"))
@@ -145,7 +144,20 @@ try {
         if (!monitor) throw new Error("The disposable Windows session has no current monitor");
         const area = monitor.workArea;
         const x = direction === "right" ? area.position.x + area.size.width - size.width : area.position.x;
-        await invoke("set_position", { label: "pet", value: { Physical: { x, y: position.y } } });
+        const first = document.querySelector(".pet-sprite")?.dataset.frame;
+        const until = performance.now() + 2000;
+        while (document.querySelector(".pet-sprite")?.dataset.frame === first && performance.now() < until) {
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        // The player exposes the new drawing at the central substep. Let its
+        // 18ms tail settle before this one-off physical test relocation.
+        await new Promise(resolve => setTimeout(resolve, 45));
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const dog = document.querySelector(".pet-sprite");
+          if (dog?.dataset.state !== "walking" || dog.dataset.direction !== direction) break;
+          await invoke("set_position", { label: "pet", value: { Physical: { x, y: position.y } } });
+          await new Promise(resolve => setTimeout(resolve, 45));
+        }
       }, direction);
       direction = direction === "right" ? "left" : "right";
       await capture(skin, "walking", false, direction);
@@ -196,6 +208,59 @@ try {
   assert.equal(await style.inputValue(), "illustrated");
   await settings.screenshot({ path: "captures/settings.png" });
   const prefs = join(process.env.APPDATA, "com.maodie.personal-proxy", "maodie.settings.json");
+  const provider = settings.locator("#chat-provider");
+  assert.deepEqual(await provider.locator("option").evaluateAll(options => options.map(option => option.value)),
+    ["openai-compatible", "taiji-web"]);
+  assert.equal(await settings.locator("#chat-max-tokens").getAttribute("max"), "65536");
+  assert.equal(await settings.locator("#chat-timeout").getAttribute("max"), "3600");
+  assert.equal(await settings.locator("#chat-timeout").inputValue(), "600");
+  await provider.selectOption("taiji-web");
+  assert.equal(await settings.locator('input[type="password"]').count(), 0);
+  assert.equal(await settings.locator("#chat-base-url").count(), 0);
+  assert.equal(await settings.locator("#chat-model").inputValue(), "gpt-6.3-astra");
+  await settings.locator("#chat-model").fill("gpt-6.3-astra-medium");
+  await settings.locator(".settings-actions .primary-button").click();
+  await settings.getByText("设置已保存").waitFor();
+  let savedProvider = JSON.parse(readFileSync(prefs, "utf8")).settings.chat.providerConfig;
+  assert.equal(savedProvider.provider, "taiji-web");
+  assert.equal(savedProvider.baseUrl, "https://ai.yj28.online");
+  assert.ok(!("apiKeyRef" in savedProvider));
+  await settings.screenshot({ path: "captures/taiji-settings.png" });
+  // Switching and saving do not invoke authentication or a live site request.
+  await provider.selectOption("openai-compatible");
+  assert.equal(await settings.locator("#chat-base-url").inputValue(), "https://example.invalid/v1");
+  assert.equal(await settings.locator("#chat-model").inputValue(), "pineapple-ci");
+  await settings.locator("#chat-max-tokens").fill("65536");
+  await settings.locator("#chat-timeout").fill("3600");
+  await settings.locator(".settings-actions .primary-button").click();
+  await settings.getByText("设置已保存").waitFor();
+  savedProvider = JSON.parse(readFileSync(prefs, "utf8")).settings.chat.providerConfig;
+  assert.equal(savedProvider.maxOutputTokens, 65536);
+  assert.equal(savedProvider.timeoutMs, 3600000);
+  assert.equal(savedProvider.apiKeyRef, "https://example.invalid/v1");
+  assert.equal(await chat.locator(".chat-window textarea").inputValue(), "切换形象时保留草稿");
+  const validation = await pet.evaluate(async () => {
+    const verify = async (baseUrl, extra = {}) => {
+      const config = { provider: "openai-compatible", baseUrl, apiKeyRef: baseUrl,
+        model: "ci-no-request", temperature: 0.8, maxOutputTokens: 65536, timeoutMs: 3600000, ...extra };
+      try {
+        await window.__TAURI_INTERNALS__.invoke("validate_llm_config", { config, requestId: crypto.randomUUID() });
+        return "unexpected_success";
+      } catch (error) { return error.code; }
+    };
+    return {
+      loopback: await verify("http://127.0.0.1:9/v1"),
+      localhost: await verify("http://localhost:9/v1"),
+      remote: await verify("http://127.0.0.1.example.invalid/v1"),
+      tokens: await verify("https://example.invalid/v1", { maxOutputTokens: 65537 }),
+      timeout: await verify("https://example.invalid/v1", { timeoutMs: 3600001 }),
+    };
+  });
+  // Empty, synthetic credential references stop valid configurations before a
+  // request is sent; invalid fields fail even earlier in the release binary.
+  assert.deepEqual(validation, { loopback: "api_key_missing", localhost: "api_key_missing",
+    remote: "insecure_base_url", tokens: "invalid_output", timeout: "invalid_timeout" });
+  console.log("Release settings preserved independent providers and accepted the new loopback/limit values.");
   async function openPreferences() {
     await surface.click({ button: "right" });
     await visible(pet, "chat", true);
