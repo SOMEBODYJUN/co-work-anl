@@ -1,0 +1,46 @@
+{"id": "MA-15-001", "verdict": "confirm", "reason": "有限正交积分恢复系数，a0/2约定及sin0冗余正确。"}
+{"id": "MA-15-002", "verdict": "revise", "reason": "分部边界给2π²/n项，三次项-12/n³；把014逐项积分方法合入且写出x²系数。", "replacement": {"id": "MA-15-002", "method": "多项式Fourier与端点修正", "solution_outline": "x³奇仅正弦，两次分部积分得(-1)^(n-1)(2π²/n-12/n³)；另减π²x使端点匹配后由导数系数恢复。 合并014的逐项积分路线：x=2Σ(-1)^(n-1)sin(nx)/n，积分并按均值定常数得x²=π²/3+4Σ(-1)^n cos(nx)/n²；再积分得x³=π²x+12Σ(-1)^n sin(nx)/n³。逐项积分合法性及收敛由积分定理和光滑/分段条件说明。", "comparison": "首个端点跳跃导致1/n首项的例子。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留边界项及减线性函数修复周期条件。"}], "subparts": []}}
+{"id": "MA-15-003", "verdict": "confirm", "reason": "偶延拓消sin，中点反对称消偶cos及常数，频谱反推无误。"}
+{"id": "MA-15-004", "verdict": "confirm", "reason": "降幂有限三角和及多项式线性组合，002已并入x和x²计算。"}
+{"id": "MA-15-005", "verdict": "confirm", "reason": "奇延拓消cos，中点同向使偶sin消失，与003对称条件相反。"}
+{"id": "MA-15-006", "verdict": "confirm", "reason": "n=2左只到频2，右包含频3，确为下标冲突而非技巧题。"}
+{"id": "MA-15-007", "verdict": "confirm", "reason": "cos分部边界sin(nπ)=0；sin分部保留端点跳量，O/o有据。"}
+{"id": "MA-15-008", "verdict": "confirm", "reason": "逐单调段第二中值和振荡原函数O(1/n)，有限段相加。"}
+{"id": "MA-15-009", "verdict": "confirm", "reason": "直接系数积分用积化和差验证，未擅用原级数逐点和。"}
+{"id": "MA-15-010", "verdict": "confirm", "reason": "平方误差配方为||f||²-Σc²+Σ(a-c)²，Bessel及最优系数同一链。"}
+{"id": "MA-15-011", "verdict": "confirm", "reason": "G周期且G整数=0，分部给O(1/n)，平方和成立。"}
+{"id": "MA-15-012", "verdict": "confirm", "reason": "误差导数sin((n+1/2)x)/(2sin(x/2))，半波面积递减，第一峰最大，缩放极限给Si(π)-π/2。"}
+{"id": "MA-15-013", "verdict": "confirm", "reason": "Parseval作用x²及x³，分别得到π⁴/90、π⁶/945，系数已核对。"}
+{"id": "MA-15-014", "verdict": "confirm", "reason": "与002同一x³，逐项积分另类路线已合入002，避免丢方法。"}
+{"id": "MA-15-015", "verdict": "confirm", "reason": "按x尺度k~π/x拆前段及Abel尾；积分正项换序ΣS_k/[k(k+1)]由Σb_k/k控制。"}
+{"id": "MA-15-016", "verdict": "confirm", "reason": "乘固定sin(mx)使几何和分母sin(x/2)被抵消，尾界≤C_m b_N，故乘积级数统一收敛，可积分恢复系数。"}
+{"id": "MA-15-017", "verdict": "revise", "reason": "补全具体余弦系数，代点后交错奇倒数和π/4，不只留口号。", "replacement": {"id": "MA-15-017", "method": "有跳跃的半区间余弦展开", "solution_outline": "余弦常数a0/2=π/4，a_n=2[(-1)^n-1]/(πn²)+sin(nπ/2)/n。折点取左右均值π/4，端点0取连续极限0。代x=0并用Σ奇数1/n²=π²/8，得Σsin(nπ/2)/n=π/4，即交错奇倒数和。", "comparison": "2多项式不同，本题单个内跳跃及半区间延拓。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留跳跃点收敛值与代点求和。"}], "subparts": []}}
+{"id": "MA-15-018", "verdict": "confirm", "reason": "凸折点两种半区间延拓，端点条件不同导致奇偶频谱不同，均留。"}
+{"id": "MA-15-019", "verdict": "confirm", "reason": "cosαx系数2αsin(πα)(-1)^n/[π(α²-n²)]，代端点/0得配对极点公式，α非整数规避零分母。"}
+{"id": "MA-15-020", "verdict": "revise", "reason": "|sin|偶且π周期，仅偶频；分段线性分解为x及|x|，其折点系数已有018余弦分支。", "replacement": {"id": "MA-15-020", "method": "两种分段Fourier", "solution_outline": "(1)|sin|偶且π周期，仅cos2n，系数-4/[π(4n²-1)]；(2)分为(a+b)x/2+(b-a)|x|/2，复用x及帐篷余弦。", "comparison": "(1)保留周期筛频与非光滑系数，(2)直接线性组合。", "parts": [{"part": "e1.1", "status": "keep", "representative": null, "reason": "保留绝对值三角函数的偶频谱。"}, {"part": "e1.2", "status": "duplicate", "representative": "MA-15-018#sub:(1)", "reason": "分解后斜率折点余弦计算已覆盖，x项见2。"}], "subparts": []}}
+{"id": "MA-15-021", "verdict": "confirm", "reason": "指数正弦需保留非零端值；截支余弦乘正弦需n=1共振单列。"}
+{"id": "MA-15-022", "verdict": "confirm", "reason": "多项式问为002中x/x²组合；第二问基频4n、支撑界π/4确实新增具体分段边项。"}
+{"id": "MA-15-023", "verdict": "confirm", "reason": "锯齿系数2/n；跳点均值0，全段不一致，与14-007同族，原题周期端点没有误判。"}
+{"id": "MA-15-024", "verdict": "confirm", "reason": "先用有限分段常函数并以短连接区作连续周期L1逼近，再三角一致逼近，两误差相加合法。"}
+{"id": "MA-15-025", "verdict": "confirm", "reason": "统一和保留全部系数，连续差正交三角多项式；密度逼近自身给平方积分0。"}
+{"id": "MA-15-026", "verdict": "confirm", "reason": "a_n=2sin(na)/(πn)，Parseval给a(π-a)/2，再以总1/n²相减求cos²。"}
+{"id": "MA-15-027", "verdict": "confirm", "reason": "正负半波平移配对利用单调；第二问分部变递增f′的sin系数，方向正确。"}
+{"id": "MA-15-028", "verdict": "revise", "reason": "凸函数端点导数可无界，改用保持凸性的折线一致逼近，再合法分部和极限，避免正则性缺口。", "replacement": {"id": "MA-15-028", "method": "凸函数的余弦系数正性", "solution_outline": "连续凸f先用折线插值f_m一致逼近。每个凸折线导数逐段常值递增，分部积分及027半波配对给∫f_m cos(nx)≥0。再由一致逼近传到f；这样不要求端点导数有限，也不调用不适用的全段有界可积导数。", "comparison": "27(2)要求可导，本题须用单侧导数及端点单侧值弱化。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留凸性低正则条件。"}], "subparts": []}}
+{"id": "MA-15-029", "verdict": "confirm", "reason": "FTC平均平滑导数、连续模误差、C1 Fourier绝对一致由Bessel+Cauchy、乘子sinc，依赖链完整。"}
+{"id": "MA-15-030", "verdict": "confirm", "reason": "双积分换序得余弦平方谱sin系数0，Bessel使绝对一致，唯一性后代x=0得Parseval。"}
+{"id": "MA-15-031", "verdict": "confirm", "reason": "有限Dirichlet核先积分，拆sinc和可积修正，第一问确实是直接求和方法，奇频只是核尺度改变。"}
+{"id": "MA-15-032", "verdict": "revise", "reason": "逐项检验缩放/奇偶拆分/积分定常数；余弦线性半区间引用具体018(1)。", "replacement": {"id": "MA-15-032", "method": "六个已知三角和的变换", "solution_outline": "(1)x→2x后除2；(2)总和减偶频和；(3)x→x+π；(4)积分(3)定常数；(5)积分奇频方波；(6)积分总锯齿并由均值或x0定常数。", "comparison": "均有代表，避免同型公式额外练习。", "parts": [{"part": "e1.1", "status": "duplicate", "representative": "MA-15-031#e1.1", "reason": "只缩放、移位及拆奇偶。"}, {"part": "e1.2", "status": "duplicate", "representative": "MA-15-031#e1.1", "reason": "只缩放、移位及拆奇偶。"}, {"part": "e1.3", "status": "duplicate", "representative": "MA-15-031#e1.1", "reason": "只缩放、移位及拆奇偶。"}, {"part": "e1.4", "status": "duplicate", "representative": "MA-15-002#whole", "reason": "2推导中已有x²余弦积分。"}, {"part": "e1.5", "status": "duplicate", "representative": "MA-15-018#sub:(1)", "reason": "线性半区间余弦展开是帐篷积分的同一边项计算。"}, {"part": "e1.6", "status": "duplicate", "representative": "MA-15-002#whole", "reason": "同积分锯齿求二次余弦和，只平移变量。"}], "subparts": []}}
+{"id": "MA-15-033", "verdict": "confirm", "reason": "均值0选cos、零端值选sin，导数系数连接及n²≥1，等号只最低频。"}
+{"id": "MA-15-034", "verdict": "revise", "reason": "同033最低频谱比较，周期边项由端值相等消失，引用具体均值分支。", "replacement": {"id": "MA-15-034", "method": "Wirtinger周期频谱界", "solution_outline": "端点匹配使导数系数无边界修正，均值0消常数；Parseval比较Σn²(an²+bn²)与Σ(an²+bn²)，等号仅一阶频率。", "comparison": "33已经分别覆盖正弦与余弦两支，周期版为相加。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-15-033#sub:(1)", "reason": "同一频谱n²≥1及仅最低频等号，无新增构造。"}], "subparts": []}}
+{"id": "MA-15-035", "verdict": "confirm", "reason": "各跳点减移位锯齿匹配跳量，残差连续分段C1绝对一致，避跳闭段锯齿一致。"}
+{"id": "MA-15-036", "verdict": "confirm", "reason": "前两式代参数1；四阶和再积分二阶谱得(π-1)²/6，无新入口。"}
+{"id": "MA-15-037", "verdict": "confirm", "reason": "若有限变号点2m≤2n，用2m个半角sin乘积成为m阶三角多项式，乘f保号且非零，与正交矛盾。"}
+{"id": "MA-15-038", "verdict": "confirm", "reason": "单调趋0必定号，第二中值给2|f0|/n全程界，实际与12-056同法。"}
+{"id": "MA-15-039", "verdict": "confirm", "reason": "M≥π/(4e)>2/(πe)，无需求真实最大值，一阶系数即可。"}
+{"id": "MA-15-040", "verdict": "confirm", "reason": "稀疏选频n_j使ε小于2^-j，M判别连续、正交给指定系数，量词构造正确。"}
+{"id": "MA-15-041", "verdict": "confirm", "reason": "分部得到导数全部系数，Riemann引理给c的极限，007已含同等边界信息。"}
+{"id": "MA-15-042", "verdict": "confirm", "reason": "从φ积分造原函数，按均值定常数，端点跳量由c控制，系数反演不是形式微分。"}
+{"id": "MA-15-043", "verdict": "confirm", "reason": "f=x cosx/2+sinx/4在内部满足ODE，b1被1/4sin抵消，n≥2系数正确；周期延拓端点跳跃已明示。"}
+{"id": "MA-15-044", "verdict": "confirm", "reason": "次数足够高多项式满足有限齐次积分约束存在非零解，L2范数正，故有限正交系不完备。"}
+{"id": "MA-15-045", "verdict": "confirm", "reason": "Wallis给核质量1，尾部q^(2n)乘O(√n)趋0，近处连续模，完整正核逼近。"}
+{"id": "MA-15-046", "verdict": "confirm", "reason": "不能由逐点和-ln(2sin(x/2))直接交换最小值；统一下界证明未完成，保持待核对而非孤立。"}

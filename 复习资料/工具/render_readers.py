@@ -55,9 +55,11 @@ def analysis(build,rows,reviews,chapters):
             body=r['text']
             review=reviews.get(r['id'])
             ps=choices(r,review)
-            if [x['id'] for x in r['parts']]==['whole']:
+            if review and review.get('subparts'):
+                body=subpanel(r,review)+body
+            elif [x['id'] for x in r['parts']]==['whole']:
                 p=ps['whole']
-                body=(subpanel(r,review) if review and review.get('subparts') else mark(r['id']+'-whole',p['status']))+body
+                body=mark(r['id']+'-whole',p['status'])+body
             else:
                 for part in reversed(r['parts']):
                     p=ps[part['id']]
@@ -105,7 +107,7 @@ def annotate_pdf(path,rows,reviews):
     for row in rows:
         review=reviews.get(row['id'])
         selected=[(row['id']+'-'+part,p,part) for part,p in choices(row,review).items()]
-        if review and review.get('subparts') and [x['id'] for x in row['parts']]==['whole']:
+        if review and review.get('subparts'):
             selected=[(sub_key(row['id'],p['label']),p,'sub:'+p['label']) for p in review['subparts']]
         for key,p,part in selected:
             if p['status'] not in ['keep','uncertain']:continue
@@ -142,7 +144,23 @@ def algebra(rows,reviews):
             names=['🔴 '+x['label'] for x in subs if x['status']=='keep']
             unsure=['🟠 '+x['label'] for x in subs if x['status']=='uncertain']
             output+=['本题具体选择：'+'；'.join(names+unsure)+('。' if names or unsure else '本题各问均不列入主练。'),'']
-        output += [row['text'].strip(),'']
+        body=re.sub(r'(\\begin\{array\})\{([lcr|\s]+)\}',
+            lambda m:m[1]+'{'+re.sub(r'\s+','',m[2])+'}',row['text'].strip())
+        if row['id']=='LA-01-007':
+            # All entries are supplied; repair only OCR grouping and the
+            # malformed outer one-cell array in the reading copy.
+            formula=r'''$$ \left|\begin{matrix}
+a_{11}&a_{12}&\cdots&a_{1n}&x_1\\
+a_{21}&a_{22}&\cdots&a_{2n}&x_2\\
+\vdots&\vdots&&\vdots&\vdots\\
+a_{n1}&a_{n2}&\cdots&a_{nn}&x_n\\
+y_1&y_2&\cdots&y_n&z
+\end{matrix}\right|=z|A|-\sum_{i=1}^n\sum_{j=1}^n A_{ij}x_i y_j. $$'''
+            body=re.sub(r'\$\$.*?\$\$',lambda m:formula,body,count=1,flags=re.S)
+        elif row['id'] in ['LA-01-081','LA-01-090']:
+            # Missing entries cannot be repaired by a renderer.
+            body=re.sub(r'\$\$(.*?)\$\$',lambda m:'原矩阵录入残缺，以下保留原始公式：\n\n```tex\n'+m[1].strip()+'\n```',body,flags=re.S)
+        output += [body,'']
         if review:
             reason='；'.join(x.get('label','')+'：'+x['reason'] for x in subs) if subs else p['reason']
             output+=['<details><summary>查看取舍说明</summary>','',reason,'','</details>','',

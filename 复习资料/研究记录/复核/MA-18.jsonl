@@ -1,0 +1,48 @@
+{"id": "MA-18-001", "verdict": "confirm", "reason": "|x³+y³|≤max|坐标|(x²+y²)，统一范数界趋0。"}
+{"id": "MA-18-002", "verdict": "confirm", "reason": "|sin u|≤|u|后完全同001，非新路径。"}
+{"id": "MA-18-003", "verdict": "confirm", "reason": "非轴部分≤|y|、轴上指定y也同界，整体极限0。"}
+{"id": "MA-18-004", "verdict": "confirm", "reason": "对数绝对值≤r²|lnr²|/2，取指数回到1。"}
+{"id": "MA-18-005", "verdict": "confirm", "reason": "底数≤1/2，不需先证明底数有极限，幂压至0。"}
+{"id": "MA-18-006", "verdict": "confirm", "reason": "Heine反向否定后选1/n内坏点，向量范数合法，保留准则证明。"}
+{"id": "MA-18-007", "verdict": "confirm", "reason": "Cauchy函数值序列、交错确保所有序列同限，再Heine，存在性有据。"}
+{"id": "MA-18-008", "verdict": "confirm", "reason": "五问逐一检查：非零轴sinc连续、rlogr、分段log、e指数比例分解、无穷范数阶差；所删都指具体保留入口。"}
+{"id": "MA-18-009", "verdict": "confirm", "reason": "y=-x+x²时分母3x⁴+O(x⁵)，比值1/3；y=0时0，弯曲路径必要。"}
+{"id": "MA-18-010", "verdict": "confirm", "reason": "第2问重极限0但在固定非零坐标时内极限通常不存在；不是所有固定点都不存在，sin值0可例外，整体累次仍不存在。另两问路径/单个累次核对。"}
+{"id": "MA-18-011", "verdict": "confirm", "reason": "MVT中ξ夹在两移动端点，随二者趋t而趋t，f′连续才可推出。"}
+{"id": "MA-18-012", "verdict": "confirm", "reason": "ε分别选两候选差/3、1、|A|/2，保号须非零极限，准则无误。"}
+{"id": "MA-18-013", "verdict": "confirm", "reason": "取φ0=1而穿孔φ=0，f=φ、ψ0，沿y轴/非轴值不同，原题真有坐标轴取值漏洞。"}
+{"id": "MA-18-014", "verdict": "confirm", "reason": "内极限关于另一变量一致加反向存在，三ε先迫候选函数Cauchy，再得重及反累次；去轴域与源条件已核对。"}
+{"id": "MA-18-015", "verdict": "confirm", "reason": "yL(xy)、L0=1的连续复合，定义域xy>-1，全轴边界补点包括。"}
+{"id": "MA-18-016", "verdict": "confirm", "reason": "任意D对角线反例使全部截面条件空泛成立却整体不连续；若D为开域则拆项/单调上下夹逼可证，保持条件待核。"}
+{"id": "MA-18-017", "verdict": "confirm", "reason": "原解按正方形中的二维点连续理解，坏点条带y_n→0取紧x子列反证；仅限制函数连续当然不足，已明示解释。"}
+{"id": "MA-18-018", "verdict": "confirm", "reason": "Poisson核正归一，远角质量O(1-ρ²)，近角由周期一致连续，允许ρ与θ联合逼近。"}
+{"id": "MA-18-019", "verdict": "confirm", "reason": "内min的误差≤统一sup，外移动区间线性参数化为固定[0,1]，两个极值都连续。"}
+{"id": "MA-18-020", "verdict": "confirm", "reason": "球面连续正函数取正最小值，再齐次归一，非零与0分开处理。"}
+{"id": "MA-18-021", "verdict": "confirm", "reason": "双向三角不等式后取下确界给1-Lipschitz，非空集下定义实值。"}
+{"id": "MA-18-022", "verdict": "revise", "reason": "第一问振幅单调有界极限；第二问与实际05-021同一含中心的两向估计，改为重复。", "replacement": {"id": "MA-18-022", "method": "点振幅与连续性", "solution_outline": "在E∩球内振幅随半径减小单调非负，有界时极限存在；连续给振幅≤2ε，振幅小又夹住f(a)与任一f(x)。", "comparison": "MA10-84使用振幅找连续点，本题点振幅判据的定义证明。", "parts": [{"part": "e1.1", "status": "keep", "representative": null, "reason": "保留单调极限存在。"}, {"part": "e1.2", "status": "duplicate", "representative": "MA-05-021#whole", "reason": "含中心点的振幅零与连续等价，05-021已双向证明，维数不改变估计。"}], "subparts": []}}
+{"id": "MA-18-023", "verdict": "confirm", "reason": "14-058实际为S∘S_n在紧段统一，已需统一连续模和共同有界像域，本题外变量x固定无新步骤。"}
+{"id": "MA-18-024", "verdict": "confirm", "reason": "反三角不等式即距离到{0}，021直接特例。"}
+{"id": "MA-18-025", "verdict": "confirm", "reason": "从E中选趋闭包点的点列，连续性传到像的闭包，和006同一取样结构。"}
+{"id": "MA-18-026", "verdict": "confirm", "reason": "每非空区间遇全部Q陪集，给陪集到R的满射使任意开区间像R，全开而处处不连续；涉及选择但反例逻辑成立。"}
+{"id": "MA-18-027", "verdict": "revise", "reason": "实际05-061已经紧头/小尾/宽度1缓冲，R²仅范数形式，合并免重复。", "replacement": {"id": "MA-18-027", "method": "有限无穷端极限给全域一致连续", "solution_outline": "远处f近A，紧球内有界且一致连续；比较两点时都在尾域或都在稍大紧球，选δ≤1处理跨界。", "comparison": "MA14-30统一极限不同，此处有限无穷端紧化。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-05-061#whole", "reason": "紧核与同一极限远尾之间留宽度1缓冲，全部步骤与05-061相同；范数替代一维距离不新增方法。"}], "subparts": []}}
+{"id": "MA-18-028", "verdict": "confirm", "reason": "有界闭域为紧连通集，连续像R中紧且连通为闭区间，域的连通性不能省。"}
+{"id": "MA-18-029", "verdict": "confirm", "reason": "为17-034的同一连通/非道路例，距离分离函数是重写，不重复练原构造。"}
+{"id": "MA-18-030", "verdict": "confirm", "reason": "闭坏集递减，紧集有限交性质若全非空则有点不趋0，故最终空，一致成立。"}
+{"id": "MA-18-031", "verdict": "revise", "reason": "发现原初审把数值“可改用”解释成零判据；径向sin(1/r)给两极限2与1，不等，标注待核而保留正确夹比解释。", "replacement": {"id": "MA-18-031", "method": "以中心偏差替代振幅判据", "solution_outline": "以ρ=|x-a|，f(a)=0、f(x)=sin(1/ρ)为例，邻域sup-inf的极限2，中心偏差sup的极限1，两值不相等。正确关系ηδ≤ωδ≤2ηδ（开闭球略扩半径），故两者为0的条件等价，能作为连续性的等价判据。", "comparison": "05-021已证明原振幅零判据，本题新增两个局部尺度的比较，但不能把比较悄改成等式，暂待明确。", "parts": [{"part": "whole", "status": "uncertain", "representative": null, "reason": "若“可改用”指振幅数值相等则不成立；只能断言零极限判连续等价，须明确题意。"}], "subparts": []}}
+{"id": "MA-18-032", "verdict": "confirm", "reason": "像开覆盖拉回紧集取有限再映出，与闭子集扩覆盖责任不同。"}
+{"id": "MA-18-033", "verdict": "confirm", "reason": "取y_n↑d用Dini，单调夹住全部连续参数y，不擅只从一条序列断言。"}
+{"id": "MA-18-034", "verdict": "confirm", "reason": "ξ=a+s(x-a)、y=a+t(ξ-a)把嵌套可行域固定为方形，与019同参数化法。"}
+{"id": "MA-18-035", "verdict": "confirm", "reason": "逆方向紧图像使任何坏值子列有极限子子列，图像唯一性迫值为f(x)，有界性不可只用闭图像。"}
+{"id": "MA-18-036", "verdict": "confirm", "reason": "Gram零向量使连续平方积分0，等价函数恒线性关系，连续性为从几乎处处到处处的关键。"}
+{"id": "MA-18-037", "verdict": "confirm", "reason": "最大距离目标随中心趋∞强制增∞，先限紧中心球再取极小，非直接在全平面套极值。"}
+{"id": "MA-18-038", "verdict": "confirm", "reason": "零次齐次→球面紧极值；在原域方向微扰给(A-λB)x=0，所以B^-1A特征向量，区别于正交谱估计。"}
+{"id": "MA-18-039", "verdict": "confirm", "reason": "T^n压缩唯一点p，不必假T连续；代数交换使Tp也是其固定点，故Tp=p。"}
+{"id": "MA-18-040", "verdict": "confirm", "reason": "严格缩距无统一θ，位移在紧集取最小；若正则再次缩距矛盾；(0,1)半缩及[1,∞)上x+1/x确无固定。"}
+{"id": "MA-18-041", "verdict": "confirm", "reason": "分离原像产生相对开非空分割，保连通性证明有效。"}
+{"id": "MA-18-042", "verdict": "confirm", "reason": "邻域sup/inf单侧极限与点值比较，局部有界防无穷；下式对-f化为上式，合并合理。"}
+{"id": "MA-18-043", "verdict": "confirm", "reason": "有限覆盖给上界，极大化子列配limsup达到sup，单侧条件足够。"}
+{"id": "MA-18-044", "verdict": "confirm", "reason": "连续函数sup的超水平集是开集并，故下半连续，逐点有限保证实值，紧集达到最小。"}
+{"id": "MA-18-045", "verdict": "confirm", "reason": "图示递归保持每参数点所在三角胞给Cauchy；任意目标点层层选参数闭区间套，证明满射而非仅稠密。"}
+{"id": "MA-18-046", "verdict": "revise", "reason": "源距离公式符号反且缺M，用双点±1已反例。第二问压缩f/(1+|f|)再有界正确扩张，除1+d强制域外严格<1可逆。", "replacement": {"id": "MA-18-046", "method": "Tietze给定迭代公式有误", "solution_outline": "(1)给定gk在Ak上为负而φk在Ak上为正，符号相反；且公式缺M尺度。D={-1,1},f(±1)=±1时gk(1)=-2^(k-1)/3^k，总和-1非f1。标准修正用M·(dB-dA)/(dA+dB)，并约定空集时常数近似。(2)先将f压成h=f/(1+|f|)，作有界扩张H，令H̃=H/(1+d(x,D))使全域|H̃|<1，再逆变换。 第二问所调用的是经纠正的有界扩张定理；第一问的源公式按字面不作为可用定理。", "comparison": "定理本身可迁移，但(1)要求验证原公式时确有反例。", "parts": [{"part": "e1.1", "status": "uncertain", "representative": null, "reason": "给定距离公式符号、尺度及空集约定需勘误。"}, {"part": "e1.2", "status": "keep", "representative": null, "reason": "保留无界连续扩张由有界压缩与逆变换构造。"}], "subparts": []}}
+{"id": "MA-18-047", "verdict": "confirm", "reason": "连续1/x无边界补值；一致连续先延至闭包，再经正确Tietze扩张，无界情形调用046第二步。"}
+{"id": "MA-18-048", "verdict": "confirm", "reason": "有理逼近像Cauchy，交错证明与选择无关，统一模传递，稠密性给唯一。"}

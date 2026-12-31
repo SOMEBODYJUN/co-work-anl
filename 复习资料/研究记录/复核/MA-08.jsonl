@@ -1,0 +1,145 @@
+{"id": "MA-08-001", "verdict": "confirm", "reason": "Lo一次转基本极限，3x²去心非0，-1/6正确。"}
+{"id": "MA-08-002", "verdict": "confirm", "reason": "001同一Lo入口，无新方法。"}
+{"id": "MA-08-003", "verdict": "confirm", "reason": "MA04-051半角sin换元已覆盖，此处更直接且无需log。"}
+{"id": "MA-08-004", "verdict": "confirm", "reason": "MA07-035直接读系数e/2。"}
+{"id": "MA-08-005", "verdict": "confirm", "reason": "Lo只到n-1再用点导数定义，不偷设最高导函数连续。"}
+{"id": "MA-08-006", "verdict": "revise", "reason": "修引用到实际Taylor精度代表034，066的因式分解不能冒称同解法。", "replacement": {"id": "MA-08-006", "method": "相减主项消失后等价替换精度不足", "solution_outline": "x/(1+x)=x-x²+o(x²)，log(1+x)=x-x²/2+o(x²)，差=-x²/2+o(x²)，除x²得-1/2。用log∼x丢掉的误差本身就是x²/2级，不能相减替换。", "comparison": "本例应对照MA07-034复合精度预算，不应对照只用因式分解的MA04-066。", "parts": [{"part": "whole", "status": "duplicate", "reason": "教材解释保留，主练由MA07-034的Taylor相消精度预算覆盖；MA04-066走因式分解，并非同方法。", "representative": "MA-07-034#whole"}], "subparts": []}}
+{"id": "MA-08-007", "verdict": "confirm", "reason": "MA04-051同一log-exp加半角等价，sinx幂只改次数。"}
+{"id": "MA-08-008", "verdict": "confirm", "reason": "MVT中间ξ/x趋1需夹在sinx与x，多解入口有价值。"}
+{"id": "MA-08-009", "verdict": "revise", "reason": "n=1方法完整并入125起步，125另练高阶交错消项与正则性归纳。", "replacement": {"id": "MA-08-009", "method": "除去简单零点后一点更高可导性改善商的连续导数", "solution_outline": "f=cx+dx²/2+o(x²)，f′=c+dx+o(x)，所以补点g连续、g′0=d/2；非零处g′=(xf′-f)/x²→d/2。只用f″在0存在，未假定邻域f″连续。", "comparison": "本题移入125的n=1起步，再推广高阶，避免两处重复。", "parts": [{"part": "whole", "status": "duplicate", "reason": "n=1双展开并入125起步，统一练习。", "representative": "MA-08-125#whole"}], "subparts": []}}
+{"id": "MA-08-010", "verdict": "confirm", "reason": "108倒数幂速度统一法，sin给nx²3。"}
+{"id": "MA-08-011", "verdict": "confirm", "reason": "四问三机制：非不定式、导数比无极限仍原比收敛、循环不能证存在，逐项成立。"}
+{"id": "MA-08-012", "verdict": "confirm", "reason": "四问定义域及尺度实查，结果1/log(a/b),1/6,1,e^-1，条件分支明确。"}
+{"id": "MA-08-013", "verdict": "confirm", "reason": "四匹配参数和下一非零项都经符号级数核对，统一系数预算同法，不只解参数。"}
+{"id": "MA-08-014", "verdict": "confirm", "reason": "六问实查，七阶nested差-1/30及六阶1/18由级数确认，nπ相位剥离为新增。"}
+{"id": "MA-08-015", "verdict": "confirm", "reason": "MA07-089二项差分n2特例。"}
+{"id": "MA-08-016", "verdict": "confirm", "reason": "通分消主极点，ch主部非0给-d/(2c²)，定义域检查正确。"}
+{"id": "MA-08-017", "verdict": "confirm", "reason": "切线截距u/x趋1/2，需f″0>0，移动自变量复合为新入口。"}
+{"id": "MA-08-018", "verdict": "confirm", "reason": "相邻差需a_n到二阶且O(n^-3)，不能离散微分单个o(1/n)，实值域(-∞,2]正确。"}
+{"id": "MA-08-019", "verdict": "confirm", "reason": "108倒数相邻增量，log首差1/2得nx2，和sin同法。"}
+{"id": "MA-08-020", "verdict": "revise", "reason": "独立发现原解首步实错：递推只n≥1，a=e^-2第二步无定义，给完整条件性解并待核。", "replacement": {"id": "MA-08-020", "method": "累和递推的首步与实定义域核验", "solution_outline": "累和相减只在n≥1给xn+1=xn+log(a-xn)，不可从n0使用。实际y1=a-log(a-log a)。a=e^-2时a<1/4，a-log a>2，故y1<1/4-log2<0，x2无实定义。全列可实定义恰需y1>0；0<y1<1时下一步y2=y1-log y1>1，以后正降到1；y1≥1也降到1。因此补此条件后xn→a-1。需核对原和式是否漏加x0或漏参数限制。", "comparison": "原解误将递推从n0起用，初审跟随而漏首步；a-log a≥1仅保证第一项，不保证实际y1正。", "parts": [{"part": "whole", "status": "uncertain", "reason": "a=e^-2时x2无实定义，对所有a>0的原题不成立；须核对累和初值或补定义域条件。", "representative": null}], "subparts": []}}
+{"id": "MA-08-021", "verdict": "confirm", "reason": "正点导数但近处正负导数的振荡反例，一点不代整个区间。"}
+{"id": "MA-08-022", "verdict": "confirm", "reason": "负x²主幅保严格极大而导数两侧换号，反例有效。"}
+{"id": "MA-08-023", "verdict": "confirm", "reason": "u′分子α+(2α-1)x，u∞0给全局/尾部两种结论，临界值正确。"}
+{"id": "MA-08-024", "verdict": "confirm", "reason": "临界点在sqrt2左，前段负后段单增穿零，唯一正根链完整。"}
+{"id": "MA-08-025", "verdict": "confirm", "reason": "最小值1+loga，严格负才两不同根，a=e^-1重根边界正确。"}
+{"id": "MA-08-026", "verdict": "confirm", "reason": "x+sinx/2保持原函数增但导数振荡，反向x²导数增却函数不单调，双向反例齐。"}
+{"id": "MA-08-027", "verdict": "confirm", "reason": "x<-1令t=-x-1转023 α1且方向反转，两个定义域分支都核。"}
+{"id": "MA-08-028", "verdict": "confirm", "reason": "029 Cauchy商判号取g=x直接特例，严格f′增给严格号。"}
+{"id": "MA-08-029", "verdict": "confirm", "reason": "g′>0保g正，Cauchy给f/g≤f′/g′，再导商符号，来源清楚。"}
+{"id": "MA-08-030", "verdict": "confirm", "reason": "031换-f的线性增长和单调唯一根直接覆盖。"}
+{"id": "MA-08-031", "verdict": "confirm", "reason": "b0=a-fa/k处严格正，IVT根在开区间且导数正唯一。"}
+{"id": "MA-08-032", "verdict": "confirm", "reason": "乘e^-x后导数仅-x²e^-x/2，孤立导数0不妨严格减，两端范围全正。"}
+{"id": "MA-08-033", "verdict": "revise", "reason": "恢复端点根排除分支，需由F′1>0推出内最低值负，非025只改参数。", "replacement": {"id": "MA-08-033", "method": "先减后增的函数在已知端点根之外计根", "solution_outline": "k=1-2/π∈(0,1)，F′=[(2-k)x²-k]/[x(1+x²)]，唯一最低点c=√(k/(2-k))∈(0,1)。F0+=∞，F1=0且F′1=2/π>0，故最低值负；降支恰一内根，升支只在被排除端点1到0。", "comparison": "025是在全正轴看参数阈值，本题开区间排除已知端点根，最低值负要另用F′(1)>0确认，保留这一分支。", "parts": [{"part": "whole", "status": "keep", "reason": "新增已知端点为零但不计入根时，利用端点导数迫内部最低值严格负的根数判断。", "representative": null}], "subparts": []}}
+{"id": "MA-08-034", "verdict": "confirm", "reason": "Peano首非零项奇偶控制左右符号，判别前提充分。"}
+{"id": "MA-08-035", "verdict": "confirm", "reason": "四阶首项x4/6正，034直接低阶消失特例。"}
+{"id": "MA-08-036", "verdict": "confirm", "reason": "连续极值a/e只筛floor/ceil，整数积需真比较；a/e<1仅n1，避免离e最近的错误规则。"}
+{"id": "MA-08-037", "verdict": "revise", "reason": "补上运动可行性：角点两侧长度区间非空且可连续取中点，不只必要瓶颈计算。", "replacement": {"id": "MA-08-037", "method": "通道几何的最大可行长度化为最小瓶颈", "solution_outline": "以线段船模型取姿态θ，角点到两外壁的总长l=a secθ+b cscθ。每个姿态都需L≤l(θ)，故L上界为min l，并须说明短于该瓶颈可连续移动通过。l′分子a sin³θ-b cos³θ唯一换号，tanθ=(b/a)^(1/3)，最小值(a^(2/3)+b^(2/3))^(3/2)。 可行性可具体取线段角点两侧长度s和L-s，约束max(0,L-b cscθ)≤s≤min(L,a secθ)；L≤l(θ)使区间非空，连续取其中点即可连续转姿态。", "comparison": "不是看到“最长”就最大化l，建模中全姿态约束转为最小瓶颈，是新的优化入口。", "parts": [{"part": "whole", "status": "keep", "reason": "保留max可行量与min姿态约束的转换及几何模型假设。", "representative": null}], "subparts": []}}
+{"id": "MA-08-038", "verdict": "confirm", "reason": "109连续无极值→严格单调在两侧应用，唯一极值才升级全局唯一。"}
+{"id": "MA-08-039", "verdict": "confirm", "reason": "两极值同时跨零给27q²+4p³<0，等号重根不能算三不同。"}
+{"id": "MA-08-040", "verdict": "confirm", "reason": "奇点分两支，p0最多2根，p非0时极小值阈值4q³+27p²<0正确。"}
+{"id": "MA-08-041", "verdict": "confirm", "reason": "λ0函数常数a²+b²与2ab不一致，a≠b反例，条件待核。"}
+{"id": "MA-08-042", "verdict": "revise", "reason": "修引用到实际求导判单调的023；109逆向无极值证明不是相同方法。", "replacement": {"id": "MA-08-042", "method": "分式线性函数的非零常号导数", "solution_outline": "非恒值意味着ad-bc≠0，定义域每个连通分支f′=(ad-bc)/(cx+d)²常号且非0，故分支严格单调，无内极值；极点不属于定义域。", "comparison": "连续无极值与严格单调已由MA-08-109一般证明；求导只基础商法则。", "parts": [{"part": "whole", "status": "duplicate", "reason": "直接求导后各连通分支导数固定非零号，023已完整训练求导判号→严格单调；原109走无极值反推单调，并非相同解法。", "representative": "MA-08-023#whole"}], "subparts": []}}
+{"id": "MA-08-043", "verdict": "confirm", "reason": "h=logt/t单峰同036，n7特制比较的两有理界与大整数不新增通用方法，主练免。"}
+{"id": "MA-08-044", "verdict": "confirm", "reason": "四问实核：Heron两个互逆约束同法合并；椭圆乘积目标与线性目标最优点不同保留。"}
+{"id": "MA-08-045", "verdict": "confirm", "reason": "两解差内正最大或负最小与q<0矛盾，不需求解ODE，边值唯一法有效。"}
+{"id": "MA-08-046", "verdict": "confirm", "reason": "二点凸性到n点权重归一化，不假可导，零权先除，正确。"}
+{"id": "MA-08-047", "verdict": "confirm", "reason": "外倒数递减配内凹再用1/u凸性，内改凸无定论两个反例有效。"}
+{"id": "MA-08-048", "verdict": "confirm", "reason": "max凸直接定义链式上界兼容不可导角点，不能盲算二阶导。"}
+{"id": "MA-08-049", "verdict": "confirm", "reason": "非负允许乘凸上界，同向单调使差=-t(1-t)ΔfΔg≤0，两前提都有用途。"}
+{"id": "MA-08-050", "verdict": "confirm", "reason": "增加凸外函数依次用单调与凸性，无可微通则证明正确。"}
+{"id": "MA-08-051", "verdict": "confirm", "reason": "凸仿射外函数-u为递减，合x²变凹，反例精确说明增加条件。"}
+{"id": "MA-08-052", "verdict": "confirm", "reason": "负正割线迫两尾向∞，紧化取得可能平底最小集，任最小点左右单调，未误说唯一。"}
+{"id": "MA-08-053", "verdict": "confirm", "reason": "058两尾次线性凸函数常值覆盖更强有界C2前提。"}
+{"id": "MA-08-054", "verdict": "confirm", "reason": "零jet Lagrange把全区间最高导正降为一阶/二阶，单点例外可借中间子区间得严格性。"}
+{"id": "MA-08-055", "verdict": "confirm", "reason": "往外取A<a,b<B，内割线夹两固定有限斜率，局部Lipschitz范围必要。"}
+{"id": "MA-08-056", "verdict": "confirm", "reason": "左割线上确界≤右下确界，支撑线两侧乘号；反向在加权中点相消，充要完整。"}
+{"id": "MA-08-057", "verdict": "confirm", "reason": "凸割线q单调有扩充实极限，f/x同极限，允许±∞非有限承诺。"}
+{"id": "MA-08-058", "verdict": "confirm", "reason": "固定割线两侧远斜率均趋0，所有中间斜率0，全轴常值。"}
+{"id": "MA-08-059", "verdict": "confirm", "reason": "三同值点下负点会违割线顺序，等号沿全段传播，上凸用负f同理。"}
+{"id": "MA-08-060", "verdict": "confirm", "reason": "重叠内两点桥接左右割线序，跨界斜率为长度加权平均，局部到全局证明有效。"}
+{"id": "MA-08-061", "verdict": "confirm", "reason": "奇次m≥3使二阶仍奇次且两尾异号，排全轴凸/凹。"}
+{"id": "MA-08-062", "verdict": "confirm", "reason": "MA07-079已有Darboux定号使f′严格单调，割线方程至多一解直接读单射。"}
+{"id": "MA-08-063", "verdict": "confirm", "reason": "x³在0拐点但三阶6，原结论确错；不能擅改f″。"}
+{"id": "MA-08-064", "verdict": "confirm", "reason": "065取n4及n5分别给不拐/拐，反例由一般准则覆盖。"}
+{"id": "MA-08-065", "verdict": "confirm", "reason": "对f″的Peano首项阶数n-2，n奇换凸凹，n偶不换，点导数假设足够。"}
+{"id": "MA-08-066", "verdict": "revise", "reason": "恢复负域片段：实查MA02-079原题仅k/n>0，不是同一域；正域免练、负域保留。", "replacement": {"id": "MA-08-066", "method": "log基本双边界的中值表达", "solution_outline": "MVT给log(1+x)=x/(1+θx)，0<θ<1；x正负分别比较分母并注意乘负数翻号，均x/(1+x)<log(1+x)<x。", "comparison": "MA02-079原题仅k/n>0，已有正域证明；本题新增-1<x<0，不能写同一参数域直接删整题。", "parts": [{"part": "whole", "status": "keep", "reason": "只补负参数区间的分母反序和乘负号处理；正参数不再重复写证明。", "representative": null}], "subparts": [{"label": "x>0", "status": "duplicate", "reason": "已有正域对数增量双侧界。", "representative": "MA-02-079#whole"}, {"label": "-1<x<0", "status": "keep", "reason": "MVT分母次序反转后还要乘负x翻号，补负域条件。", "representative": null}]}}
+{"id": "MA-08-067", "verdict": "confirm", "reason": "029导数比递减版取sin/x，π/2端点连续后仍严格，已有同法。"}
+{"id": "MA-08-068", "verdict": "confirm", "reason": "x-sinx>0后导数链给全正轴严格界，不能把局部Taylor硬外推。"}
+{"id": "MA-08-069", "verdict": "confirm", "reason": "分x²≥a与<a；后者H′=x[(x-1)²+a-1]/[(a-x)(a-x²)]非负，端x=a另核，完整。"}
+{"id": "MA-08-070", "verdict": "confirm", "reason": "优化归纳要分驻点t0在正域内/外，Ymin=P(S-nG)，零输入等号另处理。"}
+{"id": "MA-08-071", "verdict": "revise", "reason": "两种证明均被029与046实际覆盖，固定端点结论保留查用，基础重复也免练。", "replacement": {"id": "MA-08-071", "method": "Jordan由已知单调比值或凹弦直接推出", "solution_outline": "sinx/x严格减得≥sin(π/2)/(π/2)=2/π；也可sin在[0,π/2]凹，图像在端点弦之上。端点等号，内部严格。", "comparison": "主练导数商单调与二点凸定义已分别覆盖两条证明，本题只取固定端点给数值2/π，不新增构造。", "parts": [{"part": "whole", "status": "duplicate", "reason": "029的sinc导数比单调直接代端点π/2；凹弦另法是046二点凸定义的直接应用。常用结论保留供查，无需再完整复练。", "representative": "MA-08-029#whole"}], "subparts": []}}
+{"id": "MA-08-072", "verdict": "confirm", "reason": "有限Lagrange余项符号给全x>0截断界，不依赖log幂级数在|x|<1收敛，新增范围意识。"}
+{"id": "MA-08-073", "verdict": "confirm", "reason": "差函数导数(x-1)²/[x(x+1)²]严格正，基点1为0，直接导数不等式代表。"}
+{"id": "MA-08-074", "verdict": "confirm", "reason": "076(3)同一个t logt严格凸和Jensen，a<b保证严格。"}
+{"id": "MA-08-075", "verdict": "confirm", "reason": "MA02-079实际k/n正域可覆盖此正比值t，两条域相容。"}
+{"id": "MA-08-076", "verdict": "confirm", "reason": "三问核指数凸、p3负变量反例、log识别xlogx，第二原题缺域不混为孤立。"}
+{"id": "MA-08-077", "verdict": "confirm", "reason": "056支撑线取幂函数在1处切线，凹凸翻向即可，无新构造。"}
+{"id": "MA-08-078", "verdict": "confirm", "reason": "An=1/log(1+1/n)-n严格增，最小首项与上确界1/2分别锁最佳α、β，导数界正确。"}
+{"id": "MA-08-079", "verdict": "confirm", "reason": "均值链中两log核心差函数导数均平方/正量，073同法；其他平方差直接，名称不增训练。"}
+{"id": "MA-08-080", "verdict": "confirm", "reason": "正负指数倒数反向、跨0对数极限、无穷端最大最小及严格权正条件均核齐。"}
+{"id": "MA-08-081", "verdict": "confirm", "reason": "已读原8.18确非负数组；归一范数A,B及权A/(A+B)后凹幂得反向，零范数单列。"}
+{"id": "MA-08-082", "verdict": "revise", "reason": "补实质入口t=x/y归一化到切线界，零输入和等号明确，避免只写Young/Jensen名。", "replacement": {"id": "MA-08-082", "method": "二元Young是加权AMGM的同一形式", "solution_outline": "令θ=1/p,1-θ=1/q。x,y>0时以t=x/y代入t^θ≤θt+1-θ，再乘y得Young。零输入单列连续补上；正数等号t1即x=y，两者全0也等号。关键是先用比例消去齐次尺度，而不是只写Jensen名称。", "comparison": "056一般支撑线已知，本题保留一次通过t=x/y归一化识别双变量齐次积，为后续Holder提供实际入口。", "parts": [{"part": "whole", "status": "keep", "reason": "保留可变实权重及共轭指数的基本不等式。", "representative": null}], "subparts": []}}
+{"id": "MA-08-083", "verdict": "confirm", "reason": "第一二元权重归并同046，第二两个共轭范数归一再求和为1，Holder入口新。"}
+{"id": "MA-08-084", "verdict": "confirm", "reason": "φ±f单调不用假设导函数可积，f(a)=φ(a)其实多余，增量界正确。"}
+{"id": "MA-08-085", "verdict": "confirm", "reason": "固定c严格正间隙H(c)保证尾极限严格小，不能从逐x严格界直接换极限。"}
+{"id": "MA-08-086", "verdict": "confirm", "reason": "行权和1用于AMGM，列权和1守总指数，含输入0直接非负处理，分工关键。"}
+{"id": "MA-08-087", "verdict": "confirm", "reason": "Rn″=-R(n-1)、零初值两次恢复符号，是068同一导数链，任意n不增方法。"}
+{"id": "MA-08-088", "verdict": "confirm", "reason": "与069右界完全同式同解，免重复。"}
+{"id": "MA-08-089", "verdict": "confirm", "reason": "参数尖点共同零导数、原点外二重点及尾部均核，坐标±2sqrt6/9,1/12与t±1/sqrt2到(0,-1/4)正确。"}
+{"id": "MA-08-090", "verdict": "confirm", "reason": "无公式图形的斜率与弯曲含义独立于机械求导，保留视觉解释任务。"}
+{"id": "MA-08-091", "verdict": "confirm", "reason": "二阶因子三个简单根均换凸凹，用根关系得共线y=x/4+3/4，完整作图入口新。"}
+{"id": "MA-08-092", "verdict": "confirm", "reason": "十问逐支核，保留单侧0/∞、有理斜渐近及非拐零曲率、实分数幂尖角、根式两端|x|；其他已有模型覆盖。"}
+{"id": "MA-08-093", "verdict": "confirm", "reason": "先分对角线，再t=y/x参数，t1补(e,e)非平凡支斜率-1，∞参数给有限渐近位置1，正确。"}
+{"id": "MA-08-094", "verdict": "confirm", "reason": "六曲线逐查：消参附域、自交、平移尖点、参数∞有限点、摆线平移周期、渐开线连续极角，各保留实质新入口。"}
+{"id": "MA-08-095", "verdict": "confirm", "reason": "带宽精确系数趋1/4，实际a误差2ε/3和b误差ε/3由尾增量和给，同样线性。"}
+{"id": "MA-08-096", "verdict": "confirm", "reason": "AGM带宽ε新=ε²/[4(a新+b新)]，极限1/(8A)，两列实际误差~ε/2亦二阶，条件有效。"}
+{"id": "MA-08-097", "verdict": "confirm", "reason": "实查MA02-096平方根同递推及二次误差（需1/2系数），具体位数观察不再另练。"}
+{"id": "MA-08-098", "verdict": "confirm", "reason": "104一般正实k根Newton设计含k2特例。"}
+{"id": "MA-08-099", "verdict": "confirm", "reason": "两个根及残差/导数下界认证精度流程同，第一保留实际计算，第二换函数免。"}
+{"id": "MA-08-100", "verdict": "confirm", "reason": "x³-1初0除零与x³-2x+2初0二周期两失败机制正确，未说充分条件都必要。"}
+{"id": "MA-08-101", "verdict": "confirm", "reason": "线性阶指夹区间半长证书恰折半，中点实际误差未必每步比1/2，区分准确。"}
+{"id": "MA-08-102", "verdict": "confirm", "reason": "MA02-097同算法误差立方恒等式，后来命名三阶不增方法。"}
+{"id": "MA-08-103", "verdict": "confirm", "reason": "缩放r立方根，T-1=(t-1)³(t+1)/(2t³+1)，两侧夹向1，和097同三阶因子机制。"}
+{"id": "MA-08-104", "verdict": "confirm", "reason": "k>1全正初值一跳上侧；0<k<1远初值可负，根下侧或足近才保证，局部有符号系数(k-1)/(2r)正确。"}
+{"id": "MA-08-105", "verdict": "confirm", "reason": "选择F=1/x-A才去除每步除A，δ新=δ²及0<Ax0<2正确，计算实现入口独立。"}
+{"id": "MA-08-106", "verdict": "confirm", "reason": "比较H±εexp导数由MVT给估计，无需先假H无穷；负无穷用全局有界消自由常数，两问不同。"}
+{"id": "MA-08-107", "verdict": "confirm", "reason": "正底幂极限取log反推f=2x²+o(x²)，0,0,4及第二极限e²正确。"}
+{"id": "MA-08-108", "verdict": "confirm", "reason": "正无穷小迫A负，倒数(k-1)幂差→-(k-1)A，Stolz给唯一非零有限指数，完整。"}
+{"id": "MA-08-109", "verdict": "confirm", "reason": "等值两点若非常值则内最值，常段也生极值；连续单射即严格单调，反向显然。"}
+{"id": "MA-08-110", "verdict": "confirm", "reason": "0<p<1导数t^(p-1)递减给正数次可加，再abs三角，不能硬套p≥1范数。"}
+{"id": "MA-08-111", "verdict": "revise", "reason": "恢复误差无量纲化与已知log界传递，两边用不同变换，不应概括常数细化直接删。", "replacement": {"id": "MA-08-111", "method": "定量e逼近差归一化为指数小偏差", "solution_outline": "t=1/n，r=1-log(1+t)/t，误差/e=1-e^-r。上界由1-e^-r<r及log(1+t)>2t/(2+t)得<1/(2n+1)。下界取log等价H=1+log(1+t/2)-(1+1/t)log(1+t)>0，H0+=0，H′=[(t+2)log(1+t)-2t]/[t²(t+2)]>0仍由同一log加强界。", "comparison": "保留先把e近似误差归一为1-exp(-r)，再把两个误差界分别转成已知log有理界的构造；不只是073重算导数。", "parts": [{"part": "whole", "status": "keep", "reason": "保留先把e近似误差归一为1-exp(-r)，再把两个误差界分别转成已知log有理界的构造；不只是073重算导数。", "representative": null}], "subparts": []}}
+{"id": "MA-08-112", "verdict": "revise", "reason": "恢复对数去幂比后的分子符号链，导数N′=4sinx(sinx-xcosx)实核正确，入口不同。", "replacement": {"id": "MA-08-112", "method": "先取log再对分子多层求导恢复符号", "solution_outline": "F=3log(sinx/x)-logcosx，F0+=0，F′分子N=x(1+2cos²x)-3sinxcosx；N′=4sinx(sinx-xcosx)，后括号导数xsinx>0、零值在0。逐层得N,F′,F正，指数化得式。", "comparison": "保留幂比不等式先取log，再清分母构造N及递降符号链的入口；068直接相减没有覆盖对数去幂的选择。", "parts": [{"part": "whole", "status": "keep", "reason": "保留幂比不等式先取log，再清分母构造N及递降符号链的入口；068直接相减没有覆盖对数去幂的选择。", "representative": null}], "subparts": []}}
+{"id": "MA-08-113", "verdict": "confirm", "reason": "三角导数因式(1-cos)²(2cos+1)/cos²定正，与073平方导数构造近同。"}
+{"id": "MA-08-114", "verdict": "confirm", "reason": "上下双界各有符号链：cos凹弦给下界，H″只一变号使H′正转负且H端零给上界，中心等号正确。"}
+{"id": "MA-08-115", "verdict": "revise", "reason": "原071已免复练，不能机械压平引用；本题通过三次修正将Jordan提升为二阶比较，实际新构造恢复。", "replacement": {"id": "MA-08-115", "method": "由旧Jordan构造新差函数的凹性", "solution_outline": "F=sinx-2x/π-x(π²-4x²)/(12π)，F两端0，F″=2x/π-sinx≤0由Jordan。故F凹，位于零端点弦上，F≥0。", "comparison": "保留减三次拟合下界，使二阶导数恰由Jordan控制，再用两端为零的凹弦比较；不同于直接线性弦。", "parts": [{"part": "whole", "status": "keep", "reason": "保留减三次拟合下界，使二阶导数恰由Jordan控制，再用两端为零的凹弦比较；不同于直接线性弦。", "representative": null}], "subparts": []}}
+{"id": "MA-08-116", "verdict": "confirm", "reason": "明确双随机矩阵λI+(1-λ)J/n，086同均匀化证明，等号xi全相等。"}
+{"id": "MA-08-117", "verdict": "confirm", "reason": "取log再除sin cos得到h(sin)对h(cos)，036同logt/t单调框架。"}
+{"id": "MA-08-118", "verdict": "revise", "reason": "第一Young配幂指数恰消0；第二倒数权缩放形成固定均值，恢复该新入口。", "replacement": {"id": "MA-08-118", "method": "Young的幂次配平与Jensen的权重归一化", "solution_outline": "(1)取X=t^(1/p-1)a,Y=t^(1/p)b，Young权1/p与1-1/p，右端t幂指数正好0，得式。(2)以t、1-t为权，对a/t、b/(1-t)用凸u^p，得到t(a/t)^p+(1-t)(b/(1-t))^p≥(a+b)^p；等号t=a/(a+b)，也可一变量最小化。", "comparison": "第一问Young直接代入免做；第二问含负权幂需倒数缩放输入形成固定均值，是046抽象归纳未替代的实际入口。", "parts": [{"part": "e1.1", "status": "duplicate", "reason": "共同t幂配平后就是二元Young，保留核心代表即可。", "representative": "MA-08-082#whole"}, {"part": "e1.2", "status": "keep", "reason": "按原式反向选择权t,1-t及输入a/t,b/(1-t)，固定加权均值a+b，保留一次权重倒数缩放的构造。", "representative": null}], "subparts": []}}
+{"id": "MA-08-119", "verdict": "confirm", "reason": "三次因式及端点导数积负C²(a-b)²(a-c)(b-c)，内第三根与变号等价，重端根等号涵盖。"}
+{"id": "MA-08-120", "verdict": "confirm", "reason": "自复合与P交换将固定集保留；唯一固定点导数平方非负，两固定点交换使两点链导相等，三问均实核。"}
+{"id": "MA-08-121", "verdict": "confirm", "reason": "减过三个零点的二次函数再两次Rolle，f″=2/[c(1-c)]≥8，与07-006同法。"}
+{"id": "MA-08-122", "verdict": "confirm", "reason": "分段f=x²+x³左、x²右在0二阶可微，f″≤2而端值满足，原结论3不成立。"}
+{"id": "MA-08-123", "verdict": "confirm", "reason": "W端点不为0和f端点为0推出g端点非0；若内部也无零，f/g合法，Rolle与W非0矛盾。"}
+{"id": "MA-08-124", "verdict": "confirm", "reason": "logf+t严格减；H=1/x-x+2lnx在(0,1)导数为-(1-x)²/x²<0，H>0给严格比值。"}
+{"id": "MA-08-125", "verdict": "revise", "reason": "商导数公式低次项由交错二项和消尽，最高项为f^(n+1)(0)/(n+1)，再归纳补导数；不是对小o形式微分。", "replacement": {"id": "MA-08-125", "method": "高阶商导数的组合抵消", "solution_outline": "x≠0时g^n(x)=n!/x^(n+1) Σk=0..n (-1)^(n-k)x^k f^k(x)/k!。对各f^k作Peano到n+1-k阶，次数≤n项由二项交错和全消，常数因f0=0，n+1项系数为1/(n+1)!；故g^n→f^(n+1)(0)/(n+1)。归纳知g^(n-1)已连续，再单侧导数极限定理补最高导数即连续。", "comparison": "009的n=1作为本题起步，统一留本题；高阶要求逐项展开f各阶导数、交错二项和及补点归纳，不是形式微分o项。", "parts": [{"part": "whole", "status": "keep", "reason": "与009合为一条链，新增高阶Leibniz交错和消项及补导数正则性的归纳。", "representative": null}], "subparts": []}}
+{"id": "MA-08-126", "verdict": "confirm", "reason": "多因子Leibniz低阶每项保留f(a)=0；n≥2取f=|x-a|^(1/n)使F=|x-a|即失效。"}
+{"id": "MA-08-127", "verdict": "confirm", "reason": "逐问复算：奇截断唯一根；在-(2n+3)相邻项配对为负，比较新旧截断得根递减，再以紧段统一余项排除有限极限。其余Taylor和二项系数代表一致。"}
+{"id": "MA-08-128", "verdict": "confirm", "reason": "d(n+1)=-d(n)/(2n)，求和指数截断，极限a+(b-a)e^(-1/2)，无初值符号限制。"}
+{"id": "MA-08-129", "verdict": "confirm", "reason": "两列sin迭代都由倒数平方差→1/3得同一主渐近，故比值1，与108重复。"}
+{"id": "MA-08-130", "verdict": "confirm", "reason": "平移得Y=(mt+n)/(t²+d)，拐点多项式S满足4d(mt+n)=(mt+3n)(t²+d)-S；三拐点时d非0。特定有理曲线共线性专题，基本曲率已有091。"}
+{"id": "MA-08-131", "verdict": "confirm", "reason": "中点凸先到二进权，再依连续性到所有实权，保留。"}
+{"id": "MA-08-132", "verdict": "confirm", "reason": "c两侧h与2h给左右极限各≤f(c)，中点式又给f(c)≤极限平均，迫三者相等。"}
+{"id": "MA-08-133", "verdict": "confirm", "reason": "中点迭代给f(c+h)-f(c)≤2^-m[f(c+2^m h)-f(c)]；先选m再δ，下界用对称点，无循环引用一般凸性。"}
+{"id": "MA-08-134", "verdict": "confirm", "reason": "短区间M=max(|f|,|f′|)，MVT给|f|≤δM、|f′|≤2δM，δ<1/2迫M=0。续接反射覆盖全轴，无需f″可积。"}
+{"id": "MA-08-135", "verdict": "confirm", "reason": "每个中间水平首升达/末降达导数符号相反且都等于g(y)，故水平带g恒0；带内轨道由MVT恒定，排除峰谷，未加g连续。"}
+{"id": "MA-08-136", "verdict": "confirm", "reason": "正递增凹函数在负半轴由切线界趋负矛盾，与07-053同一全局方法。"}
+{"id": "MA-08-137", "verdict": "confirm", "reason": "Darboux使各非零因子定号；反射变号保持积，归一f,f′正后，f″<0或f‴<0分别对f或f′应用136。"}
+{"id": "MA-08-138", "verdict": "confirm", "reason": "q=p″-p，e^-x q单调且正无穷趋0，故q≤0。非恒定p为正首项偶次，若全局最小值负则q在此正，矛盾。"}
+{"id": "MA-08-139", "verdict": "confirm", "reason": "因子为(P+xP′)(xP+P′)，对xP及e^(x²/2)P作Rolle。取全部>1的相邻零点，区间内P非0，行列式1-x²非0保证两组新根不同，≥2n-1。"}
+{"id": "MA-08-140", "verdict": "revise", "reason": "025就是参数ax-ln x=0，取对数后完全同式，改为直接代表025。", "replacement": {"id": "MA-08-140", "method": "指数固定点归一化为logx/x水平线", "solution_outline": "a>1时根x>1，a^x=x等价h(x)=logx/x=loga。h在(1,e)增、(e,∞)减，最大1/e，两端0；loga>、=、<1/e分别0、1、2根。", "comparison": "025原题即ax-ln x=0，换参数a→ln a即可复用全部根计数。", "parts": [{"part": "e1.1", "status": "duplicate", "reason": "取对数恰为参数方程(ln a)x-ln x=0。", "representative": "MA-08-025#whole"}, {"part": "e1.2", "status": "duplicate", "reason": "取对数恰为参数方程(ln a)x-ln x=0。", "representative": "MA-08-025#whole"}, {"part": "e1.3", "status": "duplicate", "reason": "取对数恰为参数方程(ln a)x-ln x=0。", "representative": "MA-08-025#whole"}], "subparts": []}}
+{"id": "MA-08-141", "verdict": "revise", "reason": "临界关系b=e^y/y给极值H=2lny-y+1/y，H′=-(y-1)²/y²，前正后负得三根；无双临界时一根，恢复此消参数法。", "replacement": {"id": "MA-08-141", "method": "临界点方程消去参数判断移动极值符号", "solution_outline": "b=-loga>0，固定点等价F(x)=logx+b e^-bx=0。F′=[1-b²x e^-bx]/x；设y=bx，ye^-y最大1/e。b≤e时F严格增故一根。b>e时两临界y1<1<y2，代临界关系b=e^y/y得临界值H(y)=2logy-y+1/y，H′=-(y-1)²/y²，故前正后负，F恰三根。", "comparison": "025的极小值位置固定。本题用b=e^y/y消参数再判H(y)符号；这一步有迁移价值，不因复合指数外观归为孤立题。", "parts": [{"part": "e1.1", "status": "keep", "reason": "临界方程先消参数，再判断移动极值的正负；保留两问为完整证明链。", "representative": null}, {"part": "e1.2", "status": "keep", "reason": "临界方程先消参数，再判断移动极值的正负；保留两问为完整证明链。", "representative": null}], "subparts": []}}
+{"id": "MA-08-142", "verdict": "confirm", "reason": "二重根给a=cos³θ,b=sin³θ；星形线内4外2，光滑边界3尖点2，额外是整幅二维参数面分层，保留专题剔除。"}
+{"id": "MA-08-143", "verdict": "confirm", "reason": "复核渐屈线内外、轴线对跖脚导致同一直线合并、圆心及圆特例；完整二维法线几何分层为额外专题，入门法线未删。"}
+{"id": "MA-08-extra-001", "verdict": "confirm", "reason": "实际02-054同sin递推，正降有界后L=sinL唯一0，正文补证明全被覆盖。"}
+{"id": "MA-08-extra-002", "verdict": "confirm", "reason": "奇化平坦函数sgn(x)e^-1/x²，任意阶导由指数压任意幂补0，左右异号排除极值，原偶函数则极小。"}

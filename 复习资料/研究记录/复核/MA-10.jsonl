@@ -1,0 +1,109 @@
+{"id": "MA-10-001", "verdict": "confirm", "reason": "f在0及1/n处可不连续，均有界0≤f<1；将整个尾部收进小区间再处理有限跳点，可使Darboux差任意小，构造有效。"}
+{"id": "MA-10-002", "verdict": "confirm", "reason": "已核对非可积判据：中央闭段x(1-x)≥3/16，每个小区间同时有0及至少该正值，故上下和差≥固定长度×3/16，不只是“有理稠密”的泛称。"}
+{"id": "MA-10-003", "verdict": "confirm", "reason": "Thomae的像在{0}∪{1/n}，g是收敛离散集指示函数可积而g∘f为Dirichlet；D∘D恒1，两个方向反例都合法。"}
+{"id": "MA-10-004", "verdict": "confirm", "reason": "平方与开方在相应有界非负范围连续，|f|、f²可积互推；符号指示反例的|f|=f²=1而f不可积，逻辑关系完整。"}
+{"id": "MA-10-005", "verdict": "confirm", "reason": "有限改值仍有界且可由短邻域控制误差；有理点改值反例说明a.e.相等并不保Riemann可积，原问两部分均处理。"}
+{"id": "MA-10-006", "verdict": "confirm", "reason": "乘积≤0确保证该段同时有非正与非负可选值，两组细Riemann和分别≤0、≥0且趋同一积分，故积分0。"}
+{"id": "MA-10-007", "verdict": "confirm", "reason": "外函数统一连续模只控制g振幅小的段；Darboux可积性把大振幅段总长度控制住，两个尺度缺一不可，初审有明确区分。"}
+{"id": "MA-10-008", "verdict": "confirm", "reason": "值域可能跨0，不能直接把1/t当在[minf,maxf]连续；实际使用|f|≥c给倒数Lipschitz，保留判断有独立条件价值。"}
+{"id": "MA-10-009", "verdict": "confirm", "reason": "实际对照001：其间断点{1/n}聚到0，和一般收敛间断点列同为一聚点尾部短邻域加有限头部，两者补集均可用紧性连续控制，删除有覆盖。"}
+{"id": "MA-10-010", "verdict": "confirm", "reason": "高尖峰集无限会有互异点列凝聚，去心零极限迫像趋0矛盾；尖峰有限同时补出全局有界，短区间控制足以给积分0。"}
+{"id": "MA-10-011", "verdict": "confirm", "reason": "实际对照010及Riemann函数：每阈值下分母有界者在有界区间有限，处处去心极限0满足010；同一有限大值集法，重复成立。"}
+{"id": "MA-10-012", "verdict": "confirm", "reason": "连续性提供紧区间统一模，任意标记和与细分后网格和可比较；只限右端等距和的定义在该前提下可用，不误推广到所有有界f。"}
+{"id": "MA-10-013", "verdict": "confirm", "reason": "可积f,g均有界，逐段误差O((Δx)^3)，求和≤常数||P||²(b-a)，fg可积给主项积分，统一误差估计正确。"}
+{"id": "MA-10-014", "verdict": "confirm", "reason": "f=x,g=x时权积分0而加权积积分2/3，第一中值式无论取哪ξ都不成立，反例同时满足其他连续可积条件。"}
+{"id": "MA-10-015", "verdict": "confirm", "reason": "g=x(1-x)两端0，第二中值定理右端组合恒0而∫g=1/6；是恰针对单调权条件的反例，未混成第一中值。"}
+{"id": "MA-10-016", "verdict": "confirm", "reason": "积分正使某个分割下和正，至少一个段inf>0；该段确为非退化长度，获得整个区间的统一µ，正积分引理有效。"}
+{"id": "MA-10-017", "verdict": "revise", "reason": "初审仅处理∫g>0时的端点η分支，漏g≡0或非负零积分的情况；补齐零权积分时不作除法、任取内部ξ。", "replacement": {"id": "MA-10-017", "method": "中值点推进开区间", "solution_outline": "先设g≥0（非正取-g）。若∫g=0，因f有界得∫fg=0，任取内部ξ、η=fξ均满足；不能除以∫g。若∫g>0，以m∫g≤∫fg≤M∫g得到η∈[m,M]，η在(m,M)由连续介值取内部点。η=m或M时，若所有内点f均不等于该端值，由正积分引理016取得g≥µ的非退化内子区间，其上连续|f-η|有正下界，使∫(f-η)g非0矛盾。因此η也在内部取到。", "comparison": "与第一中值定理标准证明新增端点极值分支。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留开区间中值的非平凡条件处理。"}], "subparts": []}}
+{"id": "MA-10-018", "verdict": "confirm", "reason": "ε-f在任一零积分子区间有正积分，016可递归得到f<1/n的闭子区间并缩长→0；交点违反处处正，确实不用不存在的最小值。"}
+{"id": "MA-10-019", "verdict": "confirm", "reason": "先选δ控制π/2端的长度，再在剩余紧段以q<1统一几何衰减；不能直接声称sin^n一致趋0，初审避免了该错误。"}
+{"id": "MA-10-020", "verdict": "confirm", "reason": "最大点即便在端点也有正长度单侧邻域f≥M-ε；M0平凡，取n根后的长度因子趋1，两侧界给所求最大值。"}
+{"id": "MA-10-021", "verdict": "confirm", "reason": "实际读022：正弦/余弦周期均值0、周期内可积且有界，021恰是022同一阶梯逼近路径的特例，删除有覆盖。"}
+{"id": "MA-10-022", "verdict": "confirm", "reason": "周期g全R有界；完整周期平均乘长度加O(1/p)边段，再以L1阶梯逼近乘||g||∞控制误差，非零平均项也正确。"}
+{"id": "MA-10-023", "verdict": "confirm", "reason": "g=(x-a)(b-x)f确连续且两端0，积分为正权f²；内部非零会有正邻域，故必须内零再传到端点，构造满足测试限制。"}
+{"id": "MA-10-024", "verdict": "confirm", "reason": "016给正权的非退化区间，P²连续；若P非零，则该区间可取避开其有限根的更小段，乘积积分严格正，反证有效。"}
+{"id": "MA-10-025", "verdict": "confirm", "reason": "g为连续偶部合法测试；换元x→-x得∫fg=∫g²/2，非负连续平方积分0迫偶部0，投影是新增构造。"}
+{"id": "MA-10-026", "verdict": "confirm", "reason": "实际对照019：仅将幂底接近1的端点换到0，其余均短段长度界加q^n；所删题没有额外分支。"}
+{"id": "MA-10-027", "verdict": "revise", "reason": "所提出的有限峰值集合方案仍与019同一短区间隔离证明，推广条件本身不应自动生成又一道圈题；改为重复并保留例举条件供读。", "replacement": {"id": "MA-10-027", "method": "幂衰减条件设计", "solution_outline": "例如连续|f|≤1且{|f|=1}有限，覆盖这些点的小区间后在补集取q<1；若f≡1则失败。", "comparison": "给出的充分条件虽更一般，解法仍与019逐步相同；若选择别的真正不同机制可另议，当前方案不构成新增训练。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-10-019#whole", "reason": "有限个模为1点只把019的小尾区间替换为有限短区间并集，仍是同一q^n加总长度控制。"}], "subparts": []}}
+{"id": "MA-10-028", "verdict": "confirm", "reason": "实际对照020：n次根给((2/π)∫sin^n)^(1/n)→1，sin在给定闭段单射且逆连续，故xn→π/2，没有新增估计。"}
+{"id": "MA-10-029", "verdict": "confirm", "reason": "核质量精确为2atan(1/h)，近点减f0由连续性压ε×质量，远点以h/δ²压全段，两个极限次序正确。"}
+{"id": "MA-10-030", "verdict": "confirm", "reason": "(1)有界性直接给M/(n+1)，(2)核nx^n总质量趋1、远端nq^n压零，乘n前后尺度改变而非同题数字变化，双保留合理。"}
+{"id": "MA-10-031", "verdict": "confirm", "reason": "积分等于an^(n+1)/(n+1)>0，取log后分n+1得(log(n+1)+log(2+o1))/(n+1)→0，an→1，变限反解正确。"}
+{"id": "MA-10-032", "verdict": "confirm", "reason": "剥1/t误差有界，换u=nt后从1起cos2u/u经分部为有界端项加绝对可积1/u²尾；因此主项确为(1/2)logn。"}
+{"id": "MA-10-033", "verdict": "confirm", "reason": "阶跃可积违Darboux而无原函数；F=x²sin1/x²在0导数0、非0导数含-2cos1/x²/x无界，所以有原函数而不可积，两个方向都有效。"}
+{"id": "MA-10-034", "verdict": "confirm", "reason": "将a视变量，两边导数都为F(a)=∫0^a f且0处相同，连续性保证求导合法；分部也是同一结构的另法。"}
+{"id": "MA-10-035", "verdict": "confirm", "reason": "差商不能点态交换积分，但平移后公共段完全消去，只剩端点局部平均；即使f内部不连续，给定两端连续仍足够。"}
+{"id": "MA-10-036", "verdict": "confirm", "reason": "假设零点不足时只有有限零点，乘其变号零点因子后pf同号且非处处0，次数≤n；矩条件使其积分0与连续正邻域矛盾。"}
+{"id": "MA-10-037", "verdict": "confirm", "reason": "(1)补点连续使FTC可用；(2)两个边界链式系数分别3x²和2x；(3)积分O(x³)比x²趋0；(4)Lo验证端点指数积分等价后比为1/x，均正确。"}
+{"id": "MA-10-038", "verdict": "confirm", "reason": "用区间平均趋f(α)而右界M长度^η→0，内部逐点0再连续至端点，超线性界有明确作用。"}
+{"id": "MA-10-039", "verdict": "confirm", "reason": "F=∫f满足F′≤F及Fa0，积分因子正使F≤0，原不等式再给f≤F≤0；未误把F≤0单独等同f≤0。"}
+{"id": "MA-10-040", "verdict": "revise", "reason": "初审只写唯一零点变号的构造，漏唯一零点仅相切不变号的情况；补以sinx正测试处理无变号，两矩条件覆盖全部反设分支。", "replacement": {"id": "MA-10-040", "method": "三角测试函数匹配变号", "solution_outline": "反设最多一个内零点。若无零点，或唯一零点c两侧不变号，则f在全内区间同号，∫f sinx非0（连续且非处处0），矛盾。若唯一c为变号点，取g=sin(x-c)=cosc sinx-sinc cosx，它在(0,π)只在c换号；fg同号非零，故∫fg非0，却由两给定矩为0，矛盾。", "comparison": "36的多项式测试换为二维三角空间，须验证只变号一次。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留受限测试空间中的匹配构造。"}], "subparts": []}}
+{"id": "MA-10-041", "verdict": "confirm", "reason": "周期积分每周期增常数T m，减mx后差为0，f仅局部可积亦可用区间可加及平移；不需连续或逐点求导。"}
+{"id": "MA-10-042", "verdict": "confirm", "reason": "滑动积分在连续条件下对a可导，导数f(a+T)-f(a)=0，确给所指定T为周期；T通常取正非零。"}
+{"id": "MA-10-043", "verdict": "confirm", "reason": "固定b对a求导链式因子b不可漏，bf(ab)=f(a)，取a1得f=C/x，回代Clogb满足不变积分。"}
+{"id": "MA-10-044", "verdict": "confirm", "reason": "Riemann可积使累积积分连续；I0时常见介值证明只能给端点，f=1-2x的累积x-x²在内严格正，反例有效。"}
+{"id": "MA-10-045", "verdict": "revise", "reason": "对照037(2)只是相同两变限FTC，f+1/f的AMGM已经基础章节完成，原理由不足以保留第二道机械组合，改重复。", "replacement": {"id": "MA-10-045", "method": "变限求导后均值不等式", "solution_outline": "导数为f(x)+1/f(x)≥2，等号f(x)=1。", "comparison": "037(2)已练两变限求导，MA-01-003给正数及其倒数均值比较；此题两个现成步骤机械组合，不因基础而多留。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-10-037#e1.2", "reason": "仍是上下限变动的FTC链式求导，余下f+1/f≥2只是已掌握的二元AMGM，并无新构造。"}], "subparts": []}}
+{"id": "MA-10-046", "verdict": "confirm", "reason": "每个积分在h=x-1的首两系数为uv和(uv)′/2；两乘积h²系数abcd相同、h³系数同为(abcd)′/2，故多项式确含h⁴。"}
+{"id": "MA-10-047", "verdict": "confirm", "reason": "F²导数为2g，g0=0且递减给右侧非正、左侧非负；结合F²≥0、F²0=0，两边均迫0，双向符号判断有效。"}
+{"id": "MA-10-048", "verdict": "confirm", "reason": "两次求导得到2xf=F和2xf′+f=0，正半轴解C/√x在0连续迫C0；端点条件确排除形式奇异解。"}
+{"id": "MA-10-049", "verdict": "confirm", "reason": "选1-cos为sin的原函数在0有二阶零，令分部端项可取极限0；余积分可化sin/(1+cos)-sin，值log2-1，技巧有效。"}
+{"id": "MA-10-050", "verdict": "confirm", "reason": "每个[k,k+1]小数部分除单点为x-k，面积1/2，有限点跳跃不影响可积及值，n/2正确。"}
+{"id": "MA-10-051", "verdict": "confirm", "reason": "2sin(x/2)乘有限cos和后望远镜给题核，0补n+1/2可积；全部非零整数频率在[0,π]积分0，剩π/2。"}
+{"id": "MA-10-052", "verdict": "confirm", "reason": "sin1/t在0无点极限，不能直接FTC；写作t²d cos1/t分部，端点t²cos→0且余项绝对O(x²)，两侧差商均0。"}
+{"id": "MA-10-053", "verdict": "confirm", "reason": "a,b非0保证分母始终正且反射不变，cos在π-x变号，整个被积函数反号且可积，积分0无需原函数。"}
+{"id": "MA-10-054", "verdict": "confirm", "reason": "权w反射不变而x+(π-x)=π，故2I=π∫w；u=cosx给∫w=π/2，Iπ²/4，非零配对结构有效。"}
+{"id": "MA-10-055", "verdict": "confirm", "reason": "t与π/4-t的tan值互为(1-u)/(1+u)，两log和确为log2；初审附带参数法J′分式也核算正确，自引用项恰为-I。"}
+{"id": "MA-10-056", "verdict": "confirm", "reason": "正内区间tan、cot互倒且任意实a均可定义，两被积式相加1、反射互换；端点按极限补值，a0亦值1/2，结论成立。"}
+{"id": "MA-10-057", "verdict": "confirm", "reason": "IBP端项在n>1消失给nIn=(n-1)In-2，n0/1初值分别π/2、1，奇偶双阶乘有确切闭式责任，保留判断可接受。"}
+{"id": "MA-10-058", "verdict": "confirm", "reason": "递推限n>1且边项因整数正幂消失，第二参数降至1后B(m,1)=1/m，阶乘闭式与m=n1边界均正确。"}
+{"id": "MA-10-059", "verdict": "confirm", "reason": "F为连续原函数、g′可积保号，分部后可用017的含零权分支第一中值；得到g(a)Fξ+g(b)(Fb-Fξ)，内点也受保证。"}
+{"id": "MA-10-060", "verdict": "confirm", "reason": "实际对照022：g=|sin|有周期及均值2/π，连续权比原定理要求更强；同一个完整周期与Riemann和逼近，没有新增方法。"}
+{"id": "MA-10-061", "verdict": "confirm", "reason": "取N>10000，连续平方和积分N给一点平方和≥N；系数在该点向量同方向单位化使组合值≥√N>100，不要求原函数正交。"}
+{"id": "MA-10-062", "verdict": "confirm", "reason": "atansec跨π/2主值跳π，并非全区间原函数；改用-atan cos连续，端值为π/4+atan(1/√2)，更正有效。"}
+{"id": "MA-10-063", "verdict": "revise", "reason": "(1)与(2)同为解分支交点后分段，简单绝对值不应再保留一份；补(2)原0点填值、实际答案及(3)的显式统一夹界，删(4)(5)已对照056/034同法。", "replacement": {"id": "MA-10-063", "method": "分段、夹逼、对称与换元", "solution_outline": "(1)在1分段，值1；分支机制由(2)覆盖。(2)0处补0不改变Riemann积分，偶性后在|x|=1分段，值2/3+2log2。(3)x-1≤t+cost≤x+2于[x,x+1]，积分夹在1/√(x+2)与1/√(x-1)，乘√x趋1。(4)反射使互补分式和1，余cos²为偶权。(5)034用f(t)=sint/(π-t)在π补1，抵消权π-t得∫sin=2。(6)折半tan代换，值π/|ab|。", "comparison": "各问按实际新步骤比较。", "parts": [{"part": "e1.1", "status": "duplicate", "representative": "MA-10-063#e1.2", "reason": "同一按两个表达式交点分段积分，min问已完整覆盖这个更简单的绝对值分支。"}, {"part": "e1.2", "status": "keep", "representative": null, "reason": "最小值需先解分支交点，新增比较责任。"}, {"part": "e1.3", "status": "keep", "representative": null, "reason": "保留随上限移动的统一夹逼。"}, {"part": "e1.4", "status": "duplicate", "representative": "MA-10-056#whole", "reason": "反射后互补分式相加1，同56。"}, {"part": "e1.5", "status": "duplicate", "representative": "MA-10-034#whole", "reason": "直接套二重积分降阶公式，无新构造。"}, {"part": "e1.6", "status": "keep", "representative": null, "reason": "保留折半加tan换元处理正二次型。"}], "subparts": []}}
+{"id": "MA-10-064", "verdict": "revise", "reason": "已实际对照054/055/056，各拟删问分别为中心化、同一隐藏反射原题、互补比值。保留(6)需补A,B异号与零参数，否则只写正参数公式会遗漏原题允许分支。", "replacement": {"id": "MA-10-064", "method": "六个对称积分核读", "solution_outline": "(1)中心化x后只算权积分；(2)同法中心化x；(3)反射后ln(1+e^x)-ln(1+e^-x)=x；(4)即55换元后积分；(5)互补比值；(6)折半tan换元并作有理部分分式。 (3)明确2I=∫-2²x²dx，值8/3。(6)令A=a^n,B=b^n为实且非同时0，若AB≠0，sin²与cos²两个分量积分分别为π/[|A|(|A|+|B|)]与π/[|B|(|A|+|B|)]，故值π(sgnA+sgnB)/(|A|+|B|)。A,B同为正时化2π/(A+B)，异号时0；一者0可补去有限0/0点得π/另一者；同时0原式未定义。", "comparison": "(1)(2)(4)(5)已有代表，(3)(6)新增代数化简。", "parts": [{"part": "e1.1", "status": "duplicate", "representative": "MA-10-054#whole", "reason": "相同中心化线性权步骤。"}, {"part": "e1.2", "status": "duplicate", "representative": "MA-10-054#whole", "reason": "权函数对称，仅换权的显式积分。"}, {"part": "e1.3", "status": "keep", "representative": null, "reason": "反射后对数差化成x并得到多项式积分。"}, {"part": "e1.4", "status": "duplicate", "representative": "MA-10-055#whole", "reason": "55解法中原样出现该积分。"}, {"part": "e1.5", "status": "duplicate", "representative": "MA-10-056#whole", "reason": "除cosⁿ变成1/(1+cotⁿ)，即56。"}, {"part": "e1.6", "status": "keep", "representative": null, "reason": "分子带参数，需二次型有理分式分解。"}], "subparts": []}}
+{"id": "MA-10-065", "verdict": "confirm", "reason": "(1)与056同为反射两式加1；(2)f≡-1是连续且乘积1的直接反例，使分母全零，uncertain有真实障碍而非难度排除。"}
+{"id": "MA-10-066", "verdict": "confirm", "reason": "(1)对照054确同一x权中心化；(2)a负时跨0使表达式无通常定义，所标待核正确；正a的平方及倒数换元可证；(3)相位平移完整周期再折半正确。"}
+{"id": "MA-10-067", "verdict": "confirm", "reason": "实际对照053：sin奇次幂在π-x不变而奇频cos变号；另式cos奇次幂变号而奇频sin不变，两者均同一中点奇对称归零。"}
+{"id": "MA-10-068", "verdict": "confirm", "reason": "0点x^m log^n趋0可补积分，IBP边项x^(m+1)log^n趋0，递推-n/(m+1)及初值给所列闭式，端点已控制。"}
+{"id": "MA-10-069", "verdict": "confirm", "reason": "一指数奇时留sin或cos导数直接化多项式；均偶才用降二阶并接Wallis初值，保留的是选择分支而不只重复一条递推。"}
+{"id": "MA-10-070", "verdict": "confirm", "reason": "对照052：cos1/t改以-t²d sin1/t分部，端项及余项仍O(x²)，同一消振荡阶数，删除有覆盖。"}
+{"id": "MA-10-071", "verdict": "confirm", "reason": "有限指数和的平方为n+2Σk=1..n-1(n-k)cos2kx，非零频率在[0,π/2]积分0，常数n留下nπ/2；平方交叉项核对正确。"}
+{"id": "MA-10-072", "verdict": "confirm", "reason": "(1)由041的周期原函数加线性漂移作差即得固定窗积分周期；(2)导数|cos|-|sin|在π/4和3π/4换号，实际最大√2、最小2-√2。"}
+{"id": "MA-10-073", "verdict": "confirm", "reason": "在[7/8,1]的连续平均由017内部取到等于f0，再对[0,c]Rolle；c>0给真正内部驻点，桥接有效。"}
+{"id": "MA-10-074", "verdict": "confirm", "reason": "已回原源1678行确认这三例均明确要求找错误并改正，故不是题源错印；具体f=x,g=x与014同一反例，删为重复合理。"}
+{"id": "MA-10-075", "verdict": "revise", "reason": "回原文1697—1718行确认它属于错误证明分析，初审删题只比较了正确修复路径，漏本题可积却逐点FTC非法的独立诊断责任，恢复保留。", "replacement": {"id": "MA-10-075", "method": "可积不保证逐点变限求导", "solution_outline": "原文错误证明把仅可积f的累积积分在所有点都求导为f，连续性未给，不能逐项写两变限的导数。例如周期阶跃在跳点的累积积分没有通常导数，两个不一定可导项的差虽可为常数，仍不能逐项求导。修正不用FTC：将a模T写r，拆[r,T]及[T,T+r]并平移后一段，和为∫0^T f。", "comparison": "与041相同正确命题，但原文特意给出不合法求导证明，诊断任务不能被同一正确证明覆盖。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "原文置于错误证明分析栏，新增的是可积不足以逐点FTC的诊断，正确的周期拆段证明可引用041。"}], "subparts": []}}
+{"id": "MA-10-076", "verdict": "confirm", "reason": "回原源确认跨π/2的atan(tanx/√3)跳π所致，左右各π/(2√3)，和π/√3；与062同一全区间原函数支路错误，有直接覆盖。"}
+{"id": "MA-10-077", "verdict": "confirm", "reason": "几何网格q=(b/a)^(1/N)，左右和为a^(m+1)(q-1)Σq^((m+1)k)，比值极限1/(m+1)且两和差趋0，确从定义计算。"}
+{"id": "MA-10-078", "verdict": "confirm", "reason": "(1)实际与004同一有理±1反例；(2)Darboux确保变号段含0，ωf≤2ω|f|，不变号时相等，给Darboux可积性，新增前提用得准确。"}
+{"id": "MA-10-079", "verdict": "confirm", "reason": "错位介点误差由||f||∞ΣωgΔx统一控制，而可积g使该上下和差趋0；不要求f,g连续，方法有效。"}
+{"id": "MA-10-080", "verdict": "confirm", "reason": "凸函数单侧导数在紧内段有界且单调，左右端斜率夹割线，积分上下和夹同一个f(d)-f(c)，可积及两式都成立。"}
+{"id": "MA-10-081", "verdict": "revise", "reason": "初审多级逼近思路正确，但“圆滑插值”没有给实际C1构造；补3u²-2u³过渡、端点零导数及同一L1面积界，避免学习者另找方法。", "replacement": {"id": "MA-10-081", "method": "可积函数的多级L¹逼近", "solution_outline": "Darboux上下阶梯夹住f且积分差<ε/2，取其中阶梯s，给∫|f-s|<ε/2。跳点有限且s有界，在其不交短邻域把两端常值用直线接，L1改动≤2||s||∞×总长度，得折线，连续问已包含。C1问改用cL+(cR-cL)(3u²-2u³)，u为短邻域归一化坐标；此三次曲线留在两常值之间、两端导数0，与邻域外常数C1相接，同一面积误差界。选总长度<ε/(4||s||∞)，零s另取0。", "comparison": "22使用阶梯逼近，本题新增折线、连续与C¹实现。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留逼近链及保持误差的具体连接构造。"}], "subparts": [{"label": "(1)", "status": "keep", "representative": null, "reason": "Darboux阶梯逼近给L¹误差。"}, {"label": "(2)", "status": "keep", "representative": null, "reason": "跳点短区间用线段连接，需新误差面积控制。"}, {"label": "(3)", "status": "duplicate", "representative": "MA-10-081#sub:(2)", "reason": "折线本已连续，无需再次构造。"}, {"label": "(4)", "status": "keep", "representative": null, "reason": "圆滑替代连接线段，新增C¹相容性。"}]}}
+{"id": "MA-10-082", "verdict": "confirm", "reason": "连续逼近须先在[a-δ,b+δ]完成，位移后的逼近误差才仍被整个L1误差控制；三角拆分加连续模确成立。"}
+{"id": "MA-10-083", "verdict": "confirm", "reason": "实际对照084：小振幅区间反证是其逐层套区间的原始引理，本题被整段包含而非只标题相近，删除有覆盖。"}
+{"id": "MA-10-084", "verdict": "confirm", "reason": "套区间振幅→0仅在套点位于每个前层内部时能推出连续，初审明确后项内含及直径缩小，条件齐全。"}
+{"id": "MA-10-085", "verdict": "confirm", "reason": "正连续点会给一整段正下界，零积分排除之；反向由084在每分段取连续点，其值0使所有标记和为0，两个方向都正确。"}
+{"id": "MA-10-086", "verdict": "confirm", "reason": "实际对照006：对Riemann可积的f-g，每子区间有零点使其满足006条件，选择标记和即得差积分0，完全同法。"}
+{"id": "MA-10-087", "verdict": "revise", "reason": "导函数Darboux确可替代连续性，但初审直接定义η时漏∫g=0分支；补零分母处理及端值的018正积分反证。", "replacement": {"id": "MA-10-087", "method": "导函数介值性的一般中值", "solution_outline": "不妨g≥0。若∫g=0，f有界给∫fg=0，任取内部ξ即可。若∫g>0，η=∫fg/∫g位于[inf f,sup f]；严格内部用导函数Darboux取fξ=η。若η为某端值且全部内部f都严格离该值同一侧，由016在内子区间g≥µ；f-η在该区间正且Riemann可积，由018积分严格正，使∫(f-η)g非0矛盾。故端值也必须在内部取到。", "comparison": "17以连续性取值，本题改成导函数介值性，须另外处理不取极值情况。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留中值条件由连续性弱化为导函数的论证责任。"}], "subparts": []}}
+{"id": "MA-10-088", "verdict": "confirm", "reason": "1/(1+x)=1/2+(1-x)/4+O((1-x)²)在[0,1]余项可统一控制，二次余项矩为2/[n(n+1)(n+2)]，故a1/2,b1/4正确。"}
+{"id": "MA-10-089", "verdict": "confirm", "reason": "实际对照020：正实p不改变最大点邻域夹逼，常数(b-a)^(-1/p)趋1，严格单调连续逆把f(xp)→f(b)转xp→b，删除有覆盖。"}
+{"id": "MA-10-090", "verdict": "revise", "reason": "跨章实际对照MA08-106(1)，以F为未知后减L/a再缩放x完全归同一u+u′→0稳定方程，初审漏跨章重复，改指该保留题。", "replacement": {"id": "MA-10-090", "method": "稳定积分方程的渐近", "solution_outline": "令F=∫0^x f,H=f+aF→L，G=aF-L，则G′+aG=a(H-L)→0。u(t)=G(t/a)满足u′+u→0，套MA-08-106(1)得G→0，即F→L/a，原f=H-aF→0。连续f保证F可导，a>0保证缩放朝同一无穷端。", "comparison": "初审只与同章039比较，漏跨章MA08-106(1)的同一积分因子与尾部估计。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-08-106#e1.1", "reason": "变限积分F可导，减常数输入并以a缩放后就是008章已留u+u′→0的同一稳定一阶方程。"}], "subparts": []}}
+{"id": "MA-10-091", "verdict": "confirm", "reason": "换u=x+t后cos(u-x)分离成cosu cosx+sinu sinx，两个连续变限积分均可导；边界项及核导数+sin t的符号核对正确，f本身不需可导。"}
+{"id": "MA-10-092", "verdict": "confirm", "reason": "n奇仅偶频率cos2kx，积分剩π/2；n偶为2Σcos(2k-1)x，积分2Σ(-1)^(k-1)/(2k-1)，奇偶结果确不同于051单一核。"}
+{"id": "MA-10-093", "verdict": "confirm", "reason": "二项有限展开可逐项积分，B=∫x^m(1-x)^n，反射给对称；计算问实际对照058仅参数加1，同一Beta闭式，有覆盖。"}
+{"id": "MA-10-094", "verdict": "confirm", "reason": "实际对照052已证明积分O(x²)，乘x^-m在m<2给O(x^(2-m))→0；无新增局部估计，删除合理。"}
+{"id": "MA-10-095", "verdict": "confirm", "reason": "Jordan下界sinθ≥2θ/π给积分≤π(1-e^-R)/(2R)，比仅切δ段更强且恰匹配λ<1，定量速度有效。"}
+{"id": "MA-10-096", "verdict": "confirm", "reason": "两次分部将f″sin转为-[fcos]-∫fsin，算子内积分抵消，边界f0+fπ=5所以f0=3，无符号错误。"}
+{"id": "MA-10-097", "verdict": "confirm", "reason": "由三矩拼∫(x-a)²f=0，非负连续使乘积处处0；除单点a外f0再由连续全0，矛盾∫f1，任何实a都无解。"}
+{"id": "MA-10-098", "verdict": "confirm", "reason": "乘e后令F=e^x f，给定积分约束恰F1为[0,1/3]平均，内部中值加Rolle给F′0，原组合f+f′随之为0，构造正确。"}
+{"id": "MA-10-099", "verdict": "confirm", "reason": "G=1+2∫f≥1使sqrt可导，f非负与f²≤G给G′≤2√G，进而sqrtG≤1+t且f≤sqrtG；条件作用齐全。"}
+{"id": "MA-10-100", "verdict": "revise", "reason": "实际对照MA08-085，题面及目标完全相同，初审仅同章比较漏掉跨章原样重复；固定正缺口的严格极限证明也已经覆盖。", "replacement": {"id": "MA-10-100", "method": "微分方程积分比较界", "solution_outline": "与MA-08-085相同。f′>0⇒f(x)>1(x>1)，f′<1/(x²+1)，积分得递增有界。严格号须固定c>1，保留∫1^c[1/(x²+1)-f′]dx>0的缺口，故极限严格小于1+π/4，不能只取逐点严格不等式的极限。", "comparison": "这是MA08-085原题原样重现，积分比较只将已留导数差单调法改写为累积积分。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-08-085#whole", "reason": "原书明确同题；085已保留正斜率、上比较函数及固定头部正缺口的严格极限证明。"}], "subparts": []}}
+{"id": "MA-10-101", "verdict": "confirm", "reason": "实际对照034：反向三角区域只改变一次分部的上下限符号，sinc补点连续、边项xG均0，余∫sin=0；同一降阶方法。"}
+{"id": "MA-10-102", "verdict": "confirm", "reason": "单调实值f在0附近有有限右极限，F0取该极限；F(x)=∫0¹f(xs)ds传同向单调，x>0连续来自累积积分，尾部Cesaro含±∞均可证明。"}
+{"id": "MA-10-103", "verdict": "revise", "reason": "右侧条件未先假定f有界，初审先取有限上下和缺一步；补无界时按每个Pk选择一个超大标记的反证，再明确两条近上/下确界标记序列。", "replacement": {"id": "MA-10-103", "method": "分割序列足以定义积分", "solution_outline": "充分性先证f有界：若无界，每Pk至少一段无界，先固定其余标记，再挑该段标记使整个和绝对值>k，得到合法标记序列违背所有选择都趋I。既有界，对每k逐段选近上确界标记和近下确界标记，使所得和离U(Pk),L(Pk)分别<1/k；这两整列标记由题设均趋I，故上下和同趋I，Darboux准则给可积。已有可积再由Riemann极限唯一得积分I。必要性直接任取网格序列。", "comparison": "12有连续条件且固定右端点，本题只要求指定序列但任意介点。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留定义中两个任意量的分离。"}], "subparts": []}}
+{"id": "MA-10-104", "verdict": "revise", "reason": "初审“插入任意介点控制小段”未给有效权重估计，一般插入不能保原段权。补等距格奇偶抽取、往左扩一格及正负插点分成两分割的完整反证，所有差项有h级下界。", "replacement": {"id": "MA-10-104", "method": "隔一格取振幅点，再扩一格制造两个端点和的差", "solution_outline": "反设不Riemann可积，等距N分格长度h的Darboux差始终≥ε0。|f|≤M，弃首格损失≤2Mh，余格振幅和hΣω≥ε0/2。按格号奇偶选一组使hΣω≥ε0/4；每选中第i格取yi<zi且|fyi-fzi|≥ωi/2，令Li为前一格左端，则yi-Li≥h，各[Li,zi]内部互不交且长≤2h。P0含所有Li,zi，保护这些整段不细分、其余补细。若fyi>fzi则只在P+插yi，反之只在P-插yi。于是R(P+)-R(P-)=Σ|fyi-fzi|(yi-Li)≥ε0/8，而两分割细度≤2h→0，题设迫其差趋0，矛盾。故f可积，右端点和极限即积分I。", "comparison": "103保留任意介点，本题须消除介点自由，证明责任不同。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留Cauchy与Riemann定义等价的细分构造。"}], "subparts": []}}
+{"id": "MA-10-105", "verdict": "confirm", "reason": "逐字对照022为相同f,g周期平均定理，初审保留代表含完整周期分解与阶梯误差，因此删除有完全覆盖。"}
+{"id": "MA-10-106", "verdict": "revise", "reason": "初审依赖未证明的移位Legendre正交基，“可先推”不足以作有效纲要。补显式R^(n)/(n!x)多项式、n次分部和双向配对，常数(n+1)²逐步推出。", "replacement": {"id": "MA-10-106", "method": "按矩条件造Rodrigues辅助多项式，双向内积提取零阶值", "solution_outline": "设S=∫0¹f，矩条件给任意deg p≤n有∫pf=p(0)S，特别∫f²=f(0)S。构造R=x^(n+1)(1-x)^n，g=R^(n)/(n!x)，在0补值n+1；它是n次多项式。n次分部得∫x^k g=0(k1…n)，因为D^n x^(k-1)=0且边界消失。另对∫R^(n)/x作n次分部，0边界均O(x)→0，得∫g=∫(1-x)^n=1/(n+1)。因此同一∫fg，一边由f的矩为g(0)S=(n+1)S，另一边由g的矩为f(0)/(n+1)，得f(0)=(n+1)²S，代入范数式。无需预先学习整套Legendre正交基。", "comparison": "36正交推出零点；本题把正交条件化端点评价与范数恒等式。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留有限维内积及端点评价构造，可先推移位Legendre正交性。"}], "subparts": []}}
+{"id": "MA-10-107", "verdict": "confirm", "reason": "(cosx e^ix)^n=(1+e^2ix)^n/2^n确打包所给实虚部；实部只常项π/2，虚部奇k项积分1/k、偶项0，两个边界结果均有效。"}
+{"id": "MA-10-108", "verdict": "confirm", "reason": "先切0附近长度δ控制无穷个峰，再在[δ,1]有限个|cos|1点取短邻域，补集q<1；两层覆盖确比单一端点019多一层，绝对值控制奇偶n。"}
+{"id": "MA-10-109", "verdict": "confirm", "reason": "分式恒等式及原函数已手动核对：-4(x-√2)/D给-2logD+4atan(√2x-1)，两线性因子给2log(1-x²)；两端log均0、atan差π，无支路遗漏，且是16章系列证明的积分先件。"}

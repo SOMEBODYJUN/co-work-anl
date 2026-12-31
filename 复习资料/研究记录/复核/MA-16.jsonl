@@ -1,0 +1,58 @@
+{"id": "MA-16-001", "verdict": "confirm", "reason": "固定k<1二项展开正常积分，Wallis系数；符号化核对s1-s=-5πa ε⁸/8192，原差的方向须按s1-s理解。"}
+{"id": "MA-16-002", "verdict": "confirm", "reason": "12-063已有上下两个Wallis族，005已练统一尾交换，本题不新增概率积分计算机制。"}
+{"id": "MA-16-003", "verdict": "confirm", "reason": "在1处分裂再倒数换元，配对后各端可积，csc部分分式由15-019给定，非分拆发散总和。"}
+{"id": "MA-16-004", "verdict": "confirm", "reason": "Beta缩放积分n^x∫0¹t^(x-1)(1-t)^n dt，换u=nt后(1-u/n)^n≤e^-u；固定x>0控制收敛及分部得到所列乘积。"}
+{"id": "MA-16-005", "verdict": "confirm", "reason": "紧段一致+同一可积F尾控，三项ε估计，且极限也被F控制。"}
+{"id": "MA-16-006", "verdict": "revise", "reason": "补读并恢复去掉非负的附问；用积分截断Gamma权的Abel平均，而非错误套用单调收敛。", "replacement": {"id": "MA-16-006", "method": "非负幂系数的Laplace矩", "solution_outline": "截和e^-xS_N递增，积分每项a_nΓ(n+1)=a_n n!；给定总和有限，单调收敛等于所列级数。 去掉非负的附问：令b_n=a_n n!、B_n=Σ0..n b_k→S。有限R逐项积给Σb_n w_n(R)，其中w_n=1-e^-RΣk=0..n R^k/k!。Abel换成ΣB_n e^-R R^(n+1)/(n+1)!；权非负，总重1-e^-R→1，固定前段权→0，尾B_n接近S，故积分极限S。b_n有界确保原幂级数在紧段正常收敛。", "comparison": "MA13-81正项换序连续版本，但阶乘矩为新识别。", "parts": [{"part": "whole", "status": "keep", "representative": null, "reason": "保留生成函数与Gamma矩的联系。"}], "subparts": [{"label": "非负系数主问", "status": "keep", "reason": "正项截和的积分极限。", "representative": null}, {"label": "去掉非负的附问", "status": "keep", "reason": "符号改变后单调收敛不可用，新增Abel变换与逃向高阶的Poisson权平均。", "representative": null}]}}
+{"id": "MA-16-007", "verdict": "confirm", "reason": "四问逐一展开并控制瑕端：log级数、奇对数矩、双log裂项、指数奇格点，正性或可和积分可确保交换。"}
+{"id": "MA-16-008", "verdict": "confirm", "reason": "-xlnx≥0，正项指数展开后Gamma矩给1/(n+1)^(n+1)，换序合法。"}
+{"id": "MA-16-009", "verdict": "confirm", "reason": "u=x²/2后正项Gamma矩，n项1/(2^n n!)，同006正项主问。"}
+{"id": "MA-16-010", "verdict": "confirm", "reason": "相邻项递推造加权望远镜，x>1边项消失，x≤1非负域发散；负参数需按通项渐近及分母定义区分，不能把极点也算发散。"}
+{"id": "MA-16-011", "verdict": "confirm", "reason": "本值已在15章多项式Fourier求和链，未新增Euler乘积等其他路线。"}
+{"id": "MA-16-012", "verdict": "confirm", "reason": "cot配对部分分式在|x|<π展开，双级数绝对后比较Bernoulli系数，得到全部偶ζ值。"}
+{"id": "MA-16-013", "verdict": "revise", "reason": "交错调和有限余项积分给ln2，再求a_n的和，核x/(1+x)²积分ln2-1/2。原14-045引用只提供更光滑级数，改为完整留本链。 最终跨章核对发现02-100已精确求ln2，首问引用该代表，第2问仍保留。", "replacement": {"id": "MA-16-013", "method": "交错和与其余项和", "solution_outline": "(1)log(1+x)在1由Abel得ln2；(2)余项a_n=∫₀¹(-1)^(n+1)x^n/(1+x)，对n求和得∫x/(1+x)²=ln2-1/2。", "comparison": "主值在02-100已经完成，合并免重复；第2问新增余项积分表示及把误差本身求和，独立保留。", "parts": [{"part": "e1.1", "status": "duplicate", "representative": "MA-02-100#whole", "reason": "02-100已证明同一交错调和和为ln2；这里直接使用该值，新增的余项求和只练第2问。"}, {"part": "e1.2", "status": "keep", "representative": null, "reason": "保留先表示余项再交换求和。"}], "subparts": []}}
+{"id": "MA-16-014", "verdict": "confirm", "reason": "先r<1阻尼合法求导再积分恢复常数，r→1用Abel得-log(2|sin半角|)，共振点除外。"}
+{"id": "MA-16-015", "verdict": "confirm", "reason": "按1/√2上限与x⁸几何展核积分精确对应16^-n各分母，不是凭数值认π。"}
+{"id": "MA-16-016", "verdict": "confirm", "reason": "两种已知和给偶项总和B-A，通项趋0补奇部分和，总和2B-A。"}
+{"id": "MA-16-017", "verdict": "confirm", "reason": "下降阶乘基把n!分母消去，有限组合每基求和e，涵盖任意多项式。"}
+{"id": "MA-16-018", "verdict": "confirm", "reason": "带(-1)^n同指数参数替换；Touchard在-1给-1/e，无额外算法。"}
+{"id": "MA-16-019", "verdict": "confirm", "reason": "两个atan差都在(0,π/2)，无丢π分支，望远镜和π/4与3π/4。"}
+{"id": "MA-16-020", "verdict": "confirm", "reason": "1/(t+1)=1/(t-1)-2/(t²-1)，二进索引尾2^N/a^(2^N)消失。"}
+{"id": "MA-16-021", "verdict": "confirm", "reason": "周期四项符号生成核(1+x²)/(1+x⁴)，对称倒数给积分π/(2√2)。"}
+{"id": "MA-16-022", "verdict": "revise", "reason": "原方法就是15-019的cot公式参数1/8，改为实际重复而非再练代入。", "replacement": {"id": "MA-16-022", "method": "互补剩余类与cot", "solution_outline": "Σk≥0[1/(8k+1)-1/(8k+7)]=(π/8)cot(π/8)，用MA15-19配对部分分式。", "comparison": "19arctan不同，本题按同模互补类求和。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-15-019#whole", "reason": "15-019配对cot部分分式直接取参数1/8，未增加配对机制。"}], "subparts": []}}
+{"id": "MA-16-023", "verdict": "revise", "reason": "周期符号积分为1/(1+x³)，入口已在021，分式步骤09-023，合并免重复。", "replacement": {"id": "MA-16-023", "method": "模3交错级数的积分", "solution_outline": "Σ(-1)^n/(3n+1)=∫₀¹1/(1+x³)dx，实部分式得ln2/3+π/(3√3)。", "comparison": "21同周期生成核，但x³+1不可直接反三角，需要实线性/二次分解。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-16-021#whole", "reason": "与021同为周期符号的几何积分核，剩余1/(1+x³)分解已在09-023完整保留。"}], "subparts": []}}
+{"id": "MA-16-024", "verdict": "confirm", "reason": "正项双和交换后尾Σn≥k1/[n(n+1)]=1/k，得ζ2。"}
+{"id": "MA-16-025", "verdict": "confirm", "reason": "前N组H4N-H2N/2-HN/2趋3ln2/2，与13-042密度2/3一致。"}
+{"id": "MA-16-026", "verdict": "revise", "reason": "与022同cot配对，022也重复，直接指最终保留15-019。", "replacement": {"id": "MA-16-026", "method": "模5互补剩余类", "solution_outline": "Σk≥0[1/(5k+1)-1/(5k+4)]=(π/5)cot(π/5)。", "comparison": "22相同cot配对，只改模数与余数。", "parts": [{"part": "whole", "status": "duplicate", "representative": "MA-15-019#whole", "reason": "同一双侧部分分式公式。"}], "subparts": []}}
+{"id": "MA-16-027", "verdict": "confirm", "reason": "6阶单位根筛n≡3mod6，实化sinh表达，x³系数1/6核对。"}
+{"id": "MA-16-028", "verdict": "confirm", "reason": "源写双阶乘而非阶乘，从x8系数不等arcsin平方；闭式及期望公式未完成，保持待核对而非擅改题。"}
+{"id": "MA-16-029", "verdict": "confirm", "reason": "实际通项望远镜，两域尾1或0，|x|<1得x²/(1-x)²，|x|>1得x/(1-x)²，±1无定义。"}
+{"id": "MA-16-030", "verdict": "confirm", "reason": "乘积差给a1/x，Σ1/a发散保证Σlog(1+x/a)发散从而乘积0，须兼容a不趋∞。"}
+{"id": "MA-16-031", "verdict": "confirm", "reason": "二进因式乘积望远镜，通项=(x-1)x^m/(x^(2m)-1)，总和1，x>1合法。"}
+{"id": "MA-16-032", "verdict": "confirm", "reason": "多项式逼近是构造输入，归一化原函数的统一导数极限定理本体已有14-034。"}
+{"id": "MA-16-033", "verdict": "confirm", "reason": "10-022已是更一般周期平均，sin/cos零均值直接取特例，无新法。"}
+{"id": "MA-16-034", "verdict": "confirm", "reason": "固定一个多项式三ε连续性，14-030甚至有一致连续性，机制覆盖。"}
+{"id": "MA-16-035", "verdict": "confirm", "reason": "前两问选几何精度并上下平移作递增逼近，再差分；第3无范数必要约束，常数f>Σa_n反例成立。"}
+{"id": "MA-16-036", "verdict": "confirm", "reason": "Darboux上下阶梯在分点窄带连成连续包络、保持全点上下界，再多项式逼近后平移，积分缝可控。"}
+{"id": "MA-16-037", "verdict": "confirm", "reason": "密度逼近自身给∫f²=0；高次矩用x^N f除去有限缺口并在0连续补值。"}
+{"id": "MA-16-038", "verdict": "confirm", "reason": "偶部在平方变量以多项式密度逼近；奇矩多一个x，0处需连续性补，不能只说正交故0。"}
+{"id": "MA-16-039", "verdict": "confirm", "reason": "奇延拓连续当且仅当f0=0，多项式取奇部后只有奇次项，误差不放大。"}
+{"id": "MA-16-040", "verdict": "confirm", "reason": "若连续点非0，用局部帐篷测试再以多项式逼近，避免把Riemann函数误作全段连续。"}
+{"id": "MA-16-041", "verdict": "confirm", "reason": "全轴有界多项式差必为常数，14-081已完整覆盖。"}
+{"id": "MA-16-042", "verdict": "confirm", "reason": "三问以Beta核及步长筛几何，奇偶两问同机制，模3四连乘保留化简入口。"}
+{"id": "MA-16-043", "verdict": "confirm", "reason": "偶部分和F2N-FN-ln2 HN，用区间积分误差o1和H-lnN→γ得到(ln2)²/2-γln2。"}
+{"id": "MA-16-044", "verdict": "confirm", "reason": "内和=-3/(4m²)，外和-π²/8；非绝对交换会反号，顺序是核心。"}
+{"id": "MA-16-045", "verdict": "confirm", "reason": "每整数唯一写原始非幂a的k次幂；1=ΣN≥2 1/[N(N-1)]=ΣaΣk≥1Σl≥2 a^-kl，再交换k,l，恰去重完美幂。"}
+{"id": "MA-16-046", "verdict": "confirm", "reason": "二阶递推的不变量相邻乘积差-4，角差t_n→1/√3且t0=1，求和π/12，核对初项atan1/4。"}
+{"id": "MA-16-047", "verdict": "confirm", "reason": "Beta核1/[1-4t(1-t)]在1/2发散，且Stirling项~√(π/n)，现题不成立。"}
+{"id": "MA-16-048", "verdict": "confirm", "reason": "k0矩有极限给统一质量界，以多项式逼近测试函数，三ε Cauchy控制正确。"}
+{"id": "MA-16-049", "verdict": "confirm", "reason": "乘多项式有原函数FP-∫FP′，有界f把一致逼近变成导数一致极限，故闭包有效。"}
+{"id": "MA-16-050", "verdict": "confirm", "reason": "f∘g需像域条件；补此后用49消去正连续g′，题面缺条件故不擅判全域成立。"}
+{"id": "MA-16-051", "verdict": "confirm", "reason": "f振荡瑕积分在0差商0，fg=sin²(1/x)的积分平均1/2而端点定义0，排除原函数；不能只看不连续。"}
+{"id": "MA-16-052", "verdict": "confirm", "reason": "有界区间多项式一致连续，14-030三ε法完全同。"}
+{"id": "MA-16-053", "verdict": "confirm", "reason": "t=1/x把无穷极限补为0端连续，再Weierstrass回代，新增紧化选择。"}
+{"id": "MA-16-054", "verdict": "confirm", "reason": "t=e^-x取代1/x，补端、逼近、回代同一结构，重复成立。"}
+{"id": "MA-16-055", "verdict": "confirm", "reason": "每十进柱有长度2^-m二进尾范围，相邻柱端值兼容；任意x所在小柱内找两点幅差与尺度比5^m，若x可微会给局部Lipschitz上界矛盾。"}
+{"id": "MA-16-056", "verdict": "confirm", "reason": "正单调项的左右跳量不可抵消，M界给一致极限传连续；端点单侧同理。"}
+{"id": "MA-16-057", "verdict": "confirm", "reason": "正阶跃和在每有理点跳、每无理点有限初段连续+小尾，补两端成跳跃，稠密可数正确。"}
+{"id": "MA-16-058", "verdict": "confirm", "reason": "逐项导数一致；在指定r_m选有限初段外尾小于主振幅并令其余有限项连续，无法抵消第二类振荡。"}

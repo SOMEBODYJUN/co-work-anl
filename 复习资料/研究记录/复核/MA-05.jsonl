@@ -1,0 +1,60 @@
+{"id": "MA-05-001", "verdict": "confirm", "reason": "f=2D-1使平方/绝对值恒1，正向代数连续、逆向丢符号与MA02-014同反例机制，删重正确。"}
+{"id": "MA-05-002", "verdict": "confirm", "reason": "D与1-D和1积0，D与自身和2D积D，四种可能的抵消结构同MA02-018，明确函数点值也同支。"}
+{"id": "MA-05-003", "verdict": "confirm", "reason": "每内点可选c<x0<d的闭子区间，连续性局部即够，未误要拼无限多区间。"}
+{"id": "MA-05-004", "verdict": "confirm", "reason": "三拼接分别0双侧点值同合、左0右∞、共同0点值2，连续/第二类/可去归宿均准确。"}
+{"id": "MA-05-005", "verdict": "confirm", "reason": "已实读ch05定义要求间断点属于定义域，故约分h在-1,0,1不能擅称间断；倒数floor域及1/k两侧1/k、1/(k-1)方向准确，x1相对左连续。"}
+{"id": "MA-05-006", "verdict": "confirm", "reason": "f x=f(x/2^n)沿轨道趋0，再0点连续，MA04-025不变轨道极限机制已有。"}
+{"id": "MA-05-007", "verdict": "confirm", "reason": "有理逼近任意x并连续传等式，稠密取样唯一延拓是新增主干。"}
+{"id": "MA-05-008", "verdict": "confirm", "reason": "先0点连续传播全点、再整数有理解后稠密延拓，正则性用于排病态，不先假线性。"}
+{"id": "MA-05-009", "verdict": "confirm", "reason": "局部有界区间内分母≤1/ε的有理坏点仅有限，去心避开含自身之外各点；每点穿孔极限0、无理连续有理可去，精确。"}
+{"id": "MA-05-010", "verdict": "confirm", "reason": "不连续定义否定与MA01-010同，定义反向用1/n坏点列与MA04-035同Heine构造，指定f(a)不新。"}
+{"id": "MA-05-011", "verdict": "confirm", "reason": "floor跳跃、指数比补1、整数指示可去均已有代表；第四式简成sgn x/(x+1)，0跳、1可去、-1第二类均核。"}
+{"id": "MA-05-012", "verdict": "confirm", "reason": "闭性使输入凝聚子列仍在定义域，连续像极限就是A，不能从值列收敛直接取原像，保留。"}
+{"id": "MA-05-013", "verdict": "confirm", "reason": "|x|<1平方趋0、x>1反复开方趋1，1连续再把两域常数连接；负x一次平方化正，机制多端匹配。"}
+{"id": "MA-05-014", "verdict": "confirm", "reason": "max/min代数绝对值公式成立，不需在相等点分段猜连续，保留选取算子入口。"}
+{"id": "MA-05-015", "verdict": "confirm", "reason": "三元中位数=sum-max-min，max/min有限组合由014覆盖，未出现新穿越分支。"}
+{"id": "MA-05-016", "verdict": "confirm", "reason": "充分性取n>|f(x0)|+1，使一个连续截断在邻域内不碰±n，故f精确等于该截断；不能用逐点极限连续，正确。"}
+{"id": "MA-05-017", "verdict": "revise", "reason": "原结论第二类正确，但双侧极限不存在并不推出单侧至少一个不存在（跳跃反例）；改由每侧有理无理稠密列证两侧均无极限，仍是已有D代表。", "replacement": {"id": "MA-05-017", "method": "Dirichlet处处第二类间断", "solution_outline": "有理、无理数在每个左邻域和每个右邻域都稠密，可在任意一侧分别选趋a的有理/无理序列，使D值恒1/0；故两侧极限都不存在，每点为第二类间断。不能只从双侧极限不存在就断言至少一侧不存在（跳跃函数反驳这种推理）。", "comparison": "原题无极限的双稠密列已经完整覆盖。", "parts": [{"part": "whole", "status": "duplicate", "reason": "同一函数同一两列证据，类型名称不增训练", "representative": "MA-04-023#whole"}], "subparts": []}}
+{"id": "MA-05-018", "verdict": "confirm", "reason": "任意指定a乘(x-a)D，MA04-024 a1平移完全相同，连续点值也设0，删除重复。"}
+{"id": "MA-05-019", "verdict": "confirm", "reason": "零解先分开，非零平方与逆值使全正再取log，转可加008，退化与正域条件齐全。"}
+{"id": "MA-05-020", "verdict": "confirm", "reason": "减f0后中点等式给g(x/2)=gx/2，反构加法再008，仿射而非只线性，保留。"}
+{"id": "MA-05-021", "verdict": "confirm", "reason": "振幅邻域必须含a才能用f(a)作比较，正向两误差半分、反向与点值差≤振幅，刻画成立。"}
+{"id": "MA-05-022", "verdict": "confirm", "reason": "二分保持端点异号、遇零停，否则共同极限连续取0，区间不变量与既有二分不同。"}
+{"id": "MA-05-023", "verdict": "confirm", "reason": "无零时局部保号，Lebesgue统一尺度的有限节点链传播同号，与异号端点冲突，覆盖法实际完整。"}
+{"id": "MA-05-024", "verdict": "confirm", "reason": "非负值集合确界ξ因端点保号处于内，fξ正会向右延、负会隔掉左逼近，两侧排零正确。"}
+{"id": "MA-05-025", "verdict": "confirm", "reason": "所给陪集双射构造实际每区间像全R，处处不连续；需商集等势和选择，孤立判据具体为外部集合论构造，非单按名称。"}
+{"id": "MA-05-026", "verdict": "confirm", "reason": "F=f-id端点非严格异号，端点零先取，否则IVT，固定点辅助差函数入口保留。"}
+{"id": "MA-05-027", "verdict": "confirm", "reason": "递归像值几何降输入不必收敛，只取闭区间凝聚子列；最小|f|另法也完整已合并。"}
+{"id": "MA-05-028", "verdict": "confirm", "reason": "有限样本极值足够，平均落两值间，对对应输入间IVT，无需先调用全局最值定理。"}
+{"id": "MA-05-029", "verdict": "confirm", "reason": "圆周参数连续2π周期，差F(t+π)=-Ft，直径等值变一维零点，反对称构造保留。"}
+{"id": "MA-05-030", "verdict": "confirm", "reason": "n2取常数2与cos2x使全函数≥1，原约束没含a0确反例；不擅补求和从0，待核对。"}
+{"id": "MA-05-031", "verdict": "confirm", "reason": "各相邻极点区间正系数倒数和严格减，左右±∞截有限异号点，存在唯一两责任均完成。"}
+{"id": "MA-05-032", "verdict": "revise", "reason": "实际核读LA05-040同一奇次实多项式IVT证明，跨科重复也去掉第一问；偶次负常数的两侧两根责任仍保留。", "replacement": {"id": "MA-05-032", "method": "多项式首项符号与分隔区间零点", "solution_outline": "(1)奇数次首一多项式在±∞取相反无穷，选有限左右点异号后IVT。(2)x²+1无实根；若常数项负则f0<0而两端趋∞，在0左右分别IVT得两个不同实根。", "comparison": "第二问新增要在两个不相交区间分别取得根，不能只说存在根。", "parts": [{"part": "e1.1", "status": "duplicate", "reason": "已实际核读LA-05-040：同一奇次实多项式首项支配两端变号，再截有限异号点作IVT，跨学科也不重复训练。", "representative": "LA-05-040#whole"}, {"part": "e1.2", "status": "keep", "reason": "保留偶次反例及负常数强制两侧两根", "representative": null}], "subparts": []}}
+{"id": "MA-05-033", "verdict": "revise", "reason": "旧代表032(1)去重后实读本题有界三角扰动，远端主项压倒余项与LA05-040相同，指最终keep且理由准确。", "replacement": {"id": "MA-05-033", "method": "有界扰动不改变奇次主项的远端符号", "solution_outline": "F=x^{17}+215/(1+cos²3x)-18连续，三角分式在[215/2,215]，故F0>0,F(-2)<0，IVT有根。", "comparison": "已回查LA05-040实际保留证明：关键是主项在两远端压倒其余项、选有限异号点再IVT；本题扰动有界而非低次多项式，界更直接，未增加构造。", "parts": [{"part": "whole", "status": "duplicate", "reason": "已回查LA05-040实际保留证明：关键是主项在两远端压倒其余项、选有限异号点再IVT；本题扰动有界而非低次多项式，界更直接，未增加构造。", "representative": "LA-05-040#whole"}], "subparts": []}}
+{"id": "MA-05-034", "verdict": "confirm", "reason": "若取两不同有理值，中间无理值由IVT必须出现，连通像不能只落Q，刚性正确。"}
+{"id": "MA-05-035", "verdict": "confirm", "reason": "三点中间像不能越出两端间，否则两侧重复同中值违单射；方向由端值定，反向取负重复有效。"}
+{"id": "MA-05-036", "verdict": "revise", "reason": "旧代表032(1)去重后实读本题有限端值间的介值，仍是先选有限异号点再IVT，与LA05-040同关键步骤，改最终keep。", "replacement": {"id": "MA-05-036", "method": "无穷远端极限间的介值", "solution_outline": "给A<c<B，取足够负p使f(p)<c、足够正q使f(q)>c，对f-c在[p,q]用IVT。", "comparison": "LA05-040保留的无穷端行为先截取有限异号点再IVT的同一路径；这里阈值从0改c、远端从无穷值改A<c<B，不改变选点与过零步骤。", "parts": [{"part": "whole", "status": "duplicate", "reason": "LA05-040保留的无穷端行为先截取有限异号点再IVT的同一路径；这里阈值从0改c、远端从无穷值改A<c<B，不改变选点与过零步骤。", "representative": "LA-05-040#whole"}], "subparts": []}}
+{"id": "MA-05-037", "verdict": "confirm", "reason": "移动端点值夹固定η，IVT在两点间取精确η而输入由两端趋b夹逼，端点聚值区间性成立。"}
+{"id": "MA-05-038", "verdict": "confirm", "reason": "sup允许∞，选大值后凝聚连续使∞不可能并取到；覆盖法统一缺口、区间套保sup两另法均已在代表真实写出。"}
+{"id": "MA-05-039", "verdict": "confirm", "reason": "M不取到时倒数间隙连续有界逼出严格更小上界，关键是第二次有界性而非直接最值定理。"}
+{"id": "MA-05-040", "verdict": "confirm", "reason": "有限端点极限补值成闭区间连续，有界性取回原域；不能用于无穷端点，正确紧化。"}
+{"id": "MA-05-041", "verdict": "confirm", "reason": "补域最大值存在且内部样本严格超过两端，故最大点确在原开域，取到性条件实质。"}
+{"id": "MA-05-042", "verdict": "confirm", "reason": "027原题已附最小值法m≤m/2，重要另法不另练同题，去重正确。"}
+{"id": "MA-05-043", "verdict": "confirm", "reason": "有限左右极限和点值给局部界，MA03-061紧性给全局；弱于连续的前提检验可保留。"}
+{"id": "MA-05-044", "verdict": "confirm", "reason": "紧头部连续有界不等同数列有限头部，尾部有限极限给第二界，拼接成立。"}
+{"id": "MA-05-045", "verdict": "confirm", "reason": "开区间tan满R、闭区间连续有界不可、半开sin(1/x)/x两向无界且连续IVT满R，各域差别核实。"}
+{"id": "MA-05-046", "verdict": "confirm", "reason": "交换0、1的恒等映射点值，值域仍[0,1]而两端不连续，反向命题反例成立。"}
+{"id": "MA-05-047", "verdict": "confirm", "reason": "偏离远端极限的一点可把极值排到紧头部，MA02-024同头尾法加已有038最值，组合可去重。"}
+{"id": "MA-05-048", "verdict": "confirm", "reason": "两端∞后截两尾比某内点高，闭中段取最小即全域，不能连续补无穷端点，新增强制性方法。"}
+{"id": "MA-05-049", "verdict": "confirm", "reason": "公共有限端用041排补端点，公共±∞用048或取负，全部已保留分类组合，无新构造。"}
+{"id": "MA-05-050", "verdict": "confirm", "reason": "最低值m=f(a)<a使a左右各有f值从m升到∞，两次IVT给f原像a，复合两点同取m，精确不同原像。"}
+{"id": "MA-05-051", "verdict": "confirm", "reason": "D稠密同值使无严格极值，R有理小分母有限可避开使每有理严格局部最大；整数为全局max1、无理全局min0，分类准确。"}
+{"id": "MA-05-052", "verdict": "confirm", "reason": "固定ε0、任意δ选两可移动见证，坏点对序列形式包含在原代表，非固定a的不连续，保留。"}
+{"id": "MA-05-053", "verdict": "confirm", "reason": "靠遗漏b的两倒数点输入差0像差1，与058(2)平移翻转同反例。"}
+{"id": "MA-05-054", "verdict": "confirm", "reason": "每闭子区间连续仅普通连续，倒数靠开放端点坏点对仍058(2)，条件变化不产生新证明。"}
+{"id": "MA-05-055", "verdict": "confirm", "reason": "[c,d]紧在原域内部，Cantor后限制到(c,d)同δ，056直接应用。"}
+{"id": "MA-05-056", "verdict": "confirm", "reason": "局部小振幅开覆盖取Lebesgueδ，另坏点对凝聚同趋ξ连续矛盾，两重要证明都真合并。"}
+{"id": "MA-05-057", "verdict": "confirm", "reason": "同一Cantor定理凝聚法已在056完整记，改证明工具名不另练同定理。"}
+{"id": "MA-05-058", "verdict": "confirm", "reason": "eta正下界给全域η^-2线性误差；靠0两列1/n、1/(n+1)像差恒1，恰对照统一常数条件。"}
+{"id": "MA-05-059", "verdict": "confirm", "reason": "跨b两点用同一点值fb作锚，ε/2各侧δ取min；两侧都含b是核心，不能只说并域各自UC。"}
+{"id": "MA-05-060", "verdict": "confirm", "reason": "必要性靠端点的任意两点距小给像Cauchy有限极限，充分补端点Cantor，闭延拓充要判据正确。"}
