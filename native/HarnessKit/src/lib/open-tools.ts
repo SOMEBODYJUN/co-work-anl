@@ -105,7 +105,7 @@ export const tools: Tool[] = [
     "工作站",
     "生活事务",
     "本机账本。仅导入自己选定的文件",
-    "https://github.com/SOMEBODYJUN/co-work-anl/tree/work/ai-workstation",
+    "https://github.com/bingchuH/Bookkeeping",
     "财务 记账",
   ),
   app(

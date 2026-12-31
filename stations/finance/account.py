@@ -156,8 +156,8 @@ def dashboard(data, args, stop):
                                              headers={'Authorization': 'Bearer ' + ticket})
             with HTTP.open(request, timeout=3) as response:
                 assert json.load(response)['ok']
-            for _ in range(30):
-                if not running(data):
+            for _ in range(50):
+                if not (data / '.session').exists() and not running(data):
                     return
                 time.sleep(.1)
             raise RuntimeError('账本未停止')

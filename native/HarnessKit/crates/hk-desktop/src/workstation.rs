@@ -17,7 +17,7 @@ fn expected(id:&str)->Option<&'static str>{
     Some(match id {
         "gopeed"=>"gopeed.exe", "localsend"=>"localsend_app.exe", "syncclipboard"=>"SyncClipboard.exe",
         "everything"=>"Everything.exe", "es"=>"es.exe", "obsidian"=>"Obsidian.exe",
-        "ripgrep"=>"rg.exe", "rclone"=>"rclone.exe", "station"=>"launch.ps1",
+        "ripgrep"=>"rg.exe", "rclone"=>"rclone.exe", _ if STATIONS.contains(&id)=>"launch.ps1",
         _=>return None,
     })
 }
@@ -32,7 +32,7 @@ fn valid_id(id:&str,value:&str)->bool {
     if !path.is_absolute() || value.starts_with(r"\\") || value.contains(['\n','\r','\0']) ||
         !path.file_name().is_some_and(|s|s.to_string_lossy().eq_ignore_ascii_case(name)) ||
         !path.is_file() {return false}
-    if id=="station" && !path.parent().and_then(Path::file_name)
+    if STATIONS.contains(&id) && !path.parent().and_then(Path::file_name)
         .is_some_and(|s|s.to_string_lossy().eq_ignore_ascii_case("scripts")){return false}
     true
 }
@@ -56,8 +56,7 @@ pub async fn launch_tool(id:String, action:String)->Result<String,String> {
         return Err("不支持此操作".into())
     }
     let inventory=tool_inventory().await?;
-    let lookup=if station{"station"}else{&id};
-    let entry=inventory.get(lookup).filter(|item|item.ready).ok_or("请先通过装配入口检查安装位置")?;
+    let entry=inventory.get(&id).filter(|item|item.ready).ok_or("请先通过装配入口检查安装位置")?;
     let target=entry.path.clone();
     tauri::async_runtime::spawn_blocking(move||run(&id,&target,&action,station))
         .await.map_err(|e|e.to_string())?
@@ -101,6 +100,13 @@ mod tests {
         assert!(valid_id("gopeed",path));assert!(!valid_id("syncclipboard",path));
         assert!(!valid_id("other",path));assert!(!valid_id("station",path));
         assert!(!valid_id("gopeed","gopeed.exe"));
+        let script=tmp.path().join("scripts").join("launch.ps1");
+        fs::create_dir_all(script.parent().unwrap()).unwrap();
+        fs::write(&script,b"").unwrap();
+        let script=script.to_str().unwrap();
+        assert!(valid_id("monica",script));
+        assert!(!valid_id("station",script));
+        assert!(!valid_id("bookkeeping",path));
         assert!(!valid_id("hermes","shell:AppsFolder\\not-a-hermes-app"));
         assert!(valid_id("hermes",r"shell:AppsFolder\NousResearch.HermesBundled_abcdefghijklm!HermesBundled"));
     }

@@ -38,7 +38,7 @@ def command(data):
     os.environ['STATION_DATA'] = str(data.resolve())
     if hasattr(os, 'getuid'):
         os.environ['COLLECT_USER'] = f'{os.getuid()}:{os.getgid()}'
-    return ['docker', 'compose', '-f', str(COMPOSE)]
+    return [os.environ.get('PP_DOCKER_EXE', 'docker'), 'compose', '-f', str(COMPOSE)]
 
 
 def latest(output):

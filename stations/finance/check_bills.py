@@ -1,5 +1,6 @@
 """Run against the packaged upstream, exclusively with disposable synthetic records."""
 import argparse
+from contextlib import closing
 import hashlib
 import io
 import json
@@ -17,7 +18,7 @@ from station import account, bills, install
 
 def auto_zip(root):
     file = root / 'auto.db'
-    with sqlite3.connect(file) as db:
+    with closing(sqlite3.connect(file)) as db, db:
         db.execute('''CREATE TABLE BillInfoModel(id,type,currency,money,fee,time,shopName,shopItem,
                      cateName,accountNameFrom,accountNameTo,groupId,state,flag,bookName)''')
         db.execute('''INSERT INTO BillInfoModel VALUES (17, 'Expend','{"code":"CNY","rate":1}',12.34,
@@ -80,7 +81,7 @@ def run(payloads, browser, output):
         alipay = ('对账样本\r\n交易时间,交易分类,交易对方,商品说明,收/支,金额,收/付款方式,交易状态,交易订单号,备注\r\n'
                   '2026-06-04 13:59:59,退款,商店,退款,收入,18.80,余额,退款成功,Z999,\r\n').encode('gb18030')
         assert apply(alipay, 'alipay')['income_cents'] == 1880
-        with book.connect() as conn:
+        with closing(book.connect()) as conn:
             assert conn.execute('select count(*) from entries').fetchone()[0] == 4
             assert conn.execute('select sum(current_balance_cents) from accounts').fetchone()[0] == -6388
             assert conn.execute("select category from entries where type='收入'").fetchone()[0] == '退款'

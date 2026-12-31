@@ -18,11 +18,29 @@ sys.path[:0] = [str(HERE), str(HERE.parent / 'finance'), str(HERE.parent / 'info
 import account
 import bills
 import reader
-from oci import LOCK, checked, images
+from oci import LOCK, checked, images, desktops, docker
 
 BASE = 'http://127.0.0.1:18065'
 HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 NAMES = {'bookkeeping': 'Bookkeeping', 'trendradar': 'TrendRadar', 'monica': 'Monica'}
+
+
+def reading(args):
+    item = next(f for f in LOCK['files'] if f['id'] == 'reading')
+    app = args.packages / 'ArticleReader'
+    marker = app / '.pp33-source'
+    if marker.exists() and marker.read_text() == item['sha256']:
+        return
+    if app.exists():
+        raise RuntimeError(f'保留已有目录 {app}，请核对安装路径和版本')
+    app.parent.mkdir(parents=True, exist_ok=True)
+    path = checked(args.payloads / item['file'], item)
+    with tempfile.TemporaryDirectory(dir=app.parent) as tmp:
+        stage = Path(tmp) / 'app'
+        with zipfile.ZipFile(path) as source:
+            source.extractall(stage)
+        (stage / marker.name).write_text(item['sha256'])
+        stage.rename(app)
 
 
 def install(args, data):
@@ -58,33 +76,36 @@ def install(args, data):
     return app
 
 
-def engine():
-    if not shutil.which('docker'):
-        raise RuntimeError('需要本机 Docker Desktop 的 Linux 容器和 Docker Compose v2')
+def engine(start=True):
+    os.environ['PP_DOCKER_EXE'] = docker()
     def available():
-        return sp.run(['docker', 'info', '--format', '{{.OSType}}'],
+        return sp.run([docker(), 'info', '--format', '{{.OSType}}'],
                       capture_output=True).stdout.strip() == b'linux'
-    if not available() and os.name == 'nt':
-        desktop = Path(os.environ['ProgramFiles']) / 'Docker/Docker/Docker Desktop.exe'
-        if desktop.is_file():
+    if start and not available() and os.name == 'nt':
+        desktop = next((p for p in desktops() if p.is_file()), None)
+        if desktop:
             os.startfile(desktop)
             for _ in range(60):
                 time.sleep(2)
                 if available():
                     break
     if not available():
+        if not start:
+            return False
         raise RuntimeError('Docker Linux 引擎未就绪。请检查 Docker Desktop 和 WSL 后重试')
-    sp.run(['docker', 'compose', 'version'], check=True, stdout=sp.DEVNULL)
+    sp.run([docker(), 'compose', 'version'], check=True, stdout=sp.DEVNULL)
+    return True
 
 
 def monica(args):
     if args.action == 'prepare':
         return
-    engine()
+    if not engine(start=args.action != 'stop'):
+        return
     if args.action == 'stop':
         # No credential access needed to stop the project. Compose still requires placeholders.
         env = dict(os.environ, **{k: 'unused' for k in ('DB_PASSWORD', 'DB_ROOT_PASSWORD', 'APP_KEY', 'HASH_SALT')})
-        sp.run(['docker', 'compose', '-f', str(HERE / 'compose.yml'), 'down'], env=env, check=True)
+        sp.run([docker(), 'compose', '-f', str(HERE / 'compose.yml'), 'down'], env=env, check=True)
         return
     images(['monica', 'mariadb'], args.payloads)
     private = Path(os.environ.get('LOCALAPPDATA') or Path.home() / '.local/share') / 'PersonalProxy/Monica'
@@ -96,7 +117,7 @@ def monica(args):
                check=True, stdout=sp.DEVNULL)
     vault = private / 'instance.json'
     if not vault.exists():
-        volumes = sp.check_output(['docker', 'volume', 'ls', '-q', '--filter',
+        volumes = sp.check_output([docker(), 'volume', 'ls', '-q', '--filter',
                                    'label=com.docker.compose.project=pp33-monica'])
         if volumes.strip():
             raise RuntimeError(f'保留原卷，请先恢复对应密钥 {vault}')
@@ -104,7 +125,7 @@ def monica(args):
             json.dump({k: secrets.token_hex(16) for k in ('DB_PASSWORD', 'DB_ROOT_PASSWORD', 'APP_KEY', 'HASH_SALT')}, f)
     keys = json.loads(vault.read_text(encoding='utf-8'))
     env = dict(os.environ, **{key: keys[key] for key in ('DB_PASSWORD', 'DB_ROOT_PASSWORD', 'APP_KEY', 'HASH_SALT')})
-    cmd = ['docker', 'compose', '-f', str(HERE / 'compose.yml')]
+    cmd = [docker(), 'compose', '-f', str(HERE / 'compose.yml')]
     sp.run(cmd + ['up', '-d'], env=env, check=True)
     for _ in range(150):
         try:
@@ -150,11 +171,13 @@ def finance(args, data):
 
 def information(args, data):
     if args.action == 'stop':
-        engine()
+        if not engine(start=False):
+            return
         sp.run(reader.command(data) + ['down'], check=True)
         return
     app = install(args, data)
     if args.action == 'prepare':
+        reading(args)
         return
     if args.action == 'edit':
         if os.name == 'nt':

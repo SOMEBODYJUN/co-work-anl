@@ -87,7 +87,7 @@ export function ToolRows({
       aria-label="直接使用"
     >
       {visible.map((row) => {
-        const entry = inventory[row.type === "工作站" ? "station" : row.id];
+        const entry = inventory[row.id];
         const web = row.type === "云服务",
           reference = Boolean(row.path),
           ready = web || reference || entry?.ready;
