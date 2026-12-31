@@ -12,7 +12,7 @@ if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) {
 
 $name = '菠萝之王'
 $oldName = '圆头耄耋'
-$version = '0.1.2'
+$version = '0.1.3'
 $binary = 'maodie-desktop-pet.exe'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $oldFolder = Join-Path $env:LOCALAPPDATA $oldName
@@ -102,7 +102,7 @@ if ($old -and ($old.DisplayVersion -ne '0.1.1' -or
 }
 if ((-not $old -and (Test-Path -LiteralPath $oldExe)) -or
     (-not $current -and (Test-Path -LiteralPath $newExe)) -or
-    ($current -and $current.DisplayVersion -ne $version)) {
+    ($current -and $current.DisplayVersion -notin @('0.1.2', $version))) {
     throw '发现未登记的桌宠或其他版本，保留现状。'
 }
 

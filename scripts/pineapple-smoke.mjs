@@ -1,6 +1,7 @@
 // Only the disposable runner starts WebView2 with a local testing endpoint.
 // Capture the installed app's pages. Never capture the desktop or a personal session.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
 
@@ -76,6 +77,20 @@ try {
 
   // The fixture shortens idle delays and alternates the two non-sitting states.
   await capture("walking");
+  const loopEnd = await pet.waitForFunction(() => {
+    const dog = document.querySelector(".pet-sprite");
+    return dog?.dataset.state === "walking" && dog.dataset.frame === "7"
+      && dog.complete ? dog.currentSrc : false;
+  }, undefined, { polling: 10 });
+  const loopEndBytes = await pet.evaluate(async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Could not read the installed walking frame");
+    return Array.from(new Uint8Array(await response.arrayBuffer()));
+  }, await loopEnd.jsonValue());
+  assert.match(process.env.PINEAPPLE_WALKING_07_SHA256 ?? "", /^[a-f0-9]{64}$/i);
+  assert.equal(createHash("sha256").update(Buffer.from(loopEndBytes)).digest("hex"),
+    process.env.PINEAPPLE_WALKING_07_SHA256.toLowerCase());
+  console.log("Installed walking/07.png matches the reviewed source frame.");
   await capture("sleeping");
   await surface.click({ delay: 650 });
   await capture("happy");
