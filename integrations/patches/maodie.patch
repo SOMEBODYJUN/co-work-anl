@@ -6195,7 +6195,7 @@ index 02d6032..d4b95da 100644
                发送
              </button>
 diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
-index 6bae416..5fa40f1 100644
+index 6bae416..dbb9a8d 100644
 --- a/src/app/PetApp.tsx
 +++ b/src/app/PetApp.tsx
 @@ -1,5 +1,4 @@
@@ -6456,7 +6456,7 @@ index 6bae416..5fa40f1 100644
 -    if (machine.mode === "chat_open") void invoke("toggle_chat_window");
      dispatch({ type: "RIGHT_CLICK" });
    };
-@@ -249,18 +203,21 @@ export function PetApp() {
+@@ -249,18 +203,22 @@ export function PetApp() {
    return (
      <main
 -      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
@@ -6483,6 +6483,7 @@ index 6bae416..5fa40f1 100644
 +          skin={skin}
 +          target={destination(machine)}
 +          onReady={started ? undefined : () => setStarted(true)}
++          checkFrames={player.checkFrames}
 +        />
 +      )}
      </main>
@@ -6785,13 +6786,13 @@ index 734463e..e4052e2 100644
            {message.status === "stopped" && <small>已停止</small>}
            {message.status === "error" && <small>生成失败</small>}
 diff --git a/src/components/PetSprite.tsx b/src/components/PetSprite.tsx
-index 64a5d10..20977a7 100644
+index 64a5d10..dfc8c2f 100644
 --- a/src/components/PetSprite.tsx
 +++ b/src/components/PetSprite.tsx
-@@ -1,58 +1,59 @@
+@@ -1,58 +1,68 @@
 -import { useEffect, useMemo, useState } from "react";
 -import { ANIMATION_CONFIG, type VisualState } from "../pet/types";
-+import { useEffect } from "react";
++import { useLayoutEffect, useRef } from "react";
 +import { displayState, motion, warmFrames, type ClipId, type Cursor } from "../pet/motion";
 +import type { PetSkin } from "../settings/schema";
 
@@ -6827,16 +6828,14 @@ index 64a5d10..20977a7 100644
 +  skin: PetSkin;
 +  target: ClipId;
 +  onReady?: () => void;
++  checkFrames: (ready: (next: string) => boolean) => () => void;
  };
 
 -export function PetSprite({ state, direction, fpsMultiplier = 1, onComplete }: Props) {
 -  const frames = useMemo(() => framesFor(state), [state]);
 -  const [frame, setFrame] = useState(0);
 -
-+export function PetSprite({ cursor, skin, target, onReady }: Props) {
-+  const clip = motion[skin][cursor.clip];
-+  const frame = clip.frames[cursor.index];
-   useEffect(() => {
+-  useEffect(() => {
 -    setFrame(0);
 -    const config = ANIMATION_CONFIG[state];
 -    const startedAt = performance.now();
@@ -6857,19 +6856,31 @@ index 64a5d10..20977a7 100644
 -    }, 1_000 / Math.max(1, config.fps * fpsMultiplier));
 -    return () => window.clearInterval(interval);
 -  }, [fpsMultiplier, frames.length, onComplete, state]);
++export function PetSprite({ cursor, skin, target, onReady, checkFrames }: Props) {
++  const clip = motion[skin][cursor.clip];
++  const frame = clip.frames[cursor.index];
++  const shown = useRef<HTMLImageElement>(null);
++  useLayoutEffect(() => {
 +    // Start decoding the gait while the dog is still turning. Decoding
 +    // never drives playback, so a stale promise cannot advance a new skin.
-+    const images = warmFrames(cursor.clip, target, motion[skin]).map((file) => {
++    const images = new Map<string, HTMLImageElement>();
++    for (const file of warmFrames(cursor.clip, target, motion[skin])) {
 +      const image = new Image();
 +      image.src = frameURL(file);
 +      void image.decode().catch(() => undefined);
-+      return image;
++      images.set(file, image);
++    }
++    return checkFrames((next) => {
++      const current = shown.current;
++      const upcoming = images.get(next);
++      return Boolean(current?.complete && current.naturalWidth && current.currentSrc === current.src &&
++        upcoming?.complete && upcoming.naturalWidth);
 +    });
-+    return () => { images.length = 0; };
-+  }, [cursor.clip, skin, target]);
++  }, [checkFrames, cursor.clip, skin, target]);
 
    return (
      <img
++      ref={shown}
        className="pet-sprite"
 -      src={frames[frame] ?? frames[0]}
 +      data-skin={skin}
@@ -7446,10 +7457,10 @@ index 1f30d3e..c05d05a 100644
          ...state,
 diff --git a/src/pet/playFrames.ts b/src/pet/playFrames.ts
 new file mode 100644
-index 0000000..02f89dd
+index 0000000..348473a
 --- /dev/null
 +++ b/src/pet/playFrames.ts
-@@ -0,0 +1,268 @@
+@@ -0,0 +1,281 @@
 +import type { AppSettings, PetSkin } from "../settings/schema";
 +import { IdleScheduler } from "./idleScheduler";
 +import { destination, isWalk, motion, nextFrame, redirect, type Cursor } from "./motion";
@@ -7496,6 +7507,7 @@ index 0000000..02f89dd
 +  private snapshot: Snapshot;
 +  private timer?: ReturnType<typeof setTimeout>;
 +  private generation = 0;
++  private ready?: (next: string) => boolean;
 +  private releaseWait?: () => void;
 +  private started = 0;
 +  private elapsed = 0;
@@ -7519,6 +7531,11 @@ index 0000000..02f89dd
 +  }
 +
 +  read = () => this.snapshot;
++
++  checkFrames = (ready: (next: string) => boolean) => {
++    this.ready = ready;
++    return () => { if (this.ready === ready) this.ready = undefined; };
++  };
 +
 +  subscribe = (listener: () => void) => {
 +    this.subscribers.add(listener);
@@ -7673,10 +7690,18 @@ index 0000000..02f89dd
 +    const { cursor, skin, machine } = this.snapshot;
 +    const clips = motion[skin];
 +    const clip = clips[cursor.clip];
-+    if (this.moving()) {
++    const next = nextFrame(cursor, destination(machine), clips);
++    const ready = this.ready?.(clips[next.clip].frames[next.index].file) ?? true;
++    // Let a slow local decode catch up on the same cancellable clock.
++    // Never move a blank pet or block indefinitely on a damaged asset.
++    if (!ready && performance.now() < deadline + 250) {
++      this.timer = setTimeout(() => void this.advance(generation, deadline), 16);
++      return;
++    }
++    if (!ready) this.movement.reset();
++    if (ready && this.moving()) {
 +      const opposite = cursor.clip === "walking" ? clips.walkingLeft : clips.walking;
 +      const stride = planStride(clip, opposite, cursor.index, this.settings.pet.scale);
-+      const next = nextFrame(cursor, destination(machine), clips);
 +      const exposure = {
 +        deadline,
 +        wait: this.wait,
@@ -7714,8 +7739,7 @@ index 0000000..02f89dd
 +      ? reducePet(machine, { type: "ANIMATION_COMPLETE", state: machine.visual }, this.settings)
 +      : machine;
 +    this.commit({ ...this.snapshot, machine: goal,
-+      cursor: finished ? redirect(cursor, destination(goal), clips) :
-+        nextFrame(cursor, destination(goal), clips) });
++      cursor: finished ? redirect(cursor, destination(goal), clips) : next });
 +  }
 +}
 diff --git a/src/pet/types.ts b/src/pet/types.ts
@@ -8414,10 +8438,10 @@ index c5dc505..ce4c168 100644
 +});
 diff --git a/tests/petMotion.test.ts b/tests/petMotion.test.ts
 new file mode 100644
-index 0000000..27a946c
+index 0000000..d389290
 --- /dev/null
 +++ b/tests/petMotion.test.ts
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,346 @@
 +import { afterEach, beforeEach, expect, it, vi } from "vitest";
 +import { IdleScheduler } from "../src/pet/idleScheduler";
 +import { motion, warmFrames, type ClipId, type Cursor } from "../src/pet/motion";
@@ -8729,6 +8753,40 @@ index 0000000..27a946c
 +  }
 +  const max = Math.max(...Object.values(clips).map(({ frames }) => frames.length));
 +  expect(idle.length).toBeLessThanOrEqual(files("sitting").length + max);
++});
++
++it("waits on the same frame clock before moving and invalidates cold loads on drag", async () => {
++  const { player, idleTo, seek, step, stop } = setup();
++  idleTo("walking");
++  await seek("walking");
++  const probe = vi.fn(() => false);
++  const dispose = player.checkFrames(probe);
++  await vi.advanceTimersByTimeAsync(200);
++  expect(probe).toHaveBeenCalledWith(motion.illustrated.walking.frames[1].file);
++  expect(step).not.toHaveBeenCalled();
++  expect(player.read().cursor.index).toBe(0);
++  player.dispatch({ type: "PET_DRAG_START" });
++  dispose();
++  await vi.advanceTimersByTimeAsync(500);
++  expect(step).not.toHaveBeenCalled();
++  player.dispatch({ type: "PET_DRAG_END" });
++  await seek("walking", 1);
++  expect(step).toHaveBeenCalledOnce();
++  stop();
++});
++
++it("does not advance the native window on a failed decode or freeze the player forever", async () => {
++  const { player, idleTo, seek, step, stop } = setup();
++  idleTo("walking");
++  await seek("walking");
++  const dispose = player.checkFrames(() => false);
++  await vi.advanceTimersByTimeAsync(410);
++  expect(player.read().cursor.index).toBe(1);
++  expect(step).not.toHaveBeenCalled();
++  dispose();
++  await seek("walking", 2);
++  expect(step).toHaveBeenCalledOnce();
++  stop();
 +});
 diff --git a/tests/settings.test.ts b/tests/settings.test.ts
 index 7bed4f5..cc34019 100644

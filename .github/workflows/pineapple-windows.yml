@@ -214,6 +214,25 @@ jobs:
               throw 'The saved appearance, behavior or preexisting chat configuration was lost'
             }
             Write-Host 'The app saved new behavior and retained the original test endpoint and model.'
+            $pet = Get-Process -Name maodie-desktop-pet
+            $exe = $pet.Path
+            if (-not $pet.CloseMainWindow() -or -not $pet.WaitForExit(15000)) {
+              throw 'Pet did not close for the simultaneous cold launch test'
+            }
+            Start-Sleep -Seconds 2
+            $pair = @((Start-Process -FilePath $exe -PassThru), (Start-Process -FilePath $exe -PassThru))
+            Start-Sleep -Seconds 5
+            $active = @(Get-Process -Name maodie-desktop-pet)
+            if ($active.Count -ne 1 -or $active[0].Id -notin $pair.Id) {
+              throw 'Simultaneous cold launch created duplicates or failed to start'
+            }
+            foreach ($candidate in $pair) {
+              if ($candidate.Id -ne $active[0].Id -and
+                  (-not $candidate.WaitForExit(10000) -or $candidate.ExitCode -ne 0)) {
+                throw 'The losing simultaneous instance did not exit normally'
+              }
+            }
+            Write-Host 'Two simultaneous cold launches produced one running desktop pet.'
           } finally {
             foreach ($entry in $created) { Remove-ItemProperty @entry }
           }
