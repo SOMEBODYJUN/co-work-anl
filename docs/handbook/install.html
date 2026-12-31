@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>装好工作站，第一次打开</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">装好工作站，第一次打开</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#从-github-到开始菜单" id="toc-从-github-到开始菜单">从
+GitHub 到开始菜单</a></li>
+<li><a href="#哪些步骤需要我自己操作" id="toc-哪些步骤需要我自己操作">哪些步骤需要我自己操作</a></li>
+<li><a href="#复装诊断和按需启动" id="toc-复装诊断和按需启动">复装、诊断和按需启动</a></li>
+</ul>
+</nav>
+<h2 id="从-github-到开始菜单">从 GitHub 到开始菜单</h2>
+<ol type="1">
+<li>在 Windows 11 x64 本人账户下，从<a href="https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/personal-proxy-v3.3.0">工作站发行页</a>下载
+<code>PersonalProxy-3.3.0-Start.zip</code>，完整解压到一个新目录。使用随包
+<code>Start.cmd</code>
+即可下载、校验和装配。双击前先核对发行位置与公布的 SHA-256。无需把
+GitHub、Google 或模型密钥交给安装程序。</li>
+<li>让豆包协助时，请它从 Windows
+宿主运行下方命令，按实际解压位置替换路径。无需切换到管理员、修改执行策略或重装个人
+Python。关掉正在更新的工作站窗口再进行升级。</li>
+<li>装完点「开始 → Personal Proxy → HarnessKit
+个人工作站」。直接打开「Gopeed 下载」「Bookkeeping 账本」「Texo
+公式识别」等也可以。每个入口都能脱离 AI
+单独使用。打开「中文使用手册」可查看各站步骤。</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$ps</span> <span class="op">=</span> <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">SystemRoot</span><span class="st">\System32\WindowsPowerShell\v1.0\powershell.exe&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$ps</span> <span class="op">-</span>NoProfile <span class="op">-</span>ExecutionPolicy Bypass <span class="op">-</span>File <span class="st">&#39;D:\下载\PersonalProxy-3.3.0-Start\Get-Workstation.ps1&#39;</span></span></code></pre></div>
+<p>如果只想先取全套发行资源，在命令末尾加
+<code>-NoInstall</code>。网络中断后重跑同一命令，已核验的文件会复用。<code>-Offline -SkipOfficial</code>
+用于已缓存整套资源的离线装配，仅复用现有 Hermes、Docker Desktop 与
+Obsidian，不向这些厂商取包。只加 <code>-Offline</code>
+时还会尝试使用已核验的本机官方安装包，缺包的组件会单独报错。网络默认沿用系统配置，仅在本机策略允许时才对支持的下载使用
+<code>-NetworkRoute Direct</code>。此选项不会切换全局代理或 TUN。</p>
+<table>
+<thead>
+<tr>
+<th>默认位置</th>
+<th>放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D:\AIOS\packages</code></td>
+<td>原版资源、配套源码、依赖、镜像和后续官方安装包。保留用于首次开站、按需安装与修复</td>
+</tr>
+<tr>
+<td><code>D:\AIOS\PersonalProxy</code></td>
+<td>固定入口、手册、校验清单和工作站脚本</td>
+</tr>
+<tr>
+<td><code>D:\Tools\packages</code></td>
+<td>便携工具、受保护的账本程序、独立学习环境和剪辑器</td>
+</tr>
+<tr>
+<td><code>D:\AIOS\Skills</code></td>
+<td>完整上游方法、发现清单与原生规则</td>
+</tr>
+<tr>
+<td><code>D:\Personal</code></td>
+<td>按使用需要产生的 Life、Study、Projects 和 Inbox 内容</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\PersonalProxy</code></td>
+<td>当前装配状态、临时本机页面凭据、云本交接状态和 Monica
+实例密钥。请勿同步或分享</td>
+</tr>
+<tr>
+<td><code>%USERPROFILE%\.gemini\config</code></td>
+<td>Antigravity 原生插件、方法索引、规则和按需启用的 MCP</td>
+</tr>
+</tbody>
+</table>
+<p>自定目录时给入口指定
+<code>-PayloadDir</code>、<code>-InstallRoot</code>、<code>-PackagesDir</code>、<code>-SkillsRoot</code>、<code>-PersonalRoot</code>、<code>-ConfigRoot</code>。使用不同的本机绝对目录，保持路径简短。不要选择原有
+Vault、科研项目、旧手机备份、其他软件的安装目录或同步盘。既有个人资料不会集中迁移。已有兼容的宿主程序会优先复用，运行脚本使用已确认的宿主绝对路径，避免改动沙箱、系统
+PATH、私人虚拟环境或 WSL 发行版设置。</p>
+<h2 id="哪些步骤需要我自己操作">哪些步骤需要我自己操作</h2>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>操作与实际边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地管家和手机</td>
+<td>由原生 Windows 注册
+Hermes，首次打开时本人选择已获授权的模型并核实计费。开启官方
+<code>hermes.exe</code>
+执行别名后重跑装配，可继续登记账本方法和信息查询。Gopeed
+密钥、手机和微信配对见<a href="devices.html">设备手册</a></td>
+</tr>
+<tr>
+<td>个人档案与订阅</td>
+<td>按需首次打开 Docker Desktop，由本人处理许可和必要重启，核对现有 WSL
+2.1.5 以上与 Linux 引擎。首次打开 Monica
+或采集时会导入已核验镜像。Monica 数据在 Docker
+管理的数据库和附件卷中，备份时还需本机实例密钥，详见<a href="life.html">生活手册</a></td>
+</tr>
+<tr>
+<td>AI 查询阅读历史</td>
+<td>完成一次采集后在 Antigravity 的 MCP 管理中启用
+<code>trendradar</code>，或使用
+<code>agy mcp enable trendradar</code>。Hermes 可用
+<code>hermes mcp enable trendradar</code> 和
+<code>hermes mcp test trendradar</code>。用完在对应宿主停用，避免下次启动模型时自动唤醒
+Docker</td>
+</tr>
+<tr>
+<td>专业方法与私人方法</td>
+<td>重启 Antigravity，用 <code>/skills</code>
+和原生插件列表核对加载。仅对自己选定的私人方法目录登记路径，保留原文。示例见下方</td>
+</tr>
+<tr>
+<td>云端任务与学习</td>
+<td>Drive 交接由本人完成 <a href="cloud.html">OAuth 授权</a>
+后才启用。NotebookLM 和 Colab 网页用本人账户登录。Qlib 与 Colab CLI
+按需从随包依赖展开，详见<a href="learning.html">学习手册</a></td>
+</tr>
+<tr>
+<td>创作与剪辑</td>
+<td><a href="https://flow.google.com/">Flow</a>
+登录后以账户里实际积分与提示为准。开始菜单打开 Shotcut
+和本地示例无需云端授权，详见<a href="art.html">艺术手册</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="复装诊断和按需启动">复装、诊断和按需启动</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">$root</span> <span class="op">=</span> <span class="st">&#39;D:\AIOS\PersonalProxy&#39;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id status</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id ocr</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id ocr <span class="op">-</span>Action stop</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id pygwalker <span class="op">-</span>Action pick</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id pygwalker <span class="op">-</span>Action stop</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="st">&quot;</span><span class="va">$root</span><span class="st">\pp.cmd&quot;</span> <span class="op">-</span>Id qlib</span></code></pre></div>
+<p>PyGWalker 默认打开合成样本。选择自己的文件时用
+<code>pick</code>，换数据前先停止上一页。Texo 静态资源闲置约 20
+分钟后自动释放，已载入的模型留在浏览器中。PyGWalker
+根据页面心跳退出。账本和 Monica 关闭浏览器后仍在运行，分别用
+<code>-Id bookkeeping -Action stop</code> 和
+<code>-Id monica -Action stop</code> 停站。工作站不会按进程名强退其他
+Python、浏览器或 Docker。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$ps</span> <span class="op">=</span> <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">SystemRoot</span><span class="st">\System32\WindowsPowerShell\v1.0\powershell.exe&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$ps</span> <span class="op">-</span>NoProfile <span class="op">-</span>ExecutionPolicy Bypass <span class="op">-</span>File <span class="st">&quot;</span><span class="va">$root</span><span class="st">\bootstrap_local.ps1&quot;</span></span></code></pre></div>
+<p>此命令复用已记录的目录并重新核对本机装配。缺少发行文件或核心脚本损坏时，先回到同一版
+Start
+包运行原命令。若提示保留已修改文件，核对差异后移开确属损坏的文件，再重新装配。保留
+Gopeed 的 storage、自己的技能原件、设置、个人数据和 Docker
+卷。若遇同名非托管 MCP 或快捷方式，先确认所属产品，避免直接删除。</p>
+<p>退出码 0 表示所选范围已完成，2 表示部分组件有问题或需要设备初始化，1
+表示核心阶段中止。<code>READY</code>
+表示本地装配步骤成功，<code>VERIFIED</code>
+表示已校验资源，<code>ON_DEMAND</code>
+表示首次启动时继续。<code>CHECKED</code> 和 <code>SKIPPED</code>
+会说明仅检查了哪些已安装应用、跳过了哪些厂商步骤。<code>FAILED</code>
+应按本机报错修复，<code>PENDING_DEVICE</code>
+需在宿主完成对应操作。上述状态不代表已登录、拥有额度或真实业务已经验收。</p>
+<p>要将 Colab CLI 加入 HarnessKit，在确认已有 Ubuntu 24.04 和
+<code>/usr/bin/python3.12</code> 后，给上面的本机复装命令追加
+<code>-PrepareColab -Distro Ubuntu-24.04</code>，可按实际发行版名称调整。装配仅在原生
+<code>colab --help</code> 成功返回后登记入口。也可运行
+<code>pp.cmd -Id colab</code> 直接使用命令行帮助。</p>
+<p>在下方示例中，把最后一项换成你选定且含 <code>SKILL.md</code>
+的目录。要同时挂载给已初始化的 Hermes，再追加
+<code>--hermes-cli $p.HermesCli</code>。这一步只登记原目录，请自行确认允许该宿主读取其中内容。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">$p</span> <span class="op">=</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">-</span>LiteralPath <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">LOCALAPPDATA</span><span class="st">\PersonalProxy\install.json&quot;</span> <span class="op">-</span>Raw <span class="op">-</span>Encoding UTF8 <span class="op">|</span> <span class="fu">ConvertFrom-Json</span><span class="op">).</span><span class="fu">paths</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Python</span> <span class="op">-</span>I <span class="op">-</span>B <span class="op">-</span>X utf8 <span class="st">&quot;</span><span class="op">$(</span><span class="va">$p</span><span class="op">.</span><span class="fu">Root</span><span class="op">)</span><span class="st">\scripts\professional.py&quot;</span> link <span class="op">--</span>skills-root <span class="va">$p</span><span class="op">.</span><span class="fu">Skills</span> <span class="op">--</span>config-root <span class="va">$p</span><span class="op">.</span><span class="fu">Config</span> <span class="op">--</span>path <span class="st">&#39;D:\我的方法\选定目录&#39;</span></span></code></pre></div>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>

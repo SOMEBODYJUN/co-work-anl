@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>日常电脑、手机和 Hermes</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">日常电脑、手机和 Hermes</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#我只想下载查找或者传文件" id="toc-我只想下载查找或者传文件">我只想下载、查找或者传文件</a></li>
+<li><a href="#看手机屏幕检查电脑状态" id="toc-看手机屏幕检查电脑状态">看手机屏幕，检查电脑状态</a></li>
+<li><a href="#我想让-hermes-帮忙" id="toc-我想让-hermes-帮忙">我想让
+Hermes 帮忙</a></li>
+<li><a href="#安装与恢复依据" id="toc-安装与恢复依据">安装与恢复依据</a></li>
+</ul>
+</nav>
+<h2 id="我只想下载查找或者传文件">我只想下载、查找或者传文件</h2>
+<ul>
+<li>在应用入口点开
+<strong>Gopeed</strong>，新建任务，粘贴公开文件地址，选择保存目录。下载中暂停、继续，在已完成任务里打开文件夹。Windows
+版把任务库放在程序旁的
+<code>storage</code>，升级时保留整个目录。浏览器接管从 <a href="https://gopeed.com">Gopeed 官网</a> 进入对应扩展商店。</li>
+<li>用 <strong>Everything</strong> 查文件名，用 <strong>ripgrep</strong>
+查文本内容。本套件全新便携 Everything 在第一次启动前已通过<a href="https://www.voidtools.com/support/everything/ini/">原生设置</a>排除
+<code>D:\K70 PRO</code>。复用既有安装时保留原设置，请在选项中核对自己的排除范围。ES
+连接已运行的
+Everything。以下示例只查指定目录，先换成真实存在、已授权的资料目录。</li>
+<li><strong>LocalSend</strong>
+两端连同一个可信局域网。手机点发送，选照片或一个测试文件，再选电脑，电脑核对设备名、接受、打开接收目录。若找不到设备，先排查访客网络和无线隔离，只在专用网络允许
+LocalSend 通信。发行资源含 Android ARM64 版，其他架构或 iOS 使用<a href="https://localsend.org/download">官方渠道</a>。</li>
+<li><strong>SyncClipboard</strong>
+桌面端进入「服务器」，设强密码、用户名和端口，开启服务。<strong>电脑本身也要添加账号</strong>，填本机回环地址与该端口。手机进入「设置
+→ 服务器配置 → ＋ → SyncClipboard
+服务器」，用电脑局域网地址、相同账号测试并保存。先复制一段无敏感信息的短句，前台来回切换，测试双向同步。普通
+HTTP
+只适合隔离可信网络，不向公网开放。同步敏感内容前暂停客户端，关闭不必要的历史记录。</li>
+<li>Android 10
+以上后台读取剪贴板另需设备权限。默认使用前台同步或主动分享。后台下载和后台上传分开设置，见<a href="https://syncclipboard.top/mobile/sync.html">官方说明</a>。发行资源含
+Android ARM64 原版。电脑关机时它的内置服务器也会停止。</li>
+</ul>
+<p>在工作站根目录的 Windows PowerShell
+中执行以下命令。用自定义安装目录时给解析函数加
+<code>-PackagesDir</code>。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span> <span class="op">.</span>\scripts\lib\native<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="op">(</span>Resolve-NativePackage es<span class="op">)</span> <span class="op">-</span>path <span class="st">&#39;D:\Personal\Study&#39;</span> <span class="op">-</span>n <span class="dv">20</span> <span class="st">&#39;*.pdf&#39;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="op">(</span>Resolve-NativePackage ripgrep<span class="op">)</span> <span class="op">-</span>n <span class="op">-</span>F <span class="op">--</span> <span class="st">&#39;贝叶斯&#39;</span> <span class="st">&#39;D:\Personal\Study&#39;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Host</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Phone</span></code></pre></div>
+<p>Host 查询系统版本、可用内存、C/D 盘空间和内存占用前五的进程。Phone
+调用已有 Android SDK 的 ADB，只输出连接、待授权、离线数量。非标准安装加
+<code>-AdbPath</code> 指定已有 adb.exe。USB 调试授权由手机本人完成。</p>
+<h2 id="看手机屏幕检查电脑状态">看手机屏幕，检查电脑状态</h2>
+<p>在 HarnessKit 的「应用与扩展」或开始菜单点 <strong>手机投屏
+scrcpy</strong>，打开的是官方原生窗口。首次在自己的 Android
+手机上启用开发者选项和 USB
+调试，接好数据线，在手机上核对这台电脑并授权。用鼠标、键盘操作手机，关掉投屏窗口即停止会话。需要的程序和
+DLL 已随包提供，无需再安装一套 Android
+SDK；优先使用环境变量或标准位置中的已有 ADB。Android
+的受保护画面、厂商权限和 USB
+驱动支持取决于本机设备，程序不会代替本人授权。另见随包完整源码和<a href="https://github.com/Genymobile/scrcpy/blob/v5.2/doc/windows.md">官方
+Windows 用法</a>。</p>
+<p>只想查看、不向手机输入时，可以在工作站目录运行以下第一条。添加
+<code>-Control</code> 才允许这条 CLI 启动的窗口输入。音频默认关闭。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Mirror</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Health</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Network</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Network <span class="op">-</span>Target example<span class="op">.</span><span class="fu">com</span> <span class="op">-</span>Port <span class="dv">443</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\devices<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Action Duplicates <span class="op">-</span>Directory <span class="st">&#39;D:\Personal\Inbox\本次整理&#39;</span></span></code></pre></div>
+<p><strong>Health</strong> 读取 Windows
+已提供的电池、电量、磁盘健康与温度传感器。设备不暴露的数据会说明不可用，不把空值当作正常或零度，也不安装驱动。手工查看可打开
+Windows「设置 → 系统 → 电源与电池」和「存储 → 高级存储设置 →
+磁盘和卷」。</p>
+<p><strong>Network</strong> 读取本机网卡、当前 Wi-Fi
+接口、网络类别、地址、网关和 DNS；可选 <code>-Target</code>
+只测试你指定的一个地址和端口。不读取 Wi-Fi 密码。手工处理断网用
+Windows「设置 → 网络和 Internet →
+高级网络设置」里的诊断入口。路由器设置只在你管理的网络上操作。</p>
+<p><strong>Duplicates</strong>
+对明确指定的普通文件夹先按大小、再按内容摘要列出重复组。默认上限 5,000
+个文件，跳过超过 256 MiB
+的文件、链接、开发依赖和已列明的私人资料目录。报告中的文件保持原状；先在资源管理器打开两份确认用途，再决定移动或删除哪一份。硬链接可能显示为相同文件，不能把报告里的字节数直接当作可回收空间。需要更大范围时分批选择文件夹。</p>
+<h2 id="我想让-hermes-帮忙">我想让 Hermes 帮忙</h2>
+<ol type="1">
+<li>打开 Hermes
+Desktop，选择本人已授权的模型提供方。先核对套餐或点数，关闭不需要的计费回退。可以先说「只运行工作站里的
+scripts/devices.ps1 -Action Host，告诉我 D
+盘还剩多少空间，哪些进程占内存最多」。核对实际工具结果。没有模型授权时，手工运行上面同一条命令。</li>
+<li>需要 AI 下载时，在 Gopeed 设置中开启 API 和 MCP，绑定
+<code>127.0.0.1</code>，启用 API 令牌，记下实际端口。假如端口为
+9999，执行
+<code>.\scripts\devices.ps1 -Action Gopeed -GopeedPort 9999</code>。脚本检查监听进程、回环地址和未授权请求的
+401 响应，再启动 Hermes 原生认证。只在 Hermes
+隐藏输入提示中粘贴令牌。工具选择输入
+<code>select</code>，先勾选查询、创建、暂停和继续，保留删除权限关闭。已有同名配置时先核对归属。复查用
+<code>.\scripts\devices.ps1 -Action GopeedTest</code>。关闭 Gopeed
+后接口随程序关闭。</li>
+<li>手机微信入口执行
+<code>.\scripts\devices.ps1 -Action Weixin</code>，在原生 gateway
+向导里选择 Weixin，扫码并只允许本人配对。用
+<code>-Action GatewayStatus</code> 检查状态，确未运行时才用
+<code>-Action GatewayRun</code> 前台运行。原版按用户配置自动安装 <a href="https://github.com/NousResearch/hermes-official-plugins/tree/29d4315d151fed9cd4c8c4e196f3dc5007ad4167/weixin">weixin
+插件</a>。发行资源另含该提交完整插件源码。若插件已被手动移除，确定仍要使用时由
+Hermes 原生命令 <code>hermes plugins install weixin</code>
+重新接入。插件安装会访问官方目录。凭据留在 Hermes 当前配置的本地 .env 和
+weixin/accounts 下，禁止同步。</li>
+<li>iLink Bot
+接收发给机器人的新消息及支持的媒体，无法据此读取全部聊天、收藏或视频号历史。先转发自己有权使用的文章、链接或附件，再让
+Hermes
+整理标题、出处和待办。链接受限时使用微信原生分享或合法导出的内容。</li>
+</ol>
+<h2 id="安装与恢复依据">安装与恢复依据</h2>
+<p><a href="../../delivery/native-packages.json">发行清单</a>
+列出版本、许可、目标平台、官方来源和摘要依据。原生工具部分包含 Windows
+便携程序、Android 安装包、完整微信插件目录及所需上游源码。Gopeed 的 GPL
+源码、scrcpy 和对应的 FFmpeg、SDL、libusb、dav1d
+源码与程序一同提供。程序原有第三方声明和 <a href="../../delivery/licenses">外部许可证</a> 都要随包保留。</p>
+<p><a href="https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.2">Hermes
+官方发行</a> 的 x64 包需要 Windows 11 22621 以上，安装后约 4.55
+GB。上游<a href="../../delivery/licenses/hermes-agent-v1.1.2.txt">第三方凭据声明</a>
+限制再分发时使用其 Google OAuth
+客户端。统一装配直接从官方取原始签名包，保留原版登录流程。以<a href="../../delivery/hermes-windows-autoupdate.json">上游 x64
+摘要及发布者</a>核对整包，Windows 负责信任验证。手动 MSIX
+渠道按版本重新装配更新。已有 Microsoft Store 安装继续使用原渠道。</p>
+<p>Docker Desktop 4.103.0 使用<a href="https://docs.docker.com/desktop/setup/install/windows-install/">官方用户级安装</a>，需要兼容的
+Windows 11、WSL 2.1.5
+以上和可用虚拟化。软件条款由本人首次打开时处理。仅在需要容器时启动。两个官方接续文件中断后重新运行同一装配入口，保留校验通过的分块。仅在本机网络策略允许时选择
+Direct。分块摘要用于恢复，发行者签名另验。</p>
+<p>Gopeed Linux 官方服务已通过原生 MCP 返回 10 项工具，合成 4 MiB
+文件完成暂停、续传与逐字节核对。Windows CI 也已从 HarnessKit
+实际点击打开 Gopeed
+原生窗口。手机配对、传感器支持及模型登录仍以实际设备为准。</p>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>

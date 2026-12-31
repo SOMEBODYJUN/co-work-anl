@@ -191,3 +191,101 @@ function Invoke-LocalView {
         }
     } finally { $lock.Dispose() }
 }
+
+function Initialize-UnicodeShellLink {
+    # Do not route either the .lnk name or its target through the legacy ANSI
+    # WSH wrapper. Windows Shell and IPersistFile both accept UTF-16 directly.
+    if ('PersonalProxy.WindowsLink' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+
+namespace PersonalProxy {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    internal class ShellLink {}
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),
+     Guid("000214F9-0000-0000-C000-000000000046")]
+    internal interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int count, IntPtr findData, uint flags);
+        void GetIDList(out IntPtr pidl);
+        void SetIDList(IntPtr pidl);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int count);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int count);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string path);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int count);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void GetHotkey(out ushort key);
+        void SetHotkey(ushort key);
+        void GetShowCmd(out int cmd);
+        void SetShowCmd(int cmd);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int count, out int index);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
+        void Resolve(IntPtr window, uint flags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+    }
+
+    public sealed class WindowsLink {
+        public string TargetPath, Arguments, WorkingDirectory, Description, IconLocation;
+        public static WindowsLink Read(string file) {
+            var shell = (IShellLinkW)new ShellLink();
+            try {
+                ((IPersistFile)shell).Load(file, 0);
+                var buffer = new StringBuilder(32768);
+                var result = new WindowsLink();
+                shell.GetPath(buffer, buffer.Capacity, IntPtr.Zero, 0);
+                result.TargetPath = buffer.ToString();
+                shell.GetDescription(buffer.Clear(), buffer.Capacity);
+                result.Description = buffer.ToString();
+                shell.GetArguments(buffer.Clear(), buffer.Capacity);
+                result.Arguments = buffer.ToString();
+                shell.GetWorkingDirectory(buffer.Clear(), buffer.Capacity);
+                result.WorkingDirectory = buffer.ToString();
+                int index;
+                shell.GetIconLocation(buffer.Clear(), buffer.Capacity, out index);
+                result.IconLocation = buffer.ToString();
+                return result;
+            } finally {
+                Marshal.FinalReleaseComObject(shell);
+            }
+        }
+
+        public static void Save(string file, string target, string arguments, string owner, string icon) {
+            string workDir = Path.GetDirectoryName(target);
+            string tmp = Path.Combine(Path.GetDirectoryName(file), Guid.NewGuid().ToString("N") + ".lnk");
+            try {
+                var shell = (IShellLinkW)new ShellLink();
+                try {
+                    shell.SetPath(target);
+                    shell.SetDescription(owner);
+                    shell.SetWorkingDirectory(workDir);
+                    if (!String.IsNullOrEmpty(arguments)) shell.SetArguments(arguments);
+                    if (!String.IsNullOrEmpty(icon)) shell.SetIconLocation(icon, 0);
+                    ((IPersistFile)shell).Save(tmp, true);
+                } finally {
+                    Marshal.FinalReleaseComObject(shell);
+                }
+                var actual = Read(tmp);
+                if (!String.Equals(actual.TargetPath, target, StringComparison.OrdinalIgnoreCase) ||
+                    !String.Equals(actual.WorkingDirectory, workDir, StringComparison.OrdinalIgnoreCase) ||
+                    actual.Arguments != arguments || actual.Description != owner)
+                    throw new IOException("Windows Shell shortcut verification failed: " + file);
+                if (File.Exists(file)) {
+                    if (Read(file).Description != owner) throw new IOException("Existing shortcut preserved: " + file);
+                    File.Replace(tmp, file, null);
+                } else {
+                    File.Move(tmp, file);
+                }
+            } finally {
+                if (File.Exists(tmp)) File.Delete(tmp);
+            }
+        }
+    }
+}
+'@
+}

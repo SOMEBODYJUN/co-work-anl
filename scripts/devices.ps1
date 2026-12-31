@@ -2,10 +2,15 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet('Host','Phone','Gopeed','GopeedTest','Weixin','GatewayStatus','GatewayRun')]
+    [ValidateSet('Host','Health','Network','Duplicates','Phone','Mirror','Gopeed','GopeedTest','Weixin','GatewayStatus','GatewayRun')]
     [string]$Action,
     [ValidateRange(1,65535)][int]$GopeedPort,
     [string]$AdbPath,
+    [string]$Directory,
+    [string]$Target,
+    [ValidateRange(1,65535)][int]$Port=443,
+    [ValidateRange(1,50000)][int]$MaxFiles=5000,
+    [switch]$Control,
     [string]$PackagesDir='D:\Tools\packages'
 )
 $ErrorActionPreference = 'Stop'
@@ -13,6 +18,17 @@ if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
     throw 'Run in the Windows x64 host session.'
 }
 . (Join-Path $PSScriptRoot 'lib\native.ps1')
+. (Join-Path $PSScriptRoot 'lib\device_queries.ps1')
+
+switch ($Action) {
+    'Health' { Get-WorkstationHardware | ConvertTo-Json -Depth 6; return }
+    'Network' { Get-WorkstationNetwork -Target $Target -Port $Port | ConvertTo-Json -Depth 6; return }
+    'Duplicates' {
+        if (-not $Directory) { throw 'Pass -Directory with the folder to preview.' }
+        Get-WorkstationDuplicates -Directory $Directory -MaxFiles $MaxFiles | ConvertTo-Json -Depth 6
+        return
+    }
+}
 
 if ($Action -eq 'Host') {
     $os = Get-CimInstance -ClassName Win32_OperatingSystem
@@ -28,7 +44,9 @@ if ($Action -eq 'Host') {
     } | ConvertTo-Json -Depth 4
     return
 }
-if ($Action -eq 'Phone') {
+if ($Action -in @('Phone','Mirror')) {
+    $scrcpy = Resolve-NativePackage -Id scrcpy -PackagesDir $PackagesDir
+    if (-not $AdbPath -and $env:ADB -and [IO.File]::Exists($env:ADB)) { $AdbPath = $env:ADB }
     if (-not $AdbPath) {
         $adbRoots = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, (Join-Path $env:LOCALAPPDATA 'Android\Sdk'))
         foreach ($root in $adbRoots) {
@@ -37,9 +55,21 @@ if ($Action -eq 'Phone') {
             if ([IO.File]::Exists($candidate)) { $AdbPath = $candidate; break }
         }
     }
+    if (-not $AdbPath -and $scrcpy) { $AdbPath = Join-Path (Split-Path $scrcpy) 'adb.exe' }
     if (-not $AdbPath -or -not [IO.Path]::IsPathRooted($AdbPath) -or
         [IO.Path]::GetFileName($AdbPath) -ne 'adb.exe' -or -not [IO.File]::Exists($AdbPath)) {
-        throw 'Provide -AdbPath with the absolute path to your existing Android platform-tools adb.exe.'
+        throw 'Complete the portable scrcpy installation or pass -AdbPath with your existing adb.exe.'
+    }
+    if ($Action -eq 'Mirror') {
+        if (-not $scrcpy) { throw 'Complete the portable scrcpy installation first.' }
+        $previous = $env:ADB
+        try {
+            $env:ADB = $AdbPath
+            $arguments = @('--no-audio','--pause-on-exit=if-error')
+            if (-not $Control) { $arguments += '--no-control' }
+            Start-Process -FilePath $scrcpy -ArgumentList $arguments -WorkingDirectory (Split-Path $scrcpy) | Out-Null
+        } finally { $env:ADB = $previous }
+        return
     }
     $devices = @(& $AdbPath devices)
     if ($LASTEXITCODE -ne 0) { throw 'ADB did not return a device list.' }

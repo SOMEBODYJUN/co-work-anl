@@ -24,6 +24,16 @@ try {
         $entry = Expand-NativePortable $pkg $archive $packageDirectory
         if ((Resolve-NativePackage $pkg.id $packageDirectory) -ne $entry) { throw "Reuse failed for $($pkg.id)" }
         $entries[$pkg.id] = $entry
+        if ($pkg.id -eq 'everything') {
+            $ini = Join-Path (Split-Path $entry) 'Everything.ini'
+            $text = [IO.File]::ReadAllText($ini)
+            if ($text -notmatch '(?m)^exclude_folders=D:\\K70 PRO\r?$' -or $text -notmatch '(?m)^app_data=0\r?$') {
+                throw 'Protected phone backup was not excluded before the first launch'
+            }
+            [IO.File]::AppendAllText($ini, "window_x=125`r`n")
+            [void](Resolve-NativePackage $pkg.id $packageDirectory)
+            if ([IO.File]::ReadAllText($ini) -notmatch 'window_x=125') { throw 'Existing native preferences were overwritten' }
+        }
         Write-Output "Verified extraction and reuse of $($pkg.id) $($pkg.version)"
     }
     $badFile = Join-Path $scratch 'damaged.zip'
@@ -35,7 +45,7 @@ try {
     if ((Resolve-NativePackage es $packageDirectory) -ne $entries.es) { throw 'Existing installation damaged' }
     if ($env:OS -eq 'Windows_NT') {
         $resolved = Install-NativePackages -PayloadDir $PayloadDir -PackagesDir $packageDirectory -Ids @($entries.Keys) -Offline
-        if ($resolved.Count -ne 10) { throw 'Expected ten installed portable tools.' }
+        if ($resolved.Count -ne $entries.Count) { throw 'Not all portable tools were installed.' }
         & $resolved.python -I -c 'import struct,sys,sqlite3,ssl; assert sys.version_info[:3]==(3,12,16) and struct.calcsize(chr(80))==8; print(sys.version)'
         if ($LASTEXITCODE -ne 0) { throw 'Python failed' }
         & $resolved.uv venv --offline --no-python-downloads --python $resolved.python (Join-Path $scratch 'my venv')
@@ -50,6 +60,23 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'rclone failed' }
         & $resolved.ripgrep -F 'synthetic damaged package' $badFile
         if ($LASTEXITCODE -ne 0) { throw 'ripgrep could not find the test line' }
+        & $resolved.scrcpy --version
+        if ($LASTEXITCODE -ne 0) { throw 'scrcpy portable dependencies failed' }
+        . (Join-Path $PSScriptRoot '..\..\scripts\lib\device_queries.ps1')
+        $hardware = Get-WorkstationHardware
+        if (-not $hardware.Time) { throw 'Hardware query did not produce a result' }
+        $network = Get-WorkstationNetwork
+        if (-not $network.Time) { throw 'Network query did not produce a result' }
+        $previewRoot = Join-Path $scratch '指定文件夹'
+        [void][IO.Directory]::CreateDirectory($previewRoot)
+        [IO.File]::WriteAllText((Join-Path $previewRoot 'a.txt'),'same contents')
+        [IO.File]::WriteAllText((Join-Path $previewRoot 'b.txt'),'same contents')
+        [IO.File]::WriteAllText((Join-Path $previewRoot 'c.txt'),'different')
+        $preview = Get-WorkstationDuplicates -Directory $previewRoot
+        if ($preview.ExaminedFiles -ne 3 -or @($preview.DuplicateGroups).Count -ne 1 -or @($preview.DuplicateGroups[0].Paths).Count -ne 2) {
+            throw 'Chosen-folder duplicate preview failed'
+        }
+        if ((Get-ChildItem -LiteralPath $previewRoot).Count -ne 3) { throw 'A preview changed files' }
     }
     if ($CheckPublishers) {
         foreach ($id in @('hermes','docker')) {

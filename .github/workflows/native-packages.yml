@@ -6,6 +6,8 @@ on:
       - .github/workflows/native-packages.yml
       - delivery/native-packages.json
       - scripts/lib/native.ps1
+      - scripts/lib/device_queries.ps1
+      - scripts/devices.ps1
       - tests/native/portable.ps1
 permissions:
   contents: read
@@ -20,6 +22,8 @@ jobs:
           sparse-checkout: |
             delivery/native-packages.json
             scripts/lib/native.ps1
+            scripts/lib/device_queries.ps1
+            scripts/devices.ps1
             tests/native/portable.ps1
           sparse-checkout-cone-mode: false
       - name: Extract pinned archives, test offline commands, verify vendor signatures

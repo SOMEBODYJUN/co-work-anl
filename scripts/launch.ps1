@@ -3,7 +3,7 @@
 param(
     [ValidateSet('harnesskit','status','handbook','monica','bookkeeping','trendradar','ocr','pygwalker',
         'art','pdf4qt','officecli','pandoc','colab','qlib','flow','notebook','notebooklm','drive',
-        'gopeed','localsend','syncclipboard','everything','obsidian','hermes','es','ripgrep','rclone')]
+        'gopeed','localsend','syncclipboard','scrcpy','everything','obsidian','hermes','es','ripgrep','rclone')]
     [string]$Id = 'harnesskit',
     [ValidateSet('open','stop','edit','refresh','history','pick','lab')]
     [string]$Action = 'open',
@@ -62,6 +62,9 @@ switch ($Id) {
     'harnesskit' {
         if (-not $paths.HarnessKit) { throw '请用 pp.cmd -Id status 核对 HarnessKit 装配情况。' }
         Start-Process -FilePath $paths.HarnessKit -WorkingDirectory (Split-Path $paths.HarnessKit)
+    }
+    'scrcpy' {
+        & (Join-Path $paths.Root 'scripts\devices.ps1') -Action Mirror -PackagesDir $paths.Packages
     }
     'hermes' { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList $entry.path }
     { $_ -in @('es','ripgrep','rclone') } {

@@ -152,6 +152,14 @@ function Expand-NativePortable {
         [IO.File]::Delete((Join-Path $stage $localArchive))
         $entry = Join-Path $stage $Package.entry
         if (-not (Test-NativeFile $entry 0 $Package.entrySha256)) { throw "Invalid installed executable: $entry" }
+        if ($Package.id -eq 'everything') {
+            # Apply the publisher's native exclusion before the first index is built.
+            # This branch only creates a new portable instance, never edits an existing one.
+            $settings = Join-Path (Split-Path $entry) 'Everything.ini'
+            if ([IO.File]::Exists($settings)) { throw 'Unexpected bundled Everything user configuration.' }
+            $initial = "[Everything]`r`napp_data=0`r`nexclude_list_enabled=1`r`nexclude_folders=D:\K70 PRO`r`n"
+            [IO.File]::WriteAllText($settings, $initial, (New-Object Text.UTF8Encoding($true)))
+        }
         [IO.File]::WriteAllText((Join-Path $stage '.personal-proxy.sha256'), $Package.sha256)
         [IO.Directory]::Move($stage,$root)
         return Join-Path $root $Package.entry

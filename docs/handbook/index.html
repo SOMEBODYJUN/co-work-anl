@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Personal Handbook</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">Personal Handbook</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#从你想做的事开始" id="toc-从你想做的事开始">从你想做的事开始</a></li>
+<li><a href="#常用位置" id="toc-常用位置">常用位置</a></li>
+<li><a href="#我不想找快捷方式" id="toc-我不想找快捷方式">我不想找快捷方式</a></li>
+<li><a href="#数据在哪里" id="toc-数据在哪里">数据在哪里</a></li>
+<li><a href="#出错先看哪一项" id="toc-出错先看哪一项">出错先看哪一项</a></li>
+</ul>
+</nav>
+<h2 id="从你想做的事开始">从你想做的事开始</h2>
+<p>你可以直接打开下载器、账本、个人档案、公式识别和剪辑界面，也可以让
+Hermes 使用真实工具帮忙，或在 Antigravity
+中选择完整专业方法完成工程与研究。</p>
+<p><strong>第一次使用，先看<a href="install.html">安装与本机接续</a>。</strong>
+已经装好则打开开始菜单的「Personal Proxy」，选择具体应用，或打开
+HarnessKit 的原生扩展页。普通应用不需要先启动 Antigravity。</p>
+<table>
+<thead>
+<tr>
+<th>我想做什么</th>
+<th>入口</th>
+<th>具体操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>下载文件、暂停恢复</td>
+<td>Gopeed</td>
+<td><a href="devices.html">日常电脑与手机</a></td>
+</tr>
+<tr>
+<td>电脑手机传文件、复制粘贴</td>
+<td>LocalSend、SyncClipboard</td>
+<td><a href="devices.html">配对和原生设置</a></td>
+</tr>
+<tr>
+<td>查看和操作自己的 Android 手机</td>
+<td>scrcpy</td>
+<td><a href="devices.html#看手机屏幕检查电脑状态">原生投屏与已有
+SDK</a></td>
+</tr>
+<tr>
+<td>检查电池、磁盘、网络与重复文件</td>
+<td>Windows 原生诊断</td>
+<td><a href="devices.html#看手机屏幕检查电脑状态">只读查询和指定文件夹预览</a></td>
+</tr>
+<tr>
+<td>查文件名、找正文中的字</td>
+<td>Everything、ES、ripgrep</td>
+<td><a href="devices.html">限定目录搜索</a></td>
+</tr>
+<tr>
+<td>让贾维斯处理电脑与生活事务</td>
+<td>Hermes</td>
+<td><a href="devices.html">模型授权、工具和微信入口</a></td>
+</tr>
+<tr>
+<td>管联系人、关系和生活记录</td>
+<td>Monica</td>
+<td><a href="life.html">档案与生活</a></td>
+</tr>
+<tr>
+<td>核对账单、看收支</td>
+<td>Bookkeeping、AutoAccounting</td>
+<td><a href="life.html">预览、去重与报表</a></td>
+</tr>
+<tr>
+<td>阅读自己选的新闻与 RSS</td>
+<td>TrendRadar + RSSHub</td>
+<td><a href="life.html">订阅、日报和历史</a></td>
+</tr>
+<tr>
+<td>整理有权使用的微信文章</td>
+<td>原生分享、Readability、笔记</td>
+<td><a href="life.html">信息消化与健康资料</a></td>
+</tr>
+<tr>
+<td>对照教材论文、整理理解</td>
+<td>Gemini Notebook/NotebookLM、Obsidian</td>
+<td><a href="learning.html">阅读与笔记</a></td>
+</tr>
+<tr>
+<td>做实验、看数据、验证结果</td>
+<td>Colab、DuckDB、PyGWalker、按需 Qlib</td>
+<td><a href="learning.html">学习与科研</a></td>
+</tr>
+<tr>
+<td>图片或 PDF 公式变为 LaTeX</td>
+<td>Texo 原生识别界面</td>
+<td><a href="learning.html">公式识别与复核</a></td>
+</tr>
+<tr>
+<td>写文档、转换格式、编辑 PDF</td>
+<td>OfficeCLI、Pandoc、PDF4QT</td>
+<td><a href="learning.html">文档和可编辑样例</a></td>
+</tr>
+<tr>
+<td>用 Flow 权益创作并剪成片</td>
+<td>Flow + Shotcut</td>
+<td><a href="art.html">艺术工作站</a></td>
+</tr>
+<tr>
+<td>找方法、选择专业能力</td>
+<td>HarnessKit、Skill Dock、原生斜杠</td>
+<td><a href="professional.html">专业能力与私人 Skill</a></td>
+</tr>
+<tr>
+<td>接着做完讲义，核对资料和商品</td>
+<td>原版专业方法、资料工作流</td>
+<td><a href="methods-evidence.html">可重做的实际任务</a></td>
+</tr>
+<tr>
+<td>把适合的任务交给云端继续</td>
+<td>Gemini Task、Drive 专用交接区</td>
+<td><a href="cloud.html">云本协作</a></td>
+</tr>
+<tr>
+<td>看真实套餐、配额和费用</td>
+<td>Google、Flow、Colab 原生控制台</td>
+<td><a href="cloud.html">权益和资源</a></td>
+</tr>
+<tr>
+<td>按一天生活熟悉所有入口</td>
+<td>从早晨到晚上</td>
+<td><a href="day.html">一天的使用导览</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="常用位置">常用位置</h2>
+<p><strong>开始菜单 → Personal Proxy</strong>
+直接打开具体应用、工作站和手册。<strong>HarnessKit → 扩展</strong>
+全局找工具、看类型与来源，打开应用或查看专业能力；原有 Kits
+按真实支持的类型组成组合。<strong>Antigravity → Skill Dock /
+原生斜杠</strong>
+为当前任务搜索、预览、选择方法；桌面应用不需要拖入对话。</p>
+<p>Hermes 是本地管家，Antigravity 做专业工程，Google 的个人云端 Agent
+负责账户实际支持、适合云端继续的任务。在线工具的地区、套餐、登录和权限以本人账户为准。</p>
+<h2 id="我不想找快捷方式">我不想找快捷方式</h2>
+<p>默认安装目录
+<code>D:\AIOS\PersonalProxy</code>。在这个目录的终端调用：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id status</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id gopeed</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id bookkeeping</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id ocr</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id pygwalker <span class="op">-</span>Action pick</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id art</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id trendradar <span class="op">-</span>Action edit</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id handbook</span></code></pre></div>
+<p>OCR、交互数据等服务由统一入口管理自己启动的进程。重复打开复用服务，停止只针对本工作站管理的实例。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id ocr <span class="op">-</span>Action stop</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id pygwalker <span class="op">-</span>Action stop</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id bookkeeping <span class="op">-</span>Action stop</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id monica <span class="op">-</span>Action stop</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\pp<span class="op">.</span><span class="fu">cmd</span> <span class="op">-</span>Id trendradar <span class="op">-</span>Action stop</span></code></pre></div>
+<p>Shotcut
+保存后正常关闭。停止艺术工作站只请求原生应用正常退出；未保存作品应在编辑器处理，不能为了结束服务强杀作品。浏览器在线页面使用自己的窗口关闭。</p>
+<h2 id="数据在哪里">数据在哪里</h2>
+<table>
+<thead>
+<tr>
+<th>默认位置</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D:\AIOS\PersonalProxy</code></td>
+<td>工作站入口、适配器、当前发行配置和手册</td>
+</tr>
+<tr>
+<td><code>D:\AIOS\packages</code></td>
+<td>校验过的发行资源及官方接续下载</td>
+</tr>
+<tr>
+<td><code>D:\Tools\packages</code></td>
+<td>隔离 Python/Node、便携程序和模块环境</td>
+</tr>
+<tr>
+<td><code>D:\AIOS\Skills</code></td>
+<td>完整上游方法、原生发现索引</td>
+</tr>
+<tr>
+<td><code>D:\Personal\Study</code></td>
+<td>新建学习样例、Notebook 和数据产物；原有 Vault 不迁移</td>
+</tr>
+<tr>
+<td><code>D:\Personal\Projects\Art</code></td>
+<td>素材、分镜、Shotcut 工程和导出</td>
+</tr>
+<tr>
+<td><code>D:\Personal\Life</code></td>
+<td>账本、信息资料及服务配置；Monica 数据库另在 Docker 持久卷</td>
+</tr>
+<tr>
+<td><code>D:\Personal\Inbox\CloudExchange</code></td>
+<td>明确选定的小型交接、摘要和成果链接</td>
+</tr>
+<tr>
+<td><code>%LOCALAPPDATA%\PersonalProxy</code></td>
+<td>本次装配状态、启动注册、同步状态</td>
+</tr>
+</tbody>
+</table>
+<p>实际自定义路径以 <code>install.json</code> 的 <code>paths</code>
+为准。安装器不覆盖原有私人
+Vault、私人学习方法、研究环境和其他研究分支。现有桌宠独立运行，不属于本套件。</p>
+<h2 id="出错先看哪一项">出错先看哪一项</h2>
+<p><code>pp.cmd -Id status</code>
+显示分项装配结果。一个模块仍需本人登录或本机系统能力，其他原生工具仍可使用。先看该项的真实提示、原生状态及对应手册，再重试同一装配入口；正确资源会复用。</p>
+<p>普通资源随发行提供。Hermes、Docker 和缺失的 Obsidian
+走固定版本、来源、校验及接续的官方安装路径。本人模型授权、Google
+登录、手机配对、Docker 首次条款和 Windows
+系统功能在本机完成。豆包按统一入口操作，不需要重新搜索、重新设计或另找下载站。</p>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>

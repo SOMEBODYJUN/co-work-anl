@@ -92,4 +92,4 @@ Preview 可能读取有变化的小文件核对内容，不改两端文件或同
 
 ## 验证与维护
 
-[脚本](../../stations/cloud/sync.py)使用 Rclone 原生单文件传输、校验和历史目录。普通 [bisync](https://rclone.org/bisync/) 会传播删除，故由本机保存上次一致的摘要，逐项决定方向。真实 Rclone 1.76.1 Linux 校验官方 SHA256SUMS 后，使用隔离中文路径和合成数据验证双向新增、同大小修改、冲突合并、删除不传播、敏感项排除、重复触发和中断恢复。可设置环境变量 `PP_TEST_RCLONE` 为固定版绝对路径，运行 `python -I -X utf8 tests/cloud/test_exchange.py`。[Windows 验证](../../.github/workflows/cloud.yml) 检查发行文件、PowerShell 和实际任务注册。个人浏览器授权、Drive 真实回传、设备登录补跑和各产品余额需本人环境核验。
+[脚本](../../stations/cloud/sync.py)使用 Rclone 原生单文件传输、校验和历史目录。普通 [bisync](https://rclone.org/bisync/) 会传播删除，故由本机保存上次一致的摘要，逐项决定方向。真实 Rclone 1.76.1 Linux 校验官方 SHA256SUMS 后，使用隔离中文路径和合成数据验证双向新增、同大小修改、冲突合并、删除不传播、敏感项排除、重复触发和中断恢复。可设置环境变量 `PP_TEST_RCLONE` 为固定版绝对路径，运行 `python -I -X utf8 tests/cloud/test_exchange.py`。[Windows 验证](https://github.com/SOMEBODYJUN/co-work-anl/blob/work/ai-workstation/.github/workflows/cloud.yml) 检查发行文件、PowerShell 和实际任务注册。个人浏览器授权、Drive 真实回传、设备登录补跑和各产品余额需本人环境核验。

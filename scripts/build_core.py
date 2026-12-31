@@ -21,6 +21,7 @@ INDEX = 'delivery/core-files.json'
 REQUIRED = """
 bootstrap_local.ps1 pp.cmd
 scripts/deploy.py scripts/launch.ps1 scripts/lib/runtime.ps1 scripts/lib/native.ps1
+scripts/lib/device_queries.ps1 scripts/workflows/bootstrap_review.py
 scripts/professional.py scripts/devices.ps1 native/install-dock.ps1 native/install-webview.ps1
 delivery/art.json delivery/learning.json delivery/stations.json delivery/professional.json
 delivery/native-ui.json delivery/native-packages.json delivery/hermes-windows-autoupdate.json
@@ -37,9 +38,11 @@ stations/learning/report.docx stations/learning/report.md
 stations/ocr/texo.py stations/ocr/recognize.cjs stations/ocr/document_ai.py stations/ocr/BUILD.md
 stations/ocr/texo-local.patch
 docs/handbook/install.md
+docs/handbook/method-example.docx
 """.split()
 EXTRAS = (
-    'stations/learning/report.pdf', 'docs/handbook/*.md', 'docs/handbook/*.html', 'docs/handbook/*.pdf',
+    'stations/learning/report.pdf', 'stations/learning/proof/*.png',
+    'docs/handbook/*.md', 'docs/handbook/*.html', 'docs/handbook/*.pdf',
     'docs/handbook/*.css', 'docs/handbook/images/*', 'delivery/licenses/*.txt',
     'stations/learning/methods/**/*', 'stations/learning/licenses/*',
     'stations/learning/figure/**/*', 'stations/learning/vault/*', 'stations/ocr/examples/*',

@@ -116,25 +116,16 @@ function Get-AppVersion([string]$File, [string]$Fallback) {
 function Set-MenuLink([string]$Title, [string]$Target, [string]$Parameters='', [string]$Icon='') {
     $file = Join-Path $menu "$Title.lnk"
     $marked = 'Personal Proxy v3.3 | ' + $Title
-    $link = $wsh.CreateShortcut($file)
-    if ([IO.File]::Exists($file) -and $link.Description -ne $marked) {
-        throw "保留同名个人快捷方式 $file"
-    }
     if (-not [IO.File]::Exists($Target) -and -not [IO.Directory]::Exists($Target)) { throw "快捷方式目标不存在 $Target" }
-    $link.TargetPath = $Target
-    $link.Arguments = $Parameters
-    $link.WorkingDirectory = Split-Path -Parent $Target
-    $link.Description = $marked
-    if ($Icon) { $link.IconLocation = "$Icon,0" }
-    $link.Save()
+    [PersonalProxy.WindowsLink]::Save($file, $Target, $Parameters, $marked, $Icon)
 }
 function Install-Menu {
     [void][IO.Directory]::CreateDirectory($menu)
-    $wsh = New-Object -ComObject WScript.Shell
+    Initialize-UnicodeShellLink
     $issues = New-Object Collections.Generic.List[string]
     $links = [ordered]@{
         harnesskit='HarnessKit 个人工作站'; gopeed='Gopeed 下载'; localsend='LocalSend 文件传输'
-        syncclipboard='SyncClipboard 剪贴板'; everything='Everything 文件搜索'; obsidian='Obsidian 笔记'
+        scrcpy='scrcpy 手机投屏'; syncclipboard='SyncClipboard 剪贴板'; everything='Everything 文件搜索'; obsidian='Obsidian 笔记'
         hermes='Hermes 日常助手'; bookkeeping='Bookkeeping 账本'; monica='Monica 个人档案'
         trendradar='TrendRadar 今日阅读'; ocr='Texo 公式识别'; pygwalker='PyGWalker 数据探索'
         art='Shotcut 影视剪辑'; pdf4qt='PDF4QT 编辑器'; flow='Google Flow 创作'
@@ -152,20 +143,21 @@ function Install-Menu {
                 Set-MenuLink $title $paths.HarnessKit
             } elseif ($id -eq 'hermes' -and $entry) {
                 Set-MenuLink $title (Join-Path $env:SystemRoot 'explorer.exe') (ConvertTo-NativeArgument $entry.path)
-            } elseif ($entry -and $entry.path -ne $launcher) {
+            } elseif ($entry -and $entry.path -ne $launcher -and $id -ne 'scrcpy') {
                 Set-MenuLink $title $entry.path
             } elseif ($entry -or $id -in @('flow','notebook','notebooklm')) {
                 $cmd = '-NoProfile -ExecutionPolicy Bypass -File ' + (ConvertTo-NativeArgument $launcher) + " -Id $id -Action open"
                 $icon = if ($id -eq 'pdf4qt') { Join-Path $PackagesDir 'learning-33\pdf4qt\Pdf4QtEditor.exe' }
-                    elseif ($id -eq 'art') { $paths.Shotcut } else { $paths.HarnessKit }
+                    elseif ($id -eq 'art') { $paths.Shotcut }
+                    elseif ($id -eq 'scrcpy') { $entry.path } else { $paths.HarnessKit }
                 Set-MenuLink $title $nativeShell $cmd $icon
             } else {
                 $file = Join-Path $menu "$title.lnk"
-                if ([IO.File]::Exists($file) -and $wsh.CreateShortcut($file).Description -eq "Personal Proxy v3.3 | $title") {
+                if ([IO.File]::Exists($file) -and [PersonalProxy.WindowsLink]::Read($file).Description -eq "Personal Proxy v3.3 | $title") {
                     [IO.File]::Delete($file)
                 }
             }
-        } catch { $issues.Add($_.Exception.Message) }
+        } catch { $issues.Add($title + ' – ' + $_.Exception.Message) }
     }
     if ($issues.Count) { throw ($issues -join ' / ') }
 }
@@ -198,7 +190,7 @@ try {
     $lifeArgs = @('--life', $life, '--packages', $PackagesDir, '--payloads', $PayloadDir)
     $station = Join-Path $InstallRoot 'stations\monica\station.py'
     $bookArgs = @($deploy, 'bookkeeping') + $lifeArgs
-    foreach ($name in @('gopeed','localsend','syncclipboard','everything','es','ripgrep','rclone')) {
+    foreach ($name in @('gopeed','localsend','syncclipboard','everything','es','ripgrep','rclone','scrcpy')) {
         Step $name {
             $installed = Install-NativePackages -PayloadDir $PayloadDir -PackagesDir $PackagesDir -Ids @($name) -Offline
             $file = $installed[$name]
@@ -280,7 +272,9 @@ try {
         Run-Python @((Join-Path $InstallRoot 'stations\art\art.py'),'install','--assets',$PayloadDir,
             '--packages',$PackagesDir,'--projects',$projects)
         $version = ($art | Where-Object { $_.id -eq 'shotcut' }).version
-        $paths.Shotcut = Join-Path $PackagesDir "Art\Shotcut-$version\shotcut.exe"
+        $binary = Run-Python @((Join-Path $InstallRoot 'stations\art\art.py'),'location','--packages',$PackagesDir)
+        if (-not [IO.File]::Exists($binary)) { throw '未找到 Shotcut 便携运行目录。' }
+        $paths.Shotcut = $binary
         Register-Station 'art' $version
     }
     Step 'Drive 交接' {

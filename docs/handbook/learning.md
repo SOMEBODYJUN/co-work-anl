@@ -204,4 +204,4 @@ if (Test-Path -LiteralPath $report) { throw '请先选择新文件名' }
 
 [发行清单](../../delivery/learning.json)固定了来源、版本、长度、摘要与逐个 wheel 的来源。GitHub 发行摘要用于完整性核对。Windows 数字签名验证另用于实际下载的 Obsidian 安装器。学习应用和环境在 `D:\Tools\packages\learning-33`，样例副本与自己保存的结果在 `D:\Personal\Study`。使用 Windows x64 的独立 Python 3.12，避免把依赖装进私人 3.13、讲义环境或其他项目。常规数据环境 59 个 wheel，Qlib 独立环境 187 个，WSL Colab CLI 71 个。后三者都无需现场从 PyPI 求解。
 
-升级前保留输出与方法配置，核对新旧清单。在独立路径验证后再切换。更新 PyGWalker 时检查离线页面是否重新加载远端内容，检查拖拽、筛选、图表和 DuckDB 对账。更新 Texo 时重复三张图片和 PDF 的选页、拖框、复制与保存，见[构建说明](../../stations/ocr/BUILD.md)。[发行测试](../../.github/workflows/learning.yml)使用仓库发行文件，当前运行结果以该提交的 Actions 日志为准。Obsidian 原生窗口、私人库、在线授权和费用只能在实际使用环境中确认。
+升级前保留输出与方法配置，核对新旧清单。在独立路径验证后再切换。更新 PyGWalker 时检查离线页面是否重新加载远端内容，检查拖拽、筛选、图表和 DuckDB 对账。更新 Texo 时重复三张图片和 PDF 的选页、拖框、复制与保存，见[构建说明](../../stations/ocr/BUILD.md)。[发行测试](https://github.com/SOMEBODYJUN/co-work-anl/blob/work/ai-workstation/.github/workflows/learning.yml)使用仓库发行文件，当前运行结果以该提交的 Actions 日志为准。Obsidian 原生窗口、私人库、在线授权和费用只能在实际使用环境中确认。

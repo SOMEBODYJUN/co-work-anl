@@ -41,10 +41,14 @@ jobs:
             /docs/handbook/
             /stations/
             /tests/assembly/
+      # A committed SHA-256 of the uploaded Start ZIP selects acceptance
+      # against those exact GitHub assets, without building either archive.
       - uses: actions/setup-python@v6
+        if: hashFiles('tests/assembly/starter.sha256') == ''
         with:
           python-version: '3.12'
       - name: Package a clean release and verify safe upgrades
+        if: hashFiles('tests/assembly/starter.sha256') == ''
         shell: powershell
         run: |
           python -I -B -X utf8 tests/assembly/test_core.py
@@ -58,18 +62,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $dir = Join-Path $env:RUNNER_TEMP 'assets'
-          $catalog = Get-Content "$env:RUNNER_TEMP/Starter/distribution.json" -Raw | ConvertFrom-Json
-          foreach ($item in $catalog.files) {
-            if ($item.file -eq $catalog.core) { continue }
-            $path = Join-Path $dir $item.file
+          function Get-VerifiedFile([string]$Name, [string]$Digest, [string]$Directory) {
+            if ($Name -notmatch '^[A-Za-z0-9][A-Za-z0-9_.+\-]{0,150}$' -or $Digest -notmatch '^[a-f0-9]{64}$') {
+              throw 'Invalid release entry'
+            }
+            $path = Join-Path $Directory $Name
             for ($i = 1; $i -le 5; $i++) {
-              gh release download $catalog.tag --pattern $item.file --dir $dir --clobber
-              if ($LASTEXITCODE -eq 0 -and (Get-FileHash -LiteralPath $path).Hash -eq $item.sha256) { break }
-              if ($i -eq 5) { throw "Missing or mismatched release file $($item.file)" }
+              gh release download personal-proxy-v3.3.0 --pattern $Name --dir $Directory --clobber
+              if ($LASTEXITCODE -eq 0 -and (Get-FileHash -LiteralPath $path).Hash -eq $Digest) { break }
+              if ($i -eq 5) { throw "Missing or mismatched release file $Name" }
               Start-Sleep 15
             }
-            Write-Host "Verified $($item.file)"
+            Write-Host "Verified $Name $Digest"
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'assets'
+          $starter = Join-Path $env:RUNNER_TEMP 'Starter'
+          $pin = 'tests/assembly/starter.sha256'
+          $candidate = Test-Path -LiteralPath $pin -PathType Leaf
+          if ($candidate) {
+            $name = 'PersonalProxy-3.3.0-Start.zip'
+            Get-VerifiedFile $name (Get-Content $pin -Raw).Trim() $env:RUNNER_TEMP
+            [void][IO.Directory]::CreateDirectory($dir)
+            [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $env:RUNNER_TEMP $name), $starter)
+            Write-Host 'Testing the uploaded Starter and core. No source build.'
+          }
+          $catalog = Get-Content "$starter/distribution.json" -Raw | ConvertFrom-Json
+          if ($catalog.core -ne 'PersonalProxy-3.3.0-core.zip' -or $catalog.files.file -notcontains $catalog.core) {
+            throw 'Missing core ZIP in release'
+          }
+          foreach ($item in $catalog.files) {
+            if (-not $candidate -and $item.file -eq $catalog.core) { continue }
+            Get-VerifiedFile $item.file $item.sha256 $dir
           }
       - name: Assemble with Windows PowerShell 5.1 and exercise the installed copy
         shell: powershell

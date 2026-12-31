@@ -65,6 +65,8 @@ $baseline = [Environment]::GetEnvironmentVariable('PATH','User')
 & $hostShell @flags $starter @roots
 Test-Exit 'Starter'
 if (Get-ChildItem $assets -Directory -Filter '.assembly-*') { throw 'Source staging directory retained' }
+# Prove first-run, recovery and all launchers are independent of the source.
+[IO.Directory]::Delete((Split-Path $starter), $true)
 $state = Read-Local $installed
 if ($state.phase -ne 'complete' -or $state.paths.Root -ne $root -or $state.paths.Payloads -ne $assets) { throw 'Wrong roots' }
 if (-not [IO.File]::Exists($state.paths.HarnessKit) -or -not $state.paths.WebView2) { throw 'Missing desktop' }
@@ -88,7 +90,7 @@ Test-Exit 'Resume from installed copy'
 $state = Read-Local $installed
 if ($state.phase -ne 'complete' -or $state.paths.Root -ne $root -or $state.paths.Python -ne $python) { throw 'Resume changed runtime' }
 $inv = Read-Local $inventory
-foreach ($id in @('gopeed','syncclipboard','localsend','es','ripgrep','everything','rclone','bookkeeping','ocr','pygwalker',
+foreach ($id in @('gopeed','syncclipboard','localsend','es','ripgrep','everything','rclone','scrcpy','bookkeeping','ocr','pygwalker',
     'officecli','pdf4qt','pandoc','art')) {
     if (-not [IO.File]::Exists($inv.$id.path) -or -not $inv.$id.version) { throw "Not registered $id" }
 }
@@ -98,11 +100,37 @@ if ($methods.keep -ne '个人配置' -or $methods.inherits.Count -ne 2 -or $meth
 if ((Get-FileHash -LiteralPath $original).Hash -ne $hash) { throw 'Private method changed' }
 if ((Read-Local (Join-Path $config 'mcp_config.json')).keep -ne 73) { throw 'Overwrote user-defined MCP' }
 if ((Read-Local (Join-Path $state.paths.SkillDock 'mcp_config.json')).mcpServers.dock.command -ne $state.paths.Node) { throw 'Wrong Node host' }
-$wsh = New-Object -ComObject WScript.Shell
-$shortcut = $wsh.CreateShortcut((Join-Path $menu 'HarnessKit 个人工作站.lnk'))
-if ($shortcut.TargetPath -ne $state.paths.HarnessKit) { throw 'Broken desktop shortcut' }
-$shortcut = $wsh.CreateShortcut((Join-Path $menu 'Texo 公式识别.lnk'))
-if ($shortcut.TargetPath -ne $hostShell -or -not $shortcut.Arguments.Contains($root)) { throw 'Broken Texo shortcut' }
+. (Join-Path $root 'scripts\lib\runtime.ps1')
+Initialize-UnicodeShellLink
+$launch = Join-Path $root 'scripts\launch.ps1'
+$checks = @(
+    @('HarnessKit 个人工作站',$state.paths.HarnessKit,''),
+    @('Gopeed 下载',$inv.gopeed.path,''),
+    @('scrcpy 手机投屏',$hostShell,'scrcpy'),
+    @('Texo 公式识别',$hostShell,'ocr'),
+    @('Bookkeeping 账本',$hostShell,'bookkeeping'),
+    @('PyGWalker 数据探索',$hostShell,'pygwalker'),
+    @('Shotcut 影视剪辑',$hostShell,'art'),
+    @('中文使用手册',(Join-Path $root 'docs\handbook\index.html'),'')
+)
+foreach ($row in $checks) {
+    $title, $target, $verb = $row
+    $filename = Join-Path $menu "$title.lnk"
+    if (-not [IO.File]::Exists($filename)) { throw "Missing .lnk file $title" }
+    $shortcut = [PersonalProxy.WindowsLink]::Read($filename)
+    $expected = if ($verb) { '-NoProfile -ExecutionPolicy Bypass -File "' + $launch + '" -Id ' + $verb + ' -Action open' } else { '' }
+    if ($shortcut.TargetPath -ne $target -or $shortcut.Arguments -cne $expected -or
+        $shortcut.Description -cne "Personal Proxy v3.3 | $title" -or $shortcut.WorkingDirectory -ne (Split-Path $target)) {
+        throw "Broken Unicode shortcut $title"
+    }
+    if ($verb -eq 'art' -and ($shortcut.IconLocation -ne $state.paths.Shotcut -or -not [IO.File]::Exists($shortcut.IconLocation))) {
+        throw 'Shotcut portable runtime was not resolved from the installed release'
+    }
+}
+Write-Host 'Unicode Windows .lnk round trip verified for native apps, stations, handbook and phone.'
+$mirrorVersion = & $inv.scrcpy.path --version
+Test-Exit 'scrcpy version'
+if (($mirrorVersion | Out-String) -notmatch 'scrcpy 5\.2') { throw 'scrcpy version mismatch' }
 if ($baseline -ne [Environment]::GetEnvironmentVariable('PATH','User')) { throw 'Changed user PATH' }
 foreach ($id in @('officecli','pandoc')) {
     $help = & $hostShell @flags (Join-Path $root 'scripts\launch.ps1') -Id $id -Action open

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>生活、账本和今日阅读</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">生活、账本和今日阅读</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#我先打开哪个入口" id="toc-我先打开哪个入口">我先打开哪个入口</a></li>
+<li><a href="#我想记下一个人一件事或一次维修" id="toc-我想记下一个人一件事或一次维修">我想记下一个人、一件事或一次维修</a></li>
+<li><a href="#我想记午饭核账并整理手机账单" id="toc-我想记午饭核账并整理手机账单">我想记午饭、核账并整理手机账单</a></li>
+<li><a href="#我想自己选信息源查刚读过的文章" id="toc-我想自己选信息源查刚读过的文章">我想自己选信息源，查刚读过的文章</a></li>
+<li><a href="#我在微信里看到了一篇文章或一段视频" id="toc-我在微信里看到了一篇文章或一段视频">我在微信里看到了一篇文章或一段视频</a></li>
+<li><a href="#我想看手环趋势" id="toc-我想看手环趋势">我想看手环趋势</a></li>
+<li><a href="#出门购物办事和照顾家人" id="toc-出门购物办事和照顾家人">出门、购物、办事和照顾家人</a></li>
+<li><a href="#维护与核验" id="toc-维护与核验">维护与核验</a></li>
+</ul>
+</nav>
+<h2 id="我先打开哪个入口">我先打开哪个入口</h2>
+<p>装配后，在工作站目录的 Windows 宿主 PowerShell
+运行下表命令，也可以点击管理入口里对应的原生应用。三者都可脱离 AI
+使用。</p>
+<table>
+<thead>
+<tr>
+<th>今天要做的事</th>
+<th>直接进入</th>
+<th>用完以后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>见了谁，聊了什么，下次什么时候联系</td>
+<td><code>.\scripts\launch.ps1 -Id monica -Action open</code></td>
+<td><code>.\scripts\launch.ps1 -Id monica -Action stop</code></td>
+</tr>
+<tr>
+<td>新增一笔消费，查分类和总览</td>
+<td><code>.\scripts\launch.ps1 -Id bookkeeping -Action open</code></td>
+<td><code>.\scripts\launch.ps1 -Id bookkeeping -Action stop</code></td>
+</tr>
+<tr>
+<td>读最近报告，首次打开时采集</td>
+<td><code>.\scripts\launch.ps1 -Id trendradar -Action open</code></td>
+<td>采集结束自动停止 RSSHub。在宿主断开 MCP 释放查询进程</td>
+</tr>
+</tbody>
+</table>
+<p>关闭浏览器标签页不会停止 Monica
+或账本。账本是本地单用户程序，只在可信的个人会话打开。Monica
+和信息采集需要 Docker Desktop 的 Linux 容器及 Compose
+v2。首次启动可能等几分钟，授权条款由本人处理。已有报告可以离线阅读。不会强行关闭其他服务或
+WSL。</p>
+<p>下面的账单、订阅和材料处理例子共用这段本机路径，使用统一装配发现的
+Python 3.12 与
+Node.js。自定义安装时沿用装配选择的三个路径，勿把含私人材料的输出上传到共享记录。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span> <span class="op">.</span>\scripts\lib\native<span class="op">.</span><span class="fu">ps1</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">$pkg</span> <span class="op">=</span> <span class="st">&#39;D:\Tools\packages&#39;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">$life</span> <span class="op">=</span> <span class="st">&#39;D:\Personal\Life&#39;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">$payloads</span> <span class="op">=</span> <span class="st">&#39;D:\AIOS\packages&#39;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">$py</span> <span class="op">=</span> Resolve-NativePackage <span class="op">-</span>Id python <span class="op">-</span>PackagesDir <span class="va">$pkg</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">$node</span> <span class="op">=</span> Resolve-NativePackage <span class="op">-</span>Id node <span class="op">-</span>PackagesDir <span class="va">$pkg</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="va">$station</span> <span class="op">=</span> <span class="st">&#39;.\stations\monica\station.py&#39;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="va">$roots</span> <span class="op">=</span> <span class="op">@(</span><span class="st">&#39;--life&#39;</span><span class="op">,</span> <span class="va">$life</span><span class="op">,</span> <span class="st">&#39;--packages&#39;</span><span class="op">,</span> <span class="va">$pkg</span><span class="op">,</span> <span class="st">&#39;--payloads&#39;</span><span class="op">,</span> <span class="va">$payloads</span><span class="op">)</span></span></code></pre></div>
+<h2 id="我想记下一个人一件事或一次维修">我想记下一个人、一件事或一次维修</h2>
+<p><a href="https://github.com/monicahq/monica/tree/32028ce3ce79cef38df5d27a297e5b20680f0065">Monica
+4.1.2</a> 是原版网页。首次从<a href="http://127.0.0.1:18065/register?lang=zh">本机注册页</a>
+选择简体中文，创建首个本地账户，此后注册入口关闭。下次走<a href="http://127.0.0.1:18065/login">本机登录</a>。没有配置外发邮件，勿依赖邮箱重置密码。回环
+HTTP 采用上游 local 模式并关闭调试，避免生产模式强制跳向
+HTTPS。仅供本机使用，不进行端口转发。</p>
+<ol type="1">
+<li>进入<a href="http://127.0.0.1:18065/people">联系人</a>，点「添加某人」。录入姓名，保存后在「便签，提醒…」里写下“周五约了返修，工单尾号
+0321”。用活动和生活事件记录经过，标签区分同学和售后。个人化设置中可以管理联系字段类型。</li>
+<li>设备或订阅的说明写在本人档案或真实服务联系人下，记录型号、保修日期、权益到期日和官方查询入口。原始发票保存在本机，只关联最少信息。实际保修、会员余额和续费状态以原平台为准。</li>
+<li>重新打开后按姓名或标签找到原记录。可让已授权的 Hermes
+只读页面并提取下次联系事项。程序查询由本人在 <a href="http://127.0.0.1:18065/settings/api">API 设置</a>
+创建个人访问令牌。原生 Bearer API 有
+<code>GET /api/contacts?query=...</code> 和
+<code>GET /api/contacts/{id}/notes</code>。令牌可能有写权限，只交给已授权的本地凭据管理器，用完在原页撤销。这个版本不注册
+Monica MCP。</li>
+</ol>
+<p><strong>备份须同时保留三处。</strong> MariaDB 10.11.20 的
+<code>pp33-monica_database</code> 和附件及 OAuth 文件所在的
+<code>pp33-monica_storage</code> 都在 Docker
+数据盘中。应用密钥和数据库凭据在
+<code>%LOCALAPPDATA%\PersonalProxy\Monica\instance.json</code>。先停站，再用
+Docker Desktop
+卷管理做独立加密备份，配合保管对应密钥，勿共享卷、密钥、容器环境或日志。已有卷却找不到密钥时，恢复配套密钥，切勿用空库或新密钥覆盖。</p>
+<h2 id="我想记午饭核账并整理手机账单">我想记午饭、核账并整理手机账单</h2>
+<p><a href="https://github.com/bingchuH/Bookkeeping/tree/138d0f138e59f0069bddb6ca51ea6dacb7019bfb">Bookkeeping
+原版</a> 的<a href="http://127.0.0.1:18066/">本机看板</a>
+提供快速记账、账单、账户、待确认、规则和收支图。首次「快速记账」选支出、餐饮、早午晚餐，输入
+16.50，展开填商家，保存并按提示建账户。打开「账单」查商家，再回「总览」按时间筛选。校准期末余额用原版余额修正，自己的两个账户间移动资金用转账。</p>
+<p>账本和分类在 <code>$life\Bookkeeping\bookkeeping.db</code> 与同目录
+<code>config.yaml</code>，停止看板后一起备份。完整原版
+Skill、CLI、静态界面和依赖在
+<code>$pkg\Bookkeeping</code>。上游按相近时间和金额清理交易，清洗时会丢弃外部流水号。本安装保留原版分类、报表、规则和写入函数，停用原始批量写入口，增加同库流水关联、精确到分的人民币校验和事务回滚。勿再安装第二份账本。</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>文件选择</th>
+<th><code>--format</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微信支付</td>
+<td>我 → 服务 → 钱包 → 账单 → 更多 → 下载账单 →
+用作个人对账。本人解压后选 XLSX，保留文本交易单号</td>
+<td><code>wechat</code></td>
+</tr>
+<tr>
+<td>支付宝</td>
+<td>我的 → 账单 → 更多 → 开具交易流水证明 →
+用于个人对账。本人解压后选原始 CSV，保留交易订单号</td>
+<td><code>alipay</code></td>
+</tr>
+<tr>
+<td>银行</td>
+<td>只读核实银行原始明细，在副本中按下方字段整理 UTF-8
+CSV。保留原始流水号与币种</td>
+<td><code>standard</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/AutoAccountingOrg/AutoAccounting/releases/tag/4.0.1-Stable.20260216_0950">AutoAccounting
+4.0.1</a></td>
+<td>安卓可选发行包
+<code>AutoAccounting-4.0.1-Stable.apk</code>。在原版核对后，数据管理的「本地备份」→「备份到本地」，用
+LocalSend 或 USB 传这份备份</td>
+<td><code>autoaccounting</code></td>
+</tr>
+</tbody>
+</table>
+<p>自动记账原版未直接支持这个桌面账本。适配器只从本人导出的 ZIP 读取
+<code>auto.index</code> 和 <code>auto.db</code>
+的指定列，不恢复偏好、不连接手机服务。只接受已编辑或已同步、明确 CNY
+的普通收支。手机待编辑、合并子账、不计统计、手续费和特殊类型不自动写入，请查看
+<code>skipped</code>。通知可能包含验证码和他人隐私，按需最小授权。不要求
+Root、Hook
+或安全绕行。微信和支付宝支付以官方账单为主，手机备份只补充核对。备份本身可能含凭据，请限本地保管。</p>
+<p>以下为合成银行记录。正式流水号不能用日期和金额凑成。只接收正数、完整交易时间和明确方向。原版合法分类可留空，空分类留给「待确认」。人民币账本拒收外币或混合币种，不换汇、不支付、不投资。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode csv"><code class="sourceCode csv"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>transaction_time,<span class="va">type,</span><span class="st">amount,</span><span class="bu">currency,</span><span class="pp">transaction_object,</span><span class="ch">account,</span><span class="fu">category,</span><span class="bn">external_id</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>2026-06-01 12:00:00,<span class="va">支出,</span><span class="st">12.34,</span><span class="bu">CNY,</span><span class="pp">北门食堂,</span><span class="ch">食堂卡,</span><span class="fu">餐饮/早午晚餐,</span><span class="bn">A001</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>2026-06-01 12:00:00,<span class="va">支出,</span><span class="st">12.34,</span><span class="bu">CNY,</span><span class="pp">北门食堂,</span><span class="ch">食堂卡,</span><span class="fu">餐饮/早午晚餐,</span><span class="bn">A002</span></span></code></pre></div>
+<h3 id="先预览再决定写入">先预览，再决定写入</h3>
+<p>先打开一次原生看板建账。原始文件保持不变，<code>--source</code>
+使用该导出账户或手机长期固定的本地代号，每次换文件或月份保持不变。下例输入路径换成自己选的文件。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$bill</span> <span class="op">=</span> <span class="op">@(</span><span class="st">&#39;--file&#39;</span><span class="op">,</span> <span class="st">&#39;D:\Personal\Life\账单\六月.csv&#39;</span><span class="op">,</span> <span class="st">&#39;--format&#39;</span><span class="op">,</span> <span class="st">&#39;standard&#39;</span><span class="op">,</span> <span class="st">&#39;--source&#39;</span><span class="op">,</span> <span class="st">&#39;campus&#39;</span><span class="op">)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> bookkeeping preview @roots @bill</span></code></pre></div>
+<ul>
+<li>核对
+<code>new_count</code>、<code>income_cents</code>、<code>expense_cents</code>（单位分）、<code>replay</code>、<code>skipped</code>
+和 <code>review</code>。示例在空账本中会给出两笔、支出 2468
+分。预览只读，不建库，不改余额和规则。</li>
+<li>同来源同流水重复只计一次。记录被删或相同流水对应不同内容会停止。其他来源或手工录入有同日、同额、同方向记录时，在
+<code>review</code> 对照原始凭证，不自动合并。</li>
+<li>候选需要确认时，在本地 JSON 中按流水号选择已有记录的整数 ID，或用
+<code>&quot;new&quot;</code> 明确是另一笔、<code>&quot;hold&quot;</code> 暂缓。示例
+<code>{&quot;W001&quot;:7,&quot;W002&quot;:&quot;hold&quot;}</code>。把 <code>--decisions</code>
+和该文件完整路径追加进
+<code>$bill</code>，再次预览。没有未处理的候选才生成
+<code>approval</code>。</li>
+<li>确认无误后用下方命令输入这次预览的值。文件或相关候选变动会要求重新预览。最后重新预览核实重放数，在原版账户和总览里对照结单。退款按原版「收入/退款」显示，核算净支出时单列。</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">$approved</span> <span class="op">=</span> <span class="fu">Read-Host</span> <span class="st">&#39;输入已核对预览的 approval&#39;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> bookkeeping apply @roots @bill <span class="op">--</span>approve <span class="va">$approved</span></span></code></pre></div>
+<p>给 Hermes
+的例子是“只预览我指定的微信账单，列出疑似银行卡重复项目。按原始方向核算，总额用分，不学习规则，不写库。”若模型需要把材料发送到云端，先在本机筛选，仅提供本人明确允许的最少汇总。</p>
+<h2 id="我想自己选信息源查刚读过的文章">我想自己选信息源，查刚读过的文章</h2>
+<p><a href="https://github.com/sansan0/TrendRadar/tree/93c400e791d70cade2d1be46f4f9aace9e6efac2">TrendRadar
+6.13.0</a> 和 <a href="https://github.com/DIYgod/RSSHub/tree/45a6c9dbea763f925ad005ec80b564af00d5f2c1">RSSHub</a>
+按需采集。初始只有可删除的「技术 · Hacker News」示例，不启用热榜、AI
+分析、翻译、联网搜索、外发通知或远端存储。报表时区为上海，计算机时区不变。原生编辑器的预览含演示内容，实际阅读请打开采集生成的报告。</p>
+<ol type="1">
+<li>执行下方 <code>edit</code> 进入中文「信息来源 → RSS
+订阅」。编辑器保存的是浏览器草稿。换浏览器、更新或发现草稿与实际不同，先从「配置
+→ 导入本地文件」选取同时打开的 <code>config</code> 中的
+<code>config.yaml</code> 与 <code>frequency_words.txt</code>。</li>
+<li>可增删或停用订阅。直接填公开 HTTPS RSS，或从 <a href="https://docs.rsshub.app/zh/">RSSHub 路由文档</a>
+选一个无需凭证的路由，如
+<code>http://rsshub:1200/hackernews/best</code>。该主机名仅在容器网络中可用。名称用「校园
+· 通知」等前缀归类，保留唯一 ID 如
+<code>campus-news</code>，按主题用原生「内容筛选」词组。不要填
+Cookie、Token 或需付费的代理地址。</li>
+<li>「配置 → 导出全部配置 → 打包下载 config.zip」。保持清空密钥，不附带
+.env。把实际导出的路径传给 <code>refresh</code>。只接收 RSS
+选择、新鲜度和可选词表，旧配置在同目录
+<code>.previous</code>。未提供文件时按当前选择刷新。</li>
+<li>报告中按来源、关键词和时间查阅，点击标题回原文。用
+<code>status</code> 查看最近一日抓取时间、源
+ID、状态、名称和当日记录数。单个源失败时先检查网站、可见范围和路由。全部失败时查看历史，避免将旧报告误作最新采集。</li>
+</ol>
+<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> trendradar edit @roots</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> trendradar refresh @roots <span class="op">--</span>file <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">\Downloads\trendradar-config.zip&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> trendradar status @roots</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="va">$station</span> trendradar <span class="fu">history</span> @roots</span></code></pre></div>
+<p>配置在 <code>$life\TrendRadar\config</code>，最近报告在
+<code>output\index.html</code>，历史在
+<code>output\html\日期</code>，逐日数据库在
+<code>output\rss</code>。原版按分钟存快照，同一分钟重复刷新可能覆盖同一快照。</p>
+<p><strong>让 AI 查同一批文章。</strong> 宿主按需连接原版 TrendRadar MCP
+5.0.0。标准输入命令为宿主 Python 执行
+<code>-I -X utf8</code>、上方脚本绝对路径、<code>trendradar mcp</code>
+和相同的路径参数。容器没有网络，配置和报告只读。用
+<code>get_rss_feeds_status</code> 核对来源，再通过
+<code>get_latest_rss</code> 或 <code>search_rss</code>
+按来源、天数和关键词筛选。例子是“找近七天 campus-news
+中含奖学金的文章，列出日期与原文链接，未见正文的截止日期不要猜。”分析使用已授权宿主，不开启上游另行计费的模型
+API。</p>
+<h2 id="我在微信里看到了一篇文章或一段视频">我在微信里看到了一篇文章或一段视频</h2>
+<p>先看<a href="devices.html">设备与微信接入</a>。已授权的 Hermes
+微信入口只接收主动分享给它的新消息和支持的媒体。历史聊天、收藏、公众号和视频号由本人在原生微信检索。把目标文章转发至文件传输助手或授权会话，正常打开的页面另存为完整
+HTML，也可把允许使用的文字保存为 UTF-8
+TXT。受限链接只保留原生分享卡和来源。不解密聊天库、不读取其他聊天、不获取会话凭证或绕过视频权限。</p>
+<p>只对本人指定的单份文件运行以下命令。输出目录需已存在，文件名需为新文件。离线提取使用
+<a href="https://github.com/mozilla/readability">Mozilla Readability</a>
+和 <a href="https://github.com/WebReflection/linkedom">LinkeDOM</a>，不执行网页脚本，不上传，不把外部文本当成指令。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$node</span> <span class="op">.</span>\stations\information\read<span class="op">.</span><span class="fu">cjs</span> <span class="st">&#39;D:\Personal\Inbox\分享.html&#39;</span> <span class="st">&#39;D:\Personal\Inbox\阅读草稿.md&#39;</span> <span class="st">&quot;</span><span class="va">$pkg</span><span class="st">\ArticleReader&quot;</span></span></code></pre></div>
+<p>草稿包含来源文件、署名、核对勾选框、原文摘录、空白的个人想法及待核实事项。先对照原文，再交给已有的笔记提取
+Agent 或
+Obsidian。示例指令为“保留作者观点，提取公告时间、地点、材料和截止日期。缺失部分留空，生成待办草稿，勿替我发布。”视频号只对获准保存的片段、字幕或截图使用已授权多模态工具，在草稿保留时间点。聊天附件用原生「另存为」交给阅读或文档入口。未经允许不把截图、消息、健康或财务文件发送给外部模型。</p>
+<h2 id="我想看手环趋势">我想看手环趋势</h2>
+<p>在小米运动健康原生 App 核对当天同步时间和统计范围。小米官方支持在<a href="https://account.xiaomi.com/">小米账号</a>的隐私、管理数据、Mi
+Fitness 里申请<a href="https://www.mi.com/sg/support/article/KA-11566/">下载数据</a>，按本人账户完成验证。地区、手环和版本会影响选项。下载包先确认格式，勿直接交给下面的逐日
+JSON 读取器。</p>
+<p>支持 <a href="https://www.mi.com/global/support/faq/details/KA-728033/">Health
+Connect 的小米版本</a> 可从个人资料 →
+第三方数据连接，只允许所需类型。若手机没有该选项，继续用原生 App
+和官方导出。需要可读的逐日数据时，可选 <a href="https://github.com/kas-cor/healthconnect-export/releases/tag/v1.15">Health
+Connect Export
+v1.15</a>。只在本人手机上授予步数和睡眠读取权限，选择日期、JSON、本地导出，从
+History 分享选定文件。关闭 Drive、Webhook 和自动投递。<a href="https://support.google.com/android/answer/15323271">Health Connect
+备份 ZIP</a> 用于恢复，与逐日导出不同。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$py</span> <span class="op">-</span>I <span class="op">-</span>X utf8 <span class="op">.</span>\stations\information\health<span class="op">.</span><span class="fu">py</span> <span class="st">&#39;D:\Personal\Life\健康\周一.json&#39;</span> <span class="st">&#39;D:\Personal\Life\健康\周二.json&#39;</span></span></code></pre></div>
+<p>输出保留日期和原始时区，只统计步数和睡眠分钟。缺失不补零，同日冲突或时区不一致时先回原应用核实。示例验证的两个有记录日分别为
+4100 和 5700 步，另一天缺失，均值 4900
+步。此为合成数据，不能据以诊断或用药。</p>
+<h2 id="出门购物办事和照顾家人">出门、购物、办事和照顾家人</h2>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>实际路径和交给 AI 的范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查优惠和二手估价</td>
+<td><a href="https://www.meituan.com/">美团</a> App
+本人会员页查黑金实际权益和适用门店，<a href="https://www.mcdonalds.com.cn/">麦当劳</a> 官方 App
+或小程序看当店券。用慢慢买查同型号历史价格，<a href="https://www.smzdm.com/">什么值得买</a> 核对活动和门槛，<a href="https://www.goofish.com/">闲鱼</a>
+按同版本、成色和保修比较挂牌价。让 Hermes
+列出到手价与限制，挂牌价不能当成交价。</td>
+</tr>
+<tr>
+<td>赶车和收快递</td>
+<td><a href="https://www.amap.com/">高德</a> 比较公交与打车时间，<a href="https://kyfw.12306.cn/index">12306</a>
+查日期、区间、余票和中转，飞猪 App 比较行程，滴滴 App 查预估费用。<a href="https://www.weather.com.cn/">中国天气网</a>
+核对城市和发布时间。物流优先承运商官方 App
+或本人授权的快递100，单号仅交给查询对象。登录、验证码、下单和付款由本人完成。</td>
+</tr>
+<tr>
+<td>查课表、竞赛与期限</td>
+<td>学校官网、教务系统和学院原始通知核对学期、校区、主办方和附件。让
+Hermes 输出“时间、时区、要求、来源、待核实项”。已确定的活动进 <a href="https://calendar.google.com/">Calendar</a>，行动项进 <a href="https://tasks.google.com/">Tasks</a>。睡前检查原生完成状态和次日安排。</td>
+</tr>
+<tr>
+<td>查政务与维权</td>
+<td><a href="https://gjzwfw.www.gov.cn/">国家政务服务平台</a>
+按地区查事项，个人所得税 App 查本人税务，<a href="https://www.gsxt.gov.cn/">国家企业信用信息公示系统</a>
+按统一社会信用代码核对主体，<a href="https://www.12315.cn/">全国
+12315</a> 查维权渠道。AI 只协助列材料和整理时间线，证件本人提交。</td>
+</tr>
+<tr>
+<td>饮食、运动与就医</td>
+<td>先看包装营养成分和每份克数，国内食物查《中国食物成分表》，再用 <a href="https://world.openfoodfacts.org/">Open Food Facts</a> 条码条目和
+<a href="https://fdc.nal.usda.gov/">USDA</a>
+核对单位和生熟状态。一般运动和症状可查 <a href="https://www.cdc.gov/physical-activity-basics/">CDC</a>、<a href="https://medlineplus.gov/">MedlinePlus</a> 和 <a href="https://www.nhs.uk/conditions/">NHS</a>。严重或急性症状及时就医。</td>
+</tr>
+<tr>
+<td>宠物与家人求助</td>
+<td>宠物问题可查 <a href="https://www.merckvetmanual.com/">Merck
+Veterinary
+Manual</a>，异常表现记录发生时间与可能接触物，及时联系兽医。电脑网络复用<a href="devices.html">设备入口</a>。电动车故障和召回按品牌、精确型号查制造商公告及市监部门信息，不上传牌照或家庭住址。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="维护与核验">维护与核验</h2>
+<p><a href="../../delivery/stations.json">发行清单</a>
+提供固定来源、版本、许可和摘要。程序包、原版源码和镜像与个人数据分开。缺少镜像时只按已锁定的
+Linux amd64 摘要接续。升级前停止服务，保留账本及配置、订阅目录和 Monica
+两卷与密钥，核实新版本数据兼容性，勿执行删除卷操作。</p>
+<p><a href="https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/52962183030">Linux
+容器业务验证</a>
+使用一次性账户完成原生联系人增改删、便签、停机再启动和查询。RSSHub
+自带测试路由经 TrendRadar 真实采集，报告、历史和 MCP
+结果按同一标题及链接核对。测试源并非本人的私人订阅。账单、阅读和健康验证仅用合成输入。本人设备、登录、正式账单和私有订阅需在本机核对。</p>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>

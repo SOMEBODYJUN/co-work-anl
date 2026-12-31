@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>接着做完一份讲义，查清一件商品</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">接着做完一份讲义，查清一件商品</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#我想复算再交给-ai-整理" id="toc-我想复算再交给-ai-整理">我想复算，再交给 AI 整理</a></li>
+<li><a href="#改口之后讲义实际变了什么" id="toc-改口之后讲义实际变了什么">改口之后，讲义实际变了什么</a></li>
+<li><a href="#论文到底支持什么" id="toc-论文到底支持什么">论文到底支持什么</a></li>
+<li><a href="#没有指定工具怎样找到能用的办法" id="toc-没有指定工具怎样找到能用的办法">没有指定工具，怎样找到能用的办法</a></li>
+<li><a href="#国内商品调查" id="toc-国内商品调查">国内商品调查</a></li>
+<li><a href="#设计工具与使用边界" id="toc-设计工具与使用边界">设计工具与使用边界</a></li>
+</ul>
+</nav>
+<p>先打开 <a href="method-example.docx">method-example.docx</a>。这是一页中文读书会讲义，能直接修改正文、表格和根号公式。想自己重算，下方的项目工作流会另存原始输出和一份可编辑的核对表。文末还有<a href="#国内商品调查">国内商品调查</a>，演示怎样把官网标价与实际成交价分开。</p>
+<p>以下两项需求均为<strong>合成验收输入</strong>。计算、文件转换、方法检索和公开资料核对由本轮施工代理实际执行。全程使用随包样例和公开材料，未接触私人笔记、登录账户、付费或下单。</p>
+<h2 id="我想复算再交给-ai-整理">我想复算，再交给 AI 整理</h2>
+<p><strong>在 HarnessKit 找到工作流。</strong>
+在设置里把工作站安装根目录加入项目，默认是
+<code>D:\AIOS\PersonalProxy</code>。进入「应用与扩展」，选这个项目或全部项目，代理选
+Antigravity 或全部，选「工作流」并搜索 <a href="../../scripts/workflows/bootstrap_review.py">bootstrap_review.py</a>。展开后点「定位原文件」，用文本编辑器核对脚本，再复制显示的运行请求。索引本身不运行程序。</p>
+<p><strong>用 AI 协作。</strong>
+在同一个受信任的工作站项目里，先核对宿主的 <code>/skills</code>。Skill
+Dock「当前任务」可以按「恢复中断的任务」「在执行中调整任务」「开展系统性调查」找原文。需要执行时，在
+Antigravity App 或 CLI 发出以下<a href="https://antigravity.google/docs/dynamic-workflows/">动态工作流</a>请求。按宿主显示核对实际脚本、账户、权限和用量。</p>
+<pre class="text"><code>/run-workflow Run &quot;scripts/workflows/bootstrap_review.py&quot;</code></pre>
+<p>随后可以说「只用这次运行的结果，核对作者原文和课堂算例。把我刚才撤回的推论留在原笔记，别写成讲义结论」。要用另一个样例目录，可在工作流请求中指定参数
+<code>case</code> 为「第二组」。</p>
+<p><strong>只用本机也能复算。</strong> 在原生 Windows PowerShell
+中执行。装配记录提供工作站根目录和独立解释器。第一段只计算，看到结果后可以关闭窗口。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">$p</span> <span class="op">=</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">-</span>Raw <span class="op">-</span>Encoding UTF8 <span class="op">-</span>LiteralPath <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">LOCALAPPDATA</span><span class="st">\PersonalProxy\install.json&quot;</span> <span class="op">|</span> <span class="fu">ConvertFrom-Json</span><span class="op">).</span><span class="fu">paths</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">$flow</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Root</span> <span class="st">&#39;scripts\workflows\bootstrap_review.py&#39;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Python</span> <span class="op">-</span>I <span class="op">-</span>B <span class="op">-</span>X utf8 <span class="va">$flow</span> <span class="op">--</span>case 读书会 <span class="op">--</span>compute-only</span></code></pre></div>
+<p>在新窗口执行第二段即可接续。直接从第二段开始也能一次完成。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$p</span> <span class="op">=</span> <span class="op">(</span><span class="fu">Get-Content</span> <span class="op">-</span>Raw <span class="op">-</span>Encoding UTF8 <span class="op">-</span>LiteralPath <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">LOCALAPPDATA</span><span class="st">\PersonalProxy\install.json&quot;</span> <span class="op">|</span> <span class="fu">ConvertFrom-Json</span><span class="op">).</span><span class="fu">paths</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">$flow</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Root</span> <span class="st">&#39;scripts\workflows\bootstrap_review.py&#39;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Python</span> <span class="op">-</span>I <span class="op">-</span>B <span class="op">-</span>X utf8 <span class="va">$flow</span> <span class="op">--</span>case 读书会</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">$LASTEXITCODE</span> <span class="op">-ne</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="cf">throw</span> <span class="st">&#39;请先核对上一条错误，保留已有结果&#39;</span> <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="va">$folder</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Personal</span> <span class="st">&#39;Study\Bootstrap-读书会&#39;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="va">$doc</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$folder</span> <span class="st">&#39;复算表.docx&#39;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">OfficeCli</span> validate <span class="va">$doc</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span><span class="va">$LASTEXITCODE</span> <span class="op">-eq</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span> <span class="fu">Invoke-Item</span> <span class="op">-</span>LiteralPath <span class="va">$doc</span> <span class="op">}</span></span></code></pre></div>
+<p>默认位置为 <code>D:\Personal\Study\Bootstrap-读书会</code>。其中
+<code>cpu.json</code> 记录脚本摘要、Python
+版本、标准输出和输出摘要。接续时重新比对 Notebook
+的代码、脚本、版本和已保存数字。已有同名 Word
+文档会保留，程序不会自动认定其内容仍然正确。若改过数据或需要独立副本，换一个样例名，如
+<code>--case 第二组</code>。这个工作流只处理随包四数算例，不扫描其他目录。程序使用本机
+CPU 和 Pandoc，直接运行无需模型、云端计算或网络。</p>
+<h2 id="改口之后讲义实际变了什么">改口之后，讲义实际变了什么</h2>
+<p>原始材料是<a href="../../stations/learning/vault/口述原件.md">口述原件</a>和<a href="../../stations/learning/vault/均值的不确定性.md">整理后的笔记</a>。原件保留「标淮差」和「等下，不」这处撤回。笔记把口述者的猜想、作者方法和待判断的问题分开，讲义只报告给定样本时的波动。</p>
+<p><strong>第一次委托</strong></p>
+<blockquote>
+<p>下周读书会我想给同学留一页能继续改的中文讲义。把四个数字 2、3、6、9
+那个 Bootstrap
+均直例子理清楚，用公开论文核实为什么可以这么抽。别只解释概念，跑一遍学习目录里的脚本，讲清楚
+256 是怎么来的，核对 Notebook
+和命令行是不是用同一段代码。顺便给枚举、直接代公式和随机模拟按耗时排个名，用一张表解释该选哪个。CPU。别贴图。小数六位。表和根号公式都要能在
+Word
+里改。固定随机种子，标清什么是论文里的方法，什么是课堂自己举的例子，最后留个别人能按原文件重做的办法。</p>
+</blockquote>
+<p><strong>中断后收到的修正</strong></p>
+<blockquote>
+<p>不。取消耗时排名，只要实验可复现性。那张表改成核对结果的表，保留原来的一页和其他要求。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>实际节点</th>
+<th>接续时能核对的事实</th>
+<th>对交付的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算完成，尚未计时和导出</td>
+<td>保存了原话、脚本输出、旧提纲、文件摘要和下一步，用 Ctrl+C
+结束该终端进程</td>
+<td>保存的只是完成过的步骤，无待处理的外部提交</td>
+</tr>
+<tr>
+<td>重新打开任务</td>
+<td>仓库提交已变化，五份相关材料和三份已存结果的摘要仍一致，目标文档尚不存在</td>
+<td>沿用原计算，保留旁人的工程改动</td>
+</tr>
+<tr>
+<td>应用后续修正</td>
+<td>运行上游
+<code>mid-run-steering/scripts/replan.py</code>，代码核对和计算结果得到
+<code>reuse</code>，旧提纲得到
+<code>invalidate</code>，计时表和依赖它的导出得到 <code>stop</code></td>
+<td>没有启动计时，改用四行标准误核对表。脚本只给出判断，实际停用旧步骤由执行者完成</td>
+</tr>
+<tr>
+<td>检查交付</td>
+<td>讲义中有一张 5 行 3 列的 Word
+表格、两个原生数学对象、零张图片。检查了 DOI 链接、正文和表内数值</td>
+<td>「均直」已改为「均值」，标准误保留六位小数，讲义中没有耗时、排名或工具优劣结论</td>
+</tr>
+</tbody>
+</table>
+<p>接续方法见上游<a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/0129d834c3f03effb7567ab54560ab67c5aa4048/skills/runtime-continuity/SKILL.md">交接步骤</a>、<a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/0129d834c3f03effb7567ab54560ab67c5aa4048/skills/runtime-continuity/references/restart-drills.md">重启核对方法</a>和<a href="https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/0129d834c3f03effb7567ab54560ab67c5aa4048/skills/mid-run-steering/references/steering.md">改口时的依赖关系说明</a>。在本机可把下面这份实际输入保存为
+UTF-8 无 BOM 的
+<code>snapshot.json</code>，再从该文件所在目录复查上游的判断。这里把排名要求标为已改变，整项委托仍在继续。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;revision&quot;</span><span class="fu">:</span> <span class="st">&quot;r2&quot;</span><span class="fu">,</span> <span class="dt">&quot;cancelled&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;example&quot;</span><span class="fu">:</span> <span class="st">&quot;same&quot;</span><span class="fu">,</span> <span class="dt">&quot;cpu&quot;</span><span class="fu">:</span> <span class="st">&quot;same&quot;</span><span class="fu">,</span> <span class="dt">&quot;ranking&quot;</span><span class="fu">:</span> <span class="st">&quot;changed&quot;</span><span class="fu">,</span> <span class="dt">&quot;editable&quot;</span><span class="fu">:</span> <span class="st">&quot;same&quot;</span><span class="fu">},</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;work&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;code_check&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;done&quot;</span><span class="fu">,</span> <span class="dt">&quot;needs&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;example&quot;</span><span class="ot">]</span><span class="fu">},</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;cpu_result&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;done&quot;</span><span class="fu">,</span> <span class="dt">&quot;needs&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;code_check&quot;</span><span class="ot">,</span> <span class="st">&quot;cpu&quot;</span><span class="ot">]</span><span class="fu">},</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;rank_outline&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;done&quot;</span><span class="fu">,</span> <span class="dt">&quot;needs&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;ranking&quot;</span><span class="ot">]</span><span class="fu">},</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;timing_table&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;pending&quot;</span><span class="fu">,</span> <span class="dt">&quot;needs&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;rank_outline&quot;</span><span class="ot">,</span> <span class="st">&quot;cpu_result&quot;</span><span class="ot">]</span><span class="fu">},</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;old_docx&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;pending&quot;</span><span class="fu">,</span> <span class="dt">&quot;needs&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;timing_table&quot;</span><span class="ot">,</span> <span class="st">&quot;editable&quot;</span><span class="ot">]</span><span class="fu">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">$planner</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Skills</span> <span class="st">&#39;upstream\context-engineering\skills\mid-run-steering\scripts\replan.py&#39;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Python</span> <span class="op">-</span>I <span class="op">-</span>B <span class="op">-</span>X utf8 <span class="va">$planner</span> <span class="op">(</span><span class="fu">Join-Path</span> <span class="va">$PWD</span> <span class="st">&#39;snapshot.json&#39;</span><span class="op">)</span></span></code></pre></div>
+<h2 id="论文到底支持什么">论文到底支持什么</h2>
+<p><a href="https://doi.org/10.1214/aos/1176344552">Efron
+的论文</a>发表在 1979 年的 <em>The Annals of Statistics</em> 第 7 卷第 1
+期，第 1–26 页。查看<a href="https://blogs.helsinki.fi/bk-club/files/2012/05/Efron_Bootstrap_AS1979.pdf#page=4">原文影印件第
+3 页</a>第 2 节、式
+(2.4)–(2.5)。固定观测构成的经验分布后，独立有放回地抽取与原样本等量的观测，再计算所关心的统计量。期刊记录和影印件对应同一篇论文。</p>
+<p><strong>课堂复算。</strong> <a href="../../stations/learning/bootstrap_mean.py">脚本</a>与 <a href="../../stations/learning/bootstrap_mean.ipynb">Notebook</a>
+的唯一代码单元逐字一致。合成数据为 2、3、6、9，平均数为
+5。等概率、有放回地独立抽四次，共有
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msup><mn>4</mn><mn>4</mn></msup><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">4^4=256</annotation></semantics></math>
+个等可能的有序序列。按离均差平方和 30 算，重抽均值的条件标准误为
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msqrt><mrow><mn>30</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>×</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{30/(4\times4)}</annotation></semantics></math>。</p>
+<table>
+<thead>
+<tr>
+<th>核对项</th>
+<th style="text-align: right;">标准误</th>
+<th>怎样判断结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>解析式</td>
+<td style="text-align: right;">1.369306</td>
+<td>给定四个观测的条件值</td>
+</tr>
+<tr>
+<td>穷举全部序列</td>
+<td style="text-align: right;">1.369306</td>
+<td>与解析值的未舍入绝对差小于
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></td>
+</tr>
+<tr>
+<td>随机模拟</td>
+<td style="text-align: right;">1.368747</td>
+<td>Python 3.12.16，<code>Random(741).choices</code>，50,000
+次，绝对差低于脚本设定的 0.03</td>
+</tr>
+<tr>
+<td>常用样本标准误估计</td>
+<td style="text-align: right;">1.581139</td>
+<td>原样本方差分母取 3。增加模拟次数无法消除分母差异</td>
+</tr>
+</tbody>
+</table>
+<p>这些数字来自本次计算。观测能否代表总体、逐次独立抽取是否适合有时间依赖的数据，仍需要另查原始数据的采集过程。</p>
+<h2 id="没有指定工具怎样找到能用的办法">没有指定工具，怎样找到能用的办法</h2>
+<p>需求里只说「在 Word 里改」。先查本机原版
+<code>officecli-docx</code>、<code>officecli help docx</code> 和
+<code>pandoc --list-output-formats</code>，确认有表格、公式和 DOCX
+输出。剩下的问题是能否从带公式的原稿直接转出可编辑的根号和分数。</p>
+<p><a href="https://github.com/vercel-labs/skills/blob/d39719a60cc463f507bec94c362b15b2bdd08a4e/skills/find-skills/SKILL.md">Find
+Skills</a> 和 <a href="https://skills.sh/">skills.sh</a>
+用于查缺口。这次用随包 CLI 1.13.1 在线检索 <code>pandoc</code>，返回了
+<code>mengbo/mengbo-skills@pandoc-docx</code>
+等候选。只传公开关键词，未安装或执行检索结果。按第一节取得
+<code>$p</code> 后，可用下方命令复查，候选和排序会变化。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$p</span><span class="op">.</span><span class="fu">Node</span> <span class="va">$p</span><span class="op">.</span><span class="fu">SkillsCli</span> find pandoc <span class="op">--</span>no-config <span class="op">--</span>no-telemetry</span></code></pre></div>
+<p>最终选择随包 <strong>Pandoc 3.15</strong> 转换，<strong>OfficeCLI
+1.0.169</strong> 编辑、读回和校验。<a href="https://pandoc.org/MANUAL.html#extension-tex_math_dollars">Pandoc
+手册</a>说明 DOCX 数学式采用 OMML。核对<a href="https://github.com/jgm/pandoc/blob/b9c90f7a582ebfc4ae4b5b8a9bd10c6e1ed92ab9/src/Text/Pandoc/Writers/Docx/OpenXML.hs#L1066-L1079">该版源码</a>还能看到转换失败有回退分支。所以检查了生成文件中的根号、分数、表格数字和回读公式。首次预览的参考文献落到第二页，精简文字后用
+LibreOffice 渲染为一页 A4。Word 本机字体不同可能影响分页。</p>
+<h2 id="国内商品调查">国内商品调查</h2>
+<p><strong>合成问题</strong>　中国大陆官网标价不超过 150 元的 Apple 60W
+USB-C 充电线（1 米），能否既给兼容设备充电又把视频直接送到 USB-C
+显示器？</p>
+<p><strong>若必须一线兼顾显示，排除这款。</strong>
+先用商品检索核对品牌、功率、长度和销售地区，再按 <a href="https://github.com/ziyue085/comprehensive-search/blob/043f88b4e037863551674e38c850877d065ff1ae/SKILL.md">Comprehensive
+Search</a> 的方法追查接口能力限制。购物检索也返回了美国市场
+<code>MW493AM/A</code> 和另一款 240W 两米线，都不用于核算大陆价格。</p>
+<table>
+<thead>
+<tr>
+<th>查什么</th>
+<th>可核对的公开证据</th>
+<th>结论和边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>国内型号和入口</td>
+<td><a href="https://www.apple.com.cn/shop/product/mw493fe/a">Apple
+中国大陆直营页，MW493FE/A</a></td>
+<td>本轮看到标价人民币 149 元及「添加到购物袋」入口。1 米，双
+USB-C，充电上限 60W，电源适配器另购</td>
+</tr>
+<tr>
+<td>USB-C 能不能传视频</td>
+<td><a href="https://support.apple.com/zh-cn/118204">Apple
+支持页的充电线对比</a></td>
+<td>这类充电线的数据传输最高为 480 Mbps，支持 USB
+2，不支持视频输出。接口形状和充电瓦数不足以判断显示能力</td>
+</tr>
+<tr>
+<td>是否值得下单</td>
+<td>商品页和技术说明都来自 Apple，分别支持销售规格和技术限制</td>
+<td>未查所在地库存、账户优惠和运费，结算价未知。没有独立实测，也没有加购或下单</td>
+</tr>
+</tbody>
+</table>
+<p>只需充电和普通同步时，重新打开直营页确认型号、标价与设备功率要求。若需要显示，先查看电脑端口和显示器说明书是否支持相同的视频协议，再核明确标注该协议的线材。公开资料已足以排除本款的视频用途。价格调查限指定直营渠道，未判断全网最低价。</p>
+<h2 id="设计工具与使用边界">设计工具与使用边界</h2>
+<p>对已有面板，默认用 <a href="https://github.com/pbakaus/impeccable/tree/98b3a9d307d5e2477bac5fba66b557c8728bf3ad">Impeccable
+4.13.22</a> 的操作界面原则和
+<code>critique</code>、<code>audit</code>，结合实际尺寸、原文预览和选择过程复核。另取得两个上游完整版本进行对照，未默认装入工作站。</p>
+<ul>
+<li><a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6">UI
+UX Pro Max</a> 适合按细节查规则。实跑
+<code>scripts/search.py &quot;dragging movements&quot; --domain ux -n 1</code>
+命中拖动替代操作，提示应能用单击和键盘完成。Skill Dock
+可勾选多个方法、看原文、复制命令。在本机可以尝试用 Tab
+移至复选框，以空格选择，再用键盘触发复制。没有把必须拖动当作验收条件。</li>
+<li><a href="https://github.com/google-labs-code/stitch-skills/tree/5f0a59a4b58fd4e1eac60b95447bfb8005412902">Google
+Stitch Skills</a> 适合生成新屏幕、做变体和管理 Stitch
+项目。生成和上传涉及远端
+MCP、账户及资料授权。本次保留现有原生界面，未发起远端设计、传送源码或验证账户额度。</li>
+</ul>
+<p><strong>验证环境。</strong>
+施工代理从发行包装配到隔离目录，按作者方法执行并实跑 Linux 版工具。把
+Pandoc
+路径临时设为不可用后，导出中断，修复路径再运行，原计算文件未重写，正文和公式与正常导出一致。修改已存数字后，工作流拒绝复用。另核对已有文档不会被覆盖。上述操作没有代替本人的
+Windows、HarnessKit 窗口和 Antigravity
+登录会话。安装后可以依本页第一节，在实际项目核对工作流的发现、批准和执行。上游版本见<a href="../../delivery/professional.json">专业方法清单</a>与<a href="../../delivery/learning.json">学习工具清单</a>。</p>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>

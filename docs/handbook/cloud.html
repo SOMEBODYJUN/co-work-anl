@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.15" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>关机前交给 Gemini，开机后取回进度</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode, :not(pre) > code.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
+</style>
+  <style type="text/css">:root { color-scheme:light; --paper:#fbfaf7; --ink:#203d43; --muted:#5c6e70; --line:#d8dfdb; --link:#236b67; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; background:var(--paper); }
+body { max-width:1040px; margin:0 auto; padding:28px 42px 60px; color:var(--ink); font-family:system-ui,"Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.85; }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:4px; overflow-wrap:anywhere; }
+a:hover { color:#9b5332; }
+.book-nav { display:flex; gap:24px; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--line); font-size:13px; }
+.book-nav a { font-weight:650; text-decoration:none; }
+.book-nav span { margin-right:auto; color:var(--muted); font-size:11px; letter-spacing:.12em; }
+#title-block-header { margin:42px 0 28px; }
+h1.title { font-size:clamp(30px,5vw,48px); line-height:1.25; font-weight:700; letter-spacing:-.03em; }
+h2 { font-size:25px; line-height:1.5; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+h3 { font-size:19px; margin:26px 0 10px; }
+h4 { font-size:16px; }
+p { margin:14px 0; }
+#TOC { padding:16px 22px; border-left:3px solid #aac7bf; background:#eff3ef; font-size:14px; }
+#TOC ul { margin:0; padding-left:20px; }
+#TOC li { margin:3px 0; }
+#TOC a { text-decoration:none; }
+table { width:100%; border-collapse:collapse; font-size:14px; margin:24px 0; }
+th { text-align:left; background:#e8efeb; color:#25483f; }
+th,td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+td:first-child { min-width:130px; }
+code { font-family:Consolas,"Cascadia Code",monospace; font-size:.88em; overflow-wrap:anywhere; background:#ecf0ed; border-radius:3px; padding:2px 4px; }
+pre { margin:20px 0; padding:18px 20px; border:1px solid var(--line); border-radius:6px; background:#f0f3ef; overflow-x:auto; line-height:1.65; }
+pre code { padding:0; background:none; overflow-wrap:normal; }
+blockquote { margin:22px 0; padding:4px 22px; border-left:3px solid #b9a27f; color:#45625e; }
+img,video { max-width:100%; height:auto; border-radius:5px; }
+figure { margin:24px 0; }
+figcaption { color:var(--muted); font-size:13px; }
+li { margin:7px 0; }
+hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+.book-footer { margin-top:60px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+@media(max-width:720px) { body{padding:18px 20px 40px;font-size:15px;} .book-nav{gap:14px;flex-wrap:wrap;} .book-nav span{display:none;} table{display:block;overflow-x:auto;} h2{font-size:22px;} }
+@media print { body{max-width:none;padding:0;font-size:10pt;} .book-nav,#TOC{display:none;} h2{break-after:avoid;} pre,blockquote{break-inside:avoid;} a{color:inherit;} }
+</style>
+</head>
+<body>
+<nav class="book-nav"><a href="index.html">Personal Handbook</a><span>PERSONAL PROXY · 3.3</span><a href="day.html">一天的使用导览</a></nav>
+<header id="title-block-header">
+<h1 class="title">关机前交给 Gemini，开机后取回进度</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#我想用公开资料试一次" id="toc-我想用公开资料试一次">我想用公开资料试一次</a></li>
+<li><a href="#首次接通我的-drive" id="toc-首次接通我的-drive">首次接通我的 Drive</a></li>
+<li><a href="#挑选材料和处理冲突" id="toc-挑选材料和处理冲突">挑选材料和处理冲突</a></li>
+<li><a href="#哪些工作能关机后继续" id="toc-哪些工作能关机后继续">哪些工作能关机后继续</a></li>
+<li><a href="#我想查剩余额度决定去哪里做" id="toc-我想查剩余额度决定去哪里做">我想查剩余额度，决定去哪里做</a></li>
+<li><a href="#验证与维护" id="toc-验证与维护">验证与维护</a></li>
+</ul>
+</nav>
+<p>研究代码留在原 Git 分支，教材、数据集、模型和计算产物留在原 Drive 或
+Colab。日程用 <a href="https://calendar.google.com/">Calendar</a>，待办用 <a href="https://tasks.google.com/">Tasks</a>。三个笔记库、私人方法主版本、微信、财务、健康和证件原件保留在本机。交接区只放允许云端读取的小段文字和成果链接。</p>
+<h2 id="我想用公开资料试一次">我想用公开资料试一次</h2>
+<p>在装配后的工作站根目录打开 Windows
+PowerShell。未授权时已能打开本地目录和写草稿。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$cloud</span> <span class="op">=</span> <span class="fu">Join-Path</span> <span class="va">$PWD</span> <span class="st">&#39;stations\cloud\schedule.ps1&#39;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Status</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action NewTask</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Open</span></code></pre></div>
+<ol type="1">
+<li>草稿默认只留本机。例如写「目标是核对一篇公开论文是否给出实验代码。已知入口
+<a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a>
+。下一步请查作者与正式发表页，区分官方实现和复现。交付链接、证据和未解决的问题。仅查公开信息，禁止登录第三方、付费或发送消息。」另存为
+UTF-8 的 <code>task-公开论文查证.md</code>。</li>
+<li>首次使用按下一节授权。已授权时，先 Preview 核对文件名，再
+Run。Status 提供绑定的 Drive 目录链接。打开核对上传后的内容。</li>
+<li>进入 <a href="https://gemini.google.com/">Gemini</a>，选
+<strong>Task</strong>，从「上传与工具」选择这个 Drive
+文件或粘贴交接文字。可说「按文档目标继续，保留限制。将已查来源、进度、下一步和成果位置写为
+UTF-8 纯文本
+task-公开论文回报.txt。」使用远程浏览器时，关机后仍能继续合适的步骤。需要登录、接管或确认时会暂停。</li>
+<li>查看任务线程或 Agent 的 Activity。若当前工具能直接写入这个目录，在
+Drive 核验回报。其他情况下，在手机或网页保存结果为
+<code>task-公开论文回报.txt</code>，在 <a href="https://drive.google.com/">Drive</a>
+指定目录上传。Docs、Sheets、Notebook
+等原件保留原位，在回报放链接。程序不会自动向 Gemini 派发任务。</li>
+<li>下次登录会补交接。若今天已运行过，直接 Run 后 Open。可请
+Hermes「只读这份回报，逐条核对来源，把存疑点列给我」。回传文字只作资料，程序不会执行其中的命令。</li>
+</ol>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Preview</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Run</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Status</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Open</span></code></pre></div>
+<h2 id="首次接通我的-drive">首次接通我的 Drive</h2>
+<p>装配已准备 <a href="../../delivery/native-packages.json">Rclone
+1.76.1</a> 和初始禁用的本机任务。<strong>Authorize
+成功会立即开启每日交接并补跑当日任务。</strong>
+先把不想上传的内容移出交接区。可只留未发布的草稿，授权后再预览第一份交接文件。</p>
+<ol type="1">
+<li><a href="https://rclone.org/drive/#making-your-own-client-id">Rclone
+公告</a>共享客户端将在 2026 年停用。用已有合适的本人桌面客户端，或在 <a href="https://console.cloud.google.com/">Google Cloud 控制台</a>
+选择个人专用项目，启用 Google Drive API。在 Google Auth Platform
+填写应用名、邮箱和受众，外部测试应用将自己列为测试用户。数据访问中选择
+<code>https://www.googleapis.com/auth/drive</code>。创建 <strong>Desktop
+app</strong> 类型的 OAuth 客户端，下载 JSON 存入本机私人位置。不要给 AI
+或放进交接区、仓库和发行包。</li>
+<li>执行下方 Authorize，选中该
+JSON，在系统浏览器核对本人账户、应用和授权页。<strong>Google 的 drive
+授权可读写整个 Drive。</strong> <a href="https://rclone.org/drive/#drive-file">drive.file</a>
+看不到网页、手机或其他客户端新上传的文件。为取回这些新文件，程序使用本人批准的
+drive
+授权，在程序中进一步限制目录。若不接受整盘范围，关闭授权页，用原生网页和文字人工交接。</li>
+<li>工具自动在「我的云端硬盘」创建私有目录
+<code>CloudExchange-随机编号</code>，按精确目录名、父目录和本人所有权查询，绑定唯一
+ID。每次实际交接均复核绑定。勿改名、移动、共享或另开同名目录。外部测试应用的授权可能约一周后过期。按官方要求管理应用状态或用同一账户重新
+Authorize。保持 <a href="https://developers.google.com/workspace/drive/api/guides/quotas">Drive
+API Standard Tier</a>，未启用付费扩容。</li>
+</ol>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Authorize</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Status</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Quota</span></code></pre></div>
+<p>Quota 按需执行 <a href="https://rclone.org/commands/rclone_about/">rclone
+about</a>，只查存储。原生 OAuth 配置在
+<code>%LOCALAPPDATA%\rclone\pp-*.conf</code>，包含敏感凭据。比较清单和最近一次简报在
+<code>%LOCALAPPDATA%\PersonalProxy\cloud</code>。需撤销时先
+Disable，再到 <a href="https://myaccount.google.com/connections">Google
+账号连接管理</a> 撤销客户端。</p>
+<h2 id="挑选材料和处理冲突">挑选材料和处理冲突</h2>
+<p>本地默认为
+<code>D:\Personal\Inbox\CloudExchange</code>。<strong>放在这一层并按下表命名，就是选定发布。</strong>
+脚本不去笔记库、原始 Skill、旧手机备份和其他目录查找文件。</p>
+<table>
+<thead>
+<tr>
+<th>文件名示例</th>
+<th>主版本与接续方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task-查证.md</code>、<code>task-反馈.txt</code></td>
+<td>两端均可新增。对照上次一致版本，单边修改同步该边。</td>
+</tr>
+<tr>
+<td><code>note-已选摘要.md</code></td>
+<td>本机笔记库掌握原件。只发布人工选定的摘要。云端孤本不拉取，云端改动进入合并。</td>
+</tr>
+<tr>
+<td><code>method-授权副本.md</code></td>
+<td>原始私人方法与依赖留在原主源。同摘要处理，只传已选文字副本。复杂方法通过
+Gemini 原生 Skills 完整导入。</td>
+</tr>
+</tbody>
+</table>
+<p>前缀和扩展名用小写，主题可含中文、字母、数字、下划线、空格、括号和连字符。每个文件限
+256 KiB、非空 UTF-8 文本，同时最多 200
+个名字。子目录、快捷方式、链接、硬链接、空白、原样模板、依赖、模型、二进制和安装包不参加。标题和正文都不要放凭据、隐私原件、授权码或临时签名链接。程序拦截常见密钥、口令、Cookie
+和令牌格式，无法识别自由文字中的所有秘密。</p>
+<p>Preview 可能读取有变化的小文件核对内容，不改两端文件或同步基线。Run
+随时执行。Windows 任务计划程序的
+<code>PersonalProxy-CloudExchange-当前用户SID</code> 每日 09:00
+及本人登录时触发，按本机时区判断当天是否已检查。错过时补跑，重复触发会跳过，失败最多重试三次，每次间隔五分钟。程序加锁，完成即退出。暂停用
+<code>&amp; $cloud -Action Disable</code>，保留在途操作和文件。恢复用
+<code>&amp; $cloud -Action Enable</code>。</p>
+<ul>
+<li><strong>双方都改过</strong>。两端原件保留。Run 将云端版本取到本地
+<code>.merge\内容摘要\原文件名</code>。比较后把最终版本写入本地交接原文件，再执行
+Merge。若云端又变了，重新 Run 核对。</li>
+<li><strong>一侧缺失</strong>。已登记文件不会自动删除另一边或反复复活。希望补回时用
+Restore。任务可从仍在的一端补回，摘要和方法须从本机发布。结束交接时分别在两端归档。</li>
+<li><strong>中断或并发编辑</strong>。核实 Status、目录和空间后再
+Preview、Run。旧版本保存在被修改端的
+<code>.history\随机编号\原文件名</code>。若在备份后中断，下一次 Run
+核对原件再接续。并发修改时保留历史文件并核对两端。历史和冲突文件须自行归档。Drive
+替换后文件 ID 可能变化，日常从目录链接进入。</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Merge   <span class="op">-</span>Name <span class="st">&#39;task-公开论文查证.md&#39;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$cloud</span> <span class="op">-</span>Action Restore <span class="op">-</span>Name <span class="st">&#39;task-公开论文回报.txt&#39;</span></span></code></pre></div>
+<h2 id="哪些工作能关机后继续">哪些工作能关机后继续</h2>
+<p>截至 2026-12-31
+核对下列官方页面。以本人的地区、语言、年龄、账户和界面实际开放为准。</p>
+<ul>
+<li><a href="https://support.google.com/gemini/answer/17094507?hl=en">Task</a>
+适合资料调查和可暂停的多步任务。要求年满 18 岁、个人账号、开启
+History，在 Gemini 支持地区中排除欧洲经济区、英国、瑞士和尼日利亚。本地
+Chrome 操作须保持设备和浏览器运行，关机前检查线程里的实际浏览器。无 Task
+时可以继续用原生聊天和手工文件交接。</li>
+<li><a href="https://support.google.com/gemini/answer/19051148?hl=en">Agent</a>
+是侧栏长期对话入口，逐步在美、澳、加、韩开放。需开启 Task，通过 <a href="https://support.google.com/gemini/answer/16598406?hl=en">Personal
+Intelligence</a> 连接 Workspace。个人智能按授权利用 Google 应用信息，受
+History、地区、Workspace
+智能功能和账户限制。只打开所需连接，工作、学校或受监管账户不套用个人权益。</li>
+<li><a href="https://support.google.com/gemini/answer/17094296?hl=en">Skills</a>
+在「自定义 → Skills → 创建 → 上传」选择顶层含 <code>SKILL.md</code>
+的兼容目录或 ZIP，名称用小写单词和连字符，总计至多 100
+MB。核对引用和权限后创建，任务里用 @
+选择。脚本不能请求外部网站。保留私人方法原文，缺依赖或不兼容时在本地原宿主运行。</li>
+<li><a href="https://support.google.com/gemini/answer/17209137?hl=en">自定义
+Connected Apps</a> 目前要求美国、英文、18 岁以上个人账号且开启
+History，在网页连接可信的 MCP 服务器 URL。本机 stdio
+和本地回环地址不能直接供云端使用。工作站不把本机端口暴露到公网。</li>
+</ul>
+<h2 id="我想查剩余额度决定去哪里做">我想查剩余额度，决定去哪里做</h2>
+<p>下表是官方公开档位及本人查询路径，未读取个人余额。关掉自动充值、超额扣费和自动计费回退，余额或资格不清楚时停下核实。</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>查询与判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确认订阅和存储</td>
+<td><a href="https://one.google.com/">Google One</a> 查实付方案，<a href="https://one.google.com/storage">存储</a> 看共享容量。<a href="https://support.google.com/googleone/answer/16286513?hl=en">Ultra</a>
+按档位有 20 或 30 TB，5x 或 20x 只描述特定产品用量。</td>
+</tr>
+<tr>
+<td>Gemini 和 Antigravity</td>
+<td>Gemini 设置看 Usage limits。Antigravity 在模型选择器查看，或按<a href="https://antigravity.google/docs/cli/commands/usage/">官方命令</a>执行
+<code>agy usage --json</code>、会话内
+<code>/usage</code>、<code>/credits</code>。API 密钥登录改查 <a href="https://aistudio.google.com/usage">AI Studio 用量</a>。</td>
+</tr>
+<tr>
+<td>创作</td>
+<td><a href="https://labs.google/fx/tools/flow">Flow</a> 头像看余量，<a href="https://one.google.com/ai/activity">活动页</a> 查明细。<a href="https://support.google.com/flow/answer/16526234?hl=en">官方规则</a>列每日
+50，Pro 月增 1,000，两个 Ultra 价格档月增 10,000 或
+25,000，未用专属月额不结转。另购 AI credits
+可跨部分支持的产品使用。生成前核对模型和成本。Vertex、GenMedia 和开发者
+API 不能默认抵扣 Flow 专属积分。</td>
+</tr>
+<tr>
+<td>临时算力</td>
+<td><a href="https://colab.research.google.com/">Colab</a>
+资源面板查看。<a href="https://support.google.com/googleone/answer/14534406?hl=en">Pro</a>
+列 200 CCU，Ultra 依方案为 1,000 或 2,000。按<a href="learning.html">学习入口</a>用已装配的 <a href="https://github.com/googlecolab/google-colab-cli">Colab CLI</a>
+执行
+<code>&amp; $py @study colab usage</code>，查看余额、每小时消耗和活动分配。结束时保存并释放会话。<a href="https://github.com/googlecolab/colab-mcp">官方 MCP</a>
+另需宿主连接，不重复部署。</td>
+</tr>
+<tr>
+<td>开发者赠金</td>
+<td><a href="https://me.developers.google.com/benefits">本人权益页</a>
+查看领取状态及适用账单。<a href="https://developers.google.com/profile/help/benefits">规则</a>列
+Pro、Ultra 5x、Ultra 20x 每月分别 10、40、100
+美元，按首次激活周年月日发放。可适用部分 GenAI 和 Cloud
+服务，取决于实际绑定与资格。<a href="https://ai.google.dev/gemini-api/docs/billing">Gemini API
+计费</a>可能要求先预付，不自动开通。</td>
+</tr>
+<tr>
+<td>Cloud 试用及 OCR</td>
+<td><a href="https://console.cloud.google.com/billing">Cloud Billing</a>
+选账户，在 Credits 检查余额、Scope、起止日期和项目。按<a href="https://docs.cloud.google.com/free/docs/free-cloud-features">迎新规则</a>，300
+美元试用为 90 天，不抵 AI Studio Gemini API。2026-11-16
+起注册试用或升级的账户还有 Gemini platform（原 Vertex AI）限制。<a href="https://cloud.google.com/products/document-ai/pricing">Document
+AI</a> 单独核对处理器、附加功能、页数与适用 SKU，勿假定可抵扣。</td>
+</tr>
+<tr>
+<td>学生与远程开发</td>
+<td><a href="https://education.github.com/pack">GitHub 学生权益</a>
+逐项查资格和到期日。<a href="https://github.com/codespaces">Codespaces</a> 或
+<code>gh codespace list</code> 查机器，<a href="https://github.com/settings/billing">Billing</a>
+查计算和存储用量。停止机器仍须检查保留存储。</td>
+</tr>
+</tbody>
+</table>
+<p>已配置 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/billing/accounts/list">gcloud</a>
+时可用 <code>gcloud billing accounts list</code> 和
+<code>gcloud billing projects list --billing-account=账户ID</code>
+核对项目归属。赠金明细回 Billing 核对。Google <a href="https://developers.google.com/workspace/guides/workspace-cli">Workspace
+CLI</a> 当前为 <code>gwscli</code>，命令随服务动态发现，可用
+<code>gwscli drive --help</code> 查看。它与社区 <code>gws</code>
+不同。日常交接已由 Rclone 完成，无需再授权另一套 Workspace CLI。</p>
+<h2 id="验证与维护">验证与维护</h2>
+<p><a href="../../stations/cloud/sync.py">脚本</a>使用 Rclone
+原生单文件传输、校验和历史目录。普通 <a href="https://rclone.org/bisync/">bisync</a>
+会传播删除，故由本机保存上次一致的摘要，逐项决定方向。真实 Rclone 1.76.1
+Linux 校验官方 SHA256SUMS
+后，使用隔离中文路径和合成数据验证双向新增、同大小修改、冲突合并、删除不传播、敏感项排除、重复触发和中断恢复。可设置环境变量
+<code>PP_TEST_RCLONE</code> 为固定版绝对路径，运行
+<code>python -I -X utf8 tests/cloud/test_exchange.py</code>。<a href="https://github.com/SOMEBODYJUN/co-work-anl/blob/work/ai-workstation/.github/workflows/cloud.yml">Windows
+验证</a> 检查发行文件、PowerShell 和实际任务注册。个人浏览器授权、Drive
+真实回传、设备登录补跑和各产品余额需本人环境核验。</p>
+<footer class="book-footer">Personal Proxy · 原生工具，按需使用　<a href="index.html">回到目录</a></footer>
+</body>
+</html>
