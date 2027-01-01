@@ -2,7 +2,7 @@
 
 **设计4.0，阶段1。** 供用户自行让Gemini、Claude或其他作者写剧情。本会话实际设计代理为GPT-6.3 Astra/ultra；没有调用Gemini或Claude，没有取得它们的账号、计费或输出。交接文件是中立内容格式，不是已实现的导入插件。
 
-作者读[世界规则](../open-world-design.md)、[场景](../world-100-atlas.md)、[车船](../world-scale-vehicles-4.md)及[本格式](contract.md)，复制[空白模板](template.md)。可分别用[Gemini写作任务](gemini-brief.md)、[Claude写作任务](claude-brief.md)。作者完成后只交.md；用户可以只读无剧透钩子，把作者册交回本项目评审，不需要提前知道分叉和结局。
+作者读[4.0世界规则](../master-design-4.md)、[场景](../world-100-atlas.md)、[车船](../world-scale-vehicles-4.md)及[本格式](contract.md)，复制[空白模板](template.md)。可分别用[Gemini写作任务](gemini-brief.md)、[Claude写作任务](claude-brief.md)。作者完成后只交.md；用户可以只读无剧透钩子，把作者册交回本项目评审，不需要提前知道分叉和结局。
 
 我们收到明确附加的文件后，按以下顺序处理：保留原稿与来源→编辑评审→登记地点/人物/事实/物件→纸面推演拒绝、失败和中断→与原故事冲突检查→形成可制作的内容包。当前没有自动监控账号或扫描其他Library文件。
 
