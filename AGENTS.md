@@ -8,6 +8,8 @@
 
 [启动词](prompts/launch-prompt.md)负责开工，[总协调词](prompts/coordinator-prompt.md)规定逐份流程，[单份任务词](prompts/worker-prompt.md)用于子代理，[START-HERE.md](START-HERE.md)提供命令示例。使用项目内 `math-notes-evidence-audit` 的规程、工具合同和真实台账格式；数学编辑可参考 `handwritten-math-notes-to-latex`。
 
+指定处理抽象代数或以三位 Boss 合作处理微分几何时，使用[本轮简短启动词](prompts/aa-dg-start.md)中的范围和分工。
+
 ## 工作标准
 
 - 逐页先看全页，再看高清重叠分区；完整保留正文、条件、公式、证明路线、例题、旁注、箭头、图、涂改、重复及原待填位置。
