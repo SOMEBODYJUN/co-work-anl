@@ -88,8 +88,7 @@ module.exports=({load,action,person})=>{
     act('letter',[rest,letter,give,step,rest],[120,188,455,138,106],false,2,'toolTip',true)
     act('receive',[rest,step,give,letter,rest],[108,200,300,394,124],false,2,'toolTip',true)
   }
-  const [reach,lower,sit,book]=live.slice(8,12)
-  action('owner.reach','S',['owner.S.0',reach],[122,344],false,1,'palm')
+  const [lower,sit,book]=live.slice(9,12)
   action('owner.sit','S',['owner.S.0',lower,sit],[115,221,995],false,2,'seat')
   action('owner.rise','S',[sit,lower,'owner.S.0'],[191,211,138],false,1,'seat')
   action('owner.read','E',[sit,book,sit],[121,967,191],false,1,'toolTip',true)

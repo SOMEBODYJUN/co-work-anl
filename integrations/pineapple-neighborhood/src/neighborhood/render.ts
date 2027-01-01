@@ -141,6 +141,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
   }
   function item(id:string,x:number,y:number,target=id,angle=0){blit(id,x,y,angle);hitFrame(target,id,x,y,angle);}
   let stack:{z:number;paint:()=>void}[]=[];
+  const priorDoor=new WeakMap<object,string>();
   const layer=(z:number,paint:()=>void)=>stack.push({z,paint});
   function shadow(x:number,y:number,w=17){
     ctx.fillStyle="#553b4338";ctx.beginPath();ctx.ellipse(x,y-1,w/2,Math.max(2,w*.12),0,0,Math.PI*2);ctx.fill();
@@ -151,11 +152,11 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
       if(p.when&&(p.when==="night")!==evening(d))continue;
       const img=images.get(p.file);if(!img)continue;
       const [l,b,r,t]=p.worldBounds;
+      const entry=["W002","W004"].includes(d.scene)&&b<1&&["prop.portal","prop.kiosk"].includes(p.asset??"");
       const paint=()=>{
         const src=p.sourceRect??[0,0,img.naturalWidth,img.naturalHeight];
-        ctx.drawImage(img,...src as [number,number,number,number],X(l),Y(t),(r-l)*m,(t-b)*n);
+        ctx.drawImage(img,...src as [number,number,number,number],X(l),Y(t+(entry ? .96 : 0)),(r-l)*m,(t-b)*n);
       };
-      const entry=["W002","W004"].includes(d.scene)&&b<1&&["prop.portal","prop.kiosk"].includes(p.asset??"");
       if(p.layer==="foreground"&&!entry)layer(Y(b),()=>{
         const feet=d.owner;
         ctx.globalAlpha=r-l>=1&&feet.x>l&&feet.x<r&&feet.y>b&&feet.y<t?.47:1;
@@ -177,13 +178,19 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
       blit(sign,x,y);
       hits.push({x,y,r:13,h:30,id:t.id});return;
     }
-    const suffix=d.scene==="W002"&&k==="focus"&&s.action?.t.key==="linked_01"?"give":status(d,t);
+    let suffix=d.scene==="W002"&&k==="focus"&&s.action?.t.key==="linked_01"?"give":status(d,t);
+    const action=s.action;
+    if(action?.t.id===t.id&&action.c.verb==="open_close"){
+      if(!action.committed)priorDoor.set(action,suffix);
+      else if(action.frame===action.contact)suffix=priorDoor.get(action)??suffix;
+    }
     const base=d.scene==="W004"&&k==="side"?"prop.backgate":d.scene==="W002"&&k==="front"?"prop.frontgate":t.id;
     let id=frames[base+"."+suffix]?base+"."+suffix:base;
     if(evening(d)&&frames[id+".night"])id+=".night";
     const f=frames[id];
     if(!f)return;
     const offset=f.offset??[0,0];x+=offset[0]*m;y-=offset[1]*n;
+    if(d.scene!=="W001"&&t.exit&&t.y<1)y-=.96*n;
     const kf=size(f);
 
     const grounded=["mat","bowl","contest_03","signal_01","chalk"].includes(k);
@@ -237,6 +244,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
   }
   const movement:Record<string,{age:number;moving:boolean;dir:number;pose:string;transition:string;phase:number;feet:Point}>={};
   let ownerTool="";
+  let ownerWaist=point(0,0);
   function actor(s:Simulation,name:"owner"|"dog"|"cat",x:number,y:number,z:number,dir:number,moving:boolean,pose:string,zoom=1){
     const d=s.d,prev=movement[name];
     if(!prev||prev.moving!==moving||prev.dir!==dir||prev.pose!==pose){
@@ -271,7 +279,10 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
     const f=frames[id];
     if(!f)return point(x,y);
     if(!d.round&&name!=="owner")hitFrame(name==="dog"?"P22":"SLOT7.W005.focus",id,x,y,0,zoom);
-    if(name==="owner")ownerTool=s.action&&art.contacts?.[clip]?.toolAlreadyIncluded?f.tool??"":"";
+    if(name==="owner"){
+      ownerTool=s.action&&art.contacts?.[clip]?.toolAlreadyIncluded?f.tool??"":"";
+      ownerWaist=socket(f,"body",x,y);ownerWaist.y+=.05*m;
+    }
     layer(z,()=>{
       shadow(x,y,(name==="owner"?.32:.63)*m*zoom);
       blit(id,x,y,0,zoom);
@@ -355,7 +366,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
       d.chalk?"chalk":"",d.hard.place==="carried"?"SLOT7.S6-001.ball":"",
       d.foam.place==="carried"?"SLOT7.S6-001.foam":"",d.heldBox?"OBJ7.S6-001.crate":""];
     layer(y+.75,()=>{
-      if(d.leash==="waist"&&c?.verb!=="tether")blit("P26.loop",x+(d.owner.dir>4?5:-5),y-.75*m);
+      if(d.leash==="waist"&&c?.verb!=="tether")blit("P26.loop",ownerWaist.x+(d.owner.dir>4?5:-5),ownerWaist.y);
       for(const item of held)if(item){
         if(ownerTool==="letter"&&item==="SLOT7.W002.linked_01"||ownerTool==="book"&&item.startsWith("book"))continue;
         const f=frames[item];if(!f)continue;

@@ -29,7 +29,8 @@ export function frameAt(id:string,age:number){
   return c.frames.at(-1)!;
 }
 export function clipFor(actor:string,pose:string,heading:string){
-  return [actor+"."+pose+"."+heading,actor+"."+pose,actor+".idle."+heading]
+  const cardinal=heading.length===2?(heading.includes("N")?"N":"S"):heading;
+  return [actor+"."+pose+"."+heading,actor+"."+pose+"."+cardinal,actor+"."+pose,actor+".idle."+heading]
     .find(key=>!!clips[key])??actor+"."+heading+".0";
 }
 export function frameFor(id:string,name:string,d?:State){
@@ -66,15 +67,20 @@ export function contactOffset(gesture:"clip"|"release"|"wipe"|"pet",side:1|-1,st
 // entire dog across the picture to compensate for an unrelated stand point.
 export function propContactOffset(actor:"owner"|"dog",pose:string,heading:string,id:string,
   targetAnchor:string,state?:State):Point|undefined {
+  if(state?.scene==="W002"&&id.startsWith("OBJ7.W001.front"))id=id.replace("OBJ7.W001.front","prop.frontgate");
+  if(state?.scene==="W004"&&id.startsWith("OBJ7.W001.side"))id=id.replace("OBJ7.W001.side","prop.backgate");
   const key=clipFor(actor,pose,heading),contact=art.contacts?.[key];
   const f=frames[frameFor(frameAt(key,(contact?.contactMs??300)/1000),actor,state)],target=frames[id];
   if(!f||!target)return;
   const active=anchor(f,contact?.anchor??(actor==="dog"?"nose":"hand"));
   const goal=anchor(target,targetAnchor),o=target.offset??[0,0];
-  return point(o[0]+goal.x-active.x,o[1]+(active.y-goal.y)/PROJECTION);
+  const exterior=state?.scene==="W002"&&id.startsWith("prop.frontgate")||state?.scene==="W004"&&
+    (id.startsWith("prop.backgate")||id.startsWith("OBJ7.W002.door_03"));
+  return point(o[0]+goal.x-active.x,o[1]+(exterior ? .96 : 0)+(active.y-goal.y)/PROJECTION);
 }
 export function actionPose(s:Simulation){
   const a=s.action;if(!a)return s.ownerPose;
+  if(a.pose)return a.pose;
   const {verb:v,sub}=a.c;
   if(a.t.key==="mat"&&v==="care")return "wipe";
   if(a.t.key==="P22"&&v==="care")return "pet";

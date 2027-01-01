@@ -74,7 +74,20 @@ for(const [file,sheet]of Object.entries(sheets)){
       assert(shoeAt(f.ax-27)&&shoeAt(f.ax+27),id+' both shoes on floor')
     }
     const sourceId=sourceOf(id)
-    if(sourceId.startsWith('owner.handle.'))assert(shoeAt(f.ax)&&opaque(...f.palm),id+' heel or hand')
+    if(/^owner\.handle\.[EW]\./.test(sourceId))assert(shoeAt(f.ax)&&opaque(...f.palm),id+' heel or hand')
+    if(/^owner\.(handle|reach)\.[NS]\./.test(sourceId)){
+      const name=sourceId.slice(0,-2),c=clips[name]
+      assert(!f.tool&&opaque(...f.palm),id+' expected a visible empty hand')
+      assert(shoeAt(f.ax-15)&&shoeAt(f.ax+15),id+' grounded feet')
+      if(sourceId.endsWith('.2')){
+        const high=name.startsWith('owner.reach.'),height=(f.ay-f.palm[1])*f.worldScale
+        assert(high?height>=1.4&&height<=1.6:height>=.9&&height<=1,id+' palm height')
+        assert(c.frames[2]===sourceId&&c.frames.every(key=>frames[key].dir===f.dir),name)
+        assert(!c.loop&&c.frames.at(-1)==='owner.'+f.dir+'.0',name)
+        assert(contacts[name].anchor==='palm'&&contacts[name].contactMs===c.ms[0]+c.ms[1],name)
+        assert.deepEqual(c.ms,clips[name.slice(0,-1)+'E'].ms)
+      }
+    }
     if(/^owner\.handle\.[EW]\.2$/.test(sourceId)){
       const height=(f.ay-f.palm[1])*f.worldScale
       const reach=(f.palm[0]-f.ax)*f.worldScale*(f.dir==='W'?-1:1)

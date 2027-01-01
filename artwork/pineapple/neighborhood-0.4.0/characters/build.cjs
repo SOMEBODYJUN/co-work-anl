@@ -180,4 +180,5 @@ require('./visitors.cjs')({load,cardinal,diagonal,walk,action,person,frames,shee
 require('./idle.cjs')({load,cardinal,diagonal,dog,clip})
 require('./costumes.cjs')({load,target,frames,origins})
 require('./handle.cjs')({load,action,person})
+require('./front-back.cjs')({load,action,person})
 emit()

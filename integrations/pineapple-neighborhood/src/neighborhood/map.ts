@@ -72,7 +72,9 @@ export function targets(d:State) {
     o.actionIds=entry.actionIds;
     const place=(p:Point,dx=0,dy=-.47)=>Object.assign(o,{...point(p.x,p.y),at:point(p.x+dx,p.y+dy)});
     if (d.scene==="W001") {
-      if(o.key==="front")place(o,.663,1.74);
+      // The outside steps are centred on the inset door. Both the low
+      // latch and the indoor landing must be within one step of the sill.
+      if(o.key==="front")place(o,.663,.99);
       if(o.key==="closet")place(o,-.76,.93);
       if(o.key==="entry")place(o,-.32,.96);
       if(o.key==="side") place(o,.44,0);

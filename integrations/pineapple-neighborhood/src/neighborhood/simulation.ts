@@ -3,8 +3,8 @@ import { blocked, choices, shortcut, transact, type Choice } from "./actions";
 import { courtStep, inSweep, moving, swing } from "./court";
 import { inviteValid, roundKey, roundStep, startRound } from "./contest";
 import { navigation, near, nest, sameDog, stand, targets, type Target } from "./map";
-import { contactOffset, propContactOffset } from "./presentation";
-import { bedtime, facing, load, night, rain, valid, type State } from "./state";
+import { clips, contactOffset, propContactOffset } from "./presentation";
+import { bedtime, compass, facing, load, night, rain, valid, type State } from "./state";
 
 const DT=1/60;
 const moves=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"];
@@ -14,7 +14,7 @@ const dirKeys=(keys:Set<string>)=>point(
 type Body=State["owner"];
 type Crossing={owner:Point;dog:Point;ownerEnd:Point;dogEnd:Point};
 export type Action={t:Target;c:Choice;frame:number;contact:number;end:number;committed:boolean;
-  blend:number;cancelled?:boolean;align?:Point;shift?:Point;crossing?:Crossing};
+  blend:number;cancelled?:boolean;align?:Point;shift?:Point;pose?:string;crossing?:Crossing};
 const ease=(t:number)=>t*t*(3-2*t);
 const pos=(p:Point)=>point(p.x,p.y);
 // Sort by the shortest safe adjustment. At a threshold the owner must
@@ -223,7 +223,7 @@ export class Simulation {
       }
     }
     const anchor=stand(this.floor,t);
-    if(anchor&&distance(anchor,this.d.owner)>.055&&!["P22","ball","foam"].includes(t.key)&&c.verb!=="tether"){
+    if(anchor&&distance(anchor,this.d.owner)>.055&&!["P22","ball","foam"].includes(t.key)&&c.verb!=="tether"&&!this.reachProp(t,c)){
       this.go(id,c);return;
     }
     this.selection=t.id;this.route=[];
@@ -234,6 +234,30 @@ export class Simulation {
     this.pending={id:t.id,c};this.dogWait=12;
     this.freeGoal=undefined;
     this.say("等菠萝走近",1.2);
+  }
+  private reachProp(t:Target,c:Choice){
+    const d=this.d,k=t.key;
+    if(c.verb!=="open_close"&&c.verb!=="store_take"&&!(k==="entry"&&c.verb==="pick_place"))return;
+    if(!["hook","P39","front","side","shelf","closet","entry","store_01","window","door_03"].includes(k))return;
+    // The outside knob is behind the cabinet collision hull. Reach into a
+    // visible compartment, keeping both knees on the walkable side.
+    const anchor=k==="closet"?(c.sub==="umbrella"?"umbrella":"coat"):
+      k==="hook"||k==="P39"?"ring":k==="shelf"?"book":
+      k==="store_01"&&c.verb==="store_take"?"opening":"hand";
+    const low=k==="front"&&d.scene==="W001"||["hook","P39","shelf","entry","closet"].includes(k);
+    const poses=low?["pad"]:k==="window"?["reach","handle"]:["handle","reach"];
+    const options:{pose:string;dir:number;feet:Point;step:number}[]=[];
+    for(const pose of poses)for(const dir of [2,6,0,4]){
+      const heading=compass[dir];
+      if(!clips["owner."+pose+"."+heading])continue;
+      const offset=propContactOffset("owner",pose,heading,t.id,anchor,d);
+      if(!offset)continue;
+      const feet=point(t.x+offset.x,t.y+offset.y);
+      const step=distance(d.owner,feet);
+      if(step>.83||distance(feet,t.at)>=.83||!this.floor.visible(d.owner,feet))continue;
+      options.push({pose,dir,feet,step});
+    }
+    return options.sort((a,b)=>a.step-b.step)[0];
   }
   private begin(t:Target,c:Choice){
     const d=this.d;
@@ -249,6 +273,12 @@ export class Simulation {
     const rest=c.verb==="sit_rest"&&["P36","nest","P42"].includes(t.key);
     const approach=c.verb==="care"&&["soft","rest"].includes(t.key);
     const behind=c.verb==="cleanup"||d.scene==="W005"&&c.verb==="ecology";
+    const reach=this.reachProp(t,c);
+    if(reach&&reach.step>.44){
+      // Walk to the chosen side first. Re-check both the target and the
+      // lead on arrival before starting the wind-up.
+      this.stroll(reach.feet);this.pending={id:t.id,c};this.destination=t.id;return;
+    }
     if(sameDog(d)&&!d.sleep){
       let goal:Point|undefined;
       if(food){
@@ -270,6 +300,9 @@ export class Simulation {
         this.wake();return this.meet(t,c,goal);
       }
       if(c.verb==="traverse"&&d.leash==="clipped"&&pathLength(this.leash)>1.15)return this.meet(t,c);
+      // Even with a bend at a corner, walking the last step may lengthen
+      // the current lead by at most that step. Reel in before reaching.
+      if(reach&&d.leash==="clipped"&&pathLength(this.leash)+reach.step>2.42)return this.meet(t,c);
       if(clip&&(distance(d.owner,d.dog)>=1.18||!this.floor.visible(d.owner,d.dog)||pathLength(this.leash)>1.18)){
         this.wake();return this.meet(t,c);
       }
@@ -280,6 +313,7 @@ export class Simulation {
       if(d.area!==next.area)crossing={owner:pos(d.owner),dog:pos(d.dog),ownerEnd:pos(next.owner),dogEnd:pos(next.dog)};
     }catch(error){this.feedback(error);return;}
     let align:Point|undefined,shift:Point|undefined;
+    if(reach){shift=reach.feet;d.owner.dir=reach.dir;}
     if(c.verb==="cleanup"&&t.index!==undefined){
       const right=d.owner.x<=t.x;
       const id=d.waste[t.index]?.solid?"fx.waste":"fx.puddle";
@@ -314,7 +348,7 @@ export class Simulation {
     const contact=t.key==="bowl"&&c.verb!=="inspect"?30:clip?(d.leash==="clipped"?30:42):c.verb==="inspect"?8:c.verb==="traverse"?24:c.verb==="open_close"?18:23;
     const recovery=c.verb==="sit_rest"?(rest?41:31):c.verb==="inspect"?8:18;
     const end=crossing?contact*2:clip?66:contact+recovery;
-    this.action={t,c,frame:0,contact,end,committed:false,blend:0,align,shift,crossing};
+    this.action={t,c,frame:0,contact,end,committed:false,blend:0,align,shift,pose:reach?.pose,crossing};
     if(crossing){
       d.owner.dir=crossing.ownerEnd.y>d.owner.y?0:4;
       if(sameDog(d))d.dog.dir=d.owner.dir;

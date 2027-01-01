@@ -41,7 +41,7 @@ node verify.cjs
 [review.cjs](review.cjs) 使用 playwright-core 启动临时浏览器，仅读取已构建的前端。先在临时配置中由游戏保存一份合法的初始进度，再按审查点复制独立测试存档，分别截取场景。可以从仓库根目录调用，按需设置 `CHROMIUM` 指向可执行文件。
 
 ```sh
-node artwork/pineapple/neighborhood-0.4.0/environments/review.cjs .state/remake-final/maodie/dist artwork/pineapple/neighborhood-0.4.0-preview/art-review
+node artwork/pineapple/neighborhood-0.4.0/environments/review.cjs .state/remake-candidate/maodie/dist artwork/pineapple/neighborhood-0.4.0-preview/art-review
 ```
 
-附加参数可仅检查指定视角，例如 `home furnished arcade hard`。这些视图用于看实际渲染器的前后遮挡、落点、接缝与画面密度，不得作为连续行走、已解锁物品或真实玩家存档的证据。
+附加参数可仅检查指定视角，例如 `home furnished arcade hard`。默认取景保留完整的 1100 × 760 浏览器视口。另有 `doorhandle cabinet outside` 三个开合动作测试，先从测试存档进入场景，通过界面选择开合，在动作接触时保留 1536 × 1026 的原画布，便于核对手的落点。这些视图用于看实际渲染器的前后遮挡、落点、接缝与画面密度，不得作为连续行走、已解锁物品或真实玩家存档的证据。

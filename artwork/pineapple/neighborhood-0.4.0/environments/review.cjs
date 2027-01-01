@@ -37,8 +37,32 @@ const cases = [
   ['corner','S6-001',[2.38,12.98,0],[1,-1.05],{area:'hard',waiting:true}],
   ['entrance','W002',[3,1.09,0],[2,1],{}],
   ['backgate','W004',[3,1.14,0],[2,1],{}],
-  ['lane','W005',[17,1.34,0],[16,1],{}]
+  ['lane','W005',[17,1.34,0],[16,1],{}],
+  ['doorhandle','W001',[2.663,1.74,4],[4.1,3.1,2],{leash:'hook'},'OBJ7.W001.front'],
+  ['cabinet','W001',[4.24,1.53,3],[2.95,3.11,0],{leash:'hook'},'OBJ7.W001.closet'],
+  ['outside','W002',[3,1.06,0],[3.67,1.06,2],{leash:'clipped',front:true},'OBJ7.W001.front']
 ];
+// Use ordinary map and menu input for grip inspection. Capture renderer output
+// on the contact tick, before the hand returns to its resting position.
+async function onDoorContact(page,id){
+  const world=page.locator('main.world[data-ready=true]');
+  if(await world.getAttribute('data-target')!==id){
+    await page.keyboard.press('m');
+    await page.locator('button[data-go="'+id+'"]').click();
+    await page.locator('main.world[data-target="'+id+'"][data-mode=walk]').waitFor();
+  }
+  await world.focus();
+  await page.keyboard.press('x');
+  await page.locator('button[data-do="open_close"]').click();
+  const frame=await page.waitForFunction(()=>{
+    const state=document.querySelector('main.world')?.dataset;
+    if(state?.mode==='acting'&&state.contact==='true')return document.querySelector('canvas').toDataURL('image/png');
+  },undefined,{timeout:8000});
+  const src=await frame.jsonValue();
+  await frame.dispose();
+  assert(src.startsWith('data:image/png;base64,'));
+  return Buffer.from(src.split(',')[1],'base64');
+}
 const mime = {'.css':'text/css','.html':'text/html','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.ogg':'audio/ogg','.wav':'audio/wav','.mp3':'audio/mpeg','.woff2':'font/woff2'};
 const server = http.createServer((req,res)=>{
   const u = new URL(req.url,'http://localhost');
@@ -82,7 +106,7 @@ async function main(){
     const save=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
     assert(save.neighborhood);
     await initial.close();
-    for(const [name,scene,owner,dog,extra] of cases){
+    for(const [name,scene,owner,dog,extra,contactId] of cases){
       if(process.argv.length>4&&!process.argv.slice(4).includes(name))continue;
       const fixture = structuredClone(save);
       Object.assign(fixture.neighborhood,{scene,clock:4,owner:actor(...owner),dog:actor(...dog),leash:'waist'},extra);
@@ -91,7 +115,7 @@ async function main(){
         const p=await open(temporary);
         assert.equal(await p.locator('main.world').getAttribute('data-scene'),scene);
         await p.waitForTimeout(450);
-        const image=await p.screenshot({type:'png'});
+        const image=contactId?await onDoorContact(p,contactId):await p.screenshot({type:'png'});
         const target=path.join(out,'composition-'+name+'.png');
         fs.writeFileSync(target+'.tmp',image);
         fs.renameSync(target+'.tmp',target);

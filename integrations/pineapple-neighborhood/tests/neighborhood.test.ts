@@ -1,13 +1,13 @@
 import {describe,expect,it,vi} from "vitest";
-import {fresh,hour,load,night,valid,type State} from "../src/neighborhood/state";
+import {compass,fresh,hour,load,night,valid,type State} from "../src/neighborhood/state";
 import {navigation,near,stand,targets} from "../src/neighborhood/map";
 import {sources,type Scene} from "../src/neighborhood/catalog";
 import {blocked,choices,shortcut,transact} from "../src/neighborhood/actions";
 import {Simulation} from "../src/neighborhood/simulation";
 import {courtStep,kick} from "../src/neighborhood/court";
 import {boutPhase} from "../src/neighborhood/contest";
-import {propContactOffset} from "../src/neighborhood/presentation";
-import {distance,point} from "../src/world/paths";
+import {actionPose,propContactOffset} from "../src/neighborhood/presentation";
+import {distance,pathLength,point} from "../src/world/paths";
 
 const tick=(s:Simulation,n:number)=>{for(let i=0;i<n;i++)s.tick(1/60);};
 function settle(s:Simulation){
@@ -182,6 +182,54 @@ describe("direct controls and contextual actions",()=>{
     doOne(s,"OBJ7.W001.bowl","care","add");
     doOne(s,"OBJ7.W001.bowl","care","eat");
     expect([s.d.bag,s.d.food,s.d.eaten]).toEqual([11,0,1]);
+  });
+  it("walks to the actual latch, hook or shelf with the palm on its socket at commit",()=>{
+    for(const [scene,key,verb,sub,anchor] of [
+      ["W001","hook","store_take","","ring"],["W001","P39","store_take","","ring"],
+      ["W001","front","open_close","","hand"],["W002","front","open_close","","hand"],
+      ["W001","side","open_close","","hand"],["W004","side","open_close","","hand"],
+      ["W001","closet","open_close","","coat"],["W001","closet","store_take","umbrella","umbrella"],
+      ["W001","entry","pick_place","towel","hand"],["W001","shelf","store_take","","book"],
+      ["W001","window","open_close","","hand"],["W002","store_01","open_close","","hand"],
+      ["W002","door_03","open_close","","hand"],["W004","door_03","open_close","","hand"],
+    ] as const){
+      const d=fresh();
+      d.scene=scene;d.drip=key==="P39";d.closet=sub==="umbrella";d.towel=4;
+      d.coat=key==="closet"?"closet":"worn";d.jersey=true;
+      const t=targets(d).find(o=>o.key===key)!;
+      Object.assign(d.owner,stand(navigation(d),t));
+      if(t.exit){
+        d.leash="clipped";
+        Object.assign(d.dog,{x:d.owner.x+.9,y:d.owner.y});
+      }
+      const s=new Simulation({neighborhood:d}),label=scene+" "+key+" "+sub;
+      s.issue(t.id,choices(s.d,t).find(c=>c.verb===verb&&c.sub===sub)!);
+      for(let i=0;i<160&&!s.d.serial&&s.mode!=="walk";i++){
+        const prev={...s.d.owner};
+        tick(s,1);
+        expect(s.floor.visible(prev,s.d.owner),label).toBe(true);
+        expect(distance(prev,s.d.owner),label).toBeLessThan(.063);
+        expect(pathLength(s.leash),label).toBeLessThanOrEqual(2.42);
+      }
+      expect(s.action?.committed,label+" "+s.message).toBe(true);
+      expect(s.action?.pose,label).toBeTruthy();
+      const offset=propContactOffset("owner",actionPose(s),compass[s.d.owner.dir],t.id,anchor,s.d)!;
+      expect(distance(s.d.owner,point(t.x+offset.x,t.y+offset.y)),label).toBeLessThan(.001);
+      expect(valid(s.d),label).toBe(true);
+    }
+  });
+  it("does not walk back and forth between the cupboard and its approach point",()=>{
+    const s=new Simulation();
+    approach(s,"OBJ7.W001.closet");
+    primary(s);
+    const planted={...s.d.owner};
+    for(const sub of ["water","food"]){
+      s.primary();
+      expect(s.action?.c.sub).toBe(sub);
+      settle(s);
+      expect(distance(s.d.owner,planted)).toBeLessThan(.001);
+    }
+    expect(s.d.hasBottle&&s.d.hasBag).toBe(true);
   });
   it("reaches the actual food and water anchors from either side of the movable bowls",()=>{
     for(const layout of ["regular","by mat","beside nest"]){
