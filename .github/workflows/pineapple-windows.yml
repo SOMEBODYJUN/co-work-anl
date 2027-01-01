@@ -103,7 +103,7 @@ jobs:
             throw 'Unexpected installer product or version'
           }
           New-Item -ItemType Directory .state/package | Out-Null
-          Copy-Item -LiteralPath $setup.FullName, 'scripts/pineapple-windows.ps1', 'integrations/Maodie-LICENSE.txt' -Destination .state/package
+          Copy-Item -LiteralPath $setup.FullName, 'scripts/pineapple-windows.ps1', 'integrations/Maodie-LICENSE.txt', 'integrations/Pineapple-World-NOTICES.txt' -Destination .state/package
           $scriptHash = (Get-FileHash .state/package/pineapple-windows.ps1 -Algorithm SHA256).Hash
           (Get-Content scripts/pineapple-update.cmd) -replace '__UPDATER_SHA256__', $scriptHash |
             Set-Content .state/package/pineapple-update.cmd -Encoding ascii
