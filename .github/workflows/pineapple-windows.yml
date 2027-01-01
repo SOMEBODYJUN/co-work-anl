@@ -51,10 +51,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/pineapple-windows.yml/runs?event=push&branch=$env:GITHUB_REF_NAME&status=completed&per_page=5" | ConvertFrom-Json
+          $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/pineapple-windows.yml/runs?branch=$env:GITHUB_REF_NAME&status=completed&per_page=10" | ConvertFrom-Json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $prior = $runs.workflow_runs | Where-Object {
-            $_.head_branch -eq $env:GITHUB_REF_NAME -and $_.head_repository.full_name -eq $env:GITHUB_REPOSITORY
+            $_.head_branch -eq $env:GITHUB_REF_NAME -and $_.head_repository.full_name -eq $env:GITHUB_REPOSITORY -and
+              ($_.conclusion -in @('success', 'failure'))
           } | Select-Object -First 1
           if (-not $prior) { exit 0 }
           $source = $prior.head_sha
@@ -332,12 +333,12 @@ jobs:
           } finally {
             foreach ($entry in $created) { Remove-ItemProperty @entry }
           }
-      - name: Upgrade 菠萝之王 0.1.2 through 0.2.0, then reinstall 0.4.0
+      - name: Upgrade 菠萝之王 0.1.2 through 0.3.0, then reinstall 0.4.0
         env:
           LAUNCHER: ${{ steps.smoke.outputs.launcher }}
           RETEST: ${{ steps.reuse.outputs.bundle }}
         working-directory: .state/desktop/maodie
-        timeout-minutes: 8
+        timeout-minutes: 20
         run: |
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable runner required' }
           if ((Get-Item -LiteralPath $env:LAUNCHER).Directory.Name -cne '菠萝 Windows') {
@@ -358,8 +359,11 @@ jobs:
                 Copy-Item -LiteralPath $exe -Destination $release.FullName
               }
               # Keep the same executable. Only the local NSIS fixture gets the previous version.
+              # Its already-compressed artwork does not need repeated slow LZMA passes.
+              # Production installers retain their original compression and SHA-256.
               $fixture = Join-Path $env:RUNNER_TEMP 'previous-pineapple.json'
-              @{ version = $from } | ConvertTo-Json | Set-Content -Encoding utf8 $fixture
+              @{ version = $from; bundle = @{ windows = @{ nsis = @{ compression = 'none' } } } } |
+                ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $fixture
               pnpm tauri bundle --bundles nsis --config $fixture
               if ($LASTEXITCODE) { exit $LASTEXITCODE }
               $previous = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/*-setup.exe' -File |
