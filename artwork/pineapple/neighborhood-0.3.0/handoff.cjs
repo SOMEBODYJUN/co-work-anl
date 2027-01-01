@@ -39,7 +39,7 @@ const tiles=[
 ]
 const contacts=[
   ['owner.reach.E','owner.pose.14','hand','P26.loop'],
-  ['owner.clip.W','owner.contact.6','clip','dog.care.6','ring'],
+  ['owner.clip.W','owner.contact.6','clip','dog.care.2','ring'],
   ['owner.pet.E','owner.contact.1','hand','dog.W.0','head'],
   ['owner.wipe.W','owner.pose.10','hand','dog.care.4','paw'],
   ['owner.pour.E','owner.pose.5','hand',I(9),'water'],

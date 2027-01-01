@@ -70,10 +70,11 @@ export function targets(d:State) {
     if (d.scene==="W001") {
       if (["front","hook","closet","entry","hook_item"].includes(o.key)) place(o,0,.52);
       if(o.key==="side") place(o,.44,0);
+      if(o.key==="mat") place(o,-31/46,-1/34);
       if(o.key==="shelf") place(o,-.51,0);
       if(o.key==="sofa") place(seat(d));
       if(o.key==="nest") place(nest(d),0,-.34);
-      if(o.key==="bowl") place(bowl(d));
+      if(o.key==="bowl") place(bowl(d),.64,-.48);
       if(o.key==="hook_item"&&d.leash!=="hook") place(d.owner,0,0);
     }
     if (d.scene==="W002") {
@@ -121,7 +122,7 @@ export function targets(d:State) {
     if(d.display)out.push(create("P41","两层陈列柜",7.46,4,["store_take"],-.57,0));
     if(d.drip)out.push(create("P39","三钩长架",3.5,.18,["store_take"],0,.57));
   }
-  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],0,-.49),index}));
+  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],-.57,0),index}));
   if(d.scene==="S6-001"&&d.area==="street")
     out.push(create("P.foamRack","缓滚借球架",17,0,["store_take"]));
   for(const [id,a,b,x1,y1,x2,y2] of edges) {

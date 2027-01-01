@@ -12,7 +12,10 @@ if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) {
 
 $name = '菠萝之王'
 $oldName = '圆头耄耋'
-$version = '0.2.0'
+$version = '0.3.0'
+# Since 0.2.0 closing the world returns to the pet. The running app must
+# acknowledge --quit-for-update and flush the last save before taking a snapshot.
+$worldVersions = @('0.2.0', $version)
 $binary = 'maodie-desktop-pet.exe'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $oldFolder = Join-Path $env:LOCALAPPDATA $oldName
@@ -102,7 +105,9 @@ if ($old -and ($old.DisplayVersion -ne '0.1.1' -or
 }
 if ((-not $old -and (Test-Path -LiteralPath $oldExe)) -or
     (-not $current -and (Test-Path -LiteralPath $newExe)) -or
-    ($current -and $current.DisplayVersion -notin @('0.1.2', '0.1.3', '0.1.4', '0.1.5', $version))) {
+    ($current -and ($current.DisplayVersion -notin (@('0.1.2', '0.1.3', '0.1.4', '0.1.5') + $worldVersions) -or
+        -not (Test-Path -LiteralPath $newExe -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $newFolder 'uninstall.exe') -PathType Leaf)))) {
     throw '发现未登记的桌宠或其他版本，保留现状。'
 }
 
@@ -111,17 +116,15 @@ foreach ($pet in $running) {
     if ($pet.Path -notin @($oldExe, $newExe)) { throw '发现其他目录中的同名进程。请先正常退出。' }
 }
 $newRunning = @($running | Where-Object { $_.Path -eq $newExe })
-if ($newRunning.Count -and $current -and $current.DisplayVersion -eq $version) {
-    # Closing the world intentionally returns to the desktop pet. Ask this
-    # version's existing instance to save and quit the complete app instead.
+$worldExit = $newRunning.Count -and $current -and $current.DisplayVersion -in $worldVersions
+if ($worldExit) {
     $shutdown = Start-Process -FilePath $newExe -ArgumentList '--quit-for-update' -PassThru
     if (-not $shutdown.WaitForExit(15000) -or $shutdown.ExitCode -ne 0) {
         throw '新版桌宠未接受正常退出请求，未开始安装。请从托盘选择“退出”后重试。'
     }
 }
 foreach ($pet in $running) {
-    if ((-not $pet.HasExited) -and
-        ($pet.Path -ne $newExe -or -not $newRunning.Count -or $current.DisplayVersion -ne $version)) {
+    if ((-not $pet.HasExited) -and ($pet.Path -ne $newExe -or -not $worldExit)) {
         [void]$pet.CloseMainWindow()
     }
 }
@@ -201,7 +204,7 @@ Start-Sleep -Seconds 5
 $active = @(Get-PetProcesses)
 if ($active.Count -ne 1 -or $active[0].Path -ne $newExe) { throw '桌宠未成功启动或有重复进程。' }
 Write-Host "已核对新版安装、卸载项及单个运行进程，PID $($active[0].Id)。"
-Write-Host '请从聊天页或托盘打开“小屋与散步”：WASD移动主人，空格互动，Q招呼，E安静，R引导如厕，Esc暂停。请检查出门回家、家具与清理；关闭场景后恢复原桌宠。太极登录仍请用本人 Chrome 核实。'
+Write-Host '请从聊天页或托盘打开“小屋与散步”。WASD 移动主人，M 查看地点，轻按空格互动，长按选择动作，Q 招呼，F 近身扣解，Shift 收绳。Esc 暂停、回访经典小世界或保存回桌面。'
 if ($Build) {
     $answer = Read-Host "全部验收通过后输入 OK 清理本次构建目录，其他输入保留 $dest"
     if ($answer -ceq 'OK') {

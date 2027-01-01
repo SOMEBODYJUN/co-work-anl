@@ -110,7 +110,7 @@
      needs: {
 --- a/src-tauri/src/world/storage.rs
 +++ b/src-tauri/src/world/storage.rs
-@@ -11,6 +11,215 @@
+@@ -11,6 +11,226 @@
  const MAX_BYTES: u64 = 16 * 1024;
  const FILE: &str = "world.json";
  
@@ -317,6 +317,17 @@
 +            && self.waste.len() <= 16
 +            && self.waste.iter().all(|p| coord(p.x, p.y))
 +            && self.clock >= 0.0
++            && [
++                self.water, self.food, self.bottle, self.consumed, self.eaten, self.drained,
++                self.spilled, self.bag, self.filled, self.towel, self.bags, self.paws,
++            ]
++            .into_iter()
++            .all(|n| n >= 0.0 && n.fract() == 0.0)
++            && self.water <= 4.0
++            && self.food <= 4.0
++            && self.bottle <= 9.0
++            && self.paws <= 4.0
++            && self.towel <= 4.0
 +            && self.water + self.bottle + self.consumed + self.spilled + self.drained
 +                == 9.0 + self.filled
 +            && self.food + self.bag + self.eaten == 12.0
@@ -326,7 +337,7 @@
  #[derive(Serialize, Deserialize, PartialEq, Debug)]
  #[serde(rename_all = "lowercase")]
  enum Scene {
-@@ -57,6 +266,8 @@
+@@ -57,6 +277,8 @@
  #[serde(rename_all = "camelCase", deny_unknown_fields)]
  pub(crate) struct Snapshot {
      schema_version: u8,
@@ -335,7 +346,7 @@
      scene: Scene,
      owner: Point,
      dog: Point,
-@@ -71,6 +282,7 @@
+@@ -71,6 +293,7 @@
      fn valid(&self) -> bool {
          let n = &self.needs;
          self.schema_version == 1
@@ -343,7 +354,7 @@
              && valid_point(self.owner.x, self.owner.y)
              && valid_point(self.dog.x, self.dog.y)
              && self.deposits.len() <= 16
-@@ -81,7 +293,9 @@
+@@ -81,7 +304,9 @@
      }
  
      pub(super) fn outdoors(&self) -> bool {
@@ -354,3 +365,108 @@
      }
  }
  
+@@ -163,6 +388,104 @@
+     use super::*;
+     use serde_json::json;
+ 
++    fn with_neighborhood() -> Snapshot {
++        let mut base = sample();
++        // Exact fresh() payload from the game, including both ball containers.
++        base.neighborhood = Some(serde_json::from_str(r#"
++            {"version":1,"clock":0,"scene":"W001","area":"street","owner":{"x":3.7,
++            "y":2.75,"dir":4},"dog":{"x":2.8,"y":2.75,"dir":2},"cat":{"x":25.5,"y":8.4,
++            "dir":6},"leash":"hook","homeAlone":false,"waiting":false,"doorPass":false,
++            "rest":"","sleep":false,"wakeUntil":0,"quietUntil":0,"sit":"","bark":0,
++            "thirst":0.22,"fatigue":0.08,"toilet":0.74,"waste":[],"sealed":0,"bags":8,
++            "front":false,"side":false,"closet":false,"window":0,"lamp":2,"mat":0,
++            "matWet":[0,0],"matDry":false,"paws":0,"towel":0,"towelHung":false,
++            "coat":"closet","umbrella":"closet","coatWet":0,"umbrellaWet":0,"ropeWet":0,
++            "homewear":false,"jersey":false,"harness":false,"dogCoat":false,
++            "travel":false,"travelOpen":false,"display":false,"displayBook":false,
++            "drip":false,"bottle":9,"water":0,"food":0,"bag":12,"consumed":0,"eaten":0,
++            "drained":0,"spilled":0,"filled":0,"hasBottle":false,"hasBag":false,
++            "nestTurn":false,"nestMoved":false,"sofaMoved":false,"bowlMoved":false,
++            "house":false,"lid":false,"pad":false,"book":false,"page":0,"view":0,
++            "mail":false,"letter":"neighbor","greeted":false,"declineUntil":0,"slide":-48,
++            "slow":false,"slowTimer":0,"planter":false,"cart":25.5,"fish":false,
++            "prints":false,"familiar":false,"retreatUntil":0,"contests":0,"catWins":0,
++            "dogWins":0,"invitation":0,"chase":0,"contact":0,"streetGate":false,
++            "air":"closed","crate":false,"boxX":5,"heldBox":false,"pinned":true,"angle":0,
++            "angular":0,"push":0,"hard":{"place":"crate","x":0,"y":0,"z":0,"vx":0,"vy":0,
++            "vz":0,"spin":0},"foam":{"place":"rack","x":0,"y":0,"z":0,"vx":0,"vy":0,
++            "vz":0,"spin":0},"netPulled":false,"impacts":0,"bankMask":0,"wallX":0,
++            "wallY":0,"arch":0,"rim":0,"over":0,"netted":0,"chalk":false,"mark":false,
++            "markX":0,"markY":0,"readMark":false,"readWall":false,"foamPress":0,"nose":0,
++            "noseWait":0,"round":0,"dogHp":0,"catHp":0,"dogX":0,"catX":0,"jump":0,
++            "attack":0,"attackAge":0,"catAge":0,"evade":0,"result":0,"seen":"","seenAt":0,
++            "last":"","serial":0}
++        "#).unwrap());
++        base
++    }
++
++    #[test]
++    fn neighborhood_round_trip_keeps_classic_and_its_deposits() {
++        let dir = tempfile::tempdir().unwrap();
++        save(dir.path(), &sample()).unwrap();
++        let legacy = load(dir.path()).unwrap().unwrap();
++        assert!(legacy.neighborhood.is_none());
++        assert!(legacy.outdoors());
++        let mut upgraded = legacy;
++        upgraded.neighborhood = with_neighborhood().neighborhood;
++        let d = upgraded.neighborhood.as_mut().unwrap();
++        d.bottle -= 1.0;
++        d.water += 1.0;
++        save(dir.path(), &upgraded).unwrap();
++        let loaded = load(dir.path()).unwrap().unwrap();
++        assert!(!loaded.outdoors());
++        assert_eq!(loaded.scene, Scene::Park);
++        assert_eq!(loaded.deposits.len(), 1);
++        assert_eq!(loaded.owner.x, 1.25);
++        assert_eq!(loaded.neighborhood.unwrap().water, 1.0);
++        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
++    }
++
++    #[test]
++    fn neighborhood_rejects_unversioned_fields_and_impossible_stock() {
++        let dir = tempfile::tempdir().unwrap();
++        let value = with_neighborhood();
++        save(dir.path(), &value).unwrap();
++        let original = fs::read(dir.path().join(FILE)).unwrap();
++        let mut unknown = serde_json::to_value(&value).unwrap();
++        unknown["neighborhood"]["chat"] = json!("forbidden");
++        assert!(serde_json::from_value::<Snapshot>(unknown).is_err());
++        for (water, bottle) in [(-1.0, 10.0), (1.5, 7.5), (5.0, 4.0), (1.0, 9.0)] {
++            let mut bad = with_neighborhood();
++            let d = bad.neighborhood.as_mut().unwrap();
++            d.water = water;
++            d.bottle = bottle;
++            assert!(save(dir.path(), &bad).is_err());
++        }
++        assert_eq!(fs::read(dir.path().join(FILE)).unwrap(), original);
++    }
++
++    #[test]
++    fn future_neighborhood_is_rejected_and_original_is_recovered() {
++        let dir = tempfile::tempdir().unwrap();
++        let mut newer = with_neighborhood();
++        newer.neighborhood.as_mut().unwrap().version = 2;
++        assert!(save(dir.path(), &newer).is_err());
++        let bytes = serde_json::to_vec(&newer).unwrap();
++        let path = dir.path().join(FILE);
++        fs::write(&path, &bytes).unwrap();
++        assert!(load(dir.path()).unwrap().is_none());
++        assert_eq!(fs::read(&path).unwrap(), bytes);
++        save(dir.path(), &with_neighborhood()).unwrap();
++        let backup = fs::read_dir(dir.path())
++            .unwrap()
++            .flatten()
++            .find(|e| e.file_name().to_string_lossy().starts_with("world.recovered-"))
++            .unwrap();
++        assert_eq!(fs::read(backup.path()).unwrap(), bytes);
++        assert_eq!(load(dir.path()).unwrap().unwrap().neighborhood.unwrap().version, 1);
++    }
++
++
+     fn sample() -> Snapshot {
+         serde_json::from_value(json!({
+             "schemaVersion":1, "scene":"park",

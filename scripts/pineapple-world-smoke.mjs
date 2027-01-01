@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
+import neighborhood from "./neighborhood-smoke.cjs";
 
 assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
@@ -47,7 +48,7 @@ const seed = (scene = "home", owner = { x: 683, y: 710 }, dog = { x: 891, y: 737
   writeFileSync(file, JSON.stringify({ schemaVersion: 1, scene, owner, dog, windowOpen: false,
     needs: { pee: .95, poop: .75, water: .25, rest: .12 }, deposits: [], muted: true, volume: .35, ...extra }));
 };
-async function open() {
+async function open(classic = true) {
   await pet.locator(".pet-window").click({ button: "right" });
   const chat = await pageFor("chat");
   await pet.waitForFunction(async () =>
@@ -60,11 +61,18 @@ async function open() {
   await world.locator('main.world[data-ready="true"][data-paused="false"]').waitFor({ timeout: 45000 });
   await visible(false);
   assert.equal(await world.locator("canvas").count(), 1);
-  assert.ok(await world.locator("canvas").evaluate(c => c.width > 1000 && c.height > 600));
+  assert.match(await world.locator("main.world").getAttribute("data-scene"), /^(W001|W002|W004|W005|S6-001)$/);
   const label = await world.evaluate(() => window.__TAURI_INTERNALS__.metadata.currentWindow.label);
   assert.match(label, /^world-\d+$/);
   assert.ok(!report.windows.includes(label), "A retired native window was reused");
   report.windows.push(label);
+  if (classic) {
+    await world.getByRole("button", { name: "暂停", exact: true }).click();
+    await world.getByRole("button", { name: "回访经典小世界", exact: true }).click();
+    await world.locator('main.world[data-ready="true"][data-paused="false"]:is([data-scene="home"],[data-scene="park"])')
+      .waitFor({ timeout: 45000 });
+    assert.ok(await world.locator("canvas").evaluate(c => c.width > 1000 && c.height > 600));
+  }
   await world.locator(".world-screen").focus();
   return world;
 }
@@ -215,15 +223,45 @@ try {
   await close(world, true);
   await delay(2000);
   report.resources.returned = processInfo();
+  // A pre-upgrade v1 save with both settings and unfinished play. Exercise
+  // every new scene using the same controller as the clean-browser suite.
+  const old = neighborhood.legacyFixture();
+  seed(old.scene, old.owner, old.dog, old);
+  const result = await neighborhood.exercise({
+    open: () => open(false), close, capture,
+    chat: async page => {
+      await page.getByRole("button", { name: "打开对话", exact: true }).click();
+      await page.locator('main[data-paused="true"]').waitFor();
+      const chat = await pageFor("chat");
+      const before = await neighborhood.position(page);
+      await chat.locator("textarea").fill("五景对话输入 WASD Q F G 不应移动或发起竞技");
+      await chat.locator("textarea").pressSequentially("wasdfg");
+      await delay(550);
+      assert.deepEqual(await neighborhood.position(page), before);
+      await chat.locator(".world-entry").click();
+      await page.waitForFunction(() => document.hasFocus());
+      const resume = page.getByRole("button", { name: "继续", exact: true });
+      if (await resume.isVisible()) await resume.click();
+      await page.locator('main[data-paused="false"]').waitFor();
+    },
+  });
+  world = result.page;
+  report.neighborhood = result.report;
+  report.resources.court = processInfo();
+  assert.equal(report.resources.court.pid, original.pid);
   // Leave a fresh, paused world with an unsaved slider change. The next
   // workflow action must update from this state, rather than closing X first.
-  world = await open();
   await world.getByRole("button", { name: "暂停", exact: true }).click();
   await world.getByRole("slider", { name: "犬声音量", exact: true }).press("End");
-  report.updateExpected = { scene: "park", volume: 1, muted: false };
+  report.updateExpected = { scene: "S6-001", volume: 1, muted: false };
   writeFileSync("captures/world-native-report.json", JSON.stringify(report, null, 2));
-  console.log("Installed world: entry, one active pet, normal door roundtrip, five furniture interactions, pee/poop cleanup, cat/quiet, chat pause, native X, save/reopen, and second icon launch passed.");
+  console.log("Installed world: classic regression, one pet, both save formats, neighborhood traversal, pause/chat, native X, save/reopen and second icon launch passed.");
   console.log(JSON.stringify(report, null, 2));
+} catch (error) {
+  const world = allPages().find(p => route(p) === "world");
+  if (world) await capture(world, "failure").catch(() => {});
+  writeFileSync("captures/world-partial-report.json", JSON.stringify(report, null, 2));
+  throw error;
 } finally {
   await browser.close();
 }

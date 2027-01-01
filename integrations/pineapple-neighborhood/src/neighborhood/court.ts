@@ -232,7 +232,7 @@ export function court(d:State,t:Target,v:string,sub:string) {
       }
       ensure(!d.pinned,"铁门仍被底销固定");
       if(v==="hazard"){
-        ensure(!swing(d),"等回摆结束");
+        ensure(!swing(d)&&d.push,"须先给门扇预力，静止时可松手");
         d.push=0;
         return "卸下预力，撤出摆区";
       }

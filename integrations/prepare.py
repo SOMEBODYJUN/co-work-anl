@@ -241,6 +241,96 @@ def world_files():
     return {"src/assets/world/" + name: data for name, data in raw.items()}
 
 
+def neighborhood_files():
+    """Append only the approved 0.3 modules, tests and atlas to the pinned 0.2 tree."""
+    root = HERE / "pineapple-neighborhood"
+    assets = root / "assets"
+    if root.is_symlink() or assets.is_symlink() or not assets.is_dir():
+        raise ValueError("五景资源目录无效")
+    required = {
+        "src/neighborhood/" + name for name in (
+            "App.tsx", "catalog.ts", "state.ts", "map.ts", "actions.ts", "court.ts", "contest.ts",
+            "simulation.ts", "render.ts", "session.ts", "neighborhood.css")
+    } | {"tests/neighborhood.test.ts"}
+    files = {}
+    for directory in ("src", "tests"):
+        path = root / directory
+        if path.is_symlink():
+            raise ValueError("五景源码目录不能是链接")
+        for child in sorted(path.rglob("*")):
+            if child.is_symlink():
+                raise ValueError(f"五景源码不能是链接 {child}")
+            if child.is_file():
+                rel = child.relative_to(root).as_posix()
+                if rel not in required or child.stat().st_size > 1024 * 1024:
+                    raise ValueError(f"五景源码不在适配清单内 {rel}")
+                files[rel] = child.read_bytes()
+    if set(files) != required:
+        raise ValueError(f"缺少五景源码 {sorted(required - set(files))}")
+
+    dimensions = {}
+    total = 0
+    for path in sorted(assets.iterdir()):
+        name = path.name
+        if (path.is_symlink() or not path.is_file()
+                or not re.fullmatch(r"atlas\.json|[a-zA-Z0-9_.-]+\.png", name)):
+            raise ValueError(f"五景图集文件无效 {name}")
+        size = path.stat().st_size
+        total += size
+        if size > 32 * 1024 * 1024 or total > 96 * 1024 * 1024:
+            raise ValueError("五景资源超出预算")
+        data = path.read_bytes()
+        files["src/assets/neighborhood/" + name] = data
+        if name.endswith(".png"):
+            if (len(data) < 33 or data[:16] != bytes.fromhex("89504e470d0a1a0a0000000d49484452")
+                    or data[24:29] != bytes.fromhex("0806000000")):
+                raise ValueError(f"五景图集需要 8 位 RGBA PNG {name}")
+            w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+            if not 0 < w <= 8192 or not 0 < h <= 8192:
+                raise ValueError(f"五景图集尺寸越界 {name}")
+            dimensions[name] = (w, h)
+
+    atlas = json.loads(files["src/assets/neighborhood/atlas.json"])
+    if (not isinstance(atlas, dict) or atlas.get("version") != 1
+            or not isinstance(atlas.get("frames"), dict) or not isinstance(atlas.get("clips"), dict)):
+        raise ValueError("五景图集清单版本无效")
+    frames, clips = atlas["frames"], atlas["clips"]
+    referenced = set()
+    for name, entry in frames.items():
+        if not isinstance(entry, dict) or entry.get("file") not in dimensions:
+            raise ValueError(f"五景帧引用无效 {name}")
+        referenced.add(entry["file"])
+        width, height = dimensions[entry["file"]]
+        if not all(type(entry.get(k)) is int for k in ("x", "y", "w", "h", "ax", "ay")):
+            raise ValueError(f"五景帧矩形无效 {name}")
+        if (not 0 < entry["w"] <= width or not 0 < entry["h"] <= height
+                or not 0 <= entry["x"] <= width - entry["w"]
+                or not 0 <= entry["y"] <= height - entry["h"]
+                or not 0 <= entry["ax"] <= entry["w"] or not 0 <= entry["ay"] <= entry["h"]):
+            raise ValueError(f"五景帧越界 {name}")
+    if referenced != set(dimensions):
+        raise ValueError("五景图集包含未引用文件")
+    for name, clip in clips.items():
+        if (not isinstance(clip, dict) or not isinstance(clip.get("frames"), list)
+                or not isinstance(clip.get("ms"), list) or len(clip["ms"]) != len(clip["frames"])
+                or not 1 <= len(clip["frames"]) <= 120
+                or any(f not in frames for f in clip["frames"])
+                or any(type(ms) is not int or not 1 <= ms <= 10000 for ms in clip["ms"])):
+            raise ValueError(f"五景动画时长或引用不完整 {name}")
+    for actor, anchor in (("owner", "hand"), ("dog", "ring")):
+        for direction in ("N", "NE", "E", "SE", "S", "SW", "W", "NW"):
+            for pose in ("idle", "walk"):
+                clip = clips[f"{actor}.{pose}.{direction}"]
+                for key in clip["frames"]:
+                    f = frames[key]
+                    p = f.get(anchor)
+                    if (not isinstance(p, list) or len(p) != 2
+                            or not all(type(n) is int and 0 <= n <= limit
+                                       for n, limit in zip(p, (f["w"], f["h"])))):
+                        raise ValueError(f"五景接触锚点越界 {key}")
+    return files
+
+
 def run(directory, *args, data=None, capture=False):
     executable = shutil.which(args[0])
     if not executable:
@@ -289,6 +379,7 @@ def record(path, stamp):
 def prepare(key, dest, sources, root):
     project, sha = PINS[key]
     patch = (HERE / "patches" / (key + ".patch")).read_text(encoding="utf-8").encode()
+    second = b""
     files = {}
     if key == "harnesskit":
         for name in ("cards.mjs", "cards.d.mts", "personal-proxy.tsx"):
@@ -300,7 +391,9 @@ def prepare(key, dest, sources, root):
     elif key == "maodie":
         files = pineapple_files()
         files.update(world_files())
-    identity = hashlib.sha256(patch)
+        files.update(neighborhood_files())
+        second = (HERE / "patches/neighborhood.patch").read_text(encoding="utf-8").encode()
+    identity = hashlib.sha256(patch + second)
     for name, data in files.items():
         identity.update(name.encode())
         identity.update(data)
@@ -334,6 +427,8 @@ def prepare(key, dest, sources, root):
         run(staging, "git", "apply", "--check", "-", data=patch)
         run(staging, "git", "apply", "-", data=patch)
         if key == "maodie":
+            run(staging, "git", "apply", "--check", "-", data=second)
+            run(staging, "git", "apply", "-", data=second)
             # Only in the newly staged pinned tree. Never delete from an existing checkout.
             for folder in ("src/assets/pet", "src-tauri/icons", "artifacts/asset-work/source-sheets",
                            "reference/picture"):

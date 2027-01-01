@@ -11,7 +11,7 @@ const dirKeys=(keys:Set<string>)=>point(
   Number(keys.has("KeyD")||keys.has("ArrowRight"))-Number(keys.has("KeyA")||keys.has("ArrowLeft")),
   Number(keys.has("KeyW")||keys.has("ArrowUp"))-Number(keys.has("KeyS")||keys.has("ArrowDown")));
 type Body=State["owner"];
-export type Action={t:Target;c:Choice;frame:number;contact:number;end:number;committed:boolean};
+export type Action={t:Target;c:Choice;frame:number;contact:number;end:number;committed:boolean;align?:Point;shift?:Point};
 const pos=(p:Point)=>point(p.x,p.y);
 function advance(a:Point,b:Point,step:number){
   const f=Math.min(1,step/Math.max(.0001,distance(a,b)));
@@ -49,6 +49,7 @@ export class Simulation {
   messageUntil=0;
   leash:Point[]=[];
   charge=0;
+  zoom=1;
   private recallUntil=0;
   private dogGoal?:Point;
   private elapsed=0;
@@ -58,7 +59,7 @@ export class Simulation {
   private dogWait=0;
   private freeGoal?:Point;
   private toilet=0;
-  private nextVisit=0;
+  private nextVisit=4.8;
 
   constructor(saved?:unknown) {
     const {d,base}=load(saved);
@@ -137,6 +138,14 @@ export class Simulation {
     if(this.busy)return;
     const t=targets(this.d).find(o=>o.id===id);
     if(!t||!near(this.floor,this.d,t))return this.say("先走到同一侧");
+    if(c.sub==="eat"&&t.key==="bowl"){
+      // The food side is on the right. Give the spotted ear and hind feet
+      // room there by taking one more step before calling the dog in.
+      const watch=point(t.x+1.12,t.at.y);
+      if(this.floor.contains(watch)){
+        this.stroll(watch);this.pending={id,c};this.destination=id;return;
+      }
+    }
     if(c.verb==="observe"&&t.key==="optics_02") {
       const p=point(t.x+(c.sub==="other"?.86:-.86),t.y-1.27);
       if(distance(p,this.d.owner)>.04){
@@ -156,9 +165,18 @@ export class Simulation {
     if(t.key==="P22"&&c.verb==="recall")return this.call();
     const isDog=c.verb==="care"&&(t.key==="mat"||t.key==="soft"||t.key==="rest"||t.key==="bowl"&&c.sub!=="add")
       ||c.verb==="sit_rest"&&["P36","nest","P42"].includes(t.key)||c.verb==="traverse"&&d.leash==="clipped";
-    if(isDog&&sameDog(d)&&!d.sleep&&d.leash!=="clipped"&&distance(d.dog,t.at)>1){
+    if(t.key==="bowl"&&(c.sub==="drink"||c.sub==="eat")&&sameDog(d)&&!d.sleep){
+      const goal=point(t.x+(c.sub==="drink"?-.44:.44),t.y+.23);
+      if(distance(d.dog,goal)>.015){
+        if(!this.floor.contains(goal))return this.say("碗边的空隙不够，先挪开窝");
+        d.rest="";this.dogGoal=goal;this.pending={id:t.id,c};this.dogWait=12;
+        this.say("让菠萝沿碗边走过来");return;
+      }
+      d.dog.dir=c.sub==="drink"?2:6;
+    }
+    if(isDog&&t.key!=="bowl"&&sameDog(d)&&!d.sleep&&d.leash!=="clipped"&&distance(d.dog,t.at)>1){
       d.rest="";
-      const goal=point(t.at.x+(t.key==="bowl"?-.38:.44),t.at.y+.12);
+      const goal=point(t.at.x+.44,t.at.y+.12);
       this.dogGoal=this.floor.contains(goal)?goal:pos(t.at);
       this.pending={id:t.id,c};this.dogWait=12;
       this.say("等菠萝走到身旁");return;
@@ -171,12 +189,30 @@ export class Simulation {
       transact(d,t,c);
     }catch(error){this.feedback(error);return;}
     const clip=c.verb==="tether"&&d.leash!=="hook";
-    const contact=clip?(d.leash==="clipped"?30:42):c.verb==="inspect"?8:c.verb==="traverse"?28:c.verb==="open_close"?18:23;
+    const wipe=t.key==="mat"&&c.verb==="care";
+    const pet=t.key==="P22"&&c.verb==="care";
+    let align:Point|undefined,shift:Point|undefined;
+    if(clip||wipe||pet){
+      // The near-side ear is not mirrored. Each body uses its own hand,
+      // collar-ring, crown and offered paw offsets, measured in atlas pixels.
+      const home=d.scene==="W001";
+      const first=wipe||d.dog.x>=d.owner.x?1:-1;
+      // In a short aisle both actors can take a half-step to meet.
+      approach: for(const step of [0,.15,.3,.44,.57])for(const side of [first,-first]){
+        const width=wipe?(side>0?31:30):clip&&side>0?25:23;
+        const rise=wipe&&side<0?2:pet?0:1;
+        const feet=point(d.owner.x-side*step,d.owner.y);
+        const goal=point(feet.x+side*width/(home?46:30),d.owner.y+rise/(home?34:30));
+        if(this.floor.visible(d.owner,feet)&&this.floor.visible(d.dog,goal)&&this.floor.visible(feet,goal)){
+          align=goal;shift=feet;d.owner.dir=side>0?2:6;d.dog.dir=side>0?6:2;break approach;
+        }
+      }
+      if(!align)return this.say("身旁太窄，退到空处再试");
+    }
+    const contact=t.key==="bowl"&&c.verb!=="inspect"?30:clip?(d.leash==="clipped"?30:42):c.verb==="inspect"?8:c.verb==="traverse"?28:c.verb==="open_close"?18:23;
     const end=clip?66:contact+(c.verb==="inspect"?8:17);
-    this.action={t,c,frame:0,contact,end,committed:false};
-    if(clip||t.key==="P22"){
-      d.owner.dir=d.dog.x<d.owner.x?6:2;d.dog.dir=d.owner.dir===2?6:2;
-    }else if(distance(d.owner,t)>.05)d.owner.dir=facing(t.x-d.owner.x,t.y-d.owner.y);
+    this.action={t,c,frame:0,contact,end,committed:false,align,shift};
+    if(!align&&distance(d.owner,t)>.05)d.owner.dir=facing(t.x-d.owner.x,t.y-d.owner.y);
     this.message="";
   }
   private contact(a:Action){
@@ -342,7 +378,7 @@ export class Simulation {
       this.dogWait-=DT;
       const task=this.pending,t=targets(d).find(t=>t.id===task?.id);
       if(this.dogWait<=0||!task||!t){this.cancel();this.say("原路被挡住了，请换一侧");}
-      else if(this.dogGoal?distance(d.dog,this.dogGoal)<.13:distance(d.dog,d.owner)<1.18) {
+      else if(this.dogGoal?distance(d.dog,this.dogGoal)<.015:distance(d.dog,d.owner)<1.18) {
         this.dogGoal=undefined;this.dogWait=0;this.begin(t,task.c);
       }
     }
@@ -411,6 +447,13 @@ export class Simulation {
       }
     }else if(this.action){
       const a=this.action;
+      if(a.align&&a.frame<14){
+        // Close the last step during the crouch; the feet stay planted
+        // through the contact and when returning to the idle pose.
+        if(a.shift)d.owner.x+=(a.shift.x-d.owner.x)/(14-a.frame);
+        d.dog.x+=(a.align.x-d.dog.x)/(14-a.frame);
+        d.dog.y+=(a.align.y-d.dog.y)/(14-a.frame);
+      }
       if(++a.frame===a.contact)this.contact(a);
       if(a.frame>=a.end)this.action=undefined;
     }else{
