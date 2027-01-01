@@ -2,6 +2,8 @@
 
 每个对话负责一个笔记 ID，由协调者认领并维护一个 RUN。把长稿分成能单独交接的物理页段，在同一 RUN 内记录范围和责任人。通过验收后，按原笔记 ID 发布完整的保真转写和复习稿。
 
+先看识图效果时，可用[三页试跑提示词](../prompts/ocr-page-pilot.md)。[《带度量的空间》试跑](../work/pilots/METRIC-p001-p003/README.md)附有同一页段的转写、复习稿、原图裁片和独立对照记录。
+
 ## 开工顺序
 
 认领前先按[总协调工作词](../prompts/coordinator-prompt.md)盘点已有疑点和交接，再以 `notes queue` 的远端结果为准。共享队列同时最多三份笔记处于 `claimed`，按当前批次推进。已有认领的笔记用原 Boss 和 RUN 接续。CA07 所属战役的原有授权和参与记录见[固定三人战役](fixed-trio-campaign.md)。
