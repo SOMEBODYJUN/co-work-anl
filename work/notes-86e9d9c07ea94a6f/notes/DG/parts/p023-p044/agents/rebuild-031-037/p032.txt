@@ -1,0 +1,32 @@
+14,131,697,350|两变量同时扰动|$$F(f,f')\ \Rightarrow\ \left.\frac{dF(f+tu,(f+tu)')}{dt}\right|_{t=0}.$$
+40,378,532,473|方程标题|**欧拉–拉格朗日方程**
+45,488,708,628|泛函 J|$$J[y]=\int_{x_1}^{x_2}L(x,y(x),y'(x))\,dx.$$
+37,628,352,698|扰动与参数|$\eta(x)$ 为扰动，$\varepsilon$。
+73,694,652,769|固定端点|$y(x_1)=y_2(x_2)=0$，端点固定，
+47,765,357,843|扰动端点|$\eta(x_1)=\eta(x_2)=0$。
+49,869,487,956|扰动函数|$Y(x)=y(x)+\varepsilon\eta(x)$。
++|说明 · 端点与正则性|第二个 $y$ 旁有小尾笔。这里只有同一条曲线，按 $y(x_1)=y(x_2)=0$ 理解。两端固定于任意给定值时，扰动仍取两端为零。以下设 $L$ 在所涉三元组的邻域内为 $C^2$，$y$ 为 $C^2$，$\eta$ 为 $C^1$，参数足够小时沿曲线及其扰动的积分可在紧区间上求导。
+13,975,712,1131|临界点求导|$\left.\dfrac{dJ}{d\varepsilon}\right|_{\varepsilon=0}=0$，临界点，〔沿扰动变量求导〕。
+40,1128,687,1261|第一变分式|$$\int_{x_1}^{x_2}\left(\frac{\partial L}{\partial y}\eta+\frac{\partial L}{\partial y'}\eta'\right)dx=0.$$
+84,1250,459,1382|双线标注|〔积分号下双短线接〕$\delta J$，记为一阶变分。
+36,1401,315,1490|分部积分|分部积分，得
+85,1502,757,1678|分部积分后原式|$$\int_{x_1}^{x_2}\left(\frac{\partial L}{\partial y}-\frac d{dx}\left(\frac{\partial L}{\partial y}\right)\right)\eta(x)\,dx=0.$$
+39,1680,707,1803|原试取法|不妨取 $\displaystyle\eta(x)=\frac{\partial}{\partial y}-\frac d{dx}\left(\frac{\partial L}{\partial y'}\right)$，
+78,1804,623,1940|欧拉方程|得 $\displaystyle\frac{\partial L}{\partial y}-\frac d{dx}\left(\frac{\partial L}{\partial y'}\right)=0$。
++|订正与补证 · 为什么能去掉积分号|上两处分别应为 $L_{y'}$ 和 $L_y$。因为 $\int L_{y'}\eta'\,dx=[L_{y'}\eta]_{x_1}^{x_2}-\int(dL_{y'}/dx)\eta\,dx$，边界项为零。设 $H=L_y-dL_{y'}/dx$。直接取 $\eta=H$ 未必满足端点条件和正则性。若 $H$ 在某内点为正，由连续性可取内含于 $(x_1,x_2)$ 的闭区间 $[a,b]$ 上 $H>0$。取区间内 $\eta=(x-a)^2(b-x)^2$，其余处取零，则 $\eta$ 为允许扰动且 $\int H\eta\,dx>0$，矛盾。负值同理，故内点上 $H=0$，由连续性及于端点。反代可得一阶变分皆为零，只能说明驻定。
+787,132,1096,249|重写 A|$$A_{kij}=\sum_{m=1}^n C^m_{ij}(e_m\cdot e_k).$$
+738,256,1417,539|解系数的矩阵|$$\begin{pmatrix}A_{ij1}\\A_{ij2}\\\vdots\\A_{ijn}\end{pmatrix}=G\begin{pmatrix}C^1_{ij}\\C^2_{ij}\\\vdots\\C^n_{ij}\end{pmatrix}.$$
+785,532,1172,726|左乘逆矩阵|$$\begin{pmatrix}C^1_{ij}\\\vdots\\C^n_{ij}\end{pmatrix}=G^{-1}\begin{pmatrix}A_{ij1}\\\vdots\\A_{ijn}\end{pmatrix}.$$
+785,734,1152,870|升标求 C|$$C^m_{ij}=\sum_{\eta=1}^n g^{m\eta}A_{ij\eta}.$$
++|订正 · 固定哪两个指标|从第 31 页定义出发，$A$ 的第一位表示作内积的基向量。列式应为 $(A_{1ij},\ldots,A_{nij})^T$，故 $C^m_{ij}=\sum_\eta g^{m\eta}A_{\eta ij}$，其中 $(g^{m\eta})=G^{-1}$。若将配对指标改记在末位，需另定义 $\widetilde A_{ij\eta}=A_{\eta ij}$，原列式才成立。末两位的对称性不允许任意循环换位。
+742,924,1300,1019|新标题|**Gauss-C 方程的完整推导**
+739,1048,1022,1154|纯矩阵路线|以纯矩阵推导。
+759,1171,1072,1252|再讲指标|再讲指标下降。
+754,1282,1195,1379|向量上标|$1^\circ$ 向量的升标，$V^\alpha$（$\alpha=1,2$）。
+824,1383,1114,1516|降标矩阵|$$\binom{V_1}{V_2}=G\binom{V^1}{V_2}.$$
+796,1518,1065,1623|第一分量|$\displaystyle V_1=\sum_{\alpha=1}^2 g_{1\eta}V^\eta$，
+775,1634,1051,1748|一般分量|即 $\displaystyle V_\alpha=\sum_{\eta=1}^2g_{\alpha\eta}V^\eta$。
+774,1742,1117,1931|逆矩阵|对 $V_\alpha$，$\displaystyle\binom{V^1}{V_2}=G^{-1}\binom{V_1}{V_2}$。
+786,1916,1060,2036|升第一分量|$\displaystyle V^1=\sum_{\eta=1}^2 g^{1\eta}V_\eta$，
+1056,1915,1337,2035|升一般分量|即 $\displaystyle V_\alpha=\sum_{\eta=1}^2g^{\alpha\eta}V_\eta$。
++|订正 · 上下标与求和字母|记 $V=V^1r_1+V^2r_2$，则 $V_\alpha=V\cdot r_\alpha$。两列分别为 $(V^1,V^2)^T$ 和 $(V_1,V_2)^T$。取内积即降标，用逆矩阵升标。第一分量的求和字母应统一为 $\eta$，末行左端应为 $V^\alpha$。代回后 $\sum_\eta g^{\alpha\eta}g_{\eta\beta}=\delta^\alpha_\beta$。

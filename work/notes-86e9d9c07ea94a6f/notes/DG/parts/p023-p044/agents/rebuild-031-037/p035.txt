@@ -1,0 +1,38 @@
+47,128,295,222|力学标题|**描述力学**
+44,225,436,370|牛顿方程|$$F(t,x,x')=m\frac{dx^2}{dt^2}.$$
+43,359,337,533|两条初值|初值 $\begin{cases}\dot x(0)=x_0,\\x(0)=y_0.\end{cases}$
++|记号订正|分子上的 $2$ 写在 $x$ 右上，按下文 $mx''$ 应写成 $m\,d^2x/dt^2$。这里以原来的字母 $x_0,y_0$ 分别指初速度和初位置。
+42,557,387,656|拉格朗日表述|**拉格朗日表述**
+36,694,477,884|路径图|〔左点 $p$、右点 $q$ 之间有上下两条弧线，下弧旁标 $x_i(t)$。〕
+43,893,462,1029|作用量|$$J(x)=\int L(t,x,x')\,dt.$$
+190,1014,372,1190|牛二与上下箭头|〔积分式下方左箭向下，右箭从“牛二”上方向上指回积分式。〕
+199,1191,739,1309|保守力|$$mx''=-\nabla V=F\quad\text{（保守力）}.$$
++|补证 · 两种表述的联系|对固定起止时刻和端点的路径，取 $L=\tfrac12m|x'|^2-V(x)$。逐分量代入欧拉–拉格朗日方程，$dL_{x'}/dt=mx''$，$L_x=-\nabla V$，正得牛顿第二定律。反过来，满足该方程时一阶变分为零。图示固定两端与上方给定位置和速度的初值问题须分清。
+42,1325,443,1443|例 2|**例 2　麦克斯韦方程**
+85,1465,303,1598|电场磁场|$E$ 电场，$B$ 磁场。
+42,1590,421,1667|电场变量|$E_i=E_i(t,x,y,z)$，
+38,1660,423,1740|磁场变量|$B_j=B_j(t,x,y,z)$。
+38,1722,319,1830|电通量|$$\nabla\cdot E=\frac{\rho}{\varepsilon_0},$$
+40,1812,446,1900|安培项|$$\nabla\times B=\mu_0j+\frac1{c^2}\frac{\partial E}{\partial t},$$
+37,1897,203,1961|未完散度|$$\nabla\cdot B$$
+42,1942,353,2041|法拉第项|$$\nabla\times E+\frac{\partial B}{\partial t}=0.$$
++|补全 · 第三式|原稿第三式到 $B$ 为止，应补成 $\nabla\cdot B=0$。局部若 $B=\nabla\times A$，混合偏导的交换给出这个恒等式。第四式取散度只给出 $\partial_t(\nabla\cdot B)=0$，仍需给定起始时为零。
+750,142,1046,302|标架 F|固定 $F=(r_1,r_2,n)$。
+744,305,1275,435|切向量导数|$$\partial_\beta r_\alpha=\sum_{\gamma=1}^2\Gamma^\gamma_{\alpha\beta}r_\gamma+b_{\alpha\beta}n,$$
+722,417,1244,556|法向量导数|$$\partial_\beta n=-\sum_{\gamma=1}^2 b^\gamma{}_\beta r_\gamma.$$
++|说明 · 符号|$b_{\alpha\beta}=r_{\alpha\beta}\cdot n$，$b^\gamma{}_\beta=\sum_\eta g^{\gamma\eta}b_{\eta\beta}$。对 $n\cdot n=1$、$n\cdot r_\alpha=0$ 求导，得 $n_\beta$ 切向且 $n_\beta\cdot r_\alpha=-b_{\alpha\beta}$。故升标不含负号，法向导数前另写负号。若前文以 $D^\gamma_\beta$ 表示实际展开系数，则 $D^\gamma_\beta=-b^\gamma{}_\beta$。
+752,565,1048,644|标架矩阵求导|$\partial_\beta F=FA_\beta$，
+752,630,1241,847|分块阵|$$A_\beta=\begin{pmatrix}C_\beta&-P_\beta\\q_\beta^T&0\end{pmatrix}.$$
+758,858,1070,963|重复求导|$\partial_\beta F=FA_\beta$。
+754,981,1458,1078|混合偏导|对可微矩阵有 $\partial_\gamma\partial_\beta=\partial_\beta\partial_\gamma$（对矩阵）。
+748,1096,1373,1203|相容条件|$$\partial_\gamma A_\beta+A_\gamma A_\beta=\partial_\beta A_\gamma+A_\beta A_\gamma.$$
+746,1220,1095,1384|重写 γ 阵|$$A_\gamma=\begin{pmatrix}C_\gamma&-P_\gamma\\q_\gamma^T&0\end{pmatrix},$$
+1115,1213,1480,1383|重写 β 阵|$$A_\beta=\begin{pmatrix}C_\beta&-P_\beta\\q_\beta^T&0\end{pmatrix}.$$
+746,1395,1026,1505|C 定义|$C_\beta=(\Gamma^\gamma_{\alpha\beta})$，
+770,1500,1010,1618|q 定义|$q_\beta=\binom{b_{1\beta}}{b_{2\beta}}$，
+770,1614,1468,1753|P 定义和旁注|$P_\beta=\binom{b^1{}_\beta}{b^2{}_\beta}$，由 $b_{1\beta}$ 与 $b_{2\beta}$ 下降指标求得。
++|订正与补证 · 分块前的准备|这里要**升**第一个指标，$P_\beta=G^{-1}q_\beta$。$C_\beta$ 以 $\gamma$ 为行、$\alpha$ 为列。标架三列线性无关，因此 $F$ 可逆。令 $F$ 为 $C^2$，单有一次可微并不足以交换二阶导。由乘积法则，$\partial_\gamma\partial_\beta F=F(A_\gamma A_\beta+\partial_\gamma A_\beta)$，交换 $\gamma,\beta$ 后两式左乘 $F^{-1}$ 即得相容式。左上块 $(A_\gamma A_\beta)_{11\text{块}}=C_\gamma C_\beta-P_\gamma q_\beta^T$。
+764,1766,1307,1852|Gauss 矩阵版|代入就有 Gauss 方程矩阵版。
+757,1863,1488,1974|左上块|$$\partial_\gamma C_\beta-\partial_\beta C_\gamma+C_\gamma C_\beta-C_\beta C_\gamma=P_\gamma q_\beta^T-P_\beta q_\gamma^T.$$
+754,1958,1148,2060|矩阵维数|是个 $2\times 2$ 的矩阵。
++|补证 · 其余三个块|左下块给出 $\partial_\gamma q_\beta^T+q_\gamma^TC_\beta=\partial_\beta q_\gamma^T+q_\beta^TC_\gamma$。右上块两边同时去负号得到 $\partial_\gamma P_\beta+C_\gamma P_\beta=\partial_\beta P_\gamma+C_\beta P_\gamma$。这两式分别写出 Codazzi 条件及其升标形式。确实，由 $\partial_\gamma G=C_\gamma^TG+GC_\gamma$ 和 $q_\beta=GP_\beta$，左下块转置并代入后，含 $C_\gamma^TG P_\beta$ 与 $C_\beta^TG P_\gamma$ 的项在两边抵消。右下块要求 $q_\gamma^TP_\beta=q_\beta^TP_\gamma$，由 $G^{-1}$ 对称立得。

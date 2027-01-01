@@ -1,0 +1,32 @@
+150,150,507,232|标题|**极小曲面方程**
+72,230,375,455|曲边片图|〔图为四条弧围出的曲面片，左上、左下、下方和右上各有一尖角，下边向上凹，右边向左凹。〕
+50,451,531,541|图像表示|$z=u(x,y)$ 是一个曲面。
+30,539,557,686|面积泛函|$$A(u)=\iint_\Omega\sqrt{1+u_x^2+u_y^2}\,dx\,dy.$$
+37,693,453,820|极小性与边界|若 $u$ 是一个极小曲面，且 $\partial\Omega=L$ 是不变，
+35,804,562,907|扰动|$u_\varepsilon(x,y)=u(x,y)+\varepsilon\eta(x,y)$，
+53,930,306,1031|零边界|$\eta(\partial\Omega)=0$。
+44,1037,468,1137|红字待补|高维的分部积分 <span style="color:#c62828">（补）</span>
++|补证 · 高维分部积分|设 $\Omega$ 有界且边界分段光滑，$u\in C^2(\overline\Omega)$，$\eta\in C^1(\overline\Omega)$ 在边界取零。记 $W=\sqrt{1+u_x^2+u_y^2}$，$P=\nabla u/W$，外单位法向为 $\nu$。面积求导得 $0=A'(0)=\iint_\Omega P\cdot\nabla\eta\,dx\,dy$，这里 $A'(0)$ 指 $A(u_\varepsilon)$ 在零处的导数。将 $\operatorname{div}(\eta P)=P\cdot\nabla\eta+\eta\operatorname{div}P$ 积分，边界项 $\int_{\partial\Omega}\eta P\cdot\nu\,d\ell=0$，故 $\iint_\Omega\eta\operatorname{div}P=0$。若散度在某点非零，取其同号小圆盘，令 $\eta=(\rho^2-|x-x_0|^2-|y-y_0|^2)_+^2$ 支在盘内，积分不为零，矛盾。故 $\partial_x(u_x/W)+\partial_y(u_y/W)=0$。
+45,1151,782,1262|原方程的平方和下标|得 $$(1+u_y)^2u_x-2u_xu_yu_{xy}+(1+u_x^2)u_{xy}=0.$$
+44,1271,638,1380|平均曲率等价|与平均曲率的关系，$\Longleftrightarrow H=0$。
++|订正 · 展开并回代|因 $W_x=(u_xu_{xx}+u_yu_{xy})/W$，$W_y=(u_xu_{xy}+u_yu_{yy})/W$，将散度乘以 $W^3$ 后得到 $(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0$。原式首项的平方与二阶下标、末项的下标均需订正。向上法向取 $(-u_x,-u_y,1)/W$，第一基本形式矩阵为 $I_2+\nabla u(\nabla u)^T$，第二基本形式矩阵为 $\operatorname{Hess}u/W$，用第一矩阵的逆 $I_2-\nabla u(\nabla u)^T/W^2$ 左乘第二矩阵，取迹即 $2H=\operatorname{div}P$。换向只反转符号。对同边界图形，取 $v=u$ 于 $\partial\Omega$，由柯西不等式有 $|(1,\nabla v)|\ge W+P\cdot\nabla(v-u)$，积分再用相同分部积分，得 $A(v)\ge A(u)$。
+93,1398,552,1494|星号曲率题|★ 变分法，研究高斯曲率。
+40,1482,336,1556|背景度量|取 $g_0$ 是度量。
+61,1547,434,1686|共形因子箭头|$g=e^{2u}g_0$，〔由 $e^{2u}$ 斜箭指“共形因子”〕。
+43,1697,741,1783|常曲率要求|要求 $k$ 是常数，$\Rightarrow\ \Delta_0u-k_0+\lambda e^{2u}=0$。
+33,1775,568,1976|临界与泛函|得出方程，为临界的，可以得出利维尔泛函。
++|补证 · 从曲率方程反求泛函|用 $\Delta_0=\operatorname{div}_{g_0}\nabla_{g_0}$，以 $\lambda$ 为目标曲率。取 $g_0$ 的局部正交单位余标架 $\theta^1,\theta^2$，约定 $d\theta^1=-\omega\wedge\theta^2$，$d\theta^2=\omega\wedge\theta^1$，$d\omega=k_0\,dA_0$。设 $*\theta^1=\theta^2$、$*\theta^2=-\theta^1$。将新余标架 $e^u\theta^i$ 代入前两式，得 $\widetilde\omega=\omega-*du$。又 $*du=\iota_{\nabla_0u}dA_0$，故 $d*du=(\Delta_0u)dA_0$。比较 $d\widetilde\omega=k e^{2u}dA_0$ 即得原方程。对光滑闭曲面，或对有光滑边界的紧曲面并固定边值，取 $\mathcal L(u)=\int(\tfrac12|\nabla_0u|^2+k_0u-\tfrac\lambda2e^{2u})\,dA_0$，沿 $\eta$ 求导并分部积分，得 $\delta\mathcal L=\int(-\Delta_0u+k_0-\lambda e^{2u})\eta\,dA_0$。这给出临界点方程，未断言解总存在。
+749,141,1178,219|升 1 或 2|**对矩阵的指标，升 1、2**
+760,213,1344,345|上箭|$b_{\alpha\beta}\nearrow\ \displaystyle b^\delta{}_\beta=\sum_{\eta=1}^2 g^{\delta\eta}b_{\eta\beta}$。
+863,321,1356,451|下箭|$\phantom{b_{\alpha\beta}}\searrow\ \displaystyle b_\alpha{}^\delta=\sum_{\eta=1}^2 b_{\alpha\eta}g^{\eta\delta}$。
+825,447,1189,542|蓝笔提示|〔蓝笔〕写对顺序再使升降。
+763,561,1177,768|分别升两指标|升两个指标，$b^{uv}$，可以分别升。
+774,770,1410,898|左右均乘逆矩阵|$$(b^{uv})=G^{-1}\begin{pmatrix}b_{11}&b_{12}\\b_{21}&b_{22}\end{pmatrix}G^{-1}.$$
+727,904,1397,1039|例 21|如 $\displaystyle b^{21}=G^{-1} b_2{}^1=\sum_{\eta=1}^2g^{2\eta}b_\eta{}^1$，
+1110,1031,1386,1153|重复一行|$\displaystyle=\sum_{\eta=1}^2g^{2\eta}b_\eta{}^1$。
+780,1149,1409,1263|先升右标|$\displaystyle b_\eta{}^1=b_{\eta1}\cdot G^{-1}=\sum_{\xi=1}^2 b_{\eta\xi}g^{\xi1}$。
+793,1259,1257,1382|代入分层和|$$b^{21}=\sum_{\eta=1}^2g^{2\eta}\sum_{\xi=1}^2b_{\eta\xi}g^{\xi1}$$
+882,1375,1290,1510|双和|$$=\sum_{\eta=1}^2\sum_{\xi=1}^2 g^{2\eta}b_{\eta\xi}g^{\xi1}.$$
+748,1510,1354,1646|一般上标|则 $\displaystyle b^{uv}=\sum_{\eta,\xi=1}^2(g^{u\eta}b_{\eta\xi}g^{\xi v})$。
+741,1640,1412,1764|双降标|同样两个下降，$\displaystyle b_{uv}=\sum g_{u\eta}b^{\eta\xi}g_{\xi v}$。
++|说明 · 记号的维数|原式 $G^{-1}b_2{}^1$ 表示先左乘整列再取第 2 项，$b_{\eta1}\cdot G^{-1}$ 表示先右乘整行再取第 1 项。直接把矩阵与单个数的乘积当分量会造成维数错误。左、右各乘回 $G$ 即复原 $B$。

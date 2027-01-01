@@ -1,0 +1,33 @@
+35,207,401,309|应用标题|**应用到测地线**
+37,317,426,479|曲面和曲线|曲面上 $r(u^1,u^2)$，$u^i(s)$ 为一个曲线。
+43,488,550,612|变分参数域|对一族曲线，$[a,b]\times(-\varepsilon,\varepsilon)$〔右端上标注 $t$〕，
+43,614,467,717|二元坐标|$u^\alpha(s,t)$，同样有
+36,709,718,855|长度泛函|$$L(c)=\int_a^b\sqrt{\sum g_{\alpha\beta}\frac{du^\alpha}{ds}\frac{du^\beta}{ds}}\,ds.$$
+35,849,554,944|变分族原式|$u^\alpha(s,t)=u^\alpha(s)+V^\alpha(s)$。
+40,941,480,1020|变分向量场|$V^\alpha$ 是 $s$ 的向量场。
++|订正 · 先选变分族|在坐标片中取 $u^\alpha(s,t)=u^\alpha(s)+tV^\alpha(s)$，$V(a)=V(b)=0$。原式漏写 $t$，故按字面在 $t=0$ 不能回到原曲线。设基准曲线正则、$C^2$，$s$ 是其弧长。扰动后的曲线沿用同一个 $s$，无须也以弧长为参数。
+40,1039,390,1132|套用方程|直接套方程。
+32,1150,436,1268|一阶变分及涂笔|得第一变分为〔末尾交叉覆笔，按驻定条件读为零〕，
++|补证 · 长度的一阶变分|设 $v^\alpha=du^\alpha/ds$，$F=\sqrt{g_{\alpha\beta}v^\alpha v^\beta}$，重复上下指标求和。在基准曲线上 $F=1$，于是 $F_{u^\mu}=\tfrac12\partial_\mu g_{\alpha\beta}v^\alpha v^\beta$，$F_{v^\mu}=g_{\mu\beta}v^\beta$。按第 32 页逐分量作分部积分，得 $0=d(g_{\mu\beta}v^\beta)/ds-\tfrac12\partial_\mu g_{\alpha\beta}v^\alpha v^\beta$。展开导数并对 $\alpha,\beta$ 对称化，得到 $g_{\mu\beta}\dot v^\beta+\tfrac12(\partial_\gamma g_{\mu\delta}+\partial_\delta g_{\mu\gamma}-\partial_\mu g_{\gamma\delta})v^\gamma v^\delta=0$。乘 $g^{\rho\mu}$，由 Gram 引理第二项的系数就是 $\Gamma^\rho_{\gamma\delta}$。
+32,1271,593,1420|测地线方程|$$\frac{d^2u^\beta}{ds^2}+\Gamma^\beta_{\gamma\delta}\frac{du^\gamma}{ds}\frac{du^\delta}{ds}=0.$$
+38,1450,736,1610|最短必要不充分|得出，测地线是最短线的必要不充分条件。
++|说明 · 反例|球面大圆上两点间长于半圆的那段仍满足测地线方程，而同一大圆上的另一段更短。
+33,1640,265,1806|强导旁注|Frechet 导数〔下记“强导”〕。
+282,1638,608,1821|弱导旁注|Gateaux 导数〔下记“弱导数”〕。
++|术语补充|这里对应 Fréchet 导数与 Gâteaux 导数。赋范空间中，Fréchet 可微要求有有界线性算子 $A$ 使 $F(f+h)-F(f)-Ah=o(\|h\|)$。取 $h=tu$ 即得每个固定方向的 Gâteaux 导数 $Au$。只逐方向取极限不保证对全部小增量有同一余项估计。原旁注中“弱导数”意指逐方向求导，需与偏微分方程里用分部积分定义的弱导数区分。
+751,136,1406,241|固定一个指标|**2．对矩阵**　实际上是固定一个，升一个。
+756,241,1248,415|二阶矩阵|如 $\displaystyle (b_{\alpha\beta})=\begin{pmatrix}b_{11}&b_{12}\\b_{21}&b_{22}\end{pmatrix}$。
+743,437,1210,537|升第一指标|若要升第一个，就是 $b^\delta{}_\beta$。
+752,546,1277,708|矩阵左乘|$$\begin{pmatrix}b^1{}_1&b^1{}_2\\ b^2{}_1&b^2{}_2\end{pmatrix}=G^{-1}\begin{pmatrix}b_{11}&b_{12}\\b_{21}&b_{22}\end{pmatrix}.$$
+739,702,1464,834|固定列示例|对列向量改变的，所以 $\binom{b_{11}}{b_{21}}$ 右边是固定。
+934,835,1403,961|升动的指标|$G^{-1}\binom{b_{11}}{b_{21}}$，升动的那个。
+796,972,1170,1089|左乘的分量例|$\displaystyle b^2{}_1=\sum_{\eta=1}^2g^{2\eta}b_{\eta1}$。
+781,1090,1335,1205|固定 β 的一般式|$\displaystyle b^\delta{}_\beta=\sum_{\eta=1}^2g^{\delta\eta}b_{\eta\beta}$，对固定 $\beta$。
+742,1211,1212,1312|升第二指标|对第二个指标 $b_\alpha{}^\delta$，
+750,1337,1299,1442|固定行|固定 $\alpha$，$(b_{\alpha1}\ b_{\alpha2})$，
+745,1463,1123,1553|行向量说明|做升指标，行向量。
+878,1551,1394,1670|行向量右乘|$$(V_1\ V_2)G^{-1}=(V^1\ V^2).$$
+786,1682,1277,1810|右乘第一分量|$\displaystyle\sum_{\eta=1}^2 V_\eta g^{\eta1}=V^1$。
+848,1817,1231,1936|原 V 混写|$\displaystyle\sum_{\eta=1}^2 V_{\alpha\eta}g^{\eta1}=b_\alpha{}^1$。
+871,1937,1246,2071|右乘一般式|$\displaystyle\sum_{\eta=1}^2 b_{\alpha\eta}g^{\eta\beta}=b_\alpha{}^\beta$。
++|订正 · 左升与右升|倒数第二式 $V_{\alpha\eta}$ 应按末式读作 $b_{\alpha\eta}$。令 $B=(b_{\alpha\beta})$。升第一指标为 $G^{-1}B$，升第二指标为 $BG^{-1}$。若 $B$ 对称，两者互为转置，未必相等。此页升标本身不带负号，法向导数中的负号须单独处理。

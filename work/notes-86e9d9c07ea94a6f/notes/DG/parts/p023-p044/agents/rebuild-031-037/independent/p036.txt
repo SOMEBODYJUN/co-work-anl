@@ -1,0 +1,31 @@
+49,139,393,230|标题|**$\Gamma^\gamma_{\alpha\beta}$ 的物理意义**
+34,207,564,458|法向受力图|〔圆内画一条下凹弧线，一条双向斜箭穿过圆的右上边界，向右上和左下分别伸出。〕$F$，受力沿法线方向。
+42,453,489,544|内蕴观点|或是内蕴二维不受力。
+44,549,401,681|牛顿式|$$F=m\vec a=m\frac{d^2r}{dt^2}.$$
+38,677,375,783|正交|$F\perp\vec v$，$F\cdot\vec v=0$。
+88,790,334,900|速度平方|$(v^2)'=0$。
+77,918,710,1033|常速|得 $|\vec v|=a$，此时 $t$ 与 $s$ 成比例。
+88,1044,486,1175|弧长与下箭|$s=at$，由 Frenet，〔有下箭〕
+49,1168,729,1251|主法向|则 $r''(t)$ 是主法向量，且 $F$ 是法向量。
+41,1231,525,1320|运动备注|Rem（是运动，有初速度）。
++|说明 · 曲线法向与曲面法向|设 $m>0$，$F=m\ddot r$ 只有曲面法向分量。因速度切于曲面，$d|\dot r|^2/dt=2F\cdot\dot r/m=0$。若常速 $a>0$ 且 $s(0)=0$，则 $s=at$。在曲率 $\kappa>0$ 处，$\ddot r=a^2\kappa N$，方向沿曲线的主法向 $N$，一般并非单位向量。若 $\kappa=0$，加速度为零，不能由它指定主法向。仅有 $F\perp\dot r$ 不足以判定 $F$ 垂直曲面。
+79,1386,282,1499|重写牛顿式|$m\vec a=F$。
+49,1505,471,1630|坐标项|$$\frac Fm=-\Gamma^\gamma_{\alpha\beta}(u^\alpha)'(u^\beta)'.$$
+42,1635,445,1737|外力旁记|〔旁记〕背后是所受外力。
+61,1741,562,1867|原外力断言|$\Gamma^\gamma_{\alpha\beta}\ne0\Longleftrightarrow$ 是外力。
++|订正 · 坐标加速度|沿 $r(u(t))$ 求导两次，切向系数为 $\ddot u^\gamma+\Gamma^\gamma_{\alpha\beta}\dot u^\alpha\dot u^\beta$，法向系数为 $b_{\alpha\beta}\dot u^\alpha\dot u^\beta$。若仅有法向约束力，前者为零，故原式右端实际给出 $\ddot u^\gamma$。平面极坐标有 $\Gamma^r_{\theta\theta}=-r$，但直线匀速运动无需外力。反向看，平面直角坐标中所有 $\Gamma$ 都为零，仍可施加外力。原双向断言只可用作等效惯性项的比喻。
+772,150,1021,362|C 的四分量|$$\begin{pmatrix}\Gamma^1_{1\beta}&\Gamma^1_{2\beta}\\\Gamma^2_{1\beta}&\Gamma^2_{2\beta}\end{pmatrix}.$$
+745,389,985,473|取 11 元|看 $(11)$ 元素。
+754,475,1435,625|两偏导和正和|$$\frac{\partial\Gamma^1_{1\beta}}{\partial u^\gamma}-\frac{\partial\Gamma^1_{2\gamma}}{\partial u^\beta}+\sum_{\eta=1}^2\Gamma^1_{\eta\gamma}\Gamma^\eta_{1\beta}$$
+755,609,1065,725|负和|$$-\sum_{\eta=1}^2\Gamma^1_{\eta\beta}\Gamma^\eta_{1\gamma}.$$
+729,745,1485,922|偏导重写及两正项|$$\frac{\partial\Gamma^1_{1\beta}}{\partial u^\gamma}-\frac{\partial\Gamma^1_{2\gamma}}{\partial u^\beta}+\Gamma^1_{1\gamma}\Gamma^1_{1\beta}+\Gamma^1_{2\gamma}\Gamma^2_{1\beta}$$
+751,967,1195,1073|两负项|$$-\Gamma^1_{1\beta}\Gamma^1_{1\gamma}-\Gamma^1_{2\beta}\Gamma^2_{1\gamma}$$
+736,1096,1056,1204|命名曲率|$$=R^1{}_{1\beta\gamma}.$$
+738,1213,1337,1320|右端两矩阵 11|右边 $\displaystyle(P_\gamma q_\beta^T)_{11}-(P_\beta q_\gamma^T)_{11}$
+796,1335,1214,1427|右端分量|$$=b^1{}_\gamma b_{1\beta}-b_{1\gamma}b^1{}_\beta.$$
+745,1413,1488,1494|下降及越页截式|下降 $\displaystyle\sum g^{1\eta}(b^\eta{}_\gamma b_{1\beta}-b^\eta{}_\beta b_{1\gamma})=b_{1\gamma}b_{1\beta}-b\ldots$〔纸边截断〕。
+744,1472,1190,1558|直接降标|直接对 $R^1{}_{1\beta\gamma}$ 下降。
+754,1576,1484,1681|方向分量|$R^1{}_{1\beta\gamma}$ 是 $r_1$ 方向分量，约定下降指标。
+750,1679,1406,1818|下降定义|$$\sum_{\eta=1}^2g_{1\eta}R^\eta{}_{1\beta\gamma}=R_{11\beta\gamma}.$$
+762,1814,1458,1974|矩阵位置|是矩阵 $K=GR^\cdot{}_{\cdot\beta\gamma}$ 中的 $(\delta,\alpha)$ 元，是反一下的。
++|订正与补证 · 按矩阵的行列核对|按上一页次序定义 $R^\delta{}_{\alpha\beta\gamma}=(\partial_\gamma C_\beta-\partial_\beta C_\gamma+C_\gamma C_\beta-C_\beta C_\gamma)_{\delta\alpha}$。因此两次写的第二个分子都应为 $\partial\Gamma^1_{1\gamma}$；第一项类 $F$ 的笔形指 $\Gamma$。乘积展开中 $\Gamma^1_{1\gamma}\Gamma^1_{1\beta}$ 与其交换次序的一项抵消。降标应乘 $g_{1\eta}$，且先取完整一列，不能只乘一个 $R^1$。利用 $GP_\gamma=q_\gamma$，得 $R_{\delta\alpha\beta\gamma}=b_{\delta\gamma}b_{\alpha\beta}-b_{\delta\beta}b_{\alpha\gamma}$，第一指标为行，第二指标为列。故右缘截式接下页左缘，完整的差为 $b_{1\gamma}b_{1\beta}-b_{1\beta}b_{1\gamma}=0$。这只说明降标后的对角元为零，原来的混合分量未必为零。
