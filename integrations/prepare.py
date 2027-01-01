@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import wave
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -142,6 +143,104 @@ def pineapple_files():
     return files
 
 
+def world_files():
+    """Keep composable world assets separate from the strict desktop-pet frames."""
+    root = HERE / "pineapple-world"
+    expected = {"room.png", "park.png", "actors.png", "overlays.png", "world.json", "bark.wav"}
+    if root.is_symlink():
+        raise ValueError("小世界资源目录不能是链接")
+    actual = set()
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"小世界资源不能使用链接 {path}")
+        if path.is_file():
+            actual.add(path.relative_to(root).as_posix())
+    if actual != expected:
+        raise ValueError(f"小世界资源应恰好包含 {', '.join(sorted(expected))}")
+    if any((root / name).stat().st_size > 32 * 1024 * 1024 for name in expected):
+        raise ValueError("小世界单件资源超出32MiB预算")
+    if sum((root / name).stat().st_size for name in expected) > 64 * 1024 * 1024:
+        raise ValueError("小世界资源超出64MiB预算")
+    raw = {name: (root / name).read_bytes() for name in sorted(expected)}
+    if len(raw["world.json"]) > 1024 * 1024:
+        raise ValueError("小世界清单过大")
+    manifest = json.loads(raw["world.json"])
+    if (not isinstance(manifest, dict) or type(manifest.get("schemaVersion")) is not int
+            or manifest["schemaVersion"] != 1 or manifest.get("width") != 1536
+            or manifest.get("height") != 1024):
+        raise ValueError("小世界清单版本或坐标尺寸无效")
+    dimensions = {}
+    for name in ("room.png", "park.png", "actors.png", "overlays.png"):
+        data = raw[name]
+        if (len(data) < 33 or data[:16] != bytes.fromhex("89504e470d0a1a0a0000000d49484452")
+                or data[24] != 8 or data[25] not in (2, 6) or data[26:29] != b"\0\0\0"):
+            raise ValueError(f"{name} 应为8位非交错RGB/RGBA PNG")
+        width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if not 1 <= width <= 8192 or not 1 <= height <= 8192:
+            raise ValueError(f"{name} 尺寸无效")
+        if name in ("room.png", "park.png") and (width, height) != (1536, 1024):
+            raise ValueError(f"{name} 与场景坐标尺寸不符")
+        if name in ("actors.png", "overlays.png") and data[25] != 6:
+            raise ValueError(f"{name} 需要透明RGBA")
+        dimensions[name] = (width, height)
+
+    def finite(value, low, high):
+        return type(value) in (int, float) and math.isfinite(value) and low <= value <= high
+
+    def rectangle(frame, texture):
+        if not isinstance(frame, dict):
+            return False
+        width, height = dimensions[texture]
+        return (all(type(frame.get(key)) is int for key in ("x", "y", "w", "h"))
+                and 0 <= frame["x"] < width and 0 <= frame["y"] < height
+                and 1 <= frame["w"] <= width - frame["x"]
+                and 1 <= frame["h"] <= height - frame["y"])
+
+    actors = manifest.get("actors")
+    if not isinstance(actors, dict) or set(actors) != {"owner", "dog", "cat"}:
+        raise ValueError("小世界需要主人、菠萝与原创猫的图集")
+    directional = {kind + direction for kind in ("idle", "walk")
+                   for direction in ("Down", "Up", "Left", "Right")}
+    required = {
+        "owner": directional | {"sit", "read", "crouch", "cleanup", "reach"},
+        "dog": directional | {"sniff", "bark", "drink", "sit", "sleep", "pee", "poop", "recall", "run"},
+        "cat": {"walkLeft", "walkRight", "sit"},
+    }
+    for actor, clips in actors.items():
+        if not isinstance(clips, dict) or required[actor] - set(clips):
+            raise ValueError(f"{actor} 缺少方向或互动动作")
+        for name, clip in clips.items():
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,47}", name) or not isinstance(clip, dict):
+                raise ValueError("小世界动作标识或内容无效")
+            frames = clip.get("frames")
+            if not isinstance(frames, list) or not 1 <= len(frames) <= 64:
+                raise ValueError(f"{actor}/{name} 帧数无效")
+            if "fps" in clip and not finite(clip["fps"], 1, 30):
+                raise ValueError(f"{actor}/{name} 帧率无效")
+            for frame in frames:
+                if not rectangle(frame, "actors.png"):
+                    raise ValueError(f"{actor}/{name} 图集矩形越界")
+                for key, maximum in (("ax", frame["w"]), ("ay", frame["h"]),
+                                     ("leashX", frame["w"]), ("leashY", frame["h"])):
+                    if actor != "cat" and not finite(frame.get(key), 0, maximum):
+                        raise ValueError(f"{actor}/{name} 缺少有效足底或牵绳锚点")
+    overlays = manifest.get("overlays")
+    if not isinstance(overlays, dict) or not overlays:
+        raise ValueError("小世界缺少家具遮挡资源")
+    for name, frame in overlays.items():
+        if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,47}", name)
+                or not rectangle(frame, "overlays.png")
+                or not finite(frame.get("dx"), -1536, 1536)
+                or not finite(frame.get("dy"), -1024, 1024)):
+            raise ValueError(f"小世界遮挡层 {name} 无效")
+    with wave.open(str(root / "bark.wav"), "rb") as sound:
+        if (sound.getcomptype() != "NONE" or sound.getnchannels() != 1
+                or sound.getsampwidth() != 2 or sound.getframerate() != 24000
+                or not 0.1 <= sound.getnframes() / sound.getframerate() <= 5):
+            raise ValueError("小世界叫声应为短小的24kHz单声道PCM16 WAV")
+    return {"src/assets/world/" + name: data for name, data in raw.items()}
+
+
 def run(directory, *args, data=None, capture=False):
     executable = shutil.which(args[0])
     if not executable:
@@ -200,6 +299,7 @@ def prepare(key, dest, sources, root):
         files["server/personal-proxy-root.json"] = json.dumps({"root": str(root)}).encode()
     elif key == "maodie":
         files = pineapple_files()
+        files.update(world_files())
     identity = hashlib.sha256(patch)
     for name, data in files.items():
         identity.update(name.encode())
