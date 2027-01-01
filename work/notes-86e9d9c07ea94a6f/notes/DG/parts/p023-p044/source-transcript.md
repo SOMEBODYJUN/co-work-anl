@@ -225,3 +225,55 @@ $u^a(s,t)=u^a(s)+tV^a(s)$，$V^a$ 是 $S$ 的向量场。直接套公式，得�
 **DG-B-p036-02** $C_\beta$ 的 $2\times2$ 矩阵。看 $(1,1)$ 元素，写
 $$\partial_\gamma\Gamma^1_{1\beta}-\partial_\beta\Gamma^1_{1\gamma}+\sum_{\eta=1}^2\Gamma^1_{\eta\gamma}\Gamma^\eta_{1\beta}-\sum_{\eta=1}^2\Gamma^1_{\eta\beta}\Gamma^\eta_{1\gamma}=R^1{}_{1\beta\gamma}.$$
 右边 $(P_\gamma q_\beta^T)_{11}-(P_\beta q_\gamma^T)_{11}=b^1_\gamma b_{1\beta}-b^1_\beta b_{1\gamma}$。将 $b^1_\gamma$ 展开为 $\sum_\eta g^{1\eta}b_{\eta\gamma}$，同 $R^1{}_{1\beta\gamma}$ 对应；约定 $\sum_\eta g_{1\eta}R^\eta{}_{1\beta\gamma}=R_{11\beta\gamma}$。结尾“是如何 $K=GR^1{}_{1\beta\gamma}$ 中的 $b,g$ 元素是一致的”[原句速记，见图，勿直接当公式]。[下页可能续推。]
+
+## 物理第 37 页
+
+### 左栏
+
+**DG-B-p037-01** 以 ① 之接触 [受力?]，有内法向 $n$，不受外力，反之是测地线（非直线）。② 若 $z$ 受力改变元[?]平面，是否另变形线：受外力 $F=(-m\sum\Gamma^\delta_{\alpha\beta}u^{\alpha\prime}u^{\beta\prime})$，箭头至“误以为”。没力与 $m$ 无关，$F/m_1$ 与 $F/m_2$ 一样；$g$ 引力与 $m$，$a$ 是惯性质量。[原句笔画疏略，不把物理类比定成曲面定理。]
+
+**DG-B-p037-02** $n$ 的测地线，即将 $a\beta\gamma$ ……成 $1\cdot n$ [难辨]；$n$ 的内可支撑基空间 $\mathbb R^n+$ 原点平移 $+$ 度量，旁绘对角矩阵。两向量 $(v-w)^TA(v-w)$ 对应距离，$=-t^2+\sum_{i=1}^3x_i^2$；世界线 $(t,x(t),x'(t),\nabla(t))$，做定 $(t,a_1t,a_2t,a_3t)$；写 $-t^2+\sum x_i^2=0$，含时空距离形式：$0=lt\Rightarrow v=1$ [末式原笔简写]。
+
+### 右栏
+
+**DG-B-p037-03** $(\beta,\gamma)$ 是导[数]，$(\delta,\alpha)$ 是曲率矩阵的坐标；“解的无穷性”。1. 线性的 PDE 解法：
+$$\partial_tY=A(t,s)Y,\qquad \partial_sY=B(t,s)Y,\qquad Y(t,s)\in\mathbb R^m.$$
+图曲面上两条参数线与交会格。固定 $s_0$，由 $dY/dt=A(t,s_0)Y$，给定 $Y(t_0,s_0)=P_0$，由 ODE 沿 $t$ 得 $Y(t,s_0)$；对每一固定的 $t$ 以 $Y(t,s_0)$ 为初值，由 $B(t,s)$ 向上得 $Y(t,s)$。[续第 38 页。]
+
+## 物理第 38 页
+
+### 左栏
+
+**DG-B-p038-01** 以 $C_2=1$ [原符号近似]，量检查，先建不重厚度。沿线延展，内蕴的度量。下有灰色草图：曲线、箭头、螺旋与另一个带边图，旁写似 $f(\cos\theta,\sin\theta,u)$；页下长横线，正文少。[绘图和浅笔在 `r11,r21`，不作几何构造的确定解释。]
+
+### 右栏
+
+**DG-B-p038-02** $F(t,s)=Y_t-A(t,s)Y$，箭头旁“由零初可推出恒为零的”。$F(t,s_0)=Y_t(t,s_0)-A(t,s_0)Y(t,s_0)=0$；而 $A_s-B_t+AB-BA=0$，代入得 $F_s=BF$，若一个 $F=0$，则 $F(t,s)=0$。
+
+**DG-B-p038-03** 路径：1 固定 $s=s_0$，得 $Y(t,s_0)$，对这一条 $s$ 成立；2 对每个 $t\in\Omega$，以初值 $Y(t,s_0)$ 沿 $s$ 得 $Y(t,s)$，在 $(t,s)\in\widetilde\Omega$ 成立；3 验证得到 $Y_t$ 与沿 $s$ 相容，在 $t$ 与 $s$ 则相同；4 对 $t=t_0$，若初值 $s=s_0$，下将 $s_0$ 扩展成 $s$ 上；$F_s=BF$ 且 $F(t,s_0)=0$，由解的唯一性得 $F=0$。末句：因为只给一个初值，只能从 $s_0$ 开始！[第 39 页转另一题。]
+
+## 物理第 39 页
+
+### 左栏
+
+**DG-B-p039-01** 与测地线有关的坐标系；图两组正交曲线，标 $u_1$（不变）及与之测地线。$C:(u(s),v(s))$，$\mathrm I=E,du^2+G,dv^2$；$(\zeta,v)$ 的夹角 $\theta$，可得 $k_C$ 测地曲率的表达。令 $k_{u1}=0=-\dfrac1{2\sqrt G}\partial_v\ln E$，故 $E$ 与 $v$ 无关，仅 $E(u)$。
+
+**DG-B-p039-02** 将 $E$ 单位化，$d\widetilde u=\sqrt{E(u)}du$，$\widetilde u=\int_{u_0}^u\sqrt{E(u)}du$，$\widetilde v=v$，于是 $\mathrm I=d\widetilde u^2+\widetilde G(\widetilde u,\widetilde v)d\widetilde v^2$。可得 Cor：$\zeta_1$ 中点相同或 $u$ 弧长[原行难辨]；图两条平行曲线间一条横截，分别标 $u_1,u_2,v_1,v_2$，写 $L_1=L_2$、$\int_{u_1}^{u_2}\sqrt{\mathrm I}|_{\widetilde v=v_0}=u_2-u_1$。
+
+### 右栏
+
+**DG-B-p039-03** 正交参数下的活动标架；$(\Gamma^\gamma_{\alpha\beta})$，固定 $\alpha\beta$，将列 $(\Gamma^1_{\alpha\beta},\Gamma^2_{\alpha\beta})^T=(\Gamma_{1\alpha\beta},\Gamma_{2\alpha\beta})^TG^{-1}$ [原笔右乘形式，见图]。$\Gamma^\delta_{\alpha\beta}=\sum_{\eta=1}^2\Gamma_{\eta\alpha\beta}g^{\eta\delta}$。例如 $\Gamma^1_{11}=\frac1E\cdot\frac12E_u=\frac12(\partial_u\log E)$。
+
+**DG-B-p039-04** $k=-\frac1{\sqrt{EG}}\left[\left(\frac{\widetilde v}{\sqrt G}\right)_v+\left(\frac{\sqrt G}{\sqrt E}\right)_u\right]$ [原式第一分子疑似 $\widetilde v$，字形见 `r22`；不强作标准曲率式]。在曲线由弧长 [参数] $e_1=dr/ds$，$e_2=e_3\times e_1$，$e_3=n(s)$，$X'(s)=A X(s)$；写三阶 $A$，底项为 $k_g,k_n,\tau_g$ 一类系数，具体符号到第 40 页右栏续。
+
+## 物理第 40 页
+
+### 左栏
+
+**DG-B-p040-01** “最短线不一定存在”，图一直线及绕点的两条红曲线。变分法：最短线 $\Rightarrow$ 测地线；测地线 $+$ [某条件，原笔划改] $\Rightarrow$ 最短线。下图曲面 $\Sigma$ 上 $p$ 到 $q$ 两条近邻曲线 $C,\widetilde C$，$\widetilde v=0$、$k_g=0$。注入 [固定区域?] 的测地线 [删改星号]，则 $pq$ 是最短线；$\widetilde C\mapsto(\widetilde u(t),\widetilde v(t))$；$L(\widetilde C)=\int_p^q\sqrt{\mathrm I}|_{\widetilde C}\,dt$，$\widetilde G>0$；$L(\widetilde C)\ge\int_0^u|d\widetilde u/dt|dt\ge L(C)$，这是证明两点之间最短。[局部坐标范围由图和式确定，原笔未写全局。]
+
+### 右栏
+
+**DG-B-p040-02** 对 $k_n=(de_1/ds)\cdot e_3=(d^2r/ds^2)\cdot n(s)=d^2r\cdot n$ 是法曲率；$k_g$ 为测地曲率，$\tau_g$ 为测地挠率。$k_g=(r'(s),r''(s),n(s))$，$\tau_g=(r'(s),n(s),n'(s))$。[三重积按原笔。]
+
+**DG-B-p040-03** [红笔] Rem：正交基在某点的测地坐标不易计算。[黑笔] $r=(x^1,x^2)$，$(x^1(s),x^2(s))=\widetilde r(s)$，$(x^\delta)''+\Gamma^\delta_{ij}(x^i)'(x^j)'=0$；$s$ 是弧长参数。eg $\mathrm I=v^2du^2+c^2dv^2$，得 $g_{11}=v^2,g_{22}=c^2,g_{12}=0$；$\Gamma^1_{12}=\sum_\eta g^{1\eta}\Gamma_{\eta12}$，$\Gamma_{\eta12}=\frac12(\partial_2g_{\eta1}+\partial_1g_{\eta2}-\partial_\eta g_{12})$。[例续第 41 页。]
