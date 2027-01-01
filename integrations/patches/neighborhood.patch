@@ -110,7 +110,7 @@
      needs: {
 --- a/src-tauri/src/world/storage.rs
 +++ b/src-tauri/src/world/storage.rs
-@@ -11,6 +11,226 @@
+@@ -11,6 +11,227 @@
  const MAX_BYTES: u64 = 16 * 1024;
  const FILE: &str = "world.json";
  
@@ -238,7 +238,8 @@
 +    contact: f64,
 +    street_gate: bool,
 +    air: String,
-+    crate: bool,
++    #[serde(rename = "crate")]
++    crate_open: bool,
 +    box_x: f64,
 +    held_box: bool,
 +    pinned: bool,
@@ -337,7 +338,7 @@
  #[derive(Serialize, Deserialize, PartialEq, Debug)]
  #[serde(rename_all = "lowercase")]
  enum Scene {
-@@ -57,6 +277,8 @@
+@@ -57,6 +278,8 @@
  #[serde(rename_all = "camelCase", deny_unknown_fields)]
  pub(crate) struct Snapshot {
      schema_version: u8,
@@ -346,7 +347,7 @@
      scene: Scene,
      owner: Point,
      dog: Point,
-@@ -71,6 +293,7 @@
+@@ -71,6 +294,7 @@
      fn valid(&self) -> bool {
          let n = &self.needs;
          self.schema_version == 1
@@ -354,7 +355,7 @@
              && valid_point(self.owner.x, self.owner.y)
              && valid_point(self.dog.x, self.dog.y)
              && self.deposits.len() <= 16
-@@ -81,7 +304,9 @@
+@@ -81,7 +305,9 @@
      }
  
      pub(super) fn outdoors(&self) -> bool {
@@ -365,7 +366,7 @@
      }
  }
  
-@@ -163,6 +388,104 @@
+@@ -163,6 +389,104 @@
      use super::*;
      use serde_json::json;
  

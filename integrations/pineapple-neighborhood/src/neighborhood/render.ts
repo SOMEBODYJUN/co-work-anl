@@ -303,7 +303,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       if(k==="signal_01"&&!d.prints)blit("SLOT7.W005.linked_01"+(Math.sin(s.now*2)>0?".flip":""),x+3,y-3);
       ctx.globalAlpha=1;
     });
-    if(front)layer(isSeat?z+12:z+.3,()=>{
+    if(front)layer(z+.3,()=>{
       ctx.globalAlpha=alpha;
       if(k!=="iron"||Math.abs(d.angle)<=.01)blit(id+".front",x,y);
       if((k==="hook"&&!d.drip||k==="P39")&&d.leash==="hook")blit("SLOT7.W001.hook_item",x,y+(d.drip?-4:18));
@@ -321,7 +321,8 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
         prev?.dir!==dir&&!moving&&prev?"turn":moving?"start":prev?.moving?"stop":"";
       movement[name]={age:s.now,moving,dir,pose,transition};
     }
-    const age=s.now-movement[name].age;
+    const age=zoom===3&&pose==="attack"?(name==="dog"?d.attackAge:d.catAge-55)/60:
+      zoom===3&&pose==="dodge"?(25-d.evade)/60:s.now-movement[name].age;
     const transition=movement[name].transition;
     const duration=transition==="rise"?.46:transition==="wake"?.88:.2;
     const gesture=pose||(transition&&age<duration?transition:moving?"walk":"idle");
@@ -346,6 +347,32 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     });
     const anchor=name==="owner"?f.hand:f.ring;
     return point(x+((anchor?.[0]??f.ax)-f.ax)*zoom,y+((anchor?.[1]??f.ay)-f.ay)*zoom);
+  }
+  // The walking hull stays outside the furniture. Blend its offset to the
+  // actual cushion socket in camera-independent pixels, even if interrupted.
+  const supports:Record<string,{room:string;key:string;start:number;from:Point;offset:Point;row:number}>={};
+  function support(s:Simulation,name:"dog"|"owner",key:string,feet:Point,seat?:Point&{z:number}){
+    const room=s.d.scene+s.d.area;
+    const end=seat?point(seat.x-feet.x,seat.y-feet.y):point(0,0);
+    let prev=supports[name];
+    if(!prev||prev.room!==room)prev=supports[name]={room,key,start:-1,from:end,offset:end,row:0};
+    if(seat)prev.row=seat.z-oy;
+    if(prev.key!==key){
+      prev.key=key;prev.start=s.now;prev.from=prev.offset;
+    }
+    const age=s.now-prev.start;
+    // The first two wake poses are still inside the rim. Extend the
+    // forelegs next, then transfer the weight onto the path before walking.
+    const delay=key?0:name==="dog"?.29:.12;
+    const travel=key?(name==="dog"?.49:.29):name==="dog"?.48:.23;
+    const t=clamp((age-delay)/travel,0,1);
+    const f=t*t*(3-2*t);
+    prev.offset=point(prev.from.x+(end.x-prev.from.x)*f,prev.from.y+(end.y-prev.from.y)*f);
+    // Keep the body above the back panel and behind the near rim until
+    // the feet cross the lip. Camera changes must not affect the order.
+    const y=feet.y+prev.offset.y;
+    const z=seat||t<1?Math.max(y,oy+prev.row+.15):y;
+    return {x:feet.x+prev.offset.x,y,z,age};
   }
   function paint(s:Simulation){
     const d=s.d;
@@ -374,9 +401,11 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     const drinking=c?.sub==="drink"||c?.sub==="eat";
     const filling=a?.t.key==="bowl"&&(c?.verb==="water_use"||c?.sub==="add");
     const t=filling&&a?clamp(Math.min(a.frame/12,(a.end-a.frame)/10),0,1):0;
-    const x=seated?.x??(X(d.owner.x)+(filling?(X(a.t.x)+(c?.sub==="add"?25:20)-X(d.owner.x))*t:0));
-    const y=seated?seated.y+10:Y(d.owner.y)+(filling?(Y(a.t.y)-7-Y(d.owner.y))*t:0);
-    const hand=actor(s,"owner",x,y,seated?seated.z+1:y,filling?6:d.owner.dir,s.ownerMove,d.sit?"sit":actionPose(s));
+    const feet=point(X(d.owner.x),Y(d.owner.y));
+    const body=support(s,"owner",d.sit,feet,seated&&{...seated,y:seated.y+10});
+    const x=body.x+(filling?(X(a.t.x)+(c?.sub==="add"?25:20)-body.x)*t:0);
+    const y=body.y+(filling?(Y(a.t.y)-7-body.y)*t:0);
+    const hand=actor(s,"owner",x,y,filling?y:body.z,filling?6:d.owner.dir,s.ownerMove,d.sit?"sit":s.ownerPose==="rise"?"rise":actionPose(s));
     const held=[d.book&&c?.verb!=="read_evidence"?"book.open":"",d.letter==="hand"?"SLOT7.W002.linked_01":"",
       d.coat==="hand"?"P05":"",d.umbrella==="worn"?"P10.open":d.umbrella==="hand"?"P10":"",
       d.chalk?"chalk":"",d.hard.place==="carried"?"SLOT7.S6-001.ball":"",
@@ -386,12 +415,14 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       let i=0;
       for(const item of held)if(item){blit(item,hand.x-i*12,hand.y+(item==="P10.open"?0:6));i++;}
     });
-    if(s.dogHere){
-      const dx=resting?.x??X(d.dog.x),dy=resting?resting.y+5:Y(d.dog.y);
-      const dogPose=drinking?"drink":a?.t.key==="P22"&&c?.verb==="care"?"idle":d.sleep?"sleep":d.rest?"lie":s.dogPose||(
+    // Use one pose clock per participant. Repainting the street copy behind
+    // the bout would restart both attack clips on every animation frame.
+    if(s.dogHere&&!d.round){
+      const {x:dx,y:dy,z:dogZ,age}=support(s,"dog",d.rest,point(X(d.dog.x),Y(d.dog.y)),resting&&{...resting,y:resting.y+5});
+      const dogPose=drinking?"drink":a?.t.key==="P22"&&c?.verb==="care"?"idle":d.rest&&age<.49?"lie":d.sleep?"sleep":d.rest?"lie":s.dogPose||(
         c?.verb==="tether"?"chin":c?.sub==="drink"||c?.sub==="eat"?"drink":
         c?.verb==="care"&&a?.t.key==="mat"?"paw":d.quietUntil>d.clock||d.waiting?"sit":"");
-      const ring=actor(s,"dog",dx,dy,resting?resting.z+2:drinking&&a?Y(a.t.y)+.15:dy,d.dog.dir,s.dogMove,dogPose);
+      const ring=actor(s,"dog",dx,dy,drinking&&a?Y(a.t.y)+.15:dogZ,d.dog.dir,s.dogMove,dogPose);
       hits.push({x:dx,y:dy,r:16,h:23,id:"P22"});
       if(d.leash==="clipped"){
         const bends=[hand,...s.leash.slice(1,-1).map(p=>point(X(p.x),Y(p.y)-6)),ring];
@@ -409,7 +440,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       }
     }
     if(d.scene==="W005"){
-      if(d.retreatUntil<=d.clock)actor(s,"cat",X(d.cat.x),Y(d.cat.y),Y(d.cat.y),d.cat.dir,s.catMove,"");
+      if(!d.round&&d.retreatUntil<=d.clock)actor(s,"cat",X(d.cat.x),Y(d.cat.y),Y(d.cat.y),d.cat.dir,s.catMove,"");
       for(const p of d.waste)blit(p.solid?"fx.waste":"fx.puddle",X(p.x),Y(p.y));
     }
     if(d.scene==="S6-001")for(const b of [d.hard,d.foam])if(b.place==="ground"){
@@ -437,9 +468,9 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       tiled("grass",0,188,W,164);tiled("dirt",0,201,W,52);
       for(let i=0;i<8;i++)blit("prop.tree",i*80-17,192);
       const left=d.dogX<d.catX;
-      actor(s,"dog",d.dogX*64,230-dogHeight(d)*40,225,left?2:6,false,
-        d.attack?"attack":d.evade?"dodge":s.keys.has("Space")||s.keys.has("KeyS")?"lie":"idle",3);
-      actor(s,"cat",d.catX*64,230,225,left?6:2,false,d.catAge>54&&d.catAge<84?"attack":"idle",3);
+      actor(s,"dog",d.dogX*64,230-dogHeight(d)*40,225,left?2:6,s.dogMove,
+        d.attack?"attack":d.evade?"dodge":s.keys.has("Space")||s.keys.has("KeyS")?"lie":"",3);
+      actor(s,"cat",d.catX*64,230,225,left?6:2,s.catMove,d.catAge>54&&d.catAge<84?"attack":"",3);
       for(const l of stack)l.paint();
       rect(28,34,134,7,"#5c3641");rect(W-162,34,134,7,"#5c3641");
       rect(28,34,d.dogHp*1.34,7,"#ef9b50");rect(W-28-d.catHp*1.34,34,d.catHp*1.34,7,"#b0b861");

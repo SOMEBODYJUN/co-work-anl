@@ -101,6 +101,14 @@ export class Simulation {
     if(error instanceof RangeError){this.say(error.message,4);return;}
     throw error;
   }
+  private rise(){
+    if(!this.d.sit)return;
+    this.d.sit="";this.ownerPose="rise";this.ownerUntil=this.scroll+.48;
+  }
+  private wake(){
+    if(!this.d.rest&&!this.d.sleep)return;
+    this.d.sleep=false;this.d.rest="";this.dogPose="wake";this.dogUntil=this.scroll+.88;
+  }
   go(id:string,then?:Choice) {
     if(this.busy)return;
     const d=this.d, t=targets(d).find(t=>t.id===id);
@@ -109,7 +117,7 @@ export class Simulation {
     if(!end)return this.say("这一侧有东西挡住了");
     // Meet a walking dog instead of following the previous position forever.
     if(id==="P22"&&!then){this.selection=id;this.call();return;}
-    if(d.sit&&d.sit!==id)d.sit="";
+    if(d.sit!==id)this.rise();
     this.destination=id;this.selection="";this.pending=then?{id,c:then}:undefined;
     this.route=this.floor.route(d.owner,end).slice(1);
     if(!this.route.length){this.pending=undefined;return this.say("绕不过去，换一个入口");}
@@ -118,7 +126,7 @@ export class Simulation {
   stroll(p:Point) {
     if(this.busy)return;
     if(!this.floor.contains(p))return this.say("那里没有落脚处");
-    this.cancel();this.message="";this.d.sit="";
+    this.cancel();this.message="";this.rise();
     this.route=this.floor.route(this.d.owner,p).slice(1);
   }
   primary(){
@@ -169,13 +177,13 @@ export class Simulation {
       const goal=point(t.x+(c.sub==="drink"?-.44:.44),t.y+.23);
       if(distance(d.dog,goal)>.015){
         if(!this.floor.contains(goal))return this.say("碗边的空隙不够，先挪开窝");
-        d.rest="";this.dogGoal=goal;this.pending={id:t.id,c};this.dogWait=12;
+        this.wake();this.dogGoal=goal;this.pending={id:t.id,c};this.dogWait=12;
         this.say("让菠萝沿碗边走过来");return;
       }
       d.dog.dir=c.sub==="drink"?2:6;
     }
     if(isDog&&t.key!=="bowl"&&sameDog(d)&&!d.sleep&&d.leash!=="clipped"&&distance(d.dog,t.at)>1){
-      d.rest="";
+      this.wake();
       const goal=point(t.at.x+.44,t.at.y+.12);
       this.dogGoal=this.floor.contains(goal)?goal:pos(t.at);
       this.pending={id:t.id,c};this.dogWait=12;
@@ -222,6 +230,8 @@ export class Simulation {
       const {d,message}=transact(this.d,t,a.c);
       const changed=d.scene!==this.d.scene||d.area!==this.d.area;
       if(!valid(d))throw new RangeError("落脚位被挡住了，请退半步再试");
+      if(!changed&&this.d.rest&&!d.rest)this.wake();
+      if(!changed&&this.d.sit&&!d.sit)this.rise();
       this.d=d;this.refreshFloor();a.committed=true;
       if(changed){this.clear();this.selection="";this.freeGoal=undefined;this.recallUntil=0;}
       this.say(message);
@@ -234,8 +244,8 @@ export class Simulation {
     if(d.waiting)return this.say("请回隔离等候凳接它");
     if(this.busy)return;
     if(d.sleep&&distance(d.owner,d.dog)>1.7)return this.say("菠萝在睡，靠近后再轻唤");
-    if(d.sleep){d.wakeUntil=d.clock+300;this.dogPose="wake";this.dogUntil=this.scroll+1.1;}
-    d.sleep=false;d.rest="";d.chase=0;d.invitation=0;d.contact=0;
+    if(d.sleep)d.wakeUntil=d.clock+300;
+    this.wake();d.chase=0;d.invitation=0;d.contact=0;
     d.quietUntil=quiet?d.clock+12:0;
     this.recallUntil=this.scroll+(quiet?0:6);
     this.dogGoal=this.freeGoal=undefined;
@@ -260,7 +270,7 @@ export class Simulation {
     if(d.round){roundKey(d,code);return;}
     if(moves.includes(code)){
       if(this.route.length||this.pending)this.cancel();
-      if(!this.action){d.sit="";this.selection="";}
+      if(!this.action){this.rise();this.selection="";}
     }
     if(code==="KeyQ"||code==="KeyE")return this.call(code==="KeyE");
     if(this.busy||this.pending)return;
@@ -290,6 +300,7 @@ export class Simulation {
     if(this.keys.delete(code)&&code==="KeyK"&&this.charge&&!this.d.round)this.fire(true);
   }
   private ownerStep(){
+    if(this.ownerPose==="rise")return;
     const d=this.d,f=this.floor;
     const p=d.owner,dir=dirKeys(this.keys);
     const speed=(d.heldBox?1.5:3.7)*DT;
@@ -325,6 +336,7 @@ export class Simulation {
     this.ownerMove=walk(p,q);
   }
   private dogStep(){
+    if(this.dogPose==="wake")return;
     const d=this.d;
     if(d.homeAlone){d.sleep=night(d);return;}
     if(!sameDog(d))return;
@@ -432,7 +444,10 @@ export class Simulation {
     if(this.scroll>=this.dogUntil)this.dogPose="";
     if(this.scroll>=this.ownerUntil)this.ownerPose="";
     if(d.round){
+      const {dogX,catX}=d;
       const result=roundStep(d,this.keys);
+      this.dogMove=d.dogX!==dogX;
+      this.catMove=d.catX!==catX;
       if(result||d.round===60)this.clear();
       if(result)this.say(result);
       return;

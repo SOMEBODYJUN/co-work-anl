@@ -1,4 +1,4 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {fresh,hour,load,night,valid,type State} from "../src/neighborhood/state";
 import {navigation,near,stand,targets} from "../src/neighborhood/map";
 import {sources,type Scene} from "../src/neighborhood/catalog";
@@ -128,4 +128,81 @@ it("forbids bypassing the lock, refreshing stock and overfilling the drying hook
   d.scene="S6-001";d.area="lock";d.air="outer";
   const lock=targets(d).find(t=>t.key==="airlock")!;
   expect(()=>transact(d,lock,{verb:"open_close",sub:"inner",text:""})).toThrow();
+});
+it("renders one set of bout clips and keeps feet continuous across the kennel rim and sofa",async()=>{
+  // Trace the source crops submitted to Pixi's backing canvas. An extra street
+  // dog resets the pose clock even though the combat simulation still scores.
+  const noop=()=>{};
+  const atlas=(await import("../src/assets/neighborhood/atlas.json")).default;
+  const crops=new Map(Object.entries(atlas.frames).filter(([,f])=>f.file==="actors.png")
+    .map(([id,f])=>[[f.x,f.y,f.w,f.h].join(","),id]));
+  const seen=new Set<string>();
+  let count=0,dogY=0,ownerY=0;
+  const context={save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,beginPath:noop,clip:noop,rect:noop,fillRect:noop,
+    drawImage:(img:{src:string},...args:number[])=>{
+      if(!img.src.includes("actors"))return;
+      const frame=crops.get(args.slice(0,4).join(","));
+      if(!frame)return;
+      const anchorY=args[5]+atlas.frames[frame as keyof typeof atlas.frames].ay;
+      if(frame.startsWith("dog."))dogY=anchorY;
+      if(frame.startsWith("owner."))ownerY=anchorY;
+      if(frame.startsWith("dog.")||frame.startsWith("cat.")){seen.add(frame);count++;}
+    }};
+  vi.stubGlobal("Image",class {async decode(){}});
+  vi.stubGlobal("document",{createElement:()=>({getContext:()=>context})});
+  vi.doMock("pixi.js/unsafe-eval",()=>({}));
+  vi.doMock("pixi.js",()=>({
+    Application:class {stage={addChild:(child:unknown)=>child};init=noop;render=noop;destroy=noop;},
+    CanvasSource:class {update=noop;},Texture:class {destroy=noop;},Sprite:class {scale={set:noop};position={set:noop};},
+  }));
+  try{
+    const {createStreetView}=await import("../src/neighborhood/render");
+    const view=await createStreetView({replaceChildren:noop} as unknown as HTMLElement,new AbortController().signal);
+    const d=fresh();
+    Object.assign(d,{scene:"W005",round:69,leash:"waist",catAge:53,catX:5.2,dogX:3,dogHp:100,catHp:100});
+    Object.assign(d.dog,{x:19,y:7});Object.assign(d.owner,{x:19.7,y:7});Object.assign(d.cat,{x:19.5,y:7.1});
+    const s=new Simulation({neighborhood:d});
+    for(const [key,n] of [["KeyK",39],["ShiftRight",28]] as const){
+      s.down(key);
+      for(let i=0;i<n;i++){
+        tick(s,1);count=0;view!.draw(s);
+        expect(count).toBe(2);
+      }
+      s.up(key);
+    }
+    for(const key of ["dog.attack.E","cat.attack.W","dog.dodge.E"] as const){
+      for(const frame of atlas.clips[key].frames)expect(seen.has(frame),frame).toBe(true);
+    }
+    const home=new Simulation();
+    home.d.clock=8400;
+    Object.assign(home.d.owner,{x:2.348,y:3.972});
+    Object.assign(home.d.dog,{x:1.2,y:4.49,dir:0});
+    const traces:number[]=[];
+    for(let i=0;i<140;i++){
+      if(i===73)home.call();
+      if(i)tick(home,1);
+      view!.draw(home);traces.push(dogY);
+    }
+    expect(traces[3]-traces[72]).toBeGreaterThan(14);
+    expect(traces[90]).toBe(traces[72]);
+    expect(traces[123]).toBe(traces[3]);
+    for(let i=4;i<125;i++)expect(Math.abs(traces[i]-traces[i-1])).toBeLessThanOrEqual(2);
+    home.d.clock=100;
+    const id="OBJ7.W001.sofa";
+    home.go(id);settle(home);view!.draw(home);
+    const standing=ownerY;
+    home.issue(id,choices(home.d,home.focus!).find(c=>c.verb==="sit_rest"&&!c.sub)!);
+    let last=standing;
+    for(let i=0;i<85;i++){
+      if(i===50)home.down("KeyS");
+      tick(home,1);view!.draw(home);
+      if(i===49)expect(ownerY).toBeLessThan(standing-10);
+      if(i===75)expect(ownerY).toBe(standing);
+      if(i<78)expect(Math.abs(ownerY-last)).toBeLessThanOrEqual(2);
+      last=ownerY;
+    }
+    view!.dispose();
+  }finally{
+    vi.doUnmock("pixi.js");vi.doUnmock("pixi.js/unsafe-eval");vi.unstubAllGlobals();
+  }
 });

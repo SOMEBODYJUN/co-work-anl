@@ -223,9 +223,19 @@ try {
   await close(world, true);
   await delay(2000);
   report.resources.returned = processInfo();
-  // A pre-upgrade v1 save with both settings and unfinished play. Exercise
-  // every new scene using the same controller as the clean-browser suite.
+  // Start each route from its own v1 save with unfinished play. Only seed
+  // once the previous window has saved and the native WebView has retired.
   const old = neighborhood.legacyFixture();
+  seed(old.scene, old.owner, old.dog, old);
+  const wardrobe = await neighborhood.exercise({
+    open: () => open(false), close, capture, wardrobe: true,
+  });
+  const stored = await close(wardrobe.page, true);
+  assert.equal(stored.neighborhood.serial, 63);
+  assert.equal(stored.neighborhood.leash, "hook");
+  assert.equal(processInfo().pid, original.pid);
+  report.wardrobe = wardrobe.report;
+  writeFileSync("captures/world-wardrobe-report.json", JSON.stringify(wardrobe.report, null, 2));
   seed(old.scene, old.owner, old.dog, old);
   const result = await neighborhood.exercise({
     open: () => open(false), close, capture,

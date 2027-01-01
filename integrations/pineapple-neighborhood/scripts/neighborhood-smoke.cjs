@@ -13,7 +13,7 @@ const position = page => page.locator(main).evaluate(el => {
   const { ownerX, ownerY, dogX, dogY, clock, serial } = el.dataset;
   return [ownerX, ownerY, dogX, dogY, clock, serial].map(Number);
 });
-async function exercise({ open, close, capture, chat }) {
+async function exercise({ open, close, capture, chat, wardrobe = false }) {
   const { default: assert } = await import("node:assert/strict");
   const { setTimeout: delay } = await import("node:timers/promises");
   const os = await import("node:os");
@@ -207,7 +207,126 @@ async function exercise({ open, close, capture, chat }) {
     await pause(true, n + 1, "clipped");
     report.clasp = {cancelled:n, before:n, contact:n + 1, finished:n + 1};
   };
+  const checkWardrobe = async () => {
+    await enter("W001");
+    // Borrow, wear, hang, redeploy, then return the same physical items.
+    const closeDog = () => page.waitForFunction(() => {
+      const d = document.querySelector("main.world").dataset;
+      return Math.hypot(d.ownerX-d.dogX, d.ownerY-d.dogY) < .8;
+    });
+    const recall = async () => { await press("q"); await closeDog(); };
+    const take = (item) => act("OBJ7.W001.closet", "store_take", item);
+    const wear = (item) => act("OBJ7.W001.closet", "equip", item);
+    const loan = (item) => act("SLOT7.W002.focus", "talk", item);
+    const rack = (item) => act("SLOT7.W001.entry", "pick_place", item);
+    const shot = (name) => capture(page, name);
+    await shot("00-home");
+    await act("OBJ7.W001.closet","open_close");
+    await wear("home");
+    await shot("01-homewear");
+    await wear("home");
+    await take("coat");
+    await shot("02-coat-held");
+    await wear("coat");
+    await shot("03-coat");
+    await take("umbrella");
+    await wear("umbrella");
+    await shot("04-umbrella");
+    await checkpoint("W001", d=>{
+      assert.equal(d.coat,"worn");assert.equal(d.umbrella,"worn");assert.equal(d.homewear,false);
+    });
+    await shot("05-reload-rain");
+    await wear("umbrella");
+    await rack("umbrella");
+    await wear("coat");
+    await rack("coat");
+    await shot("06-hanging");
+    await rack("umbrella");await take("umbrella");
+    await rack("coat");await take("coat");
+    await rack("towel");await shot("07-towel");await rack("towel");
+    await take("water");await take("food");
+    await act("OBJ7.W001.bowl","water_use","four","08-water");
+    await act("OBJ7.W001.bowl","care","add","09-food");
+    await take("water");await take("food");
+    await take("display");
+    await act("OBJ7.W001.shelf","store_take");
+    await act("OBJ7.W001.shelf","read_evidence");
+    await act("P41","store_take");
+    await shot("10-display");
+    await act("P41","store_take");
+    await act("OBJ7.W001.shelf","store_take");
+    await take("display");
+    await go("OBJ7.W001.closet");
+    await recall();
+    await take("house");
+    await shot("11-house");
+    await act("P36","open_close");
+    await act("P36","care");
+    await shot("12-house-pad");
+    await act("P36","open_close");
+    await act("P36","pick_place");
+    await take("drip");await shot("13-long-rack");
+    await act("P39","store_take");
+    await act("P39","store_take");
+    await take("drip");
+    await act("OBJ7.W001.hook","store_take");
+    await recall();
+    await press("f"); await wait("[data-leash=clipped]");await settle();
+    await shot("14-clipped");
+    await act("OBJ7.W001.front","open_close");
+    await via("OBJ7.W001.front", "W002");
+    await go("SLOT7.W002.focus");
+    await recall();
+    await loan("jersey");
+    await shot("15-jersey");
+    await loan("harness");
+    await shot("16-harness");
+    await loan("dogCoat");
+    await shot("17-dog-coat");
+    await loan("travel");
+    await checkpoint("W002",d=>{
+      assert.ok(d.jersey&&d.harness&&d.dogCoat&&d.travel&&!d.travelOpen);
+      assert.ok(!d.hasBottle&&!d.hasBag&&!d.house&&!d.drip&&!d.display&&!d.displayBook&&!d.towelHung);
+      assert.equal(d.coat,"closet");assert.equal(d.umbrella,"closet");assert.equal(d.food,1);assert.equal(d.water,4);
+    });
+    await shot("18-reload-loans");
+    await via("OBJ7.W001.front","W001");
+    await go("OBJ7.W001.closet");
+    await recall();
+    await take("travel");
+    await shot("19-travel");
+    await checkpoint("W001",d=>assert.ok(d.travel&&d.travelOpen));
+    await shot("20-reload-travel");
+    await act("P42","pick_place");
+    await via("OBJ7.W001.front", "W002");
+    await go("SLOT7.W002.focus");
+    await recall();
+    await loan("travel");
+    await loan("dogCoat");
+    await loan("harness");
+    await loan("jersey");
+    await shot("21-returned");
+    await via("OBJ7.W001.front","W001");
+    await act("OBJ7.W001.mat","care","","22-paw");
+    await act("OBJ7.W001.mat","care");
+    await rack("towel");await shot("23-wet");await rack("towel");
+    await act("OBJ7.W001.closet","open_close");
+    await go("OBJ7.W001.hook");
+    await recall();
+    await press("f"); await wait("[data-leash=waist]");await settle();
+    await act("OBJ7.W001.hook","store_take");
+    await checkpoint("W001", d=>{
+      assert.equal(d.leash,"hook");
+      for (const key of ["homewear","travel","travelOpen","dogCoat","harness","jersey","book","display","displayBook",
+        "hasBottle","hasBag","house","drip","towelHung","closet"]) assert.equal(d[key],false,key);
+    });
+    await shot("24-restored");
+    assert.deepEqual(errors, []);
+    assert.equal(Number(await attr("serial")), 63);
+    return { page, report };
+  };
   try {
+    if (wardrobe) return await checkWardrobe();
     await enter("W001");
     await capture(page, "W001-home");
     await sample("W001");
@@ -443,6 +562,7 @@ async function exercise({ open, close, capture, chat }) {
     assert.equal(await attr("serial"), receipt, "Classic mode overwrote the new save");
     await capture(page, "S6-001-restored");
     assert.deepEqual(errors, []);
+    assert.equal(Number(await attr("serial")), 90);
     return { page, report };
   } catch (error) {
     if (page && !page.isClosed()) {
@@ -505,14 +625,16 @@ async function browserSmoke() {
       await page.waitForTimeout(220);
       assert.equal((await position(page))[0], paused[0], "Key retained after blur");
     };
-    const { page, report } = await exercise({open,close,capture,chat});
+    const wardrobe = process.argv.includes("--wardrobe");
+    const lastScene = wardrobe ? "W001" : "S6-001";
+    const { page, report } = await exercise({open,close,capture,chat,wardrobe});
     for (const row of report.saved) row.native = false;
     await page.setViewportSize({width:640,height:420});
-    await capture(page, "S6-001-small");
+    await capture(page, lastScene + "-small");
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth));
-    assert.equal((await close(page)).neighborhood.scene, "S6-001");
+    assert.equal((await close(page)).neighborhood.scene, lastScene);
     if (output) writeFileSync(join(output,"browser-report.json"), JSON.stringify(report, null, 2));
-    console.log("Browser five-scene round trip", JSON.stringify(report));
+    console.log(wardrobe ? "Browser wardrobe round trip" : "Browser five-scene round trip", JSON.stringify(report));
   } finally { await browser.close(); }
 }
 
