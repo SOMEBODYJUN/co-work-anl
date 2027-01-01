@@ -1,0 +1,50 @@
+{
+  "task_id": "DG-visual-second-repair",
+  "note_id": "DG",
+  "run_id": "notes-86e9d9c07ea94a6f",
+  "role": "VISUAL_SECOND+REPAIR",
+  "source_pdf": "input/pdf/微分几何.pdf",
+  "source_sha256": "a71faab951af74e549f1fbed9b83312ff4c8b8dcd5171b1d0d7ecb16f47fc9e1",
+  "participants": [
+    {
+      "reviewer_id": "/root/dg_visual_second_full",
+      "session_id": "/root/dg_visual_second_full",
+      "role": "VISUAL_SECOND stage 1 blind source reading",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "fork_turns": "none",
+      "previously_participated": false,
+      "pages": "1-67",
+      "regions": 402,
+      "evidence": "dg_visual_second_full/blind-observations.md and page-region-checks.json"
+    },
+    {
+      "reviewer_id": "/root/dg_visual_compare_repair",
+      "session_id": "/root/dg_visual_compare_repair",
+      "role": "VISUAL_SECOND stage 2 formal merge comparison and REPAIR",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "ultra",
+      "fork_turns": "none",
+      "previously_participated": false,
+      "pages": "1-67",
+      "regions": 402,
+      "targeted_crops": [
+        "dg_visual_second_full/crops/p0034-minimal-surface-eqn-1200.png",
+        "dg_visual_second_full/crops/p0039-matrix-1200.png",
+        "dg_visual_second_full/crops/p0039-matrix2-1200.png",
+        "dg_visual_second_full/crops/p0043-geodesic-expansion-1200.png"
+      ],
+      "deliverables": [
+        "compare-report.md",
+        "repair-log.md",
+        "stage2-page-region-checks.json"
+      ]
+    }
+  ],
+  "stage2": {
+    "status": "completed_with_repair",
+    "report": "compare-report.md",
+    "repair_log": "repair-log.md",
+    "region_checks": "stage2-page-region-checks.json"
+  }
+}
