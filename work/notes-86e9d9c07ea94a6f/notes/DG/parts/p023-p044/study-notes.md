@@ -751,13 +751,13 @@ $\eta(\partial\Omega)=0$。
 得
 
 $$
-(1+u_y)^2u_x-2u_xu_yu_{xy}+(1+u_x^2)u_{xy}=0.
+(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0.
 $$
 
 与平均曲率的关系，$\Longleftrightarrow H=0$。
 
 > [!info] 订正 · 展开并回代
-> 因 $W_x=(u_xu_{xx}+u_yu_{xy})/W$，$W_y=(u_xu_{xy}+u_yu_{yy})/W$，将散度乘以 $W^3$ 后得到 $(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0$。原式首项的平方与二阶下标、末项的下标均需订正。向上法向取 $(-u_x,-u_y,1)/W$，第一基本形式矩阵为 $I_2+\nabla u(\nabla u)^T$，第二基本形式矩阵为 $\operatorname{Hess}u/W$，用第一矩阵的逆 $I_2-\nabla u(\nabla u)^T/W^2$ 左乘第二矩阵，取迹即 $2H=\operatorname{div}P$。换向只反转符号。对同边界图形，取 $v=u$ 于 $\partial\Omega$，由柯西不等式有 $|(1,\nabla v)|\ge W+P\cdot\nabla(v-u)$，积分再用相同分部积分，得 $A(v)\ge A(u)$。
+> 因 $W_x=(u_xu_{xx}+u_yu_{xy})/W$，$W_y=(u_xu_{xy}+u_yu_{yy})/W$，将散度乘以 $W^3$ 后得到 $(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0$。前一版合稿把首项的平方、二阶下标和末项下标抄错；本行已按原图核正。向上法向取 $(-u_x,-u_y,1)/W$，第一基本形式矩阵为 $I_2+\nabla u(\nabla u)^T$，第二基本形式矩阵为 $\operatorname{Hess}u/W$，用第一矩阵的逆 $I_2-\nabla u(\nabla u)^T/W^2$ 左乘第二矩阵，取迹即 $2H=\operatorname{div}P$。换向只反转符号。对同边界图形，取 $v=u$ 于 $\partial\Omega$，由柯西不等式有 $|(1,\nabla v)|\ge W+P\cdot\nabla(v-u)$，积分再用相同分部积分，得 $A(v)\ge A(u)$。
 
 
 ### 共形度量与常高斯曲率

@@ -915,7 +915,7 @@ $\eta(\partial\Omega)=0$。
 得
 
 $$
-(1+u_y)^2u_x-2u_xu_yu_{xy}+(1+u_x^2)u_{xy}=0.
+(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0.
 $$
 
 与平均曲率的关系，$\Longleftrightarrow H=0$。
