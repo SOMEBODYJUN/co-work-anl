@@ -9,6 +9,11 @@ from pathlib import Path
 import sqlite3
 import re
 
+if __package__:
+    from . import profiles
+else:
+    import profiles
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONED = {"claim": "claims", "report": "reports"}
 SCOPES = ("semantic", "claim", "report", "observation", "round", "category", "source", "author")
@@ -50,6 +55,13 @@ class Catalog:
         self.annotations = {}
         self.stack = ExitStack()
         self.research = None
+        self.research_cursors = {"research": 0}
+        self.research_positions = {}
+        self.research_stores = {}
+        self.profile = profiles.load(self.root)
+        self.partition = profiles.partition(self.root)
+        self.input_owners = profiles.owners(self.root, self.cfg["researchers"]) if self.partition else {}
+        self.snapshot_sources = {}
 
     def __enter__(self):
         with ExitStack() as stack:
@@ -58,7 +70,15 @@ class Catalog:
             for origin, path in origins:
                 require(origin and ":" not in origin and origin not in self.dbs and origin != "research",
                         f"重复或非法来源 {origin}")
-                db = readonly(self.root / path)
+                actual = self.root / path
+                if not actual.is_file() and self.profile and origin != "base":
+                    require(not (self.profile["kind"] == "rolling" and origin == f"rolling-{self.profile['number']}"),
+                            "本人分队尚未初始化")
+                    actual = self.root / self.cfg["base_db"]
+                    self.snapshot_sources[origin] = "baseline; no published lane snapshot in this checkout"
+                else:
+                    self.snapshot_sources[origin] = path
+                db = readonly(actual)
                 stack.callback(db.close)
                 tip = db.execute("SELECT max(seq) FROM rounds").fetchone()[0]
                 require(tip == self.cut if origin == "base" else tip is not None and tip >= self.cut,
@@ -67,12 +87,32 @@ class Catalog:
                 self.dbs[origin] = db
                 annotations = db.execute("SELECT value FROM meta WHERE key='semantic_annotations'").fetchone()
                 self.annotations[origin] = json.loads(annotations[0]) if annotations else {}
-            path = self.root / "research/state.sqlite"
-            if path.is_file():
-                self.research = readonly(path)
-                stack.callback(self.research.close)
-                if not self.research.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='publication'").fetchone():
-                    self.research = None
+            combined = sqlite3.connect(":memory:")
+            combined.row_factory = sqlite3.Row
+            stack.callback(combined.close)
+            combined.execute("CREATE TABLE publication(kind TEXT,name TEXT,version INTEGER,parent TEXT,task INTEGER,content TEXT,PRIMARY KEY(kind,name,version))")
+            found = False
+            for origin, path in profiles.snapshots(self.root):
+                db = readonly(path)
+                stack.callback(db.close)
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='publication'").fetchone():
+                    continue
+                found = True
+                self.research_stores[origin] = db
+                self.research_cursors[origin] = db.execute("SELECT coalesce(max(rowid),0) FROM publication").fetchone()[0]
+                for row in db.execute("SELECT rowid,* FROM publication ORDER BY rowid"):
+                    values = tuple(row[key] for key in ("kind", "name", "version", "parent", "task", "content"))
+                    old = combined.execute("SELECT * FROM publication WHERE kind=? AND name=? AND version=?", values[:3]).fetchone()
+                    if old:
+                        require(tuple(old) == values, f"独立研究版本冲突 {values[:3]}")
+                        continue
+                    combined.execute("INSERT INTO publication VALUES(?,?,?,?,?,?)", values)
+                    ref = f"research:{row['name']}@{row['version']}"
+                    self.research_positions[(row['kind'], ref)] = (origin, row['rowid'])
+            if found:
+                combined.commit()
+                combined.execute("PRAGMA query_only=ON")
+                self.research = combined
             self.stack = stack.pop_all()
         return self
 
@@ -81,6 +121,12 @@ class Catalog:
 
     def since(self, origin):
         return -2**63 if origin == "base" else self.cut
+
+    def owns(self, key):
+        if self.partition is None:
+            return True
+        return self.partition["kind"] == "researcher" and profiles.owner(
+            key, self.cfg["researchers"], self.input_owners) == self.partition["number"]
 
     def locate(self, key):
         origin, sep, local = key.partition(":")
@@ -254,6 +300,16 @@ class Catalog:
         return row
 
     def show(self, kind, key):
+        if kind == "trial":
+            stream, sep, number = key.rpartition(":")
+            require(sep and number.isdigit(), "跨研究位实验使用 researcher-N:编号")
+            origin = "research" if stream == "research" else "research/" + stream
+            require(origin in self.research_stores, f"尚未取得实验来源 {stream}")
+            if __package__:
+                from . import experiments
+            else:
+                import experiments
+            return dict(experiments.view(self.research_stores[origin], int(number)), ref=key)
         if kind in ("source", "thread", "semantic"):
             return getattr(self, kind)(key)
         if key.startswith("research:"):
@@ -350,10 +406,14 @@ class Catalog:
                 blocks.update(item["links"].get("source", []))
                 for k in VERSIONED:
                     pending.extend((k, r) for r in item["links"].get(k, []))
+            elif kind == "trial":
+                pass
             else:
                 blocks.update(item["blocks"])
                 pending.extend(("report",r) for r in item["dependencies"])
-                for k,r in re.findall(r"\[(claim|semantic|observation):([^\]\n]+)\]",item["body"]):
+                for k,r in re.findall(r"\[(claim|semantic|observation|trial):([^\]\n]+)\]",item["body"]):
+                    if k == "trial" and r.isdigit():
+                        r = "research:" + r
                     if ":" not in r and k == "claim":
                         local, ver = split_version(r)
                         r = self.version_ref(ref.split(":",1)[0], k, local, ver)
@@ -364,7 +424,7 @@ class Catalog:
 
     def index(self, previous=None, limit=None, offset=0):
         """Compact references; complete texts remain available by exact ID."""
-        cursor = dict(self.tips, research=(self.research.execute("SELECT coalesce(max(rowid),0) FROM publication").fetchone()[0] if self.research else 0))
+        cursor = dict(self.tips, **self.research_cursors)
         previous = previous or dict.fromkeys(self.tips, self.cut)
         previous = dict(previous)
         previous.setdefault("research", 0)
@@ -378,6 +438,7 @@ class Catalog:
                     row = self.research.execute("SELECT rowid,content FROM publication WHERE kind=? AND name=? AND version=?", (kind,obj,ver)).fetchone()
                     pos, content = row[0], json.loads(row[1])
                     title = content["title"]
+                    origin, pos = self.research_positions[(kind, ref)]
                 else:
                     pos, title = self.dbs[origin].execute(f"SELECT seq,title FROM {VERSIONED[kind]} WHERE id=? AND version=?", (obj,ver)).fetchone()
                 if pos > previous.get(origin, 0):
@@ -475,7 +536,7 @@ def main(argv=None):
     search.add_argument("--offset", type=int, default=0)
     search.add_argument("--limit", type=int, default=20)
     show = sub.add_parser("show")
-    show.add_argument("scope", choices=tuple(s for s in SCOPES if s != "author") + ("thread",))
+    show.add_argument("scope", choices=tuple(s for s in SCOPES if s != "author") + ("thread", "trial"))
     show.add_argument("key")
     lineage = sub.add_parser("lineage")
     lineage.add_argument("scope", choices=tuple(VERSIONED))

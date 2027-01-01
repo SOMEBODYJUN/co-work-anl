@@ -10,10 +10,11 @@ import sqlite3
 
 if __package__:
     from .catalog import Catalog, ROOT, one, readonly, require, split_version
-    from . import experiments
+    from . import experiments, profiles
 else:
     from catalog import Catalog, ROOT, one, readonly, require, split_version
     import experiments
+    import profiles
 
 
 SCHEMA = """
@@ -71,7 +72,11 @@ def refs(db, task):
 
 @contextmanager
 def state(root, write=False, create=False):
-    path = Path(root) / "research" / "state.sqlite"
+    profile = profiles.load(root)
+    require(not write or not profile or profile["kind"] != "rolling", "滚雪球队只读研究台成果；研究写入从研究者入口进行")
+    if create:
+        profiles.prepare_state(root)
+    path = profiles.state_path(root)
     if create:
         path.parent.mkdir(parents=True, exist_ok=True)
     require(create or path.is_file(), "研究台尚未建队列，请先 sync")
@@ -95,12 +100,12 @@ def state(root, write=False, create=False):
 
 
 def status(cat, db):
-    available = set(cat.semantic_keys())
+    available = {key for key in cat.semantic_keys() if cat.owns(key)}
     by_origin = {name: {"available": 0, "queued": 0, "published": 0} for name in cat.dbs}
     for ref in available:
         by_origin[ref.partition(":")[0]]["available"] += 1
     queued, published, closed, counts = set(), set(), set(), {}
-    extra = dict(available=len(cat.additional), queued=0, published=0, closed=0)
+    extra = dict(available=sum(cat.owns(key) for key in cat.additional), queued=0, published=0, closed=0)
     if db is not None:
         for ref, stage in db.execute("SELECT i.ref,t.state FROM inputs i JOIN task t "
                                      "ON i.task=t.id WHERE primary_batch=1"):
@@ -132,7 +137,14 @@ def status(cat, db):
 def new_task(db, topic, keys, primary=False):
     nonblank(topic, "研究问题")
     require(keys and len(keys) == len(set(keys)), "请提供不重复的语义入口")
-    task = db.execute("INSERT INTO task(topic,kind) VALUES (?,?)", (topic, "intake" if primary else "research")).lastrowid
+    partition = db.execute("SELECT 1 FROM sqlite_master WHERE name='project_partition'").fetchone()
+    if partition:
+        slot = db.execute("SELECT slot FROM project_partition").fetchone()[0]
+        floor = (slot + 1) * 1_000_000_000
+        task = max(floor, db.execute("SELECT coalesce(max(id),0)+1 FROM task").fetchone()[0])
+        db.execute("INSERT INTO task(id,topic,kind) VALUES (?,?,?)", (task, topic, "intake" if primary else "research"))
+    else:
+        task = db.execute("INSERT INTO task(topic,kind) VALUES (?,?)", (topic, "intake" if primary else "research")).lastrowid
     db.executemany("INSERT INTO inputs VALUES (?,?,?)", [(task, k, int(primary)) for k in keys])
     return task
 
@@ -144,7 +156,7 @@ def sync(cat, db, batch):
     old = {r[0] for r in db.execute("SELECT ref FROM inputs WHERE primary_batch=1")}
     groups = {}
     for key in cat.semantic_keys():
-        if key not in old:
+        if key not in old and cat.owns(key):
             row = cat.semantic(key)
             categories = row["links"].get("category")
             groups.setdefault(categories[0] if categories else "", []).append(row)
@@ -160,7 +172,7 @@ def sync(cat, db, batch):
             created.append(new_task(db, topic, [row["ref"] for row in group_rows], True))
     supplements = {}
     for key, item in cat.additional.items():
-        if key not in old:
+        if key not in old and cat.owns(key):
             label = item["reports"][0].rsplit("@", 1)[0] if item["reports"] else item["kind"]
             supplements.setdefault(label, []).append(key)
     for label, keys in supplements.items():
@@ -193,6 +205,10 @@ def take(cat, db, a):
     session = nonblank(a.session, "会话 ID")
     model = nonblank(a.model, "实际模型")
     role = a.role
+    profile = profiles.partition(cat.root)
+    if profile and profile["kind"] == "researcher" and role == "author":
+        require(a.slot in (None, profile["number"]), "独立研究会话使用本人研究位")
+        a.slot = profile["number"]
     held = db.execute("SELECT * FROM task WHERE owner=?", (session,)).fetchone()
     if held is not None:
         require((a.task is None or a.task == held["id"]) and held["model"] == model
@@ -320,7 +336,10 @@ def check_citations(cat, db, text):
         elif kind == "observation":
             cat.show("observation",ref)
         elif kind == "trial":
-            experiments.verified(db, int(ref))
+            if ref.isdigit():
+                experiments.verified(db, int(ref))
+            else:
+                require(cat.show("trial", ref)["status"] == "measured", f"实验 {ref} 没有可引用的实测结果")
         else:
             document(cat, db, kind, ref)
     return {m[1] for m in matches}
@@ -335,7 +354,9 @@ def next_version(cat, db, kind, parent, default):
                            (kind, parent)).fetchone(), f"{parent} 已有修订，请接续已发布的新版")
     if parent.startswith("research:"):
         name, version = split_version(parent.removeprefix("research:"))
-        return name, version + 1
+        local = db.execute("SELECT 1 FROM publication WHERE kind=? AND name=? AND version=?", (kind, name, version)).fetchone()
+        # Independent writers develop separate branches from a peer's published version.
+        return (name, version + 1) if local else (default, 1)
     origin, local, lane = cat.locate(parent)
     obj, ver = split_version(local)
     tip = lane.execute(f"SELECT max(version) FROM {kind}s WHERE id=?", (obj,)).fetchone()[0]
@@ -378,6 +399,11 @@ def products(cat, db, task, draft, publish=False):
                            inputs=inputs, semantics=[k for k in matched if not k.startswith("extra:")],
                            additional=[k for k in matched if k.startswith("extra:")])
         if publish:
+            profile = profiles.partition(cat.root)
+            if profile:
+                stream = f"researcher-{profile['number']}" if profile["kind"] == "researcher" else "coordinator"
+                content = {key: re.sub(r"\[trial:(\d+)\]", lambda m: f"[trial:{stream}:{m[1]}]", value)
+                           if isinstance(value, str) else value for key, value in content.items()}
             db.execute("INSERT INTO publication VALUES(?,?,?,?,?,?)",
                        (kind, name, version, parent, task, encode(content)))
     return keys
@@ -604,6 +630,19 @@ def execute(cat, db, a):
 
 
 def run(a):
+    profile = profiles.partition(a.root)
+    if profile and profile["kind"] == "coordinator" and a.op in ("status", "board", "published"):
+        from contextlib import closing
+        with Catalog(a.root) as cat:
+            if a.op == "published":
+                return publications(cat.research, a.term, a.limit, a.offset)
+            streams = []
+            for origin, path in profiles.snapshots(a.root):
+                with closing(readonly(path)) as db:
+                    view = board(db, a.limit, a.offset) if a.op == "board" else dict(
+                        tasks=dict(db.execute("SELECT state,count(*) FROM task GROUP BY state")))
+                    streams.append(dict(stream=origin, baseline=origin == "research", **view))
+            return dict(role=profile["role"], streams=streams, tips=cat.tips)
     if a.op == "backup":
         from contextlib import closing
         import os, tempfile
@@ -612,7 +651,7 @@ def run(a):
         path.parent.mkdir(parents=True,exist_ok=True)
         fd,tmp=tempfile.mkstemp(dir=path.parent);os.close(fd)
         try:
-            with closing(sqlite3.connect((a.root/"research/state.sqlite").resolve().as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(tmp)) as dst:
+            with closing(sqlite3.connect(profiles.state_path(a.root).resolve().as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(tmp)) as dst:
                 src.backup(dst)
                 require(dst.execute("PRAGMA quick_check").fetchone()[0]=="ok", "研究台备份校验失败")
             require(not path.exists(), "备份目标已存在")
@@ -625,7 +664,7 @@ def run(a):
     write = a.op in ("sync", "propose", "take", "focus", *DELIVER, "feedback")
     # Open the catalog after taking the writer lock. Two sync calls must not
     # accidentally compare a newer queue to the other caller's older snapshot.
-    if a.op == "status" and not (a.root / "research/state.sqlite").exists():
+    if a.op == "status" and not profiles.state_path(a.root).exists():
         with Catalog(a.root) as cat:
             return execute(cat, None, a)
     with state(a.root, write=write, create=a.op == "sync") as db, Catalog(a.root) as cat:

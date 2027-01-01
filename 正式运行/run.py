@@ -12,6 +12,7 @@ import sys
 import shutil
 import tempfile
 from contextlib import ExitStack, closing
+from research import profiles
 
 ROOT = Path(__file__).resolve().parent
 
@@ -36,10 +37,10 @@ def invoke(root, script, args, capture=False):
                           cwd=root, capture_output=capture, text=True, check=capture)
 
 
-def configure(root, size, researchers):
+def configure(root, size, researchers, only=None):
     if type(researchers) is not int or researchers < 1:
         raise ValueError("Researcher count must be a positive integer")
-    assignment = lane_module(root).init(root, size=size)
+    assignment = lane_module(root).init(root, size=size, only=only)
     config = {"schema": 1, "base_seq": assignment["base_seq"],
               "base_db": "rolling/research/A_rolling/state/knowledge.sqlite",
               "method_root": "rolling", "source_commit": read(root / "SOURCE.json")["source_commit"],
@@ -52,11 +53,12 @@ def configure(root, size, researchers):
 
 
 def enter(root, role):
+    profiles.check_role(root, role)
     name = re.sub(r"\s+", "", role)
     rolling = re.fullmatch(r"(?:滚雪球|rolling-?)(\d+)", name)
     researcher = re.fullmatch(r"(?:研究者|researcher-?)(\d+)", name)
     if rolling:
-        return {"role": f"滚雪球{rolling.group(1)}",
+        return {"role": f"滚雪球{rolling.group(1)}", "save_paths": profiles.save_paths(root),
                 **lane_module(root).entry(root, int(rolling.group(1)), prepare=True)}
     if researcher:
         number = int(researcher.group(1))
@@ -66,13 +68,14 @@ def enter(root, role):
         state = json.loads(invoke(root, "research/engine.py", ["status", "--slot", str(number)], capture=True).stdout)
         active = state.get("active")
         return {"role": f"研究者{number}", "slot": number, "active": active,
+                "save_paths": profiles.save_paths(root),
                 "read_now": ["research/README.md", "research/prompts/researcher.md"],
                 "workspace": f"research/workspaces/researcher-{number}",
                 "commands": ([f"python3 run.py research packet {active['task']} --session <当前实际会话ID> --markdown --resume"] if active else [
                     "python3 run.py research sync",
                     f"python3 run.py research take --role author --slot {number} --session <实际会话ID> --model <实际模型>"])}
     if name in {"研究协调者", "协调者", "coordinator"}:
-        return {"role": "研究协调者", "read_now": ["research/README.md", "research/prompts/coordinator.md"],
+        return {"role": "研究协调者", "save_paths": profiles.save_paths(root), "read_now": ["research/README.md", "research/prompts/coordinator.md"],
                 "commands": ["python3 run.py research sync", "python3 run.py research board"]}
     raise ValueError("Use 滚雪球1, 研究者1, or 研究协调者")
 
@@ -82,8 +85,10 @@ def verify(root):
     current_path = root / "METHODS.json"
     current = read(current_path) if current_path.is_file() else source
     config = read(root / "workspace.json")
+    profile = profiles.load(root)
+    checked_lanes = [lane for lane in config["lanes"] if (root / lane["db"]).is_file()] if profile else config["lanes"]
     changed = []
-    for directory in ["rolling", *(lane["root"] for lane in config["lanes"])]:
+    for directory in ["rolling", *(lane["root"] for lane in checked_lanes)]:
         for relative, expected in current["method_files"].items():
             path = root / directory / relative
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
@@ -95,13 +100,13 @@ def verify(root):
     runtime_differences = []
     runtime_files = ["AGENTS.md", "START_HERE.md", "RUN_A.md", "research/A_rolling/DATA_TOOLS.md",
                      "research/A_rolling/knowledge.py", "research/A_rolling/packet.py", "research/A_rolling/refresh_context.py"]
-    for lane in config["lanes"]:
+    for lane in checked_lanes:
         for relative in runtime_files:
             path = root / lane["root"] / relative
             if not path.is_file() or path.read_bytes() != (root / "rolling" / relative).read_bytes():
                 runtime_differences.append(f"{lane['root']}/{relative}")
     checked = []
-    for item in [{"id": "base", "db": config["base_db"]}, *config["lanes"]]:
+    for item in [{"id": "base", "db": config["base_db"]}, *checked_lanes]:
         path = root / item["db"]
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
             checked.append({"id": item["id"],
@@ -109,14 +114,14 @@ def verify(root):
                             "integrity": connection.execute("PRAGMA quick_check").fetchone()[0],
                             "foreign_key_errors": len(connection.execute("PRAGMA foreign_key_check").fetchall())})
     research_check = None
-    research_path = root / "research/state.sqlite"
+    research_path = profiles.state_path(root)
     if research_path.is_file():
         research_check = verify_research(root)
     elif "researchers" in config:
         research_check = {"ok": False, "errors": ["研究台状态库不存在"]}
     return {"ok": not changed and not runtime_differences and all(x["integrity"] == "ok" and not x["foreign_key_errors"] for x in checked) and (research_check is None or research_check["ok"]),
             "changed_research_methods": changed, "runtime_differences": runtime_differences, "databases": checked,
-            "research": research_check, "rolling": lane_module(root).status(root)}
+            "research": research_check, "project": profile, "rolling": lane_module(root).status(root)}
 
 
 
@@ -177,6 +182,9 @@ def sync_methods(root):
             raise ValueError(f"正式方法哈希不一致：{path}")
     updated=[]
     for lane in config["lanes"]:
+        profile = profiles.load(root)
+        if profile and (profile["kind"] != "rolling" or lane["number"] != profile["number"]):
+            continue
         directory=root/lane["root"]
         if not (directory/"TASK.json").is_file():
             raise ValueError(f"先 prepare 建立 {lane['id']}")
@@ -202,7 +210,10 @@ def workspace_backup(root, out):
         raise ValueError("备份须使用工作区之外的全新目录")
     out.parent.mkdir(parents=True,exist_ok=True)
     cfg=read(root/"workspace.json")
-    paths=[cfg["base_db"],*[lane["db"] for lane in cfg["lanes"]],"research/state.sqlite"]
+    paths=[cfg["base_db"],*[lane["db"] for lane in cfg["lanes"]],
+           *[path.relative_to(root).as_posix() for _,path in profiles.snapshots(root)]]
+    if profiles.load(root):
+        paths=[rel for rel in paths if (root/rel).is_file()]
     def tracked():
         return {p.relative_to(root).as_posix():(p.stat().st_size,p.stat().st_mtime_ns)
                 for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts
@@ -252,11 +263,13 @@ def main(argv=None):
     setup = sub.add_parser("prepare")
     setup.add_argument("--size", type=int, default=200)
     setup.add_argument("--researchers", type=int, default=4)
+    setup.add_argument("--role", help="独立Chat身份：滚雪球N、研究者N、研究协调者")
     role = sub.add_parser("enter")
     role.add_argument("role")
     sub.add_parser("status")
     sub.add_parser("verify")
     sub.add_parser("sync-methods")
+    sub.add_parser("paths")
     backup=sub.add_parser("backup");backup.add_argument("--out",type=Path,required=True)
     restore=sub.add_parser("restore");restore.add_argument("--from",dest="source",type=Path,required=True);restore.add_argument("--out",type=Path,required=True)
     for name in ("research", "catalog"):
@@ -268,12 +281,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.command == "prepare":
-        config = configure(root, args.size, args.researchers)
+        profile = profiles.activate(root, args.role, args.researchers) if args.role else profiles.load(root)
+        only = [profile["number"]] if profile and profile["kind"] == "rolling" else ([] if profile else None)
+        config = configure(root, args.size, args.researchers, only=only)
         for lane in config["lanes"]:
+            if only is not None and lane["number"] not in only:
+                continue
             lane_module(root).entry(root, lane["number"], prepare=True)
-        result = invoke(root, "research/engine.py", ["sync"], capture=True)
+        result = invoke(root, "research/engine.py", ["sync"], capture=True) if not profile or profile["kind"] != "rolling" else None
         output({"lanes": len(config["lanes"]), "base_seq": config["base_seq"],
-                "research": json.loads(result.stdout), "read_now": "README.md"})
+                "research": json.loads(result.stdout) if result else None, "project": profile,
+                "save_paths": profiles.save_paths(root), "read_now": "README.md"})
+    elif args.command == "paths":
+        output({"project": profiles.load(root), "save_paths": profiles.save_paths(root)})
     elif args.command == "sync-methods":
         output(sync_methods(root))
     elif args.command == "backup":
@@ -286,6 +306,9 @@ def main(argv=None):
         script = "research/engine.py" if args.command == "research" else "research/catalog.py"
         return invoke(root, script, args.args).returncode
     elif args.command == "rolling":
+        profile = profiles.load(root)
+        if profile and (profile["kind"] != "rolling" or profile["number"] != args.number):
+            raise ValueError("本检出只写本人滚雪球队")
         lane_module(root).status(root, args.number)
         lane = root / f"lanes/rolling-{args.number}"
         command = [sys.executable, str(lane / "research/A_rolling/knowledge.py"),
@@ -293,7 +316,7 @@ def main(argv=None):
         return subprocess.call(command, cwd=lane)
     elif args.command == "status":
         research = invoke(root, "research/engine.py", ["status"], capture=True)
-        output({"rolling": lane_module(root).status(root), "research": json.loads(research.stdout)})
+        output({"rolling": lane_module(root).status(root), "research": json.loads(research.stdout), "project": profiles.load(root)})
     else:
         result = verify(root)
         output(result)

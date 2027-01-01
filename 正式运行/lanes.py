@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 from rolling.research.A_rolling import knowledge as k
+from research import profiles
 
 ROOT = Path(__file__).resolve().parent
 MODULE = Path("research/A_rolling")
@@ -53,7 +54,7 @@ def _check(root, info, expected=None):
         return k.status(db), task
 
 
-def init(root=ROOT, size=200):
+def init(root=ROOT, size=200, only=None):
     """Pin one source snapshot, verify existing lanes, then publish new ones atomically."""
     root = Path(root).resolve()
     target = root / "lanes"
@@ -61,6 +62,8 @@ def init(root=ROOT, size=200):
     with closing(k.connect(root / "rolling" / DB)) as base:
         base.execute("BEGIN")
         result = _plan(base, size)
+        if only is not None:
+            k.require(set(only) <= {row["number"] for row in result["lanes"]}, "队号超出分派范围")
         existing = {p.name for p in target.glob("rolling-*")}
         k.require(existing <= {row["id"] for row in result["lanes"]}, "已有队伍超出计划，保留原现场")
         todo = []
@@ -68,7 +71,7 @@ def init(root=ROOT, size=200):
             task = {"id": row["id"], "base_seq": result["base_seq"], "items": row["items"]}
             if row["id"] in existing:
                 _check(root, row, task)
-            else:
+            elif only is None or row["number"] in only:
                 todo.append(task)
         for task in todo:
             with tempfile.TemporaryDirectory(dir=target) as tmp:
@@ -109,7 +112,14 @@ def status(root=ROOT, number=None):
         assigned.extend(task["items"])
         completed.update((x["kind"], x["thread"]) for x in task["items"][:info["coverage"]["completed_units"]])
     if number is None:
-        k.require(assigned == pending, "分队尚不完整或与基线不一致，请先核对 init")
+        if profiles.load(root):
+            expected = {row["number"]: row for row in k.load(root / "workspace.json")["lanes"]}
+            for row in result["lanes"]:
+                _, task = _check(root, row)
+                k.require(row["number"] in expected and task["items"] == expected[row["number"]]["items"], "独立分队与固定分派不一致")
+            result["unpublished_lanes"] = [row["id"] for row in expected.values() if row["number"] not in numbers]
+        else:
+            k.require(assigned == pending, "分队尚不完整或与基线不一致，请先核对 init")
         remaining = [x for x in pending if (x["kind"], x["thread"]) not in completed]
         articles = [x["thread"] for x in remaining if x["kind"] == "article"]
         count = corpus["remaining_articles"] - len(articles)
