@@ -16,7 +16,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = {}
 sys.path.insert(0, str(ROOT))
-from tools.notes_queue import current_batch, transition
+from tools.notes_queue import current_batch, summary, transition
 from types import SimpleNamespace
 
 
@@ -161,8 +161,29 @@ def exercise(base):
         assert sum(t['status'] == 'claimed' for t in tasks) <= max(3, before)
         assert all(t['batch'] == batch for t in changed)
         checked += 1
+    # User-directed DG can start beside three active notes while other later batches stay gated.
+    tasks = [{'note_id': name, 'order': index, 'batch': 3, 'status': 'claimed',
+              'owner': 'peer', 'run': 'peer', 'history': []}
+             for index, name in enumerate(['CA07', 'RA13', 'AA'])]
+    tasks.extend([{'note_id': 'DG', 'order': 3, 'batch': 6, 'status': 'pending',
+                   'owner': None, 'run': None, 'history': []},
+                  {'note_id': 'PT', 'order': 4, 'batch': 6, 'status': 'pending',
+                   'owner': None, 'run': None, 'history': []}])
+    assert summary(tasks)['claimable'] == ['DG']
+    dg_claim = SimpleNamespace(action='claim', run='dg-run', note='DG', limit=1)
+    changed, _ = transition(tasks, dg_claim, 'Boss-DG-A', 'dg-test')
+    assert [t['note_id'] for t in changed] == ['DG']
+    assert transition(tasks, dg_claim, 'Boss-DG-A', 'dg-retry')[0] == []
+    assert sum(t['status'] == 'claimed' for t in tasks) == 4
+    try:
+        transition(tasks, SimpleNamespace(action='claim', run='other-run', note='PT', limit=1),
+                   'another-boss', 'pt-test')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Unassigned later batches must stay gated')
     return {'same_note_race_single_winner': True, 'idempotent_claim': True, 'duplicate_run_owner_rejected': True,
-            'max_three_active': True, 'fixed_batch_gating': True, 'dirty_draft_preserved': True,
+            'max_three_regular_active': True, 'dg_extra_slot': True, 'fixed_batch_gating': True,
             'handoff_must_be_published': True, 'owner_enforced': True, 'invalid_submission_rejected': True,
             'complete_synthetic_audit_submission': True, 'cold_restore': True,
             'small_board_states_enumerated': checked, 'test_remote': 'local-bare-only',

@@ -63,8 +63,9 @@ def current_batch(tasks):
 def summary(tasks):
     batch = current_batch(tasks)
     return {'counts': dict(Counter(t['status'] for t in tasks)), 'current_batch': batch,
-            'max_active_notes': 3, 'tasks': tasks,
-            'claimable': [t['note_id'] for t in tasks if t['batch'] == batch and t['status'] == 'pending'],
+            'max_active_notes': 4, 'tasks': tasks,
+            'claimable': [t['note_id'] for t in tasks if t['status'] == 'pending'
+                          and (t['batch'] == batch or t['note_id'] == 'DG')],
             'completion_certified': False}
 
 
@@ -134,11 +135,15 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
             target = next((t for t in tasks if t['note_id'] == args.note), None)
             if target is None: raise ValueError('Unknown note ID')
             if target in existing: return [], [target]
-            if target not in available: raise ValueError('Note is owned, blocked, complete, or outside the current batch')
+            if target not in available and not (target['note_id'] == 'DG' and target['status'] == 'pending'):
+                raise ValueError('Note is owned, blocked, complete, or outside the current batch')
             selected = [target]
         else:
             selected = available[:max(0, args.limit - len(existing))]
-        slots = 3 - sum(t['status'] == 'claimed' for t in tasks)
+        if args.note == 'DG':
+            slots = 1 - sum(t['status'] == 'claimed' and t['note_id'] == 'DG' for t in tasks)
+        else:
+            slots = 3 - sum(t['status'] == 'claimed' and t['note_id'] != 'DG' for t in tasks)
         selected = selected[:max(0, slots)]
         for task in selected:
             task.update(status='claimed', owner=actor, run=run,
@@ -153,7 +158,12 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
             if task['status'] != 'blocked': raise ValueError('Only a blocked task can be resumed')
             batch = current_batch(tasks)
             active = [t for t in tasks if t['status'] == 'claimed']
-            if len(active) >= 3 or (batch is not None and batch != task['batch'] and (active or task['batch'] > batch)):
+            regular_active = sum(t['note_id'] != 'DG' for t in active)
+            capacity_full = (any(t['note_id'] == 'DG' for t in active) if task['note_id'] == 'DG'
+                             else regular_active >= 3)
+            outside_batch = (task['note_id'] != 'DG' and batch is not None
+                             and batch != task['batch'] and (active or task['batch'] > batch))
+            if capacity_full or outside_batch:
                 raise ValueError('Finish the current batch before resuming an earlier blocked note')
             task['status'] = 'claimed'
         else:
@@ -267,9 +277,11 @@ def dispatch(repo, args, rt):
         tip = fetch(repo, env, rt)
         tasks = board(repo, tip, rt)
         if args.action == 'queue': return dict(summary(tasks), remote_tip=tip)
-        for task in tasks:
-            if task['status'] == 'pending' or task['note_id'] == args.note:
-                checked_source(repo, task)
+        source_tasks = ([t for t in tasks if t['note_id'] == args.note] if args.note
+                        else [t for t in tasks if t['batch'] == current_batch(tasks)
+                              and t['status'] == 'pending'] if args.action == 'claim' else [])
+        for task in source_tasks:
+            checked_source(repo, task)
         handoff = completion = None
         if args.action in {'release', 'block'}:
             target = next((t for t in tasks if t['note_id'] == args.note), None)
