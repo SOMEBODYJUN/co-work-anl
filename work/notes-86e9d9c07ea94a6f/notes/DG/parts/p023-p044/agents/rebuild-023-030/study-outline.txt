@@ -1,0 +1,141 @@
+#一　从两基本形式判定平面与球面
+!23.17-23§接题与约定§接第 22 页练习，设 $r(u,v)$ 是连通域上的光滑正则曲面，$n$ 是单位法向量。把 $dr(X)$ 简写为 $r_X$，$n_X=dn(X)$。度量 $\mathrm I(X,Y)=r_X\cdot r_Y$ 正定。微分 $n\cdot r_i=0$ 得¶$$¶b_{ij}=n\cdot r_{ij}=-r_i\cdot n_j=b_{ji},\qquad\mathrm{II}(X,Y)=b_{ij}X^iY^j.¶$$¶故 $\mathrm{II}(X,X)=-dr(X)\cdot dn(X)$。下文重复出现的一上一下指标默求和，曲面坐标取 $1,2$。这里的 $r_0$ 在两道题分别指平面上一点和球心。
+!23.17-21§练习一　第二基本形式恒为零§若 $\mathrm{II}=0$，则 $L=M=N=0$。对单位法向量求导得 $n\cdot n_i=0$，故 $n_u,n_v$ 都是切向量。上式还给出它们与两个切基向量的四个内积都为零。
+23.17
+23.18-19
+23.20-21
+!23.18-21§补证　两段折线的适用范围§先在小矩形内取两点。沿固定 $v$ 的横线用 $f_u=0$，沿固定 $u$ 的竖线用 $f_v=0$，得到原注等式。连通域用相交小矩形把局部常值接起来。对 $n$ 的三个分量应用这一步得 $n=n_0$，再对 $r\cdot n_0$ 应用一次，即得平面方程。
+!23.22-25 24.21-29§练习二　第二基本形式处处正比于第一基本形式§先允许 $c=c(u,v)$。判断曲面何时落在球面上，关键在于先证 $dn=-c\,dr$，再证 $c$ 为常数。
+23.22-23
+23.24-25
+!23.24-29§订正　按微分展开核对两组系数§原稿连续两次在 $r_v$ 前漏写 $c$，分组行首因子也要从 $dn$ 改为 $dr$。应取¶$$¶a=n_u+c r_u,\qquad b=n_v+c r_v,\qquad dr\cdot(a\,du+b\,dv)=0.¶$$¶把旧写法 $b=n_v+r_v$ 代入页末结论得到 $(1-c)r_v$，不能恒为零。
+23.26-27
+23.28-31
+23.32-34
+!23.26-34§补证　为什么两个向量都消失§二次式对所有 $du,dv$ 为零。分别代入 $(1,0),(0,1),(1,1)$ 确定纯项和混合项都为零。对称性给 $r_u\cdot b=r_v\cdot a$，而两项之和为零，故各为零。再由 $n\cdot n_i=n\cdot r_i=0$，$a,b$ 分别与 $r_u,r_v,n$ 全部正交。
+24.21-24
+24.25-29
+!24.21-29§补证　除以常数以前先分情况§因为 $r_u,r_v$ 线性无关，$c_u=c_v=0$，故 $c$ 在连通域上为常数。$c=0$ 时即练习一。$c\ne0$ 时 $n+cr$ 是常向量，除以 $c$ 得球心，半径为 $1/|c|$。结论首先是平面片或球面片。反过来球面上 $n=\pm(r-r_0)/R$，于是 $c=\mp1/R$，取相反法向量只改变 $c$ 的符号。
+#二　活动标架、度量与指标
+23.12-16
+24.1-4
+!23.15-16 24.1-4§订正　自由指标与哑指标§把曲面参数写成 $u^1=u,u^2=v$ 时，$r_a=\partial r/\partial u^a$。缩并写成 $\sum_i a_i b^i=a_i b^i$。$C^i_j=A^i_kB^k_j$ 保留自由指标 $i,j$，求和用 $k$。普通矩阵分量都写成下标时应同时把左端写成 $C_{ij}$。
+24.5-7
+24.15-18
+24.19-20
+25.1-4
+25.5-10
+!24.5-7 24.15-20 25.1-10§解释　把向量对应到线性泛函§在固定点令度量矩阵 $G_0=(g_{\alpha\beta})=(r_\alpha\cdot r_\beta)$，其逆是 $(g^{\alpha\beta})$。任取非零坐标列 $x$，$x^TG_0x=\|\sum x^\alpha r_\alpha\|^2>0$，故矩阵可逆。$v\mapsto g_v$ 的核只有零向量，因为 $g_v(v)=0$ 迫使 $v=0$。有限维下两边维数相同，故为同构。向量坐标统一写作 $x^1,\ldots,x^n$，对偶坐标满足 $x_\alpha=g_{\alpha\beta}x^\beta$。每升一个指标就把对应的槽与逆度量缩并一次。
+28.33-36
+28.37-39
+28.40-42
+!28.33-42§订正　固定的是输出位置§固定 $i$，降指标为 $w_i=\sum_{j=1}^2g_{ij}v^j$，升指标为 $u^i=\sum_{j=1}^2g^{ij}v_j$。原稿第二式末因子与求和号下标都要配合修改。反算得 $\sum_{j,k}g^{ij}g_{jk}v^k=\sum_k\delta^i_kv^k=v^i$。若更换度量，写 $v_i^{(g)}$ 可避免混淆。
+#三　自伴随变换、主方向与主曲率
+24.30-32
+24.33-35
+24.36-39
+24.40-42
+!24.31-42§补证与订正　行坐标与列坐标§实二次型 $q$ 所指的对称双线性型由 $(q(v+w)-q(v)-q(w))/2$ 给出。设 $B,C$ 分别表示 $f,g$，其中 $B$ 正定。原稿按行坐标计算时，两处 $BY$ 应写成 $BY^T$。若 $Av$ 的坐标是 $XA$，则¶$$¶XCY^T=XCB^{-1}BY^T,\qquad A=CB^{-1},\qquad AB=C=BA^T.¶$$¶所以 $f(Av,w)=XABY^T=XB A^T Y^T=f(v,Aw)$。若另有 $A'$，对每个 $w$ 都有 $f((A-A')v,w)=0$，取 $w=(A-A')v$ 得唯一性。列坐标下的矩阵为 $A^T=B^{-1}C$，下一页用这种约定。
+25.19-23
+25.24-26
+!25.24-26§补证　为什么可以选正交归一特征基§在 $f(v,v)=1$ 的紧椭球上取 $g(v,v)$ 最大值点 $v_1$。沿任意 $f$ 垂直方向 $w$，将 $v_1+tw$ 重新单位化，在 $t=0$ 求导得 $2f(Av_1,w)=0$，故 $Av_1=\lambda_1v_1$。自伴性使 $v_1^\perp$ 不变，因 $f(Aw,v_1)=\lambda_1 f(w,v_1)=0$。在该正交补内重复，按 $\lambda_1\ge\cdots\ge\lambda_n$ 排列。
+25.27-29
+25.30-31
+25.32-33
+25.34-37
+!25.30-37§订正　矩阵束的方向与数值§商中 $v\ne0$，中间一行分子为 $\sum_{i,j}\lambda_i x_i x_j f(v_i,v_j)$。正交归一性留下 $\sum_i\lambda_i x_i^2$。各 $\lambda_i$ 的权重 $x_i^2/\sum_j x_j^2$ 非负且和为一，所以极值就是两端的特征值，取等的向量在相应特征子空间内。按上面约定，矩阵束是 $C-\lambda B$，特征方向由 $(C-\lambda B)x=0,\ x\ne0$ 给出，特征值解 $\det(C-\lambda B)=0$。原记 Pencil $(A,B)$ 若沿用，$A$ 此处应专指分子矩阵。两主曲率相同时，每个非零切向量都是主方向。
+25.38-40
+25.41
+!25.38-41§补齐　Weingarten 映射§由 $r_X\cdot n=0$ 及二阶偏导可交换，有¶$$¶\mathrm{II}(X,Y)=-\langle r_X,n_Y\rangle=-\langle n_X,r_Y\rangle=\langle W(r_X),r_Y\rangle,\qquad W(r_X)=-n_X.¶$$¶这里用 $dr$ 识别参数方向与切向量。$n_X$ 垂直于 $n$，因而也在切平面内。由上节唯一性，$W=S$，列坐标矩阵是 $\mathrm I^{-1}\mathrm{II}$。原题头 Weigarten 通常拼作 Weingarten。
+#四　如何由内积求标架的导数
+29.16-20
+29.21-23
+!29.16-23§订正　正交基也要除以长度平方§固定向量 $e_i$，对 $v=\sum x^je_j$ 做内积得到 $p_i=\sum_j(e_i\cdot e_j)x^j$。独立性保证 Gram 矩阵可逆，故 $x=G^{-1}p$。若基仅正交，则 $x^1=(v\cdot e_1)/(e_1\cdot e_1)$。例如 $e_1=(2,0),v=e_1$，内积是 $4$，坐标是 $1$。
+29.24-27
+29.28-29
+!29.24-29§解释　移动基与投影§在固定二维空间内，任一时刻都能按上式反解 $e'_1$ 的两个系数。若二维平面在三维空间中移动，两个内积只确定切向投影，还要再求法向分量。曲面标架为此补入 $n$。
+24.8-11
+24.12-14
+25.11
+!24.8-14 25.11§订正　需要求逆的是第一基本形式§采用列坐标，$D=(D^\gamma_\beta)$，$B_0=(b_{\alpha\beta})$。由 $n_\beta\cdot r_\xi=-b_{\beta\xi}$ 得 $G_0D=-B_0$，故 $D=-G_0^{-1}B_0$。原稿末尾的 $\mathrm{II}^{-1}$ 一般不存在，例如平面上 $B_0=0$，$D=0$ 仍处处有定义。
+27.19-20
+27.21-23
+27.24-27
+!27.24-27§订正　混合系数§由 $r_{12}=r_{21}$ 得 $M=b_{21}=b_{12}$。若把原来的一横当减号就会得到 $M\equiv0$。例如 $r=(u,v,uv)$ 在原点取朝上的法向量，$r_{12}=n=(0,0,1)$，故 $M=1$。
+27.28-29
+27.30-32
+27.33-35
+28.24-26
+28.27-29
+28.30-32
+!27.31-35 28.24-32§解释　消去一个求和号§固定 $\beta$，内积方程正好有两行。乘 $g^{\xi a}$ 后对 $\xi$ 求和，利用 $\sum_\xi g_{\gamma\xi}g^{\xi a}=\delta_\gamma^a$，得到 $D_\beta^a=-b_\beta{}^a$。再乘 $g_{a\mu}$ 求和即还原 $-b_{\beta\mu}$，也核定了负号。
+29.30-33
+30.15-17
+!29.32-33 30.15-17§订正　保持同一列的下指标固定§求 $n_1$ 的两个系数时，先与 $r_1$、再与 $r_2$ 点乘。原首式的 $n_2r_2$ 应为 $n_1\cdot r_2$，求逆行的 $D^1_2$ 应为 $D^2_1$。同页的一般式取 $\beta=1$ 可反查这两处。
+30.18-20
+30.21-22
+30.23-25
+!30.21-25§订正　升指标本身不带负号§$b_\beta{}^a=g^{a\eta}b_{\beta\eta}$，因此末两行应写为¶$$¶b_\beta{}^a=-D_\beta{}^a,\qquad n_\beta=-\sum_{a=1}^2 b_\beta{}^a r_a.¶$$¶反算 $n_\beta\cdot r_\xi=-b_{\beta\xi}$。球面外法向量 $n=r/R$ 给 $b=-G_0/R$，于是 $n_\beta=r_\beta/R$，与直接求导相符。
+30.26-28
+!30.26-28 25.11§补证　只用度量确定 Christoffel 记号§把 $r_{\alpha\beta}\cdot r_\xi$ 写作 $\Gamma_{\alpha\beta,\xi}$。对 $g_{\alpha\xi}=r_\alpha\cdot r_\xi$ 求导，得 $\partial_\beta g_{\alpha\xi}=\Gamma_{\alpha\beta,\xi}+\Gamma_{\xi\beta,\alpha}$。互换 $\alpha,\beta$ 加一次，再减去 $\partial_\xi g_{\alpha\beta}$，利用下两指标对称，余下 $2\Gamma_{\alpha\beta,\xi}$。故¶$$¶\Gamma^\gamma_{\alpha\beta}=\tfrac12g^{\gamma\xi}(\partial_\beta g_{\alpha\xi}+\partial_\alpha g_{\beta\xi}-\partial_\xi g_{\alpha\beta}).¶$$¶这一项仅需 $\mathrm I$ 的一阶导数和逆矩阵。$\mathrm{II}$ 另给法向分量。沿坐标方向求切向量场的普通导数并投影回切平面，得到协变导数 $\nabla_\beta$，有 $\nabla_\beta r_\alpha=\Gamma^\gamma_{\alpha\beta}r_\gamma$。
+#五　换坐标、相容条件与曲面基本定理
+26.2-4
+!26.2-4§补推　带波浪号的 Christoffel 记号§设旧参数 $u^i=u^i(\tilde u)$，记 $J^i_a=\partial u^i/\partial\tilde u^a$，$P^c_k=\partial\tilde u^c/\partial u^k$，$P=J^{-1}$。保持同一法向量，$\tilde r_a=J^i_a r_i$，再求导有¶$$¶\tilde r_{ab}=\big(\partial_{\tilde b}J^k_a+J^i_aJ^j_b\Gamma^k_{ij}\big)r_k+J^i_aJ^j_b b_{ij}n.¶$$¶比较两种基底的切向分量，得到¶$$¶\widetilde\Gamma^c_{ab}=P^c_k\left(J^i_aJ^j_b\Gamma^k_{ij}+\frac{\partial^2 u^k}{\partial\tilde u^a\partial\tilde u^b}\right).¶$$¶$g,b$ 的两个下指标各乘一个 $J$，故 $\tilde b_a{}^c=P^c_k b_i{}^kJ^i_a$。若 $C$ 表示一上一下的张量，按同式变换。若指原分解的 $C_{ij}=b_{ij}$，则用两下标规则。反向求导 $PJ=1$ 得 $(\partial P)J+P(\partial J)=0$，恰好消去再换回来时的非齐次项。
+25.12-14
+25.15-18
+!25.15-18§复习　何时由偏导得到函数§若 $P,Q$ 连续可微，$df=P\,dx+Q\,dy$ 必有 $P_y=Q_x$。在小矩形取¶$$¶f(x,y)=c+\int_{x_0}^x P(t,y_0)\,dt+\int_{y_0}^y Q(x,t)\,dt.¶$$¶对 $y$ 求导即为 $Q$。对 $x$ 求导得 $P(x,y_0)+\int_{y_0}^y P_y(x,t)\,dt=P(x,y)$。Green 公式给正向简单闭曲线 $\partial D$ 上的积分 $\oint_{\partial D}P\,dx+Q\,dy=\iint_D(Q_x-P_y)\,dx\,dy$。在单连通域上可以用闭路收缩推广到全域。穿孔平面上 $(-y\,dx+x\,dy)/(x^2+y^2)$ 的交叉偏导相等，但沿单位圆积分为 $2\pi$，故不能只看域内是否逐点光滑。
+26.1
+!26.1§解释　复合函数的相容条件§令 $\mathcal D_a=\partial_{x^a}+\sum_i f_a^i\partial_{y^i}$。沿解对 $f_a^i(x,y(x))$ 关于 $x^b$ 求导，得到 $\mathcal D_b f_a^i$，交换顺序要求 $\mathcal D_b f_a^i=\mathcal D_a f_b^i$。以下把这个检验用于标架方程。
+26.5-8
+26.9-14
+!26.5-14 27.1-4§补证　交换两次求导§记 $R(\partial_\beta,\partial_\gamma)=\nabla_\beta\nabla_\gamma-\nabla_\gamma\nabla_\beta$，令 $R^\delta_{\alpha\beta\gamma}$ 为它作用于 $\partial_\alpha$ 的第 $\delta$ 个分量。下标全降时规定 $R_{i j k l}=g_{i\delta}R^\delta_{jkl}$。把 $\partial_\gamma r_\alpha=\Gamma^\eta_{\alpha\gamma}r_\eta+b_{\alpha\gamma}n$ 再对 $\beta$ 求导，切、法向分量分别是¶$$¶\begin{aligned}T^\delta_{\beta\gamma}&=\partial_\beta\Gamma^\delta_{\alpha\gamma}+\Gamma^\eta_{\alpha\gamma}\Gamma^\delta_{\eta\beta}-b_{\alpha\gamma}b_\beta{}^\delta,\\N_{\beta\gamma}&=\partial_\beta b_{\alpha\gamma}+\Gamma^\eta_{\alpha\gamma}b_{\eta\beta}.\end{aligned}¶$$¶从各式减去交换 $\beta,\gamma$ 后的式子，第一式前两项的差正是 $R^\delta_{\alpha\beta\gamma}$。移项降指标得 Gauss 方程，第二式用 $\Gamma^\eta_{\beta\gamma}=\Gamma^\eta_{\gamma\beta}$ 补上抵消的一项得 Codazzi 方程。¶$$¶\begin{aligned}R_{i\alpha\beta\gamma}&=b_{i\beta}b_{\alpha\gamma}-b_{i\gamma}b_{\alpha\beta},\\\nabla_\beta b_{\alpha\gamma}&=\nabla_\gamma b_{\alpha\beta},\\\nabla_\beta b_{\alpha\gamma}&=\partial_\beta b_{\alpha\gamma}-\Gamma^\eta_{\alpha\beta}b_{\eta\gamma}-\Gamma^\eta_{\gamma\beta}b_{\alpha\eta}.\end{aligned}¶$$¶在法向量方程中交换两次偏导，切向部分是 Codazzi 升一指标，法向差是 $-b_\gamma{}^i b_{i\beta}+b_\beta{}^i b_{i\gamma}=0$，因为 $B_0G_0^{-1}B_0$ 对称。
+!25.12-14 26.5-14§补证　局部存在及唯一性§给定光滑正定 $G_0$ 和对称 $B_0$，由上式生成 $\Gamma,b_i{}^j$。以三列 $F=(r_1,r_2,n)$ 组成标架，置¶$$¶A_i=\begin{pmatrix}\Gamma^1_{1i}&\Gamma^1_{2i}&-b_i{}^1\\\Gamma^2_{1i}&\Gamma^2_{2i}&-b_i{}^2\\b_{1i}&b_{2i}&0\end{pmatrix},\qquad\partial_i F=F A_i.¶$$¶上一框的相容性即 $\partial_1 A_2-\partial_2 A_1+A_1A_2-A_2A_1=0$。在矩形底边解第一组线性常微分方程，再沿每根竖线解第二组。误差 $Z=\partial_1F-FA_1$ 满足 $\partial_2Z=ZA_2$，底边 $Z=0$，故全域 $Z=0$。这里线性初值问题可由连续系数的积分方程在短区间作压缩映射，再逐段延拓，唯一性由同一估计得出。¶¶取起始标架满足 $F^TF=\operatorname{diag}(G_0,1)$。两边都满足 $\partial_i H=A_i^TH+HA_i$，右边的度量块由 Christoffel 公式验证，交叉块由 $G_0(b_i{}^j)_j=(b_{ki})_k$ 消去，故始终相等。$\partial_1r_2=\partial_2r_1$ 由对称性得到，逐分量积分即可恢复 $r$。另一组初始标架与第一组相差一个固定正交矩阵，位置相差平移，解的唯一性把这层关系保持到全片。若同时固定标架定向，正交矩阵取行列式 $+1$。在单连通域上沿路径逐片延拓，同伦可分割为上述小矩形，绕每个矩形返回相同解，因而结果与路径无关。
+#六　高斯曲率与内在几何
+27.1-4
+27.5-9
+!27.1-9§订正与解释　高斯绝妙定理§$\Gamma$ 描述基向量导数的切向分量，$R$ 衡量沿两个坐标方向先后协变求导的差。Gauss 方程把这种内在的量写成外在的第二基本形式的组合。用 $(i,\alpha,\beta,\gamma)=(1,2,1,2)$ 得¶$$¶R_{1212}=b_{11}b_{22}-b_{12}^2,\qquad K=\det W=\det(\mathrm I^{-1}\mathrm{II})=\frac{R_{1212}}{\det\mathrm I}.¶$$¶原式矩阵前少一个行列式号。本页和下一页前部的 $k_g$ 表高斯曲率，以下补证用 $K$。测地线一节的 $k_g$ 另指测地曲率。局部等距把度量拉回原度量，在对应坐标下 $g,\Gamma,R$ 的表达式逐项相同，故 $K$ 不变。
+27.10-11
+!27.10-11§补证　正交坐标的曲率公式§写 $\mathrm I=A^2du^2+B^2dv^2$，$A,B>0$。令 $e_1=r_u/A,e_2=r_v/B$，记 $\nabla e_1=\omega e_2$，由正交归一性 $\nabla e_2=-\omega e_1$。取 $\partial_v(Ae_1)=\partial_u(Be_2)$ 的切向分量，分别比较 $e_1,e_2$，得 $A_v=-B\omega(\partial_u)$ 与 $A\omega(\partial_v)=B_u$。因此¶$$¶\omega=-\frac{A_v}{B}\,du+\frac{B_u}{A}\,dv,\qquad R(\partial_u,\partial_v)e_2=-d\omega(\partial_u,\partial_v)e_1.¶$$¶最后一个等式来自两次展开协变导数，沿 $e_2$ 的两项相消。两侧分别配上 $r_v=B e_2,r_u=A e_1$ 得¶$$¶R_{1212}=-AB\left[\partial_u\!\left(\frac{B_u}{A}\right)+\partial_v\!\left(\frac{A_v}{B}\right)\right].¶$$
+27.12-13
+!27.12-13§验算　等温特例§代 $A=B=\lambda>0$，有 $B_u/A=(\log\lambda)_u$、$A_v/B=(\log\lambda)_v$。除以 $\det\mathrm I=\lambda^4$，便得原稿的等温坐标公式，式末多出的右括号可略。
+27.14-15
+!27.14-15§补证　无脐点曲面局部可展§这里用可沿直母线保持切平面的直纹曲面这一含义。$K=0$ 且无脐点时，两个不同主曲率为 $0,h$，$h\ne0$。可局部选择单位主标架 $e_1,e_2$，$W e_1=0,W e_2=h e_2$。取 $e_1$ 的积分曲线为 $u$ 线，再取一条横截曲线定 $v$。Codazzi 给 $(\nabla_{e_1}W)e_2=(\nabla_{e_2}W)e_1$。两边与 $e_1$ 作内积，得到 $h\langle\nabla_{e_1}e_2,e_1\rangle=0$，故 $\nabla_{e_1}e_1=0$。普通导数的法向分量也为 $\mathrm{II}(e_1,e_1)=0$，所以这些单位速曲线是空间直线。又 $dn(e_1)=0$，一条母线上法向量恒定。反过来若切平面沿母线不变，则 $dn$ 的核含该方向，$\det W=0$。
+27.16-18
+!27.17-18§订正　「不能有」的逻辑范围§一般情形不能只凭 $K$ 的值相同保证等距。若曲率是同一个常数，可以证明局部等距。证明安排在测地线初值问题之后。
+!27.16§补证　零曲率与局部平面度量§取局部正交归一标架。在任意坐标下同样展开协变导数得 $d\omega=-K\,dA$，其中 $dA$ 为定向面积形式。$K=0$ 时局部解 $d\phi=-\omega$。把标架旋转 $\phi$ 后新联络形式为 $\omega+d\phi=0$，两向量均平行。其对偶形式 $\theta^i(X)=\langle e_i,X\rangle$ 满足 $d\theta^i(X,Y)=\langle e_i,\nabla_XY-\nabla_YX-[X,Y]\rangle=0$。局部积分为 $\theta^1=dx,\theta^2=dy$，度量就是 $dx^2+dy^2$。逆向直接用绝妙定理。这里无需无脐点条件，也不能据此断言全局可无重叠地铺到平面。
+28.1-5
+28.6-9
+28.10-15
+!28.1-15§解释　同一内在度量可以有不同外形§平面 $K=0$，半径 $R$ 的球面 $K=1/R^2$，故二者在开片上也不等距。圆柱参数 $r=(R\cos(u/R),R\sin(u/R),v)$ 给 $\mathrm I=du^2+dv^2$，但 $r_{uu}\cdot n=-1/R$。平行移动的向量若与 $e_1$ 成角 $\psi$，则 $\psi'=-\omega(T)$。沿小正向闭曲线角度增量为 $-\oint\omega=\int K\,dA$，这也说明为何原稿把平行移动、测地线和 Gauss–Bonnet 列在一起。常负曲率的内在例子是上半平面 $v>0$ 上的 $(du^2+dv^2)/v^2$，代等温公式得 $K=-1$。原分支的「伪球面」指外在曲面模型。内在分支的末字见原图，保留中性编号，不用模型名称代替原笔。¶¶![常负曲率的两条分支](crops/p028-negative-800.jpg)
+#七　常曲率、极小曲面与亏格
+23.1-3
+!23.1-3§补证　常正曲率的闭凸情形§原句须比较同一常数 $K=c^2>0$ 下的光滑闭凸曲面，$c>0$。以内部一点为原点，取外法向量，支撑函数 $p=r\cdot n>0$。本框为便于取正主曲率，临时用 $A=dn=-W$，$h=\operatorname{tr}A/2$。凸性及 $K>0$ 使 $A$ 两特征值皆正，故 $h\ge c$。置切向量场 $X=r-pn$，其协变导数为 $\mathrm{Id}-pA$。Codazzi 缩并得 $\operatorname{div}A=\nabla(2h)$，故 $P=2h\,\mathrm{Id}-A$ 的散度为零。取迹得¶$$¶\operatorname{div}X=2(1-ph),\qquad\operatorname{div}(PX)=2(h-pK).¶$$¶后一式用 $PA=K\,\mathrm{Id}$，可在主基中直接验算。闭面上两散度积分均为零，故 $\int h\,dA=c^2\int p\,dA\le c\int ph\,dA=c\int dA$。由 $h\ge c$ 知处处取等，故 $A=c\,\mathrm{Id}$，第一节即给半径 $1/c$ 的球面。曲面紧致且在球面中局部开，像是整个球面，因此两者只差刚体运动。
+23.4-5
+!23.4-5§解释　固定边界时面积的一阶变化§用原约定 $W=-dn$，$H=\tfrac12\operatorname{tr}W$。对法向变分 $r_t=r+t\varphi n$，令 $\varphi$ 在边界为零，得 $\dot g_{ij}=-2\varphi b_{ij}$，故 $\dot{dA}=\frac12 g^{ij}\dot g_{ij}dA=-2\varphi H\,dA$。对所有内部支撑的 $\varphi$ 面积一阶变化均为零，等价于 $H=0$。这给出面积极小的必要条件，不能仅靠它判断全局最小。
+23.6-8
+23.9-11
+!23.6-11§解释　图里的两个整数§对闭、连通、可定向曲面，亏格计把手数，球面的 $g=0$，环面的 $g=1$。图后的三种度量按常曲率符号排列。这里的度量指内在长度规则，常零曲率的环面例子可以由平面矩形粘合对边得到，不能由图上环面的外观直接推出它在三维欧氏空间中的诱导度量平坦。
+#八　测地曲率、测地线与初值问题
+28.16-19
+28.20-22
+28.23
+29.1
+!28.20-23 29.1§解释　法曲率与测地曲率的分解§设曲线以弧长 $s$ 参数化，$T=dr/ds$，$J T=n\times T$。由 $T\cdot T=1$，可写 $dT/ds=k_n n+k_g JT$。若 $k=\|dT/ds\|\ne0$，令主法向量为 $\beta=(dT/ds)/k$。取从 $n$ 朝 $JT$ 量到 $\beta$ 的有向角 $\theta$，便有 $k_n=k\cos\theta$ 与 $k_g=k\sin\theta$。若只量无向夹角，则后一式左边应为 $|k_g|$。$k=0$ 时两分量均为零，无须定义 $\beta$。
+29.2-4
+29.5
+29.6-8
+!29.2-8§补证　刘维尔公式§参数网的 $\theta$ 改指曲线切向量与正向 $u$ 线的有向角，这里记为 $\phi$ 以免和上一图混淆。在 $A=\sqrt E,B=\sqrt G$ 的正交坐标下，取 $e_2=n\times e_1$ 与 $v$ 正向一致。令 $T=\cos\phi\,e_1+\sin\phi\,e_2$。沿 $s$ 求协变导数得 $\nabla_T T=(\phi'+\omega(T))JT$。使用第六节的 $\omega$，并代入 $u'=\cos\phi/A,\ v'=\sin\phi/B$，得¶$$¶k_g=\phi'-\frac{\partial_v\log E}{2\sqrt G}\cos\phi+\frac{\partial_u\log G}{2\sqrt E}\sin\phi.¶$$¶故正向 $u$ 曲线的测地曲率为原稿 $k_{g1}$，它为测地线当且仅当沿线 $E_v=0$。这也表明测地曲率只用度量与曲线数据。反向定向会使有符号量变号，零值不变。
+29.9-12
+29.13-14
+29.15
+!29.9-15§订正　主法向条件与赤道例外§$k_g=0$ 等价于 $\nabla_T T=0$，即切向量沿自身平行移动。$k\ne0$ 的点上主法向量与曲面法向量共线，$\vec n=\pm\vec\beta$，补足原稿「处处」后缺的条件。直线段的主法向量未定义，单独判定即可。等距保协变导数，故把测地线送到测地线。球面经线和赤道都是大圆，主法向量指向球心。其余非退化纬圈的主法向量指向该圈的圆心，与球面法向量不共线。
+30.1-5
+!30.1-5§补证与订正　从标架法到测地线方程§原稿写 $k\equiv0$，此处应取 $k_g\equiv0$。球面大圆的普通曲率是 $1/R$。由 $T=r_\alpha\dot u^\alpha$ 及标架方程得¶$$¶\frac{dT}{ds}=\big(\ddot u^\gamma+\Gamma^\gamma_{\alpha\beta}\dot u^\alpha\dot u^\beta\big)r_\gamma+b_{\alpha\beta}\dot u^\alpha\dot u^\beta n.¶$$¶两切向分量同时为零便得到原方程。平面直角坐标下 $\Gamma=0$，解是仿射直线。这里的参数为弧长，也可用其非退化仿射变换。
+30.6-10
+30.11-12
+!30.6-12§补证　先给出点与初速度§原稿用线性系统作比较，连续系数可保证给定初值的解在系数定义区间内存在唯一。测地线方程应引入 $v^\gamma=\dot u^\gamma$，化成¶$$¶\dot u^\gamma=v^\gamma,\qquad\dot v^\gamma=-\Gamma^\gamma_{\alpha\beta}(u)v^\alpha v^\beta.¶$$¶右端 $F(u,v)$ 光滑，在初值附近闭球上有界并有 Lipschitz 常数 $L$。取时长 $h$ 使 $hL<1$ 且 $h\sup\|F\|$ 小于球半径，积分算子 $z\mapsto z_0+\int_0^s F(z(t))\,dt$ 保持该球内的连续曲线路径并为压缩映射，故有唯一局部解。度量相容给 $d\|T\|^2/ds=2\langle\nabla_TT,T\rangle=0$，单位初速度始终对应弧长。$y'=y^2,y(0)=1$ 的解 $1/(1-t)$ 说明光滑非线性系统也可能有限时发散。
+!28.17-19 30.10-12§补证　为何只能先说局部最短§固定 $p$，把初速度 $v$ 的测地线在时刻 $1$ 的终点记为 $\exp_p v$。取小初速即等价于走短时间。光滑常微分方程的解对初值光滑依赖，可由积分方程对初值求导得到线性变分方程。将初速度缩放为 $tv$ 得 $\exp_p(tv)=\gamma_v(t)$，故 $d(\exp_p)_0=\mathrm{Id}$。由逆函数定理，可在小邻域以初方向 $\phi$ 和弧长 $\rho$ 为极坐标。令 $T=\partial_\rho,J=\partial_\phi$，则 $\nabla_TJ=\nabla_JT$，$\partial_\rho\langle T,J\rangle=\frac12\partial_\phi\langle T,T\rangle=0$，起点 $J=0$，故 $\langle T,J\rangle=0$。任一从中心出发的曲线在此邻域的长度至少是 $\int|\rho'|\,dt$，进而至少是终点半径。先离开小球再返回会至少走到球的半径，故足够短的径向测地线最短。反向若弧长曲线局部最短，它在这种邻域中必须取等，只沿径向走，因而满足测地线方程。
+30.13-14
+!30.13-14§例一　穿孔平面的两个点§斜线记号按 $\mathbb R^2\setminus\{0\}$ 理解。图示两点若在同一直线上、原点分隔两点，连接它们的平面直线段一定通过缺点。平直度量的测地线只能是直线，故没有连接两点的测地线。绕半径 $\varepsilon$ 的小半圆，长度比直线距离多 $(\pi-2)\varepsilon$，距离下确界仍为欧氏距离，却不能取到。
+#九　用测地极坐标比较两个常曲率曲面
+!27.17-18§订正　相同曲率能推出什么§两曲面的 $K$ 相同本身通常不足以判断等距，原句「不能有」也排除了曲面与自身的恒等映射。例如在 $0<u<1$，取 $A(u)=e^{u^2}$，$B(u)=A(u)(1+\int_0^u e^{-2t^2}\,dt)$。直接微分得 $B^{\prime\prime}/B=A^{\prime\prime}/A=2+4u^2$，故 $du^2+A^2dv^2$ 和 $du^2+B^2dv^2$ 的曲率同为 $-2-4u^2$。若有局部等距，曲率对 $u$ 的单调性迫使它形如 $(u,v)\mapsto(u,V(u,v))$。交叉项给 $V_u V_v=0$，可逆性给 $V_v\ne0$，故 $V$ 只依赖 $v$，但 $|V_v|=A/B$ 严格依赖 $u$，矛盾。若要实际曲面片，可同时把 $A,B$ 缩小同一常数倍使导数绝对值小于一。缩小后的函数 $f$ 可作回转半径，取高度导数 $\sqrt{1-(f^\prime)^2}$ 即得这些局部度量。¶¶若两者有同一常曲率 $K_0$，可在对应点取以弧长 $\rho$ 和初方向角 $\phi$ 为坐标的局部测地极坐标。初值与极坐标的存在性已在第八节证明。设 $T=\partial_\rho,J=\partial_\phi$，则 $\nabla_TT=0$，$\nabla_TJ=\nabla_JT$，故 $\partial_\rho\langle T,J\rangle=\frac12\partial_\phi\langle T,T\rangle=0$。起点 $J=0$，故始终正交。由曲率定义 $\nabla_T^2J=R(T,J)T=-K_0J$，把 $J$ 写作垂直平行单位向量的 $f(\rho)$ 倍，得 $f''+K_0 f=0,\ f(0)=0,\ f'(0)=1$，末个初值来自单位初方向对角度的导数。两边同一初值给同一 $f$，所以两度量均为 $d\rho^2+f(\rho)^2d\phi^2$。在中心用两切平面间的线性等距及指数映射接合，得到局部等距。
