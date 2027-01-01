@@ -5,6 +5,8 @@ import {sources,type Scene} from "../src/neighborhood/catalog";
 import {blocked,choices,shortcut,transact} from "../src/neighborhood/actions";
 import {Simulation} from "../src/neighborhood/simulation";
 import {courtStep,kick} from "../src/neighborhood/court";
+import {boutPhase} from "../src/neighborhood/contest";
+import {propContactOffset} from "../src/neighborhood/presentation";
 import {distance,point} from "../src/world/paths";
 
 const tick=(s:Simulation,n:number)=>{for(let i=0;i<n;i++)s.tick(1/60);};
@@ -155,6 +157,11 @@ describe("direct controls and contextual actions",()=>{
     primary(s);primary(s);
     expect(s.d.scene).toBe("W002");
     expect(s.d.serial).toBe(4);
+    expect(s.focus?.key).toBe("front");
+    expect(choices(s.d,s.focus!)[0].verb).toBe("open_close");
+    primary(s);
+    expect(s.d.scene).toBe("W002");
+    expect(s.d.front).toBe(false);
   });
   it("opens the cupboard once, takes the bottle then food, and consumes each only on contact",()=>{
     const s=new Simulation();
@@ -175,6 +182,76 @@ describe("direct controls and contextual actions",()=>{
     doOne(s,"OBJ7.W001.bowl","care","add");
     doOne(s,"OBJ7.W001.bowl","care","eat");
     expect([s.d.bag,s.d.food,s.d.eaten]).toEqual([11,0,1]);
+  });
+  it("reaches the actual food and water anchors from either side of the movable bowls",()=>{
+    for(const layout of ["regular","by mat","beside nest"]){
+      const d=fresh();
+      d.hasBag=d.hasBottle=true;
+      d.bowlMoved=layout==="by mat";d.nestMoved=layout==="beside nest";
+      if(layout!=="regular"){d.harness=d.dogCoat=true;d.coat="worn";}
+      const s=new Simulation({neighborhood:d});
+      for(const [actor,sub,pose,anchor] of [
+        ["owner","one","pour","water"],["dog","drink","drink","water"],
+        ["owner","add","feed","food"],["dog","eat","eat","food"]
+      ] as const){
+        approach(s,"OBJ7.W001.bowl");
+        const t=s.focus!,serial=s.d.serial;
+        s.issue(t.id,choices(s.d,t).find(c=>c.sub===sub)!);
+        for(let i=0;i<900&&s.d.serial===serial&&s.mode!=="walk";i++)tick(s,1);
+        expect(s.action?.committed,s.message).toBe(true);
+        const dir=sub==="drink"&&!d.nestMoved?"E":"W";
+        expect(s.d[actor].dir).toBe(dir==="E"?2:6);
+        const offset=propContactOffset(actor,pose,dir,t.id,anchor,s.d)!;
+        const at=s.feet(actor);
+        expect(s.floor.contains(at)).toBe(true);
+        expect(distance(at,point(t.x+offset.x,t.y+offset.y))).toBeLessThan(.016);
+        expect(valid(s.d)).toBe(true);
+        settle(s);
+      }
+      expect([s.d.consumed,s.d.eaten,s.d.bottle,s.d.bag]).toEqual([1,1,8,11]);
+    }
+  });
+  it("takes a last millimetre step at the tray corner before going around to the food side",()=>{
+    const d=fresh();
+    Object.assign(d.dog,{x:2.519,y:5.403});
+    Object.assign(d.owner,{x:4.3,y:5.2});
+    const s=new Simulation({neighborhood:d});
+    s.call();
+    for(let i=0;i<60;i++){
+      tick(s,1);
+      expect(s.floor.contains(s.d.dog)).toBe(true);
+    }
+    expect(distance(s.d.owner,s.d.dog)).toBeLessThan(.7);
+    expect(valid(s.snapshot().neighborhood)).toBe(true);
+  });
+  it("presents T42 on slow displays and retains the rest of the 250ms sample",()=>{
+    const s=new Simulation();s.d.leash="waist";
+    s.down("KeyF");s.up("KeyF");tick(s,41);
+    s.tick(.25,true);
+    expect([s.action?.frame,s.d.serial,s.d.leash]).toEqual([42,1,"clipped"]);
+    s.tick(0,true);
+    expect(s.action?.frame).toBe(56);
+    expect(s.d.clock).toBeCloseTo(56/60);
+    expect(s.d.serial).toBe(1);
+  });
+  it("places either shovel tip on the unmoved spot; a western reach may exceed bare hands",()=>{
+    for(const [x,heading] of [[5,"E"],[.46,"W"]] as const){
+      const d=fresh();d.scene="W005";d.homewear=true;
+      d.waste.push({x,y:3,solid:true});
+      const s=new Simulation({neighborhood:d});
+      approach(s,"waste.0");
+      const spot={...s.d.waste[0]};
+      const tool=propContactOffset("owner","cleanup",heading,"fx.waste","opening",s.d)!;
+      s.primary();
+      for(let i=0;i<180&&s.mode==="meeting";i++)tick(s,1);
+      tick(s,s.action!.contact-1);
+      expect(s.d.waste[0]).toEqual(spot);
+      expect(distance(s.feet("owner"),point(x+tool.x,3+tool.y))).toBeLessThan(.001);
+      expect(s.d.owner.dir).toBe(heading==="E"?2:6);
+      tick(s,1);
+      expect([s.d.bags,s.d.sealed,s.d.waste.length]).toEqual([7,1,0]);
+      expect(valid(s.d)).toBe(true);
+    }
   });
   it("keeps the independent exit explicit and restores one stationary dog on return",()=>{
     const s=new Simulation();
@@ -250,6 +327,26 @@ describe("direct controls and contextual actions",()=>{
       primary(s);expect(s.d.air).toBe("closed");
     }
   });
+  it("steps away from the inner sill before unclipping beside a dropped soft ball",()=>{
+    const d=fresh();
+    Object.assign(d,{scene:"S6-001",area:"soft",leash:"clipped",homewear:true});
+    Object.assign(d.owner,{x:18.4,y:2.49});
+    Object.assign(d.dog,{x:17.58,y:2.58});
+    Object.assign(d.foam,{place:"ground",x:18.4,y:2.49});
+    const s=new Simulation({neighborhood:d});
+    s.call();tick(s,20);
+    s.down("KeyF");s.up("KeyF");
+    expect(s.mode).toBe("acting");
+    for(let i=0;i<66;i++){
+      tick(s,1);
+      expect(s.floor.contains(s.d.dog)&&s.floor.contains(s.d.owner)).toBe(true);
+    }
+    expect(s.d.owner.y).toBeGreaterThan(d.owner.y);
+    expect(s.d.leash).toBe("waist");
+    expect(s.d.air).toBe("closed");
+    expect(s.d.foam.place).toBe("ground");
+    doOne(s,"SLOT7.S6-001.foam","practice","pickup");
+  });
   it("reserves R until cancelled and moves clear of the scoop before sealing one bag",()=>{
     const d=fresh();Object.assign(d,{scene:"W005",leash:"clipped"});
     const s=new Simulation({neighborhood:d});
@@ -267,13 +364,45 @@ describe("direct controls and contextual actions",()=>{
     expect(distance(s.d.dog,s.d.waste[0])).toBeGreaterThan(1);
     settle(s);expect(s.d.sealed).toBe(1);expect(s.d.bags).toBe(7);
   });
-  it("never transfers controls on a stale G or when another dog command is pending",()=>{
+  it("cancels a wind-up without releasing the ball, then marks a real contact with borrowed chalk",()=>{
+    const d=fixture("S6-001","ball","practice");
+    d.chalk=true;
+    const s=new Simulation({neighborhood:d});
+    s.down("KeyJ");s.up("KeyJ");
+    tick(s,10);
+    expect(s.d.hard.place).toBe("carried");
+    s.cancel();settle(s);
+    expect(s.d.serial).toBe(0);
+    s.down("KeyK");tick(s,42);s.clear();s.up("KeyK");tick(s,10);
+    expect(s.action).toBeUndefined();
+    expect(s.charge).toBe(0);
+    tap(s,"KeyC");
+    expect([s.d.mark,s.d.markX,s.d.markY]).toEqual([true,d.owner.x,d.owner.y]);
+    s.down("KeyK");tick(s,40);s.up("KeyK");settle(s);
+    expect(s.d.hard.place).toBe("ground");
+    expect(s.d.hard.z).toBeGreaterThan(.36);
+    expect(s.rollingAtFeet).toBeUndefined();
+    expect(s.d.serial).toBe(2);
+    expect(valid(s.d)).toBe(true);
+  });
+  it("never transfers controls on a stale G",()=>{
     const d=fresh();d.scene="W005";d.leash="waist";
     Object.assign(d.cat,{x:3.9,y:2.82});
     const s=new Simulation({neighborhood:d});
     tap(s,"KeyG");expect(s.d.round).toBe(0);
     s.d.invitation=.1;tick(s,9);
     tap(s,"KeyG");expect(s.d.round).toBe(0);
+  });
+  it("fits the complete approach and recovery to each live strike window",()=>{
+    const d=fresh();
+    for(const [attack,hit,end] of [[1,6,20],[2,16,38],[3,8,26],[4,20,47]]){
+      Object.assign(d,{attack,attackAge:hit});
+      expect(boutPhase(d,"dog",808,331)).toBeCloseTo(.331);
+      d.attackAge=end-1;
+      expect(boutPhase(d,"dog",808,331)).toBeGreaterThan(.7);
+    }
+    d.catAge=75;
+    expect(boutPhase(d,"cat",749,342)).toBeCloseTo(.342);
   });
 });
 it("renders one set of bout clips and keeps feet continuous across the kennel rim and sofa",async()=>{
@@ -286,24 +415,46 @@ it("renders one set of bout clips and keeps feet continuous across the kennel ri
   };
   const crops=new Map(Object.keys(atlas.frames).filter(id=>/^(dog|owner|cat)\./.test(id)).map(id=>[cropKey(id),id]));
   const seen=new Set<string>(),stride=new Set<string>(),stack:number[]=[];
+  const loaded=new Set<string>(),drawn=new Set<string>();
+  const file=(url:string)=>url.split("/").at(-1)!.split("?")[0];
   let count=0,dogY=0,ownerY=0,y=0;
   const context={
     save:()=>stack.push(y),restore:()=>{y=stack.pop()!;},translate:(_x:number,dy:number)=>{y+=dy;},
     rotate:noop,scale:noop,beginPath:noop,clip:noop,rect:noop,fillRect:noop,setTransform:noop,fill:noop,ellipse:noop,
     drawImage:(img:{src:string},...args:number[])=>{
       if(!img.src||args.length!==8)return;
-      const key=[img.src.split("/").at(-1)!.split("?")[0],...args.slice(0,4)].join(",");
+      drawn.add(file(img.src));
+      const key=[file(img.src),...args.slice(0,4)].join(",");
       const frame=crops.get(key);
       if(!frame)return;
       if(frame.startsWith("dog."))dogY=y;
       if(frame.startsWith("owner.")){ownerY=y;stride.add(key);}
       if(frame.startsWith("dog.")||frame.startsWith("cat.")){seen.add(key);count++;}
     }};
-  vi.stubGlobal("Image",class {async decode(){}});
+  vi.stubGlobal("Image",class {
+    onload?:()=>void;
+    private url="";
+    get src(){return this.url;}
+    set src(value:string){this.url=value;loaded.add(file(value));queueMicrotask(()=>this.onload?.());}
+    async decode(){}
+  });
   vi.stubGlobal("document",{createElement:()=>({style:{},getContext:()=>context,remove:noop})});
   try{
     const {createStreetView}=await import("../src/neighborhood/render");
     const view=await createStreetView({replaceChildren:noop} as unknown as HTMLElement,new AbortController().signal);
+    // scene-home is a required background, not a shirt ending in "-home".
+    const arrival=new Simulation();
+    view!.draw(arrival);
+    expect(drawn.has("scene-home.png")).toBe(true);
+    expect([...loaded].some(f=>/^char-.*-(home|P05)\.png$/.test(f))).toBe(false);
+    arrival.d.homewear=true;
+    view!.draw(arrival);
+    await Promise.resolve();await Promise.resolve();
+    drawn.clear();view!.draw(arrival);
+    expect([...drawn].some(f=>/^char-.*-home\.png$/.test(f))).toBe(true);
+    arrival.d.homewear=false;
+    drawn.clear();view!.draw(arrival);
+    expect(drawn.has("scene-home.png")).toBe(true);
     const d=fresh();
     Object.assign(d,{scene:"W005",round:69,leash:"waist",catAge:53,catX:5.2,dogX:3,dogHp:100,catHp:100});
     Object.assign(d.dog,{x:19,y:7});Object.assign(d.owner,{x:19.7,y:7});Object.assign(d.cat,{x:19.5,y:7.1});

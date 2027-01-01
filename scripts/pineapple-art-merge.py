@@ -35,7 +35,7 @@ def compile_art(partial=False):
         for section in ('frames', 'clips', 'scenes', 'contacts'):
             atlas[section].update(data.get(section, {}))
         for key, target in data.get('aliases', {}).items():
-            if target in atlas['frames']:
+            if key not in data.get('frames', {}) and target in atlas['frames']:
                 atlas['frames'][key] = dict(atlas['frames'][target])
         files = {f['file'] for f in data.get('frames', {}).values()}
         files.update(p['file'] for scene in data.get('scenes', {}).values() for p in scene)

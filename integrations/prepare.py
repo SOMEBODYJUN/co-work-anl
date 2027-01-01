@@ -309,6 +309,8 @@ def neighborhood_files():
             if not isinstance(plate, dict) or plate.get("file") not in dimensions:
                 raise ValueError("场景底图引用无效")
             referenced.add(plate["file"])
+            if plate.get("when") not in (None, "day", "night"):
+                raise ValueError("场景昼夜条件无效")
             bounds = plate.get("worldBounds")
             if (not isinstance(bounds, list) or len(bounds) != 4
                     or not all(type(n) in (int, float) and math.isfinite(n) for n in bounds)

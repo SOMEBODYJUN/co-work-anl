@@ -19,6 +19,17 @@ const strikes=[
   {name:"贴肩步",start:8,end:26,reach:1.04,hit:10},
   {name:"压步扑",start:20,end:47,reach:1.6,hit:26},
 ];
+// Match the authored pose to each strike's actual impact step. The final
+// frames must play before control returns, even on a short guard or dodge.
+export function boutPhase(d:State,name:"dog"|"cat",totalMs:number,contactMs:number){
+  if(name==="dog"&&d.evade)return (25-d.evade)/25*totalMs/1000;
+  const frame=name==="cat"?d.catAge-55:d.attackAge;
+  const {start,end}=name==="cat"?{start:20,end:29}:strikes[d.attack];
+  if(!end||frame<0)return 0;
+  const ms=frame<start?frame/start*contactMs:
+    contactMs+(totalMs-contactMs)*Math.min(1,(frame-start)/(end-start));
+  return ms/1000;
+}
 export function roundKey(d:State,key:string) {
   if(!d.round||d.result)return;
   if(key==="KeyQ"||key==="KeyE"){d.result=key==="KeyQ"?3:4;return;}

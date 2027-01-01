@@ -2,12 +2,12 @@
 // dog, amber lead from the owner's animated palm to the ring under the jaw.
 // Paint ground, far shells, feet, cushions, near rims, then light and weather.
 // The actor atlas supplies both ears, all eight headings and contact anchors.
-import { actionPose, art, clips, clipFor, frameAt, frames, PROJECTION, sourceAnchor, unit, type Frame } from "./presentation";
+import { actionPose, art, clips, clipFor, frameAt, frameFor, frames, PROJECTION, sourceAnchor, unit, type Frame } from "./presentation";
 import { distance, point, type Point } from "../world/paths";
 import { compass, hour, rain, type State } from "./state";
 import { sources } from "./catalog";
 import { targets, type Target } from "./map";
-import { dogHeight } from "./contest";
+import { boutPhase, dogHeight } from "./contest";
 import type { Simulation } from "./simulation";
 
 const sheets=import.meta.glob("../assets/neighborhood/*.png",{query:"?url",import:"default",eager:true}) as Record<string,string>;
@@ -16,10 +16,7 @@ const sheets=import.meta.glob("../assets/neighborhood/*.png",{query:"?url",impor
 // 512px intermediate that discarded the character and generated room detail.
 const W=512,H=342,DENSITY=3;
 const clamp=(v:number,l:number,h:number)=>Math.min(h,Math.max(l,v));
-function outfit(d:State,name:string){
-  return name==="owner"?[d.jersey?"P01":d.homewear?"home":"",d.coat==="worn"?"P05":""]:
-    name==="dog"?[d.harness?"P24":"",d.dogCoat?"P19":""]:[];
-}
+const evening=(d:State)=>hour(d)>=19||hour(d)<6;
 function status(d:State,t:Target){
   const k=t.key;
   if(d.sit===t.id)return "pressed";
@@ -29,7 +26,8 @@ function status(d:State,t:Target){
     case "window":return ["","half","open"][d.window];
     case "light":return ["","dim","on"][d.lamp];
     case "mat":return d.mat?(d.matWet[1]?"flipWet":"flip"):d.matWet[0]?"wet":"";
-    case "entry":return "";
+    case "entry":return ["","wet","umbrella","umbrellaTowel","coat","coatTowel","full","full"][
+      Number(d.coat==="rack")*4+Number(d.umbrella==="rack")*2+Number(d.towelHung)];
     case "closet":return !d.closet?"":d.coat==="closet"?(d.umbrella==="closet"?"open":"coat"):(d.umbrella==="closet"?"umbrella":"empty");
     case "nest":return d.rest==="nest"?"pressed":d.nestTurn?"turn":"";
     case "bowl":return frames[t.id+"."+d.water+"."+d.food]?d.water+"."+d.food:d.water?(d.food?"":"water"):d.food?"food":"empty";
@@ -37,6 +35,7 @@ function status(d:State,t:Target){
     case "P39":return "empty";
     case "movable_02":return "map";
     case "P41":return "empty";
+    case "shelf":return d.book||d.displayBook?"taken":"";
     case "store_01":return d.mail?"open":"";
     case "door_03":return d.slow?"open":"";
     case "focus":return d.scene==="W002"&&d.greeted&&d.letter==="neighbor"?"give":"";
@@ -52,13 +51,59 @@ function status(d:State,t:Target){
     default:return "";
   }
 }
-export async function createStreetView(host:HTMLElement,signal:AbortSignal){
+export async function createStreetView(host:HTMLElement,signal:AbortSignal,initial?:State){
+  const urls=new Map(Object.entries(sheets).map(([path,url])=>[path.split("/").at(-1)!,url]));
   const images=new Map<string,HTMLImageElement>();
-  await Promise.all(Object.entries(sheets).map(async([path,url])=>{
-    const img=new Image(); img.src=url;await img.decode();
-    images.set(path.split("/").at(-1)!,img);
-  }));
+  const requests=new Map<string,Promise<void>>();
+  const queue:(()=>void)[]=[];
+  let pending=0,assetError="";
+  const drain=()=>{while(pending<4&&queue.length)queue.shift()!();};
+  function load(file:string):Promise<void>{
+    if(images.has(file))return Promise.resolve();
+    const previous=requests.get(file);if(previous)return previous;
+    const job=new Promise<void>((resolve,reject)=>{
+      queue.push(()=>{
+        if(signal.aborted){reject(new DOMException("Disposed","AbortError"));return;}
+        pending++;
+        const img=new Image();
+        const done=(error?:Error)=>{
+          img.onload=img.onerror=null;pending--;
+          if(error)reject(error);
+          else if(signal.aborted)reject(new DOMException("Disposed","AbortError"));
+          else{
+            if(!costume(file)||activeWear.has(costume(file)!))images.set(file,img);
+            else requests.delete(file);
+            resolve();
+          }
+          drain();
+        };
+        img.onload=()=>done();
+        img.onerror=()=>done(new Error("素材未能载入："+file));
+        // onload lets the browser manage decoded-image memory. Forcing 75
+        // full-resolution decode() calls at once exhausts constrained hosts.
+        img.src=urls.get(file)??"";
+      });
+    });
+    requests.set(file,job);drain();return job;
+  }
+  const costume=(file:string)=>file.startsWith("char-")?file.match(/-(P01|P05|home|P19|P24)\.png$/)?.[1]:undefined;
+  const worn=(d?:State)=>new Set(d?[
+    d.coat==="worn"?"P05":d.jersey?"P01":d.homewear?"home":"",
+    d.dogCoat?"P19":d.harness?"P24":""]:[]);
+  const active=worn(initial);
+  let activeWear=active;
+  await Promise.all([...urls.keys()].filter(file=>!costume(file)||active.has(costume(file)!)).map(load));
   if(signal.aborted)return;
+  let lastWear=[...active].join("/");
+  function dress(d:State){
+    const current=worn(d),key=[...current].join("/");if(key===lastWear)return;
+    lastWear=key;activeWear=current;
+    for(const file of [...images.keys()])if(costume(file)&&!current.has(costume(file)!)){
+      images.delete(file);requests.delete(file);
+    }
+    for(const file of urls.keys())if(costume(file)&&current.has(costume(file)!))
+      void load(file).catch(error=>{if(!signal.aborted)assetError=String(error);});
+  }
   // The game already composites 2D source-image planes. Present that canvas
   // directly: uploading the entire 6MB surface to a second renderer on every
   // frame is especially costly in WebView2's software graphics fallback.
@@ -88,15 +133,22 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     const n=Math.max(1,Math.ceil(distance(a,b)));
     for(let i=0;i<=n;i++)rect(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,width,width,color);
   }
-  const hits:{x:number;y:number;r:number;h:number;id:string;frame?:string}[]=[];
+  const hits:{x:number;y:number;r:number;h:number;id:string;frame?:string;angle?:number;zoom?:number;opacity?:number}[]=[];
+  function hitFrame(id:string,frame:string,x:number,y:number,angle=0,zoom=1,opacity=1){
+    const f=frames[frame];if(!f)return;
+    hits.push({x,y,r:Math.max(f.ax,f.w-f.ax)*size(f)*zoom,h:f.ay*size(f)*zoom,
+      id,frame,angle,zoom,opacity});
+  }
+  function item(id:string,x:number,y:number,target=id,angle=0){blit(id,x,y,angle);hitFrame(target,id,x,y,angle);}
   let stack:{z:number;paint:()=>void}[]=[];
   const layer=(z:number,paint:()=>void)=>stack.push({z,paint});
   function shadow(x:number,y:number,w=17){
     ctx.fillStyle="#553b4338";ctx.beginPath();ctx.ellipse(x,y-1,w/2,Math.max(2,w*.12),0,0,Math.PI*2);ctx.fill();
   }
   function ground(d:State){
-    rect(0,0,W,H,"#f4dbb5");
+    rect(0,0,W,H,evening(d)?"#2e303a":"#f4dbb5");
     for(const p of art.scenes?.[d.scene]??[]){
+      if(p.when&&(p.when==="night")!==evening(d))continue;
       const img=images.get(p.file);if(!img)continue;
       const [l,b,r,t]=p.worldBounds;
       const paint=()=>{
@@ -112,55 +164,61 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     if(d.scene==="S6-001"){
       if(d.mark)blit("fx.chalk",X(d.markX),Y(d.markY));
       if(d.impacts)rect(X(d.wallX)-3,Y(d.wallY)-2,7,4,"#fff6db");
-      if(d.foam.place==="rack")blit("SLOT7.S6-001.foam",X(17),Y(0));
     }
   }
   function object(s:Simulation,t:Target){
     const d=s.d,k=t.key;
     if(k==="crate"&&d.heldBox||k==="P22"||k==="ball"||k==="foam"||k==="hook_item"||k==="linked_01"||t.index!==undefined)return;
-    let x=X(t.x),y=Y(t.y);
+    let x=X(k==="airlock"?18:t.x),y=Y(k==="airlock"?0:t.y);
     if(d.scene==="W005"&&k==="focus")return;
     if(t.id.startsWith("G8.")){
-      blit(frames[t.id]?t.id:"prop.waymark",x,y);
+      const sign=t.exit==="W004"?"prop.arcadeSign":t.exit==="W005"?"prop.ginkgoSign":"prop.ballSign";
+      blit(sign,x,y);
       hits.push({x,y,r:13,h:30,id:t.id});return;
     }
     const suffix=status(d,t);
-    const id=frames[t.id+"."+suffix]?t.id+"."+suffix:t.id;
+    const base=d.scene==="W004"&&k==="side"?"prop.backgate":d.scene==="W002"&&k==="front"?"prop.frontgate":t.id;
+    let id=frames[base+"."+suffix]?base+"."+suffix:base;
+    if(evening(d)&&frames[id+".night"])id+=".night";
     const f=frames[id];
     if(!f)return;
     const offset=f.offset??[0,0];x+=offset[0]*m;y-=offset[1]*n;
     const kf=size(f);
-    hits.push({x,y,r:Math.max(f.ax,f.w-f.ax)*kf+3,h:f.ay*kf,id:t.id,frame:id});
-    const grounded=["mat","contest_03","signal_01"].includes(k);
+
+    const grounded=["mat","bowl","contest_03","signal_01","chalk"].includes(k);
     const z=grounded?-200:y;
     const isSeat=d.sit===t.id||d.rest===k;
     const front=!!frames[id+".front"];
     const z0=isSeat?z-7:z;
     const covers=[s.feet("owner"),...(s.dogHere?[s.feet("dog")]:[])].some(p=>
       Math.abs(X(p.x)-x)<f.w*kf/2+.38*m&&Y(p.y)<y+.15*m&&Y(p.y)>y-f.ay*kf-.15*m);
-    const alpha=covers&&!grounded&&!isSeat?.34:1;
+    const alpha=covers&&!grounded&&!isSeat&&k!=="nest"?.34:1;
+    hitFrame(t.id,id,x,y,0,1,alpha);
     layer(z0,()=>{
       ctx.globalAlpha=alpha;
       if(!grounded)shadow(x,y,Math.round(f.w*kf*.65));
       blit(front?id+".back":id,x,y,k==="iron"?d.angle*.15:0);
       if(k==="mat"&&d.matDry)blit("P40",x+17,y-4);
       if(k==="bowl"&&d.spilled)blit("fx.puddle",x-9,y+7);
-      if(k==="entry"){
-        let col=-9;
-        for(const item of [d.coat==="rack"?"P05":"",d.umbrella==="rack"?"P10":"",d.towelHung?"P40."+d.towel:""]){
-          if(item){blit(item,x+col,y-3);col+=16;}
-        }
+      if(k==="store_01"&&d.mail&&d.letter==="box"){
+        const p=socket(f,"opening",x,y);item("SLOT7.W002.linked_01",p.x,p.y);
       }
-      if(k==="store_01"&&d.mail&&d.letter==="box")blit("SLOT7.W002.linked_01",x+8,y-16);
-      if(k==="focus"&&d.scene==="W002"&&d.letter==="neighbor")blit("SLOT7.W002.linked_01",socket(f,"hand",x,y).x,socket(f,"hand",x,y).y);
+      if(k==="focus"&&d.scene==="W002"&&d.letter==="neighbor")item("SLOT7.W002.linked_01",socket(f,"hand",x,y).x,socket(f,"hand",x,y).y);
       if(k==="movable_02"){
         ctx.globalAlpha=.48;
-        blit(t.id+".overlay",x,y,d.slide*Math.PI/180);
+        const pivot=socket(f,"ring",x,y);blit(t.id+".overlay",pivot.x,pivot.y,d.slide*Math.PI/180);
         ctx.globalAlpha=alpha;
       }
-      if(k==="crate"&&d.crate&&d.hard.place==="crate")blit("SLOT7.S6-001.ball",x,y-13);
-      if(k==="net"&&d.hard.place==="net")blit("SLOT7.S6-001.ball",x,y-4);
-      if(k==="P41"&&d.displayBook)blit("book",x,y-13);
+      if(k==="crate"&&d.crate&&d.hard.place==="crate"){
+        const p=socket(f,"opening",x,y);blit("SLOT7.S6-001.ball",p.x,p.y);
+      }
+      if(t.id==="P.foamRack"&&d.foam.place==="rack"){
+        const p=socket(f,"opening",x,y);item("SLOT7.S6-001.foam",p.x,p.y,t.id);
+      }
+      if(k==="net"&&d.hard.place==="net"){
+        const p=socket(f,"opening",x,y);blit("SLOT7.S6-001.ball",p.x,p.y);
+      }
+      if(k==="P41"&&d.displayBook){const p=socket(f,"book",x,y);blit("book",p.x,p.y);}
       if(k==="P36"&&d.lid&&d.pad)blit("P36.pad",x-11,y-1);
       if(k==="signal_01"&&!d.prints)blit("SLOT7.W005.linked_01"+(Math.sin(s.now*2)>0?".flip":""),x+3,y-3);
       ctx.globalAlpha=1;
@@ -169,13 +227,14 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       ctx.globalAlpha=alpha;
       if(k!=="iron"||Math.abs(d.angle)<=.01)blit(id+".front",x,y);
       if((k==="hook"&&!d.drip||k==="P39")&&d.leash==="hook"){
-        const ring=socket(f,"ring",x,y);blit("SLOT7.W001.hook_item",ring.x,ring.y);
+        const ring=socket(f,"ring",x,y);item("SLOT7.W001.hook_item",ring.x,ring.y,t.id);
       }
       ctx.globalAlpha=1;
     });
     if(isSeat)return {x:x+(f.seat?.[0]??f.ax)*kf-f.ax*kf,y:y+((f.seat?.[1]??f.ay)-f.ay)*kf,z};
   }
   const movement:Record<string,{age:number;moving:boolean;dir:number;pose:string;transition:string;phase:number;feet:Point}>={};
+  let ownerTool="";
   function actor(s:Simulation,name:"owner"|"dog"|"cat",x:number,y:number,z:number,dir:number,moving:boolean,pose:string,zoom=1){
     const d=s.d,prev=movement[name];
     if(!prev||prev.moving!==moving||prev.dir!==dir||prev.pose!==pose){
@@ -201,23 +260,16 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       age=(a.frame<a.contact?contact*a.frame/Math.max(1,a.contact):
         contact+(total-contact)*clamp((a.frame-a.contact)/Math.max(1,a.end-a.contact),0,1))/1000;
     }
-    if(zoom>1&&pose==="attack")age=(name==="dog"?d.attackAge:d.catAge-55)/60;
-    if(zoom>1&&pose==="dodge")age=(25-d.evade)/60;
-    let id=frameAt(clip,age);
-    const suits=outfit(d,name).filter(Boolean);
-    const joint=id+"."+suits.join(".");
-    if(suits.length&&frames[joint])id=joint;
-    else for(const suit of suits)if(frames[id+"."+suit])id+="."+suit;
+    if(zoom>1&&c&&(pose==="attack"||pose==="dodge")){
+      const total=c.ms.reduce((a,b)=>a+b,0);
+      age=boutPhase(d,name==="cat"?"cat":"dog",total,art.contacts?.[clip]?.contactMs??total*.5);
+    }
+    const base=frameAt(clip,age),selected=frameFor(base,name,d);
+    const id=images.has(frames[selected]?.file)?selected:base;
     const f=frames[id];
     if(!f)return point(x,y);
-    if(name==="dog"&&pose==="drink"&&s.action&&f.nose){
-      const b=s.action.t,bowl=frames[b.id];
-      if(bowl){
-        const o=bowl.offset??[0,0],target=socket(bowl,s.action.c.sub==="eat"?"food":"water",X(b.x+o[0]),Y(b.y+o[1]));
-        const nose=socket(f,f.tongue?"tongue":"nose",x,y),t=clamp(s.action.blend,0,1);
-        x+=(target.x-nose.x)*t;y+=(target.y-nose.y)*t;
-      }
-    }
+    if(!d.round&&name!=="owner")hitFrame(name==="dog"?"P22":"SLOT7.W005.focus",id,x,y,0,zoom);
+    if(name==="owner")ownerTool=s.action&&art.contacts?.[clip]?.toolAlreadyIncluded?f.tool??"":"";
     layer(z,()=>{
       shadow(x,y,(name==="owner"?.32:.63)*m*zoom);
       blit(id,x,y,0,zoom);
@@ -252,17 +304,26 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     return {x:feet.x+prev.offset.x,y,z,age};
   }
   function paint(s:Simulation){
-    const d=s.d;
+    const d=s.d;dress(d);
     m=40;
     const home=d.scene==="W001";
     n=m*PROJECTION;
     const z=d.round?1:Math.max(.75,s.zoom);
     viewZoom=z;viewX=W*(1-z)/2;viewY=H*(1-z)/2;
-    ctx.setTransform(DENSITY,0,0,DENSITY,0,0);ctx.fillStyle="#f4dbb5";ctx.fillRect(0,0,W,H);
+    ctx.setTransform(DENSITY,0,0,DENSITY,0,0);ctx.fillStyle=evening(d)?"#2e303a":"#f4dbb5";ctx.fillRect(0,0,W,H);
     ctx.setTransform(DENSITY*z,0,0,DENSITY*z,DENSITY*viewX,DENSITY*viewY);
     const pan=clamp((z-1)*3,0,1);
-    ox=Math.round(W/2-(home?4+(s.feet("owner").x-4)*pan:s.feet("owner").x)*m);
-    oy=Math.round(H*.5+(home?3.7+(s.feet("owner").y-3.7)*pan:s.feet("owner").y)*n);
+    let cx=home?4+(s.feet("owner").x-4)*pan:s.feet("owner").x;
+    let cy=home?3.7+(s.feet("owner").y-3.7)*pan:s.feet("owner").y;
+    const plates=art.scenes?.[d.scene]?.filter(p=>p.layer==="background");
+    if(!home&&plates?.length){
+      const l=Math.min(...plates.map(p=>p.worldBounds[0])),b=Math.min(...plates.map(p=>p.worldBounds[1]));
+      const r=Math.max(...plates.map(p=>p.worldBounds[2])),t=Math.max(...plates.map(p=>p.worldBounds[3]));
+      const hw=W/(2*m*z),hh=H/(2*n*z);
+      cx=r-l>=hw*2?clamp(cx,l+hw,r-hw):(l+r)/2;
+      cy=t-b>=hh*2?clamp(cy,b+hh,t-hh):(b+t)/2;
+    }
+    ox=Math.round(W/2-cx*m);oy=Math.round(H*.5+cy*n);
     stack=[];hits.length=0;
     ground(d);
     let seated,resting;
@@ -277,37 +338,36 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     }
     const a=s.action,c=a?.c;
     const drinking=c?.sub==="drink"||c?.sub==="eat";
-    const filling=a?.t.key==="bowl"&&(c?.verb==="water_use"||c?.sub==="add");
-    const t=filling&&a?a.blend:0;
     const ownerFeet=s.feet("owner"),dogFeet=s.feet("dog");
     const feet=point(X(ownerFeet.x),Y(ownerFeet.y));
-    const sitFrame=frames[frameAt(clipFor("owner","sit",compass[d.owner.dir]),1000)];
+    const sitFrame=frames[frameFor(frameAt(clipFor("owner","sit",compass[d.owner.dir]),1000),"owner",d)];
     const hip=sitFrame&&sourceAnchor(sitFrame,"seat");
     const supportSeat=seated&&sitFrame&&hip?{...seated,
       x:seated.x-(hip[0]-sitFrame.ax)*size(sitFrame),
       y:seated.y-(hip[1]-sitFrame.ay)*size(sitFrame)}:seated;
     const body=support(s,"owner",d.sit,feet,supportSeat);
-    const x=body.x+(filling?(X(a.t.at.x)-body.x)*t:0);
-    const y=body.y+(filling?(Y(a.t.at.y)-body.y)*t:0);
-    const hand=actor(s,"owner",x,y,filling?y:body.z,filling?6:d.owner.dir,s.ownerMove,d.sit?"sit":s.ownerPose==="rise"?"rise":actionPose(s));
+    const x=body.x,y=body.y;
+    const hand=actor(s,"owner",x,y,body.z,d.owner.dir,s.ownerMove,d.sit?"sit":s.ownerPose==="rise"?"rise":actionPose(s));
     const held=[d.book&&c?.verb!=="read_evidence"?"book.open":"",d.letter==="hand"?"SLOT7.W002.linked_01":"",
       d.coat==="hand"?"P05":"",d.umbrella==="worn"?"P10.open":d.umbrella==="hand"?"P10":"",
       d.chalk?"chalk":"",d.hard.place==="carried"?"SLOT7.S6-001.ball":"",
       d.foam.place==="carried"?"SLOT7.S6-001.foam":"",d.heldBox?"OBJ7.S6-001.crate":""];
     layer(y+.75,()=>{
       if(d.leash==="waist"&&c?.verb!=="tether")blit("P26.loop",x+(d.owner.dir>4?5:-5),y-.75*m);
-      let i=0;
-      for(const item of held)if(item){blit(item,hand.x-i*12,hand.y+(item==="P10.open"?0:6));i++;}
+      for(const item of held)if(item){
+        if(ownerTool==="letter"&&item==="SLOT7.W002.linked_01"||ownerTool==="book"&&item.startsWith("book"))continue;
+        const f=frames[item];if(!f)continue;
+        const grip=sourceAnchor(f,"hand");blit(item,hand.x,hand.y,0,1,...grip);
+      }
     });
     // Use one pose clock per participant. Repainting the street copy behind
     // the bout would restart both attack clips on every animation frame.
     if(s.dogHere&&!d.round){
       const {x:dx,y:dy,z:dogZ,age}=support(s,"dog",d.rest,point(X(dogFeet.x),Y(dogFeet.y)),resting);
-      const dogPose=drinking?"drink":a?.t.key==="P22"&&c?.verb==="care"?"idle":d.rest&&age<.49?"lie":d.sleep?"sleep":d.rest?"lie":s.dogPose||(
+      const dogPose=drinking?(c?.sub==="eat"?"eat":"drink"):a?.t.key==="P22"&&c?.verb==="care"?"chin":d.rest&&age<.65?"lie":d.sleep?"sleep":d.rest?"lie":s.dogPose||(
         c?.verb==="tether"?"chin":c?.sub==="drink"||c?.sub==="eat"?"drink":
         c?.verb==="care"&&a?.t.key==="mat"?"paw":d.quietUntil>d.clock||d.waiting?"sit":"");
       const ring=actor(s,"dog",dx,dy,drinking&&a?Y(a.t.y)+.15:dogZ,d.dog.dir,s.dogMove,dogPose);
-      hits.push({x:dx,y:dy,r:16,h:23,id:"P22"});
       if(d.leash==="clipped"){
         const bends=[hand,...s.leash.slice(1,-1).map(p=>point(X(p.x),Y(p.y)-6)),ring];
         layer(Math.max(y,dy)+1,()=>{
@@ -325,12 +385,12 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     }
     if(d.scene==="W005"){
       if(!d.round&&d.retreatUntil<=d.clock)actor(s,"cat",X(d.cat.x),Y(d.cat.y),Y(d.cat.y),d.cat.dir,s.catMove,"");
-      for(const p of d.waste)blit(p.solid?"fx.waste":"fx.puddle",X(p.x),Y(p.y));
+      d.waste.forEach((p,i)=>item(p.solid?"fx.waste":"fx.puddle",X(p.x),Y(p.y),"waste."+i));
     }
     if(d.scene==="S6-001")for(const b of [d.hard,d.foam])if(b.place==="ground"){
       const x=X(b.x),y=Y(b.y);
       shadow(x,y,8);
-      layer(y+(b.z>1.2?60:0),()=>blit("SLOT7.S6-001."+(b===d.foam?"foam":"ball"),x,y-b.z*m,b.spin));
+      layer(y+(b.z>1.2?60:0),()=>item("SLOT7.S6-001."+(b===d.foam?"foam":"ball"),x,y-b.z*m,undefined,b.spin));
     }
     const focus=s.focus;
     if(focus&&!s.action&&!s.route.length){
@@ -346,7 +406,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
       for(let i=0;i<60;i++)rect((i*47)%W,(i*133+s.now*110)%H,1,3,"#ffefd766");
     }
     const h=hour(d);
-    if(h>=19||h<6)rect(0,0,W,H,d.scene==="W001"&&d.lamp?"#46275842":"#22265380");
+    if(h>=19||h<6)rect(0,0,W,H,d.scene==="W001"?(d.lamp?"#20234012":"#16233b48"):"#22265380");
     if(d.round){
       stack=[];rect(0,0,W,H,"#33253cce");
       const arena=images.get(art.scenes?.contest?.[0]?.file??"scene-contest.png");
@@ -361,12 +421,23 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal){
     }
 
   }
-  return {draw:paint,hit:(px:number,py:number)=>{
+  const pixel=document.createElement("canvas");pixel.width=pixel.height=1;
+  const pixelContext=pixel.getContext("2d",{willReadFrequently:true})!;
+  return {draw:paint,get error(){return assetError;},hit:(px:number,py:number)=>{
     const bounds=buffer.getBoundingClientRect();
     const x=((px-bounds.left)*W/bounds.width-viewX)/viewZoom;
     const y=((py-bounds.top)*H/bounds.height-viewY)/viewZoom;
-    const hit=hits.filter(h=>Math.abs(x-h.x)<h.r&&y<=h.y+4&&y>h.y-h.h)
-      .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+    const hit=hits.filter(h=>{
+      const f=h.frame&&frames[h.frame];if(!f)return Math.abs(x-h.x)<h.r&&y<=h.y+4&&y>h.y-h.h;
+      const k=size(f)*(h.zoom??1),angle=-(h.angle??0),dx=x-h.x,dy=y-h.y;
+      const u=(dx*Math.cos(angle)-dy*Math.sin(angle))/k+f.ax;
+      const v=(dx*Math.sin(angle)+dy*Math.cos(angle))/k+f.ay;
+      if(u<0||v<0||u>=f.w||v>=f.h)return false;
+      const img=images.get(f.file);if(!img)return false;
+      pixelContext.clearRect(0,0,1,1);
+      pixelContext.drawImage(img,f.x+Math.floor(u),f.y+Math.floor(v),1,1,0,0,1,1);
+      return pixelContext.getImageData(0,0,1,1).data[3]>40;
+    }).sort((a,b)=>(b.opacity??1)-(a.opacity??1)||b.y-a.y||Math.abs(a.x-x)-Math.abs(b.x-x))[0];
     return hit?.id??point((x-ox)/m,(oy-y)/n);
-  },dispose:()=>{buffer.remove();buffer.width=buffer.height=0;images.clear();}};
+  },dispose:()=>{buffer.remove();buffer.width=buffer.height=0;images.clear();requests.clear();}};
 }

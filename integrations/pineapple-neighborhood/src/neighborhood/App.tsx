@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { blocked, inspect, shortcut } from "./actions";
 import { names, type Scene } from "./catalog";
-import { day, hour, rain } from "./state";
+import { day, facing, hour, rain } from "./state";
+import { landmark } from "./map";
 import { roundHint } from "./contest";
 import { StreetSession } from "./session";
 import "../app/world.css";
@@ -26,14 +27,17 @@ export default function StreetApp(){
   const fight=!!d.round,busy=s.mode!=="walk";
   const choices=session.options,action=choices[0];
   const step=focus?shortcut(d,focus):undefined;
-  const reason=!step&&focus&&action&&!busy?blocked(d,focus,action):"";
+  const trap=!!s.rollingAtFeet;
+  const reason=!trap&&!step&&focus&&action&&!busy?blocked(d,focus,action):"";
   const places=session.places,visit=places.find(t=>t.id===s.destination);
+  const guide=!busy&&!modal&&!s.invite?landmark(d,places):undefined;
+  const arrow=guide&&["↑","↗","→","↘","↓","↙","←","↖"][facing(guide.at.x-d.owner.x,guide.at.y-d.owner.y)];
   const hover=session.hover,pointed=hover&&places.find(t=>t.id===hover.id);
   const title=names[d.scene];
   const location=title+(d.scene==="S6-001"?" · "+area[d.area]:"");
   const message=session.away?"已暂停，回到窗口继续":session.warning||s.message;
   const label=s.mode==="walking"?"走近中":s.mode==="acting"?s.action?.c.text??"等菠萝方便":s.mode==="meeting"?"等菠萝过来":
-    step?.text??action?.text??"招呼菠萝";
+    trap?"鞋底停球":step?.text??action?.text??"招呼菠萝";
   const prompt=visit?.title||s.action?.t.title||focus?.title||"自由散步";
   const hint=reason||(busy?s.canCancel?"接触前可以取消":"正在收手":
     focus?inspect(d,focus):d.area==="hard"?"J 轻传 · 按住 K 射门":d.leash==="clipped"?"按住 Shift 收近菠萝":"点地面走动，右键选动作");
@@ -41,8 +45,9 @@ export default function StreetApp(){
       <kbd>{code.replace("Key","")}</kbd>{text}</button>;
   return <main className="world block-world" lang="zh-CN"
     data-scene={d.scene} data-area={d.area} data-ready={ready} data-paused={!session.active}
-    data-mode={panel?"menu":s.mode} data-action={step?.go?"go":step?.key??(step?.take?"pick_place":action?.verb??"call")}
+    data-mode={panel?"menu":s.mode} data-action={trap?"stop":step?.go?"go":step?.key??(step?.take?"pick_place":action?.verb??"call")}
     data-target={focus?.id??""} data-variant={action?.sub??""} data-contact={s.action?.committed??false}
+    data-reach={s.action?.blend??0} data-asleep={d.sleep} data-rest={d.rest} data-seated={!!d.sit}
     data-owner-x={d.owner.x} data-owner-y={d.owner.y} data-dog-x={d.dog.x} data-dog-y={d.dog.y}
     data-zoom={s.zoom} data-leash={d.leash} data-reel={s.reel} data-clock={d.clock} data-last={d.last}
     data-serial={d.serial} data-invite={s.invite} data-deposits={d.waste.length} data-window-open={!!d.window}>
@@ -52,10 +57,14 @@ export default function StreetApp(){
         <div className="world-badge"><span>{fight?"草边切磋":location}</span>
           <small>{pad(hour(d))}∶{pad(hour(d)*60%60)} {rain(d)?"雨":"晴"}</small></div>
         <nav aria-label="小世界菜单">
-          {!fight&&<button onClick={()=>session.open("map")} aria-label="地点"><kbd>M</kbd>地点</button>}
+          {!fight&&<button onClick={()=>session.open("map")} disabled={busy&&s.mode!=="walking"} aria-label="地点"><kbd>M</kbd>地点</button>}
           <button onClick={()=>void session.chat()} aria-label="打开对话">对话</button>
           <button onClick={()=>session.open("pause")} aria-label="暂停">暂停</button>
         </nav>
+        {guide&&guide.id!==focus?.id&&!message&&<button className="waypoint" onClick={()=>session.choose(guide.id)}
+          title="沿路走过去" data-guide={guide.id}>
+          <b aria-hidden="true">{arrow}</b>{guide.exit?names[guide.exit as Scene]:guide.title}
+        </button>}
         {!modal&&pointed&&hover&&<span className="item-tip"
           style={{left:hover.x,top:hover.y}}>
           {pointed.exit?"去"+names[pointed.exit as Scene]:pointed.title}

@@ -76,8 +76,10 @@ async function open(classic = true) {
   await world.locator(".world-screen").focus();
   return world;
 }
-async function capture(world, name) {
-  await world.screenshot({ path: "captures/world-" + name + ".png" });
+async function capture(world, name, picture) {
+  const path = "captures/world-" + name + ".png";
+  if (picture) writeFileSync(path, Buffer.from(picture.split(",")[1], "base64"));
+  else await world.screenshot({ path });
 }
 async function close(world, native = false) {
   if (native) {

@@ -1,10 +1,10 @@
 import { distance, lerp, pathLength, point, type Floor, type Point } from "../world/paths";
 import { blocked, choices, shortcut, transact, type Choice } from "./actions";
-import { courtStep, inSweep, kick, moving, swing } from "./court";
+import { courtStep, inSweep, moving, swing } from "./court";
 import { inviteValid, roundKey, roundStep, startRound } from "./contest";
 import { navigation, near, nest, sameDog, stand, targets, type Target } from "./map";
-import { contactOffset } from "./presentation";
-import { bedtime, facing, load, night, rain, valid, vector, type State } from "./state";
+import { contactOffset, propContactOffset } from "./presentation";
+import { bedtime, facing, load, night, rain, valid, type State } from "./state";
 
 const DT=1/60;
 const moves=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"];
@@ -17,19 +17,28 @@ export type Action={t:Target;c:Choice;frame:number;contact:number;end:number;com
   blend:number;cancelled?:boolean;align?:Point;shift?:Point;crossing?:Crossing};
 const ease=(t:number)=>t*t*(3-2*t);
 const pos=(p:Point)=>point(p.x,p.y);
+// Sort by the shortest safe adjustment. At a threshold the owner must
+// give way along the depth axis so all four paws remain inside the room.
+const steps=[0,.15,.3,.44,.57].flatMap(x=>[0,.12,-.12,.26,-.26,.43,-.43,.54,-.54]
+  .map(y=>point(x,y))).filter(p=>Math.hypot(p.x,p.y)<=.58)
+  .sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));
 function advance(a:Point,b:Point,step:number){
-  const f=Math.min(1,step/Math.max(.0001,distance(a,b)));
+  const remaining=distance(a,b);
+  if(remaining<=step)return pos(b);
+  const f=step/remaining;
   return point(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f);
 }
 function walk(p:Body,q:Point){
-  if(distance(p,q)<.0001)return false;
+  if(distance(p,q)<.0001){p.x=q.x;p.y=q.y;return false;}
   p.dir=facing(q.x-p.x,q.y-p.y);p.x=q.x;p.y=q.y;
   return true;
 }
 function route(f:Floor,a:Point,b:Point,speed:number) {
   const path=f.route(a,b);
   if(!path.length)return pos(a);
-  const next=path.slice(1).find(p=>distance(p,a)>.005)??b;
+  // Even a nearly reached corner matters. Skipping a few millimetres can
+  // cut a bevel, put a paw inside a solid prop and invalidate the next save.
+  const next=path.slice(1).find(p=>p.x!==a.x||p.y!==a.y)??b;
   return advance(a,next,speed*DT);
 }
 export class Simulation {
@@ -91,6 +100,10 @@ export class Simulation {
   get mode(){return this.d.round?"fight":this.action||this.toilet?"acting":this.route.length?"walking":this.dogWait?"meeting":"walk";}
   get canCancel(){return !!(this.route.length||this.dogWait||this.toilet||this.action&&!this.action.committed);}
   get reel(){return this.keys.has("ShiftLeft")||this.keys.has("ShiftRight");}
+  get rollingAtFeet(){
+    const d=this.d,b=d.area==="hard"?d.hard:d.area==="soft"?d.foam:undefined;
+    return b&&moving(b)&&b.z<.36&&distance(b,d.owner)<.86?b:undefined;
+  }
   get invite(){return !this.action&&!this.pending&&!this.route.length&&inviteValid(this.d);}
   get dogHere(){return sameDog(this.d)||this.d.waiting&&this.d.area==="street";}
   get now(){return this.scroll;}
@@ -163,12 +176,10 @@ export class Simulation {
   }
   primary(){
     if(this.mode!=="walk")return;
-    if(this.d.area==="hard"||this.d.area==="soft"){
-      const b=this.d.area==="soft"?this.d.foam:this.d.hard;
-      if(moving(b)&&distance(b,this.d.owner)<.86){
-        b.vx=b.vy=b.vz=b.z=0;
-        this.d.serial++;this.say("鞋底停球");return;
-      }
+    const b=this.rollingAtFeet;
+    if(b){
+      b.vx=b.vy=b.vz=b.z=0;
+      this.d.serial++;this.say("鞋底停球");return;
     }
     const t=this.focus;
     if(t){
@@ -180,16 +191,27 @@ export class Simulation {
     }
     else this.call();
   }
+  private bowlApproach(t:Target,c:Choice){
+    if(t.key!=="bowl"||c.sub!=="drink"&&c.sub!=="eat")return;
+    // If the nest was pushed up against the water dish, use the open side
+    // instead. The tongue and nose use different crops and contact points.
+    const water=c.sub==="drink";
+    for(const heading of water?["E","W"]:["W","E"]){
+      const offset=propContactOffset("dog",c.sub,heading,t.id,water?"water":"food",this.d);
+      if(!offset)continue;
+      const goal=point(t.x+offset.x,t.y+offset.y);
+      if(this.floor.contains(goal))return {goal,dir:heading==="E"?2:6};
+    }
+  }
   issue(id:string,c:Choice) {
     if(this.busy)return;
     const t=targets(this.d).find(o=>o.id===id);
     if(!t||!near(this.floor,this.d,t))return this.say("先走到同一侧");
     const reason=blocked(this.d,t,c);
     if(reason)return this.say(reason);
-    if(c.sub==="eat"&&t.key==="bowl"){
-      // The food side is on the right. Give the spotted ear and hind feet
-      // room there by taking one more step before calling the dog in.
-      const watch=point(t.x+1.12,t.at.y);
+    if(this.bowlApproach(t,c)?.dir===6){
+      // The dog needs the right side. Step back before calling it in.
+      const watch=point(t.x+1.7,t.at.y);
       if(this.floor.contains(watch)&&distance(watch,this.d.owner)>.04){
         this.stroll(watch);this.pending={id,c};this.destination=id;return;
       }
@@ -217,6 +239,9 @@ export class Simulation {
     const d=this.d;
     this.pending=undefined;
     if(t.key==="P22"&&c.verb==="recall")return this.call();
+    if(d.sit&&c.verb!=="inspect"&&!(c.verb==="sit_rest"&&t.id===d.sit)){
+      this.rise();this.destination=t.id;this.route=[pos(d.owner)];this.pending={id:t.id,c};return;
+    }
     const clip=c.verb==="tether"&&d.leash!=="hook";
     const wipe=t.key==="mat"&&c.verb==="care";
     const pet=t.key==="P22"&&c.verb==="care";
@@ -227,9 +252,10 @@ export class Simulation {
     if(sameDog(d)&&!d.sleep){
       let goal:Point|undefined;
       if(food){
-        goal=point(t.x+(c.sub==="drink"?-.61:.61),t.y+.08);
-        if(!this.floor.contains(goal))return this.say("碗边太挤，先挪开窝");
-        d.dog.dir=c.sub==="drink"?2:6;
+        const at=this.bowlApproach(t,c);
+        if(!at)return this.say("碗边太挤，先挪开窝");
+        goal=at.goal;
+        d.dog.dir=at.dir;
       }else if(wipe)goal=point(t.x,t.y);
       else if(rest&&d.rest!==t.key||approach&&d.leash!=="clipped"){
         const side=point(t.at.x+.54,t.at.y+.12);
@@ -254,13 +280,30 @@ export class Simulation {
       if(d.area!==next.area)crossing={owner:pos(d.owner),dog:pos(d.dog),ownerEnd:pos(next.owner),dogEnd:pos(next.dog)};
     }catch(error){this.feedback(error);return;}
     let align:Point|undefined,shift:Point|undefined;
+    if(c.verb==="cleanup"&&t.index!==undefined){
+      const right=d.owner.x<=t.x;
+      const id=d.waste[t.index]?.solid?"fx.waste":"fx.puddle";
+      const offset=propContactOffset("owner","cleanup",right?"E":"W",id,"opening",d);
+      if(!offset)return this.say("找不到短铲的落点");
+      shift=point(t.x+offset.x,t.y+offset.y);
+      if(!this.floor.visible(d.owner,shift)||!this.floor.visible(shift,t))return this.say("短铲伸不过去，请从另一侧靠近");
+      d.owner.dir=right?2:6;
+    }
+    if(t.key==="bowl"&&["one","four","add"].includes(c.sub)){
+      const water=c.sub!=="add";
+      const offset=propContactOffset("owner",water?"pour":"feed","W",t.id,water?"water":"food",d);
+      if(!offset)return this.say("请先让出碗前的位置");
+      shift=point(t.x+offset.x,t.y+offset.y);
+      if(!this.floor.visible(d.owner,shift))return this.say("碗边太挤，请先腾出位置");
+      d.owner.dir=6;
+    }
     if(clip||wipe||pet){
       const first=wipe||d.dog.x>=d.owner.x?1:-1;
       // The approach is measured in floor metres, independent of the camera.
       // Both can yield a half-step in the narrow bay by the waiting bench.
-      approach: for(const step of [0,.15,.3,.44,.57])for(const side of [first,-first]){
-        const feet=point(d.owner.x-side*step,d.owner.y);
-        const offset=contactOffset(wipe?"wipe":pet?"pet":d.leash==="clipped"?"release":"clip",side===1?1:-1);
+      approach: for(const step of steps)for(const side of [first,-first]){
+        const feet=point(d.owner.x-side*step.x,d.owner.y+step.y);
+        const offset=contactOffset(wipe?"wipe":pet?"pet":d.leash==="clipped"?"release":"clip",side===1?1:-1,d);
         const goal=point(feet.x+offset.x,feet.y+offset.y);
         if(this.floor.visible(d.owner,feet)&&this.floor.visible(d.dog,goal)&&this.floor.visible(feet,goal)){
           align=goal;shift=feet;d.owner.dir=side>0?2:6;d.dog.dir=side>0?6:2;break approach;
@@ -275,12 +318,18 @@ export class Simulation {
     if(crossing){
       d.owner.dir=crossing.ownerEnd.y>d.owner.y?0:4;
       if(sameDog(d))d.dog.dir=d.owner.dir;
-    }else if(!align&&distance(d.owner,t)>.05&&!t.held)d.owner.dir=facing(t.x-d.owner.x,t.y-d.owner.y);
+    }else if(!shift&&distance(d.owner,t)>.05&&!t.held&&c.power===undefined)d.owner.dir=facing(t.x-d.owner.x,t.y-d.owner.y);
     this.message="";
   }
   private contact(a:Action){
-    const t=targets(this.d).find(t=>t.id===a.t.id);
-    if(!t||!near(this.floor,this.d,t)){this.say("接触中断，原物仍在原位");return;}
+    const chalk=a.t.held&&a.t.key==="chalk"&&a.c.sub==="mark"&&this.d.chalk;
+    const t=chalk?a.t:targets(this.d).find(t=>t.id===a.t.id);
+    // The west-facing shovel extends beyond the ordinary hand radius.
+    // Check the exact tool contact and the original spot, never a wider area.
+    const reachable=t&&(a.c.verb==="cleanup"?
+      a.shift&&distance(t,a.t)<.001&&distance(a.shift,this.d.owner)<.001&&this.floor.visible(a.shift,t):
+      near(this.floor,this.d,t));
+    if(!t||!reachable){this.say("接触中断，原物仍在原位");return;}
     try{
       const {d,message}=transact(this.d,t,a.c);
       const changed=d.scene!==this.d.scene||d.area!==this.d.area;
@@ -289,7 +338,7 @@ export class Simulation {
       if(!changed&&this.d.sit&&!d.sit)this.rise();
       this.d=d;this.refreshFloor();a.committed=true;
       if(changed){
-        this.clear();this.selection=a.crossing?t.id:"";this.freeGoal=undefined;this.recallUntil=0;
+        this.keys.clear();this.charge=0;this.selection=a.crossing?t.id:"";this.freeGoal=undefined;this.recallUntil=0;
       }
       this.say(message);
     }catch(error){this.feedback(error);}
@@ -302,7 +351,7 @@ export class Simulation {
     if(this.busy)return;
     if(d.sleep&&distance(d.owner,d.dog)>1.7)return this.say("菠萝在睡，靠近后再轻唤");
     if(d.sleep)d.wakeUntil=d.clock+300;
-    this.wake();d.chase=0;d.invitation=0;d.contact=0;
+    this.wake();if(d.chase>0)d.chase=0;d.invitation=0;d.contact=0;
     d.quietUntil=quiet?d.clock+12:0;
     this.recallUntil=this.scroll+(quiet?0:6);
     this.dogGoal=this.freeGoal=undefined;
@@ -311,14 +360,15 @@ export class Simulation {
     this.say(quiet?"安静坐一会儿":"菠萝，过来！");
   }
   private fire(lob:boolean) {
-    if(this.busy||!["hard","soft"].includes(this.d.area))return;
-    try{
-      const d=this.d,aim=vector(d.owner.dir);
-      this.say(kick(d,aim,lob?4+Math.min(6,this.charge*6):4,lob&&this.charge>.55));
-      this.ownerPose=d.area==="soft"?"crouch":"kick";this.ownerUntil=this.scroll+.5;
-      d.serial++;
-    }catch(error){this.feedback(error);}
+    const d=this.d,charge=this.charge;
     this.charge=0;
+    if(this.mode!=="walk"||!["hard","soft"].includes(d.area))return;
+    const t=targets(d).find(o=>o.key===(d.area==="soft"?"foam":"ball"));
+    if(!t||!near(this.floor,d,t))return this.say("先拿球或走到球旁");
+    const sub=!lob||d.area==="soft"?"pass":charge>.55?"lob":"drive";
+    const c=choices(d,t).find(c=>c.sub===sub)!;
+    // Button shots and J/K share one cancellable wind-up and one contact.
+    this.issue(t.id,{...c,power:lob?4+Math.min(6,charge*6):4});
   }
   down(code:string){
     if(this.keys.has(code))return;
@@ -349,8 +399,10 @@ export class Simulation {
       this.toilet=1.35;this.dogPose=d.toilet>.5?"poop":"pee";this.dogUntil=this.scroll+1.35;
     }
     if(code==="KeyC"&&d.chalk&&d.area==="hard"){
-      d.mark=true;d.markX=d.owner.x;d.markY=d.owner.y;d.serial++;
-      this.say("落点已标记");
+      // A borrowed chalk stick marks the ground at the owner's feet.
+      const slot=targets(d).find(t=>t.key==="chalk")!;
+      const stick={...slot,...pos(d.owner),at:pos(d.owner),title:"手中粉笔",held:true};
+      this.begin(stick,choices(d,stick).find(c=>c.sub==="mark")!);
     }
     if(code==="KeyJ")this.fire(false);
     if(code==="KeyK")this.charge=.001;
@@ -373,7 +425,7 @@ export class Simulation {
           this.selection=this.destination;this.destination="";
           const pending=this.pending;this.pending=undefined;
           const t=targets(d).find(o=>o.id===this.selection);
-          if(t&&!near(f,d,t)){
+          if(t&&!near(f,d,t)&&!(pending&&t.key==="P22")){
             // A loose ball or a walking cat can move during the approach.
             this.go(t.id,pending?.c);
           }else if(pending&&t)this.begin(t,pending.c);
@@ -543,6 +595,7 @@ export class Simulation {
       if(!this.toilet){
         d.waste.push({...pos(d.dog),solid:d.toilet>.5});d.toilet=0;d.serial++;
         this.selection="waste."+(d.waste.length-1);
+        if(d.bags&&!moves.some(k=>this.keys.has(k)))this.go(this.selection);
         this.say("用短铲清理，记得封好袋口");
       }
     }else if(this.action){
@@ -557,12 +610,17 @@ export class Simulation {
         this.ownerMove=true;
         this.dogMove=sameDog(d);
       }
-      if(a.align&&a.frame<14){
+      if((a.shift||a.align)&&a.frame<14){
         // Close the last step during the crouch; the feet stay planted
         // through the contact and when returning to the idle pose.
-        if(a.shift)d.owner.x+=(a.shift.x-d.owner.x)/(14-a.frame);
-        d.dog.x+=(a.align.x-d.dog.x)/(14-a.frame);
-        d.dog.y+=(a.align.y-d.dog.y)/(14-a.frame);
+        if(a.shift){
+          d.owner.x+=(a.shift.x-d.owner.x)/(14-a.frame);
+          d.owner.y+=(a.shift.y-d.owner.y)/(14-a.frame);
+        }
+        if(a.align){
+          d.dog.x+=(a.align.x-d.dog.x)/(14-a.frame);
+          d.dog.y+=(a.align.y-d.dog.y)/(14-a.frame);
+        }
       }
       a.frame++;
       a.blend=ease(Math.min(1,a.frame/(a.contact-4),(a.end-a.frame)/(a.end-a.contact-4)));
@@ -578,8 +636,13 @@ export class Simulation {
     }
     this.refreshFloor();
   }
-  tick(seconds:number) {
+  tick(seconds:number,presentContact=false) {
     this.elapsed+=Math.min(.25,Math.max(0,seconds));
-    while(this.elapsed>=DT-1e-9){this.elapsed-=DT;this.step();}
+    while(this.elapsed>=DT-1e-9){
+      this.elapsed-=DT;this.step();
+      // A late display frame must still paint the precise action contact.
+      // Keep all remaining fixed steps for the following paint.
+      if(presentContact&&this.action?.committed&&this.action.frame===this.action.contact)break;
+    }
   }
 }

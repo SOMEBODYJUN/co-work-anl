@@ -31,6 +31,7 @@ export class StreetSession {
   private saved=0;
   private rendered=0;
   private lastBark=0;
+  private lastAssetError="";
   private zoom(step:number){
     if(!this.active)return;
     const min=this.sim.d.scene==="W001"?1:.75;
@@ -80,7 +81,7 @@ export class StreetSession {
       if(this.signal.aborted)return;
       this.sim=new Simulation(saved);
       this.saved=this.sim.d.clock;
-      const view=await createStreetView(host,this.signal);
+      const view=await createStreetView(host,this.signal,this.sim.d);
       if(!view)return;
       if(this.signal.aborted){view.dispose();return;}
       this.view=view;view.draw(this.sim);
@@ -152,9 +153,13 @@ export class StreetSession {
     if(!this.active)return;
     try{
       const sim=this.sim,serial=sim.d.serial,barks=this.lastBark;
-      sim.tick(this.previous?(now-this.previous)/1000:0);
+      sim.tick(this.previous?(now-this.previous)/1000:0,true);
       this.previous=now;
       this.view?.draw(sim);
+      if(this.view?.error&&this.view.error!==this.lastAssetError){
+        this.lastAssetError=this.view.error;
+        sim.say("有件衣物没能载入，重新打开小世界可再试",5);
+      }
       if(sim.mode!=="walk")this.hover=undefined;
       if(this.requested&&sim.mode==="walk"){
         if(sim.focus?.id===this.requested){
@@ -176,6 +181,7 @@ export class StreetSession {
   };
   open(panel:Panel){
     if(this.status!=="ready")return;
+    if(panel==="map"&&!["walk","walking"].includes(this.sim.mode))return;
     if(panel==="actions"&&(!this.options.length||this.sim.mode!=="walk")){
       this.sim.say("先点选一件物品");return;
     }

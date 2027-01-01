@@ -8,16 +8,32 @@ const assert=require('node:assert/strict')
 const {PNG}=require('pngjs')
 const runtime=path.resolve(__dirname,'../../../../integrations/pineapple-neighborhood/assets')
 const target=process.argv.includes('--runtime')?runtime:path.join(__dirname,'generated')
-const frames={},clips={},sheets={},contacts={}
+const frames={},clips={},sheets={},contacts={},origins={}
 fs.mkdirSync(target,{recursive:true})
+function writeAtomic(file,data){
+  const partial=file+'.'+process.pid+'.tmp'
+  try{
+    fs.writeFileSync(partial,data)
+    fs.renameSync(partial,file)
+  }finally{
+    if(fs.existsSync(partial))fs.unlinkSync(partial)
+  }
+}
 function load(name,cols=4,rows=4){
   const {cells,png,source,sourceSha256,alphaAudit}=sheet(name,cols,rows)
   const file=cells[0].file
   const bytes=PNG.sync.write(png)
-  fs.writeFileSync(path.join(target,file),bytes)
+  writeAtomic(path.join(target,file),bytes)
   sheets[file]={width:png.width,height:png.height,sha256:hash(bytes),source,sourceSha256,alphaAudit,count:0}
   return (n,id,dir,scale,joints)=>{
+    // A separate model edit fixes the near ear in the north-west view.
+    // On that sheet the stride, passing and idle rows share a single heading.
+    if(dir==='NW'&&nwSource[name]!==undefined){
+      assert(n>=9&&n<=12)
+      return northwest(n-8+nwSource[name]*4,id,dir,scale,joints)
+    }
     const c=cells[n-1]
+    origins[id]=n
     assert(c&&!frames[id],id)
     const ax=Math.round(c.w/2),ay=c.h
     frames[id]={...c,dir,ax,ay,worldScale:+scale.toFixed(9),...joints}
@@ -57,6 +73,8 @@ function dog(dir,ax,by,rx,ry,hx,hy,nx,ny,px,py,extra={}){
 function person(ax,hx,hy,bx,by,tx,ty,extra={}){
   return {ax,hand:[hx,hy],body:[bx,by],head:[tx,ty],...extra}
 }
+const nwSource={'dog-diag':0,'dog-diag-step':1,'dog-idle-diag':2}
+const northwest=load('dog-nw')
 const dogWalk={
   S:[[62,132,62,108,59,3,61,55,77,225],[59,132,59,108,59,3,60,55,51,225],[60,132,61,108,60,3,61,55,52,225],[59,132,59,108,59,3,61,55,71,225]],
   E:[[122,100,194,96,194,2,249,36,160,197],[122,100,197,96,198,2,259,36,215,195],[122,100,192,96,191,2,254,36,149,197],[122,100,200,96,199,2,257,36,220,194]],
@@ -87,7 +105,7 @@ for(const [kind,dirs] of [['card',cardinal],['diag',diagonal]]){
   }
 }
 function emit(){
-  fs.writeFileSync(path.join(__dirname,'manifest.json'),JSON.stringify({frames,clips,sheets,contacts},null,2)+'\n')
+  writeAtomic(path.join(__dirname,'manifest.json'),JSON.stringify({frames,clips,sheets,contacts},null,2)+'\n')
   console.log(Object.keys(frames).length+' poses / '+Object.keys(clips).length+' clips / '+Object.keys(sheets).length+' sources.')
 }
 // [foot centre x, rib y, ring x/y, crown x/y, nose x/y, active paw x/y].
@@ -143,19 +161,22 @@ for(const d of ['E','W']){
   act('wake',[nap,head,down,lift,bow,id],[155,215,220,178,300,100])
   act('stretch',[head,lift,bow,id],[114,164,412,135])
   act('stand',[sit,bend,id],[120,132,181])
-  act('sniff',[id,look,sniff,lap,sniff],[72,105,196,132,296],false,2,'nose')
-  act('drink',[sniff,lap,sip,lap,sip,lap],[110,115,118,136,125,160],true,1,'tongue')
-  act('eat',[look,sniff,lap,sniff,lap,sniff],[135,134,143,110,114,151],true,1,'nose')
-  act('bark',[look,up,bark,up,look],[65,72,165,93,120],false,2,'nose')
-  act('paw',[id,look,raise,reach],[70,97,147,620],false,3,'paw')
-  act('shake',[look,raise,reach,raise,reach],[100,120,186,125,208],false,2,'paw')
+  act('sniff',[id,look,sniff,lap,sniff,look,id],[72,105,196,132,296,128,107],false,2,'nose')
+  act('drink',[id,look,sniff,lap,sip,lap,sip,lap,sniff,look,id],[91,113,110,115,118,136,125,160,119,113,93],false,3,'tongue')
+  act('eat',[id,look,sniff,lap,sniff,lap,sniff,look,id],[94,135,134,143,110,114,151,126,117],false,2,'nose')
+  act('bark',[id,look,up,bark,up,look,id],[75,65,72,165,93,120,108],false,3,'nose')
+  act('paw',[id,look,raise,reach,raise,look,id],[103,133,154,596,143,121,98],false,3,'paw')
+  act('shake',[id,look,raise,reach,raise,reach,raise,look,id],[103,133,154,186,125,208,130,115,107],false,3,'paw')
   act('pee',[id,look,pee,look,id],[120,117,696,125,142],false,2,'body')
   act('poop',[id,sniff,squat,look,id],[110,160,780,130,140],false,2,'body')
-  act('chin',[id,look,up,close,up],[65,105,200,197,290],false,2,'ring')
+  act('chin',[id,look,up,close,up,look,id],[180,210,194,176,155,181,198],false,2,'ring')
   act('run',[leap,fly,land,tuck],[84,78,74,66],true)
-  act('attack',[pounce,leap,fly,land,look],[151,90,115,89,148],false,2,'nose')
-  act('dodge',[look,tuck,leap,land,id],[85,110,85,120,133],false,2,'body')
+  act('attack',[id,pounce,leap,fly,land,look,id],[90,151,90,115,89,148,125],false,3,'nose')
+  act('dodge',[id,look,tuck,leap,land,id],[85,85,110,85,120,133],false,3,'body')
 }
 require('./steps.cjs')({load,clip,person,dog,dogWalk,cardinal,diagonal})
 require('./household.cjs')({load,action,person})
+require('./visitors.cjs')({load,cardinal,diagonal,walk,action,person,frames,sheets,clip})
+require('./idle.cjs')({load,cardinal,diagonal,dog,clip})
+require('./costumes.cjs')({load,target,frames,origins})
 emit()

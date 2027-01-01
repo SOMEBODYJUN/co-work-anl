@@ -19,6 +19,7 @@ module.exports=({load,action,person})=>{
     [134,50,170,128,114,65,10,{otherHand:[24,165],palm:[41,180]}],
     [151,46,147,139,116,100,7,{toolTip:[13,192],otherHand:[119,155],tool:'P14'}]
   ]
+  const sitting=require('./sitting.cjs')({load,person})
   const liveJ=[
     [63,172,101,80,114,108,9,{palm:[181,100]}],
     [69,132,44,69,113,55,9,{palm:[138,36]}],
@@ -29,9 +30,7 @@ module.exports=({load,action,person})=>{
     [50,41,124,89,119,119,10,{otherHand:[24,122]}],
     [114,63,96,110,117,119,7,{toe:[8,111]}],
     [105,20,106,103,125,103,9,{palm:[10,105]}],
-    [60,103,144,60,122,58,7,{seat:[60,162]}],
-    [59,83,149,59,122,58,7,{seat:[59,161]}],
-    [60,94,143,60,123,59,8,{seat:[60,161],tool:'book',toolTip:[60,118]}],
+    null,null,null, // Seat, rise and book share a dedicated wardrobe sheet.
     [65,75,132,63,129,62,8,{tool:'letter',toolTip:[117,115]}],
     [58,111,116,58,125,59,9,{tool:'letter',toolTip:[155,99]}],
     [60,48,133,62,131,71,8,{tool:'letter',toolTip:[6,116]}],
@@ -55,8 +54,8 @@ module.exports=({load,action,person})=>{
   ]
   const side=i=>i%8<4?'E':'W'
   const low=lowJ.map((j,i)=>kneel(i+1,'owner.contact.'+(i+1),side(i),1.75/267,person(...j)))
-  const live=liveJ.map((j,i)=>life(i+1,'owner.pose.'+(i+1),i<8?side(i):i<12?'S':i<14?'E':'W',
-    1.75/(i>=9&&i<=11?265:224),person(...j)))
+  const live=liveJ.map((j,i)=>j===null?sitting[i-9]:life(i+1,'owner.pose.'+(i+1),i<8?side(i):i<12?'S':i<14?'E':'W',
+    1.75/224,person(...j)))
   const serve=serveJ.map((j,i)=>pour(i+1,'owner.serve.'+(i+1),side(i),1.75/267,
     person(...j,{tool:i<8?'P35':'P29',toolTip:tips[i]})))
   for(const dir of ['E','W']){
@@ -68,28 +67,31 @@ module.exports=({load,action,person})=>{
     const [closed,opened,level,tilt]=serve.slice(k,k+4)
     const [food,bag,tip,empty]=serve.slice(k+8,k+12)
     const act=(name,...args)=>action('owner.'+name,dir,...args)
-    act('reach',[rest,'owner.'+dir+'.2',reach],[85,108,358],false,2,'palm')
-    act('push',[rest,'owner.'+dir+'.1',push],[105,99,344],false,2,'palm')
-    act('pull',[rest,push,pull],[102,167,291],false,2,'hand')
+    const step='owner.'+dir+'.2'
+    act('reach',[rest,step,reach,step,rest],[95,112,358,112,120],false,2,'palm')
+    act('push',[rest,'owner.'+dir+'.1',push,step,rest],[105,113,344,113,122],false,2,'palm')
+    act('pull',[rest,step,push,pull,step,rest],[102,108,167,291,114,123],false,2,'hand')
     act('crouch',[rest,bend,crouch],[95,127,408])
-    act('lower',[bend,crouch,pad],[130,135,388],false,2,'palm')
+    act('lower',[rest,bend,crouch,pad,crouch,bend,rest],[82,130,135,388,135,118,120],false,3,'palm')
     act('stand',[crouch,bend,rest],[122,143,148])
     act('kick',[rest,'owner.'+dir+'.6',kick,'owner.'+dir+'.1',rest],[102,104,161,108,126],false,2,'toe')
-    act('clip',[bend,crouch,clip],[120,183,443],false,2,'clip',true)
-    act('release',[clip,crouch,bend,rest],[260,142,126,119],false,0,'clip',true)
-    act('pet',[bend,crouch,pet],[99,195,540],false,2,'palm')
-    act('pad',[bend,crouch,pad,crouch],[105,133,404,170],false,2,'palm')
-    act('wipe',[bend,fold,towel,fold,towel],[95,145,260,123,286],false,2,'toolTip',true)
-    act('cleanup',[bend,crouch,pad,scoop],[100,132,147,453],false,3,'toolTip',true)
-    act('pour',[bend,closed,opened,level,tilt],[120,125,142,161,457],false,4,'toolTip',true)
-    act('feed',[bend,food,bag,tip,empty],[115,130,158,171,440],false,4,'toolTip',true)
-    act('letter',[rest,letter,give],[120,188,455],false,2,'toolTip',true)
-    act('receive',[rest,give,letter],[108,300,394],false,1,'toolTip',true)
+    act('clip',[rest,bend,crouch,clip,crouch,bend,rest],[95,131,164,525,153,135,91],false,3,'clip',true)
+    act('release',[rest,bend,crouch,clip,crouch,bend,rest],[105,122,163,475,190,143,96],false,3,'clip',true)
+    act('pet',[rest,bend,crouch,pet,crouch,bend,rest],[95,130,165,529,179,123,99],false,3,'palm')
+    act('pad',[rest,bend,crouch,pad,crouch,bend,rest],[90,105,133,404,170,135,107],false,3,'palm')
+    act('wipe',[rest,bend,fold,towel,fold,towel,fold,bend,rest],[95,123,172,241,116,239,143,121,98],false,3,'toolTip',true)
+    act('cleanup',[rest,bend,crouch,pad,scoop,pad,crouch,bend,rest],[95,100,132,147,453,163,133,114,104],false,4,'toolTip',true)
+    act('pour',[rest,bend,closed,opened,level,tilt,level,opened,closed,bend,rest],
+      [95,120,125,142,161,457,119,105,123,115,108],false,5,'toolTip',true)
+    act('feed',[rest,bend,food,bag,tip,empty,tip,bag,food,bend,rest],
+      [95,115,130,158,171,440,120,147,105,133,98],false,5,'toolTip',true)
+    act('letter',[rest,letter,give,step,rest],[120,188,455,138,106],false,2,'toolTip',true)
+    act('receive',[rest,step,give,letter,rest],[108,200,300,394,124],false,2,'toolTip',true)
   }
   const [reach,lower,sit,book]=live.slice(8,12)
   action('owner.reach','S',['owner.S.0',reach],[122,344],false,1,'palm')
   action('owner.sit','S',['owner.S.0',lower,sit],[115,221,995],false,2,'seat')
-  action('owner.rise','S',[sit,lower,'owner.S.0'],[191,211,138],false,0,'seat')
-  action('owner.read','E',[sit,book],[121,967],false,1,'toolTip',true)
-  action('owner.read','S',[sit,book],[121,967],false,1,'toolTip',true)
+  action('owner.rise','S',[sit,lower,'owner.S.0'],[191,211,138],false,1,'seat')
+  action('owner.read','E',[sit,book,sit],[121,967,191],false,1,'toolTip',true)
+  action('owner.read','S',[sit,book,sit],[121,967,191],false,1,'toolTip',true)
 }

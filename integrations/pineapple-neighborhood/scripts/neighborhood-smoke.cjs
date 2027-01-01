@@ -1,7 +1,7 @@
-/* global console, process, window, Event, localStorage, document, URL, __filename, module, require */
+/* global console, process, window, Event, localStorage, document, URL, __filename, module, require, Buffer */
 // The same inputs drive a disposable Chromium profile and the installed WebView2.
-// Only the initial classic save is seeded. No state injection, simulated clock,
-// teleport, dev menu or direct calls into the running scene.
+// Seed only the initial classic save or a fresh profile at bedtime. No state
+// injection, simulated clock, teleport or direct calls into the running scene.
 const legacyFixture = () => ({
   schemaVersion: 1, scene: "park", windowOpen: true,
   owner: { x: 650, y: 650 }, dog: { x: 600, y: 600 },
@@ -87,8 +87,14 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
   const go = async id => {
     await settle();
     if (await attr("target") === id) return;
-    await press("m");
-    await page.locator('button[data-go="' + id + '"]').click();
+    const guide = page.locator('button[data-guide="' + id + '"]');
+    if (await guide.isVisible()) {
+      await guide.click();
+      report.guides = (report.guides || 0) + 1;
+    } else {
+      await press("m");
+      await page.locator('button[data-go="' + id + '"]').click();
+    }
     await wait('[data-target="' + id + '"][data-mode=walk]', 60000);
   };
   const menu = async (hold = false) => {
@@ -117,8 +123,15 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
       await button.click();
     }
     if (shot) {
-      await page.waitForFunction(() => document.querySelector("main.world")?.dataset.mode === "acting");
-      await capture(page, shot);
+      // Capture the actual published canvas on the contact tick. A trip
+      // through the page screenshot API can return only after recovery.
+      const picture = await page.waitForFunction(() => {
+        const d = document.querySelector("main.world")?.dataset;
+        return d?.mode === "acting" && d.contact === "true"
+          && document.querySelector("canvas").toDataURL("image/png");
+      });
+      await capture(page, shot, await picture.jsonValue());
+      await picture.dispose();
     }
     await committed(serial);
     report.actions.push([id, verb, variant || "", serial + 1]);
@@ -199,6 +212,10 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
       assert.deepEqual(await position(page), frozen, "Input advanced while paused");
       assert.equal(frozen[5], serial);
       assert.equal(await attr("leash"), leash);
+      if (await attr("contact") === "true") {
+        const picture = await page.locator("canvas").evaluate(c => c.toDataURL("image/png"));
+        await capture(page, "W001-clasp", picture);
+      }
       await page.keyboard.press("Escape");
       await wait("[data-paused=false]");
     };
@@ -604,12 +621,16 @@ async function browserSmoke() {
     process.platform === "win32" ? { channel: "msedge" } : {});
   try {
     const key = "pineapple.world.v1";
-    const context = await browser.newContext({viewport: {width:1000, height:680}, storageState: {
+    const profile = initial => browser.newContext({viewport: {width:1000, height:680}, storageState: {
       cookies: [], origins: [{ origin: new URL(url).origin,
-        localStorage: [{ name: key, value: JSON.stringify(legacyFixture()) }] }],
+        localStorage: [{ name: key, value: JSON.stringify(initial) }] }],
     }});
-    const capture = async (page, name) => {
-      if (output) await page.screenshot({ path: join(output, name + ".png") });
+    let context = await profile(legacyFixture());
+    const capture = async (page, name, picture) => {
+      if (!output) return;
+      const path = join(output, name + ".png");
+      if (picture) writeFileSync(path,Buffer.from(picture.split(",")[1],"base64"));
+      else await page.screenshot({ path });
     };
     const open = async () => {
       const page = await context.newPage();
@@ -639,6 +660,47 @@ async function browserSmoke() {
       await page.waitForTimeout(220);
       assert.equal((await position(page))[0], paused[0], "Key retained after blur");
     };
+    if (process.argv.includes("--night")) {
+      // Obtain the real schema from a fresh game. Seed only the clock in a
+      // second, unopened profile, then exercise it entirely with the UI.
+      const day = await open();
+      await day.locator(main).waitFor();
+      const initial = await close(day);
+      await context.close();
+      initial.neighborhood.clock = 8398;
+      context = await profile(initial);
+      const night = await open();
+      await night.locator(main + '[data-rest="nest"][data-asleep=true]').waitFor();
+      await night.waitForTimeout(950);
+      await capture(night,"night-nest");
+      const sofa = 'OBJ7.W001.sofa';
+      const rect = await night.locator("canvas").boundingBox();
+      const x = rect.x + rect.width * .67, y = rect.y + rect.height * .39;
+      await night.mouse.move(x,y);
+      await night.locator(".item-tip",{hasText:"布沙发"}).waitFor();
+      await night.mouse.click(x,y,{button:"right"});
+      await night.locator(main+'[data-mode=menu][data-target="'+sofa+'"]').waitFor();
+      await night.keyboard.press("Escape");
+      await night.locator(main+'[data-paused=false]').waitFor();
+      assert.equal((await position(night))[5],0,"Inspecting the sofa must not sit the owner");
+      await night.mouse.click(x,y);
+      await night.locator(main+'[data-mode=walk][data-seated=true]').waitFor();
+      await capture(night,"night-seated");
+      await night.keyboard.press("x");
+      await night.locator('button[data-do=sit_rest][data-variant=sleep]').click();
+      await night.locator(main+'[data-mode=walk][data-seated=false][data-asleep=false]').waitFor();
+      await night.waitForTimeout(1000);
+      await capture(night,"morning-wake");
+      const saved = await close(night);
+      assert.equal(saved.neighborhood.serial,2);
+      assert.equal(saved.neighborhood.rest,"");
+      assert.ok(saved.neighborhood.clock >= 13200 && saved.neighborhood.clock < 13260);
+      const result = {start:initial.neighborhood.clock,finish:saved.neighborhood.clock,
+        serial:saved.neighborhood.serial,rightClick:sofa};
+      if (output) writeFileSync(join(output,"night-report.json"),JSON.stringify(result,null,2));
+      console.log("Night rest, sofa context menu and morning recovery",result);
+      return;
+    }
     const wardrobe = process.argv.includes("--wardrobe");
     const lastScene = wardrobe ? "W001" : "S6-001";
     const { page, report } = await exercise({open,close,capture,chat,wardrobe});

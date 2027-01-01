@@ -26,7 +26,11 @@ export function navigation(d:State) {
       const s=seat(d),n=nest(d),a=bowl(d);
       return new Floor(bounds,box(4,.27,6.08,.93),box(7.06,2.12,7.8,3.85),
         box(s.x-1.04,4.17,s.x+1.04,5.62),box(n.x-.67,4.88,n.x+.67,6.04),
-        box(a.x-.38,a.y-.15,a.x+.38,a.y+.5),box(.26,4.88,.53,5.46),
+        // The white tray has rounded front corners. A shoe beside the
+        // spout can occupy the notch, never the water or food compartment.
+        polygon([a.x-.38,a.y-.04],[a.x-.38,a.y+.5],[a.x+.38,a.y+.5],
+          [a.x+.38,a.y-.04],[a.x+.23,a.y-.15],[a.x-.23,a.y-.15]),
+        box(.26,4.88,.53,5.46),
         ...(d.house?[box(5.98,.28,7.62,1.85)]:[]),
         ...(d.travelOpen?[box(.26,3.46,1.88,4.63)]:[]));
     }
@@ -68,12 +72,13 @@ export function targets(d:State) {
     o.actionIds=entry.actionIds;
     const place=(p:Point,dx=0,dy=-.47)=>Object.assign(o,{...point(p.x,p.y),at:point(p.x+dx,p.y+dy)});
     if (d.scene==="W001") {
-      if(o.key==="front")place(o,.39,1.74);
+      if(o.key==="front")place(o,.663,1.74);
       if(o.key==="closet")place(o,-.76,.93);
       if(o.key==="entry")place(o,-.32,.96);
       if(o.key==="side") place(o,.44,0);
       if(o.key==="mat") place(o,-.72,-.04);
-      if(o.key==="hook"||o.key==="hook_item")place(o.key==="hook_item"&&d.drip?point(3.5,.18):o,.38,1.42);
+      if(o.key==="hook"||o.key==="hook_item")place(point(3.5,o.y),0,1.42);
+      if(o.key==="light")place(o,.33,-.2);
       if(o.key==="shelf") place(o,-.51,0);
       if(o.key==="sofa") place(seat(d));
       if(o.key==="nest") place(nest(d),0,-.34);
@@ -143,6 +148,9 @@ export function targets(d:State) {
       const original=sources[a].find(t=>t.id===id);
       o=create(id,original?.title??(exit==="W004"?"拱廊街口":exit==="W005"?"银杏小径":"皮球院街口"),
         d.scene===a?x1:x2,d.scene===a?y1:y2,original?.verbs??["traverse"],0,0);
+      // The opposite face of a door is still the same latch. Keep its
+      // action ID so the first tap after crossing closes it behind you.
+      if(original)o.actionIds=original.actionIds;
       out.push(o);
     }
     o.exit=exit;
@@ -150,14 +158,51 @@ export function targets(d:State) {
   if(sameDog(d))out.push(create("P22","菠萝",d.dog.x,d.dog.y,["care","tether","recall"],0,0));
   return out;
 }
+// One optional wayfinding cue for a destination beyond the camera. It points
+// at a live target and uses the same walking route as a click on the object.
+export function landmark(d:State,list:Target[]) {
+  const pick=(key:string)=>list.find(t=>t.key===key);
+  const exit=(scene:string)=>list.find(t=>t.exit===scene);
+  switch(d.scene){
+    case "W001":return;
+    case "W002":
+      if(d.letter==="hand")return pick("store_01");
+      if(d.letter==="neighbor"&&d.declineUntil<=d.clock)return pick("focus");
+      return pick("door_03");
+    case "W004":return d.readWall?exit("W001"):!d.fish?pick("optics_02"):exit(d.prints?"S6-001":"W005");
+    case "W005":
+      if(d.waste.length&&d.bags)return list.find(t=>t.index!==undefined);
+      if(d.retreatUntil>d.clock||d.contests)return exit("S6-001");
+      if(d.familiar)return pick("contest_03");
+      return pick(d.prints?"focus":"signal_01");
+    case "S6-001":
+      if(d.area==="hard"){
+        if(d.streetGate)return pick("door");
+        if(!d.pinned)return pick("iron");
+        if(d.hard.place==="ground")return pick("ball");
+        if(d.hard.place==="net")return pick("net");
+        if(d.hard.place==="carried")return pick(d.impacts?"crate":"angle");
+        if(d.chalk)return pick("chalk");
+        return pick(d.impacts?"door":"crate");
+      }
+      if(d.area==="soft")return pick(d.air!=="closed"?"airlock":d.foam.place==="ground"?"foam":"soft");
+      if(d.area==="lock"||d.air!=="closed")return pick("airlock");
+      if(d.streetGate||d.waiting&&!d.impacts)return pick("door");
+      if(d.waiting)return pick("rest");
+      if(d.foam.place==="carried")return pick(d.last==="P.foamRack.store_take"?"airlock":"foamRack");
+      if(d.impacts)return d.last==="P.foamRack.store_take"?exit("W004"):pick("foamRack");
+      return pick(d.homeAlone?"door":"rest");
+  }
+}
 export function near(f:Floor,d:State,o:Target) {
   const p=o.index===undefined?o.at:o;
-  if(distance(d.owner,p)>=(o.key==="P22"?1.18:.83))return false;
+  const reach=o.key==="P22"?1.18:o.key==="bowl"?1.12:o.key==="ball"||o.key==="foam"?.86:.83;
+  if(distance(d.owner,p)>=reach)return false;
   if(f.visible(d.owner,p))return true;
   // A hand can reach over the last strip of a padded collision hull. Do not
   // move the ball or require the centre of the shoe to occupy that strip.
-  const reach=stand(f,o);
-  return !!reach&&distance(d.owner,reach)<.7&&f.visible(d.owner,reach);
+  const side=stand(f,o);
+  return !!side&&distance(d.owner,side)<.7&&f.visible(d.owner,side);
 }
 export function stand(f:Floor,t:Target) {
   // The shoe must stay beside the ball or the scoop. At a curb or a tree use

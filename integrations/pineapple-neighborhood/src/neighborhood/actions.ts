@@ -4,7 +4,7 @@ import { court, ensure, moving, settled, swing } from "./court";
 import { edges, navigation, sameDog, type Target } from "./map";
 import { bedtime, day, handCount, hour, night, rain, sunrise, type State } from "./state";
 
-export type Choice={verb:string;sub:string;text:string};
+export type Choice={verb:string;sub:string;text:string;power?:number};
 const verbNames:Record<string,string>={inspect:"查看",open_close:"开合",traverse:"通过",store_take:"存取",
   pick_place:"取放",care:"照护",operate:"旋转灯钮",sit_rest:"坐下歇脚",tether:"扣解绳",
   observe:"观察",read_evidence:"读线索",push_pull:"推移",equip:"换装",water_use:"添水",talk:"招呼",
@@ -205,6 +205,8 @@ export function shortcut(d:State,t:Target):Shortcut|undefined {
   if(k==="airlock"&&d.area==="soft"&&d.air==="closed"&&d.foam.place==="carried"&&
     d.last.endsWith(".airlock.open_close"))return {take:"SLOT7.S6-001.foam",text:"放下软球"};
   if(k==="airlock"&&!d.homeAlone&&!d.waiting&&d.leash!=="clipped"&&d.foam.place!=="ground")return clip();
+  if(k==="soft"&&d.leash==="clipped"&&d.foam.place==="carried")return {take:"SLOT7.S6-001.foam",text:"放下软球"};
+  if(k==="foam"&&d.leash==="clipped"&&d.foam.place==="ground"&&d.foam.spin===0)return clip();
   if(k==="soft"&&d.leash==="clipped")return clip();
   if(k==="crate"&&d.streetGate)return go("OBJ7.S6-001.door","先关街侧院门");
 }
@@ -262,7 +264,7 @@ function transfer(d:State,t:Target,solo:boolean){
   const old=d.scene;
   d.scene=t.exit as Scene;
   if(back&&t.key==="side") Object.assign(d.owner,{x:1.07,y:3,dir:2});
-  else if(back&&t.key==="front")Object.assign(d.owner,{x:2.39,y:1.74,dir:0});
+  else if(back&&t.key==="front")Object.assign(d.owner,{x:2.663,y:1.74,dir:0});
   else Object.assign(d.owner,{x,y:y<0?y:y+(t.key==="door_03"&&back?-.62:.61),dir:0});
   if(!d.homeAlone){
     Object.assign(d.dog,{x:d.owner.x+.67,y:d.owner.y,dir:0});
@@ -281,7 +283,7 @@ function leash(d:State){
   ensure(!d.heldBox&&d.area!=="hard","手还忙着");
   d.leash=d.leash==="clipped"?"waist":"clipped";
   d.rest="";
-  d.invitation=0;d.chase=0;
+  d.invitation=0;if(d.chase>0)d.chase=0;
   return d.leash==="clipped"?"牵绳扣在橙圈颌后环上":"卸力解扣，空扣已收腰";
 }
 function hook(d:State){
@@ -534,7 +536,7 @@ export function transact(state:State,t:Target,c:Choice){
       d.waste.splice(t.index,1);d.sealed++;d.bags--;
       return "收进袋，封好袋口";
     }
-    if(d.scene==="S6-001")return court(d,t,v,sub);
+    if(d.scene==="S6-001")return court(d,t,v,sub,c.power);
     if(["front","side","door_03"].includes(t.key)||d.scene==="W001")return house(d,t,v,sub);
     return street(d,t,v,sub);
   };

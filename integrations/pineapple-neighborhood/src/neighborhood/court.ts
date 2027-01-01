@@ -166,7 +166,7 @@ export function kick(d:State,aim:Point,power:number,lob=false) {
   if(!soft)d.bankMask=0;
   return soft?"轻推离掌，菠萝也可以只看":"球离脚了，空格停球";
 }
-export function court(d:State,t:Target,v:string,sub:string) {
+export function court(d:State,t:Target,v:string,sub:string,power?:number) {
   const free=handCount(d)<2;
   switch(t.key){
     case "foamRack":return rack(d);
@@ -288,7 +288,8 @@ export function court(d:State,t:Target,v:string,sub:string) {
         Object.assign(b,{x:d.owner.x,y:d.owner.y,place:"ground",vx:0,vy:0,vz:0,z:0});
         return "球在脚边";
       }
-      return kick(d,vector(d.owner.dir),sub==="drive"?8:4,sub==="lob");
+      ensure(power===undefined||Number.isFinite(power)&&power>=4&&power<=10,"请重新蓄力");
+      return kick(d,vector(d.owner.dir),power??(sub==="drive"?8:4),sub==="lob");
     }
     default:throw new RangeError("这里没有对应练习");
   }

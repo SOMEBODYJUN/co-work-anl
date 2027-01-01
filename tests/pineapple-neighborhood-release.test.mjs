@@ -45,9 +45,36 @@ test("The playable catalog exactly matches approved target IDs, verbs and action
 
 test("Each published sheet matches its atlas digest, dimensions and frame count", () => {
   const atlas = json(join(input, "assets/atlas.json"));
-  const files = ["actors.png", "objects.png", "landscape.png", "wardrobe.png"];
+  assert.equal(atlas.version, 2);
+  assert.equal(atlas.build.partial, false, "Development art must not ship");
+  assert.deepEqual(atlas.build.legacyFrames, [], "Legacy crops must not replace new source art");
+  for (const {id} of art.items) assert.ok(atlas.frames[id], "Missing scene item " + id);
+  assert.equal(art.characterKit.length, 20);
+  for (const {itemId} of art.characterKit) {
+    if (itemId) assert.ok(atlas.frames[itemId], "Missing kit item " + itemId);
+  }
+  const files = readdirSync(join(input, "assets")).filter(f => f.endsWith(".png"));
   assert.deepEqual(new Set(Object.keys(atlas.sheets)), new Set(files));
   const frames = Object.values(atlas.frames);
+  const backgrounds = new Set();
+  const plates = [...scenes, "contest"];
+  assert.deepEqual(new Set(Object.keys(atlas.scenes)), new Set(plates));
+  for (const scene of plates) {
+    assert.ok(atlas.scenes[scene].some(plate => plate.layer === "background"), scene);
+    for (const plate of atlas.scenes[scene]) {
+      const {file, sourceRect, worldBounds} = plate;
+      const sheet = atlas.sheets[file];
+      assert.ok(sheet, file);
+      const [l, b, r, t] = worldBounds;
+      assert.ok([l,b,r,t].every(Number.isFinite) && r > l && t > b, scene);
+      if (sourceRect) {
+        const [x, y, w, h] = sourceRect;
+        assert.ok(sourceRect.every(Number.isInteger));
+        assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x+w <= sheet.width && y+h <= sheet.height, file);
+      }
+      backgrounds.add(file);
+    }
+  }
   for (const [name, sheet] of Object.entries(atlas.sheets)) {
     const path = join(input, "assets", name);
     const bytes = readFileSync(path);
@@ -55,8 +82,9 @@ test("Each published sheet matches its atlas digest, dimensions and frame count"
     assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [sheet.width, sheet.height], name);
     const refs = frames.filter(f => f.file === name);
     assert.equal(refs.length, sheet.count, name);
-    assert.ok(refs.length > 0);
-    for (const {x, y, w, h, ax, ay} of refs) {
+    assert.ok(refs.length > 0 || backgrounds.has(name), "Unused sheet " + name);
+    for (const {x, y, w, h, ax, ay, worldScale} of refs) {
+      assert.ok(Number.isFinite(worldScale) && worldScale > 0 && worldScale <= .1, "Invalid physical scale in " + name);
       assert.ok([x, y, w, h, ax, ay].every(Number.isInteger));
       assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x+w <= sheet.width && y+h <= sheet.height, name);
     }
@@ -64,7 +92,35 @@ test("Each published sheet matches its atlas digest, dimensions and frame count"
   for (const [key, clip] of Object.entries(atlas.clips)) {
     assert.ok(clip.frames.length && clip.frames.length === clip.ms.length, key);
     assert.ok(clip.frames.every(id => Object.hasOwn(atlas.frames, id)), key);
-    assert.ok(clip.ms.every(duration => duration > 0), key);
+    assert.ok(clip.ms.every(duration => Number.isInteger(duration) && duration > 0), key);
+  }
+  for (const [key, {contactMs}] of Object.entries(atlas.contacts)) {
+    const clip = atlas.clips[key];
+    assert.ok(clip && contactMs >= 0 && contactMs < clip.ms.reduce((a,b) => a+b), key);
+  }
+  for (const [actor, anchor] of [["dog","ring"],["owner","hand"]]) {
+    const headings = new Set();
+    for (const dir of ["N","NE","E","SE","S","SW","W","NW"]) {
+      const key = actor + ".walk." + dir;
+      const walk = atlas.clips[key];
+      assert.ok(walk.loop && new Set(walk.frames).size > 1, key);
+      const outfits = actor === "owner" ? ["home", "P01", "P05"] : ["P19", "P24"];
+      const idle = atlas.clips[actor + ".idle." + dir];
+      for (const id of [...idle.frames, ...walk.frames]) {
+        for (const suit of outfits) {
+          const frame = atlas.frames[id + "." + suit];
+          assert.ok(frame && frame.file !== atlas.frames[id].file, "Missing outfit " + id + "." + suit);
+        }
+      }
+      for (const id of walk.frames) {
+        const f = atlas.frames[id];
+        const [x,y] = f[anchor];
+        assert.ok(x >= 0 && y >= 0 && x <= f.w && y <= f.h, id);
+      }
+      const f = atlas.frames[idle.frames[0]];
+      headings.add([f.file, f.x, f.y, f.w, f.h].join("/"));
+    }
+    assert.equal(headings.size, 8, actor + " directional source crops");
   }
 });
 
@@ -74,8 +130,8 @@ test("Windows updater is readable by PowerShell 5.1 and the ASCII launcher pins 
   assert.ok(launcher.every(byte => byte < 128));
   assert.equal(launcher.toString().split("__UPDATER_SHA256__").length, 2);
   assert.equal(updater.subarray(0, 3).toString("hex"), "efbbbf");
-  assert.match(updater.toString(), /^\$version = '0\.3\.0'/m);
-  assert.match(updater.toString(), /^\$worldVersions = @\('0\.2\.0', \$version\)/m);
+  assert.match(updater.toString(), /^\$version = '0\.4\.0'/m);
+  assert.match(updater.toString(), /^\$worldVersions = @\('0\.2\.0', '0\.3\.0', \$version\)/m);
 });
 
 if (process.env.PINEAPPLE_STAGED) {
@@ -91,13 +147,13 @@ if (process.env.PINEAPPLE_STAGED) {
     assert.equal(stamp.source, "LiYuuuuy/maodie-desktop-pet");
     assert.equal(stamp.revision, "4ce34b1ca20b10f1b20a3955a742a1c5d3381e0c");
     assert.equal(pkg.name, "maodie-desktop-pet");
-    assert.equal(pkg.version, "0.3.0");
+    assert.equal(pkg.version, "0.4.0");
     assert.equal(conf.productName, "菠萝之王");
     assert.equal(conf.version, pkg.version);
     assert.equal(conf.identifier, "com.maodie.personal-proxy");
     for (const file of ["Cargo.toml", "Cargo.lock"]) {
       assert.match(readFileSync(project("src-tauri", file), "utf8"),
-        /^name = "maodie-desktop-pet"\r?\nversion = "0\.3\.0"/m);
+        /^name = "maodie-desktop-pet"\r?\nversion = "0\.4\.0"/m);
     }
   });
 
@@ -122,7 +178,8 @@ if (process.env.PINEAPPLE_STAGED) {
     }
     const atlas = json(join(input, "assets/atlas.json"));
     assert.ok(sheets.size > 0);
-    assert.deepEqual(new Set(Object.values(atlas.frames).map(frame => frame.file)), sheets);
+    const refs = [...Object.values(atlas.frames), ...Object.values(atlas.scenes).flat()];
+    assert.deepEqual(new Set(refs.map(item => item.file)), sheets);
   });
 
   async function withLocalImports(run) {
