@@ -54,3 +54,44 @@
 - p24 的 $C_{\alpha\beta}$ 与 $b_{\alpha\beta}$ 在同一页指第二基本形式系数；依据：`p024/r21.jpg` 的“$C_{\alpha\beta}$ 是 II”紧邻分解式。定向 `images/p024/d-symbol-700dpi.jpg` 显示 $D^\gamma_\beta=-b^\gamma_\beta$ 后确有 $-\mathrm{II}^{-1}$ 形的简写；原笔保留，在复习稿由 $n\cdot r_\alpha=0$ 给出正确混合指标式。
 - p25 的 `max=λ₁`、`min=λₙ` 有 `p025/r22.jpg` 的上下两行和 Rayleigh 商支持，按极值定稿，不作法向量方程。
 - p23 顶行经 `images/p023/top-title-700dpi.jpg` 确认“常数的高斯曲率”“为正”；p25 末行经 `images/p025/weingarten-700dpi.jpg` 确认等号仍未完，且中间 $(W(X),r_Y)$ 前为正号。p24 左栏“$D^\gamma_\beta$”末项和 p23 左栏“度量”数行的语法仍需第二读复核；现有源图、逐区定位保留。p25 左栏奇点与 Green 公式的论证接第 26 页，不在当前三页擅补原笔。
+
+## 物理页 26
+
+先看 `images/p026/full.jpg`：整页仅左半有笔迹，右半大片白底，页末留白；然后逐一查看六区，不把普通空白作红色待填。
+
+| 区域 | 首末可见对象及逐项核对 | 去向 |
+| --- | --- | --- |
+| [r11](images/p026/r11.jpg) | 一阶系统 $\partial y^i/\partial x^a=f^i_a$ 至红空心圆和 $\widetilde\Gamma$，查 $x,y$ 的上下标 | DG-B-p026-01 |
+| [r12](images/p026/r12.jpg) | 仅左缘的 $C^\delta_\alpha$ 残部，其余无内容 | DG-B-p026-01（重叠） |
+| [r21](images/p026/r21.jpg) | “存在性条件”、$r_1,r_2,n,n_1,n_2$、Riemann 记号及 Gauss/Codazzi 两行 | DG-B-p026-02 |
+| [r22](images/p026/r22.jpg) | 空白白底，无字迹 | 空白页区 |
+| [r31](images/p026/r31.jpg) | Gauss/Codazzi 到“详细推导：（一个方向如何化简指标）”，再往下留白 | DG-B-p026-02 |
+| [r32](images/p026/r32.jpg) | 只在左边缘重复前区末字，右侧空白 | DG-B-p026-02（重叠） |
+
+## 物理页 27
+
+先看 `images/p027/full.jpg`：左栏 Gauss 绝妙定理与等温坐标，右栏活动标架系数推导，两栏各自从顶到底；蓝笔 proof 与红笔微分技巧分别标明。
+
+| 区域 | 首末可见对象及逐项核对 | 去向 |
+| --- | --- | --- |
+| [r11](images/p027/r11.jpg) | $b_{11}b_{22}-b_{12}^2$、三项内蕴/外蕴提纲、$\det W$ 公式起头 | DG-B-p027-01、02 |
+| [r12](images/p027/r12.jpg) | 标架两个导数方程、待求四种系数、投影 $n$ 的 $C_{\alpha\beta}$ 式 | DG-B-p027-04 |
+| [r21](images/p027/r21.jpg) | $K_g=R_{1212}/\det\mathrm I$、绝妙定理、蓝笔等温坐标 proof；核对 $R_{1212}=$ 未完 | DG-B-p027-02、03 |
+| [r22](images/p027/r22.jpg) | $L,M,N$、$D_\beta=0$ 与原红笔下划线，$n_\beta$ 切向投影起头 | DG-B-p027-04、05 |
+| [r31](images/p027/r31.jpg) | 等温坐标 $K$ 公式、无脐点/等距问题与两行未完讨论；按原笔保留问句 | DG-B-p027-02、03 |
+| [r32](images/p027/r32.jpg) | $g_{\gamma\xi}$、$n\cdot r_\xi=0$、$\sum Dg=-b$ 与“已知 I,II 时” | DG-B-p027-05 |
+
+## 物理页 28
+
+先看 `images/p028/full.jpg`：左栏上曲率例子与内在外在，下进入 6.1 测地线及曲面草图；右栏上矩阵逆与升降指标，下有蓝、红补记。六区逐项看过：
+
+| 区域 | 首末可见对象及逐项核对 | 去向 |
+| --- | --- | --- |
+| [r11](images/p028/r11.jpg) | “高斯定理”讨论、$\mathrm{II}\ne0$、局部与平面、测地线/平行移动 | DG-B-p028-01 |
+| [r12](images/p028/r12.jpg) | 逆矩阵 $g^{\delta\xi}$、$D$ 的系数方程和乘逆矩阵首两行 | DG-B-p028-03 |
+| [r21](images/p028/r21.jpg) | Gauss–Bonnet、$K=0,>0,<0$ 的曲面例子与内在/外在括号，章标题在下边 | DG-B-p028-01、02 |
+| [r22](images/p028/r22.jpg) | $D^\gamma_\beta=-\sum b_{\beta\xi}g^{\xi\gamma}$、$b^\gamma_\beta$、红笔“升降指标”、蓝笔 $G$ 和 $w_i$ 起头 | DG-B-p028-03、04 |
+| [r31](images/p028/r31.jpg) | 6.1 三项定义、曲面/切面/法向图、$k_n=k\cos\theta$ | DG-B-p028-02 |
+| [r32](images/p028/r32.jpg) | 蓝笔 $v_i,v^i$ 的互逆升降及红笔 $v_i^{(g)}$，底部混合指标 $b^\gamma_\beta$ | DG-B-p028-04 |
+
+第 27 页的 $\partial_\beta n\cdot r_\xi$ 与 $b_{\beta\xi}$ 在一行缺负号，而其后 $\sum Dg=-b$；依据 `images/p027/r32.jpg`、`images/p028/r12.jpg` 以及对 $n\cdot r_\xi=0$ 求导，保真稿录原笔，复习稿蓝色订正。第 28 页“最短曲线”按局部表述解释；原笔未限制区间，依据图与测地线定义，复习稿明确范围。

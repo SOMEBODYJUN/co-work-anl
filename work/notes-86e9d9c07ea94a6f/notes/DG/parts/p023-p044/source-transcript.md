@@ -62,3 +62,45 @@ $\Gamma$ 下方标“克氏”。$C_{\alpha\beta}$ 是 $\mathrm{II}$。$D^\gamma
 **DG-B-p025-05** 由 $S$ 的对称性，存在一组 $(v_1,\ldots,v_n)$ 正交归一（原图另写 $x_1,\ldots,x_n$），使 $v=\sum_{i=1}^n x_i v_i$ 且有 $f(v_i,v_j)=\delta_{ij}$。于是 $f(v,v)=\sum x_i^2$，$f(Sv,v)=\sum_i\lambda_i x_i^2$，$g(v,v)/f(v,v)=\frac{\sum_i\lambda_i x_i^2}{\sum_i x_i^2}$。所以最大值 $\lambda_1$，对应方向是 $\ker(A-\lambda_1 I)$ 的特征向量；最小值 $\lambda_n$。[红笔旁注] 可在 $v_1,\ldots,v_n$ 下的 $B=I$，方便运算。
 
 **DG-B-p025-06** Weingarten 映射：$\mathrm{II}(X,Y)=\mathrm I(W(X),Y)$；$-(r_X,n_Y)=(W(X),r_Y)=-(r_Y,n_X)$，末行 $\mathrm{II}(X,Y)=-(r_X,n_Y)=$，未完，接第 26 页右栏。[原图末行保留未完等号。]
+
+## 物理第 26 页
+
+**DG-B-p026-01** 顶行：$\dfrac{\partial y^i}{\partial x^a}=f^i_a(x^1,\ldots,x^n,y^1,\ldots,y^n)$。对于曲面论，对应于 $b^\beta_\alpha,\Gamma^\sigma_{\alpha\beta},C^\delta_\alpha$ 如何变；红色空心圆旁写“推导 $\widetilde\Gamma^\delta_{\alpha\beta}$”。
+
+**DG-B-p026-02** 存在性条件：已知 $r_1,r_2,n,n_1,n_2$，得 $r$ 与 $n$；由求解顺序，Riemann 记号 $R^\delta_{\alpha\beta\gamma}$；由两个路径得相等。大括号列 Gauss 方程、Codazzi 方程。条件、边界条件需相容；方程有对称性。详细推导：（一个方向如何化简指标）。[右栏无正文，页末空白。]
+
+## 物理第 27 页
+
+### 左栏
+
+**DG-B-p027-01** $b_{11}b_{22}-(b_{12})^2=R_{1212}=$ 高斯曲率。列三件事：① $R_{\alpha\beta\gamma\delta}$ 的内蕴意义；② Gauss 方程说明内在与外在的关系；③ $\Gamma^\alpha_{\beta\gamma}$ 的内蕴性。
+
+**DG-B-p027-02** `Gauss 定理`：$\det W=\det(\mathrm I^{-1}\mathrm{II})=K_{\mathrm{Gauss}}=\det\mathrm{II}/\det\mathrm I$；$K_g=R_{1212}/\det\mathrm I$，只依赖第一基本形式。高斯绝妙定理：$K_g$ 是保持变换下的不变量。设坐标系 $(u,v)$，$R_{1212}=$（原笔停在等号）。[蓝笔] proof：取等温坐标时 $\mathrm I=\lambda^2(du^2+dv^2)$，$K=-\lambda^{-2}(\partial_u^2+\partial_v^2)\ln\lambda$。
+
+**DG-B-p027-03** 无脐点曲面是否可有的光滑等距变形？$K=0$。[蓝笔] proof 选设 $(u,v)$…… Cor（无脐点）$K=0\Longleftrightarrow$ 等温？[原笔此处连接符号与词组在 `r31`，尚需二读。] 但是不等于 $0$ 时，$K_g$ 一样不能有局部……；但若 $K_g$ 一样、内蕴距离相等，则可成……。[原行字迹与未完句保持原图定位，不把疑义补成定理。]
+
+### 右栏
+
+**DG-B-p027-04** 推导活动标架的方程：
+$$
+\frac{\partial r_\alpha}{\partial u^\beta}=\sum_{\gamma=1}^2\Gamma^\gamma_{\alpha\beta}r_\gamma+C_{\alpha\beta}n,
+\qquad
+\frac{\partial n}{\partial u^\beta}=\sum_{\gamma=1}^2D^\gamma_\beta r_\gamma+D_\beta n.
+$$
+下求 $\Gamma^\delta_{\alpha\beta},C_{\alpha\beta},D^\delta_\beta,D_\beta$。① 同 $n$，则 $C_{\alpha\beta}=\frac{\partial r_\alpha}{\partial u^\beta}\cdot n=b_{\alpha\beta}$；$b_{11}=L=r_{11}\cdot n$，类似 $M=b_{12}$、$N=b_{22}$。
+
+**DG-B-p027-05** ② $D_\beta=\partial_\beta n\cdot n=\partial_\beta(n\cdot n)=0$。[红笔下划线旁注“微分技巧”。] ③ $\partial_\beta n\cdot r_\xi=\sum_{\gamma=1}^2 D^\gamma_\beta r_\gamma\cdot r_\xi$；记 $r_\gamma\cdot r_\xi=g_{\gamma\xi}$，为第一基本形式。由于 $n\cdot r_\xi=0$，得到 $b_{\beta\xi}=\partial_\beta n\cdot r_\xi$（此处原稿符号如此；下一页续以负号求 $D$）；$\sum_{\gamma=1}^2D^\gamma_\beta g_{\gamma\xi}=-b_{\beta\xi}$。已知 $\mathrm I,\mathrm{II}$ 时，续第 28 页右栏。
+
+## 物理第 28 页
+
+### 左栏
+
+**DG-B-p028-01** “所以事先证明 高斯定理 不得已，用高斯曲率。”结论：$\mathrm{II}\ne0$；内蕴方面：与平面不等距；在外在曲面，内在与平面一样；用测地线理解平行移动。Gauss–Bonnet 公式、基本特征 $K_g$。$K=0$：圆柱（平面等距）、锥体（同层）；$K>0$，$K$ 为常值（球面）；$K<0$，$K$ 为常值（双曲几何）。旁边大括号记“外在：动机；内蕴：路径”。
+
+**DG-B-p028-02** `6.1 测地线`：① 测地曲率为 $0$；② 最短曲线；③ 切向量沿曲线平行移动。图：曲面上点 $p$、切面、法向 $n$ 与夹角 $\beta$、曲线的切向方向；底式 $k_n=k\cos\theta$（图上两种角标见源图）。
+
+### 右栏
+
+**DG-B-p028-03** 逆矩阵：$g_{\alpha\beta}$，逆为 $g^{\delta\xi}$；$\sum_{\xi=1}^2 g^{\delta\xi}g_{\xi q}=\sum_{\xi=1}^2g_{\xi q}g^{\delta\xi}$。将 $D^\gamma_\beta$ 组成矩阵 $D$。由 $\sum_\gamma D^\gamma_\beta g_{\gamma\xi}=-b_{\beta\xi}$，乘 $g^{\xi q}$ 得 $D^q_\beta=-\sum_{\xi=1}^2b_{\beta\xi}g^{\xi q}$；类比 $D^\gamma_\beta=-\sum_\xi b_{\beta\xi}g^{\xi\gamma}$。将 $\sum_\xi b_{\beta\xi}g^{\xi\gamma}$ 记作 $b^\gamma_\beta$。
+
+**DG-B-p028-04** [原红笔] Rem 升降指标。[原蓝笔] $G=(g_{ij})$；给定 $v^1,v^2$，定义 $w_1,w_2$，$w_i=\sum_{j=1}^2g_{ij}v^j$；$v^i$ 由 $(g_{ij})$ 降指标得到 $v_i$，同样有 $v_1,v_2$，定义 $v^i=\sum_{j=1}^2g^{ij}v_j$。[原红笔] 注意 $g$ 的记 $v_i^{(g)}$。则 $\sum_{\xi=1}^2g^{\gamma\xi}b_{\beta\xi}$ 是 $b$ 的混合型系数 $b^\gamma_\beta$。末行 $b^\gamma_\beta$；续下一页。
