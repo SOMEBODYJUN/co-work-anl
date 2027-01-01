@@ -1,6 +1,6 @@
 # 菠萝之王 0.4.0 · 家门口五景 · Windows x64
 
-本版重新制作家门口五景的角色、动作、环境和交互；测试与发行状态见[重做记录](pineapple-0.4.0-remake.md)。[正式下载](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.4.0)提供完整ZIP和摘要；本人电脑需下载后安装。
+本版重新制作家门口五景的角色、动作、环境和交互；[成功的Windows复验](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/53179181364)及[90张安装版截图](../artwork/pineapple/neighborhood-0.4.0-preview/windows/README.md)已保存。[正式下载](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.4.0)提供完整ZIP和摘要，发布后已完整下载核对；本人电脑需下载后安装。测试范围与限制见[验收记录](pineapple-0.4.0-acceptance.md)。
 
 右键点击桌面菠萝，在聊天标题栏点“一起回家”或“继续散步”（悬停提示为“小屋与散步”），也可从托盘的“小屋与散步”进入。默认从小屋出发，也可以继续上次的五景进度。场景准备好后，桌面菠萝暂停并隐藏。关窗或在暂停菜单选择“保存并回桌面”，原皮肤的菠萝便会回来。
 

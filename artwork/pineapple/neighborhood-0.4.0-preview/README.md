@@ -4,6 +4,8 @@
 
 - [浏览器普通输入](browser/README.md)：最终版本76张截图、每图来源与摘要、主线/换装/夜间/纯鼠标记录。
 - [静态构图审查](art-review/README.md)：27张分场景取景，7张最终复拍和20张较早候选明确标注。
-- Windows安装版原生证据待最终流水线53175185310完成后存档。
+- [Windows安装版](windows/README.md)：成功流水线53179181364的90张原始PNG、3份报告、逐图摘要与正式下载校验。
 
 实际可见的小屋、手部与户外示例都从游戏保存；没有将静态参考图当可玩截图。个人电脑尚未连接，所有检查在临时环境内进行。
+
+[0.4.0正式下载](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.4.0)已经发布；完整解压后运行pineapple-update.cmd。
