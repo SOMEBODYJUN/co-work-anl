@@ -1,6 +1,6 @@
 # 菠萝之王 0.2.0 · 小屋与散步 · Windows x64
 
-本版正在制作一个可操作的小屋与户外场景。原三套桌宠、原生聊天、太极/OpenAI设置和应用标识继续保留。最终构建及临时Windows验收结果会写入0.2.0验收记录；在记录完成前，不把候选包视为验收通过。
+本版已通过临时Windows的构建、安装、室内/户外操作、家具与如厕清理、猫与安静、聊天暂停、原生关窗恢复、世界中覆盖更新、单实例及旧版升级验收。原三套桌宠、原生聊天、太极/OpenAI设置和应用标识继续保留。证据与限制见[0.2.0验收记录](pineapple-0.2.0-acceptance.md)。本人电脑与实际Chrome登录仍需下载后核实。
 
 可从菠萝之王0.1.2、0.1.3、0.1.4、0.1.5升级，也支持圆头耄耋0.1.1迁移、首次安装和重装0.2.0。无需手动卸载。更新会保留原设置、历史和系统凭据。
 
@@ -33,7 +33,7 @@
 
 完整解压 `pineapple-king-windows-x64.zip`，以当前 Windows 用户双击 `pineapple-update.cmd`。出现“已核对新版安装、卸载项及单个运行进程”后检查桌面上的菠萝。不要直接双击安装包跨产品名升级，否则可能留下旧卸载项。
 
-下载入口为 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 的成功运行。请只使用指定仓库提供的包，安装前可用下方命令核对安装包 SHA-256 与该次运行摘要。命令文件会验证同目录更新脚本的 SHA-256，仅对验证通过的 `pineapple-windows.ps1` 移除下载区域标记。RemoteSigned 只对这一次 PowerShell 进程生效，电脑上的策略保持原样。
+正式包见[0.2.0发行页](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.2.0)。构建记录为 [Pineapple King Windows](https://github.com/SOMEBODYJUN/co-work-anl/actions/workflows/pineapple-windows.yml?query=branch%3Awork%2Fai-workstation) 的成功运行。请只使用指定仓库提供的包，安装前可用下方命令核对安装包 SHA-256 与该次运行摘要。命令文件会验证同目录更新脚本的 SHA-256，仅对验证通过的 `pineapple-windows.ps1` 移除下载区域标记。RemoteSigned 只对这一次 PowerShell 进程生效，电脑上的策略保持原样。
 
 ```powershell
 Get-FileHash .\*-setup.exe -Algorithm SHA256
