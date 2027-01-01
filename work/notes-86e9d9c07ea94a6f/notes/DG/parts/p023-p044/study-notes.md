@@ -1,0 +1,112 @@
+# 微分几何复习稿：Boss-DG-B 页段 23–44（进行中）
+
+本段目前覆盖物理页 23–25；原始页序见同目录 `source-transcript.md`。方括号内 `DG-B-p…` 为来源 ID。原稿蓝、红笔在文字中说明；以下蓝色 callout 是本次补证或纠错，不冒充原稿。原件没有对应旧 Markdown。
+
+## 目录
+
+1. 常曲率曲面、极小曲面与拓扑示意（第 23 页）
+2. 全脐曲面的平面与球面证明（第 22–24 页接续）
+3. 活动标架、指标升降与曲面的基本形式（第 23–25 页）
+4. 自伴算子、法曲率极值与 Weingarten 映射（第 24–25 页）
+5. 曲面基本定理的引入（第 25 页，续后页）
+6. Gauss–Codazzi 相容性和曲率的内蕴性（第 26–28 页）
+7. 测地线的三个表述（第 28 页，续后页）
+
+## 1. 几何问题与示意
+
+寻找常高斯曲率曲面：原稿画上窄下宽的封闭曲面示意；另记 $H=0$ 的极小曲面与四角翘起的曲面，旁注“同胚边界，故面积极小”。高斯—博内定理旁有球面与环面示意，下标 $0$ 与 $1$；紧接着列球面度量、欧氏度量及 $K<0$ 的双曲度量。逐幅图和原句见 [DG-B-p023-01–02]，两幅拓扑图不可用单个“曲率正负”替代。
+
+> [!note] 蓝色·数学订正（DG-B-p023-01）
+> 相同边界并不推出任意曲面的面积极小。极小曲面满足平均曲率 $H=0$，这是驻值的局部条件；面积最小还要比较允许的竞争曲面。原稿那句保留在转写中。
+
+> [!note] 蓝色·图示说明（DG-B-p023-02）
+> 球面、环面图下的 $0,1$ 可读作亏格标注；以两幅图、字形及高斯—博内的上下文为依据，待整稿核对老师在前段所用约定。球面和欧氏、双曲度量的简写也按原稿另列，避免把它们强行接成一个命题。
+
+## 2. 全脐曲面的分类证明
+
+第 22 页给出前提与 (1) 的开头；第 23 页蓝笔继续：若 $dn=0$，则 $n$ 恒定，$d(r\cdot n)=dr\cdot n=0$，故曲面落在法向量 $n$ 恒定的平面 $(r-r_0)\cdot n=0$。原稿红笔还提醒，二元函数的常值可以固定一个坐标后通过 $(u_1,v_1)\to(u_2,v_1)\to(u_2,v_2)$ 证明。[DG-B-p023-04]
+
+若 $\mathrm{II}=c\mathrm I$，第 23 页令 $a=n_u+c r_u$、$b=n_v+c r_v$，展开 $dr\cdot(dn+c,dr)=0$。由 $r_u,r_v$ 的切向正交条件、混合偏导交换及 $n\cdot n=1$，推出 $a=b=0$；原笔逐项写出了 $r_u\cdot a$、$r_v\cdot b$、$r_u\cdot b$、$r_v\cdot a$ 的消失。[DG-B-p023-05] 第 24 页蓝笔对 $n_u=-cr_u,n_v=-cr_v$ 再作混合偏导，得到 $c_vr_u-c_ur_v=0$，因 $r_u,r_v$ 线性无关，所以 $c_u=c_v=0$。从而 $d(n+cr)=0$；若 $c\ne0$，存在常向量 $r_0$，使 $r-r_0=-n/c$，即 $|r-r_0|=1/|c|$。[DG-B-p024-04]
+
+> [!note] 蓝色·前提与符号（DG-B-p023-05、DG-B-p024-04）
+> 这里在连通的正则曲面参数域上讨论，$r_u,r_v$ 才处处线性无关；若 $c=0$ 则落在平面情形，球半径的式子只在 $c\ne0$ 时使用。$\mathrm{II}=c\mathrm I$ 的法向及第二基本形式号数须沿用第 22 页。
+
+## 3. 活动标架、张量记号和基本形式
+
+活动标架从 $(r(u,v),r_u,r_v,n)$ 开始；坐标改写为 $u^1,u^2$，$r_\alpha=\partial r/\partial u^\alpha$。重复指标使用求和约定：矩阵乘法 $C_{ij}=\sum_k A_{ik}B_{kj}$，混合指标写成 $C^i{}_j=A^i{}_k B^k{}_j$，$k$ 是哑指标。[DG-B-p023-03、DG-B-p024-01]
+
+曲面的第一、第二基本形式在原稿写为 $\mathrm I=g_{\alpha\beta}du^\alpha du^\beta$、$\mathrm{II}=b_{\alpha\beta}du^\alpha du^\beta$。以切向量与法向量作基，$r_{\alpha,\beta}$ 分成切向 Christoffel 项 $\Gamma^\gamma_{\alpha\beta}r_\gamma$ 与法向 $C_{\alpha\beta}n$；$n_\beta$ 分成切向 $D^\gamma_\beta r_\gamma$ 及 $D_\beta n$。度量矩阵的逆记 $g^{\alpha\beta}$，以 $g_{\alpha\beta}$ 降指标、以其逆升指标：$X_\alpha=g_{\alpha\beta}X^\beta$、$b^{\xi\eta}=g^{\alpha\eta}g^{\beta\xi}b_{\alpha\beta}$。[DG-B-p024-02–03]
+
+内积给出 $V\to V^*$ 的映射 $v\mapsto g_v$，其中 $g_v(w)=(v,w)$；它在非退化（此处正定）情形为同构。原稿特意将 $X^\beta\mapsto X_\alpha$ 与 $v\mapsto g_v$ 并列，并以红笔提出“指标”问题。[DG-B-p025-01]
+
+> [!note] 蓝色·公式订正（DG-B-p024-02）
+> 从 $n\cdot n=1$ 得 $D_\beta=0$；从 $n\cdot r_\alpha=0$ 微分得 $D^\gamma_\beta=-g^{\gamma\alpha}b_{\alpha\beta}$（当 $C_{\alpha\beta}=b_{\alpha\beta}$）。原稿在 $D^\gamma_\beta$ 后另写类似“$-\mathrm{II}^{-1}$”的简写，不能把第二基本形式的逆矩阵直接当作这个混合张量；原字形留在转写和图中。
+
+## 4. 自伴算子、主曲率与法曲率
+
+原稿以正定对称双线性型 $f$ 与另一对称双线性型 $g$ 定义自伴算子 $A$：$g(v,w)=f(Av,w)$，并写出 $f(Av,w)=f(v,Aw)$。在基下 $f=XBY^T$、$g=XCY^T$，其中 $B$ 正定、$C$ 对称；原稿使用 $A=CB^{-1}$ 的行向量约定。[DG-B-p024-05]
+
+> [!note] 蓝色·矩阵约定（DG-B-p024-05）
+> 若改用通常的列坐标和 $f(v,w)=v^TBw$，则由 $g(v,w)=f(Av,w)$ 得 $C=A^TB$，而 $f$-自伴给出 $A=B^{-1}C$。两种写法取决于向量置于行还是列，不能混用。
+
+曲面上令 $f=\mathrm I$、$g=\mathrm{II}$，自伴算子 $S$ 满足 $\mathrm{II}(v,w)=\mathrm I(Sv,w)$。非零切向 $v$ 的法曲率 $k_n(v)=\mathrm{II}(v,v)/\mathrm I(v,v)$。原稿以 $f$-正交归一的特征向量 $v_i$ 展开 $v=\sum_i x_i v_i$，得到 Rayleigh 商
+$$
+\frac{g(v,v)}{f(v,v)}=\frac{\sum_i\lambda_i x_i^2}{\sum_i x_i^2}.
+$$
+因此极值为特征值的最大、最小值；原稿记 $\max=\lambda_1$、$\min=\lambda_n$，最大方向在 $\ker(A-\lambda_1I)$。原红笔说明，在该正交归一基中 $B=I$，便于运算。[DG-B-p024-04、DG-B-p025-04–05]
+
+> [!note] 蓝色·指标顺序（DG-B-p025-04）
+> 列坐标下形算子矩阵为 $S=G^{-1}B_{\mathrm{II}}$；原稿写的“$\mathrm I^{-1}\mathrm{II}$”是形式记法，不表示微分形式本身可直接求逆。
+
+原稿还写 Weingarten 映射与 $\mathrm{II}(X,Y)=\mathrm I(W(X),Y)$，右栏以下一串 $r_X,n_Y$ 的内积继续推导，末尾等号留待第 26 页接续。[DG-B-p025-06]
+
+## 5. 基本定理引入
+
+原稿列“5.2 曲面第一基本形式”，提出由 $\mathrm I,\mathrm{II}$ 寻找唯一曲面；“5.3 曲面论基本定理”以 $P(x,y),Q(x,y)$ 寻找 $f(x,y)$ 且 $f_x=P,f_y=Q$ 作引入，旁注奇点和 Green 公式，完整结论与条件须接第 26 页。[DG-B-p025-03]
+
+> [!note] 蓝色·必要相容条件（DG-B-p025-03）
+> 若 $P,Q$ 是 $C^1$ 且存在 $C^2$ 势函数 $f$，则必须有 $P_y=Q_x$；局部逆命题须限定单连通或足够小的矩形邻域。曲面基本定理还需要 Gauss、Codazzi 等相容方程，不能只据这一页写成定理。
+
+## 6. 活动标架与 Gauss–Codazzi 方程
+
+第 26 页把一阶方程组 $\partial y^i/\partial x^a=f^i_a(x,y)$ 与曲面活动标架的微分系统类比，要求核对 $b,\Gamma,C$ 的变换及推导 $\widetilde\Gamma$。从已知的 $r_1,r_2,n$ 及其导数恢复 $r,n$，不同求导顺序须相容；原稿列 Riemann 曲率记号与 Gauss、Codazzi 方程，并提醒边界条件和指标化简。[DG-B-p026-01–02]
+
+原稿接着写 $b_{11}b_{22}-b_{12}^2=R_{1212}$，旁列 Riemann 曲率的内蕴意义、Gauss 方程的内外联系与 Christoffel 符号的内蕴性。形算子 $W$ 的行列式
+$$
+K=\det W=\frac{\det\mathrm{II}}{\det\mathrm I}
+=\frac{b_{11}b_{22}-b_{12}^2}{g_{11}g_{22}-g_{12}^2}
+=\frac{R_{1212}}{\det\mathrm I}.
+$$
+原稿称“高斯绝妙定理”，指出高斯曲率可由第一基本形式求出，因而等距变换保持它。[DG-B-p027-01–02]
+
+> [!note] 蓝色·条件与指标（DG-B-p027-01–02）
+> $R_{1212}=b_{11}b_{22}-b_{12}^2$ 使用本稿第二基本形式与曲率张量的号数约定；其他教材可能取负号。只有局部等距才必然保持 $K$，同一个 $K$ 的函数本身不足以保证两曲面局部等距。
+
+在等温坐标 $\mathrm I=\lambda^2(du^2+dv^2)$ 中，原稿记录 $K=-\lambda^{-2}\Delta\log\lambda$。无脐点曲面、$K=0$ 与等距变形的几行提问在保真稿保留原样，不能据未完句推出充要条件。[DG-B-p027-02–03]
+
+> [!note] 蓝色·公式解释（DG-B-p027-02）
+> 此式中的 $\Delta=\partial_u^2+\partial_v^2$ 是参数平面的欧氏 Laplace 算子，$\lambda>0$；它展示了 $K$ 可从度量系数内蕴计算。
+
+活动标架的导数拆成
+$$
+r_{\alpha,\beta}=\Gamma^\gamma_{\alpha\beta}r_\gamma+b_{\alpha\beta}n,
+\qquad n_\beta=D^\gamma_\beta r_\gamma+D_\beta n.
+$$
+原稿逐项求系数：投影到 $n$ 得 $b_{\alpha\beta}=r_{\alpha,\beta}\cdot n$，传统记 $L=b_{11},M=b_{12},N=b_{22}$；$n\cdot n=1$ 给 $D_\beta=0$；对 $n\cdot r_\xi=0$ 求导并投影切向，再以 $g^{\xi\gamma}$ 升指标，得 $D^\gamma_\beta=-b_{\beta\xi}g^{\xi\gamma}=-b^\gamma_\beta$。[DG-B-p027-04–05、DG-B-p028-03]
+
+> [!note] 蓝色·原笔符号订正（DG-B-p027-05）
+> 第 27 页一行把 $b_{\beta\xi}$ 与 $n_\beta\cdot r_\xi$ 并列，少了负号；由 $\partial_\beta(n\cdot r_\xi)=0$ 得 $n_\beta\cdot r_\xi=-n\cdot r_{\xi,\beta}=-b_{\xi\beta}$。第 27 页还把 $\partial_\beta(n\cdot n)$ 写成 $n_\beta\cdot n$，严格说前者为后者的两倍，零的结论仍成立。
+
+第 28 页另以逆矩阵 $g^{ij}$ 展开降指标 $v_i=g_{ij}v^j$ 和升指标 $v^i=g^{ij}v_j$，红笔提示标记度量 $g$ 及 $b^\gamma_\beta$ 的指标位置。[DG-B-p028-03–04]
+
+高斯曲率的例子与对比按原稿保留：$\mathrm{II}\neq0$ 和局部等距的简记、圆柱和平面、圆锥与可展开面、正恒曲率球面和负恒曲率的双曲几何；还列 Gauss–Bonnet 公式和沿测地线的平行移动。[DG-B-p028-01]
+
+> [!note] 蓝色·局部范围（DG-B-p028-01）
+> 圆柱仅在局部与平面等距；完整圆锥离开顶点可局部展平，顶点处不满足光滑曲面假设。$K=0$ 不能推出 $\mathrm{II}=0$，圆柱就是反例。原稿的并列提示不读成全局等距断言。
+
+## 7. 测地线的引入
+
+原稿 6.1 列三个角度：测地曲率为零、局部最短、切向量沿曲线平行移动。旁图标明点 $p$、切面、法向 $n$、方向和夹角，底式 $k_n=k\cos\theta$。图示的完整形状见 `images/p028/r31.jpg`。[DG-B-p028-02]
+
+> [!note] 蓝色·适用范围（DG-B-p028-02）
+> 测地线在适当短的区间局部最短；长段可以不再全局最短。$k_n=k\cos\theta$ 的角 $\theta$ 应是曲率向量与曲面法向的夹角，图上另有 $\beta$，须结合第 29 页的定义核对。
