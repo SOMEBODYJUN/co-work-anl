@@ -110,3 +110,68 @@ $$
 
 > [!note] 蓝色·适用范围（DG-B-p028-02）
 > 测地线在适当短的区间局部最短；长段可以不再全局最短。$k_n=k\cos\theta$ 的角 $\theta$ 应是曲率向量与曲面法向的夹角，图上另有 $\beta$，须结合第 29 页的定义核对。
+
+## 8. 测地曲率、测地线方程
+
+第 29 页接 $k_n=k\cos\theta$，写 $k_g=k\sin\theta$ 为曲线在曲面中的弯曲程度。正交参数网格图用曲线 $C$ 的切线夹角 $\theta(s)$ 说明方向；随后举一条坐标曲线的测地曲率公式 $k_{g1}=-(2\sqrt G)^{-1}\partial_v\log E$，并以 $k_g=0$ 引出测地线，球面图示经线与纬线的区别。[DG-B-p029-01–03]
+
+> [!note] 蓝色·坐标曲线公式（DG-B-p029-02）
+> 该公式还依赖正交坐标、曲线方向和法向的约定，$E=g_{11}$、$G=g_{22}$；若换曲线取向，符号会变。原笔没有给完整前提，此处只把它作为本页的例式。
+
+测地线用弧长 $s$ 参数满足 $u^{\gamma\prime\prime}+\Gamma^\gamma_{\alpha\beta}u^{\alpha\prime}u^{\beta\prime}=0$。这是二阶常微分方程，给定一点与切向量有局部解；原稿把一阶线性系统的初值问题并列作类比，并画出可能的交会示意。[DG-B-p030-01–02]
+
+> [!note] 蓝色·局部最短与自交（DG-B-p029-02、p030-02）
+> 充分短的测地线段局部极短，测地线方程本身不保证延拓后的全程极短，也不排除不同参数时刻在整条曲面上相交。原笔“最短路时不一定”与“三个圆点”的速记不充当相反的定理。
+
+## 9. Gram 矩阵恢复标架系数
+
+非正交基中，已知向量 $V$ 与基 $e_i$ 的内积，令 $G_{ij}=e_i\cdot e_j$，就有 $(V\cdot e_i)_i=G(\lambda^i)_i$，因此 $(\lambda^i)_i=G^{-1}(V\cdot e_i)_i$。这个方法同样用于 $e_1'(t)$ 的坐标 $A_1^i$，也用于求活动标架中 $n_\beta$ 和 $r_{\alpha,\beta}$ 的切向系数。[DG-B-p029-04–05、p030-03–04]
+
+第 30 页以 $n_\beta\cdot r_\alpha=-b_{\beta\alpha}$ 得 $D^\alpha_\beta=-g^{\alpha\eta}b_{\beta\eta}$，与第 28 页一致。$n_\beta=-b_\beta^{\ \alpha}r_\alpha$ 是 Weingarten 方程。[DG-B-p030-03–04]
+
+> [!note] 蓝色·原笔末行符号（DG-B-p030-04）
+> 原稿页底写 $n_\beta=\sum b_\beta^\alpha r_\alpha$，缺少负号；它上面的 $D^\alpha_\beta=-g^{\alpha\eta}b_{\beta\eta}$ 已明确负号，所以复习公式采用负号，保真稿仍录原行。
+
+第 31 页的 lemma 令 $e_i=r_i$、$G_{ij}=e_i\cdot e_j$，对称混合偏导 $\partial_je_i=\partial_ie_j$。把 $A_{kij}=\partial_je_i\cdot e_k$ 作未知量，三项度量导数组合为
+$$
+A_{kij}=\frac12(\partial_jG_{ik}+\partial_iG_{jk}-\partial_kG_{ij}),
+\quad \Gamma^m_{ij}=\sum_k g^{mk}A_{kij}.
+$$
+第 32 页列 $A=GC$、$C=G^{-1}A$，说明 Christoffel 系数完全由第一基本形式确定，不必直接知道嵌入的 $r_{ij}$。[DG-B-p031-02–03、p032-02]
+
+> [!note] 蓝色·公式条件（DG-B-p031-02–03）
+> 若 $e_i(u)$ 是任意变化标架，$\partial_je_i=\partial_ie_j$ 未必成立；该对称性在坐标标架 $e_i=\partial_i r$ 且 $r$ 足够光滑时才成立。本页 lemma 笔记的对称计算应在此条件下使用。
+
+第 32 页下半复习升降指标：$V_i=g_{i\eta}V^\eta$，$V^i=g^{i\eta}V_\eta$。这里 $G^{-1}=(g^{ij})$，上标的 $V^i$ 是切向量分量，下标的 $V_i$ 是内积诱导的协变分量；它是第 24–25 页的线性同构在本页再现。[DG-B-p032-02]
+
+## 10. 变分法入门
+
+原稿从无限维空间的方向导数 $\left.\frac d{dt}F(f+tu)\right|_{t=0}$ 进入泛函驻值；固定两端的变分 $y+\varepsilon\eta$ 满足 $\eta(x_1)=\eta(x_2)=0$。对 $J(y)=\int_{x_1}^{x_2}L(x,y,y')dx$ 求一阶变分并分部积分，得到 Euler–Lagrange 方程 $\partial_y L-d(\partial_{y'}L)/dx=0$。[DG-B-p031-01、p032-01]
+
+> [!note] 蓝色·端点条件（DG-B-p032-01）
+> 固定端点要求扰动 $\eta$ 在端点为零，不要求原函数 $y(x_1),y(x_2)$ 都等于零；原笔有这样的并列简写，转写保留，推导时取正确的变分条件。
+
+## 11. 曲线长度变分与极小曲面
+
+第 33 页将曲线写成 $u^a(s)$，取变化 $u^a(s,t)=u^a(s)+tV^a(s)$，对长度 $L(C)=\int\sqrt{g_{\alpha\beta}\dot u^\alpha\dot u^\beta}\,ds$ 作变分，回到第 30 页的测地线方程。原稿特别说它是“最短线”的必要不充分条件；它是驻长条件，短段的极小性另需讨论。[DG-B-p033-01]
+
+图像曲面 $z=u(x,y)$ 的面积泛函是 $A(u)=\iint_\Omega\sqrt{1+u_x^2+u_y^2}\,dxdy$。取边界为零的 $\eta$，$u_\varepsilon=u+\varepsilon\eta$，分部积分后得到
+$$ (1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0. $$
+这与平均曲率 $H=0$ 等价；原笔的“部分积分（补）”表示中间步骤尚未写出，不当作原件已有完整证明。[DG-B-p034-01–02]
+
+> [!note] 蓝色·共形曲率式（DG-B-p034-02）
+> $g=e^{2u}g_0$ 且目标曲率为常数 $\lambda$ 时，若以通常的正号 Laplace 算子 $\Delta_{g_0}=\operatorname{div}\nabla$，则 $K_g=e^{-2u}(K_0-\Delta_{g_0}u)$，即 $\Delta_{g_0}u-K_0+\lambda e^{2u}=0$；原笔简记 $\Delta u$，须按背景度量读。
+
+第 35 页以力学的初值问题、路径作用量和电磁场方程作变分与微分方程的例子，分别记录 $m x''=-\nabla V$、Maxwell 各分量。第 36 页把沿曲面运动的约束力与测地线作类比：若力纯法向且速度与力垂直，则速率不变，切向加速度为零，在弧长仿射参数下满足测地线方程。[DG-B-p035-01–02、p036-01]
+
+> [!note] 蓝色·受力类比（DG-B-p036-01）
+> $\Gamma^\delta_{\alpha\beta}\neq0$ 本身不是坐标不变的“受到力”判据；在平直平面用曲线坐标也可有非零 Christoffel 符号。切向加速度须把 $\ddot u^\delta+\Gamma^\delta_{\alpha\beta}\dot u^\alpha\dot u^\beta$ 合在一起，且法向约束力还包含第二基本形式项。
+
+## 12. 第二基本形式的升指标与 Gauss 相容式
+
+第 33–34 页逐个升指标：对称度量矩阵 $G=(g_{ij})$、第二基本形式矩阵 $B=(b_{ij})$，升第一个指标为 $G^{-1}B$，升第二个为 $BG^{-1}$，两个都升为 $G^{-1}BG^{-1}$。例如 $b^{\mu\nu}=g^{\mu\eta}b_{\eta\zeta}g^{\zeta\nu}$；先后顺序在这个矩阵乘法中可明确检查。[DG-B-p033-02、p034-03]
+
+活动标架 $F=(r_1,r_2,n)$ 满足 $\partial_\beta F=F A_\beta$，其中上左块为 Christoffel 系数，下左块为 $b_{\alpha\beta}$，上右块为 $-b^\delta_\beta$。交换两个偏导得零曲率矩阵条件 $\partial_\gamma A_\beta-\partial_\beta A_\gamma+[A_\gamma,A_\beta]=0$；比较分块得 Gauss 与 Codazzi 相容式。第 36 页只详细展开左上 $(1,1)$ 元素，写为 $R^1{}_{1\beta\gamma}=b^1_\gamma b_{1\beta}-b^1_\beta b_{1\gamma}$，其下标化要用 $g_{i\eta}$。[DG-B-p035-03–04、p036-02]
+
+> [!note] 蓝色·曲率分量（DG-B-p036-02）
+> 四下标 Riemann 张量的第一个下标由度量下降：$R_{i\alpha\beta\gamma}=g_{i\eta}R^\eta{}_{\alpha\beta\gamma}$。原稿页底的速记不能写成普遍的 $K=G R^1{}_{1\beta\gamma}$；二维 $K=R_{1212}/\det G$，须选正确的四个下标和号数约定。
