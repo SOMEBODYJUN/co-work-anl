@@ -128,3 +128,16 @@
 | 32 | [r32](images/p032/r32.jpg)：$V_i=g_{i\eta}V^\eta$ 与 $G^{-1}$ 回升，跨页末行 | 02 |
 
 第 29 页 $k_{g1}$ 式依 `p029/r21.jpg` 的根号 $G$、分子 $\partial_v\log E$ 定稿；经纬线判断依 `p029/r31.jpg` 图与“经线是测地线，纬线不是”的相邻字行。第 30 页末行 $n_\beta$ 遗漏负号的依据是 `p030/r22.jpg` 同栏前两次 $D=-G^{-1}b$ 与 `p030/r32.jpg` 的原行，故原稿照录、复习稿订正。第 31 页蓝笔 proof 的删改依据 `p031/r22.jpg` 与 `p031/r32.jpg` 红笔划去项；只保留消去后的公式，另记原笔红色校改。第 32 页原笔 $y(x_1)=y(x_2)=0$ 与 $\eta(x_1)=\eta(x_2)=0$ 连写，依据 `p032/r11.jpg`、`p032/r21.jpg` 定为原文并在复习稿说明一般固定端点只需后者。
+
+## 物理页 33–36
+
+四页均先看对应 `full.jpg` 的两栏排布，再逐区核 `r11,r12,r21,r22,r31,r32.jpg`；以下每个区域均是该页 `images/pNNN/` 下的原图，数字对应 `DG-B-pNNN-XX`。
+
+| 页 | 上左 r11 | 上右 r12 | 中左 r21 | 中右 r22 | 下左 r31 | 下右 r32 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [33](images/p033/full.jpg) | [r11](images/p033/r11.jpg) 曲线、长度开头 01 | [r12](images/p033/r12.jpg) $B$ 与 $G^{-1}B$ 02 | [r21](images/p033/r21.jpg) $u(s,t)$、方程 01 | [r22](images/p033/r22.jpg) 单指标分量 02 | [r31](images/p033/r31.jpg) 驻长与 Frenet/Gauss 01 | [r32](images/p033/r32.jpg) 行向量升第二指标 02 |
+| [34](images/p034/full.jpg) | [r11](images/p034/r11.jpg) 鞍形与面积 01 | [r12](images/p034/r12.jpg) 蓝笔顺序、双指标 03 | [r21](images/p034/r21.jpg) 边界扰动、极小方程 01 | [r22](images/p034/r22.jpg) $G^{-1}BG^{-1}$ 03 | [r31](images/p034/r31.jpg) $H=0$、共形曲率 02 | [r32](images/p034/r32.jpg) $b^{\mu\nu}$ 双和 03 |
+| [35](images/p035/full.jpg) | [r11](images/p035/r11.jpg) 力学初值 01 | [r12](images/p035/r12.jpg) $F=(r_1,r_2,n)$ 与 $A_\beta$ 03 | [r21](images/p035/r21.jpg) 两路径与泛函 01 | [r22](images/p035/r22.jpg) 交换偏导与矩阵等式 04 | [r31](images/p035/r31.jpg) Maxwell 四式 02 | [r32](images/p035/r32.jpg) $C,q,P$ 块与页末式 03、04 |
+| [36](images/p036/full.jpg) | [r11](images/p036/r11.jpg) 球面力图、匀速 01 | [r12](images/p036/r12.jpg) 左上 $(1,1)$ 元素起式 02 | [r21](images/p036/r21.jpg) 速率、Frenet 01 | [r22](images/p036/r22.jpg) $R^1{}_{1\beta\gamma}$ 与 $b$ 02 | [r31](images/p036/r31.jpg) 外力与 $\Gamma$ 比喻 01 | [r32](images/p036/r32.jpg) $R$ 降指标、页末速记 02 |
+
+第 34 页极小曲面的第一项依 `p034/r21.jpg` 的 $u_x$ 字形与左右两项结构定为 $u_{xx}$；笔画草写，复习稿还以面积泛函 Euler–Lagrange 式互证。第 35 页 $A_\beta$ 的上右负号依据 `p035/r12.jpg` 的 $\partial_\beta n=-\sum b^\delta_\beta r_\delta$ 与块矩阵同现。第 36 页 $R^1{}_{1\beta\gamma}$ 依 `p036/r12.jpg`、`p036/r22.jpg` 连续展开，下标解释只在复习稿作条件性说明。

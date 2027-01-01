@@ -175,3 +175,53 @@ $$\int_{x_1}^{x_2}\left(\frac{\partial L}{\partial y}-\frac{d}{dx}\frac{\partial
 ### 右栏
 
 **DG-B-p032-02** 承上 $A_{kij}=\sum_{m=1}^nC_{ij}^mG_{mk}$，以列向量写 $A=G C$、$C=G^{-1}A$，即 $C_{ij}^m=\sum_{\eta=1}^n g^{m\eta}A_{ij\eta}$。标题“Gauss–C 方程的完备推导”，以此矩阵推导；再讲指标下降。$1^\circ$ 向量的指标：$V^a$（$a=1,2$），$\binom{V_1}{V_2}=G\binom{V^1}{V^2}$，$V_i=\sum_{\eta=1}^2g_{i\eta}V^\eta$；即 $V_a=\sum_{\eta=1}^2g_{a\eta}V^\eta$。对 $V_a$，$\binom{V^1}{V^2}=G^{-1}\binom{V_1}{V_2}$，$V^i=\sum g^{i\eta}V_\eta$。[末行续第 33 页。]
+
+## 物理第 33 页
+
+### 左栏
+
+**DG-B-p033-01** 左中列测地线：固定 $r(u^1,u^2)$，$u^i(s)$ 为一条曲线；对坐标区域 $(a,b)\times(-\varepsilon,\varepsilon)^t$，$u^a(s,t)$ 同样给曲线。长度
+$$L(C)=\int_a^b\sqrt{\sum g_{\alpha\beta}\frac{du^\alpha}{ds}\frac{du^\beta}{ds}}\,ds,$$
+$u^a(s,t)=u^a(s)+tV^a(s)$，$V^a$ 是 $S$ 的向量场。直接套公式，得到一基本方程 $d^2u^\rho/ds^2+\Gamma^\rho_{\gamma\delta}(du^\gamma/ds)(du^\delta/ds)=0$。得出测地线是最短线的必要不充分条件。Frenet 导数、Gauss 导数旁注“法导/诱导导数”。
+
+### 右栏
+
+**DG-B-p033-02** “2. 对矩阵，实际上一是对固定一个逐个”。如 $(b_{\alpha\beta})=\begin{pmatrix}b_{11}&b_{12}\\b_{21}&b_{22}\end{pmatrix}$。若升第一个指标 $b^\delta_\beta$，$\begin{pmatrix}b_1^1&b_2^1\\b_1^2&b_2^2\end{pmatrix}=G^{-1}(b_{\alpha\beta})$；对列向量逐个以 $G^{-1}$ 处理，$b_1^2=\sum_{\eta=1}^2g^{2\eta}b_{\eta1}$，$b^\delta_\beta=\sum_\eta g^{\delta\eta}b_{\eta\beta}$。若对第二个指标，则固定 $\alpha$ 的行向量 $(b_{\alpha1},b_{\alpha2})$ 右乘 $G^{-1}$，如 $(V_1,V_2)G^{-1}=(V^1,V^2)$，$b_\alpha^\beta=\sum_\eta b_{\alpha\eta}g^{\eta\beta}$。[下页继续双指标升降。]
+
+## 物理第 34 页
+
+### 左栏
+
+**DG-B-p034-01** 极小曲面方程。图：鞍形片；$z=u(x,y)$ 是一个曲面。$A(u)=\iint_\Omega\sqrt{1+u_x^2+u_y^2}\,dxdy$。若 $u$ 是一个极小曲面且 $\partial\Omega$ 固定不变，$u_\varepsilon(x,y)=u(x,y)+\varepsilon\eta(x,y)$，$\eta(\partial\Omega)=0$；“需做部分积分（补）”。得 $(1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0$。[首个二阶导原笔紧邻 $u_x$，依据同式和图定 $u_{xx}$，另见定位。]
+
+**DG-B-p034-02** 与等温曲率的关系，$\Longleftrightarrow H=0$。* 变分法，讨论高斯曲率和 $g_0$ 是度量；共形同它 $g=e^{2u}g_0$。要 $K$ 是常数 $\Rightarrow\Delta u-K_0+\lambda e^{2u}=0$；得出方程，为椭圆型，可以得出解的性质。[原行的 $\Delta u$ 与 $K_0$ 号数照原笔，未补证。]
+
+### 右栏
+
+**DG-B-p034-03** 对矩阵指标逐一升降：$b_\beta^\delta=\sum_{\eta=1}^2g^{\delta\eta}b_{\eta\beta}$、$b_\alpha^\delta=\sum_{\eta=1}^2b_{\alpha\eta}g^{\eta\delta}$；蓝笔“按顺序后便升降”。两个指标 $b^{\mu\nu}$ 可以分别升，矩阵 $(b^{\mu\nu})=G^{-1}(b_{\alpha\beta})G^{-1}$。举 $b^{21}=\sum_\eta g^{2\eta}b_\eta^1=\sum_{\eta,\zeta}g^{2\eta}b_{\eta\zeta}g^{\zeta1}$；一般 $b^{\mu\nu}=\sum_{\eta,\zeta}(g^{\mu\eta}b_{\eta\zeta}g^{\zeta\nu})$，同样两个指标 $b_{\mu\nu}=\sum g_{\mu\eta}b^{\eta\zeta}g_{\zeta\nu}$。[以对称 $G$ 和 $b$ 的行列约定读。]
+
+## 物理第 35 页
+
+### 左栏
+
+**DG-B-p035-01** 描述力学：$F(t,x,x')=m,d^2x/dt^2$，初值 $x'(0)=x_0$、$x(0)=y_0$ [原笔顺序如此]；找路径由 $p$ 到 $q$，图有两条连接弧 $x(t)$。$J(x)=\int L(t,x,x')dt$；$m x''=-\nabla V=F$（势与力）。
+
+**DG-B-p035-02** eg 麦克斯韦方程：$E$ 电场、$B$ 磁场；$E_i=E_i(t,x,y,z)$、$B_j=B_j(t,x,y,z)$。$\nabla\cdot E=\rho/\varepsilon_0$，$\nabla\times B=\mu_0j+(1/c^2)\partial E/\partial t$，$\nabla\cdot B$ [原笔未写等号]，$\nabla\times E+\partial B/\partial t=0$。[后面一句转到下一页，例子不补遗漏项。]
+
+### 右栏
+
+**DG-B-p035-03** 归纳 $F=(r_1,r_2,n)$，$\partial_\beta r_\alpha=\sum_{\delta=1}^2\Gamma^\delta_{\alpha\beta}r_\delta+b_{\alpha\beta}n$，$\partial_\beta n=-\sum_{\delta=1}^2b_\beta^\delta r_\delta$。$\partial_\beta F=F A_\beta$，$A_\beta=\begin{pmatrix}C_\beta&-P_\beta\\q_\beta^T&0\end{pmatrix}$，$C_\beta=(\Gamma^\gamma_{\alpha\beta})$，$q_\beta=(b_{1\beta},b_{2\beta})^T$，$P_\beta=(b^1_\beta,b^2_\beta)^T$，上方文字“由 $b_{1\beta},b_{2\beta}$ 将指标升高代入就有 Gauss 方程矩阵”。
+
+**DG-B-p035-04** 对两次求导 $\partial_\gamma\partial_\beta=\partial_\beta\partial_\gamma$（对矩阵），$\partial_\gamma A_\beta+A_\gamma A_\beta=\partial_\beta A_\gamma+A_\beta A_\gamma$。下以 $C_\beta,q_\beta,P_\beta$ 分块代入，左上角是一个 $2\times2$ 矩阵；页底写出 $\partial_\gamma C_\beta-\partial_\beta C_\gamma+C_\gamma C_\beta-C_\beta C_\gamma=P_\gamma q_\beta^T-P_\beta q_\gamma^T$ [后半项接第 36 页]。
+
+## 物理第 36 页
+
+### 左栏
+
+**DG-B-p036-01** $\Gamma^\delta_{\alpha\beta}$ 的物理意义：球面与箭头 $F$ 图，受力方向为内法线时“不受力”[原笔句法如此]。$F=m\vec a=m,d^2r/dt^2$，$F\perp\vec v$，$F\cdot\vec v=0$，$(v^2)'=0$；设 $|\vec v|=a$，$s=at$，由 Frenet，$r''(t)$ 为法向量且 $F$ 是法向量。Rem（是运动有初速度）。$m\vec a=F$，$F/m=-\Gamma^\delta_{\alpha\beta}u^{\alpha\prime}u^{\beta\prime}$ [原式右侧只写分量，未附基 $r_\delta$]，最后是所受外力；$\Gamma^\delta_{\alpha\beta}\ne0\Longleftrightarrow$ 受到力。[原笔作为物理直觉，不替成严格等价命题。]
+
+### 右栏
+
+**DG-B-p036-02** $C_\beta$ 的 $2\times2$ 矩阵。看 $(1,1)$ 元素，写
+$$\partial_\gamma\Gamma^1_{1\beta}-\partial_\beta\Gamma^1_{1\gamma}+\sum_{\eta=1}^2\Gamma^1_{\eta\gamma}\Gamma^\eta_{1\beta}-\sum_{\eta=1}^2\Gamma^1_{\eta\beta}\Gamma^\eta_{1\gamma}=R^1{}_{1\beta\gamma}.$$
+右边 $(P_\gamma q_\beta^T)_{11}-(P_\beta q_\gamma^T)_{11}=b^1_\gamma b_{1\beta}-b^1_\beta b_{1\gamma}$。将 $b^1_\gamma$ 展开为 $\sum_\eta g^{1\eta}b_{\eta\gamma}$，同 $R^1{}_{1\beta\gamma}$ 对应；约定 $\sum_\eta g_{1\eta}R^\eta{}_{1\beta\gamma}=R_{11\beta\gamma}$。结尾“是如何 $K=GR^1{}_{1\beta\gamma}$ 中的 $b,g$ 元素是一致的”[原句速记，见图，勿直接当公式]。[下页可能续推。]
