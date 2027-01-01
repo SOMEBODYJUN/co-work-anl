@@ -32,6 +32,6 @@
 
 ## 接续
 
-代码、生成原图、运行资源、构建脚本和证据已推送，构建临时目录可清理。按[Windows说明](pineapple-windows.md)下载并完整解压，运行pineapple-update.cmd；目标为当前用户的AppData/Local/菠萝之王，配置仍在原AppData/Roaming/com.maodie.personal-proxy。
+代码、生成原图、运行资源、构建脚本和证据已推送。本次创建的remake-dev/final/candidate/release、interaction、临时图像导出及下载核对目录已清理，保留原图、运行资产和Git中的证据；未触及用户Windows或其他工程。按[Windows说明](pineapple-windows.md)下载并完整解压，运行pineapple-update.cmd；目标为当前用户的AppData/Local/菠萝之王，配置仍在原AppData/Roaming/com.maodie.personal-proxy。
 
 这次范围是既有家门口五景，不将355处世界规划说成全部可玩。下一步是用户本机安装、实际手感与视觉反馈。尚未进行个人模型真实调用、本机桌面合成及低内存规格验收。已有小限制和测量口径见验收页；不为凑大地图而重新扩展本轮范围。
