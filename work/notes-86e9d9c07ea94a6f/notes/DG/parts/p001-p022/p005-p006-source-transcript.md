@@ -14,7 +14,7 @@
 
 $\gamma_1:I\to\mathbb R^n$、$\gamma_2:J\to\mathbb R^n$，求 $\gamma_2(\phi(t))=A\gamma_1(t)+b$，$A\in O(n)$。$v_i(t)=\|\gamma'_i(t)\|$，$s_i(t)=\int_{t_{i,0}}^t v_i(u)du$，局部 $t_i=t_i(s)=s_i^{-1}(s)$；$\chi_i(s)=\gamma_i(t_i(s))$，$\chi_2(s)=A\chi_1(\operatorname{sign}\det(J\phi)\,s+c)+b$〔DG-P005-Q03：括号中笔画不稳〕。求 $\kappa_i(t)$、$\tau_i(t)$，经 $t_i=t_i(s)$ 得 $\widetilde\kappa_i(s)$、$\widetilde\tau_i(s)$；写“取 $s=s^*$ 或 $c$”。
 
-eg：$\gamma_1(t)=(\cos t,\sin t,t^2)$；$g(u)=u+\sin u$；$\gamma_2(u)$ 写成三分量大括号：第一分量 $\frac{\sqrt2}{2}\cos g(u)-\frac{\sqrt2}{4}\sin g(u)+\frac{\sqrt2}{4}g(u)^2+2$，第二分量 $\frac12\cos g(u)+\frac{\sqrt6}{4}\sin g(u)-\frac{\sqrt6}{4}g(u)^2-1$，第三分量 $\frac{\sqrt2}{2}\sin g(u)+\frac{\sqrt2}{2}g(u)^2+3$〔DG-P005-Q04：系数待高倍核〕。蓝字 $v_1(t)=\|\gamma'_1(t)\|=\sqrt{1+4t^2}$，$\gamma'_1(t)=(-\sin t,\cos t,2t)$，$\gamma''_1(t)=(-\cos t,-\sin t,2)$。
+eg：$\gamma_1(t)=(\cos t,\sin t,t^2)$；$g(u)=u+\sin u$；$\gamma_2(u)$ 写成三分量大括号：第一分量 $\frac{\sqrt3}{2}\cos g(u)-\frac{\sqrt2}{4}\sin g(u)+\frac{\sqrt2}{4}g(u)^2+2$，第二分量 $\frac12\cos g(u)+\frac{\sqrt6}{4}\sin g(u)-\frac{\sqrt6}{4}g(u)^2-1$，第三分量 $\frac{\sqrt2}{2}\sin g(u)+\frac{\sqrt2}{2}g(u)^2+3$〔DG-P005-Q04：700 dpi 首项确认为 $\sqrt3/2$〕。蓝字 $v_1(t)=\|\gamma'_1(t)\|=\sqrt{1+4t^2}$，$\gamma'_1(t)=(-\sin t,\cos t,2t)$，$\gamma''_1(t)=(-\cos t,-\sin t,2)$。
 
 ## 第 6 页左栏
 
