@@ -87,7 +87,7 @@ export function targets(d:State) {
     }
     if (d.scene==="W004") {
       if(o.key==="movable_01") place(point(d.planter?5.3:4.5,7));
-      if(o.key==="optics_02") place(o,-.86,-1.27);
+      if(o.key==="optics_02") place(o,d.owner.x>o.x?.86:-.86,-1.27);
       if(o.key==="focus") place(point(d.cart,8.4));
     }
     if(d.scene==="W005"&&o.key==="focus") {
@@ -121,7 +121,7 @@ export function targets(d:State) {
     if(d.display)out.push(create("P41","两层陈列柜",7.46,4,["store_take"],-.57,0));
     if(d.drip)out.push(create("P39","三钩长架",3.5,.18,["store_take"],0,.57));
   }
-  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],0,0),index}));
+  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],0,-.49),index}));
   if(d.scene==="S6-001"&&d.area==="street")
     out.push(create("P.foamRack","缓滚借球架",17,0,["store_take"]));
   for(const [id,a,b,x1,y1,x2,y2] of edges) {
@@ -140,11 +140,19 @@ export function targets(d:State) {
   return out;
 }
 export function near(f:Floor,d:State,o:Target) {
-  return distance(d.owner,o.at)<.83&&f.visible(d.owner,o.at);
+  if(distance(d.owner,o.at)>=(o.key==="P22"?1.18:.83))return false;
+  if(f.visible(d.owner,o.at))return true;
+  // A hand can reach over the last strip of a padded collision hull. Do not
+  // move the ball or require the centre of the shoe to occupy that strip.
+  const reach=stand(f,o);
+  return !!reach&&distance(d.owner,reach)<.7&&f.visible(d.owner,reach);
 }
-// A movable object may have rolled into the boundary. Find the first real
-// foot position at the rim, without moving the object or crossing a partition.
 export function stand(f:Floor,t:Target) {
-  const offsets=[point(0,0),point(.33,0),point(-.33,0),point(0,.33),point(0,-.33),point(.49,.27),point(-.49,-.27)];
-  return offsets.map(p=>point(t.at.x+p.x,t.at.y+p.y)).find(p=>f.contains(p));
+  if(f.contains(t.at))return t.at;
+  for(const radius of [.18,.29,.42,.56,.69,.8]){
+    for(let i=0;i<16;i++){
+      const p=point(t.at.x+radius*Math.sin(i*Math.PI/8),t.at.y+radius*Math.cos(i*Math.PI/8));
+      if(f.contains(p))return p;
+    }
+  }
 }

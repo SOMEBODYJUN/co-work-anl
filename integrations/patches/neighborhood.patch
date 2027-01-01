@@ -110,7 +110,7 @@
      needs: {
 --- a/src-tauri/src/world/storage.rs
 +++ b/src-tauri/src/world/storage.rs
-@@ -11,6 +11,204 @@
+@@ -11,6 +11,215 @@
  const MAX_BYTES: u64 = 16 * 1024;
  const FILE: &str = "world.json";
  
@@ -265,6 +265,17 @@
 +    foam_press: f64,
 +    nose: f64,
 +    nose_wait: f64,
++    round: f64,
++    dog_hp: f64,
++    cat_hp: f64,
++    dog_x: f64,
++    cat_x: f64,
++    jump: f64,
++    attack: f64,
++    attack_age: f64,
++    cat_age: f64,
++    evade: f64,
++    result: f64,
 +    seen: String,
 +    seen_at: f64,
 +    last: String,
@@ -315,7 +326,7 @@
  #[derive(Serialize, Deserialize, PartialEq, Debug)]
  #[serde(rename_all = "lowercase")]
  enum Scene {
-@@ -57,6 +255,8 @@
+@@ -57,6 +266,8 @@
  #[serde(rename_all = "camelCase", deny_unknown_fields)]
  pub(crate) struct Snapshot {
      schema_version: u8,
@@ -324,7 +335,7 @@
      scene: Scene,
      owner: Point,
      dog: Point,
-@@ -71,6 +271,7 @@
+@@ -71,6 +282,7 @@
      fn valid(&self) -> bool {
          let n = &self.needs;
          self.schema_version == 1
@@ -332,7 +343,7 @@
              && valid_point(self.owner.x, self.owner.y)
              && valid_point(self.dog.x, self.dog.y)
              && self.deposits.len() <= 16
-@@ -81,7 +282,9 @@
+@@ -81,7 +293,9 @@
      }
  
      pub(super) fn outdoors(&self) -> bool {
