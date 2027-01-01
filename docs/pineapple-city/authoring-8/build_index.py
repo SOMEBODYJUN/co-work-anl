@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -17,7 +18,20 @@ def read_json(name):
     def reject_constant(value):
         raise ValueError(f"Non-finite JSON number: {value}")
 
-    return json.loads((ROOT / name).read_text(), parse_constant=reject_constant)
+    result = json.loads((ROOT / name).read_text(), parse_constant=reject_constant)
+
+    def check_numbers(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f"Non-finite JSON number in {name}")
+        if isinstance(value, dict):
+            for child in value.values():
+                check_numbers(child)
+        elif isinstance(value, list):
+            for child in value:
+                check_numbers(child)
+
+    check_numbers(result)
+    return result
 
 
 def resolve(record, cache):
@@ -62,13 +76,18 @@ def build():
     cache = {"detailed-scenes-7.json": details}
     old = {entry["id"]: entry for entry in source["scenes"]}
     old_actions = {a["id"] for s in details["scenes"] for a in s["interactions"]}
+    old_action_targets = {a["id"]: set(a["targets"])
+                         for s in details["scenes"] for a in s["interactions"]}
     errors, rows, seen_scenes, referenced_actions = [], [], set(), set()
     all_actions = set()
+    traced_targets = {}
     totals = Counter()
     groups = {}
 
     for group, filename in GROUPS.items():
         document = read_json(filename)
+        if document.get("status") != "paper-selected-unvalidated":
+            errors.append(f"{filename}: incorrect validation status")
         group_counts = Counter()
         for position, scene in enumerate(document["scenes"]):
             sid = scene["id"]
@@ -80,6 +99,8 @@ def build():
             if expected_group(sid) != group:
                 errors.append(f"{label}: wrong group")
             original = old[sid]
+            if scene.get("status") != "paper-selected-unvalidated":
+                errors.append(f"{label}: incorrect validation status")
             for field in ("frame", "layout", "fixedObjects", "decorative", "interactions",
                           "assetTasks", "acceptanceCases", "decisions", "continuity", "status"):
                 if not scene.get(field):
@@ -98,6 +119,8 @@ def build():
             original_slots = [resolve(r, cache) for r in original["dynamicSlots"]]
             fixed = {entry["id"]: entry for entry in scene["fixedObjects"]}
             slots = {entry["id"]: entry for entry in scene["dynamicSlots"]}
+            if len(fixed) != len(scene["fixedObjects"]) or len(slots) != len(scene["dynamicSlots"]):
+                errors.append(f"{label}: repeated object or slot ID")
             for name, expected, actual in (("fixed", original_fixed, fixed),
                                           ("slots", original_slots, slots)):
                 if {x["id"] for x in expected} != set(actual):
@@ -127,6 +150,9 @@ def build():
 
             geometry = ids_below(scene["layout"]) | ids_below(scene["fixedObjects"]) | ids_below(scene["dynamicSlots"])
             acceptance_ids = {case["id"] for case in scene["acceptanceCases"]}
+            if len(acceptance_ids) != len(scene["acceptanceCases"]):
+                errors.append(f"{label}: repeated acceptance ID")
+            action_ids = {action["id"] for action in scene["interactions"]}
             actual = set()
             for action in scene["interactions"]:
                 aid = action["id"]
@@ -152,9 +178,31 @@ def build():
                     errors.append(f"{label}:{aid}: sourceActionRef must be array")
                 else:
                     referenced_actions.update(refs)
+                    for ref in refs:
+                        traced_targets.setdefault(ref, set()).add(action["targetId"])
             missing = enabled - actual
             if missing:
                 errors.append(f"{label}: missing operations {sorted(missing)}")
+
+            asset_targets = set()
+            known_targets = set(fixed) | set(slots) | ids_below(scene["decorative"])
+            for task in scene["assetTasks"]:
+                target = task.get("targetId")
+                if target:
+                    asset_targets.add(target)
+                    if target not in known_targets:
+                        errors.append(f"{label}: unknown asset target {target}")
+                for field in ("actions", "handoff"):
+                    if isinstance(task.get(field), list) and set(task[field]) - action_ids:
+                        errors.append(f"{label}: unresolved asset action in {field}")
+                for part in task.get("contactPasses", []):
+                    if part.get("actionRef") not in action_ids:
+                        errors.append(f"{label}: unresolved asset contact action")
+                for field in ("socketRefs", "contactRefs", "contact", "bodyRefs"):
+                    if isinstance(task.get(field), list) and set(task[field]) - geometry:
+                        errors.append(f"{label}: unresolved asset geometry in {field}")
+            if (set(fixed) | set(slots)) - asset_targets:
+                errors.append(f"{label}: object or slot without asset/state task")
             questions = Counter(original["openQuestions"])
             decisions = Counter(decision.get("sourceQuestion", "") for decision in scene["decisions"])
             if questions - decisions:
@@ -168,7 +216,9 @@ def build():
                              sourceCapabilityKeys=len(required), enabledCapabilityKeys=len(enabled),
                              operations=len(scene["interactions"]), sourceQuestions=sum(questions.values()),
                              decisions=len(scene["decisions"]), assetTasks=len(scene["assetTasks"]),
-                             acceptanceCases=len(scene["acceptanceCases"]))
+                             acceptanceCases=len(scene["acceptanceCases"]),
+                             localPortals=len(scene["layout"]["portals"]),
+                             witnessRoutes=len(scene["layout"]["routes"]))
             group_counts.update(counts)
             rows.append({"id": sid, "name": scene.get("name", scene.get("label", original["name"])),
                          "group": group, "specRef": f"{filename}#/scenes/{position}",
@@ -184,6 +234,9 @@ def build():
     if referenced_actions != old_actions:
         errors.append(f"Old action trace differs: missing={sorted(old_actions-referenced_actions)}, "
                       f"unknown={sorted(referenced_actions-old_actions)}")
+    for old_action, targets in old_action_targets.items():
+        if targets - traced_targets.get(old_action, set()):
+            errors.append(f"{old_action}: old target not traced {sorted(targets-traced_targets.get(old_action, set()))}")
     report = {"version": 8, "status": "paper-selected-unvalidated",
               "sourceHead": "e4d69c12485f9b010f2b2fb37f28277aa67200ed",
               "meaning": "Coverage of declared design content; not proof of runtime, art, physics, performance or fun.",

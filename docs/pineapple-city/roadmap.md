@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | 总体体验与制作深度 | [8.0全场景规格](master-design-8.md)、[统一口径](production-contract-8.md)及[逐场索引](production-index-8.json)，保留[就绪评估](production-readiness-7.md)、[6.0连续世界](master-design-6.md)与[5.0全游戏](master-design-5.md) | 全部既有场景都有选定纸面方案，每项能力怎样用、何时生效与如何验证可追踪；文字不代替试玩 |
 | 交互共用规则 | [交互规则](interaction-rules-7.md)与[原型数据](interaction-archetypes-7.json) | 对象能力可组合，输入/接触/状态/物权/资源/失败/保存规则一致，本地例外明确 |
-| 全场景交互编目 | [全地点交互](scene-interactions-7.md)与[数据](scene-manifests-7.json) | 355节点分别列固定对象、动态来源、装饰、限制和未决；12权威详场引用可解析，不用数量掩盖未定布局 |
-| 关键详细规格 | [详细场景册](production-scenes-7.md)与[数据](detailed-scenes-7.json) | 原卡、局部布局、对象、手爪接触、动作相位、恢复和素材任务相符；标明候选与未验证 |
+| 全场景交互编目 | [全地点交互](scene-interactions-7.md)与[源数据](scene-manifests-7.json)，按[8.0索引](production-index-8.json)追到新规格 | 355节点保留固定对象、动态来源、装饰和限制；原722问题均有当前决策，旧12详案与38关键动作有追溯 |
+| 全部场景详细规格 | [旧景115](legacy-production-8.md)、[地表160](surface-production-8.md)、[外域80](frontier-production-8.md)及各自JSON | 逐目标能力有局部布局、对象、手爪接触、动作相位、恢复、素材和验收任务；每个选值带条件和判据，未冒称已运行 |
 | 连续地表 | [地表连续](continuous-surface-6.md)、[地点图谱](surface-atlas-6.md)与[规划数据](surface-world-6.json) | 片区、地形、水陆屏障、桥隧、可达面、路程与旧入口相符，不把相邻坐标当可穿墙的路 |
 | 连续外域 | [外域图谱](frontier-atlas-6.md)、[跨域](cross-domain-continuity-6.md)与[规划数据](frontier-world-6.json) | 每片内部可探索，跨海/地下/月轨保持真实入口、介质和返程；私船内部仍挂原VID |
 | 自由内容密度 | [密度](world-density-6.md)、[自由玩法库](freeplay-library-6.md)与[活动数据](world-events-6.json) | 活动实际挂地点、操作有两种做法、可以不接任务；静区存在，事件不冒充场景 |

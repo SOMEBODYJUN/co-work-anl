@@ -155,7 +155,7 @@ def domain(i,w):
     region=REG[w['region']]
     r=200 if 51<=i<=60 else 55 if i==70 else 82 if 76<=i<=78 else 0
     rail=w['support']=='失重扶轨'
-    key=w['frame']+('.drum' if r in (55,82) else '')
+    key=w['frame']
     loc=key+'/'+w['id']
     medium=FRAMES[(i-1)//10+1]
     if r and i>=70:
@@ -187,7 +187,7 @@ def portals(i,w,rail,span,spine,entry):
             'road':'步带外另隔6m双向车道与8×3m等车湾，停车再步入。','tram':'同侧矮台实车停稳再接乘位，工作轨不作过道。',
             'skiff':'BOAT02独立低泊位，非竞赛艇。验船孔、潮位、吃水、艇高和退泊量，离艇走高堤。',
             'rover':COACH+LOCK,'ferry':'独立公渡，不夹带整车或小艇。靠实解缆前可退，离缆后到安全端。',
-            'sync':LOCK,'publicShip':SHIP+LOCK,'ship':SHIP+LOCK+'原驾驶席Q选航段，E请求捕获/释放，按实际偏航和改靠量扣能。',
+            'sync':LOCK,'publicShip':SHIP+LOCK,'ship':SHIP+LOCK+'驾驶航图选航段，E请求捕获/释放，按实际偏航和改靠量扣能。',
             'airbus':'AIR12当班，实梯接同舱位，停飞改渡。','fly':'原机上验机型、风浪、载重、能量和改降量，AIR11仅水面，AIR04、12走长带，AIR03二选一。'}.get(mode,'')
         if {w['id'],e['to']}=={'F6-075','F6-079'}:extra+='双层透明梁长逾170m，犬轨在下。'
         if {w['id'],e['to']}=={'F6-060','F6-051'}:extra+=SEAM
@@ -246,10 +246,16 @@ def connect(i,p,spine,activity=False):
     if i not in LEGACY and activity:
         return path(spine,[x,0,0],[x,2,0],[x,y-1,h],p)
     return path(spine,[x,b,c],p)
-def route(rid,ps,rail,width,height,kind,to,src='hub'):
-    slope=max((abs(b[2]-a[2])/max(.001,math.dist(a[:2],b[:2])) for a,b in zip(ps,ps[1:])),default=0)
+def route(rid,ps,rail,width,height,kind,to,src='hub',radius=None,anchor_h=0):
+    def run(a,b):
+        if radius:
+            minimum_radius=radius-anchor_h-max(a[2],b[2])
+            assert minimum_radius>0
+            return math.hypot((b[0]-a[0])*minimum_radius/radius,b[1]-a[1])
+        return math.dist(a[:2],b[:2])
+    slope=max((abs(b[2]-a[2])/max(.001,run(a,b)) for a,b in zip(ps,ps[1:])),default=0)
     return dict(id=rid,points=ps,width_m=width,height_m=height,mode=kind,**{'from':src,'to':to},
-                maxGrade=None if rail else round(slope,5),layer='连续扶轨转接，握点间距≤0.45m；平行舱导轨不入练习岔。' if rail else
+                maxGrade=None if rail else round(slope,5),gradeBasis='按每段最小实际半径(R−h)折算弧向实长后核最大坡比。' if radius else '按平面实距核坡比。',layer='连续扶轨转接，握点间距≤0.45m；平行舱导轨不入练习岔。' if rail else
                 '沿实阶逐级受重，接侧扶手。' if slope>.12 else '按点间高差接缓坡和止滑平台，转角留直径2m回身。' if slope else '原支撑等高转弯，净边留退位。')
 # 原型裁剪后的单次接触。姿势、接触、撤回、受阻与复原字段按操作选用。
 # 手数、对位拍、接触候选拍、收手拍、输入、接触与提交、取消后、受阻
@@ -272,7 +278,7 @@ OPS={
 19:(0,6,12,8,'空格静观，方向选观察处','刺激沿许可介质可达才有退避，目见才记该个体当前行为','只存已发生刺激与观察','遮挡或离开留空，禁追捕'),
 21:(1,10,19,16,'空格选练法，方向定向后再确认发力','脚、轮或器具实触作用面才结算一次传力；后续碰撞逐次计','离手或离地后继续实体运动','越界进本地接回带，未触不记成绩'),
 22:(1,12,24,20,'空格核席选上下，方向跨门','手扶框，脚踩实梯再转载体，坐稳后占原VID席，不给驾驶权','离泊前反向下车，启动后到安全端','无席、桥未接或未稳停则原侧等候'),
-23:(2,12,24,18,'空格领控，W推进、S制动、A/D转向，停车Q交还','坐实握柄才交控，实际轮推或艇推扣本车消耗，移交清步行键','先在停带稳住再还控','他人占座或器材故障不夺控，保留原VID'),
+23:(2,12,24,18,'空格领控，W推进、S制动、A/D转向，停车Q开交班页、选合格接手者并等确认，器材退租到停带另办','坐实握柄才交控，实际轮推或艇推扣本车消耗，移交清步行键','先在停带稳住再还控','他人占座或器材故障不夺控，保留原VID'),
 24:(2,12,22,20,'从实驾席减速对位，明确确认系留/解系','实贴导向面先软约束，止轮或系牢才占泊位，解系复验离泊区','软接前退出，已锁另行解系','越速或满位退等待线'),
 25:(1,10,20,18,'空格选去侧，验门后确认换压','门槛清空，双闭后调压，达稳才解目标侧，不记自动通过','保持闭锁，走原侧复压','压差或跨门绳未清禁止转换'),
 26:(1,12,24,18,'空格确认换轨/换舱，方向移入','新端承力才交接一次，继承原世界姿态和速度，扣去新参照运动','保持当前实载体，返程反序','两端不齐或受阻留旧锁'),
@@ -467,7 +473,8 @@ def transaction(i,j,o,cap,ia,geometry,tag,live,party,src):
     binding=o.get('bindingKind')
     ref=[s for s in src if o['id'] in s['targets']] if not seen else []
     if i==15 and not seen:
-        if j in (3,9):ref=src[:2]
+        if j==3:ref=src[:]
+        elif j==9:ref=src[:2]
         elif j==4:ref=src[:1]
         elif j in (6,10):ref=src[1:2]
         elif j==5:ref=src[2:]
@@ -519,7 +526,7 @@ def transaction(i,j,o,cap,ia,geometry,tag,live,party,src):
         if k==11 and i>=61 and i not in (70,76,77,78):inp='沿扶轨WASD换手，空格锁下一实把，已受护才松原把'
         if k==23 and i==26:inp='确认领艇后W/S控推力，A/D控舵，空格停桨，松推不消横流'
         if k==24 and i==32:inp='实机按本型滑行/浮航，W推进、S减速，A/D转向，空格轮刹或水阻，E确认系留'
-        if k==24 and i==26:inp='W/S控推力，A/D校艉角，入垫后Q选系留'
+        if k==24 and i==26:inp='W/S控推力，A/D校艉角，入垫后仅在当前高亮「系留」时按E请求系留'
         if k==14 and i in (11,33,45):inp='方向选脚位，空格踩片，松开收脚'
         if k==14 and i==15:inp='空格预接，主人入场后I翻一片'
         if i==15 and j in (3,4,9) and k==28:
@@ -624,7 +631,7 @@ def sheet_scene(key,m):
     routes=[]
     for port in entries:
         ps=connect(i,port['position'],spine)
-        routes.append(route('R.'+port['id'],ps,rail,port['width_m'],port['height_m'],'口岸双向接线，乘运止于候位',port['id']))
+        routes.append(route('R.'+port['id'],ps,rail,port['width_m'],port['height_m'],'口岸双向接线，乘运止于候位',port['id'],radius=frame.get('radius_m'),anchor_h=frame['anchor'][2]))
     obs=[];slots=[];interactions=[];tasks=[]
     for j,raw in enumerate(fixed+dynamic):
         o=dict(raw)
@@ -687,7 +694,7 @@ def sheet_scene(key,m):
             if i==75 and p[1]==5:branch='沿x=6支轨锁腰，滑座过长镜；先回握主轨才卸腰托。'
             ps=connect(i,p,spine,True)
             if i==75 and p[1]==5:ps=path(spine,[6,2.5,2],[6,5,2],p)
-            routes.append(route(ap['routeRef'],ps,rail,width,2.25 if i==60 else 2.5,branch,ap['id']))
+            routes.append(route(ap['routeRef'],ps,rail,width,2.25 if i==60 else 2.5,branch,ap['id'],radius=frame.get('radius_m'),anchor_h=frame['anchor'][2]))
             o['approaches'].append(ap);o['sockets'].append(sk)
             refs=[ap['id'],sk['id'],ap['routeRef']]+([fx['id']] if fx else [])
             act=transaction(i,j,o,cap,rule,refs,sub,is_slot,m['localOverrides']['party'],acts)
@@ -737,7 +744,7 @@ PREFACE="""# 外域八区 · 八十处制作卡
 以 005 为例，问清谁在用水车，才把自己的杯板接到空位。先对双销，固定之后才把水引到杯上。把第三杯摘掉，应该能听见空一拍。取下杯板得先泄水卸载，存进署名格，腾出水车给下一位。回来看水面，新水痕盖着上次的滴点，整板仍在实格。若重新进门就得到另一块板，先核对原物保管与交接记录。
 
 1. 在下表按旧编号找地点。每行写现场剖面、许可操作与一项不同做法。进入数据同号的 `frame` 和 `layout`，从 `itinerary.enter` 逆走入口支线到公共带 `hub`，沿目标的 `routeRef` 到操作位，循原支线撤回，再走出口。另换一个来向试一次。口岸尺寸为本地人行口净空，载体外廓另验。
-2. 坐标用局部米。路线按折点顺次连接，宽高是沿整段的净空要求，`maxGrade` 为高差除以水平投影，短阶另核每级。失重时沿扶轨，坡度留空。压侧和外场分别验界。转鼓横向为铺展弧长增量，计算实长须乘以当前半径比。跨缝不重置圈数、绳折点、速度或时钟。
+2. 坐标用局部米。路线按折点顺次连接，宽高是沿整段的净空要求，`maxGrade` 为高差除以水平投影，短阶另核每级。失重时沿扶轨，坡度留空。压侧和外场分别验界。转鼓横向为铺展弧长增量，计算实长须乘以当前半径比；有高差的段按最小实际半径核坡比，060跨缝选0.07270。跨缝不重置圈数、绳折点、速度或时钟。
 3. 操作按 `targetId` 和 `capability` 取一条。每条 `geometryRefs` 指出接近点 A、接触口 S、路径 R，远端另有 E。A 的位置指足底或扶轨腰锚，`reachOrigin` 取该姿态肩、眼、脚或支点。S 为起始接触、取景口或操纵口。运动跟随原件，接触前重新验手势、视线、阻挡与实际距离。检查只读当下可见部分，禁止把停用的门当墙饰。
 4. 选择与阅读停表。回到现场再按当前提示。空格只确认高亮动词，精调先明确切入，专用键按旧上下文。接触拍是首个候选，必须等实触和许可，后来发生的传力、占位、交接逐项给回执。单次检查不连带操作其他能力，主件和组件共用的检查只列一次。独行跳过犬专属步骤，不能代犬同意或照护。
 5. `assetTasks` 分给原物件和来源，`acceptanceCases` 是要执行的试验。除每景的另一种做法，还要逐动作跑正常、受阻、撤前、撤后、重开、来回。切至静音，确认推移方向、误触位置和锁态都能读。旧四场的原始整套动作保留在 `continuity.sourceActions`，`sourceActionRef` 标出所参与的旧流程，原动作的时窗、前提和输入优先。标识相关不等于自动串联执行。
@@ -1068,6 +1075,7 @@ def verify(data):
         expected|={(o['id'],cap) for o in source['dynamicSlots'] for cap in o.get('binding',{}).get('capabilities',[])}
         assert {(a['targetId'],a['capability']) for a in s['interactions']}==expected and len(s['interactions'])==len(expected)
         layers=s['layout'];f=s['frame']
+        assert f['parent']==WORLD[k]['frame'],(k,f['parent'],WORLD[k]['frame'])
         def inside(pt,frame):
             b=layers['bounds'] if frame==f['id'] else f['effect']['bounds']
             assert frame==f['id'] or frame==f['effect']['id']

@@ -639,7 +639,8 @@ def build_action(k,ix,obj,cap,p,n,ht,fr):
     if cap=='open_close' and label=='雨具墙柜':needle+='。先向右侧退到扇扫外，左手可保牵。'
     if cap=='tether' and binding(k)=='dog_leash':
         if k=='W001':p=vec(2.45,1.6,0);n=[0,1]
-        hands=2;ht=.62;inp='近身F主动扣解，门钩空格可起扣。Shift只收，手动T36以WASD微调后新按F'
+        hands=2;ht=.62
+        inp='近身F主动扣解'+('，门钩空格可起扣' if k=='W001' else '')+'。Shift只收，手动T36以WASD微调后新按F'
         tick='扣0–12临时转手，解0–18卸力/扣13–36走近停钟对P22，解19–29退舌/扣42合舌，解30脱环/扣72试拉收手；解54盘绳、66收身'
         hit='只对本犬本绳。合舌接犬环，退舌回掌；无放区许可或仍有保护约束不能追逐。'
         fail='绕点未解、非同侧或犬不愿则退近重选，F不缓存'
@@ -765,6 +766,10 @@ def make(k):
         label=obj['label'];uid=obj['id']
         if slot:
             slots.append(obj)
+            if k in ('W092','W094') and label in ('主人P57','同行犬P58'):
+                obj['sourceCondition']=obj['condition']
+                who='主人' if label=='主人P57' else '主人与本犬'
+                obj['condition']=f'{label}原件已合法取得，{who}与原件同在{k}有压换装位且可达，收存、手持或已穿皆可识别'
             obj['lifetime']=dict(enter=obj['condition'],refresh='按'+obj['dedupe']+'锁定'+label+'的唯一来源。随原实体或采样时刻更新，暂停不推进。',exit=obj['rule'],save='保留源ID、最后位置、占用、批次与触次；不因返场重复分配。')
             if 'binding' not in obj:
                 obj['projection']=dict(frame=k+'.local',sourcePosition=src['fixedObjects'][0]['placement'],scope='只投射'+obj['source']+'，从实际承载者、源表或当拍介质读，源不在时隐去。无独立主动命中。')
@@ -998,8 +1003,16 @@ def refine(sc):
             act['commit']['effect']='左手托帘角、右手捏簧夹入，夹闭且通道复核后只改本船VID.cabin布局，无新耗材。'
         if cap=='open_close' and label=='贴地折阶':
             act['commit']['effect']='停机解销后折阶展开80°，底脚接地并锁销才可承人。清脚再收折，收锁后才许解桩。'
-        if cap=='equip' and 'P5' in label:
-            act['preconditions']+='只在原W092和W094有压更衣侧，P57主人、P58犬各自验封和余量，P58还须犬自愿。专扣不代日常绳，不扩展到新真空。'
+        if k in ('W092','W094') and cap=='equip' and label in ('主人P57','同行犬P58'):
+            act['preconditions']+='可从收存或手持状态首次穿戴。卸下须已返回有压换装位并确认无失护风险。'
+            if label=='同行犬P58':
+                act['preconditions']+='菠萝在场、自愿且四爪有支撑。'
+                act['phases']['contact']='18起依次套入前后爪，沿躯干合紧实扣，末扣复核四肢活动余量'
+            else:
+                act['failure']='原件不适配或与旧件冲突则停在有压侧，保留原物位置。独行不查犬。'
+            act['commit']['effect']='末扣合妥才把原件转到对应装备位，逆序卸下后回原手或实格。穿戴不授外线通行权。'
+        if k in ('W092','W094') and cap=='airlock':
+            act['preconditions']+='仅出闸进入W092与W094之间的旧外线时，主人须穿妥P57；带犬另验本犬自愿、穿妥P58及专扣全程连接，犬不得独出。分别核密闭和到下一安全点的余量，同行取较小值。回闸不以出发余量阻挡，先封外门、复压再入更衣侧。其他真空区域不放行。'
         if cap=='hazard' and k not in ('AP01','ST05','W072'):
             act['input']['confirm']='侧看提示，WASD缓步前进或沿退线回撤，禁行时不提供强入动作。'
         if cap=='hazard' and k in ('AP01','ST05'):
@@ -1008,6 +1021,10 @@ def refine(sc):
         if cap=='pilot':
             act['preconditions']+='只限已授权且合型的原机；单座或无真实值守席时禁交班，未获回执不得离席。'
             act['input']['controls']='实船W/S推力、A/D转首、Z/C横移、R/V升降，空格消漂，E请求捕获。' if k.startswith('ST') else '固定翼W/S推力、A/D压转、R/V升降、空格回平；滑翔W/S只控阻力片。旋翼或飞艇W/S前后、A/D转向、Z/C横移、R/V升降。'
+    if k in ('W092','W094'):
+        probe=next(case for case in sc['acceptanceCases'] if case['id'].endswith('.party'))
+        probe['steps']+=' 另从未穿过的收存原件起，在有压侧独穿P57、同犬试P58，分别故意留一扣未合或余量不足，随后补齐重验。'
+        probe['expected']+=' 首次可穿。未合扣、密闭或余量不足不得出外闸，拒绝不强穿，回压后原件可卸。'
     return sc
 
 
@@ -1042,6 +1059,17 @@ def verify(data):
             if ap['frame']==k+'.local':
                 b=s['layout']['bounds']
                 assert all(l<=z<=h for z,l,h in zip(ap['position'],b['min'],b['max'])),ap
+        if k in ('W092','W094'):
+            for slot in s['dynamicSlots']:
+                if slot['label'] not in ('主人P57','同行犬P58'):continue
+                original=next(o for o in old['dynamicSlots'] if o['id']==slot['id'])
+                equip=next(a for a in acts if a['targetId']==slot['id'] and a['capability']=='equip')
+                assert slot['sourceCondition']==original['condition']
+                assert slot['condition']==slot['lifetime']['enter'] and slot['condition'] in equip['preconditions']
+                assert '首次穿戴' in equip['preconditions'] and '实际穿戴' not in equip['preconditions']
+        for a in acts:
+            if a['capability']=='tether' and k in ('W001','W017','W082'):
+                assert ('门钩空格可起扣' in a['input']['confirm'])==(k=='W001')
         for o in s['fixedObjects']:
             assert not any(t in o['material'] for t in ('未定','待定'))
             assert set(o['capabilities'])==set(rules[o['archetype']]['capabilities']).union(*(c['capabilities'] for c in o['components']))
@@ -1066,11 +1094,11 @@ def handbook(data):
 
 ## 连续回查的六条路径
 
-1. W004后廊回W001，侧廊犬支门仅供已约回窝的原犬。主人先放伞验水，再取同一绳从W002出门。分别查扣前T41、合舌T42和解扣T30。前者读档退原保管，扣后保连接只补收势，解后仍等T66收身。开门不替人擦脚，脱日常绳不解除其他保护。
+1. W004后廊回W001，侧廊犬支门仅供已约回窝的原犬。主人先放伞验水，再取同一绳从W002出门。分别查扣前T41、合舌T42和解扣T30。前者读档退原保管，扣后保连接只补收势，解后仍等T66收身。仅小屋门钩可用空格起扣，W017和W082均需近身F。脱日常绳不解除其他保护。
 2. W015模型池卸下第三颗珠，沿高侧去实船泊位。只有实船能去W050，再走浮桥去AP02。W050去近岛和西堤的船各有班号，私机留岛后仍有人的公共返程。原西堤渡段24千米约1200活动秒，分水点和避岛走法依[跨域册](cross-domain-continuity-6.md)。
 3. W069领实灯，坐矿车去W070，从W075到W076换客厢上行285米。W070背门及W076井底沿用日井坐标，不压成地表捷径。W078至W081只走免费访客牌允许的面。内门、样品封闭侧及离心环座列仍不可跨。闭展时沿白线到W082或退W077。
 4. W037至AP01，看清风袋后在草带实牵AIR02，返向从AP03重验索与回收面。AIR08在塔桥撤出后出航，实到合格NPC同乘，Q开页选人、回车确认，退页续时等回执。原例主机每秒60米、前方可辨480米，预读先选1050米，算式下限990米，810米为拒绝样本。其他速度与闭合量重算。
-5. W088只上行到W089，回程经W087。W091到W092另换月降艇，步行可经W093到W094。P57与同行P58只有W092至W094的旧外线允许，分别验余量和专扣。旧坑不通新裸地，真空不传外部空气声或嗅迹。
+5. W088只上行到W089，回程经W087。W091到W092另换月降艇，步行可经W093到W094。W092、W094有压换装位可从未穿过的原件开始，主人穿P57，同行犬自愿穿P58。只有出闸进入两地间旧外线时才验穿妥、密闭与返程余量，携犬另验专扣。旧坑不通新裸地，真空不传外部空气声或嗅迹。
 6. 在ST05先验大环、新旧轨锁和密封，进入自己的SHIP09试帘。只有原NPC科考船实在并接桥才通W095至W100。若公船离港，旅客走独立保障班回W091。各轴侧失重扶轨、犬舱固定，转鼓双锁对速并稳压后才能在许可面换牵。所有路线沿用四有效现实小时一天，暂停全停，离线不补罚或生产，赛事沿用原180首奖账。
 
 ## 按场景查阅
