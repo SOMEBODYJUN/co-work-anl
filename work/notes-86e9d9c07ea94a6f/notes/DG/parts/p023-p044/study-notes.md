@@ -175,3 +175,28 @@ $$ (1+u_y^2)u_{xx}-2u_xu_yu_{xy}+(1+u_x^2)u_{yy}=0. $$
 
 > [!note] 蓝色·曲率分量（DG-B-p036-02）
 > 四下标 Riemann 张量的第一个下标由度量下降：$R_{i\alpha\beta\gamma}=g_{i\eta}R^\eta{}_{\alpha\beta\gamma}$。原稿页底的速记不能写成普遍的 $K=G R^1{}_{1\beta\gamma}$；二维 $K=R_{1212}/\det G$，须选正确的四个下标和号数约定。
+
+## 13. 相容的一阶系统及坐标线
+
+右栏第 37–38 页将标架积分抽象为 $Y_t=A(t,s)Y$、$Y_s=B(t,s)Y$。两方向交换给 $A_s-B_t+AB-BA=0$（按 $Y_t=AY,Y_s=BY$ 的列向量约定）；在 $s=s_0$ 解 $t$ 方程后，沿 $s$ 解第二方程。令 $F=Y_t-AY$，相容条件使 $F_s=BF$ 且 $F(t,s_0)=0$，唯一性便给 $F=0$。[DG-B-p037-03、p038-02–03]
+
+> [!note] 蓝色·作用方向（DG-B-p038-02）
+> 第 35 页采用行标架矩阵 $F_{\mathrm{frame},\beta}=F_{\mathrm{frame}}A_\beta$；这里右栏另用列向量 $Y_t=AY$。两个零曲率等式的乘法次序须各自按约定计算，不能直接把矩阵 $A$ 原封不动搬过去。
+
+第 39 页在正交参数 $\mathrm I=E,du^2+G,dv^2$ 中，让 $u$ 坐标线为测地线；由测地曲率的例式 $k_{u}=-(2\sqrt G)^{-1}\partial_v\log E=0$，推得 $E=E(u)$。取 $\widetilde u=\int_{u_0}^u\sqrt{E(u)}du,\widetilde v=v$，则 $\mathrm I=d\widetilde u^2+\widetilde G(\widetilde u,\widetilde v)d\widetilde v^2$。固定 $\widetilde v$ 的 $\widetilde u$ 增量就是该坐标线的长度。[DG-B-p039-01–02]
+
+第 40 页由此比较同一坐标带内两端点的曲线长度：$L(\widetilde C)=\int\sqrt{\dot{\widetilde u}^{,2}+\widetilde G\dot{\widetilde v}^{,2}}dt\ge\int|\dot{\widetilde u}|dt\ge|\widetilde u(q)-\widetilde u(p)|$。所以足够小的测地坐标邻域内，坐标测地线段达到最短。[DG-B-p040-01]
+
+> [!note] 蓝色·范围（DG-B-p040-01）
+> 不经过限制的两点可能没有全局最短测地线（例如去掉一点的平面中绕缺口的路径）；上面长度比较只在该坐标带且端点与坐标曲线相配时成立。原稿红笔绕点图与局部不等式须分开理解。
+
+正交参数中 $\Gamma^1_{11}=E_u/(2E)$。第 40 页右栏继续以 $\mathrm I=v^2du^2+c^2dv^2$ 计算 Christoffel 符号，下一页须承接 $\Gamma^1_{12}$ 的值。[DG-B-p039-03、p040-03]
+
+## 14. 沿曲线的 Darboux 标架
+
+取单位切向 $e_1=r'(s)$、曲面法向 $e_3=n(s)$，并以 $e_2=e_3\times e_1$。沿曲线的 $e_1'$ 投影到法向得法曲率 $k_n=\langle r''(s),n\rangle$；切面内的投影是有向测地曲率 $k_g$，曲面法向的转动给测地挠率 $\tau_g$。第 39 页底三阶矩阵速记和第 40 页的三个内积/三重积共同给出这组量。[DG-B-p039-04、p040-02]
+
+> [!note] 蓝色·有向三重积（DG-B-p040-02）
+> 若 $(a,b,c)=a\cdot(b\times c)$，$e_2=n\times r'$，则 $k_g=r''\cdot(n\times r')=(r',r'',n)$；$\tau_g$ 的正负依所取 Darboux 矩阵约定，原稿的三重积保持原样。
+
+第 37 页左栏的受力、惯性质量与时空间隔例子，以及第 38 页左栏的浅色曲线草图，是课堂旁例；保真稿逐图定位，不用它们推断这里的 Gauss–Codazzi 结论。[DG-B-p037-01–02、p038-01]

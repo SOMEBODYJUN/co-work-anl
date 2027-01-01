@@ -141,3 +141,16 @@
 | [36](images/p036/full.jpg) | [r11](images/p036/r11.jpg) 球面力图、匀速 01 | [r12](images/p036/r12.jpg) 左上 $(1,1)$ 元素起式 02 | [r21](images/p036/r21.jpg) 速率、Frenet 01 | [r22](images/p036/r22.jpg) $R^1{}_{1\beta\gamma}$ 与 $b$ 02 | [r31](images/p036/r31.jpg) 外力与 $\Gamma$ 比喻 01 | [r32](images/p036/r32.jpg) $R$ 降指标、页末速记 02 |
 
 第 34 页极小曲面的第一项依 `p034/r21.jpg` 的 $u_x$ 字形与左右两项结构定为 $u_{xx}$；笔画草写，复习稿还以面积泛函 Euler–Lagrange 式互证。第 35 页 $A_\beta$ 的上右负号依据 `p035/r12.jpg` 的 $\partial_\beta n=-\sum b^\delta_\beta r_\delta$ 与块矩阵同现。第 36 页 $R^1{}_{1\beta\gamma}$ 依 `p036/r12.jpg`、`p036/r22.jpg` 连续展开，下标解释只在复习稿作条件性说明。
+
+## 物理页 37–40
+
+四页先逐页整看 `full.jpg`，再核每页六区。第 38 页左栏下半绝大部分空白及灰色速写也作为图像保留；下列区域链接都在各自页的 `images/pNNN/` 下。
+
+| 页 | r11 左上 | r12 右上 | r21 左中 | r22 右中 | r31 左下 | r32 右下 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [37](images/p037/full.jpg) | [r11](images/p037/r11.jpg) 力与质量 01 | [r12](images/p037/r12.jpg) PDE 两方程 03 | [r21](images/p037/r21.jpg) 内在空间、矩阵草图 02 | [r22](images/p037/r22.jpg) $Y_t,Y_s$、曲面网图 03 | [r31](images/p037/r31.jpg) 时空间隔 02 | [r32](images/p037/r32.jpg) $s_0$ 初值延拓 03 |
+| [38](images/p038/full.jpg) | [r11](images/p038/r11.jpg) 厚度与浅笔图 01 | [r12](images/p038/r12.jpg) $F=Y_t-AY$、相容式 02 | [r21](images/p038/r21.jpg) 灰色螺旋与曲线图 01 | [r22](images/p038/r22.jpg) $F_s=BF$、第 1–2 步 02、03 | [r31](images/p038/r31.jpg) 左栏留白仅边缘字迹 01 | [r32](images/p038/r32.jpg) 第 3–4 步、唯一性 03 |
+| [39](images/p039/full.jpg) | [r11](images/p039/r11.jpg) 正交网图、$E,G$ 01 | [r12](images/p039/r12.jpg) $\Gamma$ 升指标 03 | [r21](images/p039/r21.jpg) $k_{u}=0$、$E(u)$ 与新坐标 01、02 | [r22](images/p039/r22.jpg) $\Gamma^1_{11}$、曲率速记 03、04 | [r31](images/p039/r31.jpg) 两线间长度、$L_1=L_2$ 02 | [r32](images/p039/r32.jpg) Darboux $e_i$ 与三阶矩阵 04 |
+| [40](images/p040/full.jpg) | [r11](images/p040/r11.jpg) 红色绕点图、局部最短示意 01 | [r12](images/p040/r12.jpg) $k_n$、$k_g$ 定义 02 | [r21](images/p040/r21.jpg) 两条曲线与红笔注 01 | [r22](images/p040/r22.jpg) $\tau_g$、三重积、红笔 Rem 02、03 | [r31](images/p040/r31.jpg) 长度不等式与端点 01 | [r32](images/p040/r32.jpg) $v^2du^2+c^2dv^2$、$\Gamma^1_{12}$ 03 |
+
+第 38 页相容式依 `p038/r12.jpg` 的 $A_s-B_t+AB-BA=0$ 与同栏 $F_s=BF$ 判定；第 39 页 $E=E(u)$ 依 `p039/r21.jpg` 的 $k_u=0$ 及 $\partial_v\ln E$ 连行，故定稿；其曲率速记的第一分子仍疑，不以标准公式替换。第 40 页红笔绕点示意与 `p040/r31.jpg` 的长度不等式分别支持“全局未必”和“坐标邻域内最短”，保真保留各自语境。
