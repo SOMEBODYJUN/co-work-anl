@@ -1,0 +1,345 @@
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "maodie-desktop-pet",
+   "private": true,
+-  "version": "0.2.0",
++  "version": "0.3.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "菠萝之王",
+-  "version": "0.2.0",
++  "version": "0.3.0",
+   "identifier": "com.maodie.personal-proxy",
+   "build": {
+     "beforeDevCommand": "pnpm dev",
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "maodie-desktop-pet"
+-version = "0.2.0"
++version = "0.3.0"
+ description = "菠萝之王跨平台桌宠"
+ authors = ["Maodie contributors"]
+ edition = "2021"
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -2135,7 +2135,7 @@
+ 
+ [[package]]
+ name = "maodie-desktop-pet"
+-version = "0.2.0"
++version = "0.3.0"
+ dependencies = [
+  "base64 0.22.1",
+  "crc32c",
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -14,7 +14,10 @@
+ // Keep both bundles on demand. The world never imports chat, store or pet
+ // modules, while the desktop leaves the entire world and its atlas unloaded.
+ const App = React.lazy(async () => {
+-  if (windowLabel === "world" || windowLabel.startsWith("world-")) return import("./app/WorldApp");
++  if (windowLabel === "world" || windowLabel.startsWith("world-")) {
++    return new URLSearchParams(window.location.search).get("classic") === "1"
++      ? import("./app/WorldApp") : import("./neighborhood/App");
++  }
+   if (windowLabel === "chat") return { default: (await import("./app/ChatApp")).ChatApp };
+   if (windowLabel === "settings") return { default: (await import("./app/SettingsApp")).SettingsApp };
+   return { default: (await import("./app/PetApp")).PetApp };
+--- a/src/app/WorldApp.tsx
++++ b/src/app/WorldApp.tsx
+@@ -88,6 +88,7 @@
+               <output>{hud.muted ? 0 : Math.round(hud.volume * 100)}%</output>
+             </div>
+             <button className="world-action" onClick={send("pause")} aria-label="继续">继续 <kbd>Esc</kbd></button>
++            <button onClick={() => session.current?.returnToStreet()}>去家门口五景</button>
+             <button onClick={send("leave")}>保存并回桌面</button>
+           </>}
+           {hud.warning && <p role="alert">{hud.warning}</p>}
+--- a/src/world/session.ts
++++ b/src/world/session.ts
+@@ -221,6 +221,22 @@
+     });
+   }
+ 
++  async returnToStreet() {
++    if (this.status !== "ready" || !this.menu) return;
++    this.status = "closing";
++    this.stop();
++    this.refresh();
++    await this.write;
++    try {
++      await saveWorld(structuredClone(this.world.data));
++      if (!this.signal.aborted) window.location.replace("?window=world");
++    } catch {
++      this.status = "ready";
++      this.warning = "暂时无法保存，留在原地。";
++      this.refresh();
++    }
++  }
++
+   private async leave(discard: boolean) {
+     if (this.status === "closing" || this.signal.aborted) return;
+     const previousStatus = this.status;
+--- a/src/world/save.ts
++++ b/src/world/save.ts
+@@ -4,6 +4,7 @@
+ export type Deposit = Point & { kind: "pee" | "poop" };
+ export type WorldSave = {
+   schemaVersion: 1;
++  neighborhood?: unknown;
+   scene: Scene;
+   owner: Point;
+   dog: Point;
+@@ -51,6 +52,7 @@
+     }
+   }
+   return {
++    ...(record(data.neighborhood) ? {neighborhood: structuredClone(data.neighborhood)} : {}),
+     schemaVersion: 1, scene, owner: copy(owner), dog: copy(dog),
+     windowOpen: data.windowOpen === true,
+     needs: {
+--- a/src-tauri/src/world/storage.rs
++++ b/src-tauri/src/world/storage.rs
+@@ -11,6 +11,204 @@
+ const MAX_BYTES: u64 = 16 * 1024;
+ const FILE: &str = "world.json";
+ 
++// Only gameplay fields cross this boundary. There is no arbitrary map,
++// free-form note, path, input queue, wall clock or embedded JSON payload.
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Walker {
++    x: f64,
++    y: f64,
++    dir: u8,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Ball {
++    place: String,
++    x: f64,
++    y: f64,
++    z: f64,
++    vx: f64,
++    vy: f64,
++    vz: f64,
++    spin: f64,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Waste {
++    x: f64,
++    y: f64,
++    solid: bool,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Neighborhood {
++    version: u8,
++    clock: f64,
++    scene: String,
++    area: String,
++    owner: Walker,
++    dog: Walker,
++    cat: Walker,
++    leash: String,
++    home_alone: bool,
++    waiting: bool,
++    door_pass: bool,
++    rest: String,
++    sleep: bool,
++    wake_until: f64,
++    quiet_until: f64,
++    sit: String,
++    bark: f64,
++    thirst: f64,
++    fatigue: f64,
++    toilet: f64,
++    waste: Vec<Waste>,
++    sealed: f64,
++    bags: f64,
++    front: bool,
++    side: bool,
++    closet: bool,
++    window: f64,
++    lamp: f64,
++    mat: f64,
++    mat_wet: [f64; 2],
++    mat_dry: bool,
++    paws: f64,
++    towel: f64,
++    towel_hung: bool,
++    coat: String,
++    umbrella: String,
++    coat_wet: f64,
++    umbrella_wet: f64,
++    rope_wet: f64,
++    homewear: bool,
++    jersey: bool,
++    harness: bool,
++    dog_coat: bool,
++    travel: bool,
++    travel_open: bool,
++    display: bool,
++    display_book: bool,
++    drip: bool,
++    bottle: f64,
++    water: f64,
++    food: f64,
++    bag: f64,
++    consumed: f64,
++    eaten: f64,
++    drained: f64,
++    spilled: f64,
++    filled: f64,
++    has_bottle: bool,
++    has_bag: bool,
++    nest_turn: bool,
++    nest_moved: bool,
++    sofa_moved: bool,
++    bowl_moved: bool,
++    house: bool,
++    lid: bool,
++    pad: bool,
++    book: bool,
++    page: f64,
++    view: f64,
++    mail: bool,
++    letter: String,
++    greeted: bool,
++    decline_until: f64,
++    slide: f64,
++    slow: bool,
++    slow_timer: f64,
++    planter: bool,
++    cart: f64,
++    fish: bool,
++    prints: bool,
++    familiar: bool,
++    retreat_until: f64,
++    contests: f64,
++    cat_wins: f64,
++    dog_wins: f64,
++    invitation: f64,
++    chase: f64,
++    contact: f64,
++    street_gate: bool,
++    air: String,
++    crate: bool,
++    box_x: f64,
++    held_box: bool,
++    pinned: bool,
++    angle: f64,
++    angular: f64,
++    push: f64,
++    hard: Ball,
++    foam: Ball,
++    net_pulled: bool,
++    impacts: f64,
++    bank_mask: f64,
++    wall_x: f64,
++    wall_y: f64,
++    arch: f64,
++    rim: f64,
++    over: f64,
++    netted: f64,
++    chalk: bool,
++    mark: bool,
++    mark_x: f64,
++    mark_y: f64,
++    read_mark: bool,
++    read_wall: bool,
++    foam_press: f64,
++    nose: f64,
++    nose_wait: f64,
++    seen: String,
++    seen_at: f64,
++    last: String,
++    serial: f64,
++}
++
++
++impl Neighborhood {
++    fn valid(&self) -> bool {
++        let token = |s: &str| {
++            s.len() <= 96
++                && s.bytes()
++                    .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
++        };
++        let coord = |x: f64, y: f64| (-4.0..=40.0).contains(&x) && (-5.0..=26.0).contains(&y);
++        self.version == 1
++            && matches!(
++                self.scene.as_str(),
++                "W001" | "W002" | "W004" | "W005" | "S6-001"
++            )
++            && matches!(self.area.as_str(), "street" | "hard" | "lock" | "soft")
++            && matches!(self.leash.as_str(), "hook" | "waist" | "clipped")
++            && matches!(self.air.as_str(), "closed" | "outer" | "inner")
++            && matches!(self.letter.as_str(), "neighbor" | "hand" | "box")
++            && matches!(
++                self.hard.place.as_str(),
++                "crate" | "carried" | "ground" | "net"
++            )
++            && matches!(self.foam.place.as_str(), "rack" | "carried" | "ground")
++            && [self.umbrella.as_str(), self.coat.as_str()]
++                .iter()
++                .all(|s| matches!(*s, "closet" | "worn" | "hand" | "rack"))
++            && [&self.rest, &self.sit, &self.seen, &self.last]
++                .iter()
++                .all(|s| token(s))
++            && [&self.owner, &self.dog, &self.cat]
++                .iter()
++                .all(|p| p.dir < 8 && coord(p.x, p.y))
++            && self.waste.len() <= 16
++            && self.waste.iter().all(|p| coord(p.x, p.y))
++            && self.clock >= 0.0
++            && self.water + self.bottle + self.consumed + self.spilled + self.drained
++                == 9.0 + self.filled
++            && self.food + self.bag + self.eaten == 12.0
++    }
++}
++
+ #[derive(Serialize, Deserialize, PartialEq, Debug)]
+ #[serde(rename_all = "lowercase")]
+ enum Scene {
+@@ -57,6 +255,8 @@
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub(crate) struct Snapshot {
+     schema_version: u8,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    neighborhood: Option<Box<Neighborhood>>,
+     scene: Scene,
+     owner: Point,
+     dog: Point,
+@@ -71,6 +271,7 @@
+     fn valid(&self) -> bool {
+         let n = &self.needs;
+         self.schema_version == 1
++            && self.neighborhood.as_ref().is_none_or(|d| d.valid())
+             && valid_point(self.owner.x, self.owner.y)
+             && valid_point(self.dog.x, self.dog.y)
+             && self.deposits.len() <= 16
+@@ -81,7 +282,9 @@
+     }
+ 
+     pub(super) fn outdoors(&self) -> bool {
+-        self.scene == Scene::Park
++        self.neighborhood
++            .as_ref()
++            .map_or(self.scene == Scene::Park, |d| d.scene != "W001")
+     }
+ }
+ 
