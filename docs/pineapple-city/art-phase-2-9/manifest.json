@@ -5,8 +5,11 @@
   "status": "review-board-only",
   "scope": "静态图板。板号和格号对应设计条目，场景板给出取景参照。状态、层次与方向为后续制作要求，未交付分层源、精灵图集、动画或实机验证。",
   "legend": {
-    "progress": "planned 为已编排，rendered 为已有图稿。两种状态均未表示最终验收。",
+    "supplements": "同板局部放大，mainCell 指向原件主格，targetId 沿用原 ID。",
+    "contactRefs": "08 板静态姿势与物件、装备的交叉参照。角色或装备特写无需另设场景目标。",
+    "progress": "rendered 表示已有静态图稿，未表示最终验收。",
     "cell": "同板的稳定条目号，读序自左向右、从上到下。详图沿用主件编号，无裁切坐标。",
+    "sceneAppearance": "场景板上可查的形状或对应位置。某些细部、状态只在主格中展开。",
     "visualBoard": "所在场景的构图板。动态槽随来源出现，同一瞬间只画在场实件。",
     "layers": "由远到近的遮挡与承重次序，尚未拆层。",
     "directions": "物件重点观察面与操作朝向。人物、动物和非对称部件仍按原任务补向。",
@@ -116,7 +119,23 @@
       "title": "小屋物件",
       "scope": "W001 的 14 项",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered",
+      "supplements": [
+        {
+          "cell": "15",
+          "label": "后廊犬支门开合",
+          "mainCell": "02",
+          "targetId": "OBJ7.W001.side",
+          "status": "review-board-only"
+        },
+        {
+          "cell": "16",
+          "label": "推窗滑轨与扇边",
+          "mainCell": "07",
+          "targetId": "OBJ7.W001.window",
+          "status": "review-board-only"
+        }
+      ]
     },
     {
       "board": "03",
@@ -124,7 +143,16 @@
       "title": "信箱门厅与楼后连廊物件",
       "scope": "W002 的 6 项和 W004 的 5 项",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered",
+      "supplements": [
+        {
+          "cell": "12",
+          "label": "活动透明片中心转轴",
+          "mainCell": "02",
+          "targetId": "OBJ7.W002.movable_02",
+          "status": "review-board-only"
+        }
+      ]
     },
     {
       "board": "04",
@@ -132,7 +160,16 @@
       "title": "银杏小径与转角皮球院物件",
       "scope": "W005 的 6 项和 S6-001 的 13 项",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered",
+      "supplements": [
+        {
+          "cell": "20",
+          "label": "回摆铁门底销与销槽",
+          "mainCell": "08",
+          "targetId": "OBJ7.S6-001.iron",
+          "status": "review-board-only"
+        }
+      ]
     },
     {
       "board": "05",
@@ -140,7 +177,7 @@
       "title": "小屋",
       "scope": "门边湿区、窗畔睡角和中间留白",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     },
     {
       "board": "06",
@@ -148,7 +185,7 @@
       "title": "信箱门厅与楼后连廊",
       "scope": "铜信箱与慢门、三柱拱廊与干砖道",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     },
     {
       "board": "07",
@@ -156,7 +193,7 @@
       "title": "银杏小径与转角皮球院",
       "scope": "树根和草边、硬练场与缓滚小院",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     },
     {
       "board": "08",
@@ -164,7 +201,7 @@
       "title": "接触与关键姿势",
       "scope": "手、爪、口鼻和支撑面的静态对照",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     },
     {
       "board": "09",
@@ -172,7 +209,7 @@
       "title": "衣装、犬具与家居",
       "scope": "两套无款号搭配与 18 个既有 P 款",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     },
     {
       "board": "10",
@@ -180,7 +217,7 @@
       "title": "共用地形和建筑部件",
       "scope": "地面、墙体、转角和开口",
       "status": "review-board-only",
-      "progress": "planned"
+      "progress": "rendered"
     }
   ],
   "items": [
@@ -222,7 +259,8 @@
         "手指",
         "近框"
       ],
-      "directions": "室内把侧与门厅来向"
+      "directions": "室内把侧与门厅来向",
+      "sceneAppearance": "下方偏左，黄铜柄木门在双爪毯后"
     },
     {
       "id": "OBJ7.W001.side",
@@ -262,7 +300,11 @@
         "经过的脚爪",
         "近槛与框"
       ],
-      "directions": "脚垫侧与连廊侧，低口仅供已约回窝的菠萝"
+      "directions": "脚垫侧与连廊侧，低口仅供已约回窝的菠萝",
+      "supplementCells": [
+        "15"
+      ],
+      "sceneAppearance": "左墙矮门下方另有小翻口"
     },
     {
       "id": "OBJ7.W001.mat",
@@ -306,6 +348,13 @@
       "relatedGear": [
         "P38",
         "P40"
+      ],
+      "sceneAppearance": "住户门前，双爪纹朝上",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "04"
+        }
       ]
     },
     {
@@ -348,6 +397,13 @@
       "directions": "钩口下方，两侧取还",
       "relatedGear": [
         "P26"
+      ],
+      "sceneAppearance": "门左边，黄铜钩承住绳环",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "01"
+        }
       ]
     },
     {
@@ -397,7 +453,8 @@
         "P14",
         "P29",
         "P35"
-      ]
+      ],
+      "sceneAppearance": "右下开柜，左挂黄雨披、右挂收伞"
     },
     {
       "id": "OBJ7.W001.shelf",
@@ -437,7 +494,8 @@
         "翻页和拇指",
         "板前沿"
       ],
-      "directions": "书脊侧取，正面和斜侧读页"
+      "directions": "书脊侧取，正面和斜侧读页",
+      "sceneAppearance": "右上书架下翻开散步簿"
     },
     {
       "id": "OBJ7.W001.window",
@@ -477,7 +535,11 @@
         "纱帘",
         "手与内窗台"
       ],
-      "directions": "室内朝窗，轨道两端单画"
+      "directions": "室内朝窗，轨道两端单画",
+      "supplementCells": [
+        "16"
+      ],
+      "sceneAppearance": "后墙中央，右半被纱帘挡住"
     },
     {
       "id": "OBJ7.W001.sofa",
@@ -517,7 +579,14 @@
         "臀腿",
         "前沿与近扶手"
       ],
-      "directions": "面朝门，正前坐与短侧推"
+      "directions": "面朝门，正前坐与短侧推",
+      "sceneAppearance": "窗右侧，苔绿双座空着",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "06"
+        }
+      ]
     },
     {
       "id": "OBJ7.W001.nest",
@@ -562,6 +631,13 @@
       "directions": "缝侧提，左右卧和转后方向分画",
       "relatedGear": [
         "P37"
+      ],
+      "sceneAppearance": "左上灯与碗之间，绿边椭圆窝空着",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "07"
+        }
       ]
     },
     {
@@ -601,7 +677,7 @@
       ],
       "layers": [
         "托底和远沿",
-        "两腔及水线",
+        "左水右粮及水线",
         "口鼻和舌",
         "近沿挡下颌"
       ],
@@ -610,6 +686,13 @@
         "P33",
         "P29",
         "P35"
+      ],
+      "sceneAppearance": "窝右侧，左水右粮",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "05"
+        }
       ]
     },
     {
@@ -648,7 +731,8 @@
         "旋轮和指",
         "近罩边"
       ],
-      "directions": "旋轮前，左右手避开灯罩"
+      "directions": "旋轮前，左右手避开灯罩",
+      "sceneAppearance": "左上角，灯罩亮起"
     },
     {
       "id": "OBJ7.W001.pattern",
@@ -680,7 +764,8 @@
         "薄纱山脊",
         "窗框遮边"
       ],
-      "directions": "随窗布上缘，不设独立操作面"
+      "directions": "随窗布上缘，不设独立操作面",
+      "sceneAppearance": "窗右半，短帘下缘一条绿色山纹"
     },
     {
       "id": "SLOT7.W001.hook_item",
@@ -716,7 +801,7 @@
         "挂钩",
         "掌心握环",
         "腰侧空扣",
-        "扣入项圈",
+        "扣入P22颌后环",
         "湿段变深"
       ],
       "layers": [
@@ -729,6 +814,17 @@
       "relatedGear": [
         "P26",
         "P22"
+      ],
+      "sceneAppearance": "门左，橙绳只挂于钩上，犬未牵",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "01"
+        },
+        {
+          "board": "08",
+          "cell": "02"
+        }
       ]
     },
     {
@@ -779,7 +875,8 @@
         "P10",
         "P40",
         "P39"
-      ]
+      ],
+      "sceneAppearance": "左下只见接水盘，挂巾和滴水状态见 02·14"
     },
     {
       "id": "OBJ7.W002.store_01",
@@ -819,7 +916,8 @@
         "笺和手",
         "门片及格口"
       ],
-      "directions": "柜外平视格口，左右邻格留边"
+      "directions": "柜外平视格口，左右邻格留边",
+      "sceneAppearance": "左图上方铜格，右下单格打开"
     },
     {
       "id": "OBJ7.W002.movable_02",
@@ -856,7 +954,11 @@
         "轴钉与指",
         "窄边反光"
       ],
-      "directions": "面对箱背图，顺逆两向"
+      "directions": "面对箱背图，顺逆两向",
+      "supplementCells": [
+        "12"
+      ],
+      "sceneAppearance": "左图铜格与门之间，转片斜压街图"
     },
     {
       "id": "OBJ7.W002.door_03",
@@ -896,7 +998,8 @@
         "鞋或车轮",
         "近框"
       ],
-      "directions": "侧廊口双向通行，两侧压板分别画"
+      "directions": "侧廊口双向通行，两侧压板分别画",
+      "sceneAppearance": "左图右上，扇打开，槛下露出压板"
     },
     {
       "id": "SLOT7.W002.focus",
@@ -940,7 +1043,8 @@
         "同一便笺",
         "近掌"
       ],
-      "directions": "同侧交接，正侧背及四斜向"
+      "directions": "同侧交接，正侧背及四斜向",
+      "sceneAppearance": "左图中下，绿上衣邻人向主人递笺"
     },
     {
       "id": "SLOT7.W002.linked_01",
@@ -983,7 +1087,8 @@
         "蜡印与纸边",
         "捏纸手指或箱唇"
       ],
-      "directions": "递出和接收两侧，封面朝外"
+      "directions": "递出和接收两侧，封面朝外",
+      "sceneAppearance": "左图邻人手中，红色封蜡朝前"
     },
     {
       "id": "DEC8.W002.1",
@@ -1013,7 +1118,8 @@
         "鱼鳞瓦纹",
         "檐口裁边"
       ],
-      "directions": "从柜外看檐角，随宿主裁切"
+      "directions": "从柜外看檐角，随宿主裁切",
+      "sceneAppearance": "左图门厅上沿，鱼鳞瓦向墙角收边"
     },
     {
       "id": "OBJ7.W004.movable_01",
@@ -1050,7 +1156,8 @@
         "泥土与枝叶",
         "手和近箱沿"
       ],
-      "directions": "中柱两侧，沿干砖道正反推"
+      "directions": "中柱两侧，沿干砖道正反推",
+      "sceneAppearance": "右图中央，砖鱼下方有带轮花箱"
     },
     {
       "id": "OBJ7.W004.optics_02",
@@ -1086,7 +1193,8 @@
         "分片鱼身",
         "近柱与鱼尾边"
       ],
-      "directions": "内圈断尾，外圈斜看完整，反向认眼"
+      "directions": "内圈断尾，外圈斜看完整，反向认眼",
+      "sceneAppearance": "右图中柱旁，鱼身与尾片分离"
     },
     {
       "id": "OBJ7.W004.rest_03",
@@ -1123,7 +1231,8 @@
         "臀腿",
         "近侧前沿"
       ],
-      "directions": "拱下偏内落座，外侧留车位"
+      "directions": "拱下偏内落座，外侧留车位",
+      "sceneAppearance": "右图第一与第二根整柱之间，织垫空着"
     },
     {
       "id": "SLOT7.W004.focus",
@@ -1167,7 +1276,8 @@
         "铜件和把手",
         "掌心与近轮"
       ],
-      "directions": "沿柱两侧通道，推与拉各画"
+      "directions": "沿柱两侧通道，推与拉各画",
+      "sceneAppearance": "右图右侧出口前，空斗双把推车"
     },
     {
       "id": "DEC8.W004.1",
@@ -1197,7 +1307,8 @@
         "鱼鳞瓦纹",
         "中柱切边"
       ],
-      "directions": "中柱旁仰见局部，独立于门厅同纹"
+      "directions": "中柱旁仰见局部，独立于门厅同纹",
+      "sceneAppearance": "右图拱廊顶，鱼鳞瓦在落水管处收边"
     },
     {
       "id": "OBJ7.W005.signal_01",
@@ -1233,7 +1344,8 @@
         "趾垫暗边",
         "翻叶局部遮挡"
       ],
-      "directions": "树角顺迹与逆迹，趾向固定"
+      "directions": "树角顺迹与逆迹，趾向固定",
+      "sceneAppearance": "左图树根旁，三枚趾印露出"
     },
     {
       "id": "OBJ7.W005.rest_02",
@@ -1269,7 +1381,8 @@
         "椅下阴影和可能经过的猫",
         "近腿及前沿"
       ],
-      "directions": "宽端面向树根，正面与侧看椅下"
+      "directions": "宽端面向树根，正面与侧看椅下",
+      "sceneAppearance": "左图树右，织垫和椅下空隙可见"
     },
     {
       "id": "OBJ7.W005.contest_03",
@@ -1307,7 +1420,8 @@
         "脚影与参与者",
         "场侧草簇"
       ],
-      "directions": "窄端止于树根，宽端朝长椅，双向看边界"
+      "directions": "窄端止于树根，宽端朝长椅，双向看边界",
+      "sceneAppearance": "左图右下，草边白圈和低边绳"
     },
     {
       "id": "SLOT7.W005.focus",
@@ -1351,7 +1465,8 @@
         "近肢与尾",
         "近侧椅脚"
       ],
-      "directions": "成年街猫八向，退路随头尾转向"
+      "directions": "成年街猫八向，退路随头尾转向",
+      "sceneAppearance": "左图长椅旁，成年街猫朝右"
     },
     {
       "id": "SLOT7.W005.linked_01",
@@ -1389,7 +1504,8 @@
         "叶背和叶面",
         "折痕亮边"
       ],
-      "directions": "顺风与逆风翻面，依附树角"
+      "directions": "顺风与逆风翻面，依附树角",
+      "sceneAppearance": "左图根旁可见落叶，翻面示意见 04·05"
     },
     {
       "id": "DEC8.W005.1",
@@ -1419,7 +1535,8 @@
         "榕叶轮廓",
         "树角遮边"
       ],
-      "directions": "从树角看背景，区分扇形银杏叶"
+      "directions": "从树角看背景，区分扇形银杏叶",
+      "sceneAppearance": "左图树冠下的暗叶影，单独轮廓见 04·06"
     },
     {
       "id": "OBJ7.S6-001.door",
@@ -1449,7 +1566,7 @@
       "status": "review-board-only",
       "states": [
         "闭闩",
-        "内开90°",
+        "单扇内开90°",
         "进出",
         "回闭"
       ],
@@ -1459,7 +1576,8 @@
         "鞋和球",
         "近柱"
       ],
-      "directions": "N向接近，内外侧分别看闩"
+      "directions": "N向接近，内外侧分别看闩",
+      "sceneAppearance": "右图前沿，箱与凳之间单扇网门合拢"
     },
     {
       "id": "OBJ7.S6-001.iron",
@@ -1502,7 +1620,11 @@
         "销杆与近手",
         "前沿投影"
       ],
-      "directions": "E向接近，西轴固定，正背两面分画"
+      "directions": "E向接近，西轴固定，正背两面分画",
+      "supplementCells": [
+        "20"
+      ],
+      "sceneAppearance": "右图后方，铁门右下底销落槽"
     },
     {
       "id": "OBJ7.S6-001.angle",
@@ -1542,7 +1664,8 @@
         "球和脚",
         "外角遮边"
       ],
-      "directions": "W向接近，东南内折直角两面分别画"
+      "directions": "W向接近，东南内折直角两面分别画",
+      "sceneAppearance": "右图硬地后方左角，两面墙交接"
     },
     {
       "id": "OBJ7.S6-001.arch",
@@ -1580,7 +1703,8 @@
         "球",
         "近拱沿和压顶"
       ],
-      "directions": "N向接近，穿拱与越墙分前后层"
+      "directions": "N向接近，穿拱与越墙分前后层",
+      "sceneAppearance": "右图铁门右侧，半墙下留拱洞"
     },
     {
       "id": "OBJ7.S6-001.net",
@@ -1620,7 +1744,8 @@
         "前网绳",
         "抓网手"
       ],
-      "directions": "E向接近，低边与回球巷侧"
+      "directions": "E向接近，低边与回球巷侧",
+      "sceneAppearance": "右图铁门左侧，背网低兜空着"
     },
     {
       "id": "OBJ7.S6-001.crate",
@@ -1665,7 +1790,8 @@
         "托持手",
         "近箱板与盖缘"
       ],
-      "directions": "N向接近，正取与两侧搬"
+      "directions": "N向接近，正取与两侧搬",
+      "sceneAppearance": "右图前沿左端，开盖可见收存的球"
     },
     {
       "id": "OBJ7.S6-001.airlock",
@@ -1706,7 +1832,8 @@
         "人犬与绳",
         "外扇和前槛"
       ],
-      "directions": "N向接近，进出反向，双扇分别画"
+      "directions": "N向接近，进出反向，双扇分别画",
+      "sceneAppearance": "右图缓滚区前方，两道木扇都关闭"
     },
     {
       "id": "OBJ7.S6-001.soft",
@@ -1746,7 +1873,8 @@
         "鼻或掌",
         "近软沿"
       ],
-      "directions": "E向接近，圈内手推与犬鼻侧接"
+      "directions": "E向接近，圈内手推与犬鼻侧接",
+      "sceneAppearance": "右图最右侧，绿色包边围住缓滚区"
     },
     {
       "id": "OBJ7.S6-001.rest",
@@ -1786,7 +1914,8 @@
         "犬爪与足影",
         "近凳脚"
       ],
-      "directions": "N向接近，护网外朝街开放"
+      "directions": "N向接近，护网外朝街开放",
+      "sceneAppearance": "右图下方，硬场护网外有木凳"
     },
     {
       "id": "OBJ7.S6-001.chalk",
@@ -1826,7 +1955,8 @@
         "粉笔与指",
         "槽前唇"
       ],
-      "directions": "N向接近，正取及侧握"
+      "directions": "N向接近，正取及侧握",
+      "sceneAppearance": "右图后墙，小拱右上方露出粉笔"
     },
     {
       "id": "OBJ7.S6-001.stripe",
@@ -1858,7 +1988,8 @@
         "腰线",
         "同墙投影"
       ],
-      "directions": "W向观察，贴墙延伸"
+      "directions": "W向观察，贴墙延伸",
+      "sceneAppearance": "右图院墙，红砖腰线沿墙转折"
     },
     {
       "id": "SLOT7.S6-001.ball",
@@ -1902,7 +2033,8 @@
         "硬球拼面",
         "触球脚背或兜网前绳"
       ],
-      "directions": "N向接近，转面与回弹分别看，场内无犬"
+      "directions": "N向接近，转面与回弹分别看，场内无犬",
+      "sceneAppearance": "右图收在球箱，硬场没有在踢的球"
     },
     {
       "id": "SLOT7.S6-001.foam",
@@ -1946,7 +2078,8 @@
         "变形小边",
         "掌或鼻尖"
       ],
-      "directions": "N向接近，左右轻碰换向，硬练已停"
+      "directions": "N向接近，左右轻碰换向，硬练已停",
+      "sceneAppearance": "右图人与犬之间，青绿软球贴地滚动"
     }
   ],
   "characters": [
@@ -2023,6 +2156,119 @@
       "status": "review-board-only"
     }
   ],
+  "contacts": [
+    {
+      "board": "08",
+      "cell": "01",
+      "label": "取下牵绳",
+      "visual": "绳环已越过钩尖，抬起的手握住环，墙钩留空。",
+      "targetIds": [
+        "OBJ7.W001.hook",
+        "SLOT7.W001.hook_item"
+      ],
+      "relatedGear": [
+        "P26"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "02",
+      "label": "扣绳入环",
+      "visual": "双手靠近 P22 下颌后侧的金属环，P26 的绳弧在下。扣舌开合仍需分姿。",
+      "targetIds": [
+        "SLOT7.W001.hook_item"
+      ],
+      "relatedGear": [
+        "P22",
+        "P26"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "03",
+      "label": "摸头",
+      "visual": "掌心落在头顶，露出近耳边和鼻梁，不把抚摸姿势当成扣绳。",
+      "targetIds": [],
+      "relatedGear": [],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "04",
+      "label": "擦前爪",
+      "visual": "菠萝三爪踩在 P38 门垫上，P40 巾角从下方托住递出的前爪。",
+      "targetIds": [
+        "OBJ7.W001.mat"
+      ],
+      "relatedGear": [
+        "P40",
+        "P38"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "05",
+      "label": "给双碗添水",
+      "visual": "主人双手持瓶倾倒，水流从瓶嘴落入左侧水腔，右侧保留犬粮。",
+      "targetIds": [
+        "OBJ7.W001.bowl"
+      ],
+      "relatedGear": [
+        "P35",
+        "P33"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "06",
+      "label": "坐在沙发上",
+      "visual": "臀部压在垫上，双脚落地，双手搭在膝上。",
+      "targetIds": [
+        "OBJ7.W001.sofa"
+      ],
+      "relatedGear": [],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "07",
+      "label": "趴在窝里",
+      "visual": "菠萝低头闭眼，下颌搭在窝的低沿，胸腹和后臀压住椭圆垫。",
+      "targetIds": [
+        "OBJ7.W001.nest"
+      ],
+      "relatedGear": [
+        "P37"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "08",
+      "label": "换狗屋内垫",
+      "visual": "掀起带圆窗的侧盖，保留平顶，另一手从开口抽换内垫。",
+      "targetIds": [],
+      "relatedGear": [
+        "P36"
+      ],
+      "status": "review-board-only"
+    },
+    {
+      "board": "08",
+      "cell": "09",
+      "label": "用铲袋清理",
+      "visual": "短铲贴地托起泥色小块，另一手撑开袋口，尚未入袋。",
+      "targetIds": [],
+      "relatedGear": [
+        "P14"
+      ],
+      "status": "review-board-only"
+    }
+  ],
   "characterKit": [
     {
       "board": "09",
@@ -2082,7 +2328,13 @@
       "sourceRef": "../gear-and-growth.md#L97",
       "origin": "开局已佩戴",
       "visual": "下颌后侧留环，橙边压在颈毛中，衬里可拆",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "02"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2091,7 +2343,7 @@
       "label": "三门轻胸背",
       "sourceRef": "../gear-and-growth.md#L99",
       "origin": "C09 或 W061",
-      "visual": "侧环和背扣分开，胸带让前腿，背扣穿雨披小窗",
+      "visual": "背扣穿雨披小窗，胸带让前腿，背扣不接日常绳",
       "status": "review-board-only"
     },
     {
@@ -2111,8 +2363,18 @@
       "label": "杏皮常用绳",
       "sourceRef": "../gear-and-growth.md#L101",
       "origin": "W001 开局挂钩",
-      "visual": "掌环、绳弧和弹簧扣分开，湿段压暗",
-      "status": "review-board-only"
+      "visual": "掌环、绳弧和弹簧扣分开，日常只扣 P22 颌后环",
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "01"
+        },
+        {
+          "board": "08",
+          "cell": "02"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2122,7 +2384,13 @@
       "sourceRef": "../gear-and-growth.md#L79",
       "origin": "W001 常备",
       "visual": "短铲与袋口分手，抽袋后保留盒口缺口",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "09"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2142,7 +2410,13 @@
       "sourceRef": "../gear-and-growth.md#L117",
       "origin": "W001 常备",
       "visual": "旋盖露瓶口，倾瓶时水线从侧窗降下",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "05"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2151,8 +2425,14 @@
       "label": "白釉双碗",
       "sourceRef": "../gear-and-growth.md#L115",
       "origin": "W001 初始",
-      "visual": "一水一粮分量可辨，食侧短刻度，近沿遮颌",
-      "status": "review-board-only"
+      "visual": "正看左水右粮、分量可辨，食侧短刻度，近沿遮颌",
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "05"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2162,7 +2442,13 @@
       "sourceRef": "../gear-and-growth.md#L125",
       "origin": "W001 初始",
       "visual": "3×2 格，粗细两面翻角有别，湿痕不穿到干面",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "04"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2172,7 +2458,13 @@
       "sourceRef": "../gear-and-growth.md#L127",
       "origin": "W001 布篮",
       "visual": "一爪一角，湿角逐一变暗，摊洗与悬挂分姿",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "04"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2181,8 +2473,14 @@
       "label": "舷窗狗屋",
       "sourceRef": "../gear-and-growth.md#L123",
       "origin": "W001 免费基础平顶款，C22 或 W096 描舷窗框",
-      "visual": "4×3 格，前方另留 2 格，前口与圆窗分面，侧盖掀起换垫",
-      "status": "review-board-only"
+      "visual": "4×3 格，前方另留 2 格，入口与圆窗分开，侧盖掀起换垫",
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "08"
+        }
+      ]
     },
     {
       "board": "09",
@@ -2192,7 +2490,13 @@
       "sourceRef": "../gear-and-growth.md#L124",
       "origin": "W001 初始",
       "visual": "3×2 格，后臀压弧，低边托颌，离窝后垫面复位",
-      "status": "review-board-only"
+      "status": "review-board-only",
+      "contactRefs": [
+        {
+          "board": "08",
+          "cell": "07"
+        }
+      ]
     },
     {
       "board": "09",
