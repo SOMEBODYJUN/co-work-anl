@@ -8,6 +8,7 @@
 
 | 文件 | 内容与阅读范围 |
 | --- | --- |
+| [地图状态与家庭画风试样](map-status-and-home-style.md) | 子区域关系实例、规划/实际地图的状态区别，以及尚未导入引擎的家庭视觉评审图 |
 | [8.0全场景规格总纲](master-design-8.md)与[统一口径](production-contract-8.md) | 本轮范围、每场交付标准、输入/接触/参照与后续制作界线 |
 | [355场汇总索引](production-index-8.json) | 每场的分册位置、源卡、能力/决策覆盖和实际检查计数 |
 | [旧景与交通115场](legacy-production-8.md) / [数据](legacy-production-8.json) | 全100W、8AP、6ST和西堤的布局、逐能力操作、素材任务及验收方案 |
