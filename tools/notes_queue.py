@@ -300,9 +300,15 @@ def dispatch(repo, args, rt):
         # Never check out or stage inside the user's working tree.
         with tempfile.TemporaryDirectory(prefix='.notes-transaction-', dir=repo.parent) as temp:
             tx = Path(temp) / 'tx'
-            rt.git(repo, 'clone', '--quiet', '--shared', '--no-checkout', str(repo), str(tx), env=env)
             remote = rt.git(repo, 'remote', 'get-url', 'origin').stdout.decode().strip()
-            rt.git(tx, 'remote', 'set-url', 'origin', remote)
+            if rt.config(repo, 'remote.origin.promisor') == 'true':
+                # A shared clone of a partial clone cannot serve missing blobs:
+                # upload-pack disables lazy fetches from its own promisor remote.
+                rt.git(repo, 'clone', '--quiet', '--filter=blob:none', '--single-branch',
+                       '--branch', rt.BRANCH, '--no-checkout', remote, str(tx), env=env)
+            else:
+                rt.git(repo, 'clone', '--quiet', '--shared', '--no-checkout', str(repo), str(tx), env=env)
+                rt.git(tx, 'remote', 'set-url', 'origin', remote)
             for attempt in range(8):
                 base = fetch(tx, env, rt)
                 run_file = 'runs/' + args.run + '.json'
