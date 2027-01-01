@@ -1,0 +1,560 @@
+{
+  "scope": "隔离接续复验。仅在临时研究台执行同步和读回，没有认领新题、启动模型研究或写入正式库。",
+  "started_utc": "2027-01-01T08:43:35+00:00",
+  "finished_utc": "2027-01-01T08:43:35+00:00",
+  "baseline": {
+    "source_commit": "c862c15864697c2bcc585187367351f397258bdb",
+    "base_round": 280,
+    "input_rolling_tips": {
+      "base": 280,
+      "rolling-1": 281,
+      "rolling-2": 280,
+      "rolling-3": 280,
+      "rolling-4": 280,
+      "rolling-5": 280,
+      "rolling-6": 280,
+      "rolling-7": 280,
+      "rolling-8": 280,
+      "rolling-9": 280,
+      "rolling-10": 280,
+      "rolling-11": 280
+    },
+    "initial_research_snapshot": {
+      "task": 108,
+      "inputs": 556,
+      "publication": 3,
+      "event": 10,
+      "trial": 6,
+      "feedback": 6,
+      "states": {
+        "author_pool": 107,
+        "published": 1
+      }
+    },
+    "queued_semantics": 451,
+    "published_semantics": 8,
+    "supplemental_inputs": 105
+  },
+  "setup": "在正式运行目录调用研究台程序。$TRIAL_ROOT 指向临时目录。复制 rolling_work_trial/workspace.json 并把库路径与方法路径解析为该演练副本的绝对路径，各队数据库只读。使用 SQLite backup 将 research_work_trial 发表第1题后的研究库复制到临时研究台。同步采用默认分组，复验结束后自动删除临时目录。",
+  "summary": {
+    "new_semantics": 20,
+    "new_tasks": 7,
+    "created_task_ids": [
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115
+    ],
+    "second_sync_new_tasks": 0,
+    "duplicate_refs": 0,
+    "all_new_refs_match_rolling_1_K281": true,
+    "pending_sync_after": 0,
+    "research_snapshot_after": {
+      "task": 115,
+      "inputs": 576,
+      "publication": 3,
+      "event": 10,
+      "trial": 6,
+      "feedback": 6,
+      "states": {
+        "author_pool": 114,
+        "published": 1
+      }
+    },
+    "published_versions_read_back": [
+      "research:R1@1",
+      "research:C1-1@1",
+      "research:C1-2@1"
+    ]
+  },
+  "new_primary_inputs_by_task": {
+    "109": [
+      "rolling-1:281:k281-author",
+      "rolling-1:281:k281-group",
+      "rolling-1:281:k281-materials",
+      "rolling-1:281:k281-peer",
+      "rolling-1:281:k281-speaker"
+    ],
+    "110": [
+      "rolling-1:281:k281-award",
+      "rolling-1:281:k281-invitation",
+      "rolling-1:281:k281-profile",
+      "rolling-1:281:k281-qz"
+    ],
+    "111": [
+      "rolling-1:281:k281-camp",
+      "rolling-1:281:k281-denominator",
+      "rolling-1:281:k281-doctoral",
+      "rolling-1:281:k281-may"
+    ],
+    "112": [
+      "rolling-1:281:k281-degree"
+    ],
+    "113": [
+      "rolling-1:281:k281-interest",
+      "rolling-1:281:k281-mixed",
+      "rolling-1:281:k281-pde-exam",
+      "rolling-1:281:k281-visible"
+    ],
+    "114": [
+      "rolling-1:281:k281-pde"
+    ],
+    "115": [
+      "rolling-1:281:k281-thanks"
+    ]
+  },
+  "sample_link": {
+    "ref": "rolling-1:281:k281-pde-exam",
+    "links": {
+      "category": [
+        "base:CAT-000004",
+        "base:CAT-000009",
+        "base:CAT-000010",
+        "base:CAT-000011"
+      ],
+      "claim": [
+        "rolling-1:A-INTERVIEW-SCOPE@5"
+      ],
+      "report": [
+        "rolling-1:LEG-A-INTERVIEW-SCOPE@4"
+      ],
+      "source": [
+        "XH-4A1A47F0EA#text:0001",
+        "XH-A16E77A3B3#text:0001",
+        "XH-B2C6341AC1#text:0001",
+        "ZH-2B67AA1787#text:0004",
+        "ZH-2B67AA1787#text:0005"
+      ]
+    }
+  },
+  "readback_compared_to_original_published_content": {
+    "research:R1@1": {
+      "matched_fields": [
+        "additional",
+        "body",
+        "hypothesis",
+        "semantics",
+        "title"
+      ],
+      "all_published_fields_equal": true,
+      "ref_matches": true
+    },
+    "research:C1-1@1": {
+      "matched_fields": [
+        "report",
+        "summary",
+        "title"
+      ],
+      "all_published_fields_equal": true,
+      "ref_matches": true
+    },
+    "research:C1-2@1": {
+      "matched_fields": [
+        "report",
+        "summary",
+        "title"
+      ],
+      "all_published_fields_equal": true,
+      "ref_matches": true
+    }
+  },
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "status"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "additional": {
+          "available": 105,
+          "queued": 105,
+          "published": 0,
+          "pending_sync": 0
+        },
+        "available_semantics": 471,
+        "queued_semantics": 451,
+        "published_semantics": 8,
+        "pending_sync": 20,
+        "tasks": {
+          "author_pool": 107,
+          "published": 1
+        },
+        "researchers": 4,
+        "by_origin": {
+          "base": {
+            "available": 451,
+            "queued": 451,
+            "published": 8
+          },
+          "rolling-1": {
+            "available": 20,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-2": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-3": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-4": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-5": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-6": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-7": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-8": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-9": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-10": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-11": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          }
+        },
+        "tips": {
+          "base": 280,
+          "rolling-1": 281,
+          "rolling-2": 280,
+          "rolling-3": 280,
+          "rolling-4": 280,
+          "rolling-5": 280,
+          "rolling-6": 280,
+          "rolling-7": 280,
+          "rolling-8": 280,
+          "rolling-9": 280,
+          "rolling-10": 280,
+          "rolling-11": 280
+        },
+        "done": false
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "sync"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "additional": {
+          "available": 105,
+          "queued": 105,
+          "published": 0,
+          "pending_sync": 0
+        },
+        "available_semantics": 471,
+        "queued_semantics": 471,
+        "published_semantics": 8,
+        "pending_sync": 0,
+        "tasks": {
+          "author_pool": 114,
+          "published": 1
+        },
+        "researchers": 4,
+        "by_origin": {
+          "base": {
+            "available": 451,
+            "queued": 451,
+            "published": 8
+          },
+          "rolling-1": {
+            "available": 20,
+            "queued": 20,
+            "published": 0
+          },
+          "rolling-2": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-3": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-4": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-5": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-6": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-7": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-8": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-9": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-10": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-11": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          }
+        },
+        "tips": {
+          "base": 280,
+          "rolling-1": 281,
+          "rolling-2": 280,
+          "rolling-3": 280,
+          "rolling-4": 280,
+          "rolling-5": 280,
+          "rolling-6": 280,
+          "rolling-7": 280,
+          "rolling-8": 280,
+          "rolling-9": 280,
+          "rolling-10": 280,
+          "rolling-11": 280
+        },
+        "done": false,
+        "created_tasks": [
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115
+        ]
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "sync"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "additional": {
+          "available": 105,
+          "queued": 105,
+          "published": 0,
+          "pending_sync": 0
+        },
+        "available_semantics": 471,
+        "queued_semantics": 471,
+        "published_semantics": 8,
+        "pending_sync": 0,
+        "tasks": {
+          "author_pool": 114,
+          "published": 1
+        },
+        "researchers": 4,
+        "by_origin": {
+          "base": {
+            "available": 451,
+            "queued": 451,
+            "published": 8
+          },
+          "rolling-1": {
+            "available": 20,
+            "queued": 20,
+            "published": 0
+          },
+          "rolling-2": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-3": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-4": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-5": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-6": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-7": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-8": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-9": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-10": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          },
+          "rolling-11": {
+            "available": 0,
+            "queued": 0,
+            "published": 0
+          }
+        },
+        "tips": {
+          "base": 280,
+          "rolling-1": 281,
+          "rolling-2": 280,
+          "rolling-3": 280,
+          "rolling-4": 280,
+          "rolling-5": 280,
+          "rolling-6": 280,
+          "rolling-7": 280,
+          "rolling-8": 280,
+          "rolling-9": 280,
+          "rolling-10": 280,
+          "rolling-11": 280
+        },
+        "done": false,
+        "created_tasks": []
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "show",
+        "report",
+        "research:R1@1"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_selected_fields": {
+        "kind": "report",
+        "name": "R1",
+        "version": 1,
+        "ref": "research:R1@1",
+        "title": "绩点第30为什么会失去31席中的一席",
+        "task": 1
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "show",
+        "claim",
+        "research:C1-1@1"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_selected_fields": {
+        "kind": "claim",
+        "name": "C1-1",
+        "version": 1,
+        "ref": "research:C1-1@1",
+        "title": "从首轮入围者的绩点判断谁会在全员取消综测后失去末席",
+        "task": 1
+      }
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/engine.py",
+        "--root",
+        "$TRIAL_ROOT",
+        "show",
+        "claim",
+        "research:C1-2@1"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout_selected_fields": {
+        "kind": "claim",
+        "name": "C1-2",
+        "version": 1,
+        "ref": "research:C1-2@1",
+        "title": "计分时谁能改变折算分母，决定两人能否在原分不变时换序",
+        "task": 1
+      }
+    }
+  ]
+}

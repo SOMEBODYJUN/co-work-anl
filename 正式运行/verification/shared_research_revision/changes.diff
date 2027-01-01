@@ -1,0 +1,1935 @@
+--- 原版/METHODS.json
++++ 接续版/METHODS.json
+@@ -0,0 +1,28 @@
++{
++  "version": "共同研究接续版-1",
++  "source_commit": "c862c15864697c2bcc585187367351f397258bdb",
++  "method_files": {
++    "research/A_rolling/prompts/common.md": "94a37fd1089e45812965e950b25f3cb3e4f9903a18052cbd9262e727fcc686e0",
++    "research/A_rolling/prompts/main_orchestrator.md": "852db58fbc4403b45e8129f175107853d219861ab55ca4910f37d6b153eac6a9",
++    "research/A_rolling/prompts/synthesis.md": "25e2aeb746fcbb1641bc4ce2d7dae8c68c3dac8c34052344d46ae09fbb265096",
++    "research/A_rolling/prompts/researcher.md": "411f2ef7b6168b697336bd8ced1f081b6e88f2f22b0b2094e3395ccb49321723",
++    "research/A_rolling/prompts/reviewer.md": "786e9fba7d9adfec65b479a52e4c09ed4eedfdfcbbe90115d584cb01e269440f",
++    "research/knowledge_transfer/06_现实推断操作.md": "0ccee3724a803b04a8589a1058ba0e73eafea7183c403fafa592b8870a224aaa",
++    "research/knowledge_transfer/07_Claim判断传承.md": "e818c4dea998f383bc7f7ae79bb0574d0461289a5aa7190ebc7c74bf73386243",
++    "research/A_rolling/context/RESEARCH_GUIDE.md": "9eb12808f0d1131056852d6ad354512e33ef4a7e745fcb53485acdc02ef662fd"
++  },
++  "runtime_files": [
++    "AGENTS.md",
++    "START_HERE.md",
++    "RUN_A.md",
++    "research/A_rolling/DATA_TOOLS.md",
++    "research/A_rolling/knowledge.py",
++    "research/A_rolling/packet.py",
++    "research/A_rolling/refresh_context.py"
++  ],
++  "research_method_files": {
++    "research/prompts/researcher.md": "1d88a1cf40022a85f5ca1dec34d439ebc1703a443396ea2dc0b82cadf4d6ee1a",
++    "research/prompts/reviewer.md": "0ab151d60ee01001813831a0154ac4d0c89cd44abe40cf619f94775dd50f11ee",
++    "research/prompts/coordinator.md": "7e8e153e8cc32c34baf2964e17352802d8fc0bffe7d7cc0ed0747dc0a6f738ed"
++  }
++}
+--- 原版/README.md
++++ 接续版/README.md
+@@ -1,6 +1,6 @@
+ # 升学研究正式运行
+ 
+-从research-v2搬入当前滚雪球工程，按来源分队并行运行。研究蜂群同时读取各队产物，发展和修订Claim、Report与可检验机制。
++从research-v2搬入当前滚雪球工程，按来源分队并行运行。研究蜂群同时读取各队产物，发展和修订Claim、Report与可检验机制。共同知识目录将各队与研究台已发表认识双向接续。
+ 
+ ## 选择角色
+ 
+@@ -22,15 +22,29 @@
+ 
+ ## 两边怎样工作
+ 
+-滚雪球从本队RUN_A.md与现成Research packet开始，逐篇完整理解正文与评论，独立Research、Review后提交和读回。现有研究提示词、06、07和指南保留原文。各队仍能查全库原件，跨队语义和报告从统一查询入口读取。
++滚雪球从本队RUN_A.md与现成Research packet开始，逐篇完整理解正文与评论，独立Research、Review后提交和读回。06、07、研究指南与专题综合方法保留原文，角色提示词定点适配共同知识。各队仍能查全库原件，跨队语义和报告从统一查询入口读取。
+ 
+-研究者从[研究入口](research/README.md)认领语义研究任务。先理解原件与已有认识，提出机制并查支持、反例与竞争解释；合适的问题运行可复算实验，将数据结果和语言反馈带回研究。独立复核完成后发表Claim与Report，后续新语义继续进入研究队列。
++研究者从[研究入口](research/README.md)认领材料入口或正式专题，首读后根据实际研究问题选择材料，未使用的材料可退回。先理解原件与已有认识，提出机制并查支持、反例与竞争解释；合适的问题运行可复算实验，将数据结果和语言反馈带回研究。独立复核完成后发表Claim与Report，后续新语义继续进入研究队列。
+ 
+ ```sh
+ python3 run.py status
+ python3 run.py catalog search semantic 意愿
+ python3 run.py research board
++python3 run.py catalog index
+ ```
++
++## 启动、同步和备份
++
++精简包不重复存放11个可再生分队库；解压后运行 `python3 run.py prepare`，再运行 `python3 run.py verify`。分队首次复制需要一定磁盘空间。已初始化的工作区可重复 prepare 接续；更新正式方法时执行 `python3 run.py sync-methods`，只更新方法及运行代码，不覆盖各队的状态和稿件。
++
++各席先保存当前阶段并暂停写入，再执行完整工作区备份。单独备份研究台可用 `research backup`，完整恢复应使用统一工作区快照。
++
++```sh
++python3 run.py backup --out ../research-backup-01
++python3 run.py restore --from ../research-backup-01 --out ../research-restored-01
++```
++
++备份保留各数据库、阶段文件及哈希清单。恢复到新目录后先 verify，再按角色 enter。原 SOURCE.json 保留上游方法的历史哈希，METHODS.json 记录本版正式方法。
+ 
+ ## 审阅工程
+ 
+@@ -40,7 +54,7 @@
+ | 滚雪球运行方法 | [RUN_A.md](rolling/RUN_A.md)、[原研究提示词](rolling/research/A_rolling/prompts/main_orchestrator.md) |
+ | 分队及提交接线 | [knowledge.py](rolling/research/A_rolling/knowledge.py)、[packet.py](rolling/research/A_rolling/packet.py) |
+ | 研究任务、实验、复核与发表 | [engine.py](research/engine.py)、[catalog.py](research/catalog.py)、[研究提示词](research/prompts/researcher.md) |
+-| 真实验证结果 | [VALIDATION.md](verification/VALIDATION.md) |
++| 真实验证结果 | [本版验证](verification/共同研究接续版验证.md)；原始 [VALIDATION.md](verification/VALIDATION.md) |
+ | 来源与恢复依据 | [SOURCE.json](SOURCE.json)、[基线恢复报告](verification/source_recovery/RECOVERY.md) |
+ 
+ Python工具使用标准库。模型研究与独立派工由Work宿主承担，实验可以使用任务所需的本地计算工具。
+--- 原版/lanes.py
++++ 接续版/lanes.py
+@@ -265,6 +265,9 @@
+                 info["read_now"] = [info["first_read"]]
+             else:
+                 info["read_now"] = [relative(folder / "context.md")]
++    if stage not in ("research_first", "review_first") and k.workspace_for(repo / DB):
++        with k.common_catalog(repo / DB) as cat:
++            info["common_knowledge"] = cat.index(limit=60)
+     return info
+ 
+ 
+--- 原版/research/README.md
++++ 接续版/research/README.md
+@@ -20,7 +20,7 @@
+ 
+ 可在 take 时加 `--task 任务号`。按研究位在 `research/workspaces/researcher-1/` 至 `researcher-4/` 分开保存每次尝试，复核另用独立目录。同时认领同一任务只能成功一次。重复认领手里的任务会返回现有阶段。
+ 
+-首读包带 06、07、研究指南、共同研究方法、当席任务和原串入口。按 `originals` 从头读到末尾。长串可以保存到该席的新文件，按人物和段落分批读。下面按每段约 6000 字切出连续范围。将最后的参数 0 改成上一次输出的结束位置读下一段。
++首读包带 06、07、研究指南、共同研究方法、当席任务和原串入口。同会话续派仅传当前阶段材料；会话丢失或需要完整接续时加 `--resume`。按 `originals` 从头读到末尾。长串可以保存到该席的新文件，按人物和段落分批读。下面按每段约 6000 字切出连续范围。将最后的参数 0 改成上一次输出的结束位置读下一段。
+ 
+ ```sh
+ python3 run.py catalog show thread "$THREAD" > "$RAW"
+@@ -39,7 +39,7 @@
+ python3 run.py research packet "$TASK" --session "$AUTHOR" --markdown
+ ```
+ 
+-`first.md` 写独立理解、比较和会使你改判的事实，直接在原话或推导旁用 `[src:块ID]`。先从本组原件出发，也可以搜全库原件。提交首读后再看本组完整语义、此前研究和已发表论文。
++`first.md` 写独立理解、比较和会使你改判的事实，直接在原话或推导旁用 `[src:块ID]`。先从本组原件出发，也可以搜全库原件。提交首读后再看本组完整语义、此前研究和已发表论文。原件入口为空时，从材料主题出发查全库相关原件；续派再回查实际依据。
+ 
+ ## 回查推断与公屏协作
+ 
+@@ -57,16 +57,20 @@
+ python3 run.py research published 意愿
+ python3 run.py research post "$TASK" --session "$AUTHOR" --file message.md
+ python3 run.py research propose --session "$AUTHOR" --topic "$QUESTION" --refs "$REF1" "$REF2"
++python3 run.py research focus "$TASK" --session "$AUTHOR" --topic "$QUESTION" --refs "$REF1" "$REF2"
++python3 run.py catalog lineage claim "$CLAIM_VERSION"
++python3 run.py catalog trace "$REPORT_VERSION"
++python3 run.py catalog index --limit 60 --offset 0
+ ```
+ 
+-`show round` 可读该轮已提交的推导、复核、交接和决策。从本组找到关键问题，再追文章、评论、同作者线索、相反和未知的结果。公屏留言写明要比较的具体过程、依据和分工。新提的跨篇问题进入任务池，`--refs` 取已有语义号或补充入口。专题可以反复使用同一证据，覆盖统计只算最初分派。
++`show round` 可读该轮已提交的推导、复核、交接和决策。从本组找到关键问题，再追文章、评论、同作者线索、相反和未知的结果。公屏留言写明要比较的具体过程、依据和分工。新提的跨篇问题进入任务池，`--refs` 取已有语义号或补充入口。专题可以反复使用同一证据，覆盖统计只算主分派。自动生成的是 intake 材料入口；研究者首读后用 focus 定题与选择材料，可引入全库证据。被移出的主分派材料在同一事务退回新 intake，原任务的选题记录保留。已有正式专题也可调整问题。无需另行批准。
+ 
+ | 对象 | 查找方式 |
+ | --- | --- |
+ | 原串和原块 | `catalog show thread 原串ID`、`catalog show source 原块ID` 在共同原件库定位。 |
+ | 语义 | `来源:轮号:完整记录号`。原记录号中出现的冒号也保留。`data` 保存原判断，`raw_links` 是原链接，`links` 解析来源和版本，`index_annotation` 保留后补索引。原 Claim 链接版本为 0 时按所在轮当时的最新版本解析。 |
+ | 各队观点和报告 | `来源:ID@版本`。来源可为 base 或 rolling-1 等队号。共同历史用 base，队内新观点关联旧报告时取返回的 report 键。不同队同名同版分别保留。 |
+-| 研究台发表成果 | `research show claim 研究台版本号`、`research show report 研究台版本号`，例如 `research:R1@1`。具体编号以发表返回为准。 |
++| 研究台发表成果 | `catalog show claim 研究台版本号`、`catalog show report 研究台版本号`（原 research show 兼容），例如 `research:R1@1`。具体编号以发表返回为准。 |
+ 
+ ## 检验解释
+ 
+@@ -95,7 +99,8 @@
+ 
+ ```json
+ {
+-  "hypothesis": "哪种解释在什么条件下预期出现什么变化",
++  "question": "正在研究的现实问题",
++  "hypothesis": "如已有明确假设，说明它预期的变化（可省略）",
+   "report": {
+     "title": "报告题目",
+     "body": "从有依据的判断写起，把支持和反例放回各自过程 [src:块ID]。说明为何改判、仍未解决什么。"
+@@ -106,7 +111,7 @@
+ }
+ ```
+ 
+-正文以 `[src:块ID]` 指向原件。逐字引文可写 `[src:块ID]「原文」`。语义、观点、报告、可复算结果分别用 `[semantic:来源:轮号:记录号]`、`[claim:来源:ID@版本]`、`[report:来源:ID@版本]`、`[trial:编号]`。每项派发材料都要能在正文找到它的原串依据或对应语义，补充材料也可指向其观点或报告。不同记录来自同一原串时可合并讨论。正文至少有一个原件锚点。未进主论证的有用线索可在文末交代。工具校验位置和版本，论据是否真能支持判断由研究者、复核和协调席回看原文决定。
++正文以 `[src:块ID]` 指向原件。逐字引文可写 `[src:块ID]「原文」`。语义、观点、报告、可复算结果分别用 `[semantic:来源:轮号:记录号]`、`[claim:来源:ID@版本]`、`[report:来源:ID@版本]`、`[trial:编号]`。论文围绕问题展开，不要求拼接每项分派材料。正文至少有一个原件锚点。尚未研究的材料用 focus 退回；发表时没有关联原串或知识引用的主分派材料自动回到材料池。关联只表示有研究入口，不等于每条推断已证实。工具校验位置和版本，论据是否真能支持判断由研究者、复核和协调席回看原文决定。
+ 
+ ```sh
+ python3 run.py research draft "$TASK" --session "$AUTHOR" --file draft.json
+@@ -135,11 +140,11 @@
+ python3 run.py research show claim "$CLAIM_VERSION"
+ ```
+ 
+-首次修订外部版本，在研究台分配独立编号并保留 parent。接续研究台已有版本时沿用编号，版本加一。按返回的 report 和 claims 逐项读回。仅有报告时就读报告。各队的原库保持只读。
++首次修订外部版本，在研究台分配独立编号并保留 parent。不同队的分支可用 catalog lineage 查看，比较时在报告中引用各分支及关键原件。共同目录默认检索现行分支，加 --history 查看历史版本。接续研究台已有版本时沿用编号，版本加一。按返回的 report 和 claims 逐项读回。仅有报告时就读报告。各队的原库保持只读。
+ 
+ ## 进度与交接
+ 
+-同席可随时保存阶段性理解、读到的具体位置、未完稿件和下一项能改变判断的比较。重新取包看 `own_notes`。主动交班用 release。若会话已终止，协调席核对原认领者后用 reassign。后两种操作二选一。
++同席可随时保存阶段性理解、读到的具体位置、未完稿件和下一项能改变判断的比较。恢复时重新取包加 `--resume`，看 `own_notes` 与接续历史。日常续派保留最新相关稿件与反馈，完整历史仍在 dossier。主动交班用 release。若会话已终止，协调席核对原认领者后用 reassign。后两种操作二选一。
+ 
+ ```sh
+ python3 run.py research checkpoint "$TASK" --session "$AUTHOR" --file progress.md
+@@ -149,6 +154,13 @@
+ 
+ 新会话用原任务号重新认领，先独立读原件，再按阶段接回存档。复核席换人时也保留旧判断，新席独立完成复核。所有交稿、退回、接手和发表记录保存在 `research/state.sqlite`。宿主需要保证独立会话实际只接触该阶段的材料。会话 ID 只能帮助发现明显冲突，文件系统由宿主管理。
+ 
+-每次有新提交执行 sync。首次默认按类别与原串分组，每组至多 8 项，`--batch` 可调整新增组的大小。开放或未分类的记录同样入队。队列只追加新项，不改已领任务。补充队列承接没有新语义却有实际 Claim、Report 或观察变化的轮次。多篇综合按所依报告拆开，独立观察按原件分派。仅重复阅读且无知识变化的轮次保留在原库供回查。
++认领新任务时自动 sync，也可随时手动执行。自动材料入口按类别与原串分组，每组至多 8 项，`--batch` 可调整手动同步时新增组的大小。开放或未分类的记录同样入队。新材料只追加，不干扰已领任务。补充入口分别检查报告、观点及观察是否已由语义链接或实际晋升处置覆盖；同轮有语义也可能有独立的新增知识。无实际知识变化的重复轮保留在原库供回查。
+ 
+-`status` 分列可用、已入队、已发表和待同步语义，`additional` 单列补充入口。它们是输入覆盖数，不能直接当作独立案例数。研究台 `done` 只说明当前可见输入及另提专题都已有复核后发布的报告。滚雪球各队仍有剩余时，后续新语义会继续带来研究任务。
++协调席核对已有研究成果后，确实不需要另立论文的材料入口可关闭；理由文件写清具体已有认识、实际证据和对应原件引用。未涉及的材料回到材料池。
++
++```sh
++python3 run.py research close "$TASK" --session "$MAIN" --file decision.md
++python3 run.py research backup --out ../research-state-backup.sqlite
++```
++
++`status` 分列可用、已入队、已发表关联、已关闭和待同步语义，`additional` 单列补充入口。它们是输入覆盖数，不能直接当作独立案例数。研究台 `done` 表示当前材料及另提专题均已发表或有实际研究依据地关闭。滚雪球各队仍有剩余时，后续提交会继续带来研究任务。统一工作区备份与恢复见根目录 README。
+--- 原版/research/catalog.py
++++ 接续版/research/catalog.py
+@@ -7,6 +7,7 @@
+ import json
+ from pathlib import Path
+ import sqlite3
++import re
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ VERSIONED = {"claim": "claims", "report": "reports"}
+@@ -48,6 +49,7 @@
+         self.tips = {}
+         self.annotations = {}
+         self.stack = ExitStack()
++        self.research = None
+ 
+     def __enter__(self):
+         with ExitStack() as stack:
+@@ -65,6 +67,12 @@
+                 self.dbs[origin] = db
+                 annotations = db.execute("SELECT value FROM meta WHERE key='semantic_annotations'").fetchone()
+                 self.annotations[origin] = json.loads(annotations[0]) if annotations else {}
++            path = self.root / "research/state.sqlite"
++            if path.is_file():
++                self.research = readonly(path)
++                stack.callback(self.research.close)
++                if not self.research.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='publication'").fetchone():
++                    self.research = None
+             self.stack = stack.pop_all()
+         return self
+ 
+@@ -111,19 +119,48 @@
+         """
+         extra = {}
+         for origin, db in self.dbs.items():
+-            rows = db.execute("""SELECT seq,kind,thread,handoff FROM rounds r WHERE seq>?
+-                AND NOT EXISTS(SELECT 1 FROM semantic_records s WHERE s.seq=r.seq) ORDER BY seq""",
++            rows = db.execute("""SELECT seq,kind,thread,handoff,changes FROM rounds r WHERE seq>? ORDER BY seq""",
+                               (self.since(origin),))
+-            for seq, kind, thread, handoff in rows:
++            for seq, kind, thread, handoff, changes in rows:
++                changes = json.loads(changes)
++                mixed = bool(db.execute("SELECT 1 FROM semantic_records WHERE seq=? LIMIT 1", (seq,)).fetchone())
++                covered_reports, covered_claims, covered_obs = set(), set(), set()
++                if mixed:
++                    for k, obj, v in db.execute("SELECT kind,target,version FROM semantic_links WHERE seq=?", (seq,)):
++                        if k in VERSIONED:
++                            key = self.version_ref(origin, k, obj, v, seq)
++                            if k == "report":
++                                covered_reports.add(key)
++                            else:
++                                covered_claims.add(key)
++                                covered_reports.add(self.show("claim", key)["report"])
++                    aliases = changes.get("aliases", {})
++                    obs_ids = changes.get("observation_ids", [])
++                    for audit in changes.get("promotion_audit", []):
++                        for ref in audit.get("claim_refs", []):
++                            obj = aliases.get(ref, ref)
++                            found = db.execute("SELECT version FROM claims WHERE id=? AND seq=?", (obj, seq)).fetchone()
++                            if found:
++                                key = self.version_ref(origin, "claim", obj, found[0])
++                                covered_claims.add(key)
++                                covered_reports.add(self.show("claim", key)["report"])
++                        for ref in audit.get("observation_refs", []):
++                            if ref in changes.get("observation_refs", {}):
++                                covered_obs.add(changes["observation_refs"][ref])
++                        for i in audit.get("observation_indices", []):
++                            if isinstance(i, int) and 0 <= i < len(obs_ids):
++                                covered_obs.add(obs_ids[i])
+                 linked = {}
+                 for obj, ver in db.execute("SELECT id,version FROM reports WHERE seq=?", (seq,)):
+-                    linked[(obj, ver)] = []
++                    if self.version_ref(origin, "report", obj, ver) not in covered_reports:
++                        linked[(obj, ver)] = []
+                 changed = set(linked)
+                 for claim, cv, obj, ver in db.execute(
+                         "SELECT id,version,report_id,report_version FROM claims WHERE seq=?", (seq,)):
+-                    linked.setdefault((obj, ver), []).append(f"{origin}:{claim}@{cv}")
++                    if f"{origin}:{claim}@{cv}" not in covered_claims:
++                        linked.setdefault((obj, ver), []).append(f"{origin}:{claim}@{cv}")
+                 observations = [f"{origin}:{r[0]}" for r in db.execute(
+-                    "SELECT id FROM observations WHERE seq=? ORDER BY id", (seq,))]
++                    "SELECT id FROM observations WHERE seq=? ORDER BY id", (seq,)) if r[0] not in covered_obs]
+                 if not linked and not observations:
+                     continue  # no independent delta in a duplicate-only round
+                 common = dict(round=f"{origin}:{seq}", kind=kind, handoff=json.loads(handoff))
+@@ -153,25 +190,30 @@
+         return extra
+ 
+     def report_threads(self, key):
+-        pending, seen, threads = [key], set(), set()
+-        while pending:
+-            candidate = pending.pop()
+-            if candidate not in seen:
+-                seen.add(candidate)
+-                report = self.show("report", candidate)
+-                threads.update(self.source(b)["thread"] for b in report["blocks"])
+-                pending.extend(report["dependencies"])
+-        return sorted(threads)
++        return sorted({b["thread"] for b in self.trace(key)["original_blocks"]})
+ 
+     def material(self, key):
+         if key.startswith("extra:"):
+             require(key in self.additional, f"补充入口不存在 {key}")
+             return self.additional[key]
+-        return self.semantic(key)
++        row = self.semantic(key)
++        if not row["threads"]:
++            reports = list(row["links"].get("report", []))
++            reports.extend(self.show("claim", c)["report"] for c in row["links"].get("claim", []))
++            row["threads"] = sorted({t for report in reports for t in self.report_threads(report)})
++        return row
+ 
+     def version_ref(self, origin, kind, obj, version, upto=None):
+         # A lane's new claim may still point to a base report. Resolve its true owner.
+         table = VERSIONED[kind]
++        if ":" in obj:
++            if "@" in obj:
++                self.show(kind, obj)
++                return obj
++            require(version, f"跨库引用须精确到版本 {obj}")
++            key = f"{obj}@{version}"
++            self.show(kind, key)
++            return key
+         db = self.dbs[origin]
+         if version:
+             row = one(db, f"SELECT version,seq FROM {table} WHERE id=? AND version=?", (obj, version))
+@@ -214,6 +256,19 @@
+     def show(self, kind, key):
+         if kind in ("source", "thread", "semantic"):
+             return getattr(self, kind)(key)
++        if key.startswith("research:"):
++            require(kind in VERSIONED and self.research is not None, f"研究台版本不存在 {key}")
++            name, ver = split_version(key.split(":", 1)[1])
++            row = one(self.research, "SELECT * FROM publication WHERE kind=? AND name=? AND version=?", (kind, name, ver))
++            row.update(json.loads(row.pop("content")))
++            row["ref"] = key
++            row["id"] = name
++            if kind == "report":
++                row["blocks"] = list(dict.fromkeys(re.findall(r"\[src:([^\]\n]+)\]", row["body"])))
++                row["dependencies"] = list(dict.fromkeys(re.findall(r"\[report:([^\]\n]+)\]", row["body"])))
++                if row["parent"] and row["parent"] not in row["dependencies"]:
++                    row["dependencies"].append(row["parent"])
++            return row
+         origin, local, db = self.locate(key)
+         cut = self.since(origin)
+         if kind in VERSIONED:
+@@ -227,6 +282,8 @@
+             else:
+                 row["dependencies"] = [self.version_ref(origin, "report", *r) for r in db.execute(
+                     "SELECT dep_id,dep_version FROM report_dependencies WHERE id=? AND version=?", (obj, ver))]
++                row["dependencies"].extend(re.findall(r"\[report:([^\]\n]+:[^\]\n]+)\]", row["body"]))
++                row["dependencies"] = list(dict.fromkeys(row["dependencies"]))
+                 row["blocks"] = [r[0] for r in db.execute(
+                     "SELECT block FROM evidence WHERE kind='report' AND id=? AND version=?", (obj, ver))]
+         elif kind == "round":
+@@ -239,14 +296,112 @@
+             row["detail"] = json.loads(row["detail"])
+         elif kind == "observation":
+             row = one(db, "SELECT * FROM observations WHERE id=? AND seq>?", (int(local), cut))
++            row["blocks"] = [r[0] for r in db.execute("SELECT block FROM evidence WHERE kind='observation' AND id=?", (local,))]
+         else:
+             raise ValueError(f"未知类型 {kind}")
+         return dict(row, ref=key)
+ 
+-    def search(self, scope, term="", offset=0, limit=20, origin=None):
++    @cached_property
++    def version_graph(self):
++        """Exact lineage: sequence numbers are local, not a global ranking."""
++        graph = {kind: {} for kind in VERSIONED}
++        for kind, table in VERSIONED.items():
++            for origin, db in self.dbs.items():
++                for obj, ver, seq in db.execute(f"SELECT id,version,seq FROM {table} WHERE seq>? ORDER BY version", (self.since(origin),)):
++                    parent = None
++                    if ver > 1:
++                        prior = db.execute(f"SELECT seq FROM {table} WHERE id=? AND version=?", (obj, ver-1)).fetchone()
++                        if prior:
++                            owner = "base" if prior[0] <= self.cut else origin
++                            parent = f"{owner}:{obj}@{ver-1}"
++                    graph[kind][f"{origin}:{obj}@{ver}"] = parent
++        if self.research is not None:
++            for kind, name, version, parent in self.research.execute("SELECT kind,name,version,parent FROM publication"):
++                graph[kind][f"research:{name}@{version}"] = parent
++        return graph
++
++    def lineage(self, kind, key):
++        self.show(kind, key)
++        graph = self.version_graph[kind]
++        def root_of(ref):
++            seen = set()
++            while graph.get(ref) and ref not in seen:
++                seen.add(ref)
++                ref = graph[ref]
++            return ref
++        root = root_of(key)
++        superseded = set(graph.values())
++        return {"root": root, "versions": [{"ref": r, "parent": p, "current": r not in superseded}
++                for r, p in graph.items() if root_of(r) == root]}
++
++    def trace(self, key):
++        pending, seen, blocks = [("report",key)], set(), set()
++        while pending:
++            kind, ref = pending.pop()
++            if (kind,ref) in seen:
++                continue
++            seen.add((kind,ref))
++            item = self.show(kind, ref)
++            if kind == "claim":
++                pending.append(("report",item["report"]))
++            elif kind == "observation":
++                blocks.update(item["blocks"])
++            elif kind == "semantic":
++                blocks.update(item["links"].get("source", []))
++                for k in VERSIONED:
++                    pending.extend((k, r) for r in item["links"].get(k, []))
++            else:
++                blocks.update(item["blocks"])
++                pending.extend(("report",r) for r in item["dependencies"])
++                for k,r in re.findall(r"\[(claim|semantic|observation):([^\]\n]+)\]",item["body"]):
++                    if ":" not in r and k == "claim":
++                        local, ver = split_version(r)
++                        r = self.version_ref(ref.split(":",1)[0], k, local, ver)
++                    pending.append((k,r))
++        return dict(report=key, dependencies_including_root=sorted(r for k,r in seen if k=="report"),
++                    knowledge_refs=[dict(kind=k,ref=r) for k,r in sorted(seen) if k!="report"],
++                    original_blocks=[self.source(b) for b in sorted(blocks)])
++
++    def index(self, previous=None, limit=None, offset=0):
++        """Compact references; complete texts remain available by exact ID."""
++        cursor = dict(self.tips, research=(self.research.execute("SELECT coalesce(max(rowid),0) FROM publication").fetchone()[0] if self.research else 0))
++        previous = previous or dict.fromkeys(self.tips, self.cut)
++        previous = dict(previous)
++        previous.setdefault("research", 0)
++        updates = []
++        for kind in VERSIONED:
++            current = set(self.version_graph[kind]) - set(self.version_graph[kind].values())
++            for ref in sorted(current):
++                origin, local = ref.split(":", 1)
++                obj, ver = split_version(local)
++                if origin == "research":
++                    row = self.research.execute("SELECT rowid,content FROM publication WHERE kind=? AND name=? AND version=?", (kind,obj,ver)).fetchone()
++                    pos, content = row[0], json.loads(row[1])
++                    title = content["title"]
++                else:
++                    pos, title = self.dbs[origin].execute(f"SELECT seq,title FROM {VERSIONED[kind]} WHERE id=? AND version=?", (obj,ver)).fetchone()
++                if pos > previous.get(origin, 0):
++                    updates.append(dict(kind=kind, ref=ref, title=title, position=pos))
++        for origin, db in self.dbs.items():
++            floor=max(self.since(origin), previous.get(origin,self.cut))
++            for seq,rid,text in db.execute("SELECT seq,record_id,text FROM semantic_records WHERE seq>?", (floor,)):
++                updates.append(dict(kind="semantic",ref=f"{origin}:{seq}:{rid}",title=text[:100],position=seq))
++            for seq,oid,text in db.execute("SELECT seq,id,text FROM observations WHERE seq>?",(floor,)):
++                updates.append(dict(kind="observation",ref=f"{origin}:{oid}",title=text[:100],position=seq))
++        # Interleave source-local recency queues; no fictitious cross-lane K ordering.
++        groups={}
++        for item in sorted(updates,key=lambda i:(-i["position"],i["kind"],i["ref"])):
++            groups.setdefault(item["ref"].split(":",1)[0],[]).append(item)
++        updates=[items[i] for i in range(max(map(len,groups.values()),default=0)) for _,items in sorted(groups.items()) if i<len(items)]
++        return dict(cursor=cursor, updates=updates[offset:] if limit is None else updates[offset:offset+limit],
++                    total_updates=len(updates), offset=offset, next_offset=offset+limit if limit is not None and offset+limit<len(updates) else None,
++                    lookup="catalog index --offset N；catalog search claim/report 关键词；catalog lineage claim/report 精确版本")
++
++    def search(self, scope, term="", offset=0, limit=20, origin=None, history=False):
+         require(scope in SCOPES and offset >= 0 and limit > 0, "请检查范围、页首和条数")
+-        require(origin is None or origin in self.dbs, f"未知来源 {origin}")
++        require(origin is None or origin in self.dbs or origin == "research", f"未知来源 {origin}")
+         hits = []
++        superseded = set(self.version_graph[scope].values()) if scope in VERSIONED and not history else set()
+         # Only search columns defined here. User input is bound as a literal substring.
+         columns = {
+             "semantic": ("semantic_records", "seq||':'||record_id", "kind||' '||text||' '||data"),
+@@ -287,16 +442,25 @@
+                     if not meta or meta.get("author_key_hash") != term:
+                         continue
+                     body = raw.get("title") or raw.get("text") or ""
+-                if offset:
+-                    offset -= 1
+-                    continue
+                 start = max(0, body.find(term) - 60)
+                 ref = key if scope in ("source", "author") else f"{name}:{key}"
++                if ref in superseded:
++                    continue
+                 hits.append({"ref": ref, "thread" if scope in ("source", "author") else "seq": pos,
+                              "excerpt": body[start:start + 210]})
+-                if len(hits) == limit:
+-                    return hits
+-        return hits
++        if scope in VERSIONED and self.research is not None and origin in (None,"research"):
++            for row in self.research.execute("SELECT rowid,* FROM publication WHERE kind=?", (scope,)):
++                ref = f"research:{row['name']}@{row['version']}"
++                content = json.loads(row["content"])
++                body = content["title"] + " " + content.get("body", content.get("summary", ""))
++                if ref not in superseded and (term in ref or term in body):
++                    start = max(0, body.find(term)-60)
++                    hits.append(dict(ref=ref, publication=row["rowid"], excerpt=body[start:start+210]))
++        if scope in VERSIONED:
++            # Exact textual matches in the title/ID are useful; do not compare local K numbers across lanes.
++            hits.sort(key=lambda x: (term not in x["ref"] and term not in x["excerpt"],
++                                    x["ref"].startswith("base:"), x["ref"]))
++        return hits[offset:offset+limit]
+ 
+ 
+ def main(argv=None):
+@@ -307,16 +471,33 @@
+     search.add_argument("scope", choices=SCOPES)
+     search.add_argument("term", nargs="?", default="")
+     search.add_argument("--origin")
++    search.add_argument("--history", action="store_true")
+     search.add_argument("--offset", type=int, default=0)
+     search.add_argument("--limit", type=int, default=20)
+     show = sub.add_parser("show")
+     show.add_argument("scope", choices=tuple(s for s in SCOPES if s != "author") + ("thread",))
+     show.add_argument("key")
++    lineage = sub.add_parser("lineage")
++    lineage.add_argument("scope", choices=tuple(VERSIONED))
++    lineage.add_argument("key")
++    trace = sub.add_parser("trace")
++    trace.add_argument("key")
++    index = sub.add_parser("index")
++    index.add_argument("--limit",type=int,default=60)
++    index.add_argument("--offset",type=int,default=0)
+     a = cli.parse_args(argv)
+     try:
+         with Catalog(a.root) as cat:
+-            result = (cat.search(a.scope, a.term, a.offset, a.limit, a.origin)
+-                      if a.op == "search" else cat.show(a.scope, a.key))
++            if a.op == "search":
++                result = cat.search(a.scope, a.term, a.offset, a.limit, a.origin, a.history)
++            elif a.op == "lineage":
++                result = cat.lineage(a.scope, a.key)
++            elif a.op == "trace":
++                result = cat.trace(a.key)
++            elif a.op == "index":
++                result = cat.index(limit=a.limit,offset=a.offset)
++            else:
++                result = cat.show(a.scope, a.key)
+             print(json.dumps(result, ensure_ascii=False, indent=2))
+     except (ValueError, OSError, sqlite3.Error) as exc:
+         cli.error(str(exc))
+--- 原版/research/engine.py
++++ 接续版/research/engine.py
+@@ -19,7 +19,8 @@
+ SCHEMA = """
+ CREATE TABLE IF NOT EXISTS task(
+  id INTEGER PRIMARY KEY, topic TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'author_pool',
+- owner TEXT UNIQUE, model TEXT, slot INTEGER UNIQUE, revision INTEGER NOT NULL DEFAULT 1
++ owner TEXT UNIQUE, model TEXT, slot INTEGER UNIQUE, revision INTEGER NOT NULL DEFAULT 1,
++ kind TEXT NOT NULL DEFAULT 'research'
+ );
+ CREATE TABLE IF NOT EXISTS inputs(
+  task INTEGER NOT NULL REFERENCES task, ref TEXT NOT NULL, primary_batch INTEGER NOT NULL,
+@@ -41,7 +42,7 @@
+ SEATS = {"author": ("author_first", "author"),
+          "reviewer": ("reviewer_first", "reviewer_compare", "reviewer")}
+ PROMPTS = Path(__file__).resolve().parent / "prompts"
+-CITATION = re.compile(r"\[(src|report|claim|semantic|trial):([^\[\]\n]*)\]")
++CITATION = re.compile(r"\[(src|report|claim|semantic|observation|trial):([^\[\]\n]*)\]")
+ 
+ 
+ def encode(x):
+@@ -83,6 +84,9 @@
+                 db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + experiments.SCHEMA)
+             else:
+                 db.execute("BEGIN IMMEDIATE")
++            if "kind" not in {r[1] for r in db.execute("PRAGMA table_info(task)")}:
++                db.execute("ALTER TABLE task ADD COLUMN kind TEXT NOT NULL DEFAULT 'research'")
++                db.execute("UPDATE task SET kind='intake' WHERE state='author_pool' AND NOT EXISTS (SELECT 1 FROM event WHERE event.task=task.id) AND EXISTS (SELECT 1 FROM inputs WHERE inputs.task=task.id AND primary_batch=1)")
+         yield db
+         if write:
+             db.commit()
+@@ -95,8 +99,8 @@
+     by_origin = {name: {"available": 0, "queued": 0, "published": 0} for name in cat.dbs}
+     for ref in available:
+         by_origin[ref.partition(":")[0]]["available"] += 1
+-    queued, published, counts = set(), set(), {}
+-    extra = dict(available=len(cat.additional), queued=0, published=0)
++    queued, published, closed, counts = set(), set(), set(), {}
++    extra = dict(available=len(cat.additional), queued=0, published=0, closed=0)
+     if db is not None:
+         for ref, stage in db.execute("SELECT i.ref,t.state FROM inputs i JOIN task t "
+                                      "ON i.task=t.id WHERE primary_batch=1"):
+@@ -104,6 +108,7 @@
+                 require(ref in cat.additional, f"补充入口已丢失 {ref}")
+                 extra["queued"] += 1
+                 extra["published"] += int(stage == "published")
++                extra["closed"] += int(stage == "closed")
+                 continue
+             queued.add(ref)
+             origin = ref.partition(":")[0]
+@@ -112,19 +117,22 @@
+             if stage == "published":
+                 published.add(ref)
+                 by_origin[origin]["published"] += 1
++            if stage == "closed":
++                closed.add(ref)
++                by_origin[origin]["closed"] = by_origin[origin].get("closed", 0) + 1
+         counts = dict(db.execute("SELECT state,count(*) FROM task GROUP BY state"))
+     extra["pending_sync"] = extra["available"] - extra["queued"]
+     return dict(additional=extra, available_semantics=len(available), queued_semantics=len(queued),
+-                published_semantics=len(published), pending_sync=len(available - queued),
++                published_semantics=len(published), closed_semantics=len(closed), pending_sync=len(available - queued),
+                 tasks=counts, researchers=cat.cfg["researchers"], by_origin=by_origin, tips=cat.tips,
+-                done=bool(available or extra["available"]) and published == available
+-                and extra["published"] == extra["available"] and set(counts) == {"published"})
++                done=bool(available or extra["available"]) and published | closed == available
++                and extra["published"] + extra["closed"] == extra["available"] and set(counts) <= {"published", "closed"})
+ 
+ 
+ def new_task(db, topic, keys, primary=False):
+     nonblank(topic, "研究问题")
+     require(keys and len(keys) == len(set(keys)), "请提供不重复的语义入口")
+-    task = db.execute("INSERT INTO task(topic) VALUES (?)", (topic,)).lastrowid
++    task = db.execute("INSERT INTO task(topic,kind) VALUES (?,?)", (topic, "intake" if primary else "research")).lastrowid
+     db.executemany("INSERT INTO inputs VALUES (?,?,?)", [(task, k, int(primary)) for k in keys])
+     return task
+ 
+@@ -153,7 +161,6 @@
+     supplements = {}
+     for key, item in cat.additional.items():
+         if key not in old:
+-            require(item["threads"], f"补充入口缺少底层证据 {key}")
+             label = item["reports"][0].rsplit("@", 1)[0] if item["reports"] else item["kind"]
+             supplements.setdefault(label, []).append(key)
+     for label, keys in supplements.items():
+@@ -165,11 +172,11 @@
+ def board(db, limit, offset):
+     require(limit > 0 and offset >= 0, "请检查分页")
+     rows = db.execute("""SELECT t.*, count(i.ref) AS records FROM task t JOIN inputs i ON t.id=i.task
+-                         GROUP BY t.id ORDER BY t.state='published', t.id LIMIT ? OFFSET ?""",
++                         GROUP BY t.id ORDER BY t.state IN ('published','closed'), t.id LIMIT ? OFFSET ?""",
+                       (limit, offset))
+     return {"tasks": [dict(r) for r in rows],
+             "posts": [dict(r, payload=json.loads(r["payload"])) for r in db.execute(
+-                "SELECT * FROM event WHERE kind IN ('post','propose','publish','return','release','reassign') "
++                "SELECT * FROM event WHERE kind IN ('post','propose','publish','return','release','reassign','focus','close') "
+                 "ORDER BY id DESC LIMIT ? OFFSET ?", (limit, offset))]}
+ 
+ 
+@@ -192,6 +199,8 @@
+                 and held["state"] in SEATS[role] and (a.slot is None or held["slot"] == a.slot),
+                 f"此会话已认领任务 {held['id']}")
+         return dict(task=held["id"], stage=held["state"], slot=held["slot"])
++    # Discover newly committed material without a coordinator remembering to sync.
++    sync(cat, db, 8)
+     pool = role + "_pool"
+     rows = db.execute("SELECT id FROM task WHERE state=? AND (? IS NULL OR id=?) ORDER BY id",
+                       (pool, a.task, a.task))
+@@ -230,14 +239,19 @@
+              PROMPTS / ("researcher.md" if role == "author" else "reviewer.md")]
+     guide = {p.name: p.read_text(encoding="utf-8") for p in files[:-1]}
+     common = (root / "A_rolling/prompts/common.md").read_text(encoding="utf-8")
+-    section, marker, _ = common.partition("## 分类与关联")
+-    require(marker, "共同研究方法已变化，请核准研究包选段")
+-    guide["共同研究方法（原文选段）"] = section.rstrip()
++    # Include substantive shared methods by heading; omit only the local file/commit protocol.
++    parts = re.split(r"(?m)(?=^## )", common)
++    guide["共同研究方法（原文选段）"] = "\n\n".join(
++        part.strip() for part in parts if not part.startswith("## 写作与引用"))
++    # The classification section has local file routing details; preserve its substantive paragraphs.
++    guide["共同研究方法（原文选段）"] = "\n\n".join(
++        paragraph for paragraph in guide["共同研究方法（原文选段）"].split("\n\n")
++        if not paragraph.startswith(("读取词典时，", "Research 在研究成果中说明")))
+     guide[files[-1].name] = files[-1].read_text(encoding="utf-8")
+     return guide
+ 
+ 
+-def packet(cat, db, task, session):
++def packet(cat, db, task, session, resume=False):
+     row = current(db, task, session)
+     stage = row["state"]
+     role = "author" if stage in SEATS["author"] else "reviewer"
+@@ -246,22 +260,34 @@
+     raw = [dict(thread=t, command=f"python3 research/catalog.py show thread {t}",
+                 **one(cat.dbs["base"], """SELECT count(*) AS parts,sum(length(raw)) AS chars
+                                           FROM sources WHERE thread=?""", (t,))) for t in threads]
+-    result = dict(task=task, role=role, stage=stage, method=methods(cat, role), originals=raw,
+-                  find="python3 research/catalog.py search source 关键词")
++    result = dict(task=task, role=role, stage=stage, originals=raw,
++                  find="python3 run.py catalog search source 关键词")
++    if stage.endswith("_first") or resume:
++        result["method"] = methods(cat, role)
+     history = events(db, task)
+-    result["own_notes"] = [e for e in history if e["session"] == session
+-                           and e["kind"] in ("checkpoint", "first", "compare")]
+     if stage.endswith("_first"):
++        if role == "reviewer":
++            result["topic"] = row["topic"]
++        if resume:
++            result["own_notes"] = [e for e in history if e["session"] == session and e["kind"] in ("checkpoint", "first")]
+         return result
++    if resume:
++        result["own_notes"] = [e for e in history if e["session"] == session and e["kind"] in ("checkpoint", "first", "compare")]
+     result.update(topic=row["topic"], revision=row["revision"], semantics=[r for r in records if "record_id" in r],
+                   additional=[r for r in records if "record_id" not in r],
+                   tips=cat.tips, lookup="python3 research/catalog.py show round 来源:轮号",
+-                  published=publications(db, "", 20, 0))
++                  task_kind=row["kind"] if "kind" in row else "research", common_knowledge=cat.index(limit=60))
+     for entry in result["additional"]:
+         entry["claim_text"] = [cat.show("claim", key) for key in entry["claims"]]
+         entry["observation_text"] = [cat.show("observation", key) for key in entry["observations"]]
+     if stage != "reviewer_compare":
+-        result["history"] = history
++        if resume:
++            result["history"] = history
++        else:
++            # Each continuation needs the latest relevant document, not the entire event log.
++            kinds = ("draft", "review", "return", "release", "reassign", "checkpoint")
++            latest = {e["kind"]: e for e in history if e["kind"] in kinds and (e["kind"] != "checkpoint" or e["session"] != session)}
++            result["history"] = sorted(latest.values(), key=lambda e: e["id"])
+         result["experiments"] = experiments.index(db, task)
+     return result
+ 
+@@ -275,17 +301,12 @@
+ 
+ 
+ def document(cat, db, kind, key):
+-    if not key.startswith("research:"):
+-        return cat.show(kind, key)
+-    name, version = split_version(key.removeprefix("research:"))
+-    row = one(db, "SELECT * FROM publication WHERE kind=? AND name=? AND version=?",
+-              (kind, name, version))
+-    return dict(json.loads(row.pop("content")), ref=key, **row)
++    return cat.show(kind, key)
+ 
+ 
+ def check_citations(cat, db, text):
+     matches = list(CITATION.finditer(text))
+-    require(not re.search(r"\[(src|report|claim|semantic|trial)\s*[:：]", CITATION.sub("", text)),
++    require(not re.search(r"\[(src|report|claim|semantic|observation|trial)\s*[:：]", CITATION.sub("", text)),
+             "引文格式不完整")
+     for match in matches:
+         kind, ref = match.groups()
+@@ -296,6 +317,8 @@
+                 require(quote[1] in block["text"], f"直接引文与原件不符 {ref}")
+         elif kind == "semantic":
+             cat.semantic(ref)
++        elif kind == "observation":
++            cat.show("observation",ref)
+         elif kind == "trial":
+             experiments.verified(db, int(ref))
+         else:
+@@ -322,21 +345,17 @@
+ 
+ def products(cat, db, task, draft, publish=False):
+     require(isinstance(draft, dict), "稿件须为 JSON 对象")
+-    hypothesis = nonblank(draft.get("hypothesis"), "当前假设")
++    question = nonblank(draft.get("question") or draft.get("hypothesis"), "研究问题或当前假设")
++    hypothesis = draft.get("hypothesis") or ""
++    if hypothesis:
++        nonblank(hypothesis, "当前假设")
+     report, claims = draft.get("report"), draft.get("claims", [])
+     require(isinstance(report, dict) and isinstance(claims, list), "缺少 report 或 claims 格式错误")
+     body = nonblank(report.get("body"), "报告正文")
+     require("src" in check_citations(cat, db, body), "请在正文标出原件 [src:块ID]")
+-    sources = {cat.source(m[2])["thread"] for m in CITATION.finditer(body) if m[1] == "src"}
+-    cited = {m[2] for m in CITATION.finditer(body) if m[1] in ("semantic", "report", "claim")}
+-    missing = []
+-    for key in refs(db, task):
+-        row = cat.material(key)
+-        linked = set(row.get("reports", [])) | set(row.get("claims", []))
+-        if key not in cited and not linked & cited and not sources.intersection(row["threads"]):
+-            missing.append(key)
+-    require(not missing, f"正文未涉及下列输入的原串或语义，主线以外的发现在文末交代即可 {missing}")
+-    check_citations(cat, db, hypothesis)
++    check_citations(cat, db, question)
++    if hypothesis:
++        check_citations(cat, db, hypothesis)
+     keys = {"claims": []}
+     for i, obj in enumerate([report] + claims):
+         kind = "claim" if i else "report"
+@@ -353,13 +372,66 @@
+             content = dict(title=obj["title"], summary=obj["summary"], report=keys["report"])
+         else:
+             keys["report"] = ref
+-            content = dict(title=obj["title"], body=body, hypothesis=hypothesis,
+-                           semantics=[k for k in refs(db, task) if not k.startswith("extra:")],
+-                           additional=[k for k in refs(db, task) if k.startswith("extra:")])
++            inputs=refs(db,task)
++            matched=matched_inputs(cat,inputs,body)
++            content = dict(title=obj["title"], body=body, question=question, hypothesis=hypothesis,
++                           inputs=inputs, semantics=[k for k in matched if not k.startswith("extra:")],
++                           additional=[k for k in matched if k.startswith("extra:")])
+         if publish:
+             db.execute("INSERT INTO publication VALUES(?,?,?,?,?,?)",
+                        (kind, name, version, parent, task, encode(content)))
+     return keys
++
++
++def requeue(db, task, keys):
++    keys = list(dict.fromkeys(keys))
++    if not keys:
++        return []
++    db.executemany("UPDATE inputs SET primary_batch=0 WHERE task=? AND ref=?", [(task, k) for k in keys])
++    return [new_task(db, "待继续研究的材料", keys[i:i+8], True) for i in range(0, len(keys), 8)]
++
++
++def focus(cat, db, a):
++    current(db, a.task, a.session, ("author",))
++    nonblank(a.topic, "研究问题")
++    require(a.refs and len(set(a.refs)) == len(a.refs), "请提供不重复的材料入口")
++    for key in a.refs:
++        cat.material(key)
++    primary = {r[0] for r in db.execute("SELECT ref FROM inputs WHERE task=? AND primary_batch=1", (a.task,))}
++    dropped = sorted(primary - set(a.refs))
++    returned = requeue(db, a.task, dropped)
++    old = refs(db, a.task)
++    db.executemany("DELETE FROM inputs WHERE task=? AND ref=?", [(a.task,k) for k in old if k not in a.refs])
++    db.executemany("INSERT OR IGNORE INTO inputs VALUES (?,?,0)", [(a.task,k) for k in a.refs])
++    db.execute("UPDATE task SET topic=?,kind='research' WHERE id=?", (a.topic,a.task))
++    note(db,a.task,"focus",a.session,dict(topic=a.topic, previous=old, refs=a.refs, returned=returned))
++    return dict(task=a.task, topic=a.topic, returned_tasks=returned)
++
++
++def matched_inputs(cat, keys, body):
++    """Find concrete linked materials, not merely articles sharing a category or thread."""
++    cited = {m[2] for m in CITATION.finditer(body) if m[1] in ("semantic", "claim", "report", "observation")}
++    blocks = {m[2] for m in CITATION.finditer(body) if m[1] == "src"}
++    matched=[]
++    for key in keys:
++        row=cat.material(key)
++        links=set(row.get("reports",[])) | set(row.get("claims",[])) | set(row.get("observations",[]))
++        links.update(row.get("links",{}).get("claim",[]))
++        links.update(row.get("links",{}).get("report",[]))
++        anchors=set(row.get("links",{}).get("source",[]))
++        if key.startswith("extra:"):
++            for obs in row.get("observations",[]):anchors.update(cat.show("observation",obs)["blocks"])
++            for report in row.get("reports",[]):anchors.update(cat.show("report",report)["blocks"])
++        if key in cited or links.intersection(cited) or anchors.intersection(blocks):
++            matched.append(key)
++    return matched
++
++
++def return_unaddressed(cat, db, task, final):
++    """Coverage is separate from publication eligibility and is not proof of inference."""
++    primary=[r[0] for r in db.execute("SELECT ref FROM inputs WHERE task=? AND primary_batch=1",(task,))]
++    matched=set(matched_inputs(cat,primary,final["report"]["body"]))
++    return requeue(db,task,[k for k in primary if k not in matched])
+ 
+ 
+ def transition(db, task, new, release=False, revise=False):
+@@ -372,6 +444,14 @@
+ def deliver(cat, db, a):
+     task, op, session = a.task, a.op, a.session
+     text = nonblank(a.file.read_text(encoding="utf-8"), "实际内容")
++    if op == "close":
++        row = current(db, task, stages=("author", "author_pool"))
++        require(not any(e["kind"] == "take" and e["session"] == session for e in events(db,task)), "协调席需独立")
++        require(any(e["kind"] == "first" for e in events(db, task)), "关闭前需要实际首读研究")
++        require("src" in check_citations(cat, db, text), "以原件及已有认识说明为何无需另立论文")
++        returned=return_unaddressed(cat,db,task,{"report":{"body":text}})
++        note(db, task, op, session, dict(reason=text,returned_tasks=returned))
++        return dict(transition(db, task, "closed", release=True),returned_tasks=returned)
+     if op in ("publish", "return"):
+         current(db, task, stages=("approved",))
+         history = events(db, task)
+@@ -382,16 +462,19 @@
+             return transition(db, task, "author_pool", release=True, revise=True)
+         final = next(e["payload"]["final"] for e in reversed(history) if e["kind"] == "review")
+         keys = products(cat, db, task, final, publish=True)
+-        note(db, task, op, session, dict(reason=text, **keys))
+-        return dict(transition(db, task, "published"), **keys)
++        returned = return_unaddressed(cat, db, task, final)
++        note(db, task, op, session, dict(reason=text, returned_tasks=returned, **keys))
++        return dict(transition(db, task, "published"), returned_tasks=returned, **keys)
+     if op == "reassign":
+-        row = current(db, task, a.owner)
++        row = current(db, task, a.owner, SEATS["author"] + SEATS["reviewer"])
+         require(a.owner != session, "本人交班请用 release")
+         note(db, task, op, session, dict(previous=a.owner, reason=text))
+         return transition(db, task, row["state"].partition("_")[0] + "_pool", release=True)
+     row = current(db, task, None if op == "post" else session)
+     stage = row["state"]
+     if op in ("checkpoint", "post", "release"):
++        if op != "post":
++            require(stage in SEATS["author"] + SEATS["reviewer"], "仅认领中的任务可保存或交班")
+         note(db, task, op, session, text)
+         if op == "release":
+             return transition(db, task, stage.partition("_")[0] + "_pool", release=True)
+@@ -400,8 +483,9 @@
+         require(stage.endswith("_first"), "该席首读已保存")
+         require(check_citations(cat, db, text) == {"src"}, "首读请以 [src:块ID] 定位原文")
+         actual = {cat.source(m[2])["thread"] for m in CITATION.finditer(text)}
+-        require(any(actual.intersection(cat.material(k)["threads"]) for k in refs(db, task)),
+-                "首读至少应有本组的一项原件")
++        originals={t for k in refs(db,task) for t in cat.material(k)["threads"]}
++        require(bool(actual) and (not originals or bool(actual.intersection(originals))),
++                "首读至少应有本组的一项原件；没有库内原串时以实际搜证定位")
+         note(db, task, op, session, text)
+         return transition(db, task, "author" if stage == "author_first" else "reviewer_compare")
+     if op == "compare":
+@@ -414,6 +498,7 @@
+     if op == "draft":
+         require(stage == "author", "请先完成作者首读")
+         products(cat, db, task, data)
++        db.execute("UPDATE task SET kind='research' WHERE id=?", (task,))
+         note(db, task, op, session, data)
+         return transition(db, task, "reviewer_pool", release=True)
+     require(op == "review" and stage == "reviewer", "请先完成独立复核和知识对照")
+@@ -426,7 +511,7 @@
+     return transition(db, task, "author_pool" if revise else "approved", release=True, revise=revise)
+ 
+ 
+-DELIVER = ("first", "compare", "draft", "review", "publish", "return", "checkpoint", "release", "post", "reassign")
++DELIVER = ("first", "compare", "draft", "review", "publish", "return", "checkpoint", "release", "post", "reassign", "close")
+ 
+ 
+ def parser():
+@@ -435,6 +520,7 @@
+     sub = p.add_subparsers(dest="op", required=True)
+     sub.add_parser("status").add_argument("--slot", type=int)
+     sub.add_parser("sync").add_argument("--batch", type=int, default=8)
++    sub.add_parser("backup").add_argument("--out", type=Path, required=True)
+     for name in ("board", "published"):
+         cmd = sub.add_parser(name)
+         cmd.add_argument("--limit", type=int, default=20)
+@@ -445,6 +531,11 @@
+     cmd.add_argument("kind", choices=("claim", "report"))
+     cmd.add_argument("key")
+     cmd = sub.add_parser("propose")
++    cmd.add_argument("--session", required=True)
++    cmd.add_argument("--topic", required=True)
++    cmd.add_argument("--refs", nargs="+", required=True)
++    cmd = sub.add_parser("focus")
++    cmd.add_argument("task", type=int)
+     cmd.add_argument("--session", required=True)
+     cmd.add_argument("--topic", required=True)
+     cmd.add_argument("--refs", nargs="+", required=True)
+@@ -460,6 +551,7 @@
+         cmd.add_argument("--session", required=True)
+         if name == "packet":
+             cmd.add_argument("--markdown", action="store_true")
++            cmd.add_argument("--resume", action="store_true")
+         if name == "reassign":
+             cmd.add_argument("--owner", required=True)
+         if name in DELIVER:
+@@ -492,12 +584,14 @@
+         task = new_task(db, a.topic, a.refs)
+         note(db, task, op, a.session, a.topic)
+         return {"task": task}
++    if op == "focus":
++        return focus(cat, db, a)
+     if op == "take":
+         return take(cat, db, a)
+     if op == "packet":
+-        return packet(cat, db, a.task, a.session)
++        return packet(cat, db, a.task, a.session, a.resume)
+     if op == "dossier":
+-        row = current(db, a.task, stages=("approved", "published"))
++        row = current(db, a.task, stages=("approved", "published", "closed"))
+         return dict(task=row, records=refs(db, a.task), history=events(db, a.task),
+                     experiments=experiments.index(db, a.task))
+     if op in DELIVER:
+@@ -509,9 +603,25 @@
+ 
+ 
+ def run(a):
++    if a.op == "backup":
++        from contextlib import closing
++        import os, tempfile
++        path=a.out.resolve()
++        require(not path.exists(), "备份目标已存在")
++        path.parent.mkdir(parents=True,exist_ok=True)
++        fd,tmp=tempfile.mkstemp(dir=path.parent);os.close(fd)
++        try:
++            with closing(sqlite3.connect((a.root/"research/state.sqlite").resolve().as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(tmp)) as dst:
++                src.backup(dst)
++                require(dst.execute("PRAGMA quick_check").fetchone()[0]=="ok", "研究台备份校验失败")
++            require(not path.exists(), "备份目标已存在")
++            os.replace(tmp,path)
++        finally:
++            Path(tmp).unlink(missing_ok=True)
++        return {"backup":str(path)}
+     if a.op == "experiment":
+         return experiments.run(a, state, current)
+-    write = a.op in ("sync", "propose", "take", *DELIVER, "feedback")
++    write = a.op in ("sync", "propose", "take", "focus", *DELIVER, "feedback")
+     # Open the catalog after taking the writer lock. Two sync calls must not
+     # accidentally compare a newer queue to the other caller's older snapshot.
+     if a.op == "status" and not (a.root / "research/state.sqlite").exists():
+@@ -527,7 +637,7 @@
+         a = p.parse_args(argv)
+         result = run(a)
+         if a.op == "packet" and a.markdown:
+-            print("\n\n".join(result.pop("method").values()))
++            print("\n\n".join(result.pop("method", {}).values()))
+             print("\n## 本阶段材料\n")
+         print(json.dumps(result, ensure_ascii=False, indent=2))
+     except (OSError, ValueError, KeyError, sqlite3.Error) as err:
+--- 原版/research/prompts/coordinator.md
++++ 接续版/research/prompts/coordinator.md
+@@ -1,9 +1,21 @@
+ # 协调席
+ 
+-先查 status 和 board。接回已有工作，对照宿主实际仍在运行的会话。每次语义队有新提交就运行 sync。让研究者 1 至 4 按问题选一组材料认领，继续追所在组之外的线索。派工时把实际模型、会话和任务交给工具，给每席独立上下文，传本阶段 packet 和研究台操作页。方法随包提供，原件由原串入口取得。研究者自己写下首读后，再给同席下一阶段的包。新派的复核席也从原件开始，等它写完自己的知识对照，再交作者稿。
++你负责组织整个跨篇研究团队，使不同研究者的工作共同发展对升学现实的认识。
+ 
+-公屏上看到两个问题相近，先看两边分别在解释哪一步。若分歧出在条件不同，把两种结局交给两边继续找能区分的经历。若在改同一条 Claim，核准共同起点和双方版本，决定共同修订还是保留两个适用范围。在公屏写清由谁接哪一段，保留可回查的原件、语义与版本。也可以把两队都没有继续追的问题提成新题。
++通过 status、board 和共同知识目录了解实际进度、已经形成的认识及正在发展的研究问题。接续已有工作，结合新材料、开放问题、相互冲突的解释和知识体系中的重要缺口，与研究者共同组织下一阶段研究。
++
++材料组用于发现问题。发挥各研究者的独立判断，让他们围绕有价值的问题发展自己的研究方向。组织相关研究之间的分工与接续，使研究者能够充分利用彼此的发现。
++
++按照实际研究阶段派发材料，首次研究提供完整共同认知，同会话续派继承已完成的工作。独立复核从原件和研究问题出发，形成自己的判断后再与作者研究汇合。
++
++持续理解研究团队正在形成的认识及其相互关系。
++
++当不同研究涉及相近的现实过程时，比较它们研究的对象、条件、解释与证据，寻找能够使双方研究继续发展的关系。不同结果可能揭示重要的条件分界，不同研究路径也可能共同支持一个更深入的解释。
++
++发现值得发展的跨篇问题、已有知识的不足或相互冲突的版本时，组织相关研究者继续调查。根据问题选择共同研究、分头研究、独立复核或专题综合。对于具有独立价值的不同解释，保留其各自的论证和适用范围。
++
++在公屏交流具体研究问题、实际发现、证据入口及后续研究方向，使整个团队的工作能够相互继承。已经发表的成果进入共同知识目录，成为后续研究的基础。
+ 
+ 作者和复核都交卷后，读 dossier，亲自回到关键原件和旧报告。看哪段认识推进了，未写的结局能否从后文找回，解释所预期的不同现象是否真去查过。算过的结果对照具体个案和评价方法。仍有实质分歧就退回，把应改变的那一步说清。可以发表时写明你的判断和理由，发布后读回准确的 Report 及各条 Claim，交给下一位研究者继续使用。
+ 
+-交班时留下正在追的分歧、最有用的反例和下一步入口。中断的工作保留原稿和现场，按 research/README.md 接续。核对各队最后轮次、尚未进入队列的语义、未发表的任务和开放问题，分别说明已读范围、研究进度和仍不能回答的事。
++交班时留下正在追的分歧、最有用的反例和下一步入口。中断的工作保留原稿和现场，按 research/README.md 接续。核对各队最后轮次、尚未进入队列的材料、待研究专题、已关闭材料及开放问题，分别说明已读范围、研究进度和仍不能回答的事。 已由现行认识解释的材料，根据实际研究和原件核查关闭，保留理由及依据。材料自动同步，不需逐次等待协调席。
+--- 原版/research/prompts/researcher.md
++++ 接续版/research/prompts/researcher.md
+@@ -4,10 +4,22 @@
+ 
+ 沿你最想弄清的一处转折去全库查原件。用当事人的说法找另一种结局，也看看有没有同一个人的后续。写下你现在最相信的解释，在哪个情形下你预期看见什么不同的动作。把依据落在具体原句上，用 [src:块ID]。交首读，接着在同一会话取下一份材料。
+ 
+-这次把包里的语义读全，包括开放判断、索引补注和早先研究者大胆推出来的关系。顺着轮号回读有分量的原推导。你找到而前人没看到的是什么，前人想得比你更远的地方又在哪里？从这里选一个真会改变认识的问题。可以顺着已有想法往下推，也可以用手边的证据另起一个解释。到其他队找相反结果、没有结果的过程和旧论文没有收进去的原件。把看似冲突的两个过程放到同一个时间点比较，弄清哪一条条件真的改变了判断。
++完整理解材料组中的语义、开放判断、索引补注及早先研究者的推断，顺着原件和报告回到有价值的论证。你找到而前人没看到的是什么，前人想得比你更远的地方又在哪里？从这些认识中发现值得深入研究的问题。研究问题可以来自不同经历之间的反常、既有解释无法涵盖的现象、尚未建立联系的认识，也可以来自学生面对的真实选择。思考解决这个问题将使我们获得什么新的认识。
++
++根据问题重新组织材料，主动检索全库原件、各队新增知识和研究台成果。已有材料组是发现问题的入口；研究范围由问题及其所需证据决定。用 focus 确定研究问题与证据范围，其他材料回到材料池，相关问题可交给同伴或形成后续研究方向。研究已有认识解释了哪些现象、为什么能够解释，以及在哪些条件下会出现不同结果。可以沿已有解释继续发展，也可以提出新的解释框架。把看似冲突的两个过程放到同一个时间点比较，弄清哪一条条件真的改变了判断。
+ 
+ 比如有人拿到答复后停投，另一人接到相似答复却赶着补投。先看当时双方还面临哪些选择。若你猜决定分岔的是下一次确认的时间，找一组确认时限不同、其他条件相近的过程，事先想好什么情形会让这个解释站不住。再查，算得出的就算。另一种解释若是学生原本就更想去，哪段更早的行为能帮你分辨？这个例子只演示怎样追问。换成别的现象，从人物自己的处境出发。
+ 
+-需要比较数值时，把候选解释、数据和判断方法放在一起试。回到最能改变结果的几例，看看失败、退出和没写结局是否混在一起。把数值结果和读懂这些过程后的意见都交给下一次修订。只有过程能分辨时，就把最有区分力的例子并排讲清。新问题可以拿着具体原件和语义号发到公屏，找正在研究相邻问题的人接力。
++根据研究问题发展适合它的研究方法。研究现实过程时，从人物的目标、可用资源、信息、行动及其所处机制出发，解释为什么相近的条件可能产生不同的结果。通过具体经历的比较，发现真正影响结果的条件。
+ 
+-交一篇可以独立读懂的报告，说明当前判断、推导、最强反例和怎样改判。读准最相近的 Claim 和 Report 版本，决定补证、修订或新立。暂时只能确认的过程和仍值得追查的解释，也留在报告中。把遗漏主线之外的有用线索交给同伴。
++研究条件关系时，将实际过程表达为必要的变量、约束和关系。尝试推出原有材料未直接陈述、但能够由这些条件支持的新认识，并研究条件改变时结论会怎样变化。
++
++当已有材料能够支持经验研究时，主动构建相应的案例数据，明确比较对象、实际变量、未知结果和来源关系。根据问题选择统计、计算或其他适当方法，结合个案理解解释结果。发现异常、失效或相反现象时，回到原件发展解释。
++
++模型的价值在于帮助理解现实及其变化。根据研究需要建立模型、比较不同模型及其解释能力，并利用新的证据和计算结果继续发展模型。可检验的关系实际检验，能够完成的推导实际完成。把值得其他研究者接续的发现、竞争解释和具体证据入口交给同伴，共同推进尚未解决的问题。
++
++将研究形成的认识写成可以独立理解和继续发展的研究成果。充分展开核心判断、证据、推导、适用条件及值得继续研究的问题。
++
++对照最相关的 Claim 和 Report，明确本次研究发展了哪些已有认识，哪些需要修订，哪些构成独立的新认识。通过准确版本及原件引用保存知识之间的联系。
++
++研究成果的组织取决于实际研究问题。可以形成新的专题论文、对既有论文的实质修订、条件机制的进一步论证，或者为后续研究保留已经取得的有效进展。材料已被现行认识充分解释时，把实际证据与研究判断交给协调者接续或关闭材料入口。
+--- 原版/research/prompts/reviewer.md
++++ 接续版/research/prompts/reviewer.md
+@@ -2,8 +2,14 @@
+ 
+ 先按包里的原件入口完整读原串。从当事人的时点重建他的选择、能获得的信息和后来发生的变化。把评论里的另一段经历还给它的主人。自己去查其他原件，找一处能使你改判的比较。写下你怎么理解这一件事，你觉得库里的经历放在一起又能说明什么，用 [src:块ID] 定位。交首读后，在同一会话再取包。
+ 
+-现在读本组语义和研究者当时的推断。追到有关的现行观点、准确版本的报告及其底层证据。看看是谁先知道什么，哪段叙述可能来自同一个人，换一个关卡或另一届时原有的推导还能成立几步。围绕你认为值得继续发展的解释，再去找最有区分力的事实。用 compare 保存独立研究和对旧知的修订，再取包看作者稿。
++现在围绕实际研究问题理解已有语义、各队研究成果、相关 Claim 和 Report，回查影响判断的底层证据。
++
++从自己的研究路径出发，比较不同经历及不同解释，研究问题本身是否遗漏了重要条件或更有价值的关系。根据问题需要开展新的搜证、比较、推导和计算，形成自己对这个问题的研究成果。
++
++理解既有研究已经解决了什么、哪些认识仍可以发展，以及哪些证据会改变当前解释。用 compare 保存独立研究，然后取包阅读作者稿。
+ 
+ 把两条研究路径接起来。作者找出的新关系有哪一段比你原先的解释更有力？哪处反常还可以再推进？如果作者把局部关系埋在“无法确定”里，试着把它论证出来。若推断跳过了关键条件，找回那一环，写清它如何改变结论。计算有影响时亲自核对分母、未知项、先后和同源重复，检查评价程序，用归档输入复跑。尤其看数字相同而对个案的理解不同，或者总数变小但某种解释反而更可信的情形。
+ 
++将自己的解释与作者的解释作为两条研究路径进行比较。研究双方各自能够解释哪些现象，结合对方的发现发展自己的认识。如果两条路径共同揭示了更深入的关系，进一步研究并形成新的解释，而不局限于在两个现有答案之间作选择。最终成果应体现共同研究所产生的认识进步。
++
+ 能解决的分歧就连同证据写进定稿。指出下一项调查应找谁在什么阶段的什么行动，找到后要改哪一句。需要作者重做时，把足以改变判断的分歧和可行的查法交回去。接受时交付完整定稿及相应 Claim，准确接续旧版本。
+--- 原版/rolling/RUN_A.md
++++ 接续版/rolling/RUN_A.md
+@@ -20,7 +20,7 @@
+ python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --reason startup
+ ```
+ 
+-首次启动、会话压缩、重启、换人或研究方法发生修改时，完整加载现行研究方法与知识状态。同一主控持续工作期间，每3个已提交文章或复读工作单元刷新当前知识状态、分类索引和近期研究变化，继承已经理解的研究方法。正常周期刷新使用 --reason periodic；其他情况填写实际reason。按实时status和已有提交记录管理研究进度。
++首次启动、会话压缩、重启、换人或研究方法发生修改时，完整加载现行研究方法与知识状态。同一主控持续工作期间，每3个已提交文章或复读工作单元刷新当前知识状态、分类索引、近期研究变化和共同知识增量入口，继承已经理解的研究方法。正常周期刷新使用 --reason periodic；其他情况填写实际reason。按实时status和已有提交记录管理研究进度。
+ 
+ Main使用宿主真实可用的模型和独立会话能力，本地豆包无需伪装成某个OpenAI模型。Research和Review可使用同一模型，但必须是互相隔离的新上下文。按实际宿主签名调用或启动独立本地会话，记录模型、会话标识、输入版本、开始/结束及交付状态。没有独立会话能力时不能由同一上下文换角色冒称独立复核。Python只处理数据，不会自动调模型或运行graph.json。
+ 
+@@ -59,7 +59,7 @@
+   --out "$AR_RUN/packets/research"
+ ```
+ 
+-新Research先分段读first_read.md，完整读原串和全部评论，只查原件形成独立判断，写research.first.md后返回。Main保留独立首读成果，续派同一席阅读context.md，在已完成研究的基础上对照当前知识、补充调查、发展认识，形成research.md与必要草稿。真实支持什么就写什么，不强造Claim、阈值或行动。research.md保留Main创建的检查点前缀，完成时移除in-progress并只在末行保留一个complete标记。packet目录只读。
++新Research先分段读first_read.md，完整读原串和全部评论，只查原件形成独立判断，写research.first.md后返回。Main保留独立首读成果，续派同一席阅读context.md，在已完成研究的基础上对照本队及共同知识、补充调查、发展认识，形成research.md与必要草稿。真实支持什么就写什么，不强造Claim、阈值或行动。research.md保留Main创建的检查点前缀，完成时移除in-progress并只在末行保留一个complete标记。packet目录只读。
+ 
+ Research完整交付、退出写入后，Main生成Review入口：
+ 
+@@ -83,7 +83,7 @@
+ 
+ ## 专题与覆盖检查
+ 
+-有明确跨篇问题时可以用 `prepare-round --question ... --reports ID@版本 ...` 插入综合，使用synthesis packet及同样的两席流程。选定报告是入口，继续检索未引用原文、未分类语义、相反和未知结果，不只拼接旧摘要。综合不增加文章数，不为产量定期强凑综合。
++有明确跨篇问题时可以用 `prepare-round --question ... --reports ID@版本 ...` 插入综合，使用synthesis packet及同样的两席流程。选定报告是入口，继续检索未引用原文、未分类语义、相反和未知结果，不只拼接旧摘要。综合不增加文章数，不为产量定期强凑综合。涉及多队的专题可以把具体问题和版本入口交研究蜂群，本队专题仍按原流程。各队及研究台的已发表成果通过共同目录自动发现，本队提交后正常推进。
+ 
+ 完整过程和未进入主论点的有用事实均须留可回查入口，正文/评论来源不能混合人物。A保留B可重新测量的人物、项目、阶段、先后、原值/单位和证据性质，但不预设全部统计字段，不启动B。
+ 
+--- 原版/rolling/research/A_rolling/DATA_TOOLS.md
++++ 接续版/rolling/research/A_rolling/DATA_TOOLS.md
+@@ -107,6 +107,21 @@
+ 
+ 同作者检索使用原始 meta 中实际的 `author_key_hash`；meta 可能是 JSON 字符串。搜索结果只提供候选，须打开 `thread` 并结合人物、时间、项目和事件确认关系。`trace` 去重的是原文块，真实人物或事件是否独立仍由研究判断。
+ 
++### 共同知识查询（正式工作区，独立首读之后）
++
++包内 `read_ar` 保持本席检索日志。共同目录实时查询各滚雪球队与研究台的已提交成果，完整来源版本号避免各队本地编号冲突。
++
++```sh
++read_ar common-index --limit 60 --offset 0
++read_ar common-search 补偿 --scope claim
++read_ar common-search 导师 --scope report --history
++read_ar common-show report "$COMMON_REPORT"
++read_ar report "$COMMON_REPORT" --format markdown
++read_ar trace "$COMMON_REPORT"
++```
++
++`common-index` 是相对 K280 的现行更新索引，可分页；Main 周期刷新另外保存相对上次刷新位置的增量。共同目录默认检索现行分支，历史版使用 `--history` 或准确 ID 回读。在工作区顶层也可用 `python3 run.py catalog lineage claim 来源:ID@版本` 比较分支，用 `catalog trace` 回查跨库报告依赖。
++
+ ## 完整可读原文与返回结构
+ 
+ 当前轮首先完整读取准备好的 `thread.md`。按检索结果回读其他原文或报告时，使用 Markdown 输出可直接阅读完整内容：
+@@ -300,7 +315,7 @@
+ 
+ ## 引用、提交与版本
+ 
+-原文引用使用准备文件或真实查询中出现的 `[src:块ID]`。报告引用使用确切 `[report:报告ID@数字版本]`。程序校验已提交报告、观察和开放记录的引用并建立索引；具体事实归属、解释质量与证据强度由两席研究和复核负责。
++原文引用使用准备文件或真实查询中出现的 `[src:块ID]`。报告引用使用确切 `[report:报告ID@数字版本]`。跨来源用 `[report:rolling-2:报告ID@版本]` 或 `[report:research:R1@1]`，基线来源用 `base:`。支持 `[claim:来源:ID@版本]` 与 `[semantic:来源:轮号:记录号]`。语义的 claims / reports 字段也支持来源限定的精确版本。外部依赖由程序校验并单独登记，Claim 自身仍绑定本队报告，跨队依据写入本队报告正文。涉及共同观点的联合修订交研究台接续。程序校验已提交报告、观察和开放记录的引用并建立索引；具体事实归属、解释质量与证据强度由两席研究和复核负责。
+ 
+ 提交读取本轮 `input.json`、`research.md`、`review.md`、`decision.json`，以及 decision 引用的论文文件。已有 `drafts/*.md`、`experience.md` 和 `run_log.md` 也会保存到本轮归档。论文文件路径须位于本轮目录内。
+ 
+--- 原版/rolling/research/A_rolling/knowledge.py
++++ 接续版/rolling/research/A_rolling/knowledge.py
+@@ -189,9 +189,49 @@
+     return c.execute("SELECT coalesce(max(seq),-1) FROM rounds").fetchone()[0]
+ def head(c,table,id):
+     return one(c,f"SELECT * FROM current_{table} WHERE id=?",(id,))
++def workspace_for(path):
++    for parent in Path(path).resolve().parents:
++        if (parent / "workspace.json").is_file() and (parent / "research/catalog.py").is_file():
++            return parent
++    return None
++
++def common_catalog(path):
++    root=workspace_for(path)
++    require(root is not None,"Cross-origin reference requires a prepared formal workspace")
++    if str(root) not in sys.path:sys.path.insert(0,str(root))
++    from research.catalog import Catalog
++    return Catalog(root)
++
++def db_path(c):
++    return c.execute("PRAGMA database_list").fetchone()[2]
++
++def qualified_ref(c,table,ref):
++    row=version(c,table,ref)
++    if ":" in ref:return ref
++    assignment=meta(c,"lane_assignment")
++    if not assignment:return "base:"+row["id"]+"@"+str(row["version"])
++    owner="base" if row["seq"]<=assignment["base_seq"] else assignment["id"]
++    return f"{owner}:{row['id']}@{row['version']}"
++
++def external_version(c,table,ref):
++    require("@" in ref,"Cross-origin reference needs an exact version: "+ref)
++    origin,local=ref.split(":",1)
++    assignment=meta(c,"lane_assignment") or {}
++    if origin==assignment.get("id"):
++        row=version(c,table,local)
++        require(row["seq"]>assignment["base_seq"],"Use base: for shared historical versions")
++        return dict(row,ref=ref)
++    if origin=="base":
++        row=version(c,table,local)
++        require(not assignment or row["seq"]<=assignment["base_seq"],"Not a baseline version: "+ref)
++        return dict(row,ref=ref)
++    with common_catalog(db_path(c)) as cat:
++        return cat.show(table[:-1],ref)
++
+ def version(c,table,ref):
+     require(table in ("reports","claims"),"Unsupported versioned table")
+     require(isinstance(ref,str) and ref,"Reference must be a non-empty string")
++    if ":" in ref:return external_version(c,table,ref)
+     if "@" in ref:
+         key,v=ref.rsplit("@",1)
+         require(key and v.isdigit() and int(v)>0,"Invalid versioned reference: "+ref)
+@@ -208,7 +248,20 @@
+     for ref in dict.fromkeys(REP_TOKEN.findall(body)):
+         require(REP.fullmatch("[report:"+ref+"]"),"Report citation needs an exact ID@version: "+ref)
+         dep=version(c,"reports",ref)
+-        c.execute("INSERT OR IGNORE INTO report_dependencies VALUES(?,?,?,?)",(id,v,dep["id"],dep["version"]))
++        if ":" in ref:
++            # Body retains the exact source-qualified link; index it separately from local FK dependencies.
++            c.execute("CREATE TABLE IF NOT EXISTS external_dependencies(id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,PRIMARY KEY(id,version,kind,ref),FOREIGN KEY(id,version) REFERENCES reports(id,version))")
++            c.execute("INSERT OR IGNORE INTO external_dependencies VALUES(?,?,?,?)",(id,v,"report",ref))
++        else:
++            c.execute("INSERT OR IGNORE INTO report_dependencies VALUES(?,?,?,?)",(id,v,dep["id"],dep["version"]))
++    for kind,ref in re.findall(r"\[(claim|semantic|observation):([^\]\n]+)\]",body):
++        if kind=="claim":
++            require("@" in ref,"Claim citation needs exact version")
++            version(c,"claims",ref)
++        else:
++            with common_catalog(db_path(c)) as cat:cat.show(kind,ref)
++        c.execute("CREATE TABLE IF NOT EXISTS external_dependencies(id TEXT NOT NULL,version INTEGER NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,PRIMARY KEY(id,version,kind,ref),FOREIGN KEY(id,version) REFERENCES reports(id,version))")
++        c.execute("INSERT OR IGNORE INTO external_dependencies VALUES(?,?,?,?)",(id,v,kind,ref))
+ def resolve_report_citations(text,aliases,report_ids):
+     def replace(m):
+         ref=m[1]
+@@ -663,7 +716,7 @@
+     if question is not None:
+         require(isinstance(question,str) and question.strip(),"Synthesis question must not be empty")
+         require(reports,"Synthesis needs selected report references")
+-        refs=[f"{x['id']}@{x['version']}" for x in (version(c,"reports",v) for v in reports)]
++        refs=[r if ":" in r else f"{x['id']}@{x['version']}" for r,x in ((v,version(c,"reports",v)) for v in reports)]
+         kind="synthesis";task=question;thread=None
+     else:
+         row={"id":revisit["thread"]} if revisit else next_article(c)
+@@ -844,6 +897,8 @@
+ 
+ def claim_detail(c,ref):
+     x=version(c,"claims",ref)
++    if ":" in ref:
++        with common_catalog(db_path(c)) as cat:return cat.show("claim",ref)
+     add_reading_question(c,x)
+     x["categories"]=[v["category"] for v in records(c,"SELECT category FROM claim_categories WHERE id=? AND version=?",(x["id"],x["version"]))]
+     x["observations"]=records(c,"SELECT o.* FROM observations o JOIN observation_claims k ON k.observation=o.id WHERE k.claim=? ORDER BY o.seq DESC",(x["id"],))
+@@ -859,8 +914,19 @@
+     return x
+ def report_detail(c,ref):
+     x=version(c,"reports",ref)
++    if ":" in ref:
++        with common_catalog(db_path(c)) as cat:
++            row=cat.show("report",ref)
++        row["dependencies"]=[{"dep_id":r.rsplit("@",1)[0],"dep_version":int(r.rsplit("@",1)[1])} for r in row["dependencies"]]
++        row["evidence"]=[{"block":b} for b in row["blocks"]]
++        row.setdefault("seq","research")
++        row["id"]=ref.rsplit("@",1)[0]
++        return row
+     x["dependencies"]=records(c,"SELECT dep_id,dep_version FROM report_dependencies WHERE id=? AND version=?",(x["id"],x["version"]))
+     x["evidence"]=records(c,"SELECT block FROM evidence WHERE kind='report' AND id=? AND version=?",(x["id"],x["version"]))
++    if has_table(c,"external_dependencies"):
++        x["external_dependencies"]=records(c,"SELECT kind,ref FROM external_dependencies WHERE id=? AND version=?",(x["id"],x["version"]))
++        x["dependencies"].extend({"dep_id":d["ref"].rsplit("@",1)[0],"dep_version":int(d["ref"].rsplit("@",1)[1])} for d in x["external_dependencies"] if d["kind"]=="report")
+     return x
+ def report_markdown(report):
+     """Present the complete selected version with its direct reference index."""
+@@ -906,6 +972,9 @@
+                 require(one(c,"SELECT id FROM blocks WHERE id=?",(ref,)),"Unknown semantic source block: "+ref)
+             elif kind=="category":
+                 require(one(c,"SELECT id FROM categories WHERE id=?",(ref,)),"Unknown semantic category: "+ref)
++            elif kind in ("claim","report") and ":" in ref:
++                version(c,kind+"s",ref)
++                ref,v=ref.rsplit("@",1);v=int(v)
+             elif kind=="claim":
+                 row=version(c,"claims",ref)
+                 if "@" in ref:v=row["version"]
+@@ -928,6 +997,7 @@
+         for ref in values:add(kind,ref)
+     for ref in SRC_TOKEN.findall(text):add("source",ref)
+     for ref in REP_TOKEN.findall(text):add("report",ref)
++    for ref in re.findall(r"\[claim:([^\]\n]+)\]",text):add("claim",ref)
+     return sorted(links)
+ 
+ def write_semantic_links(c,seq,rid,links):
+@@ -1108,6 +1178,10 @@
+         for text in evidence_items:
+             for ref in SRC_TOKEN.findall(text):
+                 require(one(c,"SELECT id FROM blocks WHERE id=?",(ref,)),"Unknown audit source block: "+ref)
++            for kind,ref in re.findall(r"\[(claim|semantic|observation):([^\]\n]+)\]",text):
++                if kind=="claim":version(c,"claims",ref)
++                else:
++                    with common_catalog(db_path(c)) as cat:cat.show(kind,ref)
+             for ref in REP_TOKEN.findall(text):
+                 if ref.startswith("@"):
+                     require(ref in {r.get("ref") for r in decision.get("reports",[])},"Unknown audit report alias: "+ref)
+@@ -1302,7 +1376,10 @@
+             summary=x.get("summary",old["summary"] if old else "")
+             require(isinstance(title,str) and isinstance(summary,str),"Claim title and summary must be strings")
+             require(summary.strip(),"Claim needs a non-empty summary: "+cid)
+-            if "report" in x:rr=version(c,"reports",resolve_version_ref(x["report"],aliases))
++            if "report" in x:
++                owned=resolve_version_ref(x["report"],aliases)
++                require(":" not in owned,"Claim's own report must be local; cite external reports in its argument")
++                rr=version(c,"reports",owned)
+             elif old:rr=version(c,"reports",f"{old['report_id']}@{old['report_version']}")
+             else:raise ValueError("New claim needs a report: "+cid)
+             v=old["version"]+1 if old else 1
+@@ -1357,6 +1434,12 @@
+         return changes
+ def trace(c,ref):
+     root=version(c,"reports",ref)
++    if workspace_for(db_path(c)):
++        with common_catalog(db_path(c)) as cat:
++            result=cat.trace(qualified_ref(c,"reports",ref))
++        # Return the legacy shape with explicit cross-origin refs as well.
++        result["dependencies_including_root"]=[dict(id=r.rsplit("@",1)[0],version=int(r.rsplit("@",1)[1]),ref=r) for r in result["dependencies_including_root"]]
++        return result
+     q="""WITH RECURSIVE tree(id,v) AS (
+        SELECT ?,? UNION
+        SELECT d.dep_id,d.dep_version FROM report_dependencies d JOIN tree t ON d.id=t.id AND d.version=t.v
+@@ -1466,6 +1549,9 @@
+         a=s.add_parser(name);a.add_argument("id")
+         if name in ("thread","report"):
+             a.add_argument("--format",choices=["json","markdown"],default="json",help="Output format; markdown presents full readable text")
++    a=s.add_parser("common-search");a.add_argument("query",nargs="?",default="");a.add_argument("--scope",choices=("claim","report","semantic","observation","source","author","round","category"),default="claim");a.add_argument("--limit",type=int,default=20);a.add_argument("--offset",type=int,default=0);a.add_argument("--history",action="store_true")
++    a=s.add_parser("common-show");a.add_argument("kind");a.add_argument("id")
++    a=s.add_parser("common-index");a.add_argument("--limit",type=int,default=60);a.add_argument("--offset",type=int,default=0)
+     a=s.add_parser("round");a.add_argument("seq",type=int)
+     a=s.add_parser("semantic");a.add_argument("id");a.add_argument("--seq",type=int)
+     a=s.add_parser("search");a.add_argument("query",nargs="?",default="");a.add_argument("--scope",choices=["claim","report","observation","semantic","source","author","legacy"],default="claim");a.add_argument("--category");a.add_argument("--limit",type=int,default=20);a.add_argument("--offset",type=int,default=0)
+@@ -1485,18 +1571,23 @@
+         return build(Path(a.repo).resolve(),Path(a.run).resolve(),a.role,a.stage,Path(a.out).resolve(),db=Path(a.db).resolve() if a.db else None)
+     with connect(a.db,a.cmd in ("pilot-commit","round-commit")) as c:
+         result=execute(c,a)
+-        if a.read_log and a.cmd in {"search","thread","block","legacy","claim","observation","semantic","report","trace","round","categories"}:
++        if a.read_log and a.cmd in {"search","thread","block","legacy","claim","observation","semantic","report","trace","round","categories","common-search","common-show","common-index"}:
+             record={"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"base":latest(c),
+                     "request":{k:v for k,v in vars(a).items() if k not in {"db","read_log"}}}
+-            if a.cmd=="search":
+-                record["matches"]=[{k:v for k,v in x.items() if k in {"id","seq","version","record_id","thread"}} for x in result]
++            if a.cmd in ("search","common-search"):
++                record["matches"]=[{k:v for k,v in x.items() if k in {"id","seq","version","record_id","thread","ref"}} for x in result]
+             elif isinstance(result,dict):
+-                record["resolved"]={k:result[k] for k in ("id","seq","version","record_id","thread") if k in result}
++                record["resolved"]={k:result[k] for k in ("id","seq","version","record_id","thread","ref") if k in result}
+             with a.read_log.open("a",encoding="utf-8") as log:
+                 log.write(json.dumps(record,ensure_ascii=False)+"\n")
+         return result
+ 
+ def execute(c,a):
++    if a.cmd in ("common-search","common-show","common-index"):
++        with common_catalog(db_path(c)) as cat:
++            if a.cmd=="common-search":return cat.search(a.scope,a.query,a.offset,a.limit,history=a.history)
++            if a.cmd=="common-show":return cat.show(a.kind,a.id)
++            return cat.index(limit=a.limit,offset=a.offset)
+     if a.cmd=="status":return status(c)
+     if a.cmd=="categories":return categories(c)
+     if a.cmd=="prepare-pilot":return prepare_pilot(c,a.n,a.out,a.include,a.from_plan,a.previous_run)
+--- 原版/rolling/research/A_rolling/packet.py
++++ 接续版/rolling/research/A_rolling/packet.py
+@@ -12,13 +12,14 @@
+ import shlex
+ import re
+ import sqlite3
++from contextlib import closing
+ from pathlib import Path
+ from typing import Iterable
+ 
+ if __package__:
+-    from .knowledge import validate_research_delivery
++    from .knowledge import validate_research_delivery, workspace_for, common_catalog
+ else:
+-    from knowledge import validate_research_delivery
++    from knowledge import validate_research_delivery, workspace_for, common_catalog
+ 
+ MODULE_PATH = Path("research/A_rolling")
+ REALITY_TRANSFER = Path("research/knowledge_transfer/06_现实推断操作.md")
+@@ -71,12 +72,26 @@
+     text = read_text(research_path)
+     source_refs = re.findall(r"\[src:([^\]\n]+)\]", text)
+     report_refs = re.findall(r"\[report:([^\]\n]+)\]", text)
+-    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
++    with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro", uri=True)) as conn:
+         blocks = {row[0] for row in conn.execute("SELECT id FROM blocks")}
+         reports = {(row[0], int(row[1])) for row in conn.execute("SELECT id, version FROM reports")}
+     missing_sources = sorted({ref for ref in source_refs if ref not in blocks})
+     missing_reports = []
++    external=[("report",ref) for ref in report_refs if ":" in ref]
++    for kind,ref in re.findall(r"\[(claim|semantic|observation):([^\]\n]+)\]",text):
++        if kind=="claim" and ":" not in ref:
++            match=re.fullmatch(r"([^@]+)@(\d+)",ref)
++            with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro",uri=True)) as conn:
++                if not match or not conn.execute("SELECT 1 FROM claims WHERE id=? AND version=?",(match.group(1),int(match.group(2)))).fetchone():
++                    raise ValueError("Unknown local claim version "+ref)
++        else:
++            external.append((kind,ref))
++    if external:
++        with common_catalog(db) as cat:
++            for kind,ref in external:
++                cat.show(kind,ref)
+     for ref in report_refs:
++        if ":" in ref:continue
+         match = re.fullmatch(r"([^@]+)@(\d+)", ref)
+         if not match or (match.group(1), int(match.group(2))) not in reports:
+             missing_reports.append(ref)
+@@ -280,7 +295,7 @@
+     elif article:
+         required_reading=[
+             "1. 两席先独立通读 input.json、标题、正文和全部评论，按 first_read.md 留下首读后返回。此文件供续派使用。",
+-            "2. 首读判断已形成后，续派阅读当前观点input/current_claims.json与分类索引input/categories_index.json，了解现行知识体系。根据本轮问题查找相关报告及历史版本，完整回读影响当前判断的论证和原始证据，在首读基础上发展认识。",
++            "2. 首读判断已形成后，续派阅读当前观点input/current_claims.json与分类索引input/categories_index.json，并通过 read_ar common-index 取得跨队及研究台的新认识入口。结合问题用 read_ar common-search / common-show 检索共同知识，查找相关报告及历史版本，完整回读影响当前判断的论证和原始证据，在首读基础上发展认识。",
+             "3. 用 input/semantic_index.json 看各类与未分类线索，按问题查 semantic 全记录及原件。用日常说法、行动和相反结果在 source 全库找例，不能只查已处理文章。仅按已发布版本与原始证据核对。不要打开任何历史工作包、旧稿、旧决定或审计。",
+         ]
+         if k0_snapshot.is_file():
+@@ -360,6 +375,13 @@
+     sections.extend(["## Required reading order", *required_reading, ""])
+     if not article:
+         sections.extend(teaching)
++    if workspace_for(db):
++        with common_catalog(db) as cat:
++            shared=cat.index(limit=60)
++        sections.extend(["## 共同知识接续（首读之后）",
++            "同一会话继续研究时执行 read_ar common-index 取得当前共享更新；用 read_ar common-search 关键词 --scope claim 或 --scope report / semantic 查各队与研究台；read_ar common-show report 来源:ID@版本 回读。",
++            "使用完整来源版本号引用跨队成果，原件仍使用本地 read_ar。共同目录实时读取已提交状态，不需等其他队。",
++            "本包生成时共同知识更新索引（继续研究时查询最新版本）：", json.dumps(shared,ensure_ascii=False)])
+     first_read=None
+     if article:
+         # Use the same live teaching texts, without predecessor conclusions, tool
+--- 原版/rolling/research/A_rolling/prompts/common.md
++++ 接续版/rolling/research/A_rolling/prompts/common.md
+@@ -20,7 +20,7 @@
+ 
+ 首读先在稿中保留当前材料的判断和改变它的证据。逐条定位会改变推断的陈述，尤其是末尾、反例、补充和不同说话者的同类经历。注明处理过的源块范围及合并理由。做得到的比较、简单计算和反事实当场做完。缺数时给出变量、单位和条件，假设与实测分开，不能捏造参数。涉及具名项目主动检索官方规则、附件及修订，记录检索词、所读网址、年份、适用范围和仍无法确认之处。原帖没附链接不构成放弃检索的理由。
+ 
+-把最强候选同最接近的旧 Claim、报告和源块摆在一起。旧版已经解释了什么？本篇发展了哪个认识、条件、机制或反例？对结论最不利的证据是什么？报告中历次通用的四项竞争解释没有该案的排序效力。editorial_question 是按版本提供的鉴别问题，不是证据。按本案证据比较真正可能的解释。有区分证据才排序，不能区分时发展条件分支，并实际寻找会改变判断的观察。研究不要求所有问题都获得确定答案。未知的部分只限制相应结论，不应阻碍其他能够成立的认识。主动利用现有材料形成有依据的判断，通过进一步调查、比较和计算发展或修正它。能够由研究者完成的工作，应当实际完成，而不是仅提出研究建议。不能核实总体结果时，单独研究已经发生的过程和有明确条件的推断。相同来源在旧报告出现过时，纠错可以改变判断，样本量不增加。
++把最强候选同共同知识体系中最相关的现行 Claim、报告、不同研究分支和源块摆在一起，理解其他研究已经发展到什么程度，并研究本篇能够进一步发展哪些认识。旧版已经解释了什么？本篇发展了哪个认识、条件、机制或反例？对结论最不利的证据是什么？报告中历次通用的四项竞争解释没有该案的排序效力。editorial_question 是按版本提供的鉴别问题，不是证据。按本案证据比较真正可能的解释。有区分证据才排序，不能区分时发展条件分支，并实际寻找会改变判断的观察。研究不要求所有问题都获得确定答案。未知的部分只限制相应结论，不应阻碍其他能够成立的认识。主动利用现有材料形成有依据的判断，通过进一步调查、比较和计算发展或修正它。能够由研究者完成的工作，应当实际完成，而不是仅提出研究建议。不能核实总体结果时，单独研究已经发生的过程和有明确条件的推断。相同来源在旧报告出现过时，纠错可以改变判断，样本量不增加。
+ 
+ 例如“能否保住机会还要看政策”没有说清行动。如果项目要求先提交、再由老师单独确认，而确认时限早于申请窗口关闭，应先取得确认或换可及时响应的老师。若通知明确确认可在关闭后补办，优先级就改变。应拆开两个端点，自行迁移，不套用例子。
+ 
+@@ -56,7 +56,7 @@
+ 
+ ## 写作与引用
+ 
+-研究稿使用自然语言，结构由研究问题和材料决定。关键数字、条件、正反例及实际含义写清楚。引用原文用 `[src:块ID]`，已提交报告用 `[report:报告ID@数字版本]`。待提交报告正文可用同轮 `[report:@别名]`，由decision中的reports解析；research.md中的同轮草稿仅写相对文件路径，不使用尚未分配的报告引用。
++研究稿使用自然语言，结构由研究问题和材料决定。关键数字、条件、正反例及实际含义写清楚。引用原文用 `[src:块ID]`，已提交报告用 `[report:报告ID@数字版本]`，引用共同知识使用 DATA_TOOLS.md 中的完整来源版本号。待提交报告正文可用同轮 `[report:@别名]`，由decision中的reports解析；research.md中的同轮草稿仅写相对文件路径，不使用尚未分配的报告引用。
+ 
+ 历史摘要用于找到入口，关键判断回读完整报告和底层原文。DATA_TOOLS.md 提供 search、claim、report、trace、block、thread 等查询。Research 提出完整研究与知识变化建议，Review 复核、深化并写出最终 decision.json，Main 提交。所有交付只写本轮 `run/` 根目录，`run/packets/` 是只读派工文件目录，不能作为输出目录。
+ 
+--- 原版/rolling/research/A_rolling/prompts/main_orchestrator.md
++++ 接续版/rolling/research/A_rolling/prompts/main_orchestrator.md
+@@ -16,7 +16,7 @@
+ 
+ 有新增或修订时，理解本轮研究形成了什么新的认识，为什么这一认识能够成立，它如何发展已有知识，以及是否还有值得继续研究的重要问题。回到报告核对关键依据、反例、推导和改变判断的条件。核对作者原意、不同主体、独立事件及旧证据的重复使用。缺关键推断、相反经历或锚点支持，就把具体疑点及原件依据交 Review 在同一轮独立核实、裁决和定稿，不由 Main 改稿，不自动退稿。将具体依据、Review 的处理和未决问题写进 main_review.md。Review 定稿且无未决分歧后，Main 自行提交。
+ 
+-Main 判断最终知识更新与实际研究认识是否一致，Review 负责正式结构化增量。提交后用 claim、report、trace 及带类别和关键词的 search 读回，核对正文、证据、引用、关系、同源不增样及接续位置。在 main_review.md 续记实际结果与下一入口。证据由人读，程序负责检索、计数、引用和事务。
++Main 判断最终知识更新与实际研究认识是否一致，并理解本轮对共同知识的推进，Review 负责正式结构化增量。提交后用 claim、report、trace 及带类别和关键词的 search 读回，核对正文、证据、引用、关系、同源不增样及接续位置。在 main_review.md 续记实际结果与下一入口。证据由人读，程序负责检索、计数、引用和事务。
+ 
+ ## 预调查
+ 
+@@ -37,7 +37,7 @@
+ 2. 生成 research/formal packet，调用 Research。Research 保留准备时已生成的检查点前缀，续派后把独立首读及后续研究写入根目录 `run/research.md`；`run/packets/research/` 只读，若出现其中的 `research.md`，立即停止该席并记录路径错误，不能把它当作交付。只有完成独立首读、知识对照、实质研究、research.md和必要草稿后才算研究完成；终端标记仅为交付状态协议。
+ 3. 只有检查到根目录 Research 已完成标记，才能生成 review/formal packet。未完成标记的文件属于可恢复中间稿，不能派 Review。Review 必须把 `review.md`、`decision.json` 及实际引用的论文写在本轮根目录，不能写入 `run/packets/review/`。
+ 4. Review 返回完整交付后，确认两席已结束写入，完成实质督导再执行 round-commit。提交前核对 `research.md`、`review.md`、`decision.json` 和论文文件，提交后从 `round N` 的 artifacts 回读并确认工作区文件未被旧 seat 继续改写。随后核对 receipt.json 与 status。本轮提交成功，下一篇才从新知识状态开始。
+-5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。
++5. handoff 提出有实质研究价值的综合任务时，选定具体问题和报告版本，用 prepare-round --question ... --reports ... 准备。两席使用 synthesis packet（共同提示词、正式角色及 synthesis.md），依次研究、复核、提交，再回文章队列。涉及多队的专题也可以交研究蜂群接续；本队正常研究不等待协调席。
+ 6. 达到本次文章目标后执行 export 和 backup，记录实际完成文章数、知识状态、报告和后续入口。综合轮不计入文章数。
+ 
+ ## 断点与保存
+--- 原版/rolling/research/A_rolling/prompts/researcher.md
++++ 接续版/rolling/research/A_rolling/prompts/researcher.md
+@@ -18,7 +18,7 @@
+ 
+ 若 packet 提供 `input/k0_claims.json`，还要完整读取现有正式 Claim、`input/k0_claim_reports_manifest.json` 和 `input/k0_claim_history.json`。这些是已经存在的知识底座，不要把已有 semantic_records重新批量转换成另一套Claim；本篇应优先检索、补证、限定或修订已有 Claim。报告正文按当前问题和 Claim 的 report ID@版本按需回读，不要一次性加载全部报告。当前旧 Claim 没有类别链接时，不能据类别检索为空推断其不存在，必须按 Claim ID、报告 ID 和原文锚点回读。
+ 
+-阅读现行观点和分类索引，了解已有知识的整体结构。结合本轮研究问题，主动查找相关观点、报告、历史认识及原始材料。对可能受到本轮研究影响的认识，完整回读其论证与关键证据，研究新材料如何支持、补充、限制或改变原有认识。
++在独立首读基础上，按照共同研究方法进行知识对照，利用本队及共同知识目录，发展已有认识。阅读现行观点与分类索引了解知识结构。结合本轮研究问题，主动查找相关观点、报告、历史认识及原始材料。对可能受到本轮研究影响的认识，完整回读其论证与关键证据，研究新材料如何支持、补充、限制或改变原有认识。
+ 
+ 完整读本轮标题、正文和全部评论，恢复现实过程与结果。记录有研究价值内容及其类别；纯客套、重复和其他当前无价值内容可按实际范围合并说明。混合块分别处理。评论中独立经历、有效问题和反例可进入与正文不同的研究主题。
+ 
+--- 原版/rolling/research/A_rolling/prompts/reviewer.md
++++ 接续版/rolling/research/A_rolling/prompts/reviewer.md
+@@ -18,7 +18,7 @@
+ 
+ 若 packet 提供 `input/k0_claims.json`，在打开 `research.md` 前还必须完整读取现有 Claim、当前报告清单和历史版本清单。它们是预调查接入时已经存在的正式观点底座；Review 检查 Research 是否正确使用、补证或限定它们，不把已有语义记录机械改造成一套新 Claim。报告正文只对实际相关的 Claim 按 ID@版本回读，不一次性加载全部报告。旧 Claim 没有类别链接时不得据类别检索空结果否定其存在，须按 Claim/Report ID 和原文回查。
+ 
+-在打开 research.md 前，阅读现行观点与分类索引，了解已有知识体系。结合自己的研究问题主动查找相关报告、历史认识及原始材料，完整回读影响判断的论证和关键证据，形成独立的知识对照。
++在打开 research.md 前，在独立首读基础上按照共同研究方法进行知识对照，利用本队及共同知识目录，发展已有认识。结合自己的研究问题主动查找相关报告、历史认识及原始材料，完整回读影响判断的论证和关键证据，形成独立的知识对照。
+ 
+ 对影响核心判断的历史关联和机制推导，亲自回读关键旧报告及底层原文，按需要补查类别、关键词、同作者和关联原件。继续挖深 Research 刚起头的重要问题，明确保留的认识和补充的证据。
+ 
+--- 原版/rolling/research/A_rolling/refresh_context.py
++++ 接续版/rolling/research/A_rolling/refresh_context.py
+@@ -57,7 +57,18 @@
+     if not out.is_absolute():out=ROOT/out
+     reader=out.with_suffix(".md")
+     include_full = args.reason not in {"periodic", "periodic_10_article_refresh"}
++    shared=None
++    if knowledge.workspace_for(db):
++        previous_cursor=None
++        for prior in sorted((db.parent/"refreshes").glob("*_main_refresh.json"), reverse=True):
++            old=knowledge.load(prior)
++            if old.get("common_knowledge"):
++                previous_cursor=old["common_knowledge"]["cursor"]
++                break
++        with knowledge.common_catalog(db) as cat:
++            shared=cat.index(previous_cursor)
+     payload = {
++        "common_knowledge": shared,
+         "schema": 2, "event":"assembled_for_reading", "reader": reader.name,
+         "previous":previous, "last_ten_rounds":recent, "current_index":index,
+         "current_categories": current_categories,
+@@ -72,6 +83,8 @@
+     }
+     out.parent.mkdir(parents=True, exist_ok=True)
+     reader_payload = dict(payload, canonical_files=[str(p) for p in CANONICAL])
++    if shared and len(shared["updates"])>60:
++        reader_payload["common_knowledge"]=dict(shared,updates=shared["updates"][:60],full_delta=str(out))
+     intro = ("加载现行研究方法、当前知识与实际进度。" if include_full else
+              "更新当前知识与实际进度，继承同一会话已理解的研究方法。")
+     parts = ["# 本次 Main 阅读材料", intro, knowledge.dump(reader_payload)]
+--- 原版/run.py
++++ 接续版/run.py
+@@ -9,6 +9,9 @@
+ import sqlite3
+ import subprocess
+ import sys
++import shutil
++import tempfile
++from contextlib import ExitStack, closing
+ 
+ ROOT = Path(__file__).resolve().parent
+ 
+@@ -65,7 +68,7 @@
+         return {"role": f"研究者{number}", "slot": number, "active": active,
+                 "read_now": ["research/README.md", "research/prompts/researcher.md"],
+                 "workspace": f"research/workspaces/researcher-{number}",
+-                "commands": ([f"python3 run.py research packet {active['task']} --session <当前实际会话ID> --markdown"] if active else [
++                "commands": ([f"python3 run.py research packet {active['task']} --session <当前实际会话ID> --markdown --resume"] if active else [
+                     "python3 run.py research sync",
+                     f"python3 run.py research take --role author --slot {number} --session <实际会话ID> --model <实际模型>"])}
+     if name in {"研究协调者", "协调者", "coordinator"}:
+@@ -76,13 +79,19 @@
+ 
+ def verify(root):
+     source = read(root / "SOURCE.json")
++    current_path = root / "METHODS.json"
++    current = read(current_path) if current_path.is_file() else source
+     config = read(root / "workspace.json")
+     changed = []
+     for directory in ["rolling", *(lane["root"] for lane in config["lanes"])]:
+-        for relative, expected in source["method_files"].items():
++        for relative, expected in current["method_files"].items():
+             path = root / directory / relative
+             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                 changed.append(f"{directory}/{relative}")
++    for relative,expected in current.get("research_method_files",{}).items():
++        path=root/relative
++        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
++            changed.append(relative)
+     runtime_differences = []
+     runtime_files = ["AGENTS.md", "START_HERE.md", "RUN_A.md", "research/A_rolling/DATA_TOOLS.md",
+                      "research/A_rolling/knowledge.py", "research/A_rolling/packet.py", "research/A_rolling/refresh_context.py"]
+@@ -94,15 +103,147 @@
+     checked = []
+     for item in [{"id": "base", "db": config["base_db"]}, *config["lanes"]]:
+         path = root / item["db"]
+-        with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as connection:
++        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+             checked.append({"id": item["id"],
+                             "last_round": connection.execute("SELECT max(seq) FROM rounds").fetchone()[0],
+                             "integrity": connection.execute("PRAGMA quick_check").fetchone()[0],
+                             "foreign_key_errors": len(connection.execute("PRAGMA foreign_key_check").fetchall())})
+-    return {"ok": not changed and not runtime_differences and all(x["integrity"] == "ok" and not x["foreign_key_errors"] for x in checked),
++    research_check = None
++    research_path = root / "research/state.sqlite"
++    if research_path.is_file():
++        research_check = verify_research(root)
++    elif "researchers" in config:
++        research_check = {"ok": False, "errors": ["研究台状态库不存在"]}
++    return {"ok": not changed and not runtime_differences and all(x["integrity"] == "ok" and not x["foreign_key_errors"] for x in checked) and (research_check is None or research_check["ok"]),
+             "changed_research_methods": changed, "runtime_differences": runtime_differences, "databases": checked,
+-            "rolling": lane_module(root).status(root)}
+-
++            "research": research_check, "rolling": lane_module(root).status(root)}
++
++
++
++def verify_research(root):
++    from research import engine
++    from research.catalog import Catalog
++    errors = []
++    with engine.state(root) as db, Catalog(root) as cat:
++        integrity = db.execute("PRAGMA quick_check").fetchone()[0]
++        fk = len(db.execute("PRAGMA foreign_key_check").fetchall())
++        if integrity != "ok" or fk:
++            errors.append("研究台 SQLite 完整性或外键错误")
++        try:
++            progress = engine.status(cat, db)
++        except (ValueError, KeyError) as exc:
++            errors.append(str(exc)); progress = None
++        for row in db.execute("SELECT * FROM task"):
++            stages = engine.SEATS["author"] + engine.SEATS["reviewer"]
++            if row["state"] not in (*stages, "author_pool", "reviewer_pool", "approved", "published", "closed"):
++                errors.append(f"任务 {row['id']} 状态不合法")
++            if bool(row["owner"]) != (row["state"] in stages):
++                errors.append(f"任务 {row['id']} 的阶段与认领人不一致")
++            if bool(row["slot"]) != (row["state"] in engine.SEATS["author"]):
++                errors.append(f"任务 {row['id']} 的研究位不一致")
++            if row["slot"] and not 1 <= row["slot"] <= cat.cfg["researchers"]:
++                errors.append(f"任务 {row['id']} 的研究位越界")
++            if not engine.refs(db, row["id"]):
++                errors.append(f"任务 {row['id']} 缺少材料")
++            for ref in engine.refs(db,row["id"]):
++                try: cat.material(ref)
++                except (ValueError,KeyError) as exc: errors.append(f"任务 {row['id']}: {exc}")
++        for row in db.execute("SELECT * FROM publication"):
++            ref=f"research:{row['name']}@{row['version']}"
++            try:
++                content=cat.show(row["kind"],ref)
++                if row["parent"]:cat.show(row["kind"],row["parent"])
++                if row["kind"] == "claim":
++                    cat.show("report",content["report"])
++                    engine.check_citations(cat,db,content["summary"])
++                else:
++                    engine.check_citations(cat,db,content["body"])
++                    cat.trace(ref)
++            except (ValueError,KeyError,sqlite3.Error) as exc: errors.append(f"{ref}: {exc}")
++        for origin, lane in cat.dbs.items():
++            if lane.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='external_dependencies'").fetchone():
++                for kind, ref in lane.execute("SELECT DISTINCT kind,ref FROM external_dependencies"):
++                    try: cat.show(kind, ref)
++                    except (ValueError, KeyError) as exc: errors.append(f"{origin}: {exc}")
++        return dict(ok=not errors, errors=errors, integrity=integrity, foreign_key_errors=fk, status=progress)
++
++
++def sync_methods(root):
++    current = read(root / "METHODS.json")
++    config = read(root / "workspace.json")
++    files = list(current["method_files"]) + current["runtime_files"]
++    for path, expected in current["method_files"].items():
++        if hashlib.sha256((root/"rolling"/path).read_bytes()).hexdigest()!=expected:
++            raise ValueError(f"正式方法哈希不一致：{path}")
++    updated=[]
++    for lane in config["lanes"]:
++        directory=root/lane["root"]
++        if not (directory/"TASK.json").is_file():
++            raise ValueError(f"先 prepare 建立 {lane['id']}")
++        for relative in files:
++            src=root/"rolling"/relative; dst=directory/relative
++            if not dst.is_file() or src.read_bytes()!=dst.read_bytes():
++                dst.parent.mkdir(parents=True,exist_ok=True)
++                shutil.copy2(src,dst);updated.append(str(dst.relative_to(root)))
++    return {"updated":updated,"note":"仅同步正式方法和运行代码，历史记录与数据库不变"}
++
++
++def hash_file(path):
++    digest=hashlib.sha256()
++    with path.open("rb") as f:
++        for chunk in iter(lambda:f.read(1024*1024),b""):digest.update(chunk)
++    return digest.hexdigest()
++
++
++def workspace_backup(root, out):
++    """Run at a saved handoff, with agents not writing files. Hold DB writer reservations."""
++    out=Path(out).resolve()
++    if out.exists() or out.is_relative_to(root):
++        raise ValueError("备份须使用工作区之外的全新目录")
++    out.parent.mkdir(parents=True,exist_ok=True)
++    cfg=read(root/"workspace.json")
++    paths=[cfg["base_db"],*[lane["db"] for lane in cfg["lanes"]],"research/state.sqlite"]
++    def tracked():
++        return {p.relative_to(root).as_posix():(p.stat().st_size,p.stat().st_mtime_ns)
++                for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts
++                and ".git" not in p.parts and p.suffix not in (".pyc",".pyo")
++                and p.relative_to(root).as_posix() not in paths
++                and not any(p.relative_to(root).as_posix()==v+tail for v in paths for tail in ("-wal","-shm","-journal"))}
++    with tempfile.TemporaryDirectory(dir=out.parent) as tmp, ExitStack() as stack:
++        snapshot=Path(tmp)/"workspace";snapshot.mkdir()
++        for rel in paths:
++            db=stack.enter_context(closing(sqlite3.connect((root/rel).resolve().as_uri()+"?mode=rw",uri=True,timeout=30)))
++            db.execute("BEGIN IMMEDIATE")
++        before=tracked()
++        for rel in before:
++            target=snapshot/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(root/rel,target)
++        for rel in paths:
++            target=snapshot/rel;target.parent.mkdir(parents=True,exist_ok=True)
++            with closing(sqlite3.connect((root/rel).resolve().as_uri()+"?mode=ro",uri=True)) as src, closing(sqlite3.connect(target)) as dst:
++                src.backup(dst)
++                if dst.execute("PRAGMA quick_check").fetchone()[0]!="ok":raise ValueError(f"备份校验失败 {rel}")
++        if tracked()!=before:raise ValueError("备份期间工作文件变化，请在各席保存且暂停写入后重试")
++        hashes={rel:hash_file(snapshot/rel) for rel in sorted([*before,*paths])}
++        (snapshot/"BACKUP_MANIFEST.json").write_text(json.dumps({"files":hashes,"database_paths":paths},ensure_ascii=False,indent=2),encoding="utf-8")
++        snapshot.rename(out)
++    return {"backup":str(out),"files":len(hashes),"databases":len(paths)}
++
++
++def workspace_restore(source, out):
++    source=Path(source).resolve();out=Path(out).resolve()
++    if out.exists() or out.is_relative_to(source):raise ValueError("恢复须使用全新目录")
++    manifest=read(source/"BACKUP_MANIFEST.json")
++    for rel, digest in manifest["files"].items():
++        path=(source/rel).resolve()
++        if not path.is_relative_to(source) or not path.is_file() or hash_file(path)!=digest:
++            raise ValueError(f"备份文件校验失败 {rel}")
++    out.parent.mkdir(parents=True,exist_ok=True)
++    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
++        target=Path(tmp)/"workspace";target.mkdir()
++        for rel in manifest["files"]:
++            dst=target/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source/rel,dst)
++        target.rename(out)
++    return {"restored":str(out),"next":"在恢复目录执行 python3 run.py verify；再按实际角色 enter"}
+ 
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+@@ -115,6 +256,9 @@
+     role.add_argument("role")
+     sub.add_parser("status")
+     sub.add_parser("verify")
++    sub.add_parser("sync-methods")
++    backup=sub.add_parser("backup");backup.add_argument("--out",type=Path,required=True)
++    restore=sub.add_parser("restore");restore.add_argument("--from",dest="source",type=Path,required=True);restore.add_argument("--out",type=Path,required=True)
+     for name in ("research", "catalog"):
+         child = sub.add_parser(name, add_help=False)
+         child.add_argument("args", nargs=argparse.REMAINDER)
+@@ -130,6 +274,12 @@
+         result = invoke(root, "research/engine.py", ["sync"], capture=True)
+         output({"lanes": len(config["lanes"]), "base_seq": config["base_seq"],
+                 "research": json.loads(result.stdout), "read_now": "README.md"})
++    elif args.command == "sync-methods":
++        output(sync_methods(root))
++    elif args.command == "backup":
++        output(workspace_backup(root,args.out))
++    elif args.command == "restore":
++        output(workspace_restore(args.source,args.out))
+     elif args.command == "enter":
+         output(enter(root, args.role))
+     elif args.command in {"research", "catalog"}:
+--- 原版/tests/test_research.py
++++ 接续版/tests/test_research.py
+@@ -101,9 +101,11 @@
+             self.assertEqual(sum(len(r["raw_links"]) for r in records), 3622)
+             hit = next(r for r in cat.search("semantic", "CAT-000007", limit=500) if r["seq"] == 94)
+             self.assertIn("index_annotation", cat.semantic(hit["ref"]))
+-            self.assertEqual(len(cat.additional), 105)
++            self.assertEqual(len(cat.additional), 113)
++            legacy = {k:a for k,a in cat.additional.items() if not cat.dbs[k.split(":")[1]].execute("SELECT 1 FROM semantic_records WHERE seq=?", (int(k.split(":")[2]),)).fetchone()}
++            self.assertEqual(len(legacy),105)
+             for field, expected in (("claims", 85), ("changed_reports", 46), ("observations", 21)):
+-                values = [key for a in cat.additional.values() for key in a[field]]
++                values = [key for a in legacy.values() for key in a[field]]
+                 self.assertEqual(len(values), expected)
+                 self.assertEqual(len(set(values)), expected)
+             self.assertEqual(cat.additional["extra:base:149"]["reports"], ["base:R-000003@3"])
+@@ -113,7 +115,7 @@
+             self.assertEqual(cat.dbs["base"].execute("PRAGMA query_only").fetchone()[0], 1)
+         status = self.cli("sync")
+         self.assertEqual(status["queued_semantics"], 451)
+-        self.assertEqual(status["additional"]["queued"], 105)
++        self.assertEqual(status["additional"]["queued"], 113)
+         self.assertEqual(self.cli("sync")["created_tasks"], [])
+ 
+     def test_late_rows_collisions_and_round_only(self):
+@@ -127,7 +129,8 @@
+                 insert_round(db, 3, thread, False, False)
+         with Catalog(self.root) as cat:
+             self.assertEqual(len(cat.search("semantic")), 3)
+-            self.assertEqual(len(cat.search("claim")), 5)
++            self.assertEqual(len(cat.search("claim")), 2)
++            self.assertEqual(len(cat.search("claim", history=True)), 5)
+             for i, thread in enumerate(("A", "B"), 1):
+                 row = cat.semantic(f"rolling-{i}:1:a:b")
+                 self.assertEqual(row["threads"], [thread])
+@@ -212,7 +215,7 @@
+         self.cli("sync")
+         self.take()
+         self.send("first", SOURCE)
+-        for bad in ("[src:missing]", "[src:B#text:0001]", SOURCE + "「乙」", SOURCE + "[report:R@1]",
++        for bad in ("[src:missing]", SOURCE + "「乙」", SOURCE + "[report:R@1]",
+                     SOURCE + "[claim:rolling-1:C@1]", SOURCE + "[report:base:R@99]",
+                     SOURCE + "[semantic:base:0:wrong]", SOURCE + "[trial:1]"):
+             with self.subTest(body=bad), self.assertRaises(ValueError):
+@@ -241,6 +244,31 @@
+         self.assertFalse(self.cli("status")["done"])
+         self.send("return", "需接新版", 3, "main")
+         self.assertEqual(self.take(3)["stage"], "author")
++
++    def test_auto_sync_unaddressed_material_and_close(self):
++        self.cli("sync")
++        with closing(sqlite3.connect(self.root / "lane1.db")) as db, db:
++            insert_round(db, 1, "B")
++        self.assertEqual(self.cli("status")["pending_sync"],1)
++        self.take(1)
++        self.assertEqual(self.cli("status")["pending_sync"],0)
++        self.send("first", SOURCE)
++        # A report may pursue a different relevant source; the uncovered primary input returns to the pool.
++        d=dict(question="独立问题",report=dict(title="另一问题",body="[src:B#text:0001]"),claims=[])
++        self.send("draft",d)
++        self.reviewer()
++        self.send("review",dict(verdict="accept",feedback="复核",final=d),1,"b")
++        published=self.send("publish","发表",1,"main")
++        self.assertTrue(published["returned_tasks"])
++        self.assertEqual(self.cli("show","report",published["report"])["semantics"],[])
++        task=published["returned_tasks"][0]
++        self.take(task,"next")
++        self.send("first",SOURCE,task,"next")
++        self.send("checkpoint","实际研究 [src:A#text:0001]",task,"next")
++        self.send("close","已有认识充分解释 [src:A#text:0001]",task,"coord")
++        status=self.cli("status")
++        self.assertEqual(status["closed_semantics"],1)
++        self.assertEqual(status["published_semantics"],0)
+ 
+     def test_experiment_feedback_revision_replay_and_failure(self):
+         self.cli("sync")
+--- 原版/tests/test_shared.py
++++ 接续版/tests/test_shared.py
+@@ -0,0 +1,144 @@
++"""Cross-lane end-to-end plumbing tests with synthetic records, never model output."""
++import json
++from contextlib import closing
++from pathlib import Path
++import shutil
++import sqlite3
++import tempfile
++import unittest
++
++from test_lanes import ROOT, small_database, synthetic_round, lanes, k, packet
++from research import engine
++from research.catalog import Catalog
++import run as entry
++
++class Shared(unittest.TestCase):
++    def setUp(self):
++        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
++        self.root=Path(tmp.name)
++        shutil.copytree(ROOT/'rolling',self.root/'rolling',ignore=lanes.IGNORE)
++        base=self.root/'rolling'/lanes.DB;base.parent.mkdir(parents=True)
++        small_database(base)
++        self.plan=lanes.init(self.root,2)
++        (self.root/'research').mkdir()
++        for name in ('catalog.py','engine.py','experiments.py','__init__.py'):
++            shutil.copy2(ROOT/'research'/name,self.root/'research'/name)
++        shutil.copytree(ROOT/'research/prompts',self.root/'research/prompts')
++        for name in ('run.py','lanes.py','SOURCE.json','METHODS.json'):
++            shutil.copy2(ROOT/name,self.root/name)
++        k.save(self.root/'workspace.json',dict(base_seq=self.plan['base_seq'],base_db='rolling/'+lanes.DB.as_posix(),method_root='rolling',researchers=4,lanes=self.plan['lanes']))
++        self.p=engine.parser()
++
++    def cli(self,*args):
++        return engine.run(self.p.parse_args(['--root',str(self.root),*map(str,args)]))
++
++    def send(self,op,task,session,content):
++        file=self.root/'fixture.txt'
++        file.write_text(content if isinstance(content,str) else json.dumps(content,ensure_ascii=False),encoding='utf-8')
++        return self.cli(op,task,'--session',session,'--file',file)
++
++    def take(self,role,task,session):
++        return self.cli('take','--role',role,'--task',task,'--session',session,'--model','synthetic-test')
++
++    def lane_commit(self,n,title,external='',extra_observation=False):
++        lane=self.plan['lanes'][n-1];repo=self.root/lane['root']
++        with closing(k.connect(repo/lanes.DB,True)) as db:
++            dest=repo/'test-run'
++            inp=synthetic_round(db,dest)
++            source=f"[src:{inp['thread']}#text:0001]"
++            body=title+' '+source+' '+external
++            text=(dest/'research.md').read_text().replace('<!-- research-complete -->',body+'\n<!-- research-complete -->')
++            (dest/'research.md').write_text(text,encoding='utf-8')
++            d=dict(reports=[dict(ref='@report',title=title,body=body)],claims=[dict(ref='@claim',title=title,summary=title,report='@report')],semantic_records=[dict(id='finding',kind='finding',text=body,reports=['@report'],claims=['@claim'])],promotion_audit=[dict(semantic_ids=['finding'],disposition='new_claim',claim_refs=['@claim'],rationale='fixture',evidence=[source])])
++            if extra_observation:d['observations']=[dict(ref='@independent',text='独立观察 [src:T-0#text:0001]')]
++            k.save(dest/'decision.json',d)
++            packet.build(repo,dest,'review','formal',dest/'packets/review',db=repo/lanes.DB)
++            receipt=k.commit(db,dest)
++            return dict(report=lane['id']+':'+receipt['reports'][0],claim=lane['id']+':'+receipt['claims'][0],semantic=f"{lane['id']}:{inp['seq']}:finding",source=source,seq=inp['seq'],repo=repo)
++
++    def test_cross_lane_publication_focus_and_return_flow(self):
++        self.cli('sync')
++        first=self.lane_commit(1,'第一队条件关系',extra_observation=True)
++        second=self.lane_commit(2,'第二队继承',f"[report:{first['report']}] [claim:{first['claim']}]")
++        with Catalog(self.root) as cat:
++            self.assertIn(first['report'],cat.show('report',second['report'])['dependencies'])
++            self.assertIn(first['report'],cat.trace(second['report'])['dependencies_including_root'])
++            self.assertEqual({b['thread'] for b in cat.trace(second['report'])['original_blocks']},{'T-3','T-4'})
++            extra=cat.additional[f"extra:rolling-1:{first['seq']}"]
++            self.assertEqual(len(extra['observations']),1)
++            self.assertEqual(extra['changed_reports'],[])
++            self.assertIn(first['claim'],cat.semantic(second['semantic'])['links']['claim'])
++        # No explicit sync needed before claiming new materials.
++        status=self.cli('sync')
++        task=self.cli('propose','--session','coord','--topic','共同条件比较','--refs',first['semantic'],second['semantic'])['task']
++        self.take('author',task,'author')
++        initial=self.cli('packet',task,'--session','author')
++        self.assertIn('method',initial);self.assertNotIn('common_knowledge',initial)
++        self.send('first',task,'author',first['source'])
++        continuation=self.cli('packet',task,'--session','author')
++        self.assertNotIn('method',continuation)
++        self.assertIn('method',self.cli('packet',task,'--session','author','--resume'))
++        self.cli('focus',task,'--session','author','--topic','对照两队条件','--refs',first['semantic'],second['semantic'])
++        draft=dict(question='共同关系',report=dict(title='蜂群共同认识',body=first['source']+second['source']+f" [report:{first['report']}] [report:{second['report']}]"),claims=[dict(title='共同条件',summary='合并比较',parent=first['claim'])])
++        self.send('draft',task,'author',draft)
++        self.take('reviewer',task,'reviewer')
++        review_first=self.cli('packet',task,'--session','reviewer')
++        self.assertNotIn('蜂群共同认识',str(review_first))
++        self.send('first',task,'reviewer',second['source'])
++        self.assertNotIn('history',self.cli('packet',task,'--session','reviewer'))
++        self.send('compare',task,'reviewer','独立判断')
++        self.assertIn('蜂群共同认识',str(self.cli('packet',task,'--session','reviewer')['history']))
++        self.send('review',task,'reviewer',dict(verdict='accept',feedback='fixture',final=draft))
++        result=self.send('publish',task,'coord','fixture publication')
++        with Catalog(self.root) as cat:
++            self.assertEqual(cat.search('report','蜂群共同认识')[0]['ref'],result['report'])
++            self.assertIn(result['claims'][0],{x['ref'] for x in cat.lineage('claim',first['claim'])['versions']})
++            self.assertIn(first['report'],cat.trace(result['report'])['dependencies_including_root'])
++        # New formal first-read never carries other agents' conclusions; continuation does.
++        third_repo=self.root/self.plan['lanes'][2]['root']
++        with closing(k.connect(third_repo/lanes.DB,True)) as db:
++            probe=third_repo/'probe'
++            k.prepare_round(db,probe)
++            folder=probe/'packets/research'
++            packet.build(third_repo,probe,'research','formal',folder,db=third_repo/lanes.DB)
++            self.assertNotIn('蜂群共同认识',(folder/'first_read.md').read_text())
++            self.assertIn('蜂群共同认识',(folder/'context.md').read_text())
++        third=self.lane_commit(3,'第三队接续',f"[report:{result['report']}] [claim:{result['claims'][0]}]")
++        with Catalog(self.root) as cat:
++            self.assertIn(result['report'],cat.show('report',third['report'])['dependencies'])
++            self.assertIn(first['report'],cat.trace(third['report'])['dependencies_including_root'])
++            self.assertIn(third['report'],{x['ref'] for x in cat.index()['updates']})
++        with closing(k.connect(third['repo']/lanes.DB)) as db:
++            refs=k.records(db,'SELECT kind,ref FROM external_dependencies')
++            self.assertIn(dict(kind='report',ref=result['report']),refs)
++            self.assertIn(first['report'],{x['ref'] for x in k.trace(db,third['report'].split(':',1)[1])['dependencies_including_root']})
++        self.assertTrue(entry.verify(self.root)['ok'])
++
++    def test_focus_preserves_primary_and_backup_restore(self):
++        self.lane_commit(1,'首队',extra_observation=True)
++        self.lane_commit(2,'二队')
++        self.cli('sync','--batch',8)
++        with engine.state(self.root) as db:
++            row=db.execute('SELECT task,count(*) n FROM inputs WHERE primary_batch=1 GROUP BY task HAVING n>1').fetchone()
++            self.assertIsNotNone(row)
++            task=row['task'];keys=engine.refs(db,task)
++        self.take('author',task,'author')
++        with Catalog(self.root) as cat:
++            thread=cat.material(keys[0])['threads'][0]
++        self.send('first',task,'author',f'[src:{thread}#text:0001]')
++        focus=self.cli('focus',task,'--session','author','--topic','只做一个问题','--refs',keys[0])
++        self.assertTrue(focus['returned_tasks'])
++        with engine.state(self.root) as db:
++            self.assertEqual(engine.refs(db,task),keys[:1])
++            all_refs={r[0] for r in db.execute('SELECT ref FROM inputs WHERE primary_batch=1')}
++            self.assertTrue(set(keys)<=all_refs)
++        # Save a whole workspace under one stable snapshot and restore to a new location.
++        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
++        out=Path(temp.name)/'backup';restored=Path(temp.name)/'restored'
++        self.assertEqual(entry.workspace_backup(self.root,out)['databases'],len(self.plan['lanes'])+2)
++        entry.workspace_restore(out,restored)
++        self.assertTrue(entry.verify(restored)['ok'])
++        with engine.state(restored) as db:
++            self.assertEqual(engine.current(db,task)['owner'],'author')
++
++if __name__=='__main__':unittest.main()
+--- 原版/精简包说明.md
++++ 接续版/精简包说明.md
+@@ -1,12 +1,12 @@
+-# 精简分发说明
++# 共同研究接续版 · 精简分发
+ 
+-此包保留 `正式运行/` 的方法、代码、原件与历史、基线知识库、研究台状态、任务配置和验证证据。11个滚雪球队的数据库与首轮包是可再生副本，未重复存放。Python缓存与临时刷新文件也未打包。
+-
+-解压后，先在 `正式运行/` 执行：
++本包保留真实 K280 基线、全部原件与历史、研究方法、已迁移的110个材料任务、任务配置、代码及本版验证记录。11个滚雪球队数据库与首轮派工包为可再生副本，不重复分发；初次解压在 `正式运行/` 中运行：
+ 
+ ```sh
+ python3 run.py prepare
+ python3 run.py verify
+ ```
+ 
+-随后按原 `README.md` 用 `python3 run.py enter 滚雪球1`、`python3 run.py enter 研究者1` 进入。`prepare` 根据保存的K280基线恢复11个分队，每队的完整原件与历史仍在基线库中；对同一配置重复执行可安全接续。请将本文件和README一并给审查者。
++通过后按 README.md 进入滚雪球、研究者或协调者。已有工作区需要更新正式方法时使用 `sync-methods`，不要覆盖运行数据。完整备份、恢复与研究台操作见 README.md 和 research/README.md。
++
++本版施工与测试见 `verification/共同研究接续版验证.md`。

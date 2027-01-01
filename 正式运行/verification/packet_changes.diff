@@ -1,0 +1,182 @@
+--- before/startup
++++ after/startup
+@@ -5,7 +5,7 @@
+ {
+   "schema": 2,
+   "event": "assembled_for_reading",
+-  "reader": "K000280_20270101T081726848926Z_main_refresh.md",
++  "reader": "K000280_20270101T081727684408Z_main_refresh.md",
+   "previous": {
+     "seq": 280,
+     "kind": "article",
+@@ -586,7 +586,7 @@
+     }
+   ],
+   "full_method_included": true,
+-  "assembled_at_utc": "2027-01-01T08:17:26.848926+00:00",
++  "assembled_at_utc": "2027-01-01T08:17:27.684408+00:00",
+   "reason": "startup",
+   "production_db": "<PACKAGE>/research/A_rolling/state/knowledge.sqlite",
+   "status": {
+@@ -619,14 +619,29 @@
+     "claim_promotion_seq": 84,
+     "last_round": 280,
+     "reading_progress": {
+-      "after": 134,
+-      "units": 146,
++      "after": 280,
++      "units": 0,
+       "next_revisit": null,
+       "remaining_revisits": 0,
+       "refresh_due": false,
+-      "next_refresh_in": 4
++      "next_refresh_in": 3
+     },
+     "coverage": {
++      "scope": "lane",
++      "lane_id": "rolling-1",
++      "base_seq": 280,
++      "total_units": 200,
++      "completed_units": 0,
++      "total_articles": 200,
++      "pilot_articles": 0,
++      "formal_articles": 0,
++      "covered_articles": 0,
++      "remaining_articles": 200,
++      "next_article": "XH-2AFCD3E486",
++      "remaining_revisits": 0,
++      "done": false
++    },
++    "corpus_coverage": {
+       "total_articles": 2234,
+       "pilot_articles": 14,
+       "formal_articles": 147,
+@@ -634,7 +649,8 @@
+       "remaining_articles": 2073,
+       "next_article": "XH-2AFCD3E486",
+       "remaining_revisits": 0,
+-      "done": false
++      "done": false,
++      "scope": "corpus"
+     },
+     "completed_articles": 147,
+     "origin": "/workspace/scratch/62ceebf04f1f/co-work-college",
+@@ -658,15 +674,15 @@
+ 
+ # RUN_A.md
+ 
+-# A本地全量运行与断点接续
+-
+-本文件说明方向A的全量研究与断点接续方式。收到正式启动指令后，从现有生产状态继续研究全部剩余材料。B不随之启动。
++# 本队滚雪球运行与接续
++
++先读本队TASK.json，按分配的来源顺序接续。每队保有完整原件与当前知识；研究方法和两席流程沿用现有运行。
+ 
+ ## 目标与实际断点
+ 
+ 生产库固定为 `research/A_rolling/state/knowledge.sqlite`，验证库不是起点。先查实时status，不初始化、不重建K0、不重复历史晋升。正式完成、预调查、待复读和剩余新文章是不同计数，以实时status为准。预调查已覆盖原文且排除在正式新篇队列之外，不重复计篇。
+ 
+-全量完成以 `status.coverage.done == true` 为准，也就是剩余新文章和待复读都为0。评论随所属串完整阅读。若来源变动，按真实ID去重的coverage更新。综合不增加文章计数。只读查过的关联篇不自动计为正式完成。
++本队完成以 `status.coverage.done == true` 为准，即本队剩余新文章和待复读都为0。`status.corpus_coverage`另列全库进度。评论随所属串完整阅读。若来源变动，按真实ID去重的coverage更新。综合不增加文章计数。只读查过的关联篇不自动计为正式完成。
+ 
+ ## 首次、恢复和定期重读
+ 
+@@ -680,7 +696,7 @@
+ python3 "$AR_DIR/refresh_context.py" --db "$AR_DB" --reason startup
+ ```
+ 
+-首次启动、会话压缩、重启、换人或研究方法发生修改时，完整加载现行研究方法与知识状态。同一主控持续工作期间，每10个已提交文章或复读工作单元刷新当前知识状态、分类索引和近期研究变化，继承已经理解的研究方法。正常周期刷新使用 --reason periodic；其他情况填写实际reason。按实时status和已有提交记录管理研究进度。
++首次启动、会话压缩、重启、换人或研究方法发生修改时，完整加载现行研究方法与知识状态。同一主控持续工作期间，每3个已提交文章或复读工作单元刷新当前知识状态、分类索引和近期研究变化，继承已经理解的研究方法。正常周期刷新使用 --reason periodic；其他情况填写实际reason。按实时status和已有提交记录管理研究进度。
+ 
+ Main使用宿主真实可用的模型和独立会话能力，本地豆包无需伪装成某个OpenAI模型。Research和Review可使用同一模型，但必须是互相隔离的新上下文。按实际宿主签名调用或启动独立本地会话，记录模型、会话标识、输入版本、开始/结束及交付状态。没有独立会话能力时不能由同一上下文换角色冒称独立复核。Python只处理数据，不会自动调模型或运行graph.json。
+ 
+@@ -773,7 +789,7 @@
+ 
+ ## 复读与索引
+ 
+-生产 status.reading_progress.next_revisit 存在时，prepare-round 自动取原轮完整串，input.kind 为 revisit、revisit_of 为原 K 序号，使用 formal packet。原文、旧决定与旧版本不改。正式文章计数不增，复读与新文章均计入Main每十个工作单元的知识刷新节奏。生产两席不读取旧包、旧轮原稿、旧决定或审计。round、legacy 用于维护归档。同源材料只算一次，新的记录写清更正或净增量。
++生产 status.reading_progress.next_revisit 存在时，prepare-round 自动取原轮完整串，input.kind 为 revisit、revisit_of 为原 K 序号，使用 formal packet。原文、旧决定与旧版本不改。正式文章计数不增，复读与新文章均计入Main每三个工作单元的知识刷新节奏。生产两席不读取旧包、旧轮原稿、旧决定或审计。round、legacy 用于维护归档。同源材料只算一次，新的记录写清更正或净增量。
+ 
+ 例子中的 ID 应按本轮替换。单条语义用 `{"id":"发现一","kind":"过程","text":"…","categories":["CAT-000002"],"source_blocks":["实际块ID"]}`。顶层 categories 用于词典增修。若仅逐条审查里明确给了单一 semantic_id 对应的 categories，提交也会保留该分类。观察行与开放语义分开，只有写了 observations 才用 observation。类别检索使用 links，历史更正另见 index_annotation。editorial_question 为当前版本的查证问题，不能引用作证据。
+ 
+--- before/periodic
++++ after/periodic
+@@ -5,7 +5,7 @@
+ {
+   "schema": 2,
+   "event": "assembled_for_reading",
+-  "reader": "K000280_20270101T081726959259Z_main_refresh.md",
++  "reader": "K000280_20270101T081727784200Z_main_refresh.md",
+   "previous": {
+     "seq": 280,
+     "kind": "article",
+@@ -586,7 +586,7 @@
+     }
+   ],
+   "full_method_included": false,
+-  "assembled_at_utc": "2027-01-01T08:17:26.959259+00:00",
++  "assembled_at_utc": "2027-01-01T08:17:27.784200+00:00",
+   "reason": "periodic",
+   "production_db": "<PACKAGE>/research/A_rolling/state/knowledge.sqlite",
+   "status": {
+@@ -619,14 +619,29 @@
+     "claim_promotion_seq": 84,
+     "last_round": 280,
+     "reading_progress": {
+-      "after": 134,
+-      "units": 146,
++      "after": 280,
++      "units": 0,
+       "next_revisit": null,
+       "remaining_revisits": 0,
+       "refresh_due": false,
+-      "next_refresh_in": 4
++      "next_refresh_in": 3
+     },
+     "coverage": {
++      "scope": "lane",
++      "lane_id": "rolling-1",
++      "base_seq": 280,
++      "total_units": 200,
++      "completed_units": 0,
++      "total_articles": 200,
++      "pilot_articles": 0,
++      "formal_articles": 0,
++      "covered_articles": 0,
++      "remaining_articles": 200,
++      "next_article": "XH-2AFCD3E486",
++      "remaining_revisits": 0,
++      "done": false
++    },
++    "corpus_coverage": {
+       "total_articles": 2234,
+       "pilot_articles": 14,
+       "formal_articles": 147,
+@@ -634,7 +649,8 @@
+       "remaining_articles": 2073,
+       "next_article": "XH-2AFCD3E486",
+       "remaining_revisits": 0,
+-      "done": false
++      "done": false,
++      "scope": "corpus"
+     },
+     "completed_articles": 147,
+     "origin": "/workspace/scratch/62ceebf04f1f/co-work-college",
+--- before/research.context.md
++++ after/research.context.md
+@@ -63,12 +63,12 @@
+   "task": "XH-2AFCD3E486",
+   "promotion_audit_required": true,
+   "reading_progress": {
+-    "after": 134,
+-    "units": 146,
++    "after": 280,
++    "units": 0,
+     "next_revisit": null,
+     "remaining_revisits": 0,
+     "refresh_due": false,
+-    "next_refresh_in": 4
++    "next_refresh_in": 3
+   }
+ }
+ ```

@@ -1,0 +1,3 @@
+# K193 Review first read
+
+I independently read the complete thread before consulting Research. The post is a general patriotic statement. One substantive comment asks what “they” fear, while another asserts that researchers must use circumvention tools and that those who do not should be denied recommendation because they lack research focus. The authors, parent context, school, department, cohort, network policy, research assignment, disciplinary process, recommendation rules, and outcomes are all absent. These statements are anonymous normative commentary rather than evidence of a rule or an individual case.

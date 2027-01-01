@@ -1,0 +1,48 @@
+{
+  "id": 3,
+  "task": 1,
+  "session": "/root/formal_blank_research_reviewer",
+  "previous": 1,
+  "mode": "replay",
+  "hypothesis": "按同一组人和严格顺序，只有末席甲越过乙解释不了绩点30落到综合32。全员去综测后乙入甲出，改动席数由原第31去向约束。",
+  "candidate": "{\"pool\":\"identical\",\"round_digits\":[3,4,5,6],\"assumptions\":\"两榜人相同，名额固定，原值无并列，综测非负，唯一排序依据是贴文公式，观察的是静态重排。\"}\n",
+  "dataset": "{\n \"unit\": \"南开23级大类申报者，文内压线两人。综合取前31，两人按末位及差一名编码。\",\n \"sources\": [\"XH-FA4C548C3A#text:0003\",\"XH-FA4C548C3A#text:0005\",\"XH-FA4C548C3A#text:0012\",\"XH-FA4C548C3A#text:0013\"],\n \"weight\":\"0.95\",\"other_weight\":\"0.05\",\"divisor\":25,\"seats\":31,\n \"A\":{\"gpa\":\"3.74392\",\"credit\":10,\"rank_gpa\":32,\"rank_final\":31},\n \"B\":{\"gpa\":\"3.76488\",\"credit\":0,\"rank_gpa\":30,\"rank_final\":32},\n \"missing\":\"所有其他申请者的绩点与综测、榜单精度、实际分组、参与状态和人数均未知。第30名的另一个约数不并入。\"\n}\n",
+  "evaluator": "\"\"\"Count rank constraints, with no sampling of missing people or scores.\"\"\"\nfrom decimal import Decimal as D, ROUND_HALF_UP\nimport json\nimport sys\n\nwith open(sys.argv[1], encoding=\"utf8\") as f:\n    c = json.load(f)\nwith open(sys.argv[2], encoding=\"utf8\") as f:\n    d = json.load(f)\n\na, b, k = d[\"A\"], d[\"B\"], d[\"seats\"]\nw, u = D(d[\"weight\"]), D(d[\"other_weight\"]) / d[\"divisor\"]\nga, gb = D(a[\"gpa\"]), D(b[\"gpa\"])\nsa, sb = w * ga + u * a[\"credit\"], w * gb + u * b[\"credit\"]\nassert a[\"rank_final\"] == k and b[\"rank_final\"] == k + 1\nassert gb > ga and sa > sb and b[\"credit\"] == 0 and w > 0 and u > 0\nabove, between = b[\"rank_gpa\"] - 1, a[\"rank_gpa\"] - b[\"rank_gpa\"] - 1\nassert between == 1 and above < k - 1\nassert c[\"pool\"] in (\"identical\", \"subset\")\nrows = []\nfor absent in range(above + 1):\n    for present in (0, 1):\n        if c[\"pool\"] == \"identical\" and (absent or not present):\n            continue\n        ahead = above - absent\n        # B has no bonus, so all participating students above B must still beat B.\n        lower_beating_b = k - ahead\n        rank_a = ahead + 2 + present\n        rank_b = ahead + 1\n        # The single intermediate GPA can place above A or below B, never in between.\n        for intermediate_wins in range(present + 1):\n            below_a_wins = lower_beating_b - 1 - intermediate_wins\n            if below_a_wins < 0:\n                continue\n            # Extra GPA seats below A (if any) may overlap the actual winners below A.\n            pure_slots = max(0, k - rank_a)\n            already_shared = ahead + intermediate_wins + int(rank_a <= k)\n            lo = k - already_shared - min(pure_slots, below_a_wins)\n            hi = k - already_shared\n            rows.append({\"absent_above_B\":absent,\"present_between\":present,\n                         \"intermediate_wins\":intermediate_wins,\"rank_a\":rank_a,\"rank_b\":rank_b,\n                         \"over_B\":lower_beating_b,\"below_A_wins\":below_a_wins,\n                         \"changes_min\":lo,\"changes_max\":hi})\n# When the printed GPAs are nearest to five decimals, use the full error width.\ngap = sa - sb\nerr = w * (D(1).scaleb(ga.as_tuple().exponent) + D(1).scaleb(gb.as_tuple().exponent)) / 2\nmetrics = {\"score_A\":float(sa),\"score_B\":float(sb),\"gap\":float(gap),\n           \"net_credit_for_tie\":float(w * (gb - ga) / u),\n           \"zero_credit_gpa_tie\":float(sa / w),\n           \"min_gap_from_gpa_display\":float(gap-err),\"max_gap_from_gpa_display\":float(gap+err),\n           \"min_overtakers\":min(r[\"over_B\"] for r in rows),\n           \"min_members_changed_each_side\":min(r[\"changes_min\"] for r in rows),\n           \"max_members_changed_each_side\":max(r[\"changes_max\"] for r in rows),\n           \"B_always_returns\":int(all(r[\"rank_b\"] <= k for r in rows)),\n           \"A_always_loses\":int(all(r[\"rank_a\"] > k for r in rows))}\nfor n in c[\"round_digits\"]:\n    unit = D(1).scaleb(-n)\n    metrics[\"round_gap_\"+str(n)] = float(sa.quantize(unit, rounding=ROUND_HALF_UP) -\n                                            sb.quantize(unit, rounding=ROUND_HALF_UP))\nprint(json.dumps({\"metrics\":metrics, \"examples\":[r for r in rows if r[\"absent_above_B\"] <= 1],\n                  \"scope\":\"Bounds allow arbitrarily many unobserved applicants below A. Cases are not frequencies.\"}))\n",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "evaluate.py",
+    "candidate.json",
+    "data.json"
+  ],
+  "environment": {
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "timeout": 60,
+  "started": "2027-01-01 08:27:27",
+  "finished": "2027-01-01 08:27:27",
+  "status": "measured",
+  "exit_code": 0,
+  "stdout": "{\"metrics\": {\"score_A\": 3.576724, \"score_B\": 3.576636, \"gap\": 8.8e-05, \"net_credit_for_tie\": 9.956, \"zero_credit_gpa_tie\": 3.7649726315789476, \"min_gap_from_gpa_display\": 7.85e-05, \"max_gap_from_gpa_display\": 9.75e-05, \"min_overtakers\": 2, \"min_members_changed_each_side\": 1, \"max_members_changed_each_side\": 2, \"B_always_returns\": 1, \"A_always_loses\": 1, \"round_gap_3\": 0.0, \"round_gap_4\": 0.0001, \"round_gap_5\": 8e-05, \"round_gap_6\": 8.8e-05}, \"examples\": [{\"absent_above_B\": 0, \"present_between\": 1, \"intermediate_wins\": 0, \"rank_a\": 32, \"rank_b\": 30, \"over_B\": 2, \"below_A_wins\": 1, \"changes_min\": 2, \"changes_max\": 2}, {\"absent_above_B\": 0, \"present_between\": 1, \"intermediate_wins\": 1, \"rank_a\": 32, \"rank_b\": 30, \"over_B\": 2, \"below_A_wins\": 0, \"changes_min\": 1, \"changes_max\": 1}], \"scope\": \"Bounds allow arbitrarily many unobserved applicants below A. Cases are not frequencies.\"}\n",
+  "stderr": "",
+  "metrics": {
+    "score_A": 3.576724,
+    "score_B": 3.576636,
+    "gap": 8.8e-05,
+    "net_credit_for_tie": 9.956,
+    "zero_credit_gpa_tie": 3.7649726315789476,
+    "min_gap_from_gpa_display": 7.85e-05,
+    "max_gap_from_gpa_display": 9.75e-05,
+    "min_overtakers": 2,
+    "min_members_changed_each_side": 1,
+    "max_members_changed_each_side": 2,
+    "B_always_returns": 1,
+    "A_always_loses": 1,
+    "round_gap_3": 0.0,
+    "round_gap_4": 0.0001,
+    "round_gap_5": 8e-05,
+    "round_gap_6": 8.8e-05
+  },
+  "language_feedback": []
+}
