@@ -104,3 +104,74 @@ $$
 **DG-B-p028-03** 逆矩阵：$g_{\alpha\beta}$，逆为 $g^{\delta\xi}$；$\sum_{\xi=1}^2 g^{\delta\xi}g_{\xi q}=\sum_{\xi=1}^2g_{\xi q}g^{\delta\xi}$。将 $D^\gamma_\beta$ 组成矩阵 $D$。由 $\sum_\gamma D^\gamma_\beta g_{\gamma\xi}=-b_{\beta\xi}$，乘 $g^{\xi q}$ 得 $D^q_\beta=-\sum_{\xi=1}^2b_{\beta\xi}g^{\xi q}$；类比 $D^\gamma_\beta=-\sum_\xi b_{\beta\xi}g^{\xi\gamma}$。将 $\sum_\xi b_{\beta\xi}g^{\xi\gamma}$ 记作 $b^\gamma_\beta$。
 
 **DG-B-p028-04** [原红笔] Rem 升降指标。[原蓝笔] $G=(g_{ij})$；给定 $v^1,v^2$，定义 $w_1,w_2$，$w_i=\sum_{j=1}^2g_{ij}v^j$；$v^i$ 由 $(g_{ij})$ 降指标得到 $v_i$，同样有 $v_1,v_2$，定义 $v^i=\sum_{j=1}^2g^{ij}v_j$。[原红笔] 注意 $g$ 的记 $v_i^{(g)}$。则 $\sum_{\xi=1}^2g^{\gamma\xi}b_{\beta\xi}$ 是 $b$ 的混合型系数 $b^\gamma_\beta$。末行 $b^\gamma_\beta$；续下一页。
+
+## 物理第 29 页
+
+### 左栏
+
+**DG-B-p029-01** 承前页：取 $k\sin\theta$：测地曲率，内蕴，定义是曲线在曲面上的弯曲程度。曲面参数 $(u^1,u^2)$；在正交参数网上，图中曲线 $C$ 与网格相交。$\theta(s)$ 是 $C$ 与 $u$ [坐标线] 的夹角；[旁注] 计算示公式。[“$u$”后两字笔形见 `r11`，不据此增添定义。]
+
+**DG-B-p029-02** 同学有以曲线是测地线为例：$k_{g1}=-\dfrac{1}{2\sqrt G}\dfrac{\partial\log E}{\partial v}$。定义 $k_g=0\Rightarrow$ 测地线；最短路时不一定……，则直线 [后接一行] 曲线 $\Rightarrow$ 测地线。[原稿该段语序跳跃，未替换为证明。]
+
+**DG-B-p029-03** 测地线 iff 主方向[?]，或是直线（$\vec n=\pm\vec\beta$）。图画球面、过点 $p$ 的大圆弧及两支方向箭头；下方写“经线是测地线，纬线不是”。[“iff”后一词难辨，以图定位。]
+
+### 右栏
+
+**DG-B-p029-04** 在一组非正交基变化的过程，如何从内积反推各项。eg 在 $e_1,e_2$ 不正交时，$V=\lambda^1e_1+\lambda^2e_2$；若正交，得 $V\cdot e_1=\lambda^1$，但不正交，则
+$$
+\binom{V\cdot e_1}{V\cdot e_2}=
+\begin{pmatrix}e_1\cdot e_1&e_2\cdot e_1\\e_1\cdot e_2&e_2\cdot e_2\end{pmatrix}
+\binom{\lambda^1}{\lambda^2},\quad G=\text{Gram 矩阵};
+$$
+由逆矩阵 $G^{-1}$ 可反取坐标。
+
+**DG-B-p029-05** 进一步考虑随时间变化的 $e_1(t),e_2(t)$，得 $e_1'(t)=A_1^1e_1(t)+A_1^2e_2$。同将 $e_1'$ 与 $e_1,e_2$ 作内积成列，$\binom{e_1'\cdot e_1}{e_1'\cdot e_2}=G\binom{A_1^1}{A_1^2}$，于是系数列为 $G^{-1}\binom{e_1'\cdot e_1}{e_1'\cdot e_2}$。结尾：在已知 $\mathrm I,\mathrm{II}$ 下求 $r_\alpha,r_\beta,n$ 的相关导数和标架的 $D$；由已知 $n_\alpha\cdot r_\xi=-b_{\alpha\xi}$。[原行含速记，下一页续算。]
+
+## 物理第 30 页
+
+### 左栏
+
+**DG-B-p030-01** 由变分求导法。$u^1,u^2$ 得 $k=0$；测地线方程：
+$$\frac{d^2u^\gamma}{ds^2}+\Gamma^\gamma_{\alpha\beta}\frac{du^\alpha}{ds}\frac{du^\beta}{ds}=0.$$
+可以作为平面的直线；引入多元的常微分方程。微分方程过程：$\dfrac{dx_i}{dt}=\sum_{j=1}^n a_{ij}(t)x_j$，给定初始值。
+
+**DG-B-p030-02** 而一阶非线性，只有局部存在唯一；有局部的微小测地线，得出一条无自交的测地线。eg $S=k^2/0$ [末项原笔像 0；语义未判]；下画一条线与三个空心圆，蓝笔两侧圆圈和“不是”字样。[源图 `r31`。]
+
+### 右栏
+
+**DG-B-p030-03** 得到 $\binom{n_1r_1}{n_1r_2}=\mathrm I\binom{D_1^1}{D_1^2}=-\binom{b_{11}}{b_{12}}$，故 $\binom{D_1^1}{D_1^2}=-\mathrm I^{-1}\binom{b_{11}}{b_{12}}$。[这里的 $\mathrm I^{-1}$ 为第一基本形式矩阵的逆。]
+
+**DG-B-p030-04** 对 $b^1_2$ 的推算与列式形式为 [原句略简]；给 $\beta=1,2$，$n_\beta\cdot r_\alpha=\sum_{\gamma=1}^2D^\gamma_\beta r_\gamma\cdot r_\alpha$，$r_\alpha,r_\beta$ 因为 $G$ 成 $1,2$；
+$$
+\binom{n_\beta r_1}{n_\beta r_2}=
+\begin{pmatrix}r_1r_1&r_1r_2\\r_1r_2&r_2r_2\end{pmatrix}
+\binom{D_\beta^1}{D_\beta^2}=-\binom{b_{\beta1}}{b_{\beta2}},
+\qquad D^\alpha_\beta=-\sum_{\eta=1}^2g^{\alpha\eta}b_{\beta\eta}.
+$$
+由升降指标 $b^\alpha_\beta=-D^\alpha_\beta$；$n_\beta=\sum_{\alpha=1}^2 b_\beta^\alpha r_\alpha$ [末行原稿未写负号，照录]。下面求 $\Gamma_{\alpha\beta}$，由只用 $g_{\alpha\beta},b_{\alpha\beta}$ 表示，即若不知道 $r_{\alpha\beta}$ 具体的…… [句止于页底]。
+
+## 物理第 31 页
+
+### 左栏
+
+**DG-B-p031-01** eg 球面经线 / 子午线…… [球面图两幅：上图大圆和不同经线汇于极点，右题“无限多条此类”；下图一条小弧]；“多少小圆，不一样”。变分法：无穷维空间的极值问题，泛函的极值问题。方向导数链式规则，例 $\frac{d}{dt}f(x+tv)$、$\sum_{i=1}^n(\partial f/\partial x_i)v_i$；方向导数来自不同维元，在 $C^\infty$ 空间中的一般泛函 $F(f(x))$，$\left.\frac{d}{dt}F(f(x)+tu(x))\right|_{t=0}$。
+
+### 右栏
+
+**DG-B-p031-02** lemma 由 Gram 矩阵的导数推出其标量系数。$V$ 是带内积的线性空间，设 $e_1(u),\ldots,e_n(u)$ 是线性无关，$u=(u^1,\ldots,u^n)$，$G_{ij}=e_i\cdot e_j$。已知 $\partial_kG_{ij}=\partial_k(e_i\cdot e_j)$，已知 $\partial_je_i=\partial_ie_j$（对应 $r_{\alpha\beta}=r_{\beta\alpha}$）。令 $\partial_je_i\cdot e_k=A_{kij}$，由对称性 $A_{kij}=A_{kji}$；则
+$$A_{kij}=\tfrac12(\partial_jG_{ik}+\partial_iG_{jk}-\partial_kG_{ij}),$$
+并重写 $\partial_je_i\cdot e_k=\tfrac12[\partial_j(e_i\cdot e_k)+\partial_i(e_j\cdot e_k)-\partial_k(e_i\cdot e_j)]$。蓝笔 proof 展开 $\partial_jG_{ik}$ 等三个乘积项，红笔勾改消去交叉项，结尾“由对称性代入”。
+
+**DG-B-p031-03** 最后已知系数：$\partial_je_i=\sum_{m=1}^n C_{ij}^m e_m$，$A_{kij}=\sum_{m=1}^n C_{ij}^m(e_m\cdot e_k)$。[接第 32 页的 Gram 逆矩阵求 $C$。]
+
+## 物理第 32 页
+
+### 左栏
+
+**DG-B-p032-01** $F(f,f')\Rightarrow \left.\frac{dF(f+tu,f'+tu')}{dt}\right|_{t=0}$。特别在控制问题方程：$J(y)=\int_{x_1}^{x_2}L(x,y(x),y'(x))\,dx$；$\eta(x)$ 为扰动，$\eta(x_1)=\eta(x_2)=0$，记 $Y(x)=y(x)+\varepsilon\eta(x)$，驻点变量要求 $\left.dJ/d\varepsilon\right|_{\varepsilon=0}=0$，得 $\int(\partial L/\partial y\,\eta+\partial L/\partial y'\,\eta')dx=0$。分部积分得
+$$\int_{x_1}^{x_2}\left(\frac{\partial L}{\partial y}-\frac{d}{dx}\frac{\partial L}{\partial y'}\right)\eta(x)dx=0,$$
+不论取何 $\eta$，故 $\partial L/\partial y-(d/dx)(\partial L/\partial y')=0$。[原式中扰动字母在数行似写 $\eta$，前一行的 $y(x_1)=y(x_2)=0$ 照原笔，不能作为一般端点条件。]
+
+### 右栏
+
+**DG-B-p032-02** 承上 $A_{kij}=\sum_{m=1}^nC_{ij}^mG_{mk}$，以列向量写 $A=G C$、$C=G^{-1}A$，即 $C_{ij}^m=\sum_{\eta=1}^n g^{m\eta}A_{ij\eta}$。标题“Gauss–C 方程的完备推导”，以此矩阵推导；再讲指标下降。$1^\circ$ 向量的指标：$V^a$（$a=1,2$），$\binom{V_1}{V_2}=G\binom{V^1}{V^2}$，$V_i=\sum_{\eta=1}^2g_{i\eta}V^\eta$；即 $V_a=\sum_{\eta=1}^2g_{a\eta}V^\eta$。对 $V_a$，$\binom{V^1}{V^2}=G^{-1}\binom{V_1}{V_2}$，$V^i=\sum g^{i\eta}V_\eta$。[末行续第 33 页。]

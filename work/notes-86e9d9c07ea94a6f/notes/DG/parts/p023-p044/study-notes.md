@@ -110,3 +110,43 @@ $$
 
 > [!note] 蓝色·适用范围（DG-B-p028-02）
 > 测地线在适当短的区间局部最短；长段可以不再全局最短。$k_n=k\cos\theta$ 的角 $\theta$ 应是曲率向量与曲面法向的夹角，图上另有 $\beta$，须结合第 29 页的定义核对。
+
+## 8. 测地曲率、测地线方程
+
+第 29 页接 $k_n=k\cos\theta$，写 $k_g=k\sin\theta$ 为曲线在曲面中的弯曲程度。正交参数网格图用曲线 $C$ 的切线夹角 $\theta(s)$ 说明方向；随后举一条坐标曲线的测地曲率公式 $k_{g1}=-(2\sqrt G)^{-1}\partial_v\log E$，并以 $k_g=0$ 引出测地线，球面图示经线与纬线的区别。[DG-B-p029-01–03]
+
+> [!note] 蓝色·坐标曲线公式（DG-B-p029-02）
+> 该公式还依赖正交坐标、曲线方向和法向的约定，$E=g_{11}$、$G=g_{22}$；若换曲线取向，符号会变。原笔没有给完整前提，此处只把它作为本页的例式。
+
+测地线用弧长 $s$ 参数满足 $u^{\gamma\prime\prime}+\Gamma^\gamma_{\alpha\beta}u^{\alpha\prime}u^{\beta\prime}=0$。这是二阶常微分方程，给定一点与切向量有局部解；原稿把一阶线性系统的初值问题并列作类比，并画出可能的交会示意。[DG-B-p030-01–02]
+
+> [!note] 蓝色·局部最短与自交（DG-B-p029-02、p030-02）
+> 充分短的测地线段局部极短，测地线方程本身不保证延拓后的全程极短，也不排除不同参数时刻在整条曲面上相交。原笔“最短路时不一定”与“三个圆点”的速记不充当相反的定理。
+
+## 9. Gram 矩阵恢复标架系数
+
+非正交基中，已知向量 $V$ 与基 $e_i$ 的内积，令 $G_{ij}=e_i\cdot e_j$，就有 $(V\cdot e_i)_i=G(\lambda^i)_i$，因此 $(\lambda^i)_i=G^{-1}(V\cdot e_i)_i$。这个方法同样用于 $e_1'(t)$ 的坐标 $A_1^i$，也用于求活动标架中 $n_\beta$ 和 $r_{\alpha,\beta}$ 的切向系数。[DG-B-p029-04–05、p030-03–04]
+
+第 30 页以 $n_\beta\cdot r_\alpha=-b_{\beta\alpha}$ 得 $D^\alpha_\beta=-g^{\alpha\eta}b_{\beta\eta}$，与第 28 页一致。$n_\beta=-b_\beta^{\ \alpha}r_\alpha$ 是 Weingarten 方程。[DG-B-p030-03–04]
+
+> [!note] 蓝色·原笔末行符号（DG-B-p030-04）
+> 原稿页底写 $n_\beta=\sum b_\beta^\alpha r_\alpha$，缺少负号；它上面的 $D^\alpha_\beta=-g^{\alpha\eta}b_{\beta\eta}$ 已明确负号，所以复习公式采用负号，保真稿仍录原行。
+
+第 31 页的 lemma 令 $e_i=r_i$、$G_{ij}=e_i\cdot e_j$，对称混合偏导 $\partial_je_i=\partial_ie_j$。把 $A_{kij}=\partial_je_i\cdot e_k$ 作未知量，三项度量导数组合为
+$$
+A_{kij}=\frac12(\partial_jG_{ik}+\partial_iG_{jk}-\partial_kG_{ij}),
+\quad \Gamma^m_{ij}=\sum_k g^{mk}A_{kij}.
+$$
+第 32 页列 $A=GC$、$C=G^{-1}A$，说明 Christoffel 系数完全由第一基本形式确定，不必直接知道嵌入的 $r_{ij}$。[DG-B-p031-02–03、p032-02]
+
+> [!note] 蓝色·公式条件（DG-B-p031-02–03）
+> 若 $e_i(u)$ 是任意变化标架，$\partial_je_i=\partial_ie_j$ 未必成立；该对称性在坐标标架 $e_i=\partial_i r$ 且 $r$ 足够光滑时才成立。本页 lemma 笔记的对称计算应在此条件下使用。
+
+第 32 页下半复习升降指标：$V_i=g_{i\eta}V^\eta$，$V^i=g^{i\eta}V_\eta$。这里 $G^{-1}=(g^{ij})$，上标的 $V^i$ 是切向量分量，下标的 $V_i$ 是内积诱导的协变分量；它是第 24–25 页的线性同构在本页再现。[DG-B-p032-02]
+
+## 10. 变分法入门
+
+原稿从无限维空间的方向导数 $\left.\frac d{dt}F(f+tu)\right|_{t=0}$ 进入泛函驻值；固定两端的变分 $y+\varepsilon\eta$ 满足 $\eta(x_1)=\eta(x_2)=0$。对 $J(y)=\int_{x_1}^{x_2}L(x,y,y')dx$ 求一阶变分并分部积分，得到 Euler–Lagrange 方程 $\partial_y L-d(\partial_{y'}L)/dx=0$。[DG-B-p031-01、p032-01]
+
+> [!note] 蓝色·端点条件（DG-B-p032-01）
+> 固定端点要求扰动 $\eta$ 在端点为零，不要求原函数 $y(x_1),y(x_2)$ 都等于零；原笔有这样的并列简写，转写保留，推导时取正确的变分条件。
