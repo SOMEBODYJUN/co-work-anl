@@ -12,10 +12,10 @@ if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) {
 
 $name = '菠萝之王'
 $oldName = '圆头耄耋'
-$version = '0.3.0'
+$version = '0.4.0'
 # Since 0.2.0 closing the world returns to the pet. The running app must
 # acknowledge --quit-for-update and flush the last save before taking a snapshot.
-$worldVersions = @('0.2.0', $version)
+$worldVersions = @('0.2.0', '0.3.0', $version)
 $binary = 'maodie-desktop-pet.exe'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $oldFolder = Join-Path $env:LOCALAPPDATA $oldName

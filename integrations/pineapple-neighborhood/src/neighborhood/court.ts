@@ -36,11 +36,16 @@ export function airlock(d:State,v:string,side:string) {
   ensure(d.foam.place!=="ground","先拾起缓滚区的软球");
   const solo=d.waiting||d.homeAlone;
   ensure(solo||d.leash==="clipped"&&distance(d.owner,d.dog)<1.45,"贴身扣好绳，再依次过门");
+  const north=d.area==="street"||d.area==="lock"&&d.air==="inner";
+  ensure(d.area==="lock"||d.air===(north?"outer":"inner"),"请从已打开的这侧过门");
   if(d.area==="street"||d.area==="soft")d.area="lock";
-  else d.area=d.air==="inner"?"soft":"street";
-  const [x,y]=d.area==="lock"?[18.18,1.08]:d.area==="soft"?[18.4,3.3]:[18,-1.13];
-  Object.assign(d.owner,{x,y});
-  if(!solo) Object.assign(d.dog,{x:x-.39,y:y+.47});
+  else d.area=north?"soft":"street";
+  // Keep the two feet off both sills. The entry half of the vestibule also
+  // tells a returning player which latch comes next, even after reloading.
+  const [x,y]=d.area==="lock"?[18.2,north?.8:1.2]:d.area==="soft"?[18.4,3.12]:[18,-1.1];
+  const dir=north?0:4;
+  Object.assign(d.owner,{x,y,dir});
+  if(!solo)Object.assign(d.dog,{x:x-.55,y:y+(north?.24:-.24),dir});
   return d.area==="lock"?"停在两扇之间，合上身后的门":"已离槛，别忘了合上门";
 }
 function wall(d:State,b:Ball,axis:"x"|"y",value:number) {
@@ -176,7 +181,7 @@ export function court(d:State,t:Target,v:string,sub:string) {
       ensure(d.streetGate,"先打开街侧院门");
       ensure(d.homeAlone||d.waiting,"硬场不进犬，请先去等候凳安置菠萝");
       d.area=d.area==="hard"?"street":"hard";
-      Object.assign(d.owner,{x:3,y:d.area==="hard"?1.1:-1.1});
+      Object.assign(d.owner,{x:3,y:d.area==="hard"?1.1:-1.1,dir:d.area==="hard"?0:4});
       return d.area==="hard"?"已入硬场，关门再练":"已到外街";
     }
     case "airlock":return airlock(d,v,sub);

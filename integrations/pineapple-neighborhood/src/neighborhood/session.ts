@@ -2,7 +2,7 @@ import barkUrl from "../assets/world/bark.wav";
 import { closeWorld, discardWorld, loadWorld, onWorldCloseRequested, openWorldChat, saveWorld, worldReady } from "../app/worldBridge";
 import { createStreetView } from "./render";
 import { Simulation } from "./simulation";
-import { choices, type Choice } from "./actions";
+import { blocked, choices, type Choice } from "./actions";
 import { targets } from "./map";
 
 type Panel=""|"pause"|"map"|"actions";
@@ -15,6 +15,8 @@ export class StreetSession {
   warning="";
   away=false;
   closeFailed=false;
+  hover?:{id:string;x:number;y:number};
+  private requested="";
   private stop=new AbortController();
   private frame=0;
   private previous=0;
@@ -40,11 +42,16 @@ export class StreetSession {
   get active(){return this.status==="ready"&&!this.panel&&!this.away&&!this.signal.aborted;}
   get options(){
     const t=this.sim.focus;
-    return t?choices(this.sim.d,t):[];
+    if(!t)return [];
+    const list=choices(this.sim.d,t);
+    // There is only one latch to open. Show the contents once visible,
+    // instead of repeating the same closed-cabinet requirement on every row.
+    return t.key==="closet"&&!this.sim.d.closet?list.filter(c=>c.verb==="open_close"||c.verb==="inspect"):list;
   }
-  get places(){return targets(this.sim.d);}
+  get places(){return targets(this.sim.d).sort((a,b)=>Number(!!b.exit)-Number(!!a.exit));}
   private freeze(){
     this.sim.clear();this.spaceAt=-1;
+    this.hover=undefined;
     clearTimeout(this.long);this.audio?.pause();
     cancelAnimationFrame(this.frame);this.previous=0;
   }
@@ -92,18 +99,47 @@ export class StreetSession {
       window.addEventListener("focus",()=>this.focus(),options);
       document.addEventListener("visibilitychange",()=>this.focus(),options);
       document.addEventListener("compositionstart",()=>this.resume(),options);
-      host.addEventListener("contextmenu",e=>{e.preventDefault();this.open("actions");},options);
+      host.addEventListener("pointermove",e=>{
+        if(!this.active||this.sim.mode!=="walk")return;
+        const hit=view.hit(e.clientX,e.clientY);
+        const r=host.getBoundingClientRect();
+        const x=Math.max(94,Math.min(r.width-94,e.clientX-r.x));
+        this.hover=typeof hit==="string"?{id:hit,x,y:Math.max(50,e.clientY-r.y)}:undefined;
+      },options);
+      host.addEventListener("pointerleave",()=>{this.hover=undefined;},options);
+      host.addEventListener("contextmenu",e=>{
+        e.preventDefault();
+        if(!this.active||this.sim.d.round)return;
+        const hit=view.hit(e.clientX,e.clientY);
+        if(typeof hit==="string")this.select(hit,true);
+        else this.open("actions");
+      },options);
       host.addEventListener("wheel",e=>{e.preventDefault();this.zoom(e.deltaY<0?1:-1);},{...options,passive:false});
       host.addEventListener("click",e=>{
         if(!this.active||this.sim.d.round)return;
         const hit=view.hit(e.clientX,e.clientY);
-        if(typeof hit==="string"){
-          if(hit===this.sim.focus?.id)this.open("actions");
-          else this.sim.go(hit);
-        }else this.sim.stroll(hit);
+        if(typeof hit==="string")this.select(hit,false);
+        else {this.requested="";this.sim.stroll(hit);}
       },options);
       this.focus();
     }catch(error){this.fail(error);}
+  }
+  // Bind the menu to the item under the pointer, never to a nearer bystander.
+  // A second click on an explicitly selected item does the advertised action.
+  private select(id:string,menu:boolean){
+    const s=this.sim;
+    if(s.mode==="acting")return;
+    this.hover=undefined;
+    this.requested="";
+    if(s.mode==="walk"&&s.focus?.id===id&&(menu||s.selection===id)){
+      s.selection=id;
+      if(menu)this.open("actions");
+      else this.tap("Space");
+      return;
+    }
+    s.go(id);
+    if(menu&&(s.destination===id||s.selection===id))this.requested=id;
+    this.notify();
   }
   private fail(error:unknown){
     if(this.signal.aborted)return;
@@ -119,6 +155,14 @@ export class StreetSession {
       sim.tick(this.previous?(now-this.previous)/1000:0);
       this.previous=now;
       this.view?.draw(sim);
+      if(sim.mode!=="walk")this.hover=undefined;
+      if(this.requested&&sim.mode==="walk"){
+        if(sim.focus?.id===this.requested){
+          this.requested="";
+          this.open("actions");return;
+        }
+        if(this.requested!==sim.selection)this.requested="";
+      }
       this.lastBark=sim.barkCount;
       if(barks!==sim.barkCount&&this.audio&&!sim.base.muted){
         this.audio.currentTime=0;void this.audio.play().catch(()=>{});
@@ -133,13 +177,15 @@ export class StreetSession {
   open(panel:Panel){
     if(this.status!=="ready")return;
     if(panel==="actions"&&(!this.options.length||this.sim.mode!=="walk")){
-      this.sim.say("靠近物件，再长按空格");return;
+      this.sim.say("先点选一件物品");return;
     }
-    this.panel=panel;this.index=0;
+    this.panel=panel;this.index=0;this.requested="";
     if(panel)this.save();
     this.resume();
   }
   choose(id:string,c?:Choice){
+    const t=this.sim.focus;
+    if(c&&t&&blocked(this.sim.d,t,c))return;
     this.open("");
     if(c)this.sim.issue(id,c);
     else this.sim.go(id);
@@ -148,7 +194,8 @@ export class StreetSession {
   tap(code:string){
     if(!this.active)return;
     this.host?.focus({preventScroll:true});
-    if(code==="Space")this.sim.primary();
+    if(code==="Escape")this.sim.cancel();
+    else if(code==="Space")this.sim.primary();
     else {this.sim.down(code);this.sim.up(code);}
     if(code==="KeyE")this.audio?.pause();
     this.notify();
@@ -163,7 +210,7 @@ export class StreetSession {
       e.preventDefault();
       if(e.repeat)return;
       if(this.panel)this.open("");
-      else if(this.sim.mode==="walking"||this.sim.mode==="meeting"||this.sim.action&&!this.sim.action.committed)this.sim.cancel();
+      else if(this.sim.canCancel)this.tap("Escape");
       else this.open("pause");
       return;
     }
@@ -180,7 +227,8 @@ export class StreetSession {
           if(this.panel==="map")this.choose(this.places[this.index].id);
           else if(this.sim.focus)this.choose(this.sim.focus.id,this.options[this.index]);
         }else if(k!=="Space"){
-          this.index=(this.index+list.length+(["ArrowUp","ArrowLeft"].includes(k)?-1:1))%list.length;
+          const offset=k==="ArrowUp"?-2:k==="ArrowDown"?2:k==="ArrowLeft"?-1:1;
+          this.index=(this.index+list.length*2+offset)%list.length;
           this.notify();
           requestAnimationFrame(()=>document.querySelector("[data-cursor=true]")?.scrollIntoView({block:"nearest"}));
         }
@@ -188,6 +236,11 @@ export class StreetSession {
       return;
     }
     if(!this.active)return;
+    if(k==="KeyX"&&!this.sim.d.round&&!e.repeat){this.open("actions");return;}
+    if(k==="Tab"&&this.sim.mode==="walk"&&this.sim.nearby.length>1){
+      e.preventDefault();this.sim.cycle();this.notify();return;
+    }
+    if(k!=="Space")this.requested="";
     if(k==="Space"||k.startsWith("Arrow"))e.preventDefault();
     if(e.repeat)return;
     if(k==="Space"&&!this.sim.d.round){

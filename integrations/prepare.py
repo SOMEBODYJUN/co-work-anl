@@ -242,7 +242,7 @@ def world_files():
 
 
 def neighborhood_files():
-    """Append only the approved 0.3 modules, tests and atlas to the pinned 0.2 tree."""
+    """Append the custom neighborhood modules and authored source art to the pinned tree."""
     root = HERE / "pineapple-neighborhood"
     assets = root / "assets"
     if root.is_symlink() or assets.is_symlink() or not assets.is_dir():
@@ -250,7 +250,7 @@ def neighborhood_files():
     required = {
         "src/neighborhood/" + name for name in (
             "App.tsx", "catalog.ts", "state.ts", "map.ts", "actions.ts", "court.ts", "contest.ts",
-            "simulation.ts", "render.ts", "session.ts", "neighborhood.css")
+            "simulation.ts", "render.ts", "presentation.ts", "session.ts", "neighborhood.css")
     } | {"tests/neighborhood.test.ts"}
     files = {}
     for directory in ("src", "tests"):
@@ -277,7 +277,7 @@ def neighborhood_files():
             raise ValueError(f"五景图集文件无效 {name}")
         size = path.stat().st_size
         total += size
-        if size > 32 * 1024 * 1024 or total > 96 * 1024 * 1024:
+        if size > 32 * 1024 * 1024 or total > 192 * 1024 * 1024:
             raise ValueError("五景资源超出预算")
         data = path.read_bytes()
         files["src/assets/neighborhood/" + name] = data
@@ -291,11 +291,37 @@ def neighborhood_files():
             dimensions[name] = (w, h)
 
     atlas = json.loads(files["src/assets/neighborhood/atlas.json"])
-    if (not isinstance(atlas, dict) or atlas.get("version") != 1
+    if (not isinstance(atlas, dict) or atlas.get("version") != 2
             or not isinstance(atlas.get("frames"), dict) or not isinstance(atlas.get("clips"), dict)):
         raise ValueError("五景图集清单版本无效")
+    if atlas.get("build", {}).get("partial") is not False:
+        raise ValueError("不能打包仅供开发的部分美术清单")
     frames, clips = atlas["frames"], atlas["clips"]
     referenced = set()
+    scenes = atlas.get("scenes")
+    if not isinstance(scenes, dict):
+        raise ValueError("缺少生成场景底图")
+    for scene in ("W001", "W002", "W004", "W005", "S6-001"):
+        if not isinstance(scenes.get(scene), list) or not scenes[scene]:
+            raise ValueError(f"缺少生成场景 {scene}")
+    for plates in scenes.values():
+        for plate in plates:
+            if not isinstance(plate, dict) or plate.get("file") not in dimensions:
+                raise ValueError("场景底图引用无效")
+            referenced.add(plate["file"])
+            bounds = plate.get("worldBounds")
+            if (not isinstance(bounds, list) or len(bounds) != 4
+                    or not all(type(n) in (int, float) and math.isfinite(n) for n in bounds)
+                    or bounds[2] <= bounds[0] or bounds[3] <= bounds[1]):
+                raise ValueError("场景米制映射无效")
+            rect = plate.get("sourceRect")
+            if rect is not None:
+                w, h = dimensions[plate["file"]]
+                if (not isinstance(rect, list) or len(rect) != 4
+                        or not all(type(v) is int for v in rect)
+                        or min(rect) < 0 or rect[2] <= 0 or rect[3] <= 0
+                        or rect[0]+rect[2] > w or rect[1]+rect[3] > h):
+                    raise ValueError("场景采样矩形越界")
     for name, entry in frames.items():
         if not isinstance(entry, dict) or entry.get("file") not in dimensions:
             raise ValueError(f"五景帧引用无效 {name}")
@@ -306,8 +332,12 @@ def neighborhood_files():
         if (not 0 < entry["w"] <= width or not 0 < entry["h"] <= height
                 or not 0 <= entry["x"] <= width - entry["w"]
                 or not 0 <= entry["y"] <= height - entry["h"]
-                or not 0 <= entry["ax"] <= entry["w"] or not 0 <= entry["ay"] <= entry["h"]):
+                or not -width <= entry["ax"] <= width * 2
+                or not -height <= entry["ay"] <= height * 2):
             raise ValueError(f"五景帧越界 {name}")
+        scale = entry.get("worldScale")
+        if type(scale) not in (int, float) or not math.isfinite(scale) or not 0 < scale <= .1:
+            raise ValueError(f"五景原图缺少物理尺寸 {name}")
     if referenced != set(dimensions):
         raise ValueError("五景图集包含未引用文件")
     for name, clip in clips.items():

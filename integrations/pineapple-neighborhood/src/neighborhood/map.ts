@@ -3,7 +3,7 @@ import { sources, type Source } from "./catalog";
 import type { State } from "./state";
 
 export type Target = Source & {
-  at:Point; key:string; exit?:string; index?:number;
+  at:Point; key:string; exit?:string; index?:number; held?:boolean;
 };
 export const sameDog = (d:State) => !d.homeAlone && !d.waiting && d.area!=="hard";
 export const nest = (d:State) => point(d.nestMoved?1.87:1.2,5.02);
@@ -68,22 +68,28 @@ export function targets(d:State) {
     o.actionIds=entry.actionIds;
     const place=(p:Point,dx=0,dy=-.47)=>Object.assign(o,{...point(p.x,p.y),at:point(p.x+dx,p.y+dy)});
     if (d.scene==="W001") {
-      if (["front","hook","closet","entry","hook_item"].includes(o.key)) place(o,0,.52);
+      if(o.key==="front")place(o,.39,1.74);
+      if(o.key==="closet")place(o,-.76,.93);
+      if(o.key==="entry")place(o,-.32,.96);
       if(o.key==="side") place(o,.44,0);
-      if(o.key==="mat") place(o,-31/46,-1/34);
+      if(o.key==="mat") place(o,-.72,-.04);
+      if(o.key==="hook"||o.key==="hook_item")place(o.key==="hook_item"&&d.drip?point(3.5,.18):o,.38,1.42);
       if(o.key==="shelf") place(o,-.51,0);
       if(o.key==="sofa") place(seat(d));
       if(o.key==="nest") place(nest(d),0,-.34);
       if(o.key==="bowl") place(bowl(d),.64,-.48);
-      if(o.key==="hook_item"&&d.leash!=="hook") place(d.owner,0,0);
+      if(o.key==="hook_item"&&d.leash!=="hook"){place(d.owner,0,0);o.held=true;}
     }
     if (d.scene==="W002") {
       if (o.key==="movable_02") place(o,0,.5);
       if (o.key==="focus"&&d.declineUntil>d.clock) continue;
+      if (o.key==="focus") place(o,-.96,-.08);
       if(o.key==="linked_01"){
         if (d.letter==="neighbor"&&d.declineUntil>d.clock) continue;
         if (d.letter==="box"&&!d.mail) continue;
-        place(d.letter==="hand"?d.owner:d.letter==="neighbor"?point(25.5,8.4):point(4.5,7),0,d.letter==="hand"?0:-.5);
+        if(d.letter==="hand"){place(d.owner,0,0);o.held=true;}
+        else if(d.letter==="neighbor")place(point(25.5,8.4),-.96,-.08);
+        else place(point(4.5,7),0,-.5);
       }
     }
     if (d.scene==="W004") {
@@ -91,27 +97,31 @@ export function targets(d:State) {
       if(o.key==="optics_02") place(o,d.owner.x>o.x?.86:-.86,-1.27);
       if(o.key==="focus") place(point(d.cart,8.4));
     }
-    if(d.scene==="W005"&&o.key==="focus") {
-      if(d.retreatUntil>d.clock) continue;
-      place(d.cat,0,-.82);
+    if(d.scene==="W005") {
+      if(o.key==="focus"){
+        if(d.retreatUntil>d.clock)continue;
+        place(d.cat,-1.25,-.12);
+      }
+      if(o.key==="signal_01")place(o,-.88,-.08);
     }
     if (d.scene==="S6-001"){
       const hard=["iron","angle","arch","net","crate","chalk","ball"].includes(o.key);
       if(hard&&d.area!=="hard"||["foam","soft"].includes(o.key)&&d.area!=="soft") continue;
       if(o.key==="rest"&&d.area!=="street"||o.key==="door"&&!(["hard","street"].includes(d.area)))continue;
       if(o.key==="airlock"&&d.area==="hard")continue;
-      if(o.key==="airlock"&&d.area==="lock")place(point(18.2,1),0,0);
+      if(o.key==="airlock"&&d.area==="lock")place(point(18.2,1),0,d.owner.y<1?-.2:.2);
       if(o.key==="airlock"&&d.area==="soft")place(point(18.4,2),0,.49);
       if(o.key==="door"&&d.area==="hard")place(o,0,.48);
       if(o.key==="iron")place(o,-.47,0);
       if(o.key==="angle")place(o,.5,-.48);
       if(o.key==="net")place(o,-.71,0);
       if(o.key==="soft")place(o,-.48,0);
-      if(o.key==="crate")place(d.heldBox?d.owner:point(d.boxX,2),0,d.heldBox?0:-.48);
+      if(o.key==="crate"){place(d.heldBox?d.owner:point(d.boxX,2),0,d.heldBox?0:-.48);o.held=d.heldBox;}
       if(o.key==="ball"||o.key==="foam") {
         const ball=o.key==="ball"?d.hard:d.foam;
         if(ball.place!=="ground"&&ball.place!=="carried")continue;
-        place(ball.place==="carried"?d.owner:ball,0,0);
+        o.held=ball.place==="carried";
+        place(o.held?d.owner:ball,0,0);
       }
     }
     out.push(o);
@@ -120,9 +130,9 @@ export function targets(d:State) {
     if(d.house)out.push(create("P36","舷窗狗屋",6.8,1.6,["open_close","care","sit_rest","pick_place"],0,.45));
     if(d.travelOpen)out.push(create("P42","折檐旅行屋",1.1,3.62,["sit_rest","pick_place"],0,-.38));
     if(d.display)out.push(create("P41","两层陈列柜",7.46,4,["store_take"],-.57,0));
-    if(d.drip)out.push(create("P39","三钩长架",3.5,.18,["store_take"],0,.57));
+    if(d.drip)out.push(create("P39","三钩长架",3.5,.18,["store_take"],0,1.42));
   }
-  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],-.57,0),index}));
+  if(d.scene==="W005") d.waste.forEach((p,index)=>out.push({...create("waste."+index,p.solid?"便便":"水迹",p.x,p.y,["cleanup"],-.72,0),index}));
   if(d.scene==="S6-001"&&d.area==="street")
     out.push(create("P.foamRack","缓滚借球架",17,0,["store_take"]));
   for(const [id,a,b,x1,y1,x2,y2] of edges) {
@@ -141,14 +151,24 @@ export function targets(d:State) {
   return out;
 }
 export function near(f:Floor,d:State,o:Target) {
-  if(distance(d.owner,o.at)>=(o.key==="P22"?1.18:.83))return false;
-  if(f.visible(d.owner,o.at))return true;
+  const p=o.index===undefined?o.at:o;
+  if(distance(d.owner,p)>=(o.key==="P22"?1.18:.83))return false;
+  if(f.visible(d.owner,p))return true;
   // A hand can reach over the last strip of a padded collision hull. Do not
   // move the ball or require the centre of the shoe to occupy that strip.
   const reach=stand(f,o);
   return !!reach&&distance(d.owner,reach)<.7&&f.visible(d.owner,reach);
 }
 export function stand(f:Floor,t:Target) {
+  // The shoe must stay beside the ball or the scoop. At a curb or a tree use
+  // the other shoulder before falling back to the closest reachable point.
+  if(!t.held&&(t.index!==undefined||t.key==="ball"||t.key==="foam")){
+    const reach=t.index!==undefined?.72:.46;
+    for(const side of [-1,1]) {
+      const p=point(t.x+side*reach,t.y);
+      if(f.contains(p)&&(!f.contains(t)||f.visible(p,t)))return p;
+    }
+  }
   if(f.contains(t.at))return t.at;
   for(const radius of [.18,.29,.42,.56,.69,.8]){
     for(let i=0;i<16;i++){

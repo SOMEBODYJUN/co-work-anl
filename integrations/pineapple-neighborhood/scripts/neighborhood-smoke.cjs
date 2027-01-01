@@ -86,13 +86,15 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
   };
   const go = async id => {
     await settle();
+    if (await attr("target") === id) return;
     await press("m");
     await page.locator('button[data-go="' + id + '"]').click();
     await wait('[data-target="' + id + '"][data-mode=walk]', 60000);
   };
-  const menu = async () => {
+  const menu = async (hold = false) => {
     await focus();
-    await page.keyboard.press("Space", { delay: 470 });
+    if (hold) await page.keyboard.press("Space", { delay: 470 });
+    else await page.keyboard.press("x");
     await page.locator("button[data-do]").first().waitFor();
   };
   const committed = async previous => {
@@ -104,13 +106,18 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
   const act = async (id, verb, variant, shot) => {
     await go(id);
     const serial = Number(await attr("serial"));
-    await menu();
-    let button = page.locator('button[data-do="' + verb + '"]');
-    if (variant) button = button.and(page.locator('[data-variant="' + variant + '"]'));
-    await button.first().click();
+    const primary = await attr("action") === verb && await attr("variant") === (variant || "");
+    if (primary) {
+      await press("Space");
+      report.primary = (report.primary || 0) + 1;
+    } else {
+      await menu();
+      const button = page.locator('button[data-do="' + verb + '"][data-variant="' + (variant || "") + '"]');
+      assert.equal(await button.isEnabled(), true, id + " unavailable: " + await button.textContent());
+      await button.click();
+    }
     if (shot) {
-      await wait("[data-mode=acting]");
-      await delay(160);
+      await page.waitForFunction(() => document.querySelector("main.world")?.dataset.mode === "acting");
       await capture(page, shot);
     }
     await committed(serial);
@@ -145,7 +152,7 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
   const cancel = async id => {
     await go(id);
     const before = Number(await attr("serial"));
-    await menu();
+    await menu(id==="OBJ7.W001.window");
     await page.keyboard.press("Escape");
     await settle();
     assert.equal(Number(await attr("serial")), before, id + " committed on cancellation");
@@ -165,10 +172,12 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
     await press("=");
     await wait('[data-zoom="1.5"]');
     await capture(page, "W001-zoom");
-    // The sofa seat at (6.2, 4.45) in the published home, 1.5× anchored on the owner.
-    // At unit scale this pixel is outside the sofa. Verify both axes after zoom.
-    await page.mouse.click(center.x + (6.2-x)*46*1.5*bounds.width/512,
-      center.y + ((y-4.45)*34-8)*1.5*bounds.height/342);
+    // Aim at the visible cushion, then check the tooltip before clicking.
+    const px = center.x + (6.2-x)*40*1.5*bounds.width/512;
+    const py = center.y + ((y-4.45)*40*.74-12)*1.5*bounds.height/342;
+    await page.mouse.move(px,py);
+    await page.locator(".item-tip", {hasText:"布沙发"}).waitFor();
+    await page.mouse.click(px,py);
     await wait('[data-target="OBJ7.W001.sofa"][data-mode=walk]');
     await press("0");
     await wait('[data-zoom="1"]');
@@ -193,15 +202,20 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
       await page.keyboard.press("Escape");
       await wait("[data-paused=false]");
     };
-    await press("f");
-    await page.waitForFunction(() => document.querySelector("main.world")?.dataset.mode === "acting");
+    // Escape during the wind-up. A separate renderer round trip for mode
+    // polling here could cost more than the entire clasp on a busy machine.
+    await focus();
+    await page.keyboard.down("f");
     await page.keyboard.press("Escape");
+    await page.keyboard.up("f");
     await settle();
     assert.equal(Number(await attr("serial")), n, "Cancelled clasp still committed");
     await press("f");
     await pause(false, n, "waist");
-    await page.waitForFunction(() => document.querySelector("main.world")?.dataset.leash === "clipped");
-    assert.equal(await attr("mode"), "acting", "Clasp ended before the pause after contact");
+    await page.waitForFunction(() => {
+      const d = document.querySelector("main.world")?.dataset;
+      return d?.leash === "clipped" && d.mode === "acting" && d.contact === "true";
+    });
     await pause(true, n + 1, "clipped");
     await settle();
     await pause(true, n + 1, "clipped");

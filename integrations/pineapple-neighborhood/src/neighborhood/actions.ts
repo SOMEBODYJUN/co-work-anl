@@ -9,7 +9,8 @@ const verbNames:Record<string,string>={inspect:"查看",open_close:"开合",trav
   pick_place:"取放",care:"照护",operate:"旋转灯钮",sit_rest:"坐下歇脚",tether:"扣解绳",
   observe:"观察",read_evidence:"读线索",push_pull:"推移",equip:"换装",water_use:"添水",talk:"招呼",
   contest:"请街猫来试身手",ecology:"安静靠近",practice:"试球",hazard:"卸力退避",cleanup:"清理",recall:"招呼菠萝"};
-const airName=(d:State)=>d.area==="street"?"外":d.area==="soft"?"内":d.air==="outer"?"外":"内";
+const airName=(d:State)=>d.area==="street"?"外":d.area==="soft"?"内":
+  d.air==="closed"?(d.owner.y<1?"内":"外"):d.air==="outer"?"外":"内";
 function open(d:State,key:string){
   switch(key){
     case "door":return d.streetGate;
@@ -35,7 +36,7 @@ export function choices(d:State,t:Target):Choice[] {
     "window.observe":"循山纹看楼缝","window.open_close":["推开一半","推到尽头","合上推窗"][d.window],
     "nest.push_pull":"沿墙挪窝","nest.pick_place":"转窝九十度","nest.sit_rest":d.rest==="nest"?"轻唤离窝":"请菠萝卧窝",
     "sofa.push_pull":"侧推空沙发","bowl.pick_place":d.bowlMoved?"端回窗下":"端到毯边",
-    "store_01.store_take":d.letter==="box"?"取回原封便笺":"按户签投笺","linked_01.pick_place":d.letter==="hand"?"退还邻人":"接过便笺",
+    "store_01.store_take":d.letter==="box"?"取回原封便笺":"按户签投笺","linked_01.pick_place":d.letter==="hand"?"退还邻人":d.letter==="box"?"取回便笺":"接过便笺",
     "iron.open_close":d.pinned?"拔出底销":"锁回底销","iron.push_pull":"推门后退","net.store_take":"收回网兜球","net.push_pull":"拉紧或松网",
     "angle.practice":"夹角两弹","angle.read_evidence":"读墙面碰点","crate.push_pull":"沿净段推箱",
     "crate.pick_place":d.heldBox?"放下空箱":"抬起空箱","crate.store_take":d.hard.place==="crate"?"取硬球":"归还硬球",
@@ -49,13 +50,19 @@ export function choices(d:State,t:Target):Choice[] {
   for(const v of t.verbs){
     const more=(sub:string,text:string)=>add(v,sub,text);
     if(v==="inspect"){add(v,"","查看"+t.title);continue;}
-    if(v==="traverse"){add(v,"",t.exit?"前往"+names[t.exit as Scene]:key==="airlock"?"穿过开启的门":"进出硬场");continue;}
+    if(v==="traverse"){
+      add(v,"",t.exit?"前往"+names[t.exit as Scene]:key==="airlock"?
+        d.area!=="lock"?"进入两门之间":d.air==="inner"?"走进缓滚区":"回到街边":
+        d.area==="hard"?"回到街边":"进入硬球场");
+      if(d.scene==="W001")more("solo","独自出门，留菠萝在家");
+      continue;
+    }
     if(v==="tether"){add(v,"",tag(d));continue;}
     if(v==="sit_rest"&&d.sit===t.id){add(v,"","起身");}
     else if(v==="open_close"&&key==="airlock") {
       const label=airName(d);
       more(label==="内"?"inner":"outer",(open(d,key)?"合上":"打开")+label+"扇");
-      if(d.area==="lock"&&d.air==="closed")more("outer","打开外扇");
+      if(d.area==="lock"&&d.air==="closed")more(label==="内"?"outer":"inner",label==="内"?"打开外扇":"打开内扇");
     }else if(v==="store_take"&&key==="closet"){
       more("water",d.hasBottle?"放回饮水瓶":"带上饮水瓶");
       more("food",d.hasBag?"归还粮袋":"带上日常犬粮");
@@ -104,15 +111,105 @@ export function choices(d:State,t:Target):Choice[] {
     if(v==="pick_place"&&key==="mat")more("dry",d.matDry?"铺回门垫":"提角晾干");
     if(v==="pick_place"&&key==="chalk"&&d.chalk)more("mark","落一笔");
     if(v==="observe"&&key==="optics_02")more("other","从另一侧看鱼眼");
-    if(v==="traverse"&&d.scene==="W001")more("solo","独自出门，留菠萝在家");
   }
-  const primary=t.verbs.includes("traverse")&&(!t.verbs.includes("open_close")||open(d,key))?"traverse":
-    t.verbs.includes("open_close")?"open_close":key==="hook"?"store_take":t.verbs.find(v=>v!=="inspect");
-  const rank=(v:string)=>v===primary?0:v==="inspect"?2:1;
-  return items.sort((a,b)=>rank(a.verb)-rank(b.verb));
+  // Only change order. Every secondary variant, including turning back in
+  // the lock and returning borrowed gear, remains an explicit action.
+  const first=(verb:string,sub?:string)=>items.find(c=>c.verb===verb&&(sub===undefined||c.sub===sub));
+  const preferred=()=>{
+    const shut=first("open_close");
+    if(t.verbs.includes("traverse")){
+      if(shut&&!open(d,key))return shut;
+      if(shut&&key!=="airlock"&&d.last===t.actionIds[t.verbs.indexOf("traverse")])return shut;
+      if(key==="airlock"&&(d.area==="lock"?(d.owner.y<1)===(d.air==="outer"):
+        d.last.endsWith(".airlock.traverse")))return shut;
+      return first("traverse","");
+    }
+    switch(key){
+      case "closet":
+        if(!d.closet)return shut;
+        if(d.coat==="hand"||d.umbrella==="hand")return first("equip",d.coat==="hand"?"coat":"umbrella");
+        return !d.hasBottle?first("store_take","water"):!d.hasBag?first("store_take","food"):shut;
+      case "store_01":return d.mail&&d.letter==="hand"?first("store_take"):shut;
+      case "crate":return d.heldBox?first("pick_place"):
+        d.crate&&["crate","carried"].includes(d.hard.place)&&!d.last.endsWith(".crate.store_take")?first("store_take"):shut;
+      case "hook":return first("store_take");
+      case "shelf":return first(d.book&&!d.last.endsWith(".read_evidence")?"read_evidence":"store_take");
+      case "window":return d.window&&!d.view?first("observe"):shut;
+      case "P36":return d.rest==="P36"?first("sit_rest"):d.lid&&!d.pad?first("care"):shut;
+      case "bowl":
+        if(d.spilled&&!d.towelHung&&d.towel<4)return first("water_use","mop");
+        if(d.water&&d.thirst>.03&&!d.sleep)return first("care","drink");
+        if(d.food&&!d.sleep)return first("care","eat");
+        if(d.hasBottle&&d.thirst>.03&&!d.water)return first("water_use",d.bottle?"one":"fill");
+        if(d.hasBag&&d.bag&&!d.food)return first("care","add");
+        if(d.hasBottle&&d.water<4)return first("water_use",d.bottle?"one":"fill");
+        return first("inspect");
+      case "mat":return d.matDry?first("pick_place","dry"):d.paws?first("care"):first("pick_place","");
+      case "focus":
+        if(d.scene==="W005")return first("ecology",d.familiar?"invite":"approach");
+        if(d.scene==="W004")return first("push_pull",d.cart<23.6?"right":"left");
+        break;
+      case "movable_02":return first("push_pull",d.slide>0?"left":"right");
+      case "rest":return first(d.homeAlone?"sit_rest":"care");
+      case "chalk":return first("pick_place","");
+      case "angle":if(d.impacts&&d.hard.place!=="carried")return first("read_evidence");break;
+      case "net":return first(d.netPulled?"store_take":"push_pull");
+      case "iron":return d.pinned||d.push||swing(d)||d.hard.place==="carried"?shut:first("push_pull");
+    }
+    return shut??items.find(c=>c.verb!=="inspect");
+  };
+  const primary=preferred();
+  const rank=(c:Choice)=>c===primary?0:c.verb==="inspect"?2:1;
+  return items.sort((a,b)=>rank(a)-rank(b));
 }
 
-function inspect(d:State,t:Target) {
+export type Shortcut={text:string;go?:string;key?:string;take?:string};
+// Only offer a next step. It still has to walk up, use the matching target's
+// own action and pass all of its conditions at contact. No inventory grants.
+export function shortcut(d:State,t:Target):Shortcut|undefined {
+  const go=(go:string,text:string)=>({go,text});
+  const hook=()=>go(d.drip?"P39":"OBJ7.W001.hook","去取牵绳");
+  const clip=()=>({key:"KeyF",text:d.leash==="clipped"?"解下牵绳":"扣好牵绳"});
+  const k=t.key,complete=d.last.endsWith("."+k+".traverse");
+  if(k==="bowl"&&!d.hasBag&&!d.hasBottle&&!d.food&&!d.water&&!d.spilled)return go("OBJ7.W001.closet","去取水和粮");
+  if(k==="closet"&&d.hasBottle&&d.hasBag&&!d.closet)return go("OBJ7.W001.bowl","去双碗边");
+  if(k==="hook"&&d.drip)return go("P39","去三钩长架");
+  if(k==="hook"||k==="P39"||k==="hook_item"&&d.leash!=="clipped"){
+    if(d.leash==="waist"&&!d.sleep)return clip();
+    if(d.leash==="clipped")return go("OBJ7.W001.front","去门厅入口");
+  }
+  if(k==="P22"&&d.sleep)return {key:"KeyQ",text:"轻唤菠萝"};
+  if(t.exit&&!complete&&!d.homeAlone&&!d.waiting&&d.leash!=="clipped"){
+    if(d.leash==="hook"&&d.scene==="W001")return hook();
+    if(d.leash==="waist")return clip();
+  }
+  if(d.scene==="W002"){
+    if(k==="focus"&&d.greeted&&d.letter==="neighbor")return {take:"SLOT7.W002.linked_01",text:"接过便笺"};
+    if(k==="linked_01"&&d.letter==="neighbor"&&!d.greeted)return go("SLOT7.W002.focus","先向邻人问好");
+    if((k==="linked_01"||k==="focus")&&d.letter==="hand")return go("OBJ7.W002.store_01","去铜信箱");
+  }
+  if(d.scene==="W005"){
+    if(k==="focus"&&d.chase===-1)return go("OBJ7.W005.contest_03","跟去草边");
+    if(k==="contest_03"){
+      if(!d.familiar&&d.retreatUntil<=d.clock)return go("SLOT7.W005.focus","去认识街猫");
+      if(d.leash==="clipped")return clip();
+    }
+  }
+  if(d.scene!=="S6-001")return;
+  const rest=()=>go("OBJ7.S6-001.rest",d.waiting?"去接菠萝":"去等候凳");
+  if(t.exit&&d.waiting)return rest();
+  if(k==="door"&&!d.waiting&&!d.homeAlone&&!d.streetGate)return rest();
+  if(k==="rest"&&d.leash==="clipped")return clip();
+  if(k==="foamRack"&&d.foam.place==="carried"&&d.last==="P.foamRack.store_take")
+    return go("OBJ7.S6-001.airlock","去缓滚双门");
+  if(k==="airlock"&&d.area==="soft"&&d.air==="closed"&&d.foam.place==="carried"&&
+    d.last.endsWith(".airlock.open_close"))return {take:"SLOT7.S6-001.foam",text:"放下软球"};
+  if(k==="airlock"&&!d.homeAlone&&!d.waiting&&d.leash!=="clipped"&&d.foam.place!=="ground")return clip();
+  if(k==="soft"&&d.leash==="clipped")return clip();
+  if(k==="crate"&&d.streetGate)return go("OBJ7.S6-001.door","先关街侧院门");
+}
+
+export function inspect(d:State,t:Target) {
   const k=t.key;
   if(t.verbs.includes("open_close")&&!["window","iron","airlock","crate","store_01","closet"].includes(k))return open(d,k)?"门扇开足，门槛畅通":"门闩已落下";
   if(k==="focus"){
@@ -121,10 +218,11 @@ function inspect(d:State,t:Target) {
     return d.familiar?"街猫竖起尾巴，留意草边":"它还在观察你";
   }
   const list:Record<string,string>={
+    P22:d.sleep?"菠萝睡着了":d.leash==="clipped"?"牵绳已扣好":d.rest?"菠萝正在休息":"菠萝在你身边",
     mat:(d.matDry?"提角 · ":"")+(d.mat?"细面":"粗面")+"，可见湿度 "+Math.round(d.matWet[d.mat])+"%",
     hook:d.leash==="hook"&&!d.drip?"杏皮绳还挂着":"黄铜钩尖露出来了",
     hook_item:d.leash==="clipped"?"扣在 橙圈颌后环":d.leash==="hook"?"收在挂钩":"空扣别在腰侧",
-    closet:d.closet?"柜内可见"+(d.umbrella==="closet"?"伞 ":"")+(d.coat==="closet"?"雨披":""):"柜门合着",
+    closet:d.closet?"随身带着"+(d.hasBottle?"水瓶 ":"")+(d.hasBag?"粮袋":"")+(!d.hasBottle&&!d.hasBag?"空背包":""):"柜门合着",
     shelf:d.book||d.displayBook?"少了一本散步簿":"书签露在第 "+(d.page+1)+" 页",
     window:["玻璃合缝","半开，风正好","推到轨道尽头"][d.window],sofa:d.sit===t.id?"靠垫压低":"苔绿两人座",
     nest:d.rest==="nest"?"下颌正搭着窝沿":d.nestTurn?"缝线朝窗":"低沿朝走道",
@@ -164,6 +262,7 @@ function transfer(d:State,t:Target,solo:boolean){
   const old=d.scene;
   d.scene=t.exit as Scene;
   if(back&&t.key==="side") Object.assign(d.owner,{x:1.07,y:3,dir:2});
+  else if(back&&t.key==="front")Object.assign(d.owner,{x:2.39,y:1.74,dir:0});
   else Object.assign(d.owner,{x,y:y<0?y:y+(t.key==="door_03"&&back?-.62:.61),dir:0});
   if(!d.homeAlone){
     Object.assign(d.dog,{x:d.owner.x+.67,y:d.owner.y,dir:0});
@@ -221,7 +320,9 @@ function house(d:State,t:Target,v:string,sub:string){
     case "hook":case "P39":return hook(d);
     case "mat":
       if(v==="care"){
-        ensure(!d.matDry&&d.paws>0&&d.towel<4&&!d.towelHung,"要有湿爪、干巾角和铺好的门垫");
+        ensure(!d.matDry,"请先铺平门垫");
+        ensure(d.paws>0,"四只爪子都干了");
+        ensure(!d.towelHung&&d.towel<4,"请从沥架收回干巾");
         ensure(distance(d.dog,t)<1&&sameDog(d),"请菠萝站到门垫上");
         d.towel++;d.paws--;d.matWet[d.mat]=Math.min(100,d.matWet[d.mat]+20);
         return "擦净一爪，巾上已湿 "+d.towel+" 角";
@@ -295,7 +396,8 @@ function house(d:State,t:Target,v:string,sub:string){
       if(sub==="add"){ensure(d.hasBag&&d.bag&&d.food<4,"先取粮袋，确认粮腔有空位");d.bag--;d.food++;return "粮腔添一份";}
       ensure(sameDog(d)&&distance(d.dog,t)<1&&!d.sleep,"先让菠萝走到碗边");
       if(sub==="drink"){
-        ensure(d.water>0&&d.thirst>.03,"碗空了，或它现在不渴");
+        ensure(d.water>0,"先往左碗添水");
+        ensure(d.thirst>.03,"菠萝现在不渴");
         d.water--;d.consumed++;d.thirst=Math.max(0,d.thirst-.12);
         return "它喝掉一份，粮腔没动";
       }
@@ -417,6 +519,7 @@ export function transact(state:State,t:Target,c:Choice){
       return t.title+" · "+result;
     }
     if(v==="traverse"&&t.exit)return transfer(d,t,sub==="solo");
+    if(t.key==="hook")ensure(!d.drip,"牵绳挂位已换到三钩长架");
     if(v==="tether")return d.leash==="hook"&&["hook","hook_item"].includes(t.key)?hook(d):leash(d);
     if(v==="sit_rest")return rest(d,t,sub);
     if(t.key==="P22"){
@@ -440,4 +543,20 @@ export function transact(state:State,t:Target,c:Choice){
   d.last=t.actionIds[t.verbs.indexOf(v)]??t.id+"."+v;
   d.serial++;
   return {d,message};
+}
+
+// Preview the same transaction used by the contact step, against a throwaway
+// draft. Only account for approaches that the simulation actually performs.
+export function blocked(d:State,t:Target,c:Choice) {
+  if(c.verb==="inspect")return "";
+  const dogWalk=c.verb==="care"&&(["mat","soft","rest"].includes(t.key)||t.key==="bowl"&&c.sub!=="add")
+    ||c.verb==="sit_rest"&&["P36","nest","P42"].includes(t.key);
+  let state=d;
+  if(dogWalk&&sameDog(d)&&!d.sleep)state={...d,dog:{...d.dog,x:t.at.x,y:t.at.y}};
+  if(c.verb==="traverse"&&d.leash==="clipped")state={...d,dog:{...d.dog,x:d.owner.x,y:d.owner.y}};
+  if(c.verb==="observe"&&t.key==="optics_02"){
+    state={...d,owner:{...d.owner,x:t.x+(c.sub==="other"?.86:-.86),y:t.y-1.27}};
+  }
+  try { transact(state,t,c);return ""; }
+  catch(error){if(error instanceof RangeError)return error.message;throw error;}
 }

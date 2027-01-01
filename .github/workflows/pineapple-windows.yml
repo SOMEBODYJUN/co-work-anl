@@ -7,6 +7,7 @@ on:
       - 'integrations/pineapple/**'
       - 'integrations/pineapple-world/**'
       - 'integrations/pineapple-neighborhood/**'
+      - 'scripts/pineapple-art-merge.py'
       - 'integrations/patches/neighborhood.patch'
       - 'integrations/Pineapple-World-NOTICES.txt'
       - 'integrations/Maodie-LICENSE.txt'
@@ -129,7 +130,7 @@ jobs:
           $packages = @(Get-ChildItem -LiteralPath $bundle -File -Filter '*-setup.exe')
           if ($packages.Count -ne 1) { throw "Expected one installer, got $($packages.Count)" }
           $setup = $packages[0]
-          if ($setup.VersionInfo.ProductName -ne '菠萝之王' -or $setup.VersionInfo.ProductVersion -ne '0.3.0') {
+          if ($setup.VersionInfo.ProductName -ne '菠萝之王' -or $setup.VersionInfo.ProductVersion -ne '0.4.0') {
             throw 'Unexpected installer product or version'
           }
           New-Item -ItemType Directory .state/package | Out-Null
@@ -295,7 +296,7 @@ jobs:
             if (@(Get-Process -Name maodie-desktop-pet).Count -ne 1) {
               throw 'Update from the active world created duplicate app instances'
             }
-            Write-Host 'Verified save and clean exit from an active world during 0.3.0 reinstall.'
+            Write-Host 'Verified save and clean exit from an active world during 0.4.0 reinstall.'
             $saved = [IO.File]::ReadAllText((Join-Path $config 'maodie.settings.json')) | ConvertFrom-Json
             if ($saved.settings.chat.providerConfig.baseUrl -cne 'https://example.invalid/v1' -or
                 $saved.settings.chat.providerConfig.model -cne 'pineapple-ci' -or
@@ -331,7 +332,7 @@ jobs:
           } finally {
             foreach ($entry in $created) { Remove-ItemProperty @entry }
           }
-      - name: Upgrade 菠萝之王 0.1.2 through 0.2.0, then reinstall 0.3.0
+      - name: Upgrade 菠萝之王 0.1.2 through 0.2.0, then reinstall 0.4.0
         env:
           LAUNCHER: ${{ steps.smoke.outputs.launcher }}
           RETEST: ${{ steps.reuse.outputs.bundle }}
@@ -347,8 +348,8 @@ jobs:
           # Dormant saves should survive even if newer data fields are unfamiliar.
           $world = Join-Path $config 'world.json'
           $beforeHash = (Get-FileHash -LiteralPath $world -Algorithm SHA256).Hash
-          foreach ($from in @('0.1.2', '0.1.3', '0.1.4', '0.1.5', '0.2.0', '0.3.0')) {
-            if ($from -ne '0.3.0') {
+          foreach ($from in @('0.1.2', '0.1.3', '0.1.4', '0.1.5', '0.2.0', '0.3.0', '0.4.0')) {
+            if ($from -ne '0.4.0') {
               $pet = Get-Process -Name maodie-desktop-pet
               $exe = $pet.Path
               if (-not $pet.CloseMainWindow() -or -not $pet.WaitForExit(15000)) { throw 'Test app did not exit' }
@@ -377,7 +378,7 @@ jobs:
             & $env:LAUNCHER --no-pause
             if ($LASTEXITCODE) { throw "Update from $from failed: $LASTEXITCODE" }
             $saved = Get-Content -Raw -LiteralPath (Join-Path $config 'maodie.settings.json') | ConvertFrom-Json
-            if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '0.3.0' -or
+            if ((Get-ItemProperty -LiteralPath $key).DisplayVersion -ne '0.4.0' -or
                 (Get-FileHash -LiteralPath $world -Algorithm SHA256).Hash -ne $beforeHash -or
                 [IO.File]::ReadAllText((Join-Path $config '验收样本\history.txt')) -cne '菠萝，早安！' -or
                 $saved.settings.chat.providerConfig.baseUrl -cne 'https://example.invalid/v1' -or
@@ -386,7 +387,7 @@ jobs:
                 $saved.settings.interaction.hissProbability -ne 1) {
               throw "Version or saved configuration check failed after updating from $from"
             }
-            Write-Host "Verified 菠萝之王 $from -> 0.3.0 with saved world, pixel appearance, settings and nested configuration."
+            Write-Host "Verified 菠萝之王 $from -> 0.4.0 with saved world, pixel appearance, settings and nested configuration."
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
