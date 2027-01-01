@@ -1,0 +1,1681 @@
+{
+  "version": 7,
+  "status": "design-only",
+  "guide": "production-scenes-7.md",
+  "units": "局部米，z或h为支撑面上方，T为60Hz有效逻辑拍。旧坐标仅作接入参照，细部均待灰盒。",
+  "scenes": [
+    {
+      "id": "W001",
+      "label": "小屋",
+      "source": [
+        "world-100-atlas.md W001",
+        "world-100-links.md W001",
+        "city-atlas.md V01 S001 S002",
+        "art-animation.md 扣绳",
+        "gear-and-growth.md P05 P10 P22 P26 P33",
+        "life-systems.md 小屋"
+      ],
+      "designLevel": "阶段1·局部制作详案，未灰盒验证",
+      "layout": {
+        "reference": "虚构户型。门内地面为零，左下角为(0,0)，x沿门墙向右，y朝山窗。与W002、W004只接门槛，未定楼栋绝对位置。",
+        "footprint": "8×6.4，顶2.8。前1.8深作换装带，中部会合，窗下留1.6回转。后门外廊与正门住户梯有独立坡面。",
+        "portals": "前门x=2→W002，后侧门(0,3)→W004，归家犬支门在侧门旁独接门内脚垫，不穿信箱柜台。两路可各自折回。",
+        "clearance": "两门净1.2×2.2，通道宽1.4，柜前0.9开扇圈不算通道；重摆后验水碗↔窝↔脚垫的犬体扫幅、门到沙发与取绳站位。"
+      },
+      "fixedObjects": [
+        {
+          "id": "OBJ7.W001.front",
+          "label": "住户门",
+          "archetype": "IA7-01",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "open_close",
+            "traverse"
+          ],
+          "placement": "2,0 外开",
+          "availability": "住户、受邀者",
+          "ownership": "房屋",
+          "localRule": "绳绕门槛时停扇，夜归走静音侧",
+          "interactionCue": "推门去信箱",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.side",
+          "label": "后廊门组",
+          "archetype": "IA7-01",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "open_close",
+            "traverse"
+          ],
+          "placement": "0,3 侧开",
+          "availability": "外廊通行",
+          "ownership": "房屋",
+          "localRule": "归家支门独立感应已约回窝犬，出门同行仍须牵",
+          "interactionCue": "下拱廊",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.mat",
+          "label": "擦脚毯",
+          "archetype": "IA7-05",
+          "components": [
+            {
+              "archetype": "IA7-03",
+              "capabilities": [
+                "inspect",
+                "pick_place"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "care",
+            "pick_place"
+          ],
+          "placement": "1.5,1.4",
+          "availability": "爪已落稳",
+          "ownership": "自家",
+          "localRule": "湿毯能提起晾，须留会合落点",
+          "interactionCue": "铺巾擦脚",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.hook",
+          "label": "常用绳钩",
+          "archetype": "IA7-06",
+          "components": [
+            {
+              "archetype": "IA7-02",
+              "capabilities": [
+                "inspect",
+                "store_take"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "tether",
+            "store_take"
+          ],
+          "placement": "3.1,0.2 高1.1",
+          "availability": "绳实在钩或随身",
+          "ownership": "自家",
+          "localRule": "P26离钩露凹痕，不能远取",
+          "interactionCue": "取绳·右手",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.closet",
+          "label": "雨具墙柜",
+          "archetype": "IA7-02",
+          "components": [
+            {
+              "archetype": "IA7-01",
+              "capabilities": [
+                "inspect",
+                "open_close"
+              ]
+            },
+            {
+              "archetype": "IA7-31",
+              "capabilities": [
+                "inspect",
+                "equip"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "store_take",
+            "open_close",
+            "equip"
+          ],
+          "placement": "5,0.3 高1.9",
+          "availability": "前方空",
+          "ownership": "自家",
+          "localRule": "P05与P10各看实位，展开伞先合再取绳",
+          "interactionCue": "开柜试雨披",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.shelf",
+          "label": "书架与散步簿",
+          "archetype": "IA7-02",
+          "components": [
+            {
+              "archetype": "IA7-30",
+              "capabilities": [
+                "inspect",
+                "read_evidence"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "store_take",
+            "read_evidence"
+          ],
+          "placement": "7.7,3",
+          "availability": "有书页",
+          "ownership": "自家",
+          "localRule": "记最后打开的一页，夹进已有窗景",
+          "interactionCue": "翻昨天的岔口",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.window",
+          "label": "推窗和窗台",
+          "archetype": "IA7-07",
+          "components": [
+            {
+              "archetype": "IA7-01",
+              "capabilities": [
+                "inspect",
+                "open_close"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "observe",
+            "open_close"
+          ],
+          "placement": "4,6.4 台高0.9",
+          "availability": "近窗",
+          "ownership": "自家",
+          "localRule": "推窗改变纱帘与照面，夜光只在视线穿楼缝时可描",
+          "interactionCue": "推窗试风",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.sofa",
+          "label": "布沙发",
+          "archetype": "IA7-04",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "sit_rest",
+            "push_pull"
+          ],
+          "placement": "6.2,4.9 面朝门",
+          "availability": "空座，可侧移",
+          "ownership": "自家",
+          "localRule": "有坐者不挪，共眠需本人另选",
+          "interactionCue": "坐下看灯",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.nest",
+          "label": "常设睡窝",
+          "archetype": "IA7-04",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "sit_rest",
+            "push_pull"
+          ],
+          "placement": "1.2,5.4",
+          "availability": "无人犬占用才搬",
+          "ownership": "自家",
+          "localRule": "旧摆向影响选窝，普通窝留家",
+          "interactionCue": "转向窗边",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.bowl",
+          "label": "P33白釉双碗",
+          "archetype": "IA7-05",
+          "components": [
+            {
+              "archetype": "IA7-10",
+              "capabilities": [
+                "inspect",
+                "water_use"
+              ]
+            },
+            {
+              "archetype": "IA7-03",
+              "capabilities": [
+                "inspect",
+                "pick_place"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "care",
+            "water_use",
+            "pick_place"
+          ],
+          "placement": "2.9,5.6",
+          "availability": "未俯饮才动",
+          "ownership": "自家",
+          "localRule": "留水与粮各算，近沿挡下颌",
+          "interactionCue": "添水或换托",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.light",
+          "label": "窝灯",
+          "archetype": "IA7-14",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "operate"
+          ],
+          "placement": "0.4,5 高0.8",
+          "availability": "腕能触及",
+          "ownership": "自家",
+          "localRule": "旋暗只变照度，不令犬入睡",
+          "interactionCue": "调暗半圈",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.W001.pattern",
+          "label": "纱帘山纹",
+          "archetype": "IA7-32",
+          "components": [],
+          "capabilities": [],
+          "placement": "窗布上缘",
+          "availability": "随风摆",
+          "ownership": "自家",
+          "localRule": "不单独命中",
+          "interactionCue": "无",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        }
+      ],
+      "dynamicSlots": [
+        {
+          "id": "SLOT7.W001.hook_item",
+          "label": "绳实位",
+          "source": "初始P26或换存",
+          "capacity": 1,
+          "placement": "hook",
+          "rule": "同一绳只在钩、手、腰或已连接状态之一"
+        },
+        {
+          "id": "SLOT7.W001.entry",
+          "label": "湿物沥架",
+          "source": "主人实带P05、P10或巾",
+          "capacity": 2,
+          "placement": "4,0.6",
+          "rule": "沥痕跟随物件，下沿不可进入门扇"
+        }
+      ],
+      "actors": [
+        {
+          "role": "菠萝",
+          "source": "同一只家庭犬",
+          "trigger": "回屋湿爪或窝灯调低",
+          "behavior": "先在毯上停，愿意才递爪；困倦选未占窝，遇挡转水侧，离家不补生"
+        },
+        {
+          "role": "来客",
+          "source": "实际同意来访的邻人",
+          "trigger": "门开且有邀约",
+          "behavior": "让开脚垫，借坐空侧，离开腾座；访客关闭时无人代坐"
+        }
+      ],
+      "conditions": {
+        "weather": "雨披滴水影响毯湿和脚印，关窗挡斜雨",
+        "time": "半夜读簿不重置日期，明确共眠才结至下个合规06:00",
+        "rights": "借件按原归属，撤摆不复制",
+        "dog": "内侧可F解，外走牵，困了不强移",
+        "solo": "去W002留犬卧位与水路",
+        "carry": "撑伞、重物先挂或落稳再用双手",
+        "incident": "柜坏停扇，另一门和生活水源仍可到"
+      },
+      "interactions": [
+        {
+          "id": "ACT7.W001.leash",
+          "label": "和菠萝出门",
+          "targets": [
+            "OBJ7.W001.hook",
+            "OBJ7.W001.mat",
+            "OBJ7.W001.front",
+            "OBJ7.W001.side"
+          ],
+          "preconditions": "同层、主人有空手，犬愿意近身，绳不受力",
+          "input": "Q会合，近身F；手动可在T36微调后再F",
+          "alternatives": "换到没鞋的一侧；或取消、收伞独走",
+          "preparation": "左掌托环右指捏座，T12提绳；走近时停动作钟，四爪落稳再屈膝",
+          "contact": "T36压簧对P22，T42扣舌合，左手试拉",
+          "recovery": "T72收身才准同过门，回家F反向T30脱环、T54收绳、T66放行",
+          "transitions": "挂钩→双手→犬环连接→牵出",
+          "commit": "T12改保管，T42改连接，各一次",
+          "cancel": "合前合空扣送回，合后保留连接",
+          "failure": "绳绕鞋退同侧，Shift只收，F不排队",
+          "persistence": "存钩空、环归属、手势拍、绳折点，重开补原收势",
+          "feedback": "扣点一闪一声，手背让开橙圈，门把提示随收势出现"
+        },
+        {
+          "id": "ACT7.W001.rehome",
+          "label": "给卧位换朝向",
+          "targets": [
+            "OBJ7.W001.nest",
+            "OBJ7.W001.bowl",
+            "OBJ7.W001.window"
+          ],
+          "preconditions": "空窝，双手空且无饮水者挡路",
+          "input": "空格选窝，方向键转向，再空格落位",
+          "alternatives": "朝窗看光或侧对灯留水道",
+          "preparation": "从开口背面屈膝，手掌搭两侧缝",
+          "contact": "脚不交叉侧步，近脚扶低缘，底脚触地再松",
+          "recovery": "抽手退半步，犬自己试进退",
+          "transitions": "原位→预览→承托移动→新占位",
+          "commit": "四脚承重且通路复核才换占地",
+          "cancel": "承重前取消，途中退回原保留位",
+          "failure": "水路被堵时标出具体转角，仍可朝另一侧摆",
+          "persistence": "存原位预留、移动姿势与撤销前像，重登不叠窝",
+          "feedback": "窗光扫过垫面，布擦声，提示哪条路变窄"
+        },
+        {
+          "id": "ACT7.W001.night",
+          "label": "半盏灯和半页路",
+          "targets": [
+            "OBJ7.W001.light",
+            "OBJ7.W001.shelf",
+            "OBJ7.W001.sofa",
+            "OBJ7.W001.nest"
+          ],
+          "preconditions": "有空座；共眠另要犬实到已解，交接与追逐均结束",
+          "input": "空格转灯、取页、坐下，明确再选共眠",
+          "alternatives": "读完独自夜游，或等它回窝才睡",
+          "preparation": "拇指转轮，手掌压平页角，膝弯向座垫",
+          "contact": "坐骨压出凹痕，犬自选窝，翻页的手离纸才落书签",
+          "recovery": "读完推膝起立；共眠到点从原铺醒",
+          "transitions": "亮→半暗→就坐→留页或共眠",
+          "commit": "旋轮和页码各随接触记；共眠确认后结一次目标时刻",
+          "cancel": "退出共眠预览保留暗灯和页码",
+          "failure": "犬在路上给实际会合处，不替它到家",
+          "persistence": "存灯角、页号、两者实位、目标日期和结算回执",
+          "feedback": "纸响渐轻，远楼细光穿窗，预览日期与06:00"
+        }
+      ],
+      "assetTasks": {
+        "layers": "窗外楼缝、内墙、柜内、犬与绳、近门框",
+        "materials": "釉面水线、毛毯深湿区、雨披滴边",
+        "animationAnchors": "钩尖、双指、P22环、四爪、窝底脚、灯轴、坐骨",
+        "collision": "门弧与绳折线、抽屉、卧姿轮廓、手可达面",
+        "scripts": "家具占位回滚、双门会合、作息写入",
+        "tests": "两侧扣解前后一拍、卧位封路、00:01共眠"
+      },
+      "continuity": {
+        "continuousRun": "雨后在W004进侧门，铺巾擦爪，近身解绳。把空窝转到山窗下，发现水路太窄，沿墙退半步重摆。翻到昨日岔路页，灯转半暗，再会合扣绳去W002。",
+        "interrupt": "分别截取F合扣T41和T42，保存重开，再在移窝尚未落脚时切回桌面。",
+        "reload": "对照钩位、手、犬环、窝底和水路图。T41仍手持可退回，T42只有犬环接头，移动中原位仍为同一窝预留。"
+      },
+      "validation": {
+        "status": "design-only",
+        "observables": [
+          "T42只响一次且T72前不过门",
+          "堵路提示指出碗侧转角",
+          "重进昨日页未变"
+        ],
+        "tuning": [
+          "窄门并排行走余宽",
+          "家具回撤距离",
+          "半暗时页线对比"
+        ]
+      }
+    },
+    {
+      "id": "S6-001",
+      "label": "转角皮球院",
+      "source": [
+        "surface-world-6.json S6-001",
+        "world-events-6.json EV6-001 EV6-017",
+        "competitive-systems.md C02"
+      ],
+      "designLevel": "阶段1·局部制作详案，未灰盒验证",
+      "layout": {
+        "reference": "院西南外角为零，x沿街、y进深；旧到达端E13780 N13400 H9接外门。",
+        "footprint": "22×17。东侧6宽作双门缓滚院，西侧14宽硬地，间隔实体网和过渡带。外墙高3.2，球用半墙高0.85。",
+        "portals": "南沿街两端接S6-002、008，外巷向W004、005。车辆止外街。硬院门旁另有回球巷，犬院经前室原路返。",
+        "clearance": "街侧步道2.4，错开双扇各净1.3，回球巷1.5；摆门半径1.6外加0.8无人带，缓滚时锁销入底，门顶挡网不妨碍挑过半墙。"
+      },
+      "fixedObjects": [
+        {
+          "id": "OBJ7.S6-001.door",
+          "label": "街侧院门",
+          "archetype": "IA7-01",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "open_close",
+            "traverse"
+          ],
+          "placement": "3,0",
+          "availability": "场内能安全进出",
+          "ownership": "街坊",
+          "localRule": "硬练进入收球态才开，街道不封",
+          "interactionCue": "到背网侧",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.iron",
+          "label": "回摆铁门与底销",
+          "archetype": "IA7-12",
+          "components": [
+            {
+              "archetype": "IA7-01",
+              "capabilities": [
+                "inspect",
+                "open_close"
+              ]
+            },
+            {
+              "archetype": "IA7-28",
+              "capabilities": [
+                "inspect",
+                "hazard"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "push_pull",
+            "open_close",
+            "hazard"
+          ],
+          "placement": "9,11 轴在西",
+          "availability": "扫幅没人犬，硬场独用",
+          "ownership": "共用",
+          "localRule": "锁稳做夹角，拔销才可借球冲量转动，离手有阻尼",
+          "interactionCue": "锁住练墙或试回摆",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.angle",
+          "label": "两面夹角墙",
+          "archetype": "IA7-21",
+          "components": [
+            {
+              "archetype": "IA7-30",
+              "capabilities": [
+                "inspect",
+                "read_evidence"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "practice",
+            "read_evidence"
+          ],
+          "placement": "0,16 拐角",
+          "availability": "两墙干",
+          "ownership": "公用",
+          "localRule": "真碰点留印，湿面单墙另试",
+          "interactionCue": "斜脚送墙",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.arch",
+          "label": "半墙与小拱",
+          "archetype": "IA7-21",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "practice"
+          ],
+          "placement": "10,14",
+          "availability": "后方无人",
+          "ownership": "公用",
+          "localRule": "过顶或穿拱按球径判，碰沿有偏转",
+          "interactionCue": "瞄小拱下沿",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.net",
+          "label": "背网取球兜",
+          "archetype": "IA7-02",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "store_take",
+            "push_pull"
+          ],
+          "placement": "13.5,15",
+          "availability": "硬射已停",
+          "ownership": "街坊",
+          "localRule": "只取真实入兜球，拉网可把卡球滚向低边",
+          "interactionCue": "沿网摸球",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.crate",
+          "label": "带盖球箱",
+          "archetype": "IA7-02",
+          "components": [
+            {
+              "archetype": "IA7-01",
+              "capabilities": [
+                "inspect",
+                "open_close"
+              ]
+            },
+            {
+              "archetype": "IA7-03",
+              "capabilities": [
+                "inspect",
+                "pick_place"
+              ]
+            },
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "store_take",
+            "open_close",
+            "pick_place",
+            "push_pull"
+          ],
+          "placement": "5,2",
+          "availability": "队列空，盖前无脚",
+          "ownership": "街坊场内借",
+          "localRule": "满箱推，空箱可抬，不压门销和回球巷",
+          "interactionCue": "掀盖取球",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-001.airlock",
+          "label": "缓滚双门",
+          "archetype": "IA7-01",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "open_close",
+            "traverse"
+          ],
+          "placement": "18,0至18,2",
+          "availability": "另一扇闭实",
+          "ownership": "共用",
+          "localRule": "内院离开前牵好，绳跨缝停合",
+          "interactionCue": "进缓滚院",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.soft",
+          "label": "低弹软边",
+          "archetype": "IA7-21",
+          "components": [
+            {
+              "archetype": "IA7-05",
+              "capabilities": [
+                "inspect",
+                "care"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "practice",
+            "care"
+          ],
+          "placement": "21,10",
+          "availability": "双门闭，硬练停",
+          "ownership": "共用",
+          "localRule": "狗可看不追，手推低滚才入局",
+          "interactionCue": "蹲下送软球",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-001.rest",
+          "label": "隔离等候凳",
+          "archetype": "IA7-04",
+          "components": [
+            {
+              "archetype": "IA7-05",
+              "capabilities": [
+                "inspect",
+                "care"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "sit_rest",
+            "care"
+          ],
+          "placement": "15,4 护网外",
+          "availability": "封闭且有安置条件",
+          "ownership": "街坊",
+          "localRule": "等候区与射区不通，过道不拴犬",
+          "interactionCue": "坐下等场",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-001.chalk",
+          "label": "粉笔搁槽",
+          "archetype": "IA7-30",
+          "components": [
+            {
+              "archetype": "IA7-03",
+              "capabilities": [
+                "inspect",
+                "pick_place"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "read_evidence",
+            "pick_place"
+          ],
+          "placement": "2,12 高0.9",
+          "availability": "有笔且墙干",
+          "ownership": "场内借",
+          "localRule": "可移自己的落点记号，不改旧物理轨迹",
+          "interactionCue": "划上一脚",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-001.stripe",
+          "label": "旧砖腰线",
+          "archetype": "IA7-32",
+          "components": [],
+          "capabilities": [],
+          "placement": "西墙高1.4",
+          "availability": "常显",
+          "ownership": "街坊",
+          "localRule": "随墙遮挡",
+          "interactionCue": "无",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        }
+      ],
+      "dynamicSlots": [
+        {
+          "id": "SLOT7.S6-001.ball",
+          "label": "硬球",
+          "source": "球箱实存或自带",
+          "capacity": 1,
+          "placement": "硬院、背网或手脚侧",
+          "rule": "离网后原兜空"
+        },
+        {
+          "id": "SLOT7.S6-001.foam",
+          "label": "软球",
+          "source": "场借软球或自有玩具",
+          "capacity": 1,
+          "placement": "缓滚区",
+          "rule": "鼻尖或脚碰才转向，同一拍只解一次碰撞"
+        }
+      ],
+      "actors": [
+        {
+          "role": "街坊",
+          "source": "外街真实路人",
+          "trigger": "停到门旁准备穿行",
+          "behavior": "站安全边等门销锁实，经过后放行，不能穿场抢球"
+        },
+        {
+          "role": "菠萝",
+          "source": "家庭犬",
+          "trigger": "近身F解扣收势、软球经过",
+          "behavior": "看、截或趴下，Q或E停止互动，鼻尖不追硬球"
+        }
+      ],
+      "conditions": {
+        "weather": "雨后墙灰失印，湿砖减摩擦",
+        "time": "夜间轻滚，过街优先",
+        "rights": "借球须归同兜，场箱不可带出",
+        "dog": "硬练先安置，摆门更须犬离场",
+        "solo": "自己绕角接二弹或反手收软球",
+        "carry": "先放包再提空箱，私球照原编号",
+        "incident": "网破封硬射，能沿外巷离开"
+      },
+      "interactions": [
+        {
+          "id": "ACT7.S6-001.bank",
+          "label": "同一堵墙两次接球",
+          "targets": [
+            "OBJ7.S6-001.angle",
+            "OBJ7.S6-001.iron",
+            "OBJ7.S6-001.arch",
+            "OBJ7.S6-001.net"
+          ],
+          "preconditions": "硬练空场，犬已安置，铁门锁稳",
+          "input": "空格试球，WASD侧身，J地传、K蓄射松击、空格停",
+          "alternatives": "一弹前迎球或放过首弹绕柱等回球",
+          "preparation": "重心移到支撑腿，鞋内侧迎来球",
+          "contact": "支撑脚踩实，足弓推球，球先后撞两墙",
+          "recovery": "摆动腿落回，再由人跑到回路",
+          "transitions": "控球→离足→反弹→再触或入兜",
+          "commit": "足面真正接触才写初速，墙印随碰点写",
+          "cancel": "落脚前I假射，已离足只可追",
+          "failure": "蹭柱滚入背网则走巷取，不能脚下重发",
+          "persistence": "存球旋速、首撞面与门销，续拍不补踢",
+          "feedback": "墙灰斜印、两声间隔和鞋擦痕指明先后"
+        },
+        {
+          "id": "ACT7.S6-001.gate",
+          "label": "借门背打小拱",
+          "targets": [
+            "OBJ7.S6-001.iron",
+            "OBJ7.S6-001.arch",
+            "OBJ7.S6-001.chalk"
+          ],
+          "preconditions": "独占硬场，人犬已离摆区且通行关闭",
+          "input": "空格拔销，WASD选角，K松击",
+          "alternatives": "轻擦近轴慢回或送远端借快摆",
+          "preparation": "手提销后离扫幅，足尖对门背",
+          "contact": "球冲门背，轴转再摆回，门沿二碰才改向",
+          "recovery": "人落步看拱，摆停后插销再取球",
+          "transitions": "锁→自由摆→回摆→静止可锁",
+          "commit": "拔销离孔生效，接触拍按力臂更新角速度",
+          "cancel": "未拔完放回；拔后等停",
+          "failure": "行人来时禁下一脚，缓停入销再放行",
+          "persistence": "存轴角、角速、销和球位置，过门结果按穿越面去重",
+          "feedback": "门轴吱声，拱沿粉印，显示最近擦点"
+        },
+        {
+          "id": "ACT7.S6-001.roll",
+          "label": "把球交给它决定",
+          "targets": [
+            "OBJ7.S6-001.soft",
+            "OBJ7.S6-001.airlock",
+            "OBJ7.S6-001.crate"
+          ],
+          "preconditions": "双门合，铁门锁，硬练停，犬愿意且F解完T66",
+          "input": "空格取软球，方向选贴边或中路，空格低推",
+          "alternatives": "借软边弹向犬身侧，或停慢球自己绕半步",
+          "preparation": "主人屈膝，腕压低，犬前爪自己择向",
+          "contact": "掌根送球离指，鼻尖实碰才偏转",
+          "recovery": "手收膝旁，退开让它回头，Q或E收局",
+          "transitions": "准备→滚球→自选接触或略过→停球",
+          "commit": "离指球权归场，接触才留偏好样本",
+          "cancel": "出手前收回，出手后等停",
+          "failure": "犬趴下就停，主人自己捡回，F牵妥再开门",
+          "persistence": "存犬意图与距离、球速、门闩，读档不强衔球",
+          "feedback": "低滚沙响、鼻尖压球、仅显示继续或休息"
+        }
+      ],
+      "assetTasks": {
+        "layers": "街景、墙灰、栏后行人、球与鞋、前网",
+        "materials": "斑砖粉灰、铁锈轴、绒面软球",
+        "animationAnchors": "鞋弓、门轴、销槽、掌根、犬鼻、网兜最低点",
+        "collision": "连续扫球径与转门边缘、双网分区、门缝绳路",
+        "scripts": "互斥时段、路人放行、偏好去重",
+        "tests": "湿转干、二碰同拍、犬不追、借球卡网"
+      },
+      "continuity": {
+        "continuousRun": "从W004牵入，先安置，锁门练一次二弹。等行人通过，取回卡网球，清场试摆门。插销归球，带犬进双门，F解后轻滚。它若只看就自己捡，再扣回走W005。",
+        "interrupt": "在球离鞋将撞门和球刚碰犬鼻各存一次，前者失焦，后者重开。",
+        "reload": "核前后球号、角速、闩位、爪印和接触流水。原按键松开不会补射或二次记鼻碰。"
+      },
+      "validation": {
+        "status": "design-only",
+        "observables": [
+          "硬场与缓滚不能同开",
+          "软球落停犬可完全不追",
+          "行人始终有外围通路"
+        ],
+        "tuning": [
+          "回摆阻尼和拱宽",
+          "低速球可读性",
+          "犬回转半径"
+        ]
+      }
+    },
+    {
+      "id": "S6-018",
+      "label": "双层过河桥",
+      "source": [
+        "surface-world-6.json E6-0371 E6-0372",
+        "continuous-surface-6.md 主河剖面",
+        "surface-atlas-6.md S6-018"
+      ],
+      "designLevel": "阶段1·局部制作详案，未灰盒验证",
+      "layout": {
+        "reference": "从北端E18400 N13200 H10起，s向南、x向东。s=200桥轴H13，s=500接S6-037 H10。以下高度H沿用旧水文，其余高相对行人面。",
+        "footprint": "500长，车道带宽8，侧向错开的行人层4与骑行带3分隔。北岸s=30至54留24长调片台，外悬扫幅仅在岸跨。主槽约s=100至300。",
+        "portals": "北沿堤背道去017、019，南下037；人走双坡，车走分隔带，船沿东西实水面回旋，桥上无直下船口。",
+        "clearance": "中孔候选s=176至224，中心梁底H11。过船按船宽加漂移扫过范围内最小构件高减实时水高、安全余量，再验吃水和墩距。人行净2.4高，停观凹台另宽1.8。"
+      },
+      "fixedObjects": [
+        {
+          "id": "OBJ7.S6-018.approach",
+          "label": "北坡分流沿",
+          "archetype": "IA7-11",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "traverse"
+          ],
+          "placement": "s=0至30",
+          "availability": "桥道通",
+          "ownership": "市政",
+          "localRule": "步车分隔，不从侧缘跳船",
+          "interactionCue": "沿坡上桥",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.crank_a",
+          "label": "近岸手轮",
+          "archetype": "IA7-14",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "operate",
+            "push_pull"
+          ],
+          "placement": "s=34 高1",
+          "availability": "获准且机构卸锁",
+          "ownership": "桥管共用",
+          "localRule": "带动奇列，风锁时只验位置",
+          "interactionCue": "错开第一列",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.crank_b",
+          "label": "外岸手轮",
+          "archetype": "IA7-14",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "operate",
+            "push_pull"
+          ],
+          "placement": "s=47 高1",
+          "availability": "获准且机构卸锁",
+          "ownership": "桥管共用",
+          "localRule": "只调偶列，不借轮开桥",
+          "interactionCue": "补齐暗带",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.vanes",
+          "label": "下挂遮风片列",
+          "archetype": "IA7-29",
+          "components": [
+            {
+              "archetype": "IA7-12",
+              "capabilities": [
+                "inspect",
+                "push_pull"
+              ]
+            },
+            {
+              "archetype": "IA7-28",
+              "capabilities": [
+                "inspect",
+                "hazard"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "build",
+            "push_pull",
+            "hazard"
+          ],
+          "placement": "s=30至54 外侧罩内",
+          "availability": "手轮间接，维护锁止",
+          "ownership": "许可段",
+          "localRule": "限角试±32°，全扫幅夹在岸跨外罩，不进通航和车行包络",
+          "interactionCue": "试排这一段",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.low",
+          "label": "低观察窗",
+          "archetype": "IA7-07",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "observe"
+          ],
+          "placement": "s=53 高0.55",
+          "availability": "停观带空",
+          "ownership": "公共",
+          "localRule": "低视点看犬侧反光，窗不掀",
+          "interactionCue": "蹲看亮缝",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.track",
+          "label": "验影骑行带",
+          "archetype": "IA7-11",
+          "components": [
+            {
+              "archetype": "IA7-21",
+              "capabilities": [
+                "inspect",
+                "practice"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "traverse",
+            "practice"
+          ],
+          "placement": "s=25至75",
+          "availability": "分隔畅通",
+          "ownership": "公共",
+          "localRule": "不追尾，不把犬带上骑行线",
+          "interactionCue": "试过一段光影",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.bay",
+          "label": "中孔旁观船台",
+          "archetype": "IA7-07",
+          "components": [
+            {
+              "archetype": "IA7-04",
+              "capabilities": [
+                "inspect",
+                "sit_rest"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "observe",
+            "sit_rest"
+          ],
+          "placement": "s=168",
+          "availability": "凹台有空",
+          "ownership": "公共",
+          "localRule": "可坐看船桅，不代掌舵",
+          "interactionCue": "等船影过梁",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-018.span",
+          "label": "中孔最低构件与桥墩",
+          "archetype": "IA7-28",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "hazard",
+            "traverse"
+          ],
+          "placement": "s=176至224",
+          "availability": "船在本水面",
+          "ownership": "市政",
+          "localRule": "水面沿孔通行，仅对实际船体判定",
+          "interactionCue": "看本船余高",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-018.scale",
+          "label": "涨水刻尺",
+          "archetype": "IA7-30",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "read_evidence"
+          ],
+          "placement": "s=174 墩侧",
+          "availability": "沿船道或凹台有视线",
+          "ownership": "市政",
+          "localRule": "记时刻与水高，旧读数不放行",
+          "interactionCue": "比上一道水印",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-018.tiles",
+          "label": "桥侧白石镶面",
+          "archetype": "IA7-32",
+          "components": [],
+          "capabilities": [],
+          "placement": "护栏外",
+          "availability": "常显",
+          "ownership": "市政",
+          "localRule": "贴梁不改梁底",
+          "interactionCue": "无",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        }
+      ],
+      "dynamicSlots": [
+        {
+          "id": "SLOT7.S6-018.vessel",
+          "label": "通孔船",
+          "source": "实际沿河船流或自驾VID",
+          "capacity": 1,
+          "placement": "中孔示例单向占用",
+          "rule": "只排本次通过，船去来不刷新"
+        },
+        {
+          "id": "SLOT7.S6-018.walker",
+          "label": "停观位",
+          "source": "沿堤步行者",
+          "capacity": 2,
+          "placement": "bay",
+          "rule": "满位退到坡上，不占骑行带"
+        }
+      ],
+      "actors": [
+        {
+          "role": "骑行者",
+          "source": "真实过桥交通",
+          "trigger": "经过连续阴影或亮暗交界",
+          "behavior": "短影时减速，转头看船只在停车侧"
+        },
+        {
+          "role": "菠萝",
+          "source": "同游犬",
+          "trigger": "沿低窗出现强反光",
+          "behavior": "眯眼偏向内侧，放慢牵行，玩家可主动换回避光角"
+        }
+      ],
+      "conditions": {
+        "weather": "强风限轮，涨潮变余高，雨后反光更强",
+        "time": "看太阳投影，夜晚只验桥灯",
+        "rights": "只保留批准列角，架体不可拖走",
+        "dog": "步行牵引，双手操作前安置或用单轮单手档",
+        "solo": "先调一轮再走去下一轮",
+        "carry": "长物不探过栏，船顶货也计高度",
+        "incident": "卡轮锁列，船侧待泊或折返，不锁死步道"
+      },
+      "interactions": [
+        {
+          "id": "ACT7.S6-018.shade",
+          "label": "把几截影子接起来",
+          "targets": [
+            "OBJ7.S6-018.crank_a",
+            "OBJ7.S6-018.crank_b",
+            "OBJ7.S6-018.vanes"
+          ],
+          "preconditions": "有权、风锁开、手轮够得到",
+          "input": "空格握轮，左右转，松键定档，空格放手",
+          "alternatives": "奇偶错开接阴影或留间隔看船",
+          "preparation": "双脚前后支住，掌心抵轮缘",
+          "contact": "手换握带轮转，拉杆推片到齿槽",
+          "recovery": "指尖离轮，锁舌落后沿步道验影",
+          "transitions": "锁止→接管→偏转→落齿",
+          "commit": "过齿保存本列实角，获准才续留",
+          "cancel": "未入槽回前齿，另一列不动",
+          "failure": "触机械止挡不再推进，退一齿解力",
+          "persistence": "存轮齿、当前角速与风锁，接回不跳整列",
+          "feedback": "轮缘刻点和咔声同步，阴影随角移动"
+        },
+        {
+          "id": "ACT7.S6-018.glare",
+          "label": "在犬眼高度找亮缝",
+          "targets": [
+            "OBJ7.S6-018.low",
+            "OBJ7.S6-018.track",
+            "OBJ7.S6-018.crank_b"
+          ],
+          "preconditions": "步道有空，牵犬可并肩",
+          "input": "WASD顺步带，空格贴窗，方向换高低",
+          "alternatives": "独自下蹲扫光或牵行看犬在哪一步偏头",
+          "preparation": "双膝屈，手扶窗下沿，绳在内侧",
+          "contact": "眼线降到低窗，看栏影逐格扫地，犬爪踩实才偏身",
+          "recovery": "扶膝起，沿步带回手轮",
+          "transitions": "经过→停看→留观测→复走",
+          "commit": "实际见到的亮缝才记时刻和角度",
+          "cancel": "中途起身保留已见段",
+          "failure": "反射太强退内侧，不强迫犬重走",
+          "persistence": "存观测视高、日照与脚步位置，不重抽犬反应",
+          "feedback": "光带、脚步变慢、亮暗纹样可替代闪动"
+        },
+        {
+          "id": "ACT7.S6-018.clear",
+          "label": "从水面决定是否过孔",
+          "targets": [
+            "OBJ7.S6-018.span",
+            "OBJ7.S6-018.scale",
+            "OBJ7.S6-018.bay"
+          ],
+          "preconditions": "实船在水侧有操纵权，先量船高宽与来流",
+          "input": "W/S推力、A/D舵，空格按船型停桨或收帆",
+          "alternatives": "提前收低或先回旋等降水",
+          "preparation": "主人握舵看刻尺，船首对孔",
+          "contact": "船随流进孔，桅尖和顶货沿扫幅比最低梁，舵只改真实航向",
+          "recovery": "船尾出孔方可重展开",
+          "transitions": "待行→对正→在孔→尾清",
+          "commit": "首入登记占用，尾出才清；过孔记录一次",
+          "cancel": "入前调头，入后保留惯性走授权退出线",
+          "failure": "余高不足在上游预警面改待泊，误入触保护引航",
+          "persistence": "存VID姿态、流速、吃水与孔占用，官船和自驾读同一水高",
+          "feedback": "刻尺映水、回声过梁，显示最矮部件和余量"
+        }
+      ],
+      "assetTasks": {
+        "layers": "水与船、墩梁、道路、下挂片、外罩及栏",
+        "materials": "浅石、哑片、低窗防眩纹",
+        "animationAnchors": "手轮轴与两手、拉杆、片轴、舵把、桅尖",
+        "collision": "轮片全角扫、栏底、最低连接件、船体连续碰撞",
+        "scripts": "日照投影、风锁、分道和动态过孔",
+        "tests": "水H0及H1.3，偏航顶货、绳过窗、卡第二区"
+      },
+      "continuity": {
+        "continuousRun": "从017进北坡，错开奇偶列，蹲在低窗看亮缝，沿步道到凹台看过船，走到037。另一次从真实泊位开同一标记船经过，核对岸跨角和桥心影，过不了就回湾。",
+        "interrupt": "第二轮刚越齿切桌面，水侧在船头入孔、尾部未出时重开。",
+        "reload": "同刻两视点水高一致。中央H0理论11、H1.3理论9.7均未扣余量，边跨更低件必须另算。核角、尾位和孔占用。"
+      },
+      "validation": {
+        "status": "design-only",
+        "observables": [
+          "全角遮片不进中孔",
+          "行人不站在车带",
+          "未尾清不能升桅"
+        ],
+        "tuning": [
+          "反光舒适度",
+          "分道坡变",
+          "最低点采样与安全余宽"
+        ]
+      }
+    },
+    {
+      "id": "S6-030",
+      "label": "矮帆竞技池",
+      "source": [
+        "surface-world-6.json S6-030",
+        "world-events-6.json EV6-060",
+        "continuous-surface-6.md 岸台与支水",
+        "world-scale-vehicles-4.md 船"
+      ],
+      "designLevel": "阶段1·局部制作详案，未灰盒验证",
+      "layout": {
+        "reference": "E21400 N15700 H25为堤路口，局部x顺池、y向水，池面为本地z=0，绝对水位未定。",
+        "footprint": "独立池180×88，内线低桁和外线敞水间以浮带分，南岸步道与检验湾连接。试水深2.2，浮桥随池面，岸边高差走活坡。",
+        "portals": "堤路接029、031，干沟支至073，车止外口。走借具台、浮桥、场艇，原泊上岸。无主河出水口。",
+        "clearance": "桁位x=88、内线宽14，试下缘2.5，软标在前20。外圈留宽22，检验湾深进12。净空取含犬舱、浪峰、倾侧和收桅全过程的最高包络。"
+      },
+      "fixedObjects": [
+        {
+          "id": "OBJ7.S6-030.rack",
+          "label": "场艇签架",
+          "archetype": "IA7-02",
+          "components": [
+            {
+              "archetype": "IA7-30",
+              "capabilities": [
+                "inspect",
+                "read_evidence"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "store_take",
+            "read_evidence"
+          ],
+          "placement": "8,-5",
+          "availability": "有船实泊",
+          "ownership": "池场",
+          "localRule": "船签与VID实绑，换船须复量",
+          "interactionCue": "取一枚在泊签",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.float",
+          "label": "活坡浮桥",
+          "archetype": "IA7-11",
+          "components": [
+            {
+              "archetype": "IA7-22",
+              "capabilities": [
+                "inspect",
+                "board"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "traverse",
+            "board"
+          ],
+          "placement": "22,0",
+          "availability": "稳泊且坡面可走",
+          "ownership": "场方",
+          "localRule": "牵行同侧下，离泊收坡",
+          "interactionCue": "沿坡上艇",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.line",
+          "label": "解缆座",
+          "archetype": "IA7-24",
+          "components": [],
+          "capabilities": [
+            "inspect",
+            "dock"
+          ],
+          "placement": "24,2",
+          "availability": "艇靠稳，船组齐",
+          "ownership": "场方",
+          "localRule": "卸力才松，归时验船尾",
+          "interactionCue": "松系缆",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.seat",
+          "label": "场艇固定犬座接口",
+          "archetype": "IA7-06",
+          "components": [
+            {
+              "archetype": "IA7-22",
+              "capabilities": [
+                "inspect",
+                "board"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "tether",
+            "board"
+          ],
+          "placement": "场艇VID右舷",
+          "availability": "仅合规自由航",
+          "ownership": "随艇",
+          "localRule": "新约束锁好再松旧，不容犬时留岸",
+          "interactionCue": "试扣看舱顶",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.mast",
+          "label": "快收桅座",
+          "archetype": "IA7-14",
+          "components": [
+            {
+              "archetype": "IA7-23",
+              "capabilities": [
+                "inspect",
+                "pilot"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "operate",
+            "pilot"
+          ],
+          "placement": "场艇VID中线",
+          "availability": "桅架扫区清",
+          "ownership": "随艇",
+          "localRule": "收起归锁才调帆，不能把BOAT06变到池里",
+          "interactionCue": "卸帆收桅",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.beam",
+          "label": "旧闸横桁",
+          "archetype": "IA7-28",
+          "components": [
+            {
+              "archetype": "IA7-11",
+              "capabilities": [
+                "inspect",
+                "traverse"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "hazard",
+            "traverse"
+          ],
+          "placement": "88,24",
+          "availability": "内线开放",
+          "ownership": "场方",
+          "localRule": "最低栓头也计，绝不联动航闸",
+          "interactionCue": "看桁底线",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.soft",
+          "label": "可调练习软标",
+          "archetype": "IA7-21",
+          "components": [
+            {
+              "archetype": "IA7-29",
+              "capabilities": [
+                "inspect",
+                "build"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "practice",
+            "build"
+          ],
+          "placement": "68,24",
+          "availability": "空场可调",
+          "ownership": "限练习",
+          "localRule": "按旧船高重摆，实际横桁不变",
+          "interactionCue": "对上次的高线",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.bay",
+          "label": "检验湾",
+          "archetype": "IA7-24",
+          "components": [
+            {
+              "archetype": "IA7-30",
+              "capabilities": [
+                "inspect",
+                "read_evidence"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "dock",
+            "read_evidence"
+          ],
+          "placement": "56,0",
+          "availability": "转入线清",
+          "ownership": "公共",
+          "localRule": "可静泊量船，不作起点重置",
+          "interactionCue": "靠湾量高度",
+          "implementationStatus": "design-only",
+          "provenance": "依本景旧卡或既有系统细化，落点与尺寸为7.0提案"
+        },
+        {
+          "id": "OBJ7.S6-030.shore",
+          "label": "岸上安置间",
+          "archetype": "IA7-05",
+          "components": [
+            {
+              "archetype": "IA7-04",
+              "capabilities": [
+                "inspect",
+                "sit_rest"
+              ]
+            }
+          ],
+          "capabilities": [
+            "inspect",
+            "care",
+            "sit_rest"
+          ],
+          "placement": "12,-9",
+          "availability": "围合有空",
+          "ownership": "场方",
+          "localRule": "竞速先安置，休息与参赛分开",
+          "interactionCue": "等岸风停",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        },
+        {
+          "id": "OBJ7.S6-030.band",
+          "label": "红线浮带",
+          "archetype": "IA7-32",
+          "components": [],
+          "capabilities": [],
+          "placement": "内弯外缘",
+          "availability": "水面可见",
+          "ownership": "场方",
+          "localRule": "压线按赛道检测，不给拾取",
+          "interactionCue": "无",
+          "implementationStatus": "design-only",
+          "provenance": "7.0新增局部提案"
+        }
+      ],
+      "dynamicSlots": [
+        {
+          "id": "SLOT7.S6-030.boat",
+          "label": "一艘场艇",
+          "source": "当班池艇VID",
+          "capacity": 1,
+          "placement": "line或实水位",
+          "rule": "座、桅均随该艇，换船改绑定"
+        },
+        {
+          "id": "SLOT7.S6-030.gauge",
+          "label": "船高样线",
+          "source": "实际过检船",
+          "capacity": 1,
+          "placement": "soft",
+          "rule": "只记量值与配置，不能覆盖别船"
+        }
+      ],
+      "actors": [
+        {
+          "role": "池务员",
+          "source": "泳池值守排班",
+          "trigger": "触标、失速或闭池",
+          "behavior": "先拦后来艇，沿侧湾接原艇，保留真实拖程"
+        },
+        {
+          "role": "菠萝",
+          "source": "同行犬",
+          "trigger": "自由航有适配舱",
+          "behavior": "固定坐卧，不探出舱口；嫌晃留岸"
+        }
+      ],
+      "conditions": {
+        "weather": "阵风改变收桅点，浪高封窄线",
+        "time": "光弱改外圈或停池",
+        "rights": "本场借约到原泊才归还",
+        "dog": "自由航核犬座，竞速在岸",
+        "solo": "单人快收，失速可叫场援",
+        "carry": "包低固，顶货计净空",
+        "incident": "软标触碰停练，退湾不穿浮带"
+      },
+      "interactions": [
+        {
+          "id": "ACT7.S6-030.embark",
+          "label": "从堤上换场艇",
+          "targets": [
+            "OBJ7.S6-030.rack",
+            "OBJ7.S6-030.float",
+            "OBJ7.S6-030.seat",
+            "OBJ7.S6-030.line"
+          ],
+          "preconditions": "已核借约、吃水、载重及空位",
+          "input": "空格验签、上艇，近身F办牵绳交接，空格解缆",
+          "alternatives": "单人取低座或自由航带犬换高舱艇",
+          "preparation": "扶栏踩坡，低手接舱扣",
+          "contact": "犬四爪在座垫，新扣承力再主动松旧；主人入座收坡",
+          "recovery": "确认船尾无绳挂再推离",
+          "transitions": "在泊→固定→解缆→漂行",
+          "commit": "换扣分两拍验，缆眼离桩才退泊占用的系缆状态",
+          "cancel": "松前原路上岸，松后重新靠",
+          "failure": "犬舱不适留岸，换艇重核",
+          "persistence": "存艇签、双扣、坡角与系缆物理占用，尾清腾泊",
+          "feedback": "扣窗翻白、坡板轻碰，显示当前最高点"
+        },
+        {
+          "id": "ACT7.S6-030.duck",
+          "label": "用余速穿过阴影",
+          "targets": [
+            "OBJ7.S6-030.mast",
+            "OBJ7.S6-030.beam",
+            "OBJ7.S6-030.soft",
+            "OBJ7.S6-030.bay"
+          ],
+          "preconditions": "船在前段，桅能收，外圈可退",
+          "input": "A/D舵，调帆档左右改角，空格收帆再选快收桅，出桁归锁后重立",
+          "alternatives": "早收贴红线，或宽面攒速晚收外切",
+          "preparation": "单手控舵，另手放索卸力",
+          "contact": "掌压扳把，桅尖绕轴落槽，艇靠余速过桁",
+          "recovery": "尾端最高点出影，手回索再接风",
+          "transitions": "张帆→卸风→落桅锁→滑过→重立",
+          "commit": "卡销到位才改可过判定，过桁看完整扫幅",
+          "cancel": "未入窄线可改外圈，已滑行不急停",
+          "failure": "软标触顶即停练，侧湾减速或接应",
+          "persistence": "保留桅角、惯量、余速、相对位置和成绩类别",
+          "feedback": "软标拍响，桅影与桁线分离，尾流由长变短"
+        },
+        {
+          "id": "ACT7.S6-030.calibrate",
+          "label": "给下一趟留一道线",
+          "targets": [
+            "OBJ7.S6-030.bay",
+            "OBJ7.S6-030.soft",
+            "OBJ7.S6-030.mast"
+          ],
+          "preconditions": "湾内稳泊，练习线净空",
+          "input": "空格量收起高度，上岸走至软标，方向调挡、空格卡紧",
+          "alternatives": "照本艇高度复试，或抬高只练换舷",
+          "preparation": "系稳船，用直尺抵湾边刻面",
+          "contact": "目齐顶点，岸侧双手托软杆入孔",
+          "recovery": "试晃后收手，退到线外",
+          "transitions": "空标→测值→练习档→开放",
+          "commit": "锁销穿孔才登记高度与样艇",
+          "cancel": "未锁撤回原孔",
+          "failure": "换船或浪变标出过时，不强行放行",
+          "persistence": "存孔号和艇配置，重开只恢复练习档",
+          "feedback": "尺面水珠、销响，标样与实际余高分行"
+        }
+      ],
+      "assetTasks": {
+        "layers": "岸坡、波面、艇内犬座、桁影与门前软标",
+        "materials": "湿木、压帆褶、软布带",
+        "animationAnchors": "坡铰、右舷扣、桅轴、扳把、主索与掌",
+        "collision": "横桁栓、整艇扫幅、外圈回转",
+        "scripts": "艇签和借还、风阻、空隙判定与练习分类",
+        "tests": "同艇空座和高舱、锁半程、浪高突增"
+      },
+      "continuity": {
+        "continuousRun": "从031步行借艇，试高舱固定，沿岸调帆。看到软标会触顶就转湾，量完改外圈。回原泊先换回牵绳才上岸，另次独行取低艇试内线。",
+        "interrupt": "在新扣闭旧环未松、桅下落半程、尾刚清桁三处重开。",
+        "reload": "核两次约束状态、同一艇签与顶点高度曲线，续拍仍漂移，尾清前无立桅许可。"
+      },
+      "validation": {
+        "status": "design-only",
+        "observables": [
+          "高舱不合格走外圈",
+          "触标留痕不记正式成绩",
+          "池门不改航闸"
+        ],
+        "tuning": [
+          "顺风刹距与软标提前量",
+          "倾角余量",
+          "场艇转弯半径"
+        ]
+      }
+    }
+  ]
+}
