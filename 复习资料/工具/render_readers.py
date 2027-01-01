@@ -45,7 +45,7 @@ def subpanel(row, review):
     return r'\par\noindent{\small\textbf{本题具体练习：} '+r'\quad '.join(labels)+r'}\par'+ '\n'
 
 
-def analysis(build,rows,reviews,chapters):
+def analysis_sources(build,rows,reviews,chapters):
     src=ROOT/'原题/数分'
     shutil.copytree(src,build,dirs_exist_ok=True)
     for chapter in chapters:
@@ -82,7 +82,13 @@ def analysis(build,rows,reviews,chapters):
     for n in range(1,27):
         if n not in chapters:main=main.replace(r'\input{chapters/ch'+f'{n:02d}'+'}', '')
     main=main.replace('个人精选标记版','逐题方法清洗版')
-    (build/'reader.tex').write_text(main)
+    entry=build/'reader.tex'
+    entry.write_text(main)
+    return entry
+
+
+def analysis(build,rows,reviews,chapters):
+    analysis_sources(build,rows,reviews,chapters)
     engine=shutil.which('tectonic')
     env=dict(os.environ)
     env['XDG_CACHE_HOME']=str(build.parent/'tex-cache')
@@ -187,12 +193,15 @@ y_1&y_2&\cdots&y_n&z
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--sample-chapter',type=int)
+    parser.add_argument('--sources-only',action='store_true',help='Write the marked TeX project without compiling or replacing readers.')
     parser.add_argument('--build',type=Path,required=True)
     args=parser.parse_args()
     source,reviews,errors=load()
     if errors:raise ValueError(errors)
     ma=[r for r in source.values() if r['book']=='MA']
     chapters=[args.sample_chapter] if args.sample_chapter else list(range(1,27))
+    if args.sources_only:
+        print(analysis_sources(args.build,ma,reviews,chapters));return
     pdf=analysis(args.build,ma,reviews,chapters)
     if args.sample_chapter:
         print('sample',pdf);return
