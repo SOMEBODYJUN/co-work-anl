@@ -238,6 +238,17 @@ try {
   assert.equal(processInfo().pid, original.pid);
   report.wardrobe = wardrobe.report;
   writeFileSync("captures/world-wardrobe-report.json", JSON.stringify(wardrobe.report, null, 2));
+  // Retire the previous WebView and use the real save emitted by a new
+  // day. Only its starting clock changes before the night window opens.
+  seed(old.scene, old.owner, old.dog, old);
+  report.night = await neighborhood.exerciseNight({
+    open: () => open(false), close, capture,
+    seedNight: initial => seed(initial.scene, initial.owner, initial.dog, initial),
+  });
+  assert.equal(processInfo().pid, original.pid);
+  writeFileSync("captures/world-night-report.json", JSON.stringify(report.night, null, 2));
+  // The final route starts from the classic fixture and leaves the court
+  // open for the updater, independently of the two completed sleep actions.
   seed(old.scene, old.owner, old.dog, old);
   const result = await neighborhood.exercise({
     open: () => open(false), close, capture,
@@ -267,7 +278,7 @@ try {
   await world.getByRole("slider", { name: "犬声音量", exact: true }).press("End");
   report.updateExpected = { scene: "S6-001", volume: 1, muted: false };
   writeFileSync("captures/world-native-report.json", JSON.stringify(report, null, 2));
-  console.log("Installed world: classic regression, one pet, both save formats, neighborhood traversal, pause/chat, native X, save/reopen and second icon launch passed.");
+  console.log("Installed world passed classic regression, one pet, both save formats, wardrobe, night rest, neighborhood traversal, pause/chat, native X, save/reopen and second icon launch.");
   console.log(JSON.stringify(report, null, 2));
 } catch (error) {
   const world = allPages().find(p => route(p) === "world");

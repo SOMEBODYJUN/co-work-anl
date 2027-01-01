@@ -296,7 +296,7 @@ foreground('W004','prop.portal',6.5,.75,.937);
 foreground('W004','prop.arch',0,0,1,[5.39,8.75,13.08,13.02]);
 foreground('W004','prop.arch.roses',0,0,1,[11.72,8.45,21.79,13.02]);
 for(const x of [6,12.45,21])foreground('W004','prop.column',x,6);
-foreground('S6-001','prop.fence',0,0,1,[-.11,-.06,2.42,1.85]);
+foreground('S6-001','prop.fence',0,0,1,[-.38,-.06,2.73,1.85]);
 for(const suffix of ['','.half','.open'])split(id('h.window'+suffix),.88);
 
 const newSide={scale:.00391,offset:[-.061,-.462],depth:.915,contact:{hand:[.57,.55],opening:[.56,.91],flap:[.48,.795]}};
@@ -374,9 +374,21 @@ prop.fence.long prop.fence.ivy b.soft.corner`,{
  'prop.fence.west':{mh:3.18},'prop.fence.east':{mh:3.18},'prop.cable':{mh:3.8},
  'prop.fence.long':{mw:5.56},'prop.fence.ivy':{mw:4.98},'b.soft.corner':{mw:1.45,contact:{hand:[.63,.73],nose:[.84,.58]}}
 },3,2,grid([0,603,1155,1536],[0,660,1024]));
-foreground('S6-001','prop.fence.long',0,0,1,[3.54,-.06,9.16,1.85]);
-foreground('S6-001','prop.fence.ivy',0,0,1,[8.99,-.06,14.18,1.85]);
-for(let i=0;i<3;i++)for(const x of [0,14])foreground('S6-001',x?'prop.fence.east':'prop.fence.west',0,0,1,[x-.31,i*5.72,x+.31,(i+1)*5.72+.41]);
+// Join on the centre of each end post. The daisies and vine extend past
+// the hardware in both directions, so crop edges are not suitable pivots.
+function frontMesh(asset,firstPost,lastPost,left,right){
+ const f=frames[asset],unit=(right-left)/(lastPost-firstPost);
+ const x0=left-(firstPost-f.x)*unit;
+ const y0=-.06, y1=y0+f.h*1.91/209;
+ foreground('S6-001',asset,0,0,1,[x0,y0,x0+unit*f.w,y1]);
+}
+frontMesh('prop.fence.long',65,544,3.715,8.776);
+frontMesh('prop.fence.ivy',664,1085,8.776,13.88);
+const poleHeight=6.06,postSpacing=poleHeight*(540-57)/588;
+for(let i=0;i<3;i++)for(const x of [0,14]){
+ const low=postSpacing*i-.06;
+ foreground('S6-001',x?'prop.fence.east':'prop.fence.west',0,0,1,[x-.31,low,x+.31,low+poleHeight]);
+}
 for(let i=0;i<2;i++)foreground('S6-001','prop.cable',0,0,1,[16.12,1.9+i*5.5,16.55,7.61+i*5.5]);
 alias('book','P41.book');
 frames[id('b.chalk.one')].hand=[104,64];

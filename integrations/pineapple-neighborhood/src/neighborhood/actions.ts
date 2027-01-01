@@ -494,7 +494,7 @@ function rest(d:State,t:Target,sub:string){
     ensure(!d.homeAlone&&d.rest!==""&&d.leash!=="clipped","先解开绳，请菠萝在一个卧处躺好");
     ensure(!handCount(d)&&!d.chase&&!d.invitation&&!moving(d.hard)&&!swing(d),"先结束交接、追逐和练习");
     d.clock+=sunrise(d);d.sleep=false;d.rest="";d.sit="";d.fatigue=0;
-    return "清晨六点，一起伸个懒腰";
+    return "清晨六点，醒来继续散步";
   }
   if(["nest","P36","P42"].includes(t.key)){
     ensure(d.leash!=="clipped"&&!d.homeAlone,"先请菠萝回来，近身解绳");

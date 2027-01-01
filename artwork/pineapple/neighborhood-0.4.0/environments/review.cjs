@@ -7,7 +7,7 @@ const {once} = require('node:events');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 const root = path.resolve(__dirname,'../../../..');
-const dist = path.resolve(process.argv[2] || path.join(root,'.state/remake-final/maodie/dist'));
+const dist = path.resolve(process.argv[2] || path.join(root,'.state/remake-candidate/maodie/dist'));
 const out = path.resolve(process.argv[3] || path.join(__dirname,'../../neighborhood-0.4.0-preview/art-review'));
 const {legacyFixture} = require(path.join(root,'integrations/pineapple-neighborhood/scripts/neighborhood-smoke.cjs'));
 const key = 'pineapple.world.v1';
@@ -17,15 +17,18 @@ const cases = [
   ['home','W001', [3.7,2.75,2],[2.6,2.75], {leash:'hook',window:0}],
   ['furnished','W001', [4.7,3.17,6],[3.25,2.95], {leash:'hook',window:2,closet:true,water:4,food:3,bottle:5,bag:9,house:true,display:true,displayBook:true}],
   ['night','W001',[3.7,2.97,4],[1.2,4.63,2], {clock:8400,leash:'hook',window:2,lamp:2,rest:'nest',sleep:true}],
+  ['seated','W001',[6.2,3.98,4],[1.2,4.63,2], {clock:8400,leash:'hook',window:2,lamp:2,rest:'nest',sleep:true,sit:'OBJ7.W001.sofa'}],
   ['umbrella','W001',[4.38,2.43,2],[3.1,2.69,0], {leash:'hook',coat:'worn',umbrella:'worn',closet:true}],
   ['post','W002', [4.87,5.3,0],[3.5,5.8], {mail:true,letter:'box'}],
   ['passage','W002', [21.7,6.08,2],[20.42,6.36], {slow:true}],
   ['arcade','W004',[9.29,5.67,2],[8.4,4.95],{}],
   ['seat','W004',[16.47,6.12,2],[15.45,6.0],{}],
   ['ginkgo','W005',[7.09,6.94,6],[5.8,6.39],{}],
+  ['promenade','W005',[10.99,5.58,2],[12.42,5.56,6],{}],
   ['green','W005',[21.46,6.82,2],[22.26,6.62],{}],
   ['contest','W005',[18.2,6.92,2],[19.14,6.77], {round:1,dogX:2.9,catX:5.3,dogHp:100,catHp:100}],
   ['gateway','S6-001',[3.95,-1.4,0],[4.87,-1.75],{}],
+  ['mesh','S6-001',[8.42,-2.3,6],[7.32,-2.16,2],{}],
   ['hard','S6-001',[8.69,9.48,0],[1,-1.05], {area:'hard',waiting:true}],
   ['soft','S6-001',[18.01,6.05,2],[19.63,6.31,6], {area:'soft',foam:{place:'ground',x:18.8,y:6.16,z:0,vx:0,vy:0,vz:0,spin:0}}],
   ['airlock','S6-001',[18.37,-1.08,0],[19.74,-1.11],{air:'outer'}],

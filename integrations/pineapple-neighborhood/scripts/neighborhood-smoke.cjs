@@ -606,6 +606,53 @@ async function exercise({ open, close, capture, chat, wardrobe = false }) {
   }
 }
 
+async function exerciseNight({ open, close, capture, seedNight }) {
+  const { default: assert } = await import("node:assert/strict");
+  // Obtain the real schema from a fresh game. Seed only the clock in a
+  // second, unopened profile, then exercise it entirely with the UI.
+  const day = await open();
+  await day.locator(main).waitFor();
+  const initial = await close(day);
+  assert.equal(initial.neighborhood.scene, "W001");
+  assert.equal(initial.neighborhood.serial, 0);
+  initial.neighborhood.clock = 8398;
+  await seedNight(initial);
+  const night = await open();
+  await night.locator(main + '[data-rest="nest"][data-asleep=true]').waitFor();
+  await night.waitForTimeout(950);
+  await capture(night,"night-nest");
+  const sofa = 'OBJ7.W001.sofa';
+  const rect = await night.locator("canvas").boundingBox();
+  const x = rect.x + rect.width * .67, y = rect.y + rect.height * .39;
+  await night.mouse.move(x,y);
+  await night.locator(".item-tip",{hasText:"布沙发"}).waitFor();
+  await night.mouse.click(x,y,{button:"right"});
+  await night.locator(main+'[data-mode=menu][data-target="'+sofa+'"]').waitFor();
+  await night.keyboard.press("Escape");
+  await night.locator(main+'[data-paused=false]').waitFor();
+  assert.equal((await position(night))[5],0,"Inspecting the sofa must not sit the owner");
+  await night.mouse.click(x,y);
+  await night.locator(main+'[data-mode=walk][data-seated=true]').waitFor();
+  await capture(night,"night-seated");
+  await night.keyboard.press("x");
+  await night.locator('button[data-do=sit_rest][data-variant=sleep]').click();
+  await night.locator(main+'[data-mode=walk][data-seated=false][data-asleep=false]').waitFor();
+  await night.waitForTimeout(1000);
+  await capture(night,"morning-wake");
+  const saved = await close(night);
+  assert.equal(saved.neighborhood.serial,2);
+  assert.equal(saved.neighborhood.rest,"");
+  assert.ok(saved.neighborhood.clock >= 13200 && saved.neighborhood.clock < 13260);
+  assert.equal(saved.neighborhood.scene, "W001");
+  assert.equal(saved.neighborhood.sleep, false);
+  assert.equal(saved.neighborhood.sit, "");
+  for (const key of ["owner", "dog", "scene", "deposits", "windowOpen", "muted", "volume"]) {
+    assert.deepEqual(saved[key], initial[key], "Night route changed classic " + key);
+  }
+  return {start:initial.neighborhood.clock,finish:saved.neighborhood.clock,
+    serial:saved.neighborhood.serial,rightClick:sofa};
+}
+
 async function browserSmoke() {
   const { default: assert } = await import("node:assert/strict");
   const { createRequire } = await import("node:module");
@@ -661,42 +708,13 @@ async function browserSmoke() {
       assert.equal((await position(page))[0], paused[0], "Key retained after blur");
     };
     if (process.argv.includes("--night")) {
-      // Obtain the real schema from a fresh game. Seed only the clock in a
-      // second, unopened profile, then exercise it entirely with the UI.
-      const day = await open();
-      await day.locator(main).waitFor();
-      const initial = await close(day);
-      await context.close();
-      initial.neighborhood.clock = 8398;
-      context = await profile(initial);
-      const night = await open();
-      await night.locator(main + '[data-rest="nest"][data-asleep=true]').waitFor();
-      await night.waitForTimeout(950);
-      await capture(night,"night-nest");
-      const sofa = 'OBJ7.W001.sofa';
-      const rect = await night.locator("canvas").boundingBox();
-      const x = rect.x + rect.width * .67, y = rect.y + rect.height * .39;
-      await night.mouse.move(x,y);
-      await night.locator(".item-tip",{hasText:"布沙发"}).waitFor();
-      await night.mouse.click(x,y,{button:"right"});
-      await night.locator(main+'[data-mode=menu][data-target="'+sofa+'"]').waitFor();
-      await night.keyboard.press("Escape");
-      await night.locator(main+'[data-paused=false]').waitFor();
-      assert.equal((await position(night))[5],0,"Inspecting the sofa must not sit the owner");
-      await night.mouse.click(x,y);
-      await night.locator(main+'[data-mode=walk][data-seated=true]').waitFor();
-      await capture(night,"night-seated");
-      await night.keyboard.press("x");
-      await night.locator('button[data-do=sit_rest][data-variant=sleep]').click();
-      await night.locator(main+'[data-mode=walk][data-seated=false][data-asleep=false]').waitFor();
-      await night.waitForTimeout(1000);
-      await capture(night,"morning-wake");
-      const saved = await close(night);
-      assert.equal(saved.neighborhood.serial,2);
-      assert.equal(saved.neighborhood.rest,"");
-      assert.ok(saved.neighborhood.clock >= 13200 && saved.neighborhood.clock < 13260);
-      const result = {start:initial.neighborhood.clock,finish:saved.neighborhood.clock,
-        serial:saved.neighborhood.serial,rightClick:sofa};
+      const result = await exerciseNight({
+        open, close, capture,
+        seedNight: async initial => {
+          await context.close();
+          context = await profile(initial);
+        },
+      });
       if (output) writeFileSync(join(output,"night-report.json"),JSON.stringify(result,null,2));
       console.log("Night rest, sofa context menu and morning recovery",result);
       return;
@@ -714,7 +732,7 @@ async function browserSmoke() {
   } finally { await browser.close(); }
 }
 
-module.exports = { legacyFixture, position, exercise };
+module.exports = { legacyFixture, position, exercise, exerciseNight };
 if (require.main === module) browserSmoke().catch(error => {
   console.error(error);
   process.exitCode = 1;

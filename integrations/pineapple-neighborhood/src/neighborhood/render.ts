@@ -155,7 +155,8 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
         const src=p.sourceRect??[0,0,img.naturalWidth,img.naturalHeight];
         ctx.drawImage(img,...src as [number,number,number,number],X(l),Y(t),(r-l)*m,(t-b)*n);
       };
-      if(p.layer==="foreground")layer(Y(b),()=>{
+      const entry=["W002","W004"].includes(d.scene)&&b<1&&["prop.portal","prop.kiosk"].includes(p.asset??"");
+      if(p.layer==="foreground"&&!entry)layer(Y(b),()=>{
         const feet=d.owner;
         ctx.globalAlpha=r-l>=1&&feet.x>l&&feet.x<r&&feet.y>b&&feet.y<t?.47:1;
         paint();ctx.globalAlpha=1;
@@ -176,7 +177,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
       blit(sign,x,y);
       hits.push({x,y,r:13,h:30,id:t.id});return;
     }
-    const suffix=status(d,t);
+    const suffix=d.scene==="W002"&&k==="focus"&&s.action?.t.key==="linked_01"?"give":status(d,t);
     const base=d.scene==="W004"&&k==="side"?"prop.backgate":d.scene==="W002"&&k==="front"?"prop.frontgate":t.id;
     let id=frames[base+"."+suffix]?base+"."+suffix:base;
     if(evening(d)&&frames[id+".night"])id+=".night";
@@ -186,13 +187,14 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
     const kf=size(f);
 
     const grounded=["mat","bowl","contest_03","signal_01","chalk"].includes(k);
-    const z=grounded?-200:y;
+    const entrance=d.scene!=="W001"&&!!t.exit&&t.y<1;
+    const z=grounded?-200:entrance?-100:y;
     const isSeat=d.sit===t.id||d.rest===k;
     const front=!!frames[id+".front"];
     const z0=isSeat?z-7:z;
     const covers=[s.feet("owner"),...(s.dogHere?[s.feet("dog")]:[])].some(p=>
       Math.abs(X(p.x)-x)<f.w*kf/2+.38*m&&Y(p.y)<y+.15*m&&Y(p.y)>y-f.ay*kf-.15*m);
-    const alpha=covers&&!grounded&&!isSeat&&k!=="nest"?.34:1;
+    const alpha=covers&&!grounded&&!entrance&&!isSeat&&k!=="nest"?.34:1;
     hitFrame(t.id,id,x,y,0,1,alpha);
     layer(z0,()=>{
       ctx.globalAlpha=alpha;
@@ -300,7 +302,7 @@ export async function createStreetView(host:HTMLElement,signal:AbortSignal,initi
     // Keep the body above the back panel and behind the near rim until
     // the feet cross the lip. Camera changes must not affect the order.
     const y=feet.y+prev.offset.y;
-    const z=seat||t<1?Math.max(y,oy+prev.row+.15):y;
+    const z=seat||t<1?Math.max(y,oy+prev.row+(name==="owner"?.45:.15)):y;
     return {x:feet.x+prev.offset.x,y,z,age};
   }
   function paint(s:Simulation){

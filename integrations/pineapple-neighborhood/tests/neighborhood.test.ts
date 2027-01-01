@@ -414,18 +414,28 @@ it("renders one set of bout clips and keeps feet continuous across the kennel ri
     const f=atlas.frames[id];return [f.file,f.x,f.y,f.w,f.h].join(",");
   };
   const crops=new Map(Object.keys(atlas.frames).filter(id=>/^(dog|owner|cat)\./.test(id)).map(id=>[cropKey(id),id]));
-  const seen=new Set<string>(),stride=new Set<string>(),stack:number[]=[];
+  const seen=new Set<string>(),stride=new Set<string>(),stack:[number,number][]=[];
+  const support=new Map<string,ReturnType<typeof point>>();
+  const cushion="OBJ7.W001.sofa.pressed";
   const loaded=new Set<string>(),drawn=new Set<string>();
   const file=(url:string)=>url.split("/").at(-1)!.split("?")[0];
-  let count=0,dogY=0,ownerY=0,y=0;
+  let count=0,dogY=0,ownerY=0,x=0,y=0;
   const context={
-    save:()=>stack.push(y),restore:()=>{y=stack.pop()!;},translate:(_x:number,dy:number)=>{y+=dy;},
+    save:()=>stack.push([x,y]),restore:()=>{[x,y]=stack.pop()!;},translate:(dx:number,dy:number)=>{x+=dx;y+=dy;},
     rotate:noop,scale:noop,beginPath:noop,clip:noop,rect:noop,fillRect:noop,setTransform:noop,fill:noop,ellipse:noop,
     drawImage:(img:{src:string},...args:number[])=>{
       if(!img.src||args.length!==8)return;
       drawn.add(file(img.src));
       const key=[file(img.src),...args.slice(0,4)].join(",");
       const frame=crops.get(key);
+      // Compare both sockets after their actual canvas transforms. The
+      // split back slice shares the original sofa's top left source pixel.
+      const sofa=key===cropKey(cushion+".back");
+      const socket=sofa?atlas.frames[cushion].seat:frame?.startsWith("owner.")?atlas.frames[frame].seat:undefined;
+      if(socket){
+        const [,,w,h,dx,dy,dw,dh]=args;
+        support.set(sofa?"sofa":"owner",point(x+dx+socket[0]*dw/w,y+dy+socket[1]*dh/h));
+      }
       if(!frame)return;
       if(frame.startsWith("dog."))dogY=y;
       if(frame.startsWith("owner.")){ownerY=y;stride.add(key);}
@@ -498,8 +508,11 @@ it("renders one set of bout clips and keeps feet continuous across the kennel ri
     let last=standing;
     for(let i=0;i<110;i++){
       if(i===60)home.down("KeyS");
-      tick(home,1);view!.draw(home);
-      if(i===59)expect(ownerY).toBeLessThan(standing-10);
+      tick(home,1);support.clear();view!.draw(home);
+      if(i===59){
+        expect(support.size).toBe(2);
+        expect(distance(support.get("sofa")!,support.get("owner")!)).toBeLessThan(.001);
+      }
       if(i===99)expect(ownerY).toBe(standing);
       if(i<100)expect(Math.abs(ownerY-last)).toBeLessThanOrEqual(2);
       last=ownerY;

@@ -151,6 +151,18 @@ for (const [scene, plates] of Object.entries(scenes)) {
     });
   }
 }
+const fencing=key=>scenes['S6-001'].filter(p=>p.asset==='prop.fence.'+key);
+function mapped(plate,axis,pixel){
+  const [l,b,r,t]=plate.worldBounds;
+  const [x,y,w,h]=plate.sourceRect;
+  return axis==='x'?l+(pixel-x)*(r-l)/w:t-(pixel-y)*(t-b)/h;
+}
+assert(Math.abs(mapped(fencing('long')[0],'x',544)-mapped(fencing('ivy')[0],'x',664))<.01);
+for(const side of ['east','west']){
+  const posts=fencing(side);
+  assert.equal(posts.length,3);
+  for(let i=1;i<posts.length;i++)assert(Math.abs(mapped(posts[i-1],'y',57)-mapped(posts[i],'y',540))<.01);
+}
 const actors = new Set(['SLOT7.W002.focus','SLOT7.W005.focus']);
 for (const {id} of review.items) {
   if(!actors.has(id)) assert(frames[id],id);

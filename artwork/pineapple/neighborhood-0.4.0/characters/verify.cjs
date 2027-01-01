@@ -66,11 +66,24 @@ for(const [file,sheet]of Object.entries(sheets)){
   assert.equal(members.length,sheet.count,file)
   for(const [id,f]of members){
     assert(f.worldScale>0&&f.w>0&&f.h>0&&f.x>=0&&f.y>=0&&f.x+f.w<=sheet.width&&f.y+f.h<=sheet.height,id)
+    const opaque=(x,y)=>dst[4*(f.x+x+sheet.width*(f.y+y))+3]>=128
+    const shoeAt=x=>opaque(x,f.ay-1)&&!opaque(x,f.ay)
     if(f.file==='char-owner-sitting.png') {
       assert(Math.abs((f.ay-f.seat[1])*f.worldScale-.5382)<1e-5,id+' seated sole plane')
       assert(f.ax===f.seat[0],id+' hip centre')
+      assert(shoeAt(f.ax-27)&&shoeAt(f.ax+27),id+' both shoes on floor')
     }
     const sourceId=sourceOf(id)
+    if(sourceId.startsWith('owner.handle.'))assert(shoeAt(f.ax)&&opaque(...f.palm),id+' heel or hand')
+    if(/^owner\.handle\.[EW]\.2$/.test(sourceId)){
+      const height=(f.ay-f.palm[1])*f.worldScale
+      const reach=(f.palm[0]-f.ax)*f.worldScale*(f.dir==='W'?-1:1)
+      assert(height>=.90&&height<=1.05&&reach>.34,id+' handle out of reach')
+      assert(!f.tool,id+' expected an empty hand')
+      const name='owner.handle.'+f.dir,c=clips[name]
+      assert(!c.loop&&c.frames[2]===sourceId&&c.frames.at(-1)==='owner.'+f.dir+'.0',name)
+      assert(contacts[name].anchor==='palm'&&contacts[name].contactMs===c.ms[0]+c.ms[1],name)
+    }
     if(sourceId===id){
       for(const item of variants(id)){
         const wearing=frames[id+'.'+item]

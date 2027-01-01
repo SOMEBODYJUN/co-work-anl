@@ -11,7 +11,7 @@ export type Frame={file:string;x:number;y:number;w:number;h:number;ax:number;ay:
   head?:Anchor;nose?:Anchor;water?:Anchor;food?:Anchor;opening?:Anchor;toolTip?:Anchor;
   palm?:Anchor;clip?:Anchor;tongue?:Anchor;tool?:string};
 export type Clip={frames:string[];ms:number[];loop:boolean};
-export type ScenePlate={file:string;layer:"background"|"foreground";worldBounds: [number,number,number,number];
+export type ScenePlate={file:string;layer:"background"|"foreground";asset?:string;worldBounds: [number,number,number,number];
   when?:"day"|"night";sourceRect?:[number,number,number,number];floorRect?:[number,number,number,number];floorBounds?:[number,number,number,number]};
 type Contact={contactMs?:number;anchor?:string;toolAlreadyIncluded?:boolean};
 type Atlas={version:number;frames:Record<string,Frame>;clips:Record<string,Clip>;
@@ -89,6 +89,8 @@ export function actionPose(s:Simulation){
   if(v==="cleanup")return "cleanup";
   if(v==="read_evidence")return "read";
   if(v==="traverse")return "walk";
+  if(v==="open_close")return a.t.key==="window"||a.t.key==="light"?"reach":a.t.key==="P36"?"crouch":"handle";
+  if(v==="store_take"&&["hook","entry","P39","closet","shelf"].includes(a.t.key))return "handle";
   if(v==="inspect"||v==="observe")return "idle";
   if(v==="pick_place"||v==="care"||v==="sit_rest")return "crouch";
   return "reach";
