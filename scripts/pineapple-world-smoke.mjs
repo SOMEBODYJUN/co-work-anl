@@ -1,7 +1,7 @@
 // Normal UI inputs in the installed release, using only disposable synthetic saves.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
@@ -9,8 +9,10 @@ import { chromium } from "playwright-core";
 assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
 const file = join(process.env.APPDATA, "com.maodie.personal-proxy", "world.json");
+const installedExe = join(process.env.LOCALAPPDATA, "菠萝之王", "maodie-desktop-pet.exe");
 const report = { windows: [], resources: {}, frameIntervals: null };
-const powershell = code => execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", code],
+const powershell = code => execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command",
+  "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding; " + code],
   { encoding: "utf8", timeout: 20000, windowsHide: true }).trim();
 const processInfo = () => JSON.parse(powershell(`
 $app = @(Get-Process -Name maodie-desktop-pet -ErrorAction Stop)
@@ -127,7 +129,9 @@ try {
   await capture(world, "walk");
   report.resources.world = processInfo();
   const original = report.resources.world;
-  const second = spawnSync(original.exe, [], { timeout: 15000, windowsHide: true });
+  assert.ok(existsSync(installedExe), "The validated Unicode installation path must exist");
+  assert.equal(original.exe.toLowerCase(), installedExe.toLowerCase(), "PowerShell path must retain its Unicode characters");
+  const second = spawnSync(installedExe, [], { timeout: 15000, windowsHide: true });
   assert.equal(second.status, 0, second.error?.message);
   assert.equal(processInfo().pid, original.pid);
   assert.equal(allPages().filter(p => route(p) === "world").length, 1);

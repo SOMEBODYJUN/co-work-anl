@@ -59,7 +59,10 @@ jobs:
           git diff --quiet $source HEAD -- @inputs
           if ($LASTEXITCODE) { exit 0 }
           $artifacts = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$($prior.id)/artifacts" | ConvertFrom-Json
-          $package = $artifacts.artifacts | Where-Object { $_.name -eq 'pineapple-king-windows-x64' -and -not $_.expired }
+          $package = $artifacts.artifacts | Where-Object { $_.name -eq 'pineapple-king-windows-x64' -and -not $_.expired } | Select-Object -First 1
+          if (-not $package) {
+            $package = $artifacts.artifacts | Where-Object { $_.name -eq 'pineapple-king-windows-candidate' -and -not $_.expired } | Select-Object -First 1
+          }
           if (-not $package) { exit 0 }
           gh run download $prior.id -n $package.name -D .state/retest
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -114,6 +117,13 @@ jobs:
           }
           $digest | Set-Content .state/package/installer.sha256 -Encoding ascii
           "NSIS SHA-256: $digest" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+      - name: Preserve the candidate before native UI acceptance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pineapple-king-windows-candidate
+          path: .state/package/
+          if-no-files-found: error
+          retention-days: 7
       - name: Prepare WebView2 smoke test
         run: |
           npm install --prefix .state/smoke --no-audit --ignore-scripts --no-fund playwright-core@1.56.1
