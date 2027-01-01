@@ -11,6 +11,17 @@
 
 复核环境使用 Node.js 24.24.0 和 `pngjs` 7.0.0。游戏进程不依赖这些编制工具。在本目录执行 `node verify.cjs` 只读检查。如需重新导出，在能解析上述依赖的工作副本执行 `node build.cjs` 后再检查。构建会覆盖运行图集、`cuts.json` 和 `index.json`。
 
+新的工作副本可在仓库根目录准备隔离的编制依赖，不改变游戏依赖。以下为 PowerShell 命令；只检查时跳过 `build.cjs` 那一行。
+
+```powershell
+npm install --prefix .state/pineapple-art-tools --ignore-scripts --no-audit --no-fund --save-exact pngjs@7.0.0
+$pineappleArtPreviousNodePath = $env:NODE_PATH
+$env:NODE_PATH = (Resolve-Path .state/pineapple-art-tools/node_modules).Path
+node artwork/pineapple/neighborhood-0.3.0/build.cjs
+node artwork/pineapple/neighborhood-0.3.0/verify.cjs
+$env:NODE_PATH = $pineappleArtPreviousNodePath
+```
+
 | 输出 | 大小 | 裁片数 | 内容 |
 | --- | ---: | ---: | --- |
 | actors.png | 512×373 | 235 | 八向步行、照护、竞技、邻人 |
