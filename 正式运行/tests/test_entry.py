@@ -12,6 +12,19 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import run
 
 class Entry(unittest.TestCase):
+    def test_old_count_configuration_migrates_to_open_registration(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'SOURCE.json').write_text(json.dumps({'source_commit':'fixture'}))
+            assignment={'base_seq':289,'lanes':[]}
+            old={'schema':1,'base_seq':289,'base_db':'rolling/research/A_rolling/state/knowledge.sqlite',
+                 'method_root':'rolling','source_commit':'fixture','researchers':4,'lanes':[]}
+            (root/'workspace.json').write_text(json.dumps(old))
+            with patch.object(run,'lane_module',return_value=SimpleNamespace(init=lambda *a,**k:assignment)):
+                configured=run.configure(root,200)
+            self.assertNotIn('researchers',configured)
+            self.assertEqual(configured['researcher_registration'],'open')
+
     def test_invalid_worker_count_does_not_prepare_lanes(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
@@ -28,7 +41,10 @@ class Entry(unittest.TestCase):
             self.assertEqual(result['active'],active)
             self.assertIn('packet 13',result['commands'][0])
             self.assertNotIn('take',result['commands'][0])
-            with self.assertRaises(ValueError):run.enter(root,'研究者5')
+            with patch.object(run,'invoke',return_value=SimpleNamespace(stdout=json.dumps({'active':None}))):
+                joined=run.enter(root,'研究者1000000')
+            self.assertEqual(joined['slot'],1000000)
+            self.assertIn('--slot 1000000',joined['commands'][-1])
 
     def test_verification_checks_lane_methods_and_runtime(self):
         with tempfile.TemporaryDirectory() as temp:

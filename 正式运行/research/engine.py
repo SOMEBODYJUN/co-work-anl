@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from contextlib import contextmanager
 import json
 from pathlib import Path
 import re
 import sqlite3
+import uuid
 
 if __package__:
     from .catalog import Catalog, ROOT, one, readonly, require, split_version
@@ -38,6 +40,11 @@ CREATE TABLE IF NOT EXISTS publication(
  kind TEXT NOT NULL, name TEXT NOT NULL, version INTEGER NOT NULL, parent TEXT,
  task INTEGER NOT NULL REFERENCES task, content TEXT NOT NULL,
  PRIMARY KEY(kind,name,version), UNIQUE(kind,parent)
+);
+CREATE TABLE IF NOT EXISTS message(
+ id TEXT PRIMARY KEY, session TEXT NOT NULL, topic TEXT NOT NULL,
+ reply_to TEXT, body TEXT NOT NULL,
+ created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 """
 SEATS = {"author": ("author_first", "author"),
@@ -89,6 +96,7 @@ def state(root, write=False, create=False):
                 db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + experiments.SCHEMA)
             else:
                 db.execute("BEGIN IMMEDIATE")
+                db.execute("CREATE TABLE IF NOT EXISTS message(id TEXT PRIMARY KEY,session TEXT NOT NULL,topic TEXT NOT NULL,reply_to TEXT,body TEXT NOT NULL,created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))")
             if "kind" not in {r[1] for r in db.execute("PRAGMA table_info(task)")}:
                 db.execute("ALTER TABLE task ADD COLUMN kind TEXT NOT NULL DEFAULT 'research'")
                 db.execute("UPDATE task SET kind='intake' WHERE state='author_pool' AND NOT EXISTS (SELECT 1 FROM event WHERE event.task=task.id) AND EXISTS (SELECT 1 FROM inputs WHERE inputs.task=task.id AND primary_batch=1)")
@@ -100,12 +108,12 @@ def state(root, write=False, create=False):
 
 
 def status(cat, db):
-    available = {key for key in cat.semantic_keys() if cat.owns(key)}
+    available = set(cat.semantic_keys())
     by_origin = {name: {"available": 0, "queued": 0, "published": 0} for name in cat.dbs}
     for ref in available:
         by_origin[ref.partition(":")[0]]["available"] += 1
     queued, published, closed, counts = set(), set(), set(), {}
-    extra = dict(available=sum(cat.owns(key) for key in cat.additional), queued=0, published=0, closed=0)
+    extra = dict(available=len(cat.additional), queued=0, published=0, closed=0)
     if db is not None:
         for ref, stage in db.execute("SELECT i.ref,t.state FROM inputs i JOIN task t "
                                      "ON i.task=t.id WHERE primary_batch=1"):
@@ -129,7 +137,8 @@ def status(cat, db):
     extra["pending_sync"] = extra["available"] - extra["queued"]
     return dict(additional=extra, available_semantics=len(available), queued_semantics=len(queued),
                 published_semantics=len(published), closed_semantics=len(closed), pending_sync=len(available - queued),
-                tasks=counts, researchers=cat.cfg["researchers"], by_origin=by_origin, tips=cat.tips,
+                tasks=counts, researchers=None,
+                participation="open" if cat.partition else "local", by_origin=by_origin, tips=cat.tips,
                 done=bool(available or extra["available"]) and published | closed == available
                 and extra["published"] + extra["closed"] == extra["available"] and set(counts) <= {"published", "closed"})
 
@@ -139,9 +148,9 @@ def new_task(db, topic, keys, primary=False):
     require(keys and len(keys) == len(set(keys)), "请提供不重复的语义入口")
     partition = db.execute("SELECT 1 FROM sqlite_master WHERE name='project_partition'").fetchone()
     if partition:
-        slot = db.execute("SELECT slot FROM project_partition").fetchone()[0]
-        floor = (slot + 1) * 1_000_000_000
-        task = max(floor, db.execute("SELECT coalesce(max(id),0)+1 FROM task").fetchone()[0])
+        task = uuid.uuid4().int & ((1 << 53) - 1)
+        while not task or db.execute("SELECT 1 FROM task WHERE id=?", (task,)).fetchone():
+            task = uuid.uuid4().int & ((1 << 53) - 1)
         db.execute("INSERT INTO task(id,topic,kind) VALUES (?,?,?)", (task, topic, "intake" if primary else "research"))
     else:
         task = db.execute("INSERT INTO task(topic,kind) VALUES (?,?)", (topic, "intake" if primary else "research")).lastrowid
@@ -151,12 +160,16 @@ def new_task(db, topic, keys, primary=False):
 
 def sync(cat, db, batch):
     require(batch > 0, "每组条数必须为正")
-    for slot in range(1, cat.cfg["researchers"] + 1):
-        (cat.root / f"research/workspaces/researcher-{slot}").mkdir(parents=True, exist_ok=True)
+    profile = profiles.partition(cat.root)
+    if profile:
+        stream = f"researcher-{profile['number']}" if profile["kind"] == "researcher" else "coordinator"
+        (cat.root / "research/workspaces" / stream).mkdir(parents=True, exist_ok=True)
+        return dict(status(cat, db), created_tasks=[])
+    (cat.root / "research/workspaces").mkdir(parents=True, exist_ok=True)
     old = {r[0] for r in db.execute("SELECT ref FROM inputs WHERE primary_batch=1")}
     groups = {}
     for key in cat.semantic_keys():
-        if key not in old and cat.owns(key):
+        if key not in old:
             row = cat.semantic(key)
             categories = row["links"].get("category")
             groups.setdefault(categories[0] if categories else "", []).append(row)
@@ -172,13 +185,62 @@ def sync(cat, db, batch):
             created.append(new_task(db, topic, [row["ref"] for row in group_rows], True))
     supplements = {}
     for key, item in cat.additional.items():
-        if key not in old and cat.owns(key):
+        if key not in old:
             label = item["reports"][0].rsplit("@", 1)[0] if item["reports"] else item["kind"]
             supplements.setdefault(label, []).append(key)
     for label, keys in supplements.items():
         for start in range(0, len(keys), batch):
             created.append(new_task(db, "原推断 · " + label, keys[start:start + batch], True))
     return dict(status(cat, db), created_tasks=created)
+
+
+def open_intake(cat, db, batch=8):
+    """Choose a small starting set; every researcher can use the complete pool."""
+    own = {row[0] for row in db.execute("SELECT ref FROM inputs")}
+    shared = set(cat.semantic_keys()) | set(cat.additional)
+    remaining = shared - own
+    if not remaining:
+        return
+    discussed = set()
+    for origin, peer in cat.research_stores.items():
+        if origin in ("research", "research/" + profiles.state_path(cat.root).parent.name):
+            continue
+        discussed.update(row[0] for row in peer.execute(
+            "SELECT DISTINCT i.ref FROM inputs i JOIN event e ON e.task=i.task WHERE e.kind='take'"))
+    actor = profiles.load(cat.root)["role"]
+    groups = {}
+    grouped = set()
+    baseline = cat.research_stores.get("research")
+    if baseline is not None:
+        for task, topic, ref in baseline.execute("SELECT t.id,t.topic,i.ref FROM task t JOIN inputs i ON i.task=t.id WHERE i.primary_batch=1 ORDER BY t.id,i.ref"):
+            if ref in remaining:
+                groups.setdefault("seed:" + str(task), (topic, []))[1].append(ref)
+                grouped.add(ref)
+    for ref in sorted(remaining - grouped):
+        material = cat.material(ref)
+        category = material.get("links", {}).get("category", [])
+        label = category[0] if category else "新增开放材料"
+        groups.setdefault("new:" + label, (label, []))[1].append(ref)
+    label, (topic, keys) = min(groups.items(), key=lambda item: (
+        len(set(item[1][1]) & discussed) / len(item[1][1]),
+        hashlib.sha256((actor + "\n" + item[0]).encode()).digest()))
+    new_task(db, topic, keys[:batch], True)
+
+
+def public_board(cat, limit, offset):
+    require(limit > 0 and offset >= 0, "请检查分页")
+    streams, messages = [], []
+    for origin, peer in cat.research_stores.items():
+        if origin == "research":
+            continue
+        streams.append(dict(stream=origin, **board(peer, limit, offset)))
+        if peer.execute("SELECT 1 FROM sqlite_master WHERE name='message'").fetchone():
+            messages.extend(dict(row, stream=origin) for row in peer.execute(
+                "SELECT * FROM message ORDER BY created DESC,id LIMIT ? OFFSET ?", (limit + offset, 0)))
+    messages.sort(key=lambda row: (row["created"], row["id"]), reverse=True)
+    return dict(streams=streams, messages=messages[offset:offset+limit], tips=cat.tips,
+                material_pool=dict(semantics=len(list(cat.semantic_keys())), additional=len(cat.additional)),
+                exchange="Git推送并同步后可见；材料可复用，用公屏协调研究问题")
 
 
 def board(db, limit, offset):
@@ -217,6 +279,9 @@ def take(cat, db, a):
         return dict(task=held["id"], stage=held["state"], slot=held["slot"])
     # Discover newly committed material without a coordinator remembering to sync.
     sync(cat, db, 8)
+    if profile and role == "author" and a.task is None and not db.execute(
+            "SELECT 1 FROM task WHERE state='author_pool'").fetchone():
+        open_intake(cat, db)
     pool = role + "_pool"
     rows = db.execute("SELECT id FROM task WHERE state=? AND (? IS NULL OR id=?) ORDER BY id",
                       (pool, a.task, a.task))
@@ -233,9 +298,14 @@ def take(cat, db, a):
     slot = None
     if role == "author":
         slots = {r[0] for r in db.execute("SELECT slot FROM task WHERE slot IS NOT NULL")}
-        slot = next((i for i in range(1, cat.cfg["researchers"] + 1)
-                     if i not in slots and a.slot in (None, i)), None)
-        require(slot is not None, "所选研究位不可用")
+        slot = profile["number"] if profile and profile["kind"] == "researcher" else a.slot
+        if slot is None:
+            slot = 1
+            while slot in slots:
+                slot += 1
+        require(slot > 0, "研究者使用正整数编号")
+        require(slot not in slots, "本人研究位已有未交班的作者")
+        (cat.root / f"research/workspaces/researcher-{slot}").mkdir(parents=True, exist_ok=True)
     else:
         require(a.slot is None, "复核另派独立席，不占作者席位")
     stage = role + "_first"
@@ -384,6 +454,10 @@ def products(cat, db, task, draft, publish=False):
         check_citations(cat, db, nonblank(obj.get("title"), f"{kind} 标题"))
         parent = obj.get("parent")
         default = f"C{task}-{i}" if i else f"R{task}"
+        profile = profiles.partition(cat.root)
+        if profile:
+            stream = f"researcher-{profile['number']}" if profile["kind"] == "researcher" else "coordinator"
+            default = stream + "-" + default
         name, version = next_version(cat, db, kind, parent, default)
         ref = f"research:{name}@{version}"
         if i:
@@ -554,6 +628,11 @@ def parser():
         cmd.add_argument("--offset", type=int, default=0)
         if name == "published":
             cmd.add_argument("term", nargs="?", default="")
+    cmd = sub.add_parser("say", help="向所有研究位可读的公屏发言")
+    cmd.add_argument("--session", required=True)
+    cmd.add_argument("--topic", required=True)
+    cmd.add_argument("--reply-to")
+    cmd.add_argument("--file", type=Path, required=True)
     cmd = sub.add_parser("show")
     cmd.add_argument("kind", choices=("claim", "report"))
     cmd.add_argument("key")
@@ -592,13 +671,22 @@ def execute(cat, db, a):
     if op == "status":
         result = status(cat, db)
         if a.slot is not None:
-            require(1 <= a.slot <= cat.cfg["researchers"], "研究位编号超出配置")
+            require(a.slot > 0, "请使用正整数研究者编号")
             row = db.execute("SELECT id task,state stage,owner,model,revision FROM task WHERE slot=?",
                              (a.slot,)).fetchone() if db is not None else None
             result.update(slot=a.slot, active=dict(row) if row else None)
         return result
     if op == "sync":
         return sync(cat, db, a.batch)
+    if op == "say":
+        session = nonblank(a.session, "会话 ID")
+        topic = nonblank(a.topic, "交流主题")
+        body = nonblank(a.file.read_text(encoding="utf-8"), "公屏内容")
+        key = uuid.uuid4().hex
+        db.execute("INSERT INTO message(id,session,topic,reply_to,body) VALUES (?,?,?,?,?)",
+                   (key, session, topic, a.reply_to, body))
+        return dict(message=key, topic=topic, reply_to=a.reply_to,
+                    save_paths=profiles.save_paths(cat.root))
     if op == "board":
         return board(db, a.limit, a.offset)
     if op == "published":
@@ -631,16 +719,17 @@ def execute(cat, db, a):
 
 def run(a):
     profile = profiles.partition(a.root)
-    if profile and profile["kind"] == "coordinator" and a.op in ("status", "board", "published"):
+    if profile and (a.op in ("board", "published") or profile["kind"] == "coordinator" and a.op == "status"):
         from contextlib import closing
         with Catalog(a.root) as cat:
             if a.op == "published":
                 return publications(cat.research, a.term, a.limit, a.offset)
+            if a.op == "board":
+                return dict(role=profile["role"], **public_board(cat, a.limit, a.offset))
             streams = []
             for origin, path in profiles.snapshots(a.root):
                 with closing(readonly(path)) as db:
-                    view = board(db, a.limit, a.offset) if a.op == "board" else dict(
-                        tasks=dict(db.execute("SELECT state,count(*) FROM task GROUP BY state")))
+                    view = dict(tasks=dict(db.execute("SELECT state,count(*) FROM task GROUP BY state")))
                     streams.append(dict(stream=origin, baseline=origin == "research", **view))
             return dict(role=profile["role"], streams=streams, tips=cat.tips)
     if a.op == "backup":
@@ -661,7 +750,7 @@ def run(a):
         return {"backup":str(path)}
     if a.op == "experiment":
         return experiments.run(a, state, current)
-    write = a.op in ("sync", "propose", "take", "focus", *DELIVER, "feedback")
+    write = a.op in ("sync", "propose", "take", "focus", "say", *DELIVER, "feedback")
     # Open the catalog after taking the writer lock. Two sync calls must not
     # accidentally compare a newer queue to the other caller's older snapshot.
     if a.op == "status" and not profiles.state_path(a.root).exists():

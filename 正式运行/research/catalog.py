@@ -60,7 +60,6 @@ class Catalog:
         self.research_stores = {}
         self.profile = profiles.load(self.root)
         self.partition = profiles.partition(self.root)
-        self.input_owners = profiles.owners(self.root, self.cfg["researchers"]) if self.partition else {}
         self.snapshot_sources = {}
 
     def __enter__(self):
@@ -121,12 +120,6 @@ class Catalog:
 
     def since(self, origin):
         return -2**63 if origin == "base" else self.cut
-
-    def owns(self, key):
-        if self.partition is None:
-            return True
-        return self.partition["kind"] == "researcher" and profiles.owner(
-            key, self.cfg["researchers"], self.input_owners) == self.partition["number"]
 
     def locate(self, key):
         origin, sep, local = key.partition(":")

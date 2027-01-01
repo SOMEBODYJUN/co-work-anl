@@ -1,6 +1,5 @@
 """Independent chat ownership; shared knowledge is read from Git snapshots."""
 from contextlib import closing
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -28,10 +27,8 @@ def identity(role):
     raise ValueError("身份为滚雪球N、研究者N或研究协调者")
 
 
-def activate(root, role, researchers):
+def activate(root, role, researchers=None):
     profile = identity(role)
-    if profile["kind"] == "researcher" and profile["number"] > researchers:
-        raise ValueError("研究者编号超出配置")
     path = Path(root) / LOCAL
     old = load(root)
     if old is not None and old != profile:
@@ -67,23 +64,8 @@ def partition(root):
     return profile if profile and profile["kind"] in ("researcher", "coordinator") else None
 
 
-def owners(root, researchers):
-    baseline = Path(root) / "research/state.sqlite"
-    if not baseline.is_file():
-        return {}
-    with closing(sqlite3.connect(baseline.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='inputs'").fetchone():
-            return {}
-        return {ref: (task - 1) % researchers + 1 for task, ref in db.execute(
-            "SELECT task,ref FROM inputs WHERE primary_batch=1")}
-
-
-def owner(key, researchers, assigned):
-    return assigned.get(key, int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], "big") % researchers + 1)
-
-
 def prepare_state(root):
-    """Copy existing task histories into disjoint streams; keep the baseline intact."""
+    """Join with an independent workspace, inheriting actual prior work when present."""
     root = Path(root)
     profile = partition(root)
     if profile is None:
@@ -91,7 +73,6 @@ def prepare_state(root):
     target = state_path(root)
     if target.exists():
         return
-    count = json.loads((root / "workspace.json").read_text())["researchers"]
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(dir=target.parent, suffix=".sqlite")
     os.close(fd)
@@ -100,8 +81,13 @@ def prepare_state(root):
             source.backup(db)
             with db:
                 db.execute("PRAGMA foreign_keys=ON")
-                keep = [row[0] for row in db.execute("SELECT id FROM task")
-                        if profile["kind"] == "researcher" and (row[0] - 1) % count + 1 == profile["number"]]
+                keep = set()
+                if profile["kind"] == "researcher":
+                    keep.update(row[0] for row in db.execute("SELECT id FROM task WHERE slot=?", (profile["number"],)))
+                    for task, payload in db.execute("SELECT task,payload FROM event WHERE kind='take'"):
+                        entry = json.loads(payload)
+                        if entry.get("role") == "author" and entry.get("slot") == profile["number"]:
+                            keep.add(task)
                 db.execute("CREATE TEMP TABLE keep(id INTEGER PRIMARY KEY)")
                 db.executemany("INSERT INTO keep VALUES (?)", [(n,) for n in keep])
                 if db.execute("SELECT 1 FROM sqlite_master WHERE name='feedback'").fetchone():
@@ -111,7 +97,7 @@ def prepare_state(root):
                     db.execute(f"DELETE FROM {table} WHERE task NOT IN keep")
                 db.execute("DELETE FROM task WHERE id NOT IN keep")
                 db.execute("CREATE TABLE project_partition(slot INTEGER NOT NULL, slots INTEGER NOT NULL)")
-                db.execute("INSERT INTO project_partition VALUES (?,?)", (profile["number"], count))
+                db.execute("INSERT INTO project_partition VALUES (?,0)", (profile["number"],))
             if db.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("研究分库外键校验失败")
         # A simultaneous local bootstrap may have finished first.

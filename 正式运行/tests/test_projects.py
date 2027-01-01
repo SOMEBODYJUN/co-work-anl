@@ -36,7 +36,7 @@ class Projects(unittest.TestCase):
 
     def clone(self, number):
         root = self.temp / f"researcher-{number}"
-        shutil.copytree(self.seed, root)
+        shutil.copytree(self.seed, root, ignore=shutil.ignore_patterns("workspaces"))
         profiles.activate(root, f"研究者{number}", 4)
         self.cli(root, "sync")
         return root
@@ -48,8 +48,10 @@ class Projects(unittest.TestCase):
 
     def publish(self, root, task=None, parent=None, trial=False):
         if task is None:
-            with engine.state(root, write=True) as db:
-                task = db.execute("SELECT id FROM task WHERE state='author_pool' ORDER BY id").fetchone()[0]
+            author = "author-" + root.name
+            task = self.cli(root, "take", "--role", "author", "--session", author, "--model", "fixture")["task"]
+        else:
+            author = f"author-{task}"
         with engine.state(root) as db, Catalog(root) as cat:
             ref = engine.refs(db, task)[0]
             thread = cat.material(ref)["threads"][0]
@@ -58,7 +60,7 @@ class Projects(unittest.TestCase):
         if parent:
             final["report"]["parent"] = parent
             final["report"]["body"] += f" [report:{parent}]"
-        author, reviewer = f"author-{task}", f"reviewer-{task}"
+        reviewer = f"reviewer-{task}"
         self.cli(root, "take", "--role", "author", "--task", task, "--session", author, "--model", "fixture")
         self.send(root, "first", task, author, source)
         if trial:
@@ -82,23 +84,24 @@ class Projects(unittest.TestCase):
         out.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, out)
 
-    def test_four_independent_material_partitions_preserve_baseline(self):
+    def test_open_researcher_ids_share_material_pool_and_preserve_baseline(self):
         original = (self.seed / "research/state.sqlite").read_bytes()
         expected = set()
         with closing(sqlite3.connect(self.seed / "research/state.sqlite")) as db:
             expected.update(r[0] for r in db.execute("SELECT ref FROM inputs WHERE primary_batch=1"))
-        seen, tasks = set(), set()
-        for number in range(1, 5):
+        tasks = set()
+        for number in (1, 17, 1234567, 1000000):
             root = self.clone(number)
-            with engine.state(root, write=True) as db:
-                owned = {r[0] for r in db.execute("SELECT ref FROM inputs WHERE primary_batch=1")}
-                self.assertFalse(owned & seen)
-                seen.update(owned)
-                with db:
-                    tasks.add(engine.new_task(db, "Independent topic", [next(iter(expected))]))
+            with engine.state(root) as db, Catalog(root) as cat:
+                self.assertEqual(db.execute("SELECT count(*) FROM task").fetchone()[0], 0)
+                self.assertEqual(set(cat.semantic_keys()) | set(cat.additional), expected)
+            result = self.cli(root, "take", "--role", "author", "--session", "author", "--model", "fixture")
+            tasks.add(result["task"])
+            self.assertEqual(result["slot"], number)
+            self.assertIsNotNone(self.cli(root, "status", "--slot", number)["active"])
             self.assertEqual((root / "research/state.sqlite").read_bytes(), original)
             self.assertEqual(self.cli(root, "sync")["created_tasks"], [])
-        self.assertEqual(seen, expected)
+            self.assertEqual([p.name for p in (root/"research/workspaces").iterdir()], [f"researcher-{number}"])
         self.assertEqual(len(tasks), 4)
 
     def test_peer_publications_cursor_and_independent_revision_branch(self):
@@ -118,14 +121,14 @@ class Projects(unittest.TestCase):
             self.assertIn(two, updates)
         self.exchange(second, first)
         with Catalog(first) as cat:
-            key = next(k for k in cat.semantic_keys() if cat.owns(k))
+            key = next(cat.semantic_keys())
         task = self.cli(first, "propose", "--session", "coord", "--topic", "Continue own result", "--refs", key)["task"]
         revised = self.publish(first, task, one)["report"]
         self.assertEqual(revised, one.rsplit("@", 1)[0] + "@2")
         self.exchange(first, second)
         with Catalog(second) as cat:
             self.assertIn(revised, {r["ref"] for r in cat.index(previous=cursor)["updates"]})
-            key = next(k for k in cat.semantic_keys() if cat.owns(k))
+            key = next(cat.semantic_keys())
         task = self.cli(second, "propose", "--session", "coord", "--topic", "Independent branch", "--refs", key)["task"]
         fork = self.publish(second, task, revised)["report"]
         self.assertNotEqual(fork.rsplit("@", 1)[0], revised.rsplit("@", 1)[0])
@@ -145,17 +148,29 @@ class Projects(unittest.TestCase):
         git(self.seed, "remote", "add", "origin", str(bare))
         git(self.seed, "push", "-q", "origin", "HEAD")
         roots = []
+        announcements = []
         for number in (1, 2):
             root = self.temp / f"git-{number}"
             git(self.temp, "clone", "-q", str(bare), str(root))
             profiles.activate(root, f"研究者{number}", 4)
             self.cli(root, "sync")
             self.publish(root)
+            note = root / "message.txt"
+            note.write_text(f"Researcher {number} comparing independent mechanisms")
+            announcements.append(self.cli(root, "say", "--session", f"researcher-{number}",
+                                          "--topic", "Shared question", "--file", note)["message"])
             git(root, "add", f"research/streams/researcher-{number}")
             git(root, "commit", "-qm", f"Researcher {number}")
             roots.append(root)
         git(roots[0], "push", "-q", "origin", "HEAD")
         git(roots[1], "pull", "-q", "--no-rebase", "--no-edit")
+        self.assertEqual(len(self.cli(roots[1], "board")["messages"]), 2)
+        reply = roots[1] / "reply.txt"
+        reply.write_text("Compare the counterexample in the first announcement")
+        self.cli(roots[1], "say", "--session", "researcher-2", "--topic", "Shared question",
+                 "--reply-to", announcements[0], "--file", reply)
+        git(roots[1], "add", "research/streams/researcher-2")
+        git(roots[1], "commit", "-qm", "Public reply")
         git(roots[1], "push", "-q", "origin", "HEAD")
         reader = self.temp / "reader"
         git(self.temp, "clone", "-q", str(bare), str(reader))
@@ -166,7 +181,9 @@ class Projects(unittest.TestCase):
         self.cli(reader, "sync")
         board = self.cli(reader, "board")
         self.assertEqual({row["stream"] for row in board["streams"]},
-                         {"research", "research/coordinator", "research/researcher-1", "research/researcher-2"})
+                         {"research/coordinator", "research/researcher-1", "research/researcher-2"})
+        self.assertEqual(len(board["messages"]), 3)
+        self.assertIn(announcements[0], {row["reply_to"] for row in board["messages"]})
         self.assertEqual(len(self.cli(reader, "published")), 2)
 
     def test_single_rolling_chat_initializes_only_its_queue(self):

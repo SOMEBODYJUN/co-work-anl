@@ -1,4 +1,4 @@
-# 研究者 1 至 4 · 从原件到跨篇判断
+# 研究者 · 从原件到跨篇判断
 
 在“正式运行”目录执行命令。研究者读[研究任务](prompts/researcher.md)，协调席读[协调任务](prompts/coordinator.md)，独立复核席读[复核任务](prompts/reviewer.md)。工具提供材料、记录判断、执行指定的本地计算、接续版本。宿主与协调席负责实际派工、隔离上下文和实质裁决。
 
@@ -20,7 +20,7 @@ python3 run.py research take --role author --slot 1 --session "$AUTHOR" --model 
 python3 run.py research packet "$TASK" --session "$AUTHOR" --markdown
 ```
 
-可在 take 时加 `--task 任务号`。按研究位在 `research/workspaces/researcher-1/` 至 `researcher-4/` 分开保存每次尝试，复核另用独立目录。同时认领同一任务只能成功一次。重复认领手里的任务会返回现有阶段。
+可在 take 时加 `--task 本人任务号`，从自己的已有课题接续。研究者编号为任意正整数，各自在 `research/workspaces/researcher-N/` 保存尝试，复核另用独立目录。新加入时不会预领整库；没有本人待领课题时，take 从共同材料入口选一个小组开始调查，也可以先 propose 自主选题。重复认领本人手里的任务会返回现有阶段。
 
 首读包带 06、07、研究指南、共同研究方法、当席任务和原串入口。同会话续派仅传当前阶段材料；会话丢失或需要完整接续时加 `--resume`。按 `originals` 从头读到末尾。长串可以保存到该席的新文件，按人物和段落分批读。下面按每段约 6000 字切出连续范围。将最后的参数 0 改成上一次输出的结束位置读下一段。
 
@@ -58,6 +58,9 @@ python3 run.py catalog show claim base:C-000002@3
 python3 run.py catalog show report base:R-000003@3
 python3 run.py research published 意愿
 python3 run.py research post "$TASK" --session "$AUTHOR" --file message.md
+python3 run.py research board
+python3 run.py research say --session "$AUTHOR" --topic "$QUESTION" --file public-message.md
+python3 run.py research say --session "$AUTHOR" --topic "$QUESTION" --reply-to "$MESSAGE" --file reply.md
 python3 run.py research propose --session "$AUTHOR" --topic "$QUESTION" --refs "$REF1" "$REF2"
 python3 run.py research focus "$TASK" --session "$AUTHOR" --topic "$QUESTION" --refs "$REF1" "$REF2"
 python3 run.py catalog lineage claim "$CLAIM_VERSION"
@@ -156,7 +159,7 @@ python3 run.py research reassign "$TASK" --owner "$OLD_SESSION" --session "$MAIN
 
 新会话用原任务号重新认领，先独立读原件，再按阶段接回存档。复核席换人时也保留旧判断，新席独立完成复核。所有交稿、退回、接手和发表记录保存在 `research/state.sqlite`。宿主需要保证独立会话实际只接触该阶段的材料。会话 ID 只能帮助发现明显冲突，文件系统由宿主管理。
 
-认领新任务时自动 sync，也可随时手动执行。独立研究位只将属于本位的主材料入队，组内按类别与原串分组，每组至多 8 项；其他位的原件和知识仍可自由搜证与引用。`--batch` 可调整手动同步时新增组的大小。开放或未分类的记录同样入队。新材料只追加，不干扰已领任务。补充入口分别检查报告、观点及观察是否已由语义链接或实际晋升处置覆盖；同轮有语义也可能有独立的新增知识。无实际知识变化的重复轮保留在原库供回查。
+认领新任务时自动 sync，也可随时手动执行。独立Chat共享完整材料池，sync 不预分或抢占整库。研究者可以先从公屏和共同目录自主提题；自动入口沿用原材料组，并优先选择已同步公屏中较少涉及的材料，不把材料划为某人的独占范围。不同问题可复用同一原件，公屏用具体问题、证据与分工协调。新材料不干扰已有课题。补充入口继续检查报告、观点及观察的独立知识变化，历史重复轮保留原库供回查。
 
 协调席核对已有研究成果后，确实不需要另立论文的材料入口可关闭；理由文件写清具体已有认识、实际证据和对应原件引用。未涉及的材料回到材料池。
 

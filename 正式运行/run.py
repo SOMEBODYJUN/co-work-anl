@@ -37,17 +37,21 @@ def invoke(root, script, args, capture=False):
                           cwd=root, capture_output=capture, text=True, check=capture)
 
 
-def configure(root, size, researchers, only=None):
-    if type(researchers) is not int or researchers < 1:
+def configure(root, size, researchers=None, only=None):
+    if researchers is not None and (type(researchers) is not int or researchers < 1):
         raise ValueError("Researcher count must be a positive integer")
     assignment = lane_module(root).init(root, size=size, only=only)
     config = {"schema": 1, "base_seq": assignment["base_seq"],
               "base_db": "rolling/research/A_rolling/state/knowledge.sqlite",
               "method_root": "rolling", "source_commit": read(root / "SOURCE.json")["source_commit"],
-              "researchers": researchers, "lanes": assignment["lanes"]}
+              "researcher_registration": "open", "lanes": assignment["lanes"]}
     path = root / "workspace.json"
-    if path.exists() and read(path) != config:
-        raise ValueError("Existing workspace has a different assignment")
+    if path.exists():
+        old = read(path)
+        old.pop("researchers", None)
+        old["researcher_registration"] = "open"
+        if old != config:
+            raise ValueError("Existing workspace has a different assignment")
     path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return config
 
@@ -62,9 +66,8 @@ def enter(root, role):
                 **lane_module(root).entry(root, int(rolling.group(1)), prepare=True)}
     if researcher:
         number = int(researcher.group(1))
-        count = read(root / "workspace.json")["researchers"]
-        if not 1 <= number <= count:
-            raise ValueError(f"Researcher number must be between 1 and {count}")
+        if number < 1:
+            raise ValueError("研究者使用正整数编号")
         state = json.loads(invoke(root, "research/engine.py", ["status", "--slot", str(number)], capture=True).stdout)
         active = state.get("active")
         return {"role": f"研究者{number}", "slot": number, "active": active,
@@ -117,7 +120,7 @@ def verify(root):
     research_path = profiles.state_path(root)
     if research_path.is_file():
         research_check = verify_research(root)
-    elif "researchers" in config:
+    elif "researchers" in config or config.get("researcher_registration") == "open":
         research_check = {"ok": False, "errors": ["研究台状态库不存在"]}
     return {"ok": not changed and not runtime_differences and all(x["integrity"] == "ok" and not x["foreign_key_errors"] for x in checked) and (research_check is None or research_check["ok"]),
             "changed_research_methods": changed, "runtime_differences": runtime_differences, "databases": checked,
@@ -146,7 +149,7 @@ def verify_research(root):
                 errors.append(f"任务 {row['id']} 的阶段与认领人不一致")
             if bool(row["slot"]) != (row["state"] in engine.SEATS["author"]):
                 errors.append(f"任务 {row['id']} 的研究位不一致")
-            if row["slot"] and not 1 <= row["slot"] <= cat.cfg["researchers"]:
+            if row["slot"] and row["slot"] < 1:
                 errors.append(f"任务 {row['id']} 的研究位越界")
             if not engine.refs(db, row["id"]):
                 errors.append(f"任务 {row['id']} 缺少材料")
@@ -262,7 +265,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     setup = sub.add_parser("prepare")
     setup.add_argument("--size", type=int, default=200)
-    setup.add_argument("--researchers", type=int, default=4)
+    setup.add_argument("--researchers", type=int, help=argparse.SUPPRESS)
     setup.add_argument("--role", help="独立Chat身份：滚雪球N、研究者N、研究协调者")
     role = sub.add_parser("enter")
     role.add_argument("role")
@@ -281,7 +284,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.command == "prepare":
-        profile = profiles.activate(root, args.role, args.researchers) if args.role else profiles.load(root)
+        profile = profiles.activate(root, args.role) if args.role else profiles.load(root)
         only = [profile["number"]] if profile and profile["kind"] == "rolling" else ([] if profile else None)
         config = configure(root, args.size, args.researchers, only=only)
         for lane in config["lanes"]:
