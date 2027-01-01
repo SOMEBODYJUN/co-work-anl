@@ -95,3 +95,36 @@
 | [r32](images/p028/r32.jpg) | 蓝笔 $v_i,v^i$ 的互逆升降及红笔 $v_i^{(g)}$，底部混合指标 $b^\gamma_\beta$ | DG-B-p028-04 |
 
 第 27 页的 $\partial_\beta n\cdot r_\xi$ 与 $b_{\beta\xi}$ 在一行缺负号，而其后 $\sum Dg=-b$；依据 `images/p027/r32.jpg`、`images/p028/r12.jpg` 以及对 $n\cdot r_\xi=0$ 求导，保真稿录原笔，复习稿蓝色订正。第 28 页“最短曲线”按局部表述解释；原笔未限制区间，依据图与测地线定义，复习稿明确范围。
+
+## 物理页 29–32
+
+每页先看 `images/pNNN/full.jpg` 确认两栏顺序与跨页，再看下表列出的六个重叠高分辨率区域（`images/pNNN/rXY.jpg`）；表内“单元”是保真稿锚点。
+
+| 页 | 区域与可见首末内容 | 单元 |
+| --- | --- | --- |
+| 29 | [r11](images/p029/r11.jpg)：$k\sin\theta$、参数网图与 $\theta(s)$；左栏中线初行 | 01 |
+| 29 | [r12](images/p029/r12.jpg)：非正交 $e_1,e_2$、$V=\lambda^1e_1+\lambda^2e_2$、Gram 方程起头 | 04 |
+| 29 | [r21](images/p029/r21.jpg)：坐标曲线 $k_{g1}$、$k_g=0$、最短与测地线用语 | 02 |
+| 29 | [r22](images/p029/r22.jpg)：Gram 逆矩阵；变化标架 $e_1'(t)$ 的内积与矩阵 | 04、05 |
+| 29 | [r31](images/p029/r31.jpg)：左栏球面图、经纬线判断，含难辨 iff 一行 | 03 |
+| 29 | [r32](images/p029/r32.jpg)：$G^{-1}$ 求 $A_1^i$ 与 $n_\alpha\cdot r_\xi=-b_{\alpha\xi}$ 收尾 | 05 |
+| 30 | [r11](images/p030/r11.jpg)：测地线方程的 $\gamma,\alpha,\beta$ 指标和二阶导数 | 01 |
+| 30 | [r12](images/p030/r12.jpg)：$n_1$ 两投影、$-I^{-1}b$；下一组系数推导起头 | 03、04 |
+| 30 | [r21](images/p030/r21.jpg)：一阶系统初值、局部存在唯一前半 | 01、02 |
+| 30 | [r22](images/p030/r22.jpg)：$n_\beta$、Gram 矩阵、$D^\alpha_\beta$，反复核负号 | 04 |
+| 30 | [r31](images/p030/r31.jpg)：局部测地线、$S=k^2/0$ 原笔与三圈图 | 02 |
+| 30 | [r32](images/p030/r32.jpg)：原笔 $n_\beta=\sum b_\beta^\alpha r_\alpha$ 无负号、下面求 $\Gamma$ 的未完句 | 04 |
+| 31 | [r11](images/p031/r11.jpg)：球面经线示意和上幅多线图 | 01 |
+| 31 | [r12](images/p031/r12.jpg)：Gram lemma、$G_{ij}=e_i\cdot e_j$、$\partial_je_i$ 对称 | 02 |
+| 31 | [r21](images/p031/r21.jpg)：下幅球面图、变分法与方向导数开头 | 01 |
+| 31 | [r22](images/p031/r22.jpg)：$A_{kij}$ 三导数公式、蓝笔 proof 红笔删项 | 02 |
+| 31 | [r31](images/p031/r31.jpg)：方向导数求和与泛函 $F(f)$ | 01 |
+| 31 | [r32](images/p031/r32.jpg)：蓝红笔校对导数展开、$\partial_je_i=\sum C_{ij}^me_m$ | 02、03 |
+| 32 | [r11](images/p032/r11.jpg)：$F(f,f')$ 变分、$J(y)$ 定义及端点条件 | 01 |
+| 32 | [r12](images/p032/r12.jpg)：$A=GC$、$C=G^{-1}A$ 及 $C^m_{ij}$ | 02 |
+| 32 | [r21](images/p032/r21.jpg)：$y+\varepsilon\eta$、驻值、一阶变分 | 01 |
+| 32 | [r22](images/p032/r22.jpg)：Gauss–C 标题与指标下降第一组式 | 02 |
+| 32 | [r31](images/p032/r31.jpg)：分部积分与 Euler–Lagrange 方程 | 01 |
+| 32 | [r32](images/p032/r32.jpg)：$V_i=g_{i\eta}V^\eta$ 与 $G^{-1}$ 回升，跨页末行 | 02 |
+
+第 29 页 $k_{g1}$ 式依 `p029/r21.jpg` 的根号 $G$、分子 $\partial_v\log E$ 定稿；经纬线判断依 `p029/r31.jpg` 图与“经线是测地线，纬线不是”的相邻字行。第 30 页末行 $n_\beta$ 遗漏负号的依据是 `p030/r22.jpg` 同栏前两次 $D=-G^{-1}b$ 与 `p030/r32.jpg` 的原行，故原稿照录、复习稿订正。第 31 页蓝笔 proof 的删改依据 `p031/r22.jpg` 与 `p031/r32.jpg` 红笔划去项；只保留消去后的公式，另记原笔红色校改。第 32 页原笔 $y(x_1)=y(x_2)=0$ 与 $\eta(x_1)=\eta(x_2)=0$ 连写，依据 `p032/r11.jpg`、`p032/r21.jpg` 定为原文并在复习稿说明一般固定端点只需后者。
