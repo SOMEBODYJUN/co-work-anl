@@ -1,6 +1,6 @@
 # 画风确认后的美术制作顺序
 
-> 四个素材包现已完成，生产结果见[原画、编制器与美术交接](../../../artwork/pineapple/neighborhood-0.3.0/README.md)，程序见[五景运行模块](../../../integrations/pineapple-neighborhood/README.md)。当前按[0.3.0范围](../../pineapple-0.3.0-scope.md)进行Windows安装验收，结果另行登记。
+> 四个素材包与五景运行版已完成并通过Windows验收。生产结果见[原画、编制器与美术交接](../../../artwork/pineapple/neighborhood-0.3.0/README.md)，程序见[五景运行模块](../../../integrations/pineapple-neighborhood/README.md)，实际结论和画面见[0.3.0验收](../../pineapple-0.3.0-acceptance.md)。
 
 **2027-01-01，制作依据与交接标准。** 用户已确定本目录10张图板的画风。本轮保持角色轮廓、蓝衣主人、橙圈白斑犬、耳斑认侧、暖色地景与粗像素表现，按照[规范](art-bible.md)制作。画风无需重复征询，调整单帧、分层、结构或像素精度时记录原因。
 
