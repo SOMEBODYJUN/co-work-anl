@@ -20,24 +20,26 @@ index 3b4a155..97d76f1 100644
    </head>
    <body>
 diff --git a/package.json b/package.json
-index 68964a4..a7269e6 100644
+index 68964a4..6ade671 100644
 --- a/package.json
 +++ b/package.json
 @@ -2,5 +2,5 @@
    "name": "maodie-desktop-pet",
    "private": true,
 -  "version": "0.1.1",
-+  "version": "0.1.5",
++  "version": "0.2.0",
    "type": "module",
    "scripts": {
-@@ -14,5 +14,5 @@
+@@ -14,6 +14,7 @@
    },
    "dependencies": {
 -    "@tauri-apps/api": "^2.8.0",
 +    "@tauri-apps/api": "2.12.5",
      "@tauri-apps/plugin-store": "^2.4.0",
++    "pixi.js": "8.24.0",
      "react": "^19.1.1",
-@@ -22,5 +22,5 @@
+     "react-dom": "^19.1.1",
+@@ -22,5 +23,5 @@
    "devDependencies": {
      "@eslint/js": "^9.32.0",
 -    "@tauri-apps/cli": "^2.8.0",
@@ -45,10 +47,10 @@ index 68964a4..a7269e6 100644
      "@testing-library/react": "^16.3.0",
      "@types/node": "^24.1.0",
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index 08e9071..b5c9229 100644
+index 08e9071..5e3bff2 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
-@@ -10,6 +10,6 @@ importers:
+@@ -10,9 +10,12 @@ importers:
      dependencies:
        '@tauri-apps/api':
 -        specifier: ^2.8.0
@@ -57,7 +59,13 @@ index 08e9071..b5c9229 100644
 +        version: 2.12.5
        '@tauri-apps/plugin-store':
          specifier: ^2.4.0
-@@ -29,6 +29,6 @@ importers:
+         version: 2.4.4
++      pixi.js:
++        specifier: 8.24.0
++        version: 8.24.0
+       react:
+         specifier: ^19.1.1
+@@ -29,6 +32,6 @@ importers:
          version: 9.39.5
        '@tauri-apps/cli':
 -        specifier: ^2.8.0
@@ -66,7 +74,7 @@ index 08e9071..b5c9229 100644
 +        version: 2.12.6
        '@testing-library/react':
          specifier: ^16.3.0
-@@ -518,75 +518,75 @@ packages:
+@@ -518,75 +521,75 @@ packages:
      os: [win32]
 
 -  '@tauri-apps/api@2.11.1':
@@ -168,7 +176,96 @@ index 08e9071..b5c9229 100644
 +    resolution: {integrity: sha512-/cOeQgqq8PBDPODOjjT0YHs4qxKCHcQMWMiBm4rLM3JNr9mZE+PHNKOK4zAkhIUtYMNL/0fweW48VNvzD1AbqA==}
      engines: {node: '>= 10'}
      hasBin: true
-@@ -1980,56 +1980,56 @@ snapshots:
+@@ -638,4 +641,8 @@ packages:
+     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
+
++  '@types/earcut@3.2.4':
++    resolution: {integrity: sha512-I688mi107oflZOpzhs4EwasCN4ycLlZHf7XAGhM6EQIHEJkRTEuTL08lemIZOQ1YAACJoNoCzAiSDCJujpJLHA==}
++    deprecated: This is a stub types definition. earcut provides its own type definitions, so you do not need this installed.
++
+   '@types/estree-jsx@1.0.5':
+     resolution: {integrity: sha512-52CcUVNFyfb1A2ALocQw/Dd1BQFNmSdkuC3BkZ6iqhdMfQz7JWOFRuJFloOzjk+6WijU56m9oKXFAXc7o3Towg==}
+@@ -770,4 +777,11 @@ packages:
+     resolution: {integrity: sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw==}
+
++  '@webgpu/types@0.1.74':
++    resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
++
++  '@xmldom/xmldom@0.8.15':
++    resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
++    engines: {node: '>=10.0.0'}
++
+   acorn-jsx@5.3.2:
+     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
+@@ -877,4 +891,7 @@ packages:
+     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
+
++  colord@2.14.1:
++    resolution: {integrity: sha512-oAnRdUZtIoONz9y5JZEM/Ogg4m/eYIvpCvzFZIFOPfraLqVYTmevf61yeIhcLq/9EXztGOwF4O36pCu143BqGw==}
++
+   comma-separated-tokens@2.0.3:
+     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
+@@ -922,4 +939,7 @@ packages:
+     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
+
++  earcut@3.3.0:
++    resolution: {integrity: sha512-hgZvDTH+v/vKMPC83r0x7UiIl/FJeX0+OG16INfInE9Ch7oytO5wrYq3oVwPLZ2+4Cwnjo3DbAdFVYWW3VKBaQ==}
++
+   electron-to-chromium@1.5.398:
+     resolution: {integrity: sha512-AsvhAxopJGh6museTDMIjn6JpDYOfgu4RLlygomt87MUwBUqTfd/1EiPtx10/LZE8xpTvkP2E9Gafq7lkLtodQ==}
+@@ -1004,4 +1024,7 @@ packages:
+     engines: {node: '>=0.10.0'}
+
++  eventemitter3@5.0.4:
++    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
++
+   expect-type@1.4.0:
+     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
+@@ -1053,4 +1076,7 @@ packages:
+     engines: {node: '>=6.9.0'}
+
++  gifuct-js@2.1.2:
++    resolution: {integrity: sha512-rI2asw77u0mGgwhV3qA+OEgYqaDn5UNqgs+Bx0FGwSpuqfYn+Ir6RQY5ENNQ8SbIiG/m5gVa7CD5RriO4f4Lsg==}
++
+   glob-parent@6.0.2:
+     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
+@@ -1124,4 +1150,10 @@ packages:
+     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
++  ismobilejs@1.1.1:
++    resolution: {integrity: sha512-VaFW53yt8QO61k2WJui0dHf4SlL8lxBofUuUmwBo0ljPk0Drz2TiuDW4jo3wDcv41qy/SxrJ+VAzJ/qYqsmzRw==}
++
++  js-binary-schema-parser@2.0.3:
++    resolution: {integrity: sha512-xezGJmOb4lk/M1ZZLTR/jaBHQ4gG/lqQnJqdIv4721DMggsa1bDVlHXNeHYogaIEHD9vCRv0fcL4hMA+Coarkg==}
++
+   js-tokens@4.0.0:
+     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
+@@ -1311,4 +1343,7 @@ packages:
+     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
+
++  parse-svg-path@0.2.0:
++    resolution: {integrity: sha512-Tf7FFIrguPKQwzD4pWnYkR2VOv3raoHeKED80Bm+BYHI3KxC8KsgsGC5+fSMzAGDA6UEk4bHvmi+RsjmL3khpg==}
++
+   path-exists@4.0.0:
+     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
+@@ -1333,4 +1368,7 @@ packages:
+     engines: {node: '>=12'}
+
++  pixi.js@8.24.0:
++    resolution: {integrity: sha512-7RiwAqZAtePa9t52rQkeP/thD6uvfo+mN3/ysJAdTvfYmYhB9Oe7DtDrQ0CZrM03j4dVUC5UbI2VBtGFY1potw==}
++
+   postcss@8.5.24:
+     resolution: {integrity: sha512-8RyVklq0owXUTa4xlpzu4l9AaVKIdQvAcOHZWaMh98HgySsUtxRVf/chRe3dsSLqb6i40BzGRzEUddRaI+9TSw==}
+@@ -1445,4 +1483,8 @@ packages:
+     engines: {node: '>=8'}
+
++  tiny-lru@11.4.7:
++    resolution: {integrity: sha512-w/Te7uMUVeH0CR8vZIjr+XiN41V+30lkDdK+NRIDCUYKKuL9VcmaUEmaPISuwGhLlrTGh5yu18lENtR9axSxYw==}
++    engines: {node: '>=12'}
++
+   tinybench@2.9.0:
+     resolution: {integrity: sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg==}
+@@ -1980,56 +2022,56 @@ snapshots:
      optional: true
 
 -  '@tauri-apps/api@2.11.1': {}
@@ -250,8 +347,219 @@ index 08e9071..b5c9229 100644
 +      '@tauri-apps/api': 2.12.5
 
    '@testing-library/dom@10.4.1':
+@@ -2088,4 +2130,8 @@ snapshots:
+   '@types/deep-eql@4.0.2': {}
+
++  '@types/earcut@3.2.4':
++    dependencies:
++      earcut: 3.3.0
++
+   '@types/estree-jsx@1.0.5':
+     dependencies:
+@@ -2269,4 +2315,8 @@ snapshots:
+       tinyrainbow: 2.0.0
+
++  '@webgpu/types@0.1.74': {}
++
++  '@xmldom/xmldom@0.8.15': {}
++
+   acorn-jsx@5.3.2(acorn@8.18.0):
+     dependencies:
+@@ -2360,4 +2410,6 @@ snapshots:
+   color-name@1.1.4: {}
+
++  colord@2.14.1: {}
++
+   comma-separated-tokens@2.0.3: {}
+
+@@ -2394,4 +2446,6 @@ snapshots:
+   dom-accessibility-api@0.5.16: {}
+
++  earcut@3.3.0: {}
++
+   electron-to-chromium@1.5.398: {}
+
+@@ -2513,4 +2567,6 @@ snapshots:
+   esutils@2.0.3: {}
+
++  eventemitter3@5.0.4: {}
++
+   expect-type@1.4.0: {}
+
+@@ -2548,4 +2604,8 @@ snapshots:
+   gensync@1.0.0-beta.2: {}
+
++  gifuct-js@2.1.2:
++    dependencies:
++      js-binary-schema-parser: 2.0.3
++
+   glob-parent@6.0.2:
+     dependencies:
+@@ -2618,4 +2678,8 @@ snapshots:
+   isexe@2.0.0: {}
+
++  ismobilejs@1.1.1: {}
++
++  js-binary-schema-parser@2.0.3: {}
++
+   js-tokens@4.0.0: {}
+
+@@ -2934,4 +2998,6 @@ snapshots:
+       is-hexadecimal: 2.0.1
+
++  parse-svg-path@0.2.0: {}
++
+   path-exists@4.0.0: {}
+
+@@ -2946,4 +3012,17 @@ snapshots:
+   picomatch@4.0.5: {}
+
++  pixi.js@8.24.0:
++    dependencies:
++      '@types/earcut': 3.2.4
++      '@webgpu/types': 0.1.74
++      '@xmldom/xmldom': 0.8.15
++      colord: 2.14.1
++      earcut: 3.3.0
++      eventemitter3: 5.0.4
++      gifuct-js: 2.1.2
++      ismobilejs: 1.1.1
++      parse-svg-path: 0.2.0
++      tiny-lru: 11.4.7
++
+   postcss@8.5.24:
+     dependencies:
+@@ -3088,4 +3167,6 @@ snapshots:
+       has-flag: 4.0.0
+
++  tiny-lru@11.4.7: {}
++
+   tinybench@2.9.0: {}
+
+diff --git a/scripts/world-smoke.cjs b/scripts/world-smoke.cjs
+new file mode 100644
+index 0000000..b63f1c0
+--- /dev/null
++++ b/scripts/world-smoke.cjs
+@@ -0,0 +1,116 @@
++/* global console, process, window, Event, localStorage, location, __filename */
++// Run against a local Vite or preview server with playwright-core available.
++// Only a new temporary browser context is used. No Tauri permissions, login,
++// app-specific test hooks or replacement simulation clocks are needed.
++const port = Number(process.argv[2] || 1420);
++
++async function main() {
++  const { default: assert } = await import("node:assert/strict");
++  const { createRequire } = await import("node:module");
++  const { chromium } = createRequire(__filename)("playwright-core");
++  assert.ok(Number.isInteger(port) && port >= 1 && port <= 65535);
++  const browser = await chromium.launch({
++    ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } :
++      process.platform === "win32" ? { channel: "msedge" } : {}),
++    args: process.env.WORLD_TEST_CANVAS ? ["--disable-webgl"] : [],
++  });
++  try {
++    const page = await browser.newPage({ viewport: { width: 1000, height: 680 } });
++    const errors = [];
++    page.on("pageerror", e => errors.push(e.message));
++    page.setDefaultTimeout(60000);
++    const url = "http://127.0.0.1:" + port + "/?window=world";
++    const wait = (selector) => page.locator("main.world[data-ready=true]" + selector).waitFor();
++    const key = (code) => page.keyboard.press(code);
++    const pause = async () => {
++      await key("Escape");
++      await wait("[data-paused=true]");
++    };
++    const play = async () => {
++      await key("Escape");
++      await wait("[data-paused=false]");
++    };
++    const shot = async name => {
++      if (process.env.WORLD_TEST_IMAGES) {
++        await page.screenshot({ path: process.env.WORLD_TEST_IMAGES + "/" + name + ".png" });
++      }
++    };
++    const walk = async (direction, target) => {
++      await page.keyboard.down(direction);
++      await wait("[data-action=" + target + "]");
++      await page.keyboard.up(direction);
++      await wait("[data-owner=idle]");
++    };
++
++    await page.goto(url);
++    await wait("[data-action=pet]");
++    assert.equal(await page.locator("canvas").count(), 1);
++    await shot("room");
++    await key("Space");
++    await wait("[data-owner=pet]");
++    await shot("pet");
++    await wait("[data-owner=idle]");
++    await page.keyboard.down("d");
++    await wait("[data-owner=walk]");
++    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
++    await wait("[data-paused=true]");
++    await page.keyboard.up("d");
++    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
++    await wait("[data-paused=false][data-owner=idle]");
++    await walk("d", "door");
++    await key("Space");
++    await wait("[data-owner=clip]");
++    await shot("clip");
++    await wait("[data-scene=park][data-owner=idle]");
++    console.log("Room, pet, blur, door handoff and park reached.");
++    await wait("[data-intent=chase]");
++    await key("e");
++    await wait("[data-cat=sit]");
++    await shot("park");
++    await pause();
++    await page.getByRole("button", { name: "静音" }).click();
++    await page.getByRole("button", { name: "开启犬声" }).waitFor();
++    await play();
++    await key("q");
++    await wait("[data-intent=call]");
++    await pause();
++    const saveKey = "pineapple.world.v1";
++    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k))?.muted === true, saveKey);
++    await page.reload();
++    await wait("[data-scene=park][data-paused=false]");
++    await walk("d", "door");
++    await key("Space");
++    await wait("[data-scene=home]");
++    console.log("Quiet, safe cat perch, recall, pause, volume, persistence and return verified.");
++
++    // Place a normal saved game beside the grass, then exercise both complete
++    // actions by keyboard, including the distinct marks and cleanup poses.
++    await page.addInitScript(k => {
++      if (location.search !== "?window=world") return;
++      const data = JSON.parse(localStorage.getItem(k));
++      Object.assign(data, { scene: "park", owner: { x: 1126, y: 735 }, dog: { x: 1184, y: 647 } });
++      localStorage.setItem(k, JSON.stringify(data));
++    }, saveKey);
++    await page.reload();
++    await wait("[data-scene=park]");
++    for (const kind of ["pee", "poop"]) {
++      await key("r");
++      await wait("[data-dog=" + kind + "]");
++      await shot(kind);
++      await wait("[data-action=cleanup][data-deposits='1']");
++      await key("Space");
++      await wait("[data-owner=cleanup]");
++      await wait("[data-owner=idle][data-deposits='0']");
++    }
++    await page.setViewportSize({ width: 640, height: 420 });
++    assert.ok(await page.locator("footer").evaluate(el => el.scrollWidth <= el.clientWidth));
++    await pause();
++    await page.getByRole("button", { name: "保存并回桌面" }).click();
++    await page.waitForURL("**/?window=pet");
++    assert.deepEqual(errors, []);
++    console.log("Both relief/cleanup loops, small window and exit passed.");
++  } finally {
++    await browser.close();
++  }
++}
++main().catch(error => { console.error(error); process.exitCode = 1; });
 diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
-index 9637801..5a73421 100644
+index 9637801..ab15d70 100644
 --- a/src-tauri/Cargo.lock
 +++ b/src-tauri/Cargo.lock
 @@ -20,13 +20,13 @@ dependencies = [
@@ -980,7 +1288,7 @@ index 9637801..5a73421 100644
  [[package]]
  name = "maodie-desktop-pet"
 -version = "0.1.1"
-+version = "0.1.5"
++version = "0.2.0"
  dependencies = [
 - "dirs",
 + "base64 0.22.1",
@@ -2287,7 +2595,7 @@ index 9637801..5a73421 100644
 + "winnow 1.0.4",
 +]
 diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
-index 7a14d0e..49b1321 100644
+index 7a14d0e..5ed258a 100644
 --- a/src-tauri/Cargo.toml
 +++ b/src-tauri/Cargo.toml
 @@ -1,6 +1,6 @@
@@ -2295,7 +2603,7 @@ index 7a14d0e..49b1321 100644
  name = "maodie-desktop-pet"
 -version = "0.1.1"
 -description = "圆头耄耋跨平台桌宠"
-+version = "0.1.5"
++version = "0.2.0"
 +description = "菠萝之王跨平台桌宠"
  authors = ["Maodie contributors"]
  edition = "2021"
@@ -5763,42 +6071,87 @@ index 0000000..be8e061
 +    );
 +}
 diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
-index 763df27..1d4e516 100644
+index 763df27..2811bcc 100644
 --- a/src-tauri/src/lib.rs
 +++ b/src-tauri/src/lib.rs
-@@ -4,5 +4,4 @@ mod error;
+@@ -1,8 +1,8 @@
+ mod commands;
+ mod error;
++mod world;
+
  use commands::llm::{cancel_chat_stream, start_chat_stream, validate_llm_config, ChatState};
  use commands::secrets::{delete_api_key, save_api_key};
 -use commands::trash::move_paths_to_trash;
  use tauri::menu::{CheckMenuItem, Menu, MenuItem};
  use tauri::tray::TrayIconBuilder;
-@@ -11,4 +10,7 @@ use tauri::{Emitter, Manager, WebviewWindow};
+@@ -10,7 +10,11 @@ use tauri::{Emitter, Manager, WebviewWindow};
+
  fn toggle(window: &WebviewWindow) {
-     if window.is_visible().unwrap_or(false) {
+-    if window.is_visible().unwrap_or(false) {
++    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
 +        if window.label() == "chat" {
 +            let _ = window.emit_to("chat", "chat://hiding", ());
 +        }
          let _ = window.hide();
      } else {
-@@ -40,11 +42,35 @@ fn notify_chat_closed(app: tauri::AppHandle) {
++        let _ = window.unminimize();
+         let _ = window.show();
+         let _ = window.set_focus();
+@@ -20,4 +24,7 @@ fn toggle(window: &WebviewWindow) {
+ #[tauri::command]
+ fn toggle_chat_window(app: tauri::AppHandle) {
++    if !world::desktop(&app) {
++        return;
++    }
+     if let Some(window) = app.get_webview_window("chat") {
+         toggle(&window);
+@@ -38,32 +45,86 @@ fn notify_chat_closed(app: tauri::AppHandle) {
+ }
+
++const QUIT_FOR_UPDATE: &str = "--quit-for-update";
++
  pub fn run() {
-     tauri::Builder::default()
+-    tauri::Builder::default()
++    let commands: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
++        save_api_key,
++        delete_api_key,
++        validate_llm_config,
++        start_chat_stream,
++        cancel_chat_stream,
++        toggle_chat_window,
++        show_settings_window,
++        notify_chat_closed,
++        world::enter_world,
++        world::pet_mode,
++        world::ack_pet_pause,
++        world::world_ready,
++        world::open_world_chat,
++        world::world_alive,
++        world::world_outdoors,
++        world::load_world,
++        world::save_world,
++        world::close_world
++    ];
++    let app = tauri::Builder::default()
 +        // Acquire the app-identifier lock before opening stores or creating windows.
-+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-+            if let Some(window) = app.get_webview_window("pet") {
-+                let _ = window.unminimize();
-+                let _ = window.show();
-+                let _ = window.set_focus();
++        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
++            if args.len() == 2 && args[1] == QUIT_FOR_UPDATE {
++                world::quit(app);
++            } else {
++                world::focus_active(app);
 +            }
 +        }))
++        .manage(world::Coordinator::default())
          .plugin(tauri_plugin_store::Builder::new().build())
          .manage(ChatState::default())
 +        .on_window_event(|window, event| {
++            world::window_event(window.app_handle(), window.label(), event);
 +            // Alt+F4 must not destroy either singleton webview.
 +            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
 +                if window.label() == "pet" {
 +                    // Hidden chat and settings windows otherwise outlive the pet.
-+                    window.app_handle().exit(0);
++                    api.prevent_close();
++                    world::quit(window.app_handle());
 +                } else if matches!(window.label(), "chat" | "settings") {
 +                    api.prevent_close();
 +                    if window.label() == "chat" {
@@ -5815,40 +6168,1073 @@ index 763df27..1d4e516 100644
 
 -            let show = MenuItem::with_id(app, "show", "显示/隐藏桌宠", true, None::<&str>)?;
 +            let show = MenuItem::with_id(app, "show", "显示/隐藏菠萝之王", true, None::<&str>)?;
++            let home = MenuItem::with_id(app, "world", "小屋与散步", true, None::<&str>)?;
              let recall = MenuItem::with_id(app, "recall", "唤回到主显示器", true, None::<&str>)?;
              let settings = MenuItem::with_id(app, "settings", "设置…", true, None::<&str>)?;
-@@ -54,5 +80,9 @@ pub fn run() {
+-            let top = CheckMenuItem::with_id(app, "top", "始终置顶", true, true, None::<&str>)?;
+-            let mute =
+-                CheckMenuItem::with_id(app, "mute", "静音（预留）", false, false, None::<&str>)?;
++            let top = CheckMenuItem::with_id(app, "top", "桌宠始终置顶", true, true, None::<&str>)?;
              let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-             let menu = Menu::with_items(app, &[&show, &recall, &settings, &top, &mute, &quit])?;
+-            let menu = Menu::with_items(app, &[&show, &recall, &settings, &top, &mute, &quit])?;
 -            TrayIconBuilder::new()
+-                .menu(&menu)
++            let menu = Menu::with_items(app, &[&show, &home, &recall, &settings, &top, &quit])?;
 +            let mut tray = TrayIconBuilder::new().tooltip("菠萝之王");
 +            if let Some(icon) = app.default_window_icon() {
 +                tray = tray.icon(icon.clone());
 +            }
-+            tray
-                 .menu(&menu)
++            tray.menu(&menu)
                  .on_menu_event(|app, event| match event.id.as_ref() {
-@@ -83,5 +113,4 @@ pub fn run() {
++                    "world" => world::open(app),
+                     "show" => {
+-                        if let Some(window) = app.get_webview_window("pet") {
++                        if let Some(window) = world::active(app) {
+                             toggle(&window);
+                         }
+                     }
+                     "recall" => {
+-                        if let Some(window) = app.get_webview_window("pet") {
++                        if let Some(window) = world::active(app) {
++                            let _ = window.unminimize();
+                             let _ = window.center();
+                             let _ = window.show();
++                            let _ = window.set_focus();
+                         }
+                     }
+@@ -76,5 +137,5 @@ pub fn run() {
+                         }
+                     }
+-                    "quit" => app.exit(0),
++                    "quit" => world::quit(app),
+                     _ => {}
+                 })
+@@ -82,16 +143,31 @@ pub fn run() {
+             Ok(())
          })
-         .invoke_handler(tauri::generate_handler![
+-        .invoke_handler(tauri::generate_handler![
 -            move_paths_to_trash,
-             save_api_key,
-             delete_api_key,
-@@ -93,5 +122,10 @@ pub fn run() {
-             notify_chat_closed
-         ])
+-            save_api_key,
+-            delete_api_key,
+-            validate_llm_config,
+-            start_chat_stream,
+-            cancel_chat_stream,
+-            toggle_chat_window,
+-            show_settings_window,
+-            notify_chat_closed
+-        ])
 -        .run(tauri::generate_context!())
 -        .expect("failed to run maodie desktop pet");
++        .invoke_handler(move |invoke| {
++            let message = &invoke.message;
++            if !world::allowed(message.webview_ref().label(), message.command()) {
++                invoke.resolver.reject("当前窗口无法使用此操作");
++                return true;
++            }
++            commands(invoke)
++        })
 +        .build(tauri::generate_context!())
-+        .expect("failed to build maodie desktop pet")
-+        .run(|app, event| {
-+            if matches!(event, tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit) {
-+                app.state::<ChatState>().shutdown();
++        .expect("failed to build maodie desktop pet");
++
++    // Plugin initialization forwards a second process's arguments during
++    // build(). A first-process update request must not run setup or create UI.
++    if std::env::args_os()
++        .skip(1)
++        .eq([std::ffi::OsString::from(QUIT_FOR_UPDATE)])
++    {
++        tauri_plugin_single_instance::destroy(&app);
++        return;
++    }
++    app.run(|app, event| {
++        if matches!(
++            event,
++            tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
++        ) {
++            app.state::<ChatState>().shutdown();
++        }
++    });
+ }
+diff --git a/src-tauri/src/world/mod.rs b/src-tauri/src/world/mod.rs
+new file mode 100644
+index 0000000..303be13
+--- /dev/null
++++ b/src-tauri/src/world/mod.rs
+@@ -0,0 +1,442 @@
++// Desktop and world are two views of one pet. Reserve a fresh label before
++// creating a hidden webview. The renderer waits for the desktop clock's ACK.
++// All show/hide/destroy transitions run on the main thread without mode locks.
++mod session;
++mod storage;
++
++pub(crate) use session::allowed;
++use session::{generation, PetMode, Phase, Session};
++use std::{sync::Mutex, time::Duration};
++use storage::Snapshot;
++use tauri::{
++    AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
++};
++use tokio::sync::oneshot;
++use tokio::time::{sleep, timeout};
++
++const STALE: &str = "小屋窗口已关闭";
++const SAVE_ERROR: &str = "无法保存小屋进度，请检查磁盘空间或文件权限";
++type Result<T> = std::result::Result<T, &'static str>;
++
++#[derive(Default)]
++pub(crate) struct Coordinator {
++    session: Mutex<Session>,
++    // Separate file serialization. Neither this nor session is held across
++    // an await, a UI call, or a dispatch to the main thread.
++    disk: Mutex<()>,
++}
++
++fn update<T>(app: &AppHandle, f: impl FnOnce(&mut Session) -> T) -> T {
++    let state = app.state::<Coordinator>();
++    let mut session = state.session.lock().unwrap_or_else(|e| e.into_inner());
++    f(&mut session)
++}
++
++fn main_thread(app: &AppHandle, f: impl FnOnce(&AppHandle) + Send + 'static) -> Result<()> {
++    let handle = app.clone();
++    app.run_on_main_thread(move || f(&handle))
++        .map_err(|_| STALE)
++}
++
++fn label(id: u64) -> String {
++    format!("world-{id}")
++}
++
++fn show(window: &WebviewWindow) -> tauri::Result<()> {
++    window.unminimize()?;
++    window.show()?;
++    window.set_focus()
++}
++
++pub(crate) fn desktop(app: &AppHandle) -> bool {
++    update(app, |s| !s.pet_mode().paused)
++}
++
++pub(crate) fn active(app: &AppHandle) -> Option<WebviewWindow> {
++    let target = update(app, |s| match s.phase {
++        Phase::Desktop | Phase::Loading => Some("pet".to_string()),
++        Phase::Playing => Some(label(s.id)),
++        _ => None,
++    })?;
++    app.get_webview_window(&target)
++}
++
++pub(crate) fn focus_active(app: &AppHandle) {
++    // A second launch can arrive before the first setup has completed.
++    if app.try_state::<Coordinator>().is_some() {
++        let _ = main_thread(app, |app| {
++            if let Some(window) = active(app) {
++                let _ = show(&window);
 +            }
 +        });
- }
++    }
++}
++
++fn hide_chat(app: &AppHandle) {
++    if let Some(chat) = app.get_webview_window("chat") {
++        if chat.is_visible().unwrap_or(false) {
++            let _ = chat.emit_to("chat", "chat://hiding", ());
++            let _ = chat.hide();
++        }
++    }
++    let _ = app.emit_to("pet", "chat://closed", ());
++}
++
++fn restore(app: &AppHandle, id: u64) {
++    let Some(quit) = update(app, |s| s.finish(id)) else {
++        return;
++    };
++    if quit {
++        app.exit(0);
++        return;
++    }
++    if let Some(pet) = app.get_webview_window("pet") {
++        // Keep the same window, native position, user settings, and player.
++        let _ = pet.show();
++        let _ = pet.emit_to("pet", "pet://mode", update(app, |s| s.pet_mode()));
++    }
++}
++
++fn retire(app: &AppHandle, id: u64) {
++    if !update(app, |s| s.current(id)) {
++        return;
++    }
++    if let Some(window) = app.get_webview_window(&label(id)) {
++        let _ = window.hide();
++        let _ = window.destroy();
++    }
++    // Destroyed may also have arrived synchronously. finish() is idempotent.
++    restore(app, id);
++}
++
++fn abort_start(app: &AppHandle, id: u64) {
++    let _ = main_thread(app, move |app| {
++        if update(app, |s| {
++            s.current(id) && matches!(s.phase, Phase::Loading | Phase::Pausing)
++        }) {
++            retire(app, id);
++            let _ = app.emit_to("chat", "world://unavailable", ());
++        }
++    });
++}
++
++pub(crate) fn open(app: &AppHandle) {
++    let Some(id) = update(app, Session::begin) else {
++        if update(app, |s| s.phase == Phase::Playing) {
++            hide_chat(app);
++            focus_active(app);
++        }
++        return;
++    };
++    let handle = app.clone();
++    tauri::async_runtime::spawn(async move {
++        sleep(Duration::from_secs(25)).await;
++        abort_start(&handle, id);
++    });
++    // WebView2 creation can deadlock in a synchronous command on Windows.
++    let handle = app.clone();
++    tauri::async_runtime::spawn_blocking(move || {
++        let result = WebviewWindowBuilder::new(
++            &handle,
++            label(id),
++            WebviewUrl::App("index.html?window=world".into()),
++        )
++        .title("菠萝之王 · 小屋与散步")
++        .inner_size(1000.0, 680.0)
++        .min_inner_size(640.0, 420.0)
++        .resizable(true)
++        .center()
++        .visible(false)
++        .focused(false)
++        .incognito(true)
++        .build();
++        match result {
++            Err(_) => abort_start(&handle, id),
++            Ok(window) if !update(&handle, |s| s.current(id)) => {
++                let _ = window.destroy();
++            }
++            Ok(_) => {}
++        }
++    });
++}
++
++#[tauri::command]
++pub(crate) fn enter_world(app: AppHandle) -> Result<()> {
++    main_thread(&app, open)
++}
++
++#[tauri::command]
++pub(crate) fn pet_mode(app: AppHandle) -> PetMode {
++    update(&app, |s| s.pet_mode())
++}
++
++#[tauri::command]
++pub(crate) fn ack_pet_pause(app: AppHandle, generation: u64) {
++    update(&app, |s| s.acknowledge(generation));
++}
++
++fn handoff(app: &AppHandle, id: u64) -> Result<()> {
++    if !update(app, |s| s.activate(id)) {
++        return Err(STALE);
++    }
++    let started = (|| {
++        let world = app.get_webview_window(&label(id)).ok_or(STALE)?;
++        app.get_webview_window("pet")
++            .ok_or(STALE)?
++            .hide()
++            .map_err(|_| STALE)?;
++        hide_chat(app);
++        show(&world).map_err(|_| STALE)?;
++        monitor(app.clone(), id);
++        Ok(())
++    })();
++    if started.is_err() {
++        retire(app, id);
++    }
++    started
++}
++
++#[tauri::command]
++pub(crate) async fn world_ready(app: AppHandle, window: WebviewWindow) -> Result<()> {
++    let id = generation(window.label()).ok_or(STALE)?;
++    // A page reload keeps this native window and its exclusive ownership.
++    if update(&app, |s| s.current(id) && s.phase == Phase::Playing) {
++        return Ok(());
++    }
++    let rx = update(&app, |s| s.pause(id)).ok_or(STALE)?;
++    let mode = update(&app, |s| s.pet_mode());
++    if app.emit_to("pet", "pet://mode", mode).is_err()
++        || !matches!(timeout(Duration::from_secs(5), rx).await, Ok(Ok(())))
++    {
++        abort_start(&app, id);
++        return Err("桌面上的菠萝暂时没有回应");
++    }
++    let (done, result) = oneshot::channel();
++    main_thread(&app, move |app| {
++        let _ = done.send(handoff(app, id));
++    })?;
++    result.await.map_err(|_| STALE)?
++}
++
++// Recover from a dead renderer even if WebView2 still owns a native window.
++// Do not mistake a minimized, sleeping or unfocused WebView for a crash.
++fn monitor(app: AppHandle, id: u64) {
++    tauri::async_runtime::spawn(async move {
++        loop {
++            sleep(Duration::from_secs(15)).await;
++            if !update(&app, |s| s.current(id)) {
++                break;
++            }
++            if main_thread(&app, move |app| {
++                if !update(app, |s| s.current(id) && s.phase == Phase::Playing) {
++                    return;
++                }
++                let Some(world) = app.get_webview_window(&label(id)) else {
++                    return restore(app, id);
++                };
++                if !world.is_focused().unwrap_or(false) {
++                    update(app, |s| s.probe_pending = false);
++                    return;
++                }
++                if update(app, |s| std::mem::replace(&mut s.probe_pending, true))
++                    || world
++                        .eval("window.dispatchEvent(new Event('pineapple:probe'))")
++                        .is_err()
++                {
++                    retire(app, id);
++                }
++            })
++            .is_err()
++            {
++                break;
++            }
++        }
++    });
++}
++
++#[tauri::command]
++pub(crate) fn world_alive(app: AppHandle, window: WebviewWindow) {
++    update(&app, |s| {
++        if generation(window.label()) == Some(s.id) {
++            s.probe_pending = false;
++        }
++    });
++}
++
++#[tauri::command]
++pub(crate) fn open_world_chat(app: AppHandle, window: WebviewWindow) -> Result<()> {
++    let id = generation(window.label()).ok_or(STALE)?;
++    if !update(&app, |s| s.current(id) && s.phase == Phase::Playing) {
++        return Err(STALE);
++    }
++    let chat = app.get_webview_window("chat").ok_or(STALE)?;
++    // Anchor to this view's monitor, never to the hidden desktop pet.
++    if let (Ok(Some(monitor)), Ok(pos), Ok(size), Ok(chat_size)) = (
++        window.current_monitor(),
++        window.outer_position(),
++        window.outer_size(),
++        chat.outer_size(),
++    ) {
++        let work = monitor.work_area();
++        let max_x = work.position.x + work.size.width.saturating_sub(chat_size.width) as i32;
++        let max_y = work.position.y + work.size.height.saturating_sub(chat_size.height) as i32;
++        let x = pos.x + size.width as i32 - chat_size.width as i32 - 16;
++        let _ = chat.set_position(PhysicalPosition::new(
++            x.clamp(work.position.x, max_x),
++            (pos.y + 48).clamp(work.position.y, max_y),
++        ));
++    }
++    show(&chat).map_err(|_| "无法打开对话")
++}
++
++fn read_save(app: &AppHandle) -> Result<Option<Snapshot>> {
++    let dir = app.path().app_data_dir().map_err(|_| SAVE_ERROR)?;
++    let state = app.state::<Coordinator>();
++    let _disk = state.disk.lock().map_err(|_| SAVE_ERROR)?;
++    storage::load(&dir).map_err(|_| "无法读取小屋进度")
++}
++
++#[tauri::command]
++pub(crate) async fn world_outdoors(app: AppHandle) -> Result<bool> {
++    Ok(read_save(&app)?.is_some_and(|snapshot| snapshot.outdoors()))
++}
++
++#[tauri::command]
++pub(crate) async fn load_world(app: AppHandle, window: WebviewWindow) -> Result<Option<Snapshot>> {
++    let id = generation(window.label()).ok_or(STALE)?;
++    if !update(&app, |s| {
++        s.current(id) && matches!(s.phase, Phase::Loading | Phase::Playing)
++    }) {
++        return Err(STALE);
++    }
++    read_save(&app)
++}
++
++fn write_save(app: &AppHandle, id: u64, snapshot: Option<Snapshot>, closing: bool) -> Result<()> {
++    let state = app.state::<Coordinator>();
++    let _disk = state.disk.lock().map_err(|_| SAVE_ERROR)?;
++    // Check after acquiring the disk lock so a late autosave can't overwrite
++    // the final save or a newer session, even if the old webview was destroyed.
++    if !update(app, |s| {
++        s.current(id)
++            && if closing {
++                s.phase == Phase::Saving
++            } else {
++                matches!(s.phase, Phase::Playing | Phase::Closing)
++            }
++    }) {
++        return Err(STALE);
++    }
++    if let Some(value) = snapshot {
++        let dir = app.path().app_data_dir().map_err(|_| SAVE_ERROR)?;
++        storage::save(&dir, &value).map_err(|_| SAVE_ERROR)?;
++    }
++    if closing {
++        update(app, |s| {
++            if s.current(id) {
++                s.phase = Phase::Retiring;
++            }
++        });
++    }
++    Ok(())
++}
++
++#[tauri::command]
++pub(crate) async fn save_world(
++    app: AppHandle,
++    window: WebviewWindow,
++    snapshot: Snapshot,
++) -> Result<()> {
++    let id = generation(window.label()).ok_or(STALE)?;
++    tauri::async_runtime::spawn_blocking(move || write_save(&app, id, Some(snapshot), false))
++        .await
++        .map_err(|_| SAVE_ERROR)?
++}
++
++#[tauri::command]
++pub(crate) async fn close_world(
++    app: AppHandle,
++    window: WebviewWindow,
++    snapshot: Option<Snapshot>,
++) -> Result<()> {
++    let id = generation(window.label()).ok_or(STALE)?;
++    if !update(&app, |s| s.begin_final_save(id)) {
++        return Err(STALE);
++    }
++    let handle = app.clone();
++    let result =
++        tauri::async_runtime::spawn_blocking(move || write_save(&handle, id, snapshot, true))
++            .await
++            .unwrap_or(Err(SAVE_ERROR));
++    if let Err(error) = result {
++        // Keep the world and its retry/discard menu alive even for a tray
++        // quit or update. An updater must observe the process still running.
++        update(&app, |s| s.save_failed(id));
++        return Err(error);
++    }
++    main_thread(&app, move |app| retire(app, id))
++}
++
++fn request_close(app: &AppHandle, id: u64, quit: bool) {
++    let attempt = update(app, |s| {
++        if !s.current(id) {
++            return None;
++        }
++        s.request_close(quit)
++    });
++    let Some(attempt) = attempt else {
++        return;
++    };
++    let sent = app.get_webview_window(&label(id)).is_some_and(|world| {
++        world
++            .eval("window.dispatchEvent(new Event('pineapple:close'))")
++            .is_ok()
++    });
++    if !sent {
++        return retire(app, id);
++    }
++    let handle = app.clone();
++    tauri::async_runtime::spawn(async move {
++        sleep(Duration::from_secs(8)).await;
++        let _ = main_thread(&handle, move |app| {
++            if update(app, |s| s.close_timed_out(id, attempt)) {
++                retire(app, id);
++            }
++        });
++    });
++}
++
++pub(crate) fn quit(app: &AppHandle) {
++    let _ = main_thread(app, |app| {
++        let (id, phase) = update(app, |s| (s.id, s.phase));
++        match phase {
++            Phase::Playing | Phase::Closing | Phase::Saving | Phase::Retiring => {
++                request_close(app, id, true)
++            }
++            _ => app.exit(0),
++        }
++    });
++}
++
++pub(crate) fn window_event(app: &AppHandle, name: &str, event: &tauri::WindowEvent) {
++    let Some(id) = generation(name) else { return };
++    match event {
++        tauri::WindowEvent::CloseRequested { api, .. } => {
++            api.prevent_close();
++            if update(app, |s| {
++                s.current(id) && matches!(s.phase, Phase::Loading | Phase::Pausing)
++            }) {
++                abort_start(app, id);
++            } else {
++                request_close(app, id, false);
++            }
++        }
++        tauri::WindowEvent::Destroyed => restore(app, id),
++        tauri::WindowEvent::Focused(_) => update(app, |s| {
++            if s.current(id) {
++                s.probe_pending = false;
++            }
++        }),
++        _ => {}
++    }
++}
+diff --git a/src-tauri/src/world/session.rs b/src-tauri/src/world/session.rs
+new file mode 100644
+index 0000000..56491e7
+--- /dev/null
++++ b/src-tauri/src/world/session.rs
+@@ -0,0 +1,271 @@
++use serde::Serialize;
++use tokio::sync::oneshot;
++
++#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
++pub(super) enum Phase {
++    #[default]
++    Desktop,
++    Loading,
++    Pausing,
++    Playing,
++    Closing,
++    Saving,
++    Retiring,
++}
++
++#[derive(Default)]
++pub(super) struct Session {
++    pub id: u64,
++    pub phase: Phase,
++    pub quit: bool,
++    pub probe_pending: bool,
++    pub close_attempt: u64,
++    pause_ack: Option<oneshot::Sender<()>>,
++}
++
++#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
++pub(crate) struct PetMode {
++    generation: u64,
++    pub(super) paused: bool,
++}
++
++pub(super) fn generation(label: &str) -> Option<u64> {
++    let digits = label.strip_prefix("world-")?;
++    if digits.starts_with('0') || !digits.bytes().all(|n| n.is_ascii_digit()) {
++        return None;
++    }
++    digits.parse().ok()
++}
++
++impl Session {
++    pub fn begin(&mut self) -> Option<u64> {
++        if self.phase != Phase::Desktop {
++            return None;
++        }
++        self.id += 1;
++        self.phase = Phase::Loading;
++        Some(self.id)
++    }
++
++    pub fn current(&self, id: u64) -> bool {
++        self.phase != Phase::Desktop && self.id == id
++    }
++
++    pub fn pet_mode(&self) -> PetMode {
++        // Loading still belongs to the preceding desktop generation. Each
++        // new generation sends one pause followed by one final resume.
++        PetMode {
++            generation: if self.phase == Phase::Loading {
++                self.id - 1
++            } else {
++                self.id
++            },
++            paused: !matches!(self.phase, Phase::Desktop | Phase::Loading),
++        }
++    }
++
++    pub fn pause(&mut self, id: u64) -> Option<oneshot::Receiver<()>> {
++        if !self.current(id) || self.phase != Phase::Loading {
++            return None;
++        }
++        let (tx, rx) = oneshot::channel();
++        self.pause_ack = Some(tx);
++        self.phase = Phase::Pausing;
++        Some(rx)
++    }
++
++    pub fn acknowledge(&mut self, id: u64) {
++        if self.current(id) {
++            if let Some(tx) = self.pause_ack.take() {
++                let _ = tx.send(());
++            }
++        }
++    }
++
++    pub fn activate(&mut self, id: u64) -> bool {
++        if !self.current(id) || self.phase != Phase::Pausing || self.pause_ack.is_some() {
++            return false;
++        }
++        self.phase = Phase::Playing;
++        true
++    }
++
++    pub fn request_close(&mut self, quit: bool) -> Option<u64> {
++        self.quit |= quit;
++        if self.phase != Phase::Playing {
++            return None;
++        }
++        self.phase = Phase::Closing;
++        self.close_attempt += 1;
++        Some(self.close_attempt)
++    }
++
++    pub fn close_timed_out(&self, id: u64, attempt: u64) -> bool {
++        self.current(id) && self.phase == Phase::Closing && self.close_attempt == attempt
++    }
++
++    // The renderer answered. A slow disk must not look like a dead WebView.
++    pub fn begin_final_save(&mut self, id: u64) -> bool {
++        if !self.current(id) || !matches!(self.phase, Phase::Playing | Phase::Closing) {
++            return false;
++        }
++        self.phase = Phase::Saving;
++        true
++    }
++
++    pub fn save_failed(&mut self, id: u64) {
++        if self.current(id) && self.phase == Phase::Saving {
++            self.phase = Phase::Playing;
++            self.quit = false;
++            self.probe_pending = false;
++        }
++    }
++
++    pub fn finish(&mut self, id: u64) -> Option<bool> {
++        if !self.current(id) {
++            return None;
++        }
++        let quit = self.quit;
++        *self = Self {
++            id,
++            ..Self::default()
++        };
++        Some(quit)
++    }
++}
++
++// Custom commands do not inherit plugin ACLs. Fail closed for every new
++// command and use the actual invoking WebView label, never a payload field.
++pub(crate) fn allowed(label: &str, command: &str) -> bool {
++    match label {
++        "pet" => matches!(command, "pet_mode" | "ack_pet_pause" | "toggle_chat_window"),
++        "chat" => matches!(
++            command,
++            "start_chat_stream"
++                | "cancel_chat_stream"
++                | "show_settings_window"
++                | "notify_chat_closed"
++                | "enter_world"
++                | "world_outdoors"
++        ),
++        "settings" => matches!(
++            command,
++            "save_api_key" | "delete_api_key" | "validate_llm_config" | "cancel_chat_stream"
++        ),
++        _ if generation(label).is_some() => matches!(
++            command,
++            "load_world"
++                | "save_world"
++                | "world_ready"
++                | "close_world"
++                | "open_world_chat"
++                | "world_alive"
++        ),
++        _ => false,
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn single_owner_even_on_duplicate_open_or_stale_ack() {
++        let mut session = Session::default();
++        let first = session.begin().unwrap();
++        assert_eq!(session.begin(), None);
++        assert!(!session.pet_mode().paused);
++        let mut abandoned = session.pause(first).unwrap();
++        assert!(!session.activate(first));
++        assert_eq!(session.finish(first), Some(false));
++        assert!(abandoned.try_recv().is_err());
++        let next = session.begin().unwrap();
++        let mut ack = session.pause(next).unwrap();
++        assert!(session.pet_mode().paused);
++        session.acknowledge(first);
++        assert!(ack.try_recv().is_err());
++        assert_eq!(session.finish(first), None);
++        assert!(!session.activate(next));
++        session.acknowledge(next);
++        ack.try_recv().unwrap();
++        assert!(session.activate(next));
++        assert_eq!(session.begin(), None);
++        assert!(!session.activate(next));
++        assert!(!session.current(first));
++        assert_eq!(session.finish(next), Some(false));
++        assert!(!session.pet_mode().paused);
++        assert_eq!(session.finish(next), None);
++    }
++
++    #[test]
++    fn duplicate_close_coalesces_and_a_later_tray_quit_wins() {
++        let mut s = Session::default();
++        let id = s.begin().unwrap();
++        let _pending = s.pause(id).unwrap();
++        s.acknowledge(id);
++        assert!(s.activate(id));
++        assert_eq!(s.request_close(false), Some(1));
++        assert!(s.pet_mode().paused);
++        assert_eq!(s.request_close(true), None);
++        assert_eq!(s.finish(id), Some(true));
++        assert!(s.begin().is_some());
++        assert!(!s.quit);
++    }
++
++    #[test]
++    fn failed_final_write_cancels_quit_and_the_old_close_timeout() {
++        let mut s = Session::default();
++        let id = s.begin().unwrap();
++        let _pending = s.pause(id).unwrap();
++        s.acknowledge(id);
++        assert!(s.activate(id));
++        s.probe_pending = true;
++        let first = s.request_close(true).unwrap();
++        assert!(s.close_timed_out(id, first));
++        assert!(s.begin_final_save(id));
++        assert!(!s.close_timed_out(id, first));
++        assert!(!s.begin_final_save(id));
++        s.save_failed(id + 1);
++        assert!(s.quit);
++        s.save_failed(id);
++        assert_eq!(s.phase, Phase::Playing);
++        assert!(s.pet_mode().paused);
++        assert!(!s.quit && !s.probe_pending);
++        assert!(!s.close_timed_out(id, first));
++        let retry = s.request_close(false).unwrap();
++        assert!(!s.close_timed_out(id, first));
++        assert!(s.close_timed_out(id, retry));
++        assert!(s.begin_final_save(id));
++        assert_eq!(s.finish(id), Some(false));
++    }
++
++    #[test]
++    fn world_has_no_credentials_or_application_settings_commands() {
++        for command in [
++            "save_api_key",
++            "delete_api_key",
++            "validate_llm_config",
++            "start_chat_stream",
++            "cancel_chat_stream",
++            "show_settings_window",
++            "notify_chat_closed",
++            "toggle_chat_window",
++            "ack_pet_pause",
++            "enter_world",
++            "plugin:store|load",
++            "unknown",
++        ] {
++            assert!(!allowed("world-3", command));
++        }
++        assert!(allowed("world-3", "load_world"));
++        assert!(allowed("world-3", "open_world_chat"));
++        assert!(!allowed("world-any", "save_world"));
++        assert!(!allowed("world-01", "save_world"));
++        assert!(!allowed("world-+1", "world_ready"));
++        assert!(!allowed("chat", "save_world"));
++        assert!(!allowed("pet", "save_api_key"));
++        assert!(allowed("chat", "start_chat_stream"));
++        assert!(allowed("settings", "cancel_chat_stream"));
++        assert!(allowed("settings", "save_api_key"));
++    }
++}
+diff --git a/src-tauri/src/world/storage.rs b/src-tauri/src/world/storage.rs
+new file mode 100644
+index 0000000..86bf6ab
+--- /dev/null
++++ b/src-tauri/src/world/storage.rs
+@@ -0,0 +1,248 @@
++// One small, closed schema under the app's own directory. Never accept
++// caller-supplied paths, settings payloads or any other plugin-store keys.
++use serde::{Deserialize, Serialize};
++use std::{
++    fs::{self, File, OpenOptions},
++    io::{self, ErrorKind, Read, Write},
++    path::Path,
++};
++use uuid::Uuid;
++
++const MAX_BYTES: u64 = 16 * 1024;
++const FILE: &str = "world.json";
++
++#[derive(Serialize, Deserialize, PartialEq, Debug)]
++#[serde(rename_all = "lowercase")]
++enum Scene {
++    Home,
++    Park,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(deny_unknown_fields)]
++struct Point {
++    x: f64,
++    y: f64,
++}
++
++fn valid_point(x: f64, y: f64) -> bool {
++    (0.0..=4096.0).contains(&x) && (0.0..=4096.0).contains(&y)
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(deny_unknown_fields)]
++struct Needs {
++    pee: f64,
++    poop: f64,
++    water: f64,
++    rest: f64,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "lowercase")]
++enum Kind {
++    Pee,
++    Poop,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(deny_unknown_fields)]
++struct Deposit {
++    x: f64,
++    y: f64,
++    kind: Kind,
++}
++
++#[derive(Serialize, Deserialize, Debug)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub(crate) struct Snapshot {
++    schema_version: u8,
++    scene: Scene,
++    owner: Point,
++    dog: Point,
++    window_open: bool,
++    needs: Needs,
++    deposits: Vec<Deposit>,
++    volume: f64,
++    muted: bool,
++}
++
++impl Snapshot {
++    fn valid(&self) -> bool {
++        let n = &self.needs;
++        self.schema_version == 1
++            && valid_point(self.owner.x, self.owner.y)
++            && valid_point(self.dog.x, self.dog.y)
++            && self.deposits.len() <= 16
++            && self.deposits.iter().all(|d| valid_point(d.x, d.y))
++            && [n.pee, n.poop, n.water, n.rest, self.volume]
++                .into_iter()
++                .all(|v| (0.0..=1.0).contains(&v))
++    }
++
++    pub(super) fn outdoors(&self) -> bool {
++        self.scene == Scene::Park
++    }
++}
++
++enum Disk {
++    Absent,
++    Incompatible,
++    Valid(Snapshot),
++}
++
++fn read(path: &Path) -> io::Result<Disk> {
++    let meta = match path.symlink_metadata() {
++        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Disk::Absent),
++        result => result?,
++    };
++    if !meta.is_file() {
++        return Err(ErrorKind::InvalidInput.into());
++    }
++    if meta.len() > MAX_BYTES {
++        return Ok(Disk::Incompatible);
++    }
++    let mut bytes = Vec::new();
++    File::open(path)?
++        .take(MAX_BYTES + 1)
++        .read_to_end(&mut bytes)?;
++    Ok(match serde_json::from_slice::<Snapshot>(&bytes) {
++        Ok(value) if value.valid() && bytes.len() <= MAX_BYTES as usize => Disk::Valid(value),
++        _ => Disk::Incompatible,
++    })
++}
++
++pub(super) fn load(dir: &Path) -> io::Result<Option<Snapshot>> {
++    Ok(match read(&dir.join(FILE))? {
++        Disk::Valid(value) => Some(value),
++        Disk::Absent | Disk::Incompatible => None,
++    })
++}
++
++pub(super) fn save(dir: &Path, value: &Snapshot) -> io::Result<()> {
++    if !value.valid() {
++        return Err(ErrorKind::InvalidData.into());
++    }
++    let bytes = serde_json::to_vec(value)?;
++    if bytes.len() > MAX_BYTES as usize {
++        return Err(ErrorKind::InvalidData.into());
++    }
++    fs::create_dir_all(dir)?;
++    let target = dir.join(FILE);
++    let temp = dir.join(format!("world.{}.tmp", Uuid::new_v4()));
++    let mut file = OpenOptions::new()
++        .create_new(true)
++        .write(true)
++        .open(&temp)?;
++    let result = (|| {
++        file.write_all(&bytes)?;
++        file.sync_all()?;
++        drop(file);
++        // Reading a corrupt or newer save is non-destructive. Keep that
++        // original on the first successful replacement, even if it is huge.
++        if matches!(read(&target)?, Disk::Incompatible) {
++            let backup = dir.join(format!("world.recovered-{}.json", Uuid::new_v4()));
++            fs::rename(&target, &backup)?;
++            if let Err(error) = fs::rename(&temp, &target) {
++                let _ = fs::rename(&backup, &target);
++                return Err(error);
++            }
++            return Ok(());
++        }
++        // Same-directory rename replaces a previous valid save atomically.
++        fs::rename(&temp, &target)
++    })();
++    if result.is_err() {
++        let _ = fs::remove_file(temp);
++    }
++    result
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use serde_json::json;
++
++    fn sample() -> Snapshot {
++        serde_json::from_value(json!({
++            "schemaVersion":1, "scene":"park",
++            "owner":{"x":1.25, "y":64}, "dog":{"x":10, "y":30},
++            "windowOpen":false, "needs":{"pee":0.1,"poop":0,"water":0.6,"rest":1},
++            "deposits":[{"x":50,"y":40,"kind":"pee"}], "volume":0.6, "muted":true
++        }))
++        .unwrap()
++    }
++
++    #[test]
++    fn replaces_only_world_and_round_trips_park() {
++        let dir = tempfile::tempdir().unwrap();
++        let dir = dir.path();
++        let settings = dir.join("maodie.settings.json");
++        fs::write(&settings, b"unchanged").unwrap();
++        assert!(load(dir).unwrap().is_none());
++        let mut value = sample();
++        save(dir, &value).unwrap();
++        value.dog.x = 33.5;
++        save(dir, &value).unwrap();
++        let loaded = load(dir).unwrap().unwrap();
++        assert!(loaded.outdoors());
++        assert_eq!(loaded.dog.x, 33.5);
++        assert_eq!(loaded.deposits.len(), 1);
++        assert_eq!(fs::read(&settings).unwrap(), b"unchanged");
++        assert_eq!(fs::read_dir(dir).unwrap().count(), 2);
++    }
++
++    #[test]
++    fn corrupt_large_and_newer_files_survive_fallback_and_write() {
++        for bytes in [b"{".to_vec(), vec![0; MAX_BYTES as usize + 1], {
++            let mut newer = sample();
++            newer.schema_version = 2;
++            serde_json::to_vec(&newer).unwrap()
++        }] {
++            let dir = tempfile::tempdir().unwrap();
++            let path = dir.path().join(FILE);
++            fs::write(&path, &bytes).unwrap();
++            assert!(load(dir.path()).unwrap().is_none());
++            assert_eq!(fs::read(&path).unwrap(), bytes);
++            save(dir.path(), &sample()).unwrap();
++            let backup = fs::read_dir(dir.path())
++                .unwrap()
++                .flatten()
++                .find(|e| {
++                    e.file_name()
++                        .to_string_lossy()
++                        .starts_with("world.recovered-")
++                })
++                .unwrap();
++            assert_eq!(fs::read(backup.path()).unwrap(), bytes);
++            assert!(load(dir.path()).unwrap().unwrap().outdoors());
++        }
++    }
++
++    #[test]
++    fn rejects_invalid_state_without_replacing_last_good_snapshot() {
++        let dir = tempfile::tempdir().unwrap();
++        let mut value = sample();
++        save(dir.path(), &value).unwrap();
++        let mut extra = serde_json::to_value(&value).unwrap();
++        extra["chat"] = json!({});
++        assert!(serde_json::from_value::<Snapshot>(extra).is_err());
++        value.owner.x = f64::NAN;
++        assert!(save(dir.path(), &value).is_err());
++        value.owner.x = 4097.0;
++        assert!(save(dir.path(), &value).is_err());
++        value.owner.x = 0.0;
++        value.needs.water = -0.1;
++        assert!(save(dir.path(), &value).is_err());
++        value.needs.water = 0.0;
++        for _ in 0..16 {
++            value.deposits.push(Deposit {
++                x: 1.0,
++                y: 1.0,
++                kind: Kind::Poop,
++            });
++        }
++        assert!(save(dir.path(), &value).is_err());
++        assert_eq!(load(dir.path()).unwrap().unwrap().owner.x, 1.25);
++    }
++}
 diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
-index 93dd059..f241b89 100644
+index 93dd059..31c41a0 100644
 --- a/src-tauri/tauri.conf.json
 +++ b/src-tauri/tauri.conf.json
 @@ -1,7 +1,7 @@
@@ -5858,7 +7244,7 @@ index 93dd059..f241b89 100644
 -  "version": "0.1.1",
 -  "identifier": "com.maodie.desktop-pet",
 +  "productName": "菠萝之王",
-+  "version": "0.1.5",
++  "version": "0.2.0",
 +  "identifier": "com.maodie.personal-proxy",
    "build": {
      "beforeDevCommand": "pnpm dev",
@@ -5909,10 +7295,10 @@ index 6d3194f..1cbe9c9 100644
      }
    }
 diff --git a/src/app/ChatApp.tsx b/src/app/ChatApp.tsx
-index 02d6032..d4b95da 100644
+index 02d6032..05026c8 100644
 --- a/src/app/ChatApp.tsx
 +++ b/src/app/ChatApp.tsx
-@@ -1,72 +1,145 @@
+@@ -1,72 +1,158 @@
  import { invoke } from "@tauri-apps/api/core";
 -import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 +import { listen } from "@tauri-apps/api/event";
@@ -5934,6 +7320,16 @@ index 02d6032..d4b95da 100644
 +  invoke("cancel_chat_stream", { requestId }).catch(() => undefined);
 
  export function ChatApp() {
++  const [outdoors, setOutdoors] = useState(false);
++  useEffect(() => {
++    let current = true;
++    const refresh = () => void invoke<boolean>("world_outdoors").then((value) => {
++      if (current) setOutdoors(value);
++    }).catch(() => undefined);
++    refresh();
++    window.addEventListener("focus", refresh);
++    return () => { current = false; window.removeEventListener("focus", refresh); };
++  }, []);
    const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 -  const [messages, setMessages] = useState<ChatMessage[]>([]);
 +  const [messages, renderMessages] = useState<ChatMessage[]>([]);
@@ -6054,6 +7450,9 @@ index 02d6032..d4b95da 100644
 +        setRequestId(undefined);
 +      });
 +    const subscriptions = [
++      getCurrentWindow().listen("world://unavailable", () => {
++        if (!disposed) setError("小屋未能打开，菠萝已回到桌面，请稍后重试");
++      }),
 +      getCurrentWindow().listen("chat://hiding", () => { if (!disposed) stop(); }),
 +      register("chat://delta"),
 +      register("chat://complete", "complete"),
@@ -6097,7 +7496,7 @@ index 02d6032..d4b95da 100644
 +      setError(problem);
        return;
      }
-@@ -81,29 +154,35 @@ export function ChatApp() {
+@@ -81,29 +167,35 @@ export function ChatApp() {
        status: "streaming",
      };
 -    assistantId.current = assistant.id;
@@ -6147,7 +7546,7 @@ index 02d6032..d4b95da 100644
 +    stop();
      await getCurrentWindow().hide();
      await invoke("notify_chat_closed");
-@@ -122,6 +201,6 @@ export function ChatApp() {
+@@ -122,8 +214,15 @@ export function ChatApp() {
        <header className="dialog-titlebar" data-tauri-drag-region>
          <div>
 -          <strong>圆头耄耋</strong>
@@ -6156,14 +7555,23 @@ index 02d6032..d4b95da 100644
 +          <span>{requestId ? "正在琢磨…" : settings.chat.providerConfig.provider === "taiji-web" ? "快捷问答 · 太极AI 网页版" : "快捷问答 · 仅聊天"}</span>
          </div>
          <nav>
-@@ -131,5 +210,5 @@ export function ChatApp() {
++          <button
++            className="world-entry"
++            title="小屋与散步"
++            onClick={() => void invoke("enter_world").catch(() => setError("暂时无法打开小屋，请再试一次"))}
++          >
++            {outdoors ? "继续散步" : "一起回家"}
++          </button>
+           <button onClick={() => void invoke("show_settings_window")} title="设置">⚙</button>
+           <button onClick={() => void close()} title="关闭">×</button>
+@@ -131,5 +230,5 @@ export function ChatApp() {
        </header>
        <MessageList messages={messages} />
 -      {error && <div className="error-banner">{error}</div>}
 +      {(error || historyWarning) && <div className="error-banner">{error || historyWarning}</div>}
        <footer className="composer">
          <textarea
-@@ -138,10 +217,10 @@ export function ChatApp() {
+@@ -138,10 +237,10 @@ export function ChatApp() {
            onChange={(event) => setInput(event.target.value)}
            onKeyDown={(event) => {
 -            if (event.key === "Enter" && !event.shiftKey) {
@@ -6176,7 +7584,7 @@ index 02d6032..d4b95da 100644
 +          placeholder="跟菠萝之王说点什么…"
            rows={3}
          />
-@@ -150,5 +229,9 @@ export function ChatApp() {
+@@ -150,5 +249,9 @@ export function ChatApp() {
              className="text-button"
              onClick={() => {
 -              clearChatHistory();
@@ -6187,7 +7595,7 @@ index 02d6032..d4b95da 100644
 +              if (settings.chat.saveHistory) storeSession(endpoint.current, []);
                setMessages([]);
              }}
-@@ -161,5 +244,5 @@ export function ChatApp() {
+@@ -161,5 +264,5 @@ export function ChatApp() {
              </button>
            ) : (
 -            <button className="primary-button" disabled={!input.trim()} onClick={() => void send()}>
@@ -6195,21 +7603,23 @@ index 02d6032..d4b95da 100644
                发送
              </button>
 diff --git a/src/app/PetApp.tsx b/src/app/PetApp.tsx
-index 6bae416..dbb9a8d 100644
+index 6bae416..2342ec9 100644
 --- a/src/app/PetApp.tsx
 +++ b/src/app/PetApp.tsx
 @@ -1,5 +1,4 @@
- import { invoke } from "@tauri-apps/api/core";
+-import { invoke } from "@tauri-apps/api/core";
++import { invoke, isTauri } from "@tauri-apps/api/core";
  import { listen } from "@tauri-apps/api/event";
 -import { getCurrentWebview } from "@tauri-apps/api/webview";
  import {
    LogicalPosition,
-@@ -10,17 +9,9 @@ import {
+@@ -10,17 +9,10 @@ import {
    getCurrentWindow,
  } from "@tauri-apps/api/window";
 -import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 -import { DropOverlay } from "../components/DropOverlay";
 +import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
++import { acceptMode, watchPetMode, type PetMode } from "./petHandoff";
  import { PetSprite } from "../components/PetSprite";
  import { classifyGesture, type PointerSample } from "../pet/clickGesture";
 -import {
@@ -6225,7 +7635,7 @@ index 6bae416..dbb9a8d 100644
 +import { PetPlayer } from "../pet/playFrames";
  import { DEFAULT_SETTINGS } from "../settings/defaults";
  import {
-@@ -32,23 +23,23 @@ import type { AppSettings } from "../settings/schema";
+@@ -32,32 +24,47 @@ import type { AppSettings } from "../settings/schema";
 
  export function PetApp() {
 -  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -6244,15 +7654,30 @@ index 6bae416..dbb9a8d 100644
    const pointerStart = useRef<PointerSample | undefined>(undefined);
    const dragStarted = useRef(false);
 -  const scheduler = useMemo(() => new IdleScheduler(), []);
-   const appWindow = useMemo(() => getCurrentWindow(), []);
+-  const appWindow = useMemo(() => getCurrentWindow(), []);
 -  const dispatch = useCallback((event: PetEvent) => rawDispatch(event), []);
 -
 -  const scheduleIdle = useCallback(() => {
 -    scheduler.schedule(settings.idleScheduler, (random) => dispatch({ type: "IDLE_TIMEOUT", random }));
 -  }, [dispatch, scheduler, settings.idleScheduler]);
++  const appWindow = useMemo(() => isTauri() ? getCurrentWindow() : null, []);
++  const [mode, setMode] = useState<PetMode | null>(appWindow ? null : { generation: 0, paused: false });
++  useEffect(() => {
++    if (appWindow) return watchPetMode((next) => setMode((old) => acceptMode(old, next)));
++  }, [appWindow]);
 +  useLayoutEffect(() => {
-+    if (started) return player.start();
-+  }, [player, started]);
++    if (!mode) return;
++    if (!mode.paused) {
++      if (started) return player.start();
++      return;
++    }
++    // React has run the previous layout cleanup here. PetPlayer has
++    // invalidated in-flight movement, cancelled the idle timer and frozen the pose.
++    pointerStart.current = undefined;
++    dragStarted.current = false;
++    if (player.read().grabbed) dispatch({ type: "PET_DRAG_END" });
++    void invoke("ack_pet_pause", { generation: mode.generation }).catch(() => undefined);
++  }, [dispatch, mode, player, started]);
 +  useLayoutEffect(() => player.configure(settings), [player, settings]);
 
    useEffect(() => {
@@ -6262,8 +7687,9 @@ index 6bae416..dbb9a8d 100644
 +    void loadSettings().catch(() => DEFAULT_SETTINGS).then(async (loaded) => {
 +      if (disposed || changed) return;
        setSettings(loaded);
++      if (!appWindow) return;
        await appWindow.setAlwaysOnTop(loaded.pet.alwaysOnTop);
-@@ -56,8 +47,8 @@ export function PetApp() {
+       await appWindow.setSize(new LogicalSize(256 * loaded.pet.scale, 256 * loaded.pet.scale));
        if (loaded.pet.savePosition) {
          const position = await loadPetPosition();
 -        if (position) {
@@ -6274,7 +7700,7 @@ index 6bae416..dbb9a8d 100644
 +          if (monitor && !disposed && !changed && !dragStarted.current) {
              const scale = monitor.scaleFactor;
              const minX = monitor.workArea.position.x / scale;
-@@ -79,84 +70,44 @@ export function PetApp() {
+@@ -79,84 +86,44 @@ export function PetApp() {
        }
      });
 +    const updateSettings = (value: AppSettings) => {
@@ -6295,7 +7721,7 @@ index 6bae416..dbb9a8d 100644
 -    void listen("chat://closed", () => dispatch({ type: "CHAT_CLOSE" })).then(
 -      (dispose) => (unlistenChat = dispose),
 -    );
-+    const listeners = [
++    const listeners = !appWindow ? [] : [
 +      listen<AppSettings>("settings://changed", ({ payload }) => updateSettings(payload)),
 +      appWindow.listen("chat://closed", () => {
 +        if (!disposed) dispatch({ type: "CHAT_CLOSE" });
@@ -6374,7 +7800,7 @@ index 6bae416..dbb9a8d 100644
 -  useEffect(() => {
 -    if (machine.mode !== "chat_open") return;
 -    void invoke("toggle_chat_window")
-+    if (previousChatOpen.current === chatOpen) return;
++    if (!appWindow || mode?.paused || previousChatOpen.current === chatOpen) return;
 +    previousChatOpen.current = chatOpen;
 +    let current = true;
 +    chatQueue.current = chatQueue.current
@@ -6389,32 +7815,40 @@ index 6bae416..dbb9a8d 100644
 +        if (!current || !chatOpen) return;
          const [position, size, chatSize, scaleFactor, monitors] = await Promise.all([
            appWindow.outerPosition(),
-@@ -174,5 +125,5 @@ export function PetApp() {
+@@ -174,5 +141,5 @@ export function PetApp() {
                position.y < item.workArea.position.y + item.workArea.size.height,
            ) ?? monitors[0];
 -        if (!monitor) return;
 +        if (!current || !monitor) return;
          const work = monitor.workArea;
          let x = (position.x + size.width + 12 * scaleFactor) / scaleFactor;
-@@ -188,5 +139,6 @@ export function PetApp() {
+@@ -188,8 +155,9 @@ export function PetApp() {
        })
        .catch(() => undefined);
 -  }, [appWindow, machine.mode]);
 +    return () => { current = false; };
-+  }, [appWindow, chatOpen]);
++  }, [appWindow, chatOpen, mode?.paused]);
 
    const savePosition = useCallback(async () => {
-@@ -210,5 +162,5 @@ export function PetApp() {
+-    if (!settings.pet.savePosition) return;
++    if (!appWindow || !settings.pet.savePosition) return;
+     try {
+       const [position, scaleFactor] = await Promise.all([
+@@ -209,6 +177,6 @@ export function PetApp() {
+
    const onPointerDown = (event: React.PointerEvent) => {
-     if (event.button !== 0) return;
+-    if (event.button !== 0) return;
 -    pointerStart.current = { x: event.clientX, y: event.clientY, time: performance.now() };
++    if (mode?.paused || event.button !== 0) return;
 +    pointerStart.current = { x: event.screenX, y: event.screenY, time: performance.now() };
      dragStarted.current = false;
      event.currentTarget.setPointerCapture(event.pointerId);
-@@ -217,22 +169,16 @@ export function PetApp() {
+@@ -216,23 +184,17 @@ export function PetApp() {
+
    const onPointerMove = (event: React.PointerEvent) => {
-     if (!pointerStart.current || dragStarted.current) return;
+-    if (!pointerStart.current || dragStarted.current) return;
 -    const end = { x: event.clientX, y: event.clientY, time: performance.now() };
++    if (!appWindow || !pointerStart.current || dragStarted.current) return;
 +    const end = { x: event.screenX, y: event.screenY, time: performance.now() };
      if (classifyGesture(pointerStart.current, end) === "drag") {
        dragStarted.current = true;
@@ -6437,7 +7871,7 @@ index 6bae416..dbb9a8d 100644
 -      dispatch({ type: "LEFT_CLICK", random: Math.random() });
      }
      pointerStart.current = undefined;
-@@ -240,8 +186,16 @@ export function PetApp() {
+@@ -240,27 +202,39 @@ export function PetApp() {
    };
 
 +  const onPointerUp = (event: React.PointerEvent) => {
@@ -6454,9 +7888,10 @@ index 6bae416..dbb9a8d 100644
      event.preventDefault();
 -    scheduler.cancel();
 -    if (machine.mode === "chat_open") void invoke("toggle_chat_window");
-     dispatch({ type: "RIGHT_CLICK" });
+-    dispatch({ type: "RIGHT_CLICK" });
++    if (!mode?.paused) dispatch({ type: "RIGHT_CLICK" });
    };
-@@ -249,18 +203,22 @@ export function PetApp() {
+
    return (
      <main
 -      className={`pet-window ${machine.mode === "file_drag_hover" ? "is-drop-target" : ""}`}
@@ -6621,6 +8056,339 @@ index e2e26e2..ea68c7c 100644
 +        <button className="primary-button" onClick={() => void save().catch(() => setStatus("保存失败，请检查系统凭据服务"))}>保存</button>
        </footer>
      </main>
+diff --git a/src/app/WorldApp.tsx b/src/app/WorldApp.tsx
+new file mode 100644
+index 0000000..5db1814
+--- /dev/null
++++ b/src/app/WorldApp.tsx
+@@ -0,0 +1,100 @@
++import { useEffect, useRef, useState } from "react";
++import { Session, type Hud } from "../world/session";
++import "./world.css";
++
++function Badge({ park }: { park: boolean }) {
++  return (
++    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
++      {park ? <>
++        <path fill="#8b5631" d="M10 10h4v12h-4z" />
++        <path fill="#48643a" d="M8 2h8v3h3v4h3v9H2V9h3V5h3z" />
++        <path fill="#9fba4f" d="M8 3h7v3h3v3h2v4h-4v3h-6v-2H4V9h2V6h2z" />
++        <path fill="#f5d35b" d="M9 5h4v3h-3v2H7V7h2z" />
++      </> : <>
++        <path fill="#7c4529" d="M9 2h6v3h3v3h3v3h2v3h-3v8H4v-8H1v-3h2V8h3V5h3z" />
++        <path fill="#e37540" d="M10 4h4v2h3v3h3v2H4V9h3V6h3z" />
++        <path fill="#fbc867" d="M6 13h12v7h-4v-5h-4v5H6z" />
++      </>}
++    </svg>
++  );
++}
++
++export default function WorldApp() {
++  const screen = useRef<HTMLDivElement>(null);
++  const session = useRef<Session | null>(null);
++  const [hud, setHud] = useState<Hud>(() => new Session().snapshot());
++  useEffect(() => {
++    const current = new Session();
++    session.current = current;
++    void current.start(screen.current!, setHud);
++    return () => {
++      current.dispose();
++      session.current = null;
++    };
++  }, []);
++  const send = (action: Parameters<Session["input"]>[0]) => () => session.current?.input(action);
++  const ready = hud.status === "ready", park = hud.scene === "park";
++  const panel = hud.menu || !ready;
++  return (
++    <main className="world" lang="zh-CN"
++      data-ready={ready} data-paused={hud.paused} data-scene={hud.scene} data-action={hud.action}
++      data-owner={hud.owner} data-dog={hud.dog} data-intent={hud.intent} data-cat={hud.cat ?? "none"}
++      data-deposits={hud.deposits} data-window-open={hud.windowOpen}>
++      <section className="world-stage" inert={panel}>
++        <div className="world-screen" tabIndex={0} ref={screen}
++          aria-label="用 WASD 移动主人，按空格与附近的物件或菠萝互动" />
++        {ready && <>
++          <div className="world-badge"><Badge park={park} />{park ? "银杏小径" : "向阳小屋"}</div>
++          <nav aria-label="小世界菜单">
++            <button onClick={send("chat")} aria-label="打开对话" title="打开对话">
++              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
++                <path d="M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 13h6" />
++              </svg>
++            </button>
++            <button onClick={send("pause")} aria-label="暂停" title="暂停与声音设置 · Esc">
++              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
++                <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
++              </svg>
++            </button>
++          </nav>
++          {(hud.message || hud.warning || hud.away) && !panel &&
++            <div role="status" className="world-note">
++              {hud.away ? "已暂停，回到窗口继续" : hud.warning || hud.message}
++            </div>}
++        </>}
++      </section>
++      <footer inert={panel}>
++        <span className="world-hint"><kbd>WASD</kbd> 移动主人</span>
++        <button className="world-action" onClick={send("interact")} disabled={hud.action === "wait"}>
++          <kbd>空格</kbd> <strong aria-live="polite">{hud.label}</strong>
++        </button>
++        <span className="world-orders">
++          <button aria-label="招呼菠萝" onClick={send("call")}><kbd>Q</kbd> 招呼</button>
++          <button aria-label="安静" onClick={send("quiet")}><kbd>E</kbd> 安静</button>
++          {park && <button aria-label="引导如厕" onClick={send("toilet")}><kbd>R</kbd> 引导如厕</button>}
++        </span>
++      </footer>
++      {panel && <div className="world-veil">
++        <section className="world-menu" role="dialog" aria-modal="true" aria-label="小世界菜单">
++          <h1>{hud.status === "loading" ? "菠萝正跑过来…" : hud.status === "closing" ? "收好今天的回忆…" :
++            hud.status === "failed" ? "暂时打不开小世界" : "歇一会儿"}</h1>
++          {ready && <>
++            <p>{park ? "靠近长椅坐下，去草边闻一闻。走近水迹或便便按空格清理，右下角的小路通往家。" :
++              "靠近书架、沙发、窗户、狗窝或水碗，按空格互动。走到右边的门口，带菠萝去散步。"}</p>
++            <div className="world-audio">
++              <button onClick={send("mute")} aria-pressed={hud.muted}>{hud.muted ? "开启犬声" : "静音"}</button>
++              <input aria-label="犬声音量" type="range" min="0" max="100" value={Math.round(hud.volume * 100)}
++                onChange={e => session.current?.volume(Number(e.currentTarget.value) / 100)} />
++              <output>{hud.muted ? 0 : Math.round(hud.volume * 100)}%</output>
++            </div>
++            <button className="world-action" onClick={send("pause")} aria-label="继续">继续 <kbd>Esc</kbd></button>
++            <button onClick={send("leave")}>保存并回桌面</button>
++          </>}
++          {hud.warning && <p role="alert">{hud.warning}</p>}
++          {(hud.status === "failed" || hud.closeFailed) &&
++            <button onClick={send("discard")}>不保存，返回桌面</button>}
++        </section>
++      </div>}
++    </main>
++  );
++}
+diff --git a/src/app/petHandoff.ts b/src/app/petHandoff.ts
+new file mode 100644
+index 0000000..05831f6
+--- /dev/null
++++ b/src/app/petHandoff.ts
+@@ -0,0 +1,34 @@
++import { invoke } from "@tauri-apps/api/core";
++import { getCurrentWindow } from "@tauri-apps/api/window";
++
++export type PetMode = { generation: number; paused: boolean };
++
++// A late startup query or delayed pause event cannot undo a newer resume.
++export function acceptMode(previous: PetMode | null, next: PetMode): PetMode {
++  if (!previous || next.generation > previous.generation ||
++      (next.generation === previous.generation && previous.paused && !next.paused)) return next;
++  return previous;
++}
++
++export function watchPetMode(update: (mode: PetMode) => void) {
++  let disposed = false;
++  let off: (() => void) | undefined;
++  let retry: ReturnType<typeof setTimeout> | undefined;
++  const apply = (mode: PetMode) => { if (!disposed) update(mode); };
++  // Subscribe before the query. A transient IPC error must not start a
++  // second clock during a webview reload while the world owns the pet.
++  const connect = async () => {
++    try {
++      const stop = await getCurrentWindow().listen<PetMode>("pet://mode", ({ payload }) => apply(payload));
++      if (disposed) return stop();
++      off = stop;
++      apply(await invoke<PetMode>("pet_mode"));
++    } catch {
++      off?.();
++      off = undefined;
++      if (!disposed) retry = setTimeout(() => void connect(), 1000);
++    }
++  };
++  void connect();
++  return () => { disposed = true; clearTimeout(retry); off?.(); };
++}
+diff --git a/src/app/world.css b/src/app/world.css
+new file mode 100644
+index 0000000..84dbaf3
+--- /dev/null
++++ b/src/app/world.css
+@@ -0,0 +1,123 @@
++.world {
++  --ink: #4b3021;
++  --paper: #ffedbe;
++  --bar: clamp(52px, 8.5vh, 68px);
++  position: relative;
++  width: 100%;
++  height: 100%;
++  display: grid;
++  grid-template-rows: minmax(0, 1fr) var(--bar);
++  place-items: center;
++  color: var(--ink);
++  background: repeating-linear-gradient(90deg,#4a2e24 0 5px,#512f23 5px 10px);
++  user-select: none;
++  font-size: clamp(12px, 1.54vw, 16px);
++  font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
++}
++.world-stage {
++  position: relative;
++  aspect-ratio: 3 / 2;
++  width: min(100vw, calc((100vh - var(--bar)) * 1.5));
++  box-shadow: 0 0 0 3px #352119, 0 0 0 6px #97603a, 0 0 0 8px #352119;
++  isolation: isolate;
++  overflow: hidden;
++}
++.world-screen, .world-screen canvas {
++  display: block;
++  width: 100%;
++  height: 100%;
++  outline: none;
++}
++.world button, .world-badge, .world-note {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  gap: .44em;
++  height: 2.55em;
++  min-width: 2.55em;
++  padding: 0 .68em;
++  color: var(--ink);
++  background: var(--paper);
++  border: 2px solid var(--ink);
++  border-radius: 7px;
++  box-shadow: inset 0 2px #fffae2, inset 0 -3px #dba368, 0 2px #422618a3;
++  white-space: nowrap;
++}
++.world button:hover { background: #fff7d6; }
++.world button:active { transform: translateY(2px); }
++.world button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
++.world button:disabled { cursor: default; opacity: .8; }
++.world-badge, .world nav { position: absolute; top: 2.4%; }
++.world-badge { left: 1.75%; font-weight: 700; }
++.world[data-scene="park"] .world-badge { top: auto; bottom: 2.4%; }
++.world-badge svg { image-rendering: pixelated; }
++.world nav { right: 1.75%; display: flex; gap: .45em; }
++.world nav button { padding: 0; }
++.world-note {
++  position: absolute;
++  left: 50%; bottom: 3%;
++  transform: translateX(-50%);
++  background: #452718ed;
++  color: #fff2ca;
++  border-color: #d9a066;
++  box-shadow: 0 2px 0 #3f2719;
++  padding: 0 1.15em;
++  line-height: 1.5;
++  pointer-events: none;
++}
++.world footer {
++  width: 100%;
++  height: 100%;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: clamp(.6em, 2vw, 2em);
++  background: #865035;
++  border-top: 3px solid #452718;
++  box-shadow: inset 0 2px #c78552;
++  z-index: 1;
++}
++.world-hint { color: #fff0cd; white-space: nowrap; }
++.world-orders { display: flex; gap: .5em; }
++.world kbd {
++  display: inline-block;
++  padding: .1em .36em;
++  font: bold .86em/1.3 "Consolas", "Microsoft YaHei", monospace;
++  background: #603d29;
++  color: #fff1ce;
++  border: 1px solid #371d14;
++  border-radius: 4px;
++  box-shadow: inset 0 -2px #3d241a;
++}
++.world-hint kbd { letter-spacing: .1em; border-color: #d39b60; }
++.world button.world-action { min-width: 11.3em; background: #ffcc66; box-shadow: inset 0 2px #ffecac, inset 0 -3px #da8632, 0 2px #422618a3; }
++.world button.world-action:hover { background: #ffdf85; }
++.world-veil {
++  position: absolute;
++  inset: 0;
++  z-index: 3;
++  display: grid;
++  place-items: center;
++  background: #321e1696;
++}
++.world-menu {
++  display: grid;
++  gap: .9em;
++  width: min(90%, 375px);
++  padding: 1.6em;
++  background: #ffe6af;
++  border: 3px solid var(--ink);
++  outline: 3px solid #e5a558;
++  box-shadow: 0 0 0 6px #4d2b1e, 0 14px 0 #31190f52;
++  border-radius: 6px;
++}
++.world-menu h1 { font-size: 1.5em; margin: .1em 0; text-align: center; }
++.world-menu p { margin: 0; line-height: 1.75; }
++.world-menu [role=alert] { color: #923418; }
++.world-audio { display: flex; align-items: center; gap: .8em; }
++.world-audio input { min-width: 50px; flex: 1; accent-color: #7b502e; }
++.world-audio output { min-width: 3.1em; text-align: right; }
++@media (max-width: 650px) {
++  .world footer, .world-orders { gap: .28em; }
++  .world button { padding: 0 .4em; }
++}
+diff --git a/src/app/worldBridge.ts b/src/app/worldBridge.ts
+new file mode 100644
+index 0000000..1f262d8
+--- /dev/null
++++ b/src/app/worldBridge.ts
+@@ -0,0 +1,52 @@
++import { invoke, isTauri } from "@tauri-apps/api/core";
++
++// The native world has no plugin-store, event or window permissions. Its only
++// persistent state goes through checked Rust commands; browser previews use
++// their own key and never serve as a fallback after a failed native write.
++const previewKey = "pineapple.world.v1";
++
++export async function loadWorld(): Promise<unknown | null> {
++  if (isTauri()) return invoke("load_world");
++  try {
++    return JSON.parse(localStorage.getItem(previewKey) ?? "null");
++  } catch {
++    return null;
++  }
++}
++
++export async function saveWorld(state: unknown): Promise<void> {
++  if (isTauri()) return invoke("save_world", { snapshot: state });
++  localStorage.setItem(previewKey, JSON.stringify(state));
++}
++
++export async function worldReady(): Promise<void> {
++  if (isTauri()) await invoke("world_ready");
++}
++
++export async function closeWorld(state: unknown): Promise<void> {
++  if (isTauri()) return invoke("close_world", { snapshot: state });
++  await saveWorld(state);
++  await discardWorld();
++}
++
++export async function discardWorld(): Promise<void> {
++  if (isTauri()) return invoke("close_world", { snapshot: null });
++  window.location.assign("?window=pet");
++}
++
++export async function openWorldChat(): Promise<void> {
++  if (!isTauri()) throw new Error("请在桌宠中打开对话");
++  await invoke("open_world_chat");
++}
++
++// Native dispatches two document-local signals. Granting a generic event
++// listener to this window could also expose unrelated settings broadcasts.
++export async function onWorldCloseRequested(handler: () => void): Promise<() => void> {
++  const alive = () => { void invoke("world_alive").catch(() => undefined); };
++  window.addEventListener("pineapple:close", handler);
++  if (isTauri()) window.addEventListener("pineapple:probe", alive);
++  return () => {
++    window.removeEventListener("pineapple:close", handler);
++    window.removeEventListener("pineapple:probe", alive);
++  };
++}
 diff --git a/src/chat/chatStore.ts b/src/chat/chatStore.ts
 index 97108fc..df87df8 100644
 --- a/src/chat/chatStore.ts
@@ -6899,7 +8667,7 @@ index 64a5d10..dfc8c2f 100644
      />
    );
 diff --git a/src/components/SettingsForm.tsx b/src/components/SettingsForm.tsx
-index 445c433..d885985 100644
+index 445c433..799f2bd 100644
 --- a/src/components/SettingsForm.tsx
 +++ b/src/components/SettingsForm.tsx
 @@ -1,3 +1,4 @@
@@ -7004,10 +8772,43 @@ index 445c433..d885985 100644
          <h2>关于</h2>
 -        <p>圆头耄耋桌宠 0.1.0</p>
 -        <p className="muted">程序代码采用 MIT 许可证。角色参考素材版权归原始权利人，仅供获得授权的个人使用。</p>
-+        <p>菠萝之王桌宠 0.1.5</p>
++        <p>菠萝之王桌宠 0.2.0</p>
 +        <p className="muted">程序代码采用 MIT 许可证。桌宠形象以菠萝的照片为原型。</p>
        </section>
      </div>
+diff --git a/src/main.tsx b/src/main.tsx
+index 7e66e8d..dbacda9 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -2,7 +2,4 @@ import React from "react";
+ import ReactDOM from "react-dom/client";
+ import { getCurrentWindow } from "@tauri-apps/api/window";
+-import { PetApp } from "./app/PetApp";
+-import { ChatApp } from "./app/ChatApp";
+-import { SettingsApp } from "./app/SettingsApp";
+ import "./styles.css";
+
+@@ -15,9 +12,18 @@ const windowLabel = (() => {
+ })();
+
+-const App = windowLabel === "chat" ? ChatApp : windowLabel === "settings" ? SettingsApp : PetApp;
++// Keep both bundles on demand. The world never imports chat, store or pet
++// modules, while the desktop leaves the entire world and its atlas unloaded.
++const App = React.lazy(async () => {
++  if (windowLabel === "world" || windowLabel.startsWith("world-")) return import("./app/WorldApp");
++  if (windowLabel === "chat") return { default: (await import("./app/ChatApp")).ChatApp };
++  if (windowLabel === "settings") return { default: (await import("./app/SettingsApp")).SettingsApp };
++  return { default: (await import("./app/PetApp")).PetApp };
++});
+
+ ReactDOM.createRoot(document.getElementById("root")!).render(
+   <React.StrictMode>
+-    <App />
++    <React.Suspense fallback={null}>
++      <App />
++    </React.Suspense>
+   </React.StrictMode>,
+ );
 diff --git a/src/pet/fileDropController.ts b/src/pet/fileDropController.ts
 index 6fe7389..3a97d32 100644
 --- a/src/pet/fileDropController.ts
@@ -8014,7 +9815,7 @@ index 5c6d21a..883f0a5 100644
 
  # 能力边界
 diff --git a/src/styles.css b/src/styles.css
-index 8256b56..1838d21 100644
+index 8256b56..fc0fa93 100644
 --- a/src/styles.css
 +++ b/src/styles.css
 @@ -31,4 +31,9 @@ button { cursor: pointer; }
@@ -8027,7 +9828,23 @@ index 8256b56..1838d21 100644
 +
  .pet-window.is-drop-target .pet-sprite {
    filter: drop-shadow(0 0 10px #f4ca65) saturate(1.1);
-@@ -181,10 +186,14 @@ button { cursor: pointer; }
+@@ -100,4 +105,15 @@ button { cursor: pointer; }
+ }
+
++.dialog-titlebar .world-entry {
++  width: auto;
++  padding: 0 9px;
++  white-space: nowrap;
++  background: #f3d899;
++  color: #534224;
++  font-size: 13px;
++  font-weight: 600;
++}
++.dialog-titlebar .world-entry:hover { background: #ffe5a9; }
++
+ .chat-window { display: grid; grid-template-rows: auto 1fr auto auto; }
+ .message-list {
+@@ -181,10 +197,14 @@ button { cursor: pointer; }
  .muted { color: #756b5b; font-size: 11px; line-height: 1.5; }
  .settings-actions { min-height: 56px; margin: 0; padding: 8px 14px; border-top: 1px solid #a99b80; background: #eee6d3; }
 -.settings-actions span { margin-right: auto; color: #635945; font-size: 12px; }
@@ -8044,6 +9861,1502 @@ index 8256b56..1838d21 100644
 +  .message header, .settings-sections output { color: #dbcfb8; }
    .message { background: #403c34; border-color: #665f52; }
    .message-user { background: #50483b; }
+diff --git a/src/world/controls.ts b/src/world/controls.ts
+new file mode 100644
+index 0000000..2496020
+--- /dev/null
++++ b/src/world/controls.ts
+@@ -0,0 +1,29 @@
++import { point } from "./paths";
++
++export type KeyAction = "interact" | "pause" | "call" | "quiet" | "toilet" | "move";
++const actions: Record<string, KeyAction> = {
++  KeyW: "move", KeyA: "move", KeyS: "move", KeyD: "move",
++  Space: "interact", Escape: "pause", KeyQ: "call", KeyE: "quiet", KeyR: "toilet",
++};
++
++export class Controls {
++  private readonly held = new Set<string>();
++
++  down(event: Pick<KeyboardEvent, "code" | "isComposing" | "repeat" | "ctrlKey" | "altKey" | "metaKey">) {
++    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
++    const action = actions[event.code];
++    if (!action || this.held.has(event.code) || event.repeat) return;
++    this.held.add(event.code);
++    return action;
++  }
++
++  up(code: string) { this.held.delete(code); }
++  clear() { this.held.clear(); }
++
++  direction() {
++    const x = Number(this.held.has("KeyD")) - Number(this.held.has("KeyA"));
++    const y = Number(this.held.has("KeyS")) - Number(this.held.has("KeyW"));
++    const length = Math.hypot(x, y) || 1;
++    return point(x / length, y / length);
++  }
++}
+diff --git a/src/world/paths.ts b/src/world/paths.ts
+new file mode 100644
+index 0000000..59928fc
+--- /dev/null
++++ b/src/world/paths.ts
+@@ -0,0 +1,120 @@
++// Each scene is a continuous walkable polygon with holes. Coordinates describe
++// the centre of the feet, including the clearance needed by the widest walker.
++export type Point = { x: number; y: number };
++export const point = (x: number, y: number): Point => ({ x, y });
++export const distance = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
++export const lerp = (p: Point, q: Point, t: number) =>
++  point(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
++export const pathLength = (route: Point[]) =>
++  route.slice(1).reduce((s, p, i) => s + distance(p, route[i]), 0);
++export const polygon = (...vertices: [number, number][]) => vertices.map(([x, y]) => point(x, y));
++const EPS = 1e-6;
++const cross = (ax: number, ay: number, bx: number, by: number) => ax * by - ay * bx;
++
++// 0 on boundary, -1 outside, 1 inside. Boundary travel is allowed so the
++// exact corners of a sofa or a trunk are legal waypoints.
++function side(p: Point, loop: Point[]) {
++  let inside = false;
++  for (let i = 0, a = loop[loop.length - 1]; i < loop.length; a = loop[i++]) {
++    const b = loop[i];
++    const area = cross(b.x - a.x, b.y - a.y, p.x - a.x, p.y - a.y);
++    if (Math.abs(area) < EPS && (p.x - a.x) * (p.x - b.x) <= EPS
++        && (p.y - a.y) * (p.y - b.y) <= EPS) return 0;
++    if ((a.y > p.y) !== (b.y > p.y) && (area > 0) === (b.y > a.y)) inside = !inside;
++  }
++  return inside ? 1 : -1;
++}
++
++export class Floor {
++  private readonly loops: Point[][];
++  private readonly corners: Point[];
++  private readonly edges: number[][];
++
++  constructor(boundary: Point[], ...holes: Point[][]) {
++    this.loops = [boundary, ...holes];
++    this.corners = this.loops.flat();
++    this.edges = this.corners.map(a => this.corners.map(b =>
++      this.visible(a, b) ? distance(a, b) : Infinity));
++  }
++
++  contains(p: Point) {
++    return this.loops.every((loop, index) => index === 0 ? side(p, loop) >= 0 : side(p, loop) <= 0);
++  }
++
++  visible(a: Point, b: Point) {
++    if (!this.contains(a) || !this.contains(b)) return false;
++    const dx = b.x - a.x, dy = b.y - a.y;
++    // Test all open spans between crossings, including vertex tangencies.
++    const cuts = [0, 1];
++    for (const loop of this.loops) {
++      for (let i = 0, p = loop[loop.length - 1]; i < loop.length; p = loop[i++]) {
++        const q = loop[i], ex = q.x - p.x, ey = q.y - p.y;
++        const det = cross(dx, dy, ex, ey);
++        if (Math.abs(det) < EPS) continue;
++        const t = cross(p.x - a.x, p.y - a.y, ex, ey) / det;
++        if (t <= EPS || t >= 1 - EPS) continue;
++        const u = cross(p.x - a.x, p.y - a.y, dx, dy) / det;
++        if (u >= -EPS && u <= 1 + EPS) cuts.push(t);
++      }
++    }
++    if (cuts.length === 2) return this.contains(lerp(a, b, .5));
++    cuts.sort((x, y) => x - y);
++    for (let i = 1; i < cuts.length; i++) {
++      if (!this.contains(lerp(a, b, (cuts[i - 1] + cuts[i]) / 2))) return false;
++    }
++    return true;
++  }
++
++  // A tiny static visibility graph. Reuse corner-to-corner weights and only
++  // attach the two dynamic endpoints; never round a goal to a tile centre.
++  route(a: Point, b: Point): Point[] {
++    if (this.visible(a, b)) return [a, b];
++    const nodes = this.corners;
++    const costs = nodes.map(p => this.visible(a, p) ? distance(a, p) : Infinity);
++    const prev = nodes.map(() => -1);
++    const done = new Set<number>();
++    let goal = -1, best = Infinity;
++    while (true) {
++      let next = -1;
++      for (let i = 0; i < nodes.length; i++) {
++        if (!done.has(i) && costs[i] < (next < 0 ? best : costs[next])) next = i;
++      }
++      if (next < 0) break;
++      done.add(next);
++      const total = costs[next] + distance(nodes[next], b);
++      if (total < best && this.visible(nodes[next], b)) {
++        best = total;
++        goal = next;
++      }
++      for (let i = 0; i < nodes.length; i++) {
++        const candidate = costs[next] + this.edges[next][i];
++        if (candidate < costs[i]) {
++          costs[i] = candidate;
++          prev[i] = next;
++        }
++      }
++    }
++    if (goal < 0) return [];
++    const path = [b];
++    for (let i = goal; i !== -1; i = prev[i]) path.push(nodes[i]);
++    path.push(a);
++    return path.reverse();
++  }
++
++  // Re-tighten the existing lead, instead of rerouting it to the opposite
++  // side of the tree just because that side became shorter this frame.
++  wrap(a: Point, b: Point, previous: Point[]) {
++    if (previous.length <= 2) return this.route(a, b);
++    const bends = [a, ...previous.slice(1, -1), b];
++    const rope = [a];
++    for (let i = 1; i < bends.length; i++) {
++      const part = this.route(bends[i - 1], bends[i]);
++      if (part.length === 0) return [];
++      for (const p of part.slice(1)) {
++        while (rope.length > 1 && this.visible(rope[rope.length - 2], p)) rope.pop();
++        rope.push(p);
++      }
++    }
++    return rope;
++  }
++}
+diff --git a/src/world/pet.ts b/src/world/pet.ts
+new file mode 100644
+index 0000000..ea0d8db
+--- /dev/null
++++ b/src/world/pet.ts
+@@ -0,0 +1,346 @@
++import { distance, lerp, pathLength, point, type Point } from "./paths";
++import { floors, LEAD_LENGTH, porch, seats, toiletSpots, water, windowSill, stump } from "./scenes";
++import type { WorldSave } from "./save";
++
++export type Direction = "Left" | "Right" | "Down" | "Up";
++export const facing = (dx: number, dy: number): Direction =>
++  Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "Left" : "Right") : (dy < 0 ? "Up" : "Down");
++export const clamp = (n: number) => Math.max(0, Math.min(n, 1));
++export const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
++
++export const depth = (y: number) => .8 + .2 * smooth((y - 240) / 393);
++
++type Intent = "follow" | "call" | "meet" | "bed" | "water" | "sniff" | "toilet" | "seat" | "chase" | "look";
++type Pose = "idle" | "walk" | "sit" | "run" | "sleep" | "drink" | "pee" | "poop" | "sniff" | "bark" | "recall";
++export type Cat = { position: Point; pose: "sit" | "walkLeft" | "walkRight" };
++type Cue = (text: string, seconds?: number) => void;
++const initialVisit = 3.5;
++
++export class Companion {
++  pose: Pose = "idle";
++  face: Direction = "Left";
++  age = 0;
++  gait = 0;
++  intent: Intent = "follow";
++  cat?: Cat;
++  barkCount = 0;
++  lead: Point[] = [];
++  inBed = 0;
++  private hold = 0;
++  private quiet = 0;
++  private barkCooldown = 0;
++  private goal?: Point;
++  private untilExplore = 6;
++  private tour = 0;
++  private catTime = -initialVisit;
++  private crossing = point(355, 534);
++  private takeoff = point(854, 510);
++  private spotted = false;
++  private chaseLeft = 0;
++  private catchUp = false;
++  private walking = false;
++
++  constructor(private data: WorldSave, private cue: Cue) {
++    this.reset();
++  }
++
++  private get floor() { return floors[this.data.scene]; }
++  private get outdoors() { return this.data.scene === "park"; }
++  private get dog() { return this.data.dog; }
++  private get owner() { return this.data.owner; }
++  get relieving() { return this.pose === "pee" || this.pose === "poop"; }
++  get sleeping() { return this.intent === "bed" && this.pose === "sleep"; }
++  get excited() { return this.pose === "bark" || this.intent === "chase"; }
++
++  reset() {
++    this.lead = this.outdoors ? this.floor.route(this.owner, this.dog) : [];
++    this.cat = undefined;
++    this.catTime = -initialVisit;
++    this.spotted = false;
++    this.inBed = 0;
++    this.untilExplore = 6;
++    this.order("follow");
++    this.face = this.dog.x < this.owner.x ? "Right" : "Left";
++  }
++
++  private setPose(pose: Pose, seconds = 0) {
++    if (pose !== this.pose) this.age = 0;
++    this.pose = pose;
++    this.hold = seconds;
++  }
++
++  order(intent: Intent, goal?: Point) {
++    if (this.relieving && this.hold > 0) return;
++    this.intent = intent;
++    this.goal = goal;
++    this.setPose("idle");
++    this.catchUp = false;
++    this.untilExplore = 8;
++  }
++
++  recall(quiet: boolean) {
++    if (this.relieving) { this.cue("等菠萝忙完这一小会儿"); return; }
++    this.quiet = quiet ? 18 : 8;
++    this.order("call");
++    this.cue(quiet ? "嘘，慢慢走" : "菠萝，过来！");
++  }
++
++  windowChanged() {
++    this.catTime = -.45;
++    this.spotted = false;
++    this.cat = undefined;
++    if (!this.data.windowOpen && this.intent === "look") this.order("call");
++  }
++
++  toilet(asked: boolean) {
++    if (!this.outdoors || this.relieving) return;
++    const list = this.data.deposits;
++    // Prefer a clear side of the owner's silhouette. A second patch of
++    // grass may be slightly farther from the dog but visible and reachable.
++    const score = (p: Point) => distance(this.dog, p) +
++      (Math.abs(p.x - this.owner.x) < 168 && Math.abs(p.y - this.owner.y) < 232 ? 320 : 0);
++    const spots = toiletSpots
++      .filter(p => list.every(d => distance(d, p) > 90))
++      .sort((a, b) => score(a) - score(b));
++    const spot = spots.find(p => {
++      const route = this.floor.route(this.owner, p);
++      return route.length && pathLength(route) < LEAD_LENGTH - 54;
++    });
++    if (list.length >= 16 || !spot) {
++      if (asked) this.cue(list.length ? "换一处草边，或先收拾一下" : "走到草边再招呼菠萝吧");
++      this.untilExplore = 6;
++      return;
++    }
++    this.order("toilet", spot);
++    if (asked) this.cue("去草边转一转吧");
++  }
++
++  // The owner can always give slack back. A blocked outward step never
++  // translates the dog or skips the route around an obstacle.
++  tryOwner(to: Point) {
++    if (!this.floor.visible(this.owner, to)) return false;
++    if (this.outdoors) {
++      const route = this.floor.wrap(to, this.dog, this.lead);
++      if (!route.length || pathLength(route) > LEAD_LENGTH) return false;
++      this.lead = route;
++    }
++    this.data.owner = to;
++    return true;
++  }
++
++  private followGoal() {
++    const sign = this.dog.x < this.owner.x ? -1 : 1;
++    const options = [[sign * 163, 43], [-sign * 163, 43], [0, 97], [0, -101],
++      [sign * 135, -44], [-sign * 135, -44], [114, 0], [-114, 0]];
++    for (const [dx, dy] of options) {
++      const p = point(this.owner.x + dx, this.owner.y + dy);
++      if (this.floor.visible(this.owner, p)) return p;
++    }
++    return this.owner;
++  }
++
++  // Use a lead's existing corners in reverse while catching up. On a free
++  // walk we can use the shortest visible path to an interesting smell.
++  private step(goal: Point, dt: number, speed: number, onLead = false) {
++    const path = onLead ? [...this.lead].reverse() : this.floor.route(this.dog, goal);
++    const corner = path.slice(1).find(p => distance(this.dog, p) > .001);
++    if (!corner) return false;
++    const length = distance(this.dog, corner);
++    const next = lerp(this.dog, corner, Math.min(1, speed * dt / length));
++    if (!this.floor.visible(this.dog, next)) return false;
++    if (this.outdoors) {
++      const rope = this.floor.wrap(this.owner, next, this.lead);
++      if (!rope.length || pathLength(rope) > LEAD_LENGTH) return false;
++      this.lead = rope;
++    }
++    this.gait += distance(this.dog, next);
++    this.face = facing(next.x - this.dog.x, next.y - this.dog.y);
++    this.data.dog = next;
++    this.setPose(this.intent === "chase" && (this.face === "Right" || this.face === "Left") ? "run" : "walk");
++    return true;
++  }
++
++  private bark() {
++    if (this.quiet > 0 || this.barkCooldown > 0) return;
++    this.barkCooldown = 10;
++    this.barkCount++;
++    this.setPose("bark", .68);
++    this.cue("汪！", .9);
++  }
++
++  private visit(dt: number, busy: boolean) {
++    if (!this.outdoors && !this.data.windowOpen) return;
++    const t = this.catTime += dt;
++    if (t < 0) return;
++    const park = this.outdoors;
++    const end = park ? 12 : 7;
++    if (t > end) {
++      this.cat = undefined;
++      this.spotted = false;
++      this.catTime = park ? -19 : -33;
++      return;
++    }
++    if (park) {
++      if (!this.cat) {
++        // Start above or below a dog already standing on the crossing.
++        // In particular, never spawn a cat under a dog frozen mid-bark.
++        const blocking = this.dog.x > 145 && this.dog.x < 1050 && Math.abs(this.dog.y - 534) < 201;
++        const y = blocking ? this.dog.y + (this.dog.y < 605 ? 202 : -202) : 534;
++        this.crossing = point(y < 433 ? 456 : 355, y);
++      }
++      if (t < 3.1) {
++        const last = this.cat?.position ?? this.crossing;
++        const x = this.crossing.x + (854 - this.crossing.x) * t / 3.1;
++        // Give a moving dog a wide berth, then ease back toward the stump.
++        const dy = last.y - this.dog.y;
++        const close = Math.abs(this.dog.x - x) < 232 && Math.abs(dy) < 201;
++        const lane = close ? this.dog.y + (dy < 0 ? -207 : 207) : this.crossing.y;
++        const y = Math.max(395, Math.min(840, last.y + Math.max(-430 * dt, Math.min(430 * dt, lane - last.y))));
++        this.takeoff = point(x, y);
++        this.cat = { position: this.takeoff, pose: "walkRight" };
++      } else if (t < 3.79) {
++        const f = (t - 3.1) / .69;
++        const p = lerp(this.takeoff, stump, f);
++        const arc = Math.sin(Math.PI * f);
++        this.cat = { position: point(p.x + 83 * arc, p.y - 69 * arc), pose: "walkRight" };
++      } else this.cat = { position: stump, pose: "sit" };
++    } else this.cat = { position: windowSill, pose: "sit" };
++
++    if (busy || this.spotted || this.quiet > 0 || this.barkCooldown > 0 || this.intent !== "follow"
++        || this.hold > 0 || (park && (t > 3 || distance(this.cat.position, this.dog) > 425))) return;
++    this.spotted = true;
++    this.order(park ? "chase" : "look", park ? undefined : point(807, 474));
++    this.chaseLeft = 248;
++    this.bark();
++  }
++
++  private finishPose() {
++    switch (this.pose) {
++      case "drink":
++        this.data.needs.water = 0;
++        this.data.needs.pee = clamp(this.data.needs.pee + .2);
++        break;
++      case "sleep": this.data.needs.rest = 0; break;
++      case "pee":
++      case "poop": {
++        const kind = this.pose;
++        const back = point(this.dog.x - (kind === "pee" ? 49 : 78), this.dog.y - 6);
++        const place = this.floor.visible(this.dog, back) ? back : this.dog;
++        this.data.deposits.push({ ...place, kind });
++        this.data.needs[kind] = 0;
++        this.cue(kind === "pee" ? "走近水迹，冲洗干净" : "走近便便，用袋子收好");
++        this.order("call");
++        return;
++      }
++      case "sniff":
++        if (this.intent === "toilet") {
++          this.setPose(this.data.needs.pee >= this.data.needs.poop ? "pee" : "poop", 2);
++          return;
++        }
++        break;
++      case "bark": this.setPose("idle"); return;
++      case "sit":
++        if (this.intent === "seat" || this.intent === "meet") return;
++        break;
++    }
++    this.order("follow");
++  }
++
++  private arrive() {
++    switch (this.intent) {
++      case "water": this.setPose("drink", 2.6); return;
++      case "bed": this.setPose("sleep", 12); return;
++      case "seat":
++      case "meet": this.setPose("sit"); return;
++      case "sniff": this.setPose("sniff", 2.3); return;
++      case "toilet": this.setPose("sniff", 1); return;
++      case "look": this.setPose("sit", 2.4); return;
++      case "call": this.setPose("recall", 1.1); return;
++      default: this.setPose("idle");
++    }
++  }
++
++  private explore() {
++    const needs = this.data.needs;
++    this.untilExplore = 10;
++    if (this.outdoors && Math.max(needs.pee, needs.poop) >= .97) { this.toilet(false); return; }
++    if (!this.outdoors && needs.water >= .84) { this.order("water", water); return; }
++    if (!this.outdoors && needs.rest >= .82) { this.order("bed", porch); return; }
++    const spots = this.outdoors ? toiletSpots : [point(605, 831), point(796, 499), point(1120, 769)];
++    const adjacent = spots.filter(p => distance(p, this.owner) < (this.outdoors ? 358 : 570)
++      && this.floor.visible(this.owner, p));
++    if (adjacent.length) this.order("sniff", adjacent[this.tour++ % adjacent.length]);
++    else this.setPose("sit", 2.7);
++  }
++
++  update(dt: number, ownerWalking: boolean, busy: boolean) {
++    this.age += dt;
++    this.quiet -= dt;
++    this.barkCooldown -= dt;
++    this.untilExplore -= dt;
++    const { needs } = this.data;
++    needs.pee = clamp(needs.pee + dt / 162);
++    needs.poop = clamp(needs.poop + dt / 219);
++    needs.rest = clamp(needs.rest + dt / 180);
++    needs.water = clamp(needs.water + dt / 131);
++    this.inBed = clamp(this.inBed + dt * (this.sleeping ? 1.5 : -1.75));
++    this.visit(dt, busy);
++    if (this.inBed > 0 && !this.sleeping) return;
++    const leadLength = pathLength(this.lead);
++    if (leadLength > LEAD_LENGTH - 50 && !this.relieving && this.intent !== "meet") {
++      this.order("follow");
++      this.catchUp = true;
++    }
++    if (this.hold > 0) {
++      this.hold -= dt;
++      if (this.hold <= 0) this.finishPose();
++      return;
++    }
++    if (this.intent === "chase") {
++      const cat = this.cat;
++      if (cat && this.chaseLeft > 0 && this.catTime < 3.1 && distance(this.dog, cat.position) > 184) {
++        const old = this.dog;
++        if (this.step(cat.position, dt, 388)) {
++          this.chaseLeft -= distance(old, this.dog);
++          return;
++        }
++      }
++      // Watch the cat land instead of running back through its path.
++      this.order("follow");
++      this.setPose("sit", Math.max(.3, 3.97 - this.catTime));
++      return;
++    }
++
++    if (this.intent === "follow") {
++      if (ownerWalking !== this.walking) {
++        this.walking = ownerWalking;
++        this.untilExplore = 5;
++      }
++      const gap = distance(this.dog, this.owner);
++      const far = gap > (this.catchUp ? 182 : 259) || !this.floor.visible(this.dog, this.owner);
++      const crowding = gap < 117;
++      if (far || crowding) this.catchUp = true;
++      if (!far && !crowding) this.catchUp = false;
++      if (this.catchUp) {
++        const routed = this.lead.length > 2;
++        const goal = routed || gap > 233 ? this.owner : this.followGoal();
++        if (this.step(goal, dt, gap > 302 || routed ? 430 : 290, routed)) return;
++      }
++      if (!busy && !ownerWalking && this.untilExplore <= 0) this.explore();
++      else this.setPose("idle");
++      return;
++    }
++
++    const target = this.goal ?? this.followGoal();
++    if (distance(this.dog, target) <= .5) {
++      this.arrive();
++      return;
++    }
++    if (!this.step(target, dt, this.intent === "call" || this.intent === "meet" ? 386 : 266,
++      this.lead.length > 2 && (this.intent === "call" || this.intent === "meet"))) {
++      this.order("follow");
++    }
++  }
++
++  sitTogether() { this.order("seat", seats[this.data.scene].friend); }
++}
+diff --git a/src/world/render.ts b/src/world/render.ts
+new file mode 100644
+index 0000000..17ba7d0
+--- /dev/null
++++ b/src/world/render.ts
+@@ -0,0 +1,286 @@
++// A warm reading room and its autumn lane in late sun. Floor, walkable feet,
++// cut-out props, and foreground all share the artwork's 1536 × 1024 space.
++// The owner meets the cushion or crouches to a spotted head. The lead joins
++// the animated hand to the amber collar and bends round the old tree.
++import { Application, Graphics, ImageSource, Rectangle, Sprite, Texture } from "pixi.js";
++import "pixi.js/unsafe-eval"; // CSP-compatible shader synchronisation without eval.
++import actorsUrl from "../assets/world/actors.png";
++import overlaysUrl from "../assets/world/overlays.png";
++import parkUrl from "../assets/world/park.png";
++import roomUrl from "../assets/world/room.png";
++import manifest from "../assets/world/world.json";
++import { distance, lerp, pathLength, point, type Point } from "./paths";
++import { depth, smooth } from "./pet";
++import { LEAD_LENGTH } from "./scenes";
++import type { World } from "./world";
++
++type Cut = { x: number; y: number; w: number; h: number };
++type Frame = Cut & { ax: number; ay: number; leashX?: number; leashY?: number };
++type Overlay = Cut & { dx: number; dy: number };
++type Actor = "owner" | "dog" | "cat";
++type Art = {
++  width: number; height: number;
++  actors: Record<Actor, Record<string, { frames: Frame[] }>>;
++  overlays: Record<string, Overlay>;
++};
++const art: Art = manifest;
++const golden = 0xffbd3a;
++const ink = 0x502e23;
++
++async function image(url: string) {
++  const img = new Image();
++  img.src = url;
++  await img.decode();
++  if (!img.naturalWidth || !img.naturalHeight) throw new Error("未能读取场景图片");
++  return img;
++}
++
++export async function createView(host: HTMLElement, signal: AbortSignal) {
++  // Don't let an earlier StrictMode mount inherit another view's GPU cache.
++  const images = await Promise.all([roomUrl, parkUrl, actorsUrl, overlaysUrl].map(image));
++  if (signal.aborted) return;
++  const app = new Application();
++  await app.init({
++    width: art.width, height: art.height, preference: ["webgl", "canvas"],
++    background: 0x5d3729, autoStart: false, sharedTicker: false,
++    antialias: false, roundPixels: true, eventMode: "none", powerPreference: "low-power",
++  });
++  if (signal.aborted) { app.destroy(true, { children: true }); return; }
++  const sources = images.map(resource => new ImageSource({ resource, scaleMode: "nearest" }));
++  const textures: Texture[] = [];
++  const dispose = () => {
++    app.destroy({ removeView: true }, { children: true });
++    for (const tex of textures) tex.destroy(false);
++    for (const src of sources) src.destroy();
++  };
++  try {
++    const texture = (index: number, cut?: Cut) => {
++      const source = sources[index];
++      const frame = cut && new Rectangle(cut.x, cut.y, cut.w, cut.h);
++      if (frame && (frame.right > source.width || frame.bottom > source.height)) {
++        throw new Error("图集超出边界");
++      }
++      const tex = new Texture({ source, frame });
++      textures.push(tex);
++      return tex;
++    };
++    const rooms = [texture(0), texture(1)];
++    const scene = app.stage;
++    scene.sortableChildren = true;
++    const sprite = (z: number, tex = Texture.EMPTY) => {
++      const item = scene.addChild(new Sprite(tex));
++      item.zIndex = z;
++      return item;
++    };
++    const graphics = (z: number) => {
++      const item = scene.addChild(new Graphics());
++      item.zIndex = z;
++      return item;
++    };
++    const backdrop = sprite(-10, rooms[0]);
++    const owner = sprite(0), dog = sprite(0), cat = sprite(0);
++    const shadows = graphics(5), traces = graphics(6);
++    const frontLead = graphics(1040), backLead = graphics(342);
++    const spark = graphics(1050), sign = graphics(1051), curtain = graphics(1060);
++    const frames = new Map<Frame, Texture>();
++    for (const poses of Object.values(art.actors)) {
++      for (const pose of Object.values(poses)) {
++        for (const frame of pose.frames) frames.set(frame, texture(2, frame));
++      }
++    }
++    const props: Record<string, Sprite> = {};
++    for (const [name, cut] of Object.entries(art.overlays)) {
++      const item = props[name] = sprite(0, texture(3, cut));
++      item.position.set(cut.dx, cut.dy);
++    }
++
++    function actor(item: Sprite, id: Actor, action: string, p: Point, phase: number, scale: number, flip = false) {
++      const clip = art.actors[id][action];
++      if (!clip) throw new Error("场景缺少动作 " + id + "/" + action);
++      const f = clip.frames[Math.floor(phase * clip.frames.length) % clip.frames.length];
++      item.texture = frames.get(f)!;
++      item.pivot.set(f.ax, f.ay);
++      item.scale.set(flip ? -scale : scale, scale);
++      item.position.set(Math.round(p.x), Math.round(p.y));
++      item.zIndex = p.y;
++      return point(item.x + ((f.leashX ?? f.ax) - f.ax) * item.scale.x,
++        item.y + ((f.leashY ?? f.ay) - f.ay) * scale);
++    }
++
++    function renderOwner(w: World, p: Point) {
++      const motion = w.ownerAction, park = w.data.scene === "park";
++      let clip = "idle" + w.face, phase = w.time * .43, flip = false;
++      if (motion === "walk") { clip = "walk" + w.face; phase = w.stride / 167; }
++      if (motion === "read") { clip = "read"; phase = w.age * .36; }
++      if (w.seated > .45) { clip = park ? "sitDown" : "sit"; phase = w.age * .51; }
++      if (motion === "reach") { clip = "reach"; phase = smooth(Math.min(w.age, .85 - w.age) * 3) * .99; }
++      if (motion === "pet" || motion === "clip" || motion === "cleanup") {
++        flip = w.ownerFlip;
++        clip = motion === "cleanup" ? "cleanup" : "crouch";
++        if (flip && clip === "crouch" && art.actors.owner.crouchLeft) { flip = false; clip = "crouchLeft"; }
++        phase = motion === "cleanup" ? Math.min(.999, w.age / 1.7)
++          : .99 * smooth(Math.min(w.age, (motion === "clip" ? 1.15 : 1.7) - w.age) * 3.1);
++      }
++      return actor(owner, "owner", clip, p, phase, w.seated > 0 ? 1 : depth(p.y), flip);
++    }
++
++    function renderDog(w: World, p: Point) {
++      const pet = w.pet;
++      let clip: string = pet.pose, phase = pet.age * .84, size = depth(p.y);
++      switch (pet.pose) {
++        case "walk":
++        case "run": clip += pet.face; phase = pet.gait / 150; break;
++        case "idle": clip += pet.face; phase = w.time * .6; break;
++        case "sit":
++          if (w.ownerAction === "clip") { clip = w.ownerFlip ? "idleRight" : "idleLeft"; }
++          else if (w.ownerAction === "pet" && (!w.ownerFlip || art.actors.dog.petRight)) {
++            clip = w.ownerFlip ? "petRight" : "pet";
++            phase = .99 * Math.sin(Math.min(1, w.age / 1.7) * Math.PI);
++          }
++          else if (pet.age < .44) { clip = "sitDown"; phase = pet.age / .44; }
++          else phase = pet.age * .52;
++          break;
++        case "sleep":
++          if (pet.age < .66) { clip = "lieDown"; phase = pet.age / .66; }
++          else phase = pet.age * .4;
++          break;
++        case "recall": phase = Math.min(.999, pet.age / 1.1); break;
++        case "pee":
++        case "poop": phase = Math.min(.999, pet.age / 2); break;
++        case "bark": phase = pet.age / .68; break;
++        case "drink": size = 1; phase = pet.age * 1.32; break;
++      }
++      if (pet.inBed > 0) size += (1 - size) * pet.inBed;
++      return actor(dog, "dog", clip, p, phase, size);
++    }
++
++    function drawLead(w: World, hand: Point, collar: Point) {
++      frontLead.clear();
++      backLead.clear();
++      const attaching = w.ownerAction === "clip" && w.age > .62;
++      if (!w.pet.lead.length && !attaching) return;
++      const tension = pathLength(w.pet.lead) / LEAD_LENGTH;
++      const points = [hand, ...w.pet.lead.slice(1, -1).map(p => point(p.x, p.y - 84)), collar];
++      for (let i = 1; i < points.length; i++) {
++        const a = points[i - 1], b = points[i];
++        const middle = lerp(a, b, .5);
++        const droop = Math.min(97, distance(a, b) * .69) * (1 - tension);
++        const g = middle.x < 475 && middle.y < 267 ? backLead : frontLead;
++        g.moveTo(a.x, a.y).quadraticCurveTo(middle.x, middle.y + droop, b.x, b.y)
++          .stroke({ width: 8, color: ink, cap: "round" });
++        g.moveTo(a.x, a.y - 1).quadraticCurveTo(middle.x, middle.y + droop - 1, b.x, b.y - 1)
++          .stroke({ width: 4, color: 0xdc7741, cap: "round" });
++      }
++      frontLead.circle(collar.x, collar.y, 5).fill(golden).stroke({ color: ink, width: 2 });
++    }
++
++    function drawFloor(w: World, person: Point, puppy: Point) {
++      shadows.clear();
++      const ground = (p: Point, radius: number, alpha: number) => {
++        shadows.ellipse(p.x, p.y - 2, radius, radius * .22).fill({ color: 0x4a271c, alpha });
++        shadows.ellipse(p.x, p.y - 3, radius * .69, radius * .14).fill({ color: ink, alpha: alpha * .6 });
++      };
++      ground(person, 62 * depth(person.y), w.seated > 0 ? .12 : .23);
++      if (w.pet.inBed < .92) ground(puppy, 75 * depth(puppy.y), .21 * (1 - w.pet.inBed));
++      if (w.pet.cat && w.pet.cat.pose !== "sit") ground(w.pet.cat.position, 40, .16);
++      traces.clear();
++      if (w.data.scene === "park") {
++        for (const { x, y, kind } of w.data.deposits) {
++          if (kind === "pee") {
++            traces.ellipse(x, y, 26, 9).fill({ color: 0xefbd3c, alpha: .72 })
++              .ellipse(x + 20, y + 5, 13, 6).fill({ color: 0xe2ac31, alpha: .68 })
++              .roundRect(x - 14, y - 5, 16, 3, 1).fill(0xffec9b);
++          } else {
++            traces.ellipse(x, y, 20, 6).fill({ color: ink, alpha: .22 })
++              .roundRect(x - 15, y - 12, 30, 13, 6).fill(0x94613b).stroke({ color: ink, width: 3 })
++              .roundRect(x - 9, y - 20, 17, 12, 6).fill(0xa67347).stroke({ color: ink, width: 3 })
++              .rect(x - 5, y - 17, 5, 3).fill(0xd8a267);
++          }
++        }
++      }
++    }
++
++    function drawHints(w: World) {
++      sign.clear();
++      const { marker } = w.prompt;
++      if (marker) {
++        const { x } = marker, y = marker.y + 5 * Math.sin(w.time * 4);
++        sign.poly([x - 19, y - 9, x, y + 5, x + 19, y - 9, x + 19, y + 2, x, y + 17, x - 19, y + 2])
++          .fill(golden).stroke({ color: ink, width: 4, join: "round" });
++      }
++      if (w.pet.pose === "bark" || w.ownerAction === "pet") {
++        const x = dog.x + 49, y = dog.y - 193 + Math.sin(w.time * 8) * 5;
++        if (w.pet.pose === "bark") {
++          for (let i = -1; i <= 1; i++) {
++            sign.moveTo(x + i * 22, y).lineTo(x + i * 32, y - 20)
++              .stroke({ width: 8, color: 0xfff5d9, cap: "round" });
++          }
++        } else {
++          sign.poly([x - 16, y - 12, x - 7, y - 12, x, y - 5, x + 7, y - 12, x + 16, y - 12,
++            x + 16, y, x, y + 16, x - 16, y]).fill(0xee7456).stroke({ color: ink, width: 3 });
++        }
++      }
++      spark.clear();
++      const park = w.data.scene === "park";
++      for (let i = 0; i < 17; i++) {
++        const f = ((w.time * (i % 4 + 2) * .033) + i * .37) % 1;
++        const x = (park ? (i * 283 % 1510) : 582 + i * 149 % 515) + 23 * Math.sin(f * 6.28 + i);
++        const y = park ? 54 + f * 574 : 544 - f * 215;
++        const size = park ? 6 : 4;
++        spark.rect(x, y, size, size).fill({ color: 0xfff2af, alpha: Math.sin(Math.PI * f) * .63 });
++      }
++      curtain.clear();
++      if (w.fade > 0) curtain.rect(0, 0, art.width, art.height).fill({ color: 0x543322, alpha: w.fade });
++    }
++
++    function draw(w: World) {
++      const park = w.data.scene === "park";
++      backdrop.texture = rooms[park ? 1 : 0];
++      const person = w.ownerDraw, puppy = lerp(w.data.dog, point(1146, 438), smooth(w.pet.inBed));
++      const hand = renderOwner(w, person);
++      const collar = renderDog(w, puppy);
++      if (w.ownerAction === "pet" || w.ownerAction === "clip") owner.zIndex = Math.max(person.y, puppy.y + 1);
++      cat.visible = !!w.pet.cat;
++      if (w.pet.cat) {
++        const { position, pose } = w.pet.cat;
++        actor(cat, "cat", pose, position, w.time * (pose === "sit" ? .65 : 2), park ? 1 : .77);
++        cat.zIndex = park && pose === "sit" ? 440 : position.y;
++      }
++      for (const prop of Object.values(props)) prop.visible = false;
++      const prop = (name: string, z: number, opacity = 1) => {
++        const item = props[name];
++        if (!item) return;
++        item.visible = true;
++        item.zIndex = z;
++        item.alpha = opacity;
++      };
++      if (park) {
++        const behind = [person, puppy].some(p => p.x < 417 && p.y < 376);
++        prop("treeLeft", 369, behind ? .42 : 1);
++        prop("treeRight", 632);
++        prop("bushFront", 990);
++        prop("benchFront", 313);
++        prop("stumpFront", 432);
++      } else {
++        for (const name of ["sofaBase", "bowlsBase", "houseBase", "shelfBase"]) prop(name, 4);
++        prop("plantLeft", 990);
++        prop("plantRight", 990);
++        if (w.data.windowOpen) prop("windowOpen", 40);
++        if (w.ownerAction === "clip") prop("hookEmpty", 80);
++        prop("sofaFront", 731);
++        prop("houseFront", 475);
++        prop("bowlsFront", 551);
++      }
++      drawFloor(w, person, puppy);
++      drawLead(w, hand, collar);
++      drawHints(w);
++      app.render();
++    }
++
++    host.appendChild(app.canvas);
++    return { draw, dispose };
++  } catch (error) {
++    dispose();
++    throw error;
++  }
++}
+diff --git a/src/world/save.ts b/src/world/save.ts
+new file mode 100644
+index 0000000..86d1f87
+--- /dev/null
++++ b/src/world/save.ts
+@@ -0,0 +1,62 @@
++import { floors, spawn, LEAD_LENGTH, type Scene } from "./scenes";
++import { pathLength, type Point } from "./paths";
++
++export type Deposit = Point & { kind: "pee" | "poop" };
++export type WorldSave = {
++  schemaVersion: 1;
++  scene: Scene;
++  owner: Point;
++  dog: Point;
++  windowOpen: boolean;
++  needs: { pee: number; poop: number; water: number; rest: number };
++  deposits: Deposit[];
++  volume: number;
++  muted: boolean;
++};
++
++function record(value: unknown): value is Record<string, unknown> {
++  return !!value && typeof value === "object" && !Array.isArray(value);
++}
++
++function validPosition(scene: Scene, p: unknown): p is Point {
++  return record(p) && typeof p.x === "number" && typeof p.y === "number"
++    && Number.isFinite(p.x) && Number.isFinite(p.y) && floors[scene].contains({ x: p.x, y: p.y });
++}
++
++const ratio = (n: unknown, fallback: number) =>
++  typeof n === "number" && n >= 0 && n <= 1 ? n : fallback;
++const copy = (p: Point) => ({ x: p.x, y: p.y });
++
++// Persist only resting floor coordinates, never transient seat/kennel offsets,
++// wall-clock deadlines, keyboard state, dialogue or account information.
++export function restoreWorld(input: unknown): WorldSave {
++  const data = record(input) && input.schemaVersion === 1 ? input : {};
++  const scene: Scene = data.scene === "park" ? "park" : "home";
++  const needs = record(data.needs) ? data.needs : {};
++  let { owner, dog } = spawn[scene];
++  if (validPosition(scene, data.owner) && validPosition(scene, data.dog)) {
++    const route = floors[scene].route(data.owner, data.dog);
++    if (route.length && (scene === "home" || pathLength(route) <= LEAD_LENGTH + .01)) {
++      owner = data.owner;
++      dog = data.dog;
++    }
++  }
++  const deposits: Deposit[] = [];
++  if (Array.isArray(data.deposits)) {
++    for (const item of data.deposits.slice(0, 16)) {
++      const kind = record(item) ? item.kind : undefined;
++      if ((kind === "pee" || kind === "poop") && validPosition("park", item)) {
++        deposits.push({ ...copy(item), kind });
++      }
++    }
++  }
++  return {
++    schemaVersion: 1, scene, owner: copy(owner), dog: copy(dog),
++    windowOpen: data.windowOpen === true,
++    needs: {
++      pee: ratio(needs.pee, .72), poop: ratio(needs.poop, .54),
++      water: ratio(needs.water, .22), rest: ratio(needs.rest, .08),
++    },
++    deposits, muted: data.muted === true, volume: ratio(data.volume, .42),
++  };
++}
+diff --git a/src/world/scenes.ts b/src/world/scenes.ts
+new file mode 100644
+index 0000000..9f0108e
+--- /dev/null
++++ b/src/world/scenes.ts
+@@ -0,0 +1,67 @@
++import { Floor, point, polygon, type Point } from "./paths";
++
++export type Scene = "home" | "park";
++export const LEAD_LENGTH = 436;
++export const spawn = {
++  home: { owner: point(683, 710), dog: point(891, 737) },
++  park: { owner: point(1190, 805), dog: point(982, 777) },
++};
++export const floors = {
++  // The sofa, bookcase, plant pot, kennel and bowl rims form the far
++  // boundary. The narrow apron in front of the kennel is a real corridor.
++  home: new Floor(polygon(
++    [430, 444], [578, 444], [617, 478], [726, 478], [770, 435],
++    [945, 435], [979, 505], [1059, 505], [1059, 583], [1298, 583],
++    [1390, 735], [1350, 790], [1250, 926], [239, 926], [143, 799],
++    [248, 769], [430, 608],
++  )),
++  // Behind the left tree is a second walkable path. The bench and cat's
++  // stump are set into the flower bed. The right trunk bounds the lane.
++  park: new Floor(polygon(
++    [105, 258], [700, 258], [725, 370], [851, 370], [882, 469],
++    [1092, 469], [1162, 325], [1292, 323], [1329, 505], [1288, 579],
++    [1288, 659], [1422, 748], [1422, 928], [459, 928], [385, 797],
++    [244, 722], [104, 644],
++  ), polygon(
++    [143, 352], [185, 304], [362, 304], [427, 365], [382, 415], [191, 419],
++  )),
++};
++
++export type ObjectId = "sofa" | "bed" | "book" | "window" | "bowl" | "door" | "bench" | "leaves" | "grass";
++export type Hotspot = { id: ObjectId; at: Point; radius: number; marker: Point };
++function hot(id: ObjectId, x: number, y: number, radius: number, mx: number, my: number): Hotspot {
++  return { id, at: point(x, y), radius, marker: point(mx, my) };
++}
++
++export const objects: Record<Scene, Hotspot[]> = {
++  home: [
++    hot("sofa", 403, 694, 169, 223, 402),
++    hot("book", 506, 460, 142, 471, 151),
++    hot("window", 854, 449, 150, 854, 103),
++    hot("bed", 1012, 523, 141, 1144, 235),
++    hot("bowl", 1179, 599, 123, 1176, 478),
++    hot("door", 1320, 688, 141, 1416, 403),
++  ],
++  park: [
++    hot("door", 1384, 865, 137, 1458, 813),
++    hot("bench", 808, 395, 142, 871, 100),
++    hot("leaves", 1159, 821, 111, 1148, 771),
++    hot("grass", 1191, 621, 122, 1220, 551),
++    hot("grass", 506, 424, 137, 490, 363),
++  ],
++};
++
++export const porch = point(1018, 523);
++export const water = point(1042, 508);
++export const seats = {
++  home: { feet: point(337, 634), friend: point(480, 728) },
++  park: { feet: point(883, 324), friend: point(690, 429) },
++};
++export const windowSill = point(889, 284);
++export const stump = point(996, 361);
++export const toiletSpots = [
++  point(1201, 620), point(1310, 723), point(1166, 681), point(974, 914), point(728, 893),
++  point(568, 862), point(408, 747), point(306, 686), point(221, 650),
++  point(164, 442), point(448, 403), point(562, 398), point(703, 401),
++  point(607, 291), point(131, 286), point(1211, 427), point(1005, 484),
++];
+diff --git a/src/world/session.ts b/src/world/session.ts
+new file mode 100644
+index 0000000..fac8094
+--- /dev/null
++++ b/src/world/session.ts
+@@ -0,0 +1,254 @@
++import barkUrl from "../assets/world/bark.wav";
++import {
++  closeWorld, discardWorld, loadWorld, onWorldCloseRequested, openWorldChat, saveWorld, worldReady,
++} from "../app/worldBridge";
++import { Controls, type KeyAction } from "./controls";
++import { createView } from "./render";
++import { World } from "./world";
++
++type View = NonNullable<Awaited<ReturnType<typeof createView>>>;
++type Status = "loading" | "ready" | "closing" | "failed";
++type Input = KeyAction | "mute" | "chat" | "leave" | "discard";
++export type Hud = ReturnType<Session["snapshot"]>;
++
++// One session owns exactly one world, renderer, audio element, listener set
++// and animation callback. React StrictMode and a late asset decode cannot
++// inadvertently start a second simulation or announce an obsolete window.
++export class Session {
++  private world = new World();
++  private controls = new Controls();
++  private controller = new AbortController();
++  private get signal() { return this.controller.signal; }
++  private view?: View;
++  private unlisten?: () => void;
++  private frame = 0;
++  private previous = 0;
++  private lastSave = 0;
++  private audio?: HTMLAudioElement;
++  private write = Promise.resolve();
++  private status: Status = "loading";
++  private menu = false;
++  private away = false;
++  private warning = "";
++  private closeFailed = false;
++  private previousHud = "";
++  private host?: HTMLElement;
++  private notify?: (hud: Hud) => void;
++
++  private get active() { return this.status === "ready" && !this.menu && !this.away && !this.signal.aborted; }
++
++  snapshot() {
++    const w = this.world, prompt = w.prompt;
++    return {
++      status: this.status, menu: this.menu, away: this.away, paused: !this.active,
++      scene: w.data.scene, action: prompt.id, label: prompt.text, owner: w.ownerAction,
++      dog: w.pet.pose, intent: w.pet.intent, cat: w.pet.cat?.pose, deposits: w.data.deposits.length,
++      muted: w.data.muted, volume: w.data.volume, windowOpen: w.data.windowOpen,
++      message: w.message, warning: this.warning, closeFailed: this.closeFailed,
++    };
++  }
++
++  private refresh() {
++    if (this.signal.aborted) return;
++    const hud = this.snapshot();
++    const key = JSON.stringify(hud);
++    if (key === this.previousHud) return;
++    this.previousHud = key;
++    this.notify?.(hud);
++  }
++
++  async start(host: HTMLElement, notify: (hud: Hud) => void) {
++    this.host = host;
++    this.notify = notify;
++    try {
++      const saved = await loadWorld();
++      if (this.signal.aborted) return;
++      this.world = new World(saved);
++      const view = await createView(host, this.signal);
++      if (!view) return;
++      if (this.signal.aborted) { view.dispose(); return; }
++      this.view = view;
++      this.audio = new Audio(barkUrl);
++      this.audio.preload = "auto";
++      this.soundSettings();
++      view.draw(this.world);
++      const off = await onWorldCloseRequested(() => void this.leave(false));
++      if (this.signal.aborted) { off(); return; }
++      this.unlisten = off;
++      // Hidden WebViews do not necessarily pump requestAnimationFrame.
++      // Announce after the first synchronous paint, before scheduling RAF.
++      await worldReady();
++      if (this.signal.aborted || this.status !== "loading") return;
++      this.status = "ready";
++      const options = { signal: this.signal };
++      window.addEventListener("keydown", this.keyDown, options);
++      window.addEventListener("keyup", e => this.controls.up(e.code), options);
++      window.addEventListener("blur", () => this.focusChange(true), options);
++      window.addEventListener("focus", () => this.focusChange(), options);
++      document.addEventListener("visibilitychange", () => this.focusChange(), options);
++      document.addEventListener("compositionstart", () => this.controls.clear(), options);
++      host.focus({ preventScroll: true });
++      this.focusChange();
++    } catch {
++      this.failure();
++    }
++  }
++
++  private failure() {
++    if (this.signal.aborted) return;
++    this.stop();
++    this.status = "failed";
++    this.warning = "小世界未能打开，请先返回桌面，再试一次。";
++    this.refresh();
++  }
++
++  private keyDown = (e: KeyboardEvent) => {
++    if (this.away || this.status !== "ready" || !document.hasFocus()) return;
++    if (e.code !== "Escape" && (this.menu || (e.target instanceof HTMLElement
++      && e.target.closest("input, textarea, select, button, [contenteditable=true]")))) return;
++    const action = this.controls.down(e);
++    if (!action) return;
++    e.preventDefault();
++    if (action !== "move") this.input(action);
++  };
++
++  private focusChange = (blurred = false) => {
++    const wasAway = this.away;
++    this.away = blurred || document.hidden || !document.hasFocus();
++    if (this.away && !wasAway) this.save();
++    this.resumeIfActive();
++  };
++
++  private resumeIfActive() {
++    this.stop();
++    if (this.active) {
++      this.host?.focus({ preventScroll: true });
++      this.frame = requestAnimationFrame(this.tick);
++    }
++    this.refresh();
++  }
++
++  private stop() {
++    cancelAnimationFrame(this.frame);
++    this.controls.clear();
++    this.previous = 0;
++    this.audio?.pause();
++  }
++
++  private tick = (now: number) => {
++    if (!this.active) return;
++    const w = this.world, scene = w.data.scene, barks = w.pet.barkCount, count = w.data.deposits.length;
++    const elapsed = this.previous ? (now - this.previous) / 1000 : 0;
++    this.previous = now;
++    try {
++      w.update(elapsed, this.controls.direction());
++      this.view?.draw(w);
++      if (w.pet.barkCount !== barks && this.audio && !w.data.muted && w.data.volume > 0) {
++        this.audio.currentTime = 0;
++        void this.audio.play().catch(() => { /* The visible bark cue works without audio. */ });
++      }
++      if (w.time - this.lastSave >= 8 || scene !== w.data.scene || count !== w.data.deposits.length) this.save();
++      this.refresh();
++      this.frame = requestAnimationFrame(this.tick);
++    } catch {
++      this.failure();
++    }
++  };
++
++  private soundSettings() {
++    if (!this.audio) return;
++    this.audio.volume = this.world.data.volume;
++    this.audio.muted = this.world.data.muted;
++  }
++
++  volume(value: number) {
++    this.world.data.volume = value;
++    this.world.data.muted = value === 0;
++    this.soundSettings();
++    this.refresh();
++  }
++
++  input(action: Input) {
++    if (this.signal.aborted) return;
++    if (action === "leave" || action === "discard") { void this.leave(action === "discard"); return; }
++    if (this.status !== "ready") return;
++    if (action === "pause") {
++      this.menu = !this.menu;
++      this.save();
++      this.resumeIfActive();
++      return;
++    }
++    if (action === "mute") {
++      const data = this.world.data;
++      data.muted = !data.muted;
++      if (!data.muted && !data.volume) data.volume = .42;
++      this.soundSettings();
++      this.save();
++    } else if (this.active) {
++      if (action === "chat") {
++        this.controls.clear();
++        void openWorldChat().catch(() => {
++          this.world.say("请在桌宠中打开对话");
++          this.refresh();
++        });
++      }
++      if (action === "interact") {
++        if (this.world.prompt.id === "quiet") this.audio?.pause();
++        this.world.interact();
++      }
++      if (action === "call" || action === "quiet" || action === "toilet") {
++        if (action === "quiet") this.audio?.pause();
++        this.world.command(action);
++      }
++    }
++    if (!this.menu) this.host?.focus({ preventScroll: true });
++    this.refresh();
++  }
++
++  private save() {
++    if (this.status !== "ready") return;
++    this.lastSave = this.world.time;
++    const snapshot = structuredClone(this.world.data);
++    this.write = this.write.then(async () => {
++      if (this.signal.aborted) return;
++      try {
++        await saveWorld(snapshot);
++        if (!this.closeFailed) this.warning = "";
++      } catch {
++        this.warning = "暂时无法保存，请检查可用空间。";
++      }
++      this.refresh();
++    });
++  }
++
++  private async leave(discard: boolean) {
++    if (this.status === "closing" || this.signal.aborted) return;
++    const previousStatus = this.status;
++    this.status = "closing";
++    this.stop();
++    this.refresh();
++    await this.write;
++    if (this.signal.aborted) return;
++    try {
++      if (discard) await discardWorld();
++      else await closeWorld(structuredClone(this.world.data));
++      this.dispose();
++    } catch {
++      this.status = previousStatus;
++      this.menu = true;
++      this.closeFailed = true;
++      this.warning = "返回桌面失败。可重试保存，或放弃这次进度。";
++      this.refresh();
++    }
++  }
++
++  dispose() {
++    if (this.signal.aborted) return;
++    this.controller.abort();
++    this.stop();
++    this.unlisten?.();
++    this.view?.dispose();
++    this.audio?.removeAttribute("src");
++    this.audio?.load();
++  }
++}
+diff --git a/src/world/world.ts b/src/world/world.ts
+new file mode 100644
+index 0000000..2cac38f
+--- /dev/null
++++ b/src/world/world.ts
+@@ -0,0 +1,284 @@
++import { distance, lerp, point, type Point } from "./paths";
++import { Companion, depth, facing, smooth, type Direction } from "./pet";
++import { floors, objects, porch, seats, spawn, water, type ObjectId } from "./scenes";
++import { restoreWorld, type Deposit, type WorldSave } from "./save";
++
++export type Verb = ObjectId | "cleanup" | "call" | "quiet" | "pet" | "stand" | "finish" | "wait" | "cancel";
++export type Prompt = { id: Verb; text: string; marker?: Point; at?: Point; deposit?: Deposit };
++export type Action = "idle" | "walk" | "sit" | "read" | "reach" | "pet" | "cleanup" | "clip" | "meeting";
++const speed = 326;
++const atRest = point(0, 0);
++
++export class World {
++  readonly data: WorldSave;
++  readonly pet: Companion;
++  time = 0;
++  face: Direction = "Right";
++  ownerAction: Action = "idle";
++  ownerFlip = false;
++  age = 0;
++  stride = 0;
++  seated = 0;
++  message = "";
++  fade = 0;
++  private messageTime = 0;
++  private meeting?: "door" | "pet";
++  private target?: Point;
++  private deposit?: Deposit;
++  private offer?: Point;
++
++  constructor(saved?: unknown) {
++    this.data = restoreWorld(saved);
++    this.pet = new Companion(this.data, (text, seconds) => this.say(text, seconds));
++  }
++
++  say(text: string, seconds = 2.8) {
++    this.message = text;
++    this.messageTime = seconds;
++  }
++
++  get prompt(): Prompt {
++    if (this.ownerAction === "sit") return { id: "stand", text: "起身" };
++    if (this.ownerAction === "read") return { id: "finish", text: "放回书本" };
++    if (this.ownerAction === "meeting") return { id: "cancel", text: "取消招呼" };
++    if (this.busy || this.pet.relieving) return { id: "wait", text: "稍等一下" };
++    if (this.pet.excited) return { id: "quiet", text: "安静下来" };
++    const { scene, owner, dog, windowOpen, deposits } = this.data;
++    const floor = floors[scene];
++    if (scene === "park") {
++      const near = deposits.filter(d => distance(owner, d) < 176 && floor.visible(owner, d))
++        .sort((a, b) => distance(owner, a) - distance(owner, b))[0];
++      if (near) return {
++        id: "cleanup", text: near.kind === "poop" ? "装袋清理" : "冲洗水迹",
++        marker: point(near.x, near.y - 34), deposit: near,
++      };
++    }
++    const closest = objects[scene].filter(o => distance(owner, o.at) <= o.radius && floor.visible(owner, o.at))
++      .sort((a, b) => distance(owner, a.at) - distance(owner, b.at))[0];
++    if (closest) {
++      const names = {
++        book: "翻一会儿书", sofa: "坐上沙发", door: scene === "park" ? "一起回家" : "牵绳出门",
++        window: windowOpen ? "关窗" : "推开窗", bed: this.pet.intent === "bed" ? "叫菠萝出来" : "招呼回窝",
++        bowl: "让菠萝喝水", grass: "闻闻青草", leaves: "闻闻落叶", bench: "长椅小坐",
++      };
++      return { ...closest, text: names[closest.id] };
++    }
++    if (!this.pet.sleeping && distance(owner, dog) <= 241 && floor.visible(owner, dog)) {
++      return { id: "pet", text: "摸摸菠萝" };
++    }
++    return { id: "call", text: "招呼菠萝" };
++  }
++
++  get busy() {
++    return !["idle", "walk"].includes(this.ownerAction);
++  }
++
++  private act(action: Action) {
++    if (action !== this.ownerAction) this.age = 0;
++    this.ownerAction = action;
++  }
++
++  command(command: "call" | "quiet" | "toilet") {
++    if (this.ownerAction === "meeting" || this.ownerAction === "clip" || this.ownerAction === "pet") return;
++    if (command === "toilet") {
++      if (this.data.scene === "park") this.pet.toilet(true);
++      else this.say("牵上绳，到门外的草地去");
++    } else this.pet.recall(command === "quiet");
++  }
++
++  // Pick a reachable hand-to-head contact on either side of the owner;
++  // only the owner's generic crouch may face the other way. The dog's
++  // independent left and right frames always preserve its ear markings.
++  private contact(origin: Point, reach: number, offset: number) {
++    const scale = depth(origin.y);
++    const right = point(origin.x + scale * reach, origin.y + scale * offset);
++    const left = point(origin.x - scale * reach, origin.y + scale * (offset + 20));
++    const candidates = [right, left].filter(p => this.floor.visible(origin, p));
++    return candidates[0];
++  }
++
++  private get floor() { return floors[this.data.scene]; }
++
++  interact() {
++    const { id, deposit, at } = this.prompt;
++    const { owner, scene } = this.data;
++    switch (id) {
++      case "wait": return;
++      case "call":
++      case "quiet": this.command(id); return;
++      case "stand":
++      case "finish":
++      case "cancel":
++        this.act("idle");
++        this.pet.order("follow");
++        this.meeting = undefined;
++        this.target = undefined;
++        this.message = "";
++        return;
++      case "bed":
++        if (this.pet.intent === "bed") this.pet.recall(false);
++        else { this.pet.order("bed", porch); this.say("菠萝，回窝歇会儿吧"); }
++        return;
++      case "bowl": {
++        this.pet.order("water", water);
++        // A short, interruptible step clears the owner's body from the bowl.
++        const side = point(1276, Math.max(613, owner.y));
++        if (owner.x < 1240 && this.floor.visible(owner, side)) this.offer = side;
++        this.say("来喝点水");
++        return;
++      }
++      case "leaves":
++      case "grass":
++        this.pet.order("sniff", at);
++        this.say(id === "grass" ? "草叶上还沾着露水" : "沙沙，叶子里藏着秋天");
++        return;
++      case "book": this.act("read"); this.say("翻到上回折了角的那一页"); return;
++      case "window":
++        this.data.windowOpen = !this.data.windowOpen;
++        this.pet.windowChanged();
++        this.act("reach");
++        this.say(this.data.windowOpen ? "风里有草木的味道" : "窗外又安静了");
++        return;
++      case "bench":
++      case "sofa":
++        this.act("sit");
++        this.pet.sitTogether();
++        this.say(scene === "home" ? "沙发还暖着" : "一起晒一会儿太阳");
++        return;
++      case "cleanup": {
++        if (!deposit) return;
++        this.deposit = deposit;
++        this.ownerFlip = deposit.x < owner.x;
++        this.act("cleanup");
++        this.pet.order("follow");
++        return;
++      }
++      case "door":
++      case "pet": {
++        const target = this.contact(owner, id === "door" ? 181 : 173, id === "door" ? -33 : 43) ?? this.contact(owner, 138, -25);
++        if (!target) { this.say("往空地走两步，给菠萝留个位置"); return; }
++        this.ownerFlip = target.x < owner.x;
++        this.meeting = id;
++        this.target = target;
++        this.act("meeting");
++        this.pet.order("meet", target);
++        this.say("菠萝，来这儿");
++        return;
++      }
++    }
++  }
++
++  private changeScene() {
++    const scene = this.data.scene = this.data.scene === "home" ? "park" : "home";
++    // Both have arrived and the lead has been clipped on/off. Cross the
++    // threshold behind a short fade, never while a held key is still moving.
++    const home = scene === "home";
++    this.data.owner = home ? point(1269, 693) : spawn.park.owner;
++    this.data.dog = home ? point(1080, 724) : spawn.park.dog;
++    this.face = "Left";
++    this.pet.reset();
++    if (home) this.pet.order("water", water);
++    this.say(home ? "到家啦，解开牵绳" : "树荫下慢慢走，右下角的小路通往家", 3.6);
++    this.fade = 1;
++    this.act("idle");
++  }
++
++  get ownerDraw() {
++    const { scene, owner } = this.data;
++    if (this.seated > 0) return lerp(owner, seats[scene].feet, smooth(this.seated));
++    if (this.ownerAction === "cleanup" && this.deposit) {
++      const x = this.deposit.x + (this.ownerFlip ? 101 : -101);
++      const y = this.deposit.y - 9;
++      const target = point(x, y);
++      if (this.floor.visible(owner, target)) return lerp(owner, target, smooth(Math.min(this.age, 1.7 - this.age) * 3));
++    }
++    return owner;
++  }
++
++  private updateAction(dt: number) {
++    this.age += dt;
++    this.seated = Math.min(1, Math.max(0, this.seated + (this.ownerAction === "sit" ? 1 : -1) * dt * 3.4));
++    switch (this.ownerAction) {
++      case "meeting":
++        if (this.target && distance(this.target, this.data.dog) < 1 && this.pet.pose === "sit") {
++          this.act(this.meeting === "door" ? "clip" : "pet");
++          this.say(this.meeting === "door"
++            ? (this.data.scene === "park" ? "到门口啦" : "咔哒，扣好牵绳") : "耳朵软乎乎的");
++          this.target = undefined;
++          this.meeting = undefined;
++        } else if (this.age > 6) {
++          this.act("idle");
++          this.pet.recall(false);
++          this.say("留个空位再招呼菠萝吧");
++        }
++        break;
++      case "clip":
++        if (this.age >= 1.15) this.changeScene();
++        else this.fade = smooth((this.age - .83) / .32);
++        break;
++      case "pet":
++        if (this.age >= 1.7) { this.act("idle"); this.pet.order("follow"); }
++        break;
++      case "cleanup":
++        if (this.age >= .96 && this.deposit && this.data.deposits.includes(this.deposit)) {
++          this.data.deposits = this.data.deposits.filter(item => item !== this.deposit);
++          this.say(this.deposit.kind === "poop" ? "扎好袋口，带走啦" : "水迹冲干净了");
++        }
++        if (this.age >= 1.7) { this.deposit = undefined; this.act("idle"); }
++        break;
++      case "reach": if (this.age > .85) this.act("idle"); break;
++    }
++  }
++
++  private move(dir: Point, dt: number) {
++    if (this.busy || this.fade > 0 || this.seated > 0) return;
++    const { owner } = this.data;
++    if (dir.x || dir.y || this.pet.intent !== "water") this.offer = undefined;
++    if (this.offer) {
++      const gap = distance(owner, this.offer);
++      if (gap < 1) {
++        this.offer = undefined;
++        this.face = "Left";
++      } else {
++        const step = lerp(owner, this.offer, Math.min(1, speed * dt / gap));
++        if (this.pet.tryOwner(step)) {
++          this.face = facing(step.x - owner.x, step.y - owner.y);
++          this.stride += distance(owner, step);
++          this.act("walk");
++          return;
++        }
++        this.offer = undefined;
++      }
++    }
++    if (dir.x || dir.y) {
++      const dx = dir.x * speed * dt, dy = dir.y * speed * dt;
++      const moved = this.pet.tryOwner(point(owner.x + dx, owner.y + dy))
++        || (dx && this.pet.tryOwner(point(owner.x + dx, owner.y)))
++        || (dy && this.pet.tryOwner(point(owner.x, owner.y + dy)));
++      if (moved) {
++        this.face = facing(this.data.owner.x - owner.x, this.data.owner.y - owner.y);
++        this.stride += distance(owner, this.data.owner);
++        this.act("walk");
++        return;
++      }
++      this.face = facing(dx, dy);
++    }
++    this.act("idle");
++  }
++
++  // Single local clock; bound each move even after a slow graphics frame.
++  update(seconds: number, direction: Point = atRest) {
++    let remaining = Math.min(Math.max(seconds, 0), .1);
++    while (remaining > .000001) {
++      const dt = Math.min(1 / 60, remaining);
++      this.time += dt;
++      this.messageTime -= dt;
++      if (this.messageTime <= 0) this.message = "";
++      this.fade = Math.max(0, this.fade - dt * 3.1);
++      this.updateAction(dt);
++      this.move(direction, dt);
++      this.pet.update(dt, this.ownerAction === "walk", this.busy);
++      remaining -= dt;
++    }
++  }
++}
 diff --git a/tests/chatSession.test.ts b/tests/chatSession.test.ts
 new file mode 100644
 index 0000000..5f749a7
@@ -8893,6 +12206,480 @@ index 8fdbf61..1791310 100644
 +  const updated = finishStream(appendDelta(current, "old", "迟到"), "old", "complete");
 +  expect(updated).toEqual(current);
 +  expect(appendDelta([pending], "old", "迟到")).toEqual([pending]);
++});
+diff --git a/tests/world.test.ts b/tests/world.test.ts
+new file mode 100644
+index 0000000..645bf11
+--- /dev/null
++++ b/tests/world.test.ts
+@@ -0,0 +1,235 @@
++import { describe, expect, it } from "vitest";
++import { Controls } from "../src/world/controls";
++import { distance, Floor, pathLength, point, polygon, type Point } from "../src/world/paths";
++import { floors, LEAD_LENGTH, objects, porch, seats, spawn, toiletSpots, water, type Scene } from "../src/world/scenes";
++import { restoreWorld } from "../src/world/save";
++import { World } from "../src/world/world";
++
++function at(scene: Scene, owner: Point = spawn[scene].owner, dog: Point = spawn[scene].dog) {
++  return new World({ schemaVersion: 1, scene, owner, dog });
++}
++function tick(world: World, seconds: number, move?: Point) {
++  for (let i = 0; i < Math.round(seconds * 60); i++) world.update(1 / 60, move);
++}
++const right = point(1, 0);
++
++describe("world floor", () => {
++  it("allows tangent travel but never cuts a corner or crosses a narrow hole", () => {
++    const map = new Floor(polygon([0, 0], [0, 10], [10, 10], [10, 0]),
++      polygon([4, 2], [4, 6], [5, 6], [5, 2]));
++    expect(map.visible(point(1, 2), point(9, 2))).toBe(true);
++    expect(map.visible(point(1, 5), point(9, 5))).toBe(false);
++    expect(map.visible(point(4, 2), point(5, 6))).toBe(false);
++    expect(map.route(point(1, 5), point(9, 5))).toEqual(polygon([1, 5], [4, 6], [5, 6], [9, 5]));
++    expect(map.route(point(-1, 3), point(9, 5))).toEqual([]);
++    expect(map.wrap(point(1, 3), point(9, 3), polygon([1, 5], [4, 6], [5, 6], [9, 5])))
++      .toEqual(polygon([1, 3], [4, 6], [5, 6], [9, 3]));
++  });
++
++  it("calibrates the real scene, including every prop, dog approach and spawn", () => {
++    for (const scene of ["home", "park"] as const) {
++      const floor = floors[scene];
++      for (const goal of [...objects[scene].map(o => o.at), spawn[scene].dog, seats[scene].friend,
++        ...scene === "park" ? toiletSpots : [water, porch]]) {
++        const route = floor.route(spawn[scene].owner, goal);
++        expect(route.length, JSON.stringify(goal)).toBeGreaterThan(1);
++        route.slice(1).forEach((p, i) => expect(floor.visible(route[i], p)).toBe(true));
++      }
++      for (const o of objects[scene]) expect(at(scene, o.at, o.at).prompt.id).toBe(o.id);
++    }
++    expect(floors.home.contains(point(252, 630))).toBe(false);
++    expect(floors.park.contains(point(272, 334))).toBe(false);
++  });
++
++  it("wraps a moving lead and constrains only outward steps while the dog waits", () => {
++    const w = at("park", point(450, 353), point(110, 354));
++    expect(w.pet.lead.length).toBeGreaterThan(2);
++    let steps = 0;
++    while (w.pet.tryOwner(point(w.data.owner.x + 2, 353))) steps++;
++    expect(steps).toBeGreaterThan(0);
++    expect(pathLength(w.pet.lead)).toBeLessThanOrEqual(LEAD_LENGTH);
++    expect(w.pet.tryOwner(point(w.data.owner.x - 3, 353))).toBe(true);
++    expect(w.data.dog).toEqual(point(110, 354));
++    w.command("call");
++    tick(w, 2);
++    expect(distance(w.data.owner, w.data.dog)).toBeLessThan(230);
++  });
++
++  it("never loses a contact, escapes the map, or moves a dog discontinuously", () => {
++    const w = at("park", point(462, 428), point(212, 469));
++    for (const dir of [point(0, -1), point(-1, 0), point(0, 1), right, point(0, -1), right]) {
++      for (let i = 0; i < 65; i++) {
++        const previous = w.data.dog;
++        w.update(1 / 60, dir);
++        expect(floors.park.visible(previous, w.data.dog)).toBe(true);
++        expect(distance(previous, w.data.dog)).toBeLessThan(7.3);
++        expect(w.pet.lead.at(0)).toEqual(w.data.owner);
++        expect(w.pet.lead.at(-1)).toEqual(w.data.dog);
++        expect(pathLength(w.pet.lead)).toBeLessThanOrEqual(LEAD_LENGTH);
++        w.pet.lead.slice(1).forEach((p, n) => expect(floors.park.visible(p, w.pet.lead[n])).toBe(true));
++      }
++    }
++  });
++});
++
++describe("owner actions and autonomous companion", () => {
++  it("walks to the door, waits for the dog, clips on and returns to drink", () => {
++    const w = new World();
++    expect(w.prompt.id).toBe("pet");
++    w.interact();
++    tick(w, .8);
++    expect(w.ownerAction).toBe("pet");
++    tick(w, 2);
++    tick(w, 2, right);
++    expect(w.prompt.id).toBe("door");
++    const owner = w.data.owner;
++    w.interact();
++    tick(w, .2, right);
++    expect(w.data.scene).toBe("home");
++    expect(w.data.owner).toEqual(owner);
++    tick(w, 3);
++    expect(w.data.scene).toBe("park");
++    expect(w.pet.lead.length).toBeGreaterThan(1);
++    tick(w, .59, right);
++    expect(w.prompt.id).toBe("door");
++    w.interact();
++    tick(w, 2.8);
++    expect(w.data.scene).toBe("home");
++    expect(w.pet.pose).toBe("drink");
++    expect(w.pet.lead).toHaveLength(0);
++  });
++
++  it("a sofa visit settles both, then a book or movement needs a stand action", () => {
++    const w = at("home", point(415, 682));
++    w.interact();
++    tick(w, 3, right);
++    expect(w.ownerDraw).toEqual(seats.home.feet);
++    expect(w.pet.pose).toBe("sit");
++    expect(w.data.dog).toEqual(seats.home.friend);
++    w.interact();
++    tick(w, .58, right);
++    tick(w, .85, point(0, -1));
++    expect(w.prompt.id).toBe("book");
++    w.interact();
++    tick(w, .7);
++    expect(w.ownerAction).toBe("read");
++    w.interact();
++    expect(w.ownerAction).toBe("idle");
++  });
++
++  it("actually enters and exits the kennel, and drinks at the water dish", () => {
++    const w = at("home", porch);
++    w.interact();
++    tick(w, 3);
++    expect(w.pet.sleeping).toBe(true);
++    expect(w.pet.inBed).toBe(1);
++    w.interact();
++    tick(w, 2.5);
++    expect(w.pet.inBed).toBe(0);
++    expect(w.pet.sleeping).toBe(false);
++    const bowl = at("home", point(1180, 605));
++    bowl.interact();
++    tick(bowl, 1.6);
++    expect(bowl.pet.pose).toBe("drink");
++    expect(bowl.data.owner.x).toBeGreaterThan(1240);
++    expect(bowl.data.dog).toEqual(water);
++    tick(bowl, 3);
++    expect(bowl.data.needs.water).toBeLessThan(.04);
++  });
++
++  it("an open window invites a cat and a bark, then quiet works immediately", () => {
++    const w = at("home", point(838, 470));
++    w.interact();
++    tick(w, 1.44);
++    expect(w.pet.cat).toBeDefined();
++    expect(w.pet.pose).toBe("bark");
++    w.command("quiet");
++    expect(w.pet.pose).not.toBe("bark");
++    w.interact();
++    tick(w, 2);
++    expect(w.pet.cat).toBeUndefined();
++    expect(w.data.windowOpen).toBe(false);
++    expect(w.pet.barkCount).toBe(1);
++  });
++
++  it("the cat is never caught and a recall interrupts the short chase", () => {
++    for (const interrupt of [true, false]) {
++      const w = at("park");
++      let chased = false;
++      for (let i = 0; i < 495; i++) {
++        w.update(1 / 60);
++        if (w.pet.intent === "chase" && w.pet.pose !== "bark") {
++          chased = true;
++          if (interrupt) w.command("call");
++        }
++        expect(pathLength(w.pet.lead)).toBeLessThanOrEqual(LEAD_LENGTH);
++      }
++      expect(chased).toBe(true);
++      expect(w.pet.cat?.pose).toBe("sit");
++      expect(w.pet.intent).not.toBe("chase");
++      expect(w.pet.barkCount).toBe(1);
++    }
++  });
++
++  it("leaves a clear lane around stationary dogs, including while barking", () => {
++    for (const [owner, dog] of [
++      [point(472, 420), point(407, 536)], [point(608, 608), point(456, 528)],
++      [point(650, 650), point(544, 508)], [point(650, 650), point(861, 510)],
++      [point(531.184, 787.76), point(612.526, 552.941)],
++    ]) {
++      const w = at("park", owner, dog);
++      let closest = Infinity;
++      for (let i = 0; i < 395; i++) {
++        w.update(1 / 60);
++        if (w.pet.cat) closest = Math.min(distance(w.pet.cat.position, w.data.dog), closest);
++      }
++      expect(closest).toBeGreaterThan(147);
++      expect(w.pet.barkCount).toBe(1);
++    }
++  });
++
++  it("leaves two small different traces, stores each once, and cleans them up", () => {
++    const w = at("park", point(1126, 735), point(1184, 647));
++    for (const kind of ["pee", "poop"]) {
++      w.command("toilet");
++      tick(w, 2);
++      expect(w.pet.pose).toBe(kind);
++      w.command("call");
++      tick(w, 2.4);
++      expect(w.data.deposits.map(d => d.kind)).toEqual([kind]);
++      expect(restoreWorld({ ...w.data, scene: "home" }).deposits).toEqual(w.data.deposits);
++      expect(w.prompt.id).toBe("cleanup");
++      w.interact();
++      expect(w.ownerAction).toBe("cleanup");
++      tick(w, 1.8);
++      expect(w.data.deposits).toHaveLength(0);
++    }
++  });
++
++  it("normalizes WASD, ignores repeats and IME and clears all keys on pause", () => {
++    const controls = new Controls();
++    const key = { code: "Space", isComposing: false, repeat: false, ctrlKey: false, altKey: false, metaKey: false };
++    expect(controls.down(key)).toBe("interact");
++    expect(controls.down(key)).toBeUndefined();
++    controls.up(key.code);
++    expect(controls.down({ ...key, repeat: true })).toBeUndefined();
++    expect(controls.down({ ...key, isComposing: true })).toBeUndefined();
++    controls.down({ ...key, code: "KeyW" });
++    controls.down({ ...key, code: "KeyD" });
++    expect(distance(controls.direction(), point(0, 0))).toBeCloseTo(1);
++    controls.clear();
++    expect(controls.direction()).toEqual(point(0, 0));
++  });
++
++  it("rejects impossible positions and unknown schemas without any offline decay", () => {
++    const initial = restoreWorld({});
++    expect(restoreWorld({ schemaVersion: 2, scene: "park" })).toEqual(initial);
++    const save = restoreWorld({ ...initial, owner: { x: 8, y: 0 }, needs: { pee: Infinity }, volume: 4,
++      deposits: [{ kind: "unknown", x: 300, y: 400 }], updatedAt: 1 });
++    expect(save).toEqual(initial);
++    const w = at("park");
++    tick(w, 1);
++    expect(new World(w.data).data).toEqual(w.data);
++    expect(restoreWorld({ ...w.data, dog: point(250, 555) }).dog).toEqual(spawn.park.dog);
++  });
++});
+diff --git a/tests/worldBridge.test.ts b/tests/worldBridge.test.ts
+new file mode 100644
+index 0000000..4c448c3
+--- /dev/null
++++ b/tests/worldBridge.test.ts
+@@ -0,0 +1,109 @@
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import { acceptMode } from "../src/app/petHandoff";
++import {
++  closeWorld, discardWorld, loadWorld, onWorldCloseRequested, openWorldChat, saveWorld, worldReady,
++} from "../src/app/worldBridge";
++import { MovementController } from "../src/pet/movementController";
++import { PetPlayer } from "../src/pet/playFrames";
++import { DEFAULT_SETTINGS } from "../src/settings/defaults";
++
++const invoke = vi.fn();
++const snapshot = { schemaVersion: 1, scene: "park" };
++const preview = new Map<string, string>();
++
++beforeEach(() => {
++  preview.clear();
++  invoke.mockReset();
++  vi.stubGlobal("isTauri", true);
++  vi.stubGlobal("window", Object.assign(new EventTarget(), {
++    __TAURI_INTERNALS__: { invoke }, location: { assign: vi.fn() },
++  }));
++  vi.stubGlobal("localStorage", {
++    getItem: (key: string) => preview.get(key) ?? null,
++    setItem: (key: string, value: string) => preview.set(key, value),
++  });
++});
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.useRealTimers();
++});
++
++it("uses only world commands and exposes close/probe signals just while mounted", async () => {
++  const request = vi.fn();
++  const off = await onWorldCloseRequested(request);
++  invoke.mockResolvedValueOnce(snapshot);
++  expect(await loadWorld()).toEqual(snapshot);
++  await worldReady();
++  await saveWorld(snapshot);
++  await openWorldChat();
++  window.dispatchEvent(new Event("pineapple:probe"));
++  window.dispatchEvent(new Event("pineapple:close"));
++  await closeWorld(snapshot);
++  off();
++  window.dispatchEvent(new Event("pineapple:close"));
++  window.dispatchEvent(new Event("pineapple:probe"));
++  expect(request).toHaveBeenCalledTimes(1);
++  expect(invoke.mock.calls.map(([name]) => name)).toEqual([
++    "load_world", "world_ready", "save_world", "open_world_chat", "world_alive", "close_world",
++  ]);
++  expect(invoke.mock.calls.at(-1)?.[1]).toEqual({ snapshot });
++  expect(preview.size).toBe(0);
++});
++
++it("keeps a native write failure visible until retry or explicit discard", async () => {
++  invoke.mockRejectedValueOnce(new Error("disk full"));
++  await expect(closeWorld(snapshot)).rejects.toThrow("disk full");
++  expect(invoke).toHaveBeenCalledTimes(1);
++  expect(preview.size).toBe(0);
++  await discardWorld();
++  expect(invoke.mock.calls.at(-1)?.[1]).toEqual({ snapshot: null });
++});
++
++it("round-trips preview data separately from user preferences", async () => {
++  vi.stubGlobal("isTauri", false);
++  preview.set("settings", "unchanged");
++  expect(await loadWorld()).toBeNull();
++  await closeWorld(snapshot);
++  expect(await loadWorld()).toEqual(snapshot);
++  expect(window.location.assign).toHaveBeenCalledWith("?window=pet");
++  expect(preview.get("settings")).toBe("unchanged");
++  expect(invoke).not.toHaveBeenCalled();
++});
++
++it("ignores an old query or late pause received after a newer resume", () => {
++  const pause = { generation: 1, paused: true };
++  const resume = { generation: 1, paused: false };
++  expect(acceptMode(null, pause)).toBe(pause);
++  expect(acceptMode(pause, { generation: 0, paused: false })).toBe(pause);
++  expect(acceptMode(pause, resume)).toBe(resume);
++  expect(acceptMode(resume, pause)).toBe(resume);
++  expect(acceptMode(resume, { generation: 2, paused: true }).paused).toBe(true);
++});
++
++it("stops both desktop clocks mid-stride and resumes the same pet without catch-up", async () => {
++  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
++  const movement = new MovementController();
++  const step = vi.spyOn(movement, "step").mockResolvedValue(undefined);
++  const settings = structuredClone(DEFAULT_SETTINGS);
++  settings.appearance.skin = "pixel";
++  const player = new PetPlayer(settings, movement);
++  const pause = player.start();
++  player.dispatch({ type: "IDLE_TIMEOUT", direction: "right", random: 0 });
++  for (let i = 0; !step.mock.calls.length && i < 40; i++) await vi.advanceTimersToNextTimerAsync();
++  expect(step.mock.calls.length).toBeGreaterThan(0);
++  pause();
++  const frozen = player.read();
++  const calls = step.mock.calls.length;
++  expect(vi.getTimerCount()).toBe(0);
++  await vi.advanceTimersByTimeAsync(300_000);
++  expect(player.read()).toBe(frozen);
++  expect(step.mock.calls.length).toBe(calls);
++  const stop = player.start();
++  expect(player.read()).toBe(frozen);
++  await vi.advanceTimersByTimeAsync(300);
++  expect(step.mock.calls.length).toBeGreaterThan(calls);
++  expect(player.read().skin).toBe("pixel");
++  stop();
++  expect(vi.getTimerCount()).toBe(0);
++});
+diff --git a/tests/worldSession.test.ts b/tests/worldSession.test.ts
+new file mode 100644
+index 0000000..faca6c7
+--- /dev/null
++++ b/tests/worldSession.test.ts
+@@ -0,0 +1,112 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { Session } from "../src/world/session";
++import { createView } from "../src/world/render";
++import { closeWorld, discardWorld, onWorldCloseRequested, saveWorld, worldReady } from "../src/app/worldBridge";
++
++vi.mock("../src/world/render", () => ({ createView: vi.fn() }));
++vi.mock("../src/app/worldBridge", () => ({
++  loadWorld: vi.fn(async () => null), worldReady: vi.fn(),
++  saveWorld: vi.fn(), closeWorld: vi.fn(), discardWorld: vi.fn(),
++  onWorldCloseRequested: vi.fn(), openWorldChat: vi.fn(),
++}));
++
++function deferred<T>() {
++  let resolve!: (value: T) => void;
++  const promise = new Promise<T>(done => { resolve = done; });
++  return { promise, resolve };
++}
++
++const host = { focus: vi.fn() } as unknown as HTMLElement;
++const request = vi.fn(() => 1);
++const off = vi.fn();
++const notify = vi.fn();
++const view = { draw: vi.fn(), dispose: vi.fn() };
++const turns = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
++
++describe("world window ownership", () => {
++  beforeEach(() => {
++    vi.resetAllMocks();
++    vi.stubGlobal("window", new EventTarget());
++    vi.stubGlobal("document", Object.assign(new EventTarget(), { hidden: false, hasFocus: () => true }));
++    vi.stubGlobal("requestAnimationFrame", request);
++    vi.stubGlobal("cancelAnimationFrame", vi.fn());
++    vi.stubGlobal("Audio", class {
++      pause() {}
++      removeAttribute() {}
++      load() {}
++    });
++    vi.mocked(createView).mockResolvedValue(view);
++    vi.mocked(onWorldCloseRequested).mockResolvedValue(off);
++  });
++
++  afterEach(() => { vi.unstubAllGlobals(); });
++
++  it("does not start the clock before the native handoff or revive a disposed view", async () => {
++    const gate = deferred<void>();
++    vi.mocked(worldReady).mockReturnValueOnce(gate.promise);
++    const session = new Session();
++    const start = session.start(host, notify);
++    await turns();
++    expect(view.draw).toHaveBeenCalledOnce();
++    expect(onWorldCloseRequested).toHaveBeenCalledOnce();
++    expect(worldReady).toHaveBeenCalledOnce();
++    expect(request).not.toHaveBeenCalled();
++    session.dispose();
++    gate.resolve();
++    await start;
++    expect(view.dispose).toHaveBeenCalledOnce();
++    expect(off).toHaveBeenCalledOnce();
++    expect(request).not.toHaveBeenCalled();
++  });
++
++  it("destroys stale decodes without signalling readiness", async () => {
++    const gate = deferred<typeof view>();
++    vi.mocked(createView).mockReturnValueOnce(gate.promise);
++    const session = new Session();
++    const start = session.start(host, notify);
++    await turns();
++    session.dispose();
++    gate.resolve(view);
++    await start;
++    expect(view.dispose).toHaveBeenCalledOnce();
++    expect(worldReady).not.toHaveBeenCalled();
++    expect(onWorldCloseRequested).not.toHaveBeenCalled();
++  });
++
++  it("serializes a blur save before close and ignores duplicate close notifications", async () => {
++    const session = new Session();
++    await session.start(host, notify);
++    expect(session.snapshot().paused).toBe(false);
++    const gate = deferred<void>();
++    vi.mocked(saveWorld).mockReturnValueOnce(gate.promise);
++    window.dispatchEvent(new Event("blur"));
++    expect(session.snapshot().paused).toBe(true);
++    const [requestClose] = vi.mocked(onWorldCloseRequested).mock.calls[0];
++    requestClose();
++    requestClose();
++    await turns();
++    expect(closeWorld).not.toHaveBeenCalled();
++    gate.resolve();
++    await turns();
++    expect(closeWorld).toHaveBeenCalledOnce();
++    expect(off).toHaveBeenCalledOnce();
++    expect(view.dispose).toHaveBeenCalledOnce();
++    expect(saveWorld).toHaveBeenCalledOnce();
++    expect(vi.mocked(saveWorld).mock.calls[0][0]).toEqual(vi.mocked(closeWorld).mock.calls[0][0]);
++  });
++
++  it("keeps a failed save paused and never silently discards it", async () => {
++    vi.mocked(closeWorld).mockRejectedValueOnce(new Error("disk full"));
++    const session = new Session();
++    await session.start(host, notify);
++    session.input("leave");
++    await turns();
++    expect(session.snapshot()).toMatchObject({ menu: true, paused: true, closeFailed: true });
++    expect(discardWorld).not.toHaveBeenCalled();
++    expect(view.dispose).not.toHaveBeenCalled();
++    session.input("leave");
++    await turns();
++    expect(closeWorld).toHaveBeenCalledTimes(2);
++    expect(view.dispose).toHaveBeenCalledOnce();
++  });
 +});
 diff --git a/vite.config.ts b/vite.config.ts
 index 20ab7f0..15439b0 100644

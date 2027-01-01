@@ -12,7 +12,7 @@ if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) {
 
 $name = '菠萝之王'
 $oldName = '圆头耄耋'
-$version = '0.1.5'
+$version = '0.2.0'
 $binary = 'maodie-desktop-pet.exe'
 $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 $oldFolder = Join-Path $env:LOCALAPPDATA $oldName
@@ -102,7 +102,7 @@ if ($old -and ($old.DisplayVersion -ne '0.1.1' -or
 }
 if ((-not $old -and (Test-Path -LiteralPath $oldExe)) -or
     (-not $current -and (Test-Path -LiteralPath $newExe)) -or
-    ($current -and $current.DisplayVersion -notin @('0.1.2', '0.1.3', '0.1.4', $version))) {
+    ($current -and $current.DisplayVersion -notin @('0.1.2', '0.1.3', '0.1.4', '0.1.5', $version))) {
     throw '发现未登记的桌宠或其他版本，保留现状。'
 }
 
@@ -110,8 +110,20 @@ $running = @(Get-PetProcesses)
 foreach ($pet in $running) {
     if ($pet.Path -notin @($oldExe, $newExe)) { throw '发现其他目录中的同名进程。请先正常退出。' }
 }
+$newRunning = @($running | Where-Object { $_.Path -eq $newExe })
+if ($newRunning.Count -and $current -and $current.DisplayVersion -eq $version) {
+    # Closing the world intentionally returns to the desktop pet. Ask this
+    # version's existing instance to save and quit the complete app instead.
+    $shutdown = Start-Process -FilePath $newExe -ArgumentList '--quit-for-update' -PassThru
+    if (-not $shutdown.WaitForExit(15000) -or $shutdown.ExitCode -ne 0) {
+        throw '新版桌宠未接受正常退出请求，未开始安装。请从托盘选择“退出”后重试。'
+    }
+}
 foreach ($pet in $running) {
-    if (-not $pet.HasExited) { [void]$pet.CloseMainWindow() }
+    if ((-not $pet.HasExited) -and
+        ($pet.Path -ne $newExe -or -not $newRunning.Count -or $current.DisplayVersion -ne $version)) {
+        [void]$pet.CloseMainWindow()
+    }
 }
 if ($running.Count) {
     Write-Host '如托盘图标仍在，请在其菜单中选择“退出”。等待 60 秒，不会强杀。'
@@ -189,7 +201,7 @@ Start-Sleep -Seconds 5
 $active = @(Get-PetProcesses)
 if ($active.Count -ne 1 -or $active[0].Path -ne $newExe) { throw '桌宠未成功启动或有重复进程。' }
 Write-Host "已核对新版安装、卸载项及单个运行进程，PID $($active[0].Id)。"
-Write-Host '请切换三种形象，检查左右耳色、停步转身与起卧衔接、拖动和聊天；太极登录请用本人 Chrome 核实。现有桥和自启未改动。'
+Write-Host '请从聊天页或托盘打开“小屋与散步”：WASD移动主人，空格互动，Q招呼，E安静，R引导如厕，Esc暂停。请检查出门回家、家具与清理；关闭场景后恢复原桌宠。太极登录仍请用本人 Chrome 核实。'
 if ($Build) {
     $answer = Read-Host "全部验收通过后输入 OK 清理本次构建目录，其他输入保留 $dest"
     if ($answer -ceq 'OK') {

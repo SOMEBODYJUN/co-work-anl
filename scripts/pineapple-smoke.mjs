@@ -239,7 +239,7 @@ try {
   assert.equal(savedProvider.timeoutMs, 3600000);
   assert.equal(savedProvider.apiKeyRef, "https://example.invalid/v1");
   assert.equal(await chat.locator(".chat-window textarea").inputValue(), "切换形象时保留草稿");
-  const validation = await pet.evaluate(async () => {
+  const validation = await settings.evaluate(async () => {
     const verify = async (baseUrl, extra = {}) => {
       const config = { provider: "openai-compatible", baseUrl, apiKeyRef: baseUrl,
         model: "ci-no-request", temperature: 0.8, maxOutputTokens: 65536, timeoutMs: 3600000, ...extra };
