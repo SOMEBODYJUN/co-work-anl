@@ -269,3 +269,10 @@
 - 六处每处80个前台回调采样均约64.0Hz，中位15.6ms、P95 15.7ms；这是临时Windows页面回调测量，不是用户显示器实测FPS。原始86张PNG和两份JSON全部永久保存，另保留最终Linux夜间/竞技的普通输入专项；细节及可见遮挡范围见[验收记录](pineapple-0.3.0-acceptance.md)。
 - 正式Actions包artifact18408514399与候选内部7文件逐字节一致。最终交付ZIP仅更新中文说明与可独立打开的来源链接，其他6文件与已测试包相同。ZIP为39,010,692字节，SHA256 `51d2ccc4d5f19bbea75b94380df84d21b244d6d6c87be016e79323fb030423c7`；安装器及更新器摘要仍分别为`7f7c61ece82239a42af9e00d45c89c513787eb7d83fc1e61af4977829f766013`、`ce769600f64861b246c51f3b4e0c76175e870c93154a1bc832c692c58db54f1b`。整包CRC、文件白名单、逐文件回读、入口摘要及UTF-8 BOM均通过。
 - 完成状态已同步五景范围、城市入口、决定、四阶段路线、四包美术交接和Windows操作说明。新增永久截图来源清单与发行摘要。接下来发布`pineapple-king-v0.3.0`，检查服务器摘要与匿名完整下载，随后清理本轮独立临时构建和测试目录。用户电脑没有被远程修改，也没有在那里留下构建垃圾。
+
+### 0.3.0正式发布与清理完成
+
+- [正式发行](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.3.0)，release506629727，标签目标`0fb35ad959ed661f5be55c7e801b34698c6af556`，运行输入仍为已全绿的18ade4b。发行未改变全仓Latest。
+- 已上传`pineapple-king-windows-x64.zip`与`SHA256SUMS.txt`，服务器两项资产摘要与本地一致。无登录凭据的完整ZIP下载HTTP200、39,010,692字节，SHA256 `51d2ccc4d5f19bbea75b94380df84d21b244d6d6c87be016e79323fb030423c7`，CRC与7文件数量再次核对通过。[发布回执](../artwork/pineapple/neighborhood-0.3.0-preview/publish-receipt.json)保存服务器及下载结果。
+- 三位代理和主代理创建的临时浏览器、服务器及测试会话均已退出。本轮独立源码/安装副本、Chromium、临时工具/依赖存储、重复候选及中间截图均已清理。永久源码、美术原画、运行图集、86张Windows图片、两份原始报告、补充Linux专项和用户原附件保留。最终ZIP、摘要与回执另缓存于`.state/pineapple-0.3.0-delivery`，GitHub发行可长期下载。
+- 四包和五景实现交付完成。用户下一步完整解压并双击`pineapple-update.cmd`，通过聊天标题栏“一起回家/继续散步”或托盘“小屋与散步”进入；本人设备操作反馈按场景、按键、版本和现象继续。后续扩城沿现有355节点规划按区域接入，不再从第一包或上游原版重新开始。

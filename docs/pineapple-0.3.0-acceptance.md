@@ -109,6 +109,8 @@
 
 最终发行用的`pineapple-king-windows-x64.zip`为39,010,692字节，SHA-256 `51d2ccc4d5f19bbea75b94380df84d21b244d6d6c87be016e79323fb030423c7`。其中仅更新中文操作说明及来源链接；其他六个文件与上述已验收Actions包逐字节一致。CRC与解压回读通过。[发行元数据](../artwork/pineapple/neighborhood-0.3.0-preview/release.json)及[摘要文件](../artwork/pineapple/neighborhood-0.3.0-preview/SHA256SUMS.txt)永久保留。
 
+[正式发行0.3.0](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.3.0)已发布，ZIP与摘要文件均经服务器摘要核对。匿名完整下载HTTP200，字节数、SHA-256及CRC一致；[发布回执](../artwork/pineapple/neighborhood-0.3.0-preview/publish-receipt.json)已保存。
+
 ## 可复核流程
 
 在项目根目录使用 Node.js 24，先运行桌宠、经典世界和五景输入检查。装配一份新的独立目录，核对两层补丁的上游版本、原生标识、源码和图集字节、成品图集与操作矩阵。Windows 使用完整原生构建。

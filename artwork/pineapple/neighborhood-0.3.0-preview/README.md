@@ -2,6 +2,8 @@
 
 Windows 图片与两份原始报告来自[全绿运行53157233392](https://github.com/SOMEBODYJUN/co-work-anl/actions/runs/53157233392)，构建输入为`18ade4bbe1e6e855e5649b98129e65a7afc580f5`。临时Windows实际安装后通过界面操作；不是概念图，也不是用户本人电脑截图。[provenance.json](provenance.json)记录来源及逐文件摘要。完整结论与方法见[验收记录](../../../docs/pineapple-0.3.0-acceptance.md)。
 
+[正式下载0.3.0](https://github.com/SOMEBODYJUN/co-work-anl/releases/tag/pineapple-king-v0.3.0)及[服务器/匿名下载回执](publish-receipt.json)已核验。
+
 ## 五景与用品
 
 | 内容 | 实际Windows图片 |
