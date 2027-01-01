@@ -1,3 +1,5 @@
 require('./actors.cjs')
 require('./objects.cjs')
+require('./wardrobe.cjs')
 require('./textures.cjs').emit()
+require('./handoff.cjs')

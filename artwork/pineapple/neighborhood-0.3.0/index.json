@@ -1,0 +1,2255 @@
+{
+  "reference": "44801c3eb23c490515525e9d6f47b3880c553953",
+  "sourceVersion": 8,
+  "purpose": "交接用资源索引。动作列出可用姿势，实际触发、时刻和世界坐标由运行时决定。",
+  "objects": [
+    {
+      "id": "OBJ7.W001.front",
+      "scene": "W001",
+      "label": "住户门",
+      "board": "02",
+      "cell": "01",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/0",
+      "states": [
+        "OBJ7.W001.front",
+        "OBJ7.W001.front.open"
+      ],
+      "layers": [
+        "OBJ7.W001.front.back",
+        "OBJ7.W001.front.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.front.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.front.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.front.traverse",
+          "verb": "traverse",
+          "clips": [
+            "owner.walk.N",
+            "dog.walk.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.side",
+      "scene": "W001",
+      "label": "后廊门组",
+      "board": "02",
+      "cell": "02",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/1",
+      "states": [
+        "OBJ7.W001.side",
+        "OBJ7.W001.side.open",
+        "OBJ7.W001.side.flap"
+      ],
+      "layers": [
+        "OBJ7.W001.side.back",
+        "OBJ7.W001.side.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.side.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.side.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.side.traverse",
+          "verb": "traverse",
+          "clips": [
+            "owner.walk.N",
+            "dog.walk.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.mat",
+      "scene": "W001",
+      "label": "擦脚毯",
+      "board": "02",
+      "cell": "03",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/2"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/2",
+      "states": [
+        "OBJ7.W001.mat",
+        "OBJ7.W001.mat.flipWet",
+        "OBJ7.W001.mat.flip",
+        "OBJ7.W001.mat.wet"
+      ],
+      "layers": [
+        "OBJ7.W001.mat.back",
+        "OBJ7.W001.mat.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.mat.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.mat.care",
+          "verb": "care",
+          "clips": [
+            "owner.wipe",
+            "dog.paw"
+          ],
+          "release": "owner.stand"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.mat.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.hook",
+      "scene": "W001",
+      "label": "常用绳钩",
+      "board": "02",
+      "cell": "04",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/3"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/3",
+      "states": [
+        "OBJ7.W001.hook"
+      ],
+      "layers": [
+        "OBJ7.W001.hook.back",
+        "OBJ7.W001.hook.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.hook.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.hook.tether",
+          "verb": "tether",
+          "clips": [
+            "owner.clip",
+            "owner.release",
+            "dog.chin"
+          ],
+          "release": "owner.stand"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.hook.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.closet",
+      "scene": "W001",
+      "label": "雨具墙柜",
+      "board": "02",
+      "cell": "05",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/4"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/4",
+      "states": [
+        "OBJ7.W001.closet",
+        "OBJ7.W001.closet.open",
+        "OBJ7.W001.closet.empty",
+        "OBJ7.W001.closet.coat",
+        "OBJ7.W001.closet.umbrella"
+      ],
+      "layers": [
+        "OBJ7.W001.closet.back",
+        "OBJ7.W001.closet.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.closet.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.closet.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.closet.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.closet.equip",
+          "verb": "equip",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.shelf",
+      "scene": "W001",
+      "label": "书架与散步簿",
+      "board": "02",
+      "cell": "06",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/5"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/5",
+      "states": [
+        "OBJ7.W001.shelf",
+        "OBJ7.W001.shelf.taken"
+      ],
+      "layers": [
+        "OBJ7.W001.shelf.back",
+        "OBJ7.W001.shelf.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.shelf.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.shelf.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.shelf.read_evidence",
+          "verb": "read_evidence",
+          "clips": [
+            "owner.read"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.window",
+      "scene": "W001",
+      "label": "推窗和窗台",
+      "board": "02",
+      "cell": "07",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/6"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/6",
+      "states": [
+        "OBJ7.W001.window",
+        "OBJ7.W001.window.half",
+        "OBJ7.W001.window.open"
+      ],
+      "layers": [
+        "OBJ7.W001.window.back",
+        "OBJ7.W001.window.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.window.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.window.observe",
+          "verb": "observe",
+          "clips": [
+            "owner.idle.N"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.window.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.sofa",
+      "scene": "W001",
+      "label": "布沙发",
+      "board": "02",
+      "cell": "08",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/7"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/7",
+      "states": [
+        "OBJ7.W001.sofa",
+        "OBJ7.W001.sofa.pressed"
+      ],
+      "layers": [
+        "OBJ7.W001.sofa.back",
+        "OBJ7.W001.sofa.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.sofa.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.sofa.sit_rest",
+          "verb": "sit_rest",
+          "clips": [
+            "owner.sit",
+            "owner.rise"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.sofa.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.nest",
+      "scene": "W001",
+      "label": "常设睡窝",
+      "board": "02",
+      "cell": "09",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/8"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/8",
+      "states": [
+        "OBJ7.W001.nest",
+        "OBJ7.W001.nest.turn",
+        "OBJ7.W001.nest.pressed"
+      ],
+      "layers": [
+        "OBJ7.W001.nest.back",
+        "OBJ7.W001.nest.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.nest.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.nest.sit_rest",
+          "verb": "sit_rest",
+          "clips": [
+            "dog.lie",
+            "dog.sleep",
+            "dog.wake"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.nest.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.nest.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.bowl",
+      "scene": "W001",
+      "label": "P33白釉双碗",
+      "board": "02",
+      "cell": "10",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/9"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/9",
+      "states": [
+        "OBJ7.W001.bowl",
+        "OBJ7.W001.bowl.empty",
+        "OBJ7.W001.bowl.water",
+        "OBJ7.W001.bowl.food",
+        "OBJ7.W001.bowl.0.0",
+        "OBJ7.W001.bowl.0.1",
+        "OBJ7.W001.bowl.0.2",
+        "OBJ7.W001.bowl.0.3",
+        "OBJ7.W001.bowl.0.4",
+        "OBJ7.W001.bowl.1.0",
+        "OBJ7.W001.bowl.1.1",
+        "OBJ7.W001.bowl.1.2",
+        "OBJ7.W001.bowl.1.3",
+        "OBJ7.W001.bowl.1.4",
+        "OBJ7.W001.bowl.2.0",
+        "OBJ7.W001.bowl.2.1",
+        "OBJ7.W001.bowl.2.2",
+        "OBJ7.W001.bowl.2.3",
+        "OBJ7.W001.bowl.2.4",
+        "OBJ7.W001.bowl.3.0",
+        "OBJ7.W001.bowl.3.1",
+        "OBJ7.W001.bowl.3.2",
+        "OBJ7.W001.bowl.3.3",
+        "OBJ7.W001.bowl.3.4",
+        "OBJ7.W001.bowl.4.0",
+        "OBJ7.W001.bowl.4.1",
+        "OBJ7.W001.bowl.4.2",
+        "OBJ7.W001.bowl.4.3",
+        "OBJ7.W001.bowl.4.4"
+      ],
+      "layers": [
+        "OBJ7.W001.bowl.back",
+        "OBJ7.W001.bowl.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.bowl.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.bowl.care",
+          "verb": "care",
+          "clips": [
+            "owner.feed",
+            "dog.drink"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.bowl.water_use",
+          "verb": "water_use",
+          "clips": [
+            "owner.pour"
+          ],
+          "release": "owner.stand"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.bowl.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.light",
+      "scene": "W001",
+      "label": "窝灯",
+      "board": "02",
+      "cell": "11",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/10"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/10",
+      "states": [
+        "OBJ7.W001.light",
+        "OBJ7.W001.light.on",
+        "OBJ7.W001.light.dim"
+      ],
+      "layers": [
+        "OBJ7.W001.light.back",
+        "OBJ7.W001.light.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W001.light.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W001.light.operate",
+          "verb": "operate",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W001.pattern",
+      "scene": "W001",
+      "label": "纱帘山纹",
+      "board": "02",
+      "cell": "12",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/fixedObjects/11",
+        "../legacy-production-8.json#/scenes/0/decorative/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/11",
+      "states": [
+        "OBJ7.W001.pattern"
+      ],
+      "layers": [
+        "OBJ7.W001.pattern.back",
+        "OBJ7.W001.pattern.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "SLOT7.W001.hook_item",
+      "scene": "W001",
+      "label": "绳实位",
+      "board": "02",
+      "cell": "13",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/dynamicSlots/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/12",
+      "states": [
+        "SLOT7.W001.hook_item"
+      ],
+      "layers": [
+        "SLOT7.W001.hook_item.back",
+        "SLOT7.W001.hook_item.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W001.hook_item.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W001.hook_item.tether",
+          "verb": "tether",
+          "clips": [
+            "owner.clip",
+            "owner.release",
+            "dog.chin"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W001.entry",
+      "scene": "W001",
+      "label": "湿物沥架",
+      "board": "02",
+      "cell": "14",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/0/dynamicSlots/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/0/assetTasks/13",
+      "states": [
+        "SLOT7.W001.entry",
+        "SLOT7.W001.entry.wet",
+        "SLOT7.W001.entry.coat",
+        "SLOT7.W001.entry.umbrella",
+        "SLOT7.W001.entry.full"
+      ],
+      "layers": [
+        "SLOT7.W001.entry.back",
+        "SLOT7.W001.entry.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W001.entry.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W001.entry.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W002.store_01",
+      "scene": "W002",
+      "label": "铜信箱",
+      "board": "03",
+      "cell": "01",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/fixedObjects/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/0",
+      "states": [
+        "OBJ7.W002.store_01",
+        "OBJ7.W002.store_01.open"
+      ],
+      "layers": [
+        "OBJ7.W002.store_01.back",
+        "OBJ7.W002.store_01.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W002.store_01.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W002.store_01.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.letter"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W002.store_01.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W002.movable_02",
+      "scene": "W002",
+      "label": "活动透明片",
+      "board": "03",
+      "cell": "02",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/fixedObjects/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/1",
+      "states": [
+        "OBJ7.W002.movable_02",
+        "OBJ7.W002.movable_02.map",
+        "OBJ7.W002.movable_02.overlay"
+      ],
+      "layers": [
+        "OBJ7.W002.movable_02.back",
+        "OBJ7.W002.movable_02.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W002.movable_02.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W002.movable_02.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W002.door_03",
+      "scene": "W002",
+      "label": "慢门",
+      "board": "03",
+      "cell": "03",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/fixedObjects/2"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/2",
+      "states": [
+        "OBJ7.W002.door_03",
+        "OBJ7.W002.door_03.open"
+      ],
+      "layers": [
+        "OBJ7.W002.door_03.back",
+        "OBJ7.W002.door_03.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W002.door_03.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W002.door_03.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W002.door_03.traverse",
+          "verb": "traverse",
+          "clips": [
+            "owner.walk.N",
+            "dog.walk.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W002.focus",
+      "scene": "W002",
+      "label": "送笺邻人",
+      "board": "03",
+      "cell": "04",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/dynamicSlots/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/3",
+      "states": [
+        "SLOT7.W002.focus",
+        "SLOT7.W002.focus.east",
+        "SLOT7.W002.focus.giveE",
+        "SLOT7.W002.focus.west",
+        "SLOT7.W002.focus.give",
+        "SLOT7.W002.focus.north"
+      ],
+      "layers": [
+        "SLOT7.W002.focus.back",
+        "SLOT7.W002.focus.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W002.focus.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W002.focus.talk",
+          "verb": "talk",
+          "clips": [
+            "neighbor.give.W",
+            "owner.letter"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W002.linked_01",
+      "scene": "W002",
+      "label": "受托便笺",
+      "board": "03",
+      "cell": "05",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/dynamicSlots/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/4",
+      "states": [
+        "SLOT7.W002.linked_01",
+        "SLOT7.W002.linked_01.open"
+      ],
+      "layers": [
+        "SLOT7.W002.linked_01.back",
+        "SLOT7.W002.linked_01.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W002.linked_01.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W002.linked_01.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.letter"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "DEC8.W002.1",
+      "scene": "W002",
+      "label": "檐角鱼鳞瓦纹",
+      "board": "03",
+      "cell": "06",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/1/decorative/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/1/assetTasks/5",
+      "states": [
+        "DEC8.W002.1"
+      ],
+      "layers": [
+        "DEC8.W002.1.back",
+        "DEC8.W002.1.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "OBJ7.W004.movable_01",
+      "scene": "W004",
+      "label": "活动花箱",
+      "board": "03",
+      "cell": "07",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/3/fixedObjects/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/3/assetTasks/0",
+      "states": [
+        "OBJ7.W004.movable_01",
+        "OBJ7.W004.movable_01.brake"
+      ],
+      "layers": [
+        "OBJ7.W004.movable_01.back",
+        "OBJ7.W004.movable_01.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W004.movable_01.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W004.movable_01.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push.E",
+            "owner.push.W"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W004.optics_02",
+      "scene": "W004",
+      "label": "砖鱼",
+      "board": "03",
+      "cell": "08",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/3/fixedObjects/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/3/assetTasks/1",
+      "states": [
+        "OBJ7.W004.optics_02",
+        "OBJ7.W004.optics_02.join"
+      ],
+      "layers": [
+        "OBJ7.W004.optics_02.back",
+        "OBJ7.W004.optics_02.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W004.optics_02.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W004.optics_02.observe",
+          "verb": "observe",
+          "clips": [
+            "owner.idle.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W004.rest_03",
+      "scene": "W004",
+      "label": "长凳",
+      "board": "03",
+      "cell": "09",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/3/fixedObjects/2"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/3/assetTasks/2",
+      "states": [
+        "OBJ7.W004.rest_03",
+        "OBJ7.W004.rest_03.pressed"
+      ],
+      "layers": [
+        "OBJ7.W004.rest_03.back",
+        "OBJ7.W004.rest_03.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W004.rest_03.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W004.rest_03.sit_rest",
+          "verb": "sit_rest",
+          "clips": [
+            "owner.sit",
+            "owner.rise"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W004.focus",
+      "scene": "W004",
+      "label": "公用车",
+      "board": "03",
+      "cell": "10",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/3/dynamicSlots/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/3/assetTasks/3",
+      "states": [
+        "SLOT7.W004.focus",
+        "SLOT7.W004.focus.loaded"
+      ],
+      "layers": [
+        "SLOT7.W004.focus.back",
+        "SLOT7.W004.focus.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W004.focus.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W004.focus.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push.W",
+            "owner.push.E"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "DEC8.W004.1",
+      "scene": "W004",
+      "label": "檐角鱼鳞瓦纹",
+      "board": "03",
+      "cell": "11",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/3/decorative/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/3/assetTasks/4",
+      "states": [
+        "DEC8.W004.1"
+      ],
+      "layers": [
+        "DEC8.W004.1.back",
+        "DEC8.W004.1.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "OBJ7.W005.signal_01",
+      "scene": "W005",
+      "label": "爪印",
+      "board": "04",
+      "cell": "01",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/fixedObjects/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/0",
+      "states": [
+        "OBJ7.W005.signal_01"
+      ],
+      "layers": [
+        "OBJ7.W005.signal_01.back",
+        "OBJ7.W005.signal_01.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W005.signal_01.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W005.signal_01.read_evidence",
+          "verb": "read_evidence",
+          "clips": [
+            "owner.read"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W005.rest_02",
+      "scene": "W005",
+      "label": "银杏长椅",
+      "board": "04",
+      "cell": "02",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/fixedObjects/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/1",
+      "states": [
+        "OBJ7.W005.rest_02"
+      ],
+      "layers": [
+        "OBJ7.W005.rest_02.back",
+        "OBJ7.W005.rest_02.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W005.rest_02.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W005.rest_02.sit_rest",
+          "verb": "sit_rest",
+          "clips": [
+            "owner.sit",
+            "owner.rise"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.W005.contest_03",
+      "scene": "W005",
+      "label": "草边空场",
+      "board": "04",
+      "cell": "03",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/fixedObjects/2"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/2",
+      "states": [
+        "OBJ7.W005.contest_03"
+      ],
+      "layers": [
+        "OBJ7.W005.contest_03.back",
+        "OBJ7.W005.contest_03.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.OBJ7.W005.contest_03.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.OBJ7.W005.contest_03.contest",
+          "verb": "contest",
+          "clips": [
+            "dog.attack",
+            "dog.dodge",
+            "cat.attack",
+            "cat.dodge"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W005.focus",
+      "scene": "W005",
+      "label": "途经街猫",
+      "board": "04",
+      "cell": "04",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/dynamicSlots/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/3",
+      "states": [
+        "SLOT7.W005.focus"
+      ],
+      "layers": [
+        "SLOT7.W005.focus.back",
+        "SLOT7.W005.focus.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.SLOT7.W005.focus.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.SLOT7.W005.focus.ecology",
+          "verb": "ecology",
+          "clips": [
+            "cat.walk.E",
+            "cat.walk.W",
+            "owner.crouch"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.W005.linked_01",
+      "scene": "W005",
+      "label": "翻动的银杏叶",
+      "board": "04",
+      "cell": "05",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/dynamicSlots/1"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/4",
+      "states": [
+        "SLOT7.W005.linked_01",
+        "SLOT7.W005.linked_01.flip"
+      ],
+      "layers": [
+        "SLOT7.W005.linked_01.back",
+        "SLOT7.W005.linked_01.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "DEC8.W005.1",
+      "scene": "W005",
+      "label": "榕叶剪影",
+      "board": "04",
+      "cell": "06",
+      "sourceRefs": [
+        "../legacy-production-8.json#/scenes/4/decorative/0"
+      ],
+      "assetTaskRef": "../legacy-production-8.json#/scenes/4/assetTasks/5",
+      "states": [
+        "DEC8.W005.1"
+      ],
+      "layers": [
+        "DEC8.W005.1.back",
+        "DEC8.W005.1.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "OBJ7.S6-001.door",
+      "scene": "S6-001",
+      "label": "街侧院门",
+      "board": "04",
+      "cell": "07",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/0"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/0",
+      "states": [
+        "OBJ7.S6-001.door",
+        "OBJ7.S6-001.door.open"
+      ],
+      "layers": [
+        "OBJ7.S6-001.door.back",
+        "OBJ7.S6-001.door.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.door.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.door.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.door.traverse",
+          "verb": "traverse",
+          "clips": [
+            "owner.walk.N",
+            "dog.walk.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.iron",
+      "scene": "S6-001",
+      "label": "回摆铁门与底销",
+      "board": "04",
+      "cell": "08",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/1"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/1",
+      "states": [
+        "OBJ7.S6-001.iron",
+        "OBJ7.S6-001.iron.free",
+        "OBJ7.S6-001.iron.open"
+      ],
+      "layers": [
+        "OBJ7.S6-001.iron.back",
+        "OBJ7.S6-001.iron.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.iron.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.iron.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.iron.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.iron.hazard",
+          "verb": "hazard",
+          "clips": [
+            "owner.run.W"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.angle",
+      "scene": "S6-001",
+      "label": "两面夹角墙",
+      "board": "04",
+      "cell": "09",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/2"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/2",
+      "states": [
+        "OBJ7.S6-001.angle"
+      ],
+      "layers": [
+        "OBJ7.S6-001.angle.back",
+        "OBJ7.S6-001.angle.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.angle.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.angle.practice",
+          "verb": "practice",
+          "clips": [
+            "owner.kick"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.angle.read_evidence",
+          "verb": "read_evidence",
+          "clips": [
+            "owner.read"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.arch",
+      "scene": "S6-001",
+      "label": "半墙与小拱",
+      "board": "04",
+      "cell": "10",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/3"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/3",
+      "states": [
+        "OBJ7.S6-001.arch"
+      ],
+      "layers": [
+        "OBJ7.S6-001.arch.back",
+        "OBJ7.S6-001.arch.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.arch.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.arch.practice",
+          "verb": "practice",
+          "clips": [
+            "owner.kick"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.net",
+      "scene": "S6-001",
+      "label": "背网取球兜",
+      "board": "04",
+      "cell": "11",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/4"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/4",
+      "states": [
+        "OBJ7.S6-001.net",
+        "OBJ7.S6-001.net.pull"
+      ],
+      "layers": [
+        "OBJ7.S6-001.net.back",
+        "OBJ7.S6-001.net.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.net.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.net.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.net.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.crate",
+      "scene": "S6-001",
+      "label": "带盖球箱",
+      "board": "04",
+      "cell": "12",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/5"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/5",
+      "states": [
+        "OBJ7.S6-001.crate",
+        "OBJ7.S6-001.crate.open"
+      ],
+      "layers": [
+        "OBJ7.S6-001.crate.back",
+        "OBJ7.S6-001.crate.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.crate.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.crate.store_take",
+          "verb": "store_take",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.crate.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.crate.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        },
+        {
+          "source": "ACT8.S6-001.crate.push_pull",
+          "verb": "push_pull",
+          "clips": [
+            "owner.push"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.airlock",
+      "scene": "S6-001",
+      "label": "缓滚双门",
+      "board": "04",
+      "cell": "13",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/6"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/6",
+      "states": [
+        "OBJ7.S6-001.airlock",
+        "OBJ7.S6-001.airlock.outer",
+        "OBJ7.S6-001.airlock.inner"
+      ],
+      "layers": [
+        "OBJ7.S6-001.airlock.back",
+        "OBJ7.S6-001.airlock.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.airlock.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.airlock.open_close",
+          "verb": "open_close",
+          "clips": [
+            "owner.reach"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.airlock.traverse",
+          "verb": "traverse",
+          "clips": [
+            "owner.walk.N",
+            "dog.walk.N"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.soft",
+      "scene": "S6-001",
+      "label": "低弹软边",
+      "board": "04",
+      "cell": "14",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/7"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/7",
+      "states": [
+        "OBJ7.S6-001.soft",
+        "OBJ7.S6-001.soft.corner",
+        "OBJ7.S6-001.soft.pressed"
+      ],
+      "layers": [
+        "OBJ7.S6-001.soft.back",
+        "OBJ7.S6-001.soft.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.soft.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.soft.practice",
+          "verb": "practice",
+          "clips": [
+            "owner.crouch",
+            "dog.sniff"
+          ],
+          "release": "owner.stand"
+        },
+        {
+          "source": "ACT8.S6-001.soft.care",
+          "verb": "care",
+          "clips": [
+            "dog.sit"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.rest",
+      "scene": "S6-001",
+      "label": "隔离等候凳",
+      "board": "04",
+      "cell": "15",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/8"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/8",
+      "states": [
+        "OBJ7.S6-001.rest"
+      ],
+      "layers": [
+        "OBJ7.S6-001.rest.back",
+        "OBJ7.S6-001.rest.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.rest.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.rest.sit_rest",
+          "verb": "sit_rest",
+          "clips": [
+            "owner.sit",
+            "owner.rise"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.rest.care",
+          "verb": "care",
+          "clips": [
+            "dog.sit"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.chalk",
+      "scene": "S6-001",
+      "label": "粉笔搁槽",
+      "board": "04",
+      "cell": "16",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/9"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/9",
+      "states": [
+        "OBJ7.S6-001.chalk",
+        "OBJ7.S6-001.chalk.one",
+        "OBJ7.S6-001.chalk.empty"
+      ],
+      "layers": [
+        "OBJ7.S6-001.chalk.back",
+        "OBJ7.S6-001.chalk.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.chalk.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.chalk.read_evidence",
+          "verb": "read_evidence",
+          "clips": [
+            "owner.read"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.chalk.pick_place",
+          "verb": "pick_place",
+          "clips": [
+            "owner.lower"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    },
+    {
+      "id": "OBJ7.S6-001.stripe",
+      "scene": "S6-001",
+      "label": "旧砖腰线",
+      "board": "04",
+      "cell": "17",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/fixedObjects/10",
+        "../surface-production-8.json#/scenes/0/decorative/0"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/10",
+      "states": [
+        "OBJ7.S6-001.stripe"
+      ],
+      "layers": [
+        "OBJ7.S6-001.stripe.back",
+        "OBJ7.S6-001.stripe.front"
+      ],
+      "actions": []
+    },
+    {
+      "id": "SLOT7.S6-001.ball",
+      "scene": "S6-001",
+      "label": "硬球",
+      "board": "04",
+      "cell": "18",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/dynamicSlots/0"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/11",
+      "states": [
+        "SLOT7.S6-001.ball"
+      ],
+      "layers": [
+        "SLOT7.S6-001.ball.back",
+        "SLOT7.S6-001.ball.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.ball.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.ball.practice",
+          "verb": "practice",
+          "clips": [
+            "owner.kick.E",
+            "owner.kick.W"
+          ],
+          "release": "owner.idle.S"
+        }
+      ]
+    },
+    {
+      "id": "SLOT7.S6-001.foam",
+      "scene": "S6-001",
+      "label": "软球",
+      "board": "04",
+      "cell": "19",
+      "sourceRefs": [
+        "../surface-production-8.json#/scenes/0/dynamicSlots/1"
+      ],
+      "assetTaskRef": "../surface-production-8.json#/scenes/0/assetTasks/12",
+      "states": [
+        "SLOT7.S6-001.foam",
+        "SLOT7.S6-001.foam.pressed"
+      ],
+      "layers": [
+        "SLOT7.S6-001.foam.back",
+        "SLOT7.S6-001.foam.front"
+      ],
+      "actions": [
+        {
+          "source": "ACT8.S6-001.foam.inspect",
+          "verb": "inspect",
+          "clips": [
+            "owner.idle.S"
+          ],
+          "release": "owner.idle.S"
+        },
+        {
+          "source": "ACT8.S6-001.foam.practice",
+          "verb": "practice",
+          "clips": [
+            "owner.crouch",
+            "dog.sniff"
+          ],
+          "release": "owner.stand"
+        }
+      ]
+    }
+  ],
+  "clothing": [
+    {
+      "cell": "01",
+      "itemId": null,
+      "label": "开局便服",
+      "frames": [
+        "owner.S.0",
+        "owner.S.0.jacket"
+      ]
+    },
+    {
+      "cell": "02",
+      "itemId": null,
+      "label": "家居搭配",
+      "frames": [
+        "owner.S.0.home"
+      ]
+    },
+    {
+      "cell": "03",
+      "itemId": "P01",
+      "label": "盐仓球衫",
+      "frames": [
+        "P01",
+        "owner.S.0.P01"
+      ]
+    },
+    {
+      "cell": "04",
+      "itemId": "P05",
+      "label": "斜襟雨披",
+      "frames": [
+        "P05",
+        "owner.S.0.P05"
+      ]
+    },
+    {
+      "cell": "05",
+      "itemId": "P10",
+      "label": "斜柄伞",
+      "frames": [
+        "P10",
+        "P10.open"
+      ]
+    },
+    {
+      "cell": "06",
+      "itemId": "P22",
+      "label": "橙项圈",
+      "frames": [
+        "P22",
+        "P22.ring",
+        "dog.E.0"
+      ]
+    },
+    {
+      "cell": "07",
+      "itemId": "P24",
+      "label": "三门轻胸背",
+      "frames": [
+        "P24",
+        "dog.E.0.P24"
+      ]
+    },
+    {
+      "cell": "08",
+      "itemId": "P19",
+      "label": "蓝瓦分片雨披",
+      "frames": [
+        "P19",
+        "dog.E.0.P19"
+      ]
+    },
+    {
+      "cell": "09",
+      "itemId": "P26",
+      "label": "杏皮常用绳",
+      "frames": [
+        "P26",
+        "SLOT7.W001.hook_item",
+        "P26.loop",
+        "P26.clip",
+        "P26.open"
+      ]
+    },
+    {
+      "cell": "10",
+      "itemId": "P14",
+      "label": "一体铲袋盒",
+      "frames": [
+        "P14",
+        "P14.scoop",
+        "P14.bag"
+      ]
+    },
+    {
+      "cell": "11",
+      "itemId": "P29",
+      "label": "小屋日常犬粮",
+      "frames": [
+        "P29",
+        "P29.open",
+        "fx.food"
+      ]
+    },
+    {
+      "cell": "12",
+      "itemId": "P35",
+      "label": "蓝盖饮水瓶",
+      "frames": [
+        "P35",
+        "P35.pour",
+        "fx.drop"
+      ]
+    },
+    {
+      "cell": "13",
+      "itemId": "P33",
+      "label": "白釉双碗",
+      "frames": [
+        "OBJ7.W001.bowl",
+        "OBJ7.W001.bowl.empty",
+        "P33"
+      ]
+    },
+    {
+      "cell": "14",
+      "itemId": "P38",
+      "label": "两面门垫",
+      "frames": [
+        "OBJ7.W001.mat",
+        "OBJ7.W001.mat.flip",
+        "OBJ7.W001.mat.wet",
+        "OBJ7.W001.mat.flipWet"
+      ]
+    },
+    {
+      "cell": "15",
+      "itemId": "P40",
+      "label": "四角擦爪巾",
+      "frames": [
+        "P40",
+        "P40.fold",
+        "P40.0",
+        "P40.1",
+        "P40.2",
+        "P40.3",
+        "P40.4"
+      ]
+    },
+    {
+      "cell": "16",
+      "itemId": "P36",
+      "label": "舷窗狗屋",
+      "frames": [
+        "P36",
+        "P36.open",
+        "P36.empty",
+        "P36.pad"
+      ]
+    },
+    {
+      "cell": "17",
+      "itemId": "P37",
+      "label": "低边椭圆窝",
+      "frames": [
+        "OBJ7.W001.nest",
+        "OBJ7.W001.nest.pressed",
+        "OBJ7.W001.nest.turn",
+        "P37.rim"
+      ]
+    },
+    {
+      "cell": "18",
+      "itemId": "P39",
+      "label": "滴水玄关架",
+      "frames": [
+        "P39.empty",
+        "P39.umbrella",
+        "P39"
+      ]
+    },
+    {
+      "cell": "19",
+      "itemId": "P41",
+      "label": "两层陈列柜",
+      "frames": [
+        "P41",
+        "P41.empty",
+        "P41.open"
+      ]
+    },
+    {
+      "cell": "20",
+      "itemId": "P42",
+      "label": "折檐旅行狗屋",
+      "frames": [
+        "P42",
+        "P42.awning",
+        "P42.closed",
+        "P42.fold"
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "cell": "01",
+      "label": "屋内木地板",
+      "frames": [
+        "tile.wood",
+        "tile.birch"
+      ]
+    },
+    {
+      "cell": "02",
+      "label": "奶油墙",
+      "frames": [
+        "tile.wall",
+        "prop.wall"
+      ]
+    },
+    {
+      "cell": "03",
+      "label": "踢脚线与门槛",
+      "frames": [
+        "tile.trim",
+        "prop.threshold"
+      ]
+    },
+    {
+      "cell": "04",
+      "label": "推窗",
+      "frames": [
+        "OBJ7.W001.window",
+        "OBJ7.W001.window.half",
+        "OBJ7.W001.window.open",
+        "OBJ7.W001.pattern"
+      ]
+    },
+    {
+      "cell": "05",
+      "label": "门厅砖地",
+      "frames": [
+        "tile.brick",
+        "prop.plate"
+      ]
+    },
+    {
+      "cell": "06",
+      "label": "廊柱与拱梁",
+      "frames": [
+        "prop.column",
+        "prop.arch"
+      ]
+    },
+    {
+      "cell": "07",
+      "label": "灰砖与砖鱼",
+      "frames": [
+        "tile.stone",
+        "tile.masonry",
+        "OBJ7.W004.optics_02",
+        "OBJ7.W004.optics_02.join"
+      ]
+    },
+    {
+      "cell": "08",
+      "label": "瓦檐与落水沟",
+      "frames": [
+        "tile.eave",
+        "prop.eave",
+        "prop.drain",
+        "DEC8.W002.1",
+        "DEC8.W004.1"
+      ]
+    },
+    {
+      "cell": "09",
+      "label": "小径泥地边",
+      "frames": [
+        "tile.dirt",
+        "tile.edge",
+        "tile.wet"
+      ]
+    },
+    {
+      "cell": "10",
+      "label": "草边",
+      "frames": [
+        "tile.grass",
+        "prop.tuft",
+        "prop.grass"
+      ]
+    },
+    {
+      "cell": "11",
+      "label": "银杏",
+      "frames": [
+        "prop.tree",
+        "prop.root",
+        "SLOT7.W005.linked_01",
+        "SLOT7.W005.linked_01.flip"
+      ]
+    },
+    {
+      "cell": "12",
+      "label": "低灌木与榕叶影",
+      "frames": [
+        "prop.bush",
+        "DEC8.W005.1"
+      ]
+    },
+    {
+      "cell": "13",
+      "label": "球院硬地",
+      "frames": [
+        "tile.court",
+        "prop.circle",
+        "fx.chalk"
+      ]
+    },
+    {
+      "cell": "14",
+      "label": "球院墙",
+      "frames": [
+        "tile.red",
+        "prop.masonry",
+        "OBJ7.S6-001.angle",
+        "OBJ7.S6-001.arch"
+      ]
+    },
+    {
+      "cell": "15",
+      "label": "铁网柱与铰座",
+      "frames": [
+        "prop.fence",
+        "tile.mesh",
+        "prop.pin",
+        "OBJ7.S6-001.door",
+        "OBJ7.S6-001.iron"
+      ]
+    },
+    {
+      "cell": "16",
+      "label": "软边与双门护网",
+      "frames": [
+        "tile.felt",
+        "prop.bumper",
+        "OBJ7.S6-001.airlock",
+        "OBJ7.S6-001.soft"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "cell": "01",
+      "label": "取下牵绳",
+      "clip": "owner.reach.E",
+      "frame": "owner.pose.14",
+      "anchor": "hand",
+      "target": "P26.loop",
+      "triggerMs": 220
+    },
+    {
+      "cell": "02",
+      "label": "扣绳入环",
+      "clip": "owner.clip.W",
+      "frame": "owner.contact.6",
+      "anchor": "clip",
+      "target": "dog.care.6",
+      "other": "ring",
+      "triggerMs": 395
+    },
+    {
+      "cell": "03",
+      "label": "摸头",
+      "clip": "owner.pet.E",
+      "frame": "owner.contact.1",
+      "anchor": "hand",
+      "target": "dog.W.0",
+      "other": "head",
+      "triggerMs": 315
+    },
+    {
+      "cell": "04",
+      "label": "擦前爪",
+      "clip": "owner.wipe.W",
+      "frame": "owner.pose.10",
+      "anchor": "hand",
+      "target": "dog.care.4",
+      "other": "paw",
+      "triggerMs": 230
+    },
+    {
+      "cell": "05",
+      "label": "给双碗添水",
+      "clip": "owner.pour.E",
+      "frame": "owner.pose.5",
+      "anchor": "hand",
+      "target": "OBJ7.W001.bowl",
+      "other": "water",
+      "triggerMs": 230
+    },
+    {
+      "cell": "06",
+      "label": "坐在沙发上",
+      "clip": "owner.sit.S",
+      "frame": "owner.contact.16",
+      "anchor": "seat",
+      "target": "OBJ7.W001.sofa.pressed",
+      "other": "seat",
+      "triggerMs": 290
+    },
+    {
+      "cell": "07",
+      "label": "趴在窝里",
+      "clip": "dog.sleep.E",
+      "frame": "dog.pose.6",
+      "anchor": "body",
+      "target": "OBJ7.W001.nest.pressed",
+      "other": "seat",
+      "triggerMs": 240
+    },
+    {
+      "cell": "08",
+      "label": "换狗屋内垫",
+      "clip": "owner.pad.W",
+      "frame": "owner.contact.8",
+      "anchor": "hand",
+      "target": "P36.open",
+      "other": "opening",
+      "triggerMs": 100
+    },
+    {
+      "cell": "09",
+      "label": "用铲袋清理",
+      "clip": "owner.cleanup.E",
+      "frame": "owner.pose.6",
+      "anchor": "hand",
+      "target": "P14.scoop",
+      "triggerMs": 230
+    }
+  ]
+}

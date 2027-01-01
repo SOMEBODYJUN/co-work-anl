@@ -62,11 +62,11 @@ batch(court,[
 ])
 const kennels=grid('kennels',4,3)
 batch(kennels,[
-  [1,'P36',64,49,{opening:[20,31]}],[2,'P36.open',68,51,{opening:[20,33]}],
-  [3,'P36.empty',68,51,{opening:[20,33]}],[4,'P36.pad',22,9],
+  [1,'P36',64,49,{opening:[20,31],seat:[20,34]}],[2,'P36.open',68,51,{opening:[20,33],seat:[20,36]}],
+  [3,'P36.empty',68,51,{opening:[20,33],seat:[20,36]}],[4,'P36.pad',22,9],
   [5,I(8),48,28,{seat:[24,16]}],[6,I(8,'pressed'),48,25,{seat:[24,14]}],
   [7,I(8,'turn'),32,30,{seat:[16,16]}],[8,'P37.rim',46,13],
-  [9,'P42',64,45,{opening:[32,31]}],[10,'P42.closed',64,45],[11,'P42.fold',25,16],[12,'P42.awning',45,14]
+  [9,'P42',64,45,{opening:[32,31],seat:[32,34]}],[10,'P42.closed',64,45],[11,'P42.fold',25,16],[12,'P42.awning',45,14]
 ])
 const gear=grid('gear',6)
 batch(gear,[
@@ -90,6 +90,34 @@ tiles.forEach((name,i)=>{
   opt.inset=name==='eave'?[22,0,22,0]:[5,4,5,4]
   put('tile.'+name,tile(i+1,16,16,opt),{},'landscape')
 })
+
+const effects=grid('effects',6)
+batch(effects,[
+  [1,'P26.open',6,7],[2,'P26.clip',4,7],[3,'P26.loop',7,7],[4,'P22.ring',5,4],
+  [5,'fx.drop',5,7],[6,'fx.food',10,6],[7,'fx.print',6,6],[8,'fx.puddle',15,9],
+  [9,I(2,'wet'),48,28],[10,I(2,'flipWet'),48,29],[11,I(40,'empty'),17,9],[12,'fx.chalk',6,5],
+  [13,'P40.fold',15,12],[14,'P40.0',16,16],[15,'P40.1',16,16],[16,'P40.2',16,16],
+  [17,'P40.3',16,16],[18,'P40.4',16,16],[19,'fx.shadow',18,5],
+  [20,'fx.waste',9,7],[21,'fx.bag',10,13],[22,I(13,'full'),32,28],
+  [23,'prop.plant',16,19],[24,'prop.pin',5,11]
+])
+composite(I(4,'coat'),I(4,'empty'),I(4,'open'),(x,y)=>x<28&&y>=10&&y<=39,'left rail')
+composite(I(4,'umbrella'),I(4,'empty'),I(4,'open'),(x,y)=>x>=28&&y>=10&&y<=39,'right rail')
+// Water and food use independent reveal masks. Near rims do not move with contents.
+for(let water=0;water<5;water++) for(let food=0;food<5;food++){
+  composite(I(9,water+'.'+food),I(9,'empty'),I(9),(x,y)=>{
+    const amount=x<15?water:food
+    return amount===4||amount>0&&y>=7-amount&&y<=7
+  },'well levels '+water+'/'+food)
+}
+
+const fixtures=grid('fixtures')
+batch(fixtures,[
+  [1,'P39.empty',32,32],[2,'P39.umbrella',32,32],[3,I(13,'coat'),32,30],[4,I(13,'umbrella'),32,30],
+  [5,'P41.empty',48,51],[6,'P33',30,13],[7,'P.foamRack',25,18],[8,I(5,'taken'),44,44],
+  [9,I(15,'map'),37,45],[10,'prop.threshold',32,10],[11,'prop.plate',26,10],[12,'prop.masonry',48,38],
+  [13,'prop.wall',48,38],[14,'prop.grass',32,19],[15,I(38,'pressed'),54,14],[16,'prop.circle',21,17]
+])
 // Layers share an origin. Recombining the masks must recover the entire cut.
 for(const [id,imgSpec] of [...entries]){
   if(!['objects','landscape'].includes(imgSpec.group)||id.startsWith('tile.'))continue
@@ -100,14 +128,23 @@ for(const [id,imgSpec] of [...entries]){
     30:.57,31:.84,32:.78,33:.76,34:.49,35:.75,36:.61,37:.48,38:.68,39:.79,40:.65,41:.5,42:.7,43:.72}
   const row=Math.floor(h*(ratios[index]??(id==='prop.tree'?.63:.8)))
   if(index===8)split(id,(x,y)=>y>=row||((x<4||x>=w-4)&&y>=row-3),'padded lip and side returns')
-  else if(index===7)split(id,(x,y)=>y>=row||(y>h*.32&&(x<9||x>=w-9)),'seat fascia and both arms')
-  else if(index===34)split(id,(x,y)=>y<row||x<22||x>w-22,'arch lintel and cheeks')
+  else if(index===7)split(id,(x,y)=>(y>=row&&(x<15||x>=w-15))||(y>h*.32&&(x<9||x>=w-9)),'seat fascia and both arms')
+  else if(index===34)split(id,(x,y)=>y<row||x<17||x>w-17,'arch lintel and cheeks')
   else if(index===21)split(id,(x,y)=>x>w*.7,'column and separate tail')
   else if(index===35)split(id,(x,y,v)=>y>=row||(x>6&&x<w-6&&v>=0),'rope net over ball')
+  else if(index===17)split(id,(x,y)=>y>=row&&x>3&&x<w-3,'lower edge under letter')
   else if(index===15&&id===I(15))split(id,(x,y)=>Math.abs(x-18)<=2&&Math.abs(y-22)<=2,'centre pin')
-  else if(index===26||index===22||index===39)split(id,(x,y)=>y>=row,'front rail and legs')
+  else if(index===26||index===22||index===39)split(id,(x,y)=>y>=row&&(x<w*.26||x>=w*.74),'outside of rail and legs, clear feet')
   else if(id==='prop.tree')split(id,(x,y)=>y<row,'canopy')
+  else if(id==='P42')split(id,(x,y)=>y<15||y>=h-6||x<15||x>49,'awning, threshold and canvas sides')
   else if(id.startsWith('P36')&&!id.endsWith('.pad'))split(id,(x,y)=>y<20||y>=h-10||x<8||x>30,'portal, rim and hatch')
   else if(index!==undefined||['P42','P41','P41.open','P39','prop.arch','prop.column','prop.bush'].includes(id))
     split(id,(x,y)=>y>=row,'front edge y >= '+row)
 }
+// Isolate the neighbour's palm so it can close over the letter. The cat's
+// lower legs can pass behind the front rail of a bench without hiding its tail.
+for(const name of [I(17),I(17,'east'),I(17,'west'),I(17,'give'),I(17,'giveE'),I(17,'north')]) {
+  const [hx,hy]=entries.get(name).info.hand
+  split(name,(x,y)=>Math.abs(x-hx)<=2&&Math.abs(y-hy)<=2,'near palm around envelope')
+}
+split(I(28),(x,y)=>y>=9,'paws behind bench rail')
