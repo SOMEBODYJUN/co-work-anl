@@ -1,4 +1,4 @@
-# DG-B 原图定位与逐区首读（进行中）
+# DG-B 原图定位与逐区首读（物理页 23–44 首轮完成）
 
 作者：Boss-DG-B；协调 RUN：`notes-86e9d9c07ea94a6f`；负责 PDF 物理页 23–44。原件 `input/pdf/微分几何.pdf`，67 页，SHA-256 `a71faab951af74e549f1fbed9b83312ff4c8b8dcd5171b1d0d7ecb16f47fc9e1`。下列“看过”仅指本记录列出的实际图像。原 PDF 不作修改；图片由相应物理页渲染，`full.jpg` 为 180 dpi，`rXY.jpg` 为 320 dpi。区域相互重叠，同一字迹只分配一次来源 ID。
 
@@ -154,3 +154,16 @@
 | [40](images/p040/full.jpg) | [r11](images/p040/r11.jpg) 红色绕点图、局部最短示意 01 | [r12](images/p040/r12.jpg) $k_n$、$k_g$ 定义 02 | [r21](images/p040/r21.jpg) 两条曲线与红笔注 01 | [r22](images/p040/r22.jpg) $\tau_g$、三重积、红笔 Rem 02、03 | [r31](images/p040/r31.jpg) 长度不等式与端点 01 | [r32](images/p040/r32.jpg) $v^2du^2+c^2dv^2$、$\Gamma^1_{12}$ 03 |
 
 第 38 页相容式依 `p038/r12.jpg` 的 $A_s-B_t+AB-BA=0$ 与同栏 $F_s=BF$ 判定；第 39 页 $E=E(u)$ 依 `p039/r21.jpg` 的 $k_u=0$ 及 $\partial_v\ln E$ 连行，故定稿；其曲率速记的第一分子仍疑，不以标准公式替换。第 40 页红笔绕点示意与 `p040/r31.jpg` 的长度不等式分别支持“全局未必”和“坐标邻域内最短”，保真保留各自语境。
+
+## 物理页 41–44
+
+四页先逐页整看 `full.jpg`，再核每页六张重叠图；第 44 页右半为空白，也以 `r12,r22,r32` 标明，不凭第 45 页填入内容。
+
+| 页 | r11 左上 | r12 右上 | r21 左中 | r22 右中 | r31 左下 | r32 右下 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [41](images/p041/full.jpg) | [r11](images/p041/r11.jpg) 小区域与测地平行线图 01 | [r12](images/p041/r12.jpg) $\Gamma_{112}=v$ 03 | [r21](images/p041/r21.jpg) $G(0,v)$ 条件 01 | [r22](images/p041/r22.jpg) $\Gamma^1_{12}=1/v$ 及 $\Gamma_{\eta11}$ 03 | [r31](images/p041/r31.jpg) $K=-h_{uu}/h$ 02 | [r32](images/p041/r32.jpg) $\Gamma^2_{11}$ 与红笔 Rem 03、04 |
+| [42](images/p042/full.jpg) | [r11](images/p042/r11.jpg) $h_{uu}+Kh=0$、三模型上半 01 | [r12](images/p042/r12.jpg) 测地线两 ODE 03 | [r21](images/p042/r21.jpg) 模型下半、法坐标开头 01、02 | [r22](images/p042/r22.jpg) 极坐标、平面直线 04 | [r31](images/p042/r31.jpg) $\exp_p$ 定义与两弧图 02 | [r32](images/p042/r32.jpg) 直线式与等温坐标 04 |
+| [43](images/p043/full.jpg) | [r11](images/p043/r11.jpg) $T_pS$ 的 $\exp$ 图 01 | [r12](images/p043/r12.jpg) 测地线分量式 03 | [r21](images/p043/r21.jpg) 两径线、红球面图 01 | [r22](images/p043/r22.jpg) 右栏下半空白，仍核页边 | [r31](images/p043/r31.jpg) $\Gamma(p)=0$ 速记 02 | [r32](images/p043/r32.jpg) 右栏页底空白，仍核页边 |
+| [44](images/p044/full.jpg) | [r11](images/p044/r11.jpg) 度量二阶导、$v^i=s(\cos,\sin)\theta$ 01 | [r12](images/p044/r12.jpg) 右上空白 | [r21](images/p044/r21.jpg) 四条提纲 02 | [r22](images/p044/r22.jpg) 右中空白 | [r31](images/p044/r31.jpg) 测地圆图、正交末句 03 | [r32](images/p044/r32.jpg) 右下空白 |
+
+第 41 页 $\Gamma^2_{11}=-v/c^2$ 依 `p041/r32.jpg` 的 $\Gamma_{211}=-v$ 和上一行 $g^{22}=1/c^2$ 判定。第 42 页三种 $\sin,u,\sinh$ 型的初值与第 41 页平行坐标条件不一致，依 `p041/r31.jpg`、`p042/r11.jpg` 两处原字分别保留，复习稿按初值订正；第 42 页 $\rho=cv,\theta=u/c$ 依 `p042/r22.jpg` 与 $d\rho^2+\rho^2d\theta^2$ 紧邻两行定稿。第 43 页第一式末下标依 `p043/r12.jpg` 的两条对称分量式及第 41 页符号计算判为 $\Gamma^1_{22}$；第 44 页末字依 `p044/r31.jpg` 径线与测地圆交点、以及该行“正”字笔画判为“正交”，定稿后继续。其余速记疑字只标局部，不拿标准公式替原件。
