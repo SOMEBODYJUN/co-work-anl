@@ -1,6 +1,6 @@
 # 升学研究正式运行
 
-从research-v2搬入当前滚雪球工程，按来源分队并行运行。研究蜂群同时读取各队产物，发展和修订Claim、Report与可检验机制。共同知识目录将各队与研究台已发表认识双向接续。
+这是 A 唯一的正式运行目录。旧研究分支的已提交成果已接续至 K289，剩余篇章按来源分队并行运行。研究蜂群同时读取各队产物，发展和修订Claim、Report与可检验机制。共同知识目录将各队与研究台已发表认识双向接续。[接管记录](verification/cutover/K289.md)列出实际来源、校验和当前状态。
 
 ## 选择角色
 
@@ -35,7 +35,7 @@ python3 run.py catalog index
 
 ## 启动、同步和备份
 
-精简包不重复存放11个可再生分队库；解压后运行 `python3 run.py prepare`，再运行 `python3 run.py verify`。分队首次复制需要一定磁盘空间。已初始化的工作区可重复 prepare 接续；更新正式方法时执行 `python3 run.py sync-methods`，只更新方法及运行代码，不覆盖各队的状态和稿件。
+精简包不重复存放11个可再生分队库；首次检出后运行 `python3 run.py prepare`，再运行 `python3 run.py verify`。当前基线是 K289。分队首次复制需要一定磁盘空间。已初始化的工作区可重复 prepare 接续；更新正式方法时执行 `python3 run.py sync-methods`，只更新方法及运行代码，不覆盖各队的状态和稿件。
 
 已有正在运行的工作区先保存并备份，迁移时保留活动数据库、认领和稿件，不用精简包内的初始 `research/state.sqlite` 覆盖它。同一队的轮目录同时只交一位Main写入。各席在首读后从实时 `common-index` 检索新发表成果；预先生成的 `context.md` 是组包时的快照。最新的独立终验和修复见[追加终验](verification/Astra终验补充.md)。
 

@@ -92,16 +92,16 @@ class Research(unittest.TestCase):
         self.send("review", dict(verdict="accept", feedback="核过", final=data), task, "b")
 
     def test_real_catalog_readonly(self):
-        # Fixed K280 baseline only. Production lanes can change independently.
-        self.write("workspace.json", dict(base_seq=280, base_db=str(BASE), researchers=4,
+        # Fixed migrated K289 baseline. Production lanes can change independently.
+        self.write("workspace.json", dict(base_seq=289, base_db=str(BASE), researchers=4,
                                           method_root=str(ROOT / "rolling"), lanes=[]))
         with Catalog(self.root) as cat:
             records = [cat.semantic(key) for key in cat.semantic_keys()]
-            self.assertEqual(len(records), 451)
-            self.assertEqual(sum(len(r["raw_links"]) for r in records), 3622)
+            self.assertEqual(len(records), 486)
+            self.assertEqual(sum(len(r["raw_links"]) for r in records), 3958)
             hit = next(r for r in cat.search("semantic", "CAT-000007", limit=500) if r["seq"] == 94)
             self.assertIn("index_annotation", cat.semantic(hit["ref"]))
-            self.assertEqual(len(cat.additional), 113)
+            self.assertEqual(len(cat.additional), 114)
             legacy = {k:a for k,a in cat.additional.items() if not cat.dbs[k.split(":")[1]].execute("SELECT 1 FROM semantic_records WHERE seq=?", (int(k.split(":")[2]),)).fetchone()}
             self.assertEqual(len(legacy),105)
             for field, expected in (("claims", 85), ("changed_reports", 46), ("observations", 21)):
@@ -114,8 +114,8 @@ class Research(unittest.TestCase):
                     cat.show("report", cat.show("claim", key)["report"])
             self.assertEqual(cat.dbs["base"].execute("PRAGMA query_only").fetchone()[0], 1)
         status = self.cli("sync")
-        self.assertEqual(status["queued_semantics"], 451)
-        self.assertEqual(status["additional"]["queued"], 113)
+        self.assertEqual(status["queued_semantics"], 486)
+        self.assertEqual(status["additional"]["queued"], 114)
         self.assertEqual(self.cli("sync")["created_tasks"], [])
 
     def test_late_rows_collisions_and_round_only(self):

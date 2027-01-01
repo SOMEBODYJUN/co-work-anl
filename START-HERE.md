@@ -1,3 +1,7 @@
+# 当前 A 入口
+
+A 的唯一活动 Agent 和数据接续入口为[正式运行](正式运行/README.md)。下面的旧 Boss 工单与启动命令仅作历史索引；B 方向保留其独立入口。
+
 # 当前恢复先读这里
 
 后续15条工单已完整登记；本次先接收理解，未来逐项执行。先打开 [CURRENT](plans/next_work_20261214/CURRENT.md)、[活动任务表](plans/next_work_20261214/TASK_CLAIMS.csv) 和 [任务入口](plans/next_work_20261214/README.md)。包内原始表不是当前认领状态，按活动表防重复领取。
@@ -53,4 +57,4 @@ python3 work.py visit Boss2 --path TASK.md
 
 ## A 正式工作室入口
 
-A 的正式生产研究以仓库根目录的 [RUN_A.md](RUN_A.md) 为唯一启动入口。先读取生产库状态，再按单篇 Research → Review → 提交推进。不要把 `research/A_rolling/validation/` 当生产库，也不要在没有用户启动要求时启动第一篇。
+A 当前只从 [正式运行](正式运行/README.md) 接续；以上 Boss 及旧 `RUN_A.md` 的启动语句是历史记录，不再派发旧 Agent。已提交轮次接至 K289，旧原件与事件仍在。
