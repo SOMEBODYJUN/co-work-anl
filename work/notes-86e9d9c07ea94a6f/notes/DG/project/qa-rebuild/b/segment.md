@@ -206,3 +206,271 @@ $-\langle r_X,n_Y\rangle=\langle W(r_X),r_Y\rangle=-\langle r_Y,n_X\rangle$。
 <span style="color:#c62828">〔原页 25 末行待续〕$\mathrm{II}(X,Y)=-\langle r_X,n_Y\rangle={}$</span>
 
 <span style="color:#1565c0">〔补全〕由 $n\cdot r_X=0$ 求导，并用第二基本形式的对称性，上式续为 $\langle n,r_{XY}\rangle=-\langle n_X,r_Y\rangle=\mathrm I(Wr_X,r_Y)$，其中取坐标方向或在该点作常系数延拓。因此 $W=-dn$，把参数方向与对应的切向量作自然识别。</span>
+
+<a id="dg-b04"></a>
+
+### 活动标架的四组系数
+
+**原页 24 左中、25 左中、27–32 右、39 右上；换基题见 26 左上**
+
+已知 $\mathrm I,\mathrm{II}$，即使还不知道三维直角坐标中 $r_\alpha,r_\beta,r_{\alpha\beta},n$ 的具体分量，也可由内积反推标架导数。在基 $r_1,r_2,n$ 下列式，原第 24 页在 $\Gamma r$ 下划线注“求和”，第 27 页再把两式并列写出求和范围。
+
+$$
+\begin{cases}
+\partial_\beta r_\alpha=\displaystyle\sum_{\gamma=1}^2
+ \Gamma^\gamma_{\alpha\beta}r_\gamma+C_{\alpha\beta}n,\\
+\partial_\beta n=\displaystyle\sum_{\gamma=1}^2D^\gamma_\beta r_\gamma+D_\beta n .
+\end{cases}
+$$
+
+**第一步，两个法向分量**　两式分别与 $n$ 作内积。前式给出 $C_{\alpha\beta}=r_{\alpha\beta}\cdot n=b_{\alpha\beta}$，即
+$b_{11}=L,\ b_{12}=b_{21}=M,\ b_{22}=N$。后式用第 27 页下划线所说的“配凑技巧”，
+
+$$
+D_\beta=(\partial_\beta n)\cdot n
+=\tfrac12\partial_\beta(n\cdot n)=0.
+$$
+
+<span style="color:#1565c0">〔订正〕原页 $M=b_{21}$ 与 $b_{12}$ 之间仅一横。由混合偏导相等，此处为连等，若作相减则会误得 $M$ 恒为零。</span>
+
+**第二步，法向量的导数**　固定 $\beta$，依次令 $\xi=1,2$。由 $n\cdot r_\xi=0$，
+
+$$
+\sum_\gamma D^\gamma_\beta g_{\gamma\xi}
+=\sum_\gamma D^\gamma_\beta r_\gamma\cdot r_\xi
+=n_\beta\cdot r_\xi=-b_{\beta\xi}.
+$$
+
+用逆矩阵等式 $\sum_\xi g^{\gamma\xi}g_{\xi a}=\sum_\xi g_{\xi a}g^{\gamma\xi}=\delta^\gamma_a$，可得
+
+$$
+\begin{aligned}
+-\sum_\xi b_{\beta\xi}g^{\xi a}
+&=\sum_\xi\left(\sum_\gamma D^\gamma_\beta g_{\gamma\xi}\right)g^{\xi a}\\
+&=\sum_\gamma D^\gamma_\beta
+  \left(\sum_\xi g_{\gamma\xi}g^{\xi a}\right)
+=\sum_\gamma D^\gamma_\beta\delta_\gamma^a=D^a_\beta.
+\end{aligned}
+$$
+
+把 $a$ 改记为 $\gamma$，正是第 28 页“等价于”箭头下的
+$D^\gamma_\beta=-\sum_\xi b_{\beta\xi}g^{\xi\gamma}=-b^\gamma{}_\beta$。
+上升的是 $b$ 中参与求和的那个位置。
+
+**同一计算用列向量复核**　先取 $\beta=1$，再把它换成任意固定的 $\beta$，对应第 29 页末到第 30 页两次列式。
+
+$$
+\begin{aligned}
+\binom{n_1\cdot r_1}{n_1\cdot r_2}
+ &=G\binom{D^1_1}{D^2_1}=-\binom{b_{11}}{b_{12}},&
+\binom{D^1_1}{D^2_1}&=-G^{-1}\binom{b_{11}}{b_{12}},\\
+\binom{n_\beta\cdot r_1}{n_\beta\cdot r_2}
+ &=\begin{pmatrix}r_1\cdot r_1&r_1\cdot r_2\\r_1\cdot r_2&r_2\cdot r_2\end{pmatrix}
+   \binom{D^1_\beta}{D^2_\beta}=-\binom{b_{\beta1}}{b_{\beta2}},&
+\binom{D^1_\beta}{D^2_\beta}&=-G^{-1}\binom{b_{\beta1}}{b_{\beta2}}.
+\end{aligned}
+$$
+
+<span style="color:#1565c0">〔订正〕第 24 页把 $D$ 接到 $\mathrm{II}^{-1}$，而 $\mathrm{II}$ 甚至可能退化。第 30 页首例混入 $n_2r_2,D^1_2$，末尾又写 $b_\beta{}^a=D_\beta{}^a,\ n_\beta=\sum b_\beta{}^a r_a$。固定第一例的 $\beta=1$，并由 $n_\beta\cdot r_\xi=-b_{\beta\xi}$ 及第 35 页复写式核回两个负号，得 $D_\beta^a=-\sum_\eta g^{a\eta}b_{\beta\eta}$，$n_\beta=-\sum_a b^a{}_\beta r_a$。</span>
+
+**第三步，由 Gram 矩阵的导数反推切向系数**　内积空间中 $e_1(u),\ldots,e_n(u)$ 线性无关，$u=(u^1,\ldots,u^n)$。已知 $G_{ij}=e_i\cdot e_j$ 及其偏导，并有 $\partial_j e_i=\partial_i e_j$，对应曲面上的 $r_{ij}=r_{ji}$。按第 31 页三支箭头，把内积对象、原向量、求导方向依次排成
+
+$$
+A_{kij}=(\partial_j e_i)\cdot e_k=A_{kji}.
+$$
+
+由 $\partial_jG_{ik}=(\partial_j e_i)\cdot e_k+e_i\cdot(\partial_j e_k)$，轮换指标，照原稿覆写的 $X,Y,Z$ 记
+
+$$
+\begin{aligned}
+P&=\partial_jG_{ik}=A_{kij}+A_{ikj}=X+Y,\\
+Q&=\partial_iG_{jk}=A_{kji}+A_{jki}=X+Z,\\
+R&=\partial_kG_{ij}=A_{jik}+A_{ijk}=Z+Y .
+\end{aligned}
+$$
+
+故 $X=(P+Q-R)/2$，即
+
+$$
+\begin{aligned}
+A_{kij}
+&=\tfrac12(\partial_jG_{ik}+\partial_iG_{jk}-\partial_kG_{ij})\\
+&=\tfrac12\{\partial_j(e_i\cdot e_k)+\partial_i(e_j\cdot e_k)
+-\partial_k(e_i\cdot e_j)\}.
+\end{aligned}
+$$
+
+若 $\partial_j e_i=\sum_m C^m_{ij}e_m$，则
+$A_{kij}=\sum_m C^m_{ij}(e_m\cdot e_k)$。
+第 32 页接着写成列向量相乘及其逆运算，
+
+$$
+\begin{pmatrix}A_{1ij}\\ \vdots\\ A_{nij}\end{pmatrix}
+=G\begin{pmatrix}C^1_{ij}\\ \vdots\\ C^n_{ij}\end{pmatrix},
+\quad
+\begin{pmatrix}C^1_{ij}\\ \vdots\\ C^n_{ij}\end{pmatrix}
+=G^{-1}\begin{pmatrix}A_{1ij}\\ \vdots\\ A_{nij}\end{pmatrix},
+\quad C^m_{ij}=\sum_\eta g^{m\eta}A_{\eta ij}.
+$$
+
+<span style="color:#1565c0">〔订正〕第 32 页改排成 $A_{ij1},\ldots,A_{ijn}$，此处沿用第 31 页定义，把内积对象放在第一位。在曲面上只需将 $\partial_j e_i$ 的切向投影作这种展开，法向部分已在第一步算出。</span>
+
+取 $e_i=r_i$，便得到第一类与第二类 Christoffel 符号。先固定 $\alpha,\beta$，再把内积指标升起。
+
+$$
+\begin{aligned}
+\Gamma_{\eta\alpha\beta}
+&=\tfrac12(\partial_\beta g_{\eta\alpha}
+ +\partial_\alpha g_{\eta\beta}-\partial_\eta g_{\alpha\beta}),\\
+\Gamma^\xi_{\alpha\beta}&=\sum_{\eta=1}^2g^{\xi\eta}\Gamma_{\eta\alpha\beta},\\
+\binom{\Gamma^1_{\alpha\beta}}{\Gamma^2_{\alpha\beta}}
+&=G^{-1}\binom{\Gamma_{1\alpha\beta}}{\Gamma_{2\alpha\beta}}.
+\end{aligned}
+$$
+
+<span style="color:#1565c0">〔订正〕第 39 页把列向量写在 $G^{-1}$ 左边。若取行向量，可按原先次序右乘，列向量须如上左乘。原页举例在正交坐标中算得 $\Gamma^1_{11}=E_u/(2E)=\tfrac12\partial_u\log E$。</span>
+
+**原页 26 的换基问题**　引入的 $b^\beta{}_\alpha,\Gamma^\sigma_{\alpha\beta},C^\delta{}_\alpha$ 如何变？<span style="color:#c62828">〔原稿红圈〕推导 $\widetilde\Gamma^\delta_{\alpha\beta}$。</span>
+
+<span style="color:#1565c0">〔补证〕设 $u=u(y)$，记 $J^i_a=\partial u^i/\partial y^a$。在同一法向下，$\widetilde r_a=r_iJ^i_a$，再求导得 $\widetilde r_{ab}=r_{ij}J^i_aJ^j_b+r_i\partial_bJ^i_a$。分别取法向、切向部分，得到下式。</span>
+
+$$
+\color{#1565c0}
+\begin{aligned}
+\widetilde B&=J^TBJ,\qquad [\widetilde S]=J^{-1}[S]J,\\
+\widetilde\Gamma^c_{ab}
+&=(J^{-1})^c_k\left(\Gamma^k_{ij}J^i_aJ^j_b+
+ \frac{\partial^2u^k}{\partial y^a\partial y^b}\right).
+\end{aligned}
+$$
+
+<span style="color:#1565c0">〔说明〕若 $C^\delta{}_\alpha$ 表一个线性算子的矩阵，按 $J^{-1}CJ$ 换基。若 $C_\beta$ 表下节的联络矩阵，则 $\widetilde C_b=J^{-1}(\sum_i J^i_b C_i)J+J^{-1}\partial_bJ$。附加的二阶导数说明 Christoffel 符号一般不按张量变换。</span>
+
+<a id="dg-b05"></a>
+
+### 从混合偏导读出 Gauss–Codazzi 方程
+
+**原页 25 左下 §5.2、§5.3，26 左，27 左上，32 右中，35–36 右，37 左缘及右上**
+
+**问题**　从给出的 $\mathrm I,\mathrm{II}$ 能否找出唯一曲面？较简单的例子是已知 $P(x,y),Q(x,y)$，求 $f_x=P,\ f_y=Q$。原旁注提示排除奇点，复习 Green 公式。更一般的一阶系统是
+
+$$
+\frac{\partial y^i}{\partial x^a}=f_a^i(x^1,\ldots,x^m,y^1,\ldots,y^n).
+$$
+
+<span style="color:#1565c0">〔补充〕在小矩形内，$P_y=Q_x$ 使闭路积分 $\oint P\,dx+Q\,dy$ 为零，于是积分与路径无关。全域有孔时还需检查闭路积分。一般系统的混合偏导给出 $\partial_b f_a^i+(\partial_{y^j}f_a^i)f_b^j=\partial_a f_b^i+(\partial_{y^j}f_b^i)f_a^j$。</span>
+
+**曲面的情形**　已知 $r_1,r_2,n_1,n_2$，要还原 $r,n$。求导次序无关给出相容条件。第 26 页用大括号并列 Gauss、Codazzi 两式，另记 Riemann 符号 $R^\delta{}_{\alpha\beta\gamma}$，要求具体化简一组指标。第 32 页说用纯矩阵推导。固定列标架 $F=(r_1,r_2,n)$，从
+
+$$
+\partial_\beta r_\alpha=\sum_{\gamma=1}^2\Gamma^\gamma_{\alpha\beta}r_\gamma+b_{\alpha\beta}n,
+\qquad
+\partial_\beta n=-\sum_{\gamma=1}^2b^\gamma{}_\beta r_\gamma
+$$
+
+得到 $\partial_\beta F=FA_\beta$。将两个方向的系数都写为分块矩阵。
+
+$$
+\begin{aligned}
+A_\beta&=\begin{pmatrix}C_\beta&-P_\beta\\ q_\beta^T&0\end{pmatrix},&
+A_\gamma&=\begin{pmatrix}C_\gamma&-P_\gamma\\ q_\gamma^T&0\end{pmatrix},\\
+C_\beta&=\begin{pmatrix}\Gamma^1_{1\beta}&\Gamma^1_{2\beta}\\
+\Gamma^2_{1\beta}&\Gamma^2_{2\beta}\end{pmatrix},&
+q_\beta&=\binom{b_{1\beta}}{b_{2\beta}},\qquad
+P_\beta=\binom{b^1{}_\beta}{b^2{}_\beta}=G^{-1}q_\beta .
+\end{aligned}
+$$
+
+<span style="color:#1565c0">〔订正〕第 35 页旁注称“下降指标”，由 $P_\beta=G^{-1}q_\beta$ 可知这里升起的是第一个指标。</span>
+
+对 $\partial_\beta F=FA_\beta$ 交换求导次序，约去左侧可逆的 $F$，得
+
+$$
+\partial_\gamma A_\beta+A_\gamma A_\beta
+=\partial_\beta A_\gamma+A_\beta A_\gamma .
+$$
+
+**左上 $2\times2$ 块，Gauss 方程**　保留原页 35 的相减次序，用 $\mathcal R_{\beta\gamma}$ 指这整块。
+
+$$
+\mathcal R_{\beta\gamma}
+=\partial_\gamma C_\beta-\partial_\beta C_\gamma
+ +C_\gamma C_\beta-C_\beta C_\gamma
+=P_\gamma q_\beta^T-P_\beta q_\gamma^T .
+$$
+
+**例，展开 $(1,1)$ 元**　$(\beta,\gamma)$ 固定求导顺序，$(\delta,\alpha)$ 是曲率矩阵的行列。第 36 页令 $\delta=\alpha=1$，即取第一列沿 $r_1$ 的分量。
+
+$$
+\begin{aligned}
+(\mathcal R_{\beta\gamma})^1{}_1
+&=\partial_\gamma\Gamma^1_{1\beta}-\partial_\beta\Gamma^1_{1\gamma}
++\sum_\eta\Gamma^1_{\eta\gamma}\Gamma^\eta_{1\beta}
+-\sum_\eta\Gamma^1_{\eta\beta}\Gamma^\eta_{1\gamma}\\
+&=\partial_\gamma\Gamma^1_{1\beta}-\partial_\beta\Gamma^1_{1\gamma}
++\Gamma^1_{1\gamma}\Gamma^1_{1\beta}+\Gamma^1_{2\gamma}\Gamma^2_{1\beta}
+-\Gamma^1_{1\beta}\Gamma^1_{1\gamma}-\Gamma^1_{2\beta}\Gamma^2_{1\gamma}\\
+&=(P_\gamma q_\beta^T)_{11}-(P_\beta q_\gamma^T)_{11}
+=b^1{}_\gamma b_{1\beta}-b^1{}_\beta b_{1\gamma}.
+\end{aligned}
+$$
+
+原稿把此元记成 $R^1{}_{1\beta\gamma}$。下降第一个指标就是左乘 $G$。第 36 页右下到 37 页左边的断式接为
+
+$$
+\sum_{\eta=1}^2g_{1\eta}(\mathcal R_{\beta\gamma})^\eta{}_1
+=b_{1\gamma}b_{1\beta}-b_{1\beta}b_{1\gamma}=0.
+$$
+
+<span style="color:#1565c0">〔订正与符号约定〕第 36 页导数项有 $F^1_{1\beta}$ 与 $\Gamma^1_{2\gamma}$，由所取矩阵位置须为 $\Gamma^1_{1\beta},\Gamma^1_{1\gamma}$。首次降指标写作 $g^{1\eta}$，下方已改成 $g_{1\eta}$。该页末注“反一下”，第 27 页又指定 $R_{1212}=b_{11}b_{22}-b_{12}^2$。要使二者一致，在以下四下标记法中把最后两位按实际求导次序排成 $\gamma,\beta$，即</span>
+
+$$
+\color{#1565c0}
+R_{\delta\alpha\gamma\beta}
+:=(G\mathcal R_{\beta\gamma})_{\delta\alpha}
+=b_{\delta\gamma}b_{\alpha\beta}-b_{\delta\beta}b_{\alpha\gamma},
+\qquad
+R_{1212}=b_{11}b_{22}-b_{12}^2 .
+$$
+
+<span style="color:#1565c0">〔补证，左下块〕直接取分块等式的最后一行前两列，得 $\partial_\gamma q_\beta^T+q_\gamma^T C_\beta=\partial_\beta q_\gamma^T+q_\beta^T C_\gamma$。按列展开即 Codazzi 方程，利用 $\Gamma^\eta_{\beta\gamma}=\Gamma^\eta_{\gamma\beta}$ 还可写成协变导数的对称性。</span>
+
+$$
+\color{#1565c0}
+\partial_\gamma b_{\alpha\beta}-\partial_\beta b_{\alpha\gamma}
+=b_{\eta\beta}\Gamma^\eta_{\alpha\gamma}
+ -b_{\eta\gamma}\Gamma^\eta_{\alpha\beta},
+\qquad
+\nabla_\gamma b_{\alpha\beta}=\nabla_\beta b_{\alpha\gamma}.
+$$
+
+<span style="color:#1565c0">〔补充〕右下块由 $q_\gamma^TG^{-1}q_\beta=q_\beta^TG^{-1}q_\gamma$ 自动成立。用 $\partial_\gamma G=C_\gamma^TG+GC_\gamma$ 对 $P_\beta=G^{-1}q_\beta$ 求导，右上块化回左下块的等式。至此已检查各块。</span>
+
+<a id="dg-b06"></a>
+
+### 为什么相容条件足够　两次常微分方程与一次检验
+
+**原页 30 左中、37 右中下 → 38 左缘“步初值”及右栏**
+
+先回忆线性系统 $dx_i/dt=\sum_{j=1}^n a_{ij}(t)x_j$ 的存在唯一性。第 30 页将“系数”与“解存在”用双箭头相连。第 37 页在一块曲面片上画了 $s,t$ 两族曲线，给定一个初值 $Y(t_0,s_0)=P_0$，求 $Y(t,s)\in\mathbb R^m$ 满足
+
+$$
+Y_t=A(t,s)Y,\qquad Y_s=B(t,s)Y.
+$$
+
+<span style="color:#1565c0">〔条件〕线性常微分方程的系数在区间上连续即可保证给定初值的解在该区间存在唯一。以下取足够小的矩形，$A,B$ 光滑。这里未知量为列向量，系数左乘，上一节的标架方程转置后正属此型。</span>
+
+![先沿底边求解，再沿六条竖线用底边的值作初值](figures/b-transport.svg)
+
+[原笔网格与初值，第 37 页右栏](../../work/notes-86e9d9c07ea94a6f/notes/DG/project/pages/p0037.png) · [原笔六向上箭头及验证步骤，第 38 页右栏](../../work/notes-86e9d9c07ea94a6f/notes/DG/project/pages/p0038.png)
+
+1. 固定 $s=s_0$，解 $dY/dt=A(t,s_0)Y$，得到一行 $Y(t,s_0)$。原页 37 右下“用处是下”接 38 左缘“步初值”。
+2. 对每个固定的 $t$，用 $Y(t,s_0)$ 作初值，解 $Y_s=B(t,s)Y$，得到矩形内的 $Y(t,s)$。
+3. 验证两条方程。第二步已经保证 $Y_s=BY$ 处处成立。
+4. $Y_t=AY$ 目前只在 $s=s_0$ 已知。取 $F(t,s)=Y_t-A(t,s)Y$，则 $F(t,s_0)=Y_t(t,s_0)-A(t,s_0)Y(t,s_0)=0$。
+5. 用相容条件 $A_s-B_t+AB-BA=0$ 得 $F_s=BF$。
+6. 该齐次方程有零解，按唯一性 $F$ 处处为零。原页强调“因为只给了一个初值，只能从 $s_0$ 开始！”
+
+<span style="color:#1565c0">〔补算〕$F_s=B_tY+BY_t-A_sY-ABY=BF+(B_t+BA-A_s-AB)Y$。这也核回第 38 页复述第 5 步时写成 $E_s=QS,\ E_s(t,s_0)=0$ 的两处记号。初值给的是误差本身为零。相容条件是使任意初值都可解的条件，单个零解不能反推矩阵恒等式。</span>
+
+<span style="color:#1565c0">〔补证，回到曲面唯一性定理〕给定光滑正定 $G$ 和对称 $B$，满足以上 Gauss、Codazzi 方程。在基点选 $F_0$ 使 $F_0^TF_0=\operatorname{diag}(G_0,1)$。按上述方法唯一解出标架。$F^TF$ 和 $\operatorname{diag}(G,1)$ 均满足 $\partial_\beta H=A_\beta^TH+HA_\beta$ 且初值相同，因此标架保持指定内积。因 $b,\Gamma$ 的下标对称，$\partial_2r_1=\partial_1r_2$，再积分 $dr=r_1du^1+r_2du^2$ 得局部浸入。改变基点位置给平移，改变初标架给正交变换，故曲面局部唯一到刚体运动。</span>
