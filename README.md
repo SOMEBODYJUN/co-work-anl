@@ -2,7 +2,7 @@
 
 为本人游玩制作可长期扩展的专属世界。用户已选择 **Minecraft Java 1.21.1 + NeoForge 21.1.269**，优先整合成熟玩法、建筑、家具和宠物，再补专属内容。
 
-当前先初始化可恢复的开发资源，最终菠萝模型、家庭建筑和大世界设计尚未开工。[接续记录](minecraft/HANDOFF.md)说明实际状态；[真实环境评估](experiments/cloud-game-route/ASSESSMENT.md)保留此前客户端、家具、模型和存档证据。
+**工作站初始化已完成并通过冷恢复验收。** 最终菠萝模型、家庭建筑和大世界设计尚未开工。[接续记录](minecraft/HANDOFF.md)说明实际状态；[初始化验收](minecraft/ACCEPTANCE.md)记录新检出和独立系统测试，[此前环境评估](experiments/cloud-game-route/ASSESSMENT.md)保留原始技术验证。
 
 ## 云端接续入口
 
@@ -20,7 +20,7 @@ Git 保存源码、配置、版本锁与接续记录；[环境 Release](https://
 
 下次不再重新研究安装方案或编译 Xvfb。Minecraft 官方非音频素材及 Maven 依赖缺失时按固定版本自动取得，本地已有缓存复用。单纯 git pull 不传输数百 MB 附件，bootstrap 自动恢复配套资源。
 
-环境包面向 Linux x86_64 / Debian 13 同级 / glibc ≥ 2.41，主机须提供 Mesa、X11、XKB 等基础库。doctor 检查实际运行。完整冷恢复验收进展见接续记录。不要求用户在 Windows 安装这套云端开发工具；最终用户交付为游戏整合包。
+环境包面向 Linux x86_64 / Debian 13 同级 / glibc ≥ 2.41，主机须提供 Python3.12+、Pillow、Mesa、X11、XKB 等基础库，doctor 检查实际运行。已在当前 Work、新 GitHub 检出和全新 Debian 容器验收。基础系统配方和镜像 digest 也已锁定，不要求用户在 Windows 安装这些云端开发工具；最终用户交付为游戏整合包。
 
 | 事项 | 入口 |
 | --- | --- |
@@ -28,6 +28,7 @@ Git 保存源码、配置、版本锁与接续记录；[环境 Release](https://
 | 环境与资源锁 | minecraft/locks/ |
 | 工具、缓存与开发世界 | .state/minecraft-workstation/，不进 Git |
 | 启动真实客户端 | python workstation.py play |
+| 远程截图、键鼠操作 | python workstation.py ui '<JSON>'，见开发说明 |
 | 自动世界回归 | python workstation.py smoke --world |
 | 关闭游戏后备份 | python workstation.py backup "Pineapple Cloud Probe" |
 | 恢复到新名字 | python workstation.py restore-world <备份.zip> "恢复测试" |

@@ -70,6 +70,8 @@ if not release:
         'No Minecraft base game, game asset cache, account, token, local certificate store, proxy settings or personal saves are included. '
         'Use workstation.py on branch work/ai-workstation; its lock file verifies the bundle before restoring. '
         'This is a development environment, not the finished game world.'})
+if not release['draft'] and release['tag_name'] != LOCK['releaseTag']:
+    raise RuntimeError('An existing published release cannot be retagged')
 write_json(receipt_path, {'releaseId': release['id'], 'url': release['html_url'], 'draft': release['draft']})
 manifest = json.loads((a.directory / 'environment-assets.json').read_text())
 assets = {x['name']: x for x in api(base + '/releases/' + str(release['id']) + '/assets?per_page=100')}
@@ -88,9 +90,10 @@ for entry in manifest['assets']:
         raise RuntimeError('Remote asset checksum differs; do not overwrite this release asset')
     receipts.append({'id': asset['id'], 'name': asset['name'], 'bytes': asset['size'],
                      'sha256': entry['sha256'], 'url': asset['browser_download_url']})
-release = api(base + '/releases/' + str(release['id']), 'PATCH',
-              {'tag_name': LOCK['releaseTag'], 'target_commitish': a.target,
-               'draft': release['draft'] and not a.publish, 'make_latest': 'false'})
+changes = {'tag_name': LOCK['releaseTag'], 'draft': release['draft'] and not a.publish, 'make_latest': 'false'}
+if release['draft']:
+    changes['target_commitish'] = a.target
+release = api(base + '/releases/' + str(release['id']), 'PATCH', changes)
 write_json(a.directory / 'release-receipt.json', {'releaseId': release['id'], 'url': release['html_url'],
-           'draft': release['draft'], 'target': a.target, 'assets': receipts})
+           'draft': release['draft'], 'target': release.get('target_commitish', a.target), 'assets': receipts})
 print('Environment release:', 'draft' if release['draft'] else 'published', release['html_url'])

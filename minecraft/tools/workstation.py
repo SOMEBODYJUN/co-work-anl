@@ -40,9 +40,14 @@ def digest(path, algorithm='sha256'):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_name(path.name + '.tmp')
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
-    temp.replace(path)
+    fd, name = tempfile.mkstemp(prefix=path.name + '-', suffix='.tmp', dir=path.parent)
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, 'w') as f:
+            f.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def ca_bundle():
@@ -507,6 +512,8 @@ def main():
     sub.add_parser('resources')
     sub.add_parser('demo')
     sub.add_parser('play')
+    ui = sub.add_parser('ui', help='send native input or capture to the active cloud client')
+    ui.add_argument('json', help='JSON request, for example {"action":"capture","name":"live.png"}')
     smoke = sub.add_parser('smoke'); smoke.add_argument('--world', action='store_true')
     smoke.add_argument('--lock-dependencies', action='store_true')
     backup = sub.add_parser('backup'); backup.add_argument('world')
@@ -531,6 +538,12 @@ def main():
         ws.backup(args.world)
     elif args.command == 'restore-world':
         ws.restore_world(args.archive, args.world)
+    elif args.command == 'ui':
+        from client_session import send_command
+        result = send_command(ws, json.loads(args.json), timeout=30)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result.get('ok'):
+            raise SystemExit(1)
     else:
         ws.game_resources()
         ws.configure_machine()
@@ -540,8 +553,8 @@ def main():
                 from client_probe import run_probe
                 run_probe(ws, env, args.world, args.lock_dependencies)
             else:
-                print('Display:', env.get('DISPLAY'), flush=True)
-                raise SystemExit(subprocess.call(ws.gradle_args(['runClient']), env=env))
+                from client_session import run_interactive
+                raise SystemExit(run_interactive(ws, env))
 
 
 if __name__ == '__main__':
