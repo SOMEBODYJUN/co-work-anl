@@ -4,6 +4,8 @@
 
 ## 白藤站三份材料
 
+新环境若缺 Python 制作库，可在当前检出的私有目录建立局部环境：`python -m venv .state/authoring-venv`，用其 `bin/python -m pip install -r minecraft/tools/requirements-authoring.txt` 安装本轮实际使用的固定版本，再用同一解释器运行下面的读取与生成命令。该清单也覆盖 Pillow 材质、PDF、原创效果配方的 NumPy/SciPy；OGG 编码另需宿主实际可用的 FFmpeg，先核对配方与版本。锁版 Minecraft 工具仍按工作站恢复，不能将当前机器已有库当作另一台机器已配置的证据。普通TXT/EPUB操作不要求安装全部制作库。
+
 原创新写的短篇与虚构图册，供没有私有书籍的检出复测。用单独的试验检出，避免污染当前生产登记。仓库根执行下列两步；首次生成使用 reportlab 4.4.10 和 PyMuPDF 1.26.6。仅生成在当前试验副本的 .state 下，不改现有书，不提交生成文件。后续各命令沿用同一工作者与 `--local`，参见[运行说明](../OPERATING.md)。
 
 ```bash

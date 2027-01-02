@@ -1,0 +1,20 @@
+{
+  "baseline": "7074bb8 plus integrated reed candidates",
+  "failure": {
+    "operation": "main checkout build while another namespace owned active client",
+    "result": "Gradle journal cache lock timeout after 78 seconds",
+    "source_compile": "not reached"
+  },
+  "repair": {
+    "mechanism": "shared nonblocking control/play.lock around bootstrap, resources, build, smoke and client; nested launcher/client scope allowed",
+    "live_retest": "with same earlier client still holding lock, build rejected before Gradle in about one second",
+    "regression": "different process build blocked, no machine setup started; nested use succeeds; exception releases for another Workstation instance"
+  },
+  "suite": {
+    "command": "python -B -m unittest discover -s minecraft/tests -v",
+    "tests": 66,
+    "seconds": 107.342,
+    "result": "passed",
+    "scope": "code at c4a9523, before subsequent guide/audio repairs; not game-quality acceptance"
+  }
+}
