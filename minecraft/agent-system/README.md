@@ -2,7 +2,7 @@
 
 当前任务是**设计能长期承担 Minecraft 模组与整合包研发的完整 Agent 系统**。古墓是未来领域实例，当前不执行内容创作。用户上传的云端游戏开发导出是上下文之一，最新纠正优先。旧 `studio-v1` 是队列与资料读取原型，其结果回放和单元测试没有证明完整 Agent 的生产可用性。
 
-系统设计正在经历需求重建、旧原型故障反证、模块合同、交叉评审和修订。完成状态以本目录的证据和评审记录为准。不会以增加文件、角色或测试数量作为成熟度证明。
+本轮已完成需求重建、旧原型故障反证、模块合同、交叉评审和修订，状态为 **reviewed_for_implementation**。新协调器与强制执行通道尚未实现，商用运行尚未验收。完成状态以本目录的证据和评审记录为准。不会以增加文件、角色或测试数量作为成熟度证明。
 
 | 工作 | 入口 |
 | --- | --- |
@@ -38,3 +38,15 @@ flowchart TD
 ```
 
 目标、计划、模型运行、工具副作用、产物接受与最终满足各自留账。恢复从最后已确认结果继续，出现未知副作用先对账，不能把重新调用模型当恢复本身。
+
+## 当前断点
+
+下一步按 [实施计划](design/IMPLEMENTATION.json) 的ENG-01/02建立目标/控制与状态工件基础，再接真实模型、上下文与工具往返。本轮三份可复跑校验均已执行：
+
+```bash
+python -B minecraft/agent-system/probes/legacy_faults.py --check
+python -B minecraft/agent-system/probes/history_projection.py --check
+python -B minecraft/agent-system/probes/check_design.py
+```
+
+前两者验证旧局限与Git历史行为；第三者只核设计追溯和无环依赖。它们都不是新运行器验收。

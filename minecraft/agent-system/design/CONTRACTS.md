@@ -40,10 +40,13 @@ json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow
 | Task | 父任务引用、`criterion_ids`、目的、依赖、输入、允许输出、能力、资源上限、进度指纹、重试策略、失败处理 | 依赖和替代链无环。父任务汇总子结果，不能占用唯一槽等待下级 |
 | Attempt | 实际执行者、认领时间与到期、代次和序号、上下文、执行权限模式、派发链头、待消费派发、工具调用、观察、用量、失败类别、结果引用 | 每项任务最多一个有效写租约。工作进程无权写权威库、主树或发布凭据 |
 | Decision | 键、来源身份、适用范围、候选、选择、理由、代价、反证、输入引用、受影响项、`supersedes`、状态 | 同一范围同一键只允许一个当前决定。模型建议默认候选，授权内可由负责人选定，用户决定不能被代理降级 |
-| Artifact | 内容摘要、长度、格式、产生尝试、来源与许可、敏感度、存储代号、复现配方、目标版本 | 摘要一致且工件可取才可引用。目录以规范排序的相对路径、类型、模式与字节摘要组成清单 |
-| Verification | 对象、环境、方法、判据、执行者、期望和观察、证据引用及状态 | 独立于模型结论，历史不可重写。关键读集失效后不能计入当前覆盖 |
+| SourceWindow | `source_id, edition_id, locator, digest, access_ref`，读集绑定 `access_version`、解析器版本和 `policy_digest` | 每个窗口逐项核验具体来源授权。相同字节不能互认取得依据、预订或已读覆盖 |
+| Artifact | 内容摘要、长度、格式、产生尝试、来源与许可、`lineage`、`policy_digest`、敏感度、存储代号、复现配方、目标版本 | 逐项绑定实际使用的 `access_ref` 与版本，摘要一致且工件可取并获准用途才可引用。目录以规范排序的相对路径、类型、模式与字节摘要组成清单 |
+| Verification | 对象、环境、方法、判据、执行者、期望和观察、证据引用、`lineage`、`policy_digest` 及状态 | 独立于模型结论，历史不可重写。关键读集失效后不能计入当前覆盖 |
 | Receipt | 类型、输入和输出摘要、实际执行身份与方式、关联观察、验证、效果、消耗和事件序号 | 模型回执、工具回执、人工判断、回放和任务完成收据分型，不能互相替代 |
 | Effect、Budget、Event | 逻辑操作、授权时点、状态、对账线索，预留与实际消耗，按项目递增的变更日志 | 与对应的状态变更同事务写入。所有未决效果和预留跨会话保留 |
+
+**来源授权与复用。** 按[上下文政策第 4 节](CONTEXT-POLICY.md)保存 `lineage`，每条实际来源边绑定窗口、`access_ref`、`access_version` 和适用策略版本摘要 `policy_digest`，同时记录批注、观察、上游派生物与相关收据。工件、观察和验证分别保留自身的来源链。混合结果继承全部实际输入限制的交集，链条不全或用途不相容时不得复用。存储层可按字节摘要去重，授权、覆盖、派生物与证据不能因共用存储对象而合并。A 被撤权后，依赖 A 的私注和混合结果不能凭同字节的 B 重获权限。仅由 B 独立取得及处理的结果按 B 自身授权核验。
 
 `scope` 是项目允许的工作方向、资源和动作集合，按上级授权取交集。支持多种项目插件。旧领域卡可作为版本化资料或候选，不把其原任务优先级和未完成清单搬进当前目标。
 
@@ -83,18 +86,18 @@ json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow
 | `Dispatch` 协调器 → 模型 | `dispatch_id, turn_index, turn_digest, payload_visibility, inheritance_visibility, compaction_visibility`、上下文引用、任务、可用操作及参数模式、输出模式、失败反例、前次观察、允许用量、截止时间 | 实际发送并收到宿主或服务的确认才记已接收。仅导出文件记 `pending` |
 | `ModelTurn` 模型 → 协调器 | `dispatch_id, turn_index, turn_digest, mode, observation_refs, action, payload, finish_reason, usage_ref` | 一次只接受一个完整动作。`action` 为 `tool / propose / blocked / request_context`。截断、混入命令、不合模式均不执行 |
 | `ToolRequest` 协调器 → 执行端 | `dispatch_id, call_id, executor_id, request_digest, operation, adapter_version, args, input_digests, output_scope, isolation, timeout_ms, resource_caps, effect_id` | 协调器生成请求。只接受注册的强类型操作。无外部效果的只读请求可省 `effect_id`，仍留工具记录 |
-| `Observation` 执行端 → 协调器 | `dispatch_id, call_id, request_digest, actual_executor, started_at, ended_at, outcome, exit_code, artifact_refs, observation_digest, read_set_delta, usage, effect_ref, error` | 区分工具成功、业务结果和无法确定。实际观察只由执行端登记，模型只能引用。异常也回传可复核信号 |
+| `Observation` 执行端 → 协调器 | `dispatch_id, call_id, request_digest, actual_executor, started_at, ended_at, outcome, exit_code, artifact_refs, observation_digest, lineage, policy_digest, read_set_delta, usage, effect_ref, error` | 区分工具成功、业务结果和无法确定。实际观察只由执行端登记，模型只能引用。异常也回传可复核信号 |
 | `Proposal` 模型 → 协调器 | `criterion_ids, delta, artifact_refs, observation_refs, decision_proposals, new_gaps, self_check, unresolved, next_action` | 对齐任务要求、可查候选和引用，禁止自造已通过收据。缺口只是建议，须去重并受配额控制 |
 | `Blocker` 模型或工具 → 协调器 | `code, evidence_refs, affected, retry_precondition, alternative` | 说明被卡项与恢复条件。若存在授权内替代方法或独立任务则继续 |
 
-每次资料取用、组包后真正发模型、工具调用、合并和外发前，再验 `owner_epoch`、`instruction_epoch`、当前主体可见性、租约或协调器封存权、版本与资源。授权必须覆盖执行端实际可访问的数据。共享主清单不能成为向低权限服务广播原件的借口。需要完整上下文而没有合格执行端时，换用有权限的宿主或明确阻塞。取回材料要核对版本和窗口摘要。`request_context` 只申请材料，不能自行改变任务边界。
+每次资料取用、组包后真正发模型、工具调用、合并和外发前，再验 `owner_epoch`、`instruction_epoch`、当前主体可见性、租约或协调器封存权、版本与资源。授权必须覆盖执行端实际可访问的数据。共享主清单不能成为向低权限服务广播原件的借口。需要完整上下文而没有合格执行端时，换用有权限的宿主或明确阻塞。读取、发送给模型、保留派生物、复用、恢复和公开发布分别核准。按 `lineage` 对每项 `access_ref` 核对当前主体、目的、动作、接收端、有效期、`access_version` 与 `policy_digest`，同时核对原件版本和窗口摘要。缓存命中也要复查，禁止因撤权而自动改绑另一来源。`request_context` 只申请材料，不能自行改变任务边界。
 
 **一次派发只消费一次。** `request_id` 解决传输重投，不能代表新模型轮次。以下动作在每个尝试内串行，其他尝试可并发。
 
 1. 协调器确认没有尚待消费的派发和未决工具，短事务比较当前轮次链头、预留资源、生成唯一 `dispatch_id`、登记 `turn_index` 和 `turn_digest`，将此派发置为唯一 `outstanding`。数据库分别约束派发 ID、尝试内轮次以及每个尝试至多一个待消费项。传输重试继续引用同一条，未知受理状态先查证。
 2. `ModelTurn` 必须由绑定执行端返回，匹配项目、尝试、执行代次、序号、模型派发和当前摘要头。事务内按 `outstanding → consumed` 条件更新，同时记录回应摘要及唯一下一动作。`tool` 和 `request_context` 同事务创建唯一 `call_id` 和待处理请求，`propose` 冻结候选，`blocked` 登记障碍。只有事务成功才允许执行已登记的请求。半包不消费动作，失联或无效终答关闭该轮并处理实际费用。
 3. 无论换不换 `request_id`，已消费派发的同内容重投只能在权限允许时读原结果，异内容、旧轮次或分叉头拒绝。不能新增工具请求、费用预留或子任务。执行器从待处理请求中条件领取，崩溃后按效果协议核对，不能靠重发模型回复重建待办。
-4. `Observation` 必须匹配该 `dispatch_id + call_id`、请求摘要、尝试及已认证执行端。`request_digest` 取协调器签发的完整工具请求及身份绑定的规范摘要，不含其自身和凭据。工具或取材服务实际读取的对象、版本、范围及查询目录在观察落账时立即并入尝试读集，不能等模型自报或下一轮再记。重复相同结果不重复入账，冲突结果隔离。错配、跨尝试、过期或已撤权的观察不能参与下一轮，只核对真实已发效果。读集超授权、版本改变或读集无法完整确定时不放行。有效观察落账后才能续派或验收。
+4. `Observation` 必须匹配该 `dispatch_id + call_id`、请求摘要、尝试及已认证执行端。`request_digest` 取协调器签发的完整工具请求及身份绑定的规范摘要，不含其自身和凭据。工具或取材服务实际读取的对象、版本、范围、`access_ref` 及其授权版本、策略版本与查询目录在观察落账时立即并入尝试读集，不能等模型自报或下一轮再记。重复相同结果不重复入账，冲突结果隔离。错配、跨尝试、过期或已撤权的观察不能参与下一轮，只核对真实已发效果。读集超授权、版本改变或读集无法完整确定时不放行。有效观察落账后才能续派或验收。
 
 **多轮输入。** 派发包 `context_id` 在一次尝试内固定。每轮实际发送前登记 `turn_digest`，取以下六字段对象的规范摘要。`context_id` 为原始绑定，`turn_index` 从 1 递增，首轮 `previous_turn_digest` 为空值，后续引用上轮。`observation_refs` 按真实观察顺序，`read_set_delta` 按稳定键排序，只含本轮新增已实际取用的版本。`dispatch_digest` 仅绑定适配器可见范围内的应用层载荷。摘要对象包含 `dispatch_id`、可见文字、按序媒体摘要、工具和输出模式、引用版本、`payload_visibility`、`inheritance_visibility` 与 `compaction_visibility`。摘要计算排除传输凭据及两个派发摘要字段 `dispatch_digest, turn_digest`，避免循环引用。
 
@@ -109,7 +112,7 @@ json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow
 
 每个工具注册 `operation, version, input_schema, required_caps, effect_class, allowed_roots, network_policy, timeout_ms, output_schema, verify, reconcile`。将参数映射到固定入口和参数向量，禁止把返回文本拼成 shell。隔离工作区限定读写根、可见凭据、网络和资源。项目构建脚本及第三方模组有执行能力，不能与发布密钥同环境。没有真正隔离时限制到适合共享环境的可信动作。未申明网络、子进程、输出路径或额外产物都作为越权处理。
 
-验证记录至少含 `verification_id, criterion_id, check_id, criterion_digest, suite_digest, verifier_kind, method, verifier_identity, execution_profile, subject_digest, environment_digest, read_set, failure_head, expected, observed, evidence_refs, status, checked_at` 和公共绑定。`verifier_kind` 为 `structural / semantic / compile / client_observation / interaction / recovery / performance / distribution`。`status` 为 `passed / failed / blocked / inconclusive`。语义处置另存 `accept / revise / duplicate / blocked / reject`，重复项只能按复用条件重新取证。`method` 区分 `source_review / protocol_walkthrough / executable_probe / live_host_trial / replay / live_service_trial / live_client_trial / clean_install_trial`。内容核对和协议推演不能证明运行能力。回放不能证明真实调用。方法、主体、证据、环境和独立性必须匹配具体检查，不能仅比较某个枚举的名称。
+验证记录至少含 `verification_id, criterion_id, check_id, criterion_digest, suite_digest, verifier_kind, method, verifier_identity, execution_profile, subject_digest, environment_digest, lineage, policy_digest, read_set, failure_head, expected, observed, evidence_refs, status, checked_at` 和公共绑定。`verifier_kind` 为 `structural / semantic / compile / client_observation / interaction / recovery / performance / distribution`。`status` 为 `passed / failed / blocked / inconclusive`。语义处置另存 `accept / revise / duplicate / blocked / reject`，重复项只能按复用条件重新取证。`method` 区分 `source_review / protocol_walkthrough / executable_probe / live_host_trial / replay / live_service_trial / live_client_trial / clean_install_trial`。内容核对和协议推演不能证明运行能力。回放不能证明真实调用。方法、主体、证据、环境和独立性必须匹配具体检查，不能仅比较某个枚举的名称。
 
 | 目标对象 | 最小绑定内容 | 应拒绝的假通过 |
 |---|---|---|
@@ -121,7 +124,7 @@ json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow
 
 **每项检查各有证据。** `criterion_digest` 覆盖完整条件定义、各检查的谓词、方法及环境限制。`suite_digest` 锁定该检查实际使用的试验、输入、判定程序和预期版本。留出预期由独立验证侧保存，仅授权验证者能取，无法隔离时标记非盲。检查 ID、两份摘要、候选或环境不符的记录不能填补缺项。同一条件两项检查即使类型相同也须分别有证据。
 
-`read_set` 由验证器记录自身实际读取的工具版本、配置、原料、查询目录、验证依赖和人工作证所用依据，不能复制作者清单代替。`failure_head` 是对应检查和目标当前失败记录链头，含未关闭的反例集合摘要，空集也登记。新增失败或撤销一项反例会推进链头；通过结果必须明确回答本次覆盖的全部开放反例。关闭反例要作为已验证的预期变更写回并绑定新头，不能只改一列状态。
+`read_set` 由验证器记录自身实际读取的工具版本、配置、原料、查询目录、验证依赖、每个来源的 `access_ref` 与 `access_version`、策略版本和人工作证所用依据，不能复制作者清单代替。`failure_head` 是对应检查和目标当前失败记录链头，含未关闭的反例集合摘要，空集也登记。新增失败或撤销一项反例会推进链头；通过结果必须明确回答本次覆盖的全部开放反例。关闭反例要作为已验证的预期变更写回并绑定新头，不能只改一列状态。
 
 **验收计算。** 对指定版本、候选摘要、环境和每个必要检查，选取有效的验证记录。最新失败必须有针对同一反例的修复复测，互相矛盾的有效结果先标 `inconclusive` 并定位。缺项保持未覆盖，`blocked` 和 `inconclusive` 均不计通过。普通读取允许以明确的已读观察、无新增原因及断点完成。要求产物的任务必须取到该产物。所有必要条件都通过、禁止项未触发、阻塞缺陷关闭、必需交付已核实且无相关未知效果，目标才可满足。在[质量合同](QUALITY.md)规定的范围应用独立复核与重复试验。
 
