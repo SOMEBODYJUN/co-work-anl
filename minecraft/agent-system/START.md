@@ -29,8 +29,8 @@ agent_run start
 
 ## 获得上下文并行动
 
-1. 对照本次任务、[项目范围](PROGRAM.md)、[要求来历](REQUIREMENT-MAP.md)、[验收](ACCEPTANCE.md)、[工作方法](methods/README.md)与 `start` 的 `focus` 和版本。先处理当前纠正。遇到明确改向先更新目标，再重审在途工作。确认是否在正式独立验收中；验收时选题与组织由新执行者决定，不能接受研发者私下给出的答案。
-2. 先看 `agent_run start --status ready` 和 `agent_run context 工作号`。读实际前置产物、失败记录和未解问题，核对冻结项与工程状态。`agent_run search '意图或对象' --repo` 能找现行成果和旧设计的出处。相近概念要换词并看正文。关联不全就查上游、下游或 `agent_run impact 工作号`。
+1. 对照本次任务、[项目范围](PROGRAM.md)、[要求来历](REQUIREMENT-MAP.md)、[验收](ACCEPTANCE.md)、[工作方法](methods/README.md)与 `start` 的 `focus` 和版本。先处理当前纠正。遇到明确改向先更新目标，再重审在途工作。确认是否在正式独立验收中。验收时选题与组织由新执行者决定，不能接受研发者私下给出的答案。
+2. 先看 `agent_run start --status ready` 和 `agent_run context 工作号`。读实际前置产物、失败记录和未解问题，核对冻结项与工程状态。`agent_run search '意图或对象' --repo` 能找现行成果和旧设计的出处。相近概念要换词并看正文。关联不全就查上游、下游或 `agent_run impact 工作号`。换目标后可用 `search --history` 和 [adopt](OPERATING.md#换目标后复用旧知识) 逐条检验旧知识是否仍适用。
 3. 有合适工作就 `agent_run claim 工作号`。没有就直接从材料、旧设计、试玩中的矛盾或体验目标提出新问题，用 `add` 建单并认领。**不要等待用户派单。** 同题多种研究可以并行，说明各自可观察的区别。允许按授权派生子代理，让他们拿到共同目标、上下文目录、可见材料、前置结果及自己的工作号，按实际能力分批执行。不要假定有人在后台工作。
 4. 阅读和制作都在领取后开始。`claim` 返回 `draft` 和应读的 `method`。在这个私有目录里写自己的正文和拟交付文件。读书用 `read → observe`，可跨章 `extend`。工程用 `stage` 生成单独工作树，交回指定源码和资源，独立核验后由整合者 `integrate`。不要让迟到的旧稿覆盖主检出。完整命令见[运行手册](OPERATING.md)。
 5. 过程中 `checkpoint` 保存发现、取舍、实际失败和未完稿。暂离用 `release` 交棒，受阻用 `fail` 交代原因和解阻条件。提交时说明发现、做过的验证及仍缺什么。再处理实际暴露的问题，或从已形成的设计创造下一项工作。队列空了也要独立检查整体体验。

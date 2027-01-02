@@ -49,7 +49,7 @@ def file_digest(path):
 def input_digest(name):
     path = inside(Path("."), name)
     require(str(path).startswith("minecraft/") and not path.is_relative_to(DATA),
-            "项目参考须位于 minecraft/；工作成果用 --depends 引用")
+            "项目参考须位于 minecraft/。工作成果用 --depends 引用")
     actual = file_digest(path)
     require(actual, "缺少参考文件 " + name)
     return actual

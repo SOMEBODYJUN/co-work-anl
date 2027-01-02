@@ -28,4 +28,4 @@
 
 当前执行入口是 minecraft/agent-system/PROGRAM.md；设计候选在 minecraft/agent-system/design/ 下，须看实际实验而非按以前审查状态冻结。并行研究仓库、游戏、资料、既有设计、MC生产和Agent工作方法；研发期间可直接做真实游戏实验，正式验收阶段由新的独立Agent执行。真实模型/工具、上下文、质量、正常故障恢复、工程和实机各留对应证据。
 
-旧 minecraft/design/studio-v1/ 及其 pilot/checkpoint.json 是历史原型，不自动恢复其游戏派工；research-expansion、古墓草稿和所有既有源码/冻结模型保留，供第一轮实际研究使用。历史工作台42项测试不证明Agent能独立制作游戏；新运行器尚待实现和验证。当前会话附件依实际可读情况确认，不能把历史提到的三本原件当作现在可访问；全文/提取页/凭据不提交Git。需要原件的研究缺失时只阻塞相应部分，其余仓库、设计和实机工作继续。
+旧 minecraft/design/studio-v1/ 及其 pilot/checkpoint.json 是历史原型，不自动恢复其游戏派工；research-expansion、古墓草稿和所有既有源码/冻结模型保留供研究。新宿主工作入口 agent_work.py 已实现，协作与资料试验见 runtime/CHECKS.md；实际整体通过与否读 ACCEPTANCE.md。历史42测试不证明Agent能独立制作游戏。当前会话附件依实际可读情况确认，不能把历史提到的三本原件当作现在可访问；全文/提取页/凭据不提交Git。缺原件只阻塞相应工作。

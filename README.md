@@ -4,7 +4,7 @@
 
 **当前工作：三层联动的 Agent 游戏制作研发。** 同时研究研发方法、多 Chat / 多 Work 生产体系、真实游戏设计与制作；用真实工作和独立新 Agent 的完整内容簇试玩反过来验证、改进工作方法。“商用水准”在这里指日常稳定和内容质量，不指游戏已决定商业发行。
 
-入口：[当前研发任务与执行次序](minecraft/agent-system/PROGRAM.md) · [Agent 系统候选部件](minecraft/agent-system/README.md) · [当前交接](minecraft/HANDOFF.md)。旧 [studio-v1](minecraft/design/studio-v1/README.md) 是待评估原型，其旧古墓队列不自动续跑；真实游戏制作研究已纳入本轮。菠萝模型、MC源码、存档和已有工作站保留。
+入口：[独立 Chat 正式工作](minecraft/agent-system/START.md) · [要求与决定](minecraft/agent-system/REQUIREMENT-MAP.md) · [实际验收](minecraft/agent-system/ACCEPTANCE.md) · [当前交接](minecraft/HANDOFF.md)。正式协作命令为 `python agent_work.py start`，运行中的 Chat 自主研究和制作。工作站、锁和既有菠萝保留，旧 studio-v1 队列不自动续跑。
 
 ## 云端接续入口
 

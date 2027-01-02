@@ -26,6 +26,23 @@ agent_run add route-deepen deepen '哪个失败情境会迫使玩家重新选择
 
 `research/read/design/combine/deepen` 入库后状态为 `recorded`，表示知识或设计已有可取回正文。`combine` 至少两个不同输入，`deepen` 至少一个。`--depends 工作号` 和 `--input minecraft/…` 可多次传入，前者引用任务版本及结果摘要，后者固定项目参考文件字节。`--tag` 自定义分类，可重复。`search` 按文字搜索正文、观察和任务，`--repo` 也查旧设计、方法与工程文档，`--history` 包含失效项。比较同义概念需自己换词并检查前提、动作和后果。发现缺口直接 `add`，并行工作可共享前置，同步会合的任务应列出真正消耗的输入。
 
+## 换目标后复用旧知识
+
+换研究题目、继续完善某件物品或发现局部问题，通常只需 `add` 或 `revise`，不用更换整个项目目标。用户明确改变全局目标后，`goal` 会保存上一版要求。旧任务不能直接解锁当前生产。要保留前人的成果，先通过 `search --history` 查旧知识、设计和适用范围。逐条核对原报告，保持原任务不动。
+
+```bash
+agent_run search '岸标' --history
+agent_run context old-design
+agent_run adopt old-design reconsider '在新的可见条件下，哪些线索还有效' \
+  --expect "$OLD_HEAD" --accept '核对正例和能推翻它的条件'
+agent_run claim reconsider
+agent_run submit reconsider use.md --verdict use --summary '只复用已核对的局部关系' \
+  --check '具体记录本轮复算、对照和输入' --counterexample '会推翻复用的实际情形与处理' \
+  --next '把可复用部分交给新的设计'
+```
+
+`OLD_HEAD` 取旧单的 `current.head`。领取后从 `historical_only` 查原版依据、定位和旧正文，再在新草稿目录独立写适用性判断。不适用时把 `--verdict` 设为 `exclude`，保留反例并阻止该单解锁后续。采用时新工作可用 `--depends reconsider`，旧依据文件变化会传至新下游。新任务没有承接原件已读量。要重新判读原文需另行取得授权原件。制作、试玩和正式审查不能用采纳操作跳过当版实测。
+
 ## 批量进入资料与续读
 
 接收者核对本次授权原件。书放仓库外或 `.state/production/`。公开登记只含代号、格式、字节摘要、解析器摘要与逐单元段数。两种登记命令选用其一。

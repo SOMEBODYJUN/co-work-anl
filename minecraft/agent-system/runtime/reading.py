@@ -27,7 +27,7 @@ def inspect(path, fmt=None, **kwargs):
     try:
         return reader.inspect_book(source, **kwargs)
     except Exception as exc:
-        raise ValueError("无法解析原件或定位越界。核对格式、段落、图版；PDF 需要 PyMuPDF") from exc
+        raise ValueError("无法解析原件或定位越界。核对格式、段落、图版。PDF 需要 PyMuPDF") from exc
 
 
 def book_path(code):

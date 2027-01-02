@@ -15,6 +15,7 @@ from results import (draft, file_digest, input_digest, integrate, integrity, pac
                      substantive)
 
 FOCUS = DATA / "focus.json"
+OBJECTIVES = DATA / "objectives"
 JOBS = DATA / "jobs"
 METHOD = dict(research="READING", read="READING", design="EXPERIENCE", combine="EXPERIENCE",
               deepen="EXPERIENCE", build="PRODUCTION", play="PLAYTEST", review="PLAYTEST")
@@ -83,6 +84,14 @@ class Board:
             return "stale", "目标已变，按现行要求修订或撤单"
         if not self.focus["active"]:
             return "paused", "目标暂停"
+        if job.get("adopted"):
+            # A historical report is evidence for a new assessment, never
+            # a current dependency or a substitute for running the client.
+            link = job["adopted"]
+            prior = self.jobs.get(link["id"])
+            if (not prior or stamp(prior) != link["head"] or
+                    integrity(prior["result"])):
+                return "stale", "采纳依据已变化或缺件 " + link["id"]
         waiting = []
         for key, version in job["depends"].items():
             dep = self.jobs.get(key)
@@ -132,7 +141,13 @@ class Board:
                       method=str(SYSTEM / "methods" / (METHOD[job["kind"]] + ".md")),
                       prerequisites=[self.visible(self.jobs[k]) | dict(result=self.jobs[k].get("result"))
                                      for k in job["depends"] if k in self.jobs],
-                      downstream=[k for k, j in self.jobs.items() if job["id"] in j["depends"]])
+                      downstream=[k for k, j in self.jobs.items()
+                                  if job["id"] in j["depends"] or j.get("adopted", {}).get("id") == job["id"]])
+        if job.get("adopted"):
+            prior = self.jobs.get(job["adopted"]["id"])
+            if prior and stamp(prior) == job["adopted"]["head"]:
+                result["historical_only"] = {k: prior[k] for k in
+                    ("question", "kind", "result", "observations", "books", "inputs", "depends")}
         if self.status(job)[0] not in ("stale", "cancelled"):
             result["unread"] = gap_list(self.books, job)
         if result["current"]["yours"]:
@@ -205,7 +220,7 @@ class Board:
         changes[JOBS / (job["id"] + ".json")] = encode(job)
         return changes, self.visible(job)
 
-    def plan(self, args, previous=None):
+    def plan(self, args, previous=None, adopted=None):
         require(self.focus["active"], "目标已暂停")
         name = identifier(args.id)
         require(previous or name not in self.jobs, "工作号已存在。先 context 核对")
@@ -224,6 +239,8 @@ class Board:
                    kind=args.kind, question=question, tags=[public(t) for t in args.tag],
                    accept=substantive(args.accept), depends=depends, inputs=inputs, books={},
                    lens=identifier(args.lens), windows=[], observations=[], state="ready", history=[])
+        if adopted:
+            job["adopted"] = adopted
         if previous:
             job["history"] = previous["history"]
             event(job, "revise", self.actor, from_version=previous["version"], prior=stamp(previous),
@@ -232,13 +249,27 @@ class Board:
         event(job, "plan", self.actor, version=job["version"])
         return self.save(job)
 
-    def ancestors(self, key):
+    def adopt(self, args):
+        prior = self.job(args.source)
+        require(stamp(prior) == args.expect, "旧任务已更新，先 context 核对原版本")
+        require(prior["goal"] != self.goal and prior["state"] == "recorded"
+                and prior["kind"] not in REVIEW_REQUIRED, "只能复核旧目标下已入库的知识与设计")
+        require(not integrity(prior["result"]), "原工件缺失或变更，不能采纳")
+        previous = load(OBJECTIVES / (prior["goal"] + ".json"))
+        require(stamp(previous) == prior["goal"], "旧目标记录缺失，先核对旧要求")
+        link = dict(id=prior["id"], version=prior["version"], head=stamp(prior),
+                    goal=prior["goal"], previous_focus=previous, report=prior["result"]["report"])
+        return self.plan(args, adopted=link)
+
+    def ancestors(self, key, historical=False):
         found, pending = set(), [key]
         while pending:
             parent = pending.pop()
             if parent not in found:
                 found.add(parent)
                 pending.extend(self.job(parent)["depends"])
+                if historical and self.job(parent).get("adopted"):
+                    pending.append(self.job(parent)["adopted"]["id"])
         return found
 
     def check_windows(self, job):
@@ -289,9 +320,17 @@ class Board:
         result.update(actor=self.actor, attempt=job["lease"]["attempt"],
                       summary=substantive(args.summary), check=substantive(args.check),
                       next=substantive(args.next))
+        if job.get("adopted"):
+            require(args.verdict and args.counterexample, "采纳需 --verdict 与 --counterexample")
+            old = self.job(job["adopted"]["id"])["result"]
+            require(result["files"][result["report"]] != old["files"][old["report"]],
+                    "不能原样复制旧报告，须交本轮适用性复核")
+            result.update(verdict=args.verdict, counterexample=substantive(args.counterexample))
         check_copy(draft(job), encode(result), text=True)
         self.active(job)
         job["state"] = "proposed" if job["kind"] in REVIEW_REQUIRED else "recorded"
+        if result.get("verdict") == "exclude":
+            job["state"] = "rejected"
         job["result"] = result
         del job["lease"]
         event(job, job["state"], self.actor, report=result["report"], next=result["next"])
@@ -321,7 +360,8 @@ class Board:
             require(args.expect == self.goal, "目标已更新，重新 start 核对")
             focus = dict(revision=self.focus["revision"] + 1, objective=substantive(args.objective),
                          active=not args.pause, reason=substantive(args.reason))
-            return {FOCUS: encode(focus)}, dict(focus=focus, affected=sorted(self.jobs))
+            return {OBJECTIVES / (self.goal + ".json"): encode(self.focus),
+                    FOCUS: encode(focus)}, dict(focus=focus, affected=sorted(self.jobs))
         if action == "register":
             return registration([dict(id=args.id, path=args.path, **({"format": args.format} if args.format else {}))])
         if action == "register-set":
@@ -338,6 +378,8 @@ class Board:
             return self.search(args)
         if action == "add":
             return self.plan(args)
+        if action == "adopt":
+            return self.adopt(args)
         if action == "audit":
             problems = [self.visible(j) for j in self.jobs.values()
                         if self.status(j)[0] in {"broken", "stale", "expired", "failed", "rejected"}]
@@ -346,7 +388,8 @@ class Board:
         if action == "context":
             return {}, self.context(job)
         if action == "impact":
-            return {}, dict(affected=[self.visible(j) for k, j in self.jobs.items() if args.id in self.ancestors(k)])
+            return {}, dict(affected=[self.visible(j) for k, j in self.jobs.items()
+                                      if args.id in self.ancestors(k, historical=True)])
         if hasattr(args, "expect"):
             require(args.expect == stamp(job), "工作已更新，用 context 核对最新 head")
         if action == "revise":
@@ -452,6 +495,14 @@ def parser():
     mode.add_argument("--term")
     mode.add_argument("--text")
     command("coverage", "实读覆盖、空洞及可选段", True, paged=True).add_argument("--lens", default="explore")
+    adopt = command("adopt", "在新目标下核对一份旧知识或设计，不承袭旧验收", expected=True)
+    adopt.add_argument("source")
+    adopt.add_argument("id")
+    adopt.add_argument("question")
+    adopt.add_argument("--accept", required=True)
+    adopt.add_argument("--tag", action="append", default=[])
+    adopt.add_argument("--input", action="append", default=[])
+    adopt.set_defaults(kind="research", depends=[], window=[], lens="explore")
     for action in ("add", "revise"):
         prepare = command(action, "发现问题或按新要求改版", True, action == "revise")
         prepare.add_argument("kind", choices=METHOD)
@@ -482,6 +533,8 @@ def parser():
         command(action, "调整当前工作", True, True).add_argument("--reason", required=True)
     deliver = command("submit", "交回独立正文与指定附件", True)
     files(deliver)
+    deliver.add_argument("--counterexample")
+    deliver.add_argument("--verdict", choices=("use", "exclude"))
     for flag in ("summary", "check", "next"):
         deliver.add_argument("--" + flag, required=True)
     command("inspect", "另一位执行者领取核对材料", True, True)

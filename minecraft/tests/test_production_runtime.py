@@ -389,3 +389,48 @@ done
         self.assertEqual(result["jobs"]["total"], 1)
         self.assertFalse(pending.exists())
         self.assertIsNone(self.invoke(self.a, "start")["recovered"])
+
+    def test_goal_change_historical_adoption_without_recounting_reading(self):
+        book = self.root / "ed.txt"
+        book.write_text(SAMPLE)
+        self.local("register", "past", book)
+        ref = "past@u1:p1-1"
+        self.local("add", "memo", "read", "原始地名查核", "--window", ref, "--accept", "有无异名")
+        old = self.local("claim", "memo")
+        self.local("read", "memo", ref)
+        self.local("observe", "memo", ref, "不同称呼不能直接当作两个地点")
+        (self.a / old["draft"] / "source.md").write_text("玩家应能凭岸标交叉检查地名。")
+        record = self.local("submit", "memo", "source.md", *NOTICE)
+        first = self.local("start")
+        self.local("goal", "改验无图标寻路", "--expect", first["goal"], "--reason", "新体验目标")
+        book.unlink()
+        self.assertEqual(self.local("search", "岸标")["hits"]["total"], 0)
+        self.assertEqual(self.local("search", "岸标", "--history")["hits"]["total"], 1)
+        self.local("adopt", "memo", "current", "新玩法还需要双名吗", "--expect", record["head"],
+                   "--accept", "核对地标存在与缺失两种情形")
+        self.local("add", "next", "deepen", "深化现行方案", "--depends", "current", "--accept", "检验前置")
+        self.local("claim", "next", error="waiting")
+        attempt = self.local("claim", "current", worker="reviewer")
+        self.assertEqual(attempt["historical_only"]["observations"][0]["window"], ref)
+        self.assertEqual(attempt["job"]["adopted"]["previous_focus"], first["focus"])
+        report = self.a / attempt["draft"] / "use.md"
+        old_file = self.a / record["latest"]["report"]
+        shutil.copyfile(old_file, report)
+        self.local("submit", "current", "use.md", *NOTICE, worker="reviewer", error="counterexample")
+        useful = ("--counterexample", "涨水遮住两处岸标就无从判别", "--verdict", "use")
+        self.local("submit", "current", "use.md", *NOTICE, *useful, worker="reviewer", error="原样复制")
+        report.write_text("只在双岸都可回看时复用异名关系。水位上升改比较树冠。")
+        result = self.local("submit", "current", "use.md", *NOTICE, *useful, worker="reviewer")
+        self.assertEqual(result["status"], "recorded")
+        self.assertEqual(self.local("coverage", "past")["observed"], 0)
+        self.assertEqual(self.local("claim", "next")["current"]["status"], "busy")
+        self.assertEqual(len(self.local("impact", "memo")["affected"]), 3)
+        self.local("adopt", "memo", "discard", "完全没有外部地标时能用吗", "--expect", record["head"],
+                   "--accept", "没有交叉验证地标就不复用")
+        discard = self.local("claim", "discard")
+        (self.a / discard["draft"] / "exclude.md").write_text("完全无外部地标，无法验证同名异地。")
+        decision = self.local("submit", "discard", "exclude.md", *NOTICE, "--verdict", "exclude",
+                              "--counterexample", "无可见参照物")
+        self.assertEqual(decision["status"], "rejected")
+        old_file.write_text("已被改动的旧报告")
+        self.assertEqual(self.local("context", "next")["current"]["status"], "stale")

@@ -1,6 +1,6 @@
 # Minecraft 开发与恢复
 
-工作站历史记录显示通过独立冷恢复，菠萝模型已确认冻结。当前按[三层联动研发任务](agent-system/PROGRAM.md)进行 Agent 系统与真实游戏制作研究；旧队列不自动恢复。当前机器需现场 `bootstrap` 后再确认运行能力。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
+独立 Chat 先走[正式工作入口](agent-system/START.md)，用 `agent_work.py` 认领、阅读、设计、制作、交接及复核。菠萝模型冻结，旧队列不自动恢复。工作站历史与本次现场检查分别留证，新机器先 `bootstrap` 后确认能力。实际完成状态见 [验收](agent-system/ACCEPTANCE.md)和 [HANDOFF.md](HANDOFF.md)。
 
 ## 固定工程
 
