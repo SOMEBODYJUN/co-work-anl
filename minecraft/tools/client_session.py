@@ -50,6 +50,10 @@ def _execute(ui, evidence, req):
             for key in modifiers:
                 ui.key(key, held=True)
             try:
+                if modifiers:
+                    # Give the client a movement tick to replicate sneaking
+                    # before the use-item packet, including slow software GL.
+                    time.sleep(0.35)
                 ui.button(button)
             finally:
                 for key in reversed(modifiers):
