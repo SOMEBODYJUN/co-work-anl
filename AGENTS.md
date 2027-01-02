@@ -1,5 +1,9 @@
 # Minecraft Java · 菠萝专属世界工作站
 
+## 当前最高优先级：完整 Agent 系统设计
+
+用户最新纠正：本轮设计的是持续承担 Minecraft 模组/整合包研发的 Agent 系统。export是背景上下文之一，最新原话优先。暂停旧 studio-v1 的古墓内容队列；旧回水簿、1998和31任务不是本轮批准开工范围。先读 minecraft/agent-system/README.md（创建/评审中）、本轮系统需求和运行审计，再做该目标的任务。不得把队列CLI、预制结果回放或42项单元测试称为完整Agent或商用验收。当前还在设计和反证阶段；完成状态以实际证据为准。
+
 当前主线依据用户 2027-01-02 的明确选择：Minecraft Java，纯云端开发，可恢复工作站已完成；当前菠萝模型已被用户确认冻结；主线为中国古墓探索整合包的读创工作台、内容设计与施工管线，犬照料独立完善，家庭小世界退出主线。目标是本人导入整合包直接游玩的丰富专属世界，优先复用成熟 Minecraft 机制、模组、地图与资源。
 
 - 仅在 work/ai-workstation 工作。打开后先读根 README、minecraft/HANDOFF.md、minecraft/README.md 和实际 Git 状态，从真实断点继续。附带 work.py 使用明确分支和仓库外 Token 文件，不用研究分支默认参数。
@@ -18,8 +22,6 @@
 
 旧 Personal Proxy 已发行产品及源码独立保留，原合同 docs/CONTRACT-v3.3.md 不再定义本轮范围。旧桌宠、私人环境和其他产品本轮不运行、不改动；根入口转为 Minecraft，不删除独立成果。
 
-最新主入口是 minecraft/design/studio-v1/README.md，先读 CONTEXT.md、ROLES.md、SPEC.md、pilot/README.md 和任务状态。用户明确改为边读原文、边分类、边设计、边入库；不以前置 Claim/Research/Review 链阻塞创作。三路循环为 A 原件读创、B 组合、C 深化。规则须明确玩家动作、状态、代价、MC落点与验收；岗位、恐怖、机关与交易按游戏体验设计，不反复作现实/虚构区分。Source、可选 Knowledge、Design、Task 共用 studio.py 的可恢复 SQLite/JSON；语义创作和实际派模型由宿主执行，不虚构无人值守服务。
+当前入口是 minecraft/agent-system/README.md，读 design/PRODUCT.md、REQUIREMENTS.json、ARCHITECTURE.md、CONTRACTS.md、CONTEXT-POLICY.md、QUALITY.md、OPERATIONS.md 和 REVIEW.md。先完成系统设计反证与评审；真实模型/工具执行、状态权威、长期上下文、质量、预算、恢复及工程接口分别验收。
 
-本轮上传的三份原件可在授权工作区直接读取，studio_sources.py 按摘要绑定和定位；Git仅保存原创摘要/设计、索引、任务与脱敏快照，全文、导出和提取页放 .state，不上传原件。真实断点先恢复 pilot/checkpoint.json，不用初始空队列覆盖进度。冻结模型仍以 research-expansion/model-freeze.json 为准。旧 research-expansion 和其 validate_design_bundle.py 是历史协议/回归，不作为新卡门槛。
-
-先定可直接使用的内容生产流程与建设前任务树，再另开施工；工作台测试不能称为MC游戏实测。后续声音先定文字规格，再独立生成原创配乐/音效/配音，保持既有依赖非音频获取策略。
+旧 minecraft/design/studio-v1/ 及其 pilot/checkpoint.json 是历史原型，仅作审计对照，本目标不恢复其游戏派工。旧 research-expansion、古墓草稿和所有既有游戏源码/冻结模型保留。历史工作台的42测试不证明完整Agent可商用；新运行器尚待实现和独立验证。上传export和三本原件本轮可按授权读取，全文/提取页/凭据不提交Git。当前不继续书籍转古墓内容。

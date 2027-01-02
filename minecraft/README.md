@@ -1,6 +1,6 @@
 # Minecraft 开发与恢复
 
-工作站初始化已通过独立冷恢复。当前菠萝模型已确认冻结，主线为中国古墓探索整合包的读创工作台、内容规格与施工管线；犬照料独立完善，旧家庭小世界退出主线。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
+工作站初始化已通过独立冷恢复，菠萝模型已确认冻结。当前优先设计和反证[完整Agent系统](agent-system/README.md)，旧游戏内容队列暂停。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
 
 ## 固定工程
 
@@ -64,4 +64,4 @@ GitHub 的 Minecraft 专属 workflow 使用固定 Debian 镜像，从公开发�
 
 菠萝初版的 [实机验收](docs/BOLUO-ACCEPTANCE.md)、[可恢复实验场](fixtures/README.md)与[古墓设计](design/tombs/README.md)均已入库。实验场保留当前测试布局和离线 Dev 身份，不能作为最终用户的账号/世界模板直接发行。
 
-最新设计生产入口是 [studio-v1/README.md](design/studio-v1/README.md)，实际执行、队列和快照见 [pilot/README.md](design/studio-v1/pilot/README.md)。TXT、EPUB、扫描PDF按原格式定位；一段原文可以同批产生原创设计和后续任务。工作台已运行，游戏功能与冻结模型本轮未改。旧 [research-expansion](design/research-expansion/README.md) 保留为参考，不再要求新卡先走Claim审核链。
+当前设计与审计入口为 [agent-system/README.md](agent-system/README.md)。旧 [studio-v1](design/studio-v1/README.md) 和 [research-expansion](design/research-expansion/README.md) 保留对照，本目标不恢复旧试点内容队列。游戏环境、实现、模型和存档未因本轮系统设计改动。

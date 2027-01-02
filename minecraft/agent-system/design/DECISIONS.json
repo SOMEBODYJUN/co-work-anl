@@ -1,0 +1,195 @@
+{
+  "schema": "agent/v1",
+  "scope": "agent_system_design",
+  "decisions": [
+    {
+      "id": "D01",
+      "title": "产品范围",
+      "state": "candidate",
+      "choice": "通用MC研发Agent内核，题材以领域包注入；本轮活动目标只设计系统。",
+      "basis": "当前用户纠正优先于导出与旧任务。",
+      "consequence": "暂停旧古墓队列，1998和回水簿不进入系统默认；保持已冻模型与工程。",
+      "verification": "中性目标不含旧题材；用户收窄范围后禁止内容产出。",
+      "requirement_ids": [
+        "R01",
+        "R02",
+        "R08",
+        "R04"
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "运行模式",
+      "state": "candidate",
+      "choice": "当前采用Work真实宿主执行与持久项目协调；独立常驻执行为同合同的另一适配路径。",
+      "basis": "当前可用原生子代理/工具，但没有已授权的独立模型API或常驻服务。",
+      "consequence": "不以Python队列冒充模型执行；会话外恢复等待宿主接管，持久服务需独立验收。",
+      "verification": "派发句柄、实际工具与产物可追溯；断开执行器不生成done。",
+      "requirement_ids": [
+        "R03",
+        "R07",
+        "R29",
+        "R34"
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "目标和状态权威",
+      "state": "candidate",
+      "choice": "采用agent/v1标识与状态机；goal_rev、instruction_epoch、独立owner_epoch、attempt fence、读写集控制提交。",
+      "basis": "原型缺用户纠正撤销与陈旧输入拒绝。",
+      "consequence": "目标满足与Run结算分开；历史通过保留但不替新版本解锁。",
+      "verification": "改版、取消、晚交、旧决定链和新目标复用负例。",
+      "requirement_ids": [
+        "R05",
+        "R26",
+        "R30"
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "存储与单写",
+      "state": "candidate",
+      "choice": "每项目一个活动协调器、单机SQLite事务库、内容寻址工件、Git脱敏恢复点。",
+      "basis": "当前单项目Work条件明确，不先建无人运维的多服务。",
+      "consequence": "SQLite不放网络共享盘；跨机恢复先围栏旧写者；实际需要多机写时迁事务服务和条件写工件库。",
+      "verification": "数据库+工件+外部效果的崩溃对账；两个恢复副本不能同时成为主。",
+      "requirement_ids": [
+        "R30",
+        "R31",
+        "R32",
+        "R22"
+      ]
+    },
+    {
+      "id": "D05",
+      "title": "记忆和检索",
+      "state": "candidate",
+      "choice": "强制约束结构化取回，FTS5/标签/引用/别名召回，按能力启用语义候选比较。",
+      "basis": "相似度不是指令优先级，整本上下文不能反复塞给所有调用。",
+      "consequence": "语义引擎缺失记录降级；关键读集不得以摘要替代或静默截断。",
+      "verification": "末尾关键约束、跨段指代、同义候选、缺原件和错误版本。",
+      "requirement_ids": [
+        "R13",
+        "R15",
+        "R25",
+        "R27"
+      ]
+    },
+    {
+      "id": "D06",
+      "title": "模型和工具边界",
+      "state": "candidate",
+      "choice": "当前指定GPT-6.3 Astra ultra；宿主负责可观察真实派发，执行器处理受限动作和观察。",
+      "basis": "用户指定模型与完整上下文，现有宿主是已经可用的推理/工具harness。",
+      "consequence": "不另造未经证实的SDK能力；元数据/用量不可得标unknown；可替换适配器先过同评测。",
+      "verification": "预填结果不能冒充模型；半包/失联/不支持取消有确定结果分类。",
+      "requirement_ids": [
+        "R07",
+        "R29",
+        "R32",
+        "R24"
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "副作用与发布",
+      "state": "candidate",
+      "choice": "隔离工作区只产候选；协调器复核版本、产物和fence后通过意图/外部回执协议提交。",
+      "basis": "数据库拒过期回执无法阻止直接写共享文件。",
+      "consequence": "过期模型无主分支写权，未知效果先对账；发布使用已授权范围且核实远端摘要。",
+      "verification": "晚worker、丢ACK、工件损坏、提交中断和重复发布。",
+      "requirement_ids": [
+        "R30",
+        "R31",
+        "R33"
+      ]
+    },
+    {
+      "id": "D08",
+      "title": "质量验证",
+      "state": "candidate",
+      "choice": "普通读创同批轻量检查，争议/共享机制/发布用针对性独立检查；按任务类型核产物与证据。",
+      "basis": "不要学术审核链，也不能只凭摘要标done。",
+      "consequence": "软件验证、语义质量、真实游戏观察分别取证；阈值是待校准设计，不是假成绩。",
+      "verification": "已知好坏/重复样例、多次真模型试验、留出案例与真实环境最终结果。",
+      "requirement_ids": [
+        "R03",
+        "R11",
+        "R15",
+        "R33",
+        "R21"
+      ]
+    },
+    {
+      "id": "D09",
+      "title": "自扩展和收敛",
+      "state": "candidate",
+      "choice": "目标条件驱动有界任务；新缺口先比较旧任务再入候选池，按价值和资源进入活动队列。",
+      "basis": "无限分裂和重复写作都不等于persistent progress。",
+      "consequence": "每批重算有效覆盖与失败签名；连续零增量换方法，资源边界保存下一步后继续接续。",
+      "verification": "零预算、候选爆炸、依赖环、饥饿、公平性、空队列但目标未满足。",
+      "requirement_ids": [
+        "R03",
+        "R12",
+        "R16",
+        "R28",
+        "R34",
+        "R17",
+        "R22",
+        "R10"
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "资料与创作",
+      "state": "candidate",
+      "choice": "保留原格式和来源，按语义窗口直接读创/分类/入库，再组合与深化。",
+      "basis": "用户明确拒绝先做完整Claim链。",
+      "consequence": "Knowledge按需要，原件/阅读预订/实际覆盖分开；同书异版、PDF图文关系可恢复。",
+      "verification": "完成摘要没有coverage不得冒充读完；源摘要变化使依赖失效。",
+      "requirement_ids": [
+        "R09",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R27",
+        "R23"
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "MC与资产生产接口",
+      "state": "candidate",
+      "choice": "通过项目配置装载已验收的MC Java/NeoForge工作站、冻结资源和许可边界，复用成熟模组。",
+      "basis": "用户选择MC生态和本人导入游玩，当前已有可恢复客户端。",
+      "consequence": "资料设计之后仍须资产/构建/实机/性能/导入/升级各自验收；本轮不触发游戏生产。",
+      "verification": "构建对象和已测工件相同；真实客户端交互和恢复新名字，不使用旧截图冒证。",
+      "requirement_ids": [
+        "R06",
+        "R08",
+        "R19",
+        "R20",
+        "R33",
+        "R18"
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "恢复和运营",
+      "state": "candidate",
+      "choice": "检查点包含一致的状态、决定、工件目录及待核效果，备份和恢复有版本迁移与演练。",
+      "basis": "只导出JSON不保留必要产物不能保证可恢复。",
+      "consequence": "私有原件留受权私有归档，公开Git只有衍生记录；缺源不阻塞无依赖任务。监控和保留规则明确。",
+      "verification": "新环境逐项核工件、旧租约作废后重领、检索与外部效果；损坏备份拒绝接管。",
+      "requirement_ids": [
+        "R25",
+        "R27",
+        "R31",
+        "R32",
+        "R34"
+      ]
+    }
+  ]
+}

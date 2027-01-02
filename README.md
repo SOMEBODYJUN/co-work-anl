@@ -2,9 +2,9 @@
 
 为本人游玩制作可长期扩展的专属世界。用户已选择 **Minecraft Java 1.21.1 + NeoForge 21.1.269**，优先整合成熟玩法、建筑、家具和宠物，再补专属内容。
 
-**当前主线：一人一狗，中国古墓探索整合包。** 菠萝模型已确认冻结；犬照料独立完善。当前先完成可接续的内容生产流程：读原文时同步分类、设计、入库，再组合和深化。见 [读创工作台 v1](minecraft/design/studio-v1/README.md) 与 [实际试跑和恢复入口](minecraft/design/studio-v1/pilot/README.md)。旧 [42条需求与研究记录](minecraft/design/research-expansion/README.md) 保留查阅。已有菠萝实机与可恢复工作站保留。
+**当前工作：设计能持续承担 Minecraft 模组/整合包研发的完整 Agent 系统。** 以用户最新纠正为准，上传的云端游戏开发export是项目上下文之一。系统目标、真实模型执行、长期记忆、质量、任务扩展、资产/工程接口和恢复需共同明确并验证。
 
-设计接续先读 [交接](minecraft/HANDOFF.md)，恢复已提交快照；此阶段无需启动游戏或重新安装开发环境。
+入口：[Agent系统设计与审计](minecraft/agent-system/README.md) · [当前交接](minecraft/HANDOFF.md)。当前处于设计/反证迭代，旧 [studio-v1](minecraft/design/studio-v1/README.md) 是待评估原型。旧古墓内容队列暂停，不按它自动继续创作；菠萝模型、MC源码、存档和已有工作站保留。
 
 ## 云端接续入口
 

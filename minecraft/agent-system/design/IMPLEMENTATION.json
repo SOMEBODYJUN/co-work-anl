@@ -1,0 +1,415 @@
+{
+  "schema": "agent/v1",
+  "scope": "agent_implementation_plan_not_game_content",
+  "authority": "设计计划，不是已运行队列，不自动触发部署或收费",
+  "tasks": [
+    {
+      "id": "ENG-01",
+      "title": "目标、指令与决定账本",
+      "state": "not_implemented",
+      "depends_on": [],
+      "requirement_ids": [
+        "R01",
+        "R02",
+        "R05",
+        "R26",
+        "R04",
+        "R08",
+        "R22"
+      ],
+      "outputs": [
+        "目标/决定追加式版本",
+        "更正暂停与取消事务",
+        "不可把历史建议提升为用户许可"
+      ],
+      "acceptance": [
+        "最新纠正覆盖旧上下文",
+        "目标变更后旧任务不能提交"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-02",
+      "title": "项目状态与一致工件存储",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-01"
+      ],
+      "requirement_ids": [
+        "R30",
+        "R31",
+        "R22"
+      ],
+      "outputs": [
+        "单写epoch和短事务",
+        "内容摘要工件和outbox",
+        "一致快照与恢复清单",
+        "预算账最小预留、撤销与未知消耗占用",
+        "唯一继任/共享仲裁合同和独立最新控制水位",
+        "备份确定键发现/连续尾部/固定依赖闭包"
+      ],
+      "acceptance": [
+        "在每个落盘/确认边界杀进程",
+        "两个恢复副本竞争主写"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-03",
+      "title": "上下文编译与可回取记忆",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-01",
+        "ENG-02"
+      ],
+      "requirement_ids": [
+        "R13",
+        "R25",
+        "R26",
+        "R32",
+        "R23",
+        "R24"
+      ],
+      "outputs": [
+        "按重要性装包和预算",
+        "FTS5/别名/版本引用",
+        "读集指纹与遗漏说明"
+      ],
+      "acceptance": [
+        "21条之后的关键约束不可丢",
+        "跨段指代与当前决定全链回取"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-04",
+      "title": "资料接入与实际覆盖",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-02"
+      ],
+      "requirement_ids": [
+        "R09",
+        "R12",
+        "R14",
+        "R27",
+        "R23"
+      ],
+      "outputs": [
+        "适配现有TXT/EPUB/PDF读取器",
+        "预订/观察/覆盖状态",
+        "异版映射和权限恢复"
+      ],
+      "acceptance": [
+        "保留图文关系",
+        "未读/越界/损坏片段不能标已读"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-05",
+      "title": "真实模型宿主适配",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-01",
+        "ENG-02",
+        "ENG-03"
+      ],
+      "requirement_ids": [
+        "R07",
+        "R29",
+        "R34",
+        "R24"
+      ],
+      "outputs": [
+        "原生子代理dispatch/query/cancel映射",
+        "模型配置和可得计量",
+        "结构化动作/半包/未知请求分类",
+        "初期只做无外部副作用的受限宿主往返，主动工具待ENG-06/07",
+        "dispatch/turn一次性消费与受控Observation关联"
+      ],
+      "acceptance": [
+        "以未预填的新系统任务运行真实模型",
+        "无执行器不回填假收据"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-06",
+      "title": "工具经纪与隔离候选",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-02",
+        "ENG-05"
+      ],
+      "requirement_ids": [
+        "R30",
+        "R32",
+        "R33"
+      ],
+      "outputs": [
+        "每attempt独立工作区",
+        "有界进程/文件/网络能力",
+        "效果意图与回执对账"
+      ],
+      "acceptance": [
+        "过期worker只能留下隔离产物",
+        "成功无ACK不重复外部效果"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-07",
+      "title": "规划、资源与持续循环",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-01",
+        "ENG-03",
+        "ENG-05",
+        "ENG-06"
+      ],
+      "requirement_ids": [
+        "R03",
+        "R10",
+        "R12",
+        "R16",
+        "R28",
+        "R34",
+        "R17",
+        "R22"
+      ],
+      "outputs": [
+        "目标驱动缺口与任务图",
+        "预算预留/结算",
+        "候选去重与公平/停止策略"
+      ],
+      "acceptance": [
+        "预算0不启动",
+        "64候选不等于64活动子单",
+        "无进展换法而非空转"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-08",
+      "title": "产物接受与独立验证",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-03",
+        "ENG-06",
+        "ENG-07"
+      ],
+      "requirement_ids": [
+        "R03",
+        "R05",
+        "R11",
+        "R15",
+        "R30",
+        "R21"
+      ],
+      "outputs": [
+        "proposal/verification/acceptance状态",
+        "类型化产物和有效证据",
+        "变更影响与定向返工",
+        "稳定check_id、验证读集及提交前后依赖转换"
+      ],
+      "acceptance": [
+        "摘要PASS不解锁工程下游",
+        "输入改版旧通过失效",
+        "同名空产物拒绝"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-09",
+      "title": "语义质量与留出评测",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-05",
+        "ENG-08"
+      ],
+      "requirement_ids": [
+        "R03",
+        "R15",
+        "R16",
+        "R28"
+      ],
+      "outputs": [
+        "已知好坏重复集",
+        "盲比较与多次试验",
+        "失败聚类与提示词版本"
+      ],
+      "acceptance": [
+        "作者不能自行填满所有评分",
+        "回归与留出结果分开",
+        "真实性与趣味不以格式分替代"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-10",
+      "title": "设计包与资产生产接口",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-04",
+        "ENG-08",
+        "ENG-09"
+      ],
+      "requirement_ids": [
+        "R18",
+        "R19",
+        "R33"
+      ],
+      "outputs": [
+        "可扩展领域schema",
+        "源资产/导出/许可manifest",
+        "制作任务输入与资产验收"
+      ],
+      "acceptance": [
+        "新主题无需改内核",
+        "缺资源或许可只阻塞具体资产"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-11",
+      "title": "MC工程、模组兼容与真实客户端",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-06",
+        "ENG-08",
+        "ENG-10"
+      ],
+      "requirement_ids": [
+        "R06",
+        "R19",
+        "R33",
+        "R08",
+        "R20"
+      ],
+      "outputs": [
+        "复用既有工作站命令与锁",
+        "依赖兼容和候选工作树",
+        "截图/交互/存档/性能证据"
+      ],
+      "acceptance": [
+        "产物在本次真实客户端出现且能操作",
+        "差异来源对应当前工件",
+        "存档副本回归"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-12",
+      "title": "整合、发布和升级维护",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-02",
+        "ENG-08",
+        "ENG-11",
+        "ENG-13"
+      ],
+      "requirement_ids": [
+        "R06",
+        "R30",
+        "R31",
+        "R33"
+      ],
+      "outputs": [
+        "候选集成CAS",
+        "整合包清单/校验/安装说明",
+        "导入/回滚/迁移与发布对账",
+        "扫描新增可达历史并发布干净投影"
+      ],
+      "acceptance": [
+        "干净环境导入",
+        "发布字节与已测对象相同",
+        "升级失败保留原存档"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-13",
+      "title": "生产恢复、观测与操控",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-02",
+        "ENG-07",
+        "ENG-08"
+      ],
+      "requirement_ids": [
+        "R29",
+        "R31",
+        "R32",
+        "R34"
+      ],
+      "outputs": [
+        "状态/成本/错误/告警摘要",
+        "暂停/继续/取消与外部未知对账",
+        "保留、迁移、备份恢复命令"
+      ],
+      "acceptance": [
+        "跨会话接续不重述目标",
+        "恢复丢失/过期/损坏产物可定位",
+        "停止不会被失联worker绕过"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-14",
+      "title": "持续试运行与生产接受",
+      "state": "not_implemented",
+      "depends_on": [
+        "ENG-09",
+        "ENG-12",
+        "ENG-13"
+      ],
+      "requirement_ids": [
+        "R03",
+        "R05",
+        "R29",
+        "R33",
+        "R04"
+      ],
+      "outputs": [
+        "Work宿主路径代表性未预填目标集",
+        "3会话100有界任务计划",
+        "故障注入/1k与10k检索负载",
+        "接受报告与回退版本"
+      ],
+      "acceptance": [
+        "全部关键确定性负例通过",
+        "逐案例多次模型与工具试验",
+        "费用与成功率如实报含失败"
+      ],
+      "required_for_current_mode": true
+    },
+    {
+      "id": "ENG-15",
+      "title": "独立常驻服务适配与运营",
+      "state": "not_authorized_not_implemented",
+      "required_for_current_mode": false,
+      "depends_on": [
+        "ENG-14"
+      ],
+      "requirement_ids": [
+        "R03",
+        "R29",
+        "R31",
+        "R32",
+        "R34"
+      ],
+      "outputs": [
+        "经单独授权的运行环境和模型访问",
+        "持久服务、条件写工件和单写仲裁",
+        "单价/限流/故障/停机/私有材料配置",
+        "与Work路径同合同回归和V21独立接受"
+      ],
+      "acceptance": [
+        "独立运行不依赖聊天活跃",
+        "未知请求/取消/计费/恢复可核实",
+        "未授权不启动、不收费、不外发"
+      ]
+    }
+  ]
+}
