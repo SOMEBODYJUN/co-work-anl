@@ -20,7 +20,7 @@
 
 $$
 (\alpha_1\ \,\cdots\ \,\alpha_n)
-\begin{pmatrix}b_1\\ \vdots\\ b_m\end{pmatrix}.
+\begin{pmatrix}b_1\\ \vdots\\ b_n\end{pmatrix}.
 $$
 
 [列末下标也可读 $n$，见 P2-Q1。] 矩阵　$f(A,B)=\operatorname{tr}(A^T B)$。
@@ -35,7 +35,7 @@ f(\alpha,\beta)=X^TAY,\qquad
 A=\begin{pmatrix}
  f(\alpha_1,\alpha_1)& & f(\alpha_1,\alpha_n)\\
  \vdots& & \\
- f(\alpha_n,\alpha_1)&\cdots& f(\alpha_n,\alpha_m)
+ f(\alpha_n,\alpha_1)&\cdots& f(\alpha_n,\alpha_n)
 \end{pmatrix}.
 $$
 
@@ -46,7 +46,7 @@ $$
 [矩阵右下角的第二个下标也可读 $n$，见 P2-Q1。]
 
 <a id="p02-c"></a>
-**P02-C**　3. prop　$\forall\in\operatorname{End}_F V$ [近读，量词后未见清楚的对象，见 P2-Q2]，基为 $(\alpha_1\ \cdots\ \alpha_n)$。记 $\Sigma=\{f\text{ 是 }V\text{ 的双线性函数}\}$ [「函数」为近读]。
+**P02-C**　3. prop　$\forall f\in\operatorname{End}_F V$ [近读，量词后未见清楚的对象，见 P2-Q2]，基为 $(\alpha_1\ \cdots\ \alpha_n)$。记 $\Sigma=\{f\text{ 是 }V\text{ 的双线性函数}\}$ [「函数」为近读]。
 
 $$
 \varphi:\Sigma\longrightarrow M_n(F),\qquad
@@ -79,7 +79,7 @@ $$
 $$
 \begin{aligned}
  (\beta_1\ \cdots\ \beta_n)X'&=(\alpha_1\ \cdots\ \alpha_n)PX'=X,\\
- \text{则}\quad f(\alpha,\beta)&=(PX')^TBPY'.
+ \text{则}\quad f(\alpha,\beta)&=(PX')^TAPY'.
 \end{aligned}
 $$
 
@@ -107,7 +107,7 @@ $$
 \operatorname{Rad}_l f\cap\operatorname{Rad}_r f=\operatorname{Rad}.
 $$
 
-Definition　$\operatorname{Rad}_l f=\operatorname{Rad}_r f=0$，称 $f$ 为非〔末字近「奇」或「异」，见 P3-Q1〕。
+Definition　$\operatorname{Rad}_l f=\operatorname{Rad}_r f=0$，称 $f$ 为非退化。
 
 <a id="p03-b"></a>
 **P03-B**　eg.　
@@ -341,73 +341,59 @@ $$
 ## 物理第 7 页
 
 <a id="p07-a"></a>
-**P07-A**　[蓝笔接续 P06] 为分块合同选择参数，列出方程组
+**P07-A** [蓝笔] 为分块合同选择参数，四行方程在 800 dpi 裁图中读作
 $$
 \begin{cases}
-ab+\beta^TA_2^T\beta=a,\\
-aba^T+\beta^TA_2+1=0,\\
-aa^T+1^TA_2^{-1}=B_2,\\
-aba^T+1^TA_2\beta=0.
+ab^2+\beta^TA_2\beta=a,\
+ab\alpha^T+\beta^TA_2\llbracket 1?\rrbracket=0,\
+\llbracket a\alpha^T\,/\,aa^T\rrbracket+1^TA_2 1=B_2,\
+ab\alpha+1^TA_2\beta=0.
 \end{cases}
 $$
-[方程首项的字母可能是 $a,b,\alpha,\beta$，按图保留为原形近读。]
+[二行 A2 后的竖笔可能是标量 $1$ 或粘连的加号，三行首项在 $a\alpha^T$ 与 $aa^T$ 间未决。原稿不支持把此处改成 $A_2^{-1}$。]
 
 <a id="p07-b"></a>
-**P07-B**　写“设 $A,B$ 可逆/合同”，令 $Q=H+\cdots$，并得到
+**P07-B** [蓝笔] “设 $A,B$ 可逆”，取 $Q=H+X$，并写 $X=\lambda\beta\alpha^T$（右因子也可能为 $a^T$）。合同展开保留为
 $$
-(B_2-aa^T)+\lambda(I+\cdots)\beta a^T+\lambda^2a\beta^TA_2\beta=B_2.
+(B_2-aa^T)+\lambda\llbracket I+A_2\beta\alpha^T+\alpha\beta^TA_2\rrbracket
++\lambda^2\llbracket\alpha\beta^TA_2\beta\alpha^T\rrbracket=B_2.
 $$
-再写
+随后可见标量条件
 $$
-0=-aa^T-2ab\,aa^T+\lambda(1-b^2)aa^T,
+0=-aa^T-2ab\,aa^T+\lambda^2\llbracket\alpha(1-b^2)\alpha^T\rrbracket,
 $$
-以及 $b^2=1,\lambda=-1/(2b)$；$b^2\ne1$ 时列出 $\lambda_1=1/(1-b)$、$\lambda_2=-1/(1+b)$。[此处为引理证明的参数计算，若干项符号疑。]
+并列出 $b^2=1,\lambda=-1/(2b)$；$b^2\ne1$ 时列出 $\lambda_1=1/(1-b)$、$\lambda_2=-1/(1+b)$。[一次项的若干字母与幂次粘连，保留疑点。]
 
 <a id="p07-c"></a>
-**P07-C**　[蓝笔] “$Q\in GL$”，并写 $\det(Q^TA_2Q)=\det B_2$，由 $\det Q\neq0$ 得 $Q\in GL(K)$。紫笔提示“A、B 是斜对称矩阵的情形”应另行处理。
+**P07-C** [蓝笔] “$Q\in GL$”，并写 $\det(Q^TA_2Q)=\det B_2$，继而由 $\det Q\ne0$ 得 $Q\in GL(K)$。紫笔提示“$A,B$ 是斜对称矩阵的情形”应另行处理。
 
 ## 物理第 8 页
 
 <a id="p08-a"></a>
-**P08-A**　[蓝笔] “因此可取”并写两块矩阵
+**P08-A** [蓝笔] “因此可取”并写竖向块列
 $$
-\begin{pmatrix}-I_p\\0\end{pmatrix}quad\text{与}\quad
-\begin{pmatrix}0\\-I_p\end{pmatrix},
+\begin{pmatrix}-I_p\\0\end{pmatrix}
+\quad\text{与}\quad
+\begin{pmatrix}I_{q'-p}\\-I_{p'}\end{pmatrix}.
 $$
-同属 $GL$ 作用下的合同类。令 $P\in GL(r)$，取
+随后写“$P\in GL(r)$”以及
 $$
-P^T\begin{pmatrix} -I_p&0\\0&0\end{pmatrix}P
-=\begin{pmatrix} -I_p'&0\\0&-I_q'\end{pmatrix}.
+P^T\begin{pmatrix}-I_q\\0\end{pmatrix}P
+=
+\begin{pmatrix}I_{p'-q}\\-I_{q'}\end{pmatrix}.
 $$
+[右列块的精确尺寸与零块位置仍需按竖向笔迹解释，不能压成已有 transcript 中的横向 $\operatorname{diag}(-I_{p'},-I_{q'})$。]
 
 <a id="p08-b"></a>
-**P08-B**　另写取基向量 $\xi_i$，满足
+**P08-B** [蓝笔] 取 $\xi_1$，先写竖向块
 $$
-\xi_i^T\begin{pmatrix}-I_p'&-2a\\0&-I_q'\end{pmatrix}\xi_i>0,
+\xi_1^T\begin{pmatrix}I_{p'-q}\\-I_q\end{pmatrix}\xi_1=1>0,
 $$
-以及 $z=-y_i^2\le0$ 的箭头图。黑笔“初等合同变换”列三步：①消去次对角项；②化记号列向量；③ $P(i,j)=\begin{pmatrix}1&\cdots\\&1\end{pmatrix}$。[矩阵示意，原稿保留。]
+随后又写 $\xi_1^TP^T\binom{-I_q}{0}(P\xi_1)$，右侧列向量的分量记为 $y_1,\ldots,y_n$，并给出 $z=-y_i^2\le0$。[原稿同时出现竖向块与列向量括号，具体维数仍保留疑。]
+黑笔另列“初等合同变换”三步，依次涉及消去次对角项、化记号列向量和 $P(i,j)$ 的块示意。
 
 <a id="p08-c"></a>
-**P08-C**　[黑笔] “（$A$）$确定惯性指标”；“若 $A^T=A$，$\operatorname{rank}A=2k$ 则可归一化为”并画出含 $2,-1$ 的三对角示意矩阵。写 $H_i=\langle\eta_i,\eta_i\rangle$，$H_{i+1}=\langle\eta_{i+1},\eta_{i+1}\rangle$，$V=\bigoplus_i H_i$。[下半页续写到 P09。]
-
-## 物理第 9 页
-
-<a id="p09-a"></a>
-**P09-A**　[蓝笔证明] 对非退化斜对称型作消元：取 $\eta_i,\eta_{i-1}$ 使 $f(\eta_i,\eta_{i-1})=1$；令 $\xi_i=\eta_i+a_i\eta_{i-1}+b_i\eta_i$（原式中 $a_i,b_i$ 位置有重叠），逐项使
-$$
-f(\xi_i,\eta_j)=0\quad(j<i-1),
-$$
-再取 $b=f(\xi_i,\eta_i)$、$a=f(\xi_i,\eta_{i-1})$，写出递推调整。
-
-<a id="p09-b"></a>
-**P09-B**　若取 $\xi_i=\eta_i-\cdots$，则可使 $\xi_i$ 与此前向量正交。紫笔写“逐次正交化”。页下方画出标准斜块
-$$
-\begin{pmatrix}0&r\\-r&0\end{pmatrix},
-$$
-并注明 $r\ne0$，取变换后 $A=P^T\begin{pmatrix}0&r\\-r&0\end{pmatrix}P$，所以 $\det A=(\det P)^2$。[参数与列向量个别下标不清。]
-
-<a id="p09-c"></a>
-**P09-C**　Proposition　$\dim V=r$，$f$ 是斜对称型，则 $\operatorname{Rad}(f)=0$ 时 $r$ 为偶数；$V=U\oplus U^\perp$。蓝笔继续写 $\operatorname{Rad}(f|_W)=0$，以及 $\dim V=2m$ 的结论。
+**P08-C** [黑笔] “（$A$）确定惯性指标”；“若 $A^T=A$，$\operatorname{rank}A=2k$ 则可归一化为”并画含 $2,-1$ 的三对角示意矩阵。写 $H_i=\langle\eta_i,\eta_i\rangle$、$H_{i+1}=\langle\eta_{i+1},\eta_{i+1}\rangle$、$V=\bigoplus_iH_i$。[下半页续写到 P09。]
 
 ## 物理第 10 页
 
@@ -461,7 +447,7 @@ $$
 $$
 |x|=\sqrt{x^Tx},\qquad \cos\theta=\frac{\langle x,y\rangle}{|x|\,|y|},
 $$
-并记 $i\in B_n(\mathbb R)$（原字母近读）。令
+并记 $y\in B_n(\mathbb R)$。令
 $$
 f(y)=y^TAy\quad\text{在 }S^2\text{ 上},
 $$
@@ -702,7 +688,7 @@ A(\xi_i-\xi_m)=(\xi_i-\xi_m)\begin{pmatrix}\cos\theta_i&-\sin\theta_i\\\sin\thet
 $$
 以及
 $$
-A\xi_i=\cos\theta\,\xi_i+\sin\theta\,\xi_2,\qquad
+A\xi_1=\cos\theta\,\xi_1+\sin\theta\,\xi_2,\qquad
 A\xi_2=-\sin\theta\,\xi_1+\cos\theta\,\xi_2.
 $$
 
@@ -783,7 +769,7 @@ $$
 
 [蓝] proof：设 V 中取正交规范基 a_1,…,a_n，W 中取 β_1,…,β_m。
 \[
-\alpha=(a_i)^T,\quad \beta=(\beta_i)^T,\quad \delta a=(\beta_1-\beta_m)A\beta.
+\alpha=(a_i)^T,\quad \beta=(\beta_i)^T,\quad \delta a=(\beta_1\ \cdots\ \beta_m)A.
 \]
 [蓝]
 \[
@@ -814,7 +800,7 @@ V\xrightarrow{\ \delta\ }W\xrightarrow{\ \delta^*\ }V,\qquad
 \delta^*\delta\in\operatorname{End}(V),\quad\delta\delta^*\in\operatorname{End}(W).
 \]
 \[
-(\delta^*\delta a,a)\ge0,\qquad \delta a\in V.
+(\delta^*\delta a,a)\ge0,\qquad \delta a\in W.
 \]
 [蓝] 取正交规范基并记特征值：
 \[
@@ -824,8 +810,8 @@ V\xrightarrow{\ \delta\ }W\xrightarrow{\ \delta^*\ }V,\qquad
 [紫] “由正交可知：若不同特征值，对应特征向量正交”。
 [蓝]
 \[
-(\delta^*\delta a,a)=(A^*Aa,a)=\delta^*(\delta a,a)\ge0,\qquad
-\delta^*(a_i)=\begin{cases}\lambda_i a_i,&i\le r,\\0,&i>r.\end{cases}
+(\delta^*\delta a,a)=(\delta a,\delta a)\ge0,\qquad
+\delta^*(\beta_i)=\begin{cases}\lambda_i a_i,&i\le r,\\0,&i>r.\end{cases}
 \]
 [蓝]
 \[
@@ -873,7 +859,7 @@ A=Q\Lambda Q^{-1},\qquad A^*=Q\Lambda^*Q^{-1},\qquad A^*A=Q\Lambda^*\Lambda Q^{-
 
 [蓝]
 \[
-P^*CP=P^{-1}CP,\qquad P^{-1}(\lambda)=\begin{pmatrix}\lambda_1&&\\&\ddots&\\&&\lambda_n\end{pmatrix}.
+P^*CP=P^{-1}CP,\qquad P^{-1}AP=\begin{pmatrix}\lambda_1&&\\&\ddots&\\&&\lambda_n\end{pmatrix}.
 \]
 [蓝] 对特征向量写
 \[
@@ -908,9 +894,9 @@ f(a+\beta,a-\beta)&=f(a,a)-f(a,\beta)+f(\beta,a)-f(\beta,\beta).
 \[
 f(a,\beta)+f(\beta,a)=f(a+\beta,a+\beta)-f(a,a)-f(\beta,\beta),
 \]
-并以 iβ、−iβ 得差值。页底极化式候选：
+并以 iβ、−iβ 得差值。页底极化式：
 \[
-f(a,\beta)=\frac14\sum_{k=0}^{3}i^k f(i^ka+\beta,i^ka+\beta).
+f(a,\beta)=\frac14 f(a+\beta)-\frac14 f(-a+\beta)+\frac{i}{4}f(ia+\beta)-\frac{i}{4}f(-ia+\beta)\,=\,\frac14\sum_{k=0}^{3}i^k f(i^ka+\beta,i^ka+\beta).
 \]
 
 ## p29（证据：project/pages/p0029.png）
@@ -966,7 +952,7 @@ P^{-1}AP=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)\quad\text{（原稿写�
 \]
 及 \(\delta^*(\xi_1-\cdots-\xi_n)\) 的对应列式（部分下标淡）。[黑] 有 \(\delta\delta^*=\delta^*\delta\) 的正规性条件。
 
-[黑] Def：\(\delta^*\delta=\delta^*\delta\)（应为“正规变换/正规矩阵”，原字首项模糊）；并写“\(AA^H=A^HA\) 为正规矩阵”。[黑] Lemma：
+[黑] Def：\(\delta^*\delta=\delta\delta^*\)（正规变换/正规矩阵）；并写“\(AA^H=A^HA\) 为正规矩阵”。[黑] Lemma：
 \[
 A=\begin{pmatrix}A_1&A_2\\0&A_3\end{pmatrix}\in M_n(\mathbb C),
 \]
@@ -1114,27 +1100,13 @@ W_i=\langle\xi_1,\ldots,\xi_{i-1},\xi_{i+1},\ldots,\xi_m\rangle\subset W,
 
 ## p40（证据：project/pages/p0040.png）
 
-[黑] 平移的第4条：\(\tau_{c,\eta}=\tau_{c\eta}\)（原稿左侧下标/上标有疑）。Lemma：设 \(V\) 为内积空间。
+[黑] 平移第 4 条写作 $\tau_{c,\eta}=\tau_{\llbracket c?\eta\rrbracket}$。Lemma 设 $V$ 为内积空间。
 
-1. 若 \(u,u'\in V\)，则存在等距变换 \(\tau\) 使 \(\tau(u)=u'\)。
-2. 令 \(\mu=\langle u,v\rangle\)、\(\mu'=\langle u',v'\rangle\)。若
-\[
-(u,v)=(u',v')=1,
-\]
-则存在 \(\tau\) 使 \(\tau(u)=u'\)、\(\tau(v)=v'\)。
-3. 若 \(\mu=\langle u,v\rangle\)、\(\mu'=\langle u',v'\rangle\)，且
-\[
-(u,v)=1=(u',v'),
-\]
-则存在 \(\tau\) 使 \(\tau(u)=u'\)、\(\tau(v)=v'\)。
+1. 若 $u,u'\in V$，则存在等距变换 $\tau$ 使 $\tau(u)=u'$。
+2. 令 $H=\langle u,v\rangle$、$H'=\langle u',v'\rangle$。若 $(u,v)=(u',v')=1$，则存在 $\tau$ 使 $\tau(u)=u'$、$\tau(v)=v'$。
+3. 令 $H=\langle u,v\rangle$、$H'=\langle u',v'\rangle$。若 $(u,v)=1=(u',v')$，则存在 $\tau$ 使 $\tau(u)=u'$、$\tau(v)=v'$。[第 2、3 条按原稿并列，条件存在重叠。]
 
-[蓝] proof 1：取
-\[
-\eta=\frac{1}{(u,u')}\tau_\eta,
-\]
-令 \(\eta=u'-u\)，则 \((u,u')=0\) 的情形先取与 \(u,u') 正交的向量，再令 \(v=u+w\)。由 \((u,w)=0\)、\((u',w')=0\) 和 \(\dim V\) 归纳，得到保持内积的 \(\tau\)。[蓝] proof 2：设 \(c=1/(u,u')\)，若 \((u,w)=0\)，则 \((u',w')=0\)；取 \(w'=w+\eta\) 使 \((u',w')=(u,w)\)。[蓝] proof 3：若 \(u=w+w'\) 且 \((u,w)=0=(u',w')\)，则 \(\tau(u)=u'\)。
-
-[蓝] 结尾写 \(\langle u,v\rangle\xrightarrow{\tau}\langle u',v'\rangle\)，以及“由 \(n=2\) 归纳”；下端为正交补/反射的补充证明（符号 \(\tau^{-1}(u)=u\)）。
+[蓝] proof 1 的可见片段包括 $\eta=u'-u$，以及 $\tau_\eta$ 前的 $1/(u,u')$ 样式系数。随后分支讨论 $(u,w)$、$(u',w')$ 是否为零，出现“取 $w$”和“令 $V=\cdots$”的行。proof 2、3 继续出现 $\langle u,v\rangle\to\langle u,u+v'\rangle\to\langle u,v'\rangle$ 的链条。[若干系数和向量下标无法从笔迹分离，未按标准等距变换证明补齐。]
 
 ## p41（证据：project/pages/p0041.png）
 
@@ -1144,59 +1116,52 @@ W_i=\langle\xi_1,\ldots,\xi_{i-1},\xi_{i+1},\ldots,\xi_m\rangle\subset W,
 
 ## p42（证据：project/pages/p0042.png）
 
-[蓝] **Householder/正交反射的构造**：记 \(V=H\oplus H^\perp\)，取 \(\eta\in H^\perp\)，定义平移/反射 \(\tau_\eta\)，使
-\[
-\tau_\eta(a)=a\quad(a\in H),
-\qquad
-\tau_\eta(\eta)=-\eta.
-\]
-[蓝] 若 \(\tau_i-1\) 为可逆算子，令
-\[
-\tau_i^{-1}\eta=\eta',\qquad \tau_i(a)=a\ (a\in H),
-\]
-并把 \(\eta\) 分解为 \(\eta=\sum_i x_i\xi_i+\sum_j y_j\xi_j'\)。[蓝] 记 \(\phi=\tau_i^{-1}b=\tau_i'-\cdots-\tau_s\)，其中 \(\tau_i\) 为逐步反射，\(\phi=\tau_i^{-1}b\) 与 \(\sigma=\tau_i^{-1}\tau_r\)（下标有疑）用于消去坐标。
+[蓝] 标题首字母清楚为 $H$，后接“对称变换”字样，回写为 **$H$ 对称变换** [可能与 Householder/正交反射构造有关，但不以该提示替代原题名]。可见行包括
+$$
+V=H\oplus H^\perp,
+\qquad \tau_\eta(a)=a\ (a\in H),
+\qquad \llbracket\tau_\eta(\eta)=-\eta\rrbracket.
+$$
+后续写 $\eta=\sum_i x_i\xi_i+\sum_i y_i\xi_i'$，并有
+$$
+\tau(\xi_i)=\xi_i+c y_i\Bigl(\sum_i x_i\xi_i+\sum_i y_i\xi_i'\Bigr).
+$$
 
-[蓝] 取 \(V\) 的正交基 \(\xi_1,\ldots,\xi_m\)，构造
-\[
-\tau_i(\xi_i)=\xi_i+a_i\Big(\sum_jx_j\xi_j+\sum_jy_j\xi_j'\Big).
-\]
-矩阵写成
-\[
-A=I_m+B,
-\qquad
-B=\begin{pmatrix}x_1\\ \vdots\\ x_m\end{pmatrix}
-\begin{pmatrix}y_1&-y_1&\cdots&y_m&-y_m\end{pmatrix},
-\]
-并记
-\[
-\det A=\det(I+B)=1
-\]
-（原稿底部“\(\det(I+\rho^i)=1\)”疑似同式）。
+[蓝] 矩阵段落稳定读作
+$$
+A=I+B,
+$$
+其中 $B$ 为一列与一行的外积候选。行向量可读为
+$$
+(y_1,-x_1,y_2,-x_2,\ldots,y_m,-x_m),
+$$
+列向量首部含 $c x_1,c y_1,\ldots,c y_m$，中间次序仍有一处未决。页底保留原链条的可见形式
+$$
+\det A=\det(I+B)=\det(1+\operatorname{tr}B)=1
+$$
+[最后一项及 $\operatorname{tr}B$ 的字形按笔迹记录，未用标准反射行列式公式替换。]
 
 ## p43（证据：project/pages/p0043.png）
 
-[黑] “特征多项式的特征值/根”：
-\[
-\chi_B(\lambda)=\lambda^n\chi_B(\lambda^{-1})
-\]
-（原稿写作 \(\chi_B(\lambda)=\lambda^n\chi_B(\lambda^{-1})\)；可能应带 \((-1)^n\) 因子）。[紫] 注：“正交矩阵的特征值模为 1”。[蓝] proof：设 \(AJA=J\)（或 \(A^TJA=J\)），且 \(\det A=\det J=1\)。令
-\[
-\chi(\lambda)=\det(\lambda I-A),
-\qquad A=J(AJ)^{-1}J
-\]
-（等式局部字迹不清），则
-\[
-\chi(\lambda)=\det(\lambda I-A)
-=\det(\lambda A^{-1}-I)\det A
-=\lambda^n\det(\lambda^{-1}I-A)
-\]
-并得到倒数根关系。
+[黑] 标题为“变换的特征值/特征向量”样式，定理行可读为
+$$
+\chi_A(\lambda)=\lambda^n\chi_A(\lambda^{-1}).
+$$
+[紫] 注释涉及正交矩阵特征值模为 $1$。
 
-[黑] Thm：若 \(\lambda\) 是正交变换的特征值，则 \(|\lambda|=1\)。[蓝] proof 1：若 \(\delta a=\lambda a\)、\(\delta\beta=\mu\beta\)，则
-\[
-(a,\beta)=\lambda\mu(a,\beta)
-\]
-（复内积应为 \(\lambda\bar\mu\)；原稿写法保留），若 \(\lambda\mu\ne1\)，则 \((a,\beta)=0\)。proof 2：取 \(a\perp\beta\)，由 \(\delta\) 保持内积得 \(\lambda^2(a,\beta)=(a,\beta)\)，故不同特征值的特征向量正交。
+[蓝] proof 开头写
+$$
+A^TJA=J,\qquad \det A=\det J=1,\qquad \chi(\lambda)=\det(\lambda I_n-A),
+$$
+并有 $A=J^{-1}(A^T)^{-1}J$ 样式。之后逐行出现
+$$
+\lambda^n\det(\llbracket I_n-A^T/\lambda\rrbracket),
+\qquad
+(-1)^n\lambda^n\det(\llbracket \text{分式}-A^T\rrbracket),
+$$
+最后接近 $\lambda^n\chi_{A^T}(\llbracket\cdot/\lambda\rrbracket)$。分式分子和中间的 $A/A^T$ 位置有粘连，$(-1)^n$ 是否被定义吸收也未决，因此保留符号候选而不按定理改写。
+
+[黑] 续写定理“若 $\lambda$ 是正交变换的特征值，则 $|\lambda|=1$”。[蓝] proof 以 $\delta a=\lambda a$、$\delta\beta=\mu\beta$ 开始，写 $(a,\beta)=\lambda\mu(a,\beta)$ [复内积共轭是否省略按原稿保留]，并讨论不同特征值时的正交性。
 
 ## p44（证据：project/pages/p0044.png）
 

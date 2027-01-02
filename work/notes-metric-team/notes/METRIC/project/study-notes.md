@@ -430,24 +430,27 @@ V=\operatorname{Rad}f\oplus V_1,
 \qquad W\cap W^\perp=\{0\},
 \qquad (W^\perp)^\perp=W.
 \]
-若 \(A^*A=I\)，则 \((Aa,A\beta)=(a,\beta)\)，且正交矩阵满足 \(\det A=\pm1\)。平移 \(\tau_\eta(a)=a+\eta\) 满足
+若 $A^*A=I$，则 $(Aa,A\beta)=(a,\beta)$，且正交矩阵满足 $\det A=\pm1$。平移 $\tau_\eta(a)=a+\eta$ 满足
 \[
 \tau_0=\mathrm{id},\quad \tau_{\eta_1}\tau_{\eta_2}=\tau_{\eta_1+\eta_2},\quad \tau_\eta^{-1}=\tau_{-\eta}.
 \]
+P07 的分块合同参数保留为 $ab^2+\beta^TA_2\beta=a$ 等四行，二、三行的标量和转置仍有疑。P07 后续给出 $X=\lambda\beta\alpha^T$ 样式、$b^2=1$ 时 $\lambda=-1/(2b)$，以及 $\det(Q^TA_2Q)=\det B_2$。P08 的合同块按原稿保持竖向列形式，出现 $P\in GL(r)$、$p'-q$ 与 $q'$ 标签，不能压成横向对角矩阵。
 
 ## 4. 反射、特征值与倒数根（P42–P43）
 
-在 \(V=H\oplus H^\perp\) 下，Householder 型反射固定 \(H\)，并把选定的 \(\eta\in H^\perp\) 变为 \(-\eta\)。原稿将它写成 \(A=I+B\) 的秩一/低秩修正，且 \(\det A=1\)（符号有疑）。
+P40 的引理逐条保留原稿条件。第 2 条写 $(u,v)=(u',v')=1$，第 3 条写 $(u,v)=1=(u',v')$，两条可能重复。蓝笔 proof 能确认 $\eta=u'-u$，但若干系数和分支向量不可分离，不能用标准等距延拓证明替代。
 
-正交变换的特征值在单位圆上。若 \(\delta a=\lambda a\)、\(\delta\beta=\mu\beta\)，由保持配对得到
+P42 标题首字母为 $H$，正文写“对称变换”，并出现 $V=H\oplus H^\perp$、$\tau_\eta(a)=a$（$a\in H$）和 $\eta=\sum x_i\xi_i+\sum y_i\xi_i'$。矩阵段落把 $A$ 写成 $I+B$，$B$ 是列与行的外积候选，行向量近读为 $(y_1,-x_1,\ldots,y_m,-x_m)$。页底有 $\det A=\det(I+B)=\det(1+\operatorname{tr}B)=1$ 样式，$c$、列向量次序和最后一项均保留疑点。括号中的 Householder/正交反射只作为可能的解释。
+
+正交变换的特征值在单位圆上。若 $\delta a=\lambda a$、$\delta\beta=\mu\beta$，由保持配对得到
 \[
 (a,\beta)=\lambda\overline\mu\,(a,\beta)
 \]
-（原稿实数写成 \(\lambda\mu\)），故不同特征值的特征向量正交。特征多项式满足倒数根关系，原稿近读为
+（原稿实数写成 $\lambda\mu$），故不同特征值的特征向量正交。特征多项式的黑笔定理近读为
 \[
 \chi_A(\lambda)=\lambda^n\chi_A(\lambda^{-1}),
 \]
-可能还缺 \((-1)^n\) 因子；应与具体定义的 \(\chi_A(\lambda)=\det(\lambda I-A)\) 一起核对。
+蓝笔推导中明确出现 $A^TJA=J$、$A=J^{-1}(A^T)^{-1}J$ 样式和带 $(-1)^n$ 的中间行。分式分子、$A/A^T$ 位置及 $(-1)^n$ 是否被定义吸收仍未决，不能按定理删除该候选。
 
 ## 5. 页序备注（P44）
 
