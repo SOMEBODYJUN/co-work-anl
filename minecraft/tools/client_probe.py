@@ -185,7 +185,7 @@ def run_probe(ws, env, world=False, lock_dependencies=False):
                 ui.chat('/data get block 10 -59 2 Items')
                 time.sleep(1)
                 transcript = log_path.read_text(errors='replace')
-                if 'cloud-home-20270101' not in transcript or not re.search(r'count: 6, Slot: 0, id: "minecraft:apple"', transcript):
+                if 'cloud-home-20270101' not in transcript or not re.search(r'count: 6, Slot: 0b?, id: "minecraft:apple"', transcript):
                     raise RuntimeError('Technical world marker or drawer inventory did not match')
                 ui.capture(ws.evidence / 'client-world.png')
                 report['worldOpened'] = True
