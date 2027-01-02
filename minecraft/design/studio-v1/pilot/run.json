@@ -1,0 +1,579 @@
+{
+  "scope": "saved_packets_replay",
+  "steps": [
+    {
+      "task": "pilot-a-market",
+      "worker": "root-host",
+      "context_ids": [
+        "src-beipai"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "pilot-a-market",
+        "worker": "root-host",
+        "finished": 1798892811,
+        "summary": "实读第2阅读单元前10段。把货物真假与进入交易场的资格分开，原创雨棚交易卡，不移植人物和原作情节。",
+        "result_sha256": "5540733013b6d8dfdb2b020386b3e476cfd1e0521a5a039df1b86c0e51fbdf20",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-market-access-v1"
+          ],
+          "designs": [
+            "des-rain-market-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-market-access-v1"
+          ],
+          "designs": [
+            "des-rain-market-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-beipai",
+              "locator": "u2:p1-10",
+              "original_lines": "73-82",
+              "read": "complete_for_range",
+              "next": "u2:p11-22"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task": "pilot-a-watch",
+      "worker": "root-host",
+      "context_ids": [
+        "src-midao"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "pilot-a-watch",
+        "worker": "root-host",
+        "finished": 1798892811,
+        "summary": "实读密道追踪spine5前3段。只取夜班岗位提供在场理由和异事聚人机制，原创灯位目击卡。",
+        "result_sha256": "72adec9c5e38df8b90fd2e4052f2506e4f4e49e29876dfa25cdaf828e568e010",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-night-watch-v1"
+          ],
+          "designs": [
+            "des-lamplight-watch-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-night-watch-v1"
+          ],
+          "designs": [
+            "des-lamplight-watch-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-midao",
+              "locator": "u5:p1-3",
+              "spine": "OEBPS/text00004.html",
+              "read": "complete_for_range",
+              "next": "u5:p4-11"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task": "pilot-a-water",
+      "worker": "root-host",
+      "context_ids": [
+        "src-gaoyan"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "pilot-a-water",
+        "worker": "root-host",
+        "finished": 1798892811,
+        "summary": "目视高延书物理72页图3-5及76页正文（印刷666/670）。保留图文关联，取水院、视线和隐蔽出水口，原创三水位探索。",
+        "result_sha256": "dfacc178cea7e486a1b399e750c158096c4b57114c5a50837af19600fa3646a8",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-water-sightline-v1"
+          ],
+          "designs": [
+            "des-water-court-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-water-sightline-v1"
+          ],
+          "designs": [
+            "des-water-court-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-gaoyan",
+              "locator": "u72:page",
+              "printed_page": 666,
+              "method": "visual_page",
+              "read": "complete_for_page"
+            },
+            {
+              "source": "src-gaoyan",
+              "locator": "u76:page",
+              "printed_page": 670,
+              "method": "visual_page",
+              "read": "complete_for_page",
+              "links_to": "u72:page"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task": "pilot-b-return",
+      "worker": "root-host",
+      "context_ids": [
+        "kn-market-access-v1",
+        "des-rain-market-v1",
+        "kn-night-watch-v1",
+        "des-lamplight-watch-v1",
+        "kn-water-sightline-v1",
+        "des-water-court-v1"
+      ],
+      "dependencies": [
+        {
+          "id": "pilot-a-market",
+          "stage": "done",
+          "summary": "实读第2阅读单元前10段。把货物真假与进入交易场的资格分开，原创雨棚交易卡，不移植人物和原作情节。"
+        },
+        {
+          "id": "pilot-a-watch",
+          "stage": "done",
+          "summary": "实读密道追踪spine5前3段。只取夜班岗位提供在场理由和异事聚人机制，原创灯位目击卡。"
+        },
+        {
+          "id": "pilot-a-water",
+          "stage": "done",
+          "summary": "目视高延书物理72页图3-5及76页正文（印刷666/670）。保留图文关联，取水院、视线和隐蔽出水口，原创三水位探索。"
+        }
+      ],
+      "receipt": {
+        "id": "pilot-b-return",
+        "worker": "root-host",
+        "finished": 1798892811,
+        "summary": "把三张来源卡组合成“能绕开交易进入、能空手返回、值得第二次进入”的一趟；剧情、地点与人物均为本包原创。",
+        "result_sha256": "9e2db76ad2c0fe060037f79aff2b8bb6bcf97b240688bd7ed71aac2a46da4493",
+        "outputs": {
+          "sources": [],
+          "knowledge": [],
+          "designs": [
+            "des-river-return-v1"
+          ],
+          "tasks": [
+            "pilot-c-return"
+          ]
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [],
+          "designs": [
+            "des-river-return-v1"
+          ],
+          "tasks": [
+            "pilot-c-return"
+          ]
+        },
+        "notes": {}
+      }
+    },
+    {
+      "task": "pilot-c-return",
+      "worker": "root-host",
+      "context_ids": [
+        "des-river-return-v1"
+      ],
+      "dependencies": [
+        {
+          "id": "pilot-b-return",
+          "stage": "done",
+          "summary": "把三张来源卡组合成“能绕开交易进入、能空手返回、值得第二次进入”的一趟；剧情、地点与人物均为本包原创。"
+        }
+      ],
+      "receipt": {
+        "id": "pilot-c-return",
+        "worker": "root-host",
+        "finished": 1798892811,
+        "summary": "完成局部深化v2并保留v1历史，指出下一单具体缺口：实际分层布局和犬坡道，尚未启动游戏施工。",
+        "result_sha256": "32bb04a9727f9d0347f8129309e2e5e84a77c2b9bf41a7793b447af96a03b398",
+        "outputs": {
+          "sources": [],
+          "knowledge": [],
+          "designs": [
+            "des-river-return-v2"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [],
+          "designs": [
+            "des-river-return-v2"
+          ],
+          "tasks": []
+        },
+        "notes": {}
+      }
+    },
+    {
+      "task": "read-closing",
+      "worker": "studio-lead-gpt-6.3-astra-ultra",
+      "context_ids": [
+        "src-beipai"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "read-closing",
+        "worker": "studio-lead-gpt-6.3-astra-ultra",
+        "finished": 1798892811,
+        "summary": "把摊位价改造成剩余营业时间的选择。可付费抢尾市，也可免费登记次日再来。",
+        "result_sha256": "79eb5aee9c9d84d90d0323fcfa19514efed6f57e15caba6a4d0d862802018749",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-closing-time-v1"
+          ],
+          "designs": [
+            "des-closing-time-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-closing-time-v1"
+          ],
+          "designs": [
+            "des-closing-time-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-beipai",
+              "locator": "u2:p11-22",
+              "first_line": 83,
+              "last_line": 94,
+              "next": "u2:p23",
+              "method": "TXT 按段读原文",
+              "read": "complete_for_range"
+            }
+          ],
+          "follow_up": "给已有 trade 任务补上铺布、封样、成交三个时间点。下一窗由调度另领，不重复排本段。"
+        }
+      }
+    },
+    {
+      "task": "read-watch",
+      "worker": "studio-lead-gpt-6.3-astra-ultra",
+      "context_ids": [
+        "src-midao"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "read-watch",
+        "worker": "studio-lead-gpt-6.3-astra-ultra",
+        "finished": 1798892811,
+        "summary": "夜班人按灯位提供局部证词。玩家从对墙看到另一个影子，转灯要在弄清真相与照亮退路之间选择。",
+        "result_sha256": "ce1985e494ed75e34aae9a2befec454f1a0e69dec6457dff4eadc875672d3689",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-watch-angle-v1"
+          ],
+          "designs": [
+            "des-watch-angle-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-watch-angle-v1"
+          ],
+          "designs": [
+            "des-watch-angle-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-midao",
+              "locator": "u5:p4-11",
+              "document": "OEBPS/text00004.html",
+              "next": "u5:p12",
+              "method": "EPUB 按 spine 顺序读正文，不给相邻章图计进度",
+              "read": "complete_for_range"
+            }
+          ],
+          "follow_up": "cast 任务给两名角色各一条受视线约束的口述。"
+        }
+      }
+    },
+    {
+      "task": "read-wind",
+      "worker": "studio-lead-gpt-6.3-astra-ultra",
+      "context_ids": [
+        "src-gaoyan"
+      ],
+      "dependencies": [],
+      "receipt": {
+        "id": "read-wind",
+        "worker": "studio-lead-gpt-6.3-astra-ultra",
+        "finished": 1798892811,
+        "summary": "风向不直接告诉玩家好坏。看风带与水位是否合拍，同向在前后两次可以给出相反行动。",
+        "result_sha256": "7af0695437482a90eb1294f436b255c8e54d4bc54980e69a69a615908220916a",
+        "outputs": {
+          "sources": [],
+          "knowledge": [
+            "kn-variable-wind-v1"
+          ],
+          "designs": [
+            "des-variable-wind-v1"
+          ],
+          "tasks": []
+        },
+        "added": {
+          "sources": [],
+          "knowledge": [
+            "kn-variable-wind-v1"
+          ],
+          "designs": [
+            "des-variable-wind-v1"
+          ],
+          "tasks": []
+        },
+        "notes": {
+          "coverage": [
+            {
+              "source": "src-gaoyan",
+              "locator": "u73:page",
+              "printed_page": 667,
+              "next": "u74:page",
+              "method": "查看原 PDF 物理页图，未按 OCR 文字充数",
+              "open_questions": [
+                "页首接前页，末句延至下一页，未补写跨页部分。"
+              ],
+              "read": "complete_for_page"
+            }
+          ],
+          "follow_up": "已有 clue 任务负责补写相反读法的时序用例。"
+        }
+      }
+    }
+  ],
+  "checks": {
+    "dependency_outputs_in_next_context": true,
+    "finish_replay_idempotent": true,
+    "overlapping_read_rejected": true,
+    "gap_enqueued_once": true,
+    "snapshot_restores_cards_queue_and_receipts": true,
+    "no_active_lease_in_checkpoint": true
+  },
+  "initial": {
+    "counts": {
+      "sources": 3,
+      "knowledge": 0,
+      "designs": 0,
+      "tasks": 4
+    },
+    "states": {
+      "ready": 3,
+      "waiting": 1
+    },
+    "ready": [
+      "pilot-a-market",
+      "pilot-a-watch",
+      "pilot-a-water"
+    ],
+    "attention": []
+  },
+  "final": {
+    "counts": {
+      "sources": 3,
+      "knowledge": 6,
+      "designs": 8,
+      "tasks": 31
+    },
+    "states": {
+      "done": 8,
+      "ready": 9,
+      "waiting": 14
+    },
+    "ready": [
+      "instance",
+      "clue",
+      "trade",
+      "cast",
+      "survey-industry",
+      "survey-layout",
+      "companion",
+      "gap-des-river-layout-v1",
+      "survey-lore"
+    ],
+    "attention": []
+  },
+  "progress": {
+    "src-beipai": {
+      "source": "src-beipai",
+      "sha256": "88360ccf62b34807d9606ddbcdc0e5391b8d47716f69ad13cc95fbd51a687d88",
+      "windows": [
+        {
+          "task": "pilot-a-market",
+          "read_version": "v1",
+          "locator": "u2:p1-10",
+          "stage": "done",
+          "coverage": [
+            {
+              "locator": "u2:p1-10",
+              "next": "u2:p11-22",
+              "original_lines": "73-82",
+              "read": "complete_for_range",
+              "source": "src-beipai"
+            }
+          ]
+        },
+        {
+          "task": "read-closing",
+          "read_version": "v1",
+          "locator": "u2:p11-22",
+          "stage": "done",
+          "coverage": [
+            {
+              "first_line": 83,
+              "last_line": 94,
+              "locator": "u2:p11-22",
+              "method": "TXT 按段读原文",
+              "next": "u2:p23",
+              "read": "complete_for_range",
+              "source": "src-beipai"
+            }
+          ]
+        }
+      ]
+    },
+    "src-midao": {
+      "source": "src-midao",
+      "sha256": "6fcbd9cf86138765f999714e3dafe3a14e79c01c27ca1f1b9b6d359a6e868133",
+      "windows": [
+        {
+          "task": "pilot-a-watch",
+          "read_version": "v1",
+          "locator": "u5:p1-3",
+          "stage": "done",
+          "coverage": [
+            {
+              "locator": "u5:p1-3",
+              "next": "u5:p4-11",
+              "read": "complete_for_range",
+              "source": "src-midao",
+              "spine": "OEBPS/text00004.html"
+            }
+          ]
+        },
+        {
+          "task": "read-watch",
+          "read_version": "v1",
+          "locator": "u5:p4-11",
+          "stage": "done",
+          "coverage": [
+            {
+              "document": "OEBPS/text00004.html",
+              "locator": "u5:p4-11",
+              "method": "EPUB 按 spine 顺序读正文，不给相邻章图计进度",
+              "next": "u5:p12",
+              "read": "complete_for_range",
+              "source": "src-midao"
+            }
+          ]
+        }
+      ]
+    },
+    "src-gaoyan": {
+      "source": "src-gaoyan",
+      "sha256": "f7f33c3570d51bc0c49c9aa03a7f2e69b675ea6e962a507e456f2d0c32b4763a",
+      "windows": [
+        {
+          "task": "pilot-a-water",
+          "read_version": "v1",
+          "locator": "u72:page",
+          "stage": "done",
+          "coverage": [
+            {
+              "locator": "u72:page",
+              "method": "visual_page",
+              "printed_page": 666,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            }
+          ]
+        },
+        {
+          "task": "read-wind",
+          "read_version": "v1",
+          "locator": "u73:page",
+          "stage": "done",
+          "coverage": [
+            {
+              "locator": "u73:page",
+              "method": "查看原 PDF 物理页图，未按 OCR 文字充数",
+              "next": "u74:page",
+              "open_questions": [
+                "页首接前页，末句延至下一页，未补写跨页部分。"
+              ],
+              "printed_page": 667,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            }
+          ]
+        },
+        {
+          "task": "pilot-a-water",
+          "read_version": "v1",
+          "locator": "u76:page",
+          "stage": "done",
+          "coverage": [
+            {
+              "links_to": "u72:page",
+              "locator": "u76:page",
+              "method": "visual_page",
+              "printed_page": 670,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "snapshot_sha256": "43b5af388b2f48581d21950d9b20fd2a42d3c350fe81af005f065d8e8fbd281d"
+}

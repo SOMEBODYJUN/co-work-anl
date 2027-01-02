@@ -1,0 +1,470 @@
+{
+  "tasks": [
+    {
+      "id": "read-closing",
+      "lane": "A",
+      "priority": 98,
+      "title": "读闭市前一笔交易",
+      "group": "首个灰盒准备",
+      "tags": [
+        "09",
+        "05"
+      ],
+      "inputs": "北派 u2:p11-22，结合前段的摊位争议。",
+      "output": "一条成交窗口规则、一项可识别的不利条款及下一未读位置。",
+      "acceptance": "显示费、剩余时间、签订与撤回。至少一条零券路线。",
+      "depends_on": [],
+      "refs": [
+        "src-beipai"
+      ],
+      "reads": [
+        {
+          "source": "src-beipai",
+          "locator": "u2:p11-22"
+        }
+      ]
+    },
+    {
+      "id": "read-watch",
+      "lane": "A",
+      "priority": 97,
+      "title": "读夜班分工与不同目击位置",
+      "group": "首个灰盒准备",
+      "tags": [
+        "03",
+        "06",
+        "08"
+      ],
+      "inputs": "密道 u5:p4-11，结合前段的夜班身份。",
+      "output": "角色视线、当班范围、一次无声也能看懂的惊吓。",
+      "acceptance": "同一异常在两处可见内容不同，缺一名证人仍有办法确认。",
+      "depends_on": [],
+      "refs": [
+        "src-midao"
+      ],
+      "reads": [
+        {
+          "source": "src-midao",
+          "locator": "u5:p4-11"
+        }
+      ]
+    },
+    {
+      "id": "read-wind",
+      "lane": "A",
+      "priority": 96,
+      "title": "读图版后的风向讨论",
+      "group": "首个灰盒准备",
+      "tags": [
+        "01",
+        "05",
+        "07"
+      ],
+      "inputs": "高延物理页 73，保留印刷页和未完句，参照水院卡。",
+      "output": "一条随场景变化的风带判断和同一方位的相反结果。",
+      "acceptance": "只用读到的页，明确换相前兆、反制、存档与物理出口。",
+      "depends_on": [],
+      "refs": [
+        "src-gaoyan"
+      ],
+      "reads": [
+        {
+          "source": "src-gaoyan",
+          "locator": "u73:page"
+        }
+      ]
+    },
+    {
+      "id": "survey-layout",
+      "lane": "discover",
+      "priority": 61,
+      "title": "补首批墓室空间对照",
+      "group": "独立扩展",
+      "tags": [
+        "01",
+        "07"
+      ],
+      "inputs": "古墓原型 F1、来源种子 FE04/09/18、CONTEXT P0。",
+      "output": "一组结构与饰面差异以及一条可交给设计位的图版或文字定位。",
+      "acceptance": "不能访问整书时用现有简报摘要，标明实际可读范围。指出一处改变路线的差异。",
+      "depends_on": []
+    },
+    {
+      "id": "survey-industry",
+      "lane": "discover",
+      "priority": 62,
+      "title": "补 1998 年的交班与来信",
+      "group": "独立扩展",
+      "tags": [
+        "09",
+        "03",
+        "08"
+      ],
+      "inputs": "CONTEXT 行业时期路线、河口集人名表、现有行业卡。",
+      "output": "一张年代场景卡，含可用来源、替代参考和一处会影响营业时间或消息送达的细节。",
+      "acceptance": "给出一种无手机的联络方式，并处理错过回电。",
+      "depends_on": []
+    },
+    {
+      "id": "survey-lore",
+      "lane": "discover",
+      "priority": 47,
+      "title": "补远古文明的跨时代母题",
+      "group": "独立扩展",
+      "tags": [
+        "10",
+        "02"
+      ],
+      "inputs": "CONTEXT 远古路线、既有器物卡与地域台账。",
+      "output": "一个独创母题、一次后人仿造和两条可区分的线索。",
+      "acceptance": "说明玩家在两处怎么认出关联，缺其中一处也能独立完成探险。",
+      "depends_on": []
+    },
+    {
+      "id": "layout",
+      "lane": "mc",
+      "priority": 52,
+      "title": "用 F1 供饭廊校准人犬转身尺寸",
+      "group": "独立扩展",
+      "tags": [
+        "01",
+        "07"
+      ],
+      "inputs": "限定供饭廊片段的端口、标高、回程与带犬站位，作为第二批几何对照，不纳入首个施工包。",
+      "output": "限定供饭廊片段的格网、纵横剖面、三维占位数据、端口、回程与带犬站位。",
+      "acceptance": "层高和转台有数，坡道落差能走通。未实测处列入灰盒验收，不更改整个 F1。",
+      "depends_on": [
+        "survey-layout"
+      ]
+    },
+    {
+      "id": "instance",
+      "lane": "mc",
+      "priority": 94,
+      "title": "限定地表可派发目标",
+      "group": "首个灰盒准备",
+      "tags": [
+        "07",
+        "09"
+      ],
+      "inputs": "SPEC 07 与旧 generation-spec 的候选点、干路和实例键。",
+      "output": "可派发目标结构、地图锚点、筛选伪代码和三份测试输入。",
+      "acceptance": "覆盖尚未生成、已验证、入口损坏三例。无落点时没有付费派单。",
+      "depends_on": []
+    },
+    {
+      "id": "trade",
+      "lane": "B",
+      "priority": 89,
+      "title": "连接情报费、买卖与分账",
+      "group": "首个灰盒准备",
+      "tags": [
+        "09",
+        "04",
+        "05"
+      ],
+      "inputs": "闭市卡、原 WORLD-SYSTEMS 价目与订单。",
+      "output": "一笔含议价、取回、背叛、冻结和分配的合同，以及不接单收益。",
+      "acceptance": "签约前显示所有费用，成功、损货和退单分别算账。重载、重复签收均不复制。",
+      "depends_on": [
+        "read-closing"
+      ]
+    },
+    {
+      "id": "cast",
+      "lane": "B",
+      "priority": 88,
+      "title": "给把头和夜班人不同的选择",
+      "group": "首个灰盒准备",
+      "tags": [
+        "03",
+        "04",
+        "09"
+      ],
+      "inputs": "夜班卡、地面人物和派系设定。",
+      "output": "新人跟队、自任把头和独行三条人手方案，按班次给出一句可直接用的对白与选择。",
+      "acceptance": "NPC 离场后仍能继续，同行有具体代价，口令不覆盖犬主停战。",
+      "depends_on": [
+        "read-watch"
+      ]
+    },
+    {
+      "id": "clue",
+      "lane": "B",
+      "priority": 91,
+      "title": "把风带与水位做成同一现场的两次判断",
+      "group": "首个灰盒准备",
+      "tags": [
+        "01",
+        "05",
+        "08"
+      ],
+      "inputs": "风向卡与现有水院、浮标和风带设计。",
+      "output": "一个有条件的信号、一个读错的损失、一条静音无犬替代和一条撤离线。",
+      "acceptance": "先标预警，再放后果。回访不重抽答案，同一方位在不同相位有不同读法。",
+      "depends_on": [
+        "read-wind"
+      ]
+    },
+    {
+      "id": "object",
+      "lane": "B",
+      "priority": 87,
+      "title": "让一件货物承担故事代价",
+      "group": "首个灰盒准备",
+      "tags": [
+        "回水簿的潮湿拓印与普通可售副本、双系封罐旧样例、合同。"
+      ],
+      "inputs": "唯一拓印模板、图层与损坏状态，普通可交易品对照，以及收藏、修复和账目接口。",
+      "output": "唯一器物模板、里层和损坏状态，普通可交易品对照，以及收藏、修复和账目接口。",
+      "acceptance": "满包、破坏、双人同时取和重进都只有一个持有者。缺原件能补关键线索。",
+      "depends_on": [
+        "trade"
+      ]
+    },
+    {
+      "id": "rumor",
+      "lane": "B",
+      "priority": 92,
+      "title": "将消息发往已存在的入口",
+      "group": "首个灰盒准备",
+      "tags": [
+        "06",
+        "07",
+        "09"
+      ],
+      "inputs": "结构登记、当前人手与营业时间。",
+      "output": "一条付费真消息、一条错报、一条先发现后领委托路径，共用锚点。",
+      "acceptance": "给出时间、地图精度、失效补救、已发现去重和同日未送达重试。",
+      "depends_on": [
+        "instance",
+        "cast"
+      ]
+    },
+    {
+      "id": "route",
+      "lane": "B",
+      "priority": 93,
+      "title": "串联河口集出发、遭遇、撤退和回访",
+      "group": "首个灰盒准备",
+      "tags": [
+        "地表消息、回水簿三处布局（接首轮时取",
+        "des-river-layout-v1）、风带、合同与货物。"
+      ],
+      "inputs": "地表消息、供饭廊片段、风带、合同与货物。",
+      "output": "首轮库须先完成 gap-des-river-layout-v1。自由进入、领委托、临阵撤回均可继续。主目标不依赖派系、狗或音频。",
+      "acceptance": "rumor clue object",
+      "depends_on": [
+        "rumor",
+        "layout",
+        "clue",
+        "object"
+      ]
+    },
+    {
+      "id": "signals",
+      "lane": "mc",
+      "priority": 87,
+      "title": "给关键动作交付静音和有声规格",
+      "group": "首个灰盒准备",
+      "tags": [
+        "08",
+        "03",
+        "05"
+      ],
+      "inputs": "整趟事件顺序和现有声音事件草名。",
+      "output": "材质、模型比例、触点、动作时间、字幕、环境声、原创声音和人物声线清单。",
+      "acceptance": "低粒子、无音频、减弱动态仍能读出风险和方向。中断不误结算。",
+      "depends_on": [
+        "route"
+      ]
+    },
+    {
+      "id": "revisit",
+      "lane": "C",
+      "priority": 90,
+      "title": "让知道谜底的人仍有选择",
+      "group": "首个灰盒准备",
+      "tags": [
+        "06",
+        "09",
+        "05"
+      ],
+      "inputs": "第一趟的货物、关系和当前地形状态。",
+      "output": "一次因先前行为改变的返程或次日事件，注明旧版差异和可推翻条件。",
+      "acceptance": "给出原路与改路的成本。不能只换台词、刷第二份宝或强迫重走整座墓。",
+      "depends_on": [
+        "route"
+      ]
+    },
+    {
+      "id": "failure",
+      "lane": "C",
+      "priority": 92,
+      "title": "逆序与失败复盘",
+      "group": "首个灰盒准备",
+      "tags": [
+        "05",
+        "06",
+        "07",
+        "09"
+      ],
+      "inputs": "回访和音画规格、实例状态和交接账。",
+      "output": "反例表，覆盖越墙、拆门、放弃、误报、犬倒地、断线、两人抢同一物、错过闭市。",
+      "acceptance": "逐例有预期状态、恢复操作和不可重复收益，发现大冲突直接给替代。",
+      "depends_on": [
+        "revisit",
+        "signals"
+      ]
+    },
+    {
+      "id": "engineering",
+      "lane": "mc",
+      "priority": 89,
+      "title": "锁最小灰盒工程边界",
+      "group": "首个灰盒准备",
+      "tags": [
+        "01",
+        "05",
+        "07",
+        "08"
+      ],
+      "inputs": "路线和信号规格、工作站锁、现有代码和 TOOLS-DECISION。",
+      "output": "方块、实体、组件、存档、资源路径和依赖矩阵。候选模组单独列有无替代。",
+      "acceptance": "明确哪些能复用、哪些须新写，单机、共同运行、性能、无音频与存档副本都有验证办法。",
+      "depends_on": [
+        "signals"
+      ]
+    },
+    {
+      "id": "handoff",
+      "lane": "lead",
+      "priority": 95,
+      "title": "签出首个灰盒施工包",
+      "group": "首个灰盒准备",
+      "tags": [
+        "首包只做回水簿的集市、后门和水院。核对失败复盘、工程边界、依赖版本、分层图及退路。"
+      ],
+      "inputs": "失败复盘、工程边界、依赖版本及首趟设计。",
+      "output": "锁定最小可建片段的版本、文件、所有者、图纸、测试种子、验收步骤和失败回退。",
+      "acceptance": "逐个核查 11 类施工输入；缺关键输入就派补件并保留阻塞。交接止于开建前，不自报施工或实机通过。",
+      "depends_on": [
+        "failure",
+        "engineering"
+      ]
+    },
+    {
+      "id": "era",
+      "lane": "C",
+      "priority": 56,
+      "title": "让同一时期的身份改变空间",
+      "group": "独立扩展",
+      "tags": [
+        "01",
+        "02"
+      ],
+      "inputs": "结构对照、FE04/07/41、旧葬制维度。",
+      "output": "普通家庭、任官者、贵族和王室的差异表及两种可玩布局。",
+      "acceptance": "同朝对比至少改变判断或回路，身份、封土、财富和机关数量不做单调绑定。",
+      "depends_on": [
+        "survey-layout"
+      ]
+    },
+    {
+      "id": "market",
+      "lane": "B",
+      "priority": 59,
+      "title": "把联系人接到第二个聚落",
+      "group": "独立扩展",
+      "tags": [
+        "09",
+        "04",
+        "06"
+      ],
+      "inputs": "地面交班、派系、分账和夜市。",
+      "output": "一个异地买家、一个可信引荐、一场追查与一个能收束的错认。",
+      "acceptance": "利益和签约条件解释冲突。独行、拒接和公共渠道都能走下去。",
+      "depends_on": [
+        "survey-industry",
+        "trade"
+      ]
+    },
+    {
+      "id": "mystery",
+      "lane": "B",
+      "priority": 54,
+      "title": "把远古纹样与现时代伪造接到一起",
+      "group": "独立扩展",
+      "tags": [
+        "10",
+        "06",
+        "02",
+        "09"
+      ],
+      "inputs": "远古母题、器物状态、市场证词。",
+      "output": "两次跨时代见证与一条可选择追到底的阴谋。",
+      "acceptance": "有反证，能先解开当代伪造，再保留一个值得下一趟下墓的真问题。",
+      "depends_on": [
+        "survey-lore",
+        "object",
+        "market"
+      ]
+    },
+    {
+      "id": "companion",
+      "lane": "mc",
+      "priority": 53,
+      "title": "检查犬照料与浅水侦察的独立边界",
+      "group": "独立扩展",
+      "tags": [
+        "03",
+        "04",
+        "08"
+      ],
+      "inputs": "冻结清单、dog-care-audit 和原验收。",
+      "output": "普通照料、回床、倒地、搜索、第二犬与鸭各自的动作和测试表。",
+      "acceptance": "写清哪些做过、哪些仅见源码、哪些需要实现。无犬鸭可过，不改外观。",
+      "depends_on": []
+    },
+    {
+      "id": "scale",
+      "lane": "C",
+      "priority": 51,
+      "title": "复查墓群密度和重复度",
+      "group": "独立扩展",
+      "tags": [
+        "07",
+        "01",
+        "05"
+      ],
+      "inputs": "候选点契约、身份变体、F1/N1/P4 规格。",
+      "output": "固定种子的抽样方法与异常种子记录格式。",
+      "acceptance": "分开候选、实际生成、可派单、可达，变体至少改变一项行动。",
+      "depends_on": [
+        "instance",
+        "era"
+      ]
+    },
+    {
+      "id": "backlog",
+      "lane": "lead",
+      "priority": 42,
+      "title": "为第二批选择一个足以改变玩法的分支",
+      "group": "独立扩展",
+      "tags": [
+        "10",
+        "07",
+        "09",
+        "03"
+      ],
+      "inputs": "远古线、密度变体和伙伴支线。",
+      "output": "保留一个有明确动作与复用位置的扩展包，余项留档。",
+      "acceptance": "mystery scale companion layout",
+      "depends_on": [
+        "mystery",
+        "scale",
+        "companion"
+      ]
+    }
+  ]
+}

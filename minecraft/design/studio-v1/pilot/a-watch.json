@@ -1,0 +1,79 @@
+{
+  "summary": "实读密道追踪spine5前3段。只取夜班岗位提供在场理由和异事聚人机制，原创灯位目击卡。",
+  "coverage": [
+    {
+      "source": "src-midao",
+      "locator": "u5:p1-3",
+      "spine": "OEBPS/text00004.html",
+      "read": "complete_for_range",
+      "next": "u5:p4-11"
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "kn-night-watch-v1",
+      "title": "为什么这人会在夜里看见异常",
+      "summary": "岗位和时间决定谁能在场；数名见证者可以被同一异常吸引，而不需要事先认识。",
+      "refs": [
+        "src-midao"
+      ],
+      "locator": "u5:p1-3",
+      "tags": [
+        "目击",
+        "夜间"
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "decision": "approved",
+      "implementation": "design_only",
+      "version": 1,
+      "tags": [
+        "河口集",
+        "回水簿"
+      ],
+      "id": "des-lamplight-watch-v1",
+      "title": "河口集·后门灯位",
+      "kind": "npc_clue",
+      "summary": "夜班守门人能说清灯灭时刻，却看不清逆光的人脸。玩家可换灯、自己守候或只买一句传闻。",
+      "refs": [
+        "kn-night-watch-v1"
+      ],
+      "interaction": {
+        "start": "后门灯下问守夜人他确实看见了什么。对话把时间、声音、脸分成三条可追问项。",
+        "actions": [
+          "换灯：交一节电池，照亮门内的水痕但失去远处轮廓。",
+          "熄灯守候：等待最多现实45秒，能辨远方剪影，近处脚下更危险。",
+          "离开：只保留未证实传闻，后续从旁证继续。"
+        ],
+        "tell": "换灯前预览明暗区域；未知身份不在任务栏直接揭晓。"
+      },
+      "rules": {
+        "witness": "NPC自信与事实分开保存；对没看清的脸明确说不确定。",
+        "cycle": "每个世界实例每晚一次灯位变化；进入区块时按绝对游戏时间补算，不离线狂刷。",
+        "loss": "耗掉电池影响本次照明，未作决定可随时取消。",
+        "dog": "菠萝嗅水痕能给方向性提示；玩家可看污痕，无狗仍能继续。"
+      },
+      "mc": {
+        "space": "9×7格后门小院，灯杆、门廊遮挡、远端轮廓位三点；离开主路即可看见灯。",
+        "state": [
+          "lamp_off",
+          "lamp_inward",
+          "lamp_outward"
+        ],
+        "save": [
+          "structure_instance_id",
+          "lamp_state",
+          "night_id",
+          "observed_clue_ids"
+        ]
+      },
+      "acceptance": [
+        "相同灯态重复读存档不重发首次发现奖励。",
+        "任何灯态至少留一条可步行返回主路的通道。",
+        "传闻不会自动标成已经证实。"
+      ]
+    }
+  ]
+}

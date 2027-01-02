@@ -1,4 +1,30 @@
-# 当前断点：中国古墓整合包研究/设计升级，菠萝模型冻结
+# 当前断点：读创工作台 v1 已运行，先完成建设前设计
+
+本轮首要依据是用户上传的《云端游戏开发路线》完整导出。6.3 Astra ultra 负责人及两名子代理已逐块读完，并按本轮纠偏改写主线：**边读原文、边分类、边设计、边入库；再组合，再深化**。不再要求先走完整 Claim/Research/Review 链。岗位、机关、恐怖与交易直接按游戏规则设计。菠萝外观和现有 Minecraft 工程保持。
+
+## 直接接续
+
+1. 读 [studio-v1/README.md](design/studio-v1/README.md)、[CONTEXT](design/studio-v1/CONTEXT.md)、[ROLES](design/studio-v1/ROLES.md)、[SPEC](design/studio-v1/SPEC.md)。CONTEXT 对应完整导出及上轮42条需求，不把旧助手建议当成用户定案。1998 是对“约上世纪末”的 v1 具体化，允许后续改版。
+2. 按 [首轮执行](design/studio-v1/pilot/README.md)恢复 `pilot/checkpoint.json` 到新空库。已有恢复库直接 `status`，不要载入初始任务覆盖已完成状态。原件留在授权工作区，按 `source-index.json` 的 SHA-256 匹配，不把三本书、导出或提取页提交Git。
+3. 当前 3来源、6 Knowledge、8 Design版本（7个现行）、31任务：8完成、9可领、14等前置、0运行租约。下一优先 `instance`，先定世界/结构实例、地图锚点与派发条件，确保不会把玩家指向空坐标。随后按任务依赖完成线索、交易、队伍、恐怖、犬照料接口和回水簿布局。
+4. **首个建设前包取“回水簿”的河口集、后门和水院三处。** `gap-des-river-layout-v1`由真实缺口扫描入队，交分层坐标、端口和犬坡道规格；F1供饭廊`layout`是独立扩展的净空校准，不能误当本轮并建第二条路线。
+5. 当前先完成可直接交给施工位的说明。建设时另开工程单，沿用真实云端MC客户端观察、测试、修正；本轮没有新增游戏功能、建筑或最终整合包。
+
+## 这轮实际做过
+
+- 显式填 `--remote https://github.com/SOMEBODYJUN/co-work-anl.git --branch work/ai-workstation` 后，用仓库外 Token 调 `work.py open`。读取根AGENTS后从原断点继续。
+- PDF依赖已锁 `tools/requirements-studio-pdf.txt`，新建 `.state` 局部venv真实安装 PyMuPDF1.26.6，并重扫405页、渲染72页通过；新环境按SOURCES配方恢复，不依赖当前宿主偶然已有包。
+- 三份完整原件结构扫描：TXT 1,807阅读单元（不等于确证章数）、EPUB 24个spine单元、PDF 405扫描页。按原格式小范围读取。PDF目视整页图文关系，未运行OCR或宣称通读。
+- 实际A读创三卡，B组合一趟，C深化为v2，再由另一位ultra代理续读三单。保留原文定位、原创规则、MC落点、变更和未读位置。[输入/结果/收据/快照](design/studio-v1/pilot/README.md)均可复用。
+- 新增标准库SQLite工作台 `tools/studio.py`、原件定位器 `tools/studio_sources.py`、包回放验证 `tools/replay_studio_pilot.py`。租约领取、上下文、依赖、重放、重复窗口、修订、缺口、快照恢复已跑通；语义理解和实际派模型由宿主执行，会话结束后不会暗中继续调用。
+- 完整 `python -B -m unittest discover -s minecraft/tests -v` **42项通过**；本轮新工作台10项、原件读取6项。真实原件三格式读取、完整目录及末尾定位另行核验。协议回放6项检查通过。未因这次纯工作台改动重启游戏。
+- 只核对当前 ModCrafting 官方能力，没有安装其MCP或改加载器。NeoForge 1.21.1保持，候选隔离试验不阻塞主线，见 [工具决定](design/studio-v1/TOOLS-DECISION.md)。
+
+历史研究协议和离线校验器继续保留回归，但不作为新设计前置门槛。后续听觉先定事件/文字规格，再生成原创音乐、环境音和配音。现有依赖仍按非音频过滤策略，不打包受保护音乐。
+
+---
+
+# 前一轮记录：中国古墓整合包研究升级（保留查阅）
 
 用户最新决定：就用当前菠萝模型，不再改外观。项目主线是一人一狗探索中国古墓的Minecraft Java整合包，旧桌宠与2.5D家庭小世界退出主线。先深入资料、分章语义/claim、逐件物品和分层结构规格，再施工。普通修改与提交推送已授权。
 

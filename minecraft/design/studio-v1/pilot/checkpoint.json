@@ -1,0 +1,1811 @@
+{
+  "cards": {
+    "designs": [
+      {
+        "acceptance": "只剩 60 刻时铺布和封样，本市不出结果，次日同一封样只返还一份。铺布前撤回退预留，双人同时确认只扣成功者两筹。",
+        "action": "末班摊布只为已选登记摊的玩家提供可选加急验货，与临时席 10 筹互斥。右键摊主，看离收摊还剩几刻，选付两筹或免费登记。铺开摊布前可撤回。摊布展开时才扣款，随后右键布面封样，100 个有效服务器刻后验货完成。闭市后不再收新样，已封样按原号次日领取，不重复收费。",
+        "basis": "由费用和时间错位设计交易窗口。限额、摊布和筹价均为本作规则。",
+        "cost": "末 200 刻先收一侧篷布并显示余时。若已经铺布但未封样，闭市时两筹已花，原货仍在，留下争议条可找介绍人。免费登记不保本市价格，无筹仍可到告示板查消息。",
+        "decision": "approved",
+        "fallback": "收摊广播同时让布帘垂下、价格划线、摊牌写明下一市。免费寄存台始终开放。",
+        "id": "des-closing-time-v1",
+        "implementation": "design_only",
+        "kind": "mechanic",
+        "mc": "服务端按场次和摊位原子占用摊布，记录持有人、chargeId、收摊时刻、封样号和剩余验货刻。重登按当前市场日对账。占用失败或签前已闭市不扣筹。被打断的封样从已登记进度继续。",
+        "refs": [
+          "kn-closing-time-v1",
+          "des-rain-market-v1"
+        ],
+        "summary": "雨夜收货摊剩最后一匹防水布。用两筹换本市优先验货，或不花钱排次市、先带货回营。",
+        "tags": [
+          "09",
+          "05",
+          "交易",
+          "河口集"
+        ],
+        "title": "末班摊布",
+        "version": 1
+      },
+      {
+        "acceptance": [
+          "相同灯态重复读存档不重发首次发现奖励。",
+          "任何灯态至少留一条可步行返回主路的通道。",
+          "传闻不会自动标成已经证实。"
+        ],
+        "decision": "approved",
+        "id": "des-lamplight-watch-v1",
+        "implementation": "design_only",
+        "interaction": {
+          "actions": [
+            "换灯：交一节电池，照亮门内的水痕但失去远处轮廓。",
+            "熄灯守候：等待最多现实45秒，能辨远方剪影，近处脚下更危险。",
+            "离开：只保留未证实传闻，后续从旁证继续。"
+          ],
+          "start": "后门灯下问守夜人他确实看见了什么。对话把时间、声音、脸分成三条可追问项。",
+          "tell": "换灯前预览明暗区域；未知身份不在任务栏直接揭晓。"
+        },
+        "kind": "npc_clue",
+        "mc": {
+          "save": [
+            "structure_instance_id",
+            "lamp_state",
+            "night_id",
+            "observed_clue_ids"
+          ],
+          "space": "9×7格后门小院，灯杆、门廊遮挡、远端轮廓位三点；离开主路即可看见灯。",
+          "state": [
+            "lamp_off",
+            "lamp_inward",
+            "lamp_outward"
+          ]
+        },
+        "refs": [
+          "kn-night-watch-v1"
+        ],
+        "rules": {
+          "cycle": "每个世界实例每晚一次灯位变化；进入区块时按绝对游戏时间补算，不离线狂刷。",
+          "dog": "菠萝嗅水痕能给方向性提示；玩家可看污痕，无狗仍能继续。",
+          "loss": "耗掉电池影响本次照明，未作决定可随时取消。",
+          "witness": "NPC自信与事实分开保存；对没看清的脸明确说不确定。"
+        },
+        "summary": "夜班守门人能说清灯灭时刻，却看不清逆光的人脸。玩家可换灯、自己守候或只买一句传闻。",
+        "tags": [
+          "河口集",
+          "回水簿"
+        ],
+        "title": "河口集·后门灯位",
+        "version": 1
+      },
+      {
+        "acceptance": [
+          "同一收条只扣一次钱。",
+          "不交易也能离开并探索。",
+          "核册改变一次报价/联系人，能看见结果。"
+        ],
+        "decision": "approved",
+        "distinction": "比只有鉴定/售价的旧概念多了场地资格和可绕过入口；不产生每次进城必交费的日常负担。",
+        "id": "des-rain-market-v1",
+        "implementation": "design_only",
+        "interaction": {
+          "choices": [
+            "先核册：耗游戏内5分钟，揭出冒名后获一次免租谈价机会。",
+            "临时席：10筹，立刻出售但只遇到常规买家。",
+            "流动买家：沿街自行寻找，无租金、报价低15%，可能得到另一个联系人。",
+            "离开：不扣钱、不加敌对，可随时回来。"
+          ],
+          "enter": "手持货物靠近6格内摊位，或查看公告板，出现三个信息入口。空手也可问路。",
+          "inspect": "对登记板使用，选择摊号；姓名、时段、印章三项与口头说法交叉核对。"
+        },
+        "kind": "encounter",
+        "mc": {
+          "expression": "公告板、物品收条、NPC对话、交易报价修正。复用现有MC交易展示，具体NPC依赖另做兼容试验。",
+          "persistent": [
+            "市场实例",
+            "摊位日册",
+            "交易收条ID",
+            "本地信任"
+          ],
+          "space": "集市一个12×9格棚，留2格通道，门口和柜台各有NPC站位。"
+        },
+        "premise": "架空1998。河口集收货棚有登记摊、短租垫席和没有固定柜位的流动买家。三种渠道交换的是价格、时间和联系人，而非单纯交入场费。",
+        "refs": [
+          "kn-market-access-v1"
+        ],
+        "rules": {
+          "currency": "本包抽象筹，不对应现实价格。",
+          "dog": "菠萝可在侧边等候，摊位不会以带狗或没狗作为准入门槛。",
+          "ownership": "摊位由market_instance_id+stall_id+day绑定；争议只影响本地摊主信任。",
+          "payment": "服务器一次性事务扣筹并发带owner_uuid的收条，关UI不重复扣。",
+          "truth": "冒名或真租由世界种子+摊位+游戏日固定一次，加载/对话不能刷新。"
+        },
+        "summary": "陌生人称空摊归他，玩家可以核对摊册、租临时垫席、直接找流动买家，或不交易继续探索。",
+        "tags": [
+          "河口集",
+          "回水簿"
+        ],
+        "title": "河口集·雨棚三张收条",
+        "version": 1
+      },
+      {
+        "acceptance": [
+          "拒绝委托、无狗、没钱三种开局均可自行发现并返回。",
+          "第二次进入至少一个画面信息和一个判断发生变化。",
+          "没有实际实例时不会发送去空坐标的委托。"
+        ],
+        "anchors": {
+          "court": "已生成水院实例.south_entry",
+          "market": "已生成集市实例.market_board",
+          "watch": "集市实例.rear_gate"
+        },
+        "choices": {
+          "companions": "菠萝给嗅迹提示、留守或随行由玩家决定，不自动冲进未探区。",
+          "mystery": "账中第三种水位与池子现有两档不符，只留可用疑点，远古暗线不在首趟全揭晓。",
+          "tradeoff": "快卖拓印得30筹并丢掉一份可核验材料；先核对可得线路情报和一次谈价机会。复制件标记副本，不能当唯一原件无限卖。"
+        },
+        "decision": "approved",
+        "generation": {
+          "absence": "候选区域还未生成时，NPC只给区域情报；验证实例存在后才启用明确引路。",
+          "binding": "创建实例登记成功再生成联络信息；任务持世界UUID+结构实例UUID+锚点名，不硬写一个随机坐标。",
+          "branch": "不接受委托也保留空间、物品和发现的状态。"
+        },
+        "id": "des-river-return-v1",
+        "implementation": "design_only",
+        "kind": "journey",
+        "refs": [
+          "des-rain-market-v1",
+          "des-lamplight-watch-v1",
+          "des-water-court-v1"
+        ],
+        "route": {
+          "discover": [
+            "公告板的旧院收货图",
+            "后门水痕与灯位传闻",
+            "野外主路可直接看见水院南门"
+          ],
+          "enter": "任一入口足够。所有线索只提供方向或机会，不检查任务是否接受。",
+          "first_return": "带回潮湿拓印或记住水痕，交易路线可换一节电池/侧廊情报；没有物品也能口述已见的地标。",
+          "revisit": "换灯得知先前剪影背的是灯架；退水夹道发现修补台账，先前以为偷货的人可能在维持排水。"
+        },
+        "summary": "河口集的错误摊册、守夜人的灯位和回水院的水痕互为旁证。玩家可以不接委托先下去，也能先用消息换准备。",
+        "tags": [
+          "河口集",
+          "回水簿"
+        ],
+        "title": "回水簿·第一趟与第二趟",
+        "version": 1
+      },
+      {
+        "acceptance": [
+          "拒绝委托、无狗、没钱三种开局均可自行发现并返回。",
+          "第二次进入至少一个画面信息和一个判断发生变化。",
+          "没有实际实例时不会发送去空坐标的委托。"
+        ],
+        "anchors": {
+          "court": "已生成水院实例.south_entry",
+          "market": "已生成集市实例.market_board",
+          "watch": "集市实例.rear_gate"
+        },
+        "choices": {
+          "companions": "菠萝给嗅迹提示、留守或随行由玩家决定，不自动冲进未探区。",
+          "mystery": "账中第三种水位与池子现有两档不符，只留可用疑点，远古暗线不在首趟全揭晓。",
+          "tradeoff": "快卖拓印得30筹并丢掉一份可核验材料；先核对可得线路情报和一次谈价机会。复制件标记副本，不能当唯一原件无限卖。"
+        },
+        "decision": "approved",
+        "edge_cases": [
+          {
+            "rule": "保存开始刻与目标低水位；重进先计算进度并复原有限方块，再恢复实体和AI；若区块未就绪冻结此局部转换。",
+            "when": "退出发生在退水中"
+          },
+          {
+            "rule": "原地停留/召回沿用既有指令；苔痕和旋柄仍能由玩家直接观察，无强制嗅闻门。",
+            "when": "菠萝离队、受伤或没被带来"
+          },
+          {
+            "rule": "先验证3×3犬通路和顶梯旁犬用坡道占位；尚未施工验证前入口显示待验证，不能用狗传送掩盖堵路。",
+            "when": "带着菠萝下夹道"
+          },
+          {
+            "rule": "白天可从侧廊观察；灯只是改变取证角度，不是唯一钥匙。",
+            "when": "无电池/守夜人不在"
+          },
+          {
+            "rule": "台账保存原件转移事件，世界中旧买家保有查询入口；玩家可回院制作标副本的拓印继续推理。",
+            "when": "原件已卖"
+          },
+          {
+            "rule": "服务端以物品实例UUID原子检查持有者和转移状态；先成功者成交，另一方不扣/不发。",
+            "when": "两人同时卖同一件货"
+          },
+          {
+            "rule": "玩家、犬、队友和被拴实体任一占据保留体积即拒绝复原，顶梯和犬坡道始终保留。",
+            "when": "水位复原时通道里有实体"
+          },
+          {
+            "rule": "自由探索写同一组发现flag；之后问NPC按已见证据接话，不逼重走教学。",
+            "when": "没有接任何任务"
+          }
+        ],
+        "generation": {
+          "absence": "候选区域还未生成时，NPC只给区域情报；验证实例存在后才启用明确引路。",
+          "binding": "创建实例登记成功再生成联络信息；任务持世界UUID+结构实例UUID+锚点名，不硬写一个随机坐标。",
+          "branch": "不接受委托也保留空间、物品和发现的状态。"
+        },
+        "id": "des-river-return-v2",
+        "implementation": "design_only",
+        "kind": "journey",
+        "needs": [
+          {
+            "id": "des-river-layout-v1",
+            "lane": "B",
+            "title": "把回水簿三处画成分层坐标、端口与犬坡道的施工规格"
+          }
+        ],
+        "refs": [
+          "des-rain-market-v1",
+          "des-lamplight-watch-v1",
+          "des-water-court-v1"
+        ],
+        "revision_reason": "逐步走查发现v1虽说可自由探索，仍缺交易原件移交、退水中断、多人领奖和读档的可执行规则。",
+        "route": {
+          "discover": [
+            "公告板的旧院收货图",
+            "后门水痕与灯位传闻",
+            "野外主路可直接看见水院南门"
+          ],
+          "enter": "任一入口足够。所有线索只提供方向或机会，不检查任务是否接受。",
+          "first_return": "带回潮湿拓印或记住水痕，交易路线可换一节电池/侧廊情报；没有物品也能口述已见的地标。",
+          "revisit": "换灯得知先前剪影背的是灯架；退水夹道发现修补台账，先前以为偷货的人可能在维持排水。"
+        },
+        "state_contract": {
+          "player_flags": [
+            "saw_watermark",
+            "made_rubbing",
+            "transferred_original",
+            "received_first_trade"
+          ],
+          "scope": "世界UUID+结构实例UUID管理水院；玩家UUID+实例UUID管理线索和奖励。",
+          "separate": "发现状态可以共享空间，不共享别人的收条或奖励。",
+          "site_states": [
+            "undiscovered",
+            "seen_high",
+            "drained",
+            "maintenance_ledger_seen"
+          ]
+        },
+        "summary": "保持三入口自由发现；补齐两次回访、中断、实例绑定和狗不在场时的等价继续路径。",
+        "supersedes": "des-river-return-v1",
+        "tags": [
+          "河口集",
+          "回水簿"
+        ],
+        "test_walkthrough": [
+          "没钱无狗：野外看院→苔痕→旋柄→夹道→返城，能获得情报，零任务强制。",
+          "带狗：留守/随行/受伤召回三次走主路与夹道，保存重进，模型不改。",
+          "退水第1/6/11秒断线及区块卸载，重进占位无窒息、复制货或丢失线索。",
+          "两玩家同时用同一旋柄/同一原件，每笔只生效一次。",
+          "卖原件后空手回访仍可重查，第二次看到的排水维护与首见剪影互相解释。"
+        ],
+        "title": "回水簿·第一趟与第二趟",
+        "version": 2
+      },
+      {
+        "acceptance": "同一风向回放两相，低岸建议相反。半途退出再入不会重复扣货。无浮标、无犬、无音频仍能走高堤。",
+        "action": "右键既有风带挂点，先看带尾，再看浮标旁的双圈。向桥心且水圈外扩表示支线低岸已可走；同向内收且水尺逼近白线表示 至少 120 刻预警后按池型规则升水。其余组合只报风向，始终可绕行高堤。",
+        "basis": "取条件改变解释的想法。风带与蓄池的配合由游戏设计。",
+        "cost": "仅在 N1 等自然回潮池应用低岸推回与货损，损失由原回潮事件结算一次。回水院须主动复位且夹道无人，内收信号只在复位预警期间出现，有人进入立即撤销，不自动涨水。",
+        "decision": "approved",
+        "fallback": "风带丢失看固定水尺与水纹，字幕提示向外或向内，关闭粒子仍有静态刻线。菠萝只上干台回望。",
+        "id": "des-variable-wind-v1",
+        "implementation": "design_only",
+        "kind": "mechanic",
+        "mc": "挂点订阅同一池号的相位、版本和剩余刻，端口不齐显示待定。切区暂停，重进先确认高堤和干台，有人留岸则重新给足预警。无干台不升水。",
+        "refs": [
+          "kn-variable-wind-v1",
+          "des-water-court-v1"
+        ],
+        "summary": "岸上的风带两次都指向桥心，第一回水纹向外退，第二回却往里卷。只记方位的人会误判返程时机。",
+        "tags": [
+          "01",
+          "05",
+          "07",
+          "风带",
+          "回水"
+        ],
+        "title": "一面旗，两次回水",
+        "version": 1
+      },
+      {
+        "acceptance": "中途取下灯，验货恢复且不新增一次目击奖励。关音效、无犬、夜班人离场均可登记。",
+        "action": "靠近岗亭，值夜人说『我值的是桥头。墙那面，谁跟你说也有人？』右键支架转灯，照墙 120 刻。第 60 刻起一片影子延迟，玩家可记下角度，或提前转回去照货。",
+        "basis": "采用值夜人与观察范围的关系，新造灯位和异象。",
+        "cost": "转灯时失去货架的检查照明，本次验货计时暂停。影子沿墙移动，照明恢复后消退。没有货也能遇见，不占主通道，不自动扣钱。",
+        "decision": "approved",
+        "fallback": "值夜人不在时用交班板上的灯照范围，独行看两条错位轮廓和字幕。无动态效果时留静态阴影片，拒绝转灯可原路过桥。",
+        "id": "des-watch-angle-v1",
+        "implementation": "design_only",
+        "kind": "encounter",
+        "mc": "沿用后门每晚一次的灯位选择。换灯后才可试转支架，120 刻的观察不刷新灯位。灯座保存方向与剩余刻。服务器按已加载的灯、墙与支架三处条件触发，按班次和角度记首见。关闭区块暂停，支架被拆则还原检查照明。墙影只渲染，不能被菠萝索敌。",
+        "refs": [
+          "kn-watch-angle-v1",
+          "des-lamplight-watch-v1"
+        ],
+        "summary": "值夜人坚持说岸上只有一盏灯，玩家却能在对墙找到两片重叠的人影。把灯转过去，影子里有一个还保持着刚才的姿势。",
+        "tags": [
+          "03",
+          "06",
+          "08",
+          "值夜",
+          "河口集"
+        ],
+        "title": "灯照不到的那半墙",
+        "version": 1
+      },
+      {
+        "acceptance": [
+          "高低水位各自能从南门到东北出口。",
+          "任何时刻断线重进不会把人或犬卡在新方块内。",
+          "远看、侧看、低水位确实能分别发现新信息。"
+        ],
+        "decision": "approved",
+        "footprint": {
+          "axis": "x向东,z向南,y向上；本地原点西北地面",
+          "bounds": "x0..28,z0..22,y-5..4",
+          "dog_clearance": "所有主路净宽≥3、净高≥3，池边步道不小于2；不要求狗钻1格洞。",
+          "ports": [
+            "南门3×4",
+            "东北地表出口3×4",
+            "东侧地下检修廊3×3"
+          ],
+          "regions": {
+            "entry": [
+              12,
+              0,
+              21
+            ],
+            "exit": [
+              25,
+              0,
+              5
+            ],
+            "gallery": "x3..5,z5..18，净宽3格",
+            "hidden_passage": "x20..24,z5..8,y-3，净宽3格净高3格",
+            "pool": "x7..21,z8..16,y-1..-3，弧形边以阶梯表现"
+          },
+          "size": [
+            29,
+            10,
+            23
+          ]
+        },
+        "id": "des-water-court-v1",
+        "implementation": "design_only",
+        "interaction": {
+          "choices": [
+            "留下照明从主路返回。",
+            "退水进入夹道，承担消耗和黑暗。",
+            "记录水痕，回城打听后再来。"
+          ],
+          "reset": "离开不自动涨水。手动复位先检查夹道内玩家和犬，仍有人则拒绝并在旋柄显示原因。",
+          "trigger": "侧廊旋柄使用2秒预览退水范围，松手取消；完成后放水。"
+        },
+        "kind": "structure",
+        "mc": {
+          "build": "后续以模板Nbt+有限状态方块组实现，图纸仍需布局任务完善，当前无建筑资源。",
+          "persistent": [
+            "实例ID",
+            "水位",
+            "退水开始游戏刻",
+            "旋柄事务ID",
+            "发现和拾取位集"
+          ],
+          "visual": "水痕、漂叶、侧廊遮挡和出水方向统一指向，不能只靠对话说明。"
+        },
+        "refs": [
+          "kn-water-sightline-v1"
+        ],
+        "rules": {
+          "hint": "菠萝在泄水方向停步闻；无狗玩家沿湿苔和漂叶也可发现。",
+          "loot": "首次拓印只发一次；不在第一次观察时强制弹任务。",
+          "rescue": "夹道有单向顶梯通侧廊，水位改变不封死唯一出口。",
+          "water": "使用有界离散水位，不靠无限流体跨区块扩散。"
+        },
+        "states": {
+          "falling": "现实12秒退到y-2，水面标记和声音同步改变，夹道仍有实体护栏。",
+          "high": "池水在y-1，远看石刻，地下夹道不可进；侧廊可通。",
+          "low": "水位y-3，护栏移开可进夹道，连接有出口的检修廊。"
+        },
+        "summary": "先从院门看池，再绕到侧廊看水痕，退水后能看见夹道；每次观察多一个空间关系。",
+        "tags": [
+          "河口集",
+          "回水簿"
+        ],
+        "title": "回水院·看不见的泄水口",
+        "version": 1
+      }
+    ],
+    "knowledge": [
+      {
+        "id": "kn-closing-time-v1",
+        "locator": "u2:p11-22",
+        "refs": [
+          "src-beipai"
+        ],
+        "summary": "摊主与新人对费用生效时点的理解不同。广播和旁摊收拾东西，把口头约定的漏洞同时呈现在眼前。",
+        "tags": [
+          "09",
+          "05",
+          "闭市",
+          "交易"
+        ],
+        "title": "讲下价格，未必买到了时间"
+      },
+      {
+        "id": "kn-market-access-v1",
+        "locator": "u2:p1-10",
+        "refs": [
+          "src-beipai"
+        ],
+        "summary": "货物有价值并不保证能在某处卖出；控制场地的人和真正买家可以不是同一人。",
+        "tags": [
+          "行业",
+          "交易"
+        ],
+        "title": "交易资格也是一种货物"
+      },
+      {
+        "id": "kn-night-watch-v1",
+        "locator": "u5:p1-3",
+        "refs": [
+          "src-midao"
+        ],
+        "summary": "岗位和时间决定谁能在场；数名见证者可以被同一异常吸引，而不需要事先认识。",
+        "tags": [
+          "目击",
+          "夜间"
+        ],
+        "title": "为什么这人会在夜里看见异常"
+      },
+      {
+        "id": "kn-variable-wind-v1",
+        "locator": "u73:page",
+        "refs": [
+          "src-gaoyan"
+        ],
+        "summary": "本页写作者如何理解风水观念，又以季节、旱涝的变化说明人未必给同一风向固定的好坏评价。",
+        "tags": [
+          "01",
+          "05",
+          "07",
+          "风带"
+        ],
+        "title": "风的意义要看它出现时的条件"
+      },
+      {
+        "id": "kn-watch-angle-v1",
+        "locator": "u5:p4-11",
+        "refs": [
+          "src-midao"
+        ],
+        "summary": "轮班把熟悉的建筑切成各自知道的一半。说话人既依赖同伴，又无法解释看见的不寻常动作，紧张来自这种落差。",
+        "tags": [
+          "03",
+          "06",
+          "08",
+          "值夜"
+        ],
+        "title": "夜班分工留下视线空白"
+      },
+      {
+        "id": "kn-water-sightline-v1",
+        "locator": "u72:page + u76:page",
+        "refs": [
+          "src-gaoyan"
+        ],
+        "summary": "照片里的水院与后文的水池、视线、出水口可以关联阅读。外观和隐藏水路适合设计不同距离、不同水位的发现。",
+        "tags": [
+          "水文",
+          "视线"
+        ],
+        "title": "从水院的形状想到第三个观察位置"
+      }
+    ],
+    "sources": [
+      {
+        "author": "云峰",
+        "format": "txt",
+        "id": "src-beipai",
+        "kind": "fiction_text",
+        "locator": "u1–u1807，按原文件行序分段，u2:p1-10 对应第 73–82 行",
+        "sha256": "88360ccf62b34807d9606ddbcdc0e5391b8d47716f69ad13cc95fbd51a687d88",
+        "structure": {
+          "encoding": "gb18030",
+          "extra_headings": [
+            39924,
+            42834,
+            47066,
+            51367,
+            56065,
+            56344,
+            68540,
+            72307,
+            72943,
+            80961,
+            83408,
+            83717,
+            83937,
+            84882,
+            86382,
+            90199,
+            90470,
+            90557,
+            91583,
+            96644,
+            97907,
+            103196,
+            108813,
+            113285,
+            114747,
+            116230,
+            127010,
+            135861
+          ],
+          "lines": 141967,
+          "regular_headings": 1757,
+          "trailer_start": 141966,
+          "unit_count": 1807,
+          "untitled_markers": [
+            2035,
+            2296,
+            8602,
+            10998,
+            17906,
+            19740,
+            25529,
+            26430,
+            36284,
+            52491,
+            55345,
+            60607,
+            66919,
+            67106,
+            69868,
+            77642,
+            84948,
+            93369,
+            97495,
+            106063,
+            125141,
+            133056
+          ]
+        },
+        "summary": "古玩市场里，货的真假、摊位的归属和谁能开口要钱是三个问题。适合设计新人入行、地盘与中间人。",
+        "title": "北派盗墓笔记"
+      },
+      {
+        "author": "高延",
+        "format": "pdf",
+        "id": "src-gaoyan",
+        "kind": "illustrated_study",
+        "locator": "物理页 u1–u405，u4:page 图3-1，u72:page 印刷页666 图3-5，u76:page 印刷页670",
+        "sha256": "f7f33c3570d51bc0c49c9aa03a7f2e69b675ea6e962a507e456f2d0c32b4763a",
+        "structure": {
+          "bookmarks": 0,
+          "pages_with_images": 405,
+          "pages_with_text": 0,
+          "unit_count": 405
+        },
+        "summary": "可对照墓地照片与后文关于水池、视线和出水口的讨论。适合从同一处景物设计远看、近看、水位变化三次发现。",
+        "title": "中国的宗教系统及其古代形式、变迁、历史及现状 第三卷 墓葬（下）"
+      },
+      {
+        "author": "蛇从革",
+        "format": "epub",
+        "id": "src-midao",
+        "kind": "fiction_text",
+        "locator": "OEBPS/content.opf，spine u1–u24，u4 为章图，u5:p1-3 位于 OEBPS/text00004.html",
+        "sha256": "6fcbd9cf86138765f999714e3dafe3a14e79c01c27ca1f1b9b6d359a6e868133",
+        "structure": {
+          "chapter_bodies": [
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19,
+            21,
+            23
+          ],
+          "chapter_plates": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ],
+          "image_files": 13,
+          "toc_unit": 24,
+          "unit_count": 24
+        },
+        "summary": "一件异事把本来无缘相识的人吸引到一起。夜班保安等普通职业能解释谁在现场、为何目睹异常、又有哪些人会追问。",
+        "title": "密道追踪"
+      }
+    ],
+    "tasks": [
+      {
+        "acceptance": "mystery scale companion layout",
+        "depends_on": [
+          "mystery",
+          "scale",
+          "companion"
+        ],
+        "group": "独立扩展",
+        "id": "backlog",
+        "inputs": "远古线、密度变体和伙伴支线。",
+        "lane": "lead",
+        "output": "保留一个有明确动作与复用位置的扩展包，余项留档。",
+        "priority": 42,
+        "tags": [
+          "10",
+          "07",
+          "09",
+          "03"
+        ],
+        "title": "为第二批选择一个足以改变玩法的分支"
+      },
+      {
+        "acceptance": "NPC 离场后仍能继续，同行有具体代价，口令不覆盖犬主停战。",
+        "depends_on": [
+          "read-watch"
+        ],
+        "group": "首个灰盒准备",
+        "id": "cast",
+        "inputs": "夜班卡、地面人物和派系设定。",
+        "lane": "B",
+        "output": "新人跟队、自任把头和独行三条人手方案，按班次给出一句可直接用的对白与选择。",
+        "priority": 88,
+        "tags": [
+          "03",
+          "04",
+          "09"
+        ],
+        "title": "给把头和夜班人不同的选择"
+      },
+      {
+        "acceptance": "先标预警，再放后果。回访不重抽答案，同一方位在不同相位有不同读法。",
+        "depends_on": [
+          "read-wind"
+        ],
+        "group": "首个灰盒准备",
+        "id": "clue",
+        "inputs": "风向卡与现有水院、浮标和风带设计。",
+        "lane": "B",
+        "output": "一个有条件的信号、一个读错的损失、一条静音无犬替代和一条撤离线。",
+        "priority": 91,
+        "tags": [
+          "01",
+          "05",
+          "08"
+        ],
+        "title": "把风带与水位做成同一现场的两次判断"
+      },
+      {
+        "acceptance": "写清哪些做过、哪些仅见源码、哪些需要实现。无犬鸭可过，不改外观。",
+        "depends_on": [],
+        "group": "独立扩展",
+        "id": "companion",
+        "inputs": "冻结清单、dog-care-audit 和原验收。",
+        "lane": "mc",
+        "output": "普通照料、回床、倒地、搜索、第二犬与鸭各自的动作和测试表。",
+        "priority": 53,
+        "tags": [
+          "03",
+          "04",
+          "08"
+        ],
+        "title": "检查犬照料与浅水侦察的独立边界"
+      },
+      {
+        "acceptance": "明确哪些能复用、哪些须新写，单机、共同运行、性能、无音频与存档副本都有验证办法。",
+        "depends_on": [
+          "signals"
+        ],
+        "group": "首个灰盒准备",
+        "id": "engineering",
+        "inputs": "路线和信号规格、工作站锁、现有代码和 TOOLS-DECISION。",
+        "lane": "mc",
+        "output": "方块、实体、组件、存档、资源路径和依赖矩阵。候选模组单独列有无替代。",
+        "priority": 89,
+        "tags": [
+          "01",
+          "05",
+          "07",
+          "08"
+        ],
+        "title": "锁最小灰盒工程边界"
+      },
+      {
+        "acceptance": "同朝对比至少改变判断或回路，身份、封土、财富和机关数量不做单调绑定。",
+        "depends_on": [
+          "survey-layout"
+        ],
+        "group": "独立扩展",
+        "id": "era",
+        "inputs": "结构对照、FE04/07/41、旧葬制维度。",
+        "lane": "C",
+        "output": "普通家庭、任官者、贵族和王室的差异表及两种可玩布局。",
+        "priority": 56,
+        "tags": [
+          "01",
+          "02"
+        ],
+        "title": "让同一时期的身份改变空间"
+      },
+      {
+        "acceptance": "逐例有预期状态、恢复操作和不可重复收益，发现大冲突直接给替代。",
+        "depends_on": [
+          "revisit",
+          "signals"
+        ],
+        "group": "首个灰盒准备",
+        "id": "failure",
+        "inputs": "回访和音画规格、实例状态和交接账。",
+        "lane": "C",
+        "output": "反例表，覆盖越墙、拆门、放弃、误报、犬倒地、断线、两人抢同一物、错过闭市。",
+        "priority": 92,
+        "tags": [
+          "05",
+          "06",
+          "07",
+          "09"
+        ],
+        "title": "逆序与失败复盘"
+      },
+      {
+        "id": "gap-des-river-layout-v1",
+        "lane": "B",
+        "refs": [
+          "des-river-return-v2"
+        ],
+        "target_design": "des-river-layout-v1",
+        "title": "把回水簿三处画成分层坐标、端口与犬坡道的施工规格"
+      },
+      {
+        "acceptance": "逐个核查 11 类施工输入；缺关键输入就派补件并保留阻塞。交接止于开建前，不自报施工或实机通过。",
+        "depends_on": [
+          "failure",
+          "engineering"
+        ],
+        "group": "首个灰盒准备",
+        "id": "handoff",
+        "inputs": "失败复盘、工程边界、依赖版本及首趟设计。",
+        "lane": "lead",
+        "output": "锁定最小可建片段的版本、文件、所有者、图纸、测试种子、验收步骤和失败回退。",
+        "priority": 95,
+        "tags": [
+          "首包只做回水簿的集市、后门和水院。核对失败复盘、工程边界、依赖版本、分层图及退路。"
+        ],
+        "title": "签出首个灰盒施工包"
+      },
+      {
+        "acceptance": "覆盖尚未生成、已验证、入口损坏三例。无落点时没有付费派单。",
+        "depends_on": [],
+        "group": "首个灰盒准备",
+        "id": "instance",
+        "inputs": "SPEC 07 与旧 generation-spec 的候选点、干路和实例键。",
+        "lane": "mc",
+        "output": "可派发目标结构、地图锚点、筛选伪代码和三份测试输入。",
+        "priority": 94,
+        "tags": [
+          "07",
+          "09"
+        ],
+        "title": "限定地表可派发目标"
+      },
+      {
+        "acceptance": "层高和转台有数，坡道落差能走通。未实测处列入灰盒验收，不更改整个 F1。",
+        "depends_on": [
+          "survey-layout"
+        ],
+        "group": "独立扩展",
+        "id": "layout",
+        "inputs": "限定供饭廊片段的端口、标高、回程与带犬站位，作为第二批几何对照，不纳入首个施工包。",
+        "lane": "mc",
+        "output": "限定供饭廊片段的格网、纵横剖面、三维占位数据、端口、回程与带犬站位。",
+        "priority": 52,
+        "tags": [
+          "01",
+          "07"
+        ],
+        "title": "用 F1 供饭廊校准人犬转身尺寸"
+      },
+      {
+        "acceptance": "利益和签约条件解释冲突。独行、拒接和公共渠道都能走下去。",
+        "depends_on": [
+          "survey-industry",
+          "trade"
+        ],
+        "group": "独立扩展",
+        "id": "market",
+        "inputs": "地面交班、派系、分账和夜市。",
+        "lane": "B",
+        "output": "一个异地买家、一个可信引荐、一场追查与一个能收束的错认。",
+        "priority": 59,
+        "tags": [
+          "09",
+          "04",
+          "06"
+        ],
+        "title": "把联系人接到第二个聚落"
+      },
+      {
+        "acceptance": "有反证，能先解开当代伪造，再保留一个值得下一趟下墓的真问题。",
+        "depends_on": [
+          "survey-lore",
+          "object",
+          "market"
+        ],
+        "group": "独立扩展",
+        "id": "mystery",
+        "inputs": "远古母题、器物状态、市场证词。",
+        "lane": "B",
+        "output": "两次跨时代见证与一条可选择追到底的阴谋。",
+        "priority": 54,
+        "tags": [
+          "10",
+          "06",
+          "02",
+          "09"
+        ],
+        "title": "把远古纹样与现时代伪造接到一起"
+      },
+      {
+        "acceptance": "满包、破坏、双人同时取和重进都只有一个持有者。缺原件能补关键线索。",
+        "depends_on": [
+          "trade"
+        ],
+        "group": "首个灰盒准备",
+        "id": "object",
+        "inputs": "唯一拓印模板、图层与损坏状态，普通可交易品对照，以及收藏、修复和账目接口。",
+        "lane": "B",
+        "output": "唯一器物模板、里层和损坏状态，普通可交易品对照，以及收藏、修复和账目接口。",
+        "priority": 87,
+        "tags": [
+          "回水簿的潮湿拓印与普通可售副本、双系封罐旧样例、合同。"
+        ],
+        "title": "让一件货物承担故事代价"
+      },
+      {
+        "acceptance": [
+          "记录实际阅读范围",
+          "给出玩家选择、代价、MC落点和差分"
+        ],
+        "id": "pilot-a-market",
+        "lane": "A",
+        "reads": [
+          {
+            "locator": "u2:p1-10",
+            "source": "src-beipai"
+          }
+        ],
+        "refs": [
+          "src-beipai"
+        ],
+        "title": "从开摊冲突做一张可绕过的市场卡"
+      },
+      {
+        "id": "pilot-a-watch",
+        "lane": "A",
+        "reads": [
+          {
+            "locator": "u5:p1-3",
+            "source": "src-midao"
+          }
+        ],
+        "refs": [
+          "src-midao"
+        ],
+        "title": "从夜班岗位设计在场人与目击线索"
+      },
+      {
+        "id": "pilot-a-water",
+        "lane": "A",
+        "reads": [
+          {
+            "locator": "u72:page",
+            "source": "src-gaoyan"
+          },
+          {
+            "locator": "u76:page",
+            "source": "src-gaoyan"
+          }
+        ],
+        "refs": [
+          "src-gaoyan"
+        ],
+        "title": "连看图3-5与后文，设计可回访水院"
+      },
+      {
+        "depends_on": [
+          "pilot-a-market",
+          "pilot-a-watch",
+          "pilot-a-water"
+        ],
+        "id": "pilot-b-return",
+        "lane": "B",
+        "title": "把三张局部卡组合成一次自由发现与回访"
+      },
+      {
+        "depends_on": [
+          "pilot-b-return"
+        ],
+        "id": "pilot-c-return",
+        "lane": "C",
+        "title": "深化中断、无狗、离线与重复领奖规则"
+      },
+      {
+        "acceptance": "显示费、剩余时间、签订与撤回。至少一条零券路线。",
+        "depends_on": [],
+        "group": "首个灰盒准备",
+        "id": "read-closing",
+        "inputs": "北派 u2:p11-22，结合前段的摊位争议。",
+        "lane": "A",
+        "output": "一条成交窗口规则、一项可识别的不利条款及下一未读位置。",
+        "priority": 98,
+        "reads": [
+          {
+            "locator": "u2:p11-22",
+            "source": "src-beipai"
+          }
+        ],
+        "refs": [
+          "src-beipai"
+        ],
+        "tags": [
+          "09",
+          "05"
+        ],
+        "title": "读闭市前一笔交易"
+      },
+      {
+        "acceptance": "同一异常在两处可见内容不同，缺一名证人仍有办法确认。",
+        "depends_on": [],
+        "group": "首个灰盒准备",
+        "id": "read-watch",
+        "inputs": "密道 u5:p4-11，结合前段的夜班身份。",
+        "lane": "A",
+        "output": "角色视线、当班范围、一次无声也能看懂的惊吓。",
+        "priority": 97,
+        "reads": [
+          {
+            "locator": "u5:p4-11",
+            "source": "src-midao"
+          }
+        ],
+        "refs": [
+          "src-midao"
+        ],
+        "tags": [
+          "03",
+          "06",
+          "08"
+        ],
+        "title": "读夜班分工与不同目击位置"
+      },
+      {
+        "acceptance": "只用读到的页，明确换相前兆、反制、存档与物理出口。",
+        "depends_on": [],
+        "group": "首个灰盒准备",
+        "id": "read-wind",
+        "inputs": "高延物理页 73，保留印刷页和未完句，参照水院卡。",
+        "lane": "A",
+        "output": "一条随场景变化的风带判断和同一方位的相反结果。",
+        "priority": 96,
+        "reads": [
+          {
+            "locator": "u73:page",
+            "source": "src-gaoyan"
+          }
+        ],
+        "refs": [
+          "src-gaoyan"
+        ],
+        "tags": [
+          "01",
+          "05",
+          "07"
+        ],
+        "title": "读图版后的风向讨论"
+      },
+      {
+        "acceptance": "给出原路与改路的成本。不能只换台词、刷第二份宝或强迫重走整座墓。",
+        "depends_on": [
+          "route"
+        ],
+        "group": "首个灰盒准备",
+        "id": "revisit",
+        "inputs": "第一趟的货物、关系和当前地形状态。",
+        "lane": "C",
+        "output": "一次因先前行为改变的返程或次日事件，注明旧版差异和可推翻条件。",
+        "priority": 90,
+        "tags": [
+          "06",
+          "09",
+          "05"
+        ],
+        "title": "让知道谜底的人仍有选择"
+      },
+      {
+        "acceptance": "rumor clue object",
+        "depends_on": [
+          "rumor",
+          "layout",
+          "clue",
+          "object"
+        ],
+        "group": "首个灰盒准备",
+        "id": "route",
+        "inputs": "地表消息、供饭廊片段、风带、合同与货物。",
+        "lane": "B",
+        "output": "首轮库须先完成 gap-des-river-layout-v1。自由进入、领委托、临阵撤回均可继续。主目标不依赖派系、狗或音频。",
+        "priority": 93,
+        "tags": [
+          "地表消息、回水簿三处布局（接首轮时取",
+          "des-river-layout-v1）、风带、合同与货物。"
+        ],
+        "title": "串联河口集出发、遭遇、撤退和回访"
+      },
+      {
+        "acceptance": "给出时间、地图精度、失效补救、已发现去重和同日未送达重试。",
+        "depends_on": [
+          "instance",
+          "cast"
+        ],
+        "group": "首个灰盒准备",
+        "id": "rumor",
+        "inputs": "结构登记、当前人手与营业时间。",
+        "lane": "B",
+        "output": "一条付费真消息、一条错报、一条先发现后领委托路径，共用锚点。",
+        "priority": 92,
+        "tags": [
+          "06",
+          "07",
+          "09"
+        ],
+        "title": "将消息发往已存在的入口"
+      },
+      {
+        "acceptance": "分开候选、实际生成、可派单、可达，变体至少改变一项行动。",
+        "depends_on": [
+          "instance",
+          "era"
+        ],
+        "group": "独立扩展",
+        "id": "scale",
+        "inputs": "候选点契约、身份变体、F1/N1/P4 规格。",
+        "lane": "C",
+        "output": "固定种子的抽样方法与异常种子记录格式。",
+        "priority": 51,
+        "tags": [
+          "07",
+          "01",
+          "05"
+        ],
+        "title": "复查墓群密度和重复度"
+      },
+      {
+        "acceptance": "低粒子、无音频、减弱动态仍能读出风险和方向。中断不误结算。",
+        "depends_on": [
+          "route"
+        ],
+        "group": "首个灰盒准备",
+        "id": "signals",
+        "inputs": "整趟事件顺序和现有声音事件草名。",
+        "lane": "mc",
+        "output": "材质、模型比例、触点、动作时间、字幕、环境声、原创声音和人物声线清单。",
+        "priority": 87,
+        "tags": [
+          "08",
+          "03",
+          "05"
+        ],
+        "title": "给关键动作交付静音和有声规格"
+      },
+      {
+        "acceptance": "给出一种无手机的联络方式，并处理错过回电。",
+        "depends_on": [],
+        "group": "独立扩展",
+        "id": "survey-industry",
+        "inputs": "CONTEXT 行业时期路线、河口集人名表、现有行业卡。",
+        "lane": "discover",
+        "output": "一张年代场景卡，含可用来源、替代参考和一处会影响营业时间或消息送达的细节。",
+        "priority": 62,
+        "tags": [
+          "09",
+          "03",
+          "08"
+        ],
+        "title": "补 1998 年的交班与来信"
+      },
+      {
+        "acceptance": "不能访问整书时用现有简报摘要，标明实际可读范围。指出一处改变路线的差异。",
+        "depends_on": [],
+        "group": "独立扩展",
+        "id": "survey-layout",
+        "inputs": "古墓原型 F1、来源种子 FE04/09/18、CONTEXT P0。",
+        "lane": "discover",
+        "output": "一组结构与饰面差异以及一条可交给设计位的图版或文字定位。",
+        "priority": 61,
+        "tags": [
+          "01",
+          "07"
+        ],
+        "title": "补首批墓室空间对照"
+      },
+      {
+        "acceptance": "说明玩家在两处怎么认出关联，缺其中一处也能独立完成探险。",
+        "depends_on": [],
+        "group": "独立扩展",
+        "id": "survey-lore",
+        "inputs": "CONTEXT 远古路线、既有器物卡与地域台账。",
+        "lane": "discover",
+        "output": "一个独创母题、一次后人仿造和两条可区分的线索。",
+        "priority": 47,
+        "tags": [
+          "10",
+          "02"
+        ],
+        "title": "补远古文明的跨时代母题"
+      },
+      {
+        "acceptance": "签约前显示所有费用，成功、损货和退单分别算账。重载、重复签收均不复制。",
+        "depends_on": [
+          "read-closing"
+        ],
+        "group": "首个灰盒准备",
+        "id": "trade",
+        "inputs": "闭市卡、原 WORLD-SYSTEMS 价目与订单。",
+        "lane": "B",
+        "output": "一笔含议价、取回、背叛、冻结和分配的合同，以及不接单收益。",
+        "priority": 89,
+        "tags": [
+          "09",
+          "04",
+          "05"
+        ],
+        "title": "连接情报费、买卖与分账"
+      }
+    ]
+  },
+  "events": [
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "pilot-a-market",
+      "note": null,
+      "worker": "root-host"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "pilot-a-market",
+      "note": "5540733013b6d8dfdb2b020386b3e476cfd1e0521a5a039df1b86c0e51fbdf20",
+      "worker": "root-host"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "pilot-a-watch",
+      "note": null,
+      "worker": "root-host"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "pilot-a-watch",
+      "note": "72adec9c5e38df8b90fd2e4052f2506e4f4e49e29876dfa25cdaf828e568e010",
+      "worker": "root-host"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "pilot-a-water",
+      "note": null,
+      "worker": "root-host"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "pilot-a-water",
+      "note": "dfacc178cea7e486a1b399e750c158096c4b57114c5a50837af19600fa3646a8",
+      "worker": "root-host"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "pilot-b-return",
+      "note": null,
+      "worker": "root-host"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "pilot-b-return",
+      "note": "9e2db76ad2c0fe060037f79aff2b8bb6bcf97b240688bd7ed71aac2a46da4493",
+      "worker": "root-host"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "pilot-c-return",
+      "note": null,
+      "worker": "root-host"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "pilot-c-return",
+      "note": "32bb04a9727f9d0347f8129309e2e5e84a77c2b9bf41a7793b447af96a03b398",
+      "worker": "root-host"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "read-closing",
+      "note": null,
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "read-closing",
+      "note": "79eb5aee9c9d84d90d0323fcfa19514efed6f57e15caba6a4d0d862802018749",
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "read-watch",
+      "note": null,
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "read-watch",
+      "note": "ce1985e494ed75e34aae9a2befec454f1a0e69dec6457dff4eadc875672d3689",
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    },
+    {
+      "action": "claim",
+      "at": 1798892811,
+      "job": "read-wind",
+      "note": null,
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    },
+    {
+      "action": "finish",
+      "at": 1798892811,
+      "job": "read-wind",
+      "note": "7af0695437482a90eb1294f436b255c8e54d4bc54980e69a69a615908220916a",
+      "worker": "studio-lead-gpt-6.3-astra-ultra"
+    }
+  ],
+  "jobs": [
+    {
+      "attempts": 0,
+      "id": "backlog",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "cast",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "clue",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "companion",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "engineering",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "era",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "failure",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "gap-des-river-layout-v1",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "handoff",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "instance",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "layout",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "market",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "mystery",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "object",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 1,
+      "id": "pilot-a-market",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-rain-market-v1"
+          ],
+          "knowledge": [
+            "kn-market-access-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "pilot-a-market",
+        "notes": {
+          "coverage": [
+            {
+              "locator": "u2:p1-10",
+              "next": "u2:p11-22",
+              "original_lines": "73-82",
+              "read": "complete_for_range",
+              "source": "src-beipai"
+            }
+          ]
+        },
+        "outputs": {
+          "designs": [
+            "des-rain-market-v1"
+          ],
+          "knowledge": [
+            "kn-market-access-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "5540733013b6d8dfdb2b020386b3e476cfd1e0521a5a039df1b86c0e51fbdf20",
+        "summary": "实读第2阅读单元前10段。把货物真假与进入交易场的资格分开，原创雨棚交易卡，不移植人物和原作情节。",
+        "worker": "root-host"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "pilot-a-watch",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-lamplight-watch-v1"
+          ],
+          "knowledge": [
+            "kn-night-watch-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "pilot-a-watch",
+        "notes": {
+          "coverage": [
+            {
+              "locator": "u5:p1-3",
+              "next": "u5:p4-11",
+              "read": "complete_for_range",
+              "source": "src-midao",
+              "spine": "OEBPS/text00004.html"
+            }
+          ]
+        },
+        "outputs": {
+          "designs": [
+            "des-lamplight-watch-v1"
+          ],
+          "knowledge": [
+            "kn-night-watch-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "72adec9c5e38df8b90fd2e4052f2506e4f4e49e29876dfa25cdaf828e568e010",
+        "summary": "实读密道追踪spine5前3段。只取夜班岗位提供在场理由和异事聚人机制，原创灯位目击卡。",
+        "worker": "root-host"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "pilot-a-water",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-water-court-v1"
+          ],
+          "knowledge": [
+            "kn-water-sightline-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "pilot-a-water",
+        "notes": {
+          "coverage": [
+            {
+              "locator": "u72:page",
+              "method": "visual_page",
+              "printed_page": 666,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            },
+            {
+              "links_to": "u72:page",
+              "locator": "u76:page",
+              "method": "visual_page",
+              "printed_page": 670,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            }
+          ]
+        },
+        "outputs": {
+          "designs": [
+            "des-water-court-v1"
+          ],
+          "knowledge": [
+            "kn-water-sightline-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "dfacc178cea7e486a1b399e750c158096c4b57114c5a50837af19600fa3646a8",
+        "summary": "目视高延书物理72页图3-5及76页正文（印刷666/670）。保留图文关联，取水院、视线和隐蔽出水口，原创三水位探索。",
+        "worker": "root-host"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "pilot-b-return",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-river-return-v1"
+          ],
+          "knowledge": [],
+          "sources": [],
+          "tasks": [
+            "pilot-c-return"
+          ]
+        },
+        "finished": 1798892811,
+        "id": "pilot-b-return",
+        "notes": {},
+        "outputs": {
+          "designs": [
+            "des-river-return-v1"
+          ],
+          "knowledge": [],
+          "sources": [],
+          "tasks": [
+            "pilot-c-return"
+          ]
+        },
+        "result_sha256": "9e2db76ad2c0fe060037f79aff2b8bb6bcf97b240688bd7ed71aac2a46da4493",
+        "summary": "把三张来源卡组合成“能绕开交易进入、能空手返回、值得第二次进入”的一趟；剧情、地点与人物均为本包原创。",
+        "worker": "root-host"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "pilot-c-return",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-river-return-v2"
+          ],
+          "knowledge": [],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "pilot-c-return",
+        "notes": {},
+        "outputs": {
+          "designs": [
+            "des-river-return-v2"
+          ],
+          "knowledge": [],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "32bb04a9727f9d0347f8129309e2e5e84a77c2b9bf41a7793b447af96a03b398",
+        "summary": "完成局部深化v2并保留v1历史，指出下一单具体缺口：实际分层布局和犬坡道，尚未启动游戏施工。",
+        "worker": "root-host"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "read-closing",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-closing-time-v1"
+          ],
+          "knowledge": [
+            "kn-closing-time-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "read-closing",
+        "notes": {
+          "coverage": [
+            {
+              "first_line": 83,
+              "last_line": 94,
+              "locator": "u2:p11-22",
+              "method": "TXT 按段读原文",
+              "next": "u2:p23",
+              "read": "complete_for_range",
+              "source": "src-beipai"
+            }
+          ],
+          "follow_up": "给已有 trade 任务补上铺布、封样、成交三个时间点。下一窗由调度另领，不重复排本段。"
+        },
+        "outputs": {
+          "designs": [
+            "des-closing-time-v1"
+          ],
+          "knowledge": [
+            "kn-closing-time-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "79eb5aee9c9d84d90d0323fcfa19514efed6f57e15caba6a4d0d862802018749",
+        "summary": "把摊位价改造成剩余营业时间的选择。可付费抢尾市，也可免费登记次日再来。",
+        "worker": "studio-lead-gpt-6.3-astra-ultra"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "read-watch",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-watch-angle-v1"
+          ],
+          "knowledge": [
+            "kn-watch-angle-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "read-watch",
+        "notes": {
+          "coverage": [
+            {
+              "document": "OEBPS/text00004.html",
+              "locator": "u5:p4-11",
+              "method": "EPUB 按 spine 顺序读正文，不给相邻章图计进度",
+              "next": "u5:p12",
+              "read": "complete_for_range",
+              "source": "src-midao"
+            }
+          ],
+          "follow_up": "cast 任务给两名角色各一条受视线约束的口述。"
+        },
+        "outputs": {
+          "designs": [
+            "des-watch-angle-v1"
+          ],
+          "knowledge": [
+            "kn-watch-angle-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "ce1985e494ed75e34aae9a2befec454f1a0e69dec6457dff4eadc875672d3689",
+        "summary": "夜班人按灯位提供局部证词。玩家从对墙看到另一个影子，转灯要在弄清真相与照亮退路之间选择。",
+        "worker": "studio-lead-gpt-6.3-astra-ultra"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 1,
+      "id": "read-wind",
+      "reason": null,
+      "receipt": {
+        "added": {
+          "designs": [
+            "des-variable-wind-v1"
+          ],
+          "knowledge": [
+            "kn-variable-wind-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "finished": 1798892811,
+        "id": "read-wind",
+        "notes": {
+          "coverage": [
+            {
+              "locator": "u73:page",
+              "method": "查看原 PDF 物理页图，未按 OCR 文字充数",
+              "next": "u74:page",
+              "open_questions": [
+                "页首接前页，末句延至下一页，未补写跨页部分。"
+              ],
+              "printed_page": 667,
+              "read": "complete_for_page",
+              "source": "src-gaoyan"
+            }
+          ],
+          "follow_up": "已有 clue 任务负责补写相反读法的时序用例。"
+        },
+        "outputs": {
+          "designs": [
+            "des-variable-wind-v1"
+          ],
+          "knowledge": [
+            "kn-variable-wind-v1"
+          ],
+          "sources": [],
+          "tasks": []
+        },
+        "result_sha256": "7af0695437482a90eb1294f436b255c8e54d4bc54980e69a69a615908220916a",
+        "summary": "风向不直接告诉玩家好坏。看风带与水位是否合拍，同向在前后两次可以给出相反行动。",
+        "worker": "studio-lead-gpt-6.3-astra-ultra"
+      },
+      "state": "done"
+    },
+    {
+      "attempts": 0,
+      "id": "revisit",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "route",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "rumor",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "scale",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "signals",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "survey-industry",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "survey-layout",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "survey-lore",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    },
+    {
+      "attempts": 0,
+      "id": "trade",
+      "reason": null,
+      "receipt": null,
+      "state": "ready"
+    }
+  ],
+  "schema": "studio-v1",
+  "sha256": "43b5af388b2f48581d21950d9b20fd2a42d3c350fe81af005f065d8e8fbd281d"
+}

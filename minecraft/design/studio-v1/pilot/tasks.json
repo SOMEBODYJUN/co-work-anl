@@ -1,0 +1,64 @@
+{
+  "tasks": [
+    {
+      "id": "pilot-a-market",
+      "title": "从开摊冲突做一张可绕过的市场卡",
+      "lane": "A",
+      "refs": [
+        "src-beipai"
+      ],
+      "reads": [
+        {
+          "source": "src-beipai",
+          "locator": "u2:p1-10"
+        }
+      ],
+      "acceptance": [
+        "记录实际阅读范围",
+        "给出玩家选择、代价、MC落点和差分"
+      ]
+    },
+    {
+      "id": "pilot-a-watch",
+      "title": "从夜班岗位设计在场人与目击线索",
+      "lane": "A",
+      "refs": [
+        "src-midao"
+      ],
+      "reads": [
+        {
+          "source": "src-midao",
+          "locator": "u5:p1-3"
+        }
+      ]
+    },
+    {
+      "id": "pilot-a-water",
+      "title": "连看图3-5与后文，设计可回访水院",
+      "lane": "A",
+      "refs": [
+        "src-gaoyan"
+      ],
+      "reads": [
+        {
+          "source": "src-gaoyan",
+          "locator": "u72:page"
+        },
+        {
+          "source": "src-gaoyan",
+          "locator": "u76:page"
+        }
+      ]
+    },
+    {
+      "id": "pilot-b-return",
+      "title": "把三张局部卡组合成一次自由发现与回访",
+      "lane": "B",
+      "depends_on": [
+        "pilot-a-market",
+        "pilot-a-watch",
+        "pilot-a-water"
+      ]
+    }
+  ]
+}
