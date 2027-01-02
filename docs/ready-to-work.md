@@ -1,6 +1,6 @@
 # 本批待识读任务
 
-原稿已保存并登记。下表是待办，不是识读完成清单。页数经 PyMuPDF 与 pypdf 分别核对，全部物理页可渲染，尚未正文识读或独立复核。
+这是最初批次的来源登记快照。下表的识读状态已随远端推进，当前任务以 `tasks/` 和 `notes queue` 为准；全部未完成笔记的开工词见[当前分工](../prompts/current-assignments.md)。
 
 | 批次 | ID | 原始文件名 | 物理页数 |
 | --- | --- | --- | ---: |
@@ -22,4 +22,4 @@
 
 流程原包在 `input/workflow/math-notes-project.zip`；合同已接入本分支，包内演示/合成验证不算本批成果。完整来源哈希、页段、别名见 `docs/input-map.json`；动态状态以 `notes queue` 读取的远端 `tasks/` 为准。
 
-GPT Pro 直接使用 [完整启动词](../prompts/launch-prompt.md)。Boss、RUN 自动生成，认领后建立每份独立工作区，无需用户再指定编号或分配课次。
+新对话使用[当前分工](../prompts/current-assignments.md)中对应的角色、笔记 ID 与 RUN 开工。

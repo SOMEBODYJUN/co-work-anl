@@ -63,9 +63,10 @@ def current_batch(tasks):
 def summary(tasks):
     batch = current_batch(tasks)
     return {'counts': dict(Counter(t['status'] for t in tasks)), 'current_batch': batch,
-            'max_active_notes': 4, 'tasks': tasks,
-            'claimable': [t['note_id'] for t in tasks if t['status'] == 'pending'
-                          and (t['batch'] == batch or t['note_id'] == 'DG')],
+            'max_active_notes': len(tasks), 'auto_active_limit': 3, 'tasks': tasks,
+            'claimable': [t['note_id'] for t in tasks if t['status'] == 'pending'],
+            'auto_claimable': [t['note_id'] for t in tasks
+                               if t['status'] == 'pending' and t['batch'] == batch],
             'completion_certified': False}
 
 
@@ -135,16 +136,13 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
             target = next((t for t in tasks if t['note_id'] == args.note), None)
             if target is None: raise ValueError('Unknown note ID')
             if target in existing: return [], [target]
-            if target not in available and not (target['note_id'] == 'DG' and target['status'] == 'pending'):
-                raise ValueError('Note is owned, blocked, complete, or outside the current batch')
+            if target['status'] != 'pending':
+                raise ValueError('Note is already owned, blocked, or complete')
             selected = [target]
         else:
             selected = available[:max(0, args.limit - len(existing))]
-        if args.note == 'DG':
-            slots = 1 - sum(t['status'] == 'claimed' and t['note_id'] == 'DG' for t in tasks)
-        else:
-            slots = 3 - sum(t['status'] == 'claimed' and t['note_id'] != 'DG' for t in tasks)
-        selected = selected[:max(0, slots)]
+            slots = 3 - sum(t['status'] == 'claimed' for t in tasks)
+            selected = selected[:max(0, slots)]
         for task in selected:
             task.update(status='claimed', owner=actor, run=run,
                         workspace=f'work/{run}/notes/{task["note_id"]}')
@@ -156,15 +154,6 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
         if action == 'resume':
             if task['status'] == 'claimed': return [], [task]
             if task['status'] != 'blocked': raise ValueError('Only a blocked task can be resumed')
-            batch = current_batch(tasks)
-            active = [t for t in tasks if t['status'] == 'claimed']
-            regular_active = sum(t['note_id'] != 'DG' for t in active)
-            capacity_full = (any(t['note_id'] == 'DG' for t in active) if task['note_id'] == 'DG'
-                             else regular_active >= 3)
-            outside_batch = (task['note_id'] != 'DG' and batch is not None
-                             and batch != task['batch'] and (active or task['batch'] > batch))
-            if capacity_full or outside_batch:
-                raise ValueError('Finish the current batch before resuming an earlier blocked note')
             task['status'] = 'claimed'
         else:
             if task['status'] != 'claimed': raise ValueError('Task must be claimed first')

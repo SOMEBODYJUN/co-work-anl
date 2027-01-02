@@ -1,4 +1,6 @@
-# 笔记工作提示词 R2
+# 笔记工作提示词 R2 设计记录
+
+本文件记录历史方案，现行可发给各对话的提示词集中在[当前分工](../prompts/current-assignments.md)。
 
 目标是让执行者从输入原稿走到两份完整成稿，并能马上判断当前该做哪一步。
 
@@ -20,4 +22,4 @@
 
 命令已对照实际 work.py 的 CLI；新认领、接续、容量已满、当前批次未结束、真实阻塞后推进等情形已用实际队列状态转移函数核对。来源、待办、程序和技能保持原版本。本次是提示词与执行程序的一致性检查，不是模型效果 A/B 测试。结果见 `validation/prompt-r2-check.json`。
 
-正式入口 `prompts/launch-prompt.md` 与单独交付的 `prompts/notes-pro-launch-r3.md` 内容一致。
+历史验证对应当时的 R2/R3 版本，当前入口以 `prompts/current-assignments.md` 和远端任务状态为准。

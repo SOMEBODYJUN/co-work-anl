@@ -85,7 +85,7 @@ def exercise(base):
     # A new RUN/identity cannot overwrite another's state.
     work(a, 'notes', 'init', 'R', ok=False)
     assert work(a, 'start', '--actor', 'auto', '--remote', str(remote))['actor'] == actors[0]
-    work(a, 'notes', 'claim', 'R', '--note', 'N4', ok=False)
+    assert 'N4' in work(a, 'notes', 'queue')['claimable']
     # Both requests race for the same single task. Exactly one wins.
     with ThreadPoolExecutor(2) as pool:
         races = list(pool.map(lambda clone: subprocess.run([sys.executable, 'work.py', 'notes', 'claim', RUNS[clone], '--note', 'N1'], cwd=clone,
@@ -145,6 +145,9 @@ def exercise(base):
     work(c, 'notes', 'claim', 'R', '--note', 'N3')
     # A blocked note is incomplete; batching advances only after other work is settled.
     assert work(c, 'notes', 'queue')['current_batch'] == 1
+    # A user-specified note can be claimed across batches alongside other active notes.
+    assert work(c, 'notes', 'claim', 'R', '--note', 'N4')['tasks'][0]['status'] == 'claimed'
+    assert work(c, 'notes', 'queue')['current_batch'] == 1
     restored = base / 'restored'
     execute(base, [sys.executable, str(seed / 'work.py'), '--repo', str(restored), 'start',
                    '--actor', actors[0], '--remote', str(remote)])
@@ -161,7 +164,7 @@ def exercise(base):
         assert sum(t['status'] == 'claimed' for t in tasks) <= max(3, before)
         assert all(t['batch'] == batch for t in changed)
         checked += 1
-    # User-directed DG can start beside three active notes while other later batches stay gated.
+    # Explicit note assignments may run across batches, while automatic claims stay capped.
     tasks = [{'note_id': name, 'order': index, 'batch': 3, 'status': 'claimed',
               'owner': 'peer', 'run': 'peer', 'history': []}
              for index, name in enumerate(['CA07', 'RA13', 'AA'])]
@@ -169,21 +172,18 @@ def exercise(base):
                    'owner': None, 'run': None, 'history': []},
                   {'note_id': 'PT', 'order': 4, 'batch': 6, 'status': 'pending',
                    'owner': None, 'run': None, 'history': []}])
-    assert summary(tasks)['claimable'] == ['DG']
+    assert summary(tasks)['claimable'] == ['DG', 'PT']
+    assert summary(tasks)['auto_claimable'] == []
     dg_claim = SimpleNamespace(action='claim', run='dg-run', note='DG', limit=1)
     changed, _ = transition(tasks, dg_claim, 'Boss-DG-A', 'dg-test')
     assert [t['note_id'] for t in changed] == ['DG']
     assert transition(tasks, dg_claim, 'Boss-DG-A', 'dg-retry')[0] == []
     assert sum(t['status'] == 'claimed' for t in tasks) == 4
-    try:
-        transition(tasks, SimpleNamespace(action='claim', run='other-run', note='PT', limit=1),
-                   'another-boss', 'pt-test')
-    except ValueError:
-        pass
-    else:
-        raise AssertionError('Unassigned later batches must stay gated')
+    changed, _ = transition(tasks, SimpleNamespace(action='claim', run='other-run', note='PT', limit=1),
+                            'another-boss', 'pt-test')
+    assert [t['note_id'] for t in changed] == ['PT']
     return {'same_note_race_single_winner': True, 'idempotent_claim': True, 'duplicate_run_owner_rejected': True,
-            'max_three_regular_active': True, 'dg_extra_slot': True, 'fixed_batch_gating': True,
+            'max_three_auto_active': True, 'explicit_cross_batch_claim': True, 'auto_batch_gating': True,
             'handoff_must_be_published': True, 'owner_enforced': True, 'invalid_submission_rejected': True,
             'complete_synthetic_audit_submission': True, 'cold_restore': True,
             'small_board_states_enumerated': checked, 'test_remote': 'local-bare-only',

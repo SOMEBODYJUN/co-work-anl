@@ -137,7 +137,7 @@ def finish_start(payload):
     if payload.get('token_file'):
         git(repo, 'config', '--local', 'wcg.tokenFile', str(Path(payload['token_file']).expanduser().resolve()))
     print(json.dumps(dict(result, repo=str(repo), branch=BRANCH, actor=actor,
-                          entry='START-HERE.md', prompt='prompts/launch-prompt.md',
+                          entry='START-HERE.md', prompt='prompts/current-assignments.md',
                           status='notes-runtime-ready', input_count=len(inputs(repo))), ensure_ascii=False))
     return 0
 

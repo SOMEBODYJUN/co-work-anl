@@ -1,5 +1,6 @@
 {
-  "max_active_notes": 3,
+  "max_active_notes": 20,
+  "auto_active_limit": 3,
   "batches": [
     [
       "RA06",
@@ -36,5 +37,5 @@
       "METRIC"
     ]
   ],
-  "rule": "Complete the current batch before moving on; explicitly blocked tasks retain handoffs and remain incomplete. RA13 已加入当前批次。用户指定现在处理 AA，加入第 3 批并以 --note AA 单独认领。用户另指定三 Boss 现在处理 DG，允许协调者显式 --note DG 提前认领，DG 独占额外一个并行名额；自动认领仍按原批次与常规三个名额执行。RA14、RA15 按补充入库批次处理。"
+  "rule": "用户已明确安排当前所有未完成笔记分开对话开工，协调者用 --note ID 显式认领任一待办，可跨批次与现有认领并行；自动领取仍限当前批次、同时三份。blocked 保留交接并由原 owner 显式恢复。长稿由一个协调 RUN 统一验收。"
 }

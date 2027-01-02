@@ -6,9 +6,7 @@
 
 使用 `work/notes` 根目录的 `work.py`。新会话以 `start --actor auto` 建立独立 clone，以 `notes init auto` 建立唯一 RUN；接续恢复原身份、RUN 和已保存正文。以 `notes queue` 的远端状态认领，`notes claim` 确认后开始读图和写稿。每个 Boss 独立 clone，整稿和队列状态由该笔记的协调者统一写入。页段分工和独立对话的保存路径见[分工清单](docs/parallel-reading-plan.md)。
 
-[启动词](prompts/launch-prompt.md)负责开工，[总协调词](prompts/coordinator-prompt.md)规定逐份流程，[单份任务词](prompts/worker-prompt.md)用于子代理，[START-HERE.md](START-HERE.md)提供命令示例。使用项目内 `math-notes-evidence-audit` 的规程、工具合同和真实台账格式；数学编辑可参考 `handwritten-math-notes-to-latex`。
-
-指定处理抽象代数或以三位 Boss 合作处理微分几何时，使用[本轮简短启动词](prompts/aa-dg-start.md)中的范围和分工。
+[当前全部对话启动词](prompts/current-assignments.md)集中登记本轮每个笔记和长稿页段的身份、RUN 与交接，[START-HERE.md](START-HERE.md)提供命令示例。使用项目内 `math-notes-evidence-audit` 的规程、工具合同和真实台账格式；数学编辑可参考 `handwritten-math-notes-to-latex`。
 
 ## 工作标准
 
@@ -19,7 +17,7 @@
 - `content_resolved=false` 只触发模型自己的高分辨率恢复循环，不触发人工交接。先回原图生成定向 600–800 dpi 裁图，必要时提高到 1200 dpi，列候选并做数学正反检验，再更新正文和台账。只有缺页、文件损坏或视觉工具不可用才允许 `notes block`。
 - 作者初读后，由另一位新代理完成第二遍全部页区检查；修订冻结后，连续三轮全量独立复核各使用此前未参与该笔记的新代理。冻结内容或内容台账改变后重新累计。
 - 本轮识图、公式辨认、数学分析、两份正文写作、内容修订和独立复核交给实际启动的 `gpt-6.3-astra` 子代理，推理强度 `ultra`。每个 Boss 负责自己的页段调度、核对交付范围、合稿与推送；数学内容需要判断时再派对应子代理处理。显式指定 `model="gpt-6.3-astra"`、`reasoning_effort="ultra"` 和 `fork_turns="none"`，在任务包写清 RUN、物理页、原件及输出路径。实际代理身份、使用的模型和推理强度写入参与记录。已有稿件若缺少这些记录，先作为提议稿，由新子代理从原图独立核读并对照修订，再计入该页段的合格首读。
-- 明确授权实际启动子代理。常规队列同时活跃笔记最多三份，按 `docs/batch-plan.json` 推进；本次用户另行指定 DG 三 Boss 现在开工，DG 以 `--note DG` 显式认领，独占额外一个名额，可与三份常规笔记并行。DG 的 B、C 使用 A 已公布的 RUN 和页段目录，不各自认领整稿；各 Boss 在独立 clone 中保存自己的实际作者记录。
+- 明确授权实际启动子代理。本轮用户已分别指定全部未完成笔记开工，协调者用 `--note 笔记ID` 显式认领对应待办，可跨批次并行；无笔记 ID 的自动领取仍按当前批次及三份并发上限。长稿的页段 Boss 使用已公布的协调 RUN，不分别认领整稿；各 Boss 在独立 clone 中保存实际作者记录。
 - 原件只读保存。真实观察、正文和复核记录对应实际工具身份与文件版本；合成自检留在测试范围内。审核报告按真实结果填写。
 
 ## 保存与交付

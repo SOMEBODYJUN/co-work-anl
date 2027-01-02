@@ -2,21 +2,19 @@
 
 本批 12 个 PDF、项目包及来源/待办信息已获用户明确公开上传授权，见 `docs/publication-authorization.md`；同一批相同范围不再重复询问。
 
-直接使用 [R3 启动词](prompts/notes-pro-launch-r3.md)。使用 `work/notes` 根 `work.py`；之前数学分支的同名程序不是本入口。
-
-如果目标是先清扫已有成果，直接使用 [实分析六篇疑点战役启动词](prompts/recovery-campaign-real-analysis.md)，不要使用普通批次启动词跳到新稿；交换代数完成后使用 [交换代数疑点战役启动词](prompts/recovery-campaign-commutative-algebra.md)。
+直接使用[当前全部对话启动词](prompts/current-assignments.md)。使用 `work/notes` 根 `work.py`；之前数学分支的同名程序不是本入口。
 
 ## 启动和认领
 
 1. 从仓库外的本分支程序执行 `--repo 独立目录 start --actor auto --token-file 仓库外凭据路径`。首次生成唯一 Boss，已有目录复用绑定身份。
-2. 进入返回的 clone，阅读 `AGENTS.md`、总协调与单份合同，运行 `doctor`。实际检查视觉、Python、子代理能力，安装缺失依赖并运行技能 `selftest.py`。合成自检不是用户笔记完成证据。
+2. 进入返回的 clone，阅读 `AGENTS.md` 与 `prompts/current-assignments.md`，运行 `doctor`。实际检查视觉、Python、子代理能力，安装缺失依赖并运行技能 `selftest.py`。合成自检不是用户笔记完成证据。
 3. 新工作执行 `notes init auto`，记住返回的实际 RUN；已有 RUN 用 `notes status 实际RUN`。每个 Boss 独立 clone、唯一 RUN；程序拒绝复用其他 Boss 的 RUN。
-4. `notes queue` 读远端；`notes claim 实际RUN --limit 3` 认领当前批次可用任务。也可 `--limit 1` 或 `--note RA06`。远端确认后才识读。
+4. `notes queue` 读远端；按用户指定对话执行 `notes claim 实际RUN --note 笔记ID`，显式认领任一待办。无指定笔记时 `--limit 3` 按当前批次自动领取。远端确认后才识读。
 5. `checkpoint work/实际RUN -m "保存认领和工作区"` 保存实际身份、来源、分工及断点。
 
-恢复已有项目时先运行 `python tools/recovery_inventory.py` 做疑点清扫盘点：读取所有已有工作区的审计报告和交接，优先认领 RA06/RA07/RA09/RA10/RA11/RA12，逐条完成高精度裁图、候选推断和正反向数学检验；这些疑点及三轮复核未完成前不开始新的 CA 笔记。
+恢复已有项目时读取该笔记的断点、审计报告和交接，沿原 Boss 和 RUN 接续；已有疑点逐条完成高精度裁图、候选推断、正反向数学检验与独立复核。
 
-认领事务使用普通 Git 推送作原子竞争。两个会话抢同一份只有一个成功，失败方重读队列。事务不提交本地其他草稿。全局最多三份 `claimed`，按 `docs/batch-plan.json` 推进。明确 `blocked` 的任务保留未完成及交接；不会自动超时释放或抢占。共享状态以远端 `tasks/` 为准，来源快照不会随动态状态重写。
+认领事务使用普通 Git 推送作原子竞争。两个会话抢同一份只有一个成功，失败方重读队列。事务不提交本地其他草稿。用户明确分派的单份任务可显式跨批次认领；自动领取按 `docs/batch-plan.json` 的当前批次和三份上限推进。明确 `blocked` 的任务保留未完成及交接；不会自动超时释放或抢占。共享状态以远端 `tasks/` 为准，来源快照不会随动态状态重写。
 
 ## 每份笔记
 
