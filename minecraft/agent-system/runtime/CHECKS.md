@@ -46,3 +46,7 @@ python -B -m unittest discover -s minecraft/tests -p test_production_runtime.py 
 ## 后续普通更新反例
 
 在 b422d6e 的同条件双检出试验中，build 同时将原源码列为 --input 并更新它，经独立运行候选、核对和 integrate 后，返回 stale 而非 recorded。原因是旧字节本来是更新前置，却被继续用于更新后有效性。修订在合法整合时只转换相交的源码依赖，并在事件中保留 preconditions/postconditions；其他外部输入不变。定向两例实跑通过：合法更新保持有效，之后再篡改同一路径则失效；原有目标冲突仍拒绝。用例 test_build_can_replace_its_own_pinned_input 可独立复跑。此前12例完整回归通过，此次定向2例通过，不把后者称作新13例全量成绩。
+
+## 真实稀疏检出首写
+
+独立模型上下文在真实 GitHub 检出发布 proof-baiteng-transfer 时，首写触发约504386 KiB额外对象下载，in-pack从485升至2046、size-pack从6284升至510670 KiB。它的来源是私有索引 write-tree 默认验证未检出blob，原全对象临时库测试无法暴露。新增带 blob:none、真实 filter 协议的临时库反例，旧实现首写把范围外blob补齐；修订 write-tree --missing-ok 后，实际写入与推送成功，范围外blob仍然缺省。新载荷已经 hash-object 验证，未改对象仍引用远端已有基线，未放宽交付文件或远端提交检查。定向负例先失败、修后通过；下一真实尚未首写的 GitHub 检出继续核对对象数量。

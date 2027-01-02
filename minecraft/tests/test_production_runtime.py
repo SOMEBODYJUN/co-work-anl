@@ -377,6 +377,26 @@ done
         self.assertEqual(self.invoke(self.b, "context", "q")["current"]["status"], "ready")
         self.assertFalse(git(self.b, "stash", "list"))
 
+    def test_sparse_partial_clone_write_keeps_unrelated_blobs_missing(self):
+        payload = self.a / 'unrelated/payload.dat'
+        payload.parent.mkdir()
+        payload.write_bytes(bytes(range(256)) * 16384)
+        git(self.a, 'add', 'unrelated/payload.dat')
+        git(self.a, 'commit', '-qm', 'outside sparse scope')
+        oid = git(self.a, 'rev-parse', 'HEAD:unrelated/payload.dat')
+        git(self.a, 'push', '-q', 'origin', BRANCH)
+        git(self.remote, 'config', 'uploadpack.allowFilter', 'true')
+        filtered = self.root / 'filtered'
+        git(self.root, 'clone', '-q', '--no-checkout', '--filter=blob:none', self.remote.as_uri(), filtered)
+        git(filtered, 'sparse-checkout', 'set', '--no-cone', '/agent_work.py', '/minecraft/', '/.gitignore')
+        git(filtered, 'checkout', '-q', BRANCH)
+        self.assertIn('?' + oid, git(filtered, 'rev-list', '--objects', '--all', '--missing=print'))
+        self.invoke(filtered, 'start')
+        result = self.invoke(filtered, 'add', 'sparse-work', 'design', '只处理本项目范围',
+                             '--accept', '写回仍不获取无关资产')
+        self.assertEqual(result['mode'], 'pushed')
+        self.assertIn('?' + oid, git(filtered, 'rev-list', '--objects', '--all', '--missing=print'))
+
     def test_failed_window_reassigned_before_retry(self):
         path = self.root / "part.txt"
         path.write_text(SAMPLE)

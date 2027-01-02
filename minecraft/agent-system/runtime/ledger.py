@@ -158,7 +158,10 @@ class Ledger:
             for path, data in sorted(changes.items()):
                 oid = value("hash-object", "-w", "--stdin", data=data, env=env)
                 git("update-index", "--add", "--cacheinfo", f"100644,{oid},{path}", env=env)
-            tree = value("write-tree", env=env)
+            # The unchanged excluded blobs remain promised by origin. Asking
+            # write-tree to verify every blob turns a sparse blob:none checkout
+            # into a full download; new/changed payloads were hashed above.
+            tree = value("write-tree", "--missing-ok", env=env)
             env.setdefault("GIT_AUTHOR_NAME", "Minecraft production")
             env.setdefault("GIT_AUTHOR_EMAIL", "production@localhost")
             env.setdefault("GIT_COMMITTER_NAME", env["GIT_AUTHOR_NAME"])
