@@ -41,13 +41,23 @@ def api(url, method='GET', payload=None, body=None, size=None):
         return json.load(response)
 
 
-try:
-    release = api(base + '/releases/tags/' + LOCK['releaseTag'])
-except urllib.error.HTTPError as exc:
-    if exc.code != 404: raise
-    # Draft releases aren't returned through the public tag route.
-    candidates = api(base + '/releases?per_page=100')
-    release = next((r for r in candidates if r['tag_name'] == LOCK['releaseTag']), None)
+release = None
+receipt_path = a.directory / 'release-receipt.json'
+if receipt_path.exists():
+    receipt = json.loads(receipt_path.read_text())
+    try:
+        candidate = api(base + '/releases/' + str(receipt['releaseId']))
+        if candidate['name'] == 'Minecraft Java cloud workstation environment v1':
+            release = candidate
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404: raise
+if not release:
+    try:
+        release = api(base + '/releases/tags/' + LOCK['releaseTag'])
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404: raise
+        candidates = api(base + '/releases?per_page=100')
+        release = next((r for r in candidates if r['tag_name'] == LOCK['releaseTag']), None)
 if not release:
     release = api(base + '/releases', 'POST', {
         'tag_name': LOCK['releaseTag'], 'target_commitish': a.target,
@@ -60,6 +70,7 @@ if not release:
         'No Minecraft base game, game asset cache, account, token, local certificate store, proxy settings or personal saves are included. '
         'Use workstation.py on branch work/ai-workstation; its lock file verifies the bundle before restoring. '
         'This is a development environment, not the finished game world.'})
+write_json(receipt_path, {'releaseId': release['id'], 'url': release['html_url'], 'draft': release['draft']})
 manifest = json.loads((a.directory / 'environment-assets.json').read_text())
 assets = {x['name']: x for x in api(base + '/releases/' + str(release['id']) + '/assets?per_page=100')}
 receipts = []
@@ -78,7 +89,8 @@ for entry in manifest['assets']:
     receipts.append({'id': asset['id'], 'name': asset['name'], 'bytes': asset['size'],
                      'sha256': entry['sha256'], 'url': asset['browser_download_url']})
 release = api(base + '/releases/' + str(release['id']), 'PATCH',
-              {'target_commitish': a.target, 'draft': not a.publish, 'make_latest': 'false'})
+              {'tag_name': LOCK['releaseTag'], 'target_commitish': a.target,
+               'draft': release['draft'] and not a.publish, 'make_latest': 'false'})
 write_json(a.directory / 'release-receipt.json', {'releaseId': release['id'], 'url': release['html_url'],
            'draft': release['draft'], 'target': a.target, 'assets': receipts})
 print('Environment release:', 'draft' if release['draft'] else 'published', release['html_url'])
