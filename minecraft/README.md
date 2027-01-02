@@ -1,12 +1,12 @@
 # Minecraft 开发与恢复
 
-当前只初始化可靠的开发资源与接续流程。不要先扩写百区域设计或开始批量美术。
+工作站初始化已通过独立冷恢复。当前开发菠萝、狗用品和原创恐怖古墓；家庭建筑降低优先级。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
 
 ## 固定工程
 
 Minecraft 1.21.1、NeoForge 21.1.269、ModDevGradle 2.0.152、Temurin JDK21.0.13.1+2、Gradle9.2.1、预制可迁移 Xvfb21.1.16。
 
-已有模组：Macaw's Furniture 3.4.1、ModernFix 5.29.2、FerriteCore 7.0.3，来源、许可及摘要见 locks。`mod/` 仅含真实可构建的 pineapple_workstation 集成入口，游戏内容留给下一阶段。
+已有模组：Macaw's Furniture 3.4.1、ModernFix 5.29.2、FerriteCore 7.0.3，来源、许可及摘要见 locks。`mod/` 为 pineapple_workstation 集成模组，包含菠萝造型、指令哨和狗屋套件。宠物动作、衣物、床碗复用 DTN 1.19.4，固定来源与本地准备边界见 locks/doggy.lock.json、[操作说明](docs/dog-gameplay.md)与[造型说明](docs/dog-visual-spec.md)。
 
 ## 恢复与开发
 
@@ -18,7 +18,7 @@ python workstation.py demo
 python workstation.py smoke --world
 ```
 
-bootstrap 校验预制包、内层官方 SDK 和十个安装关键文件，不现场编译 Xvfb、不全局安装软件。动态 CA、truststore、代理、Xauthority 在本机生成。resources 从锁定来源补齐模组及 Minecraft 非音频素材，build 使用工作区 JDK/Gradle，产物和缓存均在 .state。
+bootstrap 校验预制包、内层官方 SDK 和十个安装关键文件，不现场编译 Xvfb、不全局安装软件。动态 CA、truststore、代理、Xauthority 在本机生成。resources 从锁定来源补齐基础模组及 Minecraft 非音频素材；bootstrap/build/play 自动按固定提交过滤准备 DTN 非音频源码，缓存和补丁后内容均校验摘要。build 使用工作区 JDK/Gradle，产物和缓存均在 .state，不发布重编依赖。
 
 ```bash
 python workstation.py --state-dir ".state/新的云端" bootstrap
@@ -46,7 +46,7 @@ python workstation.py ui '{"action":"key","key":"Escape"}'
 python workstation.py ui '{"action":"chat","text":"/time query daytime"}'
 ```
 
-control/status.json 中 running 仅表示控制队列可用；先通过 focus 与截图确认当前界面。wait 最长20秒，key 的 seconds 可控制按住时间。旧会话命令被拒绝，截图仅写 evidence 下的 PNG。正常保存退出通过实际游戏菜单进行；stop 是强制停止并返回 saveVerified:false，不能当成已保存证明。
+control/status.json 中 running 仅表示控制队列可用；先通过 focus 与截图确认当前界面。wait 最长20秒，key 的 seconds 可控制按住时间。click 的 button 默认1，右键为3，可直接验证物品使用与实体互动。旧会话命令被拒绝，截图仅写 evidence 下的 PNG。正常保存退出通过实际游戏菜单进行；stop 是强制停止并返回 saveVerified:false，不能当成已保存证明。
 
 NeoForge 4.0.46 的 classpath URI 对中文/空格路径有已复现兼容问题。入口自动把受管运行状态放到稳定的 ASCII 目录，原请求路径保留为本机符号入口，数据及同一 inode 保留。已经是其他非兼容目录的外部链接不会擅自迁移；已有不同的规范状态也不会合并。该本机绑定不进入发行包。
 

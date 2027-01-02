@@ -97,6 +97,9 @@ class NativeInput:
     def click(self, x, y, button=1):
         self.t.XTestFakeMotionEvent(self.d, 0, x, y, 0); self.x.XFlush(self.d)
         time.sleep(.12)
+        self.button(button)
+
+    def button(self, button=1):
         self.t.XTestFakeButtonEvent(self.d, button, 1, 0); self.x.XFlush(self.d)
         time.sleep(.1)
         self.t.XTestFakeButtonEvent(self.d, button, 0, 0); self.x.XFlush(self.d)

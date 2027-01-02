@@ -1,6 +1,7 @@
 package com.pineapple.workstation.content;
 
 import doggytalents.DoggyBlocks;
+import doggytalents.common.block.FoodBowlBlock;
 import doggytalents.common.util.DogBedUtil;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -121,7 +122,9 @@ public final class DogHouseKitItem extends Item {
                 if (x != 0) plan.put(at(x, 0, 2), Blocks.ORANGE_CARPET.defaultBlockState());
             }
             plan.put(at(0, 0, 2), DoggyBlocks.DOG_BED.get().defaultBlockState());
-            plan.put(at(2, 0, 0), DoggyBlocks.FOOD_BOWL.get().defaultBlockState());
+            // The normal placement hook derives this from the fluid at the site. The kit requires dry ground.
+            plan.put(at(2, 0, 0), DoggyBlocks.FOOD_BOWL.get().defaultBlockState()
+                    .setValue(FoodBowlBlock.WATERLOGGED, false));
             return plan;
         }
 

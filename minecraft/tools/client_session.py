@@ -39,14 +39,26 @@ def _execute(ui, evidence, req):
         return {'path': str(path)}
     if action == 'focus':
         return {'windows': ui.focus()}
-    if action == 'click':
-        x, y = req['x'], req['y']
-        if type(x) is not int or type(y) is not int or not (0 <= x < 1280 and 0 <= y < 720):
-            raise ValueError('Click must be inside the 1280x720 screen')
+    if action in ('click', 'button'):
         button = req.get('button', 1)
         if type(button) is not int or button not in (1, 2, 3):
             raise ValueError('Mouse button must be 1 (left), 2 (middle), or 3 (right)')
-        ui.click(x, y, button)
+        if action == 'button':
+            modifiers = req.get('modifiers', [])
+            if not isinstance(modifiers, list) or any(k not in ('Shift_L', 'Control_L', 'Alt_L') for k in modifiers):
+                raise ValueError('Use Shift_L, Control_L or Alt_L modifiers')
+            for key in modifiers:
+                ui.key(key, held=True)
+            try:
+                ui.button(button)
+            finally:
+                for key in reversed(modifiers):
+                    ui.release(key)
+        else:
+            x, y = req['x'], req['y']
+            if type(x) is not int or type(y) is not int or not (0 <= x < 1280 and 0 <= y < 720):
+                raise ValueError('Click must be inside the 1280x720 screen')
+            ui.click(x, y, button)
     elif action in ('wait', 'key'):
         seconds = float(req.get('seconds', 0.08))
         if not 0 <= seconds <= 20:
