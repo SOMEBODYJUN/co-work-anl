@@ -413,7 +413,16 @@ class Board:
             require(self.status(job)[0] == "recorded" and job["kind"] == "build", "仅整合已独立核对的制作候选")
             changes = integrate(job["result"])
             require(changes, "目标已经包含此候选，无需重复整合")
-            event(job, action, self.actor, files=list(map(str, changes)))
+            before = {str(path): job["inputs"][str(path)] for path in changes
+                      if str(path) in job["inputs"]}
+            after = {str(path): digest(data) for path, data in changes.items()
+                     if str(path) in before}
+            # The checked old bytes are update preconditions, not continuing
+            # postconditions. Bind these paths to the independently reviewed
+            # new bytes so a successful update does not invalidate itself.
+            job["inputs"].update(after)
+            event(job, action, self.actor, files=list(map(str, changes)),
+                  preconditions=before, postconditions=after)
             return self.save(job, changes)
         self.active(job)
         changes = {}

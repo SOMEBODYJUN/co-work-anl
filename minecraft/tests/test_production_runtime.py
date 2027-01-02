@@ -337,6 +337,32 @@ done
         self.invoke(self.b, "--local", "integrate", "work", "--expect", expected, error="目标已改变")
         self.assertEqual((self.b / name).read_text(), "print('conflict')\n")
 
+    def test_build_can_replace_its_own_pinned_input(self):
+        name = 'minecraft/tools/base.py'
+        (self.a / name).write_text('print(2)\n')
+        git(self.a, 'add', name)
+        git(self.a, 'commit', '-qm', 'existing implementation')
+        git(self.a, 'push', '-q', 'origin', BRANCH)
+        self.invoke(self.a, 'add', 'replace', 'build', '改进原工具',
+                    '--accept', '独立运行新版输出', '--input', name)
+        job = self.invoke(self.a, 'claim', 'replace')
+        area = self.a / job['draft']
+        self.invoke(self.a, 'stage', 'replace')
+        (area / 'note.md').write_text('原工具输出二，新版输出六；原输入只作更新前置。')
+        (area / 'tree' / name).write_text('print(6)\n')
+        proposal = self.invoke(self.a, 'submit', 'replace', 'note.md', '--install', name, *NOTICE)
+        check = self.invoke(self.b, 'inspect', 'replace', '--expect', proposal['head'])
+        candidate = check['context']['job']['result']['install'][name]['source']
+        self.assertEqual(subprocess.check_output([sys.executable, candidate], cwd=self.b), b'6\n')
+        (self.b / check['review_draft'] / 'verify.md').write_text('运行拟更新文件，实际输出六；保留原版作为更新前置。')
+        accepted = self.invoke(self.b, 'assess', 'replace', 'accept', 'verify.md',
+                               '--expect', proposal['head'], '--observed', '新候选输出六')
+        actual = self.invoke(self.b, 'integrate', 'replace', '--expect', accepted['head'])
+        self.assertEqual(actual['status'], 'recorded')
+        self.assertEqual(self.invoke(self.a, 'context', 'replace')['current']['status'], 'recorded')
+        (self.a / name).write_text('print(9)\n')
+        self.assertEqual(self.local('context', 'replace')['current']['status'], 'stale')
+
     def test_dirty_checkout_and_disconnected_origin_never_grant_write(self):
         self.invoke(self.a, "add", "q", "design", "可否在离线保有写权", "--accept", "必须先确认共享分支")
         path = self.b / "minecraft/README.md"
