@@ -63,7 +63,9 @@ def virtual_display(runtime_root, evidence_dir, env=None):
                 finally:
                     os.close(writer)
                 if not select.select([reader], [], [], 20)[0] or os.read(reader, 64) != f"{number}\n".encode():
-                    raise RuntimeError(f"Xvfb failed to open a private display. Inspect {log_path}")
+                    log.flush()
+                    detail = log_path.read_text(errors="replace")[-2000:]
+                    raise RuntimeError(f"Xvfb failed to open a private display. Inspect {log_path}\n{detail}")
                 yield child
             finally:
                 os.close(reader)
