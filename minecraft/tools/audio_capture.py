@@ -93,11 +93,24 @@ def inspect(path):
             'scope': 'PCM output only. Match timing, subtitles and gameplay before attributing a cue.'}
 
 
-def report(path):
+def channel_counts(log):
+    counts = {'waveStarts': 0, 'poolExhausted': 0, 'handleFailures': 0}
+    with log.open(errors='replace') as stream:
+        for line in stream:
+            counts['waveStarts'] += 'OpenAL initialized on device Wave File Writer' in line
+            counts['poolExhausted'] += 'Maximum sound pool size ' in line
+            counts['handleFailures'] += 'Failed to create new sound handle' in line
+    return counts
+
+
+def report(path, log=None):
     try:
         result = inspect(path)
     except (OSError, EOFError, ValueError, wave.Error) as exc:
         result = {'file': path.name, 'error': str(exc) or type(exc).__name__}
+    if log is not None and log.is_file():
+        # play.log is reused on the next launch. Bind counts to this mix now.
+        result['channels'] = channel_counts(log)
     _atomic(path.with_suffix('.json'), (json.dumps(result, indent=2) + '\n').encode())
     return result
 
@@ -144,9 +157,12 @@ def mix_session(ws, env, mix=None):
     finally:
         os.replace(saved, options)
         conf.unlink(missing_ok=True)
-        result = report(path)
+        result = report(path, path.parent / 'play.log')
         summary = result.get('error') or f"{len(result['nonzeroWindows'])} nonzero window(s)"
         print('Private OpenAL mix:', path.with_suffix('.json'), summary, flush=True)
+        if counts := result.get('channels'):
+            if counts['poolExhausted'] or counts['handleFailures'] or counts['waveStarts'] != 1:
+                print('Check for missing audio or a restarted device:', counts, flush=True)
 
 
 def clip(path, start, end):
@@ -189,7 +205,13 @@ def main():
         return
     path = _output(state, args.name)
     if args.command == 'report':
-        print(json.dumps(inspect(path), indent=2))
+        result = inspect(path)
+        saved = path.with_suffix('.json')
+        if saved.is_file():
+            previous = json.loads(saved.read_bytes())
+            if previous.get('sha256') == result['sha256'] and 'channels' in previous:
+                result['channels'] = previous['channels']
+        print(json.dumps(result, indent=2))
     elif args.command == 'mark':
         # LWJGL OpenAL 3.3.3 writes a 68-byte extensible header. Buffered disk
         # output only gives an approximate position, not wall time or a game tick.

@@ -148,6 +148,60 @@ class Archives(Scratch):
 
 
 class SoundEffects(Scratch):
+    def test_virtual_assets_only_advertise_profile_files_and_keep_aliases(self):
+        assets = self.station.root / 'assets'
+
+        def put(data):
+            sha = hashlib.sha1(data).hexdigest()
+            dest = assets / 'objects' / sha[:2] / sha
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            return {'hash': sha, 'size': len(data)}
+
+        local = {'name': 'minecraft:step/stone1', 'weight': 2, 'pitch': .9}
+        alias = {'type': 'event', 'name': 'block.stone.step'}
+        events = {
+            'block.stone.step': {'sounds': [local, 'step/stone2', 'random/unavailable'],
+                                 'subtitle': 'subtitles.block.generic.footsteps'},
+            'ref': {'sounds': [alias]},
+        }
+        sound_path = 'minecraft/sounds.json'
+        allowed = {'minecraft/sounds/step/stone1.ogg': put(b'first'),
+                   'minecraft/sounds/step/stone2.ogg': put(b'second')}
+        shared = put(b'one object with two paths')
+        other = {sound_path: put(ws.json_bytes(events)), 'test/one': shared, 'test/two': shared}
+        missing = {'minecraft/sounds/random/unavailable.ogg': {'hash': '0' * 40, 'size': 23}}
+        source = {'objects': {**other, **allowed, **missing}}
+        upstream = self.station.cache / 'assets-index-17.json'
+        ws.write_json(upstream, source)
+        index = {'id': '17', 'sha1': ws.digest(upstream, 'sha1'), 'url': 'unused'}
+        locks = self.root / 'locks'
+        ws.write_json(locks / 'assets.lock.json', {'index': index, 'excludeExtensions': ['.ogg']})
+        ws.write_json(locks / 'effects.lock.json', {'objects': allowed, 'indexSHA1': index['sha1']})
+        ws.write_json(locks / 'mods.lock.json', {'mods': []})
+
+        def read(obj):
+            sha = obj['hash']
+            path = assets / 'objects' / sha[:2] / sha
+            self.assertEqual(ws.digest(path, 'sha1'), sha)
+            self.assertEqual(path.stat().st_size, obj['size'])
+            return json.loads(path.read_bytes())
+
+        with mock.patch.object(ws, 'PROJECT', self.root):
+            for effects in (False, True, False):  # cached effects must also disappear on return
+                self.station.game_resources(effects=effects)
+                props = self.station.build_dir / 'moddev/minecraft_assets.properties'
+                active = props.read_text().split('asset_index=')[1].strip()
+                self.assertNotEqual(active, '17')
+                visible = json.loads((assets / 'indexes' / (active + '.json')).read_bytes())['objects']
+                self.assertEqual(set(visible), set(other) | (set(allowed) if effects else set()))
+                filtered = read(visible[sound_path])
+                self.assertEqual(filtered['block.stone.step']['sounds'], [local, 'step/stone2'] if effects else [])
+                self.assertEqual(filtered['block.stone.step']['subtitle'], events['block.stone.step']['subtitle'])
+                self.assertEqual(filtered['ref'], events['ref'])
+                self.assertEqual(read(other[sound_path]), events)
+                self.assertEqual(ws.digest(upstream, 'sha1'), index['sha1'])
+
     def test_effect_subset_checks_index_bytes_and_rejects_music(self):
         original = json.loads((ws.PROJECT / 'locks/effects.lock.json').read_text())
         assets = copy.deepcopy(original['objects'])

@@ -89,6 +89,11 @@ def check(sound, state):
     assert result['nonzeroWindows'] and result['nonzeroWindows'][0]['start'] > 0
     assert result['nonzeroWindows'][-1]['end'] < result['seconds']
     path = state / 'evidence/mix-impulse.wav'
+    mock_log = state / 'evidence/play.log'
+    mock_log.write_text('OpenAL initialized on device Wave File Writer\n'
+                        'Maximum sound pool size 247 reached\nFailed to create new sound handle\n')
+    assert mix.channel_counts(mock_log) == {'waveStarts': 1, 'poolExhausted': 1, 'handleFailures': 1}
+    mock_log.unlink()
     for bad in ('impulse', '../bad'):
         try:
             with mix.mix_session(ws, defaults, bad):

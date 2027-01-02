@@ -1,6 +1,7 @@
 """Black-box production protocol tests. No GitHub, user book or real client involved."""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -523,6 +524,7 @@ done
         self.assertEqual(len(preview["player"]["build"]["dependencies"]), 1)
         self.assertIn("restore-world", preview["player"]["launch"]["world"])
         self.assertIn("--mix", preview["player"]["launch"]["play"])
+        self.assertNotIn("--effects", preview["player"]["launch"]["play"])
         self.assertIn("MC_MIX", preview["player"]["launch"]["mix"]["mark"])
         result = self.local(*player_args, "--claim", worker="visitor")
         self.assertTrue(result["player"]["claimed"])
@@ -585,3 +587,179 @@ done
         received = self.invoke(self.a, "context", "trial")["current"]
         self.assertEqual(received["head"], packet["player"]["head"])
         self.assertEqual(received["status"], "busy")
+
+    def guided_trial(self):
+        build_head, _, env = self.player_fixture()
+        self.local("integrate", "spoiler-build", "--expect", build_head)
+        trial = self.local("add", "gate", "play", "SPOILER 初次独立体验",
+                           "--accept", "SPOILER 实际反馈", "--depends", "spoiler-build")
+        page = self.a / "minecraft/worlds/Harbor.md"
+        page.parent.mkdir()
+        page.write_text("# 入口\n管理员仅首次在空副本执行 /harbor prepare。已安放后直接重进。\n")
+        prepare = ("player-handoff", "gate", "--expect", trial["head"], "--entry", "spawn", "--world", "copy")
+        return page, env.with_name("effects.lock.json"), prepare
+
+    def revised_candidate(self, key, code, parent=None):
+        name = code.relative_to(self.a).as_posix()
+        depends = ("--depends", parent, "--input", name) if parent else ()
+        self.local("add", key, "build", f"版本调整 {key}", "--accept", "核对替换文件", *depends)
+        claimed = self.local("claim", key)
+        draft = self.a / claimed["draft"]
+        source = draft / "tree" / name
+        source.parent.mkdir(parents=True)
+        source.write_text(f"class SPOILER {{ /* {key} */ }}\n")
+        (draft / "updates.md").write_text("仅更新一处实现，其他文件沿用旧版。")
+        proposal = self.local("submit", key, "updates.md", "--install", name, *NOTICE)
+        check = self.local("inspect", key, "--expect", proposal["head"], worker="engineering")
+        (self.a / check["review_draft"] / "verify.md").write_text("合成更新与声明相符。")
+        return self.local("assess", key, "accept", "verify.md", "--expect", proposal["head"],
+                          "--observed", "替换文件中保留本版标识", worker="engineering")
+
+    def test_install_chain_uses_latest_bytes_and_keeps_old_receipts(self):
+        head, code, _ = self.player_fixture()
+        name = code.relative_to(self.a).as_posix()
+        self.local("integrate", "spoiler-build", "--expect", head)
+        git(self.a, "add", "minecraft", "workstation.py")
+        git(self.a, "commit", "-qm", "first installed build")
+        old = self.local("context", "spoiler-build")["job"]["result"]
+        previous = old["files"][old["install"][name]["source"]]
+        # The new build sorts *before* its parent. It updates an explicit input.
+        fixed = self.revised_candidate("a-change", code, "spoiler-build")
+        applied = self.local("integrate", "a-change", "--expect", fixed["head"])
+        self.assertEqual(applied["latest"]["preconditions"][name], previous)
+        expected = hashlib.sha256(code.read_bytes()).hexdigest()
+        self.assertEqual(applied["latest"]["postconditions"][name], expected)
+        self.local("add", "ordinary", "review", "核对新版", "--accept", "实际版本", "--depends", "a-change")
+        self.assertEqual(self.local("claim", "ordinary")["job"]["inputs"][name], expected)
+        play = self.local("add", "first", "play", "重试新版", "--accept", "现场反馈", "--depends", "a-change")
+        ready = self.local("player-handoff", "first", "--expect", play["head"], "--entry", "spawn", "--world", "new")
+        active = self.local("player-context", "first", "--expect", ready["head"], "--claim", worker="player")
+        self.assertEqual(len(active["player"]["build"]["dependencies"]), 2)
+        self.assertNotIn("spoiler", json.dumps(active).lower())
+        # A third revision must also supersede the previous build's own
+        # integrated postcondition, but never a prior player's observations.
+        git(self.a, "add", "minecraft")
+        git(self.a, "commit", "-qm", "second installed build")
+        third = self.revised_candidate("third", code, "a-change")
+        installed = self.local("integrate", "third", "--expect", third["head"])
+        self.assertEqual(installed["status"], "recorded")
+        self.assertEqual(self.local("context", "ordinary")["current"]["status"], "stale")
+        self.local("player-context", "first", "--expect", active["player"]["head"],
+                   worker="player", error="盲评交接不可用")
+        trial = self.local("add", "next", "review", "再验更新", "--accept", "锁定新旧依赖",
+                           "--depends", "third", "--depends", "spoiler-build")
+        ready = self.local("player-handoff", "next", "--expect", trial["head"], "--entry", "spawn", "--world", "new")
+        latest = self.local("player-context", "next", "--expect", ready["head"], "--claim", worker="newcomer")
+        self.assertEqual(len(latest["player"]["build"]["dependencies"]), 3)
+        recheck = ("player-context", "next", "--expect", latest["player"]["head"])
+        saved = code.read_bytes()
+        code.write_text("class SPOILER {}\n")
+        self.local(*recheck, worker="newcomer", error="盲评交接不可用")
+        code.write_bytes(saved)
+        self.assertEqual(self.local(*recheck, worker="newcomer"), latest)
+        old_source = self.a / old["install"][name]["source"]
+        old_source.unlink()
+        self.local(*recheck, worker="newcomer", error="盲评交接不可用")
+
+    def test_install_chain_rejects_unrelated_and_discontinuous_updates(self):
+        head, code, _ = self.player_fixture()
+        self.local("integrate", "spoiler-build", "--expect", head)
+        git(self.a, "add", "minecraft", "workstation.py")
+        git(self.a, "commit", "-qm", "first installed build")
+        independent = self.revised_candidate("other", code)
+        self.local("integrate", "other", "--expect", independent["head"])
+        git(self.a, "add", "minecraft")
+        git(self.a, "commit", "-qm", "unrelated implementation")
+        play = self.local("add", "both", "play", "核对两个分支", "--accept", "不能交叉替代",
+                          "--depends", "spoiler-build", "--depends", "other")
+        self.local("claim", "both", error="同一安装路径")
+        self.local("player-handoff", "both", "--expect", play["head"], "--entry", "spawn",
+                   "--world", "new", error="同一安装路径")
+        # This candidate declares the old parent but its real checkout was
+        # based on an unrelated replacement. The review may not bridge that gap.
+        mismatch = self.revised_candidate("no-link", code, "spoiler-build")
+        before = code.read_bytes()
+        self.local("integrate", "no-link", "--expect", mismatch["head"], error="前置字节")
+        self.assertEqual(code.read_bytes(), before)
+
+    def test_reviewed_guide_first_setup_rejoin_and_effects(self):
+        page, lock, prepare = self.guided_trial()
+        original = page.read_bytes()
+        name = page.relative_to(self.a).as_posix()
+        reviewed = hashlib.sha256(original).hexdigest()
+        handoff = (*prepare, "--guide", name, "--guide-sha256", reviewed)
+        self.local(*handoff, error="须同时给出")
+        self.local(*handoff, "--setup", "once", error="必须已提交")
+        git(self.a, "add", name)
+        git(self.a, "commit", "-qm", "reviewed player page")
+        self.local(*prepare, "--guide", name, "--guide-sha256", "0" * 64, "--setup", "once", error="审查版本")
+        handoff = (*handoff, "--setup", "once", "--mix", "--effects")
+        self.local(*handoff, error="缺少基础音效版本锁")
+        lock.write_text('{"objects":[]}\n')
+        ready = self.local(*handoff)
+        preview = ("player-context", "gate", "--expect", ready["head"])
+        self.local(*preview, "--rejoin", worker="guest", error="盲评交接不可用")
+        first = self.local(*preview, "--claim", worker="guest")["player"]
+        self.assertEqual(first["guide"], dict(path=name, sha256=reviewed, markdown=original.decode()))
+        self.assertNotIn("spoiler", json.dumps(first).lower())
+        self.assertEqual(first["launch"]["setup"], "once")
+        self.assertIn("管理员准备", first["launch"]["before_play"])
+        self.assertIn("restore-world", first["launch"]["world"])
+        self.assertIn("play --effects --mix", first["launch"]["play"])
+        resume = ("player-context", "gate", "--expect", first["head"], "--rejoin")
+        again = self.local(*resume, worker="guest")["player"]
+        self.assertEqual(first["guide"], again["guide"])
+        self.assertEqual(first["head"], again["head"])
+        self.assertEqual(again["launch"]["setup"], "ready")
+        self.assertNotIn("before_play", again["launch"])
+        self.assertNotIn("restore-world", again["launch"]["world"])
+        self.assertIn("play --effects --mix", again["launch"]["play"])
+        for path in (page, lock):
+            data = path.read_bytes()
+            path.write_bytes(data + b"\n")
+            self.local(*resume, worker="guest", error="盲评交接不可用")
+            path.unlink()
+            self.local(*resume, worker="guest", error="盲评交接不可用")
+            path.write_bytes(data)
+        self.assertEqual(self.local(*resume, worker="guest")["player"], again)
+        page.write_bytes(original + b"\n")
+        git(self.a, "commit", "-qm", "different page in HEAD", "--", name)
+        page.write_bytes(original)
+        self.local(*resume, worker="guest", error="盲评交接不可用")
+
+    def test_guide_boundary_sparse_and_prepared_world(self):
+        page, _, prepare = self.guided_trial()
+        name = page.relative_to(self.a).as_posix()
+        guide = (*prepare, "--setup", "ready", "--guide-sha256", "0" * 64, "--guide")
+        self.local(*guide, "minecraft/README.md", error="原创 Markdown")
+        self.local(*guide, "minecraft/worlds/other.py", error="原创 Markdown")
+        public_page = page.read_bytes()
+        page.unlink()
+        page.symlink_to("../README.md")
+        self.local(*guide, name, error="符号链接")
+        page.unlink()
+        prepare = (*prepare, "--setup", "ready", "--guide", name, "--guide-sha256")
+        for content, problem in [("另读 minecraft/agent-system/START.md", "普通任务入口"),
+                                 ("现场路径 .state/client", "本机状态")]:
+            page.write_text(content)
+            git(self.a, "add", name)
+            git(self.a, "commit", "-qm", "disallowed page")
+            self.local(*prepare, hashlib.sha256(page.read_bytes()).hexdigest(), error=problem)
+        page.write_bytes(public_page)
+        git(self.a, "add", name)
+        git(self.a, "commit", "-qm", "approved page")
+        ready = self.local(*prepare, hashlib.sha256(public_page).hexdigest())
+        git(self.a, "add", "minecraft", "workstation.py")
+        git(self.a, "commit", "-qm", "coordinator handoff")
+        git(self.a, "push", "-q", "origin", BRANCH)
+        git(self.b, "sparse-checkout", "set", "--no-cone", "/*", "!/minecraft/worlds/")
+        claim = ("player-context", "gate", "--expect", ready["head"], "--claim")
+        self.invoke(self.b, *claim, error="盲评交接不可用")
+        self.assertFalse((self.b / name).exists())
+        git(self.b, "sparse-checkout", "add", "--", "/minecraft/worlds/")
+        player = self.invoke(self.b, *claim)["player"]
+        self.assertEqual(player["guide"]["markdown"].encode(), public_page)
+        self.assertEqual(player["launch"]["setup"], "ready")
+        self.assertNotIn("restore-world", player["launch"]["world"])
+        self.assertNotIn("--effects", player["launch"]["play"])
+        self.assertNotIn("spoiler", json.dumps(player).lower())

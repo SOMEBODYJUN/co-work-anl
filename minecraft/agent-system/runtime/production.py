@@ -74,9 +74,12 @@ class Board:
     def status(self, job, visited=()):
         key = job["id"]
         require(key not in visited, "依赖成环 " + key)
-        if key not in self.statuses:
-            self.statuses[key] = self.evaluate(job, visited + (key,))
-        return self.statuses[key]
+        # A replacement can satisfy an old build's own postcondition only
+        # within the dependency graph that explicitly includes the update.
+        cache_key = (visited[0] if visited else key, key)
+        if cache_key not in self.statuses:
+            self.statuses[cache_key] = self.evaluate(job, visited + (key,))
+        return self.statuses[cache_key]
 
     def evaluate(self, job, visited):
         if job["state"] == "cancelled":
@@ -108,7 +111,8 @@ class Board:
         if waiting:
             return "waiting", "前置待交 " + ",".join(waiting)
         for name, expected in job["inputs"].items():
-            if file_digest(Path(name)) != expected:
+            actual = file_digest(Path(name))
+            if actual != expected and not self.superseded(job, visited[0], name, expected, actual):
                 return "stale", "参考文件缺失或已换版 " + name
         for name, expected in job["books"].items():
             if stamp(self.books.catalog.get(name)) != expected:
@@ -283,6 +287,49 @@ class Board:
                     pending.append(self.job(parent)["adopted"]["id"])
         return found
 
+    def installation(self, root, *, integrating=False):
+        """Fold build receipts in topological order. Never resolve concurrent writes by name."""
+        nodes = self.ancestors(root["id"])
+        if not integrating and root["history"][-1]["kind"] != "integrate":
+            nodes.remove(root["id"])
+        upstream = {key: self.ancestors(key) - {key} for key in nodes if self.job(key)["kind"] == "build"}
+        effective, owners, replaced = {}, {}, set()
+        # Every strict descendant has more ancestors than its parents, even
+        # across intervening non-build nodes or a diamond with shared roots.
+        for key in sorted(upstream, key=lambda k: (len(upstream[k]), k)):
+            dep = self.job(key)
+            require(dep["state"] == "recorded" and dep["result"]["install"], "制作候选尚未核验")
+            receipt = dep["result"]
+            for name, item in receipt["install"].items():
+                if name in owners:
+                    prior = owners[name]
+                    require(prior in upstream[key], "同一安装路径的不同制作须有明确依赖链 " + name)
+                    require(item["previous"] == effective[name], "更新前置字节与已核验版本不连续 " + name)
+                    replaced.add((prior, name))
+                effective[name] = receipt["files"][item["source"]]
+                owners[name] = key
+        for key in upstream:
+            if not (integrating and key == root["id"]):
+                require(self.job(key)["history"][-1]["kind"] == "integrate", "制作版本尚未整合，缺少参考文件确认")
+        if not integrating:
+            for name, expected in effective.items():
+                require(input_digest(name) == expected, "制作候选未整合或版本已变，先核对 " + name)
+        return effective, replaced
+
+    def superseded(self, job, root, name, expected, actual):
+        # Never waive external inputs, missing bytes, or an older player's
+        # observation. Only a reviewed, integrated successor can replace an
+        # integrated source file tagged as a former update postcondition.
+        last = job["history"][-1]
+        if (not actual or job["kind"] != "build" or last["kind"] != "integrate"
+                or last.get("postconditions", {}).get(name) != expected):
+            return False
+        try:
+            effective, replaced = self.installation(self.job(root))
+        except (KeyError, ValueError, OSError):
+            return False
+        return (job["id"], name) in replaced and effective.get(name) == actual
+
     def check_windows(self, job):
         if not job["windows"]:
             return
@@ -299,14 +346,8 @@ class Board:
             self.books.verify(code)
         self.check_windows(job)
         if job["kind"] in {"play", "review"}:
-            for key in self.ancestors(job["id"]) - {job["id"]}:
-                dep = self.job(key)
-                if dep["kind"] == "build":
-                    for name, entry in dep["result"]["install"].items():
-                        actual = input_digest(name)
-                        require(actual == dep["result"]["files"][entry["source"]],
-                                "制作候选未整合或版本已变，先核对 " + name)
-                        job["inputs"][name] = actual
+            effective, _ = self.installation(job)
+            job["inputs"].update(effective)
         attempt = uuid.uuid4().hex
         job["lease"] = dict(attempt=attempt, actor=self.actor, until=self.time + LEASE, base=revision())
         job["pins"] = {key: stamp(self.job(key)["result"]) for key in job["depends"]}
@@ -323,7 +364,12 @@ class Board:
         state, _ = self.status(job)
         if args.command == "player-handoff":
             require(state == "ready", "仅可交接前置齐全的待领任务")
-            job["player"] = dict(entry=player.entrance(args.entry), world=args.world, mix=args.mix)
+            job["player"] = dict(entry=player.entrance(args.entry), world=args.world, mix=args.mix,
+                                 effects=args.effects)
+            if any(x is not None for x in (args.guide, args.guide_sha256, args.setup)):
+                require(args.guide and args.guide_sha256 and args.setup,
+                        "交接玩家说明须同时给出 --guide、--guide-sha256 和 --setup")
+                job["player"]["guide"] = dict(path=args.guide, sha256=args.guide_sha256, setup=args.setup)
             job["player"]["build"] = player.snapshot(self, job)
             event(job, args.command, self.actor)
             changes, _ = self.save(job)
@@ -335,7 +381,8 @@ class Board:
             changes, _ = self.claim(job, blind=True)
         if job["state"] == "busy":
             self.active(job)
-        return changes, dict(player=player.packet(job, stamp(job)))
+        require(not args.rejoin or job["state"] == "busy", "重进前须已领取")
+        return changes, dict(player=player.packet(job, stamp(job), rejoin=args.rejoin))
 
     def active(self, job):
         state, why = self.status(job)
@@ -444,6 +491,7 @@ class Board:
             return self.assess(args, job)
         if action == "integrate":
             require(self.status(job)[0] == "recorded" and job["kind"] == "build", "仅整合已独立核对的制作候选")
+            self.installation(job, integrating=True)
             changes = integrate(job["result"])
             require(changes, "目标已经包含此候选，无需重复整合")
             before = {str(path): job["inputs"][str(path)] for path in changes
@@ -560,8 +608,14 @@ def parser():
     handoff.add_argument("--entry", required=True)
     handoff.add_argument("--world", required=True, choices=player.WORLDS)
     handoff.add_argument("--mix", action="store_true")
+    handoff.add_argument("--effects", action="store_true", help="启动时启用锁定的非音乐基础音效子集")
+    handoff.add_argument("--guide", help="协调者已审查的 minecraft/worlds 下公开玩家页")
+    handoff.add_argument("--guide-sha256", help="已读且批准的玩家页原始字节摘要")
+    handoff.add_argument("--setup", choices=("once", "ready"), help="新图首次安放或已有可玩副本")
     blind = command("player-context", "仅核对玩家入口、依赖与启动条件", True, True)
-    blind.add_argument("--claim", action="store_true", help="按预期版本直接领取，不展示普通任务上下文")
+    phase = blind.add_mutually_exclusive_group()
+    phase.add_argument("--claim", action="store_true", help="按预期版本直接领取，不展示普通任务上下文")
+    phase.add_argument("--rejoin", action="store_true", help="核对原交接，直接重进已备副本")
     command("impact", "列出受影响的下游", True)
     command("claim", "领取或接管已到期工作", True)
     command("stage", "给制作任务准备独立 Git 工作树", True)

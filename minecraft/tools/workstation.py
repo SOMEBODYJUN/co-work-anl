@@ -39,13 +39,17 @@ def digest(path, algorithm='sha256'):
         return hashlib.file_digest(f, algorithm).hexdigest()
 
 
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode()
+
+
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix=path.name + '-', suffix='.tmp', dir=path.parent)
     temp = Path(name)
     try:
-        with os.fdopen(fd, 'w') as f:
-            f.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+        with os.fdopen(fd, 'wb') as f:
+            f.write(json_bytes(value))
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
@@ -62,6 +66,39 @@ def effect_objects(objects, index_sha1):
         if not re.fullmatch(name_pattern, name) or objects.get(name) != obj:
             raise RuntimeError('Sound effect differs from the audited vanilla subset: ' + name)
     return selected
+
+
+def client_index(assets, index, objects, effects):
+    """Expose only files this profile actually restored to the client's virtual filesystem."""
+    # 1.21.1 IndexedAssetSource lists paths from the index without opening them.
+    # An absent virtual OGG can otherwise claim a channel before its async read fails.
+    # Keep all logical paths (including aliases with identical content hashes).
+    visible = dict(objects)
+    source_hash = visible['minecraft/sounds.json']['hash']
+    events = json.loads((assets / 'objects' / source_hash[:2] / source_hash).read_bytes())
+
+    def available(sound):
+        if isinstance(sound, dict):
+            if sound.get('type') == 'event':
+                return True
+            sound = sound['name']
+        return 'minecraft/sounds/' + sound.removeprefix('minecraft:') + '.ogg' in visible
+
+    # Prune only unavailable file references. Preserve IDs, subtitles, event
+    # aliases, weights and pitches. Never modify the verified upstream object.
+    for event in events.values():
+        event['sounds'] = [sound for sound in event['sounds'] if available(sound)]
+    payload = json_bytes(events)
+    local_hash = hashlib.sha1(payload).hexdigest()
+    path = assets / 'objects' / local_hash[:2] / local_hash
+    if not path.is_file() or path.read_bytes() != payload:
+        write_json(path, events)
+    visible['minecraft/sounds.json'] = {'hash': local_hash, 'size': len(payload)}
+    name = index['id'] + ('-pineapple-effects' if effects else '-pineapple-base')
+    target = assets / 'indexes' / (name + '.json')
+    write_json(target, {'objects': visible})
+    return {'clientIndex': name, 'clientIndexSHA256': digest(target),
+            'clientPaths': len(visible), 'soundRegistrySHA1': local_hash}
 
 
 def ca_bundle():
@@ -383,11 +420,12 @@ class Workstation:
                         'url': index['url']}, self.cache, self.offline)
         shutil.copy2(source, assets / 'indexes' / (index['id'] + '.json'))
         objects = json.loads(source.read_text())['objects']
-        selected = {obj['hash']: (name, obj) for name, obj in objects.items()
-                         if not name.startswith('minecraft/sounds/')
-                         and not name.lower().endswith(tuple(asset_lock['excludeExtensions']))}
+        visible = {name: obj for name, obj in objects.items()
+                   if not name.startswith('minecraft/sounds/')
+                   and not name.lower().endswith(tuple(asset_lock['excludeExtensions']))}
         audio = effect_objects(objects, index['sha1']) if effects else {}
-        selected.update({obj['hash']: (name, obj) for name, obj in audio.items()})
+        visible.update(audio)
+        selected = {obj['hash']: (name, obj) for name, obj in visible.items()}
 
         def obtain(pair):
             name, obj = pair
@@ -400,14 +438,15 @@ class Workstation:
         with ThreadPoolExecutor(max_workers=6) as pool:
             for _ in pool.map(obtain, selected.values()):
                 pass
+        local = client_index(assets, index, visible, effects)
         write_json(self.evidence / 'assets.json', {'count': len(selected), 'audioDownloaded': bool(audio),
                                                  'musicDownloaded': False, 'effectFiles': sorted(audio),
-                                                 'indexSHA1': index['sha1']})
+                                                 'indexSHA1': index['sha1'], **local})
         if not (self.run / 'options.txt').exists():
             (self.run / 'options.txt').write_text('version:3955\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:3\nsimulationDistance:5\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\nsoundCategory_music:0.0\nsoundCategory_records:0.0\n')
         props = self.build_dir / 'moddev/minecraft_assets.properties'
         props.parent.mkdir(parents=True, exist_ok=True)
-        props.write_text('assets_root=' + properties_value(assets) + '\nasset_index=' + index['id'] + '\n', encoding='ascii')
+        props.write_text('assets_root=' + properties_value(assets) + '\nasset_index=' + local['clientIndex'] + '\n', encoding='ascii')
 
     def gradle_args(self, tasks):
         return [str(self.gradle), '--no-daemon', *(['--offline'] if self.offline else []),

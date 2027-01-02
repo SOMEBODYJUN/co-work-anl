@@ -82,6 +82,8 @@ agent_run observe study-a book-b@u2:page '对照图版后发现的差异和仍�
 3. `build/play/review` 进入 `proposed`。另一位**真实独立执行者**通过 `agent_run context 工作号` 取得 `current.head`，用 `agent_run inspect 工作号 --expect 该值` 打开候选清单并获得 `review_draft`。对照真实文件和现场验证。可在自己的独立工作树按 `result.install` 将 `source` 装配到对应目标路径复测。把检查条件、复现结果、反例与依据写入 `review_draft/check.md`，运行 `agent_run assess 工作号 accept check.md --expect 该值 --observed 实际观察`，也可 `reject`。附加证据用 `--evidence`。同一作者代号不能自审。换代号不是独立验证。无人复核时保留候选，继续独立工作。
 4. 核对通过后，唯一整合者用**更新后的** `current.head` 运行 `agent_run integrate 工作号 --expect 新值`。只合入尚未改变的目标，发生冲突应先看两份真实差异，重做合流并复测。`play` 与 `review` 引用已整合的 `build` 时会锁定实际代码。试玩交单还必须有现场 PNG 和正文，独立核验任务须有前置成果。按 [验收](ACCEPTANCE.md) 独立检查，不因工具接受就宣称游戏通过。
 
+**只修一个文件时也保留更新链。** 例如制作单 A 已合入并提交，另开 B 时写明 `--depends A`，领取基线应包含 A 的实际版本。可以再用 `--input` 固定要更新的文件，B 独立核对后只整合本次变更。新试玩依赖 B。运行器沿依赖图保留 A 没有被更新的安装项，同路径只接受明确依赖并且 `previous` 与上版有效摘要相符的覆盖。两个互不依赖的制作单争同一路径时不能一起交接，须先核实差异并显式合流。旧工件和核对报告仍须齐全，旧试玩不会自动变成新版证据。若单查旧版本时提示输入失效，沿 `impact` 查看接替它的新单。另列的外部参考依旧按原字节核对。
+
 ## 向新执行者交接首次试玩
 
 协调者先完成独立工程核对和合入，再建立编号中性的 `play` 或 `review` 工作，明确依赖已整合的 `build` 或其下游。原件研究放在独立前置任务里。取得工作本身的 `current.head` 或 `add` 返回的 `head`，写入经过人工检查的玩家入口。
@@ -90,7 +92,25 @@ agent_run observe study-a book-b@u2:page '对照图版后发现的差异和仍�
 agent_run player-handoff "$JOB" --expect "$JOB_HEAD" --entry "$PLAYER_ENTRY" --world new --mix
 ```
 
-入口限 `spawn`、整数坐标 `x,y,z` 或一条简短的 Minecraft 起始命令。别把解法编码在命令、工作号和世界名中。`--world` 可选 `new` 新世界、`copy` 从授权备份还原到新名字、`demo` 在隔离状态下初始化既有技术世界。需要实测混音才加 `--mix`。状态目录、占用、备份和每次混音名由本机协调，不能写入公开任务。命令不启动游戏，也不替人加客户端锁。
+入口限 `spawn`、整数坐标 `x,y,z` 或一条简短的 Minecraft 起始命令。别把解法编码在命令、工作号和世界名中。`--world` 可选 `new` 新世界、`copy` 使用隔离副本、`demo` 在隔离状态下初始化既有技术世界。需要实测混音才加 `--mix`。需要基础声音时显式加 `--effects`，绑定 `minecraft/locks/effects.lock.json` 并为每次 `play` 保留此参数，不启用全量音频。状态目录、占用、备份和每次混音名由本机协调，不能写入公开任务。命令不启动游戏，也不替人加客户端锁。
+
+**若进入出生点还不能开始，交接必须附完整的玩家准备页。** 由协调者核对已提交的 `minecraft/worlds/` 下原创 UTF-8 Markdown，确保只含公开的准备、验证已就绪的办法、正常入口与重进条件。应能从授权的空副本独立开始。不要附作者意图、解法、私有路径、原书、私聊、外部跳转或普通任务入口。工具能挡住部分误贴，是否剧透或有权公开要逐字审查。已有工程版本绑定的旧说明需要修订时，用更新制作单合入，或另建独立的公开玩家页。
+
+先将 `GUIDE` 设为目标文档的仓库相对路径。整合者先提交该页，独立检出之间也需推送。记录并核对准备审查的真实字节。
+
+```bash
+GUIDE_SHA=$(sha256sum "$GUIDE" | cut -d' ' -f1)
+cat "$GUIDE"
+```
+
+确认上述内容适于首次试玩后，保留审过的摘要再交接。以下示例使用未安放地图的隔离副本，要求基础音效和混音。
+
+```bash
+agent_run player-handoff "$JOB" --expect "$JOB_HEAD" --entry spawn --world copy \
+  --guide "$GUIDE" --guide-sha256 "$GUIDE_SHA" --setup once --effects --mix
+```
+
+`--guide`、`--guide-sha256` 和 `--setup` 一同提供。`once` 只许可在尚未安放的隔离世界按页内说明准备一次。已有可玩的副本用 `ready`，不发还原或初始化指令。领取后重进可用 `player-context 工作号 --expect 领取后摘要 --rejoin`，不会修改任务。副本是否存在、已安放或被占用必须核对现场。说明页未检出、被修改、与 HEAD 或已审摘要不符时拒绝交接，重新检查后再派单。
 
 只把[独立试玩入口](runtime/FIRST-PLAY.md)、中性工作号与本次返回的**新** `head` 交给未参与制作的执行者。使用同一工作区时由整合者说明本机领取模式。首次核对用 `player-context 工作号 --expect 新摘要`，加 `--claim` 才领取。接手人随后用回传的 `player.head` 再次核对。不要另发普通任务清单、候选清单、报告或解法。
 
