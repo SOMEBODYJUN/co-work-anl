@@ -51,6 +51,7 @@ class NativeInput:
         t.XTestFakeKeyEvent.argtypes = [D, C.c_uint, C.c_int, W]
         t.XTestFakeButtonEvent.argtypes = [D, C.c_uint, C.c_int, W]
         t.XTestFakeMotionEvent.argtypes = [D, C.c_int, C.c_int, C.c_int, W]
+        t.XTestFakeRelativeMotionEvent.argtypes = [D, C.c_int, C.c_int, W]
         # Xlib reads authentication using process environment, not the child env.
         old = os.environ.get('XAUTHORITY')
         os.environ['XAUTHORITY'] = env['XAUTHORITY']
@@ -104,6 +105,11 @@ class NativeInput:
         self.t.XTestFakeButtonEvent(self.d, button, 1, 0); self.x.XFlush(self.d)
         time.sleep(.1)
         self.t.XTestFakeButtonEvent(self.d, button, 0, 0); self.x.XFlush(self.d)
+
+    def motion(self, dx, dy):
+        """Send real relative mouse motion, including grabbed in-game view."""
+        self.t.XTestFakeRelativeMotionEvent(self.d, dx, dy, 0)
+        self.x.XFlush(self.d)
 
     def chat(self, text):
         self.key('t'); time.sleep(.4)

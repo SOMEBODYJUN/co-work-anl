@@ -516,7 +516,8 @@ def main():
     build = sub.add_parser('build'); build.add_argument('--lock-dependencies', action='store_true')
     sub.add_parser('resources')
     sub.add_parser('demo')
-    sub.add_parser('play')
+    play = sub.add_parser('play')
+    play.add_argument('--mix', help='capture the native OpenAL mix for original-audio acceptance')
     ui = sub.add_parser('ui', help='send native input or capture to the active cloud client')
     ui.add_argument('json', help='JSON request, for example {"action":"capture","name":"live.png"}')
     smoke = sub.add_parser('smoke'); smoke.add_argument('--world', action='store_true')
@@ -561,7 +562,7 @@ def main():
                 run_probe(ws, env, args.world, args.lock_dependencies)
             else:
                 from client_session import run_interactive
-                raise SystemExit(run_interactive(ws, env))
+                raise SystemExit(run_interactive(ws, env, mix=args.mix))
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 import contextlib
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -63,9 +64,36 @@ def _execute(ui, evidence, req):
             if type(x) is not int or type(y) is not int or not (0 <= x < 1280 and 0 <= y < 720):
                 raise ValueError('Click must be inside the 1280x720 screen')
             ui.click(x, y, button)
+    elif action == 'gesture':
+        keys = req.get('keys', [])
+        if (not isinstance(keys, list) or len(keys) > 6 or len(set(keys)) != len(keys)
+                or any(k not in ('w', 'a', 's', 'd', 'space', 'Shift_L', 'Control_L') for k in keys)):
+            raise ValueError('Use up to six distinct movement keys')
+        seconds = float(req.get('seconds', .2))
+        if not math.isfinite(seconds) or not 0.02 <= seconds <= 5:
+            raise ValueError('Gesture duration must be between .02 and 5 seconds')
+        dx, dy = req.get('dx', 0), req.get('dy', 0)
+        if any(type(n) is not int or abs(n) > 1200 for n in (dx, dy)):
+            raise ValueError('Relative mouse deltas must be integers in -1200..1200')
+        held = []
+        try:
+            for key in keys:
+                ui.key(key, held=True)
+                held.append(key)
+            steps = max(1, min(50, round(seconds / .05)))
+            moved_x = moved_y = 0
+            for i in range(1, steps + 1):
+                x, y = round(dx * i / steps), round(dy * i / steps)
+                ui.motion(x - moved_x, y - moved_y)
+                moved_x, moved_y = x, y
+                time.sleep(seconds / steps)
+        finally:
+            for key in reversed(held):
+                ui.release(key)
+        return {'releasedKeys': held, 'relativeMotion': [dx, dy], 'seconds': seconds}
     elif action in ('wait', 'key'):
         seconds = float(req.get('seconds', 0.08))
-        if not 0 <= seconds <= 20:
+        if not math.isfinite(seconds) or not 0 <= seconds <= 20:
             raise ValueError('Duration must be between 0 and 20 seconds')
         if action == 'key':
             ui.key(req['key'], held=True)
@@ -95,7 +123,7 @@ def _terminate(game):
             game.wait()
 
 
-def run_interactive(ws, env):
+def run_interactive(ws, env, mix=None):
     control = _control(ws)
     control.mkdir(mode=0o700, exist_ok=True)
     session = secrets.token_hex(16)
@@ -116,10 +144,12 @@ def run_interactive(ws, env):
             raise RuntimeError('Another play session owns this workstation') from exc
         game = ui = None
         try:
+            from audio_capture import mix_session
             with (open(queue, 'x+b', opener=_open_private) as reader,
-                  open(ws.evidence / 'play.log', 'w', opener=_open_private) as log):
+                  open(ws.evidence / 'play.log', 'w', opener=_open_private) as log,
+                  mix_session(ws, env, mix) as game_env):
                 publish()
-                game = subprocess.Popen(ws.gradle_args(['runClient']), env=env, stdout=log,
+                game = subprocess.Popen(ws.gradle_args(['runClient']), env=game_env, stdout=log,
                                         stderr=subprocess.STDOUT, start_new_session=True)
                 ui = NativeInput(env)
                 status['state'] = 'running'
