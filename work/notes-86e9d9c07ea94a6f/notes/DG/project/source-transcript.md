@@ -1232,7 +1232,7 @@ M(z)=\frac{z-p}{z-q}.
 
 圆柱
 \[
-x^2+y^2=R^2,qquad r(\theta,z)=(R\cos\theta,R\sin\theta,z),
+x^2+y^2=R^2,\qquad r(\theta,z)=(R\cos\theta,R\sin\theta,z),
 \]
 第一基本形式
 \[
@@ -1338,7 +1338,7 @@ L=r_{uu}\cdot n,\qquad M=r_{uv}\cdot n,\qquad N=r_{vv}\cdot n,
 
 [黑] 页首写“寻找 `ds` 与 `dn`”，并有
 \[
-dr\cdot dr=(ds)^2,qquad -dr\cdot dn=\cdots.
+dr\cdot dr=(ds)^2,\qquad -dr\cdot dn=\cdots.
 \]
 接着
 \[
@@ -1437,7 +1437,7 @@ k_n=L\left(\frac{du}{ds}\right)^2+2M\frac{du}{ds}\frac{dv}{ds}+N\left(\frac{dv}{
 
 [黑] 取单位方向
 \[
-e=\cos\theta,e_1+\sin\theta,e_2,
+e=\cos\theta\,e_1+\sin\theta\,e_2,
 \]
 并写
 \[
@@ -1520,7 +1520,7 @@ II=-\frac1a(du)^2,
 
 [黑] 对 `r(u,v),n(u,v)` 记
 \[
-r_\alpha=\partial_\alpha r,\qquad n_\alpha=\partial_\alpha n,qquad r_\alpha\cdot n=0.
+r_\alpha=\partial_\alpha r,\qquad n_\alpha=\partial_\alpha n,\qquad r_\alpha\cdot n=0.
 \]
 对 `r_\alpha\cdot n=0` 求导，写
 \[
