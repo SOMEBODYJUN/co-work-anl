@@ -1,0 +1,42 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = mod_version
+group = 'com.pineapple.workstation'
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+layout.buildDirectory = file(project.findProperty('workstationBuildDir') ?: '../../.state/minecraft-workstation/build')
+
+neoForge {
+    enable { version = project.neo_version; disableRecompilation = true }
+    runs {
+        client {
+            client()
+            gameDirectory = file(project.findProperty('workstationGameDir') ?: '../../.state/minecraft-workstation/run')
+            jvmArguments.addAll('-Xmx3G', '-Djava.net.preferIPv4Stack=true')
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
+    }
+    mods {
+        pineapple_workstation { sourceSet(sourceSets.main) }
+    }
+}
+
+def metadata = tasks.register('generateModMetadata', ProcessResources) {
+    def values = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license]
+    inputs.properties values
+    expand values
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir metadata
+neoForge.ideSyncTask metadata
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// The workstation prepares a checked non-audio asset set before runClient.
+// Do not replace this with the default full game-asset downloader.
+tasks.configureEach {
+    if (name == 'downloadAssets') { onlyIf { false } }
+}

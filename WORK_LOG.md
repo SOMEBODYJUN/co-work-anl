@@ -1,3 +1,17 @@
+# 当前主线：Minecraft Java 云端工作站
+
+## 2027-01-02 用户确认与初始化
+
+- 用户明确选择 Minecraft Java，先完成可恢复开发资源，再开始内容设计。
+- 根 README/AGENTS 与统一 workstation.py 已转到 Minecraft，旧已发行产品与桌宠保持独立。
+- 349203904 字节预制 JDK/Gradle/显示层已组装，中文空格新目录离线恢复和 OpenGL4.5 通过。
+- 新 pineapple_workstation 模组冷构建通过，非音频资产186项，独立保护/恢复测试12项通过。
+- 正在执行真实客户端与 GitHub 环境附件发布/回读/新检出冷恢复；未将这些未完成项标为通过。
+- 持续接续以 minecraft/HANDOFF.md 和 minecraft/locks 为准。
+
+---
+以下保留既有独立产品的原始记录：
+
 # Personal Proxy v3.3 当前施工记录
 
 ## 2026-12-31 新工作室正式开工
