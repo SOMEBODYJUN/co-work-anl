@@ -247,7 +247,9 @@ final class ReedBank {
         for (int z : new int[]{22,26,30,34,38,41}) {
             lintel(-12,6,z,12,RED);
             for(int x : new int[]{-11,-6,6,11}) {
-                if(x == -6 && z == 38) continue;
+                // The two rear corners leave room to approach from the coffin.
+                // The east transfer beam below takes load on either side of the viewing bay.
+                if ((Math.abs(x) == 6 && z == 38) || (x == 6 && z == 30)) continue;
                 box(x,1,z,x,5,z,BEAM);
                 put(x,1,z,EDGE);
                 put(x,5,z,EDGE);
@@ -274,7 +276,9 @@ final class ReedBank {
                 if (z%3==0) put(s*2,0,z,EDGE);
                 if (z%2==0) put(s*5,0,z,RED);
             }
-            for(int z : new int[]{23,27,31,35,39}) {
+            // A pair of timber posts carries the eastern header. Keep the west centre post as cover.
+            int[] posts = s < 0 ? new int[]{23,27,31,35,39} : new int[]{23,27,29,33,35,39};
+            for(int z : posts) {
                 int x=s*4;
                 box(x,1,z,x,6,z,RED);
                 put(x,1,z,BLACK);
@@ -284,7 +288,7 @@ final class ReedBank {
                 stair(x-s,5,z,DARK_OAK_STAIRS,s>0 ? EAST : WEST,true);
                 stair(x+s,5,z,DARK_OAK_STAIRS,s>0 ? WEST : EAST,true);
                 put(x-s,6,z,EDGE);
-                lamp(x-s,4,z,z==31 || s<0 && z==35);
+                lamp(x-s,4,z,z==31 || s<0 && z==35 || s>0 && (z==29 || z==33));
                 box(x,5,z-1,x,5,z+1,BEAM);
                 put(x,5,z,EDGE);
             }
@@ -296,12 +300,32 @@ final class ReedBank {
             // Screens divide the outer passage from the chamber. Their openings align with the safe posts.
             for (int z=27;z<=35;z++) {
                 int x=s*6;
-                if (z==31 || z==30 || z==32) continue;
+                if (z>=30 && z<=32 || s>0 && (z==29 || z==33)) continue;
                 box(x,1,z,x,4,z,BLACK);
                 put(x,2,z,EDGE);
                 if (z==28 || z==34) put(x,3,z,EYE);
                 if (z==29 || z==33) put(x,3,z,DARK_OAK_FENCE);
             }
+        }
+        // Tie the two posts above eye height, and bridge the short setback at the rear.
+        plank(4,5,30,32,BEAM);
+        put(4,5,31,EDGE);
+        plank(6,5,26,39,BEAM);
+        box(6,1,39,6,4,39,BEAM);
+        for (int z : new int[]{28,34,39}) {
+            put(6,1,z,EDGE);
+            put(6,5,z,EDGE);
+        }
+        for (int z=29;z<=33;z++) {
+            put(6,1,z,BEAM);
+            put(6,2,z,EDGE);
+            put(6,3,z,SPRUCE_FENCE);
+        }
+        // Width matters: the player's bounding box can touch the high half of a stair
+        // even from an apparent side opening. The preceding slab makes both halves walkable.
+        for (int z : new int[]{25,37}) {
+            put(5,0,z,EYE);
+            put(6,1,z,SPRUCE_SLAB);
         }
         // East catwalk with visible rises, worn treads and a place to see the guardian from above.
         for(int x=7;x<=10;x++) {
@@ -373,7 +397,7 @@ final class ReedBank {
         // A quiet floor pattern rather than a fenced-off arena.
         for (int x=-2;x<=2;x++) for(int z=29;z<=33;z++) {
             int ring=Math.abs(x)+Math.abs(z-31);
-            put(x,0,z,ring==2 ? DARK_PRISMARINE : ring==1 ? OCHRE_FROGLIGHT : BLACK);
+            put(x,0,z,ring==2 ? DARK_PRISMARINE : ring<=1 ? OCHRE_FROGLIGHT : BLACK);
         }
     }
 }
