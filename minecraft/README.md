@@ -1,6 +1,6 @@
 # Minecraft 开发与恢复
 
-工作站初始化已通过独立冷恢复，菠萝模型已确认冻结。当前优先设计和反证[完整Agent系统](agent-system/README.md)，旧游戏内容队列暂停。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
+工作站历史记录显示通过独立冷恢复，菠萝模型已确认冻结。当前按[三层联动研发任务](agent-system/PROGRAM.md)进行 Agent 系统与真实游戏制作研究；旧队列不自动恢复。当前机器需现场 `bootstrap` 后再确认运行能力。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
 
 ## 固定工程
 
@@ -64,4 +64,4 @@ GitHub 的 Minecraft 专属 workflow 使用固定 Debian 镜像，从公开发�
 
 菠萝初版的 [实机验收](docs/BOLUO-ACCEPTANCE.md)、[可恢复实验场](fixtures/README.md)与[古墓设计](design/tombs/README.md)均已入库。实验场保留当前测试布局和离线 Dev 身份，不能作为最终用户的账号/世界模板直接发行。
 
-当前设计与审计入口为 [agent-system/README.md](agent-system/README.md)。旧 [studio-v1](design/studio-v1/README.md) 和 [research-expansion](design/research-expansion/README.md) 保留对照，本目标不恢复旧试点内容队列。游戏环境、实现、模型和存档未因本轮系统设计改动。
+当前执行入口为 [agent-system/PROGRAM.md](agent-system/PROGRAM.md)，候选技术方案在 [agent-system/README.md](agent-system/README.md)。旧 [studio-v1](design/studio-v1/README.md) 和 [research-expansion](design/research-expansion/README.md) 保留对照，不自动恢复旧试点内容队列。游戏环境、实现、模型和存档未因本轮任务入口修订而改动。

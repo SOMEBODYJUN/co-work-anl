@@ -1,8 +1,10 @@
 # Minecraft Java · 菠萝专属世界工作站
 
-## 当前最高优先级：完整 Agent 系统设计
+## 当前最高优先级：三层联动的 Agent 游戏制作研发
 
-用户最新纠正：本轮设计的是持续承担 Minecraft 模组/整合包研发的 Agent 系统。export是背景上下文之一，最新原话优先。暂停旧 studio-v1 的古墓内容队列；旧回水簿、1998和31任务不是本轮批准开工范围。先读 minecraft/agent-system/README.md（创建/评审中）、本轮系统需求和运行审计，再做该目标的任务。不得把队列CLI、预制结果回放或42项单元测试称为完整Agent或商用验收。当前还在设计和反证阶段；完成状态以实际证据为准。
+用户最新纠正：请先读 [三层研发任务](minecraft/agent-system/PROGRAM.md) 和 [Agent 系统入口](minecraft/agent-system/README.md)。目标是同时研究研发工作方式、多 Chat / 多 Work Agent 游戏制作体系、真实 MC 游戏设计制作，用真实工作使三层相互修正。export 是上下文之一，最新原话优先。旧 studio-v1 的31项内容队列、旧回水簿与1998默认值不得自动恢复；有目的的真实游戏研发和实机制作实验已经进入当前范围。不能以玩具场景、队列CLI、结果回放或42项单元测试宣称完整Agent合格。
+
+“商用水准”指正常使用时稳定可靠、游戏质量过关、常见失败可发现并恢复；不是要求先建极端灾害级防护，更不表示游戏已经决定商业发行。已有 agent/v1 合同与 ENG-01…15 是候选部件及旧执行顺序，先通过真实工作验证价值，再按需要调整实现次序。最终须由新 Agent 通过正式入口自主产出、试玩、改善完整且有质量的墓葬内容簇，旧石砖技术示例不能算正式 Demo。若内容簇失败，修复三层中的实际缺口并复验。
 
 当前主线依据用户 2027-01-02 的明确选择：Minecraft Java，纯云端开发，可恢复工作站已完成；当前菠萝模型已被用户确认冻结；主线为中国古墓探索整合包的读创工作台、内容设计与施工管线，犬照料独立完善，家庭小世界退出主线。目标是本人导入整合包直接游玩的丰富专属世界，优先复用成熟 Minecraft 机制、模组、地图与资源。
 
@@ -22,6 +24,6 @@
 
 旧 Personal Proxy 已发行产品及源码独立保留，原合同 docs/CONTRACT-v3.3.md 不再定义本轮范围。旧桌宠、私人环境和其他产品本轮不运行、不改动；根入口转为 Minecraft，不删除独立成果。
 
-当前入口是 minecraft/agent-system/README.md，读 design/PRODUCT.md、REQUIREMENTS.json、ARCHITECTURE.md、CONTRACTS.md、CONTEXT-POLICY.md、QUALITY.md、OPERATIONS.md 和 REVIEW.md。先完成系统设计反证与评审；真实模型/工具执行、状态权威、长期上下文、质量、预算、恢复及工程接口分别验收。
+当前执行入口是 minecraft/agent-system/PROGRAM.md；设计候选在 minecraft/agent-system/design/ 下，须看实际实验而非按以前审查状态冻结。并行研究仓库、游戏、资料、既有设计、MC生产和Agent工作方法；研发期间可直接做真实游戏实验，正式验收阶段由新的独立Agent执行。真实模型/工具、上下文、质量、正常故障恢复、工程和实机各留对应证据。
 
-旧 minecraft/design/studio-v1/ 及其 pilot/checkpoint.json 是历史原型，仅作审计对照，本目标不恢复其游戏派工。旧 research-expansion、古墓草稿和所有既有游戏源码/冻结模型保留。历史工作台的42测试不证明完整Agent可商用；新运行器尚待实现和独立验证。上传export和三本原件本轮可按授权读取，全文/提取页/凭据不提交Git。当前不继续书籍转古墓内容。
+旧 minecraft/design/studio-v1/ 及其 pilot/checkpoint.json 是历史原型，不自动恢复其游戏派工；research-expansion、古墓草稿和所有既有源码/冻结模型保留，供第一轮实际研究使用。历史工作台42项测试不证明Agent能独立制作游戏；新运行器尚待实现和验证。当前会话附件依实际可读情况确认，不能把历史提到的三本原件当作现在可访问；全文/提取页/凭据不提交Git。需要原件的研究缺失时只阻塞相应部分，其余仓库、设计和实机工作继续。

@@ -2,9 +2,9 @@
 
 为本人游玩制作可长期扩展的专属世界。用户已选择 **Minecraft Java 1.21.1 + NeoForge 21.1.269**，优先整合成熟玩法、建筑、家具和宠物，再补专属内容。
 
-**当前工作：设计能持续承担 Minecraft 模组/整合包研发的完整 Agent 系统。** 以用户最新纠正为准，上传的云端游戏开发export是项目上下文之一。系统目标、真实模型执行、长期记忆、质量、任务扩展、资产/工程接口和恢复需共同明确并验证。
+**当前工作：三层联动的 Agent 游戏制作研发。** 同时研究研发方法、多 Chat / 多 Work 生产体系、真实游戏设计与制作；用真实工作和独立新 Agent 的完整内容簇试玩反过来验证、改进工作方法。“商用水准”在这里指日常稳定和内容质量，不指游戏已决定商业发行。
 
-入口：[Agent系统设计与审计](minecraft/agent-system/README.md) · [当前交接](minecraft/HANDOFF.md)。当前处于设计/反证迭代，旧 [studio-v1](minecraft/design/studio-v1/README.md) 是待评估原型。旧古墓内容队列暂停，不按它自动继续创作；菠萝模型、MC源码、存档和已有工作站保留。
+入口：[当前研发任务与执行次序](minecraft/agent-system/PROGRAM.md) · [Agent 系统候选部件](minecraft/agent-system/README.md) · [当前交接](minecraft/HANDOFF.md)。旧 [studio-v1](minecraft/design/studio-v1/README.md) 是待评估原型，其旧古墓队列不自动续跑；真实游戏制作研究已纳入本轮。菠萝模型、MC源码、存档和已有工作站保留。
 
 ## 云端接续入口
 

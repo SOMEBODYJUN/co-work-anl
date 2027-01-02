@@ -1,8 +1,8 @@
 # Minecraft 研发 Agent 系统
 
-当前任务是**设计能长期承担 Minecraft 模组与整合包研发的完整 Agent 系统**。古墓是未来领域实例，当前不执行内容创作。用户上传的云端游戏开发导出是上下文之一，最新纠正优先。旧 `studio-v1` 是队列与资料读取原型，其结果回放和单元测试没有证明完整 Agent 的生产可用性。
+**现在先读[三层联动研发任务](PROGRAM.md)。** 当前目标同时包含真实游戏研究与制作方法、让新 Agent 独立协作的制作体系，以及根据实际失败改进两者的研发机制。古墓是未来正式验收的完整内容簇，也可以在研发阶段用作有价值的真实工作问题；旧 `studio-v1` 队列不自动恢复。
 
-本轮已完成需求重建、旧原型故障反证、模块合同、交叉评审和修订，状态为 **reviewed_for_implementation**。新协调器与强制执行通道尚未实现，商用运行尚未验收。完成状态以本目录的证据和评审记录为准。不会以增加文件、角色或测试数量作为成熟度证明。
+下面的 `agent/v1` 已做过**候选部件的设计审查**，但这不等于三层任务已设计成熟、完整 Agent 已实现或生产可用。旧审查大量精力投向极端控制/恢复，少了游戏设计能力和跨域实际生产的证据；在真实研究中按需要复用或修订这些合同。当前不存在已通过的正式完整墓葬 Demo。
 
 | 工作 | 入口 |
 | --- | --- |
@@ -16,7 +16,7 @@
 | 原型故障与后续验证 | [RUNTIME-AUDIT.md](design/RUNTIME-AUDIT.md) · [VALIDATION.md](design/VALIDATION.md) · [独立反证](design/REDTEAM.md) |
 | 设计决定、实现顺序和评审 | [DECISIONS.json](design/DECISIONS.json) · [IMPLEMENTATION.json](design/IMPLEMENTATION.json) · [REVIEW.md](design/REVIEW.md) |
 
-旧游戏任务不进入本系统的活动目标。实际游戏、冻结的菠萝模型与已有环境保留，未来工程阶段沿用已验收的 Minecraft Java 1.21.1 / NeoForge 21.1.269 基线。
+旧 `studio-v1` 自动派工不进入当前活动目标。新的真实游戏研发实验则可以开始；实际游戏、冻结的菠萝模型与已有环境保留，工程阶段沿用 Minecraft Java 1.21.1 / NeoForge 21.1.269 基线并在当前环境实测。
 
 在当前 Work 会话中，真实模型执行由宿主调用原生子代理工具；持久队列不能自行获得这种能力。独立常驻服务需要自己的运行环境、模型适配和授权，不在本轮冒称部署成功。两种运行路径共享同一份业务合同。
 
@@ -39,9 +39,9 @@ flowchart TD
 
 目标、计划、模型运行、工具副作用、产物接受与最终满足各自留账。恢复从最后已确认结果继续，出现未知副作用先对账，不能把重新调用模型当恢复本身。
 
-## 当前断点
+## 当前断点：研究和制作共同启动
 
-下一步按 [实施计划](design/IMPLEMENTATION.json) 的ENG-01/02建立目标/控制与状态工件基础，再接真实模型、上下文与工具往返。本轮三份可复跑校验均已执行：
+下一步按 [PROGRAM](PROGRAM.md) 同时研究仓库、游戏体验、真实资料、既有设计之间的生长、实际 MC 制作、Agent 方法。先让真实工作暴露缺口，按需复用[ENG 候选部件](design/IMPLEMENTATION.json)；不再将 ENG-01/02 视为启动真实游戏研究的硬前置。旧三份可复跑探针已执行：
 
 ```bash
 python -B minecraft/agent-system/probes/legacy_faults.py --check
@@ -49,4 +49,4 @@ python -B minecraft/agent-system/probes/history_projection.py --check
 python -B minecraft/agent-system/probes/check_design.py
 ```
 
-前两者验证旧局限与Git历史行为；第三者只核设计追溯和无环依赖。它们都不是新运行器验收。
+前两者验证旧局限与Git历史行为；第三者只核旧设计追溯和无环依赖。它们都不是新运行器或三层研发的验收。
