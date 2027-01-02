@@ -132,10 +132,15 @@ class NativeInput:
 
 def run_probe(ws, env, world=False, lock_dependencies=False):
     if world:
+        others = [p.name for p in (ws.run / 'saves').glob('*') if p.is_dir() and p.name != 'Pineapple Cloud Probe']
+        if others:
+            raise RuntimeError('World smoke requires an isolated state containing only the technical demo; other saves are retained: ' + ', '.join(others))
         ws.demo()
     log_path = ws.evidence / 'client.log'
     report = {'success': False, 'worldRequested': world, 'accountLoginTested': False,
               'mode': 'official-neoforge-development-client', 'stateDirectory': str(ws.root)}
+    (ws.evidence / 'client-probe.json').write_text(json.dumps({**report, 'status': 'starting'}, ensure_ascii=False, indent=2) + '\n')
+    needs_onboarding = 'onboardAccessibility:false' not in (ws.run / 'options.txt').read_text()
     start = time.monotonic()
     with log_path.open('w') as log:
         tasks = ['runClient', *(['--write-verification-metadata', 'sha256'] if lock_dependencies else [])]
@@ -159,6 +164,11 @@ def run_probe(ws, env, world=False, lock_dependencies=False):
             report['windows'] = ui.focus()
             if not any('Minecraft' in name for name in report['windows']):
                 raise RuntimeError('No real Minecraft window was found')
+            if needs_onboarding:
+                ui.capture(ws.evidence / 'client-first-run.png')
+                ui.click(640, 688)
+                time.sleep(2)
+                report['firstRunDialogCompleted'] = True
             ui.capture(ws.evidence / 'client-title.png')
             report['titleObservedSeconds'] = round(time.monotonic() - start, 2)
             if world:

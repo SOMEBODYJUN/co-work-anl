@@ -1,0 +1,39 @@
+name: Minecraft workstation recovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recover-build-play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: debian:13-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+    steps:
+      - name: Prepare locked Debian host runtime
+        shell: bash
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends python3 python-is-python3 python3-pil ca-certificates git libstdc++6 libgl1-mesa-dri libglx-mesa0 libx11-6 libxtst6 libxfont2 libxmuu1 libxmu6 libxext6 libxau6 libxdmcp6 libpixman-1-0 libfreetype6 xkb-data x11-xkb-utils libasound2t64 libxi6 libxrandr2 libxrender1 libxfixes3 libxcursor1 libxinerama1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Restore published prebuilt tools and resources
+        run: python workstation.py bootstrap
+      - name: Check recovery and save protection
+        run: python -B -m unittest discover -s minecraft/tests -v
+      - name: Inspect real OpenGL and SDK
+        run: python workstation.py doctor --graphics
+      - name: Build locked integration mod
+        run: python workstation.py build
+      - name: Open real client and saved technical world
+        run: python workstation.py smoke --world
+      - name: Retain only reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: minecraft-workstation-recovery
+          path: |
+            .state/minecraft-workstation/evidence/*.json
+            .state/minecraft-workstation/evidence/*.png
+            .state/minecraft-workstation/evidence/client.log
+          if-no-files-found: warn
+          retention-days: 14

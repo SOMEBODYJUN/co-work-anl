@@ -148,6 +148,29 @@ class Archives(Scratch):
 
 
 class Toolchain(Scratch):
+    def test_existing_unicode_state_keeps_one_world_and_one_runtime(self):
+        requested = self.root / "工作 目录" / "会话 B"
+        ws.write_json(requested / "toolchain/READY.json", {"schema": 1})
+        level = Path("run/saves/菠萝 小屋/level.dat")
+        (requested / level).parent.mkdir(parents=True)
+        (requested / level).write_bytes(b"before")
+        identity = (requested / level).stat().st_ino
+
+        station = ws.Workstation(requested, offline=True)
+        self.assertTrue(requested.is_symlink())
+        self.assertEqual(requested.resolve(), station.root)
+        self.assertTrue(str(station.root).isascii())
+        self.assertNotRegex(str(station.root), r"\s")
+        self.assertEqual((station.root / level).stat().st_ino, identity)
+        self.assertEqual((station.root / level).read_bytes(), b"before")
+        (requested / level).write_bytes(b"after")
+        for entry in (requested, station.root, requested):
+            reopened = ws.Workstation(entry, offline=True)
+            self.assertEqual(reopened.root, station.root)
+            self.assertEqual((reopened.root / level).read_bytes(), b"after")
+            self.assertNotIn(str(requested), " ".join(reopened.gradle_args(["runClient"])))
+            self.assertNotEqual(reopened.env()["GRADLE_USER_HOME"], self.station.env()["GRADLE_USER_HOME"])
+
     def test_gradle_offline_and_state_paths(self):
         other = ws.Workstation(self.root / "会话 B")
         for station in [self.station, other]:

@@ -8,6 +8,7 @@ import contextlib
 import ctypes.util
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -143,7 +144,34 @@ def properties_value(value):
 
 class Workstation:
     def __init__(self, root, offline=False):
-        self.root = Path(root).resolve()
+        requested = Path(root).absolute()
+        resolved = requested.resolve()
+        if not str(resolved).isascii() or any(c.isspace() for c in str(resolved)):
+            if requested.is_symlink():
+                raise RuntimeError('External state alias still resolves to an incompatible runtime path')
+            # FancyModLoader 4.0.46 rejects some escaped classpath URIs. Keep
+            # real runtime paths ASCII; the requested directory remains usable.
+            anchor = requested.parent
+            while not str(anchor).isascii() or any(c.isspace() for c in str(anchor)):
+                anchor = anchor.parent
+            canonical = anchor / '.state' / ('pineapple-runtime-' + hashlib.sha256(str(requested).encode()).hexdigest()[:12])
+            canonical.parent.mkdir(parents=True, exist_ok=True)
+            if requested.exists():
+                if canonical.exists():
+                    raise RuntimeError('Both requested and canonical runtime folders exist; refusing to merge saves')
+                if not ((requested / 'toolchain/READY.json').is_file() or (requested / '.pineapple-state.json').is_file()):
+                    raise RuntimeError('Nonempty external directory is not a recognized workstation state')
+                requested.rename(canonical)
+            else:
+                if canonical.exists():
+                    marker = canonical / '.pineapple-state.json'
+                    if not marker.is_file() or json.loads(marker.read_text()).get('project') != 'pineapple-minecraft-workstation':
+                        raise RuntimeError('Canonical state is not a recognized managed directory')
+                canonical.mkdir(exist_ok=True)
+            requested.parent.mkdir(parents=True, exist_ok=True)
+            requested.symlink_to(canonical, target_is_directory=True)
+            resolved = canonical.resolve()
+        self.root = resolved
         self.offline = offline
         self.cache = self.root / 'downloads'
         self.runtime = self.root / 'toolchain'
@@ -152,6 +180,7 @@ class Workstation:
         self.build_dir = self.root / 'build'
         self.root.mkdir(parents=True, exist_ok=True)
         self.evidence.mkdir(exist_ok=True)
+        write_json(self.root / '.pineapple-state.json', {'schema': 1, 'project': 'pineapple-minecraft-workstation'})
 
     @property
     def jdk(self):
@@ -328,7 +357,7 @@ class Workstation:
         write_json(self.evidence / 'assets.json', {'count': len(selected), 'audioDownloaded': False,
                                                  'indexSHA1': index['sha1']})
         if not (self.run / 'options.txt').exists():
-            (self.run / 'options.txt').write_text('version:3955\nrenderDistance:3\nsimulationDistance:5\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\nsoundCategory_music:0.0\nsoundCategory_records:0.0\n')
+            (self.run / 'options.txt').write_text('version:3955\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:3\nsimulationDistance:5\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\nsoundCategory_music:0.0\nsoundCategory_records:0.0\n')
         props = self.build_dir / 'moddev/minecraft_assets.properties'
         props.parent.mkdir(parents=True, exist_ok=True)
         props.write_text('assets_root=' + properties_value(assets) + '\nasset_index=' + index['id'] + '\n', encoding='ascii')
@@ -350,6 +379,10 @@ class Workstation:
 
     def doctor(self, graphics=False):
         report = {'os': platform.system(), 'machine': platform.machine(), 'libc': platform.libc_ver(),
+                  'python': platform.python_version(), 'pythonSupported': sys.version_info >= (3, 12),
+                  'screenshotLibrary': importlib.util.find_spec('PIL') is not None,
+                  'xkbCompiler': Path('/usr/bin/xkbcomp').is_file(),
+                  'xkbDefinitions': Path('/usr/share/X11/xkb').is_dir(),
                   'jdk': self.jdk.is_dir(), 'gradle': self.gradle.is_file(),
                   'display': (self.runtime / 'display/bin/Xvfb').is_file(),
                   'worlds': sorted(p.name for p in (self.run / 'saves').glob('*') if p.is_dir())}
@@ -365,7 +398,7 @@ class Workstation:
             import display
             with display.virtual_display(self.runtime, self.evidence, env=self.env()) as env:
                 report['graphics'] = display.check_glx(env)
-        report['ready'] = (all(report[k] for k in ['jdk', 'gradle', 'display'])
+        report['ready'] = (all(report[k] for k in ['jdk', 'gradle', 'display', 'pythonSupported', 'screenshotLibrary', 'xkbCompiler', 'xkbDefinitions'])
                            and all(report.get(name, {}).get('exitCode') == 0 for name in ['java', 'javac'])
                            and all(report[key] for key in report if key.startswith('library_'))
                            and all(os.access(self.runtime / 'display/bin' / name, os.X_OK)
