@@ -174,10 +174,16 @@ class Ledger:
             for path, data in changes.items():
                 write(path, data)
             return dict(mode="local", public_files=list(map(str, changes)), **result)
+        # A newly drafted plan must not silently adopt a changed goal during
+        # fetch or during a retry after another checkout won the push race.
+        focus = DATA / "focus.json"
+        initial_goal = load(focus)
         recovered = self.sync()
         if recovered and action != "start":
             raise ValueError("上次推送已确认 " + recovered["commit"] + "。先用 start 核对结果再继续")
         for attempt in range(8):
+            if action not in {"start", "context", "impact", "audit", "search", "coverage"}:
+                require(load(focus) == initial_goal, "目标已更新。请先 start 核对后再决定是否继续")
             base = revision()
             changes, result = reducer()
             if not changes:

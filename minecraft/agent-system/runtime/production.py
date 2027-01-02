@@ -155,7 +155,7 @@ class Board:
                         jobs=page(rows, args), books=[dict(id=k, format=b["format"],
                             units=len(b["lengths"]), local_binding=bool(self.books.path(k)))
                             for k, b in self.books.catalog.items()],
-                        next="先核当前要求和交接。看 context 后认领；有新问题先 search，再 add。"
+                        next="先核当前要求和交接。看 context 后认领。有新问题先 search，再 add。"
                              "缺原件时可用已入库成果做组合、深化或制作。")
 
     def occupied(self, lens, reserve, skip=None):
@@ -241,16 +241,21 @@ class Board:
                 pending.extend(self.job(parent)["depends"])
         return found
 
-    def claim(self, job):
-        state, why = self.status(job)
-        require(state in {"ready", "expired"}, "不能领取 " + state + " " + why)
-        for code in job["books"]:
-            self.books.verify(code)
+    def check_windows(self, job):
+        if not job["windows"]:
+            return
         occupied = self.occupied(job["lens"], True, job["id"])
         for gap in gap_list(self.books, job):
             key, lo, hi = self.books.segment(gap)
             require(not any(a <= hi and b >= lo for a, b in occupied.get(key, [])),
                     "剩余窗口已由别单接手，按 coverage 修订")
+
+    def claim(self, job):
+        state, why = self.status(job)
+        require(state in {"ready", "expired"}, "不能领取 " + state + " " + why)
+        for code in job["books"]:
+            self.books.verify(code)
+        self.check_windows(job)
         if job["kind"] in {"play", "review"}:
             for key in self.ancestors(job["id"]) - {job["id"]}:
                 dep = self.job(key)
@@ -352,7 +357,8 @@ class Board:
             event(job, action, self.actor, reason=substantive(args.reason))
             return self.save(job)
         if action == "retry":
-            require(self.status(job)[0] == "failed", "仅重试失败单；拒收须 revise")
+            require(self.status(job)[0] == "failed", "仅重试失败单。拒收须 revise")
+            self.check_windows(job)
             job["state"] = "ready"
             event(job, action, self.actor, reason=substantive(args.reason))
             return self.save(job)
@@ -502,5 +508,5 @@ def main():
                 result.update(board.visible(board.job(result["id"])))
         print(encode(result).decode(), end="")
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
-        message = str(exc) if isinstance(exc, ValueError) else type(exc).__name__ + "：核对本机输入和网络，重新 start"
+        message = str(exc) if isinstance(exc, ValueError) else type(exc).__name__ + "，请核对本机输入和网络，重新 start"
         cli.error(message)

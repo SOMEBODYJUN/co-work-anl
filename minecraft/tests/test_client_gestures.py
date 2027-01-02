@@ -50,6 +50,17 @@ class Gestures(unittest.TestCase):
                 _execute(ui, Path('.'), dict(action='gesture', **extras))
             self.assertFalse(ui.held)
 
+    def test_chord_releases_first_key_if_second_key_is_unknown(self):
+        class BadKey(Input):
+            def key(self, name, held=False):
+                if name == 'unknown':
+                    raise RuntimeError('unknown key')
+                super().key(name, held)
+        ui = BadKey()
+        with patch('client_session.time.sleep'), self.assertRaises(RuntimeError):
+            _execute(ui, Path('.'), dict(action='chord', keys=['F3', 'unknown']))
+        self.assertFalse(ui.held)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,391 @@
+"""Black-box production protocol tests. No GitHub, user book or real client involved."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNTIME = Path("minecraft/agent-system/runtime")
+BRANCH = "work/ai-workstation"
+NOTICE = ("--summary", "找到可复现的差异", "--check", "在隔离样本核对输入和输出", "--next", "交由下一位复核条件")
+SAMPLE = "路标上写了一个新地名，运木料的船工仍把它叫旧名。再往上游有两处同名的渡口。"
+ENV = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "WCG_"))}
+ENV.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0")
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-c", "user.name=Production test", "-c", "user.email=test@localhost",
+                           *map(str, args)], capture_output=True, cwd=root, env=ENV,
+                          check=True, timeout=40).stdout.decode().strip()
+
+
+def book_fixtures(folder):
+    path = folder / "original.epub"
+    with ZipFile(path, "w") as archive:
+        archive.writestr("META-INF/container.xml",
+                         '<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>')
+        archive.writestr("book.opf", """
+            <package><manifest>
+                <item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>
+                <item id="b" href="b.xhtml" media-type="application/xhtml+xml"/>
+            </manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>""")
+        archive.writestr("a.xhtml", "<html><body><p>第一次看见渡口，看到一只空船。</p></body></html>")
+        archive.writestr("b.xhtml", "<html><body><p>第二个渡口的那只船才是他说的。</p></body></html>")
+    rows = [dict(id="river", path=str(path))]
+    for i in range(36):
+        volume = folder / f"unshared-raw-{i}"
+        volume.write_text(f"第1章 误认\n{SAMPLE}\n第{i+1}段记录\n一根浮木\n第2章 上游\n有两个渡口\n")
+        rows.append(dict(id=f"book-{i}", path=str(volume), format="txt"))
+    manifest = folder / "private-list.json"
+    manifest.write_text(json.dumps(rows))
+    return manifest
+
+
+class ProductionRuntime(unittest.TestCase):
+    def setUp(self):
+        base = ROOT / ".state"
+        base.mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(dir=base)
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.a, self.b, self.remote = [self.root / p for p in ("first", "second", "central.git")]
+        git(self.root, "init", "-q", "--bare", "-b", BRANCH, self.remote)
+        git(self.root, "init", "-q", "-b", BRANCH, self.a)
+        files = [Path("agent_work.py"), *[p.relative_to(ROOT) for p in (ROOT / RUNTIME).glob("*.py")],
+                 RUNTIME / "focus.json", Path("minecraft/tools/studio_sources.py"),
+                 Path("minecraft/design/studio-v1/source-index.json"),
+                 Path("minecraft/design/research-expansion/model-freeze.json"), Path(".gitignore")]
+        for path in files:
+            (self.a / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, self.a / path)
+        (self.a / "minecraft/README.md").write_text("上下游消费的参考")
+        git(self.a, "add", ".")
+        git(self.a, "commit", "-qm", "seed")
+        git(self.a, "remote", "add", "origin", self.remote)
+        git(self.a, "push", "-qu", "origin", BRANCH)
+        git(self.root, "clone", "-q", self.remote, self.b)
+
+    @staticmethod
+    def process(folder, *args):
+        return subprocess.Popen([sys.executable, "-B", "agent_work.py", *map(str, args)],
+                                cwd=folder, env=ENV, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def invoke(self, folder, *args, error=None):
+        proc = self.process(folder, *args)
+        stdout, stderr = proc.communicate(timeout=60)
+        if error is not None:
+            self.assertNotEqual(proc.returncode, 0, stdout)
+            self.assertIn(error, stderr)
+            return
+        self.assertEqual(proc.returncode, 0, stderr)
+        return json.loads(stdout)
+
+    def local(self, *args, worker="author", **kwargs):
+        return self.invoke(self.a, "--local", "--worker", worker, *args, **kwargs)
+
+    def race(self, left, right):
+        # Git's pre-push hook runs after both candidates have been prepared.
+        # Neither writer can complete before the other reaches this barrier.
+        for own, other in ((self.a, self.b), (self.b, self.a)):
+            hook = own / ".git/hooks/pre-push"
+            hook.write_text("""#!/bin/sh
+touch "../$1-ready"
+""".replace("$1", own.name) + f"""
+i=0
+until test -f "../{other.name}-ready"; do
+  i=$((i+1))
+  test "$i" -le 400 || exit 1
+  sleep 0.025
+done
+""")
+            hook.chmod(0o700)
+        first, second = self.process(self.a, *left), self.process(self.b, *right)
+        results = []
+        for process in (first, second):
+            out, err = process.communicate(timeout=60)
+            results.append((process.returncode, json.loads(out) if out else {}, err))
+        for folder in (self.a, self.b):
+            (folder / ".git/hooks/pre-push").unlink()
+            (self.root / (folder.name + "-ready")).unlink()
+        return results
+
+    def test_independent_clones_recompute_push_race_and_recover(self):
+        added = self.race(("add", "one", "design", "回程方向", "--accept", "检查标识"),
+                          ("add", "two", "design", "入口方向", "--accept", "检查净空"))
+        self.assertEqual([r[0] for r in added], [0, 0], added)
+        self.assertGreaterEqual(sum(r[1]["retries"] for r in added), 1)
+        race = self.race(("claim", "one"), ("claim", "one"))
+        self.assertEqual(sum(code == 0 for code, _, _ in race), 1, race)
+        winner, loser = (self.a, self.b) if not race[0][0] else (self.b, self.a)
+        first = next(result for code, result, _ in race if not code)
+        draft = winner / first["draft"]
+        (draft / "progress.md").write_text("前厅的第五根柱子在回头时遮挡了原先的方向标。")
+        self.invoke(winner, "release", "one", "请从返回侧重查", "--report", "progress.md")
+        second = self.invoke(loser, "claim", "one")
+        self.assertNotEqual(first["draft"], second["draft"])
+        path = second["job"]["history"][-2]["progress"]["report"]
+        self.assertIn("第五根柱子", (loser / path).read_text())
+        (loser / second["draft"] / "note.md").write_text("重查发现方向标的上端仍然可见，可改为上层对齐。")
+        result = self.invoke(loser, "submit", "one", "note.md", *NOTICE)
+        self.assertEqual(result["status"], "recorded")
+        (draft / "note.md").write_text("旧稿不得覆盖后交文件。")
+        self.invoke(winner, "submit", "one", "note.md", *NOTICE, error="失效")
+        self.assertIn("上层对齐", (winner / result["latest"]["report"]).read_text())
+        self.assertEqual(self.invoke(winner, "audit")["checked"], 2)
+        self.assertFalse(git(winner, "status", "--porcelain"))
+
+    def test_rebind_handoff_missing_book_and_private_path(self):
+        path = self.root / "only-this-clone.txt"
+        path.write_text(SAMPLE + "\n下一处就是渡口。\n")
+        self.invoke(self.a, "register", "private", path)
+        self.invoke(self.a, "add", "study", "read", "哪只船先到", "--accept", "比较假说",
+                    "--window", "private@u1:p1-2")
+        self.invoke(self.a, "claim", "study")
+        ref = "private@u1:p1-1"
+        self.invoke(self.a, "read", "study", ref)
+        self.invoke(self.a, "observe", "study", ref, "异名与同名地标并存，需要继续查证")
+        self.invoke(self.a, "release", "study", "还有一段未读")
+        fresh = self.invoke(self.b, "start")
+        self.assertFalse(fresh["books"][0]["local_binding"])
+        self.assertEqual(fresh["jobs"]["items"][0]["status"], "needs_source")
+        self.invoke(self.b, "claim", "study", error="原件缺失")
+        self.invoke(self.b, "add", "side", "design", "先做其他设计", "--accept", "能用仓库推进")
+        self.invoke(self.b, "claim", "side")
+        other = self.root / "copy.txt"
+        other.write_text("不同版本。")
+        self.invoke(self.b, "register", "private", other, error="不一致")
+        shutil.copyfile(path, other)
+        self.invoke(self.b, "register", "private", other)
+        claim = self.invoke(self.b, "claim", "study")
+        self.assertEqual(claim["unread"], ["private@u1:p2-2"])
+        exported = git(self.b, "log", "-p", "--", RUNTIME / "jobs", RUNTIME / "books")
+        for secret in (SAMPLE, path.name, other.name, str(self.root)):
+            self.assertNotIn(secret, exported)
+
+    def test_batch_cross_chapter_discovery_holes_and_multiple_lenses(self):
+        manifest = book_fixtures(self.root)
+        self.assertEqual(self.local("register-set", manifest)["new"], 37)
+        self.assertEqual(self.local("register-set", manifest)["new"], 0)
+        for code, first in (("book-0", "船工仍把它叫旧名"), ("river", "第一次")):
+            found = self.local("browse", code, "--text", "渡口")["private_matches"]
+            self.assertEqual([h["window"] for h in found], [code + "@u1:p1-1", code + "@u2:p1-1"])
+            self.assertIn(first, found[0]["context"])
+            self.assertEqual(self.local("coverage", code)["observed"], 0)
+        bare = ("add", "voyage", "read", "谁误认了地点", "--accept", "明确指代")
+        for bad in ("book-0@u1:p1", "book-0@u1:page", "book-0@u1:p1-4", "book-0@u3:p1-1"):
+            self.local(*bare, "--window", bad, error="定位" if bad.endswith(":p1") else "页" if bad.endswith("page") else "越界")
+        self.local(*bare, "--window", "book-0@u1:p1-3")
+        claimed = self.local("claim", "voyage")
+        ref = "book-0@u1:p1-1"
+        self.local("observe", "voyage", ref, "没有先读", error="实际取回")
+        self.local("read", "voyage", ref)
+        self.local("observe", "voyage", ref, SAMPLE, error="复制")
+        self.local("observe", "voyage", ref, "地名的异同还不能证实两次停靠的是同一岸")
+        self.local("extend", "voyage", "--window", "river@u2:p1-1", "--reason", "查对称呼")
+        self.local("read", "voyage", "river@u2:p1-1")
+        self.local("observe", "voyage", "river@u2:p1-1", "后一个岸边才符合说话者指向的地点")
+        self.assertEqual(self.local("coverage", "river")["gaps"], ["river@u1:p1-1"])
+        self.local("submit", "voyage", "note.md", *NOTICE, error="未确认阅读")
+        self.local("checkpoint", "voyage", "保存歧义与两个定位")
+        self.local("release", "voyage", "续查中间未读段")
+        more = self.local("claim", "voyage", worker="new")
+        self.assertEqual(more["unread"], ["book-0@u1:p2-3"])
+        self.local("read", "voyage", "book-0@u1:p2-3", worker="new")
+        self.local("observe", "voyage", "book-0@u1:p2-3", "水面漂浮物并不能单独辨明哪一岸", worker="new")
+        (self.a / more["draft"] / "note.md").write_text("让玩家用两个视点比对岸边台阶，水流方位仅提供次要提示。")
+        self.local("submit", "voyage", "note.md", *NOTICE, worker="new")
+        self.assertEqual(self.local("coverage", "book-0")["observed"], 3)
+        again = ("add", "wood", "read", "浮木的作用", "--window", ref, "--accept", "查证水流")
+        self.local(*again, error="重叠")
+        self.local(*again, "--lens", "currents")
+        self.local("claim", "wood")
+        self.local("read", "wood", ref)
+        self.local("observe", "wood", ref, "专看运输，先核木料的走向再排除误判")
+        self.assertEqual(self.local("coverage", "book-0", "--lens", "currents")["observed"], 1)
+        self.assertNotEqual(more["draft"], claimed["draft"])
+        self.assertNotIn(SAMPLE, (self.a / RUNTIME / "jobs/voyage.json").read_text())
+
+    @unittest.skipUnless(importlib.util.find_spec("pymupdf"), "PDF reader missing")
+    def test_scanned_plate_and_following_text_require_render_confirmation(self):
+        import pymupdf
+        path = self.root / "plate.pdf"
+        with pymupdf.open() as pdf:
+            page = pdf.new_page(width=120, height=90)
+            page.draw_rect((15, 10, 40, 25))
+            page.insert_text((20, 55), "Ferry A")
+            scan = page.get_pixmap().tobytes("png")
+            picture = pdf.new_page(width=120, height=90)
+            picture.insert_image(picture.rect, stream=scan)
+            pdf.save(path)
+        self.local("register", "plan", path)
+        a, b = "plan@u1:p1-1", "plan@u2:page"
+        self.local("add", "pair", "read", "图文能否互证", "--window", a, "--window", b, "--accept", "比较")
+        claim = self.local("claim", "pair")
+        self.assertEqual(len(self.local("browse", "plan", "--text", "Ferry")["private_matches"]), 1)
+        for ref in (a, b):
+            data = self.local("read", "pair", ref)
+            self.assertTrue(data["visual_required"])
+            render = self.a / data["private_window"]["render"]
+            self.assertTrue(render.read_bytes().startswith(b"\x89PNG"))
+            self.local("observe", "pair", ref, "只取回不算见图", error="查看")
+            self.local("observe", "pair", ref, "合成的图文定位测试，非真实目视判断", "--visual")
+        draft = self.a / claim["draft"]
+        shutil.copyfile(render, draft / "leak.png")
+        (draft / "note.md").write_text("该试验只检查窗口关联与隐私处理。")
+        self.local("submit", "pair", "note.md", *NOTICE, "--evidence", "leak.png", error="提取图")
+        self.assertEqual(self.local("coverage", "plan")["observed"], 2)
+
+    def test_stale_goal_inputs_and_transitive_impact(self):
+        self.local("add", "a", "design", "调整透视图", "--accept", "查看尺寸", "--input", "minecraft/README.md")
+        self.local("add", "b", "deepen", "深化取景点", "--accept", "确认遮挡", "--depends", "a")
+        self.local("add", "c", "combine", "合成前后组", "--accept", "比较差异", "--depends", "a", "--depends", "b")
+        self.local("claim", "b", error="waiting")
+        a = self.local("claim", "a")
+        path = self.a / a["draft"] / "note.md"
+        self.local("submit", "a", "note.md", *NOTICE, error="缺文件")
+        for text, message in (("PASS", "状态词"), ("私有信息 /workspace/scratch/session", "私有")):
+            path.write_text(text)
+            self.local("submit", "a", "note.md", *NOTICE, error=message)
+        path.write_text("从第二处回看入口，遮挡恰好使前厅的立面倒影消失。")
+        original = self.local("submit", "a", "note.md", *NOTICE)
+        self.assertEqual(original["status"], "recorded")
+        b = self.local("claim", "b")
+        self.assertEqual(len(self.local("impact", "a")["affected"]), 3)
+        current = self.a / original["latest"]["report"]
+        current.write_text("交付后被覆盖")
+        self.assertEqual(self.local("context", "a")["current"]["status"], "broken")
+        self.assertEqual(self.local("context", "b")["current"]["status"], "stale")
+        current.write_bytes(path.read_bytes())
+        (self.a / b["draft"] / "note.md").write_text("前厅线索需要另一条回程来对照。")
+        (self.a / "minecraft/README.md").write_text("参考已改变")
+        self.local("submit", "b", "note.md", *NOTICE, error="参考文件")
+        self.local("revise", "a", "design", "修改观看角度", "--expect", original["head"],
+                   "--reason", "现场尺度有变", "--accept", "复验尺寸")
+        self.assertEqual(self.local("context", "b")["current"]["status"], "stale")
+        self.local("claim", "a")
+        initial = self.local("start")
+        self.local("goal", "修订目标", "--expect", initial["goal"], "--reason", "用户更正")
+        self.local("goal", "又改一次", "--expect", initial["goal"], "--reason", "已过时", error="目标已更新")
+        self.local("submit", "a", "note.md", *NOTICE, error="目标已变")
+        self.assertEqual(len(self.local("audit")["attention"]), 3)
+        self.assertFalse(self.local("search", "观看角度")["hits"]["items"])
+
+    def test_expiry_failure_retry_and_cancel(self):
+        self.local("add", "field", "research", "小范围观察", "--accept", "能在隔离数据重查")
+        claim = self.local("claim", "field")
+        task = self.a / RUNTIME / "jobs/field.json"
+        row = json.loads(task.read_bytes())
+        row["lease"]["until"] = 1  # Simulated expiry, no waiting for the production two-hour lease.
+        task.write_text(json.dumps(row))
+        self.local("checkpoint", "field", "不能继续", error="expired")
+        next_claim = self.local("claim", "field", worker="replacement")
+        self.assertNotEqual(claim["draft"], next_claim["draft"])
+        self.local("release", "field", "迟到的释放", error="失效")
+        blocked = self.local("fail", "field", "没有可用的测试版", worker="replacement")
+        self.local("claim", "field", error="failed")
+        ready = self.local("retry", "field", "--expect", blocked["head"], "--reason", "已切换可用版")
+        self.local("cancel", "field", "--expect", blocked["head"], "--reason", "迟到取消", error="工作已更新")
+        self.local("cancel", "field", "--expect", ready["head"], "--reason", "实际需求已撤销")
+        self.local("claim", "field", error="cancelled")
+
+    def test_real_candidate_review_and_conflicting_integration(self):
+        self.invoke(self.a, "add", "work", "build", "原创代码", "--accept", "独立复跑核对输出")
+        claim = self.invoke(self.a, "claim", "work")
+        area = self.a / claim["draft"]
+        (area / "note.md").write_text("试做本地坐标偏移的计算，交由独立执行者核对结果。")
+        self.invoke(self.a, "submit", "work", "note.md", *NOTICE, error="真实工程文件")
+        self.invoke(self.a, "stage", "work")
+        name = "minecraft/tools/offset.py"
+        (area / "tree" / name).write_text("print(2 * 3)\n")
+        proposed = self.invoke(self.a, "submit", "work", "note.md", "--install", name, *NOTICE)
+        self.assertEqual(proposed["status"], "proposed")
+        self.assertFalse((self.a / name).exists())
+        self.invoke(self.a, "inspect", "work", "--expect", proposed["head"], error="作者")
+        self.invoke(self.a, "integrate", "work", "--expect", proposed["head"], error="独立核对")
+        self.invoke(self.b, "add", "client", "play", "检验行为", "--accept", "有图与可重跑路径", "--depends", "work")
+        self.invoke(self.b, "claim", "client", error="waiting")
+        check = self.invoke(self.b, "inspect", "work", "--expect", proposed["head"])
+        source = check["context"]["job"]["result"]["install"][name]["source"]
+        self.assertEqual(subprocess.check_output([sys.executable, source], cwd=self.b), b"6\n")
+        review = self.b / check["review_draft"]
+        (review / "verify.md").write_text("独立运行候选文件，进程正常退出，标准输出 6。")
+        accepted = self.invoke(self.b, "assess", "work", "accept", "verify.md", "--expect", proposed["head"],
+                               "--observed", "结果为六，试验只涵盖文件交付与运行")
+        self.assertEqual(accepted["status"], "recorded")
+        self.invoke(self.b, "claim", "client", error="缺少参考文件")
+        (self.b / name).write_text("print('conflict')\n")
+        self.local_integration_conflict(accepted["head"], name)
+        (self.b / name).unlink()
+        result = self.invoke(self.b, "integrate", "work", "--expect", accepted["head"])
+        self.assertEqual(result["latest"]["files"], [name])
+        play = self.invoke(self.a, "claim", "client")
+        self.assertEqual((self.a / name).read_bytes(), (self.b / source).read_bytes())
+        (self.a / play["draft"] / "result.md").write_text("仅为合成样本，不涉及游戏实机。")
+        self.invoke(self.a, "submit", "client", "result.md", *NOTICE, error="现场 PNG")
+        (self.a / name).write_text("print(3)\n")
+        self.assertEqual(self.local("context", "client")["current"]["status"], "stale")
+
+    def local_integration_conflict(self, expected, name):
+        self.invoke(self.b, "--local", "integrate", "work", "--expect", expected, error="目标已改变")
+        self.assertEqual((self.b / name).read_text(), "print('conflict')\n")
+
+    def test_dirty_checkout_and_disconnected_origin_never_grant_write(self):
+        self.invoke(self.a, "add", "q", "design", "可否在离线保有写权", "--accept", "必须先确认共享分支")
+        path = self.b / "minecraft/README.md"
+        path.write_text("本机未保存的普通变更")
+        self.invoke(self.b, "claim", "q", error="本地改动")
+        self.assertEqual(path.read_text(), "本机未保存的普通变更")
+        path.write_text("上下游消费的参考")
+        git(self.b, "remote", "set-url", "origin", self.root / "no-remote")
+        self.invoke(self.b, "claim", "q", error="fetch")
+        self.assertFalse((self.b / RUNTIME / "jobs/q.json").exists())
+        git(self.b, "remote", "set-url", "origin", self.remote)
+        self.assertEqual(self.invoke(self.b, "context", "q")["current"]["status"], "ready")
+        self.assertFalse(git(self.b, "stash", "list"))
+
+    def test_failed_window_reassigned_before_retry(self):
+        path = self.root / "part.txt"
+        path.write_text(SAMPLE)
+        self.local("register", "first", path)
+        params = ("--window", "first@u1:p1-1", "--accept", "可核对观察")
+        self.local("add", "old", "read", "第一种解释", *params)
+        self.local("claim", "old")
+        failed = self.local("fail", "old", "等待另一处比对")
+        self.local("add", "new", "read", "另一种解释", *params)
+        self.local("retry", "old", "--expect", failed["head"], "--reason", "现在可以恢复", error="接手")
+        self.assertEqual(self.local("claim", "new")["current"]["status"], "busy")
+        self.assertEqual(self.local("context", "old")["current"]["status"], "failed")
+
+    def test_new_job_must_not_silently_bind_to_unseen_goal(self):
+        initial = self.invoke(self.a, "start")
+        self.invoke(self.a, "goal", "已明确改变的目标", "--expect", initial["goal"], "--reason", "现场纠正")
+        self.invoke(self.b, "add", "from-old", "design", "来自原始目标的计划", "--accept", "旧判据",
+                    error="目标已更新")
+        fresh = self.invoke(self.b, "start")
+        self.assertEqual(fresh["jobs"]["total"], 0)
+        self.assertNotEqual(fresh["goal"], initial["goal"])
+        self.invoke(self.b, "add", "after-review", "design", "复核后重新选题", "--accept", "适配新目标")
+
+    def test_push_confirmed_after_interrupted_readback(self):
+        # Interrupt local readback after central Git has accepted the commit.
+        hook = self.remote / "hooks/post-receive"
+        hook.write_text("#!/bin/sh\necho interruption >> ../first/minecraft/README.md\n")
+        hook.chmod(0o700)
+        self.invoke(self.a, "add", "recover", "design", "核对未决提交", "--accept", "保留唯一一份",
+                    error="本地改动")
+        pending = self.a / ".state/production/pending.json"
+        expected = json.loads(pending.read_text())["commit"]
+        (self.a / "minecraft/README.md").write_text("上下游消费的参考")
+        result = self.invoke(self.a, "start")
+        self.assertEqual(result["recovered"]["commit"], expected)
+        self.assertEqual(result["jobs"]["total"], 1)
+        self.assertFalse(pending.exists())
+        self.assertIsNone(self.invoke(self.a, "start")["recovered"])

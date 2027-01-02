@@ -64,6 +64,23 @@ def _execute(ui, evidence, req):
             if type(x) is not int or type(y) is not int or not (0 <= x < 1280 and 0 <= y < 720):
                 raise ValueError('Click must be inside the 1280x720 screen')
             ui.click(x, y, button)
+    elif action == 'chord':
+        keys = req.get('keys')
+        if (not isinstance(keys, list) or not 1 <= len(keys) <= 4
+                or any(not isinstance(k, str) or not re.fullmatch('[A-Za-z0-9_]{1,32}', k) for k in keys)
+                or len(set(keys)) != len(keys)):
+            raise ValueError('Use one to four distinct native key names')
+        held = []
+        try:
+            for key in keys:
+                ui.key(key, held=True)
+                held.append(key)
+                time.sleep(.04)
+            time.sleep(.2)
+        finally:
+            for key in reversed(held):
+                ui.release(key)
+        return {'releasedKeys': held}
     elif action == 'gesture':
         keys = req.get('keys', [])
         if (not isinstance(keys, list) or len(keys) > 6 or len(set(keys)) != len(keys)
