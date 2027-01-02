@@ -61,3 +61,5 @@ demo 从此前自制 mrpack 初始化现有技术示例，保留已有世界和�
 tools/build_display.py 保存实际显示层构建及补丁配方；build_environment_bundle.py 组装预制工具；publish_environment.py 用仓库外凭据发布并核对服务器摘要。普通接续不需要运行维护者构建步骤。
 
 GitHub 的 Minecraft 专属 workflow 使用固定 Debian 镜像，从公开发行件执行完整冷恢复与真实客户端；只匹配本工程代码路径，不运行旧独立产品。初始化通过的运行与边界见 [ACCEPTANCE.md](ACCEPTANCE.md)。
+
+菠萝初版的 [实机验收](docs/BOLUO-ACCEPTANCE.md)、[可恢复实验场](fixtures/README.md)与[古墓设计](design/tombs/README.md)均已入库。实验场保留当前测试布局和离线 Dev 身份，不能作为最终用户的账号/世界模板直接发行。

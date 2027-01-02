@@ -2,7 +2,7 @@
 
 为本人游玩制作可长期扩展的专属世界。用户已选择 **Minecraft Java 1.21.1 + NeoForge 21.1.269**，优先整合成熟玩法、建筑、家具和宠物，再补专属内容。
 
-**工作站已通过冷恢复验收，当前进入菠萝与古墓内容开发。** 菠萝使用独立不对称斑纹模型，复用 Doggy Talents Next 的动作、照料、服饰与 AI；专用指令哨和狗屋套件已实现。古墓结构方案在 [古墓设计目录](minecraft/design/tombs/README.md)，实际验证与未完成部分以交接为准。[接续记录](minecraft/HANDOFF.md)说明实际状态；[初始化验收](minecraft/ACCEPTANCE.md)记录新检出和独立系统测试，[此前环境评估](experiments/cloud-game-route/ASSESSMENT.md)保留原始技术验证。
+**工作站已通过冷恢复验收，当前进入菠萝与古墓内容开发。** 菠萝使用独立不对称斑纹模型，复用 Doggy Talents Next 的动作、照料、服饰与 AI；专用指令哨和狗屋套件已实现。古墓结构方案在 [古墓设计目录](minecraft/design/tombs/README.md)，[菠萝实机验收](minecraft/docs/BOLUO-ACCEPTANCE.md)与[可恢复测试场](minecraft/fixtures/README.md)均已入库，实际验证与未完成部分以交接为准。[接续记录](minecraft/HANDOFF.md)说明实际状态；[初始化验收](minecraft/ACCEPTANCE.md)记录新检出和独立系统测试，[此前环境评估](experiments/cloud-game-route/ASSESSMENT.md)保留原始技术验证。
 
 ## 云端接续入口
 
