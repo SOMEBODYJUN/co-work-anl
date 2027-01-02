@@ -8,7 +8,7 @@
 
 每个 Boss 实际调用子代理完成原图识读、公式辨认、数学分析、保真转写、复习稿、疑字恢复、内容修订和独立审阅。调用时指定 `model="gpt-6.3-astra"`、`reasoning_effort="ultra"`、`fork_turns="none"`，在任务包写明原稿路径与哈希、物理页、整页和重叠分区图、工作目录、角色和交接位置。Boss 负责调度、切图准备、按页合稿、状态及推送，内容差异请子代理回原图裁决。先保存盲读原图观察，再让审阅代理对照已有稿件。实际作者、模型、推理强度、页区和提交号据实记录，旧稿缺身份依据时从原图独立复核后再采用。
 
-每份保留逐页保真转写和可直接复习的学习稿，完成双向来源映射、全稿独立二读、同一冻结版三轮新代理全量终审和真实审计。原稿笔误留在保真转写，数学订正在学习稿原位置说明。正式输出的图片链接必须能打开，LaTeX 能渲染，学习稿应有目录、按主题整理、相邻题解与补证。按页段推送断点并接着工作，完成后执行 `notes submit`；每次报告已做页区、有效审阅轮次、问题及提交号。
+每份保留逐页保真转写和可直接复习的学习稿，完成双向来源映射、全稿独立二读、同一冻结版三轮新代理全量终审和真实审计。原稿笔误留在保真转写，数学订正在学习稿原位置说明。学习稿按知识点的依赖顺序重排左右栏和跨页证明，不把逐页转写改标题就当作复习稿；逐条检查原页正文、两个栏位、旁注、图示和题目是否都有去向。正式输出的全部本地链接（图片和普通裁图链接）必须能打开，公式须能渲染；题解与原题相邻，原图证据与程序精确重画的讲解图分别标注。按页段推送断点并接着工作，完成后执行 `notes submit`；每次报告已做页区、有效审阅轮次、问题及提交号。
 
 ## 已认领任务，发给原对话或按原身份恢复
 
@@ -124,12 +124,12 @@
 你是 Boss-METRIC-B，只负责《带度量的空间》物理页 23–44。用附带 work.py 的 open --token-file 打开 work/notes，读 AGENTS.md、prompts/current-assignments.md、tasks/METRIC.json。独立 clone 绑定 Boss-METRIC-B；协调 RUN 固定为 notes-metric-team。确认 A 认领后，派 gpt-6.3-astra、ultra 子代理按全页与六区读本段，参考第 22 页。只向 work/notes-metric-team/notes/METRIC/parts/p023-p044/ 推送双稿、来源和接缝，回报实际代理身份及提交号；整稿由 A 负责。
 ```
 
-## 已验收 DG 的内容质量复查
+## DG 内容质量返工（已重开，接续原 RUN）
 
-DG 当前任务状态为 `done`，图片引用已归档到 `output/DG/`。独立抽查发现学习稿主体几乎逐行照搬转写稿，缺少主题目录与知识点内的订正；字面量 `\ne` 和 `\nabla` 有 34 处被换行拆坏，第 2 页的双曲曲线导数漏 `b/a` 系数，第 3 页的 Frenet 矩阵只在文末订正。下面这条用于正式重新打开 DG 质量返工；原完成证据由 `notes reopen` 自动归档。
+DG 已在 `ed830cd` 重开为 `claimed`，旧验收快照在 `tasks/DG.json`。旧学习稿主体按物理页照搬转写，左、右栏的证明与题解错位；部分 `\ne` 和 `\nabla` 被断行，第 2 页双曲曲线导数漏 `b/a` 系数，第 3 页 Frenet 矩阵订正在文末。旧稿有 68 张图片，但另有两处普通文字链接指向缺失裁图；返工清单和复查工具见 `work/notes-86e9d9c07ea94a6f/notes/DG/project/qa-rebuild/`。
 
 ### DG-QA，发给原协调 Boss-DG-A
 
 ```text
-你负责已验收 DG《微分几何》的质量返工，沿用 Boss-DG-A 和 RUN notes-86e9d9c07ea94a6f。用附带 work.py 的 open --token-file 同步 work/notes，读 AGENTS.md、prompts/current-assignments.md、tasks/DG.json 和现有审计。确认仍为 done 后执行 notes reopen notes-86e9d9c07ea94a6f --note DG --reason '复习稿缺主题组织且公式转义损坏'，旧验收将归档。派 gpt-6.3-astra、ultra 新子代理从原图分段核读，真正按主题编排 study-notes、就地给出订正与题解，修正断开的 \ne、\nabla、p2 双曲曲线导数系数、p3 Frenet 矩阵及 p46–47 长度推导；保真转写只依原图修正视觉错误。检查 68 个图片链接、全文公式渲染与来源映射。重新冻结，新代理全稿二读和同一版三轮终审，重建 ledger、审计报告，更新 output/DG 两稿后重新 notes submit；分批推送并记录旧版哈希。
+你负责已重开 DG《微分几何》的质量返工，沿用 Boss-DG-A 和 RUN notes-86e9d9c07ea94a6f。用附带 work.py 的 open --token-file 同步 work/notes，读 AGENTS.md、prompts/current-assignments.md、tasks/DG.json、旧验收和 qa-rebuild/README.md；确认远端仍是 claimed 后直接接续，不重复 reopen。三位实际 gpt-6.3-astra、ultra 子代理分别从原图核读 1–22、23–44、45–67 页，在 a/、b/、c/ 存重排稿、来源覆盖和精确 SVG。学习稿按概念依赖串起左右栏与跨页证明；各原式、旁注、图示、习题都保留，数学订正与题解就地蓝色说明，重画图与原图证据分开。核对 22→23→24 页证明、p2 双曲导数、p3 Frenet 矩阵、p46–47 长度推导和所有断行公式；保真转写只依原图修视觉错误。合稿检查所有普通链接和图片链接、全文公式与双向来源映射。重新冻结，派新代理全稿二读及同一版三轮终审，重建 ledger 和审计，更新 output/DG 后重新 notes submit；按页段分批推送，旧版哈希和检查点见 qa-rebuild/。
 ```
