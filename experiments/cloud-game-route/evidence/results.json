@@ -1,0 +1,65 @@
+{
+  "platformRecommendation": "Minecraft Java",
+  "validatedBaseline": {
+    "minecraft": "1.21.1",
+    "neoforge": "21.1.269",
+    "moddevgradle": "2.0.152",
+    "jdk": "21.0.13.1+2",
+    "gradle": "9.2.1"
+  },
+  "environment": {
+    "os": "Debian GNU/Linux 13",
+    "cpuCount": 9,
+    "memoryKiB": 10206444,
+    "taskDiskGB": 20,
+    "physicalGPU": false,
+    "renderer": "Mesa 25.0.7 llvmpipe LLVM19.1.7 OpenGL4.5"
+  },
+  "passes": [
+    "full JDK installed",
+    "NeoForge template Java jar built",
+    "real Minecraft developer client",
+    "three third-party mods loaded together",
+    "native input furniture storage transfer 7->6 + player1",
+    "native player movement stopped by furniture collision",
+    "vanilla tamed wolf sitting and follow",
+    "native lead attachment confirmed by lowercase leash NBT",
+    "custom 9-element model visibly loaded",
+    "normal save/exit and backup restored into a second game process",
+    "restored storage6/player1/world marker/pet sitting verified",
+    "Godot actual 3D frame and 160-frame collision test",
+    "Bedrock dedicated server start/world generation/stop",
+    "third developer-client run verified owner binding load flag and matching UUID",
+    "Prism imported actual .mrpack, verified 3 third-party hashes and 41 override files; component metadata all GOOD"
+  ],
+  "notTested": [
+    "Bedrock graphical client",
+    "Microsoft account authentication and online play",
+    "hundreds of mods",
+    "physical GPU shaders and Windows performance",
+    "final Dalmatian appearance and bespoke AI",
+    "long play sessions or cross-version world migrations",
+    "audio"
+  ],
+  "fixtureJar": {
+    "file": "examplemod-1.0.0.jar",
+    "bytes": 9998,
+    "sha256": "ada35abee8a70e677c60538cf92342896fdcbc777bf1de573513d0b9797af0c7"
+  },
+  "secondClientExitCode": 0,
+  "performanceObservation": {
+    "scope": "Single debug screenshot, small flat fixture; not a benchmark",
+    "clientFPS": 18,
+    "renderDistanceChunks": 3,
+    "simulationDistanceChunks": 5,
+    "renderer": "llvmpipe software OpenGL",
+    "serverTickRateTarget": 20,
+    "serverAverageTickMs": 4.2,
+    "tickSampleCount": 100,
+    "tickP95Ms": 10.5,
+    "tickP99Ms": 20.7
+  },
+  "templateOwnerBinding": "load flag reset plus first-player UUID binding verified in third developer-client run; different Microsoft account not tested",
+  "thirdClientExitCode": 0,
+  "launcherNormalAccountPlayTested": false
+}

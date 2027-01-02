@@ -20,6 +20,7 @@ for block in lzma.decompress(index.read_bytes()).decode().split('\n\n'):
         data = get('https://deb.debian.org/debian/' + fields['Filename'])
         assert hashlib.sha256(data).hexdigest() == fields['SHA256']
         archive.write_bytes(data)
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == fields['SHA256']
     subprocess.run(['dpkg-deb', '-x', str(archive), str(ROOT / 'tools/sysroot')], check=True)
     (ROOT / 'evidence' / ('package-' + name + '.json')).write_text(json.dumps(fields, indent=2) + '\n')
     wanted.remove(name)
