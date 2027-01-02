@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "offline_pilot",
+  "description": "字段契约，由validate_design_bundle.py执行有限结构与溯源校验；不是自动阅读器、JSON Schema引擎或MC施工器。",
+  "requiredFields": {
+    "sources": [
+      "id",
+      "title",
+      "kind",
+      "scope",
+      "storage"
+    ],
+    "units": [
+      "id",
+      "source",
+      "locator",
+      "summary"
+    ],
+    "claims": [
+      "id",
+      "type",
+      "status",
+      "text",
+      "units",
+      "limit"
+    ],
+    "proposals": [
+      "id",
+      "claims",
+      "whyBuild",
+      "playerDecision",
+      "soloFallback",
+      "adaptation"
+    ],
+    "specs": [
+      "id",
+      "kind",
+      "title",
+      "status",
+      "proposal",
+      "requirements",
+      "mechanics",
+      "acceptance"
+    ],
+    "buildTickets": [
+      "id",
+      "spec",
+      "status",
+      "outputs",
+      "blockers"
+    ]
+  },
+  "limitations": [
+    "程序无法判定引文是否真正支持主张，仍需独立首读与Review",
+    "schema通过不代表几何可通行、资源已完成或游戏实测",
+    "来源状态、读过范围和模型角色由具体记录及证据核对，不按勾选项自动推定真人审批",
+    "本轮只提供人工/代理整理的样例，未实现自动获取、分章、模型派发、数据库发布或可重放收据服务",
+    "本试点拒收reviewed_for_build/implemented/playtested以及ready/done；未来须另建真实资源、版本、施工和验收证据门禁，不能靠自报通过升档。"
+  ],
+  "supportedSpecStates": [
+    "draft",
+    "reviewed_for_blockout"
+  ],
+  "supportedTicketStates": [
+    "planned",
+    "blocked"
+  ]
+}

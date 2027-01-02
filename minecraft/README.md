@@ -1,6 +1,6 @@
 # Minecraft 开发与恢复
 
-工作站初始化已通过独立冷恢复。当前开发菠萝、狗用品和原创恐怖古墓；家庭建筑降低优先级。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
+工作站初始化已通过独立冷恢复。当前菠萝模型已确认冻结，主线为中国古墓探索整合包的资料研究、内容规格与施工管线；犬照料独立完善，旧家庭小世界退出主线。实际完成状态与下一步见 [HANDOFF.md](HANDOFF.md)。
 
 ## 固定工程
 
@@ -63,3 +63,5 @@ tools/build_display.py 保存实际显示层构建及补丁配方；build_enviro
 GitHub 的 Minecraft 专属 workflow 使用固定 Debian 镜像，从公开发行件执行完整冷恢复与真实客户端；只匹配本工程代码路径，不运行旧独立产品。初始化通过的运行与边界见 [ACCEPTANCE.md](ACCEPTANCE.md)。
 
 菠萝初版的 [实机验收](docs/BOLUO-ACCEPTANCE.md)、[可恢复实验场](fixtures/README.md)与[古墓设计](design/tombs/README.md)均已入库。实验场保留当前测试布局和离线 Dev 身份，不能作为最终用户的账号/世界模板直接发行。
+
+最新研究与设计阶段见 [research-expansion/README.md](design/research-expansion/README.md)。本轮仅资料核查/方案/离线协议样例，游戏功能与冻结模型未改；校验通过不代表已施工或可玩。

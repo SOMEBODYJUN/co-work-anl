@@ -1,0 +1,357 @@
+{
+  "schema": 1,
+  "status": "curated_discussion_examples",
+  "extraction": "本轮人工/代理整理；不是自动阅读服务结果，所有新机制未实现。",
+  "sources": [
+    {
+      "id": "S.request",
+      "title": "本轮逐项需求",
+      "kind": "user_requirement",
+      "repositoryPath": "minecraft/design/research-expansion/requirements.json",
+      "sha256": "01537d3cf0463973e6c3a2d64976dbfefdaf0f2e5fbac75d7da9b292d954d182",
+      "scope": "R03/R04、R07/R09、R20/R21",
+      "storage": "metadata_and_original_summary"
+    },
+    {
+      "id": "S.client",
+      "title": "既有原生客户端验收",
+      "kind": "local_test",
+      "repositoryPath": "minecraft/evidence/dog-client.json",
+      "sha256": "e46fd27b1eb4b8f1a7ca2512132f0c457b55d9424136e55f125244be8cf32f2d",
+      "scope": "checks中的认床、床归属与食物持久化；不证明夜睡",
+      "storage": "metadata_and_original_summary"
+    },
+    {
+      "id": "S.jiangcun",
+      "title": "陕西西安江村大墓",
+      "kind": "institutional_summary",
+      "url": "https://www.ncha.gov.cn/art/2022/5/27/art_2626_174711.html",
+      "scope": "江村大墓与窦皇后陵的地表形态两段，非全国规律",
+      "storage": "metadata_and_original_summary"
+    },
+    {
+      "id": "S.jar",
+      "title": "巩义窑三彩双系罐",
+      "kind": "museum_catalog",
+      "url": "https://www.dpm.org.cn/collection/ceramic/226897.html",
+      "scope": "简介器形、模制双系和窑址比对；未取得图片分发许可",
+      "storage": "metadata_and_original_summary"
+    }
+  ],
+  "units": [
+    {
+      "id": "U.request",
+      "source": "S.request",
+      "locator": "requirements[R03,R04]",
+      "summary": "要求休息、喂养并恢复身体和战备，未指定独立体力条现已存在。"
+    },
+    {
+      "id": "U.bed",
+      "source": "S.client",
+      "locator": "JSON /checks/nativeBoneBedClaim; /checks/bedOwnerPersistedAfterRestart",
+      "summary": "骨头右键认床与床归属重启保留已验收，不代表整夜睡眠。"
+    },
+    {
+      "id": "U.food",
+      "source": "S.client",
+      "locator": "JSON /checks/nativeFoodBowlInventoryReceivedEightSteaks; /checks/foodInventoryPersistedAfterRestart",
+      "summary": "食盆存8块牛肉及重启保留已验收，不代表实际吃掉。"
+    },
+    {
+      "id": "U.mound",
+      "source": "S.jiangcun",
+      "locator": "正文江村大墓、窦皇后陵地面形态两段",
+      "summary": "同园所列两例分别没有封土与保留覆斗形封土。"
+    },
+    {
+      "id": "U.jar",
+      "source": "S.jar",
+      "locator": "馆藏简介器形及工艺段",
+      "summary": "此例模制双系与窑址比对可供参考；未说明其中有暗格。"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C.request",
+      "type": "user_requirement",
+      "status": "reviewed",
+      "text": "新增休息恢复与喂养循环属于明确需求。",
+      "units": [
+        "U.request"
+      ],
+      "limit": "创意要求，不是实现证明。",
+      "review": {
+        "by": "root-source-review",
+        "scope": "只回核所列来源段或既有验收，不扩大到未见内容"
+      }
+    },
+    {
+      "id": "C.care-base",
+      "type": "observed_implementation",
+      "status": "reviewed",
+      "text": "能认床和存食物；该验收未证明自动夜睡、自动进食。",
+      "units": [
+        "U.bed",
+        "U.food"
+      ],
+      "limit": "仅已存的技术场证据。",
+      "review": {
+        "by": "root-source-review",
+        "scope": "只回核所列来源段或既有验收，不扩大到未见内容"
+      }
+    },
+    {
+      "id": "C.mound",
+      "type": "archaeological_observation",
+      "status": "reviewed",
+      "text": "所引通报中江村大墓地面无封土，窦皇后陵保留覆斗形封土。",
+      "units": [
+        "U.mound"
+      ],
+      "limit": "所列个案是对单变量推断的反例，不构成反向等级公式。",
+      "review": {
+        "by": "root-source-review",
+        "scope": "只回核所列来源段或既有验收，不扩大到未见内容"
+      }
+    },
+    {
+      "id": "C.jar",
+      "type": "historical_interpretation",
+      "status": "reviewed",
+      "text": "馆藏条目将此罐双系记为模制，并引用窑址残片比对说明产地。",
+      "units": [
+        "U.jar"
+      ],
+      "limit": "只参考条目，不推断所有陶瓷、不复制图片。",
+      "review": {
+        "by": "root-source-review",
+        "scope": "只回核所列来源段或既有验收，不扩大到未见内容"
+      }
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P.care",
+      "claims": [
+        "C.request",
+        "C.care-base"
+      ],
+      "whyBuild": "让出发补给、战后救助、回营休息连成反馈循环。",
+      "playerDecision": "带便携窝继续短途，或回营整备；疲劳先作为可选规则。",
+      "soloFallback": "主人可自行放床、食物和包扎，无医疗NPC硬门。",
+      "adaptation": "在DTN基础上补回窝/连续睡眠，不建立重复生命条，不凭空补饱食。"
+    },
+    {
+      "id": "P.container",
+      "claims": [
+        "C.jar"
+      ],
+      "whyBuild": "同一器物有观察、开封、内容取出、修复与陈列的选择。",
+      "playerDecision": "保留封口带回，现场开盖，或破坏取物并承受损失。",
+      "soloFallback": "纹样和记录工具可单人完成。",
+      "adaptation": "原创同类器型；封条、内袋、暗层与内容物全部是游戏新增。"
+    },
+    {
+      "id": "P.structure",
+      "claims": [
+        "C.mound"
+      ],
+      "whyBuild": "地表同类线索可以指向不同历史层次，探索需比较证据。",
+      "playerDecision": "调查旧图/地表，或从已发现入口推进；风险自然发生。",
+      "soloFallback": "必要线索均有空间与物件读法，犬只提高提示和复核效率。",
+      "adaptation": "原创建筑与水闸，不复制现实墓址坐标；封土与身份不一一绑定。"
+    }
+  ],
+  "specs": [
+    {
+      "id": "SP.care",
+      "kind": "system",
+      "title": "菠萝回窝与休息",
+      "status": "draft",
+      "proposal": "P.care",
+      "requirements": [
+        "R03",
+        "R04",
+        "R36"
+      ],
+      "mechanics": {
+        "baseline": "DTN床/饥饿/生命，原生TO_BED仍须实测并接入口令",
+        "states": [
+          "FOLLOW",
+          "RETURN_REQUESTED",
+          "PATH_TO_BED",
+          "SETTLING",
+          "SLEEPING",
+          "WAKING",
+          "RECOVERY_REQUIRED"
+        ],
+        "newWork": [
+          "健康犬连续睡眠判定",
+          "可选疲劳存储与恢复，数值待测",
+          "墓内CAVE_AIR兼容回归"
+        ],
+        "interrupts": [
+          "主人召回",
+          "受攻击",
+          "床失效",
+          "无路时提示，不跨墙传送"
+        ],
+        "foodPolicy": "不凭空生成食物，不在基础回血上重复叠加"
+      },
+      "acceptance": [
+        "实际入睡，不以坐姿代替",
+        "空盆/阻路/拴绳/区块卸载/夜间跳时对照",
+        "重载不重置疲劳或复制食物",
+        "AIR与CAVE_AIR倒地恢复对照"
+      ]
+    },
+    {
+      "id": "SP.jar",
+      "kind": "item",
+      "title": "原创双系封罐",
+      "status": "draft",
+      "proposal": "P.container",
+      "requirements": [
+        "R18",
+        "R20",
+        "R21"
+      ],
+      "mechanics": {
+        "materialFamily": "ceramic；子类和烧造细节待审",
+        "states": [
+          "SEALED",
+          "OBSERVED",
+          "OPENED",
+          "CONTENTS_REMOVED",
+          "BROKEN"
+        ],
+        "inputs": [
+          "观察",
+          "记录",
+          "开封",
+          "破坏"
+        ],
+        "instanceKey": "structure_instance + local_container_slot",
+        "lootPolicy": "首次生成实例定内容，反复开盖/重载不重抽",
+        "fictionalAdditions": [
+          "封条",
+          "内袋",
+          "可选暗层"
+        ],
+        "valueFields": [
+          "complete",
+          "identified",
+          "setRelation",
+          "provenance",
+          "researchRecord"
+        ],
+        "rendering": "图标/器形/内外层材质均待制作"
+      },
+      "acceptance": [
+        "开封/破坏输出及反馈不同",
+        "内容移出后重载不复制",
+        "可陈列，无狗也可获得必要线索"
+      ]
+    },
+    {
+      "id": "SP.tomb",
+      "kind": "structure",
+      "title": "分层遗址与原创水闸规格演示",
+      "status": "draft",
+      "proposal": "P.structure",
+      "requirements": [
+        "R07",
+        "R09",
+        "R13",
+        "R15",
+        "R27",
+        "R28",
+        "R29"
+      ],
+      "mechanics": {
+        "classification": [
+          "era",
+          "region",
+          "socialIdentity",
+          "burialEvents",
+          "construction",
+          "hydrology",
+          "disturbance"
+        ],
+        "blueprintStatus": "not_drawn",
+        "requiredPackage": [
+          "manifest",
+          "floorplans",
+          "sections",
+          "blockout",
+          "ports",
+          "navigation",
+          "palette",
+          "interactions",
+          "loot-story",
+          "audio-animation",
+          "acceptance"
+        ],
+        "profile": "旧样本沿用旧净空，新小型profile独立灰盒实测",
+        "gateStates": [
+          "OBSERVED",
+          "SUPPORTED",
+          "UNLOCKED",
+          "FORCING",
+          "OPEN",
+          "DAMAGED"
+        ],
+        "failure": "虚构积水、噪声和结构损失，有可读前兆/反制/撤退",
+        "persist": "模板版本和实例状态分开保存"
+      },
+      "acceptance": [
+        "每层进出和跨层路实地走通",
+        "独行/带狗/牵绳/携物均能撤退",
+        "允许变体不向未设计房间漏水",
+        "重载保留关键线索与受损状态"
+      ]
+    }
+  ],
+  "buildTickets": [
+    {
+      "id": "T.care",
+      "spec": "SP.care",
+      "status": "blocked",
+      "outputs": [
+        "minecraft/mod/src/main/java/com/pineapple/workstation/gameplay/CompanionRest.java"
+      ],
+      "inputs": [],
+      "blockers": [
+        "仅提案",
+        "TO_BED/自动吃饭未实测",
+        "疲劳必要性和洞穴恢复待审"
+      ]
+    },
+    {
+      "id": "T.jar",
+      "spec": "SP.jar",
+      "status": "blocked",
+      "outputs": [
+        "minecraft/mod/src/main/resources/assets/pineapple_workstation/models/block/original_sealed_jar.json"
+      ],
+      "inputs": [],
+      "blockers": [
+        "器形材质未审",
+        "模型和状态实现未制作"
+      ]
+    },
+    {
+      "id": "T.tomb",
+      "spec": "SP.tomb",
+      "status": "blocked",
+      "outputs": [
+        "minecraft/mod/src/main/resources/data/pineapple_workstation/structure/research_gate.nbt"
+      ],
+      "inputs": [],
+      "blockers": [
+        "平面/剖面尚未绘制",
+        "净空/寻路/水闸/失败未实测"
+      ]
+    }
+  ]
+}
