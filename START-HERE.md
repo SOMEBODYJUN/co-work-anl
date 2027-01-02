@@ -43,6 +43,7 @@ python .agents/skills/math-notes-evidence-audit/scripts/prepare_pdf.py input/pdf
 | 释放供他人认领 | `python work.py notes release 实际RUN --note 笔记ID --reason "具体原因" --handoff work/实际RUN/handoff.md` |
 | 真实阻塞 | `python work.py notes block 实际RUN --note 笔记ID --reason "具体阻塞及范围" --handoff work/实际RUN/handoff.md` |
 | 恢复自己的阻塞项 | `python work.py notes resume 实际RUN --note 笔记ID` |
+| 已验收稿质量返工 | `python work.py notes reopen 原RUN --note 笔记ID --reason "具体质量问题"` |
 
 `submit` 运行真实审计，核对全部物理页的原稿指纹、旧稿范围和两份正式正文，先保存完整工作区与正文，再更新共享任务。结构审计因未决记录返回时，保持任务认领状态，立即进行模型自主的高分辨率恢复循环，不调用 `notes block`，也不要求用户判字。只有缺页、损坏原件或视觉工具不可用才保存真实阻塞交接。
 

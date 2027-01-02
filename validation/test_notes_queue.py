@@ -153,6 +153,14 @@ def exercise(base):
                    '--actor', actors[0], '--remote', str(remote)])
     assert (restored / 'output/N1/study-notes.md').read_bytes() == (winner / 'output/N1/study-notes.md').read_bytes()
     assert next(t for t in work(restored, 'notes', 'queue')['tasks'] if t['note_id'] == 'N1')['status'] == 'done'
+    reopened = work(winner, 'notes', 'reopen', 'R', '--note', 'N1',
+                    '--reason', 'Synthetic post-acceptance correction')['tasks'][0]
+    assert reopened['status'] == 'claimed'
+    assert reopened['prior_completions'][0]['completion']['files']['output/N1/study-notes.md'] == sha(output / 'study-notes.md')
+    assert work(winner, 'notes', 'submit', 'R', '--note', 'N1',
+                '--manifest', 'work/R/notes/N1/manifest.json',
+                '--ledger', 'work/R/notes/N1/ledger.json',
+                '--report', 'work/R/notes/N1/reports/final.json')['tasks'][0]['status'] == 'done'
     # Enumerate small board states to check global capacity and fixed-batch claims.
     checked = 0
     for states in itertools.product(['pending', 'claimed', 'blocked', 'done'], repeat=4):
@@ -185,7 +193,8 @@ def exercise(base):
     return {'same_note_race_single_winner': True, 'idempotent_claim': True, 'duplicate_run_owner_rejected': True,
             'max_three_auto_active': True, 'explicit_cross_batch_claim': True, 'auto_batch_gating': True,
             'handoff_must_be_published': True, 'owner_enforced': True, 'invalid_submission_rejected': True,
-            'complete_synthetic_audit_submission': True, 'cold_restore': True,
+            'complete_synthetic_audit_submission': True, 'quality_reopen_preserves_prior_completion': True,
+            'cold_restore': True,
             'small_board_states_enumerated': checked, 'test_remote': 'local-bare-only',
             'user_notes_recognized': 0}
 

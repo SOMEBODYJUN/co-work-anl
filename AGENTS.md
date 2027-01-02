@@ -24,6 +24,8 @@
 
 原稿在 `input/`，正式正文在 `output/笔记ID/`，工作、图像证据、台账和检查点在 `work/RUN/`。每次保存后继续当前笔记；每份验收后推进当前批次，批次结束再认领下一批。`notes submit` 核对真实审计与发布正文后更新共享状态。
 
+已验收笔记发现影响实际使用的质量问题时，由原 owner 用 `notes reopen 原RUN --note 笔记ID --reason "问题"` 重开；程序保留旧验收快照，修订必须重新核图、冻结、复核和 `notes submit`。
+
 本批原稿已登记在 `docs/input-map.json`。本次仅提供 PDF，先完成原稿识读，旧稿对照在收到对应材料后执行。本批原件、项目包及来源/待办的公开发布授权见 `docs/publication-authorization.md`，可直接依授权继续。Token 始终放在 clone 外。
 
 数学研究另用 `rebuild/research-v2`。本分支按笔记工作合同推进。

@@ -155,6 +155,14 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
             if task['status'] == 'claimed': return [], [task]
             if task['status'] != 'blocked': raise ValueError('Only a blocked task can be resumed')
             task['status'] = 'claimed'
+        elif action == 'reopen':
+            if task['status'] != 'done': raise ValueError('Only a completed task can be reopened')
+            if not args.reason.strip(): raise ValueError('Provide the specific quality defect')
+            previous = task.pop('completion', None)
+            if previous:
+                task.setdefault('prior_completions', []).append(
+                    {'event_id': event_id, 'completion': previous})
+            task['status'] = 'claimed'
         else:
             if task['status'] != 'claimed': raise ValueError('Task must be claimed first')
             if action in {'release', 'block'}:
@@ -177,7 +185,8 @@ def transition(tasks, args, actor, event_id, handoff=None, completion=None):
         task.setdefault('history', []).append({'event_id': event_id, 'action': action,
             'actor': actor, 'run': run, 'at': datetime.now(timezone.utc).isoformat(),
             'workspace': task.get('workspace'),
-            **({'reason': args.reason, 'handoff': handoff} if handoff else {})})
+            **({'reason': args.reason, 'handoff': handoff} if handoff else
+               {'reason': args.reason} if action == 'reopen' else {})})
     return selected, result
 
 

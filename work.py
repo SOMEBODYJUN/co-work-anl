@@ -241,12 +241,13 @@ def main():
     for action in ['init', 'status']:
         q.add_parser(action).add_argument('run')
     q.add_parser('queue')
-    for action in ['claim', 'release', 'block', 'resume', 'submit']:
+    for action in ['claim', 'release', 'block', 'resume', 'reopen', 'submit']:
         p = q.add_parser(action); p.add_argument('run')
         p.add_argument('--note', required=action != 'claim')
         if action == 'claim': p.add_argument('--limit', type=int, default=1, choices=[1, 2, 3])
-        if action in {'release', 'block'}:
-            p.add_argument('--reason', required=True); p.add_argument('--handoff', required=True)
+        if action in {'release', 'block', 'reopen'}:
+            p.add_argument('--reason', required=True)
+            if action != 'reopen': p.add_argument('--handoff', required=True)
         if action == 'submit':
             p.add_argument('--manifest', required=True); p.add_argument('--ledger', required=True)
             p.add_argument('--report', required=True)

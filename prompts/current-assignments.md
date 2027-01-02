@@ -126,10 +126,10 @@
 
 ## 已验收 DG 的内容质量复查
 
-DG 当前任务状态为 `done`。图片引用已归档到 `output/DG/`。学习稿与保真转写有大段相同文本，末尾也有需要检查的 LaTeX 转义和推导式。下面这一条用于追加质量复查与可审核的修订提议，已有正式正文的哈希和验收记录不得被静默覆盖。
+DG 当前任务状态为 `done`，图片引用已归档到 `output/DG/`。独立抽查发现学习稿主体几乎逐行照搬转写稿，缺少主题目录与知识点内的订正；字面量 `\ne` 和 `\nabla` 有 34 处被换行拆坏，第 2 页的双曲曲线导数漏 `b/a` 系数，第 3 页的 Frenet 矩阵只在文末订正。下面这条用于正式重新打开 DG 质量返工；原完成证据由 `notes reopen` 自动归档。
 
 ### DG-QA，发给原协调 Boss-DG-A
 
 ```text
-你负责已验收 DG《微分几何》的质量复查，沿用 Boss-DG-A 和 RUN notes-86e9d9c07ea94a6f。用附带 work.py 的 open --token-file 同步 work/notes，读 AGENTS.md、prompts/current-assignments.md、tasks/DG.json 和现有审计。派 gpt-6.3-astra、ultra 新子代理独立检查学习稿是否真正按主题可复习、每处订正是否就地给出、LaTeX 转义与公式是否正确、68 个图片引用是否可用、数学推导与原图是否对应。把真实发现和改稿提议保存到原 RUN 的 quality-followup/ 并推送；对需要修改已验收正文的项目建立可复核的新快照、重新独立审阅与验收后再发布，保留旧版哈希历史。
+你负责已验收 DG《微分几何》的质量返工，沿用 Boss-DG-A 和 RUN notes-86e9d9c07ea94a6f。用附带 work.py 的 open --token-file 同步 work/notes，读 AGENTS.md、prompts/current-assignments.md、tasks/DG.json 和现有审计。确认仍为 done 后执行 notes reopen notes-86e9d9c07ea94a6f --note DG --reason '复习稿缺主题组织且公式转义损坏'，旧验收将归档。派 gpt-6.3-astra、ultra 新子代理从原图分段核读，真正按主题编排 study-notes、就地给出订正与题解，修正断开的 \ne、\nabla、p2 双曲曲线导数系数、p3 Frenet 矩阵及 p46–47 长度推导；保真转写只依原图修正视觉错误。检查 68 个图片链接、全文公式渲染与来源映射。重新冻结，新代理全稿二读和同一版三轮终审，重建 ledger、审计报告，更新 output/DG 两稿后重新 notes submit；分批推送并记录旧版哈希。
 ```
