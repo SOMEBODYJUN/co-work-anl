@@ -374,6 +374,7 @@ class Workstation:
                 '-PworkstationGameDir=' + str(self.run), *tasks]
 
     def build(self, extra=()):
+        self.prepare_content()
         self.configure_machine()
         result = subprocess.run(self.gradle_args(['build', *extra]), env=self.env())
         if result.returncode:
@@ -381,6 +382,10 @@ class Workstation:
         jars = sorted((self.build_dir / 'libs').glob('*.jar'))
         write_json(self.evidence / 'build.json', {'success': True, 'jars': [
             {'name': p.name, 'sha256': digest(p), 'bytes': p.stat().st_size} for p in jars]})
+
+    def prepare_content(self):
+        from prepare_doggy import prepare
+        prepare(self.root, self.offline)
 
     def doctor(self, graphics=False):
         report = {'os': platform.system(), 'machine': platform.machine(), 'libc': platform.libc_ver(),
@@ -524,6 +529,7 @@ def main():
         ws.restore_tools(args.bundle)
         if not args.tools_only:
             ws.game_resources()
+            ws.prepare_content()
         print('Workstation restored:', ws.root)
     elif args.command == 'doctor':
         if not ws.doctor(args.graphics)['ready']:
@@ -546,6 +552,7 @@ def main():
             raise SystemExit(1)
     else:
         ws.game_resources()
+        ws.prepare_content()
         ws.configure_machine()
         import display
         with display.virtual_display(ws.runtime, ws.evidence, env=ws.env()) as env:

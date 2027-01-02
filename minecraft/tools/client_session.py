@@ -43,7 +43,10 @@ def _execute(ui, evidence, req):
         x, y = req['x'], req['y']
         if type(x) is not int or type(y) is not int or not (0 <= x < 1280 and 0 <= y < 720):
             raise ValueError('Click must be inside the 1280x720 screen')
-        ui.click(x, y)
+        button = req.get('button', 1)
+        if type(button) is not int or button not in (1, 2, 3):
+            raise ValueError('Mouse button must be 1 (left), 2 (middle), or 3 (right)')
+        ui.click(x, y, button)
     elif action in ('wait', 'key'):
         seconds = float(req.get('seconds', 0.08))
         if not 0 <= seconds <= 20:

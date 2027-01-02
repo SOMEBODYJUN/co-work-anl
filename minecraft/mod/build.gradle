@@ -40,3 +40,35 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.configureEach {
     if (name == 'downloadAssets') { onlyIf { false } }
 }
+
+// Private, filtered upstream build. No upstream source or binary is mirrored.
+def dtn = new File(layout.buildDirectory.get().asFile.parentFile, 'doggytalents')
+sourceSets {
+    doggytalents {
+        java.srcDirs = [new File(dtn, 'src/main/java'), new File(dtn, 'src/api/java')]
+        resources.srcDirs = [new File(dtn, 'src/main/resources'), new File(dtn, 'src/generated/resources')]
+    }
+    main {
+        compileClasspath += sourceSets.doggytalents.output
+        runtimeClasspath += sourceSets.doggytalents.output
+    }
+}
+neoForge {
+    accessTransformers = [new File(dtn, 'src/main/resources/META-INF/accesstransformer.cfg')]
+    addModdingDependenciesTo(sourceSets.doggytalents)
+    mods { doggytalents { sourceSet(sourceSets.doggytalents) } }
+}
+tasks.named('processDoggytalentsResources') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand neofml_version_range: '[4,)', neoforge_version_range: '[21.1.269,21.2)',
+               minecraft_version_range: '[1.21.1]', file: [jarVersion: '1.19.4']
+    }
+    from(dtn) { include 'LICENSE.txt', 'README.md', 'PINEAPPLE-CHANGES.txt', 'COPYING.txt' }
+    exclude '**/.cache/**', '**/sounds/**'
+}
+def dtnJar = tasks.register('doggytalentsJar', Jar) {
+    archiveFileName = 'DoggyTalentsNext-1.21.1-1.19.4-local.jar'
+    from sourceSets.doggytalents.output
+}
+tasks.named('assemble') { dependsOn dtnJar }

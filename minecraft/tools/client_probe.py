@@ -94,12 +94,12 @@ class NativeInput:
         code = self.x.XKeysymToKeycode(self.d, self.x.XStringToKeysym(name.encode()))
         self.t.XTestFakeKeyEvent(self.d, code, 0, 0); self.x.XFlush(self.d)
 
-    def click(self, x, y):
+    def click(self, x, y, button=1):
         self.t.XTestFakeMotionEvent(self.d, 0, x, y, 0); self.x.XFlush(self.d)
         time.sleep(.12)
-        self.t.XTestFakeButtonEvent(self.d, 1, 1, 0); self.x.XFlush(self.d)
+        self.t.XTestFakeButtonEvent(self.d, button, 1, 0); self.x.XFlush(self.d)
         time.sleep(.1)
-        self.t.XTestFakeButtonEvent(self.d, 1, 0, 0); self.x.XFlush(self.d)
+        self.t.XTestFakeButtonEvent(self.d, button, 0, 0); self.x.XFlush(self.d)
 
     def chat(self, text):
         self.key('t'); time.sleep(.4)
