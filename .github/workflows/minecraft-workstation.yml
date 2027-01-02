@@ -26,8 +26,14 @@ jobs:
         shell: bash
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends python3 python-is-python3 python3-pil ca-certificates git libstdc++6 libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxtst6 libxfont2 libxmuu1 libxmu6 libxext6 libxau6 libxdmcp6 libpixman-1-0 libfreetype6 xkb-data x11-xkb-utils libasound2t64 libxi6 libxrandr2 libxrender1 libxfixes3 libxcursor1 libxinerama1
+          apt-get install -y --no-install-recommends python3 python-is-python3 python3-pil ca-certificates git libstdc++6 libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxtst6 libxfont2 libxmuu1 libxmu6 libxext6 libxau6 libxdmcp6 libpixman-1-0 libfreetype6 xkb-data x11-xkb-utils libasound2t64 libxi6 libxrandr2 libxrender1 libxfixes3 libxcursor1 libxinerama1 python3-venv
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Install the pinned PDF reader in a local Python environment
+        shell: bash
+        run: |
+          python -m venv --system-site-packages .state/ci-python
+          .state/ci-python/bin/python -m pip install --disable-pip-version-check -r minecraft/tools/requirements-studio-pdf.txt
+          echo "$GITHUB_WORKSPACE/.state/ci-python/bin" >> "$GITHUB_PATH"
       - name: Restore published prebuilt tools and resources
         run: python workstation.py bootstrap
       - name: Check recovery and save protection
