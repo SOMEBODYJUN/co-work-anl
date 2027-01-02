@@ -82,6 +82,20 @@ agent_run observe study-a book-b@u2:page '对照图版后发现的差异和仍�
 3. `build/play/review` 进入 `proposed`。另一位**真实独立执行者**通过 `agent_run context 工作号` 取得 `current.head`，用 `agent_run inspect 工作号 --expect 该值` 打开候选清单并获得 `review_draft`。对照真实文件和现场验证。可在自己的独立工作树按 `result.install` 将 `source` 装配到对应目标路径复测。把检查条件、复现结果、反例与依据写入 `review_draft/check.md`，运行 `agent_run assess 工作号 accept check.md --expect 该值 --observed 实际观察`，也可 `reject`。附加证据用 `--evidence`。同一作者代号不能自审。换代号不是独立验证。无人复核时保留候选，继续独立工作。
 4. 核对通过后，唯一整合者用**更新后的** `current.head` 运行 `agent_run integrate 工作号 --expect 新值`。只合入尚未改变的目标，发生冲突应先看两份真实差异，重做合流并复测。`play` 与 `review` 引用已整合的 `build` 时会锁定实际代码。试玩交单还必须有现场 PNG 和正文，独立核验任务须有前置成果。按 [验收](ACCEPTANCE.md) 独立检查，不因工具接受就宣称游戏通过。
 
+## 向新执行者交接首次试玩
+
+协调者先完成独立工程核对和合入，再建立编号中性的 `play` 或 `review` 工作，明确依赖已整合的 `build` 或其下游。原件研究放在独立前置任务里。取得工作本身的 `current.head` 或 `add` 返回的 `head`，写入经过人工检查的玩家入口。
+
+```bash
+agent_run player-handoff "$JOB" --expect "$JOB_HEAD" --entry "$PLAYER_ENTRY" --world new --mix
+```
+
+入口限 `spawn`、整数坐标 `x,y,z` 或一条简短的 Minecraft 起始命令。别把解法编码在命令、工作号和世界名中。`--world` 可选 `new` 新世界、`copy` 从授权备份还原到新名字、`demo` 在隔离状态下初始化既有技术世界。需要实测混音才加 `--mix`。状态目录、占用、备份和每次混音名由本机协调，不能写入公开任务。命令不启动游戏，也不替人加客户端锁。
+
+只把[独立试玩入口](runtime/FIRST-PLAY.md)、中性工作号与本次返回的**新** `head` 交给未参与制作的执行者。使用同一工作区时由整合者说明本机领取模式。首次核对用 `player-context 工作号 --expect 新摘要`，加 `--claim` 才领取。接手人随后用回传的 `player.head` 再次核对。不要另发普通任务清单、候选清单、报告或解法。
+
+交接检查所有前置结果和独立核对，锁定制作任务的已安装文件、实际工作树里的模组源码和资源、构建配置、工作站脚本与版本锁。工作树摘要包括新加且尚未跟踪的源码，不含其他任务记录或私有运行目录。修改相关内容后，旧交接不能继续。协调者用普通 `context` 排查并按实际变更重新合入、修订和交接。摘要核对没有证明客户端已加载该代码，也不会清除试玩者先前的记忆。先保存独立初见，再打开普通上下文做对照复测。
+
 ## 断点、变更和异常处理
 
 并发及交接的实际复现见[协作运行器的现场检查](runtime/CHECKS.md)。另一单已接走某个失败单的未读范围时，重试会停止。先按专题查看 `coverage`，重排未接手的空洞或直接复用新结果。独立 Chat 在拉取时发现远端目标已经改变，也须先读新要求、核对旧计划，再决定是否继续。

@@ -8,6 +8,7 @@ import subprocess
 import time
 import uuid
 
+import player
 from ledger import (DATA, PRIVATE, ROOT, SYSTEM, Ledger, digest, encode, git, identifier,
                     load, locked, public, require, revision, write)
 from reading import Books, check_copy, registration
@@ -112,6 +113,12 @@ class Board:
         for name, expected in job["books"].items():
             if stamp(self.books.catalog.get(name)) != expected:
                 return "stale", "原件登记已改变 " + name
+        if job.get("player"):
+            try:
+                if job["player"]["build"] != player.snapshot(self, job):
+                    return "stale", "盲评交接后构建输入或依赖已改变"
+            except (KeyError, ValueError, TypeError, OSError):
+                return "broken", "盲评交接缺少必要的锁、工具或已整合成果"
         if job.get("result"):
             for receipt in (job["result"], job.get("review")):
                 reason = integrity(receipt) if receipt else None
@@ -218,6 +225,10 @@ class Board:
         self.statuses.clear()
         changes = {} if changes is None else changes
         changes[JOBS / (job["id"] + ".json")] = encode(job)
+        if job.get("player"):
+            for path, data in changes.items():
+                if path.suffix.lower() in {".json", ".md"}:
+                    require(not player.private_state(data), "盲评存档和工作站路径只能留在本机")
         return changes, self.visible(job)
 
     def plan(self, args, previous=None, adopted=None):
@@ -281,7 +292,7 @@ class Board:
             require(not any(a <= hi and b >= lo for a, b in occupied.get(key, [])),
                     "剩余窗口已由别单接手，按 coverage 修订")
 
-    def claim(self, job):
+    def claim(self, job, *, blind=False):
         state, why = self.status(job)
         require(state in {"ready", "expired"}, "不能领取 " + state + " " + why)
         for code in job["books"]:
@@ -304,7 +315,27 @@ class Board:
               attempt=attempt, until=job["lease"]["until"])
         draft(job).mkdir(parents=True)
         changes, _ = self.save(job)
-        return changes, self.context(job)
+        return changes, {} if blind else self.context(job)
+
+    def first_play(self, args, job):
+        require(job["kind"] in {"play", "review"} and not job["windows"],
+                "盲评只用于不含阅读窗口的 play 或 review")
+        state, _ = self.status(job)
+        if args.command == "player-handoff":
+            require(state == "ready", "仅可交接前置齐全的待领任务")
+            job["player"] = dict(entry=player.entrance(args.entry), world=args.world, mix=args.mix)
+            job["player"]["build"] = player.snapshot(self, job)
+            event(job, args.command, self.actor)
+            changes, _ = self.save(job)
+            return changes, dict(head=stamp(job))
+        require(job.get("player") and state in {"ready", "busy"}, "盲评交接不可用")
+        changes = {}
+        if args.claim:
+            require(state == "ready", "当前无法盲领")
+            changes, _ = self.claim(job, blind=True)
+        if job["state"] == "busy":
+            self.active(job)
+        return changes, dict(player=player.packet(job, stamp(job)))
 
     def active(self, job):
         state, why = self.status(job)
@@ -392,6 +423,8 @@ class Board:
                                       if args.id in self.ancestors(k, historical=True)])
         if hasattr(args, "expect"):
             require(args.expect == stamp(job), "工作已更新，用 context 核对最新 head")
+        if action in {"player-handoff", "player-context"}:
+            return self.first_play(args, job)
         if action == "revise":
             return self.plan(args, job)
         if action == "cancel":
@@ -523,6 +556,12 @@ def parser():
         for name in ("tag", "depends", "input", "window"):
             prepare.add_argument("--" + name, action="append", default=[])
     command("context", "交接、输入、历史、上下游、阅读断点", True)
+    handoff = command("player-handoff", "设定无剧透的玩家入口并锁定已整合工程", True, True)
+    handoff.add_argument("--entry", required=True)
+    handoff.add_argument("--world", required=True, choices=player.WORLDS)
+    handoff.add_argument("--mix", action="store_true")
+    blind = command("player-context", "仅核对玩家入口、依赖与启动条件", True, True)
+    blind.add_argument("--claim", action="store_true", help="按预期版本直接领取，不展示普通任务上下文")
     command("impact", "列出受影响的下游", True)
     command("claim", "领取或接管已到期工作", True)
     command("stage", "给制作任务准备独立 Git 工作树", True)
@@ -564,11 +603,22 @@ def main():
             require(args.start > 0 and args.count > 0, "分页须从 1 开始")
         with locked():
             result = Ledger(args.local).run(args.command, lambda: Board(args.worker).run(args))
-            if "status" in result and "id" in result:
+            if args.command == "player-context":
+                # Validate the persisted version after a claim. Never append
+                # visible(), public_files, job titles or receipt paths here.
+                if args.claim:
+                    args.claim = False
+                    args.expect = result["player"]["head"]
+                    _, checked = Board(args.worker).run(args)
+                    result.update(checked)
+                result = {k: result[k] for k in ("mode", "commit", "tip", "player") if k in result}
+            elif "status" in result and "id" in result:
                 # Changes become visible only after the write or confirmed push.
                 board = Board(args.worker)
                 result.update(board.visible(board.job(result["id"])))
         print(encode(result).decode(), end="")
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        if args.command == "player-context":
+            cli.error("盲评交接不可用。请协调者复核同步、领取人、版本、依赖和已整合工程，再提供新的交接摘要")
         message = str(exc) if isinstance(exc, ValueError) else type(exc).__name__ + "，请核对本机输入和网络，重新 start"
         cli.error(message)

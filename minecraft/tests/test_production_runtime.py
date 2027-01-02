@@ -480,3 +480,108 @@ done
         self.assertEqual(decision["status"], "rejected")
         old_file.write_text("已被改动的旧报告")
         self.assertEqual(self.local("context", "next")["current"]["status"], "stale")
+
+    def player_fixture(self):
+        # Plain text fixtures exercise the handoff, never start a game.
+        for name in ("workstation.py", "minecraft/tools/workstation.py",
+                     "minecraft/tools/audio_capture.py", "minecraft/mod/build.gradle"):
+            (self.a / name).parent.mkdir(exist_ok=True, parents=True)
+            (self.a / name).write_text("fixture only\n")
+        env = self.a / "minecraft/locks/environment.lock.json"
+        env.parent.mkdir()
+        shutil.copyfile(ROOT / "minecraft/locks/environment.lock.json", env)
+        self.local("add", "spoiler-build", "build", "SPOILER 作者的意图", "--accept", "SPOILER 机关的解法")
+        build = self.local("claim", "spoiler-build")
+        draft = self.a / build["draft"]
+        name = "minecraft/mod/src/main/java/SPOILER.java"
+        code = draft / "tree" / name
+        code.parent.mkdir(parents=True)
+        code.write_text("class SPOILER {}\n")
+        (draft / "spoiler.md").write_text("SPOILER 仅供作者核对，首次体验不得显示。")
+        result = self.local("submit", "spoiler-build", "spoiler.md", "--install", name, *NOTICE)
+        check = self.local("inspect", "spoiler-build", "--expect", result["head"], worker="engineer")
+        (self.a / check["review_draft"] / "review.md").write_text("SPOILER 合成源码路径存在。")
+        approved = self.local("assess", "spoiler-build", "accept", "review.md", "--expect", result["head"],
+                              "--observed", "SPOILER 合成候选仅测试交接", worker="engineer")
+        return approved["head"], self.a / name, env
+
+    def test_blind_player_handoff_no_spoilers_and_fresh_bytes(self):
+        build_head, code, env = self.player_fixture()
+        self.local("add", "elsewhere", "design", "SPOILER 另一个题名", "--accept", "不能透给玩家")
+        trial = self.local("add", "walk", "play", "SPOILER 初见", "--accept", "SPOILER 预期",
+                           "--depends", "spoiler-build", "--tag", "SPOILER")
+        prepare = ("player-handoff", "walk", "--expect", trial["head"], "--world", "copy", "--mix")
+        self.local(*prepare, "--entry", "spawn", error="尚未整合")
+        self.local("integrate", "spoiler-build", "--expect", build_head)
+        self.local(*prepare, "--entry", "spawn\nSPOILER 参考答案", error="仅填")
+        handoff = self.local(*prepare, "--entry", "/visit begin")
+        player_args = ("player-context", "walk", "--expect", handoff["head"])
+        preview = self.local(*player_args, worker="visitor")
+        self.assertFalse(preview["player"]["claimed"])
+        self.assertEqual(preview["player"]["entry"], "/visit begin")
+        self.assertEqual(preview["player"]["build"]["versions"]["minecraft"], "1.21.1")
+        self.assertEqual(len(preview["player"]["build"]["dependencies"]), 1)
+        self.assertIn("restore-world", preview["player"]["launch"]["world"])
+        self.assertIn("--mix", preview["player"]["launch"]["play"])
+        self.assertIn("MC_MIX", preview["player"]["launch"]["mix"]["mark"])
+        result = self.local(*player_args, "--claim", worker="visitor")
+        self.assertTrue(result["player"]["claimed"])
+        self.assertNotEqual(result["player"]["head"], handoff["head"])
+        self.assertEqual(result["player"]["build"], preview["player"]["build"])
+        for packet in (preview, result):
+            self.assertEqual(set(packet), {"mode", "player"})
+            for secret in ("spoiler", "elsewhere", ".md", ".java", ".state/", str(self.a),
+                           "question", "history", "accept", "summary", "report.md", "tags", "prerequisites"):
+                self.assertNotIn(secret, json.dumps(packet, ensure_ascii=False).lower())
+        owner_args = ("player-context", "walk", "--expect", result["player"]["head"])
+        self.local(*player_args, worker="visitor", error="盲评交接不可用")
+        self.local(*owner_args, worker="second", error="盲评交接不可用")
+        self.local("checkpoint", "walk", "个人路径为 .state/do-not-publish",
+                   worker="visitor", error="只能留在本机")
+        # Any working-tree change must block the handoff, even if it does not
+        # touch a dependency's recorded receipt or the checked-out git HEAD.
+        for path in (env, code, code.parent / "untracked.java"):
+            saved = path.read_bytes() if path.exists() else None
+            path.write_bytes((saved or b"") + b"\n")
+            proc = self.process(self.a, "--local", "--worker", "visitor", *owner_args)
+            out, err = proc.communicate(timeout=60)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("盲评交接不可用", err)
+            self.assertEqual(out, "")
+            self.assertNotIn("spoiler", err.lower())
+            self.assertNotIn(str(path), err)
+            if saved is not None:
+                path.write_bytes(saved)
+            else:
+                path.unlink()
+        self.assertEqual(self.local(*owner_args, worker="visitor"), result)
+        end = self.local("cancel", "walk", "--expect", result["player"]["head"], "--reason", "测试撤回")
+        self.local("player-context", "walk", "--expect", end["head"], worker="visitor", error="盲评交接不可用")
+
+    def test_blind_review_remote_claim_and_transitive_build(self):
+        build_head, _, _ = self.player_fixture()
+        self.local("integrate", "spoiler-build", "--expect", build_head)
+        another = self.local("add", "follow", "deepen", "SPOILER 追踪已整合内容", "--depends", "spoiler-build",
+                             "--accept", "SPOILER 追踪结果")
+        self.local("player-handoff", "follow", "--expect", another["head"], "--entry", "spawn",
+                   "--world", "new", error="只用于")
+        work = self.local("claim", "follow")
+        (self.a / work["draft"] / "note.md").write_text("SPOILER 不向首次体验者显示。")
+        self.local("submit", "follow", "note.md", *NOTICE)
+        review = self.local("add", "trial", "review", "SPOILER 验收", "--accept", "SPOILER 审查",
+                            "--depends", "follow")
+        handoff = self.local("player-handoff", "trial", "--expect", review["head"],
+                             "--entry", "12,64,-3", "--world", "new")
+        git(self.a, "add", "minecraft", "workstation.py")
+        git(self.a, "commit", "-qm", "coordinator publishes one approved version")
+        git(self.a, "push", "-q", "origin", BRANCH)
+        packet = self.invoke(self.b, "player-context", "trial", "--expect", handoff["head"], "--claim")
+        self.assertEqual(packet["mode"], "pushed")
+        self.assertIn("commit", packet)
+        self.assertEqual(len(packet["player"]["build"]["dependencies"]), 2)
+        self.assertNotIn("spoiler", json.dumps(packet).lower())
+        self.assertNotIn("mix", packet["player"]["launch"])
+        self.assertEqual(packet["player"]["entry"], "12,64,-3")
+        received = self.invoke(self.a, "context", "trial")["current"]
+        self.assertEqual(received["head"], packet["player"]["head"])
+        self.assertEqual(received["status"], "busy")
