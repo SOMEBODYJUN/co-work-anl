@@ -16,7 +16,7 @@
 - **p0006** — Continuation gives the diagonalization/rank setup and a definition block, followed by blue proof calculations and side annotations.
 - **p0007** — Blue block-matrix equations choose parameters for a congruence reduction, with several lines of algebra and a lower continuation.
 - **p0008** — The block reduction continues with “therefore can take” and a vertically arranged block column, ending in further matrix identities.
-- **p0009** — Handwritten continuation page is visibly populated by blue matrix/algebra work and appears to bridge the block reduction into the next Gram–Schmidt argument.
+- **p0009** — Handwritten continuation page develops the block-congruence/Witt-style reduction, with blue pairing calculations and the construction of orthogonal two-dimensional blocks, bridging p0008 and p0010.
 - **p0010** — Gram–Schmidt continuation selects vectors with nonzero self-pairing and develops the block/coordinate calculation.
 - **p0011** — Proof continuation introduces the coordinate vector (z_k), expands components, and records the resulting matrix equations.
 - **p0012** — Notes turn to inner products and angles, with definitions and coordinate formulas in blue and black ink.
