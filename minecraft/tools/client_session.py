@@ -154,11 +154,7 @@ def run_interactive(ws, env, mix=None):
             stream.write('\n')
         pending.replace(control / 'status.json')
 
-    with open(control / 'play.lock', 'a', opener=_open_private) as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError('Another play session owns this workstation') from exc
+    with ws.operation():
         game = ui = None
         try:
             from audio_capture import mix_session

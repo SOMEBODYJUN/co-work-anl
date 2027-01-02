@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -48,6 +49,19 @@ def write_json(path, value):
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
+
+
+def effect_objects(objects, index_sha1):
+    """An audited, pinned non-musical subset, never an unrestricted audio download."""
+    effects = json.loads((PROJECT / 'locks/effects.lock.json').read_text())
+    if effects['indexSHA1'] != index_sha1:
+        raise RuntimeError('Sound effects require the pinned asset index')
+    selected = effects['objects']
+    name_pattern = r'minecraft/sounds/(?:step|mob/wolf|liquid)/[a-z_]+[0-9]*\.ogg'
+    for name, obj in selected.items():
+        if not re.fullmatch(name_pattern, name) or objects.get(name) != obj:
+            raise RuntimeError('Sound effect differs from the audited vanilla subset: ' + name)
+    return selected
 
 
 def ca_bundle():
@@ -187,6 +201,31 @@ class Workstation:
         self.evidence.mkdir(exist_ok=True)
         write_json(self.root / '.pineapple-state.json', {'schema': 1, 'project': 'pineapple-minecraft-workstation'})
 
+    @contextlib.contextmanager
+    def operation(self):
+        """One owner for this profile and its Gradle caches, also across PID namespaces."""
+        owner = threading.get_ident()
+        if getattr(self, '_operation_owner', None) == owner:
+            yield
+            return
+        control = self.root / 'control'
+        if control.is_symlink():
+            raise RuntimeError('Session paths must stay inside the workstation')
+        control.mkdir(mode=0o700, exist_ok=True)
+        def private(path, flags):
+            return os.open(path, flags | os.O_NOFOLLOW, 0o600)
+        with open(control / 'play.lock', 'a', opener=private) as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError('This workstation is in use by a client or build. '
+                                   'Finish that operation or use a separate --state-dir.') from exc
+            self._operation_owner = owner
+            try:
+                yield
+            finally:
+                self._operation_owner = None
+
     @property
     def jdk(self):
         return self.runtime / 'tools' / LOCK['toolchain']['jdk']['directory']
@@ -323,7 +362,7 @@ class Workstation:
         env['ALSOFT_DRIVERS'] = 'null'
         return env
 
-    def game_resources(self):
+    def game_resources(self, effects=False):
         self.run.mkdir(exist_ok=True)
         mods = self.run / 'mods'
         mods.mkdir(exist_ok=True)
@@ -344,9 +383,11 @@ class Workstation:
                         'url': index['url']}, self.cache, self.offline)
         shutil.copy2(source, assets / 'indexes' / (index['id'] + '.json'))
         objects = json.loads(source.read_text())['objects']
-        selected = list({obj['hash']: (name, obj) for name, obj in objects.items()
+        selected = {obj['hash']: (name, obj) for name, obj in objects.items()
                          if not name.startswith('minecraft/sounds/')
-                         and not name.lower().endswith(tuple(asset_lock['excludeExtensions']))}.values())
+                         and not name.lower().endswith(tuple(asset_lock['excludeExtensions']))}
+        audio = effect_objects(objects, index['sha1']) if effects else {}
+        selected.update({obj['hash']: (name, obj) for name, obj in audio.items()})
 
         def obtain(pair):
             name, obj = pair
@@ -355,11 +396,12 @@ class Workstation:
             cache = target.parent
             fetch({'filename': h, 'sha1': h, 'url': 'https://resources.download.minecraft.net/' + h[:2] + '/' + h},
                   cache, self.offline)
-        print('Checking non-audio assets:', len(selected), flush=True)
+        print('Checking assets:', len(selected), 'including vetted sound effects:', len(audio), flush=True)
         with ThreadPoolExecutor(max_workers=6) as pool:
-            for _ in pool.map(obtain, selected):
+            for _ in pool.map(obtain, selected.values()):
                 pass
-        write_json(self.evidence / 'assets.json', {'count': len(selected), 'audioDownloaded': False,
+        write_json(self.evidence / 'assets.json', {'count': len(selected), 'audioDownloaded': bool(audio),
+                                                 'musicDownloaded': False, 'effectFiles': sorted(audio),
                                                  'indexSHA1': index['sha1']})
         if not (self.run / 'options.txt').exists():
             (self.run / 'options.txt').write_text('version:3955\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:3\nsimulationDistance:5\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\nsoundCategory_music:0.0\nsoundCategory_records:0.0\n')
@@ -374,14 +416,15 @@ class Workstation:
                 '-PworkstationGameDir=' + str(self.run), *tasks]
 
     def build(self, extra=()):
-        self.prepare_content()
-        self.configure_machine()
-        result = subprocess.run(self.gradle_args(['build', *extra]), env=self.env())
-        if result.returncode:
-            raise RuntimeError('Gradle build failed; workspace and log are retained')
-        jars = sorted((self.build_dir / 'libs').glob('*.jar'))
-        write_json(self.evidence / 'build.json', {'success': True, 'jars': [
-            {'name': p.name, 'sha256': digest(p), 'bytes': p.stat().st_size} for p in jars]})
+        with self.operation():
+            self.prepare_content()
+            self.configure_machine()
+            result = subprocess.run(self.gradle_args(['build', *extra]), env=self.env())
+            if result.returncode:
+                raise RuntimeError('Gradle build failed; workspace and log are retained')
+            jars = sorted((self.build_dir / 'libs').glob('*.jar'))
+            write_json(self.evidence / 'build.json', {'success': True, 'jars': [
+                {'name': p.name, 'sha256': digest(p), 'bytes': p.stat().st_size} for p in jars]})
 
     def prepare_content(self):
         from prepare_doggy import prepare
@@ -514,10 +557,12 @@ def main():
     boot.add_argument('--tools-only', action='store_true')
     doc = sub.add_parser('doctor'); doc.add_argument('--graphics', action='store_true')
     build = sub.add_parser('build'); build.add_argument('--lock-dependencies', action='store_true')
-    sub.add_parser('resources')
+    resources = sub.add_parser('resources')
+    resources.add_argument('--effects', action='store_true', help='fetch the pinned vanilla non-musical effects subset')
     sub.add_parser('demo')
     play = sub.add_parser('play')
     play.add_argument('--mix', help='capture the native OpenAL mix for original-audio acceptance')
+    play.add_argument('--effects', action='store_true', help='restore vetted footsteps, wolf and liquid effects')
     ui = sub.add_parser('ui', help='send native input or capture to the active cloud client')
     ui.add_argument('json', help='JSON request, for example {"action":"capture","name":"live.png"}')
     smoke = sub.add_parser('smoke'); smoke.add_argument('--world', action='store_true')
@@ -526,6 +571,13 @@ def main():
     restore = sub.add_parser('restore-world'); restore.add_argument('archive', type=Path); restore.add_argument('world')
     args = p.parse_args()
     ws = Workstation(args.state_dir, args.offline)
+    if args.command in ('bootstrap', 'resources', 'demo', 'build', 'play', 'smoke'):
+        with ws.operation():
+            return execute(args, ws)
+    return execute(args, ws)
+
+
+def execute(args, ws):
     if args.command == 'bootstrap':
         ws.restore_tools(args.bundle)
         if not args.tools_only:
@@ -536,7 +588,7 @@ def main():
         if not ws.doctor(args.graphics)['ready']:
             raise RuntimeError('Run bootstrap to restore the prebuilt environment')
     elif args.command == 'resources':
-        ws.game_resources()
+        ws.game_resources(effects=args.effects)
     elif args.command == 'demo':
         ws.demo()
     elif args.command == 'build':
@@ -552,7 +604,7 @@ def main():
         if not result.get('ok'):
             raise SystemExit(1)
     else:
-        ws.game_resources()
+        ws.game_resources(effects=getattr(args, 'effects', False))
         ws.prepare_content()
         ws.configure_machine()
         import display

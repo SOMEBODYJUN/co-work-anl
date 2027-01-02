@@ -34,6 +34,10 @@ smoke 启动官方 NeoForge 开发客户端，检查实际 X11 窗口并截图�
 
 smoke --world 要求隔离的技术示例状态，若存在其他世界会拒绝自动选取，避免误开实际开发存档。play 不会自动打开或修改世界。
 
+`bootstrap/resources/build/play/smoke` 对同一状态使用共同占用锁。客户端仍开着时不能另起构建或改写资源；命令会立即停止并保留当前游戏。先正常结束客户端，或用独立状态开发。原生 `ui` 队列不抢该锁，仍可操作占用者。存档备份另检查世界自己的 Java 存档锁。
+
+声音测试可运行 `python workstation.py play --effects --mix listen01`。`--effects` 仅恢复 `locks/effects.lock.json` 明列的原版脚步、狼和液体音效，共103个文件，约1.8MB；与固定原版索引逐项比对。也可在客户端关闭后先执行 `resources --effects`。它不下载背景音乐、唱片、乐器或环境乐段；默认下载策略不变。音效留本机官方素材缓存，不进入Git或自制发行件。DTN的已排除声音仍静音，自制关卡的原创音效正常装载。详见[混音复核](agent-system/review/README.md)。
+
 ## 跨工具调用操作真实客户端
 
 一个工具调用保持 `python workstation.py play` 运行，其他调用通过文件队列发送原生操作：

@@ -147,7 +147,55 @@ class Archives(Scratch):
                 self.assertFalse((self.root / "outside").exists())
 
 
+class SoundEffects(Scratch):
+    def test_effect_subset_checks_index_bytes_and_rejects_music(self):
+        original = json.loads((ws.PROJECT / 'locks/effects.lock.json').read_text())
+        assets = copy.deepcopy(original['objects'])
+        self.assertTrue(any('/step/' in k for k in assets))
+        self.assertEqual(ws.effect_objects(assets, original['indexSHA1']), assets)
+        with self.assertRaisesRegex(RuntimeError, 'pinned asset index'):
+            ws.effect_objects(assets, '0' * 40)
+        changed = copy.deepcopy(assets)
+        changed[next(iter(changed))]['hash'] = '0' * 40
+        with self.assertRaisesRegex(RuntimeError, 'differs'):
+            ws.effect_objects(changed, original['indexSHA1'])
+        lock = self.root / 'locks/effects.lock.json'
+        for forbidden in ('minecraft/sounds/music/game/test.ogg',
+                          'minecraft/sounds/records/test.ogg',
+                          'minecraft/sounds/step/../music.ogg'):
+            data = copy.deepcopy(original)
+            data['objects'][forbidden] = dict(hash='a' * 40, size=42)
+            ws.write_json(lock, data)
+            with self.subTest(name=forbidden), mock.patch.object(ws, 'PROJECT', self.root):
+                with self.assertRaisesRegex(RuntimeError, 'differs'):
+                    ws.effect_objects(data['objects'], data['indexSHA1'])
+
+
 class Toolchain(Scratch):
+    def test_profile_owner_blocks_another_process_before_gradle_and_releases_on_error(self):
+        script = '''
+import pathlib,sys
+sys.path.insert(0,sys.argv[1])
+from workstation import Workstation
+try:
+    Workstation(pathlib.Path(sys.argv[2]), offline=True).build()
+except RuntimeError as exc:
+    print(exc)
+    sys.exit(3)
+'''
+        args = [sys.executable, '-B', '-c', script,
+                str(Path(ws.__file__).parent), str(self.station.root)]
+        with self.assertRaisesRegex(ValueError, 'interrupted'):
+            with self.station.operation():
+                with self.station.operation():  # the launcher and client share one owner
+                    result = subprocess.run(args, capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode, 3)
+                    self.assertIn('workstation is in use', result.stdout)
+                    self.assertFalse((self.station.root / 'machine').exists())
+                raise ValueError('interrupted')
+        with ws.Workstation(self.station.root, offline=True).operation():
+            pass
+
     def test_existing_unicode_state_keeps_one_world_and_one_runtime(self):
         requested = self.root / "工作 目录" / "会话 B"
         ws.write_json(requested / "toolchain/READY.json", {"schema": 1})

@@ -8,7 +8,7 @@ import com.pineapple.workstation.content.PetHabitat;
 import com.pineapple.workstation.gameplay.PineappleDog;
 import com.pineapple.workstation.gameplay.CommandWhistle;
 
-/** Minimal integration point. Game content is deliberately left for the next phase. */
+/** Register the companion and the reed-bank expedition on the same bus. */
 @Mod(PineappleWorkstation.ID)
 public final class PineappleWorkstation {
     public static final String ID = "pineapple_workstation";
@@ -16,6 +16,7 @@ public final class PineappleWorkstation {
 
     public PineappleWorkstation(IEventBus modBus) {
         PetHabitat.register(modBus);
+        com.pineapple.workstation.reed.ReedSite.register(modBus);
         CommandWhistle.register(modBus);
         PineappleDog.register();
         LOG.info("Pineapple Workstation ready: Minecraft Java 1.21.1 / NeoForge 21.1.269");
